@@ -14,7 +14,7 @@
    dovoljene namige). V arhivu (ctx.archive = { date, heroId, entry, hero, onFinish })
    se igra lokalno z logic.stepGuess + visibleHints.
    ===================================================================== */
-import { HINT_MODES, puzzleNumber, pluralPoskus, vPoskusih, hintComment, hintShareText, xpForHint, stepGuess, visibleHints } from '../logic.js';
+import { HINT_MODES, puzzleNumber, pluralPoskus, vPoskusih, hintComment, hintShareText, xpForHint, stepGuess, visibleHints, dayLevel, levelText } from '../logic.js';
 import { createSearch, token } from '../search.js';
 import { heroCard } from '../bonus.js';
 import { shareOut, powFx, countdown, reduced } from '../share.js';
@@ -89,6 +89,7 @@ export function createHintMode(cfg) {
         <span class="hd-status__no">#${puzzleNumber(date)}</span>
         <span class="hd-status__pool"><span aria-hidden="true">${meta.icon}</span> ${esc(meta.label)}</span>
         <span class="mg-spacer"></span>
+        ${levelText(date) ? `<span class="hd-level hd-level--${dayLevel(date)}" title="Težavnost dneva (po dnevu v tednu)">${esc(levelText(date))}</span>` : ''}
         <span class="hd-status__n" id="hdCount"></span>
       </div>
       <p class="hd-hm__intro">${cfg.intro}</p>
@@ -251,16 +252,17 @@ export function createHintMode(cfg) {
 
   async function report(n) {
     const { hub } = ctx;
-    if (ctx.archive) { ctx.archive.onFinish({ mode: id, solved: true, attempts: n }); return; }
+    if (ctx.archive) { ctx.archive.onFinish({ mode: id, solved: true, attempts: n, heroId: game.heroId }); return; }
     try {
       await hub.submitScore(n, { seed: `${date}:${id}`, meta: { mode: id } });
-      await hub.awardXp(xpForHint({ solved: true, attempts: n }), `herodle: ${id}`);
+      await hub.awardXp(xpForHint({ solved: true, attempts: n, hardDay: dayLevel(date) === 3 }), `herodle: ${id}`);
       hub.reportGame({ won: true, players: 1, score: n, daily: true })
         .then(() => hub.reportEvent('herodle:mode', 1))
         .then(() => id === 'dosje' && hub.reportEvent('herodle:dossier', n))
         .catch(e => console.warn('[herodle] reportGame', e));
       await ctx.unlock('prvi-junak');
       for (const k of cfg.achievements(n)) await ctx.unlock(k);
+      await ctx.onSolved?.({ mode: id, heroId: game.heroId, attempts: n, game });
       await ctx.afterSolve?.();
     } catch (e) {
       console.warn('[herodle] report', e);

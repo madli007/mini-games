@@ -16,8 +16,8 @@ export function setScope(s) { scope = String(s || 'x').replace(/[^a-zA-Z0-9_-]/g
 const K = rest => `herodle:${scope}:${rest}`;
 
 /* ------------------------------------------------------- sinhronizacija */
-const SYNC_RE = /^(?:[ga]:[a-z0-9_-]{1,30}:\d{4}-\d{2}-\d{2}|stats:[a-z0-9_-]{1,30}|solved-days|archive-solved|perfect-days)$/;
-const LIST_CAP = { 'solved-days': 400, 'perfect-days': 400, 'archive-solved': 1000 };
+const SYNC_RE = /^(?:[ga]:[a-z0-9_-]{1,30}:\d{4}-\d{2}-\d{2}|stats:[a-z0-9_-]{1,30}|solved-days|archive-solved|perfect-days|netflix-solved)$/;
+const LIST_CAP = { 'solved-days': 400, 'perfect-days': 400, 'archive-solved': 1000, 'netflix-solved': 400 };
 let cloud = null;            // { client, userId }
 const pending = new Map();   // ključ → vrednost za upsert
 let flushTimer = null;
@@ -189,4 +189,16 @@ export function archiveView() {
     statsDays, recordDay: (m) => statsDays(m), solvedDays, markSolvedDay: () => false,
     isDailyDone, archive: true,
   };
+}
+
+/* ---------------------------------------------------------------- prompt 41
+   herodle:<obseg>:netflix-solved         id-ji rešenih likov s prvim nastopom v Netflixovih serijah
+                                          (kateri koli dnevni način ali arhiv; dosežek Ulični junak)
+   ------------------------------------------------------------------ */
+export function netflixSolved() { return S.load(K('netflix-solved'), []) || []; }
+/** Zabeleži rešen lik iz Netflixovih serij. Vrne število različnih takih likov. */
+export function markNetflix(heroId) {
+  const list = netflixSolved();
+  if (!list.includes(heroId)) { list.push(heroId); list.sort(); put('netflix-solved', list.slice(-400)); }
+  return list.length;
 }

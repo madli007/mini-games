@@ -8,6 +8,7 @@ import { HEROES } from './heroes.js';
 import {
   ATTRS, POOLS, POOL_IDS, HINT_MODES, HINT_MODE_IDS, computeStats, pluralPoskus, poolLabel, compare, isHintMode, modeLabel,
   isPerfectDay, shareAllText, archiveDates, fmtDate, XP_PERFECT, XP_ARCHIVE, puzzleNumber,
+  dayLevel, levelText, weekday, LEVELS, DEBUT_ATTR,
 } from './logic.js';
 import * as daily from './daily.js';
 import * as store from './store.js';
@@ -43,6 +44,10 @@ export const ACH = [
   { key: 'modni-kritik', title: 'Modni kritik', icon: '🎨', desc: 'Reši Kostum brez namigov (v največ 3 poskusih)' },
   { key: 'detektiv', title: 'Detektiv', icon: '🕵️', desc: 'Reši Dosje s prvim namigom' },
   { key: 'arhivar', title: 'Arhivar', icon: '📚', desc: 'Reši 10 arhivskih ugank' },
+  // prompt 41
+  { key: 'vikend-junak', title: 'Vikend junak', icon: '🌶️', desc: 'Reši Klasiko v soboto ali nedeljo v največ 4 poskusih' },
+  { key: 'netflix-veteran', title: 'Ulični junak', icon: '📺', desc: 'Reši 5 likov iz Netflixovih serij (kateri koli način ali arhiv)' },
+  { key: 'mcu-kronist', title: 'Kronist MCU', icon: '🎬', desc: 'V Samo MCU ugani lik, pri katerem je bil »Debi v MCU« zelen že v prvem poskusu' },
 ];
 const unlock = k => { const a = ACH.find(x => x.key === k); return a ? hub.unlock(k, { title: a.title, icon: a.icon }) : null; };
 
@@ -62,7 +67,8 @@ function applySettings() {
 }
 
 function renderTabs() {
-  $('#modeTabs').innerHTML = MODES.map(m => `<button class="hd-tab" role="tab" data-m="${m.id}" aria-selected="${m === current && !archive}">
+  const lvl = archive ? '' : levelText(date);
+  $('#modeTabs').innerHTML = (lvl ? `<span class="hd-level hd-level--${dayLevel(date)} hd-tabs__lvl" title="Težavnost dneva: pon/tor lahko, sre–pet srednje, sob/ned težko">${esc(lvl)}</span>` : '') + MODES.map(m => `<button class="hd-tab" role="tab" data-m="${m.id}" aria-selected="${m === current && !archive}">
     <span aria-hidden="true">${m.icon}</span> <span class="hd-tab__t">${esc(m.label)}</span>${m.isSolved(store, date) ? ' <i class="ok" aria-label="rešeno">✓</i>' : ''}</button>`).join('');
   $('#modeTabs').querySelectorAll('.hd-tab').forEach(b => b.addEventListener('click', () => goMode(b.dataset.m)));
 }
@@ -89,7 +95,7 @@ function ctxFor() {
   return {
     hub, ui, util, daily, heroes: HEROES, byId, sound, store, date, unlock,
     onChange: () => { renderTabs(); refreshSide(); },
-    openStats, showLegend, goMode, nextMode, shareAll, afterSolve,
+    openStats, showLegend, goMode, nextMode, shareAll, afterSolve, onSolved,
   };
 }
 
@@ -109,6 +115,23 @@ function todayStates() {
   const out = {};
   for (const m of [...POOL_IDS, ...HINT_MODE_IDS]) out[m] = store.loadGame(m, date);
   return out;
+}
+
+/**
+ * Po vsaki rešeni uganki (dnevni ali arhivski): Netflix liki, težak dan, Samo MCU, vikend, Kronist MCU.
+ * @param {{mode:string, heroId:string, attempts:number, game?:any, archive?:boolean}} o
+ */
+async function onSolved({ mode, heroId, attempts, game, archive: arch = false }) {
+  try {
+    const hero = byId.get(heroId);
+    if (hero?.medium === 'netflix' && store.markNetflix(heroId) >= 5) await unlock('netflix-veteran');
+    if (arch) return;
+    if (dayLevel(date) === 3) await hub.reportEvent('herodle:hard-day', 1);
+    if (mode === 'klasika-mcu') await hub.reportEvent('herodle:mcu-day', 1);
+    const w = weekday(date);
+    if (POOL_IDS.includes(mode) && (w === 0 || w === 6) && attempts <= 4) await unlock('vikend-junak');
+    if (mode === 'klasika-mcu' && game?.guesses?.[0]?.r?.debut === 'g') await unlock('mcu-kronist');
+  } catch (e) { console.warn('[herodle] onSolved', e); }
 }
 
 /** Po vsaki rešeni dnevni uganki: ali je dosežen popolni dan? */
@@ -215,7 +238,7 @@ async function openArchivePuzzle(mode, d) {
     const local = {
       async check(m, _d, id) {
         const g = byId.get(id);
-        const res = compare(g, hero);
+        const res = compare(g, hero, { mcu: m === 'klasika-mcu' });
         return g.id === hero.id ? { solved: true, result: res, heroId: hero.id } : { solved: false, result: res };
       },
       async giveUp() { return hero.id; },
@@ -241,7 +264,7 @@ function closeArchiveView(remount) {
 }
 
 /** Konec arhivske uganke: XP 5 (rešeno), naloge (daily: false), Arhivar. NE lestvica, niz, statistika. */
-async function archiveFinished({ mode, solved, attempts }, d) {
+async function archiveFinished({ mode, solved, attempts, heroId }, d) {
   try {
     await hub.reportGame({ won: !!solved, players: 1, score: solved ? attempts : null, daily: false });
     if (!solved) return;
@@ -249,6 +272,7 @@ async function archiveFinished({ mode, solved, attempts }, d) {
     await hub.awardXp(XP_ARCHIVE, 'herodle: arhiv');
     await hub.reportEvent('herodle:archive', 1);
     if (n >= 10) await unlock('arhivar');
+    if (heroId) await onSolved({ mode, heroId, attempts, archive: true });
   } catch (e) { console.warn('[herodle] arhiv', e); }
 }
 
@@ -309,12 +333,15 @@ const LEGEND = {
   gender: 'M, Ž ali drugo.',
   year: 'Leto prvega stripa. Zeleno = točno, rumeno = največ 10 let razlike. Puščica ↑ = skriti lik je kasnejši, ↓ = zgodnejši.',
   side: 'Junak, zlobec ali antijunak.',
+  debut: 'Samo MCU: leto prvega nastopa v MCU (film, serija Disney+ ali Netflix). Zeleno = isto leto, rumeno = največ 2 leti razlike, puščica kot pri prvem stripu. V tem bazenu ni stolpca Univerzum (vedno je Marvel).',
 };
+
+const MCU_RULE = 'V MCU je lik, ki se je kot igrani ali animirani lik (ne le omemba) pojavil v filmu Marvel Studios, v seriji Marvel Studios na Disney+ (tudi What If…?) ali v Netflixovih serijah Defenders (Daredevil, Jessica Jones, Luke Cage, Iron Fist, The Punisher). Ne štejejo serije ABC, Sonyjevi filmi brez Marvel Studios in Foxovi X-Men — razen če je lik pozneje nastopil tudi pri Marvel Studios (npr. Wolverine v Deadpool & Wolverine).';
 
 function showLegend(focus) {
   ui.modal({
     title: 'Legenda',
-    html: `${legendHtml()}<dl class="hd-legdl">${ATTRS.map(a => `<div class="${a.key === focus ? 'focus' : ''}"><dt>${a.icon} ${esc(a.label)}</dt><dd>${esc(LEGEND[a.key])}</dd></div>`).join('')}</dl>`,
+    html: `${legendHtml()}<dl class="hd-legdl">${[...ATTRS, DEBUT_ATTR].map(a => `<div class="${a.key === focus ? 'focus' : ''}"><dt>${a.icon} ${esc(a.label)}</dt><dd>${esc(LEGEND[a.key])}</dd></div>`).join('')}</dl><p class="mg-small mg-muted"><b>Kdo je v Samo MCU?</b> ${esc(MCU_RULE)}</p>`,
   });
 }
 
@@ -342,7 +369,9 @@ async function openStats(pool = current?.currentPool?.() || 'klasika') {
       <h3 class="hd-sub">Poskusi do rešitve</h3>
       <div class="hd-hist">${s.hist.slice(0, rows).map((n, i) => `<div class="hd-hist__row${s.todayBucket === i + 1 ? ' today' : ''}">
         <span>${i === 9 ? '10+' : i + 1}</span><i style="width:${Math.max(6, Math.round(100 * n / max))}%"><b>${n}</b></i></div>`).join('')}</div>
-      <p class="mg-small mg-muted">Popolnih dni: <b>${store.perfectDays().length}</b> · rešenih v arhivu: <b>${store.archiveSolved().length}</b></p>`;
+      <h3 class="hd-sub">Povprečje poskusov po težavnosti</h3>
+      <div class="hd-nums hd-nums--3">${[1, 2, 3].map(l => `<div><b>${s.byLevel[l].avg ?? '—'}</b><span>${LEVELS[l].chili} ${LEVELS[l].label}${s.byLevel[l].n ? ` · ${s.byLevel[l].n}×` : ''}</span></div>`).join('')}</div>
+      <p class="mg-small mg-muted">Popolnih dni: <b>${store.perfectDays().length}</b> · rešenih v arhivu: <b>${store.archiveSolved().length}</b> · likov iz Netflixa: <b>${store.netflixSolved().length}</b></p>`;
     el.querySelectorAll('.hd-stats__tabs .mg-tab').forEach(b => b.addEventListener('click', () => { active = b.dataset.p; draw(el); }));
   };
   const mine = new Set((await hub.getAchievements().catch(() => [])).map(a => a.key));
@@ -407,6 +436,9 @@ function helpHtml() {
     <p class="mg-small mg-muted">Skriti lik je tu nekdo iz Avengers, človek, moški, junak … in njegov prvi strip je izšel kasneje (↑), a v 10 letih (rumeno).</p>
     ${legendHtml()}
     <p>Po zmagi te čaka <b>bonus krog</b> (3 vprašanja za ⭐), potem pa <b>dosje</b> lika. Bazena <b>Samo MCU</b> in <b>Samo DC</b> imata svoj lik, niz in lestvico.</p>
+    <p>V bazenu <b>Samo MCU</b> je namesto Univerzuma stolpec <b>🎬 Debi v MCU</b> — leto prvega nastopa v filmu ali seriji (rumeno = ±2 leti).</p>
+    <p><b>🌶️ Težavnost tedna:</b> ponedeljek in torek so liki, ki jih pozna skoraj vsak (🌶️ lahko), sreda–petek bolj za oboževalce (🌶️🌶️ srednje),
+    sobota in nedelja tudi za poznavalce (🌶️🌶️🌶️ težko, +5 XP).</p>
     <h3 class="hd-sub">Še trije načini — vsak s svojim likom dneva</h3>
     <ul class="hd-help__modes">
       <li><b>😶‍🌫️ Emoji</b> — lik v 5 emojijih. Viden je prvi, vsak napačen poskus razkrije naslednjega.</li>

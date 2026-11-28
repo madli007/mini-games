@@ -205,6 +205,8 @@ await hub.getInventory();                      // [{ item_id, acquired_at, sourc
   Igra lahko v `games.json` doda svoje predloge: `"quests": [{ "id": "avg-260", "tier": "h", "text": "…",
   "event": "reakcija:avg", "target": 1, "cmp": "lte", "goal": 259 }]` (`tier` e/m/h/w; `event` je
   `play:<igra>`, `daily:<igra>`, `score:<igra>` ali ime iz `hub.reportEvent`; `cmp`/`goal` = prag vrednosti).
+  Neobvezno `"from": "YYYY-MM-DD"` (predloga velja šele od tega dne, tedenska od tedna, ki se začne ta dan ali pozneje —
+  nova predloga tako ne spremeni že objavljenih nalog) in `"days": [0, 6]` (dnevna samo na te dni v tednu, 0 = nedelja).
   Splošni dogodki iz `reportGame`: `play`, `play:<igra>`, `mp` (≥2), `win`, `party` (≥4), `daily`, `distinct`, `ach`.
 - **Sloti opreme** (`profile.equipped`): `emoji`, `bg`, `frame`, `name`, `title`, `badge`, `win`, `banner`
   (id-ji iz `cosmetics.js`) in `games` (predmeti za igre, spodaj). `equipped` je tudi v `room.players[i]`, v vrsticah `getLeaderboard`, `topXp`

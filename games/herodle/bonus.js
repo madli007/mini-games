@@ -2,7 +2,7 @@
    HERODLE — bonus krogi po zmagi (3 vprašanja, vsako z enim poskusom)
    in kartica lika »Dosje razkrit«.
    ===================================================================== */
-import { scoreBonus, attrValue } from './logic.js';
+import { scoreBonus, attrValue, MEDIUM_LABEL, FAME_LABEL } from './logic.js';
 import { token } from './search.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -142,7 +142,8 @@ export function heroCard(h, byId) {
   return `<article class="hd-card" style="--c:${h.color}">
     <div class="hd-card__stamp" aria-hidden="true">DOSJE RAZKRIT</div>
     <div class="hd-card__head">${token(h, 'xl')}<div><h3 class="hd-card__name">${esc(h.name)}</h3>
-      ${h.alterEgo ? `<div class="hd-card__alter">${esc(h.alterEgo)}</div>` : ''}</div></div>
+      ${h.alterEgo ? `<div class="hd-card__alter">${esc(h.alterEgo)}</div>` : ''}
+      <div class="hd-card__fame hd-fame--${h.fame}" title="Prepoznavnost">${'★'.repeat(4 - h.fame)}${'☆'.repeat(h.fame - 1)} ${esc(FAME_LABEL[h.fame])}</div></div></div>
     <div class="hd-card__grid">
       ${row('Univerzum', h.universe)}
       ${row('Ekipe', h.teams.length ? h.teams.join(', ') : 'Brez')}
@@ -151,9 +152,10 @@ export function heroCard(h, byId) {
       ${row('Stran', h.alignment)}
       ${row('Prvi strip', String(h.firstComic))}
       ${row('Prvi film', h.firstFilm ? String(h.firstFilm) : '—')}
+      ${row('Debi v MCU', h.mcuDebut ? `${h.mcuDebut} · ${MEDIUM_LABEL[h.medium]}` : 'ni v MCU')}
       ${row('Domovanje', h.home)}
       ${row('Nemesis', nem)}
-      ${h.actors.length ? row('V filmu', h.actors.slice(0, 3).join(', ')) : ''}
+      ${h.actors.length ? row(h.firstFilm ? 'V filmu' : 'V seriji', h.actors.slice(0, 3).join(', ')) : ''}
     </div>
     <div class="hd-card__more" data-more="${esc(h.id)}"></div></article>`;
 }

@@ -3,7 +3,7 @@
 --  Idempotentno: lahko se požene večkrat. Zahteva supabase/schema.sql (profiles, shema private).
 --  Vrstni red: 1) ta datoteka  2) herodle-heroes.sql  3) herodle-hints.sql (obe generira tools/herodle-sql.mjs)
 --
---  herodle_heroes          atributi likov za primerjavo (javni podatki; berejo prijavljeni)
+--  herodle_heroes          atributi likov za primerjavo (javni podatki; berejo prijavljeni) + fame, mcu_debut, medium
 --  private.herodle_secret  naključna sol, ustvarjena V BAZI (nikoli v repoju, je ne vrne noben RPC)
 --  herodle_daily           razpored (datum, način → lik); za anon/authenticated NI berljiv
 --  herodle_giveups         predaje (vsak bere in piše le svoje)
@@ -15,7 +15,7 @@
 --                                                      za emoji/kostum/dosje { solved, wrong, hints, lost? } in poveča wrong
 --    herodle_hint(p_mode, p_date)                    → namigi, ki jih igralec glede na wrong sme videti
 --    herodle_reveal(p_mode, p_date, p_give_up)       → { hero_id } za pretekle dni; za danes le s p_give_up
---    herodle_compare(p_a, p_b)                       → primerjava dveh poljubnih likov (razvojni; ista funkcija
+--    herodle_compare(p_a, p_b, p_mcu)                → primerjava dveh poljubnih likov (razvojni; ista funkcija
 --                                                      kot herodle_check, lika dneva ne razkrije)
 --  Primerjava (private.herodle_cmp) MORA ostati enaka compare() v games/herodle/logic.js
 --  (preveri s fiksturo tests/fixtures/herodle-compare.json).
@@ -35,6 +35,14 @@ create table if not exists public.herodle_heroes (
   alignment    text not null check (alignment in ('Junak', 'Zlobec', 'Antijunak')),
   in_mcu       boolean not null default false
 );
+-- prompt 41: prepoznavnost (težavnost tedna) in prvi nastop v MCU (stolpec »Debi v MCU« v Samo MCU)
+alter table public.herodle_heroes add column if not exists fame int not null default 2;
+alter table public.herodle_heroes add column if not exists mcu_debut int;
+alter table public.herodle_heroes add column if not exists medium text;
+alter table public.herodle_heroes drop constraint if exists herodle_heroes_fame_check;
+alter table public.herodle_heroes add constraint herodle_heroes_fame_check check (fame between 1 and 3);
+alter table public.herodle_heroes drop constraint if exists herodle_heroes_medium_check;
+alter table public.herodle_heroes add constraint herodle_heroes_medium_check check (medium is null or medium in ('film', 'disney+', 'netflix'));
 alter table public.herodle_heroes enable row level security;
 drop policy if exists herodle_heroes_select on public.herodle_heroes;
 create policy herodle_heroes_select on public.herodle_heroes for select to authenticated using (true);
@@ -164,7 +172,8 @@ revoke all on function private.herodle_in_pool(text, text, boolean) from public,
 --   ekipa: zeleno = ista glavna (prva) ekipa ali obe brez; rumeno = katera koli skupna ekipa
 --   izvor: zeleno = enaki množici; rumeno = vsaj eden skupen
 --   leto: zeleno = isto, rumeno = |razlika| ≤ 10; dir: 'up' = skriti je kasnejši
-create or replace function private.herodle_cmp(a public.herodle_heroes, b public.herodle_heroes)
+--   p_mcu (bazen Samo MCU, prompt 41): še 'debut' (zeleno isto leto, rumeno ±2) in 'ddir' (kot 'dir')
+create or replace function private.herodle_cmp(a public.herodle_heroes, b public.herodle_heroes, p_mcu boolean)
 returns jsonb language sql immutable set search_path = '' as $$
   select jsonb_build_object(
     'universe', case when a.universe = b.universe then 'g' else 'r' end,
@@ -179,12 +188,40 @@ returns jsonb language sql immutable set search_path = '' as $$
     'dir', case when b.first_comic > a.first_comic then 'up'
                 when b.first_comic < a.first_comic then 'down' end,
     'side', case when a.alignment = b.alignment then 'g' else 'r' end
-  );
+  ) || case when coalesce(p_mcu, false) then jsonb_build_object(
+    'debut', case when a.mcu_debut is null or b.mcu_debut is null then 'r'
+                  when b.mcu_debut = a.mcu_debut then 'g'
+                  when abs(b.mcu_debut - a.mcu_debut) <= 2 then 'y' else 'r' end,
+    'ddir', case when a.mcu_debut is null or b.mcu_debut is null then null
+                 when b.mcu_debut > a.mcu_debut then 'up'
+                 when b.mcu_debut < a.mcu_debut then 'down' end
+  ) else '{}'::jsonb end;
 $$;
 
+-- 2-argumentna oblika (stari klici): brez »Debi v MCU«
+create or replace function private.herodle_cmp(a public.herodle_heroes, b public.herodle_heroes)
+returns jsonb language sql immutable set search_path = '' as $$
+  select private.herodle_cmp(a, b, false);
+$$;
+
+-- Težavnost tedna (prompt 41): razdalja prepoznavnosti lika do želje dne (0 = po pravilu).
+--   pon, tor: fame 1 · sre, čet: fame ≤ 2 · pet: fame 2 · sob, ned: fame 2–3. ISTO kot logic.dayFame/fameDist.
+create or replace function private.herodle_fame_dist(p_fame int, p_date date)
+returns int language sql immutable set search_path = '' as $$
+  select case extract(dow from p_date)::int
+    when 1 then abs(p_fame - 1)
+    when 2 then abs(p_fame - 1)
+    when 3 then greatest(p_fame - 2, 0)
+    when 4 then greatest(p_fame - 2, 0)
+    when 5 then abs(p_fame - 2)
+    else greatest(2 - p_fame, 0) end;
+$$;
+revoke all on function private.herodle_fame_dist(int, date) from public, anon, authenticated;
+
 -- Napolni razpored: SAMO manjkajoči dnevi (pretekli se nikoli ne spremenijo, tudi ko dodaš like).
--- Za vsak dan in način izbere lik iz bazena po vrstnem redu md5(salt || mode || date || id) izmed likov,
--- ki se v tem načinu niso pojavili v zadnjih min(velikost bazena − 1, 120) dneh. Mešani bazen se
+-- Za vsak dan in način izbere lik iz bazena izmed likov, ki se v tem načinu niso pojavili v zadnjih
+-- min(n − 1, 120, ⌊0,7 · n⌋) dneh (n = velikost bazena; prompt 41, kot logic.fillWindow), najprej po
+-- razdalji prepoznavnosti do težavnosti dne (private.herodle_fame_dist), nato po md5(salt || mode || date || id). Mešani bazen se
 -- (če gre) izogne liku, ki je isti dan v Samo MCU / Samo DC; načini z namigi (2. faza) pa liku, ki je
 -- isti dan v katerem koli prej izbranem načinu. Vrstni red načinov je del razporeda — ne spreminjaj ga.
 create or replace function private.herodle_fill(p_from date, p_days int)
@@ -207,18 +244,18 @@ begin
       if found then continue; end if;
       select count(*) into n from public.herodle_heroes h where private.herodle_in_pool(m, h.universe, h.in_mcu);
       if n = 0 then continue; end if;
-      win := least(n - 1, 120);
+      win := least(n - 1, 120, floor(n * 0.7)::int);
       select h.id into pick from public.herodle_heroes h
         where private.herodle_in_pool(m, h.universe, h.in_mcu)
           and h.id not in (select x.hero_id from public.herodle_daily x where x.mode = m and x.date >= d - win and x.date < d)
           and (m in ('klasika-mcu', 'klasika-dc') or h.id not in (select x.hero_id from public.herodle_daily x where x.date = d and x.mode <> m))
-        order by md5(s || m || d::text || h.id)
+        order by private.herodle_fame_dist(h.fame, d), md5(s || m || d::text || h.id)
         limit 1;
       if pick is null then
         select h.id into pick from public.herodle_heroes h
           where private.herodle_in_pool(m, h.universe, h.in_mcu)
             and h.id not in (select x.hero_id from public.herodle_daily x where x.mode = m and x.date >= d - win and x.date < d)
-          order by md5(s || m || d::text || h.id)
+          order by private.herodle_fame_dist(h.fame, d), md5(s || m || d::text || h.id)
           limit 1;
       end if;
       if pick is not null then
@@ -316,9 +353,9 @@ begin
     return res;
   end if;
   if g.id = t.id then
-    return jsonb_build_object('solved', true, 'hero_id', t.id, 'result', private.herodle_cmp(g, t));
+    return jsonb_build_object('solved', true, 'hero_id', t.id, 'result', private.herodle_cmp(g, t, p_mode = 'klasika-mcu'));
   end if;
-  return jsonb_build_object('solved', false, 'result', private.herodle_cmp(g, t));
+  return jsonb_build_object('solved', false, 'result', private.herodle_cmp(g, t, p_mode = 'klasika-mcu'));
 end $$;
 revoke all on function private.herodle_check(text, date, text) from public, anon;
 grant execute on function private.herodle_check(text, date, text) to authenticated;
@@ -389,12 +426,16 @@ grant execute on function public.herodle_hint(text, date) to authenticated;
 -- ---------------------------------------------------------------- razvojni RPC: primerjava dveh likov
 revoke all on function private.herodle_cmp(public.herodle_heroes, public.herodle_heroes) from public, anon;
 grant execute on function private.herodle_cmp(public.herodle_heroes, public.herodle_heroes) to authenticated;
-create or replace function public.herodle_compare(p_a text, p_b text)
+revoke all on function private.herodle_cmp(public.herodle_heroes, public.herodle_heroes, boolean) from public, anon;
+grant execute on function private.herodle_cmp(public.herodle_heroes, public.herodle_heroes, boolean) to authenticated;
+-- prompt 41: tretji argument p_mcu (stara 2-argumentna ovojnica bi bila dvoumna, zato jo odstranimo)
+drop function if exists public.herodle_compare(text, text);
+create or replace function public.herodle_compare(p_a text, p_b text, p_mcu boolean default false)
 returns jsonb language sql stable security invoker set search_path = '' as $$
-  select private.herodle_cmp(a, b) from public.herodle_heroes a, public.herodle_heroes b where a.id = p_a and b.id = p_b;
+  select private.herodle_cmp(a, b, p_mcu) from public.herodle_heroes a, public.herodle_heroes b where a.id = p_a and b.id = p_b;
 $$;
-revoke all on function public.herodle_compare(text, text) from public, anon;
-grant execute on function public.herodle_compare(text, text) to authenticated;
+revoke all on function public.herodle_compare(text, text, boolean) from public, anon;
+grant execute on function public.herodle_compare(text, text, boolean) to authenticated;
 
 -- ---------------------------------------------------------------- razpored 400 dni naprej (če liki že obstajajo)
 select private.herodle_fill(private.herodle_today(), 400) where exists (select 1 from public.herodle_heroes);

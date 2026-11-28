@@ -9,6 +9,7 @@ import * as HL from '../games/herodle/logic.js';
 import * as store from '../games/herodle/store.js';
 import * as S from '../shared/storage.js';
 import { hintsSql } from '../tools/herodle-sql.mjs';
+import { ROSTER_V1 } from '../games/herodle/roster.js';
 
 /**
  * @param {(name:string, fn:Function)=>void} test
@@ -102,14 +103,14 @@ export function herodle2Tests(test, { eq, ok }) {
       if (new Set(ids).size !== ids.length) clash++;
     }
     eq(clash, 0, 'trki med načini');
+    // V1 (do ROSTER_V2_FROM): cikel iz 180 zamrznjenih likov brez ponovitev; V2 preveri tests/herodle3.js
     for (const mode of HL.HINT_MODE_IDS) {
-      const n = HEROES.length;
+      const n = ROSTER_V1.klasika.length;
       const idx = HL.daysBetween(HL.OFFLINE_ORIGIN, '2026-11-22');
       const start = HL.addDays(HL.OFFLINE_ORIGIN, idx - (idx % n));
       const seen = [];
-      for (let i = 0; i < n * 2; i++) seen.push(HL.offlineHeroId(mode, HL.addDays(start, i), HEROES));
-      eq(new Set(seen.slice(0, n)).size, n, mode + ': 1. cikel');
-      eq(new Set(seen.slice(n)).size, n, mode + ': 2. cikel');
+      for (let i = 0; i < n; i++) { const d = HL.addDays(start, i); if (d < HL.ROSTER_V2_FROM) seen.push(HL.offlineHeroId(mode, d, HEROES)); }
+      eq(new Set(seen).size, seen.length, mode + ': 1. cikel');
       for (let i = 1; i < seen.length; i++) ok(seen[i] !== seen[i - 1], mode + ': zaporedna ponovitev');
     }
     // Klasika ima še vedno isti razpored kot v 1. fazi (načini z namigi ga ne spremenijo)

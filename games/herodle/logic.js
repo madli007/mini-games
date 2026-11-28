@@ -8,6 +8,7 @@
    ===================================================================== */
 
 import { rng as makeRng } from '../../shared/util.js';
+import { ROSTER_V1 } from './roster.js';
 
 /** Dan uganke #1 (datum, ko je bila narejena 1. faza). */
 export const EPOCH = '2026-11-22';
@@ -21,11 +22,18 @@ export const TEAMS = [
   'Avengers', 'Justice League', 'X-Men', 'Teen Titans', 'Guardians', 'Suicide Squad', 'Fantastic Four',
   'Defenders', 'Sinister Six', 'Bratovščina', 'Black Order', 'Hydra', 'Thunderbolts', 'Inhumans', 'Eternals',
   'X-Force', 'Justice Society', 'Green Lantern Corps', 'Rogues', 'Legion of Doom', 'Batova družina',
+  'Young Avengers',
 ];
 export const SPECIES = ['Človek', 'Bog', 'Polbog', 'Vesoljec', 'Atlantid', 'Eternal', 'Android', 'Mutant', 'Simbiot', 'Inhuman', 'Demon', 'Drugo'];
 export const ORIGINS = ['Tehnologija', 'Božanski', 'Nesreča', 'Magija', 'Rojen', 'Zelišče', 'Trening', 'Serum', 'Kozmično', 'Brez'];
 export const GENDERS = ['M', 'Ž', 'Drugo'];
 export const ALIGNMENTS = ['Junak', 'Zlobec', 'Antijunak'];
+/** Kje je lik prvič nastopil v MCU (prompt 41). */
+export const MEDIUMS = ['film', 'disney+', 'netflix'];
+export const MEDIUM_LABEL = { film: 'film', 'disney+': 'Disney+', netflix: 'Netflix' };
+/** Prepoznavnost: 1 pozna skoraj vsak, ki je videl nekaj filmov · 2 oboževalec · 3 poznavalec. */
+export const FAMES = [1, 2, 3];
+export const FAME_LABEL = { 1: 'znan vsem', 2: 'za oboževalce', 3: 'za poznavalce' };
 
 /** Kratka imena ekip za ozke celice (telefon). */
 export const TEAM_SHORT = {
@@ -33,7 +41,7 @@ export const TEAM_SHORT = {
   'Suicide Squad': 'Suicide', 'Fantastic Four': 'FF', 'Defenders': 'Defend.', 'Sinister Six': 'Sin. 6', 'Bratovščina': 'Brat.',
   'Black Order': 'B. Order', 'Hydra': 'Hydra', 'Thunderbolts': 'T-bolts', 'Inhumans': 'Inhum.', 'Eternals': 'Etern.',
   'X-Force': 'X-Force', 'Justice Society': 'JSA', 'Green Lantern Corps': 'GLC', 'Rogues': 'Rogues',
-  'Legion of Doom': 'LoD', 'Batova družina': 'Bat-dr.',
+  'Legion of Doom': 'LoD', 'Batova družina': 'Bat-dr.', 'Young Avengers': 'Y. Aveng.',
 };
 /** Kratice vrednosti za ozke celice (telefon). */
 export const VALUE_SHORT = {
@@ -64,7 +72,7 @@ export const poolLabel = mode => POOLS.find(p => p.id === mode)?.label || mode;
 
 /** Obvezna polja lika. */
 export const REQUIRED = ['id', 'name', 'aliases', 'alterEgo', 'universe', 'teams', 'species', 'origins', 'gender', 'firstComic',
-  'alignment', 'inMcu', 'actors', 'firstFilm', 'home', 'nemesis', 'color', 'unsure'];
+  'alignment', 'inMcu', 'actors', 'firstFilm', 'home', 'nemesis', 'color', 'unsure', 'mcuDebut', 'medium', 'fame'];
 
 /**
  * Napake v podatkih lika (prazno = v redu).
@@ -90,11 +98,14 @@ export function validateHero(h) {
   if (h.inMcu && h.universe !== 'Marvel') err.push('inMcu samo za Marvel');
   if (!Array.isArray(h.actors) || h.actors.some(a => typeof a !== 'string' || !a)) err.push('actors');
   if (h.firstFilm !== null && (!Number.isInteger(h.firstFilm) || h.firstFilm < 1940 || h.firstFilm > 2030)) err.push('firstFilm');
-  if (h.actors?.length && h.firstFilm == null) err.push('actors brez firstFilm');
   if (typeof h.home !== 'string' || !h.home) err.push('home');
   if (h.nemesis !== null && typeof h.nemesis !== 'string') err.push('nemesis');
   if (!/^#[0-9a-f]{6}$/i.test(h.color || '')) err.push('color');
   if (!Array.isArray(h.unsure) || h.unsure.some(u => !REQUIRED.includes(u))) err.push('unsure');
+  if (h.mcuDebut !== null && (!Number.isInteger(h.mcuDebut) || h.mcuDebut < 2008 || h.mcuDebut > 2026)) err.push('mcuDebut');
+  if (h.medium !== null && !MEDIUMS.includes(h.medium)) err.push('medium ' + h.medium);
+  if (h.inMcu !== (h.mcuDebut !== null) || h.inMcu !== (h.medium !== null)) err.push('inMcu ⇔ mcuDebut in medium');
+  if (!FAMES.includes(h.fame)) err.push('fame');
   return err;
 }
 
@@ -125,7 +136,7 @@ const overlaps = (a, b) => a.some(x => b.includes(x));
  * dir: 'up' = skriti je kasnejši, 'down' = zgodnejši, null = isto leto.
  * ISTA pravila kot private.herodle_cmp v SQL.
  */
-export function compare(guess, target) {
+export function compare(guess, target, { mcu = false } = {}) {
   const eq = (a, b) => (a === b ? 'g' : 'r');
   const ga = guess.teams[0] || '', ta = target.teams[0] || '';
   const team = ga === ta ? 'g' : overlaps(guess.teams, target.teams) ? 'y' : 'r';
@@ -140,7 +151,28 @@ export function compare(guess, target) {
     year: d === 0 ? 'g' : Math.abs(d) <= 10 ? 'y' : 'r',
     dir: d > 0 ? 'up' : d < 0 ? 'down' : null,
     side: eq(guess.alignment, target.alignment),
+    ...(mcu ? debutCmp(guess, target) : {}),
   };
+}
+
+/** Samo MCU: »Debi v MCU« (zeleno točno, rumeno ±2 leti) in puščica ddir (kot pri prvem stripu). */
+function debutCmp(guess, target) {
+  if (guess.mcuDebut == null || target.mcuDebut == null) return { debut: 'r', ddir: null };
+  const d = target.mcuDebut - guess.mcuDebut;
+  return { debut: d === 0 ? 'g' : Math.abs(d) <= 2 ? 'y' : 'r', ddir: d > 0 ? 'up' : d < 0 ? 'down' : null };
+}
+
+/** Stolpec »Debi v MCU« (samo bazen Samo MCU). */
+export const DEBUT_ATTR = { key: 'debut', label: 'Debi v MCU', icon: '🎬' };
+/**
+ * Stolpci tabele za bazen. Samo MCU: brez Univerzuma (tam je vedno Marvel) in z »Debi v MCU«
+ * za prvim stripom = 7 stolpcev. Primerjava in deljenje Univerzum še vedno vsebujeta.
+ */
+export function attrsFor(mode) {
+  if (mode !== 'klasika-mcu') return ATTRS;
+  const out = ATTRS.filter(a => a.key !== 'universe');
+  out.splice(out.findIndex(a => a.key === 'year') + 1, 0, DEBUT_ATTR);
+  return out;
 }
 
 /** Število zelenih celic v rezultatu. */
@@ -162,6 +194,7 @@ export function attrValue(h, key, short = false) {
     case 'gender': return short ? h.gender : ({ M: 'Moški', Ž: 'Ženska', Drugo: 'Drugo' })[h.gender];
     case 'year': return String(h.firstComic);
     case 'side': return short ? sv(h.alignment) : h.alignment;
+    case 'debut': return h.mcuDebut == null ? '—' : String(h.mcuDebut);
     default: return '';
   }
 }
@@ -183,6 +216,7 @@ export function hardModeViolation(history, cand) {
     if (result.gender === 'g' && cand.gender !== hero.gender) return `Spol mora biti ${attrValue(hero, 'gender')}.`;
     if (result.year === 'g' && cand.firstComic !== hero.firstComic) return `Prvi strip mora biti iz leta ${hero.firstComic}.`;
     if (result.side === 'g' && cand.alignment !== hero.alignment) return `Stran mora biti ${hero.alignment}.`;
+    if (result.debut === 'g' && cand.mcuDebut !== hero.mcuDebut) return `Debi v MCU mora biti iz leta ${hero.mcuDebut}.`;
   }
   return null;
 }
@@ -203,7 +237,40 @@ export function isValidDate(s) { return DATE_RE.test(s || '') && addDays(s, 0) =
 export const puzzleNumber = date => daysBetween(EPOCH, date) + 1;
 
 /* ------------------------------------------------------------------ */
-/*  Offline razpored (brez ponovitev v ciklu)                          */
+/*  Težavnost tedna 🌶️ (od ROSTER_V2_FROM)                             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Od tega dne velja 2. različica razporeda (novi liki, težavnost tedna). Dnevi PRED njim
+ * (offline) uporabljajo zamrznjen ROSTER_V1 iz roster.js in se nikoli ne spremenijo.
+ */
+export const ROSTER_V2_FROM = '2026-11-29';
+
+/** Dan v tednu za 'YYYY-MM-DD' (0 = nedelja … 6 = sobota). */
+export const weekday = date => ((dayNum(date) + 4) % 7 + 7) % 7;   // 1970-01-01 je bil četrtek
+/** Prepoznavnost (fame), ki jo dan v tednu prednostno izbere: pon/tor 1 · sre/čet ≤ 2 · pet 2 · sob/ned 2–3. */
+export const DAY_FAME = { 0: [2, 3], 1: [1], 2: [1], 3: [1, 2], 4: [1, 2], 5: [2], 6: [2, 3] };
+export const dayFame = date => DAY_FAME[weekday(date)];
+/** Težavnost dne (iz dneva v tednu, NE iz lika — ne izda ničesar): 1 lahko, 2 srednje, 3 težko; null pred V2. */
+export function dayLevel(date) {
+  if (!date || date < ROSTER_V2_FROM) return null;
+  const w = weekday(date);
+  return w === 1 || w === 2 ? 1 : w === 0 || w === 6 ? 3 : 2;
+}
+export const LEVELS = { 1: { chili: '🌶️', label: 'lahko' }, 2: { chili: '🌶️🌶️', label: 'srednje' }, 3: { chili: '🌶️🌶️🌶️', label: 'težko' } };
+/** '🌶️🌶️ srednje' ali '' (pred V2). */
+export const levelText = date => { const l = dayLevel(date); return l ? `${LEVELS[l].chili} ${LEVELS[l].label}` : ''; };
+/** Razdalja prepoznavnosti do želje dne (0 = po pravilu). */
+export const fameDist = (fame, want) => (want.includes(fame) ? 0 : Math.min(...want.map(w => Math.abs(w - fame))));
+/** XP bonus za rešen dnevni način na težak dan (🌶️🌶️🌶️). */
+export const XP_HARD_DAY = 5;
+
+/* ------------------------------------------------------------------ */
+/*  Offline razpored                                                   */
+/*   V1 (pred ROSTER_V2_FROM): cikli brez ponovitev iz zamrznjenega      */
+/*      ROSTER_V1 — algoritem je enak kot pred promptom 41.              */
+/*   V2 (od ROSTER_V2_FROM): dan za dnem po istih pravilih kot           */
+/*      private.herodle_fill v SQL (okno, isti dan, težavnost tedna).    */
 /* ------------------------------------------------------------------ */
 
 export const OFFLINE_ORIGIN = '2024-01-01';   // fiksen začetek ciklov (neodvisen od EPOCH)
@@ -249,20 +316,139 @@ function mixedCycle(ids, mcuIds, dcIds, cycle) {
   return out;
 }
 
+/** V1: lik dneva iz zamrznjenega seznama (enako kot pred promptom 41). */
+function v1HeroId(mode, date) {
+  const idx = daysBetween(ORIGIN, date);
+  if (idx < 0) throw new Error('date_too_early');
+  if (HINT_MODE_IDS.includes(mode)) {
+    const n = ROSTER_V1.klasika.length;
+    const cycle = Math.floor(idx / n);
+    return hintCycle(mode, ROSTER_V1.klasika, cycle)[idx - cycle * n];
+  }
+  const ids = ROSTER_V1[mode];
+  if (mode !== 'klasika') return simplePick(mode, ids, idx);
+  const cycle = Math.floor(idx / ids.length);
+  return mixedCycle(ids, ROSTER_V1['klasika-mcu'], ROSTER_V1['klasika-dc'], cycle)[idx - cycle * ids.length];
+}
+
+const hintMemo = new Map();
+/**
+ * V1, način z namigi: cikel brez ponovitev, ki se izogne liku, ki je isti dan
+ * v Klasiki (vsi bazeni) ali v prejšnjem načinu z namigi.
+ */
+function hintCycle(mode, ids, cycle) {
+  const key = `h|${mode}|${ids.length}|${cycle}`;
+  if (hintMemo.has(key)) return hintMemo.get(key);
+  const n = ids.length;
+  const rest = basePerm(mode, ids, cycle).slice();
+  const prevLast = cycle > 0 ? hintCycle(mode, ids, cycle - 1)[n - 1] : null;
+  const before = HINT_MODE_IDS.slice(0, HINT_MODE_IDS.indexOf(mode));
+  const out = [];
+  for (let pos = 0; pos < n; pos++) {
+    const d = addDays(ORIGIN, cycle * n + pos);
+    const taboo = new Set([...POOL_IDS, ...before].map(m => v1HeroId(m, d)));
+    if (pos === 0 && prevLast) taboo.add(prevLast);
+    let i = rest.findIndex(id => !taboo.has(id));
+    if (i < 0) i = 0;
+    out.push(rest.splice(i, 1)[0]);
+  }
+  hintMemo.set(key, out);
+  return out;
+}
+
+/** Vrstni red polnjenja načinov za en dan (ISTI kot v private.herodle_fill — ne spreminjaj). */
+export const FILL_ORDER = ['klasika-mcu', 'klasika-dc', 'klasika', 'emoji', 'kostum', 'dosje'];
+/**
+ * Okno brez ponovitev v V2: min(n − 1, 120, ⌊0,7 · n⌋) dni za bazen z n liki (enako v SQL).
+ * ⌊0,7 · n⌋ pusti dovolj izbire, da težavnost tedna velja skoraj vsak dan tudi v Samo DC.
+ */
+export const FILL_WINDOW = 120;
+export const FILL_RATIO = 0.7;
+export const fillWindow = n => Math.min(n - 1, FILL_WINDOW, Math.floor(n * FILL_RATIO));
+
+const v2Memo = new WeakMap();
+/** Stanje razporeda V2 za seznam likov (računa se dan za dnem od ROSTER_V2_FROM, predpomnjeno). */
+function v2State(heroes) {
+  let st = v2Memo.get(heroes);
+  if (st) return st;
+  const pools = Object.fromEntries(FILL_ORDER.map(m => [m, poolHeroes(m, heroes).map(h => h.id).sort()]));
+  const fame = new Map(heroes.map(h => [h.id, h.fame]));
+  const last = Object.fromEntries(FILL_ORDER.map(m => [m, new Map()]));   // način → id → indeks dneva
+  // zgodovina: zadnji dnevi V1 (da se lik od včeraj ne ponovi takoj)
+  for (let i = -(FILL_WINDOW + 1); i < 0; i++) {
+    const d = addDays(ROSTER_V2_FROM, i);
+    if (d < ORIGIN) continue;
+    for (const m of FILL_ORDER) last[m].set(v1HeroId(m, d), i);
+  }
+  st = { pools, fame, last, days: [] };
+  v2Memo.set(heroes, st);
+  return st;
+}
+
+/** FNV-1a (32 bit) — vrstni red kandidatov v V2 (offline; online ima skrivno sol in md5). */
+function fnv(s) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+
+/**
+ * Izbira enega lika (ista pravila kot SQL): kandidati iz bazena, ki jih v oknu ni bilo;
+ * Mešano in načini z namigi se (če gre) izognejo likom, ki so isti dan že izbrani;
+ * med njimi najmanjša razdalja prepoznavnosti do želje dne, nato hash.
+ */
+function v2Pick(st, m, i, date, picked) {
+  const ids = st.pools[m];
+  const win = fillWindow(ids.length);
+  const used = st.last[m];
+  const free = ids.filter(id => !(used.has(id) && i - used.get(id) <= win));
+  const avoid = m === 'klasika-mcu' || m === 'klasika-dc' ? null : new Set(picked);
+  const prefer = avoid ? free.filter(id => !avoid.has(id)) : free;
+  const cands = prefer.length ? prefer : free.length ? free : ids;
+  const want = dayFame(date);
+  let best = null, bd = Infinity, bh = Infinity;
+  for (const id of cands) {
+    const dd = fameDist(st.fame.get(id), want);
+    if (dd > bd) continue;
+    const hh = fnv(`${m}|${date}|${id}`);
+    if (dd < bd || hh < bh) { best = id; bd = dd; bh = hh; }
+  }
+  return best;
+}
+
+function v2HeroId(mode, date, heroes) {
+  const st = v2State(heroes);
+  const idx = daysBetween(ROSTER_V2_FROM, date);
+  while (st.days.length <= idx) {
+    const i = st.days.length;
+    const d = addDays(ROSTER_V2_FROM, i);
+    const day = {};
+    for (const m of FILL_ORDER) {
+      const id = v2Pick(st, m, i, d, Object.values(day));
+      day[m] = id;
+      st.last[m].set(id, i);
+    }
+    st.days.push(day);
+  }
+  return st.days[idx][mode];
+}
+
 /**
  * Lik dneva v offline načinu (namenoma drugačen razpored kot online, ki ima skrivno sol).
+ * Pred ROSTER_V2_FROM iz zamrznjenega ROSTER_V1 (heroes se ne uporabi), od tam naprej iz heroes.
  * @returns {string} id lika
  */
 export function offlineHeroId(mode, date, heroes) {
-  if (HINT_MODE_IDS.includes(mode)) return offlineHintHeroId(mode, date, heroes);
-  const ids = poolHeroes(mode, heroes).map(h => h.id).sort();
-  const idx = daysBetween(ORIGIN, date);
-  if (idx < 0) throw new Error('date_too_early');
-  if (mode !== 'klasika') return simplePick(mode, ids, idx);
-  const mcu = poolHeroes('klasika-mcu', heroes).map(h => h.id).sort();
-  const dc = poolHeroes('klasika-dc', heroes).map(h => h.id).sort();
-  const cycle = Math.floor(idx / ids.length);
-  return mixedCycle(ids, mcu, dc, cycle)[idx - cycle * ids.length];
+  if (!ALL_MODE_IDS.includes(mode)) throw new Error('invalid_mode');
+  if (date < ROSTER_V2_FROM) return v1HeroId(mode, date);
+  return v2HeroId(mode, date, heroes);
+}
+
+/** Liki, veljavni za dan (pred V2 samo zamrznjeni id-ji V1 — bonus preteklih dni ostane enak). */
+export function heroesForDate(date, heroes) {
+  if (date >= ROSTER_V2_FROM) return heroes;
+  const ids = new Set(ROSTER_V1.klasika);
+  return heroes.filter(h => ids.has(h.id));
 }
 
 /* ------------------------------------------------------------------ */
@@ -298,9 +484,11 @@ export function search(heroes, query, { limit = 8 } = {}) {
       else if (q.length >= 3 && n.includes(q)) s = 6 + w;
       if (s != null && (!best || s < best.s)) best = { s, via: w ? k : null, len: n.length };
     }
-    if (best) out.push({ hero: h, via: best.via, s: best.s, len: best.len });
+    if (best) out.push({ hero: h, via: best.via, s: best.s, len: best.len, tier: best.s <= 1 ? 0 : best.s === 2 ? 1 : 2 });
   }
-  out.sort((a, b) => a.s - b.s || a.len - b.len || a.hero.name.localeCompare(b.hero.name, 'sl'));
+  // točen zadetek → začetek imena → ostalo; znotraj stopnje najprej bolj znani liki (fame)
+  out.sort((a, b) => a.tier - b.tier || (a.hero.fame || 2) - (b.hero.fame || 2) || a.s - b.s || a.len - b.len
+    || a.hero.name.localeCompare(b.hero.name, 'sl'));
   return out.slice(0, limit).map(({ hero, via }) => ({ hero, via }));
 }
 
@@ -308,7 +496,8 @@ export function search(heroes, query, { limit = 8 } = {}) {
 /*  Bonus krogi                                                        */
 /* ------------------------------------------------------------------ */
 
-export const BONUS_TYPES = ['actor', 'alterEgo', 'home', 'firstFilm', 'nemesis', 'ranking'];
+/** Vrste bonus vprašanj. 'medium' in 'mcuDebut' (prompt 41) samo za dneve od ROSTER_V2_FROM (opt.v2). */
+export const BONUS_TYPES = ['actor', 'alterEgo', 'home', 'medium', 'firstFilm', 'mcuDebut', 'nemesis', 'ranking'];
 const known = (h, f) => !h.unsure.includes(f);
 
 function nemesisName(h, byId) {
@@ -317,7 +506,7 @@ function nemesisName(h, byId) {
 }
 
 /** Katera bonus vprašanja so za lik mogoča (dovolj podatkov, nič v unsure). */
-export function bonusTypesFor(h, heroes) {
+export function bonusTypesFor(h, heroes, { v2 = false } = {}) {
   const t = [];
   if (h.actors.length && known(h, 'actors')) t.push('actor');
   if (h.alterEgo && known(h, 'alterEgo') && !normalize(h.alterEgo).includes(normalize(h.name)) && !normalize(h.name).includes(normalize(h.alterEgo))) t.push('alterEgo');
@@ -325,6 +514,8 @@ export function bonusTypesFor(h, heroes) {
   if (h.firstFilm != null && known(h, 'firstFilm')) t.push('firstFilm');
   if (h.nemesis && known(h, 'nemesis')) t.push('nemesis');
   if (known(h, 'firstComic') && rankingCandidates(h, heroes).length >= 3) t.push('ranking');
+  if (v2 && h.inMcu && known(h, 'medium') && known(h, 'mcuDebut')) t.push('medium');
+  if (v2 && h.mcuDebut != null && known(h, 'mcuDebut')) t.push('mcuDebut');
   return t;
 }
 
@@ -378,10 +569,10 @@ const PRON = g => (g === 'Ž' ? { acc: 'jo', dat: 'ji', pos: 'njena', posM: 'nje
  * @param {any[]} heroes vsi liki
  * @param {string} seed npr. '2026-11-22:herodle:bonus:klasika'
  */
-export function pickBonus(hero, heroes, seed, count = 3) {
+export function pickBonus(hero, heroes, seed, count = 3, { v2 = false } = {}) {
   const rand = makeRng(seed);
   const byId = new Map(heroes.map(h => [h.id, h]));
-  const types = rand.shuffle(bonusTypesFor(hero, heroes)).slice(0, count);
+  const types = rand.shuffle(bonusTypesFor(hero, heroes, { v2 })).slice(0, count);
   // vrstni red: drsnik in razvrščanje na konec (izbirna vprašanja so hitrejša)
   types.sort((a, b) => BONUS_TYPES.indexOf(a) - BONUS_TYPES.indexOf(b));
   const P = PRON(hero.gender);
@@ -389,7 +580,7 @@ export function pickBonus(hero, heroes, seed, count = 3) {
     if (type === 'actor') {
       const right = rand.pick(hero.actors);
       const wrong = distractors(rand, hero, heroes.filter(x => known(x, 'actors')), x => x.actors, hero.actors, 3, true);
-      return { type, kind: 'choice', icon: '🎬', text: `Kdo ${P.acc} je igral v filmu?`, options: rand.shuffle([right, ...wrong]), correct: hero.actors.slice() };
+      return { type, kind: 'choice', icon: '🎬', text: `Kdo ${P.acc} je igral v ${hero.firstFilm == null ? 'seriji' : 'filmu'}?`, options: rand.shuffle([right, ...wrong]), correct: hero.actors.slice() };
     }
     if (type === 'alterEgo') {
       const wrong = distractors(rand, hero, heroes.filter(x => known(x, 'alterEgo')), x => (x.alterEgo ? [x.alterEgo] : []), [hero.alterEgo], 3, true);
@@ -403,6 +594,16 @@ export function pickBonus(hero, heroes, seed, count = 3) {
       const right = nemesisName(hero, byId);
       const wrong = distractors(rand, hero, heroes.filter(x => x.id !== hero.nemesis), x => [x.name], [right, hero.name]);
       return { type, kind: 'choice', icon: '⚔️', text: `Kdo je ${P.posM} glavni nasprotnik?`, options: rand.shuffle([right, ...wrong]), correct: [right] };
+    }
+    if (type === 'medium') {
+      const opts = MEDIUMS.map(m => MEDIUM_LABEL[m][0].toUpperCase() + MEDIUM_LABEL[m].slice(1));
+      return { type, kind: 'choice', icon: '📺', text: 'Kje je lik prvič nastopil v MCU?', options: opts, correct: [opts[MEDIUMS.indexOf(hero.medium)]] };
+    }
+    if (type === 'mcuDebut') {
+      let start = rand.int(2008, 2026);
+      for (let i = 0; i < 20 && Math.abs(start - hero.mcuDebut) < 4; i++) start = rand.int(2008, 2026);
+      if (Math.abs(start - hero.mcuDebut) < 4) start = hero.mcuDebut > 2016 ? 2008 : 2026;
+      return { type, kind: 'slider', icon: '🎬', text: 'V katerem letu je lik prvič nastopil v MCU?', min: 2008, max: 2026, start, answer: hero.mcuDebut, hint: '±2 leti = ⭐ · točno = ⭐⭐' };
     }
     if (type === 'firstFilm') {
       return { type, kind: 'slider', icon: '🎞️', text: 'V katerem letu je prvič nastopil v celovečercu?'.replace('nastopil', hero.gender === 'Ž' ? 'nastopila' : 'nastopil'),
@@ -443,12 +644,19 @@ export function scoreBonus(q, ans) {
 /* ------------------------------------------------------------------ */
 
 const SQ = { g: '🟩', y: '🟨', r: '🟥' };
-/** Ena vrstica: 6 kvadratkov (brez letnice) + simbol letnice (🟩 točno, 🔼/🔽 blizu, ⬆️/⬇️ daleč). */
-export function shareRow(r) {
+const arrowSym = (c, dir) => (c === 'g' ? '🟩' : c === 'y' ? (dir === 'up' ? '🔼' : '🔽') : (dir === 'up' ? '⬆️' : '⬇️'));
+/**
+ * Ena vrstica: 6 kvadratkov (brez letnice) + simbol letnice (🟩 točno, 🔼/🔽 blizu, ⬆️/⬇️ daleč).
+ * debut (Samo MCU): še 7. simbol za »Debi v MCU« (enako kot letnica; ⬛ za star poskus brez podatka).
+ */
+export function shareRow(r, { debut = false } = {}) {
   const cells = ['universe', 'team', 'species', 'origin', 'gender', 'side'].map(k => SQ[r[k]] || '⬛').join('');
-  const yr = r.year === 'g' ? '🟩' : r.year === 'y' ? (r.dir === 'up' ? '🔼' : '🔽') : (r.dir === 'up' ? '⬆️' : '⬇️');
-  return cells + yr;
+  const yr = arrowSym(r.year, r.dir);
+  return cells + yr + (debut ? (r.debut ? arrowSym(r.debut, r.ddir) : '⬛') : '');
 }
+
+/** ' 🌶️🌶️' za dneve s težavnostjo (od ROSTER_V2_FROM), sicer ''. */
+export const chiliTag = date => { const l = dayLevel(date); return l ? ' ' + LEVELS[l].chili : ''; };
 
 /** »v N poskusih« (mestnik). */
 export function vPoskusih(n) { return `v ${n} ${n % 100 === 1 ? 'poskusu' : 'poskusih'}`; }
@@ -465,9 +673,10 @@ export function pluralPoskus(n) {
  */
 export function shareText({ date, mode, results, solved, gaveUp = false, hard = false, stars = null }) {
   const n = results.length;
-  const head = `Herodle #${puzzleNumber(date)} · Klasika (${poolLabel(mode)}) · `
+  const head = `Herodle #${puzzleNumber(date)}${chiliTag(date)} · Klasika (${poolLabel(mode)}) · `
     + (gaveUp || !solved ? 'X/∞' : `${n} ${pluralPoskus(n)}${hard ? ' 💀' : ''}`);
-  let rows = results.map(shareRow);
+  const debut = mode === 'klasika-mcu' && results.some(x => x && 'debut' in x);
+  let rows = results.map(x => shareRow(x, { debut }));
   if (rows.length > 8) rows = [...rows.slice(0, 3), '…', ...rows.slice(-4)];
   const lines = [head, ...rows];
   if (stars != null && solved) lines.push(stars > 0 ? `${'⭐'.repeat(stars)} bonus` : 'bonus: 0 ⭐');
@@ -529,7 +738,18 @@ export function computeStats(days, today) {
     current, best, hist,
     avg: solvedDates.length ? Math.round(10 * total / solvedDates.length) / 10 : null,
     todayBucket: days[today]?.solved ? Math.min(10, days[today].attempts) : null,
+    byLevel: levelAverages(days, solvedDates),
   };
+}
+
+/** Povprečje poskusov rešenih dni po težavnosti tedna (dnevi pred V2 nimajo težavnosti). */
+function levelAverages(days, solvedDates) {
+  const out = {};
+  for (const l of [1, 2, 3]) {
+    const ds = solvedDates.filter(d => dayLevel(d) === l);
+    out[l] = { n: ds.length, avg: ds.length ? Math.round(10 * ds.reduce((s, d) => s + days[d].attempts, 0) / ds.length) / 10 : null };
+  }
+  return out;
 }
 
 /** Trenutni (konča se danes ali včeraj) in najdaljši niz zaporednih rešenih dni. */
@@ -548,10 +768,10 @@ export function streaks(solvedDates, today) {
   return { current, best };
 }
 
-/** XP: 15 za rešen bazen (+10 v največ 3 poskusih), +5 za vsako zvezdico. Predaja 0. */
-export function xpFor({ solved, attempts, stars = 0 }) {
+/** XP: 15 za rešen bazen (+10 v največ 3 poskusih), +5 za vsako zvezdico, +5 na težak dan. Predaja 0. */
+export function xpFor({ solved, attempts, stars = 0, hardDay = false }) {
   if (!solved) return 0;
-  return 15 + (attempts <= 3 ? 10 : 0) + 5 * stars;
+  return 15 + (attempts <= 3 ? 10 : 0) + 5 * stars + (hardDay ? XP_HARD_DAY : 0);
 }
 
 /** Inicialke za žeton lika. */
@@ -725,42 +945,6 @@ export function stepGuess(mode, prog, guessId, targetId) {
   return { solved: false, wrong: w, lost: mode === 'dosje' && dossierLost(w) };
 }
 
-/* ---------------------------------------------------------------- offline razpored */
-
-const hintMemo = new Map();
-/**
- * Lik dneva za način z namigi (offline): cikel brez ponovitev, ki se izogne
- * liku, ki je isti dan v Klasiki (vsi bazeni) ali v prejšnjem načinu z namigi.
- */
-function offlineHintHeroId(mode, date, heroes) {
-  const ids = heroes.map(h => h.id).sort();
-  const n = ids.length;
-  const idx = daysBetween(ORIGIN, date);
-  if (idx < 0) throw new Error('date_too_early');
-  const cycle = Math.floor(idx / n);
-  return hintCycle(mode, ids, heroes, cycle)[idx - cycle * n];
-}
-
-function hintCycle(mode, ids, heroes, cycle) {
-  const key = `h|${mode}|${ids.length}|${cycle}`;
-  if (hintMemo.has(key)) return hintMemo.get(key);
-  const n = ids.length;
-  const rest = basePerm(mode, ids, cycle).slice();
-  const prevLast = cycle > 0 ? hintCycle(mode, ids, heroes, cycle - 1)[n - 1] : null;
-  const before = HINT_MODE_IDS.slice(0, HINT_MODE_IDS.indexOf(mode));
-  const out = [];
-  for (let pos = 0; pos < n; pos++) {
-    const d = addDays(ORIGIN, cycle * n + pos);
-    const taboo = new Set([...POOL_IDS, ...before].map(m => offlineHeroId(m, d, heroes)));
-    if (pos === 0 && prevLast) taboo.add(prevLast);
-    let i = rest.findIndex(id => !taboo.has(id));
-    if (i < 0) i = 0;
-    out.push(rest.splice(i, 1)[0]);
-  }
-  hintMemo.set(key, out);
-  return out;
-}
-
 /* ---------------------------------------------------------------- deljenje */
 
 /**
@@ -771,7 +955,7 @@ function hintCycle(mode, ids, heroes, cycle) {
  * @param {{date:string, mode:string, attempts:number, solved:boolean, gaveUp?:boolean, lost?:boolean, archive?:boolean}} g
  */
 export function hintShareText(g) {
-  return `Herodle #${puzzleNumber(g.date)}${g.archive ? ' (arhiv)' : ''} · ${hintShareLine(g)}`;
+  return `Herodle #${puzzleNumber(g.date)}${chiliTag(g.date)}${g.archive ? ' (arhiv)' : ''} · ${hintShareLine(g)}`;
 }
 
 /** Ena vrstica rezultata (brez glave). attempts = vsi poskusi (napačni + pravilni). */
@@ -816,7 +1000,7 @@ export function shareAllText({ date, classic = [], hint = [], perfect = false })
   for (const c of classic) lines.push(shareText({ ...c, date }));
   if (hint.length) {
     const line = hint.map(hintShareLine).join(' · ');
-    lines.push(lines.length ? line : `Herodle #${puzzleNumber(date)} · ${line}`);
+    lines.push(lines.length ? line : `Herodle #${puzzleNumber(date)}${chiliTag(date)} · ${line}`);
   }
   if (!lines.length) return '';
   if (perfect) lines.push(PERFECT_LINE);
@@ -828,9 +1012,9 @@ export function shareAllText({ date, classic = [], hint = [], perfect = false })
 export const XP_PERFECT = 20;
 export const XP_ARCHIVE = 5;
 /** XP za rešen dnevni način z namigi: 15 (+10 v največ 3 poskusih). Predaja/poraz 0. */
-export function xpForHint({ solved, attempts }) {
+export function xpForHint({ solved, attempts, hardDay = false }) {
   if (!solved) return 0;
-  return 15 + (attempts <= 3 ? 10 : 0);
+  return 15 + (attempts <= 3 ? 10 : 0) + (hardDay ? XP_HARD_DAY : 0);
 }
 
 export const ARCHIVE_DAYS = 30;

@@ -6,6 +6,7 @@
 import { HEROES, heroById } from '../games/herodle/heroes.js';
 import * as HL from '../games/herodle/logic.js';
 import { heroesSql, fixtureJson } from '../tools/herodle-sql.mjs';
+import { ROSTER_V1 } from '../games/herodle/roster.js';
 
 /**
  * @param {(name:string, fn:Function)=>void} test
@@ -90,7 +91,7 @@ export function herodleTests(test, { eq, ok }) {
   test('herodle: fikstura primerjave se ujema z logic.js', ctx => {
     const fx = ctx.herodleFixture;
     ok(fx && fx.pairs.length >= 150, 'fikstura manjka (node tools/herodle-sql.mjs)');
-    for (const p of fx.pairs) eq(HL.compare(H(p.guess), H(p.target)), p.result, `${p.guess} → ${p.target}`);
+    for (const p of fx.pairs) eq(HL.compare(H(p.guess), H(p.target), { mcu: !!p.mcu }), p.result, `${p.guess} → ${p.target}${p.mcu ? ' (MCU)' : ''}`);
     ok(fx.pairs.some(p => p.result.year === 'y') && fx.pairs.some(p => p.result.team === 'y') && fx.pairs.some(p => p.result.origin === 'y'), 'manjkajo robni primeri');
     return `${fx.pairs.length} parov`;
   });
@@ -131,18 +132,19 @@ export function herodleTests(test, { eq, ok }) {
   });
 
   test('herodle: offline razpored brez ponovitev v ciklu, MCU samo inMcu, DC samo DC', () => {
+    // 1. faza = različica V1 (zamrznjen ROSTER_V1) do ROSTER_V2_FROM; cikel, ki vsebuje 2026-11-22
     for (const mode of HL.POOL_IDS) {
-      const pool = HL.poolHeroes(mode, HEROES);
-      const n = pool.length;
+      const n = ROSTER_V1[mode].length;
       // začetek cikla, ki vsebuje 2026-11-22
       const idx = HL.daysBetween(HL.OFFLINE_ORIGIN, '2026-11-22');
       const start = HL.addDays(HL.OFFLINE_ORIGIN, idx - (idx % n));
       const seen = [];
-      for (let i = 0; i < n * 2; i++) seen.push(HL.offlineHeroId(mode, HL.addDays(start, i), HEROES));
-      for (let i = 1; i < seen.length; i++) ok(seen[i] !== seen[i - 1], `${mode}: zaporedna ponovitev`);
-      eq(new Set(seen.slice(0, n)).size, n, mode + ': 1. cikel brez ponovitev');
-      eq(new Set(seen.slice(n)).size, n, mode + ': 2. cikel brez ponovitev');
-      for (const id of seen) ok(HL.inPool(mode, H(id)), `${mode}: ${id} ni v bazenu`);
+      const v1 = d => (d < HL.ROSTER_V2_FROM ? HL.offlineHeroId(mode, d, HEROES) : null);
+      for (let i = 0; i < n; i++) seen.push(v1(HL.addDays(start, i)));
+      const known = seen.filter(Boolean);
+      eq(new Set(known).size, known.length, mode + ': 1. cikel brez ponovitev');
+      for (let i = 1; i < known.length; i++) ok(known[i] !== known[i - 1], `${mode}: zaporedna ponovitev`);
+      for (const id of known) ok(HL.inPool(mode, H(id)) && ROSTER_V1[mode].includes(id), `${mode}: ${id} ni v bazenu`);
     }
     ok(HL.poolHeroes('klasika-mcu', HEROES).every(h => h.inMcu));
     ok(HL.poolHeroes('klasika-dc', HEROES).every(h => h.universe === 'DC'));
@@ -204,7 +206,7 @@ export function herodleTests(test, { eq, ok }) {
         if (q.type === 'actor') ok(!h.unsure.includes('actors'));
         if (q.type === 'firstFilm') ok(!h.unsure.includes('firstFilm') && q.answer === h.firstFilm);
         if (q.kind === 'choice') {
-          eq(q.options.length, 4, h.id + ' ' + q.type);
+          eq(q.options.length, q.type === 'medium' ? 3 : 4, h.id + ' ' + q.type);
           eq(q.options.filter(o => q.correct.includes(o)).length, 1, `${h.id} ${q.type}: točno en pravilen`);
           eq(new Set(q.options.map(HL.normalize)).size, 4, 'različne možnosti');
         }

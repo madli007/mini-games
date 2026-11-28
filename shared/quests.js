@@ -15,6 +15,9 @@
               · poljuben dogodek iz hub.reportEvent(name, value), npr. 'reakcija:avg'
      cmp, goal — dogodek šteje le, če value 'lte'/'gte' goal (npr. povprečje ≤ 260)
      target — koliko takih dogodkov je treba
+     from   — (neobvezno) 'YYYY-MM-DD': predloga velja šele od tega dne (tedenska: od tedna, ki se začne
+              ta dan ali pozneje) — da nova predloga ne spremeni že objavljenih nalog
+     days   — (neobvezno, samo dnevne) dnevi v tednu, ko je predloga mogoča (0 = nedelja … 6 = sobota)
    Igre lahko v games.json dodajo svoje predloge: "quests": [ … ].
    ===================================================================== */
 
@@ -135,18 +138,31 @@ export function questsFor(day, games) {
   const out = [];
   const dRand = rng(day + ':quests');
   const dp = dayPeriod(day);
+  const dow = dayOfWeek(day);
+  const okDay = t => (!t.from || t.from <= day) && (!t.days || t.days.includes(dow));
   for (const slot of DAILY_SLOTS) {
-    const pool = all.filter(t => t.tier === slot);
+    const pool = all.filter(t => t.tier === slot && okDay(t));
     if (!pool.length) continue;
     const t = dRand.pick(pool);
     out.push(toQuest(t, slot, dp));
   }
   const wp = weekPeriod(day);
-  const wPool = all.filter(t => t.tier === 'w');
+  const monday = addDaysIso(day, -((dow + 6) % 7));
+  const wPool = all.filter(t => t.tier === 'w' && (!t.from || t.from <= monday));
   const picked = rng(wp + ':quests').shuffle(wPool).slice(0, 2)
     .sort((a, b) => a.target - b.target || (a.id < b.id ? -1 : 1));
   picked.forEach((t, i) => out.push(toQuest(t, WEEKLY_SLOTS[i], wp)));
   return out;
+}
+
+/** Dan v tednu za 'YYYY-MM-DD' (0 = nedelja). */
+function dayOfWeek(day) {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+function addDaysIso(day, n) {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 }
 
 function toQuest(t, slot, period) {

@@ -7,14 +7,15 @@ Neuradna fan igra, ni povezana z Marvel ali DC (brez slik, logotipov, citatov).
 Faze: 1. podatki, Klasika (3 bazeni, težki način), bonus, statistika, deljenje, Supabase ·
 **2. (narejena)** `prompts/14-herodle-nacini.md` (Emoji, Kostum, Dosje, arhiv, popolni dan) ·
 3. `prompts/15-herodle-dvoboj.md` (dvoboj, TV).
-Nadgradnje (čakajo): `prompts/41-herodle-liki.md` (~75 novih MCU likov, pravilo `inMcu`, debi v MCU, težavnost tedna) ·
-`prompts/42-herodle-zbirka.md` (Herodex, vadba, statistika dneva, trgovina) · `prompts/43-herodle-skupine.md` (način Skupine).
+Nadgradnje: **`prompts/41-herodle-liki.md` (narejena:** 254 likov, pravilo `inMcu`, »Debi v MCU«, medij, prepoznavnost,
+različice razporeda, težavnost tedna) · čakajo `prompts/42-herodle-zbirka.md` (Herodex, vadba, statistika dneva, trgovina) · `prompts/43-herodle-skupine.md` (način Skupine).
 
 ## Zgradba
 
 | Datoteka | Vsebina |
 |---|---|
-| `heroes.js` | 180 likov (polja spodaj); `HEROES`, `heroById()` |
+| `heroes.js` | 254 likov (polja spodaj, pravilo `inMcu` v glavi); `HEROES`, `heroById()` |
+| `roster.js` | zamrznjen `ROSTER_V1` (180 id-jev po bazenih) za offline razpored pred `ROSTER_V2_FROM` — **ne spreminjaj** |
 | `hints.js` | namigi 2. faze za vse like: `emoji[5]`, `palette[3–5]`, `symbol`, `dossier[6]`, `facts[2–3]`, `unsure[]` (**dinamično**: le kartica, arhiv, offline) |
 | `logic.js` | čista logika: dovoljene vrednosti, `compare`, težki način, offline razpored, iskanje, bonus, deljenje, statistika, komentator, XP, `EPOCH` |
 | `daily.js` | **en vir za lik dneva**: `init(hub, heroes)`, `getToday(mode)`, `check(mode, date, heroId)`, `hints(mode, date)`, `giveUp(mode, date)`, `reveal(mode, date)`; adapterja online (RPC) / offline z enakim vmesnikom |
@@ -57,14 +58,25 @@ zeleno točno, rumeno ±10 let, puščica ↑ = skriti je kasnejši. Ista pravil
 Deljenje: 6 kvadratkov (univerzum, ekipa, vrsta, izvor, spol, stran) + simbol letnice
 (🟩 točno, 🔼/🔽 v 10 letih, ⬆️/⬇️ dlje). Več kot 8 poskusov: prve 3, »…«, zadnje 4.
 
+**Samo MCU — »Debi v MCU« (prompt 41):** `compare(g, t, { mcu: true })` doda `debut` (zeleno isto leto, rumeno ±2) in
+`ddir` (puščica). Enako `private.herodle_cmp(a, b, p_mcu)`; `herodle_check` ga vklopi za `klasika-mcu`. Tabela v tem bazenu
+pokaže 7 stolpcev (`attrsFor`): brez Univerzuma (vedno Marvel), »Debi v MCU« za prvim stripom. Deljenje doda 7. simbol
+(kot letnica). Shranjen poskus brez `debut` (pred spremembo) se izriše kot siva celica »—« (`cellHtml`), v deljenju ⬛.
+Mešano in Samo DC sta nespremenjena.
+
 ## Dodajanje likov
 
 1. V `heroes.js` dodaj objekt `H({ … })` (polja: `id, name, aliases, alterEgo, universe, teams, species, origins,
-   gender, firstComic, alignment, inMcu, actors, firstFilm, home, nemesis, color, unsure`). Kar ni zanesljivo,
+   gender, firstComic, alignment, inMcu, actors, firstFilm, home, nemesis, color, unsure, mcuDebut, medium, fame`).
+   `inMcu` po pravilu v glavi `heroes.js`; `inMcu` ⇔ `mcuDebut` in `medium` nista `null`. `fame`: 1 / 2 / 3 (~35 / 40 / 25 %).
+   **Pozor:** nov lik ali sprememba `fame`/`inMcu` spremeni offline razpored od `ROSTER_V2_FROM` naprej — za like, dodane
+   PO tem datumu, zamrzni trenutni seznam kot `ROSTER_V2` v `roster.js` in uvedi `ROSTER_V3_FROM` (jutri), sicer se
+   spremenijo pretekli offline dnevi. Online razpored je varen (pretekli dnevi so v `herodle_daily`). Kar ni zanesljivo,
    daj v `unsure` (bonus ga ne uporabi). Vrednosti morajo biti iz seznamov v `logic.js`.
 2. `node tools/herodle-sql.mjs` → osveži `supabase/games/herodle-heroes.sql` in `tests/fixtures/herodle-compare.json`.
 3. `node tests/run-node.mjs` (preveri polja, dvojnike, »neločljive« like z enakimi 7 atributi, nemesis, svežost SQL).
-4. Na Supabase poženi `herodle-heroes.sql` (upsert + `herodle_fill` doda le manjkajoče dni; pretekli razpored ostane).
+4. Na Supabase poženi `herodle-heroes.sql` (upsert; nato izbriše SAMO dneve `> danes` in jih znova napolni — pretekli in
+   današnji razpored ostaneta).
 
 ## Supabase
 
@@ -106,3 +118,35 @@ Dogodki za naloge: `herodle:mode` (prvič rešen način dneva; Klasika enkrat ne
 
 Nov lik potrebuje tudi vnos v `hints.js` (test preveri popolnost, `palette[0] === color`, brez imena/aliasa/alter ega
 v dosjeju, brez zastav v emojijih). Nato `node tools/herodle-sql.mjs` in na Supabase poženi še `herodle-hints.sql`.
+
+## Razpored z različicami in težavnost tedna 🌶️ (prompt 41)
+
+**Offline** (`logic.offlineHeroId`):
+- **V1** (dnevi pred `ROSTER_V2_FROM = '2026-11-29'`): stari algoritem (cikli brez ponovitev) na zamrznjenem
+  `ROSTER_V1` iz `roster.js` — pretekli in današnji liki na dan izvedbe so enaki kot prej (fikstura
+  `tests/fixtures/herodle-offline-v1.json`, posneta pred spremembo, za vse načine od `EPOCH` do 28. 11. 2026).
+- **V2** (od `ROSTER_V2_FROM`): dan za dnem po istih pravilih kot `private.herodle_fill`: kandidati iz bazena, ki jih
+  v zadnjih `min(n − 1, 120, ⌊0,7·n⌋)` dneh ni bilo (`fillWindow`), Mešano in načini z namigi se izognejo likom, že
+  izbranim isti dan (vrstni red `FILL_ORDER`: MCU, DC, Mešano, Emoji, Kostum, Dosje), nato najmanjša razdalja
+  prepoznavnosti do želje dne (`fameDist`), nato hash. Zgodovina zadnjih dni V1 se upošteva (brez ponovitve prek meje).
+- Bonus za dneve V1 uporabi le like V1 in stare vrste vprašanj (`heroesForDate`, `pickBonus(..., { v2 })`).
+
+**Online:** `herodle_daily` hrani razpored; ob uvozu se izbrišejo le prihodnji dnevi in znova napolnijo z istim
+pravilom (`private.herodle_fame_dist`, okno `least(n − 1, 120, floor(n · 0,7))`).
+
+**Težavnost tedna** (mehka preferenca; če v oknu ni ustreznega lika, najbližja težavnost):
+pon, tor `fame 1` (🌶️ lahko) · sre, čet `fame ≤ 2` · pet `fame 2` (🌶️🌶️ srednje) · sob, ned `fame 2–3` (🌶️🌶️🌶️ težko).
+Oznaka (`dayLevel`, `levelText`) se izračuna iz dneva v tednu, ne iz lika — ne izda ničesar; pred V2 je ni. Prikaz:
+statusna vrstica načina in vrstica zavihkov (na telefonu le statusna). Deljenje: `Herodle #9 🌶️ · …`. Statistika:
+povprečje poskusov po težavnosti. Na težak dan +5 XP za rešen dnevni način. Test: ≥ 90 % dni v letu po pravilu
+(trenutno 100 % v vseh načinih, offline in online).
+
+**Bonus (od V2):** »V katerem letu je lik prvič nastopil v MCU?« (drsnik 2008–2026) in »Kje je lik prvič nastopil v MCU?«
+(Film / Disney+ / Netflix) — le za like brez `unsure` za `mcuDebut`/`medium`. **Kartica:** »Debi v MCU: 2021 · Disney+« in
+oznaka prepoznavnosti (★★★ znan vsem / ★★☆ za oboževalce / ★☆☆ za poznavalce).
+
+**Dosežki:** `vikend-junak` (Klasika v soboto/nedeljo v ≤ 4 poskusih), `netflix-veteran` »Ulični junak« (5 različnih
+likov z `medium: 'netflix'`, tudi arhiv; seznam `herodle:<obseg>:netflix-solved`, sinhroniziran), `mcu-kronist` (Samo MCU,
+»Debi v MCU« zelen v prvem poskusu). **Dogodki:** `herodle:hard-day` (rešen dnevni način na težak dan),
+`herodle:mcu-day` (rešen Samo MCU). **Naloge** (`games.json`): `hard-day` (m, samo sob/ned, `from` 29. 11.) in
+`w-mcu-days-3` (w, od tedna 30. 11.) — polji `from`/`days` v `shared/quests.js` poskrbita, da se že objavljene naloge ne spremenijo.

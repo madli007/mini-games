@@ -28,6 +28,7 @@ import * as KN from '../games/krogla/editor/generate.js';
 import { rusilecTests } from './rusilec.js';
 import { herodleTests } from './herodle.js';
 import { herodle2Tests } from './herodle2.js';
+import { herodle3Tests } from './herodle3.js';
 import { frnikoleTests } from './frnikole.js';
 import { skokiTests } from './skoki.js';
 import { ustaviUroTests } from './ustavi-uro.js';
@@ -1600,6 +1601,8 @@ rusilecTests(test, { eq, ok });
 herodleTests(test, { eq, ok });
 /* ------------------------------------------------------- Herodle 2. faza (tests/herodle2.js) */
 herodle2Tests(test, { eq, ok });
+/* ------------------------------------------------------- Herodle prompt 41 (tests/herodle3.js) */
+herodle3Tests(test, { eq, ok });
 /* ------------------------------------------------------- Dirka frnikol (tests/frnikole.js) */
 frnikoleTests(test, { eq, ok });
 /* ------------------------------------------------------- Smučarski skoki (tests/skoki.js) */

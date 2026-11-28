@@ -1,0 +1,63 @@
+{
+ "note": "Offline liki dneva PRED promptom 41 (posneto 2026-11-28) — razpored do ROSTER_V2_FROM se ne sme spremeniti.",
+ "from": "2026-11-22",
+ "to": "2026-11-28",
+ "days": {
+  "2026-11-22": {
+   "klasika": "storm",
+   "klasika-mcu": "captain-marvel",
+   "klasika-dc": "martian-manhunter",
+   "emoji": "baron-mordo",
+   "kostum": "yelena-belova",
+   "dosje": "gamora"
+  },
+  "2026-11-23": {
+   "klasika": "captain-boomerang",
+   "klasika-mcu": "kang",
+   "klasika-dc": "aquaman",
+   "emoji": "black-adam",
+   "kostum": "peacemaker",
+   "dosje": "iron-man"
+  },
+  "2026-11-24": {
+   "klasika": "reverse-flash",
+   "klasika-mcu": "black-panther",
+   "klasika-dc": "black-adam",
+   "emoji": "batgirl",
+   "kostum": "gorilla-grodd",
+   "dosje": "she-hulk"
+  },
+  "2026-11-25": {
+   "klasika": "abomination",
+   "klasika-mcu": "vulture",
+   "klasika-dc": "krypto",
+   "emoji": "killmonger",
+   "kostum": "zemo",
+   "dosje": "penguin"
+  },
+  "2026-11-26": {
+   "klasika": "sersi",
+   "klasika-mcu": "professor-x",
+   "klasika-dc": "reverse-flash",
+   "emoji": "cyclops",
+   "kostum": "black-widow",
+   "dosje": "thor"
+  },
+  "2026-11-27": {
+   "klasika": "beast-boy",
+   "klasika-mcu": "shang-chi",
+   "klasika-dc": "deathstroke",
+   "emoji": "war-machine",
+   "kostum": "cheetah",
+   "dosje": "green-goblin"
+  },
+  "2026-11-28": {
+   "klasika": "brainiac",
+   "klasika-mcu": "war-machine",
+   "klasika-dc": "nightwing",
+   "emoji": "rocket",
+   "kostum": "howard-the-duck",
+   "dosje": "abomination"
+  }
+ }
+}

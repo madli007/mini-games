@@ -127,7 +127,7 @@ body.hd-body {
 
 /* ---------- tabela poskusov ---------- */
 .hd-board { --who: 150px; }
-.hd-colhead { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 6px; }
+.hd-colhead { display: grid; grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr)); gap: 4px; margin-bottom: 6px; }
 .hd-colh {
   display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; cursor: pointer;
   background: none; border: 0; color: var(--mg-dim); font: 600 11px/1.1 var(--mg-font); border-bottom: 2px solid var(--hd-paper-2);
@@ -141,7 +141,7 @@ body.hd-body {
 .hd-row.win { box-shadow: 4px 4px 0 var(--hd-ink), 0 0 0 2px var(--hd-g), 0 0 22px color-mix(in srgb, var(--hd-g) 45%, transparent); }
 .hd-row__who { display: flex; align-items: center; gap: 8px; padding: 0 2px 6px; min-width: 0; }
 .hd-row__who b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hd-row__cells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; perspective: 600px; }
+.hd-row__cells { display: grid; grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr)); gap: 4px; perspective: 600px; }
 
 .hd-cell {
   --cc: var(--hd-n); --ct: #fff;
@@ -152,6 +152,7 @@ body.hd-body {
 .hd-cell.c-g { --cc: var(--hd-g); --ct: var(--hd-g-t); }
 .hd-cell.c-y { --cc: var(--hd-y); --ct: var(--hd-y-t); }
 .hd-cell.c-r { --cc: var(--hd-r); --ct: var(--hd-r-t); }
+.hd-cell.c-n { --cc: #3b3f4a; --ct: #c9ccd4; opacity: .8; }   /* star poskus brez podatka (npr. Debi v MCU) */
 .hd-cell__in { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .hd-cell .v-full { display: none; }
 .hd-cell .v-any { display: inline; }
@@ -460,3 +461,17 @@ body.hd-body {
 @media (prefers-reduced-motion: reduce) {
   .hd-emo__c.pop, .hd-clues li.pop, .hd-file__list li.stamp .tx, .hd-perfect, .hd-perfect__in { animation: none; }
 }
+
+/* ---------------------------------------------------------------- prompt 41: težavnost tedna, prepoznavnost */
+.hd-level { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 13px; font-weight: 800;
+  background: rgba(255, 255, 255, .08); border: 2px solid rgba(255, 255, 255, .18); white-space: nowrap; }
+.hd-level--1 { border-color: #66bb6a; }
+.hd-level--2 { border-color: #ffb300; }
+.hd-level--3 { border-color: #ff5252; background: rgba(255, 82, 82, .14); }
+.hd-tabs__lvl { align-self: center; margin-right: 4px; }
+@media (max-width: 640px) { .hd-tabs__lvl { display: none; } }   /* na telefonu je oznaka v statusni vrstici načina */
+.hd-nums--3 { grid-template-columns: repeat(3, 1fr); }
+.hd-card__fame { margin-top: 4px; font-size: 12px; font-weight: 800; opacity: .85; letter-spacing: .02em; }
+.hd-card__fame.hd-fame--1 { color: #a5d6a7; }
+.hd-card__fame.hd-fame--2 { color: #ffe082; }
+.hd-card__fame.hd-fame--3 { color: #ff8a80; }

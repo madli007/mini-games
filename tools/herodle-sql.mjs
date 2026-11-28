@@ -1,12 +1,13 @@
 // Herodle: iz games/herodle/heroes.js + logic.js ustvari
 //   supabase/games/herodle-heroes.sql      — upsert atributov v public.herodle_heroes (poženi za herodle.sql)
-//   tests/fixtures/herodle-compare.json    — ~200 parov likov z rezultati primerjave iz logic.js
+//   tests/fixtures/herodle-compare.json    — ~200 parov 1. faze (ROSTER_V1) + pari novih likov + pari Samo MCU (mcu: true)
 //   supabase/games/herodle-hints.sql       — upsert namigov (Emoji/Kostum/Dosje) iz hints.js v public.herodle_hints
 //                                            (2. faza; poženi PO herodle-heroes.sql)
 // Uporaba: node tools/herodle-sql.mjs   (vsakič, ko dodaš ali spremeniš like)
 // Test »herodle: SQL in fikstura sta sveža« preveri, da se datoteki ujemata s podatki.
 import { HEROES } from '../games/herodle/heroes.js';
 import { compare, attrKey, colorName } from '../games/herodle/logic.js';
+import { ROSTER_V1 } from '../games/herodle/roster.js';
 import { HINTS } from '../games/herodle/hints.js';
 import { rng } from '../shared/util.js';
 
@@ -14,20 +15,23 @@ const q = s => `'${String(s).replace(/'/g, "''")}'`;
 const arr = a => (a.length ? `array[${a.map(q).join(', ')}]::text[]` : `'{}'::text[]`);
 
 export function heroesSql(heroes = HEROES) {
-  const rows = heroes.map(h => `  (${q(h.id)}, ${q(h.universe)}, ${arr(h.teams)}, ${q(h.species)}, ${arr(h.origins)}, ${q(h.gender)}, ${h.firstComic}, ${q(h.alignment)}, ${h.inMcu})`);
+  const rows = heroes.map(h => `  (${q(h.id)}, ${q(h.universe)}, ${arr(h.teams)}, ${q(h.species)}, ${arr(h.origins)}, ${q(h.gender)}, ${h.firstComic}, ${q(h.alignment)}, ${h.inMcu}, ${h.fame}, ${h.mcuDebut ?? 'null'}, ${h.medium ? q(h.medium) : 'null'})`);
   return `-- =====================================================================
 --  HERODLE — atributi likov za primerjavo (GENERIRANO, ne urejaj ročno)
 --  Ustvari: node tools/herodle-sql.mjs  ·  Poženi PO supabase/games/herodle.sql.
 --  ${heroes.length} likov. Razpored (herodle_daily) se ob dodajanju likov za pretekle dni ne spremeni.
 -- =====================================================================
-insert into public.herodle_heroes (id, universe, teams, species, origins, gender, first_comic, alignment, in_mcu) values
+insert into public.herodle_heroes (id, universe, teams, species, origins, gender, first_comic, alignment, in_mcu, fame, mcu_debut, medium) values
 ${rows.join(',\n')}
 on conflict (id) do update set universe = excluded.universe, teams = excluded.teams, species = excluded.species,
   origins = excluded.origins, gender = excluded.gender, first_comic = excluded.first_comic,
-  alignment = excluded.alignment, in_mcu = excluded.in_mcu;
+  alignment = excluded.alignment, in_mcu = excluded.in_mcu, fame = excluded.fame,
+  mcu_debut = excluded.mcu_debut, medium = excluded.medium;
 
--- dopolni razpored za nove like (manjkajoči dnevi; pretekli ostanejo)
-select private.herodle_fill((now() at time zone 'Europe/Ljubljana')::date, 400);
+-- Razpored: pretekli in DANAŠNJI dnevi ostanejo; prihodnji se izbrišejo in znova napolnijo, da pridejo
+-- novi liki in težavnost tedna (polnjenje je deterministično: isti liki + ista sol = isti razpored).
+delete from public.herodle_daily where date > private.herodle_today();
+select private.herodle_fill(private.herodle_today(), 400);
 `;
 }
 
@@ -80,9 +84,55 @@ export function fixturePairs(heroes = HEROES, n = 200) {
   return pairs;
 }
 
+/** Pari novih likov (prompt 41) z vsemi liki (izmenično ugibani in skriti). */
+export function newHeroPairs(heroes = HEROES, n = 80) {
+  const old = new Set(ROSTER_V1.klasika);
+  const fresh = heroes.filter(h => !old.has(h.id));
+  const out = [];
+  if (!fresh.length) return out;
+  const seen = new Set();
+  const r = rng('herodle-fixture-41');
+  while (out.length < n) {
+    const a = r.pick(fresh), b = r.pick(heroes);
+    const [g, t] = out.length % 2 ? [b, a] : [a, b];
+    const k = g.id + '>' + t.id;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push({ guess: g.id, target: t.id, result: compare(g, t) });
+  }
+  return out;
+}
+
+/** Pari Samo MCU (mcu: true, z »Debi v MCU«): robni primeri 0 / ±1 / ±2 / ±3 leta + isti lik + naključni. */
+export function mcuPairs(heroes = HEROES, n = 80) {
+  const mcu = heroes.filter(h => h.inMcu);
+  const out = [];
+  const seen = new Set();
+  const add = (a, b) => {
+    const k = a.id + '>' + b.id;
+    if (seen.has(k)) return;
+    seen.add(k);
+    out.push({ guess: a.id, target: b.id, mcu: true, result: compare(a, b, { mcu: true }) });
+  };
+  for (const d of [0, 1, 2, -2, 3, -3]) {
+    let c = 0;
+    for (const a of mcu) for (const b of mcu) if (c < 4 && a.id !== b.id && b.mcuDebut - a.mcuDebut === d && !seen.has(a.id + '>' + b.id)) { add(a, b); c++; }
+  }
+  add(mcu[0], mcu[0]);
+  const r = rng('herodle-fixture-mcu');
+  while (out.length < n) add(r.pick(mcu), r.pick(mcu));
+  return out;
+}
+
+/**
+ * Fikstura: pari 1. faze (izračunani na 180 likih iz ROSTER_V1, kot prej) + pari novih likov + pari Samo MCU.
+ * Razširi se, ne zamenja.
+ */
 export function fixtureJson(heroes = HEROES) {
   const note = JSON.stringify('GENERIRANO z node tools/herodle-sql.mjs — rezultati iz games/herodle/logic.js');
-  return `{"note": ${note},\n"pairs": [\n${fixturePairs(heroes).map(p => JSON.stringify(p)).join(',\n')}\n]}\n`;
+  const old = new Set(ROSTER_V1.klasika);
+  const pairs = [...fixturePairs(heroes.filter(h => old.has(h.id))), ...newHeroPairs(heroes), ...mcuPairs(heroes)];
+  return `{"note": ${note},\n"pairs": [\n${pairs.map(p => JSON.stringify(p)).join(',\n')}\n]}\n`;
 }
 
 if (typeof process !== 'undefined' && /herodle-sql\.mjs$/.test(process.argv?.[1] || '')) {
@@ -92,5 +142,5 @@ if (typeof process !== 'undefined' && /herodle-sql\.mjs$/.test(process.argv?.[1]
   await mkdir(new URL('tests/fixtures/', root), { recursive: true });
   await writeFile(new URL('tests/fixtures/herodle-compare.json', root), fixtureJson());
   await writeFile(new URL('supabase/games/herodle-hints.sql', root), hintsSql());
-  console.log(`herodle-heroes.sql: ${HEROES.length} likov · herodle-compare.json: ${fixturePairs().length} parov · herodle-hints.sql: ${Object.keys(HINTS).length} likov`);
+  console.log(`herodle-heroes.sql: ${HEROES.length} likov · herodle-compare.json: ${JSON.parse(fixtureJson()).pairs.length} parov · herodle-hints.sql: ${Object.keys(HINTS).length} likov`);
 }

@@ -7,8 +7,9 @@
                        onChange(), openStats(mode), showLegend() }
    ===================================================================== */
 import {
-  ATTRS, POOLS, POOL_IDS, poolHeroes, poolLabel, compare, attrValue, allGreen, hardModeViolation, comment,
+  POOLS, POOL_IDS, poolHeroes, poolLabel, attrValue, allGreen, hardModeViolation, comment,
   shareText, pluralPoskus, vPoskusih, pickBonus, xpFor, streaks, puzzleNumber,
+  attrsFor, dayLevel, levelText, heroesForDate, ROSTER_V2_FROM,
 } from '../logic.js';
 import { createSearch, token } from '../search.js';
 import { runBonus, heroCard, bonusSummary } from '../bonus.js';
@@ -60,6 +61,8 @@ function render() {
   search?.destroy(); search = null;
   game = ctx.store.loadGame(mode, ctx.date);
   const hard = game.hard ?? ctx.store.getSettings().hard;
+  const attrs = attrsFor(mode);
+  const lvl = levelText(ctx.date);
   root.innerHTML = `<div class="hd-mode">
     ${ctx.archive ? '' : `<div class="hd-pools" role="tablist" aria-label="Bazen">${POOLS.map(p => {
       return `<button class="hd-pool" role="tab" data-p="${p.id}" aria-selected="${p.id === mode}">${esc(p.label)}<span class="hd-pool__mark"></span></button>`;
@@ -68,14 +71,15 @@ function render() {
       <span class="hd-status__no">#${puzzleNumber(ctx.date)}</span>
       <span class="hd-status__pool">Klasika · ${esc(poolLabel(mode))}</span>
       <span class="mg-spacer"></span>
+      ${lvl ? `<span class="hd-level hd-level--${dayLevel(ctx.date)}" title="Težavnost dneva (po dnevu v tednu)">${esc(lvl)}</span>` : ''}
       ${hard ? '<span class="mg-badge mg-badge--red" title="Težki način">💀 težki</span>' : ''}
       <span class="hd-status__n" id="hdCount"></span>
     </div>
     <div id="hdSearch" class="hd-searchwrap"></div>
     <div class="hd-comment" id="hdComment" aria-live="polite"></div>
     <div id="hdEnd"></div>
-    <div class="hd-board">
-      <div class="hd-colhead" aria-hidden="false">${ATTRS.map(a => `<button type="button" class="hd-colh" data-k="${a.key}" title="${esc(a.label)}"><span class="i">${a.icon}</span><span class="t">${esc(a.label)}</span></button>`).join('')}</div>
+    <div class="hd-board" style="--cols:${attrs.length}">
+      <div class="hd-colhead" aria-hidden="false">${attrs.map(a => `<button type="button" class="hd-colh" data-k="${a.key}" title="${esc(a.label)}"><span class="i">${a.icon}</span><span class="t">${esc(a.label)}</span></button>`).join('')}</div>
       <div class="hd-rows" id="hdRows"></div>
       <div class="hd-empty mg-muted" id="hdEmpty">Vpiši prvega junaka. Barve ti povedo, kako blizu si.</div>
     </div>
@@ -130,11 +134,18 @@ function renderGiveUp() {
   el.querySelector('#hdGive').addEventListener('click', giveUp);
 }
 
-function cellHtml(h, a, r, k) {
+export function cellHtml(h, a, r, k) {
   const c = r[a.key];
+  // star shranjen poskus (npr. pred stolpcem »Debi v MCU«): siva celica brez podatka
+  if (!c) {
+    return `<div class="hd-cell c-n" style="--i:${k}" title="${esc(a.label)}: ni podatka (poskus pred novim stolpcem)">
+    <span class="hd-cell__in"><span class="v-full">—</span><span class="v-short">—</span><span class="hd-cell__foot"><i class="sym" aria-hidden="true">·</i></span></span>
+    <span class="mg-hidden">ni podatka</span></div>`;
+  }
   const full = attrValue(h, a.key), short = attrValue(h, a.key, true);
-  const arrow = a.key === 'year' && r.dir ? `<span class="hd-arr ${r.dir}" aria-label="${r.dir === 'up' ? 'kasneje' : 'prej'}">${r.dir === 'up' ? '↑' : '↓'}</span>` : '';
-  const desc = { g: 'pravilno', y: a.key === 'year' ? 'blizu' : 'delno', r: 'narobe' }[c];
+  const dir = a.key === 'year' ? r.dir : a.key === 'debut' ? r.ddir : null;
+  const arrow = dir ? `<span class="hd-arr ${dir}" aria-label="${dir === 'up' ? 'kasneje' : 'prej'}">${dir === 'up' ? '↑' : '↓'}</span>` : '';
+  const desc = { g: 'pravilno', y: a.key === 'year' || a.key === 'debut' ? 'blizu' : 'delno', r: 'narobe' }[c];
   return `<div class="hd-cell c-${c}" style="--i:${k}" title="${esc(a.label)}: ${esc(full)} (${desc})">
     <span class="hd-cell__in"><span class="v-full">${esc(full)}</span><span class="v-short">${esc(short)}</span>
     <span class="hd-cell__foot"><i class="sym" aria-hidden="true">${SYM[c]}</i>${arrow}</span></span>
@@ -146,7 +157,7 @@ function rowHtml(g, fresh) {
   const win = allGreen(g.r);
   return `<div class="hd-row${fresh ? ' fresh' : ''}${win ? ' win' : ''}" data-id="${g.id}">
     <div class="hd-row__who">${token(h)}<b>${esc(h.name)}</b></div>
-    <div class="hd-row__cells">${ATTRS.map((a, k) => cellHtml(h, a, g.r, k)).join('')}</div></div>`;
+    <div class="hd-row__cells">${attrsFor(mode).map((a, k) => cellHtml(h, a, g.r, k)).join('')}</div></div>`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -186,8 +197,9 @@ async function guess(hero) {
   rows.insertAdjacentHTML('afterbegin', rowHtml(game.guesses.at(-1), !reduced()));
   updateCount();
   renderGiveUp();
-  const anim = reduced() ? 0 : (ATTRS.length - 1) * FLIP_GAP + FLIP_DUR;
-  if (!reduced()) ATTRS.forEach((a, k) => timers.push(setTimeout(() => ctx.sound.tick(res.result[a.key]), k * FLIP_GAP + FLIP_DUR / 2)));
+  const attrs = attrsFor(mode);
+  const anim = reduced() ? 0 : (attrs.length - 1) * FLIP_GAP + FLIP_DUR;
+  if (!reduced()) attrs.forEach((a, k) => timers.push(setTimeout(() => ctx.sound.tick(res.result[a.key]), k * FLIP_GAP + FLIP_DUR / 2)));
   await sleep(anim + 60);
   if (!root) return;
   const n = game.guesses.length;
@@ -230,10 +242,10 @@ async function win() {
 
 async function report(n, firstToday) {
   const { hub } = ctx;
-  if (ctx.archive) { ctx.archive.onFinish({ mode, solved: true, attempts: n }); ctx.onChange(); return; }
+  if (ctx.archive) { ctx.archive.onFinish({ mode, solved: true, attempts: n, heroId: game.heroId }); ctx.onChange(); return; }
   try {
     await hub.submitScore(n, { seed: `${ctx.date}:${mode}`, meta: { hard: !!game.hard, mode } });
-    await hub.awardXp(xpFor({ solved: true, attempts: n }), 'herodle: klasika');
+    await hub.awardXp(xpFor({ solved: true, attempts: n, hardDay: dayLevel(ctx.date) === 3 }), 'herodle: klasika');
     hub.reportGame({ won: true, players: 1, score: n, daily: true })
       .then(() => hub.reportEvent('herodle:classic', n))
       .then(() => firstToday && hub.reportEvent('herodle:solved-day', 1))
@@ -247,6 +259,7 @@ async function report(n, firstToday) {
     if (st >= 7) await ctx.unlock('teden');
     if (st >= 30) await ctx.unlock('mesec');
     if (ctx.store.loadGame('klasika-mcu', ctx.date).solved && ctx.store.loadGame('klasika-dc', ctx.date).solved) await ctx.unlock('oba-svetova');
+    await ctx.onSolved?.({ mode, heroId: game.heroId, attempts: n, game });
     await ctx.afterSolve?.();
   } catch (e) {
     console.warn('[herodle] report', e);
@@ -353,7 +366,8 @@ function nextMidnight() {
 async function bonus(fresh) {
   const hero = ctx.byId.get(game.heroId);
   const box = root.querySelector('#hdBonus');
-  const qs = pickBonus(hero, ctx.heroes, `${ctx.date}:herodle:bonus:${mode}`);
+  // pretekli dnevi (pred V2): isti liki in vrste vprašanj kot ob objavi
+  const qs = pickBonus(hero, heroesForDate(ctx.date, ctx.heroes), `${ctx.date}:herodle:bonus:${mode}`, 3, { v2: ctx.date >= ROSTER_V2_FROM });
   const b = game.bonus;
   const done = () => {
     box.innerHTML = `<div class="hd-bonus__done"><span>Bonus</span><b>${b.stars ? '⭐'.repeat(b.stars) : '0 ⭐'}</b></div>${bonusSummary(qs, b.answers)}`;

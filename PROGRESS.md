@@ -1695,3 +1695,96 @@ Pričakovane nadgradnje pri nivoju i: hitrost round(4·i/19), bonus round(2·i/1
 - Velikost resnične dolge kariere (več sezon) in odrezovanje ghostov pri resničnih rekordih — le s testi.
 - Telefon (375×812): UI se ni spremenil, zato ni bil ponovno preverjen.
 - Testni profil `TestNapredek` (`?igralec=45`) je po preverjanju izbrisan (anonimni uporabnik, profil in vsi njegovi zapisi).
+
+# Herodle — novi liki MCU, Debi v MCU, medij, težavnost tedna (prompt 41, 28. 11. 2026)
+
+## Načrt
+- [x] **Pravilo `inMcu`** zapisano v glavo `heroes.js`, v `games/herodle/README.md` in v legendo igre. Robni primeri:
+  animirane serije Marvel Animation v lastni kontinuiteti (*X-Men '97*, *Your Friendly Neighborhood Spider-Man*) **ne štejejo**
+  (štejejo *What If…?*, *Marvel Zombies* in posebne epizode). Pri razhajanju stripa in MCU (spol, civilno ime) velja MCU, polje je v `unsure`.
+- [x] **Pregled 107 Marvel likov** — spremembe `inMcu` (false → true):
+
+  | Lik | Utemeljitev | Vir |
+  |---|---|---|
+  | `luke-cage` | *Jessica Jones* (Netflix, 2015), *Luke Cage* | pravilo (Netflix Defenders) |
+  | `iron-fist` | *Iron Fist* (Netflix, 2017) | pravilo (Netflix Defenders) |
+  | `blade` | Wesley Snipes v *Deadpool & Wolverine* (2024); glas Mahershale Alija v *Eternals* (2021) je le glas → `mcuDebut` 2024 v `unsure` | [CinemaBlend](https://cinemablend.com/superheroes/marvel-cinematic-universe/12-deadpool-wolverine-biggest-cameos-7-may-missed), [Tom's Guide](https://www.tomsguide.com/entertainment/movies/every-major-deadpool-and-wolverine-cameo-all-the-biggest-surprises-detailed) |
+  | `juggernaut` | *Deadpool & Wolverine* (Aaron W. Reed) | isti viri |
+  | `psylocke` | *Deadpool & Wolverine* (v ozadju, igralka ni zanesljiva) → `mcuDebut` v `unsure` | isti viri |
+  | `mephisto` | *Ironheart* (Disney+, 2025, Sacha Baron Cohen) | [NME](https://www.nme.com/news/tv/who-is-mephisto-in-ironheart-3875188), [THR](https://www.hollywoodreporter.com/tv/tv-features/ironheart-star-dominique-thorne-didnt-know-about-mephistos-official-mcu-entry-until-filming-1236311887/) |
+  | `venom` | Eddie Brock v prizoru med špico *Spider-Man: No Way Home* (2021, Marvel Studios) | iz spomina — **preveri** |
+  | `doctor-doom` | kratek prizor med špico *The Fantastic Four: First Steps* (2025, od zadaj, Robert Downey Jr.); *Avengers: Doomsday* izide šele 18. 12. 2026 → `mcuDebut`, `actors` v `unsure` | [TheWrap](https://www.thewrap.com/fantastic-four-post-credits-scene-explained), [Kotaku](https://kotaku.com/fantastic-four-first-steps-doctor-doom-post-credits-rdj-1851786982) |
+
+  Ostali `false` po pravilu: Kraven, Rhino, Carnage (Sony), Miles Morales, Spider-Gwen (Sony animirano), Cyclops, Jean Grey, Storm,
+  Nightcrawler, Rogue, Emma Frost, Magneto, Mystique, Apocalypse, Cable (Fox; *X-Men '97* ne šteje), Ghost Rider (le ABC).
+  Noben star MCU lik ni izpadel (test). Popravka atributov zaradi neločljivosti z novimi liki: `odin` izvor + Magija (Odinova
+  moč), `mister-fantastic` izvor + Tehnologija (izumitelj) — spremeni 1 od 200 starih parov fiksture (Yondu → Mister Fantastic, izvor rumeno).
+- [x] **Zaščita razporeda:** fikstura `tests/fixtures/herodle-offline-v1.json` (vsi načini, 22.–28. 11. 2026) posneta PRED
+  spremembo; `games/herodle/roster.js` (`ROSTER_V1`, 180/83/73 id-jev); `ROSTER_V2_FROM = '2026-11-29'`. Online: posnetek
+  `herodle_daily` do danes pred uvozom, po uvozu enak (39/39 vrstic).
+- [x] **74 novih likov** (Marvel 71, DC 3) — Marvel: filmi 47, Disney+ 16, Netflix 8; DC: John Stewart, Clayface, The Engineer.
+  Skupaj 254 likov (Marvel 178, DC 76), v MCU 162 (prvi nastop: film 124, Disney+ 23, Netflix 15).
+  Nova ekipa `Young Avengers` (Cassie Lang, Kate Bishop, America Chavez, Wiccan — 4 brez prave ekipe).
+  Iz 2025–2026: Sentry (*Thunderbolts*), Red Hulk in Leader (*Captain America: Brave New World*), The Hood (*Ironheart*),
+  Human Torch in Thing (*First Steps*), Wonder Man (Disney+, 27. 1. 2026), White Tiger in Muse (*Daredevil: Born Again*),
+  Tombstone (*Spider-Man: Brand New Day*, 31. 7. 2026), DC: John Stewart (*Lanterns*), Clayface (film 2026), The Engineer (*Superman* 2025).
+  Viri izdaj: [TheWrap 2026](https://www.thewrap.com/creative-content/what-to-watch/2026-marvel-movies-tv-shows/),
+  [Gizmodo BND](https://gizmodo.com/spider-man-brand-new-day-is-bringing-back-hulk-and-scorpion-2000638088),
+  [ComicBook DD:BA S2](https://comicbook.com/tv-shows/list/daredevil-born-again-season-2s-cast-has-15-new-returning-marvel-characters/),
+  [Tom's Guide DCU](https://www.tomsguide.com/entertainment/every-upcoming-dc-universe-movie-and-tv-show).
+- [x] **Izpuščeni predlogi:** Nakia (enakih 7 atributov kot Okoye), Ajak (neločljiva od Thene; v stripu moški), Makkari
+  (spol in prvi nastop nejasna), Gilgamesh (neločljiv od Kinga), Cull Obsidian (neločljiv od Ebony Mawa), Xialing in Madame Gao
+  (šibek oz. nezanesljiv izvor v stripih), Dar-Benn (premalo znana, nezanesljivi podatki), Scarlet Scarab (Layla je lik MCU),
+  Gravik (lik MCU brez stripa). Eros je dodan kot `starfox`, Photon kot `monica-rambeau`, Rio Vidal kot `death`, Thaddeus Ross
+  kot `red-hulk`. *VisionQuest* (jesen 2026) — izid ni potrjen, likov iz nje ni.
+- [x] **Nova polja** `mcuDebut`, `medium`, `fame` za vseh 254; validacija (`MEDIUMS`, `FAMES`, `inMcu` ⇔ `mcuDebut`/`medium`).
+  Razporeditev `fame`: **1 = 92 (36 %) · 2 = 102 (40 %) · 3 = 60 (24 %)**.
+- [x] **Namigi** za vse nove like (5 emojijev, paleta, simbol, 6× dosje, 2–3 dejstva), lastna besedila; dosje brez imen (test).
+- [x] **Stolpec »Debi v MCU«** v Samo MCU (`logic.compare(…, { mcu })` + `private.herodle_cmp(a, b, p_mcu)`), 7 stolpcev
+  (Univerzum, ki je v MCU vedno Marvel, se tam ne prikaže), 7. simbol v deljenju, star poskus → siva celica »—« / ⬛.
+- [x] **Težavnost tedna** offline (`logic.js` V2) in online (`private.herodle_fill` + `herodle_fame_dist`), okno
+  `min(n − 1, 120, ⌊0,7·n⌋)` — z oknom 120 je Samo DC (76 likov) dosegel le 55 % dni po pravilu, z ⌊0,7·n⌋ 100 %.
+  Oznaka 🌶️ pri zavihku in v statusni vrstici, čili pri deljenju, statistika po težavnosti, +5 XP na težak dan.
+- [x] **Bonus:** »V katerem letu je lik prvič nastopil v MCU?« (drsnik) in »Kje …?« (Film / Disney+ / Netflix), le od V2.
+- [x] **Kartica:** »Debi v MCU: 2021 · Disney+« in oznaka prepoznavnosti.
+- [x] **Dosežki** `vikend-junak`, `netflix-veteran`, `mcu-kronist`; dogodka `herodle:hard-day`, `herodle:mcu-day`;
+  naloge `hard-day` (m) in `w-mcu-days-3` (w). V `shared/quests.js` nova neobvezna polja predloge `from` in `days` (+ shema),
+  da »težak dan« ni dnevna naloga na delovni dan in da nove predloge ne spremenijo že objavljenih nalog (test).
+- [x] Iskanje: ob enaki vrsti zadetka najprej bolj znani lik (»parker« → Spider-Man pred The Hood; »Ant-Man« ponudi Ant-Mana in Hanka Pyma).
+- [x] Testi: `tests/herodle3.js` (16), prilagojena 2 testa ciklov (zdaj V1) in 1 test bonusa (3 možnosti pri »Kje«). `games.json` opis (250+).
+
+## Dnevnik
+- Supabase (MCP): migracija `herodle_prompt41_schema` (stolpci `fame`, `mcu_debut`, `medium`, `herodle_cmp` s `p_mcu`,
+  `herodle_fame_dist`, `herodle_fill`, `herodle_check`, `herodle_compare(p_a, p_b, p_mcu)`), nato podatki (74 novih likov +
+  nova polja za 180 obstoječih) in namigi 74 likov; md5 vseh vrstic `herodle_heroes` in `herodle_hints` = podatki v repoju.
+  Izbrisani in znova napolnjeni le dnevi po 28. 11. 2026 (2394 vrstic do 1. 1. 2028); pretekli in današnji: 39/39 enakih.
+  Prihodnje leto: 100 % dni po pravilu težavnosti v vseh 6 načinih, 0 dni s trkom. `herodle_cmp` = `logic.compare` za vseh 360 parov fiksture (md5).
+  Advisors: security in performance brez novih opozoril (le obstoječa: tabele brez pravil namenoma, anonimna prijava, neuporabljeni indeksi).
+- `node tests/run-node.mjs`: 281/281; `tests.html`: 281/281.
+- Brskalnik offline: današnji liki vseh načinov enaki kot pred spremembo; `?date=2026-11-30` (pon) »🌶️ lahko«, `?date=2026-12-06`
+  (ned) »🌶️🌶️🌶️ težko«; Samo MCU 7 stolpcev z »Debi v MCU«; »Ant-Man« ponudi oba; kartica (Thing) z debijem in prepoznavnostjo;
+  statistika s povprečjem po težavnosti; telefon 375×812 (popravek: oznaka pri zavihkih je na telefonu skrita, ker je izrinila zavihek Dosje).
+  Konzola brez napak v igri in na dashboardu.
+- Brskalnik online (`?igralec=41`, profil `TestHerodle41`): Samo MCU, poskus Jessica Jones → strežnik vrne »Debi v MCU« 2015 ↑ (rdeče).
+  Testni profil je nato izbrisan (anonimni uporabnik, profil in zapisi).
+
+## Za ročno preverjanje (podatki)
+- `unsure` (bonus jih ne uporabi): `mcuDebut` pri `blade`, `psylocke`, `doctor-doom`, `kang` (He Who Remains 2021 ali Kang 2023?);
+  spol po MCU pri `ghost`, `taskmaster`, `cosmo`; `firstComic` pri `valkyrie`, `ayesha`, `cosmo`, `druig`, `sylvie`, `muse`,
+  `cottonmouth`, `captain-carter`, `engineer`; vrsta pri `ayesha`, `america-chavez`, `sylvie`, `wiccan`, `muse`; domovanja več likov.
+- `venom` v MCU (*No Way Home*) ter letnice prvih stripov novih likov so večinoma **iz spomina** (na spletu preverjeni: Talos 1994,
+  Arthur Harrow 1985, Kaecilius 1965, Kingo 1977, Eternals 1976, Druig ~1977); igralci in leta prvih filmov prav tako iz spomina.
+- Prepoznavnost (`fame`) je ocena; posebej preveri robne (npr. Valkyrie 1, Wong 1, Thing/Human Torch 1, Mephisto 2).
+- Namigi z `unsure`: `valkyrie`, `ayesha`, `druig`, `sylvie`, `wiccan`, `muse`, `cottonmouth` (dossier.0), `cosmo`, `whiplash`,
+  `america-chavez`, `pyro`, `captain-carter` (emoji).
+
+## Ni bilo preverjeno
+- Bonus vprašanji »Debi v MCU« / »Kje«, dosežki (`vikend-junak`, `netflix-veteran`, `mcu-kronist`) in XP na težak dan v živo
+  (le testi pravil) — prvi pravi dan V2 je 29. 11. 2026.
+- Online igranje dneva V2 (jutri) — preverjena sta le razpored v bazi in `herodle_check` za današnji dan.
+- Arhivski dan V1 v Samo MCU z novimi liki v iskanju (pravila: test, da noben star MCU lik ni izpadel).
+- Razlaga »7 stolpcev« za Samo MCU: Univerzum je skrit (vedno Marvel), »Debi v MCU« dodan; v deljenju ostane univerzum + 7. simbol.
+
+## Ni narejeno
+- Nič iz prioritet. *X-Men '97* namenoma ne šteje za `inMcu` (glej pravilo) — če želiš drugače, se to spremeni pri X-Men likih
+  in v offline razporedu od nove različice (V3).
