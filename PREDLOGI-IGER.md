@@ -14,7 +14,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 15. Hrčkova krogla (+ urejevalnik, proge skupnosti, naključne proge) | ✅ (📝 dirka, okolica) | `games/krogla/` |
 | Rušilec (party arena Krogle) | ✅ | `games/rusilec/` |
 | 19. Zaporedje | ✅ | `games/zaporedje/` |
-| Herodle (izven tega seznama, `../herodle.md`) | 🟡 faza 1–2 ✅, 📝 dvoboj (15), novi MCU liki in težavnost tedna (41), Herodex + vadba + trgovina (42), način Skupine (43) | `games/herodle/` |
+| Herodle (izven tega seznama, `../herodle.md`) | 🟡 faza 1–2 ✅, novi MCU liki in težavnost tedna ✅ (41), 📝 dvoboj (15), Herodex + vadba + trgovina (42), način Skupine (43) | `games/herodle/` |
 | 40. Dirka frnikol | 🟡 1. del ✅, 📝 2.–4. del | `games/frnikole/` |
 | 36. Smučarski skoki | ✅ vse tri faze (tekma, dnevni izziv, letalnica, svetovni pokal, kariera, oprema v trgovini), prave skakalnice ✅ | `games/skoki/`, prompti 11, 12, 29, 13 |
 | 37. Hrčkov minigolf | 📝 | prompt 10 |

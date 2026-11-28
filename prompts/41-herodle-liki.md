@@ -1,7 +1,7 @@
 # Prompt za AI agenta: Herodle — novi MCU liki, debi v MCU, medij, težavnost tedna
 
-> **Stanje:** ⬜ čaka — lahko takoj (predpogoja 09 in 14 sta narejena). Ne poganjaj hkrati s 15 (oba spreminjata
-> `heroes.js`/`hints.js`).
+> **Stanje:** ✅ narejeno (commit `d242c50`, 28. 11. 2026) — 254 likov, pravilo `inMcu`, »Debi v MCU«, težavnost tedna;
+> povzetek v `PROGRESS.md`.
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/41-herodle-liki.md in ga v celoti izvedi.«**
