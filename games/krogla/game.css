@@ -92,6 +92,13 @@ body.kr-playing .mg-header { display: none; }
 .kr-hud__mid { text-align: center; }
 .kr-chip { pointer-events: none; background: rgba(9, 10, 26, .72); border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px; padding: 5px 11px; font-size: 14px; font-weight: 700; white-space: nowrap; }
 .kr-chip--dim { color: var(--mg-dim); font-weight: 400; }
+#hudLevel { font-size: 16px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.kr-chip__n { color: var(--mg-dim); font-weight: 400; margin-right: 6px; }
+.kr-chip__n:empty { display: none; }
+.kr-runlist { margin-top: 10px; font-size: 14px; }
+.kr-runlist td:first-child { color: var(--mg-dim); width: 2.2em; }
+.kr-runlist td:nth-child(3) { text-align: right; font-variant-numeric: tabular-nums; }
+.kr-runlist td:last-child { color: var(--mg-yellow); width: 5.5em; text-align: right; }
 .kr-chip--pts { color: var(--mg-yellow); }
 .kr-chip--pts:empty { display: none; }
 .kr-clock { font-family: var(--mg-font-title); font-size: 34px; color: #fff; text-shadow: 0 0 14px rgba(77, 225, 255, .7), 0 2px 0 #000; line-height: 1.1; }
@@ -127,6 +134,7 @@ body.kr-playing .mg-header { display: none; }
 @media (max-width: 560px) {
   .kr-clock { font-size: 26px; }
   .kr-chip { font-size: 12px; padding: 4px 8px; }
+  #hudLevel { font-size: 13px; }
   .kr-hud { grid-template-columns: 1fr auto 1fr; }
   .kr-btn { width: 38px; height: 38px; font-size: 16px; }
   .kr-hero__icon { font-size: 44px; }

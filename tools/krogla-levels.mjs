@@ -9,7 +9,7 @@
    rešljiva, in izmerimo čase za medalje. Rezultat je navaden JSON (format: games/krogla/README.md).
    ===================================================================== */
 import { writeFile, readFile, mkdir } from 'node:fs/promises';
-import { validateLevel, formatLevelJson } from '../games/krogla/level.js';
+import { validateLevel, formatLevelJson, heightOf } from '../games/krogla/level.js';
 import { Track, finish, D4 } from '../games/krogla/editor/track.js';
 import { medalsFromTime, timeBonusFromTime, lenFromTime } from '../games/krogla/rules.js';
 import { runAutopilot } from '../games/krogla/autopilot.js';
@@ -638,7 +638,7 @@ def({ id: '15-britev', name: 'Britev', set: 3, theme: 'neon', look: 'neon', diff
   T.go(1).wp({ until: [3, 1.12, 1.3], stop: true, r: 0.35 });
   T.go(1, { w: 1 });
   for (let k = 0; k < 3; k++) { T.go(2, { w: 1 }); const [fx, fz] = T.rel((k % 2 ? -1 : 1) * 0.7, 0); T.add('fans', { x: fx, z: fz, dir: [k % 2 ? 1 : -1, 0], len: 1.6, width: 1.6, force: 9, ...RH }); }
-  T.go(1, { w: 1 }).wp({ speed: 4 }).go(2, { w: 3 }).mark('star', 1).mark('clock', -1).go(1).mark('star').mark('goal').go(1);
+  T.go(1, { w: 1 }).wp({ speed: 4 }).go(2, { w: 3 }).mark('star', 1).mark('clock', -1).mark('star').go(1).mark('goal').go(1);   // zvezdica pred ciljem (ne v njem)
   T.wp({}, 0, -1);
   return T;
 });
@@ -903,10 +903,10 @@ def({ id: '27-nebesna-lestev', name: 'Nebesna lestev', set: 3, theme: 'stolp', l
   T.lift(2).mark('cp');
   T.fans(3, { s: 1 }).go(2, { up: 2 }).go(2).mark('cp');
   T.turn('E').go(2).go(8, { w: 1, wp: { speed: 4 } }).go(2, { w: 3 }).mark('clock', 0, -1);
-  T.lift(2).mark('cp');
+  T.lift(2).go(1).mark('cp');   // go(1): vogal zavoja ne sme prekriti dvigala (moverClash)
   T.turn('N').go(1).wasps(2).go(5, { up: 3 }).mark('cp');
   T.turn('W').go(2).fans(3, { s: -1, force: 7.5 }).mark('star', 0, -2);
-  T.lift(2).mark('cp');
+  T.lift(2).go(1).mark('cp');
   T.turn('N').go(2).go(7, { w: 1, ch: 'x', wp: { speed: 3.6 } }).go(2, { w: 3 }).mark('cp');
   T.go(4, { up: 3 }).mark('clock', -1);
   T.turn('E').go(2).wasps(2).mark('cp');
@@ -914,7 +914,7 @@ def({ id: '27-nebesna-lestev', name: 'Nebesna lestev', set: 3, theme: 'stolp', l
   T.turn('N').go(2).vacuum(1, { len: 8, force: 6.5 }).mark('cp');
   T.go(3, { up: 2 }).springGap(true).mark('cp');
   T.turn('W').go(2).fans(2, { s: 1, force: 8 }).go(6, { w: 1 }).go(2, { w: 3 }).mark('star', 0, -1).mark('cp');
-  T.lift(2).turn('N').go(2).mark('clock', 1).go(3).mark('star').mark('goal').go(2);
+  T.lift(2).go(1).turn('N').go(2).mark('clock', 1).go(2).mark('star').go(1).mark('goal').go(2);   // zvezdica pred ciljem (ne v njem)
   T.wp({}, 0, -1);
   return T;
 });
@@ -958,6 +958,28 @@ def({ id: '28-hrckov-maraton', name: 'Hrčkov maraton', set: 3, theme: 'nemogoce
 
 const r1 = x => Math.round(x * 10) / 10;
 const DUMP = (process.argv.find(a => a.startsWith('--dump=')) || '').slice(7);
+
+/**
+ * Ploščice, ki jih premična plošča (dvigalo, voziček …) na svoji poti prekrije na višini, kjer se srečata
+ * (plošča bi bila v progi in bi se z njo bliskala). Vrne seznam »c,r«.
+ */
+function moverClash(L) {
+  const out = [];
+  for (const m of L.movers || []) {
+    const xs = m.path.map(p => p[0]), ys = m.path.map(p => p[1]), zs = m.path.map(p => p[2]);
+    const hw = m.size[0] / 2 - 0.01, hd = m.size[1] / 2 - 0.01;
+    const lo = Math.min(...ys), hi = Math.max(...ys);
+    for (let r = Math.floor(Math.min(...zs) - hd); r <= Math.floor(Math.max(...zs) + hd); r++) {
+      for (let c = Math.floor(Math.min(...xs) - hw); c <= Math.floor(Math.max(...xs) + hw); c++) {
+        const ch = L.map[r]?.[c];
+        if (!ch || ch === ' ') continue;
+        const h = heightOf(L.hmap?.[r]?.[c] ?? '0');
+        if (h > lo - 1 && h < hi + 0.5) out.push(`${c},${r}`);
+      }
+    }
+  }
+  return out;
+}
 
 /** Izpis proge z višinami, potjo autopilota (številke) in mesti padcev (X). */
 function dump(L, res) {
@@ -1120,6 +1142,10 @@ async function main() {
     }
     if (T.shortcuts?.length) L.shortcuts = T.shortcuts.map(r => ({ x: r.x + sx, z: r.z + sz, w: r.w, d: r.d }));
     if (T.clash?.length) console.log(`⚠ ${meta.id}: proga se dotika sama sebe: ${[...new Set(T.clash)].slice(0, 8).join('; ')}`);
+    const mc = moverClash(L);
+    if (mc.length) { console.log(`✘ ${meta.id}: premična plošča se prekriva s ploščicami proge: ${mc.slice(0, 8).join('; ')}`); bad++; }
+    // pobiralka v cilju se ne da pobrati (cilj konča progo prej)
+    for (const p of L.pickups) if (Math.hypot(p.x - L.goal[0], p.z - L.goal[1]) < 0.9) { console.log(`✘ ${meta.id}: ${p.t === 'star' ? 'zvezdica' : 'ura'} je v cilju (${p.x}, ${p.z})`); bad++; }
     const res = runAutopilot(L, { trace: DUMP && meta.id.startsWith(DUMP) });
     if (DUMP && meta.id.startsWith(DUMP)) dump(L, res);
     const A = res.time;

@@ -1298,7 +1298,12 @@ async function startLevel() {
   $('#overlay').classList.add('mg-hidden');
   // oznaka proge
   const n = mode.idx + 1, total = mode.levels.length;
-  $('#hudLevel').textContent = mode.custom ? '✏️ ' + base.name : mode.kind === 'trial' ? `${ORDER.indexOf(base.id) + 1}. ${base.name}` : `${n}/${total} · ${base.name}`;
+  // oznaka: številka (zatemnjena) + ime proge (vedno kot besedilo — lastne proge so lahko od drugod)
+  const hl = $('#hudLevel');
+  hl.innerHTML = '<span class="kr-chip__n"></span><span class="kr-chip__name"></span>';
+  hl.firstChild.textContent = mode.custom ? '✏️' : mode.kind === 'trial' ? `${ORDER.indexOf(base.id) + 1}.` : `${n}/${total}`;
+  hl.lastChild.textContent = base.name + (mode.mirror ? ' 🪞' : '');
+  hl.title = base.name;
   const modeTxt = { tourney: `${mode.cup?.icon || ''} ${mode.cup?.id === 'klasika' ? 'Turnir' : mode.cup?.name || 'Turnir'} · ${R.DIFFS[mode.diff]?.name}${mode.resumed ? ' · prekinjeno' : ''}`, mirror: `Zrcalo · ${R.DIFFS[mode.diff]?.name}`, daily: `Dnevni · ${mode.mod?.name}`, trial: mode.custom?.community ? 'Proga skupnosti' : mode.custom ? 'Moja proga · brez lestvice' : mode.mirror ? 'Na čas · zrcaljeno' : 'Na čas' }[mode.kind];
   $('#hudMode').textContent = modeTxt; $('#hudMode').classList.remove('mg-hidden');
   let add = 0;
@@ -1438,6 +1443,7 @@ async function levelDone() {
   if (!play || play.base !== base) return;
   overlay(`<div class="mg-card mg-card--glow kr-panel">
     <h2 class="mg-title">Cilj!</h2>
+    <p class="mg-muted" style="margin:0" id="doneName"></p>
     <div class="kr-stats">
       <div><span>Čas proge</span><b>${R.fmtTime(time * 1000)}</b></div>
       <div><span>Preostala ura</span><b>${R.fmtClock(remaining)}</b></div>
@@ -1450,6 +1456,7 @@ async function levelDone() {
     ${canSave ? '<button class="mg-btn mg-btn--ghost" data-o="save">💾 Shrani in nadaljuj kasneje</button>' : ''}
   </div>`, v => { if (v === 'next') { play.next = null; goNext(); } else if (v === 'save') { play.next = null; saveCup(); } });
   if (nextL) $('#nextName').textContent = nextL.name;
+  $('#doneName').textContent = `${mode.idx + 1}/${mode.levels.length} · ${base.name}`;
   if (BOT) setTimeout(() => { if (play?.next === goNext) { play.next = null; goNext(); } }, 1500);
 }
 
@@ -1515,13 +1522,15 @@ async function endRun(completed) {
       <div><span>${counts ? 'Mesto' : 'Lestvica'}</span><b>${counts ? (meIdx >= 0 ? meIdx + 1 + '.' : '—') : 'trening'}</b></div>
     </div>
     ${completed ? `<p class="mg-center mg-small mg-muted">Preostala ura: ${R.fmtClock(run.clock)}</p>` : ''}
+    ${run.results.length ? `<table class="mg-table kr-runlist"><tbody>${run.results.map((r, i) => `<tr><td>${i + 1}.</td><td>${esc(mode.levels.find(L => L.id === r.id)?.name || r.id)}</td><td>${R.fmtTime(r.time * 1000)}</td><td>${'★'.repeat(r.stars)}</td></tr>`).join('')}</tbody></table>` : ''}
     ${kind === 'daily' && !mode.official ? '<p class="mg-center mg-small mg-muted">To je bil trening — za lestvico šteje le prvi poskus dneva.</p>' : ''}
     ${mode.resumed ? '<p class="mg-center mg-small mg-muted">Prekinjen (nadaljevan) maraton — rezultat ne šteje za lestvico.</p>' : ''}
     ${cup?.weekly ? `<p class="mg-center mg-small mg-muted">Tedenski pokal ${esc(mode.week)} — za lestvico šteje najboljši poskus tedna.</p>` : ''}`;
-  const v = await ui.results(list, { title, again: kind === 'daily' ? 'Trening' : 'Še enkrat', extraHtml: extra });
+  // »← Meni« vrne v meni krogle (ne na hub)
+  const v = await ui.results(list, { title, again: kind === 'daily' ? 'Trening' : 'Še enkrat', hub: false, exit: '← Meni', extraHtml: extra });
   await refreshAch();
   if (v === 'again') { if (kind === 'daily') startDaily(); else startCup(cup?.id || 'klasika', mode.diff, { mirror: kind === 'mirror' }); }
-  else if (v !== 'hub') showMenu('main');
+  else showMenu('main');
 }
 
 async function trialDone(time, stars, falls) {

@@ -584,10 +584,15 @@ function interact(w, b, ev) {
       ev.push({ type: p.t, k });
     }
   });
-  // kontrolne točke
+  // kontrolne točke: le na tleh ob zastavici (ne med padanjem mimo nje ali s proge nad/pod njo)
   (L.checkpoints || []).forEach((p, k) => {
     if (k <= w.checkpoint) return;
-    if ((b.x - p[0]) ** 2 + (b.z - p[1]) ** 2 < 0.75 ** 2) { w.checkpoint = k; ev.push({ type: 'checkpoint', k }); }
+    if ((b.x - p[0]) ** 2 + (b.z - p[1]) ** 2 >= 0.75 ** 2) return;
+    const top = groundAt(w, b, p[0], p[1], Infinity).h;
+    const above = b.y - b.r - top;
+    if (!Number.isFinite(top) || above < -0.3 || above > 1) return;
+    if (!b.grounded && b.vy < -1.5) return;
+    w.checkpoint = k; ev.push({ type: 'checkpoint', k });
   });
   // stikala
   for (const s of L.switches || []) {
