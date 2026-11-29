@@ -626,6 +626,17 @@ arhitekturo brez sprememb v `shared/`: ena mapa `games/<id>/`, čista logika v `
       20 nivojev v dveh sklopih, nadgradnje, dnevni nivo, drsniki; prompt 2 (`41-gneca-dvoboj`, napiše ga prompt 40
       na koncu) = dvoboj 1v1/2v2 online, še dva sklopa, šefi, predmeti v trgovini (barva topa, kostumi tekačev).
 
+### Kazino (ločena valuta)
+
+63. 📝 **Kazino: avtomati za žetone** ★★ — prompt [`46-kazino-slot`](prompts/46-kazino-slot.md) (`games/kazino/`)
+    - **Ločena valuta (žetoni 🎰)**, da varianca ne poruši kovančne ekonomije: dnevni dvig na 1.000, menjava samo
+      kovanci → žetoni, nikoli nazaj. Z žetoni se kupuje posebna kozmetika, ki je s kovanci ni.
+    - **Izid računa strežnik** (Postgres funkcije v Supabaseu, seme iz pgcrypto), klient le prikazuje — brez goljufanja,
+      brez offline načina. Motor determinističen iz semena (JS za simulacijo RTP, plpgsql za resnico, golden test).
+    - Prvi avtomat »Zlatorogov zaklad«: razširjeni wild, brezplačni vrtljaji z naraščajočim množiteljem in lepljivimi
+      wildi, bonus z izbiro, skupni jackpot med prijatelji. Motor odprt za nove avtomate (konfiguracija + vtičniki funkcij).
+    - **Kasneje (brez prompta):** več avtomatov, blackjack/ruleta za več igralcev v lobbyju, poker med prijatelji.
+
 ## Predlagan vrstni red (posodobljeno 23. 11. 2026)
 
 Hub, Ladjice, Krogla, Rušilec, Zaporedje, Herodle (1–2) in Dirka frnikol (1. del) so narejeni. Naprej:
