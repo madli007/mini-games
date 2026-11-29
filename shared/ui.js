@@ -541,7 +541,7 @@ const FX_COLORS = ['#ffd23f', '#ff4fd8', '#4de1ff', '#39ff88', '#ff8a1f', '#a78b
 /**
  * Učinek ob zmagi čez zaslon (konfeti, ognjemet, pikselni dež, zvezdice, GG).
  * Pri prefers-reduced-motion pokaže le kratek miren napis.
- * @param {'confetti'|'fireworks'|'pixelrain'|'stars'|'gg'} kind
+ * @param {'confetti'|'fireworks'|'pixelrain'|'stars'|'gg'|'snow'} kind
  * @param {{duration?:number}} [opt]
  */
 ui.winFx = function winFx(kind, { duration = 3600 } = {}) {
@@ -551,7 +551,13 @@ ui.winFx = function winFx(kind, { duration = 3600 } = {}) {
   const col = () => FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
   if (reducedMotion()) {
     el.classList.add('mgfx--still');
-    el.innerHTML = `<div class="mgfx__label">${kind === 'gg' ? 'GG' : '🏆'}</div>`;
+    el.innerHTML = `<div class="mgfx__label">${kind === 'gg' ? 'GG' : kind === 'snow' ? '❄️' : '🏆'}</div>`;
+  } else if (kind === 'snow') {
+    let html = '';
+    for (let i = 0; i < 46; i++) {
+      html += `<i style="left:${rnd(0, 100).toFixed(1)}%;--d:${rnd(0, 1.6).toFixed(2)}s;--t:${rnd(2.4, 3.6).toFixed(2)}s;--r:${rnd(-200, 200).toFixed(0)}deg;--x:${rnd(-80, 80).toFixed(0)}px;font-size:${rnd(12, 28).toFixed(0)}px">${Math.random() < 0.7 ? '❄' : '❅'}</i>`;
+    }
+    el.innerHTML = html;
   } else if (kind === 'confetti' || kind === 'pixelrain' || kind === 'stars') {
     const n = kind === 'pixelrain' ? 90 : kind === 'stars' ? 34 : 70;
     let html = '';

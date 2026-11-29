@@ -34,7 +34,9 @@ const herodleSql = await readFile(new URL('supabase/games/herodle.sql', root), '
 const gIdx = JSON.parse(await readFile(new URL('games/gneca/levels/index.json', root), 'utf8'));
 const gnecaLevels = await Promise.all(gIdx.sets.flatMap(s => s.levels).map(async f => JSON.parse(await readFile(new URL('games/gneca/levels/' + f, root), 'utf8'))));
 
+const advent = JSON.parse(await readFile(new URL('shared/advent.json', root), 'utf8'));
+
 const t0 = Date.now();
-const { fails } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels });
+const { fails } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent });
 console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 process.exit(fails ? 1 : 0);

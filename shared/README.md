@@ -28,7 +28,8 @@ Igre **ne vedo**, ali teče Supabase ali offline način — API je isti.
 | `util.js` | čista logika (PRNG, dnevni seed, kode sob, nivoji, validator sheme) |
 | `economy.js` | kovanci: viri, omejitve, niz dni, popust (čista logika) |
 | `quests.js` | generator dnevnih/tedenskih nalog in napredek (čista logika) |
-| `cosmetics.js`, `cosmetics.css` | katalog kozmetike (94 predmetov), dnevna ponudba, pogoji; izgled |
+| `advent.js`, `advent.json` | adventni koledar 1.–24. 12. (izzivi, stanja okenc, mejniki — čista logika) |
+| `cosmetics.js`, `cosmetics.css` | katalog kozmetike (99 predmetov), dnevna ponudba, pogoji; izgled |
 | `storage.js` | varen `localStorage` (vse v `try/catch`) |
 | `sport/` | športni okvir: tekma v serijah, replay v živo, sezona pokala, KO/turneja, kariera (glej `sport/README.md`) |
 | `config.js` | Supabase URL in javni ključ (prazno = offline) |
@@ -182,6 +183,12 @@ await hub.reportEvent('zaporedje:steps', 1, { times: 55 });   // isti dogodek ve
 await hub.awardCoins(20, 'bonus');            // bonus iz igre: ≤100 na klic, skozi dnevno mejo
 hub.coins                                     // trenutno stanje (tudi hub.profile.coins)
 ```
+**Dnevnik iger (`play_log`):** vsak `reportGame` zapiše vrstico (`day` po Ljubljani, `game`, `players`, `won`, `score`
+— celo število ali null, `room` — koda trenutne sobe `hub.room`, če obstaja), **tudi ko je dnevna meja kovancev dosežena**.
+Supabase: tabela `public.play_log` (vsak bere samo svoje vrstice, pisanje samo prek RPC `report_game(p_game, p_won,
+p_players, p_score, p_room)`); offline: `db:play_log` (zadnjih 5000 vrstic). Branje: `await hub.getPlayLog({ from: '2026-01-01' })`
+(za letni povzetek). Stare vrstice se ne brišejo.
+
 Kovanci: igra 4 (20/dan), zmaga v MP +8 (10/dan), naloge e15 · m25 · h40 · tedenski 100/150, vse 3 dnevne +25,
 nov nivo 5 × nivo (≤100), dosežek 15, niz dni 5 × dan (≤35, ob prvi igri dneva). **Dnevna meja igranja 120** (strežnik;
 naloge in bonus za vse 3 dnevne niso pod mejo in se vanjo ne štejejo). Ko meja ustavi nagrado za igro, vrne
@@ -215,6 +222,34 @@ await hub.getInventory();                      // [{ item_id, acquired_at, sourc
   značko in naslov — **podaj celega igralca** (`{ nickname, avatar, equipped }`), ne le `p.avatar`.
   `ui.results` pokaže zmagovalčev učinek (`players[0].equipped.win`); `ui.winFx('confetti')` ga sproži ročno.
   Animacije spoštujejo `prefers-reduced-motion`. CSS: `cosmetics.css` (naloži za `ui.css`; hub ga doda sam).
+
+### Adventni koledar (1.–24. december)
+Na dashboardu nad nalogami (od 1. do 26. 12.; v novembru napovednik). Vsak dan se odpre eno okence z izzivom iz
+**`shared/advent.json`** (`{ day, game, text, event, cmp?, goal?, target?, coins }` — ista polja kot predloge nalog).
+Izziv uporablja **iste dogodke kot naloge** (`play:<igra>`, `daily:<igra>`, `score:<igra>`, `mp`, `win`, `party`, imena iz
+`hub.reportEvent`); splošni dogodki (`mp`, `win`, `party`, `play`, `daily`) štejejo le iz igre izziva. **Igre ne spreminjaš:**
+napredek se posodobi sam ob `reportGame` / `reportEvent`, ob izpolnitvi hub pokaže toast.
+```js
+const adv = await hub.getAdvent();
+// { year, today, phase: 'soon'|'active'|'after'|'hidden', day, opened, friends,
+//   days: [{ day, game, text, target, progress, coins, state: 'locked'|'open'|'done'|'claimed'|'missed' }],
+//   milestones: [{ n: 6, items: ['badge-smrecica'], reached, left }, …] }
+await hub.claimAdvent(adv.day);   // napake: claimed, not_done, not_today, invalid → { coins, granted, reward, opened, unlocked }
+hub.onAdvent(() => refresh());
+```
+- **Pravila:** okence se odpre le na svoj dan (00:00–23:59 po Europe/Ljubljana); zamujenih ni mogoče odpreti za nazaj
+  (`missed`); prihodnja (`locked`) ne razkrijejo izziva (`game`/`text`/`coins` = null).
+- **Shranjevanje:** napredek v `game_saves` (`game: 'hub'`, `slot: 'advent-<leto>'`, `{ days: { [dan]: { progress, data } } }`);
+  prevzem je RPC **`claim_advent(p_day)`**: preveri `mg_today()` (december, dan = `p_day`) in enkratnost (`coin_ledger`
+  `reason = 'advent'`, `ref = 'advent:2026-12-05'`, unikatni delni indeks), kovance vzame iz tabele v funkciji
+  (`ADVENT_COINS` v `advent.js` = SQL = `advent.json`, test). **Niso pod dnevno mejo** (kot naloge). Izpolnitev je »na časten način«.
+- **Prijatelji:** `advent_today_count()` vrne le število drugih, ki so danes že odprli okence (brez imen).
+- **Mejniki** (prevzeta okenca tega leta): 6 → značka 🎄 Smrečica, 12 → ozadje Snežni metež, 18 → okvir Lučke,
+  24 → naslov Adventni mojster + učinek Sneženje. Pogoj `unlock: { advent: N, year: 2026 }` (`mg_meets`, `checkUnlock`
+  z napredkom »(5/12)«); `claimAdvent` jih ob mejniku odklene sam (`unlock_item`), sicer se odklenejo v trgovini.
+  Štejejo le okenca leta 2026, zato jih po 24. 12. 2026 ne more odkleniti nihče nov (kdor je mejnik dosegel, ga obdrži).
+- **Testni datum:** `?offline=1&datum=2026-12-05` (samo offline; na Supabaseu se `datum` ignorira, datum preveri strežnik).
+  `hub.link` ga ohrani pri prehodu v igro.
 
 ### Predmeti za posamezne igre (»Za igre« v trgovini)
 Predmeti, ki se vidijo **v sami igri** (samo videz — fizika enaka za vse). V `cosmetics.js` so v `GAME_ITEMS`

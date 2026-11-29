@@ -15,6 +15,7 @@ import {
 import { COINS, grantableCoins, isCapped, levelReward, nextStreak, gameRewards, offerPrice } from '../economy.js';
 import { item as catalogItem, checkUnlock, isFree, dailyOffer, SLOTS, parseGameSlot } from '../cosmetics.js';
 import { PERIOD_RE, QUEST_ID_RE, dayPeriod, weekPeriod } from '../quests.js';
+import { ADVENT_COINS, ADVENT_DAYS, adventDay, adventRef, parseRef, validDate } from '../advent.js';
 
 const LEASE_MS = 6000;           // glavni profil je zaseden, dokler ga zavihek osvežuje
 const PRESENCE_BEAT = 1000;      // presence utrip
@@ -24,6 +25,7 @@ const HOST_STALE_MS = 30000;     // soba brez utripa hosta → prevzem hosta dov
 const GHOST_MAX = 60000;         // največja dolžina podatkov ghosta (znaki base64)
 const LEVEL_MAX = 60000;         // največja velikost objavljene proge (znaki JSON)
 const LEVELS_PER_USER = 20;      // največ objavljenih prog na igralca
+const PLAY_LOG_MAX = 5000;       // dnevnik iger (play_log): zadnjih N vrstic v brskalniku
 
 const now = () => new Date().toISOString();
 
@@ -186,12 +188,19 @@ export class LocalBackend {
     return { coins: (await this.getProfile()).coins, granted };
   }
 
-  async reportGame({ game, won = false, players = 1 }) {
+  async reportGame({ game, won = false, players = 1, score = null, room = null }) {
     const all = this._profiles();
     const p = all[this.userId];
     if (!p) throw codedError('no_profile', 'Najprej izberi vzdevek.');
     if (!/^[a-z0-9-]{1,32}$/.test(game || '')) throw codedError('invalid');
     const d = dailySeed();
+    // dnevnik iger (letni povzetek) — vedno, tudi ko je dnevna meja kovancev dosežena (kot public.play_log)
+    const sc = score != null && Number.isFinite(+score) && Math.abs(+score) <= 2e9 ? Math.round(+score) : null;
+    const rm = typeof room === 'string' && /^[A-Z0-9]{4}$/.test(room) ? room : null;
+    S.update('db:play_log', rows => {
+      rows.push({ id: uuid(), user_id: this.userId, day: d, game, players: Math.max(1, Math.min(100, players | 0)), won: !!won, score: sc, room: rm, created_at: now() });
+      return rows.slice(-PLAY_LOG_MAX);
+    }, []);
     const st = nextStreak(p.streak_day || null, d, p.streak || 0);
     if (st.first) {
       p.streak = st.streak;
@@ -226,7 +235,7 @@ export class LocalBackend {
   async unlockState(uid = this.userId) {
     const p = await this.getProfile(uid);
     const ach = (await this.getAchievements({ userId: uid })).map(a => a.game + ':' + a.key);
-    return { level: levelOf(p?.xp || 0).level, achievements: ach, streak: Math.max(p?.streak || 0, p?.best_streak || 0) };
+    return { level: levelOf(p?.xp || 0).level, achievements: ach, streak: Math.max(p?.streak || 0, p?.best_streak || 0), advent: this._adventByYear(uid) };
   }
 
   _addInv(itemId, source) {
@@ -352,6 +361,53 @@ export class LocalBackend {
     let bonus = 0;
     if (['e', 'm', 'h'].includes(slot) && claimedSlots.length + 1 === 3) bonus = this._grant(COINS.ALL_DAILY_BONUS, 'quest_bonus', period);
     return { coins: (await this.getProfile()).coins, granted: g + bonus, reward, bonus };
+  }
+
+  /* --------------------------- adventni koledar --------------------------- */
+  // Enaka pravila kot private.claim_advent (schema.sql): samo na svoj dan v decembru, enkrat, kovanci iz ADVENT_COINS
+  // (niso pod dnevno mejo). Prevzemi: db:advent { uid: { 'advent:2026-12-05': iso } } (+ vnos v dnevnik kovancev).
+
+  _advent(uid = this.userId) { return S.load('db:advent', {})[uid] || {}; }
+
+  _adventByYear(uid = this.userId) {
+    const out = {};
+    for (const ref of Object.keys(this._advent(uid))) { const r = parseRef(ref); if (r) out[r.year] = (out[r.year] || 0) + 1; }
+    return out;
+  }
+
+  /** Prevzeti dnevi leta: [1, 2, 5 …]. */
+  async getAdventClaims(year) {
+    return Object.keys(this._advent()).map(parseRef).filter(r => r && r.year === year).map(r => r.day).sort((a, b) => a - b);
+  }
+
+  /**
+   * Prevzem okenca. today: simuliran datum (samo offline, ?datum=), privzeto današnji ljubljanski.
+   * Napake: invalid · not_today · claimed · no_profile
+   */
+  async claimAdvent(day, { today = dailySeed() } = {}) {
+    if (!(await this.getProfile())) throw codedError('no_profile');
+    if (!Number.isInteger(day) || day < 1 || day > ADVENT_DAYS) throw codedError('invalid', 'Neveljavno okence.');
+    if (!validDate(today) || adventDay(today) !== day) throw codedError('not_today', 'To okence danes ni odprto.');
+    const year = +today.slice(0, 4);
+    const ref = adventRef(year, day);
+    if (this._advent()[ref]) throw codedError('claimed', 'Nagrada je že prevzeta.');
+    S.update('db:advent', all => { all[this.userId] = { ...(all[this.userId] || {}), [ref]: now() }; return all; }, {});
+    const reward = ADVENT_COINS[day - 1];
+    const g = this._grant(reward, 'advent', ref);
+    return { coins: (await this.getProfile()).coins, granted: g, reward, day, opened: this._adventByYear()[year] || 0 };
+  }
+
+  /** Koliko DRUGIH igralcev je danes že odprlo okence (samo število, brez imen). */
+  async adventCount({ today = dailySeed() } = {}) {
+    const day = adventDay(today);
+    if (!day) return 0;
+    const ref = adventRef(+today.slice(0, 4), day);
+    return Object.entries(S.load('db:advent', {})).filter(([uid, m]) => uid !== this.userId && m && m[ref]).length;
+  }
+
+  /** Moj dnevnik iger (za letni povzetek): vrstice od dne 'from' naprej. */
+  async getPlayLog({ from = null } = {}) {
+    return S.load('db:play_log', []).filter(r => r.user_id === this.userId && (!from || r.day >= from));
   }
 
   /* ------------------------------ lestvice ------------------------------- */

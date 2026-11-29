@@ -1,5 +1,5 @@
 /* MINI GAMES — dashboard */
-import { hub, ui, util, economy as E, cosmetics as K } from './shared/hub.js';
+import { hub, ui, util, economy as E, cosmetics as K, advent as A } from './shared/hub.js';
 
 const $ = s => document.querySelector(s);
 const esc = ui.esc;
@@ -133,10 +133,153 @@ function setupQuests() {
     const ms = Math.max(0, next - Date.now());
     const hh = Math.floor(ms / 3600e3), mm = Math.floor((ms % 3600e3) / 60e3);
     $('#questTimer').textContent = `⏳ nove čez ${hh} h ${String(mm).padStart(2, '0')} min`;
-    if (hub.dailySeed() !== day) { day = hub.dailySeed(); renderQuests(); }
+    if (hub.dailySeed() !== day) { day = hub.dailySeed(); renderQuests(); renderAdvent(); }
   };
   tick();
   setInterval(tick, 20000);
+}
+
+/* --------------------------------------------------------------- adventni koledar */
+// 1.–24. 12. (do 26. 12. povzetek, v novembru napovednik). Logika: shared/advent.js, hub.getAdvent / claimAdvent.
+const ADV_GRID = A.gridOrder();
+const MONTH_DAY = d => `${d}. decembra`;
+let adv = null;
+let advBusy = false;
+
+function reducedMotion() {
+  try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+}
+
+/** Predogled nagrade mejnika (badge, ozadje, okvir, naslov + učinek). */
+function milestonePreview(m) {
+  const p = hub.profile || { nickname: 'Ti', avatar: { emoji: '🙂', color: '#4de1ff' }, equipped: {} };
+  return m.items.map(id => {
+    const it = K.item(id);
+    if (!it) return '';
+    switch (it.kind) {
+      case 'badge': return `<span class="adv-ms__ic" title="${esc(it.name)}">${esc(it.value)}</span>`;
+      case 'bg': return `<span class="adv-ms__pv">${ui.avatar({ avatar: p.avatar, equipped: { bg: it.id } }, 'sm')}</span>`;
+      case 'frame': return `<span class="adv-ms__pv">${ui.avatar({ avatar: p.avatar, equipped: { frame: it.id } }, 'sm')}</span>`;
+      case 'title': return `<span class="mg-who__title adv-ms__title">${esc(it.value)}</span>`;
+      case 'win': return `<span class="adv-ms__ic" title="${esc(it.name)}">❄️</span>`;
+      default: return '';
+    }
+  }).join('');
+}
+
+function doorHtml(d) {
+  const g = d.game ? gameById(d.game) : null;
+  const label = {
+    locked: `${d.day}. december — še zaprto`,
+    open: `${d.day}. december — današnji izziv`,
+    done: `${d.day}. december — izziv opravljen, prevzemi nagrado`,
+    claimed: `${d.day}. december — odprto`,
+    missed: `${d.day}. december — zamujeno`,
+  }[d.state];
+  const inside = d.state === 'claimed'
+    ? `<span class="adv-door__in">${g ? icon(g) : '🎁'}<small>✓</small></span>`
+    : d.state === 'missed' ? '<span class="adv-door__in adv-door__in--missed">zamujeno</span>'
+      : `<span class="adv-door__in">${d.state === 'done' ? '🎁' : g ? icon(g) : ''}</span>`;
+  return `<button type="button" class="adv-door adv-door--${d.state}" data-day="${d.day}" aria-label="${esc(label)}">
+    ${inside}
+    <span class="adv-door__leaf" aria-hidden="true"><b>${d.day}</b>${d.state === 'done' ? '<i>🎁</i>' : d.state === 'locked' ? '<i>🔒</i>' : d.state === 'missed' ? '<i>zamujeno</i>' : ''}</span>
+  </button>`;
+}
+
+async function renderAdvent() {
+  const el = $('#adventCard');
+  if (advBusy) return;
+  advBusy = true;
+  try {
+    adv = await hub.getAdvent();
+  } catch (e) {
+    console.warn('advent:', e);
+    adv = null;
+  } finally {
+    advBusy = false;
+  }
+  if (!adv || adv.phase === 'hidden') { el.classList.add('mg-hidden'); el.innerHTML = ''; return; }
+  el.classList.remove('mg-hidden');
+  if (adv.phase === 'soon') {
+    el.classList.add('adv--soon');
+    el.innerHTML = `<div class="adv-soon"><span class="adv-soon__tree" aria-hidden="true">🎄</span>
+      <div><h2 class="mg-title" id="advTitle" style="margin:0">Adventni koledar</h2>
+      <p class="mg-small mg-muted" style="margin:4px 0 0">Od 1. decembra vsak dan novo okence z mini izzivom v eni od iger —
+      kovanci za izziv in božična kozmetika, ki je drugače ni mogoče dobiti.</p></div></div>`;
+    return;
+  }
+  el.classList.remove('adv--soon');
+  const by = new Map(adv.days.map(d => [d.day, d]));
+  const today = adv.day ? by.get(adv.day) : null;
+  const ms = adv.milestones.map(m => `<div class="adv-ms ${m.reached ? 'is-reached' : ''}">
+      <div class="adv-ms__prev">${milestonePreview(m)}</div>
+      <div class="adv-ms__txt"><b>${m.n} okenc</b><span class="mg-small mg-muted">${m.reached ? '✓ odklenjeno' : `še ${m.left}`}</span></div>
+    </div>`).join('');
+  const foot = adv.phase === 'active'
+    ? `<p class="mg-small mg-muted adv-foot">${adv.friends > 0
+      ? `👥 Prijatelji, ki so danes že odprli okence: <b>${adv.friends}</b>`
+      : '👥 Danes še nihče od prijateljev ni odprl okenca — bodi prvi!'}
+      · Zamujenih okenc ni mogoče odpreti za nazaj.</p>`
+    : `<p class="mg-small mg-muted adv-foot">Koledar je zaključen — odprl si <b>${adv.opened}/24</b> okenc. Vesele praznike! 🎅</p>`;
+  el.innerHTML = `<div class="mg-row mg-row--between">
+      <h2 class="mg-title" id="advTitle" style="margin:0"><span class="adv-title__tree" aria-hidden="true">🎄</span>Adventni koledar</h2>
+      <span class="mg-badge mg-badge--green" title="Odprta (prevzeta) okenca">${adv.opened}/24 odprtih</span>
+    </div>
+    ${today && today.state !== 'claimed' ? `<p class="mg-small adv-today">Danes (${esc(MONTH_DAY(adv.day))}): <b>${esc(today.text || '')}</b> · +${today.coins} 🪙</p>` : ''}
+    <div class="adv-grid">${ADV_GRID.map(n => doorHtml(by.get(n))).join('')}</div>
+    <div class="adv-ms-row" aria-label="Mejniki: božična kozmetika">${ms}</div>
+    ${foot}`;
+}
+
+async function openAdventDay(day, btn) {
+  const d = adv?.days.find(x => x.day === day);
+  if (!d) return;
+  if (d.state === 'locked') { ui.toast(`To okence se odpre ${MONTH_DAY(day)}.`, { icon: '🔒' }); return; }
+  if (d.state === 'missed') { ui.toast('To okence je zamujeno — zamujenih okenc ni mogoče odpreti za nazaj.', { icon: '⏰', duration: 3500 }); return; }
+  if (!hub.profile) { ui.profileModal(); return; }
+  const g = d.game ? gameById(d.game) : null;
+  if ((d.state === 'open' || d.state === 'done') && !btn.classList.contains('is-opening') && !reducedMotion()) {
+    btn.classList.add('is-opening');
+    await new Promise(r => setTimeout(r, 520));
+  }
+  const pct = Math.round((d.progress / d.target) * 100);
+  const status = d.state === 'claimed' ? '<span class="mg-badge mg-badge--green">✓ Prevzeto</span>'
+    : d.state === 'done' ? '<span class="mg-badge mg-badge--yellow">Opravljeno — prevzemi nagrado!</span>'
+      : `<span class="mg-small mg-muted">Napredek ${d.progress}/${d.target}</span>`;
+  const actions = [{ label: 'Zapri', value: null, kind: 'ghost' }];
+  if (g && d.state !== 'claimed') actions.push({ label: '▶ Igraj', value: 'play', kind: d.state === 'done' ? 'cyan' : 'primary' });
+  if (d.state === 'done') actions.push({ label: `Prevzemi +${d.coins} 🪙`, value: 'claim', kind: 'primary' });
+  const v = await ui.modal({
+    title: `${day}. december`,
+    html: `<div class="adv-modal">
+      <div class="adv-modal__game">${g ? `<span class="adv-modal__icon">${icon(g)}</span> <b>${esc(g.name)}</b>` : ''}</div>
+      <p class="adv-modal__text">${esc(d.text || '')}</p>
+      <div class="mg-xpbar"><i style="width:${pct}%"></i></div>
+      <div class="mg-row mg-row--between adv-modal__meta">${status}<span class="dash-quest__reward">+${d.coins} 🪙</span></div>
+      ${d.state === 'open' ? '<p class="mg-small mg-muted">Napredek se beleži sam, ko igraš. Okence velja do polnoči.</p>' : ''}
+    </div>`,
+    actions,
+  });
+  btn.classList.remove('is-opening');
+  if (v === 'play' && g) { location.href = gameHref(g); return; }
+  if (v === 'claim') {
+    try {
+      const r = await hub.claimAdvent(day);
+      ui.winFx('snow', { duration: 3800 });
+      ui.toast(`+${r.granted} 🪙 · odprtih okenc: ${r.opened}/24`, { icon: '🎄', duration: 3500 });
+    } catch (ex) {
+      ui.toast(ex.message || 'Napaka', { icon: '⚠️' });
+    }
+    renderAdvent();
+  }
+}
+
+function setupAdvent() {
+  $('#adventCard').addEventListener('click', e => {
+    const b = e.target.closest('.adv-door');
+    if (b) openAdventDay(+b.dataset.day, b);
+  });
+  hub.onAdvent(renderAdvent);
 }
 
 /* --------------------------------------------------------------- koda */
@@ -285,12 +428,14 @@ async function main() {
   header();
   setupJoin();
   setupQuests();
+  setupAdvent();
   let lastUid = null;
-  hub.onProfile(p => { renderMe(p); if ((p?.id || null) !== lastUid) { lastUid = p?.id || null; renderAch(); renderQuests(); } });
+  hub.onProfile(p => { renderMe(p); if ((p?.id || null) !== lastUid) { lastUid = p?.id || null; renderAch(); renderQuests(); renderAdvent(); } });
   if (!hub.profile) {
     renderMe(null);
     renderAch();
     renderQuests();
+    renderAdvent();
     ui.profileModal({ required: true }).then(() => { renderBoard(); renderAch(); });
   }
   renderBoard();

@@ -110,12 +110,13 @@ Repo: `madli007/mini-games`, veja `main`.
 ## Struktura
 
 ```
-index.html  dashboard.js  dashboard.css   dashboard (+ dnevne naloge)
+index.html  dashboard.js  dashboard.css   dashboard (+ adventni koledar, dnevne naloge)
 shop.html  shop.js  shop.css              trgovina in garderoba
 games.json  games.schema.json             register iger + JSON Schema
 shared/                                   skupni API (dokumentacija: shared/README.md)
   hub.js room.js ui.js ui.css util.js storage.js config.js progress.js (napredek iger online)
   economy.js quests.js cosmetics.js cosmetics.css   kovanci, naloge, katalog kozmetike
+  advent.js advent.json                    adventni koledar (izzivi 1.–24. 12., mejniki)
   adapters/local.js adapters/supabase.js adapters/types.js
 games/reakcija/                           demo igra (index.html, game.js, logic.js, game.css)
 games/ladjice/                            Potapljanje ladjic (logic.js, ai.js, content.js, fx.js, game.js)
@@ -176,7 +177,12 @@ Najmanjša igra:
 - **Naloge**: 3 dnevne (lahka, srednja, težka) in 2 tedenski, za vse igralce isti dan enake (generator
   `shared/quests.js` iz dnevnega seeda in iger `live`). Napredek beleži klient (»na časten način«),
   nagrado prevzameš na dashboardu (RPC `claim_quest`, enkrat na nalogo).
-- **Trgovina** (`shop.html`): 94 kozmetičnih predmetov (okvirji, emoji, ozadja, barve vzdevka, naslovi, značke,
+- **Adventni koledar** (1.–24. 12., dashboard nad nalogami): vsak dan okence z mini izzivom v eni od iger
+  (`shared/advent.json`, 815 🪙 skupaj, 20–50 na okence, ni pod dnevno mejo). Zamujenih okenc ni mogoče odpreti.
+  Za 6/12/18/24 odprtih okenc božična kozmetika, ki je drugače ni (Smrečica, Snežni metež, Lučke, Adventni mojster +
+  Sneženje). Prevzem: RPC `claim_advent`. Test: `?offline=1&datum=2026-12-05`. Podrobno: `shared/README.md`.
+- **Dnevnik iger** (`play_log`): vsak `reportGame` zapiše igro, igralce, zmago, rezultat in sobo (za letni povzetek).
+- **Trgovina** (`shop.html`): 99 kozmetičnih predmetov (okvirji, emoji, ozadja, barve vzdevka, naslovi, značke,
   učinki ob zmagi, pasice), vse iz CSS/emoji. Redkosti: navadno (≤150), redko (≤450), epsko (600–1000),
   legendarno (3500–4500). Nekateri se odklenejo z nivojem, dosežkom ali nizom dni. Vsak dan 4 predmeti s 25 %
   popustom. Zavihek **Moje** je garderoba.

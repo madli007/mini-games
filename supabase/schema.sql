@@ -727,6 +727,7 @@ insert into public.shop_items (id, kind, rarity, price, unlock, active) values
   ('frame-gold', 'frame', 'epic', 1000, null, true),
   ('frame-rainbow', 'frame', 'legendary', 3500, null, true),
   ('frame-pixel-rainbow', 'frame', 'legendary', 4000, null, true),
+  ('frame-lucke', 'frame', 'epic', 0, '{"advent":18,"year":2026}'::jsonb, true),
   ('emoji-dino', 'emoji', 'common', 80, null, true),
   ('emoji-penguin', 'emoji', 'common', 60, null, true),
   ('emoji-owl', 'emoji', 'common', 60, null, true),
@@ -757,6 +758,7 @@ insert into public.shop_items (id, kind, rarity, price, unlock, active) values
   ('bg-gold', 'bg', 'epic', 800, null, true),
   ('bg-galaxy', 'bg', 'epic', 900, '{"level":8}'::jsonb, true),
   ('bg-aurora', 'bg', 'epic', 1000, null, true),
+  ('bg-snezni-metez', 'bg', 'epic', 0, '{"advent":12,"year":2026}'::jsonb, true),
   ('name-yellow', 'name', 'common', 60, null, true),
   ('name-cyan', 'name', 'common', 60, null, true),
   ('name-pink', 'name', 'common', 60, null, true),
@@ -780,6 +782,7 @@ insert into public.shop_items (id, kind, rarity, price, unlock, active) values
   ('title-arkadni-mojster', 'title', 'epic', 800, null, true),
   ('title-zbiratelj-junakov', 'title', 'epic', 0, '{"achievement":"herodle:herodex-vsi"}'::jsonb, true),
   ('title-legenda', 'title', 'legendary', 4000, '{"level":15}'::jsonb, true),
+  ('title-adventni-mojster', 'title', 'epic', 0, '{"advent":24,"year":2026}'::jsonb, true),
   ('badge-pad', 'badge', 'common', 0, '{"free":true}'::jsonb, true),
   ('badge-star', 'badge', 'common', 60, null, true),
   ('badge-moon', 'badge', 'common', 70, null, true),
@@ -791,11 +794,13 @@ insert into public.shop_items (id, kind, rarity, price, unlock, active) values
   ('badge-invader', 'badge', 'rare', 300, null, true),
   ('badge-trophy', 'badge', 'rare', 300, '{"level":5}'::jsonb, true),
   ('badge-diamond', 'badge', 'epic', 800, null, true),
+  ('badge-smrecica', 'badge', 'epic', 0, '{"advent":6,"year":2026}'::jsonb, true),
   ('win-stars', 'win', 'common', 150, null, true),
   ('win-confetti', 'win', 'rare', 300, null, true),
   ('win-gg', 'win', 'rare', 350, null, true),
   ('win-pixelrain', 'win', 'epic', 700, null, true),
   ('win-fireworks', 'win', 'epic', 1000, null, true),
+  ('win-snezenje', 'win', 'epic', 0, '{"advent":24,"year":2026}'::jsonb, true),
   ('banner-dots', 'banner', 'common', 100, null, true),
   ('banner-sunset', 'banner', 'common', 100, null, true),
   ('banner-stripes', 'banner', 'common', 120, null, true),
@@ -806,7 +811,7 @@ insert into public.shop_items (id, kind, rarity, price, unlock, active) values
   ('banner-rainbow', 'banner', 'legendary', 3800, null, true)
 on conflict (id) do update set kind = excluded.kind, rarity = excluded.rarity, price = excluded.price,
   unlock = excluded.unlock, active = excluded.active;
-update public.shop_items set active = false where kind <> 'game' and id not in ('frame-thin', 'frame-thin-cyan', 'frame-thin-pink', 'frame-double', 'frame-neon-pink', 'frame-neon-cyan', 'frame-neon-green', 'frame-neon-yellow', 'frame-pixel', 'frame-bolt', 'frame-streak', 'frame-herodle', 'frame-ice', 'frame-arcade', 'frame-fire', 'frame-crown', 'frame-gold', 'frame-rainbow', 'frame-pixel-rainbow', 'emoji-dino', 'emoji-penguin', 'emoji-owl', 'emoji-donut', 'emoji-bee', 'emoji-otter', 'emoji-flamingo', 'emoji-guitar', 'emoji-cowboy', 'emoji-shark', 'emoji-wolf', 'emoji-eagle', 'emoji-vampire', 'emoji-skull', 'emoji-rainbow', 'emoji-ninja', 'emoji-wizard', 'emoji-ufo', 'emoji-dragon', 'emoji-crown', 'bg-mint', 'bg-sunset', 'bg-ocean', 'bg-dots', 'bg-stripes', 'bg-checker', 'bg-silver', 'bg-gold', 'bg-galaxy', 'bg-aurora', 'name-yellow', 'name-cyan', 'name-pink', 'name-green', 'name-sunset', 'name-ice', 'name-neon', 'name-gold', 'name-rainbow', 'title-novinec', 'title-nocna-ptica', 'title-mirna-roka', 'title-bliskovit', 'title-party', 'title-kralj-sobe', 'title-flipper', 'title-zbiratelj', 'title-neustavljiv', 'title-veteran', 'title-pikselni-vitez', 'title-arkadni-mojster', 'title-zbiratelj-junakov', 'title-legenda', 'badge-pad', 'badge-star', 'badge-moon', 'badge-bolt', 'badge-target', 'badge-fire', 'badge-rocket', 'badge-clover', 'badge-invader', 'badge-trophy', 'badge-diamond', 'win-stars', 'win-confetti', 'win-gg', 'win-pixelrain', 'win-fireworks', 'banner-dots', 'banner-sunset', 'banner-stripes', 'banner-synthwave', 'banner-night', 'banner-aurora', 'banner-gold', 'banner-rainbow');
+update public.shop_items set active = false where kind <> 'game' and id not in ('frame-thin', 'frame-thin-cyan', 'frame-thin-pink', 'frame-double', 'frame-neon-pink', 'frame-neon-cyan', 'frame-neon-green', 'frame-neon-yellow', 'frame-pixel', 'frame-bolt', 'frame-streak', 'frame-herodle', 'frame-ice', 'frame-arcade', 'frame-fire', 'frame-crown', 'frame-gold', 'frame-rainbow', 'frame-pixel-rainbow', 'frame-lucke', 'emoji-dino', 'emoji-penguin', 'emoji-owl', 'emoji-donut', 'emoji-bee', 'emoji-otter', 'emoji-flamingo', 'emoji-guitar', 'emoji-cowboy', 'emoji-shark', 'emoji-wolf', 'emoji-eagle', 'emoji-vampire', 'emoji-skull', 'emoji-rainbow', 'emoji-ninja', 'emoji-wizard', 'emoji-ufo', 'emoji-dragon', 'emoji-crown', 'bg-mint', 'bg-sunset', 'bg-ocean', 'bg-dots', 'bg-stripes', 'bg-checker', 'bg-silver', 'bg-gold', 'bg-galaxy', 'bg-aurora', 'bg-snezni-metez', 'name-yellow', 'name-cyan', 'name-pink', 'name-green', 'name-sunset', 'name-ice', 'name-neon', 'name-gold', 'name-rainbow', 'title-novinec', 'title-nocna-ptica', 'title-mirna-roka', 'title-bliskovit', 'title-party', 'title-kralj-sobe', 'title-flipper', 'title-zbiratelj', 'title-neustavljiv', 'title-veteran', 'title-pikselni-vitez', 'title-arkadni-mojster', 'title-zbiratelj-junakov', 'title-legenda', 'title-adventni-mojster', 'badge-pad', 'badge-star', 'badge-moon', 'badge-bolt', 'badge-target', 'badge-fire', 'badge-rocket', 'badge-clover', 'badge-invader', 'badge-trophy', 'badge-diamond', 'badge-smrecica', 'win-stars', 'win-confetti', 'win-gg', 'win-pixelrain', 'win-fireworks', 'win-snezenje', 'banner-dots', 'banner-sunset', 'banner-stripes', 'banner-synthwave', 'banner-night', 'banner-aurora', 'banner-gold', 'banner-rainbow');
 -- SHOP_ITEMS:END
 
 -- GAME_ITEMS:BEGIN (ustvari: node tools/shop-sql.mjs)
@@ -898,6 +903,8 @@ create table if not exists public.coin_ledger (
   created_at  timestamptz not null default now()
 );
 create index if not exists coin_ledger_user_day on public.coin_ledger (user_id, day);
+-- adventni koledar: en prevzem okenca na igralca (ref 'advent:YYYY-12-DD')
+create unique index if not exists coin_ledger_advent_once on public.coin_ledger (ref, user_id) where reason = 'advent';
 alter table public.coin_ledger enable row level security;
 drop policy if exists coin_ledger_select on public.coin_ledger;
 create policy coin_ledger_select on public.coin_ledger for select to authenticated
@@ -962,13 +969,13 @@ begin
   if p_amount is null or p_amount <= 0 then return 0; end if;
   perform 1 from public.profiles p where p.id = p_uid for update;
   if not found then return 0; end if;
-  if p_reason in ('quest', 'quest_bonus') then
-    -- nagrade nalog niso pod dnevno mejo (omejene so z enim prevzemom na nalogo)
+  if p_reason in ('quest', 'quest_bonus', 'advent') then
+    -- nagrade nalog in adventnega koledarja niso pod dnevno mejo (omejene so z enim prevzemom na nalogo/dan)
     g := p_amount;
   else
     select coalesce(sum(l.amount), 0) into used
       from public.coin_ledger l where l.user_id = p_uid and l.day = d and l.amount > 0
-       and l.reason not in ('quest', 'quest_bonus');
+       and l.reason not in ('quest', 'quest_bonus', 'advent');
     g := least(p_amount, coalesce(p_per_call, p_amount), greatest(0, 120 - used));
   end if;
   if g > 0 then
@@ -979,7 +986,8 @@ begin
 end $$;
 revoke all on function private.grant_coins(uuid, int, text, text, int) from public, anon, authenticated;
 
--- Ali igralec izpolnjuje pogoj predmeta (level / achievement / streak / free)?
+-- Ali igralec izpolnjuje pogoj predmeta (level / achievement / streak / advent / free)?
+-- advent: število prevzetih okenc adventnega koledarja v letu "year" (privzeto letošnje) ≥ N.
 create or replace function private.mg_meets(p_uid uuid, p_unlock jsonb)
 returns boolean language plpgsql stable security definer set search_path = '' as $$
 declare pr public.profiles;
@@ -992,6 +1000,12 @@ begin
   if p_unlock ? 'achievement' then
     return exists (select 1 from public.achievements a
                    where a.user_id = p_uid and a.game || ':' || a.key = p_unlock ->> 'achievement');
+  end if;
+  if p_unlock ? 'advent' then
+    return (select count(*) from public.coin_ledger l
+            where l.user_id = p_uid and l.reason = 'advent'
+              and l.ref like 'advent:' || coalesce(p_unlock ->> 'year', to_char(private.mg_today(), 'YYYY')) || '-12-%')
+           >= (p_unlock ->> 'advent')::int;
   end if;
   return false;
 end $$;
@@ -1036,11 +1050,587 @@ $$;
 revoke all on function public.award_coins(int, text, text) from public, anon;
 grant execute on function public.award_coins(int, text, text) to authenticated;
 
+-- =====================================================================
+--  PLAY_LOG (dnevnik odigranih iger — za letni povzetek)
+--  Vsak bere SAMO svoje vrstice; pisanje SAMO prek report_game (brez insert pravice).
+--  Stare vrstice se ne brišejo (letni povzetek jih potrebuje); kasneje lahko čiščenje starejših od 2 let.
+-- =====================================================================
+create table if not exists public.play_log (
+  id          bigint generated always as identity primary key,
+  user_id     uuid not null references public.profiles(id) on delete cascade,
+  day         date not null,
+  game        text not null check (game ~ '^[a-z0-9-]{1,32}-- ---------------------------------------------------------------------
+--  RPC: buy_item (atomarno: pogoj, stanje, popust dnevne ponudbe)
+--  napake: unavailable · owned · locked · not_enough_coins
 -- ---------------------------------------------------------------------
---  RPC: report_game (odigrana igra → kovanci za igro, zmago, niz dni)
--- ---------------------------------------------------------------------
-create or replace function private.report_game(p_game text, p_won boolean default false, p_players int default 1)
+create or replace function private.buy_item(p_item text)
 returns json language plpgsql security definer set search_path = '' as $$
+declare
+  uid   uuid := auth.uid();
+  pr    public.profiles;
+  it    public.shop_items;
+  price int;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  select * into pr from public.profiles p where p.id = uid for update;
+  if not found then raise exception 'no_profile'; end if;
+  select * into it from public.shop_items s where s.id = p_item;
+  if not found or not it.active then raise exception 'unavailable'; end if;
+  if exists (select 1 from public.inventory i where i.user_id = uid and i.item_id = it.id) then raise exception 'owned'; end if;
+  if not private.mg_meets(uid, it.unlock) then raise exception 'locked'; end if;
+  price := it.price;
+  if it.id = any (private.mg_daily_offer(private.mg_today())) then price := it.price * 3 / 4; end if;
+  if pr.coins < price then raise exception 'not_enough_coins'; end if;
+  update public.profiles p set coins = p.coins - price where p.id = uid;
+  insert into public.inventory (user_id, item_id, source) values (uid, it.id, case when price > 0 then 'buy' else 'unlock' end);
+  if price > 0 then
+    insert into public.coin_ledger (user_id, day, amount, reason, ref) values (uid, private.mg_today(), -price, 'buy', it.id);
+  end if;
+  return json_build_object('coins', pr.coins - price, 'price', price, 'item', it.id);
+end $$;
+revoke all on function private.buy_item(text) from public, anon;
+grant execute on function private.buy_item(text) to authenticated;
+
+create or replace function public.buy_item(p_item text)
+returns json language sql security invoker set search_path = '' as $$
+  select private.buy_item(p_item);
+$$;
+revoke all on function public.buy_item(text) from public, anon;
+grant execute on function public.buy_item(text) to authenticated;
+
+-- ---------------------------------------------------------------------
+--  RPC: unlock_item (brezplačni predmeti in predmeti s pogojem, cena 0)
+--  napake: unavailable · not_free · owned · locked
+-- ---------------------------------------------------------------------
+create or replace function private.unlock_item(p_item text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := auth.uid();
+  it  public.shop_items;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  perform 1 from public.profiles p where p.id = uid for update;
+  if not found then raise exception 'no_profile'; end if;
+  select * into it from public.shop_items s where s.id = p_item;
+  if not found or not it.active then raise exception 'unavailable'; end if;
+  if it.price > 0 then raise exception 'not_free'; end if;
+  if exists (select 1 from public.inventory i where i.user_id = uid and i.item_id = it.id) then raise exception 'owned'; end if;
+  if not private.mg_meets(uid, it.unlock) then raise exception 'locked'; end if;
+  insert into public.inventory (user_id, item_id, source) values (uid, it.id, 'unlock');
+  return json_build_object('item', it.id);
+end $$;
+revoke all on function private.unlock_item(text) from public, anon;
+grant execute on function private.unlock_item(text) to authenticated;
+
+create or replace function public.unlock_item(p_item text)
+returns json language sql security invoker set search_path = '' as $$
+  select private.unlock_item(p_item);
+$$;
+revoke all on function public.unlock_item(text) from public, anon;
+grant execute on function public.unlock_item(text) to authenticated;
+
+-- ---------------------------------------------------------------------
+--  RPC: equip (samo iz inventarja ali brezplačni brez pogoja; null sname)
+--  Predmeti za igre: p_slot '<igra>.<slot>' (npr. 'skoki.suit') → equipped.games.<igra>.<slot>.
+--  napake: invalid · not_owned
+-- ---------------------------------------------------------------------
+create or replace function private.equip(p_slot text, p_item text default null)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := auth.uid();
+  it  public.shop_items;
+  eq  jsonb;
+  v_g text;
+  v_s text;
+  gm  jsonb;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  if p_slot is null then raise exception 'invalid'; end if;
+  if p_slot ~ '^[a-z0-9-]{1,32}\.[a-z]{1,16}$' then
+    v_g := split_part(p_slot, '.', 1);
+    v_s := split_part(p_slot, '.', 2);
+    if not exists (select 1 from public.shop_items x where x.kind = 'game' and x.game = v_g and x.slot = v_s) then raise exception 'invalid'; end if;
+    perform 1 from public.profiles p where p.id = uid for update;
+    if not found then raise exception 'no_profile'; end if;
+    select coalesce(p.equipped -> 'games' -> v_g, '{}'::jsonb) into gm from public.profiles p where p.id = uid;
+    if p_item is null then
+      gm := gm - v_s;
+    else
+      select * into it from public.shop_items x where x.id = p_item;
+      if not found or it.kind <> 'game' or it.game <> v_g or it.slot <> v_s then raise exception 'invalid'; end if;
+      if not exists (select 1 from public.inventory i where i.user_id = uid and i.item_id = it.id)
+         and not (it.price = 0 and it.active and (it.unlock is null or coalesce((it.unlock ->> 'free')::boolean, false))) then
+        raise exception 'not_owned';
+      end if;
+      gm := gm || jsonb_build_object(v_s, it.id);
+    end if;
+    update public.profiles p set equipped = case
+        when gm = '{}'::jsonb and (coalesce(p.equipped -> 'games', '{}'::jsonb) - v_g) = '{}'::jsonb then p.equipped - 'games'
+        when gm = '{}'::jsonb then jsonb_set(p.equipped, '{games}', (p.equipped -> 'games') - v_g)
+        else jsonb_set(p.equipped, '{games}', coalesce(p.equipped -> 'games', '{}'::jsonb) || jsonb_build_object(v_g, gm)) end
+      where p.id = uid returning p.equipped into eq;
+    return eq;
+  end if;
+  if p_slot not in ('emoji', 'bg', 'frame', 'name', 'title', 'badge', 'win', 'banner') then
+    raise exception 'invalid';
+  end if;
+  perform 1 from public.profiles p where p.id = uid for update;
+  if not found then raise exception 'no_profile'; end if;
+  if p_item is null then
+    update public.profiles p set equipped = p.equipped - p_slot where p.id = uid returning p.equipped into eq;
+    return eq;
+  end if;
+  select * into it from public.shop_items s where s.id = p_item;
+  if not found or it.kind <> p_slot then raise exception 'invalid'; end if;
+  if not exists (select 1 from public.inventory i where i.user_id = uid and i.item_id = it.id)
+     and not (it.price = 0 and it.active and (it.unlock is null or coalesce((it.unlock ->> 'free')::boolean, false))) then
+    raise exception 'not_owned';
+  end if;
+  update public.profiles p set equipped = p.equipped || jsonb_build_object(p_slot, it.id) where p.id = uid
+    returning p.equipped into eq;
+  return eq;
+end $$;
+revoke all on function private.equip(text, text) from public, anon;
+grant execute on function private.equip(text, text) to authenticated;
+
+create or replace function public.equip(p_slot text, p_item text default null)
+returns jsonb language sql security invoker set search_path = '' as $$
+  select private.equip(p_slot, p_item);
+$$;
+revoke all on function public.equip(text, text) from public, anon;
+grant execute on function public.equip(text, text) to authenticated;
+
+-- ---------------------------------------------------------------------
+--  RPC: claim_quest (enkrat na nalogo/slot; nagrado izračuna strežnik iz slota)
+--  napake: invalid · expired · claimed
+-- ---------------------------------------------------------------------
+create or replace function private.claim_quest(p_period text, p_quest_id text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare
+  uid    uuid := auth.uid();
+  d      date := private.mg_today();
+  slot   text;
+  reward int;
+  g      int;
+  bonus  int := 0;
+  n      int;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  perform 1 from public.profiles p where p.id = uid for update;
+  if not found then raise exception 'no_profile'; end if;
+  if p_period is null or p_quest_id is null
+     or p_period !~ '^(d:\d{4}-\d{2}-\d{2}|w:\d{4}-W\d{2})$'
+     or p_quest_id !~ '^(e|m|h|w1|w2)\.[a-z0-9:_-]{1,48}$' then
+    raise exception 'invalid';
+  end if;
+  slot := split_part(p_quest_id, '.', 1);
+  if p_period = 'd:' || to_char(d, 'YYYY-MM-DD') then
+    if slot not in ('e', 'm', 'h') then raise exception 'invalid'; end if;
+  elsif p_period = 'w:' || to_char(d, 'IYYY-"W"IW') then
+    if slot not in ('w1', 'w2') then raise exception 'invalid'; end if;
+  else
+    raise exception 'expired';
+  end if;
+  if exists (select 1 from public.quest_progress q
+             where q.user_id = uid and q.period = p_period and split_part(q.quest_id, '.', 1) = slot and q.claimed_at is not null) then
+    raise exception 'claimed';
+  end if;
+  insert into public.quest_progress as q (user_id, period, quest_id, progress, claimed_at)
+    values (uid, p_period, p_quest_id, 0, now())
+  on conflict (user_id, period, quest_id) do update set claimed_at = now(), updated_at = now();
+
+  reward := case slot when 'e' then 15 when 'm' then 25 when 'h' then 40 when 'w1' then 100 when 'w2' then 150 end;
+  g := private.grant_coins(uid, reward, 'quest', p_period || '/' || slot);
+  if slot in ('e', 'm', 'h') then
+    select count(*) into n from public.quest_progress q
+      where q.user_id = uid and q.period = p_period and q.claimed_at is not null;
+    if n = 3 then bonus := private.grant_coins(uid, 25, 'quest_bonus', p_period); end if;
+  end if;
+  return json_build_object('coins', (select p.coins from public.profiles p where p.id = uid),
+    'granted', g + bonus, 'reward', reward, 'bonus', bonus);
+end $$;
+revoke all on function private.claim_quest(text, text) from public, anon;
+grant execute on function private.claim_quest(text, text) to authenticated;
+
+create or replace function public.claim_quest(p_period text, p_quest_id text)
+returns json language sql security invoker set search_path = '' as $$
+  select private.claim_quest(p_period, p_quest_id);
+$$;
+revoke all on function public.claim_quest(text, text) from public, anon;
+grant execute on function public.claim_quest(text, text) to authenticated;
+
+-- ---------------------------------------------------------------------
+--  RPC: claim_advent (adventni koledar: okence se prevzame le na svoj dan v decembru, enkrat)
+--  Izpolnitev izziva je »na časten način« (kot naloge); RPC preveri datum in enkratnost.
+--  Kovanci po dnevih so tu (ne iz klienta) — iste so v shared/advent.js (ADVENT_COINS) in advent.json (test).
+--  Niso pod dnevno mejo (grant_coins: reason 'advent'). napake: invalid · not_today · claimed
+-- ---------------------------------------------------------------------
+create or replace function private.claim_advent(p_day int)
+returns json language plpgsql security definer set search_path = '' as $
+declare
+  uid    uuid := auth.uid();
+  d      date := private.mg_today();
+  -- ADVENT_COINS:BEGIN
+  coins  int[] := array[20, 20, 20, 25, 25, 25, 25, 30, 30, 30, 30, 35, 35, 35, 35, 35, 40, 40, 45, 45, 45, 45, 50, 50];
+  -- ADVENT_COINS:END
+  v_ref  text;
+  g      int;
+  n      int;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  if p_day is null or p_day < 1 or p_day > 24 then raise exception 'invalid'; end if;
+  perform 1 from public.profiles p where p.id = uid for update;
+  if not found then raise exception 'no_profile'; end if;
+  if extract(month from d) <> 12 or extract(day from d) <> p_day then raise exception 'not_today'; end if;
+  v_ref := 'advent:' || to_char(d, 'YYYY-MM-DD');
+  if exists (select 1 from public.coin_ledger l where l.user_id = uid and l.reason = 'advent' and l.ref = v_ref) then
+    raise exception 'claimed';
+  end if;
+  g := private.grant_coins(uid, coins[p_day], 'advent', v_ref);
+  select count(*) into n from public.coin_ledger l
+    where l.user_id = uid and l.reason = 'advent' and l.ref like 'advent:' || to_char(d, 'YYYY') || '-12-%';
+  return json_build_object('coins', (select p.coins from public.profiles p where p.id = uid),
+    'granted', g, 'reward', coins[p_day], 'day', p_day, 'opened', n);
+end $;
+revoke all on function private.claim_advent(int) from public, anon;
+grant execute on function private.claim_advent(int) to authenticated;
+
+create or replace function public.claim_advent(p_day int)
+returns json language sql security invoker set search_path = '' as $
+  select private.claim_advent(p_day);
+$;
+revoke all on function public.claim_advent(int) from public, anon;
+grant execute on function public.claim_advent(int) to authenticated;
+
+-- Koliko DRUGIH igralcev je danes že odprlo okence (samo število, brez imen) — »Danes je okence odprlo N prijateljev«.
+create or replace function private.advent_today_count()
+returns int language sql stable security definer set search_path = '' as $
+  select count(*)::int from public.coin_ledger l
+   where l.reason = 'advent' and l.ref = 'advent:' || to_char(private.mg_today(), 'YYYY-MM-DD')
+     and l.user_id <> coalesce(auth.uid(), '00000000-0000-0000-0000-000000000000'::uuid);
+$;
+revoke all on function private.advent_today_count() from public, anon;
+grant execute on function private.advent_today_count() to authenticated;
+
+create or replace function public.advent_today_count()
+returns int language sql stable security invoker set search_path = '' as $
+  select private.advent_today_count();
+$;
+revoke all on function public.advent_today_count() from public, anon;
+grant execute on function public.advent_today_count() to authenticated;
+
+-- =====================================================================
+--  REALTIME: spremembe sob (seznam lobbyjev na dashboardu)
+-- =====================================================================
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables
+                     where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'rooms') then
+    alter publication supabase_realtime add table public.rooms;
+  end if;
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables
+                     where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'room_players') then
+    alter publication supabase_realtime add table public.room_players;
+  end if;
+end $$;
+
+-- =====================================================================
+--  ČIŠČENJE STARIH SOB (> 24 h)
+-- =====================================================================
+create or replace function private.cleanup_old_rooms()
+returns int language sql security definer set search_path = '' as $$
+  with d as (delete from public.rooms r where r.updated_at < now() - interval '24 hours' returning 1)
+  select count(*)::int from d;
+$$;
+revoke all on function private.cleanup_old_rooms() from public, anon, authenticated;
+
+-- pg_cron (če je na voljo): vsako uro. Sicer: ročno `select private.cleanup_old_rooms();`
+-- (create_room stare sobe počisti tudi sproti).
+do $$
+begin
+  begin
+    create extension if not exists pg_cron;
+  exception when others then
+    raise notice 'pg_cron ni na voljo: %', sqlerrm;
+  end;
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.schedule('mg_cleanup_rooms', '17 * * * *', 'select private.cleanup_old_rooms()');
+  end if;
+end $$;
+
+-- Odstrani stare verzije iz public (iz prejšnjih zagonov sheme).
+drop function if exists public.is_room_member(text);
+drop function if exists public.cleanup_old_rooms();
+),
+  players     int not null default 1 check (players between 1 and 100),
+  won         boolean not null default false,
+  score       int,
+  room        text check (room is null or room ~ '^[A-Z0-9]{4}-- ---------------------------------------------------------------------
+--  RPC: buy_item (atomarno: pogoj, stanje, popust dnevne ponudbe)
+--  napake: unavailable · owned · locked · not_enough_coins
+-- ---------------------------------------------------------------------
+create or replace function private.buy_item(p_item text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare
+  uid   uuid := auth.uid();
+  pr    public.profiles;
+  it    public.shop_items;
+  price int;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  select * into pr from public.profiles p where p.id = uid for update;
+  if not found then raise exception 'no_profile'; end if;
+  select * into it from public.shop_items s where s.id = p_item;
+  if not found or not it.active then raise exception 'unavailable'; end if;
+  if exists (select 1 from public.inventory i where i.user_id = uid and i.item_id = it.id) then raise exception 'owned'; end if;
+  if not private.mg_meets(uid, it.unlock) then raise exception 'locked'; end if;
+  price := it.price;
+  if it.id = any (private.mg_daily_offer(private.mg_today())) then price := it.price * 3 / 4; end if;
+  if pr.coins < price then raise exception 'not_enough_coins'; end if;
+  update public.profiles p set coins = p.coins - price where p.id = uid;
+  insert into public.inventory (user_id, item_id, source) values (uid, it.id, case when price > 0 then 'buy' else 'unlock' end);
+  if price > 0 then
+    insert into public.coin_ledger (user_id, day, amount, reason, ref) values (uid, private.mg_today(), -price, 'buy', it.id);
+  end if;
+  return json_build_object('coins', pr.coins - price, 'price', price, 'item', it.id);
+end $$;
+revoke all on function private.buy_item(text) from public, anon;
+grant execute on function private.buy_item(text) to authenticated;
+
+create or replace function public.buy_item(p_item text)
+returns json language sql security invoker set search_path = '' as $$
+  select private.buy_item(p_item);
+$$;
+revoke all on function public.buy_item(text) from public, anon;
+grant execute on function public.buy_item(text) to authenticated;
+
+-- ---------------------------------------------------------------------
+--  RPC: unlock_item (brezplačni predmeti in predmeti s pogojem, cena 0)
+--  napake: unavailable · not_free · owned · locked
+-- ---------------------------------------------------------------------
+create or replace function private.unlock_item(p_item text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := auth.uid();
+  it  public.shop_items;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  perform 1 from public.profiles p where p.id = uid for update;
+  if not found then raise exception 'no_profile'; end if;
+  select * into it from public.shop_items s where s.id = p_item;
+  if not found or not it.active then raise exception 'unavailable'; end if;
+  if it.price > 0 then raise exception 'not_free'; end if;
+  if exists (select 1 from public.inventory i where i.user_id = uid and i.item_id = it.id) then raise exception 'owned'; end if;
+  if not private.mg_meets(uid, it.unlock) then raise exception 'locked'; end if;
+  insert into public.inventory (user_id, item_id, source) values (uid, it.id, 'unlock');
+  return json_build_object('item', it.id);
+end $$;
+revoke all on function private.unlock_item(text) from public, anon;
+grant execute on function private.unlock_item(text) to authenticated;
+
+create or replace function public.unlock_item(p_item text)
+returns json language sql security invoker set search_path = '' as $$
+  select private.unlock_item(p_item);
+$$;
+revoke all on function public.unlock_item(text) from public, anon;
+grant execute on function public.unlock_item(text) to authenticated;
+
+-- ---------------------------------------------------------------------
+--  RPC: equip (samo iz inventarja ali brezplačni brez pogoja; null sname)
+--  Predmeti za igre: p_slot '<igra>.<slot>' (npr. 'skoki.suit') → equipped.games.<igra>.<slot>.
+--  napake: invalid · not_owned
+-- ---------------------------------------------------------------------
+create or replace function private.equip(p_slot text, p_item text default null)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := auth.uid();
+  it  public.shop_items;
+  eq  jsonb;
+  v_g text;
+  v_s text;
+  gm  jsonb;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  if p_slot is null then raise exception 'invalid'; end if;
+  if p_slot ~ '^[a-z0-9-]{1,32}\.[a-z]{1,16}$' then
+    v_g := split_part(p_slot, '.', 1);
+    v_s := split_part(p_slot, '.', 2);
+    if not exists (select 1 from public.shop_items x where x.kind = 'game' and x.game = v_g and x.slot = v_s) then raise exception 'invalid'; end if;
+    perform 1 from public.profiles p where p.id = uid for update;
+    if not found then raise exception 'no_profile'; end if;
+    select coalesce(p.equipped -> 'games' -> v_g, '{}'::jsonb) into gm from public.profiles p where p.id = uid;
+    if p_item is null then
+      gm := gm - v_s;
+    else
+      select * into it from public.shop_items x where x.id = p_item;
+      if not found or it.kind <> 'game' or it.game <> v_g or it.slot <> v_s then raise exception 'invalid'; end if;
+      if not exists (select 1 from public.inventory i where i.user_id = uid and i.item_id = it.id)
+         and not (it.price = 0 and it.active and (it.unlock is null or coalesce((it.unlock ->> 'free')::boolean, false))) then
+        raise exception 'not_owned';
+      end if;
+      gm := gm || jsonb_build_object(v_s, it.id);
+    end if;
+    update public.profiles p set equipped = case
+        when gm = '{}'::jsonb and (coalesce(p.equipped -> 'games', '{}'::jsonb) - v_g) = '{}'::jsonb then p.equipped - 'games'
+        when gm = '{}'::jsonb then jsonb_set(p.equipped, '{games}', (p.equipped -> 'games') - v_g)
+        else jsonb_set(p.equipped, '{games}', coalesce(p.equipped -> 'games', '{}'::jsonb) || jsonb_build_object(v_g, gm)) end
+      where p.id = uid returning p.equipped into eq;
+    return eq;
+  end if;
+  if p_slot not in ('emoji', 'bg', 'frame', 'name', 'title', 'badge', 'win', 'banner') then
+    raise exception 'invalid';
+  end if;
+  perform 1 from public.profiles p where p.id = uid for update;
+  if not found then raise exception 'no_profile'; end if;
+  if p_item is null then
+    update public.profiles p set equipped = p.equipped - p_slot where p.id = uid returning p.equipped into eq;
+    return eq;
+  end if;
+  select * into it from public.shop_items s where s.id = p_item;
+  if not found or it.kind <> p_slot then raise exception 'invalid'; end if;
+  if not exists (select 1 from public.inventory i where i.user_id = uid and i.item_id = it.id)
+     and not (it.price = 0 and it.active and (it.unlock is null or coalesce((it.unlock ->> 'free')::boolean, false))) then
+    raise exception 'not_owned';
+  end if;
+  update public.profiles p set equipped = p.equipped || jsonb_build_object(p_slot, it.id) where p.id = uid
+    returning p.equipped into eq;
+  return eq;
+end $$;
+revoke all on function private.equip(text, text) from public, anon;
+grant execute on function private.equip(text, text) to authenticated;
+
+create or replace function public.equip(p_slot text, p_item text default null)
+returns jsonb language sql security invoker set search_path = '' as $$
+  select private.equip(p_slot, p_item);
+$$;
+revoke all on function public.equip(text, text) from public, anon;
+grant execute on function public.equip(text, text) to authenticated;
+
+-- ---------------------------------------------------------------------
+--  RPC: claim_quest (enkrat na nalogo/slot; nagrado izračuna strežnik iz slota)
+--  napake: invalid · expired · claimed
+-- ---------------------------------------------------------------------
+create or replace function private.claim_quest(p_period text, p_quest_id text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare
+  uid    uuid := auth.uid();
+  d      date := private.mg_today();
+  slot   text;
+  reward int;
+  g      int;
+  bonus  int := 0;
+  n      int;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  perform 1 from public.profiles p where p.id = uid for update;
+  if not found then raise exception 'no_profile'; end if;
+  if p_period is null or p_quest_id is null
+     or p_period !~ '^(d:\d{4}-\d{2}-\d{2}|w:\d{4}-W\d{2})$'
+     or p_quest_id !~ '^(e|m|h|w1|w2)\.[a-z0-9:_-]{1,48}$' then
+    raise exception 'invalid';
+  end if;
+  slot := split_part(p_quest_id, '.', 1);
+  if p_period = 'd:' || to_char(d, 'YYYY-MM-DD') then
+    if slot not in ('e', 'm', 'h') then raise exception 'invalid'; end if;
+  elsif p_period = 'w:' || to_char(d, 'IYYY-"W"IW') then
+    if slot not in ('w1', 'w2') then raise exception 'invalid'; end if;
+  else
+    raise exception 'expired';
+  end if;
+  if exists (select 1 from public.quest_progress q
+             where q.user_id = uid and q.period = p_period and split_part(q.quest_id, '.', 1) = slot and q.claimed_at is not null) then
+    raise exception 'claimed';
+  end if;
+  insert into public.quest_progress as q (user_id, period, quest_id, progress, claimed_at)
+    values (uid, p_period, p_quest_id, 0, now())
+  on conflict (user_id, period, quest_id) do update set claimed_at = now(), updated_at = now();
+
+  reward := case slot when 'e' then 15 when 'm' then 25 when 'h' then 40 when 'w1' then 100 when 'w2' then 150 end;
+  g := private.grant_coins(uid, reward, 'quest', p_period || '/' || slot);
+  if slot in ('e', 'm', 'h') then
+    select count(*) into n from public.quest_progress q
+      where q.user_id = uid and q.period = p_period and q.claimed_at is not null;
+    if n = 3 then bonus := private.grant_coins(uid, 25, 'quest_bonus', p_period); end if;
+  end if;
+  return json_build_object('coins', (select p.coins from public.profiles p where p.id = uid),
+    'granted', g + bonus, 'reward', reward, 'bonus', bonus);
+end $$;
+revoke all on function private.claim_quest(text, text) from public, anon;
+grant execute on function private.claim_quest(text, text) to authenticated;
+
+create or replace function public.claim_quest(p_period text, p_quest_id text)
+returns json language sql security invoker set search_path = '' as $$
+  select private.claim_quest(p_period, p_quest_id);
+$$;
+revoke all on function public.claim_quest(text, text) from public, anon;
+grant execute on function public.claim_quest(text, text) to authenticated;
+
+-- =====================================================================
+--  REALTIME: spremembe sob (seznam lobbyjev na dashboardu)
+-- =====================================================================
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables
+                     where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'rooms') then
+    alter publication supabase_realtime add table public.rooms;
+  end if;
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables
+                     where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'room_players') then
+    alter publication supabase_realtime add table public.room_players;
+  end if;
+end $$;
+
+-- =====================================================================
+--  ČIŠČENJE STARIH SOB (> 24 h)
+-- =====================================================================
+create or replace function private.cleanup_old_rooms()
+returns int language sql security definer set search_path = '' as $$
+  with d as (delete from public.rooms r where r.updated_at < now() - interval '24 hours' returning 1)
+  select count(*)::int from d;
+$$;
+revoke all on function private.cleanup_old_rooms() from public, anon, authenticated;
+
+-- pg_cron (če je na voljo): vsako uro. Sicer: ročno `select private.cleanup_old_rooms();`
+-- (create_room stare sobe počisti tudi sproti).
+do $$
+begin
+  begin
+    create extension if not exists pg_cron;
+  exception when others then
+    raise notice 'pg_cron ni na voljo: %', sqlerrm;
+  end;
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.schedule('mg_cleanup_rooms', '17 * * * *', 'select private.cleanup_old_rooms()');
+  end if;
+end $$;
+
+-- Odstrani stare verzije iz public (iz prejšnjih zagonov sheme).
+drop function if exists public.is_room_member(text);
+drop function if exists public.cleanup_old_rooms();
+),
+  created_at  timestamptz not null default now()
+);
+create index if not exists play_log_user_day on public.play_log (user_id, day);
+alter table public.play_log enable row level security;
+drop policy if exists play_log_select on public.play_log;
+create policy play_log_select on public.play_log for select to authenticated
+  using (user_id = (select auth.uid()));
+revoke all on table public.play_log from anon, authenticated;
+grant select on table public.play_log to authenticated;
+
+-- ---------------------------------------------------------------------
+--  RPC: report_game (odigrana igra → kovanci za igro, zmago, niz dni + vrstica v play_log)
+--  p_score / p_room sta neobvezna (dnevnik); vrstica se zapiše vedno, tudi ko je dnevna meja dosežena.
+-- ---------------------------------------------------------------------
+drop function if exists public.report_game(text, boolean, int);
+drop function if exists private.report_game(text, boolean, int);
+create or replace function private.report_game(p_game text, p_won boolean default false, p_players int default 1,
+                                               p_score int default null, p_room text default null)
+returns json language plpgsql security definer set search_path = '' as $
 declare
   uid     uuid := auth.uid();
   d       date := private.mg_today();
@@ -1054,9 +1644,501 @@ declare
   g_st    int := 0;
 begin
   if uid is null then raise exception 'not_authenticated'; end if;
-  if p_game is null or p_game !~ '^[a-z0-9-]{1,32}$' then raise exception 'invalid'; end if;
+  if p_game is null or p_game !~ '^[a-z0-9-]{1,32}-- ---------------------------------------------------------------------
+--  RPC: buy_item (atomarno: pogoj, stanje, popust dnevne ponudbe)
+--  napake: unavailable · owned · locked · not_enough_coins
+-- ---------------------------------------------------------------------
+create or replace function private.buy_item(p_item text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare
+  uid   uuid := auth.uid();
+  pr    public.profiles;
+  it    public.shop_items;
+  price int;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
   select * into pr from public.profiles p where p.id = uid for update;
   if not found then raise exception 'no_profile'; end if;
+  select * into it from public.shop_items s where s.id = p_item;
+  if not found or not it.active then raise exception 'unavailable'; end if;
+  if exists (select 1 from public.inventory i where i.user_id = uid and i.item_id = it.id) then raise exception 'owned'; end if;
+  if not private.mg_meets(uid, it.unlock) then raise exception 'locked'; end if;
+  price := it.price;
+  if it.id = any (private.mg_daily_offer(private.mg_today())) then price := it.price * 3 / 4; end if;
+  if pr.coins < price then raise exception 'not_enough_coins'; end if;
+  update public.profiles p set coins = p.coins - price where p.id = uid;
+  insert into public.inventory (user_id, item_id, source) values (uid, it.id, case when price > 0 then 'buy' else 'unlock' end);
+  if price > 0 then
+    insert into public.coin_ledger (user_id, day, amount, reason, ref) values (uid, private.mg_today(), -price, 'buy', it.id);
+  end if;
+  return json_build_object('coins', pr.coins - price, 'price', price, 'item', it.id);
+end $$;
+revoke all on function private.buy_item(text) from public, anon;
+grant execute on function private.buy_item(text) to authenticated;
+
+create or replace function public.buy_item(p_item text)
+returns json language sql security invoker set search_path = '' as $$
+  select private.buy_item(p_item);
+$$;
+revoke all on function public.buy_item(text) from public, anon;
+grant execute on function public.buy_item(text) to authenticated;
+
+-- ---------------------------------------------------------------------
+--  RPC: unlock_item (brezplačni predmeti in predmeti s pogojem, cena 0)
+--  napake: unavailable · not_free · owned · locked
+-- ---------------------------------------------------------------------
+create or replace function private.unlock_item(p_item text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := auth.uid();
+  it  public.shop_items;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  perform 1 from public.profiles p where p.id = uid for update;
+  if not found then raise exception 'no_profile'; end if;
+  select * into it from public.shop_items s where s.id = p_item;
+  if not found or not it.active then raise exception 'unavailable'; end if;
+  if it.price > 0 then raise exception 'not_free'; end if;
+  if exists (select 1 from public.inventory i where i.user_id = uid and i.item_id = it.id) then raise exception 'owned'; end if;
+  if not private.mg_meets(uid, it.unlock) then raise exception 'locked'; end if;
+  insert into public.inventory (user_id, item_id, source) values (uid, it.id, 'unlock');
+  return json_build_object('item', it.id);
+end $$;
+revoke all on function private.unlock_item(text) from public, anon;
+grant execute on function private.unlock_item(text) to authenticated;
+
+create or replace function public.unlock_item(p_item text)
+returns json language sql security invoker set search_path = '' as $$
+  select private.unlock_item(p_item);
+$$;
+revoke all on function public.unlock_item(text) from public, anon;
+grant execute on function public.unlock_item(text) to authenticated;
+
+-- ---------------------------------------------------------------------
+--  RPC: equip (samo iz inventarja ali brezplačni brez pogoja; null sname)
+--  Predmeti za igre: p_slot '<igra>.<slot>' (npr. 'skoki.suit') → equipped.games.<igra>.<slot>.
+--  napake: invalid · not_owned
+-- ---------------------------------------------------------------------
+create or replace function private.equip(p_slot text, p_item text default null)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := auth.uid();
+  it  public.shop_items;
+  eq  jsonb;
+  v_g text;
+  v_s text;
+  gm  jsonb;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  if p_slot is null then raise exception 'invalid'; end if;
+  if p_slot ~ '^[a-z0-9-]{1,32}\.[a-z]{1,16}$' then
+    v_g := split_part(p_slot, '.', 1);
+    v_s := split_part(p_slot, '.', 2);
+    if not exists (select 1 from public.shop_items x where x.kind = 'game' and x.game = v_g and x.slot = v_s) then raise exception 'invalid'; end if;
+    perform 1 from public.profiles p where p.id = uid for update;
+    if not found then raise exception 'no_profile'; end if;
+    select coalesce(p.equipped -> 'games' -> v_g, '{}'::jsonb) into gm from public.profiles p where p.id = uid;
+    if p_item is null then
+      gm := gm - v_s;
+    else
+      select * into it from public.shop_items x where x.id = p_item;
+      if not found or it.kind <> 'game' or it.game <> v_g or it.slot <> v_s then raise exception 'invalid'; end if;
+      if not exists (select 1 from public.inventory i where i.user_id = uid and i.item_id = it.id)
+         and not (it.price = 0 and it.active and (it.unlock is null or coalesce((it.unlock ->> 'free')::boolean, false))) then
+        raise exception 'not_owned';
+      end if;
+      gm := gm || jsonb_build_object(v_s, it.id);
+    end if;
+    update public.profiles p set equipped = case
+        when gm = '{}'::jsonb and (coalesce(p.equipped -> 'games', '{}'::jsonb) - v_g) = '{}'::jsonb then p.equipped - 'games'
+        when gm = '{}'::jsonb then jsonb_set(p.equipped, '{games}', (p.equipped -> 'games') - v_g)
+        else jsonb_set(p.equipped, '{games}', coalesce(p.equipped -> 'games', '{}'::jsonb) || jsonb_build_object(v_g, gm)) end
+      where p.id = uid returning p.equipped into eq;
+    return eq;
+  end if;
+  if p_slot not in ('emoji', 'bg', 'frame', 'name', 'title', 'badge', 'win', 'banner') then
+    raise exception 'invalid';
+  end if;
+  perform 1 from public.profiles p where p.id = uid for update;
+  if not found then raise exception 'no_profile'; end if;
+  if p_item is null then
+    update public.profiles p set equipped = p.equipped - p_slot where p.id = uid returning p.equipped into eq;
+    return eq;
+  end if;
+  select * into it from public.shop_items s where s.id = p_item;
+  if not found or it.kind <> p_slot then raise exception 'invalid'; end if;
+  if not exists (select 1 from public.inventory i where i.user_id = uid and i.item_id = it.id)
+     and not (it.price = 0 and it.active and (it.unlock is null or coalesce((it.unlock ->> 'free')::boolean, false))) then
+    raise exception 'not_owned';
+  end if;
+  update public.profiles p set equipped = p.equipped || jsonb_build_object(p_slot, it.id) where p.id = uid
+    returning p.equipped into eq;
+  return eq;
+end $$;
+revoke all on function private.equip(text, text) from public, anon;
+grant execute on function private.equip(text, text) to authenticated;
+
+create or replace function public.equip(p_slot text, p_item text default null)
+returns jsonb language sql security invoker set search_path = '' as $$
+  select private.equip(p_slot, p_item);
+$$;
+revoke all on function public.equip(text, text) from public, anon;
+grant execute on function public.equip(text, text) to authenticated;
+
+-- ---------------------------------------------------------------------
+--  RPC: claim_quest (enkrat na nalogo/slot; nagrado izračuna strežnik iz slota)
+--  napake: invalid · expired · claimed
+-- ---------------------------------------------------------------------
+create or replace function private.claim_quest(p_period text, p_quest_id text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare
+  uid    uuid := auth.uid();
+  d      date := private.mg_today();
+  slot   text;
+  reward int;
+  g      int;
+  bonus  int := 0;
+  n      int;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  perform 1 from public.profiles p where p.id = uid for update;
+  if not found then raise exception 'no_profile'; end if;
+  if p_period is null or p_quest_id is null
+     or p_period !~ '^(d:\d{4}-\d{2}-\d{2}|w:\d{4}-W\d{2})$'
+     or p_quest_id !~ '^(e|m|h|w1|w2)\.[a-z0-9:_-]{1,48}$' then
+    raise exception 'invalid';
+  end if;
+  slot := split_part(p_quest_id, '.', 1);
+  if p_period = 'd:' || to_char(d, 'YYYY-MM-DD') then
+    if slot not in ('e', 'm', 'h') then raise exception 'invalid'; end if;
+  elsif p_period = 'w:' || to_char(d, 'IYYY-"W"IW') then
+    if slot not in ('w1', 'w2') then raise exception 'invalid'; end if;
+  else
+    raise exception 'expired';
+  end if;
+  if exists (select 1 from public.quest_progress q
+             where q.user_id = uid and q.period = p_period and split_part(q.quest_id, '.', 1) = slot and q.claimed_at is not null) then
+    raise exception 'claimed';
+  end if;
+  insert into public.quest_progress as q (user_id, period, quest_id, progress, claimed_at)
+    values (uid, p_period, p_quest_id, 0, now())
+  on conflict (user_id, period, quest_id) do update set claimed_at = now(), updated_at = now();
+
+  reward := case slot when 'e' then 15 when 'm' then 25 when 'h' then 40 when 'w1' then 100 when 'w2' then 150 end;
+  g := private.grant_coins(uid, reward, 'quest', p_period || '/' || slot);
+  if slot in ('e', 'm', 'h') then
+    select count(*) into n from public.quest_progress q
+      where q.user_id = uid and q.period = p_period and q.claimed_at is not null;
+    if n = 3 then bonus := private.grant_coins(uid, 25, 'quest_bonus', p_period); end if;
+  end if;
+  return json_build_object('coins', (select p.coins from public.profiles p where p.id = uid),
+    'granted', g + bonus, 'reward', reward, 'bonus', bonus);
+end $$;
+revoke all on function private.claim_quest(text, text) from public, anon;
+grant execute on function private.claim_quest(text, text) to authenticated;
+
+create or replace function public.claim_quest(p_period text, p_quest_id text)
+returns json language sql security invoker set search_path = '' as $$
+  select private.claim_quest(p_period, p_quest_id);
+$$;
+revoke all on function public.claim_quest(text, text) from public, anon;
+grant execute on function public.claim_quest(text, text) to authenticated;
+
+-- =====================================================================
+--  REALTIME: spremembe sob (seznam lobbyjev na dashboardu)
+-- =====================================================================
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables
+                     where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'rooms') then
+    alter publication supabase_realtime add table public.rooms;
+  end if;
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables
+                     where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'room_players') then
+    alter publication supabase_realtime add table public.room_players;
+  end if;
+end $$;
+
+-- =====================================================================
+--  ČIŠČENJE STARIH SOB (> 24 h)
+-- =====================================================================
+create or replace function private.cleanup_old_rooms()
+returns int language sql security definer set search_path = '' as $$
+  with d as (delete from public.rooms r where r.updated_at < now() - interval '24 hours' returning 1)
+  select count(*)::int from d;
+$$;
+revoke all on function private.cleanup_old_rooms() from public, anon, authenticated;
+
+-- pg_cron (če je na voljo): vsako uro. Sicer: ročno `select private.cleanup_old_rooms();`
+-- (create_room stare sobe počisti tudi sproti).
+do $$
+begin
+  begin
+    create extension if not exists pg_cron;
+  exception when others then
+    raise notice 'pg_cron ni na voljo: %', sqlerrm;
+  end;
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.schedule('mg_cleanup_rooms', '17 * * * *', 'select private.cleanup_old_rooms()');
+  end if;
+end $$;
+
+-- Odstrani stare verzije iz public (iz prejšnjih zagonov sheme).
+drop function if exists public.is_room_member(text);
+drop function if exists public.cleanup_old_rooms();
+ then raise exception 'invalid'; end if;
+  select * into pr from public.profiles p where p.id = uid for update;
+  if not found then raise exception 'no_profile'; end if;
+
+  insert into public.play_log (user_id, day, game, players, won, score, room)
+    values (uid, d, p_game, least(greatest(coalesce(p_players, 1), 1), 100), coalesce(p_won, false), p_score,
+            case when p_room ~ '^[A-Z0-9]{4}-- ---------------------------------------------------------------------
+--  RPC: buy_item (atomarno: pogoj, stanje, popust dnevne ponudbe)
+--  napake: unavailable · owned · locked · not_enough_coins
+-- ---------------------------------------------------------------------
+create or replace function private.buy_item(p_item text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare
+  uid   uuid := auth.uid();
+  pr    public.profiles;
+  it    public.shop_items;
+  price int;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  select * into pr from public.profiles p where p.id = uid for update;
+  if not found then raise exception 'no_profile'; end if;
+  select * into it from public.shop_items s where s.id = p_item;
+  if not found or not it.active then raise exception 'unavailable'; end if;
+  if exists (select 1 from public.inventory i where i.user_id = uid and i.item_id = it.id) then raise exception 'owned'; end if;
+  if not private.mg_meets(uid, it.unlock) then raise exception 'locked'; end if;
+  price := it.price;
+  if it.id = any (private.mg_daily_offer(private.mg_today())) then price := it.price * 3 / 4; end if;
+  if pr.coins < price then raise exception 'not_enough_coins'; end if;
+  update public.profiles p set coins = p.coins - price where p.id = uid;
+  insert into public.inventory (user_id, item_id, source) values (uid, it.id, case when price > 0 then 'buy' else 'unlock' end);
+  if price > 0 then
+    insert into public.coin_ledger (user_id, day, amount, reason, ref) values (uid, private.mg_today(), -price, 'buy', it.id);
+  end if;
+  return json_build_object('coins', pr.coins - price, 'price', price, 'item', it.id);
+end $$;
+revoke all on function private.buy_item(text) from public, anon;
+grant execute on function private.buy_item(text) to authenticated;
+
+create or replace function public.buy_item(p_item text)
+returns json language sql security invoker set search_path = '' as $$
+  select private.buy_item(p_item);
+$$;
+revoke all on function public.buy_item(text) from public, anon;
+grant execute on function public.buy_item(text) to authenticated;
+
+-- ---------------------------------------------------------------------
+--  RPC: unlock_item (brezplačni predmeti in predmeti s pogojem, cena 0)
+--  napake: unavailable · not_free · owned · locked
+-- ---------------------------------------------------------------------
+create or replace function private.unlock_item(p_item text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := auth.uid();
+  it  public.shop_items;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  perform 1 from public.profiles p where p.id = uid for update;
+  if not found then raise exception 'no_profile'; end if;
+  select * into it from public.shop_items s where s.id = p_item;
+  if not found or not it.active then raise exception 'unavailable'; end if;
+  if it.price > 0 then raise exception 'not_free'; end if;
+  if exists (select 1 from public.inventory i where i.user_id = uid and i.item_id = it.id) then raise exception 'owned'; end if;
+  if not private.mg_meets(uid, it.unlock) then raise exception 'locked'; end if;
+  insert into public.inventory (user_id, item_id, source) values (uid, it.id, 'unlock');
+  return json_build_object('item', it.id);
+end $$;
+revoke all on function private.unlock_item(text) from public, anon;
+grant execute on function private.unlock_item(text) to authenticated;
+
+create or replace function public.unlock_item(p_item text)
+returns json language sql security invoker set search_path = '' as $$
+  select private.unlock_item(p_item);
+$$;
+revoke all on function public.unlock_item(text) from public, anon;
+grant execute on function public.unlock_item(text) to authenticated;
+
+-- ---------------------------------------------------------------------
+--  RPC: equip (samo iz inventarja ali brezplačni brez pogoja; null sname)
+--  Predmeti za igre: p_slot '<igra>.<slot>' (npr. 'skoki.suit') → equipped.games.<igra>.<slot>.
+--  napake: invalid · not_owned
+-- ---------------------------------------------------------------------
+create or replace function private.equip(p_slot text, p_item text default null)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := auth.uid();
+  it  public.shop_items;
+  eq  jsonb;
+  v_g text;
+  v_s text;
+  gm  jsonb;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  if p_slot is null then raise exception 'invalid'; end if;
+  if p_slot ~ '^[a-z0-9-]{1,32}\.[a-z]{1,16}$' then
+    v_g := split_part(p_slot, '.', 1);
+    v_s := split_part(p_slot, '.', 2);
+    if not exists (select 1 from public.shop_items x where x.kind = 'game' and x.game = v_g and x.slot = v_s) then raise exception 'invalid'; end if;
+    perform 1 from public.profiles p where p.id = uid for update;
+    if not found then raise exception 'no_profile'; end if;
+    select coalesce(p.equipped -> 'games' -> v_g, '{}'::jsonb) into gm from public.profiles p where p.id = uid;
+    if p_item is null then
+      gm := gm - v_s;
+    else
+      select * into it from public.shop_items x where x.id = p_item;
+      if not found or it.kind <> 'game' or it.game <> v_g or it.slot <> v_s then raise exception 'invalid'; end if;
+      if not exists (select 1 from public.inventory i where i.user_id = uid and i.item_id = it.id)
+         and not (it.price = 0 and it.active and (it.unlock is null or coalesce((it.unlock ->> 'free')::boolean, false))) then
+        raise exception 'not_owned';
+      end if;
+      gm := gm || jsonb_build_object(v_s, it.id);
+    end if;
+    update public.profiles p set equipped = case
+        when gm = '{}'::jsonb and (coalesce(p.equipped -> 'games', '{}'::jsonb) - v_g) = '{}'::jsonb then p.equipped - 'games'
+        when gm = '{}'::jsonb then jsonb_set(p.equipped, '{games}', (p.equipped -> 'games') - v_g)
+        else jsonb_set(p.equipped, '{games}', coalesce(p.equipped -> 'games', '{}'::jsonb) || jsonb_build_object(v_g, gm)) end
+      where p.id = uid returning p.equipped into eq;
+    return eq;
+  end if;
+  if p_slot not in ('emoji', 'bg', 'frame', 'name', 'title', 'badge', 'win', 'banner') then
+    raise exception 'invalid';
+  end if;
+  perform 1 from public.profiles p where p.id = uid for update;
+  if not found then raise exception 'no_profile'; end if;
+  if p_item is null then
+    update public.profiles p set equipped = p.equipped - p_slot where p.id = uid returning p.equipped into eq;
+    return eq;
+  end if;
+  select * into it from public.shop_items s where s.id = p_item;
+  if not found or it.kind <> p_slot then raise exception 'invalid'; end if;
+  if not exists (select 1 from public.inventory i where i.user_id = uid and i.item_id = it.id)
+     and not (it.price = 0 and it.active and (it.unlock is null or coalesce((it.unlock ->> 'free')::boolean, false))) then
+    raise exception 'not_owned';
+  end if;
+  update public.profiles p set equipped = p.equipped || jsonb_build_object(p_slot, it.id) where p.id = uid
+    returning p.equipped into eq;
+  return eq;
+end $$;
+revoke all on function private.equip(text, text) from public, anon;
+grant execute on function private.equip(text, text) to authenticated;
+
+create or replace function public.equip(p_slot text, p_item text default null)
+returns jsonb language sql security invoker set search_path = '' as $$
+  select private.equip(p_slot, p_item);
+$$;
+revoke all on function public.equip(text, text) from public, anon;
+grant execute on function public.equip(text, text) to authenticated;
+
+-- ---------------------------------------------------------------------
+--  RPC: claim_quest (enkrat na nalogo/slot; nagrado izračuna strežnik iz slota)
+--  napake: invalid · expired · claimed
+-- ---------------------------------------------------------------------
+create or replace function private.claim_quest(p_period text, p_quest_id text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare
+  uid    uuid := auth.uid();
+  d      date := private.mg_today();
+  slot   text;
+  reward int;
+  g      int;
+  bonus  int := 0;
+  n      int;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  perform 1 from public.profiles p where p.id = uid for update;
+  if not found then raise exception 'no_profile'; end if;
+  if p_period is null or p_quest_id is null
+     or p_period !~ '^(d:\d{4}-\d{2}-\d{2}|w:\d{4}-W\d{2})$'
+     or p_quest_id !~ '^(e|m|h|w1|w2)\.[a-z0-9:_-]{1,48}$' then
+    raise exception 'invalid';
+  end if;
+  slot := split_part(p_quest_id, '.', 1);
+  if p_period = 'd:' || to_char(d, 'YYYY-MM-DD') then
+    if slot not in ('e', 'm', 'h') then raise exception 'invalid'; end if;
+  elsif p_period = 'w:' || to_char(d, 'IYYY-"W"IW') then
+    if slot not in ('w1', 'w2') then raise exception 'invalid'; end if;
+  else
+    raise exception 'expired';
+  end if;
+  if exists (select 1 from public.quest_progress q
+             where q.user_id = uid and q.period = p_period and split_part(q.quest_id, '.', 1) = slot and q.claimed_at is not null) then
+    raise exception 'claimed';
+  end if;
+  insert into public.quest_progress as q (user_id, period, quest_id, progress, claimed_at)
+    values (uid, p_period, p_quest_id, 0, now())
+  on conflict (user_id, period, quest_id) do update set claimed_at = now(), updated_at = now();
+
+  reward := case slot when 'e' then 15 when 'm' then 25 when 'h' then 40 when 'w1' then 100 when 'w2' then 150 end;
+  g := private.grant_coins(uid, reward, 'quest', p_period || '/' || slot);
+  if slot in ('e', 'm', 'h') then
+    select count(*) into n from public.quest_progress q
+      where q.user_id = uid and q.period = p_period and q.claimed_at is not null;
+    if n = 3 then bonus := private.grant_coins(uid, 25, 'quest_bonus', p_period); end if;
+  end if;
+  return json_build_object('coins', (select p.coins from public.profiles p where p.id = uid),
+    'granted', g + bonus, 'reward', reward, 'bonus', bonus);
+end $$;
+revoke all on function private.claim_quest(text, text) from public, anon;
+grant execute on function private.claim_quest(text, text) to authenticated;
+
+create or replace function public.claim_quest(p_period text, p_quest_id text)
+returns json language sql security invoker set search_path = '' as $$
+  select private.claim_quest(p_period, p_quest_id);
+$$;
+revoke all on function public.claim_quest(text, text) from public, anon;
+grant execute on function public.claim_quest(text, text) to authenticated;
+
+-- =====================================================================
+--  REALTIME: spremembe sob (seznam lobbyjev na dashboardu)
+-- =====================================================================
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables
+                     where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'rooms') then
+    alter publication supabase_realtime add table public.rooms;
+  end if;
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables
+                     where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'room_players') then
+    alter publication supabase_realtime add table public.room_players;
+  end if;
+end $$;
+
+-- =====================================================================
+--  ČIŠČENJE STARIH SOB (> 24 h)
+-- =====================================================================
+create or replace function private.cleanup_old_rooms()
+returns int language sql security definer set search_path = '' as $$
+  with d as (delete from public.rooms r where r.updated_at < now() - interval '24 hours' returning 1)
+  select count(*)::int from d;
+$$;
+revoke all on function private.cleanup_old_rooms() from public, anon, authenticated;
+
+-- pg_cron (če je na voljo): vsako uro. Sicer: ročno `select private.cleanup_old_rooms();`
+-- (create_room stare sobe počisti tudi sproti).
+do $$
+begin
+  begin
+    create extension if not exists pg_cron;
+  exception when others then
+    raise notice 'pg_cron ni na voljo: %', sqlerrm;
+  end;
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.schedule('mg_cleanup_rooms', '17 * * * *', 'select private.cleanup_old_rooms()');
+  end if;
+end $$;
+
+-- Odstrani stare verzije iz public (iz prejšnjih zagonov sheme).
+drop function if exists public.is_room_member(text);
+drop function if exists public.cleanup_old_rooms();
+ then p_room end);
 
   first := pr.streak_day is distinct from d;
   if first then
@@ -1078,16 +2160,17 @@ begin
     'granted', g_game + g_win + g_st, 'game', g_game, 'win', g_win,
     'streak', st, 'streak_bonus', g_st, 'first', first,
     'capped', games < 20 and g_game = 0);
-end $$;
-revoke all on function private.report_game(text, boolean, int) from public, anon;
-grant execute on function private.report_game(text, boolean, int) to authenticated;
+end $;
+revoke all on function private.report_game(text, boolean, int, int, text) from public, anon;
+grant execute on function private.report_game(text, boolean, int, int, text) to authenticated;
 
-create or replace function public.report_game(p_game text, p_won boolean default false, p_players int default 1)
-returns json language sql security invoker set search_path = '' as $$
-  select private.report_game(p_game, p_won, p_players);
-$$;
-revoke all on function public.report_game(text, boolean, int) from public, anon;
-grant execute on function public.report_game(text, boolean, int) to authenticated;
+create or replace function public.report_game(p_game text, p_won boolean default false, p_players int default 1,
+                                              p_score int default null, p_room text default null)
+returns json language sql security invoker set search_path = '' as $
+  select private.report_game(p_game, p_won, p_players, p_score, p_room);
+$;
+revoke all on function public.report_game(text, boolean, int, int, text) from public, anon;
+grant execute on function public.report_game(text, boolean, int, int, text) to authenticated;
 
 -- ---------------------------------------------------------------------
 --  RPC: buy_item (atomarno: pogoj, stanje, popust dnevne ponudbe)

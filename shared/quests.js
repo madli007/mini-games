@@ -178,12 +178,13 @@ function toQuest(t, slot, period) {
  * @returns {{name:string, value?:number, game?:string}[]}
  */
 export function gameEvents({ game, won = false, players = 1, score = null, daily = false }) {
+  // game je pri vseh dogodkih (adventni koledar šteje splošne dogodke le iz igre izziva)
   const ev = [{ name: 'play', game }, { name: 'play:' + game, game }];
-  if (players >= 2) ev.push({ name: 'mp' });
-  if (won && players >= 2) ev.push({ name: 'win' });
-  if (players >= 4) ev.push({ name: 'party' });
-  if (daily) ev.push({ name: 'daily' }, { name: 'daily:' + game });
-  if (score != null && Number.isFinite(+score)) ev.push({ name: 'score:' + game, value: +score });
+  if (players >= 2) ev.push({ name: 'mp', game });
+  if (won && players >= 2) ev.push({ name: 'win', game });
+  if (players >= 4) ev.push({ name: 'party', game });
+  if (daily) ev.push({ name: 'daily', game }, { name: 'daily:' + game, game });
+  if (score != null && Number.isFinite(+score)) ev.push({ name: 'score:' + game, value: +score, game });
   return ev;
 }
 

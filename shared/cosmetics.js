@@ -6,6 +6,7 @@
      rarity  — common · rare · epic · legendary
      price   — v kovancih (0 = brezplačno ali odklep s pogojem)
      unlock  — null | { free: true } | { level: N } | { achievement: 'igra:ključ' } | { streak: N }
+               | { advent: N, year: 2026 } (prevzeta okenca adventnega koledarja tega leta; shared/advent.js)
      value   — emoji / CSS ozadje / besedilo naslova / ime učinka (odvisno od vrste)
      anim    — animirano (spoštuje prefers-reduced-motion)
    Izgled: shared/cosmetics.css (razredi mgc-<id>).
@@ -59,6 +60,7 @@ export const CATALOG = [
   { id: 'frame-gold', kind: 'frame', name: 'Zlati z bleščico', desc: 'Kovinsko zlato, ki se zaiskri.', rarity: E, price: 1000, unlock: null, anim: true },
   { id: 'frame-rainbow', kind: 'frame', name: 'Mavrični', desc: 'Animiran mavrični obroč.', rarity: L, price: 3500, unlock: null, anim: true },
   { id: 'frame-pixel-rainbow', kind: 'frame', name: 'Pikselna mavrica', desc: '8-bit rob, ki menja barve.', rarity: L, price: 4000, unlock: null, anim: true },
+  { id: 'frame-lucke', kind: 'frame', name: 'Lučke', desc: 'Adventni koledar: odpri 18 okenc (2026). Utripajoče praznične lučke.', rarity: E, price: 0, unlock: { advent: 18, year: 2026 }, anim: true },
 
   /* ---------------------------------------------------------------- emoji */
   { id: 'emoji-dino', kind: 'emoji', name: 'Dino', desc: 'Rjovi!', rarity: C, price: 80, unlock: null, value: '🦖' },
@@ -93,6 +95,7 @@ export const CATALOG = [
   { id: 'bg-gold', kind: 'bg', name: 'Zlato', desc: 'Polirano zlato.', rarity: E, price: 800, unlock: null, value: 'linear-gradient(135deg,#8a5a00,#ffe27a 45%,#c99a10 55%,#fff1b0)' },
   { id: 'bg-galaxy', kind: 'bg', name: 'Galaksija', desc: 'Zvezde in meglica.', rarity: E, price: 900, unlock: { level: 8 }, value: 'radial-gradient(circle at 30% 30%,#fff 0 1px,transparent 2px) 0 0/9px 9px,radial-gradient(circle at 70% 60%,#7b4dff,transparent 60%),#0a0630' },
   { id: 'bg-aurora', kind: 'bg', name: 'Aurora', desc: 'Animiran sij severnega neba.', rarity: E, price: 1000, unlock: null, value: 'linear-gradient(120deg,#0b3d2e,#39ff88,#4de1ff,#a78bfa,#0b3d2e) 0 0/400% 400%', anim: true },
+  { id: 'bg-snezni-metez', kind: 'bg', name: 'Snežni metež', desc: 'Adventni koledar: odpri 12 okenc (2026).', rarity: E, price: 0, unlock: { advent: 12, year: 2026 }, value: 'radial-gradient(circle at 20% 30%,#fff 0 1.5px,transparent 2px) 0 0/11px 13px,radial-gradient(circle at 70% 60%,#ffffffaa 0 1px,transparent 1.5px) 0 0/7px 9px,linear-gradient(170deg,#1b3a6b,#5f8fc9 60%,#dff0ff)' },
 
   /* ---------------------------------------------------------------- barva vzdevka */
   { id: 'name-yellow', kind: 'name', name: 'Rumena', desc: 'Arkadno rumen vzdevek.', rarity: C, price: 60, unlock: null },
@@ -120,6 +123,7 @@ export const CATALOG = [
   { id: 'title-arkadni-mojster', kind: 'title', name: 'Arkadni mojster', desc: 'Žetoni so zate drobiž.', rarity: E, price: 800, unlock: null, value: 'Arkadni mojster' },
   { id: 'title-zbiratelj-junakov', kind: 'title', name: 'Zbiratelj junakov', desc: 'Dosežek: popolni Herodex (vsi liki).', rarity: E, price: 0, unlock: { achievement: 'herodle:herodex-vsi' }, value: 'Zbiratelj junakov' },
   { id: 'title-legenda', kind: 'title', name: 'Legenda', desc: 'Nivo 15 in globok žep.', rarity: L, price: 4000, unlock: { level: 15 }, value: 'Legenda' },
+  { id: 'title-adventni-mojster', kind: 'title', name: 'Adventni mojster', desc: 'Adventni koledar: odpri vseh 24 okenc (2026).', rarity: E, price: 0, unlock: { advent: 24, year: 2026 }, value: 'Adventni mojster' },
 
   /* ---------------------------------------------------------------- značke */
   { id: 'badge-pad', kind: 'badge', name: 'Igralec', desc: 'Igralni plošček.', rarity: C, price: 0, unlock: FREE, value: '🎮' },
@@ -133,6 +137,7 @@ export const CATALOG = [
   { id: 'badge-invader', kind: 'badge', name: 'Vesoljček', desc: 'Klasika.', rarity: R, price: 300, unlock: null, value: '👾' },
   { id: 'badge-trophy', kind: 'badge', name: 'Pokal', desc: 'Nivo 5.', rarity: R, price: 300, unlock: { level: 5 }, value: '🏆' },
   { id: 'badge-diamond', kind: 'badge', name: 'Diamant', desc: 'Redek in trd.', rarity: E, price: 800, unlock: null, value: '💎' },
+  { id: 'badge-smrecica', kind: 'badge', name: 'Smrečica', desc: 'Adventni koledar: odpri 6 okenc (2026).', rarity: E, price: 0, unlock: { advent: 6, year: 2026 }, value: '🎄' },
 
   /* ---------------------------------------------------------------- učinki ob zmagi */
   { id: 'win-stars', kind: 'win', name: 'Zvezdice', desc: 'Dež zvezdic ob zmagi.', rarity: C, price: 150, unlock: null, value: 'stars', anim: true },
@@ -140,6 +145,7 @@ export const CATALOG = [
   { id: 'win-gg', kind: 'win', name: 'GG', desc: 'Velik pikselni napis GG.', rarity: R, price: 350, unlock: null, value: 'gg', anim: true },
   { id: 'win-pixelrain', kind: 'win', name: 'Pikselni dež', desc: 'Padajoči pikseli v barvah arkade.', rarity: E, price: 700, unlock: null, value: 'pixelrain', anim: true },
   { id: 'win-fireworks', kind: 'win', name: 'Ognjemet', desc: 'Pravi ognjemet nad stopničkami.', rarity: E, price: 1000, unlock: null, value: 'fireworks', anim: true },
+  { id: 'win-snezenje', kind: 'win', name: 'Sneženje', desc: 'Adventni koledar: odpri vseh 24 okenc (2026). Snežinke ob zmagi.', rarity: E, price: 0, unlock: { advent: 24, year: 2026 }, value: 'snow', anim: true },
 
   /* ---------------------------------------------------------------- pasice */
   { id: 'banner-dots', kind: 'banner', name: 'Pike', desc: 'Pikčasta pasica.', rarity: C, price: 100, unlock: null, value: 'radial-gradient(#ffffff22 20%,transparent 22%) 0 0/14px 14px,linear-gradient(135deg,#25105a,#5a1a6b)' },
@@ -261,8 +267,14 @@ export function isFree(it) { return !!it && it.price === 0 && (!it.unlock || it.
  * @param {{level:number, achievements:Set<string>|string[], streak:number}} st achievements: 'igra:ključ'
  * @returns {{ok:boolean, reason:string|null}} reason: »Odkleni na nivoju 10« ipd.
  */
-export function checkUnlock(unlock, { level = 1, achievements = [], streak = 0 } = {}) {
+export function checkUnlock(unlock, { level = 1, achievements = [], streak = 0, advent = null } = {}) {
   if (!unlock || unlock.free) return { ok: true, reason: null };
+  if (unlock.advent != null) {
+    // advent: { [leto]: število prevzetih okenc }; brez podatka (npr. prikaz pogoja) → brez napredka v besedilu
+    const n = advent ? Math.max(0, advent[unlock.year] | 0) : null;
+    if (n != null && n >= unlock.advent) return { ok: true, reason: null };
+    return { ok: false, reason: `Odpri ${unlock.advent} okenc adventnega koledarja${n != null ? ` (${Math.min(n, unlock.advent)}/${unlock.advent})` : ''}` };
+  }
   if (unlock.level != null) return level >= unlock.level ? { ok: true, reason: null } : { ok: false, reason: `Odkleni na nivoju ${unlock.level}` };
   if (unlock.streak != null) return streak >= unlock.streak ? { ok: true, reason: null } : { ok: false, reason: `Odkleni z nizom ${unlock.streak} dni` };
   if (unlock.achievement) {

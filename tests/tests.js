@@ -39,6 +39,7 @@ import { skoki4Tests } from './skoki4.js';
 import { krogla2Tests } from './krogla2.js';
 import { gnecaTests } from './gneca.js';
 import { progressTests } from './progress.js';
+import { adventTests } from './advent.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -178,7 +179,7 @@ test('validator sheme zazna napake', (ctx) => {
 
 /* ------------------------------------------------------- lokalni adapter */
 function clearLocal() {
-  for (const k of ['db:profiles', 'db:scores', 'db:ach', 'db:xplog', 'db:rooms', 'db:roomPlayers', 'db:state', 'db:moves', 'db:saves', 'db:ghosts', 'db:quests']) {
+  for (const k of ['db:profiles', 'db:scores', 'db:ach', 'db:xplog', 'db:rooms', 'db:roomPlayers', 'db:state', 'db:moves', 'db:saves', 'db:ghosts', 'db:quests', 'db:advent', 'db:play_log']) {
     S.remove(k);
   }
 }
@@ -1623,6 +1624,7 @@ skoki4Tests(test, { eq, ok });
 gnecaTests(test, { eq, ok });
 /* ------------------------------------------------------- napredek online (tests/progress.js) */
 progressTests(test, { eq, ok });
+adventTests(test, { eq, ok, throwsCode, users, rich });
 
 /**
  * Zaženi vse teste.

@@ -8,7 +8,7 @@ const TAB_LABEL = { ...K.SLOT_LABEL, igre: 'Za igre', moje: 'Moje' };
 const GAMES = Object.keys(K.GAME_SLOTS);
 /** Privzeti videz skakalca (kot DEFAULT_SKIN v games/skoki/render/jumper.js) za predogled opreme. */
 const SK_BASE = { suit: '#e63946', suit2: '#ffffff', helmet: '#ffd23f', skis: '#1d3557', skiTip: '#ffd23f', flag: '' };
-const WIN_ICON = { confetti: '🎊', fireworks: '🎆', pixelrain: '🟪', stars: '⭐', gg: 'GG' };
+const WIN_ICON = { confetti: '🎊', fireworks: '🎆', pixelrain: '🟪', stars: '⭐', gg: 'GG', snow: '❄️' };
 
 let shop = null;          // hub.getShop()
 let tab = 'frame';

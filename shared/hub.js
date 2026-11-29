@@ -15,10 +15,13 @@ import * as S from './storage.js';
 import * as E from './economy.js';
 import * as Q from './quests.js';
 import * as K from './cosmetics.js';
+import * as A from './advent.js';
 import { ui } from './ui.js';
 
 const listeners = new Set();
 const questListeners = new Set();
+const adventListeners = new Set();
+const ADVENT_SAVE_TTL = 20000;   // napredek koledarja: predpomnilnik zapisa s strežnika (ms)
 
 function param(name) {
   try { return new URLSearchParams(location.search).get(name); } catch { return null; }
@@ -374,7 +377,9 @@ export const hub = {
     if (!hub.profile || !game) return null;
     let res = null;
     try {
-      res = await hub.backend.reportGame({ game, won: !!won, players: Math.max(1, players | 0) });
+      // score in koda sobe gresta v dnevnik iger (play_log, letni povzetek)
+      const room = hub.room && !hub.room.left ? hub.room.code : null;
+      res = await hub.backend.reportGame({ game, won: !!won, players: Math.max(1, players | 0), score, room });
       hub._setCoins(res.coins);
       if (res.streak_bonus > 0) ui.toast(`Niz ${U.plural(res.streak, 'dan', 'dneva', 'dnevi', 'dni')}: +${res.streak_bonus} 🪙`, { icon: '🔥', duration: 3000 });
       const g = (res.game || 0) + (res.win || 0);
@@ -475,6 +480,7 @@ export const hub = {
         if (st.progress >= q.target) ui.toast(`Naloga opravljena: ${q.text} · +${q.reward} 🪙 (prevzemi v hubu)`, { icon: '✅', duration: 4200 });
       }
       for (const cb of questListeners) { try { cb(); } catch (e) { console.error(e); } }
+      try { await hub._adventEvents(events); } catch (e) { console.warn('advent:', e.message); }
     };
     hub._questQueue = hub._questQueue.then(run, run);
     return hub._questQueue;
@@ -498,6 +504,172 @@ export const hub = {
     hub._setCoins(res.coins);
     for (const cb of questListeners) { try { cb(); } catch (e) { console.error(e); } }
     return res;
+  },
+
+  /* ------------------------- adventni koledar ------------------------- */
+  // 1.–24. 12.: vsak dan izziv iz shared/advent.json (isti dogodki kot naloge). Napredek: game_saves
+  // (game 'hub', slot 'advent-<leto>'), prevzem: RPC claim_advent (kovanci iz strežnika, enkrat na dan).
+  // Testni datum: ?datum=YYYY-MM-DD deluje SAMO v offline načinu (?offline=1).
+
+  _advList: null,
+  _advSave: null,      // { year, rev, data: { days: { [dan]: { progress, data } } }, at }
+
+  /** »Danes« za koledar: ljubljanski datum ali (samo offline) ?datum=. */
+  _adventToday() {
+    const d = param('datum');
+    if (hub.offline && d && A.validDate(d)) return d;
+    return U.dailySeed();
+  },
+
+  _adventListCached() {
+    if (!hub._advList) {
+      hub._advList = fetch(new URL('shared/advent.json', hub.root), { cache: 'no-cache' })
+        .then(r => r.json())
+        .catch(e => { console.warn('advent.json:', e.message); hub._advList = null; return []; });
+    }
+    return hub._advList;
+  },
+
+  /** Validiran zapis napredka (tuj vnos). */
+  _adventClean(raw) {
+    const days = {};
+    const src = raw && typeof raw === 'object' && raw.days && typeof raw.days === 'object' ? raw.days : {};
+    for (const [k, v] of Object.entries(src)) {
+      const day = +k;
+      if (!Number.isInteger(day) || day < 1 || day > A.ADVENT_DAYS || !v || typeof v !== 'object') continue;
+      const progress = Math.max(0, Math.min(100, v.progress | 0));
+      const data = v.data && typeof v.data === 'object' && !Array.isArray(v.data) && JSON.stringify(v.data).length < 1000 ? v.data : {};
+      days[day] = { progress, data };
+    }
+    return { days };
+  },
+
+  /** Napredek koledarja (s strežnika, združen s predpomnilnikom: večji napredek zmaga). */
+  async _adventLoad(year, fresh = false) {
+    const c = hub._advSave;
+    if (c && c.year === year && !fresh && Date.now() - c.at < ADVENT_SAVE_TTL) return c;
+    const slot = 'advent-' + year;
+    let srv = null;
+    try { srv = await hub.backend.loadSave({ game: 'hub', slot }); } catch (e) { console.warn('advent load:', e.message); }
+    const data = hub._adventClean(srv?.data);
+    let rev = srv?.rev || 0;
+    if (c && c.year === year) {
+      for (const [d, v] of Object.entries(c.data.days)) if (!data.days[d] || data.days[d].progress < v.progress) data.days[d] = v;
+      rev = Math.max(rev, c.rev);
+    }
+    hub._advSave = { year, rev, data, at: Date.now() };
+    return hub._advSave;
+  },
+
+  /** Napredek današnjega izziva po dogodkih (iz reportGame / reportEvent / unlock). */
+  async _adventEvents(events) {
+    if (!hub.profile) return;
+    const today = hub._adventToday();
+    const day = A.adventDay(today);
+    if (!day) return;                                            // izven 1.–24. 12. brez dodatnih klicev
+    const ch = A.challengeFor(day, await hub._adventListCached());
+    if (!ch) return;
+    const year = +today.slice(0, 4);
+    const save = await hub._adventLoad(year);
+    let st = save.data.days[day] || { progress: 0, data: {} };
+    if (st.progress >= ch.target) return;
+    let changed = false;
+    for (const ev of events) {
+      const next = A.applyAdventEvent(ch, st, ev);
+      if (next) { st = next; changed = true; }
+    }
+    if (!changed) return;
+    save.data.days[day] = { progress: st.progress, data: st.data };
+    save.rev += 1;
+    try { await hub.backend.writeSave({ game: 'hub', slot: 'advent-' + year, data: save.data, rev: save.rev }); }
+    catch (e) { console.warn('advent save:', e.message); }
+    if (st.progress >= ch.target) ui.toast('🎄 Adventni izziv opravljen — prevzemi nagrado v hubu', { icon: '🎄', duration: 4500 });
+    hub._emitAdvent();
+  },
+
+  _emitAdvent() { for (const cb of adventListeners) { try { cb(); } catch (e) { console.error(e); } } },
+
+  /** Poslušaj spremembe koledarja (napredek, prevzem). Vrne odjavo. */
+  onAdvent(cb) { adventListeners.add(cb); return () => adventListeners.delete(cb); },
+
+  /**
+   * Adventni koledar s stanjem.
+   * @returns {Promise<{year:number, today:string, phase:'soon'|'active'|'after'|'hidden', day:number|null,
+   *   days:{day:number, game:string|null, text:string|null, target:number, goal?:number, coins:number|null,
+   *   state:'locked'|'open'|'done'|'claimed'|'missed', progress:number}[], opened:number,
+   *   milestones:{n:number, items:string[], reached:boolean, left:number}[], friends:number}>}
+   *   Prihodnja okenca (locked) ne razkrijejo izziva (game/text/coins = null). friends: koliko drugih je danes že odprlo okence.
+   */
+  async getAdvent() {
+    const today = hub._adventToday();
+    const year = +today.slice(0, 4);
+    const phase = A.calendarPhase(today);
+    const td = A.adventDay(today);
+    const list = await hub._adventListCached();
+    let claims = [], save = null, friends = 0;
+    if (hub.profile && (phase === 'active' || phase === 'after')) {
+      [claims, save, friends] = await Promise.all([
+        hub.backend.getAdventClaims(year).catch(e => { console.warn('advent claims:', e.message); return []; }),
+        hub._adventLoad(year, true),
+        td ? hub.backend.adventCount({ today }).catch(() => 0) : 0,
+      ]);
+    }
+    const set = new Set(claims);
+    const days = Array.from({ length: A.ADVENT_DAYS }, (_, i) => {
+      const day = i + 1;
+      const ch = A.challengeFor(day, list);
+      const target = ch?.target || 1;
+      const pr = save?.data.days[day]?.progress || 0;
+      const state = A.dayState(day, today, { claimed: set.has(day), progress: pr, target });
+      const show = state !== 'locked';
+      return {
+        day, state, target, progress: Math.min(pr, target),
+        game: show ? ch?.game || null : null, text: show ? ch?.text || null : null, coins: show ? ch?.coins ?? null : null,
+      };
+    });
+    return { year, today, phase, day: td, days, opened: set.size, milestones: A.milestones(set.size), friends };
+  },
+
+  /**
+   * Prevzemi nagrado današnjega okenca (RPC claim_advent). Ob doseženem mejniku odklene božično kozmetiko.
+   * @param {number} day 1–24
+   * @returns {Promise<{coins:number, granted:number, reward:number, day:number, opened:number, unlocked:string[]}>}
+   * @throws err.code 'claimed' | 'not_done' | 'not_today' | 'invalid'
+   */
+  async claimAdvent(day) {
+    await hub._needProfile();
+    const adv = await hub.getAdvent();
+    const d = adv.days.find(x => x.day === day);
+    if (!d) throw codedError('invalid', 'Neveljavno okence.');
+    if (d.state === 'claimed') throw codedError('claimed', 'Nagrada je že prevzeta.');
+    if (d.state === 'open') throw codedError('not_done', 'Izziv še ni opravljen.');
+    if (d.state !== 'done') throw codedError('not_today', 'To okence danes ni odprto.');
+    const res = await hub.backend.claimAdvent(day, { today: adv.today });
+    hub._setCoins(res.coins);
+    const after = res.opened ?? adv.opened + 1;
+    const unlocked = [];
+    for (const m of A.newMilestones(adv.opened, after)) {
+      for (const id of m.items) {
+        try { await hub.backend.unlockItem(id); unlocked.push(id); }
+        catch (e) { if (e.code !== 'owned') console.warn('advent unlock:', id, e.message); }
+      }
+    }
+    for (const id of unlocked) {
+      const it = K.item(id);
+      if (it) ui.toast(`Odklenjeno: ${it.name} (adventni koledar) — opremi v garderobi`, { icon: '🎁', duration: 4500 });
+    }
+    hub._emitAdvent();
+    return { ...res, opened: after, unlocked };
+  },
+
+  /**
+   * Moj dnevnik odigranih iger (za letni povzetek): [{ day, game, players, won, score, room, created_at }].
+   * @param {{from?:string}} [opt] from: 'YYYY-MM-DD'
+   */
+  async getPlayLog({ from = null } = {}) {
+    if (!hub.profile) return [];
+    try { return await hub.backend.getPlayLog({ from }); }
+    catch (e) { console.warn('getPlayLog:', e.message); return []; }
   },
 
   /* --------------------------- trgovina ------------------------------- */
@@ -686,6 +858,8 @@ export const hub = {
   link(path = '') {
     const u = new URL(path, hub.root);
     for (const k of ['igralec', 'offline']) { const v = param(k); if (v) u.searchParams.set(k, v); }
+    // testni datum koledarja (velja samo offline) — ohrani ga pri prehodu v igro in nazaj
+    if (param('offline') === '1' && A.validDate(param('datum'))) u.searchParams.set('datum', param('datum'));
     return u.href;
   },
 
@@ -700,5 +874,5 @@ function withTimeout(p, ms) {
   return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('časovna omejitev')), ms))]);
 }
 
-export { ui, Room, U as util, E as economy, Q as quests, K as cosmetics };
+export { ui, Room, U as util, E as economy, Q as quests, K as cosmetics, A as advent };
 export default hub;

@@ -7,13 +7,17 @@
 
 import { codedError } from './local.js';
 import { normalizeRoomCode, level as levelOf } from '../util.js';
+import { parseRef } from '../advent.js';
 
-const KNOWN = ['room_not_found', 'room_started', 'room_full', 'version_conflict', 'not_next_host',
+const KNOWN = ['not_today', 'room_not_found', 'room_started', 'room_full', 'version_conflict', 'not_next_host',
   'no_profile', 'not_authenticated', 'too_many_rooms', 'move_conflict',
   'not_enough_coins', 'not_owned', 'not_free', 'locked', 'owned', 'unavailable', 'claimed', 'expired',
   'impossible_time', 'ghost_too_big', 'unknown_level', 'invalid_level', 'level_too_big', 'too_many_levels',
-  'cup_closed', 'cup_already', 'cup_no_r1', 'cup_cut', 'cup_too_big', 'cup_impossible', 'cup_unknown'];
+  'cup_closed', 'cup_already', 'cup_no_r1', 'cup_cut', 'cup_too_big', 'cup_impossible', 'cup_unknown',
+  'invalid'];   // 'invalid' zadnji: daljša imena (invalid_level) imajo prednost
 const MESSAGES = {
+  not_today: 'To okence danes ni odprto.',
+  invalid: 'Neveljavna zahteva.',
   room_not_found: 'Soba s to kodo ne obstaja.',
   room_started: 'Igra v tej sobi se je že začela.',
   room_full: 'Soba je polna.',
@@ -162,8 +166,42 @@ export class SupabaseBackend {
     return check(await this.client.rpc('award_coins', { amount: Math.floor(amount), reason: reason || null, ref }));
   }
 
-  async reportGame({ game, won = false, players = 1 }) {
-    return check(await this.client.rpc('report_game', { p_game: game, p_won: !!won, p_players: Math.max(1, players | 0) }));
+  async reportGame({ game, won = false, players = 1, score = null, room = null }) {
+    const sc = score != null && Number.isFinite(+score) && Math.abs(+score) <= 2e9 ? Math.round(+score) : null;
+    const rm = typeof room === 'string' && /^[A-Z0-9]{4}$/.test(room) ? room : null;
+    const base = { p_game: game, p_won: !!won, p_players: Math.max(1, players | 0) };
+    const res = await this.client.rpc('report_game', { ...base, p_score: sc, p_room: rm });
+    // baza še brez migracije (stara signatura brez p_score/p_room, PGRST202) → kovanci naj vseeno delujejo
+    if (res.error && (res.error.code === 'PGRST202' || /p_score|could not find the function/i.test(res.error.message || ''))) {
+      return check(await this.client.rpc('report_game', base));
+    }
+    return check(res);
+  }
+
+  /* --------------------------- adventni koledar --------------------------- */
+
+  /** Prevzeti dnevi leta (iz lastnega dnevnika kovancev): [1, 2, 5 …]. */
+  async getAdventClaims(year) {
+    const rows = check(await this.client.from('coin_ledger').select('ref').eq('user_id', this.userId)
+      .eq('reason', 'advent').like('ref', `advent:${year}-12-%`));
+    return [...new Set(rows.map(r => parseRef(r.ref)).filter(r => r && r.year === year).map(r => r.day))].sort((a, b) => a - b);
+  }
+
+  /** Prevzem okenca (datum preveri strežnik — simuliran datum se ignorira). */
+  async claimAdvent(day) {
+    return check(await this.client.rpc('claim_advent', { p_day: day }));
+  }
+
+  /** Koliko drugih igralcev je danes že odprlo okence (samo število). */
+  async adventCount() {
+    return check(await this.client.rpc('advent_today_count')) || 0;
+  }
+
+  /** Moj dnevnik iger (za letni povzetek). */
+  async getPlayLog({ from = null } = {}) {
+    let q = this.client.from('play_log').select('day,game,players,won,score,room,created_at').eq('user_id', this.userId);
+    if (from) q = q.gte('day', from);
+    return check(await q.order('created_at', { ascending: true }).limit(10000));
   }
 
   /* ------------------------- trgovina in oprema -------------------------- */
@@ -176,7 +214,12 @@ export class SupabaseBackend {
   async unlockState(uid = this.userId) {
     const p = await this.getProfile(uid);
     const ach = check(await this.client.from('achievements').select('game,key').eq('user_id', uid));
-    return { level: levelOf(p?.xp || 0).level, achievements: ach.map(a => a.game + ':' + a.key), streak: Math.max(p?.streak || 0, p?.best_streak || 0) };
+    const adv = {};
+    if (uid === this.userId) {
+      const rows = check(await this.client.from('coin_ledger').select('ref').eq('user_id', uid).eq('reason', 'advent'));
+      for (const r of rows) { const x = parseRef(r.ref); if (x) adv[x.year] = (adv[x.year] || 0) + 1; }
+    }
+    return { level: levelOf(p?.xp || 0).level, achievements: ach.map(a => a.game + ':' + a.key), streak: Math.max(p?.streak || 0, p?.best_streak || 0), advent: adv };
   }
 
   async buyItem(itemId) {

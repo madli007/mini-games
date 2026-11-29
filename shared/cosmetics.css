@@ -90,6 +90,22 @@
 .mgc-frame-rainbow { border-color: transparent; --ring: conic-gradient(#ff3b5c, #ff8a1f, #ffd23f, #39ff88, #4de1ff, #a78bfa, #ff4fd8, #ff3b5c); box-shadow: 0 0 0.4em #ff4fd866; }
 .mgc-frame-rainbow::before { animation: mgc-hue 3s linear infinite; }
 
+/* lučke (adventni koledar): veriga okroglih barvnih lučk (pikčast rob), ki izmenično utripajo */
+.mgc-frame-lucke {
+  --l1: #ff3b5c; --l2: #ffd23f;
+  border-style: dotted;
+  border-width: max(3px, 0.11em);
+  border-color: var(--l1) var(--l2) var(--l1) var(--l2);
+  box-shadow: 0 0 0 0.05em #0d3d20, 0 0 0.3em var(--l1), 0 0 0.55em color-mix(in srgb, var(--l2) 60%, transparent);
+  animation: mgc-lucke 1.2s steps(1) infinite;
+}
+@keyframes mgc-lucke {
+  0% { --l1: #ff3b5c; --l2: #ffd23f; }
+  50% { --l1: #39ff88; --l2: #4de1ff; }
+}
+@property --l1 { syntax: '<color>'; inherits: true; initial-value: #ff3b5c; }
+@property --l2 { syntax: '<color>'; inherits: true; initial-value: #ffd23f; }
+
 /* --------------------------------------------------------------- barva vzdevka */
 .mg-name { min-width: 0; }
 .mgc-name-yellow { color: var(--mg-yellow); }
@@ -142,6 +158,7 @@
 .mgfx--confetti i { width: 9px; height: 14px; background: var(--fc); border-radius: 2px; }
 .mgfx--pixelrain i { width: 8px; height: 8px; background: var(--fc); box-shadow: 0 0 6px var(--fc); animation-timing-function: steps(14); }
 .mgfx--stars i { top: -40px; }
+.mgfx--snow i { top: -30px; color: #fff; text-shadow: 0 0 6px #bff3ff; animation-timing-function: linear; }
 .mgfx__burst { position: absolute; width: 0; height: 0; }
 .mgfx__burst i {
   top: 0; left: 0; width: 6px; height: 6px; border-radius: 50%;
@@ -196,7 +213,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mgc-anim-bg, .mg-banner.mgc-anim-bg, .mgc-frame-rainbow::before, .mgc-frame-pixel-rainbow, .mgc-frame-gold::after,
-  .mgc-frame-ice, .mgc-frame-arcade, .mgc-frame-fire, .mgc-name-gold, .mgc-name-rainbow, .mgfx i, .mgfx__gg {
+  .mgc-frame-ice, .mgc-frame-arcade, .mgc-frame-fire, .mgc-frame-lucke, .mgc-name-gold, .mgc-name-rainbow, .mgfx i, .mgfx__gg {
     animation: none !important;
   }
 }

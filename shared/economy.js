@@ -31,8 +31,8 @@ export const COINS = {
   OFFER_SIZE: 4,
 };
 
-/** Razlogi v dnevniku, ki niso pod dnevno mejo (in se vanjo ne štejejo). */
-export const UNCAPPED_REASONS = ['quest', 'quest_bonus'];
+/** Razlogi v dnevniku, ki niso pod dnevno mejo (in se vanjo ne štejejo): naloge in adventni koledar. */
+export const UNCAPPED_REASONS = ['quest', 'quest_bonus', 'advent'];
 
 /** Ali vir (razlog v dnevniku) šteje v dnevno mejo? */
 export function isCapped(reason) {

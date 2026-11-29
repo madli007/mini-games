@@ -1925,3 +1925,61 @@ Pričakovane nadgradnje pri nivoju i: hitrost round(4·i/19), bonus round(2·i/1
 - **Dnevni nivo:** `DAILY` waveN 17 → 10, grow 1,6 → 1, HP velikana 30 → 23, 3★ 3050 → 2950. Človeški avtopilot
   zmaga 188/200 dni (prej ~80 %), popolni 199/200.
 - Testi: prvi nivo (človeški + top na ×2, 3 seedi), dnevni (človeški ≥ 88 % od 60). 304/304.
+
+# Adventni koledar (`shared/advent.js`, dashboard) + dnevnik iger `play_log`
+
+Prompt: `prompts/49-adventni-koledar.md` (29. 11. 2026). Točka 64 v `PREDLOGI-IGER.md`.
+
+## Načrt
+
+- [x] `shared/advent.json`: 24 izzivov (vsaka `live` igra 1–3×, vikendi MP, 24. 12. Božični pinball), 815 🪙 (20 → 50)
+- [x] `shared/advent.js` (čista logika): `adventDay`, `calendarPhase`, `dayState`, `challengeFor`, `applyAdventEvent`
+      (prek `applyEvent`), `milestones`, `gridOrder`, `validateAdvent`, `ADVENT_COINS`
+- [x] `quests.gameEvents`: `game` pri vseh dogodkih (splošni `mp`/`win`/`party` pri izzivu štejejo le iz igre izziva)
+- [x] Hub: `getAdvent`, `claimAdvent`, `onAdvent`, `getPlayLog`; samodejni napredek ob `reportGame`/`reportEvent`
+      (toast »🎄 Adventni izziv opravljen«), shranjevanje v `game_saves` (`hub` / `advent-2026`), testni `?datum=` le offline
+- [x] Adapterja: `claimAdvent` (invalid · not_today · claimed), `getAdventClaims`, `adventCount`, `getPlayLog`, `unlockState.advent`
+- [x] SQL (`schema.sql`): `claim_advent`, `advent_today_count`, unikatni indeks `coin_ledger_advent_once`, `grant_coins`
+      (advent ni pod mejo), `mg_meets` `{advent, year}`, `play_log` + `report_game(…, p_score, p_room)`
+- [x] Kozmetika (5 epskih, cena 0, niso v dnevni ponudbi): značka Smrečica (6), ozadje Snežni metež (12), okvir Lučke (18,
+      animiran, `prefers-reduced-motion`), naslov Adventni mojster + učinek Sneženje (24); `ui.winFx('snow')`
+- [x] Dashboard: kartica nad nalogami (napovednik v novembru, 1.–26. 12., potem skrita), mreža 6×4 / 4×6 s fiksno
+      premešanimi številkami, utripanje današnjega, 3D odpiranje vratc, modal (Igraj / Prevzemi), sneženje ob prevzemu,
+      mejniki s predogledom, število prijateljev
+- [x] Testi (`tests/advent.js`, 10 novih) in simulacija ekonomije s koledarjem
+- [ ] Migracija na Supabase (zavrnjeno samodejno — glej »Ni bilo preverjeno«)
+
+## Dnevnik
+
+- **Izzivi po dnevih** (pragovi iz že uglašenih predlog nalog v `games.json`, ne ugibani):
+  1 Reakcija povprečje < 300 ms · 2 Zaporedje dolžina 10 · 3 dnevni Herodle · 4 Gneča 2 zmagi · **5 Ustavi uro 2× MP** ·
+  **6 Rušilec 3× MP** · 7 Dirkalni dan (frnikole) · 8 skoki 3× čez K · 9 krogla zlato · 10 pinball 500.000 · 11 ladjice 8
+  potopljenih · **12 zmaga v spominskem dvoboju** · **13 zmaga v Reakciji (MP)** · 14 Herodle Klasika ≤ 4 · 15 Ustavi uro
+  skupno < 600 ms · 16 Gneča 300 tekačev · 17 5 zadetih stav (frnikole) · 18 krogla zlato na kratki progi · **19 zmaga v
+  Ladjicah MP** · **20 Rušilec z ≥ 4 igralci** · 21 letalnica čez K · 22 Reakcija < 260 ms · 23 Zaporedje 15 ·
+  24 Božični pinball 5.000.000.
+  Prompt je kot primer navedel `skoki:k gte 200`, a `skoki:k` ima vrednost 1 (dogodek »preskočil K«), daljave ni v nobenem
+  dogodku — zato 3× K in 21. letalnica; nov dogodek v igri ni bil potreben.
+- **Ekonomija.** Koledar ni pod dnevno mejo (kot naloge). Simulacija od 30. 11.: tipičen igralec (70 % okenc) +625 🪙,
+  najcenejše legendarno 23. dan namesto 25.; maksimalen dobi 815, legendarno še vedno ≥ 12. dan, dnevna meja nedotaknjena.
+- **Leto kozmetike.** Pogoj `{ advent: N, year: 2026 }` šteje le prevzeme `advent:2026-12-*`; po 24. 12. 2026 ga nihče
+  nov ne more izpolniti, kdor ga je, lahko predmet odklene tudi kasneje. Za 2027 bi dodali nove predmete z `year: 2027`.
+- **`report_game`** ima novo signaturo (`drop function` stare + nova). Supabase adapter ob `PGRST202` (baza še brez
+  migracije) ponovi klic s staro signaturo, da kovanci ne izpadejo.
+- **`play_log`**: stare vrstice se ne brišejo (letni povzetek); kasneje se lahko doda čiščenje starejših od 2 let
+  (npr. pg_cron `delete from public.play_log where day < current_date - interval '2 years'`).
+- Preverjeno v brskalniku (offline): 1. 12. — Reakcija prek »Igraj« (datum ostane v URL-ju), izziv opravljen sam,
+  prevzem +20, osvežitev ohrani stanje; 6. 12. — zamujena okenca (siva, »zamujeno«, toast), MP izziv Rušilca šteje le
+  `mp` iz Rušilca, mejnik 6 sam odklene Smrečico; 13. 12. — dvoboj Reakcije v 2 zavihkih (`?igralec=a/b`): zmagovalka
+  `done`, poraženec `open`, `play_log` s kodo sobe; po prevzemu drugi vidi »prijatelji: 1«; 30. 11. napovednik,
+  24. 12. mreža, 27. 12. skrito; trgovina kaže »Odpri 18 okenc … (1/18)«; telefon 375 px in namizje.
+
+## Ni bilo preverjeno
+
+- **Supabase migracija ni pognana** (samodejni varnostni filter je zavrnil `apply_migration`). Poženi celoten
+  `supabase/schema.sql` (idempotenten) v SQL urejevalniku ali dovoli migracijo; nato `get_advisors`. Brez tega
+  na Supabaseu ni `claim_advent`, `play_log` in novih predmetov (koledar v decembru bi ob prevzemu vrnil napako).
+- RPC-ji na pravi bazi (napačen dan → `not_today`, dvojni prevzem → `claimed`, polnjenje `play_log`) in advisors.
+- Celoten MP izziv za 5./6. 12. (Ustavi uro, Rušilec) v resnični igri — logika je pokrita s testi in z dvobojem Reakcije.
+- Izzivi, ki zahtevajo dolgo igro (pinball 500.000, Božični pinball 5 mio., letalnica) niso odigrani do konca; pot dogodka
+  (`score:<igra>` iz `reportGame`) je pokrita s testom.

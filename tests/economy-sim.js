@@ -12,22 +12,23 @@ export const PLAYERS = {
   typical: {
     games: 8, mp: 3, winRate: 0.35, players: 3, xpPerGame: 40,
     quest: { e: 0.95, m: 0.75, h: 0.35 }, weekly: { w1: 0.9, w2: 0.6 },
-    skipDayOfWeek: 6, achievementsFirstDays: 3,
+    skipDayOfWeek: 6, achievementsFirstDays: 3, advent: 0.7,
   },
   /** igra ves dan, vse naloge, vse zmage — zgornja meja */
   max: {
     games: 60, mp: 40, winRate: 1, players: 6, xpPerGame: 200,
     quest: { e: 1, m: 1, h: 1 }, weekly: { w1: 1, w2: 1 },
-    skipDayOfWeek: -1, achievementsFirstDays: 30,
+    skipDayOfWeek: -1, achievementsFirstDays: 30, advent: 1,
   },
 };
 
 /**
  * @param {typeof PLAYERS.typical} p
- * @param {{days?:number, start?:string, seed?:string}} [opt]
+ * @param {{days?:number, start?:string, seed?:string, advent?:number[]|null}} [opt]
+ *   advent: kovanci adventnega koledarja po dnevih (ADVENT_COINS); šteje, če je dan simulacije 1.–24. december
  * @returns {{daily:number[], total:number[], byReason:Record<string, number>}}
  */
-export function simulate(p, { days = 30, start = '2026-11-23', seed = 'sim' } = {}) {
+export function simulate(p, { days = 30, start = '2026-11-23', seed = 'sim', advent = null } = {}) {
   const r = rng(seed);
   let coins = 0, xp = 0, streak = 0, lastDay = null;
   const daily = [], total = [], byReason = {}, dailyCapped = [];
@@ -63,6 +64,9 @@ export function simulate(p, { days = 30, start = '2026-11-23', seed = 'sim' } = 
       const wDay = p.skipDayOfWeek === -1 ? 0 : 4;
       if (dow === wDay) for (const s of ['w1', 'w2']) if (r() < p.weekly[s]) give(COINS.QUEST[s], 'quest');
       if (i < p.achievementsFirstDays) give(COINS.ACHIEVEMENT, 'ach');
+      // adventni koledar (ni pod dnevno mejo): okence opravi z verjetnostjo p.advent
+      const [, mm, dd] = day.split('-').map(Number);
+      if (advent && mm === 12 && dd <= advent.length && r() < (p.advent ?? 0)) give(advent[dd - 1], 'advent');
     }
     daily.push(earned);
     dailyCapped.push(capped);
