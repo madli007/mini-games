@@ -14,7 +14,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 15. Hrčkova krogla (+ urejevalnik, proge skupnosti, naključne proge) | ✅ (📝 dirka, okolica) | `games/krogla/` |
 | Rušilec (party arena Krogle) | ✅ | `games/rusilec/` |
 | 19. Zaporedje | ✅ | `games/zaporedje/` |
-| Herodle (izven tega seznama, `../herodle.md`) | 🟡 faza 1–2 ✅, novi MCU liki in težavnost tedna ✅ (41), 📝 dvoboj (15), ✅ Herodex + vadba + statistika dneva + trgovina (42), ✅ način Skupine (43) | `games/herodle/` |
+| Herodle (izven tega seznama, `../herodle.md`) | 🟡 faza 1–2 ✅, novi MCU liki in težavnost tedna ✅ (41), 📝 dvoboj (15), ✅ Herodex + vadba + statistika dneva + trgovina (42), ✅ način Skupine (43), ⬜ ideje 69–71 | `games/herodle/` |
 | 40. Dirka frnikol | 🟡 1. del ✅, 📝 2.–4. del | `games/frnikole/` |
 | 36. Smučarski skoki | ✅ vse tri faze (tekma, dnevni izziv, letalnica, svetovni pokal, kariera, oprema v trgovini), prave skakalnice ✅ | `games/skoki/`, prompti 11, 12, 29, 13 |
 | 37. Hrčkov minigolf | 📝 | prompt 10 |
@@ -688,6 +688,39 @@ narejeni kodi (Herodle, skoki).
       zato je konec napet tudi za gledalce.
     - **Do 10 prijateljev** v istem teku (skupinski zasledovalni štart), ostali so AI ali ghosti.
     - Uporabi `shared/sport/` (tekma, sezona, kariera); tekaški modul naj bo ločen, da ga kasneje uporabi biatlon.
+
+### Herodle — nadgradnje (ideje, 29. 11. 2026)
+
+Vse uporabljajo obstoječe podatke (`heroes.js`, `hints.js`, kategorije Skupin v `groups.js`) in vmesnik načina iz
+`games/herodle/README.md`. Kot Skupine: online lik ali uganka dneva na strežniku, offline javni seed, arhiv in vadba.
+
+69. ⬜ **Herodle: novi dnevni načini** ★★
+    - **Opis brez imena:** kratek opis prizora ali lastnosti lika z **našimi besedami** (brez pravih citatov), namigi od
+      splošnega do konkretnega; podobno kot Dosje, a v enem stavku na korak.
+    - **Siluleta:** preprosta SVG oblika lika, sestavljena iz podatkov (ogrinjalo, rogovi, ušesa, čelada, krila; brez
+      uradnih slik), vsak napačen poskus doda podrobnost (barva kostuma, simbol).
+    - **Kdo ne sodi zraven:** 5 likov, eden je vsiljivec; uporabi kategorije Skupin (4 iz iste kategorije + 1, ki je
+      v nobeni). Hiter način, rezultat = čas + pravilnost, po izboru se pokaže ime kategorije.
+    - **Časovni trak:** razvrsti 5 likov po letu prvega stripa ali debija v MCU (povleci ali gumba ↑↓); po potrditvi
+      barve kot v Klasiki (pravilno mesto / blizu), 3 poskusi.
+    - Vsak način: svoj niz, lestvica, deljenje brez imen; popolni dan ostane nespremenjen (lahko »ultra dan«).
+70. ⬜ **Herodle: nadgradnja Skupin** ★
+    - **Nedeljski mega izziv:** mreža 5×5 s 5 skupinami, 5 življenj, ločena lestvica.
+    - **Namig za življenje:** razkrije ime ene (najlažje še nenajdene) skupine, stane 1 življenje; v deljenju 💡.
+    - **Skupine prijateljev:** kdo je katero skupino našel prvi, porazdelitev napak, »najtežja skupina dneva« (najmanj
+      igralcev jo je našlo pred koncem).
+    - **Razlaga po koncu:** pri zavajajoči skupini pokaži, zakaj peti lik ne sodi zraven (npr. »iz Gothama, a ni
+      antijunak«) — generator to že ve (`decoys`).
+    - **Prijava sporne skupine:** gumb po koncu, prijave v tabeli (`herodle_group_reports`), da se hitro popravijo
+      `ids`/`unsure` v `groups-curated.js`.
+71. ⬜ **Herodle: zbiranje in napredek** ★★
+    - **Herodex zgodbe:** ko odkriješ vse like ene ekipe, se odklene kratek naš opis ekipe in značka na profilu.
+    - **Karte likov z redkostjo:** lik na 🥇 dobi »holo« kartico (animacija, ob `prefers-reduced-motion` mirna), ki jo
+      lahko deliš (slika iz canvasa brez uradnih slik).
+    - **Sezone:** mesečna tema (npr. december zlobci, poletje Netflix junaki) s posebnimi dosežki, nalogami in
+      okvirjem za avatar v trgovini; razpored dneva rahlo daje prednost likom teme.
+    - **Liga tedna:** točke za mesto v vsakem dnevnem načinu, tedenska lestvica čez vse načine, zmagovalec dobi značko.
+    - Napredek prek `game_saves` / `herodle_state` (nikoli samo lokalno).
 
 ## Predlagan vrstni red (posodobljeno 23. 11. 2026)
 
