@@ -14,7 +14,7 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   Tedenski; Na čas z ghosti in filtri po dolžini, zrcalni turnir, dnevni izziv), **Rušilec**
   (party arena Hrčkove krogle za 2–8 igralcev v realnem času: izrivanje čez rob, 9 aren, boti, ekipe, TV pogled),
   **Zaporedje**, **Herodle** (dnevna uganka: ugani junaka ali zlobca Marvel + DC po namigih — Klasika, Emoji, Kostum,
-  Dosje, arhiv, popolni dan, zbirka Herodex, vadba, statistika dneva in teme v trgovini), **Ustavi uro** (štoparica, ki izgine: dnevni izziv s 7 modifikatorji, dvoboj, Zadnji stoji),
+  Dosje, Skupine, arhiv, popolni in super dan, zbirka Herodex, vadba, statistika dneva in teme v trgovini), **Ustavi uro** (štoparica, ki izgine: dnevni izziv s 7 modifikatorji, dvoboj, Zadnji stoji),
   **Dirka frnikol**, **Smučarski skoki** (2,5D, deterministična fizika, 3 skakalnice, prava pravila
   točkovanja, veter, trening z ghosti in rekord skakalnice), **Gneča** (3D »crowd« strelec: top, vrata ×2/×3/−/÷, horde,
   velikani in stolp; 20 nivojev v dveh sklopih s šefom, delavnica z nadgradnjami, dnevni nivo s fiksnimi nadgradnjami;

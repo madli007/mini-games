@@ -1,14 +1,14 @@
 # Herodle 🦸
 
 Dnevna uganka: ugani skritega junaka ali zlobca (Marvel + DC) po barvnih namigih atributov (Klasika), emojijih,
-barvah kostuma ali tajnem dosjeju.
+barvah kostuma ali tajnem dosjeju — ali razvrsti 16 likov v 4 skrite skupine (Skupine 👥).
 Neuradna fan igra, ni povezana z Marvel ali DC (brez slik, logotipov, citatov).
 
 Faze: 1. podatki, Klasika (3 bazeni, težki način), bonus, statistika, deljenje, Supabase ·
 **2. (narejena)** `prompts/14-herodle-nacini.md` (Emoji, Kostum, Dosje, arhiv, popolni dan) ·
 3. `prompts/15-herodle-dvoboj.md` (dvoboj, TV).
 Nadgradnje: **`prompts/41-herodle-liki.md` (narejena:** 254 likov, pravilo `inMcu`, »Debi v MCU«, medij, prepoznavnost,
-različice razporeda, težavnost tedna) · **`prompts/42-herodle-zbirka.md` (narejena:** Herodex, vadba, statistika dneva, teme in razkritja v trgovini) · čaka `prompts/43-herodle-skupine.md` (način Skupine).
+različice razporeda, težavnost tedna) · **`prompts/42-herodle-zbirka.md` (narejena:** Herodex, vadba, statistika dneva, teme in razkritja v trgovini) · **`prompts/43-herodle-skupine.md` (narejena:** način Skupine 👥, glej konec datoteke).
 
 ## Zgradba
 
@@ -33,9 +33,13 @@ različice razporeda, težavnost tedna) · **`prompts/42-herodle-zbirka.md` (nar
 | `practice.js` | Vadba ♾️ (prek modulov načinov, `ctx.archive.practice`) |
 | `stats-day.js` | statistika dneva 📊 (RPC `herodle_day_stats` / lokalni profili) |
 | `themes.css` | teme igre in animacije razkritja (predmeti v trgovini) |
+| `groups.js` | Skupine (prompt 43): kategorije iz podatkov, generator ugank (seed → 16 likov v 4 skupinah), pravila `step`, deljenje |
+| `groups-curated.js` | 43 ročnih kategorij za Skupine (`ids` zanesljivi, `unsure` dvomljivi) |
+| `modes/skupine.js` | način Skupine 👥 (mreža, izbor, življenja; dnevno prek `daily.groups*`, arhiv in vadba lokalno) |
+| `../../tools/herodle-groups.mjs` | uganke Skupin za Supabase s skrivnim seedom (`HERODLE_GROUPS_SEED`) |
 
 Id-ji načinov (seed lestvice `datum:način`, statistika, Supabase): `klasika`, `klasika-mcu`, `klasika-dc`,
-`emoji`, `kostum`, `dosje` (`ALL_MODE_IDS` v `logic.js`). `?nacin=emoji` odpre način neposredno.
+`emoji`, `kostum`, `dosje` (`ALL_MODE_IDS` v `logic.js` — načini z likom dneva) in `skupine` (`EVERY_MODE_IDS`). `?nacin=emoji` odpre način neposredno.
 
 ## Vmesnik načina
 
@@ -195,3 +199,48 @@ primerjave** (`--hd-g/y/r` in visok kontrast). Splošna kozmetika: naziv »Zbira
 RLS: vsak bere svoje vrstice, pisanje SAMO prek RPC `herodle_collect(p_items)` (`tier = greatest(…)`); `herodle_herodex_counts()`
 in `herodle_day_stats(p_mode, p_date)` (security definer v `private`, ovojnice v `public`). Vse »na časten način« — strežnik ne
 preverja, ali je bil lik res uganjen (kot pri lestvicah). Lokalni ključi: glava prompta 42 v `store.js`.
+
+
+## Skupine 👥 (prompt 43)
+
+**Pravila:** mreža 4×4 likov (ime + trak barve kostuma). Izberi 4 in potrdi. Pravilno → skupina se zaklene v vrstico z imenom in
+barvo težavnosti (🟫 lahka · ⬜ srednja · 🟨 težka · 🟪 kozmična). Napačno → izguba enega od **4 življenj**; »Ena manjka!«, če so 3 od 4
+pravilni; isti napačni izbor (v katerem koli vrstnem redu) drugič ne stane. Po 4 napakah se razkrijejo vse skupine (ni rešeno).
+Rezultat = napake (0–4, lestvica `asc`, seed `datum:skupine`; ob enakem odloči čas oddaje, `meta.ms` = čas reševanja). Pravila so v
+`groups.step` **in** v `private.herodle_groups_check` (SQL) — pri spremembi popravi obe. Svoj niz, statistika (histogram napak 0–4),
+zavihek lestvice (`tabs[].format` v `ui.leaderboard`) in »Naslednji način →«. Ime skupine se pokaže šele, ko je najdena ali razkrita;
+klik na ime lika v skupini odpre kartico »Dosje razkrit«.
+
+**Generator (`groups.js`, čista logika):** `buildCategories(heroes)` sestavi ~150 kategorij — samodejne iz podatkov (ekipa katera koli
+ali glavna, vrsta, izvor moči, zlobci/antijunaki, junakinje, domovina, desetletje prvega stripa, leto in faza debija v MCU, Netflix /
+Disney+, skupni glavni nasprotnik, igralec v več vlogah, ime igralca, prevladujoča barva kostuma) in 43 ročnih (`groups-curated.js`).
+Vsaka ima težavnost `d` (1 ime/videz … 5 poznavalsko), zanesljive člane `ids` in dvomljive `maybe` (ročni `unsure`; pri samodejnih
+lik z dvomljivim poljem v `heroes.js`). `generate(heroes, seed, date)`:
+1. 4 kategorije po profilu dne (`PROFILE`: pon/tor d 1,2,2,3 · sre–pet 1,2,3,4 · sob/ned 2,3,4,5; največ ena na vrsto, razen ročnih);
+2. kandidati vsake skupine = zanesljivo v njej in v nobeni drugi izbrani niti dvomljivo → **rešitev je enolična** (`validatePuzzle`);
+3. **zavajajoča skupina**: kategorija K, ki jo izpolnijo vsi 4 člani ene skupine in en lik druge (na mreži jih »izgleda« 5; `decoys`);
+4. člani z najmanjšo `fameDist` do `dayFame` (pon/tor liki `fame 1`, vikend 2–3); stopnja 1–4 = vrstni red po `d`.
+Isti seed = ista uganka. Test: 2000 seedov, ročne kategorije (obstoječi id-ji, ≥ 4 zanesljivi), težavnost po dnevu, pravila, deljenje.
+
+**Ročne kategorije:** dodaj vnos `C(id, ime, d, ids, unsure)`; v `ids` le like, ki zagotovo ustrezajo, vse dvomljive v `unsure`
+(nikoli se ne pojavijo na mreži, kadar je kategorija izbrana). Ime naj bo naše in kratko.
+
+**Zaščita (online):** tabela `herodle_groups (date, tiles text[16], groups jsonb)` ni berljiva za `anon`/`authenticated`. Uganke ustvari
+`node tools/herodle-groups.mjs` s **skrivnim seedom** iz okolja `HERODLE_GROUPS_SEED` (ni v repoju) in jih uvozi
+`private.herodle_groups_import` (samo lastnik baze; pretekli in današnji dnevi se ne prepišejo). RPC: `herodle_groups_today(p_date)` →
+samo premešani id-ji; `herodle_check('skupine', datum, 'a,b,c,d')` → `{ kind, one_away, group?, found, tries, wrong, solved, lost,
+groups? }` (vse skupine šele po koncu; po koncu → `finished`); `herodle_hint('skupine')` → isto stanje po osvežitvi;
+`herodle_reveal('skupine', pretekli dan)` → `{ tiles, groups }` za arhiv (dnevi pred uvozom → javni seed). Napredek je v
+`herodle_progress` (`wrong` = napake, `found` = indeksi skupin, `tries`), piše ga samo RPC.
+**Offline** (`?offline=1`): isti generator z javnim seedom `offlineSeed(date)` in isti vmesnik `daily.groups*`. Ker je generator javen,
+lahko goljuf, ki pozna kodo, offline uganko izračuna; online brez strežniškega seeda le ugiba (»na časten način« kot lestvice).
+
+**Arhiv, vadba, Herodex:** stolpec 👥 v arhivu (lokalno, `ctx.archive.puzzle`, ne šteje za niz in statistiko; +5 XP, `herodle:archive`);
+vadba ♾️ z naključnim seedom (`practice-cur.seed`); vsaka najdena skupina doda svoje 4 like v Herodex kot 🥉 (iz zgodovine `g:/a:skupine`
+in prek `herodex.record` v vadbi).
+
+**Nagrade:** 15 XP za rešene dnevne Skupine, +10 brez napake; **super dan** = popolni dan + Skupine isti dan (+20 XP, `herodle:super-day`,
+vrstica »🌟 Super dan« pri »Deli vse današnje«; `store.superDays`). Popolni dan je nespremenjen. Dosežki `brez-napake`, `kozmicna-prva`
+(prva najdena skupina je kozmična), `super-dan`, `skupinar` (10 dni). Dogodki `herodle:groups` (rešeno dnevno) in `herodle:groups-clean`
+(brez napake); naloge `groups` (m), `groups-clean` (h), `w-groups-4` (w), vse od 30. 11. 2026. Deljenje (brez imen):
+`Herodle #8 🌶️🌶️🌶️ · 👥 Skupine 1 ❤️‍🩹` + vrstica kvadratkov stopenj za vsak poskus. Ikona načina je 👥 (🧩 je Klasika).

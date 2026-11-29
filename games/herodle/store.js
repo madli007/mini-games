@@ -17,8 +17,8 @@ export function setScope(s) { scope = String(s || 'x').replace(/[^a-zA-Z0-9_-]/g
 const K = rest => `herodle:${scope}:${rest}`;
 
 /* ------------------------------------------------------- sinhronizacija */
-const SYNC_RE = /^(?:[ga]:[a-z0-9_-]{1,30}:\d{4}-\d{2}-\d{2}|stats:[a-z0-9_-]{1,30}|solved-days|archive-solved|perfect-days|netflix-solved|herodex-ms|practice-xp|practice-recent|day-cmp)$/;
-const LIST_CAP = { 'solved-days': 400, 'perfect-days': 400, 'archive-solved': 1000, 'netflix-solved': 400 };
+const SYNC_RE = /^(?:[ga]:[a-z0-9_-]{1,30}:\d{4}-\d{2}-\d{2}|stats:[a-z0-9_-]{1,30}|solved-days|archive-solved|perfect-days|super-days|netflix-solved|herodex-ms|practice-xp|practice-recent|day-cmp)$/;
+const LIST_CAP = { 'solved-days': 400, 'perfect-days': 400, 'super-days': 400, 'archive-solved': 1000, 'netflix-solved': 400 };
 let cloud = null;            // { client, userId }
 const pending = new Map();   // ključ → vrednost za upsert
 let flushTimer = null;
@@ -173,6 +173,16 @@ export function markPerfect(date) {
   if (list.includes(date)) return false;
   list.push(date);
   put('perfect-days', list.slice(-400));
+  return true;
+}
+
+/** Super dan (prompt 43): popolni dan + Skupine. Vrne true samo prvič za ta datum. */
+export function superDays() { return S.load(K('super-days'), []) || []; }
+export function markSuper(date) {
+  const list = superDays();
+  if (list.includes(date)) return false;
+  list.push(date);
+  put('super-days', list.slice(-400));
   return true;
 }
 

@@ -20,12 +20,20 @@
      odgovor pred rešitvijo vsebuje SAMO barve.
    - offline (?offline=1 ali brez Supabasea): lik iz hub.rng (namenoma drug razpored),
      upošteva razvojni parameter ?date=YYYY-MM-DD.
+   Skupine 👥 (prompt 43) — nima lika dneva, ima uganko 16 likov v 4 skritih skupinah:
+     const { tiles } = await daily.groupsToday(date);           // samo premešani id-ji (BREZ skupin)
+     const st = await daily.groupsState(date);                  // { found[], tries[], mistakes, solved, lost, groups? }
+     const r  = await daily.groupsCheck(date, [4 id-ji]);       // { kind, oneAway, group?, … + stanje }
+     const p  = await daily.groupsReveal('2026-11-20');         // pretekli dan: { tiles, groups } (arhiv)
+   Online: tabela herodle_groups (skrivni seed, ni berljiva), RPC herodle_groups_today / herodle_check /
+   herodle_hint / herodle_reveal z načinom 'skupine'. Offline: groups.generate z javnim seedom.
    ===================================================================== */
 
 import {
-  compare, inPool, offlineHeroId, puzzleNumber, isValidDate, OFFLINE_ORIGIN, ALL_MODE_IDS, isHintMode, stepGuess, visibleHints, dossierLost,
+  compare, inPool, offlineHeroId, puzzleNumber, isValidDate, OFFLINE_ORIGIN, EVERY_MODE_IDS, isHintMode, stepGuess, visibleHints, dossierLost,
 } from './logic.js';
 import * as S from '../../shared/storage.js';
+import * as G from './groups.js';
 
 let adapter = null;
 
@@ -42,7 +50,7 @@ function offlineAdapter(hub, heroes) {
   const today = () => forced || hub.dailySeed();
   const target = (mode, date) => byId.get(offlineHeroId(mode, date, heroes));
   const guard = (mode, date) => {
-    if (!ALL_MODE_IDS.includes(mode)) throw err('invalid_mode');
+    if (!EVERY_MODE_IDS.includes(mode)) throw err('invalid_mode');
     if (!isValidDate(date) || date < OFFLINE_ORIGIN) throw err('invalid_date');
     if (date > today()) throw err('future_date', 'Ta dan še ni prišel.');
   };
@@ -62,10 +70,42 @@ function offlineAdapter(hub, heroes) {
     if (p.solved || lost) out.heroId = t.id;
     return out;
   };
+  // Skupine: uganka iz javnega seeda, napredek kot herodle_progress (najdene, poskusi, napake)
+  const puzzles = new Map();
+  const puzzle = date => { if (!puzzles.has(date)) puzzles.set(date, G.generate(heroes, G.offlineSeed(date), date)); return puzzles.get(date); };
+  const gState = date => {
+    const p = puzzle(date);
+    const raw = S.load(pk(G.MODE_ID, date), null) || {};
+    const st = { ...G.freshGame(), tries: Array.isArray(raw.tries) ? raw.tries : [], mistakes: raw.mistakes | 0,
+      found: (raw.found || []).map(i => p.groups[i]).filter(Boolean) };
+    st.solved = st.found.length === G.GROUP_COUNT;
+    st.lost = !st.solved && st.mistakes >= G.LIVES;
+    return st;
+  };
+  const gOut = (date, st) => ({ found: st.found, tries: st.tries, mistakes: st.mistakes, solved: st.solved, lost: st.lost,
+    ...(st.solved || st.lost ? { groups: puzzle(date).groups } : {}) });
   return {
     kind: 'offline',
     simulated: !!forced,
     today,
+    async groupsToday(date) { guard(G.MODE_ID, date); return { tiles: puzzle(date).tiles.slice() }; },
+    async groupsState(date) { guard(G.MODE_ID, date); return gOut(date, gState(date)); },
+    async groupsCheck(date, ids) {
+      guard(G.MODE_ID, date);
+      const p = puzzle(date);
+      const r = G.step(p, gState(date), ids);
+      if (r.kind === 'finished') throw err('finished', MSG.finished);
+      if (r.kind === 'invalid') throw err('invalid_tiles', MSG.invalid_tiles);
+      const st = r.state;
+      S.save(pk(G.MODE_ID, date), { found: st.found.map(g => p.groups.indexOf(g)), tries: st.tries, mistakes: st.mistakes });
+      return { kind: r.kind, oneAway: !!r.oneAway, ...(r.group ? { group: r.group } : {}), ...gOut(date, st) };
+    },
+    async groupsReveal(date) {
+      guard(G.MODE_ID, date);
+      if (date >= today()) throw err('not_past', MSG.not_past);
+      const p = puzzle(date);
+      return { tiles: p.tiles.slice(), groups: p.groups };
+    },
     async hints(mode, date) {
       guard(mode, date);
       if (!isHintMode(mode)) throw err('invalid_mode');
@@ -99,20 +139,39 @@ function offlineAdapter(hub, heroes) {
 }
 
 /* ---------------------------------------------------------------- online */
-function onlineAdapter(hub) {
+function onlineAdapter(hub, heroesRef) {
   const client = hub.backend.client;
   const call = async (fn, args) => {
     const { data, error } = await client.rpc(fn, args);
     if (error) {
-      const m = /(not_authenticated|invalid_mode|invalid_date|future_date|unknown_hero|not_in_pool|not_past|no_puzzle|finished|no_profile)/.exec(error.message || '');
+      const m = /(not_authenticated|invalid_mode|invalid_date|future_date|unknown_hero|not_in_pool|not_past|no_puzzle|finished|no_profile|invalid_tiles)/.exec(error.message || '');
       throw err(m ? m[1] : 'rpc', m ? MSG[m[1]] || m[1] : error.message);
     }
     return data;
   };
+  const gNorm = d => ({ found: d.found || [], tries: d.tries || [], mistakes: d.wrong | 0, solved: !!d.solved, lost: !!d.lost,
+    ...(d.groups ? { groups: d.groups } : {}) });
   return {
     kind: 'online',
     simulated: false,
     today: () => hub.dailySeed(),   // ?date se namenoma ignorira
+    async groupsToday(date) { const d = await call('herodle_groups_today', { p_date: date }); return { tiles: d.tiles }; },
+    async groupsState(date) { return gNorm(await call('herodle_hint', { p_mode: G.MODE_ID, p_date: date })); },
+    async groupsCheck(date, ids) {
+      const d = await call('herodle_check', { p_mode: G.MODE_ID, p_date: date, p_hero_id: ids.join(',') });
+      return { kind: d.kind, oneAway: !!d.one_away, ...(d.group ? { group: d.group } : {}), ...gNorm(d) };
+    },
+    async groupsReveal(date) {
+      try {
+        const d = await call('herodle_reveal', { p_mode: G.MODE_ID, p_date: date, p_give_up: false });
+        return { tiles: d.tiles, groups: d.groups };
+      } catch (e) {
+        // dnevi pred uvozom ugank (herodle_groups) — javni offline seed, samo za arhiv
+        if (e.code !== 'no_puzzle') throw e;
+        const p = G.generate(heroesRef, G.offlineSeed(date), date);
+        return { tiles: p.tiles, groups: p.groups, offlineSeed: true };
+      }
+    },
     async hints(mode, date) {
       const d = await call('herodle_hint', { p_mode: mode, p_date: date });
       return { wrong: d.wrong, solved: !!d.solved, lost: !!d.lost, hints: d.hints, ...(d.hero_id ? { heroId: d.hero_id } : {}) };
@@ -135,6 +194,8 @@ const MSG = {
   not_authenticated: 'Nisi prijavljen.',
   finished: 'Ta uganka je že končana.',
   no_profile: 'Najprej si nastavi vzdevek.',
+  no_puzzle: 'Uganka za ta dan še ni pripravljena.',
+  invalid_tiles: 'Izberi 4 like z mreže, ki še niso v najdeni skupini.',
 };
 
 /**
@@ -143,7 +204,7 @@ const MSG = {
  * @param {any[]} heroes
  */
 export function init(hub, heroes) {
-  adapter = hub.mode === 'supabase' && hub.backend?.client ? onlineAdapter(hub) : offlineAdapter(hub, heroes);
+  adapter = hub.mode === 'supabase' && hub.backend?.client ? onlineAdapter(hub, heroes) : offlineAdapter(hub, heroes);
   return adapter;
 }
 
@@ -167,3 +228,11 @@ export const giveUp = (mode, date) => need().giveUp(mode, date);
 export const reveal = (mode, date) => need().reveal(mode, date);
 /** Vidni namigi današnje uganke načina z namigi (osvežitev strani). */
 export const hints = (mode, date) => need().hints(mode, date);
+/** Skupine: današnja mreža (samo premešani id-ji). */
+export const groupsToday = date => need().groupsToday(date);
+/** Skupine: najdene skupine, poskusi, napake (osvežitev strani). */
+export const groupsState = date => need().groupsState(date);
+/** Skupine: poskus s 4 id-ji. */
+export const groupsCheck = (date, ids) => need().groupsCheck(date, ids);
+/** Skupine: rešitev preteklega dne (arhiv). */
+export const groupsReveal = date => need().groupsReveal(date);

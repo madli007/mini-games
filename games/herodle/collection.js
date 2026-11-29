@@ -82,6 +82,16 @@ export function applyEvent(coll, heroId, ev) {
 export function historyEvents(entries, known = null) {
   const out = [];
   for (const { kind, mode, date, game: g } of entries || []) {
+    // Skupine (prompt 43): vsaka najdena skupina doda svoje 4 like kot 🥉 odkrite
+    if (mode === 'skupine' && g && isDate(date) && Array.isArray(g.found)) {
+      for (const grp of g.found) {
+        for (const id of Array.isArray(grp?.ids) ? grp.ids : []) {
+          if (known && !known.has(id)) continue;
+          out.push({ heroId: id, ev: { t: TIER.BRONZE, d: date, m: mode, n: null, src: kind === 'a' ? 'arhiv' : 'dan' } });
+        }
+      }
+      continue;
+    }
     if (!g || !g.heroId || !isDate(date)) continue;
     if (!POOL_IDS.includes(mode) && !HINT_MODE_IDS.includes(mode)) continue;
     if (known && !known.has(g.heroId)) continue;
@@ -220,7 +230,7 @@ export function filterHerodex(heroes, coll, f = {}) {
 
 const fmtD = d => { const [y, m, x] = d.split('-').map(Number); return `${x}. ${m}. ${y}`; };
 const plural = n => (n % 100 === 1 ? 'poskus' : n % 100 === 2 ? 'poskusa' : n % 100 === 3 || n % 100 === 4 ? 'poskusi' : 'poskusov');
-const sourceMode = m => (m && (POOL_IDS.includes(m) || HINT_MODE_IDS.includes(m)) ? (isHintMode(m) ? modeLabel(m) : m === 'klasika' ? 'Klasika' : modeLabel(m)) : null);
+const sourceMode = m => (m === 'skupine' ? 'Skupine' : m && (POOL_IDS.includes(m) || HINT_MODE_IDS.includes(m)) ? (isHintMode(m) ? modeLabel(m) : m === 'klasika' ? 'Klasika' : modeLabel(m)) : null);
 
 /** Vrstica »Uganjen: 14. 12. 2026, Klasika, 3 poskusi« (ali »Viden: …«). */
 export function entryLine(e) {

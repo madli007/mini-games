@@ -332,7 +332,7 @@ export const ui = {
    * Lestvica z zavihki obdobij.
    * @param {HTMLElement} container
    * @param {{game?:string, seed?:string|null, period?:'all'|'today'|'week', periods?:('all'|'today'|'week')[]|false,
-   *          order?:'asc'|'desc', limit?:number, format?:(score:number)=>string, title?:string, tabs?:{label:string, seed?:string|null, period?:string}[]}} [opt]
+   *          order?:'asc'|'desc', limit?:number, format?:(score:number)=>string, title?:string, tabs?:{label:string, seed?:string|null, period?:string, format?:(score:number)=>string}[]}} [opt]
    *   tabs: lastni zavihki (npr. [{label:'Danes', seed: hub.dailySeed()}, {label:'Vseh časov'}]) — povozi periods
    *   onRow: (vrstica, tr) => …  klik na vrstico (npr. izbira ghosta); rowHint: (vrstica) => HTML za konec vrstice
    * @returns {{refresh:()=>Promise<void>, el:HTMLElement}}
@@ -356,7 +356,7 @@ export const ui = {
         lastRows = rows;
         body.innerHTML = rows.length
           ? `<table class="mg-table"><tbody>${rows.map((r, i) => `<tr class="${r.user_id === hub.userId ? 'mg-me' : ''}${onRow ? ' mg-click' : ''}" data-i="${i}"${onRow ? ' tabindex="0" role="button"' : ''}>
-              <td class="mg-rank">${i + 1}.</td><td>${ui.who(r)}</td><td class="mg-num">${esc(format(r.score))}${rowHint ? rowHint(r) : ''}</td></tr>`).join('')}</tbody></table>`
+              <td class="mg-rank">${i + 1}.</td><td>${ui.who(r)}</td><td class="mg-num">${esc((t.format || format)(r.score))}${rowHint ? rowHint(r) : ''}</td></tr>`).join('')}</tbody></table>`
           : '<div class="mg-empty">Še ni rezultatov. Bodi prvi!</div>';
       } catch (e) {
         body.innerHTML = `<div class="mg-empty">Lestvice ni bilo mogoče naložiti.</div>`;

@@ -10,9 +10,10 @@
    ===================================================================== */
 import * as C from './collection.js';
 import { compare, poolLabel, modeLabel, isHintMode, FAME_LABEL, POOLS } from './logic.js';
+import * as G from './groups.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const MODE_META = { klasika: { icon: '🧩', label: 'Klasika' }, emoji: { icon: '😶‍🌫️', label: 'Emoji' }, kostum: { icon: '🎨', label: 'Kostum' }, dosje: { icon: '🗂️', label: 'Dosje' } };
+const MODE_META = { klasika: { icon: '🧩', label: 'Klasika' }, emoji: { icon: '😶‍🌫️', label: 'Emoji' }, kostum: { icon: '🎨', label: 'Kostum' }, dosje: { icon: '🗂️', label: 'Dosje' }, skupine: { icon: '👥', label: 'Skupine' } };
 const DEF = { mode: 'klasika', pool: 'klasika', fame: 0, onlyNew: false };
 
 /**
@@ -24,12 +25,13 @@ export function createPractice(host) {
 
   const cfgOf = () => ({ ...DEF, ...(store.getSettings().practice || {}) });
   const modeKey = cfg => (cfg.mode === 'klasika' ? cfg.pool : cfg.mode);
-  const cfgText = cfg => `${MODE_META[cfg.mode].icon} ${MODE_META[cfg.mode].label} · ${esc(poolLabel(cfg.pool))} · ${+cfg.fame ? '🌶️'.repeat(+cfg.fame) : '🌶️ vse'}${cfg.onlyNew ? ' · samo neodkriti' : ''}`;
+  const isGroups = cfg => cfg.mode === G.MODE_ID;
+  const cfgText = cfg => isGroups(cfg) ? `${G.META.icon} Skupine · naključna mreža` : `${MODE_META[cfg.mode].icon} ${MODE_META[cfg.mode].label} · ${esc(poolLabel(cfg.pool))} · ${+cfg.fame ? '🌶️'.repeat(+cfg.fame) : '🌶️ vse'}${cfg.onlyNew ? ' · samo neodkriti' : ''}`;
 
   /** Okno z izbiro načina, bazena, prepoznavnosti in »samo neodkriti«. */
   async function openSetup() {
     const cur = store.practiceCurrent();
-    const unfinished = cur && !cur.done && byId.has(cur.heroId);
+    const unfinished = cur && !cur.done && (byId.has(cur.heroId) || (cur.cfg?.mode === G.MODE_ID && cur.seed));
     const c = cfgOf();
     const counter = store.practiceCounter();
     const xpToday = counter?.day === host.today() ? counter.xp | 0 : 0;
@@ -40,7 +42,7 @@ export function createPractice(host) {
         <p class="mg-small mg-muted">Neomejeno naključnih ugank. Ne šteje za lestvico, niz in statistiko — šteje pa za 📖 Herodex (🥉), naloge in XP
           (${C.XP_PRACTICE} na rešeno, največ ${C.XP_PRACTICE_DAY} na dan · danes ${xpToday}/${C.XP_PRACTICE_DAY} XP, rešenih ${solvedToday}).</p>
         <div><span class="mg-label">Način</span><div class="hd-prac__opts" data-g="mode">${C.PRACTICE_MODES.map(m => `<button type="button" class="hd-prac__opt" data-v="${m}" aria-pressed="${c.mode === m}"><span aria-hidden="true">${MODE_META[m].icon}</span> ${esc(MODE_META[m].label)}</button>`).join('')}
-          <button type="button" class="hd-prac__opt" disabled title="Kmalu (prompt 43)">👥 Skupine <small>kmalu</small></button></div></div>
+          <button type="button" class="hd-prac__opt" data-v="${G.MODE_ID}" aria-pressed="${c.mode === G.MODE_ID}"><span aria-hidden="true">${G.META.icon}</span> Skupine</button></div></div>
         <div><span class="mg-label">Bazen</span><div class="hd-prac__opts" data-g="pool">${POOLS.map(p => `<button type="button" class="hd-prac__opt" data-v="${p.id}" aria-pressed="${c.pool === p.id}">${esc(p.label)}</button>`).join('')}</div></div>
         <div><span class="mg-label">Prepoznavnost</span><div class="hd-prac__opts" data-g="fame">${[0, 1, 2, 3].map(x => `<button type="button" class="hd-prac__opt" data-v="${x}" aria-pressed="${+c.fame === x}">${x ? `${'🌶️'.repeat(x)} <small>${esc(FAME_LABEL[x])}</small>` : 'Vse'}</button>`).join('')}</div></div>
         <label class="mg-check"><input type="checkbox" id="pracNew" ${c.onlyNew ? 'checked' : ''}><span>📖 <b>Samo neodkriti iz Herodexa</b></span></label>
@@ -53,6 +55,7 @@ export function createPractice(host) {
       ],
       onOpen: box => {
         const count = () => {
+          if (c.mode === G.MODE_ID) { box.querySelector('.hd-prac__n').textContent = 'Skupine: naključna mreža 16 likov (bazen, prepoznavnost in »samo neodkriti« ne veljajo).'; return; }
           const { list } = C.practiceCandidates(heroes, { ...c, coll: herodex.collection(), recent: [] });
           box.querySelector('.hd-prac__n').textContent = list.length ? `Na voljo ${list.length} likov.` : 'S temi nastavitvami ni nobenega lika — izberi drugače.';
         };
@@ -74,6 +77,13 @@ export function createPractice(host) {
 
   /** Nova uganka s trenutnimi nastavitvami. */
   async function start(cfg = cfgOf()) {
+    if (isGroups(cfg)) {
+      const seed = `vadba:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 10)}`;
+      const cur = { cfg, heroId: null, seed, game: null, done: false, at: Date.now() };
+      store.setPracticeCurrent(cur);
+      await mount(cur);
+      return;
+    }
     const key = modeKey(cfg);
     const recent = store.practiceRecent();
     const { list, relaxed } = C.practiceCandidates(heroes, { ...cfg, coll: herodex.collection(), recent: recent[key] || [] });
@@ -94,14 +104,18 @@ export function createPractice(host) {
   async function mount(cur) {
     const cfg = { ...DEF, ...cur.cfg };
     const hero = byId.get(cur.heroId);
-    if (!hero) { store.setPracticeCurrent(null); return start(cfg); }
+    if (!hero && !(isGroups(cfg) && cur.seed)) { store.setPracticeCurrent(null); return start(cfg); }
     const date = host.today();
     const view = store.practiceView();
     const base = { ...host.ctxFor(), store: view, date };
     const onFinish = r => finished(r);
     const onNext = () => start(cfgOf());
     let mod, c;
-    if (isHintMode(cfg.mode)) {
+    if (isGroups(cfg)) {
+      const puzzle = G.generate(heroes, cur.seed, date);
+      mod = host.modes.find(m => m.id === G.MODE_ID);
+      c = { ...base, archive: { date, mode: G.MODE_ID, puzzle, practice: true, onFinish, onNext } };
+    } else if (isHintMode(cfg.mode)) {
       const { HINTS } = await import('./hints.js');
       mod = host.modes.find(m => m.id === cfg.mode);
       c = { ...base, archive: { date, mode: cfg.mode, heroId: hero.id, entry: HINTS[hero.id], hero, practice: true, onFinish, onNext } };
@@ -129,14 +143,18 @@ export function createPractice(host) {
   }
 
   /** Konec uganke v vadbi: Herodex, XP z dnevno mejo, naloge, reportGame (daily: false). */
-  async function finished({ solved, attempts }) {
+  async function finished({ solved, attempts, found }) {
     const cur = store.practiceCurrent();
     if (!cur || cur.done) return;
     store.setPracticeCurrent({ ...cur, done: true });
     const cfg = { ...DEF, ...cur.cfg };
     const today = host.today();
     try {
-      herodex.record(cur.heroId, { t: solved ? C.TIER.BRONZE : C.TIER.SEEN, d: today, m: modeKey(cfg), n: attempts || null, src: 'vadba' });
+      if (isGroups(cfg)) {
+        // vsaka najdena skupina doda svoje 4 like kot 🥉
+        const done = found || [];
+        for (const g of done) for (const id of g.ids || []) herodex.record(id, { t: C.TIER.BRONZE, d: today, m: G.MODE_ID, n: null, src: 'vadba' });
+      } else herodex.record(cur.heroId, { t: solved ? C.TIER.BRONZE : C.TIER.SEEN, d: today, m: modeKey(cfg), n: attempts || null, src: 'vadba' });
       await hub.reportGame({ won: !!solved, players: 1, score: solved ? attempts : null, daily: false });
       if (!solved) return;
       const { grant, state } = C.practiceXp(store.practiceCounter(), today);

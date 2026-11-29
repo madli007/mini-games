@@ -801,9 +801,12 @@ export const HINT_MODES = [
 export const HINT_MODE_IDS = HINT_MODES.map(m => m.id);
 /** Vsi dnevni id-ji (seed lestvice, statistika, SQL `check (mode in …)`). */
 export const ALL_MODE_IDS = [...POOL_IDS, ...HINT_MODE_IDS];
+/** Vsi dnevni načini, tudi Skupine (prompt 43; nima lika dneva, zato NI v ALL_MODE_IDS — ta ostane za razpored likov). */
+export const GROUPS_MODE_ID = 'skupine';
+export const EVERY_MODE_IDS = [...ALL_MODE_IDS, GROUPS_MODE_ID];
 export const isHintMode = m => HINT_MODE_IDS.includes(m);
-export const modeLabel = m => HINT_MODES.find(x => x.id === m)?.label || `Klasika (${poolLabel(m)})`;
-export const modeIcon = m => HINT_MODES.find(x => x.id === m)?.icon || '🧩';
+export const modeLabel = m => (m === GROUPS_MODE_ID ? 'Skupine' : HINT_MODES.find(x => x.id === m)?.label || `Klasika (${poolLabel(m)})`);
+export const modeIcon = m => (m === GROUPS_MODE_ID ? '👥' : HINT_MODES.find(x => x.id === m)?.icon || '🧩');
 
 export const EMOJI_COUNT = 5;
 export const DOSSIER_COUNT = 6;

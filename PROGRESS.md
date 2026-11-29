@@ -791,6 +791,78 @@ Nič — migracije so pognane. Za novo okolje: `supabase/games/herodle.sql` → 
       »Dosežena dnevna meja kovancev za igranje«. Simulacija: tipičen ~144 🪙/dan (prej ~132), legendarni 25. dan;
       maksimalen ~267/dan, legendarni še vedno **najprej 14. dan**.
 
+## Način Skupine 👥 (`prompts/43-herodle-skupine.md`, 29. 11. 2026)
+
+### Načrt
+- [x] Generator `groups.js` (kategorije iz podatkov + ročne, deterministično iz seeda, enolična rešitev, zavajajoča skupina,
+      težavnost tedna) + testi (`tests/herodle5.js`, 2000 seedov)
+- [x] 43 ročnih kategorij v `groups-curated.js` (zanesljivi `ids` + `unsure`), preverjeno z WebSearch, kjer ni očitno
+- [x] Način `modes/skupine.js` (mreža 4×4, izbor, 4 življenja, »Ena manjka!«, ponovljen izbor brez kazni, Premešaj/Počisti/Potrdi,
+      razkritje po 4 napakah, kartica »Dosje razkrit« s klikom na ime)
+- [x] `daily.js`: `groupsToday`, `groupsState`, `groupsCheck`, `groupsReveal` (online RPC / offline javni seed)
+- [x] Supabase: `herodle_groups` (ni berljiva), `herodle_groups_today`, `herodle_check`/`herodle_hint`/`herodle_reveal` za `skupine`,
+      `herodle_progress.found/tries`, `skupine` v vseh `check (mode in …)` in `herodle_guard`; uvoz `private.herodle_groups_import`
+- [x] `tools/herodle-groups.mjs` (skrivni seed iz okolja) → 365 dni uvoženih (29. 11. 2026 – 28. 11. 2027), kontrolna vsota baza = lokalno
+- [x] Deljenje brez imen, »Deli vse današnje« (ločena vrstica + »🌟 Super dan«), arhiv 📅 (stolpec 👥), vadba ♾️, Herodex (🥉 za najdene skupine)
+- [x] Dosežki `brez-napake`, `kozmicna-prva`, `super-dan`, `skupinar`; XP 15 / +10 brez napake / +20 super dan; naloge `groups`,
+      `groups-clean`, `w-groups-4` (`from` 30. 11.); lestvica »👥 Skupine« (napake, `asc`), statistika napak 0–4
+- [x] Preverjanja v brskalniku (offline, online, telefon, namizje), testi, dokumentacija, commit
+
+### Dnevnik
+- **Enoličnost.** Vsak lik na mreži je v svoji kategoriji v `ids` (zanesljivo) in v nobeni od ostalih treh niti v `ids` niti v
+  `unsure`. Pri samodejnih kategorijah je lik z dvomljivim poljem (`unsure` v `heroes.js`, npr. `home`) »dvomljiv« za vse
+  kategorije tega polja. `validatePuzzle` to preveri, test na 2000 seedih.
+- **Zavajajoča skupina.** Generator najprej izbere kategorijo K (ni med izbranimi), ki jo izpolnijo 4 člani ene skupine IN vsaj en
+  lik druge skupine, in člane izbere tako (npr. 4 iz »Dom: Gotham« + peti Gothamčan v skupini »Antijunaki«). `decoys()` v testu.
+- **Težavnost.** Profil kategorij po dnevu (`PROFILE`: pon/tor d = 1,2,2,3 · sre–pet 1,2,3,4 · vikend 2,3,4,5) in izbira likov z
+  najmanjšo `fameDist` do `dayFame`. Leto: povprečna prepoznavnost pon/tor 1,45, vikend 2,05. Stopnja skupine v uganki (🟫 ⬜ 🟨 🟪)
+  je vrstni red po težavnosti kategorije.
+- **ALL_MODE_IDS** ostane seznam načinov z likom dneva (testi razporeda); dodan `EVERY_MODE_IDS` (+ `skupine`) za guard v `daily.js`
+  in niz `niz-30`. V SQL je `skupine` v vseh seznamih načinov razen `herodle_day_stats` (Skupine nimajo agregata dneva).
+- **Lestvica.** Rezultat = napake; ob enakem številu odloči čas oddaje (`get_leaderboard` razvrsti po `created_at`). `meta.ms` hrani čas
+  reševanja. `ui.leaderboard` zna format po zavihku (`tabs[].format`), da zavihek Skupine kaže »1 napaka«, ne »1 poskus«.
+- **Uvoz.** JSON je kompakten (indeksi likov in kategorij, niz skupin po ploščicah), 4 stavki po ~19 KB; datoteka z rešitvami je bila
+  zunaj repoja in po uvozu izbrisana. Seed je bil naključen in ni nikjer shranjen (ni potreben: uvoženi dnevi se ne spreminjajo).
+- **Popravek med preverjanjem:** po porazu online se niso razkrile vse skupine (strežnik ne pošlje `id` skupine, primerjava
+  `undefined === undefined`) → primerjava po članih (`keyOf(ids)`).
+
+### Preverjeno
+- `node tests/run-node.mjs` in `tests.html`: 304/304 (11 novih testov Skupin; vsi stari zeleni).
+- Offline: rešeno brez napake (30. 11., najprej kozmična → `kozmicna-prva`, `brez-napake`), z 1 napako (29. 11.), poraz s 4 napakami
+  (1. 12. prek `?date=`, ponovni poskus zavrnjen `finished`), osvežitev sredi uganke (najdena skupina in srčki ostanejo),
+  »Ena manjka!«, ponovljen izbor; arhiv 27. 11. (ne vpliva na statistiko, `archive-solved`); vadba Skupine; »Deli vse današnje«;
+  statistika Skupin; kartica lika ob kliku; Herodex se napolni.
+- Online (testni profil, na koncu izbrisan): `herodle_groups_today` vrne le `tiles`, `herodle_hint` pred rešitvijo le
+  `found/tries/wrong` (brez skupin), `herodle_groups` → *permission denied*, `herodle_groups_import` ni dosegljiv prek API,
+  `herodle_reveal('skupine', danes)` → `not_past`, prihodnji dan → `future_date`, »Ena manjka!«, strežniški `repeat`, neveljavni
+  id-ji → `invalid_tiles`, poraz → ponovni poskus `finished`, osvežitev ohrani stanje, po koncu razkritje vseh 4. Arhiv za dni pred
+  uvozom (do 28. 11.) pade na javni seed.
+- Konzola igre brez napak. Telefon 375×812 in namizje, tema Noir.
+- Advisors: security le INFO »RLS brez pravil« za `herodle_groups` (namerno, kot `herodle_daily`); performance brez novih.
+
+### Ni bilo preverjeno
+- **Super dan** v brskalniku (zahteva rešene vse 4 načine popolnega dne + Skupine isti dan) — logika je v `main.afterSolve`, ni testa z UI.
+- Dosežek `skupinar` (10 dni) in tedenska naloga `w-groups-4` (4 dni) — le pregled kode.
+- Sinhronizacija Skupin med dvema napravama v živo.
+- Na dashboardu je ena napaka 400 iz Supabasea, ki je **obstajala že pred tem promptom** (preverjeno z `git stash`), ni povezana s Skupinami.
+
+### Ročne kategorije, ki čakajo na preverjanje
+Generator ne uporabi likov iz `unsure`; ti seznami so namenoma široki. Smiselno ročno pregledati predvsem: `r:kamni` (kdo je v MCU
+res držal kamen), `r:sorojenci` in `r:starsi` (družinske vezi stripi vs. MCU), `r:vladarji`, `r:znanstveniki`, `r:piloti`,
+`r:plasc`, `r:rogovi`, `r:plesasti` (videz se razlikuje med stripi in filmi). Ob dvomu lik prestavi iz `ids` v `unsure`.
+
+### Kaj mora uporabnik narediti v Supabaseu
+Nič — migracija `herodle_skupine_43` je pognana, 365 dni ugank je uvoženih. Čez leto (ali za več dni) ponovno:
+```
+$env:HERODLE_GROUPS_SEED = '<vsaj 24 naključnih znakov, NE v repo>'
+node tools/herodle-groups.mjs --days 365 --chunk 92 --out $env:TEMP\herodle-groups.sql
+```
+in vsebino datoteke poženi v SQL editorju (kot lastnik baze), nato datoteko izbriši. Pretekli in današnji dnevi se ne prepišejo.
+
+### Ni narejeno
+- Statistika dneva (»Danes igralo … bil si boljši od …«) za Skupine — `herodle_day_stats` ne pozna napak 0–4; namesto tega je mini
+  porazdelitev napak v panelu »Prijatelji danes« in histogram napak v Statistiki.
+
 # Dirka frnikol (`games/frnikole/`)
 
 Prompt: `prompts/16-frnikole.md` (1. del: solo Dirkalni dan proti botom). Stanje: **končano** (23. 11. 2026).
