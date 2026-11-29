@@ -25,7 +25,7 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | [36-kresnik](36-kresnik.md) | Kresnik: klasični 2D platformer, 1. del (nova igra) | veliko |
 | [44-gneca-dvoboj](44-gneca-dvoboj.md) | Gneča: dvoboj 1v1 online (lockstep), 2v2, sklopa Tovarna in Zima, predmeti v trgovini | veliko |
 | [46-kazino-slot](46-kazino-slot.md) | Kazino 1/3: žetoni, motor, avtomat z razširjenim wildom in brezplačnimi vrtljaji | veliko |
-| [49-adventni-koledar](49-adventni-koledar.md) | **Nujno pred 1. 12.:** adventni koledar v hubu (24 izzivov, kovanci, božična kozmetika) + dnevnik iger `play_log` | srednje–veliko |
+| [50-letni-povzetek](50-letni-povzetek.md) | **Do ~20. 12.:** letni povzetek »Tvoje leto v mini igrah« (na `play_log` iz 49) | srednje–veliko |
 
 ## Vsi prompti
 
@@ -79,8 +79,8 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | 46 | [kazino-slot](46-kazino-slot.md) | Kazino: ločena valuta (žetoni), izid na strežniku, motor za nove avtomate (JS + plpgsql, golden test), avtomat »Zlatorogov zaklad« z razširjenim wildom in brezplačnimi vrtljaji | 1/3 | ⬜ | | 02 ✅ |
 | 47 | [kazino-bonus-jackpot](47-kazino-bonus-jackpot.md) | Kazino: bonus igra z izbiro, skupni jackpot med prijatelji, lestvica iz strežnika, dosežki, naloge | 2/3 | ⬜ | | 46 |
 | 48 | [kazino-trgovina](48-kazino-trgovina.md) | Kazino: menjava kovanci → žetoni, valuta `currency` v trgovini, kozmetika za žetone | 3/3 | ⬜ | | 46 |
-| 49 | [adventni-koledar](49-adventni-koledar.md) | Hub: adventni koledar 1.–24. 12. (izzivi v obstoječih igrah, `claim_advent`, kozmetika za mejnike) + dnevnik iger `play_log` | — | ⬜ | | 02 ✅ |
-| 50 | [letni-povzetek](50-letni-povzetek.md) | Hub: letni povzetek »Tvoje leto v mini igrah« (zgodba z diapozitivi, skupni pregled družbe, kartica za deljenje) | — | ⬜ | | 49 |
+| 49 | [adventni-koledar](49-adventni-koledar.md) | Hub: adventni koledar 1.–24. 12. (izzivi v obstoječih igrah, `claim_advent`, kozmetika za mejnike) + dnevnik iger `play_log` | — | ✅ | `d2d3102` | 02 ✅ |
+| 50 | [letni-povzetek](50-letni-povzetek.md) | Hub: letni povzetek »Tvoje leto v mini igrah« (zgodba z diapozitivi, skupni pregled družbe, kartica za deljenje) | — | ⬜ | | 49 ✅ |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
 **Naslednja prosta številka: 51.**

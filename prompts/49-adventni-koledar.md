@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Adventni koledar v hubu (1.–24. 12.) + dnevnik iger za letni povzetek
 
-> **Stanje:** ⬜ čaka — **nujno pred 1. 12. 2026** (točka 64 v `PREDLOGI-IGER.md`)
+> **Stanje:** ✅ narejeno (commit `d2d3102`, 29. 11. 2026) — migracijo na Supabase je treba še pognati (`supabase/schema.sql`), glej `PROGRESS.md` (točka 64 v `PREDLOGI-IGER.md`)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/49-adventni-koledar.md in ga v celoti izvedi.«**

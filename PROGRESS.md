@@ -1928,7 +1928,7 @@ Pričakovane nadgradnje pri nivoju i: hitrost round(4·i/19), bonus round(2·i/1
 
 # Adventni koledar (`shared/advent.js`, dashboard) + dnevnik iger `play_log`
 
-Prompt: `prompts/49-adventni-koledar.md` (29. 11. 2026). Točka 64 v `PREDLOGI-IGER.md`.
+Prompt: `prompts/49-adventni-koledar.md` (29. 11. 2026, commit `d2d3102`). Točka 64 v `PREDLOGI-IGER.md`.
 
 ## Načrt
 

@@ -25,7 +25,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 61. Kresnik (klasični 2D platformer) | 📝 | prompti 36–39 |
 | 62. Gneča (top, vrata z množitelji, horde) | 🟡 1. del ✅, 📝 2. del (dvoboj, 2v2, Tovarna, Zima, trgovina) | `games/gneca/` (prompt 40), prompt 44 |
 | 18. Ustavi uro | ✅ | `games/ustavi-uro/` (prompt 28) |
-| 64. Adventni koledar (+ dnevnik iger) | 📝 | prompt 49 (nujno pred 1. 12.) |
+| 64. Adventni koledar (+ dnevnik iger) | ✅ | prompt 49 (`d2d3102`) |
 | 65. Letni povzetek | 📝 | prompt 50 (po 49) |
 | Vse ostale točke | ⬜ | — |
 
@@ -644,7 +644,7 @@ arhitekturo brez sprememb v `shared/`: ena mapa `games/<id>/`, čista logika v `
 Ideje, ki krepijo **obstoječe igre** (več razlogov za vsakodnevni obisk), in dve manjši igri, ki stojita na že
 narejeni kodi (Herodle, skoki).
 
-64. 📝 **Adventni koledar** ★ (hub, sezonsko 1.–24. 12.) — prompt [`49-adventni-koledar`](prompts/49-adventni-koledar.md)
+64. ✅ **Adventni koledar** ★ (hub, sezonsko 1.–24. 12.) — prompt [`49-adventni-koledar`](prompts/49-adventni-koledar.md)
     - Na dashboardu koledar s 24 okenci; vsak dan se odpre eno (po lokalnem datumu, zamujenih okenc **ni** mogoče
       odpreti za nazaj, lahko pa jih dokončaš isti dan do polnoči).
     - Za vsakim okencem je **mini izziv v eni od obstoječih iger** (npr. »skok čez 120 m na Planici«, »Božični pinball
