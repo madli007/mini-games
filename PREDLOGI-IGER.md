@@ -637,6 +637,56 @@ arhitekturo brez sprememb v `shared/`: ena mapa `games/<id>/`, čista logika v `
       wildi, bonus z izbiro, skupni jackpot med prijatelji. Motor odprt za nove avtomate (konfiguracija + vtičniki funkcij).
     - **Kasneje (brez prompta):** več avtomatov, blackjack/ruleta za več igralcev v lobbyju, poker med prijatelji.
 
+### Dogodki v hubu in dnevne igre
+
+Ideje, ki krepijo **obstoječe igre** (več razlogov za vsakodnevni obisk), in dve manjši igri, ki stojita na že
+narejeni kodi (Herodle, skoki).
+
+64. ⬜ **Adventni koledar** ★ (hub, sezonsko 1.–24. 12.)
+    - Na dashboardu koledar s 24 okenci; vsak dan se odpre eno (po lokalnem datumu, zamujenih okenc **ni** mogoče
+      odpreti za nazaj, lahko pa jih dokončaš isti dan do polnoči).
+    - Za vsakim okencem je **mini izziv v eni od obstoječih iger** (npr. »skok čez 120 m na Planici«, »Božični pinball
+      nad 50.000«, »Zaporedje dolžine 12«, »uganka Herodla v 4 poskusih«). Izzivi so v JSON-u
+      (`shared/advent.json`: dan, igra, pogoj, nagrada), igra pogoj preveri sama ob `hub.reportGame`.
+    - **Nagrade:** kovanci za vsako okence, 24. dan (ali za vseh 24) **božična kozmetika** (okvir avatarja, kapa,
+      sled), ki je drugače ni mogoče kupiti. Na koledarju se vidi, koliko prijateljev je že odprlo današnje okence.
+    - Napredek (odprta okenca) v `game_saves` prek `hub.writeSave`, ne samo lokalno. Nagrade samo prek RPC
+      (`claim_quest` ali nova funkcija po vzoru nalog).
+    - Isti mehanizem se da kasneje ponoviti za druge dogodke (velikonočni lov na jajca, poletni teden).
+65. ⬜ **Letni povzetek »Tvoje leto v mini igrah«** ★ (hub, zadnji teden decembra)
+    - Zgodba z diapozitivi (tap za naprej, kot na družbenih omrežjih): število odigranih iger, **najljubša igra**,
+      najdaljši niz dni, najboljši rekord in mesto na lestvici, **prijatelj, s katerim si največkrat igral**,
+      zasluženi in porabljeni kovanci, najredkejši dosežek, »tvoja ura« (ob kateri uri največ igraš).
+    - Zadnji diapozitiv: kartica za deljenje (canvas → PNG) z avatarjem in kozmetiko (`ui.avatar`).
+    - **Skupni pregled za družbo:** kdo je odigral največ, najbolj priljubljena igra skupine, skupno število iger.
+    - Podatki iz obstoječih tabel (`game_scores`, poročila `report_game`, dosežki, nakupi), izračun v SQL funkciji
+      (`security invoker` ovojnica), offline različica iz lokalnih podatkov z opombo, da je nepopolna.
+66. ⬜ **Dnevni troboj** ★ (hub)
+    - Vsak dan **3 naključne majhne igre** iz seeda dneva (npr. Reakcija, Ustavi uro, Zaporedje, kasneje Tarče,
+      Stroop, Hitro računanje …), igrajo se zapored brez vmesnih menijev, **en poskus na dan**.
+    - Rezultat vsake igre se pretvori v točke 0–1000 (normalizacija po igri, tabela v `shared/troboj.js`), seštevek
+      gre na dnevno in tedensko lestvico troboja.
+    - Igre morajo imeti **način vstavitve** (`?troboj=1` ali modul `play(opts) → Promise<rezultat>`), da jih troboj
+      pokliče kot del zaporedja; dober razlog, da imajo vse majhne igre enak vmesnik.
+    - Niz dni troboja in značka »troboj tedna« za zmagovalca; poskus dneva v `game_saves`.
+67. ⬜ **Besedle (slovenski Wordle)** ★
+    - Ugani slovensko besedo s **5 črkami** v 6 poskusih; abeceda s **č, š, ž** (tipkovnica na zaslonu po slovenski
+      razporeditvi), barve zeleno/rumeno/sivo s pravilnim štetjem podvojenih črk.
+    - **Dnevna beseda** iz `hub.dailySeed` (enaka za vse), statistika in niz, deljenje rezultata z emoji mrežo
+      brez razkritja besede. Neomejena vadba z naključnimi besedami.
+    - **Dvoboj:** ista beseda za dva igralca, kdo jo ugane v manj poskusih / hitreje (vzorec dvoboja iz Herodla).
+    - Kasneje: 6- in 7-črkovni način, težki način (namigi se morajo uporabiti).
+    - **Seznama besed:** ožji seznam rešitev (pogoste, brez lastnih imen in redkih sklonov) in širši seznam
+      dovoljenih ugibanj; oba v repoju kot JSON. Logiko barvanja deli s Herodlom ali je v svojem `logic.js` s testi.
+68. ⬜ **Nordijska kombinacija** ★★ — nadgradnja Smučarskih skokov (36), del točke 56
+    - **Skok** iz obstoječe igre `skoki` (ista fizika in skakalnice), nato **tek** po Gundersenovi metodi: zaostanek
+      v točkah po skoku se pretvori v zaostanek na štartu teka (npr. 1 točka = 4 s).
+    - **Tek:** ritem pritiskanja levo-desno kot pri biatlonu (48): prehiter ritem dvigne utrip, prepočasen izgubi
+      čas, na spustih počitek, v **zavetrju** za tekačem pred sabo porabiš manj moči. Kdor prvi pride v cilj, zmaga,
+      zato je konec napet tudi za gledalce.
+    - **Do 10 prijateljev** v istem teku (skupinski zasledovalni štart), ostali so AI ali ghosti.
+    - Uporabi `shared/sport/` (tekma, sezona, kariera); tekaški modul naj bo ločen, da ga kasneje uporabi biatlon.
+
 ## Predlagan vrstni red (posodobljeno 23. 11. 2026)
 
 Hub, Ladjice, Krogla, Rušilec, Zaporedje, Herodle (1–2) in Dirka frnikol (1. del) so narejeni. Naprej:
@@ -647,6 +697,9 @@ Hub, Ladjice, Krogla, Rušilec, Zaporedje, Herodle (1–2) in Dirka frnikol (1. 
 3. **Party igre** (11–13) za večjo družbo: Kdo je izdajalec, Kviz.
 4. **Večje nove igre:** Rudar (57) → Alu obramba (58) → Topovi (59) → Bomba arena (7) → Plemena (1).
    **Kresnik (61)** ima prompte že napisane (36–39) in se lahko začne kadarkoli.
+5. **Sezonsko:** Adventni koledar (64) mora biti narejen pred 1. 12., Letni povzetek (65) pred koncem decembra.
+   Dnevni troboj (66) in Besedle (67) sta majhna in primerna, ko je malo porabe; Nordijska kombinacija (68) po
+   Biatlonu (48) ali skupaj z njim (skupni tekaški modul).
 
 ## Kako dodati novo igro ali prompt
 
