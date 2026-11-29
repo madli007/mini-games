@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Herodle — nov dnevni način Skupine 🧩
 
-> **Stanje:** ⬜ čaka — lahko takoj (41 je narejen: polja `medium`, `mcuDebut`, `fame`); 42 priporočen (vadba, Herodex). Ne poganjaj
+> **Stanje:** ⬜ čaka — lahko takoj (41 je narejen: polja `medium`, `mcuDebut`, `fame`); 42 je narejen (vadba in Herodex imata mesto za Skupine). Ne poganjaj
 > hkrati z drugimi prompti za Herodle.
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši

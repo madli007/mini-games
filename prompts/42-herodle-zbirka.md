@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Herodle — Herodex (zbirka likov), vadba, statistika dneva, kozmetika
 
-> **Stanje:** ⬜ čaka — lahko takoj (41 je narejen: polja `medium`, `fame`, `mcuDebut`). Ne poganjaj hkrati s 15.
+> **Stanje:** ✅ narejeno (commit `bbc35f4`). Zapiski: `PROGRESS.md` (Herodle — Herodex, vadba, statistika dneva, teme v trgovini).
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/42-herodle-zbirka.md in ga v celoti izvedi.«**
