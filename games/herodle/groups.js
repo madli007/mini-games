@@ -125,6 +125,8 @@ export function buildCategories(heroes) {
 /* ------------------------------------------------------------------ generator */
 
 export const offlineSeed = date => `herodle-skupine:${date}`;
+/** Prvi dan ugank v Supabase (herodle_groups); prejšnji dnevi arhiva so iz javnega seeda (brez klica strežnika). */
+export const ONLINE_FROM = '2026-11-29';
 
 const has = (cat, id) => cat.ids.has(id);
 const touches = (cat, id) => cat.ids.has(id) || cat.maybe.has(id);

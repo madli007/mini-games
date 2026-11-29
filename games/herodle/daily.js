@@ -162,6 +162,11 @@ function onlineAdapter(hub, heroesRef) {
       return { kind: d.kind, oneAway: !!d.one_away, ...(d.group ? { group: d.group } : {}), ...gNorm(d) };
     },
     async groupsReveal(date) {
+      // dnevi pred prvim uvozom ugank: javni seed brez klica (sicer strežnik vrne no_puzzle = 400 v konzoli)
+      if (date < G.ONLINE_FROM) {
+        const p = G.generate(heroesRef, G.offlineSeed(date), date);
+        return { tiles: p.tiles, groups: p.groups, offlineSeed: true };
+      }
       try {
         const d = await call('herodle_reveal', { p_mode: G.MODE_ID, p_date: date, p_give_up: false });
         return { tiles: d.tiles, groups: d.groups };

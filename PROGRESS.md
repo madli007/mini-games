@@ -844,7 +844,9 @@ Nič — migracije so pognane. Za novo okolje: `supabase/games/herodle.sql` → 
 - **Super dan** v brskalniku (zahteva rešene vse 4 načine popolnega dne + Skupine isti dan) — logika je v `main.afterSolve`, ni testa z UI.
 - Dosežek `skupinar` (10 dni) in tedenska naloga `w-groups-4` (4 dni) — le pregled kode.
 - Sinhronizacija Skupin med dvema napravama v živo.
-- Na dashboardu je ena napaka 400 iz Supabasea, ki je **obstajala že pred tem promptom** (preverjeno z `git stash`), ni povezana s Skupinami.
+- ~~Napaka 400 na dashboardu~~ — **popravljeno:** šlo je za `herodle_reveal('skupine')` za arhivski dan pred uvozom ugank
+  (`no_puzzle`), konzola zavihka jo je prenesla na dashboard. Dnevi pred `groups.ONLINE_FROM` (29. 11. 2026) se zdaj generirajo
+  iz javnega seeda brez klica strežnika (dnevniki Supabase: drugih 400 ni bilo).
 
 ### Ročne kategorije, ki čakajo na preverjanje
 Generator ne uporabi likov iz `unsure`; ti seznami so namenoma široki. Smiselno ročno pregledati predvsem: `r:kamni` (kdo je v MCU
