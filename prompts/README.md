@@ -25,7 +25,7 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | [36-kresnik](36-kresnik.md) | Kresnik: klasični 2D platformer, 1. del (nova igra) | veliko |
 | [44-gneca-dvoboj](44-gneca-dvoboj.md) | Gneča: dvoboj 1v1 online (lockstep), 2v2, sklopa Tovarna in Zima, predmeti v trgovini | veliko |
 | [43-herodle-skupine](43-herodle-skupine.md) | Herodle: način Skupine (42 ✅ — vadba in Herodex imata mesto zanj; ne hkrati s 15) | veliko |
-| [46-kazino-slot](46-kazino-slot.md) | Kazino: žetoni, avtomat z brezplačnimi vrtljaji in bonusom, skupni jackpot, kozmetika za žetone | veliko |
+| [46-kazino-slot](46-kazino-slot.md) | Kazino 1/3: žetoni, motor, avtomat z razširjenim wildom in brezplačnimi vrtljaji | veliko |
 
 ## Vsi prompti
 
@@ -76,10 +76,12 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | 43 | [herodle-skupine](43-herodle-skupine.md) | Herodle: nov dnevni način Skupine (16 likov v 4 skupine), arhiv, super dan | 6 | ⬜ | | 41 ✅, 42 ✅ |
 | 44 | [gneca-dvoboj](44-gneca-dvoboj.md) | Gneča: dvoboj 1v1 online (lockstep, hash, posnetek, prenos hosta), 2v2, sklopa Tovarna in Zima s šefoma, predmeti v trgovini | 2/2 | ⬜ | | 40 ✅ |
 | 45 | [napredek-online](45-napredek-online.md) | Napredek online za obstoječe igre: kariera Skokov, Krogla, Ladjice, Frnikole, dnevni poskusi (`hub.loadSave`/`writeSave`) | — | ✅ | `ca34a64` | 40 ✅ |
-| 46 | [kazino-slot](46-kazino-slot.md) | Kazino: ločena valuta (žetoni), avtomat »Zlatorogov zaklad« (wild, brezplačni vrtljaji, bonus, skupni jackpot), izid na strežniku, motor za nove avtomate | 1 | ⬜ | | 02 ✅ |
+| 46 | [kazino-slot](46-kazino-slot.md) | Kazino: ločena valuta (žetoni), izid na strežniku, motor za nove avtomate (JS + plpgsql, golden test), avtomat »Zlatorogov zaklad« z razširjenim wildom in brezplačnimi vrtljaji | 1/3 | ⬜ | | 02 ✅ |
+| 47 | [kazino-bonus-jackpot](47-kazino-bonus-jackpot.md) | Kazino: bonus igra z izbiro, skupni jackpot med prijatelji, lestvica iz strežnika, dosežki, naloge | 2/3 | ⬜ | | 46 |
+| 48 | [kazino-trgovina](48-kazino-trgovina.md) | Kazino: menjava kovanci → žetoni, valuta `currency` v trgovini, kozmetika za žetone | 3/3 | ⬜ | | 46 |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
-**Naslednja prosta številka: 47.**
+**Naslednja prosta številka: 49.**
 
 ## Pravila (da se ne izgubimo)
 
