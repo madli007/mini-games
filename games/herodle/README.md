@@ -8,7 +8,7 @@ Faze: 1. podatki, Klasika (3 bazeni, težki način), bonus, statistika, deljenje
 **2. (narejena)** `prompts/14-herodle-nacini.md` (Emoji, Kostum, Dosje, arhiv, popolni dan) ·
 3. `prompts/15-herodle-dvoboj.md` (dvoboj, TV).
 Nadgradnje: **`prompts/41-herodle-liki.md` (narejena:** 254 likov, pravilo `inMcu`, »Debi v MCU«, medij, prepoznavnost,
-različice razporeda, težavnost tedna) · čakajo `prompts/42-herodle-zbirka.md` (Herodex, vadba, statistika dneva, trgovina) · `prompts/43-herodle-skupine.md` (način Skupine).
+različice razporeda, težavnost tedna) · **`prompts/42-herodle-zbirka.md` (narejena:** Herodex, vadba, statistika dneva, teme in razkritja v trgovini) · čaka `prompts/43-herodle-skupine.md` (način Skupine).
 
 ## Zgradba
 
@@ -27,7 +27,12 @@ različice razporeda, težavnost tedna) · čakajo `prompts/42-herodle-zbirka.md
 | `modes/hintmode.js` | skupno ogrodje načinov z namigi (`createHintMode`) |
 | `modes/emoji.js`, `kostum.js`, `dosje.js` | načini 2. faze (le prikaz namigov + dosežki) |
 | `share.js` | deljenje, »POW!«, odštevalnik (vsi načini) |
-| `main.js` | zagon, zavihki načinov, statistika, nastavitve, pomoč, »Prijatelji danes«, dosežki, arhiv 📅, popolni dan, »Deli vse današnje« |
+| `main.js` | zagon, zavihki načinov, statistika, nastavitve, pomoč, »Prijatelji danes«, dosežki, arhiv 📅, popolni dan, »Deli vse današnje«, tema/razkritje iz trgovine |
+| `collection.js` | čista logika prompta 42: stopnje Herodexa, polnjenje iz zgodovine, filtri, mejniki, izbira lika vadbe, meja XP vadbe, agregati statistike dneva |
+| `herodex.js` | Herodex 📖: zbirka (lokalno + `herodle_collection`), mejniki, okno z mrežo in filtri |
+| `practice.js` | Vadba ♾️ (prek modulov načinov, `ctx.archive.practice`) |
+| `stats-day.js` | statistika dneva 📊 (RPC `herodle_day_stats` / lokalni profili) |
+| `themes.css` | teme igre in animacije razkritja (predmeti v trgovini) |
 
 Id-ji načinov (seed lestvice `datum:način`, statistika, Supabase): `klasika`, `klasika-mcu`, `klasika-dc`,
 `emoji`, `kostum`, `dosje` (`ALL_MODE_IDS` v `logic.js`). `?nacin=emoji` odpre način neposredno.
@@ -150,3 +155,43 @@ likov z `medium: 'netflix'`, tudi arhiv; seznam `herodle:<obseg>:netflix-solved`
 »Debi v MCU« zelen v prvem poskusu). **Dogodki:** `herodle:hard-day` (rešen dnevni način na težak dan),
 `herodle:mcu-day` (rešen Samo MCU). **Naloge** (`games.json`): `hard-day` (m, samo sob/ned, `from` 29. 11.) in
 `w-mcu-days-3` (w, od tedna 30. 11.) — polji `from`/`days` v `shared/quests.js` poskrbita, da se že objavljene naloge ne spremenijo.
+
+
+## Herodex 📖, vadba ♾️, statistika dneva 📊, trgovina (prompt 42)
+
+**Herodex** (ikona 📖): zbirka vseh likov iz `heroes.js`. Stopnje (`collection.js`): 👁️ viden (predan / izgubljen, ni odkrit) ·
+🥉 odkrit (uganjen kjer koli: dnevni način, arhiv, vadba) · 🥈 uganjen v dnevnem načinu · 🥇 v dnevnem načinu v največ 3 poskusih
+(Dosje: največ 2 namiga). Stopnja se nikoli ne zniža. Zbirka se ob vsakem zagonu in po vsaki uganki **dopolni iz shranjene
+zgodovine** (`store.historyEntries()`: ključi `g:` in `a:`, tudi sinhronizirani z druge naprave), zato je ob prvem zagonu že
+napolnjena; vadba (ki ni v zgodovini) se zabeleži z `herodex.record`. Neodkrit lik pokaže le »?« in univerzum; pri filtrih ekipa /
+medij / prepoznavnost se neodkriti štejejo le kot »+ N neodkritih«, iskanje jih ne najde, vrstni red je po hashu (ne po imenu).
+Klik na odkrit (ali viden) lik odpre kartico »Dosje razkrit« z vrstico »Uganjen: 14. 12. 2026, Klasika, 3 poskusi«.
+Mejniki 25 / 50 / 100 / 150 / vsi: kovanci 20 / 30 / 50 / 75 / 100 (`hub.awardCoins(…, 'herodle-herodex', 'herodex-<n>')`), +25 XP,
+dosežki `herodex-25`, `herodex-100`, `herodex-vsi`; nagrajeni mejniki v `herodex-ms` (nagrada le enkrat). `zlata-ekipa`: vsi liki
+ene ekipe (≥ 3) na 🥇. Dogodek za naloge `herodle:herodex-new` (times = število novih).
+Primerjava s prijatelji: RPC `herodle_herodex_counts()` (samo števila), offline lokalni profili v tem brskalniku.
+
+**Vadba** (ikona ♾️): naključna uganka, lokalno (`logic.compare` / `stepGuess` + `hints.js`), brez RPC-jev za lik. Izbira načina,
+bazena, prepoznavnosti in »Samo neodkriti iz Herodexa«. Uporabi module načinov po poti arhiva
+(`ctx.archive = { …, practice: true, onNext }`, shramba `store.practiceView()`): brez bonusa, deljenja, lestvice, niza, statistike
+in popolnega dne. Lik se ne ponovi v zadnjih 20 ugankah istega načina (`practice-recent`; če je ves izbor nedavno, pride najstarejši).
+XP 3 na rešeno, največ 30 na dan (`practice-xp`), `reportGame({ daily: false })`, dogodek `herodle:practice`, dosežek `vadba-10`
+(10 v enem dnevu). Mesto za način Skupine (prompt 43) je v izbiri načina pripravljeno (onemogočen gumb).
+
+**Statistika dneva**: v končni kartici dnevnega načina in v Statistiki: »Danes igralo 14 · uganilo 86 % · povprečje 4,3 poskusa ·
+bil si boljši od 64 %« + histogram (1 … 9, 10+). Online RPC `herodle_day_stats(p_mode, p_date)` iz `herodle_state` (ključ
+`g:<način>:<datum>`; isto pravilo kot `collection.dayStatsAgg`), za danes le igralcu, ki je dan končal (sicer `{ players, locked }`).
+Offline: isti agregat iz lokalnih profilov (`?igralec=`). Ob prikazu se zapiše »boljši od povprečja« (`day-cmp`, ko sta rešila ≥ 2):
+tedenski pregled v Statistiki in dosežek `nad-povprecjem` (7 dni zapored v Klasiki, kateri koli bazen). `niz-30`: 30 dni zapored
+rešen kateri koli dnevni način.
+
+**Trgovina** (`GAME_SLOTS.herodle = ['theme', 'reveal']`): teme Klasična (privzeta), Stripovski papir, Noir, Neon, Kozmos
+(animirano, miruje ob `prefers-reduced-motion`), Zlata doba (dosežek `herodex-100`); razkritja POW! (privzeto), Strela, Odtis žiga,
+Portal. `main.js` nastavi `body.hd-theme--<tema>` in `body[data-hd-reveal]` (tudi ob `hub.onProfile`). Teme **ne spreminjajo barv
+primerjave** (`--hd-g/y/r` in visok kontrast). Splošna kozmetika: naziv »Zbiratelj junakov« (`herodle:herodex-vsi`) in okvir
+»Mesec junakov« (`herodle:niz-30`).
+
+**Supabase** (`herodle.sql`, konec datoteke): tabela `herodle_collection (user_id, hero_id, tier 0–3, first_at, source, detail)` —
+RLS: vsak bere svoje vrstice, pisanje SAMO prek RPC `herodle_collect(p_items)` (`tier = greatest(…)`); `herodle_herodex_counts()`
+in `herodle_day_stats(p_mode, p_date)` (security definer v `private`, ovojnice v `public`). Vse »na časten način« — strežnik ne
+preverja, ali je bil lik res uganjen (kot pri lestvicah). Lokalni ključi: glava prompta 42 v `store.js`.

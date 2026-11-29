@@ -8,7 +8,7 @@ import { HEROES } from './heroes.js';
 import {
   ATTRS, POOLS, POOL_IDS, HINT_MODES, HINT_MODE_IDS, computeStats, pluralPoskus, poolLabel, compare, isHintMode, modeLabel,
   isPerfectDay, shareAllText, archiveDates, fmtDate, XP_PERFECT, XP_ARCHIVE, puzzleNumber,
-  dayLevel, levelText, weekday, LEVELS, DEBUT_ATTR,
+  dayLevel, levelText, weekday, LEVELS, DEBUT_ATTR, streaks, ALL_MODE_IDS,
 } from './logic.js';
 import * as daily from './daily.js';
 import * as store from './store.js';
@@ -21,6 +21,9 @@ import { token } from './search.js';
 import { enrichCards } from './bonus.js';
 import { shareOut, reduced } from './share.js';
 import { attemptsOf } from './modes/hintmode.js';
+import * as herodex from './herodex.js';
+import { createPractice } from './practice.js';
+import { renderDayStats, weekLine } from './stats-day.js';
 
 const GAME = 'herodle';
 const $ = s => document.querySelector(s);
@@ -48,6 +51,14 @@ export const ACH = [
   { key: 'vikend-junak', title: 'Vikend junak', icon: '🌶️', desc: 'Reši Klasiko v soboto ali nedeljo v največ 4 poskusih' },
   { key: 'netflix-veteran', title: 'Ulični junak', icon: '📺', desc: 'Reši 5 likov iz Netflixovih serij (kateri koli način ali arhiv)' },
   { key: 'mcu-kronist', title: 'Kronist MCU', icon: '🎬', desc: 'V Samo MCU ugani lik, pri katerem je bil »Debi v MCU« zelen že v prvem poskusu' },
+  // prompt 42
+  { key: 'herodex-25', title: 'Novinec', icon: '📖', desc: 'Odkrij 25 likov v Herodexu' },
+  { key: 'herodex-100', title: 'Zbiratelj', icon: '📚', desc: 'Odkrij 100 likov v Herodexu (odklene temo Zlata doba)' },
+  { key: 'herodex-vsi', title: 'Popolni Herodex', icon: '🏛️', desc: 'Odkrij vse like v Herodexu (odklene naziv Zbiratelj junakov)' },
+  { key: 'zlata-ekipa', title: 'Zlata ekipa', icon: '🥇', desc: 'Vse like ene ekipe imej v Herodexu na 🥇' },
+  { key: 'vadba-10', title: 'Trening', icon: '♾️', desc: 'Reši 10 ugank v vadbi v enem dnevu' },
+  { key: 'nad-povprecjem', title: 'Nad povprečjem', icon: '📈', desc: '7 dni zapored v Klasiki (kateri koli bazen) boljši od povprečja dneva' },
+  { key: 'niz-30', title: 'Mesec junakov', icon: '🦸', desc: '30 dni zapored rešen Herodle (kateri koli način; odklene okvir)' },
 ];
 const unlock = k => { const a = ACH.find(x => x.key === k); return a ? hub.unlock(k, { title: a.title, icon: a.icon }) : null; };
 
@@ -56,6 +67,8 @@ let date = null;
 let current = null;     // trenutni način
 let archive = null;     // { date, mode } ko je odprta arhivska uganka
 let friends = null;     // ui.leaderboard
+let practice = null;    // createPractice(…)
+let lastDaily = null;   // zadnji dnevni način (povratek iz arhiva / vadbe)
 
 /* ------------------------------------------------------------------ */
 
@@ -94,14 +107,16 @@ function nextMode(fromId) {
 function ctxFor() {
   return {
     hub, ui, util, daily, heroes: HEROES, byId, sound, store, date, unlock,
-    onChange: () => { renderTabs(); refreshSide(); },
+    onChange: () => { renderTabs(); refreshSide(); herodex.scan(); },
     openStats, showLegend, goMode, nextMode, shareAll, afterSolve, onSolved,
+    dayStats: (el, mode) => renderDayStats(el, { hub, store, mode, date, today: date, unlock }),
   };
 }
 
 function mountMode(m) {
   current?.unmount();
   current = m;
+  lastDaily = m;
   m.mount($('#modeRoot'), ctxFor());
   renderTabs();
   refreshSide();
@@ -131,7 +146,15 @@ async function onSolved({ mode, heroId, attempts, game, archive: arch = false })
     const w = weekday(date);
     if (POOL_IDS.includes(mode) && (w === 0 || w === 6) && attempts <= 4) await unlock('vikend-junak');
     if (mode === 'klasika-mcu' && game?.guesses?.[0]?.r?.debut === 'g') await unlock('mcu-kronist');
+    if (herodleStreak() >= 30) await unlock('niz-30');
   } catch (e) { console.warn('[herodle] onSolved', e); }
+}
+
+/** Zaporedni dnevi z vsaj enim rešenim dnevnim načinom (kateri koli način; dosežek niz-30). */
+function herodleStreak() {
+  const days = new Set(store.solvedDays());
+  for (const m of ALL_MODE_IDS) for (const [d, r] of Object.entries(store.statsDays(m))) if (r?.solved) days.add(d);
+  return streaks([...days].sort(), date).current;
 }
 
 /** Po vsaki rešeni dnevni uganki: ali je dosežen popolni dan? */
@@ -245,12 +268,18 @@ async function openArchivePuzzle(mode, d) {
     };
     c = { ...base, daily: local, archive: { date: d, mode, onFinish } };
   }
+  mountPuzzle(mod, c, `<div class="hd-archbar"><span>📅 <b>Arhiv · ${esc(fmtDate(d))}</b> · ${esc(modeLabel(mode))}${view.isDailyDone(mode, d) ? ' · samo pogled (rešeno kot dnevna uganka)' : ''}</span>
+    <button type="button" class="mg-btn mg-btn--small mg-btn--ghost" id="archBack">← Današnje uganke</button></div>`,
+  el => el.querySelector('#archBack').addEventListener('click', () => closeArchiveView(true)));
+}
+
+/** Odpri uganko zunaj dnevnih (arhiv, vadba) z modulom načina in pasico nad njo. */
+function mountPuzzle(mod, c, bannerHtml, bind) {
   current?.unmount();
   current = mod;
-  archive = { date: d, mode };
-  $('#archBanner').innerHTML = `<div class="hd-archbar"><span>📅 <b>Arhiv · ${esc(fmtDate(d))}</b> · ${esc(modeLabel(mode))}${view.isDailyDone(mode, d) ? ' · samo pogled (rešeno kot dnevna uganka)' : ''}</span>
-    <button type="button" class="mg-btn mg-btn--small mg-btn--ghost" id="archBack">← Današnje uganke</button></div>`;
-  $('#archBack').addEventListener('click', () => closeArchiveView(true));
+  archive = { date: c.date, mode: c.archive?.mode, practice: !!c.archive?.practice };
+  $('#archBanner').innerHTML = bannerHtml;
+  bind?.($('#archBanner'));
   mod.mount($('#modeRoot'), c);
   renderTabs();
   refreshSide();
@@ -260,7 +289,7 @@ async function openArchivePuzzle(mode, d) {
 function closeArchiveView(remount) {
   archive = null;
   $('#archBanner').innerHTML = '';
-  if (remount) mountMode(current || klasika);
+  if (remount) mountMode(lastDaily || klasika);
 }
 
 /** Konec arhivske uganke: XP 5 (rešeno), naloge (daily: false), Arhivar. NE lestvica, niz, statistika. */
@@ -371,7 +400,10 @@ async function openStats(pool = current?.currentPool?.() || 'klasika') {
         <span>${i === 9 ? '10+' : i + 1}</span><i style="width:${Math.max(6, Math.round(100 * n / max))}%"><b>${n}</b></i></div>`).join('')}</div>
       <h3 class="hd-sub">Povprečje poskusov po težavnosti</h3>
       <div class="hd-nums hd-nums--3">${[1, 2, 3].map(l => `<div><b>${s.byLevel[l].avg ?? '—'}</b><span>${LEVELS[l].chili} ${LEVELS[l].label}${s.byLevel[l].n ? ` · ${s.byLevel[l].n}×` : ''}</span></div>`).join('')}</div>
-      <p class="mg-small mg-muted">Popolnih dni: <b>${store.perfectDays().length}</b> · rešenih v arhivu: <b>${store.archiveSolved().length}</b> · likov iz Netflixa: <b>${store.netflixSolved().length}</b></p>`;
+      <h3 class="hd-sub">Danes vsi igralci</h3><div class="hd-ds hd-stats__day"></div>
+      ${weekLine(store, date) ? `<p class="mg-small">📈 ${weekLine(store, date)}</p>` : ''}
+      <p class="mg-small mg-muted">Popolnih dni: <b>${store.perfectDays().length}</b> · rešenih v arhivu: <b>${store.archiveSolved().length}</b> · likov iz Netflixa: <b>${store.netflixSolved().length}</b> · 📖 Herodex: <b>${herodex.summary().found}/${herodex.summary().total}</b></p>`;
+    renderDayStats(el.querySelector('.hd-stats__day'), { hub, store, mode: active, date, today: date, unlock });
     el.querySelectorAll('.hd-stats__tabs .mg-tab').forEach(b => b.addEventListener('click', () => { active = b.dataset.p; draw(el); }));
   };
   const mine = new Set((await hub.getAchievements().catch(() => [])).map(a => a.key));
@@ -446,6 +478,8 @@ function helpHtml() {
       <li><b>🗂️ Dosje</b> — 6 tajnih namigov od splošnega do konkretnega. Po 6 napačnih se dosje zapre.</li>
     </ul>
     <p>Reši vse štiri isti dan za <b>🏆 popolni dan</b>. V <b>📅 arhivu</b> lahko odigraš zamujene dni zadnjega meseca (za XP in naloge, ne za niz).</p>
+    <p><b>📖 Herodex</b> je tvoja zbirka vseh junakov: lik odkriješ, ko ga uganeš kjer koli (🥉), v dnevnem načinu dobi 🥈, v največ 3 poskusih 🥇.
+    V <b>♾️ vadbi</b> ugibaš neomejeno naključnih likov — tudi samo tiste, ki ti v zbirki še manjkajo.</p>
     <p class="mg-small mg-muted">Neuradna fan igra, ni povezana z Marvel ali DC.</p></div>`;
 }
 const openHelp = () => ui.modal({ title: 'Kako se igra', wide: true, html: helpHtml(), actions: [{ label: 'Gremo!', value: true, kind: 'primary' }] });
@@ -468,10 +502,20 @@ function watchCloud() {
     if (document.visibilityState === 'hidden') { store.flush(); return; }
     let changed = [];
     try { changed = await store.pull(); } catch { return; }
+    herodex.pull().then(() => herodex.scan({ silent: true })).catch(() => {});
     if (!changed.some(k => /^g:/.test(k) && k.endsWith(':' + date))) return;
     if (archive || !current) { renderTabs(); refreshSide(); return; }
     mountMode(current);
   });
+}
+
+/** Tema igre in animacija razkritja iz trgovine (predmeta herodle.theme / herodle.reveal; samo videz). */
+const THEMES = ['klasika', 'strip', 'noir', 'neon', 'zlata', 'kozmos'];
+function applyCosmetics() {
+  const th = hub.gameItem('herodle', 'theme')?.value?.theme;
+  const t = THEMES.includes(th) ? th : 'klasika';
+  for (const x of THEMES) document.body.classList.toggle('hd-theme--' + x, x === t);
+  document.body.dataset.hdReveal = hub.gameItem('herodle', 'reveal')?.value?.reveal || 'pow';
 }
 
 /** Kartice »Dosje razkrit« dobijo paleto in dejstva (hints.js se naloži šele takrat). */
@@ -493,9 +537,18 @@ async function main() {
     watchCloud();
   }
   date = daily.today();
+  applyCosmetics();
+  hub.onProfile?.(applyCosmetics);
+  await herodex.init({ hub, ui, store, heroes: HEROES, byId, unlock });
+  practice = createPractice({
+    hub, ui, store, heroes: HEROES, byId, herodex, unlock, modes: MODES, klasika,
+    today: () => date, ctxFor, mountPuzzle, exit: () => closeArchiveView(true),
+  });
   if (daily.isSimulated()) $('#simBanner').innerHTML = `<div class="hd-sim">🧪 Simuliran datum: <b>${esc(date)}</b> (offline, ?date=)</div>`;
   applySettings();
   $('#btnArchive').addEventListener('click', openArchive);
+  $('#btnHerodex').addEventListener('click', () => herodex.open());
+  $('#btnPractice').addEventListener('click', () => practice.openSetup());
   $('#btnStats').addEventListener('click', () => openStats());
   $('#btnSettings').addEventListener('click', openSettings);
   $('#btnHelp').addEventListener('click', openHelp);

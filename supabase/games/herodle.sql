@@ -9,6 +9,7 @@
 --  herodle_giveups         predaje (vsak bere in piše le svoje)
 --  herodle_hints           namigi za Emoji/Kostum/Dosje (2. faza); za anon/authenticated NI berljiva
 --  herodle_progress        napačni poskusi v načinih z namigi (vsak bere svoje, piše SAMO RPC)
+--  herodle_collection      Herodex (prompt 42): zbirka likov, piše SAMO RPC herodle_collect (glej konec datoteke)
 --
 --  RPC (security definer v private, security invoker ovojnice v public):
 --    herodle_check(p_mode, p_date, p_hero_id)        → { solved, result } (id lika le, ko je rešen);
@@ -439,3 +440,163 @@ grant execute on function public.herodle_compare(text, text, boolean) to authent
 
 -- ---------------------------------------------------------------- razpored 400 dni naprej (če liki že obstajajo)
 select private.herodle_fill(private.herodle_today(), 400) where exists (select 1 from public.herodle_heroes);
+
+-- =====================================================================
+--  PROMPT 42 — Herodex (zbirka likov) in statistika dneva
+--
+--  herodle_collection      zbirka: lik → stopnja (0 viden · 1 🥉 odkrit · 2 🥈 dnevni način · 3 🥇 v ≤ 3 poskusih);
+--                          vsak bere SAMO svoje vrstice, piše SAMO RPC herodle_collect (stopnja se lahko le zviša).
+--                          »Na časten način« kot lestvice: strežnik ne preverja, ali je bil lik res uganjen.
+--  RPC:
+--    herodle_collect(p_items jsonb)      [{h, t, at, src, d, m, n}, …] (≤ 400) → število spremenjenih vrstic
+--    herodle_herodex_counts()            [{user_id, n}] — samo ŠTEVILA odkritih (do 50 igralcev), ne seznam likov
+--    herodle_day_stats(p_mode, p_date)   agregati dneva iz herodle_state (igralci, rešenih, povprečje, porazdelitev);
+--                                        za DANES le igralcu, ki je dan že končal (sicer samo število igralcev)
+-- =====================================================================
+create table if not exists public.herodle_collection (
+  user_id     uuid not null references public.profiles(id) on delete cascade,
+  hero_id     text not null references public.herodle_heroes(id) on delete cascade,
+  tier        smallint not null default 0 check (tier between 0 and 3),
+  first_at    date not null default ((now() at time zone 'Europe/Ljubljana')::date),
+  source      text not null default 'dan' check (source in ('dan', 'arhiv', 'vadba', 'dvoboj')),
+  detail      jsonb not null default '{}'::jsonb check (pg_column_size(detail) < 400),
+  updated_at  timestamptz not null default now(),
+  primary key (user_id, hero_id)
+);
+create index if not exists herodle_collection_hero on public.herodle_collection (hero_id);
+alter table public.herodle_collection enable row level security;
+drop policy if exists herodle_collection_select on public.herodle_collection;
+create policy herodle_collection_select on public.herodle_collection for select to authenticated using (user_id = (select auth.uid()));
+revoke all on table public.herodle_collection from public, anon, authenticated;
+grant select on table public.herodle_collection to authenticated;   -- pisanje samo prek herodle_collect
+
+-- statistika dneva bere herodle_state po ključu (g:<način>:<datum>) za vse igralce
+create index if not exists herodle_state_key on public.herodle_state (key);
+
+-- ---------------------------------------------------------------- RPC: zapis v zbirko
+create or replace function private.herodle_collect(p_items jsonb)
+returns int language plpgsql security definer set search_path = '' as $$
+declare
+  uid    uuid := auth.uid();
+  today  date := private.herodle_today();
+  n      int;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  perform 1 from public.profiles p where p.id = uid;
+  if not found then raise exception 'no_profile'; end if;
+  if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) > 400 then raise exception 'invalid'; end if;
+  with raw as (
+    select x ->> 'h' as hero_id,
+      case when jsonb_typeof(x -> 't') = 'number' then greatest(0, least(3, (x ->> 't')::numeric::int)) else 0 end as tier,
+      case when (x ->> 'at') ~ '^\d{4}-\d{2}-\d{2}$' then least(today, (x ->> 'at')::date) else today end as first_at,
+      case when (x ->> 'src') in ('dan', 'arhiv', 'vadba', 'dvoboj') then x ->> 'src' else 'dan' end as source,
+      jsonb_strip_nulls(jsonb_build_object(
+        'd', case when (x ->> 'd') ~ '^\d{4}-\d{2}-\d{2}$' then x -> 'd' end,
+        'm', case when (x ->> 'm') ~ '^[a-z-]{1,20}$' then x -> 'm' end,
+        'n', case when jsonb_typeof(x -> 'n') = 'number' and (x ->> 'n')::numeric between 0 and 999 then x -> 'n' end)) as detail
+    from jsonb_array_elements(p_items) x
+    where jsonb_typeof(x) = 'object'
+  ), src as (
+    select distinct on (r.hero_id) r.* from raw r
+    where exists (select 1 from public.herodle_heroes h where h.id = r.hero_id)
+    order by r.hero_id, r.tier desc, r.first_at
+  )
+  insert into public.herodle_collection as c (user_id, hero_id, tier, first_at, source, detail)
+  select uid, s.hero_id, s.tier, s.first_at, s.source, s.detail from src s
+  on conflict (user_id, hero_id) do update set
+    tier = greatest(c.tier, excluded.tier),
+    first_at = least(c.first_at, excluded.first_at),
+    source = case when excluded.tier > c.tier then excluded.source else c.source end,
+    detail = case when excluded.tier > c.tier then excluded.detail else c.detail end,
+    updated_at = now()
+  where excluded.tier > c.tier or excluded.first_at < c.first_at;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function private.herodle_collect(jsonb) from public, anon;
+grant execute on function private.herodle_collect(jsonb) to authenticated;
+
+create or replace function public.herodle_collect(p_items jsonb)
+returns int language sql security invoker set search_path = '' as $$
+  select private.herodle_collect(p_items);
+$$;
+revoke all on function public.herodle_collect(jsonb) from public, anon;
+grant execute on function public.herodle_collect(jsonb) to authenticated;
+
+-- ---------------------------------------------------------------- RPC: števila odkritih (primerjava s prijatelji)
+create or replace function private.herodle_herodex_counts()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'not_authenticated'; end if;
+  return (select coalesce(jsonb_agg(jsonb_build_object('user_id', t.user_id, 'n', t.n) order by t.n desc), '[]'::jsonb)
+    from (select c.user_id, count(*)::int as n from public.herodle_collection c
+          where c.tier >= 1 group by c.user_id order by n desc limit 50) t);
+end $$;
+revoke all on function private.herodle_herodex_counts() from public, anon;
+grant execute on function private.herodle_herodex_counts() to authenticated;
+
+create or replace function public.herodle_herodex_counts()
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  select private.herodle_herodex_counts();
+$$;
+revoke all on function public.herodle_herodex_counts() from public, anon;
+grant execute on function public.herodle_herodex_counts() to authenticated;
+
+-- ---------------------------------------------------------------- RPC: statistika dneva (samo agregati)
+-- Isto pravilo kot dayStatsAgg v games/herodle/collection.js: igralec = začel ali končal; poskusi:
+-- Klasika = število vrstic, načini z namigi = napačni + 1 (rešeno); porazdelitev 1 … 9, 10+ (le rešeni).
+create or replace function private.herodle_day_stats(p_mode text, p_date date)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  uid     uuid := auth.uid();
+  today   date := private.herodle_today();
+  v_key   text;
+  mine    jsonb;
+  res     jsonb;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  if p_mode not in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje') then raise exception 'invalid_mode'; end if;
+  if p_date is null or p_date > today or p_date < date '2026-11-22' then raise exception 'invalid_date'; end if;
+  v_key := 'g:' || p_mode || ':' || to_char(p_date, 'YYYY-MM-DD');
+  with g as (
+    select coalesce(s.value -> 'solved' = 'true'::jsonb, false) as solved,
+      coalesce(s.value -> 'gaveUp' = 'true'::jsonb, false) as gave,
+      coalesce(s.value -> 'lost' = 'true'::jsonb, false) as lost,
+      case when jsonb_typeof(s.value -> 'guesses') = 'array' then jsonb_array_length(s.value -> 'guesses') else 0 end as ng,
+      case when jsonb_typeof(s.value -> 'wrong') = 'number' then greatest(0, least(1000, (s.value ->> 'wrong')::numeric::int)) else 0 end as w
+    from public.herodle_state s where s.key = v_key and jsonb_typeof(s.value) = 'object'
+  ), a as (
+    select g.*, (g.solved or g.gave or g.lost) as fin,
+      case when p_mode in ('emoji', 'kostum', 'dosje') then g.w + case when g.solved and not g.gave then 1 else 0 end else g.ng end as n
+    from g
+  ), p as (
+    select a.*, (a.fin and a.solved and not a.gave and a.n >= 1) as ok from a where a.fin or a.n > 0 or a.ng > 0
+  )
+  select jsonb_build_object(
+    'players', count(*)::int,
+    'finished', count(*) filter (where p.fin)::int,
+    'solved', count(*) filter (where p.ok)::int,
+    'pct', case when count(*) filter (where p.fin) > 0
+      then round(100.0 * count(*) filter (where p.ok) / count(*) filter (where p.fin))::int end,
+    'avg', round(avg(p.n) filter (where p.ok)::numeric, 1),
+    'hist', (select jsonb_agg(coalesce((select count(*) from p q where q.ok and least(10, greatest(1, q.n)) = b), 0)::int order by b)
+             from generate_series(1, 10) b)
+  ) into res from p;
+  if p_date = today then
+    select s.value into mine from public.herodle_state s where s.user_id = uid and s.key = v_key;
+    if mine is null or not (coalesce(mine -> 'solved' = 'true'::jsonb, false) or coalesce(mine -> 'gaveUp' = 'true'::jsonb, false)
+        or coalesce(mine -> 'lost' = 'true'::jsonb, false)) then
+      return jsonb_build_object('players', res -> 'players', 'locked', true);
+    end if;
+  end if;
+  return res;
+end $$;
+revoke all on function private.herodle_day_stats(text, date) from public, anon;
+grant execute on function private.herodle_day_stats(text, date) to authenticated;
+
+create or replace function public.herodle_day_stats(p_mode text, p_date date)
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  select private.herodle_day_stats(p_mode, p_date);
+$$;
+revoke all on function public.herodle_day_stats(text, date) from public, anon;
+grant execute on function public.herodle_day_stats(text, date) to authenticated;

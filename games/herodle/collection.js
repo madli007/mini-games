@@ -1,0 +1,367 @@
+/* =====================================================================
+   HERODLE — čista logika zbirke (Herodex), vadbe in statistike dneva
+   (prompt 42). Brez DOM-a in brez shrambe; testi v tests/herodle4.js.
+
+   Vnos zbirke (po id-ju lika):
+     { t, at, d, m, n, src }
+     t    stopnja: 0 viden (predan/izgubljen) · 1 🥉 odkrit · 2 🥈 uganjen v dnevnem načinu
+          · 3 🥇 uganjen v dnevnem načinu v največ 3 poskusih (Dosje: največ 2 namiga)
+     at   datum prvega vnosa (YYYY-MM-DD)
+     d, m, n, src   dogodek, ki je dal trenutno stopnjo: datum, način, poskusi, vir ('dan' | 'arhiv' | 'vadba')
+   ===================================================================== */
+import { POOL_IDS, HINT_MODE_IDS, TEAMS, MEDIUM_LABEL, inPool, addDays, weekday, isHintMode, modeLabel } from './logic.js';
+
+export const TIER = { SEEN: 0, BRONZE: 1, SILVER: 2, GOLD: 3 };
+export const TIER_ICON = { 0: '👁️', 1: '🥉', 2: '🥈', 3: '🥇' };
+export const TIER_LABEL = { 0: 'viden', 1: 'odkrit', 2: 'uganjen v dnevnem načinu', 3: 'uganjen v dnevnem načinu v največ 3 poskusih' };
+export const SOURCES = ['dan', 'arhiv', 'vadba', 'dvoboj'];
+export const SOURCE_LABEL = { dan: 'dnevna uganka', arhiv: 'arhiv', vadba: 'vadba', dvoboj: 'dvoboj' };
+
+/** Največ poskusov za 🥇 (Dosje: namigov = poskusov). */
+export const goldLimit = mode => (mode === 'dosje' ? 2 : 3);
+
+/** Poskusi v shranjenem stanju dneva (Klasika: vrstice; načini z namigi: napačni + pravilni). */
+export function gameAttempts(mode, g) {
+  if (!g) return 0;
+  if (isHintMode(mode)) return (g.wrong | 0) + (g.solved && !g.gaveUp ? 1 : 0);
+  return Array.isArray(g.guesses) ? g.guesses.length : 0;
+}
+
+/** Stopnja za rešen dnevni način. */
+export const dailyTier = (mode, attempts) => (attempts >= 1 && attempts <= goldLimit(mode) ? TIER.GOLD : TIER.SILVER);
+
+const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+
+/** Ali je vnos boljši od drugega (višja stopnja; pri enaki prej dosežena). */
+function better(a, b) {
+  if (a.t !== b.t) return a.t > b.t;
+  return (a.d || '9999') < (b.d || '9999');
+}
+
+/**
+ * Združi dva vnosa istega lika (čisto): stopnja = največja, at = najzgodnejši, podrobnosti od boljšega.
+ * @returns {object|null}
+ */
+export function mergeEntry(a, b) {
+  if (!a) return b ? { ...b } : null;
+  if (!b) return { ...a };
+  const top = better(b, a) ? b : a;
+  const ats = [a.at, b.at].filter(isDate).sort();
+  return { ...top, at: ats[0] || top.at || top.d || null };
+}
+
+/** Združi dve zbirki (unija; vnos po vnosu mergeEntry). */
+export function mergeCollections(a = {}, b = {}) {
+  const out = { ...a };
+  for (const [id, e] of Object.entries(b || {})) out[id] = mergeEntry(out[id], e);
+  return out;
+}
+
+/**
+ * Dodaj dogodek v zbirko (čisto). ev: { t, d, m, n, src }
+ * @returns {{coll:object, change:'new'|'up'|'seen'|null, entry:object}}
+ *   new = prvič odkrit (t ≥ 1, prej ni bil odkrit), up = višja stopnja, seen = prvič viden
+ */
+export function applyEvent(coll, heroId, ev) {
+  const prev = coll[heroId] || null;
+  const e = { t: ev.t | 0, at: ev.d || null, d: ev.d || null, m: ev.m || null, n: ev.n ?? null, src: ev.src || null };
+  const next = mergeEntry(prev, e);
+  let change = null;
+  if (!prev) change = next.t >= TIER.BRONZE ? 'new' : 'seen';
+  else if (next.t > prev.t) change = prev.t < TIER.BRONZE ? 'new' : 'up';
+  if (!change && JSON.stringify(prev) === JSON.stringify(next)) return { coll, change: null, entry: prev };
+  return { coll: { ...coll, [heroId]: next }, change, entry: next };
+}
+
+/**
+ * Dogodki iz shranjene zgodovine (stanja dni in arhiva iz store.js).
+ * @param {{kind:'g'|'a', mode:string, date:string, game:any}[]} entries
+ * @param {Set<string>|null} known veljavni id-ji likov (neznani se preskočijo)
+ * @returns {{heroId:string, ev:{t,d,m,n,src}}[]}
+ */
+export function historyEvents(entries, known = null) {
+  const out = [];
+  for (const { kind, mode, date, game: g } of entries || []) {
+    if (!g || !g.heroId || !isDate(date)) continue;
+    if (!POOL_IDS.includes(mode) && !HINT_MODE_IDS.includes(mode)) continue;
+    if (known && !known.has(g.heroId)) continue;
+    const n = gameAttempts(mode, g);
+    const src = kind === 'a' ? 'arhiv' : 'dan';
+    if (g.solved && !g.gaveUp) {
+      out.push({ heroId: g.heroId, ev: { t: kind === 'a' ? TIER.BRONZE : dailyTier(mode, n), d: date, m: mode, n, src } });
+    } else if (g.gaveUp || g.lost) {
+      out.push({ heroId: g.heroId, ev: { t: TIER.SEEN, d: date, m: mode, n, src } });
+    }
+  }
+  return out;
+}
+
+/** Zbirka iz zgodovine (polnjenje ob prvem zagonu). */
+export function collectionFromHistory(entries, known = null) {
+  let coll = {};
+  for (const { heroId, ev } of historyEvents(entries, known)) coll = applyEvent(coll, heroId, ev).coll;
+  return coll;
+}
+
+export const isFound = e => !!e && e.t >= TIER.BRONZE;
+export const foundCount = coll => Object.values(coll || {}).filter(isFound).length;
+
+/**
+ * Napredek zbirke.
+ * @returns {{total, found, pct, gold, byUniverse:{[u]:{n,of}}, byTeam:{team,n,of}[]}}
+ */
+export function collectionStats(coll, heroes) {
+  const byUniverse = {};
+  const teams = new Map(TEAMS.map(t => [t, { team: t, n: 0, of: 0 }]));
+  let found = 0, gold = 0;
+  for (const h of heroes) {
+    const e = coll[h.id];
+    const f = isFound(e);
+    if (f) found++;
+    if (e?.t === TIER.GOLD) gold++;
+    const u = (byUniverse[h.universe] ||= { n: 0, of: 0 });
+    u.of++; if (f) u.n++;
+    for (const t of h.teams) {
+      const x = teams.get(t);
+      if (!x) continue;
+      x.of++; if (f) x.n++;
+    }
+  }
+  return {
+    total: heroes.length, found, gold,
+    pct: heroes.length ? Math.floor(100 * found / heroes.length) : 0,
+    byUniverse,
+    byTeam: [...teams.values()].filter(x => x.of > 0).sort((a, b) => b.of - a.of || (a.team < b.team ? -1 : 1)),
+  };
+}
+
+/** Mejniki zbirke: ključ, prag (null = vsi), kovanci, dosežek. */
+export const MILESTONES = [
+  { key: '25', at: 25, coins: 20, ach: 'herodex-25' },
+  { key: '50', at: 50, coins: 30, ach: null },
+  { key: '100', at: 100, coins: 50, ach: 'herodex-100' },
+  { key: '150', at: 150, coins: 75, ach: null },
+  { key: 'vsi', at: null, coins: 100, ach: 'herodex-vsi' },
+];
+export const XP_MILESTONE = 25;
+export const milestoneAt = (m, total) => m.at ?? total;
+
+/** Doseženi mejniki, ki še niso bili nagrajeni. */
+export function newMilestones(found, total, done = []) {
+  const d = new Set(done);
+  return MILESTONES.filter(m => !d.has(m.key) && found >= milestoneAt(m, total) && total > 0);
+}
+
+/** Ekipe (vsaj 3 liki), v katerih so vsi liki na 🥇. */
+export function goldTeams(coll, heroes, min = 3) {
+  const out = [];
+  for (const t of TEAMS) {
+    const members = heroes.filter(h => h.teams.includes(t));
+    if (members.length >= min && members.every(h => coll[h.id]?.t === TIER.GOLD)) out.push(t);
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ filtri Herodexa */
+
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/** Stabilen hash (za vrstni red neodkritih — ne izda imena). */
+const hash = s => { let x = 2166136261; for (const c of s) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619); } return x >>> 0; };
+
+export const MEDIUM_FILTERS = [
+  { id: 'film', label: 'MCU · film' },
+  { id: 'disney+', label: 'MCU · Disney+' },
+  { id: 'netflix', label: 'MCU · Netflix' },
+  { id: 'none', label: 'ni v MCU' },
+];
+
+/**
+ * Filtri Herodexa. Neodkriti liki (brez vnosa) izdajo samo univerzum:
+ * pri filtrih ekipa / medij / prepoznavnost / iskanje se ne pokažejo kot kartice, ampak le kot število `hidden`
+ * (pri iskanju niti to ne, da ime ne uide).
+ * @param {object[]} heroes
+ * @param {object} coll
+ * @param {{q?:string, universe?:string, team?:string, medium?:string, fame?:number|string, stage?:'all'|'found'|'missing'}} f
+ * @returns {{cards:{hero:object, entry:object|null, known:boolean}[], hidden:number}}
+ */
+export function filterHerodex(heroes, coll, f = {}) {
+  const q = norm(f.q);
+  const fame = +f.fame || 0;
+  const leaky = !!(f.team || f.medium || fame);
+  const cards = [];
+  let hidden = 0;
+  for (const h of heroes) {
+    const e = coll[h.id] || null;
+    const known = !!e;   // viden ali odkrit → ime in podatki so znani
+    if (f.universe && h.universe !== f.universe) continue;
+    if (f.stage === 'found' && !isFound(e)) continue;
+    if (f.stage === 'missing' && isFound(e)) continue;
+    if (!known) {
+      if (q) continue;
+      if (leaky) {
+        const ok = (!f.team || h.teams.includes(f.team)) && (!f.medium || (f.medium === 'none' ? !h.medium : h.medium === f.medium)) && (!fame || h.fame === fame);
+        if (ok) hidden++;
+        continue;
+      }
+      cards.push({ hero: h, entry: null, known });
+      continue;
+    }
+    if (f.team && !h.teams.includes(f.team)) continue;
+    if (f.medium && (f.medium === 'none' ? h.medium : h.medium !== f.medium)) continue;
+    if (fame && h.fame !== fame) continue;
+    if (q && ![h.name, h.alterEgo, ...(h.aliases || [])].some(s => norm(s).includes(q))) continue;
+    cards.push({ hero: h, entry: e, known });
+  }
+  const rank = c => (isFound(c.entry) ? 0 : c.known ? 1 : 2);
+  cards.sort((a, b) => rank(a) - rank(b)
+    || (rank(a) === 2 ? hash(a.hero.id) - hash(b.hero.id) : a.hero.name.localeCompare(b.hero.name, 'sl')));
+  return { cards, hidden };
+}
+
+const fmtD = d => { const [y, m, x] = d.split('-').map(Number); return `${x}. ${m}. ${y}`; };
+const plural = n => (n % 100 === 1 ? 'poskus' : n % 100 === 2 ? 'poskusa' : n % 100 === 3 || n % 100 === 4 ? 'poskusi' : 'poskusov');
+const sourceMode = m => (m && (POOL_IDS.includes(m) || HINT_MODE_IDS.includes(m)) ? (isHintMode(m) ? modeLabel(m) : m === 'klasika' ? 'Klasika' : modeLabel(m)) : null);
+
+/** Vrstica »Uganjen: 14. 12. 2026, Klasika, 3 poskusi« (ali »Viden: …«). */
+export function entryLine(e) {
+  if (!e) return '';
+  const parts = [];
+  if (isDate(e.d)) parts.push(fmtD(e.d));
+  const ml = sourceMode(e.m);
+  if (ml) parts.push(ml);
+  if (e.src && e.src !== 'dan') parts.push(SOURCE_LABEL[e.src] || e.src);
+  if (e.n) parts.push(`${e.n} ${plural(e.n)}`);
+  return `${isFound(e) ? 'Uganjen' : 'Viden (predano)'}: ${parts.join(', ')}`;
+}
+
+export const mediumLabel = m => (m ? MEDIUM_LABEL[m] : 'ni v MCU');
+
+/* ------------------------------------------------------------------ vadba */
+
+export const PRACTICE_MODES = ['klasika', 'emoji', 'kostum', 'dosje'];
+export const PRACTICE_POOLS = ['klasika', 'klasika-mcu', 'klasika-dc'];
+export const PRACTICE_RECENT = 20;
+export const XP_PRACTICE = 3;
+export const XP_PRACTICE_DAY = 30;
+
+/**
+ * Kandidati za uganko v vadbi.
+ * @param {object[]} heroes
+ * @param {{mode:string, pool?:string, fame?:number, onlyNew?:boolean, coll?:object, recent?:string[]}} o
+ * @returns {{list:object[], relaxed:boolean}} relaxed = vsi kandidati so bili med zadnjimi 20 (ponovitev je neizogibna)
+ */
+export function practiceCandidates(heroes, { pool = 'klasika', fame = 0, onlyNew = false, coll = {}, recent = [] } = {}) {
+  const base = heroes.filter(h => inPool(PRACTICE_POOLS.includes(pool) ? pool : 'klasika', h)
+    && (!+fame || h.fame === +fame)
+    && (!onlyNew || !isFound(coll[h.id])));
+  const r = new Set((recent || []).slice(-PRACTICE_RECENT));
+  const fresh = base.filter(h => !r.has(h.id));
+  if (fresh.length || !base.length) return { list: fresh, relaxed: false };
+  // vse je bilo nedavno: vzemi najstarejšega iz zgodovine
+  const order = (recent || []).slice(-PRACTICE_RECENT);
+  const oldest = order.find(id => base.some(h => h.id === id));
+  return { list: base.filter(h => h.id === oldest), relaxed: true };
+}
+
+/** Izberi lik vadbe (rand: 0 ≤ x < 1). */
+export function pickPractice(list, rand = Math.random) {
+  return list.length ? list[Math.floor(rand() * list.length) % list.length] : null;
+}
+
+/** Dodaj lik v zgodovino zadnjih ugank načina (največ 20). */
+export function pushRecent(recent = {}, mode, heroId) {
+  const l = (recent[mode] || []).filter(x => x !== heroId);
+  l.push(heroId);
+  return { ...recent, [mode]: l.slice(-PRACTICE_RECENT) };
+}
+
+/**
+ * XP za rešeno uganko v vadbi z dnevno mejo.
+ * @param {{day?:string, xp?:number, solved?:number}} st števec iz store.js
+ * @returns {{grant:number, state:{day:string, xp:number, solved:number}}}
+ */
+export function practiceXp(st, today) {
+  const cur = st && st.day === today ? st : { day: today, xp: 0, solved: 0 };
+  const grant = Math.max(0, Math.min(XP_PRACTICE, XP_PRACTICE_DAY - (cur.xp | 0)));
+  return { grant, state: { day: today, xp: (cur.xp | 0) + grant, solved: (cur.solved | 0) + 1 } };
+}
+
+/** Združi števca vadbe z dveh naprav (isti dan: največji; sicer novejši dan). */
+export function mergePracticeCounter(a, b) {
+  if (!a) return b; if (!b) return a;
+  if (a.day !== b.day) return a.day > b.day ? a : b;
+  return { day: a.day, xp: Math.max(a.xp | 0, b.xp | 0), solved: Math.max(a.solved | 0, b.solved | 0) };
+}
+
+/* ------------------------------------------------------------------ statistika dneva */
+
+export const DAY_BUCKETS = 10;   // 1 … 9, 10+
+export const bucketOf = n => Math.min(DAY_BUCKETS, Math.max(1, n | 0)) - 1;
+const finishedGame = g => !!(g && (g.solved || g.gaveUp || g.lost));
+
+/**
+ * Agregati dneva (isto pravilo kot private.herodle_day_stats v SQL).
+ * @param {string} mode
+ * @param {object[]} games stanja dneva vseh igralcev (iz herodle_state ali lokalnih profilov)
+ * @returns {{players:number, finished:number, solved:number, pct:number|null, avg:number|null, hist:number[]}}
+ */
+export function dayStatsAgg(mode, games) {
+  let players = 0, finished = 0, solved = 0, sum = 0;
+  const hist = Array(DAY_BUCKETS).fill(0);
+  for (const g of games || []) {
+    if (!g || typeof g !== 'object') continue;
+    const n = gameAttempts(mode, g);
+    const fin = finishedGame(g);
+    if (!fin && n === 0 && !(Array.isArray(g.guesses) && g.guesses.length)) continue;
+    players++;
+    if (!fin) continue;
+    finished++;
+    if (g.solved && !g.gaveUp && n >= 1) { solved++; sum += n; hist[bucketOf(n)]++; }
+  }
+  return {
+    players, finished, solved,
+    pct: finished ? Math.round(100 * solved / finished) : null,
+    avg: solved ? Math.round(10 * sum / solved) / 10 : null,
+    hist,
+  };
+}
+
+/**
+ * Odstotek drugih igralcev (ki so dan končali), od katerih si bil boljši.
+ * Boljši = rešil v manj poskusih ali rešil, ko oni niso. Sebe ne šteje.
+ * @param {{finished:number, solved:number, hist:number[]}} s
+ * @param {{solved:boolean, attempts:number}} mine
+ * @returns {number|null}
+ */
+export function betterThan(s, mine) {
+  if (!s || !mine) return null;
+  const others = s.finished - 1;
+  if (others <= 0) return null;
+  if (!mine.solved) return 0;
+  const b = bucketOf(mine.attempts);
+  const slower = s.hist.slice(b + 1).reduce((a, x) => a + x, 0);
+  const unsolved = s.finished - s.solved;
+  return Math.round(100 * Math.max(0, Math.min(others, slower + unsolved)) / others);
+}
+
+/** Boljši od povprečja dneva: rešeno v manj poskusih od povprečja rešenih. */
+export const beatsAverage = (s, mine) => !!(s && mine && mine.solved && s.avg != null && s.solved >= 2 && mine.attempts < s.avg);
+
+/** Zaporedni dnevi do `today` (vključno), ko si bil v Klasiki (kateri koli bazen) boljši od povprečja. */
+export function beatStreak(cmp, today, modes = POOL_IDS) {
+  let n = 0, d = today;
+  while (modes.some(m => cmp?.[`${m}:${d}`] === true)) { n++; d = addDays(d, -1); }
+  return n;
+}
+
+/** Ponedeljek tedna (YYYY-MM-DD). */
+export const weekStart = date => addDays(date, -((weekday(date) + 6) % 7));
+
+/** Kolikokrat v tem tednu (pon–ned) si bil boljši od povprečja (vsi načini). */
+export function weekBeats(cmp, today) {
+  const from = weekStart(today), to = addDays(from, 6);
+  return Object.entries(cmp || {}).filter(([k, v]) => {
+    const d = k.slice(k.lastIndexOf(':') + 1);
+    return v === true && d >= from && d <= to;
+  }).length;
+}

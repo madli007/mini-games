@@ -1,0 +1,130 @@
+/* =====================================================================
+   HERODLE — teme igre in animacije razkritja (prompt 42, predmeti v trgovini »Za igre«)
+   body.hd-theme--<tema> (main.js applyCosmetics), body[data-hd-reveal="pow|strela|zig|portal"].
+   SAMO VIDEZ. Barve primerjave (--hd-g / --hd-y / --hd-r in visok kontrast) se v temah NE spreminjajo,
+   zato ostanejo enako ločljive kot v Klasični temi (tudi za barvno slepe z vklopljenim visokim kontrastom).
+   ===================================================================== */
+
+/* ---------------------------------------------------------------- Stripovski papir */
+body.hd-theme--strip {
+  --hd-ink: #120b04;
+  --hd-paper: #1d1a33;
+  --hd-paper-2: #29244a;
+  --hd-accent: #e8322f;
+  --mg-dim: #b9b2d6;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(176, 120, 30, .38) 1.3px, transparent 1.8px) 0 0 / 9px 9px,
+    linear-gradient(180deg, #f7e9c4, #efd9a4);
+  background-attachment: fixed;
+}
+body.hd-theme--strip .hd-foot,
+body.hd-theme--strip .hd > .hd-foot { color: #4a3510; }
+body.hd-theme--strip .hd-main,
+body.hd-theme--strip .hd-panel { background: var(--hd-paper); border: 4px solid var(--hd-ink); border-radius: 14px; box-shadow: 6px 6px 0 var(--hd-ink); }
+body.hd-theme--strip .hd-main { padding: 12px; }
+body.hd-theme--strip .hd-tab,
+body.hd-theme--strip .hd-ibtn { border-width: 4px; box-shadow: 3px 3px 0 var(--hd-ink); }
+
+/* ---------------------------------------------------------------- Noir */
+body.hd-theme--noir {
+  --hd-ink: #000;
+  --hd-paper: #151515;
+  --hd-paper-2: #222;
+  --hd-accent: #d7192a;
+  --mg-yellow: #f1f1f1;
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, .035) 0 2px, transparent 2px 22px),
+    radial-gradient(ellipse at 80% -10%, rgba(215, 25, 42, .22), transparent 55%),
+    #080808;
+  background-attachment: fixed;
+}
+body.hd-theme--noir .hd-tab[aria-selected="true"] { background: var(--hd-accent); }
+body.hd-theme--noir .hd-h, body.hd-theme--noir .hd-sub, body.hd-theme--noir .hd-end__title b { color: #fff; text-shadow: 2px 2px 0 var(--hd-accent); }
+body.hd-theme--noir .hd-token { filter: grayscale(.85) contrast(1.1); }
+
+/* ---------------------------------------------------------------- Neon */
+body.hd-theme--neon {
+  --hd-ink: #02010a;
+  --hd-paper: #0b0824;
+  --hd-paper-2: #140f38;
+  --hd-accent: #ff2bd6;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 43, 214, .10) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(0deg, rgba(77, 225, 255, .10) 0 1px, transparent 1px 28px),
+    radial-gradient(ellipse at 50% 120%, rgba(255, 43, 214, .35), transparent 60%),
+    #05031a;
+  background-attachment: fixed;
+}
+body.hd-theme--neon .hd-tab, body.hd-theme--neon .hd-ibtn, body.hd-theme--neon .hd-panel, body.hd-theme--neon .hd-endcard {
+  border-color: #4de1ff; box-shadow: 0 0 10px rgba(77, 225, 255, .55), inset 0 0 6px rgba(77, 225, 255, .25);
+}
+body.hd-theme--neon .hd-tab[aria-selected="true"] { border-color: #ff2bd6; box-shadow: 0 0 14px rgba(255, 43, 214, .75); }
+body.hd-theme--neon .hd-h, body.hd-theme--neon .hd-sub { color: #4de1ff; text-shadow: 0 0 8px rgba(77, 225, 255, .8); }
+
+/* ---------------------------------------------------------------- Zlata doba */
+body.hd-theme--zlata {
+  --hd-ink: #1c0f04;
+  --hd-paper: #33210f;
+  --hd-paper-2: #452d16;
+  --hd-accent: #d9542b;
+  --mg-yellow: #ffcf6b;
+  --mg-dim: #d6bf98;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(255, 207, 107, .16) 1.2px, transparent 1.7px) 0 0 / 12px 12px,
+    radial-gradient(ellipse at 10% -10%, rgba(217, 84, 43, .35), transparent 55%),
+    linear-gradient(180deg, #24160a, #160c04);
+  background-attachment: fixed;
+}
+body.hd-theme--zlata .hd-tab[aria-selected="true"] { background: var(--hd-accent); }
+
+/* ---------------------------------------------------------------- Kozmos (animirano, miruje ob prefers-reduced-motion) */
+body.hd-theme--kozmos {
+  --hd-ink: #020112;
+  --hd-paper: #0d0a2a;
+  --hd-paper-2: #17123f;
+  --hd-accent: #7b5cff;
+  background:
+    radial-gradient(circle, #fff 0 1px, transparent 1.6px) 0 0 / 97px 83px,
+    radial-gradient(circle, #ffffffaa 0 1px, transparent 1.4px) 31px 17px / 61px 71px,
+    radial-gradient(circle, #a9c8ff99 0 1px, transparent 1.4px) 11px 43px / 43px 53px,
+    radial-gradient(ellipse at 75% 20%, rgba(123, 92, 255, .35), transparent 50%),
+    radial-gradient(ellipse at 15% 85%, rgba(255, 59, 92, .22), transparent 55%),
+    #04021a;
+  background-attachment: fixed;
+  animation: hd-kozmos 90s linear infinite;
+}
+@keyframes hd-kozmos {
+  to { background-position: 97px 166px, 92px 159px, 54px 149px, 0 0, 0 0, 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { body.hd-theme--kozmos { animation: none; } }
+
+/* ---------------------------------------------------------------- animacije razkritja */
+.hd-rv-strela span {
+  background: #1b1440; color: var(--mg-yellow); font-size: clamp(90px, 26vw, 170px);
+  -webkit-text-stroke: 0; text-shadow: 0 0 30px #ffd23f;
+  clip-path: polygon(56% 0, 18% 56%, 46% 56%, 34% 100%, 82% 40%, 54% 40%, 70% 0);
+  animation: hd-strela 1.2s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+.hd-rv-flash { position: absolute; inset: 0; background: #fff8d0; animation: hd-flash 1.1s ease-out both; }
+@keyframes hd-flash { 0% { opacity: 0; } 8% { opacity: .85; } 16% { opacity: .1; } 24% { opacity: .6; } 100% { opacity: 0; } }
+@keyframes hd-strela { 0% { transform: translateY(-60vh) scale(.6); opacity: 0; } 20% { transform: translateY(0) scale(1.05); opacity: 1; } 35% { transform: translate(-6px, 0); } 45% { transform: translate(6px, 0); } 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
+
+.hd-rv-zig span {
+  width: auto; aspect-ratio: auto; padding: 14px 26px; clip-path: none; background: transparent;
+  font-size: clamp(48px, 14vw, 96px); color: #e3263a; -webkit-text-stroke: 0; text-shadow: none;
+  border: 8px double #e3263a; border-radius: 14px; mix-blend-mode: normal;
+  animation: hd-zig 1.4s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+@keyframes hd-zig { 0% { transform: scale(3) rotate(-24deg); opacity: 0; } 22% { transform: scale(.94) rotate(-12deg); opacity: 1; } 30% { transform: scale(1) rotate(-12deg); } 80% { opacity: 1; } 100% { transform: scale(1) rotate(-12deg); opacity: 0; } }
+
+.hd-rv-portal span { background: transparent; clip-path: none; -webkit-text-stroke: 0; text-shadow: 0 0 20px #ff8a1f; font-size: clamp(70px, 20vw, 120px); animation: hd-portal-hero 1.4s ease-out both; }
+.hd-rv-ring {
+  position: absolute; width: min(70vw, 340px); aspect-ratio: 1; border-radius: 50%;
+  background: conic-gradient(from 0deg, #ff8a1f, #ffd23f, #ff3b1f, #ff8a1f, #ffd23f, #ff3b1f, #ff8a1f);
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60% 70%, transparent 72%);
+  mask: radial-gradient(circle, transparent 58%, #000 60% 70%, transparent 72%);
+  filter: drop-shadow(0 0 14px #ff8a1f);
+  animation: hd-portal 1.4s ease-out both;
+}
+@keyframes hd-portal { 0% { transform: scale(0) rotate(0); opacity: 0; } 25% { transform: scale(1) rotate(160deg); opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(1.1) rotate(540deg); opacity: 0; } }
+@keyframes hd-portal-hero { 0%, 20% { transform: scale(.2); opacity: 0; } 45% { transform: scale(1.1); opacity: 1; } 80% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }

@@ -219,7 +219,7 @@ await hub.getInventory();                      // [{ item_id, acquired_at, sourc
 ### Predmeti za posamezne igre (»Za igre« v trgovini)
 Predmeti, ki se vidijo **v sami igri** (samo videz — fizika enaka za vse). V `cosmetics.js` so v `GAME_ITEMS`
 (`{ id, kind: 'game', game, slot, name, desc, rarity, price, unlock, value }`), sloti po igrah v `GAME_SLOTS`
-(`{ skoki: ['suit', 'helmet', 'skis', 'flag'] }`). Opremljeni so v `equipped.games.<igra>.<slot>` (zato so v presence,
+(`{ skoki: ['suit', 'helmet', 'skis', 'flag'], herodle: ['theme', 'reveal'] }`). Opremljeni so v `equipped.games.<igra>.<slot>` (zato so v presence,
 lestvicah, ghostih …). Nova igra (npr. Krogla) doda vnos v `GAME_SLOTS` in predmete — hub in trgovina ostaneta nespremenjena.
 ```js
 await hub.equip('skoki.suit', 'skoki-suit-neon');       // slot '<igra>.<slot>'; null sname · napake: invalid, not_owned
@@ -228,6 +228,8 @@ cosmetics.gameItemOf(player.equipped, 'skoki', 'suit'); // drug igralec (room.pl
 ```
 Nakup kot pri kozmetiki (`hub.buy`, RPC `buy_item` / `unlock_item`), opremljanje prek RPC `equip`. SQL: blok GAME_ITEMS v
 `schema.sql` (`node tools/shop-sql.mjs --write`; stolpca `game`, `slot`). Niso v dnevni ponudbi.
+Predogled v trgovini: Skoki imajo svojega (skakalec); za druge igre trgovina pokaže `value.swatch` (CSS ozadje) in
+`value.icon` (emoji; tudi v garderobi, sicer `value.emoji`). Brezplačen privzeti predmet: `price: 0, unlock: { free: true }`.
 
 ### Pokal (sezona, asinhrono)
 Splošen API za športne igre (svetovni pokal skokov, kasneje npr. biatlon). Koledar izračuna igra (`sport/season.js`); hub hrani zapise.

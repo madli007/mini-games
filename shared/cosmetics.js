@@ -51,6 +51,7 @@ export const CATALOG = [
   { id: 'frame-pixel', kind: 'frame', name: '8-bit', desc: 'Pikselni rob s stopničastimi vogali.', rarity: R, price: 400, unlock: null },
   { id: 'frame-bolt', kind: 'frame', name: 'Strela', desc: 'Za tiste s hitrimi prsti.', rarity: R, price: 0, unlock: { achievement: 'reakcija:bliskovit' } },
   { id: 'frame-streak', kind: 'frame', name: 'Vroč niz', desc: '7 dni zapored igranja.', rarity: E, price: 0, unlock: { streak: 7 } },
+  { id: 'frame-herodle', kind: 'frame', name: 'Mesec junakov', desc: 'Dosežek: 30 dni zapored rešen Herodle.', rarity: E, price: 0, unlock: { achievement: 'herodle:niz-30' } },
   { id: 'frame-ice', kind: 'frame', name: 'Ledeni', desc: 'Hladen sij in snežinka.', rarity: E, price: 700, unlock: null, anim: true },
   { id: 'frame-arcade', kind: 'frame', name: 'Arkadni', desc: 'Utripa kot stari avtomat.', rarity: E, price: 800, unlock: null, anim: true },
   { id: 'frame-fire', kind: 'frame', name: 'Plameni', desc: 'Plapolajoč ognjeni sij.', rarity: E, price: 900, unlock: null, anim: true },
@@ -117,6 +118,7 @@ export const CATALOG = [
   { id: 'title-veteran', kind: 'title', name: 'Veteran', desc: 'Nivo 10.', rarity: E, price: 0, unlock: { level: 10 }, value: 'Veteran' },
   { id: 'title-pikselni-vitez', kind: 'title', name: 'Pikselni vitez', desc: 'Ščit iz 8 bitov.', rarity: E, price: 600, unlock: null, value: 'Pikselni vitez' },
   { id: 'title-arkadni-mojster', kind: 'title', name: 'Arkadni mojster', desc: 'Žetoni so zate drobiž.', rarity: E, price: 800, unlock: null, value: 'Arkadni mojster' },
+  { id: 'title-zbiratelj-junakov', kind: 'title', name: 'Zbiratelj junakov', desc: 'Dosežek: popolni Herodex (vsi liki).', rarity: E, price: 0, unlock: { achievement: 'herodle:herodex-vsi' }, value: 'Zbiratelj junakov' },
   { id: 'title-legenda', kind: 'title', name: 'Legenda', desc: 'Nivo 15 in globok žep.', rarity: L, price: 4000, unlock: { level: 15 }, value: 'Legenda' },
 
   /* ---------------------------------------------------------------- značke */
@@ -160,14 +162,15 @@ export const CATALOG = [
    ===================================================================== */
 
 /** Sloti po igrah (vrstni red = podzavihki v trgovini). */
-export const GAME_SLOTS = { skoki: ['suit', 'helmet', 'skis', 'flag'] };
-export const GAME_NAMES = { skoki: 'Smučarski skoki' };
-export const GAME_ICONS = { skoki: '🎿' };
-export const GAME_SLOT_LABEL = { suit: 'Dresi', helmet: 'Čelade', skis: 'Smuči', flag: 'Zastavice' };
-export const GAME_SLOT_ONE = { suit: 'dres', helmet: 'čelada', skis: 'smuči', flag: 'zastavica' };
+export const GAME_SLOTS = { skoki: ['suit', 'helmet', 'skis', 'flag'], herodle: ['theme', 'reveal'] };
+export const GAME_NAMES = { skoki: 'Smučarski skoki', herodle: 'Herodle' };
+export const GAME_ICONS = { skoki: '🎿', herodle: '🦸' };
+export const GAME_SLOT_LABEL = { suit: 'Dresi', helmet: 'Čelade', skis: 'Smuči', flag: 'Zastavice', theme: 'Teme', reveal: 'Razkritja' };
+export const GAME_SLOT_ONE = { suit: 'dres', helmet: 'čelada', skis: 'smuči', flag: 'zastavica', theme: 'tema', reveal: 'razkritje' };
 
 const sk = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `skoki-${slot}-${key}`, kind: 'game', game: 'skoki', slot, name, desc, rarity, price, unlock, value });
 const ACH = a => ({ achievement: 'skoki:' + a });
+const hd = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `herodle-${slot}-${key}`, kind: 'game', game: 'herodle', slot, name, desc, rarity, price, unlock, value });
 /* eslint-disable max-len */
 export const GAME_ITEMS = [
   // dresi: { suit, suit2 }
@@ -206,6 +209,18 @@ export const GAME_ITEMS = [
   sk('flag', 'ch', 'Švica', 'Zastavica na čeladi in v publiki.', C, 60, null, { code: 'ch', emoji: '🇨🇭', colors: ['#d52b1e', '#ffffff', '#d52b1e'] }),
   sk('flag', 'pirat', 'Piratska', 'Za tiste, ki skačejo po svoje.', R, 200, null, { code: 'pirat', emoji: '🏴‍☠️', colors: ['#111111', '#ffffff', '#111111'] }),
   sk('flag', 'mavrica', 'Mavrična', 'Vse barve na tribuni.', R, 200, null, { code: 'mavrica', emoji: '🏳️‍🌈', colors: ['#e40303', '#ffed00', '#004dff'] }),
+  // Herodle — teme igre (samo videz; barve primerjave ostanejo ločljive): { theme, icon, swatch }
+  hd('theme', 'klasika', 'Klasična', 'Privzeta temna tema Herodla.', C, 0, FREE, { theme: 'klasika', icon: '🦸', swatch: 'radial-gradient(circle at 20% 0%,#3a1458,transparent 60%),#0b0716' }),
+  hd('theme', 'strip', 'Stripovski papir', 'Rumenkast papir, rasterske pike in debele obrobe.', C, 120, null, { theme: 'strip', icon: '💥', swatch: 'radial-gradient(#d8b25a 22%,transparent 24%) 0 0/7px 7px,#f6e7c1' }),
+  hd('theme', 'noir', 'Noir', 'Črno-belo z rdečim poudarkom.', R, 280, null, { theme: 'noir', icon: '🕵️', swatch: 'linear-gradient(135deg,#0c0c0c 60%,#d7192a 60% 66%,#e9e9e9 66%)' }),
+  hd('theme', 'neon', 'Neon', 'Žareči cian in roza robovi na temni mreži.', R, 320, null, { theme: 'neon', icon: '⚡', swatch: 'repeating-linear-gradient(90deg,#ff4fd833 0 1px,transparent 1px 12px),repeating-linear-gradient(0deg,#4de1ff33 0 1px,transparent 1px 12px),#07051a' }),
+  hd('theme', 'kozmos', 'Kozmos', 'Animirano zvezdno ozadje (miruje, če so animacije izklopljene).', E, 750, null, { theme: 'kozmos', icon: '🌌', swatch: 'radial-gradient(circle,#fff 0 1px,transparent 1.5px) 0 0/13px 11px,radial-gradient(circle at 70% 30%,#6b3cff88,transparent 55%),#050318' }),
+  hd('theme', 'zlata', 'Zlata doba', 'Topli retro toni starih stripov. Dosežek: 100 likov v Herodexu.', E, 0, { achievement: 'herodle:herodex-100' }, { theme: 'zlata', icon: '📜', swatch: 'linear-gradient(135deg,#3b2410,#8a5a24 50%,#e0b060)' }),
+  // Herodle — animacija razkritja lika: { reveal, icon }
+  hd('reveal', 'pow', 'POW!', 'Privzeti stripovski pok.', C, 0, FREE, { reveal: 'pow', icon: '💥' }),
+  hd('reveal', 'strela', 'Strela', 'Blisk in grom čez zaslon.', C, 100, null, { reveal: 'strela', icon: '⚡' }),
+  hd('reveal', 'zig', 'Odtis žiga', 'Rdeč žig »RAZKRITO« kot na tajnem dosjeju.', R, 220, null, { reveal: 'zig', icon: '🗂️' }),
+  hd('reveal', 'portal', 'Portal', 'Iskreč krog, iz katerega stopi junak.', R, 350, null, { reveal: 'portal', icon: '🌀' }),
 ];
 /* eslint-enable max-len */
 

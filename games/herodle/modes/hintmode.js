@@ -84,12 +84,13 @@ export function createHintMode(cfg) {
   function render() {
     timers.forEach(clearTimeout); timers = [];
     search?.destroy(); search = null;
+    const prac = !!ctx.archive?.practice;
     root.innerHTML = `<div class="hd-mode hd-hm hd-hm--${id}">
       <div class="hd-status">
-        <span class="hd-status__no">#${puzzleNumber(date)}</span>
-        <span class="hd-status__pool"><span aria-hidden="true">${meta.icon}</span> ${esc(meta.label)}</span>
+        <span class="hd-status__no">${prac ? '♾️' : '#' + puzzleNumber(date)}</span>
+        <span class="hd-status__pool"><span aria-hidden="true">${meta.icon}</span> ${prac ? 'Vadba · ' : ''}${esc(meta.label)}</span>
         <span class="mg-spacer"></span>
-        ${levelText(date) ? `<span class="hd-level hd-level--${dayLevel(date)}" title="Težavnost dneva (po dnevu v tednu)">${esc(levelText(date))}</span>` : ''}
+        ${!prac && levelText(date) ? `<span class="hd-level hd-level--${dayLevel(date)}" title="Težavnost dneva (po dnevu v tednu)">${esc(levelText(date))}</span>` : ''}
         <span class="hd-status__n" id="hdCount"></span>
       </div>
       <p class="hd-hm__intro">${cfg.intro}</p>
@@ -331,9 +332,11 @@ export function createHintMode(cfg) {
     el.innerHTML = `<section class="hd-endcard ${game.solved ? 'ok' : 'lost'}">
       <div class="hd-end__title">${title}</div>
       <div class="hd-end__hero">${token(hero, 'lg')}<b>${esc(hero.name)}</b></div>
+      ${ctx.archive || !ctx.dayStats ? '' : '<div class="hd-ds" data-ds></div>'}
       ${ctx.archive ? '' : '<div class="hd-end__next">Nov lik čez <b class="hd-cd">--:--:--</b></div>'}
       <div class="hd-end__btns">
-        <button type="button" class="mg-btn mg-btn--primary" data-act="share">📤 Deli rezultat</button>
+        ${ctx.archive?.practice ? '<button type="button" class="mg-btn mg-btn--primary" data-act="practice">♾️ Nova uganka</button>'
+          : '<button type="button" class="mg-btn mg-btn--primary" data-act="share">📤 Deli rezultat</button>'}
         ${ctx.archive ? '' : '<button type="button" class="mg-btn mg-btn--cyan" data-act="stats">📊 Statistika</button>'}
         ${next ? `<button type="button" class="mg-btn mg-btn--ghost" data-act="next">Naslednji način → ${next.icon} ${esc(next.label)}</button>` : ''}
         ${!ctx.archive && ctx.shareAll ? '<button type="button" class="mg-btn mg-btn--ghost" data-act="all">📋 Deli vse današnje</button>' : ''}
@@ -342,7 +345,10 @@ export function createHintMode(cfg) {
     </section>`;
     const cd = el.querySelector('.hd-cd');
     if (cd) countdown(cd, ctx.util, timers);
-    el.querySelector('[data-act="share"]').addEventListener('click', () => shareOut(ctx.ui, hintShareText({
+    el.querySelector('[data-act="practice"]')?.addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); ctx.archive.onNext(); });
+    const ds = el.querySelector('[data-ds]');
+    if (ds) ctx.dayStats(ds, id);
+    el.querySelector('[data-act="share"]')?.addEventListener('click', () => shareOut(ctx.ui, hintShareText({
       date, mode: id, attempts: n, solved: !!game.solved, gaveUp: !!game.gaveUp, lost: !!game.lost, archive: !!ctx.archive,
     })));
     el.querySelector('[data-act="stats"]')?.addEventListener('click', () => ctx.openStats(id));

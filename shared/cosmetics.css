@@ -28,7 +28,7 @@
 }
 /* vogalni okraski (::after) */
 .mgc-frame-crown::after, .mgc-frame-ice::after, .mgc-frame-bolt::after, .mgc-frame-streak::after,
-.mgc-frame-gold::after, .mgc-frame-fire::after {
+.mgc-frame-gold::after, .mgc-frame-fire::after, .mgc-frame-herodle::after {
   position: absolute;
   top: -0.42em;
   right: -0.38em;
@@ -68,6 +68,8 @@
 /* strela, niz */
 .mgc-frame-bolt { border-color: var(--mg-yellow); box-shadow: 0 0 0.3em #ffd23f88; }
 .mgc-frame-bolt::after { content: '⚡'; }
+.mgc-frame-herodle { border-color: #ff3b5c; box-shadow: 0 0 0 0.08em #ffd23f, 0 0 0.35em #ff3b5c99; }
+.mgc-frame-herodle::after { content: '🦸'; }
 .mgc-frame-streak { border-color: var(--mg-orange); box-shadow: 0 0 0.35em #ff8a1faa; }
 .mgc-frame-streak::after { content: '🔥'; }
 /* ledeni */

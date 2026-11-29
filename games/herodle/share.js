@@ -23,15 +23,24 @@ export async function shareOut(ui, text, title = 'Deli rezultat') {
   }
 }
 
-/** Stripovski »POW!« čez zaslon. */
-export function powFx(word = 'POW!') {
+/** Animacije razkritja (predmet trgovine herodle.reveal; body[data-hd-reveal], privzeto POW!). */
+export const REVEALS = {
+  pow: word => ({ cls: 'hd-pow', html: `<span>${esc(word)}</span>`, ms: 1400 }),
+  strela: () => ({ cls: 'hd-pow hd-rv-strela', html: '<i class="hd-rv-flash"></i><span>⚡</span>', ms: 1300 }),
+  zig: () => ({ cls: 'hd-pow hd-rv-zig', html: '<span>RAZKRITO</span>', ms: 1500 }),
+  portal: () => ({ cls: 'hd-pow hd-rv-portal', html: '<i class="hd-rv-ring"></i><span>🦸</span>', ms: 1500 }),
+};
+
+/** Stripovski »POW!« (ali opremljena animacija razkritja) čez zaslon. */
+export function powFx(word = 'POW!', kind = (typeof document !== 'undefined' && document.body?.dataset.hdReveal) || 'pow') {
   if (reduced()) return;
+  const r = (REVEALS[kind] || REVEALS.pow)(word);
   const el = document.createElement('div');
-  el.className = 'hd-pow';
+  el.className = r.cls;
   el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `<span>${esc(word)}</span>`;
+  el.innerHTML = r.html;
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 1400);
+  setTimeout(() => el.remove(), r.ms);
 }
 
 /** Naslednja ljubljanska polnoč (ms). */

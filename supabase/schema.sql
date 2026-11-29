@@ -719,6 +719,7 @@ insert into public.shop_items (id, kind, rarity, price, unlock, active) values
   ('frame-pixel', 'frame', 'rare', 400, null, true),
   ('frame-bolt', 'frame', 'rare', 0, '{"achievement":"reakcija:bliskovit"}'::jsonb, true),
   ('frame-streak', 'frame', 'epic', 0, '{"streak":7}'::jsonb, true),
+  ('frame-herodle', 'frame', 'epic', 0, '{"achievement":"herodle:niz-30"}'::jsonb, true),
   ('frame-ice', 'frame', 'epic', 700, null, true),
   ('frame-arcade', 'frame', 'epic', 800, null, true),
   ('frame-fire', 'frame', 'epic', 900, null, true),
@@ -777,6 +778,7 @@ insert into public.shop_items (id, kind, rarity, price, unlock, active) values
   ('title-veteran', 'title', 'epic', 0, '{"level":10}'::jsonb, true),
   ('title-pikselni-vitez', 'title', 'epic', 600, null, true),
   ('title-arkadni-mojster', 'title', 'epic', 800, null, true),
+  ('title-zbiratelj-junakov', 'title', 'epic', 0, '{"achievement":"herodle:herodex-vsi"}'::jsonb, true),
   ('title-legenda', 'title', 'legendary', 4000, '{"level":15}'::jsonb, true),
   ('badge-pad', 'badge', 'common', 0, '{"free":true}'::jsonb, true),
   ('badge-star', 'badge', 'common', 60, null, true),
@@ -804,7 +806,7 @@ insert into public.shop_items (id, kind, rarity, price, unlock, active) values
   ('banner-rainbow', 'banner', 'legendary', 3800, null, true)
 on conflict (id) do update set kind = excluded.kind, rarity = excluded.rarity, price = excluded.price,
   unlock = excluded.unlock, active = excluded.active;
-update public.shop_items set active = false where kind <> 'game' and id not in ('frame-thin', 'frame-thin-cyan', 'frame-thin-pink', 'frame-double', 'frame-neon-pink', 'frame-neon-cyan', 'frame-neon-green', 'frame-neon-yellow', 'frame-pixel', 'frame-bolt', 'frame-streak', 'frame-ice', 'frame-arcade', 'frame-fire', 'frame-crown', 'frame-gold', 'frame-rainbow', 'frame-pixel-rainbow', 'emoji-dino', 'emoji-penguin', 'emoji-owl', 'emoji-donut', 'emoji-bee', 'emoji-otter', 'emoji-flamingo', 'emoji-guitar', 'emoji-cowboy', 'emoji-shark', 'emoji-wolf', 'emoji-eagle', 'emoji-vampire', 'emoji-skull', 'emoji-rainbow', 'emoji-ninja', 'emoji-wizard', 'emoji-ufo', 'emoji-dragon', 'emoji-crown', 'bg-mint', 'bg-sunset', 'bg-ocean', 'bg-dots', 'bg-stripes', 'bg-checker', 'bg-silver', 'bg-gold', 'bg-galaxy', 'bg-aurora', 'name-yellow', 'name-cyan', 'name-pink', 'name-green', 'name-sunset', 'name-ice', 'name-neon', 'name-gold', 'name-rainbow', 'title-novinec', 'title-nocna-ptica', 'title-mirna-roka', 'title-bliskovit', 'title-party', 'title-kralj-sobe', 'title-flipper', 'title-zbiratelj', 'title-neustavljiv', 'title-veteran', 'title-pikselni-vitez', 'title-arkadni-mojster', 'title-legenda', 'badge-pad', 'badge-star', 'badge-moon', 'badge-bolt', 'badge-target', 'badge-fire', 'badge-rocket', 'badge-clover', 'badge-invader', 'badge-trophy', 'badge-diamond', 'win-stars', 'win-confetti', 'win-gg', 'win-pixelrain', 'win-fireworks', 'banner-dots', 'banner-sunset', 'banner-stripes', 'banner-synthwave', 'banner-night', 'banner-aurora', 'banner-gold', 'banner-rainbow');
+update public.shop_items set active = false where kind <> 'game' and id not in ('frame-thin', 'frame-thin-cyan', 'frame-thin-pink', 'frame-double', 'frame-neon-pink', 'frame-neon-cyan', 'frame-neon-green', 'frame-neon-yellow', 'frame-pixel', 'frame-bolt', 'frame-streak', 'frame-herodle', 'frame-ice', 'frame-arcade', 'frame-fire', 'frame-crown', 'frame-gold', 'frame-rainbow', 'frame-pixel-rainbow', 'emoji-dino', 'emoji-penguin', 'emoji-owl', 'emoji-donut', 'emoji-bee', 'emoji-otter', 'emoji-flamingo', 'emoji-guitar', 'emoji-cowboy', 'emoji-shark', 'emoji-wolf', 'emoji-eagle', 'emoji-vampire', 'emoji-skull', 'emoji-rainbow', 'emoji-ninja', 'emoji-wizard', 'emoji-ufo', 'emoji-dragon', 'emoji-crown', 'bg-mint', 'bg-sunset', 'bg-ocean', 'bg-dots', 'bg-stripes', 'bg-checker', 'bg-silver', 'bg-gold', 'bg-galaxy', 'bg-aurora', 'name-yellow', 'name-cyan', 'name-pink', 'name-green', 'name-sunset', 'name-ice', 'name-neon', 'name-gold', 'name-rainbow', 'title-novinec', 'title-nocna-ptica', 'title-mirna-roka', 'title-bliskovit', 'title-party', 'title-kralj-sobe', 'title-flipper', 'title-zbiratelj', 'title-neustavljiv', 'title-veteran', 'title-pikselni-vitez', 'title-arkadni-mojster', 'title-zbiratelj-junakov', 'title-legenda', 'badge-pad', 'badge-star', 'badge-moon', 'badge-bolt', 'badge-target', 'badge-fire', 'badge-rocket', 'badge-clover', 'badge-invader', 'badge-trophy', 'badge-diamond', 'win-stars', 'win-confetti', 'win-gg', 'win-pixelrain', 'win-fireworks', 'banner-dots', 'banner-sunset', 'banner-stripes', 'banner-synthwave', 'banner-night', 'banner-aurora', 'banner-gold', 'banner-rainbow');
 -- SHOP_ITEMS:END
 
 -- GAME_ITEMS:BEGIN (ustvari: node tools/shop-sql.mjs)
@@ -840,10 +842,20 @@ insert into public.shop_items (id, kind, rarity, price, unlock, active, game, sl
   ('skoki-flag-jp', 'game', 'common', 60, null, true, 'skoki', 'flag'),
   ('skoki-flag-ch', 'game', 'common', 60, null, true, 'skoki', 'flag'),
   ('skoki-flag-pirat', 'game', 'rare', 200, null, true, 'skoki', 'flag'),
-  ('skoki-flag-mavrica', 'game', 'rare', 200, null, true, 'skoki', 'flag')
+  ('skoki-flag-mavrica', 'game', 'rare', 200, null, true, 'skoki', 'flag'),
+  ('herodle-theme-klasika', 'game', 'common', 0, '{"free":true}'::jsonb, true, 'herodle', 'theme'),
+  ('herodle-theme-strip', 'game', 'common', 120, null, true, 'herodle', 'theme'),
+  ('herodle-theme-noir', 'game', 'rare', 280, null, true, 'herodle', 'theme'),
+  ('herodle-theme-neon', 'game', 'rare', 320, null, true, 'herodle', 'theme'),
+  ('herodle-theme-kozmos', 'game', 'epic', 750, null, true, 'herodle', 'theme'),
+  ('herodle-theme-zlata', 'game', 'epic', 0, '{"achievement":"herodle:herodex-100"}'::jsonb, true, 'herodle', 'theme'),
+  ('herodle-reveal-pow', 'game', 'common', 0, '{"free":true}'::jsonb, true, 'herodle', 'reveal'),
+  ('herodle-reveal-strela', 'game', 'common', 100, null, true, 'herodle', 'reveal'),
+  ('herodle-reveal-zig', 'game', 'rare', 220, null, true, 'herodle', 'reveal'),
+  ('herodle-reveal-portal', 'game', 'rare', 350, null, true, 'herodle', 'reveal')
 on conflict (id) do update set kind = excluded.kind, rarity = excluded.rarity, price = excluded.price,
   unlock = excluded.unlock, active = excluded.active, game = excluded.game, slot = excluded.slot;
-update public.shop_items set active = false where kind = 'game' and id not in ('skoki-suit-klasika', 'skoki-suit-rdeca', 'skoki-suit-polnoc', 'skoki-suit-neon', 'skoki-suit-zima', 'skoki-suit-retro', 'skoki-suit-orel', 'skoki-suit-angel', 'skoki-suit-luna', 'skoki-suit-zlati', 'skoki-helmet-bela', 'skoki-helmet-crna', 'skoki-helmet-neon', 'skoki-helmet-plamen', 'skoki-helmet-krom', 'skoki-helmet-rumena', 'skoki-skis-bele', 'skoki-skis-crne', 'skoki-skis-les', 'skoki-skis-mavrica', 'skoki-skis-ogenj', 'skoki-skis-letalec', 'skoki-flag-si', 'skoki-flag-at', 'skoki-flag-de', 'skoki-flag-no', 'skoki-flag-pl', 'skoki-flag-fi', 'skoki-flag-jp', 'skoki-flag-ch', 'skoki-flag-pirat', 'skoki-flag-mavrica');
+update public.shop_items set active = false where kind = 'game' and id not in ('skoki-suit-klasika', 'skoki-suit-rdeca', 'skoki-suit-polnoc', 'skoki-suit-neon', 'skoki-suit-zima', 'skoki-suit-retro', 'skoki-suit-orel', 'skoki-suit-angel', 'skoki-suit-luna', 'skoki-suit-zlati', 'skoki-helmet-bela', 'skoki-helmet-crna', 'skoki-helmet-neon', 'skoki-helmet-plamen', 'skoki-helmet-krom', 'skoki-helmet-rumena', 'skoki-skis-bele', 'skoki-skis-crne', 'skoki-skis-les', 'skoki-skis-mavrica', 'skoki-skis-ogenj', 'skoki-skis-letalec', 'skoki-flag-si', 'skoki-flag-at', 'skoki-flag-de', 'skoki-flag-no', 'skoki-flag-pl', 'skoki-flag-fi', 'skoki-flag-jp', 'skoki-flag-ch', 'skoki-flag-pirat', 'skoki-flag-mavrica', 'herodle-theme-klasika', 'herodle-theme-strip', 'herodle-theme-noir', 'herodle-theme-neon', 'herodle-theme-kozmos', 'herodle-theme-zlata', 'herodle-reveal-pow', 'herodle-reveal-strela', 'herodle-reveal-zig', 'herodle-reveal-portal');
 -- GAME_ITEMS:END
 
 -- Dnevna ponudba: 4 predmeti (isti algoritem kot cosmetics.dailyOffer).

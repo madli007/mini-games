@@ -62,14 +62,15 @@ function render() {
   game = ctx.store.loadGame(mode, ctx.date);
   const hard = game.hard ?? ctx.store.getSettings().hard;
   const attrs = attrsFor(mode);
-  const lvl = levelText(ctx.date);
+  const prac = !!ctx.archive?.practice;
+  const lvl = prac ? '' : levelText(ctx.date);
   root.innerHTML = `<div class="hd-mode">
     ${ctx.archive ? '' : `<div class="hd-pools" role="tablist" aria-label="Bazen">${POOLS.map(p => {
       return `<button class="hd-pool" role="tab" data-p="${p.id}" aria-selected="${p.id === mode}">${esc(p.label)}<span class="hd-pool__mark"></span></button>`;
     }).join('')}</div>`}
     <div class="hd-status">
-      <span class="hd-status__no">#${puzzleNumber(ctx.date)}</span>
-      <span class="hd-status__pool">Klasika · ${esc(poolLabel(mode))}</span>
+      <span class="hd-status__no">${prac ? '♾️' : '#' + puzzleNumber(ctx.date)}</span>
+      <span class="hd-status__pool">${prac ? 'Vadba · ' : ''}Klasika · ${esc(poolLabel(mode))}</span>
       <span class="mg-spacer"></span>
       ${lvl ? `<span class="hd-level hd-level--${dayLevel(ctx.date)}" title="Težavnost dneva (po dnevu v tednu)">${esc(lvl)}</span>` : ''}
       ${hard ? '<span class="mg-badge mg-badge--red" title="Težki način">💀 težki</span>' : ''}
@@ -317,24 +318,30 @@ function showEnd(fresh) {
   const n = game.guesses.length;
   const other = ctx.archive ? [] : POOLS.filter(p => p.id !== mode && !isDone(ctx.store, p.id, ctx.date));
   const nextMode = ctx.archive ? null : ctx.nextMode?.('klasika');
+  const prac = !!ctx.archive?.practice;
   el.innerHTML = `<section class="hd-endcard ${game.solved ? 'ok' : 'lost'}">
     <div class="hd-end__title">${game.solved
       ? `Bravo, uganil si ${vPoskusih(n).replace(String(n), `<b>${n}</b>`)}!${game.hard ? ' 💀' : ''}`
-      : 'Predaja. Danes je bil to …'}</div>
+      : prac ? 'Predaja. Iskali smo …' : 'Predaja. Danes je bil to …'}</div>
     <div class="hd-end__hero">${token(hero, 'lg')}<b>${esc(hero.name)}</b></div>
-    <div id="hdBonus" class="hd-bonus"></div>
+    ${prac ? '' : '<div id="hdBonus" class="hd-bonus"></div>'}
+    ${ctx.archive || !ctx.dayStats ? '' : '<div class="hd-ds" id="hdDayStats"></div>'}
     ${ctx.archive ? '' : '<div class="hd-end__next">Naslednji junak čez <b id="hdCd">--:--:--</b></div>'}
     <div class="hd-end__btns">
-      <button type="button" class="mg-btn mg-btn--primary" id="hdShare">📤 Deli rezultat</button>
-      <button type="button" class="mg-btn mg-btn--cyan" id="hdStats">📊 Statistika</button>
+      ${prac ? '<button type="button" class="mg-btn mg-btn--primary" id="hdPracNext">♾️ Nova uganka</button>'
+        : `<button type="button" class="mg-btn mg-btn--primary" id="hdShare">📤 Deli rezultat</button>
+      <button type="button" class="mg-btn mg-btn--cyan" id="hdStats">📊 Statistika</button>`}
       ${other.length ? `<button type="button" class="mg-btn mg-btn--ghost" id="hdNext" data-p="${other[0].id}">Še ${esc(other[0].label)} →</button>` : ''}
       ${nextMode ? `<button type="button" class="mg-btn mg-btn--ghost" id="hdNextMode">Naslednji način → ${nextMode.icon} ${esc(nextMode.label)}</button>` : ''}
       ${!ctx.archive && ctx.shareAll ? '<button type="button" class="mg-btn mg-btn--ghost" id="hdShareAll">📋 Deli vse današnje</button>' : ''}
     </div>
     <div id="hdCard"></div>
   </section>`;
-  el.querySelector('#hdShare').addEventListener('click', share);
-  el.querySelector('#hdStats').addEventListener('click', () => ctx.openStats(mode));
+  el.querySelector('#hdShare')?.addEventListener('click', share);
+  el.querySelector('#hdStats')?.addEventListener('click', () => ctx.openStats(mode));
+  el.querySelector('#hdPracNext')?.addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); ctx.archive.onNext(); });
+  const ds = el.querySelector('#hdDayStats');
+  if (ds) ctx.dayStats(ds, mode);
   el.querySelector('#hdNextMode')?.addEventListener('click', () => { ctx.goMode(nextMode.id); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   el.querySelector('#hdShareAll')?.addEventListener('click', () => ctx.shareAll());
   el.querySelector('#hdNext')?.addEventListener('click', e => {
@@ -345,7 +352,7 @@ function showEnd(fresh) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
   tickCountdown();
-  if (game.solved) bonus(fresh); else el.querySelector('#hdCard').innerHTML = heroCard(hero, ctx.byId);
+  if (game.solved && !prac) bonus(fresh); else el.querySelector('#hdCard').innerHTML = heroCard(hero, ctx.byId);
 }
 
 function tickCountdown() {

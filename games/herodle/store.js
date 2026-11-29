@@ -9,6 +9,7 @@
    (attachCloud + pull ob zagonu in ob vrnitvi v zavihek; vsak zapis gre v vrsto za upsert).
    ===================================================================== */
 import * as S from '../../shared/storage.js';
+import { mergePracticeCounter } from './collection.js';
 
 let scope = 'x';
 /** Obseg shranjevanja (npr. 'sb-<userId>' ali 'off-<userId>'). Pokliči po hub.init. */
@@ -16,7 +17,7 @@ export function setScope(s) { scope = String(s || 'x').replace(/[^a-zA-Z0-9_-]/g
 const K = rest => `herodle:${scope}:${rest}`;
 
 /* ------------------------------------------------------- sinhronizacija */
-const SYNC_RE = /^(?:[ga]:[a-z0-9_-]{1,30}:\d{4}-\d{2}-\d{2}|stats:[a-z0-9_-]{1,30}|solved-days|archive-solved|perfect-days|netflix-solved)$/;
+const SYNC_RE = /^(?:[ga]:[a-z0-9_-]{1,30}:\d{4}-\d{2}-\d{2}|stats:[a-z0-9_-]{1,30}|solved-days|archive-solved|perfect-days|netflix-solved|herodex-ms|practice-xp|practice-recent|day-cmp)$/;
 const LIST_CAP = { 'solved-days': 400, 'perfect-days': 400, 'archive-solved': 1000, 'netflix-solved': 400 };
 let cloud = null;            // { client, userId }
 const pending = new Map();   // ključ → vrednost za upsert
@@ -72,7 +73,9 @@ export function mergeValue(key, local, remote) {
     if (bonus || a.bonus || b.bonus) out.bonus = { ...(bonus || {}), reported: !!(a.bonus?.reported || b.bonus?.reported) };
     return out;
   }
-  if (key.startsWith('stats:')) return { ...remote, ...local };
+  if (key.startsWith('stats:') || key === 'day-cmp') return { ...remote, ...local };
+  if (key === 'practice-xp') return mergePracticeCounter(local, remote);
+  if (key === 'practice-recent') return { ...remote, ...local };
   if (Array.isArray(local) && Array.isArray(remote)) return [...new Set([...local, ...remote])].sort().slice(-(LIST_CAP[key] || 1000));
   return local;
 }
@@ -201,4 +204,104 @@ export function markNetflix(heroId) {
   const list = netflixSolved();
   if (!list.includes(heroId)) { list.push(heroId); list.sort(); put('netflix-solved', list.slice(-400)); }
   return list.length;
+}
+
+/* ---------------------------------------------------------------- prompt 42
+   herodle:<obseg>:herodex                { <heroId>: { t, at, d, m, n, src } } zbirka (online: tabela herodle_collection)
+   herodle:<obseg>:herodex-ms             nagrajeni mejniki zbirke ['25', '50', …] (nagrada le enkrat)
+   herodle:<obseg>:practice-xp            { day, xp, solved } dnevni števec vadbe (meja XP)
+   herodle:<obseg>:practice-recent        { <način>: [zadnjih 20 id-jev] } brez ponovitev v vadbi
+   herodle:<obseg>:practice-cur           trenutna uganka vadbe { cfg, heroId, game } (samo lokalno)
+   herodle:<obseg>:day-cmp                { '<način>:<datum>': true|false } boljši od povprečja dneva
+   ------------------------------------------------------------------ */
+const HIST_RE = /^([ga]):([a-z0-9_-]{1,30}):(\d{4}-\d{2}-\d{2})$/;
+
+/** Vsa shranjena stanja dni (g) in arhiva (a) tega obsega — za polnjenje Herodexa. */
+export function historyEntries() {
+  const prefix = K('');
+  const out = [];
+  for (const k of S.keys(prefix)) {
+    const m = HIST_RE.exec(k.slice(prefix.length));
+    if (!m) continue;
+    const game = S.load(k, null);
+    if (game && typeof game === 'object') out.push({ kind: m[1], mode: m[2], date: m[3], game });
+  }
+  return out;
+}
+
+export function loadHerodex() { const c = S.load(K('herodex'), null); return c && typeof c === 'object' && !Array.isArray(c) ? c : null; }
+export function saveHerodex(c) { S.save(K('herodex'), c); }
+
+export function herodexMilestones() { return S.load(K('herodex-ms'), []) || []; }
+/** Zabeleži nagrajen mejnik. Vrne true samo prvič. */
+export function markHerodexMilestone(key) {
+  const l = herodexMilestones();
+  if (l.includes(key)) return false;
+  l.push(key);
+  put('herodex-ms', l);
+  return true;
+}
+
+export function practiceCounter() { return S.load(K('practice-xp'), null); }
+export function setPracticeCounter(v) { put('practice-xp', v); }
+export function practiceRecent() { return S.load(K('practice-recent'), {}) || {}; }
+export function setPracticeRecent(v) { put('practice-recent', v); }
+export function practiceCurrent() { return S.load(K('practice-cur'), null); }
+export function setPracticeCurrent(v) { if (v) S.save(K('practice-cur'), v); else S.remove(K('practice-cur')); }
+
+export function dayCmp() { return S.load(K('day-cmp'), {}) || {}; }
+/** Zabeleži primerjavo s povprečjem dneva (prvi zapis za dan in način ostane). Vrne celoten zemljevid. */
+export function markDayCmp(mode, date, beat) {
+  const m = dayCmp();
+  const k = `${mode}:${date}`;
+  if (k in m) return m;
+  m[k] = !!beat;
+  const day = x => x.slice(x.lastIndexOf(':') + 1);
+  const keys = Object.keys(m).sort((a, b) => (day(a) < day(b) ? -1 : day(a) > day(b) ? 1 : 0));
+  for (const x of keys.slice(0, Math.max(0, keys.length - 600))) delete m[x];
+  put('day-cmp', m);
+  return m;
+}
+
+/**
+ * Pogled shrambe za VADBO (enak vmesnik kot archiveView): stanje uganke je v practice-cur,
+ * statistika, niz in dnevna stanja se ne spreminjajo. Bonus krog v vadbi ni.
+ */
+export function practiceView() {
+  const fresh = () => ({ ...freshGame(), bonus: { ...freshGame().bonus, done: true, reported: true } });
+  return {
+    getSettings, setSettings: () => getSettings(), freshGame,
+    loadGame: () => {
+      const g = practiceCurrent()?.game;
+      return g && Array.isArray(g.guesses) ? { ...fresh(), ...g, bonus: fresh().bonus } : fresh();
+    },
+    saveGame: (_m, _d, g) => { const c = practiceCurrent(); if (c) setPracticeCurrent({ ...c, game: g }); },
+    statsDays, recordDay: (m) => statsDays(m), solvedDays, markSolvedDay: () => false,
+    isDailyDone: () => false, archive: true, practice: true,
+  };
+}
+
+/** Lokalna stanja dneva VSEH obsegov adapterja (offline statistika dneva iz lokalnih profilov ?igralec=). */
+export function localDayGames(mode, date, kind = 'off') {
+  const out = [];
+  const re = new RegExp(`^herodle:${kind}-[a-zA-Z0-9_-]+:g:${mode.replace(/[^a-z0-9-]/g, '')}:${date.replace(/[^0-9-]/g, '')}$`);
+  for (const k of S.keys('herodle:')) {
+    if (!re.test(k)) continue;
+    const g = S.load(k, null);
+    if (g && typeof g === 'object') out.push(g);
+  }
+  return out;
+}
+
+/** Lokalni profili s številom odkritih likov (offline primerjava s prijatelji). */
+export function localHerodexCounts(kind = 'off') {
+  const out = [];
+  const re = new RegExp(`^herodle:${kind}-([a-zA-Z0-9_-]+):herodex$`);
+  for (const k of S.keys('herodle:')) {
+    const m = re.exec(k);
+    if (!m) continue;
+    const c = S.load(k, null);
+    if (c && typeof c === 'object') out.push({ userId: m[1], n: Object.values(c).filter(e => e && e.t >= 1).length });
+  }
+  return out;
 }

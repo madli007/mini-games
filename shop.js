@@ -60,7 +60,11 @@ function previewHtml(it, big = false) {
 
 /** Predogled predmeta za igro: skakalec z mojo opremo in tem predmetom (Smučarski skoki). */
 function gamePreview(it, big = false) {
-  if (it.game !== 'skoki') return `<div class="shop-pv"><span class="shop-pv__fx">${esc(K.GAME_ICONS[it.game] || '🎮')}</span></div>`;
+  if (it.game !== 'skoki') {
+    // splošen predogled: value.swatch (CSS ozadje) in value.icon (npr. teme in razkritja Herodla)
+    const v = it.value || {};
+    return `<div class="shop-pv${v.swatch ? ' shop-pv--swatch' : ''}"${v.swatch ? ` style="background:${esc(v.swatch)}"` : ''}><span class="shop-pv__fx">${esc(v.icon || K.GAME_ICONS[it.game] || '🎮')}</span></div>`;
+  }
   const s = { ...SK_BASE };
   const put = x => {
     if (!x) return;
@@ -181,7 +185,7 @@ function renderWardrobe() {
     const mineG = shop.items.filter(i => i.kind === 'game' && i.game === g && i.owned);
     return `<section class="shop-ward__slot"><div class="mg-row mg-row--between"><h3>${esc((K.GAME_ICONS[g] || '') + ' ' + (K.GAME_NAMES[g] || g))}</h3></div>
       ${mineG.length ? `<div class="shop-ward__list">${mineG.map(it => `<button type="button" class="shop-ward__item mg-rar-${esc(it.rarity)}" ${it.equipped ? `data-unequip="${esc(slotKey(it))}" aria-pressed="true"` : `data-equip="${esc(it.id)}" aria-pressed="false"`} title="${esc(it.desc)}">
-          <span class="shop-ward__ic">${esc(it.slot === 'flag' ? it.value.emoji : '🎽')}</span><span>${esc(it.name)} <small class="mg-muted">${esc(K.GAME_SLOT_ONE[it.slot] || '')}</small></span></button>`).join('')}</div>`
+          <span class="shop-ward__ic">${esc(it.value?.emoji || it.value?.icon || '🎽')}</span><span>${esc(it.name)} <small class="mg-muted">${esc(K.GAME_SLOT_ONE[it.slot] || '')}</small></span></button>`).join('')}</div>`
         : `<div class="mg-small mg-muted">Še nimaš opreme za to igro. <button type="button" class="shop-link" data-tab="igre">Za igre →</button></div>`}</section>`;
   }).join('');
   const banner = K.item(p.equipped?.banner);

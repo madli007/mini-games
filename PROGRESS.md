@@ -1788,3 +1788,54 @@ Pričakovane nadgradnje pri nivoju i: hitrost round(4·i/19), bonus round(2·i/1
 ## Ni narejeno
 - Nič iz prioritet. *X-Men '97* namenoma ne šteje za `inMcu` (glej pravilo) — če želiš drugače, se to spremeni pri X-Men likih
   in v offline razporedu od nove različice (V3).
+
+# Herodle — Herodex, vadba, statistika dneva, teme v trgovini (prompt 42, 29. 11. 2026)
+
+## Načrt
+- [x] **Herodex 📖** (`collection.js` + `herodex.js`): stopnje 👁️/🥉/🥈/🥇, polnjenje iz zgodovine (`store.historyEntries`) ob vsakem
+  zagonu in po vsaki uganki, mreža kartic (palete iz `hints.js`, monogram, neodkriti »?« + univerzum), filtri (univerzum, ekipa,
+  MCU/medij, prepoznavnost, stopnja, iskanje), napredek skupaj / po univerzumu / po ekipah, kartica »Dosje razkrit« z vrstico »Uganjen: …«.
+- [x] **Mejniki** 25/50/100/150/vsi → kovanci (≤ 100 na klic, enkrat), +25 XP, dosežki; `zlata-ekipa`.
+- [x] **Online zbirka**: `herodle_collection` + RPC `herodle_collect` (stopnja le navzgor) + `herodle_herodex_counts` (le števila).
+- [x] **Vadba ♾️** (`practice.js`): način / bazen / prepoznavnost / samo neodkriti, prek modulov načinov (`ctx.archive.practice`),
+  brez ponovitev v zadnjih 20, 3 XP (≤ 30/dan), `reportGame({ daily: false })`, `herodle:practice`, `vadba-10`.
+- [x] **Statistika dneva 📊** (`stats-day.js`): RPC `herodle_day_stats` (danes le po koncu), offline iz lokalnih profilov, histogram,
+  »boljši od %«, tedenski pregled, `nad-povprecjem`.
+- [x] **Trgovina**: `GAME_SLOTS.herodle` (`theme` ×6, `reveal` ×4), `themes.css`, animacije razkritja v `share.js`; naziv
+  `title-zbiratelj-junakov` in okvir `frame-herodle` (oba z dosežkom, cena 0 → dnevna ponudba nespremenjena); `niz-30`.
+  Trgovina: splošen predogled `value.swatch` / `value.icon` za igre brez lastnega predogleda (tudi v garderobi).
+- [x] Dosežki (`main.js` ACH): `herodex-25`, `herodex-100`, `herodex-vsi`, `zlata-ekipa`, `vadba-10`, `nad-povprecjem`, `niz-30`.
+- [x] Naloge (`games.json`, `from: 2026-11-30`): `practice` (e), `herodex-3` (m), `w-herodex-15` (w); opis igre omeni Herodex.
+- [x] Testi: `tests/herodle4.js` (12 testov; `ctx.herodleSql` v `run-node.mjs` in `tests.html`).
+- [x] Drobno: povratek iz arhiva / vadbe na zadnji odprti dnevni način; ikone v glavi gredo pod 940 px v svojo vrstico (7 ikon).
+
+## Dnevnik
+- Supabase (MCP): migraciji `herodle_42_herodex_day_stats` (tabela, indeksa, 3 RPC-ji) in `shop_items_herodle_42` (12 predmetov).
+  Advisors: security — le obstoječa opozorila (anonimna prijava velja za vse tabele, tudi novo; tabele brez pravil namenoma);
+  performance — le »unused index« (nova indeksa `herodle_collection_hero`, `herodle_state_key` še nista bila uporabljena).
+- `node tests/run-node.mjs`: 293/293; `tests.html`: 293/293.
+- Brskalnik offline: 7 vnaprej shranjenih rešenih dni + predaja + arhiv → Herodex ob zagonu 8 odkritih (🥇 4), War Machine viden;
+  vadba Klasika (2 poskusa) → 🥉 Collector, `stats`/`solved-days`/dnevno stanje nespremenjeni, +3 XP; vadba Emoji pri števcu 30 →
+  brez XP in obvestilo o meji, dosežek Trening; dnevna Klasika v 2 poskusih → 🥇 Taskmaster; statistika dneva z dvema lokalnima
+  profiloma (»Danes igrala 2 · uganilo 100 % · povprečje 3 poskusi · bil si boljši od 0 %«); filtri (Avengers → »+ 30 neodkritih«),
+  iskanje »task«; prijatelji iz lokalnih profilov; prazna zbirka (nov profil).
+- Brskalnik online (`?igralec=1/2`, profila `TestHdx1/2`): `herodle_day_stats` za danes pred koncem → `{ players, locked }`,
+  za pretekli dan le agregati; vadba → vrstica v `herodle_collection` (vir `vadba`); `herodle_collect` s `t: 0` ne zniža; neposreden
+  `insert`/`update` → 42501; po brisanju lokalne kopije se zbirka vrne s strežnika; igralec 2 tuje vrstice ne vidi (prazno),
+  `herodle_herodex_counts` in vrstica »Prijatelji: TestHdx1 1«. Nakup teme Noir (testni kovanci), opremljanje, ponovno nalaganje
+  → `hd-theme--noir`; garderoba pokaže predmete Herodla.
+- Izgled: namizje (vse teme na Klasiki, Kozmos z visokim kontrastom), telefon 375×812 (Herodex poln in prazen, vadba, statistika dneva).
+  Popravki po pregledu: mreža Herodexa brez notranjega drsnika, podrobnosti lika skrijejo mrežo, krajše oznake filtrov, pasica vadbe
+  na telefonu v dveh vrsticah, zavihki načinov pod 940 px v svoji vrstici.
+- Konzola brez napak v igri, trgovini in na dashboardu. Testna profila `TestHdx1`, `TestHdx2` (anonimna uporabnika in vsi zapisi)
+  sta po preverjanju izbrisana iz produkcijske baze.
+
+## Ni bilo preverjeno
+- Online dnevna uganka v ≤ 3 poskusih → 🥈/🥇 v `herodle_collection` (online lika dneva ni mogoče izvedeti; offline preverjeno, pot je ista).
+- Mejniki z nagrado kovancev in dosežki `herodex-100`/`herodex-vsi`, `zlata-ekipa`, `nad-povprecjem`, `niz-30` v živo (le testi pravil).
+- Animacije razkritja so preverjene le, da se izrišejo (razredi in animacije), ne vizualno v gibanju; tema Stripovski papir je
+  »stripovske plošče na papirju« (temne plošče na rumenkastem ozadju), ne svetla tema čez vse besedilo.
+- Dve napravi hkrati v živo (le brisanje lokalne kopije).
+
+## Ni narejeno
+- Nič iz prioritet.

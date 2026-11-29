@@ -95,6 +95,7 @@
   background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, .07), transparent 70%), #0b0d22;
   overflow: hidden;
 }
+.shop-pv--swatch { border-radius: 10px; box-shadow: inset 0 0 0 1px #ffffff22; }
 .shop-pv--who { justify-items: center; }
 .shop-pv--who .mg-who { max-width: 100%; }
 .shop-pv--win { gap: 6px; }
