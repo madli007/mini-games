@@ -136,10 +136,9 @@ export function adventTests(test, { eq, ok, throwsCode, users, rich }) {
       per[c.game] = (per[c.game] || 0) + 1;
     }
     for (const g of live) ok(per[g] >= 1 && per[g] <= 3, `${g}: ${per[g] || 0}× (dovoljeno 1–3)`);
-    // vikendi (5.–6., 12.–13., 19.–20.) so multiplayer izzivi; 24. 12. Božični pinball
-    for (const d of [5, 6, 12, 13, 19, 20]) {
-      const c = list.find(x => x.day === d);
-      ok(['mp', 'party', 'win'].includes(c.event) || /mp-win$|:zmaga$|:duel$/.test(c.event), `vikend ${d}: ${c.event} ni MP`);
+    // vsi izzivi so izvedljivi solo (odločitev uporabnika 29. 11. 2026: brez multiplayer izzivov); 24. 12. Božični pinball
+    for (const c of list) {
+      ok(!['mp', 'party', 'win'].includes(c.event) && !/mp-win$|br-win$|:zmaga$|:duel$|:tekma$|:oder$/.test(c.event), `dan ${c.day}: ${c.event} zahteva multiplayer`);
     }
     eq(list.find(x => x.day === 24).game, 'bozicni-pinball');
     // kovanci: 20–50, ne padajo, skupaj ≈ 800

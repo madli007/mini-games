@@ -1932,7 +1932,7 @@ Prompt: `prompts/49-adventni-koledar.md` (29. 11. 2026, commit `d2d3102`). Točk
 
 ## Načrt
 
-- [x] `shared/advent.json`: 24 izzivov (vsaka `live` igra 1–3×, vikendi MP, 24. 12. Božični pinball), 815 🪙 (20 → 50)
+- [x] `shared/advent.json`: 24 izzivov (vsaka `live` igra 1–3×, vsi izvedljivi solo, 24. 12. Božični pinball), 815 🪙 (20 → 50)
 - [x] `shared/advent.js` (čista logika): `adventDay`, `calendarPhase`, `dayState`, `challengeFor`, `applyAdventEvent`
       (prek `applyEvent`), `milestones`, `gridOrder`, `validateAdvent`, `ADVENT_COINS`
 - [x] `quests.gameEvents`: `game` pri vseh dogodkih (splošni `mp`/`win`/`party` pri izzivu štejejo le iz igre izziva)
@@ -1951,13 +1951,14 @@ Prompt: `prompts/49-adventni-koledar.md` (29. 11. 2026, commit `d2d3102`). Točk
 
 ## Dnevnik
 
-- **Izzivi po dnevih** (pragovi iz že uglašenih predlog nalog v `games.json`, ne ugibani):
-  1 Reakcija povprečje < 300 ms · 2 Zaporedje dolžina 10 · 3 dnevni Herodle · 4 Gneča 2 zmagi · **5 Ustavi uro 2× MP** ·
-  **6 Rušilec 3× MP** · 7 Dirkalni dan (frnikole) · 8 skoki 3× čez K · 9 krogla zlato · 10 pinball 500.000 · 11 ladjice 8
-  potopljenih · **12 zmaga v spominskem dvoboju** · **13 zmaga v Reakciji (MP)** · 14 Herodle Klasika ≤ 4 · 15 Ustavi uro
-  skupno < 600 ms · 16 Gneča 300 tekačev · 17 5 zadetih stav (frnikole) · 18 krogla zlato na kratki progi · **19 zmaga v
-  Ladjicah MP** · **20 Rušilec z ≥ 4 igralci** · 21 letalnica čez K · 22 Reakcija < 260 ms · 23 Zaporedje 15 ·
-  24 Božični pinball 5.000.000.
+- **Izzivi po dnevih** (pragovi iz že uglašenih predlog nalog v `games.json`, ne ugibani; **vsi solo** — prvotni
+  vikendi z MP izzivi so bili po odločitvi uporabnika zamenjani, da lahko vsak odpre vsa okenca sam):
+  1 Reakcija povprečje < 300 ms · 2 Zaporedje dolžina 10 · 3 dnevni Herodle · 4 Gneča 2 zmagi · 5 Ustavi uro krog < 100 ms ·
+  6 Rušilec 5 izrinjenih (tudi boti) · 7 Dirkalni dan (frnikole) · 8 skoki 3× čez K · 9 krogla zlato · 10 pinball 500.000 ·
+  11 ladjice 8 potopljenih · 12 Zaporedje 12 · 13 Reakcija < 280 ms · 14 Herodle Klasika ≤ 4 · 15 Ustavi uro skupno < 600 ms ·
+  16 Gneča 300 tekačev · 17 5 zadetih stav (frnikole) · 18 krogla zlato na kratki progi · 19 premagaj AI Admiral (ladjice) ·
+  20 Rušilec 12 izrinjenih · 21 letalnica čez K · 22 Reakcija < 260 ms · 23 Zaporedje 15 · 24 Božični pinball 5.000.000.
+  Test preveri, da noben izziv ne uporablja MP dogodka (`mp`, `win`, `party`, `*:mp-win` …).
   Prompt je kot primer navedel `skoki:k gte 200`, a `skoki:k` ima vrednost 1 (dogodek »preskočil K«), daljave ni v nobenem
   dogodku — zato 3× K in 21. letalnica; nov dogodek v igri ni bil potreben.
 - **Ekonomija.** Koledar ni pod dnevno mejo (kot naloge). Simulacija od 30. 11.: tipičen igralec (70 % okenc) +625 🪙,
@@ -1969,7 +1970,7 @@ Prompt: `prompts/49-adventni-koledar.md` (29. 11. 2026, commit `d2d3102`). Točk
 - **`play_log`**: stare vrstice se ne brišejo (letni povzetek); kasneje se lahko doda čiščenje starejših od 2 let
   (npr. pg_cron `delete from public.play_log where day < current_date - interval '2 years'`).
 - Preverjeno v brskalniku (offline): 1. 12. — Reakcija prek »Igraj« (datum ostane v URL-ju), izziv opravljen sam,
-  prevzem +20, osvežitev ohrani stanje; 6. 12. — zamujena okenca (siva, »zamujeno«, toast), MP izziv Rušilca šteje le
+  prevzem +20, osvežitev ohrani stanje; 6. 12. — zamujena okenca (siva, »zamujeno«, toast), takratni MP izziv Rušilca je štel le
   `mp` iz Rušilca, mejnik 6 sam odklene Smrečico; 13. 12. — dvoboj Reakcije v 2 zavihkih (`?igralec=a/b`): zmagovalka
   `done`, poraženec `open`, `play_log` s kodo sobe; po prevzemu drugi vidi »prijatelji: 1«; 30. 11. napovednik,
   24. 12. mreža, 27. 12. skrito; trgovina kaže »Odpri 18 okenc … (1/18)«; telefon 375 px in namizje.
@@ -1980,6 +1981,6 @@ Prompt: `prompts/49-adventni-koledar.md` (29. 11. 2026, commit `d2d3102`). Točk
   `supabase/schema.sql` (idempotenten) v SQL urejevalniku ali dovoli migracijo; nato `get_advisors`. Brez tega
   na Supabaseu ni `claim_advent`, `play_log` in novih predmetov (koledar v decembru bi ob prevzemu vrnil napako).
 - RPC-ji na pravi bazi (napačen dan → `not_today`, dvojni prevzem → `claimed`, polnjenje `play_log`) in advisors.
-- Celoten MP izziv za 5./6. 12. (Ustavi uro, Rušilec) v resnični igri — logika je pokrita s testi in z dvobojem Reakcije.
+- Novi solo izzivi (5., 6., 12., 13., 19., 20. 12.) niso odigrani v brskalniku; dogodki in pragovi so iz obstoječih nalog, test preveri dogodke.
 - Izzivi, ki zahtevajo dolgo igro (pinball 500.000, Božični pinball 5 mio., letalnica) niso odigrani do konca; pot dogodka
   (`score:<igra>` iz `reportGame`) je pokrita s testom.
