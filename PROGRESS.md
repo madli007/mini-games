@@ -1947,7 +1947,9 @@ Prompt: `prompts/49-adventni-koledar.md` (29. 11. 2026, commit `d2d3102`). Točk
       premešanimi številkami, utripanje današnjega, 3D odpiranje vratc, modal (Igraj / Prevzemi), sneženje ob prevzemu,
       mejniki s predogledom, število prijateljev
 - [x] Testi (`tests/advent.js`, 10 novih) in simulacija ekonomije s koledarjem
-- [ ] Migracija na Supabase (zavrnjeno samodejno — glej »Ni bilo preverjeno«)
+- [x] Migracija na Supabase (`advent_calendar_play_log`, 29. 11. 2026): 5 predmetov, `report_game(…, p_score, p_room)`,
+      `claim_advent`, `advent_today_count`, `play_log` (RLS, brez insert pravice); advisors brez novih težav
+      (le splošni »anonymous access« WARN kot pri vseh tabelah in »unused index« za novo prazno tabelo)
 
 ## Dnevnik
 
@@ -1977,10 +1979,9 @@ Prompt: `prompts/49-adventni-koledar.md` (29. 11. 2026, commit `d2d3102`). Točk
 
 ## Ni bilo preverjeno
 
-- **Supabase migracija ni pognana** (samodejni varnostni filter je zavrnil `apply_migration`). Poženi celoten
-  `supabase/schema.sql` (idempotenten) v SQL urejevalniku ali dovoli migracijo; nato `get_advisors`. Brez tega
-  na Supabaseu ni `claim_advent`, `play_log` in novih predmetov (koledar v decembru bi ob prevzemu vrnil napako).
-- RPC-ji na pravi bazi (napačen dan → `not_today`, dvojni prevzem → `claimed`, polnjenje `play_log`) in advisors.
+- Na Supabaseu preverjeno v transakciji z vrnitvijo (kot prijavljen igralec): `claim_advent(5)` → `not_today`,
+  `claim_advent(30)` → `invalid`, `report_game(..., 240, 'ABCD')` zapiše vrstico v `play_log`. Uspešen prevzem v decembru in
+  dvojni prevzem (`claimed`) na pravi bazi še nista preizkušena (danes ni december).
 - Novi solo izzivi (5., 6., 12., 13., 19., 20. 12.) niso odigrani v brskalniku; dogodki in pragovi so iz obstoječih nalog, test preveri dogodke.
 - Izzivi, ki zahtevajo dolgo igro (pinball 500.000, Božični pinball 5 mio., letalnica) niso odigrani do konca; pot dogodka
   (`score:<igra>` iz `reportGame`) je pokrita s testom.
