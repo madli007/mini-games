@@ -24,7 +24,6 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | [32-motorist](32-motorist.md) | Motorist: fizikalni trial, 1. del (nova igra) | veliko |
 | [36-kresnik](36-kresnik.md) | Kresnik: klasični 2D platformer, 1. del (nova igra) | veliko |
 | [44-gneca-dvoboj](44-gneca-dvoboj.md) | Gneča: dvoboj 1v1 online (lockstep), 2v2, sklopa Tovarna in Zima, predmeti v trgovini | veliko |
-| [43-herodle-skupine](43-herodle-skupine.md) | Herodle: način Skupine (42 ✅ — vadba in Herodex imata mesto zanj; ne hkrati s 15) | veliko |
 | [46-kazino-slot](46-kazino-slot.md) | Kazino 1/3: žetoni, motor, avtomat z razširjenim wildom in brezplačnimi vrtljaji | veliko |
 | [49-adventni-koledar](49-adventni-koledar.md) | **Nujno pred 1. 12.:** adventni koledar v hubu (24 izzivov, kovanci, božična kozmetika) + dnevnik iger `play_log` | srednje–veliko |
 
@@ -74,7 +73,7 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | 40 | [gneca](40-gneca.md) | Gneča: top, vrata z množitelji, horde, velikani, 20 nivojev, delavnica, dnevni nivo, napredek online | 1/2 | ✅ | `1fb4056` | 01 ✅ |
 | 41 | [herodle-liki](41-herodle-liki.md) | Herodle: ~75 novih MCU likov (filmi, Disney+, Netflix), pravilo in popravek `inMcu`, polja `mcuDebut`/`medium`/`fame`, stolpec »Debi v MCU«, težavnost tedna | 4 | ✅ | `d242c50` | 09 ✅, 14 ✅ |
 | 42 | [herodle-zbirka](42-herodle-zbirka.md) | Herodle: Herodex (zbirka likov), vadba, statistika dneva, teme in animacije razkritja v trgovini | 5 | ✅ | `bbc35f4` | 41 ✅ |
-| 43 | [herodle-skupine](43-herodle-skupine.md) | Herodle: nov dnevni način Skupine (16 likov v 4 skupine), arhiv, super dan | 6 | ⬜ | | 41 ✅, 42 ✅ |
+| 43 | [herodle-skupine](43-herodle-skupine.md) | Herodle: nov dnevni način Skupine (16 likov v 4 skupine), arhiv, super dan | 6 | ✅ | `526c708` | 41 ✅, 42 ✅ |
 | 44 | [gneca-dvoboj](44-gneca-dvoboj.md) | Gneča: dvoboj 1v1 online (lockstep, hash, posnetek, prenos hosta), 2v2, sklopa Tovarna in Zima s šefoma, predmeti v trgovini | 2/2 | ⬜ | | 40 ✅ |
 | 45 | [napredek-online](45-napredek-online.md) | Napredek online za obstoječe igre: kariera Skokov, Krogla, Ladjice, Frnikole, dnevni poskusi (`hub.loadSave`/`writeSave`) | — | ✅ | `ca34a64` | 40 ✅ |
 | 46 | [kazino-slot](46-kazino-slot.md) | Kazino: ločena valuta (žetoni), izid na strežniku, motor za nove avtomate (JS + plpgsql, golden test), avtomat »Zlatorogov zaklad« z razširjenim wildom in brezplačnimi vrtljaji | 1/3 | ⬜ | | 02 ✅ |
