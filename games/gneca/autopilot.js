@@ -49,9 +49,22 @@ export function pathValue(st, x0) {
   return c;
 }
 
-/** Ustvari autopilot. Vrne funkcijo st → vnos za step. */
-export function createAutopilot({ every = 6, samples = 31 } = {}) {
-  let tx = 0, last = -999;
+/** Deterministični »šum« v [-1, 1] iz celega števila. */
+function noise(n) {
+  let h = (n * 2654435761) >>> 0;
+  h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0;
+  return ((h ^ (h >>> 16)) >>> 0) / 2147483647.5 - 1;
+}
+
+/**
+ * Ustvari autopilot. Vrne funkcijo st → vnos za step.
+ * `human: true` igra kot povprečen človek: odzove se le vsake pol sekunde, cilja ±0,9 enote mimo,
+ * strelja ~85 % časa in velikana izstreli šele sekundo po tem, ko je merilec poln (za uglaševanje težavnosti).
+ */
+export function createAutopilot({ every = 6, samples = 31, human = false } = {}) {
+  if (human) every = 30;
+  let tx = 0, last = -999, fullAt = -1;
   return st => {
     if (st.step - last >= every) {
       last = st.step;
@@ -63,9 +76,12 @@ export function createAutopilot({ every = 6, samples = 31 } = {}) {
         const v = (pathValue(st, x - 0.9) + 2 * pathValue(st, x) + pathValue(st, x + 0.9)) / 4 - Math.abs(x - st.cannon.x) * 0.02;
         if (v > best + 1e-6) { best = v; bx = x; }
       }
-      tx = bx;
+      tx = human ? bx + 0.9 * noise(st.step) : bx;
     }
-    return { tx, fire: true, giant: st.cannon.meter >= st.p.giantCharge };
+    const full = st.cannon.meter >= st.p.giantCharge;
+    if (!human) return { tx, fire: true, giant: full };
+    if (!full) fullAt = -1; else if (fullAt < 0) fullAt = st.step;
+    return { tx, fire: (st.step % 120) < 102, giant: full && st.step - fullAt >= 60 };
   };
 }
 

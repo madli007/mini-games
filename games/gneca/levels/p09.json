@@ -18,8 +18,8 @@
     {"type":"saw","x":0,"z":19,"r":0.9,"amp":3.5,"speed":1.2}
   ],
   "waves": [
-    {"t":3,"n":56,"every":3,"until":85,"grow":9.4},
-    {"t":30,"n":0,"every":7.5,"until":80,"grow":0,"giant":1,"hp":36}
+    {"t":3,"n":38,"every":3,"until":85,"grow":6.4},
+    {"t":30,"n":0,"every":7.5,"until":80,"grow":0,"giant":1,"hp":30}
   ],
-  "stars": [3080,3180]
+  "stars": [3010,3110]
 }

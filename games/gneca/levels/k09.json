@@ -19,8 +19,8 @@
     {"type":"roller","x":0,"z":42,"w":2.4,"amp":2.8,"speed":1.2}
   ],
   "waves": [
-    {"t":2,"n":10,"every":2.5,"until":95,"grow":2.1},
-    {"t":20,"n":0,"every":6,"until":90,"grow":0,"giant":1,"hp":21}
+    {"t":2,"n":4,"every":2.5,"until":95,"grow":0.9},
+    {"t":20,"n":0,"every":6,"until":90,"grow":0,"giant":1,"hp":14}
   ],
-  "stars": [2390,2490]
+  "stars": [2280,2380]
 }

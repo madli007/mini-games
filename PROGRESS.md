@@ -1913,3 +1913,15 @@ Pričakovane nadgradnje pri nivoju i: hitrost round(4·i/19), bonus round(2·i/1
 
 ## Ni narejeno
 - Nič iz prioritet.
+
+## Gneča — težavnost za ljudi (29. 11. 2026)
+
+- **Težava:** prvega nivoja se ni dalo preiti. Uglaševalni skript je moč valov z bisekcijo nastavil na mejo *popolnega*
+  avtopilota (strelja ves čas, top vsakih 0,1 s na sredino najboljših vrat), zato so bili vsi nivoji za človeka na robu
+  nemogočega. Na starem p01 so izgubile vse preproste strategije (top na ×2, na sredini, 80 % streljanja).
+- **Popravek:** `createAutopilot({ human: true })` — odziv na 0,5 s, cilja ±0,9 mimo, strelja ~85 % časa, velikan s
+  sekundo zamude. `tools/gneca-tune.mjs` zdaj uglasi tako, da ta zmaga na 3 seedih v ciljnem času; p01–p03 so nato
+  olajšani (× 0,65 / 0,8 / 0,9). Vseh 20 nivojev ponovno uglašenih; p01 zdaj zmaga tudi igralec, ki samo drži top na ×2.
+- **Dnevni nivo:** `DAILY` waveN 17 → 10, grow 1,6 → 1, HP velikana 30 → 23, 3★ 3050 → 2950. Človeški avtopilot
+  zmaga 188/200 dni (prej ~80 %), popolni 199/200.
+- Testi: prvi nivo (človeški + top na ×2, 3 seedi), dnevni (človeški ≥ 88 % od 60). 304/304.

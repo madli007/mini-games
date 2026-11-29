@@ -21,8 +21,8 @@
     {"x":-3.6,"z":42}
   ],
   "waves": [
-    {"t":3,"n":53,"every":3,"until":85,"grow":8.9},
-    {"t":30,"n":0,"every":10,"until":80,"grow":0,"giant":1,"hp":42}
+    {"t":3,"n":41,"every":3,"until":85,"grow":6.8},
+    {"t":30,"n":0,"every":10,"until":80,"grow":0,"giant":1,"hp":37}
   ],
-  "stars": [2600,2700]
+  "stars": [2490,2590]
 }

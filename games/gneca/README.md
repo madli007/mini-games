@@ -46,6 +46,7 @@ Nivo se začne ob prvem dotiku (prej stoji). V delavnici lahko vklopiš »Velika
   stolpu − 2 na tekača, izgubljenega v `−`/`÷` (do −600). Zvezdice: 1 za zmago, 2 in 3 ob mejah `stars` nivoja.
 - **Zobniki** ⚙️ (valuta delavnice, ločena od kovancev): 12 za vsako novo zvezdico, 4 za zmago, dnevni nivo 10 + 2 na zvezdico (prvi poskus).
 - **Dnevni nivo:** `daily.js` sestavi nivo iz seeda (`hub.dailySeed()`), nadgradnje so fiksne (`B.dailyUpgrades`).
+  Moč (`DAILY` v `daily.js`) je uglašena s »človeškim« avtopilotom: zmaga ~94 % dni, 3★ ≈ zgornjih 20 % popolne igre.
   Za lestvico šteje prvi poskus (`hub.submitScore`), ostali so vadba.
 
 ## Napredek (online)
@@ -91,9 +92,12 @@ Ob nalaganju se vzame novejši zapis (večji `rev`), tako da napredek sledi igra
 1. Napiši `levels/<id>.json` (format zgoraj) in ga dodaj v `levels/index.json` v pravi sklop.
 2. `node tests/run-node.mjs` — validacija in avtopilot z največjimi nadgradnjami morata uspeti.
 3. Uglaševanje: nivoje kampanje je uglasil skript, ki HP stolpa nastavi na rastočo vrednost (200 + 35 × indeks, šef 1200),
-   moč valov pa z bisekcijo tako, da avtopilot s »pričakovanimi« nadgradnjami za ta nivo zmaga v ciljnem času
-   (38 s → 63 s, šef 80 s). Meje zvezdic: 2★ = 97 % točk avtopilota s pričakovanimi nadgradnjami, 3★ = min(97 % z
-   največjimi, 108 % s pričakovanimi). Isti pristop uporabi za nove sklope (glej `PROGRESS.md`).
+   moč valov pa z bisekcijo tako, da **»človeški« avtopilot** (`createAutopilot({ human: true })`: odziv na 0,5 s, cilja
+   ±0,9 mimo, strelja ~85 % časa, velikan s sekundo zamude) s »pričakovanimi« nadgradnjami za ta nivo zmaga v ciljnem
+   času na 3 seedih (38 s → 63 s, šef 80 s). Prvi trije nivoji so nato še olajšani (× 0,65 / 0,8 / 0,9), da prvi nivo
+   zmaga tudi igralec, ki samo drži top na vratih ×2. (Prej je bil cilj popolni avtopilot — nivoji so bili za ljudi
+   skoraj nepremagljivi.) Meje zvezdic: 2★ = max(človek, 90 % popolnega), 3★ = min(97 % z največjimi, 108 % s
+   pričakovanimi). Isti pristop uporabi za nove sklope (glej `PROGRESS.md`).
 4. Preizkus v brskalniku: `?debug=1&nivo=<id>` (odpre nivo neposredno; brez `debug` je `nivo` prezrt).
 
 ## `balance.js`
@@ -130,4 +134,4 @@ v `state.p`; `?debug=1` jih spreminja z drsniki med igro.
 `tests/gneca.js` (vključeni v `tests/tests.js`): determinizem (hash po 3000 korakih), vrata (×3 iz 10 → 30, en prehod
 na vrata, −, ÷, + z zalogo, spremenljiva, premična), spopad 1 : 1, HP velikana, škoda stolpu, meja in združevanje,
 zmaga in poraz, točke in zvezdice, validacija vseh nivojev, avtopilot (vsi nivoji z največjimi nadgradnjami, prvi brez),
-dnevni nivo (≥ 95 % od 200 seedov s fiksnimi nadgradnjami), zmogljivost (1000 korakov s 600 + 600).
+dnevni nivo (popolni avtopilot ≥ 97 % od 200 seedov, »človeški« ≥ 88 % od 60, s fiksnimi nadgradnjami), prvi nivo (zmaga »človeški« avtopilot in top, ki stoji na vratih ×2), zmogljivost (1000 korakov s 600 + 600).

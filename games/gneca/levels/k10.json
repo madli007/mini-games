@@ -24,9 +24,9 @@
     {"x":4.1,"z":46}
   ],
   "waves": [
-    {"t":2,"n":61,"every":3,"until":115,"grow":8.3},
-    {"t":12,"n":0,"every":5,"until":110,"grow":0,"giant":1,"hp":54},
-    {"t":60,"n":0,"every":10,"until":110,"grow":0,"giant":1,"hp":68}
+    {"t":2,"n":43,"every":3,"until":115,"grow":5.8},
+    {"t":12,"n":0,"every":5,"until":110,"grow":0,"giant":1,"hp":45},
+    {"t":60,"n":0,"every":10,"until":110,"grow":0,"giant":1,"hp":57}
   ],
-  "stars": [3630,3820]
+  "stars": [3470,3700]
 }

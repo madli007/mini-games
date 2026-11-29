@@ -113,7 +113,7 @@ export function gnecaTests(test, { eq, ok }) {
     for (let i = 0; i < st.me.n; i++) if (st.me.hp[i] > 1) { merged++; ok(st.me.r[i] > B.runner.radius, 'združen je večji'); }
     ok(merged > 0, 'nekaj je združenih');
     // strel nad mejo se tudi združi
-    const s2 = createState(lab(), { params: { cap: 20 } });
+    const s2 = SIM.createState(lab(), { params: { cap: 20 } });
     run(s2, 300, { tx: 0, fire: true });
     ok(s2.me.n <= 20); eq(crowd(s2) + s2.stats.towerRunner, s2.stats.shots);
   });
@@ -186,23 +186,41 @@ export function gnecaTests(test, { eq, ok }) {
     const first = playAuto(ctx.gnecaLevels[0], UP.paramsFor(UP.NO_UPGRADES));
     ok(first.over.won, 'prvi nivo brez nadgradenj');
     ok(resultOf(first).stars >= 1);
+    // prvi nivo mora biti učni: zmaga tudi »človeški« avtopilot in igralec, ki samo drži top na vratih ×2
+    const g = ctx.gnecaLevels[0].gates.find(x => x.op === 'x');
+    for (const seed of ['h1', 'h2', 'h3']) {
+      const st = SIM.createState(ctx.gnecaLevels[0], { seed, params: UP.paramsFor(UP.NO_UPGRADES) });
+      const ap = createAutopilot({ human: true });
+      while (!st.over) { SIM.step(st, ap(st)); st.events.length = 0; }
+      ok(st.over.won, 'prvi nivo: človeški avtopilot ' + seed);
+      const s2 = SIM.createState(ctx.gnecaLevels[0], { seed, params: UP.paramsFor(UP.NO_UPGRADES) });
+      while (!s2.over) { SIM.step(s2, { tx: g.x, fire: true, giant: s2.cannon.meter >= s2.p.giantCharge }); s2.events.length = 0; }
+      ok(s2.over.won, 'prvi nivo: top na vratih ×2 ' + seed);
+    }
   });
 
-  test('gneca: dnevni nivo — isti seed isti nivo, veljaven, autopilot zmaga ≥ 95 % od 200 seedov', () => {
+  test('gneca: dnevni nivo — isti seed isti nivo, veljaven, autopilot zmaga ≥ 97 % od 200 seedov, človeški ≥ 88 % od 60', () => {
     eq(JSON.stringify(dailyLevel('2026-11-28')), JSON.stringify(dailyLevel('2026-11-28')));
     ok(JSON.stringify(dailyLevel('2026-11-28')) !== JSON.stringify(dailyLevel('2026-11-29')));
     const params = UP.paramsFor(B.dailyUpgrades);
-    let wins = 0;
-    const N = 200, t0 = Date.now();
+    let wins = 0, hWins = 0;
+    const N = 200, NH = 60, t0 = Date.now();
     for (let d = 0; d < N; d++) {
       const seed = new Date(Date.UTC(2026, 0, 1) + d * 864e5).toISOString().slice(0, 10);
       const L = dailyLevel(seed);
       const e = validateLevel(L);
       ok(!e.length, seed + ': ' + e.join('; '));
       if (playAuto(L, params, seed).over.won) wins++;
+      if (d < NH) {
+        const st = SIM.createState(L, { seed, params });
+        const ap = createAutopilot({ human: true });
+        while (!st.over) { SIM.step(st, ap(st)); st.events.length = 0; }
+        if (st.over.won) hWins++;
+      }
     }
-    ok(wins >= N * 0.95, `zmag ${wins}/${N}`);
-    return `${wins}/${N} zmag, ${((Date.now() - t0) / 1000).toFixed(1)} s`;
+    ok(wins >= N * 0.97, `zmag ${wins}/${N}`);
+    ok(hWins >= NH * 0.88, `človeški avtopilot: zmag ${hWins}/${NH}`);
+    return `${wins}/${N} zmag, človek ${hWins}/${NH}, ${((Date.now() - t0) / 1000).toFixed(1)} s`;
   });
 
   test('gneca: mreža trkov najde sosede', () => {

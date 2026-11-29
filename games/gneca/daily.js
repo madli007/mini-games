@@ -7,8 +7,11 @@
 import { rng } from '../../shared/util.js';
 import { B } from './balance.js';
 
-/** Moč valov dnevnega nivoja (uglašeno s testom rešljivosti). */
-export const DAILY = { towerHp: 420, waveN: 17, waveEvery: 3, grow: 1.6, giantFrom: 22, giantEvery: 16, giantHp: 30, stars: [2600, 3050] };
+/**
+ * Moč valov dnevnega nivoja. Uglašeno s »človeškim« avtopilotom (createAutopilot({ human: true })) in fiksnimi
+ * nadgradnjami: zmaga ~94 % dni (popolni avtopilot ~99 %), mediana točk človeka ~2770. 3★ ≈ zgornjih 20 % popolne igre.
+ */
+export const DAILY = { towerHp: 420, waveN: 10, waveEvery: 3, grow: 1, giantFrom: 22, giantEvery: 16, giantHp: 23, stars: [2600, 2950] };
 
 const r1 = v => Math.round(v * 10) / 10;
 const f1 = v => Math.floor(v * 10) / 10;
