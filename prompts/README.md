@@ -24,6 +24,7 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | [36-kresnik](36-kresnik.md) | Kresnik: klasični 2D platformer, 1. del (nova igra) | veliko |
 | [44-gneca-dvoboj](44-gneca-dvoboj.md) | Gneča: dvoboj 1v1 online (lockstep), 2v2, sklopa Tovarna in Zima, predmeti v trgovini | veliko |
 | [46-kazino-slot](46-kazino-slot.md) | Kazino 1/3: žetoni, motor, avtomat z razširjenim wildom in brezplačnimi vrtljaji | veliko |
+| [51-dirke](51-dirke.md) | Avtomobilčki: RC dirke po stanovanju, 1. del (nova igra) | veliko |
 | [50-letni-povzetek](50-letni-povzetek.md) | **Do ~20. 12.:** letni povzetek »Tvoje leto v mini igrah« (na `play_log` iz 49) | srednje–veliko |
 
 ## Vsi prompti
@@ -80,9 +81,12 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | 48 | [kazino-trgovina](48-kazino-trgovina.md) | Kazino: menjava kovanci → žetoni, valuta `currency` v trgovini, kozmetika za žetone | 3/3 | ⬜ | | 46 |
 | 49 | [adventni-koledar](49-adventni-koledar.md) | Hub: adventni koledar 1.–24. 12. (izzivi v obstoječih igrah, `claim_advent`, kozmetika za mejnike) + dnevnik iger `play_log` | — | ✅ | `d2d3102` | 02 ✅ |
 | 50 | [letni-povzetek](50-letni-povzetek.md) | Hub: letni povzetek »Tvoje leto v mini igrah« (zgodba z diapozitivi, skupni pregled družbe, kartica za deljenje) | — | ⬜ | | 49 ✅ |
+| 51 | [dirke](51-dirke.md) | Avtomobilčki: vožnja RC avtomobilčka (raycast vzmetenje, drift, skoki), dnevna soba v človeškem merilu, časovni krogi, medalje, ghost, napredek online | 1/3 | ⬜ | | 01 ✅ |
+| 52 | [dirke-kariera](52-dirke-kariera.md) | Avtomobilčki: boti, trki avto–avto, powerupi, kariera s pokali, avtomobilčki in nadgradnje, novi prostori, dnevna proga | 2/3 | ⬜ | | 51 |
+| 53 | [dirke-v-zivo](53-dirke-v-zivo.md) | Avtomobilčki: dirka v živo do 8 igralcev (trki, powerupi pri hostu), urejevalnik prog, skupnostne proge, trgovina | 3/3 | ⬜ | | 51 (52 priporočeno) |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
-**Naslednja prosta številka: 51.**
+**Naslednja prosta številka: 54.**
 
 ## Pravila (da se ne izgubimo)
 

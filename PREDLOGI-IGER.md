@@ -27,6 +27,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 18. Ustavi uro | ✅ | `games/ustavi-uro/` (prompt 28) |
 | 64. Adventni koledar (+ dnevnik iger) | ✅ | prompt 49 (`d2d3102`) |
 | 65. Letni povzetek | 📝 | prompt 50 (po 49) |
+| 10. Avtomobilčki (RC dirke po stanovanju) | 📝 | prompti 51–53 |
 | Vse ostale točke | ⬜ | — |
 
 ## Osnova: hub repo
@@ -129,8 +130,10 @@ Zahtevnost: ★ = lahko v enem promptu, ★★ = en prompt z multiplayerjem, ★
    - **Battle royale način do 10 igralcev**: vsak ima manjšo mrežo, strelja na kogarkoli, zadnji preživeli zmaga. Potezno, zato je za Supabase idealno.
 9. ⬜ **Celice arena (agar-style, do 10 igralcev)** ★★
    - Rasteš, ješ manjše igralce, se deliš. Preprosta grafika, zelo zabavno v družbi.
-10. ⬜ **Top-down dirke (do 8 igralcev)** ★★
+10. 📝 **Top-down dirke (do 8 igralcev)** ★★ → **Avtomobilčki** (3D RC dirke po stanovanju, `games/dirke/`)
     - Mikro avtomobilčki na mizi ali v kuhinji, powerupi na progi, ghost časi asinhrono.
+    - Prompti [`51-dirke`](prompts/51-dirke.md) (vožnja, dnevna soba, ghost), [`52-dirke-kariera`](prompts/52-dirke-kariera.md)
+      (boti, powerupi, kariera, nadgradnje), [`53-dirke-v-zivo`](prompts/53-dirke-v-zivo.md) (do 8 v živo, urejevalnik, trgovina).
 
 ### Party igre za do 10 ljudi
 

@@ -359,8 +359,8 @@
   },
   {
     "id": "dirke",
-    "name": "Top-down dirke",
-    "description": "Driftaj po mini progah in prehiti prijatelje do cilja.",
+    "name": "Avtomobilčki",
+    "description": "Avtomobilčki na daljinca dirkajo po stanovanju: čez preprogo, pod mizo, po kuhinjskem pultu. Skoki, drift in powerupi.",
     "icon": "🏎️",
     "path": "games/dirke/",
     "players": { "min": 1, "max": 8 },
