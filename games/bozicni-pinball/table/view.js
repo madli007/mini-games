@@ -2,9 +2,12 @@
    BOŽIČNA MIZA — grafika in besedila za brskalnik (art, DMD, UI, pomoč)
    ===================================================================== */
 import * as art from './art.js';
-import { CFG, PAL, SHOTS } from './config.js';
+import { CFG, PAL, SHOTS, MODES, MINIS, MOZJE } from './config.js';
+import { anims, score } from './dmdfx.js';
+import { music } from './music.js';
+import { sfx } from './sfx.js';
 
-export { art };
+export { art, music, sfx };
 export const envBlobs = art.envBlobs;
 
 const hex = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
@@ -71,33 +74,61 @@ export const dmd = {
     }
   },
   footer: ['VESEL DECEMBER', 'IN SREČNO!'],
+  anims, score,
 };
 
 export const ui = {
   title: CFG.naslov,
   version: CFG.verzija,
   subtitle: CFG.podnaslov,
-  hint: 'ENTER za začetek · Parklji odprejo Dimnik · 3 darila v vreči = Darilni multiball',
+  hint: 'ENTER za začetek · ✉ Pisma (desni orbit) = načini · 3 darila v vreči = Darilni multiball · vsi mini-wizardi = POLNOČ',
   links: [{ label: 'Alu miza', href: '../pinball/' }],
   toggles: [{ id: 'snow', label: 'Sneženje nad mizo', def: true }],
-  modesTitle: 'DARILA',
-  modes: [],
+  modesTitle: 'PISMA DOBRIM MOŽEM',
+  modesDoneLabel: 'Odigrani načini',
+  modesCount: MODES.length,
+  litLabel: '✉',
+  // 6 načinov (✓ dokončan, ½ začet) + 3 mini-wizardi; wizard = Polnoč
+  modes: [
+    ...MODES.map(m => ({ name: m.kratko + ' · ' + ({ miklavz: 'Miklavž', bozicek: 'Božiček', mraz: 'D. Mraz' })[m.mož], full: m.ime, color: MOZJE[m.mož].barva, desc: m.opis, id: m.id })),
+    ...MINIS.map(m => ({ name: '★ ' + m.ime.charAt(0) + m.ime.slice(1).toLowerCase(), full: m.ime + ' (mini-wizard)', color: MOZJE[m.mož].barva, desc: m.opis, id: m.id })),
+  ],
+  wizard: { name: 'POLNOČ', short: 'WIZARD', live: 'POLNOČ!', liveDesc: 'Odštevaj od 10 do 0: vsak velik strel je jackpot. Pri 0 SREČNO in Novo leto (vse ×2).' },
   help: {
-    note: 'Utripajoča puščica = zdaj je na voljo · sveti = prižgano. Levi flipper med izstrelitvijo = super skill shot (Kepa).',
-    legend: [[PAL.red, 'multiball / jackpot'], [PAL.gold, 'super jackpot'], [PAL.green, 'lock'], [PAL.orange, 'extra ball'],
-      [PAL.violet, 'mystery'], [PAL.white, 'combo'], [PAL.silver, 'pismo']],
+    note: 'Utripajoča puščica = zdaj je na voljo · sveti = prižgano. Med načinom utripajo puščice v barvi dobrega moža. V nabiralniku izbereš način s flipperjema (oba hkrati = potrdi). Levi flipper med izstrelitvijo = super skill shot (Kepa).',
+    legend: [[PAL.red, 'multiball / jackpot'], [PAL.gold, 'super jackpot / Polnoč'], [PAL.green, 'lock / hurry-up'], [PAL.orange, 'extra ball'],
+      [PAL.violet, 'adventni koledar'], [PAL.white, 'combo'], [PAL.silver, 'pismo (načini)'], [PAL.snow, 'Kepanje'],
+      [MOZJE.miklavz.barva, 'način: Miklavž'], [MOZJE.bozicek.barva, 'način: Božiček'], [MOZJE.mraz.barva, 'način: Dedek Mraz']],
   },
-  idle: (s, esc) => s.multiball
-    ? (s.superLit ? `<span class="gold-t">SUPER JACKPOT → ${esc(SHOTS.center)}!</span>` : `Jackpot še na ${s.jpLeft} strelih (rdeče puščice).`)
-    : s.lockLit ? `<b style="color:${PAL.green}">Dimnik je odprt</b> — zadeni ${esc(SHOTS.orbitL)} za lock (${s.locks}/3).`
-      : s.extraLit ? `<b style="color:${PAL.orange}">Extra ball</b> čaka v nabiralniku (desni orbit).`
-        : s.letterLit ? `Pismo ✉ čaka v nabiralniku (desni orbit).`
-          : `Podri vse tri ${esc(SHOTS.drops)} za lock · še ${s.rampsToLetter}× rampa do pisma.`,
-  attract: esc => `Začni igro in odpri ${esc(SHOTS.vuk)} s Parklji.`,
+  idle: (s, esc) => {
+    if (s.select) {
+      const o = s.select.opts[s.select.idx];
+      return `<b style="color:${o.color}">✉ ${esc(o.name)}</b> — ${esc(o.desc)}<br><small>Flipperja menjata (${s.select.opts.length} možnosti), oba hkrati potrdita · ${Math.ceil(s.select.t)} s</small>`;
+    }
+    if (s.novoLeto) return '<span class="gold-t">NOVO LETO — vse točke ×2 do konca žogice!</span>';
+    if (s.polnocLit) return `<span class="gold-t">POLNOČ je prižgana — zadeni ${esc(SHOTS.center)}!</span>`;
+    if (s.multiball) {
+      if (s.superLit) return `<span class="gold-t">SUPER JACKPOT → ${esc(SHOTS.center)}!</span>`;
+      if (s.kepanje && !s.darilni) return 'Kepanje: jackpot na Kepi in obeh orbitih (snežne puščice).';
+      return `Jackpot še na ${s.jpLeft} strelih (rdeče puščice).`;
+    }
+    if (s.lockLit) return `<b style="color:${PAL.green}">Dimnik je odprt</b> — zadeni ${esc(SHOTS.orbitL)} za lock (${s.locks}/3).`;
+    if (s.extraLit) return `<b style="color:${PAL.orange}">Extra ball</b> čaka v nabiralniku (desni orbit).`;
+    if (s.kepaLit) return 'Kepanje čaka v nabiralniku (desni orbit).';
+    if (s.mysteryLit) return `<b style="color:${PAL.violet}">Adventni koledar</b> — vratca čakajo v nabiralniku.`;
+    if (s.letterLit) return 'Pismo ✉ čaka v nabiralniku (desni orbit): izberi način.';
+    return `Še ${s.rampsToLetter}× rampa ali sveča do pisma · ${esc(SHOTS.drops)} odprejo Dimnik.`;
+  },
+  attract: esc => `Začni igro: pismo v nabiralniku (desni orbit) začne prvi način. ${esc(SHOTS.drops)} odprejo ${esc(SHOTS.vuk)}.`,
   state: (s, fmt) => [
     ['Lock (vreča)', s.locks > 0 || s.lockLit, s.lockLit ? 'DIMNIK ODPRT' : s.locks + ' / 3', 'on'],
-    ['Multiball', s.multiball, s.multiball ? (s.superLit ? 'SUPER!' : 'AKTIVEN') : '—', 'gold'],
+    ['Multiball', s.multiball, s.multiball ? (s.superLit ? 'SUPER!' : s.kepanje && s.darilni ? 'ZMEŠNJAVA' : s.kepanje ? 'KEPANJE' : 'AKTIVEN') : '—', 'gold'],
     ['Jackpot', true, fmt(s.jackpot), 'gold'],
+    ['Mini-wizardi', s.minisPlayed > 0, s.minisPlayed + ' / 3', 'gold'],
+    ['Koledar', s.doors > 0 || s.mysteryLit, s.mysteryLit ? 'VRATCA ČAKAJO' : s.doors + ' / 24'],
+    ['Kepa', s.kepaHits > 0 || s.kepaLit, s.kepaLit ? 'KEPANJE!' : s.kepaHits + ' / 5'],
+    ['Zvonček', s.zvoncek > 0, s.zvoncek > 0 ? '×' + s.zvoncekK + ' · ' + Math.ceil(s.zvoncek) + ' s' : '—', 'gold'],
+    ['Krog', s.round > 1, s.round],
     ['Jelka', s.treeLights > 0, s.treeLights + ' / 9'],
     ['Venec', s.venec > 0, s.venec + ' / 4'],
     ['Kickback', s.kickback, s.kickback ? 'DA' : 'NE'],

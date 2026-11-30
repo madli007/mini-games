@@ -249,7 +249,7 @@ export class UI {
       <div class="big">${fmt(d.score)}</div>
       <div class="rank" id="uRank">&nbsp;</div>
       <div class="stats-grid" style="text-align:left;max-width:300px;margin:10px auto">
-        ${nModes ? `<span>Opravljene misije</span><span>${d.modes || 0} / ${nModes}</span>` : ''}
+        ${nModes ? `<span>${esc(V.modesDoneLabel || 'Opravljene misije')}</span><span>${d.modes || 0} / ${V.modesCount || nModes}</span>` : ''}
         <span>Najdaljši combo</span><span>×${d.maxCombo}</span>
         <span>Največji jackpot</span><span>${fmt(d.maxJackpot)}</span>
         <span>Trajanje</span><span>${Math.floor(d.playSec / 60)}:${String(Math.floor(d.playSec % 60)).padStart(2, '0')}</span>
@@ -338,7 +338,7 @@ export class UI {
     if (this.panelT > 0) return;
     this.panelT = 0.12;
     const key = JSON.stringify([s.state, s.ball, s.mult, s.modesDone, s.modeLit, s.mode && [s.mode.i, Math.ceil(s.mode.t), s.mode.prog, s.mode.value],
-      s.next, s.locks, s.lockLit, s.kickback, Math.ceil(s.ballSave), s.extraBalls, s.extraLit, s.multiball, s.wizard, s.wizardLit, s.jackpot, s.rampsToMode, s.panelKey]);
+      s.next, s.modeLitList, s.select && s.select.idx, s.locks, s.lockLit, s.kickback, Math.ceil(s.ballSave), s.extraBalls, s.extraLit, s.multiball, s.wizard, s.wizardLit, s.jackpot, s.rampsToMode, s.panelKey]);
     if (key === this.lastSummary) return;
     this.lastSummary = key;
     const playing = s.state === 'play' || s.state === 'bonus';
@@ -347,9 +347,12 @@ export class UI {
     V.modes.forEach((m, i) => {
       const li = $('pm' + i);
       if (!li) return;
-      const run = s.mode && s.mode.i === i, done = s.modesDone && s.modesDone[i], lit = s.modeLit && s.next === i && !s.mode;
+      // modeLitList (več prižganih hkrati) in modeMarks (npr. ✓ dokončan, ½ začet) poda miza po želji
+      const run = s.mode && s.mode.i === i, done = s.modesDone && s.modesDone[i];
+      const lit = !s.mode && (s.modeLitList ? !!s.modeLitList[i] : s.modeLit && s.next === i);
+      const mark = s.modeMarks && s.modeMarks[i];
       li.className = run ? 'run' : done ? 'done' : lit ? 'lit' : '';
-      li.querySelector('small').textContent = run ? Math.ceil(s.mode.t) + ' s' : done ? '✓' : lit ? 'PRIŽGANA' : '';
+      li.querySelector('small').textContent = run ? Math.ceil(s.mode.t) + ' s' : done ? (mark || '✓') : lit ? (V.litLabel || 'PRIŽGANA') : '';
     });
     const w = $('pmW');
     if (w) w.className = 'wiz ' + (s.wizard ? 'run' : s.wizardLit ? 'lit' : '');

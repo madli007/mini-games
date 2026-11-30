@@ -10,6 +10,7 @@ import { SCOOP } from '../src/tables/alu/table.js';
 import { goldenRun, compareGolden, GOLDEN_SEEDS } from './golden.js';
 import { elementsTest } from './elements.js';
 import { bozicTest } from './bozic.js';
+import { bozic24Test } from './bozic24.js';
 
 function makeGame(table = ALU) { return mk(table); }
 
@@ -336,6 +337,7 @@ export function runAll(log = console.log, { games = 12, golden = undefined, gold
 
   // božična miza (games/bozicni-pinball/table)
   for (const r of bozicTest({ games })) check('božična: ' + r.name, r.ok, r.info);
+  for (const r of bozic24Test()) check('božična 24: ' + r.name, r.ok, r.info);
 
   const seeds = [];
   for (let i = 0; i < games; i++) seeds.push(1000 + i * 17);

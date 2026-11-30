@@ -1985,3 +1985,42 @@ Prompt: `prompts/49-adventni-koledar.md` (29. 11. 2026, commit `d2d3102`). Točk
 - Novi solo izzivi (5., 6., 12., 13., 19., 20. 12.) niso odigrani v brskalniku; dogodki in pragovi so iz obstoječih nalog, test preveri dogodke.
 - Izzivi, ki zahtevajo dolgo igro (pinball 500.000, Božični pinball 5 mio., letalnica) niso odigrani do konca; pot dogodka
   (`score:<igra>` iz `reportGame`) je pokrita s testom.
+
+# Božični pinball — pravila, načini, wizard, DMD, glasba (prompt 24, 30. 11. 2026)
+
+Rulesheet, legenda, bot statistika in vsote načinov: `games/bozicni-pinball/README.md`. Brez spremembe fizike (zlati test Alu zelen, f3).
+
+## Načrt
+- [x] Izbira načina v nabiralniku (flipperja menjata, oba hkrati potrdita, po 6 s privzeto), pismo po 6 rampah/svečah (+2 na način, največ +4)
+- [x] 6 načinov (Parklji na pohodu, Polni škornji, Vožnja s sanmi, Dimnik za dimnikom, Novoletna jelka, Ognjemet): utripajoče puščice v barvi
+      dobrega moža, časovnik, napredek, vrednost naslednjega strela, končna nagrada, ✓ dokončan / ½ odigran, ball save 10 s
+- [x] 3 mini-wizardi (2 žogici, 40 s), 2. mini → extra ball, Polnoč v Jelki (4 žogice, odštevanje 10 → 0, SREČNO, Novo leto ×2), 2. krog
+- [x] Kepanje multiball (Kepa 5×) in Božična zmešnjava (5 žogic), adventni koledar (24 vratc, 11 vrst nagrad), Zvonček ×2/×3,
+      hurry-up po locku, Snežna veriga ×5/×10, bonus po postavkah
+- [x] DMD: 16 animacij in 2 zaslona (`table/dmdfx.js`), napovedovalec z variantami, znaka ✉ ★ in pomišljaj v pisavi DMD
+- [x] Glasba (`table/music.js`): 13 tem iz ljudskih / javno dostopnih melodij; efekti (`table/sfx.js`); ognjemet, kepe in sani po žici na mizi
+- [x] Vstavki načinov P Š S D J O in ★★★ nad bonus X, stranska plošča (9 vrstic + Polnoč), panel stanja (koledar, Kepa, Zvonček, krog)
+- [x] Razvojne bližnjice v `?debug=1` (gumbi MIZA), testi `games/pinball/tests/bozic24.js` (76), orodje `tools/bozic-balance.mjs`
+- [x] Hub: 8 novih dosežkov, 4 naloge (2 načina v igri, 5 vratc, mini-wizard, tedenska Polnoč)
+- [x] Motor (splošne kljuke, Alu nespremenjen): `bonusLines`, `musicTheme` + predvajalnik pesmi, `view.sfx`, `dmd.anims`/`dmd.score`,
+      `debugActions`, `modeMarks`/`modeLitList`
+
+## Dnevnik
+- **Uravnoteženje.** Prva verzija: mini-wizard v 60 % bot iger (privzeta izbira je dajala oba Miklavževa načina zapored) → privzeta
+  izbira kroži po dobrih možeh, pismo dražje (3 → 6 ramp/sveč). Vsote načinov je bilo treba meriti s prisiljenim začetkom
+  (`--nacin=vsi`), ker bot pri normalni igri skoraj nikoli ne pride do 6. načina; »vse točke med načinom« vključujejo multiball,
+  zato se primerja »točke načina«. Iz 0,3–6 mio na 1,53–2,38 mio (±25 % ✓).
+- **Polnoč** je pri botu 0 % iger (prej s cenejšim pismom 2 %): najboljša bot igra pride do 8 od 9 potrebnih začetkov. Ozko grlo je
+  zadeti nabiralnik (desni orbit), ne rampe — zmanjšanje cene pisma skoraj ne spremeni statistike.
+- **Oba flipperja = potrdi** je najprej sprožilo premik izbire ob prvem pritisku (test je to ujel) → premik v zadnjih 0,3 s se razveljavi.
+- Zlati test in Alu: vse kljuke motorja so neobvezne; Alu nima `view.music`, zato ostane sintetična glasba.
+- Bash ob pisanju README-ja z `node -e` in backticki: lupina je backticke izvedla kot ukaze (brez škode), README je bil popravljen ročno.
+
+## Ni bilo preverjeno
+- **Ročno igranje z roko** (vsak način z resnično žogico od začetka do konca): podokno brskalnika je bilo večino časa skrito
+  (`requestAnimationFrame` dušen). V brskalniku so preverjeni: izbira v nabiralniku, začetek Vožnje s sanmi in Parkljev z bližnjico,
+  Polnoč (4 žogice, odštevanje, SREČNO, Novo leto), konec igre, vseh 16 DMD animacij (posnetki DMD), mapa strelov, telefon 375 px
+  in namizje, Alu miza; ostalo s testi (76 novih) in botom.
+- **fps** med ognjemetom: ni merljiv v skritem podoknu (CPU frame < 1 ms); sij ognjemeta je bil zmanjšan.
+- **Glasba in efekti niso poslušani** (brez zvoka v okolju): melodije so zapisane po spominu (ljudske / PD), ritem in harmonija sta poenostavljena.
+- Supabase: dosežki, naloge in lestvica le offline (`?offline=1`).

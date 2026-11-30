@@ -26,6 +26,7 @@ export function startApp(table, view = {}, opts = {}) {
   const renderer = new Renderer($('view'), T, game, bus, view);
   const dmd = new DMD($('dmd'), $('dmdGlow'), view.dmd || {}, PAL);
   const audio = new Audio(settings);
+  if (view.music) audio.setSongs(view.music);          // pesmi mize (teme glasbe po dogajanju)
   Board.init(table.id, opts.gameId || 'pinball', { achievements: table.achievements, events: table.events });
 
   const isTouch = matchMedia('(pointer: coarse)').matches;
@@ -80,7 +81,11 @@ export function startApp(table, view = {}, opts = {}) {
     'jackpot', 'superJackpot', 'multiball', 'modeStart', 'modeComplete', 'modeFail', 'wizardStart', 'mystery', 'skill', 'extraBall',
     'ballSave', 'combo', 'flipper']);
   const ALIAS = { standup: 'review', ballLocked: 'lock', lockRelease: 'scoopEject', captiveHit: 'drop', post: 'drop', magnet: 'rampEnter' };
-  bus.on('*', (d, n) => { if (SFX.has(n)) audio.play(n, d); else if (ALIAS[n]) audio.play(ALIAS[n], d); });
+  // efekti mize (view.sfx) imajo prednost: vrne true → efekt motorja se ne predvaja
+  bus.on('*', (d, n) => {
+    if (view.sfx && audio.playTable(view.sfx, n, d)) return;
+    if (SFX.has(n)) audio.play(n, d); else if (ALIAS[n]) audio.play(ALIAS[n], d);
+  });
   bus.on('msg', m => dmd.show(m));
   bus.on('endOfBall', d => {
     dmd.showBonus(d);
@@ -211,6 +216,10 @@ export function startApp(table, view = {}, opts = {}) {
     let lvl = 0;
     if (game.state === 'play' || game.state === 'bonus') lvl = game.rules.musicLevel ? game.rules.musicLevel() : (game.multi ? 3 : 1);
     if (lvl !== audio.intensity) audio.setIntensity(lvl);
+    if (view.music && audio.music) {
+      const th = lvl === 0 ? 'attract' : game.rules.musicTheme ? game.rules.musicTheme() : 'igra';
+      if (audio.music.theme !== th) audio.setTheme(th);
+    }
     audio.update();
     if (ui.screen === 'none' || game.state === 'attract') renderer.measure(realDt);
     fpsAcc += realDt; fpsN++;

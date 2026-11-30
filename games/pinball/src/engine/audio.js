@@ -37,7 +37,11 @@ export class Audio {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this.applyVolume();
     this.music = new Music(this);
+    if (this.songs) this.music.songs = this.songs;
   }
+  /** pesmi mize (view.music): { teme: { ime: pesem }, ravni: { 0: tema, … } } — glej Music.song */
+  setSongs(songs) { this.songs = songs; if (this.music) this.music.songs = songs; }
+  setTheme(name) { this.theme = name; if (this.music) this.music.setTheme(name); }
 
   impulse(sec, decay) {
     const ac = this.ac, n = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(2, n, ac.sampleRate);
@@ -186,6 +190,8 @@ export class Audio {
     this.intensity = level;
     if (this.music) this.music.setLevel(level);
   }
+  /** efekt mize (view.sfx(audio, ime, podatki) → true, če ga je predvajala) */
+  playTable(fn, name, d) { if (!this.ac || this.muted) return false; return !!fn(this, name, d || {}); }
   update() { if (this.music) this.music.tick(); }
 }
 
@@ -207,7 +213,29 @@ class Music {
     for (const k of ['pad', 'lead', 'arp']) { const s = ac.createGain(); s.gain.value = 0.35; this.L[k].connect(s); s.connect(A.revSend); }
     this.filter = ac.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = 900;
     this.L.bass.disconnect(); this.L.bass.connect(this.filter); this.filter.connect(A.musicBus);
+    this.songs = null; this.theme = null; this.song = null; this.songStep = 0;
     this.setLevel(0);
+  }
+
+  /** tema mize: pesem iz this.songs.teme (ljudske / javno dostopne melodije, glej view.music) */
+  setTheme(name) {
+    if (!this.songs || name === this.theme) return;
+    this.theme = name;
+    const s = this.songs.teme[name] || this.songs.teme[this.songs.privzeta];
+    if (s === this.song) return;
+    this.song = s;
+    this.songStep = 0;
+    this.prepSong(s);
+    this.setLevel(this.level);
+  }
+  /** melodija [[midi | null, dobe], …] → dogodki v korakih (1/4 dobe) */
+  prepSong(s) {
+    if (s._ev) return;
+    const ev = []; let pos = 0;
+    for (const [n, d] of s.melodija) { if (n != null) ev.push([Math.round(pos * 4), n, d]); pos += d; }
+    s._ev = new Map(ev.map(e => [e[0], e]));
+    s._meter = s.takt || 4;
+    s._len = Math.ceil(pos / s._meter - 1e-6) * s._meter * 4;     // cel takt, da se akordi ob ponovitvi ujemajo
   }
 
   setLevel(l) {
@@ -221,10 +249,10 @@ class Music {
     on('hat', l >= 1 ? (l >= 3 ? 0.22 : 0.14) : 0.0);
     on('snare', l >= 2 ? 0.3 : 0.0);
     on('arp', l === 0 ? 0.1 : l >= 2 ? 0.16 : 0.08);
-    on('lead', l >= 3 ? 0.14 : 0.0);
+    on('lead', this.song ? (l >= 1 ? 0.2 : 0.0) : l >= 3 ? 0.14 : 0.0);
     this.filter.frequency.setTargetAtTime(l >= 3 ? 2600 : l >= 2 ? 1600 : 900, t, 0.8);
     this.transpose = l >= 4 ? 3 : 0;
-    this.bpm = l >= 4 ? 128 : l >= 3 ? 120 : 112;
+    this.bpm = this.song ? this.song.bpm * (l >= 3 ? 1.06 : 1) : l >= 4 ? 128 : l >= 3 ? 120 : 112;
   }
 
   tick() {
@@ -239,6 +267,7 @@ class Music {
   }
 
   schedule(s, t) {
+    if (this.song) { this.scheduleSong(this.songStep++, t); return; }
     const ac = this.A.ac;
     const bar = Math.floor(s / 16) % 4, st = s % 16;
     // Am – F – C – G (i–VI–III–VII)
@@ -288,5 +317,65 @@ class Music {
     const mel = [12, -1, 10, -1, 7, -1, 10, 12, 15, -1, 14, -1, 12, 10, 7, -1];
     const m = mel[st];
     if (m >= 0 && (bar % 2 === 1 || this.level >= 4)) note(L.lead, N(root + 12 + m), beat * 0.45, 'sawtooth', 0.12, { detune: 6, lp: 3200 });
+  }
+  /** predvajanje pesmi mize: melodija (zvončki/flavta), akordi (pad), bas, kraguljčki in boben po ravneh */
+  scheduleSong(step, t) {
+    const ac = this.A.ac, S = this.song, L = this.L, lv = this.level, beat = 60 / this.bpm;
+    const st = step % S._len, perBar = S._meter * 4;
+    const bar = Math.floor(st / perBar), inBar = st % perBar;
+    const ch = S.akordi[bar % S.akordi.length];
+    const note = (bus, f, dur, type, vol, o = {}) => {
+      const osc = ac.createOscillator(), g = ac.createGain();
+      osc.type = type; osc.frequency.value = f;
+      if (o.detune) osc.detune.value = o.detune;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + (o.att || 0.005));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      let last = g;
+      if (o.lp) { const f2 = ac.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.setValueAtTime(o.lp, t); if (o.lp2) f2.frequency.exponentialRampToValueAtTime(o.lp2, t + dur); g.connect(f2); last = f2; }
+      osc.connect(g); last.connect(bus);
+      osc.start(t); osc.stop(t + dur + 0.05);
+    };
+    const noiseHit = (bus, dur, freq, vol, type = 'highpass') => {
+      const sN = ac.createBufferSource(); sN.buffer = this.A.noise;
+      const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+      const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      sN.connect(f); f.connect(g); g.connect(bus); sN.start(t, Math.random() * 0.5); sN.stop(t + dur + 0.02);
+    };
+    const tr = S.transpozicija || 0, root = ch[0] + tr, tri = ch[1] === 'm' ? [0, 3, 7] : [0, 4, 7];
+    // pad: akord na začetku takta (mehki pihala/godala)
+    if (inBar === 0) for (const iv of tri) for (const det of [-7, 7]) note(L.pad, N(root + 12 + iv), beat * S._meter * 1.05, 'triangle', 0.06, { detune: det, att: 0.25, lp: 1800, lp2: 700 });
+    // bas: na vsako dobo (valček v 3/4: 1. doba koren, nato kvinta)
+    if (inBar % 4 === 0) {
+      const b = inBar / 4, iv = S._meter === 3 ? (b === 0 ? 0 : 7) : (b % 2 ? 7 : 0);
+      note(L.bass, N(root - 12 + iv), beat * 0.8, 'triangle', 0.32, { lp: 900, lp2: 300 });
+    }
+    // boben (od ravni 1): mehak kick na 1. dobi, »snare« (krtačka) na 2./4. dobi
+    if (inBar % (S._meter === 3 ? 12 : 8) === 0) {
+      const osc = ac.createOscillator(), g = ac.createGain();
+      osc.frequency.setValueAtTime(110, t); osc.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+      g.gain.setValueAtTime(0.7, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      osc.connect(g); g.connect(L.kick); osc.start(t); osc.stop(t + 0.27);
+    }
+    if (S._meter === 4 ? inBar === 4 || inBar === 12 : inBar === 4 || inBar === 8) noiseHit(L.snare, 0.12, 2500, 0.35, 'bandpass');
+    // kraguljčki (sleigh bells) namesto hi-hata: osminke, med multiballom šestnajstinke
+    if (inBar % 2 === 0 || lv >= 3) {
+      noiseHit(L.hat, 0.05, 7000, inBar % 4 === 0 ? 0.55 : 0.3);
+      if (inBar % 4 === 2) note(L.hat, 5200 + Math.random() * 400, 0.05, 'sine', 0.05);
+    }
+    // arpeggio (zvončki / celesta) — v attractu tiho, med načinom glasneje
+    if (inBar % 2 === 0) {
+      const arpN = [0, 1, 2, 1], iv = [...tri, 12][arpN[(inBar / 2) % 4]];
+      note(L.arp, N(root + 24 + iv), beat * 0.3, 'sine', 0.08, { lp: 5000 });
+    }
+    // melodija
+    const e = S._ev.get(st);
+    if (e) {
+      const f = N(e[1] + tr + (S.oktava || 0) * 12), dur = Math.max(0.12, e[2] * beat * 0.92);
+      const lead = lv >= 1 ? L.lead : L.arp;
+      note(lead, f, dur, S.zvok || 'square', lv >= 1 ? 0.07 : 0.05, { lp: 2600, att: 0.01 });
+      note(lead, f * 2, dur * 0.6, 'sine', 0.04, {});
+      if (lv >= 2) note(lead, f, dur, 'sawtooth', 0.03, { detune: 8, lp: 1800 });
+    }
   }
 }

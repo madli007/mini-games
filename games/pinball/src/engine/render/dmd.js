@@ -45,12 +45,13 @@ const G = {
   '{': '00110 00100 00100 01000 00100 00100 00110', '}': '01100 00100 00100 00010 00100 00100 01100',
   ';': '00000 01100 01100 00000 01100 00100 01000', '@': '01110 10001 10111 10101 10111 10000 01110',
   '|': '00100 00100 00100 00100 00100 00100 00100', '♥': '01010 11111 11111 11111 01110 00100 00000', '&': '01100 10010 10100 01000 10101 10010 01101',
+  '✉': '00000 11111 11011 10101 10001 11111 00000', '★': '00100 00100 11111 01110 01010 10001 00000',
   ' ': '00000 00000 00000 00000 00000 00000 00000',
 };
 const FONT = {};
 for (const [ch, s] of Object.entries(G)) FONT[ch] = s.split(' ').map(r => parseInt(r, 2));
 const CARON = { 'Č': 'C', 'Š': 'S', 'Ž': 'Z' };
-const ACC = { 'Ć': 'C', 'Đ': 'D', 'É': 'E', 'Ä': 'A', 'Ö': 'O', 'Ü': 'U' };
+const ACC = { 'Ć': 'C', 'Đ': 'D', 'É': 'E', 'Ä': 'A', 'Ö': 'O', 'Ü': 'U', '—': '-', '–': '-', '½': '?' };
 
 export function textWidth(s, scale = 1) {
   return Math.max(0, String(s).length * 6 * scale - scale);
@@ -185,6 +186,8 @@ export class DMD {
   }
 
   drawScore(game, s) {
+    // zaslon mize med igro (npr. izbira načina, odštevanje): view.dmd.score(dmd, povzetek, igra) → true
+    if (this.o.score && this.o.score(this, s, game)) return;
     const C = hex(PAL.melt), cyan = hex(PAL.cyan), dim = [0.45, 0.3, 0.15];
     if (s.mode) {
       const m = s.mode, mc = hex(m.color);
@@ -220,6 +223,8 @@ export class DMD {
 
   drawMsg(m, game) {
     const k = m.t / m.dur, c = m.col, t = m.t;
+    // animacije mize (view.dmd.anims[ime](dmd, sporočilo, igra)) — lahko povozijo tudi vgrajene (npr. match)
+    if (this.o.anims && m.anim && this.o.anims[m.anim]) { this.o.anims[m.anim](this, m, game); return; }
     switch (m.anim) {
       case 'zoom': {
         const s = t < 0.25 ? 3 : 2;
@@ -360,6 +365,20 @@ export class DMD {
     if (b.tilted) {
       this.text('TILT', DW / 2, 2, { scale: 2, color: [1, 0.2, 0.2], align: 'center' });
       this.text('BREZ BONUSA', DW / 2, 22, { color: [1, 1, 1], align: 'center' });
+      return;
+    }
+    // bonus po postavkah (rules.bonusLines): vsaka postavka kratko, nato seštevek × bonus X
+    if (b.lines && b.lines.length) {
+      const step = Math.min(0.42, 2 / b.lines.length), i = Math.floor(b.t / step);
+      this.text(this.o.bonusTitle || 'BONUS', DW / 2, 0, { color: hex(PAL.cyan), align: 'center' });
+      if (i < b.lines.length) {
+        const [name, n, pts] = b.lines[i];
+        this.text(name + ' ' + n, DW / 2, 10, { color: [1, 1, 1], align: 'center' });
+        this.text(fmt(pts), DW / 2, 20, { color: C, align: 'center' });
+      } else {
+        this.text(fmt(b.base) + ' × ' + b.mult, DW / 2, 10, { color: [1, 1, 1], align: 'center' });
+        this.text(fmt(b.bonus), DW / 2, 19, { scale: textWidth(fmt(b.bonus), 2) < DW ? 2 : 1, color: C, align: 'center' });
+      }
       return;
     }
     const k = Math.min(1, b.t / 1.8);

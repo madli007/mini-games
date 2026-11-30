@@ -57,6 +57,7 @@ export function createDebug(api, mode) {
     <div>
       <button id="dbgHold">H zadrži</button><button id="dbgStep">N korak</button><button id="dbgPlace">G postavi</button><button id="dbgOv" class="on">V sloj</button>
     </div>
+    <div id="dbgTable"></div>
     <h4>FIZIKA</h4>
     <div id="dbgSl"></div>
     <div><button id="dbgReset">Privzeto</button><button id="dbgJson">J JSON</button></div>
@@ -70,6 +71,17 @@ export function createDebug(api, mode) {
     <div class="k" style="margin-top:6px">V debug načinu se rezultati ne shranjujejo na lestvico.</div>`;
   document.body.appendChild(panel);
   const $ = id => panel.querySelector('#' + id);
+  // razvojne bližnjice mize (rules.debugActions() → [{ label, run }]), npr. začni način, prižgi wizard
+  const acts = game.rules.debugActions ? game.rules.debugActions() : [];
+  if (acts.length) {
+    const box = $('dbgTable');
+    box.innerHTML = '<h4>MIZA (bližnjice)</h4>' + acts.map((a, i) => `<button data-act="${i}">${a.label}</button>`).join('');
+    box.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
+      if (game.state !== 'play') app.startGame();
+      acts[+b.dataset.act].run();
+      b.blur();
+    }));
+  }
   const sl = $('dbgSl');
   for (const [k, name, min, max, step, unit] of SLIDERS) {
     const id = 'dbgS_' + k;

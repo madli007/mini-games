@@ -112,6 +112,7 @@ export function bozicTest({ games = 12 } = {}) {
       const b = g.balls[0];
       for (let i = 0; i < 10; i++) { g.time += 5; R.onSwitch(i % 2 ? 'rampLMade' : 'rampRMade', { b }); }
       ok('10 ramp → extra ball prižgan v nabiralniku', R.extraLit && g.T.saucers.find(s => s.id === 'pisma').capture.maxUp > 0);
+      R.letterLit = false; R.holes();
       sink(g, 'pisma'); run(2.5);
       ok('nabiralnik: extra ball pobran, žogica izvržena proti levemu flipperju', g.extraBalls === 1 && ev.extraBall === 1 && g.balls[0] && !g.balls[0].captured && g.balls[0].x < 200, 'x ' + Math.round(g.balls[0] ? g.balls[0].x : -1));
       g.time += 10;
@@ -119,9 +120,9 @@ export function bozicTest({ games = 12 } = {}) {
       ok('combo: rampa → rampa → orbit (×3)', g.combo === 3 && ev.combo === 2 && g.maxCombo === 3);
       R.letterLit = true;
       sink(g, 'pisma'); run(0.1);
-      ok('pismo v nabiralniku: nagrada + »Pisma kmalu« (kljuka za prompt 24)', R.letters === 1 && !R.letterLit);
+      ok('pismo v nabiralniku: nagrada + izbira načina (prompt 24)', R.letters === 1 && !R.letterLit && R.select);
       for (let i = 0; i < 4; i++) R.onSwitch('venec', { idx: i, x: 0, y: 0 });
-      ok('adventni venec (4 sveče) → mystery prižgan + pismo', R.mysteryLit && R.letterLit && ev.venecComplete === 1);
+      ok('adventni venec (4 sveče) → mystery (adventni koledar) prižgan', R.mysteryLit && ev.venecComplete === 1);
       const tl = R.treeLights;
       R.onSwitch('okrasek', {});
       ok('Jelka: zadetek prižge lučko na jelki', R.treeLights === tl + 1);
@@ -155,7 +156,7 @@ export function bozicTest({ games = 12 } = {}) {
       for (const id of ['dimnik', 'pisma']) {
         const { g, T, run, R } = fresh();
         run(0.2);
-        R.lockLit = id === 'dimnik'; R.locksLit = 1; R.letterLit = id === 'pisma'; R.holes();
+        R.lockLit = id === 'dimnik'; R.locksLit = 1; R.letterLit = false; R.extraLit = id === 'pisma'; R.holes();
         const sa = T.saucers.find(s => s.id === id);
         g.after(0, () => {});
         const b = g.balls[0]; b.x = sa.x; b.y = sa.y; b.vy = -300; b.saucerCool = 0;

@@ -22,6 +22,20 @@ export const CFG = {
   jackpotZacetek: 500000,     // jackpot Darilnega multiballa (raste z vsakim zadetkom)
   locki: 3,                   // toliko zaklenjenih žogic v vreči → multiball
 
+  // prompt 24: načini, mini-wizardi, Polnoč, koledar, Zvonček
+  pismoPo: 6,                 // pismo se znova prižge po toliko rampah/svečah (+2 za vsak odigran način, največ +4)
+  izbiraSek: 6,               // čas za izbiro načina v nabiralniku (flipperja menjata, oba hkrati potrdita)
+  nacinSave: 10,              // ball save ob začetku načina
+  miniSek: 40,                // trajanje mini-wizarda (2 žogici)
+  miniSave: 15,
+  polnocSave: 20,             // ball save ob začetku Polnoči (4 žogice)
+  polnocOd: 10,               // odštevanje do polnoči (vsak velik strel −1)
+  kepZaKepanje: 5,            // Kepa 5× → Kepanje multiball v nabiralniku
+  zvoncekSek: 30,             // Zvonček: Z·V·O·N 2× zapored → ×2 vse točke (×3 ob tretjem)
+  zvoncekOkno: 30,            // »zapored«: drugi komplet Z·V·O·N v toliko sekundah
+  hurrySek: 15,               // hurry-up po locku (Sankališče, 750.000 → 150.000)
+  vratca: 24,                 // adventni koledar: vratc na igro
+
   // sporočila jedra (engine/game.js)
   sporocila: {
     start: ['TRIJE DOBRI MOŽJE', 'vesel december!', 'gold', 1.6],
@@ -56,4 +70,68 @@ export const SHOTS = {
   orbitL: 'Sankališče', vuk: 'Dimnik', rampL: 'Smučka', drops: 'Parklji', center: 'Jelka',
   rampR: 'Vlakec igrač', scoop: 'Pisma', orbitR: 'Desni orbit', kepa: 'Kepa', lanes: 'Z·V·O·N',
   pops: 'Snežaki', venec: 'Adventni venec',
+};
+
+/*
+ * NAČINI (prompt 24) — začnejo se v nabiralniku »Pisma« (desni orbit), ko je pismo prižgano.
+ * mož: miklavz | bozicek | mraz · cas: s · cilj: napredek do »dokončan« (poln dosežek za mini-wizard)
+ * nagrada: končna nagrada ob dokončanju (× krog) · zaporedje v seznamu = vrstni red na stranski plošči
+ */
+export const MODES = [
+  { id: 'parklji', mož: 'miklavz', ime: 'PARKLJI NA POHODU', kratko: 'Parklji', cas: 45, cilj: 6, nagrada: 1500000,
+    opis: 'Parklji uhajajo — podri jih, preden se dvignejo.', cilji: 'Parklji (drop tarče)' },
+  { id: 'skornji', mož: 'miklavz', ime: 'POLNI ŠKORNJI', kratko: 'Škornji', cas: 45, cilj: 6, nagrada: 1000000,
+    opis: 'Napolni škornje — 3 prižgani streli, vsak se premakne.', cilji: '3 prižgani streli' },
+  { id: 'sani', mož: 'bozicek', ime: 'VOŽNJA S SANMI', kratko: 'Sani', cas: 50, cilj: 4, nagrada: 1000000,
+    opis: 'Orbit → rampa → orbit → rampa: sani letijo po vasi.', cilji: 'orbit, rampa, orbit, rampa' },
+  { id: 'dimniki', mož: 'bozicek', ime: 'DIMNIK ZA DIMNIKOM', kratko: 'Dimniki', cas: 40, cilj: 3, nagrada: 250000,
+    opis: 'Hurry-up od 3 mio: zadeni dimnik, nato naslednjega.', cilji: 'Dimnik → Pisma → Dimnik' },
+  { id: 'jelka', mož: 'mraz', ime: 'NOVOLETNA JELKA', kratko: 'Jelka', cas: 50, cilj: 9, nagrada: 600000,
+    opis: 'Okrasi jelko: Jelka 2 lučki, vsak strel 1.', cilji: 'Jelka + vsi streli' },
+  { id: 'ognjemet', mož: 'mraz', ime: 'OGNJEMET', kratko: 'Ognjemet', cas: 40, cilj: 40, nagrada: 750000,
+    opis: 'Snežaki in rampe: točke rastejo. Zadnjih 10 s ×2!', cilji: 'Snežaki in rampe' },
+];
+
+/** mini-wizardi (ko sta oba načina dobrega moža odigrana) — kratek multiball z 2 žogicama v nabiralniku */
+export const MINIS = [
+  { id: 'miklavzevo', mož: 'miklavz', ime: 'MIKLAVŽEVO', opis: 'Vse drop tarče so jackpot!', cilji: 'Parklji = jackpot' },
+  { id: 'svetivecer', mož: 'bozicek', ime: 'SVETI VEČER', opis: 'Obe rampi sta jackpot, sani vozijo.', cilji: 'rampi = jackpot' },
+  { id: 'sprejem', mož: 'mraz', ime: 'NOVOLETNI SPREJEM', opis: 'Jelka utripa — Jelka je super jackpot.', cilji: 'Jelka = super jackpot' },
+];
+
+/** barve in imena dobrih mož */
+export const MOZJE = {
+  miklavz: { ime: 'MIKLAVŽ', barva: '#9cc8ff' },
+  bozicek: { ime: 'BOŽIČEK', barva: '#ff4d5e' },
+  mraz: { ime: 'DEDEK MRAZ', barva: '#7fb2ff' },
+};
+
+/** adventni koledar (mystery): nagrade za vratca — teža, ime, kratko (DMD) */
+export const VRATCA = [
+  { id: 'tocke', w: 26, ime: 'DARILO' },
+  { id: 'save', w: 10, ime: 'ANGELČEK' },
+  { id: 'lock', w: 9, ime: 'DARILO V VREČO' },
+  { id: 'bonusx', w: 10, ime: 'BONUS +1×' },
+  { id: 'pismo', w: 11, ime: 'PISMO PRIŽGANO' },
+  { id: 'zvoncek', w: 9, ime: 'ZVONČEK ×2' },
+  { id: 'kickback', w: 7, ime: 'SANKAČ PRIPRAVLJEN' },
+  { id: 'jelka', w: 7, ime: 'LUČKE NA JELKI' },
+  { id: 'extra', w: 2, ime: 'EXTRA BALL' },
+  { id: 'siba', w: 9, ime: 'MIKLAVŽEVA ŠIBA' },
+];
+
+/** napovedovalec: več variant za ista dogajanja (naključno) */
+export const NAPOVED = {
+  jackpot: ['JACKPOT!', 'JACKPOT', 'DARILO!', 'JACKPOT ZA PRIDNE'],
+  parkeljPobegnil: ['PARKELJ POBEGNIL!', 'UŠEL JE!', 'PARKLJI SO SPET GOR'],
+  parkeljUjet: ['PARKELJ UJET', 'NA VERIGI!', 'POD ŠIBO!'],
+  ujeti: ['UJETI!', 'VSI NA VERIGI!', 'MIKLAVŽ JE ZADOVOLJEN'],
+  skorenj: ['ŠKORENJ POLN', 'ŠE EN ŠKORENJ', 'DARILO V ŠKORENJ'],
+  sani: ['SANI LETIJO', 'HOP, JELENČKI!', 'NAPREJ PO VASI'],
+  saniCakajo: ['SANI POČAKAJO', 'NAROBE ZAVOJ', 'JELENI ČAKAJO'],
+  dimnik: ['DIMNIK!', 'SKOZI DIMNIK', 'DARILO POD JELKO'],
+  jelka: ['LUČKA PRIŽGANA', 'JELKA SE SVETI', 'ŠE ENA LUČKA'],
+  ognjemet: ['BUM!', 'RAKETA!', 'OGNJEMET!', 'PRASK!'],
+  polnoc: ['POLNOČ SE BLIŽA …', 'ŠE MALO DO POLNOČI', 'URA TIKTAKA'],
+  konec: ['ČAS JE POTEKEL', 'KONEC NAČINA', 'TO JE BILO TO'],
 };

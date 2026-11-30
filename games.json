@@ -49,7 +49,11 @@
       { "id": "igraj", "tier": "e", "text": "Odigraj igro Božičnega pinballa", "event": "play:bozicni-pinball", "target": 1 },
       { "id": "5mio", "tier": "m", "text": "V Božičnem pinballu doseži 5.000.000 točk", "event": "score:bozicni-pinball", "target": 1, "cmp": "gte", "goal": 5000000 },
       { "id": "super-jp", "tier": "h", "text": "V Božičnem pinballu zadeni super jackpot", "event": "bozicni-pinball:superjackpot", "target": 1 },
-      { "id": "w-mb3", "tier": "w", "text": "Sproži 3 darilne multiballe v Božičnem pinballu", "event": "bozicni-pinball:multiball", "target": 3 }
+      { "id": "w-mb3", "tier": "w", "text": "Sproži 3 darilne multiballe v Božičnem pinballu", "event": "bozicni-pinball:multiball", "target": 3 },
+      { "id": "nacini-2", "tier": "m", "text": "V eni igri Božičnega pinballa odigraj 2 načina", "event": "bozicni-pinball:nacini", "target": 1, "cmp": "gte", "goal": 2 },
+      { "id": "vratca-5", "tier": "m", "text": "Odpri 5 vratc adventnega koledarja v Božičnem pinballu", "event": "bozicni-pinball:vratca", "target": 5 },
+      { "id": "mini", "tier": "h", "text": "V Božičnem pinballu začni mini-wizard", "event": "bozicni-pinball:mini", "target": 1 },
+      { "id": "w-polnoc", "tier": "w", "text": "Doseži Polnoč v Božičnem pinballu", "event": "bozicni-pinball:polnoc", "target": 1 }
     ]
   },
   {

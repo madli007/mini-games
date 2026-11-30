@@ -202,6 +202,9 @@ function buildLamps(T) {
   for (const [id, x, y, color, label] of small) lamp(id, x, y, { r: 8, color, group: 'shot', label });
   // zgornji kanali Z·V·O·N in bonus X
   ['Z', 'V', 'O', 'N'].forEach((ch, i) => lamp('lane' + i, 230 + 50 * i, 160, { r: 11, label: ch, group: 'top' }));
+  // načini (prompt 24): 6 vstavkov v barvah dobrih mož + 3 mini-wizardi (★), barvo nastavijo pravila
+  ['P', 'Š', 'S', 'D', 'J', 'O'].forEach((ch, i) => lamp('mode' + i, 207 + i * 30, 778, { r: 9, label: ch, group: 'modes', color: [PAL.miklavz, PAL.miklavz, PAL.bozicek, PAL.bozicek, PAL.mraz, PAL.mraz][i] }));
+  for (let i = 0; i < 3; i++) lamp('mini' + i, 252 + i * 30, 804, { r: 8, label: '★', group: 'modes', color: [PAL.miklavz, PAL.bozicek, PAL.mraz][i] });
   for (let k = 2; k <= 6; k++) lamp('mult' + k, 202 + (k - 2) * 40, 748, { r: 10, label: k + '×', group: 'mult', color: PAL.gold });
   // sveče adventnega venca (4) v krogu okoli zvezde super jackpota
   for (let i = 0; i < 4; i++) {

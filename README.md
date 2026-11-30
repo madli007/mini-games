@@ -7,7 +7,7 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
 
 - Objavljeno: **https://madli007.github.io/mini-games/**
 - Igre: **Reakcija** (demo: dnevni izziv + dvoboj do 10 igralcev), **Alu Pinball** (motor + miza kot modul), **Božični pinball**
-  (»Trije dobri možje«: druga miza na istem motorju — rampe, dimnik, jelka, darilni multiball), **Potapljanje ladjic**
+  (»Trije dobri možje«: druga miza na istem motorju — 6 načinov, 3 mini-wizardi, wizard Polnoč, adventni koledar), **Potapljanje ladjic**
   (kapitani, mana, powerupi; solo proti AI, dnevni izziv, dvoboj, battle royale do 10, TV pogled), **Hrčkova krogla**
   (3D, 28 prog — od ~10-sekundnih sprintov do dvominutnega maratona, težavnost ★–★★★★★ izmerjena z meritvami;
   7 turnirjev/pokalov s prenosom časa in svojimi lestvicami — Klasični, Hrčkov, Sprint, Svetovna turneja, Maraton, Peklenski,

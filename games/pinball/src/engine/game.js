@@ -333,10 +333,12 @@ export class Game {
   endOfBall() {
     this.rules.onBallEnd();
     this.state = 'bonus';
-    const base = this.bonus, mult = this.mult, tilted = this.tilted;
+    // miza lahko poda bonus po postavkah: rules.bonusLines() → [[ime, število, točke], …] (namesto zbranega bonusa)
+    const lines = this.rules.bonusLines ? this.rules.bonusLines() : null;
+    const base = lines ? lines.reduce((a, l) => a + l[2], 0) : this.bonus, mult = this.mult, tilted = this.tilted;
     const bonus = tilted ? 0 : base * mult;
     this.score += bonus;
-    this.emit('endOfBall', { base, mult, bonus, tilted, ball: this.ballNum });
+    this.emit('endOfBall', { base, mult, bonus, tilted, ball: this.ballNum, lines });
     this.after(3.4, () => {
       this.resetBallVars();
       if (this.extraBalls > 0) {

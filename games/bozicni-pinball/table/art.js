@@ -494,6 +494,51 @@ export function drawRampEmissive(g) {
 /* ------------------------------------------------------------------ */
 const smoke = [], flakes = [];
 let lastT = 0;
+// ognjemet in kepe (prompt 24): dogodka 'firework' in 'snowball' iz pravil
+const rockets = [], embers = [], snowballs = [];
+let fxBus = null;
+function bindFx(game) {
+  if (!game.bus || fxBus === game.bus || !game.bus.on) return;
+  fxBus = game.bus;
+  game.bus.on('firework', d => { if (rockets.length < 24) rockets.push({ x: d.x, y: 990, tx: d.x + (Math.random() - 0.5) * 40, ty: d.y, t: 0, dur: 0.55 + Math.random() * 0.2, color: d.color || '#ffd166', big: !!d.big }); });
+  game.bus.on('snowball', d => {
+    const n = Math.min(30, d.n || 10);
+    for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 80 + Math.random() * 260; snowballs.push({ x: d.x, y: d.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, t: 0, life: 0.5 + Math.random() * 0.6, r: 1.2 + Math.random() * 2.4 }); }
+    if (snowballs.length > 200) snowballs.splice(0, snowballs.length - 200);
+  });
+}
+function drawFx(g, e, dt, R, time) {
+  // Novo leto: ognjemet sam od sebe
+  if (R.novoLeto && Math.random() < dt * 1.6) rockets.push({ x: 80 + Math.random() * 420, y: 990, tx: 80 + Math.random() * 420, ty: 120 + Math.random() * 300, t: 0, dur: 0.7, color: ['#ffd166', '#ff3b4a', '#4cf08a', '#8fdcff', '#c77dff'][Math.floor(Math.random() * 5)], big: Math.random() < 0.3 });
+  for (let i = rockets.length - 1; i >= 0; i--) {
+    const r = rockets[i]; r.t += dt;
+    const k = Math.min(1, r.t / r.dur), x = r.x + (r.tx - r.x) * k, y = r.y + (r.ty - r.y) * (1 - (1 - k) * (1 - k));
+    g.fillStyle = 'rgba(255,240,200,.9)'; g.fillRect(x - 1, y - 1, 2, 4);
+    if (e) { e.beginPath(); e.arc(x, y, 4, 0, TAU); e.fillStyle = hexA(r.color, 0.6); e.fill(); }
+    if (k >= 1) {
+      rockets.splice(i, 1);
+      const n = r.big ? 70 : 38;
+      for (let j = 0; j < n; j++) { const a = j / n * TAU + Math.random() * 0.2, v = (r.big ? 230 : 150) * (0.6 + Math.random() * 0.5); embers.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 1 + Math.random() * 0.6, color: r.color }); }
+      if (embers.length > 700) embers.splice(0, embers.length - 700);
+      if (e) { e.beginPath(); e.arc(x, y, r.big ? 60 : 38, 0, TAU); e.fillStyle = hexA(r.color, 0.18); e.fill(); }
+    }
+  }
+  for (let i = embers.length - 1; i >= 0; i--) {
+    const p = embers[i]; p.t += dt; p.vy += 120 * dt; p.vx *= Math.pow(0.4, dt); p.vy *= Math.pow(0.5, dt); p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.t > p.life) { embers.splice(i, 1); continue; }
+    const a = 1 - p.t / p.life, fl = Math.sin(p.t * 40 + i) > -0.3 ? 1 : 0.3;
+    g.globalAlpha = a * fl; g.fillStyle = p.color; g.fillRect(p.x - 1, p.y - 1, 2.2, 2.2);
+    if (e) { e.globalAlpha = a * 0.45; e.fillStyle = p.color; e.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); e.globalAlpha = 1; }
+  }
+  g.globalAlpha = 1;
+  for (let i = snowballs.length - 1; i >= 0; i--) {
+    const p = snowballs[i]; p.t += dt; p.vy += 600 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.t > p.life) { snowballs.splice(i, 1); continue; }
+    g.globalAlpha = 1 - p.t / p.life; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fillStyle = '#f4f9ff'; g.fill();
+  }
+  g.globalAlpha = 1;
+  void time;
+}
 
 const lampV = (game, id, time) => {
   const o = game.lamps[id]; if (!o || !o.v) return 0;
@@ -549,7 +594,13 @@ export function drawToys(g, e, game, env, time) {
   const tk = R.trainT ? (game.time - R.trainT) / 1.8 : 1;
   drawTrain(g, e, tk < 1 ? 0.05 + tk * 0.9 : 0.04, time);
   // ---- sani z jeleni čez vrh mize (med multiballom in v attract) ----
-  if (R.mb || game.state === 'attract') drawSleigh(g, e, (time * 0.09) % 1.25, time);
+  // Vožnja s sanmi: sani po žici sledijo napredku (zgrešen strel = sani počakajo); Sveti večer: sani krožijo
+  const m = R.mode;
+  if (m && m.def.id === 'sani') drawSleigh(g, e, Math.min(1, m.sleigh + (m.leg >= 4 ? 0 : 0.03 * Math.sin(time * 3))), time);
+  else if (R.wiz && R.wiz.def.id === 'svetivecer') drawSleigh(g, e, (time * 0.16) % 1.1, time);
+  else if (R.mb || R.snow || game.state === 'attract') drawSleigh(g, e, (time * 0.09) % 1.25, time);
+  bindFx(game);
+  drawFx(g, e, dt, R, time);
   // ---- sneženje (subtilno, nikoli prek žogice: drobne prosojne pike) ----
   const st = settings();
   const want = st.snow === false ? 0 : Math.round(60 * pk);

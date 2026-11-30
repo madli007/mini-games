@@ -172,6 +172,15 @@ supabase/scores.sql       stara tabela scores (arhiv, ne spreminjaj)
 | `tick(dt)`, `substep(dt)`, `ballTick(b)` | vsak frame, vsak korak fizike, vsaka žogica (npr. kickback) |
 | `lamps(set, time)` | stanje luči: `set(id, 0 ugasnjena · 1 sveti · 2 utripa · 3 hitro utripa, barva)` |
 | `dmdIdle(summary)`, `summary()`, `gameStats()`, `isMulti()`, `musicLevel()`, `abort()` | DMD vrstica, paneli, statistika ob koncu, multiball, glasba, prekinitev |
+| `bonusLines()` | (neobvezno) bonus ob koncu žogice po postavkah `[[ime, število, točke], …]` — DMD jih našteje, nato × bonus X |
+| `musicTheme()` | (neobvezno) ime teme za `view.music` (npr. način, multiball, wizard); v attractu je tema `attract` |
+| `debugActions()` | (neobvezno) `[{ label, run }]` — gumbi »MIZA (bližnjice)« v `?debug=1` (začni način, prižgi wizard …) |
+
+`summary()` lahko vrne tudi `modeMarks` (oznaka na seznamu načinov, npr. ✓ / ½) in `modeLitList` (več prižganih načinov hkrati).
+Pogled mize (`view.js`) lahko poda: `music` (`{ privzeta, teme: { ime: { melodija, akordi, bpm, takt } } }` — predvajalnik pesmi v
+`audio.js`, sicer ostane sintetična glasba Alu), `sfx(audio, ime, podatki)` (efekti mize; vrne `true`, če nadomesti efekt motorja),
+`dmd.anims[ime](dmd, sporočilo, igra)` (lastne DMD animacije za `say(..., { anim })`, lahko povozijo vgrajene) in
+`dmd.score(dmd, povzetek, igra)` (lasten zaslon med igro, vrne `true`), `ui.modesDoneLabel`, `ui.modesCount`, `ui.litLabel`.
 
 Jedro (`game`) ponuja: `addScore(pts, x, y, bonus)`, `shot(id, x, y)`, `say(text, sub, barva, o)`, `after(s, fn)`, `spawnLater`,
 `serveBall`, `autoLaunch`, `addABall`, `captureSaucer`/`ejectSaucer(id, b, smer)`, `lockBall(id, b)`, `releaseLock(id, n|'all')`,
