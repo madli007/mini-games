@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Božični pinball (3/4 — pravila, načini, wizard, DMD, glasba)
 
-> **Stanje:** ⬜ čaka — predpogoj: 23 ✅ (lahko takoj)
+> **Stanje:** ✅ narejeno (commit 8a7efc4, 30. 11. 2026)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/24-pinball-bozic-pravila.md in ga v celoti izvedi.«**
