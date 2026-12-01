@@ -63,6 +63,7 @@ export function createPhysics(T, H) {
     const dx = b.x - _cx, dy = b.y - _cy, d2 = dx * dx + dy * dy;
     if (d2 >= rr * rr) return;
     if (s.oneWay && ((b.x - s.ax) * s.nx + (b.y - s.ay) * s.ny) < 0) return;
+    if (s.passMoving && b.vx * s.nx + b.vy * s.ny > 0) return;     // enosmerni deflektor: žogica, ki leti skozenj v smeri normale, gre naprej brez potiska
     const d = Math.sqrt(d2);
     if (d < 1e-6) return;
     const nx = dx / d, ny = dy / d, cx = _cx, cy = _cy;

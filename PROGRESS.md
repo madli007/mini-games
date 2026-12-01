@@ -2066,3 +2066,34 @@ Rulesheet, legenda, bot statistika in vsote načinov: `games/bozicni-pinball/REA
 - »Deli« z `navigator.share` (testni brskalnik ga nima; gumb se tam ne pokaže) in dejanski prenos PNG (preverjen `toBlob`).
 - Pravi telefon (le emulacija 375×812); animacije štetja v vidnem zavihku (testni zavihek je bil skrit).
 - Letnik naslednjih let: dosežek `hub:pogled-nazaj` je brez leta — značka za 2027 bi ga potrebovala z letom v ključu.
+
+---
+
+# Božični pinball: lestvica »Moje igre«, berljiva pravila, deflektor pod Jelko (1. 12. 2026)
+
+Povratna informacija: lestvica kaže le en rezultat, pravila in legenda se slabo vidijo, ovira na sredini žogico vrže naravnost dol.
+
+- [x] Lestvica: `get_leaderboard` kaže najboljšo igro **vsakega igralca** (z enim igralcem = ena vrstica, čeprav so v
+      `game_scores` 4 igre). `hub.getTopScores({ mine: true })` (adapterja: neobvezen `userId`) → v pinball motorju
+      `Board.myScores()`; stranski panel »MOJE IGRE« (top 5 z datumom), v oknu LESTVICA zavihek »Moje igre« (top 10).
+      Velja za obe mizi (motor). Brez spremembe sheme.
+- [x] Mapa strelov → »MAPA STRELOV IN PRAVILA«: široka kartica (900 px, na namizju dva stolpca), večja mapa in napisi,
+      legenda v mreži (16 px), opomba v okvirju, nov seznam `view.ui.help.rules` (7 pravil Božične mize). Opis načina v levem
+      panelu svetlejši in večji.
+- [x] SDTM: kanal Jelka leži točno na sredini med flipperjema (x 282,5); šibki streli in odboji od Okraska/konic sten so se
+      vračali po kanalu naravnost med flipperja. Nov deterministični merilec (prelet časa udarca 0–500 ms, oba flipperja,
+      inlane + cradle; SDTM = pade po sredini brez dotika flipperja): **3,1 % → 0,8 %** udarcev. Rešitev: majhen enosmerni
+      obrnjen V »Zvezdica« pod ustjem (272,5–292,5 × 616–628). Motor: nova zastavica segmenta `passMoving` (žogica, ki leti v
+      smeri normale, gre skozi brez potiska — brez nje je V odrival strele navzgor in ubil okna ramp); Alu miza je ne uporablja,
+      zlati test f3 nespremenjen.
+- [x] Prva verzija (velik V 606, 20 × 24) je zagozdila žogico med konico stene in krakom (razmik 18,6 px < 26) — ujel bot test
+      (igre 1800 s, 373 ball searchev). Končni V ima ≥ 26 px.
+- [x] Balans: brez SDTM je bila žogica 109 s (prej 69 s) → vodila outlanov 63/502 → **64/501**. Bot 180 iger (test):
+      igra 356 s, žogica 93 s, sredina 20 %, outlane 79 %, ball search 0,58. Test »outlane 35–65 %« → »sredina 10–40 %,
+      outlane ≤ 85 %« (cilj prompta 23 za sredino je bil 20–40 %). Okno Jelke iz inlana 14 → 30 ms (super jackpot lažji).
+- Lestvica ostane `miza:bozic:f3` (fizika motorja se ni spremenila; miza je zdaj nekoliko lažja, stari rezultati ostanejo).
+- [x] Lestvica v igri arkadno (obe mizi): stranski panel, začetni zaslon (top 3) in DMD kažejo **najboljše igre**
+      (`hub.getTopScores`, isti igralec je lahko večkrat, kot na pravem avtomatu). Okno LESTVICA: zavihki »Najboljše igre«
+      (privzeto, z datumom), »Igralci« (najboljša igra vsakega, danes/teden/vseh časov), »Moje igre«, prejšnje verzije, arhiv.
+- Preverjeno: `node games/pinball/tests/run-node.mjs` 180/180, `node tests/run-node.mjs` 324/324, brskalnik offline (namizje,
+  mapa tudi 375×812), konzola brez napak, Alu miza se naloži.

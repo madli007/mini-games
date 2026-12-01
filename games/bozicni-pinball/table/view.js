@@ -99,6 +99,15 @@ export const ui = {
     legend: [[PAL.red, 'multiball / jackpot'], [PAL.gold, 'super jackpot / Polnoč'], [PAL.green, 'lock / hurry-up'], [PAL.orange, 'extra ball'],
       [PAL.violet, 'adventni koledar'], [PAL.white, 'combo'], [PAL.silver, 'pismo (načini)'], [PAL.snow, 'Kepanje'],
       [MOZJE.miklavz.barva, 'način: Miklavž'], [MOZJE.bozicek.barva, 'način: Božiček'], [MOZJE.mraz.barva, 'način: Dedek Mraz']],
+    rules: [
+      ['Skill shot:', 'izstreli v utripajoči kanal Z·V·O·N (flipperja premikata kanal). Drži levi flipper med izstrelitvijo in v 3 s zadeni Kepo z zgornjim flipperjem = super skill shot.'],
+      ['Darilni multiball:', 'zbij vse 3 Parklje → Dimnik v Sankališču se odpre → zadeni Sankališče (darilo v vrečo). 3 darila = multiball s 3 žogicami.'],
+      ['Jackpot:', 'med multiballom rdeče puščice (obe rampi, oba orbita). Vsi 4 → super jackpot v Jelki.'],
+      ['Pisma (načini):', 'desni orbit odpre nabiralnik. Flipperja izbirata, oba hkrati potrdita. 6 načinov, 2 za vsakega dobrega moža.'],
+      ['Mini-wizardi in POLNOČ:', 'oba načina enega moža → njegov mini-wizard. Vsi trije mini-wizardi → POLNOČ v Jelki, nato Novo leto (vse ×2).'],
+      ['Combo:', 'zaporedni veliki streli v 4 s (bele puščice). Extra ball po 10 rampah, adventni koledar po 4 svečah venca.'],
+      ['Varnost:', 'Angelček (ball save) 10 s po izstrelitvi, kickback Sankač v levem outlanu. Tresenje (B/↑) zmerno: 2 opozorili, nato TILT.'],
+    ],
   },
   idle: (s, esc) => {
     if (s.select) {

@@ -27,7 +27,7 @@ export function createTable(opts = {}) {
     const s = {
       ax, ay, bx, by,
       r: o.r ?? 2, e: o.e ?? 0.4, kind: o.kind || 'wall', layer: o.layer ?? 0,
-      active: o.active ?? true, flash: 0, cool: 0, data: o.data || null, oneWay: !!o.oneWay,
+      active: o.active ?? true, flash: 0, cool: 0, data: o.data || null, oneWay: !!o.oneWay, passMoving: !!o.passMoving,
       nx: 0, ny: 0, look: o.look || 'rail', draw: o.draw ?? true, id: o.id || '',
       rubber: o.rubber ?? (o.look === 'rubber' || o.look === 'rubberPost' || o.kind === 'sling'),
       color: o.color || null,

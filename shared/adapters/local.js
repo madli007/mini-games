@@ -447,10 +447,10 @@ export class LocalBackend {
     }));
   }
 
-  async getTopScores({ game, seed = null, limit = 10, asc = false }) {
+  async getTopScores({ game, seed = null, limit = 10, asc = false, userId = null }) {
     const all = this._profiles();
     return S.load('db:scores', [])
-      .filter(r => r.game === game && (seed == null || r.seed === seed))
+      .filter(r => r.game === game && (seed == null || r.seed === seed) && (userId == null || r.user_id === userId))
       .sort((a, b) => (asc ? a.score - b.score : b.score - a.score) || (a.created_at < b.created_at ? -1 : 1))
       .slice(0, Math.max(1, Math.min(limit, 100)))
       .map(r => ({

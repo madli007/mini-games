@@ -271,9 +271,10 @@ export class SupabaseBackend {
     }));
   }
 
-  async getTopScores({ game, seed = null, limit = 10, asc = false }) {
+  async getTopScores({ game, seed = null, limit = 10, asc = false, userId = null }) {
     let q = this.client.from('game_scores').select('user_id,score,meta,created_at,profiles(nickname,avatar,equipped)').eq('game', game);
     if (seed != null) q = q.eq('seed', seed);
+    if (userId != null) q = q.eq('user_id', userId);
     const rows = check(await q.order('score', { ascending: asc }).order('created_at', { ascending: true }).limit(Math.max(1, Math.min(limit, 100))));
     return rows.map(({ profiles: p, ...r }) => ({ ...r, nickname: p?.nickname || '???', avatar: p?.avatar || { emoji: '❔', color: '#888' }, equipped: p?.equipped || {} }));
   }

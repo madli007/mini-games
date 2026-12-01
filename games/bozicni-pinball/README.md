@@ -44,7 +44,8 @@ Pred izstrelitvijo flipperja premikata utripajoči skill shot kanal. Na začetne
 | Adventni venec | 4 standupi (sveče): 2 ob rampah, 2 ob jelki | — | mystery (prompt 24), pismo |
 
 Spodaj »italijansko dno« iz Alu mize (slingi »Sankač«, inlani, outlani, flipperji); vrh vodil med inlanom in outlanom je
-13 px bližje sredini (več žogic v outlane, glej »Občutek«). Kickback »Sankač« v levem outlanu, ball save »Angelček« (S).
+12 px bližje sredini (64 / 501, več žogic v outlane, glej »Občutek«). Pod ustjem Jelke je majhen enosmerni deflektor
+»Zvezdica« (obrnjen V, `passMoving`): žogica, ki se po kanalu vrne, ne pade naravnost med flipperja (SDTM 3,1 % → 0,8 % udarcev). Kickback »Sankač« v levem outlanu, ball save »Angelček« (S).
 
 **Zakaj sta Dimnik in Pisma v orbitih:** merilec strelov je pokazal, da so streli med centrom in orbitoma pri tej geometriji
 flipperjev hitro »prepihani« (okno 4–10 ms, kot Alu livarna 1–7 ms). Luknja v kanalu orbita, ki se odpre le, ko je na

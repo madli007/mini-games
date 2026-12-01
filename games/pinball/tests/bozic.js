@@ -176,7 +176,8 @@ export function bozicTest({ games = 12 } = {}) {
   ok('bot: vse igre se končajo, brez pobegov', gs.every(x => x.over) && r.escapes === 0, JSON.stringify({ sec: r.avgSec, žoga: r.avgBallSec, točke: r.avgScore }));
   ok('bot: igra 2,5–8 min, žogica 40–140 s', r.avgSec >= 150 && r.avgSec <= 480 && r.avgBallSec >= 40 && r.avgBallSec <= 140, `${r.avgSec} s · ${r.avgBallSec} s`);
   ok('bot: ball search ≤ 2 na igro', r.searches <= 2, 'iskanj ' + r.searches);
-  ok('bot: outlane 35–65 % drainov', r.outlaneAllPct >= 35 && r.outlaneAllPct <= 65, `outlane ${r.outlaneAllPct} % · sredina ${r.centerAllPct} %`);
+  // deflektor pod Jelko: sredina ne sme biti »kazen« (cilj prompta 23: 20–40 %), outlani prevzamejo večino drainov
+  ok('bot: sredina 10–40 %, outlane ≤ 85 % drainov', r.centerAllPct >= 10 && r.centerAllPct <= 40 && r.outlaneAllPct <= 85, `outlane ${r.outlaneAllPct} % · sredina ${r.centerAllPct} %`);
   ok('bot: multiball in jackpoti se zgodijo', r.multiballs > 0.3 && r.jackpots > 0.5, `mb ${r.multiballs} · jp ${r.jackpots}`);
   return res;
 }

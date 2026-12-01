@@ -15,7 +15,7 @@ import { PAL, SHOTS } from './config.js';
 
 export const PLUNGER_Y = 957;
 /** x vrha vodil med inlanom in outlanom (levo, desno) */
-export const OUT = { l: 63, r: 502 };
+export const OUT = { l: 64, r: 501 };
 
 /** gladka pot skozi kontrolne točke (Catmull-Rom), n vzorcev na odsek */
 export function smooth(pts, n = 6) {
@@ -100,6 +100,12 @@ export function buildTable() {
   /* ---------- center »Jelka«: ozek kanal, ujeta žogica »Okrasek«, jelka (igrača) ---------- */
   seg(265, 598, 266, 452, { r: 3, look: 'gold' });
   seg(301, 596, 299, 452, { r: 3, look: 'gold' });
+  // deflektor »Zvezdica« pod ustjem kanala (obrnjen V, enosmerni): strel navzgor gre skozi, žogica, ki se po kanalu
+  // vrne (šibek strel, odboj od Okraska ali konic sten), pa ne pade naravnost med flipperja (SDTM), ampak k levemu/desnemu.
+  // Kanal leži točno na sredini med flipperjema (x 282,5). Merilec SDTM: 3,1 % → 0,8 % vseh udarcev, okna strelov enaka.
+  // Majhen (pokrije le ustje), nizko pod konicama sten: razmik konica–krak ≥ 26 px, da se žogica ne zagozdi.
+  seg(272.5, 628, 282.5, 616, { oneWay: true, passMoving: true, kind: 'gate', e: 0.3, look: 'gate' });
+  seg(282.5, 616, 292.5, 628, { oneWay: true, passMoving: true, kind: 'gate', e: 0.3, look: 'gate' });
   T.captive('okrasek', POS.captiveA[0], POS.captiveA[1], POS.captiveB[0], POS.captiveB[1], { look: 'gold' });
   T.toy('jelka', { x: POS.tree[0], y: POS.tree[1], spin: 0.6,
     shape: { segs: [[0, -62, -36, 48, 4], [0, -62, 36, 48, 4], [-36, 48, 36, 48, 4]] }, data: { label: 'JELKA' } });
@@ -151,7 +157,7 @@ export function buildTable() {
   T.sensor('outlane', 528, 800, 14, { idx: 1 });
 
   /* ---------- strele (combo, merilec strelov, debug, pomoč) ---------- */
-  T.shot('orbitL', { label: SHOTS.orbitL + ' · Dimnik', switches: ['orbitL'], x: 46, y: 420, color: PAL.white, labelX: 70, labelY: 300 });
+  T.shot('orbitL', { label: SHOTS.orbitL + ' · Dimnik', switches: ['orbitL'], x: 46, y: 420, color: PAL.white, labelX: 150, labelY: 300 });
   T.shot('vuk', { label: SHOTS.vuk + ' (odprt v Sankališču)', switches: ['dimnik'], x: POS.vuk[0], y: POS.vuk[1], combo: false, minor: true, color: PAL.green });
   T.shot('rampL', { label: SHOTS.rampL, switches: ['rampLMade'], x: 250, y: 560, color: PAL.ice, labelX: 200, labelY: 452 });
   T.shot('drops', { label: SHOTS.drops, switches: ['drop'], x: 139, y: 516, combo: false, color: PAL.miklavz, labelX: 120, labelY: 572 });

@@ -8,6 +8,7 @@ import * as Store from './storage.js';
 import * as Board from './leaderboard.js';
 
 const $ = id => document.getElementById(id);
+const dateSl = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('sl-SI', { day: 'numeric', month: 'numeric' }) + ' ' + d.toLocaleTimeString('sl-SI', { hour: '2-digit', minute: '2-digit' }); };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export class UI {
@@ -27,9 +28,9 @@ export class UI {
   }
 
   /* ---------------- pomožno ---------------- */
-  open(html, name) {
+  open(html, name, cls = '') {
     this.screen = name;
-    this.ov.innerHTML = `<div class="card glass">${html}</div>`;
+    this.ov.innerHTML = `<div class="card glass ${cls}">${html}</div>`;
     requestAnimationFrame(() => { if (this.screen === name) this.ov.classList.add('show'); });   // zaprt v istem frame-u → ne prikaži
     const prim = this.ov.querySelector('.btn.primary');
     if (prim && !matchMedia('(pointer:coarse)').matches) setTimeout(() => prim.focus({ preventScroll: true }), 60);
@@ -103,7 +104,7 @@ export class UI {
 
   /**
    * pomoč »?«: prekrivna mapa strelov (vsi veliki streli s puščicami in imeni) + legenda barv vstavkov.
-   * view.ui.help = { legend: [[barva, besedilo], …], note } — streli in barve so iz T.shots (color, label).
+   * view.ui.help = { legend: [[barva, besedilo], …], note, rules: [[naslov, besedilo], …] } — streli in barve so iz T.shots (color, label).
    */
   showHelp(back) {
     const T = this.app.game.T, H = this.V.help || {}, o = T.outline;
@@ -118,22 +119,28 @@ export class UI {
       return `<line x1="${from[0]}" y1="${from[1]}" x2="${sh.x}" y2="${sh.y}" stroke="${c}" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#hm${i})" opacity=".85"/>
         <marker id="hm${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>
         <circle cx="${sh.x}" cy="${sh.y}" r="9" fill="none" stroke="${c}" stroke-width="2"/>
-        <text x="${lx}" y="${ly}" fill="#fff" stroke="#000" stroke-width="5" paint-order="stroke" font-size="30" font-weight="800" text-anchor="middle" font-family="Rajdhani, Segoe UI, sans-serif">${esc(sh.label)}</text>`;
+        <text x="${lx}" y="${ly}" fill="#fff" stroke="#000" stroke-width="7" paint-order="stroke" font-size="36" font-weight="800" text-anchor="middle" font-family="Rajdhani, Segoe UI, sans-serif">${esc(sh.label)}</text>`;
     }).join('');
     const flips = T.flippers.map(f => {
       const tx = f.px + Math.cos(f.rest) * f.len, ty = f.py + Math.sin(f.rest) * f.len;
       return `<line x1="${f.px}" y1="${f.py}" x2="${tx}" y2="${ty}" stroke="#e8eef6" stroke-width="12" stroke-linecap="round"/>`;
     }).join('');
-    const legend = (H.legend || []).map(([c, t]) => `<span class="lg"><i style="background:${c}"></i>${esc(t)}</span>`).join('');
+    const legend = (H.legend || []).map(([c, t]) => `<li class="lg"><i style="background:${c};color:${c}"></i>${esc(t)}</li>`).join('');
+    const rules = (H.rules || []).map(([k, t]) => `<li><b>${esc(k)}</b> ${esc(t)}</li>`).join('');
     this.open(`
-      <div class="h2">MAPA STRELOV</div>
-      <svg class="shotmap" viewBox="0 0 600 1000" role="img" aria-label="Mapa strelov">
-        <path d="M${o.x1},1000 L${o.x1},${o.cy} A${o.r},${o.r} 0 0 1 ${o.x2},${o.cy} L${o.x2},1000 Z" fill="rgba(20,40,80,.55)" stroke="rgba(255,214,102,.7)" stroke-width="4"/>
-        ${flips}${arrows}
-      </svg>
-      ${legend ? `<div class="legend">${legend}</div>` : ''}
-      ${H.note ? `<div class="hint">${esc(H.note)}</div>` : ''}
-      <button class="btn primary" id="uBack">NAZAJ</button>`, 'help');
+      <div class="h2">MAPA STRELOV IN PRAVILA</div>
+      <div class="help-grid">
+        <svg class="shotmap" viewBox="-60 0 720 1000" role="img" aria-label="Mapa strelov">
+          <path d="M${o.x1},1000 L${o.x1},${o.cy} A${o.r},${o.r} 0 0 1 ${o.x2},${o.cy} L${o.x2},1000 Z" fill="rgba(20,40,80,.55)" stroke="rgba(255,214,102,.7)" stroke-width="4"/>
+          ${flips}${arrows}
+        </svg>
+        <div class="help-text">
+          ${legend ? `<h4>BARVE PUŠČIC</h4><ul class="legend">${legend}</ul>` : ''}
+          ${H.note ? `<p class="help-note">${esc(H.note)}</p>` : ''}
+          ${rules ? `<h4>PRAVILA</h4><ul class="rules">${rules}</ul>` : ''}
+        </div>
+      </div>
+      <button class="btn primary" id="uBack">NAZAJ</button>`, 'help', 'wide');
     this.on('uBack', () => back === 'pause' ? this.showPause() : this.showStart());
   }
 
@@ -189,13 +196,14 @@ export class UI {
   }
 
   /**
-   * lestvica: zavihki »Ta verzija« (seed trenutne fizike), »Prejšnje verzije«, »Arhiv (pred portalom)«
+   * lestvica: zavihki »Najboljše igre« (arkadno, seed trenutne fizike), »Igralci« (najboljša igra vsakega), »Moje igre«,
+   * »Prejšnje verzije«, »Arhiv (pred portalom)«
    * (samo Alu: stara tabela scores z inicialkami, samo branje)
    */
   showScores(back) {
     const st = Store.loadStats(this.tableId);
     const prev = Board.previousSeeds();
-    const tabs = [{ id: 'now', label: 'Ta verzija (f' + PHYSICS_VERSION + ')' }];
+    const tabs = [{ id: 'games', label: 'Najboljše igre (f' + PHYSICS_VERSION + ')' }, { id: 'now', label: 'Igralci' }, { id: 'mine', label: 'Moje igre' }];
     if (prev.length) tabs.push({ id: 'prev', label: 'Prejšnje verzije' });
     if (this.V.archive) tabs.push({ id: 'arch', label: 'Arhiv (pred portalom)' });
     const mins = Math.round(st.playSec / 60);
@@ -230,12 +238,30 @@ export class UI {
         return;
       }
       if (!ui) { el.innerHTML = '<div class="hint">Lestvica ni dosegljiva.</div>'; return; }
+      if (id === 'mine' || id === 'games') {
+        el.innerHTML = '<div class="hint">nalagam …</div>';
+        Board.refresh().then(() => {
+          if (!$('uBoard') || !this.ov.querySelector(`#uTabs button[data-t="${id}"].on`)) return;
+          if (id === 'games') {
+            const rows = Board.scores();
+            el.innerHTML = rows.length ? `<ol class="board">${rows.map(e => `<li class="${e.me ? 'me' : ''}"><span class="n">${Board.who(e)} <small class="when">${esc(dateSl(e.p && e.p.created_at))}</small></span><span class="s">${fmt(e.score)}</span></li>`).join('')}</ol>
+              <div class="hint">10 najboljših iger na tej mizi — isti igralec je lahko večkrat (kot na pravem avtomatu).</div>`
+              : '<div class="hint">Lestvica je še prazna — postavi prvi rekord!</div>';
+            return;
+          }
+          const rows = Board.myScores();
+          el.innerHTML = rows.length ? `<ol class="board mine">${rows.map(e => `<li><span class="n">${esc(dateSl(e.date))}</span><span class="s">${fmt(e.score)}</span></li>`).join('')}</ol>
+            <div class="hint">Tvojih 10 najboljših iger na tej mizi.</div>`
+            : '<div class="hint">Na tej mizi še nimaš shranjene igre.</div>';
+        });
+        return;
+      }
       const fmtS = s => fmt(s);
       if (id === 'now') ui.leaderboard(el, { seed: Board.seed(), title: '', periods: ['all', 'week', 'today'], format: fmtS });
       else ui.leaderboard(el, { tabs: prev.map(p => ({ label: p.label, seed: p.seed })), title: '', format: fmtS });
     };
     this.ov.querySelectorAll('#uTabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.t)));
-    Board.whenReady().then(() => { if (this.screen === 'scores') show('now'); });
+    Board.whenReady().then(() => { if (this.screen === 'scores') show('games'); });
     this.on('uBack', () => back === 'over' ? this.app.startGame() : this.showStart());
     this.on('uMenu', () => this.showStart());
   }
@@ -319,6 +345,9 @@ export class UI {
     const ttl = $('pBoardTitle'); if (ttl) ttl.textContent = 'LESTVICA · f' + PHYSICS_VERSION;
     $('pBoard').innerHTML = s.length ? s.map((e, i) => `<li class="${i === highlight ? 'new' : ''}${e.me ? ' me' : ''}"><span class="n">${Board.who(e)}</span><span class="s">${fmt(e.score)}</span></li>`).join('')
       : '<li class="empty"><span></span><span>Še ni rezultatov</span><span></span></li>';
+    const mine = Board.myScores().slice(0, 5), pm = $('pMine');
+    if (pm) pm.innerHTML = mine.length ? mine.map(e => `<li><span class="n">${esc(dateSl(e.date))}</span><span class="s">${fmt(e.score)}</span></li>`).join('')
+      : '<li class="empty"><span></span><span>Še ni iger</span><span></span></li>';
     const st = Store.loadStats(this.tableId);
     $('pStats').innerHTML = `
       <span>Iger</span><span>${st.games}</span>

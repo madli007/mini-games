@@ -1,5 +1,5 @@
 /* =====================================================================
-   LESTVICA — skupna lestvica huba, po uporabniku (portal)
+   LESTVICA — skupna lestvica huba (portal); v igri arkadno: najboljše igre (isti igralec večkrat)
    Rezultati gredo prek hub.submitScore v game_scores (vezano na user_id;
    ime in avatar iz profila). seed = 'miza:<id>:f<PHYSICS_VERSION>', zato so
    rezultati vedno primerljivi; ob novi verziji fizike se lestvica začne
@@ -13,7 +13,7 @@ import { PHYSICS_VERSION } from './config.js';
 const SHARED = '../../../../shared/';
 let hub = null, ui = null, cfg = null, ready = null;
 let tableId = 'alu', gameId = 'pinball', hooks = {};
-let top = [];
+let top = [], mine = [];
 const listeners = [];
 
 export const seedFor = (id, v = PHYSICS_VERSION) => `miza:${id}:f${v}`;
@@ -41,18 +41,26 @@ export const hasHub = () => !!hub;
 export const hubApi = () => ({ hub, ui });
 export const hasProfile = () => !!(hub && hub.profile && hub.profile.nickname);
 
-/** top 10 trenutne mize in verzije fizike */
+/**
+ * top 10 trenutne mize in verzije fizike — arkadno: najboljše IGRE (isti igralec je lahko večkrat),
+ * kot high score tabela na pravem avtomatu. Najboljša igra vsakega igralca je v oknu LESTVICA (zavihek »Igralci«).
+ */
 export async function refresh() {
   await whenReady();
   if (!hub) return top;
   try {
-    const rows = await hub.getLeaderboard({ seed: seed(), limit: 10 });
+    const rows = await hub.getTopScores({ seed: seed(), limit: 10 });
     top = rows.map(r => ({ name: r.nickname || '???', score: Number(r.score), p: r, me: r.user_id === hub.userId }));
+    // moje igre: samo moje igre na tej mizi
+    const my = await hub.getTopScores({ seed: seed(), limit: 10, mine: true });
+    mine = my.map(r => ({ score: Number(r.score), date: String(r.created_at || ''), meta: r.meta || {} }));
     changed();
   } catch (e) { /* brez povezave: ostane zadnja znana lestvica */ }
   return top;
 }
 export const scores = () => top.slice();
+/** moje najboljše igre na tej mizi: [{ score, date, meta }] */
+export const myScores = () => mine.slice();
 
 /** se rezultat uvrsti na top 10? */
 export function qualifies(score) {
