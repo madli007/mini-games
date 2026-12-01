@@ -151,8 +151,13 @@ odpravi prižigat ugasle svetilke ter iskat drobce.
   (samodejna kakovost).
 
 ### Zvok in glasba
-- Lastna sinteza (Web Audio) po vzoru `../rusilec/sound.js`: skok, pristanek, iskrica (višina tona raste v nizu),
-  svetilka, krogla (nabijanje, met, vrnitev), zadetek, poškodba, smrt, kontrolna točka, izhod.
+- Lastna sinteza (Web Audio) po vzoru `../rusilec/sound.js`: skok, iskrica (višina tona raste v nizu),
+  svetilka, krogla (nabijanje, met, vrnitev) — to so »Kresnikovi« zvoki in ostanejo sintetizirani.
+- **Vzorci s Kenney.nl (CC0, OGG)** za fizične zvoke: koraki in pobiranje iz **RPG Audio**, pristanek, zadetek,
+  poškodba iz **Impact Sounds**; kontrolna točka in izhod iz **Music Jingles**. Pred prenosom paketa uporabniku povej
+  ime, vir in velikost in počakaj na potrditev; v `games/kresnik/sounds/` le uporabljene datoteke + `CREDITS.md`;
+  rezerva = sinteza. OGG brez pretvorbe (Safari ni cilj). **Grafika ostane lastna** (poslikan videz je identiteta igre;
+  Kenneyjevi 2D paketi so ploski vektorji/pixel art in se ne ujemajo).
 - **Glasba:** preprost proceduralni sekvencer (2–3 glasovi, ponavljajoč se motiv, ~60–90 s zanka) za zemljevid,
   gozd in šefa. Lasten motiv (lahko po motivu slovenske ljudske pesmi, ki je javna last). Ločen drsnik/izklop za glasbo
   in zvoke.

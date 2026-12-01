@@ -52,8 +52,9 @@
 - **Denar kariere** (ločen od kovancev huba, le v igri) za mesta v pokalu. Kovanci huba še vedno samo prek
   `hub.reportGame` (ne podvajaj ekonomije).
 - **Avtomobilčki (vsaj 6)** z lastnostmi (hitrost, pospešek, oprijem, masa, pogon 4×4/zadnji): npr. buggy, »škatlica«,
-  monster truck (visoko vzmetenje, počasen v ovinkih), formula (hiter, nizek, slab na travi), džip, policijski. Lastni
-  modeli iz primitivov. Odklepanje z denarjem kariere in zmagami pokalov.
+  monster truck (visoko vzmetenje, počasen v ovinkih), formula (hiter, nizek, slab na travi), džip, policijski. Modeli
+  iz **Kenney Toy Car Kit / Car Kit** (CC0) po postopku iz 51 (`models.js`, rezerva iz primitivov, lastna imena), videz
+  naj se ujema z lastnostmi (monster truck visok, formula nizka). Odklepanje z denarjem kariere in zmagami pokalov.
 - **Nadgradnje** po avtomobilčku: motor, baterija (pospešek), gume (oprijem), vzmetenje, masa — 3 stopnje, vplivajo na
   parametre v `car.js` prek ene funkcije (`carParams(base, upgrades)`) s testi. Lestvice časov in dnevna proga uporabljajo
   **le osnovne parametre izbranega razreda**, da so primerljive (ali ločena lestvica po razredu — odloči in zapiši).
@@ -65,6 +66,9 @@
 - **Kuhinja** (ploščice — zelo gladko, pult kot višje nadstropje, skok čez korito, kozarci kot stebri, drobtine),
   **klet/garaža** (beton, orodje, kabli, police, tekoči trak iz starega sesalnika — izmisli si), **vrt** (trava, zemlja,
   luže, cvetlični lonci, vrtna cev, ograja), **otroška soba** (kocke, tirnice, plišasti medvedki kot ovire, ples svetlobe).
+- Dekor iz Kenney paketov (CC0, postopek iz 51): kuhinja **Food Kit** + Furniture Kit, vrt **Nature Kit**, klet/garaža
+  **Factory Kit** / **Survival Kit**, otroška soba Toy Car Kit, Furniture Kit, **Platformer Kit** (kocke, igrače).
+  Zvoke powerupov sestavi iz Impact/Interface Sounds ali sintetiziraj.
 - Vsak prostor: svoje površine, dekor, osvetlitev (vrt: dnevna svetloba in senca drevesa; klet: žarnica). Orodje
   `tools/dirke-tracks.mjs` preveri vse proge (bot prevozi, medalje iz `medalsFromDev`).
 

@@ -753,6 +753,12 @@ GLB-ji (ne celi paketi).
 - **Ladjice** → **Pirate Pack** (190, 2D ladje in ploščice morja), **Impact Sounds** (zadetki, pljuski).
 - **Reakcija, Zaporedje, Ustavi uro** → Interface Sounds, UI Audio, Music Jingles (pravi zvoki namesto sintetiziranih).
 - **Hub / dosežki** → Medals (27), Emotes Pack (ikone medalj in dosežkov).
+- **Avtomobilčki** (prompti 51–52, že prilagojena) → **Furniture Kit** (dnevna soba), **Toy Car Kit** / Car Kit
+  (avtomobilčki, lastna imena), **Racing Kit** (stožci, ograje, rampe); v 52 Food, Nature, Factory/Survival Kit za nove
+  prostore; Impact/Interface Sounds, Music Jingles. Motorček in gume ostanejo sintetizirani. Največji pridobitek od vseh iger.
+- **Motorist** (prompt 32, prilagojen) → samo dekor ozadja (Nature, Building/Factory, Racing Kit) in zvoki; motor in
+  voznik ostaneta iz primitivov (ujemanje s fiziko in ragdollom).
+- **Kresnik** (prompt 36, prilagojen) → samo zvoki (RPG Audio, Impact Sounds, Music Jingles); poslikana grafika ostane lastna.
 - **Pinball, Božični pinball, Herodle** → ne (namenoma brez slikovnih datotek oz. brez slik).
 - **Zvok:** vse igre imajo zdaj sintetiziran WebAudio. Kenney zvoki (**OGG**) gredo v repo kar taki (Safari ni cilj).
   Zvoki ostanejo izklopljivi z obstoječim gumbom.

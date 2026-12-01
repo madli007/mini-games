@@ -31,9 +31,11 @@
 - **Rezultat:** čas dirke (3 krogi) v ms. **Manj je bolje** (`scoreOrder: 'asc'`, prikaz kot čas). Ločeno se hrani
   najboljši krog.
 
-Igra je naša: ime, avtomobilčki, proge, powerupi, grafika in zvok so lastni, **ne kopija nobene obstoječe RC dirkaške
+Igra je naša: ime, imena avtomobilčkov, proge in powerupi so lastni, **ne kopija nobene obstoječe RC dirkaške
 igre** (brez znanih imen, avtomobilov, prog, powerupov z enakimi imeni ali videza). Žanr (majhni RC avtomobilčki v
 velikem človeškem svetu) je splošen; vsebina je izvirna, slovensko obarvana (domača dnevna soba, kuhinja, klet, vrt).
+**3D modeli in zvočni vzorci so lahko CC0 iz [Kenney.nl](https://kenney.nl/assets)** (glej »Grafika 3D« in »Zvok«);
+vse ostalo je lastno.
 
 ### Jedro: občutek vožnje (najpomembnejše)
 RC avtomobilček je **lahek, hiter, poskočen in malo nor**: hitro pospeši, se ob trku odbije, v zraku se vrti, po
@@ -96,8 +98,9 @@ pristanku malo poskakuje, na gladkih tleh drsi. Ni simulator, ni pa niti »vožn
 - **Validator** (`validateTrack` → seznam napak v slovenščini): zaprta linija, kontrolne točke po vrsti, kosi v mejah,
   start na tleh, znani `type`/`model`/`surface`, medalje padajoče. Za vse proge in kasneje za urejevalnik.
 - **Kosi (vsaj):** `floor` (ploskev s površino), `box` (blok/polica), `ramp` (klančina), `wall` (stena/rob proge),
-  `cylinder` (steber, noga mize, kozarec), `prop` (pohištvo in igrače iz knjižnice modelov iz primitivov: kavč,
-  miza, stol, knjiga, kocka, lego zid, kabel, copata, žoga, rastlina v loncu), `pit` (luknja: padec → vrnitev),
+  `cylinder` (steber, noga mize, kozarec), `prop` (pohištvo in igrače iz knjižnice modelov — Kenney GLB, kjer obstaja,
+  sicer primitivi: kavč, miza, stol, knjiga, kocka, lego zid, kabel, copata, žoga, rastlina v loncu; trkalnik je vedno
+  preprost — škatle/valji v `pieces.js` — nikoli mreža modela), `pit` (luknja: padec → vrnitev),
   `water` (luža), `booster` (pospešek v smeri). Vsak kos ima trkalnik in izris.
 - **Prve proge (sklop »Dnevna soba«, 4–5 prog)**, vsaka 3 krogi po 15–30 s za dobrega voznika: npr. »Pod kavčem«
   (preproga in parket), »Knjižni skoki« (klančine iz knjig), »Mizni most« (gor po deski na mizo, dol s skokom),
@@ -138,10 +141,26 @@ pristanku malo poskakuje, na gladkih tleh drsi. Ni simulator, ni pa niti »vožn
 - **Three.js 0.160.0** (ista pripeta verzija in import map kot Krogla). Uporabi `../krogla/render/` (teksture,
   materiali, post, samodejna kakovost `detectQuality`/`QUALITY`); kar zahteva Kroglino progo, izpusti in zapiši.
 - **Svet v človeškem merilu** je glavni čar: velike noge mize, kavč kot gora, preproga z vzorcem (proceduralna tekstura),
-  parket z režami, okno z dnevno svetlobo in mehkimi sencami, svetilka. Lastni nizkopoligonski modeli iz primitivov
-  (brez zunanjih modelov). Na nizki kakovosti brez senc in post-processinga, a prepoznavno.
-- **Avtomobilček:** lasten model iz primitivov (karoserija buggyja ali »kocka na kolesih«, spojler, antena, ki niha),
-  kolesa se vrtijo in obračajo, karoserija se nagiba na vzmeteh. Barva iz konfiguracije (kasneje trgovina in nadgradnje).
+  parket z režami, okno z dnevno svetlobo in mehkimi sencami, svetilka. Na nizki kakovosti brez senc in
+  post-processinga, a prepoznavno.
+- **Modeli s Kenney.nl (CC0, GLB):** pohištvo iz **Furniture Kit**, avtomobilčki iz **Toy Car Kit** (rezerva Car Kit),
+  ovire in oznake proge (stožci, ograje, rampe, startna črta) iz **Racing Kit**; za 52 kasneje Food Kit (kuhinja),
+  Nature Kit (vrt), Factory/Survival Kit (klet, garaža). Postopek:
+  - Pred prenosom paketa uporabniku povej ime, vir in velikost zipa in počakaj na potrditev. Zip razpakiraj v začasno
+    mapo zunaj repoja; v `games/dirke/models/` kopiraj **samo uporabljene** GLB-je (in njihove teksture), ne celih paketov.
+  - `games/dirke/models/CREDITS.md`: paket, avtor (Kenney), licenca CC0, povezava.
+  - Nalaganje z `GLTFLoader` iz `three@0.160.0/examples/jsm/loaders/GLTFLoader.js` (ista verzija v import mapi),
+    enkrat ob zagonu z zaslonom nalaganja; isti model več krat → `InstancedMesh` ali deljena geometrija.
+  - **Merilo:** Kenney modeli niso v metrih — vsak model normaliziraj na ciljno velikost iz `pieces.js` (miza 0,75 m …),
+    ne obratno; fizika in trkalniki ne smejo biti odvisni od modela.
+  - **Rezerva:** če se model ne naloži (ali `?models=0`), nariši isti kos iz primitivov. Igra mora biti igralna brez modelov.
+  - Kenney slog je ploske barve brez PBR tekstur; tla (parket, preproga, ploščice) ostanejo proceduralna iz
+    `../krogla/render/textures.js`. Pazi, da se oboje ujema (rahlo zmanjšaj `roughness`/kovinskost Kroglinih tal, enoten
+    tone mapping); če kombinacija izgleda slabše, raje pusti primitive in to zapiši v `PROGRESS.md`.
+- **Avtomobilček:** model iz Toy Car Kit. Preveri, ali so kolesa ločena vozlišča (vrtenje, krmiljenje); če niso, kolesa
+  odstrani in jih dodaj iz primitivov. Antena, ki niha, je lahko dodatek iz primitivov. Karoserija se nagiba na vzmeteh.
+  Barva iz konfiguracije (zamenjaj barvo glavnega materiala karoserije; kasneje trgovina in nadgradnje). Avtomobilčkom
+  daj **lastna imena**.
 - **Kamera za avtom:** gladko sledi (vzmet), rahlo nad in za avtom, pri hitrosti malo dlje in širši FOV, ob vzvratni
   vožnji ne obrne divje, ne gre skozi stene (žarek do avta, približaj). Alternativa v nastavitvah: **pogled od zgoraj**
   (izvirni zamisel iz točke 10, priročen na telefonu). Rahel tresljaj ob trdem pristanku (spoštuj `prefers-reduced-motion`).
@@ -162,8 +181,11 @@ pristanku malo poskakuje, na gladkih tleh drsi. Ni simulator, ni pa niti »vožn
 
 ### Zvok
 - Lastna sinteza (Web Audio) po vzoru `../krogla/audio.js` / `../rusilec/sound.js`: **električni motorček** (visok
-  cvileč ton iz vrtljajev, dva oscilatorja + šum), cviljenje gum pri driftu, pristanek, trk (plastika), brizg, odštevanje,
-  kontrolna točka, krog, cilj. Izklop zvoka v nastavitvah.
+  cvileč ton iz vrtljajev, dva oscilatorja + šum) in cviljenje gum pri driftu ostaneta sintetizirana.
+- **Vzorci s Kenney.nl (CC0, OGG):** trk (plastika), pristanek, brizg iz **Impact Sounds**; odštevanje, kontrolna
+  točka, krog, gumbi menija iz **Interface Sounds**; cilj in medalje iz **Music Jingles**. Enak postopek kot pri modelih
+  (potrditev prenosa, samo uporabljene datoteke v `games/dirke/sounds/`, vpis v `CREDITS.md`, rezerva = sinteza).
+  Safari ni ciljni brskalnik, OGG brez pretvorbe. Izklop zvoka v nastavitvah.
 
 ### Hub, XP, dosežki, naloge
 - `hub.init({ gameId: 'dirke', scoreOrder: 'asc' })`, `ui.header({ title: 'Avtomobilčki' })`.
@@ -181,7 +203,8 @@ pristanku malo poskakuje, na gladkih tleh drsi. Ni simulator, ni pa niti »vožn
 trki, površine, korak — brez DOM-a), `car.js` (vozilo z žarki, vzmeti, oprijem, prevrnitev), `track.js` (loader,
 validator, linija, napredek, kontrolne točke, vrnitev na progo), `pieces.js` (kosi in knjižnica modelov: trkalnik + opis
 za izris), `rules.js` (čas, krogi, medalje, odklepanje), `ghost.js` (kanali nad `../krogla/ghost.js`), `autopilot.js`,
-`input.js`, `view.js` (Three.js), `camera.js`, `debug.js`, `sound.js`, `cloud.js`, `tracks/*.json`, `README.md`.
+`input.js`, `view.js` (Three.js), `models.js` (nalaganje GLB, normalizacija merila, rezerva iz primitivov),
+`camera.js`, `debug.js`, `sound.js`, `cloud.js`, `tracks/*.json`, `models/`, `sounds/`, `README.md`.
 
 ### Testi (`tests/dirke.js`, vključi v `tests/run-node.mjs` in `tests.html`)
 - `rules.js`: medalje, najboljši krog, odklepanje, `medalsFromDev`.
@@ -233,6 +256,7 @@ kljukicami, dnevnik, »Ni bilo preverjeno«).
   MCP orodja, ga poženi kot migracijo in preveri `get_advisors` (security + performance); sicer napiši v
   `PROGRESS.md`, kaj mora uporabnik pognati.
 - Zunanje knjižnice le prek CDN z natančno pripeto verzijo (Three.js 0.160.0).
+- Asseti (GLB, OGG) so v repoju, ne s CDN-ja; skupaj naj bodo čim manjši (cilj < 5 MB za igro).
 - Čisto logiko (fizika, pravila, validator, medalje, ghost kanali) daj v ločene module brez DOM-a in dodaj teste.
 - Telefon (portret in ležeče, 375 px) in namizje.
 

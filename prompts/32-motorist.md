@@ -120,7 +120,12 @@ Igra je naša: ime, proge, voznik, motor, grafika in zvok so lastni, ne kopija n
   uporabi le neodvisne dele in to zapiši.
 - **Teren:** ekstrudiran profil (globina ~6 m) s teksturo glede na temo, sprednji rob poudarjen, za progo 2–3 plasti
   ozadja z globino (paralaksa: skale, drevesa, hale, žerjavi, gore, mestne luči ponoči), pred progo redek dekor.
-- **Motor in voznik:** lastni nizkopoligonski modeli iz Three.js primitivov (brez zunanjih modelov): okvir, rezervoar,
+  Dekor ozadja je lahko iz **Kenney.nl (CC0, GLB)**: Nature Kit (skale, drevesa), Building Kit / Factory Kit (hale,
+  žerjavi), Racing Kit (ograje, zastavice, rampe ob progi). Pred prenosom paketa uporabniku povej ime, vir in velikost
+  in počakaj na potrditev; v `games/motorist/models/` le uporabljeni GLB-ji + `CREDITS.md`; `GLTFLoader` iz
+  `three@0.160.0`; rezerva iz primitivov, če se model ne naloži. Dekor nima trkalnikov.
+- **Motor in voznik:** lastni nizkopoligonski modeli iz Three.js primitivov (tu brez zunanjih modelov — deli se morajo
+  ujemati s telesi fizike in ragdolla): okvir, rezervoar,
   kolesa z naperami/vzorcem gume, vzmeti, ki se vidno stiskajo, voznik s čelado in dresom (barve iz konfiguracije —
   kasneje iz trgovine). Ragdoll se izriše iz teles fizike.
 - **Kamera** s strani, rahlo pred motorjem v smeri vožnje, gladko sledi; pri skokih/hitrosti se **oddalji**, pri
@@ -140,7 +145,10 @@ Igra je naša: ime, proge, voznik, motor, grafika in zvok so lastni, ne kopija n
 
 ### Zvok
 - Lastna sinteza (Web Audio) po vzoru `../rusilec/sound.js` / `../krogla/audio.js`: motor (frekvenca iz vrtljajev,
-  dva oscilatorja + šum), pristanek, drgnjenje, padec, eksplozija, kontrolna točka, cilj. Izklop zvoka v nastavitvah.
+  dva oscilatorja + šum) in drgnjenje ostaneta sintetizirana.
+- **Vzorci s Kenney.nl (CC0, OGG):** pristanek, padec, eksplozija iz **Impact Sounds**; kontrolna točka in meni iz
+  **Interface Sounds**; cilj in medalje iz **Music Jingles**. Enak postopek kot pri modelih (`games/motorist/sounds/`,
+  `CREDITS.md`, rezerva = sinteza). OGG brez pretvorbe (Safari ni cilj). Izklop zvoka v nastavitvah.
 
 ### Hub, XP, dosežki, naloge
 - `hub.init({ gameId: 'motorist', scoreOrder: 'asc' })`, `ui.header({ title: 'Motorist' })`.
