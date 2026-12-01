@@ -754,8 +754,8 @@ GLB-ji (ne celi paketi).
 - **Reakcija, Zaporedje, Ustavi uro** → Interface Sounds, UI Audio, Music Jingles (pravi zvoki namesto sintetiziranih).
 - **Hub / dosežki** → Medals (27), Emotes Pack (ikone medalj in dosežkov).
 - **Pinball, Božični pinball, Herodle** → ne (namenoma brez slikovnih datotek oz. brez slik).
-- **Zvok:** vse igre imajo zdaj sintetiziran WebAudio. Kenney zvoki so v **OGG** — preveri predvajanje v Safariju na
-  iPhonu; po potrebi enkrat pretvori v MP3 in v repo daj le te. Zvoki ostanejo izklopljivi z obstoječim gumbom.
+- **Zvok:** vse igre imajo zdaj sintetiziran WebAudio. Kenney zvoki (**OGG**) gredo v repo kar taki (Safari ni cilj).
+  Zvoki ostanejo izklopljivi z obstoječim gumbom.
 
 ## Predlagan vrstni red (posodobljeno 23. 11. 2026)
 
