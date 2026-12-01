@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a1a">
+<meta name="description" content="MINI GAMES — tvoje leto v mini igrah: igre, rekordi, nizi, soigralci.">
+<title>Tvoje leto · MINI GAMES</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23090a1a'/%3E%3Crect x='3' y='6' width='10' height='7' fill='%23ff4fd8'/%3E%3Crect x='7' y='6' width='2' height='7' fill='%23ffd23f'/%3E%3Crect x='2' y='4' width='12' height='2' fill='%23ffd23f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="shared/ui.css">
+<link rel="stylesheet" href="shared/cosmetics.css">
+<link rel="stylesheet" href="recap.css">
+</head>
+<body class="mg recap-body">
+  <main class="recap" id="recap" aria-live="polite">
+    <div class="recap-bars" id="bars" aria-hidden="true"></div>
+    <a class="recap-close mg-btn mg-btn--ghost mg-btn--small" id="close" href="./">✕ <span class="recap-close__txt">Hub</span></a>
+    <div class="recap-stage" id="stage">
+      <div class="recap-slide is-on"><div class="mg-empty"><span class="mg-spin"></span></div></div>
+    </div>
+    <button class="recap-nav recap-nav--prev" id="prev" type="button" aria-label="Nazaj"></button>
+    <button class="recap-nav recap-nav--next" id="next" type="button" aria-label="Naprej"></button>
+  </main>
+  <script type="module" src="recap.js"></script>
+</body>
+</html>

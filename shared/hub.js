@@ -672,6 +672,34 @@ export const hub = {
     catch (e) { console.warn('getPlayLog:', e.message); return []; }
   },
 
+  /* ------------------------- letni povzetek --------------------------- */
+  // »Tvoje leto v mini igrah« (recap.html). Supabase: RPC year_recap / group_recap; offline: shared/recap.js.
+
+  /** Igre, kjer je manjši rezultat boljši (scoreOrder 'asc' v games.json) — za mesta na lestvicah. */
+  async _ascGames() {
+    try { return (await hub.games()).filter(g => g.scoreOrder === 'asc').map(g => g.id); } catch { return []; }
+  },
+
+  /**
+   * Moj letni povzetek (glej shared/recap.js za obliko). null brez profila ali ob napaki.
+   * @param {{year?:number}} [opt]
+   */
+  async getYearRecap({ year = +hub._adventToday().slice(0, 4) } = {}) {
+    if (!hub.profile) return null;
+    try { return await hub.backend.yearRecap({ year, asc: await hub._ascGames() }); }
+    catch (e) { console.warn('yearRecap:', e.message); return null; }
+  },
+
+  /** Skupni pregled družbe (igralci z ≥ 5 igrami v letu): nagrade »najbolj zagnan«, »nočna ptica«, »rekorder«. */
+  async getGroupRecap({ year = +hub._adventToday().slice(0, 4) } = {}) {
+    if (!hub.profile) return null;
+    try { return await hub.backend.groupRecap({ year, asc: await hub._ascGames() }); }
+    catch (e) { console.warn('groupRecap:', e.message); return null; }
+  },
+
+  /** »Danes« za povzetek in pasico: ljubljanski datum ali (samo offline) ?datum=. */
+  today() { return hub._adventToday(); },
+
   /* --------------------------- trgovina ------------------------------- */
 
   /**

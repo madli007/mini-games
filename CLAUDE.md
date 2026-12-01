@@ -7,6 +7,7 @@ Zbirka spletnih iger za igranje s prijatelji (do 10 ljudi). Statična stran na G
 ```
 index.html, dashboard.js, dashboard.css   dashboard (seznam iger, profil, naloge, lobbyji, lestvica, dosežki)
 shop.html, shop.js, shop.css             trgovina s kozmetiko in garderoba
+recap.html, recap.js, recap.css          letni povzetek »Tvoje leto v mini igrah« (shared/recap.js)
 games.json, games.schema.json             register iger (+ JSON Schema)
 shared/                                   skupni API za igre — dokumentacija: shared/README.md
 games/<id>/                               ena igra = ena mapa (index.html + svoji moduli)

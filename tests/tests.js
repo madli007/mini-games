@@ -40,6 +40,7 @@ import { krogla2Tests } from './krogla2.js';
 import { gnecaTests } from './gneca.js';
 import { progressTests } from './progress.js';
 import { adventTests } from './advent.js';
+import { recapTests } from './recap.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -1625,6 +1626,7 @@ gnecaTests(test, { eq, ok });
 /* ------------------------------------------------------- napredek online (tests/progress.js) */
 progressTests(test, { eq, ok });
 adventTests(test, { eq, ok, throwsCode, users, rich });
+recapTests(test, { eq, ok, throwsCode, users });
 
 /**
  * Zaženi vse teste.

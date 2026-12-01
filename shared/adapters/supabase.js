@@ -204,6 +204,16 @@ export class SupabaseBackend {
     return check(await q.order('created_at', { ascending: true }).limit(10000));
   }
 
+  /** Letni povzetek (samo moji podatki) — RPC year_recap. asc: igre, kjer je manj bolje. */
+  async yearRecap({ year, asc = [] }) {
+    return check(await this.client.rpc('year_recap', { p_year: year, p_asc: asc }));
+  }
+
+  /** Skupni pregled družbe (igralci z ≥ 5 igrami) — RPC group_recap. */
+  async groupRecap({ year, asc = [] }) {
+    return check(await this.client.rpc('group_recap', { p_year: year, p_asc: asc }));
+  }
+
   /* ------------------------- trgovina in oprema -------------------------- */
 
   async getInventory(userId = this.userId) {

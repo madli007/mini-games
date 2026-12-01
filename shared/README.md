@@ -28,8 +28,9 @@ Igre **ne vedo**, ali teče Supabase ali offline način — API je isti.
 | `util.js` | čista logika (PRNG, dnevni seed, kode sob, nivoji, validator sheme) |
 | `economy.js` | kovanci: viri, omejitve, niz dni, popust (čista logika) |
 | `quests.js` | generator dnevnih/tedenskih nalog in napredek (čista logika) |
+| `recap.js` | letni povzetek: `yearRecapLocal` / `groupRecapLocal` (offline), `buildSlides`, kartica `drawCard` (čista logika) |
 | `advent.js`, `advent.json` | adventni koledar 1.–24. 12. (izzivi, stanja okenc, mejniki — čista logika) |
-| `cosmetics.js`, `cosmetics.css` | katalog kozmetike (99 predmetov), dnevna ponudba, pogoji; izgled |
+| `cosmetics.js`, `cosmetics.css` | katalog kozmetike (102 predmeta), dnevna ponudba, pogoji; izgled |
 | `storage.js` | varen `localStorage` (vse v `try/catch`) |
 | `sport/` | športni okvir: tekma v serijah, replay v živo, sezona pokala, KO/turneja, kariera (glej `sport/README.md`) |
 | `config.js` | Supabase URL in javni ključ (prazno = offline) |
@@ -188,6 +189,24 @@ hub.coins                                     // trenutno stanje (tudi hub.profi
 Supabase: tabela `public.play_log` (vsak bere samo svoje vrstice, pisanje samo prek RPC `report_game(p_game, p_won,
 p_players, p_score, p_room)`); offline: `db:play_log` (zadnjih 5000 vrstic). Branje: `await hub.getPlayLog({ from: '2026-01-01' })`
 (za letni povzetek). Stare vrstice se ne brišejo.
+
+### Letni povzetek (»Tvoje leto v mini igrah«, `recap.html`)
+```js
+const r = await hub.getYearRecap({ year: 2026 });   // samo moji podatki ali null
+// { year, log_start, games, days_played, by_game: [{ game, n, best }] (top 5), best_streak, top_hour, top_weekday (1 = pon),
+//   wins_mp, coins_earned, coins_spent, items_bought, top_item: { id, price }, achievements, rarest: { game, key, title, icon, holders },
+//   players_total, xp_gained, level_start, level_end, best_scores: [{ game, best, rank, total }], mates: [{ id, nickname, avatar, equipped, n }],
+//   first_game: { day, game }, estimated: { games, days_played, by_game, best_streak, top_hour, top_weekday, wins_mp, first_game, mates } }
+const g = await hub.getGroupRecap({ year: 2026 });   // { players, games, top_game, grinder, night_owl, record_holder, list } — le igralci z ≥ 5 igrami
+hub.today();                                          // ljubljanski datum ali (samo offline) ?datum=
+```
+- Supabase: RPC **`year_recap(p_year, p_asc)`** in **`group_recap(p_year, p_asc)`** (`p_asc` = igre s `scoreOrder: 'asc'`, hub ga poda sam).
+  Od uvedbe `play_log` natančno; prej **približek** (po dnevu in igri večje od `game_scores` in `coin_ledger 'game'`), zato `estimated`.
+  Soigralci (ista koda sobe, dan in igra) le iz `play_log`. Offline: isti izračun v `shared/recap.js` (brez zgodovine XP → `level_start: null`).
+- Diapozitivi: `buildSlides(recap, group, games, { profile })` → `[{ id, title, big, sub, note, color, count?, items?, people? }]`; brez podatkov
+  se diapozitiv izpusti, pod 5 igrami kratka različica. Kartica: `drawCard(canvas, cardData(recap, games, profile))` (1080×1920 PNG).
+- Ogled do konca: dosežek `hub:pogled-nazaj` (+15 🪙) in značka **Letnik 2026** (`badge-letnik-2026`). Pasica na dashboardu od 26. 12.
+  do 15. 1. (`recapYearFor`). Test: `recap.html?offline=1&debug=1&datum=2026-12-27` (umetni podatki iz `tests/recap-fixture.js`).
 
 Kovanci: igra 4 (20/dan), zmaga v MP +8 (10/dan), naloge e15 · m25 · h40 · tedenski 100/150, vse 3 dnevne +25,
 nov nivo 5 × nivo (≤100), dosežek 15, niz dni 5 × dan (≤35, ob prvi igri dneva). **Dnevna meja igranja 120** (strežnik;

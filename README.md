@@ -112,11 +112,13 @@ Repo: `madli007/mini-games`, veja `main`.
 ```
 index.html  dashboard.js  dashboard.css   dashboard (+ adventni koledar, dnevne naloge)
 shop.html  shop.js  shop.css              trgovina in garderoba
+recap.html  recap.js  recap.css           letni povzetek »Tvoje leto v mini igrah« (pasica na dashboardu 26. 12.–15. 1.)
 games.json  games.schema.json             register iger + JSON Schema
 shared/                                   skupni API (dokumentacija: shared/README.md)
   hub.js room.js ui.js ui.css util.js storage.js config.js progress.js (napredek iger online)
   economy.js quests.js cosmetics.js cosmetics.css   kovanci, naloge, katalog kozmetike
   advent.js advent.json                    adventni koledar (izzivi 1.–24. 12., mejniki)
+  recap.js                                 letni povzetek: izračun (offline), diapozitivi, kartica za deljenje
   adapters/local.js adapters/supabase.js adapters/types.js
 games/reakcija/                           demo igra (index.html, game.js, logic.js, game.css)
 games/ladjice/                            Potapljanje ladjic (logic.js, ai.js, content.js, fx.js, game.js)
@@ -182,7 +184,7 @@ Najmanjša igra:
   Za 6/12/18/24 odprtih okenc božična kozmetika, ki je drugače ni (Smrečica, Snežni metež, Lučke, Adventni mojster +
   Sneženje). Prevzem: RPC `claim_advent`. Test: `?offline=1&datum=2026-12-05`. Podrobno: `shared/README.md`.
 - **Dnevnik iger** (`play_log`): vsak `reportGame` zapiše igro, igralce, zmago, rezultat in sobo (za letni povzetek).
-- **Trgovina** (`shop.html`): 99 kozmetičnih predmetov (okvirji, emoji, ozadja, barve vzdevka, naslovi, značke,
+- **Trgovina** (`shop.html`): 102 kozmetična predmeta (okvirji, emoji, ozadja, barve vzdevka, naslovi, značke,
   učinki ob zmagi, pasice), vse iz CSS/emoji. Redkosti: navadno (≤150), redko (≤450), epsko (600–1000),
   legendarno (3500–4500). Nekateri se odklenejo z nivojem, dosežkom ali nizom dni. Vsak dan 4 predmeti s 25 %
   popustom. Zavihek **Moje** je garderoba.

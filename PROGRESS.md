@@ -2024,3 +2024,45 @@ Rulesheet, legenda, bot statistika in vsote načinov: `games/bozicni-pinball/REA
 - **fps** med ognjemetom: ni merljiv v skritem podoknu (CPU frame < 1 ms); sij ognjemeta je bil zmanjšan.
 - **Glasba in efekti niso poslušani** (brez zvoka v okolju): melodije so zapisane po spominu (ljudske / PD), ritem in harmonija sta poenostavljena.
 - Supabase: dosežki, naloge in lestvica le offline (`?offline=1`).
+
+# Letni povzetek »Tvoje leto v mini igrah« (prompt 50, 1. 12. 2026)
+
+## Načrt
+- [x] Popravek `supabase/schema.sql`: zamenjava v promptu 49 (PowerShell `-replace` z `$'` / `$$`) je podvojila dele sheme
+      (~1100 vrstic: `play_log` odrezan sredi `check`, `report_game` / `claim_advent` z `$` namesto `$$`). Rekonstruirano iz
+      stanja pred 49 + definicij v bazi (`pg_get_functiondef`); test proti ponovitvi (`recap: SQL … nepoškodovana shema`).
+- [x] SQL: `private.recap_plays` / `recap_times` / `recap_ranks` (pomožne, niso izpostavljene), `private.year_recap(p_year, p_asc)`
+      + `public` ovojnica (samo klicatelj), `private.group_recap` + ovojnica (igralci z ≥ 5 igrami), indeksi
+      `play_log_room_day`, `achievements_game_key`, `game_scores_user_created`. Migracija `year_recap` pognana prek MCP.
+- [x] `shared/recap.js`: `yearRecapLocal`, `groupRecapLocal` (offline, isti izračun), `buildSlides`, `cardData`, `drawCard`,
+      `recapYearFor`; `shared/util.js`: `pluralWord`, `tzClock`.
+- [x] `hub.getYearRecap`, `hub.getGroupRecap`, `hub.today()`; adapterja `yearRecap` / `groupRecap`.
+- [x] `recap.html` / `recap.js` / `recap.css`: zgodba (tap desno/levo, puščice, držanje = pavza, samodejno po 6 s, črtice,
+      štetje številk, barva po diapozitivu, `prefers-reduced-motion`), kartica 1080×1920 (Shrani sliko / Deli).
+- [x] Dashboard: pasica 26. 12.–15. 1. (`?offline=1&datum=2026-12-27` za test).
+- [x] Dosežek huba `hub:pogled-nazaj` (ob ogledu do konca) + značka **Letnik 2026** (`badge-letnik-2026`, cena 0,
+      `unlock: { achievement: 'hub:pogled-nazaj' }`), `node tools/shop-sql.mjs --write`, vrstica v `shop_items` na Supabaseu.
+- [x] Testi `tests/recap.js` (11) + `tests/recap-fixture.js` (testni podatki, tudi za `recap.html?offline=1&debug=1`).
+
+## Dnevnik
+- Viri: od uvedbe `play_log` (globalno prvi dan v dnevniku, na Supabaseu 30. 11. 2026) natančno; pred tem po (dan, igra)
+  **večje** od `game_scores` in `coin_ledger 'game'` (ne vsota) — `estimated` po poljih, diapozitiv pokaže »ocena«.
+  Ura/dan v tednu pred dnevnikom iz časov vrstic `coin_ledger`. Soigralci (isti dan, igra in koda sobe) samo iz `play_log`
+  → opomba »soigralci se beležijo od 30. 11.«. Zmage v MP pred dnevnikom iz `coin_ledger 'win'` (omejeno 10/dan).
+- Mesto na lestvici: najboljši rezultat igralca po igri ne glede na seed (lestvica vseh časov); smer iz `games.json`
+  (`scoreOrder: 'asc'` → `p_asc`). Surov rezultat se ne prikazuje (Skoki/Pinball imajo kodirane točke), le mesto.
+- Nivo na začetku leta: `profiles.xp − xp_log` letos in kasneje (Supabase). Offline adapter zgodovine XP nima → le trenutni nivo.
+- Supabase (moj račun, `year_recap(2026)`): 198 iger (ocena), 12 dni, Skoki 109, niz 12, ura 7, nivo 1 → 13, 66 dosežkov;
+  `group_recap`: 3 igralci z ≥ 5 igrami. `explain analyze`: ~6 ms. Advisors: brez novih opozoril (le `unused_index` za nov indeks).
+- Brskalnik (offline, 375×812 in 1280×800): vsi diapozitivi s testnimi podatki in kratka različica brez podatkov, pasica
+  (vidna z `datum=2026-12-27`, skrita danes), listanje s klikom/puščicami, pavza ob držanju, samodejno naprej, nagrada ob koncu
+  (toasta dosežek + značka), značka v trgovini, konzola brez napak. `tests.html` in `node tests/run-node.mjs`: 324/324.
+- Popravki po pregledu zaslonov: `--rc` na `#recap` (barva se ni menjala), kartica z oznako nad številko (dolga imena iger),
+  časovnik `setInterval` namesto `requestAnimationFrame` + varovalka za štetje (v skritem oknu se je ustavilo), brez velikega
+  emojija na zadnjem diapozitivu (gumbi so se skrili pod kartico), tisočice s piko (`fmtNum`, `sl-SI` 4-mestnih ne loči).
+
+## Ni bilo preverjeno
+- `recap.html` na Supabaseu v brskalniku (da ne ustvarjam novega anonimnega računa v produkciji) — SQL je preverjen neposredno.
+- »Deli« z `navigator.share` (testni brskalnik ga nima; gumb se tam ne pokaže) in dejanski prenos PNG (preverjen `toBlob`).
+- Pravi telefon (le emulacija 375×812); animacije štetja v vidnem zavihku (testni zavihek je bil skrit).
+- Letnik naslednjih let: dosežek `hub:pogled-nazaj` je brez leta — značka za 2027 bi ga potrebovala z letom v ključu.

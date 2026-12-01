@@ -15,6 +15,7 @@ import {
 import { COINS, grantableCoins, isCapped, levelReward, nextStreak, gameRewards, offerPrice } from '../economy.js';
 import { item as catalogItem, checkUnlock, isFree, dailyOffer, SLOTS, parseGameSlot } from '../cosmetics.js';
 import { PERIOD_RE, QUEST_ID_RE, dayPeriod, weekPeriod } from '../quests.js';
+import { yearRecapLocal, groupRecapLocal } from '../recap.js';
 import { ADVENT_COINS, ADVENT_DAYS, adventDay, adventRef, parseRef, validDate } from '../advent.js';
 
 const LEASE_MS = 6000;           // glavni profil je zaseden, dokler ga zavihek osvežuje
@@ -408,6 +409,23 @@ export class LocalBackend {
   /** Moj dnevnik iger (za letni povzetek): vrstice od dne 'from' naprej. */
   async getPlayLog({ from = null } = {}) {
     return S.load('db:play_log', []).filter(r => r.user_id === this.userId && (!from || r.day >= from));
+  }
+
+  /** Vse lokalne zbirke za letni povzetek (isti izračun kot SQL year_recap / group_recap). */
+  _recapData(year, asc) {
+    return {
+      year, asc, logs: S.load('db:play_log', []), scores: S.load('db:scores', []), ledger: S.load('db:ledger', {}),
+      ach: S.load('db:ach', []), inventory: S.load('db:inventory', {}), profiles: this._profiles(),
+    };
+  }
+
+  async yearRecap({ year, asc = [] }) {
+    if (!this._profiles()[this.userId]) throw codedError('no_profile');
+    return yearRecapLocal({ ...this._recapData(year, asc), uid: this.userId });
+  }
+
+  async groupRecap({ year, asc = [] }) {
+    return groupRecapLocal(this._recapData(year, asc));
   }
 
   /* ------------------------------ lestvice ------------------------------- */

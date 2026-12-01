@@ -210,9 +210,20 @@ export function bestPerUser(rows, { seed = null, since = null, asc = false, limi
  * Slovenska množina: plural(1,'dan','dneva','dnevi','dni') → '1 dan', 2 → '2 dneva', 3 → '3 dnevi', 5 → '5 dni'.
  */
 export function plural(n, one, two, few, many) {
+  return `${n} ${pluralWord(n, one, two, few, many)}`;
+}
+
+/** Samo beseda v pravi obliki (brez števila): pluralWord(5,'igra','igri','igre','iger') → 'iger'. */
+export function pluralWord(n, one, two, few, many) {
   const m = Math.abs(n) % 100;
-  const w = m === 1 ? one : m === 2 ? two : (m === 3 || m === 4) ? few : many;
-  return `${n} ${w}`;
+  return m === 1 ? one : m === 2 ? two : (m === 3 || m === 4) ? few : many;
+}
+
+/** Ura (0–23) in ISO dan v tednu (1 = ponedeljek … 7 = nedelja) po Europe/Ljubljana. */
+export function tzClock(date = new Date()) {
+  const p = tzParts(date instanceof Date ? date : new Date(date));
+  const dow = new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay();
+  return { h: p.h, dow: dow === 0 ? 7 : dow, day: `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}` };
 }
 
 /** Escape za vstavljanje v HTML. */

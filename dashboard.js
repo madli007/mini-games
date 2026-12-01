@@ -1,5 +1,6 @@
 /* MINI GAMES — dashboard */
 import { hub, ui, util, economy as E, cosmetics as K, advent as A } from './shared/hub.js';
+import { recapYearFor } from './shared/recap.js';
 
 const $ = s => document.querySelector(s);
 const esc = ui.esc;
@@ -133,7 +134,7 @@ function setupQuests() {
     const ms = Math.max(0, next - Date.now());
     const hh = Math.floor(ms / 3600e3), mm = Math.floor((ms % 3600e3) / 60e3);
     $('#questTimer').textContent = `⏳ nove čez ${hh} h ${String(mm).padStart(2, '0')} min`;
-    if (hub.dailySeed() !== day) { day = hub.dailySeed(); renderQuests(); renderAdvent(); }
+    if (hub.dailySeed() !== day) { day = hub.dailySeed(); renderQuests(); renderAdvent(); renderRecapBanner(); }
   };
   tick();
   setInterval(tick, 20000);
@@ -400,6 +401,23 @@ async function renderBoard() {
   }
 }
 
+
+/* --------------------------------------------------------------- letni povzetek */
+// Od 26. 12. do 15. 1. pasica »Tvoje leto … je pripravljeno« → recap.html (testno: ?offline=1&datum=2026-12-27).
+function renderRecapBanner() {
+  const el = $('#recapBanner');
+  const year = hub.profile ? recapYearFor(hub.today()) : null;
+  el.classList.toggle('mg-hidden', !year);
+  if (!year) return;
+  const u = new URL(hub.link('recap.html'));
+  u.searchParams.set('leto', year);
+  el.href = u.href;
+  el.innerHTML = `<span class="dash-recap__gift" aria-hidden="true">🎁</span>
+    <span class="dash-recap__txt"><b>Tvoje leto ${year} je pripravljeno</b>
+    <small>Igre, rekordi, nizi, soigralci in skupni pregled družbe.</small></span>
+    <span class="mg-btn mg-btn--primary mg-btn--small">Poglej →</span>`;
+}
+
 /* --------------------------------------------------------------- dosežki */
 async function renderAch() {
   const el = $('#ach');
@@ -430,7 +448,7 @@ async function main() {
   setupQuests();
   setupAdvent();
   let lastUid = null;
-  hub.onProfile(p => { renderMe(p); if ((p?.id || null) !== lastUid) { lastUid = p?.id || null; renderAch(); renderQuests(); renderAdvent(); } });
+  hub.onProfile(p => { renderMe(p); if ((p?.id || null) !== lastUid) { lastUid = p?.id || null; renderAch(); renderQuests(); renderAdvent(); renderRecapBanner(); } });
   if (!hub.profile) {
     renderMe(null);
     renderAch();
