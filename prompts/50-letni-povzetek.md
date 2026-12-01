@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Letni povzetek »Tvoje leto v mini igrah«
 
-> **Stanje:** ⬜ čaka — predpogoj 49 ✅ (dnevnik `play_log`, `hub.getPlayLog`); narejeno naj bo **do ~20. 12. 2026**, prikaz od 26. 12. (točka 65 v `PREDLOGI-IGER.md`)
+> **Stanje:** ✅ narejeno (commit `965d691`, 1. 12. 2026) — predpogoj 49 ✅; prikaz od 26. 12. (točka 65 v `PREDLOGI-IGER.md`)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/50-letni-povzetek.md in ga v celoti izvedi.«**

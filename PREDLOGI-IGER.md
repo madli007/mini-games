@@ -26,7 +26,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 62. Gneča (top, vrata z množitelji, horde) | 🟡 1. del ✅, 📝 2. del (dvoboj, 2v2, Tovarna, Zima, trgovina) | `games/gneca/` (prompt 40), prompt 44 |
 | 18. Ustavi uro | ✅ | `games/ustavi-uro/` (prompt 28) |
 | 64. Adventni koledar (+ dnevnik iger) | ✅ | prompt 49 (`d2d3102`) |
-| 65. Letni povzetek | 📝 | prompt 50 (po 49) |
+| 65. Letni povzetek | ✅ | `recap.html` (prompt 50, `965d691`) |
 | 10. Avtomobilčki (RC dirke po stanovanju) | 📝 | prompti 51–53 |
 | Vse ostale točke | ⬜ | — |
 
@@ -658,7 +658,7 @@ narejeni kodi (Herodle, skoki).
     - Napredek (odprta okenca) v `game_saves` prek `hub.writeSave`, ne samo lokalno. Nagrade samo prek RPC
       (`claim_quest` ali nova funkcija po vzoru nalog).
     - Isti mehanizem se da kasneje ponoviti za druge dogodke (velikonočni lov na jajca, poletni teden).
-65. 📝 **Letni povzetek »Tvoje leto v mini igrah«** ★ (hub, zadnji teden decembra) — prompt [`50-letni-povzetek`](prompts/50-letni-povzetek.md)
+65. ✅ **Letni povzetek »Tvoje leto v mini igrah«** ★ (hub, zadnji teden decembra) — prompt [`50-letni-povzetek`](prompts/50-letni-povzetek.md)
     - Zgodba z diapozitivi (tap za naprej, kot na družbenih omrežjih): število odigranih iger, **najljubša igra**,
       najdaljši niz dni, najboljši rekord in mesto na lestvici, **prijatelj, s katerim si največkrat igral**,
       zasluženi in porabljeni kovanci, najredkejši dosežek, »tvoja ura« (ob kateri uri največ igraš).
