@@ -741,6 +741,21 @@ GLB-ji (ne celi paketi).
   - Rudnik → **Modular Cave Kit** + **Survival Kit** (stene jame, svetilke, zaboji).
   - Vse proge → **Platformer Kit** (zastavice, kovanci, zvezdice, obroči) za morebiten drug videz cilja/zvezdic.
   - **Marble Kit** le za okrasno progo daleč v ozadju ali navdih za urejevalnik (proge so iz ploščic).
+- **Kazino** (prompti 46–48) — najboljše ujemanje, vgradi že ob izdelavi:
+  - **Casino Audio** (50: žetoni, karte, kocke) za stave in izplačila; **Music Jingles** (85) za fanfare »Velik / Mega /
+    Epski dobitek«; **Interface Sounds** (100) za gumbe; **Particle Pack** (80) za iskrice ob dobitkih.
+  - **Boardgame Pack** (490) in **Playing Cards Pack** (270) za kasnejši blackjack/ruleto.
+  - Simboli »Zlatorogovega zaklada« ostanejo lastni (SVG/canvas), Kenney jih nima.
+- **Gneča** → **Tower Defense Kit** (top, sovražni stolp), Castle Kit, Nature Kit (okras puščave in kanjona).
+- **Skoki** → Holiday Kit, Nature Kit (zasnežene smreke ob skakalnici, koče, okras ob doskočišču).
+- **Frnikole** → **Marble Kit**, Coaster Kit (okrasne proge in konstrukcije v ozadju; tema se ujema najbolje).
+- **Rušilec** → nič posebej; uporablja render Krogle, okras dobi od tam.
+- **Ladjice** → **Pirate Pack** (190, 2D ladje in ploščice morja), **Impact Sounds** (zadetki, pljuski).
+- **Reakcija, Zaporedje, Ustavi uro** → Interface Sounds, UI Audio, Music Jingles (pravi zvoki namesto sintetiziranih).
+- **Hub / dosežki** → Medals (27), Emotes Pack (ikone medalj in dosežkov).
+- **Pinball, Božični pinball, Herodle** → ne (namenoma brez slikovnih datotek oz. brez slik).
+- **Zvok:** vse igre imajo zdaj sintetiziran WebAudio. Kenney zvoki so v **OGG** — preveri predvajanje v Safariju na
+  iPhonu; po potrebi enkrat pretvori v MP3 in v repo daj le te. Zvoki ostanejo izklopljivi z obstoječim gumbom.
 
 ## Predlagan vrstni red (posodobljeno 23. 11. 2026)
 
