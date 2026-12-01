@@ -725,6 +725,23 @@ Vse uporabljajo obstoječe podatke (`heroes.js`, `hints.js`, kategorije Skupin v
     - **Liga tedna:** točke za mesto v vsakem dnevnem načinu, tedenska lestvica čez vse načine, zmagovalec dobi značko.
     - Napredek prek `game_saves` / `herodle_state` (nikoli samo lokalno).
 
+### Asseti s Kenney.nl (za preizkus, 2. 12. 2026)
+
+[Kenney](https://kenney.nl/assets) ima 3D pakete pod **CC0** (brez obvezne navedbe; vir vseeno v `CREDITS.md`),
+modeli so low-poly v slogu igrač (GLB). Ne nadomeščajo igralnih elementov (berljivost, proceduralni PBR videz), ampak
+dopolnjujejo **okras v ozadju**. Nalaganje z `GLTFLoader` (CDN, ista pripeta verzija kot Three.js), risanje z
+`InstancedMesh`, na kakovosti Nizka ostane proceduralni okras (fallback, če se model ne naloži). V repo samo potrebni
+GLB-ji (ne celi paketi).
+
+- **Krogla** (`render/decor.js`, lokacije v `render/looks.js`) — ⬜ za preizkus, začni z vrtom (proge 01–02):
+  - Vrt → **Nature Kit** (drevesa, skale, rože, gobe na lebdečih otokih namesto golih ikozaedrov).
+  - Kuhinja → **Food Kit** + **Furniture Kit** (lebdeče sadje, krožniki, skodelice).
+  - Tovarna → **Factory Kit** (tekoči trakovi, cevi, stroji namesto dimnikov; ima animacije).
+  - Ledena dvorana → **Holiday Kit** (zasnežene smreke, koče).
+  - Rudnik → **Modular Cave Kit** + **Survival Kit** (stene jame, svetilke, zaboji).
+  - Vse proge → **Platformer Kit** (zastavice, kovanci, zvezdice, obroči) za morebiten drug videz cilja/zvezdic.
+  - **Marble Kit** le za okrasno progo daleč v ozadju ali navdih za urejevalnik (proge so iz ploščic).
+
 ## Predlagan vrstni red (posodobljeno 23. 11. 2026)
 
 Hub, Ladjice, Krogla, Rušilec, Zaporedje, Herodle (1–2) in Dirka frnikol (1. del) so narejeni. Naprej:
