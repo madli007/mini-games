@@ -87,12 +87,21 @@ function pickInitialDraft() {
   return { key: D.newKey(), L: M.newLevel({ name: 'Moja proga' }), ready: false, verified: null };
 }
 
+/** Okras v 3D predogledu: stikalo 🌳 (privzeto po nastavitvi igre). */
+const sceneryOn = () => S.load('krogla:editor:scenery', S.load('krogla:settings', {}).scenery !== 'off');
+function toggleScenery() {
+  const on = !sceneryOn();
+  S.save('krogla:editor:scenery', on);
+  $('#scn3d').setAttribute('aria-pressed', on);
+  preview?.renderer.setOptions({ scenery: on ? 'full' : 'off' });
+}
+
 async function init3d() {
   try {
     const [{ Preview }, { DEFAULT_SKIN, detectQuality }] = await Promise.all([import('./editor/preview3d.js'), import('./render.js')]);
     const dq = detectQuality();
     const q = QS.get('q') || (dq === 'low' ? 'low' : 'medium');
-    preview = new Preview($('#cv3d'), { quality: q, skin: Object.assign({}, DEFAULT_SKIN, S.load('krogla:skin', {})) });
+    preview = new Preview($('#cv3d'), { quality: q, skin: Object.assign({}, DEFAULT_SKIN, S.load('krogla:skin', {})), scenery: sceneryOn() ? 'full' : 'off' });
     preview.visible = !document.body.classList.contains('ed-no3d');
     preview.setLevel(st.L, { delay: 0, focus: true });
   } catch (e) {
@@ -1206,6 +1215,8 @@ function bindUi() {
   $('#btnReady').onclick = toggleReady;
   $('#btn3d').onclick = toggle3d;
   $('#btnHelp').onclick = help;
+  $('#scn3d').onclick = toggleScenery;
+  $('#scn3d').setAttribute('aria-pressed', sceneryOn());
   $('#fit3d').onclick = () => preview?.frameAll();
   $('#zIn').onclick = () => { const r = $('#cv2d').getBoundingClientRect(); view.zoomAt(r.width / 2, r.height / 2, 1.25); };
   $('#zOut').onclick = () => { const r = $('#cv2d').getBoundingClientRect(); view.zoomAt(r.width / 2, r.height / 2, 0.8); };

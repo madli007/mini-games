@@ -73,11 +73,11 @@ function textSprite(text, color = '#fff') {
 export class Renderer {
   /**
    * @param {HTMLCanvasElement} canvas
-   * @param {{quality?:string, post?:boolean, dof?:boolean, shake?:boolean, onLost?:Function}} opts
+   * @param {{quality?:string, post?:boolean, dof?:boolean, shake?:boolean, scenery?:string, onLost?:Function}} opts
    */
-  constructor(canvas, { quality = 'high', post = true, dof = true, shake = true, onLost = null } = {}) {
+  constructor(canvas, { quality = 'high', post = true, dof = true, shake = true, scenery = 'full', onLost = null } = {}) {
     this.canvas = canvas;
-    this.opts = { post, dof, shake };
+    this.opts = { post, dof, shake, scenery };   // scenery: okolica proge 'full' | 'reduced' | 'off'
     this.onLost = onLost;
     // brez MSAA platna, kadar AA naredi post-processing (SMAA/FXAA); nizka kakovost uporabi strojni MSAA
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: quality === 'low', powerPreference: 'high-performance', stencil: false });
@@ -132,7 +132,9 @@ export class Renderer {
   }
 
   setOptions(o) {
+    const re = o.scenery && o.scenery !== this.opts.scenery && this.L;
     Object.assign(this.opts, o);
+    if (re) { this.load(this.L, this.w, this.skin, { keepCamera: true, ghosts: this.ghostList, menu: this.menu }); return; }
     this._configurePost();
   }
 
@@ -203,7 +205,7 @@ export class Renderer {
       this.cam.intro = menu ? null : { t: 0, dur: this.reduced ? 1.0 : 2.4 };
     }
     this.fx = new FX(this.level, this.q, this.reduced);
-    const ctx = { L, w: world, th, look: lk, q: this.q, parent: this.level, fx: this.fx, reduced: this.reduced };
+    const ctx = { L, w: world, th, look: lk, q: this.q, parent: this.level, fx: this.fx, reduced: this.reduced, scenery: this.opts.scenery };
     this.terrain = buildTerrain(ctx);
     this.objects = buildObjects(ctx);
     this.decor = buildDecor(ctx);

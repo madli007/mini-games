@@ -56,7 +56,7 @@ Razvojna parametra `?bot=1` (proge vozi autopilot skozi pravo zanko igre) in `?b
 | `rules.js` | ura, točke, težavnosti, medalje, odklepi, dnevni izbor in dodatki, dosežki, oblikovanje časov |
 | `ghost.js` | zapis (20 vzorcev/s), stiskanje (delta-delta + varint + base64; ~12 KB za 2 min), predvajanje |
 | `autopilot.js` | »voznik« po točkah poti (`route`) — test rešljivosti in razvijalčev ghost |
-| `render.js` + `render/` | Three.js `0.160.0` (CDN, importmap): `looks.js` (lokacije po progah), `textures.js` (proceduralne PBR teksture), `sky.js` (nebo + IBL/PMREM), `materials.js` (dither prosojnost, plapolanje), `terrain.js` (teren, vertex AO, robovi), `objects.js` (ovire in sovražniki), `ball.js` (steklo, hrček s shell krznom), `fx.js` (delci, sled), `decor.js` (okras), `models.js` (modeli Kenney za vrt, gl. `CREDITS.md`), `post.js` (bloom, AO, SMAA/FXAA, barvna korekcija, tilt-shift) |
+| `render.js` + `render/` | Three.js `0.160.0` (CDN, importmap): `looks.js` (lokacije po progah), `textures.js` (proceduralne PBR teksture), `sky.js` (nebo + IBL/PMREM), `materials.js` (dither prosojnost, plapolanje), `terrain.js` (teren, vertex AO, robovi), `objects.js` (ovire in sovražniki), `ball.js` (steklo, hrček s shell krznom), `fx.js` (delci, sled), `decor.js` (otoki in drug okras), `props.js` (okolica prog: predmeti ob robu, nosilci, predmeti v daljavi, tla, kulise – po lokaciji), `models.js` (modeli Kenney po lokacijah, gl. `CREDITS.md`; pripravi jih `tools/krogla-models.mjs`), `post.js` (bloom, AO, SMAA/FXAA, barvna korekcija, tilt-shift) |
 | `input.js`, `audio.js` | vhod (tipke, miška, palica, nagib) · WebAudio učinki in glasba |
 | `balance.js` | merjenje težavnosti (zašumljen autopilot, gostota nevarnosti) in rezerve ure pokalov |
 | `levels/cups.json` | turnirji (pokali) — format v »Kako dodati turnir« |
@@ -66,7 +66,7 @@ Razvojna parametra `?bot=1` (proge vozi autopilot skozi pravo zanko igre) in `?b
 **Videz krogle** je parameter (`DEFAULT_SKIN` v `render.js`: `glass`, `opacity`, `rim`, `rider` = `'hamster'` ali emoji, `fur`, `trail`; nova polja `tint` (barva globine stekla), `roughness` (0–0,3), `pattern` (`none|stripes|dots|stars|hex`)).
 Igra ga prebere iz `localStorage` (`krogla:skin`). Fizika je za vse skine enaka.
 
-**Kakovost** (`QUALITY`): Ultra (GTAO, SMAA, globinska ostrina, prava transmisija stekla, 16 lupin krzna, senčna mapa 4096), Visoka (2048, brez AO), Srednja (FXAA, bloom, lažno Fresnel steklo, 6 lupin), Nizka (brez post-processinga, strojni MSAA, kontaktna senca, 3 lupine). Samodejna izbira (`detectQuality`) po zaslonu na dotik, jedrih in GPU; ob FPS < 45 se kakovost samodejno zniža. Ob izgubi WebGL konteksta igra preklopi na Nizko. Ob prvem obisku meni pokaže izbirnik kakovosti in 3D ozadje menija se zažene šele po izbiri; kakovost je tudi v glavnem meniju (»Grafika«). Nastavitve: kakovost, ozadje menija (animirano/statično/izklopljeno), post-processing, globinska ostrina, tresenje kamere.
+**Kakovost** (`QUALITY`): Ultra (GTAO, SMAA, globinska ostrina, prava transmisija stekla, 16 lupin krzna, senčna mapa 4096), Visoka (2048, brez AO), Srednja (FXAA, bloom, lažno Fresnel steklo, 6 lupin), Nizka (brez post-processinga, strojni MSAA, kontaktna senca, 3 lupine). Samodejna izbira (`detectQuality`) po zaslonu na dotik, jedrih in GPU; ob FPS < 45 se kakovost samodejno zniža. Ob izgubi WebGL konteksta igra preklopi na Nizko. Ob prvem obisku meni pokaže izbirnik kakovosti in 3D ozadje menija se zažene šele po izbiri; kakovost je tudi v glavnem meniju (»Grafika«). Nastavitve: kakovost, ozadje menija (animirano/statično/izklopljeno), **okolica proge** (polna/zmanjšana/izklopljena; velja tudi v Rušilcu in Frnikolah), post-processing, globinska ostrina, tresenje kamere.
 Razvojni parametri: `?lvl=N` (takoj odpri progo), `?q=ultra|high|medium|low`, `?dev=1` (`window.__kr` za meritve).
 
 ## Format proge (`levels/NN-ime.json`)
@@ -172,7 +172,7 @@ Generator naključnih prog lahko `diff`/`len` kasneje uporabi kot ciljne vrednos
 Odpre se iz menija igre (kartica »Moje proge« → ✏️ Urejevalnik); ni ločena igra v `games.json`. Dela neposredno na formatu
 proge (isti JSON kot `levels/*.json`). Moduli: `editor.js` (UI), `editor/model.js` (čista logika: resize, ploščice, zapolni,
 klančine, opozorila višin, objekti, razveljavi/uveljavi — testi v `tests/tests.js`), `editor/view2d.js` (tloris),
-`editor/preview3d.js` (3D predogled z obstoječim `Renderer` + orbit kamera prek `renderer.debugCam`, testna vožnja),
+`editor/preview3d.js` (3D predogled z obstoječim `Renderer` + orbit kamera prek `renderer.debugCam`, testna vožnja, 🌳 okolica da/ne),
 `editor/drafts.js` (osnutki in lokalni rekordi), `editor/share.js` (povezava za deljenje). Barvne teme so v `themes.js`
 (skupne z generatorjem), formula medalj v `rules.js` (`medalsFromTime`, `timeBonusFromTime`, `scoringFromRun`).
 

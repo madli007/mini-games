@@ -972,10 +972,11 @@ async function rewards(s, G, T, won, humans, aw) {
 function autoQuality() { return detectQuality(); }
 function ensureEngine() {
   if (renderer || engineFailed) return !!renderer;
+  const scenery = S.load('krogla:settings', {}).scenery || 'full';   // okolica proge: nastavitev Krogle
   const q = QS.get('q') && QUALITY[QS.get('q')] ? QS.get('q') : settings.quality !== 'auto' && QUALITY[settings.quality] ? settings.quality : autoQuality();
-  try { renderer = new ArenaRenderer($('#cv'), { quality: q, onLost: () => ui.toast('Grafika je bila ponastavljena — kakovost: Nizka.', { icon: '⚙️' }) }); }
+  try { renderer = new ArenaRenderer($('#cv'), { quality: q, scenery, onLost: () => ui.toast('Grafika je bila ponastavljena — kakovost: Nizka.', { icon: '⚙️' }) }); }
   catch (e) {
-    try { renderer = new ArenaRenderer($('#cv'), { quality: 'low' }); }
+    try { renderer = new ArenaRenderer($('#cv'), { quality: 'low', scenery }); }
     catch (e2) { console.warn(e2); engineFailed = true; ui.toast('Ta naprava ne podpira 3D grafike (WebGL).', { icon: '⚠️', duration: 5000 }); return false; }
   }
   if (DEV) window.__ru = { get renderer() { return renderer; }, get sess() { return sess; } };

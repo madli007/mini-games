@@ -2106,3 +2106,35 @@ Povratna informacija: lestvica kaže le en rezultat, pravila in legenda se slabo
 - Testi: 324/324
 - Ni bilo preverjeno: pravi telefon, vožnja na telefonu v emulaciji, potek igre v Rušilcu in Frnikolah (le menija oz. izbira), celotna vožnja po progah, zrcaljene proge
 - Odločitev: modele obdržimo in jih razširimo na druge lokacije (prompt 20)
+
+# Hrčkova krogla — okolica prog (prompt 20, 2. 12. 2026)
+
+## Načrt
+- [x] `render/props.js`: nabor za 11 lokacij in splošen nabor `other` za neznane; predmeti ob robu, nosilci, predmeti v daljavi, tla, kulise
+- [x] Modeli Kenney (CC0): Nature, Food, Factory, Holiday, Castle, Survival — po en GLB (40–63 kB) na paket, `tools/krogla-models.mjs`
+- [x] Nastavitev »Okolica proge: polna / zmanjšana / izklopljena« (Krogla; velja tudi v Rušilcu in Frnikolah), 🌳 v urejevalniku
+- [x] Nizka: brez GLB, vse s kodo; umirjene animacije pri `prefers-reduced-motion`; FADE
+- [x] Meritve, testi, dokumentacija, `CREDITS.md`
+
+## Dnevnik
+- Seme je `levelHash(L)`; predmeti spoštujejo polje zasedenosti in višinsko polje okoli proge, zato ne stojijo na poti in ne segajo pred kamero.
+- Pri progah 07 in 26 (proga pod progo) so robni predmeti zakrivali spodnjo pot → nad nižjo progo se robni predmeti in nosilci izpustijo.
+- Arena, neon in inferno so bili presvetli → umirjeni.
+- Vse barve so v ogliščih, en skupni material; 12 starih posameznih modelov vrta je nadomestil `nature.glb`.
+
+## Meritve (klici risanja)
+- **Nizka** (375×812, vseh 28 prog): povsod +4 klici, največ +12,5 % (32 → 36); čas na sličico 0,55–1,04 ms. Naključna proga z vsemi ovirami 42 → 46 (0,97 → 0,99 ms).
+- **Ultra**, izklopljena → polna: 01 141 → 171, 06 127 → 154, 07 246 → 273, 10 290 → 311; naključna z vsemi ovirami 144 → 174 (2,16 → 2,18 ms).
+- FPS na računalniku okoli 245 pred in po (omejen z zaslonom). Trikotniki na Ultra do +39 % (največje naključne proge: 1,0 → 1,4 M), na Nizki do +10 %.
+- Gradnja okolice na največji naključni progi (do 110×124 celic) pod 30 ms; pomnilnik po 3× vseh 28 progah stabilen.
+
+## Preverjeno
+- 324/324 (node) in 324/324 (`tests.html`). Autopilot: proge 01–28 pridejo do cilja s časi, enakimi zapisanim v progah.
+- Zakrivanje: žarki od kamere do poti na vseh 28 progah, zrcaljenih in 2 naključnih — 0 zadetkov.
+- Manjkajoči GLB, menjava proge med nalaganjem, neznana lokacija, nastavitev v meniju (375 px), umirjeno gibanje (ročno vklopljeno), urejevalnik.
+- Rušilec: 9 aren, vadba z boti; Frnikole: 3 proge.
+
+## Ni bilo preverjeno
+- Pravi telefon (slika, FPS, gretje); ročna vožnja po vseh progah; vožnja po zrcaljeni progi (preverjeno le zakrivanje).
+- Sistemska nastavitev `prefers-reduced-motion`; cela izrisana dirka v Frnikolah (hitri način večino sličic preskoči).
+- Klici na Srednji in Visoki niso izmerjeni pred/po (pregledana je slika).

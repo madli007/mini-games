@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cloudPuff } from './textures.js';
 import { ambient } from './fx.js';
 import { gardenGroups, loadGardenGroups } from './models.js';
+import { buildProps, surroundings } from './props.js';
 
 /** Billboard (vedno obrnjen h kameri) za instancirane ploskve — 1 klic za vse oblake. */
 function billboard(mat) {
@@ -23,7 +24,8 @@ function billboard(mat) {
   return mat;
 }
 
-export function buildDecor({ L, w, look, q, parent }) {
+export function buildDecor({ L, w, look, q, parent, reduced = false, scenery = 'full' }) {
+  const area = surroundings(L, w);
   const out = { items: [], update: null };
   const [W, D] = L.size;
   const g = w.g;
@@ -36,6 +38,7 @@ export function buildDecor({ L, w, look, q, parent }) {
   // izven proge: točka ne sme biti nad ploščico ali tik ob njej (da okras ne zakrije poti)
   const free = (x, z, y) => {
     if (y < minY - 3) return true;
+    if (area.occ(x, z)) return false;
     for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
       const c = Math.floor(x) + dx, r = Math.floor(z) + dz;
       if (c >= 0 && r >= 0 && c < g.W && r < g.D && g.type[r * g.W + c]) return false;
@@ -223,7 +226,12 @@ export function buildDecor({ L, w, look, q, parent }) {
     parent.add(ch, rings); out.items.push(ch, rings);
   }
 
+  /* -------------------- okolica proge (robovi, nosilci, predmeti, tla, kulisa) */
+  const props = out.props = buildProps({ L, w, look, q, parent, reduced, scenery, area });
+
   out.update = (t, cam) => {
+    props.update(t);
+    if (reduced) t *= 0.15;   // prefers-reduced-motion: umirjen okras
     for (const f of upd) f(t);
     for (const a of amb) a.material.uniforms.uTime.value = t;
   };

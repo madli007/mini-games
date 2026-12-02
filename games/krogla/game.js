@@ -37,7 +37,7 @@ const DEV_Q = QS.get('q');
 
 const settings = Object.assign({
   control: 'keys', touch: 'stick', sfx: true, music: true, camRotate: true, quality: 'auto', fps: false, post: true, dof: true, shakeCam: true,
-  menuBg: 'anim', qPicked: false, v: 2, cupDiff: 'normalna',
+  menuBg: 'anim', scenery: 'full', qPicked: false, v: 2, cupDiff: 'normalna',
 }, S.load('krogla:settings', {}));
 // v2: privzeto samo tipkovnica (prej je miška sama prevzela vožnjo); kdor je kakovost že ročno izbral, izbirnika ne vidi
 if (settings.v !== 2) { settings.control = 'keys'; settings.qPicked = settings.quality !== 'auto'; settings.v = 2; }
@@ -416,6 +416,8 @@ function settingsHtml() {
       <select class="mg-select" id="sQ">${qualityOptions(settings.quality)}</select></label>
     <label class="mg-field"><span class="mg-label">Ozadje menija</span>
       <select class="mg-select" id="sMenuBg">${opt('anim', settings.menuBg, 'Animirano (3D prelet)')}${opt('still', settings.menuBg, 'Statično (ena slika)')}${opt('off', settings.menuBg, 'Izklopljeno')}</select></label>
+    <label class="mg-field"><span class="mg-label">Okolica proge</span>
+      <select class="mg-select" id="sScenery">${opt('full', settings.scenery, 'Polna')}${opt('reduced', settings.scenery, 'Zmanjšana')}${opt('off', settings.scenery, 'Izklopljena')}</select></label>
     <label class="mg-check"><input type="checkbox" id="sPost" ${settings.post ? 'checked' : ''}> Post-processing (bloom, barvna korekcija, glajenje robov)</label>
     <label class="mg-check"><input type="checkbox" id="sDof" ${settings.dof ? 'checked' : ''}> Globinska ostrina ozadja (ultra/visoka)</label>
     <label class="mg-check"><input type="checkbox" id="sShake" ${settings.shakeCam ? 'checked' : ''}> Tresenje kamere ob udarcih</label>
@@ -551,6 +553,7 @@ function bindMenu(view, arg) {
     $('#sCam').onchange = e => { settings.camRotate = e.target.checked; saveSettings(); };
     $('#sQ').onchange = e => setQuality(e.target.value);
     $('#sMenuBg').onchange = e => { settings.menuBg = e.target.value; saveSettings(); syncMenuShow(); };
+    $('#sScenery').onchange = e => { settings.scenery = e.target.value; saveSettings(); renderer?.setOptions({ scenery: settings.scenery }); if (menuShow) menuShow.rendered = 0; };
     $('#sFps').onchange = e => { settings.fps = e.target.checked; saveSettings(); };
     $('#sPost').onchange = e => { settings.post = e.target.checked; saveSettings(); renderer?.setOptions({ post: settings.post }); };
     $('#sDof').onchange = e => { settings.dof = e.target.checked; saveSettings(); renderer?.setOptions({ dof: settings.dof }); };
@@ -911,7 +914,7 @@ function initialQuality() {
 let engineFailed = false;
 function ensureEngine() {
   if (renderer || engineFailed) return !!renderer;
-  const opts = { post: settings.post, dof: settings.dof, shake: settings.shakeCam, onLost: () => ui.toast('Grafika je bila ponastavljena — kakovost: Nizka.', { icon: '⚙️', duration: 2600 }) };
+  const opts = { post: settings.post, dof: settings.dof, shake: settings.shakeCam, scenery: settings.scenery, onLost: () => ui.toast('Grafika je bila ponastavljena — kakovost: Nizka.', { icon: '⚙️', duration: 2600 }) };
   try { renderer = new Renderer($('#cv'), { quality: initialQuality(), ...opts }); }
   catch (e) {
     // brez WebGL: poskusi še nizko kakovost, sicer jasno sporočilo namesto črnega zaslona

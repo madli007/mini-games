@@ -2,4 +2,9 @@
 
 | Vir | Avtor | Licenca | Uporaba |
 |---|---|---|---|
-| [Nature Kit 2.1](https://kenney.nl/assets/nature-kit) | Kenney (kenney.nl) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `games/krogla/models/nature/` – okras otokov v vrtu (barve prilagojene v kodi) |
+| [Nature Kit 2.1](https://kenney.nl/assets/nature-kit) | Kenney (kenney.nl) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `games/krogla/models/nature/nature.glb` – okolica prog: vrt (izbrani modeli, barve zapečene v oglišča) |
+| [Food Kit 2.0](https://kenney.nl/assets/food-kit) | Kenney (kenney.nl) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `games/krogla/models/food/food.glb` – okolica prog: kuhinja (izbrani modeli, barve zapečene v oglišča) |
+| [Factory Kit 3.0](https://kenney.nl/assets/factory-kit) | Kenney (kenney.nl) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `games/krogla/models/factory/factory.glb` – okolica prog: tovarna (izbrani modeli, barve zapečene v oglišča) |
+| [Holiday Kit 2.0](https://kenney.nl/assets/holiday-kit) | Kenney (kenney.nl) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `games/krogla/models/holiday/holiday.glb` – okolica prog: led (izbrani modeli, barve zapečene v oglišča) |
+| [Castle Kit 2.0](https://kenney.nl/assets/castle-kit) | Kenney (kenney.nl) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `games/krogla/models/castle/castle.glb` – okolica prog: stolp in grad v oblakih (izbrani modeli, barve zapečene v oglišča) |
+| [Survival Kit 2.0](https://kenney.nl/assets/survival-kit) | Kenney (kenney.nl) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `games/krogla/models/survival/survival.glb` – okolica prog: rudnik (izbrani modeli, barve zapečene v oglišča) |

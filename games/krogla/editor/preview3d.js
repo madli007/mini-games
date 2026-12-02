@@ -22,10 +22,10 @@ export class Preview {
    * @param {HTMLCanvasElement} canvas
    * @param {{quality?:string, skin?:Object, onDriveEnd?:Function, hud?:Object}} o
    */
-  constructor(canvas, { quality = 'medium', skin = DEFAULT_SKIN, onLost = null } = {}) {
+  constructor(canvas, { quality = 'medium', skin = DEFAULT_SKIN, scenery = 'full', onLost = null } = {}) {
     this.canvas = canvas;
     this.skin = skin;
-    this.renderer = new Renderer(canvas, { quality, post: quality !== 'low', dof: false, shake: true, onLost });
+    this.renderer = new Renderer(canvas, { quality, post: quality !== 'low', dof: false, shake: true, scenery, onLost });
     this.orbit = { yaw: 0.5, pitch: 0.85, dist: 22, target: new THREE.Vector3(), init: false };
     this.cam = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
     this.renderer.debugCam = this.cam;

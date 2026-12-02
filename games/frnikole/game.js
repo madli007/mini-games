@@ -404,9 +404,10 @@ const stakeOf = id => (cur.bets.get(id) || []).reduce((s, b) => s + b.stake, 0);
 
 function ensureEngine() {
   if (renderer || engineFailed) return !!renderer;
-  try { renderer = new RaceRenderer($('#cv'), { quality: qualityKey(), onLost: () => ui.toast('Grafika je bila ponastavljena — kakovost: Nizka.', { icon: '⚙️' }) }); }
+  const scenery = S.load('krogla:settings', {}).scenery || 'full';   // okolica proge: nastavitev Krogle
+  try { renderer = new RaceRenderer($('#cv'), { quality: qualityKey(), scenery, onLost: () => ui.toast('Grafika je bila ponastavljena — kakovost: Nizka.', { icon: '⚙️' }) }); }
   catch (e) {
-    try { renderer = new RaceRenderer($('#cv'), { quality: 'low' }); }
+    try { renderer = new RaceRenderer($('#cv'), { quality: 'low', scenery }); }
     catch (e2) { console.warn(e2); engineFailed = true; ui.toast('Ta naprava ne podpira 3D grafike (WebGL) — dirka teče brez izrisa.', { icon: '⚠️', duration: 5000 }); return false; }
   }
   if (DEV) window.__fr = {

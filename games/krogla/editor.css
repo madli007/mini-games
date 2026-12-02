@@ -21,6 +21,8 @@ body.ed-no3d .ed-3d { display: none; }
 .ed-3d canvas { width: 100%; height: 100%; display: block; touch-action: none; }
 .ed-3dhint { position: absolute; left: 6px; bottom: 4px; font-size: 11px; color: rgba(255, 255, 255, .6); pointer-events: none; text-shadow: 0 1px 2px #000; }
 .ed-3dfit { position: absolute; right: 6px; top: 6px; }
+.ed-3dscn { position: absolute; right: 46px; top: 6px; }
+.ed-3dscn[aria-pressed="false"] { opacity: .45; filter: grayscale(1); }
 .ed-props { flex: 1; overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
 .ed-props h3 { margin: 4px 0 0; font-size: 15px; }
 .ed-props .mg-field { gap: 2px; }

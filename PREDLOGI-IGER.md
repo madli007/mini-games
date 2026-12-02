@@ -152,7 +152,7 @@ Zahtevnost: ★ = lahko v enem promptu, ★★ = en prompt z multiplayerjem, ★
 ### Spretnostne igre s fiziko
 
 15. ✅ **Hrčkova krogla (Hamsterball varianta)** ★★★
-    - **Stanje:** ✅ narejeno → `games/krogla/` (prompti 03, 05, 06, 30 — generator naključnih prog) in Rušilec `games/rusilec/` (07); čakajo 📝 `19-krogla-dirka`, `20-krogla-okras`, `35-krogla-proge-turnirji`
+    - **Stanje:** ✅ narejeno → `games/krogla/` (prompti 03, 05, 06, 30 — generator naključnih prog) in Rušilec `games/rusilec/` (07); okolica prog (20) ✅; čakajo 📝 `19-krogla-dirka`, `35-krogla-proge-turnirji`
     - **Kako deluje original** (Hamsterball, Raptisoft, 2004): hrčka v prozorni krogli s fiziko kotališ skozi
       progo do cilja. **Življenj ni.** Imaš skupno uro: na začetku vsake proge se ji prišteje nekaj časa,
       preostanek pa se prenese v naslednjo progo, zato se hitrost na lahkih progah obrestuje na težkih.
@@ -438,7 +438,7 @@ in urejevalnika prog iz `games/krogla/` ter 2D fizike, flipperjev in DMD-ja iz `
 **D) Razširitve Hrčkove krogle**
 
 - 📝 **Dirka dveh:** online realtime na isti progi (original ima deljen zaslon), z ghosti ostalih.
-  Prompt: `prompts/19-krogla-dirka.md` (čaka). Okolica prog: `prompts/20-krogla-okras.md` (čaka).
+  Prompt: `prompts/19-krogla-dirka.md` (čaka). Okolica prog: `prompts/20-krogla-okras.md` (✅ narejeno).
 - ✅ **Nove proge in več turnirjev:** 16 novih prog različnih dolžin (sprinti ~10 s do maratonov ~2 min) in težavnosti,
   pokali (Hrčkov, Sprint, Svetovna turneja, Maraton, Peklenski, Tedenski) s svojimi lestvicami in odklepi, izmerjen balans.
   Prompt: `prompts/35-krogla-proge-turnirji.md` (narejeno, commit `72588a7`).
