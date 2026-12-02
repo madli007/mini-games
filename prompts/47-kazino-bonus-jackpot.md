@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Kazino 2/3 — bonus igra, skupni jackpot, lestvica in dosežki
 
-> **Stanje:** ✅ narejeno (2. 12. 2026, commit `HASH`); preizkus z dvema igralcema na Supabaseu še ni narejen (glej `PROGRESS.md`)
+> **Stanje:** ✅ narejeno (2. 12. 2026, commit `093d406`); preizkus z dvema igralcema na Supabaseu še ni narejen (glej `PROGRESS.md`)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/47-kazino-bonus-jackpot.md in ga v celoti izvedi.«**
