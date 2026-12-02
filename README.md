@@ -68,7 +68,7 @@ Shema huba (`supabase/schema.sql`) je na projektu **že pognana**; pinball tabel
    **Pognano 21. 11. 2026** (migracija `krogla_ghosts`). Po spremembi prog (`node tools/krogla-levels.mjs`) ga poženi znova
    (proge 13–28 iz prompta 35 so v `krogla_levels` — pognano 27. 11. 2026).
 6. **Kazino**: `supabase/games/kazino.sql` (žetoni, motor, bonus, jackpot, lestvica, RPC). **Pognano 2. 12. 2026** (migracije `kazino_*`).
-   Menjava in predmeti za žetone (prompt 48): **še ni pognano** — najprej `schema.sql`, nato `supabase/games/kazino.sql`.
+   Menjava in predmeti za žetone (prompt 48): **pognano 3. 12. 2026** (migracija `kazino_exchange_shop_currency`).
 7. **Čiščenje starih sob**: `pg_cron` je vklopljen in vsako uro pobriše sobe, starejše od 24 h
    (opravilo `mg_cleanup_rooms`). Ročno: `select private.cleanup_old_rooms();`. Stare sobe se brišejo
    tudi sproti ob ustvarjanju nove.

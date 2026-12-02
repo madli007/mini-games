@@ -2212,7 +2212,7 @@ Povratna informacija: lestvica kaže le en rezultat, pravila in legenda se slabo
 
 # Kazino in trgovina: menjava, predmeti za žetone (prompt 48, 3. 12. 2026)
 
-Stanje: **koda končana, baza na Supabaseu še ni posodobljena** (izvedba migracije je bila zavrnjena).
+Stanje: **končano**; baza posodobljena 3. 12. 2026 (migracija `kazino_exchange_shop_currency`).
 
 ## Narejeno
 - [x] `kazino.sql`: `kazino_exchange` (20 🪙 → 1.000 🎰, 3-krat na dan), `kazino_ledger`, `private.kazino_spend`, `exchange` v `kazino_state`
@@ -2220,7 +2220,7 @@ Stanje: **koda končana, baza na Supabaseu še ni posodobljena** (izvedba migrac
 - [x] Trgovina: zavihek »Kazino«, žetoni v glavi, cene v 🎰; kazino: gumb za menjavo s potrditvijo
 - [x] Izgled: okvir Zlati rog, naslov High roller (zlat), značka, ozadje, pasica, učinek Dež zlatnikov
 - [x] Simulacija cen (`tests/kazino-sim.js`, tabela v `games/kazino/README.md`), testi 346/346 (Node in `tests.html`)
-- [ ] Baza: poženi `schema.sql`, nato `games/kazino.sql`; potem advisors in preizkus s prijavljenim igralcem
+- [x] Baza posodobljena, advisors pregledani
 
 ## Dnevnik
 - Dnevnik žetonov je ločen (`kazino_ledger`), ker se `kazino_log` po 7 dneh briše in zahteva avtomat ter seme.
@@ -2234,7 +2234,12 @@ Stanje: **koda končana, baza na Supabaseu še ni posodobljena** (izvedba migrac
 - Offline: kovančni nakup in oprema, žetonski predmeti vidni in onemogočeni, kazino pokaže sporočilo, konzola brez napak.
 - Z nadomestnim strežnikom v brskalniku: menjava 3-krat, četrta onemogočena; nakup za žetone ne spremeni kovancev; oprema se vidi v glavi,
   trgovini in na dashboardu. 375×812 in namizje (podokno 800 px).
+- **Baza na Supabaseu** (začasen igralec v transakciji, ki se je razveljavila): 3 menjave uspejo, 4. vrne `exchange_limit`; nakup brez dovolj žetonov
+  `not_enough_chips`, nakup uspe, ponovni `owned`, oprema uspe, neposeden predmet `not_owned`, `unlock_item` `not_free`; kovančni nakup uspe;
+  oba dnevnika pravilna. Pisanje v denarnico, `shop_items`, kovance, `kazino_ledger`, `inventory`, klic `kazino_spend` in anon: zavrnjeno.
+- Dnevna ponudba JS = SQL (3 dnevi), 365 dni brez žetonskih predmetov.
+- Advisors: novo samo »unused index« in znano »Anonymous Access Policies« za `kazino_ledger`.
 
 ## Ni bilo preverjeno
-- **Vse na pravem Supabaseu:** menjava, 4. poskus, nakup, goljufanje iz konzole, sočasni klici, advisors. SQL še ni bil izveden.
+- Klik skozi stran s pravim prijavljenim igralcem na Supabaseu (testnih igralcev ni več); sočasni klici.
 - `prefers-reduced-motion`, pravi telefon, učinek na koncu prave igre.
