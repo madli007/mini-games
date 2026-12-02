@@ -4,7 +4,8 @@
    Vsak predmet: { id, kind, name, desc, rarity, price, unlock, value?, anim? }
      kind    — slot: emoji · bg · frame · name · title · badge · win · banner
      rarity  — common · rare · epic · legendary
-     price   — v kovancih (0 = brezplačno ali odklep s pogojem)
+     price   — v kovancih ali žetonih (0 = brezplačno ali odklep s pogojem)
+     currency — 'coins' (privzeto) | 'chips' (žetoni kazina: samo online, nikoli v dnevni ponudbi)
      unlock  — null | { free: true } | { level: N } | { achievement: 'igra:ključ' } | { streak: N }
                | { advent: N, year: 2026 } (prevzeta okenca adventnega koledarja tega leta; shared/advent.js)
      value   — emoji / CSS ozadje / besedilo naslova / ime učinka (odvisno od vrste)
@@ -38,7 +39,7 @@ const C = 'common', R = 'rare', E = 'epic', L = 'legendary';
 const FREE = { free: true };
 
 /* eslint-disable max-len */
-/** @type {{id:string, kind:string, name:string, desc:string, rarity:string, price:number, unlock:Object|null, value?:string, anim?:boolean, active?:boolean}[]} */
+/** @type {{id:string, kind:string, name:string, desc:string, rarity:string, price:number, currency?:'coins'|'chips', unlock:Object|null, value?:string, anim?:boolean, active?:boolean}[]} */
 export const CATALOG = [
   /* ---------------------------------------------------------------- okvirji */
   { id: 'frame-thin', kind: 'frame', name: 'Tanek rob', desc: 'Preprost bel rob.', rarity: C, price: 0, unlock: FREE },
@@ -157,6 +158,14 @@ export const CATALOG = [
   { id: 'banner-aurora', kind: 'banner', name: 'Aurora', desc: 'Animiran severni sij.', rarity: E, price: 900, unlock: null, value: 'linear-gradient(120deg,#0b3d2e,#39ff88,#4de1ff,#a78bfa,#0b3d2e) 0 0/400% 400%', anim: true },
   { id: 'banner-gold', kind: 'banner', name: 'Zlata', desc: 'Za tiste z globokim žepom.', rarity: E, price: 1000, unlock: null, value: 'linear-gradient(135deg,#5a3a00,#ffe27a 30%,#b8860b 50%,#fff1b0 70%,#7a5200)' },
   { id: 'banner-rainbow', kind: 'banner', name: 'Mavrica', desc: 'Animirana legendarna mavrica.', rarity: L, price: 3800, unlock: null, value: 'linear-gradient(90deg,#ff3b5c,#ff8a1f,#ffd23f,#39ff88,#4de1ff,#a78bfa,#ff4fd8,#ff3b5c) 0 0/300% 100%', anim: true },
+
+  /* ---------------------------------------------------------------- kazino (samo za žetone; cene: tests/kazino-sim.js) */
+  { id: 'badge-kazino', kind: 'badge', name: 'Avtomat', desc: 'Za stalne goste kazina.', rarity: R, price: 10000, currency: 'chips', unlock: null, value: '🎰' },
+  { id: 'bg-kazino', kind: 'bg', name: 'Kazino noč', desc: 'Nočno nebo, polno zlatih lučk.', rarity: R, price: 15000, currency: 'chips', unlock: null, value: 'radial-gradient(circle at 30% 30%,#ffd23f 0 1px,transparent 1.8px) 0 0/13px 11px,radial-gradient(circle at 70% 60%,#ff4fd8 0 1px,transparent 1.8px) 0 0/17px 19px,radial-gradient(circle at 50% 110%,#c9348a,transparent 65%),linear-gradient(160deg,#160a33,#43156b)' },
+  { id: 'banner-kazino', kind: 'banner', name: 'Zlatorogov zaklad', desc: 'Zlato sonce nad vijoličnim Triglavom.', rarity: E, price: 20000, currency: 'chips', unlock: null, value: 'linear-gradient(to top right,#1d0d3d 49.5%,transparent 50%) 100% 100%/50% 75% no-repeat,linear-gradient(to top left,#2c1458 49.5%,transparent 50%) 0 100%/51% 76.5% no-repeat,radial-gradient(circle at 50% 30%,#fff1b0 0 10%,#ffc531 24%,transparent 55%),linear-gradient(180deg,#7a2f5e,#c96a2c)' },
+  { id: 'win-coins', kind: 'win', name: 'Dež zlatnikov', desc: 'Ob zmagi se vsujejo zlatniki.', rarity: E, price: 25000, currency: 'chips', unlock: null, value: 'coins', anim: true },
+  { id: 'frame-zlati-rog', kind: 'frame', name: 'Zlati rog', desc: 'Zlat obroč, ki kroži, in Zlatorogov rog.', rarity: E, price: 35000, currency: 'chips', unlock: null, anim: true },
+  { id: 'title-high-roller', kind: 'title', name: 'High roller', desc: 'Najvišji naslov kazina. Zlat, s sijajem.', rarity: L, price: 45000, currency: 'chips', unlock: null, value: 'High roller', anim: true },
 ];
 /* eslint-enable max-len */
 
@@ -259,6 +268,9 @@ export function emptyEquipped() {
   return Object.fromEntries(SLOTS.map(s => [s, null]));
 }
 
+/** Valuta predmeta: 'coins' ali 'chips' (žetoni kazina). */
+export function currencyOf(it) { return it?.currency === 'chips' ? 'chips' : 'coins'; }
+
 /** Ali je predmet brezplačen brez pogoja (lahko ga opremi vsak, tudi brez inventarja)? */
 export function isFree(it) { return !!it && it.price === 0 && (!it.unlock || it.unlock.free); }
 
@@ -285,9 +297,9 @@ export function checkUnlock(unlock, { level = 1, achievements = [], streak = 0, 
   return { ok: false, reason: 'Zaklenjeno' };
 }
 
-/** Predmeti, ki lahko pridejo v dnevno ponudbo (plačljivi, aktivni), urejeni po id-ju (kot v SQL: collate "C"). */
+/** Predmeti, ki lahko pridejo v dnevno ponudbo (plačljivi s kovanci, aktivni), urejeni po id-ju (kot v SQL: collate "C"). */
 export function offerPool(catalog = CATALOG) {
-  return catalog.filter(i => i.price > 0 && i.active !== false).map(i => i.id)
+  return catalog.filter(i => i.price > 0 && currencyOf(i) === 'coins' && i.active !== false).map(i => i.id)
     .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 

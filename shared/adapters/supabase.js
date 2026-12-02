@@ -14,7 +14,7 @@ const KNOWN = ['not_today', 'room_not_found', 'room_started', 'room_full', 'vers
   'not_enough_coins', 'not_owned', 'not_free', 'locked', 'owned', 'unavailable', 'claimed', 'expired',
   'impossible_time', 'ghost_too_big', 'unknown_level', 'invalid_level', 'level_too_big', 'too_many_levels',
   'cup_closed', 'cup_already', 'cup_no_r1', 'cup_cut', 'cup_too_big', 'cup_impossible', 'cup_unknown',
-  'not_enough_chips', 'too_fast', 'daily_limit', 'bad_bet', 'unknown_machine', 'bonus_pending', 'no_bonus', 'bad_pick',
+  'not_enough_chips', 'exchange_limit', 'too_fast', 'daily_limit', 'bad_bet', 'unknown_machine', 'bonus_pending', 'no_bonus', 'bad_pick',
   'invalid'];   // 'invalid' zadnji: daljša imena (invalid_level) imajo prednost
 const MESSAGES = {
   not_today: 'To okence danes ni odprto.',
@@ -45,6 +45,7 @@ const MESSAGES = {
   cup_impossible: 'Nemogoč rezultat.',
   cup_unknown: 'Neznana postaja.',
   not_enough_chips: 'Premalo žetonov.',
+  exchange_limit: 'Današnje menjave so porabljene. Vrni se jutri.',
   too_fast: 'Prehitro. Počakaj trenutek.',
   daily_limit: 'Dosežena je dnevna meja vrtljajev (5000). Vrni se jutri.',
   bad_bet: 'Vložek ni veljaven.',
@@ -360,6 +361,10 @@ export class SupabaseBackend {
 
   async kazinoBonusReveal({ machine, pick }) {
     return check(await this.client.rpc('kazino_bonus_reveal', { p_machine: machine, p_pick: pick }));
+  }
+
+  async kazinoExchange() {
+    return check(await this.client.rpc('kazino_exchange'));
   }
 
   async kazinoJackpot() {

@@ -572,7 +572,7 @@ test('ekonomija: niz dni, dnevna meja, popust', () => {
   eq(E.offerPrice(3500), 2625);
 });
 test('ekonomija: simulacija 30 dni (tipičen in zelo aktiven igralec)', () => {
-  const leg = K.CATALOG.filter(i => i.rarity === 'legendary').map(i => i.price);
+  const leg = K.CATALOG.filter(i => i.rarity === 'legendary' && K.currencyOf(i) === 'coins').map(i => i.price);
   const cheapLeg = Math.min(...leg), dearLeg = Math.max(...leg);
   const typ = SIM.simulate(SIM.PLAYERS.typical);
   const max = SIM.simulate(SIM.PLAYERS.max);
@@ -589,7 +589,7 @@ test('ekonomija: simulacija 30 dni (tipičen in zelo aktiven igralec)', () => {
   ok(max.byReason.quest === 30 * (E.COINS.QUEST.e + E.COINS.QUEST.m + E.COINS.QUEST.h) + 5 * (E.COINS.QUEST.w1 + E.COINS.QUEST.w2), 'izgubljene nagrade nalog');
   ok(SIM.dayToAfford(max.total, cheapLeg) >= 14, 'legendarno prej kot v 14 dneh');
   // nihče ne more v enem dnevu »pokupiti vsega«
-  const all = K.CATALOG.reduce((a, i) => a + i.price, 0);
+  const all = K.CATALOG.filter(i => K.currencyOf(i) === 'coins').reduce((a, i) => a + i.price, 0);
   ok(max.total.at(-1) * 2 < all, 'v 60 dneh pri maksimumu se ne da kupiti vsega');
   return `tipičen ${avg.toFixed(0)} 🪙/dan, legendarno ${dLeg}. dan; maksimalen ${(max.total.at(-1) / 30).toFixed(0)}/dan, legendarno ${SIM.dayToAfford(max.total, cheapLeg)}. dan`;
 });
@@ -604,7 +604,9 @@ test('katalog: vsaj 60 predmetov, veljavni podatki, cene po redkosti', () => {
     ok(!ids.has(it.id), 'podvojen id ' + it.id); ids.add(it.id);
     ok(K.SLOTS.includes(it.kind), 'vrsta ' + it.id);
     ok(K.RARITIES.includes(it.rarity), 'redkost ' + it.id);
-    ok(Number.isInteger(it.price) && it.price >= RANGE[it.rarity][0] && it.price <= RANGE[it.rarity][1], 'cena ' + it.id);
+    const [lo, hi] = it.currency === 'chips' ? [5000, 50000] : RANGE[it.rarity];
+    ok(Number.isInteger(it.price) && it.price >= lo && it.price <= hi, 'cena ' + it.id);
+    ok(!('currency' in it) || it.currency === 'chips', 'valuta ' + it.id);
     ok(it.price > 0 || it.unlock, 'brezplačen predmet brez pogoja: ' + it.id);
     if (['emoji', 'bg', 'title', 'badge', 'win', 'banner'].includes(it.kind)) ok(it.value, 'manjka value ' + it.id);
   }
@@ -617,14 +619,14 @@ test('katalog = SQL (public.shop_items v schema.sql)', (ctx) => {
   ok(ctx.schemaSql, 'schema.sql ni naložen');
   const block = ctx.schemaSql.match(/-- SHOP_ITEMS:BEGIN[\s\S]*?-- SHOP_ITEMS:END/);
   ok(block, 'v schema.sql manjka blok SHOP_ITEMS');
-  const rows = [...block[0].matchAll(/\('([a-z0-9-]+)', '(\w+)', '(\w+)', (\d+), (null|'([^']*)'::jsonb), (true|false)\)/g)]
-    .map(m => ({ id: m[1], kind: m[2], rarity: m[3], price: +m[4], unlock: m[6] ? JSON.parse(m[6]) : null, active: m[7] === 'true' }));
+  const rows = [...block[0].matchAll(/\('([a-z0-9-]+)', '(\w+)', '(\w+)', (\d+), (null|'([^']*)'::jsonb), (true|false), '(coins|chips)'\)/g)]
+    .map(m => ({ id: m[1], kind: m[2], rarity: m[3], price: +m[4], unlock: m[6] ? JSON.parse(m[6]) : null, active: m[7] === 'true', currency: m[8] }));
   eq(rows.length, K.CATALOG.length, 'število predmetov:');
   const byId = new Map(rows.map(r => [r.id, r]));
   for (const it of K.CATALOG) {
     const r = byId.get(it.id);
     ok(r, 'v SQL manjka ' + it.id + ' (node tools/shop-sql.mjs)');
-    eq([r.kind, r.rarity, r.price, r.unlock, r.active], [it.kind, it.rarity, it.price, it.unlock || null, it.active !== false], it.id + ':');
+    eq([r.kind, r.rarity, r.price, r.unlock, r.active, r.currency], [it.kind, it.rarity, it.price, it.unlock || null, it.active !== false, K.currencyOf(it)], it.id + ':');
   }
 });
 test('katalog: dnevna ponudba (4 plačljivi, isti kot SQL)', () => {
@@ -675,6 +677,15 @@ test('lokalno: reportGame (igra, zmaga, niz) in dnevna meja', async () => {
   eq([rb.game, rb.capped], [0, false]);
   const coinsB = (await b.getProfile()).coins;
   eq((await b.awardCoins(500)).granted, Math.min(E.COINS.PER_CALL, E.COINS.PLAY_PER_DAY - coinsB));
+});
+test('lokalno: predmeti za žetone se offline ne dajo kupiti, menjave ni', async () => {
+  clearLocal();
+  const [a] = await users('chips1');
+  await rich(a, 100000);
+  for (const it of K.CATALOG.filter(i => i.currency === 'chips')) await throwsCode(() => a.buyItem(it.id), 'online_only');
+  await throwsCode(() => a.kazinoExchange(), 'online_only');
+  eq((await a.getProfile()).coins, 100000);
+  eq((await a.getInventory()).length, 0);
 });
 test('lokalno: nakup (premalo, zaklenjeno, uspeh, že v lasti, popust)', async () => {
   clearLocal();

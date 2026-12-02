@@ -52,7 +52,7 @@ function renderMe(p) {
   el.innerHTML = `${ui.avatar(p, 'lg')}
     <div class="dash-me__info">
       <div class="dash-me__name">${ui.name(p)}${badge?.kind === 'badge' ? ` <span class="mg-who__badge">${esc(badge.value)}</span>` : ''}</div>
-      ${title?.kind === 'title' ? `<div class="mg-who__title">${esc(title.value)}</div>` : ''}
+      ${title?.kind === 'title' ? `<div class="mg-who__title mgc-${esc(title.id)}">${esc(title.value)}</div>` : ''}
       <div class="dash-me__lvl">NIVO ${lv.level} · ${p.xp.toLocaleString('sl-SI')} XP</div>
       <div class="mg-xpbar" title="${lv.current}/${lv.next} XP do naslednjega nivoja"><i style="width:${(lv.progress * 100).toFixed(1)}%"></i></div>
       <div class="dash-me__stats mg-small">

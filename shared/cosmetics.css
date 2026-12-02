@@ -13,7 +13,7 @@
 
 /* obroč iz gradienta (::before) — uporabljajo ga mavrični, zlati, ledeni … */
 .mgc-ring::before,
-.mgc-frame-rainbow::before, .mgc-frame-gold::before, .mgc-frame-pixel-rainbow::before {
+.mgc-frame-rainbow::before, .mgc-frame-gold::before, .mgc-frame-pixel-rainbow::before, .mgc-frame-zlati-rog::before {
   content: '';
   position: absolute;
   inset: -0.16em;
@@ -28,7 +28,7 @@
 }
 /* vogalni okraski (::after) */
 .mgc-frame-crown::after, .mgc-frame-ice::after, .mgc-frame-bolt::after, .mgc-frame-streak::after,
-.mgc-frame-gold::after, .mgc-frame-fire::after, .mgc-frame-herodle::after {
+.mgc-frame-gold::after, .mgc-frame-fire::after, .mgc-frame-herodle::after, .mgc-frame-zlati-rog::after {
   position: absolute;
   top: -0.42em;
   right: -0.38em;
@@ -90,6 +90,17 @@
 .mgc-frame-rainbow { border-color: transparent; --ring: conic-gradient(#ff3b5c, #ff8a1f, #ffd23f, #39ff88, #4de1ff, #a78bfa, #ff4fd8, #ff3b5c); box-shadow: 0 0 0.4em #ff4fd866; }
 .mgc-frame-rainbow::before { animation: mgc-hue 3s linear infinite; }
 
+/* zlati rog (kazino): zlat blesk kroži po obroču */
+.mgc-frame-zlati-rog {
+  border-color: transparent;
+  --ring: conic-gradient(from var(--za), #8a5a00, #ffd23f 12%, #fffbe0 20%, #ffd23f 28%, #8a5a00 50%, #ffd23f 62%, #fffbe0 70%, #ffd23f 78%, #8a5a00);
+  box-shadow: 0 0 0.35em #ffc531aa, 0 0 0.8em #7b2ff766;
+  animation: mgc-zlati-rog 3s linear infinite;
+}
+.mgc-frame-zlati-rog::after { content: '📯'; transform: rotate(-12deg); }
+@keyframes mgc-zlati-rog { to { --za: 360deg; } }
+@property --za { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+
 /* lučke (adventni koledar): veriga okroglih barvnih lučk (pikčast rob), ki izmenično utripajo */
 .mgc-frame-lucke {
   --l1: #ff3b5c; --l2: #ffd23f;
@@ -140,6 +151,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.mg-who__title.mgc-title-high-roller {
+  background: linear-gradient(100deg, #c98a12 20%, #fff4c2 40%, #ffd23f 50%, #c98a12 70%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mgc-shine 2.6s linear infinite;
+}
 .mg-podium .mg-who__title { text-align: center; max-width: 100%; }
 
 /* --------------------------------------------------------------- pasica profila */
@@ -159,6 +178,13 @@
 .mgfx--pixelrain i { width: 8px; height: 8px; background: var(--fc); box-shadow: 0 0 6px var(--fc); animation-timing-function: steps(14); }
 .mgfx--stars i { top: -40px; }
 .mgfx--snow i { top: -30px; color: #fff; text-shadow: 0 0 6px #bff3ff; animation-timing-function: linear; }
+.mgfx--coins i { width: var(--s); height: var(--s); top: -40px; animation-timing-function: cubic-bezier(.4, 0, .9, .7); }
+.mgfx--coins i::before {
+  content: ''; display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff4c2, #ffd23f 45%, #c98a12); border: 2px solid #8a5a00;
+  box-shadow: inset 0 0 0 2px #ffe27a; animation: mgc-coin .7s linear infinite;
+}
+@keyframes mgc-coin { 50% { transform: scaleX(.15); } }
 .mgfx__burst { position: absolute; width: 0; height: 0; }
 .mgfx__burst i {
   top: 0; left: 0; width: 6px; height: 6px; border-radius: 50%;
@@ -213,7 +239,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mgc-anim-bg, .mg-banner.mgc-anim-bg, .mgc-frame-rainbow::before, .mgc-frame-pixel-rainbow, .mgc-frame-gold::after,
-  .mgc-frame-ice, .mgc-frame-arcade, .mgc-frame-fire, .mgc-frame-lucke, .mgc-name-gold, .mgc-name-rainbow, .mgfx i, .mgfx__gg {
+  .mgc-frame-ice, .mgc-frame-arcade, .mgc-frame-fire, .mgc-frame-lucke, .mgc-frame-zlati-rog, .mg-who__title.mgc-title-high-roller, .mgc-name-gold, .mgc-name-rainbow, .mgfx i, .mgfx i::before, .mgfx__gg {
     animation: none !important;
   }
 }

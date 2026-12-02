@@ -6,7 +6,9 @@ import { MACHINES } from '../games/kazino/machines/index.js';
 import { machinesSql } from '../tools/kazino-sql.mjs';
 import { LocalBackend } from '../shared/adapters/local.js';
 import { questsFor, expandTemplates } from '../shared/quests.js';
-import { simulate, jackpotShare, RTP_MIN, RTP_MAX } from './kazino-sim.js';
+import { CATALOG, offerPool, dailyOffer } from '../shared/cosmetics.js';
+import { EXCHANGE } from '../shared/economy.js';
+import { simulate, jackpotShare, shopSim, SHOP_PLAYERS, RTP_MIN, RTP_MAX } from './kazino-sim.js';
 
 // mali avtomat: 3×3, 2 liniji; simboli 0 A, 1 B, 2 wild, 3 scatter
 const MINI = {
@@ -190,5 +192,39 @@ export function kazinoTests(test, { eq, ok }) {
       notes.push(`${m.id} ${(r.rtp * 100).toFixed(2)} %, dobitek 1/${r.hitEvery.toFixed(2)}, brezplačni 1/${r.freeEvery.toFixed(0)}, bonus 1/${r.bonusEvery.toFixed(0)}`);
     }
     return notes.join('; ');
+  });
+  const chipItems = CATALOG.filter(i => i.currency === 'chips');
+  test('kazino: predmeti za žetone niso v dnevni ponudbi', () => {
+    ok(chipItems.length >= 4 && chipItems.length <= 6);
+    const pool = offerPool();
+    ok(chipItems.every(i => !pool.includes(i.id)));
+    for (let d = 1; d <= 28; d++) ok(dailyOffer('2026-12-' + String(d).padStart(2, '0')).every(id => !chipItems.some(i => i.id === id)));
+  });
+  test('kazino: menjava JS = SQL, kovanci samo odtekajo', ctx => {
+    const sql = ctx.kazinoSql;
+    const m = sql.match(/'coins', (\d+), 'chips', (\d+), 'per_day', (\d+),\s+'left', greatest\(0, (\d+) -/);
+    ok(m, 'kazino_exchange_info');
+    eq(m.slice(1).map(Number), [EXCHANGE.COINS, EXCHANGE.CHIPS, EXCHANGE.PER_DAY, EXCHANGE.PER_DAY]);
+    // v kazino.sql je ena sama sprememba kovancev, in ta je odštevanje
+    const code = sql.replace(/--.*$/gm, '');
+    const sets = [...code.matchAll(/set coins = ([^,\n]*?) where/g)].map(x => x[1]);
+    eq(sets, ['p.coins - c']);
+    eq((code.match(/update public\.profiles/g) || []).length, 1);
+    ok(!/grant_coins|award_coins/.test(code), 'kazino ne sme podeljevati kovancev');
+    const led = [...code.matchAll(/insert into public\.coin_ledger[^;]*;/g)].map(x => x[0]);
+    ok(led.length === 1 && /\(uid, d, -c, 'kazino'/.test(led[0]));
+  });
+  test('kazino: čas do nakupa (najcenejši nekaj dni, najdražji 2–3 tedne)', () => {
+    const prices = chipItems.map(i => i.price), lo = Math.min(...prices), hi = Math.max(...prices), out = [];
+    for (const [name, p] of Object.entries(SHOP_PLAYERS)) {
+      const t = shopSim(MACHINES[0].cfg, p, [lo, hi], { runs: 60 });
+      ok(Math.abs(t.coinsPerDay + p.exchanges * EXCHANGE.COINS) < 1e-9, name + ': kovanci samo odtekajo, največ z menjavo');
+      out.push(`${name} ${t.days.map(d => d.median ?? '>60').join(' / ')}`);
+      if (name === 'aktiven' || name === 'previden') {
+        ok(t.days[0].median >= 2 && t.days[0].median <= 6, name + ': najcenejši ' + t.days[0].median);
+        ok(t.days[1].median >= 13 && t.days[1].median <= 22, name + ': najdražji ' + t.days[1].median);
+      }
+    }
+    return 'dan nakupa: ' + out.join(', ');
   });
 }

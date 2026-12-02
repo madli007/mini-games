@@ -3,17 +3,21 @@ import { hub, ui, util, cosmetics as K, economy as E } from './shared/hub.js';
 
 const $ = s => document.querySelector(s);
 const esc = ui.esc;
-const TABS = [...K.SLOTS, 'igre', 'moje'];
-const TAB_LABEL = { ...K.SLOT_LABEL, igre: 'Za igre', moje: 'Moje' };
+const TABS = [...K.SLOTS, 'igre', 'kazino', 'moje'];
+const TAB_LABEL = { ...K.SLOT_LABEL, igre: 'Za igre', kazino: 'Kazino 🎰', moje: 'Moje' };
 const GAMES = Object.keys(K.GAME_SLOTS);
 /** Privzeti videz skakalca (kot DEFAULT_SKIN v games/skoki/render/jumper.js) za predogled opreme. */
 const SK_BASE = { suit: '#e63946', suit2: '#ffffff', helmet: '#ffd23f', skis: '#1d3557', skiTip: '#ffd23f', flag: '' };
-const WIN_ICON = { confetti: '🎊', fireworks: '🎆', pixelrain: '🟪', stars: '⭐', gg: 'GG', snow: '❄️' };
+const WIN_ICON = { confetti: '🎊', fireworks: '🎆', pixelrain: '🟪', stars: '⭐', gg: 'GG', snow: '❄️', coins: '🪙' };
 
 let shop = null;          // hub.getShop()
 let tab = 'frame';
 let rarity = 'all';
 let gameF = 'all', slotF = 'all';   // filtra v zavihku »Za igre«
+const isChips = it => K.currencyOf(it) === 'chips';
+const cur = it => (isChips(it) ? '🎰' : '🪙');
+/** Koliko imam valute, v kateri se predmet plača (žetoni: null = kazino ni dosegljiv). */
+const balance = it => (isChips(it) ? shop.chips : hub.coins);
 const slotKey = it => (it.kind === 'game' ? it.game + '.' + it.slot : it.kind);
 const slotOne = it => (it.kind === 'game' ? (K.GAME_SLOT_ONE[it.slot] || it.slot) + ' · ' + (K.GAME_NAMES[it.game] || it.game) : K.SLOT_ONE[it.kind]);
 
@@ -35,7 +39,7 @@ function nameBlock(p) {
   const badge = K.item(p.equipped?.badge), title = K.item(p.equipped?.title);
   return `<div class="shop-hero__who">
     <div class="shop-hero__name">${ui.name(p)}${badge?.kind === 'badge' ? ` <span class="mg-who__badge">${esc(badge.value)}</span>` : ''}</div>
-    ${title?.kind === 'title' ? `<div class="mg-who__title">${esc(title.value)}</div>` : ''}</div>`;
+    ${title?.kind === 'title' ? `<div class="mg-who__title mgc-${esc(title.id)}">${esc(title.value)}</div>` : ''}</div>`;
 }
 
 /** Predogled predmeta na mojem avatarju. */
@@ -96,13 +100,14 @@ function actionHtml(it) {
   if (it.owned) return `<button type="button" class="mg-btn mg-btn--green mg-btn--small mg-btn--block" data-equip="${esc(it.id)}">Opremi</button>`;
   if (it.locked) return `<button type="button" class="mg-btn mg-btn--ghost mg-btn--small mg-btn--block" disabled>🔒 ${esc(it.reason)}</button>`;
   if (it.price === 0) return `<button type="button" class="mg-btn mg-btn--cyan mg-btn--small mg-btn--block" data-buy="${esc(it.id)}">Odkleni</button>`;
-  const poor = it.priceToday > hub.coins;
-  return `<button type="button" class="mg-btn ${poor ? 'mg-btn--ghost' : 'mg-btn--primary'} mg-btn--small mg-btn--block" data-buy="${esc(it.id)}">Kupi · ${ui.coins(it.priceToday)} 🪙</button>`;
+  if (isChips(it) && shop.chips === null) return `<button type="button" class="mg-btn mg-btn--ghost mg-btn--small mg-btn--block" disabled>${hub.offline || hub.profile ? 'Kazino deluje samo s povezavo' : 'Najprej izberi vzdevek'}</button>`;
+  const poor = it.priceToday > balance(it);
+  return `<button type="button" class="mg-btn ${poor ? 'mg-btn--ghost' : 'mg-btn--primary'} mg-btn--small mg-btn--block" data-buy="${esc(it.id)}">Kupi · ${ui.coins(it.priceToday)} ${cur(it)}</button>`;
 }
 
 function priceHtml(it) {
   if (it.price === 0) return `<span class="shop-price">${it.unlock?.free ? 'Brezplačno' : 'Odklep'}</span>`;
-  return `<span class="shop-price">${it.offer ? `<s>${ui.coins(it.price)}</s> ` : ''}<b>${ui.coins(it.priceToday)}</b> 🪙</span>`;
+  return `<span class="shop-price">${it.offer ? `<s>${ui.coins(it.price)}</s> ` : ''}<b>${ui.coins(it.priceToday)}</b> ${cur(it)}</span>`;
 }
 
 function cardHtml(it) {
@@ -138,7 +143,7 @@ function renderHero() {
       ${nameBlock(p)}
     </div>
     <div class="shop-hero__stats">
-      <div class="shop-hero__coins" aria-label="Kovanci">🪙 <b>${ui.coins(hub.coins)}</b></div>
+      <div class="shop-hero__coins"><span title="Kovanci">🪙 <b>${ui.coins(hub.coins)}</b></span>${shop?.chips != null ? `<span class="shop-hero__chips" title="Žetoni">🎰 <b>${ui.coins(shop.chips)}</b></span>` : ''}</div>
       <div class="mg-small mg-muted">Nivo ${st.level || 1} · niz ${st.streak || 0} · v lasti ${ownedCount}/${paid}</div>
       <div class="mg-small mg-muted">Kovance služiš z igranjem, nalogami, nivoji in dosežki (z igranjem največ ${E.COINS.PLAY_PER_DAY} na dan, naloge so izvzete). <a href="${esc(hub.link(''))}">Naloge →</a></div>
     </div>`;
@@ -151,6 +156,8 @@ function renderOffer() {
 
 function renderTabs() {
   $('#tabs').innerHTML = TABS.map(t => `<button class="mg-tab" role="tab" data-tab="${t}" aria-selected="${t === tab}">${esc(TAB_LABEL[t])}${t === 'moje' ? ' 👕' : ''}</button>`).join('');
+  const tabsEl = $('#tabs'), on = tabsEl.querySelector('[aria-selected="true"]');
+  if (on) tabsEl.scrollLeft = on.offsetLeft - tabsEl.offsetLeft - (tabsEl.clientWidth - on.offsetWidth) / 2;   // izbrani zavihek v pogled (telefon)
   const gameChips = tab !== 'igre' ? '' : `<span class="shop-chipsep">Igra:</span>${['all', ...GAMES].map(g => `<button type="button" class="shop-chip" data-gf="${g}" aria-pressed="${g === gameF}">${g === 'all' ? 'Vse igre' : esc((K.GAME_ICONS[g] || '') + ' ' + (K.GAME_NAMES[g] || g))}</button>`).join('')}
     ${gameF !== 'all' ? `<span class="shop-chipsep">Kos:</span>${['all', ...K.GAME_SLOTS[gameF]].map(x => `<button type="button" class="shop-chip" data-sf="${x}" aria-pressed="${x === slotF}">${x === 'all' ? 'Vse' : esc(K.GAME_SLOT_LABEL[x] || x)}</button>`).join('')}` : ''}<span class="shop-chipsep">Redkost:</span>`;
   $('#filters').innerHTML = tab === 'moje' ? '' : gameChips + ['all', ...K.RARITIES].map(r => `<button type="button" class="shop-chip ${r === 'all' ? '' : 'mg-rar-' + r}" data-rar="${r}" aria-pressed="${r === rarity}">${r === 'all' ? 'Vse' : esc(K.RARITY_LABEL[r])}</button>`).join('');
@@ -158,10 +165,11 @@ function renderTabs() {
 
 function renderPanel() {
   if (tab === 'moje') return renderWardrobe();
-  const inTab = i => (tab === 'igre' ? i.kind === 'game' && (gameF === 'all' || i.game === gameF) && (slotF === 'all' || i.slot === slotF) : i.kind === tab);
+  const inTab = i => (tab === 'igre' ? i.kind === 'game' && (gameF === 'all' || i.game === gameF) && (slotF === 'all' || i.slot === slotF) : tab === 'kazino' ? isChips(i) : i.kind === tab && !isChips(i));
   const list = shop.items.filter(i => inTab(i) && (rarity === 'all' || i.rarity === rarity))
-    .sort((a, b) => (tab === 'igre' ? (K.GAME_SLOTS[a.game].indexOf(a.slot) - K.GAME_SLOTS[b.game].indexOf(b.slot)) : 0) || K.RARITIES.indexOf(a.rarity) - K.RARITIES.indexOf(b.rarity) || a.price - b.price || (a.name < b.name ? -1 : 1));
-  const intro = tab === 'igre' ? '<p class="mg-small mg-muted shop-gamesnote">Predmeti, ki se vidijo <b>v sami igri</b> — tudi drugim igralcem, v ghostih in replayih. Samo videz: fizika je za vse enaka.</p>' : '';
+    .sort((a, b) => (tab === 'igre' ? (K.GAME_SLOTS[a.game].indexOf(a.slot) - K.GAME_SLOTS[b.game].indexOf(b.slot)) : 0) || (tab === 'kazino' ? a.price - b.price : 0) || K.RARITIES.indexOf(a.rarity) - K.RARITIES.indexOf(b.rarity) || a.price - b.price || (a.name < b.name ? -1 : 1));
+  const intro = tab === 'igre' ? '<p class="mg-small mg-muted shop-gamesnote">Predmeti, ki se vidijo <b>v sami igri</b> — tudi drugim igralcem, v ghostih in replayih. Samo videz: fizika je za vse enaka.</p>'
+    : tab === 'kazino' ? `<p class="mg-small mg-muted shop-gamesnote">Predmeti, ki se kupijo <b>samo z žetoni 🎰</b>. ${shop.chips === null ? 'Kazino deluje samo s povezavo.' : `Žetone dobiš v <a href="${esc(hub.link('games/kazino/'))}">Kazinu</a>.`} Žetonov ni mogoče zamenjati v kovance.</p>` : '';
   $('#panel').innerHTML = list.length
     ? `${intro}<div class="shop-grid">${list.map(cardHtml).join('')}</div>`
     : '<div class="mg-empty">Ni predmetov za ta filter.</div>';
@@ -217,6 +225,7 @@ function renderAll() {
 
 async function reload() {
   shop = await hub.getShop();
+  if (shop.refill > 0) ui.toast(`Dnevni žetoni: +${ui.coins(shop.refill)}`, { icon: '🎰' });
   renderAll();
 }
 
@@ -226,8 +235,10 @@ async function buy(id) {
   const it = shop.items.find(i => i.id === id);
   if (!it) return;
   if (!hub.profile) { await ui.profileModal({ required: true }); return reload(); }
-  if (it.price > 0 && it.priceToday > hub.coins) {
-    ui.toast(`Premalo kovancev — manjka še ${ui.coins(it.priceToday - hub.coins)} 🪙.`, { icon: '🪙' });
+  const have = balance(it);
+  if (have === null) { ui.toast('Kazino deluje samo s povezavo.', { icon: '🎰' }); return; }
+  if (it.price > 0 && it.priceToday > have) {
+    ui.toast(`Premalo ${isChips(it) ? 'žetonov' : 'kovancev'} — manjka še ${ui.coins(it.priceToday - have)} ${cur(it)}.`, { icon: cur(it) });
     return;
   }
   const ok = await ui.modal({
@@ -236,15 +247,15 @@ async function buy(id) {
       <div class="shop-item__name">${esc(it.name)}</div>
       <div class="shop-rar">${esc(K.RARITY_LABEL[it.rarity])} · ${esc(slotOne(it))}</div>
       <p class="mg-muted">${esc(it.desc)}</p>
-      ${it.price ? `<p>Cena: <b>${ui.coins(it.priceToday)} 🪙</b>${it.offer ? ` <s class="mg-muted">${ui.coins(it.price)}</s>` : ''} · po nakupu ti ostane <b>${ui.coins(hub.coins - it.priceToday)} 🪙</b></p>` : ''}</div>`,
-    actions: [{ label: 'Prekliči', value: false }, { label: it.price ? `Kupi · ${ui.coins(it.priceToday)} 🪙` : 'Odkleni', value: true, kind: 'primary' }],
+      ${it.price ? `<p>Cena: <b>${ui.coins(it.priceToday)} ${cur(it)}</b>${it.offer ? ` <s class="mg-muted">${ui.coins(it.price)}</s>` : ''} · po nakupu ti ostane <b>${ui.coins(have - it.priceToday)} ${cur(it)}</b></p>` : ''}</div>`,
+    actions: [{ label: 'Prekliči', value: false }, { label: it.price ? `Kupi · ${ui.coins(it.priceToday)} ${cur(it)}` : 'Odkleni', value: true, kind: 'primary' }],
     onOpen: box => box.querySelector('[data-fx]')?.addEventListener('click', e => ui.winFx(e.currentTarget.dataset.fx)),
   });
   if (!ok) return;
   try {
     await hub.buy(id);
   } catch (e) {
-    const msg = { not_enough_coins: 'Premalo kovancev.', locked: 'Predmet je zaklenjen.', owned: 'Ta predmet že imaš.', unavailable: 'Predmet ni na voljo.' }[e.code] || e.message;
+    const msg = { not_enough_coins: 'Premalo kovancev.', not_enough_chips: 'Premalo žetonov.', locked: 'Predmet je zaklenjen.', owned: 'Ta predmet že imaš.', unavailable: 'Predmet ni na voljo.' }[e.code] || e.message;
     ui.toast(msg, { icon: '⚠️' });
     return reload();
   }

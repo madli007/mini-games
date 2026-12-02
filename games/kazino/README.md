@@ -3,6 +3,8 @@
 Avtomati za **žetone 🎰** (ločena valuta, brez pravega denarja). Izid vedno izračuna strežnik, igra ga samo prikaže.
 
 - Dnevni dvig: ob prvem obisku dneva (ljubljanski čas) se stanje dvigne na 1.000, če je nižje.
+- Menjava: 20 kovancev → 1.000 žetonov, največ 3-krat na dan (`kazino_exchange`, pravila tudi v `shared/economy.js`: `EXCHANGE`).
+- Z žetoni se kupi 6 predmetov v trgovini (zavihek »Kazino«). S kovanci jih ni mogoče kupiti.
 - **Žetoni → kovanci ne obstaja in ne sme obstajati**, niti posredno.
 - **Brez offline načina:** z `?offline=1` ali brez strežnika se pokaže »Kazino deluje samo s povezavo«.
 - XP: 5 na 25 plačanih vrtljajev (takrat tudi en `reportGame`), 25 na brezplačne vrtljaje in 25 na bonus.
@@ -78,6 +80,26 @@ Avtomati za **žetone 🎰** (ločena valuta, brez pravega denarja). Izid vedno 
 
 Drugo seme, 20 mio.: 95,9 %. Test teče s 3 mio. vrtljaji (94,9 %, standardni odmik 0,8 o. t.). Varianca je visoka, zato za uglaševanje
 vedno uporabi vsaj 20 mio. vrtljajev.
+
+## Trgovina za žetone
+
+Predmeti so v `shared/cosmetics.js` z `currency: 'chips'`. Nikoli niso v dnevni ponudbi. Kupi jih isti RPC `buy_item`, ki žetone
+odšteje prek `private.kazino_spend`. Menjave in nakupi se zapišejo v `kazino_ledger`, ki se ne briše (`kazino_log` se po 7 dneh).
+
+Dan, ko lahko igralec kupi predmet, če varčuje samo zanj (mediana, 400 ponovitev, 200 vrtljajev na dan;
+`node tests/kazino-sim.js`):
+
+| Predmet | Cena 🎰 | vložek 10, 3 menjave | **vložek 20, 3 menjave** | vložek 50, 3 menjave | vložek 20, 1 menjava | samo menja, ne vrti |
+|---|---|---|---|---|---|---|
+| značka Avtomat | 10.000 | 4 | **4** | 4 | 12 | 3 |
+| ozadje Kazino noč | 15.000 | 5 | **6** | 7 | 19 | 5 |
+| pasica Zlatorogov zaklad | 20.000 | 7 | **8** | 9 | 25 | 7 |
+| učinek Dež zlatnikov | 25.000 | 9 | **10** | 11 | 31 | 8 |
+| okvir Zlati rog | 35.000 | 12 | **14** | 15 | 46 | 12 |
+| naslov High roller | 45.000 | 16 | **17** | 19 | 58 | 15 |
+
+Aktiven igralec porabi 60 kovancev na dan za menjavo. Brez menjave najcenejši predmet vzame približno en mesec, najdražjega
+v 60 dneh večina ne doseže. Razpon pri vložku 20 in 3 menjavah: High roller med 11. in 23. dnem (10.–90. percentil).
 
 ## Varnost
 

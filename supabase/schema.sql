@@ -695,6 +695,8 @@ grant select on table public.shop_items to authenticated;
 -- Predmeti za posamezne igre (kind 'game', stolpca game in slot): opremljeni so v profiles.equipped.games.<igra>.<slot>.
 alter table public.shop_items add column if not exists game text check (game is null or game ~ '^[a-z0-9-]{1,32}$');
 alter table public.shop_items add column if not exists slot text check (slot is null or slot ~ '^[a-z]{1,16}$');
+-- Valuta cene: kovanci ali žetoni kazina (supabase/games/kazino.sql).
+alter table public.shop_items add column if not exists currency text not null default 'coins' check (currency in ('coins', 'chips'));
 alter table public.shop_items drop constraint if exists shop_items_kind_check;
 alter table public.shop_items add constraint shop_items_kind_check
   check (kind in ('emoji', 'bg', 'frame', 'name', 'title', 'badge', 'win', 'banner', 'game'));
@@ -707,112 +709,118 @@ alter table public.profiles add constraint profiles_equipped_check
   check (jsonb_typeof(equipped) = 'object' and pg_column_size(equipped) < 2000);
 
 -- SHOP_ITEMS:BEGIN (ustvari: node tools/shop-sql.mjs)
-insert into public.shop_items (id, kind, rarity, price, unlock, active) values
-  ('frame-thin', 'frame', 'common', 0, '{"free":true}'::jsonb, true),
-  ('frame-thin-cyan', 'frame', 'common', 50, null, true),
-  ('frame-thin-pink', 'frame', 'common', 50, null, true),
-  ('frame-double', 'frame', 'common', 120, null, true),
-  ('frame-neon-pink', 'frame', 'rare', 250, null, true),
-  ('frame-neon-cyan', 'frame', 'rare', 250, null, true),
-  ('frame-neon-green', 'frame', 'rare', 250, null, true),
-  ('frame-neon-yellow', 'frame', 'rare', 300, '{"level":5}'::jsonb, true),
-  ('frame-pixel', 'frame', 'rare', 400, null, true),
-  ('frame-bolt', 'frame', 'rare', 0, '{"achievement":"reakcija:bliskovit"}'::jsonb, true),
-  ('frame-streak', 'frame', 'epic', 0, '{"streak":7}'::jsonb, true),
-  ('frame-herodle', 'frame', 'epic', 0, '{"achievement":"herodle:niz-30"}'::jsonb, true),
-  ('frame-ice', 'frame', 'epic', 700, null, true),
-  ('frame-arcade', 'frame', 'epic', 800, null, true),
-  ('frame-fire', 'frame', 'epic', 900, null, true),
-  ('frame-crown', 'frame', 'epic', 950, '{"level":10}'::jsonb, true),
-  ('frame-gold', 'frame', 'epic', 1000, null, true),
-  ('frame-rainbow', 'frame', 'legendary', 3500, null, true),
-  ('frame-pixel-rainbow', 'frame', 'legendary', 4000, null, true),
-  ('frame-lucke', 'frame', 'epic', 0, '{"advent":18,"year":2026}'::jsonb, true),
-  ('emoji-dino', 'emoji', 'common', 80, null, true),
-  ('emoji-penguin', 'emoji', 'common', 60, null, true),
-  ('emoji-owl', 'emoji', 'common', 60, null, true),
-  ('emoji-donut', 'emoji', 'common', 60, null, true),
-  ('emoji-bee', 'emoji', 'common', 70, null, true),
-  ('emoji-otter', 'emoji', 'common', 90, null, true),
-  ('emoji-flamingo', 'emoji', 'common', 90, null, true),
-  ('emoji-guitar', 'emoji', 'common', 100, null, true),
-  ('emoji-cowboy', 'emoji', 'common', 120, null, true),
-  ('emoji-shark', 'emoji', 'rare', 250, null, true),
-  ('emoji-wolf', 'emoji', 'rare', 250, null, true),
-  ('emoji-eagle', 'emoji', 'rare', 250, null, true),
-  ('emoji-vampire', 'emoji', 'rare', 300, null, true),
-  ('emoji-skull', 'emoji', 'rare', 300, null, true),
-  ('emoji-rainbow', 'emoji', 'rare', 350, null, true),
-  ('emoji-ninja', 'emoji', 'rare', 400, null, true),
-  ('emoji-wizard', 'emoji', 'epic', 600, null, true),
-  ('emoji-ufo', 'emoji', 'epic', 700, null, true),
-  ('emoji-dragon', 'emoji', 'epic', 900, null, true),
-  ('emoji-crown', 'emoji', 'epic', 0, '{"achievement":"reakcija:zmaga-mp"}'::jsonb, true),
-  ('bg-mint', 'bg', 'common', 80, null, true),
-  ('bg-sunset', 'bg', 'common', 100, null, true),
-  ('bg-ocean', 'bg', 'common', 120, null, true),
-  ('bg-dots', 'bg', 'rare', 250, null, true),
-  ('bg-stripes', 'bg', 'rare', 250, null, true),
-  ('bg-checker', 'bg', 'rare', 300, null, true),
-  ('bg-silver', 'bg', 'rare', 350, null, true),
-  ('bg-gold', 'bg', 'epic', 800, null, true),
-  ('bg-galaxy', 'bg', 'epic', 900, '{"level":8}'::jsonb, true),
-  ('bg-aurora', 'bg', 'epic', 1000, null, true),
-  ('bg-snezni-metez', 'bg', 'epic', 0, '{"advent":12,"year":2026}'::jsonb, true),
-  ('name-yellow', 'name', 'common', 60, null, true),
-  ('name-cyan', 'name', 'common', 60, null, true),
-  ('name-pink', 'name', 'common', 60, null, true),
-  ('name-green', 'name', 'common', 60, null, true),
-  ('name-sunset', 'name', 'rare', 300, null, true),
-  ('name-ice', 'name', 'rare', 300, null, true),
-  ('name-neon', 'name', 'epic', 700, null, true),
-  ('name-gold', 'name', 'epic', 900, null, true),
-  ('name-rainbow', 'name', 'legendary', 4500, null, true),
-  ('title-novinec', 'title', 'common', 0, '{"free":true}'::jsonb, true),
-  ('title-nocna-ptica', 'title', 'common', 100, null, true),
-  ('title-mirna-roka', 'title', 'common', 0, '{"achievement":"reakcija:mirna-roka"}'::jsonb, true),
-  ('title-bliskovit', 'title', 'rare', 0, '{"achievement":"reakcija:bliskovit"}'::jsonb, true),
-  ('title-party', 'title', 'rare', 250, '{"achievement":"reakcija:druzabnez"}'::jsonb, true),
-  ('title-kralj-sobe', 'title', 'rare', 300, '{"achievement":"reakcija:zmaga-mp"}'::jsonb, true),
-  ('title-flipper', 'title', 'rare', 350, null, true),
-  ('title-zbiratelj', 'title', 'rare', 400, null, true),
-  ('title-neustavljiv', 'title', 'epic', 0, '{"streak":7}'::jsonb, true),
-  ('title-veteran', 'title', 'epic', 0, '{"level":10}'::jsonb, true),
-  ('title-pikselni-vitez', 'title', 'epic', 600, null, true),
-  ('title-arkadni-mojster', 'title', 'epic', 800, null, true),
-  ('title-zbiratelj-junakov', 'title', 'epic', 0, '{"achievement":"herodle:herodex-vsi"}'::jsonb, true),
-  ('title-legenda', 'title', 'legendary', 4000, '{"level":15}'::jsonb, true),
-  ('title-adventni-mojster', 'title', 'epic', 0, '{"advent":24,"year":2026}'::jsonb, true),
-  ('badge-pad', 'badge', 'common', 0, '{"free":true}'::jsonb, true),
-  ('badge-star', 'badge', 'common', 60, null, true),
-  ('badge-moon', 'badge', 'common', 70, null, true),
-  ('badge-bolt', 'badge', 'common', 80, null, true),
-  ('badge-target', 'badge', 'common', 90, null, true),
-  ('badge-fire', 'badge', 'common', 100, null, true),
-  ('badge-rocket', 'badge', 'common', 120, null, true),
-  ('badge-clover', 'badge', 'rare', 250, null, true),
-  ('badge-invader', 'badge', 'rare', 300, null, true),
-  ('badge-trophy', 'badge', 'rare', 300, '{"level":5}'::jsonb, true),
-  ('badge-diamond', 'badge', 'epic', 800, null, true),
-  ('badge-smrecica', 'badge', 'epic', 0, '{"advent":6,"year":2026}'::jsonb, true),
-  ('badge-letnik-2026', 'badge', 'epic', 0, '{"achievement":"hub:pogled-nazaj"}'::jsonb, true),
-  ('win-stars', 'win', 'common', 150, null, true),
-  ('win-confetti', 'win', 'rare', 300, null, true),
-  ('win-gg', 'win', 'rare', 350, null, true),
-  ('win-pixelrain', 'win', 'epic', 700, null, true),
-  ('win-fireworks', 'win', 'epic', 1000, null, true),
-  ('win-snezenje', 'win', 'epic', 0, '{"advent":24,"year":2026}'::jsonb, true),
-  ('banner-dots', 'banner', 'common', 100, null, true),
-  ('banner-sunset', 'banner', 'common', 100, null, true),
-  ('banner-stripes', 'banner', 'common', 120, null, true),
-  ('banner-synthwave', 'banner', 'rare', 300, null, true),
-  ('banner-night', 'banner', 'rare', 350, null, true),
-  ('banner-aurora', 'banner', 'epic', 900, null, true),
-  ('banner-gold', 'banner', 'epic', 1000, null, true),
-  ('banner-rainbow', 'banner', 'legendary', 3800, null, true)
+insert into public.shop_items (id, kind, rarity, price, unlock, active, currency) values
+  ('frame-thin', 'frame', 'common', 0, '{"free":true}'::jsonb, true, 'coins'),
+  ('frame-thin-cyan', 'frame', 'common', 50, null, true, 'coins'),
+  ('frame-thin-pink', 'frame', 'common', 50, null, true, 'coins'),
+  ('frame-double', 'frame', 'common', 120, null, true, 'coins'),
+  ('frame-neon-pink', 'frame', 'rare', 250, null, true, 'coins'),
+  ('frame-neon-cyan', 'frame', 'rare', 250, null, true, 'coins'),
+  ('frame-neon-green', 'frame', 'rare', 250, null, true, 'coins'),
+  ('frame-neon-yellow', 'frame', 'rare', 300, '{"level":5}'::jsonb, true, 'coins'),
+  ('frame-pixel', 'frame', 'rare', 400, null, true, 'coins'),
+  ('frame-bolt', 'frame', 'rare', 0, '{"achievement":"reakcija:bliskovit"}'::jsonb, true, 'coins'),
+  ('frame-streak', 'frame', 'epic', 0, '{"streak":7}'::jsonb, true, 'coins'),
+  ('frame-herodle', 'frame', 'epic', 0, '{"achievement":"herodle:niz-30"}'::jsonb, true, 'coins'),
+  ('frame-ice', 'frame', 'epic', 700, null, true, 'coins'),
+  ('frame-arcade', 'frame', 'epic', 800, null, true, 'coins'),
+  ('frame-fire', 'frame', 'epic', 900, null, true, 'coins'),
+  ('frame-crown', 'frame', 'epic', 950, '{"level":10}'::jsonb, true, 'coins'),
+  ('frame-gold', 'frame', 'epic', 1000, null, true, 'coins'),
+  ('frame-rainbow', 'frame', 'legendary', 3500, null, true, 'coins'),
+  ('frame-pixel-rainbow', 'frame', 'legendary', 4000, null, true, 'coins'),
+  ('frame-lucke', 'frame', 'epic', 0, '{"advent":18,"year":2026}'::jsonb, true, 'coins'),
+  ('emoji-dino', 'emoji', 'common', 80, null, true, 'coins'),
+  ('emoji-penguin', 'emoji', 'common', 60, null, true, 'coins'),
+  ('emoji-owl', 'emoji', 'common', 60, null, true, 'coins'),
+  ('emoji-donut', 'emoji', 'common', 60, null, true, 'coins'),
+  ('emoji-bee', 'emoji', 'common', 70, null, true, 'coins'),
+  ('emoji-otter', 'emoji', 'common', 90, null, true, 'coins'),
+  ('emoji-flamingo', 'emoji', 'common', 90, null, true, 'coins'),
+  ('emoji-guitar', 'emoji', 'common', 100, null, true, 'coins'),
+  ('emoji-cowboy', 'emoji', 'common', 120, null, true, 'coins'),
+  ('emoji-shark', 'emoji', 'rare', 250, null, true, 'coins'),
+  ('emoji-wolf', 'emoji', 'rare', 250, null, true, 'coins'),
+  ('emoji-eagle', 'emoji', 'rare', 250, null, true, 'coins'),
+  ('emoji-vampire', 'emoji', 'rare', 300, null, true, 'coins'),
+  ('emoji-skull', 'emoji', 'rare', 300, null, true, 'coins'),
+  ('emoji-rainbow', 'emoji', 'rare', 350, null, true, 'coins'),
+  ('emoji-ninja', 'emoji', 'rare', 400, null, true, 'coins'),
+  ('emoji-wizard', 'emoji', 'epic', 600, null, true, 'coins'),
+  ('emoji-ufo', 'emoji', 'epic', 700, null, true, 'coins'),
+  ('emoji-dragon', 'emoji', 'epic', 900, null, true, 'coins'),
+  ('emoji-crown', 'emoji', 'epic', 0, '{"achievement":"reakcija:zmaga-mp"}'::jsonb, true, 'coins'),
+  ('bg-mint', 'bg', 'common', 80, null, true, 'coins'),
+  ('bg-sunset', 'bg', 'common', 100, null, true, 'coins'),
+  ('bg-ocean', 'bg', 'common', 120, null, true, 'coins'),
+  ('bg-dots', 'bg', 'rare', 250, null, true, 'coins'),
+  ('bg-stripes', 'bg', 'rare', 250, null, true, 'coins'),
+  ('bg-checker', 'bg', 'rare', 300, null, true, 'coins'),
+  ('bg-silver', 'bg', 'rare', 350, null, true, 'coins'),
+  ('bg-gold', 'bg', 'epic', 800, null, true, 'coins'),
+  ('bg-galaxy', 'bg', 'epic', 900, '{"level":8}'::jsonb, true, 'coins'),
+  ('bg-aurora', 'bg', 'epic', 1000, null, true, 'coins'),
+  ('bg-snezni-metez', 'bg', 'epic', 0, '{"advent":12,"year":2026}'::jsonb, true, 'coins'),
+  ('name-yellow', 'name', 'common', 60, null, true, 'coins'),
+  ('name-cyan', 'name', 'common', 60, null, true, 'coins'),
+  ('name-pink', 'name', 'common', 60, null, true, 'coins'),
+  ('name-green', 'name', 'common', 60, null, true, 'coins'),
+  ('name-sunset', 'name', 'rare', 300, null, true, 'coins'),
+  ('name-ice', 'name', 'rare', 300, null, true, 'coins'),
+  ('name-neon', 'name', 'epic', 700, null, true, 'coins'),
+  ('name-gold', 'name', 'epic', 900, null, true, 'coins'),
+  ('name-rainbow', 'name', 'legendary', 4500, null, true, 'coins'),
+  ('title-novinec', 'title', 'common', 0, '{"free":true}'::jsonb, true, 'coins'),
+  ('title-nocna-ptica', 'title', 'common', 100, null, true, 'coins'),
+  ('title-mirna-roka', 'title', 'common', 0, '{"achievement":"reakcija:mirna-roka"}'::jsonb, true, 'coins'),
+  ('title-bliskovit', 'title', 'rare', 0, '{"achievement":"reakcija:bliskovit"}'::jsonb, true, 'coins'),
+  ('title-party', 'title', 'rare', 250, '{"achievement":"reakcija:druzabnez"}'::jsonb, true, 'coins'),
+  ('title-kralj-sobe', 'title', 'rare', 300, '{"achievement":"reakcija:zmaga-mp"}'::jsonb, true, 'coins'),
+  ('title-flipper', 'title', 'rare', 350, null, true, 'coins'),
+  ('title-zbiratelj', 'title', 'rare', 400, null, true, 'coins'),
+  ('title-neustavljiv', 'title', 'epic', 0, '{"streak":7}'::jsonb, true, 'coins'),
+  ('title-veteran', 'title', 'epic', 0, '{"level":10}'::jsonb, true, 'coins'),
+  ('title-pikselni-vitez', 'title', 'epic', 600, null, true, 'coins'),
+  ('title-arkadni-mojster', 'title', 'epic', 800, null, true, 'coins'),
+  ('title-zbiratelj-junakov', 'title', 'epic', 0, '{"achievement":"herodle:herodex-vsi"}'::jsonb, true, 'coins'),
+  ('title-legenda', 'title', 'legendary', 4000, '{"level":15}'::jsonb, true, 'coins'),
+  ('title-adventni-mojster', 'title', 'epic', 0, '{"advent":24,"year":2026}'::jsonb, true, 'coins'),
+  ('badge-pad', 'badge', 'common', 0, '{"free":true}'::jsonb, true, 'coins'),
+  ('badge-star', 'badge', 'common', 60, null, true, 'coins'),
+  ('badge-moon', 'badge', 'common', 70, null, true, 'coins'),
+  ('badge-bolt', 'badge', 'common', 80, null, true, 'coins'),
+  ('badge-target', 'badge', 'common', 90, null, true, 'coins'),
+  ('badge-fire', 'badge', 'common', 100, null, true, 'coins'),
+  ('badge-rocket', 'badge', 'common', 120, null, true, 'coins'),
+  ('badge-clover', 'badge', 'rare', 250, null, true, 'coins'),
+  ('badge-invader', 'badge', 'rare', 300, null, true, 'coins'),
+  ('badge-trophy', 'badge', 'rare', 300, '{"level":5}'::jsonb, true, 'coins'),
+  ('badge-diamond', 'badge', 'epic', 800, null, true, 'coins'),
+  ('badge-smrecica', 'badge', 'epic', 0, '{"advent":6,"year":2026}'::jsonb, true, 'coins'),
+  ('badge-letnik-2026', 'badge', 'epic', 0, '{"achievement":"hub:pogled-nazaj"}'::jsonb, true, 'coins'),
+  ('win-stars', 'win', 'common', 150, null, true, 'coins'),
+  ('win-confetti', 'win', 'rare', 300, null, true, 'coins'),
+  ('win-gg', 'win', 'rare', 350, null, true, 'coins'),
+  ('win-pixelrain', 'win', 'epic', 700, null, true, 'coins'),
+  ('win-fireworks', 'win', 'epic', 1000, null, true, 'coins'),
+  ('win-snezenje', 'win', 'epic', 0, '{"advent":24,"year":2026}'::jsonb, true, 'coins'),
+  ('banner-dots', 'banner', 'common', 100, null, true, 'coins'),
+  ('banner-sunset', 'banner', 'common', 100, null, true, 'coins'),
+  ('banner-stripes', 'banner', 'common', 120, null, true, 'coins'),
+  ('banner-synthwave', 'banner', 'rare', 300, null, true, 'coins'),
+  ('banner-night', 'banner', 'rare', 350, null, true, 'coins'),
+  ('banner-aurora', 'banner', 'epic', 900, null, true, 'coins'),
+  ('banner-gold', 'banner', 'epic', 1000, null, true, 'coins'),
+  ('banner-rainbow', 'banner', 'legendary', 3800, null, true, 'coins'),
+  ('badge-kazino', 'badge', 'rare', 10000, null, true, 'chips'),
+  ('bg-kazino', 'bg', 'rare', 15000, null, true, 'chips'),
+  ('banner-kazino', 'banner', 'epic', 20000, null, true, 'chips'),
+  ('win-coins', 'win', 'epic', 25000, null, true, 'chips'),
+  ('frame-zlati-rog', 'frame', 'epic', 35000, null, true, 'chips'),
+  ('title-high-roller', 'title', 'legendary', 45000, null, true, 'chips')
 on conflict (id) do update set kind = excluded.kind, rarity = excluded.rarity, price = excluded.price,
-  unlock = excluded.unlock, active = excluded.active;
-update public.shop_items set active = false where kind <> 'game' and id not in ('frame-thin', 'frame-thin-cyan', 'frame-thin-pink', 'frame-double', 'frame-neon-pink', 'frame-neon-cyan', 'frame-neon-green', 'frame-neon-yellow', 'frame-pixel', 'frame-bolt', 'frame-streak', 'frame-herodle', 'frame-ice', 'frame-arcade', 'frame-fire', 'frame-crown', 'frame-gold', 'frame-rainbow', 'frame-pixel-rainbow', 'frame-lucke', 'emoji-dino', 'emoji-penguin', 'emoji-owl', 'emoji-donut', 'emoji-bee', 'emoji-otter', 'emoji-flamingo', 'emoji-guitar', 'emoji-cowboy', 'emoji-shark', 'emoji-wolf', 'emoji-eagle', 'emoji-vampire', 'emoji-skull', 'emoji-rainbow', 'emoji-ninja', 'emoji-wizard', 'emoji-ufo', 'emoji-dragon', 'emoji-crown', 'bg-mint', 'bg-sunset', 'bg-ocean', 'bg-dots', 'bg-stripes', 'bg-checker', 'bg-silver', 'bg-gold', 'bg-galaxy', 'bg-aurora', 'bg-snezni-metez', 'name-yellow', 'name-cyan', 'name-pink', 'name-green', 'name-sunset', 'name-ice', 'name-neon', 'name-gold', 'name-rainbow', 'title-novinec', 'title-nocna-ptica', 'title-mirna-roka', 'title-bliskovit', 'title-party', 'title-kralj-sobe', 'title-flipper', 'title-zbiratelj', 'title-neustavljiv', 'title-veteran', 'title-pikselni-vitez', 'title-arkadni-mojster', 'title-zbiratelj-junakov', 'title-legenda', 'title-adventni-mojster', 'badge-pad', 'badge-star', 'badge-moon', 'badge-bolt', 'badge-target', 'badge-fire', 'badge-rocket', 'badge-clover', 'badge-invader', 'badge-trophy', 'badge-diamond', 'badge-smrecica', 'badge-letnik-2026', 'win-stars', 'win-confetti', 'win-gg', 'win-pixelrain', 'win-fireworks', 'win-snezenje', 'banner-dots', 'banner-sunset', 'banner-stripes', 'banner-synthwave', 'banner-night', 'banner-aurora', 'banner-gold', 'banner-rainbow');
+  unlock = excluded.unlock, active = excluded.active, currency = excluded.currency;
+update public.shop_items set active = false where kind <> 'game' and id not in ('frame-thin', 'frame-thin-cyan', 'frame-thin-pink', 'frame-double', 'frame-neon-pink', 'frame-neon-cyan', 'frame-neon-green', 'frame-neon-yellow', 'frame-pixel', 'frame-bolt', 'frame-streak', 'frame-herodle', 'frame-ice', 'frame-arcade', 'frame-fire', 'frame-crown', 'frame-gold', 'frame-rainbow', 'frame-pixel-rainbow', 'frame-lucke', 'emoji-dino', 'emoji-penguin', 'emoji-owl', 'emoji-donut', 'emoji-bee', 'emoji-otter', 'emoji-flamingo', 'emoji-guitar', 'emoji-cowboy', 'emoji-shark', 'emoji-wolf', 'emoji-eagle', 'emoji-vampire', 'emoji-skull', 'emoji-rainbow', 'emoji-ninja', 'emoji-wizard', 'emoji-ufo', 'emoji-dragon', 'emoji-crown', 'bg-mint', 'bg-sunset', 'bg-ocean', 'bg-dots', 'bg-stripes', 'bg-checker', 'bg-silver', 'bg-gold', 'bg-galaxy', 'bg-aurora', 'bg-snezni-metez', 'name-yellow', 'name-cyan', 'name-pink', 'name-green', 'name-sunset', 'name-ice', 'name-neon', 'name-gold', 'name-rainbow', 'title-novinec', 'title-nocna-ptica', 'title-mirna-roka', 'title-bliskovit', 'title-party', 'title-kralj-sobe', 'title-flipper', 'title-zbiratelj', 'title-neustavljiv', 'title-veteran', 'title-pikselni-vitez', 'title-arkadni-mojster', 'title-zbiratelj-junakov', 'title-legenda', 'title-adventni-mojster', 'badge-pad', 'badge-star', 'badge-moon', 'badge-bolt', 'badge-target', 'badge-fire', 'badge-rocket', 'badge-clover', 'badge-invader', 'badge-trophy', 'badge-diamond', 'badge-smrecica', 'badge-letnik-2026', 'win-stars', 'win-confetti', 'win-gg', 'win-pixelrain', 'win-fireworks', 'win-snezenje', 'banner-dots', 'banner-sunset', 'banner-stripes', 'banner-synthwave', 'banner-night', 'banner-aurora', 'banner-gold', 'banner-rainbow', 'badge-kazino', 'bg-kazino', 'banner-kazino', 'win-coins', 'frame-zlati-rog', 'title-high-roller');
 -- SHOP_ITEMS:END
 
 -- GAME_ITEMS:BEGIN (ustvari: node tools/shop-sql.mjs)
@@ -869,7 +877,7 @@ create or replace function private.mg_daily_offer(p_day date)
 returns text[] language sql stable security definer set search_path = '' as $$
   select (private.mg_shuffle(
     to_char(p_day, 'YYYY-MM-DD') || ':shop',
-    array(select s.id from public.shop_items s where s.price > 0 and s.active and s.kind <> 'game' order by s.id collate "C")
+    array(select s.id from public.shop_items s where s.price > 0 and s.currency = 'coins' and s.active and s.kind <> 'game' order by s.id collate "C")
   ))[1:4];
 $$;
 revoke all on function private.mg_daily_offer(date) from public, anon, authenticated;
@@ -1139,7 +1147,9 @@ grant execute on function public.report_game(text, boolean, int, int, text) to a
 
 -- ---------------------------------------------------------------------
 --  RPC: buy_item (atomarno: pogoj, stanje, popust dnevne ponudbe)
---  napake: unavailable · owned · locked · not_enough_coins
+--  Predmeti za žetone (currency 'chips'): plača private.kazino_spend (kazino.sql), kovanci se ne spremenijo.
+--  Denarnica se zaklene pred profilom, v istem vrstnem redu kot pri vrtljaju in menjavi (brez medsebojnega čakanja).
+--  napake: unavailable · owned · locked · not_enough_coins · not_enough_chips
 -- ---------------------------------------------------------------------
 create or replace function private.buy_item(p_item text)
 returns json language plpgsql security definer set search_path = '' as $$
@@ -1148,14 +1158,23 @@ declare
   pr    public.profiles;
   it    public.shop_items;
   price int;
+  v_bal bigint;
 begin
   if uid is null then raise exception 'not_authenticated'; end if;
+  if exists (select 1 from public.shop_items s where s.id = p_item and s.currency = 'chips') then
+    perform private.kazino_refill(uid);
+  end if;
   select * into pr from public.profiles p where p.id = uid for update;
   if not found then raise exception 'no_profile'; end if;
   select * into it from public.shop_items s where s.id = p_item;
   if not found or not it.active then raise exception 'unavailable'; end if;
   if exists (select 1 from public.inventory i where i.user_id = uid and i.item_id = it.id) then raise exception 'owned'; end if;
   if not private.mg_meets(uid, it.unlock) then raise exception 'locked'; end if;
+  if it.currency = 'chips' then
+    v_bal := private.kazino_spend(uid, it.price, it.id);
+    insert into public.inventory (user_id, item_id, source) values (uid, it.id, 'buy');
+    return json_build_object('chips', v_bal, 'price', it.price, 'item', it.id, 'currency', 'chips');
+  end if;
   price := it.price;
   if it.id = any (private.mg_daily_offer(private.mg_today())) then price := it.price * 3 / 4; end if;
   if pr.coins < price then raise exception 'not_enough_coins'; end if;

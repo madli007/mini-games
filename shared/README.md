@@ -20,7 +20,7 @@ ui.header({ title: 'Moja igra' });          // »← Hub«, ime igre, profil
 
 Igre **ne vedo**, ali teče Supabase ali offline način — API je isti.
 **Izjema je Kazino** (samo s povezavo): `hub.kazinoState()`, `hub.kazinoSpin(avtomat, vložek)`, `hub.kazinoBonusReveal(avtomat, kamen)`,
-`hub.kazinoJackpot()` in `hub.kazinoLeaderboard()` offline vržejo napako `online_only`; `hub.onKazinoJackpot(cb)` offline ne naredi nič. Takšna igra ima v `games.json` `"online": true` (kartica offline pokaže obvestilo, samodejnih nalog »Odigraj igro …« ni).
+`hub.kazinoExchange()` (kovanci → žetoni), `hub.kazinoJackpot()` in `hub.kazinoLeaderboard()` offline vržejo napako `online_only`; `hub.onKazinoJackpot(cb)` offline ne naredi nič. Takšna igra ima v `games.json` `"online": true` (kartica offline pokaže obvestilo, samodejnih nalog »Odigraj igro …« ni).
 
 | Datoteka | Vsebina |
 |---|---|
@@ -32,7 +32,7 @@ Igre **ne vedo**, ali teče Supabase ali offline način — API je isti.
 | `quests.js` | generator dnevnih/tedenskih nalog in napredek (čista logika) |
 | `recap.js` | letni povzetek: `yearRecapLocal` / `groupRecapLocal` (offline), `buildSlides`, kartica `drawCard` (čista logika) |
 | `advent.js`, `advent.json` | adventni koledar 1.–24. 12. (izzivi, stanja okenc, mejniki — čista logika) |
-| `cosmetics.js`, `cosmetics.css` | katalog kozmetike (102 predmeta), dnevna ponudba, pogoji; izgled |
+| `cosmetics.js`, `cosmetics.css` | katalog kozmetike (108 predmetov; `currency: 'chips'` = samo za žetone kazina), dnevna ponudba, pogoji; izgled |
 | `storage.js` | varen `localStorage` (vse v `try/catch`) |
 | `sport/` | športni okvir: tekma v serijah, replay v živo, sezona pokala, KO/turneja, kariera (glej `sport/README.md`) |
 | `config.js` | Supabase URL in javni ključ (prazno = offline) |

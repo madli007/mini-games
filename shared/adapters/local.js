@@ -252,6 +252,7 @@ export class LocalBackend {
     if (!p) throw codedError('no_profile');
     const it = catalogItem(itemId);
     if (!it || it.active === false) throw codedError('unavailable', 'Predmet ni na voljo.');
+    if (it.currency === 'chips') throw codedError('online_only', 'Kazino deluje samo s povezavo.');
     if (this._inv()[it.id]) throw codedError('owned', 'Ta predmet že imaš.');
     if (!checkUnlock(it.unlock, await this.unlockState()).ok) throw codedError('locked', 'Predmet je zaklenjen.');
     const price = dailyOffer(dailySeed()).includes(it.id) ? offerPrice(it.price) : it.price;
@@ -522,6 +523,7 @@ export class LocalBackend {
   async kazinoState() { throw codedError('online_only', 'Kazino deluje samo s povezavo.'); }
   async kazinoSpin() { throw codedError('online_only', 'Kazino deluje samo s povezavo.'); }
   async kazinoBonusReveal() { throw codedError('online_only', 'Kazino deluje samo s povezavo.'); }
+  async kazinoExchange() { throw codedError('online_only', 'Kazino deluje samo s povezavo.'); }
   async kazinoJackpot() { throw codedError('online_only', 'Kazino deluje samo s povezavo.'); }
   async kazinoLeaderboard() { throw codedError('online_only', 'Kazino deluje samo s povezavo.'); }
   onKazinoJackpot() { return () => {}; }

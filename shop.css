@@ -21,6 +21,8 @@
 .shop-hero__name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .shop-hero__stats { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: var(--mg-s4) var(--mg-s5); }
 .shop-hero__coins { font: 400 22px var(--mg-font-title); color: var(--mg-yellow); }
+.shop-hero__coins { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.shop-hero__chips { color: #ffb45e; }
 .shop-hero__coins b { font-weight: 400; }
 @media (max-width: 480px) {
   .shop-hero__banner { padding: 16px; gap: 12px; min-height: 120px; }

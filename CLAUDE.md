@@ -36,6 +36,7 @@ PROGRESS.md                               dnevnik dela
   v več zavihkih istega brskalnika. Igra ne sme vedeti, kateri adapter teče.
   **Izjema: Kazino** (`"online": true` v `games.json`) — žetone in izide hrani strežnik; offline pokaže le sporočilo,
   lokalni adapter RPC-je zavrne (`online_only`) in izidov ne ponareja. Žetoni → kovanci ne sme obstajati nikjer.
+  Predmeti s `currency: 'chips'` se kupijo samo z žetoni (nikoli v dnevni ponudbi).
 - Realtime igre: stanje prek `room.send` (broadcast), ne pišemo v bazo za vsak tick. Host preverja pravila
   in mora preživeti **prenos hosta** (`hostChanged`) — stanje redno pošiljaj vsem.
 - Potezne/asinhrone igre: `room.setState(..., { expectedVersion })` in `room.pushMove`.

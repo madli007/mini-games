@@ -95,7 +95,7 @@ export const ui = {
   who(p, size = 'sm', { title = true } = {}) {
     const badge = eqItem(p, 'badge');
     const t = title ? eqItem(p, 'title') : null;
-    return `<span class="mg-who">${avatarHtml(p, size)}<span class="mg-who__txt"><span class="mg-who__line">${nameHtml(p)}${badge ? `<span class="mg-who__badge" title="${esc(badge.name)}">${esc(badge.value)}</span>` : ''}</span>${t ? `<small class="mg-who__title">${esc(t.value)}</small>` : ''}</span></span>`;
+    return `<span class="mg-who">${avatarHtml(p, size)}<span class="mg-who__txt"><span class="mg-who__line">${nameHtml(p)}${badge ? `<span class="mg-who__badge" title="${esc(badge.name)}">${esc(badge.value)}</span>` : ''}</span>${t ? `<small class="mg-who__title mgc-${esc(t.id)}">${esc(t.value)}</small>` : ''}</span></span>`;
   },
 
   /** Oblikovan znesek kovancev (1.240). */
@@ -508,7 +508,7 @@ export const ui = {
     const html = `
       <div class="mg-podium">${order.map(({ p, place }) => `<div class="mg-podium__col">
         ${avatarHtml(p, 'lg')}<div class="mg-podium__name">${nameHtml(p)}${eqItem(p, 'badge') ? ` <span class="mg-who__badge">${esc(eqItem(p, 'badge').value)}</span>` : ''}</div>
-        ${eqItem(p, 'title') ? `<div class="mg-who__title">${esc(eqItem(p, 'title').value)}</div>` : ''}
+        ${eqItem(p, 'title') ? `<div class="mg-who__title mgc-${esc(eqItem(p, 'title').id)}">${esc(eqItem(p, 'title').value)}</div>` : ''}
         <div class="mg-podium__score">${esc(scoreOf(p))}</div>
         <div class="mg-podium__block mg-podium__block--${place}">${place}</div></div>`).join('')}</div>
       ${players.length > 3 ? `<table class="mg-table"><tbody>${players.slice(3).map((p, i) => `<tr class="${p.id === hub.userId ? 'mg-me' : ''}">
@@ -541,7 +541,7 @@ const FX_COLORS = ['#ffd23f', '#ff4fd8', '#4de1ff', '#39ff88', '#ff8a1f', '#a78b
 /**
  * Učinek ob zmagi čez zaslon (konfeti, ognjemet, pikselni dež, zvezdice, GG).
  * Pri prefers-reduced-motion pokaže le kratek miren napis.
- * @param {'confetti'|'fireworks'|'pixelrain'|'stars'|'gg'|'snow'} kind
+ * @param {'confetti'|'fireworks'|'pixelrain'|'stars'|'gg'|'snow'|'coins'} kind
  * @param {{duration?:number}} [opt]
  */
 ui.winFx = function winFx(kind, { duration = 3600 } = {}) {
@@ -551,11 +551,17 @@ ui.winFx = function winFx(kind, { duration = 3600 } = {}) {
   const col = () => FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
   if (reducedMotion()) {
     el.classList.add('mgfx--still');
-    el.innerHTML = `<div class="mgfx__label">${kind === 'gg' ? 'GG' : kind === 'snow' ? '❄️' : '🏆'}</div>`;
+    el.innerHTML = `<div class="mgfx__label">${kind === 'gg' ? 'GG' : kind === 'snow' ? '❄️' : kind === 'coins' ? '🪙' : '🏆'}</div>`;
   } else if (kind === 'snow') {
     let html = '';
     for (let i = 0; i < 46; i++) {
       html += `<i style="left:${rnd(0, 100).toFixed(1)}%;--d:${rnd(0, 1.6).toFixed(2)}s;--t:${rnd(2.4, 3.6).toFixed(2)}s;--r:${rnd(-200, 200).toFixed(0)}deg;--x:${rnd(-80, 80).toFixed(0)}px;font-size:${rnd(12, 28).toFixed(0)}px">${Math.random() < 0.7 ? '❄' : '❅'}</i>`;
+    }
+    el.innerHTML = html;
+  } else if (kind === 'coins') {
+    let html = '';
+    for (let i = 0; i < 60; i++) {
+      html += `<i style="left:${rnd(0, 100).toFixed(1)}%;--d:${rnd(0, 1.4).toFixed(2)}s;--t:${rnd(1.2, 2.2).toFixed(2)}s;--r:${rnd(-90, 90).toFixed(0)}deg;--x:${rnd(-40, 40).toFixed(0)}px;--s:${rnd(14, 28).toFixed(0)}px"></i>`;
     }
     el.innerHTML = html;
   } else if (kind === 'confetti' || kind === 'pixelrain' || kind === 'stars') {

@@ -428,7 +428,7 @@ export const hub = {
   /* ------------------------------ kazino ------------------------------ */
   // Samo s Supabaseom; offline oba klica vržeta napako s kodo 'online_only'.
 
-  /** Žetoni, dnevni dvig, statistika in funkcije v teku: { chips, refill, stats, machines, states }. */
+  /** Žetoni, dnevni dvig, statistika in funkcije v teku: { chips, refill, stats, machines, states, exchange }. */
   kazinoState() { return hub.backend.kazinoState(); },
 
   /**
@@ -442,6 +442,17 @@ export const hub = {
    * @throws err.code no_bonus · bad_pick · online_only
    */
   kazinoBonusReveal(machine, pick) { return hub.backend.kazinoBonusReveal({ machine, pick }); },
+
+  /**
+   * Zamenjaj kovance v žetone (20 → 1.000, 3-krat na dan). Obratne smeri ni.
+   * @throws err.code not_enough_coins · exchange_limit · online_only
+   */
+  async kazinoExchange() {
+    await hub._needProfile();
+    const r = await hub.backend.kazinoExchange();
+    hub._setCoins(r.coins);
+    return r;
+  },
 
   /** Skupni bazen in zadnji zadetek: { pool, last }. */
   kazinoJackpot() { return hub.backend.kazinoJackpot(); },
@@ -732,14 +743,16 @@ export const hub = {
 
   /**
    * Katalog s stanjem za trenutnega igralca.
-   * @returns {Promise<{items:Object[], offer:string[], coins:number, equipped:Object, owned:Set<string>, state:Object}>}
+   * chips: žetoni kazina ali null (offline, brez profila ali brez strežnika).
+   * @returns {Promise<{items:Object[], offer:string[], coins:number, chips:number|null, equipped:Object, owned:Set<string>, state:Object}>}
    *   items[i]: predmet + { owned, locked, reason, priceToday, offer, equipped, free }
    */
   async getShop() {
     const offer = K.dailyOffer(U.dailySeed());
-    const [inv, st] = hub.profile
-      ? await Promise.all([hub.backend.getInventory(), hub.backend.unlockState()])
-      : [[], { level: 1, achievements: [], streak: 0 }];
+    const [inv, st, kz] = hub.profile
+      ? await Promise.all([hub.backend.getInventory(), hub.backend.unlockState(),
+        hub.offline ? null : hub.kazinoState().catch(e => { console.warn('kazino_state:', e.message); return null; })])
+      : [[], { level: 1, achievements: [], streak: 0 }, null];
     const owned = new Set(inv.map(i => i.item_id));
     const eq = hub.profile?.equipped || {};
     const items = [...K.CATALOG, ...K.GAME_ITEMS].filter(i => i.active !== false).map(it => {
@@ -750,12 +763,13 @@ export const hub = {
         offer: offer.includes(it.id), priceToday: K.priceToday(it, offer), equipped: K.isEquipped(eq, it),
       };
     });
-    return { items, offer, coins: hub.coins, equipped: eq, owned, state: st };
+    return { items, offer, coins: hub.coins, chips: kz ? kz.chips : null, refill: kz?.refill || 0, equipped: eq, owned, state: st };
   },
 
   /**
    * Kupi predmet (ali odkleni, če je brezplačen s pogojem).
-   * @throws err.code 'not_enough_coins' | 'locked' | 'owned' | 'unavailable'
+   * Predmeti za žetone (currency 'chips') vrnejo { chips, price, item, currency } in kovancev ne spremenijo.
+   * @throws err.code 'not_enough_coins' | 'not_enough_chips' | 'online_only' | 'locked' | 'owned' | 'unavailable'
    */
   async buy(itemId) {
     await hub._needProfile();

@@ -68,6 +68,7 @@ Shema huba (`supabase/schema.sql`) je na projektu **že pognana**; pinball tabel
    **Pognano 21. 11. 2026** (migracija `krogla_ghosts`). Po spremembi prog (`node tools/krogla-levels.mjs`) ga poženi znova
    (proge 13–28 iz prompta 35 so v `krogla_levels` — pognano 27. 11. 2026).
 6. **Kazino**: `supabase/games/kazino.sql` (žetoni, motor, bonus, jackpot, lestvica, RPC). **Pognano 2. 12. 2026** (migracije `kazino_*`).
+   Menjava in predmeti za žetone (prompt 48): **še ni pognano** — najprej `schema.sql`, nato `supabase/games/kazino.sql`.
 7. **Čiščenje starih sob**: `pg_cron` je vklopljen in vsako uro pobriše sobe, starejše od 24 h
    (opravilo `mg_cleanup_rooms`). Ročno: `select private.cleanup_old_rooms();`. Stare sobe se brišejo
    tudi sproti ob ustvarjanju nove.
@@ -188,7 +189,7 @@ Najmanjša igra:
   Za 6/12/18/24 odprtih okenc božična kozmetika, ki je drugače ni (Smrečica, Snežni metež, Lučke, Adventni mojster +
   Sneženje). Prevzem: RPC `claim_advent`. Test: `?offline=1&datum=2026-12-05`. Podrobno: `shared/README.md`.
 - **Dnevnik iger** (`play_log`): vsak `reportGame` zapiše igro, igralce, zmago, rezultat in sobo (za letni povzetek).
-- **Trgovina** (`shop.html`): 102 kozmetična predmeta (okvirji, emoji, ozadja, barve vzdevka, naslovi, značke,
+- **Trgovina** (`shop.html`): 108 kozmetičnih predmetov, od tega 6 samo za žetone kazina (okvirji, emoji, ozadja, barve vzdevka, naslovi, značke,
   učinki ob zmagi, pasice), vse iz CSS/emoji. Redkosti: navadno (≤150), redko (≤450), epsko (600–1000),
   legendarno (3500–4500). Nekateri se odklenejo z nivojem, dosežkom ali nizom dni. Vsak dan 4 predmeti s 25 %
   popustom. Zavihek **Moje** je garderoba.

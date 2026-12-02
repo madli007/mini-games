@@ -34,6 +34,12 @@ export const COINS = {
 /** Razlogi v dnevniku, ki niso pod dnevno mejo (in se vanjo ne štejejo): naloge in adventni koledar. */
 export const UNCAPPED_REASONS = ['quest', 'quest_bonus', 'advent'];
 
+/**
+ * Kazino: menjava kovanci → žetoni (enako v supabase/games/kazino.sql: private.kazino_exchange_info).
+ * Obratne smeri NI in je ne sme biti, niti posredno.
+ */
+export const EXCHANGE = { COINS: 20, CHIPS: 1000, PER_DAY: 3 };
+
 /** Ali vir (razlog v dnevniku) šteje v dnevno mejo? */
 export function isCapped(reason) {
   return !UNCAPPED_REASONS.includes(reason);

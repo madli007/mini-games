@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Kazino 3/3 — menjava kovancev in kozmetika za žetone
 
-> **Stanje:** ⬜ čaka — predpogoj 46 ✅
+> **Stanje:** 🟡 koda narejena (3. 12. 2026, commit `COMMIT48`); manjka izvedba SQL na Supabaseu in preizkus tam (glej `PROGRESS.md`)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/48-kazino-trgovina.md in ga v celoti izvedi.«**

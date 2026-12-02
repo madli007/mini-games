@@ -61,6 +61,7 @@
  * @property {() => Promise<Object>} kazinoState   offline vrže online_only
  * @property {(o:{machine:string, bet:number}) => Promise<Object>} kazinoSpin   offline vrže online_only
  * @property {(o:{machine:string, pick:number}) => Promise<Object>} kazinoBonusReveal   offline vrže online_only
+ * @property {() => Promise<{coins:number, chips:number, refill:number, exchange:Object}>} kazinoExchange   offline vrže online_only
  * @property {() => Promise<{pool:number, last:Object|null}>} kazinoJackpot   offline vrže online_only
  * @property {() => Promise<Object[]>} kazinoLeaderboard   offline vrže online_only
  * @property {(cb:() => void) => (() => void)} onKazinoJackpot   offline ne naredi nič

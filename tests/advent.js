@@ -210,7 +210,7 @@ export function adventTests(test, { eq, ok, throwsCode, users, rich }) {
   });
 
   test('ekonomija: adventni koledar ne podre ravnotežja', () => {
-    const leg = Math.min(...K.CATALOG.filter(i => i.rarity === 'legendary').map(i => i.price));
+    const leg = Math.min(...K.CATALOG.filter(i => i.rarity === 'legendary' && K.currencyOf(i) === 'coins').map(i => i.price));
     const start = '2026-11-30';
     const typ = SIM.simulate(SIM.PLAYERS.typical, { start, advent: A.ADVENT_COINS });
     const typ0 = SIM.simulate(SIM.PLAYERS.typical, { start });

@@ -29,6 +29,7 @@ function show(id) {
   for (const s of ['msg', 'lobby', 'machine']) $('#' + s).classList.toggle('mg-hidden', s !== id);
   $('#top').classList.toggle('mg-hidden', id === 'msg');
   $('#btnLobby').classList.toggle('mg-hidden', id !== 'machine');
+  $('#top').classList.toggle('kz-top--machine', id === 'machine');
   window.scrollTo({ top: 0 });
 }
 
@@ -38,6 +39,48 @@ function message(icon, title, text, retry = false) {
   $('#btnRetry')?.addEventListener('click', () => location.reload());
   show('msg');
 }
+
+/** Gumb za menjavo: v avtomatu na telefonu samo »+ 🎰«. */
+function syncExchange() {
+  const x = srv?.exchange, b = $('#btnExchange');
+  b.classList.toggle('mg-hidden', !x);
+  if (!x) return;
+  const label = x.left > 0 ? `Zamenjaj ${fmt(x.coins)} 🪙 → ${fmt(x.chips)} 🎰` : 'Menjave so danes porabljene';
+  b.innerHTML = `<span class="kz-ex__short" aria-hidden="true">+ 🎰</span><span class="kz-ex__long">${label}<small>danes še ${x.left} od ${x.per_day}</small></span>`;
+  b.setAttribute('aria-label', `${label}, danes še ${x.left} od ${x.per_day}`);
+  b.disabled = x.left <= 0 || busy || auto > 0 || !!document.querySelector('.kz-overlay');
+}
+
+async function exchange() {
+  const x = srv?.exchange;
+  if (!x || x.left <= 0 || busy || auto > 0) return;
+  if (hub.coins < x.coins) { ui.toast(`Premalo kovancev — manjka še ${fmt(x.coins - hub.coins)} 🪙.`, { icon: '🪙' }); return; }
+  const ok = await ui.modal({
+    title: 'Menjava kovancev v žetone',
+    html: `<p>Zamenjaš <b>${fmt(x.coins)} 🪙</b> za <b>${fmt(x.chips)} 🎰</b>. Imaš ${fmt(hub.coins)} 🪙, danes lahko menjaš še ${x.left}-krat.</p>
+      <p class="mg-muted">Žetonov ni mogoče zamenjati nazaj v kovance.</p>`,
+    actions: [{ label: 'Prekliči', value: false }, { label: 'Zamenjaj', value: true, kind: 'primary' }],
+  });
+  if (!ok || busy || auto > 0) return;
+  busy = true;
+  syncAll();
+  try {
+    const r = await hub.kazinoExchange();
+    srv.chips = r.chips;
+    srv.exchange = r.exchange;
+    setChips(r.chips);
+    sound.play('coins', 0.6);
+    ui.toast(`Dobil si ${fmt(x.chips)} žetonov.`, { icon: '🎰' });
+  } catch (e) {
+    console.warn('kazino_exchange:', e.message);
+    ui.toast(e.code === 'error' ? 'Ni povezave s strežnikom.' : e.message, { icon: '⚠️' });
+    await reload();                       // menjava je morda uspela: stanje pove strežnik
+  }
+  busy = false;
+  syncAll();
+}
+
+function syncAll() { if (M) sync(); else syncExchange(); }
 
 function setChips(n) { shown = n; $('#chips').textContent = fmt(n); }
 
@@ -198,6 +241,7 @@ function sync() {
   $('#btnAuto').disabled = busy || free || auto > 0;
   $('#btnFast').setAttribute('aria-pressed', fast);
   $('#btnSound').textContent = sound.muted ? '🔇' : '🔊';
+  syncExchange();
 }
 
 /** Zaslon čez avtomat; vrne se ob kliku (ali po auto ms). */
@@ -271,7 +315,7 @@ async function spin() {
   if (!free && shown < bet) {
     auto = 0;
     await reload();                       // morda je že nov dan (dnevni dvig)
-    if (shown < bet) { ui.toast(shown < M.cfg.bets[0] ? 'Zmanjkalo je žetonov. Jutri dobiš nove.' : 'Premalo žetonov za ta vložek.', { icon: '🎰' }); sync(); return; }
+    if (shown < bet) { ui.toast(shown < M.cfg.bets[0] ? (srv.exchange?.left > 0 ? 'Zmanjkalo je žetonov. Zamenjaj kovance ali počakaj na jutrišnje.' : 'Zmanjkalo je žetonov. Jutri dobiš nove.') : 'Premalo žetonov za ta vložek.', { icon: '🎰' }); sync(); return; }
   }
   busy = true;
   clearInterval(cycle);
@@ -437,6 +481,7 @@ async function reload() {
     srv = await hub.kazinoState();
     setChips(srv.chips);
     applyJackpot(srv.jackpot, lastJackpot !== null);
+    syncExchange();
     if (srv.refill > 0) ui.toast(`Dnevni žetoni: +${fmt(srv.refill)}`, { icon: '🎰', duration: 4000 });
     return true;
   } catch (e) { console.warn('kazino_state:', e.message); return false; }
@@ -485,6 +530,7 @@ async function main() {
     if (b.dataset.metric) board.metric = b.dataset.metric; else board.period = b.dataset.period;
     renderBoard();
   });
+  $('#btnExchange').addEventListener('click', exchange);
   $('#btnSpin').addEventListener('click', press);
   $('#betDown').addEventListener('click', () => step(-1));
   $('#betUp').addEventListener('click', () => step(1));

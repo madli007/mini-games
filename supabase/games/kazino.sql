@@ -4,6 +4,7 @@
 --  Idempotentno. Zahteva supabase/schema.sql (private.mg_today, private.mg_imul, profiles).
 --  Klient ničesar ne piše in izida ne računa: samo RPC kazino_state(), kazino_spin(avtomat, vložek),
 --  kazino_bonus_reveal(avtomat, kamen), kazino_jackpot() in kazino_leaderboard().
+--  Menjava kovanci -> žetoni: kazino_exchange(). Nakup kozmetike za žetone: buy_item (schema.sql) prek private.kazino_spend.
 --  Žetoni -> kovanci NE OBSTAJA in ne sme obstajati (niti posredno).
 --  Motor: private.kazino_eval = games/kazino/engine/core.js (enakost: tests/kazino-golden.json).
 --  Zneski motorja so v desetinah vložka (units).
@@ -23,6 +24,10 @@ create table if not exists public.kazino_wallets (
   day_n       int not null default 0,
   updated_at  timestamptz not null default now()
 );
+
+-- menjava kovanci -> žetoni: števec za dan ex_day
+alter table public.kazino_wallets add column if not exists ex_day date;
+alter table public.kazino_wallets add column if not exists ex_n int not null default 0;
 
 create table if not exists public.kazino_machines (
   id      text primary key check (id ~ '^[a-z0-9-]{1,32}$'),
@@ -53,6 +58,19 @@ create table if not exists public.kazino_log (
 );
 create index if not exists kazino_log_user_time on public.kazino_log (user_id, created_at);
 
+-- Dnevnik žetonov zunaj avtomatov (menjave +, nakupi -). Za razliko od kazino_log se ne briše.
+create table if not exists public.kazino_ledger (
+  id          bigint generated always as identity primary key,
+  user_id     uuid not null references public.profiles(id) on delete cascade,
+  day         date not null,
+  amount      bigint not null check (amount <> 0),
+  reason      text not null check (reason in ('exchange', 'buy')),
+  ref         text check (ref is null or char_length(ref) <= 80),
+  chips       bigint not null,
+  created_at  timestamptz not null default now()
+);
+create index if not exists kazino_ledger_user_day on public.kazino_ledger (user_id, day);
+
 -- Skupni bazen: ena vrstica, v stotinkah žetona (1 % vložka 10 je 0,1 žetona). Zaklepanje: najprej denarnica, nato bazen.
 create table if not exists public.kazino_jackpot (
   id          int primary key default 1 check (id = 1),
@@ -78,6 +96,7 @@ alter table public.kazino_wallets       enable row level security;
 alter table public.kazino_machines      enable row level security;
 alter table public.kazino_machine_state enable row level security;
 alter table public.kazino_log           enable row level security;
+alter table public.kazino_ledger        enable row level security;
 
 drop policy if exists kazino_wallets_select on public.kazino_wallets;
 create policy kazino_wallets_select on public.kazino_wallets for select to authenticated
@@ -92,6 +111,10 @@ drop policy if exists kazino_log_select on public.kazino_log;
 create policy kazino_log_select on public.kazino_log for select to authenticated
   using (user_id = (select auth.uid()));
 
+drop policy if exists kazino_ledger_select on public.kazino_ledger;
+create policy kazino_ledger_select on public.kazino_ledger for select to authenticated
+  using (user_id = (select auth.uid()));
+
 -- bazen in zmagovalci so javni (prijavljenim)
 drop policy if exists kazino_jackpot_select on public.kazino_jackpot;
 create policy kazino_jackpot_select on public.kazino_jackpot for select to authenticated using (true);
@@ -100,10 +123,10 @@ create policy kazino_jackpot_wins_select on public.kazino_jackpot_wins for selec
 
 -- samo branje; pišejo le private.* funkcije
 revoke all on table public.kazino_wallets, public.kazino_machines, public.kazino_machine_state, public.kazino_log,
-  public.kazino_jackpot, public.kazino_jackpot_wins
+  public.kazino_jackpot, public.kazino_jackpot_wins, public.kazino_ledger
   from public, anon, authenticated;
 grant select on table public.kazino_wallets, public.kazino_machines, public.kazino_machine_state, public.kazino_log,
-  public.kazino_jackpot, public.kazino_jackpot_wins
+  public.kazino_jackpot, public.kazino_jackpot_wins, public.kazino_ledger
   to authenticated;
 
 -- Obvestilo o jackpotu vsem v kazinu: postgres_changes (INSERT) — vrstico zapiše le strežnik, klient je ne more ponarediti.
@@ -437,6 +460,59 @@ begin
   return add;
 end $$;
 
+-- Menjava: 20 kovancev -> 1.000 žetonov, 3-krat na dan (enako v shared/economy.js: EXCHANGE). p_n: menjave na dan p_day.
+create or replace function private.kazino_exchange_info(p_day date, p_n int)
+returns jsonb language sql stable set search_path = '' as $$
+  select jsonb_build_object('coins', 20, 'chips', 1000, 'per_day', 3,
+    'left', greatest(0, 3 - case when p_day = private.mg_today() then p_n else 0 end));
+$$;
+
+-- ---------------------------------------------------------------------
+--  RPC: kazino_exchange (samo kovanci -> žetoni; vse v eni transakciji)
+--  napake: not_authenticated · no_profile · exchange_limit · not_enough_coins
+-- ---------------------------------------------------------------------
+create or replace function private.kazino_exchange()
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid   uuid := auth.uid();
+  d     date := private.mg_today();
+  add   bigint;
+  w     public.kazino_wallets;
+  x     jsonb;
+  c     int;
+  v_bal int;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  add := private.kazino_refill(uid);                          -- zaklene denarnico (najprej denarnica, nato profil)
+  select * into w from public.kazino_wallets k where k.user_id = uid for update;
+  x := private.kazino_exchange_info(w.ex_day, w.ex_n);
+  if (x ->> 'left')::int <= 0 then raise exception 'exchange_limit'; end if;
+  c := (x ->> 'coins')::int;
+  update public.profiles p set coins = p.coins - c where p.id = uid and p.coins >= c returning p.coins into v_bal;
+  if not found then raise exception 'not_enough_coins'; end if;
+  insert into public.coin_ledger (user_id, day, amount, reason, ref) values (uid, d, -c, 'kazino', 'exchange');
+  update public.kazino_wallets k
+     set chips = k.chips + (x ->> 'chips')::bigint, ex_n = case when k.ex_day = d then k.ex_n else 0 end + 1, ex_day = d, updated_at = now()
+   where k.user_id = uid returning * into w;
+  insert into public.kazino_ledger (user_id, day, amount, reason, chips) values (uid, d, (x ->> 'chips')::bigint, 'exchange', w.chips);
+  return jsonb_build_object('coins', v_bal, 'chips', w.chips, 'refill', add, 'exchange', private.kazino_exchange_info(w.ex_day, w.ex_n));
+end $$;
+
+-- Nakup za žetone: kliče ga le private.buy_item (schema.sql). Vrne preostale žetone. Napaka: not_enough_chips.
+create or replace function private.kazino_spend(p_uid uuid, p_price bigint, p_item text)
+returns bigint language plpgsql security definer set search_path = '' as $$
+declare v_bal bigint;
+begin
+  if p_price is null or p_price <= 0 then raise exception 'invalid'; end if;
+  perform private.kazino_refill(p_uid);
+  update public.kazino_wallets k set chips = k.chips - p_price, updated_at = now()
+   where k.user_id = p_uid and k.chips >= p_price returning k.chips into v_bal;
+  if not found then raise exception 'not_enough_chips'; end if;
+  insert into public.kazino_ledger (user_id, day, amount, reason, ref, chips)
+    values (p_uid, private.mg_today(), -p_price, 'buy', p_item, v_bal);
+  return v_bal;
+end $$;
+
 -- Stanje avtomata za klienta: pri čakajočem bonusu brez še nerazkritih kamnov.
 create or replace function private.kazino_public_state(p_state jsonb)
 returns jsonb language sql immutable set search_path = '' as $$
@@ -522,6 +598,7 @@ begin
   select * into w from public.kazino_wallets k where k.user_id = uid;
   return jsonb_build_object(
     'chips', w.chips, 'refill', add, 'stats', w.stats, 'jackpot', private.kazino_jackpot(),
+    'exchange', private.kazino_exchange_info(w.ex_day, w.ex_n),
     'machines', (select coalesce(jsonb_object_agg(m.id, (m.config ->> 'v')::int), '{}'::jsonb)
                    from public.kazino_machines m where m.active),
     'states', (select coalesce(jsonb_object_agg(s.machine, private.kazino_public_state(s.state)), '{}'::jsonb)
@@ -707,6 +784,10 @@ revoke all on function private.kazino_f_pickbonus(text, jsonb, jsonb, jsonb) fro
 revoke all on function private.kazino_f_jackpot(text, jsonb, jsonb, jsonb) from public, anon, authenticated;
 revoke all on function private.kazino_public_state(jsonb) from public, anon, authenticated;
 revoke all on function private.kazino_stats(jsonb, text, bigint, bigint, bigint, bigint, bigint, bigint) from public, anon, authenticated;
+revoke all on function private.kazino_exchange_info(date, int) from public, anon, authenticated;
+revoke all on function private.kazino_spend(uuid, bigint, text) from public, anon, authenticated;
+revoke all on function private.kazino_exchange() from public, anon;
+grant execute on function private.kazino_exchange() to authenticated;
 revoke all on function private.kazino_jackpot() from public, anon;
 revoke all on function private.kazino_leaderboard() from public, anon;
 revoke all on function private.kazino_bonus_reveal(text, int) from public, anon;
@@ -738,6 +819,13 @@ returns jsonb language sql security invoker set search_path = '' as $$
 $$;
 revoke all on function public.kazino_bonus_reveal(text, int) from public, anon;
 grant execute on function public.kazino_bonus_reveal(text, int) to authenticated;
+
+create or replace function public.kazino_exchange()
+returns jsonb language sql security invoker set search_path = '' as $$
+  select private.kazino_exchange();
+$$;
+revoke all on function public.kazino_exchange() from public, anon;
+grant execute on function public.kazino_exchange() to authenticated;
 
 create or replace function public.kazino_jackpot()
 returns jsonb language sql security invoker set search_path = '' as $$
