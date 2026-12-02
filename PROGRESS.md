@@ -2198,7 +2198,11 @@ Povratna informacija: lestvica kaže le en rezultat, pravila in legenda se slabo
 - Vmesnik 375×812 in namizje z nadomestnim strežnikom: bonus do konca, osvežitev sredi bonusa, izpad povezave, jackpot, obvestilo, lestvica, pravila.
 - `?offline=1`, dashboard. Advisors: nič novega razen »unused index« in znanega »Anonymous Access Policies«.
 
+- **Dva prava igralca na Supabaseu (3. 12. 2026: TestKazino1, TestKazino2):** 248 vrtljajev, vsa stanja žetonov se ujemajo; bazen raste pri obeh (2.480 vložka → +24,8);
+  pri obeh se je sprožil bonus in izplačal prav, tudi po osvežitvi sredi izbire; lestvica kaže oba.
+  Zavrnjeno: vrtljaj med bonusom, dvojno in hkratno razkritje, napačen kamen, razkritje brez bonusa, pisanje v bazen, zmagovalce, denarnico in stanje.
+
 ## Ni bilo preverjeno
-- **Na pravem strežniku z igralcem:** `kazino_spin` v2 in `kazino_bonus_reveal` (izplačilo, dvojno razkritje, vrtljaj med bonusom), izplačilo jackpota,
-  dva hkratna zadetka, dva igralca, prihod obvestila. Profila v podoknu ni; preizkus v razveljavljeni transakciji na produkciji je zavrnil varnostni sistem.
+- **Jackpot na strežniku:** izplačilo, dva hkratna zadetka in prihod obvestila drugemu igralcu (zadetek je preredek, vsiliti ga na produkciji ni bilo dovoljeno).
+- Brezplačni vrtljaji na strežniku z v2 (v 248 vrtljajih se niso sprožili; motor je potrjen z golden testom).
 - Zvok na sluh, pravi telefon.
