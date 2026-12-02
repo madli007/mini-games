@@ -1,8 +1,9 @@
 -- =====================================================================
---  KAZINO — žetoni, avtomati, izid na strežniku (prompt 46)
+--  KAZINO — žetoni, avtomati, izid na strežniku (prompt 46), bonus, skupni jackpot, lestvica (prompt 47)
 --
 --  Idempotentno. Zahteva supabase/schema.sql (private.mg_today, private.mg_imul, profiles).
---  Klient ničesar ne piše in izida ne računa: samo RPC kazino_state() in kazino_spin(avtomat, vložek).
+--  Klient ničesar ne piše in izida ne računa: samo RPC kazino_state(), kazino_spin(avtomat, vložek),
+--  kazino_bonus_reveal(avtomat, kamen), kazino_jackpot() in kazino_leaderboard().
 --  Žetoni -> kovanci NE OBSTAJA in ne sme obstajati (niti posredno).
 --  Motor: private.kazino_eval = games/kazino/engine/core.js (enakost: tests/kazino-golden.json).
 --  Zneski motorja so v desetinah vložka (units).
@@ -15,7 +16,7 @@ create table if not exists public.kazino_wallets (
   user_id     uuid primary key references public.profiles(id) on delete cascade,
   chips       bigint not null default 0 check (chips >= 0),
   refill_day  date,
-  stats       jsonb not null default '{}'::jsonb,   -- spins, free_spins, wagered, won, biggest_win, biggest_mult, biggest_free
+  stats       jsonb not null default '{}'::jsonb,   -- ključi: private.kazino_stats
   sec_at      timestamptz,                          -- omejitev hitrosti: začetek okna 1 s
   sec_n       int not null default 0,
   day_at      date,                                 -- dnevna meja vrtljajev
@@ -52,6 +53,27 @@ create table if not exists public.kazino_log (
 );
 create index if not exists kazino_log_user_time on public.kazino_log (user_id, created_at);
 
+-- Skupni bazen: ena vrstica, v stotinkah žetona (1 % vložka 10 je 0,1 žetona). Zaklepanje: najprej denarnica, nato bazen.
+create table if not exists public.kazino_jackpot (
+  id          int primary key default 1 check (id = 1),
+  pool_c      bigint not null check (pool_c >= 0),
+  updated_at  timestamptz not null default now()
+);
+insert into public.kazino_jackpot (id, pool_c) values (1, 1000000) on conflict (id) do nothing;
+
+create table if not exists public.kazino_jackpot_wins (
+  id          bigint generated always as identity primary key,
+  user_id     uuid not null references public.profiles(id) on delete cascade,
+  machine     text not null,
+  bet         int not null,
+  amount      bigint not null,
+  created_at  timestamptz not null default now()
+);
+create index if not exists kazino_jackpot_wins_user on public.kazino_jackpot_wins (user_id);
+create index if not exists kazino_jackpot_wins_time on public.kazino_jackpot_wins (created_at desc);
+
+alter table public.kazino_jackpot       enable row level security;
+alter table public.kazino_jackpot_wins  enable row level security;
 alter table public.kazino_wallets       enable row level security;
 alter table public.kazino_machines      enable row level security;
 alter table public.kazino_machine_state enable row level security;
@@ -70,11 +92,29 @@ drop policy if exists kazino_log_select on public.kazino_log;
 create policy kazino_log_select on public.kazino_log for select to authenticated
   using (user_id = (select auth.uid()));
 
+-- bazen in zmagovalci so javni (prijavljenim)
+drop policy if exists kazino_jackpot_select on public.kazino_jackpot;
+create policy kazino_jackpot_select on public.kazino_jackpot for select to authenticated using (true);
+drop policy if exists kazino_jackpot_wins_select on public.kazino_jackpot_wins;
+create policy kazino_jackpot_wins_select on public.kazino_jackpot_wins for select to authenticated using (true);
+
 -- samo branje; pišejo le private.* funkcije
-revoke all on table public.kazino_wallets, public.kazino_machines, public.kazino_machine_state, public.kazino_log
+revoke all on table public.kazino_wallets, public.kazino_machines, public.kazino_machine_state, public.kazino_log,
+  public.kazino_jackpot, public.kazino_jackpot_wins
   from public, anon, authenticated;
-grant select on table public.kazino_wallets, public.kazino_machines, public.kazino_machine_state, public.kazino_log
+grant select on table public.kazino_wallets, public.kazino_machines, public.kazino_machine_state, public.kazino_log,
+  public.kazino_jackpot, public.kazino_jackpot_wins
   to authenticated;
+
+-- Obvestilo o jackpotu vsem v kazinu: postgres_changes (INSERT) — vrstico zapiše le strežnik, klient je ne more ponarediti.
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables
+                     where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'kazino_jackpot_wins') then
+    alter publication supabase_realtime add table public.kazino_jackpot_wins;
+  end if;
+end $$;
 
 -- ---------------------------------------------------------------------
 --  Motor: PRNG (mulberry32) — vrne [novo stanje, 32-bitno število]
@@ -227,6 +267,49 @@ begin
   return ctx;
 end $$;
 
+-- Bonus z izbiro (features.js: pickBonus): premešaj kamne že ob sprožitvi.
+create or replace function private.kazino_f_pickbonus(p_hook text, ctx jsonb, feat jsonb, cfg jsonb)
+returns jsonb language plpgsql immutable set search_path = '' as $$
+declare
+  stones int[];
+  rnd    bigint[];
+  a      bigint;
+  j      int;
+  t      int;
+  c      int;
+begin
+  if p_hook <> 'afterSpin' or ctx ->> 'mode' <> 'base' then return ctx; end if;
+  for c in select x::int from jsonb_array_elements_text(feat -> 'reels') x loop
+    if not (ctx #> array['grid', c::text]) @> (cfg -> 'bonus') then return ctx; end if;
+  end loop;
+  select array_agg(x.v::int order by x.o) into stones from jsonb_array_elements_text(feat -> 'stones') with ordinality x(v, o);
+  a := (ctx ->> 'a')::bigint;
+  for i in reverse array_length(stones, 1) - 1 .. 1 loop
+    rnd := private.kazino_next(a);
+    a := rnd[1];
+    j := ((rnd[2] * (i + 1)) >> 32)::int;
+    t := stones[i + 1]; stones[i + 1] := stones[j + 1]; stones[j + 1] := t;
+  end loop;
+  ctx := ctx || jsonb_build_object('a', a, 'events', (ctx -> 'events') || jsonb_build_array(jsonb_build_object(
+    'type', 'bonusStart', 'cells', private.kazino_cells(ctx -> 'grid', (cfg ->> 'bonus')::int, (cfg ->> 'rows')::int), 'picks', feat -> 'picks')));
+  return jsonb_set(ctx, '{state,pickBonus}', jsonb_build_object('order', to_jsonb(stones), 'picks', '[]'::jsonb, 'left', feat -> 'picks', 'won', 0));
+end $$;
+
+-- Skupni jackpot (features.js: jackpot): samo žreb; bazen izplača kazino_spin.
+create or replace function private.kazino_f_jackpot(p_hook text, ctx jsonb, feat jsonb, cfg jsonb)
+returns jsonb language plpgsql immutable set search_path = '' as $$
+declare
+  rnd bigint[];
+begin
+  if p_hook <> 'afterSpin' or ctx ->> 'mode' <> 'base' then return ctx; end if;
+  rnd := private.kazino_next((ctx ->> 'a')::bigint);
+  ctx := ctx || jsonb_build_object('a', rnd[1]);
+  if rnd[2] < coalesce((ctx #>> '{state,bet}')::bigint, 0) * (feat ->> 'perChip')::bigint then
+    ctx := ctx || jsonb_build_object('events', (ctx -> 'events') || jsonb_build_array(jsonb_build_object('type', 'jackpot')));
+  end if;
+  return ctx;
+end $$;
+
 -- Kliči kavelj na vseh funkcijah avtomata (nova funkcija = nova kazino_f_<tip>, jedro se ne spremeni).
 create or replace function private.kazino_hook(p_hook text, ctx jsonb, cfg jsonb)
 returns jsonb language plpgsql stable set search_path = '' as $$
@@ -354,6 +437,76 @@ begin
   return add;
 end $$;
 
+-- Stanje avtomata za klienta: pri čakajočem bonusu brez še nerazkritih kamnov.
+create or replace function private.kazino_public_state(p_state jsonb)
+returns jsonb language sql immutable set search_path = '' as $$
+  select case when p_state ? 'pickBonus' then jsonb_set(p_state, '{pickBonus}', jsonb_build_object(
+    'stones', jsonb_array_length(p_state #> '{pickBonus,order}'), 'left', p_state #> '{pickBonus,left}', 'won', p_state #> '{pickBonus,won}',
+    'picks', (select coalesce(jsonb_agg(jsonb_build_object('i', x.i::int, 'units', p_state #> array['pickBonus', 'order', (x.o - 1)::text]) order by x.o), '[]'::jsonb)
+                from jsonb_array_elements_text(p_state #> '{pickBonus,picks}') with ordinality x(i, o))))
+  else p_state end;
+$$;
+
+-- Statistika igralca (tudi za lestvico). Teden = ponedeljek po ljubljanskem času. Množitelj je brez jackpota.
+-- spins, free_spins, wagered, won, biggest_win, biggest_mult, biggest_free, bonuses, jackpots, max_chips,
+-- week, week_win, week_mult, week_chips
+create or replace function private.kazino_stats(s jsonb, p_kind text, p_cost bigint, p_win bigint, p_units bigint, p_free_win bigint, p_jackpot bigint, p_chips bigint)
+returns jsonb language plpgsql stable set search_path = '' as $$
+declare
+  wk text := date_trunc('week', private.mg_today()::timestamp)::date::text;
+  m  numeric := round(p_units::numeric / 10, 1);
+begin
+  if s ->> 'week' is distinct from wk then
+    s := s || jsonb_build_object('week', wk, 'week_win', 0, 'week_mult', 0, 'week_chips', 0);
+  end if;
+  return s || jsonb_build_object(
+    'spins',        coalesce((s ->> 'spins')::bigint, 0) + (p_kind = 'base')::int,
+    'free_spins',   coalesce((s ->> 'free_spins')::bigint, 0) + (p_kind = 'free')::int,
+    'bonuses',      coalesce((s ->> 'bonuses')::bigint, 0) + (p_kind = 'bonus')::int,
+    'jackpots',     coalesce((s ->> 'jackpots')::bigint, 0) + (p_jackpot > 0)::int,
+    'wagered',      coalesce((s ->> 'wagered')::bigint, 0) + p_cost,
+    'won',          coalesce((s ->> 'won')::bigint, 0) + p_win,
+    'biggest_win',  greatest(coalesce((s ->> 'biggest_win')::bigint, 0), p_win),
+    'biggest_mult', greatest(coalesce((s ->> 'biggest_mult')::numeric, 0), m),
+    'biggest_free', greatest(coalesce((s ->> 'biggest_free')::bigint, 0), p_free_win),
+    'max_chips',    greatest(coalesce((s ->> 'max_chips')::bigint, 0), p_chips),
+    'week_win',     greatest((s ->> 'week_win')::bigint, p_win),
+    'week_mult',    greatest((s ->> 'week_mult')::numeric, m),
+    'week_chips',   greatest((s ->> 'week_chips')::bigint, p_chips));
+end $$;
+
+-- Bazen in zadnji zadetek (z javnimi polji profila).
+create or replace function private.kazino_jackpot()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'not_authenticated'; end if;
+  return jsonb_build_object(
+    'pool', (select j.pool_c / 100 from public.kazino_jackpot j where j.id = 1),
+    'last', (select jsonb_build_object('id', w.id, 'user_id', w.user_id, 'amount', w.amount, 'bet', w.bet, 'machine', w.machine, 'created_at', w.created_at,
+                      'nickname', p.nickname, 'avatar', p.avatar, 'equipped', p.equipped)
+               from public.kazino_jackpot_wins w join public.profiles p on p.id = w.user_id
+              order by w.created_at desc, w.id desc limit 1));
+end $$;
+
+-- Lestvica: samo javna polja (profil in sedem števil), brez dnevnika in vložkov.
+create or replace function private.kazino_leaderboard()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  wk text := date_trunc('week', private.mg_today()::timestamp)::date::text;
+begin
+  if auth.uid() is null then raise exception 'not_authenticated'; end if;
+  return (select coalesce(jsonb_agg(to_jsonb(r) order by r.chips desc, r.user_id), '[]'::jsonb) from (
+    select k.user_id, p.nickname, p.avatar, p.equipped, k.chips,
+           coalesce((k.stats ->> 'biggest_win')::bigint, 0) as win, coalesce((k.stats ->> 'biggest_mult')::numeric, 0) as mult,
+           greatest(coalesce((k.stats ->> 'max_chips')::bigint, 0), k.chips) as max_chips,
+           case when k.stats ->> 'week' = wk then (k.stats ->> 'week_win')::bigint else 0 end as week_win,
+           case when k.stats ->> 'week' = wk then (k.stats ->> 'week_mult')::numeric else 0 end as week_mult,
+           case when k.stats ->> 'week' = wk then (k.stats ->> 'week_chips')::bigint else 0 end as week_chips
+      from public.kazino_wallets k join public.profiles p on p.id = k.user_id
+     where coalesce((k.stats ->> 'spins')::bigint, 0) > 0
+     order by k.chips desc limit 200) r);
+end $$;
+
 -- ---------------------------------------------------------------------
 --  RPC: kazino_state (stanje žetonov, dnevni dvig, statistika, funkcije v teku)
 -- ---------------------------------------------------------------------
@@ -368,16 +521,16 @@ begin
   add := private.kazino_refill(uid);
   select * into w from public.kazino_wallets k where k.user_id = uid;
   return jsonb_build_object(
-    'chips', w.chips, 'refill', add, 'stats', w.stats,
+    'chips', w.chips, 'refill', add, 'stats', w.stats, 'jackpot', private.kazino_jackpot(),
     'machines', (select coalesce(jsonb_object_agg(m.id, (m.config ->> 'v')::int), '{}'::jsonb)
                    from public.kazino_machines m where m.active),
-    'states', (select coalesce(jsonb_object_agg(s.machine, s.state), '{}'::jsonb)
+    'states', (select coalesce(jsonb_object_agg(s.machine, private.kazino_public_state(s.state)), '{}'::jsonb)
                  from public.kazino_machine_state s where s.user_id = uid and s.state <> '{}'::jsonb));
 end $$;
 
 -- ---------------------------------------------------------------------
 --  RPC: kazino_spin (en vrtljaj; vse v eni transakciji pod zaklepom denarnice)
---  napake: not_authenticated · no_profile · unknown_machine · bad_bet · not_enough_chips · too_fast · daily_limit
+--  napake: not_authenticated · no_profile · unknown_machine · bad_bet · not_enough_chips · too_fast · daily_limit · bonus_pending
 --  Omejitvi: 5 vrtljajev na sekundo, 5000 na dan. Brezplačni vrtljaji: vložek je zaklenjen v stanju.
 -- ---------------------------------------------------------------------
 create or replace function private.kazino_spin(p_machine text, p_bet int)
@@ -398,7 +551,9 @@ declare
   win   bigint;
   fwin  bigint := 0;
   b     bytea;
-  nstats jsonb;
+  jf    jsonb;
+  jpool bigint;
+  jp    bigint := 0;
 begin
   if uid is null then raise exception 'not_authenticated'; end if;
   select m.config into cfg from public.kazino_machines m where m.id = p_machine and m.active;
@@ -421,6 +576,7 @@ begin
   -- vložek
   select s.state into st from public.kazino_machine_state s where s.user_id = uid and s.machine = p_machine;
   st := coalesce(st, '{}'::jsonb);
+  if st ? 'pickBonus' then raise exception 'bonus_pending'; end if;
   free := st ? 'freeSpins';
   if free then
     bet := (st ->> 'bet')::int;
@@ -440,30 +596,98 @@ begin
   win := (res ->> 'units')::bigint * bet / 10;
   nst := res -> 'state';
   if nst - 'bet' = '{}'::jsonb then nst := '{}'::jsonb; end if;   -- nobena funkcija ni v teku
-  res := jsonb_set(res, '{state}', nst);
+  if nst ? 'pickBonus' then nst := jsonb_set(nst, '{pickBonus,seed}', to_jsonb(seed)); end if;   -- za dnevnik
+  res := jsonb_set(res, '{state}', private.kazino_public_state(nst));
   select coalesce(max((e ->> 'won')::bigint), 0) * bet / 10 into fwin
     from jsonb_array_elements(res -> 'events') e where e ->> 'type' = 'freeEnd';
 
   insert into public.kazino_machine_state (user_id, machine, state) values (uid, p_machine, nst)
   on conflict (user_id, machine) do update set state = excluded.state, updated_at = now();
 
-  nstats := w.stats || jsonb_build_object(
-    'spins',        coalesce((w.stats ->> 'spins')::bigint, 0) + case when free then 0 else 1 end,
-    'free_spins',   coalesce((w.stats ->> 'free_spins')::bigint, 0) + case when free then 1 else 0 end,
-    'wagered',      coalesce((w.stats ->> 'wagered')::bigint, 0) + cost,
-    'won',          coalesce((w.stats ->> 'won')::bigint, 0) + win,
-    'biggest_win',  greatest(coalesce((w.stats ->> 'biggest_win')::bigint, 0), win),
-    'biggest_mult', greatest(coalesce((w.stats ->> 'biggest_mult')::numeric, 0), round((res ->> 'units')::numeric / 10, 1)),
-    'biggest_free', greatest(coalesce((w.stats ->> 'biggest_free')::bigint, 0), fwin));
+  -- skupni jackpot: bazen zaklenemo v isti transakciji, zato ga dva zadetka hkrati ne izplačata dvakrat
+  select x.f into jf from jsonb_array_elements(cfg -> 'features') x(f) where x.f ->> 'type' = 'jackpot';
+  if cost > 0 and jf is not null then
+    select j.pool_c + cost::bigint * (jf ->> 'rate')::int into jpool from public.kazino_jackpot j where j.id = 1 for update;
+    if (res -> 'events') @> '[{"type":"jackpot"}]'::jsonb then
+      jp := jpool / 100;
+      jpool := (jf ->> 'start')::bigint * 100 + jpool % 100;
+      insert into public.kazino_jackpot_wins (user_id, machine, bet, amount) values (uid, p_machine, bet, jp);
+      win := win + jp;
+    end if;
+    update public.kazino_jackpot j set pool_c = jpool, updated_at = now() where j.id = 1;
+  end if;
+
   update public.kazino_wallets k
-     set chips = k.chips - cost + win, stats = nstats, sec_at = w.sec_at, sec_n = w.sec_n,
-         day_at = w.day_at, day_n = w.day_n, updated_at = now()
+     set chips = k.chips - cost + win, sec_at = w.sec_at, sec_n = w.sec_n, day_at = w.day_at, day_n = w.day_n, updated_at = now(),
+         stats = private.kazino_stats(w.stats, case when free then 'free' else 'base' end, cost, win, (res ->> 'units')::bigint, fwin, jp, k.chips - cost + win)
    where k.user_id = uid returning * into w;
   insert into public.kazino_log (user_id, machine, seed, v, mode, bet, win, chips)
     values (uid, p_machine, seed, (cfg ->> 'v')::int, res ->> 'mode', bet, win, w.chips);
 
-  return res || jsonb_build_object('seed', seed, 'v', cfg -> 'v', 'bet', bet, 'cost', cost, 'win', win,
-    'chips', w.chips, 'refill', add, 'stats', w.stats);
+  return res || jsonb_build_object('seed', seed, 'v', cfg -> 'v', 'bet', bet, 'cost', cost, 'win', win, 'jackpot', jp,
+    'pool', jpool / 100, 'chips', w.chips, 'refill', add, 'stats', w.stats);
+end $$;
+
+-- ---------------------------------------------------------------------
+--  RPC: kazino_bonus_reveal (razkrij kamen; features.js: revealStone). Ob zadnji izbiri izplača.
+--  Vrstni red nagrad je določen ob sprožitvi: k-ta izbira razkrije k-to nagrado, kamen je kozmetičen.
+--  napake: not_authenticated · no_profile · unknown_machine · no_bonus · bad_pick
+-- ---------------------------------------------------------------------
+create or replace function private.kazino_bonus_reveal(p_machine text, p_pick int)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid   uuid := auth.uid();
+  add   bigint;
+  w     public.kazino_wallets;
+  st    jsonb;
+  pb    jsonb;
+  total int;
+  k     int;
+  u     int;
+  lft   int;
+  won   bigint;
+  bet   int;
+  win   bigint := 0;
+  done  boolean;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  perform 1 from public.kazino_machines m where m.id = p_machine and m.active;
+  if not found then raise exception 'unknown_machine'; end if;
+  add := private.kazino_refill(uid);                          -- zaklene vrstico denarnice
+  select * into w from public.kazino_wallets x where x.user_id = uid for update;
+  select s.state into st from public.kazino_machine_state s where s.user_id = uid and s.machine = p_machine;
+  pb := st -> 'pickBonus';
+  if pb is null then raise exception 'no_bonus'; end if;
+  total := jsonb_array_length(pb -> 'order');
+  if p_pick is null or p_pick < 0 or p_pick >= total or (pb -> 'picks') @> to_jsonb(p_pick) then raise exception 'bad_pick'; end if;
+  k    := jsonb_array_length(pb -> 'picks');
+  u    := (pb -> 'order' ->> k)::int;
+  lft  := (pb ->> 'left')::int + case when u = 0 then 1 else -1 end;
+  won  := (pb ->> 'won')::bigint + u;
+  bet  := (st ->> 'bet')::int;
+  done := lft <= 0;
+  pb   := pb || jsonb_build_object('picks', (pb -> 'picks') || to_jsonb(p_pick), 'left', lft, 'won', won);
+  st   := jsonb_set(st, '{pickBonus}', pb);
+  if done then
+    win := won * bet / 10;
+    st := st - 'pickBonus';
+    if st - 'bet' = '{}'::jsonb then st := '{}'::jsonb; end if;
+    update public.kazino_wallets x
+       set chips = x.chips + win, stats = private.kazino_stats(x.stats, 'bonus', 0, win, won, 0, 0, x.chips + win), updated_at = now()
+     where x.user_id = uid returning * into w;
+    insert into public.kazino_log (user_id, machine, seed, v, mode, bet, win, chips)
+      select uid, p_machine, (pb ->> 'seed')::bigint, (m.config ->> 'v')::int, 'bonus', bet, win, w.chips
+        from public.kazino_machines m where m.id = p_machine;
+  end if;
+  update public.kazino_machine_state s set state = st, updated_at = now() where s.user_id = uid and s.machine = p_machine;
+
+  return jsonb_build_object('pick', p_pick, 'units', u, 'left', lft, 'won', won, 'bet', bet, 'done', done, 'win', win,
+    'best', u = (select max(x::int) from jsonb_array_elements_text(pb -> 'order') x),
+    'rest', case when done then (
+      select jsonb_agg(jsonb_build_object('i', f.i, 'units', pb -> 'order' -> (k + f.o::int)) order by f.o)
+        from (select g.i, row_number() over (order by g.i) as o
+                from generate_series(0, total - 1) g(i) where not (pb -> 'picks') @> to_jsonb(g.i)) f) end,
+    'state', private.kazino_public_state(st), 'chips', w.chips, 'refill', add, 'stats', w.stats);
 end $$;
 
 -- ---------------------------------------------------------------------
@@ -479,6 +703,16 @@ revoke all on function private.kazino_hook(text, jsonb, jsonb) from public, anon
 revoke all on function private.kazino_lines(jsonb, jsonb) from public, anon, authenticated;
 revoke all on function private.kazino_eval(jsonb, bigint, jsonb) from public, anon, authenticated;
 revoke all on function private.kazino_refill(uuid) from public, anon, authenticated;
+revoke all on function private.kazino_f_pickbonus(text, jsonb, jsonb, jsonb) from public, anon, authenticated;
+revoke all on function private.kazino_f_jackpot(text, jsonb, jsonb, jsonb) from public, anon, authenticated;
+revoke all on function private.kazino_public_state(jsonb) from public, anon, authenticated;
+revoke all on function private.kazino_stats(jsonb, text, bigint, bigint, bigint, bigint, bigint, bigint) from public, anon, authenticated;
+revoke all on function private.kazino_jackpot() from public, anon;
+revoke all on function private.kazino_leaderboard() from public, anon;
+revoke all on function private.kazino_bonus_reveal(text, int) from public, anon;
+grant execute on function private.kazino_jackpot() to authenticated;
+grant execute on function private.kazino_leaderboard() to authenticated;
+grant execute on function private.kazino_bonus_reveal(text, int) to authenticated;
 revoke all on function private.kazino_state() from public, anon;
 revoke all on function private.kazino_spin(text, int) from public, anon;
 grant execute on function private.kazino_state() to authenticated;
@@ -498,6 +732,27 @@ $$;
 revoke all on function public.kazino_spin(text, int) from public, anon;
 grant execute on function public.kazino_spin(text, int) to authenticated;
 
+create or replace function public.kazino_bonus_reveal(p_machine text, p_pick int)
+returns jsonb language sql security invoker set search_path = '' as $$
+  select private.kazino_bonus_reveal(p_machine, p_pick);
+$$;
+revoke all on function public.kazino_bonus_reveal(text, int) from public, anon;
+grant execute on function public.kazino_bonus_reveal(text, int) to authenticated;
+
+create or replace function public.kazino_jackpot()
+returns jsonb language sql security invoker set search_path = '' as $$
+  select private.kazino_jackpot();
+$$;
+revoke all on function public.kazino_jackpot() from public, anon;
+grant execute on function public.kazino_jackpot() to authenticated;
+
+create or replace function public.kazino_leaderboard()
+returns jsonb language sql security invoker set search_path = '' as $$
+  select private.kazino_leaderboard();
+$$;
+revoke all on function public.kazino_leaderboard() from public, anon;
+grant execute on function public.kazino_leaderboard() to authenticated;
+
 -- ---------------------------------------------------------------------
 --  Dnevnik vrtljajev hranimo 7 dni (pg_cron; brez njega ročno: select private.kazino_cleanup();)
 -- ---------------------------------------------------------------------
@@ -515,7 +770,7 @@ end $$;
 
 -- KAZINO_MACHINES:BEGIN (ustvari: node tools/kazino-sql.mjs --write)
 insert into public.kazino_machines (id, config, active) values
-  ('zlatorog', '{"id":"zlatorog","v":1,"cols":5,"rows":3,"bets":[10,20,50,100,200,500],"symbols":["planika","srce","potica","klobasa","kozolec","triglav","zlatnik","zlatorog","rog","skrinja"],"wild":7,"scatter":8,"lines":[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,0,0],[2,2,1,2,2],[1,0,0,0,1],[1,2,2,2,1],[1,0,1,0,1],[1,2,1,2,1],[0,1,0,1,0],[2,1,2,1,2],[0,1,1,1,0],[2,1,1,1,2],[1,1,0,1,1],[1,1,2,1,1],[0,0,1,2,2],[2,2,1,0,0],[0,2,0,2,0]],"pays":[[0,0,0,4,8,24],[0,0,0,4,8,24],[0,0,0,4,10,30],[0,0,0,4,10,30],[0,0,0,6,20,70],[0,0,0,8,30,120],[0,0,0,16,54,250],[],[],[]],"strips":{"base":[[4,8,0,1,3,1,6,4,0,1,3,1,0,2,0,4,5,0,6,2,0,4,0,1,4,1,0,1,5,0,1,0,1],[3,7,6,2,3,2,3,5,2,3,2,3,1,4,6,0,2,6,8,3,2,5,2,1,2,3,5,3,2,3,2,3,2],[0,7,1,0,5,0,5,0,1,4,1,4,0,6,1,0,6,1,8,2,4,5,1,0,1,4,3,4,5,4,6,3,2],[0,7,5,3,4,2,3,4,5,2,6,0,1,2,4,5,2,1,8,0,1,0,3,6,3,2,3,1,2,4,0,6,1],[2,8,4,0,6,1,3,0,1,5,3,0,1,4,0,2,5,3,1,0,2,5,6,5,0,2,1,3,2,3,4,6,4]],"free":[[0,8,2,1,3,2,3,6,0,5,6,1,2,0,4,3,0,4,2,0,5,1,0,2,1,0,4,6,1,3,2,1,0,6,0,1,4,0,1,0,5,2,1,3,5,2,0,4,1,2,5,4,1,3,0,3,1,4,3,4,2,0,3,2,3,1],[3,7,1,0,3,1,2,3,5,0,6,4,3,0,4,3,4,3,2,0,4,1,2,1,4,3,2,0,3,4,1,5,2,3,2,4,2,5,4,5,6,2,6,4,0,2,3,0,2,4,2,5,2,0,1,4,0,1,8,2,0,5,2,1,2,0,2,6,5,6,0,2,0,6,5,1,4,0,3,5,0,1,3,4,1,3,0,5,6,5,4,0,3,1,3,2,0,1,3,1,4,1,5,6,3,4,1,0,1,4,1,2,1],[5,7,1,4,3,0,1,2,0,1,4,2,3,0,3,2,4,5,0,3,2,0,1,4,2,6,1,2,4,1,0,1,4,1,2,5,1,0,3,4,0,3,5,4,5,2,1,4,0,3,4,1,4,5,2,3,0,1,5,4,1,5,4,1,2,6,0,4,2,3,4,2,0,2,1,4,0,4,5,1,0,5,0,2,6,0,8,2,0,3,0,2,3,4,1,0,4,6,2,6,0,5,2,4,6,4,0,1,0,3,1,3,5,3,5,2,6,3,5,0,3,0,2,0,1,3,0,1,2,3,6,3,5,6,1,3,2,3,2,6,4,1,2,4,3,1,2,6,0,3,0,1,5,6,2,1,3,2,3,1,0,1,3,2,1,2,3,1,2,0],[0,7,2,5,2,0,1,0,1,4,2,1,3,0,4,0,5,1,3,2,3,1,3,2,5,2,6,2,1,4,1,2,3,1,4,2,3,4,6,4,1,5,3,6,1,0,1,2,0,3,2,0,5,2,4,0,1,2,8,1,2,0,3,2,0,4,1,6,0,1,2,5,3,4,3,5,3,6,4,0,3,6,3,4,1,0,5,0,4,0,2,4,3,0,5,1,6,4,0,1,6,4,5,4,5,2,3,5,3,2,0,1,4],[4,8,0,1,4,5,1,0,1,0,1,0,3,0,1,2,3,4,2,0,3,4,0,3,4,5,2,6,2,1,0,3,0,2,0,5,0,3,1,6,1,5,1,5,2,0,2,4,1,6,2,3,1,3,2,4,0,1,4,1,3,6,2,0,2,3]]},"features":[{"type":"freeSpins","min":3,"awards":[0,0,0,10,15,20],"pays":[0,0,0,20,100,500],"retrigger":5,"step":1,"maxMult":10,"maxWin":50000},{"type":"stickyWilds"},{"type":"expandingWild","reels":[1,2,3]}]}'::jsonb, true)
+  ('zlatorog', '{"id":"zlatorog","v":2,"cols":5,"rows":3,"bets":[10,20,50,100,200,500],"symbols":["planika","srce","potica","klobasa","kozolec","triglav","zlatnik","zlatorog","rog","skrinja"],"wild":7,"scatter":8,"bonus":9,"lines":[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,0,0],[2,2,1,2,2],[1,0,0,0,1],[1,2,2,2,1],[1,0,1,0,1],[1,2,1,2,1],[0,1,0,1,0],[2,1,2,1,2],[0,1,1,1,0],[2,1,1,1,2],[1,1,0,1,1],[1,1,2,1,1],[0,0,1,2,2],[2,2,1,0,0],[0,2,0,2,0]],"pays":[[0,0,0,4,8,24],[0,0,0,4,8,24],[0,0,0,4,10,30],[0,0,0,4,10,30],[0,0,0,6,20,70],[0,0,0,8,30,120],[0,0,0,16,54,250],[],[],[]],"strips":{"base":[[4,8,0,1,3,1,6,4,0,1,3,1,9,0,2,0,4,5,0,6,2,0,4,0,1,9,4,1,0,1,5,0,1,0,1],[3,7,6,2,3,2,3,5,2,3,3,1,4,0,2,6,8,3,2,5,2,1,2,3,5,3,2,3,3,2],[0,7,1,0,5,0,5,9,0,1,4,1,4,0,6,1,0,6,1,8,2,4,5,1,0,1,4,3,4,9,5,4,6,3,2],[0,7,5,3,4,2,3,4,2,6,0,1,2,5,2,1,8,0,1,0,3,6,3,2,3,1,2,4,6,1],[2,8,4,0,6,1,3,0,1,5,3,0,9,1,4,0,2,5,3,1,0,2,5,6,5,9,0,2,1,3,2,3,4,6,4]],"free":[[0,8,2,1,3,2,3,6,0,5,6,1,2,0,4,3,0,4,2,0,5,1,0,2,1,0,4,6,1,3,2,1,0,6,0,1,4,0,1,0,5,2,1,3,5,2,0,4,1,2,5,4,1,3,0,3,1,4,3,4,2,0,3,2,3,1],[3,7,1,0,3,1,2,3,5,0,6,4,3,0,4,3,4,3,2,0,4,1,2,1,4,3,2,0,3,4,1,5,2,3,2,4,2,5,4,5,6,2,6,4,0,2,3,0,2,4,2,5,2,0,1,4,0,1,8,2,0,5,2,1,2,0,2,6,5,6,0,2,0,6,5,1,4,0,3,5,0,1,3,4,1,3,0,5,6,5,4,0,3,1,3,2,0,1,3,1,4,1,5,6,3,4,1,0,1,4,1,2,1],[5,7,1,4,3,0,1,2,0,1,4,2,3,0,3,2,4,5,0,3,2,0,1,4,2,6,1,2,4,1,0,1,4,1,2,5,1,0,3,4,0,3,5,4,5,2,1,4,0,3,4,1,4,5,2,3,0,1,5,4,1,5,4,1,2,6,0,4,2,3,4,2,0,2,1,4,0,4,5,1,0,5,0,2,6,0,8,2,0,3,0,2,3,4,1,0,4,6,2,6,0,5,2,4,6,4,0,1,0,3,1,3,5,3,5,2,6,3,5,0,3,0,2,0,1,3,0,1,2,3,6,3,5,6,1,3,2,3,2,6,4,1,2,4,3,1,2,6,0,3,0,1,5,6,2,1,3,2,3,1,0,1,3,2,1,2,3,1,2,0],[0,7,2,5,2,0,1,0,1,4,2,1,3,0,4,0,5,1,3,2,3,1,3,2,5,2,6,2,1,4,1,2,3,1,4,2,3,4,6,4,1,5,3,6,1,0,1,2,0,3,2,0,5,2,4,0,1,2,8,1,2,0,3,2,0,4,1,6,0,1,2,5,3,4,3,5,3,6,4,0,3,6,3,4,1,0,5,0,4,0,2,4,3,0,5,1,6,4,0,1,6,4,5,4,5,2,3,5,3,2,0,1,4],[4,8,0,1,4,5,1,0,1,0,1,0,3,0,1,2,3,4,2,0,3,4,0,3,4,5,2,6,2,1,0,3,0,2,0,5,0,3,1,6,1,5,1,5,2,0,2,4,1,6,2,3,1,3,2,4,0,1,4,1,3,6,2,0,2,3]]},"features":[{"type":"freeSpins","min":3,"awards":[0,0,0,10,15,20],"pays":[0,0,0,20,100,500],"retrigger":5,"step":1,"maxMult":10,"maxWin":50000},{"type":"stickyWilds"},{"type":"expandingWild","reels":[1,2,3]},{"type":"pickBonus","reels":[0,2,4],"picks":3,"stones":[5,5,5,5,5,5,10,10,15,15,100,0]},{"type":"jackpot","rate":1,"start":10000,"perChip":429}]}'::jsonb, true)
 on conflict (id) do update set config = excluded.config, active = excluded.active;
 update public.kazino_machines set active = false where id not in ('zlatorog');
 -- KAZINO_MACHINES:END

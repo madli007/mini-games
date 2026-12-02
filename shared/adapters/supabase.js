@@ -14,7 +14,7 @@ const KNOWN = ['not_today', 'room_not_found', 'room_started', 'room_full', 'vers
   'not_enough_coins', 'not_owned', 'not_free', 'locked', 'owned', 'unavailable', 'claimed', 'expired',
   'impossible_time', 'ghost_too_big', 'unknown_level', 'invalid_level', 'level_too_big', 'too_many_levels',
   'cup_closed', 'cup_already', 'cup_no_r1', 'cup_cut', 'cup_too_big', 'cup_impossible', 'cup_unknown',
-  'not_enough_chips', 'too_fast', 'daily_limit', 'bad_bet', 'unknown_machine',
+  'not_enough_chips', 'too_fast', 'daily_limit', 'bad_bet', 'unknown_machine', 'bonus_pending', 'no_bonus', 'bad_pick',
   'invalid'];   // 'invalid' zadnji: daljša imena (invalid_level) imajo prednost
 const MESSAGES = {
   not_today: 'To okence danes ni odprto.',
@@ -49,6 +49,9 @@ const MESSAGES = {
   daily_limit: 'Dosežena je dnevna meja vrtljajev (5000). Vrni se jutri.',
   bad_bet: 'Vložek ni veljaven.',
   unknown_machine: 'Ta avtomat ne obstaja.',
+  bonus_pending: 'Najprej dokončaj bonus.',
+  no_bonus: 'Bonus ni v teku.',
+  bad_pick: 'Ta kamen je že odprt ali ne obstaja.',
 };
 
 /** Vrstica objavljene proge (profil avtorja splošči kot pri ghostih). */
@@ -353,6 +356,26 @@ export class SupabaseBackend {
 
   async kazinoSpin({ machine, bet }) {
     return check(await this.client.rpc('kazino_spin', { p_machine: machine, p_bet: bet }));
+  }
+
+  async kazinoBonusReveal({ machine, pick }) {
+    return check(await this.client.rpc('kazino_bonus_reveal', { p_machine: machine, p_pick: pick }));
+  }
+
+  async kazinoJackpot() {
+    return check(await this.client.rpc('kazino_jackpot'));
+  }
+
+  async kazinoLeaderboard() {
+    return check(await this.client.rpc('kazino_leaderboard'));
+  }
+
+  /** Nov zadetek jackpota: vrstico zapiše le strežnik, zato sporočila ni mogoče ponarediti. */
+  onKazinoJackpot(cb) {
+    const ch = this.client.channel('kazino-' + Math.random().toString(36).slice(2))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'kazino_jackpot_wins' }, () => cb())
+      .subscribe();
+    return () => this.client.removeChannel(ch);
   }
 
   /* ------------------------------- pokal --------------------------------- */

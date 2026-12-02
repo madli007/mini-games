@@ -521,6 +521,10 @@ export class LocalBackend {
 
   async kazinoState() { throw codedError('online_only', 'Kazino deluje samo s povezavo.'); }
   async kazinoSpin() { throw codedError('online_only', 'Kazino deluje samo s povezavo.'); }
+  async kazinoBonusReveal() { throw codedError('online_only', 'Kazino deluje samo s povezavo.'); }
+  async kazinoJackpot() { throw codedError('online_only', 'Kazino deluje samo s povezavo.'); }
+  async kazinoLeaderboard() { throw codedError('online_only', 'Kazino deluje samo s povezavo.'); }
+  onKazinoJackpot() { return () => {}; }
 
   /* --------------------------- shranjen napredek --------------------------- */
 

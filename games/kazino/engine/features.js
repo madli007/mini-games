@@ -93,4 +93,39 @@ const freeSpins = {
   },
 };
 
-export const FEATURES = { freeSpins, stickyWilds, expandingWild };
+/** Bonus z izbiro: skrinja na vsakem od kolutov feat.reels (samo osnovna igra) → čakajoč bonus. */
+const pickBonus = {
+  afterSpin(ctx, feat) {
+    if (ctx.mode !== 'base') return;
+    const cells = cellsOf(ctx, ctx.cfg.bonus);
+    if (!feat.reels.every(c => ctx.grid[c].includes(ctx.cfg.bonus))) return;
+    // vsi kamni so premešani že zdaj: k-ta izbira razkrije k-to nagrado (izbira kamna je kozmetična)
+    const order = feat.stones.slice();
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = ctx.rng.int(i + 1);
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    ctx.state.pickBonus = { order, picks: [], left: feat.picks, won: 0 };
+    ctx.events.push({ type: 'bonusStart', cells, picks: feat.picks });
+  },
+};
+
+/** Skupni jackpot: verjetnost je sorazmerna z vložkom (ctx.state.bet); znesek izplača strežnik iz bazena. */
+const jackpot = {
+  afterSpin(ctx, feat) {
+    if (ctx.mode !== 'base') return;
+    if (ctx.rng() < (ctx.state.bet || 0) * feat.perChip) ctx.events.push({ type: 'jackpot' });
+  },
+};
+
+/**
+ * Razkrij en kamen (dvojnik v SQL: private.kazino_bonus_reveal). Nagrada 0 = kamen »+ dodatna izbira«
+ * (ne porabi izbire in doda še eno). Vrne novo stanje; ob neveljavni izbiri null.
+ */
+export function revealStone(pb, pick) {
+  if (!Number.isInteger(pick) || pick < 0 || pick >= pb.order.length || pb.picks.includes(pick) || pb.left <= 0) return null;
+  const value = pb.order[pb.picks.length];
+  return { ...pb, picks: [...pb.picks, pick], left: pb.left + (value ? -1 : 1), won: pb.won + value };
+}
+
+export const FEATURES = { freeSpins, stickyWilds, expandingWild, pickBonus, jackpot };

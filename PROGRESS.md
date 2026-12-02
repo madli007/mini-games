@@ -2176,3 +2176,29 @@ Povratna informacija: lestvica kaže le en rezultat, pravila in legenda se slabo
 - **Igranje v brskalniku s pravim profilom na Supabaseu** (dnevni dvig, vrtljaji in osvežitev strani sredi brezplačnih): v podoknu ni profila,
   novega na produkciji nisem ustvaril brez dovoljenja.
 - Zvok na sluh, `prefers-reduced-motion`, pravi telefon, avtomati z drugo velikostjo mreže v izrisu (motor preverjen s 6×5).
+
+# Kazino: bonus, jackpot, lestvica (prompt 47, 2. 12. 2026)
+
+## Narejeno
+- [x] Vtičnika `pickBonus` in `jackpot` (JS + plpgsql), `revealStone`; avtomat v2; migraciji `kazino_bonus_jackpot` in `kazino_zlatorog_v2` pognani
+- [x] Tabeli `kazino_jackpot`, `kazino_jackpot_wins` (realtime); RPC `kazino_bonus_reveal`, `kazino_jackpot`, `kazino_leaderboard`; tedenska statistika
+- [x] Vmesnik: zaslon bonusa, števec bazena, zadnji jackpot, obvestilo, lestvica, 5 novih dosežkov, 2 nalogi, zvoka `pick` in `jackpot` (Kenney)
+- [x] Testi 342/342, golden 205 primerov (md5 JS = SQL), simulacija
+
+## Dnevnik
+- **RTP 95,4 %** (40 mio.): linije 54,5, rogovi 1,6, brezplačni 35,5, bonus 2,7, jackpot 1,1. Bonus 1/199.
+- Skrinje so podaljšale trakove 1, 3 in 5 na 35. Razlika je nadomeščena s krajšima trakovoma 2 in 4 (30), tako da je wild tam pogostejši.
+- Bonusa v brezplačnih vrtljajih ni. Kamen z dodatno izbiro ne porabi izbire (skupaj 4 nagrade).
+- Obvestilo: `postgres_changes` na tabeli zmagovalcev (ne na bazenu, ki se spremeni ob vsakem vrtljaju).
+
+## Preverjeno
+- Golden md5 na Supabaseu; pravice (klient na tabelah le SELECT, notranje funkcije zaprte, anon nič); `kazino_stats` in `kazino_public_state` z branjem.
+- Brez profila iz brskalnika: `kazino_bonus_reveal` → `no_profile`, `update` / `insert` na `kazino_jackpot` / `_wins` → 42501, `kazino_jackpot` in
+  `kazino_leaderboard` delujeta, naročnina realtime potrjena.
+- Vmesnik 375×812 in namizje z nadomestnim strežnikom: bonus do konca, osvežitev sredi bonusa, izpad povezave, jackpot, obvestilo, lestvica, pravila.
+- `?offline=1`, dashboard. Advisors: nič novega razen »unused index« in znanega »Anonymous Access Policies«.
+
+## Ni bilo preverjeno
+- **Na pravem strežniku z igralcem:** `kazino_spin` v2 in `kazino_bonus_reveal` (izplačilo, dvojno razkritje, vrtljaj med bonusom), izplačilo jackpota,
+  dva hkratna zadetka, dva igralca, prihod obvestila. Profila v podoknu ni; preizkus v razveljavljeni transakciji na produkciji je zavrnil varnostni sistem.
+- Zvok na sluh, pravi telefon.

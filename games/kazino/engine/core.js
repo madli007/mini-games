@@ -96,6 +96,9 @@ export function evalSpin(cfg, seed, state = {}) {
 /** Ali je v teku funkcija, v kateri se vložek ne plača? */
 export const isFree = state => !!state?.freeSpins;
 
+/** Bonus, ki čaka na izbiro (dokler čaka, vrtljaj ni mogoč). */
+export const pendingBonus = state => state?.pickBonus || null;
+
 /** Stopnja velikega dobitka po množitelju vložka. */
 export function winTier(mult) {
   return mult >= 100 ? { id: 'epic', name: 'Epski dobitek' }
@@ -111,10 +114,10 @@ export function validateConfig(cfg) {
     if (strips.length !== cfg.cols) err.push(`strips.${name}: napačno število kolutov`);
     strips.forEach((s, c) => {
       if (s.some(x => !(x >= 0 && x < nsym))) err.push(`strips.${name}[${c}]: neznan simbol`);
-      // v enem oknu naj bo največ en poseben simbol (wild ali scatter): razširitev nikoli ne prekrije scatterja
+      // v enem oknu naj bo največ en poseben simbol (wild, scatter ali bonus): razširitev nikoli ne prekrije scatterja
       for (let i = 0; i < s.length; i++) {
         let k = 0;
-        for (let r = 0; r < cfg.rows; r++) { const x = s[(i + r) % s.length]; if (x === cfg.wild || x === cfg.scatter) k++; }
+        for (let r = 0; r < cfg.rows; r++) { const x = s[(i + r) % s.length]; if (x === cfg.wild || x === cfg.scatter || x === cfg.bonus) k++; }
         if (k > 1) { err.push(`strips.${name}[${c}]: posebna simbola preblizu pri ${i}`); break; }
       }
     });
@@ -124,5 +127,10 @@ export function validateConfig(cfg) {
   if (cfg.pays.length !== nsym) err.push('pays: napačna dolžina');
   if (cfg.bets.some(b => b % 10 || b <= 0)) err.push('vložek ni večkratnik 10');
   for (const f of cfg.features) if (!FEATURES[f.type]) err.push('neznana funkcija ' + f.type);
+  for (const f of cfg.features) if (f.type === 'pickBonus') {
+    if (f.stones.filter(x => !x).length > 1) err.push('pickBonus: največ en kamen z dodatno izbiro');
+    if (f.stones.length < f.picks + 2) err.push('pickBonus: premalo kamnov');
+    f.reels.forEach(c => { if (!cfg.strips.base[c].includes(cfg.bonus)) err.push('pickBonus: na kolutu ' + c + ' ni skrinje'); });
+  }
   return err;
 }

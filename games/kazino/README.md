@@ -5,23 +5,24 @@ Avtomati za **žetone 🎰** (ločena valuta, brez pravega denarja). Izid vedno 
 - Dnevni dvig: ob prvem obisku dneva (ljubljanski čas) se stanje dvigne na 1.000, če je nižje.
 - **Žetoni → kovanci ne obstaja in ne sme obstajati**, niti posredno.
 - **Brez offline načina:** z `?offline=1` ali brez strežnika se pokaže »Kazino deluje samo s povezavo«.
-- XP: 5 na 25 plačanih vrtljajev (takrat tudi en `reportGame`), 25 na brezplačne vrtljaje. Dosežka `prvi-vrtljaj`, `brezplacni`.
+- XP: 5 na 25 plačanih vrtljajev (takrat tudi en `reportGame`), 25 na brezplačne vrtljaje in 25 na bonus.
 
 ## Datoteke
 
 | Pot | Vsebina |
 |---|---|
 | `engine/core.js` | čista logika: PRNG, žreb mreže, linije, `evalSpin`, `validateConfig` |
-| `engine/features.js` | funkcije kot vtičniki: `freeSpins`, `stickyWilds`, `expandingWild` |
+| `engine/features.js` | funkcije kot vtičniki: `freeSpins`, `stickyWilds`, `expandingWild`, `pickBonus`, `jackpot` |
 | `machines/<id>.js`, `machines/index.js` | konfiguracije avtomatov (en vir resnice) |
 | `render/reels.js`, `render/themes.js` | izris kolutov (poljubna velikost mreže), grafika simbolov |
+| `render/bonus.js` | zaslon bonusa z izbiro |
 | `sound.js`, `sounds/` | Kenney (CC0) + sinteza WebAudio |
 | `game.js`, `game.css`, `index.html` | predsoba, kontrole, zasloni |
-| `../../supabase/games/kazino.sql` | tabele, motor v plpgsql, RPC `kazino_state`, `kazino_spin` |
+| `../../supabase/games/kazino.sql` | tabele, motor v plpgsql, RPC `kazino_state`, `kazino_spin`, `kazino_bonus_reveal`, `kazino_jackpot`, `kazino_leaderboard` |
 | `../../tools/kazino-sql.mjs`, `kazino-golden.mjs` | konfiguracija → SQL, preverjanje enakosti JS = SQL |
 | `../../tests/kazino.js`, `kazino-sim.js`, `kazino-golden.json` | testi, simulacija RTP, potrjeni izidi |
 
-## Zlatorogov zaklad (v1)
+## Zlatorogov zaklad (v2)
 
 5 × 3, 20 linij, dobitki od leve. Plačila so v konfiguraciji v **desetinah vložka** (24 = 2,4 × vložek), zato je vse celoštevilsko.
 
@@ -29,28 +30,54 @@ Avtomati za **žetone 🎰** (ločena valuta, brez pravega denarja). Izid vedno 
 - **Zlati rog (scatter):** 3 / 4 / 5 → 2× / 10× / 50× vložek in 10 / 15 / 20 brezplačnih vrtljajev.
 - **Brezplačni vrtljaji:** množitelj ×1, po vsakem dobitku +1, do ×10. Zlatorogi ostanejo do konca. 3+ rogovi dodajo 5 vrtljajev.
   Vložek je zaklenjen. Zgornja meja ene funkcije je 5.000 × vložek. Svoji, daljši trakovi (wildi so redkejši, ker ostanejo).
-- **Skrinja** (simbol 9) je v seznamu, na trakovih je še ni — doda jo prompt 47.
+- **Skrinja** (simbol 9, samo osnovna igra, koluti 1, 3 in 5): ena na vsakem od teh kolutov odpre bonus.
 - Koluti so pošteni: vsaka ustavitev na traku je enako verjetna. »Skoraj zadetkov« ni.
   Napetost na zadnjem kolutu se pokaže le, ko res manjka en rog.
 
-### Simulacija (20.000.000 vrtljajev, `node tests/kazino-sim.js 20000000`)
+### Bonus »Zakladi Triglava« (`pickBonus`)
+
+- Izbereš 3 od 12 kamnov. Nagrade v × vložek: 6 × 0,5, 2 × 1, 2 × 1,5 in 10. En kamen ne porabi izbire in doda še eno.
+- **Izbira je kozmetična:** strežnik ob sprožitvi premeša kamne iz semena vrtljaja; k-ta izbira razkrije k-to nagrado, ne glede na
+  to, kateri kamen klikneš. Znesek je določen vnaprej, zato ga prek konzole ni mogoče izboljšati.
+- Nerazkritih nagrad RPC-ji ne vračajo. Igralec jih lahko prebere iz svoje vrstice v `kazino_machine_state`, a mu to nič ne pomaga.
+- Čakajoč bonus je v stanju avtomata, zato preživi osvežitev. Dokler čaka, `kazino_spin` vrne `bonus_pending`.
+- **V brezplačnih vrtljajih bonusa ni** (na njihovih trakovih ni skrinj): tam je vložek zaklenjen in se zmaga ne meša z drugo funkcijo.
+  Bonus in brezplačni vrtljaji se ne moreta sprožiti hkrati, ker je v enem oknu največ en poseben simbol.
+
+### Skupni jackpot (`jackpot`)
+
+- 1 % vsakega plačanega vložka gre v `kazino_jackpot` (v stotinkah žetona; začetek 10.000 žetonov).
+- Možnost zadetka je vložek × 429 / 2³²: 1 na 200.000 pri vložku 50, 1 na 20.000 pri 500. RTP je pri vseh vložkih enak.
+- Vrtljaj zaklene denarnico, nato vrstico bazena (`for update`), vse v isti transakciji. Drugi hkratni zadetek zato počaka in dobi že
+  ponastavljen bazen.
+- Obvestilo: `postgres_changes` (INSERT) na `kazino_jackpot_wins`. Klient te tabele ne more pisati; sporočilo je le znak, podatke
+  vedno prebere RPC `kazino_jackpot`. Rezerva: osvežitev na 30 s.
+
+### Lestvica, dosežki, naloge
+
+- `kazino_leaderboard()`: profil, žetoni in največji dobitek / množitelj / stanje (zdaj, ta teden, ves čas). Teden = ponedeljek v Ljubljani.
+  »Največ žetonov« se meri ob vrtljajih in bonusih. Množitelj je brez jackpota.
+- Dosežki: `prvi-vrtljaj`, `brezplacni`, `mega`, `x10`, `bonus`, `polna-skrinja`, `jackpot`.
+- Naloge (`games.json`): dogodka `kazino:free` (dnevna, od 3. 12. 2026) in `kazino:bonus` (tedenska, od 7. 12. 2026). Nikoli za količino žetonov.
+
+### Simulacija (40.000.000 vrtljajev, seme 2026)
 
 | Mera | Vrednost |
 |---|---|
-| **RTP** | **95,5 %** (± 0,3; meritev z drugimi 60 mio. vrtljaji istega generatorja: 95,6 %) |
-| linije (osnovna igra) | 58,3 % |
+| **RTP** | **95,4 %** (± 0,2 standardni odmik) |
+| linije (osnovna igra) | 54,5 % |
 | zlati rogovi (plačilo) | 1,6 % |
-| brezplačni vrtljaji | 35,6 % |
-| dobitek | 1 na 3,77 vrtljaja |
-| brezplačni vrtljaji | 1 na 152 vrtljajev, povprečno 54 × vložek, mediana 13 × |
-| dolžina funkcije | 10,3 vrtljaja; ponovna sprožitev v 0,24 % funkcij |
-| največ | 5.050 × vložek (zgornja meja funkcije + sprožitveni dobitek) |
-| v osnovni igri: Velik / Mega / Epski | 1 na 254 / 2.863 / 47.393 |
+| brezplačni vrtljaji | 35,5 % |
+| bonus | 2,7 % |
+| jackpot (izračunan: 1 % + začetna vrednost) | 1,1 % |
+| dobitek | 1 na 3,90 vrtljaja |
+| brezplačni vrtljaji | 1 na 152, povprečno 54 × vložek, mediana 13 × |
+| bonus | 1 na 199, povprečno 5,3 × vložek; najvišja nagrada v 1 od 3,4 bonusa |
+| jackpot | 1 na 200.000 pri vložku 50 (v simulaciji 213 zadetkov) |
+| največ (brez jackpota) | 5.050 × vložek |
 
-Test teče s 3 mio. vrtljaji in fiksnim semenom (94,55 %, standardni odmik 0,8 o. t.). Varianca je visoka, zato za uglaševanje vedno
-uporabi vsaj 20 mio. vrtljajev.
-
-**Načrt za 47:** bonus približno 3 %, jackpot 1 %. Osnovna igra in brezplačni skupaj naj takrat padejo na 91–92 %.
+Drugo seme, 20 mio.: 95,9 %. Test teče s 3 mio. vrtljaji (94,9 %, standardni odmik 0,8 o. t.). Varianca je visoka, zato za uglaševanje
+vedno uporabi vsaj 20 mio. vrtljajev.
 
 ## Varnost
 

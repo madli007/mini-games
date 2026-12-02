@@ -19,7 +19,7 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   točkovanja, veter, trening z ghosti in rekord skakalnice), **Gneča** (3D »crowd« strelec: top, vrata ×2/×3/−/÷, horde,
   velikani in stolp; 20 nivojev v dveh sklopih s šefom, delavnica z nadgradnjami, dnevni nivo s fiksnimi nadgradnjami;
   napredek se shranjuje online prek `hub.writeSave`), **Kazino** (avtomati za žetone brez pravega denarja, samo s povezavo:
-  »Zlatorogov zaklad« z razširjenimi wildi in brezplačnimi vrtljaji, izid izračuna strežnik) in napovedane igre (npr. **Motorist**, fizikalni trial — prompti
+  »Zlatorogov zaklad« z brezplačnimi vrtljaji, bonusom z izbiro in skupnim jackpotom, izid izračuna strežnik) in napovedane igre (npr. **Motorist**, fizikalni trial — prompti
   32–34, in **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
   [`prompts/README.md`](prompts/README.md)).
 - Čisti HTML/CSS/JS z ES moduli. **Brez build koraka, brez npm odvisnosti.**
@@ -67,7 +67,7 @@ Shema huba (`supabase/schema.sql`) je na projektu **že pognana**; pinball tabel
 5. **Hrčkova krogla (ghosti)**: `supabase/games/krogla.sql` (tabeli `krogla_levels`, `krogla_ghosts`, RPC `krogla_save_ghost`).
    **Pognano 21. 11. 2026** (migracija `krogla_ghosts`). Po spremembi prog (`node tools/krogla-levels.mjs`) ga poženi znova
    (proge 13–28 iz prompta 35 so v `krogla_levels` — pognano 27. 11. 2026).
-6. **Kazino**: `supabase/games/kazino.sql` (žetoni, motor, RPC). **Pognano 2. 12. 2026** (migracije `kazino_*`).
+6. **Kazino**: `supabase/games/kazino.sql` (žetoni, motor, bonus, jackpot, lestvica, RPC). **Pognano 2. 12. 2026** (migracije `kazino_*`).
 7. **Čiščenje starih sob**: `pg_cron` je vklopljen in vsako uro pobriše sobe, starejše od 24 h
    (opravilo `mg_cleanup_rooms`). Ročno: `select private.cleanup_old_rooms();`. Stare sobe se brišejo
    tudi sproti ob ustvarjanju nove.

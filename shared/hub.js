@@ -437,6 +437,21 @@ export const hub = {
    */
   kazinoSpin(machine, bet) { return hub.backend.kazinoSpin({ machine, bet }); },
 
+  /**
+   * Razkrij kamen v čakajočem bonusu; ob zadnjem strežnik izplača.
+   * @throws err.code no_bonus · bad_pick · online_only
+   */
+  kazinoBonusReveal(machine, pick) { return hub.backend.kazinoBonusReveal({ machine, pick }); },
+
+  /** Skupni bazen in zadnji zadetek: { pool, last }. */
+  kazinoJackpot() { return hub.backend.kazinoJackpot(); },
+
+  /** Lestvica kazina (podatki s strežnika, ne »na časten način«). */
+  kazinoLeaderboard() { return hub.backend.kazinoLeaderboard(); },
+
+  /** Nekdo je zadel jackpot (podatke preberi s kazinoJackpot). Vrne odjavo. */
+  onKazinoJackpot(cb) { return hub.backend.onKazinoJackpot(cb); },
+
   /* ------------------------------ naloge ------------------------------ */
 
   _games: null,

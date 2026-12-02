@@ -10,6 +10,7 @@ import { CONFIG } from '../games/kazino/machines/zlatorog.js';
 import { evalSpin } from '../games/kazino/engine/core.js';
 
 export const STEP = 7919;
+const BET = 500;              // največji vložek: jackpot je v nizu dovolj pogost (1 na 20.000)
 
 /** Zapis kot jsonb::text (ključi po dolžini, nato po bajtih). */
 export function pgText(v) {
@@ -23,12 +24,13 @@ export function pgText(v) {
 
 function chain(seed) {
   const out = [];
-  let state = {};
+  let state = { bet: BET };
   do {
     const r = evalSpin(CONFIG, seed, state);
     out.push({ seed, state, out: r });
     state = r.state;
     seed += STEP;
+    if (state.bet !== BET) throw new Error('stanje je izgubilo vložek');
   } while (state.freeSpins);
   return out;
 }
@@ -43,6 +45,9 @@ const want = [
   c => c[0].out.events.some(e => e.type === 'freeStart' && e.n === 4),
   c => c[0].out.events.some(e => e.type === 'freeStart' && e.n === 5),
   c => has(c, x => x.out.events.some(e => e.type === 'freeEnd' && e.capped)),
+  c => has(c, x => x.out.events.some(e => e.type === 'bonusStart')),
+  c => has(c, x => x.out.events.some(e => e.type === 'bonusStart') && x.out.state.pickBonus.order[0] === 0),
+  c => has(c, x => x.out.events.some(e => e.type === 'jackpot')),
   c => c.length > 1 && has(c, x => (x.state.stickyWilds || []).length >= 6),
 ];
 for (const w of want) for (let s = 1000; s < 4e6; s++) if (!seeds.includes(s) && w(chain(s))) { seeds.push(s); break; }
@@ -61,7 +66,7 @@ if (process.argv.includes('--write')) {
 with recursive seeds as (select s, o from unnest(array[${seeds.join(',')}]::bigint[]) with ordinality x(s, o)),
 cfg as materialized (select config c from public.kazino_machines where id = '${CONFIG.id}'),
 r as (
-  select o, 0 as k, s, private.kazino_eval((select c from cfg), s, '{}'::jsonb) as e from seeds
+  select o, 0 as k, s, private.kazino_eval((select c from cfg), s, '{"bet":${BET}}'::jsonb) as e from seeds
   union all
   select o, k + 1, s + ${STEP}, private.kazino_eval((select c from cfg), s + ${STEP}, e -> 'state') from r where e -> 'state' ? 'freeSpins'
 )

@@ -1,7 +1,7 @@
 /* Zvok kazina: Kenney (CC0, sounds/) + sinteza WebAudio (vrtenje, napetost, skok, rezerva brez datotek). */
 import * as S from '../../shared/storage.js';
 
-const FILES = ['bet', 'coins', 'win', 'click', 'stop', 'big', 'mega', 'epic', 'free'];
+const FILES = ['bet', 'coins', 'win', 'click', 'stop', 'big', 'mega', 'epic', 'free', 'pick', 'jackpot'];
 let ctx = null, master = null, muted = !!S.load('kazino:mute', false);
 const buf = {};
 
@@ -43,6 +43,8 @@ const SYNTH = {
   mega: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.3, { at: i * 0.12 })),
   epic: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.35, { at: i * 0.12 })),
   free: () => [392, 523, 659, 784].forEach((f, i) => tone(f, 0.3, { at: i * 0.15, type: 'sawtooth', gain: 0.12 })),
+  pick: () => tone(240, 0.12, { type: 'square', gain: 0.12, to: 120 }),
+  jackpot: () => [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.4, { at: i * 0.13 })),
   // brez datotek
   spin: () => tone(180, 0.25, { type: 'sawtooth', gain: 0.06, to: 420 }),
   scatter: () => [784, 1175].forEach((f, i) => tone(f, 0.22, { at: i * 0.07, type: 'sine' })),

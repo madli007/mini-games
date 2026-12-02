@@ -428,7 +428,7 @@
   {
     "id": "kazino",
     "name": "Kazino",
-    "description": "Avtomati za žetone: razširjeni wildi in brezplačni vrtljaji z množiteljem. Brez pravega denarja.",
+    "description": "Avtomati za žetone: brezplačni vrtljaji z množiteljem, bonus z izbiro in skupni jackpot. Brez pravega denarja.",
     "icon": "🎰",
     "path": "games/kazino/",
     "players": { "min": 1, "max": 1 },
@@ -436,7 +436,11 @@
     "tags": ["kazino", "sreča"],
     "status": "live",
     "online": true,
-    "color": "#ffc531"
+    "color": "#ffc531",
+    "quests": [
+      { "id": "brezplacni", "tier": "h", "text": "Sproži brezplačne vrtljaje v Kazinu", "event": "kazino:free", "target": 1, "from": "2026-12-03" },
+      { "id": "bonus", "tier": "w", "text": "Odigraj bonus v Kazinu", "event": "kazino:bonus", "target": 1, "from": "2026-12-07" }
+    ]
   },
   {
     "id": "retro-arkada",
