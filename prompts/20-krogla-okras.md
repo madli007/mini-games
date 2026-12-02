@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Hrčkova krogla — okolica prog (okraski, podlaga, kulise)
 
-> **Stanje:** ✅ narejeno (commit `@@`)
+> **Stanje:** ✅ narejeno (commit `a5da897`)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/20-krogla-okras.md in ga v celoti izvedi.«**
