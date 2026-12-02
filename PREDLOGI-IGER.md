@@ -733,7 +733,7 @@ dopolnjujejo **okras v ozadju**. Nalaganje z `GLTFLoader` (CDN, ista pripeta ver
 `InstancedMesh`, na kakovosti Nizka ostane proceduralni okras (fallback, če se model ne naloži). V repo samo potrebni
 GLB-ji (ne celi paketi).
 
-- **Krogla** (`render/decor.js`, lokacije v `render/looks.js`) — ⬜ za preizkus, začni z vrtom (proge 01–02):
+- **Krogla** (`render/decor.js`, lokacije v `render/looks.js`) — ✅ pilot vrta narejen 2. 12. 2026 in potrjen; ostale lokacije v promptu 20 (Food, Factory, Holiday, Castle, Survival Kit):
   - Vrt → **Nature Kit** (drevesa, skale, rože, gobe na lebdečih otokih namesto golih ikozaedrov).
   - Kuhinja → **Food Kit** + **Furniture Kit** (lebdeče sadje, krožniki, skodelice).
   - Tovarna → **Factory Kit** (tekoči trakovi, cevi, stroji namesto dimnikov; ima animacije).

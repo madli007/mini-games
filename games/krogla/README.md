@@ -56,7 +56,7 @@ Razvojna parametra `?bot=1` (proge vozi autopilot skozi pravo zanko igre) in `?b
 | `rules.js` | ura, točke, težavnosti, medalje, odklepi, dnevni izbor in dodatki, dosežki, oblikovanje časov |
 | `ghost.js` | zapis (20 vzorcev/s), stiskanje (delta-delta + varint + base64; ~12 KB za 2 min), predvajanje |
 | `autopilot.js` | »voznik« po točkah poti (`route`) — test rešljivosti in razvijalčev ghost |
-| `render.js` + `render/` | Three.js `0.160.0` (CDN, importmap): `looks.js` (lokacije po progah), `textures.js` (proceduralne PBR teksture), `sky.js` (nebo + IBL/PMREM), `materials.js` (dither prosojnost, plapolanje), `terrain.js` (teren, vertex AO, robovi), `objects.js` (ovire in sovražniki), `ball.js` (steklo, hrček s shell krznom), `fx.js` (delci, sled), `decor.js` (okras), `post.js` (bloom, AO, SMAA/FXAA, barvna korekcija, tilt-shift) |
+| `render.js` + `render/` | Three.js `0.160.0` (CDN, importmap): `looks.js` (lokacije po progah), `textures.js` (proceduralne PBR teksture), `sky.js` (nebo + IBL/PMREM), `materials.js` (dither prosojnost, plapolanje), `terrain.js` (teren, vertex AO, robovi), `objects.js` (ovire in sovražniki), `ball.js` (steklo, hrček s shell krznom), `fx.js` (delci, sled), `decor.js` (okras), `models.js` (modeli Kenney za vrt, gl. `CREDITS.md`), `post.js` (bloom, AO, SMAA/FXAA, barvna korekcija, tilt-shift) |
 | `input.js`, `audio.js` | vhod (tipke, miška, palica, nagib) · WebAudio učinki in glasba |
 | `balance.js` | merjenje težavnosti (zašumljen autopilot, gostota nevarnosti) in rezerve ure pokalov |
 | `levels/cups.json` | turnirji (pokali) — format v »Kako dodati turnir« |

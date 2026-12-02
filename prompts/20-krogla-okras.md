@@ -20,8 +20,8 @@
 
 ### 1. Predmeti ob progi (po lokaciji)
 Nov modul `games/krogla/render/props.js` (kliče ga `buildDecor` ali `Renderer.load`), ki ob robovih prog postavi
-**instancirane** (`THREE.InstancedMesh`) predmete — proceduralna geometrija iz Three.js primitivov in obstoječih tekstur
-(`render/textures.js`), brez zunanjih modelov (ali le pripeti CDN viri z licenco, če res potrebno). Predlog po lokacijah
+**instancirane** (`THREE.InstancedMesh`) predmete: modele Kenney (CC0), kjer je paket na voljo (razdelek 1a), drugod
+proceduralno geometrijo iz Three.js primitivov in obstoječih tekstur (`render/textures.js`). Predlog po lokacijah
 (`render/looks.js`):
 
 | Lokacija | Ob robu proge (nizko) | Dlje stran / spodaj |
@@ -44,6 +44,32 @@ Nov modul `games/krogla/render/props.js` (kliče ga `buildDecor` ali `Renderer.l
   robu (rob ploščice, ki meji na praznino), nikoli na poti `route` ali na ovirah. Okras na tleh proge le zelo nizek
   (≤ 0,15) in ne na sredini ploščice. Gostota po kakovosti (`q.decor`: Ultra 1 · Visoka 0,9 · Srednja 0,6 · Nizka 0,35).
 - Zrcaljena proga (`mirrorLevel`) mora dobiti zrcaljen okras (ali vsaj enako lep).
+
+### 1a. Modeli Kenney (CC0)
+Pilot za vrt je že narejen: `render/models.js` (nalaganje, združevanje, barve po imenu materiala), zasaditve otokov v
+`render/decor.js`, modeli v `games/krogla/models/nature/`, vir v `CREDITS.md`. **Razširi ta modul**, ne piši novega nalagalnika.
+
+| Lokacija | Paket | Predlog |
+|---|---|---|
+| `garden` | Nature Kit | obstoječi modeli, po potrebi še ograja in lončki iz istega paketa |
+| `kitchen` | Food Kit | sadje, skodelice, krožniki |
+| `factory` | Factory Kit | cevi, zaboji, stroji |
+| `ice` | Holiday Kit | zasnežene smreke, koče |
+| `tower`, grad pri `sky` | Castle Kit | stolpi, zidovi, zastave |
+| `mine` | Survival Kit | zaboji, sodi, orodje |
+| `crystal`, `neon`, `inferno`, `arena`, ostalo pri `sky` | brez | s kodo |
+
+- Zipe pripravi uporabnik v `D:/Git/Brainstorm/kenney/` (zunaj repoja); po koncu jih igra ne potrebuje, ne briši jih sam, v končnem odgovoru povej, da jih uporabnik lahko izbriše. Nature Kit je lahko še v `games/krogla/kenney_nature-kit.zip`.
+  Samodejni prenos s kenney.nl ni mogoč (403), zato ga ne poskušaj obiti. **Če zipa ni**, lokacijo naredi s kodo in to
+  napiši v končni odgovor; ne čakaj. Predlogi v tabeli niso preverjeni: najprej preglej, kaj je res v zipu.
+- Zip razširi v začasno mapo. V repo le uporabljeni GLB-ji (in slike, če jih GLB potrebuje) v `games/krogla/models/<paket>/`,
+  cilj pod 150 kB na lokacijo. **Zipa nikoli ne commitaj.** Preveri `License.txt` (CC0) in dopolni `CREDITS.md`.
+- Pilot prenaša le barve materialov in zavrže UV. Paketi z barvno sliko (colormap) potrebujejo ohranjen UV in skupno
+  teksturo: preveri vsak paket. Cela lokacija naj ima čim manj klicev risanja.
+- Nalagaj le pakete trenutne lokacije, vse poti relativne. Pred dodajanjem preveri, da proga medtem ni bila zamenjana
+  (gl. `plant` v `decor.js`). `clearLevel` sprosti geometrije in materiale; deljene teksture morajo preživeti menjavo proge.
+- Na Nizki se GLB-ji ne nalagajo. Na Nizki in če model manjka, ostane okras s kodo. Preizkusi oboje.
+- Pilot ima še nepreverjeno: pravi telefon, celotna vožnja, zrcaljene proge ter potek igre v Rušilcu in Frnikolah.
 
 ### 2. Podlaga pod progami
 - Proge zdaj lebdijo. Dodaj **nosilce**: stebre/podpornike pod robovi in pod višjimi deli (lesene noge pri kuhinji,

@@ -2097,3 +2097,12 @@ Povratna informacija: lestvica kaže le en rezultat, pravila in legenda se slabo
       (privzeto, z datumom), »Igralci« (najboljša igra vsakega, danes/teden/vseh časov), »Moje igre«, prejšnje verzije, arhiv.
 - Preverjeno: `node games/pinball/tests/run-node.mjs` 180/180, `node tests/run-node.mjs` 324/324, brskalnik offline (namizje,
   mapa tudi 375×812), konzola brez napak, Alu miza se naloži.
+
+# Hrčkova krogla — pilot Kenney Nature Kit (2. 12. 2026)
+
+- [x] 12 modelov GLB (CC0, ~93 kB) v `games/krogla/models/nature/`, `render/models.js`, zasaditve na otokih vrta; `CREDITS.md`
+- [x] Ni na Nizki; če kateri model manjka, ostanejo goli otoki (preizkušeno)
+- Meritve (klici risanja brez → z modeli): Visoka 43 → 46 (v pavzi), Ultra 115 → 124; FPS Ultra 32 → 30,4
+- Testi: 324/324
+- Ni bilo preverjeno: pravi telefon, vožnja na telefonu v emulaciji, potek igre v Rušilcu in Frnikolah (le menija oz. izbira), celotna vožnja po progah, zrcaljene proge
+- Odločitev: modele obdržimo in jih razširimo na druge lokacije (prompt 20)

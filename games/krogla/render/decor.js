@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cloudPuff } from './textures.js';
 import { ambient } from './fx.js';
+import { gardenGroups, loadGardenGroups } from './models.js';
 
 /** Billboard (vedno obrnjen h kameri) za instancirane ploskve — 1 klic za vse oblake. */
 function billboard(mat) {
@@ -84,6 +85,40 @@ export function buildDecor({ L, w, look, q, parent }) {
     im.receiveShadow = false;
     parent.add(im); out.items.push(im);
     upd.push(t => { setAll(t); im.instanceMatrix.needsUpdate = true; });
+
+    // vrt: zasaditve na otokih (modeli Kenney); na Nizki in brez modelov ostanejo goli otoki
+    if (look.id === 'garden' && k >= 0.5) {
+      const plant = groups => {
+        if (!groups || im.parent !== parent) return;   // proga je bila medtem zamenjana
+        const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true });
+        mat.envMapIntensity = look.light.env ?? 1; mat.userData.envSet = true;
+        groups.forEach((gr, gi) => {
+          const mine = [];
+          base.forEach((b, i) => {
+            if (i % groups.length !== gi) return;
+            const top = b.y + 0.28 * b.size;
+            let ps = b.size;
+            // blizu proge (ali pod njo) mora rastlinje ostati pod progo, da je ne zakrije
+            if (!farFromTrack(b.x, b.z, 6)) ps = Math.min(ps, (minY - 1.2 - 0.25 - top) / gr.h);
+            if (ps >= b.size * 0.4) mine.push({ b, ps });
+          });
+          if (!mine.length) return;
+          const pm = new THREE.InstancedMesh(gr.geo, mat, mine.length);
+          pm.name = 'kenney-garden';
+          pm.frustumCulled = false;   // otoki se zibljejo
+          const setPlants = t => {
+            mine.forEach(({ b, ps }, i) => pm.setMatrixAt(i, m4.compose(
+              v.set(b.x, b.y + 0.275 * b.size + Math.sin(t * 0.4 + b.ph) * 0.25, b.z),
+              qq.setFromAxisAngle(up, b.rot + t * 0.02), sc.set(ps, ps, ps))));
+            pm.instanceMatrix.needsUpdate = true;
+          };
+          setPlants(0);
+          parent.add(pm); out.items.push(pm);
+          upd.push(setPlants);
+        });
+      };
+      if (gardenGroups()) plant(gardenGroups()); else loadGardenGroups().then(plant);
+    }
   }
 
   /* -------------------- oblaki: billboard kosmi pod in okoli prog */
