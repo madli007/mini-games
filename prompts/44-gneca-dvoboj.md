@@ -88,6 +88,19 @@
 - Nove ovire (trak, stiskalnica, led, kepa, zamrznjena vrata), validacija novih nivojev, avtopilot zmaga vse nove nivoje z
   največjimi nadgradnjami; katalog trgovine = SQL (obstoječi test).
 
+## Kenney asseti (CC0)
+
+| Paket | Za kaj | Nujno | Brez paketa |
+|---|---|---|---|
+| [Factory Kit](https://kenney.nl/assets/factory-kit) | okras sklopa Tovarna | ne | primitivi |
+| [Holiday Kit](https://kenney.nl/assets/holiday-kit) | okras sklopa Zima | ne | primitivi |
+
+- Zipe pripravi uporabnik v `D:/Git/Brainstorm/kenney/` (zunaj repoja). Kenney.nl zavrača samodejni dostop (403): ne prenašaj
+  sam in ne čakaj. Manjkajoč zip ne ustavi dela: uporabi rešitev iz tabele in to napiši v končni odgovor.
+- Povezave in vsebina paketov niso preverjene. Najprej preglej zip (tudi `License.txt`, CC0), razširi ga v začasno mapo.
+- V repo le uporabljene datoteke (`games/gneca/models/`) in vpis v skupni `CREDITS.md` v korenu. Zipov ne commitaj in ne briši;
+  na koncu povej uporabniku, katere lahko izbriše.
+
 ---
 
 ## Fiksni del (ne spreminjaj)

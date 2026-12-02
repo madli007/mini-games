@@ -97,6 +97,23 @@
 5. Ostali avtomobilčki in powerupi, dosežki, polish.
 Kar ne bo narejeno, zapiši v `PROGRESS.md` pod »Ni bilo narejeno« in na začetek prompta 53.
 
+## Kenney asseti (CC0)
+
+| Paket | Za kaj | Nujno | Brez paketa |
+|---|---|---|---|
+| [Food Kit](https://kenney.nl/assets/food-kit) | kuhinja | ne | primitivi |
+| [Nature Kit](https://kenney.nl/assets/nature-kit) | vrt | ne | primitivi |
+| [Factory Kit](https://kenney.nl/assets/factory-kit) | klet/garaža | ne | primitivi |
+| [Survival Kit](https://kenney.nl/assets/survival-kit) | klet/garaža | ne | primitivi |
+| [Platformer Kit](https://kenney.nl/assets/platformer-kit) | otroška soba | ne | primitivi |
+| [Car Kit](https://kenney.nl/assets/car-kit) | dodatni avtomobilčki (poleg Toy Car Kit iz 51) | ne | primitivi |
+
+- Zipe pripravi uporabnik v `D:/Git/Brainstorm/kenney/` (zunaj repoja). Kenney.nl zavrača samodejni dostop (403): ne prenašaj
+  sam in ne čakaj. Manjkajoč zip ne ustavi dela: uporabi rešitev iz tabele in to napiši v končni odgovor.
+- Povezave in vsebina paketov niso preverjene. Najprej preglej zip (tudi `License.txt`, CC0), razširi ga v začasno mapo.
+- V repo le uporabljene datoteke (`games/dirke/{models,sounds}/`) in vpis v skupni `CREDITS.md` v korenu. Zipov ne commitaj in ne briši;
+  na koncu povej uporabniku, katere lahko izbriše.
+
 ---
 
 ## Fiksni del (ne spreminjaj)

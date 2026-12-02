@@ -150,6 +150,18 @@ Host na TV-ju ali prenosniku kaže luknjo in kartico rezultatov, igralci igrajo 
 - Podpora za luknje v urejevalniku Krogle (`editor.html`: objekti tee, cup, par, mlin, zanka, cev) in skupnostne luknje v Supabase.
 - Predmeti v trgovini (palice, zastavice, sledi). Format lukenj in skin naj to kasneje omogočata brez sprememb.
 
+## Kenney asseti (CC0)
+
+| Paket | Za kaj | Nujno | Brez paketa |
+|---|---|---|---|
+| [Minigolf Kit](https://kenney.nl/assets/minigolf-kit) | okras v ozadju; luknje in proge ostanejo naše | ne | okras iz rendererja Krogle |
+
+- Zipe pripravi uporabnik v `D:/Git/Brainstorm/kenney/` (zunaj repoja). Kenney.nl zavrača samodejni dostop (403): ne prenašaj
+  sam in ne čakaj. Manjkajoč zip ne ustavi dela: uporabi rešitev iz tabele in to napiši v končni odgovor.
+- Povezave in vsebina paketov niso preverjene. Najprej preglej zip (tudi `License.txt`, CC0), razširi ga v začasno mapo.
+- V repo le uporabljene datoteke (`games/minigolf/models/`) in vpis v skupni `CREDITS.md` v korenu. Zipov ne commitaj in ne briši;
+  na koncu povej uporabniku, katere lahko izbriše.
+
 ---
 
 ## Fiksni del (ne spreminjaj)

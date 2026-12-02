@@ -120,9 +120,9 @@ Igra je naša: ime, proge, voznik, motor, grafika in zvok so lastni, ne kopija n
   uporabi le neodvisne dele in to zapiši.
 - **Teren:** ekstrudiran profil (globina ~6 m) s teksturo glede na temo, sprednji rob poudarjen, za progo 2–3 plasti
   ozadja z globino (paralaksa: skale, drevesa, hale, žerjavi, gore, mestne luči ponoči), pred progo redek dekor.
-  Dekor ozadja je lahko iz **Kenney.nl (CC0, GLB)**: Nature Kit (skale, drevesa), Building Kit / Factory Kit (hale,
-  žerjavi), Racing Kit (ograje, zastavice, rampe ob progi). Pred prenosom paketa uporabniku povej ime, vir in velikost
-  in počakaj na potrditev; v `games/motorist/models/` le uporabljeni GLB-ji + `CREDITS.md`; `GLTFLoader` iz
+  Dekor ozadja je lahko iz **Kenney.nl (CC0, GLB)**: Nature Kit (skale, drevesa), Factory Kit (hale,
+  žerjavi), Racing Kit (ograje, zastavice, rampe ob progi). Zipe pripravi uporabnik
+  (razdelek »Kenney asseti«); v `games/motorist/models/` le uporabljeni GLB-ji, vir v skupnem `CREDITS.md`; `GLTFLoader` iz
   `three@0.160.0`; rezerva iz primitivov, če se model ne naloži. Dekor nima trkalnikov.
 - **Motor in voznik:** lastni nizkopoligonski modeli iz Three.js primitivov (tu brez zunanjih modelov — deli se morajo
   ujemati s telesi fizike in ragdolla): okvir, rezervoar,
@@ -191,6 +191,23 @@ odklepanje), `ghost.js` (kanali nad `../krogla/ghost.js`), `autopilot.js`, `inpu
 4. Ghost (lokalni, nato Supabase), lestvice, `reportGame`, dosežki, naloge.
 5. Ostale proge (do 10) z orodjem in preverjanjem, ragdoll polish, zvok, učinki.
 Kar ne bo narejeno, zapiši v `PROGRESS.md` pod »Ni bilo narejeno« in vključi na začetek prompta 33.
+
+## Kenney asseti (CC0)
+
+| Paket | Za kaj | Nujno | Brez paketa |
+|---|---|---|---|
+| [Nature Kit](https://kenney.nl/assets/nature-kit) | skale in drevesa v ozadju | ne | primitivi |
+| [Factory Kit](https://kenney.nl/assets/factory-kit) | hale in žerjavi v ozadju | ne | primitivi |
+| [Racing Kit](https://kenney.nl/assets/racing-kit) | ograje, zastavice | ne | primitivi |
+| [Impact Sounds](https://kenney.nl/assets/impact-sounds) | pristanek, padec | ne | sinteza (WebAudio) |
+| [Interface Sounds](https://kenney.nl/assets/interface-sounds) | kontrolna točka, meni | ne | sinteza (WebAudio) |
+| [Music Jingles](https://kenney.nl/assets/music-jingles) | cilj, medalje | ne | sinteza (WebAudio) |
+
+- Zipe pripravi uporabnik v `D:/Git/Brainstorm/kenney/` (zunaj repoja). Kenney.nl zavrača samodejni dostop (403): ne prenašaj
+  sam in ne čakaj. Manjkajoč zip ne ustavi dela: uporabi rešitev iz tabele in to napiši v končni odgovor.
+- Povezave in vsebina paketov niso preverjene. Najprej preglej zip (tudi `License.txt`, CC0), razširi ga v začasno mapo.
+- V repo le uporabljene datoteke (`games/motorist/{models,sounds}/`) in vpis v skupni `CREDITS.md` v korenu. Zipov ne commitaj in ne briši;
+  na koncu povej uporabniku, katere lahko izbriše.
 
 ---
 

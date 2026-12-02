@@ -23,6 +23,8 @@
 - **Dosežki (vsaj 3):** `<ključ: naslov — pogoj>`
 - **XP:** `<npr. 25 za odigrano igro, +50 za zmago>`
 - **Naloge (neobvezno):** `<npr. h: »V igri X doseži 1000 točk« → event score:<id>, cmp gte, goal 1000>`
+- **Kenney asseti (CC0; pravilo v `CLAUDE.md` → »Prompti«):** `<ne, ker … | paket + povezava — za kaj — nujno/neobvezno — rešitev brez njega>`;
+  zipi v `D:/Git/Brainstorm/kenney/`
 - **Posebnosti / želje:** `<grafika, zvok, powerupi, nastavitve v lobbyju …>`
 
 ---

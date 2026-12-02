@@ -154,8 +154,8 @@ odpravi prižigat ugasle svetilke ter iskat drobce.
 - Lastna sinteza (Web Audio) po vzoru `../rusilec/sound.js`: skok, iskrica (višina tona raste v nizu),
   svetilka, krogla (nabijanje, met, vrnitev) — to so »Kresnikovi« zvoki in ostanejo sintetizirani.
 - **Vzorci s Kenney.nl (CC0, OGG)** za fizične zvoke: koraki in pobiranje iz **RPG Audio**, pristanek, zadetek,
-  poškodba iz **Impact Sounds**; kontrolna točka in izhod iz **Music Jingles**. Pred prenosom paketa uporabniku povej
-  ime, vir in velikost in počakaj na potrditev; v `games/kresnik/sounds/` le uporabljene datoteke + `CREDITS.md`;
+  poškodba iz **Impact Sounds**; kontrolna točka in izhod iz **Music Jingles**. Zipe pripravi uporabnik
+  (razdelek »Kenney asseti«); v `games/kresnik/sounds/` le uporabljene datoteke, vir v skupnem `CREDITS.md`;
   rezerva = sinteza. OGG brez pretvorbe (Safari ni cilj). **Grafika ostane lastna** (poslikan videz je identiteta igre;
   Kenneyjevi 2D paketi so ploski vektorji/pixel art in se ne ujemajo).
 - **Glasba:** preprost proceduralni sekvencer (2–3 glasovi, ponavljajoč se motiv, ~60–90 s zanka) za zemljevid,
@@ -212,6 +212,20 @@ brez DOM-a), `player.js` (stanja junaka, krogla), `entities.js` (iskrice, svetil
 4. Zemljevid, reže, življenja, lestvice, `reportGame`, dosežki, naloge, ghost.
 5. Ostali nivoji do 6, šef, posnetki vnosov za vse, zvok, glasba, zgodba.
 Kar ne bo narejeno, zapiši v `PROGRESS.md` pod »Ni bilo narejeno« in vključi na začetek prompta 37.
+
+## Kenney asseti (CC0)
+
+| Paket | Za kaj | Nujno | Brez paketa |
+|---|---|---|---|
+| [RPG Audio](https://kenney.nl/assets/rpg-audio) | koraki, pobiranje | ne | sinteza (WebAudio) |
+| [Impact Sounds](https://kenney.nl/assets/impact-sounds) | pristanek, zadetek | ne | sinteza (WebAudio) |
+| [Music Jingles](https://kenney.nl/assets/music-jingles) | kontrolna točka, izhod | ne | sinteza (WebAudio) |
+
+- Zipe pripravi uporabnik v `D:/Git/Brainstorm/kenney/` (zunaj repoja). Kenney.nl zavrača samodejni dostop (403): ne prenašaj
+  sam in ne čakaj. Manjkajoč zip ne ustavi dela: uporabi rešitev iz tabele in to napiši v končni odgovor.
+- Povezave in vsebina paketov niso preverjene. Najprej preglej zip (tudi `License.txt`, CC0), razširi ga v začasno mapo.
+- V repo le uporabljene datoteke (`games/kresnik/sounds/`) in vpis v skupni `CREDITS.md` v korenu. Zipov ne commitaj in ne briši;
+  na koncu povej uporabniku, katere lahko izbriše.
 
 ---
 

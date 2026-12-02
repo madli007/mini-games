@@ -54,6 +54,19 @@
 - Naloge v `games.json` samo za dogodke, **ne za količino žetonov** (npr. »Sproži brezplačne vrtljaje v Kazinu«,
   »Odigraj bonus v Kazinu«), prek `hub.reportEvent`.
 
+## Kenney asseti (CC0)
+
+| Paket | Za kaj | Nujno | Brez paketa |
+|---|---|---|---|
+| [Casino Audio](https://kenney.nl/assets/casino-audio) | bonus in jackpot (isti zip kot v 46) | ne | sinteza (WebAudio) |
+| [Music Jingles](https://kenney.nl/assets/music-jingles) | dobitek jackpota (isti zip kot v 46) | ne | sinteza (WebAudio) |
+
+- Zipe pripravi uporabnik v `D:/Git/Brainstorm/kenney/` (zunaj repoja). Kenney.nl zavrača samodejni dostop (403): ne prenašaj
+  sam in ne čakaj. Manjkajoč zip ne ustavi dela: uporabi rešitev iz tabele in to napiši v končni odgovor.
+- Povezave in vsebina paketov niso preverjene. Najprej preglej zip (tudi `License.txt`, CC0), razširi ga v začasno mapo.
+- V repo le uporabljene datoteke (`games/kazino/sounds/`) in vpis v skupni `CREDITS.md` v korenu. Zipov ne commitaj in ne briši;
+  na koncu povej uporabniku, katere lahko izbriše.
+
 ---
 
 ## Fiksni del

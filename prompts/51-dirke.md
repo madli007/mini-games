@@ -146,9 +146,9 @@ pristanku malo poskakuje, na gladkih tleh drsi. Ni simulator, ni pa niti »vožn
 - **Modeli s Kenney.nl (CC0, GLB):** pohištvo iz **Furniture Kit**, avtomobilčki iz **Toy Car Kit** (rezerva Car Kit),
   ovire in oznake proge (stožci, ograje, rampe, startna črta) iz **Racing Kit**; za 52 kasneje Food Kit (kuhinja),
   Nature Kit (vrt), Factory/Survival Kit (klet, garaža). Postopek:
-  - Pred prenosom paketa uporabniku povej ime, vir in velikost zipa in počakaj na potrditev. Zip razpakiraj v začasno
+  - Zipe pripravi uporabnik (razdelek »Kenney asseti«). Zip razpakiraj v začasno
     mapo zunaj repoja; v `games/dirke/models/` kopiraj **samo uporabljene** GLB-je (in njihove teksture), ne celih paketov.
-  - `games/dirke/models/CREDITS.md`: paket, avtor (Kenney), licenca CC0, povezava.
+  - `CREDITS.md` v korenu repoja: paket, avtor (Kenney), licenca CC0, povezava.
   - Nalaganje z `GLTFLoader` iz `three@0.160.0/examples/jsm/loaders/GLTFLoader.js` (ista verzija v import mapi),
     enkrat ob zagonu z zaslonom nalaganja; isti model več krat → `InstancedMesh` ali deljena geometrija.
   - **Merilo:** Kenney modeli niso v metrih — vsak model normaliziraj na ciljno velikost iz `pieces.js` (miza 0,75 m …),
@@ -184,7 +184,7 @@ pristanku malo poskakuje, na gladkih tleh drsi. Ni simulator, ni pa niti »vožn
   cvileč ton iz vrtljajev, dva oscilatorja + šum) in cviljenje gum pri driftu ostaneta sintetizirana.
 - **Vzorci s Kenney.nl (CC0, OGG):** trk (plastika), pristanek, brizg iz **Impact Sounds**; odštevanje, kontrolna
   točka, krog, gumbi menija iz **Interface Sounds**; cilj in medalje iz **Music Jingles**. Enak postopek kot pri modelih
-  (potrditev prenosa, samo uporabljene datoteke v `games/dirke/sounds/`, vpis v `CREDITS.md`, rezerva = sinteza).
+  (razdelek »Kenney asseti«, samo uporabljene datoteke v `games/dirke/sounds/`, vpis v `CREDITS.md`, rezerva = sinteza).
   Safari ni ciljni brskalnik, OGG brez pretvorbe. Izklop zvoka v nastavitvah.
 
 ### Hub, XP, dosežki, naloge
@@ -226,6 +226,23 @@ za izris), `rules.js` (čas, krogi, medalje, odklepanje), `ghost.js` (kanali nad
 4. Napredek online (`cloudSync`), ghost (lokalni, nato Supabase), lestvice, `reportGame`, dosežki, naloge.
 5. Ostale proge sklopa z orodjem in botom, zvok, učinki.
 Kar ne bo narejeno, zapiši v `PROGRESS.md` pod »Ni bilo narejeno« in vključi na začetek prompta 52.
+
+## Kenney asseti (CC0)
+
+| Paket | Za kaj | Nujno | Brez paketa |
+|---|---|---|---|
+| [Furniture Kit](https://kenney.nl/assets/furniture-kit) | pohištvo | ne | primitivi |
+| [Toy Car Kit](https://kenney.nl/assets/toy-car-kit) | avtomobilčki (rezerva Car Kit) | ne | primitivi |
+| [Racing Kit](https://kenney.nl/assets/racing-kit) | stožci, ograje, rampe | ne | primitivi |
+| [Impact Sounds](https://kenney.nl/assets/impact-sounds) | trki, pristanek | ne | sinteza (WebAudio) |
+| [Interface Sounds](https://kenney.nl/assets/interface-sounds) | odštevanje, meni | ne | sinteza (WebAudio) |
+| [Music Jingles](https://kenney.nl/assets/music-jingles) | cilj, medalje | ne | sinteza (WebAudio) |
+
+- Zipe pripravi uporabnik v `D:/Git/Brainstorm/kenney/` (zunaj repoja). Kenney.nl zavrača samodejni dostop (403): ne prenašaj
+  sam in ne čakaj. Manjkajoč zip ne ustavi dela: uporabi rešitev iz tabele in to napiši v končni odgovor.
+- Povezave in vsebina paketov niso preverjene. Najprej preglej zip (tudi `License.txt`, CC0), razširi ga v začasno mapo.
+- V repo le uporabljene datoteke (`games/dirke/{models,sounds}/`) in vpis v skupni `CREDITS.md` v korenu. Zipov ne commitaj in ne briši;
+  na koncu povej uporabniku, katere lahko izbriše.
 
 ---
 

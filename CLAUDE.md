@@ -83,6 +83,12 @@ PROGRESS.md                               dnevnik dela
   izvedeni prompt (✅) iz seznama **odstrani**, dodaj vse prompte, ki so zdaj odklenjeni (vsi predpogoji ✅, v tabeli
   popravi tudi stolpec »Predpogoj«), in popravi opombe pri ostalih (npr. »idealno po …«). Nov prompt z izpolnjenimi
   predpogoji takoj dodaj v seznam. Pred commitom preveri: vsak ⬜ prompt z vsemi predpogoji ✅ je v seznamu, noben ✅ ni.
+- **Kenney asseti:** ko pišeš ali bistveno spremeniš prompt z grafiko ali zvokom, preveri, ali bi kateri paket s
+  [kenney.nl](https://kenney.nl/assets) (CC0) igro res izboljšal (izhodišče: `PREDLOGI-IGER.md`, »Asseti s Kenney.nl«).
+  V prompt napiši razdelek »Kenney asseti«: paket, povezava, za kaj, nujno/neobvezno in rešitev brez njega. Če ni
+  koristi, zadošča »Kenney: ne, ker …«. Vsebine paketa, ki je nisi videl, ne navajaj kot dejstvo. V odgovoru uporabniku
+  **naštej zipe za prenos**. Kenney.nl zavrača samodejni dostop (403), zato jih uporabnik prenese v `D:/Git/Brainstorm/kenney/` (zunaj repoja).
+  Izvedba: manjkajoč zip ne ustavi dela (rešitev brez njega); v repo le uporabljene datoteke + vir v `CREDITS.md`, zipov ne.
 - Ko prompt doda ali bistveno spremeni igro, posodobi tudi glavni `README.md` (seznam iger, »Struktura«).
 
 ## Git

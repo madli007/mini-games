@@ -99,6 +99,20 @@ Kazino **ne podpira** `?offline=1` (žetoni brez strežnika bi bili goljufija). 
 ponareja izidov. Izjemo zapiši v `CLAUDE.md` (Pravila) in `shared/README.md`. Dashboard in testi morajo v offline načinu
 še vedno delovati brez napak v konzoli.
 
+## Kenney asseti (CC0)
+
+| Paket | Za kaj | Nujno | Brez paketa |
+|---|---|---|---|
+| [Casino Audio](https://kenney.nl/assets/casino-audio) | žetoni, stave, izplačila | ne | sinteza (WebAudio) |
+| [Music Jingles](https://kenney.nl/assets/music-jingles) | Velik / Mega / Epski dobitek | ne | sinteza (WebAudio) |
+| [Interface Sounds](https://kenney.nl/assets/interface-sounds) | gumbi | ne | sinteza (WebAudio) |
+
+- Zipe pripravi uporabnik v `D:/Git/Brainstorm/kenney/` (zunaj repoja). Kenney.nl zavrača samodejni dostop (403): ne prenašaj
+  sam in ne čakaj. Manjkajoč zip ne ustavi dela: uporabi rešitev iz tabele in to napiši v končni odgovor.
+- Povezave in vsebina paketov niso preverjene. Najprej preglej zip (tudi `License.txt`, CC0), razširi ga v začasno mapo.
+- V repo le uporabljene datoteke (`games/kazino/sounds/`) in vpis v skupni `CREDITS.md` v korenu. Zipov ne commitaj in ne briši;
+  na koncu povej uporabniku, katere lahko izbriše.
+
 ---
 
 ## Fiksni del
@@ -113,7 +127,7 @@ res blokiran. Sproti vodi `PROGRESS.md` (sekcija »Kazino«: načrt s kljukicami
 
 ### Tehnično
 - Brez build koraka, ES moduli, relativne poti, besedila v slovenščini, `<body class="mg">`, `../../shared/ui.css` in
-  `cosmetics.css`. Grafika simbolov: lastna (SVG ali canvas), brez zunanjih slik z neznano licenco.
+  `cosmetics.css`. Grafika simbolov: lastna (SVG ali canvas), brez zunanjih slik z neznano licenco. Zvoki: gl. »Kenney asseti«.
 - Telefon (portret 375 px: mreža čez širino, velik gumb Vrti spodaj) in namizje.
 
 ### Testi
