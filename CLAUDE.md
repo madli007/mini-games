@@ -15,6 +15,7 @@ supabase/schema.sql                       shema huba (idempotentna)
 supabase/games/<id>.sql                   lastne tabele posamezne igre (če jih potrebuje)
 tests/, tests.html                        testi brez build koraka (tudi simulacija ekonomije)
 tools/shop-sql.mjs                        SQL blok kataloga za schema.sql
+tools/kazino-sql.mjs, kazino-golden.mjs   konfiguracija avtomatov → SQL, enakost JS = SQL
 prompts/README.md                         kazalo promptov (stanje, vrstni red, naslednja prosta številka)
 prompts/TEMPLATE-igra.md                  predloga prompta za novo igro
 PROGRESS.md                               dnevnik dela
@@ -33,6 +34,8 @@ PROGRESS.md                               dnevnik dela
   Ne podvajaj prijave, profila, lestvic, lobbyja, toastov ali modalov.
 - **Offline način je obvezen**: vsaka igra mora delovati brez Supabasea (`?offline=1`), multiplayer pa
   v več zavihkih istega brskalnika. Igra ne sme vedeti, kateri adapter teče.
+  **Izjema: Kazino** (`"online": true` v `games.json`) — žetone in izide hrani strežnik; offline pokaže le sporočilo,
+  lokalni adapter RPC-je zavrne (`online_only`) in izidov ne ponareja. Žetoni → kovanci ne sme obstajati nikjer.
 - Realtime igre: stanje prek `room.send` (broadcast), ne pišemo v bazo za vsak tick. Host preverja pravila
   in mora preživeti **prenos hosta** (`hostChanged`) — stanje redno pošiljaj vsem.
 - Potezne/asinhrone igre: `room.setState(..., { expectedVersion })` in `room.pushMove`.

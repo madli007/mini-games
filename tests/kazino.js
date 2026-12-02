@@ -1,0 +1,154 @@
+/* Testi kazina (motor, golden, simulacija RTP). */
+import { evalLines, evalSpin, makeRng, validateConfig, winTier } from '../games/kazino/engine/core.js';
+import { FEATURES } from '../games/kazino/engine/features.js';
+import { CONFIG } from '../games/kazino/machines/zlatorog.js';
+import { MACHINES } from '../games/kazino/machines/index.js';
+import { machinesSql } from '../tools/kazino-sql.mjs';
+import { LocalBackend } from '../shared/adapters/local.js';
+import { questsFor, expandTemplates } from '../shared/quests.js';
+import { simulate, RTP_MIN, RTP_MAX } from './kazino-sim.js';
+
+// mali avtomat: 3×3, 2 liniji; simboli 0 A, 1 B, 2 wild, 3 scatter
+const MINI = {
+  cols: 3, rows: 3, bets: [10], symbols: ['a', 'b', 'w', 's'], wild: 2, scatter: 3,
+  lines: [[1, 1, 1], [0, 1, 2]], pays: [[0, 0, 2, 10], [0, 0, 0, 20], [0, 0, 0, 50], []],
+  strips: { base: [[0], [0], [0]], free: [[1], [1], [1]] }, features: [],
+};
+const FS = { type: 'freeSpins', min: 3, awards: [0, 0, 0, 10, 15, 20], pays: [0, 0, 0, 20, 100, 500], retrigger: 5, step: 1, maxMult: 10, maxWin: 1000 };
+const ZERO = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+const ctxOf = (grid, over = {}) => ({ cfg: MINI, mode: 'base', mult: 1, state: {}, events: [], lines: [], units: 0, grid: grid.map(c => c.slice()), ...over });
+
+export function kazinoTests(test, { eq, ok }) {
+  test('kazino: linije — od leve, prekinitev, dve liniji hkrati', () => {
+    eq(evalLines(MINI, [[1, 0, 1], [1, 0, 1], [1, 0, 1]]).filter(l => l.line === 0), [{ line: 0, sym: 0, n: 3, units: 10 }]);
+    eq(evalLines(MINI, [[1, 0, 1], [1, 0, 1], [1, 1, 1]]), [{ line: 0, sym: 0, n: 2, units: 2 }], '2 enaka plačata');
+    eq(evalLines(MINI, [[3, 1, 0], [0, 0, 0], [0, 0, 0]]), [], 'z leve ni vrste');
+    eq(evalLines(MINI, ZERO).length, 2);
+  });
+  test('kazino: wild nadomesti simbol, sami wildi plačajo svoje, scatter prekine linijo', () => {
+    eq(evalLines(MINI, [[0, 2, 0], [0, 1, 0], [0, 2, 0]])[0], { line: 0, sym: 1, n: 3, units: 20 });
+    eq(evalLines(MINI, [[0, 2, 0], [0, 2, 0], [0, 2, 0]]).find(l => l.line === 0), { line: 0, sym: 2, n: 3, units: 50 });
+    eq(evalLines(MINI, [[3, 2, 3], [3, 3, 3], [3, 2, 3]]), []);
+    eq(evalLines(MINI, [[0, 3, 0], [0, 2, 0], [0, 2, 0]]).filter(l => l.line === 0), [], 'scatter na začetku');
+  });
+  test('kazino: razširjeni wild prekrije cel kolut, drugih ne', () => {
+    const c = ctxOf([[0, 2, 0], [2, 0, 1], [0, 0, 0]]);
+    FEATURES.expandingWild.afterGrid(c, { reels: [1, 2] });
+    eq(c.grid, [[0, 2, 0], [2, 2, 2], [0, 0, 0]]);
+    eq(c.events, [{ type: 'expand', reel: 1, from: [0] }]);
+  });
+  test('kazino: scatter plača in sproži brezplačne (3/4/5 → 10/15/20)', () => {
+    for (const [n, spins, pay] of [[2, 0, 0], [3, 10, 20], [4, 15, 100], [5, 20, 500]]) {
+      const cells = Array.from({ length: 9 }, (_, i) => (i < n ? 3 : 0));
+      const c = ctxOf([cells.slice(0, 3), cells.slice(3, 6), cells.slice(6)]);
+      FEATURES.freeSpins.evaluate(c, FS);
+      FEATURES.freeSpins.afterSpin(c, FS);
+      eq(c.units, pay);
+      ok(!!c.state.freeSpins === !!spins);
+      if (spins) eq(c.state.freeSpins, { left: spins, total: spins, mult: 1, won: 0, spins: 0 });
+    }
+  });
+  test('kazino: množitelj raste ob dobitku, obstane pri ×10, brez dobitka ostane', () => {
+    const go = (mult, units) => {
+      const fs = { left: 5, total: 10, mult, won: 0, spins: 5 };
+      const c = ctxOf(ZERO, { mode: 'free', state: { freeSpins: fs }, units, scatters: 0 });
+      FEATURES.freeSpins.afterSpin(c, FS);
+      eq(fs.mult, mult, 'staro stanje se ne spremeni na mestu');
+      return c.state.freeSpins;
+    };
+    eq(go(1, 10), { left: 4, total: 10, mult: 2, won: 10, spins: 6 });
+    eq(go(3, 0).mult, 3);
+    eq(go(10, 10).mult, 10);
+  });
+  test('kazino: ponovna sprožitev +5, konec, zgornja meja', () => {
+    const run = (fs, units, scatters) => {
+      const c = ctxOf(ZERO, { mode: 'free', state: { freeSpins: fs }, units, scatters });
+      FEATURES.freeSpins.afterSpin(c, FS);
+      return c;
+    };
+    let c = run({ left: 1, total: 10, mult: 2, won: 5, spins: 9 }, 0, 3);
+    eq(c.state.freeSpins.left, 5);
+    eq(c.state.freeSpins.total, 15);
+    c = run({ left: 1, total: 10, mult: 2, won: 5, spins: 9 }, 7, 0);
+    ok(!c.state.freeSpins);
+    eq(c.events, [{ type: 'freeEnd', won: 12, spins: 10, capped: false }]);
+    c = run({ left: 8, total: 10, mult: 10, won: 990, spins: 2 }, 500, 0);
+    eq(c.units, 10);
+    ok(!c.state.freeSpins);
+    eq(c.events[0].capped, true);
+  });
+  test('kazino: lepljivi wildi ostanejo med brezplačnimi in izginejo na koncu', () => {
+    const fs = { left: 3, total: 10, mult: 1, won: 0, spins: 7 };
+    let c = ctxOf(ZERO, { mode: 'free', state: { freeSpins: fs, stickyWilds: [4] } });
+    FEATURES.stickyWilds.afterGrid(c);
+    eq(c.grid[1][1], 2);
+    c.grid[2][0] = 2;
+    FEATURES.stickyWilds.afterSpin(c);
+    eq(c.state.stickyWilds, [4, 6]);
+    c = ctxOf([[2, 0, 0], [0, 0, 0], [0, 0, 0]], { mode: 'base', state: {} });
+    FEATURES.stickyWilds.afterSpin(c);
+    ok(!c.state.stickyWilds, 'osnovna igra ne lepi');
+    c = ctxOf([[2, 0, 0], [0, 0, 0], [0, 0, 0]], { mode: 'free', state: { stickyWilds: [0] } });
+    FEATURES.stickyWilds.afterSpin(c);
+    ok(!c.state.stickyWilds, 'konec funkcije');
+  });
+  test('kazino: scatter pod lepljivim wildom ne šteje, množitelj velja za cel vrtljaj', () => {
+    const cfg = { ...MINI, strips: { base: [[0], [0], [0]], free: [[3], [3], [0]] }, features: [FS, { type: 'stickyWilds' }] };
+    const r = evalSpin(cfg, 1, { freeSpins: { left: 2, total: 10, mult: 4, won: 0, spins: 8 }, stickyWilds: [0, 1, 2, 3, 4, 5] });
+    ok(!r.events.some(e => e.type === 'scatter'));
+    eq(r.lines.reduce((a, l) => a + l.units, 0), 20);
+    eq(r.units, 80, 'dve liniji × množitelj 4');
+    eq(r.mult, 4);
+  });
+  test('kazino: isto seme → isti izid, stanje se ne spremeni', () => {
+    const st = Object.freeze({ freeSpins: Object.freeze({ left: 4, total: 10, mult: 2, won: 0, spins: 6 }), stickyWilds: Object.freeze([3, 4, 5]) });
+    eq(evalSpin(CONFIG, 123456, st), evalSpin(CONFIG, 123456, st));
+    const a = makeRng(99), b = makeRng(99);
+    for (let i = 0; i < 20; i++) eq(a(), b());
+  });
+  test('kazino: konfiguracije veljavne, druge velikosti mreže delujejo', () => {
+    for (const m of MACHINES) { eq(validateConfig(m.cfg), [], m.id); eq(m.names.length, m.cfg.symbols.length); }
+    for (const strips of Object.values(CONFIG.strips)) for (const s of strips) ok(!s.includes(9), 'skrinje še ni na trakovih');
+    const big = { ...MINI, cols: 6, rows: 5, lines: [[4, 4, 4, 4, 4, 4]], pays: [[0, 0, 0, 1, 2, 3, 9], [], [], []], strips: { base: Array(6).fill([0]) } };
+    eq(evalSpin(big, 5).units, 9);
+  });
+  test('kazino: stopnje velikih dobitkov (×15, ×40, ×100)', () => {
+    eq([14.9, 15, 40, 99.9, 100].map(x => winTier(x)?.id || null), [null, 'big', 'mega', 'mega', 'epic']);
+  });
+  test('kazino: golden — JS = kazino_eval (izidi potrjeni z md5 na Supabaseu)', ctx => {
+    const g = ctx.kazinoGolden;
+    eq(g.v, CONFIG.v, 'po spremembi konfiguracije: tools/kazino-golden.mjs');
+    for (const c of g.cases) eq(evalSpin(CONFIG, c.seed, c.state), c.out, 'seme ' + c.seed);
+    ok(g.cases.length >= 190);
+    for (const t of ['expand', 'freeStart', 'retrigger', 'freeEnd', 'scatter']) ok(g.cases.some(c => c.out.events.some(e => e.type === t)), t);
+    return `${g.cases.length} primerov`;
+  });
+  test('kazino: konfiguracija = SQL', ctx => {
+    const sql = ctx.kazinoSql.replace(/\r\n/g, '\n');
+    ok(sql.includes(machinesSql()), 'poženi node tools/kazino-sql.mjs --write');
+    for (const f of CONFIG.features) ok(sql.includes('private.kazino_f_' + f.type.toLowerCase() + '('), f.type);
+    ok(!/grant (insert|update|delete|all)[^;]*kazino_/i.test(sql), 'klient ne sme pisati');
+  });
+  test('kazino: offline zavrne RPC-je, samodejnih nalog za kazino ni', async ctx => {
+    const b = new LocalBackend({ userId: 'kz-test' });
+    for (const fn of [() => b.kazinoState(), () => b.kazinoSpin({ machine: 'zlatorog', bet: 10 })]) {
+      let code = null;
+      try { await fn(); } catch (e) { code = e.code; }
+      eq(code, 'online_only');
+    }
+    ok(ctx.games.some(g => g.id === 'kazino' && g.online === true && g.status === 'live'));
+    ok(!expandTemplates(ctx.games).some(q => q.game === 'kazino'));
+    eq(questsFor('2026-12-02', ctx.games).length, 5);
+  });
+  test('kazino: RTP 94,5–96,5 % (3.000.000 vrtljajev)', () => {
+    const notes = [];
+    for (const m of MACHINES) {
+      const r = simulate(m.cfg, 3e6);
+      ok(r.rtp >= RTP_MIN && r.rtp <= RTP_MAX, `${m.id}: RTP ${(r.rtp * 100).toFixed(2)} %`);
+      ok(r.hitEvery > 3.5 && r.hitEvery < 4.5, 'dobitek na ' + r.hitEvery);
+      ok(r.freeEvery > 130 && r.freeEvery < 170, 'brezplačni na ' + r.freeEvery);
+      notes.push(`${m.id} ${(r.rtp * 100).toFixed(2)} %, dobitek 1/${r.hitEvery.toFixed(2)}, brezplačni 1/${r.freeEvery.toFixed(0)}`);
+    }
+    return notes.join('; ');
+  });
+}

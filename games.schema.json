@@ -30,6 +30,7 @@
         "items": { "type": "string", "pattern": "^[a-zčšž0-9-]{2,20}$" }
       },
       "status": { "type": "string", "enum": ["live", "soon"] },
+      "online": { "type": "boolean", "description": "true = igra deluje samo s povezavo (brez offline načina); samodejne naloge »Odigraj igro …« je ne vključijo." },
       "scoreOrder": { "type": "string", "enum": ["asc", "desc"], "description": "asc = manjši rezultat je boljši (npr. čas). Privzeto desc." },
       "scoreUnit": { "type": "string", "maxLength": 10, "description": "Enota rezultata za prikaz (npr. ms)." },
       "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Barva kartice na dashboardu." },

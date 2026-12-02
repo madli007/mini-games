@@ -16,6 +16,7 @@ gre njen SQL v `supabase/games/<id>.sql`:
 | `krogla.sql` | ghosti, zlati časi, proge skupnosti (vzorec za `hub.saveGhost`, `hub.publishLevel`) |
 | `skoki.sql` | ghosti (več je bolje), pokal (`hub.cupSubmit`) |
 | `herodle*.sql` | dnevni junak, namigi, napredek Herodla |
+| `kazino.sql` | žetoni, motor avtomatov v plpgsql, RPC `kazino_state` in `kazino_spin` (blok avtomatov: `tools/kazino-sql.mjs`) |
 | `gneca.sql` | samo zgodovina: `gneca_saves` je prenesena v skupno tabelo **`game_saves`** (`schema.sql`) |
 
 Shranjen napredek (`hub.loadSave` / `hub.writeSave`, `shared/progress.js`) ima **ena skupna tabela `game_saves`** v

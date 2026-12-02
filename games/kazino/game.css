@@ -1,0 +1,103 @@
+/* Kazino — predsoba in avtomat */
+.kz { padding-top: 12px; padding-bottom: 24px; }
+.kz-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.kz-top__name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 19px; }
+.kz-chips { padding: 6px 14px; border-radius: 99px; background: #2a1a05; border: 2px solid var(--mg-yellow); color: #ffe9a0; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kz-msg { text-align: center; max-width: 520px; margin: 40px auto; }
+.kz-msg .big { font-size: 56px; }
+
+.kz-cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.kz-card { font: inherit; text-align: left; color: inherit; cursor: pointer; display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: center; padding: 16px; border-radius: var(--mg-r3);
+  border: 2px solid var(--mg-yellow); background: linear-gradient(135deg, #3b1d6b, #7a2f5e 60%, #c96a2c); touch-action: manipulation; }
+.kz-card svg { width: 104px; height: 104px; }
+.kz-card b { display: block; font-size: 22px; line-height: 1.2; margin-bottom: 4px; }
+.kz-card--soon { cursor: default; border: 2px dashed var(--mg-line); background: var(--mg-panel); color: var(--mg-dim); }
+.kz-card--soon .q { font-size: 64px; text-align: center; opacity: .5; }
+.kz-card .mg-badge { margin-top: 6px; }
+.kz-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+.kz-stats span { color: var(--mg-dim); font-size: 14px; display: block; }
+.kz-stats b { font-size: 20px; font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------- avtomat */
+#machine { max-width: 760px; margin: 0 auto; }
+.kz-board { position: relative; padding: 10px; border-radius: 20px; border: 3px solid #c98a12;
+  background: radial-gradient(120% 80% at 50% 0, #6b3fa0, #2a1650 60%, #170b33); box-shadow: inset 0 0 30px rgba(0, 0, 0, .6), 0 8px 30px rgba(0, 0, 0, .4); transition: background .4s; }
+.kz-board.is-free { border-color: #ffd23f; background: radial-gradient(120% 80% at 50% 0, #d96a1f, #8a1f4e 55%, #32093a); }
+.kz-free { min-height: 34px; display: flex; gap: 6px 14px; justify-content: center; align-items: center; flex-wrap: wrap; font-weight: 700; color: #ffe9a0; font-size: 15px; }
+.kz-free b { color: #fff; font-size: 20px; }
+.kz-free .m { background: #7a1030; border: 2px solid #ffd23f; border-radius: 99px; padding: 0 12px; }
+.kz-free .m b { color: #ffd23f; }
+.kz-free .tag { color: #d9c8ff; font-weight: 600; }
+.kz-defs { position: absolute; width: 0; height: 0; }
+.kz-grid { container-type: inline-size; position: relative; display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 0; border-radius: 12px; overflow: hidden; background: #120829; aspect-ratio: calc(var(--cols)) / calc(var(--rows) * .96); }
+.kz-reel { position: relative; overflow: hidden; min-width: 0; border-right: 1px solid rgba(255, 255, 255, .12); background: linear-gradient(#1b0e3c, #2c1a5c 50%, #1b0e3c); }
+.kz-reel:nth-of-type(5n) { border-right: 0; }
+.kz-strip { position: absolute; inset: 0; will-change: transform; }
+.kz-strip.spin { filter: blur(1.5px); }
+.kz-cell { height: calc(100% / var(--rows)); padding: 4%; display: grid; place-items: center; }
+.kz-cell svg { width: 100%; height: 100%; min-height: 0; overflow: visible; }
+.kz-over { position: absolute; inset: 0; pointer-events: none; }
+.kz-tall { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kz-over.jump .kz-tall { animation: kz-jump .6s cubic-bezier(.2, .9, .3, 1.2) both; }
+.kz-over.sticky { box-shadow: inset 0 0 0 3px #ffd23f; animation: kz-pulse 1.4s ease-in-out infinite; }
+@keyframes kz-jump { 0% { transform: translateY(100%) scaleY(.4); } 55% { transform: translateY(-8%) scaleY(1.06); } 100% { transform: none; } }
+@keyframes kz-pulse { 50% { box-shadow: inset 0 0 0 3px #fff3b0, inset 0 0 22px #ffc531; } }
+.kz-reel.tense { box-shadow: inset 0 0 0 3px #ffd23f, inset 0 0 40px #ffc531; animation: kz-tense .25s linear infinite alternate; }
+@keyframes kz-tense { to { filter: brightness(1.35); } }
+.kz-grid.dim .kz-cell { opacity: .38; transition: opacity .2s; }
+.kz-grid.dim .kz-cell.hit { opacity: 1; animation: kz-hit .6s ease-in-out infinite alternate; }
+.kz-grid.dim .kz-over:not(.hit) { opacity: .5; }
+.kz-grid.dim .kz-over .kz-cell { opacity: 1; }
+@keyframes kz-hit { to { transform: scale(1.1); filter: drop-shadow(0 0 8px #ffd23f); } }
+.kz-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.kz-lines polyline { fill: none; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; opacity: .85; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px #000); }
+.kz-win { min-height: 40px; display: grid; place-items: center; font-size: 19px; font-weight: 700; color: #ffe9a0; text-align: center; padding-top: 6px; font-variant-numeric: tabular-nums; }
+.kz-win b { color: #ffd23f; font-size: 26px; }
+
+.kz-ctl { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; margin-top: 12px; }
+.kz-bet { display: flex; align-items: center; gap: 8px; }
+.kz-bet span { min-width: 64px; text-align: center; line-height: 1.1; }
+.kz-bet small { display: block; color: var(--mg-dim); }
+.kz-bet b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.kz-bet .mg-btn { min-width: 46px; padding: 8px 0; font-size: 22px; }
+.kz-spin { min-height: 68px; font-size: 24px; touch-action: manipulation; }
+.kz-opts { display: flex; gap: 6px; }
+.kz-opts [aria-pressed=true], .kz-opts .on { border-color: var(--mg-green); color: var(--mg-green); }
+.kz-ctl button:disabled { opacity: .45; }
+
+/* ------------------------------------------------------------- prekrivni zasloni */
+.kz-overlay { position: absolute; inset: 0; z-index: 5; border-radius: 17px; display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; padding: 16px; background: rgba(16, 4, 34, .86); animation: kz-in .25s ease-out; }
+@keyframes kz-in { from { opacity: 0; transform: scale(.92); } }
+.kz-overlay h2 { margin: 0; font-family: var(--mg-font-title); font-size: clamp(16px, 4.6vw, 30px); color: #ffd23f; text-shadow: 0 3px 0 #7a1030; }
+.kz-overlay .n { font-size: clamp(38px, 11vw, 76px); font-weight: 800; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.kz-overlay p { margin: 0; color: #ffe9a0; }
+.kz-overlay--mega h2 { color: #ff4fd8; }
+.kz-overlay--epic h2 { color: #4de1ff; animation: kz-hit .5s ease-in-out infinite alternate; }
+
+/* pravila */
+.kz-pay { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.kz-pay div { display: flex; gap: 8px; align-items: center; background: var(--mg-panel-2); border-radius: 10px; padding: 6px 8px; font-size: 14px; line-height: 1.25; }
+.kz-pay svg { width: 46px; height: 46px; flex: none; }
+.kz-linemap { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; text-align: center; font-size: 12px; }
+.kz-linemap i { display: grid; gap: 2px; }
+.kz-linemap u { height: 8px; border-radius: 2px; background: var(--mg-line); text-decoration: none; }
+.kz-linemap u.on { background: var(--mg-yellow); }
+
+@media (max-width: 640px) {
+  .kz { padding-left: 8px; padding-right: 8px; padding-bottom: calc(176px + env(safe-area-inset-bottom)); }
+  .kz-board { padding: 6px; }
+  .kz-grid { aspect-ratio: calc(var(--cols)) / calc(var(--rows) * 1.2); }
+  #btnLobby span { display: none; }
+  .kz-ctl { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; margin: 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); background: rgba(9, 10, 26, .96); border-top: 1px solid var(--mg-line);
+    grid-template-columns: auto 1fr; gap: 10px; }
+  .kz-spin { grid-column: 2; grid-row: 2; width: 100%; padding-left: 8px; padding-right: 8px; }
+  .kz-bet { grid-column: 1; grid-row: 2; }
+  .kz-opts { grid-row: 1; grid-column: 1 / -1; justify-content: center; }
+  .kz-opts .mg-btn { padding: 6px 9px; font-size: 13px; }
+  .kz-bet .mg-btn { min-width: 40px; min-height: 40px; }
+  .kz-bet span { min-width: 50px; }
+  .kz-bet { gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kz *, .kz *::before { animation: none !important; transition: none !important; }
+}

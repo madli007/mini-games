@@ -58,6 +58,8 @@
  * @property {(o:{game:string, id:string}) => Promise<Object|null>} getLevel
  * @property {(o:{game:string, id:string}) => Promise<boolean>} deleteLevel
  * @property {(o:{game:string, id:string}) => Promise<boolean>} levelPlayed
+ * @property {() => Promise<Object>} kazinoState   offline vrže online_only
+ * @property {(o:{machine:string, bet:number}) => Promise<Object>} kazinoSpin   offline vrže online_only
  * @property {(o:{game:string, maxPlayers?:number, settings?:Object, isPublic?:boolean}) => Promise<RoomRow>} createRoom
  * @property {(code:string) => Promise<RoomRow>} joinRoom
  * @property {(code:string) => Promise<Object|null>} findRoom

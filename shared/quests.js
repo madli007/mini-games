@@ -110,7 +110,7 @@ export function expandTemplates(games) {
     || (need === 'distinct2' && info.live.length >= 2);
   for (const t of TEMPLATES) {
     if (t.id.includes('{g}')) {
-      const list = t.needs === 'mp' ? info.mp : t.needs === 'party' ? info.party : t.needs === 'daily' ? info.daily : info.live;
+      const list = t.needs === 'mp' ? info.mp : t.needs === 'party' ? info.party : t.needs === 'daily' ? info.daily : info.live.filter(g => !g.online);   // brez iger samo s povezavo (offline jih ni mogoče opraviti)
       for (const g of list) {
         out.push({ ...t, id: t.id.replace('{g}', g.id), event: t.event.replace('{g}', g.id), text: t.text.replace('{game}', g.name), game: g.id });
       }

@@ -633,7 +633,7 @@ arhitekturo brez sprememb v `shared/`: ena mapa `games/<id>/`, čista logika v `
 
 ### Kazino (ločena valuta)
 
-63. 📝 **Kazino: avtomati za žetone** ★★ — prompti [`46-kazino-slot`](prompts/46-kazino-slot.md) (jedro, brezplačni vrtljaji), [`47-kazino-bonus-jackpot`](prompts/47-kazino-bonus-jackpot.md) (bonus, jackpot, lestvica), [`48-kazino-trgovina`](prompts/48-kazino-trgovina.md) (menjava, kozmetika za žetone) (`games/kazino/`)
+63. 🟡 **Kazino: avtomati za žetone** ★★ — prompti ✅ [`46-kazino-slot`](prompts/46-kazino-slot.md) (jedro, brezplačni vrtljaji), [`47-kazino-bonus-jackpot`](prompts/47-kazino-bonus-jackpot.md) (bonus, jackpot, lestvica), [`48-kazino-trgovina`](prompts/48-kazino-trgovina.md) (menjava, kozmetika za žetone) (`games/kazino/`)
     - **Ločena valuta (žetoni 🎰)**, da varianca ne poruši kovančne ekonomije: dnevni dvig na 1.000, menjava samo
       kovanci → žetoni, nikoli nazaj. Z žetoni se kupuje posebna kozmetika, ki je s kovanci ni.
     - **Izid računa strežnik** (Postgres funkcije v Supabaseu, seme iz pgcrypto), klient le prikazuje — brez goljufanja,

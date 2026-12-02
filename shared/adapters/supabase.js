@@ -14,6 +14,7 @@ const KNOWN = ['not_today', 'room_not_found', 'room_started', 'room_full', 'vers
   'not_enough_coins', 'not_owned', 'not_free', 'locked', 'owned', 'unavailable', 'claimed', 'expired',
   'impossible_time', 'ghost_too_big', 'unknown_level', 'invalid_level', 'level_too_big', 'too_many_levels',
   'cup_closed', 'cup_already', 'cup_no_r1', 'cup_cut', 'cup_too_big', 'cup_impossible', 'cup_unknown',
+  'not_enough_chips', 'too_fast', 'daily_limit', 'bad_bet', 'unknown_machine',
   'invalid'];   // 'invalid' zadnji: daljša imena (invalid_level) imajo prednost
 const MESSAGES = {
   not_today: 'To okence danes ni odprto.',
@@ -43,6 +44,11 @@ const MESSAGES = {
   cup_too_big: 'Zapis skoka je neveljaven ali prevelik.',
   cup_impossible: 'Nemogoč rezultat.',
   cup_unknown: 'Neznana postaja.',
+  not_enough_chips: 'Premalo žetonov.',
+  too_fast: 'Prehitro. Počakaj trenutek.',
+  daily_limit: 'Dosežena je dnevna meja vrtljajev (5000). Vrni se jutri.',
+  bad_bet: 'Vložek ni veljaven.',
+  unknown_machine: 'Ta avtomat ne obstaja.',
 };
 
 /** Vrstica objavljene proge (profil avtorja splošči kot pri ghostih). */
@@ -336,6 +342,17 @@ export class SupabaseBackend {
     if (JSON.stringify(data).length > 60000) throw codedError('invalid', 'Zapis je prevelik.');
     check(await this.client.from('game_saves').upsert({ user_id: this.userId, game, slot, data, rev: Math.max(0, Math.round(rev)), updated_at: new Date().toISOString() }, { onConflict: 'user_id,game,slot' }));
     return true;
+  }
+
+  /* ------------------------------- kazino -------------------------------- */
+  // Izid izračuna strežnik (supabase/games/kazino.sql); klient ga samo prikaže.
+
+  async kazinoState() {
+    return check(await this.client.rpc('kazino_state'));
+  }
+
+  async kazinoSpin({ machine, bet }) {
+    return check(await this.client.rpc('kazino_spin', { p_machine: machine, p_bet: bet }));
   }
 
   /* ------------------------------- pokal --------------------------------- */

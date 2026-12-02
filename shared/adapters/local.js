@@ -516,6 +516,12 @@ export class LocalBackend {
     return g ? { user_id: g.user_id, time_ms: g.time_ms, data: g.data } : null;
   }
 
+  /* ------------------------------- kazino -------------------------------- */
+  // Namenoma brez offline izvedbe: žetoni brez strežnika bi bili goljufija.
+
+  async kazinoState() { throw codedError('online_only', 'Kazino deluje samo s povezavo.'); }
+  async kazinoSpin() { throw codedError('online_only', 'Kazino deluje samo s povezavo.'); }
+
   /* --------------------------- shranjen napredek --------------------------- */
 
   async loadSave({ game, slot = 'main' }) {

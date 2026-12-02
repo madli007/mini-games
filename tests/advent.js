@@ -135,7 +135,7 @@ export function adventTests(test, { eq, ok, throwsCode, users, rich }) {
       if (/^(play|daily|score):/.test(c.event)) eq(c.event.split(':')[1], c.game, `dan ${c.day}:`);
       per[c.game] = (per[c.game] || 0) + 1;
     }
-    for (const g of live) ok(per[g] >= 1 && per[g] <= 3, `${g}: ${per[g] || 0}× (dovoljeno 1–3)`);
+    for (const g of live.filter(id => !ctx.games.find(x => x.id === id).online)) ok(per[g] >= 1 && per[g] <= 3, `${g}: ${per[g] || 0}× (dovoljeno 1–3)`);
     // vsi izzivi so izvedljivi solo (odločitev uporabnika 29. 11. 2026: brez multiplayer izzivov); 24. 12. Božični pinball
     for (const c of list) {
       ok(!['mp', 'party', 'win'].includes(c.event) && !/mp-win$|br-win$|:zmaga$|:duel$|:tekma$|:oder$/.test(c.event), `dan ${c.day}: ${c.event} zahteva multiplayer`);

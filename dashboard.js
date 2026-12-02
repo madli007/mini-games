@@ -5,7 +5,7 @@ import { recapYearFor } from './shared/recap.js';
 const $ = s => document.querySelector(s);
 const esc = ui.esc;
 const MODE = { single: 'Solo', realtime: 'V živo', turn: 'Potezno', async: 'Asinhrono' };
-const TAG = { party: 'Party', daily: 'Dnevni izziv', strategija: 'Strategija', arkada: 'Arkada', rekordi: 'Rekordi', akcija: 'Akcija', hitrost: 'Hitrost', sezona: 'Sezona' };
+const TAG = { party: 'Party', daily: 'Dnevni izziv', strategija: 'Strategija', arkada: 'Arkada', rekordi: 'Rekordi', akcija: 'Akcija', hitrost: 'Hitrost', sezona: 'Sezona', kazino: 'Kazino', sreča: 'Sreča' };
 const TAG_COLOR = { party: 'pink', daily: 'cyan', rekordi: 'yellow' };
 
 let games = [];
@@ -361,7 +361,7 @@ function renderGames() {
     return `<${tag}>
       ${live ? '' : '<span class="dash-game__soon">Kmalu</span>'}
       <div class="dash-game__top"><span class="dash-game__icon">${icon(g)}</span><span class="dash-game__name">${esc(g.name)}</span></div>
-      <div class="dash-game__desc">${esc(g.description)}</div>
+      <div class="dash-game__desc">${esc(g.online && hub.offline ? g.name + ' deluje samo s povezavo.' : g.description)}</div>
       <div class="dash-game__tags">
         <span class="mg-badge">👥 ${pl}</span>
         <span class="mg-badge">${MODE[g.mode]}</span>
@@ -443,6 +443,7 @@ async function main() {
   try { games = await hub.games(); } catch (e) { console.error('games.json:', e); games = []; }
   renderGames();
   await hub.init({ requireProfile: false });
+  if (hub.offline) renderGames();   // igre »samo s povezavo« pokažejo obvestilo
   header();
   setupJoin();
   setupQuests();

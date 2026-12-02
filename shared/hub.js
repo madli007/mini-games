@@ -425,6 +425,18 @@ export const hub = {
     }
   },
 
+  /* ------------------------------ kazino ------------------------------ */
+  // Samo s Supabaseom; offline oba klica vržeta napako s kodo 'online_only'.
+
+  /** Žetoni, dnevni dvig, statistika in funkcije v teku: { chips, refill, stats, machines, states }. */
+  kazinoState() { return hub.backend.kazinoState(); },
+
+  /**
+   * En vrtljaj; izid izračuna strežnik.
+   * @throws err.code not_enough_chips · bad_bet · too_fast · daily_limit · unknown_machine · online_only
+   */
+  kazinoSpin(machine, bet) { return hub.backend.kazinoSpin({ machine, bet }); },
+
   /* ------------------------------ naloge ------------------------------ */
 
   _games: null,

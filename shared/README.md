@@ -19,6 +19,8 @@ ui.header({ title: 'Moja igra' });          // »← Hub«, ime igre, profil
 ```
 
 Igre **ne vedo**, ali teče Supabase ali offline način — API je isti.
+**Izjema je Kazino** (samo s povezavo): `hub.kazinoState()` in `hub.kazinoSpin(avtomat, vložek)` offline vržeta napako
+`online_only`. Takšna igra ima v `games.json` `"online": true` (kartica offline pokaže obvestilo, samodejnih nalog »Odigraj igro …« ni).
 
 | Datoteka | Vsebina |
 |---|---|

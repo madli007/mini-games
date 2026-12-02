@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a1a">
+<meta name="description" content="Kazino — avtomati za žetone. Brez pravega denarja.">
+<title>Kazino · MINI GAMES</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎰%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../shared/ui.css">
+<link rel="stylesheet" href="../../shared/cosmetics.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body class="mg">
+  <main class="mg-container kz">
+    <div class="kz-top mg-hidden" id="top">
+      <button class="mg-btn mg-btn--ghost mg-btn--small mg-hidden" id="btnLobby" aria-label="Nazaj na avtomate">←<span> Avtomati</span></button>
+      <b class="kz-top__name" id="mName"></b>
+      <span class="kz-chips" title="Žetoni"><span aria-hidden="true">🎰</span> <b id="chips">—</b></span>
+      <button class="mg-btn mg-btn--ghost mg-btn--small" id="btnSound" aria-label="Zvok">🔊</button>
+    </div>
+
+    <section id="msg" class="mg-card mg-stack kz-msg mg-hidden"></section>
+
+    <section id="lobby" class="mg-stack mg-hidden">
+      <div class="kz-cards" id="cards"></div>
+      <div class="mg-grid mg-grid--2">
+        <div class="mg-card"><h2 class="mg-title">Moja statistika</h2><div class="kz-stats" id="stats"></div></div>
+        <div class="mg-card"><h2 class="mg-title">Žetoni</h2>
+          <p>Vsak dan se stanje dvigne na <b>1.000 🎰</b>, če jih imaš manj. Žetoni so samo za zabavo:
+            nimajo denarne vrednosti in jih <b>ni mogoče zamenjati v kovance</b>.</p>
+          <p class="mg-muted">Vsak izid izžreba strežnik. Avtomati dolgoročno vrnejo okoli 95–96 % vložkov.</p></div>
+      </div>
+    </section>
+
+    <section id="machine" class="mg-hidden">
+      <div class="kz-board" id="board">
+        <div class="kz-free" id="free" aria-live="polite"></div>
+        <div id="reels"></div>
+        <div class="kz-win" id="win" aria-live="polite"></div>
+      </div>
+      <div class="kz-ctl">
+        <div class="kz-bet"><button class="mg-btn mg-btn--ghost" id="betDown" aria-label="Manjši vložek">−</button>
+          <span><small>Vložek</small><b id="bet">10</b></span>
+          <button class="mg-btn mg-btn--ghost" id="betUp" aria-label="Večji vložek">+</button></div>
+        <button class="mg-btn mg-btn--green mg-btn--big kz-spin" id="btnSpin">Vrti</button>
+        <div class="kz-opts">
+          <button class="mg-btn mg-btn--ghost mg-btn--small" id="btnAuto">Samodejno</button>
+          <button class="mg-btn mg-btn--ghost mg-btn--small" id="btnFast" aria-pressed="false">Hitro</button>
+          <button class="mg-btn mg-btn--ghost mg-btn--small" id="btnInfo">Pravila</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

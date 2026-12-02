@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Kazino 2/3 — bonus igra, skupni jackpot, lestvica in dosežki
 
-> **Stanje:** ⬜ čaka — predpogoj 46
+> **Stanje:** ⬜ čaka — predpogoj 46 ✅
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/47-kazino-bonus-jackpot.md in ga v celoti izvedi.«**

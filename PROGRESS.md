@@ -2143,3 +2143,36 @@ Povratna informacija: lestvica kaže le en rezultat, pravila in legenda se slabo
 - Vzrok: modeli Kenney in nekaj kosov s kodo so imeli trikotnike s ploščino 0 → normala 0 → NaN v senčilniku → bloom ga razmaže čez zaslon.
 - Popravek: `flatNormals` (`render/models.js`) take trikotnike odstrani. Ultra, vseh 28 prog: 0 ničelnih normal, 0 skokov svetlosti (prej do 200/255 na progi 01).
 - Testi: 324/324.
+
+# Kazino (prompt 46, 2. 12. 2026)
+
+## Načrt
+- [x] `supabase/games/kazino.sql`: denarnice, avtomati, stanje funkcij, dnevnik, motor v plpgsql, RPC `kazino_state` in `kazino_spin`; pognano (migracije `kazino_*`)
+- [x] Motor JS z vtičniki (`freeSpins`, `stickyWilds`, `expandingWild`), avtomat »Zlatorogov zaklad«, `tools/kazino-sql.mjs`
+- [x] Enakost JS = SQL: 197 primerov, md5 se ujema (`tools/kazino-golden.mjs`, `tests/kazino-golden.json`); ločeno preverjena še zgornja meja
+- [x] Predsoba, izris, zvok (Kenney + sinteza), samodejno vrtenje, Hitro, brezplačni vrtljaji, stopnje dobitkov, pravila
+- [x] Brez offline načina (`online: true` v `games.json`), dokumentirano v `CLAUDE.md` in `shared/README.md`
+- [x] Testi, simulacija, `games/kazino/README.md`
+
+## Dnevnik
+- **RTP 95,5 %** (20 mio. vrtljajev): linije 58,3, rogovi 1,6, brezplačni 35,6. Dobitek 1/3,77, brezplačni 1/152, povprečno 54×.
+- Prva uglasitev je imela RTP 495 % (lepljivi razširjeni wildi × množitelj): brezplačni vrtljaji imajo zato svoje, daljše trakove.
+- Zneski motorja so v desetinah vložka (brez ulomkov). Seme je 32-bitno, iz `gen_random_bytes`.
+- Zgornja meja funkcije 5.000 × vložek (omeji varianco in velikost števil).
+- Najdeno pri preizkusu: `stats = kazino_spin.stats` v `update` ni veljavno (spremenljivka → `nstats`).
+- Ekonomija: žetoni → kovanci ne obstaja. `reportGame` enkrat na 25 plačanih vrtljajev.
+- Samodejne naloge »Odigraj igro …« in adventni test izpuščajo igre z `online: true`.
+
+## Preverjeno
+- SQL z lažno prijavo v razveljavljeni transakciji: dnevni dvig (5 → 1.000), neveljavni vložki (11, −10, null), neznan avtomat, drug vložek med
+  brezplačnimi, brez žetonov, prehitro, dnevna meja, pisanje v vse `kazino_*` tabele, klic notranjih funkcij, anon — vse zavrnjeno; konec funkcije izplača prav.
+- Prava povezava iz brskalnika: RPC-ja vrneta `no_profile`, `update` na `kazino_wallets` zavrnjen (42501).
+- Vmesnik (375×812 in namizje) z **nadomestnim strežnikom v brskalniku** (isti motor JS): vrtenje, razširitev, Mega dobitek, brezplačni do konca,
+  nadaljevanje sredi funkcije z lepljivim kolutom, samodejno vrtenje (25; ustavi se ob velikem dobitku), premalo žetonov, izpad povezave, preslednica.
+- `?offline=1`: sporočilo v kazinu in na kartici, brez napak. Testi 339/339 (node in `tests.html`).
+- Advisors: security le že znano »Anonymous Access Policies«, performance le »unused index« (nove tabele).
+
+## Ni bilo preverjeno
+- **Igranje v brskalniku s pravim profilom na Supabaseu** (dnevni dvig, vrtljaji in osvežitev strani sredi brezplačnih): v podoknu ni profila,
+  novega na produkciji nisem ustvaril brez dovoljenja.
+- Zvok na sluh, `prefers-reduced-motion`, pravi telefon, avtomati z drugo velikostjo mreže v izrisu (motor preverjen s 6×5).

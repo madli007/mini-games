@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Kazino 1/3 — žetoni, motor in prvi avtomat z brezplačnimi vrtljaji
 
-> **Stanje:** ⬜ čaka
+> **Stanje:** ✅ narejeno (2. 12. 2026, commit `COMMIT46`)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/46-kazino-slot.md in ga v celoti izvedi.«**

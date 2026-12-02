@@ -18,11 +18,12 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   **Dirka frnikol**, **Smučarski skoki** (2,5D, deterministična fizika, 3 skakalnice, prava pravila
   točkovanja, veter, trening z ghosti in rekord skakalnice), **Gneča** (3D »crowd« strelec: top, vrata ×2/×3/−/÷, horde,
   velikani in stolp; 20 nivojev v dveh sklopih s šefom, delavnica z nadgradnjami, dnevni nivo s fiksnimi nadgradnjami;
-  napredek se shranjuje online prek `hub.writeSave`) in napovedane igre (npr. **Motorist**, fizikalni trial — prompti
+  napredek se shranjuje online prek `hub.writeSave`), **Kazino** (avtomati za žetone brez pravega denarja, samo s povezavo:
+  »Zlatorogov zaklad« z razširjenimi wildi in brezplačnimi vrtljaji, izid izračuna strežnik) in napovedane igre (npr. **Motorist**, fizikalni trial — prompti
   32–34, in **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
   [`prompts/README.md`](prompts/README.md)).
 - Čisti HTML/CSS/JS z ES moduli. **Brez build koraka, brez npm odvisnosti.**
-- Backend: Supabase (anonimna prijava, RLS, realtime). Brez njega vse deluje v **offline načinu**.
+- Backend: Supabase (anonimna prijava, RLS, realtime). Brez njega vse razen Kazina deluje v **offline načinu**.
 
 ## Zagon lokalno
 
@@ -66,7 +67,8 @@ Shema huba (`supabase/schema.sql`) je na projektu **že pognana**; pinball tabel
 5. **Hrčkova krogla (ghosti)**: `supabase/games/krogla.sql` (tabeli `krogla_levels`, `krogla_ghosts`, RPC `krogla_save_ghost`).
    **Pognano 21. 11. 2026** (migracija `krogla_ghosts`). Po spremembi prog (`node tools/krogla-levels.mjs`) ga poženi znova
    (proge 13–28 iz prompta 35 so v `krogla_levels` — pognano 27. 11. 2026).
-6. **Čiščenje starih sob**: `pg_cron` je vklopljen in vsako uro pobriše sobe, starejše od 24 h
+6. **Kazino**: `supabase/games/kazino.sql` (žetoni, motor, RPC). **Pognano 2. 12. 2026** (migracije `kazino_*`).
+7. **Čiščenje starih sob**: `pg_cron` je vklopljen in vsako uro pobriše sobe, starejše od 24 h
    (opravilo `mg_cleanup_rooms`). Ročno: `select private.cleanup_old_rooms();`. Stare sobe se brišejo
    tudi sproti ob ustvarjanju nove.
 
@@ -129,10 +131,12 @@ games/herodle/                            Herodle (heroes.js, hints.js, logic.js
 games/pinball/                            pinball: motor (src/engine/) + Alu miza (src/tables/alu/) · README.md
 games/bozicni-pinball/                    Božični pinball: miza v table/, uvaža motor iz ../pinball/src/engine/ · README.md
 games/gneca/                              Gneča (sim, grid, level, daily, score, autopilot, upgrades, render/ · levels/*.json · README.md)
+games/kazino/                             Kazino (engine, machines, render, sounds · README.md), samo s povezavo
 supabase/schema.sql                       shema huba (idempotentna)
 supabase/games/                           SQL posameznih iger (če ga potrebujejo; napredek iger je v skupni game_saves v schema.sql)
 tests/  tests.html                        testi brez build koraka (+ simulacija ekonomije)
 tools/shop-sql.mjs                        SQL blok kataloga (shop_items) za schema.sql
+tools/kazino-sql.mjs, kazino-golden.mjs   avtomati kazina → SQL, enakost motorja JS = SQL
 tools/krogla-levels.mjs                   generator prog Hrčkove krogle (+ autopilot, medalje, SQL zlatih časov)
 tools/rusilec-arenas.mjs                  generator aren Rušilca (arenas/*.json + index.json)
 tools/pinball-shots.mjs, pinball-bot.mjs  merilec strelov in bot statistika pinball miz

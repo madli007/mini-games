@@ -11,6 +11,7 @@ import * as ZP from '../games/zaporedje/logic.js';
 import * as S from '../shared/storage.js';
 import * as E from '../shared/economy.js';
 import * as Q from '../shared/quests.js';
+import { kazinoTests } from './kazino.js';
 import * as K from '../shared/cosmetics.js';
 import * as SIM from './economy-sim.js';
 import * as L from '../games/ladjice/logic.js';
@@ -1627,6 +1628,8 @@ gnecaTests(test, { eq, ok });
 progressTests(test, { eq, ok });
 adventTests(test, { eq, ok, throwsCode, users, rich });
 recapTests(test, { eq, ok, throwsCode, users });
+/* ------------------------------------------------------- Kazino (tests/kazino.js) */
+kazinoTests(test, { eq, ok });
 
 /**
  * Zaženi vse teste.
