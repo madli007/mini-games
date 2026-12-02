@@ -2138,3 +2138,8 @@ Povratna informacija: lestvica kaže le en rezultat, pravila in legenda se slabo
 - Pravi telefon (slika, FPS, gretje); ročna vožnja po vseh progah; vožnja po zrcaljeni progi (preverjeno le zakrivanje).
 - Sistemska nastavitev `prefers-reduced-motion`; cela izrisana dirka v Frnikolah (hitri način večino sličic preskoči).
 - Klici na Srednji in Visoki niso izmerjeni pred/po (pregledana je slika).
+
+## Popravek: bliskanje zaslona (2. 12. 2026)
+- Vzrok: modeli Kenney in nekaj kosov s kodo so imeli trikotnike s ploščino 0 → normala 0 → NaN v senčilniku → bloom ga razmaže čez zaslon.
+- Popravek: `flatNormals` (`render/models.js`) take trikotnike odstrani. Ultra, vseh 28 prog: 0 ničelnih normal, 0 skokov svetlosti (prej do 200/255 na progi 01).
+- Testi: 324/324.

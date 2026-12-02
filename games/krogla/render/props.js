@@ -13,7 +13,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TILE, tileTop } from '../physics.js';
 import { levelHash } from '../editor/model.js';
 import { withFade } from './materials.js';
-import { hasKit, kitNow, loadKit } from './models.js';
+import { hasKit, kitNow, loadKit, flatNormals } from './models.js';
 
 /** Zgornje meje števila predmetov na progo (ne glede na njeno velikost). */
 const CAPS = {
@@ -140,7 +140,7 @@ function part(geo, color, glow = 0) {
   const g = geo.index ? geo.toNonIndexed() : geo;
   if (g !== geo) geo.dispose();
   for (const k of Object.keys(g.attributes)) if (k !== 'position') g.deleteAttribute(k);
-  g.computeVertexNormals();
+  flatNormals(g);
   const n = g.attributes.position.count, col = new Float32Array(n * 3), c = new THREE.Color(color);
   for (let i = 0; i < n; i++) c.toArray(col, i * 3);
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));

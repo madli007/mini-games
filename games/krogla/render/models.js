@@ -41,13 +41,36 @@ async function fetchKit(k) {
   return out;
 }
 
+/**
+ * Iz neindeksirane geometrije odstrani trikotnike s ploščino 0 in izračuna ploskovne normale.
+ * Tak trikotnik nima normale: senčilnik bi dobil NaN, bloom pa bi ga razmazal čez ves zaslon (bliskanje).
+ */
+export function flatNormals(g) {
+  const P = g.attributes.position, n = P.count, keep = [];
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let i = 0; i < n; i += 3) {
+    a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, i + 1).sub(a); c.fromBufferAttribute(P, i + 2).sub(a);
+    const bb = b.lengthSq(), cc = c.lengthSq();
+    if (b.cross(c).length() > 1e-5 * Math.max(bb, cc) && Math.max(bb, cc) > 1e-10) keep.push(i, i + 1, i + 2);
+  }
+  if (keep.length < n) {
+    for (const [k, at] of Object.entries(g.attributes)) {
+      const s = at.itemSize, out = new Float32Array(keep.length * s);
+      keep.forEach((v, j) => { for (let q = 0; q < s; q++) out[j * s + q] = at.getComponent(v, q); });
+      g.setAttribute(k, new THREE.BufferAttribute(out, s));
+    }
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
 /** Neindeksirana geometrija: položaj, ploskovna normala, barva (float rgb). */
 function flatten(src) {
   const g = src.toNonIndexed(), c = src.index ? g.attributes.color : src.attributes.color;
   const n = g.attributes.position.count, col = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { col[i * 3] = c.getX(i); col[i * 3 + 1] = c.getY(i); col[i * 3 + 2] = c.getZ(i); }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.computeVertexNormals();
+  flatNormals(g);
   src.dispose();
   return g;
 }
