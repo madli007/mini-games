@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Motorist (1. del: fizika, voznik, proge, medalje, ghost)
 
-> **Stanje:** ✅ izvedeno 3. 12. 2026 (commit `HASH32`)
+> **Stanje:** ✅ izvedeno 3. 12. 2026 (commit `7c5414c`)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/32-motorist.md in ga v celoti izvedi.«**
