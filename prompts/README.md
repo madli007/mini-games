@@ -20,6 +20,7 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | [27-tarce](27-tarce.md) | Tarče, aim trainer (nova igra) | srednje |
 | [31-skoki-fizika-odriv](31-skoki-fizika-odriv.md) | Smučarski skoki: uglaševanje odriva in leta (DSJ), odriv kadarkoli | srednje |
 | [34-motorist-dirka](34-motorist-dirka.md) | Motorist: dirka do 10 igralcev, sezona, trgovina | veliko |
+| [54-motorist-turnirji](54-motorist-turnirji.md) | Motorist: turnirji (pokali) za enega igralca, tedenski pokal | srednje |
 | [36-kresnik](36-kresnik.md) | Kresnik: klasični 2D platformer, 1. del (nova igra) | veliko |
 | [44-gneca-dvoboj](44-gneca-dvoboj.md) | Gneča: dvoboj 1v1 online (lockstep), 2v2, sklopa Tovarna in Zima, predmeti v trgovini | veliko |
 | [51-dirke](51-dirke.md) | Avtomobilčki: RC dirke po stanovanju, 1. del (nova igra) | veliko |
@@ -81,9 +82,10 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | 51 | [dirke](51-dirke.md) | Avtomobilčki: vožnja RC avtomobilčka (raycast vzmetenje, drift, skoki), dnevna soba v človeškem merilu, časovni krogi, medalje, ghost, napredek online | 1/3 | ⬜ | | 01 ✅ |
 | 52 | [dirke-kariera](52-dirke-kariera.md) | Avtomobilčki: boti, trki avto–avto, powerupi, kariera s pokali, avtomobilčki in nadgradnje, novi prostori, dnevna proga | 2/3 | ⬜ | | 51 |
 | 53 | [dirke-v-zivo](53-dirke-v-zivo.md) | Avtomobilčki: dirka v živo do 8 igralcev (trki, powerupi pri hostu), urejevalnik prog, skupnostne proge, trgovina | 3/3 | ⬜ | | 51 (52 priporočeno) |
+| 54 | [motorist-turnirji](54-motorist-turnirji.md) | Motorist: turnirji (pokali) — več prog zapored, omejene napake, tedenski pokal, lestvice | 4 | ⬜ | | 32 ✅, 33 ✅ |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
-**Naslednja prosta številka: 54.**
+**Naslednja prosta številka: 55.**
 
 ## Pravila (da se ne izgubimo)
 
