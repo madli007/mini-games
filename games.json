@@ -329,9 +329,17 @@
     "path": "games/motorist/",
     "players": { "min": 1, "max": 1 },
     "mode": "single",
-    "tags": ["fizika", "arkada", "daily"],
-    "status": "soon",
-    "color": "#ff4fd8"
+    "tags": ["fizika", "arkada"],
+    "status": "live",
+    "color": "#ff4fd8",
+    "scoreOrder": "asc",
+    "scoreUnit": "ms",
+    "quests": [
+      { "id": "play", "tier": "e", "text": "Prevozi progo v Motoristu", "event": "play:motorist", "target": 1, "from": "2026-12-04" },
+      { "id": "brez-padca", "tier": "m", "text": "Prevozi progo brez padca v Motoristu", "event": "motorist:brez-padca", "target": 1, "from": "2026-12-04" },
+      { "id": "zlato", "tier": "h", "text": "Osvoji zlato medaljo v Motoristu", "event": "motorist:zlato", "target": 1, "from": "2026-12-04" },
+      { "id": "proga-15", "tier": "w", "text": "Prevozi 15 prog v Motoristu ta teden", "event": "motorist:proga", "target": 15, "from": "2026-12-07" }
+    ]
   },
   {
     "id": "kresnik",

@@ -2243,3 +2243,65 @@ Stanje: **končano**; baza posodobljena 3. 12. 2026 (migracija `kazino_exchange_
 ## Ni bilo preverjeno
 - Klik skozi stran s pravim prijavljenim igralcem na Supabaseu (testnih igralcev ni več); sočasni klici.
 - `prefers-reduced-motion`, pravi telefon, učinek na koncu prave igre.
+
+# Motorist (games/motorist/)
+
+Prompt: `prompts/32-motorist.md`. Stanje: **1. del končan** (3. 12. 2026).
+
+## Načrt
+
+- [x] Fizika na Plancku 1.5.1 (motor, vzmeti, voznik, ragdoll), drsniki `?debug=1`, proga Poligon
+- [x] 10 prog v 2 sklopih, 6 tem, validator, orodje z botom, medalje
+- [x] 2,5D izris (nebo, teksture, post-processing in kakovost iz Krogle), okras Kenney, zvok
+- [x] Meni, HUD, pavza, dotik, igralni plošček, namigi, nastavitve
+- [x] Ghosti, lestvice prog in sklopov, dosežki, XP, naloge, napredek online
+- [x] `supabase/games/motorist.sql` pognan (migracija `motorist`), advisors brez novih vrst opozoril
+- [x] Testi: 355/355 v Node in v `tests.html`
+
+## Uglašene vrednosti (config.js)
+
+gravitacija 13, motor 330 Nm, največ 17 m/s, zavori 420/300 Nm, vzmeti 8/7,5 Hz, dušenje 0,75/0,8, trenje gum 1,35, nagib v zraku 330 Nm
+(največ 5,2 rad/s), nagib na tleh 400 Nm, dušenje nagibanja 40, odriv 3,6 m/s, voznik 36 kg, motor 62 kg, 120 korakov/s.
+
+Meritve: na ravnem stoji; kratek nagib nazaj ga ne prevrne; samo plin ne dvigne kolesa; plin + nazaj 26° po 0,5 s, prevrne po 0,9 s;
+zavora drži na 15°; klanec 25° gre s plinom, 35° le z nagibom naprej, 42° ne gre. Naključni poskusi čez stopnico: 0,5 m 55 %,
+1 m 21 %, 1,5 m 5 %. Vožnja po zadnjem kolesu: preprost krmilnik zdrži več kot 20 s, torej je dosežek 5 s mogoč.
+
+## Preverjene proge (bot, brez napake; `node tools/motorist-tracks.mjs --check`)
+
+| Proga | Tema | Bot | Zlato |
+|---|---|---|---|
+| 01-kamnolom | kamnolom | 26,53 s | 31,90 s |
+| 02-hlodi | gozd | 28,52 s | 34,30 s |
+| 03-gradbisce | gradbisce | 25,19 s | 30,30 s |
+| 04-zamrznjeno | zima | 27,36 s | 32,90 s |
+| 05-tovarna | tovarna | 35,19 s | 42,30 s |
+| 06-stara-skala | kamnolom | 32,23 s | 38,70 s |
+| 07-viharni-gozd | gozd | 34,90 s | 41,90 s |
+| 08-visoka-gradnja | gradbisce | 49,82 s | 59,80 s |
+| 09-ledeni-greben | zima | 29,02 s | 34,90 s |
+| 10-neonska-noc | neon | 39,41 s | 47,30 s |
+
+## Dnevnik
+
+- **Ponovljivost.** Posnetek vnosov proge se v brskalniku ne ponovi vedno (Node in brskalnik sinus zaokrožita malo drugače; 4 od 10 prog
+  se v preizkusu niso prevozile). Zato ghost hrani položaje, natančno ponovitev vožnje pa preverja samo Node (`ctx.motoristExact`).
+- **Adventni koledar.** Obstoječ test zahteva, da je vsaka aktivna igra v koledarju 1–3×. Okence **22. 12.** je zato zdaj »Osvoji zlato
+  medaljo v Motoristu« (prej tretja naloga Reakcije). Kovanci (45) in SQL so enaki.
+- **Naloge** veljajo od 4. 12. (dnevne) in 7. 12. (tedenska), da se naloge tekočega dne in tedna ne spremenijo.
+- **Padec = nov svet.** Ob vrnitvi na kontrolno točko se svet zgradi znova; dvigala tečejo po času proge.
+- **Razlika na kontrolni točki** primerja čas vožnje brez kazni.
+- `tools/krogla-models.mjs` zna pakirati tudi modele za Motorista (`--game=motorist`); izhod za Kroglo je nespremenjen.
+- Preverjeno v brskalniku (`?offline=1`): Poligon z drsniki; proge 05 in 06 do cilja; padec, vrnitev, R, od začetka, pavza, rekord, ghost;
+  posnetki vseh 10 prog; telefon 375×812 in 812×375; dva prsta hkrati (simulirana dotika); Krogla in dashboard brez napak v konzoli.
+
+## Ni bilo narejeno
+
+- Dnevna proga, urejevalnik in sklopa 3–4 (prompt 33), dirka v živo in trgovina (prompt 34). Oznaka `daily` pride s promptom 33.
+
+## Ni bilo preverjeno
+
+- Igranje s prsti na pravem telefonu, nagibanje telefona, igralni plošček in zvok na uho.
+- Pravi človeški časi: meje medalj izhajajo iz bota.
+- Shranjevanje ghosta s pravim profilom na strežniku (v produkciji nismo ustvarjali testnih profilov).
+- Število sličic na šibkem telefonu.

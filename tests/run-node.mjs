@@ -1,6 +1,7 @@
 // Zagon testov brez brskalnika: node tests/run-node.mjs
 import { readFile } from 'node:fs/promises';
 import { runAll } from './tests.js';
+import { planckNode } from './planck-node.mjs';
 
 const root = new URL('../', import.meta.url);
 const games = JSON.parse(await readFile(new URL('games.json', root), 'utf8'));
@@ -39,7 +40,12 @@ const advent = JSON.parse(await readFile(new URL('shared/advent.json', root), 'u
 const kazinoGolden = JSON.parse(await readFile(new URL('tests/kazino-golden.json', root), 'utf8'));
 const kazinoSql = await readFile(new URL('supabase/games/kazino.sql', root), 'utf8');
 
+const mIdx = JSON.parse(await readFile(new URL('games/motorist/tracks/index.json', root), 'utf8'));
+const motoristTracks = await Promise.all(mIdx.sets.flatMap(s => s.tracks).map(async f => JSON.parse(await readFile(new URL('games/motorist/tracks/' + f, root), 'utf8'))));
+const motoristSql = await readFile(new URL('supabase/games/motorist.sql', root), 'utf8');
+const planck = await planckNode();
+
 const t0 = Date.now();
-const { fails } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql });
+const { fails } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, motoristTracks, motoristSql, planck, motoristExact: true });
 console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 process.exit(fails ? 1 : 0);

@@ -5,14 +5,20 @@
    potrebuje UV, tekstur in normal (ploskovne izračuna ob nalaganju).
 
    Raba: node tools/krogla-models.mjs <mapa z razširjenimi zipi: castle, factory, food, holiday, nature, survival>
+         node tools/krogla-models.mjs <mapa z razširjenimi zipi: nature, factory, racing> --game=motorist
    ===================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
-const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../games/krogla/models');
-const KITS = {
+const GAME = process.argv.includes('--game=motorist') ? 'motorist' : 'krogla';
+const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), `../games/${GAME}/models`);
+const KITS = GAME === 'motorist' ? {
+  nature: ['tree_default', 'tree_oak', 'tree_pineTallA', 'tree_pineRoundA', 'tree_pineDefaultB', 'rock_largeA', 'rock_largeC', 'rock_tallA', 'rock_tallC', 'rock_smallA', 'plant_bush', 'grass_large', 'log', 'log_stackLarge', 'stump_old', 'cliff_block_rock'],
+  factory: ['crane', 'structure-yellow-tall', 'structure-tall', 'hopper-high-round', 'hopper-high-square', 'machine', 'pipe-large-long', 'box-large', 'cone', 'warning-orange', 'robot-arm-a', 'screen-wide', 'cog-a', 'catwalk-straight'],
+  racing: ['barrierRed', 'barrierWhite', 'lightPostModern', 'bannerTowerRed', 'overhead', 'pylon', 'grandStand'],
+} : {
   nature: ['fence_simple', 'pot_large', 'grass', 'grass_large', 'plant_bushLarge', 'plant_bush', 'lily_large', 'rock_smallA', 'rock_largeA', 'flower_redA', 'flower_yellowA', 'flower_purpleA', 'mushroom_redGroup', 'tree_default', 'tree_fat', 'tree_oak', 'tree_small', 'rock_tallC'],
   food: ['mug', 'cup-tea', 'cup-saucer', 'plate', 'strawberry', 'cookie', 'muffin', 'donut-sprinkles', 'bottle-oil', 'soda-bottle', 'cutting-board', 'orange', 'lemon', 'apple', 'utensil-spoon', 'pot', 'pepper-mill', 'whisk'],
   factory: ['box-small', 'box-large', 'cog-a', 'cog-e', 'cone', 'hopper-high-round', 'pipe-large-long', 'pipe-large-valve', 'machine', 'crane', 'warning-orange', 'structure-yellow-tall'],

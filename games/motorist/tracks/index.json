@@ -1,0 +1,26 @@
+{
+  "sets": [
+    {
+      "n": 1,
+      "name": "Lahke",
+      "tracks": [
+        "01-kamnolom.json",
+        "02-hlodi.json",
+        "03-gradbisce.json",
+        "04-zamrznjeno.json",
+        "05-tovarna.json"
+      ]
+    },
+    {
+      "n": 2,
+      "name": "Srednje",
+      "tracks": [
+        "06-stara-skala.json",
+        "07-viharni-gozd.json",
+        "08-visoka-gradnja.json",
+        "09-ledeni-greben.json",
+        "10-neonska-noc.json"
+      ]
+    }
+  ]
+}

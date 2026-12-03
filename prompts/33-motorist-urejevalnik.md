@@ -1,6 +1,23 @@
 # Prompt za AI agenta: Motorist (2. del: urejevalnik, skupnostne proge, dnevna proga, sklopa 3–4)
 
-> **Stanje:** ⬜ čaka — predpogoj 32
+> **Stanje:** ⬜ čaka — predpogoj 32 ✅
+
+> **Dejansko stanje po promptu 32 (3. 12. 2026) — to velja pred spodnjim besedilom:**
+> - Iz 1. dela ni ostalo nič odprtega. Nepreverjeno: pravi telefon (prsti, nagibanje), igralni plošček, zvok, človeški časi.
+> - **Moduli:** `track.js` (format, `validateTrack(T)` → seznam napak, `groundY`, `loadTracks`), `objects.js`, `bike.js`, `physics.js`
+>   (`createRun(track, cfg, planck)`, `step`, `reset`, `telemetry`, `loadPlanck`), `rules.js` (`medalsFromDev`, `unlockedSets` za poljubno sklopov),
+>   `builder.js` (odseki), `autopilot.js` (`runPilot`, `replayRoute`), `ghost.js`, `view.js` + `scenery.js` + `bikeview.js` + `themes.js`, `game.js`.
+>   Izris enega terena za predogled: `new View(canvas)`, `view.load(track)`, `view.render(run, 0, dt)`.
+> - **Format proge:** `terrain: [{ points, curve?, thick?, zones?: [{ from, to, surface: 'ice'|'belt', speed }] }]`, `objects`, `start`, `checkpoints`,
+>   `finish`, `theme`, `medals`. Objekti: block, ramp, crate, log, seesaw, bridge, barrel, lift. Posebnega tipa »dekor« ni: okras je iz teme.
+> - **Planck** 1.5.1 s CDN; v Node prek `tests/planck-node.mjs`.
+> - **Ponovljivost:** posnetek vnosov se v drugem JS pogonu ne ponovi zanesljivo (Node ≠ brskalnik). Dokaz prevoznosti lastne proge naj
+>   zato nastane v istem brskalniku (dejanska vožnja avtorja), na strežnik pa pošlji čas in ghosta s položaji. Dnevna proga iz semena ne sme
+>   računati na to, da se vožnja bota iz Node ponovi pri igralcu: prevoznost preveri z rezervo.
+> - **Ghosti:** `motorist_ghosts.level` je tuji ključ na `motorist_tracks` (`^[a-z0-9-]{2,40}$`). Ključ `custom:<id>` ni dovoljen brez razširitve SQL-a.
+>   `seed` v lestvici: `track:<id>`, `set:<n>`.
+> - Dodaj oznako `daily` v `games.json`. Adventno okence 22. 12. uporablja `motorist:zlato` (ne spreminjaj pomena dogodka).
+> - Sinhronizacija napredka: `cloud.js` (best, medals, clean, xp).
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/33-motorist-urejevalnik.md in ga v celoti izvedi.«**

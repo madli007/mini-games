@@ -101,7 +101,7 @@ const all = await hub.getAchievements({ game: null });                // vseh ig
 Prvi odklep dosežka prinese tudi **15 kovancev** in šteje za naloge (»Odkleni nov dosežek«).
 
 ### Ghosti (posnetki voženj)
-Za igre z dirkanjem na čas (Hrčkova krogla, kasneje npr. Motorist): en ghost na (igralec, proga, zrcalo);
+Za igre z dirkanjem na čas (Hrčkova krogla, Motorist): en ghost na (igralec, proga, zrcalo);
 shrani se **le boljši čas**. `data` je niz base64 (≤ 60.000 znakov) — kodiranje izbere igra (npr. `games/krogla/ghost.js`).
 ```js
 await hub.saveGhost({ level: '03-skodelice', mirror: false, timeMs: 18820, data });   // { saved: true|false } ali null

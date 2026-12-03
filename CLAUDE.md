@@ -14,6 +14,7 @@ games/<id>/                               ena igra = ena mapa (index.html + svoj
 supabase/schema.sql                       shema huba (idempotentna)
 supabase/games/<id>.sql                   lastne tabele posamezne igre (če jih potrebuje)
 tests/, tests.html                        testi brez build koraka (tudi simulacija ekonomije)
+tools/motorist-tracks.mjs                proge Motorista (gradnja, bot, medalje, SQL)
 tools/shop-sql.mjs                        SQL blok kataloga za schema.sql
 tools/kazino-sql.mjs, kazino-golden.mjs   konfiguracija avtomatov → SQL, enakost JS = SQL
 prompts/README.md                         kazalo promptov (stanje, vrstni red, naslednja prosta številka)

@@ -1,0 +1,33 @@
+{
+  "id": "08-visoka-gradnja",
+  "name": "Visoka gradnja",
+  "set": 2,
+  "theme": "gradbisce",
+  "desc": "Odri, dvigala in sodi, ki jih ni pametno zbuditi.",
+  "terrain": [
+    {"points":[[-8,0],[0,0],[12,0],[24,0]]},
+    {"points":[[29,3],[41,3],[43,3],[46,3]]},
+    {"points":[[48,3],[57,3]],"thick":0.6},
+    {"points":[[58.5,3.15],[67.5,3.15]],"thick":0.6},
+    {"points":[[69,3.3],[79,3.3],[85,3.3],[97,3.3],[99,3.3],[102,3.3],[108,3.3],[116,3.3],[116,4],[126,4],[126.53,4.04],[127.05,4.14],[127.58,4.24],[128.1,4.28],[132,5.4]]},
+    {"points":[[137,4],[151,4],[153,4],[156,4]]},
+    {"points":[[164,4],[182,4]]},
+    {"points":[[191,4],[203,4],[203,2.6],[215,2.6],[215,3.4],[229,3.4],[235,3.4],[249,3.4]]}
+  ],
+  "objects": [
+    {"type":"block","x":12,"y":0.3,"w":3,"h":0.6},
+    {"type":"lift","x":26.5,"y":-0.2,"w":4.7,"h":0.4,"path":[0,3],"period":9},
+    {"type":"seesaw","x":82,"y":4.2,"len":6,"max":0.3},
+    {"type":"crate","x":108,"y":3.55,"w":0.8,"h":0.5,"mass":20},
+    {"type":"barrel","x":134.4,"y":1.42},
+    {"type":"bridge","x":156,"y":4,"len":8},
+    {"type":"lift","x":184.4,"y":3.8,"w":4.5,"h":0.4,"path":[4.2,0],"period":10}
+  ],
+  "start": {"x":0},
+  "checkpoints": [{"x":43},{"x":99},{"x":153}],
+  "finish": {"x":235},
+  "dev": 49817,
+  "medals": {"gold":59800,"silver":79800,"bronze":119600},
+  "phys": 1,
+  "route": "g.7 h.25 g.1s 1.26 k.l w.3k h.n x.8 h.2 g.10 h.1 g.3 h.1 g.2 h.1 g.3 h.1 g.3 9.1 8.c 9.1 8.2 9.1 8.q g.o w.d g.5t h.1 g.u i.4m h.1r g.3 h.1 g.16 h.1 g.9 i.4 g.1p i.93 h.1z g.2 h.1 g.1 h.1 g.c h.3 g.e h.1 g.c h.1y g.1 h.1 g.3 h.1 g.23 1.1t x.y y.i i.8 2.d 1.o x.18 y.b i.9 2.f a.3 1.p x.1a y.f i.8 2.8 a.3 8.4 g.8 i.1 g.2 i.1 g.u i.g a.1 i.1 y.6 i.1 g.1 y.1 g.1 i.1 g.1 i.1 w.v x.1 w.1 x.1 w.1 x.1 w.1 x.1 w.1 x.2 w.1 x.1 w.1 x.1 w.2 x.2 w.2 x.1 w.2 x.1 w.2 x.1 w.2 x.1 w.2 x.1 w.1 x.1 w.2 x.1 w.1 x.1 w.1 x.1 w.2 x.2 w.2 x.1 w.1 x.1 w.1 x.1 w.1 x.1 w.1 x.1 w.1 x.1 w.1 x.1 w.2 x.1 w.2 x.1 w.2 x.1 w.3 h.1 g.r h.1 g.5 h.1 g.6 h.1 g.2 0.1 g.3 0.1 g.1 0.1 g.1 0.1 g.1 0.2 g.4 8.a g.7 w.f g.e h.6 x.d h.17 g.2 h.1 g.6 h.1 g.1r h.z g.4 h.1 g.1g i.y g.6 i.5 g.1 i.1 g.1 i.1 g.i h.1 g.1 h.5 g.1 h.5 g.1 h.5 g.1 h.4 g.1 h.4 g.1 h.4 g.1 h.4 g.1 h.5 g.1 h.5 g.1 h.5 g.1 h.5 g.1 h.4 g.1 h.5 g.1 h.4 g.1 h.5 g.1 h.4 g.1 h.3 1.1k x.1o w.4 x.a w.o x.1 w.1 x.4 w.1 x.5 w.1 x.4 w.1 x.4 w.1 x.4 w.1 x.2 w.4 x.1 w.4 x.1 w.4 x.1 w.4 x.1 w.4 x.1 w.3 g.b 8.2 9.1 8.6 g.2 h.6 x.d h.1n g.2 h.1 g.i w.1 x.1 w.1 x.a h.5 g.a h.3 x.b h.6 g.7 h.1 g.1 h.1 w.1 x.c h.1 g.6 0.r g.9 w.m g.b 0.9 g.5 w.5 g.1 h.1 g.y i.1 g.27 i.5 g.2l 8.7 a.1 8.1 a.1 8.1 i.1 g.16 w.l x.d h.4 g.2 h.1 9.2 0.5 9.f h.7 g.c h.9 x.d i.5 a.b i.1l g.1 i.1 g.7d i.j6 h.1r g.1 h.1 g.4 h.1 g.18 i.3 g.1 i.1 g.1l i.b1 h.1n g.3 h.1 g.18 h.2e g.1 h.1 g.3 h.1 g.1j w.1 x.1 w.1 x.1 w.1 x.1 w.1 x.1 w.1 x.1 w.1 x.1 w.1 x.1 w.1 x.1 w.2 g.3 8.6 0.p 2.9 a.6 i.6 y.e i.d g.1 i.1 g.1 i.1 g.u 1.14 x.1o 9.4 8.t g.n w.8 x.7 h.n x.e h.1f g.3 h.1 g.m i.5 g.4 i.1 g.20"
+}

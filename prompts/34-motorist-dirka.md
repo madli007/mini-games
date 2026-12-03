@@ -1,6 +1,11 @@
 # Prompt za AI agenta: Motorist (3. del: dirka do 10 igralcev v živo, sezona, predmeti v trgovini)
 
-> **Stanje:** ⬜ čaka — predpogoj 32 (33 priporočeno: skupnostne proge in proga tedna)
+> **Stanje:** ⬜ čaka — predpogoj 32 ✅ (33 priporočeno: skupnostne proge in proga tedna)
+
+> **Dejansko stanje po promptu 32 (3. 12. 2026):** ghost snema `BikeRecorder` (`ghost.js`, 20/s): x, y, nagib, kot šasije ter vzmet zadaj, vzmet spredaj,
+> padec, kot kolesa. Tuji motor nariše `new BikeView(parent, { ghost: '#barva' })` iz `bikeview.js`; zgled uporabe je `View._ghost` v `view.js`.
+> Barve motorja in voznika so v `DEFAULT_COLORS` (frame, tank, accent, suit, suit2, helmet, visor) in gredo v `view.load(track, colors)`.
+> Fizike med napravami ni mogoče ponoviti iz vnosov, zato pošiljaj položaje. Zanka vožnje je v `game.js` (`startTrack`, `newRun`, `frame`, `finish`).
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/34-motorist-dirka.md in ga v celoti izvedi.«**

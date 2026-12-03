@@ -1,0 +1,86 @@
+# Motorist
+
+Fizikalni trial s strani za enega igralca. Cilj: prevoziti progo čim hitreje in brez padca. Vsak padec doda 5 sekund.
+
+## Kontrole
+
+| | Tipkovnica | Telefon | Igralni plošček |
+|---|---|---|---|
+| Plin | ↑ / W | ▲ (desni palec) | desni sprožilec ali A |
+| Zavora | ↓ / S | ■ (desni palec) | levi sprožilec ali X |
+| Nagib nazaj / naprej | ← → / A D | ⟲ ⟳ (levi palec) ali nagibanje telefona | leva palica |
+| Nazaj na kontrolno točko (napaka) | R | ↺ | B |
+| Proga od začetka | Enter / Backspace | pavza → Od začetka | Y |
+| Pavza | Esc / P | ⏸ | Start |
+
+Čas začne teči ob prvem pritisku. Hiter prehod iz nagiba nazaj v nagib naprej da majhen odriv.
+
+## Moduli
+
+| Datoteka | Naloga | DOM |
+|---|---|---|
+| `config.js` | parametri fizike (`PARAMS`), mere motorja (`BIKE`), različica Plancka, `PHYS_VERSION` | ne |
+| `track.js` | format proge, gladka črta, `groundY`, `validateTrack`, zapis vnosov, `loadTracks` | ne |
+| `objects.js` | ovire: telesa in posodabljanje | ne |
+| `bike.js` | motor, voznik, ragdoll, poza voznika | ne |
+| `physics.js` | `createRun`, `step`, `reset`, `crash`, `telemetry`, `loadPlanck` | ne |
+| `rules.js` | kazen, medalje, odklepanje, XP, dosežki, imena lestvic | ne |
+| `builder.js`, `autopilot.js` | gradnja prog iz odsekov in bot (`tools/motorist-tracks.mjs`) | ne |
+| `ghost.js` | snemanje in predvajanje ghosta nad `../krogla/ghost.js` | ne |
+| `cloud.js` | napredek online (`shared/progress.js`) | ne |
+| `themes.js`, `scenery.js`, `bikeview.js`, `view.js` | izris (Three.js 0.160.0, deli iz `../krogla/render/`) | da |
+| `input.js`, `sound.js`, `debug.js`, `game.js` | vnosi, zvok, drsniki, meni in zanka | da |
+
+## Fizika
+
+- Planck **1.5.1** s CDN (`dist/planck.min.mjs`), korak 1/120 s, največ 8 korakov na sličico (nato se igra upočasni).
+- Kolesi sta na `WheelJoint` (vzmet in motor). Trup z glavo je na zglobu; ob padcu se sprosti v ragdoll.
+- Padec: glava ali trup se dotakne česarkoli, motor je predolgo prevrnjen ali pade v prepad. Po 1,2 s nov svet na zadnji
+  kontrolni točki (ovire so spet cele, dvigala tečejo po času proge).
+- **Drsniki:** `?debug=1` (tudi proga Poligon; neposredno `?track=poligon`). Nastavitve se shranijo samo v brskalniku in
+  gredo ven z »Izvoz JSON«. Z drugačnimi vrednostmi se rezultat ne shrani. Brez `?debug=1` vedno veljajo vrednosti iz `config.js`.
+- Sprememba fizike: povečaj `PHYS_VERSION` in poženi `node tools/motorist-tracks.mjs` (nove vožnje, medalje, SQL).
+- **Node:** testi in orodje Planck prenesejo s CDN v pomnilnik (`tests/planck-node.mjs`). V repoju ni kopije knjižnice. Brez
+  interneta se testi fizike preskočijo.
+- **Ponovljivost:** isti vnosi dajo isti rezultat le v istem JS pogonu. Node in brskalnik sinus zaokrožita malo drugače, zato
+  se polje `route` v brskalniku ne ponovi vedno. Ghost zato hrani **položaje**, ne vnosov.
+
+## Format proge (`tracks/NN-ime.json`)
+
+```json
+{ "id": "02-hlodi", "name": "Hlodi", "set": 1, "theme": "gozd", "desc": "…",
+  "terrain": [ { "points": [[0,0],[12,0]], "curve": false, "thick": 0.7,
+                 "zones": [ { "from": 4, "to": 9, "surface": "ice" }, { "from": 10, "to": 12, "surface": "belt", "speed": 4 } ] } ],
+  "objects": [ { "type": "log", "x": 12, "y": 0.22, "r": 0.22, "fixed": true } ],
+  "start": { "x": 0 }, "checkpoints": [ { "x": 60 } ], "finish": { "x": 240 },
+  "medals": { "gold": 34300, "silver": 45700, "bronze": 68500 }, "dev": 28517, "phys": 1, "route": "h.42 …" }
+```
+
+- `terrain`: deli z naraščajočim x; luknja med deloma je prepad. `curve: true` zgladi točke. `thick` = lebdeč otok.
+- Teme: kamnolom, gozd, gradbisce, tovarna, zima, neon. Površini: `ice` (led), `belt` (tekoči trak).
+- Objekti (x, y = sredina): `block` (w, h, angle), `ramp` (w, h, dir; y = dno), `crate` (w, h, mass), `log` (r, fixed, mass),
+  `seesaw` (len, tilt), `bridge` (len, n), `barrel` (r; eksplodira), `lift` (w, h, path [dx, dy], period, phase).
+- `start` in kontrolne točke imajo lahko `y` (kadar je nad njimi drug del terena); tla pod njimi morajo biti skoraj ravna.
+- `medals`, `dev`, `phys`, `route` zapiše orodje. Validator ob napaki vrne seznam razumljivih sporočil.
+
+## Nova uradna proga
+
+1. Opiši jo v `tools/motorist-tracks.mjs` (`Builder`: flat, hill, step, gap, log, seesaw, bridge, lift …).
+2. `node tools/motorist-tracks.mjs --only=NN` poišče vožnjo brez padca ter zapiše JSON, kazalo in zlati čas v `supabase/games/motorist.sql`.
+3. `node tools/motorist-tracks.mjs --check` preveri vse proge. Nato SQL poženi na strežniku.
+
+Lahko jo prevoziš tudi sam: `?record=1&track=<id>` na cilju izpiše posnetek vnosov. Za polje `route` ga mora potrditi Node.
+Bot v igri: `?bot=1&track=<id>` (rezultat se ne shrani).
+
+## Točkovanje in lestvice
+
+- Rezultat = čas + 5 s na napako, v ms, manj je bolje. Medalje: zlato 1,2 × čas bota brez napake, srebro 1,6 × in največ 2 napaki,
+  bron 2,4 × (samo čas).
+- Lestvici `track:<id>` in `set:<n>` (vsota, ko so prevožene vse proge sklopa). Sklop 2 odklene bron (ali več) na 4 progah sklopa 1.
+- XP: 10 + 5/10/20 za medaljo, največ 60 na progo na dan.
+- Razlika do ghosta na kontrolni točki primerja čas vožnje brez kazni. »Najboljši« ghost je tisti z najmanjšim rezultatom.
+
+## Strežnik
+
+`supabase/games/motorist.sql`: `motorist_tracks`, `motorist_ghosts`, RPC `motorist_save_ghost` (samo boljši rezultat, pod 40 %
+zlatega časa zavrne, največ 60 000 znakov). Napredek (rekordi, medalje, XP dneva) je v skupni tabeli `game_saves`, slot `napredek`.
