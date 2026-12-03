@@ -1,7 +1,7 @@
 /* =====================================================================
    MOTORIST — bike.js: šasija, kolesi na WheelJoint, voznik (trup z glavo na zglobu) in ragdoll. Brez DOM-a.
    ===================================================================== */
-import { BIKE as B } from './config.js';
+import { BIKE as B, REVERSE } from './config.js';
 
 const GROUP = -1;   // deli motorja in voznika med seboj ne trčijo
 const rot = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; };
@@ -52,6 +52,8 @@ export function driveBike(W, inp, dt) {
   if (inp.brake) {
     rs.setMotorSpeed(0); rs.setMaxMotorTorque(P.brakeRear);
     b.front.joint.setMotorSpeed(0); b.front.joint.setMaxMotorTorque(P.brakeFront);
+  } else if (inp.rev) {
+    rs.setMotorSpeed(REVERSE.speed / B.wheelR); rs.setMaxMotorTorque(REVERSE.torque);
   } else if (inp.throttle) {
     const k = Math.max(0, -w / wMax);
     rs.setMotorSpeed(-wMax); rs.setMaxMotorTorque(P.engine * (k < 0.5 ? 1 : Math.max(0.3, 1 - (k - 0.5) * 1.3)));

@@ -4,9 +4,9 @@ import * as M from '../games/motorist/editor/model.js';
 import { encodeTrack, decodeTrack, parseTrack } from '../games/motorist/editor/share.js';
 import * as DY from '../games/motorist/daily.js';
 import * as R from '../games/motorist/rules.js';
-import { validateTrack } from '../games/motorist/track.js';
+import { validateTrack, packInput, unpackInput, encodeRoute, decodeRoute } from '../games/motorist/track.js';
 import { replayRoute } from '../games/motorist/autopilot.js';
-import { createRun, step } from '../games/motorist/physics.js';
+import { createRun, step, withReverse, telemetry } from '../games/motorist/physics.js';
 import { RULES } from '../games/motorist/cloud.js';
 
 const pts = (T, k = 0) => T.terrain[k].points;
@@ -119,6 +119,24 @@ export function motoristEditorTests(test, { eq, ok }) {
       if (!ctx.planck || !ctx.motoristExact) continue;
       const r = replayRoute(t, ctx.planck); ok(r.finished && !r.faults, t.id); eq(Math.round(r.finishTime * 1000), t.dev, t.id);
     }
+  });
+
+  test('motorist vzvratno: zapis vnosov in stari posnetki', () => {
+    for (let c = 0; c < 72; c++) if (((c % 36) >> 2) <= 8) eq(packInput(unpackInput(c)), c);
+    for (let c = 0; c < 36; c++) eq(unpackInput(c).rev, 0);
+    const codes = [17, 17, 52, 52, 16]; eq(decodeRoute(encodeRoute(codes)).join(), codes.join());
+  });
+
+  test('motorist vzvratno: držanje zavore samo ustavi, nov pritisk pelje nazaj', ctx => {
+    if (!ctx.planck) return 'preskočeno (Planck ni na voljo)';
+    const r = createRun(M.newTrack(), null, ctx.planck);
+    const go = (n, i) => { for (let k = 0; k < n; k++) step(r, unpackInput(packInput(withReverse(r, { throttle: 0, brake: 0, lean: 0, ...i })))); return telemetry(r); };
+    go(60); go(120, { throttle: 1 });
+    ok(telemetry(r).vx > 2);
+    const s = go(480, { brake: 1 }); ok(Math.abs(s.vx) < 0.1, 'stoji'); ok(Math.abs(go(240, { brake: 1 }).x - s.x) < 0.1, 'drži');
+    go(10); const b = go(180, { brake: 1 });
+    ok(b.x < s.x - 1, 'pelje nazaj'); ok(b.vx < -1 && b.vx > -3.2, 'hitrost ' + b.vx); ok(Math.abs(b.angle) < 0.3); eq(r.faults, 0);
+    ok(go(90).vx > b.vx, 'po spustu ne pospešuje'); ok(go(120, { throttle: 1 }).vx > 0, 'plin pelje naprej');
   });
 
   test('motorist fizika: vse dnevne proge in lastna proga se zgradijo, motor na startu stoji', ctx => {

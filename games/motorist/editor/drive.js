@@ -4,7 +4,7 @@
 import * as S from '../../../shared/storage.js';
 import { detectQuality } from '../../krogla/render.js';
 import { MAX_STEPS } from '../config.js';
-import { loadPlanck, createRun, step, reset, telemetry } from '../physics.js';
+import { loadPlanck, createRun, step, withReverse, reset, telemetry } from '../physics.js';
 import { packInput, unpackInput } from '../track.js';
 import * as R from '../rules.js';
 import { BikeRecorder } from '../ghost.js';
@@ -77,14 +77,14 @@ function frame(ts) {
     let n = 0;
     while (st.acc >= run.dt && n++ < MAX_STEPS) {
       if (!run.finished) st.rec.sample(run);
-      step(run, run.finished ? { throttle: 0, brake: 1, lean: 0 } : unpackInput(packInput(inp)));
+      step(run, run.finished ? { throttle: 0, brake: 1, lean: 0 } : unpackInput(packInput(withReverse(run, inp))));
       st.acc -= run.dt;
     }
     if (st.acc >= run.dt) st.acc = 0;
   }
   drain();
   const m = telemetry(run);
-  if (run.finished) sound.engine(0, 0, 0); else sound.engine(m.rpm, inp.throttle && !run.crashed, m.scrape);
+  if (run.finished) sound.engine(0, 0, 0); else sound.engine(m.rpm, (inp.throttle || run.rev) && !run.crashed, m.scrape);
   view.render(run, st.waiting || run.finished ? 0 : st.acc, dt, { riding: !st.waiting });
   const t = run.finished ? run.finishTime : run.t;
   $('#dTime').textContent = R.fmt(t * 1000);

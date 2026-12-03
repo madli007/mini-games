@@ -2356,6 +2356,8 @@ Prompt: `prompts/33-motorist-urejevalnik.md`. Stanje: **2. del končan** (3. 12.
 - **Baza preizkušena v razveljavljeni transakciji:** objava, lastni všeček (zavrnjen), dvojni všeček in igranje, ghost, prehiter čas,
   proga tedna, brisanje z ghosti.
 
+- **Vzvratna vožnja** (dodano na željo, 3. 12. 2026): glej README, razdelek Fizika. Vsi posnetki prog dajo enake čase.
+
 ## Ni bilo narejeno
 
 - Proga, ki jo je mogoče prevoziti samo s saltom: fizika vedno dopušča še drugo pot.

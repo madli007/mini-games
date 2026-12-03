@@ -8,6 +8,8 @@ export const PLANCK_URL = `https://cdn.jsdelivr.net/npm/planck@${PLANCK_VERSION}
 export const PHYS_VERSION = 1;
 export const MAX_STEPS = 8;          // največ korakov na sličico
 
+export const REVERSE = { speed: 2.6, torque: 190, stop: 0.6 };   // vzvratno: m/s, Nm, pod to hitrostjo (m/s) se vklopi
+
 /** Drsniki v ?debug=1: [privzeto, najmanj, največ, opis]. */
 export const PARAMS = {
   gravity: [13, 6, 22, 'gravitacija (m/s²)'],

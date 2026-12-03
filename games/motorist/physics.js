@@ -2,7 +2,7 @@
    MOTORIST — physics.js: svet iz proge, korak 120 Hz, padec, kontrolne točke, cilj. Brez DOM-a.
    Planck je vbrizgan: createRun(track, cfg, planck).
    ===================================================================== */
-import { defaults, PLANCK_URL } from './config.js';
+import { defaults, PLANCK_URL, REVERSE } from './config.js';
 import { partsOf, linePoints, groundY, killY } from './track.js';
 import { buildObject, updateObjects } from './objects.js';
 import { buildBike, driveBike, makeRagdoll } from './bike.js';
@@ -112,7 +112,22 @@ export function reset(run) {
   respawn(run);
 }
 
-/** En korak. inp: { throttle, brake, lean }. */
+/**
+ * Vzvratno: nov pritisk zavore, ko motor že stoji. Držanje zavore od prej ga samo ustavi in drži (dvigala, klanci).
+ * Kliči enkrat na korak z igralčevimi vnosi; posnetki vnosov že vsebujejo rev.
+ */
+export function withReverse(run, inp) {
+  const on = !!inp.brake && !inp.throttle;
+  if (!on || run.crashed || run.finished) run.rev = false;
+  else if (!run.braked) {
+    const v = run.W.bike.chassis.getLinearVelocity();
+    run.rev = run.W.bike.rear.ground && Math.hypot(v.x, v.y) < REVERSE.stop;
+  }
+  run.braked = !!inp.brake;
+  return run.rev ? { ...inp, brake: 0, rev: 1 } : inp;
+}
+
+/** En korak. inp: { throttle, brake, lean, rev? }. */
 export function step(run, inp) {
   const { W, dt, track: T } = run, b = W.bike;
   W.t = run.t;

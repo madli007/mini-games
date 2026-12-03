@@ -7,7 +7,7 @@ Fizikalni trial s strani za enega igralca. Cilj: prevoziti progo čim hitreje in
 | | Tipkovnica | Telefon | Igralni plošček |
 |---|---|---|---|
 | Plin | ↑ / W | ▲ (desni palec) | desni sprožilec ali A |
-| Zavora | ↓ / S | ■ (desni palec) | levi sprožilec ali X |
+| Zavora (ko stojiš, jo pritisni še enkrat za vzvratno) | ↓ / S | ■ (desni palec) | levi sprožilec ali X |
 | Nagib nazaj / naprej | ← → / A D | ⟲ ⟳ (levi palec) ali nagibanje telefona | leva palica |
 | Nazaj na kontrolno točko (napaka) | R | ↺ | B |
 | Proga od začetka | Enter / Backspace | pavza → Od začetka | Y |
@@ -40,6 +40,8 @@ Fizikalni trial s strani za enega igralca. Cilj: prevoziti progo čim hitreje in
 - Kolesi sta na `WheelJoint` (vzmet in motor). Trup z glavo je na zglobu; ob padcu se sprosti v ragdoll.
 - Padec: glava ali trup se dotakne česarkoli, motor je predolgo prevrnjen ali pade v prepad. Po 1,2 s nov svet na zadnji
   kontrolni točki (ovire so spet cele, dvigala tečejo po času proge).
+- **Vzvratno** (`withReverse`, `REVERSE` v `config.js`): nov pritisk zavore, ko motor stoji z zadnjim kolesom na tleh; največ 2,6 m/s.
+  Držanje zavore od prej ga samo ustavi in drži. V zapisu vnosov je koda + 36, zato se stari posnetki ne spremenijo (`PHYS_VERSION` ostane 1).
 - **Drsniki:** `?debug=1` (tudi proga Poligon; neposredno `?track=poligon`). Nastavitve se shranijo samo v brskalniku in
   gredo ven z »Izvoz JSON«. Z drugačnimi vrednostmi se rezultat ne shrani. Brez `?debug=1` vedno veljajo vrednosti iz `config.js`.
 - Sprememba fizike: povečaj `PHYS_VERSION` in poženi `node tools/motorist-tracks.mjs` (nove vožnje, medalje, SQL).

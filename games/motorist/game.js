@@ -9,7 +9,7 @@ import * as S from '../../shared/storage.js';
 import { detectQuality } from '../krogla/render.js';
 import { MAX_STEPS, PHYS_VERSION } from './config.js';
 import { loadTracks, packInput, unpackInput, encodeRoute, decodeRoute } from './track.js';
-import { loadPlanck, createRun, step, reset, telemetry } from './physics.js';
+import { loadPlanck, createRun, step, withReverse, reset, telemetry } from './physics.js';
 import * as R from './rules.js';
 import { BikeRecorder, unpack, player, MAX_DATA } from './ghost.js';
 import { View } from './view.js';
@@ -161,7 +161,7 @@ function trackHtml(id) {
     <div><div class="mg-muted" style="margin-bottom:6px">👻 Ghost</div><div class="mo-seg" id="gSeg">${[['none', 'Brez'], ['mine', 'Moj'], ['best', 'Najboljši']].map(([k, n]) => `<button data-g="${k}" aria-pressed="${settings.ghost === k && !picked}">${n}</button>`).join('')}</div>
     <p class="mo-kbd" id="gSel" style="margin-top:6px">Klikni vrstico na lestvici za ghost tega igralca.</p></div>`}
     <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" data-act="ride">Vozi!</button>
-    <p class="mo-kbd">${TOUCH ? 'Levi palec: nagib. Desni palec: plin in zavora.' : '↑ plin · ↓ zavora · ← → nagib · R nazaj na točko · Enter znova · Esc pavza'}</p>
+    <p class="mo-kbd">${TOUCH ? 'Levi palec: nagib. Desni palec: plin in zavora. Ko stojiš, zavora pelje nazaj.' : '↑ plin · ↓ zavora, stoje nazaj · ← → nagib · R nazaj na točko · Enter znova · Esc pavza'}</p>
   </div>${dev ? '' : '<div class="mg-card" id="board"></div>'}</div>`;
 }
 function bindTrack(id) {
@@ -202,7 +202,7 @@ function settingsHtml() {
     <label><span>Kakovost slike</span><select class="mg-input" data-s="quality" style="width:auto">${[['auto', 'Samodejno'], ['ultra', 'Ultra'], ['high', 'Visoka'], ['medium', 'Srednja'], ['low', 'Nizka']].map(([k, n]) => `<option value="${k}" ${settings.quality === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <label><span>Gumbi na zaslonu</span><select class="mg-input" data-s="touch" style="width:auto">${[['auto', 'Samodejno'], ['on', 'Vedno'], ['off', 'Nikoli']].map(([k, n]) => `<option value="${k}" ${settings.touch === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <label><span>Nagibanje telefona namesto gumbov za nagib</span><input type="checkbox" data-s="tilt" ${settings.tilt ? 'checked' : ''}></label>
-    <p class="mo-kbd">Tipkovnica: ↑ / W plin, ↓ / S zavora, ← / A nagib nazaj, → / D nagib naprej, R nazaj na kontrolno točko (napaka), Enter ali Backspace proga od začetka, Esc / P pavza. Deluje tudi igralni plošček: desni sprožilec plin, levi zavora, leva palica nagib.</p></div>`;
+    <p class="mo-kbd">Tipkovnica: ↑ / W plin, ↓ / S zavora (ko stojiš, jo pritisni še enkrat za vzvratno), ← / A nagib nazaj, → / D nagib naprej, R nazaj na kontrolno točko (napaka), Enter ali Backspace proga od začetka, Esc / P pavza. Deluje tudi igralni plošček: desni sprožilec plin, levi zavora, leva palica nagib.</p></div>`;
 }
 function bindSettings() {
   const m = $('#menu');
@@ -326,7 +326,7 @@ function pause() {
   const o = $('#overlay');
   o.innerHTML = `<div class="mg-card"><h2 style="margin:0">Pavza</h2><p class="mg-muted" style="margin:0">${esc(play.track.name)}</p>
     <button class="mg-btn mg-btn--green mg-btn--block" data-o="go">Nadaljuj</button>${firstTry() ? '<p class="mg-muted" style="margin:0">To je tvoj poskus za današnjo lestvico. Če odideš, se konča brez časa.</p>' : '<button class="mg-btn mg-btn--block" data-o="again">Od začetka</button>'}<button class="mg-btn mg-btn--block" data-o="menu">${firstTry() ? 'Končaj poskus' : '← Meni'}</button>
-    <p class="mo-kbd">↑ plin · ↓ zavora · ← → nagib · R nazaj na točko (napaka)</p></div>`;
+    <p class="mo-kbd">↑ plin · ↓ zavora, stoje nazaj · ← → nagib · R nazaj na točko (napaka)</p></div>`;
   o.classList.remove('mg-hidden');
   o.querySelector('[data-o="go"]').focus();
   o.onclick = e => { const k = e.target.closest('[data-o]')?.dataset.o; if (k === 'go') resume(); if (k === 'again') newRun(); if (k === 'menu') goBack(play); };
@@ -391,7 +391,7 @@ function frame(ts) {
     run.events.length = 0;
   }
   const m = telemetry(run);
-  if (p.state === 'ride') sound.engine(m.rpm, p.inp.throttle && !run.crashed, m.scrape); else sound.engine(0, 0, 0);
+  if (p.state === 'ride') sound.engine(m.rpm, (p.inp.throttle || run.rev) && !run.crashed, m.scrape); else sound.engine(0, 0, 0);
   view.render(run, run.finished || p.waiting ? 0 : p.acc, dt, { ghostT: p.run.finished ? run.finishTime : run.t, riding: p.state === 'ride' && !p.waiting });
   hud();
   hint();
@@ -402,7 +402,7 @@ function frame(ts) {
 function tick(inp) {
   const p = play, run = p.run;
   if (run.finished) return;
-  const c = p.botCodes ? (p.botCodes[run.steps] ?? packInput({ throttle: 1, brake: 0, lean: 0 })) : packInput(inp);
+  const c = p.botCodes ? (p.botCodes[run.steps] ?? packInput({ throttle: 1, brake: 0, lean: 0 })) : packInput(withReverse(run, inp));
   if (RECORD) p.codes.push(c);
   p.rec.sample(run);
   step(run, unpackInput(c));

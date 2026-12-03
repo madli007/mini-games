@@ -136,11 +136,11 @@ export function validateTrack(T) {
   return e;
 }
 
-/* ---------------------------------------------------------- vnosi: {throttle, brake, lean} ↔ koda */
+/* ---------------------------------------------------------- vnosi: {throttle, brake, lean, rev} ↔ koda (36 in več = vzvratno; starejši posnetki ga nimajo) */
 
 /** Vhod koraka v celo število (nagib v korakih po 1/4). */
-export const packInput = i => (i.throttle ? 1 : 0) + (i.brake ? 2 : 0) + (Math.round(Math.max(-1, Math.min(1, i.lean || 0)) * 4) + 4) * 4;
-export const unpackInput = c => ({ throttle: c & 1, brake: (c >> 1) & 1, lean: ((c >> 2) - 4) / 4 });
+export const packInput = i => (i.throttle ? 1 : 0) + (i.brake ? 2 : 0) + (Math.round(Math.max(-1, Math.min(1, i.lean || 0)) * 4) + 4) * 4 + (i.rev ? 36 : 0);
+export const unpackInput = c => { const k = c % 36; return { throttle: k & 1, brake: (k >> 1) & 1, lean: ((k >> 2) - 4) / 4, rev: c >= 36 ? 1 : 0 }; };
 /** Seznam kod → »koda.število« v osnovi 36. */
 export function encodeRoute(codes) {
   const out = [];
@@ -151,7 +151,7 @@ export function decodeRoute(s) {
   const out = [];
   for (const t of String(s).split(' ')) {
     const [c, n] = t.split('.').map(x => parseInt(x, 36));
-    if (!Number.isInteger(c) || c < 0 || c > 35 || !Number.isInteger(n) || n < 1 || out.length + n > 120 * 1200) throw new Error('neveljaven posnetek vnosov');
+    if (!Number.isInteger(c) || c < 0 || c > 71 || !Number.isInteger(n) || n < 1 || out.length + n > 120 * 1200) throw new Error('neveljaven posnetek vnosov');
     for (let i = 0; i < n; i++) out.push(c);
   }
   return out;
