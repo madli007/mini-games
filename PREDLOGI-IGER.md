@@ -21,7 +21,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 41. Druga pinball miza (Božični pinball) + več igralcev | 🟡 | prompti 22 ✅ (motor), 23 ✅ (miza), 24 ✅ (pravila), 25 (več igralcev) čaka |
 | 3. Lane wars skozi dobe | 📝 | prompt 26 |
 | 16. Tarče (aim trainer) | 📝 | prompt 27 |
-| 6. Motorist (fizikalni trial) | 🟡 1. in 2. del ✅, 📝 3. del in turnirji | `games/motorist/` (prompta 32, 33), prompta 34, 54 |
+| 6. Motorist (fizikalni trial) | 🟡 1. in 2. del ✅, 📝 3. del, turnirji, naključne proge | `games/motorist/` (prompta 32, 33), prompti 34, 54, 55 |
 | 61. Kresnik (klasični 2D platformer) | 📝 | prompti 36–39 |
 | 62. Gneča (top, vrata z množitelji, horde) | 🟡 1. del ✅, 📝 2. del (dvoboj, 2v2, Tovarna, Zima, trgovina) | `games/gneca/` (prompt 40), prompt 44 |
 | 18. Ustavi uro | ✅ | `games/ustavi-uro/` (prompt 28) |
@@ -72,7 +72,7 @@ Zahtevnost: ★ = lahko v enem promptu, ★★ = en prompt z multiplayerjem, ★
 5. ⬜ **Topovi na terenu (Worms-like, do 10 igralcev)** ★★
    - Igralci so na vrsti po potezah, teren je uničljiv, nastaviš kot in moč strela, po vmesnih krogih kupuješ orožja.
    - Ker je potezna, je odlična za Supabase in brez težav prenese 10 igralcev.
-6. 🟡 **Motorist (fizikalni trial)** ★★★ — 1. in 2. del ✅ (`games/motorist/`) — prompti [`32-motorist`](prompts/32-motorist.md), [`33-motorist-urejevalnik`](prompts/33-motorist-urejevalnik.md), [`34-motorist-dirka`](prompts/34-motorist-dirka.md), [`54-motorist-turnirji`](prompts/54-motorist-turnirji.md)
+6. 🟡 **Motorist (fizikalni trial)** ★★★ — 1. in 2. del ✅ (`games/motorist/`) — prompti [`32-motorist`](prompts/32-motorist.md), [`33-motorist-urejevalnik`](prompts/33-motorist-urejevalnik.md), [`34-motorist-dirka`](prompts/34-motorist-dirka.md), [`54-motorist-turnirji`](prompts/54-motorist-turnirji.md), [`55-motorist-nakljucne-proge`](prompts/55-motorist-nakljucne-proge.md)
    - **Žanr:** motoristični trial s strani: plin, zavora in nagibanje telesa po progi z ovirami (skakalnice,
      hlodi, zaboji, gugalnice, stopnice, strmine). Ime, proge in videz so naši, ne kopija nobene obstoječe igre.
    - **Fizika:** motor sta **dve kolesi in šasija z vzmetenjem**, voznik premika težišče naprej in nazaj. Plin
@@ -101,6 +101,7 @@ Zahtevnost: ★ = lahko v enem promptu, ★★ = en prompt z multiplayerjem, ★
      - **dirka do 10 prijateljev:** vsi hkrati na isti progi, drugi so prosojni ghosti v živo prek `room.send`
        (brez trkov), zmaga prvi v cilju z najmanj napakami;
      - **turnirji (pokali)** po zgledu Krogle: več prog zapored, skupni čas s kaznijo, omejene napake, tedenski pokal (prompt 54);
+     - **naključne proge:** generator s težavnostjo, dolžino in temo, prevoznost preveri bot, deljenje s semenom (prompt 55);
      - kasneje **skupnostne proge** (»proga tedna«) in predmeti v trgovini (barva motorja, čelada, dres, sled;
        fizika je za vse enaka).
    - **Tveganje:** vse je v občutku vožnje. Če je motor »plavajoč« ali preveč nervozen, igra ni zabavna, zato naj prvi
