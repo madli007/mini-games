@@ -1,11 +1,23 @@
 # Prompt za AI agenta: Motorist (3. del: dirka do 10 igralcev v živo, sezona, predmeti v trgovini)
 
-> **Stanje:** ⬜ čaka — predpogoj 32 ✅ (33 priporočeno: skupnostne proge in proga tedna)
+> **Stanje:** ⬜ čaka — predpogoja 32 ✅ in 33 ✅
 
 > **Dejansko stanje po promptu 32 (3. 12. 2026):** ghost snema `BikeRecorder` (`ghost.js`, 20/s): x, y, nagib, kot šasije ter vzmet zadaj, vzmet spredaj,
 > padec, kot kolesa. Tuji motor nariše `new BikeView(parent, { ghost: '#barva' })` iz `bikeview.js`; zgled uporabe je `View._ghost` v `view.js`.
 > Barve motorja in voznika so v `DEFAULT_COLORS` (frame, tank, accent, suit, suit2, helmet, visor) in gredo v `view.load(track, colors)`.
 > Fizike med napravami ni mogoče ponoviti iz vnosov, zato pošiljaj položaje. Zanka vožnje je v `game.js` (`startTrack`, `newRun`, `frame`, `finish`).
+
+> **Dejansko stanje po promptu 33 (3. 12. 2026):**
+> - Ni bilo narejeno: proga, ki jo je mogoče prevoziti samo s saltom (fizika vedno dopušča drugo pot).
+> - **Proga igralcem v sobi:** `encodeTrack(T)` / `decodeTrack(niz)` (`editor/share.js`, obe async). Prejeto progo vedno spusti skozi
+>   `sanitizeTrack` (`editor/model.js`), nato `validateTrack`. Uradno progo pošlji samo z id-jem, dnevno z dnevom (`dailyTrack`).
+>   Povezava je omejena na 8000 znakov, največja proga v bazi na 60 000 B, zato veliko progo skupnosti raje pošlji z id-jem.
+> - **Moduli:** `daily.js` (dnevna, niz, teden: `weekOf`, `weekSeed`, `weeklyOfficial`), `editor/model.js` (`trackHash`, `check`), `editor/drive.js`.
+>   Vožnjo začne `startRide(track, mode)` v `game.js`; `mode.kind`: official, community, custom, daily. Dirki dodaj svojo vrsto.
+>   `counts()` pove, ali vožnja šteje, `official()`, ali je uradna; `finishOther` konča neuradne.
+> - **Proge skupnosti:** `hub.listLevels`, `likeLevel`, `myLikes`, `weeklyLevel`; tabela `motorist_custom_levels`. Ghost ima obliko kot prej, ključ proge
+>   skupnosti je `custom:<uuid>`. Lestvice: `custom:<id>`, `week:<leto>-<teden>`, `daily:<dan>`.
+> - Sklopi so štirje (20 prog). Preizkus v brskalniku: `?dev=1` → `window.motorist` (`frame(ts)` sproži sliko tudi v skritem oknu).
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/34-motorist-dirka.md in ga v celoti izvedi.«**

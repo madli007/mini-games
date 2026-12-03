@@ -58,6 +58,7 @@ export const fmtDiff = ms => (ms < 0 ? '−' : '+') + (Math.abs(ms) / 1000).toFi
 
 export const boardSeed = id => 'track:' + id;
 export const setSeed = n => 'set:' + n;
+export const customSeed = id => 'custom:' + id;
 
 export const ACH = [
   { key: 'prva-proga', title: 'Prvi kilometri', icon: '🏍️', desc: 'Prevozi prvo progo.' },
@@ -66,5 +67,10 @@ export const ACH = [
   { key: 'salto', title: 'Salto', icon: '🔄', desc: 'Poln obrat v zraku in pristanek na kolesih.' },
   { key: 'wheelie', title: 'Po zadnjem', icon: '🦄', desc: 'Pelji 5 sekund samo po zadnjem kolesu.' },
   { key: 'ragdoll', title: 'Krpasta lutka', icon: '🤕', desc: 'Padi 10-krat v eni vožnji.' },
+  { key: 'urednik', title: 'Urednik', icon: '✏️', desc: 'Objavi svojo progo.' },
+  { key: 'priljubljena', title: 'Priljubljena proga', icon: '💛', desc: 'Tvojo progo je prevozilo 5 drugih igralcev.' },
+  { key: 'tedenski', title: 'Zmagovalec tedna', icon: '📅', desc: 'Zmagaj na progi tedna (vsaj dva igralca).' },
+  { key: 'ekstrem', title: 'Ekstrem', icon: '🧗', desc: 'Osvoji zlato na progi sklopa 4.' },
+  { key: 'dnevni-niz', title: 'Teden zapored', icon: '🔥', desc: 'Prevozi dnevno progo 7 dni zapored.' },
   { key: 'tovarna', title: 'Izmenovodja', icon: '🏭', desc: 'Osvoji zlato na aluminijasti tovarni.' },
 ];

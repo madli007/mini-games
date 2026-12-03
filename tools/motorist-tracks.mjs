@@ -1,7 +1,9 @@
 /* =====================================================================
    Generator prog Motorista (brez npm odvisnosti; potrebuje internet za Planck s CDN).
-     node tools/motorist-tracks.mjs               → zgradi proge, poišče vožnjo bota, zapiše JSON, index in SQL
+     node tools/motorist-tracks.mjs               → zgradi manjkajoče proge, poišče vožnjo bota, zapiše JSON, index in SQL
      node tools/motorist-tracks.mjs --check       → samo predvaja shranjene posnetke vnosov (route)
+     node tools/motorist-tracks.mjs --rebuild     → znova izračuna tudi že zgrajene proge (samo ob spremembi fizike!)
+     node tools/motorist-tracks.mjs --daily       → nabor preverjenih dnevnih prog (tracks/daily.json)
      node tools/motorist-tracks.mjs --only=03     → le proge, katerih id se začne s tem
    ===================================================================== */
 import { readFile, writeFile } from 'node:fs/promises';
@@ -10,10 +12,14 @@ import { Builder } from '../games/motorist/builder.js';
 import { validateTrack, encodeRoute } from '../games/motorist/track.js';
 import { runPilot, replayRoute } from '../games/motorist/autopilot.js';
 import { medalsFromDev } from '../games/motorist/rules.js';
-import { PHYS_VERSION } from '../games/motorist/config.js';
+import { hashString } from '../shared/util.js';
+import { existsSync } from 'node:fs';
+import { buildFromSeed, trackSum } from '../games/motorist/daily.js';
+import { PHYS_VERSION, defaults } from '../games/motorist/config.js';
 
 const ROOT = new URL('../', import.meta.url), OUT = new URL('games/motorist/tracks/', ROOT);
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7);
+const REBUILD = process.argv.includes('--rebuild');   // brez tega se že zgrajene proge (časi, medalje, ghosti) ne spremenijo
 const CHECK = process.argv.includes('--check');
 
 /* ============================================================ PROGE */
@@ -82,6 +88,81 @@ def('10-neonska-noc', 'Neonska noč', 2, 'neon', 'Strehe mesta, trakovi v luči 
   b.ramp(7, 34).flat(8).step(-1.5).flat(12).waves(3, 5, 0.8).flat(6).step(0.9).flat(12).jump(6, 1.8, 8, -0.6, 12).flat(16);
 });
 
+// sklop 3: težke
+def('11-kamnite-stopnice', 'Kamnite stopnice', 3, 'kamnolom', 'Doskoki na ozke police in stopnice brez zaleta.', b => {
+  b.flat(12).step(0.8).flat(9).step(0.8).flat(9).step(0.7).flat(10).hill(12, 2.2).flat(5).cp();
+  b.jump(6, 1.6, 5, 0.8, 10).flat(12).leap(2, 0.15).island(8).leap(2, 0.15).island(8).leap(2, 0.15).flat(10).cp();
+  b.ramp(8, 32).flat(8).step(-1.4).flat(12).step(1).flat(12).log(0.4, true).flat(10).cp();
+  b.jump(6, 1.6, 6, 0.2, 10).flat(14).waves(4, 5, 0.9).flat(6).step(0.9).flat(12).cp();
+  b.ramp(6, 34).flat(8).ease(10, -2.4).flat(8).jump(6, 1.8, 7, -0.4, 11).flat(16);
+});
+def('12-trhle-brvi', 'Trhle brvi', 3, 'gozd', 'Mostovi, ki se podrejo za tabo. Ne ustavljaj se.', b => {
+  b.flat(12).bridge(8, { delay: 0.4 }).flat(8).bridge(8, { delay: 0.4 }).flat(10).log(0.36, true).flat(12).cp();
+  b.ease(12, 3).flat(10).bridge(8, { n: 8, delay: 0.5 }).flat(8).step(0.7).flat(10).cp();
+  b.flat(4).bridge(7, { delay: 0.45 }).flat(8).leap(1.8).island(8).leap(1.8).flat(8).bridge(7, { delay: 0.35 }).flat(10).log(0.42, true).flat(12).cp();
+  b.jump(6, 1.5, 5.5, 0.4, 10).flat(16).bridge(8, { n: 8, delay: 0.5 }).flat(8).seesaw(6, 0.9).flat(12).cp();
+  b.waves(4, 5, 0.8).flat(6).bridge(8, { delay: 0.3 }).flat(8).step(-1.2).flat(10).log(0.4, true).flat(10).step(0.8).flat(12);
+});
+def('13-pod-zerjavi', 'Pod žerjavi', 3, 'gradbisce', 'Tri dvigala, ozki odri in malo potrpljenja.', b => {
+  b.flat(12).lift(5, 3, 9).flat(10).seesaw(6, 0.9).flat(10).step(0.6).flat(10).cp();
+  b.leap(2).island(8).leap(1.8, 0.15).island(8).leap(1.8, 0.15).flat(10).lift(5, 3.5, 9).flat(12).cp();
+  b.jump(6, 1.5, 5.5, 0, 10).flat(14).block(3, 0.7).flat(12).bridge(8).flat(10).cp();
+  b.ferry(9, 4.5, 10).flat(12).step(-1.5).flat(12).step(0.9).flat(12).seesaw(7, 1).flat(12).cp();
+  b.step(-1.4).flat(12).lift(5, 2.5, 9).flat(12).crate(0.6, 0.35, 15).flat(14).jump(6, 1.4, 4.5, 0, 10).flat(16);
+});
+def('14-smodnisnica', 'Smodnišnica', 3, 'tovarna', 'Sodi v jamah. Preskoči jih ali poleti z njimi.', b => {
+  b.flat(12).belt(10, 3).flat(6).jump(5, 1.1, 0.01).pit(3.4, 1.8, 2).flat(14).log(0.3, true).flat(10).cp();
+  b.jump(5, 1.2, 0.01).pit(4, 1.8, 2).flat(14).step(0.6).flat(10).jump(5, 1.2, 0.01).pit(4, 1.8, 3).flat(14).cp();
+  b.lift(5, 3, 9).flat(10).belt(10, -4).flat(8).bridge(7).flat(10).cp();
+  b.jump(6, 1.5, 0.01, 0, 10).pit(5, 2, 3).flat(14).step(0.8).flat(12).block(3, 0.6).flat(12).cp();
+  b.belt(12, 4).flat(4).jump(6, 1.5, 0.01, 0, 10).pit(5.5, 2.2, 4).flat(14).step(-1.4).flat(12).log(0.38, true).flat(12);
+});
+def('15-ledeni-slap', 'Ledeni slap', 3, 'zima', 'Zaledene strmine, police in dolgi doskoki.', b => {
+  b.flat(12).ice(12).flat(4).ramp(8, 24).flat(6).ice(8).flat(6).cp();
+  b.leap(2).island(8, 1).leap(2, 0.15).island(8, 1).leap(2, 0.15).flat(8).ice(8).flat(6).step(0.7).flat(10).cp();
+  b.jump(6, 1.5, 6, 0.2, 10).flat(10).ice(10).flat(6).log(0.36, true).flat(10).step(0.7).flat(10).cp();
+  b.ease(14, 3).flat(5).ice(8).flat(5).bridge(8).flat(6).ice(8).flat(6).cp();
+  b.ramp(6, 33).flat(8).step(-1.4).flat(8).ice(10).flat(6).jump(6, 1.2, 7.5, -2.5, 10).flat(18).step(0.8).flat(12);
+});
+// sklop 4: ekstremne
+def('16-strehe-mesta', 'Strehe mesta', 4, 'neon', 'Skoki s strehe na streho pod napisi.', b => {
+  b.flat(12).belt(10, 4).flat(4).jump(6, 1.6, 6.5, 0.2, 11).flat(14).step(0.9).flat(12).cp();
+  b.leap(2.1, 0.15).island(7, 0.5).leap(2, 0.2).island(7, 0.5).leap(2, 0.2).island(7, 0.5).leap(2, -0.4).flat(10).cp();
+  b.flat(8).roof(8, 2.6).flat(6).lift(5, 3.5, 9).flat(10).seesaw(6, 0.9).flat(8).seesaw(6, 0.9).flat(12).cp();
+  b.jump(6, 1.8, 7.5, 0, 12).flat(16).belt(10, -5).flat(8).step(1).flat(12).cp();
+  b.ramp(7, 35).flat(8).step(-1.6).flat(12).bridge(9, { delay: 0.3 }).flat(8).jump(6, 1.8, 8.5, -0.8, 12).flat(18);
+});
+def('17-valjarna', 'Valjarna', 4, 'tovarna', 'Trakovi vlečejo nazaj, sodi čakajo spodaj.', b => {
+  b.flat(10).belt(14, -5).flat(6).step(0.8).flat(10).jump(6, 1.5, 0.01, 0, 10).pit(5, 2, 4).flat(14).cp();
+  b.lift(5, 3.2, 8).flat(10).belt(10, -4).flat(6).leap(2).island(7).leap(2, 0.15).island(7).leap(2, 0.15).flat(10).cp();
+  b.block(3, 0.8).flat(12).seesaw(6, 0.9).flat(8).seesaw(7, 1).flat(12).bridge(8, { delay: 0.3 }).flat(10).cp();
+  b.belt(12, 5).jump(6, 1.6, 0.01, 0, 11).pit(6.5, 2.4, 5).flat(16).step(1).flat(12).cp();
+  b.ferry(9, 4.5, 10).flat(10).step(-1.6).flat(12).belt(8, -3).flat(6).ramp(6, 33).flat(8).jump(6, 1.6, 7, -0.4, 11).flat(16);
+});
+def('18-severna-stena', 'Severna stena', 4, 'zima', 'Led na strmini. Zalet je vse.', b => {
+  b.flat(14).ramp(8, 18);
+  b.cover(b.x - 4, 'ice').flat(6).ice(8).flat(5).step(0.8).flat(10).cp();
+  b.flat(6).ramp(8, 24);
+  b.cover(b.x - 3, 'ice').flat(8).jump(6, 1.6, 6.5, 0.2, 11).flat(10).ice(10).flat(6).cp();
+  b.leap(2.1).island(7, 1).leap(2.1, 0.2).island(7, 1).leap(2.1, 0.2).flat(8).ice(6).flat(5).log(0.42, true).flat(10).cp();
+  b.flat(8).roof(8, 2.6).flat(6).ramp(6, 34).flat(8).ease(10, -2).ice(8).flat(6).bridge(8, { delay: 0.3 }).flat(10).cp();
+  b.step(1).flat(12).ice(8).flat(5).jump(6, 1.4, 8.5, -2.5, 12).flat(18).waves(4, 5, 0.9).flat(10);
+});
+def('19-pod-previsi', 'Pod previsi', 4, 'kamnolom', 'Nizki stropi, strmine in skok v globino.', b => {
+  b.flat(14).hill(12, 1.2).flat(4).roof(16, 3.2).flat(8).step(0.9).flat(12).cp();
+  b.ramp(8, 34).flat(8).flat(8).roof(8, 2.4).flat(6).step(1).flat(12).step(0.9).flat(10).cp();
+  b.jump(6, 1.8, 7, 0.2, 11).flat(16).waves(4, 5, 0.6).roof(14, 2.8).flat(8).log(0.44, true).flat(12).cp();
+  b.leap(2.1, 0.2).island(7).leap(2.1, 0.2).island(7).leap(2, 0.2).flat(10).ramp(6, 36).flat(8).step(-1.8).flat(14).cp();
+  b.step(1.1).flat(14).jump(5, 2, 8, -2.2, 12).flat(18).step(1).flat(14);
+});
+def('20-zadnja-gugalnica', 'Zadnja gugalnica', 4, 'gozd', 'Gugalnica za gugalnico, vmes pa nič zanesljivega.', b => {
+  b.flat(12).seesaw(6, 0.9).flat(6).seesaw(7, 1.1).flat(6).seesaw(6, 0.9).flat(12).cp();
+  b.bridge(8, { delay: 0.3 }).flat(8).seesaw(7, 1).flat(10).log(0.44, true).flat(10).step(0.9).flat(12).cp();
+  b.jump(6, 1.8, 7, 0.2, 11).flat(16).leap(2).island(7).leap(2, 0.2).island(7).leap(2, 0.2).flat(10).cp();
+  b.ease(12, 3.4).flat(10).bridge(8, { n: 8, delay: 0.45 }).flat(8).seesaw(6, 1).flat(6).seesaw(6, 1).flat(12).cp();
+  b.ramp(7, 35).flat(8).step(-1.6).flat(12).log(0.4, true).flat(6).log(0.4, true).flat(10).jump(6, 1.8, 8, -0.6, 12).flat(18);
+});
+
 export function poligon() {
   const b = new Builder({ id: 'poligon', name: 'Poligon', set: 0, theme: 'kamnolom', desc: 'Testna proga za uglaševanje.' });
   b.flat(20).waves(4, 6, 0.6).flat(8).cp();
@@ -104,15 +185,15 @@ function randomP(h) {
 }
 
 /** Plezanje: ob padcu pri x spreminjaj namige pred tem mestom, dokler ni cilja; nato pospešuj. */
-function search(T, hints0, pl) {
+function search(T, hints0, pl, { cfg = null, max = 3000, polish = 160 } = {}) {
   let hints = hints0.map(h => ({ ...h })), tries = 0;
   // vsak prazen odsek dobi še svoj namig hitrosti, da ima iskanje kaj spreminjati
   for (let x = 0; x < T.finish.x; x += 12) hints.push({ x0: x, x1: x + 12, soft: 1 });
   const start = hints;
-  let best = runPilot(T, pl, hints), idle = 0;
-  while (!best.finished && tries < 3000) {
+  let best = runPilot(T, pl, hints, { cfg }), idle = 0;
+  while (!best.finished && tries < max) {
     tries++;
-    if (++idle > 220) { hints = start; best = runPilot(T, pl, hints); idle = 0; }   // slepa ulica (npr. skok v prepad, ki seže dlje)
+    if (++idle > 220) { hints = start; best = runPilot(T, pl, hints, { cfg }); idle = 0; }   // slepa ulica (npr. skok v prepad, ki seže dlje)
     const near = hints.filter(h => h.x0 < best.x + 1 && h.x1 > best.x - 16);
     const k = rnd(0, 1) < 0.65 ? 1 : 2;
     const next = hints.slice();
@@ -120,15 +201,15 @@ function search(T, hints0, pl) {
       const h = near[Math.min(near.length - 1, Math.floor(rnd(0, near.length)))];
       next[next.indexOf(h) >= 0 ? next.indexOf(h) : hints.indexOf(h)] = { ...h, p: rnd(0, 1) < 0.15 ? undefined : randomP(h) };
     }
-    const r = runPilot(T, pl, next);
+    const r = runPilot(T, pl, next, { cfg });
     if (r.finished || r.x > best.x + 0.05) { best = r; hints = next; idle = 0; }
   }
   if (!best.finished) return { best, tries };
   // izboljšanje časa
-  for (let i = 0; i < 160; i++) {
+  for (let i = 0; i < polish; i++) {
     const j = Math.floor(rnd(0, hints.length)), next = hints.slice();
     next[j] = { ...hints[j], p: randomP(hints[j]) };
-    const r = runPilot(T, pl, next);
+    const r = runPilot(T, pl, next, { cfg });
     if (r.finished && r.t < best.t - 0.02) { best = r; hints = next; }
   }
   return { best, tries };
@@ -150,11 +231,29 @@ function format(T) {
 /* ============================================================ GLAVNI DEL */
 const pl = await planckNode();
 if (!pl) { console.error('Planck ni na voljo (brez interneta).'); process.exit(1); }
+if (process.argv.includes('--daily')) {
+  // semena, ki jih bot prevozi v običajni IN v malo slabši fiziki (šibkejši motor, slabši oprijem, večja teža)
+  const weak = { engine: defaults().engine * 0.94, grip: defaults().grip * 0.95, gravity: defaults().gravity * 1.03 };
+  const f = new URL('daily.json', OUT), want = 90, pool = [];
+  for (let n = 1; pool.length < want && n < 400; n++) {
+    const b = buildFromSeed(n), T = b.T;
+    if (validateTrack(T).length) { console.log('✘', n, validateTrack(T)[0]); continue; }
+    seed = n + 1;
+    const a = search(T, b.hints, pl, { max: 250, polish: 25 }).best;
+    if (!a.finished || a.t < 24 || a.t > 70) { console.log('–', n, a.finished ? a.t.toFixed(1) : 'x=' + a.x.toFixed(0)); continue; }
+    const w = search(T, b.hints, pl, { cfg: weak, max: 250, polish: 0 }).best;
+    if (!w.finished) { console.log('–', n, 'slabša fizika x=' + w.x.toFixed(0)); continue; }
+    pool.push({ n, dev: Math.round(a.t * 1000), sum: trackSum(T) });
+    console.log('✔', n, T.theme, a.t.toFixed(1), pool.length);
+    await writeFile(f, '[\n' + pool.map(q => '  ' + JSON.stringify(q)).join(',\n') + '\n]\n');
+  }
+  process.exit(0);
+}
 let bad = 0;
 const sql = [];
 for (const d of [...DEFS, null]) {
   let b;
-  if (d) { if (ONLY && !d.id.startsWith(ONLY)) continue; b = new Builder({ id: d.id, name: d.name, set: d.set, theme: d.theme, desc: d.desc }); d.fn(b); }
+  if (d) { if (ONLY && !d.id.startsWith(ONLY)) continue; if (d.set > 2) seed = hashString(d.id) % 2147483646 + 1; b = new Builder({ id: d.id, name: d.name, set: d.set, theme: d.theme, desc: d.desc }); d.fn(b); }
   else { if (ONLY && ONLY !== 'poligon') continue; b = poligon(); }
   const file = new URL(b.T.id + '.json', OUT);
   if (CHECK) {
@@ -166,6 +265,7 @@ for (const d of [...DEFS, null]) {
     console.log(ok ? '✔' : '✘', T.id, (r.finishTime).toFixed(2), 's', er.join(' · '));
     continue;
   }
+  if (!REBUILD && !ONLY && existsSync(file)) continue;
   const T = b.finish();
   const er = validateTrack(T);
   if (er.length) { console.log('✘', T.id, er.join(' · ')); bad++; continue; }
@@ -180,7 +280,7 @@ for (const d of [...DEFS, null]) {
   await writeFile(file, format(T));
 }
 if (!CHECK && !bad) {
-  const sets = [{ n: 1, name: 'Lahke' }, { n: 2, name: 'Srednje' }].map(s => ({ ...s, tracks: DEFS.filter(d => d.set === s.n).map(d => d.id + '.json') }));
+  const sets = [{ n: 1, name: 'Lahke' }, { n: 2, name: 'Srednje' }, { n: 3, name: 'Težke' }, { n: 4, name: 'Ekstremne' }].map(s => ({ ...s, tracks: DEFS.filter(d => d.set === s.n && existsSync(new URL(d.id + '.json', OUT))).map(d => d.id + '.json') }));
   await writeFile(new URL('index.json', OUT), JSON.stringify({ sets }, null, 2) + '\n');
   for (const d of DEFS) { try { const T = JSON.parse(await readFile(new URL(d.id + '.json', OUT), 'utf8')); sql.push(`  ('${T.id}', ${T.medals.gold})`); } catch { /* še ni */ } }
   const f = new URL('supabase/games/motorist.sql', ROOT);

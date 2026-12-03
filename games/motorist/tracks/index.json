@@ -21,6 +21,28 @@
         "09-ledeni-greben.json",
         "10-neonska-noc.json"
       ]
+    },
+    {
+      "n": 3,
+      "name": "Težke",
+      "tracks": [
+        "11-kamnite-stopnice.json",
+        "12-trhle-brvi.json",
+        "13-pod-zerjavi.json",
+        "14-smodnisnica.json",
+        "15-ledeni-slap.json"
+      ]
+    },
+    {
+      "n": 4,
+      "name": "Ekstremne",
+      "tracks": [
+        "16-strehe-mesta.json",
+        "17-valjarna.json",
+        "18-severna-stena.json",
+        "19-pod-previsi.json",
+        "20-zadnja-gugalnica.json"
+      ]
     }
   ]
 }

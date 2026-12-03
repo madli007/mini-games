@@ -70,6 +70,20 @@ export class Builder {
     this.obj({ type: 'lift', x: this.x + pw / 2 + 0.15, y: this.y - 0.2, w: pw, h: 0.4, path: [w - pw - 0.3, 0], period });
     return this.gap(w);
   }
+  /** Jama globine d s sodi na dnu: treba jo je preskočiti. */
+  pit(w, d = 1.6, barrels = 1) {
+    const x0 = this.x, y0 = this.y;
+    this.hint({ kind: 'jump', x0: x0 - 12, x1: x0 + w + 2, v: 9, x: x0 });
+    this.to(0, -d);
+    for (let i = 0; i < barrels; i++) this.obj({ type: 'barrel', x: x0 + w * (i + 1) / (barrels + 1), y: y0 - d + 0.42 });
+    return this.to(w, 0).to(0, d);
+  }
+  /** Previs: lebdeča skala dolžine len nad zadnjim odsekom; svetla višina h. */
+  roof(len, h = 2.6, thick = 1.4) {
+    const x1 = this.x, x0 = x1 - len, y = this.y + h + thick;
+    this.T.terrain.push({ points: [[r2(x0), r2(y)], [r2(x0 + len * 0.3), r2(y + 0.5)], [r2(x0 + len * 0.7), r2(y + 0.3)], [r2(x1), r2(y)]], thick });
+    return this;
+  }
   zone(len, surface, speed) {
     (this.part.zones ||= []).push({ from: r2(this.x), to: r2(this.x + len), surface, ...(speed ? { speed } : {}) });
     return this.flat(len);

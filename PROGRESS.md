@@ -2305,3 +2305,65 @@ zavora drži na 15°; klanec 25° gre s plinom, 35° le z nagibom naprej, 42° n
 - Pravi človeški časi: meje medalj izhajajo iz bota.
 - Shranjevanje ghosta s pravim profilom na strežniku (v produkciji nismo ustvarjali testnih profilov).
 - Število sličic na šibkem telefonu.
+
+# Motorist — urejevalnik in skupnostne proge
+
+Prompt: `prompts/33-motorist-urejevalnik.md`. Stanje: **2. del končan** (3. 12. 2026).
+
+## Načrt
+
+- [x] Urejevalnik (`games/motorist/editor.html`): teren, objekti, površine, oznake, razveljavi/uveljavi, osnutki, izvoz/uvoz, povezava
+- [x] Preizkusna vožnja nad urejevalnikom (od starta ali kontrolne točke); objava šele po vožnji do cilja
+- [x] Proge skupnosti: seznam, filtri, všečki, lestvica, ghosti, proga tedna
+- [x] Dnevna proga: 90 preverjenih semen, prvi poskus šteje, nato trening, niz dni
+- [x] Sklopa 3 »Težke« in 4 »Ekstremne« (proge 11–20)
+- [x] 5 dosežkov, 3 naloge, oznaka `daily`
+- [x] SQL pognan (migracija `motorist_skupnost`), advisors brez novih vrst opozoril
+- [x] Testi: 364/364 v Node; `tests.html` brez neuspelih
+
+## Nove proge (bot, brez napake)
+
+| Proga | Bot | Zlato |
+|---|---|---|
+| 11-kamnite-stopnice | 39,54 s | 47,5 s |
+| 12-trhle-brvi | 45,56 s | 54,7 s |
+| 13-pod-zerjavi | 82,63 s | 99,2 s |
+| 14-smodnisnica | 42,33 s | 50,8 s |
+| 15-ledeni-slap | 39,67 s | 47,7 s |
+| 16-strehe-mesta | 44,37 s | 53,3 s |
+| 17-valjarna | 63,04 s | 75,7 s |
+| 18-severna-stena | 42,11 s | 50,6 s |
+| 19-pod-previsi | 38,71 s | 46,5 s |
+| 20-zadnja-gugalnica | 43,80 s | 52,6 s |
+
+## Dnevnik
+
+- **Stare proge so nespremenjene.** Orodje že zgrajenih prog ne računa znova (samo z `--rebuild`).
+- **Imena v bazi.** Prompt predlaga `motorist_custom_tracks`/`motorist_publish_track`; uporabili smo `motorist_custom_levels`/
+  `motorist_publish_level`, ker skupni API (`hub.publishLevel`, `listLevels` …) sestavi ime iz id-ja igre.
+- **Dnevna proga.** Vsako seme je bot prevozil v običajni in v malo slabši fiziki (motor −6 %, oprijem −5 %, teža +3 %).
+  Vsota proge v `daily.json` preveri, da je proga pri vseh enaka; sicer velja uradna proga.
+- **Proga tedna.** Izbere jo strežnik med progami, objavljenimi pred ponedeljkom, z vsaj 3 igralci. Če je ni, velja uradna proga
+  iz sklopov 2–4. Izbrane proge avtor ta teden ne more izbrisati.
+- **Ghosti.** Tuji ključ `motorist_ghosts.level` je odstranjen, ker zdaj velja tudi `custom:<uuid>`. Veljavnost preveri RPC.
+- **XP.** Proge skupnosti imajo skupno dnevno mejo. Lastne in deljene proge ne dajo XP in kovancev.
+- **Popravek 1. dela:** `giveXp` je dan računal narobe (regularni izraz); zdaj uporablja `hub.dailySeed`.
+- **Preverjeno v brskalniku (`?offline=1`, 1280×800):** nova proga (objekt, premik točke, led, razveljavi), vožnja do cilja (8,34 s),
+  povezava pri drugem igralcu, objava, vožnja iz seznama skupnosti, všeček, lestvica; dnevna proga do cilja in preklop na trening;
+  proga 11 do cilja (42,47 s, 0 napak). Telefon 375×812: meni, seznam skupnosti, urejevalnik, preizkusna vožnja.
+- **Kako je vozil bot.** Dnevno progo je vozil posnetek iz Node, zadnji del pa tipke. Progo 11 je vozil bot, izračunan v brskalniku;
+  slike smo sprožali ročno, ker se igra v skritem oknu ustavi.
+- **Baza preizkušena v razveljavljeni transakciji:** objava, lastni všeček (zavrnjen), dvojni všeček in igranje, ghost, prehiter čas,
+  proga tedna, brisanje z ghosti.
+
+## Ni bilo narejeno
+
+- Proga, ki jo je mogoče prevoziti samo s saltom: fizika vedno dopušča še drugo pot.
+- Osnutki ostanejo v brskalniku (tako zahteva prompt) in so skupni vsem igralcem na napravi.
+
+## Ni bilo preverjeno
+
+- Risanje s prsti na pravem telefonu (vlečenje, povečava z dvema prstoma).
+- Objava in všečki s pravima profiloma prek igre (v produkciji nismo ustvarjali testnih prog).
+- Človeški časi na progah 11–20 in dnevnih progah. Proge 12–20 v brskalniku niso bile prevožene do cilja (bot jih prevozi v Node).
+- Proga tedna do cilja v brskalniku in dosežek za zmagovalca tedna.

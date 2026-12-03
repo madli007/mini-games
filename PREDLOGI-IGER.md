@@ -21,7 +21,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 41. Druga pinball miza (Božični pinball) + več igralcev | 🟡 | prompti 22 ✅ (motor), 23 ✅ (miza), 24 ✅ (pravila), 25 (več igralcev) čaka |
 | 3. Lane wars skozi dobe | 📝 | prompt 26 |
 | 16. Tarče (aim trainer) | 📝 | prompt 27 |
-| 6. Motorist (fizikalni trial) | 🟡 1. del ✅, 📝 2. in 3. del | `games/motorist/` (prompt 32), prompta 33, 34 |
+| 6. Motorist (fizikalni trial) | 🟡 1. in 2. del ✅, 📝 3. del | `games/motorist/` (prompta 32, 33), prompt 34 |
 | 61. Kresnik (klasični 2D platformer) | 📝 | prompti 36–39 |
 | 62. Gneča (top, vrata z množitelji, horde) | 🟡 1. del ✅, 📝 2. del (dvoboj, 2v2, Tovarna, Zima, trgovina) | `games/gneca/` (prompt 40), prompt 44 |
 | 18. Ustavi uro | ✅ | `games/ustavi-uro/` (prompt 28) |
@@ -72,7 +72,7 @@ Zahtevnost: ★ = lahko v enem promptu, ★★ = en prompt z multiplayerjem, ★
 5. ⬜ **Topovi na terenu (Worms-like, do 10 igralcev)** ★★
    - Igralci so na vrsti po potezah, teren je uničljiv, nastaviš kot in moč strela, po vmesnih krogih kupuješ orožja.
    - Ker je potezna, je odlična za Supabase in brez težav prenese 10 igralcev.
-6. 🟡 **Motorist (fizikalni trial)** ★★★ — 1. del ✅ (`games/motorist/`) — prompti [`32-motorist`](prompts/32-motorist.md), [`33-motorist-urejevalnik`](prompts/33-motorist-urejevalnik.md), [`34-motorist-dirka`](prompts/34-motorist-dirka.md)
+6. 🟡 **Motorist (fizikalni trial)** ★★★ — 1. in 2. del ✅ (`games/motorist/`) — prompti [`32-motorist`](prompts/32-motorist.md), [`33-motorist-urejevalnik`](prompts/33-motorist-urejevalnik.md), [`34-motorist-dirka`](prompts/34-motorist-dirka.md)
    - **Žanr:** motoristični trial s strani: plin, zavora in nagibanje telesa po progi z ovirami (skakalnice,
      hlodi, zaboji, gugalnice, stopnice, strmine). Ime, proge in videz so naši, ne kopija nobene obstoječe igre.
    - **Fizika:** motor sta **dve kolesi in šasija z vzmetenjem**, voznik premika težišče naprej in nazaj. Plin

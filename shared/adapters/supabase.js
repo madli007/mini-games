@@ -412,12 +412,13 @@ export class SupabaseBackend {
     return check(await this.client.rpc(fn, { p_name: name, p_hash: hash, p_data: data, p_dev_ms: devMs, p_replace: replace }));
   }
 
-  async listLevels({ game, sort = 'new', limit = 50, userId = null }) {
+  async listLevels({ game, sort = 'new', limit = 50, userId = null, extra = [] }) {
     const t = game.replace(/-/g, '_') + '_custom_levels';
-    let q = this.client.from(t).select('id,user_id,name,hash,dev_ms,width,depth,plays,created_at,profiles(nickname,avatar,equipped)');
+    let q = this.client.from(t).select(['id,user_id,name,hash,dev_ms,width,depth,plays,created_at', ...extra, 'profiles(nickname,avatar,equipped)'].join(','));
     if (userId) q = q.eq('user_id', userId);
+    if (sort === 'likes') q = q.order('likes', { ascending: false });
     q = sort === 'popular' ? q.order('plays', { ascending: false }).order('created_at', { ascending: false }) : q.order('created_at', { ascending: false });
-    return check(await q.limit(Math.min(200, limit))).map(levelRow);
+    return check(await q.limit(Math.min(200, limit))).map(r => ({ ...levelRow(r), ...Object.fromEntries(extra.map(k => [k, r[k]])) }));
   }
 
   async getLevel({ game, id }) {
@@ -430,6 +431,18 @@ export class SupabaseBackend {
     const t = game.replace(/-/g, '_') + '_custom_levels';
     const rows = check(await this.client.from(t).delete().eq('id', id).eq('user_id', this.userId).select('id'));
     return rows.length > 0;
+  }
+
+  async likeLevel({ game, id, on }) {
+    return check(await this.client.rpc(game.replace(/-/g, '_') + '_level_like', { p_id: id, p_on: !!on }));
+  }
+
+  async myLikes({ game }) {
+    return check(await this.client.from(game.replace(/-/g, '_') + '_custom_likes').select('level_id').eq('user_id', this.userId)).map(r => r.level_id);
+  }
+
+  async weeklyLevel({ game }) {
+    return check(await this.client.rpc(game.replace(/-/g, '_') + '_weekly_level')) || null;
   }
 
   async levelPlayed({ game, id }) {

@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Motorist (2. del: urejevalnik, skupnostne proge, dnevna proga, sklopa 3–4)
 
-> **Stanje:** ⬜ čaka — predpogoj 32 ✅
+> **Stanje:** ✅ izvedeno 3. 12. 2026 (commit `HASH33`)
 
 > **Dejansko stanje po promptu 32 (3. 12. 2026) — to velja pred spodnjim besedilom:**
 > - Iz 1. dela ni ostalo nič odprtega. Nepreverjeno: pravi telefon (prsti, nagibanje), igralni plošček, zvok, človeški časi.

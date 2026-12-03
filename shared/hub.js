@@ -331,16 +331,32 @@ export const hub = {
 
   /**
    * Seznam objavljenih prog (brez podatkov): [{ id, user_id, name, hash, dev_ms, width, depth, plays, created_at,
-   * nickname, avatar, equipped }]. sort: 'new' | 'popular'; userId: le proge tega igralca.
+   * nickname, avatar, equipped }]. sort: 'new' | 'popular' | 'likes'; userId: le proge tega igralca.
+   * extra: dodatni stolpci igre (npr. ['theme', 'likes'] pri Motoristu; 'likes' je pogoj za sort 'likes').
    */
-  async listLevels({ sort = 'new', limit = 50, userId = null, game = hub.gameId } = {}) {
-    return hub.backend.listLevels({ game, sort, limit, userId });
+  async listLevels({ sort = 'new', limit = 50, userId = null, extra = [], game = hub.gameId } = {}) {
+    return hub.backend.listLevels({ game, sort, limit, userId, extra });
   },
 
   /** Ena objavljena proga s podatki ({ …, data }) ali null. */
   async getLevel(id, { game = hub.gameId } = {}) {
     return hub.backend.getLevel({ game, id });
   },
+
+  /** Všečkaj objavljeno progo (Motorist) ali všeček umakni → novo število všečkov (ali null). */
+  async likeLevel(id, on = true, { game = hub.gameId } = {}) {
+    if (!hub.profile) return null;
+    try { return await hub.backend.likeLevel({ game, id, on }); }
+    catch (e) { console.warn('likeLevel:', e.message); return null; }
+  },
+
+  /** Id-ji objavljenih prog, ki sem jih všečkal. */
+  async myLikes({ game = hub.gameId } = {}) {
+    try { return await hub.backend.myLikes({ game }); } catch (e) { console.warn('myLikes:', e.message); return []; }
+  },
+
+  /** Id objavljene proge tedna (izbere jo strežnik); null = ta teden uradna proga ali brez strežnika. */
+  async weeklyLevel({ game = hub.gameId } = {}) { return hub.backend.weeklyLevel({ game }); },
 
   /** Izbriši svojo objavo. */
   async deleteLevel(id, { game = hub.gameId } = {}) {

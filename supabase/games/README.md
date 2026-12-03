@@ -14,7 +14,7 @@ gre njen SQL v `supabase/games/<id>.sql`:
 | Datoteka | Vsebina |
 |---|---|
 | `krogla.sql` | ghosti, zlati časi, proge skupnosti (vzorec za `hub.saveGhost`, `hub.publishLevel`) |
-| `motorist.sql` | ghosti in zlati časi (blok TRACKS zapiše `tools/motorist-tracks.mjs`) |
+| `motorist.sql` | ghosti, proge skupnosti, všečki, proga tedna, zlati časi (blok TRACKS zapiše `tools/motorist-tracks.mjs`) |
 | `skoki.sql` | ghosti (več je bolje), pokal (`hub.cupSubmit`) |
 | `herodle*.sql` | dnevni junak, namigi, napredek Herodla |
 | `kazino.sql` | žetoni, motor avtomatov v plpgsql, RPC `kazino_state`, `kazino_spin`, `kazino_exchange` (menjava) … (blok avtomatov: `tools/kazino-sql.mjs`) |

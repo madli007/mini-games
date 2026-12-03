@@ -20,7 +20,7 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   velikani in stolp; 20 nivojev v dveh sklopih s šefom, delavnica z nadgradnjami, dnevni nivo s fiksnimi nadgradnjami;
   napredek se shranjuje online prek `hub.writeSave`), **Kazino** (avtomati za žetone brez pravega denarja, samo s povezavo:
   »Zlatorogov zaklad« z brezplačnimi vrtljaji, bonusom z izbiro in skupnim jackpotom, izid izračuna strežnik), **Motorist** (fizikalni
-  trial s strani: 10 prog, medalje, ghosti) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
+  trial s strani: 20 prog, medalje, ghosti, dnevna proga, urejevalnik, proge skupnosti in proga tedna) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
   [`prompts/README.md`](prompts/README.md)).
 - Čisti HTML/CSS/JS z ES moduli. **Brez build koraka, brez npm odvisnosti.**
 - Backend: Supabase (anonimna prijava, RLS, realtime). Brez njega vse razen Kazina deluje v **offline načinu**.
@@ -69,7 +69,7 @@ Shema huba (`supabase/schema.sql`) je na projektu **že pognana**; pinball tabel
    (proge 13–28 iz prompta 35 so v `krogla_levels` — pognano 27. 11. 2026).
 6. **Kazino**: `supabase/games/kazino.sql` (žetoni, motor, bonus, jackpot, lestvica, RPC). **Pognano 2. 12. 2026** (migracije `kazino_*`).
    Menjava in predmeti za žetone (prompt 48): **pognano 3. 12. 2026** (migracija `kazino_exchange_shop_currency`).
-7. **Motorist (ghosti)**: `supabase/games/motorist.sql`. **Pognano 3. 12. 2026** (migracija `motorist`). Po spremembi prog
+7. **Motorist (ghosti, proge skupnosti)**: `supabase/games/motorist.sql`. **Pognano 3. 12. 2026** (migraciji `motorist`, `motorist_skupnost`). Po spremembi prog
    (`node tools/motorist-tracks.mjs`) ga poženi znova.
 8. **Čiščenje starih sob**: `pg_cron` je vklopljen in vsako uro pobriše sobe, starejše od 24 h
    (opravilo `mg_cleanup_rooms`). Ročno: `select private.cleanup_old_rooms();`. Stare sobe se brišejo
@@ -127,7 +127,7 @@ shared/                                   skupni API (dokumentacija: shared/READ
   adapters/local.js adapters/supabase.js adapters/types.js
 games/reakcija/                           demo igra (index.html, game.js, logic.js, game.css)
 games/ladjice/                            Potapljanje ladjic (logic.js, ai.js, content.js, fx.js, game.js)
-games/motorist/                           Motorist (physics, bike, track, rules, ghost, view … · tracks/*.json · README.md)
+games/motorist/                           Motorist (physics, bike, track, rules, ghost, view … · editor.html + editor/ · daily · tracks/*.json · README.md)
 games/krogla/                             Hrčkova krogla (physics, level, rules, ghost, render, … · levels/*.json · README.md)
 games/rusilec/                            Rušilec (match, collide, net, bots, arena, view · arenas/*.json · README.md)
 games/ustavi-uro/                         Ustavi uro (logic.js, audio.js, game.js, game.css)

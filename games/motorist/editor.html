@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a1a">
+<meta name="description" content="Urejevalnik prog za Motorista: nariši teren, postavi ovire, preizkusi vožnjo in progo objavi.">
+<title>Urejevalnik prog · Motorist · MINI GAMES</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23171430'/%3E%3Cpath d='M2 12l4-6 3 4 2-2 3 4z' fill='%23ff4fd8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../shared/ui.css">
+<link rel="stylesheet" href="../../shared/cosmetics.css">
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="editor.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body class="mg mo med">
+  <header class="med-top">
+    <a class="mg-btn mg-btn--small" id="btnBack" href="index.html">← Nazaj v igro</a>
+    <span class="med-name"><b id="edName"></b> <small id="edSaved"></small></span>
+    <button class="mg-btn mg-btn--small" data-act="files" type="button">📁 Proge</button>
+    <button class="mg-btn mg-btn--small" data-act="undo" type="button" title="Razveljavi (Ctrl+Z)" aria-label="Razveljavi">↶</button>
+    <button class="mg-btn mg-btn--small" data-act="redo" type="button" title="Uveljavi (Ctrl+Y)" aria-label="Uveljavi">↷</button>
+    <button class="mg-btn mg-btn--small mg-btn--green" data-act="test" type="button" title="Preizkusi od starta (T)">▶ Preizkusi</button>
+    <button class="mg-btn mg-btn--small" data-act="share" type="button">🔗 Deli</button>
+    <button class="mg-btn mg-btn--small mg-btn--pink" data-act="publish" type="button">🌍 Objavi</button>
+    <button class="mg-btn mg-btn--small" data-act="help" type="button" aria-label="Pomoč">?</button>
+  </header>
+  <div class="med-main">
+    <aside class="med-tools" id="tools" aria-label="Orodja"></aside>
+    <section class="med-center">
+      <canvas id="cv2" aria-label="Platno proge"></canvas>
+      <div class="med-coords" id="coords"></div>
+      <div class="med-zoom"><button class="mo-btn" data-act="zin" type="button" aria-label="Povečaj">＋</button><button class="mo-btn" data-act="zout" type="button" aria-label="Pomanjšaj">－</button><button class="mo-btn" data-act="zfit" type="button" aria-label="Cela proga" title="Cela proga (Home)">⤢</button></div>
+    </section>
+    <aside class="med-props" id="props" aria-label="Lastnosti"></aside>
+  </div>
+  <footer class="med-status" id="status" aria-live="polite"></footer>
+
+  <section class="mo-play mg-hidden" id="drive" aria-label="Preizkusna vožnja">
+    <canvas id="cv3"></canvas>
+    <div class="mo-hud"><div class="mo-hud__l"><span class="mo-chip" id="dInfo"></span></div><div class="mo-hud__c"><div class="mo-clock" id="dTime">0:00,00</div></div>
+      <div class="mo-hud__r"><button class="mo-btn" id="dAgain" type="button" aria-label="Od začetka" title="Od začetka (Enter)">⏮</button><button class="mo-btn" id="dBack" type="button" aria-label="Nazaj v urejevalnik" title="Nazaj (Esc)">✕</button></div></div>
+    <div class="med-dmsg mg-hidden" id="dMsg" aria-live="assertive"></div>
+    <div class="mo-touch"><div class="mo-touch__l"><button type="button" data-in="back" aria-label="Nagib nazaj">⟲<small>nazaj</small></button><button type="button" data-in="fwd" aria-label="Nagib naprej">⟳<small>naprej</small></button></div>
+      <button type="button" class="mo-touch__r" id="dReset" aria-label="Na kontrolno točko">↺</button>
+      <div class="mo-touch__g"><button type="button" data-in="brake" aria-label="Zavora">■<small>zavora</small></button><button type="button" class="gas" data-in="throttle" aria-label="Plin">▲<small>plin</small></button></div></div>
+  </section>
+  <script type="module" src="editor.js"></script>
+</body>
+</html>

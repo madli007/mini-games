@@ -29,6 +29,9 @@ Fizikalni trial s strani za enega igralca. Cilj: prevoziti progo čim hitreje in
 | `ghost.js` | snemanje in predvajanje ghosta nad `../krogla/ghost.js` | ne |
 | `cloud.js` | napredek online (`shared/progress.js`) | ne |
 | `themes.js`, `scenery.js`, `bikeview.js`, `view.js` | izris (Three.js 0.160.0, deli iz `../krogla/render/`) | da |
+| `daily.js` | dnevna proga iz semena, niz dni, proga tedna | ne |
+| `editor/model.js`, `editor/share.js`, `editor/drafts.js` | model urejevalnika, povezave, osnutki | ne |
+| `editor.js`, `editor/view2d.js`, `editor/drive.js` | urejevalnik, 2D izris, preizkusna vožnja | da |
 | `input.js`, `sound.js`, `debug.js`, `game.js` | vnosi, zvok, drsniki, meni in zanka | da |
 
 ## Fizika
@@ -72,6 +75,20 @@ Fizikalni trial s strani za enega igralca. Cilj: prevoziti progo čim hitreje in
 Lahko jo prevoziš tudi sam: `?record=1&track=<id>` na cilju izpiše posnetek vnosov. Za polje `route` ga mora potrditi Node.
 Bot v igri: `?bot=1&track=<id>` (rezultat se ne shrani).
 
+## Urejevalnik (`editor.html`)
+
+- Levo so orodja, desno lastnosti, spodaj stanje proge. Kolesce ali gumba +/− povečata pogled, preslednica in vlečenje ga premakneta.
+- Tipke: V izberi, P točka, G mreža, T preizkus, Shift+T preizkus s kontrolne točke levo od miške, Ctrl+Z / Ctrl+Y, Delete, Home.
+- Osnutki (največ 30) se shranjujejo samodejno v brskalnik. »Deli« naredi povezavo `?custom=`, izvoz in uvoz pa datoteko JSON.
+- Objaviš lahko šele, ko progo sam prevoziš od starta do cilja. Tvoj čas določi medalje. Največ 20 objav na igralca.
+- Za preverjanje v konzoli: `window.motoristEditor`; v igri `?dev=1` → `window.motorist`.
+
+## Proge skupnosti, proga tedna, dnevna proga
+
+- Proge skupnosti: lestvica `custom:<id>`, ghost `custom:<id>`. Podatke vedno preveri `sanitizeTrack`.
+- Proga tedna: lestvica `week:<leto>-<teden>`; izbere jo strežnik (vsaj 3 igralci), sicer velja uradna proga.
+- Dnevna proga: lestvica `daily:<dan>`; šteje prvi poskus, potem je trening. Nabor semen: `node tools/motorist-tracks.mjs --daily`.
+
 ## Točkovanje in lestvice
 
 - Rezultat = čas + 5 s na napako, v ms, manj je bolje. Medalje: zlato 1,2 × čas bota brez napake, srebro 1,6 × in največ 2 napaki,
@@ -82,5 +99,7 @@ Bot v igri: `?bot=1&track=<id>` (rezultat se ne shrani).
 
 ## Strežnik
 
-`supabase/games/motorist.sql`: `motorist_tracks`, `motorist_ghosts`, RPC `motorist_save_ghost` (samo boljši rezultat, pod 40 %
+`supabase/games/motorist.sql`: `motorist_tracks`, `motorist_ghosts`, `motorist_custom_levels`, `motorist_custom_plays`,
+`motorist_custom_likes`, `motorist_weekly`; RPC `motorist_publish_level`, `motorist_level_played`, `motorist_level_like`,
+`motorist_weekly_level`, `motorist_save_ghost` (samo boljši rezultat, pod 40 %
 zlatega časa zavrne, največ 60 000 znakov). Napredek (rekordi, medalje, XP dneva) je v skupni tabeli `game_saves`, slot `napredek`.
