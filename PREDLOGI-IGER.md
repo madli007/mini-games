@@ -790,7 +790,9 @@ originala). Vse tri lepo pašejo k skupnemu CRT filtru (»Retro izgled za ves hu
     - **Razdelitev:** prompt 1 = letenje, streljanje, salto, nadgradnje, 8 nivojev, šef; prompt 2 = še 8 nivojev,
       co-op, dnevni nivo, kozmetika letala v trgovini.
 
-75. ⬜ **Peščena ura (v stilu DOS Prince of Persia)** ★★★ — kinematografski platformer v ječi pod časovnim pritiskom
+75. 📝 **Peščena ura (v stilu DOS Prince of Persia)** ★★★ — kinematografski platformer v ječi pod časovnim pritiskom — prompti
+    [`62-pescena-ura`](prompts/62-pescena-ura.md), [`63-pescena-ura-vrh`](prompts/63-pescena-ura-vrh.md),
+    [`64-pescena-ura-urejevalnik`](prompts/64-pescena-ura-urejevalnik.md) (`pescena-ura` v `games.json` je `soon`)
     - **Občutek originala:** lik ima težo in vztrajnost. Tek, previden korak do roba, skok z mesta in z zaletom, oprijem
       roba, plezanje, spust z roba. Vsak gib je animacija, ki jo moraš izpeljati do konca (ni obračanja sredi skoka).
       Ječa je sestavljena iz zaslonov (preklop zaslona, brez drsenja). Pasti: bodice iz tal, rezila v stenah, tla, ki se

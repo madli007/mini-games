@@ -329,6 +329,18 @@
     "color": "#b07a4a"
   },
   {
+    "id": "pescena-ura",
+    "name": "Peščena ura",
+    "description": "Trdnjava se polni s peskom. Teci, skači, visi z robov in se bori z glinastimi stražarji — preden ura izteče.",
+    "icon": "⏳",
+    "path": "games/pescena-ura/",
+    "players": { "min": 1, "max": 1 },
+    "mode": "single",
+    "tags": ["platformer", "retro", "speedrun"],
+    "status": "soon",
+    "color": "#c8913a"
+  },
+  {
     "id": "plemena",
     "name": "Plemena",
     "description": "Sezonska strategija: gradi vas, trguj, sklepaj zavezništva in osvajaj sosede.",
