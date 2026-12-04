@@ -813,7 +813,8 @@ originala). Vse tri lepo pašejo k skupnemu CRT filtru (»Retro izgled za ves hu
     - **Razdelitev:** prompt 1 = gibanje, pasti, 4 nivoji, ura, napitki, dvoboj; prompt 2 = še 4 nivoji, šef, ghosti,
       dnevni stolp; prompt 3 (neobvezno) = urejevalnik in ječe skupnosti.
 
-76. ⬜ **Grajske kleti (raycaster v stilu Wolfenstein 3D)** ★★★ — psevdo-3D labirint za do 10 igralcev v živo
+76. 📝 **Grajske kleti (raycaster v stilu Wolfenstein 3D)** ★★★ — psevdo-3D labirint za do 10 igralcev v živo — prompta
+    [`65-kleti`](prompts/65-kleti.md), [`66-kleti-kepanje`](prompts/66-kleti-kepanje.md) (`kleti` v `games.json` je `soon`)
     - **Občutek originala:** hiter pogled iz prve osebe v labirintu pravokotnih hodnikov, vrata, ki se odprejo,
       skrivni prehodi za stenami, ključi, zakladi. Vse na mreži, raycasting na platnu (brez WebGL), pikselne teksture.
     - **Naša različica:** grajske kleti in brez nasilja. Igralci se obmetavajo s **snežnimi kepami / barvnimi puščicami**,

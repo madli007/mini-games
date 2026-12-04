@@ -29,6 +29,7 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | [58-patrulja](58-patrulja.md) | Letalska patrulja: navpični strelec v slogu C64, 1. del (nova igra) | veliko |
 | [60-kamnito-kolo](60-kamnito-kolo.md) | Kamnito kolo: vožnja s kamnitim enokolesom v slogu C64, 1. del (nova igra) | veliko |
 | [62-pescena-ura](62-pescena-ura.md) | Peščena ura: kinematografski platformer v slogu DOS Prince of Persia, 1. del (nova igra) | veliko |
+| [65-kleti](65-kleti.md) | Grajske kleti: raycaster v slogu Wolfenstein 3D, solo Pobeg iz kleti, 1. del (nova igra) | veliko |
 
 ## Vsi prompti
 
@@ -98,9 +99,11 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | 62 | [pescena-ura](62-pescena-ura.md) | Peščena ura: kinematografsko gibanje (avtomat stanj, previden korak, skok z zaletom, oprijem roba), pasti, dvoboji z glinastimi stražarji (parada), ura 25 min, 4 nivoji (ječa, cisterne, skladišča, stolp), shranjevanje z uro, »rotoskop« liki iz skeletnih poz, skriptne rešitve, vadba z ghostom, posnetek vnosov, napredek online | 1/3 | ⬜ | | 01 ✅ (56 ✅) |
 | 63 | [pescena-ura-vrh](63-pescena-ura-vrh.md) | Peščena ura: nivoji 5–8 (strehe, kolesje, peščeni vodnjak, vrh), premične ploščice, tehtnice, veter, šef Mojster Prah, 2. krog, ghosti prijateljev, dnevni stolp iz knjižnice sob, kozmetika v trgovini | 2/3 | ⬜ | | 62 |
 | 64 | [pescena-ura-urejevalnik](64-pescena-ura-urejevalnik.md) | Peščena ura: urejevalnik ječ, objava s preverjenim posnetkom, deljenje prek URL-ja, ječe skupnosti, ječa tedna | 3/3 | ⬜ | | 62 (63 priporočen) |
+| 65 | [kleti](65-kleti.md) | Grajske kleti: DDA raycaster (320×200, teksture in sprite-i iz kode, z-buffer), gibanje z miško in drsenjem ob stenah, vrata, skrivni prehodi, ključi, zakladi, snežaki (AI, kepe brez nasilja), 6 nadstropij kampanje s šefom Mrazomir, dnevna klet iz generatorja, prosta klet s semenom, minimapa, posnetek vnosov, ghost, napredek online | 1/2 | ⬜ | | 01 ✅ (56 ✅) |
+| 66 | [kleti-kepanje](66-kleti-kepanje.md) | Grajske kleti: Kepanje, ekipno kepanje, Lov na zaklad, Ujemi zastavo v živo do 10 (zadetki pri hostu, interpolacija, boti), 4 arene, TV način, kozmetika (kapa, kepa, sled) v trgovini | 2/2 | ⬜ | | 65 |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
-**Naslednja prosta številka: 65.**
+**Naslednja prosta številka: 67.**
 
 ## Pravila (da se ne izgubimo)
 
