@@ -286,6 +286,25 @@
     "color": "#ff8a1f"
   },
   {
+    "id": "svetisce",
+    "name": "Pot v svetišče",
+    "description": "Sedem preizkušenj do vrat svetišča: kopja, kamni, most, reka, pasti. Ena napaka in greš znova.",
+    "icon": "🗿",
+    "path": "games/svetisce/",
+    "players": { "min": 1, "max": 1 },
+    "mode": "single",
+    "tags": ["arkada", "retro", "daily"],
+    "status": "live",
+    "scoreUnit": "točk",
+    "color": "#d4a24c",
+    "quests": [
+      { "id": "play", "tier": "e", "text": "Odigraj Pot v svetišče", "event": "play:svetisce", "target": 1 },
+      { "id": "run-5", "tier": "m", "text": "V Poti v svetišče opravi 5 preizkušenj v enem teku", "event": "svetisce:run", "target": 1, "cmp": "gte", "goal": 5 },
+      { "id": "daily-clean", "tier": "h", "text": "Končaj dnevni pohod brez izgubljenega življenja", "event": "svetisce:daily-clean", "target": 1 },
+      { "id": "w-trials", "tier": "w", "text": "Opravi 30 preizkušenj v Poti v svetišče ta teden", "event": "svetisce:trial", "target": 30 }
+    ]
+  },
+  {
     "id": "plemena",
     "name": "Plemena",
     "description": "Sezonska strategija: gradi vas, trguj, sklepaj zavezništva in osvajaj sosede.",

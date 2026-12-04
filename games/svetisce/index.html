@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a1a">
+<meta name="description" content="Pot v svetišče — sedem preizkušenj do vrat svetišča v slogu domačih računalnikov iz 80. let: kopja, kamni, most, reka, pasti. Ena napaka in greš znova.">
+<title>Pot v svetišče · MINI GAMES</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='3' y='1' width='10' height='13' fill='%23d6d47c'/%3E%3Crect x='5' y='5' width='2' height='2' fill='%23000'/%3E%3Crect x='9' y='5' width='2' height='2' fill='%23000'/%3E%3Crect x='6' y='10' width='4' height='2' fill='%23000'/%3E%3Crect x='2' y='14' width='12' height='2' fill='%23946a2c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../shared/ui.css">
+<link rel="stylesheet" href="../../shared/cosmetics.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body class="mg sv-body">
+  <main class="mg-container sv">
+
+    <!-- MENI -->
+    <section id="menu" class="sv-screen">
+      <div class="sv-hero mg-card mg-card--glow">
+        <canvas id="titleCv" class="sv-titlecv" width="320" height="96" aria-label="Pot v svetišče"></canvas>
+        <p class="mg-muted sv-lead">Na otoku v megli stoji pozabljeno <b>Svetišče kamnitih mask</b>. Pot vodi skozi
+          <b>sedem preizkušenj</b>: kopja, kamni, most, reka, dvorišče, hodnik pasti in vrata. Ena napaka in preizkušnja
+          se začne znova. Po zadnji se pot ponovi — hitreje.</p>
+      </div>
+
+      <div class="sv-modes">
+        <div class="mg-card mg-stack sv-mode">
+          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Pustolovščina</h2><span class="mg-badge" id="advBest"></span></div>
+          <p class="mg-muted mg-small" style="margin:0">Cel arkadni tek: 3 življenja, krogi brez konca (vsak hitrejši, točke ×2, ×3 …). Dodatno življenje pri 10.000 in nato vsakih 20.000 točk.</p>
+          <button class="mg-btn mg-btn--cyan mg-btn--big mg-btn--block" id="btnAdv">Na pot</button>
+        </div>
+        <div class="mg-card mg-stack sv-mode sv-mode--daily">
+          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Dnevni pohod</h2><span class="mg-badge mg-badge--yellow" id="dailyState"></span></div>
+          <p class="mg-muted mg-small" style="margin:0">Vsi imajo danes <b>iste pasti in ritme</b>. En krog, 3 življenja. Na lestvico šteje <b>prvi poskus</b>, nadaljnji so vadba.</p>
+          <div class="mg-small" id="dailyInfo"></div>
+          <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnDaily">Dnevni pohod</button>
+        </div>
+        <div class="mg-card mg-stack sv-mode">
+          <h2 class="mg-title" style="margin:0">Vadba</h2>
+          <p class="mg-muted mg-small" style="margin:0">Katerakoli preizkušnja, ki si jo že dosegel, na izbrani hitrosti. Brez lestvice in kovancev.</p>
+          <div class="mg-row sv-practice">
+            <select class="mg-select" id="prTrial" aria-label="Preizkušnja"></select>
+            <select class="mg-select" id="prRound" aria-label="Krog (hitrost)"></select>
+          </div>
+          <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnPractice">Vadi</button>
+        </div>
+      </div>
+
+      <div class="mg-grid mg-grid--2">
+        <div class="mg-card" id="board"></div>
+        <div class="mg-card mg-stack">
+          <h2 class="mg-title" style="margin:0">Nastavitve</h2>
+          <div class="sv-heroes" id="heroPick" role="radiogroup" aria-label="Lik"></div>
+          <label class="mg-check"><input type="checkbox" id="optSound"> <span>Zvok in glasba (SID)</span></label>
+          <label class="mg-check"><input type="checkbox" id="optCrt"> <span>CRT zaslon (črte, vinjeta)</span></label>
+          <label class="mg-check"><input type="checkbox" id="optCurve"> <span>Ukrivljen zaslon</span></label>
+          <p class="mg-small mg-muted" style="margin:0"><span class="mg-kbd">←</span> <span class="mg-kbd">→</span> hoja ·
+            <span class="mg-kbd">↑</span> / <span class="mg-kbd">preslednica</span> skok · <span class="mg-kbd">↓</span> počep · tudi WASD ·
+            <span class="mg-kbd">Esc</span> pavza. Skok ima fiksno parabolo — smer izbereš ob odrivu.</p>
+        </div>
+      </div>
+
+      <div class="mg-grid mg-grid--2">
+        <div class="mg-card"><h2 class="mg-title">Dosežki</h2><div id="achList" class="sv-ach"></div></div>
+        <div class="mg-card"><h2 class="mg-title">Napake po preizkušnjah</h2><div id="failStats"></div></div>
+      </div>
+      <div class="mg-card mg-stack mg-hidden" id="debugCard"></div>
+    </section>
+
+    <!-- IGRA -->
+    <section id="play" class="sv-screen sv-play mg-hidden">
+      <div class="sv-top">
+        <span class="mg-badge mg-badge--cyan" id="modeLbl">Pustolovščina</span>
+        <span class="mg-spacer"></span>
+        <button class="mg-btn mg-btn--ghost mg-btn--small" id="btnMute" aria-label="Utišaj zvok">🔊</button>
+        <button class="mg-btn mg-btn--ghost mg-btn--small" id="btnPause" aria-label="Pavza">⏸</button>
+        <button class="mg-btn mg-btn--ghost mg-btn--small" id="btnQuit">Prekini</button>
+      </div>
+      <div class="sv-wrap" id="wrap">
+        <div class="sv-pad sv-pad--l" aria-hidden="false">
+          <button type="button" class="sv-key" data-key="L" aria-label="Levo">◀</button>
+          <button type="button" class="sv-key" data-key="R" aria-label="Desno">▶</button>
+        </div>
+        <div class="sv-border" id="border">
+          <div class="sv-stage" id="stage"><canvas id="cv" width="320" height="200"></canvas></div>
+        </div>
+        <div class="sv-pad sv-pad--r">
+          <button type="button" class="sv-key" data-key="D" aria-label="Počep">▼</button>
+          <button type="button" class="sv-key sv-key--jump" data-key="U" aria-label="Skok">▲</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

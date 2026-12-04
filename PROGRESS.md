@@ -2369,3 +2369,54 @@ Prompt: `prompts/33-motorist-urejevalnik.md`. Stanje: **2. del končan** (3. 12.
 - Objava in všečki s pravima profiloma prek igre (v produkciji nismo ustvarjali testnih prog).
 - Človeški časi na progah 11–20 in dnevnih progah. Proge 12–20 v brskalniku niso bile prevožene do cilja (bot jih prevozi v Node).
 - Proga tedna do cilja v brskalniku in dosežek za zmagovalca tedna.
+
+# Pot v svetišče (games/svetisce/)
+
+Prompt: `prompts/56-svetisce.md`. Stanje: **1. del končan** (4. 12. 2026). Nadaljevanje: prompt 57 (dvoboj, ghosti, nove preizkušnje).
+
+## Načrt
+
+- [x] Logika ločena od izrisa: 7 preizkušenj (`trials/<id>.js` + `.draw.js`), skupni junak, tek s krogi in življenji (`run.js`)
+- [x] Deterministična simulacija 60 Hz, posnetki vnosov RLE (< 10 kB), `?replay=zadnji|dnevni|<koda>`, `?demo=1`
+- [x] Bot (iskanje z makro koraki) in test rešljivosti: 200 semen × krogi 1–3 × 7 preizkušenj
+- [x] 320×200, celoštevilsko povečanje, 16 barv, sprite-i in pisava 8×8 v kodi, CRT in nalaganje s kasete (izklopljivo)
+- [x] SID zvok (pulzni valovi, šum) in 5 lastnih melodij, gumb za utišanje
+- [x] Pustolovščina, dnevni pohod (prvi poskus šteje), vadba; lestvici, dosežki, XP, dogodki, naloge, adventni dan 12
+- [x] Napredek online (`cloud.js` → `cloudSync`, slot `napredek`), lokalno le zvok/CRT/lik
+- [x] `?debug=1`: preizkušnja, krog, hitrost igre, nesmrtnost, hitboxi, bot, drsniki za `balance.js`
+- [x] Testi: 380/380 v Node in v `tests.html` (svetišče 14)
+
+## Rešljivost (bot, 200 semen)
+
+Vse preizkušnje v krogih 1–3 100 %, razen Stopnice mask v 3. krogu: 196/200 (98 %). Bot je odigral pustolovščino do 10. kroga.
+Hitrosti: 1,00 / 1,18 / 1,36 / 1,54 / 1,70 (meja). Opozorilo 0,43 s v 1. krogu, nikoli pod 0,22 s.
+
+## Dnevnik
+
+- **Kladivo v hodniku** niha v globino (proti gledalcu), ne levo–desno. Nizko je le na sredini zamaha, zato ga preskočiš ali
+  počakaš. Ravninsko nihanje v 2D ni bilo pošteno rešljivo.
+- **Reka**: ribe so sprva ciljale junaka, zato čakanje na kamnu ni bilo mogoče (0 % rešljivo). Zdaj skačejo le iz vrzeli med kamni,
+  sosednja kamna pa nikoli nista hkrati pod vodo.
+- **Stopnice**: niše so na vsaki drugi stopnici. Veliki kamni so počasnejši (√hitrost) in imajo večji razmik.
+  V niši te počep zaščiti pred vsemi kamni.
+- **Dosežek most-hitro** je pod 12 s (`BRIDGE_FAST`), ker je most dolg 452 px.
+- **Dnevni pohod**: poskus se označi že ob začetku (ne moreš ga prekiniti in ponoviti). Ponovitve in vadba ne kličejo `reportGame`.
+- **Izenačenje na lestvici** po času je zajeto s časovnim bonusom (hitrejši ima več točk).
+- **Vnos**: pritisk, krajši od sličice, se zapomni do naslednjega koraka (prej se je izgubil).
+- **Skrit zavihek** ustavi igro in odpre meni Pavza z »Nadaljuj«.
+- **Adventni koledar**: 12. dan je zdaj »V Poti v svetišče opravi 10 preizkušenj« (prej 3. izziv Zaporedja). Test zahteva vsako
+  živo igro 1–3-krat; spremenjen je dan v prihodnosti.
+
+## Preverjeno v brskalniku (`?offline=1`)
+
+Namizje 1024×768 (povečava ×3) in telefon 375×812 (×1, gumbi spodaj). Meni, vseh 7 preizkušenj (bot, vrata v 3. krogu),
+konec igre po 3 napakah z rezultati in XP, dnevni pohod (prvi poskus, drugi kot vadba), vadba (zaklenjene preizkušnje 🔒),
+`?replay=zadnji`, `?replay=dnevni`, tipkovnica, dashboard. Konzola brez napak.
+
+## Ni bilo preverjeno
+
+- Pravi telefon na dotik (gumbi so preverjeni le v emulaciji) in ležeča postavitev.
+- Ročno igranje vseh preizkušenj s tipkami do konca (preigral jih je bot v brskalniku in v Node) in prehod v 2. krog v brskalniku.
+- Zvok na sluh (WebAudio teče brez napak, glasbe nismo poslušali).
+- Supabase način (lestvici, `game_saves`) z dvema pravima profiloma.
+- Kenney zvoki niso uporabljeni (zip ni bil na voljo), vse je sintetizirano.

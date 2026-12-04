@@ -44,6 +44,7 @@ import { adventTests } from './advent.js';
 import { recapTests } from './recap.js';
 import { motoristTests } from './motorist.js';
 import { motoristEditorTests } from './motorist2.js';
+import { svetisceTests } from './svetisce.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -1644,6 +1645,8 @@ recapTests(test, { eq, ok, throwsCode, users });
 /* ------------------------------------------------------- Motorist (tests/motorist.js) */
 motoristTests(test, { eq, ok });
 motoristEditorTests(test, { eq, ok });
+/* ------------------------------------------------------- Pot v svetišče (tests/svetisce.js) */
+svetisceTests(test, { eq, ok });
 /* ------------------------------------------------------- Kazino (tests/kazino.js) */
 kazinoTests(test, { eq, ok });
 

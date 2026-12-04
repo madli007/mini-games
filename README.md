@@ -20,7 +20,9 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   velikani in stolp; 20 nivojev v dveh sklopih s šefom, delavnica z nadgradnjami, dnevni nivo s fiksnimi nadgradnjami;
   napredek se shranjuje online prek `hub.writeSave`), **Kazino** (avtomati za žetone brez pravega denarja, samo s povezavo:
   »Zlatorogov zaklad« z brezplačnimi vrtljaji, bonusom z izbiro in skupnim jackpotom, izid izračuna strežnik), **Motorist** (fizikalni
-  trial s strani: 20 prog, medalje, ghosti, dnevna proga, urejevalnik, proge skupnosti in proga tedna) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
+  trial s strani: 20 prog, medalje, ghosti, dnevna proga, urejevalnik, proge skupnosti in proga tedna), **Pot v svetišče** (sedem
+  preizkušenj v slogu C64: kopja, stopnice, most, reka, dvorišče, hodnik pasti in vrata mask; krogi, življenja, dnevni pohod,
+  vadba, posnetki vnosov, SID zvok) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
   [`prompts/README.md`](prompts/README.md)).
 - Čisti HTML/CSS/JS z ES moduli. **Brez build koraka, brez npm odvisnosti.**
 - Backend: Supabase (anonimna prijava, RLS, realtime). Brez njega vse razen Kazina deluje v **offline načinu**.
@@ -136,6 +138,7 @@ games/pinball/                            pinball: motor (src/engine/) + Alu miz
 games/bozicni-pinball/                    Božični pinball: miza v table/, uvaža motor iz ../pinball/src/engine/ · README.md
 games/gneca/                              Gneča (sim, grid, level, daily, score, autopilot, upgrades, render/ · levels/*.json · README.md)
 games/kazino/                             Kazino (engine, machines, render, sounds · README.md), samo s povezavo
+games/svetisce/                           Pot v svetišče (run, trials/<id>.js + .draw.js, engine, bot, replay, audio · README.md)
 supabase/schema.sql                       shema huba (idempotentna)
 supabase/games/                           SQL posameznih iger (če ga potrebujejo; napredek iger je v skupni game_saves v schema.sql)
 tests/  tests.html                        testi brez build koraka (+ simulacija ekonomije)

@@ -1,6 +1,6 @@
 # Predlogi iger za skupni hub (GitHub Pages + Supabase)
 
-## Pregled stanja (posodobljeno 26. 11. 2026)
+## Pregled stanja (posodobljeno 4. 12. 2026)
 
 **Oznake pri točkah:** ✅ narejeno · 🟡 delno narejeno · 📝 prompt napisan, čaka · ⬜ samo ideja.
 Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/README.md)**.
@@ -28,6 +28,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 64. Adventni koledar (+ dnevnik iger) | ✅ | prompt 49 (`d2d3102`) |
 | 65. Letni povzetek | ✅ | `recap.html` (prompt 50, `965d691`) |
 | 10. Avtomobilčki (RC dirke po stanovanju) | 📝 | prompti 51–53 |
+| 73. Pot v svetišče (C64 slog) | 🟡 1. del ✅, 📝 2. del | `games/svetisce/` (prompt 56), prompt 57 |
 | Vse ostale točke | ⬜ | — |
 
 ## Osnova: hub repo
@@ -287,6 +288,7 @@ Retro žanri s svojimi twisti, da niso kopije znanih iger. Vse imajo dnevni seed
 29. ⬜ **Vesoljski strelec (shmup)** ★★
     - Ladja na dnu zaslona, valovi sovražnikov v formacijah, boss vsakih 5 valov, nadgradnje orožja.
     - Dvoboj: oba igrata isti seed, med igro vidiš nasprotnikov rezultat v živo.
+    - Konkretna izvedba v slogu C64 klasike: točka 74 (Letalska patrulja).
 
 **Retro šport in dvoboji**
 
@@ -726,6 +728,66 @@ Vse uporabljajo obstoječe podatke (`heroes.js`, `hints.js`, kategorije Skupin v
       okvirjem za avatar v trgovini; razpored dneva rahlo daje prednost likom teme.
     - **Liga tedna:** točke za mesto v vsakem dnevnem načinu, tedenska lestvica čez vse načine, zmagovalec dobi značko.
     - Napredek prek `game_saves` / `herodle_state` (nikoli samo lokalno).
+
+### Ideje sodelavca: C64 klasike (4. 12. 2026)
+
+Tri igre z Commodora 64, ki jih je predlagal sodelavec. Cilj je **čim bližje igralnemu občutku** (kontrole, tempo,
+zgradba nivojev, ena napaka = smrt, retro izgled), **ime, liki, grafika, glasba in nivoji pa so naši** (ne kopija
+originala). Vse tri lepo pašejo k skupnemu CRT filtru (»Retro izgled za ves hub«) in dnevnemu seedu.
+
+72. ⬜ **Kamnito kolo (v stilu B.C.'s Quest for Tires)** ★★
+    - **Občutek originala:** jamski človek na **kamnitem enokolesu** se pelje s strani skozi samodejno drseč svet.
+      Hitrost nadziraš (←/→ = počasneje/hitreje), skačeš čez skale, luknje in debla, se **skloniš** pod nizkimi
+      vejami, preskakuješ po hrbtih **želv** čez jezero, bežiš pred valečimi kamni in vulkanskimi izbruhi. Vsak
+      odsek ima svojo oviro, ki zahteva pravo hitrost (prepočasi = te dohiti, prehitro = ne ujameš tajminga).
+    - **Naša različica:** junak in svet sta lastna (lahko kar **Jamar** iz točke 60 ali crossover z njim), cilj
+      nivoja je npr. rešiti ukradeno kolo ali prijatelja. Odseki: gozd, reka z želvami/splavi, jama, vulkan, ledena
+      doba, na koncu »šef« (velik dinozaver, ki ga moraš preskočiti ob pravem trenutku).
+    - **Točkovanje:** razdalja in čas, bonus za preskočene ovire brez zaviranja. Življenja (3) kot v originalu ali
+      moderen način (vrnitev na kontrolno točko, štetje padcev).
+    - **Hub:** dnevna proga iz seeda (zaporedje odsekov), ghost najboljše vožnje, dirka z ghosti prijateljev v živo
+      prek `room.send` (brez trkov).
+    - **Tehnika:** Canvas 2D, pikselna grafika (16–32 px), lastna deterministična fizika (fiksen korak), ena roka na
+      telefonu: gumbi Skok, Skloni se, drsnik hitrosti. Nivoji kot JSON zaporedje odsekov → lahek generator.
+    - **Razdelitev:** en prompt za 6 odsekov in dnevno progo, drugi za več svetov, šefe in dirko v živo.
+
+73. 🟡 **Pot v svetišče (v stilu Aztec Challenge)** ★★ — 1. del ✅ (`games/svetisce/`) — prompta [`56-svetisce`](prompts/56-svetisce.md),
+    [`57-svetisce-dvoboj`](prompts/57-svetisce-dvoboj.md) (`svetisce` v `games.json` je `live`)
+    - **Občutek originala:** zaporedje **sedmih zelo različnih preizkušenj** na enem zaslonu, vsaka s svojo
+      mehaniko, ena napaka in začneš preizkušnjo znova (ali izgubiš življenje). Npr.: tek proti svetišču med
+      letečimi kopji (skok/sklon ob pravem času), vzpon po stopnicah piramide med valečimi kamni, prehod čez most
+      z luknjami, skakanje po kamnih v vodi s piranjami, dvorišče s padajočimi kamni, hodnik s pastmi. Zahtevno in
+      hitro, a kratko — idealno za »še en poskus«.
+    - **Naša različica:** lastno okolje in junak (npr. pot na skrivnostno goro ali v pozabljeno svetišče v džungli,
+      ki ga izmislimo sami; brez uporabe imena in grafike originala). 7 preizkušenj, vsaka s 3 stopnjami hitrosti;
+      po vseh sedmih se krog ponovi hitreje (kot arkadne klasike).
+    - **Točkovanje:** točke za vsako preizkušnjo + bonus za čas; lestvica »najdlje prišel« in »najhitreje skozi
+      vseh 7«.
+    - **Hub:** dnevni izziv (vrstni red in hitrost pasti iz seeda), dvoboj z room kodo (oba igrata isti seed, rezultat
+      nasprotnika v živo), dosežki za vsako preizkušnjo brez napake.
+    - **Tehnika:** vsaka preizkušnja je svoj majhen modul z enakim vmesnikom (`start`, `update`, `draw`, izid) →
+      dobro se testira v Node, kasneje se lahko posamezne preizkušnje uporabijo v Dnevnem troboju (66).
+      Kontrole: 2–4 gumbi (levo, desno, skok, sklon), primerno za telefon.
+    - **Razdelitev:** en prompt (★★), ker so preizkušnje majhne; drugi po potrebi za nove preizkušnje.
+
+74. ⬜ **Letalska patrulja (v stilu C64 1942)** ★★ — konkretna izvedba točke 29 (Vesoljski strelec)
+    - **Občutek originala:** navpično drseč strelec, propelersko letalo nad **morjem in otoki**, sovražna letala v
+      formacijah z vseh strani (tudi od zadaj), **salto/luping** (omejeno število na nivo), med katerim si
+      nedotakljiv, nadgradnje orožja iz rdeče formacije (dvojni strel, spremljevalni letali ob boku), na koncu
+      nivoja velik bombnik ali letalonosilka. Ozek nabor barv in »čopast« C64 zvok.
+    - **Naša različica:** izmišljen svet in strani (brez resničnih držav, zastav in zgodovinskih bitk), lastna
+      letala in šefi; ena bojna kampanja s ~16 kratkimi nivoji (1–2 min) in pristankom na nosilki po vsakem.
+    - **Točkovanje:** točke, odstotek sestreljenih, neporabljeni salti = bonus (kot v originalu). Življenja 3.
+    - **Hub:** dnevni nivo iz seeda (valovi), dvoboj na istem seedu z rezultatom v živo, **co-op 2 igralcev**
+      (dve letali, host-authoritative prek `room.send`), ghost ni smiseln → lestvica in replay iz vnosov.
+    - **Tehnika:** Canvas 2D, pikselna grafika (lastni sprite-i v kodi ali SVG), fiksen korak za ponovljive
+      valove, valovi in poti sovražnikov v JSON (Bezierjeve poti). Kontrole: tipke/WASD + streljanje, salto na
+      ločeno tipko; telefon: vlečenje letala s prstom, samodejno streljanje, gumb za salto.
+    - **Razdelitev:** prompt 1 = letenje, streljanje, salto, nadgradnje, 8 nivojev, šef; prompt 2 = še 8 nivojev,
+      co-op, dnevni nivo, kozmetika letala v trgovini.
+
+**Vrstni red teh treh:** Pot v svetišče (najmanjša, dober dnevni izziv) → Letalska patrulja (zapolni točko 29) →
+Kamnito kolo (lahko skupaj z Jamarjem).
 
 ### Asseti s Kenney.nl (za preizkus, 2. 12. 2026)
 

@@ -11,7 +11,8 @@ import * as SIM from './economy-sim.js';
 
 /** Dogodki, ki jih igre res pošiljajo (grep "reportEvent(" games shared) — ob novem dogodku dopolni. */
 const KNOWN_EVENTS = new Set([
-  'motorist:zlato', 'reakcija:avg', 'reakcija:duel',
+  'motorist:zlato', 'svetisce:trial', 'svetisce:run', 'svetisce:round', 'svetisce:clean', 'svetisce:score', 'svetisce:daily-clean',
+  'reakcija:avg', 'reakcija:duel',
   'zaporedje:len', 'zaporedje:steps', 'zaporedje:mp-win',
   'ustavi-uro:rounds', 'ustavi-uro:round', 'ustavi-uro:total', 'ustavi-uro:mp-win',
   'herodle:classic', 'herodle:solved-day', 'herodle:mode', 'herodle:star', 'herodle:stars', 'herodle:perfect-day',

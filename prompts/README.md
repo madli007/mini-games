@@ -25,6 +25,7 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | [36-kresnik](36-kresnik.md) | Kresnik: klasični 2D platformer, 1. del (nova igra) | veliko |
 | [44-gneca-dvoboj](44-gneca-dvoboj.md) | Gneča: dvoboj 1v1 online (lockstep), 2v2, sklopa Tovarna in Zima, predmeti v trgovini | veliko |
 | [51-dirke](51-dirke.md) | Avtomobilčki: RC dirke po stanovanju, 1. del (nova igra) | veliko |
+| [57-svetisce-dvoboj](57-svetisce-dvoboj.md) | Pot v svetišče: dvoboj in zadnji stoji v živo, ghosti, 4 nove preizkušnje, kozmetika | veliko |
 
 ## Vsi prompti
 
@@ -85,9 +86,11 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | 53 | [dirke-v-zivo](53-dirke-v-zivo.md) | Avtomobilčki: dirka v živo do 8 igralcev (trki, powerupi pri hostu), urejevalnik prog, skupnostne proge, trgovina | 3/3 | ⬜ | | 51 (52 priporočeno) |
 | 54 | [motorist-turnirji](54-motorist-turnirji.md) | Motorist: turnirji (pokali) — več prog zapored, omejene napake, tedenski pokal, lestvice | 4 | ⬜ | | 32 ✅, 33 ✅ |
 | 55 | [motorist-nakljucne-proge](55-motorist-nakljucne-proge.md) | Motorist: generator naključnih prog, preverjanje z botom, deljenje s semenom | 5 | ⬜ | | 33 ✅ |
+| 56 | [svetisce](56-svetisce.md) | Pot v svetišče: 7 preizkušenj v slogu C64 (kopja, stopnice, most, reka, dvorišče, hodnik pasti, vrata mask), krogi, življenja, dnevni pohod, vadba, posnetek vnosov, SID zvok, napredek online | 1/2 | ✅ | `COMMIT` | 01 ✅ |
+| 57 | [svetisce-dvoboj](57-svetisce-dvoboj.md) | Pot v svetišče: dvoboj in zadnji stoji do 10 v živo, ghosti, 4 nove preizkušnje, kozmetika v trgovini | 2/2 | ⬜ | | 56 ✅ |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
-**Naslednja prosta številka: 56.**
+**Naslednja prosta številka: 58.**
 
 ## Pravila (da se ne izgubimo)
 
