@@ -317,6 +317,18 @@
     "color": "#4fb3ff"
   },
   {
+    "id": "kolo",
+    "name": "Kamnito kolo",
+    "description": "Jamski kolar na kamnitem enokolesu: pravo hitrost, pravi skok — čez skale, želve in lavo.",
+    "icon": "🪨",
+    "path": "games/kolo/",
+    "players": { "min": 1, "max": 1 },
+    "mode": "single",
+    "tags": ["arkada", "retro", "daily"],
+    "status": "soon",
+    "color": "#b07a4a"
+  },
+  {
     "id": "plemena",
     "name": "Plemena",
     "description": "Sezonska strategija: gradi vas, trguj, sklepaj zavezništva in osvajaj sosede.",

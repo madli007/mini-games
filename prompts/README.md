@@ -27,6 +27,7 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | [51-dirke](51-dirke.md) | Avtomobilčki: RC dirke po stanovanju, 1. del (nova igra) | veliko |
 | [57-svetisce-dvoboj](57-svetisce-dvoboj.md) | Pot v svetišče: dvoboj in zadnji stoji v živo, ghosti, 4 nove preizkušnje, kozmetika | veliko |
 | [58-patrulja](58-patrulja.md) | Letalska patrulja: navpični strelec v slogu C64, 1. del (nova igra) | veliko |
+| [60-kamnito-kolo](60-kamnito-kolo.md) | Kamnito kolo: vožnja s kamnitim enokolesom v slogu C64, 1. del (nova igra) | veliko |
 
 ## Vsi prompti
 
@@ -91,9 +92,11 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | 57 | [svetisce-dvoboj](57-svetisce-dvoboj.md) | Pot v svetišče: dvoboj in zadnji stoji do 10 v živo, ghosti, 4 nove preizkušnje, kozmetika v trgovini | 2/2 | ⬜ | | 56 ✅ |
 | 58 | [patrulja](58-patrulja.md) | Letalska patrulja: navpični strelec v slogu C64 (salto, nadgradnje iz formacij, napadi od zadaj), 8 nivojev, šefa Velikan in Leteča trdnjava, dnevni nivo, vadba, posnetek vnosov, SID zvok, napredek online | 1/2 | ⬜ | | 01 ✅ (56 ✅) |
 | 59 | [patrulja-coop](59-patrulja-coop.md) | Letalska patrulja: nivoji 9–16 s finalom in 2. krogom, co-op za 2 v živo, dvoboj, Patruljna tekma do 10, posnetki najboljših, kozmetika letala v trgovini | 2/2 | ⬜ | | 58 |
+| 60 | [kamnito-kolo](60-kamnito-kolo.md) | Kamnito kolo: jamski kolar na kamnitem enokolesu v slogu C64 (5 stopenj hitrosti, skok glede na hitrost, sklon), 6 odsekov (gozd, reka želv, pečine, jama, pobočje, vulkan), šef Grabež, Pot, moderna vožnja, dnevna proga iz vzorcev, vadba z ghostom, posnetek vnosov, SID zvok, napredek online | 1/2 | ⬜ | | 01 ✅ (56 ✅) |
+| 61 | [kamnito-kolo-svetovi](61-kamnito-kolo-svetovi.md) | Kamnito kolo: sveta Ledena doba in Pradavna močvirja (led, zalet, liane, gejzirji), šefa Mrazoklun in Grabež v gnezdu, konec zgodbe in 2. krog, ghosti prijateljev, dirka v živo do 10, kozmetika v trgovini | 2/2 | ⬜ | | 60 |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
-**Naslednja prosta številka: 60.**
+**Naslednja prosta številka: 62.**
 
 ## Pravila (da se ne izgubimo)
 
