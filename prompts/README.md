@@ -26,6 +26,7 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | [44-gneca-dvoboj](44-gneca-dvoboj.md) | Gneča: dvoboj 1v1 online (lockstep), 2v2, sklopa Tovarna in Zima, predmeti v trgovini | veliko |
 | [51-dirke](51-dirke.md) | Avtomobilčki: RC dirke po stanovanju, 1. del (nova igra) | veliko |
 | [57-svetisce-dvoboj](57-svetisce-dvoboj.md) | Pot v svetišče: dvoboj in zadnji stoji v živo, ghosti, 4 nove preizkušnje, kozmetika | veliko |
+| [58-patrulja](58-patrulja.md) | Letalska patrulja: navpični strelec v slogu C64, 1. del (nova igra) | veliko |
 
 ## Vsi prompti
 
@@ -88,9 +89,11 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | 55 | [motorist-nakljucne-proge](55-motorist-nakljucne-proge.md) | Motorist: generator naključnih prog, preverjanje z botom, deljenje s semenom | 5 | ⬜ | | 33 ✅ |
 | 56 | [svetisce](56-svetisce.md) | Pot v svetišče: 7 preizkušenj v slogu C64 (kopja, stopnice, most, reka, dvorišče, hodnik pasti, vrata mask), krogi, življenja, dnevni pohod, vadba, posnetek vnosov, SID zvok, napredek online | 1/2 | ✅ | `85cc83f` | 01 ✅ |
 | 57 | [svetisce-dvoboj](57-svetisce-dvoboj.md) | Pot v svetišče: dvoboj in zadnji stoji do 10 v živo, ghosti, 4 nove preizkušnje, kozmetika v trgovini | 2/2 | ⬜ | | 56 ✅ |
+| 58 | [patrulja](58-patrulja.md) | Letalska patrulja: navpični strelec v slogu C64 (salto, nadgradnje iz formacij, napadi od zadaj), 8 nivojev, šefa Velikan in Leteča trdnjava, dnevni nivo, vadba, posnetek vnosov, SID zvok, napredek online | 1/2 | ⬜ | | 01 ✅ (56 ✅) |
+| 59 | [patrulja-coop](59-patrulja-coop.md) | Letalska patrulja: nivoji 9–16 s finalom in 2. krogom, co-op za 2 v živo, dvoboj, Patruljna tekma do 10, posnetki najboljših, kozmetika letala v trgovini | 2/2 | ⬜ | | 58 |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
-**Naslednja prosta številka: 58.**
+**Naslednja prosta številka: 60.**
 
 ## Pravila (da se ne izgubimo)
 
