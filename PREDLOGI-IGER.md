@@ -788,6 +788,43 @@ originala). Vse tri lepo pašejo k skupnemu CRT filtru (»Retro izgled za ves hu
     - **Razdelitev:** prompt 1 = letenje, streljanje, salto, nadgradnje, 8 nivojev, šef; prompt 2 = še 8 nivojev,
       co-op, dnevni nivo, kozmetika letala v trgovini.
 
+75. ⬜ **Peščena ura (v stilu DOS Prince of Persia)** ★★★ — kinematografski platformer v ječi pod časovnim pritiskom
+    - **Občutek originala:** lik ima težo in vztrajnost. Tek, previden korak do roba, skok z mesta in z zaletom, oprijem
+      roba, plezanje, spust z roba. Vsak gib je animacija, ki jo moraš izpeljati do konca (ni obračanja sredi skoka).
+      Ječa je sestavljena iz zaslonov (preklop zaslona, brez drsenja). Pasti: bodice iz tal, rezila v stenah, tla, ki se
+      podrejo, vrata na stikala v tleh in padci, ki ranijo ali ubijejo. Dvoboji z mečem: parada, udarec, umik. Čez vse
+      teče **ura** (npr. 30 min za celo pot), zato je vsaka napaka draga.
+    - **Naša različica:** izmišljen svet, liki in zgodba (brez sultanov, princes in orientalskih kopij). Npr. peščena trdnjava,
+      kjer junak lovi uro, ki se izteka. Lastna grafika: »rotoskop« silhuete, risane v kodi iz skeletnih poz
+      (gladka animacija brez sprite listov), omejena paleta in tople barve bakel.
+    - **Struktura:** ~8 nivojev (ječa, cisterne, stolp, strehe …), napitki (zdravje, več življenjskih točk), ključ za
+      vrata na koncu, šef na zadnjem nivoju. Shranjevanje na začetku nivoja s preostalim časom (kot original).
+    - **Hub:** lestvica preostalega časa (speedrun), ghost najhitrejšega prijatelja po nivoju, **dnevni stolp**
+      (en kratek nivo iz seeda, enak za vse, prvi poskus šteje), dosežki (brez napitkov, brez dvoboja, pod X min).
+      Napredek (nivo, čas, življenja) online prek `cloudSync`. Kasneje urejevalnik ječ in ječe skupnosti
+      (infrastruktura iz Krogle/Motorista).
+    - **Tehnika:** Canvas 2D, fiksen korak (determinizem za ghoste in posnetke), mreža ploščic na zaslon (npr. 10×3
+      »nadstropij«), stanja lika kot avtomat (animacija določa, kdaj je vnos sprejet). Kontrole: puščice + Shift
+      (previdno / meč), telefon: plošček levo, gumbi skok, akcija, meč.
+    - **Razdelitev:** prompt 1 = gibanje, pasti, 4 nivoji, ura, napitki, dvoboj; prompt 2 = še 4 nivoji, šef, ghosti,
+      dnevni stolp; prompt 3 (neobvezno) = urejevalnik in ječe skupnosti.
+
+76. ⬜ **Grajske kleti (raycaster v stilu Wolfenstein 3D)** ★★★ — psevdo-3D labirint za do 10 igralcev v živo
+    - **Občutek originala:** hiter pogled iz prve osebe v labirintu pravokotnih hodnikov, vrata, ki se odprejo,
+      skrivni prehodi za stenami, ključi, zakladi. Vse na mreži, raycasting na platnu (brez WebGL), pikselne teksture.
+    - **Naša različica:** grajske kleti in brez nasilja. Igralci se obmetavajo s **snežnimi kepami / barvnimi puščicami**,
+      zadetek pomeni »zamrznjen 3 s« ali točko nasprotniku. Lastne teksture in liki (v kodi ali SVG).
+    - **Načini:** *Lov na zaklad* (vsi iščejo zaklade v istem labirintu iz seeda, kdo več v 5 min), *Kepanje*
+      (deathmatch na točke, 2–10), *Ujemi zastavo* (2 ekipi), solo *Pobeg iz kleti* (najti izhod in ključe na čas,
+      dnevni labirint iz seeda, lestvica časov).
+    - **Hub:** lobby z room kodo, `room.send` pozicij ~15×/s (host preverja zadetke in točke), prenos hosta,
+      `ui.results`, `reportGame` enkrat na igralca. Kozmetika: barva kape, tekstura kep, sled.
+    - **Tehnika:** DDA raycaster, ena tekstura na steno, sprite-i (igralci, zakladi) z z-bufferjem po stolpcih,
+      generator labirintov iz seeda + ročni zemljevidi v JSON. Kontrole: WASD + miška (pointer lock) ali puščice;
+      telefon: dva navidezna ploščka (hoja / obračanje) in gumb za met.
+    - **Razdelitev:** prompt 1 = raycaster, solo Pobeg iz kleti, dnevni labirint, lestvica; prompt 2 = multiplayer
+      (Kepanje, Lov na zaklad, zastava), kozmetika.
+
 **Vrstni red teh treh:** Pot v svetišče (najmanjša, dober dnevni izziv) → Letalska patrulja (zapolni točko 29) →
 Kamnito kolo (lahko skupaj z Jamarjem).
 
