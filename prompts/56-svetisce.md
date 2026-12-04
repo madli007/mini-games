@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Pot v svetišče — sedem preizkušenj v slogu C64 (nova igra, 1. del)
 
-> **Stanje:** ✅ izvedeno 4. 12. 2026 (commit `COMMIT`); naslednji del: prompt 57
+> **Stanje:** ✅ izvedeno 4. 12. 2026 (commit `85cc83f`); naslednji del: prompt 57
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/56-svetisce.md in ga v celoti izvedi.«**
