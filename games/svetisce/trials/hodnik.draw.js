@@ -1,6 +1,6 @@
 /* Izris: Hodnik pasti. */
-import { C } from '../palette.js';
-import { rect, disc, line, sprite } from '../gfx.js';
+import { C } from '../../../shared/retro/palette.js';
+import { rect, disc, line, sprite } from '../../../shared/retro/gfx.js';
 import { FLOOR, CEIL, WORLD, SPIKE_W, BLADE_W, BLADE_Y0, HEAD_R, phase, hammer } from './hodnik.js';
 import { MASK } from '../sprites.js';
 

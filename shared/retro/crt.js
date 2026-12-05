@@ -1,15 +1,15 @@
 /* =====================================================================
-   POT V SVETIŠČE — retro učinki: CRT (črte, vinjeta, ukrivljenje) in »nalaganje s kasete«
+   RETRO (shared/retro) — CRT (črte, vinjeta, ukrivljenje) in »nalaganje s kasete«
    (barvne proge ob robu zaslona 1 s, preskočljivo s tipko ali dotikom). Upošteva prefers-reduced-motion.
    ===================================================================== */
 import { PAL } from './palette.js';
 
 export const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Vklopi/izklopi CRT na odru (CSS razreda sv-crt, sv-curve). */
-export function applyCrt(stage, { crt = true, curve = false } = {}) {
-  stage.classList.toggle('sv-crt', !!crt);
-  stage.classList.toggle('sv-curve', !!crt && !!curve);
+/** Vklopi/izklopi CRT na odru (CSS razreda <prefix>-crt, <prefix>-curve; privzeto sv). */
+export function applyCrt(stage, { crt = true, curve = false } = {}, prefix = 'sv') {
+  stage.classList.toggle(prefix + '-crt', !!crt);
+  stage.classList.toggle(prefix + '-curve', !!crt && !!curve);
 }
 
 /**

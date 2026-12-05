@@ -313,8 +313,14 @@
     "players": { "min": 1, "max": 1 },
     "mode": "single",
     "tags": ["arkada", "retro", "daily"],
-    "status": "soon",
-    "color": "#4fb3ff"
+    "status": "live",
+    "color": "#4fb3ff",
+    "quests": [
+      { "id": "play", "tier": "e", "text": "Odigraj Letalsko patruljo", "event": "play:patrulja", "target": 1, "from": "2026-12-06" },
+      { "id": "pct-90", "tier": "m", "text": "V Letalski patrulji na enem nivoju sestreli vsaj 90 %", "event": "patrulja:pct", "target": 1, "cmp": "gte", "goal": 90, "from": "2026-12-06" },
+      { "id": "boss", "tier": "h", "text": "Premagaj Velikana ali Letečo trdnjavo", "event": "patrulja:boss", "target": 1, "from": "2026-12-06" },
+      { "id": "w-levels", "tier": "w", "text": "Preleti 12 nivojev Letalske patrulje ta teden (s pristankom)", "event": "patrulja:landed", "target": 12, "from": "2026-12-07" }
+    ]
   },
   {
     "id": "kolo",

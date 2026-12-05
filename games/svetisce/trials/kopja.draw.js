@@ -1,10 +1,10 @@
 /* Izris: Dolina kopij. */
-import { C } from '../palette.js';
-import { rect, sprite, ellipse } from '../gfx.js';
+import { C } from '../../../shared/retro/palette.js';
+import { rect, sprite, ellipse } from '../../../shared/retro/gfx.js';
 import { sky, ridge, palms, bushes, ground, mist } from '../scenery.js';
 import { GROUND, SPEAR_LEN, FALL_T, throwers } from './kopja.js';
 import { HERO_FRAMES, THROWER_MAP } from '../sprites.js';
-import { drawText } from '../font.js';
+import { drawText } from '../../../shared/retro/font.js';
 
 export function spear(ctx, x, y, dir) {
   rect(ctx, C.orange, x, y - 1, SPEAR_LEN, 1);

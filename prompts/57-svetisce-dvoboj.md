@@ -22,6 +22,8 @@
 > - `bot.js`: `solve(mod, initOptsFn)` (test rešljivosti), `runBot()` (demo), `search()` (DFS po makro korakih).
 >   Bot za vsako preizkušnjo potrebuje `target(s)` → x (namig, kam iti). Nove preizkušnje morajo izvoziti tudi to.
 > - `replay.js`: `recorder`, `player`, `encodeRle`/`decodeRle`, `simulate(rep)`, `validReplay`, `toCode`/`fromCode` (base64url JSON).
+> - **Retro moduli so od prompta 58 v `shared/retro/`** (`palette.js`, `font.js`, `gfx.js`, `crt.js`, `sid.js` — sintetizator);
+>   v Svetišču ostanejo `audio.js` (melodije, učinki), `input.js`, `sprites.js`, `draw.js`. `applyCrt(stage, opt, prefix)`.
 > - `cloud.js`: ključi `svetisce:{reach,round,best,fails,stats,practice,daily,replay}:<uid>` v slotu `napredek`.
 >   `svetisce:replay` že hrani posnetek najboljšega dnevnega pohoda (za ghosta prijatelja ga je treba objaviti drugje,
 >   saj je `game_saves` zaseben).

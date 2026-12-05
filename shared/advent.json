@@ -11,7 +11,7 @@
   { "day": 10, "game": "pinball", "text": "V pinballu doseži 500.000 točk", "event": "score:pinball", "cmp": "gte", "goal": 500000, "coins": 30 },
   { "day": 11, "game": "ladjice", "text": "Potopi 8 ladij v Ladjicah", "event": "ladjice:sink", "target": 8, "coins": 30 },
   { "day": 12, "game": "svetisce", "text": "V Poti v svetišče opravi 10 preizkušenj", "event": "svetisce:trial", "target": 10, "coins": 35 },
-  { "day": 13, "game": "reakcija", "text": "V Reakciji doseži povprečje pod 280 ms", "event": "reakcija:avg", "cmp": "lte", "goal": 279, "coins": 35 },
+  { "day": 13, "game": "patrulja", "text": "V Letalski patrulji na enem nivoju sestreli vsaj 75 % sovražnikov", "event": "patrulja:pct", "cmp": "gte", "goal": 75, "coins": 35 },
   { "day": 14, "game": "herodle", "text": "Reši Klasiko Herodla v največ 4 poskusih", "event": "herodle:classic", "cmp": "lte", "goal": 4, "coins": 35 },
   { "day": 15, "game": "ustavi-uro", "text": "V Ustavi uro doseži skupno odstopanje pod 600 ms", "event": "ustavi-uro:total", "cmp": "lte", "goal": 599, "coins": 35 },
   { "day": 16, "game": "gneca", "text": "V Gneči imej 300 tekačev hkrati", "event": "gneca:crowd", "cmp": "gte", "goal": 300, "coins": 35 },

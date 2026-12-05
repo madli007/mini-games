@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a1a">
+<meta name="description" content="Letalska patrulja — navpični strelec v slogu domačih računalnikov iz 80. let: propelersko letalo nad otoki, formacije, salto in leteče trdnjave.">
+<title>Letalska patrulja · MINI GAMES</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%233a3a9a'/%3E%3Crect x='7' y='1' width='2' height='12' fill='%23f2f0e4'/%3E%3Crect x='1' y='5' width='14' height='2' fill='%237c78d8'/%3E%3Crect x='4' y='11' width='8' height='2' fill='%23d6d47c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../shared/ui.css">
+<link rel="stylesheet" href="../../shared/cosmetics.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body class="mg pt-body">
+  <main class="mg-container pt">
+
+    <!-- MENI -->
+    <section id="menu" class="pt-screen">
+      <div class="pt-hero mg-card mg-card--glow">
+        <canvas id="titleCv" class="pt-titlecv" width="320" height="100" aria-label="Letalska patrulja"></canvas>
+        <p class="mg-muted pt-lead"><b>Sinje otočje</b> napada <b>Škrlatna armada</b>, flota zračnih piratov z leteče trdnjave.
+          Kot pilot <b>Obalne patrulje</b> v letalu <b>Lastovka</b> sestreli formacije, se izmikaj s <b>saltom</b> in po vsakem
+          nivoju pristani na nosilki.</p>
+      </div>
+
+      <div class="pt-modes">
+        <div class="mg-card mg-stack pt-mode">
+          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Kampanja</h2><span class="mg-badge" id="campBest"></span></div>
+          <p class="mg-muted mg-small" style="margin:0">Osem nivojev zapored, 3 letala, brez nadaljevanja. Dodatno letalo pri 20.000 in nato vsakih 50.000 točk.</p>
+          <button class="mg-btn mg-btn--cyan mg-btn--big mg-btn--block" id="btnCamp">Vzlet</button>
+          <button class="mg-btn mg-btn--ghost mg-btn--block" id="btnCont">Nadaljuj od nivoja 1</button>
+        </div>
+        <div class="mg-card mg-stack pt-mode">
+          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Dnevni nivo</h2><span class="mg-badge mg-badge--yellow" id="dailyState"></span></div>
+          <p class="mg-muted mg-small" style="margin:0">Vsi imajo danes <b>isti nivo</b> (~90 s in šef). Na lestvico šteje <b>prvi poskus</b> — velja na vseh napravah.</p>
+          <div class="mg-small" id="dailyInfo"></div>
+          <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnDaily">Dnevni nivo</button>
+        </div>
+        <div class="mg-card mg-stack pt-mode">
+          <h2 class="mg-title" style="margin:0">Vadba</h2>
+          <p class="mg-muted mg-small" style="margin:0">Katerikoli odklenjen nivo. Brez lestvice in kovancev.</p>
+          <select class="mg-select" id="prLevel" aria-label="Nivo"></select>
+          <label class="mg-check"><input type="checkbox" id="prInf"> <span>Neskončni salti</span></label>
+          <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnPractice">Vadi</button>
+        </div>
+      </div>
+
+      <div class="mg-grid mg-grid--2">
+        <div class="mg-card" id="board"></div>
+        <div class="mg-card mg-stack">
+          <h2 class="mg-title" style="margin:0">Nastavitve</h2>
+          <label class="mg-check"><input type="checkbox" id="optSound"> <span>Zvok in glasba (SID)</span></label>
+          <label class="mg-check"><input type="checkbox" id="optCrt"> <span>CRT zaslon (črte, vinjeta)</span></label>
+          <label class="mg-check"><input type="checkbox" id="optTape"> <span>Nalaganje s kasete ob začetku</span></label>
+          <label class="mg-field pt-sens"><span class="mg-label">Občutljivost vlečenja (telefon): <output id="sensOut"></output></span>
+            <input type="range" id="optSens" min="0.6" max="2.4" step="0.1"></label>
+          <p class="mg-small mg-muted" style="margin:0"><span class="mg-kbd">←</span><span class="mg-kbd">↑</span><span class="mg-kbd">→</span><span class="mg-kbd">↓</span> / WASD let ·
+            <span class="mg-kbd">preslednica</span> / <span class="mg-kbd">J</span> strel (drži) · <span class="mg-kbd">K</span> / <span class="mg-kbd">Shift</span> salto ·
+            <span class="mg-kbd">P</span> / <span class="mg-kbd">Esc</span> premor. Telefon: vleci prst kjerkoli (letalo sledi premiku), ogenj je samodejen, gumb SALTO spodaj desno.</p>
+        </div>
+      </div>
+
+      <div class="mg-grid mg-grid--2">
+        <div class="mg-card"><h2 class="mg-title">Dosežki</h2><div id="achList" class="pt-ach"></div></div>
+        <div class="mg-card"><h2 class="mg-title">Nivoji</h2><div id="levelStats"></div></div>
+      </div>
+      <div class="mg-card mg-stack mg-hidden" id="debugCard"></div>
+    </section>
+
+    <!-- IGRA -->
+    <section id="play" class="pt-screen pt-play mg-hidden">
+      <div class="pt-top">
+        <span class="mg-badge mg-badge--cyan" id="modeLbl">Kampanja</span>
+        <span class="mg-spacer"></span>
+        <button class="mg-btn mg-btn--ghost mg-btn--small" id="btnMute" aria-label="Utišaj zvok">🔊</button>
+        <button class="mg-btn mg-btn--ghost mg-btn--small" id="btnPause" aria-label="Premor">⏸</button>
+        <button class="mg-btn mg-btn--ghost mg-btn--small" id="btnQuit">Prekini</button>
+      </div>
+      <div class="pt-wrap" id="wrap">
+        <canvas id="hud" class="pt-hud" width="160" height="12"></canvas>
+        <div class="pt-row">
+          <div class="pt-border" id="border">
+            <div class="pt-stage" id="stage"><canvas id="cv" width="160" height="224"></canvas></div>
+          </div>
+          <div class="pt-side"><canvas id="panel" class="pt-panel" width="64" height="224"></canvas></div>
+        </div>
+        <div class="pt-touchbar">
+          <span class="mg-small mg-muted pt-touchhint">Vleci kjerkoli — letalo sledi prstu · ogenj je samodejen</span>
+          <button type="button" class="pt-loop" id="btnLoop" aria-label="Salto">SALTO</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

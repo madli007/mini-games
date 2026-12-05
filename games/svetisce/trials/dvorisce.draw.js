@@ -1,9 +1,9 @@
 /* Izris: Dvorišče padajočih kamnov. */
-import { C } from '../palette.js';
-import { rect, disc, ellipse, px } from '../gfx.js';
+import { C } from '../../../shared/retro/palette.js';
+import { rect, disc, ellipse, px } from '../../../shared/retro/gfx.js';
 import { sky, ridge } from '../scenery.js';
 import { GROUND, WORLD, ROCK, ROLL_R, DROP_T, dropY } from './dvorisce.js';
-import { drawText } from '../font.js';
+import { drawText } from '../../../shared/retro/font.js';
 
 export function draw(ctx, s, f, o) {
   const cam = s.cam, t = s.t;

@@ -22,7 +22,8 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   »Zlatorogov zaklad« z brezplačnimi vrtljaji, bonusom z izbiro in skupnim jackpotom, izid izračuna strežnik), **Motorist** (fizikalni
   trial s strani: 20 prog, medalje, ghosti, dnevna proga, urejevalnik, proge skupnosti in proga tedna), **Pot v svetišče** (sedem
   preizkušenj v slogu C64: kopja, stopnice, most, reka, dvorišče, hodnik pasti in vrata mask; krogi, življenja, dnevni pohod,
-  vadba, posnetki vnosov, SID zvok) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
+  vadba, posnetki vnosov, SID zvok), **Letalska patrulja** (navpični strelec v slogu C64: formacije od vseh strani,
+  salto, nadgradnje iz označenih formacij, 8 nivojev s šefoma Velikan in Leteča trdnjava, dnevni nivo, vadba, posnetki vnosov) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
   [`prompts/README.md`](prompts/README.md)).
 - Čisti HTML/CSS/JS z ES moduli. **Brez build koraka, brez npm odvisnosti.**
 - Backend: Supabase (anonimna prijava, RLS, realtime). Brez njega vse razen Kazina deluje v **offline načinu**.
@@ -125,6 +126,7 @@ shared/                                   skupni API (dokumentacija: shared/READ
   hub.js room.js ui.js ui.css util.js storage.js config.js progress.js (napredek iger online)
   economy.js quests.js cosmetics.js cosmetics.css   kovanci, naloge, katalog kozmetike
   advent.js advent.json                    adventni koledar (izzivi 1.–24. 12., mejniki)
+  retro/                                   C64 moduli: palette, font, gfx, crt, sid (Svetišče, Patrulja)
   recap.js                                 letni povzetek: izračun (offline), diapozitivi, kartica za deljenje
   adapters/local.js adapters/supabase.js adapters/types.js
 games/reakcija/                           demo igra (index.html, game.js, logic.js, game.css)
@@ -139,6 +141,7 @@ games/bozicni-pinball/                    Božični pinball: miza v table/, uva�
 games/gneca/                              Gneča (sim, grid, level, daily, score, autopilot, upgrades, render/ · levels/*.json · README.md)
 games/kazino/                             Kazino (engine, machines, render, sounds · README.md), samo s povezavo
 games/svetisce/                           Pot v svetišče (run, trials/<id>.js + .draw.js, engine, bot, replay, audio · README.md)
+games/patrulja/                           Letalska patrulja (sim, paths, waves, levels/, daily, bosses/, bot, replay, draw · README.md)
 supabase/schema.sql                       shema huba (idempotentna)
 supabase/games/                           SQL posameznih iger (če ga potrebujejo; napredek iger je v skupni game_saves v schema.sql)
 tests/  tests.html                        testi brez build koraka (+ simulacija ekonomije)

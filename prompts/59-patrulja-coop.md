@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Letalska patrulja — 8 novih nivojev, co-op, dvoboj, tekma v živo, trgovina (2. del)
 
-> **Stanje:** ⬜ čaka — predpogoj 58
+> **Stanje:** ⬜ čaka — predpogoj 58 ✅
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/59-patrulja-coop.md in ga v celoti izvedi.«**
@@ -10,8 +10,31 @@
 > vnosov in napredkom online. Pravilo iz 1. dela velja še naprej: občutek C64 klasike, a **vse naše** (ime, svet,
 > letala, šefi, nivoji, grafika, glasba); brez resničnih držav, zastav, letal in bitk.
 >
-> **Spoznanja iz 1. dela:** _(dopolni jih izvajalec prompta 58: moduli in funkcije, format nivoja in vala, maska
-> vnosov, format posnetka, velikost stanja simulacije, izmerjena težavnost, odstopanja od prompta.)_
+> **Spoznanja iz 1. dela (prompt 58, 5. 12. 2026):**
+> - **Moduli:** `sim.js` (`simInit({ seed, mode, level, lives, god, infLoops })`, `simStep(s, mask)` → dogodki, `summary`,
+>   `stateHash`, `simSkipTo`, `levelDef`, `runLevels`), `paths.js` (Bezier z dolžino loka, `pointAt`, `entrySide`),
+>   `waves.js` (17 vzorcev, `needsWarn`, `markable`), `enemies.js`, `levels/0N.js` + `levels/index.js`, `daily.js`,
+>   `bosses/velikan.js`, `bosses/trdnjava.js` (vmesnik `init/step/hit/onPartDown/totalHp`, `api.spawn` za ose iz hangarja),
+>   `bosses/draw.js` (oba šefa in Kragulj), `score.js`, `replay.js`, `bot.js` (`makeBot`, `botRun`), `engine.js`
+>   (`play(o)`: rAF z akumulatorjem, pause/resume/quit/setSpeed), `input.js`, `draw.js`, `audio.js`, `cloud.js`, `ui-game.js`,
+>   `game.js`. Vse številke so v `balance.js`.
+> - **Format nivoja:** `{ n, name, theme, length, diff, boss, hint?, badges, waves: [{ t, w, m, x, k }] }` (t v sekundah, w id
+>   vala, m zrcalno, x zamik, k označena formacija). Val: `{ type, path, n, gap, dx, mode: 'path'|'chase'|'ship'|'kragulj', diff, weight }`.
+>   Teme: zaliv, laguna, otoki, meglica, greben, nevihta, vulkan, trdnjava (`THEME` v `draw.js`).
+> - **Vnos:** maska L=1, R=2, U=4, D=8, FIRE=16, LOOP=32 (`IN` v `sim.js`). Igralec je zdaj en sam (`s.p`); za co-op ga razširi
+>   v seznam igralcev z masko na igralca (lockstep: vsak korak potrebuje maske obeh).
+> - **Stanje simulacije** je čist JSON, RNG (mulberry32) je v stanju (`s.rs`), brez `Math.random`; velikost < 40 kB (test) —
+>   primerno za občasni posnetek stanja ob prenosu hosta in za primerjavo `stateHash`.
+> - **Posnetek:** RLE `<2 hex maska><dolžina base36>`, ločeno s piko; `{ v:1, seed, mode, level, inf, inputs, score, frames }`,
+>   koda base64url ≤ 10 kB (`toCode/fromCode`, `validReplay`, `simulate`). Posnetek najboljšega dnevnega teka je v `game_saves`
+>   (`patrulja:replay:<uid>`), zadnji tek le lokalno.
+> - **Izmerjena težavnost** (bot brez izogibanja, zadetki na nivo, 200 semen): 0,7 / 1,9 / 2,1 / 7,2 / 4,9 / 7,1 / 4,5 / 4,2;
+>   bot z izogibanjem preživi 1. nivo 200/200. Nivoji 9–16 naj začnejo pri težavnosti 8. nivoja.
+> - **Odstopanja od prompta 58:** Kragulj je sovražnik z načinom `kragulj` (ne ločen šef v `bosses/`); izris šefov je v enem
+>   `bosses/draw.js`; izenačenja na dnevni lestvici so zakodirana v spodnjih dveh mestih točk (vse točke so večkratniki 50,
+>   `+ min(49, pct/2,05)`, prikaz odreže); tedenska naloga je »12 pristalih nivojev« (`patrulja:landed`), ker je `target` ≤ 100;
+>   adventni dan 13 je izziv Patrulje. Retro moduli (`palette`, `font`, `gfx`, `crt`, `sid`) so v `shared/retro/`.
+> - **Testi:** `tests/patrulja.js` (14), število semen iz `ctx.patruljaSeeds` (Node 200, brskalnik 30).
 > Pred začetkom preberi `games/patrulja/README.md` in sekcijo igre v `PROGRESS.md`; če se kaj spodaj ne ujema z
 > dejansko kodo, velja koda in to zapiši.
 

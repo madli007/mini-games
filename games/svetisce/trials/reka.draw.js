@@ -1,6 +1,6 @@
 /* Izris: Reka kamnov. */
-import { C } from '../palette.js';
-import { rect, sprite, px } from '../gfx.js';
+import { C } from '../../../shared/retro/palette.js';
+import { rect, sprite, px } from '../../../shared/retro/gfx.js';
 import { sky, ridge, palms, bushes, mist } from '../scenery.js';
 import { BANK, WATER, STONE, LOG_Y, BANK_L, BANK_R, WORLD, SW2, LOG_LEN, stoneState, logX, fishPos } from './reka.js';
 import { FISH } from '../sprites.js';

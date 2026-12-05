@@ -53,9 +53,10 @@ score.js              točke, dodatna življenja, XP
 replay.js             snemanje in predvajanje vnosov (RLE)
 bot.js                iskalni bot (test rešljivosti, demo)
 engine.js             play(opts): zanka 60 Hz, izris, zvok, snemanje
-draw.js, scenery.js, sprites.js, gfx.js, font.js, palette.js   pikselna grafika (vse v kodi)
-audio.js              SID-podoben zvok (WebAudio, pulzni valovi, šum) in lastne melodije
-input.js, crt.js      tipke/gumbi, CRT učinek in nalaganje »s kasete«
+draw.js, scenery.js, sprites.js   pikselna grafika (vse v kodi)
+audio.js              lastne melodije in zvočni učinki (sintetizator: shared/retro/sid.js)
+input.js              tipke/gumbi
+../../shared/retro/   palette.js, font.js, gfx.js, crt.js, sid.js — skupni retro moduli (od prompta 58, uporablja jih tudi Letalska patrulja)
 cloud.js              cloudSync pravila (napredek online v game_saves)
 game.js, ui-game.js   meni, načini, rezultati, dosežki, debug
 ```

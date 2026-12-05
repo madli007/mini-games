@@ -1,6 +1,6 @@
 /* Izris: Stopnice mask. */
-import { C } from '../palette.js';
-import { rect, disc, sprite, px } from '../gfx.js';
+import { C } from '../../../shared/retro/palette.js';
+import { rect, disc, sprite, px } from '../../../shared/retro/gfx.js';
 import { sky, ridge, palms, mist } from '../scenery.js';
 import { BASE, X0, SW, SH, N, TOP_X, TOP_Y, START_X, NICHES, stonePos, wobbling } from './stopnice.js';
 import { MASK } from '../sprites.js';

@@ -1,9 +1,9 @@
 /* =====================================================================
    POT V SVETIŠČE — izris celotnega zaslona 320×200: preizkušnja, Iskalec, HUD, prekrivni napisi faz.
    ===================================================================== */
-import { C, PAL } from './palette.js';
-import { rect, sprite, px } from './gfx.js';
-import { drawText } from './font.js';
+import { C, PAL } from '../../shared/retro/palette.js';
+import { rect, sprite, px } from '../../shared/retro/gfx.js';
+import { drawText } from '../../shared/retro/font.js';
 import { HEROES } from './sprites.js';
 import { HERO } from './balance.js';
 import { heroBox } from './trials/common.js';

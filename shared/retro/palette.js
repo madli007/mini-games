@@ -1,5 +1,5 @@
 /* =====================================================================
-   POT V SVETIŠČE — paleta 16 barv v slogu domačih računalnikov iz 80. let (lastne vrednosti).
+   RETRO (shared/retro) — paleta 16 barv v slogu domačih računalnikov iz 80. let (lastne vrednosti; prvotno Pot v svetišče).
    Vse risanje uporablja samo te barve (indeksi 0–15).
    ===================================================================== */
 export const PAL = [

@@ -1,9 +1,9 @@
 /* Izris: Vrata mask. */
-import { C } from '../palette.js';
-import { rect, sprite } from '../gfx.js';
+import { C } from '../../../shared/retro/palette.js';
+import { rect, sprite } from '../../../shared/retro/gfx.js';
 import { FLOOR, PLATE_W, DOOR_X, OPEN_T, ceilAt, showing } from './vrata.js';
 import { MASK, SYMBOL_ROWS, SYMBOL_COLORS } from '../sprites.js';
-import { drawText } from '../font.js';
+import { drawText } from '../../../shared/retro/font.js';
 
 const MASK_MAP = { k: C.black, m: C.yellow, d: C.orange, y: C.black };
 const MASK_LIT = { k: C.black, m: C.yellow, d: C.orange, y: C.white };

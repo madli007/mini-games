@@ -3,7 +3,7 @@
    Znaki se preslikajo v barve palete (glej HEROES in sprite()).  '.' = prozorno.
    Iskalec/Iskalka: 16×21 (noge v spodnji vrstici), enak hitbox (8×20, počep 8×11).
    ===================================================================== */
-import { C } from './palette.js';
+import { C } from '../../shared/retro/palette.js';
 
 const HEAD = [
   '......hhhh......',

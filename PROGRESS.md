@@ -2420,3 +2420,60 @@ konec igre po 3 napakah z rezultati in XP, dnevni pohod (prvi poskus, drugi kot 
 - Zvok na sluh (WebAudio teče brez napak, glasbe nismo poslušali).
 - Supabase način (lestvici, `game_saves`) z dvema pravima profiloma.
 - Kenney zvoki niso uporabljeni (zip ni bil na voljo), vse je sintetizirano.
+
+# Letalska patrulja (games/patrulja/)
+
+Prompt: `prompts/58-patrulja.md`. Stanje: **1. del končan** (5. 12. 2026). Nadaljevanje: prompt 59 (nivoji 9–16, co-op, dvoboj, tekma).
+
+## Načrt
+
+- [x] Retro moduli Svetišča premaknjeni v `shared/retro/` (`palette`, `font`, `gfx`, `crt` + nov `sid.js` z jedrom sintetizatorja);
+      Svetišče uvaža od tam, njegovi testi in zvok delujejo
+- [x] Deterministična simulacija 60 Hz (`sim.js`), RNG v stanju, bazeni objektov, vnos kot bitna maska
+- [x] Poti iz Bezierjevih krivulj z dolžino loka, 17 vzorcev valov, 6 vrst sovražnikov, opozorila za prihode od strani/zadaj
+- [x] Salto (nedotakljivost), nadgradnje iz označenih formacij (2× strel → spremljevalca → pahljača), izguba po stopnjah
+- [x] 8 nivojev, mini-šef Kragulj, šefa Velikan (4.) in Leteča trdnjava (8.) s časovno omejitvijo, pristanek na nosilki s seštevanjem
+- [x] Kampanja, Nadaljuj od nivoja N, dnevni nivo (prvi poskus šteje, označen v `hub.writeSave`), vadba (neskončni salti)
+- [x] 160×224 s celoštevilskim povečanjem, plošča desno (namizje) ali trak zgoraj (telefon), relativno vlečenje in gumb SALTO
+- [x] SID zvok (5 melodij, učinki), CRT, nalaganje s kasete, utišanje
+- [x] Posnetki vnosov RLE (`?replay=zadnji|dnevni|<koda>`), `?demo=1`, `?debug=1` (drsniki, »Na šefa«, nesmrtnost, hitboxi, poti)
+- [x] Napredek online (`cloud.js` → `cloudSync`, slot `napredek`)
+- [x] 9 dosežkov, XP, `reportGame`, dogodki, 4 naloge, adventni dan 13
+- [x] Testi: 393/393 v Node (`patruljaSeeds: 200`) in v `tests.html` (patrulja 14)
+
+## Težavnost (200 semen)
+
+- Bot z izogibanjem: 1. nivo 200/200, dnevni 50/50. Nesmrtni bot z osnovnim strelom premaga oba šefa v omejitvi.
+- Bot brez izogibanja (povprečno zadetkov): 1: 0,7 · 2: 1,9 · 3: 2,1 · 4: 7,2 · 5: 4,9 · 6: 7,1 · 7: 4,5 · 8: 4,2.
+- Sovražni ogenj ≈ 0,5–1,5 krogle/s, meja gostote 4–11/s po težavnosti.
+
+## Dnevnik
+
+- **Sovražniki skoraj niso streljali**: intervali so bili predolgi in prvi strel prepozen. Zdaj prvi strel `range(12, every·0,6)·fireMul`,
+  `fireMul = max(0,4, 1 − 0,085·(diff − 1))`.
+- **Šefa sta bila prešibka** (padla v nekaj sekundah) — HP dvignjen, omejitev 75 s / 100 s ostaja dosegljiva z osnovnim strelom.
+- **Pristanek** ne začne, dokler je Kragulj živ (sicer je nivo »končal« sredi mini-šefa).
+- **Plošča na namizju** je bila nižja od polja (okvir platna) — zdaj je v lastnem ovoju `.pt-side`. Napis »SESTRELI« ni šel v ploščo →
+  »TARČE«; v seštevanju »DELEŽ x %«.
+- **Izenačenja na dnevni lestvici**: vse točke so večkratniki 50, zato je delež zakodiran v spodnjih dveh mestih (`+ min(49, pct/2,05)`),
+  prikaz jih odreže.
+- **Posnetek prekinjenega teka** se ni končal (vnos je pošel, igra pa ne) — `engine.js` po koncu vnosov konča po 90 sličicah.
+- **Naloga »500 sestrelov«** ni šla skozi shemo (`target` ≤ 100) — tedenska naloga je zdaj »Preleti 12 nivojev« (`patrulja:landed`).
+- **Adventni koledar**: 13. dan je zdaj »V Letalski patrulji na enem nivoju sestreli vsaj 75 %« (prej 2. izziv Reakcije); test zahteva
+  vsako živo igro 1–3-krat, spremenjen je dan v prihodnosti, kovanci ostanejo.
+- Šefa sta izrisana v skupnem `bosses/draw.js`, Kragulj je sovražnik z načinom `kragulj` (ne ločen šef).
+
+## Preverjeno v brskalniku (`?offline=1`)
+
+Namizje (povečava ×3, plošča desno) in telefon 375×812 (trak HUD, polje 320 px, gumb SALTO, relativno vlečenje: strel le med vlečenjem).
+Meni, kampanja, nivo 5 (ladje), Velikan in Trdnjava (prek `?debug=1`), pristanek s seštevanjem, dnevni nivo (prvi poskus šteje,
+drugi kot vadba), Nadaljuj od nivoja 2 s prekinitvijo in rezultati, vadba, `?demo=1`, `?replay=zadnji` (»ujema se ✓«).
+Konzola brez napak v igri, na dashboardu in v Poti v svetišče (tek z zvokom po premiku modulov). `tests.html` 393/393.
+
+## Ni bilo preverjeno
+
+- Celotna kampanja ročno do konca 8. nivoja (preigral jo je nesmrtni bot v Node); ročno je odigranih le nekaj nivojev.
+- Pravi telefon na dotik in igralni plošček (dotik le v emulaciji, plošček nič); ležeča postavitev telefona.
+- Zvok na sluh (WebAudio teče brez napak).
+- Supabase način (lestvice dnevni/kampanja/nivoji, `game_saves`, naloge) z dvema pravima profiloma.
+- Pristanek in seštevanje na telefonu po spremembi besedila (namizje preverjeno).

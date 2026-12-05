@@ -1,9 +1,9 @@
 /* =====================================================================
    POT V SVETIŠČE — DOM: naslovna slika, izbira lika, dosežki, statistika napak, rezultati, debug drsniki.
    ===================================================================== */
-import { C, PAL } from './palette.js';
-import { drawText } from './font.js';
-import { sprite, rect } from './gfx.js';
+import { C, PAL } from '../../shared/retro/palette.js';
+import { drawText } from '../../shared/retro/font.js';
+import { sprite, rect } from '../../shared/retro/gfx.js';
 import { HEROES, MASK } from './sprites.js';
 import { TRIALS, REASONS } from './trials/index.js';
 import * as BAL from './balance.js';

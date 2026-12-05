@@ -1,10 +1,10 @@
 /* Izris: Viseči most. */
-import { C } from '../palette.js';
-import { rect, sprite, line } from '../gfx.js';
+import { C } from '../../../shared/retro/palette.js';
+import { rect, sprite, line } from '../../../shared/retro/gfx.js';
 import { sky, ridge, mist } from '../scenery.js';
 import { DECK, B0, B1, PW, NP, WORLD, BIRD_Y, plankState, incoming } from './most.js';
 import { BIRD } from '../sprites.js';
-import { drawText } from '../font.js';
+import { drawText } from '../../../shared/retro/font.js';
 
 function cliff(ctx, x0, x1) {
   rect(ctx, C.dgrey, x0, DECK, x1 - x0, 200 - DECK);

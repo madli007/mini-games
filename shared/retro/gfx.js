@@ -1,6 +1,6 @@
 /* =====================================================================
-   POT V SVETIŠČE — risarske pomožne funkcije (brskalnik): predpomnjeni sprite-i, pravokotniki, krogi.
-   Vse koordinate se zaokrožijo na cele piksle (notranja ločljivost 320×200).
+   RETRO (shared/retro) — risarske pomožne funkcije (brskalnik): predpomnjeni sprite-i, pravokotniki, krogi.
+   Vse koordinate se zaokrožijo na cele piksle. Uporabljata Pot v svetišče in Letalska patrulja.
    ===================================================================== */
 import { PAL } from './palette.js';
 
@@ -60,8 +60,8 @@ export function line(ctx, c, x0, y0, x1, y1) {
 }
 
 /** Vodoravni pasovi neba (C64 »raster« prelivi): [[barva, višina], …] od y naprej. */
-export function bands(ctx, y, list) {
-  for (const [c, h] of list) { rect(ctx, c, 0, y, 320, h); y += h; }
+export function bands(ctx, y, list, w = 320) {
+  for (const [c, h] of list) { rect(ctx, c, 0, y, w, h); y += h; }
   return y;
 }
 

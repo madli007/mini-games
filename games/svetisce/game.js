@@ -6,7 +6,7 @@ import { hub, ui } from '../../shared/hub.js';
 import * as S from '../../shared/storage.js';
 import { play } from './engine.js';
 import { createInput } from './input.js';
-import { applyCrt, loadingStripes, reducedMotion } from './crt.js';
+import { applyCrt, loadingStripes, reducedMotion } from '../../shared/retro/crt.js';
 import * as A from './audio.js';
 import { startCloud } from './cloud.js';
 import { TRIALS } from './trials/index.js';

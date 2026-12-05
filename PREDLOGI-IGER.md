@@ -1,6 +1,6 @@
 # Predlogi iger za skupni hub (GitHub Pages + Supabase)
 
-## Pregled stanja (posodobljeno 4. 12. 2026)
+## Pregled stanja (posodobljeno 5. 12. 2026)
 
 **Oznake pri točkah:** ✅ narejeno · 🟡 delno narejeno · 📝 prompt napisan, čaka · ⬜ samo ideja.
 Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/README.md)**.
@@ -29,7 +29,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 65. Letni povzetek | ✅ | `recap.html` (prompt 50, `965d691`) |
 | 10. Avtomobilčki (RC dirke po stanovanju) | 📝 | prompti 51–53 |
 | 73. Pot v svetišče (C64 slog) | 🟡 1. del ✅, 📝 2. del | `games/svetisce/` (prompt 56), prompt 57 |
-| 74. Letalska patrulja (C64 slog, izvedba točke 29) | 📝 | prompta 58, 59 |
+| 74. Letalska patrulja (C64 slog, izvedba točke 29) | 🟡 1. del ✅, 📝 2. del | `games/patrulja/` (prompt 58), prompt 59 |
 | 72. Kamnito kolo (C64 slog) | 📝 | prompta 60, 61 |
 | Vse ostale točke | ⬜ | — |
 
@@ -287,10 +287,10 @@ Retro žanri s svojimi twisti, da niso kopije znanih iger. Vse imajo dnevni seed
     - V labirintu pobiraš pike, štirje preganjalci pa imajo vsak svojo osebnost (lovi, prestreza, tava, straši).
     - Labirint je vsak dan nov, generiran iz seeda.
     - Party varianta: en igralec je lovljen, ostali (do 4) igrajo preganjalce na telefonih.
-29. 📝 **Vesoljski strelec (shmup)** ★★
+29. 🟡 **Vesoljski strelec (shmup)** ★★
     - Ladja na dnu zaslona, valovi sovražnikov v formacijah, boss vsakih 5 valov, nadgradnje orožja.
     - Dvoboj: oba igrata isti seed, med igro vidiš nasprotnikov rezultat v živo.
-    - Konkretna izvedba v slogu C64 klasike: točka 74 (Letalska patrulja, prompta 58, 59).
+    - Konkretna izvedba v slogu C64 klasike: točka 74 (Letalska patrulja, `games/patrulja/`; 1. del ✅ prompt 58, 2. del prompt 59).
 
 **Retro šport in dvoboji**
 
@@ -773,8 +773,8 @@ originala). Vse tri lepo pašejo k skupnemu CRT filtru (»Retro izgled za ves hu
       Kontrole: 2–4 gumbi (levo, desno, skok, sklon), primerno za telefon.
     - **Razdelitev:** en prompt (★★), ker so preizkušnje majhne; drugi po potrebi za nove preizkušnje.
 
-74. 📝 **Letalska patrulja (v stilu C64 1942)** ★★ — konkretna izvedba točke 29 (Vesoljski strelec) — prompta
-    [`58-patrulja`](prompts/58-patrulja.md), [`59-patrulja-coop`](prompts/59-patrulja-coop.md) (`patrulja` v `games.json` je `soon`)
+74. 🟡 **Letalska patrulja (v stilu C64 1942)** ★★ — 1. del ✅ (`games/patrulja/`) — konkretna izvedba točke 29 (Vesoljski strelec) — prompta
+    [`58-patrulja`](prompts/58-patrulja.md), [`59-patrulja-coop`](prompts/59-patrulja-coop.md) (`patrulja` v `games.json` je `live`)
     - **Občutek originala:** navpično drseč strelec, propelersko letalo nad **morjem in otoki**, sovražna letala v
       formacijah z vseh strani (tudi od zadaj), **salto/luping** (omejeno število na nivo), med katerim si
       nedotakljiv, nadgradnje orožja iz rdeče formacije (dvojni strel, spremljevalni letali ob boku), na koncu

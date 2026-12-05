@@ -1,8 +1,8 @@
 /* =====================================================================
    POT V SVETIŠČE — skupna pokrajina: nebo v pasovih, megla, gore, tropsko rastlinje (paralaksa).
    ===================================================================== */
-import { C } from './palette.js';
-import { rect, bands, hashN, px } from './gfx.js';
+import { C } from '../../shared/retro/palette.js';
+import { rect, bands, hashN, px } from '../../shared/retro/gfx.js';
 
 export const TOP = 16;   // pod vrstico HUD
 

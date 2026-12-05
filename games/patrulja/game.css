@@ -1,0 +1,62 @@
+/* Letalska patrulja — posebnosti igre (osnova je shared/ui.css). */
+.pt { max-width: 1100px; }
+.pt-hero { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
+.pt-titlecv { width: 320px; max-width: 100%; image-rendering: pixelated; background: #000; border-radius: 4px; }
+.pt-lead { margin: 0; }
+.pt-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--mg-s4, 16px); margin: var(--mg-s4, 16px) 0; }
+.pt-mode { justify-content: space-between; }
+.pt-sens input { width: 100%; }
+.pt-ach { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pt-ach__i { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,.04); opacity: .45; }
+.pt-ach__i.is-on { opacity: 1; background: rgba(255, 230, 80, .08); }
+.pt-ach__i b { display: block; font-size: 13px; }
+.pt-ach__i small { color: var(--mg-dim); font-size: 11px; }
+.pt-lv td, .pt-lv th { padding: 3px 6px; }
+.pt-locked { opacity: .45; }
+
+/* igra */
+.pt-play { display: flex; flex-direction: column; gap: 8px; }
+.pt-top { display: flex; gap: 8px; align-items: center; }
+.pt-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pt-row { display: flex; align-items: stretch; gap: 0; }
+.pt-border { padding: 8px; background: #2a2a6a; border-radius: 6px 0 0 6px; line-height: 0; touch-action: none; }
+.pt-stage { position: relative; line-height: 0; overflow: hidden; background: #000; }
+.pt-stage canvas, .pt-panel, .pt-hud { display: block; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; }
+.pt-side { padding: 8px 8px 8px 0; background: #2a2a6a; border-radius: 0 6px 6px 0; line-height: 0; }
+.pt-hud { display: none; }
+.pt-stage.pt-crt::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.26) 3px, rgba(0,0,0,0) 4px),
+    radial-gradient(ellipse at center, rgba(0,0,0,0) 58%, rgba(0,0,0,.55) 100%); }
+.pt-stage.pt-crt canvas { filter: saturate(1.1) contrast(1.05); }
+
+/* dotik: SALTO spodaj desno */
+.pt-touchbar { display: none; width: 100%; align-items: center; justify-content: space-between; gap: 10px; }
+.pt-touchhint { flex: 1; }
+.pt-loop { min-width: 96px; min-height: 76px; border-radius: 18px; border: 3px solid var(--mg-cyan); background: var(--mg-panel);
+  color: var(--mg-cyan); font: 700 18px var(--mg-font-title, monospace); letter-spacing: 1px; touch-action: none; user-select: none;
+  -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+.pt-loop.is-down { background: var(--mg-cyan); color: #000; }
+@media (hover: none), (pointer: coarse) { .pt-touchbar { display: flex; } }
+
+/* telefon portret: tanek HUD nad poljem, polje čez celo širino, plošče ni */
+@media (max-width: 700px) {
+  .pt-hero { grid-template-columns: 1fr; }
+  .pt-modes { grid-template-columns: 1fr; }
+  .pt-hud { display: block; }
+  .pt-side { display: none; }
+  .pt-border { padding: 0; border-radius: 0; background: none; }
+  .pt-wrap { gap: 4px; }
+  body.pt-playing .mg-header { display: none; }
+  body.pt-playing .pt { padding-top: 6px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  body.pt-playing .mg-header { display: none; }
+  .pt-wrap { flex-direction: row; justify-content: center; }
+  .pt-touchbar { width: auto; flex-direction: column; }
+}
+
+/* debug */
+.pt-dbg { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 14px; font-size: 12px; }
+.pt-dbg label { display: grid; grid-template-columns: 120px 1fr 44px; gap: 6px; align-items: center; }
+.pt-dbg output { text-align: right; font-variant-numeric: tabular-nums; }
