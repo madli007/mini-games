@@ -8,13 +8,15 @@ import { applyCrt, loadingStripes, reducedMotion } from '../../shared/retro/crt.
 import { play } from './engine.js';
 import { createInput } from './input.js';
 import * as A from './audio.js';
-import { startCloud } from './cloud.js';
+import { startCloud, farValue, MAXL } from './cloud.js';
 import { LEVELS } from './levels/index.js';
 import { W, H } from './balance.js';
 import { xpFor } from './score.js';
-import { fromCode, toCode } from './replay.js';
+import { fromCode, toCode, MAX_CODE, VERSION } from './replay.js';
 import { ACH, drawTitle, renderAch, renderLevels, resultsHtml, renderDebug, fmt } from './ui-game.js';
 import { PANEL_W } from './draw.js';
+import { skinOf } from './skins.js';
+import { initMp } from './mp.js';
 
 const GAME = 'patrulja';
 const Q = new URLSearchParams(location.search);
@@ -47,6 +49,9 @@ async function unlock(k) {
 /** Dnevna lestvica: točke so vedno večkratnik 50 → ostanek kodira odstotek (enake točke → višji odstotek). */
 const dailyBoardScore = (score, pct) => score + Math.min(49, Math.floor(pct / 2.05));
 const dailyShow = v => fmt(v - (v % 50)) + ' točk';
+/** Lestvica »Najdlje«: vrednost = (krog − 1) · 16 + nivo. */
+const farShow = v => { const r = Math.floor((v - 1) / MAXL) + 1, l = ((v - 1) % MAXL) + 1; return `krog ${r} · nivo ${l}`; };
+const myEquip = () => hub.profile?.equipped || null;
 
 /* ------------------------------------------------------------ meni */
 let titleRaf = 0;
@@ -58,8 +63,11 @@ function animateTitle() {
 }
 
 async function renderMenu() {
-  const reach = get('reach', 1), best = get('best', 0);
+  const reach = get('reach', 1), best = get('best', 0), far = get('far', null);
   $('#campBest').textContent = best ? `rekord ${fmt(best)}` : '';
+  $('#campFar').textContent = far ? `Najdlje: ${farShow(farValue(far))}` : '';
+  const crep = get('camprep', null);
+  $('#campRep').innerHTML = crep?.rep ? `<a href="?replay=kampanja${hub.offline ? '&offline=1' : ''}">▶ Posnetek najboljše kampanje (${fmt(crep.score)} točk)</a>` : '';
   $('#btnCont').textContent = reach > 1 ? `Nadaljuj od nivoja ${reach}` : 'Nadaljuj od nivoja (najprej končaj 1. nivo)';
   $('#btnCont').disabled = reach <= 1;
   const day = hub.dailySeed(), d = get('daily', null);
@@ -69,7 +77,7 @@ async function renderMenu() {
   const rep = get('replay', null);
   $('#dailyInfo').innerHTML = rep?.rep ? `<a href="?replay=dnevni${hub.offline ? '&offline=1' : ''}">▶ Posnetek najboljšega dnevnega teka (${fmt(rep.score)} točk, ${rep.day})</a>` : '';
   $('#prLevel').innerHTML = LEVELS.map(L => `<option value="${L.n}" ${L.n > reach ? 'disabled' : ''}>${L.n}. ${L.name}${L.boss ? ' (šef)' : ''}${L.n > reach ? ' 🔒' : ''}</option>`).join('');
-  $('#prLevel').value = String(Math.min(reach, 8));
+  $('#prLevel').value = String(Math.min(reach, MAXL));
   $('#optSound').checked = opt.sound; $('#optCrt').checked = opt.crt; $('#optTape').checked = opt.tape;
   $('#optSens').value = opt.sens; $('#sensOut').textContent = Number(opt.sens).toFixed(1);
   have = new Set((await hub.getAchievements()).map(a => a.key));
@@ -77,23 +85,43 @@ async function renderMenu() {
   renderLevels($('#levelStats'), get('levels', {}), { runs: 0, kills: 0, levels: 0, bosses: 0, ...get('stats', {}) }, reach);
 }
 
-let boardView = null;
+let boardView = null, boardTab = 0;
+/** Ghost (posnetek) za zavihek lestvice: 0 = dnevni, 1 = kampanja. */
+const ghostLevel = i => (i === 0 ? 'dnevni:' + hub.dailySeed() : i === 1 ? 'kampanja' : null);
 function renderBoard() {
   boardView = ui.leaderboard($('#board'), {
     title: 'Lestvica',
     tabs: [
       { label: 'Dnevni', seed: hub.dailySeed(), period: 'today', format: dailyShow },
       { label: 'Kampanja', seed: 'kampanja', period: 'all' },
+      { label: 'Najdlje', seed: 'najdlje', period: 'all', format: farShow },
+      { label: 'Co-op', seed: 'coop', period: 'all' },
       ...LEVELS.map(L => ({ label: String(L.n), seed: 'nivo:' + L.n, period: 'all' })),
     ],
     format: s => fmt(s) + ' točk',
+    rowHint: () => (ghostLevel(boardTab) ? ' ▶' : ''),
+    onRow: row => playGhost(ghostLevel(boardTab), row),
   });
+  // ui.leaderboard ne pove aktivnega zavihka → sledimo kliku (pred njegovim osveževanjem)
+  $('#board').addEventListener('click', e => { const b = e.target.closest('.mg-tab'); if (b) boardTab = +b.dataset.i; }, true);
 }
 
+/** Klik na vrstico dnevne/kampanjske lestvice: predvajaj ghost tega igralca. */
+async function playGhost(level, row) {
+  if (!level) return ui.toast('Posnetki so na lestvicah Dnevni in Kampanja.', { icon: 'ℹ️' });
+  let g = null;
+  try { g = await hub.getGhost({ level, userId: row.user_id }); } catch { /* */ }
+  const rep = g?.data ? fromCode(g.data) : null;
+  if (!rep) return ui.toast(`${row.nickname || 'Igralec'} nima shranjenega posnetka${level === 'kampanja' ? ' (ali je bil tek predolg)' : ''}.`, { icon: '📼' });
+  return playReplay(rep, { who: row });
+}
+
+function showScreen(id) {
+  for (const k of ['menu', 'play', 'mp']) $('#' + k).classList.toggle('mg-hidden', k !== id);
+  if (id !== 'play') document.body.classList.remove('pt-playing');
+}
 function showMenu() {
-  document.body.classList.remove('pt-playing');
-  $('#play').classList.add('mg-hidden');
-  $('#menu').classList.remove('mg-hidden');
+  showScreen('menu');
   animateTitle();
   renderMenu();
   if (!boardView) renderBoard(); else boardView.refresh?.();
@@ -117,64 +145,80 @@ function fit() {
 }
 addEventListener('resize', () => { if (!$('#play').classList.contains('mg-hidden')) fit(); });
 
-let ctrl = null, input = null;
+let ctrl = null, input = null, cur = null;
 
 /**
  * Začni tek. mode: 'campaign' | 'continue' | 'daily' | 'practice'; o: { level, seed, infLoops, bot, replay, debug, god, … }
+ * Večigralsko (mp.js): o.mp ('coop'|'duel'|'race'), o.mpLabel, o.engine (dodatne možnosti za engine.play),
+ * o.runner (namesto play, npr. guestPlay), o.onCtrl(ctrl), o.mpPause(on), o.side (lestvica ob igri), o.onStart().
  */
 async function start(mode, o = {}) {
   A.unlock();
   cancelAnimationFrame(titleRaf);
-  $('#menu').classList.add('mg-hidden');
-  $('#play').classList.remove('mg-hidden');
+  showScreen('play');
   document.body.classList.add('pt-playing');
   scrollTo(0, 0);
+  cur = o;
   const labels = { campaign: 'Kampanja', continue: `Od nivoja ${o.level}`, daily: 'Dnevni nivo', practice: 'Vadba' };
-  $('#modeLbl').textContent = o.replay ? 'Posnetek' : o.bot ? 'Demo' : o.debug ? 'Debug · ' + labels[mode] : labels[mode] + (o.dailyRetry ? ' (vadba)' : '');
+  $('#modeLbl').textContent = o.mpLabel || (o.replay ? 'Posnetek' + (o.who ? ' · ' + o.who.nickname : '') : o.bot ? 'Demo' : o.debug ? 'Debug · ' + labels[mode] : labels[mode] + (o.dailyRetry ? ' (vadba)' : ''));
+  $('#mpSide').classList.toggle('mg-hidden', !o.side);
+  $('#mpSide').innerHTML = '';
+  $('#repCtl').classList.toggle('mg-hidden', !o.replay);
   applyCrt($('#stage'), { crt: opt.crt }, 'pt');
   $('#btnMute').textContent = opt.sound ? '🔊' : '🔇';
   fit();
-  if (opt.tape) await loadingStripes($('#border'), 900);
+  o.onStart?.();
+  if (opt.tape && !o.mp) await loadingStripes($('#border'), 900);
   if (opt.sound && !o.silent) A.playSong('title');
-  input = createInput({ zone: $('#wrap'), canvas: $('#cv'), loopBtn: $('#btnLoop'), sens: opt.sens });
-  ctrl = play({
+  const me = o.engine?.me | 0;
+  input = createInput({ zone: $('#wrap'), canvas: $('#cv'), loopBtn: $('#btnLoop'), sens: opt.sens, me });
+  const skins = o.engine?.skins || [o.replaySkin || skinOf(o.replay ? null : myEquip())];
+  ctrl = (o.runner || play)({
     canvas: $('#cv'), panels: { side: $('#panel'), top: $('#hud') }, panelLayout: () => (narrow() ? 'top' : 'side'),
     seed: o.seed, mode, level: o.level || 1, infLoops: !!o.infLoops, god: !!o.god, skipTo: o.skipTo ?? null,
     input: input.mask, replay: o.replay || null, bot: !!o.bot, touch: () => !!input?.touch,
     reduced: REDUCED, hitboxes: !!o.hitboxes, paths: !!o.paths, speed: o.speed || 1, best: get('best', 0),
     label: o.replay ? 'POSNETEK' : o.bot ? 'DEMO' : '', sound: opt.sound && !o.silent,
     onEvent: (ev, s) => liveEvent(ev, s, o),
+    ...(o.engine || {}), skins,
   });
+  o.onCtrl?.(ctrl);
   if (DEBUG) window.__pt = ctrl;   // ?debug=1: pregled stanja v konzoli
   const res = await ctrl.promise;
-  ctrl = null;
+  ctrl = null; cur = null;
   input.destroy(); input = null;
   A.stopSong();
+  $('#mpSide').classList.add('mg-hidden');
   return res;
 }
 
 /** Dosežki med igro (le pravi teki). */
 function liveEvent(ev, s, o) {
   if (o.replay || o.bot || o.debug) return;
-  if (ev.t === 'squad') unlock('eskadrilja');
+  if (ev.t === 'squad' && (ev.who ?? 0) === (o.engine?.me | 0)) unlock('eskadrilja');
+  if (ev.t === 'rescue' && ev.by === (o.engine?.me | 0) && o.mp === 'coop') unlock('resitelj');
   if (ev.t === 'landing') {
     const r = ev.rec;
     if (r.n === 1) unlock('prvi-let');
     if (r.pct >= 100 && r.total > 0) unlock('ostrostrelec');
     if (r.hits === 0) unlock('nedotaknjen');
-    if ((r.n === 4 || r.n === 8) && r.loopsUsed === 0) unlock('brez-salta');
+    if ((r.n === 4 || r.n === 8 || r.n === 12 || r.n === 16) && r.loopsUsed === 0) unlock('brez-salta');
     if (r.bossKilled && r.boss === 'velikan') unlock('velikan');
     if (r.bossKilled && r.boss === 'trdnjava') unlock('trdnjava');
+    if (r.bossKilled && r.boss === 'orel') unlock('morski-orel');
   }
+  if (ev.t === 'round' && o.mp !== 'coop') unlock('drugi-krog');
 }
 
 async function pauseMenu() {
   if (!ctrl || ctrl.sim.over) return;
   ctrl.pause(); input?.setActive(false);
-  const v = await ui.modal({ title: 'Premor', html: '<p>Igra stoji. Puščice / WASD let, preslednica strel, K salto.</p>',
-    actions: [{ label: 'Prekini tek', value: 'quit' }, { label: 'Nadaljuj', value: 'go', kind: 'primary' }] });
+  cur?.mpPause?.(true);
+  const v = await ui.modal({ title: 'Premor', html: `<p>Igra stoji${cur?.mp === 'coop' ? ' (za oba)' : ''}. Puščice / WASD let, preslednica strel, K salto.</p>`,
+    actions: [{ label: cur?.mp === 'coop' && !cur?.mpPause ? 'Zapusti co-op' : 'Prekini tek', value: 'quit' }, { label: 'Nadaljuj', value: 'go', kind: 'primary' }] });
   if (!ctrl) return;
   input?.setActive(true);
+  cur?.mpPause?.(false);
   if (v === 'quit') ctrl.quit(); else ctrl.resume();
 }
 
@@ -186,7 +230,7 @@ async function playCampaign() {
   await finishRun('campaign', res, {});
 }
 async function playContinue() {
-  const level = Math.max(1, Math.min(8, get('reach', 1)));
+  const level = Math.max(1, Math.min(MAXL, get('reach', 1)));
   const res = await start('continue', { seed: rid('nad'), level });
   await finishRun('continue', res, { level });
 }
@@ -202,6 +246,13 @@ async function playPractice(level, infLoops) {
   await finishRun('practice', res, { level, infLoops });
 }
 
+/** Objavi posnetek kot ghost (»več je bolje«: timeMs = točke; strežnik obdrži boljšega). */
+function saveGhost(level, score, rep) {
+  const data = toCode(rep);
+  if (data.length > MAX_CODE || score <= 0) return;
+  hub.saveGhost({ level, timeMs: score, data, order: 'desc' }).catch(e => console.warn('ghost:', e.message));
+}
+
 /** Napredek, nagrade, lestvice, rezultati. */
 async function finishRun(mode, res, ctx) {
   const s = res.sim, sum = res.summary, score = s.score;
@@ -209,19 +260,21 @@ async function finishRun(mode, res, ctx) {
   // napredek (online): doseženi nivo, najboljši po nivoju, šefi, statistika
   if (mode === 'campaign' || mode === 'continue') {
     const top = sum.log.reduce((a, l) => Math.max(a, l.n + 1), sum.level || 1);
-    set('reach', Math.max(get('reach', 1), Math.min(8, top)));
+    set('reach', Math.max(get('reach', 1), Math.min(MAXL, top)));
   }
   if (mode !== 'daily') {
     const lv = { ...get('levels', {}) };
     for (const l of sum.log) if (l.n) lv[l.n] = { s: Math.max(lv[l.n]?.s || 0, l.points), p: Math.max(lv[l.n]?.p || 0, l.pct) };
     set('levels', lv);
   }
-  const bosses = sum.bosses.filter(b => b === 'velikan' || b === 'trdnjava');
+  const bosses = sum.bosses.filter(b => ['velikan', 'trdnjava', 'orel', 'finale'].includes(b));
   if (bosses.length) set('bosses', [...new Set([...get('bosses', []), ...bosses])]);
   const st = { runs: 0, kills: 0, levels: 0, bosses: 0, ...get('stats', {}) };
   st.runs++; st.kills += sum.kills; st.levels += sum.levelsDone; st.bosses += bosses.length;
   set('stats', st);
   if (st.kills >= 1000) await unlock('as');
+  if (sum.finale && mode !== 'practice') await unlock('finale');
+  if (sum.round >= 2 && (mode === 'campaign' || mode === 'continue')) await unlock('drugi-krog');
 
   let xp = 0, extra = '';
   if (mode === 'practice') {
@@ -235,16 +288,24 @@ async function finishRun(mode, res, ctx) {
       set('daily', { day: ctx.day, done: true, score, pct: sum.pct });
       if (won) await unlock('dnevni');
       const prev = get('replay', null);
-      if (!prev || score > prev.score) set('replay', { day: ctx.day, score, rep: res.rep });
+      if (!prev || prev.day !== ctx.day || score > prev.score) set('replay', { day: ctx.day, score, rep: res.rep });
       await hub.submitScore(dailyBoardScore(score, sum.pct), { seed: ctx.day, meta: { score, pct: sum.pct, frames: s.frame } });
+      saveGhost('dnevni:' + ctx.day, score, res.rep);
     } else {
       if (mode === 'campaign') {
-        await hub.submitScore(score, { seed: 'kampanja', meta: { level: sum.level, levels: sum.levelsDone, pct: sum.pct } });
+        await hub.submitScore(score, { seed: 'kampanja', meta: { level: sum.level, round: sum.round, levels: sum.levelsDone, pct: sum.pct } });
         if (score > get('best', 0)) set('best', score);
+        // posnetek najboljše kampanje (le če je pod mejo velikosti ghosta)
+        const code = toCode(res.rep);
+        if (code.length <= MAX_CODE && score > (get('camprep', null)?.score || 0)) { set('camprep', { score, rep: res.rep }); saveGhost('kampanja', score, res.rep); }
       }
+      // najdlje (krog + nivo): kampanja in »nadaljuj« (doseženi nivo, ne nujno končan)
+      const far = { round: sum.round || 1, level: sum.level || 1 };
+      if (farValue(far) > farValue(get('far', null))) set('far', far);
+      if (mode === 'campaign') await hub.submitScore(farValue(far), { seed: 'najdlje', meta: far });
       for (const l of sum.log) if (l.n) await hub.submitScore(l.points, { seed: 'nivo:' + l.n, meta: { pct: l.pct, hits: l.hits } });
     }
-    ({ granted: xp } = await hub.awardXp(xpFor({ levels: sum.levelsDone, bosses: bosses.length, daily: daily && won }),
+    ({ granted: xp } = await hub.awardXp(xpFor({ levels: sum.levelsDone, bosses: bosses.length, daily: daily && won, finale: !!sum.finale }),
       daily ? 'letalska patrulja: dnevni nivo' : 'letalska patrulja'));
     const bestPct = sum.log.reduce((a, l) => Math.max(a, l.pct), 0);
     (async () => {
@@ -253,6 +314,7 @@ async function finishRun(mode, res, ctx) {
       await hub.reportEvent('patrulja:level', sum.level || 0);
       if (sum.levelsDone) await hub.reportEvent('patrulja:landed', 1, { times: Math.min(100, sum.levelsDone) });
       for (const b of bosses) await hub.reportEvent('patrulja:boss', 1);
+      if (sum.finale) await hub.reportEvent('patrulja:finale', 1);
       if (sum.perfect) await hub.reportEvent('patrulja:perfect', 1, { times: sum.perfect });
       if (sum.log.length) await hub.reportEvent('patrulja:pct', bestPct);
       await hub.reportEvent('patrulja:score', score);
@@ -279,13 +341,19 @@ async function finishRun(mode, res, ctx) {
 }
 
 /* ------------------------------------------------------------ posnetek, demo, debug */
-async function playReplay(code) {
+/** Retro predvajalnik: code = 'zadnji' | 'dnevni' | 'kampanja' | koda | objekt posnetka; o.who = igralec z lestvice (oprema). */
+async function playReplay(code, o = {}) {
   let rep = null;
-  if (code === 'zadnji') rep = S.load(`${GAME}:last:${uid()}`, null);
+  if (code && typeof code === 'object') rep = code;
+  else if (code === 'zadnji') rep = S.load(`${GAME}:last:${uid()}`, null);
   else if (code === 'dnevni') rep = get('replay', null)?.rep || null;
+  else if (code === 'kampanja') rep = get('camprep', null)?.rep || null;
   else rep = fromCode(code);
-  if (!rep) { await ui.modal({ title: 'Posnetek', html: '<p>Posnetka ni (ali ni veljaven).</p>' }); return showMenu(); }
-  const res = await start(rep.mode, { seed: rep.seed, level: rep.level, infLoops: rep.inf, replay: rep.inputs });
+  if (rep && rep.v !== VERSION) rep = null;
+  if (!rep) { await ui.modal({ title: 'Posnetek', html: '<p>Posnetka ni (ali ni veljaven — posnetki pred 2. delom igre se ne predvajajo več).</p>' }); return showMenu(); }
+  const own = !o.who || o.who.user_id === hub.userId;
+  const res = await start(rep.mode, { seed: rep.seed, level: rep.level, infLoops: rep.inf, replay: rep.inputs, who: o.who,
+    replaySkin: skinOf(own ? myEquip() : o.who.equipped) });
   const same = res.sim.score === rep.score;
   const v = await ui.modal({
     title: 'Posnetek predvajan',
@@ -293,7 +361,7 @@ async function playReplay(code) {
       <p class="mg-small mg-muted">Povezava za deljenje: <input class="mg-input" readonly value="${location.origin + location.pathname}?replay=${toCode(rep)}" style="width:100%"></p>`,
     actions: [{ label: 'Še enkrat', value: 'again' }, { label: 'Meni', value: 'menu', kind: 'primary' }],
   });
-  if (v === 'again') return playReplay(code);
+  if (v === 'again') return playReplay(code, o);
   history.replaceState(null, '', location.pathname + (hub.offline ? '?offline=1' : ''));
   showMenu();
 }
@@ -332,8 +400,15 @@ $('#btnMute').addEventListener('click', () => {
 });
 $('#btnPause').addEventListener('click', pauseMenu);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && ctrl && !ctrl.sim.over && !document.querySelector('.mg-modal-back')) pauseMenu();
+  // večigralsko: igra teče naprej tudi v ozadju (co-op host poganja simulacijo za oba)
+  if (document.hidden && ctrl && !cur?.mp && !ctrl.sim.over && !document.querySelector('.mg-modal-back')) pauseMenu();
 });
+/* predvajalnik: hitrost ×1/×2 in preskok na šefa */
+for (const b of document.querySelectorAll('#repCtl [data-speed]')) b.addEventListener('click', () => {
+  ctrl?.setSpeed?.(+b.dataset.speed);
+  document.querySelectorAll('#repCtl [data-speed]').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+$('#repBoss').addEventListener('click', () => ctrl?.skipToBoss?.());
 $('#btnQuit').addEventListener('click', async () => {
   if (!ctrl) return;
   ctrl.pause(); input?.setActive(false);
@@ -348,6 +423,8 @@ addEventListener('keydown', e => {
 
 /* ------------------------------------------------------------ zagon */
 if (DEBUG) renderDebug($('#debugCard'), o => playDebug(o));
+const mpEnv = { start, showMenu, showScreen, reach: () => get('reach', 1), xpFor, unlock, fmt, resultsHtml, rid };
+const joined = initMp(mpEnv, { autoJoin: !REPLAY && !DEMO });
 if (REPLAY) playReplay(REPLAY);
 else if (DEMO) playDemo();
-else showMenu();
+else if (!joined) showMenu();

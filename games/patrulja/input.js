@@ -16,7 +16,7 @@ const KEYS = {
  * @param {{ zone: HTMLElement, canvas: HTMLCanvasElement, loopBtn?: HTMLElement, sens?: number }} o
  *   zone: območje za vlečenje (polje in prostor pod njim)
  */
-export function createInput({ zone, canvas, loopBtn, sens = 1.2 }) {
+export function createInput({ zone, canvas, loopBtn, sens = 1.2, me = 0 }) {
   let keys = 0, latch = 0, active = true;
   let drag = null;            // { id, sx, sy, px, py } — začetek prsta in letala
   let target = null;          // cilj letala v pikslih polja
@@ -41,7 +41,8 @@ export function createInput({ zone, canvas, loopBtn, sens = 1.2 }) {
     e.preventDefault();
     touchMode = true;
     try { zone.setPointerCapture(e.pointerId); } catch { /* ignore */ }
-    drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, px: lastS ? lastS.p.x : W / 2, py: lastS ? lastS.p.y : 190 };
+    const lp = lastS?.ps?.[me];
+    drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, px: lp ? lp.x : W / 2, py: lp ? lp.y : 190 };
     target = { x: drag.px, y: drag.py };
   };
   const move = e => {
@@ -83,9 +84,10 @@ export function createInput({ zone, canvas, loopBtn, sens = 1.2 }) {
       if (touchMode) {
         if (drag) m |= IN.FIRE;   // samodejno streljanje, dokler prst vleče
         if (loopTouch) m |= IN.LOOP;
-        if (target && s && s.p) {
+        const p = s?.ps?.[me];
+        if (target && p) {
           target.x = Math.max(4, Math.min(W - 4, target.x));
-          const dx = target.x - s.p.x, dy = target.y - s.p.y;
+          const dx = target.x - p.x, dy = target.y - p.y;
           if (dx < -1) m |= IN.L; else if (dx > 1) m |= IN.R;
           if (dy < -1) m |= IN.U; else if (dy > 1) m |= IN.D;
         }

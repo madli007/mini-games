@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090a1a">
-<meta name="description" content="Letalska patrulja — navpični strelec v slogu domačih računalnikov iz 80. let: propelersko letalo nad otoki, formacije, salto in leteče trdnjave.">
+<meta name="description" content="Letalska patrulja — navpični strelec v slogu domačih računalnikov iz 80. let: 16 nivojev, salto, šefi, co-op za dva, dvoboj in Patruljna tekma do 10 igralcev v živo.">
 <title>Letalska patrulja · MINI GAMES</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%233a3a9a'/%3E%3Crect x='7' y='1' width='2' height='12' fill='%23f2f0e4'/%3E%3Crect x='1' y='5' width='14' height='2' fill='%237c78d8'/%3E%3Crect x='4' y='11' width='8' height='2' fill='%23d6d47c'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../../shared/ui.css">
@@ -26,7 +26,9 @@
       <div class="pt-modes">
         <div class="mg-card mg-stack pt-mode">
           <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Kampanja</h2><span class="mg-badge" id="campBest"></span></div>
-          <p class="mg-muted mg-small" style="margin:0">Osem nivojev zapored, 3 letala, brez nadaljevanja. Dodatno letalo pri 20.000 in nato vsakih 50.000 točk.</p>
+          <p class="mg-muted mg-small" style="margin:0">Šestnajst nivojev zapored (po 16. sledi <b>2. krog</b>: hitreje, gosteje, točke ×2), 3 letala, brez nadaljevanja. Dodatno letalo pri 20.000 in nato vsakih 50.000 točk.</p>
+          <div class="mg-small mg-muted" id="campFar"></div>
+          <div class="mg-small" id="campRep"></div>
           <button class="mg-btn mg-btn--cyan mg-btn--big mg-btn--block" id="btnCamp">Vzlet</button>
           <button class="mg-btn mg-btn--ghost mg-btn--block" id="btnCont">Nadaljuj od nivoja 1</button>
         </div>
@@ -43,6 +45,19 @@
           <label class="mg-check"><input type="checkbox" id="prInf"> <span>Neskončni salti</span></label>
           <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnPractice">Vadi</button>
         </div>
+      </div>
+
+      <div class="mg-card mg-stack pt-mpcard">
+        <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Skupaj v živo</h2><span class="mg-badge mg-badge--pink">2–10 igralcev</span></div>
+        <div class="pt-mpbtns">
+          <button class="mg-btn mg-btn--cyan mg-btn--block" id="btnCoop">🛩️🛩️ Co-op (2)<small>skupaj proti armadi</small></button>
+          <button class="mg-btn mg-btn--pink mg-btn--block" id="btnDuel">⚔️ Dvoboj (2)<small>isti nivo, več točk zmaga</small></button>
+          <button class="mg-btn mg-btn--green mg-btn--block" id="btnRace">🏁 Patruljna tekma (3–10)<small>lestvica v živo, TV pogled</small></button>
+        </div>
+        <form class="mg-row pt-join" id="joinForm">
+          <input class="mg-input mg-input--code" id="joinCode" maxlength="4" placeholder="KODA" aria-label="Koda sobe" autocomplete="off">
+          <button class="mg-btn" type="submit">Pridruži se</button>
+        </form>
       </div>
 
       <div class="mg-grid mg-grid--2">
@@ -67,6 +82,12 @@
       <div class="mg-card mg-stack mg-hidden" id="debugCard"></div>
     </section>
 
+    <!-- VEČIGRALSKO: lobby, čakanje, TV pogled -->
+    <section id="mp" class="pt-screen mg-hidden">
+      <div id="mpLobby"></div>
+      <div id="mpPlay" class="mg-hidden"></div>
+    </section>
+
     <!-- IGRA -->
     <section id="play" class="pt-screen pt-play mg-hidden">
       <div class="pt-top">
@@ -83,6 +104,12 @@
             <div class="pt-stage" id="stage"><canvas id="cv" width="160" height="224"></canvas></div>
           </div>
           <div class="pt-side"><canvas id="panel" class="pt-panel" width="64" height="224"></canvas></div>
+          <aside class="pt-mpside mg-hidden" id="mpSide" aria-live="polite"></aside>
+        </div>
+        <div class="pt-repctl mg-hidden" id="repCtl">
+          <button type="button" class="mg-btn mg-btn--small" data-speed="1" aria-pressed="true">×1</button>
+          <button type="button" class="mg-btn mg-btn--small" data-speed="2" aria-pressed="false">×2</button>
+          <button type="button" class="mg-btn mg-btn--small mg-btn--cyan" id="repBoss">⏭ Na šefa</button>
         </div>
         <div class="pt-touchbar">
           <span class="mg-small mg-muted pt-touchhint">Vleci kjerkoli — letalo sledi prstu · ogenj je samodejen</span>

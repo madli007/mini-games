@@ -2,11 +2,15 @@
    LETALSKA PATRULJA — posnetek vnosov (RLE po korakih) in predvajanje.
    Tek je določen s seedom, načinom, začetnim nivojem in zaporedjem mask (simStep).
    RLE: »<maska 2 hex><dolžina base36>« ločeno s piko, npr. "10k.12a.003c" (maska 0–3f: L R U D FIRE LOOP).
-   Posnetek: { v: 1, seed, mode, level, inf, inputs: '<rle>', score, frames } · koda za URL: base64url(JSON).
+   Posnetek: { v: 2, seed, mode, level, inf, inputs: '<rle>', score, frames } · koda za URL: base64url(JSON).
+   v: 2 od 2. dela (16 nivojev, seznam igralcev v sim) — posnetki v: 1 se ne predvajajo več enako, zato jih zavrnemo.
    ===================================================================== */
 import { simInit, simStep } from './sim.js';
 
 export const MAX_BYTES = 10000;
+export const VERSION = 2;
+/** Največja dolžina kode za objavo med ghoste (base64url JSON ≤ MAX_BYTES). */
+export const MAX_CODE = Math.ceil(MAX_BYTES * 4 / 3) + 8;
 const MAXRUN = 36 ** 3 - 1;
 
 export function recorder() {
@@ -53,8 +57,8 @@ export function simulate(rep, { maxFrames = 60 * 60 * 30 } = {}) {
 }
 
 export function validReplay(rep) {
-  return !!rep && rep.v === 1 && typeof rep.seed === 'string' && rep.seed.length <= 80 &&
-    ['campaign', 'continue', 'daily', 'practice'].includes(rep.mode) && Number.isInteger(rep.level) && rep.level >= 0 && rep.level <= 8 &&
+  return !!rep && rep.v === VERSION && typeof rep.seed === 'string' && rep.seed.length <= 80 &&
+    ['campaign', 'continue', 'daily', 'practice'].includes(rep.mode) && Number.isInteger(rep.level) && rep.level >= 0 && rep.level <= 16 &&
     typeof rep.inputs === 'string' && /^([0-3][0-9a-f][0-9a-z]+(\.[0-3][0-9a-f][0-9a-z]+)*)?$/.test(rep.inputs) &&
     JSON.stringify(rep).length <= MAX_BYTES;
 }

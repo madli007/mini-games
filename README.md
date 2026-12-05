@@ -23,7 +23,8 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   trial s strani: 20 prog, medalje, ghosti, dnevna proga, urejevalnik, proge skupnosti in proga tedna), **Pot v svetišče** (sedem
   preizkušenj v slogu C64: kopja, stopnice, most, reka, dvorišče, hodnik pasti in vrata mask; krogi, življenja, dnevni pohod,
   vadba, posnetki vnosov, SID zvok), **Letalska patrulja** (navpični strelec v slogu C64: formacije od vseh strani,
-  salto, nadgradnje iz označenih formacij, 8 nivojev s šefoma Velikan in Leteča trdnjava, dnevni nivo, vadba, posnetki vnosov) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
+  salto, nadgradnje iz označenih formacij, 16 nivojev s štirimi šefi in finalom, 2. krog, dnevni nivo, vadba, co-op za dva,
+  dvoboj in Patruljna tekma do 10 v živo, posnetki najboljših z lestvice, kozmetika letala v trgovini) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
   [`prompts/README.md`](prompts/README.md)).
 - Čisti HTML/CSS/JS z ES moduli. **Brez build koraka, brez npm odvisnosti.**
 - Backend: Supabase (anonimna prijava, RLS, realtime). Brez njega vse razen Kazina deluje v **offline načinu**.
@@ -141,7 +142,7 @@ games/bozicni-pinball/                    Božični pinball: miza v table/, uva�
 games/gneca/                              Gneča (sim, grid, level, daily, score, autopilot, upgrades, render/ · levels/*.json · README.md)
 games/kazino/                             Kazino (engine, machines, render, sounds · README.md), samo s povezavo
 games/svetisce/                           Pot v svetišče (run, trials/<id>.js + .draw.js, engine, bot, replay, audio · README.md)
-games/patrulja/                           Letalska patrulja (sim, paths, waves, levels/, daily, bosses/, bot, replay, draw · README.md)
+games/patrulja/                           Letalska patrulja (sim, levels/, bosses/, bot, replay, net/coop/mp — co-op in tekme v živo, skins · README.md)
 supabase/schema.sql                       shema huba (idempotentna)
 supabase/games/                           SQL posameznih iger (če ga potrebujejo; napredek iger je v skupni game_saves v schema.sql)
 tests/  tests.html                        testi brez build koraka (+ simulacija ekonomije)

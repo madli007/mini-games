@@ -48,10 +48,11 @@ export const SCROLL = 0.5;
 /** Točke po tipu sovražnika in bonusi. */
 export const SCORE = {
   osa: 100, srsen: 150, galeb: 300, cmrlj: 500, kragulj: 3000, topovnjaca: 400,
+  albatros: 600, mina: 50, reflektor: 500, oklepnica: 1500, balon: 200, ploscad: 1000, jastreb: 400,
   formation: 500,       // sestrel cele formacije
   badgePts: 5000,       // značka »bonus točke«
   part: 1000,           // uničen del šefa
-  velikan: 10000, trdnjava: 20000,
+  velikan: 10000, trdnjava: 20000, orel: 15000, finale: 50000,
   noHit: 5000,          // nivo brez zadetka
   pct: [[100, 10000], [90, 6000], [75, 3000], [50, 1000]],   // stopničasto
 };
@@ -61,7 +62,27 @@ export const BOSS = {
   velikan: { limit: 75, engine: 24, cockpit: 50 },
   trdnjava: { limit: 100, tower: 16, hangar: 50, core: 70 },
   kragulj: { limit: 25, hp: 20 },
+  orel: { limit: 85, engine: 18, hull: 40, air: 330, water: 260, move: 60 },
+  finale: { limit: 150, tower: 14, hangar: 28, cannon: 60, core: 90 },
 };
+
+/** 2. krog (in naprej): hitrejši sovražni izstrelki, gostejši valovi (z zgornjo mejo), točke ×2. */
+export const ROUND = { bullet: 0.18, bulletMax: 1.45, dens: 0.18, densMax: 1.4, scoreMul: 2 };
+export const roundBullet = r => Math.min(ROUND.bulletMax, 1 + ROUND.bullet * (Math.max(1, r) - 1));
+export const roundDens = r => Math.min(ROUND.densMax, 1 + ROUND.dens * (Math.max(1, r) - 1));
+export const roundScore = r => (r > 1 ? ROUND.scoreMul : 1);
+
+/** Co-op: gost ima rahlo manjši hitbox (host preverja zadetke po svojem stanju); razmik letal ob prihodu. */
+export const COOP = { guestHit: 0.8, spread: 24 };
+
+/** Ovire 2. dela: veter in strele (13), reflektorji (10), mine (9). */
+export const HAZ = {
+  windMax: 0.32,                     // px/sličico zanašanja
+  boltWarn: 54, boltStrike: 12, boltEvery: [150, 250], boltR: 5,
+  beamLen: 120, beamHalf: 0.17, beamSpot: 30, beamCd: 200,
+};
+/** Zaključna sekvenca po finalu (sličice; preskok po `skip`). */
+export const ENDING = { frames: 1500, skip: 120 };
 export const DAILY = { length: 90, hpMul: 0.75, diff: 5 };
 
 /** Trajanje faz (sličice). */

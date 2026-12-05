@@ -13,13 +13,18 @@ import * as B from '../games/patrulja/balance.js';
 import * as SC from '../games/patrulja/score.js';
 import * as RP from '../games/patrulja/replay.js';
 import * as CL from '../games/patrulja/cloud.js';
+import * as N from '../games/patrulja/net.js';
+import { setAway } from '../games/patrulja/sim.js';
+import { skinOf, skinsFor } from '../games/patrulja/skins.js';
+import * as K from '../shared/cosmetics.js';
+import { C as PAL } from '../shared/retro/palette.js';
 
 const run = (opts, botOpts, max) => botRun(simInit, simStep, opts, botOpts, max);
 const dailySeeds = n => Array.from({ length: n }, (_, i) => { const d = new Date(Date.UTC(2026, 0, 1) + i * 864e5); return d.toISOString().slice(0, 10); });
 /** Stanje »tik pred igro« (preskok uvoda) za ciljane teste. */
 function playing(o = {}) { const s = simInit({ seed: 't', mode: 'practice', level: 1, ...o }); simSkipTo(s, 0); s.events.length = 0; return s; }
 /** Postavi sovražni izstrelek na igralca. */
-function bulletOn(s) { const b = s.eb.find(x => !x.on); b.on = true; b.x = s.p.x; b.y = s.p.y; b.vx = 0; b.vy = 0; return b; }
+function bulletOn(s) { const b = s.eb.find(x => !x.on); b.on = true; b.x = s.ps[0].x; b.y = s.ps[0].y; b.vx = 0; b.vy = 0; return b; }
 
 /**
  * @param {(name:string, fn:Function)=>void} test
@@ -28,9 +33,9 @@ function bulletOn(s) { const b = s.eb.find(x => !x.on); b.on = true; b.x = s.p.x
 export function patruljaTests(test, { eq, ok }) {
   const seeds = ctx => ctx?.patruljaSeeds || 30;
 
-  test('patrulja: 8 nivojev, veljavne časovnice, 60–120 s, označene formacije', () => {
-    eq(LEVELS.map(L => L.n), [1, 2, 3, 4, 5, 6, 7, 8]);
-    eq(LEVELS.filter(L => L.boss).map(L => [L.n, L.boss]), [[4, 'velikan'], [8, 'trdnjava']]);
+  test('patrulja: 16 nivojev, veljavne časovnice, 60–120 s, označene formacije', () => {
+    eq(LEVELS.map(L => L.n), Array.from({ length: 16 }, (_, i) => i + 1));
+    eq(LEVELS.filter(L => L.boss).map(L => [L.n, L.boss]), [[4, 'velikan'], [8, 'trdnjava'], [12, 'orel'], [16, 'finale']]);
     for (const L of LEVELS) {
       ok(L.length >= 60 && L.length <= 120, `nivo ${L.n}: dolžina ${L.length}`);
       ok(L.waves.every(validEntry), `nivo ${L.n}: neveljaven val`);
@@ -105,24 +110,24 @@ export function patruljaTests(test, { eq, ok }) {
 
   test('patrulja: salto — nedotakljivost točno v oknu, števec, bonus ob pristanku', () => {
     const s = playing();
-    eq(s.loops, B.LOOP.perLevel);
+    eq(s.ps[0].loops, B.LOOP.perLevel);
     simStep(s, IN.LOOP);
     ok(s.events.some(e => e.t === 'loop'));
-    eq(s.loops, B.LOOP.perLevel - 1);
-    eq(s.p.loop, B.LOOP.frames);
+    eq(s.ps[0].loops, B.LOOP.perLevel - 1);
+    eq(s.ps[0].loop, B.LOOP.frames);
     // držanje tipke ne sproži novega salta
-    for (let i = 0; i < B.LOOP.frames - 2; i++) { bulletOn(s); simStep(s, IN.LOOP); ok(s.p.alive, 'zadet med saltom (sličica ' + i + ')'); }
-    eq(s.loops, B.LOOP.perLevel - 1, 'samo en salto');
+    for (let i = 0; i < B.LOOP.frames - 2; i++) { bulletOn(s); simStep(s, IN.LOOP); ok(s.ps[0].alive, 'zadet med saltom (sličica ' + i + ')'); }
+    eq(s.ps[0].loops, B.LOOP.perLevel - 1, 'samo en salto');
     // med saltom ni strela
     ok(!s.shots.some(b => b.on), 'strel med saltom');
     for (const b of s.eb) b.on = false;
     simStep(s, 0); simStep(s, 0);
-    eq(s.p.loop, 0); ok(s.p.alive); ok(s.p.loopCd > 0, 'zamik po saltu');
+    eq(s.ps[0].loop, 0); ok(s.ps[0].alive); ok(s.ps[0].loopCd > 0, 'zamik po saltu');
     bulletOn(s); simStep(s, 0);
-    ok(!s.p.alive && s.events.some(e => e.t === 'hit'), 'po saltu je ranljiv');
+    ok(!s.ps[0].alive && s.events.some(e => e.t === 'hit'), 'po saltu je ranljiv');
     // brez saltov ni salta; neskončni salti
-    const t = playing(); t.loops = 0; simStep(t, IN.LOOP); eq(t.p.loop, 0);
-    const u = playing({ infLoops: true }); u.loops = 0; simStep(u, IN.LOOP); ok(u.p.loop > 0);
+    const t = playing(); t.ps[0].loops = 0; simStep(t, IN.LOOP); eq(t.ps[0].loop, 0);
+    const u = playing({ infLoops: true }); u.ps[0].loops = 0; simStep(u, IN.LOOP); ok(u.ps[0].loop > 0);
     // bonus
     eq(SC.landingBonus({ kills: 10, total: 10, loopsLeft: 2, hits: 1 }).loopPts, 2000);
   });
@@ -143,18 +148,18 @@ export function patruljaTests(test, { eq, ok }) {
     ok(drops.length >= 1, 'nobena značka');
     eq(drops, L.badges.slice(0, drops.length).concat(Array(Math.max(0, drops.length - L.badges.length)).fill('pts')).slice(0, drops.length));
     // zadetek → izguba stopnje
-    const t = playing(); Object.assign(t.p, { dbl: true, fan: true });
+    const t = playing(); Object.assign(t.ps[0], { dbl: true, fan: true });
     bulletOn(t); simStep(t, 0);
-    ok(!t.p.fan && t.p.dbl, 'izgubi pahljačo');
+    ok(!t.ps[0].fan && t.ps[0].dbl, 'izgubi pahljačo');
     // spremljevalca prestrežeta po en zadetek
-    const u = playing(); Object.assign(u.p, { wingL: true, wingR: true });
-    const b1 = u.eb.find(x => !x.on); Object.assign(b1, { on: true, x: u.p.x - 14, y: u.p.y + 2, vx: 0, vy: 0 });
+    const u = playing(); Object.assign(u.ps[0], { wingL: true, wingR: true });
+    const b1 = u.eb.find(x => !x.on); Object.assign(b1, { on: true, x: u.ps[0].x - 14, y: u.ps[0].y + 2, vx: 0, vy: 0 });
     simStep(u, 0);
-    ok(!u.p.wingL && u.p.wingR && u.p.alive && u.lives === B.LIVES.start, 'levi prestreže');
-    const b2 = u.eb.find(x => !x.on); Object.assign(b2, { on: true, x: u.p.x + 14, y: u.p.y + 2, vx: 0, vy: 0 });
+    ok(!u.ps[0].wingL && u.ps[0].wingR && u.ps[0].alive && u.ps[0].lives === B.LIVES.start, 'levi prestreže');
+    const b2 = u.eb.find(x => !x.on); Object.assign(b2, { on: true, x: u.ps[0].x + 14, y: u.ps[0].y + 2, vx: 0, vy: 0 });
     simStep(u, 0);
-    ok(!u.p.wingR && u.p.alive, 'desni prestreže');
-    const b3 = u.eb.find(x => !x.on); Object.assign(b3, { on: true, x: u.p.x + 14, y: u.p.y + 2, vx: 0, vy: 0 });
+    ok(!u.ps[0].wingR && u.ps[0].alive, 'desni prestreže');
+    const b3 = u.eb.find(x => !x.on); Object.assign(b3, { on: true, x: u.ps[0].x + 14, y: u.ps[0].y + 2, vx: 0, vy: 0 });
     simStep(u, 0);
     ok(b3.on || !u.events.some(e => e.t === 'escort'), 'brez spremljevalca ni prestrezanja');
   });
@@ -169,26 +174,26 @@ export function patruljaTests(test, { eq, ok }) {
     eq([0, 19999, 20000, 69999, 70000].map(SC.nextLifeAt), [20000, 20000, 70000, 70000, 120000]);
     eq(SC.livesBetween(19000, 71000), 2);
     const s = playing();
-    s.score = 19900; simStep(s, 0);
-    const lives = s.lives;
+    s.score = 19900; s.ps[0].score = 19900; simStep(s, 0);
+    const lives = s.ps[0].lives;
     const e = s.en[0]; Object.assign(e, { on: true, type: 'cmrlj', hp: 1, x: 80, y: 60, mode: 'ship', grp: -1, counts: false, vx: 0, vy: 0, fireT: 999 });
     s.shots[0].on = true; Object.assign(s.shots[0], { x: 80, y: 66, vx: 0, vy: -5, lead: true });
     simStep(s, 0);
-    eq(s.score, 19900 + B.SCORE.cmrlj); eq(s.lives, lives + 1, 'dodatno življenje pri 20.000');
+    eq(s.score, 19900 + B.SCORE.cmrlj); eq(s.ps[0].lives, lives + 1, 'dodatno življenje pri 20.000');
     // konec igre: zadnje življenje
-    const t = playing(); t.lives = 1;
+    const t = playing(); t.ps[0].lives = 1;
     bulletOn(t); simStep(t, 0);
-    eq(t.phase, 'dead');
+    ok(!t.ps[0].alive, 'sestreljen');
     for (let i = 0; i < B.PLAYER.respawn + 2; i++) simStep(t, 0);
     ok(t.over && !t.won, 'konec igre');
     // ponovni prihod z nedotakljivostjo
     const u = playing();
     bulletOn(u); simStep(u, 0);
     for (let i = 0; i < B.PLAYER.respawn + 1; i++) simStep(u, 0);
-    ok(u.p.alive && u.p.inv > 0 && u.lives === B.LIVES.start - 1);
+    ok(u.ps[0].alive && u.ps[0].inv > 0 && u.ps[0].lives === B.LIVES.start - 1);
   });
 
-  test('patrulja: poštenost — razdalja ob prihodu, opozorila, gostota strelov (8 nivojev + dnevni)', ctx => {
+  test('patrulja: poštenost — razdalja ob prihodu, opozorila, gostota strelov (16 nivojev + dnevni)', ctx => {
     const N = seeds(ctx);
     const check = (o, label) => {
       const s = simInit({ ...o, god: true }), bot = makeBot();
@@ -234,11 +239,11 @@ export function patruljaTests(test, { eq, ok }) {
       ok(BOSSES[id].totalHp(Bs) / dps < B.BOSS[id].limit / 2, `${id}: ${BOSSES[id].totalHp(Bs)} HP / ${dps} DPS`);
     }
     // šef tudi samo z osnovnim strelom (brez značk), takoj na šefa
-    for (const n of [4, 8]) {
+    for (const n of [4, 8, 12, 16]) {
       const s = simInit({ seed: 'osn', mode: 'practice', level: n, god: true }); simSkipTo(s, 999);
       const bot = makeBot({ badges: false });
       let f = 0;
-      while (!s.over && f < 60 * 140) { simStep(s, bot(s)); f++; ok(!s.p.dbl, 'brez nadgradenj'); }
+      while (!s.over && f < 60 * 180) { simStep(s, bot(s)); f++; ok(!s.ps[0].dbl, 'brez nadgradenj'); }
       ok(summary(s).log[0].bossKilled, `nivo ${n}: šef ni premagan z osnovnim strelom`);
     }
     // šef odleti, če poteče čas (brez bonusa, nivo je končan)
@@ -262,7 +267,7 @@ export function patruljaTests(test, { eq, ok }) {
     eq(RP.decodeRle(RP.encodeRle([0, 0, 16, 16, 16, 63, 1])), [0, 0, 16, 16, 16, 63, 1]);
     const day = '2026-12-05';
     const { s, inputs } = run({ seed: day, mode: 'daily' });
-    const rep = { v: 1, seed: day, mode: 'daily', level: 0, inf: false, inputs: RP.encodeRle(inputs), score: s.score, frames: s.frame };
+    const rep = { v: RP.VERSION, seed: day, mode: 'daily', level: 0, inf: false, inputs: RP.encodeRle(inputs), score: s.score, frames: s.frame };
     ok(RP.validReplay(rep), 'veljaven');
     ok(JSON.stringify(rep).length < RP.MAX_BYTES, 'velikost ' + JSON.stringify(rep).length);
     const t = RP.simulate(rep);
@@ -276,14 +281,167 @@ export function patruljaTests(test, { eq, ok }) {
   });
 
   test('patrulja: napredek online — preverjanje in združevanje', () => {
-    eq(CL.checkReach(5), 5); eq(CL.checkReach(0), undefined); eq(CL.checkReach(99), 8);
-    eq(CL.checkLevels({ 1: { s: 100, p: 90 }, 9: { s: 1 }, x: 2 }), { 1: { s: 100, p: 90 } });
+    eq(CL.checkReach(5), 5); eq(CL.checkReach(0), undefined); eq(CL.checkReach(99), 16);
+    eq(CL.checkLevels({ 1: { s: 100, p: 90 }, 9: { s: 1 }, 17: { s: 1 }, x: 2 }), { 1: { s: 100, p: 90 }, 9: { s: 1, p: 0 } });
     eq(CL.mergeLevels({ 1: { s: 100, p: 50 } }, { 1: { s: 50, p: 90 }, 2: { s: 1, p: 1 } }), { 1: { s: 100, p: 90 }, 2: { s: 1, p: 1 } });
     eq(CL.checkBosses(['velikan', 'x', 'velikan']), ['velikan']);
     eq(CL.checkDaily({ day: '2026-12-05', done: 1, score: 5, pct: 300 }), { day: '2026-12-05', done: true, score: 5, pct: 100 });
     eq(CL.mergeDaily({ day: '2026-12-05', done: false, score: 0 }, { day: '2026-12-05', done: true, score: 10 }).done, true);
     eq(CL.checkReplay({ day: '2026-12-05', score: 1, rep: { v: 2 } }), undefined);
-    eq(CL.RULES.map(r => r.name), ['reach', 'best', 'levels', 'bosses', 'stats', 'daily', 'replay']);
+    eq(CL.RULES.map(r => r.name), ['reach', 'best', 'levels', 'bosses', 'stats', 'daily', 'replay', 'far', 'camprep']);
+    eq(CL.checkLevels({ 16: { s: 1, p: 2 }, 17: { s: 1 } }), { 16: { s: 1, p: 2 } });
+    eq(CL.checkBosses(['orel', 'finale', 'nekaj']), ['orel', 'finale']);
+    eq(CL.mergeFar({ round: 1, level: 16 }, { round: 2, level: 1 }), { round: 2, level: 1 });
+    eq(CL.checkFar({ round: 0, level: 3 }), undefined);
     eq(SC.xpFor({ levels: 2, bosses: 1, daily: true }), 10 + 20 + 40 + 30);
+  });
+
+  /* ------------------------------------------------------------ 2. del: nivoji 9–16, 2. krog, co-op, mreža, kozmetika */
+  test('patrulja 2: nivoji 9–16 in 2. krog — determinizem in poštenost (opozorila pred strelami)', ctx => {
+    const n = Math.min(12, seeds(ctx));
+    for (const level of [9, 10, 11, 12, 13, 14, 15, 16]) {
+      for (const round of [1, 2]) {
+        const a = run({ seed: 'd' + level, mode: 'practice', level, round, god: true }, {}, 60 * 200);
+        const b = run({ seed: 'd' + level, mode: 'practice', level, round, god: true }, {}, 60 * 200);
+        eq(stateHash(a.s), stateHash(b.s), `nivo ${level} krog ${round}`);
+      }
+    }
+    // strele: vsaka ima opozorilo vsaj HAZ.boltWarn sličic prej na istem mestu
+    for (let i = 0; i < n; i++) {
+      const s = simInit({ seed: 'bolt' + i, mode: 'practice', level: 13, god: true });
+      const bot = makeBot();
+      const warn = new Map();
+      for (let f = 0; f < 60 * 120 && !s.over; f++) {
+        simStep(s, bot(s));
+        for (const ev of s.events) {
+          if (ev.t === 'boltWarn') warn.set(ev.x, s.frame);
+          if (ev.t === 'bolt') ok(warn.has(ev.x) && s.frame - warn.get(ev.x) >= B.HAZ.boltWarn - 1, 'strela brez opozorila');
+        }
+      }
+    }
+    // 2. krog: hitrejši izstrelki in gostejši valovi z zgornjo mejo, točke ×2
+    ok(B.roundBullet(2) > 1 && B.roundBullet(50) <= B.ROUND.bulletMax, 'faktor izstrelkov');
+    ok(B.roundDens(2) > 1 && B.roundDens(50) <= B.ROUND.densMax, 'faktor gostote');
+    eq(B.roundScore(2), 2);
+  });
+
+  test('patrulja 2: bot z nesmrtnostjo premaga Morskega orla in finale z osnovnim strelom; zaključna sekvenca → 2. krog', () => {
+    for (const level of [12, 16]) {
+      const r = run({ seed: 'boss' + level, mode: 'practice', level, god: true }, { badges: false }, 60 * 240);
+      const sum = summary(r.s);
+      ok(sum.bosses.includes(level === 12 ? 'orel' : 'finale'), 'šef ni premagan: ' + level);
+    }
+    // kampanja od 16. nivoja: po finalu zaključna sekvenca in nato 2. krog od 1. nivoja
+    const s = simInit({ seed: 'konec', mode: 'continue', level: 16, god: true });
+    const bot = makeBot();
+    let ending = false;
+    for (let f = 0; f < 60 * 400 && !(s.round === 2 && s.phase === 'play'); f++) { simStep(s, bot(s)); if (s.phase === 'ending') ending = true; }
+    ok(ending, 'ni zaključne sekvence');
+    eq([s.round, levelDef(s).n], [2, 1]);
+    ok(summary(s).finale, 'finale ni zabeležen');
+  });
+
+  test('patrulja 2: co-op sim — determinizem, ločena življenja in salti, rešitev, nadgradnje pobiralcu', () => {
+    const mk = () => simInit({ seed: 'coop', mode: 'continue', level: 2, players: 2, hitMul: [1, B.COOP.guestHit] });
+    const a = mk(), b = mk();
+    const b0 = makeBot({ me: 0 }), b1 = makeBot({ me: 1 }), c0 = makeBot({ me: 0 }), c1 = makeBot({ me: 1 });
+    for (let f = 0; f < 60 * 60; f++) { simStep(a, [b0(a), b1(a)]); simStep(b, [c0(b), c1(b)]); }
+    eq(stateHash(a), stateHash(b));
+    eq(a.ps.length, 2);
+    // ločena življenja in salti
+    const s = playing({ players: 2 });
+    const l0 = s.ps[0].lives, k1 = s.ps[1].loops;
+    s.ps[1].lives = 1; s.ps[1].inv = 0; s.ps[0].inv = 99;
+    const bl = s.eb.find(x => !x.on); Object.assign(bl, { on: true, x: s.ps[1].x, y: s.ps[1].y, vx: 0, vy: 0 });
+    simStep(s, [0, IN.LOOP]);
+    eq(s.ps[0].lives, l0, 'življenja igralca 0 nespremenjena');
+    ok(s.ps[1].loops === k1 - 1 || !s.ps[1].alive, 'salto porabi le igralec 1');
+    // izpad → značka rešitve → pobere igralec 0 → igralec 1 se vrne
+    const t = playing({ players: 2 });
+    t.ps[1].alive = false; t.ps[1].out = true; t.ps[1].lives = 0;
+    Object.assign(t.rescue, { on: true, x: t.ps[0].x, y: t.ps[0].y });
+    simStep(t, [0, 0]);
+    ok(t.events.some(e => e.t === 'rescue' && e.by === 0 && e.who === 1), 'ni dogodka rešitve');
+    ok(t.ps[1].alive && t.ps[1].lives === 1, 'igralec 1 ni vrnjen');
+    eq(summary(t).rescuedBy, [1, 0]);
+    // nadgradnja gre tistemu, ki pobere značko
+    const u = playing({ players: 2 });
+    Object.assign(u.badge, { on: true, x: u.ps[1].x, y: u.ps[1].y, kind: 'dbl' });
+    u.ps[0].x = 20;
+    simStep(u, [0, 0]);
+    ok(u.ps[1].dbl && !u.ps[0].dbl, 'nadgradnja ni šla pobiralcu');
+    // odsoten igralec (odšel iz sobe) ne igra, ob vrnitvi se vrne
+    setAway(u, 1, true); ok(u.ps[1].away && !u.ps[1].alive);
+    setAway(u, 1, false); ok(!u.ps[1].away);
+  });
+
+  test('patrulja 2: posnetek stanja — pack → unpack → enak hash in enako nadaljevanje; velikosti sporočil', () => {
+    const s = simInit({ seed: 'net', mode: 'campaign', level: 3, players: 2, hitMul: [1, 0.8] });
+    const b0 = makeBot({ me: 0 }), b1 = makeBot({ me: 1 });
+    let maxSnap = 0, maxFull = 0;
+    for (let f = 0; f < 60 * 90 && !s.over; f++) {
+      simStep(s, [b0(s), b1(s)]);
+      if (f % N.SNAP_EVERY === 0) maxSnap = Math.max(maxSnap, N.sizeOf(N.snapOf(s, 0)));
+      if (f % N.FULL_EVERY === 0) maxFull = Math.max(maxFull, N.sizeOf(N.packState(s)));
+    }
+    ok(maxSnap < 4000, 'posnetek prevelik: ' + maxSnap);
+    ok(maxFull < 30000, 'celotno stanje preveliko: ' + maxFull);
+    const t = N.unpackState(JSON.parse(JSON.stringify(N.packState(s))));
+    eq(stateHash(t), stateHash(s));
+    const c0 = makeBot({ me: 0 }), c1 = makeBot({ me: 1 });
+    const ins = [];
+    for (let f = 0; f < 1800; f++) { const m = [c0(s), c1(s)]; ins.push(m); simStep(s, m); }
+    for (const m of ins) simStep(t, m);
+    eq(stateHash(t), stateHash(s), 'nadaljevanje po prenosu hosta');
+    // pogled gosta iz dveh posnetkov
+    const v = N.unpackState(N.packState(s));
+    const a = N.snapOf(s); simStep(s, [0, 0]); const b = N.snapOf(s);
+    N.applySnap(v, a, b, 0.5);
+    eq(v.frame, s.frame);
+  });
+
+  test('patrulja 2: vnosi gosta — paketi s seq, vrsta na hostu (vrstni red, dvojniki, salto se ne izgubi)', () => {
+    const sent = [];
+    const bt = N.inputBatcher(p => sent.push(p), 3);
+    for (const m of [1, 2, 4, 8, 32, 16, 1]) bt.push(m);
+    bt.flush();
+    eq(sent.map(p => p.s), [1, 4, 7]);
+    const q = new N.InputQueue();
+    q.push(sent[1]); q.push(sent[0]); q.push(sent[0]);   // narobe vrstni red + dvojnik
+    eq([q.next(), q.next(), q.next(), q.next(), q.next(), q.next()], [1, 2, 4, 8, 32, 16]);
+    eq(q.ack, 6);
+    q.push(sent[2]);
+    eq(q.next(), 1);
+    eq(q.next(), 1, 'brez novih: drži zadnjo masko');
+    // zamuda: preveč čakajočih → združi, salto (32) ostane
+    const q2 = new N.InputQueue();
+    q2.push({ s: 1, m: [32, 0, 0, 0, 0, 0, 0, 0, 0, 0] });
+    ok(q2.next() & 32, 'salto se je izgubil');
+  });
+
+  test('patrulja 2: ghost — posnetek dnevnega teka gre skozi kodo, velikost pod mejo SQL (14.000)', () => {
+    const r = run({ seed: '2026-12-05', mode: 'daily' }, {}, 60 * 200);
+    const rep = { v: RP.VERSION, seed: '2026-12-05', mode: 'daily', level: 0, inf: false, inputs: r.rle ?? RP.encodeRle(r.inputs || []), score: r.s.score, frames: r.s.frame };
+    ok(RP.validReplay(rep), 'neveljaven posnetek');
+    const code = RP.toCode(rep);
+    ok(code.length <= RP.MAX_CODE && RP.MAX_CODE <= 14000, 'koda ' + code.length);
+    ok(/^[A-Za-z0-9_-]+$/.test(code), 'ni base64url');
+    eq(RP.fromCode(code), rep);
+    eq(r.s.score % 50, 0, 'točke so večkratnik 50 (SQL preverja)');
+  });
+
+  test('patrulja 2: kozmetika — predmeti z veljavnim slotom, vsaj 6 letal (1 brezplačno), barve iz palete', () => {
+    const G = K.GAME_ITEMS.filter(i => i.game === 'patrulja');
+    ok(G.every(i => K.GAME_SLOTS.patrulja.includes(i.slot)), 'neveljaven slot');
+    const planes = G.filter(i => i.slot === 'plane');
+    ok(planes.length >= 6 && planes.filter(i => i.unlock?.free).length === 1, 'letala');
+    ok(G.every(i => i.value && (i.value.swatch || i.value.icon)), 'manjka swatch/icon');
+    for (const p of planes) for (const c of Object.values(p.value.plane || {})) ok(c in PAL, p.id + ': barva ' + c + ' ni v paleti');
+    ok(G.some(i => i.unlock?.achievement === 'patrulja:finale'), 'zlata Lastovka za finale');
+    // drugo letalo v co-opu: enaka oprema → drugačna shema
+    const eqp = { games: { patrulja: { plane: planes[1].id } } };
+    const [x, y] = skinsFor([eqp, eqp]);
+    ok(x.key !== y.key && x.map !== y.map, 'drugo letalo enako');
+    eq(skinOf(null).trail, 'brez');
   });
 }

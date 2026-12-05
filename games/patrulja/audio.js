@@ -75,12 +75,19 @@ export function onEvent(ev) {
     case 'part': sfx('big'); break;
     case 'bossDown': sfx('big'); break;
     case 'hit': sfx('die'); break;
-    case 'respawn': playSong('march'); break;
+    case 'respawn': playSong(ev.boss ? 'boss' : 'march'); break;
     case 'loop': case 'badge': case 'badgeDrop': case 'warn': case 'escort': case 'life': case 'formation': sfx(ev.t); break;
     case 'go': sfx('go'); playSong('march'); break;
     case 'boss': sfx('alarm'); playSong('boss'); break;
     case 'bossEnd': stopSong(); break;
     case 'landing': stopSong(); playSong('landing'); break;
     case 'over': stopSong(); playSong(ev.won ? 'landing' : 'over'); break;
+    // 2. del
+    case 'rescue': case 'round': sfx('life'); break;
+    case 'rescueDrop': sfx('badgeDrop'); break;
+    case 'boltWarn': sfx('warn'); break;
+    case 'bolt': sfx('big'); break;
+    case 'spotted': sfx('alarm'); break;
+    case 'ending': stopSong(); playSong('landing'); break;
   }
 }

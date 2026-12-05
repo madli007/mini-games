@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Letalska patrulja — 8 novih nivojev, co-op, dvoboj, tekma v živo, trgovina (2. del)
 
-> **Stanje:** ⬜ čaka — predpogoj 58 ✅
+> **Stanje:** ✅ izvedeno 5. 12. 2026 (commit `HASH59`)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/59-patrulja-coop.md in ga v celoti izvedi.«**

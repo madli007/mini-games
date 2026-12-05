@@ -2423,7 +2423,7 @@ konec igre po 3 napakah z rezultati in XP, dnevni pohod (prvi poskus, drugi kot 
 
 # Letalska patrulja (games/patrulja/)
 
-Prompt: `prompts/58-patrulja.md`. Stanje: **1. del končan** (5. 12. 2026, commit `aa3c06c`). Nadaljevanje: prompt 59 (nivoji 9–16, co-op, dvoboj, tekma).
+Prompt: `prompts/58-patrulja.md`. Stanje: **1. del končan** (5. 12. 2026, commit `aa3c06c`). 2. del (prompt 59) spodaj.
 
 ## Načrt
 
@@ -2477,3 +2477,68 @@ Konzola brez napak v igri, na dashboardu in v Poti v svetišče (tek z zvokom po
 - Zvok na sluh (WebAudio teče brez napak).
 - Supabase način (lestvice dnevni/kampanja/nivoji, `game_saves`, naloge) z dvema pravima profiloma.
 - Pristanek in seštevanje na telefonu po spremembi besedila (namizje preverjeno).
+
+# Letalska patrulja — 2. del (co-op, dvoboj, tekma, nivoji 9–16)
+
+Prompt: `prompts/59-patrulja-coop.md`. Stanje: **končano** (5. 12. 2026). Supabase: shop_items še nima predmetov `patrulja-*` (preverjeno), zato je treba pognati schema.sql.
+
+## Načrt
+
+- [x] Nivoji 9–16 (Ledeno morje, Nočna patrulja, Kanjon otokov, Konvoj, Viharni pas, Zračna luka, Nad oblaki, finale), 7 novih
+      sovražnikov (albatros, mina, reflektor, oklepnica, balon, ploščad, jastreb), nevarnosti (stene, veter, strele z opozorilom)
+- [x] Šef **Morski orel** (12.) in **finale** v 3 fazah (16.), zaključna sekvenca s statistiko, **2. krog** (`ROUND` v `balance.js`)
+- [x] Lestvici `kampanja` (16 nivojev) in nova `najdlje` (krog + nivo); dnevni generator od 7. 12. 2026 z novimi valovi in Orlom
+- [x] `sim.js` s seznamom letal (`s.ps`), ločena življenja/salti/točke, značka rešitve, odsotni igralec (`setAway`), `stateHash`
+- [x] Co-op host-authoritative (`net.js`: posnetki 15 Hz, celotno stanje 2 Hz, paketni vnosi, `InputQueue`, `Predictor`;
+      `coop.js`: host kljuke in gostova zanka; `mp.js`: lobby, prevzem, ponovna povezava, premor za oba)
+- [x] Dvoboj (isti seed, rezultat 3 Hz, radar) in Patruljna tekma 3–10 (lestvica v živo, TV pogled `?tv=1`)
+- [x] Ghosti: `supabase/games/patrulja.sql` (pognano kot migracija `patrulja_ghosts`), dnevni in kampanja, predvajanje z lestvice
+      (×1/×2, »Na šefa«)
+- [x] Kozmetika: `GAME_SLOTS.patrulja` (7 letal, 5 sledi, 5 saltov; 3 z dosežkom), `skins.js`, `node tools/shop-sql.mjs --write`
+- [x] 6 dosežkov, XP finale/zmaga, dogodki `patrulja:coop|duel-win|race-win|finale`, 2 novi nalogi, `games.json` 1–10 `realtime`
+- [x] Testi: 7 novih v `tests/patrulja.js` (Node 400/400, `tests.html` 400/400)
+
+## Dnevnik
+
+- **Co-op: posnetek stanja namesto lockstepa.** `snapOf` je ~450 B (največ ~1 kB) pri 15 Hz, celotno stanje (`packState`: bazeni brez
+  neaktivnih elementov) ≤ ~7,5 kB pri 2 Hz — dovolj majhno, zato lockstep ni bil potreben. `stateHash` ignorira neaktivne elemente
+  bazenov, da je hash po razpakiranju enak.
+- **Zavihek v ozadju:** v vgrajenem brskalniku neaktiven zavihek ne poganja `requestAnimationFrame`, `document.hidden` pa ostane
+  `false` → host je zamrznil. Engine (v večigralskem načinu) in gostova zanka imata zdaj varovalo: če rAF ne pride v 200 ms, korak
+  sproži časovnik in zanka dohiti zamujeno.
+- **Posnetki v:1** iz 1. dela se zavrnejo (16 nivojev in seznam letal spremenita potek), `replay.js VERSION = 2`.
+- **Dnevni nivo**: nove vsebine (teme, vali, Orel) šele od 7. 12. 2026 (`V2_FROM`), da današnja lestvica ostane poštena.
+- Nivoji 9, 10, 11 in 14 so bili prelahki (bot brez izogibanja < 3 zadetke) — dodani vali.
+- »Na šefa« v predvajalniku se ustavi tudi pri Kragulju (dnevni nivo brez pravega šefa).
+- Plošča v co-opu: življenja soigralca so bila odrezana na desnem robu → pod ikonami (`P1 3`).
+
+## Preverjeno v brskalniku (`?offline=1`)
+
+- `?debug=1`: Morski orel (»Na šefa«), finale, zaključna sekvenca s statistiko, 2. krog (krog 2, nivo 1).
+- **Co-op** v 2 zavihkih: ustvari sobo, pridružitev s kodo in prek `?room=`, gostovi vnosi pridejo do hosta, pogled gosta,
+  rešitev (značka R → soigralec se vrne), osvežitev gosta sredi igre (vrne se v svoje letalo), odhod hosta sredi nivoja
+  (gost prevzame in igra teče naprej), rezultati pri obeh, »Nazaj v lobby«.
+- **Dvoboj** do konca (rezultati, zmagovalec +30 XP), radar in lestvica ob strani med igro.
+- **Patruljna tekma** s 3 igralci + host `?tv=1` (velika lestvica, »Vodi: …«), rezultati pri vseh.
+- Ghost: dnevni tek (bot) objavljen prek `hub.saveGhost`, klik na vrstico lestvice → predvajanje z videzom igralca, ×2,
+  »ujema se ✓«.
+- Kozmetika: predmeti v trgovini (zavihek »Za igre«), nakup in opremljanje (Otoška zelena, Iskre), videz in sled v igri.
+- Telefon 375×812 (meni, gumbi za večigralsko, lestvica z zavihki, igra, vlečenje s prstom) in namizje; konzola brez napak
+  (igra, trgovina, dashboard). `tests.html` 400/400.
+
+## Supabase
+
+- `supabase/games/patrulja.sql` je pognan na projektu `mini-games` (migracija `patrulja_ghosts`); advisors: security brez novih
+  težav (le splošno opozorilo o anonimni prijavi, enako kot pri ostalih tabelah ghostov), performance le »unused index« (INFO, nov indeks).
+- **Uporabnik mora pognati še:** blok `GAME_ITEMS` iz `supabase/schema.sql` (predmeti `patrulja-*` v `shop_items`), sicer nakup in
+  opremljanje letal online ne delujeta (offline delujeta).
+
+## Ni bilo preverjeno
+
+- Co-op prek pravega omrežja (Supabase realtime, zakasnitev ~150 ms) — preizkušeno le v zavihkih istega brskalnika (BroadcastChannel).
+- Pravi telefon na dotik v co-opu (vlečenje gosta z napovedjo) in igralni plošček.
+- Ročno odigrana kampanja do 16. nivoja in 2. krog (preigrava ga nesmrtni bot v testih; v brskalniku prek `?debug=1`).
+- Zvok novih dogodkov na sluh (strele, reflektor, rešitev, zaključna sekvenca).
+- Dosežki »Krilni par« in »Zmagovalec tekme« v brskalniku (logika testirana v sim; odklep ob koncu igre ni bil posebej opazovan).
+- Ghost kampanje (le pod mejo velikosti; dolgi teki presežejo 10 kB in se ne objavijo).
+- Zlata Lastovka, mavrična sled in ognjemet (odklep z dosežkom) v trgovini.

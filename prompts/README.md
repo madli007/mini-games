@@ -26,7 +26,6 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | [44-gneca-dvoboj](44-gneca-dvoboj.md) | Gneča: dvoboj 1v1 online (lockstep), 2v2, sklopa Tovarna in Zima, predmeti v trgovini | veliko |
 | [51-dirke](51-dirke.md) | Avtomobilčki: RC dirke po stanovanju, 1. del (nova igra) | veliko |
 | [57-svetisce-dvoboj](57-svetisce-dvoboj.md) | Pot v svetišče: dvoboj in zadnji stoji v živo, ghosti, 4 nove preizkušnje, kozmetika | veliko |
-| [59-patrulja-coop](59-patrulja-coop.md) | Letalska patrulja: nivoji 9–16, co-op za 2, dvoboj, Patruljna tekma, kozmetika | veliko |
 | [60-kamnito-kolo](60-kamnito-kolo.md) | Kamnito kolo: vožnja s kamnitim enokolesom v slogu C64, 1. del (nova igra) | veliko |
 | [62-pescena-ura](62-pescena-ura.md) | Peščena ura: kinematografski platformer v slogu DOS Prince of Persia, 1. del (nova igra) | veliko |
 | [65-kleti](65-kleti.md) | Grajske kleti: raycaster v slogu Wolfenstein 3D, solo Pobeg iz kleti, 1. del (nova igra) | veliko |
@@ -93,7 +92,7 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | 56 | [svetisce](56-svetisce.md) | Pot v svetišče: 7 preizkušenj v slogu C64 (kopja, stopnice, most, reka, dvorišče, hodnik pasti, vrata mask), krogi, življenja, dnevni pohod, vadba, posnetek vnosov, SID zvok, napredek online | 1/2 | ✅ | `85cc83f` | 01 ✅ |
 | 57 | [svetisce-dvoboj](57-svetisce-dvoboj.md) | Pot v svetišče: dvoboj in zadnji stoji do 10 v živo, ghosti, 4 nove preizkušnje, kozmetika v trgovini | 2/2 | ⬜ | | 56 ✅ |
 | 58 | [patrulja](58-patrulja.md) | Letalska patrulja: navpični strelec v slogu C64 (salto, nadgradnje iz formacij, napadi od zadaj), 8 nivojev, šefa Velikan in Leteča trdnjava, dnevni nivo, vadba, posnetek vnosov, SID zvok, napredek online | 1/2 | ✅ | `aa3c06c` | 01 ✅ (56 ✅) |
-| 59 | [patrulja-coop](59-patrulja-coop.md) | Letalska patrulja: nivoji 9–16 s finalom in 2. krogom, co-op za 2 v živo, dvoboj, Patruljna tekma do 10, posnetki najboljših, kozmetika letala v trgovini | 2/2 | ⬜ | | 58 ✅ |
+| 59 | [patrulja-coop](59-patrulja-coop.md) | Letalska patrulja: nivoji 9–16 s finalom in 2. krogom, co-op za 2 v živo, dvoboj, Patruljna tekma do 10, posnetki najboljših, kozmetika letala v trgovini | 2/2 | ✅ | `HASH59` | 58 ✅ |
 | 60 | [kamnito-kolo](60-kamnito-kolo.md) | Kamnito kolo: jamski kolar na kamnitem enokolesu v slogu C64 (5 stopenj hitrosti, skok glede na hitrost, sklon), 6 odsekov (gozd, reka želv, pečine, jama, pobočje, vulkan), šef Grabež, Pot, moderna vožnja, dnevna proga iz vzorcev, vadba z ghostom, posnetek vnosov, SID zvok, napredek online | 1/2 | ⬜ | | 01 ✅ (56 ✅) |
 | 61 | [kamnito-kolo-svetovi](61-kamnito-kolo-svetovi.md) | Kamnito kolo: sveta Ledena doba in Pradavna močvirja (led, zalet, liane, gejzirji), šefa Mrazoklun in Grabež v gnezdu, konec zgodbe in 2. krog, ghosti prijateljev, dirka v živo do 10, kozmetika v trgovini | 2/2 | ⬜ | | 60 |
 | 62 | [pescena-ura](62-pescena-ura.md) | Peščena ura: kinematografsko gibanje (avtomat stanj, previden korak, skok z zaletom, oprijem roba), pasti, dvoboji z glinastimi stražarji (parada), ura 25 min, 4 nivoji (ječa, cisterne, skladišča, stolp), shranjevanje z uro, »rotoskop« liki iz skeletnih poz, skriptne rešitve, vadba z ghostom, posnetek vnosov, napredek online | 1/3 | ⬜ | | 01 ✅ (56 ✅) |

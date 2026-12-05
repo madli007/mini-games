@@ -866,10 +866,27 @@ insert into public.shop_items (id, kind, rarity, price, unlock, active, game, sl
   ('herodle-reveal-pow', 'game', 'common', 0, '{"free":true}'::jsonb, true, 'herodle', 'reveal'),
   ('herodle-reveal-strela', 'game', 'common', 100, null, true, 'herodle', 'reveal'),
   ('herodle-reveal-zig', 'game', 'rare', 220, null, true, 'herodle', 'reveal'),
-  ('herodle-reveal-portal', 'game', 'rare', 350, null, true, 'herodle', 'reveal')
+  ('herodle-reveal-portal', 'game', 'rare', 350, null, true, 'herodle', 'reveal'),
+  ('patrulja-plane-lastovka', 'game', 'common', 0, '{"free":true}'::jsonb, true, 'patrulja', 'plane'),
+  ('patrulja-plane-zelena', 'game', 'common', 120, null, true, 'patrulja', 'plane'),
+  ('patrulja-plane-koralna', 'game', 'common', 150, null, true, 'patrulja', 'plane'),
+  ('patrulja-plane-ledena', 'game', 'rare', 260, null, true, 'patrulja', 'plane'),
+  ('patrulja-plane-soncna', 'game', 'rare', 300, null, true, 'patrulja', 'plane'),
+  ('patrulja-plane-nocna', 'game', 'epic', 650, null, true, 'patrulja', 'plane'),
+  ('patrulja-plane-zlata', 'game', 'epic', 0, '{"achievement":"patrulja:finale"}'::jsonb, true, 'patrulja', 'plane'),
+  ('patrulja-trail-brez', 'game', 'common', 0, '{"free":true}'::jsonb, true, 'patrulja', 'trail'),
+  ('patrulja-trail-dim', 'game', 'common', 100, null, true, 'patrulja', 'trail'),
+  ('patrulja-trail-iskre', 'game', 'rare', 240, null, true, 'patrulja', 'trail'),
+  ('patrulja-trail-mehurcki', 'game', 'rare', 280, null, true, 'patrulja', 'trail'),
+  ('patrulja-trail-mavrica', 'game', 'epic', 0, '{"achievement":"patrulja:drugi-krog"}'::jsonb, true, 'patrulja', 'trail'),
+  ('patrulja-loop-klasika', 'game', 'common', 0, '{"free":true}'::jsonb, true, 'patrulja', 'loop'),
+  ('patrulja-loop-zvezdice', 'game', 'common', 120, null, true, 'patrulja', 'loop'),
+  ('patrulja-loop-mavrica', 'game', 'rare', 320, null, true, 'patrulja', 'loop'),
+  ('patrulja-loop-srcki', 'game', 'rare', 260, null, true, 'patrulja', 'loop'),
+  ('patrulja-loop-ognjemet', 'game', 'epic', 0, '{"achievement":"patrulja:zmagovalec-tekme"}'::jsonb, true, 'patrulja', 'loop')
 on conflict (id) do update set kind = excluded.kind, rarity = excluded.rarity, price = excluded.price,
   unlock = excluded.unlock, active = excluded.active, game = excluded.game, slot = excluded.slot;
-update public.shop_items set active = false where kind = 'game' and id not in ('skoki-suit-klasika', 'skoki-suit-rdeca', 'skoki-suit-polnoc', 'skoki-suit-neon', 'skoki-suit-zima', 'skoki-suit-retro', 'skoki-suit-orel', 'skoki-suit-angel', 'skoki-suit-luna', 'skoki-suit-zlati', 'skoki-helmet-bela', 'skoki-helmet-crna', 'skoki-helmet-neon', 'skoki-helmet-plamen', 'skoki-helmet-krom', 'skoki-helmet-rumena', 'skoki-skis-bele', 'skoki-skis-crne', 'skoki-skis-les', 'skoki-skis-mavrica', 'skoki-skis-ogenj', 'skoki-skis-letalec', 'skoki-flag-si', 'skoki-flag-at', 'skoki-flag-de', 'skoki-flag-no', 'skoki-flag-pl', 'skoki-flag-fi', 'skoki-flag-jp', 'skoki-flag-ch', 'skoki-flag-pirat', 'skoki-flag-mavrica', 'herodle-theme-klasika', 'herodle-theme-strip', 'herodle-theme-noir', 'herodle-theme-neon', 'herodle-theme-kozmos', 'herodle-theme-zlata', 'herodle-reveal-pow', 'herodle-reveal-strela', 'herodle-reveal-zig', 'herodle-reveal-portal');
+update public.shop_items set active = false where kind = 'game' and id not in ('skoki-suit-klasika', 'skoki-suit-rdeca', 'skoki-suit-polnoc', 'skoki-suit-neon', 'skoki-suit-zima', 'skoki-suit-retro', 'skoki-suit-orel', 'skoki-suit-angel', 'skoki-suit-luna', 'skoki-suit-zlati', 'skoki-helmet-bela', 'skoki-helmet-crna', 'skoki-helmet-neon', 'skoki-helmet-plamen', 'skoki-helmet-krom', 'skoki-helmet-rumena', 'skoki-skis-bele', 'skoki-skis-crne', 'skoki-skis-les', 'skoki-skis-mavrica', 'skoki-skis-ogenj', 'skoki-skis-letalec', 'skoki-flag-si', 'skoki-flag-at', 'skoki-flag-de', 'skoki-flag-no', 'skoki-flag-pl', 'skoki-flag-fi', 'skoki-flag-jp', 'skoki-flag-ch', 'skoki-flag-pirat', 'skoki-flag-mavrica', 'herodle-theme-klasika', 'herodle-theme-strip', 'herodle-theme-noir', 'herodle-theme-neon', 'herodle-theme-kozmos', 'herodle-theme-zlata', 'herodle-reveal-pow', 'herodle-reveal-strela', 'herodle-reveal-zig', 'herodle-reveal-portal', 'patrulja-plane-lastovka', 'patrulja-plane-zelena', 'patrulja-plane-koralna', 'patrulja-plane-ledena', 'patrulja-plane-soncna', 'patrulja-plane-nocna', 'patrulja-plane-zlata', 'patrulja-trail-brez', 'patrulja-trail-dim', 'patrulja-trail-iskre', 'patrulja-trail-mehurcki', 'patrulja-trail-mavrica', 'patrulja-loop-klasika', 'patrulja-loop-zvezdice', 'patrulja-loop-mavrica', 'patrulja-loop-srcki', 'patrulja-loop-ognjemet');
 -- GAME_ITEMS:END
 
 -- Dnevna ponudba: 4 predmeti (isti algoritem kot cosmetics.dailyOffer).

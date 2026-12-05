@@ -75,6 +75,10 @@ const P = {
   sideLow: [-18, 150, 50, 140, 110, 90, 178, 70],
   // široka pahljača od zgoraj na sredino in nazaj gor
   hook: [70, -16, 70, 90, 20, 120, 20, 70, 20, 30, 80, 20, 100, -20],
+  // 2. del — Albatros: počasno jadranje od zgoraj levo, zavoj desno in izhod spodaj
+  glide: [24, -20, 30, 60, 130, 50, 136, 110, 142, 170, 90, 210, 84, 250],
+  // 2. del — Jastreb: od zadaj ob levem robu navzgor, luping na sredini, izhod zgoraj desno
+  loopBack: [30, 242, 30, 150, 40, 90, 80, 70, 120, 50, 140, 100, 100, 115, 60, 130, 40, 80, 80, 40, 110, 10, 120, -10, 120, -30],
 };
 
 export const PATHS = Object.fromEntries(Object.entries(P).map(([k, v]) => [k, makePath(v)]));

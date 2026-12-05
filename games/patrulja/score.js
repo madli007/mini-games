@@ -66,7 +66,8 @@ export function loseStage(p) {
 /** Stopnja nadgradnje 0–3 (za HUD). */
 export const powerLevel = p => (p.dbl ? 1 : 0) + (p.wingL || p.wingR ? 1 : 0) + (p.fan ? 1 : 0);
 
-/** XP: 10 za tek, +10 za vsak končan nivo, +40 za premaganega šefa, +30 za dnevni nivo. */
-export function xpFor({ levels = 0, bosses = 0, daily = false }) {
-  return 10 + 10 * levels + 40 * bosses + (daily ? 30 : 0);
+/** XP: 10 za tek, +10 za vsak končan nivo, +40 za premaganega šefa, +30 za dnevni nivo, +60 za finale,
+ *  +20 za zmago v dvoboju ali Patruljni tekmi (co-op enako kot solo). */
+export function xpFor({ levels = 0, bosses = 0, daily = false, finale = false, mpWin = false }) {
+  return 10 + 10 * levels + 40 * bosses + (daily ? 30 : 0) + (finale ? 60 : 0) + (mpWin ? 20 : 0);
 }

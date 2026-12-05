@@ -307,19 +307,21 @@
   {
     "id": "patrulja",
     "name": "Letalska patrulja",
-    "description": "Propelersko letalo nad otoki: sestreli formacije, izmikaj se s saltom in premagaj leteče trdnjave.",
+    "description": "Propelersko letalo nad otoki: 16 nivojev in 2. krog, salto, šefi — sam, v co-opu za dva, v dvoboju ali v Patruljni tekmi do 10 igralcev v živo.",
     "icon": "✈️",
     "path": "games/patrulja/",
-    "players": { "min": 1, "max": 1 },
-    "mode": "single",
-    "tags": ["arkada", "retro", "daily"],
+    "players": { "min": 1, "max": 10 },
+    "mode": "realtime",
+    "tags": ["arkada", "retro", "daily", "party"],
     "status": "live",
     "color": "#4fb3ff",
     "quests": [
       { "id": "play", "tier": "e", "text": "Odigraj Letalsko patruljo", "event": "play:patrulja", "target": 1, "from": "2026-12-06" },
       { "id": "pct-90", "tier": "m", "text": "V Letalski patrulji na enem nivoju sestreli vsaj 90 %", "event": "patrulja:pct", "target": 1, "cmp": "gte", "goal": 90, "from": "2026-12-06" },
       { "id": "boss", "tier": "h", "text": "Premagaj Velikana ali Letečo trdnjavo", "event": "patrulja:boss", "target": 1, "from": "2026-12-06" },
-      { "id": "w-levels", "tier": "w", "text": "Preleti 12 nivojev Letalske patrulje ta teden (s pristankom)", "event": "patrulja:landed", "target": 12, "from": "2026-12-07" }
+      { "id": "w-levels", "tier": "w", "text": "Preleti 12 nivojev Letalske patrulje ta teden (s pristankom)", "event": "patrulja:landed", "target": 12, "from": "2026-12-07" },
+      { "id": "coop", "tier": "m", "text": "Končaj nivo Letalske patrulje v co-opu", "event": "patrulja:coop", "target": 1, "from": "2026-12-07" },
+      { "id": "race-win", "tier": "h", "text": "Zmagaj Patruljno tekmo", "event": "patrulja:race-win", "target": 1, "from": "2026-12-07" }
     ]
   },
   {

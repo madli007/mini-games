@@ -8,6 +8,10 @@ import { WAVES, markable } from './waves.js';
 import { DAILY } from './balance.js';
 
 const THEMES = ['zaliv', 'laguna', 'otoki', 'meglica', 'greben', 'nevihta', 'vulkan'];
+/** Od tega dne (2. del) generator uporablja tudi nove valove, teme in šefa Morski orel; prejšnji dnevi ostanejo enaki. */
+export const V2_FROM = '2026-12-07';
+const THEMES2 = [...THEMES, 'led', 'konvoj', 'luka', 'oblaki'];
+const NEW_WAVES = new Set(['ose-roj', 'srseni-roj', 'albatros', 'albatrosa', 'reflektor', 'oklepnica', 'baloni', 'ploscad', 'jastreb', 'jastreba']);
 const cache = new Map();
 
 /** Dnevni nivo za seme (predpomnjeno). */
@@ -16,9 +20,11 @@ export function dailyLevel(seed) {
   if (cache.has(key)) return cache.get(key);
   const r = makeRng(key + ':patrulja:daily');
   const diff = DAILY.diff;
-  const theme = r.pick(THEMES);
-  const boss = r() < 0.5 ? 'velikan' : 'kragulj';
-  const pool = Object.entries(WAVES).filter(([, w]) => w.weight > 0 && w.diff <= diff);
+  const v2 = key >= V2_FROM;
+  const theme = r.pick(v2 ? THEMES2 : THEMES);
+  const bx = r();
+  const boss = v2 ? (bx < 0.34 ? 'velikan' : bx < 0.67 ? 'kragulj' : 'orel') : (bx < 0.5 ? 'velikan' : 'kragulj');
+  const pool = Object.entries(WAVES).filter(([id, w]) => w.weight > 0 && w.diff <= diff && (v2 || !NEW_WAVES.has(id)));
   const total = pool.reduce((a, [, w]) => a + w.weight, 0);
   const pick = () => { let x = r() * total; for (const [id, w] of pool) { x -= w.weight; if (x < 0) return id; } return pool[0][0]; };
   const markAt = [0.18, 0.45, 0.72].map(f => f * DAILY.length);
@@ -33,7 +39,7 @@ export function dailyLevel(seed) {
     } else {
       id = pick();
       // težki (Čmrlj, Galebi, Topovnjači) ne zapored
-      const isHeavy = WAVES[id].type === 'cmrlj' || id === 'galebi' || id === 'topova';
+      const isHeavy = WAVES[id].type === 'cmrlj' || id === 'galebi' || id === 'topova' || id === 'albatros' || id === 'oklepnica';
       if (isHeavy && t - heavy < 8) id = 'ose-par';
       if (isHeavy) heavy = t;
       const e = { t, w: id };
@@ -45,13 +51,13 @@ export function dailyLevel(seed) {
     t = Math.round(t * 10) / 10;
   }
   // mini šef sredi nivoja, če na koncu ni Kragulja
-  if (boss === 'velikan') {
+  if (boss === 'velikan' || boss === 'orel') {
     const mid = DAILY.length * 0.55;
     const i = waves.findIndex(w => w.t >= mid && !w.k);
     if (i >= 0) { waves.splice(i, 1, { t: waves[i].t, w: 'kragulj' }); }
   }
   const lvl = {
-    n: 0, daily: key, name: 'Dnevni nivo', theme, length: DAILY.length, diff, boss: boss === 'velikan' ? 'velikan' : null,
+    n: 0, daily: key, name: 'Dnevni nivo', theme, length: DAILY.length, diff, boss: boss === 'kragulj' ? null : boss,
     endKragulj: boss === 'kragulj', hpMul: DAILY.hpMul, badges: ['dbl', 'wing', 'fan'], waves,
   };
   // Kragulj kot končni šef: val tik pred koncem

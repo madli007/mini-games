@@ -25,6 +25,17 @@ export const WAVES = {
   'topov':         { type: 'topovnjaca', path: null, n: 1, gap: 0, mode: 'ship', diff: 5, weight: 2 },
   'topova':        { type: 'topovnjaca', path: null, n: 2, gap: 0, dx: 64, mode: 'ship', diff: 5, weight: 1 },
   'kragulj':       { type: 'kragulj', path: null, n: 1, gap: 0, mode: 'kragulj', diff: 3, weight: 0 },
+  // 2. del (nivoji 9–16)
+  'ose-roj':       { type: 'osa', path: 'swoop', n: 7, gap: 11, mode: 'path', diff: 6, weight: 1 },
+  'srseni-roj':    { type: 'srsen', path: 'enter', n: 3, gap: 24, dx: 36, mode: 'chase', diff: 6, weight: 1 },
+  'albatros':      { type: 'albatros', path: 'glide', n: 1, gap: 0, mode: 'path', diff: 5, weight: 2 },
+  'albatrosa':     { type: 'albatros', path: 'glide', n: 2, gap: 44, mode: 'path', diff: 8, weight: 0 },
+  'reflektor':     { type: 'reflektor', path: null, n: 1, gap: 0, mode: 'ship', diff: 7, weight: 0 },
+  'oklepnica':     { type: 'oklepnica', path: null, n: 1, gap: 0, mode: 'ship', diff: 5, weight: 1 },
+  'baloni':        { type: 'balon', path: null, n: 2, gap: 0, dx: 56, mode: 'balloon', diff: 5, weight: 1 },
+  'ploscad':       { type: 'ploscad', path: null, n: 1, gap: 0, mode: 'ship', diff: 7, weight: 0 },
+  'jastreb':       { type: 'jastreb', path: 'loopBack', n: 1, gap: 0, mode: 'path', diff: 5, weight: 2 },
+  'jastreba':      { type: 'jastreb', path: 'loopBack', n: 2, gap: 18, mode: 'path', diff: 7, weight: 1 },
 };
 export const WAVE_IDS = Object.keys(WAVES);
 
