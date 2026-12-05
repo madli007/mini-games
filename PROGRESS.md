@@ -2423,7 +2423,7 @@ konec igre po 3 napakah z rezultati in XP, dnevni pohod (prvi poskus, drugi kot 
 
 # Letalska patrulja (games/patrulja/)
 
-Prompt: `prompts/58-patrulja.md`. Stanje: **1. del končan** (5. 12. 2026). Nadaljevanje: prompt 59 (nivoji 9–16, co-op, dvoboj, tekma).
+Prompt: `prompts/58-patrulja.md`. Stanje: **1. del končan** (5. 12. 2026, commit `aa3c06c`). Nadaljevanje: prompt 59 (nivoji 9–16, co-op, dvoboj, tekma).
 
 ## Načrt
 

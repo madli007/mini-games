@@ -29,7 +29,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 65. Letni povzetek | ✅ | `recap.html` (prompt 50, `965d691`) |
 | 10. Avtomobilčki (RC dirke po stanovanju) | 📝 | prompti 51–53 |
 | 73. Pot v svetišče (C64 slog) | 🟡 1. del ✅, 📝 2. del | `games/svetisce/` (prompt 56), prompt 57 |
-| 74. Letalska patrulja (C64 slog, izvedba točke 29) | 🟡 1. del ✅, 📝 2. del | `games/patrulja/` (prompt 58), prompt 59 |
+| 74. Letalska patrulja (C64 slog, izvedba točke 29) | 🟡 1. del ✅ (`aa3c06c`), 📝 2. del | `games/patrulja/` (prompt 58), prompt 59 |
 | 72. Kamnito kolo (C64 slog) | 📝 | prompta 60, 61 |
 | Vse ostale točke | ⬜ | — |
 

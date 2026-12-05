@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Letalska patrulja — navpični strelec v slogu C64 (nova igra, 1. del)
 
-> **Stanje:** ✅ izvedeno 5. 12. 2026; naslednji del: prompt 59
+> **Stanje:** ✅ izvedeno 5. 12. 2026 (commit `aa3c06c`); naslednji del: prompt 59
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/58-patrulja.md in ga v celoti izvedi.«**
