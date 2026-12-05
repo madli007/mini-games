@@ -31,6 +31,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 73. Pot v svetišče (C64 slog) | 🟡 1. del ✅, 📝 2. del | `games/svetisce/` (prompt 56), prompt 57 |
 | 74. Letalska patrulja (C64 slog, izvedba točke 29) | ✅ 1. in 2. del (`aa3c06c`, `445eb3f`) | `games/patrulja/` (prompta 58, 59) |
 | 72. Kamnito kolo (C64 slog) | 📝 | prompta 60, 61 |
+| 77. Arkana (zbirateljska igra s kartami, paketki, trgovanje) | ⬜ | — |
 | Vse ostale točke | ⬜ | — |
 
 ## Osnova: hub repo
@@ -834,6 +835,72 @@ originala). Vse tri lepo pašejo k skupnemu CRT filtru (»Retro izgled za ves hu
 
 **Vrstni red teh treh:** Pot v svetišče (najmanjša, dober dnevni izziv) → Letalska patrulja (zapolni točko 29) →
 Kamnito kolo (lahko skupaj z Jamarjem).
+
+### Zbirateljska igra s kartami (5. 12. 2026)
+
+77. ⬜ **Arkana (zbirateljska igra s kartami v duhu Yu-Gi-Oh)** ★★★ (delovno ime; drugi predlogi: *Karte usode*,
+    *Dvoboj senc*) — dvoboji s kartami, **odpiranje paketkov**, zbirka, deckbuilding, trgovanje in tržnica
+    - **Občutek:** dvoboj dveh igralcev s **pošastmi** (napad/obramba, položaj napad ali obramba, karta lahko leži
+      obrnjena), **uroki** in **pastmi** (odziv v nasprotnikovi potezi), žrtvovanje šibkejših pošasti za priklic
+      močnih, življenjske točke (npr. 4000 za krajše dvoboje), deck 30–40 kart. Mehanike so splošne za žanr, **imena,
+      karte, liki, grafika in pravila v podrobnostih pa so naši** (nobene karte, imena ali okvirja iz Yu-Gi-Oh).
+    - **Zbiranje (srce igre):**
+      - **Paketki** v trgovini igre (npr. 9 kart: 7 navadnih, 1 redka ali boljša, 1 »zlata reža« z možnostjo za
+        višjo redkost). Odpiranje kot obred: trganje ovitka, karte se obračajo ena za drugo, zadnja z zamikom,
+        sij in zvok glede na redkost, hitri gumb »odpri vse« za stare roke.
+      - **Redkosti (lastna imena, vsaka s svojim videzom):** navadna → redka (srebrno ime) → super redka (holo slika) →
+        ultra redka (zlato ime + holo) → **ultimativna** (reliefni okvir) → **duh** (bel, prosojen hologram, najredkejša).
+        Holo učinek s CSS (`mask`, gradienti, nagib z miško/žiroskopom), brez slikovnih datotek za sij.
+      - **Kompleti (edicije)** po ~80–100 kart, album z odstotkom zbranega, »varovalka sreče« (najkasneje vsak
+        N-ti paketek zagotovljena ultra redka), podvojene karte se lahko razstavijo v **prah**, s prahom izdelaš
+        manjkajočo navadno/redko karto (ne pa najvišjih redkosti, da ostane lov).
+    - **Načini:**
+      - **Kampanja:** zemljevid nasprotnikov (boti z lastnimi tematskimi decki in osebnostjo), poglavja s šefi,
+        nagrade so karte, paketki in valuta igre. Kasnejša poglavja zahtevajo boljši deck.
+      - **Trening proti botu:** izbereš bota (težavnost) in deck — svojega ali **prednastavljenega**.
+      - **Prednastavljeni decki** (4–6 tematskih): za trening in za dvoboj, kjer imata oba enak deck ali vsak izbere
+        svojega. Novinec lahko igra takoj, brez zbirke.
+      - **Paketni turnir (sealed):** vsak dobi npr. 6 svežih paketkov (samo za ta način), odpre, iz tega sestavi deck
+        in igra proti botom ali prijateljem; po koncu karte (ali del) obdrži kot nagrado.
+      - **Dvoboj 1v1 online** z room kodo (lastni decki, enak deck ali prednastavljeni) in **2v2 ekipno**: vsak igralec
+        ima svoje polje, ekipa si deli življenjske točke, vrstni red potez A1 → B1 → A2 → B2, pasti lahko ščitijo
+        soigralca.
+      - **Uganka dneva** iz `hub.dailySeed`: dano stanje polja, zmagaj v tej potezi (lestvica, kdo jo reši, prvi
+        poskus šteje).
+    - **Ekonomija in trgovanje:**
+      - **Ločena valuta igre** (kot žetoni v Kazinu): služiš jo v kampanji, dnevnih nalogah in dvobojih, menjava
+        kovanci huba → valuta samo v eno smer. Tako paketki ne porušijo kovančne ekonomije.
+      - **Menjava med igralci:** ponudba (moje karte + valuta ↔ tvoje karte), druga stran sprejme ali zavrne;
+        zamenjava je atomična v eni Postgres funkciji.
+      - **Interna tržnica:** oglas karte za ceno, nakup kupi takoj, provizija ~5 % izgine (odtok valute), zgodovina
+        cen in »povprečna cena zadnjih 7 dni« pri vsaki karti, oglasi potečejo po 7 dneh.
+    - **Ali se da v tem repoju:** da, a je to največji projekt na seznamu.
+      - **Strežnik je obvezen za vse, kar ima vrednost:** odpiranje paketkov (RNG s `pgcrypto` na strežniku, kot v
+        `kazino.sql`), zbirka (`tcg_collection`), valuta (`tcg_wallet` + dnevnik), tržnica in menjave so Postgres
+        funkcije z RLS; klient samo prikazuje. Nagrade kampanje omejene na dan in na zmago (`report_game`). Napredek je
+        tako ali tako online (glej pravilo *napredek mora biti online*).
+      - **Offline način (pravilo repoja):** trening, prednastavljeni decki, uganka dneva in dvoboj v več zavihkih
+        delujejo z `?offline=1`; zbirka, paketki, kampanjske nagrade, menjava in tržnica pa so kot Kazino
+        `"online": true` (lokalni adapter RPC-je zavrne, paketkov ne ponareja).
+      - **Motor pravil** v čistem JS (brez DOM-a), determinističen iz semena → testi v Node, isti motor za bote,
+        uganko dneva in online. Učinki kart kot majhen **JSON jezik** (sprožilec, pogoj, dejanje, tarča), zato se
+        nove karte dodajajo brez nove kode.
+      - **Online dvoboji:** poteze so na vrsto, zato zadošča obstoječi `push_move`/`room_state` (brez realtime
+        fizike). **Skrita informacija** (roka, vrstni red decka) je težava, ker ni strežnika, ki bi deljal: za
+        prijatelje je dovolj zaupanje + *commit-reveal* (vsak na začetku pošlje hash svojega mešanja, na koncu ga
+        razkrije in drugi preveri, da je deck res iz njegove zbirke in ni bil prirejen). Strožje = dvoboj kot
+        Postgres funkcije (počasneje, kasneje po potrebi).
+      - **Boti:** hevristika (vrednost polja, grožnja, varnost pred pastmi) + iskanje 1–2 potez naprej; težavnost
+        kot globina in »napake«.
+      - **Grafika je glavno tveganje:** 80–100 ilustracij na komplet. Predlog: enoten okvir v SVG/CSS, ilustracije
+        **proceduralno iz delov** (telo, glava, oči, rogovi, krila, element, barva iz semena karte) v istem slogu, kar
+        da poln komplet takoj; kasneje lahko uporabnik doda lastne slike za najredkejše karte. Kenney **Playing Cards
+        Pack**, **Casino Audio** (mešanje, polaganje kart) in **Interface Sounds** za zvok.
+    - **Predlog razdelitve (6 promptov):** 1 = motor pravil, JSON učinki, 1. komplet (~90 kart), prednastavljeni
+      decki, trening proti botu, deckbuilder; 2 = strežnik: zbirka, valuta, paketki, odpiranje z redkostmi in
+      holo učinki, album, prah; 3 = kampanja (zemljevid, ~20 botov, šefi, nagrade); 4 = dvoboj 1v1 online
+      (commit-reveal, enak/lastni deck) + paketni turnir; 5 = menjava in tržnica; 6 = 2v2 ekipno, uganka dneva,
+      2. komplet, kozmetika (ovitki kart, podloge, avatarji) v trgovini huba.
 
 ### Asseti s Kenney.nl (za preizkus, 2. 12. 2026)
 
