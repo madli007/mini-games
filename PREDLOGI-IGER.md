@@ -30,7 +30,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 10. Avtomobilčki (RC dirke po stanovanju) | 📝 | prompti 51–53 |
 | 73. Pot v svetišče (C64 slog) | 🟡 1. del ✅, 📝 2. del | `games/svetisce/` (prompt 56), prompt 57 |
 | 74. Letalska patrulja (C64 slog, izvedba točke 29) | ✅ 1. in 2. del (`aa3c06c`, `445eb3f`) | `games/patrulja/` (prompta 58, 59) |
-| 72. Kamnito kolo (C64 slog) | 🟡 1. del ✅ (`COMMIT60`), 📝 2. del | `games/kolo/` (prompt 60), prompt 61 |
+| 72. Kamnito kolo (C64 slog) | 🟡 1. del ✅ (`4dd3b93`), 📝 2. del | `games/kolo/` (prompt 60), prompt 61 |
 | 77. Arkana (zbirateljska igra s kartami, paketki, trgovanje) | 📝 | prompti 72–77 |
 | Vse ostale točke | ⬜ | — |
 
@@ -740,7 +740,7 @@ Tri igre z Commodora 64, ki jih je predlagal sodelavec. Cilj je **čim bližje i
 zgradba nivojev, ena napaka = smrt, retro izgled), **ime, liki, grafika, glasba in nivoji pa so naši** (ne kopija
 originala). Vse tri lepo pašejo k skupnemu CRT filtru (»Retro izgled za ves hub«) in dnevnemu seedu.
 
-72. 🟡 **Kamnito kolo (v stilu B.C.'s Quest for Tires)** ★★ — 1. del ✅ (`games/kolo/`, commit `COMMIT60`), prompta [`60-kamnito-kolo`](prompts/60-kamnito-kolo.md),
+72. 🟡 **Kamnito kolo (v stilu B.C.'s Quest for Tires)** ★★ — 1. del ✅ (`games/kolo/`, commit `4dd3b93`), prompta [`60-kamnito-kolo`](prompts/60-kamnito-kolo.md),
     [`61-kamnito-kolo-svetovi`](prompts/61-kamnito-kolo-svetovi.md) (`kolo` v `games.json` je `live`)
     - **Občutek originala:** jamski človek na **kamnitem enokolesu** se pelje s strani skozi samodejno drseč svet.
       Hitrost nadziraš (←/→ = počasneje/hitreje), skačeš čez skale, luknje in debla, se **skloniš** pod nizkimi

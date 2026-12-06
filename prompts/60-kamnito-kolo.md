@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Kamnito kolo — vožnja s kamnitim enokolesom v slogu C64 (nova igra, 1. del)
 
-> **Stanje:** ✅ izvedeno 6. 12. 2026 (commit `COMMIT60`); naslednji del: prompt 61
+> **Stanje:** ✅ izvedeno 6. 12. 2026 (commit `4dd3b93`); naslednji del: prompt 61
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/60-kamnito-kolo.md in ga v celoti izvedi.«**

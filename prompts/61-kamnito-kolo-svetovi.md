@@ -11,7 +11,7 @@
 > vnosov in napredek online. Pravilo iz 1. dela velja še naprej: občutek C64 klasike (B.C.'s Quest for Tires),
 > a **vse naše** (ime, junak, liki, svet, ovire, grafika, glasba).
 >
-> **Spoznanja iz 1. dela (prompt 60, commit `COMMIT60`):**
+> **Spoznanja iz 1. dela (prompt 60, commit `4dd3b93`):**
 > - **Moduli** (`games/kolo/`): `balance.js` (vse konstante), `ground.js` (profil tal: `flat`/`slope`/`gap`/`water`/`lava`),
 >   `obstacles.js` (`TYPES` z `kind`: solid/platform/pickup/chase/mark/deco; `prepare`, `boxes`, `triggers`, `platformAt`,
 >   stanja `turtleState`/`logLeft`/`dropState`/`stalState`/`batPos`/`geyserState`), `patterns.js` (45 vzorcev),

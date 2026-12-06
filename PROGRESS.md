@@ -2678,7 +2678,7 @@ Padci bota z nemirno roko z višjo težavnostjo naraščajo (pri kratki progi st
 
 # Kamnito kolo — 1. del
 
-Prompt: `prompts/60-kamnito-kolo.md`. Stanje: **končano** (6. 12. 2026, commit `COMMIT60`). Dokumentacija: `games/kolo/README.md`.
+Prompt: `prompts/60-kamnito-kolo.md`. Stanje: **končano** (6. 12. 2026, commit `4dd3b93`). Dokumentacija: `games/kolo/README.md`.
 
 ## Načrt
 
