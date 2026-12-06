@@ -352,7 +352,7 @@ export const ui = {
       el.querySelectorAll('.mg-tab').forEach(b => b.setAttribute('aria-selected', +b.dataset.i === active));
       const t = tabList[active];
       try {
-        const rows = await hub.getLeaderboard({ game, seed: t.seed ?? null, period: t.period || 'all', order, limit });
+        const rows = await hub.getLeaderboard({ game, seed: t.seed ?? null, period: t.period || 'all', order: t.order || order, limit });
         lastRows = rows;
         body.innerHTML = rows.length
           ? `<table class="mg-table"><tbody>${rows.map((r, i) => `<tr class="${r.user_id === hub.userId ? 'mg-me' : ''}${onRow ? ' mg-click' : ''}" data-i="${i}"${onRow ? ' tabindex="0" role="button"' : ''}>

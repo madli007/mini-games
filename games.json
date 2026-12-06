@@ -333,8 +333,15 @@
     "players": { "min": 1, "max": 1 },
     "mode": "single",
     "tags": ["arkada", "retro", "daily"],
-    "status": "soon",
-    "color": "#b07a4a"
+    "status": "live",
+    "scoreUnit": "točk",
+    "color": "#b07a4a",
+    "quests": [
+      { "id": "play", "tier": "e", "text": "Odigraj Kamnito kolo", "event": "play:kolo", "target": 1, "from": "2026-12-07" },
+      { "id": "clean", "tier": "m", "text": "V Kamnitem kolesu končaj odsek brez napake", "event": "kolo:clean", "target": 1, "from": "2026-12-07" },
+      { "id": "boss", "tier": "h", "text": "Premagaj Grabeža v Kamnitem kolesu", "event": "kolo:boss", "target": 1, "from": "2026-12-07" },
+      { "id": "w-km", "tier": "w", "text": "Prevozi 5 km s Kamnitim kolesom ta teden", "event": "kolo:meters", "target": 50, "from": "2026-12-07" }
+    ]
   },
   {
     "id": "pescena-ura",

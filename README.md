@@ -24,7 +24,9 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   preizkušenj v slogu C64: kopja, stopnice, most, reka, dvorišče, hodnik pasti in vrata mask; krogi, življenja, dnevni pohod,
   vadba, posnetki vnosov, SID zvok), **Letalska patrulja** (navpični strelec v slogu C64: formacije od vseh strani,
   salto, nadgradnje iz označenih formacij, 16 nivojev s štirimi šefi in finalom, 2. krog, dnevni nivo, vadba, co-op za dva,
-  dvoboj in Patruljna tekma do 10 v živo, posnetki najboljših z lestvice, kozmetika letala v trgovini) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
+  dvoboj in Patruljna tekma do 10 v živo, posnetki najboljših z lestvice, kozmetika letala v trgovini), **Kamnito kolo** (jamski kolar na kamnitem enokolesu v slogu C64: 5 stopenj hitrosti,
+  skok, dolg toliko, kolikor hitro pelješ, sklon; 6 odsekov od gozda do vulkana, šef Grabež, moderna vožnja, dnevna proga
+  iz vzorcev, vadba z ghostom, posnetki vnosov, SID zvok) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
   [`prompts/README.md`](prompts/README.md)).
 - Čisti HTML/CSS/JS z ES moduli. **Brez build koraka, brez npm odvisnosti.**
 - Backend: Supabase (anonimna prijava, RLS, realtime). Brez njega vse razen Kazina deluje v **offline načinu**.
@@ -127,7 +129,7 @@ shared/                                   skupni API (dokumentacija: shared/READ
   hub.js room.js ui.js ui.css util.js storage.js config.js progress.js (napredek iger online)
   economy.js quests.js cosmetics.js cosmetics.css   kovanci, naloge, katalog kozmetike
   advent.js advent.json                    adventni koledar (izzivi 1.–24. 12., mejniki)
-  retro/                                   C64 moduli: palette, font, gfx, crt, sid (Svetišče, Patrulja)
+  retro/                                   C64 moduli: palette, font, gfx, crt, sid (Svetišče, Patrulja, Kamnito kolo)
   recap.js                                 letni povzetek: izračun (offline), diapozitivi, kartica za deljenje
   adapters/local.js adapters/supabase.js adapters/types.js
 games/reakcija/                           demo igra (index.html, game.js, logic.js, game.css)
@@ -143,6 +145,7 @@ games/gneca/                              Gneča (sim, grid, level, daily, score
 games/kazino/                             Kazino (engine, machines, render, sounds · README.md), samo s povezavo
 games/svetisce/                           Pot v svetišče (run, trials/<id>.js + .draw.js, engine, bot, replay, audio · README.md)
 games/patrulja/                           Letalska patrulja (sim, levels/, bosses/, bot, replay, net/coop/mp — co-op in tekme v živo, skins · README.md)
+games/kolo/                               Kamnito kolo (sim, patterns, track, sections/, daily, bosses/, bot, replay, ghost · README.md)
 supabase/schema.sql                       shema huba (idempotentna)
 supabase/games/                           SQL posameznih iger (če ga potrebujejo; napredek iger je v skupni game_saves v schema.sql)
 tests/  tests.html                        testi brez build koraka (+ simulacija ekonomije)

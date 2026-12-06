@@ -48,6 +48,7 @@ import { motoristCupTests } from './motorist3.js';
 import { motoristGenTests } from './motorist4.js';
 import { svetisceTests } from './svetisce.js';
 import { patruljaTests } from './patrulja.js';
+import { koloTests } from './kolo.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -1655,6 +1656,9 @@ svetisceTests(test, { eq, ok });
 
 /* ------------------------------------------------------- Letalska patrulja (tests/patrulja.js) */
 patruljaTests(test, { eq, ok });
+
+// Kamnito kolo (prompts/60)
+koloTests(test, { eq, ok });
 /* ------------------------------------------------------- Kazino (tests/kazino.js) */
 kazinoTests(test, { eq, ok });
 

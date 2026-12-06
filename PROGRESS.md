@@ -2675,3 +2675,63 @@ Padci bota z nemirno roko z višjo težavnostjo naraščajo (pri kratki progi st
 - Okno »Proge ni bilo mogoče prevoziti« s ponudbo lažje proge (v meritvah ni bilo neuspeha) — logika je, prikaz ne.
 - Dosežka Kockar in Nemogoče ter seznam `rnd` s pravim profilom na Supabaseu (samo offline adapter).
 - Ročna vožnja človeka: ali so težavnosti 4–5 res »zelo težke« za igralca (bot jih prevozi v 1–2 semenih).
+
+# Kamnito kolo — 1. del
+
+Prompt: `prompts/60-kamnito-kolo.md`. Stanje: **končano** (6. 12. 2026, commit `COMMIT60`). Dokumentacija: `games/kolo/README.md`.
+
+## Načrt
+
+- [x] `balance.js` (vse konstante), fizika v podenotah (`SUB` 64, 60 Hz, brez naključja): 5 stopenj, skok 44 sl./28 px, dolžina
+      po hitrosti, sklon, medpomnilnik skoka, brez »coyote time«
+- [x] Tla (`ground.js`: ravnina, klanec, luknja, voda, lava) in ovire (`obstacles.js`: kamni, debla, veje, strop, želve, hlodi,
+      padajoči kamni, kapniki, netopirji, gejzirji, valeči kamen, sadeži)
+- [x] Knjižnica 45 vzorcev (`patterns.js`) z vstopno/izstopno hitrostjo, `track.js` (samodejni razmiki in kontrolne točke)
+- [x] 6 odsekov (gozd, reka želv, pečine, jama, pobočje, vulkan) in šef Grabež (`bosses/`)
+- [x] Načini Pot, Nadaljuj, Moderna vožnja, Dnevna proga (prvi poskus šteje), Vadba (×0,75, ghost)
+- [x] Bot (iskanje naprej), posnetki vnosov (RLE, `?replay=`), ghost odseka (lastna simulacija), `?demo=1`, `?debug=1`
+- [x] Izris v slogu C64 (paralaksa, tema z baklo v jami, CRT), SID glasba po temah in hitrosti, gumbi na dotik in plošček
+- [x] Napredek online (`cloud.js` → `game_saves`, slot `napredek`), lestvice (pot, dnevna, moderna, odseki), XP, 10 dosežkov,
+      `reportGame`/`reportEvent`, naloge v `games.json`, adventni dan 20
+- [x] Testi `tests/kolo.js` (25), README igre, glavni README
+
+## Meritve (bot, Node)
+
+| Odsek | Dolžina | Ciljni čas | Bot (vadba) | Padci bota |
+|---|---|---|---|---|
+| 1 Gozdna pot | 11.710 px | 77 s | 78,3 s | 0 |
+| 2 Reka želv | 10.010 px | 66 s | 63,2 s | 0 |
+| 3 Pečine | 8.600 px | 56 s | 52,0 s | 0 |
+| 4 Jama | 8.000 px | 84 s | 80,5 s | 0 |
+| 5 Pobočje | 11.500 px | 75 s | 69,5 s | 0 |
+| 6 Vulkan + Grabež | 6.430 px | 66 s | 57,8 s | 0 |
+
+Cela Pot: zmaga brez padca, 401 s, 55.340 točk. Dnevna proga ~208 s. Bot brez nesmrtnosti prevozi 1. in 2. dnevni odsek brez
+napake na 98/100 semenih (s 5× večjim proračunom iskanja 100/100 — vsi so izvedljivi). Vsak od 45 vzorcev je prevozen sam zase.
+
+## Dnevnik
+
+- **Bot** je sprva padal na deblih, želvah in gejzirjih (prekratko obzorje). Rešitev: v zraku samo ena akcija (hitrost se ne
+  spreminja), brez ponovnega preiskovanja enakih stanj, globina 40 kosov po 8 sličic, proračun 60.000.
+- **Želve na dnevni progi** (sprva 85 % semen): zamiki želv so zdaj v valu (vsaka naslednja se potopi malo prej), vzorci s
+  časovanjem pa imajo pred seboj vsaj 200 px ravnine (`pre`), da lahko hitrost prilagodiš ritmu → 98 %.
+- **Jama** je bila z botom 94 s (nad 90 s) → skrajšana na 8.000 px. Ciljni čas Jame (sklon upočasni) in Vulkana (šef) je ročen.
+- Ovira »luknja« je samo oznaka za točke (vsaka luknja/voda/lava), tla so v profilu.
+- `shared/ui.js`: zavihek lestvice ima lahko svoj `order` (točke padajoče, časi naraščajoče na isti lestvici igre).
+- Adventni dan 20 je zdaj Kamnito kolo (»končaj 3 odseke brez napake«, 45 🪙) namesto drugega Rušilca (test: vsaka live igra 1–3×).
+- Preverjeno v brskalniku (`?offline=1`): meni, Pot do konca igre (okno rezultatov), dnevna proga (prvi poskus se zapiše, gumb
+  postane »Vadi dnevno progo«, posnetek `?replay=dnevni`), moderna vožnja (padci, kazen v času), vadba z ghostom, `?debug=1`
+  (»Na šefa«: Grabež, jajca, loki skoka), vseh 6 odsekov z `?demo=1`, telefon 375×812 (gumbi so štrleli 5 px → manjši) in
+  812×375 (gumbi ob straneh), namizje; konzola igre, dashboarda, Svetišča in Patrulje brez napak; `tests.html` 439/439,
+  `node tests/run-node.mjs` 439/439.
+
+## Ni bilo narejeno
+
+- Vse iz 2. dela (prompt 61): nova sveta, šefa, ghosti prijateljev, dirka v živo, kozmetika.
+
+## Ni bilo preverjeno
+
+- Pravi telefon (dotik je preverjen z emulacijo in sintetičnimi `pointer` dogodki), igralni plošček (ni naprave).
+- Celo Pot je odigral samo bot; človek je ročno odigral le začetek 1. odseka (s tipkami v brskalniku).
+- Supabase: sinhronizacija `game_saves` z dveh naprav, lestvice `odsek:N`/`moderna` z naraščajočim vrstnim redom (samo offline adapter).
+- Zvok (SID) — brskalnik v testih ni predvajal zvoka; preverjena je le pot brez napak.

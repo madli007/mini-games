@@ -18,7 +18,7 @@
   { "day": 17, "game": "frnikole", "text": "Zadeni 5 stav v Dirki frnikol", "event": "frnikole:stava", "target": 5, "coins": 40 },
   { "day": 18, "game": "krogla", "text": "Osvoji zlato na kratki progi v Hrčkovi krogli", "event": "krogla:sprint-gold", "coins": 40 },
   { "day": 19, "game": "ladjice", "text": "Premagaj AI Admiral v Ladjicah", "event": "ladjice:admiral-win", "coins": 45 },
-  { "day": 20, "game": "rusilec", "text": "Izrini 12 nasprotnikov v Rušilcu (tudi proti botom)", "event": "rusilec:izriv", "target": 12, "coins": 45 },
+  { "day": 20, "game": "kolo", "text": "V Kamnitem kolesu končaj 3 odseke brez napake", "event": "kolo:clean", "target": 3, "coins": 45 },
   { "day": 21, "game": "skoki", "text": "Na letalnici preleti K-točko", "event": "skoki:letalnica", "coins": 45 },
   { "day": 22, "game": "motorist", "text": "Osvoji zlato medaljo v Motoristu", "event": "motorist:zlato", "coins": 45 },
   { "day": 23, "game": "zaporedje", "text": "V Zaporedju doseži dolžino 15", "event": "zaporedje:len", "cmp": "gte", "goal": 15, "coins": 50 },

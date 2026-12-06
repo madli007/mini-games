@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1408">
+<meta name="description" content="Kamnito kolo — jamski kolar na kamnitem enokolesu v slogu domačih računalnikov iz 80. let: pravo hitrost, pravi skok — čez skale, želve in lavo.">
+<title>Kamnito kolo · MINI GAMES</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%237c78d8'/%3E%3Ccircle cx='8' cy='10' r='5' fill='%234a4a4a'/%3E%3Ccircle cx='8' cy='10' r='4' fill='%237a7a7a'/%3E%3Crect x='7' y='9' width='2' height='2' fill='%23000'/%3E%3Crect x='7' y='1' width='2' height='5' fill='%23946a2c'/%3E%3Crect x='5' y='1' width='6' height='1' fill='%23f2f0e4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../shared/ui.css">
+<link rel="stylesheet" href="../../shared/cosmetics.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body class="mg kl-body">
+  <main class="mg-container kl">
+
+    <!-- MENI -->
+    <section id="menu" class="kl-screen">
+      <div class="kl-hero mg-card mg-card--glow">
+        <canvas id="titleCv" class="kl-titlecv" width="320" height="100" aria-label="Kamnito kolo"></canvas>
+        <p class="mg-muted kl-lead">Ponoči je pernati dinozaver <b>Grabež</b> ukradel <b>vaški žar</b> — žareč kamen, ki greje jamsko vas
+          <b>Kamnišče</b>. Mladi kolar <b>Kremen</b> se na svojem <b>kamnitem enokolesu</b> odpravi po sledeh čez gozd, reko in jame
+          do vulkana. <b>Hitrost izbiraš sam</b>: dolžina skoka je odvisna od nje.</p>
+      </div>
+
+      <div class="kl-modes">
+        <div class="mg-card mg-stack kl-mode">
+          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Pot</h2><span class="mg-badge" id="potBest"></span></div>
+          <p class="mg-muted mg-small" style="margin:0">Šest odsekov zapored, 3 življenja. Po napaki znova na začetku odseka. Dodatno življenje pri 10.000 in nato vsakih 25.000 točk.</p>
+          <label class="mg-check"><input type="checkbox" id="optGhost" checked> <span>Ghost: moj najboljši tek odseka</span></label>
+          <button class="mg-btn mg-btn--cyan mg-btn--big mg-btn--block" id="btnPot">Na pot</button>
+          <button class="mg-btn mg-btn--ghost mg-btn--block" id="btnCont">Nadaljuj od odseka 1</button>
+        </div>
+        <div class="mg-card mg-stack kl-mode">
+          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Dnevna proga</h2><span class="mg-badge mg-badge--yellow" id="dailyState"></span></div>
+          <p class="mg-muted mg-small" style="margin:0">Vsi imajo danes <b>isto progo</b> (~3 min, 6 kratkih odsekov). Šteje <b>prvi poskus</b> — velja na vseh napravah.</p>
+          <div class="mg-small" id="dailyInfo"></div>
+          <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnDaily">Dnevna proga</button>
+        </div>
+        <div class="mg-card mg-stack kl-mode">
+          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Moderna vožnja</h2><span class="mg-badge mg-badge--pink" id="modernBest"></span></div>
+          <p class="mg-muted mg-small" style="margin:0">Neskončno življenj: po napaki na zadnjo kontrolno točko + 3 s kazni. Meri se skupni čas in število padcev — za vse, ki želijo videti ves svet.</p>
+          <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnModern">Moderna vožnja</button>
+        </div>
+        <div class="mg-card mg-stack kl-mode">
+          <h2 class="mg-title" style="margin:0">Vadba</h2>
+          <p class="mg-muted mg-small" style="margin:0">Katerikoli odklenjen odsek. Brez lestvice in kovancev.</p>
+          <select class="mg-select" id="prSec" aria-label="Odsek"></select>
+          <label class="mg-check"><input type="checkbox" id="prSlow"> <span>Počasnejša igra (×0,75)</span></label>
+          <label class="mg-check"><input type="checkbox" id="prInf" checked> <span>Neskončna življenja</span></label>
+          <button class="mg-btn mg-btn--big mg-btn--block" id="btnPractice">Vadi</button>
+        </div>
+      </div>
+
+      <div class="mg-grid mg-grid--2">
+        <div class="mg-card" id="board"></div>
+        <div class="mg-card mg-stack">
+          <h2 class="mg-title" style="margin:0">Nastavitve</h2>
+          <label class="mg-check"><input type="checkbox" id="optSound"> <span>Zvok in glasba (SID)</span></label>
+          <label class="mg-check"><input type="checkbox" id="optCrt"> <span>CRT zaslon (črte, vinjeta)</span></label>
+          <label class="mg-check"><input type="checkbox" id="optTape"> <span>Nalaganje s kasete ob začetku</span></label>
+          <label class="mg-check"><input type="checkbox" id="optSwap"> <span>Gumbi zamenjani (SKOK in SKLON levo)</span></label>
+          <p class="mg-small mg-muted" style="margin:0"><span class="mg-kbd">→</span> / <span class="mg-kbd">D</span> hitreje ·
+            <span class="mg-kbd">←</span> / <span class="mg-kbd">A</span> zavora · <span class="mg-kbd">↑</span> / <span class="mg-kbd">W</span> / <span class="mg-kbd">preslednica</span> skok ·
+            <span class="mg-kbd">↓</span> / <span class="mg-kbd">S</span> sklon (drži) · <span class="mg-kbd">P</span> / <span class="mg-kbd">Esc</span> premor.
+            Telefon: ◀ ▶ levo (drži za spremembo hitrosti), SKOK in SKLON desno. Igralni plošček: smerni gumbi, A skok, B sklon.</p>
+          <p class="mg-small mg-muted" style="margin:0">Hitrost ima 5 stopenj (kamenčki v HUD-u). Skok je vedno enako visok, <b>dolg pa je toliko, kolikor hitro pelješ</b>: široka luknja zahteva vsaj 4. stopnjo.</p>
+        </div>
+      </div>
+
+      <div class="mg-grid mg-grid--2">
+        <div class="mg-card"><h2 class="mg-title">Dosežki</h2><div id="achList" class="kl-ach"></div></div>
+        <div class="mg-card"><h2 class="mg-title">Odseki</h2><div id="secStats"></div></div>
+      </div>
+      <div class="mg-card mg-stack mg-hidden" id="debugCard"></div>
+    </section>
+
+    <!-- IGRA -->
+    <section id="play" class="kl-screen kl-play mg-hidden">
+      <div class="kl-top">
+        <span class="mg-badge mg-badge--cyan" id="modeLbl">Pot</span>
+        <span class="mg-spacer"></span>
+        <button class="mg-btn mg-btn--ghost mg-btn--small" id="btnMute" aria-label="Utišaj zvok">🔊</button>
+        <button class="mg-btn mg-btn--ghost mg-btn--small" id="btnPause" aria-label="Premor">⏸</button>
+        <button class="mg-btn mg-btn--ghost mg-btn--small" id="btnQuit">Prekini</button>
+      </div>
+      <div class="kl-wrap" id="wrap">
+        <div class="kl-pad kl-pad--l" id="padL">
+          <button type="button" class="kl-btn" id="bSlow" aria-label="Zavora">◀</button>
+          <button type="button" class="kl-btn" id="bFast" aria-label="Plin">▶</button>
+        </div>
+        <div class="kl-field">
+          <div class="kl-border" id="border">
+            <canvas id="hud" class="kl-hud" width="320" height="24"></canvas>
+            <div class="kl-stage" id="stage"><canvas id="cv" width="320" height="200"></canvas></div>
+          </div>
+          <div class="kl-repctl mg-hidden" id="repCtl">
+            <button type="button" class="mg-btn mg-btn--small" data-speed="1" aria-pressed="true">×1</button>
+            <button type="button" class="mg-btn mg-btn--small" data-speed="2" aria-pressed="false">×2</button>
+            <button type="button" class="mg-btn mg-btn--small" data-speed="4" aria-pressed="false">×4</button>
+          </div>
+        </div>
+        <div class="kl-pad kl-pad--r" id="padR">
+          <button type="button" class="kl-btn kl-btn--jump" id="bJump" aria-label="Skok">SKOK</button>
+          <button type="button" class="kl-btn kl-btn--duck" id="bDuck" aria-label="Sklon">SKLON</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

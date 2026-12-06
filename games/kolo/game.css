@@ -1,0 +1,79 @@
+/* Kamnito kolo — posebnosti igre (osnova je shared/ui.css). */
+.kl { max-width: 1100px; }
+.kl-hero { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
+.kl-titlecv { width: 320px; max-width: 100%; image-rendering: pixelated; background: #000; border-radius: 4px; }
+.kl-lead { margin: 0; }
+.kl-modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--mg-s4, 16px); margin: var(--mg-s4, 16px) 0; }
+.kl-mode { justify-content: space-between; }
+.kl-ach { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.kl-ach__i { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,.04); opacity: .45; }
+.kl-ach__i.is-on { opacity: 1; background: rgba(255, 230, 80, .08); }
+.kl-ach__i b { display: block; font-size: 13px; }
+.kl-ach__i small { color: var(--mg-dim); font-size: 11px; }
+.kl-sec td, .kl-sec th { padding: 3px 6px; }
+.kl-locked { opacity: .45; }
+.kl-dbg { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 14px; font-size: 12px; }
+.kl-dbg label { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; }
+.kl-dbg input { grid-column: 1 / -1; width: 100%; }
+
+/* igra */
+.kl-play { display: flex; flex-direction: column; gap: 8px; }
+.kl-top { display: flex; gap: 8px; align-items: center; }
+.kl-wrap { display: grid; grid-template-columns: 1fr; grid-template-areas: "field"; justify-items: center; align-items: center; gap: 10px;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.kl-field { grid-area: field; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.kl-border { padding: 8px; background: #5b4714; border-radius: 6px; line-height: 0; display: flex; flex-direction: column; }
+.kl-border.is-loading { transition: none; }
+.kl-stage { position: relative; line-height: 0; overflow: hidden; background: #000; }
+.kl-stage canvas, .kl-hud { display: block; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; }
+.kl-stage.kl-crt::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.26) 3px, rgba(0,0,0,0) 4px),
+    radial-gradient(ellipse at center, rgba(0,0,0,0) 58%, rgba(0,0,0,.55) 100%); }
+.kl-stage.kl-crt canvas { filter: saturate(1.1) contrast(1.05); }
+.kl-repctl { display: flex; gap: 6px; }
+
+/* gumbi na dotik */
+.kl-pad { display: none; gap: 10px; }
+.kl-pad--l { grid-area: l; }
+.kl-pad--r { grid-area: r; }
+.kl-btn { min-width: 72px; min-height: 72px; border-radius: 16px; border: 2px solid rgba(255,255,255,.25); background: rgba(124, 120, 216, .28);
+  color: #f2f0e4; font: 700 22px/1 system-ui, sans-serif; letter-spacing: .02em; touch-action: none; user-select: none; -webkit-user-select: none; }
+.kl-btn--jump, .kl-btn--duck { min-width: 84px; font-size: 15px; }
+.kl-btn--jump { background: rgba(86, 164, 71, .35); }
+.kl-btn--duck { background: rgba(214, 212, 124, .22); }
+.kl-btn.is-down { background: rgba(255, 255, 255, .35); transform: scale(.96); }
+
+body.kl-touch .kl-pad { display: flex; }
+/* portret: polje zgoraj, gumbi spodaj (levo ◀ ▶, desno SKOK SKLON) */
+body.kl-touch .kl-wrap { grid-template-columns: auto 1fr auto; grid-template-areas: "field field field" "l . r"; }
+body.kl-touch .kl-pad--l, body.kl-touch .kl-pad--r { padding: 0 4px; }
+body.kl-touch.kl-swap .kl-wrap { grid-template-areas: "field field field" "r . l"; }
+/* pokrajinsko: polje čez višino, gumbi ob straneh */
+body.kl-touch.kl-land .kl-wrap { grid-template-columns: auto 1fr auto; grid-template-areas: "l field r"; }
+body.kl-touch.kl-land.kl-swap .kl-wrap { grid-template-areas: "r field l"; }
+body.kl-touch.kl-land .kl-pad { flex-direction: column; }
+body.kl-touch.kl-land .kl-pad .kl-btn { min-height: 80px; }
+
+@media (max-width: 420px) {
+  body.kl-touch:not(.kl-land) .kl-pad { gap: 8px; }
+  body.kl-touch:not(.kl-land) .kl-pad--l, body.kl-touch:not(.kl-land) .kl-pad--r { padding: 0; }
+  body.kl-touch:not(.kl-land) .kl-btn { min-width: 66px; min-height: 76px; }
+  body.kl-touch:not(.kl-land) .kl-btn--jump, body.kl-touch:not(.kl-land) .kl-btn--duck { min-width: 76px; font-size: 14px; }
+}
+@media (max-width: 900px) { .kl-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .kl-hero { grid-template-columns: 1fr; }
+  .kl-titlecv { width: 100%; }
+  .kl-modes { grid-template-columns: 1fr; }
+  body.kl-playing .mg-header { display: none; }
+  body.kl-playing .kl { padding-top: 6px; }
+  .kl-border { padding: 3px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  body.kl-playing .mg-header { display: none; }
+  body.kl-playing .kl { padding-top: 4px; }
+  body.kl-playing .kl-top { position: absolute; top: 4px; right: 8px; z-index: 2; }
+  body.kl-playing .kl-top .mg-badge { display: none; }
+  .kl-border { padding: 3px; }
+}

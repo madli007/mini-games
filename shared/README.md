@@ -419,6 +419,8 @@ if (await ui.confirm('Res?', { danger: true })) { … }
 await ui.countdown(3);                                // 3, 2, 1, START
 ui.leaderboard(el, { seed: hub.dailySeed(), period: 'today', format: s => s + ' ms' });
 ui.leaderboard(el, { tabs: [{ label: 'Danes', seed: hub.dailySeed() }, { label: 'Vseh časov' }] });
+// zavihek lahko povozi vrstni red in obliko (npr. točke padajoče, časi naraščajoče — Kamnito kolo):
+ui.leaderboard(el, { tabs: [{ label: 'Točke', seed: 'pot' }, { label: 'Čas', seed: 'moderna', order: 'asc', format: fmtMs }] });
 ui.lobby(el, room, {
   minPlayers: 2,
   onStart: settings => startGame(settings),

@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Kamnito kolo — nova sveta, šefi, ghosti prijateljev, dirka v živo, trgovina (2. del)
 
-> **Stanje:** ⬜ čaka — predpogoj 60
+> **Stanje:** ⬜ čaka — predpogoj 60 ✅
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/61-kamnito-kolo-svetovi.md in ga v celoti izvedi.«**
@@ -11,8 +11,41 @@
 > vnosov in napredek online. Pravilo iz 1. dela velja še naprej: občutek C64 klasike (B.C.'s Quest for Tires),
 > a **vse naše** (ime, junak, liki, svet, ovire, grafika, glasba).
 >
-> **Spoznanja iz 1. dela:** _(dopolni jih izvajalec prompta 60: moduli in funkcije, format odseka in vzorca, maska
-> vnosov, format posnetka in ghosta, tabela hitrosti/skoka, izmerjena težavnost, odstopanja od prompta.)_
+> **Spoznanja iz 1. dela (prompt 60, commit `COMMIT60`):**
+> - **Moduli** (`games/kolo/`): `balance.js` (vse konstante), `ground.js` (profil tal: `flat`/`slope`/`gap`/`water`/`lava`),
+>   `obstacles.js` (`TYPES` z `kind`: solid/platform/pickup/chase/mark/deco; `prepare`, `boxes`, `triggers`, `platformAt`,
+>   stanja `turtleState`/`logLeft`/`dropState`/`stalState`/`batPos`/`geyserState`), `patterns.js` (45 vzorcev),
+>   `track.js` (`build(meta, pieces)`), `sections/0N-*.js` + `index.js` (`SECTIONS`), `daily.js`, `bosses/grabez.js` (+ `.draw.js`),
+>   `sim.js` (`simInit`, `simStep`, `simClone`, `simSkipTo`, `summary`, `stateHash`), `bot.js`, `replay.js`, `ghost.js`,
+>   `engine.js`, `draw.js`, `sprites.js`, `audio.js`, `input.js`, `cloud.js`, `score.js`, `ui-game.js`, `game.js`.
+> - **Fizika:** celoštevilsko, `SUB` = 64 podenot/px, 60 Hz, brez naključja. Stopnje `GEARS` = [80, 112, 144, 176, 208]
+>   podenot/sl.; skok 44 sl., višina 28 px → **dolžina 55 / 77 / 99 / 121 / 143 px**; med skokom se hitrost ne spremeni;
+>   4 sl. na tleh pred skokom, medpomnilnik 4 sl., brez »coyote time«; klanec ±16; sklon vsakih 40 sl. stopnja nižje.
+>   Valeči kamen 140 podenot/sl. (stopnja 3 = 144 mu uide). Polje ostane 320×200 + HUD 24.
+> - **Maska vnosov:** `FAST` 1, `SLOW` 2, `JUMP` 4, `DUCK` 8 (`IN` v `sim.js`). Nova mehanika (liana, zalet) naj
+>   ne doda bitov, če ni nujno — posnetki v1 ostanejo veljavni.
+> - **Odsek:** `build({ id, n, name, theme, h0?, boss?, bossHits?, targetTime?, autoCp? }, '"NAPIS^ 60 kamen 160 cp zelva …')`
+>   — beseda = vzorec, število = ravnina (px), `cp` = kontrolna točka, `"BESEDILO_Z_PODČRTAJI` + `^`/`v`/`>` = napis.
+>   `track.js` sam doda razmik (`SPACING` 90 + `PER_GEAR` 64 na stopnjo razlike med izstopom in vstopom), `pre`
+>   (vzorci s časovanjem: 200 px) in samodejne kontrolne točke (~1800 px; ne v `noCp` vzorcih). **Vzorec:**
+>   `P(id, teme, težavnost 1–3, vstop [min,max], izstop [min,max], dolžina, tla, ovire, dodatno)`. Nova tema: dodaj jo v
+>   `THEMES` (`patterns.js`), `THEME` v `draw.js` (barve neba, gora, tal) in `rideSong` v `audio.js`.
+> - **Ovire:** periodične so funkcija ure odseka `s.t` (in `off`), sprožene si zapomnijo sličico v `s.trig[i]`; ploščadi
+>   (želva, hlod) nosijo Kremena s `flow`. Nove ovire: tip v `TYPES`, `widthOf`, `boxes`, po potrebi `triggers`/`platformAt`.
+> - **Posnetek:** RLE `"<maska hex><dolžina base36>"` ločeno s piko; tek `{ v: 1, seed, mode, start, inf, inputs, score, frames }`
+>   (`?replay=<base64url>|zadnji|dnevni`, dnevni < 8 kB); **ghost odseka** `{ v: 1, n, inputs, frames }` = lastna simulacija
+>   (vadba odseka `n` od uvoda) v koraku z igralcem — za ghoste prijateljev uporabi isti format (≤ 6000 znakov).
+>   `n` je zdaj 1–6; s 3 svetovi ga razširi (ali uporabi `id` odseka) in povečaj `VERSION`.
+> - **Napredek** (`cloud.js`, slot `napredek` v `game_saves`): `reach`, `best`, `secs`, `boss`, `modern`, `daily`, `dayrep`,
+>   `ghost1..6`, `stats` — `NSEC` = 6 pri razširitvi na 18 popravi. Lestvice: `pot` (desc), `moderna` (ms, asc),
+>   dnevna (`score·1000 + 999 − s`), `odsek:N` (ms, asc); `ui.leaderboard` ima zdaj `order` po zavihku.
+> - **Izmerjeno (bot):** odseki 78 / 63 / 52 / 80 / 70 / 58 s, cela Pot 401 s brez padca (55.340 točk), dnevna ~208 s;
+>   dnevni 1.–2. odsek brez napake 98/100 semen. Bot: DFS po kosih 8 sl., globina 40, proračun 60.000 (časovni vzorci
+>   z želvami potrebujejo včasih več — test vzorcev uporablja 300.000). Testi: `tests/kolo.js` (25).
+> - **Konec 1. dela:** Grabež spusti žar in »odleti proti severu« (zaključni napis); dosežek `zar` = »Žar je doma«.
+>   Dnevna proga: finale Grabež (2 preskoka) ali »zadnji skok«. Adventni dan 20 je Kamnito kolo.
+> - **Ni narejeno / ni preverjeno v 1. delu:** pravi telefon in igralni plošček, zvok na napravi, Supabase sinhronizacija
+>   z dveh naprav (vse samo offline adapter). Lastnih tabel ni (`supabase/games/kolo.sql` je nov v tem delu).
 > Pred začetkom preberi `games/kolo/README.md` in sekcijo igre v `PROGRESS.md`; če se kaj spodaj ne ujema z
 > dejansko kodo, velja koda in to zapiši.
 
