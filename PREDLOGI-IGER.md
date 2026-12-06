@@ -31,7 +31,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 73. Pot v svetišče (C64 slog) | 🟡 1. del ✅, 📝 2. del | `games/svetisce/` (prompt 56), prompt 57 |
 | 74. Letalska patrulja (C64 slog, izvedba točke 29) | ✅ 1. in 2. del (`aa3c06c`, `445eb3f`) | `games/patrulja/` (prompta 58, 59) |
 | 72. Kamnito kolo (C64 slog) | 📝 | prompta 60, 61 |
-| 77. Arkana (zbirateljska igra s kartami, paketki, trgovanje) | ⬜ | — |
+| 77. Arkana (zbirateljska igra s kartami, paketki, trgovanje) | 📝 | prompti 72–77 |
 | Vse ostale točke | ⬜ | — |
 
 ## Osnova: hub repo
@@ -839,7 +839,7 @@ Kamnito kolo (lahko skupaj z Jamarjem).
 
 ### Zbirateljska igra s kartami (5. 12. 2026)
 
-77. ⬜ **Arkana (zbirateljska igra s kartami v duhu Yu-Gi-Oh)** ★★★ (delovno ime; drugi predlogi: *Karte usode*,
+77. 📝 **Arkana (zbirateljska igra s kartami v duhu Yu-Gi-Oh)** ★★★ (delovno ime; drugi predlogi: *Karte usode*,
     *Dvoboj senc*) — dvoboji s kartami, **odpiranje paketkov**, zbirka, deckbuilding, trgovanje in tržnica
     - **Občutek:** dvoboj dveh igralcev s **pošastmi** (napad/obramba, položaj napad ali obramba, karta lahko leži
       obrnjena), **uroki** in **pastmi** (odziv v nasprotnikovi potezi), žrtvovanje šibkejših pošasti za priklic
@@ -902,6 +902,9 @@ Kamnito kolo (lahko skupaj z Jamarjem).
       holo učinki, album, prah; 3 = kampanja (zemljevid, ~20 botov, šefi, nagrade); 4 = dvoboj 1v1 online
       (commit-reveal, enak/lastni deck) + paketni turnir; 5 = menjava in tržnica; 6 = 2v2 ekipno, uganka dneva,
       2. komplet, kozmetika (ovitki kart, podloge, avatarji) v trgovini huba.
+    - **Prompti (6. 12. 2026):** [72](prompts/72-arkana.md) motor in trening · [73](prompts/73-arkana-zbirka.md) zbirka in paketki ·
+      [74](prompts/74-arkana-kampanja.md) kampanja · [75](prompts/75-arkana-dvoboj.md) dvoboj online in sealed ·
+      [76](prompts/76-arkana-trznica.md) menjava in tržnica · [77](prompts/77-arkana-2v2-komplet.md) 2v2, uganka dneva, 2. komplet, kozmetika.
 
 ### Asseti s Kenney.nl (za preizkus, 2. 12. 2026)
 

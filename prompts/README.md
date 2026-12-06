@@ -31,6 +31,7 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | [69-herodle-skupine-nadgradnja](69-herodle-skupine-nadgradnja.md) | Herodle: nedeljski mega izziv 5×5, namig za življenje, Skupine prijateljev, razlaga, prijave | srednje–veliko |
 | [70-herodle-zgodbe-karte](70-herodle-zgodbe-karte.md) | Herodle: zgodbe ekip, značke, grb, holo karte | srednje |
 | [71-herodle-sezone-liga](71-herodle-sezone-liga.md) | Herodle: mesečne sezone in liga tedna (idealno po 70) | srednje–veliko |
+| [72-arkana](72-arkana.md) | Arkana: zbirateljska igra s kartami, 1. del — motor pravil, 1. komplet, prednastavljeni decki, trening proti botu (nova igra) | veliko |
 
 ## Vsi prompti
 
@@ -107,9 +108,15 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | 69 | [herodle-skupine-nadgradnja](69-herodle-skupine-nadgradnja.md) | Herodle: nadgradnja Skupin — nedeljski mega izziv 5×5 (5 skupin, 5 življenj, ločena lestvica), namig za življenje 💡, Skupine prijateljev (prvi, najtežja skupina dneva), razlaga zavajajočih skupin, prijava sporne skupine + `--revalidate` prihodnjih ugank | 9 | ⬜ | | 43 ✅ |
 | 70 | [herodle-zgodbe-karte](70-herodle-zgodbe-karte.md) | Herodle: zgodbe ekip (20 ekip, naše besedilo, odklep ko so vsi liki odkriti), značke na profilu, grb igralca, holo karte za 🥇 like z redkostjo in deljenjem iz canvasa | 10 | ⬜ | | 42 ✅ |
 | 71 | [herodle-sezone-liga](71-herodle-sezone-liga.md) | Herodle: mesečne sezone (12 tem, rahla prednost likom teme v razporedu V3, sezonski trak, naloge, okvir za avatar) in liga tedna (točke za mesto v vseh načinih, zmagovalec dobi značko) | 11 | ⬜ | | 42 ✅ (70 priporočen) |
+| 72 | [arkana](72-arkana.md) | Arkana: motor pravil (čisti JS, deterministično), učinki kart kot JSON z ustvarjenim besedilom, 1. komplet »Zora arkan« (~90 kart, slovenska mitologija), proceduralne SVG ilustracije in okvir, 6 prednastavljenih deckov, trening proti botu (3 težavnosti), deckbuilder (peskovnik), simulacija ravnovesja, napredek online | 1/6 | ⬜ | | 01 ✅ |
+| 73 | [arkana-zbirka](73-arkana-zbirka.md) | Arkana: iskre ✦ (ločena valuta, menjava kovanci → iskre), zbirka na strežniku, paketki (RNG v Postgresu, varovalka sreče, javne verjetnosti), obred odpiranja, redkosti in različice s CSS holo, album, prah, začetni paket | 2/6 | ⬜ | | 72 |
+| 74 | [arkana-kampanja](74-arkana-kampanja.md) | Arkana: kampanja — zemljevid 5 pokrajin, ~25 nasprotnikov z osebnostjo in dialogi, šefi s pravili pokrajine in ekskluzivnimi kartami, zvezdice, nagrade na strežniku | 3/6 | ⬜ | | 73 |
+| 75 | [arkana-dvoboj](75-arkana-dvoboj.md) | Arkana: dvoboj 1v1 online (commit-reveal, zaklep decka na strežniku, najboljši iz 3, emote), paketni turnir sealed (solo in soba do 8) | 4/6 | ⬜ | | 73 |
+| 76 | [arkana-trznica](76-arkana-trznica.md) | Arkana: menjava med igralci (zaklep, protiponudba) in tržnica (provizija 5 %, meje cen, povprečje 7 dni, graf cen, pošta) | 5/6 | ⬜ | | 73 |
+| 77 | [arkana-2v2-komplet](77-arkana-2v2-komplet.md) | Arkana: 2v2 ekipno, uganka dneva (generator + reševalnik), 2. komplet z novima mehanikama, kozmetika (hrbet, podloga, ovitek) v trgovini huba tudi za iskre | 6/6 | ⬜ | | 75 (74, 76 priporočena) |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
-**Naslednja prosta številka: 72.**
+**Naslednja prosta številka: 78.**
 
 ## Pravila (da se ne izgubimo)
 

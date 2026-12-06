@@ -361,6 +361,18 @@
     "color": "#6b8fb8"
   },
   {
+    "id": "arkana",
+    "name": "Arkana",
+    "description": "Zbirateljska igra s kartami: prikliči bitja iz slovenskih pravljic, nastavi zanke in premagaj nasprotnika v dvoboju.",
+    "icon": "🃏",
+    "path": "games/arkana/",
+    "players": { "min": 1, "max": 2 },
+    "mode": "turn",
+    "tags": ["karte", "strategija", "zbiranje"],
+    "status": "soon",
+    "color": "#7b4fd6"
+  },
+  {
     "id": "plemena",
     "name": "Plemena",
     "description": "Sezonska strategija: gradi vas, trguj, sklepaj zavezništva in osvajaj sosede.",
