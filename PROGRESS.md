@@ -2545,7 +2545,7 @@ Prompt: `prompts/59-patrulja-coop.md`. Stanje: **končano** (5. 12. 2026). Supab
 
 # Motorist — turnirji
 
-Prompt: `prompts/54-motorist-turnirji.md`. Stanje: **končano** (6. 12. 2026).
+Prompt: `prompts/54-motorist-turnirji.md`. Stanje: **končano** (6. 12. 2026, commit `13d47ce`).
 
 ## Načrt
 

@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Motorist — turnirji (pokali)
 
-> **Stanje:** ✅ narejeno (6. 12. 2026)
+> **Stanje:** ✅ narejeno — commit `13d47ce` (6. 12. 2026)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/54-motorist-turnirji.md in ga v celoti izvedi.«**
