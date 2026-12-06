@@ -2,12 +2,16 @@
    KAMNITO KOLO — posnetek vnosov (RLE po korakih) in predvajanje.
    Tek je določen s seedom, načinom, začetnim odsekom in zaporedjem mask (simStep).
    RLE: »<maska 1 hex><dolžina base36>« ločeno s piko, npr. "0k.1a.43" (maska 0–f: FAST SLOW JUMP DUCK).
-   Posnetek teka: { v: 1, seed, mode, start, inf, inputs: '<rle>', score, frames } · koda za URL: base64url(JSON).
-   Posnetek odseka (ghost): { v: 1, n, inputs, frames } — simulira se kot vadba odseka n od začetka.
+   Posnetek teka: { v: 2, seed, mode, start, inf, inputs: '<rle>', score, frames, scope? (dirka: 'odsek:N' | 'svet:W' | 'dnevna') } · koda za URL: base64url(JSON).
+   Posnetek odseka (ghost): { v: 2, n, inputs, frames } — simulira se kot vadba odseka n (1–18) od začetka.
+   Za objavo (hub.saveGhost, tabela kolo_ghosts) se JSON zakodira v navaden base64 (toB64 / fromB64).
    ===================================================================== */
 import { simInit, simStep, MODES } from './sim.js';
+import { dailySections } from './daily.js';
 
-export const VERSION = 1;
+export const VERSION = 2;          // 2: 18 odsekov (2. del); posnetki v1 (odseki 1–6) ostanejo veljavni
+export const VERSIONS = [1, 2];
+export const NSECT = 18;
 export const MAX_BYTES = 8000;          // dnevni tek mora biti manjši (test)
 export const MAX_GHOST = 6000;          // posnetek odseka v game_saves (6 odsekov + dnevni tek < 60 kB)
 const MAXRUN = 36 ** 3 - 1;
@@ -48,7 +52,10 @@ export function player(rle) {
 }
 
 /** Začetno stanje za posnetek teka. */
-export const initFor = (rep, extra = {}) => simInit({ seed: rep.seed, mode: rep.mode, start: rep.start, inf: !!rep.inf, ...extra });
+export const initFor = (rep, extra = {}) => simInit({
+  seed: rep.seed, mode: rep.mode, start: rep.start, inf: !!rep.inf, scope: rep.scope,
+  ...(rep.v === 1 && rep.mode === 'dnevna' ? { sections: dailySections(rep.seed, 1) } : {}), ...extra,
+});
 
 /** Simuliraj posnetek brez izrisa → končno stanje. */
 export function simulate(rep, { maxFrames = 60 * 60 * 30 } = {}) {
@@ -61,12 +68,13 @@ export function simulate(rep, { maxFrames = 60 * 60 * 30 } = {}) {
 
 const RLE_RE = /^([0-9a-f][0-9a-z]+(\.[0-9a-f][0-9a-z]+)*)?$/;
 export function validReplay(rep) {
-  return !!rep && rep.v === VERSION && typeof rep.seed === 'string' && rep.seed.length <= 80 && MODES.includes(rep.mode) &&
-    Number.isInteger(rep.start) && rep.start >= 1 && rep.start <= 6 && typeof rep.inputs === 'string' && RLE_RE.test(rep.inputs) &&
+  return !!rep && VERSIONS.includes(rep.v) && typeof rep.seed === 'string' && rep.seed.length <= 80 && MODES.includes(rep.mode) &&
+    (rep.scope == null || (typeof rep.scope === 'string' && /^(odsek:\d{1,2}|svet:[1-3]|dnevna)$/.test(rep.scope))) &&
+    Number.isInteger(rep.start) && rep.start >= 1 && rep.start <= (rep.v === 1 ? 6 : NSECT) && typeof rep.inputs === 'string' && RLE_RE.test(rep.inputs) &&
     JSON.stringify(rep).length <= 60000;
 }
 export function validGhost(g) {
-  return !!g && g.v === VERSION && Number.isInteger(g.n) && g.n >= 1 && g.n <= 6 && typeof g.inputs === 'string' &&
+  return !!g && VERSIONS.includes(g.v) && Number.isInteger(g.n) && g.n >= 1 && g.n <= (g.v === 1 ? 6 : NSECT) && typeof g.inputs === 'string' &&
     RLE_RE.test(g.inputs) && Number.isInteger(g.frames) && g.frames > 0 && g.inputs.length <= MAX_GHOST;
 }
 
@@ -81,3 +89,11 @@ export function fromCode(code) {
     return validReplay(rep) ? rep : null;
   } catch { return null; }
 }
+
+/** Navaden base64 (za hub.saveGhost: [A-Za-z0-9+/=]). */
+export const toB64 = obj => b64(unescape(encodeURIComponent(JSON.stringify(obj))));
+export function fromB64(str) {
+  try { return JSON.parse(decodeURIComponent(escape(unb64(String(str))))); } catch { return null; }
+}
+/** Največja dolžina podatkov ghosta v tabeli kolo_ghosts (base64). */
+export const MAX_GHOST_B64 = 12000;

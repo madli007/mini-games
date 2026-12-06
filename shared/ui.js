@@ -334,7 +334,7 @@ export const ui = {
    * @param {{game?:string, seed?:string|null, period?:'all'|'today'|'week', periods?:('all'|'today'|'week')[]|false,
    *          order?:'asc'|'desc', limit?:number, format?:(score:number)=>string, title?:string, tabs?:{label:string, seed?:string|null, period?:string, format?:(score:number)=>string}[]}} [opt]
    *   tabs: lastni zavihki (npr. [{label:'Danes', seed: hub.dailySeed()}, {label:'Vseh časov'}]) — povozi periods
-   *   onRow: (vrstica, tr) => …  klik na vrstico (npr. izbira ghosta); rowHint: (vrstica) => HTML za konec vrstice
+   *   onRow: (vrstica, tr, zavihek) => …  klik na vrstico (npr. izbira ghosta); rowHint: (vrstica, zavihek) => HTML za konec vrstice
    * @returns {{refresh:()=>Promise<void>, el:HTMLElement}}
    */
   leaderboard(container, { game = hub.gameId, seed = null, period = 'all', periods = ['today', 'week', 'all'], order = hub.scoreOrder,
@@ -356,7 +356,7 @@ export const ui = {
         lastRows = rows;
         body.innerHTML = rows.length
           ? `<table class="mg-table"><tbody>${rows.map((r, i) => `<tr class="${r.user_id === hub.userId ? 'mg-me' : ''}${onRow ? ' mg-click' : ''}" data-i="${i}"${onRow ? ' tabindex="0" role="button"' : ''}>
-              <td class="mg-rank">${i + 1}.</td><td>${ui.who(r)}</td><td class="mg-num">${esc((t.format || format)(r.score))}${rowHint ? rowHint(r) : ''}</td></tr>`).join('')}</tbody></table>`
+              <td class="mg-rank">${i + 1}.</td><td>${ui.who(r)}</td><td class="mg-num">${esc((t.format || format)(r.score))}${rowHint ? rowHint(r, t) : ''}</td></tr>`).join('')}</tbody></table>`
           : '<div class="mg-empty">Še ni rezultatov. Bodi prvi!</div>';
       } catch (e) {
         body.innerHTML = `<div class="mg-empty">Lestvice ni bilo mogoče naložiti.</div>`;
@@ -368,11 +368,11 @@ export const ui = {
       const b = e.target.closest('.mg-tab');
       if (b) { active = +b.dataset.i; refresh(); return; }
       const tr = onRow && e.target.closest('tr[data-i]');
-      if (tr && lastRows[+tr.dataset.i]) onRow(lastRows[+tr.dataset.i], tr);
+      if (tr && lastRows[+tr.dataset.i]) onRow(lastRows[+tr.dataset.i], tr, tabList[active]);
     });
     el.addEventListener('keydown', e => {
       const tr = onRow && (e.key === 'Enter' || e.key === ' ') && e.target.closest('tr[data-i]');
-      if (tr && lastRows[+tr.dataset.i]) { e.preventDefault(); onRow(lastRows[+tr.dataset.i], tr); }
+      if (tr && lastRows[+tr.dataset.i]) { e.preventDefault(); onRow(lastRows[+tr.dataset.i], tr, tabList[active]); }
     });
     refresh();
     return { refresh, el };

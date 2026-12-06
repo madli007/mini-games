@@ -35,6 +35,7 @@
     const skokiHills = await Promise.all(sIdx.hills.map(async f => (await fetch('games/skoki/hills/' + f, { cache: 'no-cache' })).json()));
     const skokiParams = await (await fetch('games/skoki/physics-params.json', { cache: 'no-cache' })).json();
     const skokiSql = await (await fetch('supabase/games/skoki.sql', { cache: 'no-cache' })).text();
+    const koloSql = await (await fetch('supabase/games/kolo.sql', { cache: 'no-cache' })).text();
     const skokiRef = await (await fetch('tests/fixtures/skoki-ref.json', { cache: 'no-cache' })).json();
     const skokiBotRef = await (await fetch('tests/fixtures/skoki-bot-ref.json', { cache: 'no-cache' })).json();
     const skokiCareerOld = await (await fetch('tests/fixtures/skoki-career-old.json', { cache: 'no-cache' })).json();
@@ -61,7 +62,7 @@
       line.className = s.startsWith('✔') ? 'ok' : s.startsWith('✘') ? 'bad' : '';
       out.appendChild(line);
     };
-    const { fails } = await runAll(log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, planck });
+    const { fails } = await runAll(log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, planck, koloSql });
     document.title = (fails ? '✘ ' : '✔ ') + document.title;
   </script>
 </body>

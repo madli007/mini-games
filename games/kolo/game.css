@@ -3,7 +3,7 @@
 .kl-hero { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
 .kl-titlecv { width: 320px; max-width: 100%; image-rendering: pixelated; background: #000; border-radius: 4px; }
 .kl-lead { margin: 0; }
-.kl-modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--mg-s4, 16px); margin: var(--mg-s4, 16px) 0; }
+.kl-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--mg-s4, 16px); margin: var(--mg-s4, 16px) 0; }
 .kl-mode { justify-content: space-between; }
 .kl-ach { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .kl-ach__i { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,.04); opacity: .45; }
@@ -31,7 +31,27 @@
     repeating-linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.26) 3px, rgba(0,0,0,0) 4px),
     radial-gradient(ellipse at center, rgba(0,0,0,0) 58%, rgba(0,0,0,.55) 100%); }
 .kl-stage.kl-crt canvas { filter: saturate(1.1) contrast(1.05); }
-.kl-repctl { display: flex; gap: 6px; }
+.kl-repctl { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.kl-world td { font-weight: 700; color: var(--mg-cyan, #4de1ff); padding-top: 8px !important; }
+
+/* dirka: trak napredka (ob strani na širokem zaslonu, pod poljem na telefonu) in TV */
+.kl-side { grid-area: side; width: 100%; max-width: 560px; }
+.kl-strip { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+.kl-strip li { display: grid; grid-template-columns: 20px 1fr auto; gap: 1px 6px; align-items: center; padding: 2px 4px; border-radius: 4px; background: rgba(255,255,255,.04); }
+.kl-strip li.mg-me { background: rgba(80, 230, 255, .12); }
+.kl-strip li.is-gone { opacity: .45; }
+.kl-strip__w { min-width: 0; overflow: hidden; }
+.kl-strip__t { font-variant-numeric: tabular-nums; font-weight: 700; }
+.kl-strip__bar { grid-column: 1 / -1; height: 4px; background: rgba(255,255,255,.08); border-radius: 2px; overflow: hidden; }
+.kl-strip__bar i { display: block; height: 100%; }
+.kl-strip--big { font-size: 20px; gap: 8px; }
+.kl-strip--big li { grid-template-columns: 36px 1fr auto; padding: 6px 10px; }
+.kl-strip--big .kl-strip__bar { height: 12px; border-radius: 6px; }
+.kl-tv__lead { font-size: 22px; }
+.kl-wrap { grid-template-areas: "field" "side"; }
+@media (min-width: 901px) {
+  .kl-wrap:has(.kl-side:not(.mg-hidden)) { grid-template-columns: 1fr 220px; grid-template-areas: "field side"; }
+}
 
 /* gumbi na dotik */
 .kl-pad { display: none; gap: 10px; }
@@ -46,12 +66,13 @@
 
 body.kl-touch .kl-pad { display: flex; }
 /* portret: polje zgoraj, gumbi spodaj (levo ◀ ▶, desno SKOK SKLON) */
-body.kl-touch .kl-wrap { grid-template-columns: auto 1fr auto; grid-template-areas: "field field field" "l . r"; }
+body.kl-touch .kl-wrap { grid-template-columns: auto 1fr auto; grid-template-areas: "field field field" "side side side" "l . r"; }
 body.kl-touch .kl-pad--l, body.kl-touch .kl-pad--r { padding: 0 4px; }
-body.kl-touch.kl-swap .kl-wrap { grid-template-areas: "field field field" "r . l"; }
+body.kl-touch.kl-swap .kl-wrap { grid-template-areas: "field field field" "side side side" "r . l"; }
 /* pokrajinsko: polje čez višino, gumbi ob straneh */
-body.kl-touch.kl-land .kl-wrap { grid-template-columns: auto 1fr auto; grid-template-areas: "l field r"; }
-body.kl-touch.kl-land.kl-swap .kl-wrap { grid-template-areas: "r field l"; }
+body.kl-touch.kl-land .kl-wrap { grid-template-columns: auto 1fr auto; grid-template-areas: "l field r" "l side r"; }
+body.kl-touch.kl-land.kl-swap .kl-wrap { grid-template-areas: "r field l" "r side l"; }
+body.kl-touch.kl-land .kl-side .kl-strip { flex-direction: row; flex-wrap: wrap; font-size: 10px; }
 body.kl-touch.kl-land .kl-pad { flex-direction: column; }
 body.kl-touch.kl-land .kl-pad .kl-btn { min-height: 80px; }
 

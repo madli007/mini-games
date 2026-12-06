@@ -1,7 +1,7 @@
 /* =====================================================================
-   Testi igre Kamnito kolo (games/kolo/) — prompts/60-kamnito-kolo.md.
+   Testi igre Kamnito kolo (games/kolo/) — prompts/60-kamnito-kolo.md in 61-kamnito-kolo-svetovi.md.
    Registrira jih tests/tests.js. Število semen: ctx.koloSeeds (Node 100, brskalnik 10);
-   ctx.koloFull (Node) požene bota še na vseh šestih odsekih.
+   ctx.koloFull (Node) požene bota še na vseh 18 odsekih in čez celo Pot; ctx.koloSql = supabase/games/kolo.sql.
    ===================================================================== */
 import { simInit, simStep, simSkipTo, simClone, summary, stateHash, IN, jumpH, MODES } from '../games/kolo/sim.js';
 import { makeBot, botRun } from '../games/kolo/bot.js';
@@ -16,6 +16,12 @@ import * as RP from '../games/kolo/replay.js';
 import * as CL from '../games/kolo/cloud.js';
 import * as GR from '../games/kolo/bosses/grabez.js';
 import { makeGhost, sectionRecorder } from '../games/kolo/ghost.js';
+import { WORLD_THEMES, MECH_INTRO } from '../games/kolo/patterns.js';
+import { dailyWorld } from '../games/kolo/daily.js';
+import { raceSections, runSections, progressOf } from '../games/kolo/sim.js';
+import * as RC from '../games/kolo/race.js';
+import { skinOf, DEFAULT_SKIN } from '../games/kolo/skins.js';
+import { GAME_ITEMS, GAME_SLOTS } from '../shared/cosmetics.js';
 
 const SUB = B.SUB;
 const dailySeeds = n => Array.from({ length: n }, (_, i) => new Date(Date.UTC(2026, 0, 1) + i * 864e5).toISOString().slice(0, 10));
@@ -308,16 +314,20 @@ export function koloTests(test, { eq, ok }) {
   });
 
   /* ---------------------------------------------------------- odseki in poštenost */
-  test('kolo: 6 odsekov, vzorci se ujemajo s hitrostmi, stiki z dovolj ravnine', () => {
-    eq(SECTIONS.length, 6);
+  test('kolo: 18 odsekov v 3 svetovih, vzorci se ujemajo s hitrostmi, stiki z dovolj ravnine', () => {
+    eq(SECTIONS.length, 18);
+    eq(THEMES.length, 18);
     eq(SECTIONS.map(s => s.theme), THEMES);
-    eq(SECTIONS.map(s => s.n), [1, 2, 3, 4, 5, 6]);
-    ok(SECTIONS[5].boss === 'grabez');
+    eq(SECTIONS.map(s => s.n), Array.from({ length: 18 }, (_, i) => i + 1));
+    eq(SECTIONS.filter(s => s.boss).map(s => [s.n, s.boss]), [[6, 'grabez'], [12, 'mrazoklun'], [18, 'gnezdo']]);
+    for (const s of SECTIONS) ok(s.targetTime > 0 && (s.checkpoints || []).length >= 1, s.id + ': ciljni čas in kontrolne točke');
     for (const p of Object.values(PATTERNS)) {
       for (const iv of [p.entry, p.exit]) ok(iv[0] >= 1 && iv[1] <= 5 && iv[0] <= iv[1], 'interval ' + p.id);
-      const carried = p.obstacles.some(o => O.TYPES[o.type].kind === 'platform');
-      if (!carried) for (const g of p.ground) if (g.t !== 'slope') ok(B.jumpLength(p.entry[1]) > g.w + 8, `${p.id}: luknja ${g.w} pri vstopni stopnji ${p.entry[1]}`);
-      if (!carried) for (const g of p.ground) if (g.t !== 'slope' && p.entry[0] > 1) ok(B.jumpLength(p.entry[0]) > g.w + 4, `${p.id}: najnižja vstopna stopnja`);
+      const HOLE = g => !['slope', 'snow', 'ice', 'mud', 'neck'].includes(g.t);   // površine niso luknje
+      // nosilci čez vodo/prepad: želva, hlod, lokvanj, liana, gejzir; vrat brontozavra je tla
+      const carried = p.obstacles.some(o => ['platform', 'lily', 'vine', 'lift'].includes(O.TYPES[o.type].kind));
+      if (!carried) for (const g of p.ground) if (HOLE(g)) ok(B.jumpLength(p.entry[1]) > g.w + 8, `${p.id}: luknja ${g.w} pri vstopni stopnji ${p.entry[1]}`);
+      if (!carried) for (const g of p.ground) if (HOLE(g) && p.entry[0] > 1) ok(B.jumpLength(p.entry[0]) > g.w + 4, `${p.id}: najnižja vstopna stopnja`);
     }
     for (const th of THEMES) for (let g = 1; g <= 5; g++) ok(byTheme(th, 1).some(p => p.entry[0] <= g && g <= p.entry[1]), `${th}: lahek vzorec za stopnjo ${g}`);
     for (const s of SECTIONS) checkJunctions(s);
@@ -344,10 +354,23 @@ export function koloTests(test, { eq, ok }) {
     eq(a, b);
     ok(JSON.stringify(dailyPlan('2026-05-06')) !== a);
     let boss = 0;
+    const worlds = [0, 0, 0, 0];
     for (const d of dailySeeds(N)) {
-      const secs = dailySections(d);
+      const secs = dailySections(d), w = dailyWorld(d);
+      worlds[w]++;
       eq(secs.length, B.DAILY.sections);
-      eq(secs.map(s => s.theme), THEMES);
+      eq(secs.map(s => s.theme), WORLD_THEMES[w - 1]);
+      // pred PRVO pojavitvijo vsake mehanike je uvodni napis
+      const seen = new Set();
+      for (const day of dailyPlan(d)) {
+        for (let i = 0; i < day.pieces.length; i++) {
+          const pc = PATTERNS[day.pieces[i]];
+          if (!pc?.mech || seen.has(pc.mech)) continue;
+          seen.add(pc.mech);
+          ok(day.pieces.slice(Math.max(0, i - 3), i).includes('"' + MECH_INTRO[pc.mech]), `${d}: napis pred ${pc.mech}`);
+        }
+      }
+      if (secs[5].boss) eq(secs[5].boss, ['grabez', 'mrazoklun', 'gnezdo'][w - 1], 'šef sveta');
       for (const s of secs) {
         checkJunctions(s);
         const t = s.length / (B.GEARS[3] / SUB) / B.FPS;
@@ -355,7 +378,10 @@ export function koloTests(test, { eq, ok }) {
       }
       if (secs[5].boss) boss++;
     }
-    ok(boss > N * 0.3 && boss < N * 0.7, 'finale: Grabež ali zadnji skok ' + boss);
+    ok(boss > N * 0.3 && boss < N * 0.7, 'finale: šef ali zadnji skok ' + boss);
+    ok(worlds[1] > N * 0.15 && worlds[2] > N * 0.15 && worlds[3] > N * 0.15, 'vsi trije svetovi ' + worlds.slice(1));
+    // 1. del: dnevne proge prvega sveta ostanejo enake (stari posnetki)
+    eq(dailySections('2026-02-14', 1).map(s => s.theme), WORLD_THEMES[0]);
   });
 
   test('kolo: bot brez nesmrtnosti prevozi 1. in 2. dnevni odsek brez napake (≥ 90 % semen)', ctx => {
@@ -370,11 +396,21 @@ export function koloTests(test, { eq, ok }) {
     ok(clean >= Math.ceil(N * 0.9), `${clean}/${N}`);
   });
 
-  test('kolo: bot z nesmrtnostjo prevozi vse odseke in sproži Grabeža', () => {
-    const s = simInit({ seed: 'g', mode: 'pot', god: true });
+  test('kolo: bot z nesmrtnostjo prevozi Pot (Node: vseh 18, zemljevida, konec, 2. krog; brskalnik: 3. svet)', ctx => {
+    const full = !!ctx?.koloFull;
+    const s = simInit({ seed: 'g', mode: full ? 'pot' : 'nadaljuj', start: full ? 1 : 13, god: true });
     const bot = makeBot({ budget: 2000, depth: 4 });
-    for (let f = 0; f < 60 * 60 * 12 && !s.over; f++) simStep(s, bot(s));
-    ok(s.won, 'zmaga'); eq(s.sectionsDone, 6); eq(s.falls, 0);
+    const evs = [];
+    for (let f = 0; f < 60 * 60 * 45 && !s.over && s.round < 2; f++) { simStep(s, bot(s)); for (const e of s.events) if (['map', 'ending', 'round', 'bossDown'].includes(e.t)) evs.push(e); }
+    eq(s.falls, 0);
+    eq(s.sectionsDone, full ? 18 : 6);
+    eq(s.endings, 1, 'zaključna sekvenca');
+    eq(evs.filter(e => e.t === 'map').map(e => e.world), full ? [1, 2] : []);
+    eq(s.bosses, full ? ['grabez', 'mrazoklun', 'gnezdo'] : ['gnezdo']);
+    // 2. krog: znova od 1. odseka, hitrejše ovire, točke ×2
+    eq(s.round, 2); eq(s.si, 0); eq(s.tmul, 100 + B.ROUND.step); eq(s.pmul, B.ROUND.points);
+    for (let f = 0; f < 120; f++) simStep(s, 0);
+    ok(s.ot > s.t, 'ura ovir teče hitreje ' + s.ot + ' > ' + s.t);
   });
 
   test('kolo: vsak vzorec je prevozen (bot, brez nesmrtnosti)', () => {
@@ -388,16 +424,18 @@ export function koloTests(test, { eq, ok }) {
     }
   });
 
-  test('kolo: odseki 40–90 s z botom, Grabež premagan (Node: vseh 6, brskalnik: 1. in 6.)', ctx => {
-    const list = ctx?.koloFull ? [1, 2, 3, 4, 5, 6] : [1, 6];
+  test('kolo: odseki 40–90 s z botom, šefi premagani (Node: vseh 18, brskalnik: 1., 6., 12. in 18.)', ctx => {
+    const list = ctx?.koloFull ? Array.from({ length: 18 }, (_, i) => i + 1) : [1, 6, 12, 18];
     for (const n of list) {
       const s = simInit({ seed: 'b', mode: 'vadba', start: n, inf: true });
-      const bot = makeBot();
-      for (let f = 0; f < 60 * 60 * 3 && s.phase !== 'tally' && !s.over; f++) simStep(s, bot(s));
+      const bot = makeBot(), evs = new Set();
+      for (let f = 0; f < 60 * 60 * 3 && s.phase !== 'tally' && !s.over; f++) { simStep(s, bot(s)); for (const e of s.events) evs.add(e.t); }
       ok(s.rec, 'odsek ' + n + ' končan');
+      const need = { 8: 'crack', 12: 'wallBreak', 13: 'lily', 15: 'vine', 16: 'lift' }[n];
+      if (need) ok(evs.has(need), `odsek ${n}: mehanika ${need}`);
       const sec_ = s.rec.frames / B.FPS;
       ok(sec_ >= 40 && sec_ <= 90, `odsek ${n}: ${sec_.toFixed(1)} s`);
-      if (n === 6) ok(s.rec.boss, 'Grabež premagan');
+      if (n % 6 === 0) ok(s.rec.boss && s.rec.bossKind === SECTIONS[n - 1].boss, 'šef premagan v odseku ' + n);
     }
   });
 
@@ -415,10 +453,16 @@ export function koloTests(test, { eq, ok }) {
     eq(stateHash(t), stateHash(s)); eq(t.score, s.score);
     eq(RP.fromCode(RP.toCode(rep)), rep);
     eq(RP.fromCode('neveljavno'), null);
-    ok(!RP.validReplay({ ...rep, mode: 'x' })); ok(!RP.validReplay({ ...rep, start: 9 }));
+    ok(!RP.validReplay({ ...rep, mode: 'x' })); ok(!RP.validReplay({ ...rep, start: 19 })); ok(RP.validReplay({ ...rep, start: 9 }));
+    ok(!RP.validReplay({ ...rep, v: 1, start: 9 }), 'v1 pozna le 6 odsekov');
+    ok(RP.validReplay({ ...rep, mode: 'dirka', scope: 'svet:2' })); ok(RP.validReplay({ ...rep, mode: 'dirka', scope: 'odsek:14' }));
+    ok(!RP.validReplay({ ...rep, mode: 'dirka', scope: 'svet:4' })); ok(!RP.validReplay({ ...rep, mode: 'dirka', scope: 'odsek:d' }));
     ok(CL.checkDayRep({ day: d, score: s.score, rep }), 'dnevni posnetek gre v oblak');
     eq(summary(t).score, s.score);
-    ok(MODES.length === 5);
+    eq(MODES.length, 6);
+    // posnetek v1 dnevne proge (1. del) se predvaja v 1. svetu
+    const v1 = { ...rep, v: 1 };
+    eq(stateHash(RP.simulate(v1)), stateHash(s));
   });
 
   test('kolo: ghost natanko sledi teku odseka', () => {
@@ -435,8 +479,8 @@ export function koloTests(test, { eq, ok }) {
   });
 
   test('kolo: oblak — preverjanje in spajanje napredka z dveh naprav', () => {
-    eq(CL.checkReach(4), 4); eq(CL.checkReach(0), undefined); eq(CL.checkReach(99), 6);
-    eq(CL.checkSecs({ 1: { t: 70000, s: 9000, c: true }, 9: { t: 1 }, x: 3 }), { 1: { t: 70000, s: 9000, c: true } });
+    eq(CL.checkReach(4), 4); eq(CL.checkReach(0), undefined); eq(CL.checkReach(99), 18); eq(CL.checkReach(17), 17);
+    eq(CL.checkSecs({ 1: { t: 70000, s: 9000, c: true }, 19: { t: 1 }, x: 3 }), { 1: { t: 70000, s: 9000, c: true } });
     eq(CL.mergeSecs({ 1: { t: 70000, s: 9000, c: false } }, { 1: { t: 0, s: 12000, c: true }, 2: { t: 60000, s: 1, c: false } }),
       { 1: { t: 70000, s: 12000, c: true }, 2: { t: 60000, s: 1, c: false } });
     eq(CL.mergeModern({ t: 400000, falls: 3 }, { t: 400000, falls: 1 }).falls, 1);
@@ -445,8 +489,20 @@ export function koloTests(test, { eq, ok }) {
     eq(CL.mergeDaily(a, { ...b, day: '2026-03-02' }).day, '2026-03-02');
     eq(CL.checkDaily({ day: 'x' }), undefined);
     eq(CL.checkStats({ runs: 3, meters: -1 }), { runs: 3, meters: 0, sections: 0, bosses: 0 });
-    eq(CL.RULES.length, 8 + CL.NSEC);
-    ok(CL.RULES.every(r => r.key('u').startsWith('kolo:')));
+    eq(CL.NSEC, 18);
+    const all = [...CL.RULES, ...CL.RULES2, ...CL.RULES3];
+    eq(all.filter(r => r.name.startsWith('ghost')).map(r => r.name), Array.from({ length: 18 }, (_, i) => 'ghost' + (i + 1)));
+    eq(new Set(all.map(r => r.key('u'))).size, all.length, 'ključi so različni');
+    ok(all.every(r => r.key('u').startsWith('kolo:')));
+    // najdlje prišel, končni žar, premagani ghosti prijateljev, tekmeci
+    eq(CL.checkFar({ r: 2, n: 7 }), { r: 2, n: 7 }); eq(CL.checkFar({ r: 1, n: 19 }), { r: 1, n: 18 }); eq(CL.checkFar({ r: 0, n: 3 }), undefined);
+    eq(CL.mergeFar({ r: 1, n: 18 }, { r: 2, n: 3 }), { r: 2, n: 3 });
+    eq(CL.mergeFin({ mraz: true, zar: false, rounds: 1 }, { mraz: false, zar: true, rounds: 3 }), { mraz: true, zar: true, rounds: 3 });
+    eq(CL.mergeBeat({ day: '2026-03-01', n: 3 }, { day: '2026-03-02', n: 1 }).day, '2026-03-02');
+    eq(CL.mergeBeat({ day: '2026-03-02', n: 1 }, { day: '2026-03-02', n: 2 }).n, 2);
+    const riv = CL.checkRivals([{ id: 'a', name: 'Ana' }, { id: 'b', name: 'Bor' }, { x: 1 }]);
+    eq(riv.map(r => r.id), ['a', 'b']);
+    ok(CL.checkRivals(Array.from({ length: 50 }, (_, i) => ({ id: 'u' + i, name: 'U' }))).length <= 30, 'največ 30 tekmecev');
   });
 
   test('kolo: lestvice in XP', () => {
@@ -455,7 +511,197 @@ export function koloTests(test, { eq, ok }) {
     ok(SC.dailyBoard(101, 60 * 900) > SC.dailyBoard(100, 60 * 10));
     eq(SC.xpFor({ sections: 6, boss: true }), 110);
     eq(SC.xpFor({ sections: 6, boss: true, daily: true }), 140);
+    eq(SC.xpFor({ sections: 18, bosses: 3, finale: true }), 10 + 180 + 120 + 60);
+    eq(SC.xpFor({ raceWin: true }), 30);
+    eq(SC.xpFor({ ghostBeats: 7 }), 10 + 30, 'največ 3 ghosti prijateljev');
+    eq(SC.GHOST_BEAT_DAY, 3);
     eq(SC.framesToMs(60), 1000);
     eq(SC.fmtTime(83440), '1:23,4'); eq(SC.fmtTime(59999), '1:00,0');
   });
+  /* ---------------------------------------------------------- 2. del: mehanike */
+  /** Postavi Kremena na x (px) s stopnjo g (na tleh, hitrost dosežena). */
+  const place = (s, xPx, g) => { simSkipTo(s, xPx); s.k.gear = g; s.k.v = B.GEARS[g - 1]; s.k.brk = 0; s.events.length = 0; };
+
+  test('kolo: led — zavora prime z zamikom (drsenje), na suhem takoj', () => {
+    const ice = sec('drsa-luknja 200', { theme: 'sveca' });
+    const s = riding(ice);
+    place(s, ice.pieces[0].x + 24, 3);
+    simStep(s, IN.SLOW);
+    let f = 1;
+    while (s.k.gear === 3 && f < 60) { simStep(s, 0); f++; }
+    eq(s.k.gear, 2); eq(f, B.ICE.brakeDelay, 'zamik zavore na ledu');
+    const dry = riding(sec('kamen 200'));
+    setGear(dry, 3);
+    simStep(dry, IN.SLOW);
+    eq(dry.k.gear, 2, 'na suhem takoj');
+  });
+
+  test('kolo: ledena stena — prebije jo le zalet (1 s na 5. stopnji)', () => {
+    const wall = sec('stena 200', { theme: 'prelaz' });
+    const wx = wall.pieces[0].x + 380;
+    const a = riding(wall);
+    place(a, wx - 260, 5); a.k.g5 = 0;
+    const ea = until(a, IN.FAST, st => st.k.x > (wx + 40) * SUB || st.phase === 'fall');
+    eq(evOf(ea, 'wallBreak').length, 1, 'zalet prebije steno');
+    const b = riding(wall);
+    place(b, wx - 60, 5); b.k.g5 = 0;
+    const eb = until(b, IN.FAST, st => st.k.x > (wx + 40) * SUB || st.phase === 'fall');
+    eq(evOf(eb, 'die').map(e => e.why), ['stena'], 'brez zaleta padeš');
+  });
+
+  test('kolo: liana — ujame jo skok; višja stopnja = večji zamah in daljši let', () => {
+    const vine = sec('liana 200', { theme: 'liane' });
+    const vx = vine.pieces[0].x + 100;
+    const res = {};
+    for (const g of [3, 4, 5]) {
+      for (let d = 30; d <= 140 && !res[g]; d += 2) {
+        const s = riding(vine);
+        place(s, vx - d, g);
+        let sw = 0, rel = null;
+        const evs = until(s, st => (st.k.air || st.k.x < (vx - d) * SUB + 2 * SUB ? 0 : IN.JUMP) | (st.k.x >= (vx - d) * SUB && !st.k.air && !sw ? IN.JUMP : 0),
+          (st, e) => { if (st.k.sw >= 0) sw = st.k.swa1; if (e.some(x => x.t === 'release')) rel = st.k.x; return st.phase === 'fall' || (rel != null && !st.k.air); }, 600);
+        if (evOf(evs, 'vine').length && s.phase !== 'fall') res[g] = { sw, land: s.k.x };
+      }
+      ok(res[g], 'liana ujeta pri stopnji ' + g);
+    }
+    ok(res[3].sw < res[4].sw && res[4].sw <= res[5].sw, 'zamah ' + [res[3].sw, res[4].sw, res[5].sw]);
+  });
+
+  test('kolo: gejzir dvigne, lokvanji, vrat brontozavra in pterozavri so prevozni (bot)', () => {
+    for (const [id, theme, ev] of [['dvig', 'para', null], ['lokvanji', 'mocvirje', null], ['bronto', 'bronto', null], ['pterovi', 'ptero', null], ['razpoke', 'jezero', null], ['creda', 'mamut', null]]) {
+      const s = simInit({ seed: 'm', mode: 'vadba', inf: true, sections: [sec(`${id} 200`, { theme })] });
+      const bot = makeBot({ budget: 300000 });
+      const evs = [];
+      for (let f = 0; f < 60 * 60 && s.phase !== 'tally' && !s.over; f++) { simStep(s, bot(s)); evs.push(...s.events); }
+      eq(s.falls, 0, id);
+      if (ev) ok(evOf(evs, ev).length >= 1, id + ': dogodek ' + ev);
+    }
+  });
+
+  test('kolo: 2. krog — ovire hitrejše (zgornja meja), deterministično', () => {
+    eq(Math.min(B.ROUND.cap, 100 + 9 * B.ROUND.step), B.ROUND.cap);
+    const a = simInit({ seed: 'r', mode: 'vadba', start: 8, inf: true }), b = simInit({ seed: 'r', mode: 'vadba', start: 8, inf: true });
+    a.round = b.round = 2; a.tmul = b.tmul = 120;
+    for (let f = 0; f < 900; f++) { simStep(a, f % 7 ? IN.FAST : 0); simStep(b, f % 7 ? IN.FAST : 0); }
+    eq(stateHash(a), stateHash(b));
+    ok(a.ot === Math.floor(a.t * 120 / 100));
+  });
+
+  /* ---------------------------------------------------------- ghosti (hub.saveGhost) */
+  test('kolo: ghost odseka — base64 za kolo_ghosts, velikost, smer lestvic', () => {
+    const s = simInit({ seed: 'gb', mode: 'vadba', start: 8, inf: true });
+    const bot = makeBot(), rec = sectionRecorder(8);
+    for (let f = 0; f < 60 * 60 * 3 && s.phase !== 'tally'; f++) { const m = bot(s); rec.push(m); simStep(s, m); }
+    const g = rec.done(s.time);
+    const b64 = RP.toB64(g);
+    ok(/^[A-Za-z0-9+/=]+$/.test(b64), 'samo znaki base64');
+    ok(b64.length <= RP.MAX_GHOST_B64, 'velikost ' + b64.length);
+    eq(RP.fromB64(b64), g);
+    eq(RP.fromB64('%%%'), null);
+    const gh = makeGhost(g, { name: 'Ana', mark: 2 });
+    let n = 0; while (!gh.done && n++ < 60 * 60 * 3) gh.step();
+    ok(gh.done, 'ghost konča odsek');
+    // časi odsekov so v kolo_ghosts nad najmanjšim mogočim časom
+    ok(SC.framesToMs(g.frames) >= RC.minFrames([SECTIONS[7]]) * 1000 / 60, 'čas ghosta je mogoč');
+  });
+
+  test('kolo: kolo.sql — blok SECTIONS = race.minFrames, smer po predponi, omejitve', ctx => {
+    if (!ctx?.koloSql) return;
+    const sql = ctx.koloSql;
+    const blk = sql.match(/-- BEGIN SECTIONS[\s\S]*?-- END SECTIONS/);
+    ok(blk, 'blok SECTIONS');
+    const rows = [...blk[0].matchAll(/\('odsek:(\d+)', (\d+)\)/g)].map(m => [+m[1], +m[2]]);
+    eq(rows.length, 18);
+    for (const [n, ms] of rows) eq(ms, Math.floor(RC.minFrames([SECTIONS[n - 1]]) * 1000 / 60), 'odsek ' + n);
+    ok(/where g\.time_ms > excluded\.time_ms/.test(sql) && /where g\.time_ms < excluded\.time_ms/.test(sql), 'asc za odseke, desc za dnevno');
+    ok(sql.includes('char_length(p_data) > ' + RP.MAX_GHOST_B64), 'omejitev velikosti = MAX_GHOST_B64');
+    ok(/security definer set search_path = ''/.test(sql) && /security invoker/.test(sql), 'private definer + public invoker');
+    ok(!/grant (insert|update|delete)/i.test(sql), 'tabel ne piše nihče neposredno');
+  });
+
+  /* ---------------------------------------------------------- dirka v živo */
+  test('kolo: dirka — proga, sporočila stanja, interpolacija', () => {
+    eq(raceSections('odsek:9').map(s => s.n), [9]);
+    eq(raceSections('svet:2').map(s => s.n), [7, 8, 9, 10, 11, 12]);
+    eq(raceSections('odsek:99').map(s => s.n), [18]);
+    eq(raceSections('dnevna', '2026-03-03').length, 6);
+    eq(runSections('dirka', 1, 'x', 'svet:3').map(s => s.n), [13, 14, 15, 16, 17, 18]);
+    const s = simInit({ seed: 'd', mode: 'dirka', scope: 'svet:1' });
+    for (let f = 0; f < 400; f++) simStep(s, IN.FAST);
+    const st = RC.encodeSt(s, 7);
+    eq(RC.decodeSt(JSON.parse(JSON.stringify(st))), st);
+    eq(RC.decodeSt({ ...st, g: 9 }), null); eq(RC.decodeSt({ ...st, x: 1.5 }), null); eq(RC.decodeSt(null), null); eq(RC.decodeSt({ ...st, sid: 'x'.repeat(40) }), null);
+    eq(RC.decodeFin({ t: 100, fl: 0 }), { t: 100, fl: 0, p: 0 }); eq(RC.decodeFin({ t: 0, fl: 0 }), null);
+    ok(progressOf(s).px > 0, 'napredek');
+    const kk = RC.kOf(st);
+    ok(Math.abs(kk.x - s.k.x) <= SUB, 'kOf vrne podenote');
+    // interpolacija z zamikom 100 ms
+    const ip = new RC.Interp(100);
+    eq(ip.at(0), null);
+    ip.push({ ...st, i: 1, x: 0 }, 1000); ip.push({ ...st, i: 2, x: 400 }, 1100);
+    eq(ip.at(1150).x, 200);
+    ip.push({ ...st, i: 1, x: 999 }, 1200);                 // staro sporočilo se zavrže
+    eq(ip.last.x, 400);
+    ip.push({ ...st, i: 3, x: 4000 }, 1200);                // skok (kontrolna točka) — brez drsenja
+    eq(ip.at(1250).x, 4000);
+    ip.push({ ...st, i: 4, sid: 'drug', x: 10 }, 1300);     // nov odsek — brez interpolacije čez mejo
+    eq(ip.at(1500).x, 10);
+  });
+
+  test('kolo: dirka — vrstni red, nemogoči časi, odhod, rezultati, ponovna povezava', () => {
+    const secs = raceSections('svet:1');
+    const lo = RC.minFrames(secs);
+    ok(lo > 60 * 60 * 2, 'svet ni mogoč pod 2 min: ' + lo);
+    ok(!RC.possible(lo - 1, secs)); ok(RC.possible(lo, secs)); ok(!RC.possible(1.5, secs));
+    const status = new Map([
+      ['a', { done: 1, t: lo + 600, fl: 2, p: 9 }],
+      ['b', { done: 1, t: lo + 300, fl: 5, p: 9 }],
+      ['c', { done: 0, p: 5000 }],
+      ['d', { done: 0, p: 7000, gone: 1 }],
+      ['e', { done: 1, t: lo + 300, fl: 1, p: 9 }],
+      ['f', { done: 1, t: 10, fl: 0, p: 9, bad: 1 }],
+    ]);
+    const roster = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+    eq(RC.standings(roster, status).map(r => r.id), ['e', 'b', 'a', 'c', 'g', 'd', 'f']);
+    eq(RC.winnerOf(roster, status), 'e');
+    eq(RC.winnerOf(['c', 'd'], status), null, 'nihče ni končal');
+    // vsak host (tudi novi po prenosu) izračuna iste rezultate
+    const r1 = RC.resultRows(roster, status, secs), r2 = RC.resultRows(roster.slice().reverse(), new Map([...status].reverse()), secs);
+    eq(r1, r2);
+    eq(r1.find(r => r.id === 'f').bad, 1); eq(r1.find(r => r.id === 'c').dnf, 1);
+    const cheat = RC.resultRows(['x'], new Map([['x', { done: 1, t: lo - 10, fl: 0 }]]), secs);
+    eq(cheat[0].bad, 1, 'nemogoč čas → diskvalifikacija');
+    // padec v dirki: kontrolna točka + kazen; ponovna povezava od zadnje kontrolne točke
+    const s = simInit({ seed: 'd', mode: 'dirka', scope: 'odsek:2' });
+    while (s.phase === 'intro') simStep(s, 0);
+    for (let f = 0; f < 600; f++) simStep(s, IN.FAST);
+    const cp = RC.checkpointOf(s);
+    eq(RC.resumePoint(cp, 1), { si: 0, cpx: cp.cpx, frames: cp.t, falls: cp.fl });
+    eq(RC.resumePoint({ ...cp, si: 3 }, 1), null); eq(RC.resumePoint(null, 1), null);
+    eq(RC.PENALTY, B.MODERN.penalty);
+  });
+
+  /* ---------------------------------------------------------- kozmetika */
+  test('kolo: kozmetika — reže kolo/krzno/sled, privzete brezplačne, vrednosti za izris', () => {
+    const items = GAME_ITEMS.filter(i => i.game === 'kolo');
+    eq(GAME_SLOTS.kolo, ['wheel', 'outfit', 'trail']);
+    ok(items.length >= 12, 'predmetov ' + items.length);
+    for (const slot of GAME_SLOTS.kolo) {
+      const its = items.filter(i => i.slot === slot);
+      ok(its.length >= 4, slot);
+      eq(its.filter(i => i.price === 0 && i.unlock?.free).length, 1, 'ena brezplačna ' + slot);
+    }
+    for (const it of items) {
+      ok(it.id.startsWith('kolo-' + it.slot + '-'), it.id);
+      ok(GAME_SLOTS.kolo.includes(it.slot), it.id);
+      const eqd = { games: { kolo: { [it.slot]: it.id } } };
+      const sk = skinOf(eqd);
+      ok([sk.rim, sk.hub, sk.spot, sk.fur, sk.dot].every(c => Number.isInteger(c) && c >= 0 && c < 16), 'barve palete ' + it.id);
+      if (it.slot !== 'trail') ok(sk.key !== DEFAULT_SKIN.key || it.price === 0, 'videz se spremeni ' + it.id);
+      else eq(sk.trail, it.value.trail);
+    }
+    ok(items.filter(i => i.unlock?.achievement?.startsWith('kolo:')).length >= 2, 'odklep z dosežkom');
+    eq(skinOf(null).key, DEFAULT_SKIN.key);
+  });
+
 }

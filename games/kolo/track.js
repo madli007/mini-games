@@ -59,8 +59,8 @@ export function build(meta, pieces) {
       if (o.end != null) q.end = x + o.end;
       obstacles.push(q);
     }
-    // oznaka za točke: vsaka luknja/voda/lava
-    for (const g of p.ground || []) if (g.t !== 'slope') obstacles.push({ type: 'luknja', x: x + g.x, w: g.w, t: g.t });
+    // oznaka za točke: vsaka luknja/voda/lava (površine in vrat niso ovire)
+    for (const g of p.ground || []) if (g.t === 'gap' || g.t === 'water' || g.t === 'lava') obstacles.push({ type: 'luknja', x: x + g.x, w: g.w, t: g.t });
     used.push({ id: p.id, x, len: p.length });
     x += p.length;
     prev = p;

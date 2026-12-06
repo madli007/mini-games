@@ -22,6 +22,7 @@ const sIdx = JSON.parse(await readFile(new URL('games/skoki/hills/index.json', r
 const skokiHills = await Promise.all(sIdx.hills.map(async f => JSON.parse(await readFile(new URL('games/skoki/hills/' + f, root), 'utf8'))));
 const skokiParams = JSON.parse(await readFile(new URL('games/skoki/physics-params.json', root), 'utf8'));
 const skokiSql = await readFile(new URL('supabase/games/skoki.sql', root), 'utf8');
+const koloSql = await readFile(new URL('supabase/games/kolo.sql', root), 'utf8');
 const skokiRef = JSON.parse(await readFile(new URL('tests/fixtures/skoki-ref.json', root), 'utf8'));
 const skokiBotRef = JSON.parse(await readFile(new URL('tests/fixtures/skoki-bot-ref.json', root), 'utf8'));
 const skokiCareerOld = JSON.parse(await readFile(new URL('tests/fixtures/skoki-career-old.json', root), 'utf8'));
@@ -49,6 +50,6 @@ const motoristSql = await readFile(new URL('supabase/games/motorist.sql', root),
 const planck = await planckNode();
 
 const t0 = Date.now();
-const { fails } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true });
+const { fails } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql });
 console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 process.exit(fails ? 1 : 0);

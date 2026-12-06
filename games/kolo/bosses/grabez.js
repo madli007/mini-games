@@ -13,7 +13,7 @@ import { BOSS, SUB, HIT } from '../balance.js';
 
 export function init(kx, need = BOSS.hits, hits = 0, tt = 0) {
   return {
-    st: 'run', t: 0, tt, x: kx + BOSS.ahead * SUB, hits, need,
+    kind: 'grabez', st: 'run', t: 0, tt, x: kx + BOSS.ahead * SUB, hits, need,
     eggN: 0,
     eggs: Array.from({ length: 4 }, () => ({ on: false, x: 0, t: 0 })),
     out: 0,                // 0 teče, 1 spustil žar, 2 pobegnil

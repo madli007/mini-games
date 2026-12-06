@@ -2735,3 +2735,68 @@ napake na 98/100 semenih (s 5× večjim proračunom iskanja 100/100 — vsi so i
 - Celo Pot je odigral samo bot; človek je ročno odigral le začetek 1. odseka (s tipkami v brskalniku).
 - Supabase: sinhronizacija `game_saves` z dveh naprav, lestvice `odsek:N`/`moderna` z naraščajočim vrstnim redom (samo offline adapter).
 - Zvok (SID) — brskalnik v testih ni predvajal zvoka; preverjena je le pot brez napak.
+
+# Kamnito kolo — 2. del
+
+Prompt: `prompts/61-kamnito-kolo-svetovi.md`. Stanje: **končano** (6. 12. 2026). Dokumentacija: `games/kolo/README.md`.
+
+## Načrt
+
+- [x] 3 svetovi × 6 odsekov (Kamniška dolina, Ledena doba, Pradavna močvirja), zemljevid med svetovi, nove mehanike: sneg, led
+      (zakasnjena zavora), razpoke, ledene sveče, mamuti, plaz, stene (potreben zalet), lokvanji, blato, brontozavrov vrat,
+      liane (zamah raste s hitrostjo), dvigala/para, pterozavri, čreda
+- [x] Šefa Mrazoklun (odsek 12) in Grabež v gnezdu (odsek 18), končna sekvenca z odjavno špico, 2. krog (hitrejše ovire `tmul`,
+      večji točkovni množitelj)
+- [x] Lestvici `pot` in »Najdlje«; dnevna proga iz vseh treh svetov z uvodnimi tablami (`MECH_INTRO`) pred vsako mehaniko
+- [x] Ghosti prek `hub.saveGhost` + `supabase/games/kolo.sql` (uporabljen prek Supabase MCP); izbira ghosta (svoj, prijatelj,
+      lestvica), ogled posnetka z lestvice (×1/×2/×4)
+- [x] Dirka v živo 2–10 igralcev (`race.js`, `mp.js`): dnevna/svet/odsek, trak napredka, TV način (`?tv=1`), prenos hosta,
+      ponovna povezava (nadaljevanje na zadnji kontrolni točki +3 s), stupničke, XP
+- [x] Kozmetika (16 predmetov: kolesa, lobanje, sledi …), dosežki, XP, dogodki in naloge v `games.json`
+- [x] Testi `tests/kolo.js` (35), README igre, glavni README
+
+## Meritve (bot, vadba)
+
+| Odsek | Ciljni čas | Bot | Padci |
+|---|---|---|---|
+| 7 Snežna ravnica | samodejno | 63,3 s | 0 |
+| 8 Zamrznjeno jezero | samodejno | 51,0 s | 0 |
+| 9 Ledene sveče | 64 s (ročno) | 63,9 s | 0 |
+| 10 Mamutova pot | 75 s (ročno) | 74,4 s | 0 |
+| 11 Plaz | samodejno | 76,5 s | 0 |
+| 12 Ledeniški prelaz + Mrazoklun | 62 s (ročno) | 55,9 s | 0 |
+| 13 Močvirje | 57 s (ročno) | 56,4 s | 0 |
+| 14 Brontozavrov most | samodejno | 55,8 s | 0 |
+| 15 Liane | samodejno | 53,3 s | 0 |
+| 16 Gejzirji in para | samodejno | 44,8 s | 0 |
+| 17 Pterozavri | 58 s (ročno) | 57,9 s | 0 |
+| 18 Grabežev vrh + gnezdo | 72 s (ročno) | 68,7 s | 0 |
+
+Cela Pot (18 odsekov, 2 zemljevida, konec): 1025 s, 165.310 točk. Vsi odseki 40–90 s.
+
+## Dnevnik
+
+- Test lukenj je štel podlage (sneg, led, blato, vrat) kot luknje → pomočnik `HOLE`.
+- `replay.js`: regex obsega posnetka zdaj `odsek:1–18`, `svet:1–3`, `dnevna`; posnetki v1 (6 odsekov) ostanejo veljavni.
+- Debug »Zemljevid« zdaj skoči na mejo sveta (prej po 1. odseku).
+- Ciljni časi odsekov s šefom ali čakanjem (9, 10, 12, 13, 17, 18) so bili pod časom bota → ročni.
+- Dirka: osvežitev pred prvo kontrolno točko ni pustila shranjenega stanja (igralec je le gledal) → shrani ob startu; igralec,
+  ki gleda, se označi kot odšel (sicer čakanje ni končalo); igralec, ki je bil zaradi zastarelosti označen kot odšel in nato
+  pride v cilj, sproži ponovno objavo rezultatov pri hostu.
+- `shared/ui.js`: `rowHint(row, tab)` dobi tudi zavihek (▶ samo pri lestvicah s posnetki) — združljivo z ostalimi igrami.
+- Gumb »Do šefa« pri ogledu posnetka je skrit, če v posnetku ni šefa.
+- Preverjeno v brskalniku (`?offline=1`): zemljevid (svet 1→2), konec z odjavno špico, 2. krog, Zamrznjeno jezero ročno,
+  liane z botom; dirka v 3 zavihkih (soba, pridružitev s kodo in `?room=`, trak, stupničke, +20 XP, odhod hosta pred in med
+  dirko, osvežitev z nadaljevanjem, TV način); trgovina »Za igre → Kamnito kolo« (16 predmetov), kozmetika v igri, lasten
+  ghost in ghost z lestvice (s kozmetiko lastnika), ogled posnetka; dashboard brez napak; telefon 375×812 in 812×375;
+  `tests.html` 449/449, `node tests/run-node.mjs` 449/449.
+
+## Ni bilo preverjeno
+
+- Pravi Supabase: `kolo_ghosts` prek pravega adapterja; blok trgovine v `supabase/schema.sql` (16 predmetov kolesa) **še ni
+  uporabljen** na bazi.
+- Dirka v vzporednih oknih: zavihki v ozadju zamrznejo, zato so bili igralci vodeni po en zavihek naenkrat z `?debug=1&bot=1`;
+  pravilo zastarelosti (15 s) prizadene igralce v zavihkih v ozadju.
+- Pravi telefon, igralni plošček, zvok.
+- Celo Jezero/Liane ročno (deloma ročno, drugo bot); trak dirke na telefonu v portretu med dirko.
+- Pot »premagaj ghost prijatelja« in omejitve XP v UI; objava dnevnega ghosta od začetka do konca (prvi dnevni poskus je bil že porabljen).

@@ -1,19 +1,24 @@
 /* =====================================================================
    KAMNITO KOLO — vmesnik za vstavitev: play(opts) → { promise, sim, pause, resume, quit, setSpeed, … }.
    Fiksen korak 60 Hz (akumulator), izris polja 320×200 + HUD, zvok, snemanje vnosov (cel tek in po odsekih),
-   ghost najboljšega teka odseka.
-   opts: { canvas, hud, seed, mode, start, inf, god, skipTo, input: () => maska | replay: '<rle>' | bot: true,
-           sound, reduced, hitboxes, arcs, speed, label, best, ghostFor: n => posnetek odseka | null,
-           onEvent(ev, s), onSection(rec, sectionRep, s) }
+   ghosti (do 3 posnetki) in tekmeci v dirki (stanja od drugod, le izris).
+   opts: { canvas, hud, seed, mode, start, inf, god, skipTo, sections, input: () => maska | replay: '<rle>' | bot: true,
+           sound, reduced, hitboxes, arcs, speed, label, best, skin,
+           ghostsFor: (n, s) => [{ rep, name, mark, skin, who }] (posnetki odseka n),
+           runGhosts: [{ rep, name, mark, skin }] (posnetki celega teka, npr. dnevna proga),
+           ghostFor: n => posnetek (staro: samo moj ghost), ghostLabel,
+           rivals: () => [{ k, secId, name, mark, skin }] (dirka: interpolirana stanja tekmecev),
+           resume: { si, cpx, frames, falls } (dirka: ponovna povezava),
+           onEvent(ev, s), onSection(rec, sectionRep, s), onStep(s) }
    promise → { sim, summary, rep, quit }   rep = { v, seed, mode, start, inf, inputs, score, frames }
    ===================================================================== */
-import { simInit, simStep, simQuit, simSkipTo, summary } from './sim.js';
+import { simInit, simStep, simQuit, simSkipTo, simResume, summary } from './sim.js';
 import { drawFrame, drawHud, pushEvents } from './draw.js';
-import { recorder, player, VERSION } from './replay.js';
-import { makeGhost, sectionRecorder } from './ghost.js';
+import { recorder, player, VERSION, initFor } from './replay.js';
+import { makeGhost, sectionRecorder, MAX_GHOSTS } from './ghost.js';
 import { makeBot } from './bot.js';
 import * as A from './audio.js';
-import { PHASE, SUB } from './balance.js';
+import { PHASE, ZALET } from './balance.js';
 
 const STEP = 1 / 60;
 
@@ -22,21 +27,25 @@ export function play(o) {
   ctx.imageSmoothingEnabled = false;
   const hctx = o.hud?.getContext('2d');
   if (hctx) hctx.imageSmoothingEnabled = false;
-  const s = simInit({ seed: o.seed, mode: o.mode, start: o.start, inf: o.inf, god: o.god });
+  const s = o.rep ? initFor(o.rep) : simInit({ seed: o.seed, mode: o.mode, start: o.start, inf: o.inf, god: o.god, sections: o.sections, scope: o.scope });
+  if (o.setup) o.setup(s);
+  if (o.resume) simResume(s, o.resume.si, o.resume.cpx, o.resume.frames, o.resume.falls);
   if (o.skipTo != null) { for (let i = 0; i < PHASE.intro; i++) simStep(s, 0); simSkipTo(s, o.skipTo); }
   const rec = recorder();
   const pl = o.replay ? player(o.replay) : null;
   const bot = o.bot ? makeBot({ budget: 30000 }) : null;
   let paused = false, ended = false, acc = 0, last = 0, raf = 0, overT = 0, quitFlag = false;
-  let secRec = null, ghost = null, curSi = -1, roll = 0;
+  let secRec = null, ghosts = [], curSi = -1, roll = 0, curRound = s.round;
+  const runGhosts = (o.runGhosts || []).map(g => makeGhost(g.rep, g)).filter(Boolean).slice(0, MAX_GHOSTS);
   let resolve;
   const promise = new Promise(res => { resolve = res; });
 
   const startSection = () => {
-    curSi = s.si;
+    curSi = s.si; curRound = s.round;
     secRec = sectionRecorder(s.sec.n);
-    const g = s.mode !== 'dnevna' && o.ghostFor ? o.ghostFor(s.sec.n) : null;
-    ghost = g ? makeGhost(g) : null;
+    if (runGhosts.length || s.mode === 'dnevna') { ghosts = []; return; }
+    const list = o.ghostsFor ? o.ghostsFor(s.sec.n, s) || [] : o.ghostFor ? [{ rep: o.ghostFor(s.sec.n), name: '' }] : [];
+    ghosts = list.map(g => g && makeGhost(g.rep, g)).filter(Boolean).slice(0, MAX_GHOSTS);
   };
   if (o.skipTo == null) startSection();
 
@@ -45,36 +54,45 @@ export function play(o) {
     ended = true;
     cancelAnimationFrame(raf);
     document.removeEventListener('visibilitychange', onVis);
-    const rep = { v: VERSION, seed: String(o.seed), mode: s.mode, start: s.start, inf: !!o.inf, inputs: rec.rle(), score: s.score, frames: s.frame };
+    const rep = { v: VERSION, seed: String(s.seed ?? o.seed), mode: s.mode, start: s.start, inf: !!(o.inf ?? o.rep?.inf), inputs: rec.rle(), score: s.score, frames: s.frame, ...(s.mode === 'dirka' ? { scope: o.scope || o.rep?.scope || 'dnevna' } : {}) };
     resolve({ sim: s, summary: summary(s), rep, quit: quitFlag });
   };
 
   const step = () => {
-    if (s.over) { if (++overT > (s.won && !s.quit ? PHASE.overWin : PHASE.overLose)) finish(); return; }
+    if (s.over) { if (++overT > (s.won && !s.quit ? (s.endings ? PHASE.overWin * 2 : PHASE.overWin) : PHASE.overLose)) finish(); return; }
     if (pl && pl.done) { if (++overT > 90) finish(); return; }
-    if (curSi !== s.si) startSection();
+    if (curSi !== s.si || curRound !== s.round) startSection();
     const mask = pl ? pl.next() : bot ? bot(s) : (o.input ? o.input() : 0);
+    const g5 = s.k.g5;
     simStep(s, mask);
     rec.push(s.lastInput);
     secRec?.push(s.lastInput);
-    if (ghost && !ghost.done) ghost.step();
+    for (const g of ghosts) if (!g.done) g.step();
+    for (const g of runGhosts) if (!g.done) g.step();
     pushEvents(s.events, s);
     for (const ev of s.events) {
       if (o.sound !== false) A.onEvent(ev, s);
       if (ev.t === 'section' && secRec) o.onSection?.(ev.rec, secRec.done(ev.rec.frames), s);
       o.onEvent?.(ev, s);
     }
+    o.onStep?.(s);
     if (o.sound !== false) {
       A.setGear(s.k.gear);
+      if (g5 < ZALET.frames && s.k.g5 >= ZALET.frames) A.sfx('zalet');
       if ((s.phase === 'ride' || s.phase === 'boss') && !s.k.air && ++roll >= 26 - s.k.gear * 4) { roll = 0; A.sfx('roll', s.k.gear); }
-      if (s.boulder.on && (s.frame & 15) === 0) A.sfx('rumble', Math.max(0, Math.min(1, 1 - (s.k.x - s.boulder.x) / (200 * SUB))));
+      if (s.boulder.on && (s.frame & 15) === 0) A.sfx('rumble', Math.max(0, Math.min(1, 1 - (s.k.x - s.boulder.x) / (200 * 64))));
       if (s.phase === 'tally' && s.pt < 120 && (s.pt & 3) === 0) A.sfx('tick');
     }
   };
 
+  const sections = () => (s.mode === 'pot' || s.mode === 'moderna' || s.mode === 'nadaljuj' ? 18 : s.mode === 'vadba' ? 18 : s.secs.length);
   const render = () => {
-    drawFrame(ctx, s, { reduced: o.reduced, hitboxes: o.hitboxes, arcs: o.arcs, label: o.label, paused, overT, ghost: ghost && !ghost.done ? ghost : null, ghostLabel: ghost ? 'GHOST: TVOJ NAJBOLJŠI' : '' });
-    if (hctx) drawHud(hctx, s, { best: o.best || 0, sections: s.mode === 'pot' || s.mode === 'moderna' ? 6 : 6 });
+    const list = [...ghosts.filter(g => !g.done), ...runGhosts.filter(g => !g.done), ...(o.rivals ? o.rivals() || [] : [])];
+    drawFrame(ctx, s, {
+      reduced: o.reduced, hitboxes: o.hitboxes, arcs: o.arcs, label: o.label, paused, overT, skin: o.skin,
+      ghosts: list, ghostLabel: o.ghostLabel ?? (list.length && !o.rivals ? 'GHOST' : ''),
+    });
+    if (hctx) drawHud(hctx, s, { best: o.best || 0, sections: sections() });
   };
 
   const loop = now => {
@@ -90,13 +108,14 @@ export function play(o) {
     if (!ended) render();
   };
 
-  const onVis = () => { if (document.hidden && !paused && !s.over) api.pause(); };
+  const onVis = () => { if (document.hidden && !paused && !s.over && !o.noAutoPause) api.pause(); };
   document.addEventListener('visibilitychange', onVis);
 
   const api = {
     promise,
     get sim() { return s; },
     get paused() { return paused; },
+    get ghosts() { return ghosts; },
     pause() { paused = true; A.stopSong(); render(); },
     resume() {
       paused = false; last = 0;
@@ -106,6 +125,14 @@ export function play(o) {
     setSpeed(v) { o.speed = v; },
     get speed() { return o.speed || 1; },
     setHitboxes(v) { o.hitboxes = v; },
+    /** Predvajalnik: hitro naprej (brez izrisa), dokler pred(s) ne velja ali max korakov. */
+    fastForward(pred, max = 60 * 60 * 10) {
+      const snd = o.sound;
+      o.sound = false;
+      for (let i = 0; i < max && !ended && !s.over && !pred(s); i++) step();
+      o.sound = snd;
+      render();
+    },
     redraw: render,
   };
   if (o.skipTo != null) startSection();

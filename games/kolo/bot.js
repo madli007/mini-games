@@ -27,7 +27,7 @@ const JUMPS = ACTIONS.filter(a => a.jump);
 
 const alive = s => s.phase === 'ride' || s.phase === 'boss' || s.phase === 'intro';
 const done = s => s.phase === 'tally' || s.over;
-const keyOf = s => { const k = s.k; return `${k.x},${k.y},${k.v},${k.gear},${k.air},${k.jt},${k.duck},${k.duckT % 40},${Math.min(k.gf, 8)},${k.buf},${s.t}`; };
+const keyOf = s => { const k = s.k; return `${k.x},${k.y},${k.v},${k.gear},${k.air},${k.jt},${k.duck},${k.duckT % 40},${Math.min(k.gf, 8)},${k.buf},${s.t},${k.brk},${Math.min(k.g5, 61)},${k.sw},${k.swt}`; };
 
 /**
  * @param {{ gear?: number, budget?: number, depth?: number }} o — gear: želena stopnja (privzeto 4)
@@ -37,9 +37,22 @@ export function makeBot(o = {}) {
   let queue = [];
   let nodes = 0, best = null, bestD = -1, seen = null;
 
+  /** Želena stopnja: pred ledeno steno (zalet) 5, sicer pref. */
+  function want(s) {
+    const b = s.boss;
+    if (b && b.kind === 'mrazoklun' && (b.st === 'call' || b.st === 'wall')) return 5;
+    const obs = s.R.obs, kx = s.k.x;
+    for (let j = s.oi; j < obs.length; j++) {
+      const o = obs[j];
+      if (o.X > kx + 760 * 64) break;
+      if (o.kind === 'wall' && s.trig[j] < 0 && o.X > kx) return 5;
+    }
+    return pref;
+  }
+
   function order(s) {
-    const k = s.k;
-    if (k.air && k.jt < 30) return [A.vozi];
+    const k = s.k, pref = want(s);
+    if (k.air && (k.jt < k.jf - 14 || k.sw >= 0)) return [A.vozi];
     const list = [];
     if (k.duck) list.push(A.sklon);
     if (k.gear < pref) list.push(A.plin, A.vozi); else if (k.gear > pref) list.push(A.zavora, A.vozi); else list.push(A.vozi);

@@ -883,10 +883,26 @@ insert into public.shop_items (id, kind, rarity, price, unlock, active, game, sl
   ('patrulja-loop-zvezdice', 'game', 'common', 120, null, true, 'patrulja', 'loop'),
   ('patrulja-loop-mavrica', 'game', 'rare', 320, null, true, 'patrulja', 'loop'),
   ('patrulja-loop-srcki', 'game', 'rare', 260, null, true, 'patrulja', 'loop'),
-  ('patrulja-loop-ognjemet', 'game', 'epic', 0, '{"achievement":"patrulja:zmagovalec-tekme"}'::jsonb, true, 'patrulja', 'loop')
+  ('patrulja-loop-ognjemet', 'game', 'epic', 0, '{"achievement":"patrulja:zmagovalec-tekme"}'::jsonb, true, 'patrulja', 'loop'),
+  ('kolo-wheel-granit', 'game', 'common', 0, '{"free":true}'::jsonb, true, 'kolo', 'wheel'),
+  ('kolo-wheel-bazalt', 'game', 'common', 120, null, true, 'kolo', 'wheel'),
+  ('kolo-wheel-mah', 'game', 'common', 150, null, true, 'kolo', 'wheel'),
+  ('kolo-wheel-ledeno', 'game', 'rare', 280, null, true, 'kolo', 'wheel'),
+  ('kolo-wheel-zlato', 'game', 'epic', 0, '{"achievement":"kolo:drugi-krog"}'::jsonb, true, 'kolo', 'wheel'),
+  ('kolo-wheel-zarece', 'game', 'epic', 0, '{"achievement":"kolo:koncni-zar"}'::jsonb, true, 'kolo', 'wheel'),
+  ('kolo-outfit-rjavo', 'game', 'common', 0, '{"free":true}'::jsonb, true, 'kolo', 'outfit'),
+  ('kolo-outfit-sivo', 'game', 'common', 100, null, true, 'kolo', 'outfit'),
+  ('kolo-outfit-belo', 'game', 'common', 140, null, true, 'kolo', 'outfit'),
+  ('kolo-outfit-tiger', 'game', 'rare', 260, null, true, 'kolo', 'outfit'),
+  ('kolo-outfit-mamut', 'game', 'rare', 320, null, true, 'kolo', 'outfit'),
+  ('kolo-outfit-pero', 'game', 'epic', 600, null, true, 'kolo', 'outfit'),
+  ('kolo-trail-prah', 'game', 'common', 0, '{"free":true}'::jsonb, true, 'kolo', 'trail'),
+  ('kolo-trail-iskre', 'game', 'common', 120, null, true, 'kolo', 'trail'),
+  ('kolo-trail-snezinke', 'game', 'rare', 240, null, true, 'kolo', 'trail'),
+  ('kolo-trail-listje', 'game', 'rare', 240, null, true, 'kolo', 'trail')
 on conflict (id) do update set kind = excluded.kind, rarity = excluded.rarity, price = excluded.price,
   unlock = excluded.unlock, active = excluded.active, game = excluded.game, slot = excluded.slot;
-update public.shop_items set active = false where kind = 'game' and id not in ('skoki-suit-klasika', 'skoki-suit-rdeca', 'skoki-suit-polnoc', 'skoki-suit-neon', 'skoki-suit-zima', 'skoki-suit-retro', 'skoki-suit-orel', 'skoki-suit-angel', 'skoki-suit-luna', 'skoki-suit-zlati', 'skoki-helmet-bela', 'skoki-helmet-crna', 'skoki-helmet-neon', 'skoki-helmet-plamen', 'skoki-helmet-krom', 'skoki-helmet-rumena', 'skoki-skis-bele', 'skoki-skis-crne', 'skoki-skis-les', 'skoki-skis-mavrica', 'skoki-skis-ogenj', 'skoki-skis-letalec', 'skoki-flag-si', 'skoki-flag-at', 'skoki-flag-de', 'skoki-flag-no', 'skoki-flag-pl', 'skoki-flag-fi', 'skoki-flag-jp', 'skoki-flag-ch', 'skoki-flag-pirat', 'skoki-flag-mavrica', 'herodle-theme-klasika', 'herodle-theme-strip', 'herodle-theme-noir', 'herodle-theme-neon', 'herodle-theme-kozmos', 'herodle-theme-zlata', 'herodle-reveal-pow', 'herodle-reveal-strela', 'herodle-reveal-zig', 'herodle-reveal-portal', 'patrulja-plane-lastovka', 'patrulja-plane-zelena', 'patrulja-plane-koralna', 'patrulja-plane-ledena', 'patrulja-plane-soncna', 'patrulja-plane-nocna', 'patrulja-plane-zlata', 'patrulja-trail-brez', 'patrulja-trail-dim', 'patrulja-trail-iskre', 'patrulja-trail-mehurcki', 'patrulja-trail-mavrica', 'patrulja-loop-klasika', 'patrulja-loop-zvezdice', 'patrulja-loop-mavrica', 'patrulja-loop-srcki', 'patrulja-loop-ognjemet');
+update public.shop_items set active = false where kind = 'game' and id not in ('skoki-suit-klasika', 'skoki-suit-rdeca', 'skoki-suit-polnoc', 'skoki-suit-neon', 'skoki-suit-zima', 'skoki-suit-retro', 'skoki-suit-orel', 'skoki-suit-angel', 'skoki-suit-luna', 'skoki-suit-zlati', 'skoki-helmet-bela', 'skoki-helmet-crna', 'skoki-helmet-neon', 'skoki-helmet-plamen', 'skoki-helmet-krom', 'skoki-helmet-rumena', 'skoki-skis-bele', 'skoki-skis-crne', 'skoki-skis-les', 'skoki-skis-mavrica', 'skoki-skis-ogenj', 'skoki-skis-letalec', 'skoki-flag-si', 'skoki-flag-at', 'skoki-flag-de', 'skoki-flag-no', 'skoki-flag-pl', 'skoki-flag-fi', 'skoki-flag-jp', 'skoki-flag-ch', 'skoki-flag-pirat', 'skoki-flag-mavrica', 'herodle-theme-klasika', 'herodle-theme-strip', 'herodle-theme-noir', 'herodle-theme-neon', 'herodle-theme-kozmos', 'herodle-theme-zlata', 'herodle-reveal-pow', 'herodle-reveal-strela', 'herodle-reveal-zig', 'herodle-reveal-portal', 'patrulja-plane-lastovka', 'patrulja-plane-zelena', 'patrulja-plane-koralna', 'patrulja-plane-ledena', 'patrulja-plane-soncna', 'patrulja-plane-nocna', 'patrulja-plane-zlata', 'patrulja-trail-brez', 'patrulja-trail-dim', 'patrulja-trail-iskre', 'patrulja-trail-mehurcki', 'patrulja-trail-mavrica', 'patrulja-loop-klasika', 'patrulja-loop-zvezdice', 'patrulja-loop-mavrica', 'patrulja-loop-srcki', 'patrulja-loop-ognjemet', 'kolo-wheel-granit', 'kolo-wheel-bazalt', 'kolo-wheel-mah', 'kolo-wheel-ledeno', 'kolo-wheel-zlato', 'kolo-wheel-zarece', 'kolo-outfit-rjavo', 'kolo-outfit-sivo', 'kolo-outfit-belo', 'kolo-outfit-tiger', 'kolo-outfit-mamut', 'kolo-outfit-pero', 'kolo-trail-prah', 'kolo-trail-iskre', 'kolo-trail-snezinke', 'kolo-trail-listje');
 -- GAME_ITEMS:END
 
 -- Dnevna ponudba: 4 predmeti (isti algoritem kot cosmetics.dailyOffer).

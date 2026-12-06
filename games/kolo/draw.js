@@ -14,6 +14,12 @@ import { prepare, turtleState, logLeft, dropState, dropShadow, stalState, batPos
 import { jumpH } from './sim.js';
 import { eggH } from './bosses/grabez.js';
 import { drawGrabez } from './bosses/grabez.draw.js';
+import {
+  THEME2, drawMid2, surfaceColors, drawSurface, drawNeck, drawObstacle2, drawSteam, drawMrazoklun, drawNest,
+  drawTrail, drawCap, drawMap, drawFinale, introExtra,
+} from './draw2.js';
+import { DEFAULT_SKIN, MARK_COLORS } from './skins.js';
+import { BOSS_NAMES } from './bosses/index.js';
 
 const { W, H, SUB, BASE_Y } = B;
 const view = { camX: 0, camH: 0, scr: B.CAM.x, sid: '', lastX: 0, f: 0 };
@@ -27,7 +33,9 @@ const THEME = {
   jama:    { sky: [[C.black, 200]], far: C.dgrey, farHi: C.grey, mid: 'cave', top: C.grey, top2: C.dgrey, fill: C.dgrey, dot: C.black, pit: C.black },
   pobocje: { sky: [[C.blue, 30], [C.lblue, 50], [C.cyan, 120]], far: C.lgrey, farHi: C.white, mid: 'pines', top: C.green, top2: C.lgreen, fill: C.brown, dot: C.orange, pit: C.black },
   vulkan:  { sky: [[C.black, 40], [C.red, 50], [C.purple, 110]], far: C.dgrey, farHi: C.red, mid: 'volcano', top: C.red, top2: C.dgrey, fill: C.dgrey, dot: C.black, pit: C.black },
+  ...THEME2,
 };
+const bossLabel = s => (BOSS_NAMES[s.sec.boss] || 'Grabež').toUpperCase();
 
 /* ------------------------------------------------------------ delci in napisi */
 function fx(kind, x, y, o = {}) {
@@ -46,10 +54,16 @@ export function pushEvents(events, s) {
       case 'die':
         if (e.why === 'voda' || e.why === 'lava') for (let i = 0; i < 10; i++) fx('drop', x, y - 4, { vx: (i - 4.5) * 0.35, vy: 1.5 + (i % 3) * 0.6, c: e.why === 'lava' ? C.orange : C.cyan });
         break;
-      case 'bossHit': fx('text', x + 10, y + 40, { text: '+500', c: C.yellow }); banner = { text: `PRESKOK ${e.hits}/${e.need}!`, t: 70 }; break;
-      case 'bossDown': banner = { text: 'GRABEŽ JE SPUSTIL ŽAR!', t: 120 }; break;
-      case 'bossEscape': banner = { text: 'GRABEŽ JE POBEGNIL ...', t: 120 }; break;
-      case 'boss': banner = { text: 'GRABEŽ!', t: 90 }; break;
+      case 'bossHit': fx('text', x + 10, y + 40, { text: '+500', c: C.yellow }); banner = { text: `${s.boss?.kind === 'mrazoklun' ? 'STENA' : 'PRESKOK'} ${e.hits}/${e.need}!`, t: 70 }; break;
+      case 'bossDown': banner = { text: e.zar ? 'ŽAR JE UJET!' : s.boss?.kind === 'mrazoklun' ? 'MRAZOKLUN ODLETI!' : 'GRABEŽ JE SPUSTIL ŽAR!', t: 120 }; break;
+      case 'bossEscape': banner = { text: `${bossLabel(s)} JE POBEGNIL ...`, t: 120 }; break;
+      case 'boss': banner = { text: `${bossLabel(s)}!`, t: 90 }; break;
+      case 'zarFall': banner = { text: 'ŽAR PADA! UJEMI GA V SKOKU!', t: 110 }; break;
+      case 'feint': banner = { text: 'VABA!', t: 40 }; break;
+      case 'wallBreak': for (let i = 0; i < 10; i++) fx('spark', x + 12, y + 6 + i * 3, { vx: 0.5 + (i % 3) * 0.4, vy: 1 + (i & 1), c: i & 1 ? C.white : C.cyan }); fx('text', x + 10, y + 40, { text: 'ZALET!', c: C.cyan }); break;
+      case 'slide': fx('text', x, y + 28, { text: 'DRSI ...', c: C.cyan }); break;
+      case 'lift': for (let i = 0; i < 6; i++) fx('drop', x, y, { vx: (i - 2.5) * 0.3, vy: 1.5, c: C.white }); break;
+      case 'round': banner = { text: `${e.round}. KROG — OVIRE SO HITREJŠE!`, t: 140 }; break;
       case 'land': if (!s.god) for (let i = 0; i < 3; i++) fx('dust', x - 4 + i * 4, y, { vx: (i - 1) * 0.3, vy: 0.3, c: C.lgrey }); break;
     }
   }
@@ -91,7 +105,7 @@ function drawSky(ctx, th, f, theme, reduced) {
       const wx = Math.floor((x + off) / 4);
       const a = hashN(Math.floor(wx / 12)), b = hashN(Math.floor(wx / 12) + 1), t = (wx % 12) / 12;
       const h = 18 + (a * (1 - t) + b * t) * 42 + hashN(wx) * 3;
-      if (theme === 'pobocje' || theme === 'vulkan') ctx.fillRect(x, Math.round(120 - h + vy), 4, theme === 'vulkan' ? 1 : 3);
+      if (theme === 'pobocje' || theme === 'vulkan' || th.cold || theme === 'vrh') ctx.fillRect(x, Math.round(120 - h + vy), 4, theme === 'vulkan' || theme === 'vrh' ? 1 : th.cold ? 5 : 3);
     }
   }
   // bližnje
@@ -120,7 +134,7 @@ function drawSky(ctx, th, f, theme, reduced) {
     rect(ctx, C.red, vx + 4, 70 + vy2 / 2, 12, 2);
     // dim
     for (let i = 0; i < 6; i++) { const t = (f * (reduced ? 0 : 0.2) + i * 12) % 70; disc(ctx, C.dgrey, vx + 10 + Math.round(Math.sin(i + t * 0.05) * 6) + t / 3, 66 - t + vy2 / 2, 4 + Math.round(t / 14)); }
-  }
+  } else drawMid2(ctx, th, off2, base, f, reduced, vy2);
 }
 
 /* ------------------------------------------------------------ tla */
@@ -134,9 +148,13 @@ function drawGround(ctx, s, th, f, reduced) {
     const a = Math.max(x0, g.x0, 0), b = Math.min(x1, g.x1);
     if (b <= a) continue;
     const sxa = a - x0, w = b - a;
-    if (g.t === 'flat') {
-      const y = sy(g.h0);
-      rect(ctx, th.fill, sxa, y, w, H - y); rect(ctx, th.top, sxa, y, w, 2); rect(ctx, th.top2, sxa, y + 2, w, 1);
+    const sc = surfaceColors(g.t);
+    if (g.t === 'flat' || sc) {
+      const y = sy(g.h0), c = sc || th;
+      rect(ctx, c.fill, sxa, y, w, H - y); rect(ctx, c.top, sxa, y, w, 2); rect(ctx, c.top2, sxa, y + 2, w, 1);
+      if (sc) drawSurface(ctx, g, a, b, x0, y, f, reduced);
+    } else if (g.t === 'neck') {
+      drawNeck(ctx, g, a, b, x0, sy, s.ot ?? s.t);
     } else if (g.t === 'slope') {
       for (let x = a; x < b; x++) {
         const h = g.h0 + (g.h1 - g.h0) * (x - g.x0) / (g.x1 - g.x0);
@@ -151,7 +169,9 @@ function drawGround(ctx, s, th, f, reduced) {
         if (g.x1 <= x1) rect(ctx, th.top2, g.x1 - x0 - 2, y, 2, H - y);
       } else if (g.t === 'water') {
         const wy = y + B.OBS.waterDrop;
-        rect(ctx, th.fill, sxa, y, w, 6); rect(ctx, C.blue, sxa, wy, w, H - wy);
+        const swamp = s.sec.theme === 'mocvirje';
+        rect(ctx, th.fill, sxa, y, w, 6); rect(ctx, swamp ? C.green : th.cold ? C.blue : C.blue, sxa, wy, w, H - wy);
+        if (swamp) for (let x = a; x < b; x += 6) if (hashN(x) < 0.3) rect(ctx, C.lgreen, x - x0, wy + 2 + Math.round(hashN(x + 1) * 8), 4, 1);
         for (let x = a; x < b; x += 2) if (((x >> 2) + (reduced ? 0 : f >> 4)) % 5 === 0) rect(ctx, C.cyan, x - x0, wy + ((x >> 3) & 1), 3, 1);
       } else {
         const ly = y + 4;
@@ -165,7 +185,7 @@ function drawGround(ctx, s, th, f, reduced) {
         const n = hashN(x);
         const h = g.t === 'flat' ? g.h0 : g.h0 + (g.h1 - g.h0) * (x - g.x0) / (g.x1 - g.x0);
         rect(ctx, th.dot, x - x0 + Math.round(n * 6), sy(h) + 6 + Math.round(hashN(x + 1) * 20), 2, 1);
-        if (s.sec.theme !== 'jama' && s.sec.theme !== 'vulkan' && n < 0.3) rect(ctx, th.top, x - x0 + 3, sy(h) - 2, 1, 2);
+        if (s.sec.theme !== 'jama' && s.sec.theme !== 'vulkan' && !th.cold && s.sec.theme !== 'vrh' && n < 0.3) rect(ctx, th.top, x - x0 + 3, sy(h) - 2, 1, 2);
       }
     }
   }
@@ -174,17 +194,20 @@ function drawGround(ctx, s, th, f, reduced) {
 /* ------------------------------------------------------------ ovire */
 function drawObstacles(ctx, s, f, o) {
   const R = prepare(s.sec), obs = R.obs, x0 = view.camX - 120, x1 = view.camX + W + 40;
-  const theme = s.sec.theme, red = o.reduced;
+  const theme = s.sec.theme, red = o.reduced, T = s.ot ?? s.t, cold = !!THEME[theme]?.cold;
+const V = { camX: view.camX, sy };
   for (let j = 0; j < obs.length; j++) {
     const q = obs[j];
-    if (q.x + q.w < x0 && q.type !== 'netopirji') continue;
-    if (q.x > x1 + (q.type === 'netopirji' ? 400 : 0)) break;
+    const flier = q.type === 'netopirji' || q.type === 'ptero' || q.type === 'kepa';
+    if (q.x + q.w < x0 && !flier) continue;
+    if (q.x > x1 + 400) break;
+    if (q.x > x1 && !flier) continue;
     const X = q.x - view.camX, G = sy(q.gy);
     const tr = s.trig[j];
     switch (q.type) {
       case 'kamen':
         if (q.size === 'l') drawBigRock(ctx, X, G, theme);
-        else ctx.drawImage(sprite('kl-rock' + (theme === 'vulkan' ? 'v' : ''), SP.ROCK_S, theme === 'vulkan' ? SP.ROCK_LAVA : SP.ROCK_MAP), X, G - 8);
+        else ctx.drawImage(sprite('kl-rock' + (theme === 'vulkan' ? 'v' : cold ? 'i' : ''), SP.ROCK_S, theme === 'vulkan' ? SP.ROCK_LAVA : cold ? ICE_ROCK : SP.ROCK_MAP), X, G - 8);
         break;
       case 'deblo':
         rect(ctx, C.brown, X, G - 10, 14, 10); rect(ctx, C.orange, X + 2, G - 10, 12, 2);
@@ -193,14 +216,15 @@ function drawObstacles(ctx, s, f, o) {
         break;
       case 'veja': drawBranch(ctx, X, G, q.w, theme); break;
       case 'strop': {
-        const yb = G - B.OBS.ceiling.y;
-        rect(ctx, theme === 'jama' ? C.dgrey : C.brown, X, 0, q.w, yb - 2);
-        for (let x = 0; x < q.w; x += 3) rect(ctx, theme === 'jama' ? C.grey : C.orange, X + x, yb - 2 - Math.round(hashN(q.x + x) * 3), 3, 2 + Math.round(hashN(q.x + x + 1) * 1));
-        if (X > -20 && X < W) { rect(ctx, C.yellow, X - 6, G - 34, 2, 2); }
+        const yb = G - (q.y ?? B.OBS.ceiling.y);
+        const c1 = theme === 'jama' || theme === 'para' ? C.dgrey : cold ? C.lblue : C.brown, c2 = theme === 'jama' || theme === 'para' ? C.grey : cold ? C.white : C.orange;
+        rect(ctx, c1, X, 0, q.w, yb - 2);
+        for (let x = 0; x < q.w; x += 3) rect(ctx, c2, X + x, yb - 2 - Math.round(hashN(q.x + x) * 3), 3, 2 + Math.round(hashN(q.x + x + 1) * 1));
+        if (X > -20 && X < W && (q.y ?? 14) < 40) { rect(ctx, C.yellow, X - 6, G - 34, 2, 2); }
         break;
       }
       case 'zelva': {
-        const st = turtleState(q, s.t), wy = G + B.OBS.waterDrop;
+        const st = turtleState(q, T), wy = G + B.OBS.waterDrop;
         if (st === 2) { if (!red && (f >> 3) & 1) { px(ctx, C.white, X + 10, wy - 1); px(ctx, C.white, X + 20, wy - 2); } rect(ctx, C.cyan, X + 4, wy, 24, 1); break; }
         const dip = st === 1 ? ((red || (f >> 3) & 1) ? 2 : 1) : 0;
         ctx.drawImage(sprite('kl-turtle', SP.TURTLE, SP.TURTLE_MAP), X, G - 4 + dip);
@@ -209,7 +233,7 @@ function drawObstacles(ctx, s, f, o) {
         break;
       }
       case 'hlod': {
-        const l = logLeft(q, s.t) / SUB, len = q.len || B.OBS.floatLog.len;
+        const l = logLeft(q, T) / SUB, len = q.len || B.OBS.floatLog.len;
         const a = Math.max(l, q.x), b = Math.min(l + len, q.x + q.span);
         if (b > a) {
           const bob = red ? 0 : ((f >> 4) & 1);
@@ -219,9 +243,9 @@ function drawObstacles(ctx, s, f, o) {
         break;
       }
       case 'pada': {
-        const h = dropState(q, s.t);
-        if (dropShadow(q, s.t)) {
-          const p = ((s.t + (q.off | 0)) % q.period + q.period) % q.period;
+        const h = dropState(q, T);
+        if (dropShadow(q, T)) {
+          const p = ((T + (q.off | 0)) % q.period + q.period) % q.period;
           const r = 2 + Math.floor(p * 5 / B.OBS.drop.warn);
           ellipse(ctx, C.black, X + 6, G, r, 1);
         }
@@ -232,20 +256,20 @@ function drawObstacles(ctx, s, f, o) {
         break;
       }
       case 'kapnik': {
-        const st = stalState(q, s.t, tr);
+        const st = stalState(q, T, tr);
         if (st.st === 3) { for (let i = 0; i < 3; i++) px(ctx, C.lgrey, X + i * 3, G - 1); break; }
         const bottom = G - st.h / SUB;
         const shake = st.st === 1 && !red ? ((f >> 1) & 1) * 2 - 1 : 0;
-        const col = st.st === 1 && red ? C.red : C.lgrey;
-        for (let r = 0; r < 14; r++) { const w = Math.max(1, Math.round((14 - r) * 8 / 14)); rect(ctx, r > 10 ? col : C.grey, X + shake + (8 - w) / 2, bottom - 14 + r, w, 1); }
-        rect(ctx, C.grey, X + shake, 0, 8, Math.max(0, bottom - 14));
+        const col = st.st === 1 && red ? C.red : cold ? C.white : C.lgrey;
+        for (let r = 0; r < 14; r++) { const w = Math.max(1, Math.round((14 - r) * 8 / 14)); rect(ctx, r > 10 ? col : cold ? C.cyan : C.grey, X + shake + (8 - w) / 2, bottom - 14 + r, w, 1); }
+        rect(ctx, cold ? C.lblue : C.grey, X + shake, 0, 8, Math.max(0, bottom - 14));
         if (st.st === 1) rect(ctx, red ? C.red : C.yellow, X + 2, bottom + 4, 4, 1);
         break;
       }
       case 'netopirji': {
         if (tr < 0) break;
         for (let k2 = 0; k2 < (q.n || 3); k2++) {
-          batPos(q, s.t, tr, k2, BP);
+          batPos(q, T, tr, k2, BP);
           const bx = BP.x / SUB - view.camX, by = G - BP.h / SUB - 6;
           if (bx < -12 || bx > W) continue;
           ctx.drawImage(sprite('kl-bat' + ((f >> 3) + k2 & 1), SP.BAT[(f >> 3) + k2 & 1], SP.BAT_MAP), Math.round(bx), Math.round(by));
@@ -253,7 +277,7 @@ function drawObstacles(ctx, s, f, o) {
         break;
       }
       case 'gejzir': {
-        const st = geyserState(q, s.t);
+        const st = geyserState(q, T);
         rect(ctx, C.black, X - 2, G - 6, 16, 6); rect(ctx, C.red, X + 2, G - 6, 8, 2);
         if (st === 1) for (let i = 0; i < 3; i++) { const t = red ? 2 : (f + i * 4) % 9; px(ctx, i & 1 ? C.yellow : C.orange, X + 3 + i * 3, G - 7 - t); }
         if (st === 2) {
@@ -268,9 +292,11 @@ function drawObstacles(ctx, s, f, o) {
       case 'valec':
         if (X > -40 && X < W) { rect(ctx, C.brown, X, G - 26, 2, 26); rect(ctx, C.yellow, X - 7, G - 30, 16, 8); drawText(ctx, '!', X - 3, G - 30, C.red); }
         break;
+      default: drawObstacle2(ctx, q, X, G, s, j, f, red, V, theme);
     }
   }
 }
+const ICE_ROCK = { l: C.white, g: C.cyan, d: C.lblue };
 const BP = { x: 0, h: 0 };
 
 function drawBigRock(ctx, X, G, theme) {
@@ -309,17 +335,20 @@ export function drawKremen(ctx, x, y, k, f, o = {}) {
   x = Math.round(x); y = Math.round(y);
   const ang = (k.x / SUB) / 5;           // kolo s polmerom 5 px: kot = pot / polmer
   const cx = x, cy = y - 5;
+  const sk = o.skin || DEFAULT_SKIN, kmap = mapFor(sk), kkey = sk === DEFAULT_SKIN ? '' : '-' + sk.key;
+  if (o.trail !== false) drawTrail(ctx, x, y, k, f, sk, o.reduced);
+  if (o.rope) { line(ctx, C.green, o.rope.x, o.rope.y, x, y - 26); line(ctx, C.lgreen, o.rope.x + 1, o.rope.y, x + 1, y - 26); }
   // kolo
-  disc(ctx, C.dgrey, cx, cy, 5); disc(ctx, C.grey, cx, cy, 4);
+  disc(ctx, sk.rim, cx, cy, 5); disc(ctx, sk.hub, cx, cy, 4);
   const ca = Math.cos(ang), sa = Math.sin(ang);
-  px(ctx, C.lgrey, cx + Math.round(ca * 3), cy + Math.round(sa * 3)); px(ctx, C.dgrey, cx - Math.round(ca * 3), cy - Math.round(sa * 3));
-  px(ctx, C.lgrey, cx - Math.round(sa * 3), cy + Math.round(ca * 3));
+  px(ctx, sk.spot, cx + Math.round(ca * 3), cy + Math.round(sa * 3)); px(ctx, sk.rim, cx - Math.round(ca * 3), cy - Math.round(sa * 3));
+  px(ctx, sk.spot, cx - Math.round(sa * 3), cy + Math.round(ca * 3));
   rect(ctx, C.black, cx - 1, cy - 1, 2, 2);
   if (k.duck) {
     line(ctx, C.orange, cx, cy, cx - 2, y - 11);
     const p1x = cx + Math.round(ca * 3), p1y = cy + Math.round(sa * 3);
     line(ctx, C.pink, x - 3, y - 8, p1x, p1y); rect(ctx, C.brown, p1x - 1, p1y, 3, 1);
-    ctx.drawImage(sprite('kl-kremen-duck', SP.KREMEN_DUCK, SP.KREMEN_MAP), x - 8, y - 14);
+    ctx.drawImage(sprite('kl-kremen-duck' + kkey, SP.KREMEN_DUCK, kmap), x - 8, y - 14);
     if (o.torch) drawTorch(ctx, x + 6, y - 9, f, o.reduced);
     return;
   }
@@ -334,9 +363,19 @@ export function drawKremen(ctx, x, y, k, f, o = {}) {
     line(ctx, i ? C.orange : C.pink, x - 1, y - 13, kx, ky); line(ctx, i ? C.orange : C.pink, kx, ky, qx, qy);
     rect(ctx, C.brown, qx - 1, qy, 3, 1);
   }
-  const spr = k.air ? SP.KREMEN_JUMP : SP.KREMEN;
-  ctx.drawImage(sprite(k.air ? 'kl-kremen-j' : 'kl-kremen', spr, SP.KREMEN_MAP), x - 6, y - 26);
+  const up = k.air || o.rope;
+  const spr = up ? SP.KREMEN_JUMP : SP.KREMEN;
+  ctx.drawImage(sprite((up ? 'kl-kremen-j' : 'kl-kremen') + kkey, spr, kmap), x - 6, y - 26);
+  if (sk.cap) drawCap(ctx, x, y, sk.cap);
+  if (o.mark != null) { rect(ctx, C.brown, x - 1, y - 34, 1, 7); rect(ctx, o.mark, x, y - 34, 5, 3); }
+  if (o.name) drawText(ctx, o.name, x, y - 44, o.mark ?? C.white, { align: 'center', shadow: C.black });
   if (o.torch) drawTorch(ctx, x + 6, y - 18, f, o.reduced);
+}
+const MAPS = new Map();
+function mapFor(sk) {
+  let m = MAPS.get(sk.key);
+  if (!m) { m = { ...SP.KREMEN_MAP, f: sk.fur, d: sk.dot }; MAPS.set(sk.key, m); }
+  return sk === DEFAULT_SKIN ? SP.KREMEN_MAP : m;
 }
 function drawTorch(ctx, x, y, f, reduced) {
   rect(ctx, C.brown, x, y, 1, 6);
@@ -394,7 +433,7 @@ function drawIntro(ctx, s, f) {
   const respawn = s.pt >= B.PHASE.intro - B.PHASE.respawn && s.falls > 0 && s.deaths > 0;
   if (respawn) {
     box(ctx, 90, 70, 140, 30);
-    center(ctx, s.boss ? 'GRABEŽ ČAKA!' : s.mode === 'moderna' ? 'KONTROLNA TOČKA' : 'ŠE ENKRAT!', 76, C.yellow);
+    center(ctx, s.boss ? bossLabel(s) + ' ČAKA!' : s.mode === 'moderna' ? 'KONTROLNA TOČKA' : 'ŠE ENKRAT!', 76, C.yellow);
     center(ctx, s.inf ? (s.mode === 'moderna' ? `PADCI: ${s.falls}` : 'VADBA') : `ŽIVLJENJA: ${s.lives}`, 88, C.white);
     return;
   }
@@ -403,6 +442,8 @@ function drawIntro(ctx, s, f) {
   center(ctx, daily ? `DNEVNA PROGA ${s.sec.n}/6` : `ODSEK ${s.sec.n}`, 68, C.yellow, { scale: daily ? 1 : 2 });
   center(ctx, String(s.sec.name).toUpperCase(), daily ? 82 : 88, C.white);
   if ((f >> 4) & 1 || s.pt > 80) center(ctx, s.pt > 80 ? 'NAPREJ!' : 'PRIPRAVLJEN?', 100, C.lgreen);
+  const ex = introExtra(s);
+  if (ex) { box(ctx, 80, 116, 160, 14); center(ctx, ex, 119, s.round > 1 ? C.yellow : C.lblue); }
 }
 
 function drawTally(ctx, s, f) {
@@ -415,7 +456,8 @@ function drawTally(ctx, s, f) {
     ['ČASOVNI BONUS', null, r.timeBonus],
     ['ČISTA VOŽNJA', null, r.cleanBonus],
   ];
-  if (r.boss) rows.push(['ŽAR VRNJEN', null, r.bossBonus]);
+  if (r.boss) rows.push([r.bossKind === 'mrazoklun' ? 'MRAZOKLUN PREGNAN' : r.bossKind === 'gnezdo' ? 'KONČNI ŽAR' : 'ŽAR VRNJEN', null, r.bossBonus]);
+  if (r.round > 1) rows.push([`KROG ${r.round}: TOČKE ×${B.ROUND.points}`, '', null]);
   const prog = Math.min(1, s.pt / 120);
   let y = 60;
   for (const [l, t, v] of rows) {
@@ -430,34 +472,29 @@ function drawTally(ctx, s, f) {
 }
 const fmtT = fr => { const t = Math.round(fr / 6); return `${Math.floor(t / 600)}:${String(Math.floor(t / 10) % 60).padStart(2, '0')},${t % 10}`; };
 
-function drawEnding(ctx, s, f, t, reduced) {
-  // zaključna sekvenca: žar je nazaj v Kamnišču, Grabež odleti proti severu
-  const th = THEME.gozd;
+function drawEndCard(ctx, s, f, t, reduced) {
+  if (s.endings > 0) return drawFinale(ctx, { ...s, pt: 760 + Math.min(420, 300 + t) }, f, reduced, drawKremen);
+  const th = THEME[s.sec.theme] || THEME.gozd;
   let y = 0;
-  for (const [c, h] of [[C.blue, 40], [C.lblue, 60], [C.cyan, 100]]) { rect(ctx, c, 0, y, W, h); y += h; }
-  rect(ctx, C.lgreen, 0, 150, W, 2); rect(ctx, th.fill, 0, 152, W, 48);
-  // koče
-  for (let i = 0; i < 3; i++) { const x = 30 + i * 70; rect(ctx, C.brown, x, 124, 34, 26); for (let j = 0; j < 12; j++) rect(ctx, C.orange, x - 4 + j, 124 - j, 42 - j * 2, 1); rect(ctx, C.black, x + 13, 136, 8, 14); }
-  // žar na kamnu
-  rect(ctx, C.grey, 236, 140, 24, 10);
-  const fl = reduced ? 0 : (f >> 3) & 1;
-  disc(ctx, C.red, 248, 134, 6); disc(ctx, fl ? C.yellow : C.orange, 248, 133, 3);
-  drawKremen(ctx, 220, 150, { x: 0, air: 0, duck: 0 }, f);
-  // Grabež odleti desno gor
-  const gx = 200 + Math.min(200, t * 0.9), gy = 90 - Math.min(80, t * 0.35);
-  if (gx < W + 40) drawGrabez(ctx, gx, gy + 28, { dir: 1, pose: 'fly', f, zar: false, reduced, flyY: 0 });
-  center(ctx, 'ŽAR JE SPET V KAMNIŠČU!', 16, C.yellow);
-  if (t > 120) center(ctx, 'A GRABEŽ JE ODLETEL PROTI SEVERU ...', 30, C.white);
-  if (t > 240) center(ctx, 'SE NADALJUJE', 176, (f >> 4) & 1 ? C.yellow : C.white);
+  for (const [c, h] of th.sky) { rect(ctx, c, 0, y, W, h); y += h; }
+  rect(ctx, th.top, 0, 150, W, 2); rect(ctx, th.fill, 0, 152, W, 48);
+  drawKremen(ctx, Math.min(160, 40 + t), 150, { x: t * SUB * 2, air: 0, duck: 0, gear: 3 }, f, { reduced });
+  box(ctx, 60, 50, 200, 50);
+  center(ctx, s.mode === 'dnevna' ? 'DNEVNA PROGA PREVOŽENA!' : s.mode === 'dirka' ? 'CILJ!' : 'PROGA PREVOŽENA!', 58, C.yellow);
+  center(ctx, `TOČKE ${s.score}`, 72, C.white);
+  center(ctx, `ČAS ${fmtT(s.total)} · PADCI ${s.falls}`, 84, C.white);
 }
 
 /* ------------------------------------------------------------ glavni izris */
 /**
- * o: { ghost (stanje k ali null), reduced, hitboxes, arcs, label, paused, overT, ghostLabel }
+ * o: { ghosts: [{ k, s, name, mark, skin, alpha }] (posnetki / tekmeci; ali stari o.ghost), skin (Kremen), reduced,
+ *      hitboxes, arcs, label, paused, overT, ghostLabel, ghostNames }
  */
 export function drawFrame(ctx, s, o = {}) {
   const f = ++view.f;
-  if (s.over && s.won && !s.quit) return drawEnding(ctx, s, f, o.overT || 0, o.reduced);
+  if (s.over && s.won && !s.quit) return drawEndCard(ctx, s, f, o.overT || 0, o.reduced);
+  if (s.phase === 'map') return drawMap(ctx, s, f, o.reduced, drawKremen);
+  if (s.phase === 'ending') return drawFinale(ctx, s, f, o.reduced, drawKremen);
   updateView(s);
   const theme = s.sec.theme, th = THEME[theme] || THEME.gozd;
   drawSky(ctx, th, f, theme, o.reduced);
@@ -467,8 +504,14 @@ export function drawFrame(ctx, s, o = {}) {
   // valeči kamen
   if (s.boulder.on) {
     const bx = s.boulder.x / SUB - view.camX, gy = sy(heightPx(s.sec, s.boulder.x / SUB));
-    const r = B.OBS.boulder.r;
-    if (bx + r > 0) {
+    const plaz = s.boulder.kind === 'plaz';
+    const r = plaz ? B.OBS.plaz.r : B.OBS.boulder.r;
+    if (plaz && bx + r > 0) {
+      // snežni plaz: val snega z drobci (širi se nazaj iz zaslona)
+      for (let i = 0; i < 6; i++) disc(ctx, i & 1 ? C.lgrey : C.white, Math.round(bx - i * 14), gy - r + (i & 1) * 4, r - (i & 1) * 3);
+      rect(ctx, C.white, 0, gy - r, Math.max(0, Math.round(bx - 6)), r);
+      if (!o.reduced) for (let i = 0; i < 8; i++) px(ctx, C.white, Math.round(bx + r - 4 + ((f + i * 5) % 12)), gy - 2 * r + ((f * 2 + i * 7) % (2 * r)));
+    } else if (bx + r > 0) {
       disc(ctx, C.dgrey, bx, gy - r, r); disc(ctx, C.grey, bx - 2, gy - r - 2, r - 3);
       const a = s.boulder.x / SUB / r;
       for (let i = 0; i < 3; i++) { const q = a + i * 2.1; rect(ctx, C.dgrey, Math.round(bx + Math.cos(q) * 9), Math.round(gy - r + Math.sin(q) * 9), 3, 3); }
@@ -479,26 +522,35 @@ export function drawFrame(ctx, s, o = {}) {
     }
   }
   // šef
-  if (s.boss) {
+  const groundAt = xp => heightPx(s.sec, xp, s.ot ?? s.t);
+  if (s.boss && s.boss.kind === 'mrazoklun') drawMrazoklun(ctx, s.boss, { camX: view.camX }, sy, groundAt, f, o.reduced);
+  else if (s.boss && s.boss.kind === 'gnezdo') drawNest(ctx, s.boss, { camX: view.camX }, sy, groundAt, f, o.reduced);
+  else if (s.boss) {
     const b = s.boss, bx = b.x / SUB - view.camX, gy = sy(heightPx(s.sec, b.x / SUB));
     for (const e of b.eggs) if (e.on) { const ex = e.x / SUB - view.camX, ey = gy - eggH(e) / SUB; ellipse(ctx, C.white, ex + 4, ey - 5, 4, 5); px(ctx, C.lblue, ex + 3, ey - 7); px(ctx, C.lblue, ex + 5, ey - 4); }
     const pose = b.out ? 'down' : b.st;
     drawGrabez(ctx, bx, gy, { dir: b.st === 'charge' || b.st === 'turn' ? -1 : 1, pose, f, zar: b.out !== 1, reduced: o.reduced, flyY: b.out ? Math.min(120, b.t) : 0 });
     if (b.out === 1) { const zx = bx + 10, zy = gy - Math.max(0, 30 - b.t); disc(ctx, C.red, zx, zy - 3, 3); px(ctx, C.yellow, zx, zy - 4); }
   }
-  // ghost
-  if (o.ghost && o.ghost.k) {
-    const g = o.ghost.k, gx = g.x / SUB - view.camX;
-    if (gx > -20 && gx < W + 20 && o.ghost.s.phase !== 'fall') {
-      ctx.globalAlpha = 0.4;
-      drawKremen(ctx, gx, sy(g.y / SUB), g, f);
-      ctx.globalAlpha = 1;
-    }
-  }
+  // ghosti (posnetki) in tekmeci v dirki: prosojni, z barvno zastavico in imenom, brez trkov
+  const ghosts = o.ghosts || (o.ghost ? [o.ghost] : []);
+  ghosts.forEach((gh, i) => {
+    const g = gh && gh.k;
+    if (!g || (gh.secId && gh.secId !== s.sec.id) || (gh.s && gh.s.sec && gh.s.sec.id !== s.sec.id)) return;
+    const gx = g.x / SUB - view.camX;
+    if (gx < -20 || gx > W + 20 || (gh.s && (gh.s.phase === 'fall' || gh.s.phase === 'map' || gh.s.phase === 'ending'))) return;
+    ctx.globalAlpha = gh.alpha ?? 0.45;
+    drawKremen(ctx, gx, sy(g.y / SUB), g, f, {
+      reduced: o.reduced, skin: gh.skin, trail: false, rope: gh.s ? ropeOf(gh.s, g) : null,
+      mark: gh.mark ?? MARK_COLORS[(i + 1) % MARK_COLORS.length], name: o.ghostNames === false ? '' : gh.name,
+    });
+    ctx.globalAlpha = 1;
+  });
   // Kremen
   const torch = theme === 'jama';
   if (s.phase === 'fall') drawFall(ctx, s, kx, ky, f, o.reduced);
-  else if (!(s.over && !s.won)) drawKremen(ctx, kx, ky, k, f, { torch, reduced: o.reduced });
+  else if (!(s.over && !s.won)) drawKremen(ctx, kx, ky, k, f, { torch, reduced: o.reduced, skin: o.skin, rope: ropeOf(s, k) });
+  if (theme === 'para') drawSteam(ctx, s, prepare(s.sec), { camX: view.camX, sy }, f, o.reduced);
   // delci
   for (const q of FX) {
     if (!q.on) continue;
@@ -525,8 +577,15 @@ export function drawFrame(ctx, s, o = {}) {
   if (s.phase === 'tally') drawTally(ctx, s, f);
   if (s.over && !s.won && !s.quit) { box(ctx, 90, 80, 140, 24); center(ctx, 'KONEC IGRE', 88, C.red); }
   if (o.label) drawText(ctx, o.label, W - 4, 4, (f >> 5) & 1 ? C.yellow : C.white, { align: 'right', shadow: C.black });
-  if (o.ghostLabel && o.ghost) drawText(ctx, o.ghostLabel, 4, 4, C.lgrey, { shadow: C.black });
+  if (o.ghostLabel && ghosts.length) drawText(ctx, o.ghostLabel, 4, 4, C.lgrey, { shadow: C.black });
   if (o.paused) { box(ctx, 110, 86, 100, 20); center(ctx, 'PREMOR', 92, C.white); }
+}
+
+/** Liana, ki jo Kremen (k) drži: sidro na zaslonu ali null. */
+function ropeOf(sim, k) {
+  if (!k || k.sw == null || k.sw < 0 || !sim.R) return null;
+  const q = sim.R.obs[k.sw];
+  return q ? { x: Math.round(q.x - view.camX), y: sy(q.gy) - B.LIANA.top } : null;
 }
 
 function drawHitboxes(ctx, s) {
@@ -540,7 +599,7 @@ function drawHitboxes(ctx, s) {
   for (let j = 0; j < R.obs.length; j++) {
     const q = R.obs[j];
     if (q.x > view.camX + W + 400) break;
-    const n = boxes(q, s.t, s.trig[j], b);
+    const n = boxes(q, s.ot ?? s.t, s.trig[j], b);
     for (let i = 0; i < n; i++) {
       const x0 = b[i * 4] / SUB - view.camX, x1 = b[i * 4 + 1] / SUB - view.camX, y0 = b[i * 4 + 2] / SUB, y1 = Math.min(b[i * 4 + 3] / SUB, y0 + 200);
       if (x1 < 0 || x0 > W) continue;
@@ -551,7 +610,7 @@ function drawHitboxes(ctx, s) {
 }
 
 /* ------------------------------------------------------------ HUD (nad poljem, 320×24) */
-export function drawHud(ctx, s, { best = 0, sections = 6 } = {}) {
+export function drawHud(ctx, s, { best = 0, sections = 18 } = {}) {
   rect(ctx, C.black, 0, 0, W, B.HUD_H);
   rect(ctx, C.blue, 0, B.HUD_H - 1, W, 1);
   drawText(ctx, 'TOČKE', 4, 3, C.lblue);
@@ -559,7 +618,7 @@ export function drawHud(ctx, s, { best = 0, sections = 6 } = {}) {
   drawText(ctx, 'NAJ', 116, 3, C.lblue);
   drawText(ctx, String(Math.max(best, s.score)).padStart(7, '0'), 144, 3, C.yellow);
   const daily = s.mode === 'dnevna';
-  drawText(ctx, daily ? `DNEVNA ${s.sec.n}/6` : `ODSEK ${s.sec.n}/${sections}`, W - 4, 3, C.lgreen, { align: 'right' });
+  drawText(ctx, daily ? `DNEVNA ${s.sec.n}/6` : s.round > 1 ? `K${s.round} ${s.sec.n}/${sections}` : `ODSEK ${s.sec.n}/${sections}`, W - 4, 3, C.lgreen, { align: 'right' });
   // življenja
   if (s.inf) drawText(ctx, s.mode === 'moderna' ? `PADCI ${s.falls}` : '∞', 4, 14, C.white);
   else for (let i = 0; i < Math.min(6, s.lives); i++) ctx.drawImage(sprite('kl-head', SP.HEAD, SP.KREMEN_MAP), 4 + i * 9, 14);

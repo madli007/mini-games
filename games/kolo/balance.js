@@ -41,6 +41,8 @@ export const PHASE = {
   respawn: 50,       // kratek premor po napaki
   fall: 96,          // animacija padca (kolo se odkotali, zvezdice)
   tally: 200,        // seštevanje na koncu odseka
+  map: 260,          // zemljevid med svetovi
+  ending: 1140,      // zaključna sekvenca + odjavna špica (konec Poti)
   overLose: 150, overWin: 420,
 };
 
@@ -74,6 +76,47 @@ export const OBS = {
   boulder: { r: 18, speed: 140, behind: 150 },
   fruit: { w: 8, h: 8 },
   waterDrop: 6,       // vodna gladina je 6 px pod tlemi
+  /* 2. del */
+  kepa: { speed: 72, r0: 3, r1: 8, grow: 90, trigger: 220, roll: 240 },     // snežna kepa se kotali naprej in raste
+  razpoka: { warn: 18 },                                                    // led poči toliko sličic po tem, ko zapelješ nanj
+  mamut: { w: 64, belly: 16, top: 80, warn: 40, enter: 16, over: 70, leave: 16 },
+  plaz: { r: 24, behind: 170 },
+  lokvanj: { w: 30, hold: 40, warn: 18, down: 90 },                         // potopi se, če stojiš predolgo
+  zaba: { w: 8, h: 8, hop: 30, height: 24, warn: 30 },
+  ptero: { w: 14, h: 8, speed: 88, trigger: 340, swoop: 36 },
+  jajce: { w: 8, h: 10, dist: 150, warn: 30, fall: 12, from: 100 },
+  stena: { w: 10, h: 120 },
+};
+
+/* ---------------------------------------------------------- 2. del: sveti 2 in 3 */
+
+/** Površine (trdna ravna tla): zamet in blato znižata ciljno hitrost kot klanec. */
+export const SURF = { snow: 16, mud: 24 };
+/** Led: hitrost se spreminja počasneje, zavora (stopnja nižje) deluje z zamikom. */
+export const ICE = { accel: 1, brakeDelay: 14 };
+/** Premikajoča se tla (vrat brontozavra): stopnica navzgor > up px = trk, navzdol > down px = padeš; pristanek > crash px pod robom = trk. */
+export const STEP = { up: 3, down: 3, crash: 12 };
+/** Zalet: stopnja 5 vsaj toliko sličic (1 s) → razbiješ ledeno steno. */
+export const ZALET = { frames: 60 };
+/** Liana: sidro top px nad tlemi, vrv len px; ujameš jo v skoku (konec vrvi ob telesu, ±catchX px);
+ *  zamah traja swing sličic, kot zamaha raste s hitrostjo ob ujetju (minDeg … maxDeg), nato let iz faze `release` skoka. */
+export const LIANA = { top: 84, len: 44, catchX: 10, swing: 30, minDeg: 25, maxDeg: 70, release: 10, hand: 20 };
+/** Gejzir, ki dvigne: višji in daljši let (višina px, trajanje v sličicah); reach = najvišje (px nad tlemi), kjer te še dvigne. */
+export const LIFT = { frames: 76, height: 72, reach: 20 };
+/** 2. krog (in naprej): čas ovir teče hitreje (odstotki na krog, z zgornjo mejo), točke ×2. */
+export const ROUND = { step: 20, cap: 140, points: 2 };
+
+/** Mrazoklun (šef 2. sveta): leti pred Kremenom, spušča ledene kocke (senca), nato zapre pot z ledeno steno. */
+export const MRAZ = {
+  ahead: 130, fly: 200, cubeEvery: 46, wallWarn: 40, wallDist: 440,
+  cube: { w: 10, h: 10, warn: 40, fall: 14, from: 110 },
+  hits: 3, limit: 60 * 80,
+};
+/** Grabež v gnezdu (končni šef): hitrejši napadi z vabami, nato žar pade v prepad — ujemi ga v skoku. */
+export const NEST = {
+  ahead: 150, run: 150, eggEvery: 44, turn: 40, charge: 88, feintEvery: 2, feint: 30,
+  w: 28, h: 20, hits: 3, egg: { w: 8, h: 10, fall: 20 },
+  gapAt: 330, gap: 110, zar: { w: 10, h: 10, from: 120, low: 30, drop: 110, sink: 8, lost: 260 },
 };
 
 /** Grabež (šef). */

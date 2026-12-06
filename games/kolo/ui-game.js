@@ -8,6 +8,7 @@ import { drawKremen } from './draw.js';
 import { SECTIONS } from './sections/index.js';
 import * as BAL from './balance.js';
 import { fmtTime, framesToMs } from './score.js';
+import { WORLD_NAMES } from './draw2.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const fmt = n => Number(n || 0).toLocaleString('sl-SI');
@@ -19,10 +20,18 @@ export const ACH = [
   { key: 'ubezal', title: 'Ubežal', icon: '🏃', desc: 'Prevozi Pobočje brez napake (valeči kamni)' },
   { key: 'zar', title: 'Žar je doma', icon: '🔥', desc: 'Premagaj Grabeža in vrni žar' },
   { key: 'brez-zavore', title: 'Brez zavore', icon: '⏩', desc: 'Končaj odsek, ne da bi pritisnil zavoro' },
-  { key: 'cista-pot', title: 'Čista pot', icon: '✨', desc: 'Prevozi vseh 6 odsekov Poti brez izgube življenja' },
+  { key: 'cista-pot', title: 'Čista pot', icon: '✨', desc: 'Prevozi vseh 18 odsekov Poti brez izgube življenja' },
   { key: 'dnevni', title: 'Dnevna proga', icon: '📅', desc: 'Končaj dnevno progo' },
   { key: 'kolar', title: 'Kolar', icon: '🛞', desc: 'Prevozi 100 km skupaj' },
   { key: 'sadjar', title: 'Nabiralec', icon: '🍒', desc: 'V enem teku poberi 10 sadežev' },
+  { key: 'mrazoklun', title: 'Ledeni prelaz', icon: '🧊', desc: 'Preženi Mrazokluna (konec 2. sveta)' },
+  { key: 'zalet', title: 'Zalet', icon: '💥', desc: 'Razbij vse 3 Mrazoklunove stene v prvem poskusu' },
+  { key: 'drsalec', title: 'Drsalec', icon: '⛸️', desc: 'Prevozi Zamrznjeno jezero brez napake' },
+  { key: 'tarzan', title: 'Tarzan iz kamene dobe', icon: '🌿', desc: 'Prevozi Liane brez napake' },
+  { key: 'koncni-zar', title: 'Končni žar', icon: '🔥', desc: 'Ujemi žar na Grabeževem vrhu (konec Poti)' },
+  { key: 'drugi-krog', title: 'Drugi krog', icon: '🔁', desc: 'Prevozi tudi 2. krog Poti' },
+  { key: 'zmagovalec-dirke', title: 'Zmagovalec dirke', icon: '🏁', desc: 'Zmagaj v dirki v živo z vsaj 3 igralci' },
+  { key: 'lovec-ghostov', title: 'Lovec na ghoste', icon: '👻', desc: 'Na odseku premagaj ghosta prijatelja' },
 ];
 
 /** Naslovna slika (pikselna): gore, gozd, Kremen na kamnitem kolesu. */
@@ -37,7 +46,7 @@ export function drawTitle(cv, f = 0, reduced = false) {
   for (let x = 0; x < w; x += 7) rect(ctx, C.orange, x + Math.round(hashN(x) * 5), 88 + Math.round(hashN(x + 3) * 8), 2, 1);
   drawText(ctx, 'KAMNITO', 10, 8, C.yellow, { scale: 2, shadow: C.black });
   drawText(ctx, 'KOLO', 10, 26, C.yellow, { scale: 2, shadow: C.black });
-  drawText(ctx, 'KREMEN PO SLEDEH GRABEŽA', 10, 46, C.white, { shadow: C.black });
+  drawText(ctx, 'KREMEN PO SLEDEH GRABEŽA — 3 SVETOVI', 10, 46, C.white, { shadow: C.black });
   const kx = reduced ? 230 : 40 + ((f * 1.2) % (w + 40)) - 20;
   drawKremen(ctx, kx, 84, { x: reduced ? 0 : f * 1.2 * 64, air: 0, duck: 0 }, f);
   // kamen ob poti
@@ -50,13 +59,14 @@ export function renderAch(el, have) {
 }
 
 /** Tabela odsekov: najboljši čas brez napake, točke + statistika. */
-export function renderSections(el, secs, stats, reach, boss, modern) {
+export function renderSections(el, secs, stats, reach, boss, modern, fin = null) {
   el.innerHTML = `<table class="mg-table kl-sec"><thead><tr><th>#</th><th>Odsek</th><th class="mg-num">Čas</th><th class="mg-num">Točke</th></tr></thead><tbody>${SECTIONS.map(S => {
     const x = secs[S.n], open = S.n <= reach;
-    return `<tr class="${open ? '' : 'kl-locked'}"><td>${S.n}.</td><td>${esc(S.name)}${S.boss ? ' ★' : ''}${open ? '' : ' 🔒'}${x?.c ? ' ✨' : ''}</td>
+    const head = (S.n - 1) % 6 === 0 ? `<tr class="kl-world"><td colspan="4">Svet ${(S.n + 5) / 6 | 0}: ${esc(WORLD_NAMES[(S.n - 1) / 6 | 0].toLowerCase())}</td></tr>` : '';
+    return `${head}<tr class="${open ? '' : 'kl-locked'}"><td>${S.n}.</td><td>${esc(S.name)}${S.boss ? ' ★' : ''}${open ? '' : ' 🔒'}${x?.c ? ' ✨' : ''}</td>
       <td class="mg-num">${x?.t ? fmtTime(framesToMs(x.t)) : '—'}</td><td class="mg-num">${x?.s ? fmt(x.s) : ''}</td></tr>`;
   }).join('')}</tbody></table>
-  <p class="mg-small mg-muted" style="margin:8px 0 0">Tekov: ${fmt(stats.runs)} · prevoženo: ${fmt(Math.floor(stats.meters / 100) / 10)} km · odsekov: ${fmt(stats.sections)} · Grabež: ${boss ? 'premagan 🔥' : 'še ne'}${modern ? ` · moderna: ${fmtTime(framesToMs(modern.t))} (${modern.falls} padcev)` : ''}</p>`;
+  <p class="mg-small mg-muted" style="margin:8px 0 0">Tekov: ${fmt(stats.runs)} · prevoženo: ${fmt(Math.floor(stats.meters / 100) / 10)} km · odsekov: ${fmt(stats.sections)} · Grabež: ${boss ? 'premagan 🔥' : 'še ne'}${fin?.mraz ? ' · Mrazoklun pregnan 🧊' : ''}${fin?.zar ? ` · končni žar 🔥 (krogov: ${fin.rounds})` : ''}${modern ? ` · moderna: ${fmtTime(framesToMs(modern.t))} (${modern.falls} padcev)` : ''}</p>`;
 }
 
 /** Dodatni HTML za ui.results. */
@@ -75,6 +85,10 @@ const SLIDERS = [
   ['Pospešek', BAL.SPEED, 'accel', 1, 8, 1], ['Klanec ±', BAL.SPEED, 'slope', 0, 48, 4],
   ['Valeči kamen: hitrost', BAL.OBS.boulder, 'speed', 100, 200, 4], ['Valeči kamen: zamik', BAL.OBS.boulder, 'behind', 80, 260, 10],
   ['Grabež: napad', BAL.BOSS, 'charge', 32, 128, 8], ['Grabež: tek (sl.)', BAL.BOSS, 'run', 100, 320, 10],
+  ['Led: zamik zavore (sl.)', BAL.ICE, 'brakeDelay', 0, 30, 1], ['Zalet (sl. na 5.)', BAL.ZALET, 'frames', 20, 120, 5],
+  ['Liana: največji kot', BAL.LIANA, 'maxDeg', 40, 85, 1], ['Gejzir: let (sl.)', BAL.LIFT, 'frames', 50, 110, 2],
+  ['Mrazoklun: razdalja stene', BAL.MRAZ, 'wallDist', 250, 600, 10], ['Gnezdo: napad', BAL.NEST, 'charge', 48, 128, 8],
+  ['2. krog: pospešek ovir %', BAL.ROUND, 'step', 0, 40, 5],
 ];
 
 /** Debug: odsek in položaj (preskok na šefa), hitrost ×0,5/×1/×2, nesmrtnost, hitboxi, loki skoka, seme, balance.js. */
@@ -92,6 +106,9 @@ export function renderDebug(el, onPlay) {
       <button class="mg-btn mg-btn--cyan" id="dbPlay">Igraj</button>
       <button class="mg-btn" id="dbBoss">Na šefa</button>
       <button class="mg-btn" id="dbBot">Bot igra</button>
+      <button class="mg-btn" id="dbMap">Zemljevid (po odseku)</button>
+      <button class="mg-btn" id="dbEnd">Zaključek + špica</button>
+      <button class="mg-btn" id="dbRound">2. krog (od odseka)</button>
     </div>
     <p class="mg-small" style="margin:0">Dolžina skoka po stopnjah: ${[1, 2, 3, 4, 5].map(g => `${g} → ${BAL.jumpLength(g)} px`).join(' · ')}</p>
     <div class="kl-dbg">${SLIDERS.map(([label, , k, min, max, step], i) => `<label>${esc(label)}<input type="range" min="${min}" max="${max}" step="${step}" data-i="${i}"><output id="dbo${i}"></output></label>`).join('')}</div>
@@ -115,4 +132,7 @@ export function renderDebug(el, onPlay) {
   el.querySelector('#dbPlay').onclick = () => onPlay(get());
   el.querySelector('#dbBoss').onclick = () => onPlay({ ...get(), skipTo: 99999 });
   el.querySelector('#dbBot').onclick = () => onPlay({ ...get(), bot: true });
+  el.querySelector('#dbMap').onclick = () => onPlay({ ...get(), special: 'map', skipTo: null });
+  el.querySelector('#dbEnd').onclick = () => onPlay({ ...get(), special: 'ending', skipTo: null });
+  el.querySelector('#dbRound').onclick = () => onPlay({ ...get(), special: 'round2', skipTo: null });
 }

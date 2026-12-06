@@ -327,12 +327,12 @@
   {
     "id": "kolo",
     "name": "Kamnito kolo",
-    "description": "Jamski kolar na kamnitem enokolesu: pravo hitrost, pravi skok — čez skale, želve in lavo.",
+    "description": "Jamski kolar na kamnitem enokolesu: trije svetovi, led, liane in Grabežev vrh. Ghosti prijateljev in dirke v živo do 10.",
     "icon": "🪨",
     "path": "games/kolo/",
-    "players": { "min": 1, "max": 1 },
-    "mode": "single",
-    "tags": ["arkada", "retro", "daily"],
+    "players": { "min": 1, "max": 10 },
+    "mode": "realtime",
+    "tags": ["arkada", "retro", "daily", "dirka"],
     "status": "live",
     "scoreUnit": "točk",
     "color": "#b07a4a",
@@ -340,7 +340,11 @@
       { "id": "play", "tier": "e", "text": "Odigraj Kamnito kolo", "event": "play:kolo", "target": 1, "from": "2026-12-07" },
       { "id": "clean", "tier": "m", "text": "V Kamnitem kolesu končaj odsek brez napake", "event": "kolo:clean", "target": 1, "from": "2026-12-07" },
       { "id": "boss", "tier": "h", "text": "Premagaj Grabeža v Kamnitem kolesu", "event": "kolo:boss", "target": 1, "from": "2026-12-07" },
-      { "id": "w-km", "tier": "w", "text": "Prevozi 5 km s Kamnitim kolesom ta teden", "event": "kolo:meters", "target": 50, "from": "2026-12-07" }
+      { "id": "w-km", "tier": "w", "text": "Prevozi 5 km s Kamnitim kolesom ta teden", "event": "kolo:meters", "target": 50, "from": "2026-12-07" },
+      { "id": "world", "tier": "m", "text": "V Kamnitem kolesu prevozi cel svet do zemljevida", "event": "kolo:world", "target": 1, "from": "2026-12-14" },
+      { "id": "ghost", "tier": "m", "text": "V Kamnitem kolesu premagaj ghost prijatelja", "event": "kolo:ghost-beat", "target": 1, "from": "2026-12-14" },
+      { "id": "race", "tier": "h", "text": "Zmagaj dirko v živo v Kamnitem kolesu", "event": "kolo:race-win", "target": 1, "from": "2026-12-14" },
+      { "id": "w-finale", "tier": "w", "text": "Ta teden v Kamnitem kolesu prižgi končni žar", "event": "kolo:finale", "target": 1, "from": "2026-12-14" }
     ]
   },
   {

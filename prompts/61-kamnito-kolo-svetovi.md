@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Kamnito kolo — nova sveta, šefi, ghosti prijateljev, dirka v živo, trgovina (2. del)
 
-> **Stanje:** ⬜ čaka — predpogoj 60 ✅
+> **Stanje:** ✅ narejeno (commit `COMMIT`)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/61-kamnito-kolo-svetovi.md in ga v celoti izvedi.«**

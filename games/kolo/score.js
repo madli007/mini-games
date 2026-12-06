@@ -27,8 +27,13 @@ export function sectionBonus({ frames, targetTime, deaths, boss = false }) {
   return { sec, target: targetTime, timeBonus, clean: deaths === 0, cleanBonus, boss, bossBonus, sum: timeBonus + cleanBonus + bossBonus };
 }
 
-/** XP: 10 za tek, +10 za vsak končan odsek, +40 za Grabeža, +30 za dnevno progo. */
-export const xpFor = ({ sections = 0, boss = false, daily = false }) => 10 + 10 * sections + (boss ? 40 : 0) + (daily ? 30 : 0);
+/**
+ * XP: 10 za tek, +10 za vsak končan odsek, +40 za vsakega šefa (Grabež, Mrazoklun), +30 za dnevno progo,
+ * +60 za končni žar (Grabežev vrh), +20 za zmago v dirki, +10 za vsak premagan ghost prijatelja (največ 3 na dan — game.js).
+ */
+export const xpFor = ({ sections = 0, boss = false, bosses = boss ? 1 : 0, daily = false, finale = false, raceWin = false, ghostBeats = 0 }) =>
+  10 + 10 * sections + 40 * bosses + (daily ? 30 : 0) + (finale ? 60 : 0) + (raceWin ? 20 : 0) + 10 * Math.max(0, Math.min(3, ghostBeats));
+export const GHOST_BEAT_DAY = 3;
 
 /** Dnevna lestvica: točke, ob enakih točkah krajši čas → vrednost = točke · 1000 + (999 − min(999, sekunde)). */
 export const dailyBoard = (score, frames) => score * 1000 + (999 - Math.min(999, Math.floor(frames / FPS)));

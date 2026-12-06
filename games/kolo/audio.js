@@ -42,6 +42,27 @@ const SONGS = {
     bass: [['E2', 1], ['E2', 1], ['E3', 1], ['E2', 1], ['E2', 1], ['E2', 1], ['D#2', 2], ['E2', 1], ['E2', 1], ['E3', 1], ['E2', 1], ['B1', 2], ['C2', 2]],
     drum: [[1, 1], [0, 1], [1, 1], [1, 1]],
   },
+  ice: {
+    bpm: 112, loop: true, vol: 0.14, leadPw: 0.125,
+    lead: [['E5', 1], [null, 1], ['B5', 1], [null, 1], ['A5', 1], ['G5', 1], ['E5', 2], ['D5', 1], [null, 1], ['A5', 1], [null, 1], ['G5', 1], ['F#5', 1], ['D5', 2],
+           ['C5', 1], ['E5', 1], ['G5', 1], ['C6', 1], ['B5', 2], ['G5', 2], ['A5', 1], ['F#5', 1], ['D5', 1], ['F#5', 1], ['E5', 4]],
+    bass: [['E2', 2], ['B2', 2], ['E2', 2], ['B2', 2], ['D2', 2], ['A2', 2], ['D2', 2], ['A2', 2], ['C2', 2], ['G2', 2], ['C2', 2], ['G2', 2], ['D2', 2], ['A2', 2], ['E2', 4]],
+    drum: [[1, 2], [0, 2]],
+  },
+  jungle: {
+    bpm: 138, loop: true, vol: 0.16, leadPw: 0.3,
+    lead: [['A4', 1], ['C5', 1], [null, 1], ['A4', 1], ['D5', 1], [null, 1], ['E5', 2], ['G5', 1], ['E5', 1], ['D5', 1], ['C5', 1], ['A4', 2], [null, 2],
+           ['A4', 1], ['C5', 1], [null, 1], ['A4', 1], ['D5', 1], [null, 1], ['E5', 2], ['G5', 1], ['A5', 1], ['G5', 1], ['E5', 1], ['D5', 4]],
+    bass: [['A2', 1], [null, 1], ['A2', 1], ['E3', 1], ['A2', 1], [null, 1], ['G2', 1], ['A2', 1], ['D3', 1], [null, 1], ['D3', 1], ['A2', 1], ['G2', 2], ['E2', 2]],
+    drum: [[1, 1], [0, 1], [0, 1], [1, 1], [0, 1], [1, 1], [0, 2]],
+  },
+  map: { bpm: 120, lead: [['C5', 1], ['D5', 1], ['E5', 1], ['G5', 1], ['E5', 1], ['G5', 1], ['C6', 4], [null, 2], ['D5', 1], ['E5', 1], ['F#5', 1], ['A5', 1], ['F#5', 1], ['A5', 1], ['D6', 6]], bass: [['C3', 4], ['G2', 4], ['D3', 4], ['A2', 6]] },
+  finale: {
+    bpm: 104,
+    lead: [['G4', 2], ['C5', 2], ['E5', 2], ['G5', 4], ['F5', 2], ['E5', 2], ['D5', 2], ['C5', 4], ['A4', 2], ['C5', 2], ['F5', 2], ['A5', 4], ['G5', 2], ['E5', 2], ['D5', 2], ['G5', 6],
+           ['C5', 2], ['E5', 2], ['G5', 2], ['C6', 4], ['B5', 2], ['A5', 2], ['G5', 2], ['E5', 4], ['F5', 2], ['A5', 2], ['G5', 2], ['E5', 2], ['D5', 2], ['C5', 8]],
+    bass: [['C3', 8], ['G2', 8], ['F2', 8], ['G2', 8], ['C3', 8], ['E2', 8], ['F2', 4], ['G2', 4], ['C3', 8]],
+  },
   tally: { bpm: 156, lead: [['G4', 1], ['B4', 1], ['D5', 1], ['G5', 2], ['D5', 1], ['G5', 1], ['B5', 4], [null, 1], ['A5', 1], ['G5', 4]], bass: [['G2', 3], ['D3', 3], ['B2', 3], ['G2', 6]] },
   over: { bpm: 92, lead: [['A4', 2], ['G4', 2], ['F4', 2], ['D4', 2], ['E4', 2], ['C#4', 2], ['D4', 6]], bass: [['D3', 8], ['A2', 4], ['A2', 4], ['D2', 6]] },
   win: {
@@ -53,9 +74,10 @@ const SONGS = {
 
 export function playSong(name) { SID.playSong(name, SONGS[name]); }
 /** Tempo vozne melodije sledi stopnji hitrosti (prebere se ob naslednji ponovitvi). */
-export function setGear(g) { SONGS.ride.bpm = 116 + g * 8; }
+export function setGear(g) { SONGS.ride.bpm = 116 + g * 8; SONGS.ice.bpm = 100 + g * 6; SONGS.jungle.bpm = 122 + g * 8; }
 /** Melodija vožnje za temo odseka. */
-export const rideSong = theme => (theme === 'jama' ? 'cave' : 'ride');
+const ICE = ['snezna', 'jezero', 'sveca', 'mamut', 'plaz', 'prelaz'], JUNGLE = ['mocvirje', 'bronto', 'liane', 'para', 'ptero', 'vrh'];
+export const rideSong = theme => (theme === 'jama' || theme === 'sveca' ? 'cave' : ICE.includes(theme) ? 'ice' : JUNGLE.includes(theme) ? 'jungle' : 'ride');
 
 let last = {};
 export function sfx(name, arg = 0) {
@@ -84,6 +106,14 @@ export function sfx(name, arg = 0) {
     case 'boss': for (let i = 0; i < 3; i++) note({ wave: 'saw', f: 220, to: 160, dur: 0.18, at: now + i * 0.22, s: 0.9, vol: 0.22 }); break;
     case 'bossHit': note({ wave: 'noise', f: 2400, to: 400, dur: 0.15, vol: 0.3 }); note({ wave: 'pulse', pw: 0.25, n: 67, to: 330, dur: 0.2, vol: 0.25 }); break;
     case 'egg': note({ wave: 'tri', f: 600, to: 200, dur: 0.15, vol: 0.18 }); break;
+    case 'crack': note({ wave: 'noise', f: 5000, to: 2000, dur: 0.08, a: 0.001, d: 0.08, s: 0, vol: 0.25 }); note({ wave: 'noise', f: 3000, dur: 0.05, at: now + 0.1, vol: 0.18 }); break;
+    case 'slide': note({ wave: 'noise', f: 6000, to: 3500, dur: 0.25, a: 0.02, d: 0.2, s: 0.3, vol: 0.12 }); break;
+    case 'lily': note({ wave: 'tri', f: 300, to: 180, dur: 0.12, vol: 0.18 }); break;
+    case 'vine': note({ wave: 'tri', f: 200, to: 500, dur: 0.25, a: 0.01, d: 0.2, s: 0.5, vol: 0.22 }); break;
+    case 'lift': note({ wave: 'noise', f: 800, to: 5000, dur: 0.45, a: 0.02, d: 0.3, s: 0.4, vol: 0.28 }); break;
+    case 'wall': note({ wave: 'saw', f: 140, to: 90, dur: 0.5, s: 0.9, vol: 0.2 }); break;
+    case 'wallBreak': note({ wave: 'noise', f: 7000, to: 900, dur: 0.4, a: 0.001, d: 0.3, s: 0.3, vol: 0.4 }); [88, 91, 96].forEach((n, i) => note({ wave: 'tri', n, dur: 0.05, at: now + 0.05 + i * 0.05, vol: 0.2 })); break;
+    case 'zalet': note({ wave: 'pulse', pw: 0.5, n: 91, dur: 0.05, vol: 0.18 }); note({ wave: 'pulse', pw: 0.5, n: 96, dur: 0.08, at: now + 0.06, vol: 0.18 }); break;
     case 'click': note({ wave: 'pulse', pw: 0.5, n: 84, dur: 0.02, d: 0.02, s: 0, vol: 0.2 }); break;
   }
 }
@@ -99,7 +129,20 @@ export function onEvent(ev, s) {
     case 'cp': sfx('cp'); break;
     case 'warn': sfx('warn'); break;
     case 'bats': sfx('warn'); break;
-    case 'egg': sfx('egg'); break;
+    case 'egg': case 'cube': sfx('egg'); break;
+    case 'kepa': sfx('rumble', 0.2); break;
+    case 'crack': sfx('crack'); break;
+    case 'lily': sfx('lily'); break;
+    case 'slide': sfx('slide'); break;
+    case 'vine': sfx('vine'); break;
+    case 'release': sfx('jump'); break;
+    case 'lift': sfx('lift'); break;
+    case 'wall': sfx('wall'); break;
+    case 'wallBreak': sfx('wallBreak'); break;
+    case 'feint': case 'bossCharge': sfx('warn'); break;
+    case 'zarFall': sfx('fruit'); break;
+    case 'map': stopSong(); playSong('map'); break;
+    case 'ending': stopSong(); playSong('finale'); break;
     case 'die': sfx(ev.why === 'voda' || ev.why === 'lava' ? 'splash' : ev.why === 'luknja' ? 'fall' : 'crash'); if (ev.why === 'voda' || ev.why === 'lava') stopSong(); break;
     case 'go': sfx('go'); playSong(s?.boss ? 'boss' : rideSong(s?.sec?.theme)); break;
     case 'boss': sfx('boss'); playSong('boss'); break;
