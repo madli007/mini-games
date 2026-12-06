@@ -2738,7 +2738,7 @@ napake na 98/100 semenih (s 5× večjim proračunom iskanja 100/100 — vsi so i
 
 # Kamnito kolo — 2. del
 
-Prompt: `prompts/61-kamnito-kolo-svetovi.md`. Stanje: **končano** (6. 12. 2026). Dokumentacija: `games/kolo/README.md`.
+Prompt: `prompts/61-kamnito-kolo-svetovi.md`. Stanje: **končano** (6. 12. 2026, commit `fe8bd82`). Dokumentacija: `games/kolo/README.md`.
 
 ## Načrt
 
