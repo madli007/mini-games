@@ -178,7 +178,7 @@ export function createHintMode(cfg) {
     if (finished()) loadFull();
   }
 
-  const shown = h => (h.emoji?.length ?? h.dossier?.length ?? ((h.dominant ? 1 : 0) + (h.symbol ? 1 : 0)));
+  const shown = h => (h.emoji?.length ?? h.dossier?.length ?? ((h.team || h.dominant ? 1 : 0) + (h.symbol ? 1 : 0)));
 
   async function loadFull() {
     if (full || !game.heroId) return;

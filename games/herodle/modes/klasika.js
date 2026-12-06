@@ -144,9 +144,9 @@ export function cellHtml(h, a, r, k) {
     <span class="mg-hidden">ni podatka</span></div>`;
   }
   const full = attrValue(h, a.key), short = attrValue(h, a.key, true);
-  const dir = a.key === 'year' ? r.dir : a.key === 'debut' ? r.ddir : null;
+  const dir = a.key === 'year' ? r.dir : a.key === 'debut' ? r.ddir : a.key === 'film' ? r.fdir : null;
   const arrow = dir ? `<span class="hd-arr ${dir}" aria-label="${dir === 'up' ? 'kasneje' : 'prej'}">${dir === 'up' ? '↑' : '↓'}</span>` : '';
-  const desc = { g: 'pravilno', y: a.key === 'year' || a.key === 'debut' ? 'blizu' : 'delno', r: 'narobe' }[c];
+  const desc = { g: 'pravilno', y: a.key === 'year' || a.key === 'debut' || a.key === 'film' ? 'blizu' : 'delno', r: 'narobe' }[c];
   return `<div class="hd-cell c-${c}" style="--i:${k}" title="${esc(a.label)}: ${esc(full)} (${desc})">
     <span class="hd-cell__in"><span class="v-full">${esc(full)}</span><span class="v-short">${esc(short)}</span>
     <span class="hd-cell__foot"><i class="sym" aria-hidden="true">${SYM[c]}</i>${arrow}</span></span>

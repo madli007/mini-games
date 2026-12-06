@@ -41,6 +41,8 @@ create table if not exists public.herodle_heroes (
 alter table public.herodle_heroes add column if not exists fame int not null default 2;
 alter table public.herodle_heroes add column if not exists mcu_debut int;
 alter table public.herodle_heroes add column if not exists medium text;
+-- Samo DC: leto prvega kino filma (stolpec »Prvi film«; null = lik še ni bil v filmu)
+alter table public.herodle_heroes add column if not exists first_film int;
 alter table public.herodle_heroes drop constraint if exists herodle_heroes_fame_check;
 alter table public.herodle_heroes add constraint herodle_heroes_fame_check check (fame between 1 and 3);
 alter table public.herodle_heroes drop constraint if exists herodle_heroes_medium_check;
@@ -205,6 +207,22 @@ returns jsonb language sql immutable set search_path = '' as $$
   ) else '{}'::jsonb end;
 $$;
 
+-- Primerjava za bazen: Samo MCU → »Debi v MCU«, Samo DC → »Prvi film« ('film' zeleno = isto leto ali oba
+-- brez filma, rumeno ±2; 'fdir' kot 'dir'). ISTO kot compare(..., cmpOpts(mode)) v logic.js.
+create or replace function private.herodle_cmp_mode(a public.herodle_heroes, b public.herodle_heroes, p_mode text)
+returns jsonb language sql immutable set search_path = '' as $$
+  select private.herodle_cmp(a, b, p_mode = 'klasika-mcu') || case when p_mode = 'klasika-dc' then jsonb_build_object(
+    'film', case when a.first_film is null and b.first_film is null then 'g'
+                 when a.first_film is null or b.first_film is null then 'r'
+                 when b.first_film = a.first_film then 'g'
+                 when abs(b.first_film - a.first_film) <= 2 then 'y' else 'r' end,
+    'fdir', case when a.first_film is null or b.first_film is null then null
+                 when b.first_film > a.first_film then 'up'
+                 when b.first_film < a.first_film then 'down' end
+  ) else '{}'::jsonb end;
+$$;
+revoke all on function private.herodle_cmp_mode(public.herodle_heroes, public.herodle_heroes, text) from public, anon;
+
 -- 2-argumentna oblika (stari klici): brez »Debi v MCU«
 create or replace function private.herodle_cmp(a public.herodle_heroes, b public.herodle_heroes)
 returns jsonb language sql immutable set search_path = '' as $$
@@ -303,7 +321,7 @@ revoke all on function private.herodle_guard(text, date) from public, anon, auth
 
 -- Vidni namigi za lik glede na število napačnih poskusov. ISTA pravila kot logic.hintStage/visibleHints:
 --   emoji: prvih min(5, 1 + wrong) · dosje: prvih min(6, 1 + wrong)
---   kostum: paleta vedno; prevladujoča barva pri wrong ≥ 3; simbol (ali univerzum) pri wrong ≥ 5
+--   kostum: paleta vedno; glavna ekipa pri wrong ≥ 3 (prej prevladujoča barva); simbol (ali univerzum) pri wrong ≥ 5
 create or replace function private.herodle_hints_for(p_mode text, p_hero text, p_wrong int)
 returns jsonb language sql stable set search_path = '' as $$
   select case p_mode
@@ -311,7 +329,7 @@ returns jsonb language sql stable set search_path = '' as $$
     when 'dosje' then jsonb_build_object('dossier', to_jsonb(x.dossier[1:least(6, 1 + greatest(p_wrong, 0))]))
     when 'kostum' then jsonb_strip_nulls(jsonb_build_object(
       'palette', to_jsonb(x.palette),
-      'dominant', case when p_wrong >= 3 then x.dominant end,
+      'team', case when p_wrong >= 3 then coalesce(h.teams[1], 'Brez ekipe') end,
       'symbol', case when p_wrong >= 5 then
         case when x.symbol is not null then jsonb_build_object('kind', 'symbol', 'text', x.symbol)
              else jsonb_build_object('kind', 'universe', 'text', h.universe) end end))
@@ -362,9 +380,9 @@ begin
     return res;
   end if;
   if g.id = t.id then
-    return jsonb_build_object('solved', true, 'hero_id', t.id, 'result', private.herodle_cmp(g, t, p_mode = 'klasika-mcu'));
+    return jsonb_build_object('solved', true, 'hero_id', t.id, 'result', private.herodle_cmp_mode(g, t, p_mode));
   end if;
-  return jsonb_build_object('solved', false, 'result', private.herodle_cmp(g, t, p_mode = 'klasika-mcu'));
+  return jsonb_build_object('solved', false, 'result', private.herodle_cmp_mode(g, t, p_mode));
 end $$;
 revoke all on function private.herodle_check(text, date, text) from public, anon;
 grant execute on function private.herodle_check(text, date, text) to authenticated;

@@ -2593,3 +2593,16 @@ Tedenski (2026-W49: 02, 05, 06, 08) 2:25,8. V vsakem pokalu gredo proge po sklop
 - Celoten Maraton, Velika nagrada in Peklenski pokal v brskalniku do cilja (proge 08 in 11–20 bot v brskalniku ne prevozi).
 - Pravi človeški časi turnirjev; Brez napake na dolgih pokalih je morda pretežak.
 - Pogovorno okno brskalnika ob zapiranju strani (`beforeunload`) z ročnim klikom; v testu ga je brskalnik blokiral, ker ni bilo klika.
+# Herodle — popravki (6. 12. 2026)
+
+- **Zavihki načinov** se zdaj prelomijo v novo vrstico (`flex-wrap`) namesto skritega drsenja — s kljukicami ✓ se je
+  zavihek Skupine prej odrezal.
+- **Samo DC:** brez stolpca Univerzum (vedno DC), namesto njega **🎞️ Prvi film** (`firstFilm`; ✗ = lik še ni bil v kino
+  filmu, oba ✗ = zeleno, rumeno ±2 leti, puščica `fdir`). JS `compare(..., cmpOpts(mode))`, SQL `private.herodle_cmp_mode`
+  + stolpec `herodle_heroes.first_film`; fikstura ima pare `dc: true`.
+- **Kostum:** prvi namig (po 3 napačnih) je **glavna ekipa** namesto prevladujoče barve (ta je vidna že na traku).
+  Stari shranjeni poskusi z `dominant` se še prikažejo.
+- Testi 408/408, preverjeno offline v brskalniku (namizje + 375 px).
+- **Uveljavljeno na Supabaseu** (stolpec first_film za 205 likov, herodle_cmp_mode, herodle_check, herodle_hints_for);
+  SQL se ujema z JS (batman→joker, raven→starfire), security advisors brez novih opozoril.
+- Serije niso upoštevane (podatka ni): liki samo iz serij (npr. Green Arrow, Raven) imajo ✗.

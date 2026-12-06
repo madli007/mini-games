@@ -1,9 +1,9 @@
 /* =====================================================================
    HERODLE — način Kostum 🎨: barvna paleta kostuma kot abstraktni trakovi
-   (naše barve, ne slika). Po 3 napačnih se pokaže prevladujoča barva, po 5
-   še simbol (če ga lik nima: univerzum). Neomejeno poskusov, »Predam se«.
+   (naše barve, ne slika). Po 3 napačnih se pokaže glavna ekipa (barvo itak vidiš), po 5
+   še simbol (če ga lik nima: univerzum). Stari shranjeni poskusi imajo še »dominant«. Neomejeno poskusov, »Predam se«.
    ===================================================================== */
-import { KOSTUM_DOMINANT_AT, KOSTUM_SYMBOL_AT } from '../logic.js';
+import { KOSTUM_TEAM_AT, KOSTUM_SYMBOL_AT } from '../logic.js';
 import { createHintMode, triesCounter } from './hintmode.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -16,7 +16,7 @@ function clue(icon, label, value, at, wrong, fresh) {
 
 const mode = createHintMode({
   id: 'kostum',
-  intro: 'To so barve kostuma. Čigav je? Po 3 napačnih dobiš namig o barvi, po 5 še simbol.',
+  intro: 'To so barve kostuma. Čigav je? Po 3 napačnih dobiš ekipo, po 5 še simbol.',
   board: (h, { fresh, wrong }) => {
     const p = h.palette || [];
     const sym = h.symbol ? (h.symbol.kind === 'symbol' ? esc(h.symbol.text) : `brez simbola · ${esc(h.symbol.text)}`) : null;
@@ -29,7 +29,8 @@ const mode = createHintMode({
         <div class="hd-suit__ring" style="background:conic-gradient(${ring})" aria-hidden="true"></div>
       </div>
       <ul class="hd-clues">
-        ${clue('💡', 'Prevladujoča barva', h.dominant ? esc(h.dominant) : null, KOSTUM_DOMINANT_AT, wrong, fresh === 0)}
+        ${h.dominant && !h.team ? clue('💡', 'Prevladujoča barva', esc(h.dominant), KOSTUM_TEAM_AT, wrong, fresh === 0)
+          : clue('👥', 'Ekipa', h.team ? esc(h.team) : null, KOSTUM_TEAM_AT, wrong, fresh === 0)}
         ${clue('🔰', 'Simbol', sym, KOSTUM_SYMBOL_AT, wrong, fresh === 1)}
       </ul>`;
   },

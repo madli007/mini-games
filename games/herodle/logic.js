@@ -136,7 +136,7 @@ const overlaps = (a, b) => a.some(x => b.includes(x));
  * dir: 'up' = skriti je kasnejši, 'down' = zgodnejši, null = isto leto.
  * ISTA pravila kot private.herodle_cmp v SQL.
  */
-export function compare(guess, target, { mcu = false } = {}) {
+export function compare(guess, target, { mcu = false, dc = false } = {}) {
   const eq = (a, b) => (a === b ? 'g' : 'r');
   const ga = guess.teams[0] || '', ta = target.teams[0] || '';
   const team = ga === ta ? 'g' : overlaps(guess.teams, target.teams) ? 'y' : 'r';
@@ -152,7 +152,22 @@ export function compare(guess, target, { mcu = false } = {}) {
     dir: d > 0 ? 'up' : d < 0 ? 'down' : null,
     side: eq(guess.alignment, target.alignment),
     ...(mcu ? debutCmp(guess, target) : {}),
+    ...(dc ? filmCmp(guess, target) : {}),
   };
+}
+
+/** Možnosti primerjave za bazen (Samo MCU → debi, Samo DC → prvi film). */
+export const cmpOpts = mode => ({ mcu: mode === 'klasika-mcu', dc: mode === 'klasika-dc' });
+
+/**
+ * Samo DC: »Prvi film« (firstFilm; null = lik še ni bil v kino filmu → ✗). Zeleno = isto leto ali oba brez filma,
+ * rumeno ±2 leti, puščica fdir. ISTO kot private.herodle_cmp_mode v SQL.
+ */
+function filmCmp(guess, target) {
+  const a = guess.firstFilm ?? null, b = target.firstFilm ?? null;
+  if (a == null || b == null) return { film: a == null && b == null ? 'g' : 'r', fdir: null };
+  const d = b - a;
+  return { film: d === 0 ? 'g' : Math.abs(d) <= 2 ? 'y' : 'r', fdir: d > 0 ? 'up' : d < 0 ? 'down' : null };
 }
 
 /** Samo MCU: »Debi v MCU« (zeleno točno, rumeno ±2 leti) in puščica ddir (kot pri prvem stripu). */
@@ -164,14 +179,17 @@ function debutCmp(guess, target) {
 
 /** Stolpec »Debi v MCU« (samo bazen Samo MCU). */
 export const DEBUT_ATTR = { key: 'debut', label: 'Debi v MCU', icon: '🎬' };
+/** Stolpec »Prvi film« (samo bazen Samo DC). */
+export const FILM_ATTR = { key: 'film', label: 'Prvi film', icon: '🎞️' };
 /**
- * Stolpci tabele za bazen. Samo MCU: brez Univerzuma (tam je vedno Marvel) in z »Debi v MCU«
- * za prvim stripom = 7 stolpcev. Primerjava in deljenje Univerzum še vedno vsebujeta.
+ * Stolpci tabele za bazen. Samo MCU / Samo DC: brez Univerzuma (vedno isti) in z »Debi v MCU« /
+ * »Prvi film« za prvim stripom = 7 stolpcev. Primerjava in deljenje Univerzum še vedno vsebujeta.
  */
 export function attrsFor(mode) {
-  if (mode !== 'klasika-mcu') return ATTRS;
+  const extra = mode === 'klasika-mcu' ? DEBUT_ATTR : mode === 'klasika-dc' ? FILM_ATTR : null;
+  if (!extra) return ATTRS;
   const out = ATTRS.filter(a => a.key !== 'universe');
-  out.splice(out.findIndex(a => a.key === 'year') + 1, 0, DEBUT_ATTR);
+  out.splice(out.findIndex(a => a.key === 'year') + 1, 0, extra);
   return out;
 }
 
@@ -195,6 +213,7 @@ export function attrValue(h, key, short = false) {
     case 'year': return String(h.firstComic);
     case 'side': return short ? sv(h.alignment) : h.alignment;
     case 'debut': return h.mcuDebut == null ? '—' : String(h.mcuDebut);
+    case 'film': return h.firstFilm == null ? '✗' : String(h.firstFilm);
     default: return '';
   }
 }
@@ -217,6 +236,7 @@ export function hardModeViolation(history, cand) {
     if (result.year === 'g' && cand.firstComic !== hero.firstComic) return `Prvi strip mora biti iz leta ${hero.firstComic}.`;
     if (result.side === 'g' && cand.alignment !== hero.alignment) return `Stran mora biti ${hero.alignment}.`;
     if (result.debut === 'g' && cand.mcuDebut !== hero.mcuDebut) return `Debi v MCU mora biti iz leta ${hero.mcuDebut}.`;
+    if (result.film === 'g' && (cand.firstFilm ?? null) !== (hero.firstFilm ?? null)) return hero.firstFilm == null ? 'Lik ne sme imeti kino filma.' : `Prvi film mora biti iz leta ${hero.firstFilm}.`;
   }
   return null;
 }
@@ -810,8 +830,8 @@ export const modeIcon = m => (m === GROUPS_MODE_ID ? '👥' : HINT_MODES.find(x 
 
 export const EMOJI_COUNT = 5;
 export const DOSSIER_COUNT = 6;
-/** Kostum: po toliko napačnih se pokaže prevladujoča barva / simbol. */
-export const KOSTUM_DOMINANT_AT = 3;
+/** Kostum: po toliko napačnih se pokaže glavna ekipa / simbol (prej prevladujoča barva — vidna že na traku). */
+export const KOSTUM_TEAM_AT = 3;
 export const KOSTUM_SYMBOL_AT = 5;
 
 /* ---------------------------------------------------------------- barve */
@@ -908,7 +928,7 @@ export function validateHints(x, hero) {
 export function hintStage(mode, wrong) {
   const w = Math.max(0, wrong | 0);
   if (mode === 'emoji') return { emoji: Math.min(EMOJI_COUNT, 1 + w) };
-  if (mode === 'kostum') return { palette: true, dominant: w >= KOSTUM_DOMINANT_AT, symbol: w >= KOSTUM_SYMBOL_AT };
+  if (mode === 'kostum') return { palette: true, team: w >= KOSTUM_TEAM_AT, symbol: w >= KOSTUM_SYMBOL_AT };
   if (mode === 'dosje') return { dossier: Math.min(DOSSIER_COUNT, 1 + w) };
   throw new Error('invalid_mode');
 }
@@ -925,7 +945,7 @@ export function visibleHints(mode, entry, wrong, hero) {
   if (mode === 'emoji') return { emoji: entry.emoji.slice(0, st.emoji) };
   if (mode === 'dosje') return { dossier: entry.dossier.slice(0, st.dossier) };
   const out = { palette: entry.palette.slice() };
-  if (st.dominant) out.dominant = colorName(entry.palette[0]);
+  if (st.team) out.team = hero.teams[0] || 'Brez ekipe';
   if (st.symbol) out.symbol = entry.symbol ? { kind: 'symbol', text: entry.symbol } : { kind: 'universe', text: hero.universe };
   return out;
 }
@@ -971,7 +991,7 @@ export function hintShareLine({ mode, attempts, solved, gaveUp = false }) {
   }
   if (mode === 'kostum') {
     const wrong = done ? n - 1 : n;
-    const bulbs = '💡'.repeat((wrong >= KOSTUM_DOMINANT_AT ? 1 : 0) + (wrong >= KOSTUM_SYMBOL_AT ? 1 : 0));
+    const bulbs = '💡'.repeat((wrong >= KOSTUM_TEAM_AT ? 1 : 0) + (wrong >= KOSTUM_SYMBOL_AT ? 1 : 0));
     return `🎨 Kostum ${done ? n : 'X'}${bulbs ? ' ' + bulbs : ''}`;
   }
   if (mode === 'dosje') {

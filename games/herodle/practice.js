@@ -9,7 +9,7 @@
    Lik se ne ponovi v zadnjih 20 ugankah istega načina (practice-recent).
    ===================================================================== */
 import * as C from './collection.js';
-import { compare, poolLabel, modeLabel, isHintMode, FAME_LABEL, POOLS } from './logic.js';
+import { compare, cmpOpts, poolLabel, modeLabel, isHintMode, FAME_LABEL, POOLS } from './logic.js';
 import * as G from './groups.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -124,7 +124,7 @@ export function createPractice(host) {
       const local = {
         async check(m, _d, id) {
           const g = byId.get(id);
-          const res = compare(g, hero, { mcu: m === 'klasika-mcu' });
+          const res = compare(g, hero, cmpOpts(m));
           return g.id === hero.id ? { solved: true, result: res, heroId: hero.id } : { solved: false, result: res };
         },
         async giveUp() { return hero.id; },

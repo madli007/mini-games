@@ -41,7 +41,8 @@ body.hd-body {
 
 /* ---------- zgoraj: zavihki + ikone ---------- */
 .hd-top { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; }
-.hd-tabs { display: flex; gap: 6px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+/* zavihki se prelomijo v novo vrstico (prej overflow-x: auto — s kljukicami ✓ se je zadnji zavihek skrito odrezal) */
+.hd-tabs { display: flex; flex-wrap: wrap; gap: 8px 6px; flex: 1; min-width: 0; padding: 2px 4px 4px 2px; }
 .hd-tab {
   font: 400 21px/1 var(--hd-title); letter-spacing: .05em; color: #fff; cursor: pointer; white-space: nowrap;
   padding: 9px 14px 7px; border: 3px solid var(--hd-ink); border-radius: 12px 12px 12px 4px;

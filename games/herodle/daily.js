@@ -30,7 +30,7 @@
    ===================================================================== */
 
 import {
-  compare, inPool, offlineHeroId, puzzleNumber, isValidDate, OFFLINE_ORIGIN, EVERY_MODE_IDS, isHintMode, stepGuess, visibleHints, dossierLost,
+  compare, cmpOpts, inPool, offlineHeroId, puzzleNumber, isValidDate, OFFLINE_ORIGIN, EVERY_MODE_IDS, isHintMode, stepGuess, visibleHints, dossierLost,
 } from './logic.js';
 import * as S from '../../shared/storage.js';
 import * as G from './groups.js';
@@ -126,7 +126,7 @@ function offlineAdapter(hub, heroes) {
       if (!inPool(mode, g)) throw err('not_in_pool', 'Ta lik ni v tem bazenu.');
       const t = target(mode, date);
       const solved = t.id === g.id;
-      const r = compare(g, t, { mcu: mode === 'klasika-mcu' });
+      const r = compare(g, t, cmpOpts(mode));
       return solved ? { solved, result: r, heroId: t.id } : { solved, result: r };
     },
     async giveUp(mode, date) { guard(mode, date); return target(mode, date).id; },

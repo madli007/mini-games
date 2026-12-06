@@ -91,7 +91,7 @@ export function herodleTests(test, { eq, ok }) {
   test('herodle: fikstura primerjave se ujema z logic.js', ctx => {
     const fx = ctx.herodleFixture;
     ok(fx && fx.pairs.length >= 150, 'fikstura manjka (node tools/herodle-sql.mjs)');
-    for (const p of fx.pairs) eq(HL.compare(H(p.guess), H(p.target), { mcu: !!p.mcu }), p.result, `${p.guess} → ${p.target}${p.mcu ? ' (MCU)' : ''}`);
+    for (const p of fx.pairs) eq(HL.compare(H(p.guess), H(p.target), { mcu: !!p.mcu, dc: !!p.dc }), p.result, `${p.guess} → ${p.target}${p.mcu ? ' (MCU)' : p.dc ? ' (DC)' : ''}`);
     ok(fx.pairs.some(p => p.result.year === 'y') && fx.pairs.some(p => p.result.team === 'y') && fx.pairs.some(p => p.result.origin === 'y'), 'manjkajo robni primeri');
     return `${fx.pairs.length} parov`;
   });

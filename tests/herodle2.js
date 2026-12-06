@@ -77,11 +77,11 @@ export function herodle2Tests(test, { eq, ok }) {
     eq(HL.visibleHints('dosje', x, 5, h).dossier.length, 6);
     eq(HL.visibleHints('dosje', x, 9, h).dossier.length, 6);
     eq(HL.visibleHints('kostum', x, 2, h), { palette: x.palette });
-    eq(HL.visibleHints('kostum', x, 3, h), { palette: x.palette, dominant: 'siva' });
+    eq(HL.visibleHints('kostum', x, 3, h), { palette: x.palette, team: h.teams[0] || 'Brez ekipe' });
     eq(HL.visibleHints('kostum', x, 5, h).symbol, { kind: 'symbol', text: 'netopir' });
     const noSym = HEROES.find(z => HINTS[z.id].symbol === null);
     eq(HL.visibleHints('kostum', HINTS[noSym.id], 5, noSym).symbol, { kind: 'universe', text: noSym.universe }, 'brez simbola → univerzum');
-    eq(HL.hintStage('kostum', 4), { palette: true, dominant: true, symbol: false });
+    eq(HL.hintStage('kostum', 4), { palette: true, team: true, symbol: false });
   });
 
   test('herodle2: poskus — rešeno, napačno, Dosje izgubljen po 6 napačnih', () => {

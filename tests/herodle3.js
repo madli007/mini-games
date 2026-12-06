@@ -240,10 +240,10 @@ export function herodle3Tests(test, { eq, ok }) {
 
   test('herodle3: SQL — stolpci fame/mcu_debut/medium, brisanje le prihodnjih dni pred polnjenjem', ctx => {
     const sql = heroesSql();
-    ok(sql.includes('in_mcu, fame, mcu_debut, medium) values'));
+    ok(sql.includes('in_mcu, fame, mcu_debut, medium, first_film) values'));
     const del = sql.indexOf('delete from public.herodle_daily where date > private.herodle_today()');
     ok(del > 0 && del < sql.indexOf('select private.herodle_fill('), 'najprej brisanje prihodnjih, nato polnjenje');
-    ok(sql.includes(`('jessica-jones', 'Marvel', array['Defenders']::text[], 'Človek', array['Nesreča']::text[], 'Ž', 2001, 'Antijunak', true, 2, 2015, 'netflix')`));
+    ok(sql.includes(`('jessica-jones', 'Marvel', array['Defenders']::text[], 'Človek', array['Nesreča']::text[], 'Ž', 2001, 'Antijunak', true, 2, 2015, 'netflix', null)`));
     ok(!/date\s*(<|<=)\s*private\.herodle_today\(\)/.test(sql), 'ne briše preteklih');
     eq(ctx.herodleHeroesSql.replace(/\r\n/g, '\n'), sql, 'herodle-heroes.sql je svež');
   });

@@ -6,9 +6,9 @@
 import { hub, ui, util } from '../../shared/hub.js';
 import { HEROES } from './heroes.js';
 import {
-  ATTRS, POOLS, POOL_IDS, HINT_MODES, HINT_MODE_IDS, computeStats, pluralPoskus, poolLabel, compare, isHintMode, modeLabel,
+  ATTRS, POOLS, POOL_IDS, HINT_MODES, HINT_MODE_IDS, computeStats, pluralPoskus, poolLabel, compare, cmpOpts, isHintMode, modeLabel,
   isPerfectDay, shareAllText, archiveDates, fmtDate, XP_PERFECT, XP_ARCHIVE, puzzleNumber,
-  dayLevel, levelText, weekday, LEVELS, DEBUT_ATTR, streaks, EVERY_MODE_IDS,
+  dayLevel, levelText, weekday, LEVELS, DEBUT_ATTR, FILM_ATTR, streaks, EVERY_MODE_IDS,
 } from './logic.js';
 import * as G from './groups.js';
 import * as daily from './daily.js';
@@ -287,7 +287,7 @@ async function openArchivePuzzle(mode, d) {
     const local = {
       async check(m, _d, id) {
         const g = byId.get(id);
-        const res = compare(g, hero, { mcu: m === 'klasika-mcu' });
+        const res = compare(g, hero, cmpOpts(m));
         return g.id === hero.id ? { solved: true, result: res, heroId: hero.id } : { solved: false, result: res };
       },
       async giveUp() { return hero.id; },
@@ -414,6 +414,7 @@ const LEGEND = {
   year: 'Leto prvega stripa. Zeleno = točno, rumeno = največ 10 let razlike. Puščica ↑ = skriti lik je kasnejši, ↓ = zgodnejši.',
   side: 'Junak, zlobec ali antijunak.',
   debut: 'Samo MCU: leto prvega nastopa v MCU (film, serija Disney+ ali Netflix). Zeleno = isto leto, rumeno = največ 2 leti razlike, puščica kot pri prvem stripu. V tem bazenu ni stolpca Univerzum (vedno je Marvel).',
+  film: 'Samo DC: leto prvega celovečernega kino filma z likom (igranega ali animiranega). ✗ = lik še ni bil v filmu (oba ✗ = zeleno). Zeleno = isto leto, rumeno = največ 2 leti razlike, puščica kot pri prvem stripu. V tem bazenu ni stolpca Univerzum (vedno je DC).',
 };
 
 const MCU_RULE = 'V MCU je lik, ki se je kot igrani ali animirani lik (ne le omemba) pojavil v filmu Marvel Studios, v seriji Marvel Studios na Disney+ (tudi What If…?) ali v Netflixovih serijah Defenders (Daredevil, Jessica Jones, Luke Cage, Iron Fist, The Punisher). Ne štejejo serije ABC, Sonyjevi filmi brez Marvel Studios in Foxovi X-Men — razen če je lik pozneje nastopil tudi pri Marvel Studios (npr. Wolverine v Deadpool & Wolverine).';
@@ -421,7 +422,7 @@ const MCU_RULE = 'V MCU je lik, ki se je kot igrani ali animirani lik (ne le ome
 function showLegend(focus) {
   ui.modal({
     title: 'Legenda',
-    html: `${legendHtml()}<dl class="hd-legdl">${[...ATTRS, DEBUT_ATTR].map(a => `<div class="${a.key === focus ? 'focus' : ''}"><dt>${a.icon} ${esc(a.label)}</dt><dd>${esc(LEGEND[a.key])}</dd></div>`).join('')}</dl><p class="mg-small mg-muted"><b>Kdo je v Samo MCU?</b> ${esc(MCU_RULE)}</p>`,
+    html: `${legendHtml()}<dl class="hd-legdl">${[...ATTRS, DEBUT_ATTR, FILM_ATTR].map(a => `<div class="${a.key === focus ? 'focus' : ''}"><dt>${a.icon} ${esc(a.label)}</dt><dd>${esc(LEGEND[a.key])}</dd></div>`).join('')}</dl><p class="mg-small mg-muted"><b>Kdo je v Samo MCU?</b> ${esc(MCU_RULE)}</p>`,
   });
 }
 
@@ -543,13 +544,13 @@ function helpHtml() {
     <p class="mg-small mg-muted">Skriti lik je tu nekdo iz Avengers, človek, moški, junak … in njegov prvi strip je izšel kasneje (↑), a v 10 letih (rumeno).</p>
     ${legendHtml()}
     <p>Po zmagi te čaka <b>bonus krog</b> (3 vprašanja za ⭐), potem pa <b>dosje</b> lika. Bazena <b>Samo MCU</b> in <b>Samo DC</b> imata svoj lik, niz in lestvico.</p>
-    <p>V bazenu <b>Samo MCU</b> je namesto Univerzuma stolpec <b>🎬 Debi v MCU</b> — leto prvega nastopa v filmu ali seriji (rumeno = ±2 leti).</p>
+    <p>V bazenu <b>Samo MCU</b> je namesto Univerzuma stolpec <b>🎬 Debi v MCU</b> — leto prvega nastopa v filmu ali seriji (rumeno = ±2 leti). V <b>Samo DC</b> je namesto njega <b>🎞️ Prvi film</b> — leto prvega kino filma z likom, ✗ če ga še ni bilo.</p>
     <p><b>🌶️ Težavnost tedna:</b> ponedeljek in torek so liki, ki jih pozna skoraj vsak (🌶️ lahko), sreda–petek bolj za oboževalce (🌶️🌶️ srednje),
     sobota in nedelja tudi za poznavalce (🌶️🌶️🌶️ težko, +5 XP).</p>
     <h3 class="hd-sub">Še trije načini — vsak s svojim likom dneva</h3>
     <ul class="hd-help__modes">
       <li><b>😶‍🌫️ Emoji</b> — lik v 5 emojijih. Viden je prvi, vsak napačen poskus razkrije naslednjega.</li>
-      <li><b>🎨 Kostum</b> — barve kostuma. Po 3 napačnih izveš prevladujočo barvo, po 5 še simbol.</li>
+      <li><b>🎨 Kostum</b> — barve kostuma. Po 3 napačnih izveš glavno ekipo, po 5 še simbol.</li>
       <li><b>🗂️ Dosje</b> — 6 tajnih namigov od splošnega do konkretnega. Po 6 napačnih se dosje zapre.</li>
     </ul>
     <p><b>👥 Skupine</b> — 16 likov razvrsti v 4 skrite skupine po 4 (ekipa, domovina, debi v MCU, »v imenu je ptica« …). Izberi štiri in potrdi.
