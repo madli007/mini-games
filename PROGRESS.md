@@ -2609,7 +2609,7 @@ Tedenski (2026-W49: 02, 05, 06, 08) 2:25,8. V vsakem pokalu gredo proge po sklop
 
 # Motorist — naključne proge
 
-Prompt: `prompts/55-motorist-nakljucne-proge.md`. Stanje: **končano** (6. 12. 2026, commit `COMMIT`).
+Prompt: `prompts/55-motorist-nakljucne-proge.md`. Stanje: **končano** (6. 12. 2026, commit `9d2a12b`).
 
 ## Načrt
 
