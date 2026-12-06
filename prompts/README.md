@@ -29,6 +29,8 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | [65-kleti](65-kleti.md) | Grajske kleti: raycaster v slogu Wolfenstein 3D, solo Pobeg iz kleti, 1. del (nova igra) | veliko |
 | [67-herodle-opis-silhueta](67-herodle-opis-silhueta.md) | Herodle: dnevna načina Opis in Silhueta, zavihki v dveh skupinah | srednje–veliko |
 | [69-herodle-skupine-nadgradnja](69-herodle-skupine-nadgradnja.md) | Herodle: nedeljski mega izziv 5×5, namig za življenje, Skupine prijateljev, razlaga, prijave | srednje–veliko |
+| [70-herodle-zgodbe-karte](70-herodle-zgodbe-karte.md) | Herodle: zgodbe ekip, značke, grb, holo karte | srednje |
+| [71-herodle-sezone-liga](71-herodle-sezone-liga.md) | Herodle: mesečne sezone in liga tedna (idealno po 70) | srednje–veliko |
 
 ## Vsi prompti
 
@@ -103,9 +105,11 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | 67 | [herodle-opis-silhueta](67-herodle-opis-silhueta.md) | Herodle: dnevna načina Opis 💬 (prizori v enem stavku, `descriptions.js`) in Silhueta 👤 (SVG iz podatkov, bazen prepoznavnih oblik), lik dneva brez spremembe razporeda obstoječih načinov, zavihki v dveh skupinah | 7 | ⬜ | | 43 ✅ |
 | 68 | [herodle-vsiljivec-trak](68-herodle-vsiljivec-trak.md) | Herodle: uganki dneva Vsiljivec 🕵️ (5 rund, enoličen vsiljivec iz kategorij Skupin) in Časovni trak ⏳ (razvrsti 5 likov po letu), zaščita s skrivnim seedom, ultra dan | 8 | ⬜ | | 67 |
 | 69 | [herodle-skupine-nadgradnja](69-herodle-skupine-nadgradnja.md) | Herodle: nadgradnja Skupin — nedeljski mega izziv 5×5 (5 skupin, 5 življenj, ločena lestvica), namig za življenje 💡, Skupine prijateljev (prvi, najtežja skupina dneva), razlaga zavajajočih skupin, prijava sporne skupine + `--revalidate` prihodnjih ugank | 9 | ⬜ | | 43 ✅ |
+| 70 | [herodle-zgodbe-karte](70-herodle-zgodbe-karte.md) | Herodle: zgodbe ekip (20 ekip, naše besedilo, odklep ko so vsi liki odkriti), značke na profilu, grb igralca, holo karte za 🥇 like z redkostjo in deljenjem iz canvasa | 10 | ⬜ | | 42 ✅ |
+| 71 | [herodle-sezone-liga](71-herodle-sezone-liga.md) | Herodle: mesečne sezone (12 tem, rahla prednost likom teme v razporedu V3, sezonski trak, naloge, okvir za avatar) in liga tedna (točke za mesto v vseh načinih, zmagovalec dobi značko) | 11 | ⬜ | | 42 ✅ (70 priporočen) |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
-**Naslednja prosta številka: 70.**
+**Naslednja prosta številka: 72.**
 
 ## Pravila (da se ne izgubimo)
 

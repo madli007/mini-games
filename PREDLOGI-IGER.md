@@ -724,7 +724,8 @@ Vse uporabljajo obstoječe podatke (`heroes.js`, `hints.js`, kategorije Skupin v
       antijunak«) — generator to že ve (`decoys`).
     - **Prijava sporne skupine:** gumb po koncu, prijave v tabeli (`herodle_group_reports`), da se hitro popravijo
       `ids`/`unsure` v `groups-curated.js`.
-71. ⬜ **Herodle: zbiranje in napredek** ★★
+71. 📝 **Herodle: zbiranje in napredek** ★★ — prompta [`70-herodle-zgodbe-karte`](prompts/70-herodle-zgodbe-karte.md)
+    (zgodbe ekip, značke, holo karte), [`71-herodle-sezone-liga`](prompts/71-herodle-sezone-liga.md) (sezone, liga tedna)
     - **Herodex zgodbe:** ko odkriješ vse like ene ekipe, se odklene kratek naš opis ekipe in značka na profilu.
     - **Karte likov z redkostjo:** lik na 🥇 dobi »holo« kartico (animacija, ob `prefers-reduced-motion` mirna), ki jo
       lahko deliš (slika iz canvasa brez uradnih slik).
