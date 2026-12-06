@@ -76,7 +76,7 @@ Zahtevnost: ★ = lahko v enem promptu, ★★ = en prompt z multiplayerjem, ★
 5. ⬜ **Topovi na terenu (Worms-like, do 10 igralcev)** ★★
    - Igralci so na vrsti po potezah, teren je uničljiv, nastaviš kot in moč strela, po vmesnih krogih kupuješ orožja.
    - Ker je potezna, je odlična za Supabase in brez težav prenese 10 igralcev.
-6. 🟡 **Motorist (fizikalni trial)** ★★★ — 1. in 2. del ✅ (`games/motorist/`) — prompti [`32-motorist`](prompts/32-motorist.md), [`33-motorist-urejevalnik`](prompts/33-motorist-urejevalnik.md), [`34-motorist-dirka`](prompts/34-motorist-dirka.md), [`54-motorist-turnirji`](prompts/54-motorist-turnirji.md), [`55-motorist-nakljucne-proge`](prompts/55-motorist-nakljucne-proge.md)
+6. 🟡 **Motorist (fizikalni trial)** ★★★ — 1. in 2. del ✅, turnirji ✅ (`games/motorist/`) — prompti [`32-motorist`](prompts/32-motorist.md), [`33-motorist-urejevalnik`](prompts/33-motorist-urejevalnik.md), [`34-motorist-dirka`](prompts/34-motorist-dirka.md), [`54-motorist-turnirji`](prompts/54-motorist-turnirji.md), [`55-motorist-nakljucne-proge`](prompts/55-motorist-nakljucne-proge.md)
    - **Žanr:** motoristični trial s strani: plin, zavora in nagibanje telesa po progi z ovirami (skakalnice,
      hlodi, zaboji, gugalnice, stopnice, strmine). Ime, proge in videz so naši, ne kopija nobene obstoječe igre.
    - **Fizika:** motor sta **dve kolesi in šasija z vzmetenjem**, voznik premika težišče naprej in nazaj. Plin

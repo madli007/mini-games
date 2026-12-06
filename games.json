@@ -399,7 +399,7 @@
   {
     "id": "motorist",
     "name": "Motorist",
-    "description": "Fizikalni trial s strani: plin, zavora in nagib čez hlode, zaboje in stopnice. Čim hitreje in brez padca do cilja.",
+    "description": "Fizikalni trial s strani: plin, zavora in nagib čez hlode, zaboje in stopnice. Čim hitreje in brez padca do cilja, posamezno ali v turnirjih.",
     "icon": "🏍️",
     "path": "games/motorist/",
     "players": { "min": 1, "max": 1 },
@@ -416,7 +416,9 @@
       { "id": "proga-15", "tier": "w", "text": "Prevozi 15 prog v Motoristu ta teden", "event": "motorist:proga", "target": 15, "from": "2026-12-07" },
       { "id": "dnevna", "tier": "m", "text": "Prevozi dnevno progo v Motoristu", "event": "daily:motorist", "target": 1, "from": "2026-12-05" },
       { "id": "skupnost", "tier": "m", "text": "Prevozi progo skupnosti v Motoristu", "event": "motorist:skupnost", "target": 1, "from": "2026-12-05" },
-      { "id": "skupnost-5", "tier": "w", "text": "Prevozi 5 prog skupnosti v Motoristu ta teden", "event": "motorist:skupnost", "target": 5, "from": "2026-12-07" }
+      { "id": "skupnost-5", "tier": "w", "text": "Prevozi 5 prog skupnosti v Motoristu ta teden", "event": "motorist:skupnost", "target": 5, "from": "2026-12-07" },
+      { "id": "pokal", "tier": "h", "text": "Končaj turnir v Motoristu", "event": "motorist:pokal", "target": 1, "from": "2026-12-07" },
+      { "id": "pokal-2", "tier": "w", "text": "Končaj 2 turnirja v Motoristu ta teden", "event": "motorist:pokal", "target": 2, "from": "2026-12-07" }
     ]
   },
   {

@@ -16,7 +16,7 @@ body.mo { --mg-accent: #ff4fd8; }
 .mo-track b { font-size: 18px; padding-right: 30px; }
 .mo-track__m { position: absolute; right: 10px; top: 8px; font-size: 24px; }
 .mo-track__t { margin-top: auto; font-size: 14px; color: var(--mg-dim); }
-.mo-cards { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin-top: 12px; }
+.mo-cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); margin-top: 12px; }
 .mo-detail { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); align-items: start; }
 .mo-detail .mg-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .mo-medals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
@@ -41,6 +41,19 @@ body.mo { --mg-accent: #ff4fd8; }
 .mo-hud__c { text-align: center; }
 .mo-chip { padding: 5px 10px; border-radius: 999px; background: rgba(9, 10, 26, .72); color: #fff; font-weight: 700; font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mo-chip--f.bad { background: rgba(200, 25, 60, .85); }
+.mo-chip--cup { background: rgba(120, 70, 0, .82); }
+.mo-chip.mg-hidden { display: none; }
+/* turnirji */
+.mo-cuplist { margin: 0; padding-left: 22px; display: grid; gap: 4px; }
+.mo-cuplist li span { display: inline-flex; gap: 6px; }
+.mo-cuplist li { padding: 2px 0; }
+.mo-cuplist li > span:last-child { float: right; font-variant-numeric: tabular-nums; }
+.mo-cuptab { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15px; }
+.mo-cuptab td { padding: 3px 4px; border-bottom: 1px solid var(--mg-line); text-align: right; }
+.mo-cuptab td:first-child { color: var(--mg-dim); width: 2em; }
+.mo-cuptab tr.mg-sel td { color: var(--mg-red, #ff5a7a); }
+.mo-saved { padding: 10px 12px; border: 1px dashed var(--mg-line); border-radius: 12px; }
+.mo-cupend { width: min(440px, 100%) !important; }
 .mo-clock { font: 700 30px/1.15 var(--mg-font); padding: 2px 14px; border-radius: 12px; background: rgba(9, 10, 26, .72); color: #fff; font-variant-numeric: tabular-nums; }
 .mo-split { height: 26px; margin-top: 4px; font-weight: 700; font-size: 19px; text-shadow: 0 1px 3px #000, 0 0 8px #000; font-variant-numeric: tabular-nums; }
 .mo-split.good { color: #5dffa0; } .mo-split.bad { color: #ff6d86; } .mo-split.info { color: #fff; }

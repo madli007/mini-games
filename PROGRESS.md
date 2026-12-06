@@ -2542,3 +2542,54 @@ Prompt: `prompts/59-patrulja-coop.md`. Stanje: **končano** (5. 12. 2026). Supab
 - Dosežki »Krilni par« in »Zmagovalec tekme« v brskalniku (logika testirana v sim; odklep ob koncu igre ni bil posebej opazovan).
 - Ghost kampanje (le pod mejo velikosti; dolgi teki presežejo 10 kB in se ne objavijo).
 - Zlata Lastovka, mavrična sled in ognjemet (odklep z dosežkom) v trgovini.
+
+# Motorist — turnirji
+
+Prompt: `prompts/54-motorist-turnirji.md`. Stanje: **končano** (6. 12. 2026).
+
+## Načrt
+
+- [x] `games/motorist/cups.js` (brez DOM-a): potek, napake po težavnostih, vsota s kaznijo, medalje, odklepi, tedenski izbor, shranjevanje, `validateCups`
+- [x] `tracks/cups.json`: 8 pokalov (Začetni, Sprint, Pokal tovarne, Zimski, Velika nagrada, Maraton, Peklenski, Tedenski)
+- [x] Vrsta vožnje `cup` v `game.js` (`startRide(track, { kind: 'cup' })`), vmesni zaslon, konec, HUD (proga k/n, Σ, preostale napake)
+- [x] Meni: kartica »🏆 Turnirji«, seznam, podrobnosti (vrstni red prog, težavnost, ghost, lestvica)
+- [x] Lestvice `pokal:<id>:<težavnost>` in `pokal-teden:<leto>-<teden>`, `hub.reportGame` enkrat na turnir
+- [x] XP (10/progo, največ 80 na pokal na dan + enkraten bonus 30–150), 6 dosežkov, 2 nalogi (`motorist:pokal`, od 7. 12.)
+- [x] Maraton: »Shrani in nadaljuj kasneje« v `game_saves` (`cloud.js`, pravilo `cupsave:`), nadaljevan = »prekinjeno«
+- [x] Odhod sredi proge s potrditvijo; osvežitev strani = odhod (lokalni ključ `cuplive`, `beforeunload`)
+- [x] Testi: `tests/motorist3.js` (8 testov), 408/408 v Node in v `tests.html`
+
+## Meritve (bot, vsota `dev` prog brez napake)
+
+Začetni 1:47,6 · Sprint 2:16,6 · Tovarna 3:55,2 · Zimski 2:18,2 · Velika nagrada 5:11,3 · Maraton 6:07,3 · Peklenski 3:52,0 ·
+Tedenski (2026-W49: 02, 05, 06, 08) 2:25,8. V vsakem pokalu gredo proge po sklopih navzgor (validator), znotraj sklopa po času bota.
+
+## Dnevnik
+
+- **Izbor prog** iz tabele v promptu, prilagojen podatkom: Pokal tovarne nima proge 17 (sklop 4), da je dostopen že po sklopu 3;
+  Zimski ima vse 4 zimske proge, zato potrebuje sklop 4. Sprint vsebuje 09 (sklop 2), zato potrebuje tudi sklop 2.
+- **Odklep »bron na 4 progah sklopa 2«** je svoj pogoj (`{ bronze, set }`), ne le »sklop 3 odprt«.
+- **Srebro turnirja:** največ 2 napaki na 4 proge (zaokroženo navzgor), časi po istih količnikih kot pri progah.
+- **XP proge v turnirju** ne gre prek `giveXp` proge, ampak le turnirski XP (ledger `pokal:<id>` v istem dnevnem zapisu). XP se podeli
+  ob koncu, ob shranjevanju Maratona in ob osvežitvi (za končane proge od zadnje podelitve), zato se ne podvoji (preverjeno: 10 + 30 XP).
+- **Nadaljevan Maraton** šteje za konec pokala (odklep, bonus), ne pa za lestvico in najboljši turnir. Shranjen turnir velja le, če se
+  proge ujemajo s pokalom.
+- **Preverjeno v brskalniku (`?offline=1&dev=1`):** Začetni pokal do konca (zlato, 1:47,57, odklenjen Sprint, +70 XP, 2 dosežka,
+  zapis v `db:saves`); Sprint na Brez napake izgubljen ob prvi napaki (R); Sprint prekinjen z osvežitvijo (obvestilo ob zagonu);
+  Maraton: proga, shrani, osvežitev, nadaljuj, 3 proge, Končaj turnir (potrditev); konec nadaljevanega turnirja (»Prekinjeno«, brez
+  lestvice); drugi poskus Začetnega pokala pokaže razliko do najboljšega turnirja. Telefon 375×812 (seznam, podrobnosti, HUD, vmesni
+  zaslon) in namizje. `tests.html` 408/408, konzola igre in dashboarda brez napak.
+- **Kako je vozil bot:** posnetek vnosov proge (`route`), vstavljen v `play.botCodes`, slike sprožene z `window.motorist.frame(ts)`.
+  Proga 08 se v brskalniku ne ponovi (znana razlika Node/brskalnik), zato Maraton ni bil prevožen do konca; konec nadaljevanega
+  turnirja je preverjen z ročno zapisanim krajšim shranjenim stanjem (pred dodano kontrolo prog).
+
+## Ni bilo narejeno
+
+- Serija prog v živo in mesečna sezona (prompt 34).
+
+## Ni bilo preverjeno
+
+- Lestvice turnirjev, shranjevanje Maratona in dosežki s pravim profilom na Supabaseu (samo offline adapter).
+- Celoten Maraton, Velika nagrada in Peklenski pokal v brskalniku do cilja (proge 08 in 11–20 bot v brskalniku ne prevozi).
+- Pravi človeški časi turnirjev; Brez napake na dolgih pokalih je morda pretežak.
+- Pogovorno okno brskalnika ob zapiranju strani (`beforeunload`) z ročnim klikom; v testu ga je brskalnik blokiral, ker ni bilo klika.

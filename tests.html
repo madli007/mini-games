@@ -51,6 +51,7 @@
     const mIdx = await (await fetch('games/motorist/tracks/index.json', { cache: 'no-cache' })).json();
     const motoristAll = await Promise.all(mIdx.sets.flatMap(s => s.tracks).map(async f => (await fetch('games/motorist/tracks/' + f, { cache: 'no-cache' })).json()));
     const motoristTracks = motoristAll.filter(t => t.set <= 2);
+    const motoristCups = await (await fetch('games/motorist/tracks/cups.json', { cache: 'no-cache' })).json();
     const motoristDaily = await (await fetch('games/motorist/tracks/daily.json', { cache: 'no-cache' })).json();
     const motoristSql = await (await fetch('supabase/games/motorist.sql', { cache: 'no-cache' })).text();
     const planck = await import('./games/motorist/physics.js').then(m => m.loadPlanck()).catch(() => null);
@@ -60,7 +61,7 @@
       line.className = s.startsWith('✔') ? 'ok' : s.startsWith('✘') ? 'bad' : '';
       out.appendChild(line);
     };
-    const { fails } = await runAll(log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, motoristTracks, motoristAll, motoristDaily, motoristSql, planck });
+    const { fails } = await runAll(log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, planck });
     document.title = (fails ? '✘ ' : '✔ ') + document.title;
   </script>
 </body>

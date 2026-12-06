@@ -44,10 +44,11 @@ const mIdx = JSON.parse(await readFile(new URL('games/motorist/tracks/index.json
 const motoristAll = await Promise.all(mIdx.sets.flatMap(s => s.tracks).map(async f => JSON.parse(await readFile(new URL('games/motorist/tracks/' + f, root), 'utf8'))));
 const motoristTracks = motoristAll.filter(t => t.set <= 2);
 const motoristDaily = JSON.parse(await readFile(new URL('games/motorist/tracks/daily.json', root), 'utf8'));
+const motoristCups = JSON.parse(await readFile(new URL('games/motorist/tracks/cups.json', root), 'utf8'));
 const motoristSql = await readFile(new URL('supabase/games/motorist.sql', root), 'utf8');
 const planck = await planckNode();
 
 const t0 = Date.now();
-const { fails } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, motoristTracks, motoristAll, motoristDaily, motoristSql, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200 });
+const { fails } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200 });
 console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 process.exit(fails ? 1 : 0);

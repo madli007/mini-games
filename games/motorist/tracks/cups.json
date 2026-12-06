@@ -1,0 +1,51 @@
+{
+  "cups": [
+    {
+      "id": "zacetni", "name": "Začetni pokal", "icon": "🌱",
+      "desc": "Štiri lahke proge prvega sklopa zapored. Priporočen prvi turnir.",
+      "tracks": ["03-gradbisce", "01-kamnolom", "04-zamrznjeno", "02-hlodi"],
+      "diffs": ["lahka", "normalna"], "unlock": null, "xp": 30
+    },
+    {
+      "id": "sprint", "name": "Sprint", "icon": "⚡",
+      "desc": "Pet najkrajših prog iz sklopov 1 in 2. Na Normalni le 2 napaki na progo.",
+      "tracks": ["03-gradbisce", "01-kamnolom", "04-zamrznjeno", "02-hlodi", "09-ledeni-greben"],
+      "faults": 2, "unlock": { "cup": "zacetni" }, "xp": 50
+    },
+    {
+      "id": "tovarna", "name": "Pokal tovarne", "icon": "🏭",
+      "desc": "Gradbišča in tovarne: zaboji, tekoči trakovi, dvigala in sodi.",
+      "tracks": ["03-gradbisce", "05-tovarna", "08-visoka-gradnja", "14-smodnisnica", "13-pod-zerjavi"],
+      "unlock": { "bronze": 4, "set": 2 }, "xp": 80
+    },
+    {
+      "id": "zima", "name": "Zimski pokal", "icon": "❄️",
+      "desc": "Vse zimske proge: led, snežni grebeni in severna stena.",
+      "tracks": ["04-zamrznjeno", "09-ledeni-greben", "15-ledeni-slap", "18-severna-stena"],
+      "unlock": { "cup": "sprint" }, "xp": 80
+    },
+    {
+      "id": "velika", "name": "Velika nagrada", "icon": "🏁",
+      "desc": "Glavni turnir: po dve progi iz vsakega sklopa, od lahkih do ekstremnih.",
+      "tracks": ["02-hlodi", "05-tovarna", "07-viharni-gozd", "10-neonska-noc", "11-kamnite-stopnice", "12-trhle-brvi", "20-zadnja-gugalnica", "16-strehe-mesta"],
+      "unlock": { "all": [{ "any": [{ "cup": "tovarna" }, { "cup": "zima" }] }, { "set": 4 }] }, "xp": 120
+    },
+    {
+      "id": "maraton", "name": "Maraton", "icon": "🏃",
+      "desc": "Deset prog. Med progami lahko shraniš in nadaljuješ kasneje, a nadaljevan maraton ne šteje za lestvico.",
+      "tracks": ["01-kamnolom", "04-zamrznjeno", "09-ledeni-greben", "06-stara-skala", "08-visoka-gradnja", "11-kamnite-stopnice", "15-ledeni-slap", "14-smodnisnica", "19-pod-previsi", "18-severna-stena"],
+      "save": true, "unlock": { "cup": "velika" }, "xp": 150
+    },
+    {
+      "id": "pekel", "name": "Peklenski pokal", "icon": "🔥",
+      "desc": "Vseh pet ekstremnih prog. Samo za mojstre.",
+      "tracks": ["19-pod-previsi", "18-severna-stena", "20-zadnja-gugalnica", "16-strehe-mesta", "17-valjarna"],
+      "diffs": ["normalna", "brez"], "unlock": { "cup": "velika" }, "xp": 150
+    },
+    {
+      "id": "teden", "name": "Tedenski pokal", "icon": "📅",
+      "desc": "Štiri proge iz sklopov 1 in 2, za vse enake cel teden. Šteje najboljši poskus tedna.",
+      "weekly": { "n": 4, "sets": [1, 2] }, "diffs": ["normalna"], "unlock": null, "xp": 0
+    }
+  ]
+}

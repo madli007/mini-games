@@ -18,6 +18,7 @@ import { Sound } from './sound.js';
 import { lookOf } from './themes.js';
 import { startCloud } from './cloud.js';
 import * as DY from './daily.js';
+import * as C from './cups.js';
 import * as ED from './editor/model.js';
 import * as D from './editor/drafts.js';
 import { decodeTrack } from './editor/share.js';
@@ -36,7 +37,7 @@ const saveSettings = () => S.save('motorist:settings', settings);
 
 /* ------------------------------------------------------------ stanje */
 
-let SETS = [], TRACKS = [], POOL = [], weekly = null, planck = null, view = null, input = null, debug = null, devCfg = null;
+let SETS = [], TRACKS = [], POOL = [], CUPS = { cups: [] }, cup = null, weekly = null, planck = null, view = null, input = null, debug = null, devCfg = null;
 let best = {}, medals = {}, clean = {}, myAch = new Set(), boards = [];
 let picked = null;                   // ghost, izbran na lestvici: { id, nickname, time_ms, data }
 let play = null;                     // trenutna vožnja
@@ -59,6 +60,7 @@ async function boot() {
     const L = await loadTracks(base);
     SETS = L.sets; TRACKS = L.tracks;
     POOL = await fetch(new URL('daily.json', base), { cache: 'no-cache' }).then(r => r.json()).catch(() => []);
+    CUPS = await fetch(new URL('cups.json', base), { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ cups: [] }));
     if (DEBUG || QS.get('track') === DEV_ID) TRACKS.push(await fetch(new URL('poligon.json', base), { cache: 'no-cache' }).then(r => r.json()));
   } catch (e) {
     console.error(e);
@@ -76,19 +78,21 @@ async function boot() {
   addEventListener('pointerdown', unlock, { passive: true });
   addEventListener('keydown', unlock, { passive: true });
   // za preverjanje v brskalniku
-  if (DEBUG || BOT || RECORD || QS.has('dev')) window.motorist = { get play() { return play; }, get view() { return view; }, get input() { return input; }, frame: ts => frame(ts), TRACKS };
+  if (DEBUG || BOT || RECORD || QS.has('dev')) window.motorist = { get play() { return play; }, get cup() { return cup; }, get view() { return view; }, get input() { return input; }, frame: ts => frame(ts), TRACKS };
   loadPlanck().then(p => { planck = p; }).catch(() => {});
   if (QS.get('custom')) await openShared(QS.get('custom'));
   else if (QS.get('community')) showMenu('community');
   else showMenu();
   lateAch();
+  cupAbandoned();
+  addEventListener('beforeunload', e => { if (cup && !cup.over) { e.preventDefault(); e.returnValue = ''; } });
   const t = trackById(QS.get('track'));
   if (t) startTrack(t.id);
 }
 
 async function unlock(k) {
   if (myAch.has(k)) return;
-  const a = R.ACH.find(q => q.key === k);
+  const a = [...R.ACH, ...C.ACH].find(q => q.key === k);
   myAch.add(k);
   await hub.unlock(k, { title: a.title, icon: a.icon });
 }
@@ -126,7 +130,8 @@ function mainHtml() {
     <p class="mg-muted">Pripelji do cilja brez padca. Vsaka napaka doda 5 sekund.</p></div></div>
   <div class="mo-row"><span class="mg-badge">🥇 ${golds} / ${TRACKS.filter(t => t.id !== DEV_ID).length}</span><button class="mg-btn mg-btn--small" data-act="settings">⚙️ Nastavitve</button><button class="mg-btn mg-btn--small" data-act="community">🌍 Proge skupnosti</button><a class="mg-btn mg-btn--small" href="${editorUrl()}">✏️ Urejevalnik</a></div>
   <div class="mo-cards"><button class="mo-track" data-act="daily" style="--c:#ffd23f"><span class="mo-track__n">☀️ Vsak dan nova</span><b>Dnevna proga</b><span class="mo-track__t" id="cDaily"></span></button>
-    <button class="mo-track" data-act="week" style="--c:#4de1ff"><span class="mo-track__n">📅 Do nedelje</span><b>Proga tedna</b><span class="mo-track__t" id="cWeek"></span></button></div>
+    <button class="mo-track" data-act="week" style="--c:#4de1ff"><span class="mo-track__n">📅 Do nedelje</span><b>Proga tedna</b><span class="mo-track__t" id="cWeek"></span></button>
+    <button class="mo-track" data-act="cups" style="--c:#ff9f1c"><span class="mo-track__n">🏆 Več prog zapored</span><b>Turnirji</b><span class="mo-track__t">${cupSummary()}</span></button></div>
   ${SETS.map(s => {
     const ids = setIds(s.n), tot = total(s.n), prev = SETS.find(q => q.n === s.n - 1);
     const need = prev ? Math.max(0, R.UNLOCK_NEED - setIds(prev.n).filter(i => (medals[i] || 0) >= 1).length) : 0;
@@ -280,7 +285,8 @@ async function startRide(track, mode) {
   $('#play').classList.toggle('mo-touchon', settings.touch === 'on' || (settings.touch === 'auto' && TOUCH));
   $('#btnMute').textContent = settings.sound ? '🔊' : '🔇';
   $('#hTrack').textContent = track.name;
-  const ghostKey = mode.kind === 'official' && track.id !== DEV_ID ? track.id : mode.kind === 'community' ? R.customSeed(mode.row.id) : null;
+  const ghostKey = (mode.kind === 'official' || mode.kind === 'cup') && track.id !== DEV_ID ? track.id : mode.kind === 'community' ? R.customSeed(mode.row.id) : null;
+  $('#hCup').classList.toggle('mg-hidden', mode.kind !== 'cup');
   play = { track, mode, ghostKey, state: 'ride', raf: 0, last: 0, slow: 0, fpsT: 0, fpsN: 0, ghost: null };
   newRun();
   loadGhost(play);
@@ -311,6 +317,7 @@ function action(a) {
   if (a === 'pause') { play.state === 'pause' ? resume() : pause(); return; }
   if (play.state === 'pause') return false;
   if (a === 'restart') {
+    if (play.mode.kind === 'cup') { ui.toast('V turnirju proge ni mogoče začeti znova. R te vrne na kontrolno točko (napaka).', { icon: '🏆' }); return; }
     if (firstTry()) { ui.toast('Šteje prvi poskus. R te vrne na kontrolno točko.', { icon: '☀️' }); return; }
     input.clear(); newRun();
   }
@@ -324,6 +331,15 @@ const goBack = p => (p.mode.back ? showMenu(...p.mode.back) : showMenu('track', 
 function pause() {
   play.state = 'pause'; sound.quiet(); input.clear();
   const o = $('#overlay');
+  if (play.mode.kind === 'cup') {
+    o.innerHTML = `<div class="mg-card"><h2 style="margin:0">Pavza</h2><p class="mg-muted" style="margin:0">${cup.c.icon} ${esc(cup.c.name)} · proga ${cup.run.idx + 1}/${cup.run.ids.length}: ${esc(play.track.name)}</p>
+      <button class="mg-btn mg-btn--green mg-btn--block" data-o="go">Nadaljuj</button><button class="mg-btn mg-btn--block" data-o="quit">Končaj turnir</button>
+      <p class="mg-muted" style="margin:0">Proge v turnirju ni mogoče začeti znova. Če odideš, je turnir končan.</p><p class="mo-kbd">↑ plin · ↓ zavora, stoje nazaj · ← → nagib · R nazaj na točko (napaka)</p></div>`;
+    o.classList.remove('mg-hidden');
+    o.querySelector('[data-o="go"]').focus();
+    o.onclick = async e => { const k = e.target.closest('[data-o]')?.dataset.o; if (k === 'go') resume(); if (k === 'quit' && await cupQuit()) cupEnd('left'); };
+    return;
+  }
   o.innerHTML = `<div class="mg-card"><h2 style="margin:0">Pavza</h2><p class="mg-muted" style="margin:0">${esc(play.track.name)}</p>
     <button class="mg-btn mg-btn--green mg-btn--block" data-o="go">Nadaljuj</button>${firstTry() ? '<p class="mg-muted" style="margin:0">To je tvoj poskus za današnjo lestvico. Če odideš, se konča brez časa.</p>' : '<button class="mg-btn mg-btn--block" data-o="again">Od začetka</button>'}<button class="mg-btn mg-btn--block" data-o="menu">${firstTry() ? 'Končaj poskus' : '← Meni'}</button>
     <p class="mo-kbd">↑ plin · ↓ zavora, stoje nazaj · ← → nagib · R nazaj na točko (napaka)</p></div>`;
@@ -411,10 +427,12 @@ function tick(inp) {
 function drain() {
   const p = play, run = p.run;
   for (const e of run.events) {
+    if (p.state === 'done' && p.mode.kind === 'cup' && cup?.over) break;
     const medal = e.type === 'finish' ? R.medalFor(p.track, run.finishTime * 1000, run.faults) : null;
     view.event(e, run); sound.event(e, medal);
     if (e.type === 'crash' && !e.quiet) { p.falls++; msg(e.why === 'prepad' ? 'V prepad! +5 s' : 'Padec! +5 s'); if (p.falls >= 10 && counts()) unlock('ragdoll'); }
     if (e.type === 'crash' && e.quiet) msg('Nazaj na točko · +5 s');
+    if (e.type === 'crash' && p.mode.kind === 'cup' && C.overByFaults(cup.c, cup.run, run.faults)) { cupLost(p); break; }
     if (e.type === 'checkpoint') split(e.i);
     if (e.type === 'salto') { msg('Salto!'); if (counts()) unlock('salto'); }
     if (e.type === 'finish') finish();
@@ -443,6 +461,12 @@ function hud(force) {
   $('#hFaults').textContent = TOUCH ? `✖ ${run.faults}` : `Napake ${run.faults}`; $('#hFaults').classList.toggle('bad', run.faults > 0);
   $('#hCp').textContent = `🚩 ${run.cp + 1}/${cps}`;
   $('#hSpeed').textContent = `${Math.round(m.speed * 3.6)} km/h`;
+  if (p.mode.kind === 'cup' && cup) {
+    const cur = !run.finished && cup.run.ids[cup.run.idx] === p.track.id;   // po cilju je proga že v rezultatih
+    const left = C.faultsLeft(cup.c, cup.run, cur ? run.faults : 0), sum = C.totalOf(cup.run) + (cur ? R.scoreOf(t * 1000, run.faults) : 0);
+    $('#hCup').textContent = `${cup.c.icon} ${cur ? cup.run.idx + 1 : cup.run.idx}/${cup.run.ids.length} · Σ ${R.fmt(sum)}${left === Infinity ? '' : ` · še ${Math.max(0, left)} ${util.pluralWord(Math.max(0, left), 'napaka', 'napaki', 'napake', 'napak')}`}`;
+    $('#hCup').title = `${cup.c.name}: skupni rezultat in preostale napake`;
+  }
   if (p.splitT && t > p.splitT) { p.splitT = 0; $('#hSplit').textContent = ''; }
 }
 
@@ -464,6 +488,7 @@ function quality(dt) {
 /* ------------------------------------------------------------ cilj */
 
 async function finish() {
+  if (play.mode.kind === 'cup') return finishCupTrack(play);
   const p = play, run = p.run, id = p.mode.kind === 'official' ? p.track.id : p.ghostKey || (p.mode.kind === 'custom' ? 'own:' + ED.trackHash(p.track) : 'daily:' + p.mode.day);
   p.state = 'done';
   input.clear();
@@ -730,5 +755,292 @@ async function openShared(data) {
   try { const u = new URL(location.href); u.searchParams.delete('custom'); history.replaceState(null, '', u.pathname + u.search); } catch { /* ni pomembno */ }
   try { shared = await decodeTrack(data); showMenu('shared'); } catch (e) { showMenu(); ui.modal({ title: 'Proge ni mogoče odpreti', html: `<p>${esc(e.message)}</p>` }); }
 }
+
+/* ===================================================================== */
+/*  Turnirji (pokali): tracks/cups.json, pravila v cups.js               */
+/* ===================================================================== */
+
+const cupById = id => CUPS.cups.find(c => c.id === id);
+const officialTracks = () => TRACKS.filter(t => t.id !== DEV_ID && t.set >= 1);
+const cupDone = () => S.load(uk('cupdone'), {});
+const cupBests = () => S.load(uk('cupbest'), {});
+const cupCtx = () => ({ open: unlocked(), done: cupDone(), medals, setIds });
+const cupAccess = c => C.cupAccess(c, CUPS, officialTracks(), cupCtx());
+const cupIds = c => C.cupTracks(c, officialTracks(), thisWeek());
+/** Shranjen turnir (Maraton), če se proge še ujemajo s pokalom. */
+const cupSaved = c => { const v = C.checkSave(S.load(uk('cupsave:' + c.id), null)); return v && !v.gone && v.run.cup === c.id && v.run.ids.join() === cupIds(c).join() ? v.run : null; };
+const liveKey = () => uk('cuplive');       // turnir teče (samo lokalno): osvežitev strani = odhod
+const valid = () => !BOT && !devCfg;
+const cupDiffSel = {};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const minutes = ms => Math.max(1, Math.round(ms / 60000));
+const lastOf = a => a?.[a.length - 1];
+
+function cupSummary() {
+  const open = CUPS.cups.filter(c => cupAccess(c).ok).length, done = Object.keys(cupDone()).length;
+  return `${done ? `Končanih ${done} · ` : ''}odprtih ${open} od ${CUPS.cups.length}`;
+}
+
+/** Turnir, ki ga je prekinila osvežitev ali zaprtje strani: XP za končane proge, sporočilo. */
+async function cupAbandoned() {
+  const v = S.load(liveKey(), null);
+  if (!v) return;
+  S.remove(liveKey());
+  const c = cupById(v.cup);
+  if (!c) return;
+  ui.toast(`${c.icon} ${c.name} je končan, ker si zapustil stran (proga ${Math.min(v.n, v.done + 1)} od ${v.n}).`, { icon: '🏁', duration: 5000 });
+  if (!valid()) return;
+  hub.reportGame({ won: false, players: 1, daily: false });
+  await cupXp(c, Math.max(0, v.done - (v.xpFrom || 0)), 0);
+}
+
+function markLive() {
+  S.save(liveKey(), { cup: cup.c.id, diff: cup.run.diff, n: cup.run.ids.length, done: cup.run.results.length, xpFrom: cup.xpFrom });
+}
+
+/** Začne turnir (ali nadaljuje shranjenega). */
+function startCup(c, diff, saved = null) {
+  const run = saved || C.newRun(c, diff, cupIds(c), thisWeek());
+  if (c.save) S.save(uk('cupsave:' + c.id), { gone: true, t: Date.now() });   // shranjen se porabi ali zavrže
+  cup = { c, run, xpFrom: run.idx, over: false };
+  cupNext();
+}
+function cupNext() {
+  markLive();
+  startRide(trackById(cup.run.ids[cup.run.idx]), { kind: 'cup', back: ['cup', cup.c.id] });
+}
+const cupQuit = () => ui.confirm('Končam turnir? Nedokončan turnir ne gre na lestvico.', { title: 'Končaj turnir', danger: true, yes: 'Končaj' });
+
+/** Cilj proge v turnirju: rekord, medalja in ghost proge (če je odklenjena), nato vmesni zaslon ali konec. */
+async function finishCupTrack(p) {
+  const run = p.run, id = p.track.id;
+  p.state = 'done';
+  input.clear();
+  const ms = Math.round(run.finishTime * 1000), score = R.scoreOf(ms, run.faults), medal = R.medalFor(p.track, ms, run.faults), rank = R.medalRank(medal);
+  cup.run = C.addResult(cup.run, { id, ms, faults: run.faults });
+  markLive();
+  const prev = best[id];
+  let record = false;
+  if (counts() && unlocked().has(p.track.set)) {
+    const before = unlocked();
+    record = !prev || score < prev;
+    p.rec.sample({ ...run, t: run.t + 1 });
+    if (record) {
+      best = { ...S.load(uk('best'), {}), [id]: score }; S.save(uk('best'), best);
+      const data = p.rec.data();
+      if (data.length <= MAX_DATA) { S.save(uk('ghost:' + id), data); hub.saveGhost({ level: id, timeMs: score, data })?.catch?.(() => {}); }
+    }
+    if (rank > (medals[id] || 0)) { medals = { ...S.load(uk('medals'), {}), [id]: rank }; S.save(uk('medals'), medals); }
+    if (!run.faults && !clean[id]) { clean = { ...clean, [id]: 1 }; S.save(uk('clean'), clean); }
+    hub.submitScore(score, { seed: R.boardSeed(id), meta: { faults: run.faults, time: ms, medal, phys: PHYS_VERSION, cup: cup.c.id } });
+    const tot = total(p.track.set);
+    if (record && tot) hub.submitScore(tot, { seed: R.setSeed(p.track.set), meta: { set: p.track.set } });
+    unlock('prva-proga');
+    if (p.track.set === 2 && !run.faults) unlock('brez-padca');
+    if (p.track.set === 4 && medal === 'gold') unlock('ekstrem');
+    if (p.track.theme === 'tovarna' && medal === 'gold') unlock('tovarna');
+    const opened = [...unlocked()].find(n => !before.has(n));
+    if (opened) ui.toast(`Odklenjen je sklop ${opened}!`, { icon: '🔓' });
+  }
+  if (counts()) {
+    hub.reportEvent('motorist:proga', 1);
+    if (!run.faults) hub.reportEvent('motorist:brez-padca', 1);
+    if (medal === 'gold') hub.reportEvent('motorist:zlato', 1);
+  }
+  const last = C.finished(cup.run);
+  msg(last ? 'Cilj turnirja!' : 'Cilj!', 1400);
+  await sleep(1300);
+  if (play !== p) return;
+  sound.quiet();
+  if (last) cupEnd('done');
+  else cupBetween(p, { ms, score, medal, record, prev });
+}
+
+/** Napak je preveč: turnir je izgubljen. */
+async function cupLost(p) {
+  p.state = 'done';
+  input.clear();
+  msg('Zmanjkalo je napak!', 1600);
+  cup.over = true;
+  await sleep(1400);
+  if (play !== p) return;
+  sound.quiet();
+  cupEnd('lost');
+}
+
+/** Vmesni zaslon med progami. */
+function cupBetween(p, { ms, score, medal, record, prev }) {
+  const { c, run } = cup, n = run.ids.length, tot = C.totalOf(run), next = trackById(run.ids[run.idx]), lk = lookOf(next);
+  const mine = cupBests()[C.bestKey(c, run.diff, run.week)], ref = mine?.[run.idx - 1];
+  const left = C.faultsLeft(c, run);
+  const o = $('#overlay');
+  o.innerHTML = `<div class="mg-card mg-center"><span class="mg-badge" style="align-self:center">${c.icon} ${esc(c.name)} · ${C.DIFFS[run.diff].name}</span>
+    <div style="font-size:42px;line-height:1">${R.MEDAL_ICON[medal]}</div>
+    <h2 style="margin:0">Proga ${run.idx}/${n}: ${esc(p.track.name)}</h2><p style="margin:0"><b>Padci ${p.run.faults} · Čas ${R.fmt(ms)} · ${R.fmt(score)}</b></p>
+    ${record ? `<div style="color:var(--mg-green)"><b>${prev ? `Nov rekord proge (${R.fmtDiff(score - prev)} s)` : 'Prvi čas na tej progi!'}</b></div>` : ''}
+    <div class="mg-muted">Skupni rezultat</div><div class="mo-clock" style="align-self:center">${R.fmt(tot)}</div>
+    ${ref ? `<div class="mo-split ${tot <= ref ? 'good' : 'bad'}" style="position:static">${R.fmtDiff(tot - ref)} s do najboljšega turnirja</div>` : ''}
+    <div>${left === Infinity ? 'Napake niso omejene.' : `Preostale napake: <b>${left}</b>`}</div>
+    <div class="mg-muted">Naslednja: ${lk.icon} <b>${esc(next.name)}</b> (sklop ${next.set})</div>
+    <button class="mg-btn mg-btn--green mg-btn--block" data-o="next">Naprej →</button>
+    ${c.save ? '<button class="mg-btn mg-btn--block" data-o="save">💾 Shrani in nadaljuj kasneje</button>' : ''}
+    <button class="mg-btn mg-btn--block" data-o="quit">Končaj turnir</button></div>`;
+  o.classList.remove('mg-hidden');
+  o.querySelector('[data-o]').focus();
+  o.onclick = async e => {
+    const k = e.target.closest('[data-o]')?.dataset.o;
+    if (k === 'next') cupNext();
+    if (k === 'save') cupSave();
+    if (k === 'quit' && await cupQuit()) cupEnd('left');
+  };
+}
+
+/** Maraton: shrani med progami (game_saves prek cloud.js). Nadaljevan turnir je »prekinjen« in ne šteje za lestvico. */
+async function cupSave() {
+  const { c, run } = cup;
+  S.save(uk('cupsave:' + c.id), C.saveOf(run, Date.now()));
+  S.remove(liveKey());
+  if (valid()) await cupXp(c, run.results.length - cup.xpFrom, 0);
+  cup = null;
+  ui.toast(`${c.name} je shranjen (proga ${run.idx + 1} od ${run.ids.length}).`, { icon: '💾' });
+  showMenu('cup', c.id);
+}
+
+/** XP za končane proge (dnevna meja na pokal) in enkraten bonus. @returns podeljeni XP */
+async function cupXp(c, tracksDone, bonus) {
+  let x = S.load(uk('xp'), null);
+  const day = hub.dailySeed(), key = 'pokal:' + c.id;
+  if (!x || x.day !== day) x = { day, by: {} };
+  const want = C.trackXp(tracksDone, x.by[key] || 0);
+  if (want) S.save(uk('xp'), { day, by: { ...x.by, [key]: (x.by[key] || 0) + want } });
+  if (!want && !bonus) return 0;
+  try { return (await hub.awardXp(want + bonus, 'motorist: turnir'))?.granted || 0; } catch { return 0; }
+}
+
+/** Konec turnirja: 'done' (vse proge), 'lost' (preveč napak), 'left' (odhod). */
+async function cupEnd(reason) {
+  const { c, run } = cup, tracks = officialTracks(), done = C.finished(run), diffOk = C.DIFFS[run.diff].unlocks;
+  cup.over = true;
+  S.remove(liveKey());
+  const p = play;
+  if (p) { p.state = 'done'; input.clear(); }
+  const tot = C.totalOf(run), medal = done ? C.cupMedal(run, tracks) : 'none', rank = C.medalRank(medal);
+  const key = C.bestKey(c, run.diff, run.week), prevBest = cupBests()[key];
+  let record = false, xp = 0, opened = [];
+  if (valid()) {
+    const beforeCups = new Set(CUPS.cups.filter(x => cupAccess(x).ok).map(x => x.id));
+    let bonus = 0;
+    if (done) {
+      if (!run.resumed && (!prevBest || tot < lastOf(prevBest))) { record = true; S.save(uk('cupbest'), { ...cupBests(), [key]: C.splits(run) }); }
+      if (diffOk && !c.weekly) {
+        const d = cupDone();
+        bonus = C.bonusXp(c, run.diff, !!d[c.id]);
+        if ((d[c.id] || 0) < 1 + rank) S.save(uk('cupdone'), { ...d, [c.id]: 1 + rank });
+      }
+      let weeks = S.load(uk('cupweeks'), []);
+      if (c.weekly && !weeks.includes(run.week)) { weeks = [...weeks, run.week].sort(); S.save(uk('cupweeks'), weeks); }
+      if (C.counts(run)) hub.submitScore(tot, { seed: C.cupBoard(c, run.diff, run.week), meta: { time: C.timeOf(run), faults: C.faultsDone(run), medal, tracks: run.ids.length, phys: PHYS_VERSION } });
+      hub.reportEvent('motorist:pokal', 1);
+      for (const k of C.cupAchievements({ cup: c.id, diff: run.diff, medal, weeks: weeks.length })) unlock(k);
+    }
+    hub.reportGame({ won: done, players: 1, score: done ? tot : null, daily: false });
+    xp = await cupXp(c, run.results.length - cup.xpFrom, bonus);
+    opened = CUPS.cups.filter(x => !beforeCups.has(x.id) && cupAccess(x).ok);
+  }
+  showCupEnd({ reason, medal, record, prevBest, xp, opened });
+}
+
+function showCupEnd({ reason, medal, record, prevBest, xp, opened }) {
+  const { c, run } = cup, n = run.ids.length, tot = C.totalOf(run);
+  const title = reason === 'done' ? `${c.name} končan!` : reason === 'lost' ? 'Zmanjkalo je napak' : 'Turnir je končan';
+  const sub = reason === 'done' ? `${C.DIFFS[run.diff].name} · ${R.MEDAL_NAME[medal]}` : `Prišel si do proge ${Math.min(n, run.idx + 1)} od ${n}. Nedokončan turnir ne gre na lestvico.`;
+  const rows = run.ids.map((id, i) => {
+    const r = run.results[i], t = trackById(id);
+    return `<tr${i === run.idx && reason !== 'done' ? ' class="mg-sel"' : ''}><td>${i + 1}.</td><td style="text-align:left">${lookOf(t).icon} ${esc(t.name)}</td><td>${r ? `${r.faults ? `✖${r.faults} ` : ''}${R.fmt(r.score)}` : i === run.idx && reason !== 'done' ? '✖' : '—'}</td></tr>`;
+  }).join('');
+  const show = $('#play').classList.contains('mg-hidden');
+  if (show) { $('#play').classList.remove('mg-hidden'); document.body.style.overflow = 'hidden'; }
+  const o = $('#overlay');
+  o.innerHTML = `<div class="mg-card mg-center mo-cupend"><div style="font-size:48px;line-height:1">${reason === 'done' ? R.MEDAL_ICON[medal] : '🏁'}</div>
+    <h2 style="margin:0">${c.icon} ${esc(title)}</h2><p class="mg-muted" style="margin:0">${sub}</p>
+    <table class="mo-cuptab"><tbody>${rows}</tbody></table>
+    ${run.results.length ? `<div class="mg-muted">${reason === 'done' ? 'Skupni rezultat' : 'Rezultat končanih prog'} (${C.faultsDone(run)} ${util.pluralWord(C.faultsDone(run), 'napaka', 'napaki', 'napake', 'napak')})</div><div class="mo-clock" style="align-self:center">${R.fmt(tot)}</div>` : ''}
+    ${reason === 'done' && record ? `<div style="color:var(--mg-green)"><b>${prevBest ? `Najboljši turnir! (${R.fmtDiff(tot - lastOf(prevBest))} s)` : 'Prvi končan turnir na tej težavnosti!'}</b></div>` : reason === 'done' && prevBest ? `<div class="mg-muted">Najboljši ${R.fmt(lastOf(prevBest))} (${R.fmtDiff(tot - lastOf(prevBest))} s)</div>` : ''}
+    ${run.resumed && reason === 'done' ? '<div class="mg-muted">⏸ Prekinjeno: nadaljevan turnir ne šteje za lestvico.</div>' : ''}
+    ${reason === 'done' && !C.DIFFS[run.diff].unlocks ? '<div class="mg-muted">Lahka težavnost ne odklene novih turnirjev.</div>' : ''}
+    ${opened.length ? `<div>🔓 Odklenjeno: ${opened.map(x => `${x.icon} ${esc(x.name)}`).join(', ')}</div>` : ''}${xp ? `<div>+${xp} XP</div>` : ''}${valid() ? '' : '<div class="mg-muted">Razvojna vožnja: rezultat se ne shrani.</div>'}
+    <div id="cupEndBoard" style="text-align:left"></div>
+    ${cupAccess(c).ok && C.cupDiffs(c).includes(run.diff) ? '<button class="mg-btn mg-btn--green mg-btn--block" data-o="again">Še enkrat</button>' : ''}<button class="mg-btn mg-btn--block" data-o="cups">← Turnirji</button></div>`;
+  o.classList.remove('mg-hidden');
+  o.querySelector('[data-o]').focus();
+  boards.push(ui.leaderboard($('#cupEndBoard'), { title: 'Lestvica', format: R.fmt, order: 'asc', tabs: [{ label: C.DIFFS[run.diff].name, seed: C.cupBoard(c, run.diff, run.week) }] }));
+  o.onclick = e => {
+    const k = e.target.closest('[data-o]')?.dataset.o;
+    if (k === 'again') startCup(c, run.diff);
+    if (k === 'cups') { cup = null; showMenu('cup', c.id); }
+  };
+}
+
+const medalTimes = (m, silverFaults) => `<div class="mo-medals"><div>🥇<b>${R.fmt(m.gold)}</b><small>brez napake</small></div><div>🥈<b>${R.fmt(m.silver)}</b><small>največ ${silverFaults} ${util.pluralWord(silverFaults, 'napaka', 'napaki', 'napake', 'napak')}</small></div><div>🥉<b>${R.fmt(m.bronze)}</b><small>samo čas</small></div></div>`;
+
+VIEWS.cups = m => {
+  cup = null;
+  const done = cupDone(), bests = cupBests(), tracks = officialTracks();
+  m.innerHTML = `${backBtn()}<h2 style="margin-top:12px">🏆 Turnirji</h2>
+    <p class="mg-muted">Več prog zapored, en skupni rezultat: čas + 5 s na napako. Proge ni mogoče začeti znova, napake so omejene. Odklepe štejejo turnirji, končani na Normalni ali Brez napake.</p>
+    <div class="mo-tracks">${CUPS.cups.map(c => {
+      const a = cupAccess(c), ids = cupIds(c), d = done[c.id], lk = lookOf(trackById(ids[0]));
+      const my = C.cupDiffs(c).map(df => lastOf(bests[C.bestKey(c, df, thisWeek())])).filter(Boolean).sort((x, y) => x - y)[0];
+      return `<button class="mo-track ${a.ok ? '' : 'locked'}" data-cup="${c.id}" style="--c:${lk.edge}" ${a.ok ? '' : 'aria-disabled="true"'}>
+        <span class="mo-track__n">${c.icon} ${ids.length} ${util.pluralWord(ids.length, 'proga', 'progi', 'proge', 'prog')} · ≈ ${minutes(C.approxMs(ids, tracks))} min</span><b>${esc(c.name)}</b>
+        <span class="mo-track__m">${a.ok ? d ? R.MEDAL_ICON[R.MEDALS[d - 1]] : '' : '🔒'}</span>
+        <span class="mo-track__t">${a.ok ? my ? 'Najboljši ' + R.fmt(my) : c.weekly ? 'Teden ' + thisWeek().slice(6) : d ? 'končan' : 'še ni končan' : '🔒 ' + esc(a.why)}</span></button>`;
+    }).join('')}</div>`;
+  m.onclick = e => {
+    if (e.target.closest('[data-act="main"]')) return showMenu();
+    const b = e.target.closest('[data-cup]');
+    if (!b) return;
+    const c = cupById(b.dataset.cup), a = cupAccess(c);
+    if (!a.ok) return ui.toast('Za odklep: ' + a.why + '.', { icon: '🔒' });
+    sound.play('click', 0.5);
+    showMenu('cup', c.id);
+  };
+};
+
+VIEWS.cup = (m, id) => {
+  cup = null;
+  const c = cupById(id);
+  if (!c) return showMenu('cups');
+  const a = cupAccess(c), tracks = officialTracks(), ids = cupIds(c), week = thisWeek(), diffs = C.cupDiffs(c), bests = cupBests();
+  const saved = c.save ? cupSaved(c) : null;
+  if (!diffs.includes(cupDiffSel[id])) cupDiffSel[id] = diffs.includes('normalna') ? 'normalna' : diffs[0];
+  const sel = cupDiffSel[id], mine = bests[C.bestKey(c, sel, week)], n = ids.length, allow = C.allowedFaults(c, sel, n);
+  m.innerHTML = `${backBtn('← Turnirji', 'cups')}<div class="mo-detail" style="margin-top:12px"><div class="mg-card">
+    <div><span class="mg-muted">${c.icon} ${n} ${util.pluralWord(n, 'proga', 'progi', 'proge', 'prog')} · ≈ ${minutes(C.approxMs(ids, tracks))} min${c.weekly ? ` · teden ${week.slice(6)}` : ''}</span><h2 style="margin:2px 0">${esc(c.name)}</h2><p class="mg-muted" style="margin:0">${esc(c.desc || '')}</p></div>
+    <ol class="mo-cuplist">${ids.map(tid => { const t = trackById(tid), lk = lookOf(t), open = unlocked().has(t.set); return `<li><span>${lk.icon} ${esc(t.name)} <small class="mg-muted">sklop ${t.set}${open ? '' : ' 🔒'}</small></span><span class="mg-muted">${best[tid] ? R.MEDAL_ICON[medalOf(tid)] + ' ' + R.fmt(best[tid]) : ''}</span></li>`; }).join('')}</ol>
+    ${medalTimes(C.cupMedalTimes(ids, tracks), Math.ceil(n / 2))}
+    <div><div class="mg-muted" style="margin-bottom:6px">Težavnost</div><div class="mo-seg" id="dSeg">${diffs.map(d => `<button data-d="${d}" aria-pressed="${d === sel}">${C.DIFFS[d].name}</button>`).join('')}</div>
+      <p class="mo-kbd" style="margin-top:6px">${allow === Infinity ? 'Napake niso omejene. Lahka ne odklene novih turnirjev.' : allow === 0 ? 'Prva napaka (padec ali R) konča turnir.' : `V celem turnirju največ ${allow} ${util.pluralWord(allow, 'napaka', 'napaki', 'napake', 'napak')}.`}</p></div>
+    <div>Tvoj najboljši: <b>${mine ? R.fmt(lastOf(mine)) : '—'}</b></div>
+    <div><div class="mg-muted" style="margin-bottom:6px">👻 Ghost proge</div><div class="mo-seg" id="gSeg">${[['none', 'Brez'], ['mine', 'Moj'], ['best', 'Najboljši']].map(([k, nm]) => `<button data-g="${k}" aria-pressed="${settings.ghost === k}">${nm}</button>`).join('')}</div></div>
+    ${saved ? `<div class="mo-saved">💾 Shranjen ${esc(c.name.toLowerCase())}: ${C.DIFFS[saved.diff].name}, proga ${saved.idx + 1} od ${saved.ids.length}, skupaj ${R.fmt(C.totalOf(saved))}<button class="mg-btn mg-btn--green mg-btn--block" data-act="resume" style="margin-top:8px">Nadaljuj (ne šteje za lestvico)</button></div>` : ''}
+    ${a.ok ? `<button class="mg-btn ${saved ? '' : 'mg-btn--green'} mg-btn--big mg-btn--block" data-act="go">${saved ? 'Začni znova' : 'Vozi turnir!'}</button>` : `<p>🔒 Za odklep: ${esc(a.why)}.</p>`}
+    <p class="mo-kbd">R te vrne na kontrolno točko in šteje kot napaka. Odhod sredi turnirja ga konča.</p>
+  </div><div class="mg-card" id="board"></div></div>`;
+  m.onclick = async e => {
+    const b = e.target.closest('[data-act],[data-d],[data-g]');
+    if (!b) return;
+    const q = b.dataset;
+    if (q.act === 'cups') return showMenu('cups');
+    if (q.d) { cupDiffSel[id] = q.d; return showMenu('cup', id); }
+    if (q.g) { settings.ghost = q.g; saveSettings(); m.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+    if (q.act === 'resume' && saved) return startCup(c, saved.diff, saved);
+    if (q.act === 'go' && a.ok) {
+      if (saved && !await ui.confirm('Začnem znova? Shranjeni turnir se zavrže.', { danger: true, yes: 'Začni znova' })) return;
+      startCup(c, sel);
+    }
+  };
+  boards.push(ui.leaderboard($('#board'), { title: 'Lestvica turnirja', format: R.fmt, order: 'asc', tabs: [sel, ...diffs.filter(d => d !== sel)].map(d => ({ label: C.DIFFS[d].name, seed: C.cupBoard(c, d, week) })) }));
+};
 
 boot();

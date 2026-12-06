@@ -30,6 +30,7 @@ Fizikalni trial s strani za enega igralca. Cilj: prevoziti progo čim hitreje in
 | `cloud.js` | napredek online (`shared/progress.js`) | ne |
 | `themes.js`, `scenery.js`, `bikeview.js`, `view.js` | izris (Three.js 0.160.0, deli iz `../krogla/render/`) | da |
 | `daily.js` | dnevna proga iz semena, niz dni, proga tedna | ne |
+| `cups.js` | turnirji: potek, napake, vsota, medalje, odklepi, tedenski izbor, shranjevanje, `validateCups` | ne |
 | `editor/model.js`, `editor/share.js`, `editor/drafts.js` | model urejevalnika, povezave, osnutki | ne |
 | `editor.js`, `editor/view2d.js`, `editor/drive.js` | urejevalnik, 2D izris, preizkusna vožnja | da |
 | `input.js`, `sound.js`, `debug.js`, `game.js` | vnosi, zvok, drsniki, meni in zanka | da |
@@ -91,6 +92,49 @@ Bot v igri: `?bot=1&track=<id>` (rezultat se ne shrani).
 - Proga tedna: lestvica `week:<leto>-<teden>`; izbere jo strežnik (vsaj 3 igralci), sicer velja uradna proga.
 - Dnevna proga: lestvica `daily:<dan>`; šteje prvi poskus, potem je trening. Nabor semen: `node tools/motorist-tracks.mjs --daily`.
 
+## Turnirji (pokali, `tracks/cups.json`)
+
+Več prog zapored, en skupni rezultat: **vsota (čas + 5 s na napako)**, manj je bolje. Med progami je vmesni zaslon (rezultat proge,
+skupni rezultat, razlika do tvojega najboljšega turnirja, preostale napake, naslednja proga). Proge ni mogoče začeti znova; R šteje kot
+napaka. Odhod sredi turnirja (pavza → Končaj turnir, s potrditvijo) ga konča. Tudi osvežitev ali zaprtje strani ga konča (lokalni ključ
+`cuplive`; ob naslednjem zagonu sporočilo). Nedokončan turnir ne gre na lestvico. V turnirju lahko vidiš ghost posamezne proge.
+
+| Težavnost | Napake v celem turnirju | Odklene |
+|---|---|---|
+| Lahka | brez omejitve | ne |
+| Normalna | 3 na progo (Sprint 2) | da |
+| Brez napake | 0, prva napaka konča turnir | da |
+
+Skupni čas bota je vsota `dev` prog (vožnja brez napake); zlato = 1,2 × ta čas.
+
+| Turnir | Proge | Bot | Zlato | Napake (Normalna) | Odklep |
+|---|---|---|---|---|---|
+| 🌱 Začetni pokal | 03, 01, 04, 02 | 1:47,6 | 2:09,2 | 12 | takoj; samo Lahka in Normalna |
+| ⚡ Sprint | 03, 01, 04, 02, 09 | 2:16,6 | 2:44,0 | 10 | Začetni pokal (in sklop 2) |
+| 🏭 Pokal tovarne | 03, 05, 08, 14, 13 | 3:55,2 | 4:42,2 | 15 | bron na 4 progah sklopa 2 |
+| ❄️ Zimski pokal | 04, 09, 15, 18 | 2:18,2 | 2:45,8 | 12 | Sprint (in sklop 4) |
+| 🏁 Velika nagrada | 02, 05, 07, 10, 11, 12, 20, 16 | 5:11,3 | 6:13,6 | 24 | Pokal tovarne ali Zimski pokal, sklop 4 |
+| 🏃 Maraton | 01, 04, 09, 06, 08, 11, 15, 14, 19, 18 | 6:07,3 | 7:20,8 | 30 | Velika nagrada; »💾 Shrani in nadaljuj kasneje« |
+| 🔥 Peklenski pokal | 19, 18, 20, 16, 17 | 3:52,0 | 4:38,5 | 15 | Velika nagrada; samo Normalna in Brez napake |
+| 📅 Tedenski pokal | 4 iz sklopov 1–2 | ≈ 2–3 min | | 12 | vedno; samo Normalna |
+
+- Proge gredo po sklopih od lažjih k težjim (validator to preveri), znotraj sklopa večinoma po času bota. Turnir je dostopen le, če so
+  odklenjeni vsi njegovi sklopi. »Končan« pomeni konec na Normalni ali Brez napake (`cupdone`); Lahka nič ne odklene.
+- **Tedenski pokal:** seme `motorist:pokal:<leto>-W<nn>`, 4 proge iz sklopov 1–2, razvrščene po sklopu in času bota. Izbor je veriga od
+  tedna `WEEK_EPOCH` (2026-W49), zato nobena proga ni v pokalu dva tedna zapored in je izbor za vse enak. Proge zaklenjenega sklopa v
+  njem ne odklenejo sklopa in ne spremenijo rekorda proge. Šteje najboljši poskus tedna.
+- **Maraton:** shranjen napredek gre v `game_saves` (`cupsave:maraton`, novejši zmaga, ob nadaljevanju nagrobnik). Nadaljevan turnir
+  ima oznako »prekinjeno« in ne gre na lestvico (konec, odklep in bonus XP še veljajo).
+- Vožnja v turnirju izboljša rekord, medaljo in ghost proge (če je sklop odklenjen) in gre na lestvico proge, ne da pa XP proge.
+- **Lestvice:** `pokal:<id>:<lahka|normalna|brez>` in `pokal-teden:<leto>-<teden>` (kot `week:`). Rezultat gre na lestvico ob koncu;
+  `hub.reportGame` enkrat na turnir (tudi izgubljen ali zapuščen).
+- **Medalje turnirja:** zlato brez napake in ≤ 1,2 × vsota `dev`, srebro ≤ 1,6 × in največ 2 napaki na 4 proge, bron ≤ 2,4 × (samo čas).
+- **XP:** 10 na končano progo (največ 80 na pokal na dan) in enkraten bonus ob prvem koncu na Normalni ali Brez napake (`xp`, 30–150).
+- **Dosežki:** Prvi pokal, Velika nagrada, Iz pekla, Brez napake, Redni gost (tedenski pokal v 3 tednih), Zlati pokal.
+- **Naloge:** »Končaj turnir v Motoristu« (težja dnevna) in »Končaj 2 turnirja« (tedenska), dogodek `motorist:pokal`, od 7. 12. 2026.
+- **Nov pokal:** vnos v `tracks/cups.json` (`id`, `name`, `icon`, `desc`, `tracks` ali `weekly: { n, sets }`, `diffs`, `faults`, `save`,
+  `xp`, `unlock`: `null`, `{cup}`, `{set}`, `{bronze, set}`, `{any:[…]}` ali `{all:[…]}`). `node tests/run-node.mjs` ga preveri.
+
 ## Točkovanje in lestvice
 
 - Rezultat = čas + 5 s na napako, v ms, manj je bolje. Medalje: zlato 1,2 × čas bota brez napake, srebro 1,6 × in največ 2 napaki,
@@ -104,4 +148,4 @@ Bot v igri: `?bot=1&track=<id>` (rezultat se ne shrani).
 `supabase/games/motorist.sql`: `motorist_tracks`, `motorist_ghosts`, `motorist_custom_levels`, `motorist_custom_plays`,
 `motorist_custom_likes`, `motorist_weekly`; RPC `motorist_publish_level`, `motorist_level_played`, `motorist_level_like`,
 `motorist_weekly_level`, `motorist_save_ghost` (samo boljši rezultat, pod 40 %
-zlatega časa zavrne, največ 60 000 znakov). Napredek (rekordi, medalje, XP dneva) je v skupni tabeli `game_saves`, slot `napredek`.
+zlatega časa zavrne, največ 60 000 znakov). Napredek (rekordi, medalje, XP dneva, turnirji, shranjen Maraton) je v skupni tabeli `game_saves`, slot `napredek`.
