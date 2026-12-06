@@ -27,6 +27,8 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | [60-kamnito-kolo](60-kamnito-kolo.md) | Kamnito kolo: vožnja s kamnitim enokolesom v slogu C64, 1. del (nova igra) | veliko |
 | [62-pescena-ura](62-pescena-ura.md) | Peščena ura: kinematografski platformer v slogu DOS Prince of Persia, 1. del (nova igra) | veliko |
 | [65-kleti](65-kleti.md) | Grajske kleti: raycaster v slogu Wolfenstein 3D, solo Pobeg iz kleti, 1. del (nova igra) | veliko |
+| [67-herodle-opis-silhueta](67-herodle-opis-silhueta.md) | Herodle: dnevna načina Opis in Silhueta, zavihki v dveh skupinah | srednje–veliko |
+| [69-herodle-skupine-nadgradnja](69-herodle-skupine-nadgradnja.md) | Herodle: nedeljski mega izziv 5×5, namig za življenje, Skupine prijateljev, razlaga, prijave | srednje–veliko |
 
 ## Vsi prompti
 
@@ -98,9 +100,12 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | 64 | [pescena-ura-urejevalnik](64-pescena-ura-urejevalnik.md) | Peščena ura: urejevalnik ječ, objava s preverjenim posnetkom, deljenje prek URL-ja, ječe skupnosti, ječa tedna | 3/3 | ⬜ | | 62 (63 priporočen) |
 | 65 | [kleti](65-kleti.md) | Grajske kleti: DDA raycaster (320×200, teksture in sprite-i iz kode, z-buffer), gibanje z miško in drsenjem ob stenah, vrata, skrivni prehodi, ključi, zakladi, snežaki (AI, kepe brez nasilja), 6 nadstropij kampanje s šefom Mrazomir, dnevna klet iz generatorja, prosta klet s semenom, minimapa, posnetek vnosov, ghost, napredek online | 1/2 | ⬜ | | 01 ✅ (56 ✅) |
 | 66 | [kleti-kepanje](66-kleti-kepanje.md) | Grajske kleti: Kepanje, ekipno kepanje, Lov na zaklad, Ujemi zastavo v živo do 10 (zadetki pri hostu, interpolacija, boti), 4 arene, TV način, kozmetika (kapa, kepa, sled) v trgovini | 2/2 | ⬜ | | 65 |
+| 67 | [herodle-opis-silhueta](67-herodle-opis-silhueta.md) | Herodle: dnevna načina Opis 💬 (prizori v enem stavku, `descriptions.js`) in Silhueta 👤 (SVG iz podatkov, bazen prepoznavnih oblik), lik dneva brez spremembe razporeda obstoječih načinov, zavihki v dveh skupinah | 7 | ⬜ | | 43 ✅ |
+| 68 | [herodle-vsiljivec-trak](68-herodle-vsiljivec-trak.md) | Herodle: uganki dneva Vsiljivec 🕵️ (5 rund, enoličen vsiljivec iz kategorij Skupin) in Časovni trak ⏳ (razvrsti 5 likov po letu), zaščita s skrivnim seedom, ultra dan | 8 | ⬜ | | 67 |
+| 69 | [herodle-skupine-nadgradnja](69-herodle-skupine-nadgradnja.md) | Herodle: nadgradnja Skupin — nedeljski mega izziv 5×5 (5 skupin, 5 življenj, ločena lestvica), namig za življenje 💡, Skupine prijateljev (prvi, najtežja skupina dneva), razlaga zavajajočih skupin, prijava sporne skupine + `--revalidate` prihodnjih ugank | 9 | ⬜ | | 43 ✅ |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
-**Naslednja prosta številka: 67.**
+**Naslednja prosta številka: 70.**
 
 ## Pravila (da se ne izgubimo)
 
