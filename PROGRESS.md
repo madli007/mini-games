@@ -2793,8 +2793,7 @@ Cela Pot (18 odsekov, 2 zemljevida, konec): 1025 s, 165.310 točk. Vsi odseki 40
 
 ## Ni bilo preverjeno
 
-- Pravi Supabase: `kolo_ghosts` prek pravega adapterja; blok trgovine v `supabase/schema.sql` (16 predmetov kolesa) **še ni
-  uporabljen** na bazi.
+- Pravi Supabase: `kolo_ghosts` prek pravega adapterja (`kolo.sql` in 16 predmetov kolesa v `shop_items` sta uporabljena na bazi).
 - Dirka v vzporednih oknih: zavihki v ozadju zamrznejo, zato so bili igralci vodeni po en zavihek naenkrat z `?debug=1&bot=1`;
   pravilo zastarelosti (15 s) prizadene igralce v zavihkih v ozadju.
 - Pravi telefon, igralni plošček, zvok.
