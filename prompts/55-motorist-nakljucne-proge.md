@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Motorist — generator naključnih prog
 
-> **Stanje:** ⬜ čaka — predpogoj 33 ✅
+> **Stanje:** ✅ narejeno (6. 12. 2026, commit `COMMIT`)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/55-motorist-nakljucne-proge.md in ga v celoti izvedi.«**

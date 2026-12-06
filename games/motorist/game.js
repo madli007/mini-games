@@ -2,7 +2,7 @@
    MOTORIST — game.js: meni, vožnja (zanka, HUD, pavza), rezultat, ghosti, lestvice in hub.
    Razvojni parametri: ?debug=1 (drsniki, Poligon) · ?track=<id> (takoj odpri progo) · ?record=1 (izvoz posnetka vnosov)
                        ?bot=1[&fast=N] (vozi posneti vnos proge; rezultat se ne shrani) · ?q=ultra|high|medium|low
-   Povezave: ?custom=<podatki> (deljena proga) · ?community=1 (proge skupnosti)
+   Povezave: ?custom=<podatki> (deljena proga) · ?community=1 (proge skupnosti) · ?seme=…&gv=… (naključna proga, generate.js)
    ===================================================================== */
 import { hub, ui, util } from '../../shared/hub.js';
 import * as S from '../../shared/storage.js';
@@ -22,6 +22,8 @@ import * as C from './cups.js';
 import * as ED from './editor/model.js';
 import * as D from './editor/drafts.js';
 import { decodeTrack } from './editor/share.js';
+import * as G from './generate.js';
+import * as GU from './genui.js';
 
 const GAME = 'motorist';
 const $ = s => document.querySelector(s);
@@ -81,6 +83,7 @@ async function boot() {
   if (DEBUG || BOT || RECORD || QS.has('dev')) window.motorist = { get play() { return play; }, get cup() { return cup; }, get view() { return view; }, get input() { return input; }, frame: ts => frame(ts), TRACKS };
   loadPlanck().then(p => { planck = p; }).catch(() => {});
   if (QS.get('custom')) await openShared(QS.get('custom'));
+  else if (QS.get('seme')) openSeed();
   else if (QS.get('community')) showMenu('community');
   else showMenu();
   lateAch();
@@ -131,7 +134,8 @@ function mainHtml() {
   <div class="mo-row"><span class="mg-badge">🥇 ${golds} / ${TRACKS.filter(t => t.id !== DEV_ID).length}</span><button class="mg-btn mg-btn--small" data-act="settings">⚙️ Nastavitve</button><button class="mg-btn mg-btn--small" data-act="community">🌍 Proge skupnosti</button><a class="mg-btn mg-btn--small" href="${editorUrl()}">✏️ Urejevalnik</a></div>
   <div class="mo-cards"><button class="mo-track" data-act="daily" style="--c:#ffd23f"><span class="mo-track__n">☀️ Vsak dan nova</span><b>Dnevna proga</b><span class="mo-track__t" id="cDaily"></span></button>
     <button class="mo-track" data-act="week" style="--c:#4de1ff"><span class="mo-track__n">📅 Do nedelje</span><b>Proga tedna</b><span class="mo-track__t" id="cWeek"></span></button>
-    <button class="mo-track" data-act="cups" style="--c:#ff9f1c"><span class="mo-track__n">🏆 Več prog zapored</span><b>Turnirji</b><span class="mo-track__t">${cupSummary()}</span></button></div>
+    <button class="mo-track" data-act="cups" style="--c:#ff9f1c"><span class="mo-track__n">🏆 Več prog zapored</span><b>Turnirji</b><span class="mo-track__t">${cupSummary()}</span></button>
+    <button class="mo-track" data-act="random" style="--c:#b388ff"><span class="mo-track__n">🎲 Vsakič nova</span><b>Naključna proga</b><span class="mo-track__t">${esc(G.optsLabel(GU.loadOpts()))}</span></button></div>
   ${SETS.map(s => {
     const ids = setIds(s.n), tot = total(s.n), prev = SETS.find(q => q.n === s.n - 1);
     const need = prev ? Math.max(0, R.UNLOCK_NEED - setIds(prev.n).filter(i => (medals[i] || 0) >= 1).length) : 0;
@@ -547,7 +551,8 @@ async function finishOther(p, { id, ms, score, medal, rank, record }) {
     return giveXp('dnevna', medal);
   }
   if (record) { best = { ...S.load(uk('best'), {}), [id]: score }; S.save(uk('best'), best); }
-  if (mode.kind === 'custom') return 0;         // lastna proga: brez lestvice, kovancev in XP
+  if (mode.random) randomDone(p);
+  if (mode.kind === 'custom') return 0;         // lastna (tudi naključna) proga: brez lestvice, kovancev in XP
   const mine = mode.row.user_id === hub.userId;
   if (record) {
     p.rec.sample({ ...run, t: run.t + 1 });
@@ -583,8 +588,8 @@ function showResult(p, { ms, score, medal, record, prev, xp }) {
     <h2 style="margin:0">${esc(t.name)}</h2><p style="margin:0;font-size:19px"><b>Padci: ${f} · Čas ${R.fmt(ms)} · ${R.MEDAL_NAME[medal]}</b></p>
     <div style="font-size:15px" class="mg-muted">Rezultat</div><div class="mo-clock" style="align-self:center">${R.fmt(score)}</div>
     ${record ? `<div style="color:var(--mg-green)"><b>${prev ? `Nov rekord! (${R.fmtDiff(score - prev)} s)` : 'Prvi čas na tej progi!'}</b></div>` : prev ? `<div class="mg-muted">Rekord ${R.fmt(prev)} (${R.fmtDiff(score - prev)} s)</div>` : ''}
-    ${goal ? `<div class="mg-muted">${goal}</div>` : ''}${xp ? `<div>+${xp} XP</div>` : ''}${p.mode.kind === 'daily' ? `<div class="mg-muted">${p.counted ? 'Čas šteje za današnjo lestvico.' : 'Trening: za lestvico šteje le prvi poskus.'}</div>` : p.mode.kind === 'custom' ? '<div class="mg-muted">Lastna proga: brez lestvice.</div>' : ''}${counts() ? '' : '<div class="mg-muted">Razvojna vožnja: rezultat se ne shrani.</div>'}
-    <button class="mg-btn mg-btn--green mg-btn--block" data-o="again">Še enkrat</button>${canNext ? '<button class="mg-btn mg-btn--block" data-o="next">Naslednja proga →</button>' : ''}<button class="mg-btn mg-btn--block" data-o="menu">${p.mode.kind === 'custom' ? 'O progi' : 'Lestvica'}</button><button class="mg-btn mg-btn--block" data-o="main">← Proge</button></div>`;
+    ${goal ? `<div class="mg-muted">${goal}</div>` : ''}${xp ? `<div>+${xp} XP</div>` : ''}${p.mode.kind === 'daily' ? `<div class="mg-muted">${p.counted ? 'Čas šteje za današnjo lestvico.' : 'Trening: za lestvico šteje le prvi poskus.'}</div>` : p.mode.kind === 'custom' ? `<div class="mg-muted">${p.mode.random ? 'Naključna proga' : 'Lastna proga'}: brez lestvice.</div>` : ''}${counts() ? '' : '<div class="mg-muted">Razvojna vožnja: rezultat se ne shrani.</div>'}
+    <button class="mg-btn mg-btn--green mg-btn--block" data-o="again">Še enkrat</button>${canNext ? '<button class="mg-btn mg-btn--block" data-o="next">Naslednja proga →</button>' : ''}${p.mode.random ? '<button class="mg-btn mg-btn--block" data-o="rnd">🎲 Še ena</button><div class="mo-row"><button class="mg-btn" style="flex:1" data-o="edit">✏️ Uredi</button><button class="mg-btn" style="flex:1" data-o="share">🔗 Deli</button></div>' : ''}<button class="mg-btn mg-btn--block" data-o="menu">${p.mode.random ? '🎲 Nastavitve' : p.mode.kind === 'custom' ? 'O progi' : 'Lestvica'}</button><button class="mg-btn mg-btn--block" data-o="main">← Proge</button></div>`;
   o.classList.remove('mg-hidden');
   o.querySelector('[data-o]').focus();
   o.onclick = e => {
@@ -593,6 +598,9 @@ function showResult(p, { ms, score, medal, record, prev, xp }) {
     if (k === 'next') startTrack(next);
     if (k === 'menu') goBack(p);
     if (k === 'main') showMenu();
+    if (k === 'rnd') newRandom({ ...p.mode.random.opts, seed: '' });
+    if (k === 'edit') editRandom(p.track, p.run.finished ? ms : 0);
+    if (k === 'share') GU.shareLink(p.mode.random.opts, p.mode.random.dev, BASE);
   };
 }
 
@@ -754,6 +762,77 @@ function ownView(m, T, key) {
 async function openShared(data) {
   try { const u = new URL(location.href); u.searchParams.delete('custom'); history.replaceState(null, '', u.pathname + u.search); } catch { /* ni pomembno */ }
   try { shared = await decodeTrack(data); showMenu('shared'); } catch (e) { showMenu(); ui.modal({ title: 'Proge ni mogoče odpreti', html: `<p>${esc(e.message)}</p>` }); }
+}
+
+/* ===================================================================== */
+/*  Naključne proge: generate.js (proga), gen-verify.js (bot), genui.js  */
+/* ===================================================================== */
+
+const BASE = new URL('./', import.meta.url);
+/** Zadnja naključna proga: lokalno le nastavitve s semenom in čas bota; proga se iz njih spet zgradi. */
+function lastRandom() {
+  const v = S.load('motorist:gen:last', null);
+  if (!v || v.gv !== G.GEN_VERSION || !(v.dev > 0) || !v.opts?.seed) return null;
+  try { const T = G.generateTrack(v.opts).T; return ED.check(T).length ? null : { T: { ...T, dev: v.dev, medals: R.medalsFromDev(v.dev) }, opts: G.normOpts(v.opts), dev: v.dev }; } catch { return null; }
+}
+/** r: { T, opts (s semenom), dev } */
+function rideRandom(r, back = ['random']) {
+  S.save('motorist:gen:last', { gv: G.GEN_VERSION, opts: r.opts, dev: r.dev });
+  startRide({ ...r.T, set: 0, dev: r.dev, medals: R.medalsFromDev(r.dev) }, { kind: 'custom', random: { opts: r.opts, dev: r.dev }, back });
+}
+async function newRandom(opts) {
+  const r = await GU.generateWithUi(opts);
+  if (r) rideRandom(r);
+}
+/** Nov osnutek v urejevalniku. time: igralčev čas od starta do cilja (potem lahko objavi). */
+function editRandom(T, time) { const k = GU.saveAsDraft(T, time); if (k) location.href = editorUrl(encodeURIComponent(k)); }
+/** Cilj naključne proge: dosežka Kockar (10 različnih) in Nemogoče (težavnost 5). */
+function randomDone(p) {
+  const l = [...new Set([...S.load(uk('rnd'), []), G.randomKey(p.track)])].sort().slice(-50);
+  S.save(uk('rnd'), l);
+  if (l.length >= 10) unlock('kockar');
+  if (p.mode.random.opts.diff === 5) unlock('nemogoce');
+}
+const randomCard = (r, b, extra = '') => `<div class="mg-card">${extra}${info(r.T, r.T.desc)}${medalRow(r.T)}<div>Tvoj rekord: <b>${b ? R.fmt(b) : '—'}</b> · čas bota ${R.fmt(r.dev)}</div>${RIDE}
+  <div class="mo-row"><button class="mg-btn" style="flex:1" data-act="edit">✏️ Uredi</button><button class="mg-btn" style="flex:1" data-act="share">🔗 Deli</button></div></div>`;
+const randomClick = (r, m, more = {}) => e => {
+  const a = e.target.closest('[data-act]')?.dataset.act;
+  if (a === 'main') showMenu();
+  if (a === 'ride') rideRandom(r, more.back);
+  if (a === 'edit') editRandom(r.T, 0);
+  if (a === 'share') GU.shareLink(r.opts, r.dev, BASE);
+  more[a]?.();
+};
+
+VIEWS.random = m => {
+  const o = GU.loadOpts(), last = lastRandom();
+  m.innerHTML = `${backBtn()}<div class="mo-detail" style="margin-top:12px"><div class="mg-card">
+    <div><span class="mg-muted">🎲 Vsakič nova</span><h2 style="margin:2px 0">Naključna proga</h2><p class="mg-muted" style="margin:0">Generator sestavi novo progo, bot preveri, da je prevozna. Brez lestvice, XP in medalj v karieri; tvoj rekord se shrani.</p></div>
+    <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" data-act="gen">🎲 Nova proga</button>
+    <div id="genForm">${GU.formHtml(o)}</div></div>
+    ${last ? randomCard(last, best['own:' + ED.trackHash(last.T)], '<span class="mg-badge">Zadnja proga</span>') : ''}</div>`;
+  const get = GU.bindForm($('#genForm'), o);
+  m.onclick = randomClick(last, m, { back: ['random'], gen: () => newRandom(get()) });
+};
+let seedTrack = null;
+VIEWS.seed = m => {
+  const r = seedTrack;
+  if (!r) return showMenu('random');
+  m.innerHTML = `${backBtn()}<div class="mo-detail" style="margin-top:12px">${randomCard(r, best['own:' + ED.trackHash(r.T)], '<span class="mg-badge">🎲 Naključna proga iz povezave</span>')}
+    <div class="mg-card"><p class="mg-muted" style="margin:0">Proga je nastala z generatorjem iz semena ${esc(r.opts.seed)}. Enake nastavitve, a novo seme:</p><button class="mg-btn mg-btn--block" data-act="gen">🎲 Nova s temi nastavitvami</button></div></div>`;
+  m.onclick = randomClick(r, m, { back: ['seed'], gen: () => newRandom({ ...r.opts, seed: '' }) });
+};
+/** ?seme=…: ista proga kot pri prijatelju (ista različica generatorja). */
+function openSeed() {
+  try { const u = new URL(location.href); for (const k of ['seme', 'gv', 'tez', 'dol', 'tema', 'kt', 'pou', 'brez', 'bot']) u.searchParams.delete(k); history.replaceState(null, '', u.pathname + u.search); } catch { /* ni pomembno */ }
+  const fail = t => { showMenu(); ui.modal({ title: 'Proge ni mogoče odpreti', html: `<p>${esc(t)}</p>` }); };
+  let L;
+  try { L = G.parseLink(QS); } catch (e) { return fail(e.message); }
+  const g = G.generateTrack(L.opts), er = ED.check(g.T);
+  if (er.length) return fail('Proga iz povezave ni veljavna: ' + er[0]);
+  const dev = L.dev || Math.round(ED.trackLen(g.T) / 6 * 1000);
+  seedTrack = { T: { ...g.T, dev, medals: R.medalsFromDev(dev) }, opts: g.opts, dev };
+  showMenu('seed');
 }
 
 /* ===================================================================== */

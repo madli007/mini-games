@@ -26,6 +26,9 @@ Fizikalni trial s strani za enega igralca. Cilj: prevoziti progo čim hitreje in
 | `physics.js` | `createRun`, `step`, `reset`, `crash`, `telemetry`, `loadPlanck` | ne |
 | `rules.js` | kazen, medalje, odklepanje, XP, dosežki, imena lestvic | ne |
 | `builder.js`, `autopilot.js` | gradnja prog iz odsekov in bot (`tools/motorist-tracks.mjs`) | ne |
+| `search.js` | iskanje namigov za bota (orodje in generator), vbrizgano naključje | ne |
+| `generate.js`, `gen-verify.js` | generator naključnih prog, preverjanje z botom po odsekih | ne |
+| `gen-worker.js`, `genui.js` | generator v Web Workerju; obrazec, napredek, povezava `?seme=`, osnutek | worker / da |
 | `ghost.js` | snemanje in predvajanje ghosta nad `../krogla/ghost.js` | ne |
 | `cloud.js` | napredek online (`shared/progress.js`) | ne |
 | `themes.js`, `scenery.js`, `bikeview.js`, `view.js` | izris (Three.js 0.160.0, deli iz `../krogla/render/`) | da |
@@ -91,6 +94,60 @@ Bot v igri: `?bot=1&track=<id>` (rezultat se ne shrani).
 - Proge skupnosti: lestvica `custom:<id>`, ghost `custom:<id>`. Podatke vedno preveri `sanitizeTrack`.
 - Proga tedna: lestvica `week:<leto>-<teden>`; izbere jo strežnik (vsaj 3 igralci), sicer velja uradna proga.
 - Dnevna proga: lestvica `daily:<dan>`; šteje prvi poskus, potem je trening. Nabor semen: `node tools/motorist-tracks.mjs --daily`.
+
+## Naključne proge (generator)
+
+»🎲 Naključna proga« v meniju (kartica) ali v urejevalniku (📁 Proge → 🎲 Naključna proga). Generator sestavi progo iz odsekov,
+bot v brskalniku preveri, da je prevozna, in proga se takoj odpre (v urejevalniku kot **nov osnutek**, obstoječi ostanejo).
+Po cilju: »🎲 Še ena«, »✏️ Uredi« (nov osnutek; tvoj čas od starta do cilja velja kot preizkus za objavo), »🔗 Deli«.
+
+- **Gradnja** (`generate.js`, `generateTrack(opts) → { T, hints, seed, layout }`): 46 odsekov (`GPARTS`: 9 + 9 + 11 + 10 + 7 po težavnostih) s težavnostjo 1–5,
+  dolžino, temami in oznako (skok / plezanje); mere so iz uradnih prog 1–20 (sklop 1 ≈ 1–2, sklop 2 ≈ 3, sklop 3 ≈ 4, sklop 4 ≈ 5).
+  Pravila: prvih 20 % največ težavnost − 2, do dveh tretjin − 1, najtežji odseki šele v zadnji tretjini (vsaj eden); isti odsek nikoli
+  dvakrat zapored; pred težkim odsekom (≥ 3) je kontrolna točka na ravnem (če je od prejšnje vsaj 32 m) ali vsaj 6 m zaleta, med
+  dvema težkima 8–12 m ravnine; proga ne zaide nad ±24 m. Dnevna proga (`daily.js`) ima svoje odseke in ostane enaka.
+- **Nastavitve** (`motorist:gen:opts`, lokalno): težavnost (Lahka · Srednja · Težka · Zelo težka · Nemogoča), dolžina (kratka 150,
+  srednja 300, dolga 500 m), tema ali naključna, seme (prazno = naključno). Napredno: dovoljeni odseki, kontrolne točke
+  (pogosto / običajno / redko), poudarek (več skokov / več plezanja).
+- **Prevoznost** (`gen-verify.js`): proga se razreže na odseke med kontrolnimi točkami; bot začne na točki stoje (kot po padcu) in
+  mora priti do naslednje — z osnovnimi namigi, sicer z iskanjem (`search.js`, največ 70 voženj na odsek), nato še v malo slabši
+  fiziki (motor −6 %, oprijem −5 %, teža +3 %; največ 35 voženj). Ne gre → novo seme (`nextSeed`, največ 20). Čas bota = vsota
+  odsekov → medalje (`medalsFromDev`). Teče v Web Workerju (`gen-worker.js`, brez njega v kosih po 12 ms), z napredkom in
+  »Prekliči«. Če ne uspe, okno ponudi lažjo progo. Bot le dokaže prevoznost; **za objavo jo mora igralec prevoziti sam**.
+- **Ime** »Naključna 7F3K«, opis ima seme, nastavitve in različico generatorja.
+- **Deljenje:** `index.html?seme=7F3K&gv=1&tez=3&dol=k&tema=nakljucno[&kt=…&pou=…&brez=…]&bot=<ms>`. Prijatelj iz semena in nastavitev
+  zgradi isto progo (bot se ne ponovi; `bot` = čas za medalje). **`GEN_VERSION`** se poveča ob vsaki spremembi odsekov ali pravil;
+  povezava druge različice pokaže sporočilo, ne druge proge. Osnutki in objave hranijo celo progo, zato se ne spremenijo.
+- **Rezultati:** brez lestvice, XP, kovancev in medalj v karieri (kot lastne proge: `hub.reportGame` se ne kliče). Rekord gre v
+  `best` pod `own:<hash>`. Dosežka **Kockar** (10 različnih naključnih prog do cilja; seznam `rnd` v `game_saves`) in
+  **Nemogoče** (proga težavnosti 5 do cilja). Zadnja proga (nastavitve s semenom) je lokalno v `motorist:gen:last`.
+- **Meritve:** `node tools/motorist-tracks.mjs --random=200 [--len=srednja] [--diff=N] [--v]` (N na težavnost): uspeh z ≤ 20
+  semeni, povprečno/največ semen, čas generiranja, padci bota z »nemirno roko« (`shakyFalls`: namigi preverjanja + naključen
+  odklon nagiba ±0,9 in plina, 4 vožnje na odsek) in čas bota. Rezultati so spodaj.
+
+Uspeh z največ 20 semeni je **100 % pri vseh težavnostih in dolžinah** (cilj: ≥ 95 % pri 1–3, ≥ 80 % pri 4–5). Node na namizju,
+tri meritve hkrati (zato časi malo daljši); telefon je po oceni 3–5× počasnejši.
+
+| Dolžina (vzorec) | Težavnost | Uspeh | Semen povp. / največ | Čas generiranja povp. / največ | Padci »nemirne roke« (odsekov) | Čas bota |
+|---|---|---|---|---|---|---|
+| kratka (200) | 1 Lahka | 100 % | 1,1 / 3 | 1,1 s / 7,6 s | 0,30 (2,0) | 23,1 s |
+| | 2 Srednja | 100 % | 1,1 / 3 | 1,0 s / 10,6 s | 0,41 (2,0) | 23,4 s |
+| | 3 Težka | 100 % | 1,1 / 3 | 0,8 s / 7,5 s | 0,53 (2,4) | 24,6 s |
+| | 4 Zelo težka | 100 % | 1,1 / 3 | 1,0 s / 8,7 s | 0,71 (3,1) | 26,1 s |
+| | 5 Nemogoča | 100 % | 1,2 / 3 | 1,6 s / 11,1 s | 0,73 (3,1) | 25,6 s |
+| srednja (40) | 1 Lahka | 100 % | 1,3 / 2 | 3,4 s / 8,9 s | 0,72 (4,0) | 45,2 s |
+| | 2 Srednja | 100 % | 1,3 / 4 | 3,1 s / 15,6 s | 0,86 (4,0) | 46,0 s |
+| | 3 Težka | 100 % | 1,2 / 3 | 2,6 s / 10,3 s | 1,15 (4,6) | 48,7 s |
+| | 4 Zelo težka | 100 % | 1,1 / 2 | 1,9 s / 7,5 s | 1,24 (5,3) | 47,5 s |
+| | 5 Nemogoča | 100 % | 1,1 / 2 | 2,3 s / 9,5 s | 1,48 (5,9) | 46,8 s |
+| dolga (40) | 1 Lahka | 100 % | 1,6 / 4 | 7,2 s / 20,3 s | 1,10 (6,2) | 74,8 s |
+| | 2 Srednja | 100 % | 1,3 / 4 | 5,5 s / 23,7 s | 1,47 (6,2) | 75,5 s |
+| | 3 Težka | 100 % | 1,1 / 2 | 5,4 s / 15,2 s | 1,95 (7,0) | 79,0 s |
+| | 4 Zelo težka | 100 % | 1,3 / 3 | 7,8 s / 31,0 s | 2,32 (8,4) | 79,2 s |
+| | 5 Nemogoča | 100 % | 1,6 / 5 | 6,4 s / 25,3 s | 2,41 (8,9) | 74,9 s |
+
+Padci bota z nemirno roko z višjo težavnostjo naraščajo (pri kratki progi sta 4 in 5 skoraj enaki, ker ima le en odsek težavnosti 5).
+Čas bota se s težavnostjo skoraj ne spremeni (skoki so hitri), medalje pa so vedno relativne na bota.
 
 ## Turnirji (pokali, `tracks/cups.json`)
 

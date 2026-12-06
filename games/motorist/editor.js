@@ -11,6 +11,8 @@ import * as D from './editor/drafts.js';
 import { encodeTrack, parseTrack, MAX_LINK } from './editor/share.js';
 import { View2D, hitObject } from './editor/view2d.js';
 import * as R from './rules.js';
+import * as GU from './genui.js';
+import { DIFFS } from './generate.js';
 
 const $ = s => document.querySelector(s), esc = ui.esc;
 const TOOLS = [['select', '✋ Izberi', 'V'], ['point', '＋ Točka', 'P'], ['ground', '⛰️ Nov del', ''], ['island', '▭ Otok', ''], ['ice', '🧊 Led', ''], ['belt', '➡️ Trak', ''], ['plain', '🧽 Navadno', '']];
@@ -336,7 +338,7 @@ async function files() {
   await ui.modal({
     title: 'Moje proge', wide: true,
     html: `<div class="med-list">${list.map(d => `<div><button type="button" class="mg-btn" data-open="${d.key}">${d.key === key ? '▶ ' : ''}${esc(d.T.name || 'Brez imena')} ${D.isVerified(d) ? '✔' : ''}${d.published ? ' 🌍' : ''}</button><button type="button" class="mg-btn mg-btn--small" data-rm="${d.key}" aria-label="Izbriši osnutek">🗑️</button></div>`).join('') || '<p class="mg-muted">Še ni osnutkov.</p>'}</div>
-      <div class="mo-row" style="margin-top:12px"><button type="button" class="mg-btn mg-btn--green" data-f="new">＋ Nova proga</button><button type="button" class="mg-btn" data-f="export">⬇ Izvozi JSON</button><button type="button" class="mg-btn" data-f="import">⬆ Uvozi JSON</button><button type="button" class="mg-btn" data-f="official">Začni iz uradne</button></div><input type="file" accept=".json,application/json" hidden>`,
+      <div class="mo-row" style="margin-top:12px"><button type="button" class="mg-btn mg-btn--green" data-f="new">＋ Nova proga</button><button type="button" class="mg-btn" data-f="export">⬇ Izvozi JSON</button><button type="button" class="mg-btn" data-f="import">⬆ Uvozi JSON</button><button type="button" class="mg-btn" data-f="official">Začni iz uradne</button><button type="button" class="mg-btn" data-f="random">🎲 Naključna proga</button></div><input type="file" accept=".json,application/json" hidden>`,
     actions: [{ label: 'Zapri', value: null }],
     onOpen: (box, close) => {
       const inp = box.querySelector('input[type=file]');
@@ -357,6 +359,7 @@ async function files() {
         if (f === 'export') exportJson();
         if (f === 'import') inp.click();
         if (f === 'official') { close(null); official(); }
+        if (f === 'random') { close(null); randomTrack(); }
       });
     },
   });
@@ -365,6 +368,20 @@ function exportJson() {
   const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify(T(), null, 1)], { type: 'application/json' }));
   a.href = u; a.download = (T().name || 'proga').replace(/[^\p{L}\p{N}-]+/gu, '-') + '.json'; a.click();
   setTimeout(() => URL.revokeObjectURL(u), 5000);
+}
+/** 🎲 Naključna proga: nastavitve → generator z botom → nov osnutek (obstoječih ne prepiše). */
+async function randomTrack() {
+  let get = null;
+  const v = await ui.modal({
+    title: '🎲 Naključna proga', wide: true, html: GU.formHtml(GU.loadOpts()),
+    actions: [{ label: 'Prekliči', value: null }, { label: '🎲 Ustvari', value: 'go', kind: 'primary' }],
+    onOpen: box => { get = GU.bindForm(box.querySelector('.mo-gen'), GU.loadOpts()); },
+  });
+  if (v !== 'go' || !get) return;
+  const r = await GU.generateWithUi(get());
+  if (!r) return;
+  fresh({ id: 'moja', ...shape(r.T) });
+  ui.toast(`${r.T.name} (${DIFFS[r.opts.diff]}) je nov osnutek. Pred objavo jo prevozi sam.`, { icon: '🎲' });
 }
 /** Samo polja, ki opisujejo progo (brez medalj in posnetka). */
 const shape = ({ name, theme, desc, terrain, objects, start, checkpoints, finish }) => M.clone({ name, theme, desc, terrain, objects, start, checkpoints, finish });

@@ -8,6 +8,7 @@
    motorist:u:<uid>:cupdone { <pokal>: 1 + medalja }   končan turnir (Normalna/Brez napake) → večje
    motorist:u:<uid>:cupbest { <pokal>:<težavnost>: [kumulativni rezultati] } najboljši turnir → manjši skupni
    motorist:u:<uid>:cupweeks [teden]                   končani tedenski pokali → unija
+   motorist:u:<uid>:rnd     [ključ]                    prevožene naključne proge (randomKey) → unija, največ 50
    motorist:u:<uid>:cupsave:<pokal> { run, t }        shranjen Maraton → novejši (t); nagrobnik { gone, t }
    V »best« so tudi custom:<id> (proge skupnosti) in own:<hash> (lastne proge).
    Ghosti so na strežniku v motorist_ghosts; lokalni so le predpomnilnik.
@@ -47,6 +48,8 @@ export const mergeCupBest = (a, b) => {
   for (const [k, v] of Object.entries(a || {})) if (!out[k] || v[v.length - 1] <= out[k][out[k].length - 1]) out[k] = v;
   return out;
 };
+/** Ključi prevoženih naključnih prog (dosežek Kockar). */
+const rndList = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string' && /^[a-z0-9]{1,14}$/.test(x)).slice(-50) : undefined);
 const weekList = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string' && /^\d{4}-W\d{2}$/.test(x)).slice(-200) : undefined);
 
 export const RULES = [
@@ -58,6 +61,7 @@ export const RULES = [
   { name: 'cupdone', key: u => `motorist:u:${u}:cupdone`, check: nums(1, 4), merge: M.maxBy },
   { name: 'cupbest', key: u => `motorist:u:${u}:cupbest`, check: cupBest, merge: mergeCupBest },
   { name: 'cupweeks', key: u => `motorist:u:${u}:cupweeks`, check: weekList, merge: M.union(200) },
+  { name: 'rnd', key: u => `motorist:u:${u}:rnd`, check: rndList, merge: M.union(50) },
   { name: 'cupsave:', prefix: u => `motorist:u:${u}:cupsave:`, re: /^[a-z0-9-]{2,20}$/, check: checkSave, merge: M.latest },
 ];
 export const startCloud = hub => cloudSync(hub, { slot: 'napredek', rules: RULES }).ready;

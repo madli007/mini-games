@@ -73,4 +73,6 @@ export const ACH = [
   { key: 'ekstrem', title: 'Ekstrem', icon: '🧗', desc: 'Osvoji zlato na progi sklopa 4.' },
   { key: 'dnevni-niz', title: 'Teden zapored', icon: '🔥', desc: 'Prevozi dnevno progo 7 dni zapored.' },
   { key: 'tovarna', title: 'Izmenovodja', icon: '🏭', desc: 'Osvoji zlato na aluminijasti tovarni.' },
+  { key: 'kockar', title: 'Kockar', icon: '🎲', desc: 'Prevozi 10 različnih naključnih prog do cilja.' },
+  { key: 'nemogoce', title: 'Nemogoče', icon: '💀', desc: 'Prevozi naključno progo težavnosti Nemogoča.' },
 ];

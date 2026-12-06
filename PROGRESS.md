@@ -2606,3 +2606,72 @@ Tedenski (2026-W49: 02, 05, 06, 08) 2:25,8. V vsakem pokalu gredo proge po sklop
 - **Uveljavljeno na Supabaseu** (stolpec first_film za 205 likov, herodle_cmp_mode, herodle_check, herodle_hints_for);
   SQL se ujema z JS (batman→joker, raven→starfire), security advisors brez novih opozoril.
 - Serije niso upoštevane (podatka ni): liki samo iz serij (npr. Green Arrow, Raven) imajo ✗.
+
+# Motorist — naključne proge
+
+Prompt: `prompts/55-motorist-nakljucne-proge.md`. Stanje: **končano** (6. 12. 2026, commit `COMMIT`).
+
+## Načrt
+
+- [x] `search.js`: iskanje namigov iz `tools/motorist-tracks.mjs` v skupni modul brez Node (vbrizgano naključje, generator po korakih);
+      orodje da iste vožnje (01 in 12 znova zgrajeni brez razlike, `--check` 20/20)
+- [x] `generate.js`: 46 odsekov s težavnostjo 1–5, dolžino, temami in oznako; pravila sestave; `GEN_VERSION`, ime, opis, povezava
+- [x] `gen-verify.js`: preverjanje po odsekih med kontrolnimi točkami (bot začne stoje), slabša fizika, do 20 semen, medalje iz časa bota
+- [x] `gen-worker.js` (Web Worker) in `genui.js` (obrazec preprosto/napredno, napredek, Prekliči, lažja proga ob neuspehu, deljenje, osnutek)
+- [x] Meni: kartica »🎲 Naključna proga« (nova proga, nastavitve, zadnja proga); po cilju »Še ena«, »Uredi«, »Deli«; `?seme=…`
+- [x] Urejevalnik: 📁 Proge → »🎲 Naključna proga« naredi nov osnutek
+- [x] Rezultati kot lastne proge (`own:<hash>`, brez lestvice in XP); dosežka Kockar in Nemogoče (seznam `rnd` v `game_saves`)
+- [x] Testi `tests/motorist4.js` (6), `--random=N` v orodju, meritve v README
+
+## Meritve
+
+Uspeh z največ 20 semeni je **100 % pri vseh težavnostih in dolžinah** (cilj: ≥ 95 % pri 1–3, ≥ 80 % pri 4–5). Node na namizju,
+tri meritve hkrati (zato časi malo daljši); telefon je po oceni 3–5× počasnejši.
+
+| Dolžina (vzorec) | Težavnost | Uspeh | Semen povp. / največ | Čas generiranja povp. / največ | Padci »nemirne roke« (odsekov) | Čas bota |
+|---|---|---|---|---|---|---|
+| kratka (200) | 1 Lahka | 100 % | 1,1 / 3 | 1,1 s / 7,6 s | 0,30 (2,0) | 23,1 s |
+| | 2 Srednja | 100 % | 1,1 / 3 | 1,0 s / 10,6 s | 0,41 (2,0) | 23,4 s |
+| | 3 Težka | 100 % | 1,1 / 3 | 0,8 s / 7,5 s | 0,53 (2,4) | 24,6 s |
+| | 4 Zelo težka | 100 % | 1,1 / 3 | 1,0 s / 8,7 s | 0,71 (3,1) | 26,1 s |
+| | 5 Nemogoča | 100 % | 1,2 / 3 | 1,6 s / 11,1 s | 0,73 (3,1) | 25,6 s |
+| srednja (40) | 1 Lahka | 100 % | 1,3 / 2 | 3,4 s / 8,9 s | 0,72 (4,0) | 45,2 s |
+| | 2 Srednja | 100 % | 1,3 / 4 | 3,1 s / 15,6 s | 0,86 (4,0) | 46,0 s |
+| | 3 Težka | 100 % | 1,2 / 3 | 2,6 s / 10,3 s | 1,15 (4,6) | 48,7 s |
+| | 4 Zelo težka | 100 % | 1,1 / 2 | 1,9 s / 7,5 s | 1,24 (5,3) | 47,5 s |
+| | 5 Nemogoča | 100 % | 1,1 / 2 | 2,3 s / 9,5 s | 1,48 (5,9) | 46,8 s |
+| dolga (40) | 1 Lahka | 100 % | 1,6 / 4 | 7,2 s / 20,3 s | 1,10 (6,2) | 74,8 s |
+| | 2 Srednja | 100 % | 1,3 / 4 | 5,5 s / 23,7 s | 1,47 (6,2) | 75,5 s |
+| | 3 Težka | 100 % | 1,1 / 2 | 5,4 s / 15,2 s | 1,95 (7,0) | 79,0 s |
+| | 4 Zelo težka | 100 % | 1,3 / 3 | 7,8 s / 31,0 s | 2,32 (8,4) | 79,2 s |
+| | 5 Nemogoča | 100 % | 1,6 / 5 | 6,4 s / 25,3 s | 2,41 (8,9) | 74,9 s |
+
+Padci bota z nemirno roko z višjo težavnostjo naraščajo (pri kratki progi sta 4 in 5 skoraj enaki, ker ima le en odsek težavnosti 5).
+Čas bota se s težavnostjo skoraj ne spremeni (skoki so hitri), medalje pa so vedno relativne na bota.
+
+## Dnevnik
+
+- **Preverjanje po odsekih** namesto ene vožnje: bot začne na kontrolni točki stoje, kot igralec po padcu. To je strožje (vsak odsek
+  mora biti prevozen tudi brez zaleta od prej) in hitrejše (iskanje ne ponavlja prevoženih delov). Čas bota je vsota odsekov, zato so
+  medalje malo blažje kot pri vožnji v enem kosu.
+- **Mera težavnosti:** bot brez iskanja pogosto obtiči že na nizkih stopnicah (slabost bota, ne proge), zato `plainFaults` ni bil
+  uporaben. Uporabljen je `shakyFalls`: namigi, ki jih je našlo preverjanje, in »nemirna roka« (naključen odklon nagiba ±0,9 in
+  preklop plina 20 % vsakih 0,2 s), 4 vožnje na odsek. Padci naraščajo s težavnostjo.
+- **Seme ponovnega poskusa** je novo seme (`nextSeed`), zato ime in povezava vedno ustrezata progi; povezava ne potrebuje bota.
+- **Kontrolna točka pred težkim odsekom** je dovoljena do 2 m pred koncem proge (prej 12 m), da tudi zadnji težki odsek dobi točko.
+- **Preverjeno v brskalniku (`?offline=1&dev=1`):** kartica, obrazec (namizje in 375×812, napredno), generiranje v Web Workerju
+  (Težka/kratka < 1 s, Nemogoča/dolga ≈ 15 s z enim novim semenom), Prekliči sredi preverjanja, vožnja do cilja (simuliran voznik:
+  `pilot` z namigi preverjanja, slike z `window.motorist.frame`) → rekord `own:<hash>`, seznam `rnd`, »Deli« → povezava v drugem
+  zavihku da isto progo (enak `trackHash`), stara različica (`gv=0`) → sporočilo, »Uredi« → nov osnutek, označen kot prevožen,
+  urejevalnik → nov osnutek Nemogoča/dolga (prejšnji ostane). `tests.html` 414/414, konzola igre, urejevalnika in dashboarda brez napak.
+
+## Ni bilo narejeno
+
+- Izbira naključne proge v dirki v živo (prompt 34 še ni narejen); v turnirje je po navodilu ni.
+
+## Ni bilo preverjeno
+
+- Pravi telefon (hitrost generiranja na šibki napravi); ocena iz Node: pribl. 3–5× počasneje kot namizje.
+- Okno »Proge ni bilo mogoče prevoziti« s ponudbo lažje proge (v meritvah ni bilo neuspeha) — logika je, prikaz ne.
+- Dosežka Kockar in Nemogoče ter seznam `rnd` s pravim profilom na Supabaseu (samo offline adapter).
+- Ročna vožnja človeka: ali so težavnosti 4–5 res »zelo težke« za igralca (bot jih prevozi v 1–2 semenih).

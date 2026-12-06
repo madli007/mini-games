@@ -5,14 +5,19 @@
      node tools/motorist-tracks.mjs --rebuild     → znova izračuna tudi že zgrajene proge (samo ob spremembi fizike!)
      node tools/motorist-tracks.mjs --daily       → nabor preverjenih dnevnih prog (tracks/daily.json)
      node tools/motorist-tracks.mjs --only=03     → le proge, katerih id se začne s tem
+     node tools/motorist-tracks.mjs --random=200  → generator naključnih prog (200 na težavnost): uspeh, poskusi in čas
+                                                    (--len=kratka|srednja|dolga, --diff=N, --v za vsako progo)
    ===================================================================== */
 import { readFile, writeFile } from 'node:fs/promises';
 import { planckNode } from '../tests/planck-node.mjs';
 import { Builder } from '../games/motorist/builder.js';
 import { validateTrack, encodeRoute } from '../games/motorist/track.js';
-import { runPilot, replayRoute } from '../games/motorist/autopilot.js';
+import { replayRoute } from '../games/motorist/autopilot.js';
+import { search as searchHints } from '../games/motorist/search.js';
 import { medalsFromDev } from '../games/motorist/rules.js';
-import { hashString } from '../shared/util.js';
+import { hashString, rng as rngU } from '../shared/util.js';
+import { randomSeed, DIFFS } from '../games/motorist/generate.js';
+import { generateChecked } from '../games/motorist/gen-verify.js';
 import { existsSync } from 'node:fs';
 import { buildFromSeed, trackSum } from '../games/motorist/daily.js';
 import { PHYS_VERSION, defaults } from '../games/motorist/config.js';
@@ -176,44 +181,8 @@ export function poligon() {
 
 let seed = 12345;
 const rnd = (a, c) => { seed = (seed * 16807) % 2147483647; return a + (c - a) * seed / 2147483647; };
-const q = (v, s = 100) => Math.round(v * s) / s;
-/** Naključni parametri namiga. */
-function randomP(h) {
-  if (h.kind === 'step') return { vx: q(rnd(2.5, 9)), bk: q(rnd(1, 7)), fw: q(rnd(0, 3)), a: q(rnd(0.3, 1)), th: rnd(0, 1) > 0.4 ? 1 : 0, hold: q(rnd(0.15, 1.1)) };
-  if (h.kind === 'lift') return { v: q(rnd(2.5, 5)) };
-  return { v: q(rnd(2.5, 12)) };
-}
-
-/** Plezanje: ob padcu pri x spreminjaj namige pred tem mestom, dokler ni cilja; nato pospešuj. */
-function search(T, hints0, pl, { cfg = null, max = 3000, polish = 160 } = {}) {
-  let hints = hints0.map(h => ({ ...h })), tries = 0;
-  // vsak prazen odsek dobi še svoj namig hitrosti, da ima iskanje kaj spreminjati
-  for (let x = 0; x < T.finish.x; x += 12) hints.push({ x0: x, x1: x + 12, soft: 1 });
-  const start = hints;
-  let best = runPilot(T, pl, hints, { cfg }), idle = 0;
-  while (!best.finished && tries < max) {
-    tries++;
-    if (++idle > 220) { hints = start; best = runPilot(T, pl, hints, { cfg }); idle = 0; }   // slepa ulica (npr. skok v prepad, ki seže dlje)
-    const near = hints.filter(h => h.x0 < best.x + 1 && h.x1 > best.x - 16);
-    const k = rnd(0, 1) < 0.65 ? 1 : 2;
-    const next = hints.slice();
-    for (let i = 0; i < k; i++) {
-      const h = near[Math.min(near.length - 1, Math.floor(rnd(0, near.length)))];
-      next[next.indexOf(h) >= 0 ? next.indexOf(h) : hints.indexOf(h)] = { ...h, p: rnd(0, 1) < 0.15 ? undefined : randomP(h) };
-    }
-    const r = runPilot(T, pl, next, { cfg });
-    if (r.finished || r.x > best.x + 0.05) { best = r; hints = next; idle = 0; }
-  }
-  if (!best.finished) return { best, tries };
-  // izboljšanje časa
-  for (let i = 0; i < polish; i++) {
-    const j = Math.floor(rnd(0, hints.length)), next = hints.slice();
-    next[j] = { ...hints[j], p: randomP(hints[j]) };
-    const r = runPilot(T, pl, next, { cfg });
-    if (r.finished && r.t < best.t - 0.02) { best = r; hints = next; }
-  }
-  return { best, tries };
-}
+/** Iskanje namigov je v games/motorist/search.js (skupno z generatorjem naključnih prog); naključje je to zgoraj. */
+const search = (T, hints, pl, o = {}) => searchHints(T, hints, pl, { ...o, rnd });
 
 function format(T) {
   const L = v => JSON.stringify(v);
@@ -249,6 +218,28 @@ if (process.argv.includes('--daily')) {
   }
   process.exit(0);
 }
+const RANDOM = parseInt((process.argv.find(a => a.startsWith('--random=')) || '').slice(9), 10);
+if (RANDOM > 0) {
+  // generator naključnih prog: po težavnostih uspeh (≤ 20 semen), poskusi, čas in padci bota z nemirno roko
+  const LEN = (process.argv.find(a => a.startsWith('--len=')) || '--len=kratka').slice(6);
+  const DIFF = (process.argv.find(a => a.startsWith('--diff=')) || '').slice(7);
+  const per = RANDOM;                                   // na težavnost
+  console.log(`Naključne proge: ${per} na težavnost, dolžina ${LEN}`);
+  console.log('težavnost   uspeh   poskusov (povp./največ)   čas (povp./največ)   padci bota z nemirno roko   čas bota');
+  for (const d of DIFF ? [+DIFF] : [1, 2, 3, 4, 5]) {
+    let ok = 0, att = 0, maxAtt = 0, ms = 0, maxMs = 0, falls = 0, segs = 0, dev = 0;
+    for (let i = 0; i < per; i++) {
+      const t0 = Date.now(), r = generateChecked({ diff: d, len: LEN, seed: randomSeed(rngU('orodje:' + d + ':' + i)) }, pl, { measure: true });
+      const el = Date.now() - t0;
+      ms += el; maxMs = Math.max(maxMs, el);
+      if (r.ok) { ok++; att += r.attempts; maxAtt = Math.max(maxAtt, r.attempts); falls += r.faults; segs += r.segs; dev += r.dev; }
+      if (process.argv.includes('--v')) console.log('  ', d, i, r.ok ? `✔ ${r.seed} ${r.T.theme} ${r.attempts}× ${(r.dev / 1000).toFixed(1)} s, padcev z nemirno roko ${r.faults.toFixed(1)}` : '✘', el, 'ms');
+    }
+    console.log(`${(d + ' ' + DIFFS[d]).padEnd(13)} ${String(Math.round(ok / per * 100)).padStart(3)} %   ${(att / Math.max(1, ok)).toFixed(1).padStart(5)} / ${maxAtt}`.padEnd(48) + `${(ms / per / 1000).toFixed(1)} s / ${(maxMs / 1000).toFixed(1)} s`.padEnd(21) + `${(falls / Math.max(1, ok)).toFixed(2)} (odsekov ${(segs / Math.max(1, ok)).toFixed(1)})`.padEnd(33) + `${(dev / Math.max(1, ok) / 1000).toFixed(1)} s`);
+  }
+  process.exit(0);
+}
+
 let bad = 0;
 const sql = [];
 for (const d of [...DEFS, null]) {
