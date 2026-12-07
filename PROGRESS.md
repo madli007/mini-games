@@ -2607,6 +2607,62 @@ Tedenski (2026-W49: 02, 05, 06, 08) 2:25,8. V vsakem pokalu gredo proge po sklop
   SQL se ujema z JS (batman→joker, raven→starfire), security advisors brez novih opozoril.
 - Serije niso upoštevane (podatka ni): liki samo iz serij (npr. Green Arrow, Raven) imajo ✗.
 
+# Herodle — Opis 💬 in Silhueta 👤 (prompt 67, 7. 12. 2026)
+
+Prompt: `prompts/67-herodle-opis-silhueta.md`. Stanje: **narejeno**. Nova načina z likom dneva od **8. 12. 2026** (`MODES_V3_FROM`).
+
+## Načrt
+
+- [x] `descriptions.js`: 5 stavkov za vseh 254 likov (≤ 90 znakov, vrstni red razpoloženje → navada → trenutek → prizor → najbolj
+      prepoznavno), `unsure` (1-based); bazen Opisa 243/254 (izločeni liki z dvomljivim 4. ali 5. stavkom)
+- [x] `silhouettes.js` + `silhouette-svg.js` (`svgFor`, viewBox 0 0 200 300, aria-label brez imena); stopnje w0 črna · w≥2 paleta ·
+      w≥4 simbol · w≥6 univerzum in ekipa; bazen Silhuete (podpis oblike ima ≤ 3 liki) **250/254**
+- [x] `logic.js`: `NEW_MODE_IDS`, `MODES_V3_FROM`, `modeOnDate`, `LEGACY_MODE_IDS`, `v3HeroId` (za vsemi načini V2, brez trkov),
+      `opisPool`, `silhouettePool`, `silStage`, deljenje, XP; V1/V2 nespremenjena (fikstura `herodle-offline-v2.json`, 366 izbir)
+- [x] Načina `modes/opis.js`, `modes/silhueta.js` (prek `createHintMode`), online adapter uvozi podatke šele po rešitvi
+- [x] Zavihki v dveh skupinah (»Ugani lik«, »Uganke«), `?nacin=opis`, 375 px brez vodoravnega drsenja, pomoč, statistika (Opis 1–5)
+- [x] Arhiv (stolpca od 8. 12., prej »·«), vadba (Opis 243 likov, Silhueta 250), Herodex in »Dosje razkrit« s končno silhueto,
+      »brez silhuete« za like izven bazena, statistika dneva in »Prijatelji danes«
+- [x] Dosežki `prvi-stavek`, `senca`, `oba-pogleda`; XP kot Dosje; naloge `new-mode` (m) in `w-silhouette-3` (w) od 7. 12. 2026
+- [x] Deljenje (tudi »Deli vse današnje«); popolni in super dan nespremenjena
+- [x] SQL `herodle.sql`: preverjanja načinov, stolpci `herodle_hints.opis/sil/opis_pool/sil_pool`, `herodle_v3_from`,
+      `herodle_hint_lost`, `herodle_sil_stage`, `herodle_target_ok`, guard, fill, day_stats, hints_for, check, hint
+- [x] `tools/herodle-sql.mjs`: podatki v `herodle-hints.sql`, fikstura `herodle-stages.json`, `herodle-stages-check.sql`
+- [x] Testi `tests/herodle6.js` (10 novih; skupaj **459/459**)
+- [x] Supabase: migracija `herodle_67_opis_silhueta`, uvoz podatkov, razpored, advisors
+
+## Dnevnik
+
+- **Razpored brez spremembe starih dni:** V2 izbira 6 načinov kot prej; `v3HeroId` izbere Opis in Silhueto šele **za** njimi
+  (iz svojih bazenov, brez lika, ki je isti dan že v katerem drugem načinu). Fikstura V2 (EPOCH … +60) ostaja enaka.
+- **Zaščita:** online adapter ne uvozi `descriptions.js`/`silhouettes.js` pred rešitvijo; `herodle_hints_for` vrne le vidne
+  stavke oziroma obliko za trenutno stopnjo (paleta/simbol/ekipa šele na svoji stopnji). Celoten preizkus JS = SQL na bazi:
+  4572 primerov (vsi liki × oba načina × w 0–8), md5 `1a916e9c…` enak v JS in SQL.
+- **Risba:** ogrinjala so bila rumena (p2) → zdaj p1 (p0, če je p1 bled); 10 likov pregledanih na vseh stopnjah.
+- **Vmesnik:** arhiv je imel 9 stolpcev v mreži za 7 → `--n`; zavihki ob ikonah pri 1024 px → prelom pri ≤ 1280 px in manjši
+  zavihki 381–940 px. Besedilo »brez silhuete« ne namiguje več na podobnost.
+- **Supabase (7. 12. 2026):** migracija `herodle_67_opis_silhueta` (samo spremenjeni objekti), podatki za 254 likov (md5 opis in
+  sil enak repoju), bazena 243 / 250, `herodle_fill` → 399 dni za vsak nov način (2026-12-08 … 2028-01-10), 0 izven bazena,
+  0 trkov z drugimi načini istega dne. Advisors: brez novih opozoril (za Herodle le namerni INFO »RLS brez pravil«).
+  Testnih profilov in vrstic nisem ustvarjal — ni kaj brisati.
+- **Preverjeno v brskalniku (`?offline=1`):** 7. 12. brez novih zavihkov; Silhueta skozi vse stopnje (deljenje
+  `👤 Silhueta 3 ⬛⬛🟩`); Opis v 1. poskusu → Bralec misli + Pogled in beseda; »Deli vse današnje«; arhiv, vadba, Herodex;
+  375×812 brez vodoravnega drsenja; teme strip, noir, neon, zlata, kozmos; konzola brez napak.
+
+## Ni bilo preverjeno
+
+- Igranje Opisa/Silhuete **online** od začetka do konca v brskalniku (RPC-ji preverjeni le z SQL na bazi; prvi pravi dan je 8. 12.).
+- `tests.html` v brskalniku po zadnjih popravkih (node testi 459/459).
+- Safari (ni cilj).
+
+## Ni narejeno / odprto
+
+- Dvomljivi stavki Opisa (`unsure`, 29 likov; liki z dvomljivim 4./5. stavkom niso v bazenu): baron-mordo, psylocke, malekith,
+  ayesha, leader, sentry, starfox, clea, cassandra-nova, black-knight, tombstone, khonshu, titania, death, the-hood, man-thing,
+  white-tiger, muse, atom, plastic-man, metamorpho, hawkman, hawkgirl, swamp-thing, etrigan, terra, talia-al-ghul, trigon, engineer.
+  Morebitne netočnosti še pri typhoid-mary, black-manta, mbaku.
+- Dvomljive silhuete: malekith (glava), starfox (postava), muse (glava), guy-gardner (dodatki).
+
 # Motorist — naključne proge
 
 Prompt: `prompts/55-motorist-nakljucne-proge.md`. Stanje: **končano** (6. 12. 2026, commit `9d2a12b`).

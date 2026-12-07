@@ -31,6 +31,8 @@ const herodleFixture = JSON.parse(await readFile(new URL('tests/fixtures/herodle
 const herodleHeroesSql = await readFile(new URL('supabase/games/herodle-heroes.sql', root), 'utf8');
 const herodleHintsSql = await readFile(new URL('supabase/games/herodle-hints.sql', root), 'utf8');
 const herodleOfflineV1 = JSON.parse(await readFile(new URL('tests/fixtures/herodle-offline-v1.json', root), 'utf8'));
+const herodleOfflineV2 = JSON.parse(await readFile(new URL('tests/fixtures/herodle-offline-v2.json', root), 'utf8'));
+const herodleStages = JSON.parse(await readFile(new URL('tests/fixtures/herodle-stages.json', root), 'utf8'));
 const herodleSql = await readFile(new URL('supabase/games/herodle.sql', root), 'utf8');
 
 const gIdx = JSON.parse(await readFile(new URL('games/gneca/levels/index.json', root), 'utf8'));
@@ -50,6 +52,6 @@ const motoristSql = await readFile(new URL('supabase/games/motorist.sql', root),
 const planck = await planckNode();
 
 const t0 = Date.now();
-const { fails } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql });
+const { fails } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql });
 console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 process.exit(fails ? 1 : 0);

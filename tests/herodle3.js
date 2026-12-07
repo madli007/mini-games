@@ -93,13 +93,13 @@ export function herodle3Tests(test, { eq, ok }) {
 
   test('herodle3: V2 — brez ponovitev v oknu, v bazenu, različni liki isti dan', () => {
     const days = 400;
-    const last = Object.fromEntries(HL.ALL_MODE_IDS.map(m => [m, new Map()]));
+    const last = Object.fromEntries(HL.LEGACY_MODE_IDS.map(m => [m, new Map()]));
     let clash = 0;
     for (let i = 0; i < days; i++) {
       const d = HL.addDays(HL.ROSTER_V2_FROM, i);
-      const ids = HL.ALL_MODE_IDS.map(m => HL.offlineHeroId(m, d, HEROES));
+      const ids = HL.LEGACY_MODE_IDS.map(m => HL.offlineHeroId(m, d, HEROES));
       if (new Set(ids).size !== ids.length) clash++;
-      HL.ALL_MODE_IDS.forEach((m, k) => {
+      HL.LEGACY_MODE_IDS.forEach((m, k) => {
         const id = ids[k];
         ok(HL.inPool(HL.isHintMode(m) ? 'klasika' : m, H(id)), `${m} ${d}: ${id} ni v bazenu`);
         const win = HL.fillWindow(HL.poolHeroes(HL.isHintMode(m) ? 'klasika' : m, HEROES).length);
@@ -109,7 +109,7 @@ export function herodle3Tests(test, { eq, ok }) {
     }
     eq(clash, 0, 'trki med načini isti dan');
     // prehod V1 → V2: prvi dan V2 ne ponovi včerajšnjega lika
-    for (const m of HL.ALL_MODE_IDS) ok(HL.offlineHeroId(m, HL.ROSTER_V2_FROM, HEROES) !== HL.offlineHeroId(m, HL.addDays(HL.ROSTER_V2_FROM, -1), HEROES), m);
+    for (const m of HL.LEGACY_MODE_IDS) ok(HL.offlineHeroId(m, HL.ROSTER_V2_FROM, HEROES) !== HL.offlineHeroId(m, HL.addDays(HL.ROSTER_V2_FROM, -1), HEROES), m);
     // novi liki se pojavijo v prihodnjih dneh
     const old = new Set(ROSTER_V1.klasika);
     let fresh = 0;
@@ -119,7 +119,7 @@ export function herodle3Tests(test, { eq, ok }) {
 
   test('herodle3: težavnost tedna — ≥ 90 % dni v enem letu po pravilu (vsi načini)', () => {
     const out = [];
-    for (const m of HL.ALL_MODE_IDS) {
+    for (const m of HL.LEGACY_MODE_IDS) {
       let good = 0;
       for (let i = 0; i < 365; i++) {
         const d = HL.addDays(HL.ROSTER_V2_FROM, i);

@@ -13,7 +13,7 @@
 import * as C from './collection.js';
 import { TEAMS, FAME_LABEL } from './logic.js';
 import { token } from './search.js';
-import { heroCard } from './bonus.js';
+import { heroCard, enrichCards } from './bonus.js';
 import * as S from '../../shared/storage.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -293,6 +293,7 @@ export async function open() {
           <p class="hdx-line"><span class="hdx-line__t">${C.isFound(e) ? C.TIER_ICON[e.t] : '👁️'}</span> ${esc(C.entryLine(e))}</p>
           ${heroCard(h, byId)}`;
         d.hidden = false;
+        enrichCards(d);
         $('.hdx-grid').hidden = true; $('.hdx-filters').hidden = true; $('.hdx-head').hidden = true; $('.hdx-note').hidden = true;
         d.querySelector('.hdx-back').addEventListener('click', hideDetail);
         d.querySelector('.hdx-back').focus({ preventScroll: true });

@@ -9,6 +9,7 @@ import {
   ATTRS, POOLS, POOL_IDS, HINT_MODES, HINT_MODE_IDS, computeStats, pluralPoskus, poolLabel, compare, cmpOpts, isHintMode, modeLabel,
   isPerfectDay, shareAllText, archiveDates, fmtDate, XP_PERFECT, XP_ARCHIVE, puzzleNumber,
   dayLevel, levelText, weekday, LEVELS, DEBUT_ATTR, FILM_ATTR, streaks, EVERY_MODE_IDS,
+  isNewMode, modeOnDate, hintEntry, NEW_MODE_IDS, OBA_POGLEDA_MAX, MODES_V3_FROM,
 } from './logic.js';
 import * as G from './groups.js';
 import * as daily from './daily.js';
@@ -18,6 +19,8 @@ import * as klasika from './modes/klasika.js';
 import * as emoji from './modes/emoji.js';
 import * as kostum from './modes/kostum.js';
 import * as dosje from './modes/dosje.js';
+import * as opis from './modes/opis.js';
+import * as silhueta from './modes/silhueta.js';
 import * as skupine from './modes/skupine.js';
 import { token } from './search.js';
 import { enrichCards } from './bonus.js';
@@ -32,7 +35,14 @@ const $ = s => document.querySelector(s);
 const esc = ui.esc;
 
 /** Registrirani načini (vrstni red = zavihki in »Naslednji način →«). */
-const MODES = [klasika, emoji, kostum, dosje, skupine];
+const MODES = [klasika, emoji, kostum, dosje, opis, silhueta, skupine];
+/** Skupini zavihkov (prompt 67): »Ugani lik« (lik dneva) in »Uganke« (Skupine; prompt 68 doda še dve). */
+const TAB_GROUPS = [
+  { label: 'Ugani lik', modes: [klasika, emoji, kostum, dosje, opis, silhueta] },
+  { label: 'Uganke', modes: [skupine] },
+];
+/** Načini, ki imajo na dan dnevno uganko (Opis in Silhueta šele od MODES_V3_FROM). */
+const activeModes = (d = date) => MODES.filter(m => modeOnDate(m.id, d));
 /** Načini popolnega dne (prompt 14; Skupine ga ne spremenijo — popolni dan + Skupine = super dan). */
 const PERFECT_MODES = [klasika, emoji, kostum, dosje];
 
@@ -68,6 +78,10 @@ export const ACH = [
   { key: 'kozmicna-prva', title: 'Kozmični vid', icon: '🟪', desc: 'V Skupinah najprej najdi najtežjo (kozmično) skupino' },
   { key: 'super-dan', title: 'Super dan', icon: '🌟', desc: 'Isti dan popolni dan + Skupine' },
   { key: 'skupinar', title: 'Skupinar', icon: '👥', desc: 'Reši Skupine 10 dni (ne nujno zapored)' },
+  // prompt 67
+  { key: 'prvi-stavek', title: 'Bralec misli', icon: '💬', desc: 'Reši Opis po prvem stavku' },
+  { key: 'senca', title: 'Lovec na sence', icon: '👤', desc: 'Reši Silhueto, ko je še črna' },
+  { key: 'oba-pogleda', title: 'Pogled in beseda', icon: '👁️', desc: 'Isti dan reši Opis in Silhueto v največ 3 poskusih' },
 ];
 const unlock = k => { const a = ACH.find(x => x.key === k); return a ? hub.unlock(k, { title: a.title, icon: a.icon }) : null; };
 
@@ -90,14 +104,17 @@ function applySettings() {
 
 function renderTabs() {
   const lvl = archive ? '' : levelText(date);
-  $('#modeTabs').innerHTML = (lvl ? `<span class="hd-level hd-level--${dayLevel(date)} hd-tabs__lvl" title="Težavnost dneva: pon/tor lahko, sre–pet srednje, sob/ned težko">${esc(lvl)}</span>` : '') + MODES.map(m => `<button class="hd-tab" role="tab" data-m="${m.id}" aria-selected="${m === current && !archive}">
-    <span aria-hidden="true">${m.icon}</span> <span class="hd-tab__t">${esc(m.label)}</span>${m.isSolved(store, date) ? ' <i class="ok" aria-label="rešeno">✓</i>' : ''}</button>`).join('');
+  const tab = m => `<button class="hd-tab" role="tab" data-m="${m.id}" aria-selected="${m === current && !archive}" aria-label="${esc(m.label)}${m.isSolved(store, date) ? ', rešeno' : ''}" title="${esc(m.label)}">
+    <span class="hd-tab__i" aria-hidden="true">${m.icon}</span> <span class="hd-tab__t" aria-hidden="true">${esc(m.label)}</span>${m.isSolved(store, date) ? '<i class="ok" aria-hidden="true">✓</i>' : ''}</button>`;
+  const groups = TAB_GROUPS.map(g => ({ ...g, modes: g.modes.filter(m => modeOnDate(m.id, date)) })).filter(g => g.modes.length);
+  $('#modeTabs').innerHTML = (lvl ? `<span class="hd-level hd-level--${dayLevel(date)} hd-tabs__lvl" title="Težavnost dneva: pon/tor lahko, sre–pet srednje, sob/ned težko">${esc(lvl)}</span>` : '')
+    + groups.map(g => `<div class="hd-tgroup hd-tgroup--n${g.modes.length}" role="group" aria-label="${esc(g.label)}"><span class="hd-tgroup__h">${esc(g.label)}</span><div class="hd-tgroup__row">${g.modes.map(tab).join('')}</div></div>`).join('');
   $('#modeTabs').querySelectorAll('.hd-tab').forEach(b => b.addEventListener('click', () => goMode(b.dataset.m)));
 }
 
 /** Preklopi na dnevni način (zapre arhiv). */
 function goMode(id) {
-  const m = MODES.find(x => x.id === id);
+  const m = activeModes().find(x => x.id === id);
   if (!m || (m === current && !archive)) return;
   if (archive) closeArchiveView(false);
   mountMode(m);
@@ -107,8 +124,9 @@ const modeDone = (m, d = date) => (m.isDone ? m.isDone(store, d) : POOL_IDS.some
 
 /** Prvi nerešen današnji način za »Naslednji način →« (po vrstnem redu, za trenutnim). */
 function nextMode(fromId) {
-  const i = MODES.findIndex(m => m.id === fromId);
-  const order = [...MODES.slice(i + 1), ...MODES.slice(0, Math.max(0, i))];
+  const list = activeModes();
+  const i = list.findIndex(m => m.id === fromId);
+  const order = [...list.slice(i + 1), ...list.slice(0, Math.max(0, i))];
   const m = order.find(x => !modeDone(x));
   return m ? { id: m.id, label: m.label, icon: m.icon } : null;
 }
@@ -156,6 +174,11 @@ async function onSolved({ mode, heroId, attempts, game, archive: arch = false })
     if (POOL_IDS.includes(mode) && (w === 0 || w === 6) && attempts <= 4) await unlock('vikend-junak');
     if (mode === 'klasika-mcu' && game?.guesses?.[0]?.r?.debut === 'g') await unlock('mcu-kronist');
     if (herodleStreak() >= 30) await unlock('niz-30');
+    if (isNewMode(mode)) {
+      // Pogled in beseda: isti dan Opis in Silhueta, oba v največ 3 poskusih
+      const ok = m => { const g = store.loadGame(m, date); return g.solved && !g.gaveUp && attemptsOf(g) <= OBA_POGLEDA_MAX; };
+      if (NEW_MODE_IDS.every(ok)) await unlock('oba-pogleda');
+    }
   } catch (e) { console.warn('[herodle] onSolved', e); }
 }
 
@@ -228,9 +251,12 @@ const ARCH_COLS = [
   ...HINT_MODES.map(m => ({ id: m.id, icon: m.icon, short: m.label })),
   { id: G.MODE_ID, icon: G.META.icon, short: G.META.label },
 ];
+/** Stolpci arhiva, ki imajo vsaj en dan v izbranem obdobju (Opis in Silhueta šele od MODES_V3_FROM). */
+const archCols = dates => ARCH_COLS.filter(c => dates.some(d => modeOnDate(c.id, d)));
 
 /** Stanje uganke za koledar: dnevno ima prednost (tisto ni mogoče ponoviti v arhivu). */
 function archState(mode, d) {
+  if (!modeOnDate(mode, d)) return { cls: 'na', sym: '', txt: 'način takrat še ni obstajal' };
   const g = store.loadGame(mode, d);
   if (g.solved) return { cls: 'ok', sym: '✓', txt: 'rešeno' };
   if (g.gaveUp) return { cls: 'give', sym: '🏳️', txt: 'predano' };
@@ -247,14 +273,16 @@ const daysLabel = n => (n === 1 ? 'Zadnji dan' : n === 2 ? 'Zadnja 2 dneva' : n 
 
 async function openArchive() {
   const dates = archiveDates(date);
+  const cols = archCols(dates);
   await ui.modal({
     title: '📅 Arhiv',
     wide: true,
     html: dates.length ? `<p class="mg-small mg-muted">${daysLabel(dates.length)}. Arhiv ne šteje za lestvico, niz in statistiko — šteje pa za XP (${XP_ARCHIVE} na uganko) in naloge.</p>
-      <div class="hd-arch" role="grid" aria-label="Arhiv ugank">
-        <div class="hd-arch__row hd-arch__row--head" role="row"><span role="columnheader">Dan</span>${ARCH_COLS.map(c => `<span role="columnheader" title="${esc(modeLabel(c.id))}"><i aria-hidden="true">${c.icon}</i><small>${esc(c.short)}</small></span>`).join('')}</div>
-        ${dates.map(d => `<div class="hd-arch__row" role="row"><span class="hd-arch__d" role="rowheader" title="${esc(fmtDate(d))}"><b>#${puzzleNumber(d)}</b><span>${esc(fmtDate(d).replace(/ \d{4}$/, ''))}</span></span>${ARCH_COLS.map(c => {
+      <div class="hd-arch" style="--n:${cols.length}" role="grid" aria-label="Arhiv ugank">
+        <div class="hd-arch__row hd-arch__row--head" role="row"><span role="columnheader">Dan</span>${cols.map(c => `<span role="columnheader" title="${esc(modeLabel(c.id))}"><i aria-hidden="true">${c.icon}</i><small>${esc(c.short)}</small></span>`).join('')}</div>
+        ${dates.map(d => `<div class="hd-arch__row" role="row"><span class="hd-arch__d" role="rowheader" title="${esc(fmtDate(d))}"><b>#${puzzleNumber(d)}</b><span>${esc(fmtDate(d).replace(/ \d{4}$/, ''))}</span></span>${cols.map(c => {
           const s = archState(c.id, d);
+          if (s.cls === 'na') return `<span role="gridcell" class="hd-arch__c na" title="${esc(modeLabel(c.id))}: ${s.txt}" aria-label="${esc(modeLabel(c.id))}, ${esc(fmtDate(d))}: ${s.txt}">·</span>`;
           return `<button type="button" role="gridcell" class="hd-arch__c ${s.cls}" data-d="${d}" data-m="${c.id}" aria-label="${esc(modeLabel(c.id))}, ${esc(fmtDate(d))}: ${s.txt}" title="${esc(modeLabel(c.id))}: ${s.txt}">${s.sym}</button>`;
         }).join('')}</div>`).join('')}
       </div>
@@ -279,8 +307,9 @@ async function openArchivePuzzle(mode, d) {
   let c, mod;
   if (isHintMode(mode)) {
     const { HINTS } = await import('./hints.js');
+    const x = isNewMode(mode) ? { DESCRIPTIONS: (await import('./descriptions.js')).DESCRIPTIONS, SIL: (await import('./silhouettes.js')).SIL } : {};
     mod = MODES.find(m => m.id === mode);
-    c = { ...base, archive: { date: d, mode, heroId, entry: HINTS[heroId], hero, onFinish } };
+    c = { ...base, archive: { date: d, mode, heroId, entry: hintEntry(mode, heroId, { HINTS, ...x }), hero, onFinish } };
   } else {
     mod = klasika;
     // lokalni »daily« za pretekli dan (zaščita ni potrebna; lik je razkrit z herodle_reveal)
@@ -461,7 +490,7 @@ async function openStats(pool = current?.currentPool?.() || 'klasika') {
     const s = computeStats(store.statsDays(active), date);
     const max = Math.max(1, ...s.hist);
     el.querySelector('.hd-stats__tabs').innerHTML = STAT_TABS.map(p => `<button class="mg-tab" data-p="${p.id}" aria-selected="${p.id === active}">${esc(p.label)}</button>`).join('');
-    const rows = active === 'dosje' ? 6 : 10;
+    const rows = active === 'dosje' ? 6 : active === 'opis' ? 5 : 10;
     if (active === G.MODE_ID) { drawGroupStats(el, s); el.querySelectorAll('.hd-stats__tabs .mg-tab').forEach(b => b.addEventListener('click', () => { active = b.dataset.p; draw(el); })); return; }
     el.querySelector('.hd-stats__body').innerHTML = `
       <div class="hd-nums">
@@ -547,11 +576,13 @@ function helpHtml() {
     <p>V bazenu <b>Samo MCU</b> je namesto Univerzuma stolpec <b>🎬 Debi v MCU</b> — leto prvega nastopa v filmu ali seriji (rumeno = ±2 leti). V <b>Samo DC</b> je namesto njega <b>🎞️ Prvi film</b> — leto prvega kino filma z likom, ✗ če ga še ni bilo.</p>
     <p><b>🌶️ Težavnost tedna:</b> ponedeljek in torek so liki, ki jih pozna skoraj vsak (🌶️ lahko), sreda–petek bolj za oboževalce (🌶️🌶️ srednje),
     sobota in nedelja tudi za poznavalce (🌶️🌶️🌶️ težko, +5 XP).</p>
-    <h3 class="hd-sub">Še trije načini — vsak s svojim likom dneva</h3>
+    <h3 class="hd-sub">${modeOnDate('opis', date) ? 'Še pet načinov' : 'Še trije načini'} — vsak s svojim likom dneva</h3>
     <ul class="hd-help__modes">
       <li><b>😶‍🌫️ Emoji</b> — lik v 5 emojijih. Viden je prvi, vsak napačen poskus razkrije naslednjega.</li>
       <li><b>🎨 Kostum</b> — barve kostuma. Po 3 napačnih izveš glavno ekipo, po 5 še simbol.</li>
       <li><b>🗂️ Dosje</b> — 6 tajnih namigov od splošnega do konkretnega. Po 6 napačnih se dosje zapre.</li>
+      ${modeOnDate('opis', date) ? `<li><b>💬 Opis</b> — 5 kratkih prizorov in navad lika, od značaja do najbolj znanega prizora. Po 5 napačnih se opis zapre.</li>
+      <li><b>👤 Silhueta</b> — obris lika. Po 2 napačnih dobi barve kostuma, po 4 simbol, po 6 izveš še univerzum in ekipo.</li>` : ''}
     </ul>
     <p><b>👥 Skupine</b> — 16 likov razvrsti v 4 skrite skupine po 4 (ekipa, domovina, debi v MCU, »v imenu je ptica« …). Izberi štiri in potrdi.
     Imaš 4 življenja; »Ena manjka!« pomeni, da so trije pravilni. Barva pove težavnost skupine: 🟫 lahka, ⬜ srednja, 🟨 težka, 🟪 kozmična.</p>
@@ -637,7 +668,7 @@ async function main() {
   window.addEventListener('keydown', unlockA, { once: true });
   watchCards();
   const want = new URLSearchParams(location.search).get('nacin');
-  mountMode(MODES.find(m => m.id === want) || MODES[0]);
+  mountMode(activeModes().find(m => m.id === want) || MODES[0]);
   watchMidnight();
   if (!store.getSettings().seenHelp) {
     store.setSettings({ seenHelp: true });

@@ -4,17 +4,19 @@
    createHintMode(cfg) vrne modul z enakim vmesnikom kot modes/klasika.js:
      { id, label, icon, isSolved(store, date), isDone(store, date), mount(el, ctx), unmount(), currentPool() }
    cfg:
-     id                          'emoji' | 'kostum' | 'dosje'
+     id                          'emoji' | 'kostum' | 'dosje' | 'opis' | 'silhueta'
      intro                       kratko navodilo nad namigi
      board(hints, o) → HTML      prikaz namigov; o: { fresh, full, finished, wrong }
      counter(game) → besedilo    števec v statusni vrstici
      achievements(n) → [ključi]  dosežki ob rešitvi v n poskusih
+     loadFull?(heroId) → entry   vsi namigi po koncu (privzeto hints.js; Opis/Silhueta svoje datoteke)
+     lostTitle?                  naslov končne kartice po porazu (načini z omejitvijo)
 
    Lik dneva vedno prek ctx.daily (online: strežnik šteje napačne poskuse in vrne le
    dovoljene namige). V arhivu (ctx.archive = { date, heroId, entry, hero, onFinish })
    se igra lokalno z logic.stepGuess + visibleHints.
    ===================================================================== */
-import { HINT_MODES, puzzleNumber, pluralPoskus, vPoskusih, hintComment, hintShareText, xpForHint, stepGuess, visibleHints, dayLevel, levelText } from '../logic.js';
+import { HINT_MODES, puzzleNumber, pluralPoskus, vPoskusih, hintComment, hintShareText, xpForHint, stepGuess, visibleHints, dayLevel, levelText, hintLimit, isNewMode } from '../logic.js';
 import { createSearch, token } from '../search.js';
 import { heroCard } from '../bonus.js';
 import { shareOut, powFx, countdown, reduced } from '../share.js';
@@ -144,7 +146,7 @@ export function createHintMode(cfg) {
   function renderGiveUp() {
     const el = root?.querySelector('#hdGiveUp');
     if (!el) return;
-    if (finished() || id === 'dosje' || !(game.wrong | 0)) { el.innerHTML = ''; return; }
+    if (finished() || hintLimit(id) != null || !(game.wrong | 0)) { el.innerHTML = ''; return; }
     const loud = (game.wrong | 0) >= 8;
     el.innerHTML = `<button type="button" class="mg-btn ${loud ? 'mg-btn--danger' : 'mg-btn--ghost mg-btn--small'}" id="hdGive">🏳️ Predam se</button>`;
     el.querySelector('#hdGive').addEventListener('click', giveUp);
@@ -178,13 +180,13 @@ export function createHintMode(cfg) {
     if (finished()) loadFull();
   }
 
-  const shown = h => (h.emoji?.length ?? h.dossier?.length ?? ((h.team || h.dominant ? 1 : 0) + (h.symbol ? 1 : 0)));
+  const shown = h => (h.emoji?.length ?? h.dossier?.length ?? h.opis?.length ?? (h.sil ? h.sil.stage : null) ?? ((h.team || h.dominant ? 1 : 0) + (h.symbol ? 1 : 0)));
 
   async function loadFull() {
     if (full || !game.heroId) return;
     try {
-      const { HINTS } = await import('../hints.js');
-      full = HINTS[game.heroId] || null;
+      if (cfg.loadFull) full = await cfg.loadFull(game.heroId);
+      else full = (await import('../hints.js')).HINTS[game.heroId] || null;
       if (root) renderBoard(null);
     } catch { /* kartica brez polnih namigov */ }
   }
@@ -260,6 +262,8 @@ export function createHintMode(cfg) {
       hub.reportGame({ won: true, players: 1, score: n, daily: true })
         .then(() => hub.reportEvent('herodle:mode', 1))
         .then(() => id === 'dosje' && hub.reportEvent('herodle:dossier', n))
+        .then(() => isNewMode(id) && hub.reportEvent('herodle:new-mode', 1))
+        .then(() => id === 'silhueta' && hub.reportEvent('herodle:silhouette', 1))
         .catch(e => console.warn('[herodle] reportGame', e));
       await ctx.unlock('prvi-junak');
       for (const k of cfg.achievements(n)) await ctx.unlock(k);
@@ -328,7 +332,7 @@ export function createHintMode(cfg) {
     const next = ctx.archive ? null : ctx.nextMode?.(id);
     const title = game.solved
       ? `Bravo, uganil si ${vPoskusih(n).replace(String(n), `<b>${n}</b>`)}!`
-      : game.lost ? 'Dosje je zaprt. Iskali smo …' : 'Predaja. To je bil …';
+      : game.lost ? (cfg.lostTitle || 'Dosje je zaprt. Iskali smo …') : 'Predaja. To je bil …';
     el.innerHTML = `<section class="hd-endcard ${game.solved ? 'ok' : 'lost'}">
       <div class="hd-end__title">${title}</div>
       <div class="hd-end__hero">${token(hero, 'lg')}<b>${esc(hero.name)}</b></div>

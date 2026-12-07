@@ -36,10 +36,14 @@ različice razporeda, težavnost tedna) · **`prompts/42-herodle-zbirka.md` (nar
 | `groups.js` | Skupine (prompt 43): kategorije iz podatkov, generator ugank (seed → 16 likov v 4 skupinah), pravila `step`, deljenje |
 | `groups-curated.js` | 43 ročnih kategorij za Skupine (`ids` zanesljivi, `unsure` dvomljivi) |
 | `modes/skupine.js` | način Skupine 👥 (mreža, izbor, življenja; dnevno prek `daily.groups*`, arhiv in vadba lokalno) |
+| `descriptions.js` | Opis (prompt 67): 5 stavkov na lik (`DESCRIPTIONS[id] = { s[5], unsure[] }`, **dinamično**) |
+| `silhouettes.js` | Silhueta (prompt 67): oblika lika iz podatkov (`SIL[id]`, **dinamično**) |
+| `silhouette-svg.js` | `svgFor(sil, palette, stage, opts)` → SVG 200×300 (aria-label brez imena) |
+| `modes/opis.js`, `modes/silhueta.js` | načina prompta 67 (prek `createHintMode`) |
 | `../../tools/herodle-groups.mjs` | uganke Skupin za Supabase s skrivnim seedom (`HERODLE_GROUPS_SEED`) |
 
 Id-ji načinov (seed lestvice `datum:način`, statistika, Supabase): `klasika`, `klasika-mcu`, `klasika-dc`,
-`emoji`, `kostum`, `dosje` (`ALL_MODE_IDS` v `logic.js` — načini z likom dneva) in `skupine` (`EVERY_MODE_IDS`). `?nacin=emoji` odpre način neposredno.
+`emoji`, `kostum`, `dosje`, `opis`, `silhueta` (`ALL_MODE_IDS` v `logic.js` — načini z likom dneva) in `skupine` (`EVERY_MODE_IDS`). `?nacin=emoji` odpre način neposredno.
 
 ## Vmesnik načina
 
@@ -244,3 +248,33 @@ vrstica »🌟 Super dan« pri »Deli vse današnje«; `store.superDays`). Popol
 (prva najdena skupina je kozmična), `super-dan`, `skupinar` (10 dni). Dogodki `herodle:groups` (rešeno dnevno) in `herodle:groups-clean`
 (brez napake); naloge `groups` (m), `groups-clean` (h), `w-groups-4` (w), vse od 30. 11. 2026. Deljenje (brez imen):
 `Herodle #8 🌶️🌶️🌶️ · 👥 Skupine 1 ❤️‍🩹` + vrstica kvadratkov stopenj za vsak poskus. Ikona načina je 👥 (🧩 je Klasika).
+
+
+## Opis 💬 in Silhueta 👤 (prompt 67)
+
+Načina z likom dneva **od `MODES_V3_FROM` = 2026-12-08** (`modeOnDate`; prej ju ni v zavihkih, arhivu ne statistiki).
+Zavihki so v dveh skupinah: **Ugani lik** (Klasika, Emoji, Kostum, Dosje, Opis, Silhueta) in **Uganke** (Skupine).
+
+**Opis:** 5 stavkov (≤ 90 znakov): razpoloženje → navada → posreden trenutek zgodbe → prizor brez imenovanega predmeta →
+najbolj prepoznaven prizor. Vidnih `min(5, 1 + napake)`; po 5 napakah konec (nerešeno). Rezultat = poskusi (lestvica, zlata
+stopnja Herodexa do 2 kot Dosje). Testi (`tests/herodle6.js`): brez imena/vzdevka/ekipe/doma, brez letnic ≥ 1900, brez narekovajev,
+Jaccard z dosjejem ≤ 0,5. Lik z dvomljivim 4. ali 5. stavkom (`unsure`, 1-based) **ni v bazenu** (243/254).
+
+**Silhueta:** `svgFor` riše piktogram iz `SIL[id]` (build, head, cape, wings, tail, prop, hair, extras). Stopnje po napakah:
+w0 črna · w≥2 paleta · w≥4 simbol · w≥6 univerzum in ekipa (`silStage`, SQL `private.herodle_sil_stage`). Neomejeno poskusov,
+»Predam se«. Bazen = liki, katerih podpis oblike ima ≤ 3 liki (`silhouettePool`, 250/254); ostali imajo v Herodexu »brez silhuete«.
+Kartica »Dosje razkrit« in Herodex pokažeta končno silhueto.
+
+**Razpored:** offline V1/V2 sta nespremenjena (fikstura `tests/fixtures/herodle-offline-v2.json`, EPOCH … +60). Nova načina
+izbere `v3HeroId` **za** vsemi načini V2 istega dne (brez trkov), bazena se podata kot `pools`. Online: `herodle_fill`
+(od `herodle_v3_from()`, `herodle_target_ok`), `herodle_hints` stolpci `opis text[]`, `sil jsonb`, `opis_pool`, `sil_pool`;
+`herodle_hints_for` vrne le stavke / obliko za trenutno stopnjo. **Online adapter `descriptions.js` in `silhouettes.js` pred
+rešitvijo ne uvozi.** `node tools/herodle-sql.mjs` ustvari tudi `tests/fixtures/herodle-stages.json` in
+`supabase/games/herodle-stages-check.sql` (JS = SQL: na bazi mora vrniti 0 razlik).
+
+**Nagrade:** XP kot Dosje; dosežki `prvi-stavek` (Bralec misli — Opis v 1. poskusu), `senca` (Lovec na sence — Silhueta brez
+barv), `oba-pogleda` (Pogled in beseda — isti dan oba nova načina v ≤ 3 poskusih). Dogodka `herodle:new-mode`, `herodle:silhouette`;
+nalogi `new-mode` (m) in `w-silhouette-3` (w) od 7. 12. 2026. Popolni in super dan sta nespremenjena (le stari načini).
+Deljenje: `Herodle #17 🌶️ · 💬 Opis 1/5 🟩` in `👤 Silhueta 3 ⬛⬛🟩`, oboje tudi v »Deli vse današnje«.
+
+**Dodajanje lika:** vnos v `descriptions.js` in `silhouettes.js` (ali `unsure`), nato `node tools/herodle-sql.mjs` in testi.

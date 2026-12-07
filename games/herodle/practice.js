@@ -9,11 +9,11 @@
    Lik se ne ponovi v zadnjih 20 ugankah istega načina (practice-recent).
    ===================================================================== */
 import * as C from './collection.js';
-import { compare, cmpOpts, poolLabel, modeLabel, isHintMode, FAME_LABEL, POOLS } from './logic.js';
+import { compare, cmpOpts, poolLabel, modeLabel, isHintMode, FAME_LABEL, POOLS, isNewMode, hintEntry, opisPool, silhouettePool } from './logic.js';
 import * as G from './groups.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const MODE_META = { klasika: { icon: '🧩', label: 'Klasika' }, emoji: { icon: '😶‍🌫️', label: 'Emoji' }, kostum: { icon: '🎨', label: 'Kostum' }, dosje: { icon: '🗂️', label: 'Dosje' }, skupine: { icon: '👥', label: 'Skupine' } };
+const MODE_META = { klasika: { icon: '🧩', label: 'Klasika' }, emoji: { icon: '😶‍🌫️', label: 'Emoji' }, kostum: { icon: '🎨', label: 'Kostum' }, dosje: { icon: '🗂️', label: 'Dosje' }, opis: { icon: '💬', label: 'Opis' }, silhueta: { icon: '👤', label: 'Silhueta' }, skupine: { icon: '👥', label: 'Skupine' } };
 const DEF = { mode: 'klasika', pool: 'klasika', fame: 0, onlyNew: false };
 
 /**
@@ -24,12 +24,23 @@ export function createPractice(host) {
   const { hub, ui, store, heroes, byId, herodex } = host;
 
   const cfgOf = () => ({ ...DEF, ...(store.getSettings().practice || {}) });
+  // prompt 67: podatki Opisa in Silhuete (dinamično) in njuna bazena
+  let extra = null;
+  async function ensureExtra() {
+    if (!extra) {
+      const [{ DESCRIPTIONS }, { SIL }] = await Promise.all([import('./descriptions.js'), import('./silhouettes.js')]);
+      extra = { DESCRIPTIONS, SIL, allow: { opis: new Set(opisPool(heroes, DESCRIPTIONS)), silhueta: new Set(silhouettePool(heroes, SIL)) } };
+    }
+    return extra;
+  }
+  const allowFor = cfg => (isNewMode(cfg.mode) && extra ? extra.allow[cfg.mode] : null);
   const modeKey = cfg => (cfg.mode === 'klasika' ? cfg.pool : cfg.mode);
   const isGroups = cfg => cfg.mode === G.MODE_ID;
   const cfgText = cfg => isGroups(cfg) ? `${G.META.icon} Skupine · naključna mreža` : `${MODE_META[cfg.mode].icon} ${MODE_META[cfg.mode].label} · ${esc(poolLabel(cfg.pool))} · ${+cfg.fame ? '🌶️'.repeat(+cfg.fame) : '🌶️ vse'}${cfg.onlyNew ? ' · samo neodkriti' : ''}`;
 
   /** Okno z izbiro načina, bazena, prepoznavnosti in »samo neodkriti«. */
   async function openSetup() {
+    try { await ensureExtra(); } catch (e) { console.warn('[herodle] vadba', e); }
     const cur = store.practiceCurrent();
     const unfinished = cur && !cur.done && (byId.has(cur.heroId) || (cur.cfg?.mode === G.MODE_ID && cur.seed));
     const c = cfgOf();
@@ -56,7 +67,7 @@ export function createPractice(host) {
       onOpen: box => {
         const count = () => {
           if (c.mode === G.MODE_ID) { box.querySelector('.hd-prac__n').textContent = 'Skupine: naključna mreža 16 likov (bazen, prepoznavnost in »samo neodkriti« ne veljajo).'; return; }
-          const { list } = C.practiceCandidates(heroes, { ...c, coll: herodex.collection(), recent: [] });
+          const { list } = C.practiceCandidates(heroes, { ...c, coll: herodex.collection(), recent: [], allow: allowFor(c) });
           box.querySelector('.hd-prac__n').textContent = list.length ? `Na voljo ${list.length} likov.` : 'S temi nastavitvami ni nobenega lika — izberi drugače.';
         };
         box.querySelectorAll('.hd-prac__opts[data-g] .hd-prac__opt[data-v]').forEach(b => b.addEventListener('click', () => {
@@ -86,7 +97,8 @@ export function createPractice(host) {
     }
     const key = modeKey(cfg);
     const recent = store.practiceRecent();
-    const { list, relaxed } = C.practiceCandidates(heroes, { ...cfg, coll: herodex.collection(), recent: recent[key] || [] });
+    if (isNewMode(cfg.mode)) await ensureExtra();
+    const { list, relaxed } = C.practiceCandidates(heroes, { ...cfg, coll: herodex.collection(), recent: recent[key] || [], allow: allowFor(cfg) });
     const hero = C.pickPractice(list);
     if (!hero) {
       ui.toast(cfg.onlyNew ? 'V tem izboru so vsi liki že odkriti — izklopi »Samo neodkriti«.' : 'S temi nastavitvami ni nobenega lika.', { icon: '♾️', duration: 4000 });
@@ -117,8 +129,9 @@ export function createPractice(host) {
       c = { ...base, archive: { date, mode: G.MODE_ID, puzzle, practice: true, onFinish, onNext } };
     } else if (isHintMode(cfg.mode)) {
       const { HINTS } = await import('./hints.js');
+      const x = isNewMode(cfg.mode) ? await ensureExtra() : {};
       mod = host.modes.find(m => m.id === cfg.mode);
-      c = { ...base, archive: { date, mode: cfg.mode, heroId: hero.id, entry: HINTS[hero.id], hero, practice: true, onFinish, onNext } };
+      c = { ...base, archive: { date, mode: cfg.mode, heroId: hero.id, entry: hintEntry(cfg.mode, hero.id, { HINTS, ...x }), hero, practice: true, onFinish, onNext } };
     } else {
       mod = host.klasika;
       const local = {

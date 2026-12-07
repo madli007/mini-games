@@ -2,11 +2,15 @@
 //   supabase/games/herodle-heroes.sql      — upsert atributov v public.herodle_heroes (poženi za herodle.sql)
 //   tests/fixtures/herodle-compare.json    — ~200 parov 1. faze (ROSTER_V1) + pari novih likov + pari Samo MCU (mcu: true)
 //   supabase/games/herodle-hints.sql       — upsert namigov (Emoji/Kostum/Dosje) iz hints.js v public.herodle_hints
-//                                            (2. faza; poženi PO herodle-heroes.sql)
+//                                            (2. faza; poženi PO herodle-heroes.sql) + Opis/Silhueta (prompt 67)
+//   tests/fixtures/herodle-stages.json     — vidni namigi Opisa/Silhuete po stopnjah (visibleHints) za vzorec likov;
+//   supabase/games/herodle-stages-check.sql  isto preveri v bazi (private.herodle_hints_for) — vrne 0 vrstic, če se ujema
 // Uporaba: node tools/herodle-sql.mjs   (vsakič, ko dodaš ali spremeniš like)
 // Test »herodle: SQL in fikstura sta sveža« preveri, da se datoteki ujemata s podatki.
 import { HEROES } from '../games/herodle/heroes.js';
-import { compare, cmpOpts, attrKey, colorName } from '../games/herodle/logic.js';
+import { compare, cmpOpts, attrKey, colorName, opisPool, silhouettePool, silShape, visibleHints, hintEntry } from '../games/herodle/logic.js';
+import { DESCRIPTIONS } from '../games/herodle/descriptions.js';
+import { SIL } from '../games/herodle/silhouettes.js';
 import { ROSTER_V1 } from '../games/herodle/roster.js';
 import { HINTS } from '../games/herodle/hints.js';
 import { rng } from '../shared/util.js';
@@ -36,20 +40,27 @@ select private.herodle_fill(private.herodle_today(), 400);
 }
 
 /** SQL namigov (dominant = colorName(palette[0]), izračunano tu, ne ročno). */
-export function hintsSql(heroes = HEROES, hints = HINTS) {
+export function hintsSql(heroes = HEROES, hints = HINTS, descriptions = DESCRIPTIONS, sil = SIL) {
+  const op = new Set(opisPool(heroes, descriptions)), sp = new Set(silhouettePool(heroes, sil));
   const rows = heroes.map(h => {
     const x = hints[h.id];
-    return `  (${q(h.id)}, ${arr(x.emoji)}, ${arr(x.palette)}, ${x.symbol == null ? 'null' : q(x.symbol)}, ${q(colorName(x.palette[0]))}, ${arr(x.dossier)})`;
+    const d = descriptions[h.id], si = sil[h.id];
+    return `  (${q(h.id)}, ${arr(x.emoji)}, ${arr(x.palette)}, ${x.symbol == null ? 'null' : q(x.symbol)}, ${q(colorName(x.palette[0]))}, ${arr(x.dossier)}, ${d ? arr(d.lines) : 'null'}, ${si ? q(JSON.stringify(silShape(si))) + '::jsonb' : 'null'}, ${op.has(h.id)}, ${sp.has(h.id)})`;
   });
   return `-- =====================================================================
---  HERODLE — namigi za načine Emoji, Kostum, Dosje (GENERIRANO, ne urejaj ročno)
+--  HERODLE — namigi za načine Emoji, Kostum, Dosje, Opis, Silhueta (GENERIRANO, ne urejaj ročno)
 --  Ustvari: node tools/herodle-sql.mjs  ·  Poženi PO herodle.sql in herodle-heroes.sql.
---  ${heroes.length} likov. Tabela ni berljiva za anon/authenticated (namige vrača herodle_check/herodle_hint).
+--  ${heroes.length} likov · Opis: ${op.size} v bazenu · Silhueta: ${sp.size} v bazenu.
+--  Tabela ni berljiva za anon/authenticated (namige vrača herodle_check/herodle_hint).
 -- =====================================================================
-insert into public.herodle_hints (hero_id, emoji, palette, symbol, dominant, dossier) values
+insert into public.herodle_hints (hero_id, emoji, palette, symbol, dominant, dossier, opis, sil, opis_pool, sil_pool) values
 ${rows.join(',\n')}
 on conflict (hero_id) do update set emoji = excluded.emoji, palette = excluded.palette, symbol = excluded.symbol,
-  dominant = excluded.dominant, dossier = excluded.dossier;
+  dominant = excluded.dominant, dossier = excluded.dossier, opis = excluded.opis, sil = excluded.sil,
+  opis_pool = excluded.opis_pool, sil_pool = excluded.sil_pool;
+-- prompt 67: prihodnji dnevi Opisa/Silhuete se lahko napolnijo šele, ko so znani bazeni (zgoraj)
+delete from public.herodle_daily where mode in ('opis', 'silhueta') and date > private.herodle_today();
+select private.herodle_fill(private.herodle_today(), 400);
 `;
 }
 
@@ -163,6 +174,32 @@ export function fixtureJson(heroes = HEROES) {
   return `{"note": ${note},\n"pairs": [\n${pairs.map(p => JSON.stringify(p)).join(',\n')}\n]}\n`;
 }
 
+/** Fikstura stopenj (prompt 67): visibleHints za Opis in Silhueto, w = 0 … 8, vzorec ~24 likov. */
+export function stagesJson(heroes = HEROES) {
+  const byId = new Map(heroes.map(h => [h.id, h]));
+  const ids = heroes.filter((h, i) => i % 11 === 0 || !h.teams.length).slice(0, 24).map(h => h.id);
+  const cases = [];
+  for (const id of ids) for (const mode of ['opis', 'silhueta']) for (let w = 0; w <= 8; w++) {
+    const entry = hintEntry(mode, id, { HINTS, DESCRIPTIONS, SIL });
+    cases.push({ mode, hero: id, wrong: w, hints: visibleHints(mode, entry, w, byId.get(id)) });
+  }
+  const note = JSON.stringify('GENERIRANO z node tools/herodle-sql.mjs — visibleHints iz games/herodle/logic.js (= private.herodle_hints_for)');
+  return `{"note": ${note},\n"cases": [\n${cases.map(c => JSON.stringify(c)).join(',\n')}\n]}\n`;
+}
+
+/** SQL, ki vrne vrstice, kjer se private.herodle_hints_for razlikuje od fiksture (0 vrstic = ujemanje). */
+export function stagesCheckSql(heroes = HEROES) {
+  const { cases } = JSON.parse(stagesJson(heroes));
+  return `-- GENERIRANO z node tools/herodle-sql.mjs — preverba JS = SQL za stopnje Opisa in Silhuete (prompt 67).
+-- Poženi PO herodle-hints.sql. Pričakovano: 0 vrstic.
+select c.mode, c.hero, c.wrong, private.herodle_hints_for(c.mode, c.hero, c.wrong) as got, c.want
+from (values
+${cases.map(c => `  (${q(c.mode)}, ${q(c.hero)}, ${c.wrong}, ${q(JSON.stringify(c.hints))}::jsonb)`).join(',\n')}
+) as c(mode, hero, wrong, want)
+where private.herodle_hints_for(c.mode, c.hero, c.wrong) is distinct from c.want;
+`;
+}
+
 if (typeof process !== 'undefined' && /herodle-sql\.mjs$/.test(process.argv?.[1] || '')) {
   const { writeFile, mkdir } = await import('node:fs/promises');
   const root = new URL('../', import.meta.url);
@@ -170,5 +207,7 @@ if (typeof process !== 'undefined' && /herodle-sql\.mjs$/.test(process.argv?.[1]
   await mkdir(new URL('tests/fixtures/', root), { recursive: true });
   await writeFile(new URL('tests/fixtures/herodle-compare.json', root), fixtureJson());
   await writeFile(new URL('supabase/games/herodle-hints.sql', root), hintsSql());
+  await writeFile(new URL('tests/fixtures/herodle-stages.json', root), stagesJson());
+  await writeFile(new URL('supabase/games/herodle-stages-check.sql', root), stagesCheckSql());
   console.log(`herodle-heroes.sql: ${HEROES.length} likov · herodle-compare.json: ${JSON.parse(fixtureJson()).pairs.length} parov · herodle-hints.sql: ${Object.keys(HINTS).length} likov`);
 }

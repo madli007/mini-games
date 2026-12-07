@@ -338,6 +338,7 @@ function mixedCycle(ids, mcuIds, dcIds, cycle) {
 
 /** V1: lik dneva iz zamrznjenega seznama (enako kot pred promptom 41). */
 function v1HeroId(mode, date) {
+  if (NEW_MODE_IDS.includes(mode)) throw new Error('date_too_early');
   const idx = daysBetween(ORIGIN, date);
   if (idx < 0) throw new Error('date_too_early');
   if (HINT_MODE_IDS.includes(mode)) {
@@ -377,7 +378,9 @@ function hintCycle(mode, ids, cycle) {
 }
 
 /** Vrstni red polnjenja načinov za en dan (ISTI kot v private.herodle_fill — ne spreminjaj). */
-export const FILL_ORDER = ['klasika-mcu', 'klasika-dc', 'klasika', 'emoji', 'kostum', 'dosje'];
+export const FILL_ORDER = ['klasika-mcu', 'klasika-dc', 'klasika', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta'];
+/** Načini razporeda V2 (prompt 41) — nova načina prompta 67 se izberejo ZA njimi (V3), zato se ti ne spremenijo. */
+export const FILL_ORDER_V2 = FILL_ORDER.slice(0, 6);
 /**
  * Okno brez ponovitev v V2: min(n − 1, 120, ⌊0,7 · n⌋) dni za bazen z n liki (enako v SQL).
  * ⌊0,7 · n⌋ pusti dovolj izbire, da težavnost tedna velja skoraj vsak dan tudi v Samo DC.
@@ -391,14 +394,14 @@ const v2Memo = new WeakMap();
 function v2State(heroes) {
   let st = v2Memo.get(heroes);
   if (st) return st;
-  const pools = Object.fromEntries(FILL_ORDER.map(m => [m, poolHeroes(m, heroes).map(h => h.id).sort()]));
+  const pools = Object.fromEntries(FILL_ORDER_V2.map(m => [m, poolHeroes(m, heroes).map(h => h.id).sort()]));
   const fame = new Map(heroes.map(h => [h.id, h.fame]));
-  const last = Object.fromEntries(FILL_ORDER.map(m => [m, new Map()]));   // način → id → indeks dneva
+  const last = Object.fromEntries(FILL_ORDER_V2.map(m => [m, new Map()]));   // način → id → indeks dneva
   // zgodovina: zadnji dnevi V1 (da se lik od včeraj ne ponovi takoj)
   for (let i = -(FILL_WINDOW + 1); i < 0; i++) {
     const d = addDays(ROSTER_V2_FROM, i);
     if (d < ORIGIN) continue;
-    for (const m of FILL_ORDER) last[m].set(v1HeroId(m, d), i);
+    for (const m of FILL_ORDER_V2) last[m].set(v1HeroId(m, d), i);
   }
   st = { pools, fame, last, days: [] };
   v2Memo.set(heroes, st);
@@ -443,7 +446,7 @@ function v2HeroId(mode, date, heroes) {
     const i = st.days.length;
     const d = addDays(ROSTER_V2_FROM, i);
     const day = {};
-    for (const m of FILL_ORDER) {
+    for (const m of FILL_ORDER_V2) {
       const id = v2Pick(st, m, i, d, Object.values(day));
       day[m] = id;
       st.last[m].set(id, i);
@@ -458,10 +461,45 @@ function v2HeroId(mode, date, heroes) {
  * Pred ROSTER_V2_FROM iz zamrznjenega ROSTER_V1 (heroes se ne uporabi), od tam naprej iz heroes.
  * @returns {string} id lika
  */
-export function offlineHeroId(mode, date, heroes) {
+export function offlineHeroId(mode, date, heroes, pools = null) {
   if (!ALL_MODE_IDS.includes(mode)) throw new Error('invalid_mode');
+  if (NEW_MODE_IDS.includes(mode)) return v3HeroId(mode, date, heroes, pools);
   if (date < ROSTER_V2_FROM) return v1HeroId(mode, date);
   return v2HeroId(mode, date, heroes);
+}
+
+/* ---- V3 (prompt 67): Opis in Silhueta — od MODES_V3_FROM, izbrana ZA vsemi načini V2 istega dne ---- */
+const v3Memo = new WeakMap();
+/**
+ * Lik dneva za Opis / Silhueto (offline). pools = { opis: [id…], silhueta: [id…] } (logic.opisPool / silhouettePool,
+ * podatki se naložijo dinamično). Ista pravila kot V2 in private.herodle_fill: okno, isti dan brez ponovitve, težavnost tedna.
+ */
+function v3HeroId(mode, date, heroes, pools) {
+  if (date < MODES_V3_FROM) throw new Error('date_too_early');
+  if (!pools?.[mode]?.length) throw new Error('no_pool');
+  const key = NEW_MODE_IDS.map(m => pools[m].length + ':' + pools[m][0]).join('|');
+  let byKey = v3Memo.get(heroes);
+  if (!byKey) { byKey = new Map(); v3Memo.set(heroes, byKey); }
+  let st = byKey.get(key);
+  if (!st) {
+    st = { pools: Object.fromEntries(NEW_MODE_IDS.map(m => [m, pools[m].slice().sort()])), fame: new Map(heroes.map(h => [h.id, h.fame])),
+      last: Object.fromEntries(NEW_MODE_IDS.map(m => [m, new Map()])), days: [] };
+    byKey.set(key, st);
+  }
+  const idx = daysBetween(MODES_V3_FROM, date);
+  while (st.days.length <= idx) {
+    const i = st.days.length;
+    const d = addDays(MODES_V3_FROM, i);
+    const before = FILL_ORDER_V2.map(m => v2HeroId(m, d, heroes));
+    const day = {};
+    for (const m of NEW_MODE_IDS) {
+      const id = v2Pick(st, m, i, d, [...before, ...Object.values(day)]);
+      day[m] = id;
+      st.last[m].set(id, i);
+    }
+    st.days.push(day);
+  }
+  return st.days[idx][mode];
 }
 
 /** Liki, veljavni za dan (pred V2 samo zamrznjeni id-ji V1 — bonus preteklih dni ostane enak). */
@@ -817,8 +855,21 @@ export const HINT_MODES = [
   { id: 'emoji', label: 'Emoji', icon: '😶‍🌫️' },
   { id: 'kostum', label: 'Kostum', icon: '🎨' },
   { id: 'dosje', label: 'Dosje', icon: '🗂️' },
+  // prompt 67 (lik dneva od MODES_V3_FROM)
+  { id: 'opis', label: 'Opis', icon: '💬' },
+  { id: 'silhueta', label: 'Silhueta', icon: '👤' },
 ];
 export const HINT_MODE_IDS = HINT_MODES.map(m => m.id);
+/** Načina prompta 67 — dnevna uganka šele od MODES_V3_FROM (tudi v arhivu ju za prejšnje dni ni). */
+export const NEW_MODE_IDS = ['opis', 'silhueta'];
+export const MODES_V3_FROM = '2026-12-08';
+export const isNewMode = m => NEW_MODE_IDS.includes(m);
+/** Ali ima način na ta dan dnevno uganko (nova načina šele od MODES_V3_FROM). */
+export const modeOnDate = (m, date) => !isNewMode(m) || date >= MODES_V3_FROM;
+/** Načini popolnega dne (prompt 14 — se ne spremenijo). */
+export const PERFECT_HINT_IDS = ['emoji', 'kostum', 'dosje'];
+/** Načini z likom dneva pred promptom 67 (razpored V1/V2, testi stare fiksture). */
+export const LEGACY_MODE_IDS = ['klasika', 'klasika-mcu', 'klasika-dc', ...PERFECT_HINT_IDS];
 /** Vsi dnevni id-ji (seed lestvice, statistika, SQL `check (mode in …)`). */
 export const ALL_MODE_IDS = [...POOL_IDS, ...HINT_MODE_IDS];
 /** Vsi dnevni načini, tudi Skupine (prompt 43; nima lika dneva, zato NI v ALL_MODE_IDS — ta ostane za razpored likov). */
@@ -930,6 +981,8 @@ export function hintStage(mode, wrong) {
   if (mode === 'emoji') return { emoji: Math.min(EMOJI_COUNT, 1 + w) };
   if (mode === 'kostum') return { palette: true, team: w >= KOSTUM_TEAM_AT, symbol: w >= KOSTUM_SYMBOL_AT };
   if (mode === 'dosje') return { dossier: Math.min(DOSSIER_COUNT, 1 + w) };
+  if (mode === 'opis') return { opis: Math.min(OPIS_COUNT, 1 + w) };
+  if (mode === 'silhueta') return { sil: silStage(w) };
   throw new Error('invalid_mode');
 }
 
@@ -944,6 +997,8 @@ export function visibleHints(mode, entry, wrong, hero) {
   const st = hintStage(mode, wrong);
   if (mode === 'emoji') return { emoji: entry.emoji.slice(0, st.emoji) };
   if (mode === 'dosje') return { dossier: entry.dossier.slice(0, st.dossier) };
+  if (mode === 'opis') return { opis: entry.lines.slice(0, st.opis) };
+  if (mode === 'silhueta') return { sil: silVisible(entry, st.sil, hero) };
   const out = { palette: entry.palette.slice() };
   if (st.team) out.team = hero.teams[0] || 'Brez ekipe';
   if (st.symbol) out.symbol = entry.symbol ? { kind: 'symbol', text: entry.symbol } : { kind: 'universe', text: hero.universe };
@@ -952,6 +1007,10 @@ export function visibleHints(mode, entry, wrong, hero) {
 
 /** Ali je Dosje izgubljen (vsi namigi porabljeni). */
 export const dossierLost = wrong => wrong >= DOSSIER_COUNT;
+/** Največ napačnih poskusov (Dosje 6, Opis 5); null = neomejeno (»Predam se«). */
+export const hintLimit = mode => (mode === 'dosje' ? DOSSIER_COUNT : mode === 'opis' ? OPIS_COUNT : null);
+/** Ali je uganka načina z omejitvijo izgubljena. */
+export const hintLost = (mode, wrong) => hintLimit(mode) != null && wrong >= hintLimit(mode);
 
 /**
  * En poskus v načinu z namigi (čista logika; offline adapter in arhiv).
@@ -962,10 +1021,10 @@ export const dossierLost = wrong => wrong >= DOSSIER_COUNT;
 export function stepGuess(mode, prog, guessId, targetId) {
   const wrong = prog?.wrong | 0;
   if (prog?.solved) return { solved: true, wrong, lost: false };
-  if (mode === 'dosje' && dossierLost(wrong)) throw Object.assign(new Error('Dosje je že zaprt.'), { code: 'finished' });
+  if (hintLost(mode, wrong)) throw Object.assign(new Error(mode === 'opis' ? 'Opis je že zaprt.' : 'Dosje je že zaprt.'), { code: 'finished' });
   if (guessId === targetId) return { solved: true, wrong, lost: false };
   const w = wrong + 1;
-  return { solved: false, wrong: w, lost: mode === 'dosje' && dossierLost(w) };
+  return { solved: false, wrong: w, lost: hintLost(mode, w) };
 }
 
 /* ---------------------------------------------------------------- deljenje */
@@ -978,7 +1037,27 @@ export function stepGuess(mode, prog, guessId, targetId) {
  * @param {{date:string, mode:string, attempts:number, solved:boolean, gaveUp?:boolean, lost?:boolean, archive?:boolean}} g
  */
 export function hintShareText(g) {
-  return `Herodle #${puzzleNumber(g.date)}${chiliTag(g.date)}${g.archive ? ' (arhiv)' : ''} · ${hintShareLine(g)}`;
+  const row = hintShareRow(g);
+  return `Herodle #${puzzleNumber(g.date)}${chiliTag(g.date)}${g.archive ? ' (arhiv)' : ''} · ${hintShareLine(g)}${row ? '\n' + row : ''}`;
+}
+
+/**
+ * Vrstica kvadratkov (prompt 67, le Opis in Silhueta; ostali načini '').
+ *   Opis: ⬛ za vsak napačen poskus, 🟩 rešeno.
+ *   Silhueta: za vsak poskus stopnja, ki jo je igralec takrat videl (⬛ obris, 🎨 barve, 🔣 simbol, 🌌 univerzum), 🟩 rešeno.
+ */
+export function hintShareRow({ mode, attempts, solved, gaveUp = false }) {
+  const n = attempts | 0;
+  const done = solved && !gaveUp;
+  const wrong = done ? n - 1 : n;
+  if (mode === 'opis') return '⬛'.repeat(Math.min(OPIS_COUNT, wrong)) + (done ? '🟩' : '');
+  if (mode === 'silhueta') {
+    let cells = Array.from({ length: wrong }, (_, i) => SIL_SHARE[silStage(i)]);
+    if (done) cells.push('🟩');
+    if (cells.length > 10) cells = [...cells.slice(0, 3), '…', ...cells.slice(-4)];
+    return cells.join('');
+  }
+  return '';
 }
 
 /** Ena vrstica rezultata (brez glave). attempts = vsi poskusi (napačni + pravilni). */
@@ -999,6 +1078,8 @@ export function hintShareLine({ mode, attempts, solved, gaveUp = false }) {
     const sq = '🟥'.repeat(Math.min(DOSSIER_COUNT, wrong)) + (done ? '🟩' : '');
     return `🗂️ Dosje ${done ? n : 'X'}/${DOSSIER_COUNT}${sq ? ' ' + sq : ''}`;
   }
+  if (mode === 'opis') return `💬 Opis ${done ? n : 'X'}/${OPIS_COUNT}`;
+  if (mode === 'silhueta') return `👤 Silhueta ${done ? n : 'X'}`;
   throw new Error('invalid_mode');
 }
 
@@ -1010,7 +1091,7 @@ export const PERFECT_LINE = '🏆 Popolni dan';
  */
 export function isPerfectDay(byMode) {
   const ok = m => !!byMode[m]?.solved && !byMode[m]?.gaveUp;
-  return POOL_IDS.some(ok) && HINT_MODE_IDS.every(ok);
+  return POOL_IDS.some(ok) && PERFECT_HINT_IDS.every(ok);
 }
 
 /**
@@ -1021,8 +1102,14 @@ export function isPerfectDay(byMode) {
 export function shareAllText({ date, classic = [], hint = [], perfect = false }) {
   const lines = [];
   for (const c of classic) lines.push(shareText({ ...c, date }));
-  if (hint.length) {
-    const line = hint.map(hintShareLine).join(' · ');
+  const old = hint.filter(h => !isNewMode(h.mode));
+  if (old.length) {
+    const line = old.map(hintShareLine).join(' · ');
+    lines.push(lines.length ? line : `Herodle #${puzzleNumber(date)}${chiliTag(date)} · ${line}`);
+  }
+  // prompt 67: Opis in Silhueta vsak v svoji vrstici s kvadratki
+  for (const h of hint.filter(x => isNewMode(x.mode))) {
+    const line = `${hintShareLine(h)} ${hintShareRow(h)}`.trim();
     lines.push(lines.length ? line : `Herodle #${puzzleNumber(date)}${chiliTag(date)} · ${line}`);
   }
   if (!lines.length) return '';
@@ -1064,16 +1151,147 @@ export const HINT_COMMENTS = {
   wrong: ['Ne ta. Nov namig je na mizi.', 'Mimo! Poglej še enkrat.', 'Hladno … a sled se kaže.', 'Ne, ne in ne. Naslednji namig!'],
   last: ['Samo še en poskus. Brez pritiska …', 'Zadnji namig. Zdaj ali nikoli.'],
   lost: ['Dosje je zaprt. Lik je pobegnil.', 'Tokrat je bil hitrejši od tebe.'],
+  lostOpis: ['Zgodba je končana, lik pa je ostal neimenovan.', 'Pet stavkov, nič imena. Jutri bo bolje.'],
 };
 
 /** Kategorija komentarja za način z namigi. */
 export function hintCommentKind(mode, wrong, solved, lost = false) {
   if (solved) return wrong === 0 ? 'first' : 'solved';
-  if (lost) return 'lost';
-  if (mode === 'dosje' && wrong === DOSSIER_COUNT - 1) return 'last';
+  if (lost) return mode === 'opis' ? 'lostOpis' : 'lost';
+  if (hintLimit(mode) != null && wrong === hintLimit(mode) - 1) return 'last';
   return 'wrong';
 }
 export function hintComment(mode, wrong, solved, lost = false, rand = Math.random) {
   const list = HINT_COMMENTS[hintCommentKind(mode, wrong, solved, lost)];
   return list[Math.floor(rand() * list.length) % list.length];
 }
+
+/* ==================================================================== */
+/*  PROMPT 67 — načina Opis 💬 in Silhueta 👤                            */
+/* ==================================================================== */
+
+export const OPIS_COUNT = 5;
+/** Največja dolžina stavka opisa. */
+export const OPIS_MAX = 90;
+
+/**
+ * Napake v opisu lika (prazno = v redu): 5 stavkov ≤ 90 znakov, brez imena / aliasa / alter ega,
+ * imena ekipe ali kraja (home), brez letnic (≥ 1900) in narekovajev, ni podoben stavku dosjeja (Jaccard > 0,5).
+ * @param {any} x vnos iz descriptions.js
+ * @param {any} hero lik iz heroes.js
+ * @param {any} [hints] vnos iz hints.js (za primerjavo z dosjejem)
+ */
+export function validateDescription(x, hero, hints = null) {
+  const err = [];
+  if (!x || !Array.isArray(x.lines)) return ['manjka opis'];
+  if (x.lines.length !== OPIS_COUNT) err.push(`${x.lines.length} stavkov`);
+  if (!Array.isArray(x.unsure) || x.unsure.some(i => !Number.isInteger(i) || i < 0 || i >= OPIS_COUNT)) err.push('unsure');
+  for (const [i, l] of x.lines.entries()) {
+    const k = `stavek ${i + 1}`;
+    if (typeof l !== 'string' || l.length < 8 || l.length > OPIS_MAX) { err.push(`${k}: dolžina ${l?.length}`); continue; }
+    const n = leaksName(l, hero);
+    if (n) err.push(`${k} vsebuje »${n}«`);
+    for (const p of [...hero.teams, hero.home]) if (p && leaksName(l, { name: p, aliases: [], alterEgo: null })) err.push(`${k} vsebuje »${p}«`);
+    if (/\b(19|20)\d\d\b/.test(l)) err.push(`${k}: letnica`);
+    if (/["„“”»«]/.test(l)) err.push(`${k}: narekovaji`);
+    if (/[^\u0000-\u024f\u2010-\u2026]/.test(l)) err.push(`${k}: nenavaden znak`);
+    for (const d of hints?.dossier || []) if (jaccard(l, d) > 0.5) err.push(`${k} je preveč podoben dosjeju: »${d}«`);
+  }
+  if (new Set(x.lines).size !== x.lines.length) err.push('ponovljen stavek');
+  return err;
+}
+
+/** Jaccardova podobnost besed (brez šumnikov in ločil). */
+export function jaccard(a, b) {
+  const A = new Set(toks(a)), B = new Set(toks(b));
+  if (!A.size && !B.size) return 0;
+  let n = 0;
+  for (const w of A) if (B.has(w)) n++;
+  return n / (A.size + B.size - n);
+}
+
+/** Bazen Opisa: Mešano brez likov z dvomljivim stavkom 4 ali 5 (indeks 3 ali 4). */
+export function opisPool(heroes, descriptions) {
+  return heroes.filter(h => {
+    const x = descriptions[h.id];
+    return x && x.lines?.length === OPIS_COUNT && !x.unsure.some(i => i >= 3);
+  }).map(h => h.id);
+}
+
+/* ---------------------------------------------------------------- silhueta */
+
+/** Dovoljene vrednosti silhuete (izris: silhouette-svg.js). */
+export const SIL_VALUES = {
+  build: ['slim', 'normal', 'bulky', 'giant', 'small'],
+  head: ['bare', 'mask', 'cowl-ears', 'horns', 'horn', 'helmet', 'helmet-fin', 'hood', 'crown', 'bucket', 'bowl', 'top-hat', 'hat', 'witch-hat', 'bird-skull'],
+  cape: ['none', 'short', 'long', 'tattered'],
+  wings: ['none', 'feathered', 'bat', 'mech', 'insect', 'flame'],
+  tail: ['none', 'thin', 'thick'],
+  prop: ['none', 'shield', 'hammer', 'bow', 'sword', 'dual-swords', 'claws', 'staff', 'gun', 'whip', 'trident', 'lasso', 'spear', 'axe',
+    'club', 'knives', 'cane', 'bomb', 'umbrella', 'chain', 'board', 'boomerang'],
+  hair: ['none', 'short', 'long', 'wild', 'flame', 'pigtails'],
+  extras: ['antennae', 'glowing-eyes', 'jetpack', 'cloak-collar', 'belt-pouches', 'tentacles', 'chest-light', 'goggles', 'visor', 'beard',
+    'pointy-ears', 'spikes', 'mech-arm', 'tiara', 'eyepatch', 'glasses', 'trench-coat', 'bracelets', 'quiver', 'big-eyes', 'energy-hands',
+    'sparks', 'flames', 'rocks', 'branches', 'robe', 'skirt', 'scarf', 'wheelchair', 'stretch-arm', 'skull-face', 'skull-chest', 'markings',
+    'tongue', 'big-head', 'monocle', 'cables', 'half-face', 'scope', 'fins', 'streak', 'beak', 'sand', 'glider', 'drips', 'robot', 'gauntlet',
+    'forehead-gem', 'ankle-wings', 'bubble', 'screen-face', 'tuning-fork', 'glitch', 'shoulder-cannon', 'cards', 'big-grin', 'metal-face'],
+};
+export const SIL_KEYS = ['build', 'head', 'cape', 'wings', 'tail', 'prop', 'hair'];
+export const SIL_MAX_EXTRAS = 3;
+/** Največ toliko likov sme imeti isti podpis, da je lik v bazenu (edinstven ali deljen z največ 2 drugima). */
+export const SIL_SHARE_MAX = 3;
+/** Stopnje po napačnih poskusih: 0 obris · 1 barve (w ≥ 2) · 2 simbol (w ≥ 4) · 3 univerzum in ekipa (w ≥ 6). */
+export const SIL_STAGE_AT = [0, 2, 4, 6];
+export const SIL_SHARE = ['⬛', '🎨', '🔣', '🌌'];
+export const silStage = wrong => { const w = Math.max(0, wrong | 0); return w >= 6 ? 3 : w >= 4 ? 2 : w >= 2 ? 1 : 0; };
+/** Stopnja na kartici »Dosje razkrit« (vse za izris: barve + simbol). */
+export const SIL_CARD_STAGE = 2;
+
+/** Napake v vnosu silhuete (prazno = v redu). */
+export function validateSilhouette(x) {
+  const err = [];
+  if (!x) return ['manjka silhueta'];
+  for (const k of SIL_KEYS) if (!SIL_VALUES[k].includes(x[k])) err.push(`${k} ${x[k]}`);
+  if (!Array.isArray(x.extras) || x.extras.length > SIL_MAX_EXTRAS || x.extras.some(e => !SIL_VALUES.extras.includes(e))) err.push('extras ' + x.extras);
+  else if (new Set(x.extras).size !== x.extras.length) err.push('extras se ponavljajo');
+  if (!Array.isArray(x.unsure) || x.unsure.some(u => ![...SIL_KEYS, 'extras'].includes(u))) err.push('unsure');
+  return err;
+}
+
+/** Podpis oblike (vse vrednosti brez barv) — enak podpis = enaka silhueta. */
+export const silSignature = x => [...SIL_KEYS.map(k => x[k]), [...x.extras].sort().join('+')].join('|');
+
+/**
+ * Bazen Silhuete: liki brez dvomljivih polj, katerih podpis ima največ SIL_SHARE_MAX likov.
+ * @returns {string[]} id-ji
+ */
+export function silhouettePool(heroes, sil) {
+  const count = new Map();
+  for (const h of heroes) if (sil[h.id]) { const k = silSignature(sil[h.id]); count.set(k, (count.get(k) || 0) + 1); }
+  return heroes.filter(h => sil[h.id] && !sil[h.id].unsure.length && count.get(silSignature(sil[h.id])) <= SIL_SHARE_MAX).map(h => h.id);
+}
+
+/** Samo oblika (brez unsure) — to strežnik vrne na stopnji 0. */
+export const silShape = x => ({ ...Object.fromEntries(SIL_KEYS.map(k => [k, x[k]])), extras: x.extras.slice() });
+
+/**
+ * Sestavljen opis silhuete za stopnjo (ISTO kot private.herodle_hints_for v SQL).
+ * @param {{build:string, …, palette:string[], symbol:string|null}} entry SIL[id] + palette in symbol iz hints.js
+ */
+export function silVisible(entry, stage, hero) {
+  const out = { stage, shape: silShape(entry) };
+  if (stage >= 1) out.palette = entry.palette.slice();
+  if (stage >= 2) out.symbol = entry.symbol ?? null;
+  if (stage >= 3) { out.universe = hero.universe; out.team = hero.teams[0] || 'Brez ekipe'; }
+  return out;
+}
+
+/** Vnos za način (offline / arhiv / vadba): Opis → DESCRIPTIONS[id], Silhueta → SIL[id] + paleta in simbol. */
+export function hintEntry(mode, id, { HINTS, DESCRIPTIONS = null, SIL = null }) {
+  if (mode === 'opis') return DESCRIPTIONS[id];
+  if (mode === 'silhueta') return { ...SIL[id], palette: HINTS[id].palette, symbol: HINTS[id].symbol };
+  return HINTS[id];
+}
+
+/** Rešeno v največ 3 poskusih (dosežek oba-pogleda). */
+export const OBA_POGLEDA_MAX = 3;

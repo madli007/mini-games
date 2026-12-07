@@ -429,7 +429,7 @@ body.hd-body {
 .hd-archbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: #13233d; border: 2px solid var(--mg-cyan, #4de1ff); font-weight: 600; }
 .hd-archbar span { flex: 1 1 200px; }
 .hd-arch { display: grid; gap: 4px; overflow-x: auto; }
-.hd-arch__row { display: grid; grid-template-columns: minmax(58px, 1.1fr) repeat(6, minmax(30px, 1fr)); gap: 4px; align-items: center; }
+.hd-arch__row { display: grid; grid-template-columns: minmax(58px, 1.1fr) repeat(var(--n, 7), minmax(26px, 1fr)); gap: 4px; align-items: center; }
 .hd-arch__row--head span { text-align: center; font-size: 12px; color: var(--mg-dim); display: flex; flex-direction: column; align-items: center; }
 .hd-arch__row--head span:first-child { text-align: left; align-items: flex-start; }
 .hd-arch__row--head i { font-style: normal; font-size: 16px; }
@@ -614,4 +614,68 @@ body.hd-body {
 @media (prefers-reduced-motion: reduce) {
   .hd-gr__grid.shake, .hd-gr__row.new { animation: none; }
   .hd-gtile, .hd-gtile.on { transition: none; transform: none; }
+}
+
+/* =====================================================================
+   Prompt 67 — skupine zavihkov, Opis 💬, Silhueta 👤
+   ===================================================================== */
+.hd-tabs { align-items: flex-end; gap: 6px 14px; }
+.hd-tgroup { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hd-tgroup__h { font: 700 10px/1 var(--mg-font); letter-spacing: .12em; text-transform: uppercase; color: var(--mg-dim); padding-left: 3px; }
+.hd-tgroup__row { display: flex; flex-wrap: wrap; gap: 8px 6px; }
+.hd-tab__i { display: inline-block; white-space: nowrap; }
+.hd-tab .ok { margin-left: 3px; }
+@media (max-width: 380px) {
+  .hd-tabs { gap: 6px 10px; }
+  .hd-tgroup__row { gap: 6px 4px; }
+  .hd-tab { font-size: 20px; padding: 6px 8px 4px; border-width: 2px; box-shadow: 2px 2px 0 var(--hd-ink); }
+  .hd-tab .ok { font-size: 12px; margin-left: 1px; }
+}
+
+/* Opis: 5 stavkov kot oblački */
+.hd-opis { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: none; }
+.hd-opis li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px 14px 14px 4px;
+  border: 3px solid var(--hd-ink); background: var(--hd-paper); box-shadow: 3px 3px 0 var(--hd-ink); }
+.hd-opis .no { flex: 0 0 auto; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%;
+  font: 400 17px/1 var(--hd-title); background: var(--hd-paper-2); border: 2px solid var(--hd-ink); color: #fff; }
+.hd-opis .tx { margin: 3px 0 0; font-weight: 600; line-height: 1.35; min-width: 0; overflow-wrap: anywhere; }
+.hd-opis li.on { background: var(--hd-paper-2); border-color: var(--mg-yellow); }
+.hd-opis li.on .no { background: var(--mg-yellow); color: #1b1300; }
+.hd-opis li.late { opacity: .8; border-style: dashed; }
+.hd-opis li.late .tx { color: var(--mg-dim); }
+.hd-opis li.off { background: repeating-linear-gradient(45deg, var(--hd-paper), var(--hd-paper) 8px, #1a1235 8px, #1a1235 16px); }
+.hd-opis li.off .no { color: #8a7fb0; }
+.hd-opis li.off .tx { display: flex; gap: 10px; align-items: center; color: #8a7fb0; }
+.hd-opis .dots { display: inline-flex; gap: 4px; }
+.hd-opis .dots i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .6; }
+.hd-opis li.say { animation: hd-say .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes hd-say { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* Silhueta */
+.hd-sil { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 14px; align-items: center; }
+.hd-sil__stage { aspect-ratio: 2 / 3; border-radius: 16px; border: 3px solid var(--hd-ink); box-shadow: 4px 4px 0 var(--hd-ink);
+  background: radial-gradient(circle at 50% 35%, #fff8e8, #e9dcc0 70%); overflow: hidden; display: grid; place-items: center; }
+.hd-sil__stage--0 { background: radial-gradient(circle at 50% 35%, #fffaf0, #ded3bb 72%); }
+.hd-silsvg { width: 100%; height: 100%; display: block; }
+.hd-sil.fresh .hd-silsvg { animation: hd-say .5s ease-out both; }
+.hd-sil__clues { margin: 0; }
+.hd-sil__clues li.pop { animation: hd-say .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.hd-sil__clues li.off { color: #8a7fb0; }
+@media (max-width: 520px) {
+  .hd-sil { grid-template-columns: 1fr; }
+  .hd-sil__stage { width: min(200px, 62vw); margin: 0 auto; }
+}
+.hd-card__sil { margin: 12px auto 4px; width: 120px; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, .35); background: radial-gradient(circle at 50% 35%, #fff8e8, #e9dcc0 70%); }
+.hd-card__nosil { margin: 10px 0 0; color: var(--mg-dim); font-size: 13px; }
+.hd-arch__c.na { background: transparent; border-color: transparent; color: #4a4070; display: grid; place-items: center; }
+@media (prefers-reduced-motion: reduce) { .hd-opis li.say, .hd-sil.fresh .hd-silsvg, .hd-sil__clues li.pop { animation: none !important; } }
+@media (max-width: 940px) and (min-width: 381px) {
+  .hd-tab { font-size: 17px; padding: 7px 9px 5px; letter-spacing: .03em; }
+}
+/* 7 zavihkov + 7 ikon ne gre v eno vrstico: zavihki v svojo vrstico že do 1280 px */
+@media (max-width: 1280px) {
+  .hd-top { flex-wrap: wrap; }
+  .hd-tabs { order: 2; flex-basis: 100%; }
+  .hd-icons { margin-left: auto; }
 }

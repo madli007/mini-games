@@ -43,6 +43,8 @@
     const herodleHeroesSql = await (await fetch('supabase/games/herodle-heroes.sql', { cache: 'no-cache' })).text();
     const herodleHintsSql = await (await fetch('supabase/games/herodle-hints.sql', { cache: 'no-cache' })).text();
     const herodleOfflineV1 = await (await fetch('tests/fixtures/herodle-offline-v1.json', { cache: 'no-cache' })).json();
+    const herodleOfflineV2 = await (await fetch('tests/fixtures/herodle-offline-v2.json', { cache: 'no-cache' })).json();
+    const herodleStages = await (await fetch('tests/fixtures/herodle-stages.json', { cache: 'no-cache' })).json();
     const herodleSql = await (await fetch('supabase/games/herodle.sql', { cache: 'no-cache' })).text();
     const gIdx = await (await fetch('games/gneca/levels/index.json', { cache: 'no-cache' })).json();
     const advent = await (await fetch('shared/advent.json', { cache: 'no-cache' })).json();
@@ -62,7 +64,7 @@
       line.className = s.startsWith('✔') ? 'ok' : s.startsWith('✘') ? 'bad' : '';
       out.appendChild(line);
     };
-    const { fails } = await runAll(log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, planck, koloSql });
+    const { fails } = await runAll(log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, planck, koloSql });
     document.title = (fails ? '✘ ' : '✔ ') + document.title;
   </script>
 </body>

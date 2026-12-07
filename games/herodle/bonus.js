@@ -169,12 +169,23 @@ export async function enrichCards(root) {
   const els = [...root.querySelectorAll('[data-more]:not([data-done])')];
   if (!els.length) return;
   els.forEach(el => el.setAttribute('data-done', '1'));
-  let HINTS;
+  let HINTS, SIL = null, svgFor = null, pool = null, L = null;
   try { ({ HINTS } = await import('./hints.js')); } catch { return; }
+  try {
+    // silhueta na kartici (prompt 67): naloži se šele tu (kartica = po rešitvi/predaji ali v Herodexu)
+    [{ SIL }, { svgFor }, L] = await Promise.all([import('./silhouettes.js'), import('./silhouette-svg.js'), import('./logic.js')]);
+    pool = new Set(L.silhouettePool(Object.keys(SIL).map(id => ({ id })), SIL));
+  } catch (e) { console.warn('[herodle] silhueta kartice', e); }
   for (const el of els) {
     const x = HINTS[el.dataset.more];
     if (!x) continue;
-    el.innerHTML = `<div class="hd-card__pal" role="img" aria-label="Barve kostuma">${x.palette.map((c, i) => `<i style="--c:${c};--f:${i === 0 ? 3 : 1}"></i>`).join('')}</div>
+    const id = el.dataset.more;
+    const sil = SIL?.[id] && svgFor
+      ? (pool.has(id)
+        ? `<figure class="hd-card__sil">${svgFor(SIL[id], x.palette, L.SIL_CARD_STAGE, { symbol: x.symbol, id: 'card-' + id, label: 'Silhueta lika' })}</figure>`
+        : '<p class="hd-card__nosil">👤 brez silhuete — lik ni v izboru načina Silhueta</p>')
+      : '';
+    el.innerHTML = sil + `<div class="hd-card__pal" role="img" aria-label="Barve kostuma">${x.palette.map((c, i) => `<i style="--c:${c};--f:${i === 0 ? 3 : 1}"></i>`).join('')}</div>
       <ul class="hd-card__facts">${x.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>`;
   }
 }

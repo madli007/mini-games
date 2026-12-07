@@ -18,7 +18,7 @@ export const SOURCES = ['dan', 'arhiv', 'vadba', 'dvoboj'];
 export const SOURCE_LABEL = { dan: 'dnevna uganka', arhiv: 'arhiv', vadba: 'vadba', dvoboj: 'dvoboj' };
 
 /** Največ poskusov za 🥇 (Dosje: namigov = poskusov). */
-export const goldLimit = mode => (mode === 'dosje' ? 2 : 3);
+export const goldLimit = mode => (mode === 'dosje' || mode === 'opis' ? 2 : 3);
 
 /** Poskusi v shranjenem stanju dneva (Klasika: vrstice; načini z namigi: napačni + pravilni). */
 export function gameAttempts(mode, g) {
@@ -248,7 +248,7 @@ export const mediumLabel = m => (m ? MEDIUM_LABEL[m] : 'ni v MCU');
 
 /* ------------------------------------------------------------------ vadba */
 
-export const PRACTICE_MODES = ['klasika', 'emoji', 'kostum', 'dosje'];
+export const PRACTICE_MODES = ['klasika', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta'];
 export const PRACTICE_POOLS = ['klasika', 'klasika-mcu', 'klasika-dc'];
 export const PRACTICE_RECENT = 20;
 export const XP_PRACTICE = 3;
@@ -257,11 +257,13 @@ export const XP_PRACTICE_DAY = 30;
 /**
  * Kandidati za uganko v vadbi.
  * @param {object[]} heroes
- * @param {{mode:string, pool?:string, fame?:number, onlyNew?:boolean, coll?:object, recent?:string[]}} o
+ * @param {{mode:string, pool?:string, fame?:number, onlyNew?:boolean, coll?:object, recent?:string[], allow?:Set<string>|null}} o
+ *   allow = dovoljeni id-ji (prompt 67: bazen Opisa / Silhuete)
  * @returns {{list:object[], relaxed:boolean}} relaxed = vsi kandidati so bili med zadnjimi 20 (ponovitev je neizogibna)
  */
-export function practiceCandidates(heroes, { pool = 'klasika', fame = 0, onlyNew = false, coll = {}, recent = [] } = {}) {
+export function practiceCandidates(heroes, { pool = 'klasika', fame = 0, onlyNew = false, coll = {}, recent = [], allow = null } = {}) {
   const base = heroes.filter(h => inPool(PRACTICE_POOLS.includes(pool) ? pool : 'klasika', h)
+    && (!allow || allow.has(h.id))
     && (!+fame || h.fame === +fame)
     && (!onlyNew || !isFound(coll[h.id])));
   const r = new Set((recent || []).slice(-PRACTICE_RECENT));

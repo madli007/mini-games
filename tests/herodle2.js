@@ -99,12 +99,12 @@ export function herodle2Tests(test, { eq, ok }) {
     let clash = 0;
     for (let i = 0; i < 365; i++) {
       const d = HL.addDays('2026-11-22', i);
-      const ids = HL.ALL_MODE_IDS.map(m => HL.offlineHeroId(m, d, HEROES));
+      const ids = HL.LEGACY_MODE_IDS.map(m => HL.offlineHeroId(m, d, HEROES));
       if (new Set(ids).size !== ids.length) clash++;
     }
     eq(clash, 0, 'trki med načini');
     // V1 (do ROSTER_V2_FROM): cikel iz 180 zamrznjenih likov brez ponovitev; V2 preveri tests/herodle3.js
-    for (const mode of HL.HINT_MODE_IDS) {
+    for (const mode of HL.PERFECT_HINT_IDS) {
       const n = ROSTER_V1.klasika.length;
       const idx = HL.daysBetween(HL.OFFLINE_ORIGIN, '2026-11-22');
       const start = HL.addDays(HL.OFFLINE_ORIGIN, idx - (idx % n));

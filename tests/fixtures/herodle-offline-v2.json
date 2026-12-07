@@ -1,0 +1,495 @@
+{
+ "note": "Offline liki dneva PRED promptom 67 (posneto 2026-12-07) — obstoječi načini se ne smejo spremeniti.",
+ "from": "2026-11-22",
+ "to": "2027-01-21",
+ "days": {
+  "2026-11-22": {
+   "klasika": "storm",
+   "klasika-mcu": "captain-marvel",
+   "klasika-dc": "martian-manhunter",
+   "emoji": "baron-mordo",
+   "kostum": "yelena-belova",
+   "dosje": "gamora"
+  },
+  "2026-11-23": {
+   "klasika": "captain-boomerang",
+   "klasika-mcu": "kang",
+   "klasika-dc": "aquaman",
+   "emoji": "black-adam",
+   "kostum": "peacemaker",
+   "dosje": "iron-man"
+  },
+  "2026-11-24": {
+   "klasika": "reverse-flash",
+   "klasika-mcu": "black-panther",
+   "klasika-dc": "black-adam",
+   "emoji": "batgirl",
+   "kostum": "gorilla-grodd",
+   "dosje": "she-hulk"
+  },
+  "2026-11-25": {
+   "klasika": "abomination",
+   "klasika-mcu": "vulture",
+   "klasika-dc": "krypto",
+   "emoji": "killmonger",
+   "kostum": "zemo",
+   "dosje": "penguin"
+  },
+  "2026-11-26": {
+   "klasika": "sersi",
+   "klasika-mcu": "professor-x",
+   "klasika-dc": "reverse-flash",
+   "emoji": "cyclops",
+   "kostum": "black-widow",
+   "dosje": "thor"
+  },
+  "2026-11-27": {
+   "klasika": "beast-boy",
+   "klasika-mcu": "shang-chi",
+   "klasika-dc": "deathstroke",
+   "emoji": "war-machine",
+   "kostum": "cheetah",
+   "dosje": "green-goblin"
+  },
+  "2026-11-28": {
+   "klasika": "brainiac",
+   "klasika-mcu": "war-machine",
+   "klasika-dc": "nightwing",
+   "emoji": "rocket",
+   "kostum": "howard-the-duck",
+   "dosje": "abomination"
+  },
+  "2026-11-29": {
+   "klasika": "taskmaster",
+   "klasika-mcu": "ayesha",
+   "klasika-dc": "jonah-hex",
+   "emoji": "hellcat",
+   "kostum": "grandmaster",
+   "dosje": "wonder-man"
+  },
+  "2026-11-30": {
+   "klasika": "shazam",
+   "klasika-mcu": "thing",
+   "klasika-dc": "darkseid",
+   "emoji": "lex-luthor",
+   "kostum": "she-hulk",
+   "dosje": "daredevil"
+  },
+  "2026-12-01": {
+   "klasika": "valkyrie",
+   "klasika-mcu": "invisible-woman",
+   "klasika-dc": "scarecrow",
+   "emoji": "darkseid",
+   "kostum": "iron-man",
+   "dosje": "miles-morales"
+  },
+  "2026-12-02": {
+   "klasika": "constantine",
+   "klasika-mcu": "heimdall",
+   "klasika-dc": "ras-al-ghul",
+   "emoji": "wiccan",
+   "kostum": "punisher",
+   "dosje": "cyborg"
+  },
+  "2026-12-03": {
+   "klasika": "lizard",
+   "klasika-mcu": "red-hulk",
+   "klasika-dc": "mera",
+   "emoji": "kate-bishop",
+   "kostum": "falcon",
+   "dosje": "ms-marvel"
+  },
+  "2026-12-04": {
+   "klasika": "iron-fist",
+   "klasika-mcu": "hank-pym",
+   "klasika-dc": "doctor-fate",
+   "emoji": "sif",
+   "kostum": "blue-beetle",
+   "dosje": "taskmaster"
+  },
+  "2026-12-05": {
+   "klasika": "leader",
+   "klasika-mcu": "jessica-jones",
+   "klasika-dc": "hawkman",
+   "emoji": "killer-croc",
+   "kostum": "thena",
+   "dosje": "proxima-midnight"
+  },
+  "2026-12-06": {
+   "klasika": "kate-bishop",
+   "klasika-mcu": "cassandra-nova",
+   "klasika-dc": "king-shark",
+   "emoji": "namor",
+   "kostum": "luke-cage",
+   "dosje": "captain-carter"
+  },
+  "2026-12-07": {
+   "klasika": "thor",
+   "klasika-mcu": "red-skull",
+   "klasika-dc": "cyborg",
+   "emoji": "aquaman",
+   "kostum": "two-face",
+   "dosje": "black-adam"
+  },
+  "2026-12-08": {
+   "klasika": "daredevil",
+   "klasika-mcu": "venom",
+   "klasika-dc": "joker",
+   "emoji": "iron-man",
+   "kostum": "ultron",
+   "dosje": "wong"
+  },
+  "2026-12-09": {
+   "klasika": "adam-warlock",
+   "klasika-mcu": "howard-the-duck",
+   "klasika-dc": "deadshot",
+   "emoji": "agatha-harkness",
+   "kostum": "thing",
+   "dosje": "apocalypse"
+  },
+  "2026-12-10": {
+   "klasika": "namor",
+   "klasika-mcu": "sylvie",
+   "klasika-dc": "mr-freeze",
+   "emoji": "bane",
+   "kostum": "gorr",
+   "dosje": "ronan"
+  },
+  "2026-12-11": {
+   "klasika": "batgirl",
+   "klasika-mcu": "wiccan",
+   "klasika-dc": "amanda-waller",
+   "emoji": "martian-manhunter",
+   "kostum": "captain-carter",
+   "dosje": "gorr"
+  },
+  "2026-12-12": {
+   "klasika": "echo",
+   "klasika-mcu": "proxima-midnight",
+   "klasika-dc": "atom",
+   "emoji": "starfox",
+   "kostum": "red-hulk",
+   "dosje": "kilgrave"
+  },
+  "2026-12-13": {
+   "klasika": "plastic-man",
+   "klasika-mcu": "man-thing",
+   "klasika-dc": "beast-boy",
+   "emoji": "engineer",
+   "kostum": "ebony-maw",
+   "dosje": "death"
+  },
+  "2026-12-14": {
+   "klasika": "iron-man",
+   "klasika-mcu": "vision",
+   "klasika-dc": "catwoman",
+   "emoji": "okoye",
+   "kostum": "silver-surfer",
+   "dosje": "rocket"
+  },
+  "2026-12-15": {
+   "klasika": "pepper-potts",
+   "klasika-mcu": "doctor-octopus",
+   "klasika-dc": "shazam",
+   "emoji": "penguin",
+   "kostum": "ant-man",
+   "dosje": "captain-america"
+  },
+  "2026-12-16": {
+   "klasika": "captain-carter",
+   "klasika-mcu": "hawkeye",
+   "klasika-dc": "constantine",
+   "emoji": "wolverine",
+   "kostum": "black-bolt",
+   "dosje": "mephisto"
+  },
+  "2026-12-17": {
+   "klasika": "shang-chi",
+   "klasika-mcu": "doctor-doom",
+   "klasika-dc": "superman",
+   "emoji": "hulk",
+   "kostum": "apocalypse",
+   "dosje": "amanda-waller"
+  },
+  "2026-12-18": {
+   "klasika": "hercules",
+   "klasika-mcu": "juggernaut",
+   "klasika-dc": "killer-croc",
+   "emoji": "jessica-jones",
+   "kostum": "collector",
+   "dosje": "doctor-fate"
+  },
+  "2026-12-19": {
+   "klasika": "hellcat",
+   "klasika-mcu": "malekith",
+   "klasika-dc": "swamp-thing",
+   "emoji": "rhino",
+   "kostum": "john-stewart",
+   "dosje": "blue-beetle"
+  },
+  "2026-12-20": {
+   "klasika": "kilgrave",
+   "klasika-mcu": "jigsaw",
+   "klasika-dc": "plastic-man",
+   "emoji": "cassie-lang",
+   "kostum": "crossbones",
+   "dosje": "lobo"
+  },
+  "2026-12-21": {
+   "klasika": "catwoman",
+   "klasika-mcu": "valkyrie",
+   "klasika-dc": "penguin",
+   "emoji": "thor",
+   "kostum": "vision",
+   "dosje": "nebula"
+  },
+  "2026-12-22": {
+   "klasika": "flash",
+   "klasika-mcu": "pepper-potts",
+   "klasika-dc": "wonder-woman",
+   "emoji": "riddler",
+   "kostum": "ghost-rider",
+   "dosje": "deadshot"
+  },
+  "2026-12-23": {
+   "klasika": "rhino",
+   "klasika-mcu": "iron-fist",
+   "klasika-dc": "two-face",
+   "emoji": "ms-marvel",
+   "kostum": "galactus",
+   "dosje": "sylvie"
+  },
+  "2026-12-24": {
+   "klasika": "x-23",
+   "klasika-mcu": "black-bolt",
+   "klasika-dc": "cheetah",
+   "emoji": "falcon",
+   "kostum": "krypto",
+   "dosje": "sif"
+  },
+  "2026-12-25": {
+   "klasika": "lobo",
+   "klasika-mcu": "mephisto",
+   "klasika-dc": "brainiac",
+   "emoji": "beast-boy",
+   "kostum": "swamp-thing",
+   "dosje": "echo"
+  },
+  "2026-12-26": {
+   "klasika": "starfox",
+   "klasika-mcu": "taskmaster",
+   "klasika-dc": "terra",
+   "emoji": "sylvie",
+   "kostum": "yon-rogg",
+   "dosje": "red-hulk"
+  },
+  "2026-12-27": {
+   "klasika": "werewolf-by-night",
+   "klasika-mcu": "black-knight",
+   "klasika-dc": "gorilla-grodd",
+   "emoji": "tombstone",
+   "kostum": "kilgrave",
+   "dosje": "mbaku"
+  },
+  "2026-12-28": {
+   "klasika": "wong",
+   "klasika-mcu": "blade",
+   "klasika-dc": "general-zod",
+   "emoji": "hawkeye",
+   "kostum": "nightwing",
+   "dosje": "nick-fury"
+  },
+  "2026-12-29": {
+   "klasika": "two-face",
+   "klasika-mcu": "human-torch",
+   "klasika-dc": "green-arrow",
+   "emoji": "hela",
+   "kostum": "captain-marvel",
+   "dosje": "killmonger"
+  },
+  "2026-12-30": {
+   "klasika": "hawkgirl",
+   "klasika-mcu": "america-chavez",
+   "klasika-dc": "captain-boomerang",
+   "emoji": "punisher",
+   "kostum": "talos",
+   "dosje": "monica-rambeau"
+  },
+  "2026-12-31": {
+   "klasika": "human-torch",
+   "klasika-mcu": "monica-rambeau",
+   "klasika-dc": "poison-ivy",
+   "emoji": "talos",
+   "kostum": "hawkgirl",
+   "dosje": "krypto"
+  },
+  "2027-01-01": {
+   "klasika": "cable",
+   "klasika-mcu": "quicksilver",
+   "klasika-dc": "lobo",
+   "emoji": "john-stewart",
+   "kostum": "sentry",
+   "dosje": "kang"
+  },
+  "2027-01-02": {
+   "klasika": "clayface",
+   "klasika-mcu": "clea",
+   "klasika-dc": "starfire",
+   "emoji": "king-shark",
+   "kostum": "black-knight",
+   "dosje": "sentry"
+  },
+  "2027-01-03": {
+   "klasika": "wiccan",
+   "klasika-mcu": "phastos",
+   "klasika-dc": "engineer",
+   "emoji": "muse",
+   "kostum": "mxyzptlk",
+   "dosje": "captain-boomerang"
+  },
+  "2027-01-04": {
+   "klasika": "kingpin",
+   "klasika-mcu": "iron-man",
+   "klasika-dc": "harley-quinn",
+   "emoji": "wong",
+   "kostum": "winter-soldier",
+   "dosje": "pepper-potts"
+  },
+  "2027-01-05": {
+   "klasika": "gamora",
+   "klasika-mcu": "drax",
+   "klasika-dc": "bane",
+   "emoji": "shazam",
+   "kostum": "green-goblin",
+   "dosje": "magneto"
+  },
+  "2027-01-06": {
+   "klasika": "electro",
+   "klasika-mcu": "ironheart",
+   "klasika-dc": "blue-beetle",
+   "emoji": "elektra",
+   "kostum": "wasp",
+   "dosje": "ebony-maw"
+  },
+  "2027-01-07": {
+   "klasika": "amanda-waller",
+   "klasika-mcu": "ego",
+   "klasika-dc": "riddler",
+   "emoji": "lobo",
+   "kostum": "killer-croc",
+   "dosje": "talos"
+  },
+  "2027-01-08": {
+   "klasika": "mbaku",
+   "klasika-mcu": "yellowjacket",
+   "klasika-dc": "doomsday",
+   "emoji": "sentry",
+   "kostum": "vulture",
+   "dosje": "clayface"
+  },
+  "2027-01-09": {
+   "klasika": "corvus-glaive",
+   "klasika-mcu": "druig",
+   "klasika-dc": "raven",
+   "emoji": "kaecilius",
+   "kostum": "mera",
+   "dosje": "ironheart"
+  },
+  "2027-01-10": {
+   "klasika": "us-agent",
+   "klasika-mcu": "elsa-bloodstone",
+   "klasika-dc": "black-manta",
+   "emoji": "hercules",
+   "kostum": "sylvie",
+   "dosje": "gorilla-grodd"
+  },
+  "2027-01-11": {
+   "klasika": "riddler",
+   "klasika-mcu": "spider-man",
+   "klasika-dc": "flash",
+   "emoji": "daredevil",
+   "kostum": "invisible-woman",
+   "dosje": "mystique"
+  },
+  "2027-01-12": {
+   "klasika": "okoye",
+   "klasika-mcu": "echo",
+   "klasika-dc": "peacemaker",
+   "emoji": "joker",
+   "kostum": "black-adam",
+   "dosje": "vision"
+  },
+  "2027-01-13": {
+   "klasika": "nick-fury",
+   "klasika-mcu": "mbaku",
+   "klasika-dc": "zatanna",
+   "emoji": "scarecrow",
+   "kostum": "ms-marvel",
+   "dosje": "ant-man"
+  },
+  "2027-01-14": {
+   "klasika": "ronan",
+   "klasika-mcu": "talos",
+   "klasika-dc": "green-lantern",
+   "emoji": "reverse-flash",
+   "kostum": "jean-grey",
+   "dosje": "hawkgirl"
+  },
+  "2027-01-15": {
+   "klasika": "monica-rambeau",
+   "klasika-mcu": "sif",
+   "klasika-dc": "john-stewart",
+   "emoji": "ironheart",
+   "kostum": "ghost",
+   "dosje": "zemo"
+  },
+  "2027-01-16": {
+   "klasika": "cosmo",
+   "klasika-mcu": "death",
+   "klasika-dc": "mxyzptlk",
+   "emoji": "scorpion",
+   "kostum": "high-evolutionary",
+   "dosje": "captain-cold"
+  },
+  "2027-01-17": {
+   "klasika": "ironheart",
+   "klasika-mcu": "typhoid-mary",
+   "klasika-dc": "batgirl",
+   "emoji": "sandman",
+   "kostum": "plastic-man",
+   "dosje": "juggernaut"
+  },
+  "2027-01-18": {
+   "klasika": "green-lantern",
+   "klasika-mcu": "she-hulk",
+   "klasika-dc": "aquaman",
+   "emoji": "miles-morales",
+   "kostum": "superman",
+   "dosje": "professor-x"
+  },
+  "2027-01-19": {
+   "klasika": "odin",
+   "klasika-mcu": "mysterio",
+   "klasika-dc": "lex-luthor",
+   "emoji": "human-torch",
+   "kostum": "supergirl",
+   "dosje": "red-skull"
+  },
+  "2027-01-20": {
+   "klasika": "kraven",
+   "klasika-mcu": "captain-carter",
+   "klasika-dc": "black-canary",
+   "emoji": "raven",
+   "kostum": "adam-warlock",
+   "dosje": "thing"
+  },
+  "2027-01-21": {
+   "klasika": "hank-pym",
+   "klasika-mcu": "cassie-lang",
+   "klasika-dc": "supergirl",
+   "emoji": "collector",
+   "kostum": "iron-fist",
+   "dosje": "wiccan"
+  }
+ }
+}

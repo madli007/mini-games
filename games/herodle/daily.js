@@ -8,12 +8,12 @@
      const id  = await daily.giveUp('klasika', date);             // razkrije lik dneva (predaja)
      const id2 = await daily.reveal('klasika', '2026-11-20');     // samo pretekli dnevi
 
-   Načini z namigi (emoji, kostum, dosje — 2. faza):
+   Načini z namigi (emoji, kostum, dosje — 2. faza; opis, silhueta — prompt 67, od MODES_V3_FROM):
      const r = await daily.check('dosje', date, 'batman');  // { solved, wrong, hints, lost, heroId? }
      const h = await daily.hints('dosje', date);            // { wrong, solved, lost, hints, heroId? }
    Namige, ki jih igralec sme videti, določa število napačnih poskusov (logic.hintStage).
    Online jih da strežnik (herodle_hints ni berljiva) in sam šteje napačne (herodle_progress);
-   hints.js se online pred rešitvijo NE naloži. Offline: hints.js (dinamično) + napredek v shared/storage.js.
+   hints.js, descriptions.js in silhouettes.js se online pred rešitvijo NE naložijo. Offline: dinamično + napredek v shared/storage.js.
 
    Dva adapterja z ENAKIM vmesnikom:
    - online (Supabase RPC): lik dneva je v bazi (skrivna sol, herodle_daily ni berljiva);
@@ -30,7 +30,8 @@
    ===================================================================== */
 
 import {
-  compare, cmpOpts, inPool, offlineHeroId, puzzleNumber, isValidDate, OFFLINE_ORIGIN, EVERY_MODE_IDS, isHintMode, stepGuess, visibleHints, dossierLost,
+  compare, cmpOpts, inPool, offlineHeroId, puzzleNumber, isValidDate, OFFLINE_ORIGIN, EVERY_MODE_IDS, isHintMode, stepGuess, visibleHints, hintLost,
+  isNewMode, modeOnDate, hintEntry, opisPool, silhouettePool,
 } from './logic.js';
 import * as S from '../../shared/storage.js';
 import * as G from './groups.js';
@@ -48,24 +49,35 @@ function offlineAdapter(hub, heroes) {
   const p = param('date');
   const forced = isValidDate(p) && p >= OFFLINE_ORIGIN ? p : null;
   const today = () => forced || hub.dailySeed();
-  const target = (mode, date) => byId.get(offlineHeroId(mode, date, heroes));
+  // prompt 67: bazena Opisa in Silhuete potrebujeta podatke (naložijo se šele, ko so potrebni)
+  let extra = null;
+  const loadExtra = async () => {
+    if (!extra) {
+      const [{ DESCRIPTIONS }, { SIL }] = await Promise.all([import('./descriptions.js'), import('./silhouettes.js')]);
+      extra = { DESCRIPTIONS, SIL, pools: { opis: opisPool(heroes, DESCRIPTIONS), silhueta: silhouettePool(heroes, SIL) } };
+    }
+    return extra;
+  };
+  const target = async (mode, date) => byId.get(offlineHeroId(mode, date, heroes, isNewMode(mode) ? (await loadExtra()).pools : null));
   const guard = (mode, date) => {
     if (!EVERY_MODE_IDS.includes(mode)) throw err('invalid_mode');
     if (!isValidDate(date) || date < OFFLINE_ORIGIN) throw err('invalid_date');
+    if (!modeOnDate(mode, date)) throw err('invalid_date', 'Ta način ta dan še ni obstajal.');
     if (date > today()) throw err('future_date', 'Ta dan še ni prišel.');
   };
   // napredek načinov z namigi (kot herodle_progress na strežniku)
   const pk = (mode, date) => `herodle:offprog:${String(hub.userId || 'anon').replace(/[^a-zA-Z0-9_-]/g, '')}:${mode}:${date}`;
   const prog = (mode, date) => ({ wrong: 0, solved: false, ...(S.load(pk(mode, date), {}) || {}) });
   const hintsFor = async (mode, date, wrong) => {
-    const t = target(mode, date);
+    const t = await target(mode, date);
     const { HINTS } = await import('./hints.js');
-    return visibleHints(mode, HINTS[t.id], wrong, t);
+    const x = isNewMode(mode) ? await loadExtra() : {};
+    return visibleHints(mode, hintEntry(mode, t.id, { HINTS, ...x }), wrong, t);
   };
   const hintState = async (mode, date) => {
     const p = prog(mode, date);
-    const t = target(mode, date);
-    const lost = mode === 'dosje' && dossierLost(p.wrong) && !p.solved;
+    const t = await target(mode, date);
+    const lost = hintLost(mode, p.wrong) && !p.solved;
     const out = { wrong: p.wrong, solved: !!p.solved, lost, hints: await hintsFor(mode, date, p.wrong) };
     if (p.solved || lost) out.heroId = t.id;
     return out;
@@ -116,7 +128,7 @@ function offlineAdapter(hub, heroes) {
       const g = byId.get(heroId);
       if (!g) throw err('unknown_hero');
       if (isHintMode(mode)) {
-        const t = target(mode, date);
+        const t = await target(mode, date);
         const r = stepGuess(mode, prog(mode, date), g.id, t.id);
         S.save(pk(mode, date), { wrong: r.wrong, solved: r.solved });
         const out = { solved: r.solved, wrong: r.wrong, lost: r.lost, hints: await hintsFor(mode, date, r.wrong) };
@@ -124,16 +136,16 @@ function offlineAdapter(hub, heroes) {
         return out;
       }
       if (!inPool(mode, g)) throw err('not_in_pool', 'Ta lik ni v tem bazenu.');
-      const t = target(mode, date);
+      const t = await target(mode, date);
       const solved = t.id === g.id;
       const r = compare(g, t, cmpOpts(mode));
       return solved ? { solved, result: r, heroId: t.id } : { solved, result: r };
     },
-    async giveUp(mode, date) { guard(mode, date); return target(mode, date).id; },
+    async giveUp(mode, date) { guard(mode, date); return (await target(mode, date)).id; },
     async reveal(mode, date) {
       guard(mode, date);
       if (date >= today()) throw err('not_past', 'Današnji lik se razkrije le s predajo.');
-      return target(mode, date).id;
+      return (await target(mode, date)).id;
     },
   };
 }

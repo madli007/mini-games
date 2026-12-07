@@ -67,14 +67,14 @@ insert into private.herodle_secret (id, salt)
 -- ---------------------------------------------------------------- razpored
 create table if not exists public.herodle_daily (
   date     date not null,
-  mode     text not null check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'skupine')),
+  mode     text not null check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine')),
   hero_id  text not null references public.herodle_heroes(id),
   primary key (date, mode)
 );
 -- 2. faza: novi načini (za obstoječo tabelo)
 alter table public.herodle_daily drop constraint if exists herodle_daily_mode_check;
 alter table public.herodle_daily add constraint herodle_daily_mode_check
-  check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'skupine'));
+  check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine'));
 create index if not exists herodle_daily_mode_date on public.herodle_daily (mode, date);
 create index if not exists herodle_daily_hero on public.herodle_daily (hero_id);
 alter table public.herodle_daily enable row level security;
@@ -85,13 +85,13 @@ revoke all on table public.herodle_daily from public, anon, authenticated;
 create table if not exists public.herodle_giveups (
   user_id     uuid not null default auth.uid() references public.profiles(id) on delete cascade,
   date        date not null,
-  mode        text not null check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'skupine')),
+  mode        text not null check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine')),
   created_at  timestamptz not null default now(),
   primary key (user_id, date, mode)
 );
 alter table public.herodle_giveups drop constraint if exists herodle_giveups_mode_check;
 alter table public.herodle_giveups add constraint herodle_giveups_mode_check
-  check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'skupine'));
+  check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine'));
 alter table public.herodle_giveups enable row level security;
 drop policy if exists herodle_giveups_select on public.herodle_giveups;
 create policy herodle_giveups_select on public.herodle_giveups for select to authenticated using (user_id = (select auth.uid()));
@@ -112,12 +112,21 @@ create table if not exists public.herodle_hints (
 alter table public.herodle_hints enable row level security;
 -- brez pravil: namige berejo SAMO security definer funkcije (glede na število napačnih poskusov)
 revoke all on table public.herodle_hints from public, anon, authenticated;
+-- prompt 67: Opis (5 stavkov) in Silhueta (oblika; barve in simbol iz palette/symbol); *_pool = lik je lahko lik dneva
+alter table public.herodle_hints add column if not exists opis text[];
+alter table public.herodle_hints add column if not exists sil jsonb;
+alter table public.herodle_hints add column if not exists opis_pool boolean not null default false;
+alter table public.herodle_hints add column if not exists sil_pool boolean not null default false;
+alter table public.herodle_hints drop constraint if exists herodle_hints_opis_check;
+alter table public.herodle_hints add constraint herodle_hints_opis_check check (opis is null or cardinality(opis) = 5);
+alter table public.herodle_hints drop constraint if exists herodle_hints_sil_check;
+alter table public.herodle_hints add constraint herodle_hints_sil_check check (sil is null or jsonb_typeof(sil) = 'object');
 
 -- ---------------------------------------------------------------- napredek v načinih z namigi
 create table if not exists public.herodle_progress (
   user_id     uuid not null references public.profiles(id) on delete cascade,
   date        date not null,
-  mode        text not null check (mode in ('emoji', 'kostum', 'dosje', 'skupine')),
+  mode        text not null check (mode in ('emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine')),
   wrong       int not null default 0 check (wrong between 0 and 1000),
   solved      boolean not null default false,
   updated_at  timestamptz not null default now(),
@@ -127,7 +136,7 @@ create table if not exists public.herodle_progress (
 alter table public.herodle_progress add column if not exists found jsonb not null default '[]'::jsonb;
 alter table public.herodle_progress add column if not exists tries jsonb not null default '[]'::jsonb;
 alter table public.herodle_progress drop constraint if exists herodle_progress_mode_check;
-alter table public.herodle_progress add constraint herodle_progress_mode_check check (mode in ('emoji', 'kostum', 'dosje', 'skupine'));
+alter table public.herodle_progress add constraint herodle_progress_mode_check check (mode in ('emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine'));
 alter table public.herodle_progress enable row level security;
 drop policy if exists herodle_progress_select on public.herodle_progress;
 create policy herodle_progress_select on public.herodle_progress for select to authenticated using (user_id = (select auth.uid()));
@@ -163,6 +172,35 @@ $$;
 
 revoke all on function private.herodle_today() from public, anon;
 
+-- prompt 67: prvi dan Opisa in Silhuete (= MODES_V3_FROM v logic.js)
+create or replace function private.herodle_v3_from()
+returns date language sql immutable set search_path = '' as $$ select date '2026-12-08'; $$;
+revoke all on function private.herodle_v3_from() from public, anon, authenticated;
+
+-- Konec uganke brez rešitve (= hintLost v logic.js): Dosje po 6 napačnih, Opis po 5.
+create or replace function private.herodle_hint_lost(p_mode text, p_wrong int)
+returns boolean language sql immutable set search_path = '' as $$
+  select case p_mode when 'dosje' then p_wrong >= 6 when 'opis' then p_wrong >= 5 else false end;
+$$;
+revoke all on function private.herodle_hint_lost(text, int) from public, anon, authenticated;
+
+-- Stopnja silhuete (= silStage v logic.js): 0 obris · 1 barve (≥ 2 napačna) · 2 simbol (≥ 4) · 3 univerzum in ekipa (≥ 6)
+create or replace function private.herodle_sil_stage(p_wrong int)
+returns int language sql immutable set search_path = '' as $$
+  select case when p_wrong >= 6 then 3 when p_wrong >= 4 then 2 when p_wrong >= 2 then 1 else 0 end;
+$$;
+revoke all on function private.herodle_sil_stage(int) from public, anon, authenticated;
+
+-- Lik je lahko lik dneva v načinu (Opis/Silhueta: samo liki iz opisPool/silhouettePool; ugibati se da vse).
+create or replace function private.herodle_target_ok(p_mode text, p_hero text)
+returns boolean language sql stable set search_path = '' as $$
+  select case p_mode
+    when 'opis' then exists (select 1 from public.herodle_hints x where x.hero_id = p_hero and x.opis_pool)
+    when 'silhueta' then exists (select 1 from public.herodle_hints x where x.hero_id = p_hero and x.sil_pool)
+    else true end;
+$$;
+revoke all on function private.herodle_target_ok(text, text) from public, anon, authenticated;
+
 create or replace function private.herodle_in_pool(p_mode text, p_universe text, p_in_mcu boolean)
 returns boolean language sql immutable set search_path = '' as $$
   select case p_mode
@@ -172,6 +210,8 @@ returns boolean language sql immutable set search_path = '' as $$
     when 'emoji' then true
     when 'kostum' then true
     when 'dosje' then true
+    when 'opis' then true
+    when 'silhueta' then true
     else false end;
 $$;
 
@@ -264,21 +304,23 @@ begin
   select x.salt into s from private.herodle_secret x where x.id = 1;
   if s is null then raise exception 'no_secret'; end if;
   for d in select g::date from generate_series(p_from, p_from + (p_days - 1), interval '1 day') g loop
-    foreach m in array array['klasika-mcu', 'klasika-dc', 'klasika', 'emoji', 'kostum', 'dosje'] loop
+    -- prompt 67: 'opis' in 'silhueta' na KONCU (prejšnji načini se ne spremenijo) in šele od herodle_v3_from()
+    foreach m in array array['klasika-mcu', 'klasika-dc', 'klasika', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta'] loop
+      if m in ('opis', 'silhueta') and d < private.herodle_v3_from() then continue; end if;
       perform 1 from public.herodle_daily x where x.date = d and x.mode = m;
       if found then continue; end if;
-      select count(*) into n from public.herodle_heroes h where private.herodle_in_pool(m, h.universe, h.in_mcu);
+      select count(*) into n from public.herodle_heroes h where private.herodle_in_pool(m, h.universe, h.in_mcu) and private.herodle_target_ok(m, h.id);
       if n = 0 then continue; end if;
       win := least(n - 1, 120, floor(n * 0.7)::int);
       select h.id into pick from public.herodle_heroes h
-        where private.herodle_in_pool(m, h.universe, h.in_mcu)
+        where private.herodle_in_pool(m, h.universe, h.in_mcu) and private.herodle_target_ok(m, h.id)
           and h.id not in (select x.hero_id from public.herodle_daily x where x.mode = m and x.date >= d - win and x.date < d)
           and (m in ('klasika-mcu', 'klasika-dc') or h.id not in (select x.hero_id from public.herodle_daily x where x.date = d and x.mode <> m))
         order by private.herodle_fame_dist(h.fame, d), md5(s || m || d::text || h.id)
         limit 1;
       if pick is null then
         select h.id into pick from public.herodle_heroes h
-          where private.herodle_in_pool(m, h.universe, h.in_mcu)
+          where private.herodle_in_pool(m, h.universe, h.in_mcu) and private.herodle_target_ok(m, h.id)
             and h.id not in (select x.hero_id from public.herodle_daily x where x.mode = m and x.date >= d - win and x.date < d)
           order by private.herodle_fame_dist(h.fame, d), md5(s || m || d::text || h.id)
           limit 1;
@@ -313,8 +355,10 @@ create or replace function private.herodle_guard(p_mode text, p_date date)
 returns void language plpgsql stable set search_path = '' as $$
 begin
   if auth.uid() is null then raise exception 'not_authenticated'; end if;
-  if p_mode is null or p_mode not in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'skupine') then raise exception 'invalid_mode'; end if;
+  if p_mode is null or p_mode not in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine') then raise exception 'invalid_mode'; end if;
   if p_date is null or p_date < date '2026-11-22' then raise exception 'invalid_date'; end if;
+  -- prompt 67: Opis in Silhueta imata dnevne uganke šele od MODES_V3_FROM (logic.js)
+  if p_mode in ('opis', 'silhueta') and p_date < private.herodle_v3_from() then raise exception 'invalid_date'; end if;
   if p_date > private.herodle_today() then raise exception 'future_date'; end if;
 end $$;
 revoke all on function private.herodle_guard(text, date) from public, anon, authenticated;
@@ -322,9 +366,17 @@ revoke all on function private.herodle_guard(text, date) from public, anon, auth
 -- Vidni namigi za lik glede na število napačnih poskusov. ISTA pravila kot logic.hintStage/visibleHints:
 --   emoji: prvih min(5, 1 + wrong) · dosje: prvih min(6, 1 + wrong)
 --   kostum: paleta vedno; glavna ekipa pri wrong ≥ 3 (prej prevladujoča barva); simbol (ali univerzum) pri wrong ≥ 5
+--   opis (prompt 67): prvih min(5, 1 + wrong) stavkov
+--   silhueta (prompt 67): ŽE SESTAVLJENA za stopnjo (= silVisible): oblika; paleta od 1; simbol od 2; univerzum in ekipa od 3
 create or replace function private.herodle_hints_for(p_mode text, p_hero text, p_wrong int)
 returns jsonb language sql stable set search_path = '' as $$
   select case p_mode
+    when 'opis' then jsonb_build_object('opis', to_jsonb(x.opis[1:least(5, 1 + greatest(p_wrong, 0))]))
+    when 'silhueta' then jsonb_build_object('sil',
+      jsonb_build_object('stage', private.herodle_sil_stage(p_wrong), 'shape', x.sil)
+      || case when private.herodle_sil_stage(p_wrong) >= 1 then jsonb_build_object('palette', to_jsonb(x.palette)) else '{}'::jsonb end
+      || case when private.herodle_sil_stage(p_wrong) >= 2 then jsonb_build_object('symbol', x.symbol) else '{}'::jsonb end
+      || case when private.herodle_sil_stage(p_wrong) >= 3 then jsonb_build_object('universe', h.universe, 'team', coalesce(h.teams[1], 'Brez ekipe')) else '{}'::jsonb end)
     when 'emoji' then jsonb_build_object('emoji', to_jsonb(x.emoji[1:least(5, 1 + greatest(p_wrong, 0))]))
     when 'dosje' then jsonb_build_object('dossier', to_jsonb(x.dossier[1:least(6, 1 + greatest(p_wrong, 0))]))
     when 'kostum' then jsonb_strip_nulls(jsonb_build_object(
@@ -357,7 +409,7 @@ begin
   if not private.herodle_in_pool(p_mode, g.universe, g.in_mcu) then raise exception 'not_in_pool'; end if;
   select * into t from public.herodle_heroes h where h.id = private.herodle_target(p_mode, p_date);
   -- načini z namigi: strežnik šteje napačne poskuse in vrne samo dovoljene namige
-  if p_mode in ('emoji', 'kostum', 'dosje') then
+  if p_mode in ('emoji', 'kostum', 'dosje', 'opis', 'silhueta') then
     perform 1 from public.profiles p where p.id = auth.uid();
     if not found then raise exception 'no_profile'; end if;
     insert into public.herodle_progress (user_id, date, mode) values (auth.uid(), p_date, p_mode) on conflict do nothing;
@@ -366,7 +418,7 @@ begin
     if pr.solved then
       return jsonb_build_object('solved', true, 'hero_id', t.id, 'wrong', pr.wrong);
     end if;
-    if p_mode = 'dosje' and pr.wrong >= 6 then raise exception 'finished'; end if;
+    if private.herodle_hint_lost(p_mode, pr.wrong) then raise exception 'finished'; end if;
     if g.id = t.id then
       update public.herodle_progress x set solved = true, updated_at = now()
         where x.user_id = auth.uid() and x.date = p_date and x.mode = p_mode;
@@ -376,7 +428,7 @@ begin
     update public.herodle_progress x set wrong = w, updated_at = now()
       where x.user_id = auth.uid() and x.date = p_date and x.mode = p_mode;
     res := jsonb_build_object('solved', false, 'wrong', w, 'hints', private.herodle_hints_for(p_mode, t.id, w));
-    if p_mode = 'dosje' and w >= 6 then res := res || jsonb_build_object('lost', true, 'hero_id', t.id); end if;
+    if private.herodle_hint_lost(p_mode, w) then res := res || jsonb_build_object('lost', true, 'hero_id', t.id); end if;
     return res;
   end if;
   if g.id = t.id then
@@ -437,13 +489,13 @@ declare
 begin
   perform private.herodle_guard(p_mode, p_date);
   if p_mode = 'skupine' then return private.herodle_groups_state(p_date); end if;
-  if p_mode not in ('emoji', 'kostum', 'dosje') then raise exception 'invalid_mode'; end if;
+  if p_mode not in ('emoji', 'kostum', 'dosje', 'opis', 'silhueta') then raise exception 'invalid_mode'; end if;
   tid := private.herodle_target(p_mode, p_date);
   select x.wrong, x.solved into w, sol from public.herodle_progress x
     where x.user_id = auth.uid() and x.date = p_date and x.mode = p_mode;
   w := coalesce(w, 0);
   sol := coalesce(sol, false);
-  lost := p_mode = 'dosje' and w >= 6 and not sol;
+  lost := private.herodle_hint_lost(p_mode, w) and not sol;
   res := jsonb_build_object('wrong', w, 'solved', sol, 'lost', lost, 'hints', private.herodle_hints_for(p_mode, tid, w));
   if sol or lost then res := res || jsonb_build_object('hero_id', tid); end if;
   return res;
@@ -589,8 +641,9 @@ declare
   res     jsonb;
 begin
   if uid is null then raise exception 'not_authenticated'; end if;
-  if p_mode not in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje') then raise exception 'invalid_mode'; end if;
+  if p_mode not in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta') then raise exception 'invalid_mode'; end if;
   if p_date is null or p_date > today or p_date < date '2026-11-22' then raise exception 'invalid_date'; end if;
+  if p_mode in ('opis', 'silhueta') and p_date < private.herodle_v3_from() then raise exception 'invalid_date'; end if;
   v_key := 'g:' || p_mode || ':' || to_char(p_date, 'YYYY-MM-DD');
   with g as (
     select coalesce(s.value -> 'solved' = 'true'::jsonb, false) as solved,
@@ -601,7 +654,7 @@ begin
     from public.herodle_state s where s.key = v_key and jsonb_typeof(s.value) = 'object'
   ), a as (
     select g.*, (g.solved or g.gave or g.lost) as fin,
-      case when p_mode in ('emoji', 'kostum', 'dosje') then g.w + case when g.solved and not g.gave then 1 else 0 end else g.ng end as n
+      case when p_mode in ('emoji', 'kostum', 'dosje', 'opis', 'silhueta') then g.w + case when g.solved and not g.gave then 1 else 0 end else g.ng end as n
     from g
   ), p as (
     select a.*, (a.fin and a.solved and not a.gave and a.n >= 1) as ok from a where a.fin or a.n > 0 or a.ng > 0
