@@ -17,7 +17,7 @@ import * as Q from './quests.js';
 import * as K from './cosmetics.js';
 import * as A from './advent.js';
 import { ui } from './ui.js';
-import { installLandscapeFullscreen } from './fullscreen.js';
+import { installLandscapeFullscreen } from './landscape-mode.js';
 
 const listeners = new Set();
 const questListeners = new Set();

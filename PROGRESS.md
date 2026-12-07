@@ -2804,7 +2804,7 @@ Cela Pot (18 odsekov, 2 zemljevida, konec): 1025 s, 165.310 točk. Vsi odseki 40
 
 # Cel zaslon v ležečem položaju (7. 12. 2026)
 
-- `shared/fullscreen.js` (`installLandscapeFullscreen`), vklopi ga `hub.init({ gameId })` — velja za vse igre, ki kličejo
+- `shared/landscape-mode.js` (`installLandscapeFullscreen`), vklopi ga `hub.init({ gameId })` — velja za vse igre, ki kličejo
   `hub.init` z `gameId` (pinball le, ko inicializira hub za lestvico). Na telefonu (dotik) v ležečem položaju se pokaže
   napis »Tapni za cel zaslon«; prvi dotik (`pointerup`, capture, gre normalno naprej v igro) pokliče `requestFullscreen`
   in zaklene ležeči položaj; ob obratu pokonci se cel zaslon izklopi (le, če ga je vklopil ta modul).
