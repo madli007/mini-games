@@ -2609,7 +2609,7 @@ Tedenski (2026-W49: 02, 05, 06, 08) 2:25,8. V vsakem pokalu gredo proge po sklop
 
 # Herodle — Opis 💬 in Silhueta 👤 (prompt 67, 7. 12. 2026)
 
-Prompt: `prompts/67-herodle-opis-silhueta.md`. Stanje: **narejeno**. Nova načina z likom dneva od **8. 12. 2026** (`MODES_V3_FROM`).
+Prompt: `prompts/67-herodle-opis-silhueta.md`. Stanje: **narejeno** (commit `0ec2a78`). Nova načina z likom dneva od **8. 12. 2026** (`MODES_V3_FROM`).
 
 ## Načrt
 

@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Herodle — dnevna načina Vsiljivec in Časovni trak, ultra dan 🕵️⏳
 
-> **Stanje:** ⬜ čaka — predpogoj 67 (drugi del točke 69 v `PREDLOGI-IGER.md`).
+> **Stanje:** ⬜ čaka — predpogoj 67 ✅ (drugi del točke 69 v `PREDLOGI-IGER.md`).
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/68-herodle-vsiljivec-trak.md in ga v celoti izvedi.«**

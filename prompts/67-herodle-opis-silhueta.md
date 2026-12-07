@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Herodle — dnevna načina Opis in Silhueta 💬👤
 
-> **Stanje:** ⬜ čaka — predpogoj 43 ✅ (prvi del točke 69 v `PREDLOGI-IGER.md`; drugi del je prompt 68).
+> **Stanje:** ✅ narejeno — commit `0ec2a78` (7. 12. 2026). Prvi del točke 69 v `PREDLOGI-IGER.md`; drugi del je prompt 68.
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/67-herodle-opis-silhueta.md in ga v celoti izvedi.«**
