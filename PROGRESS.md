@@ -2799,3 +2799,18 @@ Cela Pot (18 odsekov, 2 zemljevida, konec): 1025 s, 165.310 točk. Vsi odseki 40
 - Pravi telefon, igralni plošček, zvok.
 - Celo Jezero/Liane ročno (deloma ročno, drugo bot); trak dirke na telefonu v portretu med dirko.
 - Pot »premagaj ghost prijatelja« in omejitve XP v UI; objava dnevnega ghosta od začetka do konca (prvi dnevni poskus je bil že porabljen).
+
+---
+
+# Cel zaslon v ležečem položaju (7. 12. 2026)
+
+- `shared/fullscreen.js` (`installLandscapeFullscreen`), vklopi ga `hub.init({ gameId })` — velja za vse igre, ki kličejo
+  `hub.init` z `gameId` (pinball le, ko inicializira hub za lestvico). Na telefonu (dotik) v ležečem položaju se pokaže
+  napis »Tapni za cel zaslon«; prvi dotik (`pointerup`, capture, gre normalno naprej v igro) pokliče `requestFullscreen`
+  in zaklene ležeči položaj; ob obratu pokonci se cel zaslon izklopi (le, če ga je vklopil ta modul).
+  Samo ob obratu ga brskalnik ne dovoli (zahteva dejanje uporabnika). Na namizju in v nameščeni aplikaciji ne naredi nič.
+- `manifest.webmanifest` (`display: fullscreen`) + ikone `shared/icons/icon-192.png`, `icon-512.png`, povezava v `index.html`:
+  »Dodaj na začetni zaslon« odpre zbirko brez naslovne vrstice.
+- Preverjeno: emulacija telefona 740×360 (napis, klic `requestFullscreen` ob tapu), namizje brez napisa, manifest in ikone 200,
+  konzola brez napak, `node tests/run-node.mjs` 449/449.
+- Ni preverjeno: pravi telefon (vgrajeni brskalnik Claude cel zaslon zavrne), namestitev PWA; iPhone Safari cela zaslona za strani ne podpira.

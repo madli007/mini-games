@@ -17,6 +17,7 @@ import * as Q from './quests.js';
 import * as K from './cosmetics.js';
 import * as A from './advent.js';
 import { ui } from './ui.js';
+import { installLandscapeFullscreen } from './fullscreen.js';
 
 const listeners = new Set();
 const questListeners = new Set();
@@ -59,7 +60,7 @@ export const hub = {
    * @returns {Promise<typeof hub>}
    */
   init(opt = {}) {
-    if (opt.gameId) hub.gameId = opt.gameId;
+    if (opt.gameId) { hub.gameId = opt.gameId; installLandscapeFullscreen(); }
     if (opt.scoreOrder) hub.scoreOrder = opt.scoreOrder;
     if (!hub._initPromise) hub._initPromise = hub._init(opt);
     return hub._initPromise;

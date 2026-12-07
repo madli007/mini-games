@@ -34,6 +34,7 @@ Igre **ne vedo**, ali teče Supabase ali offline način — API je isti.
 | `advent.js`, `advent.json` | adventni koledar 1.–24. 12. (izzivi, stanja okenc, mejniki — čista logika) |
 | `cosmetics.js`, `cosmetics.css` | katalog kozmetike (108 predmetov; `currency: 'chips'` = samo za žetone kazina), dnevna ponudba, pogoji; izgled |
 | `storage.js` | varen `localStorage` (vse v `try/catch`) |
+| `fullscreen.js` | cel zaslon ob ležečem položaju na telefonu (ob prvem dotiku); vklopi ga `hub.init({ gameId })` sam |
 | `sport/` | športni okvir: tekma v serijah, replay v živo, sezona pokala, KO/turneja, kariera (glej `sport/README.md`) |
 | `config.js` | Supabase URL in javni ključ (prazno = offline) |
 | `adapters/local.js` | offline: `localStorage` + `BroadcastChannel` |
