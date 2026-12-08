@@ -94,9 +94,10 @@
 .pf-grp__n::after { content: ' ▾'; color: var(--mg-dim); display: inline-block; transition: transform .15s; }
 .pf-grp:not([open]) .pf-grp__n::after { transform: rotate(-90deg); }
 .pf-grp__bar { grid-area: bar; height: 6px; }
-.pf-cat { margin: var(--mg-s3) 0 8px; font: 400 9px var(--mg-font-title); color: var(--mg-dim); text-transform: uppercase; letter-spacing: .04em; }
+.pf-grp .pf-cat { margin: var(--mg-s5) 0 10px; padding-left: 2px; font: 400 9px var(--mg-font-title); color: var(--mg-dim); text-transform: uppercase; letter-spacing: .04em; }
+.pf-grp .pf-cat:first-of-type { margin-top: var(--mg-s2); }
 .pf-cat small { font: 600 12px var(--mg-font); text-transform: none; letter-spacing: 0; }
-.pf-achs { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.pf-achs { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
 .pf-grp > .pf-achs:first-of-type { margin-top: 4px; }
 
 .pf-ach { display: flex; gap: 10px; align-items: flex-start; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid; }
