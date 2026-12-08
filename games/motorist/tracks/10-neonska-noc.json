@@ -22,8 +22,8 @@
   "start": {"x":0},
   "checkpoints": [{"x":63.5},{"x":114.1},{"x":172.1}],
   "finish": {"x":271.1},
-  "dev": 39408,
-  "medals": {"gold":47300,"silver":63100,"bronze":94600},
-  "phys": 1,
-  "route": "g.7 h.42 g.2 h.1 g.7 h.1 g.26 h.c g.6 h.1 g.1u h.1 g.u h.3 g.9 h.1 g.3 h.2 g.1 h.1 g.d h.1 g.r w.2 x.c h.6 g.a h.2 x.c h.7 g.6 h.1 g.1 x.g h.2 g.9 0.p g.8 w.p g.a 0.4 g.n i.4 g.8 i.1j g.o 1.13 x.1o 0.2 8.23 a.1 8.c a.6 8.1 a.1 8.5 a.1 8.4 a.1 8.3 a.1 8.4 a.1 8.3 a.1 8.1 g.e w.g g.6 1.1r k.h x.10 y.7 i.2 0.1 g.1 8.4 0.8 2.1 0.2 2.3 8.3 a.g 8.2 g.r 1.15 x.1o i.5 2.f a.3 i.a g.7 w.8 g.f 1.13 x.1o y.1 i.5 2.3 0.i 9.2 h.3 x.h h.5 g.1q h.3 g.6 h.1 g.8 h.1 g.x h.1 g.i h.1 g.d i.1y g.6q i.2z h.b x.5 h.1a g.3 h.1 g.5 h.1 g.10 i.4 g.1 i.1 g.1o i.9e h.1z g.1 h.1 g.2 h.1 g.19 h.23 g.3 h.1 g.1q h.h x.d w.3 x.24 h.3 g.4 h.2 g.1 h.1 g.1 h.2 g.1 h.2 g.1 h.3 g.1 h.1 g.17 w.1 x.8 h.9 g.2i h.1 g.1q w.6 x.1 w.1 x.d h.9 g.1 9.1 g.2 9.1 8.d g.s w.6 g.18 h.m g.1 h.1 g.2 h.1 g.19 h.4 x.3o w.a g.d 0.z g.a w.5 x.9 h.l x.2 w.7 x.3 w.2 x.1 w.1 x.1 w.2 h.1 g.2 8.7 0.y 8.4 g.3 w.1 y.3 w.b x.6 h.3 g.1g i.t g.4 w.a x.p w.4 x.1 w.5 x.1 w.4 g.5 0.13 8.3 g.3 w.2 x.4 w.6 x.r w.l g.8 0.b h.c x.4 h.2 g.6 8.b g.6 w.c x.1 w.1 x.f h.d g.3 h.2 x.8 w.4 x.a g.5 0.d 1.1t w.2u 9.e h.e x.k h.m x.g h.19 x.d h.d x.g h.7 x.d h.6 g.a 0.p g.4 w.w g.b 0.s g.1 w.d x.a h.4 g.c 0.8 g.6 w.9 g.3e"
+  "dev": 39517,
+  "medals": {"gold":47500,"silver":63300,"bronze":94900},
+  "phys": 2,
+  "route": "g.7 h.42 g.2 h.1 g.7 h.1 g.26 h.c g.6 h.1 g.1u h.1 g.u h.3 g.9 h.1 g.3 h.2 g.1 h.1 g.d h.1 g.r w.2 x.c h.6 g.a h.2 x.c h.7 g.6 h.1 g.1 x.g h.2 g.9 0.p g.4 i.4 g.5 w.b g.m i.2 g.4 w.3 g.u i.11 g.j 1.17 x.2u 9.u a.4 8.5 g.i w.f g.1r 1.7 x.1y g.6 i.2 g.6 i.1 g.9 1.1i x.19 y.i i.8 2.6 1.q x.1g w.j g.b 0.b 2.1 0.1 2.2 0.1 2.1 a.1 i.2 g.3 w.b g.t i.1 g.1z i.28 g.5y i.8h h.1r g.1 h.1 g.4 h.1 g.12 i.3 g.2 i.1 g.1p i.9d h.20 g.3 h.1 g.18 h.23 g.3 h.1 g.1q h.h x.d w.3 x.21 h.2 g.4 h.1 g.2 h.2 g.1 h.2 g.1 h.3 g.1 h.2 g.1a w.8 g.4d i.1 g.d w.m x.1 w.1 x.5 h.9 g.1 h.1 g.1 h.3 9.1 8.d g.j h.8 x.d h.19 g.2 h.1 g.5 h.1 g.1m h.4 x.9 w.1 x.3b w.a g.d 0.z g.a w.7 x.8 h.j x.1 w.a x.9 h.8 0.15 h.2 x.2 w.7 x.o h.2 g.6 0.d g.9 i.u y.8 w.b x.2 w.1 x.3 w.1 x.2 w.1 x.1 w.1 x.1 w.2 x.1 w.4 g.5 0.12 8.4 g.3 w.6 x.1 w.7 x.i h.8 w.h h.7 w.3 h.h 0.1 h.7 g.8 8.a g.6 w.e x.f h.e w.1 x.a w.7 x.7 g.6 0.v h.5 x.4 w.4 x.6 h.1 1.s x.2t 9.9 h.f x.a w.2 x.7 h.n x.g h.23 g.3 h.1 w.1 x.c h.b x.f h.9 x.f h.5 g.c 0.o g.4 w.x g.a 0.r g.2 w.9 g.4 x.g w.6 g.a 0.f g.5 w.b g.2z"
 }

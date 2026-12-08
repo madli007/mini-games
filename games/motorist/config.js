@@ -5,7 +5,7 @@
    ===================================================================== */
 export const PLANCK_VERSION = '1.5.1';
 export const PLANCK_URL = `https://cdn.jsdelivr.net/npm/planck@${PLANCK_VERSION}/dist/planck.min.mjs`;
-export const PHYS_VERSION = 1;
+export const PHYS_VERSION = 2;
 export const MAX_STEPS = 8;          // največ korakov na sličico
 
 export const REVERSE = { speed: 2.6, torque: 190, stop: 0.6 };   // vzvratno: m/s, Nm, pod to hitrostjo (m/s) se vklopi
@@ -26,6 +26,7 @@ export const PARAMS = {
   airSpin: [5.2, 1, 12, 'največje vrtenje v zraku (rad/s)'],
   leanGround: [400, 50, 1200, 'nagib na tleh (Nm)'],
   pitchDamp: [40, 0, 150, 'dušenje nagibanja na tleh'],
+  leanLift: [0.5, 0, 1.2, 'nagib nazaj brez plina: kot dviga (rad)'],
   hop: [3.6, 0, 6, 'odriv voznika nazaj→naprej (m/s)'],
   riderMass: [36, 10, 120, 'masa voznika (kg)'],
   chassisMass: [62, 20, 150, 'masa motorja (kg)'],

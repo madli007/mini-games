@@ -68,7 +68,7 @@ export function driveBike(W, inp, dt) {
   const om = b.chassis.getAngularVelocity();
   if (b.rear.ground || b.front.ground) {
     const k = -lean, run = Math.max(0, 1 - Math.max(0, om * Math.sign(k || 1)) / 2.6);
-    b.chassis.applyTorque(k * P.leanGround * run - om * P.pitchDamp, true);
+    b.chassis.applyTorque((k > 0 ? leanBack(W, k, run) : k * P.leanGround * run) - om * P.pitchDamp, true);
   } else {
     const diff = -lean * P.airSpin - om;
     b.chassis.applyTorque(Math.max(-1, Math.min(1, diff * (lean ? 0.9 : 0.35))) * P.leanAir * (lean ? 1 : 0.55), true);
@@ -95,6 +95,41 @@ export function driveBike(W, inp, dt) {
     s.body.applyForce(pl.Vec2(ax[0] * f, ax[1] * f), c, true);
     b.chassis.applyForce(pl.Vec2(-ax[0] * f, -ax[1] * f), c, true);
   }
+}
+
+/** Naklon podlage pod telesom (rad) iz normale prvega stika, ali null. */
+function contactSlope(body) {
+  for (let ce = body.getContactList(); ce; ce = ce.next) {
+    const c = ce.contact;
+    if (!c.isTouching() || ce.other.getUserData()?.kind === 'bike') continue;
+    const n = c.getWorldManifold(null)?.normal;
+    if (!n) continue;
+    const s = c.getFixtureA().getBody() === body ? -1 : 1;   // normala kaže od A proti B → obrni jo navzgor od tal
+    return Math.atan2(-n.x * s, n.y * s);
+  }
+  return null;
+}
+
+/**
+ * Navor nagiba nazaj na tleh (k > 0). Sam P.leanGround ne premaga teže, zato je sprednje kolo prej dvigoval le motor
+ * ob pospeševanju: po spustu plina (in pri polni hitrosti) nagib nazaj na tleh ni naredil skoraj nič. Pomoč nosi težo
+ * okoli zadnjega kolesa in se izteče pri kotu P.leanLift·k nad podlago; nad njim navor nagiba pojema, da se motor
+ * brez plina sam ne prevrne nazaj (tudi po klancu navzdol). P.leanLift = 0 → staro obnašanje.
+ */
+function leanBack(W, k, run) {
+  const { P } = W, b = W.bike, base = k * P.leanGround * run;
+  if (!b.rear.ground || !P.leanLift) return base;
+  const slope = contactSlope(b.rear.body);
+  if (slope === null) return base;
+  const rel = b.chassis.getAngle() - slope, top = P.leanLift * k;
+  if (rel >= top) return base * Math.max(0, 1 - (rel - top) / 0.4);
+  const v = b.chassis.getLinearVelocity(), x0 = b.rear.body.getWorldCenter().x;
+  let g = 0;
+  for (const q of [b.chassis, b.rider, b.front.body]) g += q.getMass() * (q.getWorldCenter().x - x0);
+  // počasen, nadzorovan dvig (do ~1 rad/s): hitro vrtenje bi motor na grbini odneslo v salto nazaj
+  const slow = Math.max(0, 1 - b.chassis.getAngularVelocity() / 1.1);
+  const lift = Math.max(0, g * P.gravity) * Math.min(1.25, (top - rel) / top * 2.5) * Math.min(1, Math.hypot(v.x, v.y) / 2) * slow;
+  return base + lift * run;
 }
 
 /* ------------------------------------------------------------- poza voznika */

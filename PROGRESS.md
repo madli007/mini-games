@@ -2908,3 +2908,65 @@ Cela Pot (18 odsekov, 2 zemljevida, konec): 1025 s, 165.310 točk. Vsi odseki 40
   preverjen le s SQL-om.
 - Pravi telefon; odklepanje vseh dosežkov z dejanskim igranjem (preverjeno z doslednostnim testom kode in kataloga).
 - Skriti dosežki v igrah z lastnim seznamom (Krogla, Rušilec, Skoki) so preverjeni le s testi, ne vizualno v vsaki igri.
+
+# Motorist — nagib nazaj brez plina (8. 12. 2026)
+
+Igralec po spustu plina ni mogel več dvigniti sprednjega kolesa. Spet je šlo šele po ustavljanju in ponovnem pospeševanju.
+
+- **Vzrok.** Vnos je bil pravilen (`input.js`, `withReverse`). Napaka je bila v fiziki na tleh (`bike.js`). Navor nagiba
+  `leanGround` (400 Nm) ne premaga teže okoli zadnjega kolesa (~1100 Nm), zato je sprednje kolo dvigoval le odziv motorja
+  ob pospeševanju. Meritev na ravnem v stari fiziki: nagib nazaj brez plina dvigne motor za 0,08 rad, z njim pa ne glede na
+  hitrost. Pri polni hitrosti motor skoraj ne vleče več, zato nagib nazaj ni deloval niti s plinom. V zraku nagib deluje
+  tudi brez plina; ta del ni spremenjen.
+- **Popravek.** Nova funkcija `leanBack` v `bike.js` velja ob nagibu nazaj, ko je zadnje kolo na tleh. Doda navor, ki nosi
+  težo okoli zadnjega kolesa (izračunan sproti iz mas in lege težišč). Ta navor pojema do kota `leanLift · nagib` nad podlago:
+  naklon podlage vzame iz normale stika zadnjega kolesa, privzeto je 0,5 rad. Nad tem kotom pojema tudi stari navor nagiba,
+  zato se motor sam ne prevrne nazaj, tudi po klancu navzdol ne. Dvig je omejen na ~1 rad/s, da motor pred grbino ne zavrti
+  preveč in ga ne odnese v salto. Pod ~2 m/s pomoči ni, stoječ motor se ne postavi na zadnje kolo. Nov parameter `leanLift`
+  je v `config.js` in drsnikih `?debug=1`; z vrednostjo 0 se fizika vrne v staro stanje. `PHYS_VERSION` 1 → 2.
+- **Meritve (ravno, nagib nazaj 2 s).** Brez plina pri 2–17 m/s se motor v ~0,5 s dvigne na ~0,43 rad (25°) in tam
+  ostane. S plinom pri polni hitrosti se dvigne na ~0,45 rad, brez prevrnitve (prej 0,05 rad). S plinom pri nizki hitrosti
+  se še vedno prevrne, kot prej. Brez plina na klancu navzgor 0,3 se dvigne na ~0,45 rad nad podlago, na klancu navzdol
+  ~0,46 rad. Z zavoro ni dviga.
+- **Proge (`--rebuild`).** Teren je nespremenjen, vseh 20 prog je bot prevozil brez napake, `--check` je zelen. Časi bota
+  in zlata (s):
+
+| Proga | Bot prej → zdaj | Zlato prej → zdaj |
+|---|---|---|
+| 01-kamnolom | 26,53 → 26,61 | 31,9 → 32,0 |
+| 02-hlodi | 28,52 → 27,48 | 34,3 → 33,0 |
+| 03-gradbisce | 25,19 → 26,08 | 30,3 → 31,3 |
+| 04-zamrznjeno | 27,36 → 26,43 | 32,9 → 31,8 |
+| 05-tovarna | 35,19 → 35,09 | 42,3 → 42,2 |
+| 06-stara-skala | 32,23 → 34,81 | 38,7 → 41,8 |
+| 07-viharni-gozd | 34,90 → 31,18 | 41,9 → 37,5 |
+| 08-visoka-gradnja | 49,82 → 49,60 | 59,8 → 59,6 |
+| 09-ledeni-greben | 29,02 → 27,39 | 34,9 → 32,9 |
+| 10-neonska-noc | 39,41 → 39,52 | 47,3 → 47,5 |
+| 11-kamnite-stopnice | 39,54 → 40,13 | 47,5 → 48,2 |
+| 12-trhle-brvi | 45,56 → 45,06 | 54,7 → 54,1 |
+| 13-pod-zerjavi | 82,63 → 82,62 | 99,2 → 99,2 |
+| 14-smodnisnica | 42,33 → 42,40 | 50,8 → 50,9 |
+| 15-ledeni-slap | 39,67 → 43,56 | 47,7 → 52,3 |
+| 16-strehe-mesta | 44,37 → 46,38 | 53,3 → 55,7 |
+| 17-valjarna | 63,04 → 63,42 | 75,7 → 76,2 |
+| 18-severna-stena | 42,11 → 40,82 | 50,6 → 49,0 |
+| 19-pod-previsi | 38,71 → 42,47 | 46,5 → 51,0 |
+| 20-zadnja-gugalnica | 43,80 → 46,19 | 52,6 → 55,5 |
+
+  Povprečna sprememba je ~+1 %, največji sta −10,7 % (07) in +9,8 % (15). Bot je naključno iskanje, zato je del razlike
+  šum iskanja in ne fizika. Medalje so po pravilu `medalsFromDev`; SQL blok v `supabase/games/motorist.sql` je posodobljen.
+- **Dnevne proge.** Vseh 90 semen v `tracks/daily.json` je bot spet prevozil v običajni in v šibkejši fiziki. Nabor in
+  vrstni red sta ista (današnja proga se ne zamenja), posodobljen je samo `dev` (mediana −0,6 %, 5 semen čez ±10 %).
+- **Preverjeno.** `node tests/run-node.mjs` 470/470. V brskalniku (`?offline=1`) na namizju s tipkovnico (A po spustu ↑)
+  in na telefonu 375×812 z dotikom (»nazaj« po spustu »plin«, `?debug=1`: 27° po 0,3 s pri 11 m/s). Brez padca po spustu
+  nagiba, konzola brez napak.
+
+## Ni bilo narejeno ali preverjeno
+
+- `motorist.sql` (novi `gold_ms`) ni pognan na Supabase. Tam je `gold_ms` le spodnja meja verjetnosti ghosta (40 %
+  zlatega časa); stare vrednosti delujejo, a se razlikujejo do ~11 %.
+- Rekordi na lestvicah ostanejo (seme lestvice ne vsebuje verzije fizike), meta zapiše `phys: 2`. Proga tedna je zdaj
+  Viharni gozd, kjer je zlato strožje (41,9 → 37,5 s); že osvojene medalje ostanejo.
+- Igranje na pravem telefonu in s ploščkom; občutek pri dolgem držanju nagiba nazaj čez vrh grbine. Takrat motor odnese v zrak,
+  zračni nagib pa ga, tako kot prej, zavrti nazaj.
