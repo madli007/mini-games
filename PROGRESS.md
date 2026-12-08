@@ -2964,8 +2964,8 @@ Igralec po spustu plina ni mogel več dvigniti sprednjega kolesa. Spet je šlo �
 
 ## Ni bilo narejeno ali preverjeno
 
-- `motorist.sql` (novi `gold_ms`) ni pognan na Supabase. Tam je `gold_ms` le spodnja meja verjetnosti ghosta (40 %
-  zlatega časa); stare vrednosti delujejo, a se razlikujejo do ~11 %.
+- ~~`motorist.sql` ni pognan na Supabase.~~ Blok TRACKS (novi `gold_ms` vseh 20 prog) je pognan 8. 12. 2026 (projekt
+  `mini-games`, `execute_sql`); `gold_ms` je tam le spodnja meja verjetnosti ghosta (40 % zlatega časa).
 - Rekordi na lestvicah ostanejo (seme lestvice ne vsebuje verzije fizike), meta zapiše `phys: 2`. Proga tedna je zdaj
   Viharni gozd, kjer je zlato strožje (41,9 → 37,5 s); že osvojene medalje ostanejo.
 - Igranje na pravem telefonu in s ploščkom; občutek pri dolgem držanju nagiba nazaj čez vrh grbine. Takrat motor odnese v zrak,
