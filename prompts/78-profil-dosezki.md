@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Pregledni dashboard, javni profil in katalog dosežkov
 
-> **Stanje:** ✅ narejeno (8. 12. 2026, commit `HASH`) — predpogoj 01 ✅ (hub), 02 ✅ (trgovina); točka 78 v `PREDLOGI-IGER.md`
+> **Stanje:** ✅ narejeno (8. 12. 2026, commit `e6e7b0b`) — predpogoj 01 ✅ (hub), 02 ✅ (trgovina); točka 78 v `PREDLOGI-IGER.md`
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/78-profil-dosezki.md in ga v celoti izvedi.«**

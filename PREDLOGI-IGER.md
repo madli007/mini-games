@@ -908,7 +908,7 @@ Kamnito kolo (lahko skupaj z Jamarjem).
 
 ### Hub: preglednost in profil (8. 12. 2026)
 
-78. ✅ **Pregledni dashboard, javni profil in katalog dosežkov** ★★ (hub) — prompt [`78-profil-dosezki`](prompts/78-profil-dosezki.md) (`HASH`)
+78. ✅ **Pregledni dashboard, javni profil in katalog dosežkov** ★★ (hub) — prompt [`78-profil-dosezki`](prompts/78-profil-dosezki.md) (`e6e7b0b`)
     - Dashboard: igre v ospredje, polje za kodo sobe majhno v glavi (na vseh straneh huba), kompaktna vrstica »jaz«,
       lobbyji samo, ko obstajajo, naloge in lestvica v dveh stolpcih, pas »Nazadnje igrano«.
     - `profile.html?id=…`: vizitka s kozmetiko, statistika, rekordi, dosežki; klik na igralca (`ui.who`) povsod odpre profil.
