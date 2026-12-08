@@ -130,7 +130,7 @@ function applyJackpot(j, notify = true) {
   }
   setPool(j.pool);
   $('#lastJp').innerHTML = j.last
-    ? `<span>Zadnji jackpot:</span> ${ui.who(j.last, 'sm', { title: false })} <b>${fmt(j.last.amount)} žetonov</b> <span>${ago(j.last.created_at)}</span>`
+    ? `<span>Zadnji jackpot:</span> ${ui.who(j.last, 'sm', { title: false, link: false })} <b>${fmt(j.last.amount)} žetonov</b> <span>${ago(j.last.created_at)}</span>`
     : '<span>Jackpota še ni zadel nihče.</span>';
 }
 
@@ -293,9 +293,9 @@ async function bonus() {
 }
 
 function bonusRewards(r) {
-  if (r.units && r.best) hub.unlock('polna-skrinja', { title: 'Polna skrinja', icon: '🧰' });
+  if (r.units && r.best) hub.unlock('polna-skrinja');
   if (!r.done) return;
-  hub.unlock('bonus', { title: 'Zakladi Triglava', icon: '🏔️' });
+  hub.unlock('bonus');
   hub.reportEvent('kazino:bonus');
   hub.awardXp(25, 'kazino: bonus');
 }
@@ -424,19 +424,19 @@ async function celebrate(r, free, scatter) {
 /** XP, naloge in dosežki na podlagi strežniškega izida. */
 function rewards(r, ev) {
   if (r.cost) {
-    if (r.stats.spins === 1 || r.stats.spins % REPORT_EVERY === 0) hub.unlock('prvi-vrtljaj', { title: 'Prvi vrtljaj', icon: '🎰' });
+    if (r.stats.spins === 1 || r.stats.spins % REPORT_EVERY === 0) hub.unlock('prvi-vrtljaj');
     if (r.stats.spins % REPORT_EVERY === 0) {
       hub.reportGame({ won: false, players: 1 });
       hub.awardXp(5, 'kazino: 25 vrtljajev');
     }
   }
   if (ev('freeStart').length) {
-    hub.unlock('brezplacni', { title: 'Zlati rog', icon: '📯' });
+    hub.unlock('brezplacni');
     hub.reportEvent('kazino:free');
   }
-  if (r.units >= 400) hub.unlock('mega', { title: 'Mega dobitek', icon: '💥' });
-  if (r.mode === 'free' && r.mult >= 10 && r.units > 0) hub.unlock('x10', { title: 'Množitelj ×10', icon: '🔟' });
-  if (r.jackpot) hub.unlock('jackpot', { title: 'Skupni jackpot', icon: '💎' });
+  if (r.units >= 400) hub.unlock('mega');
+  if (r.mode === 'free' && r.mult >= 10 && r.units > 0) hub.unlock('x10');
+  if (r.jackpot) hub.unlock('jackpot');
   if (ev('freeEnd').length) hub.awardXp(25, 'kazino: brezplačni vrtljaji');
 }
 

@@ -16,6 +16,7 @@ import * as E from './economy.js';
 import * as Q from './quests.js';
 import * as K from './cosmetics.js';
 import * as A from './advent.js';
+import * as ACH from './achievements.js';
 import { ui } from './ui.js';
 import { installLandscapeFullscreen } from './landscape-mode.js';
 
@@ -222,15 +223,22 @@ export const hub = {
   /**
    * Odkleni dosežek (enkrat na igralca). Ob prvem odklepu pokaže toast.
    * @param {string} key npr. 'pod-200' (male črke, številke, - in _)
-   * @param {{title?:string, icon?:string, game?:string}} [opt]
+   * @param {{title?:string, icon?:string, game?:string}} [opt] title/icon: samo za ključe, ki jih katalog ne pozna
    * @returns {Promise<boolean>} true, če je bil odklenjen zdaj
    */
-  async unlock(key, { title = key, icon = '🏆', game = hub.gameId } = {}) {
+  async unlock(key, { title, icon, game = hub.gameId } = {}) {
+    // naslov in ikona iz kataloga (shared/achievements.js); podana vrednost le za dinamične/neznane ključe
+    const d = ACH.def(game, key);
+    if (!d && !ACH.isKnown(game, key) && (hub.offline || param('debug') === '1')) {
+      console.warn(`[hub] dosežek ${game}:${key} ni v katalogu shared/achievements.js`);
+    }
+    title = d?.title || title || key;
+    icon = d?.icon || icon || '🏆';
     if (!hub.profile) return false;
     try {
       const fresh = await hub.backend.unlock({ game, key, title, icon });
       if (fresh) {
-        ui.toast(`Dosežek odklenjen: ${title} · +${E.COINS.ACHIEVEMENT} 🪙`, { icon, duration: 3500 });
+        ui.toast(`Dosežek odklenjen: ${title} · +${E.COINS.ACHIEVEMENT} 🪙`, { icon, duration: 3500, href: hub.link('profile.html#dosezki') });
         await hub.refreshProfile();
         await hub._questEvents([{ name: 'ach' }]);
       }
@@ -245,8 +253,8 @@ export const hub = {
    * Moji dosežki.
    * @param {{game?:string|null}} [opt] game: null = vse igre
    */
-  async getAchievements({ game = hub.gameId } = {}) {
-    return hub.backend.getAchievements({ game });
+  async getAchievements({ game = hub.gameId, userId = hub.userId } = {}) {
+    return hub.backend.getAchievements({ game, userId });
   },
 
   /* ------------------------------ ghosti ------------------------------ */
@@ -746,6 +754,24 @@ export const hub = {
     catch (e) { console.warn('yearRecap:', e.message); return null; }
   },
 
+  /**
+   * Javni profil igralca (profile.html): { profile, stats } — stats iz RPC public_profile (ali null ob napaki).
+   * stats: { games, days_played, log_start, fav_game: { game, n }, items, achievements, players,
+   *          records: [{ game, best, rank, total }], ach_stats: [{ game, key, holders }] } — brez kovancev.
+   * @param {string} [id] privzeto jaz
+   * @returns {Promise<{profile:Object|null, stats:Object|null}>}
+   */
+  async getPublicProfile(id = hub.userId) {
+    const profile = id ? await hub.backend.getProfile(id).catch(() => null) : null;
+    if (!profile) return { profile: null, stats: null };
+    let stats = null;
+    try { stats = await hub.backend.publicProfile({ id, asc: await hub._ascGames() }); }
+    catch (e) { console.warn('publicProfile:', e.message); }
+    // kovanci drugih igralcev so zasebni
+    const pub = id === hub.userId ? profile : { ...profile, coins: undefined };
+    return { profile: pub, stats };
+  },
+
   /** Skupni pregled družbe (igralci z ≥ 5 igrami v letu): nagrade »najbolj zagnan«, »nočna ptica«, »rekorder«. */
   async getGroupRecap({ year = +hub._adventToday().slice(0, 4) } = {}) {
     if (!hub.profile) return null;
@@ -961,5 +987,5 @@ function withTimeout(p, ms) {
   return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('časovna omejitev')), ms))]);
 }
 
-export { ui, Room, U as util, E as economy, Q as quests, K as cosmetics, A as advent };
+export { ui, Room, U as util, E as economy, Q as quests, K as cosmetics, A as advent, ACH as achievements };
 export default hub;

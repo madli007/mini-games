@@ -427,7 +427,7 @@ async function publish() {
     refresh(true); save();
     const g = S.load('motorist:editor:ghost', null);
     if (g?.hash === hash) hub.saveGhost({ level: 'custom:' + r.id, timeMs: verified.time, data: g.data });
-    hub.unlock('urednik', { title: 'Urednik', icon: '✏️' });
+    hub.unlock('urednik');
     ui.toast('Proga je objavljena!', { icon: '🌍' });
   } catch (e) { console.warn(e); ui.toast(e.message || 'Objava ni uspela.', { icon: '⚠️' }); }
 }

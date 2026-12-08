@@ -1,3 +1,4 @@
+import { gameAch } from '../../shared/achievements.js';
 /* =====================================================================
    MOTORIST — rules.js: kazen, medalje, odklepanje, XP, dosežki. Čista logika (testi: tests/motorist.js).
    ===================================================================== */
@@ -60,19 +61,5 @@ export const boardSeed = id => 'track:' + id;
 export const setSeed = n => 'set:' + n;
 export const customSeed = id => 'custom:' + id;
 
-export const ACH = [
-  { key: 'prva-proga', title: 'Prvi kilometri', icon: '🏍️', desc: 'Prevozi prvo progo.' },
-  { key: 'brez-padca', title: 'Trdno v sedlu', icon: '🧷', desc: 'Prevozi progo sklopa 2 brez napake.' },
-  { key: 'zlati-sklop', title: 'Zlati sklop', icon: '🏆', desc: 'Osvoji zlato na vseh progah sklopa 1.' },
-  { key: 'salto', title: 'Salto', icon: '🔄', desc: 'Poln obrat v zraku in pristanek na kolesih.' },
-  { key: 'wheelie', title: 'Po zadnjem', icon: '🦄', desc: 'Pelji 5 sekund samo po zadnjem kolesu.' },
-  { key: 'ragdoll', title: 'Krpasta lutka', icon: '🤕', desc: 'Padi 10-krat v eni vožnji.' },
-  { key: 'urednik', title: 'Urednik', icon: '✏️', desc: 'Objavi svojo progo.' },
-  { key: 'priljubljena', title: 'Priljubljena proga', icon: '💛', desc: 'Tvojo progo je prevozilo 5 drugih igralcev.' },
-  { key: 'tedenski', title: 'Zmagovalec tedna', icon: '📅', desc: 'Zmagaj na progi tedna (vsaj dva igralca).' },
-  { key: 'ekstrem', title: 'Ekstrem', icon: '🧗', desc: 'Osvoji zlato na progi sklopa 4.' },
-  { key: 'dnevni-niz', title: 'Teden zapored', icon: '🔥', desc: 'Prevozi dnevno progo 7 dni zapored.' },
-  { key: 'tovarna', title: 'Izmenovodja', icon: '🏭', desc: 'Osvoji zlato na aluminijasti tovarni.' },
-  { key: 'kockar', title: 'Kockar', icon: '🎲', desc: 'Prevozi 10 različnih naključnih prog do cilja.' },
-  { key: 'nemogoce', title: 'Nemogoče', icon: '💀', desc: 'Prevozi naključno progo težavnosti Nemogoča.' },
-];
+// naslovi, ikone in opisi: shared/achievements.js (katalog dosežkov)
+export const ACH = gameAch('motorist').filter(a => a.cat !== 'pokali');

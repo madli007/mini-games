@@ -8,6 +8,7 @@ import * as S from '../../shared/storage.js';
 import * as U from './logic.js';
 import * as A from './audio.js';
 import { startCloud } from './cloud.js';
+import { gameAch } from '../../shared/achievements.js';
 
 const GAME = U.GAME;
 const $ = s => document.querySelector(s);
@@ -19,18 +20,8 @@ const AUTO = DEBUG && params.get('auto') === '1';
 const SCALE = DEBUG ? 0.3 : 1;          // ?debug=1: krajši cilji za hiter test
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
-const ACH = [
-  { key: 'prvi-stop', title: 'Prvi stop', icon: '⏱️', desc: 'Odigraj rundo do konca' },
-  { key: 'popolno', title: 'Popolno!', icon: '✨', desc: 'Krog z odstopanjem ≤ 10 ms' },
-  { key: 'slepec', title: 'Na slepo', icon: '🙈', desc: 'Krog brez vidne ure, odstopanje ≤ 50 ms' },
-  { key: 'pod-500', title: 'Natančen', icon: '🎯', desc: 'Runda Srednje ali težje pod 500 ms skupaj' },
-  { key: 'pod-200', title: 'Švicarska ura', icon: '⌚', desc: 'Runda Srednje ali težje pod 200 ms skupaj' },
-  { key: 'trije-popolni', title: 'Hat-trick', icon: '🎩', desc: '3 popolni krogi v eni rundi' },
-  { key: 'dolga-pot', title: 'Dolga pot', icon: '🛤️', desc: 'Cilj 30 s ali več, odstopanje ≤ 200 ms' },
-  { key: 'zadnji-stoji', title: 'Zadnji stoji', icon: '🏆', desc: 'Zmagaj Zadnji stoji z vsaj 4 igralci' },
-  { key: 'dvoboj', title: 'Ura ne laže', icon: '👑', desc: 'Zmagaj dvoboj z vsaj 4 igralci' },
-  { key: 'vztrajen', title: 'Točen kot ura', icon: '📅', desc: 'Dnevni izziv 7 dni zapored' },
-];
+// naslovi, ikone in opisi: shared/achievements.js (katalog dosežkov)
+const ACH = gameAch('ustavi-uro');
 const achDef = k => ACH.find(a => a.key === k);
 const unlock = k => hub.unlock(k, { title: achDef(k).title, icon: achDef(k).icon });
 async function unlockMany(keys) { for (const k of keys) await unlock(k); }

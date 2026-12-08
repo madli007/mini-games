@@ -90,13 +90,22 @@ export const ui = {
    * Uporablja se povsod (glava, lobby, lestvice, rezultati), zato se kozmetika vidi v vseh igrah.
    * @param {{nickname:string, avatar:Object, equipped?:Object}} p
    * @param {''|'sm'|'lg'} [size]
-   * @param {{title?:boolean}} [opt] title: false = brez naslova pod vzdevkom
+   * @param {{title?:boolean, link?:boolean}} [opt] title: false = brez naslova pod vzdevkom
+   *   link: povezava na javni profil (profile.html?id=…), kadar ima p id (ali user_id). Privzeto vklopljena,
+   *   razen med igro v sobi (hub.room) — tam bi klik zapustil igro. link: false = nikoli.
    */
-  who(p, size = 'sm', { title = true } = {}) {
+  who(p, size = 'sm', { title = true, link = true } = {}) {
     const badge = eqItem(p, 'badge');
     const t = title ? eqItem(p, 'title') : null;
-    return `<span class="mg-who">${avatarHtml(p, size)}<span class="mg-who__txt"><span class="mg-who__line">${nameHtml(p)}${badge ? `<span class="mg-who__badge" title="${esc(badge.name)}">${esc(badge.value)}</span>` : ''}</span>${t ? `<small class="mg-who__title mgc-${esc(t.id)}">${esc(t.value)}</small>` : ''}</span></span>`;
+    const inner = `${avatarHtml(p, size)}<span class="mg-who__txt"><span class="mg-who__line">${nameHtml(p)}${badge ? `<span class="mg-who__badge" title="${esc(badge.name)}">${esc(badge.value)}</span>` : ''}</span>${t ? `<small class="mg-who__title mgc-${esc(t.id)}">${esc(t.value)}</small>` : ''}</span>`;
+    const href = link && !(hub.room && !hub.room.left) ? profileHref(p) : null;
+    return href
+      ? `<a class="mg-who mg-who--link" href="${esc(href)}" title="Profil: ${esc(p?.nickname || '')}">${inner}</a>`
+      : `<span class="mg-who">${inner}</span>`;
   },
+
+  /** Povezava na javni profil igralca (p.id ali p.user_id) ali null. */
+  profileHref: p => profileHref(p),
 
   /** Oblikovan znesek kovancev (1.240). */
   coins: fmtCoins,
@@ -108,22 +117,29 @@ export const ui = {
 
   /**
    * Zgornja vrstica: »← Hub«, ime igre, profil (avatar, vzdevek, nivo). Klik na profil odpre urejanje.
-   * @param {{title:string, back?:string|false, parent?:HTMLElement}} opt back: povezava za gumb (privzeto hub)
+   * @param {{title:string, back?:string|false, parent?:HTMLElement, join?:boolean, chip?:'edit'|'profile'}} opt
+   *   back: povezava za gumb (privzeto hub) · join: majhno polje »koda sobe« (dashboard, trgovina, profil;
+   *   el.joinRoom(koda) pridruži programsko) · chip: 'profile' = klik na avatar odpre profil (privzeto urejanje)
    * @returns {HTMLElement}
    */
-  header({ title, back, parent = document.body } = {}) {
+  header({ title, back, parent = document.body, join = false, chip: chipMode = 'edit' } = {}) {
     const href = back === false ? null : (back || hub.link(''));
     const el = h(`<header class="mg-header">
       ${href ? `<a class="mg-btn mg-btn--ghost mg-btn--small mg-header__back" href="${esc(href)}">← Hub</a>` : ''}
       <div class="mg-header__title">${esc(title || '')}</div>
       <span class="mg-offline mg-hidden" title="">Offline</span>
+      ${join ? JOIN_HTML : ''}
       <a class="mg-coin-chip mg-hidden" href="${esc(hub.link('shop.html'))}" title="Kovanci — odpri trgovino" aria-label="Kovanci, odpri trgovino"></a>
-      <button class="mg-profile-chip" type="button" aria-label="Uredi profil"></button>
+      <button class="mg-profile-chip" type="button" aria-label="${chipMode === 'profile' ? 'Moj profil' : 'Uredi profil'}"></button>
     </header>`);
     const chip = el.querySelector('.mg-profile-chip');
     const coin = el.querySelector('.mg-coin-chip');
     const off = el.querySelector('.mg-offline');
-    chip.addEventListener('click', () => ui.profileModal());
+    chip.addEventListener('click', () => {
+      if (chipMode === 'profile' && hub.profile) location.href = hub.link('profile.html');
+      else ui.profileModal();
+    });
+    if (join) setupJoin(el);
     const render = p => {
       if (hub.offline) {
         off.classList.remove('mg-hidden');
@@ -155,13 +171,15 @@ export const ui = {
    * @param {string} text
    * @param {{icon?:string, duration?:number}} [opt]
    */
-  toast(text, { icon = '', duration = 2600 } = {}) {
+  toast(text, { icon = '', duration = 2600, href = '' } = {}) {
     if (typeof document === 'undefined') return;
     if (!toastWrap || !toastWrap.isConnected) {
       toastWrap = h('<div class="mg-toasts" role="status" aria-live="polite"></div>');
       document.body.appendChild(toastWrap);
     }
-    const t = h(`<div class="mg-toast">${icon ? `<span class="mg-toast__icon">${esc(icon)}</span>` : ''}<span>${esc(text)}</span></div>`);
+    // href: klikljiv toast (v igri se odpre v novem zavihku, da igra teče naprej)
+    const open = href ? `a href="${esc(href)}"${hub.gameId ? ' target="_blank" rel="noopener"' : ''}` : 'div';
+    const t = h(`<${open} class="mg-toast${href ? ' mg-toast--link' : ''}">${icon ? `<span class="mg-toast__icon">${esc(icon)}</span>` : ''}<span>${esc(text)}</span>${href ? '<span class="mg-toast__go" aria-hidden="true">→</span>' : ''}</${href ? 'a' : 'div'}>`);
     toastWrap.appendChild(t);
     setTimeout(() => { t.classList.add('mg-out'); setTimeout(() => t.remove(), 320); }, duration);
   },
@@ -356,7 +374,7 @@ export const ui = {
         lastRows = rows;
         body.innerHTML = rows.length
           ? `<table class="mg-table"><tbody>${rows.map((r, i) => `<tr class="${r.user_id === hub.userId ? 'mg-me' : ''}${onRow ? ' mg-click' : ''}" data-i="${i}"${onRow ? ' tabindex="0" role="button"' : ''}>
-              <td class="mg-rank">${i + 1}.</td><td>${ui.who(r)}</td><td class="mg-num">${esc((t.format || format)(r.score))}${rowHint ? rowHint(r, t) : ''}</td></tr>`).join('')}</tbody></table>`
+              <td class="mg-rank">${i + 1}.</td><td>${ui.who(r, 'sm', { link: !onRow })}</td><td class="mg-num">${esc((t.format || format)(r.score))}${rowHint ? rowHint(r, t) : ''}</td></tr>`).join('')}</tbody></table>`
           : '<div class="mg-empty">Še ni rezultatov. Bodi prvi!</div>';
       } catch (e) {
         body.innerHTML = `<div class="mg-empty">Lestvice ni bilo mogoče naložiti.</div>`;
@@ -436,7 +454,7 @@ export const ui = {
     const render = players => {
       count.textContent = `${players.length}/${room.maxPlayers}`;
       // posodobi samo spremenjene vrstice (da animacija ne utripa)
-      const want = players.map(p => [p.id, `${ui.who(p)}
+      const want = players.map(p => [p.id, `${ui.who(p, 'sm', { link: false })}
         ${p.isHost ? '<span class="mg-badge mg-badge--yellow">Host</span>' : ''}
         ${p.ready ? '<span class="mg-badge mg-badge--green">Pripravljen</span>' : '<span class="mg-badge">Čaka</span>'}
         ${room.isHost && p.id !== hub.userId ? `<button class="mg-btn mg-btn--ghost mg-btn--small" data-kick="${esc(p.id)}" title="Odstrani" aria-label="Odstrani igralca">✕</button>` : ''}`]);
@@ -512,7 +530,7 @@ export const ui = {
         <div class="mg-podium__score">${esc(scoreOf(p))}</div>
         <div class="mg-podium__block mg-podium__block--${place}">${place}</div></div>`).join('')}</div>
       ${players.length > 3 ? `<table class="mg-table"><tbody>${players.slice(3).map((p, i) => `<tr class="${p.id === hub.userId ? 'mg-me' : ''}">
-        <td class="mg-rank">${i + 4}.</td><td>${ui.who(p)}</td><td class="mg-num">${esc(scoreOf(p))}</td></tr>`).join('')}</tbody></table>` : ''}
+        <td class="mg-rank">${i + 4}.</td><td>${ui.who(p, 'sm', { link: false })}</td><td class="mg-num">${esc(scoreOf(p))}</td></tr>`).join('')}</tbody></table>` : ''}
       ${(() => { const me = players.find(p => p.id === hub.userId); return me?.xp ? `<p class="mg-center mg-xp-gain">+${me.xp} XP</p>` : ''; })()}
       ${extraHtml}`;
     const fx = eqItem(players[0], 'win');
@@ -610,4 +628,71 @@ async function renderQr(el, text) {
     el.innerHTML = '<span style="color:#000;font:700 12px sans-serif;text-align:center">QR ni na voljo</span>';
     console.warn('QR:', e.message);
   }
+}
+
+/** Povezava na javni profil (p.id ali p.user_id) ali null. */
+function profileHref(p) {
+  const id = p && typeof p === 'object' ? (p.id || p.user_id) : null;
+  if (!id || typeof id !== 'string') return null;
+  try { return hub.link('profile.html?id=' + encodeURIComponent(id)); } catch { return null; }
+}
+
+/* ------------------------------------------------ polje »koda sobe« v glavi */
+const JOIN_HTML = `<form class="mg-join" autocomplete="off" aria-label="Pridruži se sobi s kodo">
+  <button type="button" class="mg-join__toggle" aria-label="Pridruži se s kodo" title="Pridruži se s kodo">🔑</button>
+  <span class="mg-join__box">
+    <input class="mg-input mg-input--code mg-join__input" maxlength="4" inputmode="text" autocapitalize="characters"
+      spellcheck="false" placeholder="KODA" aria-label="Koda sobe (4 znaki)">
+    <button class="mg-btn mg-btn--primary mg-btn--small mg-join__go" type="submit" aria-label="Vstopi v sobo">→</button>
+  </span>
+  <span class="mg-join__err" role="alert"></span>
+</form>`;
+
+/** Validacija kode sobe: null = v redu, sicer sporočilo za igralca. */
+export function joinCodeError(code) {
+  if (/^[A-HJ-NP-Z2-9]{4}$/.test(code)) return null;
+  return /[01IO]/.test(code) ? 'Koda nima črk O, I ali številk 0, 1.' : 'Koda ima 4 znake.';
+}
+
+function setupJoin(el) {
+  const form = el.querySelector('.mg-join');
+  const input = form.querySelector('.mg-join__input');
+  const err = form.querySelector('.mg-join__err');
+  const go = form.querySelector('.mg-join__go');
+  const say = msg => { err.textContent = msg || ''; form.classList.toggle('has-err', !!msg); };
+  form.querySelector('.mg-join__toggle').addEventListener('click', () => {
+    form.classList.toggle('is-open');
+    if (form.classList.contains('is-open')) input.focus();
+  });
+  input.addEventListener('input', () => {
+    input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    say('');
+  });
+  input.addEventListener('blur', () => { if (!input.value) setTimeout(() => say(''), 150); });
+  const joinRoom = async raw => {
+    const code = String(raw || '').trim().toUpperCase();
+    input.value = code;
+    const bad = joinCodeError(code);
+    if (bad) { form.classList.add('is-open'); say(bad); input.focus(); return; }
+    form.classList.add('is-open');
+    say('Iščem sobo …');
+    go.disabled = true;
+    try {
+      const r = await hub.findRoom(code);
+      if (!r) { say('Soba s to kodo ne obstaja.'); return; }
+      const games = await hub.games();
+      const g = games.find(x => x.id === r.game);
+      if (!g || g.status !== 'live') { say('Ta igra še ni na voljo.'); return; }
+      if (r.status === 'finished') { say('Igra v tej sobi je že končana.'); return; }
+      const u = new URL(hub.link(g.path));
+      u.searchParams.set('room', r.code);
+      location.href = u.href;
+    } catch (ex) {
+      say('Napaka: ' + (ex.message || ex));
+    } finally {
+      go.disabled = false;
+    }
+  };
+  form.addEventListener('submit', e => { e.preventDefault(); joinRoom(input.value); });
+  el.joinRoom = joinRoom;
 }

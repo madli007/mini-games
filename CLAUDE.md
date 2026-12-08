@@ -5,11 +5,13 @@ Zbirka spletnih iger za igranje s prijatelji (do 10 ljudi). Statična stran na G
 
 ## Struktura
 ```
-index.html, dashboard.js, dashboard.css   dashboard (seznam iger, profil, naloge, lobbyji, lestvica, dosežki)
+index.html, dashboard.js, dashboard.css   dashboard (igre, nazadnje igrano, jaz, naloge, lobbyji, lestvica)
+profile.html, profile.js, profile.css     javni profil igralca (?id=…): vizitka, statistika, dosežki, rekordi
 shop.html, shop.js, shop.css             trgovina s kozmetiko in garderoba
 recap.html, recap.js, recap.css          letni povzetek »Tvoje leto v mini igrah« (shared/recap.js)
 games.json, games.schema.json             register iger (+ JSON Schema)
 shared/                                   skupni API za igre — dokumentacija: shared/README.md
+shared/achievements.js                    katalog dosežkov (vir resnice za naslove, ikone, kategorije)
 games/<id>/                               ena igra = ena mapa (index.html + svoji moduli)
 supabase/schema.sql                       shema huba (idempotentna)
 supabase/games/<id>.sql                   lastne tabele posamezne igre (če jih potrebuje)
@@ -65,6 +67,7 @@ PROGRESS.md                               dnevnik dela
 1. Mapa `games/<id>/` z `index.html` (`<body class="mg">`, `../../shared/ui.css`) in moduli.
 2. `await hub.init({ gameId: '<id>' })`, `ui.header({ title })`.
 3. Čisto logiko daj v ločen modul (npr. `logic.js`) in jo dodaj v `tests/tests.js`. Po vsaki igri `hub.reportGame(...)`.
+   Nove dosežke vpiši v `shared/achievements.js` (UI igre jih bere z `achievements.gameAch('<id>')`, `hub.unlock(key)`).
 4. V `games.json` spremeni vnos iz `"status": "soon"` v `"live"` (ali dodaj nov vnos po `games.schema.json`).
 5. Igro dodaj v glavni `README.md` (seznam iger zgoraj in razdelek »Struktura«).
 6. Preverjanja (spodaj), posodobi `PROGRESS.md`, commit.

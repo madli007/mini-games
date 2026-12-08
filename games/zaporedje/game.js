@@ -9,6 +9,7 @@ import * as Z from './logic.js';
 import { createBoard } from './board.js';
 import * as A from './audio.js';
 import { startCloud } from './cloud.js';
+import { gameAch } from '../../shared/achievements.js';
 
 const GAME = 'zaporedje';
 const $ = s => document.querySelector(s);
@@ -17,18 +18,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fmtLen = n => `${n} ${n === 1 ? 'korak' : n === 2 ? 'koraka' : n === 3 || n === 4 ? 'koraki' : 'korakov'}`;
 const LEAD = 900;   // premor pred predvajanjem kroga
 
-const ACH = [
-  { key: 'prvi-koraki', title: 'Prvi koraki', icon: '👣', desc: 'Doseži zaporedje 5' },
-  { key: 'slon', title: 'Spomin kot slon', icon: '🐘', desc: 'Doseži zaporedje 15' },
-  { key: 'mojster', title: 'Mojster zaporedij', icon: '🎼', desc: 'Doseži zaporedje 25' },
-  { key: 'genij', title: 'Človeški trdi disk', icon: '💾', desc: 'Doseži zaporedje 40' },
-  { key: 'zrcalo', title: 'Skozi ogledalo', icon: '🪞', desc: 'V dnevnem z modifikatorjem Zrcalo doseži 10' },
-  { key: 'posluh', title: 'Absolutni posluh', icon: '👂', desc: 'Z modifikatorjem Samo posluh doseži 10' },
-  { key: 'dvoboj', title: 'Zadnji spomin', icon: '👑', desc: 'Zmagaj spominski dvoboj z vsaj 4 igralci' },
-  { key: 'skladatelj', title: 'Skladatelj', icon: '✍️', desc: 'V štafeti dodaj korak, na katerem izpadeta vsaj 2' },
-  { key: 'strela', title: 'Strela', icon: '⚡', desc: 'Krog z 10+ koraki s povprečjem pod 300 ms' },
-  { key: 'vztrajen', title: 'Vztrajen', icon: '📅', desc: 'Dnevni izziv 7 dni zapored' },
-];
+// naslovi, ikone in opisi: shared/achievements.js (katalog dosežkov)
+const ACH = gameAch('zaporedje');
 const achDef = k => ACH.find(a => a.key === k);
 const unlock = k => hub.unlock(k, { title: achDef(k).title, icon: achDef(k).icon });
 async function unlockMany(keys) { for (const k of keys) await unlock(k); }

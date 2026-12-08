@@ -6,6 +6,7 @@
 import { rng } from '../../shared/util.js';
 import { isoWeek } from '../../shared/quests.js';
 import { scoreOf, medalsFromDev, MEDALS } from './rules.js';
+import { gameAch } from '../../shared/achievements.js';
 
 /** Težavnosti. perTrack: dovoljene napake na progo (Infinity = brez omejitve); unlocks: konec šteje za odklepe. */
 export const DIFFS = {
@@ -238,14 +239,8 @@ export const saveOf = (r, t) => ({ run: { cup: r.cup, diff: r.diff, ids: r.ids, 
 
 /* ------------------------------------------------------------ dosežki */
 
-export const ACH = [
-  { key: 'pokal-prvi', title: 'Prvi pokal', icon: '🏆', desc: 'Končaj turnir na Normalni ali Brez napake.' },
-  { key: 'pokal-velika', title: 'Velika nagrada', icon: '🏁', desc: 'Končaj Veliko nagrado na Normalni ali Brez napake.' },
-  { key: 'pokal-pekel', title: 'Iz pekla', icon: '🔥', desc: 'Končaj Peklenski pokal.' },
-  { key: 'pokal-brez', title: 'Brez napake', icon: '💎', desc: 'Končaj turnir na težavnosti Brez napake.' },
-  { key: 'pokal-tedni', title: 'Redni gost', icon: '📅', desc: 'Končaj tedenski pokal v 3 različnih tednih.' },
-  { key: 'pokal-zlato', title: 'Zlati pokal', icon: '🥇', desc: 'Osvoji zlato medaljo turnirja.' },
-];
+// naslovi, ikone in opisi: shared/achievements.js (katalog dosežkov)
+export const ACH = gameAch('motorist').filter(a => a.cat === 'pokali');
 /**
  * Dosežki ob koncu turnirja. @param {{cup, diff, medal, weeks:number}} e weeks = različni tedni s končanim tedenskim pokalom
  * @returns {string[]} ključi

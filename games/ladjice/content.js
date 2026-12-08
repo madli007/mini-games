@@ -1,3 +1,4 @@
+import { gameAch } from '../../shared/achievements.js';
 /* =====================================================================
    POTAPLJANJE LADJIC — vsebina (čisti podatki, brez DOM-a):
    kapitani, predmeti, modifikatorji dneva, pogodbe, komentator, dosežki.
@@ -142,19 +143,8 @@ export const LINES = {
 export const LINE_COUNT = Object.values(LINES).reduce((a, l) => a + l.length, 0);
 
 /** Dosežki igre. */
-export const ACHIEVEMENTS = [
-  { key: 'prva-krv', title: 'Prva krv', icon: '🩸', desc: 'Prvi zadetek v igri ladjic' },
-  { key: 'admiral', title: 'Admiral', icon: '🎖️', desc: 'Premagaj AI na težavnosti Admiral' },
-  { key: 'brez-praske', title: 'Brez praske', icon: '🛡️', desc: 'Zmagaj dvoboj brez izgubljene ladje' },
-  { key: 'royale', title: 'Kralj morja', icon: '👑', desc: 'Zmagaj battle royale z vsaj 5 igralci' },
-  { key: 'comeback', title: 'Vstajenje', icon: '🫀', desc: 'Zmagaj z le še eno preživelo ladjo' },
-  { key: 'torpedist', title: 'Torpedist', icon: '🚀', desc: 'Potopi ladjo z enim torpedom' },
-  { key: 'vaba', title: 'Nasedli so', icon: '🎈', desc: 'Nasprotnik zadene tvojo vabo' },
-  { key: 'snajper', title: 'Snajper', icon: '🎯', desc: 'Dnevni izziv v največ 30 strelih' },
-  { key: 'pogodbenik', title: 'Plačanec', icon: '📜', desc: 'Izpolni 10 pogodb (skupno)' },
-  { key: 'duh', title: 'Maščevanje iz groba', icon: '👻', desc: 'Kot duh z meteorjem potopi ladjo' },
-  { key: 'vsi-kapitani', title: 'Flota legend', icon: '⚓', desc: 'Zmagaj z vsakim kapitanom vsaj enkrat' },
-];
+// naslovi, ikone in opisi: shared/achievements.js (katalog dosežkov)
+export const ACHIEVEMENTS = gameAch('ladjice');
 
 /** Emote reakcije. */
 export const EMOTES = ['😂', '😱', '🔥', '🫡', '🧂', '👀'];

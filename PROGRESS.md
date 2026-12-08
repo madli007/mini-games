@@ -2870,3 +2870,41 @@ Cela Pot (18 odsekov, 2 zemljevida, konec): 1025 s, 165.310 točk. Vsi odseki 40
 - Preverjeno: emulacija telefona 740×360 (napis, klic `requestFullscreen` ob tapu), namizje brez napisa, manifest in ikone 200,
   konzola brez napak, `node tests/run-node.mjs` 449/449.
 - Ni preverjeno: pravi telefon (vgrajeni brskalnik Claude cel zaslon zavrne), namestitev PWA; iPhone Safari cela zaslona za strani ne podpira.
+
+---
+
+# Profil in dosežki (prompt 78, 8. 12. 2026)
+
+## Načrt
+- [x] Katalog `shared/achievements.js` (226 dosežkov, 17 kategorij, skriti, dinamični `skoki:odklep-*`) + testi `tests/achievements.js`
+- [x] Igre berejo naslove/ikone iz kataloga (`gameAch`), `hub.unlock` vzame naslov iz kataloga, neznan ključ → `console.warn` (offline/`?debug=1`)
+- [x] `profile.html` (Pregled · Dosežki · Rekordi), lasten / tuj / neobstoječ profil, `public_profile` RPC (+ lokalni adapter)
+- [x] `ui.who` povezuje na profil (`{ link: false }`, samodejno izklopljeno v aktivni sobi), avatar v glavi dashboarda → profil
+- [x] Dashboard: koda sobe v glavi (`ui.header({ join: true })`, 🔑 na telefonu), kompaktna vrstica »jaz«, »Nazadnje igrano«,
+      lobbyji le, ko obstajajo (+ »● N« v glavi), naloge (strnjene) in lestvica v dveh stolpcih, klikljiv toast dosežka
+- [x] SQL v `schema.sql`, migracija na Supabase, advisors
+
+## Dnevnik
+- Katalog po igrah: hub 1, reakcija 5, bozicni-pinball 12, ladjice 11, krogla 21, rusilec 10, zaporedje 10, herodle 30,
+  frnikole 6, skoki 36, ustavi-uro 10, svetisce 7, patrulja 15, kolo 18, motorist 20, gneca 7, kazino 7 = **226**.
+- Test skladnosti v obe smeri: vsak `hub.unlock('…')` v kodi iger je v katalogu in vsak (nedinamični) vnos kataloga
+  se pojavi v kodi (`tests/run-node.mjs` zbere ključe iz iger, `cups.json` Krogle in `collection.js` Herodla).
+- Vsi ključi, ki so že v bazi (`achievements`), so v katalogu (`odklep-*` prek dinamične predpone).
+- `private.public_profile(p_id, p_asc)` (security definer) + `public.public_profile` (invoker), samo `authenticated`;
+  vrne števila iz `play_log` (ne vrstic), rekorde prek `private.recap_ranks`, redkost dosežkov; kovancev ne vrne.
+- Popravek ob preverjanju: `.dash-section` (flex) je povozil mrežo `.mg-grid--2`, zato naloge in lestvica nista bili v dveh
+  stolpcih; glava na 375 px se je prelila → indikator sob na telefonu le »● N«, čip profila le avatar, manjši razmiki.
+- Preverjeno (`?offline=1`): dashboard (namizje 1280 in telefon 375×812, brez vodoravnega drsenja), profil lasten (vsi trije
+  zavihki, rekord Reakcije z enoto ms in medaljo), tuj (`?igralec=2` prek povezave na lestvici; brez kovancev in gumbov
+  urejanja), neobstoječ id (»Profila ni«), trgovina; pridružitev s kodo iz glave v trgovini (male črke) → soba,
+  napačna koda na profilu → »Soba s to kodo ne obstaja.«, `?room=KODA` na dashboardu → igra; indikator »● 1 soba« in
+  razdelek lobbyjev; v sobi `ui.who` brez povezav; toast dosežka vodi na `profile.html#dosezki`; konzola brez napak na
+  dashboardu, profilu, trgovini, Reakciji (tudi MP lobby), Herodlu, Skokih. `node tests/run-node.mjs` 470/470,
+  `tests.html` 470/470, pinball 180/180. Supabase: migracija `public_profile`, klic kot `authenticated` (simuliran JWT,
+  transakcija z rollbackom) vrne pričakovan JSON; advisors brez novih opozoril (le obstoječa).
+
+## Ni bilo preverjeno
+- Profil v brskalniku na pravem Supabaseu (z anonimno prijavo bi nastal nov uporabnik v produkcijski bazi) — RPC je
+  preverjen le s SQL-om.
+- Pravi telefon; odklepanje vseh dosežkov z dejanskim igranjem (preverjeno z doslednostnim testom kode in kataloga).
+- Skriti dosežki v igrah z lastnim seznamom (Krogla, Rušilec, Skoki) so preverjeni le s testi, ne vizualno v vsaki igri.

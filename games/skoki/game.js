@@ -26,6 +26,7 @@ import { resultOf, dailyPick, DAILY_TRIES, msToMidnight, isOpen, unlocksBy, unlo
 import { flagOf } from './jumpers.js';
 import { startCloud } from './cloud.js';
 import { skinFromEquipped, flagEmoji, YELLOW } from './gear.js';
+import { gameAch } from '../../shared/achievements.js';
 
 const GAME = 'skoki';
 const $ = s => document.querySelector(s);
@@ -40,47 +41,8 @@ const fmt1 = v => (Math.round(v * 10) / 10).toLocaleString('sl-SI', { minimumFra
 const sign = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt1(Math.abs(v));
 
 /* ------------------------------------------------------------ dosežki */
-const ACH = [
-  { key: 'prvi-skok', title: 'Prvi skok', icon: '🎿', desc: 'Skoči svoj prvi skok' },
-  { key: 'k-tocka', title: 'K-točka', icon: '🎯', desc: 'Prvič skoči do K-točke' },
-  { key: 'hs', title: 'Do HS', icon: '🚀', desc: 'Skoči do HS brez padca' },
-  { key: 'popoln-odriv', title: 'Popoln odriv', icon: '✨', desc: 'Odriv v oknu ±35 ms' },
-  { key: 'telemark-19', title: 'Telemark za 19', icon: '🧑‍⚖️', desc: 'Vsaj štirje sodniki ti dajo 19 ali več' },
-  { key: 'snezni-angel', title: 'Snežni angel', icon: '👼', desc: 'Prvi padec' },
-  { key: 'vse-tri', title: 'Vse tri', icon: '🏔️', desc: 'Čez K na vseh treh skakalnicah' },
-  { key: 'zavora', title: 'Zavora', icon: '🪂', desc: 'Pristani pred polovico K-točke' },
-  { key: 'veter-v-hrbet', title: 'Veter v hrbet', icon: '🌬️', desc: 'Čez K s hrbtnim vetrom vsaj 2 m/s' },
-  { key: 'stotica', title: 'Stotica', icon: '💯', desc: 'Skoči 100 skokov' },
-  // 2. faza: tekma, letalnica, Luna, dnevni izziv
-  { key: 'zmaga', title: 'Zmaga', icon: '🥇', desc: 'Prva zmaga na tekmi' },
-  { key: 'deset', title: 'Deseterica', icon: '🔟', desc: 'Zmaga na tekmi z 10 ljudmi' },
-  { key: 'obrat', title: 'Obrat', icon: '🔄', desc: 'Zmaga iz 4. mesta ali nižje po 1. seriji' },
-  { key: 'letalec', title: 'Letalec', icon: '🦅', desc: 'Skok čez 200 m' },
-  { key: 'orlovo-gnezdo', title: 'Orlovo gnezdo', icon: '🪺', desc: 'Čez HS na letalnici brez padca' },
-  { key: 'luna', title: 'Mali korak', icon: '🌕', desc: 'Skok na Luni' },
-  { key: 'zirija', title: 'Žirija!', icon: '🚩', desc: 'Skok, po katerem je žirija znižala zalet' },
-  { key: 'dnevni-7', title: 'Teden izzivov', icon: '📅', desc: 'Dnevni izziv 7 dni zapored' },
-  { key: 'zvoncek', title: 'Kravji zvonec', icon: '🔔', desc: 'Pošlji 100 reakcij' },
-  // prave skakalnice
-  { key: 'prava-k', title: 'Prava K-točka', icon: '📐', desc: 'Čez K na pravi skakalnici brez padca' },
-  { key: 'rekord-skakalnice', title: 'Rekord skakalnice', icon: '🏆', desc: 'Daljše od pravega rekorda skakalnice, brez padca' },
-  { key: 'vse-letalnice', title: 'Vse letalnice', icon: '🛫', desc: 'Čez K na vseh letalnicah' },
-  { key: 'popotnik', title: 'Popotnik', icon: '🧳', desc: 'Skok na vseh pravih skakalnicah' },
-  { key: 'vse-k', title: 'Zbiratelj K-točk', icon: '🗺️', desc: 'Čez K na vseh skakalnicah (brez Lune), brez padca' },
-  { key: 'vse-hs', title: 'Do HS povsod', icon: '⭐', desc: 'Čez HS brez padca na vseh pravih velikih skakalnicah' },
-  // 3. faza: svetovni pokal, kariera, oprema
-  { key: 'pokal-prvi', title: 'Prvi pokalni skok', icon: '🏆', desc: 'Skoči v svetovnem pokalu' },
-  { key: 'pokal-zmaga', title: 'Zmaga v pokalu', icon: '🥇', desc: 'Zmagaj na postaji svetovnega pokala' },
-  { key: 'rumena', title: 'Rumena majica', icon: '🟡', desc: 'Vodi v sezoni svetovnega pokala' },
-  { key: 'sezona', title: 'Zmagovalec sezone', icon: '👑', desc: 'Zmagaj v sezoni svetovnega pokala' },
-  { key: 'vsi-skoki', title: 'Vse postaje', icon: '🗓️', desc: 'Skoči na vseh postajah ene sezone' },
-  { key: 'turneja', title: 'Zmagovalec turneje', icon: '🎄', desc: 'Zmagaj v skupni razvrstitvi Turneje 4 skakalnic' },
-  { key: 'kariera-liga-2', title: 'Svetovni pokal kariere', icon: '📈', desc: 'V karieri napreduj v svetovni pokal' },
-  { key: 'kariera-poleti', title: 'Poleti', icon: '🛫', desc: 'V karieri napreduj v ligo Poleti' },
-  { key: 'kariera-prvak', title: 'Prvak kariere', icon: '🏅', desc: 'Zmagaj v sezoni najvišje lige kariere' },
-  { key: 'garderoba', title: 'Garderoba', icon: '🎽', desc: 'Kupi 5 kosov opreme za skoke' },
-  { key: 'padci-50', title: 'Snežni angel ×50', icon: '☃️', desc: '50 padcev (odklene dres Snežni angel)' },
-];
+// naslovi, ikone in opisi: shared/achievements.js (katalog dosežkov)
+const ACH = gameAch('skoki', { hidden: true });
 // odklepi skakalnic so dosežki (veljajo na vseh napravah): odklep-<id>
 const achDef = k => ACH.find(a => a.key === k) || (k.startsWith('odklep-') ? { key: k, title: 'Odklenjena: ' + (hillOf(k.slice(7))?.def.name || k.slice(7)), icon: '🔓' } : { key: k, title: k, icon: '🏅' });
 // že odklenjeni (brez ponovnih vpisov → 409 v konzoli na Supabase)
@@ -189,7 +151,7 @@ const mySkin = () => skinFromEquipped(hub.profile?.equipped);
 /** Vodilni v sezoni pokala (rumena majica) — nastavi cup.js. */
 const cupLeaders = new Set();
 /** Moje ime v traku spodaj: ui.who + zastavica + rumena majica. */
-const myWho = () => hub.profile ? ui.who(hub.profile) + (flagEmoji(hub.profile.equipped) ? ' ' + flagEmoji(hub.profile.equipped) : '') + (cupLeaders.has(hub.userId) ? ' ' + YELLOW : '') : '';
+const myWho = () => hub.profile ? ui.who(hub.profile, 'sm', { link: false }) + (flagEmoji(hub.profile.equipped) ? ' ' + flagEmoji(hub.profile.equipped) : '') + (cupLeaders.has(hub.userId) ? ' ' + YELLOW : '') : '';
 
 /* ===================================================================== */
 /*  Nalaganje                                                            */

@@ -1752,3 +1752,45 @@ returns json language sql stable security invoker set search_path = '' as $$
 $$;
 revoke all on function public.group_recap(int, text[]) from public, anon;
 grant execute on function public.group_recap(int, text[]) to authenticated;
+
+-- =====================================================================
+--  JAVNI PROFIL (profile.html): en klic za statistiko, rekorde in redkost dosežkov.
+--  Brez kovancev in zasebnih podatkov; play_log drugih igralcev je viden le kot števila.
+--  p_asc: igre, kjer je manjši rezultat boljši (hub ga poda iz games.json, kot pri year_recap).
+-- =====================================================================
+create or replace function private.public_profile(p_id uuid, p_asc text[] default '{}')
+returns json language plpgsql stable security definer set search_path = '' as $$
+declare
+  r json;
+begin
+  if auth.uid() is null then raise exception 'not_authenticated'; end if;
+  if not exists (select 1 from public.profiles p where p.id = p_id) then return null; end if;
+  with
+  pl as (select l.game, l.day from public.play_log l where l.user_id = p_id),
+  fav as (select pl.game, count(*)::int as n from pl group by 1 order by 2 desc, 1 limit 1),
+  rk as (select k.game, k.best, k.rnk, k.total from private.recap_ranks(p_asc) k where k.user_id = p_id),
+  st as (select a.game, a.key, count(*)::int as holders from public.achievements a group by 1, 2)
+  select json_build_object(
+    'id', p_id,
+    'games', (select count(*) from pl)::int,
+    'days_played', (select count(distinct day) from pl)::int,
+    'log_start', (select min(l.day) from public.play_log l),
+    'fav_game', (select json_build_object('game', fav.game, 'n', fav.n) from fav),
+    'items', (select count(*) from public.inventory i where i.user_id = p_id)::int,
+    'achievements', (select count(*) from public.achievements a where a.user_id = p_id)::int,
+    'players', (select count(*) from public.profiles)::int,
+    'records', coalesce((select json_agg(json_build_object('game', rk.game, 'best', rk.best, 'rank', rk.rnk, 'total', rk.total)
+                                         order by rk.rnk, rk.total desc, rk.game) from rk), '[]'::json),
+    'ach_stats', coalesce((select json_agg(json_build_object('game', st.game, 'key', st.key, 'holders', st.holders)) from st), '[]'::json)
+  ) into r;
+  return r;
+end $$;
+revoke all on function private.public_profile(uuid, text[]) from public, anon;
+grant execute on function private.public_profile(uuid, text[]) to authenticated;
+
+create or replace function public.public_profile(p_id uuid, p_asc text[] default '{}')
+returns json language sql stable security invoker set search_path = '' as $$
+  select private.public_profile(p_id, p_asc);
+$$;
+revoke all on function public.public_profile(uuid, text[]) from public, anon;
+grant execute on function public.public_profile(uuid, text[]) to authenticated;

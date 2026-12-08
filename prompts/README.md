@@ -113,9 +113,10 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | 75 | [arkana-dvoboj](75-arkana-dvoboj.md) | Arkana: dvoboj 1v1 online (commit-reveal, zaklep decka na strežniku, najboljši iz 3, emote), paketni turnir sealed (solo in soba do 8) | 4/6 | ⬜ | | 73 |
 | 76 | [arkana-trznica](76-arkana-trznica.md) | Arkana: menjava med igralci (zaklep, protiponudba) in tržnica (provizija 5 %, meje cen, povprečje 7 dni, graf cen, pošta) | 5/6 | ⬜ | | 73 |
 | 77 | [arkana-2v2-komplet](77-arkana-2v2-komplet.md) | Arkana: 2v2 ekipno, uganka dneva (generator + reševalnik), 2. komplet z novima mehanikama, kozmetika (hrbet, podloga, ovitek) v trgovini huba tudi za iskre | 6/6 | ⬜ | | 75 (74, 76 priporočena) |
+| 78 | [profil-dosezki](78-profil-dosezki.md) | Hub: pregledni dashboard (igre v ospredju, koda sobe v glavi), javni profil `profile.html` (vizitka, statistika, rekordi), katalog dosežkov `shared/achievements.js` (kategorije, zaklenjeni, skriti), `ui.who` povezuje na profil | — | ✅ | `HASH` | 02 ✅ |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
-**Naslednja prosta številka: 78.**
+**Naslednja prosta številka: 79.**
 
 ## Pravila (da se ne izgubimo)
 

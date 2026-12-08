@@ -9,30 +9,13 @@ import { SECTIONS } from './sections/index.js';
 import * as BAL from './balance.js';
 import { fmtTime, framesToMs } from './score.js';
 import { WORLD_NAMES } from './draw2.js';
+import { gameAch } from '../../shared/achievements.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const fmt = n => Number(n || 0).toLocaleString('sl-SI');
 
-export const ACH = [
-  { key: 'prvi-metri', title: 'Prvi metri', icon: '🪨', desc: 'Končaj 1. odsek (Gozdna pot)' },
-  { key: 'zelvji-most', title: 'Želvji most', icon: '🐢', desc: 'Prevozi Reko želv brez napake' },
-  { key: 'skozi-temo', title: 'Skozi temo', icon: '🔦', desc: 'Prevozi Jamo brez napake' },
-  { key: 'ubezal', title: 'Ubežal', icon: '🏃', desc: 'Prevozi Pobočje brez napake (valeči kamni)' },
-  { key: 'zar', title: 'Žar je doma', icon: '🔥', desc: 'Premagaj Grabeža in vrni žar' },
-  { key: 'brez-zavore', title: 'Brez zavore', icon: '⏩', desc: 'Končaj odsek, ne da bi pritisnil zavoro' },
-  { key: 'cista-pot', title: 'Čista pot', icon: '✨', desc: 'Prevozi vseh 18 odsekov Poti brez izgube življenja' },
-  { key: 'dnevni', title: 'Dnevna proga', icon: '📅', desc: 'Končaj dnevno progo' },
-  { key: 'kolar', title: 'Kolar', icon: '🛞', desc: 'Prevozi 100 km skupaj' },
-  { key: 'sadjar', title: 'Nabiralec', icon: '🍒', desc: 'V enem teku poberi 10 sadežev' },
-  { key: 'mrazoklun', title: 'Ledeni prelaz', icon: '🧊', desc: 'Preženi Mrazokluna (konec 2. sveta)' },
-  { key: 'zalet', title: 'Zalet', icon: '💥', desc: 'Razbij vse 3 Mrazoklunove stene v prvem poskusu' },
-  { key: 'drsalec', title: 'Drsalec', icon: '⛸️', desc: 'Prevozi Zamrznjeno jezero brez napake' },
-  { key: 'tarzan', title: 'Tarzan iz kamene dobe', icon: '🌿', desc: 'Prevozi Liane brez napake' },
-  { key: 'koncni-zar', title: 'Končni žar', icon: '🔥', desc: 'Ujemi žar na Grabeževem vrhu (konec Poti)' },
-  { key: 'drugi-krog', title: 'Drugi krog', icon: '🔁', desc: 'Prevozi tudi 2. krog Poti' },
-  { key: 'zmagovalec-dirke', title: 'Zmagovalec dirke', icon: '🏁', desc: 'Zmagaj v dirki v živo z vsaj 3 igralci' },
-  { key: 'lovec-ghostov', title: 'Lovec na ghoste', icon: '👻', desc: 'Na odseku premagaj ghosta prijatelja' },
-];
+// naslovi, ikone in opisi: shared/achievements.js (katalog dosežkov)
+export const ACH = gameAch('kolo');
 
 /** Naslovna slika (pikselna): gore, gozd, Kremen na kamnitem kolesu. */
 export function drawTitle(cv, f = 0, reduced = false) {

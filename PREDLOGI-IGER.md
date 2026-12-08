@@ -906,6 +906,15 @@ Kamnito kolo (lahko skupaj z Jamarjem).
       [74](prompts/74-arkana-kampanja.md) kampanja · [75](prompts/75-arkana-dvoboj.md) dvoboj online in sealed ·
       [76](prompts/76-arkana-trznica.md) menjava in tržnica · [77](prompts/77-arkana-2v2-komplet.md) 2v2, uganka dneva, 2. komplet, kozmetika.
 
+### Hub: preglednost in profil (8. 12. 2026)
+
+78. ✅ **Pregledni dashboard, javni profil in katalog dosežkov** ★★ (hub) — prompt [`78-profil-dosezki`](prompts/78-profil-dosezki.md) (`HASH`)
+    - Dashboard: igre v ospredje, polje za kodo sobe majhno v glavi (na vseh straneh huba), kompaktna vrstica »jaz«,
+      lobbyji samo, ko obstajajo, naloge in lestvica v dveh stolpcih, pas »Nazadnje igrano«.
+    - `profile.html?id=…`: vizitka s kozmetiko, statistika, rekordi, dosežki; klik na igralca (`ui.who`) povsod odpre profil.
+    - Dosežki se z dashboarda preselijo na profil: skupni katalog `shared/achievements.js` (tudi zaklenjeni in skriti),
+      skupine po igrah in kategorijah, napredek »x / y«, filtri, oznaka kozmetike, ki jo dosežek odklene.
+
 ### Asseti s Kenney.nl (za preizkus, 2. 12. 2026)
 
 [Kenney](https://kenney.nl/assets) ima 3D pakete pod **CC0** (brez obvezne navedbe; vir vseeno v `CREDITS.md`),

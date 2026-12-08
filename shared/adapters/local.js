@@ -15,7 +15,7 @@ import {
 import { COINS, grantableCoins, isCapped, levelReward, nextStreak, gameRewards, offerPrice } from '../economy.js';
 import { item as catalogItem, checkUnlock, isFree, dailyOffer, SLOTS, parseGameSlot } from '../cosmetics.js';
 import { PERIOD_RE, QUEST_ID_RE, dayPeriod, weekPeriod } from '../quests.js';
-import { yearRecapLocal, groupRecapLocal } from '../recap.js';
+import { yearRecapLocal, groupRecapLocal, publicProfileLocal } from '../recap.js';
 import { ADVENT_COINS, ADVENT_DAYS, adventDay, adventRef, parseRef, validDate } from '../advent.js';
 
 const LEASE_MS = 6000;           // glavni profil je zaseden, dokler ga zavihek osvežuje
@@ -427,6 +427,11 @@ export class LocalBackend {
 
   async groupRecap({ year, asc = [] }) {
     return groupRecapLocal(this._recapData(year, asc));
+  }
+
+  /** Javni profil (statistika, rekordi, redkost dosežkov) — isto kot RPC public_profile. */
+  async publicProfile({ id, asc = [] }) {
+    return publicProfileLocal({ ...this._recapData(null, asc), uid: id });
   }
 
   /* ------------------------------ lestvice ------------------------------- */

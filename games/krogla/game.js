@@ -823,7 +823,7 @@ async function fillCommunity(sel) {
     btn.type = 'button'; btn.className = 'kr-lvl'; btn.dataset.comm = r.id;
     btn.setAttribute('aria-pressed', r.id === sel);
     btn.innerHTML = `<span class="kr-lvl__n">${r.width}×${r.depth} · ▶ ${r.plays}</span><span class="kr-lvl__name"></span>
-      <span class="kr-lvl__t">${ui.who(r)}</span><span class="kr-lvl__t">${b != null ? 'moj ' + R.fmtTime(b) : 'autopilot ' + R.fmtTime(r.dev_ms)}</span>`;
+      <span class="kr-lvl__t">${ui.who(r, 'sm', { link: false })}</span><span class="kr-lvl__t">${b != null ? 'moj ' + R.fmtTime(b) : 'autopilot ' + R.fmtTime(r.dev_ms)}</span>`;
     btn.querySelector('.kr-lvl__name').textContent = r.name;
     el.appendChild(btn);
   }
@@ -1152,7 +1152,7 @@ function checkSecrets(w, b) {
     const have = S.load(locksKey, []);
     if (!have.includes(k.sc.arena)) S.save(locksKey, [...have, k.sc.arena]);
     ui.toast(`Odklenil si areno ${k.sc.name} v Rušilcu!`, { icon: '🗝️', duration: 4000 });
-    hub.unlock(lockKey(k.sc.arena), { title: 'Ključavnica: ' + k.sc.name, icon: '🗝️' });
+    hub.unlock(lockKey(k.sc.arena), { title: 'Ključavnica: ' + k.sc.name, icon: '🗝️' })   // naslov iz kataloga; tu le rezerva;
   }
 }
 

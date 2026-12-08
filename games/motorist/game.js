@@ -712,7 +712,7 @@ const VIEWS = {
     if (!el.isConnected) return;
     rows = rows.filter(r => !commDiff || ED.difficulty(r.width, r.dev_ms) === commDiff);
     if (!rows.length) return empty(commDiff ? 'Ni prog te težavnosti.' : commTab === 'mine' ? 'Nisi še objavil nobene proge.' : 'Še ni objavljenih prog. Bodi prvi!');
-    el.innerHTML = rows.map(r => { const b = best[R.customSeed(r.id)]; return card('row', r.id, r.theme, `${r.width} m · ${ED.DIFF_NAME[ED.difficulty(r.width, r.dev_ms)]}`, r.name, ui.who(r), `▶ ${r.plays} · 💛 ${r.likes || 0}${b ? ' · moj ' + R.fmt(b) : ''}`); }).join('');
+    el.innerHTML = rows.map(r => { const b = best[R.customSeed(r.id)]; return card('row', r.id, r.theme, `${r.width} m · ${ED.DIFF_NAME[ED.difficulty(r.width, r.dev_ms)]}`, r.name, ui.who(r, 'sm', { link: false }), `▶ ${r.plays} · 💛 ${r.likes || 0}${b ? ' · moj ' + R.fmt(b) : ''}`); }).join('');
   },
   async comm(m, id) {
     m.innerHTML = backBtn('← Proge skupnosti', 'list') + '<div class="mg-empty"><span class="mg-spin"></span></div>';

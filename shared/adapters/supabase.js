@@ -219,6 +219,11 @@ export class SupabaseBackend {
     return check(await this.client.rpc('year_recap', { p_year: year, p_asc: asc }));
   }
 
+  /** Javni profil (statistika, rekordi, redkost dosežkov; brez kovancev) — RPC public_profile. */
+  async publicProfile({ id, asc = [] }) {
+    return check(await this.client.rpc('public_profile', { p_id: id, p_asc: asc }));
+  }
+
   /** Skupni pregled družbe (igralci z ≥ 5 igrami) — RPC group_recap. */
   async groupRecap({ year, asc = [] }) {
     return check(await this.client.rpc('group_recap', { p_year: year, p_asc: asc }));

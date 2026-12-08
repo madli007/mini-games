@@ -31,6 +31,7 @@ Igre **ne vedo**, ali teče Supabase ali offline način — API je isti.
 | `economy.js` | kovanci: viri, omejitve, niz dni, popust (čista logika) |
 | `quests.js` | generator dnevnih/tedenskih nalog in napredek (čista logika) |
 | `recap.js` | letni povzetek: `yearRecapLocal` / `groupRecapLocal` (offline), `buildSlides`, kartica `drawCard` (čista logika) |
+| `achievements.js` | **katalog dosežkov** (vir resnice: naslov, ikona, opis, kategorija, skriti), `gameAch(game)`, `def`, `isKnown`, `progress(rows)` za profil |
 | `advent.js`, `advent.json` | adventni koledar 1.–24. 12. (izzivi, stanja okenc, mejniki — čista logika) |
 | `cosmetics.js`, `cosmetics.css` | katalog kozmetike (108 predmetov; `currency: 'chips'` = samo za žetone kazina), dnevna ponudba, pogoji; izgled |
 | `storage.js` | varen `localStorage` (vse v `try/catch`) |
@@ -93,10 +94,17 @@ Ob novem nivoju se pokaže toast. Priporočilo: 20–50 XP za odigrano igro, 50�
 
 ### Dosežki
 ```js
-await hub.unlock('pod-200', { title: 'Pod 200 ms', icon: '⚡' });   // toast samo ob prvem odklepu
+await hub.unlock('pod-200');                                          // naslov in ikona iz kataloga; toast samo ob prvem odklepu
 const mine = await hub.getAchievements();                             // te igre
 const all = await hub.getAchievements({ game: null });                // vseh iger
+const his = await hub.getAchievements({ game: null, userId: id });    // tujega igralca (za profil)
+const { profile, stats } = await hub.getPublicProfile(id);            // javni profil (RPC public_profile); null = ga ni
 ```
+**Vsak dosežek mora biti v `shared/achievements.js`** (vrstica `[key, naslov, ikona, opis, kategorija]`, skriti z
+`{ hidden: true }`). Igra seznam za svoj UI dobi z `achievements.gameAch('<id>')` (`import { achievements } from '../../shared/hub.js'`).
+`hub.unlock` vzame naslov in ikono iz kataloga; podana `{ title, icon }` velja le za neznane ključe (v offline načinu ali z
+`?debug=1` izpiše `console.warn`). Dinamični ključi (npr. `skoki:odklep-<skakalnica>`) so v `DYNAMIC` in ne štejejo v »x / y«.
+Test `tests/achievements.js` preveri skladnost kataloga in kode v obe smeri. Toast dosežka je povezava na `profile.html#dosezki`.
 `key`: male črke, številke, `-`, `_` (do 40 znakov).
 
 Prvi odklep dosežka prinese tudi **15 kovancev** in šteje za naloge (»Odkleni nov dosežek«).
@@ -413,7 +421,9 @@ const info = await hub.findRoom('ABCD');   // { code, game, status, max_players,
 
 ```js
 ui.header({ title: 'Moja igra' });                    // back: false = brez gumba »← Hub«
+ui.header({ title: 'Trgovina', join: true, chip: 'profile' }); // strani huba: polje za kodo sobe (🔑 na telefonu), čip → profil
 ui.toast('Shranjeno', { icon: '💾', duration: 2500 });
+ui.toast('Dosežek', { href: hub.link('profile.html#dosezki') }); // klikljiv toast
 const v = await ui.modal({ title: 'Naslov', html: '<p>…</p>',
   actions: [{ label: 'Ne', value: false }, { label: 'Da', value: true, kind: 'primary' }] });
 if (await ui.confirm('Res?', { danger: true })) { … }
@@ -432,7 +442,9 @@ const choice = await ui.results(sortedPlayers.map(p => ({ ...p, scoreText: p.sco
   { again: 'Še enkrat' });                            // 'again' | 'hub' | null
 ui.profileModal();
 ui.avatar(p, 'sm' | '' | 'lg' | 'xl');                // HTML: avatar z okvirjem, ozadjem, emojijem (p = igralec ali {emoji,color})
-ui.who(p);                                            // HTML: avatar + vzdevek + značka + naslov (z opremo)
+ui.who(p);                                            // HTML: avatar + vzdevek + značka + naslov (z opremo); povezava na profile.html?id=…
+ui.who(p, 'sm', { link: false });                     // brez povezave (gumbi, kartice; v aktivni sobi samodejno brez)
+ui.profileHref(id);                                   // povezava na profil (ohrani ?offline / ?igralec)
 ui.name(p); ui.coins(1240);                           // vzdevek z barvo · '1.240'
 ui.esc(text);                                         // escape za HTML
 ```

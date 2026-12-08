@@ -505,3 +505,57 @@ body.mg a.mg-btn { color: var(--f); }
   .mg-header__back { padding: 6px 10px; }
   .mg-coin-chip { padding: 5px 7px; font-size: 14px; gap: 3px; }
 }
+
+/* --------------------------------------------------------------- povezava na profil (ui.who) */
+a.mg-who--link, body.mg a.mg-who--link { color: inherit; text-decoration: none; border-radius: 8px; }
+a.mg-who--link:hover .mg-name, a.mg-who--link:focus-visible .mg-name { text-decoration: underline; text-underline-offset: 3px; }
+a.mg-who--link:focus-visible { outline: 2px solid var(--mg-cyan); outline-offset: 2px; }
+
+/* --------------------------------------------------------------- klikljiv toast */
+.mg-toast--link { pointer-events: auto; text-decoration: none; cursor: pointer; }
+body.mg a.mg-toast--link { color: #eef0ff; }
+.mg-toast--link:hover { border-color: var(--mg-cyan); }
+.mg-toast__go { margin-left: auto; color: var(--mg-yellow); }
+
+/* --------------------------------------------------------------- koda sobe v glavi (ui.header({ join: true })) */
+.mg-join { position: relative; display: flex; align-items: center; gap: 4px; flex: none; margin: 0; }
+.mg-join__box { display: flex; align-items: center; gap: 4px; }
+.mg-join__input.mg-input {
+  width: 5.6em; height: 36px; padding: 4px 6px; font-size: 15px; letter-spacing: .18em; text-align: center;
+}
+.mg-join__go { height: 36px; min-width: 36px; padding: 0 10px; font-size: 18px; }
+.mg-join__toggle {
+  display: none; width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--mg-line);
+  background: var(--mg-panel); font: 20px/1 var(--mg-emoji); cursor: pointer; touch-action: manipulation;
+}
+.mg-join.is-open .mg-join__toggle, .mg-join__toggle:hover { border-color: var(--mg-yellow); }
+.mg-join__err {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; display: none; white-space: nowrap;
+  padding: 6px 10px; border-radius: 10px; background: #1a1d45; border: 2px solid var(--mg-red);
+  color: var(--mg-text); font: 700 14px var(--mg-font); box-shadow: var(--mg-shadow);
+}
+.mg-join.has-err .mg-join__err { display: block; }
+.mg-header__rooms { flex: none; font-size: 12px; text-decoration: none; white-space: nowrap; }
+@media (max-width: 640px) {
+  .mg-join__toggle { display: grid; place-items: center; }
+  .mg-join__box {
+    display: none; position: absolute; top: calc(100% + 8px); right: -60px; z-index: 60;
+    padding: 8px; border-radius: 12px; background: var(--mg-panel); border: 2px solid var(--mg-yellow); box-shadow: var(--mg-shadow);
+  }
+  .mg-join.is-open .mg-join__box { display: flex; }
+  .mg-join__input.mg-input { width: 7em; height: 44px; font-size: 20px; }
+  .mg-join__go { height: 44px; min-width: 48px; }
+  .mg-join__err { top: calc(100% + 70px); right: -60px; white-space: normal; width: max-content; max-width: 70vw; }
+}
+@media (max-width: 480px) {
+  .mg-header__rooms { padding: 2px 7px; }
+  .mg-header__rooms-w { display: none; }
+  .mg-join__toggle { width: 38px; height: 38px; font-size: 18px; }
+  .mg-header:has(.mg-join) { gap: 5px; padding: 0 8px; }
+  .mg-header:has(.mg-join) .mg-header__title { min-width: 64px; }
+}
+/* z okencem za kodo na ozkem telefonu: v čipu profila samo avatar (ime je v kartici na strani) */
+@media (max-width: 420px) {
+  .mg-header:has(.mg-join) .mg-profile-chip:has(.mg-avatar) { padding: 3px; }
+  .mg-header:has(.mg-join) .mg-profile-chip__info { display: none; }
+}

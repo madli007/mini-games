@@ -6,6 +6,7 @@ import { hub, ui } from '../../shared/hub.js';
 import {
   SOLO_ROUNDS, PENALTY_MS, TIMEOUT_MS, dailyDelays, average, soloXp, mpXp, roundWinner, standings,
 } from './logic.js';
+import { gameAch } from '../../shared/achievements.js';
 
 const GAME = 'reakcija';
 const $ = s => document.querySelector(s);
@@ -13,13 +14,8 @@ const esc = ui.esc;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fmt = ms => `${ms} ms`;
 
-const ACH = [
-  { key: 'pod-200', title: 'Pod 200 ms', icon: '⚡', desc: 'Krog, hitrejši od 200 ms' },
-  { key: 'mirna-roka', title: 'Mirna roka', icon: '🧘', desc: 'Dnevni izziv brez prezgodnjega klika' },
-  { key: 'bliskovit', title: 'Bliskovit', icon: '🚀', desc: 'Povprečje dnevnega izziva pod 250 ms' },
-  { key: 'zmaga-mp', title: 'Najhitrejši v sobi', icon: '👑', desc: 'Zmaga v multiplayerju' },
-  { key: 'druzabnez', title: 'Družabnež', icon: '🎉', desc: 'Odigraj dvoboj s 4 ali več igralci' },
-];
+// naslovi, ikone in opisi: shared/achievements.js (katalog dosežkov)
+const ACH = gameAch('reakcija');
 const achDef = k => ACH.find(a => a.key === k);
 const unlock = k => hub.unlock(k, { title: achDef(k).title, icon: achDef(k).icon });
 

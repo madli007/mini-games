@@ -19,6 +19,7 @@ import { line, nudgeFeed } from './texts.js';
 import { RaceRenderer } from './view.js';
 import { RaceAudio } from './sound.js';
 import { startCloud } from './cloud.js';
+import { gameAch } from '../../shared/achievements.js';
 
 const GAME = 'frnikole';
 const $ = s => document.querySelector(s);
@@ -29,14 +30,8 @@ const FAST = QS.get('fast') === '1';
 const fmt = n => Math.round(n).toLocaleString('sl-SI');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const ACH = [
-  { key: 'outsider', title: 'Outsider', icon: '🐎', desc: 'Zadeni stavo s kvoto vsaj 8' },
-  { key: 'trojna', title: 'Trojna', icon: '🎯', desc: '3 zadete stave v eni dirki' },
-  { key: 'saboter', title: 'Saboter', icon: '😈', desc: 'Tvoj bočni sunek vrže favorita s proge, tvoja frnikola zmaga' },
-  { key: 'milijonar', title: 'Milijonar', icon: '💰', desc: 'Končaj dan z vsaj 5000 točkami' },
-  { key: 'brez-sunka', title: 'Mirne roke', icon: '🧘', desc: 'Zmagaj dan brez enega samega sunka' },
-  { key: 'foto', title: 'Foto finiš', icon: '📸', desc: 'Zadeni stavo v foto finišu' },
-];
+// naslovi, ikone in opisi: shared/achievements.js (katalog dosežkov)
+const ACH = gameAch('frnikole');
 const achDef = k => ACH.find(a => a.key === k);
 const unlock = k => hub.unlock(k, { title: achDef(k).title, icon: achDef(k).icon });
 

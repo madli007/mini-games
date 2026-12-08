@@ -51,7 +51,36 @@ const motoristCups = JSON.parse(await readFile(new URL('games/motorist/tracks/cu
 const motoristSql = await readFile(new URL('supabase/games/motorist.sql', root), 'utf8');
 const planck = await planckNode();
 
+// literalni ključi dosežkov v kodi iger (test skladnosti s katalogom shared/achievements.js)
+const { readdir } = await import('node:fs/promises');
+async function walk(dir) {
+  const out = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    if (e.name === 'node_modules' || e.name === 'tests') continue;
+    const p = new URL(e.name + (e.isDirectory() ? '/' : ''), dir);
+    if (e.isDirectory()) out.push(...await walk(p)); else if (e.name.endsWith('.js')) out.push(p);
+  }
+  return out;
+}
+const codeAch = [];
+const ACH_RE = [/\bunlock\(\s*'([a-z0-9_-]+)'/g, /\bach\.push\(\s*'([a-z0-9_-]+)'\s*\)/g, /const ach = \['([a-z0-9_-]+)'\]/g,
+  /achievements: n => \(.*?\['([a-z0-9_-]+)'\]/g, /&& \{ key: '([a-z0-9_-]+)' \}/g, /\bunlock\([^)]*\? '([a-z0-9_-]+)' : '[a-z0-9_-]+'\)/g,
+  /\bunlock\([^)]*\? '[a-z0-9_-]+' : '([a-z0-9_-]+)'\)/g];
+// čiste funkcije, ki vrnejo seznam ključev dosežkov (logic.js, cups.js): out.push('…') in [prag, '…']
+const ACH_RE_LOGIC = [/\bout\.push\('([a-z0-9_-]+)'\)/g, /\[\d+, '([a-z0-9_-]+)'\]/g];
+for (const f of await walk(new URL('games/', root))) {
+  const rel = f.href.slice(root.href.length);
+  const game = rel.split('/')[1];
+  const src = await readFile(f, 'utf8');
+  for (const re of ACH_RE) for (const m of src.matchAll(re)) codeAch.push({ game, key: m[1], file: rel });
+  if (/\/(logic|cups)\.js$/.test(rel)) for (const re of ACH_RE_LOGIC) for (const m of src.matchAll(re)) codeAch.push({ game, key: m[1], file: rel });
+}
+for (const m of (await readFile(new URL('recap.js', root), 'utf8')).matchAll(/unlock\('([a-z0-9_-]+)', \{ game: 'hub'/g)) codeAch.push({ game: 'hub', key: m[1], file: 'recap.js' });
+// Herodex: mejniki zbirke (collection.js → ach: '…'), Krogla: pokali (cups.json → ach)
+for (const m of (await readFile(new URL('games/herodle/collection.js', root), 'utf8')).matchAll(/ach: '([a-z0-9_-]+)'/g)) codeAch.push({ game: 'herodle', key: m[1], file: 'games/herodle/collection.js' });
+for (const c of kroglaCups.cups || []) if (c.ach) codeAch.push({ game: 'krogla', key: c.ach, file: 'games/krogla/levels/cups.json' });
+
 const t0 = Date.now();
-const { fails } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql });
+const { fails } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql });
 console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 process.exit(fails ? 1 : 0);

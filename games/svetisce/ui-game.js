@@ -7,19 +7,13 @@ import { sprite, rect } from '../../shared/retro/gfx.js';
 import { HEROES, MASK } from './sprites.js';
 import { TRIALS, REASONS } from './trials/index.js';
 import * as BAL from './balance.js';
+import { gameAch } from '../../shared/achievements.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const fmt = n => Number(n || 0).toLocaleString('sl-SI');
 
-export const ACH = [
-  { key: 'pot', title: 'Na poti', icon: '🥾', desc: 'Končaj prvo preizkušnjo' },
-  { key: 'vrata', title: 'Pred vrati', icon: '🗿', desc: 'Končaj vseh 7 preizkušenj' },
-  { key: 'drugi-krog', title: 'Pot se ponovi', icon: '🔁', desc: 'Pridi v 2. krog' },
-  { key: 'brez-napake', title: 'Brez praske', icon: '✨', desc: 'Končaj krog brez izgubljenega življenja' },
-  { key: 'most-hitro', title: 'Lahke noge', icon: '🌉', desc: `Prečkaj most v manj kot ${BAL.BRIDGE_FAST} s` },
-  { key: 'spomin', title: 'Spomin kamnitih mask', icon: '🧠', desc: 'Vrata mask v 3. krogu brez napake' },
-  { key: 'dnevni', title: 'Dnevni romar', icon: '📅', desc: 'Končaj dnevni pohod' },
-];
+// naslovi, ikone in opisi: shared/achievements.js (katalog dosežkov)
+export const ACH = gameAch('svetisce');
 
 /** Naslovna slika (pikselna, animirana). */
 export function drawTitle(cv, f = 0, reduced = false) {

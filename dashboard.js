@@ -1,6 +1,7 @@
 /* MINI GAMES — dashboard */
-import { hub, ui, util, economy as E, cosmetics as K, advent as A } from './shared/hub.js';
+import { hub, ui, util, economy as E, cosmetics as K, advent as A, achievements as AC } from './shared/hub.js';
 import { recapYearFor } from './shared/recap.js';
+import * as S from './shared/storage.js';
 
 const $ = s => document.querySelector(s);
 const esc = ui.esc;
@@ -11,6 +12,8 @@ const TAG_COLOR = { party: 'pink', daily: 'cyan', rekordi: 'yellow' };
 let games = [];
 let filter = 'all';
 let boardTab = 'xp';
+let headerEl = null;
+let achProg = null;   // napredek dosežkov (katalog) za vrstico »jaz«
 
 const gameById = id => games.find(g => g.id === id);
 const gameHref = (g, room) => {
@@ -22,8 +25,15 @@ const icon = g => /\.(svg|png)$/i.test(g.icon) ? `<img src="${esc(g.icon)}" alt=
 
 /* --------------------------------------------------------------- glava */
 function header() {
-  const el = ui.header({ title: '', back: false });
+  const el = ui.header({ title: '', back: false, join: true, chip: 'profile' });
+  headerEl = el;
   el.querySelector('.mg-header__title').innerHTML = '<a class="dash-logo" href="./"><b>MINI</b><i>GAMES</i></a>';
+  // indikator odprtih sob ob polju za kodo (skok do razdelka lobbyjev)
+  const rooms = document.createElement('a');
+  rooms.className = 'mg-badge mg-badge--green mg-header__rooms mg-hidden';
+  rooms.href = '#lobbiesCard';
+  rooms.id = 'roomsChip';
+  el.querySelector('.mg-join').before(rooms);
   const off = el.querySelector('.mg-offline');
   off.textContent = 'Offline';
   off.addEventListener('click', () => ui.modal({
@@ -49,23 +59,34 @@ function renderMe(p) {
   const title = K.item(p.equipped?.title);
   const badge = K.item(p.equipped?.badge);
   const streakOn = p.streak > 0 && p.streak_day && (p.streak_day === hub.dailySeed() || p.streak_day === E.addDays(hub.dailySeed(), -1));
-  el.innerHTML = `${ui.avatar(p, 'lg')}
+  const prof = hub.link('profile.html');
+  el.innerHTML = `<a class="dash-me__av" href="${esc(prof)}" title="Moj profil" aria-label="Moj profil">${ui.avatar(p, 'lg')}</a>
     <div class="dash-me__info">
-      <div class="dash-me__name">${ui.name(p)}${badge?.kind === 'badge' ? ` <span class="mg-who__badge">${esc(badge.value)}</span>` : ''}</div>
-      ${title?.kind === 'title' ? `<div class="mg-who__title mgc-${esc(title.id)}">${esc(title.value)}</div>` : ''}
-      <div class="dash-me__lvl">NIVO ${lv.level} · ${p.xp.toLocaleString('sl-SI')} XP</div>
-      <div class="mg-xpbar" title="${lv.current}/${lv.next} XP do naslednjega nivoja"><i style="width:${(lv.progress * 100).toFixed(1)}%"></i></div>
+      <a class="dash-me__name" href="${esc(prof)}">${ui.name(p)}${badge?.kind === 'badge' ? ` <span class="mg-who__badge">${esc(badge.value)}</span>` : ''}
+        ${title?.kind === 'title' ? `<span class="mg-who__title mgc-${esc(title.id)}">${esc(title.value)}</span>` : ''}</a>
+      <div class="dash-me__lvlrow"><span class="dash-me__lvl">NIV ${lv.level}</span>
+        <span class="mg-xpbar" title="${lv.current}/${lv.next} XP do naslednjega nivoja (${p.xp.toLocaleString('sl-SI')} XP)"><i style="width:${(lv.progress * 100).toFixed(1)}%"></i></span>
+        <span class="mg-small mg-muted dash-me__next">${lv.next - lv.current} XP do niv. ${lv.level + 1}</span></div>
       <div class="dash-me__stats mg-small">
         <a class="dash-me__coins" href="${esc(hub.link('shop.html'))}" title="Trgovina">🪙 <b>${ui.coins(p.coins)}</b></a>
         ${streakOn ? `<span title="Zaporedni dnevi igranja">🔥 ${esc(util.plural(p.streak, 'dan', 'dneva', 'dnevi', 'dni'))}</span>` : '<span class="mg-muted" title="Odigraj igro in začni niz">🔥 niz 0</span>'}
-        <span class="mg-muted">${lv.next - lv.current} XP do niv. ${lv.level + 1}</span>
+        <a class="dash-me__ach" href="${esc(hub.link('profile.html#dosezki'))}" title="Dosežki na profilu">🏆 Dosežki ${achProg ? `${achProg.unlocked}/${achProg.total}` : '…'} →</a>
       </div>
     </div>
     <div class="dash-me__actions">
       <a class="mg-btn mg-btn--primary mg-btn--small" href="${esc(hub.link('shop.html'))}">Trgovina</a>
-      <button class="mg-btn mg-btn--ghost mg-btn--small" id="editMe">Uredi</button>
+      <a class="mg-btn mg-btn--ghost mg-btn--small" href="${esc(prof)}">Profil</a>
     </div>`;
-  $('#editMe').onclick = () => ui.profileModal();
+}
+
+/** Napredek dosežkov (katalog) — za povezavo »🏆 Dosežki x/y« v vrstici »jaz«. */
+async function loadAch() {
+  if (!hub.profile) { achProg = null; return; }
+  try {
+    const rows = await hub.getAchievements({ game: null });
+    achProg = AC.progress(rows, { order: games.filter(g => g.status === 'live').map(g => g.id) });
+  } catch (e) { console.warn(e); achProg = null; }
+  renderMe(hub.profile);
 }
 
 /* --------------------------------------------------------------- naloge */
@@ -99,10 +120,21 @@ async function renderQuests() {
     const daily = qs.filter(q => q.period.startsWith('d:'));
     const weekly = qs.filter(q => q.period.startsWith('w:'));
     const all3 = daily.length === 3 && daily.every(q => q.claimed);
-    el.innerHTML = `${daily.map(questRow).join('')}
+    const doneN = list => list.filter(q => q.done || q.claimed).length;
+    const claimable = qs.filter(q => q.done && !q.claimed);
+    const open = questsOpen();
+    // strnjen pogled: povzetek + »Prevzemi« takoj, ko je kaj za prevzeti; razpri za seznam
+    el.innerHTML = `<div class="dash-qsum">
+        <span class="dash-qsum__txt"><b>Dnevne ${doneN(daily)}/${daily.length}</b> · <b>Tedenske ${doneN(weekly)}/${weekly.length}</b>
+          ${all3 ? '<span class="mg-badge mg-badge--green">✓ bonus</span>' : ''}</span>
+        ${claimable.length ? `<button class="mg-btn mg-btn--primary mg-btn--small mg-pulse" data-claim-all>Prevzemi${claimable.length > 1 ? ` (${claimable.length})` : ''} +${claimable.reduce((s, q) => s + q.reward, 0)} 🪙</button>` : ''}
+        <button class="mg-btn mg-btn--ghost mg-btn--small dash-qsum__tog" data-qtoggle aria-expanded="${open}">${open ? 'Skrij ▴' : 'Razpri ▾'}</button>
+      </div>
+      <div class="dash-qlist ${open ? '' : 'mg-hidden'}">
+      ${daily.map(questRow).join('')}
       <div class="dash-quest-bonus ${all3 ? 'is-done' : ''}">${all3 ? '✓' : '🎁'} Vse 3 dnevne naloge: <b>+${E.COINS.ALL_DAILY_BONUS} 🪙</b> bonus</div>
       <h3 class="dash-quests__sub">Tedenske naloge <span class="mg-small mg-muted">· nove v ponedeljek</span></h3>
-      ${weekly.map(questRow).join('')}
+      ${weekly.map(questRow).join('')}</div>
       ${hub.profile ? '' : '<p class="mg-small mg-muted">Ustvari profil, da se ti napredek beleži.</p>'}`;
   } catch (e) {
     el.innerHTML = '<div class="mg-empty">Nalog ni bilo mogoče naložiti.</div>';
@@ -112,14 +144,25 @@ async function renderQuests() {
   }
 }
 
+/** Ali je seznam nalog razprt (lokalna nastavitev). */
+const questsOpen = () => S.load('dash:questsOpen', false) === true;
+
 function setupQuests() {
   $('#quests').addEventListener('click', async e => {
+    if (e.target.closest('[data-qtoggle]')) { S.save('dash:questsOpen', !questsOpen()); renderQuests(); return; }
+    const all = e.target.closest('[data-claim-all]');
     const b = e.target.closest('[data-claim]');
-    if (!b) return;
-    b.disabled = true;
+    if (!all && !b) return;
+    (all || b).disabled = true;
     try {
-      const r = await hub.claimQuest(b.dataset.claim);
-      ui.toast(`+${r.granted} 🪙${r.bonus ? ` (vključno z bonusom +${r.bonus})` : ''}`, { icon: '🪙' });
+      const ids = all ? (await hub.getQuests()).filter(q => q.done && !q.claimed).map(q => q.id) : [b.dataset.claim];
+      let granted = 0, bonus = 0;
+      for (const id of ids) {
+        const r = await hub.claimQuest(id);
+        granted += r.granted || 0;
+        bonus += r.bonus || 0;
+      }
+      if (ids.length) ui.toast(`+${granted} 🪙${bonus ? ` (vključno z bonusom +${bonus})` : ''}`, { icon: '🪙' });
     } catch (ex) {
       ui.toast(ex.message || 'Napaka', { icon: '⚠️' });
     }
@@ -284,46 +327,31 @@ function setupAdvent() {
 }
 
 /* --------------------------------------------------------------- koda */
+// Polje za kodo je v skupni glavi (ui.header({ join: true })); ?room=KODA na dashboardu → takoj v pravo igro.
 function setupJoin() {
-  const input = $('#joinCode');
-  const err = $('#joinErr');
-  input.addEventListener('input', () => {
-    input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
-    err.textContent = '';
-  });
-  $('#joinForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    const code = input.value.trim().toUpperCase();
-    if (!/^[A-HJ-NP-Z2-9]{4}$/.test(code)) {
-      err.textContent = /[01IO]/.test(code) ? 'Koda nima črk O, I ali številk 0, 1.' : 'Koda ima 4 znake.';
-      return;
-    }
-    err.textContent = 'Iščem sobo …';
-    try {
-      const r = await hub.findRoom(code);
-      if (!r) { err.textContent = 'Soba s to kodo ne obstaja.'; return; }
-      const g = gameById(r.game);
-      if (!g || g.status !== 'live') { err.textContent = 'Ta igra še ni na voljo.'; return; }
-      if (r.status === 'finished') { err.textContent = 'Igra v tej sobi je že končana.'; return; }
-      location.href = gameHref(g, r.code);
-    } catch (ex) {
-      err.textContent = 'Napaka: ' + ex.message;
-    }
-  });
-  // ?room=KODA na dashboardu → takoj v pravo igro
   const fromUrl = hub.roomFromUrl();
-  if (fromUrl) { input.value = fromUrl; $('#joinForm').requestSubmit(); }
+  if (fromUrl && headerEl?.joinRoom) headerEl.joinRoom(fromUrl);
 }
 
 /* --------------------------------------------------------------- lobbyji */
+// Razdelek se pokaže samo, ko obstaja vsaj ena soba; v glavi ob kodi indikator »● 2 sobi«.
+function showLobbies(n) {
+  $('#lobbiesCard').classList.toggle('mg-hidden', !n);
+  const chip = $('#roomsChip');
+  if (!chip) return;
+  chip.classList.toggle('mg-hidden', !n);
+  const label = util.plural(n, 'soba', 'sobi', 'sobe', 'sob');
+  // na telefonu samo »● 2« (beseda skrita s CSS), da glava ostane v eni vrstici
+  chip.innerHTML = `● ${n}<span class="mg-header__rooms-w"> ${esc(label.replace(/^\d+\s*/, ''))}</span>`;
+  chip.title = `Odprte sobe (${label}) — skoči do seznama`;
+}
+
 async function renderLobbies() {
   const el = $('#lobbies');
   try {
     const list = (await hub.listLobbies()).filter(l => gameById(l.game)?.status === 'live');
-    if (!list.length) {
-      el.innerHTML = '<div class="mg-empty" style="grid-column:1/-1">Trenutno ni odprtih sob. Odpri igro in ustvari svojo!</div>';
-      return;
-    }
+    showLobbies(list.length);
+    if (!list.length) { el.innerHTML = ''; return; }
     el.innerHTML = list.map(l => {
       const g = gameById(l.game);
       const full = l.players >= l.max_players;
@@ -336,9 +364,31 @@ async function renderLobbies() {
       </div>`;
     }).join('');
   } catch (e) {
-    el.innerHTML = '<div class="mg-empty">Lobbyjev ni bilo mogoče naložiti.</div>';
+    showLobbies(0);
     console.warn(e);
   }
+}
+
+/* --------------------------------------------------------------- nazadnje igrano */
+// Do 4 igre iz dnevnika iger (play_log, zadnjih 60 dni); brez podatkov se pas ne pokaže.
+async function renderRecent() {
+  const el = $('#recent');
+  let ids = [];
+  if (hub.profile) {
+    try {
+      const log = await hub.getPlayLog({ from: E.addDays(hub.dailySeed(), -60) });
+      const seen = new Set();
+      for (let i = log.length - 1; i >= 0 && ids.length < 4; i--) {
+        const g = gameById(log[i].game);
+        if (g && g.status === 'live' && !seen.has(g.id)) { seen.add(g.id); ids.push(g.id); }
+      }
+    } catch (e) { console.warn('play_log:', e.message); }
+  }
+  el.classList.toggle('mg-hidden', !ids.length);
+  el.innerHTML = ids.length ? `<span class="dash-recent__lbl">Nazadnje igrano</span>${ids.map(id => {
+    const g = gameById(id);
+    return `<a class="dash-recent__g" href="${esc(gameHref(g))}" style="--gc:${esc(g.color || '#ffd23f')}"><span class="dash-recent__ic">${icon(g)}</span><span>${esc(g.name)}</span></a>`;
+  }).join('')}` : '';
 }
 
 /* --------------------------------------------------------------- igre */
@@ -418,26 +468,6 @@ function renderRecapBanner() {
     <span class="mg-btn mg-btn--primary mg-btn--small">Poglej →</span>`;
 }
 
-/* --------------------------------------------------------------- dosežki */
-async function renderAch() {
-  const el = $('#ach');
-  if (!hub.profile) { el.innerHTML = '<div class="mg-empty">Ustvari profil in začni zbirati.</div>'; return; }
-  try {
-    const list = await hub.getAchievements({ game: null });
-    if (!list.length) { el.innerHTML = '<div class="mg-empty">Še nimaš dosežkov. Zaigraj kaj!</div>'; return; }
-    const by = new Map();
-    for (const a of list) { if (!by.has(a.game)) by.set(a.game, []); by.get(a.game).push(a); }
-    el.innerHTML = [...by].map(([gid, arr]) => {
-      const g = gameById(gid);
-      return `<div class="dash-ach-game"><h3>${g ? icon(g) + ' ' + esc(g.name) : esc(gid)} · ${arr.length}</h3>
-        <div class="dash-ach-list">${arr.map(a => `<span class="dash-ach" title="${esc(new Date(a.unlocked_at).toLocaleDateString('sl-SI'))}">${esc(a.icon || '🏆')} ${esc(a.title || a.key)}</span>`).join('')}</div></div>`;
-    }).join('');
-  } catch (e) {
-    el.innerHTML = '<div class="mg-empty">Dosežkov ni bilo mogoče naložiti.</div>';
-    console.warn(e);
-  }
-}
-
 /* --------------------------------------------------------------- zagon */
 async function main() {
   try { games = await hub.games(); } catch (e) { console.error('games.json:', e); games = []; }
@@ -449,13 +479,13 @@ async function main() {
   setupQuests();
   setupAdvent();
   let lastUid = null;
-  hub.onProfile(p => { renderMe(p); if ((p?.id || null) !== lastUid) { lastUid = p?.id || null; renderAch(); renderQuests(); renderAdvent(); renderRecapBanner(); } });
+  hub.onProfile(p => { renderMe(p); if ((p?.id || null) !== lastUid) { lastUid = p?.id || null; loadAch(); renderRecent(); renderQuests(); renderAdvent(); renderRecapBanner(); } });
   if (!hub.profile) {
     renderMe(null);
-    renderAch();
+    renderRecent();
     renderQuests();
     renderAdvent();
-    ui.profileModal({ required: true }).then(() => { renderBoard(); renderAch(); });
+    ui.profileModal({ required: true }).then(() => { renderBoard(); loadAch(); });
   }
   renderBoard();
   renderLobbies();

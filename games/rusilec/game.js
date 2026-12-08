@@ -23,6 +23,7 @@ import { feedText } from './texts.js';
 import { ArenaRenderer } from './view.js';
 import { ArenaAudio } from './sound.js';
 import { startCloud } from './cloud.js';
+import { gameAch } from '../../shared/achievements.js';
 
 const GAME = 'rusilec';
 const $ = s => document.querySelector(s);
@@ -32,18 +33,8 @@ const DEV = QS.has('dev');
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
 /** Dosežki igre. */
-const ACH = [
-  { key: 'prvi-izriv', title: 'Prvi izriv', icon: '💥', desc: 'Izrini nasprotnika' },
-  { key: 'zmaga', title: 'Rušilec', icon: '🏆', desc: 'Zmagaj igro z vsaj 3 ljudmi' },
-  { key: 'hat-trick', title: 'Hat-trick', icon: '🎩', desc: '3 izrivi v 10 s' },
-  { key: 'nedotakljiv', title: 'Nedotakljiv', icon: '🛡️', desc: 'Zmagaj rundo brez padca' },
-  { key: 'biljard', title: 'Biljard', icon: '🎱', desc: 'Izriv z odbojem prek druge krogle' },
-  { key: 'mascevanje', title: 'Maščevanje', icon: '😤', desc: 'Izrini tistega, ki je izrinil tebe' },
-  { key: 'vse-arene', title: 'Popotnik', icon: '🗺️', desc: 'Igraj na vsaki areni' },
-  { key: 'kljucavnica', title: 'Ključar', icon: '🗝️', desc: 'Odkleni skrivno areno (Hrčkova krogla)' },
-  { key: 'osem', title: 'Polna arena', icon: '🎉', desc: 'Odigraj igro z 8 ljudmi' },
-  { key: 'zadnji-trenutek', title: 'Zadnji trenutek', icon: '⏱️', desc: 'Izriv v zadnjih 3 s runde' },
-];
+// naslovi, ikone in opisi: shared/achievements.js (katalog dosežkov)
+const ACH = gameAch('rusilec', { hidden: true });
 
 /* ===================================================================== */
 /*  Stanje                                                               */

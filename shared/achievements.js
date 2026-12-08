@@ -1,0 +1,405 @@
+/* =====================================================================
+   MINI GAMES — katalog dosežkov (čist modul, brez DOM-a)
+
+   Edini vir naslovov, ikon in opisov dosežkov. Igre odklepajo s
+   hub.unlock('ključ') — naslov in ikona se vzameta iz kataloga.
+   Igre, ki dosežke kažejo v svojem meniju, uporabijo gameAch('<igra>').
+
+   Nov dosežek: dodaj vrstico v ACHIEVEMENTS (game, key, title, desc, icon, cat).
+   Test (tests/tests.js + tests/run-node.mjs) preveri, da so vsi literalni
+   ključi iz klicev unlock('…') v games/ v katalogu.
+   ===================================================================== */
+
+/** Kategorije (vrstni red prikaza znotraj igre). */
+export const CATS = {
+  splosno: 'Splošno',
+  napredek: 'Napredek',
+  klasika: 'Klasika',
+  nacini: 'Načini',
+  nizi: 'Nizi',
+  mojstrstvo: 'Mojstrstvo',
+  skakalnice: 'Skakalnice',
+  sefi: 'Šefi',
+  tekme: 'Tekme',
+  pokali: 'Pokali',
+  kariera: 'Kariera',
+  wizardi: 'Mini-wizardi',
+  sreca: 'Sreča',
+  zbiranje: 'Zbiranje',
+  druzba: 'Družba',
+  dnevno: 'Dnevni izziv',
+  skrito: 'Skrito',
+};
+const CAT_ORDER = Object.keys(CATS);
+
+/** Kratek zapis: [key, title, icon, desc, cat, extra?] */
+const T = (game, rows) => rows.map(([key, title, icon, desc, cat, extra]) => ({ game, key, title, icon, desc, cat, ...(extra || {}) }));
+const H = { hidden: true };
+
+export const ACHIEVEMENTS = [
+  ...T('hub', [
+    ['pogled-nazaj', 'Pogled nazaj', '🎁', 'Oglej si letni povzetek »Tvoje leto« do konca (odklene značko Letnik).', 'splosno'],
+  ]),
+  ...T('reakcija', [
+    ['pod-200', 'Pod 200 ms', '⚡', 'Krog, hitrejši od 200 ms.', 'mojstrstvo'],
+    ['mirna-roka', 'Mirna roka', '🧘', 'Dnevni izziv brez prezgodnjega klika.', 'mojstrstvo'],
+    ['bliskovit', 'Bliskovit', '🚀', 'Povprečje dnevnega izziva pod 250 ms.', 'mojstrstvo'],
+    ['zmaga-mp', 'Najhitrejši v sobi', '👑', 'Zmaga v multiplayerju.', 'druzba'],
+    ['druzabnez', 'Družabnež', '🎉', 'Odigraj dvoboj s 4 ali več igralci.', 'druzba'],
+  ]),
+  ...T('bozicni-pinball', [
+    ['prvi-multiball', 'Darilni multiball', '🎁', 'Sproži multiball.', 'napredek'],
+    ['super-jackpot', 'Zvezda na jelki', '⭐', 'Zadeni super jackpot.', 'napredek'],
+    ['super-skill', 'Kepa v polno', '❄️', 'Zadeni super skill shot.', 'napredek'],
+    ['combo-5', 'Combo ×5', '🛷', 'Poveži 5 strelov v combo.', 'mojstrstvo'],
+    ['veriga-10', 'Snežna veriga ×10', '⛓️', 'Snežna veriga z 10 členi.', 'mojstrstvo'],
+    ['vsi-nacini', 'Vseh 6 načinov v eni igri', '✉️', 'V eni igri odigraj vseh 6 načinov.', 'mojstrstvo'],
+    ['mini-miklavzevo', 'Miklavževo', '🎅', 'Odigraj mini-wizard Miklavževo.', 'wizardi'],
+    ['mini-svetivecer', 'Sveti večer', '🛷', 'Odigraj mini-wizard Sveti večer.', 'wizardi'],
+    ['mini-sprejem', 'Novoletni sprejem', '🎄', 'Odigraj mini-wizard Novoletni sprejem.', 'wizardi'],
+    ['polnoc', 'Polnoč — SREČNO!', '🎆', 'Pridi do Polnoči (glavni wizard).', 'wizardi'],
+    ['koledar-24', 'Vseh 24 vratc koledarja', '📅', 'Odpri vseh 24 vratc koledarja na mizi.', 'wizardi'],
+    ['zmesnjava', 'Božična zmešnjava (5 žogic)', '❄️', 'Sproži Božično zmešnjavo s 5 žogicami.', 'wizardi'],
+  ]),
+  ...T('ladjice', [
+    ['prva-krv', 'Prva krv', '🩸', 'Prvi zadetek v igri ladjic.', 'napredek'],
+    ['pogodbenik', 'Plačanec', '📜', 'Izpolni 10 pogodb (skupno).', 'napredek'],
+    ['vsi-kapitani', 'Flota legend', '⚓', 'Zmagaj z vsakim kapitanom vsaj enkrat.', 'zbiranje'],
+    ['admiral', 'Admiral', '🎖️', 'Premagaj AI na težavnosti Admiral.', 'mojstrstvo'],
+    ['brez-praske', 'Brez praske', '🛡️', 'Zmagaj dvoboj brez izgubljene ladje.', 'mojstrstvo'],
+    ['comeback', 'Vstajenje', '🫀', 'Zmagaj z le še eno preživelo ladjo.', 'mojstrstvo'],
+    ['torpedist', 'Torpedist', '🚀', 'Potopi ladjo z enim torpedom.', 'mojstrstvo'],
+    ['vaba', 'Nasedli so', '🎈', 'Nasprotnik zadene tvojo vabo.', 'mojstrstvo'],
+    ['snajper', 'Snajper', '🎯', 'Dnevni izziv v največ 30 strelih.', 'dnevno'],
+    ['royale', 'Kralj morja', '👑', 'Zmagaj battle royale z vsaj 5 igralci.', 'druzba'],
+    ['duh', 'Maščevanje iz groba', '👻', 'Kot duh z meteorjem potopi ladjo.', 'druzba'],
+  ]),
+  ...T('krogla', [
+    ['prva-proga', 'Prvi koraki', '🐹', 'Končaj Ogrevanje.', 'napredek'],
+    ['sklop-1', 'Prvi sklop', '🌱', 'Končaj 1. sklop v turnirju.', 'napredek'],
+    ['sklop-2', 'Drugi sklop', '⚙️', 'Končaj 2. sklop v turnirju.', 'napredek'],
+    ['turnir', 'Prvak turnirja', '🏆', 'Končaj turnir (Normalna ali Noro) — odklene zrcalni turnir.', 'napredek'],
+    ['zrcalo', 'Skozi ogledalo', '🪞', 'Končaj zrcalni turnir.', 'napredek'],
+    ['brez-padca', 'Trdna tla', '🧱', 'Končaj progo 6 ali kasnejšo (ali progo pokala s ★★★ ali več) brez padca.', 'mojstrstvo'],
+    ['vse-zvezdice', 'Zvezdogled', '⭐', 'Poberi vseh 5 zvezdic na eni progi.', 'mojstrstvo'],
+    ['noro', 'Noro!', '🔥', 'Končaj Klasični turnir na Noro.', 'mojstrstvo'],
+    ['rezerva', 'Rezerva', '⏳', 'Končaj Klasični turnir z več kot 60 s preostanka.', 'mojstrstvo'],
+    ['razcep', 'Bližnjica', '🌿', 'Zlato na Botaničnem vrtu po bližnjici.', 'mojstrstvo'],
+    ['zlato-vse', 'Zlati hrček', '🥇', 'Zlato na vseh 12 klasičnih progah.', 'mojstrstvo'],
+    ['zlato-nove', 'Zlata prihodnost', '🌟', 'Zlato na vseh 16 progah pokalov (13–28).', 'mojstrstvo'],
+    ['pokal-hrcek', 'Hrčkov pokal', '🌱', 'Končaj Hrčkov pokal (Normalna ali Noro).', 'pokali'],
+    ['pokal-sprint', 'Šprinter', '⚡', 'Končaj Sprint (Normalna ali Noro).', 'pokali'],
+    ['pokal-turneja', 'Svetovni popotnik', '🧭', 'Končaj Svetovno turnejo (Normalna ali Noro).', 'pokali'],
+    ['pokal-maraton', 'Maratonec', '🏃', 'Končaj Maraton (Normalna ali Noro).', 'pokali'],
+    ['pokal-pekel', 'Iz pekla', '😈', 'Končaj Peklenski pokal (Normalna ali Noro).', 'pokali'],
+    ['vsi-pokali', 'Zbiratelj pokalov', '🏅', 'Končaj vse pokale (razen tedenskega).', 'pokali'],
+    ['tedenski', 'Vsak teden', '📅', 'Končaj Tedenski pokal v 3 različnih tednih.', 'pokali'],
+    ['kljucavnica-vrtiljak', 'Ključavnica: Vrtiljak', '🗝️', 'Na eni od prog poišči skriti ključ arene Vrtiljak.', 'skrito', H],
+    ['kljucavnica-oblak', 'Ključavnica: Oblak', '🗝️', 'Na eni od prog poišči skriti ključ arene Oblak.', 'skrito', H],
+  ]),
+  ...T('rusilec', [
+    ['prvi-izriv', 'Prvi izriv', '💥', 'Izrini nasprotnika.', 'mojstrstvo'],
+    ['hat-trick', 'Hat-trick', '🎩', '3 izrivi v 10 s.', 'mojstrstvo'],
+    ['nedotakljiv', 'Nedotakljiv', '🛡️', 'Zmagaj rundo brez padca.', 'mojstrstvo'],
+    ['biljard', 'Biljard', '🎱', 'Izriv z odbojem prek druge krogle.', 'mojstrstvo'],
+    ['mascevanje', 'Maščevanje', '😤', 'Izrini tistega, ki je izrinil tebe.', 'mojstrstvo'],
+    ['zadnji-trenutek', 'Zadnji trenutek', '⏱️', 'Izriv v zadnjih 3 s runde.', 'mojstrstvo'],
+    ['zmaga', 'Rušilec', '🏆', 'Zmagaj igro z vsaj 3 ljudmi.', 'druzba'],
+    ['osem', 'Polna arena', '🎉', 'Odigraj igro z 8 ljudmi.', 'druzba'],
+    ['vse-arene', 'Popotnik', '🗺️', 'Igraj na vsaki areni.', 'zbiranje'],
+    ['kljucavnica', 'Ključar', '🗝️', 'Odkleni skrivno areno (Hrčkova krogla).', 'zbiranje', H],
+  ]),
+  ...T('zaporedje', [
+    ['prvi-koraki', 'Prvi koraki', '👣', 'Doseži zaporedje 5.', 'napredek'],
+    ['slon', 'Spomin kot slon', '🐘', 'Doseži zaporedje 15.', 'napredek'],
+    ['mojster', 'Mojster zaporedij', '🎼', 'Doseži zaporedje 25.', 'napredek'],
+    ['genij', 'Človeški trdi disk', '💾', 'Doseži zaporedje 40.', 'napredek'],
+    ['zrcalo', 'Skozi ogledalo', '🪞', 'V dnevnem z modifikatorjem Zrcalo doseži 10.', 'mojstrstvo'],
+    ['posluh', 'Absolutni posluh', '👂', 'Z modifikatorjem Samo posluh doseži 10.', 'mojstrstvo'],
+    ['strela', 'Strela', '⚡', 'Krog z 10+ koraki s povprečjem pod 300 ms.', 'mojstrstvo'],
+    ['vztrajen', 'Vztrajen', '📅', 'Dnevni izziv 7 dni zapored.', 'dnevno'],
+    ['dvoboj', 'Zadnji spomin', '👑', 'Zmagaj spominski dvoboj z vsaj 4 igralci.', 'druzba'],
+    ['skladatelj', 'Skladatelj', '✍️', 'V štafeti dodaj korak, na katerem izpadeta vsaj 2.', 'druzba'],
+  ]),
+  ...T('herodle', [
+    ['prvi-junak', 'Prvi junak', '🦸', 'Reši prvo uganko Herodla.', 'klasika'],
+    ['jasnovidec', 'Jasnovidec', '🔮', 'Reši Klasiko v prvem poskusu.', 'klasika'],
+    ['trojka', 'Hat-trick', '🎩', 'Reši Klasiko v največ 3 poskusih.', 'klasika'],
+    ['lobanja', 'Brez milosti', '💀', 'Reši Klasiko v težkem načinu v največ 5 poskusih.', 'klasika'],
+    ['oba-svetova', 'Multiverzum', '🌌', 'Isti dan reši Samo MCU in Samo DC.', 'klasika'],
+    ['vikend-junak', 'Vikend junak', '🌶️', 'Reši Klasiko v soboto ali nedeljo v največ 4 poskusih.', 'klasika'],
+    ['mcu-kronist', 'Kronist MCU', '🎬', 'V Samo MCU ugani lik, pri katerem je bil »Debi v MCU« zelen že v prvem poskusu.', 'klasika'],
+    ['vse-zvezdice', 'Fanboy', '⭐', 'Dobi vse 3 ⭐ v bonusu.', 'klasika'],
+    ['emoji-mojster', 'Emoji mojster', '😶‍🌫️', 'Reši Emoji, ko je viden samo 1 emoji.', 'nacini'],
+    ['modni-kritik', 'Modni kritik', '🎨', 'Reši Kostum brez namigov (v največ 3 poskusih).', 'nacini'],
+    ['detektiv', 'Detektiv', '🕵️', 'Reši Dosje s prvim namigom.', 'nacini'],
+    ['prvi-stavek', 'Bralec misli', '💬', 'Reši Opis po prvem stavku.', 'nacini'],
+    ['senca', 'Lovec na sence', '👤', 'Reši Silhueto, ko je še črna.', 'nacini'],
+    ['oba-pogleda', 'Pogled in beseda', '👁️', 'Isti dan reši Opis in Silhueto v največ 3 poskusih.', 'nacini'],
+    ['brez-napake', 'Brezhibno', '💎', 'Reši Skupine brez napake.', 'nacini'],
+    ['kozmicna-prva', 'Kozmični vid', '🟪', 'V Skupinah najprej najdi najtežjo (kozmično) skupino.', 'nacini'],
+    ['skupinar', 'Skupinar', '👥', 'Reši Skupine 10 dni (ne nujno zapored).', 'nacini'],
+    ['teden', 'Teden junaštva', '📅', 'Reši Klasiko 7 dni zapored.', 'nizi'],
+    ['mesec', 'Mesečni ritual', '🗓️', 'Reši Klasiko 30 dni zapored.', 'nizi'],
+    ['niz-30', 'Mesec junakov', '🦸', '30 dni zapored rešen Herodle (kateri koli način; odklene okvir).', 'nizi'],
+    ['nad-povprecjem', 'Nad povprečjem', '📈', '7 dni zapored v Klasiki (kateri koli bazen) boljši od povprečja dneva.', 'nizi'],
+    ['popolni-dan', 'Popolni dan', '🏆', 'Isti dan reši Klasiko, Emoji, Kostum in Dosje.', 'nizi'],
+    ['super-dan', 'Super dan', '🌟', 'Isti dan popolni dan + Skupine.', 'nizi'],
+    ['herodex-25', 'Novinec', '📖', 'Odkrij 25 likov v Herodexu.', 'zbiranje'],
+    ['herodex-100', 'Zbiratelj', '📚', 'Odkrij 100 likov v Herodexu (odklene temo Zlata doba).', 'zbiranje'],
+    ['herodex-vsi', 'Popolni Herodex', '🏛️', 'Odkrij vse like v Herodexu (odklene naziv Zbiratelj junakov).', 'zbiranje'],
+    ['zlata-ekipa', 'Zlata ekipa', '🥇', 'Vse like ene ekipe imej v Herodexu na 🥇.', 'zbiranje'],
+    ['arhivar', 'Arhivar', '📚', 'Reši 10 arhivskih ugank.', 'zbiranje'],
+    ['vadba-10', 'Trening', '♾️', 'Reši 10 ugank v vadbi v enem dnevu.', 'zbiranje'],
+    ['netflix-veteran', 'Ulični junak', '📺', 'Reši 5 likov iz Netflixovih serij (kateri koli način ali arhiv).', 'zbiranje'],
+  ]),
+  ...T('frnikole', [
+    ['outsider', 'Outsider', '🐎', 'Zadeni stavo s kvoto vsaj 8.', 'mojstrstvo'],
+    ['trojna', 'Trojna', '🎯', '3 zadete stave v eni dirki.', 'mojstrstvo'],
+    ['foto', 'Foto finiš', '📸', 'Zadeni stavo v foto finišu.', 'mojstrstvo'],
+    ['saboter', 'Saboter', '😈', 'Tvoj bočni sunek vrže favorita s proge, tvoja frnikola zmaga.', 'mojstrstvo'],
+    ['milijonar', 'Milijonar', '💰', 'Končaj dan z vsaj 5000 točkami.', 'mojstrstvo'],
+    ['brez-sunka', 'Mirne roke', '🧘', 'Zmagaj dan brez enega samega sunka.', 'mojstrstvo'],
+  ]),
+  ...T('skoki', [
+    ['prvi-skok', 'Prvi skok', '🎿', 'Skoči svoj prvi skok.', 'napredek'],
+    ['k-tocka', 'K-točka', '🎯', 'Prvič skoči do K-točke.', 'napredek'],
+    ['hs', 'Do HS', '🚀', 'Skoči do HS brez padca.', 'napredek'],
+    ['snezni-angel', 'Snežni angel', '👼', 'Prvi padec.', 'napredek'],
+    ['stotica', 'Stotica', '💯', 'Skoči 100 skokov.', 'napredek'],
+    ['padci-50', 'Snežni angel ×50', '☃️', '50 padcev (odklene dres Snežni angel).', 'napredek'],
+    ['popoln-odriv', 'Popoln odriv', '✨', 'Odriv v oknu ±35 ms.', 'mojstrstvo'],
+    ['telemark-19', 'Telemark za 19', '🧑‍⚖️', 'Vsaj štirje sodniki ti dajo 19 ali več.', 'mojstrstvo'],
+    ['zavora', 'Zavora', '🪂', 'Pristani pred polovico K-točke.', 'mojstrstvo'],
+    ['veter-v-hrbet', 'Veter v hrbet', '🌬️', 'Čez K s hrbtnim vetrom vsaj 2 m/s.', 'mojstrstvo'],
+    ['letalec', 'Letalec', '🦅', 'Skok čez 200 m.', 'mojstrstvo'],
+    ['orlovo-gnezdo', 'Orlovo gnezdo', '🪺', 'Čez HS na letalnici brez padca.', 'mojstrstvo'],
+    ['vse-tri', 'Vse tri', '🏔️', 'Čez K na vseh treh skakalnicah.', 'skakalnice'],
+    ['prava-k', 'Prava K-točka', '📐', 'Čez K na pravi skakalnici brez padca.', 'skakalnice'],
+    ['rekord-skakalnice', 'Rekord skakalnice', '🏆', 'Daljše od pravega rekorda skakalnice, brez padca.', 'skakalnice'],
+    ['vse-letalnice', 'Vse letalnice', '🛫', 'Čez K na vseh letalnicah.', 'skakalnice'],
+    ['popotnik', 'Popotnik', '🧳', 'Skok na vseh pravih skakalnicah.', 'skakalnice'],
+    ['vse-k', 'Zbiratelj K-točk', '🗺️', 'Čez K na vseh skakalnicah (brez Lune), brez padca.', 'skakalnice'],
+    ['vse-hs', 'Do HS povsod', '⭐', 'Čez HS brez padca na vseh pravih velikih skakalnicah.', 'skakalnice'],
+    ['luna', 'Mali korak', '🌕', 'Skok na Luni.', 'skakalnice', H],
+    ['zmaga', 'Zmaga', '🥇', 'Prva zmaga na tekmi.', 'tekme'],
+    ['deset', 'Deseterica', '🔟', 'Zmaga na tekmi z 10 ljudmi.', 'tekme'],
+    ['obrat', 'Obrat', '🔄', 'Zmaga iz 4. mesta ali nižje po 1. seriji.', 'tekme'],
+    ['zirija', 'Žirija!', '🚩', 'Skok, po katerem je žirija znižala zalet.', 'tekme'],
+    ['zvoncek', 'Kravji zvonec', '🔔', 'Pošlji 100 reakcij.', 'tekme'],
+    ['pokal-prvi', 'Prvi pokalni skok', '🏆', 'Skoči v svetovnem pokalu.', 'pokali'],
+    ['pokal-zmaga', 'Zmaga v pokalu', '🥇', 'Zmagaj na postaji svetovnega pokala.', 'pokali'],
+    ['rumena', 'Rumena majica', '🟡', 'Vodi v sezoni svetovnega pokala.', 'pokali'],
+    ['sezona', 'Zmagovalec sezone', '👑', 'Zmagaj v sezoni svetovnega pokala.', 'pokali'],
+    ['vsi-skoki', 'Vse postaje', '🗓️', 'Skoči na vseh postajah ene sezone.', 'pokali'],
+    ['turneja', 'Zmagovalec turneje', '🎄', 'Zmagaj v skupni razvrstitvi Turneje 4 skakalnic.', 'pokali'],
+    ['kariera-liga-2', 'Svetovni pokal kariere', '📈', 'V karieri napreduj v svetovni pokal.', 'kariera'],
+    ['kariera-poleti', 'Poleti', '🛫', 'V karieri napreduj v ligo Poleti.', 'kariera'],
+    ['kariera-prvak', 'Prvak kariere', '🏅', 'Zmagaj v sezoni najvišje lige kariere.', 'kariera'],
+    ['garderoba', 'Garderoba', '🎽', 'Kupi 5 kosov opreme za skoke.', 'zbiranje'],
+    ['dnevni-7', 'Teden izzivov', '📅', 'Dnevni izziv 7 dni zapored.', 'dnevno'],
+  ]),
+  ...T('ustavi-uro', [
+    ['prvi-stop', 'Prvi stop', '⏱️', 'Odigraj rundo do konca.', 'napredek'],
+    ['popolno', 'Popolno!', '✨', 'Krog z odstopanjem ≤ 10 ms.', 'mojstrstvo'],
+    ['slepec', 'Na slepo', '🙈', 'Krog brez vidne ure, odstopanje ≤ 50 ms.', 'mojstrstvo'],
+    ['pod-500', 'Natančen', '🎯', 'Runda Srednje ali težje pod 500 ms skupaj.', 'mojstrstvo'],
+    ['pod-200', 'Švicarska ura', '⌚', 'Runda Srednje ali težje pod 200 ms skupaj.', 'mojstrstvo'],
+    ['trije-popolni', 'Hat-trick', '🎩', '3 popolni krogi v eni rundi.', 'mojstrstvo'],
+    ['dolga-pot', 'Dolga pot', '🛤️', 'Cilj 30 s ali več, odstopanje ≤ 200 ms.', 'mojstrstvo'],
+    ['zadnji-stoji', 'Zadnji stoji', '🏆', 'Zmagaj Zadnji stoji z vsaj 4 igralci.', 'druzba'],
+    ['dvoboj', 'Ura ne laže', '👑', 'Zmagaj dvoboj z vsaj 4 igralci.', 'druzba'],
+    ['vztrajen', 'Točen kot ura', '📅', 'Dnevni izziv 7 dni zapored.', 'dnevno'],
+  ]),
+  ...T('svetisce', [
+    ['pot', 'Na poti', '🥾', 'Končaj prvo preizkušnjo.', 'napredek'],
+    ['vrata', 'Pred vrati', '🗿', 'Končaj vseh 7 preizkušenj.', 'napredek'],
+    ['drugi-krog', 'Pot se ponovi', '🔁', 'Pridi v 2. krog.', 'napredek'],
+    ['brez-napake', 'Brez praske', '✨', 'Končaj krog brez izgubljenega življenja.', 'mojstrstvo'],
+    // 12 s = BRIDGE_FAST v games/svetisce/balance.js (test preveri)
+    ['most-hitro', 'Lahke noge', '🌉', 'Prečkaj most v manj kot 12 s.', 'mojstrstvo'],
+    ['spomin', 'Spomin kamnitih mask', '🧠', 'Vrata mask v 3. krogu brez napake.', 'mojstrstvo'],
+    ['dnevni', 'Dnevni romar', '📅', 'Končaj dnevni pohod.', 'dnevno'],
+  ]),
+  ...T('patrulja', [
+    ['prvi-let', 'Prvi let', '✈️', 'Končaj 1. nivo.', 'napredek'],
+    ['finale', 'Konec armade', '🏆', 'Premagaj finale in končaj 16. nivo.', 'napredek'],
+    ['drugi-krog', 'Drugi krog', '🔁', 'Začni 2. krog kampanje.', 'napredek'],
+    ['as', 'As Obalne patrulje', '🏅', '1000 sestrelov skupaj.', 'napredek'],
+    ['velikan', 'Padec Velikana', '💥', 'Premagaj Velikana.', 'sefi'],
+    ['trdnjava', 'Trdnjava v umiku', '🏰', 'Premagaj Letečo trdnjavo.', 'sefi'],
+    ['morski-orel', 'Morski orel', '🦅', 'Premagaj Morskega orla.', 'sefi'],
+    ['ostrostrelec', 'Ostrostrelec', '🎯', '100 % sestreljenih na nivoju.', 'mojstrstvo'],
+    ['nedotaknjen', 'Nedotaknjen', '🛡️', 'Končaj nivo brez zadetka.', 'mojstrstvo'],
+    ['brez-salta', 'Brez salta', '🧭', 'Končaj šefovski nivo (4., 8., 12. ali 16.) brez salta.', 'mojstrstvo'],
+    ['eskadrilja', 'Eskadrilja', '🛩️', 'Oba spremljevalca in pahljača hkrati.', 'mojstrstvo'],
+    ['krilni-par', 'Krilni par', '🛩️', 'Končaj nivo v co-opu, ne da bi kdo bil zadet.', 'druzba'],
+    ['resitelj', 'Rešitelj', '🛟', 'V co-opu poberi značko rešitve za soigralca.', 'druzba'],
+    ['zmagovalec-tekme', 'Zmagovalec tekme', '🏁', 'Zmagaj Patruljno tekmo s vsaj 3 igralci.', 'druzba'],
+    ['dnevni', 'Dnevna patrulja', '📅', 'Končaj dnevni nivo.', 'dnevno'],
+  ]),
+  ...T('kolo', [
+    ['prvi-metri', 'Prvi metri', '🪨', 'Končaj 1. odsek (Gozdna pot).', 'napredek'],
+    ['zar', 'Žar je doma', '🔥', 'Premagaj Grabeža in vrni žar.', 'napredek'],
+    ['mrazoklun', 'Ledeni prelaz', '🧊', 'Preženi Mrazokluna (konec 2. sveta).', 'napredek'],
+    ['koncni-zar', 'Končni žar', '🔥', 'Ujemi žar na Grabeževem vrhu (konec Poti).', 'napredek'],
+    ['drugi-krog', 'Drugi krog', '🔁', 'Prevozi tudi 2. krog Poti.', 'napredek'],
+    ['kolar', 'Kolar', '🛞', 'Prevozi 100 km skupaj.', 'napredek'],
+    ['zelvji-most', 'Želvji most', '🐢', 'Prevozi Reko želv brez napake.', 'mojstrstvo'],
+    ['skozi-temo', 'Skozi temo', '🔦', 'Prevozi Jamo brez napake.', 'mojstrstvo'],
+    ['ubezal', 'Ubežal', '🏃', 'Prevozi Pobočje brez napake (valeči kamni).', 'mojstrstvo'],
+    ['drsalec', 'Drsalec', '⛸️', 'Prevozi Zamrznjeno jezero brez napake.', 'mojstrstvo'],
+    ['tarzan', 'Tarzan iz kamene dobe', '🌿', 'Prevozi Liane brez napake.', 'mojstrstvo'],
+    ['zalet', 'Zalet', '💥', 'Razbij vse 3 Mrazoklunove stene v prvem poskusu.', 'mojstrstvo'],
+    ['brez-zavore', 'Brez zavore', '⏩', 'Končaj odsek, ne da bi pritisnil zavoro.', 'mojstrstvo'],
+    ['cista-pot', 'Čista pot', '✨', 'Prevozi vseh 18 odsekov Poti brez izgube življenja.', 'mojstrstvo'],
+    ['sadjar', 'Nabiralec', '🍒', 'V enem teku poberi 10 sadežev.', 'mojstrstvo'],
+    ['zmagovalec-dirke', 'Zmagovalec dirke', '🏁', 'Zmagaj v dirki v živo z vsaj 3 igralci.', 'druzba'],
+    ['lovec-ghostov', 'Lovec na ghoste', '👻', 'Na odseku premagaj ghosta prijatelja.', 'druzba'],
+    ['dnevni', 'Dnevna proga', '📅', 'Končaj dnevno progo.', 'dnevno'],
+  ]),
+  ...T('motorist', [
+    ['prva-proga', 'Prvi kilometri', '🏍️', 'Prevozi prvo progo.', 'napredek'],
+    ['brez-padca', 'Trdno v sedlu', '🧷', 'Prevozi progo sklopa 2 brez napake.', 'napredek'],
+    ['zlati-sklop', 'Zlati sklop', '🏆', 'Osvoji zlato na vseh progah sklopa 1.', 'napredek'],
+    ['ekstrem', 'Ekstrem', '🧗', 'Osvoji zlato na progi sklopa 4.', 'napredek'],
+    ['tovarna', 'Izmenovodja', '🏭', 'Osvoji zlato na aluminijasti tovarni.', 'napredek'],
+    ['salto', 'Salto', '🔄', 'Poln obrat v zraku in pristanek na kolesih.', 'mojstrstvo'],
+    ['wheelie', 'Po zadnjem', '🦄', 'Pelji 5 sekund samo po zadnjem kolesu.', 'mojstrstvo'],
+    ['ragdoll', 'Krpasta lutka', '🤕', 'Padi 10-krat v eni vožnji.', 'mojstrstvo'],
+    ['kockar', 'Kockar', '🎲', 'Prevozi 10 različnih naključnih prog do cilja.', 'mojstrstvo'],
+    ['nemogoce', 'Nemogoče', '💀', 'Prevozi naključno progo težavnosti Nemogoča.', 'mojstrstvo'],
+    ['pokal-prvi', 'Prvi pokal', '🏆', 'Končaj turnir na Normalni ali Brez napake.', 'pokali'],
+    ['pokal-velika', 'Velika nagrada', '🏁', 'Končaj Veliko nagrado na Normalni ali Brez napake.', 'pokali'],
+    ['pokal-pekel', 'Iz pekla', '🔥', 'Končaj Peklenski pokal.', 'pokali'],
+    ['pokal-brez', 'Brez napake', '💎', 'Končaj turnir na težavnosti Brez napake.', 'pokali'],
+    ['pokal-tedni', 'Redni gost', '📅', 'Končaj tedenski pokal v 3 različnih tednih.', 'pokali'],
+    ['pokal-zlato', 'Zlati pokal', '🥇', 'Osvoji zlato medaljo turnirja.', 'pokali'],
+    ['urednik', 'Urednik', '✏️', 'Objavi svojo progo.', 'druzba'],
+    ['priljubljena', 'Priljubljena proga', '💛', 'Tvojo progo je prevozilo 5 drugih igralcev.', 'druzba'],
+    ['tedenski', 'Zmagovalec tedna', '📅', 'Zmagaj na progi tedna (vsaj dva igralca).', 'druzba'],
+    ['dnevni-niz', 'Teden zapored', '🔥', 'Prevozi dnevno progo 7 dni zapored.', 'dnevno'],
+  ]),
+  ...T('gneca', [
+    ['prvi-stolp', 'Prvi stolp', '🏰', 'Končaj prvi nivo.', 'napredek'],
+    ['puscava', 'Gospodar puščave', '🏜️', 'Vse zvezdice v sklopu Puščava.', 'napredek'],
+    ['sef', 'Šef je padel', '👑', 'Premagaj šefa Kanjona.', 'napredek'],
+    ['tisoc', 'Tisoč', '🌊', 'Imej 1000 tekačev hkrati (z združenimi vred).', 'mojstrstvo'],
+    ['brez-izgub', 'Brez izgub', '🛡️', 'Zmagaj nivo, ne da bi tekač šel skozi vrata − ali ÷.', 'mojstrstvo'],
+    ['velikan', 'Velikanski udarec', '🗿', 'Podri stolp samo z velikani.', 'mojstrstvo'],
+    ['dnevni-3', 'Dnevne tri', '⭐', '3 zvezdice na dnevnem nivoju.', 'dnevno'],
+  ]),
+  ...T('kazino', [
+    ['prvi-vrtljaj', 'Prvi vrtljaj', '🎰', 'Zavrti avtomat.', 'sreca'],
+    ['brezplacni', 'Zlati rog', '📯', 'Sproži brezplačne vrtljaje.', 'sreca'],
+    ['bonus', 'Zakladi Triglava', '🏔️', 'Dokončaj bonus igro Zakladi Triglava.', 'sreca'],
+    ['polna-skrinja', 'Polna skrinja', '🧰', 'V bonus igri odkrij največji zaklad.', 'sreca'],
+    ['mega', 'Mega dobitek', '💥', 'Dobitek vsaj 400 enot v enem vrtljaju.', 'sreca'],
+    ['x10', 'Množitelj ×10', '🔟', 'Dobitek z množiteljem ×10 v brezplačnih vrtljajih.', 'sreca'],
+    ['jackpot', 'Skupni jackpot', '💎', 'Zadeni skupni jackpot.', 'sreca'],
+  ]),
+];
+
+/**
+ * Dinamični ključi (ne štejejo v »total«; prikažejo se v skupini igre pod svojim imenom).
+ * Odklepi skakalnic so dosežki, da veljajo na vseh napravah.
+ */
+export const DYNAMIC = [
+  { game: 'skoki', prefix: 'odklep-', label: 'Odklepi skakalnic', icon: '🔓' },
+];
+
+const INDEX = new Map(ACHIEVEMENTS.map(a => [a.game + ':' + a.key, a]));
+
+/** Definicija dosežka ali null. */
+export function def(game, key) {
+  return INDEX.get(game + ':' + key) || null;
+}
+
+/** Dinamično pravilo za ključ ali null. */
+export function dynamicOf(game, key) {
+  return DYNAMIC.find(d => d.game === game && String(key).startsWith(d.prefix)) || null;
+}
+
+/** Ali katalog ključ pozna (tudi dinamično)? */
+export function isKnown(game, key) {
+  return !!(def(game, key) || dynamicOf(game, key));
+}
+
+/** Dosežki igre (privzeto brez skritih) — za sezname v igrah. */
+export function gameAch(game, { hidden = false } = {}) {
+  return ACHIEVEMENTS.filter(a => a.game === game && (hidden || !a.hidden));
+}
+
+/** Map igra → [dosežki] (vrstni red kataloga). */
+export function byGame() {
+  const m = new Map();
+  for (const a of ACHIEVEMENTS) { if (!m.has(a.game)) m.set(a.game, []); m.get(a.game).push(a); }
+  return m;
+}
+
+/** Vrstni red kategorij. */
+export function catRank(cat) {
+  const i = CAT_ORDER.indexOf(cat);
+  return i < 0 ? CAT_ORDER.length : i;
+}
+
+/**
+ * Napredek iz vrstic v bazi ([{ game, key, title?, icon?, unlocked_at? }]).
+ * @param {Object[]} rows
+ * @param {{order?:string[]}} [opt] order: vrstni red iger (npr. live igre iz games.json); 'hub' je vedno prvi
+ * @returns {{ total:number, unlocked:number, byGame:{ game:string, total:number, unlocked:number,
+ *   cats:{ cat:string, label:string, items:{ ...def, unlocked:boolean, at:string|null }[] }[],
+ *   extra:{ game, key, title, icon, at, label }[] }[], other:Object[] }}
+ *   extra: odklenjeni dinamični/neznani ključi igre (ne štejejo); other: vrstice iger, ki jih katalog ne pozna
+ */
+export function progress(rows = [], { order = null } = {}) {
+  const have = new Map();
+  for (const r of rows || []) if (r && r.game && r.key) have.set(r.game + ':' + r.key, r);
+  const games = byGame();
+  let ids = [...games.keys()];
+  if (order) {
+    const rank = g => (g === 'hub' ? -1 : order.indexOf(g) < 0 ? 1e6 : order.indexOf(g));
+    ids = ids.filter(g => g === 'hub' || order.includes(g)).sort((a, b) => rank(a) - rank(b));
+  }
+  const out = [];
+  let total = 0, unlocked = 0;
+  for (const g of ids) {
+    const list = games.get(g);
+    const cats = new Map();
+    let gu = 0;
+    for (const a of list) {
+      const row = have.get(g + ':' + a.key);
+      const item = { ...a, unlocked: !!row, at: row?.unlocked_at || null };
+      if (row) gu++;
+      if (!cats.has(a.cat)) cats.set(a.cat, []);
+      cats.get(a.cat).push(item);
+    }
+    total += list.length;
+    unlocked += gu;
+    out.push({
+      game: g, total: list.length, unlocked: gu, extra: [],
+      cats: [...cats].sort((a, b) => catRank(a[0]) - catRank(b[0])).map(([cat, items]) => ({ cat, label: CATS[cat] || cat, items })),
+    });
+  }
+  const other = [];
+  for (const r of have.values()) {
+    if (def(r.game, r.key)) continue;
+    const grp = out.find(x => x.game === r.game);
+    const dyn = dynamicOf(r.game, r.key);
+    const x = { game: r.game, key: r.key, title: r.title || r.key, icon: r.icon || (dyn?.icon) || '🏆', at: r.unlocked_at || null, label: dyn?.label || 'Ostalo' };
+    if (grp) grp.extra.push(x); else other.push(x);
+  }
+  return { total, unlocked, byGame: out, other };
+}
+
+/** Indeks kozmetike, ki jo odklene dosežek: 'igra:ključ' → [predmeti]. */
+export function rewardsIndex(items) {
+  const m = new Map();
+  for (const it of items || []) {
+    const k = it?.unlock?.achievement;
+    if (!k) continue;
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(it);
+  }
+  return m;
+}

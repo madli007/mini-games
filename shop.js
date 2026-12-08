@@ -49,12 +49,12 @@ function previewHtml(it, big = false) {
     case 'frame': case 'emoji': case 'bg':
       return `<div class="shop-pv">${ui.avatar(p, big ? 'xl' : 'lg')}</div>`;
     case 'name': case 'title': case 'badge':
-      return `<div class="shop-pv shop-pv--who">${ui.who(p, big ? 'lg' : '')}</div>`;
+      return `<div class="shop-pv shop-pv--who">${ui.who(p, big ? 'lg' : '', { link: false })}</div>`;
     case 'win':
       return `<div class="shop-pv shop-pv--win"><span class="shop-pv__fx">${esc(WIN_ICON[it.value] || '🎉')}</span>
         <button type="button" class="mg-btn mg-btn--ghost mg-btn--small" data-fx="${esc(it.value)}">▶ Predogled</button></div>`;
     case 'banner':
-      return `<div class="shop-pv shop-pv--banner ${it.anim ? 'mgc-anim-bg' : ''}" style="--bni:${esc(it.value)}">${ui.who(p, big ? 'lg' : '')}</div>`;
+      return `<div class="shop-pv shop-pv--banner ${it.anim ? 'mgc-anim-bg' : ''}" style="--bni:${esc(it.value)}">${ui.who(p, big ? 'lg' : '', { link: false })}</div>`;
     case 'game':
       return gamePreview(it, big);
     default:
@@ -311,7 +311,7 @@ function offerTimer() {
 
 async function main() {
   await hub.init({ requireProfile: false });
-  ui.header({ title: 'Trgovina' });
+  ui.header({ title: 'Trgovina', join: true, chip: 'profile' });
   const h = location.hash.slice(1);
   if (TABS.includes(h)) tab = h;
   await reload();

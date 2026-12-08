@@ -1,3 +1,4 @@
+import { gameAch } from '../../shared/achievements.js';
 /* =====================================================================
    HRČKOVA KROGLA — rules.js: ura, točke, medalje, odklepi, težavnost, dnevni izziv.
    Čista logika (testi v tests/tests.js).
@@ -364,27 +365,8 @@ function weeklyOne(rng, week, levels, prev) {
 
 /* --------------------------------------------------------- dosežki */
 
-export const ACH = [
-  { key: 'prva-proga', title: 'Prvi koraki', icon: '🐹', desc: 'Končaj Ogrevanje' },
-  { key: 'sklop-1', title: 'Prvi sklop', icon: '🌱', desc: 'Končaj 1. sklop v turnirju' },
-  { key: 'sklop-2', title: 'Drugi sklop', icon: '⚙️', desc: 'Končaj 2. sklop v turnirju' },
-  { key: 'turnir', title: 'Prvak turnirja', icon: '🏆', desc: 'Končaj turnir (Normalna ali Noro) — odklene zrcalni turnir' },
-  { key: 'zrcalo', title: 'Skozi ogledalo', icon: '🪞', desc: 'Končaj zrcalni turnir' },
-  { key: 'brez-padca', title: 'Trdna tla', icon: '🧱', desc: 'Končaj progo 6 ali kasnejšo (ali progo pokala s ★★★ ali več) brez padca' },
-  { key: 'vse-zvezdice', title: 'Zvezdogled', icon: '⭐', desc: 'Poberi vseh 5 zvezdic na eni progi' },
-  { key: 'zlato-vse', title: 'Zlati hrček', icon: '🥇', desc: 'Zlato na vseh 12 klasičnih progah' },
-  { key: 'noro', title: 'Noro!', icon: '🔥', desc: 'Končaj Klasični turnir na Noro' },
-  { key: 'rezerva', title: 'Rezerva', icon: '⏳', desc: 'Končaj Klasični turnir z več kot 60 s preostanka' },
-  { key: 'pokal-hrcek', title: 'Hrčkov pokal', icon: '🌱', desc: 'Končaj Hrčkov pokal (Normalna ali Noro)' },
-  { key: 'pokal-sprint', title: 'Šprinter', icon: '⚡', desc: 'Končaj Sprint (Normalna ali Noro)' },
-  { key: 'pokal-turneja', title: 'Svetovni popotnik', icon: '🧭', desc: 'Končaj Svetovno turnejo (Normalna ali Noro)' },
-  { key: 'pokal-maraton', title: 'Maratonec', icon: '🏃', desc: 'Končaj Maraton (Normalna ali Noro)' },
-  { key: 'pokal-pekel', title: 'Iz pekla', icon: '😈', desc: 'Končaj Peklenski pokal (Normalna ali Noro)' },
-  { key: 'vsi-pokali', title: 'Zbiratelj pokalov', icon: '🏅', desc: 'Končaj vse pokale (razen tedenskega)' },
-  { key: 'tedenski', title: 'Vsak teden', icon: '📅', desc: 'Končaj Tedenski pokal v 3 različnih tednih' },
-  { key: 'razcep', title: 'Bližnjica', icon: '🌿', desc: 'Zlato na Botaničnem vrtu po bližnjici' },
-  { key: 'zlato-nove', title: 'Zlata prihodnost', icon: '🌟', desc: 'Zlato na vseh 16 progah pokalov (13–28)' },
-];
+// naslovi, ikone in opisi: shared/achievements.js (katalog dosežkov)
+export const ACH = gameAch('krogla');
 /** Klasične proge (za dosežek »Zlati hrček« in odklepe sklopov). */
 export const CLASSIC_IDS = ['01-ogrevanje', '02-vrtnarija', '03-skodelice', '04-kuhinja', '05-steklena-pot', '06-tovarna', '07-stolp', '08-ledena-dvorana', '09-nasilnezi', '10-neon', '11-nebo', '12-nemogoce'];
 export const isClassic = id => CLASSIC_IDS.includes(id);

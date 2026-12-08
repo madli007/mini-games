@@ -29,6 +29,7 @@ import { attemptsOf } from './modes/hintmode.js';
 import * as herodex from './herodex.js';
 import { createPractice } from './practice.js';
 import { renderDayStats, weekLine } from './stats-day.js';
+import { gameAch } from '../../shared/achievements.js';
 
 const GAME = 'herodle';
 const $ = s => document.querySelector(s);
@@ -46,43 +47,8 @@ const activeModes = (d = date) => MODES.filter(m => modeOnDate(m.id, d));
 /** Načini popolnega dne (prompt 14; Skupine ga ne spremenijo — popolni dan + Skupine = super dan). */
 const PERFECT_MODES = [klasika, emoji, kostum, dosje];
 
-export const ACH = [
-  { key: 'prvi-junak', title: 'Prvi junak', icon: '🦸', desc: 'Reši prvo uganko Herodla' },
-  { key: 'jasnovidec', title: 'Jasnovidec', icon: '🔮', desc: 'Reši Klasiko v prvem poskusu' },
-  { key: 'trojka', title: 'Hat-trick', icon: '🎩', desc: 'Reši Klasiko v največ 3 poskusih' },
-  { key: 'vse-zvezdice', title: 'Fanboy', icon: '⭐', desc: 'Dobi vse 3 ⭐ v bonusu' },
-  { key: 'teden', title: 'Teden junaštva', icon: '📅', desc: 'Reši Klasiko 7 dni zapored' },
-  { key: 'mesec', title: 'Mesečni ritual', icon: '🗓️', desc: 'Reši Klasiko 30 dni zapored' },
-  { key: 'lobanja', title: 'Brez milosti', icon: '💀', desc: 'Reši Klasiko v težkem načinu v največ 5 poskusih' },
-  { key: 'oba-svetova', title: 'Multiverzum', icon: '🌌', desc: 'Isti dan reši Samo MCU in Samo DC' },
-  // 2. faza
-  { key: 'popolni-dan', title: 'Popolni dan', icon: '🏆', desc: 'Isti dan reši Klasiko, Emoji, Kostum in Dosje' },
-  { key: 'emoji-mojster', title: 'Emoji mojster', icon: '😶‍🌫️', desc: 'Reši Emoji, ko je viden samo 1 emoji' },
-  { key: 'modni-kritik', title: 'Modni kritik', icon: '🎨', desc: 'Reši Kostum brez namigov (v največ 3 poskusih)' },
-  { key: 'detektiv', title: 'Detektiv', icon: '🕵️', desc: 'Reši Dosje s prvim namigom' },
-  { key: 'arhivar', title: 'Arhivar', icon: '📚', desc: 'Reši 10 arhivskih ugank' },
-  // prompt 41
-  { key: 'vikend-junak', title: 'Vikend junak', icon: '🌶️', desc: 'Reši Klasiko v soboto ali nedeljo v največ 4 poskusih' },
-  { key: 'netflix-veteran', title: 'Ulični junak', icon: '📺', desc: 'Reši 5 likov iz Netflixovih serij (kateri koli način ali arhiv)' },
-  { key: 'mcu-kronist', title: 'Kronist MCU', icon: '🎬', desc: 'V Samo MCU ugani lik, pri katerem je bil »Debi v MCU« zelen že v prvem poskusu' },
-  // prompt 42
-  { key: 'herodex-25', title: 'Novinec', icon: '📖', desc: 'Odkrij 25 likov v Herodexu' },
-  { key: 'herodex-100', title: 'Zbiratelj', icon: '📚', desc: 'Odkrij 100 likov v Herodexu (odklene temo Zlata doba)' },
-  { key: 'herodex-vsi', title: 'Popolni Herodex', icon: '🏛️', desc: 'Odkrij vse like v Herodexu (odklene naziv Zbiratelj junakov)' },
-  { key: 'zlata-ekipa', title: 'Zlata ekipa', icon: '🥇', desc: 'Vse like ene ekipe imej v Herodexu na 🥇' },
-  { key: 'vadba-10', title: 'Trening', icon: '♾️', desc: 'Reši 10 ugank v vadbi v enem dnevu' },
-  { key: 'nad-povprecjem', title: 'Nad povprečjem', icon: '📈', desc: '7 dni zapored v Klasiki (kateri koli bazen) boljši od povprečja dneva' },
-  { key: 'niz-30', title: 'Mesec junakov', icon: '🦸', desc: '30 dni zapored rešen Herodle (kateri koli način; odklene okvir)' },
-  // prompt 43
-  { key: 'brez-napake', title: 'Brezhibno', icon: '💎', desc: 'Reši Skupine brez napake' },
-  { key: 'kozmicna-prva', title: 'Kozmični vid', icon: '🟪', desc: 'V Skupinah najprej najdi najtežjo (kozmično) skupino' },
-  { key: 'super-dan', title: 'Super dan', icon: '🌟', desc: 'Isti dan popolni dan + Skupine' },
-  { key: 'skupinar', title: 'Skupinar', icon: '👥', desc: 'Reši Skupine 10 dni (ne nujno zapored)' },
-  // prompt 67
-  { key: 'prvi-stavek', title: 'Bralec misli', icon: '💬', desc: 'Reši Opis po prvem stavku' },
-  { key: 'senca', title: 'Lovec na sence', icon: '👤', desc: 'Reši Silhueto, ko je še črna' },
-  { key: 'oba-pogleda', title: 'Pogled in beseda', icon: '👁️', desc: 'Isti dan reši Opis in Silhueto v največ 3 poskusih' },
-];
+// naslovi, ikone in opisi: shared/achievements.js (katalog dosežkov)
+export const ACH = gameAch('herodle');
 const unlock = k => { const a = ACH.find(x => x.key === k); return a ? hub.unlock(k, { title: a.title, icon: a.icon }) : null; };
 
 const byId = new Map(HEROES.map(h => [h.id, h]));

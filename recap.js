@@ -130,7 +130,7 @@ function onOutro() {
 
 async function reward() {
   if (!hub.profile || !recap || (recap.games || 0) < 1) return;
-  await hub.unlock('pogled-nazaj', { game: 'hub', title: 'Pogled nazaj', icon: '🎁' });
+  await hub.unlock('pogled-nazaj', { game: 'hub' });
   const id = `badge-letnik-${recap.year}`;
   const shop = await hub.getShop().catch(() => null);
   const it = shop?.items.find(x => x.id === id);

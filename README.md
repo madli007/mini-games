@@ -122,13 +122,15 @@ Repo: `madli007/mini-games`, veja `main`.
 ## Struktura
 
 ```
-index.html  dashboard.js  dashboard.css   dashboard (+ adventni koledar, dnevne naloge)
+index.html  dashboard.js  dashboard.css   dashboard (igre, nazadnje igrano, adventni koledar, naloge, lobbyji, lestvica)
+profile.html  profile.js  profile.css     javni profil igralca (?id=…): vizitka, statistika, dosežki, rekordi
 shop.html  shop.js  shop.css              trgovina in garderoba
 recap.html  recap.js  recap.css           letni povzetek »Tvoje leto v mini igrah« (pasica na dashboardu 26. 12.–15. 1.)
 games.json  games.schema.json             register iger + JSON Schema
 shared/                                   skupni API (dokumentacija: shared/README.md)
   hub.js room.js ui.js ui.css util.js storage.js config.js progress.js (napredek iger online)
   economy.js quests.js cosmetics.js cosmetics.css   kovanci, naloge, katalog kozmetike
+  achievements.js                          katalog dosežkov (vse igre, kategorije, skriti)
   advent.js advent.json                    adventni koledar (izzivi 1.–24. 12., mejniki)
   retro/                                   C64 moduli: palette, font, gfx, crt, sid (Svetišče, Patrulja, Kamnito kolo)
   recap.js                                 letni povzetek: izračun (offline), diapozitivi, kartica za deljenje

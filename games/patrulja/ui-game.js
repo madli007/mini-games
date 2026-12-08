@@ -8,27 +8,13 @@ import * as SP from './sprites.js';
 import { ENEMIES } from './enemies.js';
 import { LEVELS } from './levels/index.js';
 import * as BAL from './balance.js';
+import { gameAch } from '../../shared/achievements.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const fmt = n => Number(n || 0).toLocaleString('sl-SI');
 
-export const ACH = [
-  { key: 'prvi-let', title: 'Prvi let', icon: '✈️', desc: 'Končaj 1. nivo' },
-  { key: 'velikan', title: 'Padec Velikana', icon: '💥', desc: 'Premagaj Velikana' },
-  { key: 'trdnjava', title: 'Trdnjava v umiku', icon: '🏰', desc: 'Premagaj Letečo trdnjavo' },
-  { key: 'ostrostrelec', title: 'Ostrostrelec', icon: '🎯', desc: '100 % sestreljenih na nivoju' },
-  { key: 'nedotaknjen', title: 'Nedotaknjen', icon: '🛡️', desc: 'Končaj nivo brez zadetka' },
-  { key: 'brez-salta', title: 'Brez salta', icon: '🧭', desc: 'Končaj šefovski nivo (4., 8., 12. ali 16.) brez salta' },
-  { key: 'morski-orel', title: 'Morski orel', icon: '🦅', desc: 'Premagaj Morskega orla' },
-  { key: 'finale', title: 'Konec armade', icon: '🏆', desc: 'Premagaj finale in končaj 16. nivo' },
-  { key: 'drugi-krog', title: 'Drugi krog', icon: '🔁', desc: 'Začni 2. krog kampanje' },
-  { key: 'krilni-par', title: 'Krilni par', icon: '🛩️', desc: 'Končaj nivo v co-opu, ne da bi kdo bil zadet' },
-  { key: 'resitelj', title: 'Rešitelj', icon: '🛟', desc: 'V co-opu poberi značko rešitve za soigralca' },
-  { key: 'zmagovalec-tekme', title: 'Zmagovalec tekme', icon: '🏁', desc: 'Zmagaj Patruljno tekmo s vsaj 3 igralci' },
-  { key: 'eskadrilja', title: 'Eskadrilja', icon: '🛩️', desc: 'Oba spremljevalca in pahljača hkrati' },
-  { key: 'dnevni', title: 'Dnevna patrulja', icon: '📅', desc: 'Končaj dnevni nivo' },
-  { key: 'as', title: 'As Obalne patrulje', icon: '🏅', desc: '1000 sestrelov skupaj' },
-];
+// naslovi, ikone in opisi: shared/achievements.js (katalog dosežkov)
+export const ACH = gameAch('patrulja');
 
 /** Naslovna slika (pikselna): morje, otok s svetilnikom, Lastovka in formacija Os. */
 export function drawTitle(cv, f = 0, reduced = false) {

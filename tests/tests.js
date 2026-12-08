@@ -43,6 +43,7 @@ import { gnecaTests } from './gneca.js';
 import { progressTests } from './progress.js';
 import { adventTests } from './advent.js';
 import { recapTests } from './recap.js';
+import { achievementsTests, whoLinkTests } from './achievements.js';
 import { motoristTests } from './motorist.js';
 import { motoristEditorTests } from './motorist2.js';
 import { motoristCupTests } from './motorist3.js';
@@ -1650,6 +1651,9 @@ gnecaTests(test, { eq, ok });
 progressTests(test, { eq, ok });
 adventTests(test, { eq, ok, throwsCode, users, rich });
 recapTests(test, { eq, ok, throwsCode, users });
+/* ------------------------------------------------------- katalog dosežkov, javni profil, ui.who (tests/achievements.js) */
+achievementsTests(test, { eq, ok });
+whoLinkTests(test, { eq, ok }, () => import('../shared/hub.js'));
 /* ------------------------------------------------------- Motorist (tests/motorist.js) */
 motoristTests(test, { eq, ok });
 motoristEditorTests(test, { eq, ok });

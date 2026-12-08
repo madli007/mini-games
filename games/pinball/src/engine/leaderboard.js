@@ -23,7 +23,7 @@ const changed = () => listeners.forEach(fn => { try { fn(); } catch (e) { /* ign
 
 /** naloži hub (enkrat); igra deluje tudi, če hub ni dosegljiv */
 /**
- * @param hooksIn modul mize lahko poda achievements(d) → [{ key, title, icon }] in events(d) → [{ name, value, times }]
+ * @param hooksIn modul mize lahko poda achievements(d) → [{ key }] (naslov in ikona: shared/achievements.js) in events(d) → [{ name, value, times }]
  *   (dosežki prek hub.unlock, dogodki za naloge prek hub.reportEvent — enkrat po vsaki igri)
  */
 export function init(id, game = 'pinball', hooksIn = {}) {
@@ -106,7 +106,7 @@ export async function report(d) {
   try {
     await hub.awardXp(Math.min(200, 20 + Math.floor((d.score || 0) / 1e6) * 5), gameId);
     await hub.reportGame({ players: 1, score: Math.round(d.score || 0) });
-    for (const a of (hooks.achievements ? hooks.achievements(d) : [])) await hub.unlock(a.key, { title: a.title, icon: a.icon });
+    for (const a of (hooks.achievements ? hooks.achievements(d) : [])) await hub.unlock(a.key, { title: a.title, icon: a.icon });   // naslov/ikona iz shared/achievements.js
     for (const ev of (hooks.events ? hooks.events(d) : [])) if (ev.times !== 0) await hub.reportEvent(ev.name, ev.value ?? 1, { times: ev.times ?? 1 });
   } catch (e) { /* hub ni dosegljiv */ }
 }
@@ -133,6 +133,6 @@ export async function archive() {
 
 /** HTML igralca (avatar + vzdevek z opremo) prek skupnega UI */
 export function who(row) {
-  if (ui && row.p) return ui.who(row.p, 'sm', { title: false });
+  if (ui && row.p) return ui.who(row.p, 'sm', { title: false, link: false });   // tabla je ob mizi med igro
   return String(row.name).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

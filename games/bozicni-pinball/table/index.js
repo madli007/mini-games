@@ -16,21 +16,21 @@ export default {
   buildTable,
   Rules: BozicRules,
   view: () => import('./view.js'),
-  /** dosežki huba po koncu igre (d = podatki gameOver + gameStats) */
+  /** dosežki huba po koncu igre (d = podatki gameOver + gameStats); naslovi in ikone: shared/achievements.js */
   achievements: d => [
-    (d.multiballs || 0) >= 1 && { key: 'prvi-multiball', title: 'Darilni multiball', icon: '🎁' },
-    (d.superJackpots || 0) >= 1 && { key: 'super-jackpot', title: 'Zvezda na jelki', icon: '⭐' },
-    (d.superSkills || 0) >= 1 && { key: 'super-skill', title: 'Kepa v polno', icon: '❄️' },
-    (d.maxCombo || 0) >= 5 && { key: 'combo-5', title: 'Combo ×5', icon: '🛷' },
+    (d.multiballs || 0) >= 1 && { key: 'prvi-multiball' },
+    (d.superJackpots || 0) >= 1 && { key: 'super-jackpot' },
+    (d.superSkills || 0) >= 1 && { key: 'super-skill' },
+    (d.maxCombo || 0) >= 5 && { key: 'combo-5' },
     // prompt 24: mini-wizardi, Polnoč, koledar, zmešnjava, Snežna veriga
-    mp(d, 'miklavzevo') && { key: 'mini-miklavzevo', title: 'Miklavževo', icon: '🎅' },
-    mp(d, 'svetivecer') && { key: 'mini-svetivecer', title: 'Sveti večer', icon: '🛷' },
-    mp(d, 'sprejem') && { key: 'mini-sprejem', title: 'Novoletni sprejem', icon: '🎄' },
-    (d.srecno || 0) >= 1 && { key: 'polnoc', title: 'Polnoč — SREČNO!', icon: '🎆' },
-    (d.doors || 0) >= 24 && { key: 'koledar-24', title: 'Vseh 24 vratc koledarja', icon: '📅' },
-    (d.zmesnjava || 0) >= 1 && { key: 'zmesnjava', title: 'Božična zmešnjava (5 žogic)', icon: '❄️' },
-    (d.veriga10 || 0) >= 1 && { key: 'veriga-10', title: 'Snežna veriga ×10', icon: '⛓️' },
-    (d.modes || 0) >= 6 && { key: 'vsi-nacini', title: 'Vseh 6 načinov v eni igri', icon: '✉️' },
+    mp(d, 'miklavzevo') && { key: 'mini-miklavzevo' },
+    mp(d, 'svetivecer') && { key: 'mini-svetivecer' },
+    mp(d, 'sprejem') && { key: 'mini-sprejem' },
+    (d.srecno || 0) >= 1 && { key: 'polnoc' },
+    (d.doors || 0) >= 24 && { key: 'koledar-24' },
+    (d.zmesnjava || 0) >= 1 && { key: 'zmesnjava' },
+    (d.veriga10 || 0) >= 1 && { key: 'veriga-10' },
+    (d.modes || 0) >= 6 && { key: 'vsi-nacini' },
   ].filter(Boolean),
   /** dogodki za naloge (games.json → quests) */
   events: d => [

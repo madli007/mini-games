@@ -6,19 +6,13 @@
 import { ui } from '../../shared/hub.js';
 import { B } from './balance.js';
 import { UPGRADES, upgradeCost, isUnlocked } from './upgrades.js';
+import { gameAch } from '../../shared/achievements.js';
 
 const esc = ui.esc;
 const $ = s => document.querySelector(s);
 
-export const ACH = [
-  { key: 'prvi-stolp', title: 'Prvi stolp', icon: '🏰', desc: 'Končaj prvi nivo' },
-  { key: 'tisoc', title: 'Tisoč', icon: '🌊', desc: 'Imej 1000 tekačev hkrati (z združenimi vred)' },
-  { key: 'brez-izgub', title: 'Brez izgub', icon: '🛡️', desc: 'Zmagaj nivo, ne da bi tekač šel skozi vrata − ali ÷' },
-  { key: 'velikan', title: 'Velikanski udarec', icon: '🗿', desc: 'Podri stolp samo z velikani' },
-  { key: 'puscava', title: 'Gospodar puščave', icon: '🏜️', desc: 'Vse zvezdice v sklopu Puščava' },
-  { key: 'sef', title: 'Šef je padel', icon: '👑', desc: 'Premagaj šefa Kanjona' },
-  { key: 'dnevni-3', title: 'Dnevne tri', icon: '⭐', desc: '3 zvezdice na dnevnem nivoju' },
-];
+// naslovi, ikone in opisi: shared/achievements.js (katalog dosežkov)
+export const ACH = gameAch('gneca');
 
 const starsHtml = n => `<span class="gn-st">${[0, 1, 2].map(i => (i < n ? '<i>★</i>' : '★')).join('')}</span>`;
 

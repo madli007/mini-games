@@ -521,3 +521,34 @@ function roundRect(c, x, y, w, h, r) {
   c.arcTo(x, y, x + w, y, r);
   c.closePath();
 }
+
+/**
+ * Javni profil (offline; isti izračun kot SQL public_profile): statistika, rekordi, redkost dosežkov.
+ * Brez kovancev. logs = play_log, scores = game_scores, ach = vsi dosežki, inventory = { uid: { item: … } }.
+ * @returns {null|{id, games, days_played, log_start, fav_game, items, achievements, players, records, ach_stats}}
+ */
+export function publicProfileLocal({ uid, logs = [], scores = [], ach = [], inventory = {}, profiles = {}, asc = [] }) {
+  if (!uid || !profiles[uid]) return null;
+  const mine = logs.filter(l => l.user_id === uid);
+  const byGame = new Map();
+  for (const l of mine) byGame.set(l.game, (byGame.get(l.game) || 0) + 1);
+  const fav = [...byGame].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
+  const stats = new Map();
+  for (const a of ach) { const k = a.game + ':' + a.key; stats.set(k, (stats.get(k) || 0) + 1); }
+  const records = recapRanks(scores, asc).filter(r => r.user_id === uid)
+    .map(({ game, best, rnk, total }) => ({ game, best, rank: rnk, total }))
+    .sort((a, b) => a.rank - b.rank || b.total - a.total || (a.game < b.game ? -1 : 1));
+  const days = logs.map(l => l.day).filter(Boolean).sort();
+  return {
+    id: uid,
+    games: mine.length,
+    days_played: new Set(mine.map(l => l.day)).size,
+    log_start: days[0] || null,
+    fav_game: fav ? { game: fav[0], n: fav[1] } : null,
+    items: Object.keys(inventory[uid] || {}).length,
+    achievements: ach.filter(a => a.user_id === uid).length,
+    players: Object.keys(profiles).length,
+    records,
+    ach_stats: [...stats].map(([k, holders]) => { const i = k.indexOf(':'); return { game: k.slice(0, i), key: k.slice(i + 1), holders }; }),
+  };
+}
