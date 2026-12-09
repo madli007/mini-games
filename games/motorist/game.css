@@ -119,3 +119,4 @@ body.mo { --mg-accent: #ff4fd8; }
 .mo-gen__part small { color: var(--mg-dim); }
 .mo-genbar { height: 10px; border-radius: 6px; background: var(--mg-line); overflow: hidden; margin: 10px 0; }
 .mo-genbar i { display: block; height: 100%; width: 0; background: var(--mg-pink); transition: width .2s; }
+.mo-routes { font-size: 15px; display: flex; flex-direction: column; gap: 2px; color: var(--mg-muted, #aab); }

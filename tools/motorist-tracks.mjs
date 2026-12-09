@@ -21,11 +21,15 @@ import { generateChecked } from '../games/motorist/gen-verify.js';
 import { existsSync } from 'node:fs';
 import { buildFromSeed, trackSum } from '../games/motorist/daily.js';
 import { PHYS_VERSION, defaults } from '../games/motorist/config.js';
+import { ForkTracker } from '../games/motorist/forks.js';
 
 const ROOT = new URL('../', import.meta.url), OUT = new URL('games/motorist/tracks/', ROOT);
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7);
 const REBUILD = process.argv.includes('--rebuild');   // brez tega se že zgrajene proge (časi, medalje, ghosti) ne spremenijo
 const CHECK = process.argv.includes('--check');
+const SETS = [{ n: 1, name: 'Lahke' }, { n: 2, name: 'Srednje' }, { n: 3, name: 'Težke' }, { n: 4, name: 'Ekstremne' }, { n: 5, name: 'Razcepi', after: 2 }];
+// malo slabša fizika (šibkejši motor, slabši oprijem, večja teža): dnevne proge in vsaka pot razcepa
+const WEAK = () => ({ engine: defaults().engine * 0.94, grip: defaults().grip * 0.95, gravity: defaults().gravity * 1.03 });
 
 /* ============================================================ PROGE */
 const DEFS = [];
@@ -168,6 +172,80 @@ def('20-zadnja-gugalnica', 'Zadnja gugalnica', 4, 'gozd', 'Gugalnica za gugalnic
   b.ramp(7, 35).flat(8).step(-1.6).flat(12).log(0.4, true).flat(6).log(0.4, true).flat(10).jump(6, 1.8, 8, -0.6, 12).flat(18);
 });
 
+// sklop 5: razcepi poti (odklene ga bron na 4 progah sklopa 2). Poti od zgoraj navzdol: A, B, C.
+def('21-razpotje', 'Razpotje', 5, 'kamnolom', 'Prvi razcep: skok čez prepad ali varno po dnu kamnoloma.', b => {
+  b.flat(14).hill(12, 1.2).flat(8).step(0.4).flat(10).cp();
+  b.flat(6).fork({
+    A: b => b.flat(8).leap(2).island(10).flat(4),
+    B: b => b.flat(6).log(0.3, true).flat(8).step(0.5).flat(8).log(0.3, true).flat(6),
+  }, { names: { A: 'Čez prepad', B: 'Po dnu' } });
+  b.flat(8).cp();
+  b.ease(12, 2.5).flat(8).waves(3, 7, 0.6).flat(10).step(0.5).flat(12);
+});
+def('22-gozdni-razcep', 'Gozdni razcep', 5, 'gozd', 'Trhla brv zgoraj ali gugalnica med koreninami.', b => {
+  b.flat(12).log(0.3, true).flat(10).hill(12, 1.4).flat(6).cp();
+  b.flat(4).fork({
+    A: b => b.flat(6).bridge(8, { delay: 0.45 }).flat(6).log(0.25, true).flat(8),
+    B: b => b.flat(4).log(0.34, true).flat(7).seesaw(6, 0.9).flat(6).log(0.34, true).flat(6),
+  }, { names: { A: 'Trhla brv', B: 'Gozdna pot' } });
+  b.flat(8).cp();
+  b.ease(12, 3).flat(10).jump(6, 1.4, 4.5, 0, 10).flat(12).log(0.3, true).flat(12);
+});
+def('23-tri-odri', 'Trije odri', 5, 'gradbisce', 'Tri poti skozi gradbišče: odri, zaboji ali gugalnici.', b => {
+  b.flat(12).crate(0.6, 0.35, 15).flat(10).block(3, 0.4).flat(10).cp();
+  b.flat(4).fork({
+    A: b => b.flat(6).leap(1.8).island(8).leap(1.8).island(8).flat(2),
+    B: b => b.flat(4).block(2.5, 0.5).flat(8).crate(0.7, 0.4, 18).flat(8),
+    C: b => b.flat(4).seesaw(6, 0.9).flat(6).seesaw(6, 0.9).flat(6),
+  }, { names: { A: 'Po odrih', B: 'Med zaboji', C: 'Gugalnici' } });
+  b.flat(8).cp();
+  b.ease(14, 3).flat(8).step(0.6).flat(10).bridge(7).flat(12);
+});
+def('24-zaledeni-rokav', 'Zaledeni rokav', 5, 'zima', 'Po ledu s skokom ali po stopnicah ob bregu.', b => {
+  b.flat(12).ice(10).flat(6).hill(12, 1.2).flat(6).cp();
+  b.flat(4).fork({
+    A: b => b.flat(4).ice(10).flat(3).jump(6, 1.3, 4.5, 0, 10).flat(8).ice(6).flat(4),
+    B: b => b.flat(6).log(0.35, true).flat(8).step(0.5).flat(8).step(-0.5).flat(4).log(0.3, true).flat(8),
+  }, { names: { A: 'Po ledu', B: 'Ob bregu' } });
+  b.flat(8).cp();
+  b.ease(14, 3).flat(6).ice(12).flat(6).step(0.5).flat(8).waves(3, 6, 0.6).flat(12);
+});
+def('25-neonsko-krizisce', 'Neonsko križišče', 5, 'neon', 'Dva razcepa zapored: trakovi zgoraj, gugalnica spodaj.', b => {
+  b.flat(12).belt(10, 4).flat(6).step(0.6).flat(10).cp();
+  b.flat(4).fork({
+    A: b => b.flat(4).belt(12, 5).flat(4).leap(2).island(8).flat(2),
+    B: b => b.flat(4).belt(10, -3).flat(6).step(0.6).flat(8),
+  }, { names: { A: 'Hitri trak', B: 'Proti toku' } });
+  b.flat(8).cp();
+  b.ease(14, 4).flat(10).cp();
+  b.flat(4).fork({
+    A: b => b.flat(4).jump(6, 1.4, 5, 0, 10).flat(10),
+    B: b => b.flat(6).seesaw(6, 0.9).flat(10),
+  }, { names: { A: 'Skok s strehe', B: 'Gugalnica' } });
+  b.flat(8).cp();
+  b.flat(10).step(0.6).flat(12);
+});
+def('26-livarna', 'Livarna', 5, 'tovarna', 'Trije trakovi: zgoraj čez luknjo, v sredini proti toku, spodaj najhitrejši trak.', b => {
+  b.flat(12).belt(12, 3).flat(6).log(0.24, true).flat(8).cp();
+  b.flat(4).fork({
+    A: b => b.flat(4).belt(14, 4).flat(2).leap(2).island(8).flat(2),
+    B: b => b.flat(4).belt(12, -4).flat(6).block(2.5, 0.6).flat(6).crate(0.7, 0.4, 18).flat(6),
+    C: b => b.flat(4).belt(24, 11).flat(8),
+  }, { names: { A: 'Zgornji trak', B: 'Proti toku', C: 'Spodnji trak' } });
+  b.flat(8).cp();
+  b.ease(14, 3.5).flat(8).step(0.6).flat(10).jump(6, 1.4, 5, 0, 10).flat(14);
+});
+def('27-kamnita-razpotja', 'Kamnita razpotja', 5, 'kamnolom', 'Ozke police, skale ali gugalnica nad globino.', b => {
+  b.flat(12).step(0.7).flat(10).jump(6, 1.5, 5, 0.3, 10).flat(12).cp();
+  b.flat(4).fork({
+    A: b => b.flat(4).leap(2.1, 0.2).island(7).leap(2.1, 0.2).island(7).leap(2, -0.2).flat(4),
+    B: b => b.flat(4).log(0.4, true).flat(8).step(0.6).flat(6).step(-0.6).flat(6).log(0.4, true).flat(4),
+    C: b => b.flat(4).seesaw(7, 1).flat(4).bridge(7, { delay: 0.4 }).flat(6),
+  }, { names: { A: 'Ozke police', B: 'Čez skale', C: 'Gugalnica' } });
+  b.flat(8).cp();
+  b.ease(14, 3.5).flat(6).ramp(7, 30).flat(8).step(-1.4).flat(10).jump(6, 1.6, 6, 0, 11).flat(16);
+});
+
 export function poligon() {
   const b = new Builder({ id: 'poligon', name: 'Poligon', set: 0, theme: 'kamnolom', desc: 'Testna proga za uglaševanje.' });
   b.flat(20).waves(4, 6, 0.6).flat(8).cp();
@@ -197,12 +275,45 @@ function format(T) {
   return out.join('\n') + '\n}\n';
 }
 
+/**
+ * Proga z razcepi: vožnja bota po vsaki kombinaciji poti, čas vsake poti (najboljša vožnja po njej)
+ * zapiše v forks[].routes[].dev; vsaka pot mora biti prevozna tudi v malo slabši fiziki. Vrne najhitrejšo vožnjo.
+ */
+function searchForks(T, b) {
+  const F = T.forks;
+  const hintsFor = want => [...b.hints, ...F.flatMap((f, k) => b.forkHints[k][f.routes[want[k]].id])];
+  const watchFor = want => () => {
+    const tr = new ForkTracker(T);
+    return (run, m) => {
+      if (m) tr.update(m.x, m.y);
+      return tr.state().every((s, k) => (m ? s.first < 0 || s.first === want[k] : s.first === want[k]) && (s.first < 0 || s.clean));
+    };
+  };
+  // vse kombinacije poti (pri enem razcepu so to kar poti)
+  let combos = [[]];
+  for (const f of F) combos = combos.flatMap(c => f.routes.map((_, i) => [...c, i]));
+  let tries = 0, bad = false;
+  const res = combos.map(want => {
+    const s = search(T, hintsFor(want), pl, { watch: watchFor(want) }); tries += s.tries;
+    const name = want.map((i, k) => F[k].routes[i].id).join('+');
+    console.log('   ', T.id, `pot ${name}`, s.best.finished ? `${s.best.t.toFixed(2)} s` : `✘ x=${s.best.x.toFixed(1)} (${s.best.why})`);
+    if (!s.best.finished) { bad = true; return null; }
+    const w = search(T, s.hints, pl, { cfg: WEAK(), max: 250, polish: 0, soft: false, watch: watchFor(want) }).best;
+    if (!w.finished) { console.log('    ✘ v slabši fiziki obtiči pri x=' + w.x.toFixed(1), w.why); bad = true; return null; }
+    return { want, ms: Math.round(s.best.t * 1000), run: s.best };
+  });
+  if (bad) return { best: { finished: false, x: 0, why: 'pot ni prevozna' }, tries };
+  // čas poti = najboljša vožnja, ki gre na tem razcepu po njej
+  F.forEach((f, k) => f.routes.forEach((r, i) => { r.dev = Math.min(...res.filter(q => q.want[k] === i).map(q => q.ms)); }));
+  return { best: res.reduce((a, q) => (q.ms < a.ms ? q : a)).run, tries };
+}
+
 /* ============================================================ GLAVNI DEL */
 const pl = await planckNode();
 if (!pl) { console.error('Planck ni na voljo (brez interneta).'); process.exit(1); }
 if (process.argv.includes('--daily')) {
   // semena, ki jih bot prevozi v običajni IN v malo slabši fiziki (šibkejši motor, slabši oprijem, večja teža)
-  const weak = { engine: defaults().engine * 0.94, grip: defaults().grip * 0.95, gravity: defaults().gravity * 1.03 };
+  const weak = WEAK();
   const f = new URL('daily.json', OUT), want = 90, pool = [];
   for (let n = 1; pool.length < want && n < 400; n++) {
     const b = buildFromSeed(n), T = b.T;
@@ -261,7 +372,7 @@ for (const d of [...DEFS, null]) {
   const er = validateTrack(T);
   if (er.length) { console.log('✘', T.id, er.join(' · ')); bad++; continue; }
   if (d) {
-    const t0 = Date.now(), { best, tries } = search(T, b.hints, pl);
+    const t0 = Date.now(), { best, tries } = T.forks ? searchForks(T, b) : search(T, b.hints, pl);
     if (!best.finished) { console.log('✘', T.id, `bot obtiči pri x=${best.x.toFixed(1)} (${best.why}) po ${tries} poskusih`); bad++; continue; }
     T.dev = Math.round(best.t * 1000); T.medals = medalsFromDev(T.dev); T.phys = PHYS_VERSION; T.route = encodeRoute(best.codes);
     const r = replayRoute(T, pl);
@@ -271,7 +382,7 @@ for (const d of [...DEFS, null]) {
   await writeFile(file, format(T));
 }
 if (!CHECK && !bad) {
-  const sets = [{ n: 1, name: 'Lahke' }, { n: 2, name: 'Srednje' }, { n: 3, name: 'Težke' }, { n: 4, name: 'Ekstremne' }].map(s => ({ ...s, tracks: DEFS.filter(d => d.set === s.n && existsSync(new URL(d.id + '.json', OUT))).map(d => d.id + '.json') }));
+  const sets = SETS.map(s => ({ ...s, tracks: DEFS.filter(d => d.set === s.n && existsSync(new URL(d.id + '.json', OUT))).map(d => d.id + '.json') }));
   await writeFile(new URL('index.json', OUT), JSON.stringify({ sets }, null, 2) + '\n');
   for (const d of DEFS) { try { const T = JSON.parse(await readFile(new URL(d.id + '.json', OUT), 'utf8')); sql.push(`  ('${T.id}', ${T.medals.gold})`); } catch { /* še ni */ } }
   const f = new URL('supabase/games/motorist.sql', ROOT);

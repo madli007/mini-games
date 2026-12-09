@@ -1,7 +1,7 @@
 /* =====================================================================
    MOTORIST — editor/view2d.js: platno urejevalnika (pan/zoom, mreža, ravnilo, teren, objekti, oznake).
    ===================================================================== */
-import { linePoints, groundY, killY } from '../track.js';
+import { linePoints, groundY, killY, forkPaths, forkGrid } from '../track.js';
 import { slopeDeg } from './model.js';
 
 export const STEEP = 40;
@@ -65,6 +65,21 @@ export class View2D {
         }
         g.stroke();
       }
+    });
+    // razcepi: pas od začetka do konca, poti (kot jih zazna igra) in oznake A/B/C
+    (T.forks || []).forEach(f => {
+      g.fillStyle = 'rgba(255,210,63,.06)'; g.fillRect(X(f.x0), 0, X(f.x1) - X(f.x0), h);
+      let ys = [];
+      try { ys = forkPaths(T, f); } catch { /* neveljaven opis */ }
+      const grid = forkGrid(f), col = ['#5dffa0', '#4de1ff', '#ff9f1c'];
+      f.routes.forEach((r, i) => {
+        g.strokeStyle = col[i]; g.lineWidth = 2; g.setLineDash([4, 5]); g.beginPath();
+        let on = false;
+        (ys[i] || []).forEach((y, j) => { if (y === null) { on = false; return; } const px = X(grid[j]), py = Y(y + 0.9); if (on) g.lineTo(px, py); else g.moveTo(px, py); on = true; });
+        g.stroke(); g.setLineDash([]);
+        g.font = '700 15px sans-serif'; g.fillStyle = col[i]; g.fillText(r.id + (r.name ? ' ' + r.name : ''), X(r.xs), Y(r.y0 + 1.4));
+        if (!(ys[i] || []).some(v => v !== null)) { g.fillStyle = '#ff4a5e'; g.fillText('⚠', X(r.xs) - 16, Y(r.y0 + 1.4)); }
+      });
     });
     // naklon pod miško
     const hv = st.hover;

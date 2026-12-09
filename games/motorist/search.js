@@ -25,11 +25,12 @@ export function randomP(h, rnd) {
  * Plezanje: ob padcu pri x spreminjaj namige pred tem mestom, dokler ni cilja; nato pospešuj.
  * Generator: po vsaki vožnji bota vrne { tries } (za izvajanje v kosih); na koncu { best, tries, hints }.
  */
-export function* searchSteps(T, hints0, pl, { cfg = null, max = 3000, polish = 160, rnd, soft = true, maxT = 150 } = {}) {
+export function* searchSteps(T, hints0, pl, { cfg = null, max = 3000, polish = 160, rnd, soft = true, maxT = 150, watch = null } = {}) {
   let hints = hints0.map(h => ({ ...h })), tries = 0;
   // vsak prazen odsek dobi še svoj namig hitrosti, da ima iskanje kaj spreminjati
   if (soft) for (let x = T.start.x; x < T.finish.x; x += 12) hints.push({ x0: x, x1: x + 12, soft: 1 });
-  const start = hints, run = h => runPilot(T, pl, h, { cfg, maxT });
+  // watch: tovarna (() => (run, m) => bool) za vsako vožnjo, npr. »ostani na poti B razcepa«
+  const start = hints, run = h => runPilot(T, pl, h, { cfg, maxT, watch: watch?.() });
   let best = run(hints), idle = 0;
   while (!best.finished && tries < max) {
     tries++;

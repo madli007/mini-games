@@ -28,14 +28,18 @@ export function medalsFromDev(devMs) {
   return { gold: r(1.2), silver: r(1.6), bronze: r(2.4) };
 }
 
-/** @param {{n:number, tracks:string[]}[]} sets id-ji prog po sklopih; best: { id: rang medalje } */
+/** Sklop, od katerega je odvisen odklep (after v index.json, sicer prejšnji). */
+export const unlockFrom = (sets, i) => (sets[i].after != null ? sets.find(s => s.n === sets[i].after) : sets[i - 1]);
+
+/** @param {{n:number, ids:string[], after?:number}[]} sets id-ji prog po sklopih; medals: { id: rang medalje } */
 export function unlockedSets(sets, medals) {
   const out = [];
   for (let i = 0; i < sets.length; i++) {
     if (i === 0) { out.push(sets[i].n); continue; }
-    const done = sets[i - 1].ids.filter(id => (medals[id] || 0) >= 1).length;
-    if (!out.includes(sets[i - 1].n) || done < Math.min(UNLOCK_NEED, sets[i - 1].ids.length)) break;
-    out.push(sets[i].n);
+    const prev = unlockFrom(sets, i);
+    if (!prev || !out.includes(prev.n)) continue;
+    const done = prev.ids.filter(id => (medals[id] || 0) >= 1).length;
+    if (done >= Math.min(UNLOCK_NEED, prev.ids.length)) out.push(sets[i].n);
   }
   return out;
 }

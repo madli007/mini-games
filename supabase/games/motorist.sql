@@ -333,6 +333,13 @@ insert into public.motorist_tracks (level, gold_ms) values
   ('17-valjarna', 76200),
   ('18-severna-stena', 49000),
   ('19-pod-previsi', 51000),
-  ('20-zadnja-gugalnica', 55500)
+  ('20-zadnja-gugalnica', 55500),
+  ('21-razpotje', 24900),
+  ('22-gozdni-razcep', 25300),
+  ('23-tri-odri', 26600),
+  ('24-zaledeni-rokav', 28400),
+  ('25-neonsko-krizisce', 31700),
+  ('26-livarna', 29200),
+  ('27-kamnita-razpotja', 31700)
 on conflict (level) do update set gold_ms = excluded.gold_ms;
 -- END TRACKS

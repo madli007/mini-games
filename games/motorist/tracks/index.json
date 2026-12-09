@@ -43,6 +43,20 @@
         "19-pod-previsi.json",
         "20-zadnja-gugalnica.json"
       ]
+    },
+    {
+      "n": 5,
+      "name": "Razcepi",
+      "after": 2,
+      "tracks": [
+        "21-razpotje.json",
+        "22-gozdni-razcep.json",
+        "23-tri-odri.json",
+        "24-zaledeni-rokav.json",
+        "25-neonsko-krizisce.json",
+        "26-livarna.json",
+        "27-kamnita-razpotja.json"
+      ]
     }
   ]
 }

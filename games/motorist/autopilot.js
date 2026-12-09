@@ -16,7 +16,8 @@ export function pilot(track, hints = []) {
     const m = telemetry(run);
     if (mem.spawns !== run.spawns) mem = { spawns: run.spawns };
     const G = x => groundY(track, x, m.y + 2.2);
-    const act = hints.filter(h => m.x >= h.x0 && m.x <= h.x1);
+    // namig poti razcepa (y0/y1) velja le na višini svoje poti
+    const act = hints.filter(h => m.x >= h.x0 && m.x <= h.x1 && (h.y0 === undefined || (m.y >= h.y0 && m.y <= h.y1)));
     let v = CRUISE, min = 0, lean = null, thr = null;
     for (const h of act) { const p = h.p || {}; if (h.v || p.v) v = Math.min(v === CRUISE ? 99 : v, p.v || h.v); if (h.min) min = h.min; }
     const air = !m.rearG && !m.frontG;
@@ -24,11 +25,11 @@ export function pilot(track, hints = []) {
     for (const h of act) {
       const p = h.p || {};
       if (h.kind === 'step') {
-        const d = h.x - m.x, bk = p.bk ?? 4, fw = p.fw ?? 1.6;
+        const d = h.x - m.x, bk = p.bk ?? 4, fw = p.fw ?? 1.6, sk = 's' + h.x + (h.route || '');
         if (d > bk) v = p.vx ?? 5;
-        else if (d > fw && !mem['s' + h.x]) { lean = m.angle < (p.a ?? 0.5) ? -1 : 0.25; thr = m.angle < (p.a ?? 0.5); }
+        else if (d > fw && !mem[sk]) { lean = m.angle < (p.a ?? 0.5) ? -1 : 0.25; thr = m.angle < (p.a ?? 0.5); }
         else {
-          const t0 = mem['s' + h.x] ??= run.t;
+          const t0 = mem[sk] ??= run.t;
           if (run.t - t0 < (p.hold ?? 0.5)) { lean = 1; thr = !!(p.th ?? 1); }
           else v = Math.max(4, Math.min(v, p.vx ?? 5));
         }
@@ -68,8 +69,11 @@ export function pilot(track, hints = []) {
   };
 }
 
-/** Vožnja bota do cilja ali prve napake. @returns {{finished, t, x, codes, faults, why}} */
-export function runPilot(track, pl, hints, { maxT = 150, cfg = null } = {}) {
+/**
+ * Vožnja bota do cilja ali prve napake. watch(run, m) → false ustavi vožnjo (why 'pot', npr. motor je zapustil pot razcepa).
+ * @returns {{finished, t, x, codes, faults, why}}
+ */
+export function runPilot(track, pl, hints, { maxT = 150, cfg = null, watch = null } = {}) {
   const run = createRun(track, cfg, pl), drive = pilot(track, hints), codes = [];
   let why = '', x = 0, stuckX = -99, stuckT = 0;
   while (run.t < maxT && !run.finished && !run.faults) {
@@ -82,7 +86,9 @@ export function runPilot(track, pl, hints, { maxT = 150, cfg = null } = {}) {
     step(run, unpackInput(c));
     for (const e of run.events) if (e.type === 'crash') why = e.why;
     run.events.length = 0;
+    if (watch && !run.faults && !run.finished && !watch(run, telemetry(run))) { why = 'pot'; break; }
   }
+  if (watch && run.finished && !watch(run, null)) { why = 'pot'; return { finished: false, t: run.t, x, codes, faults: run.faults, why, wheelie: run.bestWheelie, salto: run.salto }; }
   return { finished: run.finished, t: run.t, x, codes, faults: run.faults, why, wheelie: run.bestWheelie, salto: run.salto };
 }
 

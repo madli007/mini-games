@@ -98,6 +98,8 @@ function renderProps() {
     ${p.thick ? `<label>Debelina<input class="mg-input" type="number" data-q="thick" min="0.2" max="20" step="0.1" value="${p.thick}"></label>` : ''}
     ${t.terrain.length > 1 ? '<button class="mg-btn mg-btn--small" data-act="delpart" type="button">Izbriši ta del</button>' : ''}`;
   }
+  h += `<h3>Razcepi</h3><div class="mo-row"><button class="mg-btn mg-btn--small" data-act="fork2" type="button" title="Vstavi razcep z dvema potema na sredini pogleda" aria-label="Vstavi razcep z dvema potema">🔀 Razcep A/B</button><button class="mg-btn mg-btn--small" data-act="fork3" type="button" title="Vstavi razcep s tremi potmi na sredini pogleda" aria-label="Vstavi razcep s tremi potmi">🔀 A/B/C</button></div>`
+    + (t.forks || []).map((f, k) => `<p class="mg-muted" style="margin:6px 0 2px">Razcep ${k + 1}: ${Math.round(f.x0)}–${Math.round(f.x1)} m</p>${f.routes.map((r, i) => `<label>Pot ${r.id}<input class="mg-input" data-k="fr-${k}-${i}" data-fr="${k}:${i}" maxlength="24" value="${esc(r.name || '')}" placeholder="ime poti"></label>`).join('')}<button class="mg-btn mg-btn--small" data-delfork="${k}" type="button">Odstrani opis razcepa</button>`).join('');
   if (tool === 'belt') h += `<label>Hitrost traku (m/s)<input class="mg-input" type="number" id="beltSpeed" min="-12" max="12" step="0.5" value="${beltSpeed}"></label>`;
   h += `<h3>Proga</h3><label>Ime<input class="mg-input" data-k="name" data-t="name" maxlength="40" value="${esc(t.name)}"></label>
     <label>Tema<select class="mg-input" data-t="theme">${THEMES.map(k => `<option value="${k}" ${k === t.theme ? 'selected' : ''}>${LOOK[k].icon} ${LOOK[k].name}</option>`).join('')}</select></label>
@@ -112,6 +114,7 @@ function onProp(e) {
   if (i.id === 'snap') { snap = v; S.save('motorist:editor:snap', v); return; }
   if (i.type === 'number' && !Number.isFinite(v)) { renderProps(); return; }
   if (i.id === 'beltSpeed') { beltSpeed = v || 3; return; }
+  if (i.dataset.fr) { const [f, r] = i.dataset.fr.split(':').map(Number); change(M.setRouteName(t, f, r, v)); return; }
   if (i.dataset.t) { change({ ...M.clone(t), [i.dataset.t]: i.dataset.t === 'name' ? v.trim().slice(0, 40) : v }); return; }
   if (i.dataset.q) { change(M.setPart(t, part, i.dataset.q === 'island' ? { thick: v ? 0.6 : 0 } : { [i.dataset.q]: v })); renderProps(); return; }
   const k = i.dataset.p;
@@ -267,6 +270,13 @@ function act(px, py, hit) {
   }
   renderProps(); draw();
 }
+/** Razcep iz predloge na sredini pogleda (na navaden teren). */
+function addFork(n) {
+  const x = sn(view.x), N = M.insertFork(T(), x, n);
+  if (!N) { ui.toast('Na sredini pogleda ni navadnega terena. Premakni pogled na ravna tla.', { icon: '🔀' }); return; }
+  sel = null; change(N);
+  ui.toast(`Razcep s ${n} potmi je vstavljen pri ${x} m. Uredi poti in ga prevozi po vsaki.`, { icon: '🔀' });
+}
 function insertAt(s) { change(M.insertPoint(T(), s.k, s.i, sn(s.x), M.r2(s.y))); part = s.k; renderProps(); draw(); }
 function del() {
   if (!sel) return;
@@ -283,12 +293,14 @@ const ACT = {
   del, test: () => test(false), files, share, publish, help,
   delpart: () => { const k = part; sel = null; part = 0; change(M.deletePart(T(), k)); },
   dup: () => { if (sel?.kind !== 'obj') return; const o = M.clone(T().objects[sel.i]); o.x = M.r2(o.x + 2); change(M.addObject(T(), o)); sel = { kind: 'obj', i: T().objects.length - 1 }; renderProps(); draw(); },
+  fork2: () => addFork(2), fork3: () => addFork(3),
   ground: () => { if (sel?.kind !== 'obj') return; const o = T().objects[sel.i], g = groundY(T(), o.x, o.y + 2) ?? groundY(T(), o.x); if (g !== null) change(M.moveObject(T(), sel.i, o.x, M.restY(o, g))); },
 };
 function bind() {
   bindCanvas();
   $('#tools').onclick = e => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); };
   $('#props').addEventListener('change', onProp);
+  $('#props').addEventListener('click', e => { const b = e.target.closest('[data-delfork]'); if (b) change(M.deleteFork(T(), +b.dataset.delfork)); });
   document.addEventListener('click', e => { const a = e.target.closest('[data-act]')?.dataset.act; if (a && ACT[a]) ACT[a](); });
   new ResizeObserver(() => { view.resize(); draw(); }).observe($('#cv2'));
   addEventListener('pagehide', flush);
@@ -384,7 +396,7 @@ async function randomTrack() {
   ui.toast(`${r.T.name} (${DIFFS[r.opts.diff]}) je nov osnutek. Pred objavo jo prevozi sam.`, { icon: '🎲' });
 }
 /** Samo polja, ki opisujejo progo (brez medalj in posnetka). */
-const shape = ({ name, theme, desc, terrain, objects, start, checkpoints, finish }) => M.clone({ name, theme, desc, terrain, objects, start, checkpoints, finish });
+const shape = ({ name, theme, desc, terrain, objects, start, checkpoints, finish, forks }) => M.clone({ name, theme, desc, terrain, objects, start, checkpoints, finish, ...(forks?.length ? { forks: forks.map(f => ({ ...f, routes: f.routes.map(({ dev, ...r }) => r) })) } : {}) });
 async function official() {
   let L;
   try { L = await loadTracks(new URL('./tracks/', import.meta.url)); } catch { ui.toast('Prog ni bilo mogoče naložiti.', { icon: '⚠️' }); return; }
@@ -437,6 +449,7 @@ function help() {
     <p><b>Teren:</b> vleci točke. Z orodjem »Točka« dodaš novo. Dvojni klik na črto vstavi točko. Desni klik ali Delete briše. Rdeč odsek je strmejši od 40°.</p>
     <p><b>Površine:</b> izberi led ali trak in potegni po terenu.</p>
     <p><b>Objekti:</b> izberi v seznamu in klikni na platno. Lastnosti spremeniš v stranski plošči.</p>
+    <p><b>Razcepi:</b> »🔀 Razcep« v stranski plošči vstavi razcep z 2 ali 3 potmi na sredino pogleda (vse za njim se zamakne). Zgornje poti so lebdeči otoki; med nivoji mora ostati vsaj 2,4 m prostora. Črtkane črte kažejo, kako igra zazna posamezno pot. Kontrolne točke ne smejo biti sredi razcepa.</p>
     <p><b>Pogled:</b> kolešček poveča, srednji gumb ali preslednica + vlek premakne. Na telefonu uporabi dva prsta.</p>
     <p><b>Tipke:</b> T preizkus · Shift+T preizkus s kontrolne točke levo od miške · Ctrl+Z / Ctrl+Y razveljavi / uveljavi · V izberi · P točka · G mreža · Home cela proga.</p>
     <p><b>Objava:</b> proga mora biti veljavna in prevožena od starta do cilja. Tvoj čas določi medalje.</p></div>` });

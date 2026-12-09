@@ -111,7 +111,7 @@ export function motoristEditorTests(test, { eq, ok }) {
   });
 
   test('motorist sklopa 3–4: 10 veljavnih in prevoznih prog, medalje in SQL se ujemajo', ctx => {
-    const all = ctx.motoristAll.filter(t => t.set > 2);
+    const all = ctx.motoristAll.filter(t => t.set > 2 && t.set <= 4);
     eq(all.filter(t => t.set === 3).length, 5); eq(all.filter(t => t.set === 4).length, 5); eq(new Set(all.map(t => t.theme)).size, 6);
     for (const t of all) {
       eq(validateTrack(t).join(), '', t.id); eq(JSON.stringify(t.medals), JSON.stringify(R.medalsFromDev(t.dev)), t.id);

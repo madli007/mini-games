@@ -2970,3 +2970,67 @@ Igralec po spustu plina ni mogel več dvigniti sprednjega kolesa. Spet je šlo �
   Viharni gozd, kjer je zlato strožje (41,9 → 37,5 s); že osvojene medalje ostanejo.
 - Igranje na pravem telefonu in s ploščkom; občutek pri dolgem držanju nagiba nazaj čez vrh grbine. Takrat motor odnese v zrak,
   zračni nagib pa ga, tako kot prej, zavrti nazaj.
+
+# Motorist: razcepi (prompt 79, 9. 12. 2026)
+
+## Načrt
+
+- [x] Format `forks` v JSON, `forkPaths` / `routeAt` / `validateForks` v `track.js`, `ForkTracker` v novem `forks.js`
+- [x] `Builder.fork({A,B,C}, opts)`: odskočna deska, otok, spust, združitev v kaskadi, namigi bota po poti
+- [x] Bot: namigi z `route` ali pasom `y0`/`y1`, `watch` v `runPilot`/`search`, `searchForks` preizkusi vse kombinacije
+      poti (tudi v šibkejši fiziki) in zapiše `routes[].dev`
+- [x] `--check` vseh 27 prog je zelen
+- [x] Sklop 5 »Razcepi«: 7 prog (21–27), vseh 6 tem, 3 proge s 3 potmi (23, 26, 27), dva zaporedna razcepa (25),
+      odklep z bronom na 4 progah sklopa 2 (`after: 2`)
+- [x] Izris: tabla »RAZCEP« (koda, ne Kenney), senca pod otoki, odmik kamere, sporočilo poti, primerjava poti na koncu
+- [x] Dosežki (kategorija `razcepi`), prevožene poti v `game_saves` prek `cloud.js` (pravilo `routes`)
+- [x] Urejevalnik: vstavljanje razcepa (2 ali 3 poti), imena poti, brisanje, izris poti; deljenje in hash vključita `forks`
+- [x] Testi (`tests/motorist5.js`), brskalnik, SQL na Supabase, dokumentacija
+
+## Dnevnik
+
+- **Geometrija.** Nelebdeč del terena je v fiziki poln stolpec do dna, zato so zgornje poti lebdeči otoki (`thick`).
+  Prvi poskus poti A ni uspel: motor je zadel čelo otoka, ker je bila odskočna deska prenizka. Zdaj je deska 1,6 m, skok
+  8 m in otok malo pod robom deske. Pod začetkom otoka mora biti vsaj 2,4 m (`FORK_CLEAR`), zato se spodnja pot spusti
+  pod ~32°. Pri treh poteh se pot B spusti še nižje, da druga deska ni pod otokom A.
+- **Prepoznava poti.** Pot se izračuna iz terena (mreža 2 m) in ne iz ročnih oznak, zato enako deluje za proge
+  skupnosti. Ko se zgornja pot konča in motor pade na spodnjo, `ForkTracker` to šteje kot združitev, ne kot napako.
+  Če se motor vrne pred razcep, se razcep ponastavi.
+- **Bot.** Pri dveh zaporednih razcepih je iskanje po posameznih poteh dajalo neusklajene čase. Zdaj orodje preizkusi
+  vse kombinacije in vzame najboljši čas za vsako pot. Validator je pri progi 27 lažno javljal premajhen razmik na
+  navpični stopnici (del je zaznal samega sebe), zdaj del pri tem preverjanju izpusti samega sebe.
+- **Nove proge** (čas bota po poti, s):
+
+| Proga | Tema | Poti | Bot | Zlato |
+|---|---|---|---|---|
+| 21 Razpotje | kamnolom | A Čez prepad · B Po dnu | 20,68 · 23,66 | 24,9 |
+| 22 Gozdni razcep | gozd | A Trhla brv · B Gozdna pot | 21,07 · 23,54 | 25,3 |
+| 23 Trije odri | gradbišče | A Po odrih · B Med zaboji · C Gugalnici | 22,10 · 25,80 · 26,38 | 26,6 |
+| 24 Zaledeni rokav | zima | A Po ledu · B Ob bregu | 23,59 · 25,80 | 28,4 |
+| 25 Neonsko križišče | neon | 1: A Hitri trak · B Proti toku; 2: A Skok s strehe · B Gugalnica | 1: 26,41 · 29,37; 2: 26,41 · 27,88 | 31,7 |
+| 26 Livarna | tovarna | A Zgornji trak · B Proti toku · C Spodnji trak | 24,27 · 28,74 · 26,94 | 29,2 |
+| 27 Kamnita razpotja | kamnolom | A Ozke police · B Čez skale · C Gugalnica | 26,34 · 30,66 · 29,24 | 31,7 |
+
+  Razlika med najhitrejšo in najpočasnejšo potjo je 1,5–4,3 s.
+- **Stare proge (stari dev → novi dev).** Vseh 20 prog je bilo na fiziki v2 na novo prevoženih že v commitu `6c9ab80`
+  (tabela v razdelku »nagib nazaj brez plina«). `--check` je zdaj zelen, zato se noben `dev` in nobena medalja ni
+  spremenila. Turnirji (`cups.json`) zato ostanejo enaki in `validateCups` je zelen.
+- **Supabase.** Blok TRACKS (`gold_ms` prog 21–27) je pognan 9. 12. 2026 (`execute_sql`, projekt `mini-games`).
+  V tabeli je zdaj 27 prog. Nova shema ni potrebna: poti so v `game_saves`, objava proge skupnosti sprejme dodatni
+  ključ `forks`. Advisors: brez novih opozoril (znani WARN za anonimne prijave in INFO za neuporabljene indekse).
+- **Preverjeno.** `node tests/run-node.mjs` in `tests.html` 477/477, `node tools/motorist-tracks.mjs --check` zelen.
+  V brskalniku (`?offline=1`): proga 21 po A in B (pot zaznana, poti shranjene, »Vsaka pot« odklenjen), ghost po
+  drugi poti, table in pogled razcepa na 21, 23 in 25 (oba razcepa), povzetek s primerjavo poti (21, 22, 25),
+  telefon 375×812 na 22 in 26, urejevalnik (vstavljen razcep A/B/C, proga veljavna). Konzola brez napak v igri in
+  urejevalniku.
+
+## Ni bilo preverjeno
+
+- Vožnje v brskalniku so bile **vnosi bota, vbrizgani v pravo zanko igre** (`?bot=1` ali `botCodes`), ne ročna vožnja s
+  tipkovnico ali dotikom. Na telefonu sta bila preverjena izris in povzetek, ne dotik med razcepom.
+- Proge 24, 26 in 27 sem v brskalniku prevozil samo z botom po najhitrejši poti. Druge poti je prevozil bot v Node
+  (`searchForks`, tudi šibkejša fizika).
+- Na telefonu je tabla razcepa ob prihodu malo odrezana na desnem robu; berljiva je, ko se motor približa.
+- Dnevna proga in generator razcepov nimata (neobvezno v promptu).
+- Vožnja razcepa v urejevalniku (»Preizkusi«) in objava proge z razcepom na Supabase.
+- Supabase z drugim igralcem (`?igralec=2`): lestvica in shranjene poti online.

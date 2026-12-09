@@ -24,6 +24,7 @@ import * as D from './editor/drafts.js';
 import { decodeTrack } from './editor/share.js';
 import * as G from './generate.js';
 import * as GU from './genui.js';
+import { ForkTracker, routeLabel, routeKey, allRoutesDone } from './forks.js';
 
 const GAME = 'motorist';
 const $ = s => document.querySelector(s);
@@ -105,7 +106,7 @@ async function unlock(k) {
 /* ===================================================================== */
 
 const medalOf = id => R.MEDALS[medals[id] || 0];
-const unlocked = () => new Set(R.unlockedSets(SETS.map(s => ({ n: s.n, ids: setIds(s.n) })), medals));
+const unlocked = () => new Set(R.unlockedSets(SETS.map(s => ({ n: s.n, ids: setIds(s.n), after: s.after })), medals));
 const total = n => R.setTotal(setIds(n), best);
 
 function showMenu(v = 'main', id) {
@@ -137,9 +138,9 @@ function mainHtml() {
     <button class="mo-track" data-act="cups" style="--c:#ff9f1c"><span class="mo-track__n">🏆 Več prog zapored</span><b>Turnirji</b><span class="mo-track__t">${cupSummary()}</span></button>
     <button class="mo-track" data-act="random" style="--c:#b388ff"><span class="mo-track__n">🎲 Vsakič nova</span><b>Naključna proga</b><span class="mo-track__t">${esc(G.optsLabel(GU.loadOpts()))}</span></button></div>
   ${SETS.map(s => {
-    const ids = setIds(s.n), tot = total(s.n), prev = SETS.find(q => q.n === s.n - 1);
+    const ids = setIds(s.n), tot = total(s.n), from = s.after ?? s.n - 1, prev = SETS.find(q => q.n === from);
     const need = prev ? Math.max(0, R.UNLOCK_NEED - setIds(prev.n).filter(i => (medals[i] || 0) >= 1).length) : 0;
-    return `<div class="mo-sethead"><h2>Sklop ${s.n}: ${esc(s.name)}</h2><span class="mg-muted">${open.has(s.n) ? (tot ? `Skupni čas ${R.fmt(tot)}` : `Prevoženih ${ids.filter(i => best[i]).length} od ${ids.length}`) : `🔒 Manjka še bron na ${need} ${util.pluralWord(need, 'progi', 'progah', 'progah', 'progah')} sklopa ${s.n - 1}`}</span></div>
+    return `<div class="mo-sethead"><h2>Sklop ${s.n}: ${esc(s.name)}</h2><span class="mg-muted">${open.has(s.n) ? (tot ? `Skupni čas ${R.fmt(tot)}` : `Prevoženih ${ids.filter(i => best[i]).length} od ${ids.length}`) : need ? `🔒 Manjka še bron na ${need} ${util.pluralWord(need, 'progi', 'progah', 'progah', 'progah')} sklopa ${from}` : `🔒 Najprej odkleni sklop ${from}`}</span></div>
       <div class="mo-tracks">${ids.map(i => card(trackById(i))).join('')}</div>`;
   }).join('')}
   ${DEBUG ? `<div class="mo-sethead"><h2>Razvoj</h2></div><div class="mo-tracks">${trackById(DEV_ID) ? card(trackById(DEV_ID)) : ''}</div>` : ''}
@@ -152,7 +153,7 @@ function bindMain() {
     const c = e.target.closest('.mo-track'), a = e.target.closest('[data-act]')?.dataset.act;
     if (a) return showMenu(a);
     if (!c) return;
-    if (c.classList.contains('locked')) { ui.toast(`Najprej osvoji bron na ${R.UNLOCK_NEED} progah prejšnjega sklopa.`, { icon: '🔒' }); return; }
+    if (c.classList.contains('locked')) { const s = SETS.find(q => q.n === trackById(c.dataset.id)?.set); ui.toast(`Najprej osvoji bron na ${R.UNLOCK_NEED} progah sklopa ${s?.after ?? (s?.n || 2) - 1}.`, { icon: '🔒' }); return; }
     sound.play('click', 0.5);
     showMenu('track', c.dataset.id);
   };
@@ -306,6 +307,7 @@ function newRun() {
   p.run = createRun(p.track, debug ? debug.cfg : null, planck);
   p.rec = new BikeRecorder(); p.codes = []; p.acc = 0; p.waiting = true; p.falls = 0; p.splitT = 0; p.done = 0; p.inp = { throttle: 0, brake: 0, lean: 0 }; p.lastV = 0;
   p.botCodes = BOT && p.track.route ? decodeRoute(p.track.route) : null;
+  p.forks = p.track.forks?.length ? new ForkTracker(p.track) : null;
   p.state = 'ride'; p.last = 0;
   view.cam.init = false;
   if (p.ghost) view.setGhost(p.ghost);
@@ -426,6 +428,14 @@ function tick(inp) {
   if (RECORD) p.codes.push(c);
   p.rec.sample(run);
   step(run, unpackInput(c));
+  if (p.forks && !run.crashed) { const q = run.W.bike.chassis.getPosition(); for (const e of p.forks.update(q.x, q.y)) routeMsg(e); }
+}
+
+/** Napis ob izbiri poti razcepa (v vrstici za razliko do ghosta). */
+function routeMsg(e) {
+  const p = play, r = p.track.forks[e.fork].routes[e.route], el = $('#hSplit');
+  el.textContent = (e.first ? '' : 'Zdaj ') + routeLabel(r); el.className = 'mo-split info';
+  p.splitT = p.run.t + 3;
 }
 
 function drain() {
@@ -524,6 +534,9 @@ async function finish() {
     if (p.track.set === 4 && medal === 'gold') unlock('ekstrem');
     if (p.track.theme === 'tovarna' && medal === 'gold') unlock('tovarna');
     if (setIds(1).every(i => medals[i] === 3)) unlock('zlati-sklop');
+    if (p.forks) routesDone(p, medal);
+    const s5 = setIds(5);
+    if (s5.length && s5.every(i => medals[i] === 3)) unlock('zlati-razcepi');
     if (p.mode.week) hub.submitScore(score, { seed: DY.weekSeed(p.mode.week), meta: { track: id } });
     const opened = [...unlocked()].find(n => !before.has(n));
     if (opened) ui.toast(`Odklenjen je sklop ${opened}!`, { icon: '🔓' });
@@ -533,6 +546,30 @@ async function finish() {
   if (play !== p || p.state !== 'done') return;
   sound.quiet();
   showResult(p, { ms, score, medal, record, prev, xp });
+}
+
+/** Prevožene poti razcepov (napredek online) in dosežki razcepov. Šteje le pot, na kateri je motor ostal. */
+function routesDone(p, medal) {
+  const T = p.track, st = p.forks.state();
+  const mine = st.flatMap((s, k) => (s.clean ? [routeKey(T.id, k, T.forks[k].routes[s.first].id)] : []));
+  const done = new Set(S.load(uk('routes'), []));
+  if (mine.some(k => !done.has(k))) { mine.forEach(k => done.add(k)); S.save(uk('routes'), [...done]); }
+  if (allRoutesDone(T, done)) unlock('vsaka-pot');
+  const s5 = TRACKS.filter(t => t.set === 5 && t.forks?.length);
+  if (s5.length && s5.every(t => allRoutesDone(t, done))) unlock('raziskovalec');
+  if (medal === 'gold' && st.some((s, k) => s.clean && T.forks[k].routes[s.first].id === 'C')) unlock('bliznjica');
+  if (T.set === 5 && !p.run.faults && st.every(s => s.clean && s.first === 0)) unlock('zgornja-pot');
+}
+/** Primerjava poti na koncu: »Razcep 1: tvoja pot B · bot po A 38,2 s · po B 41,0 s«. */
+function routesHtml(p) {
+  if (!p.forks) return '';
+  const sec = ms => (ms / 1000).toFixed(1).replace('.', ',') + ' s', st = p.forks.state(), many = st.length > 1;
+  return `<div class="mo-routes">${p.track.forks.map((f, k) => {
+    const s = st[k], r = f.routes[s.cur];
+    const you = r ? `${many ? 'tvoja pot' : 'Tvoj čas po poti'} ${r.id}${r.name ? ` (${esc(r.name)})` : ''}${s.clean ? '' : ` · začel po ${f.routes[s.first].id}`}` : 'Pot ni zaznana';
+    const bot = f.routes.some(q => q.dev) ? ` · bot ${f.routes.map(q => `po ${q.id} ${sec(q.dev)}`).join(' · ')}` : '';
+    return `<div>${many ? `Razcep ${k + 1}: ` : ''}${you}${bot}</div>`;
+  }).join('')}</div>`;
 }
 
 /** Cilj proge skupnosti, lastne ali dnevne proge. @returns XP */
@@ -588,7 +625,7 @@ function showResult(p, { ms, score, medal, record, prev, xp }) {
     <h2 style="margin:0">${esc(t.name)}</h2><p style="margin:0;font-size:19px"><b>Padci: ${f} · Čas ${R.fmt(ms)} · ${R.MEDAL_NAME[medal]}</b></p>
     <div style="font-size:15px" class="mg-muted">Rezultat</div><div class="mo-clock" style="align-self:center">${R.fmt(score)}</div>
     ${record ? `<div style="color:var(--mg-green)"><b>${prev ? `Nov rekord! (${R.fmtDiff(score - prev)} s)` : 'Prvi čas na tej progi!'}</b></div>` : prev ? `<div class="mg-muted">Rekord ${R.fmt(prev)} (${R.fmtDiff(score - prev)} s)</div>` : ''}
-    ${goal ? `<div class="mg-muted">${goal}</div>` : ''}${xp ? `<div>+${xp} XP</div>` : ''}${p.mode.kind === 'daily' ? `<div class="mg-muted">${p.counted ? 'Čas šteje za današnjo lestvico.' : 'Trening: za lestvico šteje le prvi poskus.'}</div>` : p.mode.kind === 'custom' ? `<div class="mg-muted">${p.mode.random ? 'Naključna proga' : 'Lastna proga'}: brez lestvice.</div>` : ''}${counts() ? '' : '<div class="mg-muted">Razvojna vožnja: rezultat se ne shrani.</div>'}
+    ${routesHtml(p)}${goal ? `<div class="mg-muted">${goal}</div>` : ''}${xp ? `<div>+${xp} XP</div>` : ''}${p.mode.kind === 'daily' ? `<div class="mg-muted">${p.counted ? 'Čas šteje za današnjo lestvico.' : 'Trening: za lestvico šteje le prvi poskus.'}</div>` : p.mode.kind === 'custom' ? `<div class="mg-muted">${p.mode.random ? 'Naključna proga' : 'Lastna proga'}: brez lestvice.</div>` : ''}${counts() ? '' : '<div class="mg-muted">Razvojna vožnja: rezultat se ne shrani.</div>'}
     <button class="mg-btn mg-btn--green mg-btn--block" data-o="again">Še enkrat</button>${canNext ? '<button class="mg-btn mg-btn--block" data-o="next">Naslednja proga →</button>' : ''}${p.mode.random ? '<button class="mg-btn mg-btn--block" data-o="rnd">🎲 Še ena</button><div class="mo-row"><button class="mg-btn" style="flex:1" data-o="edit">✏️ Uredi</button><button class="mg-btn" style="flex:1" data-o="share">🔗 Deli</button></div>' : ''}<button class="mg-btn mg-btn--block" data-o="menu">${p.mode.random ? '🎲 Nastavitve' : p.mode.kind === 'custom' ? 'O progi' : 'Lestvica'}</button><button class="mg-btn mg-btn--block" data-o="main">← Proge</button></div>`;
   o.classList.remove('mg-hidden');
   o.querySelector('[data-o]').focus();

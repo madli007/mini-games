@@ -1,6 +1,7 @@
 # Motorist
 
 Fizikalni trial s strani za enega igralca. Cilj: prevoziti progo čim hitreje in brez padca. Vsak padec doda 5 sekund.
+27 uradnih prog v 5 sklopih; v sklopu »Razcepi« se proga razcepi na 2–3 poti (A zgoraj, C spodaj).
 
 ## Kontrole
 
@@ -25,6 +26,7 @@ Fizikalni trial s strani za enega igralca. Cilj: prevoziti progo čim hitreje in
 | `bike.js` | motor, voznik, ragdoll, poza voznika | ne |
 | `physics.js` | `createRun`, `step`, `reset`, `crash`, `telemetry`, `loadPlanck` | ne |
 | `rules.js` | kazen, medalje, odklepanje, XP, dosežki, imena lestvic | ne |
+| `forks.js` | razcepi: sledenje poti (`ForkTracker`), ključi prevoženih poti | ne |
 | `builder.js`, `autopilot.js` | gradnja prog iz odsekov in bot (`tools/motorist-tracks.mjs`) | ne |
 | `search.js` | iskanje namigov za bota (orodje in generator), vbrizgano naključje | ne |
 | `generate.js`, `gen-verify.js` | generator naključnih prog, preverjanje z botom po odsekih | ne |
@@ -71,6 +73,36 @@ Fizikalni trial s strani za enega igralca. Cilj: prevoziti progo čim hitreje in
   `seesaw` (len, tilt), `bridge` (len, n), `barrel` (r; eksplodira), `lift` (w, h, path [dx, dy], period, phase).
 - `start` in kontrolne točke imajo lahko `y` (kadar je nad njimi drug del terena); tla pod njimi morajo biti skoraj ravna.
 - `medals`, `dev`, `phys`, `route` zapiše orodje. Validator ob napaki vrne seznam razumljivih sporočil.
+
+### Razcepi (`forks`)
+
+```json
+"forks": [ { "x0": 41, "x1": 140.3, "routes": [
+  { "id": "A", "name": "Po odrih",   "xs": 56,    "y0": -0.4, "dev": 22100 },
+  { "id": "B", "name": "Med zaboji", "xs": 87.3,  "y0": -5.8, "dev": 25800 },
+  { "id": "C", "name": "Gugalnici",  "xs": 88.3,  "y0": -9.5, "dev": 26375 } ] } ]
+```
+
+- Razcep je odsek `x0`–`x1` z 2 ali 3 potmi, poimenovanimi **od zgoraj navzdol** (A, B, C). Pot se začne v točki
+  (`xs`, `y0`) in teče po terenu. Zgornje poti so lebdeči otoki (`thick`), ker je nelebdeč del poln stolpec do dna.
+- Pot iz terena izračuna `forkPaths` (`track.js`, mreža 2 m, zvezno ±1,5 m, preskoči luknje do 8 m). Pot, na kateri je
+  motor, vrne `routeAt` (najvišja pot pod motorjem). Kdo je šel po kateri poti, beleži `ForkTracker` (`forks.js`). Če se
+  pot konča in motor pade na pot spodaj, to šteje kot združitev, ne kot padec.
+- Validator (`validateForks`): največ 6 razcepov, urejeni in znotraj starta/cilja, 2–3 poti z imeni do 24 znakov,
+  vstop (tla pod `xs`) in izhod (tla na koncu). Poti se ne smejo sekati in morajo biti najmanj 2,9 m narazen. Pod otokom
+  mora biti vsaj 2,4 m prostora (`FORK_CLEAR`). Kontrolna točka ne sme biti sredi razcepa. Isti validator velja za proge
+  skupnosti in urejevalnik.
+- `routes[].dev` zapiše orodje: najboljši čas bota po tej poti. Medalje proge so po najhitrejši poti, ena lestvica za progo.
+- Builder: `b.fork({ A: b => …, B: b => …, C: b => … }, { kick, klen, gap, run, v })`. Za vsako odločitev zgradi
+  odskočno desko in otok, nato spust na naslednjo pot, na koncu pa združitev v kaskadi (zgornja pot konča nad repom
+  spodnje). Namigi bota dobijo `route` ali višinski pas `y0`/`y1`. Orodje (`searchForks`) preizkusi vse kombinacije
+  poti in vsako pot tudi v šibkejši fiziki.
+- V igri: tabla »RAZCEP« pred razcepom (A ↑ / B → / C ↓ z imeni), kamera se ob razcepu odmakne, pod zgornjimi potmi je
+  senca. Sporočilo »Pot A · ime« med vožnjo, na koncu »Tvoj čas po poti X · bot po A … · po B …«. Prevožene poti
+  (`motorist:u:<uid>:routes`) gredo prek `cloud.js` v `game_saves`. Dosežki v kategoriji »Razcepi«: Vsaka pot,
+  Raziskovalec, Bližnjica, Vedno zgoraj, Zlati razcepi.
+- Urejevalnik: »🔀 Razcep A/B« in »A/B/C« vstavita predlogo na sredini pogleda (na navaden teren). Teren za njo se zamakne.
+  Desno so imena poti in »Odstrani opis razcepa«, na platnu pas razcepa in poti s črtkano črto (⚠, če poti ni).
 
 ## Nova uradna proga
 
@@ -196,7 +228,7 @@ Skupni čas bota je vsota `dev` prog (vožnja brez napake); zlato = 1,2 × ta č
 
 - Rezultat = čas + 5 s na napako, v ms, manj je bolje. Medalje: zlato 1,2 × čas bota brez napake, srebro 1,6 × in največ 2 napaki,
   bron 2,4 × (samo čas).
-- Lestvici `track:<id>` in `set:<n>` (vsota, ko so prevožene vse proge sklopa). Sklop 2 odklene bron (ali več) na 4 progah sklopa 1.
+- Lestvici `track:<id>` in `set:<n>` (vsota, ko so prevožene vse proge sklopa). Sklop 2 odklene bron (ali več) na 4 progah sklopa 1. Vsak naslednji sklop odklene bron na 4 progah prejšnjega, razen sklopa 5 »Razcepi« (proge 21–27, `after: 2` v `tracks/index.json`), ki ga odklene bron na 4 progah sklopa 2.
 - XP: 10 + 5/10/20 za medaljo, največ 60 na progo na dan.
 - Razlika do ghosta na kontrolni točki primerja čas vožnje brez kazni. »Najboljši« ghost je tisti z najmanjšim rezultatom.
 

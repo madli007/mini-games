@@ -9,7 +9,7 @@ import { WAVE, disposeMaterial } from '../krogla/render/materials.js';
 import { FX, ambient } from '../krogla/render/fx.js';
 import { Post } from '../krogla/render/post.js';
 import { BikeView, DEFAULT_COLORS } from './bikeview.js';
-import { buildTerrain, buildObjectViews, buildMarkers, buildBackground } from './scenery.js';
+import { buildTerrain, buildObjectViews, buildMarkers, buildBackground, buildForkSigns } from './scenery.js';
 import { lookOf } from './themes.js';
 import { riderPose, poseFrom, torsoAngle } from './bike.js';
 import { BIKE as B } from './config.js';
@@ -89,6 +89,8 @@ export class View {
     this.terrain = buildTerrain(track, lk, this.level, this.q);
     this.objects = buildObjectViews(track, lk, this.level, this.q);
     this.markers = buildMarkers(track, this.level, this.q);
+    this.signs = buildForkSigns(track, this.level, this.q);
+    this.forkSpan = (track.forks || []).map(f => [f.x0 - 14, f.x1 - 4]);
     buildBackground(track, lk, this.level, this.q, () => gen === this.gen);
     this.fx = new FX(this.level, this.q, this.reduced);
     this.amb = null;
@@ -103,7 +105,7 @@ export class View {
     this.gen++;
     const seen = new Set();
     this.bike?.dispose(); this.ghost?.dispose(); this.bike = this.ghost = null;
-    this.terrain?.dispose(); this.markers?.dispose();
+    this.terrain?.dispose(); this.markers?.dispose(); this.signs?.dispose(); this.signs = null;
     this.level.traverse(o => {
       if (o.geometry && !o.geometry.userData.keep && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); }
       for (const m of [].concat(o.material || [])) if (!seen.has(m)) { seen.add(m); disposeMaterial(m); }
@@ -196,14 +198,17 @@ export class View {
     const tx = b.ragdoll ? pose.hip[0] : c[0], ty = b.ragdoll ? pose.hip[1] : c[1];
     const sp = Math.hypot(v.x, v.y), air = !b.rear.ground && !b.front.ground;
     const wide = asp < 1 ? 1.35 / Math.max(0.5, asp) ** 0.35 : asp < 1.4 ? 1.12 : this.h < 450 ? 0.82 : 1;
-    const want = (10.5 + Math.min(7, sp * 0.42) + (air ? 1.4 : 0)) * wide;
+    // ob razcepu se kamera oddalji in malo spusti, da so vidne vse poti
+    const fork = this.forkSpan?.some(([a, b2]) => tx >= a && tx <= b2) ? 1 : 0;
+    k.fork = (k.fork ?? 0) + (fork - (k.fork ?? 0)) * (1 - Math.exp(-1.5 * dt));
+    const want = (10.5 + Math.min(7, sp * 0.42) + (air ? 1.4 : 0) + k.fork * 4.5) * wide;
     const lead = Math.max(-1.5, Math.min(4.2, v.x * 0.32)) * (asp < 1 ? 0.45 : 1) + (asp < 1 ? 0.7 : 1.2);
     const s = (a, t, r) => a + (t - a) * (1 - Math.exp(-r * dt));
     if (!k.init || Math.hypot(tx - k.x, ty - k.y) > 25) { k.x = tx; k.y = ty; k.d = want; k.lead = lead; k.init = true; }
     k.x = s(k.x, tx, 14); k.y = s(k.y, ty, 6); k.d = s(k.d, want, want > k.d ? 1.8 : 1.1); k.lead = s(k.lead, lead, 1.8);
     k.shake = Math.max(0, k.shake - dt * 1.6);
     const sh = k.shake * k.shake * 1.6, ox = (Math.random() - 0.5) * sh, oy = (Math.random() - 0.5) * sh;
-    const cx = k.x + k.lead + ox, cy = k.y + 0.5 + oy;
+    const cx = k.x + k.lead + ox, cy = k.y + 0.5 + oy - (k.fork || 0) * 1.4;
     this.camera.position.set(cx - 0.7, cy + 1.2 + k.d * 0.13, k.d);
     this.camera.lookAt(cx, cy + (asp < 1 ? -0.9 : 0.25), 0);
   }

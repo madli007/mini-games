@@ -33,8 +33,8 @@ async function pipe(bytes, stream, limit = Infinity) {
 }
 /** Proga → podatki za ?custom=. */
 export async function encodeTrack(T) {
-  const { name, theme, desc, terrain, objects, start, checkpoints, finish } = T;
-  const b = new TextEncoder().encode(JSON.stringify({ name, theme, desc, terrain, objects, start, checkpoints, finish }));
+  const { name, theme, desc, terrain, objects, start, checkpoints, finish, forks } = T;
+  const b = new TextEncoder().encode(JSON.stringify({ name, theme, desc, terrain, objects, start, checkpoints, finish, ...(forks?.length ? { forks: forks.map(f => ({ ...f, routes: f.routes.map(({ dev, ...r }) => r) })) } : {}) }));
   if (hasCS()) try { return 'z' + enc(await pipe(b, new CompressionStream('deflate'))); } catch { /* brez stiskanja */ }
   return 'j' + enc(b);
 }

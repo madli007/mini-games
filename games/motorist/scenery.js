@@ -55,7 +55,8 @@ export function buildTerrain(T, lk, parent, q) {
   for (const part of partsOf(T)) {
     const pts = linePoints(part), f = pts[0], l = pts[pts.length - 1];
     const bottom = part.thick ? (x, y) => y - part.thick : () => low;
-    add(ribbon(part.thick ? pts : [[f[0], low], ...pts, [l[0], low]], Z0, Z1, 3), top);
+    const topMesh = add(ribbon(part.thick ? pts : [[f[0], low], ...pts, [l[0], low]], Z0, Z1, 3), top);
+    if (part.thick && T.forks?.length) topMesh.castShadow = q.shadows;     // zgornja pot razcepa meče senco na spodnjo
     if (part.thick) { add(ribbon([...pts].reverse().map(p => [p[0], p[1] - part.thick]), Z0, Z1, 3), side); for (const [p, s] of [[f, 1], [l, -1]]) add(ribbon(s > 0 ? [[p[0], p[1] - part.thick], p] : [p, [p[0], p[1] - part.thick]], Z0, Z1, 3), side); }
     add(face(pts, bottom, Z1, 4), side);
     // poudarjen rob vozne črte: spredaj in tik ob motorju
@@ -185,6 +186,59 @@ export function buildMarkers(T, parent, q) {
     update(run, dt) { cps.forEach((c, i) => { const o = i <= run.cp; if (o !== c.on) { c.on = o; c.f.material = o ? on : off; } const h = o ? 2.25 : 0.7; c.h += (h - c.h) * Math.min(1, dt * 5); c.f.position.y = c.h; }); },
     dispose() { tex.dispose(); off.dispose(); on.dispose(); },
   };
+}
+
+/* ------------------------------------------------------------ razcepi: tabla pred razcepom in senca pod zgornjo potjo */
+
+/** Tabla s potmi (A ↑ / B → / C ↓) iz platna; puščice in črke so narisane v kodi. */
+function signTexture(f) {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64 + f.routes.length * 92;
+  const g = cv.getContext('2d'), n = f.routes.length;
+  g.fillStyle = '#1d2430'; g.fillRect(0, 0, cv.width, cv.height);
+  g.strokeStyle = '#ffd23f'; g.lineWidth = 12; g.strokeRect(6, 6, cv.width - 12, cv.height - 12);
+  g.fillStyle = '#ffd23f'; g.font = 'bold 38px system-ui, sans-serif'; g.textBaseline = 'middle'; g.fillText('RAZCEP', 30, 42);
+  f.routes.forEach((r, i) => {
+    const y = 64 + i * 92 + 46, cx = 70, a = i === 0 ? -Math.PI / 2 : i === n - 1 ? Math.PI / 2 : 0;
+    g.save(); g.translate(cx, y); g.rotate(a);                                     // puščica
+    g.fillStyle = ['#5dffa0', '#4de1ff', '#ff9f1c'][i];
+    g.beginPath(); g.moveTo(34, 0); g.lineTo(2, -28); g.lineTo(2, -12); g.lineTo(-32, -12); g.lineTo(-32, 12); g.lineTo(2, 12); g.lineTo(2, 28); g.closePath(); g.fill();
+    g.restore();
+    g.fillStyle = '#ffffff'; g.font = 'bold 60px system-ui, sans-serif'; g.fillText(r.id, 120, y + 2);
+    g.font = '36px system-ui, sans-serif'; g.fillStyle = '#dfe6f2'; g.fillText((r.name || '').slice(0, 16), 180, y + 2);
+  });
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return { t, aspect: cv.width / cv.height };
+}
+
+export function buildForkSigns(T, parent, q) {
+  const tex = [], mats = [];
+  const pole = new THREE.MeshStandardMaterial({ color: '#c8ccd6', roughness: 0.5, metalness: 0.6 });
+  mats.push(pole);
+  for (const f of T.forks || []) {
+    const x = f.x0 - 5, y = groundY(T, x) ?? 0, { t, aspect } = signTexture(f), h = 1.7, w = h * aspect;
+    tex.push(t);
+    const m = new THREE.MeshStandardMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.55, roughness: 0.8 });
+    mats.push(m);
+    const g = new THREE.Group(); g.position.set(x, y, -2.6); parent.add(g);
+    for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.2 + h, 8), pole); p.position.set(s * (w / 2 - 0.2), (2.2 + h) / 2, -0.05); p.castShadow = q.shadows; g.add(p); }
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); board.position.set(0, 2.2 + h / 2 - 0.1, 0); board.castShadow = q.shadows; g.add(board);
+  }
+  // mehka senca na spodnji poti pod lebdečimi deli razcepov (deluje tudi brez senc sonca)
+  const dark = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.32, depthWrite: false });
+  mats.push(dark);
+  const inFork = x => (T.forks || []).some(f => x >= f.x0 && x <= f.x1);
+  for (const part of partsOf(T)) {
+    if (!part.thick) continue;
+    const pts = linePoints(part);
+    let run = [];
+    const flush = () => { if (run.length > 1) { const k = new THREE.Mesh(ribbon(run, Z0 + 0.3, Z1 - 0.3, 3), dark); k.renderOrder = 2; parent.add(k); } run = []; };
+    for (let x = pts[0][0]; x <= pts[pts.length - 1][0] + 1e-6; x += 0.5) {
+      const top = groundY({ terrain: [part] }, x), below = top === null || !inFork(x) ? null : groundY(T, x, top - part.thick - 0.05);
+      if (below === null || top - below > 12) flush(); else run.push([x, below + 0.03]);
+    }
+    flush();
+  }
+  return { dispose() { tex.forEach(t => t.dispose()); } };
 }
 
 /* ------------------------------------------------------------ ozadje */

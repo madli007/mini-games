@@ -3,7 +3,8 @@
    Vse operacije so funkcije (T, …) → nova proga; vhodne ne spremenijo. History hrani razveljavi/uveljavi.
    ===================================================================== */
 import { hashString } from '../../../shared/util.js';
-import { THEMES, OBJECT_TYPES, SURFACES, validateTrack, groundY, bounds, partsOf } from '../track.js';
+import { THEMES, OBJECT_TYPES, SURFACES, ROUTE_IDS, validateTrack, groundY, bounds, partsOf, linePoints } from '../track.js';
+import { Builder } from '../builder.js';
 
 export const MAX_LEN = 800, MAX_Y = 100, MAX_CPS = 30;
 export const clone = v => JSON.parse(JSON.stringify(v));
@@ -104,6 +105,47 @@ export const setSurface = (T, k, from, to, surface, speed = 3) => withPart(T, k,
 export const surfaceAt = (part, x) => (part.zones || []).find(z => x >= z.from && x <= z.to) || null;
 /** Naklon odseka v stopinjah. */
 export const slopeDeg = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+
+/* -------------------------------------------------------------- razcepi */
+
+/** Predloge razcepa (2 ali 3 poti) za urejevalnik; vsebino poti nato uredi avtor. */
+const FORK_TEMPLATE = {
+  2: { A: b => b.flat(6).leap(2).island(8).flat(2), B: b => b.flat(5).log(0.3, true).flat(10) },
+  3: { A: b => b.flat(6).leap(2).island(8).flat(2), B: b => b.flat(5).log(0.3, true).flat(10), C: b => b.flat(4).seesaw(6, 0.9).flat(6) },
+};
+const FORK_NAMES = { A: 'Zgoraj', B: 'Sredina', C: 'Spodaj' };
+
+/**
+ * Vstavi razcep z n potmi pri x na navaden (ne lebdeč) del terena. Vse za x se premakne naprej in navzdol
+ * (spodnja pot konča nižje). @returns nova proga ali null, če pri x ni navadnih tal.
+ */
+export function insertFork(T, x, n = 2) {
+  x = r2(x);
+  const k = T.terrain.findIndex(p => !p.thick && p.points[0][0] < x - 1 && p.points[p.points.length - 1][0] > x + 1);
+  if (k < 0) return null;
+  const y = groundY({ terrain: [T.terrain[k]] }, x);
+  const b = new Builder({ id: 'x', name: 'x', theme: T.theme });
+  b.T.terrain = []; b.T.objects = []; b.hints = []; b.x = x; b.y = y; b.open();
+  b.fork(FORK_TEMPLATE[n === 3 ? 3 : 2], { names: n === 3 ? FORK_NAMES : { A: 'Zgoraj', B: 'Spodaj' } }).flat(4);
+  const dx = r2(b.x - x), dy = r2(b.y - y), sh = p => [r2(p[0] + dx), r2(p[1] + dy)], after = v => v > x;
+  const N = clone(T), main = N.terrain[k], tpl = b.T.terrain[0];
+  const tail = main.points.filter(p => after(p[0])).map(sh);
+  main.points = [...main.points.filter(p => !after(p[0])), ...tpl.points.slice(1), ...tail];
+  if (main.zones) main.zones = main.zones.map(z => (z.from >= x ? { ...z, from: r2(z.from + dx), to: r2(z.to + dx) } : z));
+  N.terrain.forEach((p, i) => { if (i !== k && p.points[0][0] > x) { p.points = p.points.map(sh); if (p.zones) p.zones = p.zones.map(z => ({ ...z, from: r2(z.from + dx), to: r2(z.to + dx) })); } });
+  N.terrain.push(...clone(b.T.terrain.slice(1)));
+  for (const o of N.objects || []) if (after(o.x)) { o.x = r2(o.x + dx); o.y = r2(o.y + dy); }
+  N.objects = [...(N.objects || []), ...clone(b.T.objects)];
+  const mk = m => { if (after(m.x)) { m.x = r2(m.x + dx); if (m.y !== undefined) m.y = r2(m.y + dy); } };
+  mk(N.start); mk(N.finish); N.checkpoints.forEach(mk);
+  for (const f of N.forks || []) if (after(f.x0)) { f.x0 = r2(f.x0 + dx); f.x1 = r2(f.x1 + dx); for (const r of f.routes) { r.xs = r2(r.xs + dx); r.y0 = r2(r.y0 + dy); } }
+  N.forks = [...(N.forks || []), ...clone(b.T.forks)].sort((a, c) => a.x0 - c.x0);
+  return N;
+}
+/** Ime poti razcepa. */
+export function setRouteName(T, f, i, name) { const N = clone(T); N.forks[f].routes[i].name = String(name).trim().slice(0, 24); return N; }
+/** Izbriši opis razcepa (teren ostane). */
+export function deleteFork(T, f) { const N = clone(T); N.forks.splice(f, 1); if (!N.forks.length) delete N.forks; return N; }
 
 /* -------------------------------------------------------------- objekti */
 
@@ -212,6 +254,10 @@ export function sanitizeTrack(L) {
   const M = (m, n) => ({ x: N(m?.x, -50, MAX_LEN + 50, n), ...(m.y !== undefined ? { y: N(m.y, -MAX_Y - 20, MAX_Y + 20, n) } : {}) });
   T.start = M(L.start, 'start'); T.finish = M(L.finish, 'cilj');
   T.checkpoints = list(L.checkpoints, MAX_CPS, 'checkpoints').map(c => M(c, 'kontrolna točka'));
+  if (L.forks !== undefined) T.forks = list(L.forks, 6, 'forks').map(f => ({
+    x0: N(f?.x0, -50, MAX_LEN + 50, 'razcep'), x1: N(f?.x1, -50, MAX_LEN + 50, 'razcep'),
+    routes: list(f.routes, 3, 'routes').map((r, i) => ({ id: ROUTE_IDS[i], name: String(r?.name ?? '').slice(0, 24), xs: N(r?.xs, -50, MAX_LEN + 50, 'pot'), y0: N(r?.y0, -MAX_Y - 20, MAX_Y + 20, 'pot') })),
+  }));
   const errs = check(T);
   if (errs.length) { const e = new Error('Proga ni veljavna: ' + errs.slice(0, 3).join('; ')); e.errors = errs; throw e; }
   return T;
@@ -219,7 +265,7 @@ export function sanitizeTrack(L) {
 
 /** Vsota oblike proge (brez imena, opisa in teme): 8 hex znakov. */
 const sorted = (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort((a, b) => (a[0] < b[0] ? -1 : 1))) : v);
-export const trackHash = T => hashString(JSON.stringify([T.terrain, T.objects || [], T.start, T.checkpoints, T.finish], sorted)).toString(16).padStart(8, '0');
+export const trackHash = T => hashString(JSON.stringify([T.terrain, T.objects || [], T.start, T.checkpoints, T.finish, ...(T.forks?.length ? [T.forks.map(f => ({ ...f, routes: f.routes.map(({ dev, ...r }) => r) }))] : [])], sorted)).toString(16).padStart(8, '0');
 /** Dolžina vožnje v metrih. */
 export const trackLen = T => Math.round(T.finish.x - T.start.x);
 /** Ocena težavnosti 1–3 iz povprečne hitrosti avtorja (počasnejša vožnja = težje ovire). */

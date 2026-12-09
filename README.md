@@ -20,7 +20,7 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   velikani in stolp; 20 nivojev v dveh sklopih s šefom, delavnica z nadgradnjami, dnevni nivo s fiksnimi nadgradnjami;
   napredek se shranjuje online prek `hub.writeSave`), **Kazino** (avtomati za žetone brez pravega denarja, samo s povezavo:
   »Zlatorogov zaklad« z brezplačnimi vrtljaji, bonusom z izbiro in skupnim jackpotom, izid izračuna strežnik), **Motorist** (fizikalni
-  trial s strani: 20 prog, medalje, ghosti, dnevna proga, urejevalnik, proge skupnosti, proga tedna, turnirji s tedenskim pokalom in generator naključnih prog s preverjanjem z botom), **Pot v svetišče** (sedem
+  trial s strani: 27 prog v 5 sklopih, razcepi poti A/B/C, medalje, ghosti, dnevna proga, urejevalnik, proge skupnosti, proga tedna, turnirji s tedenskim pokalom in generator naključnih prog s preverjanjem z botom), **Pot v svetišče** (sedem
   preizkušenj v slogu C64: kopja, stopnice, most, reka, dvorišče, hodnik pasti in vrata mask; krogi, življenja, dnevni pohod,
   vadba, posnetki vnosov, SID zvok), **Letalska patrulja** (navpični strelec v slogu C64: formacije od vseh strani,
   salto, nadgradnje iz označenih formacij, 16 nivojev s štirimi šefi in finalom, 2. krog, dnevni nivo, vadba, co-op za dva,
@@ -137,7 +137,7 @@ shared/                                   skupni API (dokumentacija: shared/READ
   adapters/local.js adapters/supabase.js adapters/types.js
 games/reakcija/                           demo igra (index.html, game.js, logic.js, game.css)
 games/ladjice/                            Potapljanje ladjic (logic.js, ai.js, content.js, fx.js, game.js)
-games/motorist/                           Motorist (physics, bike, track, rules, ghost, view … · editor.html + editor/ · daily · cups · generate + gen-verify + gen-worker · tracks/*.json, tracks/cups.json · README.md)
+games/motorist/                           Motorist (physics, bike, track, forks, rules, ghost, view … · editor.html + editor/ · daily · cups · generate + gen-verify + gen-worker · tracks/*.json, tracks/cups.json · README.md)
 games/krogla/                             Hrčkova krogla (physics, level, rules, ghost, render, … · levels/*.json · README.md)
 games/rusilec/                            Rušilec (match, collide, net, bots, arena, view · arenas/*.json · README.md)
 games/ustavi-uro/                         Ustavi uro (logic.js, audio.js, game.js, game.css)
