@@ -114,7 +114,7 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | 76 | [arkana-trznica](76-arkana-trznica.md) | Arkana: menjava med igralci (zaklep, protiponudba) in tržnica (provizija 5 %, meje cen, povprečje 7 dni, graf cen, pošta) | 5/6 | ⬜ | | 73 |
 | 77 | [arkana-2v2-komplet](77-arkana-2v2-komplet.md) | Arkana: 2v2 ekipno, uganka dneva (generator + reševalnik), 2. komplet z novima mehanikama, kozmetika (hrbet, podloga, ovitek) v trgovini huba tudi za iskre | 6/6 | ⬜ | | 75 (74, 76 priporočena) |
 | 78 | [profil-dosezki](78-profil-dosezki.md) | Hub: pregledni dashboard (igre v ospredju, koda sobe v glavi), javni profil `profile.html` (vizitka, statistika, rekordi), katalog dosežkov `shared/achievements.js` (kategorije, zaklenjeni, skriti), `ui.who` povezuje na profil | — | ✅ | `e6e7b0b` | 02 ✅ |
-| 79 | [motorist-razcepi](79-motorist-razcepi.md) | Motorist: razcepi poti A/B/C (format `forks`, Builder, validator, bot z namigi po poti), nov sklop 6–8 prog, ponovni `--check` vseh prog na novi fiziki, table, primerjava poti, dosežki | 6 | ✅ | `COMMIT` | 55 ✅, popravek nagiba ✅ (`6c9ab80`) |
+| 79 | [motorist-razcepi](79-motorist-razcepi.md) | Motorist: razcepi poti A/B/C (format `forks`, Builder, validator, bot z namigi po poti), nov sklop 6–8 prog, ponovni `--check` vseh prog na novi fiziki, table, primerjava poti, dosežki | 6 | ✅ | `1ac677d` | 55 ✅, popravek nagiba ✅ (`6c9ab80`) |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
 **Naslednja prosta številka: 80.**

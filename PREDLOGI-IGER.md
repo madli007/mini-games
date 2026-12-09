@@ -108,7 +108,7 @@ Zahtevnost: ★ = lahko v enem promptu, ★★ = en prompt z multiplayerjem, ★
      - **naključne proge:** generator s težavnostjo, dolžino in temo, prevoznost preveri bot, deljenje s semenom (prompt 55);
      - kasneje **skupnostne proge** (»proga tedna«) in predmeti v trgovini (barva motorja, čelada, dres, sled;
        fizika je za vse enaka).
-     - ✅ **razcepi poti A / B / C** (8. 12. 2026, narejeno 9. 12. 2026): proga se razcepi na 2–3 vzporedne poti (hitra in tvegana, varna,
+     - ✅ **razcepi poti A / B / C** (8. 12. 2026, narejeno 9. 12. 2026, commit `1ac677d`): proga se razcepi na 2–3 vzporedne poti (hitra in tvegana, varna,
        skrita bližnjica), nov sklop 6–8 prog, bot in medalje po vsaki poti, dosežki za raziskovanje poti — prompt
        [`79-motorist-razcepi`](prompts/79-motorist-razcepi.md) (po popravku nagiba nazaj brez plina).
    - **Tveganje:** vse je v občutku vožnje. Če je motor »plavajoč« ali preveč nervozen, igra ni zabavna, zato naj prvi

@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Motorist — razcepi poti (A / B / C) in nove proge
 
-> **Stanje:** ✅ narejeno (9. 12. 2026, commit ) — predpogoj: 32 ✅, 33 ✅, 55 ✅ in **popravek nagiba nazaj po spustu plina** ✅ (fizika v2,
+> **Stanje:** ✅ narejeno (9. 12. 2026, commit `1ac677d`) — predpogoj: 32 ✅, 33 ✅, 55 ✅ in **popravek nagiba nazaj po spustu plina** ✅ (fizika v2,
 > commit `6c9ab80`, 8. 12. 2026). Točka 6 (Motorist, »razcepi poti«) v `PREDLOGI-IGER.md`.
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši

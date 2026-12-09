@@ -2971,7 +2971,7 @@ Igralec po spustu plina ni mogel več dvigniti sprednjega kolesa. Spet je šlo �
 - Igranje na pravem telefonu in s ploščkom; občutek pri dolgem držanju nagiba nazaj čez vrh grbine. Takrat motor odnese v zrak,
   zračni nagib pa ga, tako kot prej, zavrti nazaj.
 
-# Motorist: razcepi (prompt 79, 9. 12. 2026)
+# Motorist: razcepi (prompt 79, 9. 12. 2026, commit `1ac677d`)
 
 ## Načrt
 
