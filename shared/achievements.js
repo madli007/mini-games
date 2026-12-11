@@ -304,6 +304,14 @@ export const ACHIEVEMENTS = [
     ['x10', 'Množitelj ×10', '🔟', 'Dobitek z množiteljem ×10 v brezplačnih vrtljajih.', 'sreca'],
     ['jackpot', 'Skupni jackpot', '💎', 'Zadeni skupni jackpot.', 'sreca'],
   ]),
+  ...T('minigolf3d', [
+    ['ace', 'Hole in one', '⛳', 'Zadeni luknjo v enem udarcu.', 'mojstrstvo'],
+    ['pod-par', 'Pod par', '🏌️', 'Odigraj celo igrišče pod parom.', 'mojstrstvo'],
+    ['brez-kazni', 'Suha noga', '🦆', 'Celo igrišče brez kazni (voda ali izven igrišča).', 'mojstrstvo'],
+    ['trik', 'Biljardni trik', '🎱', 'Luknja z udarcem z vsaj 3 odboji od roba (največ par + 1).', 'mojstrstvo'],
+    ['mlin', 'Mlinar', '🌬️', 'Prebij se skozi mlin v prvem poskusu.', 'napredek'],
+    ['druzba', 'Golf s prijatelji', '👨‍👩‍👧‍👦', 'Odigraj izmenično igrišče s 4 igralci.', 'druzba'],
+  ]),
 ];
 
 /**

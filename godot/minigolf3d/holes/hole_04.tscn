@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/golf_hole.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/golf_tuning.tres" id="2"]
+
+[node name="Hole04" type="Node3D"]
+script = ExtResource("1")
+par = 3
+title = "Klanec"
+tee_yaw = 0.0
+tiles = PackedStringArray("start 0 0 0", "straight 0 -1 0", "ramp 0 -2 180", "straight 0 -3 0 y=0.5", "straight 0 -4 0 y=0.5 s=sand", "hole-round 0 -5 180 y=0.5")
+deco = PackedStringArray("tree_pineRoundC -1.6 -3 0 1.4", "tree_default 1.7 -1 0 1.1", "plant_bushLarge 1.5 -4.5 0 1.2")
+route = PackedStringArray()
+tuning = ExtResource("2")
+
+[node name="Tee" type="Marker3D" parent="."]
+
+[node name="Cup" type="Area3D" parent="."]
+monitoring = false
+monitorable = false
+
+[node name="OutOfBounds" type="Area3D" parent="."]
+monitoring = false
+monitorable = false

@@ -1,0 +1,40 @@
+; Engine configuration file.
+; Minigolf 3D — Godot projekt (izvoz za splet v ../../games/minigolf3d/engine/)
+
+config_version=5
+
+[application]
+
+config/name="Minigolf 3D"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.53, 0.78, 0.92, 1)
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="disabled"
+window/stretch/aspect="expand"
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
+
+[physics]
+
+common/physics_ticks_per_second=120
+common/max_physics_steps_per_frame=12
+3d/default_gravity=16.0
+3d/physics_engine="Jolt Physics"
+jolt_physics_3d/limits/max_angular_velocity=600.0
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=1
+anti_aliasing/quality/msaa_3d=0
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=1

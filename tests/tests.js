@@ -40,6 +40,7 @@ import { sport3Tests } from './sport3.js';
 import { skoki4Tests } from './skoki4.js';
 import { krogla2Tests } from './krogla2.js';
 import { gnecaTests } from './gneca.js';
+import { minigolf3dTests } from './minigolf3d.js';
 import { progressTests } from './progress.js';
 import { adventTests } from './advent.js';
 import { recapTests } from './recap.js';
@@ -1671,6 +1672,8 @@ patruljaTests(test, { eq, ok });
 koloTests(test, { eq, ok });
 /* ------------------------------------------------------- Kazino (tests/kazino.js) */
 kazinoTests(test, { eq, ok });
+/* ------------------------------------------------------- Minigolf 3D (tests/minigolf3d.js) */
+minigolf3dTests(test, { eq, ok });
 
 /**
  * Zaženi vse teste.

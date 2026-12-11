@@ -27,9 +27,12 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   dvoboj in Patruljna tekma do 10 v živo, posnetki najboljših z lestvice, kozmetika letala v trgovini), **Kamnito kolo** (jamski kolar na kamnitem enokolesu v slogu C64: 5 stopenj hitrosti,
   skok, dolg toliko, kolikor hitro pelješ, sklon; trije svetovi z 18 odseki — Kamniška dolina, Ledena doba z ledom in plazom,
   Pradavna močvirja z lianami in gejzirji —, šefi Grabež, Mrazoklun in Grabež v gnezdu, konec z odjavno špico in 2. krog, moderna vožnja,
-  dnevna proga iz vseh svetov, ghosti prijateljev in z lestvice, dirka v živo do 10 s TV načinom, kozmetika kolesa, SID zvok) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
+  dnevna proga iz vseh svetov, ghosti prijateljev in z lestvice, dirka v živo do 10 s TV načinom, kozmetika kolesa, SID zvok), **Minigolf 3D**
+  (prva igra v **Godotu 4.8**: 9 lukenj iz Kenneyjevih ploščic s fiziko Jolt — mlini, klanci, led, pesek, voda in skakalnica;
+  dnevno igrišče s 5 luknjami in dodatkom dneva, izmenično do 4 na enem telefonu, vadba, ghost rekorda) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
   [`prompts/README.md`](prompts/README.md)).
-- Čisti HTML/CSS/JS z ES moduli. **Brez build koraka, brez npm odvisnosti.**
+- Čisti HTML/CSS/JS z ES moduli. **Brez build koraka, brez npm odvisnosti.** Izjema: Godot igre (Minigolf 3D) imajo
+  izvoz commitan v `games/<id>/engine/`; ponovno ga ustvari `tools/godot-export.ps1` (glej `godot/minigolf3d/README.md`).
 - Backend: Supabase (anonimna prijava, RLS, realtime). Brez njega vse razen Kazina deluje v **offline načinu**.
 
 ## Zagon lokalno
@@ -148,6 +151,8 @@ games/gneca/                              Gneča (sim, grid, level, daily, score
 games/kazino/                             Kazino (engine, machines, render, sounds · README.md), samo s povezavo
 games/svetisce/                           Pot v svetišče (run, trials/<id>.js + .draw.js, engine, bot, replay, audio · README.md)
 games/patrulja/                           Letalska patrulja (sim, levels/, bosses/, bot, replay, net/coop/mp — co-op in tekme v živo, skins · README.md)
+games/minigolf3d/                         Minigolf 3D: HTML ovojnica (game.js, logic.js, bridge.js) + engine/ (commitan Godotov izvoz)
+godot/minigolf3d/                         Godot projekt Minigolfa 3D (scripts/, holes/, tests/, tools/ · README.md)
 games/kolo/                               Kamnito kolo (sim, patterns, track, sections/, daily, bosses/, bot, replay, ghost · README.md)
 supabase/schema.sql                       shema huba (idempotentna)
 supabase/games/                           SQL posameznih iger (če ga potrebujejo; napredek iger je v skupni game_saves v schema.sql)
@@ -155,6 +160,7 @@ tests/  tests.html                        testi brez build koraka (+ simulacija 
 tools/shop-sql.mjs                        SQL blok kataloga (shop_items) za schema.sql
 tools/kazino-sql.mjs, kazino-golden.mjs   avtomati kazina → SQL, enakost motorja JS = SQL
 tools/motorist-tracks.mjs                 proge Motorista (gradnja, bot, medalje, SQL zlatih časov; --check; --random=N meritve generatorja)
+tools/godot-export.ps1                    Godot igre: testi brez okna + spletni izvoz v games/<id>/engine/
 tools/krogla-levels.mjs                   generator prog Hrčkove krogle (+ autopilot, medalje, SQL zlatih časov)
 tools/rusilec-arenas.mjs                  generator aren Rušilca (arenas/*.json + index.json)
 tools/pinball-shots.mjs, pinball-bot.mjs  merilec strelov in bot statistika pinball miz

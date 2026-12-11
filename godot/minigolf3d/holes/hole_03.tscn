@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/golf_hole.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/golf_tuning.tres" id="2"]
+
+[node name="Hole03" type="Node3D"]
+script = ExtResource("1")
+par = 3
+title = "Diamant"
+tee_yaw = 0.0
+tiles = PackedStringArray("start 0 0 0", "straight 0 -1 0", "obstacle-diamond 0 -2 0", "straight 0 -3 0", "corner 0 -4 90", "straight -1 -4 90", "corner -2 -4 270", "obstacle-block -2 -5 0", "hole-round -2 -6 180")
+deco = PackedStringArray("tree_default 1.6 -3 0 1.2", "plant_bush -1.2 -1.5 0 1.5", "rock_smallC -3.3 -3.5 0 2", "tree_oak -3.5 -6.5 0 1.1")
+route = PackedStringArray("0,-3", "0,-4", "-1,-4", "-2,-4", "-2,-5")
+tuning = ExtResource("2")
+
+[node name="Tee" type="Marker3D" parent="."]
+
+[node name="Cup" type="Area3D" parent="."]
+monitoring = false
+monitorable = false
+
+[node name="OutOfBounds" type="Area3D" parent="."]
+monitoring = false
+monitorable = false

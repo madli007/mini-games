@@ -566,5 +566,24 @@
     "tags": ["daily", "arkada"],
     "status": "soon",
     "color": "#ff8a1f"
+  },
+  {
+    "id": "minigolf3d",
+    "name": "Minigolf 3D",
+    "description": "3D minigolf s pravo fiziko: mlini, klanci, led in vzmeti na 9 luknjah. Sam, dnevno igrišče ali izmenično do 4 na enem telefonu.",
+    "icon": "🏌️",
+    "path": "games/minigolf3d/",
+    "players": { "min": 1, "max": 1 },
+    "mode": "single",
+    "tags": ["daily", "spretnost", "rekordi"],
+    "status": "live",
+    "scoreOrder": "asc",
+    "scoreUnit": "udarcev",
+    "color": "#4fc3a1",
+    "quests": [
+      { "id": "luknje-9", "tier": "e", "text": "Odigraj 9 lukenj v Minigolfu 3D", "event": "minigolf3d:luknja", "target": 9, "from": "2026-12-12" },
+      { "id": "ace", "tier": "m", "text": "Zadeni hole in one v Minigolfu 3D", "event": "minigolf3d:ace", "target": 1, "from": "2026-12-12" },
+      { "id": "pod-par", "tier": "h", "text": "Odigraj igrišče Minigolfa 3D pod parom", "event": "minigolf3d:pod-par", "target": 1, "from": "2026-12-12" }
+    ]
   }
 ]

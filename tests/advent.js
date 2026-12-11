@@ -28,6 +28,7 @@ const KNOWN_EVENTS = new Set([
   'skoki:skok', 'skoki:k', 'skoki:hs', 'skoki:tocke', 'skoki:telemark', 'skoki:letalnica', 'skoki:tekma', 'skoki:oder',
   'skoki:zmaga', 'skoki:pokal', 'skoki:kariera-zmaga', 'skoki:kariera-liga',
   'bozicni-pinball:superjackpot', 'bozicni-pinball:multiball',
+  'minigolf3d:luknja', 'minigolf3d:ace', 'minigolf3d:pod-par',
 ]);
 /** Ali dogodek obstaja: iz gameEvents (reportGame) ali iz kode igre. */
 function eventExists(ev, game) {

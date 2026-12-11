@@ -6,3 +6,7 @@ Thumbs.db
 .env.*
 .claude/settings.local.json
 *.zip
+
+# Godot
+godot/**/.godot/
+godot/**/build/

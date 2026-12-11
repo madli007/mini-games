@@ -3034,3 +3034,68 @@ Igralec po spustu plina ni mogel več dvigniti sprednjega kolesa. Spet je šlo �
 - Dnevna proga in generator razcepov nimata (neobvezno v promptu).
 - Vožnja razcepa v urejevalniku (»Preizkusi«) in objava proge z razcepom na Supabase.
 - Supabase z drugim igralcem (`?igralec=2`): lestvica in shranjene poti online.
+
+# Minigolf 3D — prva Godot igra (prompt 80, 11. 12. 2026)
+
+## Načrt
+- [x] Godot projekt `godot/minigolf3d/` (Godot 4.8, GL Compatibility, Jolt, Web izvoz brez niti), `.gitignore` za `.godot/` in `build/`
+- [x] Fizika: krogla RigidBody3D s kotalnim uporom po podlagi (trava, pesek, led), robovi/tla ločeno, luknja z mejo hitrosti
+      (»Prehitro!«), ustavitev le na ravnem, pretek 12 s → varno mesto, voda/izven +1 in nazaj, omejitev par + 4
+- [x] 9 lukenj iz Kenneyjevih ploščic (`holes/hole_01..09.tscn`, `index.json`): klanec, led, pesek, mlina, voda, skakalnica, razpotje
+- [x] Reševalec `tools/solve_holes.gd` → `holes/solutions.json` (vse luknje ≤ par, asi), bot `?bot=1`, uradni ghost `dev-ghost.json`
+- [x] Vnos: frača (dotik/miška), dva prsta / desni klik / Q-E kamera, Tab/🗺️ pogled od zgoraj, ←/→ (Shift fino), preslednica za moč, Esc
+- [x] Juice: zvoki po materialu (Kenney), sintetiziran pljusk, konfeti + fanfara ob asu, slow-mo ob robu luknje, komentator (40 napisov)
+- [x] Most JS ↔ Godot z verzijo (`bridge.js`, `scripts/bridge.gd`), ovojnica `games/minigolf3d/` (hub, lestvice, XP, dosežki,
+      naloge, napredek online prek `cloudSync`, kartica rezultatov, nadaljevanje po osvežitvi)
+- [x] Načini: Igrišče (9), Dnevno (5 lukenj + dodatek dneva, prvi poskus šteje), Izmenično 2–4 na enem telefonu, Vadba (↺)
+- [x] `?bot=1` v brskalniku: celo igrišče 18 udarcev (−8), +45 XP; dnevno 5/5; izmenično 3 igralci z osvežitvijo sredi igre
+- [x] Godot testi (16) brez okna + JS testi (8) in `tools/godot-export.ps1`
+- [x] `games.json` (live, naloge od 12. 12.), dosežki (6), advent 17. 12., CREDITS, README-ji, CLAUDE.md »Godot igre«
+
+## Dnevnik
+- **Svet ×4.** Kenneyjeve ploščice so 1 × 1; pri tej velikosti je bila krogla premajhna za Jolt (tuneliranje, tresenje).
+  Vse je povečano 4× (ploščica 4 m, krogla r = 0,14 m), gravitacija 16 m/s².
+- **Jolt pasti.** (1) Privzeta `max_angular_velocity` 47 rad/s je hitro kotalečo se kroglo zavirala (»upor, odvisen od
+  hitrosti«) → 600. (2) Jolt vzame **večjo** prožnost para: krogla ima 0, robovi 0,62, tla 0,12 (prej je pristanek s
+  skakalnice kroglo vrgel 2,5 m visoko). Zato tla in robovi dve telesi (normala |y| > 0,6 → tla). (3) Navpične stranice
+  plošč na stikih ploščic so dajale sunke → izpuščene (le tiste na robu ploščice in pod višino tal).
+- **Mlini** so AnimatableBody3D, kot je funkcija takta luknje (ne časa) → rešitve in ghosti so ponovljivi; rešitev hrani fazo
+  mlina, bot počaka nanjo.
+- **Reševalec** išče v 32 vzporednih svetovih (SubViewport z `own_world_3d`), z gruščenjem v snopu in robustnostjo (koliko
+  od 8 sosednjih udarcev tudi pade). Prva različica je izhodišča 2.+ udarca jemala iz »delavskih« svetov; na klancih
+  luknje 9 se ponovitev od tee-ja razlikuje za milimetre in nobena rešitev se ni potrdila → izhodišča zdaj iz prave ponovitve
+  (luknja 9: 3 udarci, par 4, 26 min). Rešitve: 1 (as), 2, 2, 2, 2, 1 (as), 2, 2, 3 = 17 udarcev na par 26.
+- **Jolt ni bitno ponovljiv med svetovi.** Ista rešitev da drug izid, če so bila v istem fizikalnem prostoru prej druga
+  telesa (prejšnje luknje). Ghost orodje in test rešitev zato vsako luknjo ponovita v svežem svetu (`TestUtil.session_fresh`).
+  Zamenjava `World3D` v igri je pokvarila okolje in izpisala napako, zato je ni. Posledica: bot v igri na igrišču (po 8
+  luknjah) odigra luknjo 9 v 4 udarcih (par) namesto 3; vse ostale kot v reševalcu. Igralcev to ne zadeva (ghost je posnetek).
+- **Skakalnica (luknja 7)** pri največji hitrosti 15 m/s ni preletela ribnika → 17 m/s; preleti pri moči ≥ 0,95.
+- **Barve.** Zajem okna v Godotu (snapshot.gd) je dvojno sRGB — posnetki gredo skozi `srgb_to_linear`. V brskalniku so
+  barve take kot v urejevalniku. Kenneyjeve krošnje (turkizne) so prebarvane v zeleno.
+- **Splet.** Godot ob zagonu prepiše `document.title` → ovojnica ga vrne. Napredek nalaganja Godot sporoča še po zagonu →
+  po `ready` se ignorira. HUD: `position` pri sidranih kontrolah ni odmik od sidrišča → `offset_*` (na telefonu je bil naslov zamaknjen).
+- **games.json.** Prompt zahteva 1–4 igralce, shema pa za `mode: single` dovoli največ 1 (validator v `shared/util.js`).
+  Izmenična igra je na enem telefonu, zato `players.max = 1` (izmenično je opisano v opisu igre). Advent: vsaka live igra mora
+  biti v koledarju 1–3× → 17. 12. (prej drugo pojavljanje Dirke frnikol) je »Odigraj 9 lukenj v Minigolfu 3D«.
+
+## Primerjava z JS (meritve 11. 12. 2026, RTX 5080, Chromium v aplikaciji, monitor 240 Hz)
+| | Minigolf 3D (Godot 4.8) | Hrčkova krogla (Three.js) |
+|---|---|---|
+| Prenos ob prvem obisku | 31,9 MB nestisnjeno (wasm 30,5, pck 0,34, js 0,28); gzip ≈ 9,9 MB (GitHub Pages stiska) | 2,5 MB nestisnjeno, 1,4 MB prenešeno (Three.js s CDN 1,2 MB) |
+| Čas do pripravljenega pogona (lokalno, brez predpomnilnika) | 0,68 s od navigacije (wasm 32 MB s `localhost`) | meni takoj, 3D po izbiri kakovosti |
+| Ocena pri 10 Mbit/s (ni izmerjeno) | ≈ 8 s (9,9 MB gzip) | ≈ 1,2 s |
+| FPS namizje 1280×800, Visoka | 240 (omejitev zaslona), najslabša sličica 4,3 ms | (ni merjeno v tej seji) |
+| FPS 375×812 (DPR 2), Nizka, emulacija | 240, najslabša 4,3 ms — **ni pravi telefon** | — |
+| Ob spremembi igre | 0,34 MB (`index.pck`) | spremenjeni moduli |
+
+Lažje v Godotu: fizika (Jolt, CCD, kinematični mlini), uvoz `.glb` brez pretvorbe, testi z `push_input` in brezglavim
+pogonom. Težje: velikost prenosa, odpravljanje napak Jolta (kotna hitrost, prožnost para, stiki), most do JS in dvojni UI
+(HTML + Godotov HUD), počasnejši cikel (uvoz, izvoz 30 s, brskalnik le v vidnem zavihku). Naslednjič: lastni preprosti
+trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
+
+## Ni bilo preverjeno
+- **FPS na pravem telefonu** (≥ 50) — merjeno le v emulaciji 375×812 na namizni grafični kartici.
+- Nalaganje z zmanjšano hitrostjo omrežja (orodja brskalnika v aplikaciji nimajo omejevanja) — zgoraj je le izračun.
+- Supabase (online lestvice, `game_saves`) z drugim igralcem — vse preizkušeno z `?offline=1`.
+- Ročna igra z miško in dotikom na vseh 9 luknjah — celotne zanke je igral bot (`?bot=1`), dotik preizkušen na luknji 2.
+- Zvok v brskalniku (pane brez zvočnega izhoda), Safari (ni cilj).

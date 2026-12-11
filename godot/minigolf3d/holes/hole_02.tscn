@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/golf_hole.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/golf_tuning.tres" id="2"]
+
+[node name="Hole02" type="Node3D"]
+script = ExtResource("1")
+par = 2
+title = "Prvi odboj"
+tee_yaw = 20.0
+tiles = PackedStringArray("start 0 0 0", "straight 0 -1 0", "corner 0 -2 180", "straight 1 -2 90", "straight 2 -2 90", "hole-round 3 -2 90")
+deco = PackedStringArray("tree_pineRoundC -1.5 -2.5 0 1.3", "plant_bushLarge 1.5 -0.5 0 1.2", "flower_yellowA 3 -3.3 0 2", "tree_fat 4.6 -1 0 1.1")
+route = PackedStringArray("0,-2", "1,-2")
+tuning = ExtResource("2")
+
+[node name="Tee" type="Marker3D" parent="."]
+
+[node name="Cup" type="Area3D" parent="."]
+monitoring = false
+monitorable = false
+
+[node name="OutOfBounds" type="Area3D" parent="."]
+monitoring = false
+monitorable = false

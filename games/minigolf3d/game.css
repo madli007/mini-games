@@ -1,0 +1,88 @@
+/* MINIGOLF 3D — ovojnica (meni, plast igre, kartica rezultatov). */
+body.mg { --mg-accent: #4fc3a1; }
+.mg3 { display: flex; flex-direction: column; gap: var(--mg-s4); }
+.mg3-screen { display: flex; flex-direction: column; gap: var(--mg-s4); }
+.mg3-screen.mg-hidden { display: none; }
+
+.mg3-hero { display: flex; gap: var(--mg-s4); align-items: center; }
+.mg3-hero__icon { font-size: 56px; line-height: 1; }
+
+.mg3-mod { display: flex; gap: var(--mg-s3); align-items: center; }
+.mg3-mod > span:first-child { font-size: 32px; }
+.mg3-mod div { display: flex; flex-direction: column; }
+
+.mg3-players { gap: var(--mg-s2); }
+.mg3-player { display: flex; align-items: center; gap: var(--mg-s2); }
+.mg3-player > i, .mg3-card__name > i {
+  display: inline-block; width: 14px; height: 14px; border-radius: 50%; flex: none;
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, .25);
+}
+.mg3-player .mg-input { flex: 1; min-width: 0; }
+
+.mg3-ach { display: grid; gap: var(--mg-s2); }
+.mg3-ach__item { display: flex; gap: var(--mg-s3); align-items: center; }
+.mg3-ach__item > span { font-size: 26px; }
+.mg3-ach__item div { display: flex; flex-direction: column; }
+.mg3-ach__item.locked { opacity: .45; filter: grayscale(1); }
+
+.mg3-help { font-size: 14px; line-height: 1.45; color: var(--mg-dim); }
+
+/* ------------------------------------------------------------ plast igre */
+.mg3-stage {
+  position: fixed; inset: 0; z-index: 50; background: #6fb8e8;
+  visibility: hidden; pointer-events: none;
+}
+body.mg3-playing { overflow: hidden; }
+body.mg3-playing .mg3-stage { visibility: visible; pointer-events: auto; }
+.mg3-stage canvas {
+  display: block; width: 100%; height: 100%; outline: none;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.mg3-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: var(--mg-s2);
+  padding: var(--mg-s2) var(--mg-s3) calc(var(--mg-s2) + env(safe-area-inset-bottom)); pointer-events: none;
+}
+.mg3-bar > * { pointer-events: auto; }
+.mg3-bar__score {
+  flex: 1; text-align: center; font-weight: 700; font-size: 18px; color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .7); pointer-events: none;
+}
+.mg3-ibtn {
+  width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .7);
+  background: rgba(9, 10, 26, .55); color: #fff; font-size: 22px; line-height: 1; cursor: pointer;
+  touch-action: manipulation; font-family: var(--mg-emoji), sans-serif;
+}
+.mg3-ibtn:active { transform: scale(.94); }
+
+/* ------------------------------------------------------------ nalaganje */
+.mg3-loader {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
+  background: rgba(9, 10, 26, .82); padding: var(--mg-s4);
+}
+.mg3-loader.mg-hidden { display: none; }
+.mg3-loader__card { width: min(420px, 100%); text-align: center; }
+.mg3-loader__ball { font-size: 48px; animation: mg3-bob 1s ease-in-out infinite alternate; }
+@keyframes mg3-bob { to { transform: translateY(-8px); } }
+.mg3-loader__track { height: 10px; border-radius: 5px; background: var(--mg-panel-2); overflow: hidden; }
+.mg3-loader__bar { height: 100%; width: 0; background: var(--mg-accent); transition: width .2s; }
+
+/* ------------------------------------------------------------ kartica */
+.mg3-card { overflow-x: auto; }
+.mg3-card__table { font-size: 15px; white-space: nowrap; }
+.mg3-card__table th, .mg3-card__table td { text-align: center; padding: 4px 6px; }
+.mg3-card__table .mg3-card__name { text-align: left; display: flex; gap: 6px; align-items: center; }
+.mg3-card__par td { color: var(--mg-dim); }
+.mg3-sc { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 4px; font-weight: 700; }
+.mg3-sc--ace { background: var(--mg-yellow); color: #111; border-radius: 50%; box-shadow: 0 0 10px var(--mg-yellow); }
+.mg3-sc--eagle { border: 2px solid var(--mg-green); border-radius: 50%; outline: 2px solid var(--mg-green); outline-offset: 2px; }
+.mg3-sc--birdie { border: 2px solid var(--mg-green); border-radius: 50%; }
+.mg3-sc--par { color: var(--mg-text); }
+.mg3-sc--bogey { border: 2px solid var(--mg-orange); }
+.mg3-sc--double { border: 2px solid var(--mg-red); outline: 2px solid var(--mg-red); outline-offset: 2px; }
+.mg3-sc--worse { background: var(--mg-red); color: #fff; }
+
+@media (max-width: 520px) {
+  .mg3-hero__icon { font-size: 40px; }
+  .mg3-card__table { font-size: 13px; }
+  .mg3-card__table th, .mg3-card__table td { padding: 3px 3px; }
+}

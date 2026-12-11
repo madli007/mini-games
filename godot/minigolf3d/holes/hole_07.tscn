@@ -1,0 +1,28 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/golf_hole.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/golf_tuning.tres" id="2"]
+
+[node name="Hole07" type="Node3D"]
+script = ExtResource("1")
+par = 3
+title = "Skakalnica"
+tee_yaw = 0.0
+tiles = PackedStringArray("start 0 0 0", "straight 0 -1 0", "ramp 0 -2 180", "water 0 -3", "straight 0 -4 0", "straight 0 -5 0", "hole-round 0 -6 180")
+deco = PackedStringArray("tree_fat -1.8 -3 0 1.2", "plant_bushLarge 1.7 -3.2 0 1.2", "tree_pineRoundC 1.8 -6 0 1.2")
+route = PackedStringArray()
+tuning = ExtResource("2")
+
+[node name="Tee" type="Marker3D" parent="."]
+
+[node name="Cup" type="Area3D" parent="."]
+monitoring = false
+monitorable = false
+
+[node name="OutOfBounds" type="Area3D" parent="."]
+monitoring = false
+monitorable = false
+
+[node name="Water" type="Area3D" parent="."]
+monitoring = false
+monitorable = false

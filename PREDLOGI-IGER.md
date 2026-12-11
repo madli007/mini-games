@@ -17,7 +17,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | Herodle (izven tega seznama, `../herodle.md`) | 🟡 faza 1–2 ✅, novi MCU liki in težavnost tedna ✅ (41), 📝 dvoboj (15), ✅ Herodex + vadba + statistika dneva + trgovina (42), ✅ način Skupine (43), 🟡 novi dnevni načini (67 ✅, 68), 📝 nadgradnja Skupin (69), ⬜ ideja 71 | `games/herodle/` |
 | 40. Dirka frnikol | 🟡 1. del ✅, 📝 2.–4. del | `games/frnikole/` |
 | 36. Smučarski skoki | ✅ vse tri faze (tekma, dnevni izziv, letalnica, svetovni pokal, kariera, oprema v trgovini), prave skakalnice ✅ | `games/skoki/`, prompti 11, 12, 29, 13 |
-| 37. Hrčkov minigolf | 📝 | prompt 10 (JS); Godot različica Minigolf 3D: prompt 80 |
+| 37. Hrčkov minigolf | 🟡 | prompt 10 (JS); Godot različica Minigolf 3D ✅ (prompt 80) |
 | 41. Druga pinball miza (Božični pinball) + več igralcev | 🟡 | prompti 22 ✅ (motor), 23 ✅ (miza), 24 ✅ (pravila), 25 (več igralcev) čaka |
 | 3. Lane wars skozi dobe | 📝 | prompt 26 |
 | 16. Tarče (aim trainer) | 📝 | prompt 27 |
@@ -379,7 +379,7 @@ in urejevalnika prog iz `games/krogla/` ter 2D fizike, flipperjev in DMD-ja iz `
 
 **A) Na motorju Hrčkove krogle**
 
-37. 📝 **Hrčkov minigolf** ★★
+37. 🟡 **Hrčkov minigolf** ★★
     - **Stanje:** 📝 prompt napisan, čaka: `10-minigolf`
     - Uporablja isto fiziko krogle in isti urejevalnik prog. Namesto kotaljenja z vlečenjem nastaviš smer in moč udarca.
     - Luknje imajo mline na veter, zanke, vzmeti, premične ploščice in led, torej mehanike, ki jih Krogla že pozna.
@@ -387,7 +387,7 @@ in urejevalnika prog iz `games/krogla/` ter 2D fizike, flipperjev in DMD-ja iz `
       Dnevna luknja gre na skupno lestvico. Rezultat je število udarcev (manj je bolje).
     - Najboljše razmerje med vloženim delom in zabavo, ker je večina kode že napisane.
     - Prompt: `prompts/10-minigolf.md`.
-    - **Godot različica (ločena igra »Minigolf 3D«, `minigolf3d`):** 📝 prompt napisan, čaka: `80-minigolf-godot`. Je prva
+    - **Godot različica (ločena igra »Minigolf 3D«, `minigolf3d`):** ✅ narejeno (prompt `80-minigolf-godot`). Je prva
       igra v Godotu in primerjava z JS (9 lukenj iz Kenney Minigolf Kita, dnevno, izmenično do 4 na enem telefonu).
 38. ⬜ **Balinanje** ★★
     - Slovenska gostilniška klasika v 3D: najprej vržeš balinček, nato krogle, lahko pa tudi »izbiješ« nasprotnikovo kroglo.

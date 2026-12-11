@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Minigolf 3D (Godot, solo + izmenično do 4 na enem telefonu)
 
-> **Stanje:** ⬜ čaka — lahko takoj (potreben je le hub; Godot 4.8 je nameščen prek Steama)
+> **Stanje:** ✅ narejeno (`HASH80`, 11. 12. 2026) — meritve in »Ni bilo preverjeno« v `PROGRESS.md`
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/80-minigolf-godot.md in ga v celoti izvedi.«**

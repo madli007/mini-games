@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "course": "Kenneyjevo igrišče",
+  "holes": [
+    {
+      "id": "hole_01",
+      "name": "Ogrevanje",
+      "par": 2,
+      "tags": [
+        "udarec"
+      ]
+    },
+    {
+      "id": "hole_02",
+      "name": "Prvi odboj",
+      "par": 2,
+      "tags": [
+        "odboj"
+      ]
+    },
+    {
+      "id": "hole_03",
+      "name": "Diamant",
+      "par": 3,
+      "tags": [
+        "odboj",
+        "luknja"
+      ]
+    },
+    {
+      "id": "hole_04",
+      "name": "Klanec",
+      "par": 3,
+      "tags": [
+        "klanec",
+        "pesek"
+      ]
+    },
+    {
+      "id": "hole_05",
+      "name": "Drsališče",
+      "par": 3,
+      "tags": [
+        "led",
+        "pesek"
+      ]
+    },
+    {
+      "id": "hole_06",
+      "name": "Mlin",
+      "par": 3,
+      "tags": [
+        "mlin"
+      ]
+    },
+    {
+      "id": "hole_07",
+      "name": "Skakalnica",
+      "par": 3,
+      "tags": [
+        "skakalnica",
+        "voda"
+      ]
+    },
+    {
+      "id": "hole_08",
+      "name": "Razpotje",
+      "par": 3,
+      "tags": [
+        "voda",
+        "dvojna pot"
+      ]
+    },
+    {
+      "id": "hole_09",
+      "name": "Finale",
+      "par": 4,
+      "tags": [
+        "mlin",
+        "klanec",
+        "pesek"
+      ]
+    }
+  ]
+}

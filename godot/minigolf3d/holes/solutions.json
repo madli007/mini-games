@@ -1,0 +1,92 @@
+{
+  "hole_01": [
+    {
+      "angle": 0,
+      "power": 0.592
+    }
+  ],
+  "hole_02": [
+    {
+      "angle": -56,
+      "power": 0.976
+    },
+    {
+      "angle": 124,
+      "power": 0.144
+    }
+  ],
+  "hole_03": [
+    {
+      "angle": -24,
+      "power": 0.976
+    },
+    {
+      "angle": -144,
+      "power": 0.976
+    }
+  ],
+  "hole_04": [
+    {
+      "angle": 0,
+      "power": 0.912
+    },
+    {
+      "angle": -60,
+      "power": 0.336
+    }
+  ],
+  "hole_05": [
+    {
+      "angle": -56,
+      "power": 0.976
+    },
+    {
+      "angle": 32,
+      "power": 0.656
+    }
+  ],
+  "hole_06": [
+    {
+      "angle": 0,
+      "phase": 24,
+      "power": 0.72
+    }
+  ],
+  "hole_07": [
+    {
+      "angle": -16,
+      "power": 0.976
+    },
+    {
+      "angle": -32,
+      "power": 0.208
+    }
+  ],
+  "hole_08": [
+    {
+      "angle": -12,
+      "power": 0.784
+    },
+    {
+      "angle": -56,
+      "power": 0.272
+    }
+  ],
+  "hole_09": [
+    {
+      "angle": -20,
+      "phase": 72,
+      "power": 0.976
+    },
+    {
+      "angle": 108,
+      "phase": 72,
+      "power": 0.912
+    },
+    {
+      "angle": 20,
+      "phase": 24,
+      "power": 0.656
+    }
+  ]
+}

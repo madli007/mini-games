@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a1a">
+<meta name="description" content="Minigolf 3D — 3D minigolf s pravo fiziko: mlini, klanci, led in vzmeti na 9 luknjah.">
+<title>Minigolf 3D · MINI GAMES</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%234fc3a1'/%3E%3Ccircle cx='8' cy='11' r='3' fill='%23fff'/%3E%3Cpath d='M8 1v7' stroke='%23090a1a' stroke-width='1.4'/%3E%3Cpath d='M8 1l5 2-5 2z' fill='%23ff3b5c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../shared/ui.css">
+<link rel="stylesheet" href="../../shared/cosmetics.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body class="mg">
+  <main class="mg-container mg3">
+
+    <!-- MENI -->
+    <section id="menu" class="mg3-screen">
+      <div class="mg3-hero mg-card mg-card--glow">
+        <div class="mg3-hero__icon">🏌️</div>
+        <div>
+          <h1 class="mg-title" style="margin:0 0 8px">Minigolf 3D</h1>
+          <p class="mg-muted" style="margin:0">Povleci nazaj in spusti. Mlini, klanci, led, pesek in voda na 9 luknjah —
+            s pravo fiziko. Cilj: čim manj udarcev.</p>
+          <p class="mg-small mg-muted" id="engineStatus" style="margin:6px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <button class="mg-btn mg-btn--yellow mg-btn--big mg-btn--block mg-hidden" id="btnContinue">Nadaljuj</button>
+
+      <div class="mg-grid mg-grid--2">
+        <div class="mg-card mg-stack">
+          <h2 class="mg-title">Igrišče</h2>
+          <p class="mg-muted" style="margin:0" id="courseInfo">9 lukenj</p>
+          <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnCourse">Igraj 9 lukenj</button>
+        </div>
+        <div class="mg-card mg-stack">
+          <h2 class="mg-title">Dnevno igrišče</h2>
+          <div id="dailyInfo"></div>
+          <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnDaily">Igraj dnevno</button>
+        </div>
+      </div>
+
+      <div class="mg-grid mg-grid--2">
+        <div class="mg-card mg-stack">
+          <h2 class="mg-title">Izmenično</h2>
+          <p class="mg-muted" style="margin:0">2–4 igralci na enem telefonu, udarjate po vrsti. Na naslednji luknji začne najboljši.</p>
+          <label class="mg-row mg-small">Igralcev
+            <select class="mg-input" id="mpCount" style="width:auto">
+              <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+            </select>
+          </label>
+          <div id="mpNames" class="mg-stack mg3-players"></div>
+          <button class="mg-btn mg-btn--cyan mg-btn--block" id="btnAlt">Začni izmenično igro</button>
+        </div>
+        <div class="mg-card mg-stack">
+          <h2 class="mg-title">Vadba</h2>
+          <p class="mg-muted" style="margin:0">Katerakoli že odigrana luknja, neomejeno udarcev, ↺ ponovi udarec. Ne šteje za lestvico.</p>
+          <select class="mg-input" id="practiceSel" aria-label="Luknja za vadbo"></select>
+          <button class="mg-btn mg-btn--block" id="btnPractice">Vadi</button>
+        </div>
+      </div>
+
+      <div class="mg-grid mg-grid--2">
+        <div class="mg-card" id="board"></div>
+        <div class="mg-card mg-stack">
+          <h2 class="mg-title">Dosežki</h2>
+          <div id="achList" class="mg3-ach"></div>
+        </div>
+      </div>
+
+      <div class="mg-card mg-stack">
+        <h2 class="mg-title">Nastavitve</h2>
+        <label class="mg-row">Kakovost slike
+          <select class="mg-input" id="setQuality" style="width:auto">
+            <option value="auto">samodejno</option><option value="low">nizka (hitreje)</option><option value="high">visoka</option>
+          </select>
+        </label>
+        <label class="mg-row"><input type="checkbox" id="setSound"> Zvok in komentator</label>
+        <label class="mg-row"><input type="checkbox" id="setAim"> Pomoč pri merjenju (črta do prvega odboja)</label>
+        <p class="mg-small mg-muted" style="margin:0">
+          <b>Udarec:</b> primi kjerkoli na igrišču, povleci nazaj in spusti. Nazaj na začetek = preklic.
+          <b>Kamera:</b> dva prsta, desni klik ali Q/E. <b>Tipkovnica:</b> ←/→ smer (Shift = fino), drži preslednico za moč,
+          Esc prekliče, Tab ali 🗺️ pogled od zgoraj.
+        </p>
+      </div>
+    </section>
+
+    <!-- IGRA (prazen zaslon; Godot je v plasti #stage) -->
+    <section id="play" class="mg3-screen mg-hidden"></section>
+  </main>
+
+  <!-- Plast igre čez cel zaslon. Ostane v DOM-u (visibility), da Godot ne izgubi velikosti platna. -->
+  <div id="stage" class="mg3-stage" aria-label="Igrišče">
+    <canvas id="gd" tabindex="0" oncontextmenu="return false"></canvas>
+    <div class="mg3-bar">
+      <button class="mg3-ibtn" id="btnPause" aria-label="Premor">⏸</button>
+      <span class="mg3-bar__score" id="barScore"></span>
+      <button class="mg3-ibtn" id="btnMap" aria-label="Pogled od zgoraj">🗺️</button>
+      <button class="mg3-ibtn" id="btnUndo" aria-label="Ponovi udarec ali poravnaj kamero">↺</button>
+    </div>
+  </div>
+
+  <div id="loader" class="mg3-loader mg-hidden" role="status">
+    <div class="mg-card mg-stack mg3-loader__card">
+      <div class="mg3-loader__ball">⛳</div>
+      <p id="loaderText" style="margin:0">Nalagam igrišče …</p>
+      <div class="mg3-loader__track"><div id="loaderBar" class="mg3-loader__bar"></div></div>
+    </div>
+  </div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

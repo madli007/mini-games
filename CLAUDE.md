@@ -13,6 +13,7 @@ games.json, games.schema.json             register iger (+ JSON Schema)
 shared/                                   skupni API za igre — dokumentacija: shared/README.md
 shared/achievements.js                    katalog dosežkov (vir resnice za naslove, ikone, kategorije)
 games/<id>/                               ena igra = ena mapa (index.html + svoji moduli)
+godot/<id>/                               Godot projekt igre (izvoz v games/<id>/engine/, tools/godot-export.ps1)
 supabase/schema.sql                       shema huba (idempotentna)
 supabase/games/<id>.sql                   lastne tabele posamezne igre (če jih potrebuje)
 tests/, tests.html                        testi brez build koraka (tudi simulacija ekonomije)
@@ -51,6 +52,20 @@ PROGRESS.md                               dnevnik dela
 - **Napredek igralca (kariera, nadgradnje, odklepi, zvezdice, dnevni poskusi) ne sme biti samo lokalen:** shrani ga prek
   `hub.loadSave` / `hub.writeSave` (skupna tabela `game_saves` v `schema.sql`, brez lastnega SQL-a) — najlažje s
   `shared/progress.js` (`cloudSync`: pravila za lokalne ključe, vzorec `games/skoki/cloud.js`); `localStorage` je le predpomnilnik. Lokalne so lahko samo nastavitve (zvok, kakovost, filtri).
+
+## Godot igre
+- Godot projekti so v **`godot/<id>/`** (prvi: `godot/minigolf3d/`, Godot 4.8, GL Compatibility, Web izvoz brez niti).
+  Godot dela samo igro (fizika, kamera, vnos); meni, lestvice, XP, dosežki, napredek ostanejo v HTML ovojnici
+  `games/<id>/` (pravila zgoraj veljajo enako). Pogovor prek mostu z JSON sporočili z verzijo (`bridge.js` ↔ `scripts/bridge.gd`).
+- **Izvoz je commitan** v `games/<id>/engine/` (izjema od »brez build koraka«: GitHub Pages ga servira takega).
+  Ponovi ga `powershell -ExecutionPolicy Bypass -File tools/godot-export.ps1` (najde Godot, uvozi, požene teste brez okna,
+  izvozi, zapiše `engine/manifest.json`; ob napaki testa ne izvozi; `-Solve` ponovno reši luknje). Po vsaki spremembi v
+  `godot/<id>/` izvozi in commitaj `engine/`. `index.wasm` (~31 MB) se spremeni le ob novi verziji Godota, `index.pck` ob vsaki.
+- `.godot/` in `build/` sta v `.gitignore`. Godot iz Steama: `D:\Igre\Steam\steamapps\common\Godot Engine\` (predloge
+  v `editor_data/export_templates/`). Windows Godot ne piše v konzolo — uporabi `--log-file` (tako dela skript).
+- Testi Godota: `godot --headless --fixed-fps 120 --path godot/<id> --script res://tests/run_tests.gd`; dotik testiraj s
+  `Viewport.push_input(event, true)`, posnemane klike (`DEVICE_ID_EMULATION`) ignoriraj, kazalca nikoli ne zaklepaj.
+- V brskalniku Godot teče le, ko je zavihek viden (requestAnimationFrame) — FPS meri samo v vidnem oknu.
 
 ## Supabase in varnost
 - Publishable/anon ključ je javen (`shared/config.js`). **Service role ključa nikoli ne daj v repo.**
