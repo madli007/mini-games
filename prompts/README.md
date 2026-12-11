@@ -31,6 +31,7 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | [70-herodle-zgodbe-karte](70-herodle-zgodbe-karte.md) | Herodle: zgodbe ekip, značke, grb, holo karte | srednje |
 | [71-herodle-sezone-liga](71-herodle-sezone-liga.md) | Herodle: mesečne sezone in liga tedna (idealno po 70) | srednje–veliko |
 | [72-arkana](72-arkana.md) | Arkana: zbirateljska igra s kartami, 1. del — motor pravil, 1. komplet, prednastavljeni decki, trening proti botu (nova igra) | veliko |
+| [80-minigolf-godot](80-minigolf-godot.md) | Minigolf 3D: prva igra v Godotu (spletni izvoz v hubu), 9 lukenj, dnevno, izmenično do 4, primerjava z JS (nova igra) | veliko |
 
 ## Vsi prompti
 
@@ -115,9 +116,10 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 | 77 | [arkana-2v2-komplet](77-arkana-2v2-komplet.md) | Arkana: 2v2 ekipno, uganka dneva (generator + reševalnik), 2. komplet z novima mehanikama, kozmetika (hrbet, podloga, ovitek) v trgovini huba tudi za iskre | 6/6 | ⬜ | | 75 (74, 76 priporočena) |
 | 78 | [profil-dosezki](78-profil-dosezki.md) | Hub: pregledni dashboard (igre v ospredju, koda sobe v glavi), javni profil `profile.html` (vizitka, statistika, rekordi), katalog dosežkov `shared/achievements.js` (kategorije, zaklenjeni, skriti), `ui.who` povezuje na profil | — | ✅ | `e6e7b0b` | 02 ✅ |
 | 79 | [motorist-razcepi](79-motorist-razcepi.md) | Motorist: razcepi poti A/B/C (format `forks`, Builder, validator, bot z namigi po poti), nov sklop 6–8 prog, ponovni `--check` vseh prog na novi fiziki, table, primerjava poti, dosežki | 6 | ✅ | `1ac677d` | 55 ✅, popravek nagiba ✅ (`6c9ab80`) |
+| 80 | [minigolf-godot](80-minigolf-godot.md) | Minigolf 3D: prva igra v Godotu 4.8 — Godot projekt v `godot/minigolf3d/`, izvoz v `games/minigolf3d/engine/`, HTML ovojnica s hubom in most JS ↔ Godot, 9 lukenj (Kenney Minigolf Kit), fračo na dotik, dnevno igrišče, izmenično do 4, ghost, napredek online, testi brez okna, primerjava z JS | — | ⬜ | | 01 ✅ |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
-**Naslednja prosta številka: 80.**
+**Naslednja prosta številka: 81.**
 
 ## Pravila (da se ne izgubimo)
 
