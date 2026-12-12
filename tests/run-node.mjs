@@ -42,6 +42,8 @@ const advent = JSON.parse(await readFile(new URL('shared/advent.json', root), 'u
 
 const kazinoGolden = JSON.parse(await readFile(new URL('tests/kazino-golden.json', root), 'utf8'));
 const kazinoSql = await readFile(new URL('supabase/games/kazino.sql', root), 'utf8');
+const arkanaGolden = JSON.parse(await readFile(new URL('tests/arkana-golden.json', root), 'utf8'));
+const arkanaSql = await readFile(new URL('supabase/games/arkana.sql', root), 'utf8');
 
 const mIdx = JSON.parse(await readFile(new URL('games/motorist/tracks/index.json', root), 'utf8'));
 const motoristAll = await Promise.all(mIdx.sets.flatMap(s => s.tracks).map(async f => JSON.parse(await readFile(new URL('games/motorist/tracks/' + f, root), 'utf8'))));
@@ -82,6 +84,6 @@ for (const m of (await readFile(new URL('games/herodle/collection.js', root), 'u
 for (const c of kroglaCups.cups || []) if (c.ach) codeAch.push({ game: 'krogla', key: c.ach, file: 'games/krogla/levels/cups.json' });
 
 const t0 = Date.now();
-const { fails } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql });
+const { fails } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql });
 console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 process.exit(fails ? 1 : 0);

@@ -488,6 +488,22 @@ export const hub = {
   /** Nekdo je zadel jackpot (podatke preberi s kazinoJackpot). Vrne odjavo. */
   onKazinoJackpot(cb) { return hub.backend.onKazinoJackpot(cb); },
 
+  /* ------------------------------ arkana (zbirka) ---------------------- */
+  // Iskre ✦, paketki, zbirka in prah Arkane: samo s Supabaseom (supabase/games/arkana.sql), offline 'online_only'.
+
+  /**
+   * RPC arkana_<fn>: 'state' · 'starter' {p_deck} · 'open_pack' {p_set, p_count} · 'reward' {p_kind, p_level} ·
+   * 'exchange' · 'dismantle' {p_items} · 'craft' {p_card} · 'album' {p_user}. Menjava posodobi kovance v glavi.
+   * @throws err.code not_enough_iskre · not_enough_prah · not_enough_coins · exchange_limit · too_fast · daily_limit ·
+   *   not_owned · not_craftable · craft_max · already_started · online_only …
+   */
+  async arkana(fn, args = {}) {
+    if (fn !== 'album') await hub._needProfile();
+    const r = await hub.backend.arkana(fn, args);
+    if (r && typeof r.coins === 'number') hub._setCoins(r.coins);
+    return r;
+  },
+
   /* ------------------------------ naloge ------------------------------ */
 
   _games: null,

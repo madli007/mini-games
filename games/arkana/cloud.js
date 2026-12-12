@@ -24,12 +24,12 @@ export const keys = {
   last: u => `arkana:last:${u}`,
 };
 
-/** En shranjen deck: { id, name, cards: [id], t }. */
+/** En shranjen deck: { id, name, cards: [id], t, own? } — own: »moj deck« iz zbirke (sicer peskovnik). */
 export function checkDeck(d) {
   if (!isObj(d) || typeof d.id !== 'string' || !/^[a-z0-9-]{1,24}$/.test(d.id)) return null;
   const name = typeof d.name === 'string' ? d.name.trim().slice(0, 32) : '';
   const cards = Array.isArray(d.cards) ? d.cards.filter(id => typeof id === 'string' && CARD[id]).slice(0, 60) : [];
-  return { id: d.id, name: name || 'Moj deck', cards, t: num(d.t, 4e12), ...(d.gone ? { gone: true } : {}) };
+  return { id: d.id, name: name || 'Moj deck', cards, t: num(d.t, 4e12), ...(d.own === true ? { own: true } : {}), ...(d.gone ? { gone: true } : {}) };
 }
 export function checkDecks(v) {
   if (!Array.isArray(v)) return undefined;

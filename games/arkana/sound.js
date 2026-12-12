@@ -5,6 +5,8 @@ const FILES = {
   shuffle: './sounds/shuffle.ogg', draw: './sounds/draw.ogg', place: './sounds/place.ogg', set: './sounds/set.ogg', fan: './sounds/fan.ogg',
   attack: './sounds/attack.ogg', hit: './sounds/hit.ogg', destroy: './sounds/destroy.ogg', select: './sounds/select.ogg',
   spell: './sounds/spell.ogg', error: './sounds/error.ogg', win: './sounds/win.ogg',
+  tear: './sounds/tear.ogg', flip: './sounds/flip.ogg', dust: './sounds/dust.ogg', craft: './sounds/craft.ogg', page: './sounds/page.ogg',
+  'reveal-super': './sounds/reveal-super.ogg', 'reveal-ultra': './sounds/reveal-ultra.ogg', 'reveal-duh': './sounds/reveal-duh.ogg',
   trap: '../motorist/sounds/metal.ogg', click: '../kazino/sounds/click.ogg',
 };
 let ctx = null, master = null, muted = !!S.load('arkana:mute', false);
@@ -52,6 +54,15 @@ const SYNTH = {
   error: () => tone(200, 0.15, { type: 'square', gain: 0.1, to: 140 }),
   heal: () => [523, 784].forEach((f, i) => tone(f, 0.18, { type: 'sine', at: i * 0.08, gain: 0.12 })),
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25, { at: i * 0.12 })),
+  tear: () => [0, 1, 2, 3, 4].forEach(i => tone(1400 - i * 180, 0.05, { type: 'sawtooth', gain: 0.04, at: i * 0.03 })),
+  flip: () => tone(700, 0.05, { to: 1100, gain: 0.07 }),
+  dust: () => [1200, 1500, 1800].forEach((f, i) => tone(f, 0.12, { type: 'sine', at: i * 0.04, gain: 0.06 })),
+  craft: () => [523, 659, 784].forEach((f, i) => tone(f, 0.14, { type: 'sine', at: i * 0.07, gain: 0.1 })),
+  page: () => tone(320, 0.06, { gain: 0.06 }),
+  'reveal-redka': () => [880, 1175].forEach((f, i) => tone(f, 0.14, { type: 'sine', at: i * 0.06, gain: 0.09 })),
+  'reveal-super': () => [659, 880, 1175].forEach((f, i) => tone(f, 0.2, { type: 'sine', at: i * 0.08, gain: 0.12 })),
+  'reveal-ultra': () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.3, { at: i * 0.09, gain: 0.12 })),
+  'reveal-duh': () => [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.5, { type: 'sine', at: i * 0.14, gain: 0.1 })),
   lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, 0.3, { at: i * 0.16, type: 'sine' })),
 };
 

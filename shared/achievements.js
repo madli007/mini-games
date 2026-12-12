@@ -320,6 +320,11 @@ export const ACHIEVEMENTS = [
     ['daritev-8', 'Velika daritev', '🐉', 'Prikliči bitje ravni 8 ali več.', 'mojstrstvo'],
     ['vsi-decki', 'Šest poti', '🌈', 'Zmagaj z vsakim od 6 prednastavljenih deckov.', 'zbiranje'],
     ['brez-ran', 'Nedotaknjen', '🛡️', 'Zmagaj z vsaj 4000 vitalnosti.', 'mojstrstvo'],
+    ['prvi-paketek', 'Prvi paketek', '🎴', 'Odpri svoj prvi paketek kart.', 'zbiranje'],
+    ['ultra', 'Ultra redka', '✦', 'Potegni prvo ultra redko karto.', 'zbiranje'],
+    ['duh', 'Duh v kartah', '✧', 'Potegni prvo karto v različici duh.', 'sreca'],
+    ['album-50', 'Pol albuma', '📖', 'Zberi polovico kompleta Zora arkan.', 'zbiranje'],
+    ['album-100', 'Popoln album', '📚', 'Zberi vseh 90 kart kompleta Zora arkan.', 'zbiranje'],
   ]),
 ];
 

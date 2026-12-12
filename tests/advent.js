@@ -13,7 +13,7 @@ import * as SIM from './economy-sim.js';
 const KNOWN_EVENTS = new Set([
   'kolo:section', 'kolo:boss', 'kolo:clean', 'kolo:meters', 'kolo:score',
   'motorist:zlato', 'patrulja:pct', 'patrulja:boss', 'patrulja:kill', 'patrulja:landed', 'patrulja:coop', 'patrulja:race-win', 'patrulja:duel-win', 'patrulja:finale', 'svetisce:trial', 'svetisce:run', 'svetisce:round', 'svetisce:clean', 'svetisce:score', 'svetisce:daily-clean',
-  'reakcija:avg', 'reakcija:duel', 'arkana:win', 'arkana:big',
+  'reakcija:avg', 'reakcija:duel', 'arkana:win', 'arkana:big', 'arkana:pack', 'arkana:dismantle',
   'zaporedje:len', 'zaporedje:steps', 'zaporedje:mp-win',
   'ustavi-uro:rounds', 'ustavi-uro:round', 'ustavi-uro:total', 'ustavi-uro:mp-win',
   'herodle:classic', 'herodle:solved-day', 'herodle:mode', 'herodle:star', 'herodle:stars', 'herodle:perfect-day',

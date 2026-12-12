@@ -64,6 +64,7 @@
  * @property {() => Promise<{coins:number, chips:number, refill:number, exchange:Object}>} kazinoExchange   offline vrže online_only
  * @property {() => Promise<{pool:number, last:Object|null}>} kazinoJackpot   offline vrže online_only
  * @property {() => Promise<Object[]>} kazinoLeaderboard   offline vrže online_only
+ * @property {(fn:string, args?:Object) => Promise<Object>} arkana   RPC arkana_<fn> (zbirka Arkane); offline vrže online_only
  * @property {(cb:() => void) => (() => void)} onKazinoJackpot   offline ne naredi nič
  * @property {(o:{game:string, maxPlayers?:number, settings?:Object, isPublic?:boolean}) => Promise<RoomRow>} createRoom
  * @property {(code:string) => Promise<RoomRow>} joinRoom

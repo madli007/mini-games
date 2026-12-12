@@ -388,7 +388,9 @@
       { "id": "igraj", "tier": "e", "text": "Odigraj dvoboj v Arkani", "event": "play:arkana", "target": 1, "from": "2026-12-12" },
       { "id": "win-2", "tier": "m", "text": "Zmagaj 2 dvoboja v Arkani", "event": "arkana:win", "target": 2, "from": "2026-12-12" },
       { "id": "big", "tier": "m", "text": "V Arkani prikliči bitje ravni 6 ali več", "event": "arkana:big", "target": 1, "from": "2026-12-12" },
-      { "id": "w-win-5", "tier": "w", "text": "Zmagaj 5 dvobojev v Arkani", "event": "arkana:win", "target": 5, "from": "2026-12-14" }
+      { "id": "w-win-5", "tier": "w", "text": "Zmagaj 5 dvobojev v Arkani", "event": "arkana:win", "target": 5, "from": "2026-12-14" },
+      { "id": "paketek", "tier": "e", "text": "Odpri paketek v Arkani", "event": "arkana:pack", "target": 1, "from": "2026-12-13" },
+      { "id": "razstavi-10", "tier": "m", "text": "Razstavi 10 kart v Arkani", "event": "arkana:dismantle", "target": 10, "from": "2026-12-13" }
     ]
   },
   {

@@ -51,6 +51,8 @@
     const gnecaLevels = await Promise.all(gIdx.sets.flatMap(s => s.levels).map(async f => (await fetch('games/gneca/levels/' + f, { cache: 'no-cache' })).json()));
     const kazinoGolden = await (await fetch('tests/kazino-golden.json', { cache: 'no-cache' })).json();
     const kazinoSql = await (await fetch('supabase/games/kazino.sql', { cache: 'no-cache' })).text();
+    const arkanaGolden = await (await fetch('tests/arkana-golden.json', { cache: 'no-cache' })).json();
+    const arkanaSql = await (await fetch('supabase/games/arkana.sql', { cache: 'no-cache' })).text();
     const mIdx = await (await fetch('games/motorist/tracks/index.json', { cache: 'no-cache' })).json();
     const motoristAll = await Promise.all(mIdx.sets.flatMap(s => s.tracks).map(async f => (await fetch('games/motorist/tracks/' + f, { cache: 'no-cache' })).json()));
     const motoristTracks = motoristAll.filter(t => t.set <= 2);
@@ -65,7 +67,7 @@
       line.className = s.startsWith('✔') ? 'ok' : s.startsWith('✘') ? 'bad' : '';
       out.appendChild(line);
     };
-    const { fails } = await runAll(log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, planck, koloSql });
+    const { fails } = await runAll(log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, planck, koloSql });
     document.title = (fails ? '✘ ' : '✔ ') + document.title;
   </script>
 </body>

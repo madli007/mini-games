@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Arkana 3/6 — kampanja: zemljevid, nasprotniki z osebnostjo, šefi, nagrade
 
-> **Stanje:** ⬜ čaka — predpogoj 73
+> **Stanje:** ⬜ čaka — predpogoj 73 ✅ (lahko se požene)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/74-arkana-kampanja.md in ga v celoti izvedi.«**

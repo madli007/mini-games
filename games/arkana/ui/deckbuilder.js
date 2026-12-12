@@ -1,6 +1,6 @@
 /* =====================================================================
-   ARKANA — peskovnik za decke (vse karte so na voljo)
-   openDeckbuilder(root, { deck, onSave(deck), onBack, ui })
+   ARKANA — urejanje decka: peskovnik (vse karte) ali »moj deck« iz zbirke (owned: karta → število izvodov)
+   openDeckbuilder(root, { deck, onSave(deck), onBack, ui, owned })
    deck: { id, name, cards: [id] }
    ===================================================================== */
 import { ALL_CARDS, CARD } from '../cards/index.js';
@@ -11,6 +11,7 @@ import { PRESETS } from '../decks/presets.js';
 import { encodeDeck, decodeDeck } from '../cloud.js';
 import { ELEMENTS } from '../engine/vocab.js';
 import * as SND from '../sound.js';
+import { missingFor } from '../cards/packs.js';
 
 const R = DEFAULT_RULES;
 const ORDER = { bitje: 0, urok: 1, zanka: 2 };
@@ -40,12 +41,20 @@ export function deckWarnings(cards) {
 
 export function maxCopies(id) { return CARD[id]?.keywords?.includes('edinstvena') ? 1 : R.copies; }
 
-export function openDeckbuilder(root, { deck, onSave, onBack, ui }) {
-  const st = { name: deck.name || 'Moj deck', cards: deck.cards.slice(), f: { q: '', type: '', el: '', lv: '', rar: '' }, dirty: false };
+/** Opozorila za deck iz zbirke: kaj manjka (karta razstavljena, prodana …). */
+export function ownWarnings(cards, owned) {
+  return missingFor(cards, owned).map(m => `Manjka ${CARD[m.id]?.name || m.id}: v decku ${m.need}, v zbirki ${m.have}.`);
+}
+
+export function openDeckbuilder(root, { deck, onSave, onBack, ui, owned = null }) {
+  const own = !!owned;
+  const have = id => (owned ? owned[id] || 0 : Infinity);
+  const st = { name: deck.name || 'Moj deck', cards: deck.cards.slice(), f: { q: '', type: '', el: '', lv: '', rar: '', own: own ? 'have' : '' }, dirty: false };
   root.innerHTML = `<section class="ak-screen">
     <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
       <button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← Decki</button>
       <input class="mg-input" data-name maxlength="32" value="${esc(st.name)}" aria-label="Ime decka" style="flex:1;min-width:140px;max-width:300px">
+      <span class="mg-small ${own ? 'ak-ok' : 'mg-muted'}">${own ? '📗 Moj deck — samo karte iz zbirke' : '🧪 Peskovnik — vse karte, samo za trening'}</span>
     </div>
     <div class="ak-db">
       <div class="mg-stack" style="gap:10px">
@@ -55,6 +64,7 @@ export function openDeckbuilder(root, { deck, onSave, onBack, ui }) {
           <select class="mg-select" data-f="el" aria-label="Element"><option value="">Vsi elementi</option>${ELEMENTS.map(e => `<option>${e}</option>`).join('')}</select>
           <select class="mg-select" data-f="lv" aria-label="Raven"><option value="">Vse ravni</option><option value="1-2">Raven 1–2</option><option value="3-4">Raven 3–4</option><option value="5-6">Raven 5–6</option><option value="7-10">Raven 7+</option></select>
           <select class="mg-select" data-f="rar" aria-label="Redkost"><option value="">Vse redkosti</option>${Object.entries(RARITY_NAME).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+          ${own ? '<select class="mg-select" data-f="own" aria-label="Lastništvo"><option value="have">Samo moje karte</option><option value="">Vse karte</option></select>' : ''}
         </div>
         <p class="mg-small mg-muted" style="margin:0">Tapni karto za podrobnosti in dodajanje. Dolg pritisk ali desni klik doda karto takoj.</p>
         <div class="ak-grid" data-grid></div>
@@ -80,6 +90,7 @@ export function openDeckbuilder(root, { deck, onSave, onBack, ui }) {
   const count = id => st.cards.filter(x => x === id).length;
   const add = id => {
     if (count(id) >= maxCopies(id)) { SND.play('error'); ui.toast(`Največ ${maxCopies(id)}× ${CARD[id].name}.`); return; }
+    if (count(id) >= have(id)) { SND.play('error'); ui.toast(have(id) ? `V zbirki imaš le ${have(id)}× ${CARD[id].name}.` : `${CARD[id].name} še nimaš — poišči jo v paketkih ali jo izdelaj v albumu.`); return; }
     if (st.cards.length >= R.deckMax) { SND.play('error'); ui.toast(`Deck ima lahko največ ${R.deckMax} kart.`); return; }
     st.cards.push(id); st.dirty = true; SND.play('place', { gain: 0.6 }); renderDeck(); renderGrid();
   };
@@ -95,6 +106,7 @@ export function openDeckbuilder(root, { deck, onSave, onBack, ui }) {
       if (f.type && c.type !== f.type) return false;
       if (f.el && c.element !== f.el) return false;
       if (f.rar && c.rarity !== f.rar) return false;
+      if (f.own === 'have' && !have(c.id)) return false;
       if (f.lv) { const [a, b] = f.lv.split('-').map(Number); if (c.type !== 'bitje' || c.level < a || c.level > b) return false; }
       if (q) {
         const txt = `${c.name} ${c.flavor || ''} ${typeLine(c)}`.toLowerCase();
@@ -108,7 +120,8 @@ export function openDeckbuilder(root, { deck, onSave, onBack, ui }) {
     const list = filtered();
     $('[data-grid]').innerHTML = list.length ? list.map(c => {
       const n = count(c.id);
-      return `<div class="ak-cell" data-id="${c.id}">${n ? `<span class="ak-count">${n}</span>` : ''}${cardHTML(c, { size: 'm' })}</div>`;
+      const h = have(c.id);
+      return `<div class="ak-cell" data-id="${c.id}">${n ? `<span class="ak-count">${n}</span>` : ''}${cardHTML(c, { size: 'm', cls: own && !h ? 'ak-unowned' : '' })}${own ? `<span class="ak-own ${h ? '' : 'zero'}">imaš ${Math.min(h, 99)}</span>` : ''}</div>`;
     }).join('') : '<p class="mg-muted">Nobena karta ne ustreza filtrom.</p>';
   }
 
@@ -122,7 +135,7 @@ export function openDeckbuilder(root, { deck, onSave, onBack, ui }) {
     const curve = [1, 2, 3, 4, 5, 6, 7, 8].map(l => defs.filter(d => d.type === 'bitje' && (l === 8 ? d.level >= 8 : d.level === l)).length);
     const mx = Math.max(1, ...curve);
     $('[data-curve]').innerHTML = curve.map((c, i) => `<div style="height:${(c / mx) * 100}%"><b>${c || ''}</b><span>${i === 7 ? '8+' : i + 1}</span></div>`).join('');
-    const w = deckWarnings(st.cards);
+    const w = [...(own ? ownWarnings(st.cards, owned) : []), ...deckWarnings(st.cards)];
     $('[data-warn]').innerHTML = w.length ? w.map(x => `<p class="ak-warn">⚠ ${esc(x)}</p>`).join('') : '<p class="ak-ok">✓ Deck je pripravljen za dvoboj.</p>';
     const groups = {};
     for (const id of st.cards) groups[id] = (groups[id] || 0) + 1;
@@ -140,7 +153,7 @@ export function openDeckbuilder(root, { deck, onSave, onBack, ui }) {
       html: `<div class="ak-preview">${cardHTML(c, { size: 'l' })}<div class="ak-preview__side">
         <p class="mg-small mg-muted" style="margin:0">${esc(typeLine(c))} · ${RARITY_NAME[c.rarity]}${c.level ? ` · raven ${c.level}` : ''}</p>
         ${keywordHelp(c).map(k => `<p class="ak-kwhelp"><b>${esc(k.name)}</b> — ${esc(k.help)}</p>`).join('')}
-        <p>V decku: <b>${count(id)}</b> / ${maxCopies(id)}</p></div></div>`,
+        <p>V decku: <b>${count(id)}</b> / ${maxCopies(id)}${own ? ` · v zbirki: <b>${have(id)}</b>` : ''}</p></div></div>`,
       actions: [{ label: '+ Dodaj', value: 'add', kind: 'green' }, ...(count(id) ? [{ label: '− Odstrani', value: 'rm', kind: 'danger' }] : []), { label: 'Zapri', value: null }],
     });
     if (v === 'add') add(id);
@@ -167,7 +180,9 @@ export function openDeckbuilder(root, { deck, onSave, onBack, ui }) {
     const name = st.name.trim() || 'Moj deck';
     onSave({ ...deck, name, cards: st.cards.slice() });
     st.dirty = false;
-    ui.toast(checkDeck(st.cards).ok ? 'Deck shranjen.' : 'Deck shranjen (še ni veljaven za dvoboj).', { icon: '💾' });
+    const miss = own ? missingFor(st.cards, owned) : [];
+    if (miss.length) ui.modal({ title: 'Deck shranjen — manjkajo karte', html: `<p>Ta deck uporablja karte, ki jih v zbirki nimaš (dovolj). Dokler jih ne dobiš, ga lahko igraš le v treningu kot peskovnik.</p>${ownWarnings(st.cards, owned).map(x => `<p class="ak-warn">⚠ ${esc(x)}</p>`).join('')}` });
+    else ui.toast(checkDeck(st.cards).ok ? 'Deck shranjen.' : 'Deck shranjen (še ni veljaven za dvoboj).', { icon: '💾' });
   };
   $('[data-copy]').onclick = async () => {
     const v = await ui.modal({ title: 'Kopiraj predlogo', html: '<p>Trenutne karte zamenja izbrani prednastavljeni deck.</p>', actions: [...PRESETS.map(p => ({ label: `${p.icon} ${p.name}`, value: p.id })), { label: 'Prekliči', value: null }] });

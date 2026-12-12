@@ -100,6 +100,7 @@
 .ak-menu .mg-btn { min-height: 64px; flex-direction: column; gap: 4px; }
 .ak-menu .mg-btn small { font-size: 12px; opacity: .75; font-weight: 500; text-transform: none; letter-spacing: 0; }
 .ak-soon { opacity: .45; pointer-events: none; }
+.ak-dim { opacity: .55; }
 .ak-stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--mg-s2); }
 .ak-stat { background: var(--mg-panel-2); border-radius: var(--mg-r1); padding: 8px 10px; }
 .ak-stat b { display: block; font-size: 20px; }
@@ -266,3 +267,173 @@ details.ak-logbox summary { cursor: pointer; color: var(--mg-dim); font-size: 13
 @media (max-width: 520px) { .ak-row .ak-slot { max-width: 104px; } .ak-row--sp .ak-slot { max-width: 44px; } }
 .ak-cardtable { min-width: 760px; }
 .ak-cardtable td:last-child { min-width: 260px; }
+
+/* ================================================================ redkosti in različice (prompt 73)
+   navadna: osnovni okvir · redka: ime v srebrni foliji · super: holo ilustracija · ultra: zlato ime + holo
+   ultimativna: reliefni okvir s svetlobo po robovih · duh: bel, prosojen hologram cele karte.
+   Nagib: --rx/--ry (stopinje) in --mx/--my (0–100 %) nastavlja ui/tilt.js; brez njega rahlo samodejno nihanje.
+   ================================================================ */
+.ak-card { --mx: 50%; --my: 50%; --rx: 0deg; --ry: 0deg; }
+.ak-holo { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; display: none; }
+.ak-r-redka .ak-name, .ak-r-ultra .ak-name {
+  background: linear-gradient(100deg, #c9d1db 0%, #ffffff 22%, #8f9aab 45%, #f2f5fa 62%, #aab3c2 100%);
+  background-size: 220% 100%; background-position: var(--mx) 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: none; filter: drop-shadow(0 .06em .04em rgba(0, 0, 0, .6));
+}
+.ak-r-ultra .ak-name { background-image: linear-gradient(100deg, #b8860b 0%, #fff3b0 25%, #d4a017 48%, #fff8d6 64%, #a8740a 100%); }
+/* holo ilustracija (super, ultra) */
+.ak-r-super .ak-art, .ak-r-ultra .ak-art { position: relative; }
+.ak-r-super .ak-art::after, .ak-r-ultra .ak-art::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: .55;
+  background:
+    repeating-linear-gradient(115deg, #ff5a8a 0 6%, #ffd84a 12%, #5affc8 18%, #5ab0ff 24%, #c45aff 30%, #ff5a8a 36%),
+    radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, .9), transparent 45%);
+  background-size: 300% 300%, 100% 100%; background-position: var(--mx) var(--my), 0 0;
+  -webkit-mask-image: repeating-radial-gradient(circle at 30% 30%, #000 0 .35em, rgba(0, 0, 0, .35) .5em .8em);
+  mask-image: repeating-radial-gradient(circle at 30% 30%, #000 0 .35em, rgba(0, 0, 0, .35) .5em .8em);
+}
+.ak-r-ultra .ak-art::after { opacity: .7; }
+.ak-r-super .ak-frame { box-shadow: inset 0 0 0 .14em rgba(0, 0, 0, .35), inset 0 0 0 .32em rgba(180, 220, 255, .45); }
+.ak-r-ultra .ak-frame { box-shadow: inset 0 0 0 .14em rgba(0, 0, 0, .35), inset 0 0 0 .32em rgba(255, 210, 80, .75); }
+/* ultimativna: relief (bevel) + svetloba, ki teče po robovih */
+.ak-f-ultimativna .ak-frame {
+  box-shadow: inset .22em .22em .18em rgba(255, 255, 255, .55), inset -.22em -.22em .22em rgba(0, 0, 0, .55),
+              inset 0 0 0 .5em rgba(255, 255, 255, .12), 0 0 0 .1em rgba(255, 240, 200, .6);
+}
+.ak-f-ultimativna .ak-holo {
+  display: block; padding: .28em; mix-blend-mode: overlay;
+  background: conic-gradient(from calc(var(--mx) * 3.6deg), transparent 0 70%, #fff 80%, transparent 90%), linear-gradient(135deg, #fff8, #0000 40%, #fff6 60%, #0000);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* duh: bel prosojen hologram cele karte (najredkejša) */
+.ak-f-duh .ak-frame { filter: grayscale(1) brightness(1.55) contrast(.9); background: linear-gradient(160deg, #f4f8ff, #b9c6dc 70%); }
+.ak-f-duh { filter: drop-shadow(0 0 .5em rgba(200, 230, 255, .85)); }
+.ak-f-duh .ak-frame > :not(.ak-holo) { opacity: .82; }
+.ak-f-duh .ak-holo {
+  display: block; mix-blend-mode: screen; opacity: .85;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .22) 0 .12em, transparent .12em .36em),
+    repeating-linear-gradient(115deg, #b0f0ff55 0 8%, #ffffff00 14%, #e0b0ff55 22%, #ffffff00 30%),
+    radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, .8), transparent 50%);
+  background-size: 100% 100%, 300% 300%, 100% 100%; background-position: 0 0, var(--mx) var(--my), 0 0;
+}
+.ak-fin { font-style: normal; margin-right: .2em; color: #fff; text-shadow: 0 0 .35em #9fe6ff; }
+.ak-f-ultimativna .ak-fin { text-shadow: 0 0 .35em #ffd36b; }
+/* majhne karte: rob pove redkost */
+.ak-card--s.ak-r-redka .ak-frame { box-shadow: inset 0 0 0 .14em rgba(0, 0, 0, .35), inset 0 0 0 .3em #c9d1db; }
+.ak-card--s.ak-r-super .ak-frame { box-shadow: inset 0 0 0 .14em rgba(0, 0, 0, .35), inset 0 0 0 .3em #8fd0ff; }
+.ak-card--s.ak-r-ultra .ak-frame { box-shadow: inset 0 0 0 .14em rgba(0, 0, 0, .35), inset 0 0 0 .3em #ffd23f; }
+/* polje med dvobojem: učinek zmanjšan (zmogljivost) */
+.ak-slot .ak-art::after, .ak-hand .ak-art::after { opacity: .25; -webkit-mask-image: none; mask-image: none; }
+/* nagib */
+.ak-tilt { perspective: 700px; display: inline-block; }
+.ak-tilt > .ak-card { transform: rotateX(var(--ry)) rotateY(var(--rx)); transition: transform .08s linear; will-change: transform; }
+/* izklop (nastavitev »Holo učinki«) */
+.ak-noholo .ak-art::after, .ak-noholo .ak-holo { display: none !important; }
+.ak-noholo .ak-tilt > .ak-card { transform: none; }
+/* manjkajoča karta v albumu: temna silhueta z imenom */
+.ak-missing .ak-frame { filter: grayscale(1) brightness(.32); }
+.ak-missing .ak-art svg, .ak-missing .ak-text, .ak-missing .ak-stats, .ak-missing .ak-holo, .ak-missing .ak-art::after { visibility: hidden; }
+.ak-missing .ak-name { color: #fff !important; background: none !important; -webkit-background-clip: border-box; background-clip: border-box; }
+.ak-unowned { opacity: .38; filter: grayscale(.8); }
+
+/* ---------------------------------------------------------------- denarnica, trgovina paketkov */
+.ak-wallet { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ak-wallet > span { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: var(--mg-panel-2); font: 700 14px var(--mg-font); }
+.ak-iskre { color: #ffd36b; } .ak-prah { color: #b9e6ff; }
+.ak-shop { display: grid; grid-template-columns: minmax(180px, 260px) 1fr; gap: 16px; align-items: center; }
+.ak-shop__side { display: flex; flex-direction: column; gap: 8px; }
+.ak-pity { font-size: 13px; color: var(--mg-dim); margin: 0; }
+.ak-pity b { color: #ffd36b; }
+@media (max-width: 600px) { .ak-shop { grid-template-columns: 1fr; justify-items: center; } .ak-shop__side { width: 100%; } }
+.ak-odds { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ak-odds th, .ak-odds td { padding: 4px 6px; border-bottom: 1px solid rgba(255, 255, 255, .1); text-align: center; }
+.ak-odds th:first-child, .ak-odds td:first-child { text-align: left; }
+
+/* ovitek paketka (lasten dizajn, barve kompleta) */
+.ak-pack {
+  --gl: #b28cff; position: relative; width: 190px; aspect-ratio: 5 / 8; border-radius: 14px; overflow: hidden; flex: none;
+  background:
+    radial-gradient(circle at 50% 42%, #ffd36b33, transparent 46%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .05) 0 6px, transparent 6px 14px),
+    linear-gradient(170deg, #5a3fa0, #1a1030 70%);
+  box-shadow: 0 0 0 3px #e8d8ff55, 0 10px 24px rgba(0, 0, 0, .5), 0 0 28px var(--gl);
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+}
+.ak-pack svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ak-pack__title { position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; font: 800 20px var(--mg-font); color: #ffe9b0; letter-spacing: .06em; text-shadow: 0 2px 0 #0008; }
+.ak-pack__sub { position: absolute; left: 0; right: 0; bottom: 8%; text-align: center; font: 600 11px var(--mg-font); color: #e8d8ffaa; letter-spacing: .2em; text-transform: uppercase; }
+.ak-pack__top { position: absolute; left: 0; right: 0; top: 0; height: 13%; background: linear-gradient(#0003, #0000), repeating-linear-gradient(90deg, #e8d8ff22 0 4px, transparent 4px 9px); border-bottom: 2px dashed #e8d8ff66; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1), opacity .45s; }
+.ak-pack__tear { position: absolute; top: 13%; left: 0; height: 3px; width: 0; background: #fff; box-shadow: 0 0 10px #fff; }
+.ak-pack.is-torn .ak-pack__top { transform: translate(40%, -140%) rotate(24deg); opacity: 0; }
+.ak-pack.is-gone { transition: transform .4s ease, opacity .4s ease; transform: translateY(40px) scale(.9); opacity: 0; }
+.ak-pack.glow-redka { --gl: #dfe6ee; } .ak-pack.glow-super { --gl: #6fd0ff; } .ak-pack.glow-ultra { --gl: #ffd23f; } .ak-pack.glow-duh { --gl: #ffffff; }
+.ak-pack.is-hint { animation: ak-glow 1.4s ease-in-out infinite alternate; }
+@keyframes ak-glow { to { box-shadow: 0 0 0 3px #e8d8ff88, 0 10px 24px rgba(0, 0, 0, .5), 0 0 48px 8px var(--gl); } }
+.ak-pack--mini { width: 54px; border-radius: 6px; box-shadow: 0 0 0 2px #e8d8ff55; cursor: default; }
+.ak-pack--mini .ak-pack__title, .ak-pack--mini .ak-pack__sub { display: none; }
+
+/* ---------------------------------------------------------------- obred odpiranja */
+.ak-ritual { position: fixed; inset: 0; z-index: 60; background: radial-gradient(circle at 50% 40%, #2c1d52, #0c0718 75%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px; overflow: auto; }
+.ak-ritual__bar { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #e8d8ff; font: 600 14px var(--mg-font); }
+.ak-ritual__hint { color: #e8d8ffcc; font: 600 15px var(--mg-font); text-align: center; min-height: 20px; margin: 0; }
+.ak-fan { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 720px; perspective: 900px; }
+.ak-flip { position: relative; width: 104px; aspect-ratio: 5 / 7; cursor: pointer; touch-action: manipulation; animation: ak-deal .45s ease both; animation-delay: calc(var(--i) * 60ms); }
+/* obrat brez preserve-3d (ta se ob filtrih in v nekaterih brskalnikih sploščí): do 90°, zamenjava strani, nazaj */
+.ak-flip > .ak-card { position: absolute; inset: 0; --w: 104px; }
+.ak-flip > .ak-face { visibility: hidden; }
+.ak-flip.is-open { animation: ak-flipit .5s ease-in-out both; cursor: default; }
+.ak-flip.is-open > .ak-face { visibility: visible; transition: visibility 0s .25s; }
+.ak-flip.is-open > .ak-back { visibility: hidden; transition: visibility 0s .25s; }
+@keyframes ak-flipit { 0% { transform: perspective(700px) rotateY(0); } 50% { transform: perspective(700px) rotateY(90deg) scale(1.06); } 100% { transform: perspective(700px) rotateY(0); } }
+.ak-flip.is-tense { animation: ak-tense .5s ease-in-out infinite; }
+.ak-flip.is-tense > .ak-back { box-shadow: 0 0 22px 6px var(--gl, #fff); border-radius: .7em; }
+.ak-flip .ak-badge { position: absolute; z-index: 3; left: 50%; bottom: -10px; transform: translateX(-50%); background: #ffd23f; color: #000; font: 800 11px var(--mg-font); padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+.ak-flip .ak-badge.fin { background: #b9e6ff; }
+.ak-flip:not(.is-open) > .ak-badge { visibility: hidden; }
+.ak-flip.is-open > .ak-badge { transition: visibility 0s .25s; }
+@keyframes ak-deal { from { transform: translateY(-120px) rotate(-8deg) scale(.6); opacity: 0; } }
+@keyframes ak-tense { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-2px) rotate(-1.5deg); } 75% { transform: translateX(2px) rotate(1.5deg); } }
+.ak-flip.r-redka.is-open { filter: drop-shadow(0 0 8px #e6edf5); }
+.ak-flip.r-super.is-open { filter: drop-shadow(0 0 12px #6fd0ff); }
+.ak-flip.r-ultra.is-open { filter: drop-shadow(0 0 16px #ffd23f); }
+.ak-flip.f-duh.is-open { filter: drop-shadow(0 0 18px #ffffff); }
+.ak-spark { position: fixed; z-index: 62; width: 7px; height: 7px; border-radius: 50%; pointer-events: none; background: var(--c, #fff); box-shadow: 0 0 8px var(--c, #fff); animation: ak-spark .9s ease-out forwards; }
+@keyframes ak-spark { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+.ak-moment { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(circle, rgba(0, 0, 0, .3), rgba(0, 0, 0, .9)); animation: ak-fadein .35s ease both; cursor: pointer; }
+.ak-moment::before { content: ''; position: absolute; width: 160vmax; height: 160vmax; background: repeating-conic-gradient(from 0deg, var(--gl, #ffd23f) 0 4deg, transparent 4deg 18deg); opacity: .22; animation: ak-rays 14s linear infinite; pointer-events: none; }
+.ak-moment h2 { position: relative; margin: 0; font: 800 26px var(--mg-font); color: #fff; text-shadow: 0 0 18px var(--gl, #ffd23f); text-align: center; }
+.ak-moment .ak-tilt { position: relative; }
+.ak-moment .ak-card { --w: min(270px, 70vw); }
+@keyframes ak-rays { to { transform: rotate(360deg); } }
+@keyframes ak-fadein { from { opacity: 0; } }
+.ak-sum { width: min(860px, 100%); }
+.ak-sum .ak-grid { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); }
+.ak-sum .ak-grid .ak-card { --w: 96px; }
+.ak-tag { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); z-index: 2; background: #ffd23f; color: #000; font: 800 10px var(--mg-font); padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+.ak-tag.fin { background: #b9e6ff; }
+@media (prefers-reduced-motion: reduce) {
+  .ak-flip, .ak-flip.is-tense, .ak-pack.is-hint, .ak-moment::before { animation: none !important; }
+  .ak-flip { transition: opacity .3s; }
+  .ak-flip.is-open { transform: none; }
+  .ak-flip.is-open > .ak-back { opacity: 0; }
+  .ak-flip > .ak-face { transform: none; opacity: 0; transition: opacity .3s; }
+  .ak-flip.is-open > .ak-face { opacity: 1; }
+  .ak-spark { display: none; }
+  .ak-tilt > .ak-card { transform: none !important; }
+}
+
+/* ---------------------------------------------------------------- album */
+.ak-prog { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.ak-pbar { height: 8px; border-radius: 4px; background: var(--mg-panel-2); overflow: hidden; margin-top: 4px; }
+.ak-pbar i { display: block; height: 100%; background: linear-gradient(90deg, #7b4fd6, #ffd36b); }
+.ak-no { display: block; text-align: center; font: 600 11px var(--mg-font); color: var(--mg-dim); margin-top: 4px; }
+.ak-vars { display: flex; flex-direction: column; gap: 4px; }
+.ak-vars > div { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px; background: var(--mg-panel-2); font-size: 14px; }
+.ak-own { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); white-space: nowrap; z-index: 2; background: rgba(0, 0, 0, .75); color: #fff; border-radius: 8px; padding: 1px 6px; font: 800 11px var(--mg-font); }
+.ak-own.zero { color: var(--mg-orange); }
+
+/* iskre v glavi igre */
+.ak-iskre-chip { display: inline-flex; align-items: center; flex: none; padding: 6px 10px; border-radius: 12px; border: 2px solid #4a3d8a; background: linear-gradient(#1d1640, #120d2a); color: #ffe27a; font: 700 16px var(--mg-font); font-variant-numeric: tabular-nums; white-space: nowrap; }

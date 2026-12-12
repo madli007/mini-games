@@ -3164,3 +3164,54 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Zvok (pane brez zvočnega izhoda).
 - Izvoz dnevnika v odložišče (v brskalniku aplikacije dovoljenje za odložišče ni preverjeno; rezerva je okno z besedilom).
 - `prefers-reduced-motion` (CSS in skrajšane animacije napisani, ne preizkušeni z nastavitvijo sistema).
+
+# Arkana — zbirka, paketki, album, prah, 2. del (prompt 73, 12. 12. 2026)
+
+## Načrt
+- [x] `supabase/games/arkana.sql`: denarnica isker, zbirka, neodprti paketki, dnevnika, katalog kart in konfiguracija;
+      RLS povsod, pisanje samo prek `private.*` (security definer) z `public` ovojnicami; migracije prek MCP, advisors
+- [x] En vir resnice `games/arkana/cards/packs.js` (paketki, gospodarstvo, prah, začetni decki) → `tools/arkana-sql.mjs`
+- [x] Žreb v Postgresu (`private.arkana_roll`, mulberry32) = JS `rollPack`; golden 198 primerov, md5 se ujema
+- [x] Simulacija gospodarstva `tests/arkana-econ-sim.js` (cilji v testu), rezultati v `games/arkana/README.md`
+- [x] Trgovina, obred odpiranja (trganje, pahljača, obrat, napetost, trenutek za ultra/duh, Odpri vse, Preskoči), povzetek
+- [x] Redkosti in različice s CSS holo, nagib (miška, žiroskop, zibanje), nastavitev »Holo učinki«, reduced-motion
+- [x] Album (silhuete, napredek, filtri, izdelaj/razstavi, album prijatelja), prah, začetni paket
+- [x] Decki iz zbirke in peskovnik, opozorila za manjkajoče karte, nagrada isker za zmago v treningu
+- [x] Hub: 5 dosežkov, 2 nalogi (`arkana:pack`, `arkana:dismantle`), offline `online_only`, dokumentacija izjeme
+- [x] Testi `tests/arkana-zbirka.js` (9), zvoki Kenney, CREDITS
+
+## Dnevnik
+- **Gospodarstvo.** Prvi poskus (po predlogu prompta) je dal 90 % albuma v ~12 dneh, ker ima vsak paketek 7 navadnih.
+  Dohodek znižan na 140 ✦/dan (30 dnevna, 5×12 trening, 50 menjava), izdelava 50/200 ◇; verjetnosti ostanejo po predlogu.
+  Rezultat (300 igralcev): 1,49 paketka/dan, 90 % 16. dan, 100 % 64. dan (90. percentil 104.), ultra 25 % paketkov z
+  varovalko. Cilj za 90 % je zato 10–30 dni (README).
+- **Golden.** md5 198 izidov JS = SQL na prvi poskus (prav tako md5 konfiguracije v bazi). Karte so v SQL le kot povzetek
+  (`cardData`) — cel JSON (37 KB) je bil za prenos v migracijo prevelik in ga strežnik ne potrebuje.
+- **SQL napaka.** `column reference "pity" is ambiguous` v `arkana_open_pack` → spremenljivka `v_pity` (migracija
+  `arkana_open_pack_fix`).
+- **Goljufanje iz konzole** (DO blok kot igralec, vse povrnjeno): insert/update v tabele in klic `private.arkana_add` →
+  permission denied; dvojni začetni paket `already_started`; izdelava super/ultra `not_craftable`; razstavljanje tuje,
+  preveč ali negativnih kart `not_owned`/`bad_items`; 3 paketki `bad_count`; brez isker `not_enough_iskre`; nagrada za
+  trening dvakrat zapored `too_fast`, napačna raven `bad_level`; 4. menjava `exchange_limit`; 6 hitrih klicev `too_fast`;
+  tuja denarnica in dnevnik nevidna; varovalka pri 9 → ultra in števec 0.
+- **Advisors.** Security: le obstoječe opozorilo »anonymous access« (projekt uporablja anonimno prijavo), performance:
+  nov neuporabljen indeks `arkana_ledger_user_time`. Ni popravkov.
+- **Brskalnik.** Obrat kart s `preserve-3d` + `backface-visibility` se je v brskalniku aplikacije sploščil (filter
+  `drop-shadow` na obrnjeni karti) → po obratu se je videl hrbet ali nič. Zdaj obrat brez 3D sklada: vrtenje do 90°,
+  zamenjava strani z `visibility` na polovici. `.ak-bar` je že uporabljala plošča dvoboja → napredek albuma `.ak-pbar`.
+  Denarnica v junaku menija se je prekrivala s kartami → iskre v glavi igre (`.ak-iskre-chip`).
+- **Preverjanja.** `node tests/run-node.mjs` 521/521, `tests.html` 521/521, simulacija uspešna. Na Supabaseu z novim
+  testnim profilom (`?igralec=2`, »Tester Arkana«): začetni paket (Straža svita), odpiranje 1 (trganje z vlečenjem,
+  posamičen obrat) in 5 (Odpri vse, Preskoči), osvežitev sredi odpiranja (karte ostanejo, »Zadnji paketek« pokaže vseh 5),
+  varovalka (števec prek MCP na 9 → »naslednji paketek ima zagotovo ultro«, ultra s celozaslonskim trenutkom), menjava
+  kovancev, razstavi 1 iz albuma (+5 ◇), album prijatelja, deck iz zbirke (le karte, ki jih imam, »imaš N«, karte, ki jih
+  nimam, se ne dodajo), trening z deckom iz zbirke; `?offline=1` (»Zbirka deluje samo s povezavo«, trening dela);
+  375×812 in namizje; konzola igre in dashboarda brez napak.
+
+## Ni bilo preverjeno
+- Izdelava karte v UI (premalo prahu na testnem profilu; strežnik preverjen v DO bloku) in »Razstavi odvečne« z dejanskimi
+  odvečnimi kartami (testni profil jih ni imel).
+- Nagrada isker po zmagi v treningu v UI (dvoboj ni bil odigran do zmage; RPC preverjen v DO bloku).
+- Karta duh v obredu (redka; videz preverjen le v CSS), žiroskop in nagib na pravem telefonu (le miška/zibanje).
+- Zvoki obreda (pane brez zvočnega izhoda), `prefers-reduced-motion` z nastavitvijo sistema.
+- Dosežka `album-50`/`album-100` na strežniku (pogoj v kodi; testni profil ima 56 %, `album-50` bi se moral odkleniti).

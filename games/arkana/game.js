@@ -2,6 +2,7 @@
    ARKANA — ovojnica igre: meni, trening, decki, statistika, pravila, rezultati.
    Pravila in motor: engine/game.js · bot: bot/bot.js · zaslon dvoboja: ui/board.js
    Napredek online (cloud.js → game_saves), lokalno le nastavitve in tekoči dvoboj.
+   Zbirka (iskre, paketki, album, prah) samo online: collection.js + supabase/games/arkana.sql.
    ===================================================================== */
 import { hub, ui } from '../../shared/hub.js';
 import * as S from '../../shared/storage.js';
@@ -17,6 +18,11 @@ import { openDeckbuilder, deckWarnings } from './ui/deckbuilder.js';
 import { tutorialState, tutorialSteps, tutorialBot } from './ui/tutorial.js';
 import { keys, startCloud, MAX_DECKS, STAT_KEYS, encodeDeck } from './cloud.js';
 import * as SND from './sound.js';
+import { col, applyState, loadCollection, owned, progress, errText } from './collection.js';
+import { shopScreen } from './ui/packs.js';
+import { albumScreen } from './ui/album.js';
+import { tiltHTML, tiltAll } from './ui/tilt.js';
+import { missingFor, STARTERS } from './cards/packs.js';
 
 const GAME = 'arkana';
 const ACH = gameAch(GAME);
@@ -38,7 +44,7 @@ const loadDecks = () => (S.load(K().decks, []) || []).filter(d => d && !d.gone);
 const allDeckRows = () => S.load(K().decks, []) || [];
 function saveDeck(d) {
   const rows = allDeckRows().filter(x => x.id !== d.id);
-  rows.push({ id: d.id, name: d.name, cards: d.cards, t: Date.now() });
+  rows.push({ id: d.id, name: d.name, cards: d.cards, t: Date.now(), ...(d.own ? { own: true } : {}) });
   S.save(K().decks, rows);
 }
 function deleteDeck(id) {
@@ -47,20 +53,33 @@ function deleteDeck(id) {
   S.save(K().decks, rows);
 }
 const stats = () => ({ ...Object.fromEntries(STAT_KEYS.map(k => [k, 0])), ...(S.load(K().stats, {}) || {}) });
-const settings = () => ({ fast: false, level: 'vesc', mine: 'kresni-ogenj', opp: 'random', first: 'random', ...(S.load('arkana:settings', {}) || {}) });
+const settings = () => ({ fast: false, level: 'vesc', mine: 'kresni-ogenj', opp: 'random', first: 'random', holo: true, ...(S.load('arkana:settings', {}) || {}) });
 const saveSettings = o => S.save('arkana:settings', { ...settings(), ...o });
+const applyHolo = () => document.body.classList.toggle('ak-noholo', !settings().holo);
+/** Manjkajoče karte »mojega decka« glede na zbirko ([] = popoln; offline neznano → null). */
+const deckMissing = d => (d.own && col.online ? missingFor(d.cards, owned()) : d.own ? null : []);
 
 /** Deck po ključu: 'p:<preset>' ali 'd:<id>'. */
 function deckByKey(key) {
   if (!key) return null;
-  if (key.startsWith('d:')) { const d = loadDecks().find(x => x.id === key.slice(2)); return d && { key, name: d.name, cards: d.cards, icon: '📘', preset: null }; }
+  if (key.startsWith('d:')) { const d = loadDecks().find(x => x.id === key.slice(2)); return d && { key, name: d.name, cards: d.cards, icon: d.own ? '📗' : '🧪', own: !!d.own, preset: null }; }
   const p = presetById(key.replace(/^p:/, ''));
   return p && { key: 'p:' + p.id, name: p.name, cards: p.list, icon: p.icon, preset: p.id, element: p.element };
 }
 
 /* ------------------------------------------------------------ zasloni */
+/** Iskre ✦ v glavi igre (samo online). */
+function headerIskre() {
+  const head = document.querySelector('.mg-header');
+  if (!head) return;
+  let el = head.querySelector('.ak-iskre-chip');
+  if (!col.online) { el?.remove(); return; }
+  if (!el) { el = document.createElement('span'); el.className = 'ak-iskre-chip'; el.title = 'Iskre ✦ — za paketke v Arkani'; head.querySelector('.mg-coin-chip')?.before(el); }
+  el.textContent = `✦ ${col.st.iskre | 0}`;
+}
 function show(html) {
   if (view) { view.destroy(); view = null; }
+  headerIskre();
   app.innerHTML = html;
   window.scrollTo(0, 0);
 }
@@ -83,9 +102,11 @@ function menu() {
       <button class="mg-btn mg-btn--cyan mg-btn--big" data-go="decks">🃏 Decki<small>Peskovnik in predloge</small></button>
       <button class="mg-btn mg-btn--green mg-btn--big" data-go="rules">📜 Pravila<small>${S.load(K().tut, false) ? 'Vodič ✓ · seznam kart' : 'Interaktivni vodič'}</small></button>
       <button class="mg-btn mg-btn--big" data-go="stats">📊 Statistika<small>${st.duels} dvobojev · ${st.wins} zmag</small></button>
-      ${['Kampanja', 'Paketki', 'Album', 'Dvoboj s prijatelji', 'Tržnica'].map(t => `<button class="mg-btn mg-btn--ghost mg-btn--big ak-soon" disabled>${t}<small>Kmalu</small></button>`).join('')}
+      <button class="mg-btn mg-btn--primary mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="packs">🎴 Paketki<small>${col.online ? (col.st.packs?.zora ? `${col.st.packs.zora} neodprtih` : `${col.st.iskre | 0} ✦`) : 'Zbirka deluje samo s povezavo'}</small></button>
+      <button class="mg-btn mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="album">📖 Album<small>${col.online ? `${progress().all[0]}/${progress().all[1]} kart` : 'Zbirka deluje samo s povezavo'}</small></button>
+      ${['Kampanja', 'Dvoboj s prijatelji', 'Tržnica'].map(t => `<button class="mg-btn mg-btn--ghost mg-btn--big ak-soon" disabled>${t}<small>Kmalu</small></button>`).join('')}
     </div>
-    <div class="mg-row" style="justify-content:flex-end"><button class="mg-btn mg-btn--ghost mg-btn--small" data-go="mute">${SND.isMuted() ? '🔇 Zvok izklopljen' : '🔊 Zvok vklopljen'}</button></div>
+    <div class="mg-row" style="justify-content:flex-end;gap:6px;flex-wrap:wrap"><button class="mg-btn mg-btn--ghost mg-btn--small" data-go="holo" aria-pressed="${settings().holo}">${settings().holo ? '✨ Holo učinki: vklopljeni' : '✨ Holo učinki: izklopljeni'}</button><button class="mg-btn mg-btn--ghost mg-btn--small" data-go="mute">${SND.isMuted() ? '🔇 Zvok izklopljen' : '🔊 Zvok vklopljen'}</button></div>
   </section>`);
   app.querySelector('.ak-menu').addEventListener('click', async e => {
     const b = e.target.closest('[data-go]');
@@ -105,6 +126,12 @@ function menu() {
       menu();
     }
     if (go === 'mute') { SND.setMuted(!SND.isMuted()); menu(); }
+    if (go === 'holo') { saveSettings({ holo: !settings().holo }); applyHolo(); menu(); }
+    if (go === 'packs' || go === 'album') {
+      if (!col.online) { await loadCollection(hub); if (!col.online) { ui.toast(col.err?.code === 'no_profile' || !hub.profile ? 'Za zbirko izberi vzdevek.' : 'Zbirka deluje samo s povezavo.', { icon: '📡' }); menu(); return; } }
+      if (!col.st.starter) { await starterPicker(); return; }
+      if (go === 'packs') packsScreen(); else albumView();
+    }
   });
 }
 
@@ -112,6 +139,13 @@ function menu() {
 function deckOptions() {
   const own = loadDecks().filter(d => checkDeck(d.cards).ok);
   return [...PRESETS.map(p => deckByKey('p:' + p.id)), ...own.map(d => deckByKey('d:' + d.id))];
+}
+function deckLabel(d) {
+  const row = loadDecks().find(x => 'd:' + x.id === d.key);
+  if (!row) return `${d.cards.length} kart`;
+  if (!row.own) return `Peskovnik · ${d.cards.length} kart · samo trening`;
+  const m = deckMissing(row);
+  return `Moj deck · ${d.cards.length} kart · ${m == null ? 'zbirka ni naložena' : m.length ? `manjka ${m.reduce((a, x) => a + x.need - x.have, 0)} kart — v treningu kot peskovnik` : 'vse karte v zbirki'}`;
 }
 function trainSetup() {
   const set = settings();
@@ -122,7 +156,7 @@ function trainSetup() {
     const opts = deckOptions();
     const pickDeck = (sel, attr, withRandom) => `<div class="ak-pick">${withRandom ? `<button data-${attr}="random" aria-pressed="${sel === 'random'}"><b>🎲 Naključen</b><small>Bot izbere enega od šestih deckov.</small></button>` : ''}${(withRandom ? PRESETS.map(p => deckByKey('p:' + p.id)) : opts).map(d => {
       const p = d.preset && presetById(d.preset);
-      return `<button data-${attr}="${d.key}" aria-pressed="${sel === d.key}"><b>${d.icon} ${esc(d.name)}</b><small>${p ? esc(p.desc) : `Tvoj deck · ${d.cards.length} kart`}</small></button>`;
+      return `<button data-${attr}="${d.key}" aria-pressed="${sel === d.key}"><b>${d.icon} ${esc(d.name)}</b><small>${p ? esc(p.desc) : esc(deckLabel(d))}</small></button>`;
     }).join('')}</div>`;
     show(`<section class="ak-screen mg-container ak-setup">
       <div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← Meni</button><h2 class="ak-h2" style="margin:0">Trening</h2></div>
@@ -189,9 +223,9 @@ function startDuel(cfg, { replay = false } = {}) {
       const P = res.state.players[0];
       const myTurns = Math.ceil(res.state.turn / 2);
       const info = { won: res.won, level: cfg.level, conceded: res.state.reason === 'concede' && !res.won, preset: deckByKey(cfg.mine)?.preset, turns: myTurns, st: P.st, vit: P.vit };
-      recordResult(info);
+      const rec = recordResult(info);
       S.save(K().last, { ...cfg, actions: res.actions });
-      setTimeout(() => results(cfg, res, { info }), 1100);
+      setTimeout(async () => { try { await Promise.race([rec, new Promise(r => setTimeout(r, 2500))]); } catch { /* */ } results(cfg, res, { info }); }, 1100);
     },
   }).start();
   window.__arkana = view;
@@ -239,6 +273,10 @@ async function recordResult(r) {
     const xp = 15 + (r.won ? 20 : 0) + (r.won && r.level === 'mojster' ? 15 : 0);
     if (!r.conceded || r.won) await hub.awardXp(xp, r.won ? 'zmaga' : 'dvoboj');
   } catch (e) { console.warn('[arkana] hub', e); }
+  if (r.won && !r.conceded && col.online && r.level) {
+    try { const g = await hub.arkana('reward', { p_kind: 'training', p_level: r.level }); applyState(g); r.iskre = g.granted | 0; r.iskreWhy = g.reason || null; }
+    catch (e) { console.warn('[arkana] nagrada', e.code || e.message); }
+  }
   unlock('prvi-dvoboj');
   if (r.won) unlock('prva-zmaga');
   if (r.won && r.level === 'mojster') unlock('mojster');
@@ -258,7 +296,8 @@ function results(cfg, res, { info = null, replay = false } = {}) {
       <div style="font-size:54px">${won ? '🏆' : '🌑'}</div>
       <h2 class="mg-title" style="margin:0">${replay ? 'Ponovitev končana' : won ? 'Zmaga!' : 'Poraz'}</h2>
       <p class="mg-muted">${esc(why)}</p>
-      ${info && !(info.conceded && !won) ? `<p class="mg-small">+${xp} XP</p>` : ''}
+      ${info && !(info.conceded && !won) ? `<p class="mg-small">+${xp} XP${info.iskre ? ` · +${info.iskre} ✦` : ''}</p>` : ''}
+      ${info?.won && col.online && !info.iskre && info.iskreWhy ? `<p class="mg-small mg-muted">${info.iskreWhy === 'daily_limit' ? 'Današnje nagrade isker za trening so porabljene.' : 'Iskre za to zmago: prehitro po prejšnji zmagi.'}</p>` : ''}
     </div>
     <div class="ak-stats-grid">
       <div class="ak-stat"><small>Tvoja vitalnost</small><b>${P.vit}</b></div>
@@ -313,21 +352,31 @@ function decksScreen() {
   const mine = loadDecks();
   show(`<section class="ak-screen mg-container ak-decks">
     <div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← Meni</button><h2 class="ak-h2" style="margin:0">Decki</h2></div>
-    <p class="mg-muted">Peskovnik: vse karte so na voljo. Deck ima ${30}–${40} kart, največ 3 enake (edinstvene 1). Shrani lahko do ${MAX_DECKS} deckov; shranijo se v tvoj profil.</p>
-    <div class="mg-row" style="justify-content:space-between"><h3 class="ak-h3" style="margin:0">Moji decki (${mine.length}/${MAX_DECKS})</h3><button class="mg-btn mg-btn--green mg-btn--small" data-new ${mine.length >= MAX_DECKS ? 'disabled' : ''}>+ Nov deck</button></div>
-    <div class="ak-pick">${mine.length ? mine.map(d => {
-      const ok = checkDeck(d.cards).ok;
-      return `<div class="mg-card" style="display:flex;flex-direction:column;gap:6px;padding:10px"><b>📘 ${esc(d.name)}</b><small class="${ok ? 'ak-ok' : 'ak-warn'}">${d.cards.length} kart · ${ok ? 'pripravljen' : 'neveljaven'}</small>
-        <div class="mg-row" style="gap:4px;flex-wrap:wrap"><button class="mg-btn mg-btn--cyan mg-btn--small" data-edit="${d.id}">Uredi</button><button class="mg-btn mg-btn--ghost mg-btn--small" data-exp="${d.id}">Izvozi</button><button class="mg-btn mg-btn--ghost mg-btn--small" data-dup="${d.id}" ${mine.length >= MAX_DECKS ? 'disabled' : ''}>Podvoji</button><button class="mg-btn mg-btn--danger mg-btn--small" data-del="${d.id}">✕</button></div></div>`;
-    }).join('') : '<p class="mg-muted">Še nimaš svojih deckov. Ustvari novega ali kopiraj predlogo.</p>'}</div>
+    <p class="mg-muted">Deck ima ${30}–${40} kart, največ 3 enake (edinstvene 1). Shrani lahko do ${MAX_DECKS} deckov skupaj; shranijo se v tvoj profil.</p>
+    <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><h3 class="ak-h3" style="margin:0">📗 Moji decki (iz zbirke)</h3><button class="mg-btn mg-btn--green mg-btn--small" data-new="own" ${mine.length >= MAX_DECKS || !col.online ? 'disabled' : ''}>+ Nov deck iz zbirke</button></div>
+    <p class="mg-small mg-muted" style="margin:0">${col.online ? 'Samo karte, ki jih imaš. Uporabni bodo za kampanjo, dvoboje s prijatelji in vse prihodnje načine.' : 'Zbirka deluje samo s povezavo — ownership ni preverjen.'}</p>
+    ${deckCards(mine.filter(d => d.own), 'Še nimaš deckov iz zbirke.')}
+    <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><h3 class="ak-h3" style="margin:0">🧪 Peskovnik</h3><button class="mg-btn mg-btn--ghost mg-btn--small" data-new="sand" ${mine.length >= MAX_DECKS ? 'disabled' : ''}>+ Nov peskovnik</button></div>
+    <p class="mg-small mg-muted" style="margin:0">Vse karte so na voljo — samo za trening proti botu.</p>
+    ${deckCards(mine.filter(d => !d.own), 'Ni peskovniških deckov.')}
     <h3 class="ak-h3">Prednastavljeni decki</h3>
     <div class="ak-pick">${PRESETS.map(p => `<div class="mg-card" style="display:flex;flex-direction:column;gap:6px;padding:10px"><b>${p.icon} ${esc(p.name)}</b><small class="mg-muted">${esc(p.desc)}</small>
-      <div class="mg-row" style="gap:4px"><button class="mg-btn mg-btn--ghost mg-btn--small" data-view="${p.id}">Poglej</button><button class="mg-btn mg-btn--cyan mg-btn--small" data-copy="${p.id}" ${mine.length >= MAX_DECKS ? 'disabled' : ''}>Kopiraj in uredi</button></div></div>`).join('')}</div>
+      <div class="mg-row" style="gap:4px"><button class="mg-btn mg-btn--ghost mg-btn--small" data-view="${p.id}">Poglej</button><button class="mg-btn mg-btn--cyan mg-btn--small" data-copy="${p.id}" ${mine.length >= MAX_DECKS ? 'disabled' : ''}>🧪 V peskovnik</button>${col.online ? `<button class="mg-btn mg-btn--green mg-btn--small" data-copyown="${p.id}" ${mine.length >= MAX_DECKS ? 'disabled' : ''}>📗 V moje</button>` : ''}</div></div>`).join('')}</div>
   </section>`);
+  function deckCards(list, empty) {
+    if (!list.length) return `<p class="mg-muted mg-small">${empty}</p>`;
+    return `<div class="ak-pick">${list.map(d => {
+      const ok = checkDeck(d.cards).ok;
+      const m = deckMissing(d);
+      const miss = m && m.length ? m.reduce((a, x) => a + x.need - x.have, 0) : 0;
+      return `<div class="mg-card" style="display:flex;flex-direction:column;gap:6px;padding:10px"><b>${d.own ? '📗' : '🧪'} ${esc(d.name)}</b><small class="${ok && !miss ? 'ak-ok' : 'ak-warn'}">${d.cards.length} kart · ${!ok ? 'neveljaven' : miss ? `manjka ${miss} kart iz zbirke` : 'pripravljen'}</small>
+        <div class="mg-row" style="gap:4px;flex-wrap:wrap"><button class="mg-btn mg-btn--cyan mg-btn--small" data-edit="${d.id}">Uredi</button>${miss ? `<button class="mg-btn mg-btn--ghost mg-btn--small" data-miss="${d.id}">Kaj manjka</button>` : ''}<button class="mg-btn mg-btn--ghost mg-btn--small" data-exp="${d.id}">Izvozi</button><button class="mg-btn mg-btn--ghost mg-btn--small" data-dup="${d.id}" ${mine.length >= MAX_DECKS ? 'disabled' : ''}>Podvoji</button><button class="mg-btn mg-btn--danger mg-btn--small" data-del="${d.id}">✕</button></div></div>`;
+    }).join('')}</div>`;
+  }
   const newId = () => 'd' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
   const edit = d => {
     show('<div class="mg-container" data-db></div>');
-    openDeckbuilder(app.querySelector('[data-db]'), { deck: d, ui, onSave: nd => saveDeck(nd), onBack: () => decksScreen() });
+    openDeckbuilder(app.querySelector('[data-db]'), { deck: d, ui, owned: d.own && col.online ? owned() : null, onSave: nd => saveDeck({ ...nd, own: !!d.own }), onBack: () => decksScreen() });
   };
   app.querySelector('.ak-decks').addEventListener('click', async e => {
     const b = e.target.closest('button');
@@ -335,10 +384,12 @@ function decksScreen() {
     SND.play('click');
     const ds = b.dataset;
     if (ds.back != null) menu();
-    if (ds.new != null) edit({ id: newId(), name: 'Moj deck', cards: [] });
+    if (ds.new) edit({ id: newId(), name: ds.new === 'own' ? 'Moj deck' : 'Peskovnik', cards: [], own: ds.new === 'own' });
     if (ds.edit) edit(loadDecks().find(d => d.id === ds.edit));
     if (ds.copy) { const p = presetById(ds.copy); edit({ id: newId(), name: p.name + ' (kopija)', cards: p.list.slice() }); }
-    if (ds.dup) { const d = loadDecks().find(x => x.id === ds.dup); saveDeck({ id: newId(), name: (d.name + ' (2)').slice(0, 32), cards: d.cards.slice() }); decksScreen(); }
+    if (ds.copyown) { const p = presetById(ds.copyown); const have = owned(); const cards = []; for (const id of p.list) if (cards.filter(x => x === id).length < (have[id] | 0)) cards.push(id); edit({ id: newId(), name: p.name + ' (moj)', cards, own: true }); }
+    if (ds.miss) { const d = loadDecks().find(x => x.id === ds.miss); await ui.modal({ title: `Manjka za »${d.name}«`, html: `<p class="mg-muted">Te karte dobiš v paketkih; navadne in redke lahko izdelaš v albumu.</p>${missingFor(d.cards, owned()).map(m => `<p>${esc(CARD[m.id].name)} — v decku ${m.need}, imaš ${m.have}</p>`).join('')}` }); }
+    if (ds.dup) { const d = loadDecks().find(x => x.id === ds.dup); saveDeck({ id: newId(), name: (d.name + ' (2)').slice(0, 32), cards: d.cards.slice(), own: !!d.own }); decksScreen(); }
     if (ds.del) { const d = loadDecks().find(x => x.id === ds.del); if (await ui.confirm(`Izbrišem deck »${d.name}«?`, { yes: 'Izbriši', danger: true })) { deleteDeck(ds.del); decksScreen(); } }
     if (ds.exp) {
       const d = loadDecks().find(x => x.id === ds.exp);
@@ -407,7 +458,7 @@ function rulesScreen() {
     const c = e.target.closest('[data-id]');
     if (!c) return;
     const d = CARD[c.dataset.id];
-    await ui.modal({ title: '', wide: true, html: `<div class="ak-preview">${cardHTML(d, { size: 'l' })}<div class="ak-preview__side"><p class="mg-small mg-muted">${esc(typeLine(d))} · ${RARITY_NAME[d.rarity]}</p>${textOf(d).lines.map(l => `<p class="ak-kwhelp">${esc(l)}</p>`).join('')}</div></div>` });
+    await ui.modal({ title: '', wide: true, onOpen: box => tiltAll(box), html: `<div class="ak-preview">${tiltHTML(cardHTML(d, { size: 'l' }))}<div class="ak-preview__side"><p class="mg-small mg-muted">${esc(typeLine(d))} · ${RARITY_NAME[d.rarity]}</p>${textOf(d).lines.map(l => `<p class="ak-kwhelp">${esc(l)}</p>`).join('')}</div></div>` });
   });
   R.querySelector('[data-table]').onclick = () => cardTable();
 }
@@ -444,6 +495,56 @@ function startTutorial() {
   window.__arkana = view;
 }
 
+/* ------------------------------------------------------------ zbirka */
+/** Dosežki in naloge po odpiranju paketkov. */
+async function afterOpen(res) {
+  headerIskre();
+  const cards = res.opened.flatMap(p => p.cards);
+  try { await hub.reportEvent('arkana:pack', res.opened.length); } catch (e) { console.warn('[arkana] hub', e); }
+  unlock('prvi-paketek');
+  if (cards.some(c => c.r === 'ultra')) unlock('ultra');
+  if (cards.some(c => c.f === 'duh')) unlock('duh');
+  checkAlbumAch();
+}
+function checkAlbumAch() {
+  const [have, all] = progress().all;
+  if (have * 2 >= all) unlock('album-50');
+  if (have >= all) unlock('album-100');
+}
+async function afterDismantle(n) {
+  headerIskre();
+  if (n > 0) try { await hub.reportEvent('arkana:dismantle', n); } catch (e) { console.warn('[arkana] hub', e); }
+}
+function packsScreen() {
+  show('<div data-shop></div>');
+  shopScreen({ hub, ui, root: app.querySelector('[data-shop]'), onBack: () => menu(), onOpened: afterOpen, onDismantled: afterDismantle, onExchanged: headerIskre });
+}
+function albumView() {
+  show('<div data-alb></div>');
+  albumScreen({
+    hub, ui, root: app.querySelector('[data-alb]'), other: null, onBack: () => menu(),
+    onChanged: (kind, r) => { headerIskre(); if (kind === 'dismantle') afterDismantle(r?.count | 0); if (kind === 'craft') checkAlbumAch(); },
+  });
+}
+/** Začetni paket: 1 od 6 deckov (karte v zbirko) + neodprti paketki. Samo enkrat (strežnik: already_started). */
+async function starterPicker() {
+  const pick = await ui.modal({
+    title: 'Izberi začetni deck', wide: true,
+    html: `<p>Zbirka se začne tu. Izberi enega od šestih deckov — njegove karte postanejo tvoje, zraven dobiš še <b>3 neodprte paketke</b> in ${col.st.iskre | 0} ✦. Izbire ni mogoče spremeniti.</p>
+      <div class="ak-pick">${PRESETS.map(p => `<button data-pid="${p.id}"><b>${p.icon} ${esc(p.name)}</b><small>${esc(p.desc)} · ${Object.keys(STARTERS[p.id] || {}).length} različnih kart</small></button>`).join('')}</div>`,
+    actions: [{ label: 'Kasneje', value: null }],
+    onOpen: (box, close) => box.addEventListener('click', e => { const b = e.target.closest('[data-pid]'); if (b) close(b.dataset.pid); }),
+  });
+  if (!pick) { menu(); return; }
+  try {
+    applyState(await hub.arkana('starter', { p_deck: pick }));
+    SND.play('craft');
+    ui.toast('Začetni deck je v zbirki. Odpri svoje prve paketke!', { icon: '🎴' });
+    checkAlbumAch();
+    packsScreen();
+  } catch (e) { SND.play('error'); ui.toast(errText(e), { icon: '⚠' }); menu(); }
+}
+
 /* ------------------------------------------------------------ zagon */
 await hub.init({ gameId: GAME });
 uid = hub.userId || 'anon';
@@ -452,5 +553,7 @@ ensureSprite();
 app.innerHTML = '<div class="mg-empty"><span class="mg-spin"></span> Mešam karte …</div>';
 try { await startCloud(hub, () => { if (!view) menu(); }); } catch (e) { console.warn('[arkana] cloud', e); }
 try { for (const a of await hub.getAchievements()) unlocked.add(a.key); } catch { /* */ }
+applyHolo();
+await loadCollection(hub);
 menu();
 window.addEventListener('pointerdown', () => SND.unlock(), { once: true });

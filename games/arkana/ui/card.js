@@ -1,6 +1,7 @@
 /* =====================================================================
    Arkana — izris karte (okvir v HTML/CSS, ilustracija iz SVG sprite-a).
-   cardHTML(card, { size: 'l'|'m'|'s', atk, def, down, pos, uid, cls })
+   cardHTML(card, { size: 'l'|'m'|'s', atk, def, down, pos, uid, cls, finish, missing })
+   Redkost (ak-r-*) in različica (ak-f-*: ultimativna, duh) sta le videz (CSS, game.css »redkosti«).
    Velikost določi CSS spremenljivka --w (vse mere so v em).
    ===================================================================== */
 import { ALL_CARDS, CARD } from '../cards/index.js';
@@ -50,6 +51,7 @@ export function textOf(card) {
 }
 
 const RAR = { navadna: '', redka: '◆', super: '◆◆', ultra: '✦' };
+const FIN = { ultimativna: { i: '◈', t: 'Ultimativna različica' }, duh: { i: '✧', t: 'Različica duh' } };
 
 /** Okvir karte. */
 export function cardHTML(card, o = {}) {
@@ -57,7 +59,8 @@ export function cardHTML(card, o = {}) {
   if (!card) return backHTML(o);
   const t = textOf(card);
   const el = card.type === 'bitje' ? card.element : card.type;
-  const cls = ['ak-card', `ak-card--${size}`, `ak-t-${card.type}`, card.type === 'bitje' ? `ak-e-${card.element}` : '', `ak-r-${card.rarity}`, o.cls || ''].filter(Boolean).join(' ');
+  const fin = FIN[o.finish] ? o.finish : null;
+  const cls = ['ak-card', `ak-card--${size}`, `ak-t-${card.type}`, card.type === 'bitje' ? `ak-e-${card.element}` : '', `ak-r-${card.rarity}`, fin ? `ak-f-${fin}` : '', o.missing ? 'ak-missing' : '', o.cls || ''].filter(Boolean).join(' ');
   const atk = o.atk ?? card.atk, def = o.def ?? card.def;
   const mod = (v, b) => (v > b ? ' ak-up' : v < b ? ' ak-down' : '');
   const stats = card.type === 'bitje'
@@ -70,11 +73,12 @@ export function cardHTML(card, o = {}) {
   return `<div class="${cls}"${o.uid ? ` data-uid="${o.uid}"` : ''} data-id="${card.id}">
     <div class="ak-frame">
       <div class="ak-head"><span class="ak-name">${esc(card.name)}</span>${elIcon(el, 'ak-ico ak-el')}</div>
-      <div class="ak-meta">${levelHTML(card.level, size === 's')}<span class="ak-rar" title="${RARITY_NAME[card.rarity]}">${RAR[card.rarity]}</span></div>
+      <div class="ak-meta">${levelHTML(card.level, size === 's')}<span class="ak-rar" title="${RARITY_NAME[card.rarity]}${fin ? ' · ' + FIN[fin].t : ''}">${fin ? `<i class="ak-fin">${FIN[fin].i}</i>` : ''}${RAR[card.rarity]}</span></div>
       <div class="ak-art"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice"><use href="#ak-art-${card.id}"/></svg></div>
       ${size !== 's' ? `<div class="ak-type">${esc(typeLine(card))}</div>` : ''}
       ${body}
       ${stats}
+      <div class="ak-holo" aria-hidden="true"></div>
     </div>
   </div>`;
 }

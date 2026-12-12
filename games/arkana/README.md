@@ -1,9 +1,10 @@
 # Arkana
 
-Zbirateljska igra s kartami iz slovenskih pripovedk (prompt 72, del 1/6). Bitja, uroki in zanke, daritve za močna bitja
-in odzivni sklad. Ta del: pravila (motor), set 1 »Zora« z 90 kartami, 6 prednastavljenih deckov, bot s tremi
-težavnostmi, trening, peskovnik za decke in interaktivni vodič. Kampanja, paketki, album, dvoboji s prijatelji in
-tržnica pridejo v promptih 73–77 (v meniju so označeni »Kmalu«).
+Zbirateljska igra s kartami iz slovenskih pripovedk. Bitja, uroki in zanke, daritve za močna bitja in odzivni sklad.
+Del 1 (prompt 72): pravila (motor), set 1 »Zora« z 90 kartami, 6 prednastavljenih deckov, bot s tremi težavnostmi,
+trening, peskovnik za decke in interaktivni vodič. Del 2 (prompt 73): iskre ✦, zbirka na strežniku, paketki z obredom
+odpiranja, redkosti in različice s CSS holo, album, prah, začetni paket, decki iz zbirke. Kampanja, dvoboji s prijatelji
+in tržnica pridejo v promptih 74–77 (v meniju so označeni »Kmalu«).
 
 ## Pravila Arkane
 
@@ -86,6 +87,50 @@ Test pade, če je kateri par izven 35–65 %. Zadnji zagon (12. 12. 2026), odsto
 Prvi igralec zmaga 50,5 %, povprečno 9,1 poteze na igralca (3000 dvobojev, 8,4 s). En par (Voda : Zrak 37/63) je
 izven ciljnih 40–60 %, a znotraj meje testa; Voda je najšibkejši deck (povprečno 46 %).
 
+## Zbirka (prompt 73)
+
+Samo online (`supabase/games/arkana.sql`, `hub.arkana(fn)`); offline: »Zbirka deluje samo s povezavo«, trening in peskovnik
+delujeta naprej. Klient nikamor ne piše neposredno — vse gre skozi `private.*` (security definer) z `public` ovojnicami.
+
+- **Iskre ✦** (`arkana_wallets`, dnevnik `arkana_ledger`) so ločena valuta; iskre → kovanci ne obstaja. Viri: ob prvem obisku
+  300 ✦, dnevna nagrada 30 ✦, zmaga v treningu (Vajenec 8, Vešč 12, Mojster 20; največ 5 na dan, najmanj 45 s med njimi;
+  `arkana_reward`), menjava 20 🪙 → 50 ✦ do 3× na dan (`arkana_exchange`, zapis tudi v `coin_ledger`).
+- **Paketek »Zora arkan«** (100 ✦, odpri 1 ali 5): 9 kart = 7 navadnih, reža »redka ali boljša« (redka 75 %, super 20 %,
+  ultra 5 %) in zlata reža (50 / 32 / 18 %). V paketku se karta ne ponovi. Različica za vsako karto posebej: ultimativna 0,28 %
+  (≈ 1 na 40 paketkov), duh 0,44 % samo pri super in ultra (≈ 1 na 300). **Varovalka:** najkasneje vsak 10. paketek ima ultro
+  (števec je viden). Verjetnosti so javne (gumb »Verjetnosti«). Žreb teče v Postgresu (`private.arkana_roll`, mulberry32,
+  seme iz `extensions.gen_random_bytes`), JS kopija v `cards/packs.js` je enaka do bajta (golden test, 198 primerov).
+  `arkana_open_pack` v eni transakciji zaklene denarnico, porabi najprej neodprte paketke (`arkana_packs`), nato iskre,
+  zapiše zbirko, varovalko, `arkana_pack_log` in `arkana_ledger`; omejitev 4 klicev na sekundo in 100 paketkov na dan.
+- **Začetni paket** (`arkana_starter`, enkrat): karte enega od 6 deckov + 3 neodprti paketki.
+- **Prah ◇**: razstavi 5 / 20 / 80 / 300 (navadna / redka / super / ultra), ultimativna ×4, duh ×20. »Razstavi odvečne«
+  obdrži 3 izvode vsake karte in vse različice. Izdelava samo navadnih (50 ◇) in redkih (200 ◇) v osnovni različici, do 3 izvode.
+- **Album**: številke 001/090, manjkajoče kot silhuete (z imenom), napredek po redkostih in različicah, filtri, podrobnosti
+  z izdelavo/razstavljanjem, album prijatelja (samo branje).
+- **Decki**: »Moji decki« samo iz zbirke (deckbuilder pokaže »imaš N«, ne doda kart, ki jih nimaš, ob shranjevanju opozori, kaj
+  manjka) in »Peskovnik« (vse karte, samo trening). V treningu se moj deck z manjkajočimi kartami igra kot peskovnik.
+- **Holo** samo s CSS (maske, gradienti, blend), nagib z miško, žiroskopom ali samodejnim zibanjem; na plošči zmanjšan;
+  nastavitev »Holo učinki« ga izklopi; `prefers-reduced-motion` je spoštovan.
+
+**Odločitve.** Zbirke so berljive vsem prijavljenim (RLS `select true`) zaradi albuma prijatelja in tržnice (76); denarnice,
+paketki in dnevniki le lastniku. Strežnik hrani le povzetek karte (`cardData`: ime, vrsta, element, raven) — pravila in
+besedila ostanejo v `set1.js`, `node tools/arkana-sql.mjs --write` obnovi blok, test preveri ujemanje.
+
+**Gospodarstvo** (`node tests/arkana-econ-sim.js`, 300 igralcev; tipičen igralec: dnevna nagrada, 5 zmag Vešč, 1 menjava):
+
+| | rezultat | cilj (test) |
+|---|---|---|
+| iskre na dan | 140 ✦ (30 + 5×12 + 50) | |
+| paketkov na dan | 1,49 | 1–2 |
+| 50 % albuma | 1. dan (začetni deck + 3 paketki) | |
+| 90 % albuma | 16. dan | 10–30 |
+| 100 % albuma (mediana / 90. percentil) | 64. / 104. dan | 45–95 |
+| ultra na paketek | 25,0 % z varovalko (23,3 % brez) | |
+| ultimativna / duh | ≈ 1 na 40 / 1 na 303 paketkov | |
+
+Prompt je predlagal 90 % v 4–6 tednih; s 7 navadnimi kartami na paketek in izdelavo navadnih je 90 % hitreje (~2 tedna),
+zadnje super in ultra pa zahtevajo ~2 meseca, kar je bolj pomembno za dolgoročni cilj. Zato cilj 90 % 10–30 dni.
+
 ## Struktura
 
 ```
@@ -94,7 +139,9 @@ cards/    set1.js (90 kart, set »zora«), index.js
 decks/    presets.js (6 deckov po 30 kart)
 bot/      bot.js (Vajenec, Vešč, Mojster)
 art/      art.js (proceduralne SVG ilustracije)
-ui/       card.js (okvir, hrbet), board.js (dvoboj), deckbuilder.js, tutorial.js
-cloud.js  napredek online, koda decka · sound.js (Kenney + WebAudio) · sounds/ (OGG)
-game.js   meni, trening, rezultati, decki, statistika, pravila
+cards/    packs.js (paketki, gospodarstvo, prah, začetni decki — en vir za SQL in sim)
+ui/       card.js (okvir, hrbet, redkosti/različice), board.js (dvoboj), deckbuilder.js, tutorial.js,
+          packs.js (trgovina, obred, povzetek), album.js, tilt.js (nagib)
+cloud.js  napredek online, koda decka · collection.js (stanje zbirke) · sound.js (Kenney + WebAudio) · sounds/ (OGG)
+game.js   meni, trening, rezultati, decki, statistika, pravila, zbirka
 ```

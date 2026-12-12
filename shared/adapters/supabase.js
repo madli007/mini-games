@@ -15,6 +15,8 @@ const KNOWN = ['not_today', 'room_not_found', 'room_started', 'room_full', 'vers
   'impossible_time', 'ghost_too_big', 'unknown_level', 'invalid_level', 'level_too_big', 'too_many_levels',
   'cup_closed', 'cup_already', 'cup_no_r1', 'cup_cut', 'cup_too_big', 'cup_impossible', 'cup_unknown',
   'not_enough_chips', 'exchange_limit', 'too_fast', 'daily_limit', 'bad_bet', 'unknown_machine', 'bonus_pending', 'no_bonus', 'bad_pick',
+  'not_enough_iskre', 'not_enough_prah', 'already_started', 'unknown_deck', 'bad_count', 'unknown_set', 'not_craftable', 'craft_max',
+  'unknown_card', 'bad_items', 'unknown_player', 'bad_level', 'bad_kind',
   'invalid'];   // 'invalid' zadnji: daljša imena (invalid_level) imajo prednost
 const MESSAGES = {
   not_today: 'To okence danes ni odprto.',
@@ -53,7 +55,13 @@ const MESSAGES = {
   bonus_pending: 'Najprej dokončaj bonus.',
   no_bonus: 'Bonus ni v teku.',
   bad_pick: 'Ta kamen je že odprt ali ne obstaja.',
+  not_enough_iskre: 'Premalo isker.',
+  not_enough_prah: 'Premalo prahu.',
+  already_started: 'Začetni paket si že prevzel.',
+  not_craftable: 'Super in ultra redkih kart ni mogoče izdelati.',
+  craft_max: 'Te karte imaš že dovolj izvodov.',
 };
+const ARKANA_RPC = ['state', 'starter', 'open_pack', 'reward', 'exchange', 'dismantle', 'craft', 'album'];
 
 /** Vrstica objavljene proge (profil avtorja splošči kot pri ghostih). */
 function levelRow(r) {
@@ -351,6 +359,13 @@ export class SupabaseBackend {
     if (JSON.stringify(data).length > 60000) throw codedError('invalid', 'Zapis je prevelik.');
     check(await this.client.from('game_saves').upsert({ user_id: this.userId, game, slot, data, rev: Math.max(0, Math.round(rev)), updated_at: new Date().toISOString() }, { onConflict: 'user_id,game,slot' }));
     return true;
+  }
+
+  /* ------------------------------- arkana (zbirka) ------------------------ */
+  // Žreb, iskre, zbirko in prah ureja strežnik (supabase/games/arkana.sql); klient le prikaže.
+  async arkana(fn, args = {}) {
+    if (!ARKANA_RPC.includes(fn)) throw codedError('invalid', 'Neznan klic Arkane: ' + fn);
+    return check(await this.client.rpc('arkana_' + fn, args));
   }
 
   /* ------------------------------- kazino -------------------------------- */

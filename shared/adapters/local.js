@@ -533,6 +533,10 @@ export class LocalBackend {
   async kazinoLeaderboard() { throw codedError('online_only', 'Kazino deluje samo s povezavo.'); }
   onKazinoJackpot() { return () => {}; }
 
+  /* ------------------------------- arkana (zbirka) ------------------------ */
+  // Iskre, paketki, zbirka in prah so samo na strežniku: offline ničesar ne ponaredimo.
+  async arkana() { throw codedError('online_only', 'Zbirka deluje samo s povezavo.'); }
+
   /* --------------------------- shranjen napredek --------------------------- */
 
   async loadSave({ game, slot = 'main' }) {

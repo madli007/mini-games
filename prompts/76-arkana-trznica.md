@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Arkana 5/6 — menjava med igralci in tržnica
 
-> **Stanje:** ⬜ čaka — predpogoj 73 (74 in 75 nista potrebna)
+> **Stanje:** ⬜ čaka — predpogoj 73 ✅ (74 in 75 nista potrebna; lahko se požene)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/76-arkana-trznica.md in ga v celoti izvedi.«**
