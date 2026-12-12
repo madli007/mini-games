@@ -1,0 +1,102 @@
+/* =====================================================================
+   Arkana — izris karte (okvir v HTML/CSS, ilustracija iz SVG sprite-a).
+   cardHTML(card, { size: 'l'|'m'|'s', atk, def, down, pos, uid, cls })
+   Velikost določi CSS spremenljivka --w (vse mere so v em).
+   ===================================================================== */
+import { ALL_CARDS, CARD } from '../cards/index.js';
+import { artSymbol } from '../art/art.js';
+import { describe, typeLine, KW, RARITY_NAME } from '../engine/describe.js';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/** Simboli elementov (lastni, preprosti). */
+export const ELEMENT_ICON = {
+  Ogenj: '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/>',
+  Voda: '<path d="M12 2c3 5 7 9 7 13a7 7 0 0 1-14 0c0-4 4-8 7-13z"/>',
+  Zemlja: '<path d="M2 20 9 7l4 6 2-3 7 10z"/>',
+  Zrak: '<path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  Svetloba: '<circle cx="12" cy="12" r="4.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M20 4l-3 3M7 17l-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  Senca: '<path d="M15 3a9 9 0 1 0 6 15A8 8 0 0 1 15 3z"/>',
+  urok: '<path d="M12 2l2.6 6.4L21 9l-5 4.4L17.5 21 12 17.3 6.5 21 8 13.4 3 9l6.4-.6z"/>',
+  zanka: '<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 1v6" stroke="currentColor" stroke-width="2.6"/>',
+};
+export const elIcon = (k, cls = 'ak-ico') => `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ELEMENT_ICON[k] || ELEMENT_ICON.urok}</svg>`;
+
+/** Raven kot lunine mene (polna luna = 2 ravni, polmesec = 1). */
+export function levelHTML(level, compact = false) {
+  if (!level) return '';
+  if (compact) return `<span class="ak-lv ak-lv--c" title="Raven ${level}"><svg viewBox="0 0 24 24" class="ak-moon"><path d="M15 2a10 10 0 1 0 7 17A9 9 0 0 1 15 2z"/></svg>${level}</span>`;
+  const full = Math.floor(level / 2), half = level % 2;
+  let s = '';
+  for (let i = 0; i < full; i++) s += '<svg viewBox="0 0 24 24" class="ak-moon ak-moon--full"><circle cx="12" cy="12" r="9"/></svg>';
+  if (half) s += '<svg viewBox="0 0 24 24" class="ak-moon"><path d="M15 3a9 9 0 1 0 6 15A8 8 0 0 1 15 3z"/></svg>';
+  return `<span class="ak-lv" title="Raven ${level}">${s}<b>${level}</b></span>`;
+}
+
+let spriteReady = false;
+/** Vstavi sprite z ilustracijami vseh kart (enkrat). */
+export function ensureSprite(doc = document) {
+  if (spriteReady || doc.getElementById('ak-sprite')) { spriteReady = true; return; }
+  const div = doc.createElement('div');
+  div.innerHTML = `<svg id="ak-sprite" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">${ALL_CARDS.map(artSymbol).join('')}</svg>`;
+  doc.body.prepend(div.firstChild);
+  spriteReady = true;
+}
+
+const descCache = new Map();
+export function textOf(card) {
+  if (!descCache.has(card.id)) descCache.set(card.id, describe(card));
+  return descCache.get(card.id);
+}
+
+const RAR = { navadna: '', redka: '◆', super: '◆◆', ultra: '✦' };
+
+/** Okvir karte. */
+export function cardHTML(card, o = {}) {
+  const size = o.size || 'm';
+  if (!card) return backHTML(o);
+  const t = textOf(card);
+  const el = card.type === 'bitje' ? card.element : card.type;
+  const cls = ['ak-card', `ak-card--${size}`, `ak-t-${card.type}`, card.type === 'bitje' ? `ak-e-${card.element}` : '', `ak-r-${card.rarity}`, o.cls || ''].filter(Boolean).join(' ');
+  const atk = o.atk ?? card.atk, def = o.def ?? card.def;
+  const mod = (v, b) => (v > b ? ' ak-up' : v < b ? ' ak-down' : '');
+  const stats = card.type === 'bitje'
+    ? `<div class="ak-stats"><span class="ak-atk${mod(atk, card.atk)}${o.pos === 'def' ? ' ak-dim' : ''}"><i>NAP</i>${atk}</span><span class="ak-def${mod(def, card.def)}${o.pos === 'atk' ? ' ak-dim' : ''}"><i>OBR</i>${def}</span></div>`
+    : `<div class="ak-stats ak-stats--spell"><span>${card.type === 'urok' ? { navadni: 'Urok', trajni: 'Trajni urok', hitri: 'Hitri urok' }[card.subtype] : 'Zanka'}</span></div>`;
+  const kw = t.keywords.length ? `<p class="ak-kw">${t.keywords.map(k => `<b>${esc(k)}</b>`).join(' · ')}</p>` : '';
+  const body = size === 'l'
+    ? `<div class="ak-text">${kw}${t.lines.map(l => `<p>${esc(l)}</p>`).join('')}${card.flavor ? `<p class="ak-flavor">${esc(card.flavor)}</p>` : ''}</div>`
+    : size === 'm' ? `<div class="ak-text ak-text--m">${t.keywords.length ? esc(t.keywords.join(' · ')) : t.lines.length ? esc(t.lines[0]).slice(0, 70) + (t.lines[0].length > 70 ? '…' : '') : `<i>${esc(card.flavor)}</i>`}</div>` : '';
+  return `<div class="${cls}"${o.uid ? ` data-uid="${o.uid}"` : ''} data-id="${card.id}">
+    <div class="ak-frame">
+      <div class="ak-head"><span class="ak-name">${esc(card.name)}</span>${elIcon(el, 'ak-ico ak-el')}</div>
+      <div class="ak-meta">${levelHTML(card.level, size === 's')}<span class="ak-rar" title="${RARITY_NAME[card.rarity]}">${RAR[card.rarity]}</span></div>
+      <div class="ak-art"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice"><use href="#ak-art-${card.id}"/></svg></div>
+      ${size !== 's' ? `<div class="ak-type">${esc(typeLine(card))}</div>` : ''}
+      ${body}
+      ${stats}
+    </div>
+  </div>`;
+}
+
+/** Hrbtna stran: lunin krog z vozlom (lasten motiv). */
+export function backHTML(o = {}) {
+  return `<div class="ak-card ak-card--${o.size || 'm'} ak-back ${o.cls || ''}"${o.uid ? ` data-uid="${o.uid}"` : ''}>
+    <div class="ak-frame"><svg viewBox="0 0 100 140" class="ak-backart" aria-hidden="true">
+      <defs><radialGradient id="akbk" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#5a3fa0"/><stop offset="1" stop-color="#1a1030"/></radialGradient></defs>
+      <rect x="0" y="0" width="100" height="140" rx="6" fill="url(#akbk)"/>
+      <rect x="5" y="5" width="90" height="130" rx="4" fill="none" stroke="#c9a5ff" stroke-width="1" opacity=".6"/>
+      <circle cx="50" cy="70" r="28" fill="none" stroke="#e8d8ff" stroke-width="2.2"/>
+      <path d="M50 42a28 28 0 0 1 0 56a20 20 0 0 0 0-56z" fill="#e8d8ff" opacity=".85"/>
+      <path d="M38 58c8 6 16 6 24 0M38 82c8-6 16-6 24 0M38 58c-6 8-6 16 0 24M62 58c6 8 6 16 0 24" fill="none" stroke="#ffd36b" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="50" cy="70" r="4" fill="#ffd36b"/>
+      ${[0, 1, 2, 3].map(i => `<circle cx="${[14, 86, 14, 86][i]}" cy="${[16, 16, 124, 124][i]}" r="3" fill="#c9a5ff" opacity=".7"/>`).join('')}
+    </svg></div></div>`;
+}
+
+/** Razlaga ključnih besed (za pregled karte). */
+export function keywordHelp(card) {
+  return (card.keywords || []).map(k => KW[k]).filter(Boolean);
+}
+
+export { CARD, esc };

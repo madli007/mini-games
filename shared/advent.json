@@ -21,6 +21,6 @@
   { "day": 20, "game": "kolo", "text": "V Kamnitem kolesu končaj 3 odseke brez napake", "event": "kolo:clean", "target": 3, "coins": 45 },
   { "day": 21, "game": "skoki", "text": "Na letalnici preleti K-točko", "event": "skoki:letalnica", "coins": 45 },
   { "day": 22, "game": "motorist", "text": "Osvoji zlato medaljo v Motoristu", "event": "motorist:zlato", "coins": 45 },
-  { "day": 23, "game": "zaporedje", "text": "V Zaporedju doseži dolžino 15", "event": "zaporedje:len", "cmp": "gte", "goal": 15, "coins": 50 },
+  { "day": 23, "game": "arkana", "text": "V Arkani zmagaj 2 dvoboja", "event": "arkana:win", "target": 2, "coins": 50 },
   { "day": 24, "game": "bozicni-pinball", "text": "Na sveti večer v Božičnem pinballu doseži 5.000.000 točk", "event": "score:bozicni-pinball", "cmp": "gte", "goal": 5000000, "coins": 50 }
 ]

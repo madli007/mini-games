@@ -312,6 +312,15 @@ export const ACHIEVEMENTS = [
     ['mlin', 'Mlinar', '🌬️', 'Prebij se skozi mlin v prvem poskusu.', 'napredek'],
     ['druzba', 'Golf s prijatelji', '👨‍👩‍👧‍👦', 'Odigraj izmenično igrišče s 4 igralci.', 'druzba'],
   ]),
+  ...T('arkana', [
+    ['vodic', 'Učenec Arkane', '📜', 'Dokončaj vodič s pravili.', 'splosno'],
+    ['prvi-dvoboj', 'Prvi dvoboj', '🃏', 'Odigraj prvi dvoboj do konca.', 'splosno'],
+    ['prva-zmaga', 'Prva zmaga', '🏆', 'Zmagaj v dvoboju.', 'napredek'],
+    ['mojster', 'Premaga mojstra', '🧙', 'Premagaj bota Mojster.', 'mojstrstvo'],
+    ['daritev-8', 'Velika daritev', '🐉', 'Prikliči bitje ravni 8 ali več.', 'mojstrstvo'],
+    ['vsi-decki', 'Šest poti', '🌈', 'Zmagaj z vsakim od 6 prednastavljenih deckov.', 'zbiranje'],
+    ['brez-ran', 'Nedotaknjen', '🛡️', 'Zmagaj z vsaj 4000 vitalnosti.', 'mojstrstvo'],
+  ]),
 ];
 
 /**

@@ -3099,3 +3099,68 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Supabase (online lestvice, `game_saves`) z drugim igralcem — vse preizkušeno z `?offline=1`.
 - Ročna igra z miško in dotikom na vseh 9 luknjah — celotne zanke je igral bot (`?bot=1`), dotik preizkušen na luknji 2.
 - Zvok v brskalniku (pane brez zvočnega izhoda), Safari (ni cilj).
+
+# Arkana — zbirateljska igra s kartami, 1. del (prompt 72, 12. 12. 2026)
+
+## Načrt
+- [x] Motor pravil (`engine/game.js`): čist JS, determinističen (mulberry32 v stanju), `createGame` / `legalActions` /
+      `applyAction` → stanje + dogodki, `viewFor` skrije roko, obrnjene karte, vrstni red decka in RNG; pravila so parametri
+      (`DEFAULT_RULES`), igralci so seznam (ekipe kot parameter `teams`)
+- [x] Učinki kot JSON (`engine/vocab.js` + validator), tabela v `engine/effects.md`, `describe(card)` → slovensko besedilo
+- [x] Set 1 »Zora«: 90 kart (54 bitij, 20 urokov, 16 zank; 46 navadnih, 23 redkih, 14 super, 7 ultra), slovenska mitologija
+- [x] Proceduralne SVG ilustracije (`art/art.js`), lasten okvir v 3 velikostih, hrbet (lunin krog z vozlom)
+- [x] 6 prednastavljenih deckov po 30 kart (en na element)
+- [x] Bot Vajenec / Vešč / Mojster (< 15 ms na odločitev, ~0,65 s premora, gumb »Hitro«)
+- [x] Simulacija `tests/arkana-sim.js` (Vešč : Vešč, 200 na par) — matrika v `games/arkana/README.md`
+- [x] UI: meni, trening, miza (375 px, tap → pregled z gumbi, tarče, vleka na namizju), rezultati, ponovitev, izvoz dnevnika
+- [x] Interaktivni vodič (5 korakov), pravila, album in tabela vseh kart, statistika z dosežki
+- [x] Peskovnik za decke (filtri, krivulja, opozorila, kopija predloge, koda AK1., 20 deckov)
+- [x] Zvok (Kenney + WebAudio rezerva, gumb za izklop)
+- [x] Napredek online (`cloud.js`: sloti `decki`, `napredek`), hub (reportGame, XP, 7 dosežkov, naloge, advent 23. 12.)
+- [x] Testi `tests/arkana.js` (27), README, CREDITS, games.json → live
+
+## Dnevnik
+- **Motor.** Akcije: mulligan, summon (z daritvami), flip, position, setCard, cast, activate (nastavljen hitri urok v
+  svoji potezi), respond, pass, discard (omejitev roke 8), battle, attack, end, concede. Odzivni sklad: okno se odpre le, če
+  ima igralec veljaven odziv; pass razreši sklad od zadnjega člena; preklic označi člen pod sabo. Zanke/hitri uroki se
+  odzovejo le, če so bili nastavljeni v prejšnji potezi.
+- **Skrita informacija.** Prva simulacija je padla na »nedovoljenem dejanju«: tarča, legalna v pogledu, ni bila legalna
+  v pravem stanju (obrnjeno bitje s Krinko ali izven filtra). Zdaj se pri obrnjenih bitjih filter in Krinka preverita šele ob
+  razrešitvi (`ctx.resolving`) — legalna dejanja ne izdajo, kaj je obrnjeno. uid-ji kart so naključno premešani.
+- **Bot.** Težavnosti se sprva niso ločile (Mojster celo slabši). Popravki: začasne okrepitve štejejo le, če bitje še
+  lahko napade; vrednost bitja glede na položaj; prioritete pri izenačenju (bot ni več brez potrebe menjal položajev);
+  Mojster oceni cel načrt poteze in nasprotnikov požrešni odgovor. Rezultat: Vešč : Vajenec 61 %, Mojster : Vešč 60 %.
+  Najdaljša odločitev Mojstra 11 ms (Web Worker ni potreben).
+- **Ravnotežje.** Senca in Svetloba sta bili premočni, Voda in Ogenj šibka, Zemlja in Voda sta izgubljala zaradi
+  praznega decka (lastno vlečenje). Več krogov uglaševanja vrednosti in deckov (seznam v kodi `cards/set1.js`,
+  `decks/presets.js`). Končno: vsi pari 37–63 %, prvi igralec 50,5 %, 9,1 poteze na igralca.
+- **Zvok.** Iz zipov v `D:/Git/Brainstorm/kenney/` (razširjeni v začasno mapo, zipi nedotaknjeni): Casino Audio (shuffle,
+  draw, place, set, fan), Impact Sounds (attack, hit, destroy), Interface Sounds (select, spell, error), Music Jingles (win).
+  Zanka in klik uporabita obstoječi `motorist/sounds/metal.ogg` in `kazino/sounds/click.ogg`; poraz in zdravljenje sta sinteza.
+- **Brskalnik.** Animacija napada je čakala na `Animation.finished`, ki v skritem zavihku ne pride → dvoboj je obstal.
+  Zdaj `Promise.race` z rezervnim časovnikom. Na 375 px je bila miza previsoka (vrstica urokov, prazna roka nasprotnika,
+  previsoke karte nasprotnikove roke) → manjše reže, na namizju se velikost rež prilagodi višini okna (`vh`).
+- **Osvežitev sredi dvoboja.** Dvoboj se po vsakem dejanju lokalno shrani (seme, decki, težavnost, dejanja). Meni ponudi
+  »Nadaljuj« (dejanja se ponovno uporabijo; če se z motorjem ne ujemajo več, se zapis zavrže z obvestilom) ali »Predaj«
+  (poraz s predajo, šteje v statistiko). Vodič se ne shranjuje.
+- **Advent.** Vsaka live igra mora biti v koledarju 1–3× → 23. 12. (prej drugo pojavljanje Zaporedja) je »V Arkani zmagaj
+  2 dvoboja« (kovanci ostanejo 50, SQL nespremenjen); `arkana:win`, `arkana:big` v `KNOWN_EVENTS`.
+- **Naloge** (`games.json`, od 12. 12.): odigraj dvoboj, zmagaj 2, prikliči bitje ravni 6+, tedenska: zmagaj 5 (od 14. 12.).
+- **Preverjanja.** `node tests/run-node.mjs` 512/512, `tests.html` 512/512, simulacija 200 na par uspešna. V brskalniku
+  (`?offline=1`, 375×812 in 1280×800): vodič s kliki do konca (priklic, zanka, napad, odziv z zanko na napad, daritev
+  4 + 3 za raven 7) in nadaljevanje do zmage; mulligan z zamenjavo karte; trening proti Vešču (nasprotnikova zanka na moj
+  priklic in hitri urok kot odziv na moj napad), osvežitev sredi dvoboja → Nadaljuj; zmaga proti Mojstru s shranjenim
+  deckom iz peskovnika; ponovitev dvoboja do konca; predaja; statistika in dosežki; peskovnik (kopija predloge, shrani);
+  album in tabela kart. Konzola brez napak v igri in na nadzorni plošči.
+- **Pomoč pri preverjanju.** Del potez v dvobojih proti Vešču in Mojstru je namesto mene odigral bot iz konzole
+  (`chooseAction` na moji strani), da sem prišel do konca; posamezni mehanizmi (zanka, odziv, daritev, mulligan, predaja,
+  ponovitev, osvežitev) so bili kliknjeni ročno.
+
+## Ni bilo preverjeno
+- Online način (Supabase, `game_saves` slota `decki` in `napredek`, XP, dosežki, naloge na strežniku): online stran zahteva
+  nov profil, ki ga brez dovoljenja nisem ustvaril — vse preizkušeno z `?offline=1`.
+- Pravi telefon (dotik, dolg pritisk v peskovniku, hitrost) — le emulacija 375×812.
+- Vleka kart z miško na namizju (napisana, ni preizkušena ročno).
+- Zvok (pane brez zvočnega izhoda).
+- Izvoz dnevnika v odložišče (v brskalniku aplikacije dovoljenje za odložišče ni preverjeno; rezerva je okno z besedilom).
+- `prefers-reduced-motion` (CSS in skrajšane animacije napisani, ne preizkušeni z nastavitvijo sistema).

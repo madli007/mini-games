@@ -29,7 +29,10 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   Pradavna močvirja z lianami in gejzirji —, šefi Grabež, Mrazoklun in Grabež v gnezdu, konec z odjavno špico in 2. krog, moderna vožnja,
   dnevna proga iz vseh svetov, ghosti prijateljev in z lestvice, dirka v živo do 10 s TV načinom, kozmetika kolesa, SID zvok), **Minigolf 3D**
   (prva igra v **Godotu 4.8**: 9 lukenj iz Kenneyjevih ploščic s fiziko Jolt — mlini, klanci, led, pesek, voda in skakalnica;
-  dnevno igrišče s 5 luknjami in dodatkom dneva, izmenično do 4 na enem telefonu, vadba, ghost rekorda) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
+  dnevno igrišče s 5 luknjami in dodatkom dneva, izmenično do 4 na enem telefonu, vadba, ghost rekorda), **Arkana**
+  (zbirateljska igra s kartami iz slovenskih pripovedk: 90 kart z lastnimi proceduralnimi ilustracijami, bitja, uroki in zanke,
+  daritve in odzivni sklad, 6 prednastavljenih deckov, bot Vajenec/Vešč/Mojster, trening, peskovnik za decke, interaktivni vodič;
+  kampanja, paketki in dvoboji pridejo v promptih 73–77) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
   [`prompts/README.md`](prompts/README.md)).
 - Čisti HTML/CSS/JS z ES moduli. **Brez build koraka, brez npm odvisnosti.** Izjema: Godot igre (Minigolf 3D) imajo
   izvoz commitan v `games/<id>/engine/`; ponovno ga ustvari `tools/godot-export.ps1` (glej `godot/minigolf3d/README.md`).
@@ -154,6 +157,8 @@ games/patrulja/                           Letalska patrulja (sim, levels/, bosse
 games/minigolf3d/                         Minigolf 3D: HTML ovojnica (game.js, logic.js, bridge.js) + engine/ (commitan Godotov izvoz)
 godot/minigolf3d/                         Godot projekt Minigolfa 3D (scripts/, holes/, tests/, tools/ · README.md)
 games/kolo/                               Kamnito kolo (sim, patterns, track, sections/, daily, bosses/, bot, replay, ghost · README.md)
+games/arkana/                             Arkana (engine/ motor + besednjak učinkov, cards/, decks/, bot/, art/, ui/, cloud, sound · README.md)
+tests/arkana-sim.js                       simulacija ravnotežja deckov Arkane (node tests/arkana-sim.js --n 200)
 supabase/schema.sql                       shema huba (idempotentna)
 supabase/games/                           SQL posameznih iger (če ga potrebujejo; napredek iger je v skupni game_saves v schema.sql)
 tests/  tests.html                        testi brez build koraka (+ simulacija ekonomije)

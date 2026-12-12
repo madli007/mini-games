@@ -1,0 +1,613 @@
+/* =====================================================================
+   ARKANA — zaslon dvoboja (polje, roka, pregled karte, tarče, odzivi, animacije)
+   new DuelView(root, opts) → .start()
+   opts: { seed, players: [{ deck, name, who, bot? }], actions?, mode: 'trening'|'tutorial'|'replay',
+           tutorial?, onAction(actions), onEnd(result), onQuit(), ui }
+   Igralec 0 je človek (pri ponovitvi gledamo z njegove strani). Motor je vir resnice:
+   vsa dejanja gredo skozi applyAction, UI ponuja le legalActions.
+   ===================================================================== */
+import { createGame, legalActions, applyAction, viewFor, stats, defOf, locate, tributeSets } from '../engine/game.js';
+import { chooseAction, LEVELS } from '../bot/bot.js';
+import { rngFrom } from '../engine/rng.js';
+import { CARD } from '../cards/index.js';
+import { cardHTML, backHTML, esc, keywordHelp, textOf, elIcon } from './card.js';
+import { RARITY_NAME, typeLine } from '../engine/describe.js';
+import * as SND from '../sound.js';
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nameOf = (s, uid) => { const d = defOf(s, uid); return d.unknown ? 'obrnjena karta' : d.name; };
+const PHASE = { mulligan: 'Začetna roka', zora: 'Zora', glavna: 'Glavna faza', boj: 'Boj', mrak: 'Mrak', konec: 'Konec' };
+
+export class DuelView {
+  constructor(root, opts) {
+    this.root = root;
+    this.o = opts;
+    this.ui = opts.ui;
+    this.me = 0;
+    this.actions = [];
+    this.fast = !!opts.fast;
+    this.log = [];
+    this.busy = false;
+    this.targeting = null;
+    this.closed = false;
+    this.botRng = rngFrom(String(opts.seed) + ':bot');
+    this.timer = null;
+  }
+
+  /* ------------------------------------------------------------ zagon */
+  start() {
+    const o = this.o;
+    if (o.tutorial) this.state = o.tutorial.state;
+    else this.state = createGame({ seed: o.seed, players: o.players.map(p => ({ deck: p.deck, name: p.name })), rules: o.rules || {} });
+    // nadaljevanje (osvežitev strani) ali ponovitev: dejanja iz dnevnika
+    if (o.actions?.length && o.mode !== 'replay') {
+      for (const a of o.actions) {
+        const r = applyAction(this.state, a);
+        this.state = r.state;
+        this.actions.push(a);
+      }
+      this.botRng = rngFrom(String(o.seed) + ':bot:' + this.actions.length);
+      this.addLog('Dvoboj se nadaljuje iz shranjenega stanja.', 'hl');
+    }
+    this.replayQueue = o.mode === 'replay' ? (o.actions || []).slice() : null;
+    this.build();
+    this.render();
+    if (!this.replayQueue && !o.actions?.length && !o.tutorial) SND.play('shuffle');
+    this.pump();
+    return this;
+  }
+
+  destroy() { this.closed = true; clearTimeout(this.timer); this.root.innerHTML = ''; }
+
+  get view() { return this.o.mode === 'replay' ? viewFor(this.state, 0) : viewFor(this.state, this.me); }
+
+  /* ------------------------------------------------------------ ogrodje */
+  build() {
+    const o = this.o;
+    const opp = o.players[1], me = o.players[0];
+    this.root.innerHTML = `<section class="ak-screen ak-duel ${this.fast ? 'ak-fast' : ''}">
+      <div class="ak-bar ak-bar--opp" data-bar="1"><div class="ak-who">${opp.who || `<b>${esc(opp.name)}</b>`}</div><div class="ak-piles" data-piles="1"></div><div class="ak-vit" data-vit="1"></div></div>
+      <div class="ak-hand ak-hand--opp" data-hand="1"></div>
+      <div class="ak-side ak-side--opp" data-side="1"><div class="ak-row" data-row="1"></div><div class="ak-row ak-row--sp" data-sp="1"></div></div>
+      <div class="ak-center"><span class="ak-phase" data-phase></span><div class="ak-actions" data-btns></div></div>
+      <div class="ak-prompt mg-hidden" data-prompt></div>
+      <div class="ak-side ak-side--me" data-side="0"><div class="ak-row" data-row="0"></div><div class="ak-row ak-row--sp" data-sp="0"></div></div>
+      <div class="ak-hand" data-hand="0"></div>
+      <div class="ak-bar ak-bar--me" data-bar="0"><div class="ak-who">${me.who || `<b>${esc(me.name)}</b>`}</div><div class="ak-piles" data-piles="0"></div><div class="ak-vit" data-vit="0"></div></div>
+      <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
+        <details class="ak-logbox" style="flex:1;min-width:200px"><summary>Dnevnik dvoboja</summary><ol class="ak-log" data-log></ol></details>
+        <div class="mg-row" style="gap:6px">
+          <button class="mg-btn mg-btn--ghost mg-btn--small" data-fast>${this.fast ? '⏩ Hitro: da' : '▶ Hitro: ne'}</button>
+          <button class="mg-btn mg-btn--ghost mg-btn--small" data-mute>${SND.isMuted() ? '🔇' : '🔊'}</button>
+          ${o.mode === 'replay' ? '<button class="mg-btn mg-btn--ghost mg-btn--small" data-stop>⏹ Ustavi</button>' : o.mode === 'tutorial' ? '<button class="mg-btn mg-btn--ghost mg-btn--small" data-quit>Zapusti vodič</button>' : '<button class="mg-btn mg-btn--danger mg-btn--small" data-concede>⚑ Predaja</button>'}
+        </div>
+      </div>
+    </section>`;
+    this.el = sel => this.root.querySelector(sel);
+    const R = this.root;
+    R.querySelector('[data-fast]').onclick = () => {
+      this.fast = !this.fast;
+      R.querySelector('.ak-duel').classList.toggle('ak-fast', this.fast);
+      R.querySelector('[data-fast]').textContent = this.fast ? '⏩ Hitro: da' : '▶ Hitro: ne';
+      this.o.onFast?.(this.fast);
+    };
+    R.querySelector('[data-mute]').onclick = e => { SND.setMuted(!SND.isMuted()); e.target.textContent = SND.isMuted() ? '🔇' : '🔊'; };
+    R.querySelector('[data-concede]')?.addEventListener('click', async () => {
+      if (this.state.winner != null) return;
+      if (!(await this.ui.confirm('Res se predaš? Dvoboj šteje kot poraz.', { title: 'Predaja', yes: 'Predaj se', danger: true }))) return;
+      this.act({ type: 'concede', p: this.me });
+    });
+    R.querySelector('[data-stop]')?.addEventListener('click', () => { this.closed = true; clearTimeout(this.timer); this.o.onQuit?.(); });
+    R.querySelector('[data-quit]')?.addEventListener('click', () => { this.closed = true; clearTimeout(this.timer); this.o.onQuit?.(); });
+    R.querySelector('.ak-duel').addEventListener('click', e => this.onClick(e));
+    this.setupDrag();
+  }
+
+  /* ------------------------------------------------------------ izris */
+  render() {
+    const s = this.view;
+    const legal = this.myLegal();
+    for (const p of [0, 1]) {
+      const P = s.players[p];
+      // vitalnost
+      const v = this.el(`[data-vit="${p}"]`);
+      const shown = +(v.dataset.v ?? P.vit);
+      if (shown !== P.vit) this.countTo(v, shown, P.vit); else v.innerHTML = `<small>VITALNOST</small>${P.vit}`;
+      v.dataset.v = P.vit;
+      v.classList.toggle('low', P.vit <= 1000);
+      this.el(`[data-piles="${p}"]`).innerHTML = `<button class="ak-pile" data-pile="deck" data-p="${p}" title="Deck">🂠 ${P.deck.length}</button><button class="ak-pile" data-pile="pozaba" data-p="${p}" title="Pozaba">🜂 ${P.pozaba.length}</button>${P.exile.length ? `<span class="ak-pile">✕ ${P.exile.length}</span>` : ''}`;
+      // polje
+      this.el(`[data-row="${p}"]`).innerHTML = P.field.map((x, i) => `<div class="ak-slot" data-slot="${p}:${i}">${x ? this.fieldCard(s, x, p, legal) : ''}</div>`).join('');
+      this.el(`[data-sp="${p}"]`).innerHTML = P.spells.map((x, i) => `<div class="ak-slot" data-sslot="${p}:${i}">${x ? this.spellCard(s, x, p) : ''}</div>`).join('');
+    }
+    // roke
+    const myHand = s.players[0].hand;
+    this.el('[data-hand="0"]').innerHTML = myHand.map(uid => {
+      const d = defOf(s, uid);
+      if (d.unknown) return backHTML({ size: 's', uid });
+      const ready = this.actsFor(uid, legal).length > 0;
+      return cardHTML(d, { size: 's', uid, cls: ready ? 'is-ready' : '' });
+    }).join('');
+    this.el('[data-hand="1"]').innerHTML = s.players[1].hand.map(uid => backHTML({ size: 's', uid })).join('');
+    // faza in gumbi
+    const turnOf = s.winner != null ? '' : s.active === 0 ? 'Tvoja poteza' : 'Nasprotnik';
+    this.el('[data-phase]').innerHTML = `${s.turn ? `Poteza ${s.turn} · ` : ''}<b>${PHASE[s.phase] || ''}</b>${turnOf ? ' · ' + turnOf : ''}`;
+    const btns = [];
+    if (this.o.mode !== 'replay') {
+      if (legal.some(a => a.type === 'battle')) btns.push('<button class="mg-btn mg-btn--pink mg-btn--small" data-do="battle">⚔ Boj</button>');
+      if (legal.some(a => a.type === 'end')) btns.push(`<button class="mg-btn mg-btn--cyan mg-btn--small" data-do="end">${s.phase === 'boj' ? 'Konec poteze' : 'Konec poteze ⏭'}</button>`);
+    }
+    this.el('[data-btns]').innerHTML = btns.join('');
+    this.renderPrompt(s, legal);
+    this.markTargets();
+    this.renderLog();
+  }
+
+  fieldCard(s, x, p, legal) {
+    const d = defOf(s, x.uid, 'creature');
+    const cls = [x.pos === 'def' ? 'is-def' : '', x.down ? 'is-down' : '', x.att ? 'is-used' : ''];
+    if (p === 0 && this.actsFor(x.uid, legal).length) cls.push('is-ready');
+    if (x.down && d.unknown) return backHTML({ size: 's', uid: x.uid, cls: cls.join(' ') });
+    const st = stats(s, x.uid);
+    return cardHTML(d, { size: 's', uid: x.uid, atk: st.atk, def: st.def, pos: x.pos, cls: cls.join(' ') + (x.down ? ' ak-mine-down' : '') });
+  }
+  spellCard(s, x, p) {
+    const d = defOf(s, x.uid, 'spell');
+    if (x.down && d.unknown) return backHTML({ size: 's', uid: x.uid });
+    return cardHTML(d, { size: 's', uid: x.uid, cls: x.down ? 'is-down ak-mine-down' : '' });
+  }
+
+  renderPrompt(s, legal) {
+    const box = this.el('[data-prompt]');
+    let html = '';
+    const tut = this.o.tutorial && this.tutStep();
+    if (tut) html += `<div class="ak-tut" style="flex:1 1 100%"><h3>Korak ${this.tutIndex + 1}/${this.o.tutorial.steps.length}: ${esc(tut.title)}</h3><p>${tut.text}</p></div>`;
+    if (this.targeting) {
+      html += `<p>🎯 ${esc(this.targeting.label)}</p><button class="mg-btn mg-btn--ghost mg-btn--small" data-cancel>Prekliči</button>`;
+    } else if (s.winner == null && s.window && s.window.p === this.me && this.o.mode !== 'replay') {
+      const top = s.chain[s.chain.length - 1];
+      const what = top.kind === 'attack' ? `Nasprotnik napada: <b>${esc(nameOf(s, top.uid))}</b> → <b>${top.target === 'direct' ? 'tebe neposredno' : esc(nameOf(s, top.target))}</b>`
+        : top.kind === 'summon' ? `Nasprotnik je priklical <b>${esc(nameOf(s, top.uid))}</b>`
+          : `Nasprotnik je odigral <b>${esc(nameOf(s, top.uid))}</b>`;
+      const opts = legal.filter(a => a.type === 'respond');
+      const byUid = [...new Set(opts.map(a => a.uid))];
+      html += `<p>${what}. Se odzoveš?</p>${byUid.map(u => `<button class="mg-btn mg-btn--pink mg-btn--small" data-respond="${u}">Odzovi se: ${esc(nameOf(s, u))}</button>`).join('')}${legal.some(a => a.type === 'pass') ? '<button class="mg-btn mg-btn--ghost mg-btn--small" data-do="pass">Naprej</button>' : ''}`;
+    } else if (s.pending && s.pending.p === this.me) {
+      html += `<p>V roki imaš preveč kart. Tapni karto, ki gre v Pozabo (še ${s.pending.n}).</p>`;
+    } else if (s.winner == null && s.window && s.window.p !== this.me) {
+      html += '<p>Nasprotnik razmišlja o odzivu …</p>';
+    }
+    box.innerHTML = html;
+    box.classList.toggle('mg-hidden', !html);
+  }
+
+  markTargets() {
+    const R = this.root;
+    R.querySelectorAll('.is-target').forEach(e => e.classList.remove('is-target'));
+    if (!this.targeting) return;
+    for (const t of this.targeting.options) {
+      if (t.key === 'direct') R.querySelector('[data-bar="1"]').classList.add('is-target');
+      else R.querySelector(`.ak-duel [data-uid="${t.key}"]`)?.classList.add('is-target');
+    }
+  }
+
+  addLog(text, cls = '') {
+    this.log.push({ text, cls });
+    if (this.log.length > 80) this.log.shift();
+  }
+  renderLog() {
+    const el = this.el('[data-log]');
+    if (el) el.innerHTML = this.log.slice().reverse().map(l => `<li class="${l.cls}">${esc(l.text)}</li>`).join('');
+  }
+
+  countTo(el, from, to) {
+    const t0 = performance.now(), dur = this.fast || reduced() ? 150 : 500;
+    const step = t => {
+      const k = Math.min(1, (t - t0) / dur);
+      el.innerHTML = `<small>VITALNOST</small>${Math.round(from + (to - from) * k)}`;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  /* ------------------------------------------------------------ dejanja človeka */
+  myLegal() {
+    if (this.o.mode === 'replay' || this.busy) return [];
+    let L = legalActions(this.state, this.me);
+    const tut = this.o.tutorial && this.tutStep();
+    if (tut && tut.allow) L = L.filter(a => tut.allow(a, this.state));
+    return L;
+  }
+  /** Dejanja za karto (tudi za drugi izvod iste karte v roki, ki ga legalActions združi). */
+  actsFor(uid, legal = this.myLegal()) {
+    let list = legal.filter(a => a.uid === uid);
+    if (!list.length && this.state.players[this.me].hand.includes(uid)) {
+      const id = this.state.cards[uid].id;
+      const twin = this.state.players[this.me].hand.find(u => u !== uid && this.state.cards[u].id === id && legal.some(a => a.uid === u));
+      if (twin) list = legal.filter(a => a.uid === twin && !(a.cost || []).includes(uid)).map(a => ({ ...a, uid }));
+    }
+    return list;
+  }
+
+  onClick(e) {
+    const t = e.target;
+    if (t.closest('[data-cancel]')) { this.targeting = null; this.render(); return; }
+    const doBtn = t.closest('[data-do]');
+    if (doBtn) {
+      const type = doBtn.dataset.do;
+      const a = this.myLegal().find(x => x.type === type);
+      if (a) { SND.play('click'); this.act(a); }
+      return;
+    }
+    const rb = t.closest('[data-respond]');
+    if (rb) { this.chooseFor(this.myLegal().filter(a => a.type === 'respond' && a.uid === rb.dataset.respond), 'Izberi tarčo odziva.'); return; }
+    const pile = t.closest('[data-pile]');
+    if (pile) { if (pile.dataset.pile === 'pozaba') this.showPile(+pile.dataset.p); return; }
+    if (this.targeting) {
+      const bar = t.closest('[data-bar="1"]');
+      const c = t.closest('[data-uid]');
+      const key = bar && this.targeting.options.some(o => o.key === 'direct') ? 'direct' : c?.dataset.uid;
+      const opt = this.targeting.options.find(o => o.key === key);
+      if (opt) { this.targeting = null; SND.play('select'); this.act(opt.action); }
+      return;
+    }
+    const c = t.closest('.ak-duel [data-uid]');
+    if (!c) return;
+    const uid = c.dataset.uid;
+    const s = this.state;
+    if (s.pending && s.pending.p === this.me && s.players[this.me].hand.includes(uid)) {
+      const a = this.myLegal().find(x => x.type === 'discard' && x.uid === uid);
+      if (a) this.act(a);
+      return;
+    }
+    this.preview(uid);
+  }
+
+  /** Ponudi izbiro tarče, če jih je več; sicer izvede dejanje. */
+  chooseFor(list, label) {
+    if (!list.length) return;
+    if (list.length === 1 || list.every(a => (a.target ?? null) === null)) { this.act(list[0]); return; }
+    this.targeting = { label, options: list.map(a => ({ key: a.target, action: a })) };
+    this.render();
+  }
+
+  async preview(uid) {
+    SND.play('select');
+    const s = this.view;
+    const L = locate(s, uid);
+    const zone = L?.zone === 'field' ? 'creature' : L?.zone === 'spells' ? 'spell' : 'other';
+    const d = defOf(s, uid, zone);
+    const acts = L && L.p === this.me ? this.actsFor(uid) : [];
+    const buttons = [];
+    const st = L?.zone === 'field' ? stats(s, uid) : null;
+    const add = (label, kind, fn) => buttons.push({ label, kind, fn });
+    const sum = acts.filter(a => a.type === 'summon');
+    for (const a of sum.filter(a => !a.tributes)) add(a.pos === 'atk' ? '⬆ Prikliči v napad' : '⬇ Položi obrnjeno v obrambo', a.pos === 'atk' ? 'green' : 'cyan', () => this.act(a));
+    const trib = sum.filter(a => a.tributes && a.pos === 'atk');
+    if (trib.length) add(`⬆ Prikliči z daritvijo (${d.level})`, 'green', () => this.pickTribute(trib, 'atk'));
+    const tribSet = sum.filter(a => a.tributes && a.pos === 'set');
+    if (tribSet.length) add('⬇ Daritev in položi obrnjeno', 'cyan', () => this.pickTribute(tribSet, 'set'));
+    const cast = acts.filter(a => a.type === 'cast' || a.type === 'activate');
+    if (cast.length) {
+      if (cast.some(a => a.cost)) add('✦ Odigraj (izberi strošek)', 'pink', () => this.pickCost(cast));
+      else add('✦ Odigraj', 'pink', () => this.chooseFor(cast, `${d.name}: izberi tarčo.`));
+    }
+    const set = acts.find(a => a.type === 'setCard');
+    if (set) add('⬇ Nastavi obrnjeno', 'cyan', () => this.act(set));
+    const flip = acts.find(a => a.type === 'flip');
+    if (flip) add('↻ Obrni (razkrij v napad)', 'cyan', () => this.act(flip));
+    const pos = acts.find(a => a.type === 'position');
+    if (pos) add(s.players[this.me].field.find(x => x?.uid === uid)?.pos === 'atk' ? '⬇ V obrambo' : '⬆ V napad', 'cyan', () => this.act(pos));
+    const att = acts.filter(a => a.type === 'attack');
+    if (att.length) add('⚔ Napadi', 'pink', () => this.chooseFor(att, `${d.name} napada: izberi tarčo${att.some(a => a.target === 'direct') ? ' (tapni nasprotnikovo vrstico za neposreden napad)' : ''}.`));
+    // v glavni fazi: »Napadi« preklopi v boj
+    if (!att.length && L?.zone === 'field' && L.p === this.me && s.phase === 'glavna' && this.myLegal().some(a => a.type === 'battle')) {
+      const x = s.players[this.me].field[L.i];
+      if (x && !x.down && x.pos === 'atk' && !x.att && !x.stun) add('⚔ Na boj in napadi', 'pink', async () => {
+        await this.act({ type: 'battle', p: this.me });
+        const a2 = this.actsFor(uid).filter(a => a.type === 'attack');
+        if (a2.length) this.chooseFor(a2, `${d.name} napada: izberi tarčo.`);
+      });
+    }
+    const hidden = d.unknown;
+    const kwh = hidden ? [] : keywordHelp(d);
+    const extra = [];
+    if (st && (st.atk !== d.atk || st.def !== d.def)) extra.push(`Trenutno: NAP ${st.atk} · OBR ${st.def}`);
+    const slot = L && (L.zone === 'field' || L.zone === 'spells') ? s.players[L.p][L.zone][L.i] : null;
+    if (slot?.down && !hidden) extra.push('Karta je obrnjena (nasprotnik je ne vidi).');
+    if (slot?.stun) extra.push('Ne more napadati.');
+    if (L?.zone === 'spells' && slot?.down && slot.turn >= s.turn && !hidden) extra.push('Aktivirati jo je mogoče šele od naslednje poteze.');
+    const html = `<div class="ak-preview">${hidden ? backHTML({ size: 'l' }) : cardHTML(d, { size: 'l', atk: st?.atk, def: st?.def })}
+      <div class="ak-preview__side">
+        ${hidden ? '<p class="mg-muted">Obrnjena karta. Kaj je, izveš, ko se razkrije.</p>' : `<p class="mg-small mg-muted" style="margin:0">${esc(typeLine(d))} · ${RARITY_NAME[d.rarity]}${d.level ? ` · raven ${d.level}` : ''}</p>`}
+        ${kwh.map(k => `<p class="ak-kwhelp"><b>${esc(k.name)}</b> — ${esc(k.help)}</p>`).join('')}
+        ${extra.map(x => `<p class="ak-kwhelp">${esc(x)}</p>`).join('')}
+        <div data-acts style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div>
+      </div></div>`;
+    await this.ui.modal({
+      title: '', html, wide: true, actions: [{ label: 'Zapri', value: null }],
+      onOpen: (box, close) => {
+        const wrap = box.querySelector('[data-acts]');
+        for (const b of buttons) {
+          const el = document.createElement('button');
+          el.className = `mg-btn mg-btn--${b.kind} mg-btn--block`;
+          el.textContent = b.label;
+          el.onclick = () => { close(null); b.fn(); };
+          wrap.appendChild(el);
+        }
+      },
+    });
+  }
+
+  async pickTribute(list, pos) {
+    if (list.length === 1) { this.act(list[0]); return; }
+    const s = this.state;
+    const v = await this.ui.modal({
+      title: 'Daritev', html: '<p>Izberi bitja, ki jih daruješ (gredo v Pozabo). Vsota ravni mora doseči raven novega bitja.</p>',
+      actions: [...list.map((a, i) => ({ label: a.tributes.map(u => `${nameOf(s, u)} (${defOf(s, u).level})`).join(' + '), value: i, kind: 'green' })), { label: 'Prekliči', value: null }],
+    });
+    if (v != null) this.act(list[v]);
+    void pos;
+  }
+  async pickCost(list) {
+    const s = this.state;
+    const costs = [...new Map(list.map(a => [JSON.stringify(a.cost), a])).values()];
+    const v = await this.ui.modal({
+      title: 'Strošek', html: '<p>Izberi karto, ki jo odvržeš.</p>',
+      actions: [...costs.map((a, i) => ({ label: a.cost.map(u => nameOf(s, u)).join(', '), value: i, kind: 'pink' })), { label: 'Prekliči', value: null }],
+    });
+    if (v == null) return;
+    const c = JSON.stringify(costs[v].cost);
+    this.chooseFor(list.filter(a => JSON.stringify(a.cost) === c), 'Izberi tarčo.');
+  }
+
+  async showPile(p) {
+    const s = this.view;
+    const list = s.players[p].pozaba.slice().reverse();
+    await this.ui.modal({
+      title: `Pozaba · ${s.players[p].name}`, wide: true,
+      html: list.length ? `<div class="ak-grid">${list.map(u => cardHTML(defOf(s, u), { size: 'm', uid: u })).join('')}</div>` : '<p class="mg-muted">Pozaba je prazna.</p>',
+    });
+  }
+
+  /* ------------------------------------------------------------ vleka (namizje, dodatna možnost) */
+  setupDrag() {
+    const R = this.root.querySelector('.ak-duel');
+    let drag = null;
+    R.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || this.targeting) return;
+      const c = e.target.closest('[data-hand="0"] [data-uid], [data-row="0"] [data-uid]');
+      if (!c) return;
+      drag = { uid: c.dataset.uid, x: e.clientX, y: e.clientY, el: c, ghost: null };
+    });
+    window.addEventListener('pointermove', e => {
+      if (!drag) return;
+      if (!drag.ghost && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 10) {
+        drag.ghost = drag.el.cloneNode(true);
+        Object.assign(drag.ghost.style, { position: 'fixed', pointerEvents: 'none', zIndex: 80, opacity: '.85', '--w': '76px', width: '76px' });
+        document.body.appendChild(drag.ghost);
+      }
+      if (drag.ghost) { drag.ghost.style.left = e.clientX - 38 + 'px'; drag.ghost.style.top = e.clientY - 53 + 'px'; }
+    });
+    window.addEventListener('pointerup', e => {
+      if (!drag) return;
+      const d = drag;
+      drag = null;
+      if (!d.ghost) return;
+      d.ghost.remove();
+      this.suppressClick = true;
+      setTimeout(() => { this.suppressClick = false; }, 50);
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      const acts = this.actsFor(d.uid);
+      if (under?.closest('[data-side="0"]')) {
+        const a = acts.find(x => x.type === 'summon' && x.pos === 'atk' && !x.tributes) || acts.find(x => x.type === 'cast' && x.target == null && !x.cost) || acts.find(x => x.type === 'setCard');
+        if (a) this.act(a); else if (acts.some(x => x.tributes)) this.pickTribute(acts.filter(x => x.tributes && x.pos === 'atk'), 'atk');
+        return;
+      }
+      const tgt = under?.closest('[data-side="1"] [data-uid]')?.dataset.uid || (under?.closest('[data-bar="1"]') ? 'direct' : null);
+      if (tgt) {
+        let a = acts.find(x => x.type === 'attack' && x.target === tgt) || acts.find(x => (x.type === 'cast' || x.type === 'activate') && x.target === tgt);
+        if (!a && this.state.phase === 'glavna' && legalActions(this.state, this.me).some(x => x.type === 'battle')) {
+          this.act({ type: 'battle', p: this.me }).then(() => { const b = this.actsFor(d.uid).find(x => x.type === 'attack' && x.target === tgt); if (b) this.act(b); });
+          return;
+        }
+        if (a) this.act(a);
+      }
+    });
+    R.addEventListener('click', e => { if (this.suppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+  }
+
+  /* ------------------------------------------------------------ uporaba dejanja + animacije */
+  async act(a) {
+    if (this.busy || this.closed) return;
+    if (this.state.winner != null) return;
+    let r;
+    try { r = applyAction(this.state, a); }
+    catch (e) { console.warn('[arkana]', e.message); SND.play('error'); return; }
+    this.busy = true;
+    const prev = this.state;
+    this.actions.push(a);
+    await this.animate(prev, r.state, r.events, a);
+    this.state = r.state;
+    this.o.onAction?.(this.actions, this.state);
+    if (this.o.tutorial) this.tutCheck(a, r.events);
+    this.busy = false;
+    if (this.closed) return;
+    this.render();
+    this.postAnimate(r.events);
+    this.pump();
+  }
+
+  async animate(prev, next, events, a) {
+    const quick = this.fast || reduced();
+    const R = this.root;
+    const pv = viewFor(prev, 0), nv = viewFor(next, 0);
+    for (const e of events) this.logEvent(e, pv, nv, a);
+    // napad: sunek proti tarči
+    for (const e of events) {
+      if (e.t === 'attack') {
+        SND.play('attack');
+        const el = R.querySelector(`[data-uid="${e.uid}"]`);
+        const to = e.target === 'direct' ? R.querySelector(`[data-bar="${e.tp}"]`) : R.querySelector(`[data-uid="${e.target}"]`);
+        if (el && to && el.animate) {
+          const A = el.getBoundingClientRect(), B = to.getBoundingClientRect();
+          const dx = (B.left + B.width / 2 - A.left - A.width / 2) * 0.55, dy = (B.top + B.height / 2 - A.top - A.height / 2) * 0.55;
+          const base = el.classList.contains('is-def') ? 'rotate(90deg) scale(.7)' : '';
+          const dur = quick ? 160 : 380;
+          const anim = el.animate([{ transform: base }, { transform: `${base} translate(${dx}px, ${dy}px) scale(1.08)` }, { transform: base }], { duration: dur, easing: 'ease-in-out' });
+          // skrit zavihek ne poganja animacij → ne čakaj v nedogled
+          await Promise.race([anim.finished.catch(() => {}), sleep(dur + 120)]);
+          to.classList.add('ak-anim-shake');
+        }
+      }
+      if ((e.t === 'trap' || e.t === 'cast') && e.p !== 0) {
+        SND.play(e.t === 'trap' ? 'trap' : 'spell');
+        this.banner(`${e.t === 'trap' ? 'Zanka' : 'Urok'}: ${nameOf(nv, e.uid)}`);
+        if (!quick) await sleep(550);
+      } else if (e.t === 'trap' || e.t === 'cast') SND.play(e.t === 'trap' ? 'trap' : 'spell');
+    }
+    // uničenje: razpad
+    const dying = events.filter(e => ['destroy', 'tribute', 'bounce', 'exile'].includes(e.t) && ['field', 'spells'].includes(e.from));
+    if (dying.length) {
+      if (dying.some(e => e.t === 'destroy')) SND.play('destroy');
+      for (const e of dying) R.querySelector(`[data-uid="${e.uid}"]`)?.classList.add('ak-anim-die');
+      await sleep(quick ? 140 : 430);
+    }
+    if (events.some(e => e.t === 'used')) await sleep(quick ? 50 : 200);
+  }
+
+  postAnimate(events) {
+    const R = this.root;
+    for (const e of events) {
+      if (e.t === 'summon') { R.querySelector(`[data-uid="${e.uid}"]`)?.classList.add('ak-anim-drop'); SND.play(e.down ? 'set' : 'place'); }
+      if (e.t === 'set') { R.querySelector(`[data-uid="${e.uid}"]`)?.classList.add('ak-anim-drop'); SND.play('set'); }
+      if (e.t === 'draw' && e.p === 0) { R.querySelector(`[data-hand="0"] [data-uid="${e.uid}"]`)?.classList.add('ak-anim-drop'); SND.play('draw', { gain: 0.6 }); }
+      if (e.t === 'damage') { this.float(R.querySelector(`[data-vit="${e.p}"]`), `−${e.amount}`, 'dmg'); R.querySelector(`[data-bar="${e.p}"]`)?.classList.add('ak-anim-shake'); SND.play('hit'); }
+      if (e.t === 'heal') { this.float(R.querySelector(`[data-vit="${e.p}"]`), `+${e.amount}`, 'heal'); SND.play('heal'); }
+      if (e.t === 'reveal' || e.t === 'buff') R.querySelector(`[data-uid="${e.uid}"]`)?.classList.add('ak-anim-flash');
+      if (e.t === 'negate') this.banner('Preklicano!');
+      if (e.t === 'turn' && e.turn > 1) this.banner(e.p === 0 ? 'Tvoja poteza' : 'Poteza nasprotnika');
+    }
+    setTimeout(() => R.querySelectorAll('.ak-anim-shake').forEach(x => x.classList.remove('ak-anim-shake')), 400);
+  }
+
+  float(el, text, cls) {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const f = document.createElement('div');
+    f.className = `ak-float ${cls}`;
+    f.textContent = text;
+    f.style.left = r.left + r.width / 2 + 'px';
+    f.style.top = r.top + 'px';
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 1100);
+  }
+  banner(text) {
+    if (this.fast) return;
+    const b = document.createElement('div');
+    b.className = 'ak-banner';
+    b.textContent = text;
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 1150);
+  }
+
+  logEvent(e, pv, nv, a) {
+    const who = p => (p === 0 ? 'Ti' : this.o.players[1].name);
+    const n = u => nameOf(nv.cards[u]?.id ? nv : pv, u);
+    switch (e.t) {
+      case 'summon': this.addLog(e.down ? `${who(e.p)}: bitje položeno obrnjeno.` : `${who(e.p)}: ${e.special ? 'poseben priklic' : 'priklic'} — ${n(e.uid)}.`, e.p === 0 ? 'me' : ''); break;
+      case 'tribute': this.addLog(`Darovano: ${n(e.uid)}.`); break;
+      case 'set': this.addLog(`${who(e.p)}: karta nastavljena obrnjeno.`, e.p === 0 ? 'me' : ''); break;
+      case 'cast': this.addLog(`${who(e.p)}: urok ${n(e.uid)}${e.target ? ` → ${n(e.target)}` : ''}.`, e.p === 0 ? 'me' : 'hl'); break;
+      case 'trap': this.addLog(`${who(e.p)}: zanka ${n(e.uid)}!`, 'hl'); break;
+      case 'attack': this.addLog(`${n(e.uid)} napade ${e.target === 'direct' ? 'neposredno' : n(e.target)}.`, e.p === 0 ? 'me' : ''); break;
+      case 'damage': this.addLog(`${who(e.p)}: −${e.amount} vitalnosti (${e.vit}).`, e.p === 0 ? 'hl' : 'me'); break;
+      case 'heal': this.addLog(`${who(e.p)}: +${e.amount} vitalnosti (${e.vit}).`); break;
+      case 'destroy': this.addLog(`Uničeno: ${n(e.uid)}.`); break;
+      case 'bounce': this.addLog(`${n(e.uid)} se vrne v roko.`); break;
+      case 'negate': this.addLog(`Preklicano: ${e.kind === 'attack' ? 'napad' : n(e.uid)}.`, 'hl'); break;
+      case 'reveal': this.addLog(`Razkrito: ${n(e.uid)}.`); break;
+      case 'turn': this.addLog(`— Poteza ${e.turn}: ${e.p === 0 ? 'ti' : this.o.players[1].name} —`, 'hl'); break;
+      case 'mulligan': if (e.n) this.addLog(`${who(e.p)}: zamenjanih ${e.n} kart.`); break;
+      case 'discard': this.addLog(`${who(e.p)}: odvržena karta ${n(e.uid)}.`); break;
+      case 'mill': this.addLog(`Iz decka v Pozabo: ${n(e.uid)}.`); break;
+      case 'search': this.addLog(`${who(e.p)}: karta iz decka v roko.`); break;
+      case 'lose': this.addLog(e.reason === 'deck' ? `${who(e.p)}: prazen deck!` : e.reason === 'concede' ? `${who(e.p)}: predaja.` : `${who(e.p)}: vitalnost 0.`, 'hl'); break;
+    }
+    void a;
+  }
+
+  /* ------------------------------------------------------------ potek: bot, človek, konec */
+  pump() {
+    if (this.closed) return;
+    clearTimeout(this.timer);
+    const s = this.state;
+    if (s.winner != null) { this.finish(); return; }
+    if (this.replayQueue) {
+      const a = this.replayQueue.shift();
+      if (!a) { this.finish(); return; }
+      this.timer = setTimeout(() => this.act(a), this.fast ? 220 : 750);
+      return;
+    }
+    let p = -1;
+    for (let q = 0; q < s.players.length; q++) if (legalActions(s, q).length) { p = q; break; }
+    if (p < 0) return;
+    const bot = this.o.players[p]?.bot;
+    if (s.phase === 'mulligan' && p === this.me && !bot) { this.mulliganUI(); return; }
+    if (!bot) return;
+    const delay = this.fast ? 160 : s.phase === 'mulligan' ? 300 : 650;
+    this.timer = setTimeout(() => {
+      if (this.closed || this.busy) return;
+      const a = this.o.tutorial?.botAction?.(this.state, p, this.tutIndex) || chooseAction(viewFor(this.state, p), p, bot, this.botRng);
+      if (a) this.act(a);
+    }, delay);
+  }
+
+  async mulliganUI() {
+    const s = this.state;
+    const hand = s.players[this.me].hand;
+    const picked = new Set();
+    SND.play('fan');
+    const v = await this.ui.modal({
+      title: 'Začetna roka', wide: true, dismissible: false,
+      html: `<p>Lahko enkrat zamenjaš poljubne karte: tapni jih, premešajo se nazaj v deck in potegneš enako število novih.</p>
+        <div class="ak-grid" data-mull>${hand.map((u, i) => `<div class="ak-cell" data-i="${i}">${cardHTML(defOf(s, u), { size: 'm' })}</div>`).join('')}</div>`,
+      actions: [{ label: 'Obdrži vse', value: 'keep', kind: 'green' }, { label: 'Zamenjaj izbrane', value: 'swap', kind: 'pink' }],
+      onOpen: box => {
+        box.querySelector('[data-mull]').addEventListener('click', e => {
+          const c = e.target.closest('[data-i]');
+          if (!c) return;
+          const i = +c.dataset.i;
+          if (picked.has(i)) picked.delete(i); else picked.add(i);
+          c.querySelector('.ak-card').classList.toggle('is-sel', picked.has(i));
+          SND.play('select');
+        });
+      },
+    });
+    const idx = v === 'swap' ? [...picked].sort((a, b) => a - b) : [];
+    this.act({ type: 'mulligan', p: this.me, idx });
+  }
+
+  finish() {
+    if (this.ended) return;
+    this.ended = true;
+    const s = this.state;
+    if (this.o.mode !== 'replay') SND.play(s.winner === this.me ? 'win' : 'lose');
+    this.o.onEnd?.({ state: s, actions: this.actions, won: s.winner === this.me });
+  }
+
+  /* ------------------------------------------------------------ vodič */
+  get tutIndex() { return this._tut | 0; }
+  tutStep() { return this.o.tutorial.steps[this.tutIndex] || null; }
+  tutCheck(a, events) {
+    const st = this.tutStep();
+    if (st && st.done(a, events, this.state)) {
+      this._tut = this.tutIndex + 1;
+      if (this.tutIndex >= this.o.tutorial.steps.length) this.o.tutorial.onDone?.();
+      else this.banner(`Korak ${this.tutIndex + 1}: ${this.tutStep().title}`);
+    }
+  }
+}
+
+export { LEVELS, tributeSets, elIcon, textOf, CARD };

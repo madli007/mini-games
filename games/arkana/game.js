@@ -1,0 +1,456 @@
+/* =====================================================================
+   ARKANA — ovojnica igre: meni, trening, decki, statistika, pravila, rezultati.
+   Pravila in motor: engine/game.js · bot: bot/bot.js · zaslon dvoboja: ui/board.js
+   Napredek online (cloud.js → game_saves), lokalno le nastavitve in tekoči dvoboj.
+   ===================================================================== */
+import { hub, ui } from '../../shared/hub.js';
+import * as S from '../../shared/storage.js';
+import { gameAch } from '../../shared/achievements.js';
+import { ALL_CARDS, CARD } from './cards/index.js';
+import { PRESETS, presetById } from './decks/presets.js';
+import { checkDeck, applyAction, createGame } from './engine/game.js';
+import { LEVELS } from './bot/bot.js';
+import { cardHTML, ensureSprite, esc, elIcon, textOf } from './ui/card.js';
+import { typeLine, RARITY_NAME } from './engine/describe.js';
+import { DuelView } from './ui/board.js';
+import { openDeckbuilder, deckWarnings } from './ui/deckbuilder.js';
+import { tutorialState, tutorialSteps, tutorialBot } from './ui/tutorial.js';
+import { keys, startCloud, MAX_DECKS, STAT_KEYS, encodeDeck } from './cloud.js';
+import * as SND from './sound.js';
+
+const GAME = 'arkana';
+const ACH = gameAch(GAME);
+const achDef = k => ACH.find(a => a.key === k) || { title: k, icon: '🃏' };
+const unlocked = new Set();
+const unlock = k => { if (unlocked.has(k)) return; unlocked.add(k); return hub.unlock(k, { title: achDef(k).title, icon: achDef(k).icon }); };
+
+const LEVEL_NAME = { vajenec: 'Vajenec', vesc: 'Vešč', mojster: 'Mojster' };
+const LEVEL_DESC = { vajenec: 'Uči se pravil, včasih se zmoti.', vesc: 'Preudaren nasprotnik, pozna vse karte.', mojster: 'Načrtuje celo potezo in tvoj odgovor.' };
+const BOT_NAMES = { 'kresni-ogenj': 'Kurent', 'globine-ljubljanice': 'Povodni mož', 'pohorski-skrati': 'Perkmandeljc', 'vetrovi-nanosa': 'Vila z Nanosa', 'straza-svita': 'Rojenica', 'nocna-mora': 'Mora' };
+
+const app = document.getElementById('app');
+let view = null;   // tekoči DuelView
+let uid = 'anon';
+
+/* ------------------------------------------------------------ shramba */
+const K = () => ({ decks: keys.decks(uid), stats: keys.stats(uid), wins: keys.wins(uid), tut: keys.tut(uid), duel: keys.duel(uid), last: keys.last(uid) });
+const loadDecks = () => (S.load(K().decks, []) || []).filter(d => d && !d.gone);
+const allDeckRows = () => S.load(K().decks, []) || [];
+function saveDeck(d) {
+  const rows = allDeckRows().filter(x => x.id !== d.id);
+  rows.push({ id: d.id, name: d.name, cards: d.cards, t: Date.now() });
+  S.save(K().decks, rows);
+}
+function deleteDeck(id) {
+  const rows = allDeckRows().filter(x => x.id !== id);
+  rows.push({ id, name: '', cards: [], t: Date.now(), gone: true });
+  S.save(K().decks, rows);
+}
+const stats = () => ({ ...Object.fromEntries(STAT_KEYS.map(k => [k, 0])), ...(S.load(K().stats, {}) || {}) });
+const settings = () => ({ fast: false, level: 'vesc', mine: 'kresni-ogenj', opp: 'random', first: 'random', ...(S.load('arkana:settings', {}) || {}) });
+const saveSettings = o => S.save('arkana:settings', { ...settings(), ...o });
+
+/** Deck po ključu: 'p:<preset>' ali 'd:<id>'. */
+function deckByKey(key) {
+  if (!key) return null;
+  if (key.startsWith('d:')) { const d = loadDecks().find(x => x.id === key.slice(2)); return d && { key, name: d.name, cards: d.cards, icon: '📘', preset: null }; }
+  const p = presetById(key.replace(/^p:/, ''));
+  return p && { key: 'p:' + p.id, name: p.name, cards: p.list, icon: p.icon, preset: p.id, element: p.element };
+}
+
+/* ------------------------------------------------------------ zasloni */
+function show(html) {
+  if (view) { view.destroy(); view = null; }
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+function menu() {
+  const st = stats();
+  const saved = S.load(K().duel, null);
+  const heroCards = ['zlatorog', 'zmaj-smarne-gore', 'vila-z-nanosa', 'povodni-moz', 'pesoglavec'].filter(id => CARD[id]).slice(0, 3);
+  show(`<section class="ak-screen ak-menu mg-container">
+    <div class="ak-hero mg-card">
+      <div class="ak-hero__text">
+        <h1 class="mg-title" style="margin:0">Arkana</h1>
+        <p class="mg-muted" style="margin:4px 0 0">Zbirateljska igra s kartami iz slovenskih pripovedk. Prikliči bitja, nastavi zanke, daruj šibke za močne in spravi nasprotnikovo vitalnost na nič.</p>
+      </div>
+      <div class="ak-hero__cards">${heroCards.map((id, i) => `<div style="transform:rotate(${(i - 1) * 8}deg) translateY(${Math.abs(i - 1) * 8}px)">${cardHTML(CARD[id], { size: 'm' })}</div>`).join('')}</div>
+    </div>
+    ${saved ? `<div class="ak-prompt"><p>Imaš nedokončan dvoboj (poteza ${saved.turn || 1}, ${esc(LEVEL_NAME[saved.level] || '')}).</p><button class="mg-btn mg-btn--green mg-btn--small" data-go="resume">▶ Nadaljuj</button><button class="mg-btn mg-btn--danger mg-btn--small" data-go="drop">Predaj</button></div>` : ''}
+    <div class="mg-grid">
+      <button class="mg-btn mg-btn--pink mg-btn--big" data-go="train">⚔ Trening<small>Dvoboj proti botu</small></button>
+      <button class="mg-btn mg-btn--cyan mg-btn--big" data-go="decks">🃏 Decki<small>Peskovnik in predloge</small></button>
+      <button class="mg-btn mg-btn--green mg-btn--big" data-go="rules">📜 Pravila<small>${S.load(K().tut, false) ? 'Vodič ✓ · seznam kart' : 'Interaktivni vodič'}</small></button>
+      <button class="mg-btn mg-btn--big" data-go="stats">📊 Statistika<small>${st.duels} dvobojev · ${st.wins} zmag</small></button>
+      ${['Kampanja', 'Paketki', 'Album', 'Dvoboj s prijatelji', 'Tržnica'].map(t => `<button class="mg-btn mg-btn--ghost mg-btn--big ak-soon" disabled>${t}<small>Kmalu</small></button>`).join('')}
+    </div>
+    <div class="mg-row" style="justify-content:flex-end"><button class="mg-btn mg-btn--ghost mg-btn--small" data-go="mute">${SND.isMuted() ? '🔇 Zvok izklopljen' : '🔊 Zvok vklopljen'}</button></div>
+  </section>`);
+  app.querySelector('.ak-menu').addEventListener('click', async e => {
+    const b = e.target.closest('[data-go]');
+    if (!b) return;
+    SND.unlock(); SND.play('click');
+    const go = b.dataset.go;
+    if (go === 'train') trainSetup();
+    if (go === 'decks') decksScreen();
+    if (go === 'rules') rulesScreen();
+    if (go === 'stats') statsScreen();
+    if (go === 'resume') resumeDuel();
+    if (go === 'drop') {
+      if (!(await ui.confirm('Nedokončan dvoboj bo štel kot poraz s predajo.', { yes: 'Predaj', danger: true }))) return;
+      const sv = S.load(K().duel, null);
+      S.remove(K().duel);
+      if (sv) recordResult({ won: false, level: sv.level, conceded: true, preset: deckByKey(sv.mine)?.preset, turns: sv.turn || 1, st: { dmg: 0, maxLv: 0 }, vit: 0 });
+      menu();
+    }
+    if (go === 'mute') { SND.setMuted(!SND.isMuted()); menu(); }
+  });
+}
+
+/* ------------------------------------------------------------ trening: izbira */
+function deckOptions() {
+  const own = loadDecks().filter(d => checkDeck(d.cards).ok);
+  return [...PRESETS.map(p => deckByKey('p:' + p.id)), ...own.map(d => deckByKey('d:' + d.id))];
+}
+function trainSetup() {
+  const set = settings();
+  let mine = deckByKey(set.mine) ? set.mine : 'p:kresni-ogenj';
+  if (!mine.includes(':')) mine = 'p:' + mine;
+  let opp = set.opp, level = set.level, first = set.first;
+  const render = () => {
+    const opts = deckOptions();
+    const pickDeck = (sel, attr, withRandom) => `<div class="ak-pick">${withRandom ? `<button data-${attr}="random" aria-pressed="${sel === 'random'}"><b>🎲 Naključen</b><small>Bot izbere enega od šestih deckov.</small></button>` : ''}${(withRandom ? PRESETS.map(p => deckByKey('p:' + p.id)) : opts).map(d => {
+      const p = d.preset && presetById(d.preset);
+      return `<button data-${attr}="${d.key}" aria-pressed="${sel === d.key}"><b>${d.icon} ${esc(d.name)}</b><small>${p ? esc(p.desc) : `Tvoj deck · ${d.cards.length} kart`}</small></button>`;
+    }).join('')}</div>`;
+    show(`<section class="ak-screen mg-container ak-setup">
+      <div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← Meni</button><h2 class="ak-h2" style="margin:0">Trening</h2></div>
+      <h3 class="ak-h3">Tvoj deck</h3>${pickDeck(mine, 'mine', false)}
+      <h3 class="ak-h3">Nasprotnikov deck</h3>${pickDeck(opp, 'opp', true)}
+      <h3 class="ak-h3">Težavnost</h3>
+      <div class="ak-pick">${Object.keys(LEVELS).map(l => `<button data-level="${l}" aria-pressed="${level === l}"><b>${LEVEL_NAME[l]}</b><small>${LEVEL_DESC[l]}</small></button>`).join('')}</div>
+      <h3 class="ak-h3">Kdo začne</h3>
+      <div class="ak-pick">${[['random', '🎲 Žreb'], ['me', 'Jaz'], ['bot', 'Bot']].map(([k, t]) => `<button data-first="${k}" aria-pressed="${first === k}"><b>${t}</b></button>`).join('')}</div>
+      <p class="mg-small mg-muted">Kdor začne, v prvi potezi ne vleče karte in ne napada.</p>
+      <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" data-start>⚔ V dvoboj</button>
+    </section>`);
+    app.querySelector('.ak-setup').addEventListener('click', e => {
+      const t = e.target.closest('button');
+      if (!t) return;
+      if (t.dataset.back != null) { menu(); return; }
+      if (t.dataset.mine) mine = t.dataset.mine;
+      if (t.dataset.opp) opp = t.dataset.opp;
+      if (t.dataset.level) level = t.dataset.level;
+      if (t.dataset.first) first = t.dataset.first;
+      if (t.dataset.start != null) {
+        saveSettings({ mine, opp, level, first });
+        const oppKey = opp === 'random' ? 'p:' + PRESETS[Math.floor(Math.random() * PRESETS.length)].id : opp;
+        const firstIdx = first === 'random' ? (Math.random() < 0.5 ? 0 : 1) : first === 'me' ? 0 : 1;
+        startDuel({ seed: 'ak-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1e6).toString(36), mine, opp: oppKey, level, first: firstIdx, actions: [] });
+        return;
+      }
+      SND.play('select');
+      render();
+    });
+  };
+  render();
+}
+
+/* ------------------------------------------------------------ dvoboj */
+function duelPlayers(cfg) {
+  const A = deckByKey(cfg.mine), B = deckByKey(cfg.opp);
+  if (!A || !B) return null;
+  const me = hub.profile || { nickname: 'Ti' };
+  const botName = `${BOT_NAMES[B.preset] || 'Bot'} · ${LEVEL_NAME[cfg.level]}`;
+  return [
+    { deck: A.cards, name: me.nickname || 'Ti', who: ui.who(me, 'sm', { link: false }) },
+    { deck: B.cards, name: botName, who: `<span style="font-size:20px">${B.icon}</span><b>${esc(botName)}</b>`, bot: cfg.level },
+  ];
+}
+
+function startDuel(cfg, { replay = false } = {}) {
+  const players = duelPlayers(cfg);
+  if (!players) { ui.toast('Deck ne obstaja več.', { icon: '⚠' }); S.remove(K().duel); menu(); return; }
+  show('<div data-duel></div>');
+  const root = app.querySelector('[data-duel]');
+  const set = settings();
+  view = new DuelView(root, {
+    ui, seed: cfg.seed, players, rules: { first: cfg.first }, actions: cfg.actions, mode: replay ? 'replay' : 'trening', fast: set.fast,
+    onFast: v => saveSettings({ fast: v }),
+    onAction: (actions, s) => {
+      if (replay) return;
+      if (s.winner == null) S.save(K().duel, { ...cfg, actions, turn: s.turn, t: Date.now() });
+    },
+    onQuit: () => menu(),
+    onEnd: res => {
+      if (replay) { setTimeout(() => results(cfg, res, { replay: true }), 900); return; }
+      S.remove(K().duel);
+      const P = res.state.players[0];
+      const myTurns = Math.ceil(res.state.turn / 2);
+      const info = { won: res.won, level: cfg.level, conceded: res.state.reason === 'concede' && !res.won, preset: deckByKey(cfg.mine)?.preset, turns: myTurns, st: P.st, vit: P.vit };
+      recordResult(info);
+      S.save(K().last, { ...cfg, actions: res.actions });
+      setTimeout(() => results(cfg, res, { info }), 1100);
+    },
+  }).start();
+  window.__arkana = view;
+}
+
+function resumeDuel() {
+  const sv = S.load(K().duel, null);
+  if (!sv) { menu(); return; }
+  // preveri, da se zapis še ujema z motorjem (sicer ga zavrzi)
+  try {
+    const players = duelPlayers(sv);
+    let s = createGame({ seed: sv.seed, players: players.map(p => ({ deck: p.deck, name: p.name })), rules: { first: sv.first } });
+    for (const a of sv.actions || []) s = applyAction(s, a).state;
+  } catch (e) {
+    console.warn('[arkana] shranjen dvoboj ni veljaven', e.message);
+    S.remove(K().duel);
+    ui.toast('Shranjenega dvoboja ni bilo mogoče obnoviti.', { icon: '⚠' });
+    menu();
+    return;
+  }
+  startDuel(sv);
+}
+
+/** Statistika, XP, dosežki, naloge. Kliče se enkrat na dvoboj. */
+async function recordResult(r) {
+  const st = stats();
+  st.duels++;
+  if (r.won) st.wins++; else st.losses++;
+  if (r.conceded) st.concede++;
+  st.turns += r.turns | 0;
+  st.dmg += r.st?.dmg | 0;
+  st.maxLv = Math.max(st.maxLv, r.st?.maxLv | 0);
+  if (r.level && st[r.level + '_d'] != null) { st[r.level + '_d']++; if (r.won) st[r.level + '_w']++; }
+  S.save(K().stats, st);
+  if (r.won && r.preset) {
+    const w = S.load(K().wins, {}) || {};
+    w[r.preset] = (w[r.preset] | 0) + 1;
+    S.save(K().wins, w);
+    if (PRESETS.every(p => w[p.id] > 0)) unlock('vsi-decki');
+  }
+  try {
+    await hub.reportGame({ won: r.won, players: 1, score: r.won ? 1 : 0 });
+    if (r.won) await hub.reportEvent('arkana:win', 1);
+    if ((r.st?.maxLv | 0) >= 6) await hub.reportEvent('arkana:big', 1);
+    const xp = 15 + (r.won ? 20 : 0) + (r.won && r.level === 'mojster' ? 15 : 0);
+    if (!r.conceded || r.won) await hub.awardXp(xp, r.won ? 'zmaga' : 'dvoboj');
+  } catch (e) { console.warn('[arkana] hub', e); }
+  unlock('prvi-dvoboj');
+  if (r.won) unlock('prva-zmaga');
+  if (r.won && r.level === 'mojster') unlock('mojster');
+  if ((r.st?.maxLv | 0) >= 8) unlock('daritev-8');
+  if (r.won && r.vit >= 4000) unlock('brez-ran');
+}
+
+function results(cfg, res, { info = null, replay = false } = {}) {
+  const s = res.state;
+  const P = s.players[0], O = s.players[1];
+  const won = s.winner === 0;
+  const why = { vit: won ? 'Nasprotnikova vitalnost je padla na 0.' : 'Tvoja vitalnost je padla na 0.', deck: won ? 'Nasprotniku je zmanjkalo kart v decku.' : 'Zmanjkalo ti je kart v decku.', concede: won ? 'Nasprotnik se je predal.' : 'Predal si se.', turns: 'Dvoboj je trajal predolgo — zmaga višja vitalnost.' }[s.reason] || '';
+  const best = P.st.best && CARD[P.st.best];
+  const xp = info ? 15 + (won ? 20 : 0) + (won && cfg.level === 'mojster' ? 15 : 0) : 0;
+  show(`<section class="ak-screen mg-container ak-results">
+    <div class="mg-card" style="text-align:center">
+      <div style="font-size:54px">${won ? '🏆' : '🌑'}</div>
+      <h2 class="mg-title" style="margin:0">${replay ? 'Ponovitev končana' : won ? 'Zmaga!' : 'Poraz'}</h2>
+      <p class="mg-muted">${esc(why)}</p>
+      ${info && !(info.conceded && !won) ? `<p class="mg-small">+${xp} XP</p>` : ''}
+    </div>
+    <div class="ak-stats-grid">
+      <div class="ak-stat"><small>Tvoja vitalnost</small><b>${P.vit}</b></div>
+      <div class="ak-stat"><small>Nasprotnik</small><b>${O.vit}</b></div>
+      <div class="ak-stat"><small>Tvoje poteze</small><b>${Math.ceil(s.turn / 2)}</b></div>
+      <div class="ak-stat"><small>Povzročena škoda</small><b>${P.st.dmg}</b></div>
+      <div class="ak-stat"><small>Priklici</small><b>${P.st.summons}</b></div>
+      <div class="ak-stat"><small>Najvišja raven</small><b>${P.st.maxLv || '—'}</b></div>
+    </div>
+    ${best ? `<div class="mg-row" style="gap:12px;align-items:center">${cardHTML(best, { size: 'm' })}<p class="mg-muted">Tvoje najmočnejše bitje v dvoboju: <b>${esc(best.name)}</b>.</p></div>` : ''}
+    <div class="mg-row" style="gap:8px;flex-wrap:wrap">
+      <button class="mg-btn mg-btn--pink" data-r="again">⚔ Znova</button>
+      <button class="mg-btn mg-btn--cyan" data-r="replay">⏪ Ponovi dvoboj</button>
+      <button class="mg-btn mg-btn--ghost" data-r="log">📋 Kopiraj dnevnik</button>
+      <button class="mg-btn mg-btn--ghost" data-r="menu">Meni</button>
+    </div>
+  </section>`);
+  app.querySelector('.ak-results').addEventListener('click', async e => {
+    const b = e.target.closest('[data-r]');
+    if (!b) return;
+    const r = b.dataset.r;
+    if (r === 'menu') menu();
+    if (r === 'again') startDuel({ ...cfg, seed: 'ak-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1e6).toString(36), actions: [] });
+    if (r === 'replay') startDuel({ ...cfg, actions: res.actions }, { replay: true });
+    if (r === 'log') {
+      const text = duelLogText(cfg, res);
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch { /* */ }
+      if (ok) ui.toast('Dnevnik dvoboja je v odložišču.', { icon: '📋' });
+      else await ui.modal({ title: 'Dnevnik dvoboja', wide: true, html: `<textarea class="mg-input" rows="12" readonly style="width:100%;font-family:monospace;font-size:12px">${esc(text)}</textarea>` });
+    }
+  });
+}
+
+/** Berljiv dnevnik + koda za ponovitev (seme, decki, dejanja). */
+export function duelLogText(cfg, res) {
+  const s = res.state;
+  const A = deckByKey(cfg.mine), B = deckByKey(cfg.opp);
+  const lines = [`Arkana — dvoboj ${new Date().toLocaleString('sl-SI')}`, `${A?.name} proti ${B?.name} (${LEVEL_NAME[cfg.level]})`, `Zmagovalec: ${s.players[s.winner]?.name} (${s.reason}), poteza ${s.turn}`, ''];
+  const name = u => CARD[s.cards[u]?.id]?.name || u;
+  for (const a of res.actions) {
+    const who = a.p === 0 ? 'Jaz' : 'Bot';
+    const t = { summon: `prikliče ${name(a.uid)}${a.pos === 'set' ? ' (obrnjeno)' : ''}${a.tributes ? ` z daritvijo ${a.tributes.map(name).join(' + ')}` : ''}`, setCard: `nastavi ${name(a.uid)}`, cast: `odigra ${name(a.uid)}${a.target ? ' → ' + name(a.target) : ''}`, activate: `aktivira ${name(a.uid)}`, respond: `odzove se z ${name(a.uid)}`, attack: `${name(a.uid)} napade ${a.target === 'direct' ? 'neposredno' : name(a.target)}`, flip: `obrne ${name(a.uid)}`, position: `spremeni položaj ${name(a.uid)}`, battle: 'gre v boj', end: 'konča potezo', pass: 'brez odziva', discard: `odvrže ${name(a.uid)}`, mulligan: `zamenja ${a.idx.length} kart`, concede: 'se preda' }[a.type] || a.type;
+    lines.push(`${who}: ${t}`);
+  }
+  lines.push('', 'Koda za ponovitev:', JSON.stringify({ v: 1, seed: cfg.seed, first: cfg.first, level: cfg.level, a: A?.cards, b: B?.cards, actions: res.actions }));
+  return lines.join('\n');
+}
+
+/* ------------------------------------------------------------ decki */
+function decksScreen() {
+  const mine = loadDecks();
+  show(`<section class="ak-screen mg-container ak-decks">
+    <div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← Meni</button><h2 class="ak-h2" style="margin:0">Decki</h2></div>
+    <p class="mg-muted">Peskovnik: vse karte so na voljo. Deck ima ${30}–${40} kart, največ 3 enake (edinstvene 1). Shrani lahko do ${MAX_DECKS} deckov; shranijo se v tvoj profil.</p>
+    <div class="mg-row" style="justify-content:space-between"><h3 class="ak-h3" style="margin:0">Moji decki (${mine.length}/${MAX_DECKS})</h3><button class="mg-btn mg-btn--green mg-btn--small" data-new ${mine.length >= MAX_DECKS ? 'disabled' : ''}>+ Nov deck</button></div>
+    <div class="ak-pick">${mine.length ? mine.map(d => {
+      const ok = checkDeck(d.cards).ok;
+      return `<div class="mg-card" style="display:flex;flex-direction:column;gap:6px;padding:10px"><b>📘 ${esc(d.name)}</b><small class="${ok ? 'ak-ok' : 'ak-warn'}">${d.cards.length} kart · ${ok ? 'pripravljen' : 'neveljaven'}</small>
+        <div class="mg-row" style="gap:4px;flex-wrap:wrap"><button class="mg-btn mg-btn--cyan mg-btn--small" data-edit="${d.id}">Uredi</button><button class="mg-btn mg-btn--ghost mg-btn--small" data-exp="${d.id}">Izvozi</button><button class="mg-btn mg-btn--ghost mg-btn--small" data-dup="${d.id}" ${mine.length >= MAX_DECKS ? 'disabled' : ''}>Podvoji</button><button class="mg-btn mg-btn--danger mg-btn--small" data-del="${d.id}">✕</button></div></div>`;
+    }).join('') : '<p class="mg-muted">Še nimaš svojih deckov. Ustvari novega ali kopiraj predlogo.</p>'}</div>
+    <h3 class="ak-h3">Prednastavljeni decki</h3>
+    <div class="ak-pick">${PRESETS.map(p => `<div class="mg-card" style="display:flex;flex-direction:column;gap:6px;padding:10px"><b>${p.icon} ${esc(p.name)}</b><small class="mg-muted">${esc(p.desc)}</small>
+      <div class="mg-row" style="gap:4px"><button class="mg-btn mg-btn--ghost mg-btn--small" data-view="${p.id}">Poglej</button><button class="mg-btn mg-btn--cyan mg-btn--small" data-copy="${p.id}" ${mine.length >= MAX_DECKS ? 'disabled' : ''}>Kopiraj in uredi</button></div></div>`).join('')}</div>
+  </section>`);
+  const newId = () => 'd' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+  const edit = d => {
+    show('<div class="mg-container" data-db></div>');
+    openDeckbuilder(app.querySelector('[data-db]'), { deck: d, ui, onSave: nd => saveDeck(nd), onBack: () => decksScreen() });
+  };
+  app.querySelector('.ak-decks').addEventListener('click', async e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    SND.play('click');
+    const ds = b.dataset;
+    if (ds.back != null) menu();
+    if (ds.new != null) edit({ id: newId(), name: 'Moj deck', cards: [] });
+    if (ds.edit) edit(loadDecks().find(d => d.id === ds.edit));
+    if (ds.copy) { const p = presetById(ds.copy); edit({ id: newId(), name: p.name + ' (kopija)', cards: p.list.slice() }); }
+    if (ds.dup) { const d = loadDecks().find(x => x.id === ds.dup); saveDeck({ id: newId(), name: (d.name + ' (2)').slice(0, 32), cards: d.cards.slice() }); decksScreen(); }
+    if (ds.del) { const d = loadDecks().find(x => x.id === ds.del); if (await ui.confirm(`Izbrišem deck »${d.name}«?`, { yes: 'Izbriši', danger: true })) { deleteDeck(ds.del); decksScreen(); } }
+    if (ds.exp) {
+      const d = loadDecks().find(x => x.id === ds.exp);
+      const code = encodeDeck(d.name, d.cards);
+      let ok = false;
+      try { await navigator.clipboard.writeText(code); ok = true; } catch { /* */ }
+      await ui.modal({ title: 'Koda decka', html: `<p>${ok ? 'Koda je kopirana v odložišče.' : 'Kopiraj kodo:'}</p><textarea class="mg-input" rows="4" readonly style="width:100%;font-family:monospace;font-size:12px">${esc(code)}</textarea>` });
+    }
+    if (ds.view) {
+      const p = presetById(ds.view);
+      const ids = Object.keys(p.cards);
+      await ui.modal({ title: `${p.icon} ${p.name}`, wide: true, html: `<p class="mg-muted">${esc(p.desc)}</p>${deckWarnings(p.list).map(w => `<p class="ak-warn">${esc(w)}</p>`).join('')}<div class="ak-grid">${ids.map(id => `<div class="ak-cell">${p.cards[id] > 1 ? `<span class="ak-count">${p.cards[id]}</span>` : ''}${cardHTML(CARD[id], { size: 'm' })}</div>`).join('')}</div>` });
+    }
+  });
+}
+
+/* ------------------------------------------------------------ statistika */
+function statsScreen() {
+  const st = stats();
+  const w = S.load(K().wins, {}) || {};
+  const pct = (a, b) => (b ? Math.round((100 * a) / b) + ' %' : '—');
+  show(`<section class="ak-screen mg-container ak-statscr">
+    <div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← Meni</button><h2 class="ak-h2" style="margin:0">Statistika</h2></div>
+    <div class="ak-stats-grid">
+      <div class="ak-stat"><small>Dvoboji</small><b>${st.duels}</b></div>
+      <div class="ak-stat"><small>Zmage</small><b>${st.wins} <span class="mg-small mg-muted">${pct(st.wins, st.duels)}</span></b></div>
+      <div class="ak-stat"><small>Porazi</small><b>${st.losses}</b></div>
+      <div class="ak-stat"><small>Predaje</small><b>${st.concede}</b></div>
+      <div class="ak-stat"><small>Poteze na dvoboj</small><b>${st.duels ? (st.turns / st.duels).toFixed(1) : '—'}</b></div>
+      <div class="ak-stat"><small>Skupna škoda</small><b>${st.dmg}</b></div>
+      <div class="ak-stat"><small>Najvišja raven</small><b>${st.maxLv || '—'}</b></div>
+    </div>
+    <h3 class="ak-h3">Po težavnosti</h3>
+    <div class="ak-stats-grid">${Object.keys(LEVELS).map(l => `<div class="ak-stat"><small>${LEVEL_NAME[l]}</small><b>${st[l + '_w']}/${st[l + '_d']}</b><span class="mg-small mg-muted">${pct(st[l + '_w'], st[l + '_d'])}</span></div>`).join('')}</div>
+    <h3 class="ak-h3">Zmage s prednastavljenimi decki</h3>
+    <div class="ak-stats-grid">${PRESETS.map(p => `<div class="ak-stat"><small>${p.icon} ${esc(p.name)}</small><b>${w[p.id] | 0}</b></div>`).join('')}</div>
+    <h3 class="ak-h3">Dosežki</h3>
+    <div class="ak-ach">${ACH.map(a => `<div class="ak-ach__item ${unlocked.has(a.key) ? '' : 'locked'}"><span>${a.icon}</span><div><b>${esc(a.title)}</b><small class="mg-muted">${esc(a.desc)}</small></div></div>`).join('')}</div>
+  </section>`);
+  app.querySelector('[data-back]').onclick = () => menu();
+}
+
+/* ------------------------------------------------------------ pravila, vodič, seznam kart */
+function rulesScreen() {
+  show(`<section class="ak-screen mg-container ak-rules">
+    <div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← Meni</button><h2 class="ak-h2" style="margin:0">Pravila</h2></div>
+    <div class="ak-tut"><h3>Interaktivni vodič</h3><p>Pet kratkih korakov na pripravljenem dvoboju: priklic, zanka, napad, odziv in daritev.</p>
+      <button class="mg-btn mg-btn--pink" data-tut style="margin-top:8px">▶ Začni vodič</button></div>
+    <div class="mg-card mg-stack" style="gap:6px">
+      <p><b>Cilj:</b> nasprotnikovo vitalnost (4000) spravi na 0. Izgubiš tudi, če moraš vleči iz praznega decka.</p>
+      <p><b>Poteza:</b> Zora (vlečeš karto) → Glavna faza (priklic, uroki, zanke) → Boj (napadi) → Mrak (konec). Kdor začne, v prvi potezi ne vleče in ne napada.</p>
+      <p><b>Bitja:</b> eno običajno priklicanje na potezo, v napad (odkrito) ali obrnjeno v obrambo. Bitja do ravni 4 prikličeš brez daritve. Za bitje ravni 5 ali več daruješ svoja bitja s polja, katerih ravni skupaj dosežejo njegovo raven (npr. 4 + 3 za raven 7).</p>
+      <p><b>Boj:</b> napad proti napadu — šibkejše je uničeno, razlika gre od vitalnosti. Napad proti obrambi — če je NAP večji od OBR, je branilec uničen (brez škode, razen s <i>Prebojnostjo</i>); če je manjši, razliko izgubi napadalec. Brez bitij na polju napadeš neposredno.</p>
+      <p><b>Uroki:</b> navadni delujejo enkrat, trajni ostanejo na polju, hitri se lahko nastavijo in odzovejo v nasprotnikovi potezi. <b>Zanke</b> nastaviš obrnjene; sprožijo se na nasprotnikov napad, priklic ali urok, a šele od naslednje poteze.</p>
+      <p><b>Odzivi:</b> na vsako dejanje se lahko odzoveš z zanko ali hitrim urokom; zadnji odziv se razreši prvi. <i>Preklic</i> ustavi dejanje pod sabo.</p>
+      <p><b>Ključne besede:</b> <i>Straža</i> (napadati moraš njo), <i>Prebojnost</i> (škoda skozi obrambo), <i>Odmev</i> (učinek ob priklicu se ponovi ob uničenju), <i>Krinka</i> (obrnjeno ne more biti tarča urokov in zank), <i>Edinstvena</i> (le ena v decku).</p>
+      <p><b>Roka:</b> na koncu poteze največ 8 kart. Na začetku dvoboja lahko enkrat zamenjaš poljubne karte iz začetne roke.</p>
+    </div>
+    <div class="mg-row" style="justify-content:space-between"><h3 class="ak-h3" style="margin:0">Vse karte (${ALL_CARDS.length})</h3><button class="mg-btn mg-btn--ghost mg-btn--small" data-table>Tabela</button></div>
+    <div class="ak-grid ak-album" data-album>${ALL_CARDS.map(c => `<div class="ak-cell" data-id="${c.id}">${cardHTML(c, { size: 'm' })}</div>`).join('')}</div>
+  </section>`);
+  const R = app.querySelector('.ak-rules');
+  R.querySelector('[data-back]').onclick = () => menu();
+  R.querySelector('[data-tut]').onclick = () => { SND.unlock(); startTutorial(); };
+  R.querySelector('[data-album]').addEventListener('click', async e => {
+    const c = e.target.closest('[data-id]');
+    if (!c) return;
+    const d = CARD[c.dataset.id];
+    await ui.modal({ title: '', wide: true, html: `<div class="ak-preview">${cardHTML(d, { size: 'l' })}<div class="ak-preview__side"><p class="mg-small mg-muted">${esc(typeLine(d))} · ${RARITY_NAME[d.rarity]}</p>${textOf(d).lines.map(l => `<p class="ak-kwhelp">${esc(l)}</p>`).join('')}</div></div>` });
+  });
+  R.querySelector('[data-table]').onclick = () => cardTable();
+}
+
+function cardTable() {
+  show(`<section class="ak-screen mg-container ak-table">
+    <div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← Pravila</button><h2 class="ak-h2" style="margin:0">Seznam kart</h2></div>
+    <div style="overflow-x:auto"><table class="mg-table ak-cardtable"><thead><tr><th>Karta</th><th>Vrsta</th><th>Rv</th><th>NAP</th><th>OBR</th><th>Redkost</th><th>Besedilo</th></tr></thead><tbody>
+    ${ALL_CARDS.map(c => { const t = textOf(c); return `<tr><td><span class="ak-chip-el ak-bg-${c.type === 'bitje' ? c.element : 'null'}">${elIcon(c.type === 'bitje' ? c.element : c.type)}</span> <b>${esc(c.name)}</b></td><td>${esc(typeLine(c))}</td><td>${c.level || ''}</td><td>${c.atk ?? ''}</td><td>${c.def ?? ''}</td><td>${RARITY_NAME[c.rarity]}</td><td class="mg-small">${esc([t.keywords.join(', '), ...t.lines].filter(Boolean).join(' '))}</td></tr>`; }).join('')}
+    </tbody></table></div>
+  </section>`);
+  app.querySelector('[data-back]').onclick = () => rulesScreen();
+}
+
+function startTutorial() {
+  show('<div data-duel></div>');
+  const root = app.querySelector('[data-duel]');
+  const state = tutorialState();
+  const me = hub.profile || { nickname: 'Ti' };
+  const tutorial = {
+    state, steps: tutorialSteps(state.tut), botAction: tutorialBot,
+    onDone: async () => {
+      S.save(K().tut, true);
+      unlock('vodic');
+      await ui.modal({ title: 'Vodič opravljen! 🎉', html: '<p>Poznaš osnove: priklic, zanke, napad, odziv in daritev. Dvoboj lahko odigraš do konca proti Vajencu ali se vrneš v meni.</p>', actions: [{ label: 'Igraj naprej', value: 1, kind: 'green' }, { label: 'Meni', value: 0 }] }).then(v => { if (!v) menu(); });
+    },
+  };
+  view = new DuelView(root, {
+    ui, seed: 'arkana-vodic', mode: 'tutorial', tutorial, fast: false,
+    players: [{ deck: [], name: me.nickname || 'Ti', who: ui.who(me, 'sm', { link: false }) }, { deck: [], name: 'Pohorski škrat', who: '<span style="font-size:20px">⛏️</span><b>Pohorski škrat · Vajenec</b>', bot: 'vajenec' }],
+    onQuit: () => rulesScreen(),
+    onEnd: res => setTimeout(async () => { await ui.modal({ title: res.won ? 'Zmaga!' : 'Konec', html: `<p>${res.won ? 'Vodič si končal z zmago.' : 'Dvoboj v vodiču je končan.'} Pravi dvoboji te čakajo v Treningu.</p>` }); menu(); }, 900),
+  }).start();
+  window.__arkana = view;
+}
+
+/* ------------------------------------------------------------ zagon */
+await hub.init({ gameId: GAME });
+uid = hub.userId || 'anon';
+ui.header({ title: 'Arkana' });
+ensureSprite();
+app.innerHTML = '<div class="mg-empty"><span class="mg-spin"></span> Mešam karte …</div>';
+try { await startCloud(hub, () => { if (!view) menu(); }); } catch (e) { console.warn('[arkana] cloud', e); }
+try { for (const a of await hub.getAchievements()) unlocked.add(a.key); } catch { /* */ }
+menu();
+window.addEventListener('pointerdown', () => SND.unlock(), { once: true });

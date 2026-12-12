@@ -53,6 +53,7 @@ import { motoristForkTests } from './motorist5.js';
 import { svetisceTests } from './svetisce.js';
 import { patruljaTests } from './patrulja.js';
 import { koloTests } from './kolo.js';
+import { arkanaTests } from './arkana.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -1674,6 +1675,8 @@ koloTests(test, { eq, ok });
 kazinoTests(test, { eq, ok });
 /* ------------------------------------------------------- Minigolf 3D (tests/minigolf3d.js) */
 minigolf3dTests(test, { eq, ok });
+/* ------------------------------------------------------- Arkana (tests/arkana.js) */
+arkanaTests(test, { eq, ok });
 
 /**
  * Zaženi vse teste.
