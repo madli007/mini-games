@@ -844,7 +844,7 @@ Kamnito kolo (lahko skupaj z Jamarjem).
 
 ### Zbirateljska igra s kartami (5. 12. 2026)
 
-77. 🟡 **Arkana (zbirateljska igra s kartami v duhu Yu-Gi-Oh)** — 1. del narejen (prompt 72, `9f9a58e`: motor, set 1, decki, trening, peskovnik), 2. del (prompt 73, `COMMIT`: iskre, zbirka, paketki, album, prah); 74–77 čakajo — ★★★ (delovno ime; drugi predlogi: *Karte usode*,
+77. 🟡 **Arkana (zbirateljska igra s kartami v duhu Yu-Gi-Oh)** — 1. del narejen (prompt 72, `9f9a58e`: motor, set 1, decki, trening, peskovnik), 2. del (prompt 73, `845b085`: iskre, zbirka, paketki, album, prah); 74–77 čakajo — ★★★ (delovno ime; drugi predlogi: *Karte usode*,
     *Dvoboj senc*) — dvoboji s kartami, **odpiranje paketkov**, zbirka, deckbuilding, trgovanje in tržnica
     - **Občutek:** dvoboj dveh igralcev s **pošastmi** (napad/obramba, položaj napad ali obramba, karta lahko leži
       obrnjena), **uroki** in **pastmi** (odziv v nasprotnikovi potezi), žrtvovanje šibkejših pošasti za priklic

@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Arkana 2/6 — iskre, zbirka, paketki z redkostmi, album in prah
 
-> **Stanje:** ✅ narejeno (`COMMIT`, 12. 12. 2026) — gospodarstvo v `games/arkana/README.md`, »Ni bilo preverjeno« v `PROGRESS.md`; naslednji deli: 74, 75, 76
+> **Stanje:** ✅ narejeno (`845b085`, 12. 12. 2026) — gospodarstvo v `games/arkana/README.md`, »Ni bilo preverjeno« v `PROGRESS.md`; naslednji deli: 74, 75, 76
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/73-arkana-zbirka.md in ga v celoti izvedi.«**
