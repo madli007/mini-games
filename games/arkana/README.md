@@ -61,7 +61,7 @@ more biti tarča urokov in zank), *Edinstvena*. Vse učinke opisuje [`engine/eff
 Online prek `shared/progress.js` (`cloud.js`): slot `decki` (shranjeni decki, z nagrobniki za izbrise) in slot
 `napredek` (statistika, zmage po prednastavljenih deckih, opravljen vodič). Lokalno ostanejo le nastavitve (zvok,
 hitrost, zadnja izbira) in tekoči dvoboj. Po vsakem dvoboju `hub.reportGame`, XP (15, +20 za zmago, +15 za zmago proti
-Mojstru), dogodka `arkana:win` in `arkana:big` (priklic ravni 6+) za naloge, dosežki iz `shared/achievements.js`.
+Mojstru; v kampanji 20/+25/+45 za šefa), dogodka `arkana:win` in `arkana:big` (priklic ravni 6+) za naloge, dosežki iz `shared/achievements.js`.
 
 ## Bot
 
@@ -131,17 +131,104 @@ besedila ostanejo v `set1.js`, `node tools/arkana-sql.mjs --write` obnovi blok, 
 Prompt je predlagal 90 % v 4–6 tednih; s 7 navadnimi kartami na paketek in izdelavo navadnih je 90 % hitreje (~2 tedna),
 zadnje super in ultra pa zahtevajo ~2 meseca, kar je bolj pomembno za dolgoročni cilj. Zato cilj 90 % 10–30 dni.
 
+## Kampanja (prompt 74)
+
+**Dežela arkan**: ilustriran SVG zemljevid (`ui/campaign.js`) s petimi pokrajinami — Pohorski gozd (Zemlja), Ljubljansko
+barje (Voda), Kras (Zrak), Triglavsko pogorje (Svetloba), Morin grad (Senca). V vsaki so štirje nasprotniki in šef
+(25 dvobojev), poleg tega trgovca (dnevna ponudba karte), trije izzivi z omejitvijo decka in pet skrinj. Vozlišča se
+odklepajo po vrsti (naslednja pokrajina po šefu prejšnje), izzivi in skrinje z zvezdicami pokrajine. Zemljevid je
+navpičen in se na telefonu drsi; ob odprtju se pomakne na naslednjega nasprotnika.
+
+- **Podatki** (en vir): `campaign/data.js` — nasprotniki (ime, naziv, rod in barve za portret iz istega generatorja kot
+  karte, opis, tematski deck, osebnost, raven bota, dialogi *pred dvobojem / ob prvi daritvi / ob zmagi / ob porazu*),
+  pravila pokrajin, zvezdice, nagrade. `campaign/logic.js` — odklepanje, zvezdice, nagrade, omejitve deckov,
+  `campaignConfig()` za strežnik (`tools/arkana-sql.mjs` → `public.arkana_config 'campaign'`).
+- **Zvezdice** (bitna maska): zmaga · zmaga z vsaj X vitalnosti · dodatni pogoj (brez urokov, brez zank, brez daritev,
+  deck iz zbirke, v N potezah, priklic ravni N). Skupaj 84 (25 dvobojev + 3 izzivi).
+- **Pravila pokrajin** so parametri motorja (`rules.field`, `rules.vitBy`), ne posebna koda: aure (`+NAP/OBR` za element,
+  rod, raven; za oba ali enega igralca), sprožilca `onTurnStart` in `onDestroy` (škoda, zdravljenje, vlečenje),
+  različna začetna vitalnost. Validator `checkRules` v `engine/vocab.js`. Šefi: Škratji kralj (Zemlja +300 OBR),
+  Barjanski zmaj (vsak izgubi 100 na začetku poteze), Erazem Predjamski (5000 vitalnosti, od 3. poteze karta več),
+  Zeleni lovec (6000 vitalnosti), Morana (5000, Senca +300 NAP, uničeno bitje stane lastnika 200).
+- **Ekskluzivne karte** (set `kampanja`, K1/7–K7/7, `cards/kampanja.js`): samo nagrade šefov — Krona Pohorja, Barjanski
+  zmaj, Kolišče, Predjamski grad, Zeleni lovec, Morana, Ledeni dih. Niso v paketkih in jih ni mogoče izdelati; v albumu
+  so v razdelku »Kampanja« z namigom, kateri šef jih podari.
+- **Osebnosti bota** (`bot/bot.js` `PERSONAS`): *agresiven*, *previden*, *zankar*, *kombo*, *kaotičen* — uteži ocene
+  stanja + pravila odločanja (prednost napadov, nastavljanja, velikih priklicev, varčevanje daritev, naključne napake).
+  Vse je deterministično iz semena dvoboja. Bot pri mulliganu obdrži veliko bitje (kombo) in pozna pravilo pokrajine,
+  ker ga motor upošteva v `stats` in oceni stanja. Šefe uglašuje še `random` (delež napak) in `reply: false` (Mojster
+  brez pogleda na nasprotnikov odgovor).
+- **Decki**: prednastavljeni in »moji decki« (iz zbirke; manjkajoče karte blokirajo z razlogom), peskovnik ne.
+  Izzivi omejijo deck (največ raven 4 · en element · brez ultra).
+- **Nagrade na strežniku** (`arkana_campaign_win`): prva zmaga 20–40 ✦ (šef 80 ✦ + 2 paketka + ekskluzivna karta),
+  posamezni nasprotniki karto ali paketek, vsaka nova zvezdica 4–8 ✦, ponovitev 3–9 ✦ (največ 10 nagrajenih na dan,
+  vsaj 45 s narazen), skrinje paketek/iskre/prah, trgovec redko 150 ✦ / super 450 ✦ (ena karta na dan). Strežnik preveri
+  odklepanje, dvojno prvo nagrado, dnevne omejitve in velikost povzetka; shrani povzetek (prstni odtis decka, seme, poteze,
+  vitalnost, dnevnik dejanj). Zvezdic strežnik ne more preveriti (časten način, kot lestvice) — zvezdica prinese le
+  enkratno majhno nagrado.
+- **Samo online** (odločitev): kampanja deli iskre in karte, zato je kot zbirka samo s povezavo (»Kampanja deluje samo s
+  povezavo«); trening, predloge, peskovnik in vodič ostanejo offline. Tekoči dvoboj kampanje preživi osvežitev strani.
+- **Hub**: `reportGame` po vsakem dvoboju, XP 20 (+25 zmaga, +45 šef), dogodka `arkana:camp` in `arkana:boss` (naloga
+  »Premagaj šefa v kampanji Arkane«), dosežki `poglavje-1`…`-5`, `finale` (vseh 25), `vse-zvezdice`.
+
+### Težavnost (simulacija `node tests/arkana-sim.js --campaign --n 100`)
+
+Igralec je bot Mojster; »preset« = povprečje šestih prednastavljenih deckov, »dober« = uglašen deck za pokrajino
+(`GOOD_DECKS`, z nagradami prejšnjih šefov). Cilji: 1. poglavje s predlogo 70–90 %, finale s predlogo < 30 %, z dobrim
+deckom 45–70 %. Simulacija ne upošteva omejitev izzivov.
+
+| Pokrajina | Nasprotnik | preset | dober |
+|---|---|---|---|
+| 1 | Škrat Pikec | 97 % | 100 % |
+| 1 | Medvedka Mrmra | 65 % | 87 % |
+| 1 | Smolar Jaka | 76 % | 92 % |
+| 1 | Vila Pohorka | 94 % | 98 % |
+| 1 | 👑 Škratji kralj | 72 % | 88 % |
+| 2 | Koliščar Bor | 61 % | 68 % |
+| 2 | Vešča Zalka | 80 % | 93 % |
+| 2 | Povodna deklica Lina | 61 % | 69 % |
+| 2 | Črni mlinar | 73 % | 89 % |
+| 2 | 👑 Barjanski zmaj | 63 % | 75 % |
+| 2 | ◆ izziv Megla nad Ižico | 86 % | 94 % |
+| 3 | Kraški pastir Tone | 48 % | 90 % |
+| 3 | Burjač | 72 % | 90 % |
+| 3 | Človeška ribica Proteja | 53 % | 63 % |
+| 3 | Jamska vila Škocjanka | 66 % | 80 % |
+| 3 | 👑 Erazem Predjamski | 27 % | 62 % |
+| 3 | ◆ izziv Vrtača brez dna | 60 % | 87 % |
+| 4 | Trentar Andrej | 28 % | 72 % |
+| 4 | Ajdovska deklica | 60 % | 82 % |
+| 4 | Kresnica Mila | 46 % | 76 % |
+| 4 | Bela žena s Komne | 33 % | 52 % |
+| 4 | 👑 Zeleni lovec | 39 % | 75 % |
+| 4 | ◆ izziv Severna stena | 41 % | 67 % |
+| 5 | Volkodlak Rajko | 36 % | 65 % |
+| 5 | Grobni čuvaj | 46 % | 79 % |
+| 5 | Vedomec Mrak | 38 % | 72 % |
+| 5 | Kralj Matjaž | 41 % | 65 % |
+| 5 | 👑 Morana | 24 % | 53 % |
+
+1. poglavje s predlogo povprečno 81 %. Erazem je bil sprva pretežak (7–12 % s predlogo): začetna vitalnost skoraj ne
+vpliva, odločilna je raven bota, zato ima Mojster brez pogleda na odgovor in nekaj napak.
+
+### Gospodarstvo s kampanjo (`node tests/arkana-econ-sim.js`)
+
+Enkratne nagrade kampanje: ~1540 ✦ + 18 paketkov + 700 ◇ (≈ 33 paketkov). Igralec, ki dnevno odigra ~0,8 novega
+vozlišča in 5 ponovitev, odpre ~2,5 paketka na dan in zbere album v ~38 dneh (brez kampanje 64). Cilji: 20–45 paketkov,
+album 30–85 dni, 1–2,6 paketka na dan.
+
 ## Struktura
 
 ```
 engine/   rng.js (mulberry32), vocab.js (besednjak + validator), game.js (motor), describe.js (besedilo kart), effects.md
-cards/    set1.js (90 kart, set »zora«), index.js
+cards/    set1.js (90 kart, set »zora«), kampanja.js (7 ekskluzivnih kart), index.js
 decks/    presets.js (6 deckov po 30 kart)
-bot/      bot.js (Vajenec, Vešč, Mojster)
+bot/      bot.js (Vajenec, Vešč, Mojster + osebnosti kampanje)
+campaign/ data.js (pokrajine, nasprotniki, dialogi, nagrade), logic.js (odklepanje, zvezdice, decki, config za SQL)
 art/      art.js (proceduralne SVG ilustracije)
 cards/    packs.js (paketki, gospodarstvo, prah, začetni decki — en vir za SQL in sim)
 ui/       card.js (okvir, hrbet, redkosti/različice), board.js (dvoboj), deckbuilder.js, tutorial.js,
-          packs.js (trgovina, obred, povzetek), album.js, tilt.js (nagib)
+          packs.js (trgovina, obred, povzetek), album.js, tilt.js (nagib), campaign.js (zemljevid, uvod, skrinje, trgovec)
 cloud.js  napredek online, koda decka · collection.js (stanje zbirke) · sound.js (Kenney + WebAudio) · sounds/ (OGG)
-game.js   meni, trening, rezultati, decki, statistika, pravila, zbirka
+game.js   meni, trening, kampanja, rezultati, decki, statistika, pravila, zbirka
 ```

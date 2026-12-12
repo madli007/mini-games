@@ -1,5 +1,6 @@
 /* =====================================================================
-   ARKANA — album: vse karte kompleta po številki (001/090), manjkajoče kot temne silhuete z imenom,
+   ARKANA — album: vse karte kompleta po številki (001/090) + razdelek »Kampanja« (K1/7, nagrade šefov),
+   manjkajoče kot temne silhuete z imenom,
    napredek po kompletu, redkosti in različicah, pregled karte z »Izdelaj« / »Razstavi«.
    Album prijatelja je samo za branje (zbirke so berljive vsem prijavljenim).
    ===================================================================== */
@@ -12,6 +13,11 @@ import { col, applyState, errText } from '../collection.js';
 import { tiltHTML, tiltAll } from './tilt.js';
 import { dismantleSurplus, walletHTML } from './packs.js';
 import * as SND from '../sound.js';
+import { KAMPANJA } from '../cards/kampanja.js';
+import { NODES } from '../campaign/data.js';
+
+/** Kje se dobi karta kampanje (ime nasprotnika, ki jo podari). */
+const FROM = Object.fromEntries(NODES.flatMap(n => (n.reward?.cards || []).map(c => [c, n])));
 
 const pct = ([a, b]) => (b ? Math.round((100 * a) / b) : 0);
 const best = rows => (rows.some(r => r.finish === 'duh') ? 'duh' : rows.some(r => r.finish === 'ultimativna') ? 'ultimativna' : 'osnovna');
@@ -74,11 +80,17 @@ export function albumScreen(ctx) {
       if (q && !d.name.toLowerCase().includes(q)) return false;
       return true;
     });
-    root.querySelector('[data-grid]').innerHTML = list.length ? list.map(d => {
+    const cell = d => {
       const rows = c.filter(r => r.card === d.id);
       const n = counts[d.id] || 0;
-      return `<div class="ak-cell" data-id="${d.id}">${cardHTML(d, { size: 'm', finish: n ? best(rows) : null, missing: !n })}${n ? `<span class="ak-own">×${n}</span>` : ''}<span class="ak-no">${cardNo(d.id)}</span></div>`;
-    }).join('') : '<p class="mg-muted">Nobena karta ne ustreza filtrom.</p>';
+      const hint = !n && d.set === 'kampanja' && FROM[d.id] ? `<span class="ak-reward-hint">${FROM[d.id].boss ? '👑 Nagrada šefa' : 'Nagrada'}: ${esc(FROM[d.id].name)}</span>` : '';
+      return `<div class="ak-cell" data-id="${d.id}">${cardHTML(d, { size: 'm', finish: n ? best(rows) : null, missing: !n })}${hint}${n ? `<span class="ak-own">×${n}</span>` : ''}<span class="ak-no">${cardNo(d.id)}</span></div>`;
+    };
+    const zora = list.filter(d => d.set !== 'kampanja'), kamp = list.filter(d => d.set === 'kampanja');
+    const kHave = KAMPANJA.filter(d => counts[d.id]).length;
+    root.querySelector('[data-grid]').innerHTML = list.length ? zora.map(cell).join('')
+      + (kamp.length ? `<h3 class="ak-h3 ak-albhead" style="grid-column:1/-1"><span>🗺 Kampanja — ekskluzivne karte</span><small class="mg-muted">${kHave}/${KAMPANJA.length} · samo kot nagrada šefov in nasprotnikov</small></h3>${kamp.map(cell).join('')}` : '')
+      : '<p class="mg-muted">Nobena karta ne ustreza filtrom.</p>';
   }
 
   async function detail(id) {
@@ -100,9 +112,9 @@ export function albumScreen(ctx) {
       title: '', wide: true,
       html: `<div class="ak-preview">${tiltHTML(cardHTML(d, { size: 'l', finish: show, missing: !n }))}<div class="ak-preview__side">
         <p class="mg-small mg-muted" style="margin:0">${cardNo(id)} · ${esc(typeLine(d))} · ${RARITY_NAME[d.rarity]}</p>
-        ${n ? t.lines.map(l => `<p class="ak-kwhelp">${esc(l)}</p>`).join('') : '<p class="ak-kwhelp">Te karte še nimaš.</p>'}
+        ${n ? t.lines.map(l => `<p class="ak-kwhelp">${esc(l)}</p>`).join('') : `<p class="ak-kwhelp">Te karte še nimaš.${d.set === 'kampanja' && FROM[id] ? ` Dobiš jo v kampanji: ${FROM[id].boss ? 'nagrada šefa' : 'nagrada nasprotnika'} ${esc(FROM[id].name)}.` : ''}</p>`}
         <div class="ak-vars">${FINISHES.map(fi => { const r = rows.find(x => x.finish === fi); return `<div><span>${fi === 'osnovna' ? 'Osnovna' : fi === 'ultimativna' ? '◈ Ultimativna' : '✧ Duh'}</span><b>${r ? '×' + r.qty : '—'}</b></div>`; }).join('')}</div>
-        ${mine ? `<p class="mg-small mg-muted" style="margin:0">${cost == null ? 'Super in ultra redkih kart ni mogoče izdelati — najdeš jih le v paketkih.' : n >= DUST.craftMax ? `Imaš ${n} izvode — izdelaš lahko do ${DUST.craftMax}.` : `Izdelava: ${cost} ◇ (imaš ${prah} ◇).`}</p>` : ''}
+        ${mine ? `<p class="mg-small mg-muted" style="margin:0">${cost == null ? (d.set === 'kampanja' ? 'Kart kampanje ni mogoče izdelati in jih ni v paketkih.' : 'Super in ultra redkih kart ni mogoče izdelati — najdeš jih le v paketkih.') : n >= DUST.craftMax ? `Imaš ${n} izvode — izdelaš lahko do ${DUST.craftMax}.` : `Izdelava: ${cost} ◇ (imaš ${prah} ◇).`}</p>` : ''}
       </div></div>`,
       actions,
       onOpen: box => tiltAll(box),

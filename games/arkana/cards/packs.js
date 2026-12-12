@@ -5,6 +5,7 @@
    Verjetnosti so v desettisočinkah (celo število, brez zaokroževanja v plpgsql).
    ===================================================================== */
 import { SET1 } from './set1.js';
+import { KAMPANJA } from './kampanja.js';
 import { PRESETS } from '../decks/presets.js';
 
 export const RARITIES = ['navadna', 'redka', 'super', 'ultra'];
@@ -64,7 +65,9 @@ export function packConfig(id = 'zora') {
 /** Številka karte v kompletu (1-osnovana) in skupno število. */
 export const CARD_NO = Object.fromEntries(SET1.map((c, i) => [c.id, i + 1]));
 export const SET_SIZE = { zora: SET1.length };
-export const cardNo = id => String(CARD_NO[id] || 0).padStart(3, '0') + '/' + String(SET1.length).padStart(3, '0');
+const K_NO = Object.fromEntries(KAMPANJA.map((c, i) => [c.id, i + 1]));
+/** Številka v albumu: 001/090 (Zora arkan) ali K1/7 (ekskluzivne karte kampanje). */
+export const cardNo = id => (K_NO[id] ? `K${K_NO[id]}/${KAMPANJA.length}` : String(CARD_NO[id] || 0).padStart(3, '0') + '/' + String(SET1.length).padStart(3, '0'));
 
 /** Začetni decki (karta → število) za arkana_starter. */
 export const STARTERS = Object.fromEntries(PRESETS.map(p => [p.id, p.cards]));

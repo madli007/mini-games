@@ -16,6 +16,8 @@ import { CARD } from '../cards/index.js';
 export const DEFAULT_RULES = {
   vit: 4000, hand: 5, maxHand: 8, deckMin: 30, deckMax: 40, copies: 3,
   slots: 5, spellSlots: 4, first: 0, maxTurns: 90, mulligan: true, teams: null,
+  vitBy: null,      // začetna vitalnost po igralcih (npr. [4000, 6000]); null = vsi `vit`
+  field: null,      // pravilo pokrajine (kampanja): { auras, onTurnStart, onDestroy } — vocab.js checkRules
 };
 
 /* ------------------------------------------------------------ neznane karte (viewFor) */
@@ -88,6 +90,9 @@ export function stats(s, uid) {
         }
       }
     }
+    // pravilo pokrajine: stalne spremembe bitij (npr. »vsa bitja Vode +200 OBR«)
+    const ra = s.rules.field?.auras;
+    if (ra) for (const a of ra) if ((a.p == null || a.p === L.p) && filterOk(s, a.filter, uid, d, null)) { atk += a.atk | 0; def += a.def | 0; }
   }
   return { atk: Math.max(0, atk), def: Math.max(0, def), level: d.level | 0 };
 }
@@ -151,7 +156,7 @@ export function createGame({ seed, players, rules = {} }) {
     }
     shuffle(rng, deck);
     s.players.push({
-      name: pl.name || `Igralec ${p + 1}`, vit: R.vit, deck, hand: [], field: Array(R.slots).fill(null),
+      name: pl.name || `Igralec ${p + 1}`, vit: (R.vitBy && R.vitBy[p]) || R.vit, deck, hand: [], field: Array(R.slots).fill(null),
       spells: Array(R.spellSlots).fill(null), pozaba: [], exile: [], summoned: false, mull: R.mulligan ? null : true, out: false,
       st: { dmg: 0, maxLv: 0, best: null, summons: 0 },
     });
@@ -244,6 +249,26 @@ function heal(s, p, n, ev) {
   ev.push({ t: 'heal', p, amount: n, vit: P.vit });
 }
 
+/**
+ * Sprožilci pravila pokrajine (rules.field.onTurnStart / onDestroy): [{ action: damage|heal|draw, who, amount, from? }].
+ * who: 'active' (igralec na potezi / lastnik uničenega bitja), 'other' (njegovi nasprotniki), 'all'.
+ */
+function ruleHooks(s, kind, p, ev) {
+  const list = s.rules.field?.[kind];
+  if (!list || s.winner != null) return;
+  for (const h of list) {
+    if (h.from && s.turn < h.from) continue;
+    const who = h.who === 'other' ? opponents(s, p) : h.who === 'all' ? s.players.map((_, i) => i).filter(i => alive(s, i)) : [p];
+    ev.push({ t: 'rule', kind, action: h.action, p });
+    for (const q of who) {
+      if (s.winner != null) return;
+      if (h.action === 'damage') damage(s, q, h.amount, ev, null);
+      else if (h.action === 'heal') heal(s, q, h.amount, ev);
+      else if (h.action === 'draw') for (let i = 0; i < h.amount && s.winner == null; i++) drawCard(s, q, ev);
+    }
+  }
+}
+
 function freeSlot(arr) { return arr.findIndex(x => !x); }
 
 /** Postavi bitje na polje. */
@@ -295,6 +320,7 @@ function destroy(s, uid, ev) {
     for (const f of d.effects) {
       if (f.trigger === 'onDestroy' || (f.trigger === 'onSummon' && has(d, 'odmev'))) runEffect(s, { uid, p: L.p }, f, {}, ev);
     }
+    ruleHooks(s, 'onDestroy', L.p, ev);
   }
   return true;
 }
@@ -523,6 +549,8 @@ function startTurn(s, p, ev) {
     return;
   }
   if (!(s.turn === 1)) { if (!drawCard(s, p, ev)) return; }
+  ruleHooks(s, 'onTurnStart', p, ev);
+  if (s.winner != null) return;
   triggerField(s, p, 'onTurnStart', ev);
   if (s.winner != null) return;
   s.phase = 'glavna';

@@ -43,7 +43,8 @@ PROGRESS.md                               dnevnik dela
   lokalni adapter RPC-je zavrne (`online_only`) in izidov ne ponareja. Žetoni → kovanci ne sme obstajati nikjer.
   Predmeti s `currency: 'chips'` se kupijo samo z žetoni (nikoli v dnevni ponudbi).
   **Delna izjema: zbirka Arkane** (iskre ✦, paketki, album, prah; `hub.arkana`, `supabase/games/arkana.sql`) je samo online —
-  lokalni adapter vrne `online_only`, UI pokaže »Zbirka deluje samo s povezavo«; trening, predloge, peskovnik in vodič delujejo
+  lokalni adapter vrne `online_only`, UI pokaže »Zbirka deluje samo s povezavo«; enako **kampanja** (iskre, karte, zvezdice na
+  strežniku: »Kampanja deluje samo s povezavo«); trening, predloge, peskovnik in vodič delujejo
   offline, zato Arkana v `games.json` **nima** `"online": true`. Iskre → kovanci ne sme obstajati.
 - Realtime igre: stanje prek `room.send` (broadcast), ne pišemo v bazo za vsak tick. Host preverja pravila
   in mora preživeti **prenos hosta** (`hostChanged`) — stanje redno pošiljaj vsem.

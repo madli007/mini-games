@@ -33,7 +33,8 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   (zbirateljska igra s kartami iz slovenskih pripovedk: 90 kart z lastnimi proceduralnimi ilustracijami, bitja, uroki in zanke,
   daritve in odzivni sklad, 6 prednastavljenih deckov, bot Vajenec/Vešč/Mojster, trening, peskovnik za decke, interaktivni vodič;
   zbirka na strežniku z iskrami ✦, paketki z obredom odpiranja in javnimi verjetnostmi, holo redkosti, album in prah;
-  kampanja, dvoboji in tržnica pridejo v promptih 74–77) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
+  kampanja »Dežela arkan« s 5 pokrajinami, 25 nasprotniki z osebnostjo in dialogi, šefi s pravili pokrajine in ekskluzivnimi kartami,
+  zvezdicami in nagradami na strežniku; dvoboji in tržnica pridejo v promptih 75–77) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
   [`prompts/README.md`](prompts/README.md)).
 - Čisti HTML/CSS/JS z ES moduli. **Brez build koraka, brez npm odvisnosti.** Izjema: Godot igre (Minigolf 3D) imajo
   izvoz commitan v `games/<id>/engine/`; ponovno ga ustvari `tools/godot-export.ps1` (glej `godot/minigolf3d/README.md`).
@@ -159,7 +160,7 @@ games/minigolf3d/                         Minigolf 3D: HTML ovojnica (game.js, l
 godot/minigolf3d/                         Godot projekt Minigolfa 3D (scripts/, holes/, tests/, tools/ · README.md)
 games/kolo/                               Kamnito kolo (sim, patterns, track, sections/, daily, bosses/, bot, replay, ghost · README.md)
 games/arkana/                             Arkana (engine/ motor + besednjak učinkov, cards/, decks/, bot/, art/, ui/, cloud, sound · README.md)
-tests/arkana-sim.js                       simulacija ravnotežja deckov Arkane (node tests/arkana-sim.js --n 200)
+tests/arkana-sim.js                       simulacija ravnotežja deckov Arkane (node tests/arkana-sim.js --n 200; --campaign težavnost kampanje)
 tests/arkana-econ-sim.js                  gospodarstvo zbirke Arkane (node tests/arkana-econ-sim.js)
 tools/arkana-sql.mjs, arkana-golden.mjs   karte/paketki Arkane → SQL, enakost žreba JS = SQL
 supabase/schema.sql                       shema huba (idempotentna)

@@ -493,8 +493,9 @@ export const hub = {
 
   /**
    * RPC arkana_<fn>: 'state' · 'starter' {p_deck} · 'open_pack' {p_set, p_count} · 'reward' {p_kind, p_level} ·
-   * 'exchange' · 'dismantle' {p_items} · 'craft' {p_card} · 'album' {p_user}. Menjava posodobi kovance v glavi.
-   * @throws err.code not_enough_iskre · not_enough_prah · not_enough_coins · exchange_limit · too_fast · daily_limit ·
+   * 'exchange' · 'dismantle' {p_items} · 'craft' {p_card} · 'album' {p_user} · kampanja: 'campaign_state' ·
+   * 'campaign_win' {p_node, p_stars, p_summary} · 'campaign_chest' {p_node} · 'campaign_buy' {p_node}. Menjava posodobi kovance v glavi.
+   * @throws err.code locked · already_opened · already_bought · unknown_node · bad_stars · not_enough_iskre · not_enough_prah · not_enough_coins · exchange_limit · too_fast · daily_limit ·
    *   not_owned · not_craftable · craft_max · already_started · online_only …
    */
   async arkana(fn, args = {}) {

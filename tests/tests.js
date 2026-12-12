@@ -13,6 +13,7 @@ import * as E from '../shared/economy.js';
 import * as Q from '../shared/quests.js';
 import { kazinoTests } from './kazino.js';
 import { arkanaZbirkaTests } from './arkana-zbirka.js';
+import { arkanaKampanjaTests } from './arkana-kampanja.js';
 import * as K from '../shared/cosmetics.js';
 import * as SIM from './economy-sim.js';
 import * as L from '../games/ladjice/logic.js';
@@ -1679,6 +1680,7 @@ minigolf3dTests(test, { eq, ok });
 /* ------------------------------------------------------- Arkana (tests/arkana.js) */
 arkanaTests(test, { eq, ok });
 arkanaZbirkaTests(test, { eq, ok });
+arkanaKampanjaTests(test, { eq, ok });
 
 /**
  * Zaženi vse teste.

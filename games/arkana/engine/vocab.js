@@ -135,6 +135,35 @@ function validateEffect(c, f) {
   return err;
 }
 
+/**
+ * Pravilo pokrajine (rules.field v motorju, kampanja): JSON učinki, ne posebni primeri v jedru.
+ *   auras:       [{ filter: { element?, rod?, type?, maxLevel?, minLevel? }, p?: igralec, atk?, def? }]
+ *   onTurnStart: [{ action: 'damage'|'heal'|'draw', who: 'active'|'other'|'all', amount, from?: poteza }]
+ *   onDestroy:   [{ action: 'damage'|'heal'|'draw', who: 'active' (lastnik)|'other'|'all', amount }]
+ * Vrne seznam napak.
+ */
+export const RULE_HOOKS = ['onTurnStart', 'onDestroy'];
+export function checkRules(field) {
+  const err = [];
+  if (field == null) return err;
+  if (typeof field !== 'object') return ['pravilo ni objekt'];
+  for (const k of Object.keys(field)) if (k !== 'auras' && !RULE_HOOKS.includes(k)) err.push(`neznan del pravila ${k}`);
+  for (const a of field.auras || []) {
+    if (!a || typeof a !== 'object') { err.push('aura ni objekt'); continue; }
+    for (const k of Object.keys(a.filter || {})) if (!['element', 'rod', 'type', 'maxLevel', 'minLevel'].includes(k)) err.push(`aura: neznan filter ${k}`);
+    if (a.filter?.element && !ELEMENTS.includes(a.filter.element)) err.push('aura: neznan element');
+    if (!(a.atk || a.def)) err.push('aura brez atk/def');
+    if (Math.abs(a.atk | 0) > 1000 || Math.abs(a.def | 0) > 1000) err.push('aura izven ±1000');
+    if (a.p != null && !(a.p === 0 || a.p === 1)) err.push('aura: p 0/1');
+  }
+  for (const k of RULE_HOOKS) for (const h of field[k] || []) {
+    if (!['damage', 'heal', 'draw'].includes(h?.action)) err.push(`${k}: neznano dejanje`);
+    if (!['active', 'other', 'all'].includes(h?.who)) err.push(`${k}: neznan who`);
+    if (!(h?.amount >= 1 && h.amount <= (h.action === 'draw' ? 2 : 1000))) err.push(`${k}: količina izven meje`);
+  }
+  return err;
+}
+
 /** Preveri cel komplet: unikatni id-ji + vsaka karta. */
 export function validateSet(cards) {
   const err = [];

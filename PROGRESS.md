@@ -3215,3 +3215,51 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Karta duh v obredu (redka; videz preverjen le v CSS), žiroskop in nagib na pravem telefonu (le miška/zibanje).
 - Zvoki obreda (pane brez zvočnega izhoda), `prefers-reduced-motion` z nastavitvijo sistema.
 - Dosežka `album-50`/`album-100` na strežniku (pogoj v kodi; testni profil ima 56 %, `album-50` bi se moral odkleniti).
+
+# Arkana — kampanja »Dežela arkan«, 3. del (prompt 74, 12. 12. 2026)
+
+## Načrt
+- [x] Pravila pokrajin kot parametri motorja (`rules.field`: aure, `onTurnStart`, `onDestroy`; `rules.vitBy`) + validator
+- [x] Osebnosti bota (agresiven, previden, zankar, kombo, kaotičen), mulligan za kombo, `random`/`reply` za uglasitev
+- [x] 7 ekskluzivnih kart (set `kampanja`), `campaign/data.js` (5 pokrajin, 25 nasprotnikov, 3 izzivi, 2 trgovca, 5 skrinj,
+      dialogi), `campaign/logic.js` (odklepanje, zvezdice, nagrade, omejitve, config za SQL)
+- [x] Simulacija težavnosti po vozliščih (`--campaign`), uglasitev šefov; gospodarstvo s kampanjo
+- [x] `supabase/games/arkana.sql`: `arkana_campaign`, `arkana_campaign_log`, RPC `campaign_state/win/chest/buy`, migraciji
+      prek MCP, advisors, preizkus goljufij
+- [x] UI: zemljevid (SVG, okras po pokrajini, poti, zvezdice), uvod z dialogom in izbiro decka, vrstica pravila v dvoboju,
+      oblaček ob prvi daritvi, rezultati z zvezdicami in nagradami, skrinje, trgovec, album »Kampanja«, nadaljevanje po osvežitvi
+- [x] Hub: XP, dogodki `arkana:camp`/`arkana:boss`, 2 nalogi, 7 dosežkov; testi `tests/arkana-kampanja.js` (13)
+
+## Dnevnik
+- **Uglasitev.** Erazem Predjamski je bil s predlogami pri 7–12 %. Vitalnost 4000/5000/8000 je dala skoraj enak izid
+  (36/36/33 od 60), odločila je raven bota (Vešč 59 %, Mojster 12 %). Dodana možnost `reply: false` (Mojster brez
+  nasprotnikovega odgovora) + 12 % napak + lažji deck → 27 % / 62 %. Finale z dobrim deckom je bil 30 % → v simulacijo
+  dodan deck Sence (`GOOD_DECKS[5]`), Morana 24 % / 53 %.
+- **Gospodarstvo.** Prvi predlog nagrad (30–70 ✦, šef 100 ✦, paketek pri vsakem 4. nasprotniku, skrinje do 2 paketka) je
+  dal ≈ 44 paketkov in album v 28 dneh. Znižano na 20–40 ✦ (šef 80), paketek le pri Vili Pohorki in izzivih, skrinje po
+  1 paketek → ≈ 33 paketkov, album v ~38 dneh (brez kampanje 64).
+- **Goljufanje** (DO blok kot testni igralec, povrnjeno): zaklenjeno vozlišče in šef `locked`, neznano vozlišče, zvezdice
+  brez bita zmage in 9 `bad_stars`, povzetek 50 KB `bad_summary`, ponovna prva nagrada ne (le ponovitev), ponovitev
+  takoj po prvi zmagi — **napaka**: prva zmaga ni nastavila razmika, zato je bila takojšnja ponovitev nagrajena; popravljeno
+  (`arkana_campaign_first_gap`), zdaj `too_fast`. 11. ponovitev `daily_limit`, skrinja brez zvezdic `locked`, druga
+  `already_opened`, nakup brez isker `not_enough_iskre`, drugi nakup `already_bought`, neposreden insert `permission denied`.
+- **Advisors.** Security: le obstoječa »anonymous access« (tudi za nove tabele, enako kot ostale), performance: nov še
+  neuporabljen indeks `arkana_campaign_log_user_time`. Ni popravkov.
+- **Brskalnik.** Adapter Supabase ima seznam dovoljenih RPC-jev Arkane → dodani klici kampanje. Zemljevid se je na
+  namizju skrčil (SVG brez širine v flex stolpcu) → `width: 100%`. Emoji 🌫️ se v SVG besedilu ni izrisal → naslovi
+  pokrajin brez emojijev. Ključi dosežkov morajo biti v `unlock('…')` dobesedni (test skladnosti).
+- **Preverjanja.** `node tests/run-node.mjs` 534/534, `tests.html` 534/534, simulacija kampanje (n=100) in gospodarstva
+  v ciljih. Na Supabaseu s »Tester Arkana« (`?igralec=2`): celo 1. poglavje do šefa (Škrat Pikec 3 ★ +28 ✦, takojšnja
+  ponovitev »prehitro«, Medvedka poraz in zmaga, Smolar Jaka, Vila Pohorka, Škratji kralj po dveh porazih: +88 ✦,
+  2 paketka, Krona Pohorja), osvežitev sredi dvoboja (nadaljevanje s pravilom in osebnostjo), skrinja (8 ★), nakup pri
+  trgovcu, album »Kampanja« (1/7 + namigi šefov); prek MCP odklenjeno do kras-4 → Erazem (4000 : 5000, dodatno vlečenje;
+  6 porazov s Stražo svita, zmaga z Nočno moro: +92 ✦, 2 paketka, Predjamski grad, ponovljen dnevnik da isti izid);
+  `?offline=1` »Kampanja deluje samo s povezavo«; 375×812 in namizje; konzola brez napak. Poteze zame je izbiral bot
+  Mojster prek `DuelView.act` (ista pot kot klik), uvod, izbira decka, roka in nagrade so bili klikani v UI.
+
+## Ni bilo preverjeno
+- Ročno igranje vseh potez s klikanjem (poteze je izbiral bot prek UI); šefi 2, 4 in 5 v brskalniku (le simulacija in testi).
+- Oblaček ob prvi daritvi nasprotnika ni bil ujet na posnetku (koda se izvede ob `onEvents`).
+- Dosežki `poglavje-*`, `finale`, `vse-zvezdice` na strežniku (pogoji v kodi; `poglavje-1` bi se moral odkleniti).
+- Izzivi v brskalniku (omejitve deckov preverjene v testih) in zvok ob nagradi.
+- Kenney Music Jingles za fanfaro šefa: ni uporabljen (zvok `craft` ob ekskluzivni karti zadošča; zip ni potreben).

@@ -437,3 +437,65 @@ details.ak-logbox summary { cursor: pointer; color: var(--mg-dim); font-size: 13
 
 /* iskre v glavi igre */
 .ak-iskre-chip { display: inline-flex; align-items: center; flex: none; padding: 6px 10px; border-radius: 12px; border: 2px solid #4a3d8a; background: linear-gradient(#1d1640, #120d2a); color: #ffe27a; font: 700 16px var(--mg-font); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ------------------------------------------------------------ kampanja (ui/campaign.js) */
+.ak-chip { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: #1d1640; border: 1px solid #4a3d8a; color: #ffe27a; font: 700 14px var(--mg-font); white-space: nowrap; }
+.ak-map { width: 100%; max-width: 520px; margin: 0 auto; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(0, 0, 0, .45); }
+.ak-mapsvg { display: block; width: 100%; height: auto; font-family: var(--mg-font); user-select: none; }
+.ak-mtitle { fill: #fff; font-weight: 800; font-size: 15px; paint-order: stroke; stroke: rgba(0, 0, 0, .6); stroke-width: 3px; }
+.ak-mtitle--s { fill: #ffe27a; font-size: 13px; }
+.ak-mpath { fill: none; stroke: #9a90b8; stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; opacity: .7; }
+.ak-mpath.done { stroke: #ffd23f; stroke-dasharray: none; opacity: .9; }
+.ak-mpath.side { stroke-width: 2; stroke-dasharray: 1 5; }
+.ak-mpath.side.done { stroke: #b9e6ff; stroke-dasharray: 4 4; }
+.ak-mnode { cursor: pointer; outline: none; }
+.ak-mnode .ak-mring { fill: #2a2140; stroke: #b9aee0; stroke-width: 3; }
+.ak-mnode.is-done .ak-mring { stroke: #ffd23f; }
+.ak-mnode.is-open .ak-mring { stroke: #fff; stroke-width: 3.5; }
+.ak-mnode.is-locked .ak-mring { stroke: #5a5470; }
+.ak-mnode.is-boss .ak-mring { stroke-width: 4.5; }
+.ak-mnode:focus-visible .ak-mring, .ak-mnode:hover .ak-mring { stroke: #7fe3ff; }
+.ak-mpulse { fill: none; stroke: #fff; stroke-width: 2; opacity: .6; animation: ak-mpulse 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ak-mpulse { from { transform: scale(.85); opacity: .8; } to { transform: scale(1.35); opacity: 0; } }
+.ak-mlabel { fill: #fff; font-size: 10.5px; font-weight: 700; paint-order: stroke; stroke: rgba(0, 0, 0, .75); stroke-width: 3px; }
+.ak-mnode.is-locked .ak-mlabel { fill: #b8b2cc; }
+.ak-mstars { font-size: 11px; fill: #4e4866; paint-order: stroke; stroke: rgba(0, 0, 0, .6); stroke-width: 2px; }
+.ak-mstars .on { fill: #ffd23f; }
+.ak-portrait { width: 84px; height: 84px; border-radius: 50%; overflow: hidden; flex: none; border: 3px solid #b9aee0; box-shadow: 0 3px 12px rgba(0, 0, 0, .45); }
+.ak-portrait svg { width: 100%; height: 100%; display: block; }
+.ak-portrait.is-boss { border-color: #ffd23f; width: 96px; height: 96px; }
+.ak-portrait.is-s { width: 44px; height: 44px; border-width: 2px; }
+.ak-portrait.is-xs { width: 26px; height: 26px; border-width: 2px; display: inline-block; vertical-align: middle; margin-right: 6px; }
+.ak-intro { display: flex; flex-direction: column; gap: 8px; }
+.ak-intro__top { display: flex; gap: 12px; align-items: center; }
+.ak-intro__who h3 { margin: 2px 0 0; font-size: 22px; }
+.ak-ctag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #2a2150; border: 1px solid #5a4aa0; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.ak-ctag--boss { background: #4a3a10; border-color: #ffd23f; color: #ffe27a; }
+.ak-say { position: relative; background: #f6f0ff; color: #1b1426; border-radius: 14px; padding: 8px 12px; font-style: italic; margin-left: 8px; }
+.ak-say::before { content: ''; position: absolute; left: 18px; top: -8px; border: 8px solid transparent; border-top: 0; border-bottom-color: #f6f0ff; }
+.ak-rulebox { background: #1c2a40; border: 1px solid #4f7fc8; border-radius: 10px; padding: 6px 10px; font-size: 14px; }
+.ak-rulebox--r { background: #3a2418; border-color: #c07a4a; }
+.ak-starlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.ak-starlist li span { color: #4e4866; margin-right: 6px; font-size: 16px; }
+.ak-starlist li.on span { color: #ffd23f; }
+.ak-rew { display: flex; flex-direction: column; gap: 4px; background: #1d1640; border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+.ak-rewcards { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.ak-rewcard { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ak-rewcard small { color: #ffe27a; font-weight: 700; }
+.ak-pick--deck button.is-bad { opacity: .5; }
+.ak-pick--deck button.is-bad small { color: var(--mg-orange); }
+.ak-rulebar { text-align: center; font-size: 12.5px; background: #1c2a40; border: 1px solid #4f7fc8; border-radius: 8px; padding: 3px 8px; margin: 2px 0; }
+.ak-saybub { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); z-index: 60; display: flex; gap: 8px; align-items: center; max-width: min(92vw, 460px); background: #f6f0ff; color: #1b1426; border-radius: 14px; padding: 6px 12px 6px 6px; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); animation: ak-banner 3.2s ease forwards; }
+.ak-saybub p { margin: 0; font-size: 14px; }
+.ak-campend { display: flex; flex-direction: column; gap: 10px; }
+.ak-campend.is-won { border-color: #ffd23f; }
+.ak-campres { display: flex; flex-direction: column; gap: 6px; }
+.ak-bigstars { display: flex; justify-content: center; gap: 10px; font-size: 44px; line-height: 1; }
+.ak-bigstars span { color: #3a3450; text-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
+.ak-bigstars span.old { color: #b89a3a; }
+.ak-bigstars span.on { color: #ffd23f; animation: ak-star .5s ease backwards; }
+.ak-bigstars span.on:nth-child(2) { animation-delay: .25s; } .ak-bigstars span.on:nth-child(3) { animation-delay: .5s; }
+@keyframes ak-star { from { transform: scale(0) rotate(-40deg); opacity: 0; } 70% { transform: scale(1.3); } to { transform: none; opacity: 1; } }
+.ak-albhead { margin: 14px 0 4px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+.ak-reward-hint { position: absolute; left: 4px; right: 4px; top: 40%; text-align: center; font: 700 10.5px var(--mg-font); color: #ffe27a; text-shadow: 0 1px 3px #000; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .ak-mpulse, .ak-bigstars span.on, .ak-saybub { animation: none !important; } }

@@ -22,7 +22,7 @@ const deckOf = id => PRESETS.find(p => p.id === id).list;
  * spec = { turn, active, p0: { hand: [id], field: [id | {id,pos,down,turn}], spells: [id | {id,down,turn}], vit }, p1: {...} }
  * Vrne { s, u } kjer je u[`p0:hand:0`] … uid posamezne karte.
  */
-function scene(spec) {
+export function scene(spec) {
   const s = createGame({ seed: spec.seed || 'scena', players: [{ deck: spec.d0 || deckOf('kresni-ogenj') }, { deck: spec.d1 || deckOf('pohorski-skrati') }], rules: { mulligan: false, ...(spec.rules || {}) } });
   const used = new Set();
   const u = {};
@@ -82,13 +82,14 @@ export function arkanaTests(test, { eq, ok }) {
   test('arkana: set 1 — validator brez napak, 90 kart, razmerja vrst in redkosti', () => {
     const errs = validateSet(ALL_CARDS);
     eq(errs.length, 0, errs.slice(0, 3).join(' | '));
-    eq(ALL_CARDS.length, 90);
-    const by = k => ALL_CARDS.reduce((o, c) => ((o[c[k]] = (o[c[k]] || 0) + 1), o), {});
+    const Z = ALL_CARDS.filter(c => c.set === 'zora');
+    eq(Z.length, 90);
+    const by = k => Z.reduce((o, c) => ((o[c[k]] = (o[c[k]] || 0) + 1), o), {});
     const t = by('type'), r = by('rarity');
     ok(t.bitje >= 50 && t.bitje <= 58 && t.urok >= 18 && t.urok <= 22 && t.zanka >= 14 && t.zanka <= 18, JSON.stringify(t));
     ok(r.navadna >= 40 && r.redka >= 20 && r.super >= 10 && r.ultra >= 5 && r.ultra <= 9, JSON.stringify(r));
-    ok(new Set(ALL_CARDS.map(c => c.id)).size === 90, 'podvojen id');
-    for (const c of ALL_CARDS) ok(c.set === 'zora', `${c.id} brez seta`);
+    ok(new Set(ALL_CARDS.map(c => c.id)).size === ALL_CARDS.length, 'podvojen id');
+    for (const c of ALL_CARDS) ok(c.set === 'zora' || c.set === 'kampanja', `${c.id} brez seta`);
   });
   test('arkana: validator zavrne neveljavne karte', () => {
     ok(validateCard({ id: 'x', name: 'X', type: 'bitje', element: 'Ogenj', rod: 'Zver', level: 1, atk: 9000, def: 100, rarity: 'navadna', set: 'zora', keywords: [], art: {}, effects: [] }).length > 0, 'previsok NAP');

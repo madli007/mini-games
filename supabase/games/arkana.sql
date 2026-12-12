@@ -4,7 +4,7 @@
 --  Idempotentno. Zahteva supabase/schema.sql (private.mg_today, private.mg_imul, profiles, coin_ledger).
 --  Klient ničesar ne piše in ne žreba: samo RPC arkana_state(), arkana_starter(deck), arkana_open_pack(komplet, n),
 --  arkana_reward('training', težavnost), arkana_exchange(), arkana_dismantle(karte), arkana_craft(karta),
---  arkana_album(igralec).
+--  arkana_album(igralec); kampanja (prompt 74): arkana_campaign_state/win/chest/buy (razdelek KAMPANJA).
 --  Iskre -> kovanci NE OBSTAJA (ne neposredno ne posredno). Kovanci -> iskre: arkana_exchange().
 --  Žreb: private.arkana_roll = rollPack v games/arkana/cards/packs.js (enakost: tests/arkana-golden.json).
 --  Katalog, paketki, gospodarstvo in začetni decki: blok ARKANA_DATA (node tools/arkana-sql.mjs --write).
@@ -665,6 +665,295 @@ grant execute on function public.arkana_dismantle(jsonb) to authenticated;
 grant execute on function public.arkana_craft(text) to authenticated;
 grant execute on function public.arkana_album(uuid) to authenticated;
 
+-- =====================================================================
+--  KAMPANJA (prompt 74): napredek in nagrade hrani strežnik (od njega zavisijo nagrade), ne le game_saves.
+--  Dvoboj teče na klientu, zato je to na časten način: nagrade so omejene na vozlišče (prva zmaga, nove zvezdice)
+--  in na dan (ponovne zmage). Konfiguracija 'campaign' (odklepanje, nagrade, trgovci) nastane iz
+--  games/arkana/campaign/*.js (node tools/arkana-sql.mjs --write); isLocked/rewardFor v logic.js = ta koda.
+--  RPC: arkana_campaign_state() · arkana_campaign_win(vozlišče, zvezdice, povzetek) · arkana_campaign_chest(vozlišče)
+--       arkana_campaign_buy(vozlišče)
+--  Zvezdice: bitna maska 1 = zmaga, 2 = vitalnost, 4 = dodatni pogoj (popcount = število zvezdic).
+-- =====================================================================
+alter table public.arkana_wallets add column if not exists camp_day date;              -- ponovne zmage kampanje: dan
+alter table public.arkana_wallets add column if not exists camp_n int not null default 0;
+alter table public.arkana_wallets add column if not exists camp_at timestamptz;        -- zadnja nagrajena ponovitev
+
+create table if not exists public.arkana_campaign (
+  user_id     uuid not null references public.profiles(id) on delete cascade,
+  node        text not null check (node ~ '^[a-z0-9-]{1,40}$'),
+  wins        int not null default 0 check (wins >= 0),        -- dvoboj: zmage · skrinja: 1 = odprta
+  stars       int not null default 0 check (stars between 0 and 7),
+  day         date,                                             -- trgovec: dan zadnjega nakupa
+  first_at    timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  primary key (user_id, node)
+);
+
+-- povzetki dvobojev (statistika; dnevnik dejanj omogoča kasnejšo preverbo z istim motorjem)
+create table if not exists public.arkana_campaign_log (
+  id          bigint generated always as identity primary key,
+  user_id     uuid not null references public.profiles(id) on delete cascade,
+  node        text not null,
+  stars       int not null,
+  summary     jsonb not null,
+  granted     jsonb not null,
+  created_at  timestamptz not null default now()
+);
+create index if not exists arkana_campaign_log_user_time on public.arkana_campaign_log (user_id, created_at desc);
+
+alter table public.arkana_campaign     enable row level security;
+alter table public.arkana_campaign_log enable row level security;
+drop policy if exists arkana_campaign_select on public.arkana_campaign;
+create policy arkana_campaign_select on public.arkana_campaign for select to authenticated
+  using (user_id = (select auth.uid()));
+drop policy if exists arkana_campaign_log_select on public.arkana_campaign_log;
+create policy arkana_campaign_log_select on public.arkana_campaign_log for select to authenticated
+  using (user_id = (select auth.uid()));
+revoke all on table public.arkana_campaign, public.arkana_campaign_log from public, anon, authenticated;
+grant select on table public.arkana_campaign, public.arkana_campaign_log to authenticated;
+
+-- število zvezdic igralca v pokrajini (dvoboji in izzivi)
+create or replace function private.arkana_camp_stars(p_uid uuid, p_region text)
+returns int language sql stable security definer set search_path = '' as $$
+  select coalesce(sum((c.stars & 1) + ((c.stars >> 1) & 1) + ((c.stars >> 2) & 1)), 0)::int
+    from public.arkana_campaign c
+    join lateral (select private.arkana_cfg('campaign') -> 'nodes' -> c.node as n) x on true
+   where c.user_id = p_uid and x.n ->> 'region' = p_region and x.n ->> 'kind' in ('duel', 'izziv');
+$$;
+
+-- ali je vozlišče odklenjeno (= isUnlocked v games/arkana/campaign/logic.js)
+create or replace function private.arkana_camp_unlocked(p_uid uuid, p_node text)
+returns boolean language plpgsql stable security definer set search_path = '' as $$
+declare
+  n  jsonb := private.arkana_cfg('campaign') -> 'nodes' -> p_node;
+  r  text;
+begin
+  if n is null then return false; end if;
+  for r in select jsonb_array_elements_text(coalesce(n #> '{req,nodes}', '[]'::jsonb)) loop
+    if not exists (select 1 from public.arkana_campaign c where c.user_id = p_uid and c.node = r and c.wins > 0) then
+      return false;
+    end if;
+  end loop;
+  if n #> '{req,stars}' is not null
+     and private.arkana_camp_stars(p_uid, n #>> '{req,stars,region}') < (n #>> '{req,stars,n}')::int then
+    return false;
+  end if;
+  return true;
+end $$;
+
+-- napredek igralca: { vozlišče: [zmage, zvezdice, dan nakupa] }
+create or replace function private.arkana_camp_progress(p_uid uuid)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_object_agg(c.node, jsonb_build_array(c.wins, c.stars, c.day)), '{}'::jsonb)
+    from public.arkana_campaign c where c.user_id = p_uid;
+$$;
+
+-- dnevna ponudba trgovca (iz datuma in vozlišča; enaka za vse igralce)
+create or replace function private.arkana_camp_offer(p_node text, p_day date)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  cfg   jsonb := private.arkana_cfg('campaign');
+  pool  jsonb := cfg -> 'nodes' -> p_node -> 'pool';
+  card  text;
+  rar   text;
+begin
+  if pool is null or jsonb_array_length(pool) = 0 then return null; end if;
+  card := pool ->> (abs(hashtext(p_node || ':' || p_day::text)) % jsonb_array_length(pool));
+  select k.rarity into rar from public.arkana_cards k where k.id = card;
+  return jsonb_build_object('card', card, 'rarity', rar, 'price', (cfg -> 'merchantPrice' ->> rar)::int);
+end $$;
+
+create or replace function private.arkana_camp_replay(p_uid uuid)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('per_day', (private.arkana_cfg('campaign') ->> 'replayPerDay')::int,
+    'left', greatest(0, (private.arkana_cfg('campaign') ->> 'replayPerDay')::int
+                        - case when w.camp_day = private.mg_today() then w.camp_n else 0 end))
+    from public.arkana_wallets w where w.user_id = p_uid;
+$$;
+
+-- ---------------------------------------------------------------------
+--  RPC: arkana_campaign_state — napredek, dnevne ponudbe trgovcev, preostale nagrajene ponovitve
+-- ---------------------------------------------------------------------
+create or replace function private.arkana_campaign_state()
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid  uuid := auth.uid();
+  d    date := private.mg_today();
+begin
+  perform private.arkana_touch(uid);
+  return jsonb_build_object(
+    'progress', private.arkana_camp_progress(uid), 'replay', private.arkana_camp_replay(uid), 'today', d,
+    'offers', (select coalesce(jsonb_object_agg(e.key, private.arkana_camp_offer(e.key, d)), '{}'::jsonb)
+                 from jsonb_each(private.arkana_cfg('campaign') -> 'nodes') e where e.value ->> 'kind' = 'merchant'),
+    'iskre', (select w.iskre from public.arkana_wallets w where w.user_id = uid));
+end $$;
+
+-- ---------------------------------------------------------------------
+--  RPC: arkana_campaign_win(vozlišče, zvezdice, povzetek) — zmaga v dvoboju kampanje
+--  Prva zmaga: nagrada vozlišča (iskre, paketki, karte — ekskluzivne le pri šefu). Nove zvezdice (2, 4): starReward.
+--  Ponovna zmaga: replay ✦, največ replayPerDay na dan in najmanj replayGapSec med njimi (sicer reason).
+--  napake: not_authenticated · no_profile · unknown_node · bad_stars · bad_summary · locked · too_fast
+-- ---------------------------------------------------------------------
+create or replace function private.arkana_campaign_win(p_node text, p_stars int, p_summary jsonb)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid    uuid := auth.uid();
+  d      date := private.mg_today();
+  cfg    jsonb := private.arkana_cfg('campaign');
+  n      jsonb := cfg -> 'nodes' -> p_node;
+  c      public.arkana_campaign;
+  w      public.arkana_wallets;
+  fst    boolean;
+  nb     int;
+  isk    int := 0;
+  pk     int := 0;
+  cards  jsonb := '[]'::jsonb;
+  rep    boolean := false;
+  why    text := null;
+  rn     int;
+  card   text;
+  g      jsonb;
+begin
+  if n is null or n ->> 'kind' not in ('duel', 'izziv') then raise exception 'unknown_node'; end if;
+  if p_stars is null or p_stars < 1 or p_stars > 7 or (p_stars & 1) = 0 then raise exception 'bad_stars'; end if;
+  if p_summary is null or jsonb_typeof(p_summary) <> 'object' or octet_length(p_summary::text) > 40000 then
+    raise exception 'bad_summary';
+  end if;
+  perform private.arkana_touch(uid);                 -- zaklene denarnico (ena zmaga naenkrat)
+  perform private.arkana_throttle(uid);
+  if not private.arkana_camp_unlocked(uid, p_node) then raise exception 'locked'; end if;
+  select * into c from public.arkana_campaign k where k.user_id = uid and k.node = p_node for update;
+  fst := c.node is null or c.wins = 0;
+  nb := p_stars & ~coalesce(c.stars, 0);
+  select * into w from public.arkana_wallets k where k.user_id = uid;
+  if fst then
+    isk := (n #>> '{reward,iskre}')::int;
+    pk := coalesce((n #>> '{reward,packs}')::int, 0);
+    cards := coalesce(n #> '{reward,cards}', '[]'::jsonb);
+    update public.arkana_wallets k set camp_at = now() where k.user_id = uid;   -- tudi prva zmaga začne razmik
+  else
+    rn := case when w.camp_day = d then w.camp_n else 0 end;
+    if rn >= (cfg ->> 'replayPerDay')::int then why := 'daily_limit';
+    elsif w.camp_at is not null and now() - w.camp_at < make_interval(secs => (cfg ->> 'replayGapSec')::int) then why := 'too_fast';
+    else
+      isk := (n ->> 'replay')::int;
+      rep := true;
+      update public.arkana_wallets k set camp_day = d, camp_n = rn + 1, camp_at = now() where k.user_id = uid;
+    end if;
+  end if;
+  isk := isk + (((nb >> 1) & 1) + ((nb >> 2) & 1)) * (n ->> 'starReward')::int;
+
+  insert into public.arkana_campaign (user_id, node, wins, stars) values (uid, p_node, 1, p_stars)
+  on conflict (user_id, node) do update
+    set wins = public.arkana_campaign.wins + 1, stars = public.arkana_campaign.stars | excluded.stars, updated_at = now();
+  if isk > 0 then
+    perform private.arkana_add(uid, 'iskre', isk, case when fst then 'campaign' when rep then 'campaign-replay' else 'campaign-star' end, p_node);
+  end if;
+  if pk > 0 then
+    insert into public.arkana_packs (user_id, set, source, qty) values (uid, 'zora', 'kampanja:' || p_node, pk)
+    on conflict (user_id, set, source) do update set qty = public.arkana_packs.qty + excluded.qty;
+  end if;
+  for card in select jsonb_array_elements_text(cards) loop
+    perform private.arkana_give(uid, card, 'osnovna', 1);
+  end loop;
+  g := jsonb_build_object('first', fst, 'iskre', isk, 'packs', pk, 'cards', cards, 'stars', nb, 'replay', rep, 'reason', why);
+  insert into public.arkana_campaign_log (user_id, node, stars, summary, granted) values (uid, p_node, p_stars, p_summary, g);
+  return private.arkana_info(uid) || jsonb_build_object('granted', g, 'progress', private.arkana_camp_progress(uid),
+    'replay', private.arkana_camp_replay(uid), 'collection', private.arkana_coll(uid));
+end $$;
+
+-- ---------------------------------------------------------------------
+--  RPC: arkana_campaign_chest(vozlišče) — skrinja (enkrat, ko je odklenjena z zvezdicami)
+--  napake: unknown_node · locked · already_opened · too_fast
+-- ---------------------------------------------------------------------
+create or replace function private.arkana_campaign_chest(p_node text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid  uuid := auth.uid();
+  n    jsonb := private.arkana_cfg('campaign') -> 'nodes' -> p_node;
+  isk  int;
+  pk   int;
+  pr   int;
+begin
+  if n is null or n ->> 'kind' <> 'chest' then raise exception 'unknown_node'; end if;
+  perform private.arkana_touch(uid);
+  perform private.arkana_throttle(uid);
+  if not private.arkana_camp_unlocked(uid, p_node) then raise exception 'locked'; end if;
+  insert into public.arkana_campaign (user_id, node, wins) values (uid, p_node, 1) on conflict (user_id, node) do nothing;
+  if not found then raise exception 'already_opened'; end if;
+  isk := coalesce((n #>> '{reward,iskre}')::int, 0);
+  pk := coalesce((n #>> '{reward,packs}')::int, 0);
+  pr := coalesce((n #>> '{reward,prah}')::int, 0);
+  if isk > 0 then perform private.arkana_add(uid, 'iskre', isk, 'chest', p_node); end if;
+  if pr > 0 then perform private.arkana_add(uid, 'prah', pr, 'chest', p_node); end if;
+  if pk > 0 then
+    insert into public.arkana_packs (user_id, set, source, qty) values (uid, 'zora', 'kampanja:' || p_node, pk)
+    on conflict (user_id, set, source) do update set qty = public.arkana_packs.qty + excluded.qty;
+  end if;
+  return private.arkana_info(uid) || jsonb_build_object('granted', jsonb_build_object('iskre', isk, 'packs', pk, 'prah', pr),
+    'progress', private.arkana_camp_progress(uid));
+end $$;
+
+-- ---------------------------------------------------------------------
+--  RPC: arkana_campaign_buy(vozlišče) — dnevna ponudba trgovca (en nakup na dan in trgovca)
+--  napake: unknown_node · locked · already_bought · not_enough_iskre · too_fast
+-- ---------------------------------------------------------------------
+create or replace function private.arkana_campaign_buy(p_node text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid  uuid := auth.uid();
+  d    date := private.mg_today();
+  n    jsonb := private.arkana_cfg('campaign') -> 'nodes' -> p_node;
+  o    jsonb;
+  nw   text;
+begin
+  if n is null or n ->> 'kind' <> 'merchant' then raise exception 'unknown_node'; end if;
+  perform private.arkana_touch(uid);
+  perform private.arkana_throttle(uid);
+  if not private.arkana_camp_unlocked(uid, p_node) then raise exception 'locked'; end if;
+  if exists (select 1 from public.arkana_campaign c where c.user_id = uid and c.node = p_node and c.day = d) then
+    raise exception 'already_bought';
+  end if;
+  o := private.arkana_camp_offer(p_node, d);
+  perform private.arkana_add(uid, 'iskre', -(o ->> 'price')::bigint, 'merchant', p_node || ':' || (o ->> 'card'));
+  nw := private.arkana_give(uid, o ->> 'card', 'osnovna', 1);
+  insert into public.arkana_campaign (user_id, node, day) values (uid, p_node, d)
+  on conflict (user_id, node) do update set day = excluded.day, updated_at = now();
+  return private.arkana_info(uid) || jsonb_build_object('bought', o, 'new', nw, 'progress', private.arkana_camp_progress(uid),
+    'collection', private.arkana_coll(uid));
+end $$;
+
+revoke all on function private.arkana_camp_stars(uuid, text) from public, anon, authenticated;
+revoke all on function private.arkana_camp_unlocked(uuid, text) from public, anon, authenticated;
+revoke all on function private.arkana_camp_progress(uuid) from public, anon, authenticated;
+revoke all on function private.arkana_camp_offer(text, date) from public, anon, authenticated;
+revoke all on function private.arkana_camp_replay(uuid) from public, anon, authenticated;
+revoke all on function private.arkana_campaign_state() from public, anon;
+revoke all on function private.arkana_campaign_win(text, int, jsonb) from public, anon;
+revoke all on function private.arkana_campaign_chest(text) from public, anon;
+revoke all on function private.arkana_campaign_buy(text) from public, anon;
+grant execute on function private.arkana_campaign_state() to authenticated;
+grant execute on function private.arkana_campaign_win(text, int, jsonb) to authenticated;
+grant execute on function private.arkana_campaign_chest(text) to authenticated;
+grant execute on function private.arkana_campaign_buy(text) to authenticated;
+
+create or replace function public.arkana_campaign_state()
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_campaign_state(); $$;
+create or replace function public.arkana_campaign_win(p_node text, p_stars int, p_summary jsonb)
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_campaign_win(p_node, p_stars, p_summary); $$;
+create or replace function public.arkana_campaign_chest(p_node text)
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_campaign_chest(p_node); $$;
+create or replace function public.arkana_campaign_buy(p_node text)
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_campaign_buy(p_node); $$;
+revoke all on function public.arkana_campaign_state() from public, anon;
+revoke all on function public.arkana_campaign_win(text, int, jsonb) from public, anon;
+revoke all on function public.arkana_campaign_chest(text) from public, anon;
+revoke all on function public.arkana_campaign_buy(text) from public, anon;
+grant execute on function public.arkana_campaign_state() to authenticated;
+grant execute on function public.arkana_campaign_win(text, int, jsonb) to authenticated;
+grant execute on function public.arkana_campaign_chest(text) to authenticated;
+grant execute on function public.arkana_campaign_buy(text) to authenticated;
+
 -- ---------------------------------------------------------------------
 --  Podatki (katalog, paketki, gospodarstvo, začetni decki) — en vir: games/arkana/cards/*.js
 -- ---------------------------------------------------------------------
@@ -759,11 +1048,19 @@ insert into public.arkana_cards (id, set, num, rarity, data) values
   ('vstajenje-iz-megle', 'zora', 87, 'navadna', '{"name":"Vstajenje iz megle","type":"zanka","element":"Senca","level":0}'::jsonb),
   ('zrcalo-resnice', 'zora', 88, 'redka', '{"name":"Zrcalo resnice","type":"zanka","element":null,"level":0}'::jsonb),
   ('verige', 'zora', 89, 'navadna', '{"name":"Verige","type":"zanka","element":null,"level":0}'::jsonb),
-  ('prazen-sod', 'zora', 90, 'navadna', '{"name":"Prazen sod","type":"zanka","element":null,"level":0}'::jsonb)
+  ('prazen-sod', 'zora', 90, 'navadna', '{"name":"Prazen sod","type":"zanka","element":null,"level":0}'::jsonb),
+  ('pohorska-krona', 'kampanja', 1, 'super', '{"name":"Krona Pohorja","type":"urok","element":"Zemlja","level":0}'::jsonb),
+  ('barjanski-zmaj', 'kampanja', 2, 'ultra', '{"name":"Barjanski zmaj","type":"bitje","element":"Voda","level":7}'::jsonb),
+  ('kolisce', 'kampanja', 3, 'super', '{"name":"Kolišče","type":"zanka","element":"Voda","level":0}'::jsonb),
+  ('predjamski-grad', 'kampanja', 4, 'super', '{"name":"Predjamski grad","type":"urok","element":"Zrak","level":0}'::jsonb),
+  ('zeleni-lovec', 'kampanja', 5, 'ultra', '{"name":"Zeleni lovec","type":"bitje","element":"Ogenj","level":6}'::jsonb),
+  ('morana', 'kampanja', 6, 'ultra', '{"name":"Morana, gospa zime","type":"bitje","element":"Senca","level":8}'::jsonb),
+  ('ledeni-dih', 'kampanja', 7, 'super', '{"name":"Ledeni dih","type":"zanka","element":"Senca","level":0}'::jsonb)
 on conflict (id) do update set set = excluded.set, num = excluded.num, rarity = excluded.rarity, data = excluded.data;
 insert into public.arkana_config (id, config) values
   ('zora', '{"id":"zora","name":"Zora arkan","price":100,"v":1,"slots":[{"n":7,"w":{"navadna":10000}},{"n":1,"w":{"redka":7500,"super":2000,"ultra":500}},{"n":1,"w":{"redka":5000,"super":3200,"ultra":1800},"gold":true}],"pity":10,"finish":{"duh":{"w":44,"rarities":["super","ultra"]},"ultimativna":{"w":28,"rarities":["navadna","redka","super","ultra"]}},"pools":{"navadna":["iskrica","ognjeni-lisjak","plamenski-skrat","kurentov-plesalec","ognjeni-petelin","rakec-iz-potoka","vodna-vila","vidra-s-krke","vodomec","jazbec-varuh","rudarski-skrat","skrat-z-lucko","kamniti-moz","medved-s-sneznika","lastovka","sraka-tatica","duh-burje","veternica","orel-s-triglava","soncni-sokol","svetlobna-vila","danica","beli-konj","vitez-svetle-sulice","nocna-vesca","nocni-skrat","crni-macek","volkodlak","ognjeni-dih","jutranja-megla","skratov-zaklad","kamnita-koza","vrtinec-misli","krila-vetra","studenec-zivljenja","svetli-scit","temni-obred","carobni-napoj","iskre-v-slami","kamniti-zid","vetrna-past","blescava","pajkova-mreza","vstajenje-iz-megle","verige","prazen-sod"],"redka":["kresna-vila","bistriski-povodnjak","duh-jezera","perkmandeljc","vila-z-nanosa","bela-zena","grobni-duh","kurentov-ples","plima","burja","triglavska-roza","klic-iz-pozabe","prekletstvo","zlatorogov-rog","potres","ognjeni-zid","vrtinec","poplava","medvedja-jama","protiveter","scit-svetlobe","senca-zanka","zrcalo-resnice"],"super":["lintvern","kacja-kraljica","ledeni-velikan","peter-klepec","gorski-velikan","vedomec","zlati-ptic","rojenice","zarja","mora","pesoglavec","hudi-duh-ursljegore","kresna-noc","zemeljski-plaz"],"ultra":["kresnik","zmaj-smarne-gore","povodni-moz","speci-kralj","vetrni-zmaj","zlatorog","trot"]}}'::jsonb),
   ('economy', '{"start":300,"daily":30,"training":{"vajenec":8,"vesc":12,"mojster":20},"trainingPerDay":5,"trainingGapSec":45,"exchange":{"coins":20,"iskre":50,"perDay":3},"starterPacks":3,"dust":{"value":{"navadna":5,"redka":20,"super":80,"ultra":300},"finishMult":{"osnovna":1,"ultimativna":4,"duh":20},"craft":{"navadna":50,"redka":200},"keep":3,"craftMax":3}}'::jsonb),
-  ('starters', '{"kresni-ogenj":{"iskrica":3,"ognjeni-lisjak":3,"plamenski-skrat":2,"kurentov-plesalec":3,"kresna-vila":2,"ognjeni-petelin":3,"kresnik":1,"lintvern":1,"zmaj-smarne-gore":1,"ognjeni-dih":2,"kurentov-ples":2,"kresna-noc":1,"zlatorogov-rog":1,"ognjeni-zid":2,"iskre-v-slami":2,"zrcalo-resnice":1},"globine-ljubljanice":{"rakec-iz-potoka":2,"vodna-vila":1,"vidra-s-krke":3,"vodomec":3,"bistriski-povodnjak":2,"duh-jezera":2,"kacja-kraljica":2,"povodni-moz":1,"ledeni-velikan":1,"plima":3,"jutranja-megla":1,"zlatorogov-rog":1,"carobni-napoj":1,"vrtinec":2,"poplava":2,"kamniti-zid":1,"zrcalo-resnice":1,"verige":1},"pohorski-skrati":{"jazbec-varuh":2,"rudarski-skrat":3,"skrat-z-lucko":3,"perkmandeljc":3,"kamniti-moz":2,"medved-s-sneznika":3,"peter-klepec":1,"gorski-velikan":1,"speci-kralj":1,"zemeljski-plaz":2,"zlatorogov-rog":2,"kamnita-koza":1,"medvedja-jama":2,"kamniti-zid":2,"verige":2},"vetrovi-nanosa":{"lastovka":3,"sraka-tatica":2,"vila-z-nanosa":3,"duh-burje":3,"veternica":2,"orel-s-triglava":3,"vedomec":1,"zlati-ptic":1,"vetrni-zmaj":1,"burja":2,"vrtinec-misli":2,"krila-vetra":2,"protiveter":2,"vetrna-past":2,"prazen-sod":1},"straza-svita":{"soncni-sokol":2,"svetlobna-vila":3,"danica":2,"beli-konj":3,"bela-zena":2,"vitez-svetle-sulice":3,"rojenice":1,"zarja":1,"zlatorog":1,"studenec-zivljenja":1,"triglavska-roza":2,"svetli-scit":1,"zlatorogov-rog":1,"blescava":2,"scit-svetlobe":2,"zrcalo-resnice":2,"verige":1},"nocna-mora":{"nocna-vesca":3,"nocni-skrat":3,"crni-macek":3,"grobni-duh":2,"mora":2,"volkodlak":3,"pesoglavec":1,"hudi-duh-ursljegore":1,"trot":1,"klic-iz-pozabe":2,"temni-obred":2,"prekletstvo":2,"senca-zanka":2,"pajkova-mreza":1,"vstajenje-iz-megle":2}}'::jsonb)
+  ('starters', '{"kresni-ogenj":{"iskrica":3,"ognjeni-lisjak":3,"plamenski-skrat":2,"kurentov-plesalec":3,"kresna-vila":2,"ognjeni-petelin":3,"kresnik":1,"lintvern":1,"zmaj-smarne-gore":1,"ognjeni-dih":2,"kurentov-ples":2,"kresna-noc":1,"zlatorogov-rog":1,"ognjeni-zid":2,"iskre-v-slami":2,"zrcalo-resnice":1},"globine-ljubljanice":{"rakec-iz-potoka":2,"vodna-vila":1,"vidra-s-krke":3,"vodomec":3,"bistriski-povodnjak":2,"duh-jezera":2,"kacja-kraljica":2,"povodni-moz":1,"ledeni-velikan":1,"plima":3,"jutranja-megla":1,"zlatorogov-rog":1,"carobni-napoj":1,"vrtinec":2,"poplava":2,"kamniti-zid":1,"zrcalo-resnice":1,"verige":1},"pohorski-skrati":{"jazbec-varuh":2,"rudarski-skrat":3,"skrat-z-lucko":3,"perkmandeljc":3,"kamniti-moz":2,"medved-s-sneznika":3,"peter-klepec":1,"gorski-velikan":1,"speci-kralj":1,"zemeljski-plaz":2,"zlatorogov-rog":2,"kamnita-koza":1,"medvedja-jama":2,"kamniti-zid":2,"verige":2},"vetrovi-nanosa":{"lastovka":3,"sraka-tatica":2,"vila-z-nanosa":3,"duh-burje":3,"veternica":2,"orel-s-triglava":3,"vedomec":1,"zlati-ptic":1,"vetrni-zmaj":1,"burja":2,"vrtinec-misli":2,"krila-vetra":2,"protiveter":2,"vetrna-past":2,"prazen-sod":1},"straza-svita":{"soncni-sokol":2,"svetlobna-vila":3,"danica":2,"beli-konj":3,"bela-zena":2,"vitez-svetle-sulice":3,"rojenice":1,"zarja":1,"zlatorog":1,"studenec-zivljenja":1,"triglavska-roza":2,"svetli-scit":1,"zlatorogov-rog":1,"blescava":2,"scit-svetlobe":2,"zrcalo-resnice":2,"verige":1},"nocna-mora":{"nocna-vesca":3,"nocni-skrat":3,"crni-macek":3,"grobni-duh":2,"mora":2,"volkodlak":3,"pesoglavec":1,"hudi-duh-ursljegore":1,"trot":1,"klic-iz-pozabe":2,"temni-obred":2,"prekletstvo":2,"senca-zanka":2,"pajkova-mreza":1,"vstajenje-iz-megle":2}}'::jsonb),
+  ('campaign', '{"v":1,"replayPerDay":10,"replayGapSec":45,"merchantPrice":{"redka":150,"super":450},"regions":["pohorje","barje","kras","triglav","morin"],"duels":["pohorje-1","pohorje-2","pohorje-3","pohorje-4","pohorje-sef","barje-1","barje-2","barje-3","barje-4","barje-sef","barje-izziv","kras-1","kras-2","kras-3","kras-4","kras-sef","kras-izziv","triglav-1","triglav-2","triglav-3","triglav-4","triglav-sef","triglav-izziv","morin-1","morin-2","morin-3","morin-4","morin-sef"],"nodes":{"pohorje-1":{"kind":"duel","region":"pohorje","req":{"nodes":[]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":[]},"starReward":4,"replay":3},"pohorje-2":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-1"]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":[]},"starReward":4,"replay":3},"pohorje-3":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-2"]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":["gorski-velikan"]},"starReward":4,"replay":3},"pohorje-4":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-3"]},"boss":false,"reward":{"iskre":20,"packs":1,"cards":[]},"starReward":4,"replay":3},"pohorje-sef":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["pohorska-krona"]},"starReward":4,"replay":5},"pohorje-trgovec":{"kind":"merchant","region":"pohorje","req":{"nodes":["pohorje-1"]},"pool":["perkmandeljc","peter-klepec","gorski-velikan","zemeljski-plaz","zlatorogov-rog","potres","medvedja-jama","zrcalo-resnice"]},"pohorje-skrinja":{"kind":"chest","region":"pohorje","req":{"nodes":[],"stars":{"region":"pohorje","n":8}},"reward":{"iskre":30,"packs":1,"prah":0}},"barje-1":{"kind":"duel","region":"barje","req":{"nodes":["pohorje-sef"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-2":{"kind":"duel","region":"barje","req":{"nodes":["barje-1"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":["klic-iz-pozabe"]},"starReward":5,"replay":4},"barje-3":{"kind":"duel","region":"barje","req":{"nodes":["barje-2"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-4":{"kind":"duel","region":"barje","req":{"nodes":["barje-3"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-sef":{"kind":"duel","region":"barje","req":{"nodes":["barje-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["barjanski-zmaj","kolisce"]},"starReward":5,"replay":6},"barje-izziv":{"kind":"izziv","region":"barje","req":{"nodes":["barje-2"],"stars":{"region":"barje","n":4}},"boss":false,"reward":{"iskre":40,"packs":1,"cards":[]},"starReward":5,"replay":4},"barje-skrinja":{"kind":"chest","region":"barje","req":{"nodes":[],"stars":{"region":"barje","n":8}},"reward":{"iskre":30,"packs":0,"prah":300}},"kras-1":{"kind":"duel","region":"kras","req":{"nodes":["barje-sef"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-2":{"kind":"duel","region":"kras","req":{"nodes":["kras-1"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":["zlati-ptic"]},"starReward":6,"replay":5},"kras-3":{"kind":"duel","region":"kras","req":{"nodes":["kras-2"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-4":{"kind":"duel","region":"kras","req":{"nodes":["kras-3"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-sef":{"kind":"duel","region":"kras","req":{"nodes":["kras-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["predjamski-grad"]},"starReward":6,"replay":7},"kras-trgovec":{"kind":"merchant","region":"kras","req":{"nodes":["kras-1"]},"pool":["vila-z-nanosa","vedomec","zlati-ptic","burja","zlatorogov-rog","potres","protiveter","zrcalo-resnice"]},"kras-izziv":{"kind":"izziv","region":"kras","req":{"nodes":["kras-2"],"stars":{"region":"kras","n":4}},"boss":false,"reward":{"iskre":50,"packs":1,"cards":[]},"starReward":6,"replay":5},"kras-skrinja":{"kind":"chest","region":"kras","req":{"nodes":[],"stars":{"region":"kras","n":8}},"reward":{"iskre":30,"packs":1,"prah":0}},"triglav-1":{"kind":"duel","region":"triglav","req":{"nodes":["kras-sef"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-2":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-1"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":["zarja"]},"starReward":7,"replay":6},"triglav-3":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-2"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-4":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-3"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-sef":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["zeleni-lovec"]},"starReward":7,"replay":8},"triglav-izziv":{"kind":"izziv","region":"triglav","req":{"nodes":["triglav-2"],"stars":{"region":"triglav","n":4}},"boss":false,"reward":{"iskre":60,"packs":1,"cards":[]},"starReward":7,"replay":6},"triglav-skrinja":{"kind":"chest","region":"triglav","req":{"nodes":[],"stars":{"region":"triglav","n":9}},"reward":{"iskre":40,"packs":1,"prah":0}},"morin-1":{"kind":"duel","region":"morin","req":{"nodes":["triglav-sef"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-2":{"kind":"duel","region":"morin","req":{"nodes":["morin-1"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-3":{"kind":"duel","region":"morin","req":{"nodes":["morin-2"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":["pesoglavec"]},"starReward":8,"replay":7},"morin-4":{"kind":"duel","region":"morin","req":{"nodes":["morin-3"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-sef":{"kind":"duel","region":"morin","req":{"nodes":["morin-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["morana","ledeni-dih"]},"starReward":8,"replay":9},"morin-skrinja":{"kind":"chest","region":"morin","req":{"nodes":[],"stars":{"region":"morin","n":9}},"reward":{"iskre":0,"packs":1,"prah":400}}}}'::jsonb)
 on conflict (id) do update set config = excluded.config;
 -- ARKANA_DATA:END

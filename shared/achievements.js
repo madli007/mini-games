@@ -325,6 +325,13 @@ export const ACHIEVEMENTS = [
     ['duh', 'Duh v kartah', '✧', 'Potegni prvo karto v različici duh.', 'sreca'],
     ['album-50', 'Pol albuma', '📖', 'Zberi polovico kompleta Zora arkan.', 'zbiranje'],
     ['album-100', 'Popoln album', '📚', 'Zberi vseh 90 kart kompleta Zora arkan.', 'zbiranje'],
+    ['poglavje-1', 'Kralj Pohorja', '🌲', 'V kampanji premagaj Škratjega kralja.', 'napredek'],
+    ['poglavje-2', 'Zmaj z barja', '🌫️', 'V kampanji premagaj Barjanskega zmaja.', 'napredek'],
+    ['poglavje-3', 'Grad v skali', '🌬️', 'V kampanji premagaj Erazma Predjamskega.', 'napredek'],
+    ['poglavje-4', 'Zeleni vrh', '⛰️', 'V kampanji premagaj Zelenega lovca.', 'napredek'],
+    ['poglavje-5', 'Pomlad', '🏰', 'V kampanji premagaj Morano.', 'napredek'],
+    ['finale', 'Dežela arkan', '👑', 'Premagaj vseh 25 nasprotnikov kampanje.', 'mojstrstvo'],
+    ['vse-zvezdice', 'Vse zvezdice', '⭐', 'Zberi vse zvezdice kampanje (tudi v izzivih).', 'mojstrstvo'],
   ]),
 ];
 

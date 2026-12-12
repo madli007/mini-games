@@ -1,8 +1,9 @@
 /* =====================================================================
    ARKANA — zaslon dvoboja (polje, roka, pregled karte, tarče, odzivi, animacije)
    new DuelView(root, opts) → .start()
-   opts: { seed, players: [{ deck, name, who, bot? }], actions?, mode: 'trening'|'tutorial'|'replay',
-           tutorial?, onAction(actions), onEnd(result), onQuit(), ui }
+   opts: { seed, players: [{ deck, name, who, bot?, botOpts? }], rules?, ruleText?, actions?, mode: 'trening'|'tutorial'|'replay'|'kampanja',
+           tutorial?, onAction(actions), onEvents(events, state, action), onEnd(result), onQuit(), ui }
+   botOpts: osebnost bota (bot/bot.js chooseAction opts). ruleText: pravilo pokrajine nad poljem.
    Igralec 0 je človek (pri ponovitvi gledamo z njegove strani). Motor je vir resnice:
    vsa dejanja gredo skozi applyAction, UI ponuja le legalActions.
    ===================================================================== */
@@ -68,6 +69,7 @@ export class DuelView {
     const opp = o.players[1], me = o.players[0];
     this.root.innerHTML = `<section class="ak-screen ak-duel ${this.fast ? 'ak-fast' : ''}">
       <div class="ak-bar ak-bar--opp" data-bar="1"><div class="ak-who">${opp.who || `<b>${esc(opp.name)}</b>`}</div><div class="ak-piles" data-piles="1"></div><div class="ak-vit" data-vit="1"></div></div>
+      ${o.ruleText ? `<div class="ak-rulebar" data-rulebar>⚖ ${esc(o.ruleText)}</div>` : ''}
       <div class="ak-hand ak-hand--opp" data-hand="1"></div>
       <div class="ak-side ak-side--opp" data-side="1"><div class="ak-row" data-row="1"></div><div class="ak-row ak-row--sp" data-sp="1"></div></div>
       <div class="ak-center"><span class="ak-phase" data-phase></span><div class="ak-actions" data-btns></div></div>
@@ -431,6 +433,7 @@ export class DuelView {
     await this.animate(prev, r.state, r.events, a);
     this.state = r.state;
     this.o.onAction?.(this.actions, this.state);
+    try { this.o.onEvents?.(r.events, this.state, a); } catch (e) { console.warn('[arkana] onEvents', e); }
     if (this.o.tutorial) this.tutCheck(a, r.events);
     this.busy = false;
     if (this.closed) return;
@@ -487,6 +490,7 @@ export class DuelView {
       if (e.t === 'heal') { this.float(R.querySelector(`[data-vit="${e.p}"]`), `+${e.amount}`, 'heal'); SND.play('heal'); }
       if (e.t === 'reveal' || e.t === 'buff') R.querySelector(`[data-uid="${e.uid}"]`)?.classList.add('ak-anim-flash');
       if (e.t === 'negate') this.banner('Preklicano!');
+      if (e.t === 'rule') { this.root.querySelector('[data-rulebar]')?.classList.add('ak-anim-flash'); setTimeout(() => this.root.querySelector('[data-rulebar]')?.classList.remove('ak-anim-flash'), 700); }
       if (e.t === 'turn' && e.turn > 1) this.banner(e.p === 0 ? 'Tvoja poteza' : 'Poteza nasprotnika');
     }
     setTimeout(() => R.querySelectorAll('.ak-anim-shake').forEach(x => x.classList.remove('ak-anim-shake')), 400);
@@ -533,6 +537,7 @@ export class DuelView {
       case 'discard': this.addLog(`${who(e.p)}: odvržena karta ${n(e.uid)}.`); break;
       case 'mill': this.addLog(`Iz decka v Pozabo: ${n(e.uid)}.`); break;
       case 'search': this.addLog(`${who(e.p)}: karta iz decka v roko.`); break;
+      case 'rule': this.addLog(`Pravilo pokrajine: ${{ damage: 'škoda', heal: 'zdravljenje', draw: 'dodatna karta' }[e.action] || e.action} (${who(e.p)}).`, 'hl'); break;
       case 'lose': this.addLog(e.reason === 'deck' ? `${who(e.p)}: prazen deck!` : e.reason === 'concede' ? `${who(e.p)}: predaja.` : `${who(e.p)}: vitalnost 0.`, 'hl'); break;
     }
     void a;
@@ -559,7 +564,7 @@ export class DuelView {
     const delay = this.fast ? 160 : s.phase === 'mulligan' ? 300 : 650;
     this.timer = setTimeout(() => {
       if (this.closed || this.busy) return;
-      const a = this.o.tutorial?.botAction?.(this.state, p, this.tutIndex) || chooseAction(viewFor(this.state, p), p, bot, this.botRng);
+      const a = this.o.tutorial?.botAction?.(this.state, p, this.tutIndex) || chooseAction(viewFor(this.state, p), p, bot, this.botRng, this.o.players[p]?.botOpts || {});
       if (a) this.act(a);
     }, delay);
   }
