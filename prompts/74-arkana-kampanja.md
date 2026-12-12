@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Arkana 3/6 — kampanja: zemljevid, nasprotniki z osebnostjo, šefi, nagrade
 
-> **Stanje:** ✅ narejeno
+> **Stanje:** ✅ narejeno (`9fa864b`)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/74-arkana-kampanja.md in ga v celoti izvedi.«**
