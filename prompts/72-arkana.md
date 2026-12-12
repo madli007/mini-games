@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Arkana 1/6 — motor pravil, prvi komplet, prednastavljeni decki, trening proti botu (nova igra)
 
-> **Stanje:** ⬜ čaka — predpogoj 01 ✅; naslednji del: prompt 73
+> **Stanje:** ✅ narejeno (`9f9a58e`, 12. 12. 2026) — matrika simulacije v `games/arkana/README.md`, »Ni bilo preverjeno« v `PROGRESS.md`; naslednji del: prompt 73
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/72-arkana.md in ga v celoti izvedi.«**

@@ -31,7 +31,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 73. Pot v svetišče (C64 slog) | 🟡 1. del ✅, 📝 2. del | `games/svetisce/` (prompt 56), prompt 57 |
 | 74. Letalska patrulja (C64 slog, izvedba točke 29) | ✅ 1. in 2. del (`aa3c06c`, `445eb3f`) | `games/patrulja/` (prompta 58, 59) |
 | 72. Kamnito kolo (C64 slog) | ✅ 1. del (`4dd3b93`), 2. del (`fe8bd82`) | `games/kolo/` (prompt 60), prompt 61 |
-| 77. Arkana (zbirateljska igra s kartami, paketki, trgovanje) | 📝 | prompti 72–77 |
+| 77. Arkana (zbirateljska igra s kartami, paketki, trgovanje) | 🟡 (📝 73–77) | `games/arkana/` (72 ✅), prompti 73–77 |
 | Vse ostale točke | ⬜ | — |
 
 ## Osnova: hub repo
@@ -844,7 +844,7 @@ Kamnito kolo (lahko skupaj z Jamarjem).
 
 ### Zbirateljska igra s kartami (5. 12. 2026)
 
-77. 📝 **Arkana (zbirateljska igra s kartami v duhu Yu-Gi-Oh)** ★★★ (delovno ime; drugi predlogi: *Karte usode*,
+77. 🟡 **Arkana (zbirateljska igra s kartami v duhu Yu-Gi-Oh)** — 1. del narejen (prompt 72, `9f9a58e`: motor, set 1, decki, trening, peskovnik); 73–77 čakajo — ★★★ (delovno ime; drugi predlogi: *Karte usode*,
     *Dvoboj senc*) — dvoboji s kartami, **odpiranje paketkov**, zbirka, deckbuilding, trgovanje in tržnica
     - **Občutek:** dvoboj dveh igralcev s **pošastmi** (napad/obramba, položaj napad ali obramba, karta lahko leži
       obrnjena), **uroki** in **pastmi** (odziv v nasprotnikovi potezi), žrtvovanje šibkejših pošasti za priklic

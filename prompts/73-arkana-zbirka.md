@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Arkana 2/6 — iskre, zbirka, paketki z redkostmi, album in prah
 
-> **Stanje:** ⬜ čaka — predpogoj 72; naslednji deli: 74, 75, 76
+> **Stanje:** ⬜ čaka — predpogoj 72 ✅; naslednji deli: 74, 75, 76
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/73-arkana-zbirka.md in ga v celoti izvedi.«**
