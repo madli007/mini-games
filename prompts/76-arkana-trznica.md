@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Arkana 5/6 — menjava med igralci in tržnica
 
-> **Stanje:** ✅ narejeno (13. 12. 2026) — naslednji del: 77
+> **Stanje:** ✅ narejeno (13. 12. 2026, commit `4d5d6f0`) — naslednji del: 77
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/76-arkana-trznica.md in ga v celoti izvedi.«**

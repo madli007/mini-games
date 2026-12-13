@@ -3314,7 +3314,7 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Ročno igranje celih dvobojev s klikanjem (v Supabase testih so se igre končale s predajo ali časom).
 - Elo osvežitev pri poražencu po popravku (ponovni klic `match_end`).
 
-# Arkana — menjava in tržnica, 5. del (prompt 76, 13. 12. 2026)
+# Arkana — menjava in tržnica, 5. del (prompt 76, 13. 12. 2026, commit `4d5d6f0`)
 
 ## Načrt
 - [x] Konfiguracija `games/arkana/market/logic.js` (`MARKET`: provizija 5 %, meje cen po redkosti, množitelji različic, roki,
