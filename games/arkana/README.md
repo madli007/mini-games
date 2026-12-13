@@ -225,12 +225,15 @@ zato se slike dodajajo postopoma. Na kartah s sliko (`.ak-art--img`) je holo le 
 izbere »🖼 Ilustracije: slike / klasične« (lokalna nastavitev `arkana:settings.art`, razred `ak-svgart` na `<body>` skrije
 slike in vrne poln holo); gumb se pokaže le, če obstaja vsaj ena slika.
 
-1. `node tools/arkana-art.mjs prompts` → `art/PROMPTS.md` (privzeto 6 poskusnih kart, ena na element; `--all` ali
-   `--ids a,b`). Skupni slog in ročni opisi so v `art/prompts.js`; karte brez ročnega opisa dobijo osnutek iz podatkov.
-2. Slika: 4:3, 768 × 576 px, WebP ~80, največ 150 KB, brez besedila in okvirja, ime `art/img/<id>.webp`.
-3. `node tools/arkana-art.mjs manifest` → `art/img/index.js` (hash vsebine osveži predpomnilnik; opozori na razmerje in velikost).
-4. Primerjava prej/po: `art/primerjava.html` (SVG levo, slika desno, vse tri velikosti, holo z miško).
-5. Vir in licenco orodja vpiši v `CREDITS.md`.
+Potek je skupen vsem igram (`CLAUDE.md` → »Grafika z AI«, orodje `tools/art.mjs`; `tools/arkana-art.mjs` je kratica):
+
+1. Seznam slik: `art/art.config.js` (karte po elementih); skupni slog in ročni opisi v `art/prompts.js`, karte brez ročnega
+   opisa dobijo osnutek iz podatkov.
+2. `node tools/art.mjs run arkana --next 8` — Codex nariše naslednjih 8 (najprej »popravi«, nato manjkajoče), sledita
+   manifest (`art/img/index.js`, hash vsebine) in `art/STATUS.md`. Ročno: `prompts arkana --next 8` → `art/PROMPTS.md`.
+3. Pregled: sliko poglej in v `art/primerjava.html` (SVG levo, slika desno, vse tri velikosti, holo z miško), nato
+   `node tools/art.mjs review arkana <id> ok|popravi "opomba"` (`art/review.json`).
+4. Slika: 4:3, 768 × 576 px, WebP ~80, največ 150 KB, brez besedila in okvirja. Vir v `CREDITS.md`.
 
 ## Struktura
 

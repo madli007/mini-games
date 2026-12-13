@@ -1,0 +1,58 @@
+/* =====================================================================
+   Testi skupnega orodja za AI grafiko (tools/art.mjs — čisti del brez node: uvozov) in konfiguracij iger.
+   Registrira jih tests/tests.js.
+   ===================================================================== */
+import { itemState, nextItems, codexPrompt, statusMarkdown, promptsMarkdown, manifestJs, LIMIT_RE, EXT } from '../tools/art.mjs';
+import arkanaArt from '../games/arkana/art/art.config.js';
+
+/** Konfiguracije iger z AI grafiko (nova igra: dodaj sem). */
+const CONFIGS = { arkana: arkanaArt };
+
+const items = [
+  { id: 'a', name: 'A', group: 'G1', prompt: 'pa' },
+  { id: 'b', name: 'B', group: 'G1', prompt: 'pb', draft: true },
+  { id: 'c', name: 'C', group: 'G2', prompt: 'pc' },
+  { id: 'd', name: 'D', group: 'G2', prompt: 'pd' },
+];
+const cfg = { game: 'test', title: 'Test', imgPath: 'games/test/art/img/', spec: { w: 768, h: 576, aspect: '4:3', maxKB: 150, format: 'webp' } };
+
+export function artToolsTests(test, { eq, ok }) {
+  test('art: stanje slike — manjka, za pregled, ok, popravi, sprememba po pregledu', () => {
+    const images = { a: { v: '11111111' }, b: { v: '22222222' }, c: { v: '33333333' } };
+    const review = { a: { s: 'ok', v: '11111111' }, b: { s: 'popravi', v: '22222222' }, c: { s: 'ok', v: 'ffffffff' } };
+    eq(itemState('a', images, review), 'ok');
+    eq(itemState('b', images, review), 'popravi');
+    eq(itemState('c', images, review), 'pregled', 'nova slika po pregledu');
+    eq(itemState('d', images, review), 'manjka');
+    eq(nextItems(items, images, review, 8).map(i => i.id), ['b', 'd'], 'najprej popravi, nato manjkajoče');
+    eq(nextItems(items, {}, {}, 2).map(i => i.id), ['a', 'b'], 'omejitev N in vrstni red');
+  });
+  test('art: navodilo za Codex — prompti, omejitve, popravek z opombo', () => {
+    const p = codexPrompt(cfg, [items[0], items[1]], { b: { s: 'popravi', note: 'okraski na nebu' } });
+    ok(p.includes('## a (A)') && p.includes('pa') && p.includes('pb'));
+    ok(p.includes('games/test/art/img/<id>.webp') && p.includes('768 x 576') && p.includes('150 KB'));
+    ok(/Ne commitaj/.test(p) && /npm/.test(p) && /Ne poganjaj manifesta/.test(p));
+    ok(p.includes('Popravek (prejšnja slika ni bila dobra): okraski na nebu'));
+  });
+  test('art: STATUS.md, PROMPTS.md, manifest, prepoznava omejitve porabe', () => {
+    const md = statusMarkdown(cfg, items, { a: { v: '1' } }, { a: { s: 'ok', v: '1' } }, [{ t: '2026-12-13 10:00', asked: ['b'], done: [], missing: ['b'], result: 'ustavljeno' }]);
+    ok(md.includes('✅ 1 ok') && md.includes('⬜ 3 manjka') && md.includes('## G1') && md.includes('## G2'));
+    ok(md.includes('osnutek opisa') && md.includes('Zadnji zagoni') && md.includes('run test --next 8'));
+    ok(promptsMarkdown(cfg, items, '--all').includes('```text\npc\n```'));
+    const js = manifestJs({ b: { f: 'b.webp', v: 'abcdef12' } }, { game: 'test' });
+    ok(js.includes("export const ART_IMAGES = {\n  'b': { f: 'b.webp', v: 'abcdef12' },\n}"));
+    ok(LIMIT_RE.test("You've hit your usage limit. Try again in 2 hours") && LIMIT_RE.test('HTTP 429 Too Many Requests'));
+    ok(!LIMIT_RE.test('Obe ilustraciji sta narejeni.'));
+    ok(EXT.test('zlatorog.webp') && !EXT.test('../x.webp') && !EXT.test('x.svg'));
+  });
+  test('art: konfiguracije iger — enolični id-ji, prompt za vsako sliko, veljavna specifikacija', () => {
+    for (const [game, c] of Object.entries(CONFIGS)) {
+      const list = c.items();
+      eq(new Set(list.map(i => i.id)).size, list.length, game + ': enolični id');
+      for (const it of list) ok(/^[a-z0-9-]+$/.test(it.id) && it.name && it.prompt && it.prompt.length > 40, game + ': ' + it.id);
+      ok(c.spec.w > 0 && c.spec.h > 0 && c.spec.maxKB > 0 && ['webp', 'png', 'jpg'].includes(c.spec.format), game + ': spec');
+      ok(c.title, game + ': naslov');
+    }
+    return Object.keys(CONFIGS).join(', ');
+  });
+}

@@ -4,14 +4,16 @@
    Prompti so v angleščini (slikovni modeli jo razumejo najbolje); imena in pregovori ostanejo slovenski.
    Karta s ročnim opisom v SUBJECTS ima draft: false; ostale dobijo samodejni osnutek iz podatkov karte
    (rod, element, dodatki, barve, pregovor) — pred risanjem ga preglej in raje dopiši opis v SUBJECTS.
-   Ustvari datoteko: node tools/arkana-art.mjs prompts [--pilot | --all | --ids a,b]. Brez DOM-a.
+   Seznam slik za tools/art.mjs: art.config.js (node tools/art.mjs prompts arkana …). Brez DOM-a.
    ===================================================================== */
 
 /** Skupni slog za vse karte (en sam vir: enak v vsakem promptu, sicer slog med kartami leze narazen). */
 export const STYLE = [
   'Painted fantasy trading-card illustration, flat gouache look with a limited palette, visible soft brush texture,',
-  'bold readable silhouette, gentle warm rim light, Slovenian / Slavic folk-tale atmosphere with subtle folk-art ornament motifs.',
-  'One clear subject, centered, with generous empty margin on all sides (the image is cropped to a wider or taller window on small cards).',
+  'bold readable silhouette, gentle warm rim light, Slovenian / Slavic folk-tale atmosphere.',
+  'Folk-art ornament appears only where it would really exist: embroidered on clothing or carved on objects a character wears or holds.',
+  'Never put ornaments, symbols or decorative patterns in the sky or background, and never on an animal\'s fur, feathers or skin.',
+  'One clear subject, centered and fully inside the frame (no wings, horns or limbs touching or cut by the edge), with generous empty margin on all sides (the image is cropped to a wider or taller window on small cards).',
   'Landscape 4:3 composition. Simple atmospheric background, no clutter.',
 ].join(' ');
 

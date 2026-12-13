@@ -21,6 +21,8 @@ tools/motorist-tracks.mjs                proge Motorista (gradnja, bot, medalje,
 tools/shop-sql.mjs                        SQL blok kataloga za schema.sql
 tools/kazino-sql.mjs, kazino-golden.mjs   konfiguracija avtomatov → SQL, enakost JS = SQL
 tools/arkana-sql.mjs, arkana-golden.mjs   karte/paketki Arkane → SQL, enakost žreba JS = SQL
+tools/art.mjs                             AI grafika iger: seznam, prompti, Codex, manifest, pregled (»Grafika z AI«)
+PREGLED-GRAFIKE.md                        kje AI slike pomagajo obstoječim igram (prednostni vrstni red)
 prompts/README.md                         kazalo promptov (stanje, vrstni red, naslednja prosta številka)
 prompts/TEMPLATE-igra.md                  predloga prompta za novo igro
 PROGRESS.md                               dnevnik dela
@@ -71,6 +73,29 @@ PROGRESS.md                               dnevnik dela
 - Testi Godota: `godot --headless --fixed-fps 120 --path godot/<id> --script res://tests/run_tests.gd`; dotik testiraj s
   `Viewport.push_input(event, true)`, posnemane klike (`DEVICE_ID_EMULATION`) ignoriraj, kazalca nikoli ne zaklepaj.
 - V brskalniku Godot teče le, ko je zavihek viden (requestAnimationFrame) — FPS meri samo v vidnem oknu.
+
+## Grafika z AI (Codex)
+Slike (ilustracije, ozadja, portreti, ikone) riše **Codex CLI** (`codex exec`, ChatGPT račun uporabnika, orodje ImageGen);
+Claude jih naroča, pregleda in vključi. Vzorec: Arkana (`games/arkana/art/`). Priložnosti v obstoječih igrah: `PREGLED-GRAFIKE.md`.
+- **Rezervna grafika je obvezna.** Igra mora delovati in izgledati spodobno brez slik (SVG, CSS, emoji, Kenney); slika jo
+  le nadgradi. Brez slike ali ob napaki nalaganja (`onerror`) ostane rezerva. Kjer je smiselno, igralec lahko izbere
+  rezervni slog (lokalna nastavitev, npr. Arkana »Ilustracije: slike / klasične«).
+- Igra ima `games/<id>/art/art.config.js` (`title`, `spec` {w, h, aspect, maxKB, format}, `items()` → {id, name, group,
+  prompt, draft}, neobvezno `style`/`avoid`), slike v `art/img/<id>.webp` in ustvarjeni `art/img/index.js` (manifest s
+  hashem vsebine). Konfiguracijo dodaj v `CONFIGS` v `tests/art-tools.js`.
+- Skupni slog je en sam niz v vsakem promptu (sicer slog med slikami leze narazen). Ročni opisi za like iz izročila
+  (osnutki iz podatkov so le za začetek). Okraski samo, kjer res obstajajo; nič na nebu ali na živalih.
+  **Ne generiraj** slik avtorsko zaščitenih likov ali blagovnih znamk (npr. Herodle: Marvel/DC).
+- **Potek** (vse prek `node tools/art.mjs <ukaz> <igra>`):
+  1. `next` / `prompts --next 8` — kaj je na vrsti (najprej »popravi«, nato manjkajoče).
+  2. `run --next 8` — pošlje skupino Codexu (`codex exec -s workspace-write --ephemeral`; piše **samo** v `art/img/`, ne
+     commita, ne dodaja npm odvisnosti), nato manifest in `STATUS.md`. Nikoli `--dangerously-bypass-…`.
+  3. Claude slike pogleda (Read) in v primerjavi; `review <id> ok|popravi "opomba"` → `art/review.json`.
+  4. Pokaži uporabniku; commit šele po potrditvi. Vir v `CREDITS.md` (OpenAI GPT Image prek Codex ImageGen).
+- **Poraba:** napredek so same slike — prekinjen zagon nadaljuje pri prvi manjkajoči. Ko Codexu zmanjka porabe
+  (`run` konča z izhodom 3 in »ustavljeno: zmanjkalo porabe« v `art/runs.json`), se ustavi, zapiši stanje in povej
+  uporabniku; nadaljuje se z istim `run` po ponastavitvi okna. `art/STATUS.md` je vedno ažuren povzetek za novo sejo.
+- Skupine po ~6–8 slik (en element, ena pokrajina …), da se slog preveri, preden gre poraba za vse.
 
 ## Supabase in varnost
 - Publishable/anon ključ je javen (`shared/config.js`). **Service role ključa nikoli ne daj v repo.**

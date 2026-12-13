@@ -69,7 +69,7 @@
     document.body.classList.toggle('ak-noholo', !$('[data-holo]').checked);
     const cs = cards(mode);
     const n = Object.keys(ART_IMAGES).length;
-    $('[data-info]').textContent = `Slike: ${n} od ${ALL_CARDS.length} kart (art/img/index.js). Nova slika: shrani v art/img/<id>.webp, poženi »node tools/arkana-art.mjs manifest« in osveži stran.`;
+    $('[data-info]').textContent = `Slike: ${n} od ${ALL_CARDS.length} kart (art/img/index.js). Nova slika: shrani v art/img/<id>.webp, poženi »node tools/art.mjs manifest arkana« in osveži stran. Stanje: art/STATUS.md.`;
     if (!cs.length) { list.innerHTML = '<div class="mg-card mg-muted">Nobena karta še nima slike. Izberi »poskusnih 6« ali »vse«, da vidiš sedanji SVG.</div>'; return; }
     list.innerHTML = cs.map(c => {
       const im = ART_IMAGES[c.id];
