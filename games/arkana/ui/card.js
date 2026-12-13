@@ -1,11 +1,13 @@
 /* =====================================================================
-   Arkana — izris karte (okvir v HTML/CSS, ilustracija iz SVG sprite-a).
+   Arkana — izris karte (okvir v HTML/CSS, ilustracija iz SVG sprite-a; če ima karta sliko v art/img/index.js,
+   je slika čez SVG — ob napaki nalaganja se odstrani in ostane SVG).
    cardHTML(card, { size: 'l'|'m'|'s', atk, def, down, pos, uid, cls, finish, missing })
    Redkost (ak-r-*) in različica (ak-f-*: ultimativna, duh) sta le videz (CSS, game.css »redkosti«).
    Velikost določi CSS spremenljivka --w (vse mere so v em).
    ===================================================================== */
 import { ALL_CARDS, CARD } from '../cards/index.js';
 import { artSymbol } from '../art/art.js';
+import { ART_IMAGES } from '../art/img/index.js';
 import { describe, typeLine, KW, RARITY_NAME } from '../engine/describe.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -32,6 +34,15 @@ export function levelHTML(level, compact = false) {
   for (let i = 0; i < full; i++) s += '<svg viewBox="0 0 24 24" class="ak-moon ak-moon--full"><circle cx="12" cy="12" r="9"/></svg>';
   if (half) s += '<svg viewBox="0 0 24 24" class="ak-moon"><path d="M15 3a9 9 0 1 0 6 15A8 8 0 0 1 15 3z"/></svg>';
   return `<span class="ak-lv" title="Raven ${level}">${s}<b>${level}</b></span>`;
+}
+
+const IMG_BASE = new URL('../art/img/', import.meta.url).href;
+
+/** Slika ilustracije (ali '', če je karta nima). */
+export function artImgHTML(id, images = ART_IMAGES) {
+  const im = images[id];
+  if (!im || !/^[a-z0-9-]+\.(webp|png|jpe?g)$/.test(im.f || '')) return '';
+  return `<img class="ak-artimg" src="${IMG_BASE}${im.f}?v=${encodeURIComponent(im.v || '')}" alt="" loading="lazy" decoding="async" draggable="false" onerror="this.remove()">`;
 }
 
 let spriteReady = false;
@@ -74,7 +85,7 @@ export function cardHTML(card, o = {}) {
     <div class="ak-frame">
       <div class="ak-head"><span class="ak-name">${esc(card.name)}</span>${elIcon(el, 'ak-ico ak-el')}</div>
       <div class="ak-meta">${levelHTML(card.level, size === 's')}<span class="ak-rar" title="${RARITY_NAME[card.rarity]}${fin ? ' · ' + FIN[fin].t : ''}">${fin ? `<i class="ak-fin">${FIN[fin].i}</i>` : ''}${RAR[card.rarity]}</span></div>
-      <div class="ak-art"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice"><use href="#ak-art-${card.id}"/></svg></div>
+      <div class="ak-art"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice"><use href="#ak-art-${card.id}"/></svg>${artImgHTML(card.id)}</div>
       ${size !== 's' ? `<div class="ak-type">${esc(typeLine(card))}</div>` : ''}
       ${body}
       ${stats}

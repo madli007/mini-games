@@ -47,6 +47,8 @@
 .ak-r-ultra .ak-rar { color: #fff; text-shadow: 0 0 .4em #ffd23f; }
 .ak-art { border-radius: .3em; overflow: hidden; aspect-ratio: 4 / 3; flex: none; box-shadow: 0 0 0 .12em rgba(0, 0, 0, .5), 0 0 0 .24em rgba(255, 255, 255, .25); background: #222; }
 .ak-art svg { width: 100%; height: 100%; display: block; }
+.ak-art { position: relative; }
+.ak-artimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; }
 .ak-type { font: 600 .78em/1 var(--mg-font); color: var(--tx); padding: 0 .3em; opacity: .9; }
 .ak-text { flex: 1; min-height: 0; background: var(--box); color: var(--boxtx); border-radius: .3em; padding: .35em .45em; font: 500 .82em/1.22 var(--mg-font); overflow: hidden; }
 .ak-text p { margin: 0 0 .25em; }
@@ -335,7 +337,7 @@ details.ak-logbox summary { cursor: pointer; color: var(--mg-dim); font-size: 13
 .ak-noholo .ak-tilt > .ak-card { transform: none; }
 /* manjkajoča karta v albumu: temna silhueta z imenom */
 .ak-missing .ak-frame { filter: grayscale(1) brightness(.32); }
-.ak-missing .ak-art svg, .ak-missing .ak-text, .ak-missing .ak-stats, .ak-missing .ak-holo, .ak-missing .ak-art::after { visibility: hidden; }
+.ak-missing .ak-art svg, .ak-missing .ak-artimg, .ak-missing .ak-text, .ak-missing .ak-stats, .ak-missing .ak-holo, .ak-missing .ak-art::after { visibility: hidden; }
 .ak-missing .ak-name { color: #fff !important; background: none !important; -webkit-background-clip: border-box; background-clip: border-box; }
 .ak-unowned { opacity: .38; filter: grayscale(.8); }
 
