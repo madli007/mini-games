@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Arkana 6/6 — 2v2 ekipno, uganka dneva, 2. komplet, kozmetika v trgovini huba
 
-> **Stanje:** ⬜ čaka — predpogoj 75 (in s tem 73); 74 in 76 priporočena (2. komplet doda poglavje kampanje in karte na
+> **Stanje:** ⬜ čaka — predpogoj 75 ✅ (in s tem 73 ✅); lahko se požene; 74 in 76 priporočena (2. komplet doda poglavje kampanje in karte na
 > tržnico, če ju igra že ima)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši

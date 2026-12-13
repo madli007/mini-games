@@ -217,6 +217,57 @@ Enkratne nagrade kampanje: ~1540 ✦ + 18 paketkov + 700 ◇ (≈ 33 paketkov). 
 vozlišča in 5 ponovitev, odpre ~2,5 paketka na dan in zbere album v ~38 dneh (brez kampanje 64). Cilji: 20–45 paketkov,
 album 30–85 dni, 1–2,6 paketka na dan.
 
+## Dvoboj online (prompt 75)
+
+Meni → »🤝 Dvoboj s prijatelji«: host ustvari sobo (koda ali povezava `?room=`), nasprotnik se pridruži. Host izbere
+decke (**lastni** iz zbirke, **prednastavljeni**, **zrcalni** — oba isti prednastavljeni, **peskovnik** — vse karte),
+čas za potezo (60/90/180 s ali brez), vitalnost (4000/6000) in najboljši iz 1 ali 3. Poteze gredo v `room_state`
+(`setState` z `expectedVersion`, ob konfliktu klient ponovno prebere in poskusi znova; `pushMove` za dnevnik).
+Igralec, ki zamudi čas, izgubi igro. Po osvežitvi se dvoboj nadaljuje. Če nasprotnik odide, teče odštevanje 2 minuti,
+nato zmaga s predajo. Animacije so enake kot proti botu. Pet stalnih emotov (izklopljivih), brez klepeta.
+
+Nagrade: zmaga z lastnim ali prednastavljenim deckom da iskre (`arkana_reward('duel', soba)`, dnevna meja in meja na
+nasprotnika), peskovnik in zrcalni brez. Vsaka tekma kliče `hub.reportGame({ won, players: 2 })`, šteje v tedensko lestvico
+zmag v dvobojih in v oceno (Elo) na profilu. Dosežki: `arkana:prvi-online`, `zmaga-online`, `10-zmag`, `3-0`.
+
+Offline (`?offline=1`) deluje dvoboj v več zavihkih s prednastavljenimi, zrcalnimi decki in peskovnikom; lastni decki in
+paketni turnir pokažeta »… deluje samo s povezavo«.
+
+## Online in skrita informacija
+
+Stanje sobe vidita oba igralca, zato v njem ni decka, roke ali vrstnega reda kart. Motor teče v načinu skrite informacije
+(`engine/hidden.js`): vsak klient pozna le svoj deck; ko motor potrebuje karto, ki je drugi ne pozna (vlečenje, razkritje),
+lastnik objavi njen id v dnevniku poteze (`pend` → odgovor). Pogled `viewFor(igralec)` nikoli ne vsebuje nasprotnikove roke
+ali decka (test »viewFor no-leak«).
+
+**Commit-reveal.** Pred igro vsak igralec objavi zavezo `sha256(seed|deck)` (seed je njegovo naključno število `r`), skupni
+seed za mešanje pa je `sha256(r_A|r_B)` — nobeden ga ne more izbrati sam, ker `r` razkrije šele, ko je druga zaveza že
+objavljena. Po koncu igre oba razkrijeta deck in `r`; klient preveri zavezo in ponovno odigra celoten dnevnik z resničnimi
+decki. Neujemanje (drug deck, izmišljena karta, napačno mešanje) da izid »neveljavno«: brez nagrad in opozorilo obema.
+
+**Strežnik.** `arkana_lock_deck` ob začetku tekme preveri lastništvo kart (lastni deck), ujemanje s predlogo
+(prednastavljeni) ali z bazenom (sealed) in shrani hash decka; `arkana_match_reveal` vrne nasprotnikov deck šele, ko
+sta oba zapisala konec (ali po časovni meji), prej le hash. Rezultat `arkana_match_end` šteje le, če se igralca strinjata
+(sicer `disputed`, brez nagrade). Tabela `arkana_match_decks` za klienta ni berljiva.
+
+**Znane omejitve.** Igralec pozna vrstni red svojega decka (izračuna ga iz skupnega seeda); nekaj id-jev kart, ki so
+na mizi obrnjene, je v podatkih (čarovnik v konzoli jih lahko vidi). Goljufanje z decki in izidi pa se zazna.
+
+## Paketni turnir (sealed)
+
+- **Solo:** vstopnina 300 ✦ ali 1 vstopnica, 6 paketkov → bazen + neomejene karte Osnove, deck najmanj 20 kart, vitalnost
+  4000. Trije dvoboji proti botom naraščajoče moči, konec ob 2 porazih. Bazen ostane, turnir se po osvežitvi nadaljuje.
+- **Soba:** 2–8 igralcev, gradnja 10 min; do 4 igralci vsak z vsakim, 5–8 izločanje ali švicarski sistem (host izbere);
+  prazna mesta zapolnijo boti. Igralec, ki odide, izgubi preostale dvoboje.
+- **Nagrada:** vse karte iz bazena v zbirko + iskre po zmagah: 0 / 100 / 300 / 600 ✦ (0–3 zmage). Strežnik
+  (`arkana_sealed_*`) hrani bazen in deck, preveri, da je deck iz bazena, in zahteva razmik med rezultati.
+
+### Gospodarstvo (`node tests/arkana-econ-sim.js --sealed`)
+
+Pričakovan povrnjen delež vstopnine v iskrah (60 turnirjev na igralca, igra se spreminja med zagoni za nekaj stotink): šibek igralec (Vajenec) 0,60× (povprečno 1,25 zmage), povprečen (Vešč) 0,81× (1,57), močan (Mojster) 0,96× (1,73); tri zmage dajo 2×.
+Karte iz bazena (≈ 54) so vredne približno 600 ✦ prahu oziroma paketkov, zato se turnir vedno splača bolj kot nakup
+6 paketkov, a iskre same niso vir dobička.
+
 ## Ilustracije kot slike
 
 Karta lahko namesto proceduralnega SVG-ja pokaže sliko (npr. iz slikovnega modela). Slika je čez SVG v `.ak-art`
@@ -247,7 +298,11 @@ art/      art.js (proceduralne SVG ilustracije), prompts.js (prompti za slikovni
           PROMPTS.md (ustvarjeno), primerjava.html (SVG ↔ slika)
 cards/    packs.js (paketki, gospodarstvo, prah, začetni decki — en vir za SQL in sim)
 ui/       card.js (okvir, hrbet, redkosti/različice), board.js (dvoboj), deckbuilder.js, tutorial.js,
-          packs.js (trgovina, obred, povzetek), album.js, tilt.js (nagib), campaign.js (zemljevid, uvod, skrinje, trgovec)
+          packs.js (trgovina, obred, povzetek), album.js, tilt.js (nagib), campaign.js (zemljevid, uvod, skrinje, trgovec), online.js (dvoboj online),
+          sealed.js (paketni turnir)
+engine/hidden.js   skrita informacija, commit-reveal, preverjanje dvoboja
+online/   duel-client.js (sinhronizacija tekme prek stanja sobe)
+sealed/   logic.js (bazen, pari, lestvica, nagrade)
 cloud.js  napredek online, koda decka · collection.js (stanje zbirke) · sound.js (Kenney + WebAudio) · sounds/ (OGG)
 game.js   meni, trening, kampanja, rezultati, decki, statistika, pravila, zbirka
 ```

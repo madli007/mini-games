@@ -42,6 +42,14 @@ function withDefaults(p) {
   return { coins: 0, equipped: {}, streak: 0, best_streak: 0, streak_day: null, ...p };
 }
 
+/** Izključna ključavnica med zavihki (Web Locks); brez nje (staro okolje, Node) kar izvede. */
+function withTabLock(name, fn) {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.locks?.request) return navigator.locks.request(name, async () => fn());
+  } catch { /* ignore */ }
+  return Promise.resolve().then(fn);
+}
+
 /** Ustvari BroadcastChannel ali null (če ga okolje nima). */
 function bc(name) {
   try { return typeof BroadcastChannel === 'function' ? new BroadcastChannel(name) : null; } catch { return null; }
@@ -828,6 +836,11 @@ export class LocalBackend {
 
   async setState(code, state, expectedVersion = null) {
     if (!this._isMember(code)) throw codedError('not_member', 'Nisi v tej sobi.');
+    // branje-preverjanje-pisanje mora biti atomarno med zavihki, sicer dva hkratna zapisa z isto expectedVersion oba »uspeta«
+    return withTabLock('mg:db:state', () => this._setState(code, state, expectedVersion));
+  }
+
+  _setState(code, state, expectedVersion) {
     const all = S.load('db:state', {});
     const cur = all[code] || { state: null, version: 0 };
     if (expectedVersion != null && cur.version !== expectedVersion) throw codedError('version_conflict', 'Stanje je medtem spremenil nekdo drug.');
@@ -838,6 +851,10 @@ export class LocalBackend {
 
   async pushMove(code, move) {
     if (!this._isMember(code)) throw codedError('not_member', 'Nisi v tej sobi.');
+    return withTabLock('mg:db:moves', () => this._pushMove(code, move));
+  }
+
+  _pushMove(code, move) {
     const all = S.load('db:moves', {});
     const list = all[code] || [];
     const seq = (list.at(-1)?.seq || 0) + 1;

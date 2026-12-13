@@ -4,8 +4,10 @@
    opts: { seed, players: [{ deck, name, who, bot?, botOpts? }], rules?, ruleText?, actions?, mode: 'trening'|'tutorial'|'replay'|'kampanja',
            tutorial?, onAction(actions), onEvents(events, state, action), onEnd(result), onQuit(), ui }
    botOpts: osebnost bota (bot/bot.js chooseAction opts). ruleText: pravilo pokrajine nad poljem.
-   Igralec 0 je človek (pri ponovitvi gledamo z njegove strani). Motor je vir resnice:
-   vsa dejanja gredo skozi applyAction, UI ponuja le legalActions.
+   Igralec opts.me (privzeto 0) je človek; na zaslonu je vedno spodaj (prikaz d = 0), nasprotnik zgoraj (d = 1).
+   Motor je vir resnice: vsa dejanja gredo skozi applyAction, UI ponuja le legalActions.
+   mode 'online': stanje vodi online/duel-client.js — act() pošlje dejanje (opts.submit), poteze pridejo prek feed().
+   opts.deadline() → rok poteze (časovnik), opts.emote(text) / showEmote(p, text) — vnaprej določeni emote.
    ===================================================================== */
 import { createGame, legalActions, applyAction, viewFor, stats, defOf, locate, tributeSets } from '../engine/game.js';
 import { chooseAction, LEVELS } from '../bot/bot.js';
@@ -25,7 +27,10 @@ export class DuelView {
     this.root = root;
     this.o = opts;
     this.ui = opts.ui;
-    this.me = 0;
+    this.me = opts.me ?? 0;
+    this.op = 1 - this.me;
+    this.queue = [];
+    this.waiting = false;
     this.actions = [];
     this.fast = !!opts.fast;
     this.log = [];
@@ -40,6 +45,7 @@ export class DuelView {
   start() {
     const o = this.o;
     if (o.tutorial) this.state = o.tutorial.state;
+    else if (o.state) this.state = o.state;
     else this.state = createGame({ seed: o.seed, players: o.players.map(p => ({ deck: p.deck, name: p.name })), rules: o.rules || {} });
     // nadaljevanje (osvežitev strani) ali ponovitev: dejanja iz dnevnika
     if (o.actions?.length && o.mode !== 'replay') {
@@ -59,20 +65,25 @@ export class DuelView {
     return this;
   }
 
-  destroy() { this.closed = true; clearTimeout(this.timer); this.root.innerHTML = ''; }
+  destroy() { this.closed = true; clearTimeout(this.timer); clearInterval(this.clock); this.mullClose?.(null); this.root.innerHTML = ''; }
 
-  get view() { return this.o.mode === 'replay' ? viewFor(this.state, 0) : viewFor(this.state, this.me); }
+  get view() { return viewFor(this.state, this.me); }
+  /** Prikaz (0 = spodaj, jaz; 1 = zgoraj) ↔ sedež v motorju. */
+  D(p) { return p === this.me ? 0 : 1; }
+  P(d) { return d === 0 ? this.me : this.op; }
+  get online() { return this.o.mode === 'online'; }
 
   /* ------------------------------------------------------------ ogrodje */
   build() {
     const o = this.o;
-    const opp = o.players[1], me = o.players[0];
+    const opp = o.players[this.op], me = o.players[this.me];
     this.root.innerHTML = `<section class="ak-screen ak-duel ${this.fast ? 'ak-fast' : ''}">
       <div class="ak-bar ak-bar--opp" data-bar="1"><div class="ak-who">${opp.who || `<b>${esc(opp.name)}</b>`}</div><div class="ak-piles" data-piles="1"></div><div class="ak-vit" data-vit="1"></div></div>
       ${o.ruleText ? `<div class="ak-rulebar" data-rulebar>⚖ ${esc(o.ruleText)}</div>` : ''}
       <div class="ak-hand ak-hand--opp" data-hand="1"></div>
       <div class="ak-side ak-side--opp" data-side="1"><div class="ak-row" data-row="1"></div><div class="ak-row ak-row--sp" data-sp="1"></div></div>
-      <div class="ak-center"><span class="ak-phase" data-phase></span><div class="ak-actions" data-btns></div></div>
+      <div class="ak-center"><span class="ak-phase" data-phase></span><span class="ak-timer mg-hidden" data-timer></span><div class="ak-actions" data-btns></div></div>
+      ${o.emotes ? '<div class="ak-emotes" data-emotes>' + o.emotes.map((t, i) => '<button class="mg-btn mg-btn--ghost mg-btn--small" data-emote="' + i + '">' + esc(t) + '</button>').join('') + '<button class="mg-btn mg-btn--ghost mg-btn--small" data-emoteoff title="Skrij nasprotnikove emote">' + (o.emotesOff?.() ? '🙊' : '💬') + '</button></div>' : ''}
       <div class="ak-prompt mg-hidden" data-prompt></div>
       <div class="ak-side ak-side--me" data-side="0"><div class="ak-row" data-row="0"></div><div class="ak-row ak-row--sp" data-sp="0"></div></div>
       <div class="ak-hand" data-hand="0"></div>
@@ -97,12 +108,19 @@ export class DuelView {
     R.querySelector('[data-mute]').onclick = e => { SND.setMuted(!SND.isMuted()); e.target.textContent = SND.isMuted() ? '🔇' : '🔊'; };
     R.querySelector('[data-concede]')?.addEventListener('click', async () => {
       if (this.state.winner != null) return;
-      if (!(await this.ui.confirm('Res se predaš? Dvoboj šteje kot poraz.', { title: 'Predaja', yes: 'Predaj se', danger: true }))) return;
+      if (!(await this.ui.confirm((this.online ? 'Res se predaš? Ta igra šteje kot poraz.' : 'Res se predaš? Dvoboj šteje kot poraz.'), { title: 'Predaja', yes: 'Predaj se', danger: true }))) return;
       this.act({ type: 'concede', p: this.me });
     });
     R.querySelector('[data-stop]')?.addEventListener('click', () => { this.closed = true; clearTimeout(this.timer); this.o.onQuit?.(); });
     R.querySelector('[data-quit]')?.addEventListener('click', () => { this.closed = true; clearTimeout(this.timer); this.o.onQuit?.(); });
     R.querySelector('.ak-duel').addEventListener('click', e => this.onClick(e));
+    R.querySelector('[data-emotes]')?.addEventListener('click', e => {
+      const b = e.target.closest('[data-emote]');
+      if (b) { this.o.emote?.(o.emotes[+b.dataset.emote]); b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500); return; }
+      const off = e.target.closest('[data-emoteoff]');
+      if (off) off.textContent = this.o.toggleEmotes?.() ? '🙊' : '💬';
+    });
+    if (o.deadline) this.clock = setInterval(() => this.renderTimer(), 500);
     this.setupDrag();
   }
 
@@ -110,30 +128,31 @@ export class DuelView {
   render() {
     const s = this.view;
     const legal = this.myLegal();
-    for (const p of [0, 1]) {
+    for (const d of [0, 1]) {
+      const p = this.P(d);
       const P = s.players[p];
       // vitalnost
-      const v = this.el(`[data-vit="${p}"]`);
+      const v = this.el(`[data-vit="${d}"]`);
       const shown = +(v.dataset.v ?? P.vit);
       if (shown !== P.vit) this.countTo(v, shown, P.vit); else v.innerHTML = `<small>VITALNOST</small>${P.vit}`;
       v.dataset.v = P.vit;
       v.classList.toggle('low', P.vit <= 1000);
-      this.el(`[data-piles="${p}"]`).innerHTML = `<button class="ak-pile" data-pile="deck" data-p="${p}" title="Deck">🂠 ${P.deck.length}</button><button class="ak-pile" data-pile="pozaba" data-p="${p}" title="Pozaba">🜂 ${P.pozaba.length}</button>${P.exile.length ? `<span class="ak-pile">✕ ${P.exile.length}</span>` : ''}`;
+      this.el(`[data-piles="${d}"]`).innerHTML = `<button class="ak-pile" data-pile="deck" data-p="${p}" title="Deck">🂠 ${P.deck.length}</button><button class="ak-pile" data-pile="pozaba" data-p="${p}" title="Pozaba">🜂 ${P.pozaba.length}</button>${P.exile.length ? `<span class="ak-pile">✕ ${P.exile.length}</span>` : ''}`;
       // polje
-      this.el(`[data-row="${p}"]`).innerHTML = P.field.map((x, i) => `<div class="ak-slot" data-slot="${p}:${i}">${x ? this.fieldCard(s, x, p, legal) : ''}</div>`).join('');
-      this.el(`[data-sp="${p}"]`).innerHTML = P.spells.map((x, i) => `<div class="ak-slot" data-sslot="${p}:${i}">${x ? this.spellCard(s, x, p) : ''}</div>`).join('');
+      this.el(`[data-row="${d}"]`).innerHTML = P.field.map((x, i) => `<div class="ak-slot" data-slot="${d}:${i}">${x ? this.fieldCard(s, x, p, legal) : ''}</div>`).join('');
+      this.el(`[data-sp="${d}"]`).innerHTML = P.spells.map((x, i) => `<div class="ak-slot" data-sslot="${d}:${i}">${x ? this.spellCard(s, x, p) : ''}</div>`).join('');
     }
     // roke
-    const myHand = s.players[0].hand;
+    const myHand = s.players[this.me].hand;
     this.el('[data-hand="0"]').innerHTML = myHand.map(uid => {
       const d = defOf(s, uid);
       if (d.unknown) return backHTML({ size: 's', uid });
       const ready = this.actsFor(uid, legal).length > 0;
       return cardHTML(d, { size: 's', uid, cls: ready ? 'is-ready' : '' });
     }).join('');
-    this.el('[data-hand="1"]').innerHTML = s.players[1].hand.map(uid => backHTML({ size: 's', uid })).join('');
+    this.el('[data-hand="1"]').innerHTML = s.players[this.op].hand.map(uid => backHTML({ size: 's', uid })).join('');
     // faza in gumbi
-    const turnOf = s.winner != null ? '' : s.active === 0 ? 'Tvoja poteza' : 'Nasprotnik';
+    const turnOf = s.winner != null ? '' : s.phase === 'mulligan' ? '' : s.active === this.me ? 'Tvoja poteza' : 'Nasprotnik';
     this.el('[data-phase]').innerHTML = `${s.turn ? `Poteza ${s.turn} · ` : ''}<b>${PHASE[s.phase] || ''}</b>${turnOf ? ' · ' + turnOf : ''}`;
     const btns = [];
     if (this.o.mode !== 'replay') {
@@ -144,12 +163,39 @@ export class DuelView {
     this.renderPrompt(s, legal);
     this.markTargets();
     this.renderLog();
+    this.renderTimer();
+  }
+
+  /** Časovnik poteze (online). */
+  renderTimer() {
+    const el = this.el && this.el('[data-timer]');
+    if (!el) return;
+    const dl = this.o.deadline?.();
+    if (!dl || this.state.winner != null) { el.classList.add('mg-hidden'); return; }
+    const left = Math.max(0, Math.ceil((dl - Date.now()) / 1000));
+    el.classList.remove('mg-hidden');
+    el.classList.toggle('is-low', left <= 10);
+    el.textContent = `⏱ ${left} s`;
+    if (left <= 5 && left > 0 && left !== this._tick && this.o.myClock?.()) { this._tick = left; SND.play('tick', { gain: 0.5 }); }
+  }
+
+  /** Emote igralca p (oblaček ob njegovi vrstici). */
+  showEmote(p, text) {
+    const bar = this.root.querySelector(`[data-bar="${this.D(p)}"]`);
+    if (!bar) return;
+    bar.querySelector('.ak-emote')?.remove();
+    const b = document.createElement('div');
+    b.className = 'ak-emote';
+    b.textContent = text;
+    bar.appendChild(b);
+    SND.play('emote', { gain: 0.6 });
+    setTimeout(() => b.remove(), 2600);
   }
 
   fieldCard(s, x, p, legal) {
     const d = defOf(s, x.uid, 'creature');
     const cls = [x.pos === 'def' ? 'is-def' : '', x.down ? 'is-down' : '', x.att ? 'is-used' : ''];
-    if (p === 0 && this.actsFor(x.uid, legal).length) cls.push('is-ready');
+    if (p === this.me && this.actsFor(x.uid, legal).length) cls.push('is-ready');
     if (x.down && d.unknown) return backHTML({ size: 's', uid: x.uid, cls: cls.join(' ') });
     const st = stats(s, x.uid);
     return cardHTML(d, { size: 's', uid: x.uid, atk: st.atk, def: st.def, pos: x.pos, cls: cls.join(' ') + (x.down ? ' ak-mine-down' : '') });
@@ -179,6 +225,8 @@ export class DuelView {
       html += `<p>V roki imaš preveč kart. Tapni karto, ki gre v Pozabo (še ${s.pending.n}).</p>`;
     } else if (s.winner == null && s.window && s.window.p !== this.me) {
       html += '<p>Nasprotnik razmišlja o odzivu …</p>';
+    } else if (this.online && (this.waiting || this.o.pending?.())) {
+      html += '<p class="mg-pulse">Čakam na nasprotnika …</p>';
     }
     box.innerHTML = html;
     box.classList.toggle('mg-hidden', !html);
@@ -215,7 +263,8 @@ export class DuelView {
 
   /* ------------------------------------------------------------ dejanja človeka */
   myLegal() {
-    if (this.o.mode === 'replay' || this.busy) return [];
+    if (this.o.mode === 'replay' || this.busy || this.waiting || this.queue.length) return [];
+    if (this.online && this.o.pending?.()) return [];
     let L = legalActions(this.state, this.me);
     const tut = this.o.tutorial && this.tutStep();
     if (tut && tut.allow) L = L.filter(a => tut.allow(a, this.state));
@@ -424,6 +473,17 @@ export class DuelView {
   async act(a) {
     if (this.busy || this.closed) return;
     if (this.state.winner != null) return;
+    if (this.online) {
+      if (this.waiting && a.type !== 'concede') return;
+      this.waiting = true;
+      this.targeting = null;
+      this.render();
+      let r = false;
+      try { r = await this.o.submit(a); } catch (e) { console.warn('[arkana] submit', e); }
+      this.waiting = false;
+      if (!r) { SND.play('error'); if (!this.closed) this.render(); }
+      return;
+    }
     let r;
     try { r = applyAction(this.state, a); }
     catch (e) { console.warn('[arkana]', e.message); SND.play('error'); return; }
@@ -442,17 +502,43 @@ export class DuelView {
     this.pump();
   }
 
+  /** Online: poteza iz dnevnika (svoja ali nasprotnikova). Animira po vrsti. */
+  feed(m) {
+    this.queue.push(m);
+    if (!this.feeding) this.drain();
+  }
+  async drain() {
+    this.feeding = true;
+    try {
+      while (this.queue.length && !this.closed) {
+        const m = this.queue.shift();
+        this.busy = true;
+        if (m.live) await this.animate(m.prev, m.next, m.events, m.a);
+        else for (const e of m.events) this.logEvent(e, viewFor(m.prev, this.me), viewFor(m.next, this.me), m.a);
+        this.state = m.next;
+        this.actions.push(m.a);
+        this.busy = false;
+        if (m.claim) this.addLog(m.claim === 'time' ? 'Nasprotniku je potekel čas.' : 'Nasprotnik je zapustil dvoboj.', 'hl');
+        try { this.o.onEvents?.(m.events, this.state, m.a); } catch (e) { console.warn('[arkana] onEvents', e); }
+        if (this.closed) return;
+        this.render();
+        if (m.live) this.postAnimate(m.events);
+      }
+    } finally { this.feeding = false; this.busy = false; }
+    this.pump();
+  }
+
   async animate(prev, next, events, a) {
     const quick = this.fast || reduced();
     const R = this.root;
-    const pv = viewFor(prev, 0), nv = viewFor(next, 0);
+    const pv = viewFor(prev, this.me), nv = viewFor(next, this.me);
     for (const e of events) this.logEvent(e, pv, nv, a);
     // napad: sunek proti tarči
     for (const e of events) {
       if (e.t === 'attack') {
         SND.play('attack');
         const el = R.querySelector(`[data-uid="${e.uid}"]`);
-        const to = e.target === 'direct' ? R.querySelector(`[data-bar="${e.tp}"]`) : R.querySelector(`[data-uid="${e.target}"]`);
+        const to = e.target === 'direct' ? R.querySelector(`[data-bar="${this.D(e.tp)}"]`) : R.querySelector(`[data-uid="${e.target}"]`);
         if (el && to && el.animate) {
           const A = el.getBoundingClientRect(), B = to.getBoundingClientRect();
           const dx = (B.left + B.width / 2 - A.left - A.width / 2) * 0.55, dy = (B.top + B.height / 2 - A.top - A.height / 2) * 0.55;
@@ -464,7 +550,7 @@ export class DuelView {
           to.classList.add('ak-anim-shake');
         }
       }
-      if ((e.t === 'trap' || e.t === 'cast') && e.p !== 0) {
+      if ((e.t === 'trap' || e.t === 'cast') && e.p !== this.me) {
         SND.play(e.t === 'trap' ? 'trap' : 'spell');
         this.banner(`${e.t === 'trap' ? 'Zanka' : 'Urok'}: ${nameOf(nv, e.uid)}`);
         if (!quick) await sleep(550);
@@ -485,13 +571,13 @@ export class DuelView {
     for (const e of events) {
       if (e.t === 'summon') { R.querySelector(`[data-uid="${e.uid}"]`)?.classList.add('ak-anim-drop'); SND.play(e.down ? 'set' : 'place'); }
       if (e.t === 'set') { R.querySelector(`[data-uid="${e.uid}"]`)?.classList.add('ak-anim-drop'); SND.play('set'); }
-      if (e.t === 'draw' && e.p === 0) { R.querySelector(`[data-hand="0"] [data-uid="${e.uid}"]`)?.classList.add('ak-anim-drop'); SND.play('draw', { gain: 0.6 }); }
-      if (e.t === 'damage') { this.float(R.querySelector(`[data-vit="${e.p}"]`), `−${e.amount}`, 'dmg'); R.querySelector(`[data-bar="${e.p}"]`)?.classList.add('ak-anim-shake'); SND.play('hit'); }
-      if (e.t === 'heal') { this.float(R.querySelector(`[data-vit="${e.p}"]`), `+${e.amount}`, 'heal'); SND.play('heal'); }
+      if (e.t === 'draw' && e.p === this.me) { R.querySelector(`[data-hand="0"] [data-uid="${e.uid}"]`)?.classList.add('ak-anim-drop'); SND.play('draw', { gain: 0.6 }); }
+      if (e.t === 'damage') { this.float(R.querySelector(`[data-vit="${this.D(e.p)}"]`), `−${e.amount}`, 'dmg'); R.querySelector(`[data-bar="${this.D(e.p)}"]`)?.classList.add('ak-anim-shake'); SND.play('hit'); }
+      if (e.t === 'heal') { this.float(R.querySelector(`[data-vit="${this.D(e.p)}"]`), `+${e.amount}`, 'heal'); SND.play('heal'); }
       if (e.t === 'reveal' || e.t === 'buff') R.querySelector(`[data-uid="${e.uid}"]`)?.classList.add('ak-anim-flash');
       if (e.t === 'negate') this.banner('Preklicano!');
       if (e.t === 'rule') { this.root.querySelector('[data-rulebar]')?.classList.add('ak-anim-flash'); setTimeout(() => this.root.querySelector('[data-rulebar]')?.classList.remove('ak-anim-flash'), 700); }
-      if (e.t === 'turn' && e.turn > 1) this.banner(e.p === 0 ? 'Tvoja poteza' : 'Poteza nasprotnika');
+      if (e.t === 'turn' && e.turn > 1) this.banner(e.p === this.me ? 'Tvoja poteza' : 'Poteza nasprotnika');
     }
     setTimeout(() => R.querySelectorAll('.ak-anim-shake').forEach(x => x.classList.remove('ak-anim-shake')), 400);
   }
@@ -517,22 +603,22 @@ export class DuelView {
   }
 
   logEvent(e, pv, nv, a) {
-    const who = p => (p === 0 ? 'Ti' : this.o.players[1].name);
+    const who = p => (p === this.me ? 'Ti' : this.o.players[this.op].name);
     const n = u => nameOf(nv.cards[u]?.id ? nv : pv, u);
     switch (e.t) {
-      case 'summon': this.addLog(e.down ? `${who(e.p)}: bitje položeno obrnjeno.` : `${who(e.p)}: ${e.special ? 'poseben priklic' : 'priklic'} — ${n(e.uid)}.`, e.p === 0 ? 'me' : ''); break;
+      case 'summon': this.addLog(e.down ? `${who(e.p)}: bitje položeno obrnjeno.` : `${who(e.p)}: ${e.special ? 'poseben priklic' : 'priklic'} — ${n(e.uid)}.`, e.p === this.me ? 'me' : ''); break;
       case 'tribute': this.addLog(`Darovano: ${n(e.uid)}.`); break;
-      case 'set': this.addLog(`${who(e.p)}: karta nastavljena obrnjeno.`, e.p === 0 ? 'me' : ''); break;
-      case 'cast': this.addLog(`${who(e.p)}: urok ${n(e.uid)}${e.target ? ` → ${n(e.target)}` : ''}.`, e.p === 0 ? 'me' : 'hl'); break;
+      case 'set': this.addLog(`${who(e.p)}: karta nastavljena obrnjeno.`, e.p === this.me ? 'me' : ''); break;
+      case 'cast': this.addLog(`${who(e.p)}: urok ${n(e.uid)}${e.target ? ` → ${n(e.target)}` : ''}.`, e.p === this.me ? 'me' : 'hl'); break;
       case 'trap': this.addLog(`${who(e.p)}: zanka ${n(e.uid)}!`, 'hl'); break;
-      case 'attack': this.addLog(`${n(e.uid)} napade ${e.target === 'direct' ? 'neposredno' : n(e.target)}.`, e.p === 0 ? 'me' : ''); break;
-      case 'damage': this.addLog(`${who(e.p)}: −${e.amount} vitalnosti (${e.vit}).`, e.p === 0 ? 'hl' : 'me'); break;
+      case 'attack': this.addLog(`${n(e.uid)} napade ${e.target === 'direct' ? 'neposredno' : n(e.target)}.`, e.p === this.me ? 'me' : ''); break;
+      case 'damage': this.addLog(`${who(e.p)}: −${e.amount} vitalnosti (${e.vit}).`, e.p === this.me ? 'hl' : 'me'); break;
       case 'heal': this.addLog(`${who(e.p)}: +${e.amount} vitalnosti (${e.vit}).`); break;
       case 'destroy': this.addLog(`Uničeno: ${n(e.uid)}.`); break;
       case 'bounce': this.addLog(`${n(e.uid)} se vrne v roko.`); break;
       case 'negate': this.addLog(`Preklicano: ${e.kind === 'attack' ? 'napad' : n(e.uid)}.`, 'hl'); break;
       case 'reveal': this.addLog(`Razkrito: ${n(e.uid)}.`); break;
-      case 'turn': this.addLog(`— Poteza ${e.turn}: ${e.p === 0 ? 'ti' : this.o.players[1].name} —`, 'hl'); break;
+      case 'turn': this.addLog(`— Poteza ${e.turn}: ${e.p === this.me ? 'ti' : this.o.players[this.op].name} —`, 'hl'); break;
       case 'mulligan': if (e.n) this.addLog(`${who(e.p)}: zamenjanih ${e.n} kart.`); break;
       case 'discard': this.addLog(`${who(e.p)}: odvržena karta ${n(e.uid)}.`); break;
       case 'mill': this.addLog(`Iz decka v Pozabo: ${n(e.uid)}.`); break;
@@ -548,7 +634,19 @@ export class DuelView {
     if (this.closed) return;
     clearTimeout(this.timer);
     const s = this.state;
+    // okno mulligana je odveč, ko je odločitev že padla (iztek časa) ali je igre konec
+    if (this.mullOpen && (s.phase !== 'mulligan' || s.players[this.me].mull != null || s.winner != null)) this.mullClose?.(null);
     if (s.winner != null) { this.finish(); return; }
+    if (this.online) {
+      if (this.busy || this.waiting || this.queue.length || this.o.pending?.()) return;
+      const L = legalActions(s, this.me);
+      if (s.phase === 'mulligan' && L.length && !this.mullOpen) { this.mulliganUI(); return; }
+      // okno za odziv brez veljavnega odziva: samodejno »Naprej« (z rahlim zamikom, da ne izda ničesar)
+      if (s.window && s.window.p === this.me && L.length === 1 && L[0].type === 'pass') {
+        this.timer = setTimeout(() => { if (!this.closed && this.state === s) this.act(L[0]); }, 350 + Math.random() * 700);
+      }
+      return;
+    }
     if (this.replayQueue) {
       const a = this.replayQueue.shift();
       if (!a) { this.finish(); return; }
@@ -570,6 +668,7 @@ export class DuelView {
   }
 
   async mulliganUI() {
+    this.mullOpen = true;
     const s = this.state;
     const hand = s.players[this.me].hand;
     const picked = new Set();
@@ -579,7 +678,8 @@ export class DuelView {
       html: `<p>Lahko enkrat zamenjaš poljubne karte: tapni jih, premešajo se nazaj v deck in potegneš enako število novih.</p>
         <div class="ak-grid" data-mull>${hand.map((u, i) => `<div class="ak-cell" data-i="${i}">${cardHTML(defOf(s, u), { size: 'm' })}</div>`).join('')}</div>`,
       actions: [{ label: 'Obdrži vse', value: 'keep', kind: 'green' }, { label: 'Zamenjaj izbrane', value: 'swap', kind: 'pink' }],
-      onOpen: box => {
+      onOpen: (box, close) => {
+        this.mullClose = close;
         box.querySelector('[data-mull]').addEventListener('click', e => {
           const c = e.target.closest('[data-i]');
           if (!c) return;
@@ -591,6 +691,8 @@ export class DuelView {
       },
     });
     const idx = v === 'swap' ? [...picked].sort((a, b) => a - b) : [];
+    this.mullOpen = false; this.mullClose = null;
+    if (v == null || this.state !== s || this.closed) return;   // med tem je potekel čas (samodejno obdrži)
     this.act({ type: 'mulligan', p: this.me, idx });
   }
 

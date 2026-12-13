@@ -9,7 +9,12 @@ import { codedError } from './local.js';
 import { normalizeRoomCode, level as levelOf } from '../util.js';
 import { parseRef } from '../advent.js';
 
-const KNOWN = ['not_today', 'room_not_found', 'room_started', 'room_full', 'version_conflict', 'not_next_host',
+const KNOWN = [
+  // Arkana: dvoboj in paketni turnir (pred krajšimi imeni, npr. already_locked pred locked)
+  'already_locked', 'already_active', 'already_done', 'already_playing', 'not_in_room', 'not_in_pool', 'not_preset', 'not_sealed',
+  'not_playing', 'not_won', 'no_opponent', 'no_match', 'no_ticket', 'no_run', 'weekly_limit', 'disputed', 'too_many_copies',
+  'bad_hash', 'bad_deck', 'bad_size', 'bad_result', 'bad_entry',
+  'not_today', 'room_not_found', 'room_started', 'room_full', 'version_conflict', 'not_next_host',
   'no_profile', 'not_authenticated', 'too_many_rooms', 'move_conflict',
   'not_enough_coins', 'not_owned', 'not_free', 'locked', 'owned', 'unavailable', 'claimed', 'expired',
   'impossible_time', 'ghost_too_big', 'unknown_level', 'invalid_level', 'level_too_big', 'too_many_levels',
@@ -61,7 +66,8 @@ const MESSAGES = {
   not_craftable: 'Super in ultra redkih kart ni mogoče izdelati.',
   craft_max: 'Te karte imaš že dovolj izvodov.',
 };
-const ARKANA_RPC = ['state', 'starter', 'open_pack', 'reward', 'dismantle', 'craft', 'album', 'campaign_state', 'campaign_win', 'campaign_chest', 'campaign_buy'];
+const ARKANA_RPC = ['state', 'starter', 'open_pack', 'reward', 'dismantle', 'craft', 'album', 'campaign_state', 'campaign_win', 'campaign_chest', 'campaign_buy',
+  'lock_deck', 'match_end', 'match_reveal', 'sealed_state', 'sealed_start', 'sealed_join', 'sealed_deck', 'sealed_result', 'sealed_finish'];
 
 /** Vrstica objavljene proge (profil avtorja splošči kot pri ghostih). */
 function levelRow(r) {

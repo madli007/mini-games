@@ -8,6 +8,11 @@
 
    Stanje je navaden JSON. Vse naključje gre skozi state.rng.
    Igralci so seznam (ne trdo kodirana dva); nasprotnik = naslednji živi igralec druge ekipe.
+
+   Skriti način (online, rules.hidden): vsak klient pozna le svoje karte (cards[uid].id), deck vsakega igralca
+   je že premešan z njegovim zasebnim semenom, uid-ji so po vrsti (igralec p, indeks k v decku). Ko motor med
+   razreševanjem potrebuje identiteto karte, ki še ni javna (c.pub), vpraša »orakelj« (applyAction(…, { oracle })):
+   lastnikov klient odgovori iz svojega znanja, nasprotnikov odgovor prebere s traku poteze. Glej engine/hidden.js.
    ===================================================================== */
 import { rngFrom, rnd, rint, shuffle } from './rng.js';
 import { TRAP_LINK } from './vocab.js';
@@ -27,8 +32,25 @@ const UNKNOWN = {
   other: { id: null, type: 'neznana', name: 'Neznana karta', keywords: [], effects: [], unknown: true },
 };
 
+/** Orakelj skritega načina (nastavljen le med applyAction z { oracle }). */
+let ORACLE = null;
+
+/**
+ * Razkrij karto v skritem načinu: vpraša orakelj (če karta še ni javna) in jo označi kot javno.
+ * Brez oraklja (trening, bot, UI) ne naredi nič.
+ */
+function need(s, uid) {
+  if (!ORACLE) return;
+  const c = s.cards[uid];
+  if (!c || c.pub !== false) return;
+  const id = ORACLE.id(uid, c.owner, c.id ?? null);
+  if (!CARD[id]) throw Object.assign(new Error(`neveljavno razkritje ${uid}`), { code: 'bad_reveal' });
+  s.cards = { ...s.cards, [uid]: { ...c, id, pub: true } };
+}
+
 /** Definicija karte po uid (ali neznana, če je skrita v viewFor). */
 export function defOf(state, uid, zone = 'other') {
+  if (ORACLE) need(state, uid);
   const c = state.cards[uid];
   return (c && c.id && CARD[c.id]) || UNKNOWN[zone] || UNKNOWN.other;
 }
@@ -142,19 +164,22 @@ export function createGame({ seed, players, rules = {} }) {
     v: 1, seed: String(seed), rng, rules: R, turn: 0, active: 0, phase: 'mulligan',
     players: [], cards: {}, chain: [], window: null, pending: null, winner: null, reason: null, n: 0,
   };
-  const total = players.reduce((a, p) => a + p.deck.length, 0);
-  // uid-ji naključni (ne razkrijejo vrstnega reda seznama decka)
-  const ids = shuffle(rng, Array.from({ length: total }, (_, i) => i + 1));
+  const sizeOf = pl => (pl.deck ? pl.deck.length : pl.size | 0);
+  const total = players.reduce((a, p) => a + sizeOf(p), 0);
+  // uid-ji naključni (ne razkrijejo vrstnega reda seznama decka); v skritem načinu po vrsti, ker je deck že
+  // premešan z zasebnim semenom lastnika (deck: null + size = nasprotnikov deck, ki ga ne poznamo)
+  const ids = R.hidden ? Array.from({ length: total }, (_, i) => i + 1) : shuffle(rng, Array.from({ length: total }, (_, i) => i + 1));
   let k = 0;
   for (const [p, pl] of players.entries()) {
     const deck = [];
-    for (const id of pl.deck) {
-      if (!CARD[id]) throw new Error(`neznana karta ${id}`);
+    for (let j = 0; j < sizeOf(pl); j++) {
+      const id = pl.deck ? pl.deck[j] : null;
+      if ((id != null || !R.hidden) && !CARD[id]) throw new Error(`neznana karta ${id}`);
       const uid = 'c' + ids[k++];
-      s.cards[uid] = { id, owner: p };
+      s.cards[uid] = R.hidden ? { id, owner: p, pub: false } : { id, owner: p };
       deck.push(uid);
     }
-    shuffle(rng, deck);
+    if (!R.hidden) shuffle(rng, deck);
     s.players.push({
       name: pl.name || `Igralec ${p + 1}`, vit: (R.vitBy && R.vitBy[p]) || R.vit, deck, hand: [], field: Array(R.slots).fill(null),
       spells: Array(R.spellSlots).fill(null), pozaba: [], exile: [], summoned: false, mull: R.mulligan ? null : true, out: false,
@@ -299,6 +324,7 @@ function lift(s, uid) {
 }
 
 function toPozaba(s, uid, ev, why = 'destroy') {
+  need(s, uid);   // Pozaba je javna
   const L = lift(s, uid);
   if (!L) return null;
   const owner = s.cards[uid].owner;
@@ -338,10 +364,12 @@ export function candidates(s, src, t, ctx = {}, srcDef = null) {
     const L = locate(s, uid);
     if (!L || L.zone !== 'field') return false;
     const slot = s.players[L.p].field[L.i];
-    const d = defOf(s, uid, 'creature');
     if (!sideOk(s, L.p, t.side, src.p)) return false;
     // obrnjeno bitje: izbira ne razkrije ničesar (filter in Krinka se preverita šele ob razrešitvi)
     if (slot.down && !ctx.resolving) return true;
+    // brez filtra in ne urok: identitete obrnjenega bitja ni treba poznati (skriti način je ne razkrije)
+    if (slot.down && !spellSrc && !(t.filter && Object.keys(t.filter).length)) return true;
+    const d = defOf(s, uid, 'creature');
     if (spellSrc && slot.down && has(d, 'krinka')) return false;
     return filterOk(s, t.filter, uid, d, slot);
   };
@@ -385,6 +413,25 @@ export function candidates(s, src, t, ctx = {}, srcDef = null) {
 
 /** Izberi tarče po pick (samodejno) ali vrni izbrano. */
 function pickTargets(s, src, t, ctx, action) {
+  // skrita cona (deck/roka) v skritem načinu: izbere lastnik cone (orakelj), drugi klient porabi enako naključje
+  if (ORACLE && (t.zone === 'deck' || t.zone === 'hand')) {
+    const owners = s.players.map((_, q) => q).filter(q => sideOk(s, q, t.side, src.p));
+    if (owners.some(q => s.players[q][t.zone].some(u => s.cards[u].pub === false))) {
+      if (owners.length !== 1 || !['random', 'strongest', 'weakest'].includes(t.pick)) throw Object.assign(new Error('skrita cona'), { code: 'bad_reveal' });
+      const q = owners[0];
+      const uid = ORACLE.pick(q, () => {
+        const save = ORACLE;
+        ORACLE = null;
+        try { return pickTargetsKnown({ ...s, rng: { s: s.rng.s } }, src, t, ctx, action)[0] ?? null; } finally { ORACLE = save; }
+      });
+      if (uid != null && !s.players[q][t.zone].includes(uid)) throw Object.assign(new Error('neveljavna izbira'), { code: 'bad_reveal' });
+      if (uid != null && t.pick === 'random') rnd(s.rng);   // rint porabi natanko eno število
+      return uid == null ? [] : [uid];
+    }
+  }
+  return pickTargetsKnown(s, src, t, ctx, action);
+}
+function pickTargetsKnown(s, src, t, ctx, action) {
   const list = candidates(s, src, t, { ...ctx, action, resolving: true });
   if (!list.length) return [];
   if (t.zone === 'this' || ['attacker', 'defender', 'summoned'].includes(t.zone)) return list;
@@ -467,6 +514,7 @@ function runEffect(s, src, f, ctx, ev) {
         break;
       }
       case 'exile': {
+        need(s, uid);
         lift(s, uid);
         s.players[s.cards[uid].owner].exile.push(uid);
         ev.push({ t: 'exile', uid, p: s.cards[uid].owner, from: L.zone });
@@ -483,7 +531,7 @@ function runEffect(s, src, f, ctx, ev) {
         const slot = slotOf(s, uid);
         if (!slot || L.zone !== 'field' || slot.pos === f.amount) break;
         slot.pos = f.amount;
-        if (slot.down && f.amount === 'atk') { slot.down = false; ev.push({ t: 'reveal', uid, p: L.p }); }
+        if (slot.down && f.amount === 'atk') { need(s, uid); slot.down = false; ev.push({ t: 'reveal', uid, p: L.p }); }
         ev.push({ t: 'position', uid, pos: f.amount });
         break;
       }
@@ -497,6 +545,7 @@ function runEffect(s, src, f, ctx, ev) {
       case 'flipUp': {
         const slot = slotOf(s, uid);
         if (!slot || !slot.down) break;
+        need(s, uid);
         slot.down = false;
         ev.push({ t: 'reveal', uid, p: L.p });
         break;
@@ -657,11 +706,14 @@ function payCost(s, p, d, cost, ev) {
 }
 
 /** Odpri okno za odziv ali takoj razreši sklad. */
+/** Skriti način: okno se odpre po javnem merilu (obrnjena karta v reži, nastavljena pred to potezo). */
+const maybeResponds = (s, q) => s.players[q].spells.some(x => x && x.down && x.turn < s.turn);
+
 function openWindow(s, ev) {
   if (s.winner != null) return;
   const top = s.chain[s.chain.length - 1];
   for (const q of opponents(s, top.p)) {
-    if (responseOptions(s, q).length) {
+    if (s.rules.hidden ? maybeResponds(s, q) : responseOptions(s, q).length) {
       s.window = { p: q, kind: top.kind };
       ev.push({ t: 'window', p: q, kind: top.kind, uid: top.uid });
       return;
@@ -732,7 +784,7 @@ function battle(s, l, ev) {
   if (!D || D.zone !== 'field') { ev.push({ t: 'attackStopped', uid: l.uid }); return; }
   const dslot = s.players[D.p].field[D.i];
   let flipped = false;
-  if (dslot.down) { dslot.down = false; flipped = true; ev.push({ t: 'reveal', uid: l.target, p: D.p }); }
+  if (dslot.down) { need(s, l.target); dslot.down = false; flipped = true; ev.push({ t: 'reveal', uid: l.target, p: D.p }); }
   const a = stats(s, l.uid).atk;
   const T = stats(s, l.target);
   ev.push({ t: 'battle', a: l.uid, d: l.target, p: D.p, atk: a, val: dslot.pos === 'atk' ? T.atk : T.def, pos: dslot.pos });
@@ -890,12 +942,18 @@ export function isLegal(s, a) {
  * @param {Object} a dejanje iz legalActions
  * @param {{trusted?:boolean}} [opt] trusted = brez preverjanja (bot v simulaciji)
  */
-export function applyAction(state, a, { trusted = false } = {}) {
+export function applyAction(state, a, { trusted = false, oracle = null } = {}) {
   if (!trusted && !isLegal(state, a)) {
     const e = new Error(`nedovoljeno dejanje ${JSON.stringify(a)}`);
     e.code = 'illegal';
     throw e;
   }
+  if (!oracle) return applyInner(state, a);
+  ORACLE = oracle;
+  try { return applyInner(state, a); } finally { ORACLE = null; }
+}
+
+function applyInner(state, a) {
   const s = cloneState(state);
   const ev = [];
   s.n++;

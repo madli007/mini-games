@@ -6,12 +6,17 @@
    kot strežnik (games/arkana/cards/packs.js = private.arkana_roll).
    Kampanja (prompt 74): drugi igralec poleg tega vsak dan premaga ~0,8 novega vozlišča kampanje (prva zmaga +
    povprečno 1,5 dodatne zvezdice, skrinje) in 5 nagrajenih ponovitev; nagrade iz campaign/data.js (= strežnik).
+   Paketni turnir (prompt 75, --sealed): igralec (bot Vešč = povprečen igralec, Vajenec = šibek, Mojster = močan) s
+   samodejnim deckom iz bazena 6 paketkov proti trem vedno močnejšim botom (solo) → porazdelitev zmag, pričakovane iskre
+   in vrednost kart; cilj: povprečen igralec dobi v iskrah malo manj od vstopnine (+ karte), 3 zmage očitno več.
    Test pade (exit 1), če je rezultat izven dogovorjenih razponov (TARGETS).
    ===================================================================== */
 import { ECONOMY, DUST, PACKS, STARTERS, packConfig, rollPack, surplus, dustValue, craftCost, albumProgress } from '../games/arkana/cards/packs.js';
 import { SET1 } from '../games/arkana/cards/set1.js';
 import { rngFrom, rnd } from '../games/arkana/engine/rng.js';
 import { NODES, isDuel } from '../games/arkana/campaign/data.js';
+import { SEALED, SEALED_RULES, SOLO_BOTS, poolFromSeeds, autoDeck, botDeck, rewardFor } from '../games/arkana/sealed/logic.js';
+import { duel } from './arkana-sim.js';
 
 export const TARGETS = {
   packsPerDay: [1, 2],          // tipičen igralec
@@ -20,6 +25,9 @@ export const TARGETS = {
   campPacks: [20, 45],          // enkratne nagrade kampanje v paketkih (paketki + iskre/cena)
   campDays100: [30, 85],        // s kampanjo album hitreje, a ne prehitro
   campPacksPerDay: [1, 2.6],
+  sealedAvgEv: [0.6, 1.0],      // povprečen igralec: iskre / vstopnina (malo pod vstopnino; karte so dodatek)
+  sealedTopEv: [1.6, 3],        // 3 zmage: iskre / vstopnina (očitno nad)
+  sealedWeakEv: [0, 0.75],      // šibek igralec izgubi več isker
 };
 export const CAMP = { nodesPerDay: 0.8, extraStars: 1.5, replaysPerDay: 5 };
 
@@ -153,10 +161,57 @@ export function formatEcon(r) {
   ].join('\n');
 }
 
+/* ------------------------------------------------------------ paketni turnir (solo) */
+/** En solo turnir: igralec z bazenom 6 paketkov in samodejnim deckom proti SOLO_BOTS (konec ob 2 porazih). */
+export function sealedRun(i, level = 'vesc') {
+  const r = rngFrom('sealed-sim:' + i);
+  const pool = poolFromSeeds(Array.from({ length: SEALED.packs }, () => Math.floor(rnd(r) * 4294967296)));
+  const deck = autoDeck(pool, { seed: i });
+  let wins = 0, losses = 0;
+  for (let k = 0; k < SEALED.maxMatches && losses < SEALED.maxLosses; k++) {
+    const res = duel(deck, botDeck(`sim:${i}:${k}`), `sealed-sim:${i}:${k}`, [level, SOLO_BOTS[k]], { rules: { vit: SEALED_RULES.vit } });
+    if (res.winner === 0) wins++; else losses++;
+  }
+  return { wins, losses, iskre: rewardFor(wins) };
+}
+/** Porazdelitev zmag in pričakovane iskre za tri vrste igralcev. */
+export function runSealed({ n = 60 } = {}) {
+  const out = {};
+  for (const level of ['vajenec', 'vesc', 'mojster']) {
+    const runs = Array.from({ length: n }, (_, i) => sealedRun(i, level));
+    const dist = [0, 1, 2, 3].map(w => runs.filter(x => x.wins === w).length / n);
+    out[level] = { dist, ev: mean(runs.map(x => x.iskre)), wins: mean(runs.map(x => x.wins)) };
+  }
+  const packValue = PACKS.zora.price;
+  return { n, entry: SEALED.entry, rewards: SEALED.rewards, cardsValue: SEALED.packs * packValue, ...out };
+}
+export function checkSealed(r) {
+  const bad = [];
+  const inR = (v, [a, b]) => v >= a && v <= b;
+  if (!inR(r.vesc.ev / r.entry, TARGETS.sealedAvgEv)) bad.push(`sealed: povprečen igralec ${r.vesc.ev.toFixed(0)} ✦ (${(r.vesc.ev / r.entry).toFixed(2)}× vstopnine) izven ${TARGETS.sealedAvgEv.join('–')}`);
+  if (!inR(rewardFor(3) / r.entry, TARGETS.sealedTopEv)) bad.push(`sealed: 3 zmage ${rewardFor(3)} ✦ izven ${TARGETS.sealedTopEv.join('–')}× vstopnine`);
+  if (!inR(r.vajenec.ev / r.entry, TARGETS.sealedWeakEv)) bad.push(`sealed: šibek igralec ${r.vajenec.ev.toFixed(0)} ✦ izven ${TARGETS.sealedWeakEv.join('–')}× vstopnine`);
+  if (!(r.vajenec.ev <= r.vesc.ev && r.vesc.ev <= r.mojster.ev)) bad.push('sealed: boljši igralec mora v povprečju dobiti več');
+  return bad;
+}
+export function formatSealed(r) {
+  const row = (name, x) => `  ${name}: zmage 0/1/2/3 = ${x.dist.map(p => Math.round(p * 100) + ' %').join(' / ')} · povprečno ${x.wins.toFixed(2)} zmag · ${x.ev.toFixed(0)} ✦ (${(x.ev / r.entry).toFixed(2)}× vstopnine)`;
+  return [`paketni turnir (solo, ${r.n} turnirjev na igralca): vstopnina ${r.entry} ✦, nagrade ${r.rewards.join('/')} ✦, karte ${SEALED.packs} paketkov (≈ ${r.cardsValue} ✦ v trgovini)`,
+    row('šibek (Vajenec)', r.vajenec), row('povprečen (Vešč)', r.vesc), row('močan (Mojster)', r.mojster)].join('\n');
+}
+
 const isMain = typeof process !== 'undefined' && process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop());
 if (isMain) {
   const i = process.argv.indexOf('--n');
   const t0 = Date.now();
+  if (process.argv.includes('--sealed')) {
+    const r = runSealed({ n: i > 0 ? +process.argv[i + 1] : 60 });
+    console.log(formatSealed(r));
+    console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+    const bad = checkSealed(r);
+    for (const b of bad) console.log('✘ ' + b);
+    process.exit(bad.length ? 1 : 0);
+  }
   const r = runEcon({ n: i > 0 ? +process.argv[i + 1] : 300 });
   console.log(formatEcon(r));
   console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);

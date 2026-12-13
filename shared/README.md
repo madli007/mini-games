@@ -22,7 +22,8 @@ Igre **ne vedo**, ali teče Supabase ali offline način — API je isti.
 **Izjema je Kazino** (samo s povezavo): `hub.kazinoState()`, `hub.kazinoSpin(avtomat, vložek)`, `hub.kazinoBonusReveal(avtomat, kamen)`,
 `hub.kazinoExchange()` (kovanci → žetoni), `hub.kazinoJackpot()` in `hub.kazinoLeaderboard()` offline vržejo napako `online_only`; `hub.onKazinoJackpot(cb)` offline ne naredi nič. Takšna igra ima v `games.json` `"online": true` (kartica offline pokaže obvestilo, samodejnih nalog »Odigraj igro …« ni).
 **Delna izjema je zbirka Arkane**: `hub.arkana(fn, args)` kliče RPC `arkana_<fn>` (`state`, `starter`, `open_pack`, `reward`,
-`dismantle`, `craft`, `album`; `supabase/games/arkana.sql`) in offline vrže `online_only`. Arkana v `games.json`
+`dismantle`, `craft`, `album`, `campaign_*`; dvoboj: `lock_deck`, `match_end`, `match_reveal`; paketni turnir: `sealed_state`, `sealed_start`,
+`sealed_join`, `sealed_deck`, `sealed_result`, `sealed_finish`; `supabase/games/arkana.sql`; seznam dovoljenih je `ARKANA_RPC` v `adapters/supabase.js`) in offline vrže `online_only`. Arkana v `games.json`
 **nima** `"online": true` — trening, predloge, peskovnik in vodič delujejo offline; zbirka (iskre ✦, paketki, album, prah) pokaže
 »Zbirka deluje samo s povezavo«. Iskre so zaprt sistem: s kovanci se ne menjajo v nobeno smer.
 

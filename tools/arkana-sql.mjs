@@ -7,6 +7,8 @@ import { SET1 } from '../games/arkana/cards/set1.js';
 import { KAMPANJA } from '../games/arkana/cards/kampanja.js';
 import { campaignConfig } from '../games/arkana/campaign/logic.js';
 import { packConfig, PACKS, ECONOMY, DUST, STARTERS } from '../games/arkana/cards/packs.js';
+import { sealedConfig } from '../games/arkana/sealed/logic.js';
+import { DEFAULT_RULES } from '../games/arkana/engine/game.js';
 
 /** Povzetek karte za strežnik (pravila in besedilo ostanejo v set1.js). */
 export const cardData = c => ({ name: c.name, type: c.type, element: c.element, level: c.level });
@@ -21,6 +23,8 @@ export function arkanaSql() {
     ['economy', { ...ECONOMY, dust: DUST }],
     ['starters', STARTERS],
     ['campaign', campaignConfig()],
+    ['sealed', sealedConfig()],
+    ['deckrules', { min: DEFAULT_RULES.deckMin, max: DEFAULT_RULES.deckMax, copies: DEFAULT_RULES.copies, unique: [...SET1, ...KAMPANJA].filter(c => c.keywords.includes('edinstvena')).map(c => c.id) }],
   ].map(([id, v]) => `  (${q(id)}, ${q(JSON.stringify(v))}::jsonb)`);
   return `-- ARKANA_DATA:BEGIN (ustvari: node tools/arkana-sql.mjs --write)
 insert into public.arkana_cards (id, set, num, rarity, data) values

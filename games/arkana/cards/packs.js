@@ -20,6 +20,9 @@ export const ECONOMY = {
   trainingPerDay: 5,
   trainingGapSec: 45,                              // najmanj med dvema nagradama (dvoboj traja dlje)
   starterPacks: 3,
+  duel: 30,                                        // zmaga v dvoboju s prijateljem (lastni ali prednastavljeni deck)
+  duelPerDay: 5,
+  duelPerOpp: 2,                                   // največ 2 nagrajeni zmagi proti istemu nasprotniku na dan
 };
 
 /** Prah: razstavi (×različica) in izdelaj (samo navadne in redke, osnovna različica, do 3 izvode). */

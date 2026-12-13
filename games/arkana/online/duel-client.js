@@ -1,0 +1,361 @@
+/* =====================================================================
+   ARKANA — dvoboj 1v1 prek stanja sobe (room.setState z expectedVersion), brez DOM-a.
+
+   Stanje dvoboja M (v room_state ali v podobjektu, npr. sealed turnir):
+   { v, id, seats: [uidA, uidB], names, cfg: { mode, time, vit, bo, deckRules }, g, games: [G], done }
+   G = { first, at, setup: [S, S], log: [{ a, t, claim? }], pend, end, reveal: [R, R], verdict: [V, V] }
+     S = { c, rc, n, r? } · pend = { a, t, need, at } · end = { w, reason } · R = { seed, deck } · V = 'ok' | 'bad:…'
+
+   Potek ene igre: zaveza (c, rc) → razkritje r (ko imata oba zavezo) → skupno seme → motor v skritem načinu →
+   poteze (vsaka z razkritji na traku; če igralec ne pozna odgovora, potezo dokonča nasprotnik: pend) →
+   konec → razkritje semena in decka → preverjanje (engine/hidden.js verifyDuel) → naslednja igra (najboljši iz 3).
+   Zasebni podatki (seed_i, r_i, deck) so le v lokalni shrambi (osvežitev strani jih ohrani).
+   Transport: { get() → {state, version}, set(state, expectedVersion) → version }; pri konfliktu ponovno preberi.
+   ===================================================================== */
+import * as H from '../engine/hidden.js';
+import { legalActions } from '../engine/game.js';
+
+const clone = x => (x == null ? x : JSON.parse(JSON.stringify(x)));
+/** ISO teden (kot to_char(mg_today(), 'IYYY-IW') na strežniku) iz datuma 'YYYY-MM-DD'. */
+export function isoWeek(day) {
+  const [y, m, d] = day.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d));
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+  const y0 = Date.UTC(t.getUTCFullYear(), 0, 1);
+  return `${t.getUTCFullYear()}-${String(Math.ceil(((t - y0) / 864e5 + 1) / 7)).padStart(2, '0')}`;
+}
+export const LEAVE_MS = 120000;   // odhod nasprotnika: po tem času zmaga s predajo
+export const GRACE_MS = 25000;    // nasprotnik ni potegnil v času poteze (+ ta rezerva) → zmaga zaradi časa
+
+/** Nova tekma (zapiše jo host). */
+export function newMatch({ id, seats, names, cfg }) {
+  return { v: 1, id, seats, names, cfg: { mode: 'preset', time: 90, vit: 4000, bo: 1, ...cfg }, g: 0, games: [newGame('random')], done: null, score: [0, 0] };
+}
+export function newGame(first) {
+  return { first, at: 0, setup: [null, null], log: [], pend: null, end: null, reveal: [null, null], verdict: [null, null] };
+}
+/** Pravila motorja za igro g. */
+export const rulesFor = (M, G) => ({ first: G.first, vit: M.cfg.vit || 4000 });
+export const winsNeeded = M => (M.cfg.bo === 3 ? 2 : 1);
+/** Rezultat tekme iz končanih (in preverjenih) iger. */
+export function scoreOf(M) {
+  const sc = [0, 0];
+  for (const G of M.games) if (G.end && G.end.w != null) sc[G.end.w]++;
+  return sc;
+}
+
+export class DuelClient {
+  /**
+   * @param {{transport, me:number, store:{load,save}, select?:(root)=>M, assign?:(root, M)=>root, hooks?:Object, now?:()=>number}} o
+   */
+  constructor(o) {
+    this.t = o.transport;
+    this.me = o.me;
+    this.op = 1 - o.me;
+    this.store = o.store;
+    this.sel = o.select || (root => root);
+    if (o.select && !o.assign) throw new Error('DuelClient: select brez assign bi prepisal celo stanje sobe');
+    this.put = o.assign || ((root, M) => M);
+    this.hooks = o.hooks || {};
+    this.now = o.now || (() => Date.now());
+    this.root = null; this.ver = 0; this.M = null;
+    this.eng = null; this.engG = -1; this.applied = 0;
+    this.priv = {};
+    this.busy = false; this.dirty = false;
+    this.verifying = false;
+    this.err = null;
+    this.live = false;   // poteze, ki pridejo po prvem branju, so »v živo« (animacija)
+  }
+
+  /* ------------------------------------------------------------ shramba zasebnih podatkov */
+  key(g) { return `arkana:duel:${this.M.id}:${g}:${this.me}`; }
+  loadPriv(g) { return this.priv[g] || (this.priv[g] = this.store.load(this.key(g), null)); }
+  savePriv(g, v) { this.priv[g] = v; this.store.save(this.key(g), v); }
+  /** Deck za tekmo (enak v vseh igrah). */
+  get deck() { return this.M ? this.store.load(`arkana:duel:${this.M.id}:deck:${this.me}`, null) : null; }
+  setDeck(deck, meta = {}) { this.store.save(`arkana:duel:${this.M.id}:deck:${this.me}`, deck); this.store.save(`arkana:duel:${this.M.id}:meta:${this.me}`, meta); this.kick(); }
+  get deckMeta() { return this.M ? this.store.load(`arkana:duel:${this.M.id}:meta:${this.me}`, null) : null; }
+
+  /* ------------------------------------------------------------ branje in pisanje */
+  async start() {
+    const { state, version } = await this.t.get();
+    this.ingest(state, version, true);
+    await this.idle();
+    this.live = true;
+    return this;
+  }
+  /** Novo stanje sobe (dogodek 'state' ali branje). */
+  ingest(root, version, force = false) {
+    if (!force && version <= this.ver) return;
+    this.root = root; this.ver = version;
+    this.M = root ? this.sel(root) : null;
+    this.kick();
+  }
+  async refresh() { const { state, version } = await this.t.get(); this.ingest(state, version, true); }
+
+  /** Atomarna sprememba M; mut(M) vrne true, če je kaj spremenil. Ob konfliktu ponovno prebere in poskusi znova. */
+  async write(mut) {
+    for (let k = 0; k < 8; k++) {
+      const root = clone(this.root);
+      const M = this.sel(root);
+      if (!M || !mut(M)) return false;
+      const next = this.put(root, M);
+      try {
+        const v = await this.t.set(next, this.ver);
+        if (v > this.ver) { this.root = next; this.ver = v; this.M = this.sel(next); }
+        return true;
+      } catch (e) {
+        if (e.code !== 'version_conflict') throw e;
+        const { state, version } = await this.t.get();
+        this.root = state; this.ver = version; this.M = this.sel(state);
+        this.dirty = true;   // novo stanje je treba obdelati (njegov dogodek bo prezrt, ker je verzija že znana)
+      }
+    }
+    throw Object.assign(new Error('preveč konfliktov'), { code: 'conflict' });
+  }
+
+  kick() {
+    this.dirty = true;
+    if (this.busy) return;
+    this._loop = this.loop();
+  }
+  async loop() {
+    this.busy = true;
+    try {
+      while (this.dirty) {
+        this.dirty = false;
+        let more = true, n = 0;
+        while (more && n++ < 50) more = await this.step();
+        this.hooks.onUpdate?.(this);
+      }
+    } catch (e) {
+      this.err = e;
+      console.warn('[arkana duel]', e.code || '', e.message);
+      this.hooks.onError?.(e);
+    } finally { this.busy = false; }
+  }
+  /** Počakaj, da se obdelava ustavi (testi, zagon). */
+  async idle() { while (this.busy) await this._loop; }
+
+  /* ------------------------------------------------------------ stanje */
+  get G() { return this.M?.games?.[this.M.g] || null; }
+  get state() { return this.engG === this.M?.g ? this.eng : null; }
+  /** Kdo mora zdaj ukrepati: seznam sedežev (mulligan: oba), [] = nihče. */
+  actors() {
+    const s = this.state;
+    if (!s || s.winner != null) return [];
+    if (this.G.pend) return [this.G.pend.need];
+    return [0, 1].filter(p => s.phase === 'mulligan' ? s.players[p].mull == null : legalActionsPublic(s, p));
+  }
+
+  /** En korak obdelave; vrne true, če je kaj naredil (in je smiselno ponoviti). */
+  async step() {
+    const M = this.M;
+    if (!M || M.done?.invalidAll) return false;
+    const g = M.g, G = this.G, me = this.me;
+    if (!G) return false;
+    // 1. zaveza
+    if (!G.setup[me]) {
+      const deck = this.deck;
+      if (!deck) { this.hooks.needDeck?.(this); return false; }
+      let pv = this.loadPriv(g);
+      if (!pv) { pv = { ...(await H.makeSetup(deck)), deck }; this.savePriv(g, pv); }
+      return this.write(M2 => { const G2 = M2.games[g]; if (!G2 || G2.setup[me]) return false; G2.setup[me] = { c: pv.c, rc: pv.rc, n: pv.deck.length }; return true; });
+    }
+    const pv = this.loadPriv(g);
+    if (!pv) { this.hooks.lostPriv?.(this); return false; }
+    // 2. razkritje prispevka r
+    if (G.setup[0] && G.setup[1] && G.setup[me].r == null) {
+      return this.write(M2 => {
+        const G2 = M2.games[g];
+        if (!G2 || G2.setup[me].r != null || !G2.setup[this.op]) return false;
+        G2.setup[me].r = pv.r;
+        if (G2.setup[this.op].r != null) G2.at = this.now();
+        return true;
+      });
+    }
+    if (!(G.setup[0]?.r && G.setup[1]?.r)) return false;
+    // 3. motor za to igro
+    if (this.engG !== g) {
+      if (await H.rcOf(G.setup[this.op].r) !== G.setup[this.op].rc) { await this.markInvalid(g, 'prispevek k semenu se ne ujema z zavezo'); return true; }
+      const shared = await H.sharedOf(G.setup[0].r, G.setup[1].r);
+      const order = await H.privateOrder(pv.seed, shared, pv.deck);
+      this.shared = shared;
+      this.eng = H.hiddenGame({ shared, sizes: [G.setup[0].n, G.setup[1].n], names: M.names, orders: [me === 0 ? order : null, me === 1 ? order : null], rules: rulesFor(M, G) });
+      this.engG = g; this.applied = 0;
+      this.hooks.onGameStart?.(this, g);
+      return true;
+    }
+    // 3b. igra razglašena za neveljavno že med igro (neujemajoča poteza) → tekma je neveljavna
+    const badV = G.verdict.find(v => v && v !== 'ok');
+    if (badV && G.end?.reason === 'invalid') {
+      if (M.done) return false;
+      return this.write(M2 => {
+        if (M2.done) return false;
+        const s2 = scoreOf(M2);
+        M2.score = s2;
+        M2.done = { invalid: true, reason: badV.slice(4), w: null, score: s2 };
+        return true;
+      });
+    }
+    // 4. nove poteze
+    if (this.applied < G.log.length) {
+      while (this.applied < G.log.length) {
+        const mv = G.log[this.applied];
+        const prev = this.eng;
+        let r;
+        try { r = H.applyMove(prev, mv, me); }
+        catch (e) { await this.markInvalid(g, 'poteza nasprotnika se ne ujema: ' + e.message); return true; }
+        this.eng = r.state; this.applied++;
+        this.hooks.onMove?.(this, { prev, next: r.state, events: r.events, a: mv.a, claim: mv.claim || null, live: this.live });
+      }
+      return true;
+    }
+    const s = this.eng;
+    // 5. poteza čaka na moje znanje
+    if (G.pend && G.pend.need === me && s.winner == null) {
+      const p = G.pend;
+      const r = H.propose(s, p.a, me, p.t);
+      const n0 = G.log.length;
+      return this.write(M2 => {
+        const G2 = M2.games[g];
+        if (!G2 || !G2.pend || G2.log.length !== n0 || G2.pend.need !== me) return false;
+        if (r.done) { G2.log.push({ a: p.a, t: r.tape }); G2.pend = null; G2.at = this.now(); }
+        else G2.pend = { a: p.a, t: r.tape, need: r.need, at: this.now() };
+        return true;
+      });
+    }
+    // 6. konec igre → razkritje → preverjanje
+    if (s.winner != null) {
+      if (!G.end) return this.write(M2 => { const G2 = M2.games[g]; if (G2.end) return false; G2.end = { w: s.winner, reason: s.reason }; G2.pend = null; return true; });
+      if (!G.reveal[me]) return this.write(M2 => { const G2 = M2.games[g]; if (G2.reveal[me]) return false; G2.reveal[me] = { seed: pv.seed, deck: pv.deck }; return true; });
+      if (G.reveal[this.op] && !G.verdict[me] && !this.verifying) {
+        this.verifying = true;
+        let v;
+        try { v = await this.verify(g); } finally { this.verifying = false; }
+        return this.write(M2 => { const G2 = M2.games[g]; if (G2.verdict[me]) return false; G2.verdict[me] = v.ok ? 'ok' : 'bad:' + v.reason; return true; });
+      }
+      // 7. naslednja igra ali konec tekme
+      if (G.verdict[0] && G.verdict[1]) {
+        const bad = G.verdict.find(x => x !== 'ok');
+        const sc = scoreOf(M);
+        const over = bad || Math.max(...sc) >= winsNeeded(M);
+        if (over && !M.done) {
+          return this.write(M2 => {
+            if (M2.done) return false;
+            const s2 = scoreOf(M2);
+            M2.score = s2;
+            M2.done = bad ? { invalid: true, reason: bad.slice(4), w: null, score: s2 } : { w: s2[0] > s2[1] ? 0 : 1, score: s2 };
+            return true;
+          });
+        }
+        if (!over && M.games.length === g + 1 && me === 0) {
+          return this.write(M2 => {
+            if (M2.games.length !== g + 1 || M2.done) return false;
+            M2.score = scoreOf(M2);
+            M2.games.push(newGame(M2.games[g].end.w === 0 ? 1 : 0));   // poraženec začne naslednjo igro
+            M2.g = g + 1;
+            return true;
+          });
+        }
+      }
+    }
+    return false;
+  }
+
+  async markInvalid(g, reason) {
+    await this.write(M2 => {
+      const G2 = M2.games[g];
+      if (G2.verdict[this.me]) return false;
+      G2.verdict[this.me] = 'bad:' + reason;
+      if (!G2.end) G2.end = { w: null, reason: 'invalid' };
+      return true;
+    });
+  }
+
+  /** Preveri igro g s polno informacijo (po razkritju). */
+  async verify(g) {
+    const M = this.M, G = M.games[g];
+    const deckOk = (p, deck) => this.hooks.deckOk?.(p, deck, this) || null;
+    return H.verifyDuel({
+      setups: G.setup, reveals: G.reveal, log: G.log, names: M.names, rules: rulesFor(M, G),
+      deckRules: M.cfg.deckRules || {}, deckOk, end: G.end?.w != null ? { w: G.end.w } : null,
+    });
+  }
+
+  /* ------------------------------------------------------------ moja dejanja */
+  /**
+   * Moje dejanje. Vrne 'done' | 'pending' (čaka na nasprotnikovo razkritje) | false (ni mogoče zdaj).
+   */
+  async submit(a) {
+    await this.idle();
+    const s = this.state;
+    const g = this.M?.g;
+    if (!s || s.winner != null) return false;
+    const G = this.G;
+    if (a.type === 'concede') {
+      const ok = await this.write(M2 => {
+        const G2 = M2.games[g];
+        if (!G2 || G2.end || G2.log.length !== this.applied) return false;
+        G2.pend = null;
+        G2.log.push({ a: { type: 'concede', p: a.p }, t: [], ...(a.p !== this.me ? { claim: a.claim || 'left' } : {}) });
+        G2.at = this.now();
+        return true;
+      });
+      this.kick();
+      return ok ? 'done' : false;
+    }
+    // mulligan oddata oba hkrati: če je nasprotnikov zapis prehitel mojega, ga ponovim na novem stanju
+    for (let k = 0; k < 4; k++) {
+      const s1 = this.state, G1 = this.G;
+      if (!s1 || s1.winner != null || this.M?.g !== g) return false;
+      if (G1.pend || G1.log.length !== this.applied) return false;
+      const r = H.propose(s1, a, this.me);
+      const n0 = G1.log.length;
+      let moved = false;
+      const ok = await this.write(M2 => {
+        const G2 = M2.games[g];
+        if (!G2 || G2.pend || G2.end) return false;
+        if (G2.log.length !== n0) { moved = true; return false; }
+        if (r.done) { G2.log.push({ a, t: r.tape }); G2.at = this.now(); }
+        else G2.pend = { a, t: r.tape, need: r.need, at: this.now() };
+        return true;
+      });
+      this.kick();
+      if (ok) return r.done ? 'done' : 'pending';
+      if (!moved || a.type !== 'mulligan') return false;
+      await this.idle();
+      if (this.state?.players[this.me].mull != null) return false;
+    }
+    return false;
+  }
+
+  /** Časovnik: kliči ~1× na sekundo. Samodejno dejanje ob izteku mojega časa, trditev ob nasprotnikovem. */
+  async tick() {
+    const M = this.M, G = this.G, s = this.state;
+    if (!M || !G || !s || s.winner != null || this.busy || !M.cfg.time) return;
+    const limit = M.cfg.time * 1000;
+    const since = this.now() - (G.pend ? G.pend.at : G.at || this.now());
+    const act = this.actors();
+    if (act.includes(this.me) && !G.pend && since > limit) {
+      const a = H.timeoutAction(s, this.me);
+      if (a) await this.submit(a);
+      return;
+    }
+    if (act.length && act.every(p => p === this.op) && since > limit + GRACE_MS) await this.submit({ type: 'concede', p: this.op, claim: 'time' });
+  }
+  /** Rok za trenutno potezo (ms od epohe) ali null. */
+  deadline() {
+    const M = this.M, G = this.G, s = this.state;
+    if (!M?.cfg.time || !G || !s || s.winner != null) return null;
+    return (G.pend ? G.pend.at : G.at) + M.cfg.time * 1000;
+  }
+}
+
+/** Ali ima igralec p javno vidna dejanja (za nasprotnika ne poznamo roke — dovolj je »je na potezi«). */
+function legalActionsPublic(s, p) {
+  if (s.window) return s.window.p === p;
+  if (s.pending) return s.pending.p === p;
+  if (s.phase === 'glavna' || s.phase === 'boj') return s.active === p;
+  return legalActions(s, p).length > 0;
+}

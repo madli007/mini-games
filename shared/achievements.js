@@ -332,6 +332,10 @@ export const ACHIEVEMENTS = [
     ['poglavje-5', 'Pomlad', '🏰', 'V kampanji premagaj Morano.', 'napredek'],
     ['finale', 'Dežela arkan', '👑', 'Premagaj vseh 25 nasprotnikov kampanje.', 'mojstrstvo'],
     ['vse-zvezdice', 'Vse zvezdice', '⭐', 'Zberi vse zvezdice kampanje (tudi v izzivih).', 'mojstrstvo'],
+    ['prvi-online', 'Dvoboj s prijateljem', '🤝', 'Odigraj prvi dvoboj s prijateljem do konca.', 'druzba'],
+    ['zmaga-online', 'Prva zmaga v živo', '⚔️', 'Zmagaj v dvoboju s prijateljem.', 'druzba'],
+    ['10-zmag', 'Deset zmag', '🏅', 'Zmagaj v 10 dvobojih s prijatelji.', 'mojstrstvo'],
+    ['3-0', 'Čist paketni turnir', '🎁', 'V paketnem turnirju zmagaj vse 3 dvoboje.', 'mojstrstvo'],
   ]),
 ];
 

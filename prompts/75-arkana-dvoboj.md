@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Arkana 4/6 — dvoboj 1v1 online in paketni turnir (sealed)
 
-> **Stanje:** ⬜ čaka — predpogoj 73 ✅ (74 ni potreben; lahko se požene); naslednji del: 77
+> **Stanje:** ✅ narejeno (13. 12. 2026, commit HASH) — naslednji del: 77 (76 neodvisen)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/75-arkana-dvoboj.md in ga v celoti izvedi.«**

@@ -51,7 +51,7 @@ export function mergeDecks(a, b) {
   return [...gone, ...live];
 }
 
-export const STAT_KEYS = ['duels', 'wins', 'losses', 'turns', 'dmg', 'maxLv', 'vajenec_d', 'vajenec_w', 'vesc_d', 'vesc_w', 'mojster_d', 'mojster_w', 'concede'];
+export const STAT_KEYS = ['duels', 'wins', 'losses', 'turns', 'dmg', 'maxLv', 'vajenec_d', 'vajenec_w', 'vesc_d', 'vesc_w', 'mojster_d', 'mojster_w', 'concede', 'online', 'onlineW'];
 export function checkStats(v) {
   if (!isObj(v)) return undefined;
   const o = {};

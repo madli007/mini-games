@@ -3263,3 +3263,53 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Dosežki `poglavje-*`, `finale`, `vse-zvezdice` na strežniku (pogoji v kodi; `poglavje-1` bi se moral odkleniti).
 - Izzivi v brskalniku (omejitve deckov preverjene v testih) in zvok ob nagradi.
 - Kenney Music Jingles za fanfaro šefa: ni uporabljen (zvok `craft` ob ekskluzivni karti zadošča; zip ni potreben).
+
+# Arkana — dvoboj online in paketni turnir, 4. del (prompt 75, 13. 12. 2026)
+
+## Načrt
+- [x] Skrita informacija v motorju (`engine/hidden.js`): pogled `viewFor` brez nasprotnikove roke in decka, objava kart ob
+      vlečenju, commit-reveal (`sha256(seed|deck)`, skupni seed `sha256(r_A|r_B)`), preverjanje celotne igre po koncu
+- [x] `online/duel-client.js`: tekma v stanju sobe (`setState` z `expectedVersion`, ponovni poskus ob konfliktu), časovnik
+      odgovora, Bo1/Bo3, nadaljevanje po osvežitvi, odhod nasprotnika (2 min → zmaga s predajo), »neveljavno« ob neujemanju
+- [x] UI `ui/online.js`: lobby (koda, `?room=`), nastavitve hosta (lastni/prednastavljeni/zrcalni/peskovnik, čas, vitalnost,
+      Bo1/Bo3), emoti (izklopljivi), rezultati s preverjanjem, revanša, Elo, tedenska lestvica, 4 dosežki
+- [x] Strežnik (`supabase/games/arkana.sql`): `arkana_lock_deck`, `arkana_match_reveal`, `arkana_match_end` (Elo, spor),
+      nagrada `arkana_reward('duel', soba)` z mejami, `arkana_sealed_*`; migracije prek MCP, advisors, preizkus goljufij
+- [x] Paketni turnir (`sealed/logic.js`, `ui/sealed.js`): solo (3 boti, do 2 porazov) in soba 2–8 (vsak z vsakim / izločanje /
+      švicarski, boti zapolnijo mesta), gradnja, nagrade 0/100/300/600 ✦ + bazen; simulacija `--sealed`
+- [x] Offline v več zavihkih (prednastavljeni, zrcalni, peskovnik); lastni decki in sealed le s povezavo
+- [x] Kenney Interface Sounds (emote, tik časovnika) v `CREDITS.md`; testi `tests/arkana-dvoboj.js`
+
+## Dnevnik
+- **Lokalni adapter.** Dva zavihka sta hkrati zapisala isto verzijo stanja sobe (oba »uspešno«) → `setState`/`pushMove`
+  v `navigator.locks` (`withTabLock`).
+- **Zgrešeni dogodki.** Zavihek je včasih zgrešil realtime dogodek `state` (obtičal na »Mešam karte«, v lobbyju turnirja) →
+  varnostno branje stanja vsake 4 s v tekmi, lobbyju dvoboja in turnirju.
+- **Hkratni mulligan** obeh igralcev se je izgubil (drugi zapis po konfliktu ni ponovil poteze) → `submit` ponovi do 4-krat;
+  test. **Lažnivec** sredi igre: oba klienta sta označila »neveljavno«, tekma pa je obstala → zaključek tekme ob neveljavni igri.
+- **Supabase adapter** je imel seznam dovoljenih RPC-jev Arkane brez novih klicev (»Neznan klic Arkane«) → dodani; znane
+  kode napak (`no_ticket`, `weekly_limit` …) s slovenskimi sporočili (prej surova koda brez ponudbe plačila z iskrami).
+- **Sobni turnir:** zaključek bazena je prehitel zadnji rezultat (strežnik zahteva 30 s razmika) → rezultati se pošiljajo po
+  vrsti, zaključek počaka in dopošlje manjkajoče. Napaka med popravljanjem (komentar je pojedel `assign`) je stanje tekme
+  zapisala čez celo sobo → `DuelClient` zavrne `select` brez `assign`.
+- **Nagrade:** strežnik je dajal iskre tudi za zrcalni dvoboj → le `own`/`preset` (migracija `arkana_duel_reward_kinds`).
+- **Advisors:** `arkana_duel_rewards` brez primarnega ključa → `id`; ostalo obstoječe (anonymous access, RLS brez politik na
+  `arkana_match_decks` je namerno — tabela je le za funkcije).
+- **Goljufanje** (DO blok, povrnjeno; 27 primerov): tuj deck `not_owned`, napačen hash `bad_hash`, ponarejena predloga
+  `not_preset`, menjava decka sredi tekme, nagrada brez sobe/zmage, branje `arkana_match_decks` `permission denied`, razkritje
+  med tekmo le hash, oba zmagovalca `disputed`, dnevna meja, dvojna nagrada; sealed: drugi vstop `already_active`, zaključek med
+  gradnjo, deck izven bazena `not_in_pool`, prehiter rezultat `too_fast`, menjava decka po dvoboju, dvojni zaključek, tedenska meja.
+
+## Preverjanja
+- `node tests/run-node.mjs` 556/556, `tests.html`, `node tests/arkana-econ-sim.js` in `--sealed`.
+- Offline (2 zavihka): ustvari, koda, `?room=`, konec s časom, osvežitev med potezo, odhod igralca (odštevanje → zmaga),
+  zrcalni Bo3 2 : 1, peskovnik, emoti, revanša; lastni decki in sealed skriti s sporočilom; 375×812 in namizje.
+- Supabase (TestAna, TestBor `?igralec=2`): dvoboj z lastnima deckoma (zaklep, razkritje šele po koncu, +30 ✦, Elo 1216/1184),
+  sealed solo (vstopnica, bazen 54, 2 poraza, osvežitev, karte v zbirko), soba RTFK z 2 igralcema + 2 botoma (gradnja,
+  3 krogi, dvoboj Ana–Bor online, zaključek: Ana 1 zmaga +100 ✦, Bor 0, oba 54 kart); konzola brez napak razen pričakovanih
+  400 `version_conflict` (optimistični zapisi).
+
+## Ni bilo preverjeno
+- Soba s 5–8 igralci (izločanje, švicarski) v brskalniku — le testi parov in simulacija.
+- Ročno igranje celih dvobojev s klikanjem (v Supabase testih so se igre končale s predajo ali časom).
+- Elo osvežitev pri poražencu po popravku (ponovni klic `match_end`).

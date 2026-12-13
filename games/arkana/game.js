@@ -27,6 +27,8 @@ import { tiltHTML, tiltAll } from './ui/tilt.js';
 import { missingFor, STARTERS } from './cards/packs.js';
 import { NODE, NODES, REGIONS, isDuel } from './campaign/data.js';
 import * as CL from './campaign/logic.js';
+import { initOnline, duelHome, joinRoom as joinOnline } from './ui/online.js';
+import { initSealed, sealedSolo, sealedRoom } from './ui/sealed.js';
 import { camp, loadCampaign, applyCamp, campaignScreen, campResultHTML, campErr, portraitHTML, sayBubble, LEVEL_NAME as CAMP_LEVEL } from './ui/campaign.js';
 
 const GAME = 'arkana';
@@ -114,7 +116,8 @@ function menu() {
       <button class="mg-btn mg-btn--primary mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="packs">🎴 Paketki<small>${col.online ? (col.st.packs?.zora ? `${col.st.packs.zora} neodprtih` : `${col.st.iskre | 0} ✦`) : 'Zbirka deluje samo s povezavo'}</small></button>
       <button class="mg-btn mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="album">📖 Album<small>${col.online ? `${progress().all[0]}/${progress().all[1]} kart` : 'Zbirka deluje samo s povezavo'}</small></button>
       <button class="mg-btn mg-btn--cyan mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="camp">🗺 Kampanja<small>${col.online ? (camp.loaded ? `★ ${CL.totalStars(camp.progress)}/${REGIONS.reduce((a, R) => a + CL.regionMaxStars(R.id), 0)} · Dežela arkan` : 'Dežela arkan') : 'Kampanja deluje samo s povezavo'}</small></button>
-      ${['Dvoboj s prijatelji', 'Tržnica'].map(t => `<button class="mg-btn mg-btn--ghost mg-btn--big ak-soon" disabled>${t}<small>Kmalu</small></button>`).join('')}
+      <button class="mg-btn mg-btn--pink mg-btn--big" data-go="online">🤝 Dvoboj s prijatelji<small>${st.online ? `${st.online} dvobojev · ${st.onlineW} zmag` : col.online ? 'Soba s kodo · paketni turnir' : 'Soba s kodo (več zavihkov)'}</small></button>
+      <button class="mg-btn mg-btn--ghost mg-btn--big ak-soon" disabled>Tržnica<small>Kmalu</small></button>
     </div>
     <div class="mg-row" style="justify-content:flex-end;gap:6px;flex-wrap:wrap"><button class="mg-btn mg-btn--ghost mg-btn--small" data-go="holo" aria-pressed="${settings().holo}">${settings().holo ? '✨ Holo učinki: vklopljeni' : '✨ Holo učinki: izklopljeni'}</button>${HAS_ART_IMAGES ? `<button class="mg-btn mg-btn--ghost mg-btn--small" data-go="art" title="Slike ali klasične ilustracije kart (samo videz)">${settings().art === 'svg' ? '🖼 Ilustracije: klasične' : '🖼 Ilustracije: slike'}</button>` : ''}<button class="mg-btn mg-btn--ghost mg-btn--small" data-go="mute">${SND.isMuted() ? '🔇 Zvok izklopljen' : '🔊 Zvok vklopljen'}</button></div>
   </section>`);
@@ -129,6 +132,7 @@ function menu() {
     if (go === 'stats') statsScreen();
     if (go === 'resume') resumeDuel();
     if (go === 'camp') campaignView();
+    if (go === 'online') duelHome();
     if (go === 'drop') {
       if (!(await ui.confirm('Nedokončan dvoboj bo štel kot poraz s predajo.', { yes: 'Predaj', danger: true }))) return;
       const sv = S.load(K().duel, null);
@@ -554,6 +558,12 @@ function statsScreen() {
       <div class="ak-stat"><small>Skupna škoda</small><b>${st.dmg}</b></div>
       <div class="ak-stat"><small>Najvišja raven</small><b>${st.maxLv || '—'}</b></div>
     </div>
+    <h3 class="ak-h3">Dvoboji s prijatelji</h3>
+    <div class="ak-stats-grid">
+      <div class="ak-stat"><small>Tekme</small><b>${st.online}</b></div>
+      <div class="ak-stat"><small>Zmage</small><b>${st.onlineW} <span class="mg-small mg-muted">${pct(st.onlineW, st.online)}</span></b></div>
+      ${(() => { const rt = S.load(`arkana:rating:${hub.userId || 'anon'}`, null); return rt ? `<div class="ak-stat"><small>Ocena (Elo)</small><b>${rt.rating}</b></div>` : ''; })()}
+    </div>
     <h3 class="ak-h3">Po težavnosti</h3>
     <div class="ak-stats-grid">${Object.keys(LEVELS).map(l => `<div class="ak-stat"><small>${LEVEL_NAME[l]}</small><b>${st[l + '_w']}/${st[l + '_d']}</b><span class="mg-small mg-muted">${pct(st[l + '_w'], st[l + '_d'])}</span></div>`).join('')}</div>
     <h3 class="ak-h3">Zmage s prednastavljenimi decki</h3>
@@ -677,6 +687,28 @@ async function starterPicker() {
   } catch (e) { SND.play('error'); ui.toast(errText(e), { icon: '⚠' }); menu(); }
 }
 
+/* ------------------------------------------------------------ online: dvoboj s prijatelji, paketni turnir */
+/** Statistika in dosežki online dvoboja (enkrat na tekmo; nagrade ureja ui/online.js). */
+function recordOnline(r) {
+  if (r.invalid) return;
+  const st = stats();
+  st.online++;
+  if (r.won) st.onlineW++;
+  S.save(K().stats, st);
+  unlock('prvi-online');
+  if (r.won) unlock('zmaga-online');
+  if (st.onlineW >= 10) unlock('10-zmag');
+}
+const API = {
+  hub, ui, app, col, show, menu, settings, saveSettings, loadDecks, deckMissing, unlock, recordOnline, headerIskre,
+  applyState: r => { applyState(r); headerIskre(); },
+  reloadCollection: async () => { await loadCollection(hub); headerIskre(); },
+  albumView: () => albumView(), duelHome: () => duelHome(), sealedSolo: () => sealedSolo(), sealedRoom: r => sealedRoom(r),
+  setView: v => { view = v; window.__arkana = v; },
+};
+initOnline(API);
+initSealed(API);
+
 /* ------------------------------------------------------------ zagon */
 await hub.init({ gameId: GAME });
 uid = hub.userId || 'anon';
@@ -688,6 +720,6 @@ try { for (const a of await hub.getAchievements()) unlocked.add(a.key); } catch 
 applyHolo();
 applyArt();
 await loadCollection(hub);
-menu();
+if (hub.roomFromUrl()) joinOnline(hub.roomFromUrl()); else menu();
 if (col.online) loadCampaign(hub).then(() => { if (!view && app.querySelector('.ak-menu')) menu(); });
 window.addEventListener('pointerdown', () => SND.unlock(), { once: true });
