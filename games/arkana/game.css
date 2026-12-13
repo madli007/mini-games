@@ -77,6 +77,9 @@
 .ak-card--s .ak-stats--spell > span { font-size: .7em; }
 .ak-card--m .ak-text { display: none; }
 .ak-card--m .ak-art { flex: 1; aspect-ratio: auto; }
+/* velika karta: besedilo dobi toliko prostora, kot ga potrebuje, ilustracija zapolni ostanek (sicer se dolgo besedilo odreže) */
+.ak-card--l .ak-art { flex: 1 1 0; aspect-ratio: auto; min-height: 6.5em; }
+.ak-card--l .ak-text { flex: 0 1 auto; }
 /* hrbtna stran */
 .ak-back .ak-frame { padding: 0; background: #1a1030; }
 .ak-backart { width: 100%; height: 100%; display: block; }
