@@ -51,7 +51,22 @@
 - Če je 74 narejen: **6. pokrajina** kampanje s 3 nasprotniki in šefom (ekskluzivna karta 2. kompleta). Če je 76 narejen:
   meje cen tržnice veljajo tudi za nov komplet (preveri).
 - Grafika: proceduralni generator dobi **nove dele** (vsaj 3 nove rodove/oblike in nov motiv ozadja), da 2. komplet ne
-  izgleda kot 1. Posnemi tabelo vseh kart in preglej.
+  izgleda kot 1. Posnemi tabelo vseh kart in preglej. **Proceduralna SVG ilustracija je obvezna za vsako novo karto** —
+  je rezerva brez slike in »klasični« videz, ki ga igralec izbere s stikalom »🖼 Ilustracije: slike / klasične« v meniju
+  (preveri, da stikalo deluje tudi za nove karte in da `cardHTML(card, { art: 'svg' })` pokaže SVG).
+- **Grafika z AI** (`CLAUDE.md` → »Grafika z AI«, vzorec: 97 kart 1. kompleta, `games/arkana/art/`): po SVG-ju dobi vsaka
+  nova karta še sliko, ki jo nariše Codex.
+  - Nove karte vključi v `art/art.config.js` (skupina = komplet + element, da `STATUS.md` loči komplete), za vsako
+    bitje in vsako posebno karto **ročni opis** v `art/prompts.js` `SUBJECTS` (osnutki iz podatkov so le za preproste
+    uroke in pasti). Skupni slog (`STYLE`) ostane isti, tema kompleta gre v opise in v `ELEMENT`-ov prizor, ne v slog.
+  - Pravila, ki so se pri 1. kompletu izkazala: živali brez oblačil, uroki in pasti brez ljudi, vsaka karta svoj motiv
+    (preveri podvajanja, npr. dva vala ali dva vrtinca), nič nasilnega ali neprimernega (npr. vislice), folklorni liki
+    natančno opisani (kaj ima, česa nima).
+  - Risanje: `node tools/art.mjs run arkana --next 8`, po vsakem paketu slike preglej (mreža v brskalniku), slabe
+    označi z `review … popravi "opomba"` in jih nariše naslednji paket. Po vsakem paketu poročaj porabo Codexa (`Poraba
+    Codexa` v izpisu). Če zmanjka porabe, se ustavi, zapiši stanje v `PROGRESS.md` (`art/STATUS.md` je ažuren) in povej
+    uporabniku; nadaljuje se z istim ukazom. Slike niso pogoj za commit kompleta — brez njih velja SVG.
+  - `CREDITS.md`: posodobi vrstico z ilustracijami (število kart, oba kompleta).
 - Simulacija (`tests/arkana-sim.js`): vsi prednastavljeni decki (8) med seboj 40–60 %, novi decki ne dominirajo.
 
 ### 4. Kozmetika v trgovini huba
