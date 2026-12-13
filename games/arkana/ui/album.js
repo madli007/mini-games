@@ -15,6 +15,8 @@ import { dismantleSurplus, walletHTML } from './packs.js';
 import * as SND from '../sound.js';
 import { KAMPANJA } from '../cards/kampanja.js';
 import { NODES } from '../campaign/data.js';
+import { mk, loadMarket, sellDialog } from './market.js';
+import { lowestPrice, tradable } from '../market/logic.js';
 
 /** Kje se dobi karta kampanje (ime nasprotnika, ki jo podari). */
 const FROM = Object.fromEntries(NODES.flatMap(n => (n.reward?.cards || []).map(c => [c, n])));
@@ -103,6 +105,8 @@ export function albumScreen(ctx) {
     const show = n ? best(rows) : null;
     const prah = col.st.prah | 0;
     const actions = [];
+    const low = mk.loaded ? lowestPrice(mk.listings, id, null) : null;
+    if (mine && n && tradable(d)) actions.push({ label: 'Prodaj', value: 'sell', kind: 'primary' });
     if (mine) {
       if (cost != null && n < DUST.craftMax) actions.push({ label: `Izdelaj (${cost} ◇)`, value: 'craft', kind: 'green' });
       for (const r of rows) actions.push({ label: `Razstavi 1 ${r.finish === 'osnovna' ? '' : FINISH_NAME[r.finish].toLowerCase() + ' '}(+${dustValue(d.rarity, r.finish)} ◇)`, value: 'd:' + r.finish, kind: 'danger' });
@@ -113,6 +117,7 @@ export function albumScreen(ctx) {
       html: `<div class="ak-preview">${tiltHTML(cardHTML(d, { size: 'l', finish: show, missing: !n }))}<div class="ak-preview__side">
         <p class="mg-small mg-muted" style="margin:0">${cardNo(id)} · ${esc(typeLine(d))} · ${RARITY_NAME[d.rarity]}</p>
         ${n ? t.lines.map(l => `<p class="ak-kwhelp">${esc(l)}</p>`).join('') : `<p class="ak-kwhelp">Te karte še nimaš.${d.set === 'kampanja' && FROM[id] ? ` Dobiš jo v kampanji: ${FROM[id].boss ? 'nagrada šefa' : 'nagrada nasprotnika'} ${esc(FROM[id].name)}.` : ''}</p>`}
+        ${low != null ? `<p class="mg-small" style="margin:0">🏪 Na tržnici od <b>${low} ✦</b></p>` : ''}
         <div class="ak-vars">${FINISHES.map(fi => { const r = rows.find(x => x.finish === fi); return `<div><span>${fi === 'osnovna' ? 'Osnovna' : fi === 'ultimativna' ? '◈ Ultimativna' : '✧ Duh'}</span><b>${r ? '×' + r.qty : '—'}</b></div>`; }).join('')}</div>
         ${mine ? `<p class="mg-small mg-muted" style="margin:0">${cost == null ? (d.set === 'kampanja' ? 'Kart kampanje ni mogoče izdelati in jih ni v paketkih.' : 'Super in ultra redkih kart ni mogoče izdelati — najdeš jih le v paketkih.') : n >= DUST.craftMax ? `Imaš ${n} izvode — izdelaš lahko do ${DUST.craftMax}.` : `Izdelava: ${cost} ◇ (imaš ${prah} ◇).`}</p>` : ''}
       </div></div>`,
@@ -120,6 +125,7 @@ export function albumScreen(ctx) {
       onOpen: box => tiltAll(box),
     });
     if (!v) return;
+    if (v === 'sell') { if (await sellDialog(ctx, id)) { ctx.onChanged?.('sell'); render(); } return; }
     try {
       let r;
       if (v === 'craft') {
@@ -159,4 +165,5 @@ export function albumScreen(ctx) {
     } catch (e) { ui.toast(errText(e), { icon: '⚠' }); }
   }
   render();
+  if (mine && !mk.loaded) loadMarket(hub).catch(() => {});
 }

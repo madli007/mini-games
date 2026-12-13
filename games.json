@@ -392,7 +392,8 @@
       { "id": "paketek", "tier": "e", "text": "Odpri paketek v Arkani", "event": "arkana:pack", "target": 1, "from": "2026-12-13" },
       { "id": "razstavi-10", "tier": "m", "text": "Razstavi 10 kart v Arkani", "event": "arkana:dismantle", "target": 10, "from": "2026-12-13" },
       { "id": "sef", "tier": "w", "text": "Premagaj šefa v kampanji Arkane", "event": "arkana:boss", "target": 1, "from": "2026-12-14" },
-      { "id": "kampanja-3", "tier": "m", "text": "Zmagaj 3 dvoboje v kampanji Arkane", "event": "arkana:camp", "target": 3, "from": "2026-12-14" }
+      { "id": "kampanja-3", "tier": "m", "text": "Zmagaj 3 dvoboje v kampanji Arkane", "event": "arkana:camp", "target": 3, "from": "2026-12-14" },
+      { "id": "w-trgovina", "tier": "w", "text": "Zamenjaj ali prodaj karto v Arkani", "event": "arkana:trade", "target": 1, "from": "2026-12-21" }
     ]
   },
   {

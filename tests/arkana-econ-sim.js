@@ -9,6 +9,9 @@
    Paketni turnir (prompt 75, --sealed): igralec (bot Vešč = povprečen igralec, Vajenec = šibek, Mojster = močan) s
    samodejnim deckom iz bazena 6 paketkov proti trem vedno močnejšim botom (solo) → porazdelitev zmag, pričakovane iskre
    in vrednost kart; cilj: povprečen igralec dobi v iskrah malo manj od vstopnine (+ karte), 3 zmage očitno več.
+   Tržnica (prompt 76, --market): skupina prijateljev (8) deli tržnico; odvečne redke/super/ultra (nad 3 izvode) ponudijo
+   po ~2× vrednosti prahu, manjkajoče kupijo, preden odprejo paketke; provizija 5 % izgine. Primerja z enako skupino
+   brez tržnice: ritem paketkov se ne sme porušiti, odtok mora biti majhen, album ne prehiter.
    Test pade (exit 1), če je rezultat izven dogovorjenih razponov (TARGETS).
    ===================================================================== */
 import { ECONOMY, DUST, PACKS, STARTERS, packConfig, rollPack, surplus, dustValue, craftCost, albumProgress } from '../games/arkana/cards/packs.js';
@@ -17,6 +20,7 @@ import { rngFrom, rnd } from '../games/arkana/engine/rng.js';
 import { NODES, isDuel } from '../games/arkana/campaign/data.js';
 import { SEALED, SEALED_RULES, SOLO_BOTS, poolFromSeeds, autoDeck, botDeck, rewardFor } from '../games/arkana/sealed/logic.js';
 import { duel } from './arkana-sim.js';
+import { MARKET, feeOf, priceBounds } from '../games/arkana/market/logic.js';
 
 export const TARGETS = {
   packsPerDay: [1, 2],          // tipičen igralec
@@ -28,6 +32,9 @@ export const TARGETS = {
   sealedAvgEv: [0.6, 1.0],      // povprečen igralec: iskre / vstopnina (malo pod vstopnino; karte so dodatek)
   sealedTopEv: [1.6, 3],        // 3 zmage: iskre / vstopnina (očitno nad)
   sealedWeakEv: [0, 0.75],      // šibek igralec izgubi več isker
+  mkPackRatio: [0.7, 1.05],     // tržnica: paketkov na dan / brez tržnice (iskre gredo deloma za karte, a ne preveč)
+  mkFeeShare: [0.002, 0.1],     // provizija / dnevni dohodek isker (odtok obstaja, a je majhen)
+  mkDays100: [30, 95],          // album s tržnico ne sme biti prehiter
 };
 export const CAMP = { nodesPerDay: 0.8, extraStars: 1.5, replaysPerDay: 5 };
 
@@ -200,10 +207,116 @@ export function formatSealed(r) {
     row('šibek (Vajenec)', r.vajenec), row('povprečen (Vešč)', r.vesc), row('močan (Mojster)', r.mojster)].join('\n');
 }
 
+
+/* ------------------------------------------------------------ tržnica (prompt 76) */
+/** Prodajna cena simuliranega igralca: ~2× vrednost prahu, v mejah tržnice. */
+export const simPrice = (rar, fin = 'osnovna') => { const [a, b] = priceBounds(rar, fin); return Math.min(b, Math.max(a, 2 * dustValue(rar, fin))); };
+
+/** Ena skupina size igralcev, days dni; market = ali uporabljajo tržnico. */
+export function marketGroup(g, { size = 8, days = 120, market = true } = {}) {
+  const cfg = packConfig();
+  const ps = Array.from({ length: size }, (_, i) => {
+    const r = rngFrom('mk:' + g + ':' + i);
+    const coll = new Map();
+    const starters = Object.keys(STARTERS);
+    for (const [id, n] of Object.entries(STARTERS[starters[Math.floor(rnd(r) * starters.length)]])) coll.set(id + '|osnovna', n);
+    return { r, coll, iskre: ECONOMY.start, unopened: ECONOMY.starterPacks, dust: 0, pity: 0, packs: 0, d100: null, bought: 0, sold: 0 };
+  });
+  const add = (p, id, f, n) => p.coll.set(id + '|' + f, (p.coll.get(id + '|' + f) || 0) + n);
+  const rows = p => [...p.coll].map(([k, qty]) => { const [card, finish] = k.split('|'); return { card, finish, qty }; }).filter(x => x.qty > 0);
+  const has = (p, id) => rows(p).some(x => x.card === id);
+  let listings = [];             // { seller, card, price, day }
+  let fees = 0, moved = 0, income = 0;
+  for (let day = 1; day <= days; day++) {
+    for (const p of ps) {
+      if (p.d100) continue;
+      const inc = (day > 1 ? ECONOMY.daily : 0) + ECONOMY.trainingPerDay * ECONOMY.training.vesc;
+      p.iskre += inc; income += inc;
+      // nakup manjkajočih (najcenejše najprej), dokler ostane vsaj za paketek ali do polovice isker
+      if (market) {
+        listings.sort((a, b) => a.price - b.price);
+        for (const l of listings.slice()) {
+          if (l.seller === p || has(p, l.card) || l.price > p.iskre) continue;
+          p.iskre -= l.price;
+          const fee = feeOf(l.price);
+          l.seller.iskre += l.price - fee; fees += fee; moved += l.price;
+          add(p, l.card, 'osnovna', 1);
+          p.bought++; l.seller.sold++;
+          listings.splice(listings.indexOf(l), 1);
+        }
+      }
+      while (p.unopened > 0 || p.iskre >= cfg.price) {
+        if (p.unopened > 0) p.unopened--; else p.iskre -= cfg.price;
+        const pk = rollPack(cfg, Math.floor(rnd(p.r) * 4294967296), p.pity);
+        p.pity = pk.pity; p.packs++;
+        for (const c of pk.cards) add(p, c.id, c.f, 1);
+      }
+      // odvečne: redke+ na tržnico (osnovna), ostalo v prah
+      const s = surplus(rows(p), id => RAR[id]);
+      for (const it of s.items) {
+        add(p, it.card, it.finish, -it.qty);
+        const rar = RAR[it.card];
+        if (market && it.finish === 'osnovna' && rar !== 'navadna' && listings.filter(l => l.seller === p).length < MARKET.listingsMax) {
+          const k = Math.min(it.qty, 1);
+          listings.push({ seller: p, card: it.card, price: simPrice(rar), day });
+          p.dust += dustValue(rar, it.finish) * (it.qty - k);
+        } else p.dust += dustValue(rar, it.finish) * it.qty;
+      }
+      const hv = new Set(rows(p).map(x => x.card));
+      for (const rar of ['redka', 'navadna']) for (const c of SET1) {
+        if (c.rarity !== rar || hv.has(c.id)) continue;
+        if (p.dust >= craftCost(rar)) { p.dust -= craftCost(rar); add(p, c.id, 'osnovna', 1); hv.add(c.id); }
+      }
+      if (albumProgress(rows(p)).all[0] >= SET1.length) p.d100 = day;
+    }
+    // potečeni oglasi: karta se vrne in razstavi
+    for (const l of listings.filter(l => day - l.day >= MARKET.listingDays)) l.seller.dust += dustValue(RAR[l.card]);
+    listings = listings.filter(l => day - l.day < MARKET.listingDays);
+  }
+  return { ps, fees, moved, income, days };
+}
+
+export function runMarket({ groups = 6, size = 8, days = 120 } = {}) {
+  const res = { mk: [], no: [] };
+  for (let g = 0; g < groups; g++) { res.mk.push(marketGroup(g, { size, days, market: true })); res.no.push(marketGroup(g, { size, days, market: false })); }
+  const ppd = runs => mean(runs.flatMap(r => r.ps.map(p => p.packs / (p.d100 || r.days))));
+  const d100 = runs => median(runs.flatMap(r => r.ps.map(p => p.d100 || r.days)));
+  const sum = (runs, k) => runs.reduce((a, r) => a + r[k], 0);
+  return {
+    packsMk: ppd(res.mk), packsNo: ppd(res.no), ratio: ppd(res.mk) / ppd(res.no),
+    d100Mk: d100(res.mk), d100No: d100(res.no),
+    feeShare: sum(res.mk, 'fees') / sum(res.mk, 'income'), movedShare: sum(res.mk, 'moved') / sum(res.mk, 'income'),
+    sales: mean(res.mk.flatMap(r => r.ps.map(p => p.sold))), n: groups * size,
+  };
+}
+export function checkMarket(r) {
+  const bad = [];
+  const inR = (v, [a, b]) => v != null && v >= a && v <= b;
+  if (!inR(r.ratio, TARGETS.mkPackRatio)) bad.push(`tržnica: paketki ${r.ratio.toFixed(2)}× brez tržnice, izven ${TARGETS.mkPackRatio.join('–')}`);
+  if (!inR(r.feeShare, TARGETS.mkFeeShare)) bad.push(`tržnica: provizija ${(r.feeShare * 100).toFixed(2)} % dohodka, izven ${TARGETS.mkFeeShare.map(x => x * 100 + ' %').join('–')}`);
+  if (!inR(r.d100Mk, TARGETS.mkDays100)) bad.push(`tržnica: 100 % albuma v ${r.d100Mk} dneh, izven ${TARGETS.mkDays100.join('–')}`);
+  return bad;
+}
+export function formatMarket(r) {
+  return [
+    `tržnica (${r.n} igralcev v skupinah po 8, provizija ${MARKET.fee} %): paketkov na dan ${r.packsMk.toFixed(2)} (brez tržnice ${r.packsNo.toFixed(2)}, ${(r.ratio * 100).toFixed(0)} %)`,
+    `album 100 %: ${r.d100Mk}. dan (brez tržnice ${r.d100No}.), prodaj na igralca ${r.sales.toFixed(1)}`,
+    `promet ${(r.movedShare * 100).toFixed(1)} % dohodka isker, provizija (odtok) ${(r.feeShare * 100).toFixed(2)} % dohodka`,
+  ].join('\n');
+}
+
 const isMain = typeof process !== 'undefined' && process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop());
 if (isMain) {
   const i = process.argv.indexOf('--n');
   const t0 = Date.now();
+  if (process.argv.includes('--market')) {
+    const r = runMarket({ groups: i > 0 ? +process.argv[i + 1] : 6 });
+    console.log(formatMarket(r));
+    console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+    const bad = checkMarket(r);
+    for (const b of bad) console.log('✘ ' + b);
+    process.exit(bad.length ? 1 : 0);
+  }
   if (process.argv.includes('--sealed')) {
     const r = runSealed({ n: i > 0 ? +process.argv[i + 1] : 60 });
     console.log(formatSealed(r));

@@ -6,6 +6,8 @@
 --  arkana_reward('training', težavnost), arkana_dismantle(karte), arkana_craft(karta),
 --  arkana_album(igralec); kampanja (prompt 74): arkana_campaign_state/win/chest/buy (razdelek KAMPANJA);
 --  dvoboj in sealed (prompt 75): arkana_lock_deck, arkana_match_end/reveal, arkana_sealed_* (razdelek DVOBOJ).
+--  menjava in tržnica (prompt 76): arkana_trade_*, arkana_market_*, arkana_mail_seen, arkana_traders (razdelek MENJAVA IN
+--  TRŽNICA; zaklep v arkana_escrow, provizija 5 %); preverjanje: tools/arkana-market-check.sql.
 --  Iskre so zaprt sistem: s kovanci se ne menjajo v nobeno smer (ne neposredno ne posredno).
 --  Žreb: private.arkana_roll = rollPack v games/arkana/cards/packs.js (enakost: tests/arkana-golden.json).
 --  Katalog, paketki, gospodarstvo in začetni decki: blok ARKANA_DATA (node tools/arkana-sql.mjs --write).
@@ -1465,6 +1467,648 @@ grant execute on function public.arkana_sealed_deck(bigint, jsonb) to authentica
 grant execute on function public.arkana_sealed_result(bigint, boolean) to authenticated;
 grant execute on function public.arkana_sealed_finish(bigint) to authenticated;
 
+-- =====================================================================
+--  MENJAVA IN TRŽNICA (prompt 76)
+--  Vse, kar premika karte ali iskre, je ena atomarna funkcija (security definer v private, public ovojnica).
+--  · Menjava: arkana_trade_offer(komu, dam, dam ✦, želim, želim ✦, sporočilo, protiponudba na) · arkana_trade_accept /
+--    decline / cancel(ponudba). Ob oddaji se moje karte in iskre zaklenejo (arkana_escrow), ob zavrnitvi, preklicu,
+--    protiponudbi ali poteku (3 dni) se vrnejo; ob sprejemu se v eni transakciji preveri, da ima prejemnik zahtevano.
+--  · Tržnica: arkana_market_list(karta, različica, cena) · arkana_market_cancel(oglas) · arkana_market_buy(oglas) —
+--    provizija 5 % (izgine), meje cen po redkosti in različici (config 'market' = games/arkana/market/logic.js),
+--    oglas poteče po 7 dneh (leno: private.arkana_mk_expire ob vsakem branju in pisanju; brez pg_cron).
+--  · Branje: arkana_market() (odprti oglasi + dnevni povzetki cen 30 dni), arkana_trade_state() (moje ponudbe,
+--    oglasi, zgodovina, pošta), arkana_traders() (igralci z zbirko), arkana_mail_seen().
+--  Omejitve: 30 dejanj na minuto, 4 na sekundo, 50 nakupov na dan, 20 odprtih oglasov in 20 poslanih ponudb.
+--  Karte kampanje (nagrade šefov) se ne menjajo in ne prodajajo (config market.sets). Iskre → kovanci ne obstaja.
+--  Ohranitev: karte (zbirka + zaklep) se ohranijo; iskre (denarnice + zaklep) se zmanjšajo natanko za provizijo.
+-- =====================================================================
+alter table public.arkana_wallets add column if not exists mk_at timestamptz;          -- okno 1 min za dejanja tržnice
+alter table public.arkana_wallets add column if not exists mk_n int not null default 0;
+alter table public.arkana_wallets add column if not exists buy_day date;                -- dnevna meja nakupov
+alter table public.arkana_wallets add column if not exists buy_n int not null default 0;
+
+create table if not exists public.arkana_offers (
+  id          bigint generated always as identity primary key,
+  from_id     uuid not null references public.profiles(id) on delete cascade,
+  to_id       uuid not null references public.profiles(id) on delete cascade,
+  give        jsonb not null default '[]'::jsonb,       -- [{ card, finish, qty }] (pošiljatelj da; zaklenjeno)
+  give_iskre  int not null default 0 check (give_iskre >= 0),
+  want        jsonb not null default '[]'::jsonb,       -- [{ card, finish, qty }] (pošiljatelj želi)
+  want_iskre  int not null default 0 check (want_iskre >= 0),
+  msg         text check (msg is null or msg ~ '^[a-z-]{1,20}$'),
+  parent_id   bigint references public.arkana_offers(id) on delete set null,   -- protiponudba na
+  status      text not null default 'open' check (status in ('open', 'accepted', 'declined', 'cancelled', 'expired', 'countered')),
+  created_at  timestamptz not null default now(),
+  expires_at  timestamptz not null,
+  closed_at   timestamptz,
+  seen_from   boolean not null default true,            -- pošiljatelj je videl izid
+  seen_to     boolean not null default false,           -- prejemnik je videl ponudbo
+  check (from_id <> to_id)
+);
+create index if not exists arkana_offers_from on public.arkana_offers (from_id, status);
+create index if not exists arkana_offers_to on public.arkana_offers (to_id, status);
+create index if not exists arkana_offers_open on public.arkana_offers (expires_at) where status = 'open';
+create index if not exists arkana_offers_parent on public.arkana_offers (parent_id);
+
+create table if not exists public.arkana_listings (
+  id          bigint generated always as identity primary key,
+  seller_id   uuid not null references public.profiles(id) on delete cascade,
+  card_id     text not null references public.arkana_cards(id),
+  finish      text not null check (finish in ('osnovna', 'ultimativna', 'duh')),
+  price       int not null check (price > 0),
+  status      text not null default 'open' check (status in ('open', 'sold', 'cancelled', 'expired')),
+  buyer_id    uuid references public.profiles(id) on delete set null,
+  created_at  timestamptz not null default now(),
+  expires_at  timestamptz not null,
+  closed_at   timestamptz,
+  seen        boolean not null default true             -- prodajalec je videl izid (false ob prodaji ali poteku)
+);
+create index if not exists arkana_listings_open on public.arkana_listings (card_id, finish, price) where status = 'open';
+create index if not exists arkana_listings_open_exp on public.arkana_listings (expires_at) where status = 'open';
+create index if not exists arkana_listings_seller on public.arkana_listings (seller_id, created_at desc);
+create index if not exists arkana_listings_buyer on public.arkana_listings (buyer_id);
+
+-- zaklep: karte (ali iskre) ponudbe ali oglasa, odštete od zbirke/denarnice
+create table if not exists public.arkana_escrow (
+  id          bigint generated always as identity primary key,
+  user_id     uuid not null references public.profiles(id) on delete cascade,
+  offer_id    bigint references public.arkana_offers(id) on delete cascade,
+  listing_id  bigint references public.arkana_listings(id) on delete cascade,
+  card_id     text references public.arkana_cards(id),
+  finish      text check (finish is null or finish in ('osnovna', 'ultimativna', 'duh')),
+  qty         int not null default 0 check (qty >= 0),
+  iskre       bigint not null default 0 check (iskre >= 0),
+  created_at  timestamptz not null default now(),
+  check ((offer_id is null) <> (listing_id is null)),
+  check ((card_id is not null and finish is not null and qty > 0 and iskre = 0) or (card_id is null and finish is null and qty = 0 and iskre > 0))
+);
+create index if not exists arkana_escrow_user on public.arkana_escrow (user_id);
+create index if not exists arkana_escrow_offer on public.arkana_escrow (offer_id);
+create index if not exists arkana_escrow_listing on public.arkana_escrow (listing_id);
+create index if not exists arkana_escrow_card on public.arkana_escrow (card_id);
+
+create table if not exists public.arkana_trades (
+  id          bigint generated always as identity primary key,
+  offer_id    bigint not null unique references public.arkana_offers(id) on delete cascade,
+  a_id        uuid references public.profiles(id) on delete set null,     -- pošiljatelj ponudbe
+  b_id        uuid references public.profiles(id) on delete set null,     -- sprejel
+  a_gave      jsonb not null,
+  a_iskre     int not null default 0,
+  b_gave      jsonb not null,
+  b_iskre     int not null default 0,
+  created_at  timestamptz not null default now()
+);
+create index if not exists arkana_trades_a on public.arkana_trades (a_id);
+create index if not exists arkana_trades_b on public.arkana_trades (b_id);
+
+create table if not exists public.arkana_market_history (
+  id          bigint generated always as identity primary key,
+  listing_id  bigint not null unique references public.arkana_listings(id) on delete cascade,
+  card_id     text not null references public.arkana_cards(id),
+  finish      text not null,
+  price       int not null,
+  fee         int not null,
+  seller_id   uuid references public.profiles(id) on delete set null,
+  buyer_id    uuid references public.profiles(id) on delete set null,
+  created_at  timestamptz not null default now()
+);
+create index if not exists arkana_market_history_card on public.arkana_market_history (card_id, finish, created_at);
+create index if not exists arkana_market_history_seller on public.arkana_market_history (seller_id);
+create index if not exists arkana_market_history_buyer on public.arkana_market_history (buyer_id);
+
+alter table public.arkana_offers         enable row level security;
+alter table public.arkana_listings       enable row level security;
+alter table public.arkana_escrow         enable row level security;
+alter table public.arkana_trades         enable row level security;
+alter table public.arkana_market_history enable row level security;
+-- ponudbe le obema stranema; oglasi vsem prijavljenim; zaklep in dnevniki le lastniku
+drop policy if exists arkana_offers_select on public.arkana_offers;
+create policy arkana_offers_select on public.arkana_offers for select to authenticated
+  using (from_id = (select auth.uid()) or to_id = (select auth.uid()));
+drop policy if exists arkana_listings_select on public.arkana_listings;
+create policy arkana_listings_select on public.arkana_listings for select to authenticated using (true);
+drop policy if exists arkana_escrow_select on public.arkana_escrow;
+create policy arkana_escrow_select on public.arkana_escrow for select to authenticated
+  using (user_id = (select auth.uid()));
+drop policy if exists arkana_trades_select on public.arkana_trades;
+create policy arkana_trades_select on public.arkana_trades for select to authenticated
+  using (a_id = (select auth.uid()) or b_id = (select auth.uid()));
+drop policy if exists arkana_market_history_select on public.arkana_market_history;
+create policy arkana_market_history_select on public.arkana_market_history for select to authenticated
+  using (seller_id = (select auth.uid()) or buyer_id = (select auth.uid()));
+revoke all on table public.arkana_offers, public.arkana_listings, public.arkana_escrow, public.arkana_trades, public.arkana_market_history
+  from public, anon, authenticated;
+grant select on table public.arkana_offers, public.arkana_listings, public.arkana_escrow, public.arkana_trades, public.arkana_market_history
+  to authenticated;
+
+-- ---------------------------------------------------------------------
+--  Pomožne
+-- ---------------------------------------------------------------------
+create or replace function private.arkana_player(p_uid uuid)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('id', p.id, 'nickname', p.nickname, 'avatar', p.avatar, 'equipped', p.equipped)
+    from public.profiles p where p.id = p_uid;
+$$;
+
+-- Omejitev: actionsPerMin dejanj tržnice/menjave na minuto (denarnica je že zaklenjena). Napaka: rate_limit.
+create or replace function private.arkana_mk_limit(p_uid uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  w   public.arkana_wallets;
+  mx  int := (private.arkana_cfg('market') ->> 'actionsPerMin')::int;
+begin
+  select * into w from public.arkana_wallets k where k.user_id = p_uid;
+  if w.mk_at is not null and clock_timestamp() - w.mk_at < interval '1 minute' then
+    if w.mk_n >= mx then raise exception 'rate_limit'; end if;
+    update public.arkana_wallets k set mk_n = k.mk_n + 1 where k.user_id = p_uid;
+  else
+    update public.arkana_wallets k set mk_at = clock_timestamp(), mk_n = 1 where k.user_id = p_uid;
+  end if;
+end $$;
+
+-- Odvzame izvode iz zbirke. Napaka: not_owned.
+create or replace function private.arkana_take(p_uid uuid, p_card text, p_finish text, p_n int)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if p_n is null or p_n <= 0 then raise exception 'bad_items'; end if;
+  delete from public.arkana_collection c where c.user_id = p_uid and c.card_id = p_card and c.finish = p_finish and c.qty = p_n;
+  if not found then
+    update public.arkana_collection c set qty = c.qty - p_n
+     where c.user_id = p_uid and c.card_id = p_card and c.finish = p_finish and c.qty > p_n;
+    if not found then raise exception 'not_owned'; end if;
+  end if;
+end $$;
+
+-- Preveri in združi postavke ponudbe: [{ card, finish, qty }] → urejen seznam brez ponovitev.
+-- napake: bad_items · not_tradable · too_many_cards
+create or replace function private.arkana_items(p_items jsonb, p_max int)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  it    jsonb;
+  sets  jsonb := private.arkana_cfg('market') -> 'sets';
+  q     numeric;
+  tot   int := 0;
+  res   jsonb;
+begin
+  if p_items is null or p_items = 'null'::jsonb then return '[]'::jsonb; end if;
+  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) > p_max then raise exception 'bad_items'; end if;
+  for it in select x from jsonb_array_elements(p_items) x loop
+    if jsonb_typeof(it) <> 'object' or jsonb_typeof(it -> 'qty') is distinct from 'number' or jsonb_typeof(it -> 'card') is distinct from 'string' then
+      raise exception 'bad_items';
+    end if;
+    q := (it ->> 'qty')::numeric;
+    if q <> trunc(q) or q < 1 or q > p_max then raise exception 'bad_items'; end if;
+    if coalesce(it ->> 'finish', '') not in ('osnovna', 'ultimativna', 'duh') then raise exception 'bad_items'; end if;
+    if not exists (select 1 from public.arkana_cards k where k.id = it ->> 'card' and sets ? k.set) then raise exception 'not_tradable'; end if;
+    tot := tot + q::int;
+  end loop;
+  if tot > p_max then raise exception 'too_many_cards'; end if;
+  select coalesce(jsonb_agg(jsonb_build_object('card', s.c, 'finish', s.f, 'qty', s.n) order by s.c collate "C", s.f collate "C"), '[]'::jsonb) into res
+    from (select x ->> 'card' c, x ->> 'finish' f, sum((x ->> 'qty')::numeric)::int n from jsonb_array_elements(p_items) x group by 1, 2) s;
+  return res;
+end $$;
+
+-- Vrne zaklenjeno lastniku (karte v zbirko, iskre v denarnico) in zbriše zaklep. p_kind: 'offer' | 'listing'.
+create or replace function private.arkana_unescrow(p_kind text, p_id bigint)
+returns void language plpgsql security definer set search_path = '' as $$
+declare e public.arkana_escrow;
+begin
+  for e in select * from public.arkana_escrow x
+            where (p_kind = 'offer' and x.offer_id = p_id) or (p_kind = 'listing' and x.listing_id = p_id) order by x.id loop
+    if e.card_id is not null then perform private.arkana_give(e.user_id, e.card_id, e.finish, e.qty);
+    else perform private.arkana_add(e.user_id, 'iskre', e.iskre, 'escrow-return', left(p_kind, 1) || ':' || p_id); end if;
+  end loop;
+  delete from public.arkana_escrow x where (p_kind = 'offer' and x.offer_id = p_id) or (p_kind = 'listing' and x.listing_id = p_id);
+end $$;
+
+-- Leno zapiranje potečenih ponudb in oglasov (ob vsakem branju/pisanju tržnice; brez pg_cron).
+create or replace function private.arkana_mk_expire()
+returns int language plpgsql security definer set search_path = '' as $$
+declare
+  r  record;
+  n  int := 0;
+begin
+  for r in select o.id from public.arkana_offers o where o.status = 'open' and o.expires_at <= now() order by o.id for update skip locked loop
+    update public.arkana_offers o set status = 'expired', closed_at = now(), seen_from = false, seen_to = true where o.id = r.id;
+    perform private.arkana_unescrow('offer', r.id);
+    n := n + 1;
+  end loop;
+  for r in select l.id from public.arkana_listings l where l.status = 'open' and l.expires_at <= now() order by l.id for update skip locked loop
+    update public.arkana_listings l set status = 'expired', closed_at = now(), seen = false where l.id = r.id;
+    perform private.arkana_unescrow('listing', r.id);
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+
+-- Ponudba kot JSON za klienta (seen = ali sem jo jaz že videl).
+create or replace function private.arkana_offer_json(o public.arkana_offers, p_me uuid)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('id', o.id, 'from', o.from_id, 'to', o.to_id, 'give', o.give, 'give_iskre', o.give_iskre,
+    'want', o.want, 'want_iskre', o.want_iskre, 'msg', o.msg, 'parent', o.parent_id, 'status', o.status,
+    'created_at', o.created_at, 'expires_at', o.expires_at, 'closed_at', o.closed_at,
+    'seen', case when o.from_id = p_me then o.seen_from else o.seen_to end);
+$$;
+
+create or replace function private.arkana_listing_json(l public.arkana_listings)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('id', l.id, 'seller', l.seller_id, 'card', l.card_id, 'finish', l.finish, 'price', l.price,
+    'status', l.status, 'buyer', l.buyer_id, 'created_at', l.created_at, 'expires_at', l.expires_at, 'closed_at', l.closed_at, 'seen', l.seen);
+$$;
+
+-- ---------------------------------------------------------------------
+--  RPC: arkana_trade_offer — nova ponudba (ali protiponudba na p_parent: stara se zapre, zaklep se vrne)
+--  napake: bad_target · unknown_player · bad_items · not_tradable · too_many_cards · bad_iskre · empty_offer · bad_msg ·
+--          not_open · too_many_offers · target_missing · not_owned · not_enough_iskre · rate_limit · too_fast
+-- ---------------------------------------------------------------------
+create or replace function private.arkana_trade_offer(p_to uuid, p_give jsonb, p_give_iskre int, p_want jsonb, p_want_iskre int, p_msg text, p_parent bigint)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid   uuid := auth.uid();
+  cfg   jsonb := private.arkana_cfg('market');
+  mx    int := (cfg ->> 'offerMaxCards')::int;
+  g     jsonb;
+  wn    jsonb;
+  gi    int := coalesce(p_give_iskre, 0);
+  wi    int := coalesce(p_want_iskre, 0);
+  par   public.arkana_offers;
+  it    jsonb;
+  oid   bigint;
+  o     public.arkana_offers;
+begin
+  perform private.arkana_mk_expire();
+  perform private.arkana_touch(uid);
+  perform private.arkana_throttle(uid);
+  perform private.arkana_mk_limit(uid);
+  if p_to is null or p_to = uid then raise exception 'bad_target'; end if;
+  if not exists (select 1 from public.arkana_wallets k where k.user_id = p_to and k.starter is not null) then raise exception 'unknown_player'; end if;
+  g := private.arkana_items(p_give, mx);
+  wn := private.arkana_items(p_want, mx);
+  if gi < 0 or wi < 0 or gi > (cfg ->> 'offerMaxIskre')::int or wi > (cfg ->> 'offerMaxIskre')::int then raise exception 'bad_iskre'; end if;
+  if jsonb_array_length(g) = 0 and jsonb_array_length(wn) = 0 then raise exception 'empty_offer'; end if;
+  if p_msg is not null and not ((cfg -> 'messages') ? p_msg) then raise exception 'bad_msg'; end if;
+  if p_parent is not null then
+    select * into par from public.arkana_offers x where x.id = p_parent for update;
+    if par.id is null or par.to_id <> uid or par.from_id <> p_to or par.status <> 'open' then raise exception 'not_open'; end if;
+    update public.arkana_offers x set status = 'countered', closed_at = now(), seen_from = false, seen_to = true where x.id = p_parent;
+    perform private.arkana_unescrow('offer', p_parent);
+  end if;
+  if (select count(*) from public.arkana_offers x where x.from_id = uid and x.status = 'open') >= (cfg ->> 'offersOpenMax')::int then
+    raise exception 'too_many_offers';
+  end if;
+  -- prejemnik mora zahtevane karte imeti zdaj (dokončno se preveri ob sprejemu)
+  for it in select x from jsonb_array_elements(wn) x loop
+    if coalesce((select c.qty from public.arkana_collection c where c.user_id = p_to and c.card_id = it ->> 'card' and c.finish = it ->> 'finish'), 0) < (it ->> 'qty')::int then
+      raise exception 'target_missing';
+    end if;
+  end loop;
+  insert into public.arkana_offers (from_id, to_id, give, give_iskre, want, want_iskre, msg, parent_id, expires_at)
+  values (uid, p_to, g, gi, wn, wi, p_msg, p_parent, now() + make_interval(days => (cfg ->> 'offerDays')::int))
+  returning id into oid;
+  -- zaklep mojih kart in isker
+  for it in select x from jsonb_array_elements(g) x loop
+    perform private.arkana_take(uid, it ->> 'card', it ->> 'finish', (it ->> 'qty')::int);
+    insert into public.arkana_escrow (user_id, offer_id, card_id, finish, qty) values (uid, oid, it ->> 'card', it ->> 'finish', (it ->> 'qty')::int);
+  end loop;
+  if gi > 0 then
+    perform private.arkana_add(uid, 'iskre', -gi, 'trade-escrow', 'o:' || oid);
+    insert into public.arkana_escrow (user_id, offer_id, iskre) values (uid, oid, gi);
+  end if;
+  select * into o from public.arkana_offers x where x.id = oid;
+  return private.arkana_info(uid) || jsonb_build_object('offer', private.arkana_offer_json(o, uid), 'collection', private.arkana_coll(uid));
+end $$;
+
+-- ---------------------------------------------------------------------
+--  RPC: arkana_trade_accept(ponudba) — prejemnik sprejme; vse v eni transakciji
+--  napake: unknown_offer · not_open · not_owned (prejemnik karte nima več; ponudba ostane) · not_enough_iskre · rate_limit
+-- ---------------------------------------------------------------------
+create or replace function private.arkana_trade_accept(p_offer bigint)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid  uuid := auth.uid();
+  o    public.arkana_offers;
+  it   jsonb;
+  e    public.arkana_escrow;
+  ref  text := 'o:' || p_offer;
+begin
+  perform private.arkana_mk_expire();
+  select * into o from public.arkana_offers x where x.id = p_offer for update;
+  if o.id is null or o.to_id is distinct from uid then raise exception 'unknown_offer'; end if;
+  if o.status <> 'open' or o.expires_at <= now() then raise exception 'not_open'; end if;
+  perform 1 from public.arkana_wallets k where k.user_id in (o.from_id, o.to_id) order by k.user_id for update;   -- vrstni red zaklepanja
+  perform private.arkana_touch(uid);
+  perform private.arkana_throttle(uid);
+  perform private.arkana_mk_limit(uid);
+  -- prejemnik (jaz) da zahtevano
+  for it in select x from jsonb_array_elements(o.want) x loop
+    perform private.arkana_take(uid, it ->> 'card', it ->> 'finish', (it ->> 'qty')::int);
+    perform private.arkana_give(o.from_id, it ->> 'card', it ->> 'finish', (it ->> 'qty')::int);
+  end loop;
+  if o.want_iskre > 0 then
+    perform private.arkana_add(uid, 'iskre', -o.want_iskre, 'trade', ref);
+    perform private.arkana_add(o.from_id, 'iskre', o.want_iskre, 'trade', ref);
+  end if;
+  -- zaklenjeno od pošiljatelja meni
+  for e in select * from public.arkana_escrow x where x.offer_id = p_offer order by x.id loop
+    if e.card_id is not null then perform private.arkana_give(uid, e.card_id, e.finish, e.qty);
+    else perform private.arkana_add(uid, 'iskre', e.iskre, 'trade', ref); end if;
+  end loop;
+  delete from public.arkana_escrow x where x.offer_id = p_offer;
+  update public.arkana_offers x set status = 'accepted', closed_at = now(), seen_from = false, seen_to = true where x.id = p_offer;
+  insert into public.arkana_trades (offer_id, a_id, b_id, a_gave, a_iskre, b_gave, b_iskre)
+  values (p_offer, o.from_id, uid, o.give, o.give_iskre, o.want, o.want_iskre);
+  update public.arkana_wallets k set stats = private.arkana_stat(k.stats, 'trades', 1) where k.user_id in (o.from_id, uid);
+  select * into o from public.arkana_offers x where x.id = p_offer;
+  return private.arkana_info(uid) || jsonb_build_object('offer', private.arkana_offer_json(o, uid), 'collection', private.arkana_coll(uid));
+end $$;
+
+-- ---------------------------------------------------------------------
+--  RPC: arkana_trade_decline(ponudba) — prejemnik zavrne · arkana_trade_cancel(ponudba) — pošiljatelj prekliče
+--  Zaklep se vrne pošiljatelju. napake: unknown_offer · not_open · rate_limit
+-- ---------------------------------------------------------------------
+create or replace function private.arkana_trade_close(p_offer bigint, p_cancel boolean)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid  uuid := auth.uid();
+  o    public.arkana_offers;
+begin
+  perform private.arkana_mk_expire();
+  select * into o from public.arkana_offers x where x.id = p_offer for update;
+  if o.id is null or (p_cancel and o.from_id is distinct from uid) or (not p_cancel and o.to_id is distinct from uid) then
+    raise exception 'unknown_offer';
+  end if;
+  if o.status <> 'open' then raise exception 'not_open'; end if;
+  perform private.arkana_touch(uid);
+  perform private.arkana_throttle(uid);
+  perform private.arkana_mk_limit(uid);
+  update public.arkana_offers x
+     set status = case when p_cancel then 'cancelled' else 'declined' end, closed_at = now(),
+         seen_from = p_cancel, seen_to = true
+   where x.id = p_offer;
+  perform private.arkana_unescrow('offer', p_offer);
+  select * into o from public.arkana_offers x where x.id = p_offer;
+  return private.arkana_info(uid) || jsonb_build_object('offer', private.arkana_offer_json(o, uid), 'collection', private.arkana_coll(uid));
+end $$;
+create or replace function private.arkana_trade_decline(p_offer bigint)
+returns jsonb language sql security definer set search_path = '' as $$ select private.arkana_trade_close(p_offer, false); $$;
+create or replace function private.arkana_trade_cancel(p_offer bigint)
+returns jsonb language sql security definer set search_path = '' as $$ select private.arkana_trade_close(p_offer, true); $$;
+
+-- ---------------------------------------------------------------------
+--  RPC: arkana_market_list(karta, različica, cena) — oglas; karta se zaklene
+--  napake: not_tradable · bad_price · too_many_listings · not_owned · rate_limit · too_fast
+-- ---------------------------------------------------------------------
+create or replace function private.arkana_market_list(p_card text, p_finish text, p_price int)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid  uuid := auth.uid();
+  cfg  jsonb := private.arkana_cfg('market');
+  k    public.arkana_cards;
+  lo   bigint;
+  hi   bigint;
+  lid  bigint;
+  l    public.arkana_listings;
+begin
+  perform private.arkana_mk_expire();
+  perform private.arkana_touch(uid);
+  perform private.arkana_throttle(uid);
+  perform private.arkana_mk_limit(uid);
+  select * into k from public.arkana_cards c where c.id = p_card;
+  if k.id is null or not ((cfg -> 'sets') ? k.set) or coalesce(p_finish, '') not in ('osnovna', 'ultimativna', 'duh') then raise exception 'not_tradable'; end if;
+  lo := (cfg #>> array['price', k.rarity, '0'])::bigint * (cfg #>> array['finishMult', p_finish])::bigint;
+  hi := (cfg #>> array['price', k.rarity, '1'])::bigint * (cfg #>> array['finishMult', p_finish])::bigint;
+  if p_price is null or p_price < lo or p_price > hi then raise exception 'bad_price'; end if;
+  if (select count(*) from public.arkana_listings x where x.seller_id = uid and x.status = 'open') >= (cfg ->> 'listingsMax')::int then
+    raise exception 'too_many_listings';
+  end if;
+  perform private.arkana_take(uid, p_card, p_finish, 1);
+  insert into public.arkana_listings (seller_id, card_id, finish, price, expires_at)
+  values (uid, p_card, p_finish, p_price, now() + make_interval(days => (cfg ->> 'listingDays')::int)) returning id into lid;
+  insert into public.arkana_escrow (user_id, listing_id, card_id, finish, qty) values (uid, lid, p_card, p_finish, 1);
+  select * into l from public.arkana_listings x where x.id = lid;
+  return private.arkana_info(uid) || jsonb_build_object('listing', private.arkana_listing_json(l), 'collection', private.arkana_coll(uid));
+end $$;
+
+-- ---------------------------------------------------------------------
+--  RPC: arkana_market_cancel(oglas) — umik oglasa (karta nazaj). napake: unknown_listing · not_available · rate_limit
+-- ---------------------------------------------------------------------
+create or replace function private.arkana_market_cancel(p_listing bigint)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid  uuid := auth.uid();
+  l    public.arkana_listings;
+begin
+  perform private.arkana_mk_expire();
+  select * into l from public.arkana_listings x where x.id = p_listing for update;
+  if l.id is null or l.seller_id is distinct from uid then raise exception 'unknown_listing'; end if;
+  if l.status <> 'open' then raise exception 'not_available'; end if;
+  perform private.arkana_touch(uid);
+  perform private.arkana_throttle(uid);
+  perform private.arkana_mk_limit(uid);
+  update public.arkana_listings x set status = 'cancelled', closed_at = now() where x.id = p_listing;
+  perform private.arkana_unescrow('listing', p_listing);
+  select * into l from public.arkana_listings x where x.id = p_listing;
+  return private.arkana_info(uid) || jsonb_build_object('listing', private.arkana_listing_json(l), 'collection', private.arkana_coll(uid));
+end $$;
+
+-- ---------------------------------------------------------------------
+--  RPC: arkana_market_buy(oglas) — takojšen nakup: iskre prodajalcu minus provizija (izgine), karta kupcu
+--  Hkratna nakupa: oglas je zaklenjen (for update), drugi kupec dobi not_available.
+--  napake: unknown_listing · not_available · own_listing · not_enough_iskre · daily_limit · rate_limit · too_fast
+-- ---------------------------------------------------------------------
+create or replace function private.arkana_market_buy(p_listing bigint)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid  uuid := auth.uid();
+  d    date := private.mg_today();
+  cfg  jsonb := private.arkana_cfg('market');
+  l    public.arkana_listings;
+  w    public.arkana_wallets;
+  fee  int;
+  n    int;
+  ref  text := 'l:' || p_listing;
+begin
+  perform private.arkana_mk_expire();
+  select * into l from public.arkana_listings x where x.id = p_listing for update;
+  if l.id is null then raise exception 'unknown_listing'; end if;
+  if l.status <> 'open' or l.expires_at <= now() then raise exception 'not_available'; end if;
+  if l.seller_id = uid then raise exception 'own_listing'; end if;
+  perform 1 from public.arkana_wallets k where k.user_id in (uid, l.seller_id) order by k.user_id for update;   -- vrstni red zaklepanja
+  perform private.arkana_touch(uid);
+  perform private.arkana_throttle(uid);
+  perform private.arkana_mk_limit(uid);
+  select * into w from public.arkana_wallets k where k.user_id = uid;
+  n := case when w.buy_day = d then w.buy_n else 0 end;
+  if n >= (cfg ->> 'buysPerDay')::int then raise exception 'daily_limit'; end if;
+  fee := greatest(1, (l.price * (cfg ->> 'fee')::int + 99) / 100);
+  perform private.arkana_add(uid, 'iskre', -l.price, 'market-buy', ref);
+  perform private.arkana_add(l.seller_id, 'iskre', l.price - fee, 'market-sale', ref);
+  delete from public.arkana_escrow x where x.listing_id = p_listing;
+  perform private.arkana_give(uid, l.card_id, l.finish, 1);
+  update public.arkana_listings x set status = 'sold', buyer_id = uid, closed_at = now(), seen = false where x.id = p_listing;
+  insert into public.arkana_market_history (listing_id, card_id, finish, price, fee, seller_id, buyer_id)
+  values (p_listing, l.card_id, l.finish, l.price, fee, l.seller_id, uid);
+  update public.arkana_wallets k set buy_day = d, buy_n = n + 1, stats = private.arkana_stat(k.stats, 'bought', 1) where k.user_id = uid;
+  update public.arkana_wallets k set stats = private.arkana_stat(k.stats, 'sold', 1) where k.user_id = l.seller_id;
+  select * into l from public.arkana_listings x where x.id = p_listing;
+  return private.arkana_info(uid) || jsonb_build_object('listing', private.arkana_listing_json(l), 'fee', fee, 'collection', private.arkana_coll(uid));
+end $$;
+
+-- ---------------------------------------------------------------------
+--  RPC: arkana_market() — odprti oglasi (z izdelanimi prodajalci) in dnevni povzetki cen zadnjih 30 dni
+--  prices: [[karta, različica, 'YYYY-MM-DD', število prodaj, vsota cen], …] (brez kupcev in prodajalcev)
+-- ---------------------------------------------------------------------
+create or replace function private.arkana_market()
+returns jsonb language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'not_authenticated'; end if;
+  perform private.arkana_mk_expire();
+  return jsonb_build_object(
+    'listings', (select coalesce(jsonb_agg(private.arkana_listing_json(l) order by l.price, l.id), '[]'::jsonb)
+                   from public.arkana_listings l where l.id in (select x.id from public.arkana_listings x where x.status = 'open' order by x.price, x.id limit 1000)),
+    'sellers', (select coalesce(jsonb_agg(private.arkana_player(s.seller_id)), '[]'::jsonb)
+                  from (select distinct x.seller_id from public.arkana_listings x where x.status = 'open') s),
+    'prices', (select coalesce(jsonb_agg(jsonb_build_array(h.card_id, h.finish, h.dy, h.n, h.s) order by h.card_id, h.finish, h.dy), '[]'::jsonb)
+                 from (select x.card_id, x.finish, to_char((x.created_at at time zone 'UTC')::date, 'YYYY-MM-DD') as dy, count(*)::int n, sum(x.price)::bigint s
+                         from public.arkana_market_history x where x.created_at > now() - interval '30 days' group by 1, 2, 3) h),
+    'now', now());
+end $$;
+
+-- ---------------------------------------------------------------------
+--  RPC: arkana_trade_state() — moje ponudbe, oglasi in zgodovina (30/60 dni) + soigralci; pošta = neprebrano
+-- ---------------------------------------------------------------------
+create or replace function private.arkana_trade_state()
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  perform private.arkana_mk_expire();
+  return jsonb_build_object(
+    'offers', (select coalesce(jsonb_agg(private.arkana_offer_json(o, uid) order by o.id desc), '[]'::jsonb)
+                 from public.arkana_offers o where o.id in (select x.id from public.arkana_offers x where (x.from_id = uid or x.to_id = uid)
+                          and (x.status = 'open' or x.closed_at > now() - interval '30 days') order by x.id desc limit 100)),
+    'listings', (select coalesce(jsonb_agg(private.arkana_listing_json(l) order by l.id desc), '[]'::jsonb)
+                   from public.arkana_listings l where l.id in (select x.id from public.arkana_listings x where x.seller_id = uid
+                            and (x.status = 'open' or x.closed_at > now() - interval '30 days') order by x.id desc limit 100)),
+    'history', (select coalesce(jsonb_agg(jsonb_build_object('id', h.id, 'card', h.card_id, 'finish', h.finish, 'price', h.price, 'fee', h.fee,
+                    'side', case when h.seller_id = uid then 'sold' else 'bought' end, 'other', case when h.seller_id = uid then h.buyer_id else h.seller_id end,
+                    'at', h.created_at) order by h.id desc), '[]'::jsonb)
+                  from (select * from public.arkana_market_history x where x.seller_id = uid or x.buyer_id = uid order by x.id desc limit 200) h),
+    'trades', (select coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'offer', t.offer_id, 'a', t.a_id, 'b', t.b_id, 'a_gave', t.a_gave, 'a_iskre', t.a_iskre,
+                    'b_gave', t.b_gave, 'b_iskre', t.b_iskre, 'at', t.created_at) order by t.id desc), '[]'::jsonb)
+                 from (select * from public.arkana_trades x where x.a_id = uid or x.b_id = uid order by x.id desc limit 100) t),
+    'players', (select coalesce(jsonb_agg(private.arkana_player(p.u)), '[]'::jsonb) from (
+                  select x.from_id u from public.arkana_offers x where x.to_id = uid union
+                  select x.to_id from public.arkana_offers x where x.from_id = uid union
+                  select x.buyer_id from public.arkana_market_history x where x.seller_id = uid and x.buyer_id is not null union
+                  select x.seller_id from public.arkana_market_history x where x.buyer_id = uid and x.seller_id is not null) p),
+    'counts', jsonb_build_object(
+      'sold', (select count(*) from public.arkana_market_history x where x.seller_id = uid),
+      'bought', (select count(*) from public.arkana_market_history x where x.buyer_id = uid),
+      'trades', (select count(*) from public.arkana_trades x where x.a_id = uid or x.b_id = uid)),
+    'now', now());
+end $$;
+
+-- RPC: arkana_mail_seen() — vsa pošta prebrana (ponudbe, izidi, prodani in potečeni oglasi)
+create or replace function private.arkana_mail_seen()
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  update public.arkana_offers x set seen_from = true where x.from_id = uid and not x.seen_from;
+  update public.arkana_offers x set seen_to = true where x.to_id = uid and not x.seen_to;
+  update public.arkana_listings x set seen = true where x.seller_id = uid and not x.seen;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- RPC: arkana_traders() — igralci z zbirko Arkane (za menjavo), brez mene
+create or replace function private.arkana_traders()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  return (select coalesce(jsonb_agg(private.arkana_player(w.user_id) || jsonb_build_object('cards',
+            (select count(distinct c.card_id) from public.arkana_collection c where c.user_id = w.user_id)) order by w.updated_at desc), '[]'::jsonb)
+            from public.arkana_wallets w where w.starter is not null and w.user_id <> uid);
+end $$;
+
+revoke all on function private.arkana_player(uuid) from public, anon, authenticated;
+revoke all on function private.arkana_mk_limit(uuid) from public, anon, authenticated;
+revoke all on function private.arkana_take(uuid, text, text, int) from public, anon, authenticated;
+revoke all on function private.arkana_items(jsonb, int) from public, anon, authenticated;
+revoke all on function private.arkana_unescrow(text, bigint) from public, anon, authenticated;
+revoke all on function private.arkana_mk_expire() from public, anon, authenticated;
+revoke all on function private.arkana_offer_json(public.arkana_offers, uuid) from public, anon, authenticated;
+revoke all on function private.arkana_listing_json(public.arkana_listings) from public, anon, authenticated;
+revoke all on function private.arkana_trade_close(bigint, boolean) from public, anon, authenticated;
+revoke all on function private.arkana_trade_offer(uuid, jsonb, int, jsonb, int, text, bigint) from public, anon;
+revoke all on function private.arkana_trade_accept(bigint) from public, anon;
+revoke all on function private.arkana_trade_decline(bigint) from public, anon;
+revoke all on function private.arkana_trade_cancel(bigint) from public, anon;
+revoke all on function private.arkana_market_list(text, text, int) from public, anon;
+revoke all on function private.arkana_market_cancel(bigint) from public, anon;
+revoke all on function private.arkana_market_buy(bigint) from public, anon;
+revoke all on function private.arkana_market() from public, anon;
+revoke all on function private.arkana_trade_state() from public, anon;
+revoke all on function private.arkana_mail_seen() from public, anon;
+revoke all on function private.arkana_traders() from public, anon;
+grant execute on function private.arkana_trade_offer(uuid, jsonb, int, jsonb, int, text, bigint) to authenticated;
+grant execute on function private.arkana_trade_accept(bigint) to authenticated;
+grant execute on function private.arkana_trade_decline(bigint) to authenticated;
+grant execute on function private.arkana_trade_cancel(bigint) to authenticated;
+grant execute on function private.arkana_market_list(text, text, int) to authenticated;
+grant execute on function private.arkana_market_cancel(bigint) to authenticated;
+grant execute on function private.arkana_market_buy(bigint) to authenticated;
+grant execute on function private.arkana_market() to authenticated;
+grant execute on function private.arkana_trade_state() to authenticated;
+grant execute on function private.arkana_mail_seen() to authenticated;
+grant execute on function private.arkana_traders() to authenticated;
+
+create or replace function public.arkana_trade_offer(p_to uuid, p_give jsonb, p_give_iskre int, p_want jsonb, p_want_iskre int, p_msg text default null, p_parent bigint default null)
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_trade_offer(p_to, p_give, p_give_iskre, p_want, p_want_iskre, p_msg, p_parent); $$;
+create or replace function public.arkana_trade_accept(p_offer bigint)
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_trade_accept(p_offer); $$;
+create or replace function public.arkana_trade_decline(p_offer bigint)
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_trade_decline(p_offer); $$;
+create or replace function public.arkana_trade_cancel(p_offer bigint)
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_trade_cancel(p_offer); $$;
+create or replace function public.arkana_market_list(p_card text, p_finish text, p_price int)
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_market_list(p_card, p_finish, p_price); $$;
+create or replace function public.arkana_market_cancel(p_listing bigint)
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_market_cancel(p_listing); $$;
+create or replace function public.arkana_market_buy(p_listing bigint)
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_market_buy(p_listing); $$;
+create or replace function public.arkana_market()
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_market(); $$;
+create or replace function public.arkana_trade_state()
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_trade_state(); $$;
+create or replace function public.arkana_mail_seen()
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_mail_seen(); $$;
+create or replace function public.arkana_traders()
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_traders(); $$;
+revoke all on function public.arkana_trade_offer(uuid, jsonb, int, jsonb, int, text, bigint) from public, anon;
+revoke all on function public.arkana_trade_accept(bigint) from public, anon;
+revoke all on function public.arkana_trade_decline(bigint) from public, anon;
+revoke all on function public.arkana_trade_cancel(bigint) from public, anon;
+revoke all on function public.arkana_market_list(text, text, int) from public, anon;
+revoke all on function public.arkana_market_cancel(bigint) from public, anon;
+revoke all on function public.arkana_market_buy(bigint) from public, anon;
+revoke all on function public.arkana_market() from public, anon;
+revoke all on function public.arkana_trade_state() from public, anon;
+revoke all on function public.arkana_mail_seen() from public, anon;
+revoke all on function public.arkana_traders() from public, anon;
+grant execute on function public.arkana_trade_offer(uuid, jsonb, int, jsonb, int, text, bigint) to authenticated;
+grant execute on function public.arkana_trade_accept(bigint) to authenticated;
+grant execute on function public.arkana_trade_decline(bigint) to authenticated;
+grant execute on function public.arkana_trade_cancel(bigint) to authenticated;
+grant execute on function public.arkana_market_list(text, text, int) to authenticated;
+grant execute on function public.arkana_market_cancel(bigint) to authenticated;
+grant execute on function public.arkana_market_buy(bigint) to authenticated;
+grant execute on function public.arkana_market() to authenticated;
+grant execute on function public.arkana_trade_state() to authenticated;
+grant execute on function public.arkana_mail_seen() to authenticated;
+grant execute on function public.arkana_traders() to authenticated;
+
 -- ARKANA_DATA:BEGIN (ustvari: node tools/arkana-sql.mjs --write)
 insert into public.arkana_cards (id, set, num, rarity, data) values
   ('iskrica', 'zora', 1, 'navadna', '{"name":"Iskrica","type":"bitje","element":"Ogenj","level":1}'::jsonb),
@@ -1571,6 +2215,7 @@ insert into public.arkana_config (id, config) values
   ('starters', '{"kresni-ogenj":{"iskrica":3,"ognjeni-lisjak":3,"plamenski-skrat":2,"kurentov-plesalec":3,"kresna-vila":2,"ognjeni-petelin":3,"kresnik":1,"lintvern":1,"zmaj-smarne-gore":1,"ognjeni-dih":2,"kurentov-ples":2,"kresna-noc":1,"zlatorogov-rog":1,"ognjeni-zid":2,"iskre-v-slami":2,"zrcalo-resnice":1},"globine-ljubljanice":{"rakec-iz-potoka":2,"vodna-vila":1,"vidra-s-krke":3,"vodomec":3,"bistriski-povodnjak":2,"duh-jezera":2,"kacja-kraljica":2,"povodni-moz":1,"ledeni-velikan":1,"plima":3,"jutranja-megla":1,"zlatorogov-rog":1,"carobni-napoj":1,"vrtinec":2,"poplava":2,"kamniti-zid":1,"zrcalo-resnice":1,"verige":1},"pohorski-skrati":{"jazbec-varuh":2,"rudarski-skrat":3,"skrat-z-lucko":3,"perkmandeljc":3,"kamniti-moz":2,"medved-s-sneznika":3,"peter-klepec":1,"gorski-velikan":1,"speci-kralj":1,"zemeljski-plaz":2,"zlatorogov-rog":2,"kamnita-koza":1,"medvedja-jama":2,"kamniti-zid":2,"verige":2},"vetrovi-nanosa":{"lastovka":3,"sraka-tatica":2,"vila-z-nanosa":3,"duh-burje":3,"veternica":2,"orel-s-triglava":3,"vedomec":1,"zlati-ptic":1,"vetrni-zmaj":1,"burja":2,"vrtinec-misli":2,"krila-vetra":2,"protiveter":2,"vetrna-past":2,"prazen-sod":1},"straza-svita":{"soncni-sokol":2,"svetlobna-vila":3,"danica":2,"beli-konj":3,"bela-zena":2,"vitez-svetle-sulice":3,"rojenice":1,"zarja":1,"zlatorog":1,"studenec-zivljenja":1,"triglavska-roza":2,"svetli-scit":1,"zlatorogov-rog":1,"blescava":2,"scit-svetlobe":2,"zrcalo-resnice":2,"verige":1},"nocna-mora":{"nocna-vesca":3,"nocni-skrat":3,"crni-macek":3,"grobni-duh":2,"mora":2,"volkodlak":3,"pesoglavec":1,"hudi-duh-ursljegore":1,"trot":1,"klic-iz-pozabe":2,"temni-obred":2,"prekletstvo":2,"senca-zanka":2,"pajkova-mreza":1,"vstajenje-iz-megle":2}}'::jsonb),
   ('campaign', '{"v":1,"replayPerDay":10,"replayGapSec":45,"merchantPrice":{"redka":150,"super":450},"regions":["pohorje","barje","kras","triglav","morin"],"duels":["pohorje-1","pohorje-2","pohorje-3","pohorje-4","pohorje-sef","barje-1","barje-2","barje-3","barje-4","barje-sef","barje-izziv","kras-1","kras-2","kras-3","kras-4","kras-sef","kras-izziv","triglav-1","triglav-2","triglav-3","triglav-4","triglav-sef","triglav-izziv","morin-1","morin-2","morin-3","morin-4","morin-sef"],"nodes":{"pohorje-1":{"kind":"duel","region":"pohorje","req":{"nodes":[]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":[]},"starReward":4,"replay":3},"pohorje-2":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-1"]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":[]},"starReward":4,"replay":3},"pohorje-3":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-2"]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":["gorski-velikan"]},"starReward":4,"replay":3},"pohorje-4":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-3"]},"boss":false,"reward":{"iskre":20,"packs":1,"cards":[]},"starReward":4,"replay":3},"pohorje-sef":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["pohorska-krona"]},"starReward":4,"replay":5},"pohorje-trgovec":{"kind":"merchant","region":"pohorje","req":{"nodes":["pohorje-1"]},"pool":["perkmandeljc","peter-klepec","gorski-velikan","zemeljski-plaz","zlatorogov-rog","potres","medvedja-jama","zrcalo-resnice"]},"pohorje-skrinja":{"kind":"chest","region":"pohorje","req":{"nodes":[],"stars":{"region":"pohorje","n":8}},"reward":{"iskre":30,"packs":1,"prah":0}},"barje-1":{"kind":"duel","region":"barje","req":{"nodes":["pohorje-sef"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-2":{"kind":"duel","region":"barje","req":{"nodes":["barje-1"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":["klic-iz-pozabe"]},"starReward":5,"replay":4},"barje-3":{"kind":"duel","region":"barje","req":{"nodes":["barje-2"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-4":{"kind":"duel","region":"barje","req":{"nodes":["barje-3"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-sef":{"kind":"duel","region":"barje","req":{"nodes":["barje-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["barjanski-zmaj","kolisce"]},"starReward":5,"replay":6},"barje-izziv":{"kind":"izziv","region":"barje","req":{"nodes":["barje-2"],"stars":{"region":"barje","n":4}},"boss":false,"reward":{"iskre":40,"packs":1,"cards":[]},"starReward":5,"replay":4},"barje-skrinja":{"kind":"chest","region":"barje","req":{"nodes":[],"stars":{"region":"barje","n":8}},"reward":{"iskre":30,"packs":0,"prah":300}},"kras-1":{"kind":"duel","region":"kras","req":{"nodes":["barje-sef"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-2":{"kind":"duel","region":"kras","req":{"nodes":["kras-1"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":["zlati-ptic"]},"starReward":6,"replay":5},"kras-3":{"kind":"duel","region":"kras","req":{"nodes":["kras-2"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-4":{"kind":"duel","region":"kras","req":{"nodes":["kras-3"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-sef":{"kind":"duel","region":"kras","req":{"nodes":["kras-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["predjamski-grad"]},"starReward":6,"replay":7},"kras-trgovec":{"kind":"merchant","region":"kras","req":{"nodes":["kras-1"]},"pool":["vila-z-nanosa","vedomec","zlati-ptic","burja","zlatorogov-rog","potres","protiveter","zrcalo-resnice"]},"kras-izziv":{"kind":"izziv","region":"kras","req":{"nodes":["kras-2"],"stars":{"region":"kras","n":4}},"boss":false,"reward":{"iskre":50,"packs":1,"cards":[]},"starReward":6,"replay":5},"kras-skrinja":{"kind":"chest","region":"kras","req":{"nodes":[],"stars":{"region":"kras","n":8}},"reward":{"iskre":30,"packs":1,"prah":0}},"triglav-1":{"kind":"duel","region":"triglav","req":{"nodes":["kras-sef"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-2":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-1"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":["zarja"]},"starReward":7,"replay":6},"triglav-3":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-2"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-4":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-3"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-sef":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["zeleni-lovec"]},"starReward":7,"replay":8},"triglav-izziv":{"kind":"izziv","region":"triglav","req":{"nodes":["triglav-2"],"stars":{"region":"triglav","n":4}},"boss":false,"reward":{"iskre":60,"packs":1,"cards":[]},"starReward":7,"replay":6},"triglav-skrinja":{"kind":"chest","region":"triglav","req":{"nodes":[],"stars":{"region":"triglav","n":9}},"reward":{"iskre":40,"packs":1,"prah":0}},"morin-1":{"kind":"duel","region":"morin","req":{"nodes":["triglav-sef"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-2":{"kind":"duel","region":"morin","req":{"nodes":["morin-1"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-3":{"kind":"duel","region":"morin","req":{"nodes":["morin-2"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":["pesoglavec"]},"starReward":8,"replay":7},"morin-4":{"kind":"duel","region":"morin","req":{"nodes":["morin-3"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-sef":{"kind":"duel","region":"morin","req":{"nodes":["morin-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["morana","ledeni-dih"]},"starReward":8,"replay":9},"morin-skrinja":{"kind":"chest","region":"morin","req":{"nodes":[],"stars":{"region":"morin","n":9}},"reward":{"iskre":0,"packs":1,"prah":400}}}}'::jsonb),
   ('sealed', '{"entry":300,"packs":6,"rewards":[0,100,300,600],"perWeek":2,"maxMatches":3,"maxLosses":2,"resultGapSec":30,"buildSec":600,"welcomeTickets":1,"deckMin":20,"deckMax":40,"osnova":["ognjeni-lisjak","ognjeni-petelin","rakec-iz-potoka","vodna-vila","rudarski-skrat","medved-s-sneznika","lastovka","duh-burje","soncni-sokol","vitez-svetle-sulice","nocna-vesca","volkodlak"]}'::jsonb),
+  ('market', '{"fee":5,"price":{"navadna":[5,200],"redka":[10,600],"super":[30,2000],"ultra":[100,8000]},"finishMult":{"osnovna":1,"ultimativna":3,"duh":5},"listingDays":7,"listingsMax":20,"offerDays":3,"offerMaxCards":10,"offerMaxIskre":2000,"offersOpenMax":20,"actionsPerMin":30,"buysPerDay":50,"sets":["zora"],"messages":{"pozdrav":"Živjo! Kaj praviš na tole?","posteno":"Mislim, da je pošteno.","album":"Ta karta mi manjka v albumu.","deck":"Potrebujem jo za svoj deck.","zadnja":"To je moja zadnja ponudba.","hvala":"Hvala!"}}'::jsonb),
   ('deckrules', '{"min":30,"max":40,"copies":3,"unique":["kresnik","zmaj-smarne-gore","povodni-moz","speci-kralj","vetrni-zmaj","zlatorog","trot","pohorska-krona","barjanski-zmaj","predjamski-grad","zeleni-lovec","morana"]}'::jsonb)
 on conflict (id) do update set config = excluded.config;
 -- ARKANA_DATA:END

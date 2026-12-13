@@ -336,6 +336,10 @@ export const ACHIEVEMENTS = [
     ['zmaga-online', 'Prva zmaga v živo', '⚔️', 'Zmagaj v dvoboju s prijateljem.', 'druzba'],
     ['10-zmag', 'Deset zmag', '🏅', 'Zmagaj v 10 dvobojih s prijatelji.', 'mojstrstvo'],
     ['3-0', 'Čist paketni turnir', '🎁', 'V paketnem turnirju zmagaj vse 3 dvoboje.', 'mojstrstvo'],
+    ['prva-menjava', 'Prva menjava', '🤝', 'Zamenjaj karte z drugim igralcem.', 'druzba'],
+    ['prva-prodaja', 'Prvi kupec', '🏷️', 'Prodaj karto na tržnici.', 'druzba'],
+    ['trgovec', 'Trgovec', '💰', 'Prodaj 10 kart na tržnici.', 'zbiranje'],
+    ['zbiratelj-duhov', 'Zbiratelj duhov', '👻', 'Kupi ali zamenjaj karto v različici duh.', 'zbiranje'],
   ]),
 ];
 

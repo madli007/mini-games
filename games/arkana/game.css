@@ -560,3 +560,54 @@ body:not(.ak-svgart) .ak-intro__top.has-bg .ak-intro__who { text-shadow: 0 1px 3
 .ak-round { display: flex; flex-direction: column; gap: 2px; font-size: 13px; background: var(--mg-panel-2); border-radius: var(--mg-r2); padding: 6px 8px; }
 .ak-pair.is-done { opacity: .85; }
 @media (max-width: 700px) { .ak-sbuild .ak-db { grid-template-columns: 1fr; } .ak-sgrid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); } }
+
+/* ------------------------------------------------------------ tržnica in menjava (prompt 76) */
+.ak-mbadge { display: inline-block; min-width: 20px; padding: 1px 6px; margin-left: 4px; border-radius: 999px; background: var(--mg-pink); color: #fff; font: 800 12px var(--mg-font); text-align: center; vertical-align: middle; letter-spacing: 0; }
+.ak-mtabs { margin: 8px 0; }
+.ak-mtabs .mg-tab { font-size: 12px; padding: 6px 10px; }
+.ak-mfilters { flex-wrap: wrap; }
+.ak-mlist { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+.ak-mrow { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px; }
+.ak-mrow__card { cursor: pointer; }
+.ak-mrow__info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ak-mrow__info b { overflow-wrap: anywhere; }
+.ak-mrow__info > .mg-badge { align-self: flex-start; }
+.ak-mrow__stats { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.ak-mrow__buy { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.ak-price { font: 800 18px var(--mg-font); color: var(--mg-yellow); white-space: nowrap; }
+.ak-pspark { color: var(--mg-cyan); display: block; }
+.ak-spark-big { display: flex; flex-direction: column; gap: 2px; margin: 6px 0; }
+.ak-sell { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
+.ak-offer { display: flex; flex-direction: column; gap: 6px; }
+.ak-offer.ak-unseen, .ak-mailrow.ak-unseen { border-color: var(--mg-pink); box-shadow: 0 0 0 1px var(--mg-pink) inset; }
+.ak-omsg { margin: 0; font-style: italic; color: var(--mg-dim); }
+.ak-oside { display: grid; grid-template-columns: 56px 1fr; gap: 6px; align-items: center; }
+.ak-oside > small { color: var(--mg-dim); font-weight: 700; text-transform: uppercase; font-size: 11px; }
+.ak-oitems { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.ak-oitem { position: relative; cursor: pointer; }
+.ak-oitem .ak-card--s, .ak-pickgrid .ak-card--s { pointer-events: none; }
+.ak-oiskre { font: 800 15px var(--mg-font); color: var(--mg-yellow); padding: 4px 8px; border: 2px solid var(--mg-line); border-radius: 10px; }
+.ak-oline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ak-compose { display: flex; flex-direction: column; gap: 8px; }
+.ak-cmp-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ak-cmp-side { display: flex; flex-direction: column; gap: 6px; cursor: pointer; min-height: 120px; }
+.ak-cmp-side.ak-on { border-color: var(--mg-cyan); }
+.ak-iskre-in { width: 100%; max-width: 120px; }
+.ak-pickgrid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+.ak-pickgrid .ak-cell { position: relative; cursor: pointer; }
+.ak-pickgrid .ak-cell.ak-picked { outline: 3px solid var(--mg-green); outline-offset: 2px; border-radius: 8px; }
+.ak-minus { position: absolute; top: -6px; left: -6px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--mg-red); color: #fff; font: 800 18px/1 var(--mg-font); cursor: pointer; z-index: 4; touch-action: manipulation; }
+.ak-warn { padding: 8px 10px; border-radius: 10px; border: 2px solid var(--mg-yellow); color: var(--mg-yellow); font-size: 14px; }
+.ak-histsum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; margin-bottom: 8px; }
+.ak-histsum > div { display: flex; flex-direction: column; }
+.ak-histsum small { color: var(--mg-dim); text-transform: uppercase; font-size: 11px; }
+.ak-histsum b { font: 800 22px var(--mg-font); }
+.ak-histrow { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; align-items: center; }
+@media (max-width: 520px) {
+  .ak-mlist { grid-template-columns: 1fr; }
+  .ak-mrow { grid-template-columns: auto 1fr; }
+  .ak-mrow__buy { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
+  .ak-histsum { grid-template-columns: repeat(2, 1fr); }
+  .ak-sell { grid-template-columns: 1fr; justify-items: center; }
+  .ak-pickgrid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+}

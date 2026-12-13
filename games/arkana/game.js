@@ -29,6 +29,7 @@ import { NODE, NODES, REGIONS, isDuel } from './campaign/data.js';
 import * as CL from './campaign/logic.js';
 import { initOnline, duelHome, joinRoom as joinOnline } from './ui/online.js';
 import { initSealed, sealedSolo, sealedRoom } from './ui/sealed.js';
+import { marketScreen, checkMail, unreadCount } from './ui/market.js';
 import { camp, loadCampaign, applyCamp, campaignScreen, campResultHTML, campErr, portraitHTML, sayBubble, LEVEL_NAME as CAMP_LEVEL } from './ui/campaign.js';
 
 const GAME = 'arkana';
@@ -44,6 +45,7 @@ const BOT_NAMES = { 'kresni-ogenj': 'Kurent', 'globine-ljubljanice': 'Povodni mo
 const app = document.getElementById('app');
 let view = null;   // tekoči DuelView
 let uid = 'anon';
+let mailN = 0;     // neprebrano v Pošti tržnice
 
 /* ------------------------------------------------------------ shramba */
 const K = () => ({ decks: keys.decks(uid), stats: keys.stats(uid), wins: keys.wins(uid), tut: keys.tut(uid), duel: keys.duel(uid), last: keys.last(uid) });
@@ -117,7 +119,7 @@ function menu() {
       <button class="mg-btn mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="album">📖 Album<small>${col.online ? `${progress().all[0]}/${progress().all[1]} kart` : 'Zbirka deluje samo s povezavo'}</small></button>
       <button class="mg-btn mg-btn--cyan mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="camp">🗺 Kampanja<small>${col.online ? (camp.loaded ? `★ ${CL.totalStars(camp.progress)}/${REGIONS.reduce((a, R) => a + CL.regionMaxStars(R.id), 0)} · Dežela arkan` : 'Dežela arkan') : 'Kampanja deluje samo s povezavo'}</small></button>
       <button class="mg-btn mg-btn--pink mg-btn--big" data-go="online">🤝 Dvoboj s prijatelji<small>${st.online ? `${st.online} dvobojev · ${st.onlineW} zmag` : col.online ? 'Soba s kodo · paketni turnir' : 'Soba s kodo (več zavihkov)'}</small></button>
-      <button class="mg-btn mg-btn--ghost mg-btn--big ak-soon" disabled>Tržnica<small>Kmalu</small></button>
+      <button class="mg-btn mg-btn--primary mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="market">🏪 Tržnica${mailN ? ` <span class="ak-mbadge">${mailN}</span>` : ''}<small>${col.online ? (mailN ? `${mailN} ${mailN === 1 ? 'novo' : mailN === 2 ? 'novi' : mailN < 5 ? 'nove' : 'novih'} v Pošti` : 'Menjava in prodaja kart') : 'Deluje samo s povezavo'}</small></button>
     </div>
     <div class="mg-row" style="justify-content:flex-end;gap:6px;flex-wrap:wrap"><button class="mg-btn mg-btn--ghost mg-btn--small" data-go="holo" aria-pressed="${settings().holo}">${settings().holo ? '✨ Holo učinki: vklopljeni' : '✨ Holo učinki: izklopljeni'}</button>${HAS_ART_IMAGES ? `<button class="mg-btn mg-btn--ghost mg-btn--small" data-go="art" title="Slike ali klasične ilustracije kart (samo videz)">${settings().art === 'svg' ? '🖼 Ilustracije: klasične' : '🖼 Ilustracije: slike'}</button>` : ''}<button class="mg-btn mg-btn--ghost mg-btn--small" data-go="mute">${SND.isMuted() ? '🔇 Zvok izklopljen' : '🔊 Zvok vklopljen'}</button></div>
   </section>`);
@@ -143,6 +145,12 @@ function menu() {
     if (go === 'mute') { SND.setMuted(!SND.isMuted()); menu(); }
     if (go === 'holo') { saveSettings({ holo: !settings().holo }); applyHolo(); menu(); }
     if (go === 'art') { saveSettings({ art: settings().art === 'svg' ? 'img' : 'svg' }); applyArt(); menu(); }
+    if (go === 'market') {
+      if (!col.online) { await loadCollection(hub); if (!col.online) { ui.toast(!hub.profile ? 'Za tržnico izberi vzdevek.' : 'Menjava in tržnica delujeta samo s povezavo.', { icon: '📡' }); menu(); return; } }
+      if (!col.st.starter) { await starterPicker(); return; }
+      marketView();
+      return;
+    }
     if (go === 'packs' || go === 'album') {
       if (!col.online) { await loadCollection(hub); if (!col.online) { ui.toast(col.err?.code === 'no_profile' || !hub.profile ? 'Za zbirko izberi vzdevek.' : 'Zbirka deluje samo s povezavo.', { icon: '📡' }); menu(); return; } }
       if (!col.st.starter) { await starterPicker(); return; }
@@ -664,8 +672,17 @@ function packsScreen() {
 function albumView() {
   show('<div data-alb></div>');
   albumScreen({
-    hub, ui, root: app.querySelector('[data-alb]'), other: null, onBack: () => menu(),
+    hub, ui, root: app.querySelector('[data-alb]'), other: null, onBack: () => menu(), loadDecks, unlock,
     onChanged: (kind, r) => { headerIskre(); if (kind === 'dismantle') afterDismantle(r?.count | 0); if (kind === 'craft') checkAlbumAch(); },
+  });
+}
+/** Tržnica in menjava (samo online). */
+function marketView(tab) {
+  show('<div data-mk></div>');
+  marketScreen({
+    hub, ui, root: app.querySelector('[data-mk]'), me: hub.userId, tab, loadDecks, unlock,
+    onBack: () => menu(),
+    onChanged: () => { headerIskre(); checkAlbumAch(); mailN = unreadCount(hub.userId); },
   });
 }
 /** Začetni paket: 1 od 6 deckov (karte v zbirko) + neodprti paketki. Samo enkrat (strežnik: already_started). */
@@ -722,4 +739,5 @@ applyArt();
 await loadCollection(hub);
 if (hub.roomFromUrl()) joinOnline(hub.roomFromUrl()); else menu();
 if (col.online) loadCampaign(hub).then(() => { if (!view && app.querySelector('.ak-menu')) menu(); });
+if (col.online && col.st.starter) checkMail({ hub, ui, unlock, me: hub.userId }).then(n => { mailN = n; if (!view && app.querySelector('.ak-menu')) menu(); });
 window.addEventListener('pointerdown', () => SND.unlock(), { once: true });

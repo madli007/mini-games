@@ -3,8 +3,9 @@
 Zbirateljska igra s kartami iz slovenskih pripovedk. Bitja, uroki in zanke, daritve za močna bitja in odzivni sklad.
 Del 1 (prompt 72): pravila (motor), set 1 »Zora« z 90 kartami, 6 prednastavljenih deckov, bot s tremi težavnostmi,
 trening, peskovnik za decke in interaktivni vodič. Del 2 (prompt 73): iskre ✦, zbirka na strežniku, paketki z obredom
-odpiranja, redkosti in različice s CSS holo, album, prah, začetni paket, decki iz zbirke. Kampanja, dvoboji s prijatelji
-in tržnica pridejo v promptih 74–77 (v meniju so označeni »Kmalu«).
+odpiranja, redkosti in različice s CSS holo, album, prah, začetni paket, decki iz zbirke. Del 3 (prompt 74): kampanja »Dežela arkan«.
+Del 4 (prompt 75): dvoboj online in paketni turnir. Del 5 (prompt 76): menjava med igralci in tržnica. 2v2, uganka dneva
+in 2. komplet pridejo v promptu 77.
 
 ## Pravila Arkane
 
@@ -268,6 +269,36 @@ Pričakovan povrnjen delež vstopnine v iskrah (60 turnirjev na igralca, igra se
 Karte iz bazena (≈ 54) so vredne približno 600 ✦ prahu oziroma paketkov, zato se turnir vedno splača bolj kot nakup
 6 paketkov, a iskre same niso vir dobička.
 
+## Menjava in tržnica (prompt 76)
+
+Samo s povezavo (offline: »Deluje samo s povezavo«). Vse, kar premika karte ali iskre, je RPC v `supabase/games/arkana.sql`
+(razdelek MENJAVA IN TRŽNICA); klient le prikazuje. Konfiguracija: `market/logic.js` (`MARKET`) → blok ARKANA_DATA
+(`node tools/arkana-sql.mjs --write`), test preveri enakost.
+
+- **Menjava:** izbereš igralca (vsi z zbirko), vidiš njegov album, sestaviš »Dam« / »Želim« (do 10 kart in 2000 ✦ na stran,
+  vsaj ena karta) in sporočilo iz nabora. Ponujene karte in iskre gredo v zaklep (`arkana_escrow`); prejemnik sprejme,
+  zavrne ali pošlje protiponudbo (stara se zapre), pošiljatelj lahko prekliče. Ponudba poteče po 3 dneh. Sprejem
+  (`arkana_trade_accept`) atomarno preveri, da ima prejemnik zahtevano; sicer napaka, ponudba ostane. Opozorilo, če menjava
+  vzame karto iz tvojega decka.
+- **Tržnica:** oglas (karta + različica, cena ✦), karta zaklenjena, do 20 odprtih oglasov, potek po 7 dneh (leni zaključek
+  v funkcijah, brez pg_cron). Nakup zaklene oglas in denarnico: prodajalec dobi ceno minus **provizijo 5 %** (navzgor,
+  najmanj 1 ✦; izgine), kupec karto. Lastnega oglasa ne moreš kupiti; hkratni nakup uspe le enkrat.
+- **Meje cen** (✦): navadna 5–200, redka 10–600, super 30–2000, ultra 100–8000; *ultimativna* ×3, *duh* ×5.
+- Iskanje in filtri (ime, komplet, redkost, različica, element, vrsta, »samo manjkajoče«, cena/čas); pri vsaki karti
+  najnižja ponudba, povprečje 7 dni, število prodaj in graf povprečne cene 30 dni. V albumu »Na tržnici od X ✦« in »Prodaj«.
+- **Pošta** (zaprte in prejete ponudbe, prodani in potekli oglasi) z značko na gumbu Tržnica; ob vstopu v igro toast
+  (»Prodano: … za 450 ✦«, »Nova ponudba od …«). **Zgodovina:** kupljeno, prodano, provizija, menjave.
+- Omejitve: 30 dejanj na minuto, 50 nakupov na dan, 20 odprtih ponudb. Karte kampanje se ne menjajo. Iskre → kovanci ne obstaja.
+- Dosežki: Prva menjava, Prva prodaja, Trgovec (10 prodaj), Zbiratelj duhov (kupi ali zamenjaj karto *duh*); tedenska naloga
+  »Zamenjaj ali prodaj karto v Arkani«.
+- Preverjanje strežnika: `tools/arkana-market-check.sql` (MCP `execute_sql`, vedno povrnjeno; konča z `ARKANA_MARKET_OK …`).
+
+### Gospodarstvo (`node tests/arkana-econ-sim.js --market`)
+
+Skupine po 8 igralcev, 120 dni: kupijo manjkajočo karto, če je cena pod njihovimi iskrami, presežke redka+ prodajo po 2×
+vrednosti prahu. Ritem paketkov ostane (≈ 102 % brez tržnice), 100 % albuma prej (dan ≈ 48 namesto 60), provizija odtoči
+≈ 0,3 % dohodka isker — tržnica ne zlomi ritma paketkov.
+
 ## Ilustracije kot slike
 
 Karta lahko namesto proceduralnega SVG-ja pokaže sliko (npr. iz slikovnega modela). Slika je čez SVG v `.ak-art`
@@ -299,10 +330,11 @@ art/      art.js (proceduralne SVG ilustracije), prompts.js (prompti za slikovni
 cards/    packs.js (paketki, gospodarstvo, prah, začetni decki — en vir za SQL in sim)
 ui/       card.js (okvir, hrbet, redkosti/različice), board.js (dvoboj), deckbuilder.js, tutorial.js,
           packs.js (trgovina, obred, povzetek), album.js, tilt.js (nagib), campaign.js (zemljevid, uvod, skrinje, trgovec), online.js (dvoboj online),
-          sealed.js (paketni turnir)
+          sealed.js (paketni turnir), market.js (tržnica, menjava, pošta, zgodovina, okno »Prodaj«)
 engine/hidden.js   skrita informacija, commit-reveal, preverjanje dvoboja
 online/   duel-client.js (sinhronizacija tekme prek stanja sobe)
 sealed/   logic.js (bazen, pari, lestvica, nagrade)
+market/   logic.js (MARKET: provizija, meje cen, roki; ponudba, decki, cene, filtri, pošta)
 cloud.js  napredek online, koda decka · collection.js (stanje zbirke) · sound.js (Kenney + WebAudio) · sounds/ (OGG)
-game.js   meni, trening, kampanja, rezultati, decki, statistika, pravila, zbirka
+game.js   meni, trening, kampanja, rezultati, decki, statistika, pravila, zbirka, tržnica
 ```

@@ -35,7 +35,7 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   zbirka na strežniku z iskrami ✦, paketki z obredom odpiranja in javnimi verjetnostmi, holo redkosti, album in prah;
   kampanja »Dežela arkan« s 5 pokrajinami, 25 nasprotniki z osebnostjo in dialogi, šefi s pravili pokrajine in ekskluzivnimi kartami,
   zvezdicami in nagradami na strežniku; dvoboj 1v1 online s commit-reveal in zaklepom decka na strežniku, najboljši iz 3, Elo,
-  paketni turnir sealed solo in v sobi do 8; tržnica in 2v2 prideta v promptih 76–77) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
+  paketni turnir sealed solo in v sobi do 8; menjava med igralci z zaklepom in protiponudbo, tržnica s provizijo 5 %, grafom cen in pošto; 2v2 pride v promptu 77) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
   [`prompts/README.md`](prompts/README.md)).
 - Čisti HTML/CSS/JS z ES moduli. **Brez build koraka, brez npm odvisnosti.** Izjema: Godot igre (Minigolf 3D) imajo
   izvoz commitan v `games/<id>/engine/`; ponovno ga ustvari `tools/godot-export.ps1` (glej `godot/minigolf3d/README.md`).
@@ -160,9 +160,9 @@ games/patrulja/                           Letalska patrulja (sim, levels/, bosse
 games/minigolf3d/                         Minigolf 3D: HTML ovojnica (game.js, logic.js, bridge.js) + engine/ (commitan Godotov izvoz)
 godot/minigolf3d/                         Godot projekt Minigolfa 3D (scripts/, holes/, tests/, tools/ · README.md)
 games/kolo/                               Kamnito kolo (sim, patterns, track, sections/, daily, bosses/, bot, replay, ghost · README.md)
-games/arkana/                             Arkana (engine/ motor + besednjak učinkov + hidden.js, cards/, decks/, bot/, online/, sealed/, art/, ui/, cloud, sound · README.md)
+games/arkana/                             Arkana (engine/ motor + besednjak učinkov + hidden.js, cards/, decks/, bot/, online/, sealed/, market/, art/, ui/, cloud, sound · README.md)
 tests/arkana-sim.js                       simulacija ravnotežja deckov Arkane (node tests/arkana-sim.js --n 200; --campaign težavnost kampanje)
-tests/arkana-econ-sim.js                  gospodarstvo zbirke Arkane (node tests/arkana-econ-sim.js; --sealed paketni turnir)
+tests/arkana-econ-sim.js                  gospodarstvo zbirke Arkane (node tests/arkana-econ-sim.js; --sealed paketni turnir; --market tržnica)
 tools/arkana-sql.mjs, arkana-golden.mjs   karte/paketki Arkane → SQL, enakost žreba JS = SQL
 tools/art.mjs                             AI grafika iger: seznam, prompti, Codex, manifest, pregled
 supabase/schema.sql                       shema huba (idempotentna)

@@ -3313,3 +3313,63 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Soba s 5–8 igralci (izločanje, švicarski) v brskalniku — le testi parov in simulacija.
 - Ročno igranje celih dvobojev s klikanjem (v Supabase testih so se igre končale s predajo ali časom).
 - Elo osvežitev pri poražencu po popravku (ponovni klic `match_end`).
+
+# Arkana — menjava in tržnica, 5. del (prompt 76, 13. 12. 2026)
+
+## Načrt
+- [x] Konfiguracija `games/arkana/market/logic.js` (`MARKET`: provizija 5 %, meje cen po redkosti, množitelji različic, roki,
+      omejitve, sporočila) → `('market', …)` v bloku ARKANA_DATA (`node tools/arkana-sql.mjs --write`); čista logika (meje,
+      provizija, veljavnost ponudbe, vpliv na decke, povprečje 7 dni, graf, filtri, pošta)
+- [x] Strežnik (`supabase/games/arkana.sql`, razdelek MENJAVA IN TRŽNICA): `arkana_offers`, `arkana_listings`,
+      `arkana_escrow`, `arkana_trades`, `arkana_market_history`; RPC `arkana_trade_offer/accept/decline/cancel`,
+      `arkana_market_list/cancel/buy`, `arkana_market`, `arkana_trade_state`, `arkana_mail_seen`, `arkana_traders`;
+      zaklep kart in isker, leni potek (3 / 7 dni) v funkcijah, omejitve 30 dejanj/min in 50 nakupov/dan, RLS
+- [x] Migracije prek MCP (`arkana_market_tables`, `_helpers`, `_trade_rpc`, `_read_rpc`), advisors, scenariji
+      `tools/arkana-market-check.sql`
+- [x] UI `ui/market.js`: zavihki Tržnica (filtri, najnižja ponudba, Ø 7 dni, graf 30 dni, predogled z nakupom), Moji oglasi,
+      Menjava (izbira igralca, album nasprotnika, sestavljalnik, protiponudba, opozorilo za decke), Pošta, Zgodovina;
+      album: »Na tržnici od X ✦« in »Prodaj«; obvestila ob vstopu (toast + značka na gumbu Tržnica)
+- [x] Dosežki `prva-menjava`, `prva-prodaja`, `trgovec`, `zbiratelj-duhov`; tedenska naloga »Zamenjaj ali prodaj karto
+      v Arkani« (`arkana:trade`); simulacija `node tests/arkana-econ-sim.js --market`; testi `tests/arkana-trznica.js`
+
+## Odločitve
+- Meje cen (✦): navadna 5–200, redka 10–600, super 30–2000, ultra 100–8000; ultimativna ×3, duh ×5. Provizija 5 % navzgor,
+  najmanj 1 ✦ (izgine). Karte kampanje (nagrade šefov) se ne menjajo in ne prodajajo — le komplet Zora.
+- Ponudba ima vsaj eno karto (ne samo isker — sicer bi menjava postala skriti prenos valute), do 10 kart in 2000 ✦ na stran,
+  sporočilo le iz prednastavljenih. Protiponudba zapre staro ponudbo (vrne zaklep) in odpre novo.
+- Sprejem preveri, da ima prejemnik zahtevane karte/iskre; če ne, napaka in ponudba ostane odprta.
+- Obvestila le v igri (hub nima mehanizma na nadzorni plošči); toast največ 3, dedupe na napravo.
+
+## Dnevnik
+- **Hub je zavrnil nove klice** (»Neznan klic Arkane: market«) — seznam `ARKANA_RPC` v Supabase adapterju → dodani,
+  izvožen in testiran. Kode napak tržnice niso bile v `KNOWN` (drugi hkratni nakup je prišel kot `error`) → dodane, test.
+- **Klik na »Pošlji ponudbo« se je izgubil** po vnosu isker: `change` ob blur je na novo izrisal obrazec → iskre se berejo ob
+  `input`, osveži se le stanje (napake + gumb).
+- **Graf cen ni bil viden:** razred `.ak-spark` že obstaja (delec iskrice, `position: fixed`, izginjanje, skrit na telefonu)
+  → `ak-pspark`; ena točka je zdaj vidna (večja pika + osnovna črta). Predogled oglasa ima gumb »Kupi za X ✦«.
+- **Dosežek »Prva prodaja« se ni zapisal:** hkratna vpisa dveh dosežkov → `deadlock detected` v sprožilcu kovancev →
+  odklepi tržnice zaporedno.
+- SQL: alias `day` → `dy`; primerjava sestavljenih vrstic → `id in (select …)`.
+- Besedila brez spola (»Ponudba sprejeta: X«, »Ni odprtih poslanih ponudb«, »Objavi prvega«), sklanjanje »1 novo / 2 novi /
+  3 nove / 5 novih v Pošti«, značka »manjka« ne čez celo vrstico.
+
+## Preverjanja
+- SQL scenariji (`tools/arkana-market-check.sql`, MCP, vse povrnjeno): `ARKANA_MARKET_OK karte 150, iskre 2000 → 1992
+  (provizija 8)` — zaklep, vse goljufije (tuje/premalo kart, kampanja, meje cen, lastni oglas, brez isker, dvojni sprejem,
+  dvojni nakup, rate_limit, daily_limit), protiponudba, sprejem brez kart (ponudba ostane), vrnitve ob zavrnitvi/preklicu/poteku,
+  ohranitev vsote kart in isker (minus provizija). Kot `authenticated`: pisanje v tabele in klic `private.*` → `permission denied`,
+  tuje ponudbe in zaklepi nevidni.
+- Advisors: le obstoječe vrste opozoril (anonymous access, leaked password) in INFO o še neuporabljenih indeksih.
+- `node tests/run-node.mjs` 568/568, `tests.html`; `node tests/arkana-econ-sim.js --market`: paketki 102 % ritma brez
+  tržnice, 100 % albuma dan 48 (brez 60), odtok provizije 0,32 % dohodka.
+- Supabase, TestAna + TestBor (`?igralec=2`): ponudba (iskrica + 20 ✦ ↔ Zmaj; 430 → 410) → protiponudba (zahteva 60 ✦; stara
+  zaprta, 20 ✦ vrnjenih) → sprejem (370 ✦, dosežek, Bor +60); oglas Ledeni velikan 150 ✦ → nakup (Bor +142, provizija 8);
+  hkratni dvojni nakup (Promise.all) → en uspe, drugi `not_available`; potek oglasa (MCP `expires_at` v preteklost) → karta
+  vrnjena, »Oglas je potekel« ob vstopu; obvestila ob vstopu (Nova ponudba / Protiponudba / Prodano), značka Pošta;
+  Pošta in Zgodovina, tržnica z grafom in predogledom, sestavljalnik na 375×812 in namizju; album »Na tržnici od 180 ✦«.
+- `?offline=1`: Tržnica »Deluje samo s povezavo«, konzola brez napak.
+
+## Ni bilo preverjeno
+- Hkratni nakup dveh *različnih* kupcev (testna sta bila le dva igralca; preizkušen dvojni klic istega kupca in SQL scenarij).
+- Dosežka `trgovec` (10 prodaj) in `zbiratelj-duhov` v brskalniku — le logika in SQL števci.
+- Opozorilo o decku v brskalniku (logika `deckImpact` je testirana).

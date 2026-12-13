@@ -9,7 +9,10 @@ import { codedError } from './local.js';
 import { normalizeRoomCode, level as levelOf } from '../util.js';
 import { parseRef } from '../advent.js';
 
-const KNOWN = [
+export const KNOWN = [
+  // Arkana: menjava in tržnica (prompt 76)
+  'too_many_listings', 'too_many_offers', 'too_many_cards', 'target_missing', 'not_tradable', 'not_available', 'own_listing',
+  'unknown_listing', 'unknown_offer', 'empty_offer', 'bad_target', 'bad_iskre', 'bad_price', 'bad_msg', 'not_open', 'rate_limit',
   // Arkana: dvoboj in paketni turnir (pred krajšimi imeni, npr. already_locked pred locked)
   'already_locked', 'already_active', 'already_done', 'already_playing', 'not_in_room', 'not_in_pool', 'not_preset', 'not_sealed',
   'not_playing', 'not_won', 'no_opponent', 'no_match', 'no_ticket', 'no_run', 'weekly_limit', 'disputed', 'too_many_copies',
@@ -66,8 +69,9 @@ const MESSAGES = {
   not_craftable: 'Super in ultra redkih kart ni mogoče izdelati.',
   craft_max: 'Te karte imaš že dovolj izvodov.',
 };
-const ARKANA_RPC = ['state', 'starter', 'open_pack', 'reward', 'dismantle', 'craft', 'album', 'campaign_state', 'campaign_win', 'campaign_chest', 'campaign_buy',
-  'lock_deck', 'match_end', 'match_reveal', 'sealed_state', 'sealed_start', 'sealed_join', 'sealed_deck', 'sealed_result', 'sealed_finish'];
+export const ARKANA_RPC = ['state', 'starter', 'open_pack', 'reward', 'dismantle', 'craft', 'album', 'campaign_state', 'campaign_win', 'campaign_chest', 'campaign_buy',
+  'lock_deck', 'match_end', 'match_reveal', 'sealed_state', 'sealed_start', 'sealed_join', 'sealed_deck', 'sealed_result', 'sealed_finish',
+  'market', 'market_list', 'market_cancel', 'market_buy', 'trade_state', 'trade_offer', 'trade_accept', 'trade_decline', 'trade_cancel', 'mail_seen', 'traders'];
 
 /** Vrstica objavljene proge (profil avtorja splošči kot pri ghostih). */
 function levelRow(r) {

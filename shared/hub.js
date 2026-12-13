@@ -494,7 +494,10 @@ export const hub = {
   /**
    * RPC arkana_<fn>: 'state' · 'starter' {p_deck} · 'open_pack' {p_set, p_count} · 'reward' {p_kind, p_level} ·
    * 'dismantle' {p_items} · 'craft' {p_card} · 'album' {p_user} · kampanja: 'campaign_state' ·
-   * 'campaign_win' {p_node, p_stars, p_summary} · 'campaign_chest' {p_node} · 'campaign_buy' {p_node}. Iskre so zaprt sistem (brez kovancev).
+   * 'campaign_win' {p_node, p_stars, p_summary} · 'campaign_chest' {p_node} · 'campaign_buy' {p_node} · tržnica (prompt 76):
+   * 'market' · 'market_list' {p_card, p_finish, p_price} · 'market_cancel'/'market_buy' {p_listing} · 'trade_state' ·
+   * 'trade_offer' {p_to, p_give, p_give_iskre, p_want, p_want_iskre, p_msg, p_parent} · 'trade_accept'/'trade_decline'/'trade_cancel' {p_offer} ·
+   * 'mail_seen' · 'traders'. Iskre so zaprt sistem (brez kovancev).
    * @throws err.code locked · already_opened · already_bought · unknown_node · bad_stars · not_enough_iskre · not_enough_prah · too_fast · daily_limit ·
    *   not_owned · not_craftable · craft_max · already_started · online_only …
    */
