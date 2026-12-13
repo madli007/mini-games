@@ -87,6 +87,9 @@ Claude jih naroča, pregleda in vključi. Vzorec: Arkana (`games/arkana/art/`). 
   Skupna sredstva, ki niso igra, imajo enako mapo pod `games/hub/art/` (`node tools/art.mjs … hub`): naslovne slike iger
   na kartici nadzorne plošče (id = id igre iz `games.json`; nova igra → opis v `art.config.js`, sicer test pade); pregled v
   mreži: `games/hub/art/pregled.html`.
+  Več seznamov z različnim razmerjem v eni igri: podmapa `games/<id>/art/<podmapa>/` z lastnim `art.config.js`, ukaz z
+  `<igra>/<podmapa>` (npr. kampanja Arkane: `arkana/portreti` 1:1 in `arkana/pokrajine` 4:3, opisi v `art/kampanja.js`,
+  pregled `art/kampanja.html`).
 - Skupni slog je en sam niz v vsakem promptu (sicer slog med slikami leze narazen). Ročni opisi za like iz izročila
   (osnutki iz podatkov so le za začetek). Okraski samo, kjer res obstajajo; nič na nebu ali na živalih.
   **Ne generiraj** slik avtorsko zaščitenih likov ali blagovnih znamk (npr. Herodle: Marvel/DC).

@@ -6,6 +6,7 @@
 //    art/STATUS.md      stanje vseh slik in zadnji zagoni        art/runs.json    dnevnik zagonov Codexa
 //    art/PROMPTS.md     prompti za ročno risanje (ustvarjeno)
 //
+//  <igra> = id igre ali <igra>/<podmapa> za dodaten seznam slik (npr. arkana/portreti → games/arkana/art/portreti/).
 //  node tools/art.mjs status   <igra>                       stanje → STATUS.md
 //  node tools/art.mjs next     <igra> [N]                   kaj je na vrsti (najprej »popravi«, nato manjkajoče)
 //  node tools/art.mjs prompts  <igra> [--all | --ids a,b | --next N]
@@ -197,10 +198,14 @@ export async function cli(argv) {
   const usage = () => console.log('Uporaba: node tools/art.mjs status|next|prompts|manifest|review|run <igra> … (opis na vrhu tools/art.mjs)');
   if (!cmd || !game) return usage();
 
-  const artDir = new URL(`games/${game}/art/`, root);
+  // <igra> ali <igra>/<podmapa> (več seznamov slik v eni igri, npr. arkana/portreti → games/arkana/art/portreti/)
+  const [gameId, sub, extra] = game.split('/');
+  if (!/^[a-z0-9-]+$/.test(gameId) || (sub != null && !/^[a-z0-9-]+$/.test(sub)) || extra != null) return console.log(`Neveljavna igra: ${game} (oblika <igra> ali <igra>/<podmapa>)`);
+  const artRel = `games/${gameId}/art/${sub ? sub + '/' : ''}`;
+  const artDir = new URL(artRel, root);
   const cfg = { ...(await import(new URL('art.config.js', artDir).href)).default };
   cfg.game = game;
-  cfg.imgPath = `games/${game}/art/${cfg.imgDir || 'img/'}`;
+  cfg.imgPath = artRel + (cfg.imgDir || 'img/');
   const imgDir = new URL(cfg.imgDir || 'img/', artDir);
   const items = await cfg.items();
   const ids = new Set(items.map(it => it.id));

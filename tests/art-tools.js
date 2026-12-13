@@ -6,9 +6,15 @@ import { itemState, nextItems, codexPrompt, statusMarkdown, promptsMarkdown, man
 import arkanaArt from '../games/arkana/art/art.config.js';
 import hubArt, { GAMES as HUB_GAMES } from '../games/hub/art/art.config.js';
 import { HUB_ART } from '../games/hub/art/img/index.js';
+import portretiArt from '../games/arkana/art/portreti/art.config.js';
+import pokrajineArt from '../games/arkana/art/pokrajine/art.config.js';
+import { PORTRAIT_IMAGES } from '../games/arkana/art/portreti/img/index.js';
+import { REGION_IMAGES } from '../games/arkana/art/pokrajine/img/index.js';
+import { portraitId, PORTRAITS, LANDSCAPES } from '../games/arkana/art/kampanja.js';
+import { NODES, REGIONS } from '../games/arkana/campaign/data.js';
 
 /** Konfiguracije iger z AI grafiko (nova igra: dodaj sem). */
-const CONFIGS = { arkana: arkanaArt, hub: hubArt };
+const CONFIGS = { arkana: arkanaArt, hub: hubArt, 'arkana/portreti': portretiArt, 'arkana/pokrajine': pokrajineArt };
 
 const items = [
   { id: 'a', name: 'A', group: 'G1', prompt: 'pa' },
@@ -73,5 +79,17 @@ export function artToolsTests(test, { eq, ok }) {
     const her = hubArt.items().find(i => i.id === 'herodle').prompt;
     ok(/no character/i.test(her) && /nothing from Marvel or DC/.test(her), 'Herodle: le nevtralen motiv');
     return `${Object.keys(HUB_ART).length}/${ids.size} slik`;
+  });
+  test('art: kampanja Arkane — portret za vsak dvoboj in izziv, ozadje za vsako pokrajino, ročni opisi', () => {
+    const pIds = new Set(portretiArt.items().map(i => i.id)), rIds = new Set(pokrajineArt.items().map(i => i.id));
+    for (const n of NODES.filter(n => n.kind === 'duel' || n.kind === 'izziv')) ok(pIds.has(portraitId(n)), 'portret: ' + n.id);
+    eq(Object.keys(PORTRAITS).sort(), [...pIds].sort(), 'ročni opis za vsak portret (in nič odvečnega)');
+    eq(Object.keys(LANDSCAPES).sort(), REGIONS.map(r => r.id).sort(), 'ročni opis za vsako pokrajino');
+    eq([...rIds].sort(), REGIONS.map(r => r.id).sort());
+    ok(portretiArt.spec.aspect === '1:1' && pokrajineArt.spec.aspect === '4:3', 'razmerji');
+    for (const it of [...portretiArt.items(), ...pokrajineArt.items()]) ok(/gouache/.test(it.prompt) && /No text/.test(it.prompt) && !it.draft, 'slog in prepovedi: ' + it.id);
+    for (const [id, a] of Object.entries(PORTRAIT_IMAGES)) ok(pIds.has(id) && /^[0-9a-f]{8}$/.test(a.v), 'manifest portretov: ' + id);
+    for (const [id, a] of Object.entries(REGION_IMAGES)) ok(rIds.has(id) && /^[0-9a-f]{8}$/.test(a.v), 'manifest pokrajin: ' + id);
+    return `portreti ${Object.keys(PORTRAIT_IMAGES).length}/${pIds.size}, pokrajine ${Object.keys(REGION_IMAGES).length}/${rIds.size}`;
   });
 }

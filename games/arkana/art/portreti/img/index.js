@@ -1,0 +1,30 @@
+/* Portreti nasprotnikov kampanje (ustvari: node tools/art.mjs manifest arkana/portreti — ne urejaj ročno).
+   id → { f: datoteka v tej mapi, v: kratek hash vsebine za osvežitev predpomnilnika }.
+   Brez vnosa (ali ob napaki nalaganja) igra pokaže svojo rezervno grafiko. */
+export const PORTRAIT_IMAGES = {
+  'barje-1': { f: 'barje-1.webp', v: '032d0c1b' },
+  'barje-2': { f: 'barje-2.webp', v: 'd9f2d758' },
+  'barje-3': { f: 'barje-3.webp', v: '3a4cb211' },
+  'barje-4': { f: 'barje-4.webp', v: '14c5c365' },
+  'barje-sef': { f: 'barje-sef.webp', v: 'd56fb98e' },
+  'kras-1': { f: 'kras-1.webp', v: '4d47764b' },
+  'kras-2': { f: 'kras-2.webp', v: '8c8bc644' },
+  'kras-3': { f: 'kras-3.webp', v: 'c1bc765c' },
+  'kras-4': { f: 'kras-4.webp', v: 'abe84888' },
+  'kras-sef': { f: 'kras-sef.webp', v: 'bd5cf7d9' },
+  'morin-1': { f: 'morin-1.webp', v: 'ecabdaef' },
+  'morin-2': { f: 'morin-2.webp', v: '94f73fb4' },
+  'morin-3': { f: 'morin-3.webp', v: 'fb0e5b1a' },
+  'morin-4': { f: 'morin-4.webp', v: '6891a7e3' },
+  'morin-sef': { f: 'morin-sef.webp', v: '277248c9' },
+  'pohorje-1': { f: 'pohorje-1.webp', v: '0106cca6' },
+  'pohorje-2': { f: 'pohorje-2.webp', v: 'b9244ff0' },
+  'pohorje-3': { f: 'pohorje-3.webp', v: 'ca8747e4' },
+  'pohorje-4': { f: 'pohorje-4.webp', v: 'd16feb3e' },
+  'pohorje-sef': { f: 'pohorje-sef.webp', v: '24b44f17' },
+  'triglav-1': { f: 'triglav-1.webp', v: '092d1b12' },
+  'triglav-2': { f: 'triglav-2.webp', v: 'd1e548ef' },
+  'triglav-3': { f: 'triglav-3.webp', v: '8b1b5419' },
+  'triglav-4': { f: 'triglav-4.webp', v: '0e5e4c65' },
+  'triglav-sef': { f: 'triglav-sef.webp', v: 'f9f5e04b' },
+};

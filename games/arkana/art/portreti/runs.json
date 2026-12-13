@@ -1,0 +1,116 @@
+[
+  {
+    "t": "2026-12-13 14:01",
+    "asked": [
+      "pohorje-1",
+      "pohorje-2",
+      "pohorje-3",
+      "pohorje-4",
+      "pohorje-sef",
+      "barje-1",
+      "barje-2",
+      "barje-3"
+    ],
+    "done": [
+      "pohorje-1",
+      "pohorje-2",
+      "pohorje-3",
+      "pohorje-4",
+      "pohorje-sef",
+      "barje-1",
+      "barje-2",
+      "barje-3"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 7,
+    "usage": {
+      "h5": 71,
+      "week": 11,
+      "reset": "2026-12-13T14:31:25.000Z"
+    }
+  },
+  {
+    "t": "2026-12-13 14:09",
+    "asked": [
+      "pohorje-2",
+      "barje-4",
+      "barje-sef",
+      "kras-1",
+      "kras-2",
+      "kras-3",
+      "kras-4",
+      "kras-sef"
+    ],
+    "done": [
+      "pohorje-2",
+      "barje-4",
+      "barje-sef",
+      "kras-1",
+      "kras-2",
+      "kras-3",
+      "kras-4",
+      "kras-sef"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 8,
+    "usage": {
+      "h5": 75,
+      "week": 12,
+      "reset": "2026-12-13T14:31:25.000Z"
+    }
+  },
+  {
+    "t": "2026-12-13 14:17",
+    "asked": [
+      "kras-3",
+      "triglav-1",
+      "triglav-2",
+      "triglav-3",
+      "triglav-4",
+      "triglav-sef",
+      "morin-1",
+      "morin-2"
+    ],
+    "done": [
+      "kras-3",
+      "triglav-1",
+      "triglav-2",
+      "triglav-3",
+      "triglav-4",
+      "triglav-sef",
+      "morin-1",
+      "morin-2"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 8,
+    "usage": {
+      "h5": 80,
+      "week": 12,
+      "reset": "2026-12-13T14:31:25.000Z"
+    }
+  },
+  {
+    "t": "2026-12-13 14:21",
+    "asked": [
+      "morin-3",
+      "morin-4",
+      "morin-sef"
+    ],
+    "done": [
+      "morin-3",
+      "morin-4",
+      "morin-sef"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 3,
+    "usage": {
+      "h5": 82,
+      "week": 13,
+      "reset": "2026-12-13T14:31:25.000Z"
+    }
+  }
+]

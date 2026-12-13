@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1030">
+<meta name="robots" content="noindex">
+<title>Arkana · pregled slik kampanje</title>
+<link rel="stylesheet" href="../../../shared/ui.css">
+<link rel="stylesheet" href="../game.css">
+<style>
+  .kp { max-width: 1300px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+  .kp-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .kp-bar label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .kp-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .kp-it { display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+  .kp-it h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; justify-content: space-between; }
+  .kp-sq { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; display: block; }
+  .kp-wide { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; display: block; }
+  .kp-none { display: grid; place-items: center; border: 2px dashed rgba(255, 255, 255, .25); border-radius: 10px; opacity: .7; }
+  .kp-sizes { display: flex; gap: 10px; align-items: center; }
+  .kp-it details { font-size: 12px; opacity: .75; }
+  .kp-two { display: grid; gap: 16px; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); align-items: start; }
+  @media (max-width: 900px) { .kp-two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="mg ak">
+<main class="kp">
+  <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <h2 class="ak-h2" style="margin:0">Slike kampanje · pregled</h2>
+    <a class="mg-btn mg-btn--ghost mg-btn--small" href="../">← Arkana</a>
+  </div>
+  <div class="mg-card kp-bar">
+    <label><input type="checkbox" data-svg> Ilustracije: klasične (<code>body.ak-svgart</code>)</label>
+    <label><input type="checkbox" data-open checked> Zemljevid: vse odklenjeno</label>
+    <span class="mg-muted mg-small" data-info></span>
+  </div>
+  <div class="kp-two">
+    <div><h3 class="ak-h3">Zemljevid (kot v igri)</h3><div class="ak-map" data-map></div></div>
+    <div><h3 class="ak-h3">Pokrajine</h3><div class="kp-grid" data-regions></div></div>
+  </div>
+  <h3 class="ak-h3" style="margin-bottom:0">Portreti (velika slika · uvod · oblaček · vrstica)</h3>
+  <div class="kp-grid" data-list></div>
+</main>
+<script type="module">
+  import portreti from './portreti/art.config.js';
+  import pokrajine from './pokrajine/art.config.js';
+  import { PORTRAIT_IMAGES } from './portreti/img/index.js';
+  import { REGION_IMAGES } from './pokrajine/img/index.js';
+  import { itemState } from '../../../tools/art.mjs';
+  import { NODE, NODES, REGIONS } from '../campaign/data.js';
+  import { portraitHTML, portraitUrl, regionUrl, mapSVG, mapBgHTML, introModal, sayBubble } from '../ui/campaign.js';
+  import { ui } from '../../../shared/ui.js';
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const getJson = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const [revP, revR] = await Promise.all([getJson('portreti/review.json'), getJson('pokrajine/review.json')]);
+  const ST = { ok: '✅', pregled: '👀', popravi: '🔁', manjka: '⬜' };
+  const only = new URLSearchParams(location.search).get('ids')?.split(',');
+  const pItems = portreti.items().filter(it => !only || only.includes(it.id));
+  const rItems = pokrajine.items();
+  document.querySelector('[data-info]').textContent = `portreti ${Object.keys(PORTRAIT_IMAGES).length}/${portreti.items().length} · pokrajine ${Object.keys(REGION_IMAGES).length}/${rItems.length} · ?ids=a,b za izbor`;
+
+  const note = r => r?.note ? `<div class="mg-small">${esc(r.note)}</div>` : '';
+  document.querySelector('[data-list]').innerHTML = pItems.map(it => {
+    const node = NODE[it.id], src = portraitUrl(node), st = itemState(it.id, PORTRAIT_IMAGES, revP);
+    return `<div class="mg-card kp-it">
+      ${src ? `<img class="kp-sq" src="${esc(src)}" alt="${esc(it.name)}" loading="lazy">` : '<div class="kp-sq kp-none">⬜</div>'}
+      <div class="kp-sizes">${portraitHTML(node, node.boss ? 'is-boss' : '')}${portraitHTML(node, 'is-s')}${portraitHTML(node, 'is-xs')}</div>
+      <h3><span>${esc(it.name)} <code class="mg-muted">${esc(it.id)}</code></span><span title="${st}">${ST[st]}</span></h3>
+      <div class="mg-row" style="gap:6px"><button class="mg-btn mg-btn--ghost mg-btn--small" data-intro="${esc(it.id)}">Uvod</button><button class="mg-btn mg-btn--ghost mg-btn--small" data-bub="${esc(it.id)}">Oblaček</button></div>
+      <div class="mg-small mg-muted">${esc(it.group)} · ${esc(it.meta)} · »${esc(node.dialog.intro)}«</div>
+      ${note(revP[it.id])}
+      <details><summary>prompt</summary>${esc(it.prompt)}</details>
+    </div>`;
+  }).join('');
+  document.querySelector('[data-regions]').innerHTML = rItems.map(it => {
+    const src = regionUrl(it.id), st = itemState(it.id, REGION_IMAGES, revR);
+    return `<div class="mg-card kp-it">
+      ${src ? `<img class="kp-wide" src="${esc(src)}" alt="${esc(it.name)}" loading="lazy">` : '<div class="kp-wide kp-none">⬜</div>'}
+      <h3><span>${esc(it.name)} <code class="mg-muted">${esc(it.id)}</code></span><span title="${st}">${ST[st]}</span></h3>
+      ${note(revR[it.id])}
+      <details><summary>prompt</summary>${esc(it.prompt)}</details>
+    </div>`;
+  }).join('');
+
+  /* zemljevid kot v igri: »vse odklenjeno« = vsi dvoboji dobljeni z eno zvezdico (lažni napredek, samo za pregled) */
+  const allOpen = Object.fromEntries(NODES.map(n => [n.id, { wins: 1, stars: 1, day: null }]));
+  const drawMap = () => { document.querySelector('[data-map]').innerHTML = mapBgHTML() + mapSVG(document.querySelector('[data-open]').checked ? allOpen : {}, null); };
+  drawMap();
+  document.querySelector('[data-open]').onchange = drawMap;
+  /* uvod nasprotnika in oblaček kot v igri (brez deckov in strežnika) */
+  document.querySelector('[data-list]').addEventListener('click', e => {
+    const b = e.target.closest('[data-intro],[data-bub]');
+    if (!b) return;
+    const node = NODE[b.dataset.intro || b.dataset.bub];
+    if (b.dataset.intro) introModal({ ui, decks: () => [], owned: () => ({}) }, node);
+    else sayBubble(node, node.dialog.tribute);
+  });
+  document.querySelector('[data-svg]').onchange = e => document.body.classList.toggle('ak-svgart', e.target.checked);
+</script>
+</body>
+</html>

@@ -7,6 +7,9 @@ import { REGIONS, NODES, NODE, PERSONA_ICON, isDuel } from '../campaign/data.js'
 import * as L from '../campaign/logic.js';
 import { artInner } from '../art/art.js';
 import { CARD } from '../cards/index.js';
+import { PORTRAIT_IMAGES } from '../art/portreti/img/index.js';
+import { REGION_IMAGES } from '../art/pokrajine/img/index.js';
+import { portraitId } from '../art/kampanja.js';
 import { cardHTML, esc } from './card.js';
 import { col, applyState, errText } from '../collection.js';
 import * as SND from '../sound.js';
@@ -58,11 +61,23 @@ export function reqText(node, progress) {
   return '';
 }
 
-/* ------------------------------------------------------------ portret (isti generator kot karte) */
+/* ------------------------------------------------------------ slike kampanje (art/portreti, art/pokrajine; node tools/art.mjs … arkana/portreti)
+   Rezerva: brez slike, ob napaki nalaganja (onerror) ali v nastavitvi »Ilustracije: klasične« (body.ak-svgart) ostane SVG. */
+const PORTRAIT_BASE = new URL('../art/portreti/img/', import.meta.url).href;
+const REGION_BASE = new URL('../art/pokrajine/img/', import.meta.url).href;
+const SAFE = /^[a-z0-9-]+\.(webp|png|jpe?g)$/;
+const imgUrl = (base, im) => (im && SAFE.test(im.f || '') ? `${base}${im.f}?v=${encodeURIComponent(im.v || '')}` : '');
+/** URL portreta nasprotnika (ali ''). */
+export const portraitUrl = (node, images = PORTRAIT_IMAGES) => imgUrl(PORTRAIT_BASE, images[portraitId(node)]);
+/** URL ozadja pokrajine (ali ''). */
+export const regionUrl = (regionId, images = REGION_IMAGES) => imgUrl(REGION_BASE, images[regionId]);
+
+/* ------------------------------------------------------------ portret (rezerva: isti generator kot karte) */
 let pid = 0;
 const npcCard = node => ({ id: 'npc-' + node.id, type: 'bitje', rod: node.rod, element: node.element, art: node.art || {} });
 export function portraitHTML(node, cls = '') {
-  return `<div class="ak-portrait ak-bg-${esc(node.element)} ${cls}"><svg viewBox="30 0 140 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${artInner(npcCard(node), 'pp' + (++pid))}</svg></div>`;
+  const src = portraitUrl(node);
+  return `<div class="ak-portrait ak-bg-${esc(node.element)} ${cls}"><svg viewBox="30 0 140 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${artInner(npcCard(node), 'pp' + (++pid))}</svg>${src ? `<img class="ak-artimg" src="${esc(src)}" alt="" loading="lazy" decoding="async" draggable="false" onerror="this.remove()">` : ''}</div>`;
 }
 
 /* ------------------------------------------------------------ zemljevid */
@@ -117,7 +132,9 @@ function nodeSVG(node, P, today) {
   let inner;
   if (node.kind === 'duel') {
     const card = npcCard(node);
-    inner = `<clipPath id="mc-${node.id}"><circle r="${rr - 3}"/></clipPath><g clip-path="url(#mc-${node.id})"><svg x="${-rr}" y="${-rr}" width="${rr * 2}" height="${rr * 2}" viewBox="40 6 120 120" preserveAspectRatio="xMidYMid slice">${artInner(card, 'mp-' + node.id)}</svg></g>`;
+    const src = st === 'locked' ? '' : portraitUrl(node);
+    const img = src ? `<image class="ak-mimg" href="${esc(src)}" x="${3 - rr}" y="${3 - rr}" width="${(rr - 3) * 2}" height="${(rr - 3) * 2}" preserveAspectRatio="xMidYMid slice" decoding="async" onerror="this.remove()"/>` : '';
+    inner = `<clipPath id="mc-${node.id}"><circle r="${rr - 3}"/></clipPath><g clip-path="url(#mc-${node.id})"><svg x="${-rr}" y="${-rr}" width="${rr * 2}" height="${rr * 2}" viewBox="40 6 120 120" preserveAspectRatio="xMidYMid slice">${artInner(card, 'mp-' + node.id)}</svg>${img}</g>`;
   } else {
     const ic = node.kind === 'merchant' ? '🛒' : node.kind === 'izziv' ? '🎯' : st === 'done' ? '📭' : '🧰';
     inner = `<text y="7" text-anchor="middle" font-size="19">${ic}</text>`;
@@ -139,9 +156,11 @@ export function mapSVG(P, today) {
     const y0 = i * RH, [c1, c2] = THEME[R.theme];
     const open = L.regionOpen(R.id, P);
     const s = L.regionStars(P, R.id), m = L.regionMaxStars(R.id);
-    return `<g class="ak-mregion">
+    const img = !!regionUrl(R.id);
+    return `<g class="ak-mregion${img ? ' has-img' : ''}" data-r="${R.id}">
       <defs><linearGradient id="rg-${R.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
-      <rect x="0" y="${y0}" width="${W}" height="${RH}" fill="url(#rg-${R.id})"/>${decor(R, y0)}
+      <g class="ak-mband"><rect x="0" y="${y0}" width="${W}" height="${RH}" fill="url(#rg-${R.id})"/>${decor(R, y0)}</g>
+      <rect class="ak-mshade" x="0" y="${y0}" width="${W}" height="${RH}" fill="url(#rshade)"/>
       <text x="12" y="${y0 + 24}" class="ak-mtitle">${ROMAN[R.n]} · ${esc(R.name)}</text>
       <text x="${W - 12}" y="${y0 + 24}" text-anchor="end" class="ak-mtitle ak-mtitle--s">★ ${s}/${m}</text>
       ${open ? '' : `<rect x="0" y="${y0 + 32}" width="${W}" height="${RH - 32}" fill="#05040a" opacity=".45"/>`}
@@ -156,7 +175,15 @@ export function mapSVG(P, today) {
   const duels = NODES.filter(n => n.kind === 'duel');
   for (let i = 1; i < duels.length; i++) paths.push(seg(duels[i - 1], duels[i], L.won(P, duels[i - 1].id), false));
   for (const n of NODES) if (n.kind !== 'duel') { const f = reqFrom(n); if (f) paths.push(seg(f, n, L.isUnlocked(n, P), true)); }
-  return `<svg class="ak-mapsvg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Zemljevid Dežele arkan">${bands}<g>${paths.join('')}</g>${NODES.map(n => nodeSVG(n, P, today)).join('')}</svg>`;
+  const shade = '<defs><linearGradient id="rshade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05040a" stop-opacity=".55"/><stop offset=".22" stop-color="#05040a" stop-opacity=".22"/><stop offset="1" stop-color="#05040a" stop-opacity=".38"/></linearGradient></defs>';
+  return `<svg class="ak-mapsvg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Zemljevid Dežele arkan">${shade}${bands}<g>${paths.join('')}</g>${NODES.map(n => nodeSVG(n, P, today)).join('')}</svg>`;
+}
+
+/** Ozadja pokrajin pod zemljevidom (en pas na pokrajino; ob napaki pas spet pokaže SVG). */
+export function mapBgHTML() {
+  const n = REGIONS.length;
+  const imgs = REGIONS.map((R, i) => { const src = regionUrl(R.id); return src ? `<img class="ak-artimg" style="top:${(100 * i / n).toFixed(4)}%;height:${(100 / n).toFixed(4)}%" src="${esc(src)}" alt="" loading="lazy" decoding="async" draggable="false" data-r="${R.id}" onerror="var g=this.closest('.ak-map'),r=g&&g.querySelector('.ak-mregion[data-r='+this.dataset.r+']');if(r)r.classList.remove('has-img');this.remove()">` : ''; }).join('');
+  return imgs ? `<div class="ak-mbg" aria-hidden="true">${imgs}</div>` : '';
 }
 
 /** Naslednje odprto vozlišče glavne poti (za pomik zemljevida). */
@@ -178,7 +205,7 @@ export function campaignScreen(ctx) {
       <div class="mg-row" style="gap:6px;flex-wrap:wrap"><span class="ak-chip">★ ${total}/${max}</span><span class="ak-chip">✦ ${col.st.iskre | 0}</span><span class="ak-chip" title="Nagrajene ponovitve danes">⟳ ${rp.left ?? L.REPLAY_PER_DAY}/${rp.per_day ?? L.REPLAY_PER_DAY}</span></div>
     </div>
     <p class="mg-container mg-small mg-muted" style="margin:4px auto">Pet pokrajin, v vsaki štirje nasprotniki in šef. Zvezdice odklenejo izzive in skrinje. Tapni vozlišče na poti.</p>
-    <div class="ak-map" data-map>${mapSVG(P, camp.today)}</div>
+    <div class="ak-map" data-map>${mapBgHTML()}${mapSVG(P, camp.today)}</div>
   </section>`;
   root.querySelector('[data-back]').onclick = () => { SND.play('click'); ctx.onBack(); };
   const map = root.querySelector('[data-map]');
@@ -226,8 +253,9 @@ export function introModal(ctx, node) {
   const rows = decks.map(d => ({ d, probs: L.deckProblems(node, d.cards, { kind: d.kind, owned: own }) }));
   rows.sort((a, b) => (a.probs.length > 0) - (b.probs.length > 0));
   const restr = L.restrictTexts(node);
+  const bg = regionUrl(node.region);
   const html = `<div class="ak-intro">
-    <div class="ak-intro__top">${portraitHTML(node, node.boss ? 'is-boss' : '')}
+    <div class="ak-intro__top${bg ? ' has-bg' : ''}">${bg ? `<img class="ak-artimg ak-intro__bg" src="${esc(bg)}" alt="" loading="lazy" decoding="async" draggable="false" onerror="this.parentNode.classList.remove('has-bg');this.remove()">` : ''}${portraitHTML(node, node.boss ? 'is-boss' : '')}
       <div class="ak-intro__who">
         ${node.kind === 'izziv' ? `<small class="ak-ctag">🎯 Izziv · ${esc(node.challenge)}</small>` : node.boss ? '<small class="ak-ctag ak-ctag--boss">👑 Šef pokrajine</small>' : ''}
         <h3>${esc(node.name)}</h3>${node.title && node.kind !== 'izziv' ? `<p class="mg-small mg-muted" style="margin:0">${esc(node.title)}</p>` : ''}
