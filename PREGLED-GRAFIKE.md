@@ -11,7 +11,7 @@ Stanje: ✅ narejeno · ⬜ odprto (ob izvedbi točke dopiši commit). Ocena: **
 |---|:---:|---|---|---:|---|---|---|
 | 1 | ✅ | Ilustracije vseh kart (1. komplet) | Arkana | 97 | visoka | nič | Narejeno 13. 12. 2026 (`8f01592`): 13 paketov, ~53 % 5-urnega okna Codexa. 2. komplet: prompt 77. |
 | 2 | ✅ | Naslovne slike iger na nadzorni plošči | hub | 34 (19 live + 15 »kmalu«) | visoka | majhno | Narejeno 13. 12. 2026 (`4ed3fce`): `games/hub/art/`, pas 16:9 na vrhu kartice, emoji ostane kot rezerva; 5 paketov, ~15 % 5-urnega okna Codexa. |
-| 3 | ⬜ | Portreti nasprotnikov in ozadja pokrajin v kampanji | Arkana | ~30 + 5 | visoka | majhno | `portraitHTML` riše SVG iz karte; portreti z obrazom in pokrajine dajo kampanji zgodbo. |
+| 3 | ✅ | Portreti nasprotnikov in ozadja pokrajin v kampanji | Arkana | 25 + 5 | visoka | majhno | Narejeno 13. 12. 2026 (`f5179d8`): `games/arkana/art/portreti/` (1:1) in `pokrajine/` (4:3), opisi v `art/kampanja.js`, pregled `art/kampanja.html`; portret v uvodu, oblačku in na zemljevidu, ozadje pod pasom zemljevida in v glavi uvoda, SVG ostane kot rezerva; 4 paketi, ~16 % 5-urnega okna Codexa. |
 | 4 | ⬜ | Simboli in ozadje avtomata | Kazino | ~10–12 na avtomat | srednja–visoka | srednje | Simboli so SVG (`render/themes.js`); naslikani simboli so pri avtomatih največ, kar se vidi. Potrebujejo prozorno ozadje ali enotno ploščico. |
 | 5 | ⬜ | Panorame ozadja skakalnic | Smučarski skoki | ~20 | srednja–visoka | srednje | Gore v ozadju so proceduralne (`render/world.js`); prepoznavna panorama (Planica, Kulm …) kot oddaljena ploskev. Široko razmerje (~3:1). |
 | 6 | ⬜ | Ikone powerupov, kart in vremena | Potapljanje ladjic | ~14 | srednja | majhno | Zdaj emoji (📡 🚀 🛡️ 🌫️ …); naslikane ikone v enotnem slogu. |
