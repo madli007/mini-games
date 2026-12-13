@@ -35,6 +35,12 @@
 .kz-board { position: relative; padding: 10px; border-radius: 20px; border: 3px solid #c98a12;
   background: radial-gradient(120% 80% at 50% 0, #6b3fa0, #2a1650 60%, #170b33); box-shadow: inset 0 0 30px rgba(0, 0, 0, .6), 0 8px 30px rgba(0, 0, 0, .4); transition: background .4s; }
 .kz-board.is-free { border-color: #ffd23f; background: radial-gradient(120% 80% at 50% 0, #d96a1f, #8a1f4e 55%, #32093a); }
+/* AI ozadja (render/art.js): slika pod prosojnimi koluti; brez nje ostane preliv zgoraj */
+.kz-board.has-bg-osnovna { background: linear-gradient(rgba(23, 11, 51, .25), rgba(23, 11, 51, .6)), var(--kz-bg-osnovna) center / cover, #170b33; }
+.kz-board.is-free.has-bg-brezplacni { background: linear-gradient(rgba(50, 9, 58, .2), rgba(50, 9, 58, .55)), var(--kz-bg-brezplacni) center / cover, #32093a; }
+.kz-board[class*=has-bg-] .kz-grid { background: rgba(18, 8, 41, .35); }
+.kz-board[class*=has-bg-] .kz-reel { background: linear-gradient(rgba(27, 14, 60, .78), rgba(44, 26, 92, .62) 50%, rgba(27, 14, 60, .78)); }
+.kz-board.has-bg-bonus .kz-bonus { background: linear-gradient(rgba(16, 4, 34, .45), rgba(16, 4, 34, .7)), var(--kz-bg-bonus) center / cover, #173a6b; }
 .kz-free { min-height: 34px; display: flex; gap: 6px 14px; justify-content: center; align-items: center; flex-wrap: wrap; font-weight: 700; color: #ffe9a0; font-size: 15px; }
 .kz-free b { color: #fff; font-size: 20px; }
 .kz-free .m { background: #7a1030; border: 2px solid #ffd23f; border-radius: 99px; padding: 0 12px; }
@@ -50,6 +56,8 @@
 .kz-cell svg { width: 100%; height: 100%; min-height: 0; overflow: visible; }
 .kz-over { position: absolute; inset: 0; pointer-events: none; }
 .kz-tall { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kz-tall--art { background: #2b1a66 center / cover no-repeat; border-radius: 14px; }
+.kz-tall--art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .kz-over.jump .kz-tall { animation: kz-jump .6s cubic-bezier(.2, .9, .3, 1.2) both; }
 .kz-over.sticky { box-shadow: inset 0 0 0 3px #ffd23f; animation: kz-pulse 1.4s ease-in-out infinite; }
 @keyframes kz-jump { 0% { transform: translateY(100%) scaleY(.4); } 55% { transform: translateY(-8%) scaleY(1.06); } 100% { transform: none; } }
@@ -116,6 +124,8 @@
 .kz-free .jp b { font-variant-numeric: tabular-nums; }
 
 /* pravila */
+.kz-artset { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.kz-artset [aria-pressed=true] { border-color: var(--mg-green); color: var(--mg-green); }
 .kz-pay { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .kz-pay div { display: flex; gap: 8px; align-items: center; background: var(--mg-panel-2); border-radius: 10px; padding: 6px 8px; font-size: 14px; line-height: 1.25; }
 .kz-pay svg { width: 46px; height: 46px; flex: none; }

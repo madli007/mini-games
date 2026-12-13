@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Kazino · pregled slik avtomata</title>
+<link rel="stylesheet" href="../../../shared/ui.css">
+<link rel="stylesheet" href="../game.css">
+<style>
+  .pg { max-width: 1100px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+  .pg-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .pg-it { display: flex; flex-direction: column; gap: 6px; padding: 10px; text-align: center; font-size: 13px; }
+  .pg-it .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: linear-gradient(#1b0e3c, #2c1a5c 50%, #1b0e3c); border-radius: 10px; padding: 6px; }
+  .pg-it svg { width: 100%; aspect-ratio: 1; }
+  .pg-bg { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .pg-bg img, .pg-bg .none { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; display: grid; place-items: center; border: 2px dashed rgba(255, 255, 255, .2); }
+  .pg-tall { display: flex; gap: 12px; align-items: flex-end; }
+  .pg-tall img { height: 360px; border-radius: 10px; }
+</style>
+</head>
+<body class="mg">
+<main class="pg kz">
+  <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <h2 style="margin:0">Zlatorogov zaklad · pregled slik</h2>
+    <span class="mg-row" style="gap:6px">
+      <button class="mg-btn mg-btn--small" data-art="1">Slike</button>
+      <button class="mg-btn mg-btn--small" data-art="0">Klasična</button>
+      <button class="mg-btn mg-btn--small" data-free>Brezplačni</button>
+      <button class="mg-btn mg-btn--small" data-bonus>Bonus</button>
+    </span>
+  </div>
+  <p class="mg-muted mg-small" data-info style="margin:0"></p>
+  <div class="kz-board" id="board" style="max-width:760px;width:100%;margin:0 auto">
+    <div class="kz-free">Pregled · zlatorog na 3. kolutu je razširjen</div>
+    <div id="reels"></div>
+    <div class="kz-win">Dobitek <b>1.250</b></div>
+  </div>
+  <h3 style="margin:0">Simboli (slika · rezerva)</h3>
+  <div class="pg-grid" data-sym></div>
+  <h3 style="margin:0">Razširjeni wild in ozadja</h3>
+  <div class="pg-tall" data-tall></div>
+  <div class="pg-bg" data-bg></div>
+</main>
+<script type="module">
+  import { CONFIG, META } from '../machines/zlatorog.js';
+  import { Reels } from '../render/reels.js';
+  import { THEMES } from '../render/themes.js';
+  import { applyBackgrounds, setArtOn, artOn } from '../render/art.js';
+  import { playBonus } from '../render/bonus.js';
+  import { SYMBOL_IMAGES } from './simboli/img/index.js';
+  import { TALL_IMAGES } from './visoki/img/index.js';
+  import { BACKGROUND_IMAGES } from './ozadja/img/index.js';
+  import simboli from './simboli/art.config.js';
+  import ozadja from './ozadja/art.config.js';
+
+  const $ = s => document.querySelector(s);
+  const theme = THEMES[META.theme];
+  const reels = new Reels($('#reels'), CONFIG, META.theme);
+  const grid = [[0, 5, 9], [6, 1, 2], [7, 7, 7], [3, 8, 4], [9, 0, 6]];
+  reels.show(grid);
+  reels.expand(2);
+  applyBackgrounds($('#board'), theme);
+  const press = () => document.querySelectorAll('[data-art]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.art === '1') === artOn())));
+  press();
+  document.querySelectorAll('[data-art]').forEach(b => b.onclick = () => { setArtOn(b.dataset.art === '1'); press(); reels.applyArt(); applyBackgrounds($('#board'), theme); });
+  $('[data-free]').onclick = () => $('#board').classList.toggle('is-free');
+  $('[data-bonus]').onclick = () => {
+    const ov = $('#board .kz-bonus');
+    if (ov) { ov.remove(); return; }
+    playBonus($('#board'), { stones: 12, left: 2, won: 15, picks: [{ i: 3, units: 15 }] }, { bet: 10, reveal: async () => null, sound: { play() {} } });
+  };
+
+  const n = o => Object.keys(o).length;
+  $('[data-info]').textContent = `simboli ${n(SYMBOL_IMAGES)}/${simboli.items().length} · wild ${n(TALL_IMAGES)}/1 · ozadja ${n(BACKGROUND_IMAGES)}/${ozadja.items().length} · node tools/art.mjs status kazino/simboli`;
+  const url = (dir, e) => `${dir}/img/${e.f}?v=${e.v}`;
+  $('[data-sym]').innerHTML = simboli.items().map((it, i) => `<div class="mg-card pg-it"><div class="pair">
+      ${SYMBOL_IMAGES[it.id] ? `<svg viewBox="0 0 100 100"><image href="${url('simboli', SYMBOL_IMAGES[it.id])}" width="100" height="100"/>${theme.artOver[it.id] || ''}</svg>` : '<span class="mg-muted">—</span>'}
+      <svg viewBox="0 0 100 100"><use href="#kzs-fb-${i}"/></svg></div><b>${it.name}</b></div>`).join('')
+    + `<svg style="position:absolute;width:0;height:0"><defs>${theme.symbols.map((s, i) => `<symbol id="kzs-fb-${i}" viewBox="0 0 100 100">${s}</symbol>`).join('')}</defs></svg>`;
+  $('[data-tall]').innerHTML = TALL_IMAGES.zlatorog ? `<img src="${url('visoki', TALL_IMAGES.zlatorog)}" alt="Zlatorog">` : '<span class="mg-muted">Razširjeni wild: ni slike (SVG rezerva).</span>';
+  $('[data-bg]').innerHTML = ozadja.items().map(it => `<div>${BACKGROUND_IMAGES[it.id] ? `<img src="${url('ozadja', BACKGROUND_IMAGES[it.id])}" alt="">` : '<div class="none mg-muted">ni slike</div>'}<b>${it.name}</b></div>`).join('');
+</script>
+</body>
+</html>

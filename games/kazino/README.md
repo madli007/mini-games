@@ -18,6 +18,7 @@ Avtomati za **žetone 🎰** (ločena valuta, brez pravega denarja). Izid vedno 
 | `machines/<id>.js`, `machines/index.js` | konfiguracije avtomatov (en vir resnice) |
 | `render/reels.js`, `render/themes.js` | izris kolutov (poljubna velikost mreže), grafika simbolov |
 | `render/bonus.js` | zaslon bonusa z izbiro |
+| `render/art.js`, `art/` | AI slike (simboli, wild čez kolut, ozadja) čez SVG rezervo; opisi `art/opisi.js`, pregled `art/pregled.html` |
 | `sound.js`, `sounds/` | Kenney (CC0) + sinteza WebAudio |
 | `game.js`, `game.css`, `index.html` | predsoba, kontrole, zasloni |
 | `../../supabase/games/kazino.sql` | tabele, motor v plpgsql, RPC `kazino_state`, `kazino_spin`, `kazino_bonus_reveal`, `kazino_jackpot`, `kazino_leaderboard` |
@@ -80,6 +81,14 @@ Avtomati za **žetone 🎰** (ločena valuta, brez pravega denarja). Izid vedno 
 
 Drugo seme, 20 mio.: 95,9 %. Test teče s 3 mio. vrtljaji (94,9 %, standardni odmik 0,8 o. t.). Varianca je visoka, zato za uglaševanje
 vedno uporabi vsaj 20 mio. vrtljajev.
+
+## Grafika
+
+Simboli in ozadja so slike iz Codexa (`node tools/art.mjs … kazino/simboli|kazino/visoki|kazino/ozadja`, potek v `CLAUDE.md` → »Grafika z AI«).
+SVG v `render/themes.js` in CSS prelivi ostanejo **rezerva**: slika se pokaže šele, ko se naloži. Simboli imajo prozorno ozadje
+(`spec.alpha`, `tools/art.mjs` opozori, če alfe ni). Napisa WILD in BONUS ter okvir razširjenega wilda nariše igra čez sliko.
+Igralec v »Pravilih« izbere **Slike / Klasična** (lokalno, `kazino:art`). Pregled brez prijave: `art/pregled.html`.
+Nov avtomat: svoje podmape v `art/`, `art: '<id>'` v temi in vnos v `SETS` v `render/art.js`.
 
 ## Trgovina za žetone
 

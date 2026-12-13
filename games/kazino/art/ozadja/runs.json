@@ -1,0 +1,23 @@
+[
+  {
+    "t": "2026-12-13 21:27",
+    "asked": [
+      "osnovna",
+      "brezplacni",
+      "bonus"
+    ],
+    "done": [
+      "osnovna",
+      "brezplacni",
+      "bonus"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 4,
+    "usage": {
+      "h5": 9,
+      "week": 15,
+      "reset": "2026-12-14T02:03:09.000Z"
+    }
+  }
+]

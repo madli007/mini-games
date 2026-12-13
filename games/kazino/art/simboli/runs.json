@@ -1,0 +1,52 @@
+[
+  {
+    "t": "2026-12-13 21:12",
+    "asked": [
+      "planika",
+      "zlatnik",
+      "zlatorog",
+      "skrinja"
+    ],
+    "done": [
+      "planika",
+      "zlatnik",
+      "zlatorog",
+      "skrinja"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 9,
+    "usage": {
+      "h5": 3,
+      "week": 14,
+      "reset": "2026-12-14T02:03:09.000Z"
+    }
+  },
+  {
+    "t": "2026-12-13 21:21",
+    "asked": [
+      "srce",
+      "potica",
+      "klobasa",
+      "kozolec",
+      "triglav",
+      "rog"
+    ],
+    "done": [
+      "srce",
+      "potica",
+      "klobasa",
+      "kozolec",
+      "triglav",
+      "rog"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 9,
+    "usage": {
+      "h5": 6,
+      "week": 14,
+      "reset": "2026-12-14T02:03:09.000Z"
+    }
+  }
+]

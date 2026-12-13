@@ -42,6 +42,18 @@ export function imageSize(b) {
   return null;
 }
 
+/** Ali ima slika alfa kanal (WebP VP8X z zastavico ali VP8L, PNG z alfo ali tRNS). b: Buffer. */
+export function imageHasAlpha(b) {
+  if (b.length > 30 && b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
+    const k = b.toString('ascii', 12, 16);
+    if (k === 'VP8X') return (b[20] & 0x10) !== 0;
+    if (k === 'VP8L') return ((b.readUInt32LE(21) >>> 28) & 1) === 1;
+    return false;
+  }
+  if (b.length > 26 && b.readUInt32BE(0) === 0x89504e47) return b[25] === 4 || b[25] === 6 || b.indexOf('tRNS') >= 0;
+  return false;
+}
+
 /**
  * Manifest iz datotek: { images: { id: { f, v } }, warn }.
  * files: [{ name, buf, hash }] · ids: Set dovoljenih id-jev · spec: { w, h, maxKB }.
@@ -59,6 +71,7 @@ export function buildManifest(files, ids, spec) {
     if (Math.abs(sz.w / sz.h - ratio) > 0.03) warn.push(`${name}: razmerje ${sz.w}×${sz.h} ni ${spec.aspect} (slika se bo obrezala)`);
     if (sz.w < spec.w * 0.75) warn.push(`${name}: le ${sz.w} px široka (priporočeno ${spec.w})`);
     if (buf.length > spec.maxKB * 1024) warn.push(`${name}: ${Math.round(buf.length / 1024)} KB (več kot ${spec.maxKB} KB)`);
+    if (spec.alpha && !imageHasAlpha(buf)) warn.push(`${name}: nima prozornega ozadja (alfa kanala)`);
     images[m[1]] = { f: name, v: hash };
   }
   return { images, warn };
@@ -102,6 +115,7 @@ export function codexPrompt(cfg, items, review = {}) {
     `Delaš v repozitoriju mini-games. Naloga: ustvari ${items.length} ${slik(items.length, 'sliko', 'sliki', 'slike', 'slik')} za ${cfg.title} z orodjem za slike (ImageGen).`,
     '',
     `Zahteve za vsako sliko: ${s.aspect} (${s.orientation || 'ležeče'}), končna velikost ${s.w} x ${s.h} px, ${s.format.toUpperCase()} s kakovostjo okoli 80, največ ${s.maxKB} KB.`,
+    ...(s.alpha ? ['Ozadje mora biti PROZORNO: pri risanju zahtevaj prozorno ozadje (transparent background), pri pretvorbi v ' + s.format.toUpperCase() + ' ohrani alfa kanal (brez barvnega ozadja, ploščice ali sence). Po pretvorbi preveri, da so koti slike res prozorni.'] : []),
     'Uporabi prompt točno takšen, kot je spodaj. Po risanju preveri sliko: če ima besedilo, okvir, podpis, nezaželene okraske ali je glavni motiv odrezan na robu, jo ustvari še enkrat (največ 2 dodatna poskusa).',
     `Vsako sliko takoj po pretvorbi shrani v ${cfg.imgPath}<id>.${s.format} (obstoječo prepiši), da ostane narejeno, tudi če se delo prekine.`,
     '',
@@ -171,7 +185,7 @@ export function promptsMarkdown(cfg, items, how) {
     `# ${cfg.title} — prompti`, '',
     `Ustvari: \`node tools/art.mjs prompts ${cfg.game} ${how}\` (ne urejaj ročno; opise popravi v \`${cfg.sourceHint || 'art.config.js'}\`).`, '',
     '## Zahteve za sliko', '',
-    `- ${s.aspect} (${s.orientation || 'ležeče'}), **${s.w} × ${s.h} px**, ${s.format.toUpperCase()} ~80, največ **${s.maxKB} KB**.`,
+    `- ${s.aspect} (${s.orientation || 'ležeče'}), **${s.w} × ${s.h} px**, ${s.format.toUpperCase()} ~80, največ **${s.maxKB} KB**${s.alpha ? ', **prozorno ozadje** (alfa)' : ''}.`,
     `- Ime: \`${cfg.imgPath}<id>.${s.format}\`. Potem \`node tools/art.mjs manifest ${cfg.game}\`.`,
     ...(cfg.rules || []).map(r => '- ' + r), '',
   ];

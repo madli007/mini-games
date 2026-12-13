@@ -4,6 +4,7 @@
    Zaporedje teče na setTimeout, animacije so le okras (skrit zavihek ne obvisi).
    ===================================================================== */
 import { THEMES, DEFS } from './themes.js';
+import { applySymbols, tallArt } from './art.js';
 
 const FILL = 12;          // simbolov v vrteči zanki
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -29,8 +30,18 @@ export class Reels {
     this.el = root.querySelector('.kz-grid');
     this.reels = [...root.querySelectorAll('.kz-reel')];
     this.svg = root.querySelector('.kz-lines');
+    this.defs = root.querySelector('.kz-defs defs');
+    this.tallUrl = null;
     this.grid = this.randomGrid();
     this.reels.forEach((_, c) => this._rest(c, this.grid[c]));
+    this.applyArt();
+  }
+
+  /** AI slike simbolov in razširjenega wilda (ali nazaj na SVG, če so izklopljene). */
+  async applyArt() {
+    applySymbols(this.defs, this.theme, this.cfg.symbols);
+    this.tallUrl = await tallArt(this.theme, this.cfg.symbols[this.cfg.wild]);
+    for (const r of this.reels) { const over = r.lastElementChild; if (over.querySelector('.kz-tall')) over.innerHTML = this._tall(); }
   }
 
   static icon(i) { return `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#kzs-${i}"/></svg>`; }
@@ -68,7 +79,10 @@ export class Reels {
         : rows.map(r => `<div class="kz-cell" style="position:absolute;top:calc(${r} * 100% / ${R});height:calc(100% / ${R});left:0;right:0">${Reels.icon(this.cfg.wild)}</div>`).join('');
     });
   }
-  _tall() { return '<svg class="kz-tall" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true"><use href="#kzs-tall"/></svg>'; }
+  _tall() {
+    if (this.tallUrl) return `<div class="kz-tall kz-tall--art" style="background-image:url('${this.tallUrl}')"><svg viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true">${this.theme.artTall || ''}</svg></div>`;
+    return '<svg class="kz-tall" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true"><use href="#kzs-tall"/></svg>';
+  }
 
   /** Začni vrteti vse kolute (dokler ne pride izid). */
   start() {

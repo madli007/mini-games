@@ -3373,3 +3373,22 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Hkratni nakup dveh *različnih* kupcev (testna sta bila le dva igralca; preizkušen dvojni klic istega kupca in SQL scenarij).
 - Dosežka `trgovec` (10 prodaj) in `zbiratelj-duhov` v brskalniku — le logika in SQL števci.
 - Opozorilo o decku v brskalniku (logika `deckImpact` je testirana).
+
+# Kazino — AI simboli in ozadja avtomata (PREGLED-GRAFIKE točka 4, 13. 12. 2026)
+
+## Narejeno
+- 14 slik iz Codexa (~9 % 5-urnega okna, 2 zagona + preizkus): 10 simbolov 384 × 384 s prozornim ozadjem (`art/simboli/`),
+  Zlatorog čez cel kolut 512 × 1536 (`art/visoki/`), ozadja 1200 × 800: osnovna igra, brezplačni vrtljaji, bonus (`art/ozadja/`).
+  Opisi in skupni slog v `games/kazino/art/opisi.js`; vse slike pregledane (`review.json` ok).
+- `render/art.js`: slika zamenja vsebino `<symbol>` šele, ko se naloži (vse celice in tabela izplačil se posodobijo same), napisa
+  WILD/BONUS in okvir wilda nariše igra; ozadja kot `--kz-bg-*` + `has-bg-*`, koluti postanejo prosojni. SVG in prelivi ostanejo rezerva.
+- Stikalo »Grafika: Slike / Klasična« v Pravilih (lokalno `kazino:art`), slika tudi na kartici avtomata v predsobi.
+- `tools/art.mjs`: `spec.alpha` (navodilo Codexu za prozorno ozadje, opozorilo v manifestu, `imageHasAlpha`) + testi.
+- Pregled brez prijave: `games/kazino/art/pregled.html` (pravi `Reels`, stikala, brezplačni, bonus).
+
+## Preverjanja
+- `node tests/run-node.mjs` zelen; pregled na namizju in telefonu (375 × 812): slike, preklop na SVG in nazaj, ozadje
+  brezplačnih in bonusa; `games/kazino/?offline=1` brez napak v konzoli.
+
+## Ni bilo preverjeno
+- Pravi avtomat s prijavo (Kazino je samo online) — isti `Reels` in CSS kot v pregledu; kartica v predsobi ni videna.

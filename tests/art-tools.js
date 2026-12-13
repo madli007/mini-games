@@ -2,7 +2,7 @@
    Testi skupnega orodja za AI grafiko (tools/art.mjs — čisti del brez node: uvozov) in konfiguracij iger.
    Registrira jih tests/tests.js.
    ===================================================================== */
-import { itemState, nextItems, codexPrompt, statusMarkdown, promptsMarkdown, manifestJs, LIMIT_RE, EXT, parseUsage, usageText } from '../tools/art.mjs';
+import { imageHasAlpha, itemState, nextItems, codexPrompt, statusMarkdown, promptsMarkdown, manifestJs, LIMIT_RE, EXT, parseUsage, usageText } from '../tools/art.mjs';
 import arkanaArt from '../games/arkana/art/art.config.js';
 import hubArt, { GAMES as HUB_GAMES } from '../games/hub/art/art.config.js';
 import { HUB_ART } from '../games/hub/art/img/index.js';
@@ -12,9 +12,14 @@ import { PORTRAIT_IMAGES } from '../games/arkana/art/portreti/img/index.js';
 import { REGION_IMAGES } from '../games/arkana/art/pokrajine/img/index.js';
 import { portraitId, PORTRAITS, LANDSCAPES } from '../games/arkana/art/kampanja.js';
 import { NODES, REGIONS } from '../games/arkana/campaign/data.js';
+import kzSimboli from '../games/kazino/art/simboli/art.config.js';
+import kzVisoki from '../games/kazino/art/visoki/art.config.js';
+import kzOzadja from '../games/kazino/art/ozadja/art.config.js';
+import { CONFIG as ZLATOROG } from '../games/kazino/machines/zlatorog.js';
 
 /** Konfiguracije iger z AI grafiko (nova igra: dodaj sem). */
-const CONFIGS = { arkana: arkanaArt, hub: hubArt, 'arkana/portreti': portretiArt, 'arkana/pokrajine': pokrajineArt };
+const CONFIGS = { arkana: arkanaArt, hub: hubArt, 'arkana/portreti': portretiArt, 'arkana/pokrajine': pokrajineArt,
+  'kazino/simboli': kzSimboli, 'kazino/visoki': kzVisoki, 'kazino/ozadja': kzOzadja };
 
 const items = [
   { id: 'a', name: 'A', group: 'G1', prompt: 'pa' },
@@ -25,6 +30,23 @@ const items = [
 const cfg = { game: 'test', title: 'Test', imgPath: 'games/test/art/img/', spec: { w: 768, h: 576, aspect: '4:3', maxKB: 150, format: 'webp' } };
 
 export function artToolsTests(test, { eq, ok }) {
+  test('art: kazino — simbol za vsak simbol avtomata, wild čez kolut, alfa v navodilu', () => {
+    eq(kzSimboli.items().map(i => i.id).join(), ZLATOROG.symbols.join());
+    ok(kzVisoki.items().some(i => i.id === ZLATOROG.symbols[ZLATOROG.wild]), 'visoki wild');
+    ok(kzSimboli.spec.alpha && codexPrompt({ ...kzSimboli, imgPath: 'x/' }, kzSimboli.items().slice(0, 1)).includes('PROZORNO'), 'alfa v navodilu');
+    ok(!codexPrompt({ ...kzOzadja, imgPath: 'x/' }, kzOzadja.items().slice(0, 1)).includes('PROZORNO'), 'ozadja brez alfe');
+  });
+  test('art: imageHasAlpha — WebP VP8X/VP8L/VP8 in PNG', () => {
+    if (typeof Buffer === 'undefined') return 'preskočeno (brez Buffer)';
+    const webp = (kind, body) => Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WEBP' + kind), Buffer.alloc(4), body]);
+    const x = flag => { const b = Buffer.alloc(16); b[0] = flag; return webp('VP8X', b); };
+    ok(imageHasAlpha(x(0x10)) && !imageHasAlpha(x(0)), 'VP8X');
+    const l = a => { const b = Buffer.alloc(16); b[0] = 0x2f; b.writeUInt32LE(a ? 1 << 28 : 0, 1); return webp('VP8L', b); };
+    ok(imageHasAlpha(l(true)) && !imageHasAlpha(l(false)), 'VP8L');
+    ok(!imageHasAlpha(webp('VP8 ', Buffer.alloc(16))), 'VP8');
+    const png = t => { const b = Buffer.alloc(40); b.writeUInt32BE(0x89504e47, 0); b[25] = t; return b; };
+    ok(imageHasAlpha(png(6)) && !imageHasAlpha(png(2)), 'PNG');
+  });
   test('art: stanje slike — manjka, za pregled, ok, popravi, sprememba po pregledu', () => {
     const images = { a: { v: '11111111' }, b: { v: '22222222' }, c: { v: '33333333' } };
     const review = { a: { s: 'ok', v: '11111111' }, b: { s: 'popravi', v: '22222222' }, c: { s: 'ok', v: 'ffffffff' } };

@@ -1,7 +1,8 @@
 /* =====================================================================
    KAZINO — teme avtomatov: lastna vektorska grafika simbolov (100 × 100).
    THEMES[id] = { symbols: [svg …] po vrstnem redu cfg.symbols, tall: svg
-   razširjenega wilda (100 × 300), lines: barve linij }
+   razširjenega wilda (100 × 300), lines: barve linij, neobvezno art: id
+   kompleta AI slik (render/art.js), artOver / artTall: napisi čez slike }
    ===================================================================== */
 
 const gold = 'url(#kzGold)';
@@ -65,10 +66,20 @@ const tall = `<rect x="3" y="3" width="94" height="294" rx="14" fill="url(#kzNig
 <path d="M36 128 C30 160 28 190 34 215 L34 270 L42 270 L45 225 L56 225 L59 270 L67 270 L67 215 C72 190 70 160 64 128Z" fill="#fff6e6" stroke="#7c6646" stroke-width="2.5"/><path d="M33 268 h10 v8 h-10z M58 268 h10 v8 h-10z" fill="${gold}"/>
 <g transform="translate(0 46)">${goat}</g>${label('WILD', 18, 60)}`;
 
+/** Napisi in okvir čez AI slike (render/art.js): slike so brez besedila. */
+const artOver = {
+  zlatorog: label('WILD', 78, 52),
+  rog: label('BONUS', 78, 60),
+};
+const artTall = `<rect x="3" y="3" width="94" height="294" rx="14" fill="none" stroke="${gold}" stroke-width="5"/>${label('WILD', 18, 60)}`;
+
 export const THEMES = {
   zlatorog: {
     symbols: [planika, srce, potica, klobasa, kozolec, triglav, zlatnik, zlatorog, rog, skrinja],
     tall,
+    art: 'zlatorog',          // render/art.js (AI slike; brez njih ostane SVG zgoraj)
+    artOver,
+    artTall,
     lines: ['#ffd23f', '#4de1ff', '#ff4fd8', '#39ff88', '#ff8a1f', '#a78bfa', '#ff6b6b', '#7dffea'],
   },
 };

@@ -9,6 +9,7 @@ import { winTier, isFree, pendingBonus } from './engine/core.js';
 import { Reels } from './render/reels.js';
 import { THEMES, DEFS } from './render/themes.js';
 import { playBonus } from './render/bonus.js';
+import { applyBackgrounds, upgradeIcon, hasArt, artOn, setArtOn } from './render/art.js';
 import { sound } from './sound.js';
 
 const $ = s => document.querySelector(s);
@@ -176,6 +177,7 @@ function renderLobby() {
       <span><b>${esc(m.name)}</b>${esc(m.desc)}<br>
       ${pendingBonus(srv.states[m.id]) ? '<span class="mg-badge mg-badge--pink">▶ Bonus čaka</span>' : isFree(srv.states[m.id]) ? `<span class="mg-badge mg-badge--pink">▶ Brezplačni vrtljaji: ${srv.states[m.id].freeSpins.left}</span>` : `<span class="mg-badge mg-badge--yellow">${m.cfg.lines.length} linij · ${m.cfg.cols}×${m.cfg.rows}</span>`}</span></button>`).join('')
     + '<div class="kz-card kz-card--soon"><div class="q">❔</div><span><b>Kmalu …</b>Nov avtomat je v izdelavi.</span></div>';
+  for (const m of MACHINES) { const svg = $(`.kz-card[data-m="${m.id}"] svg`); if (svg) upgradeIcon(svg, THEMES[m.theme], m.cfg.symbols[m.cfg.wild]); }
   const row = (l, v) => `<div><span>${l}</span><b>${v}</b></div>`;
   $('#stats').innerHTML = row('Vrtljaji', fmt(st.spins)) + row('Brezplačni vrtljaji', fmt(st.free_spins))
     + row('Največji dobitek', fmt(st.biggest_win)) + row('Največji množitelj', '×' + Number(st.biggest_mult || 0).toLocaleString('sl-SI'))
@@ -199,6 +201,7 @@ async function openMachine(id) {
   $('#mName').textContent = m.name;
   $('#win').innerHTML = `${m.cfg.lines.length} linij, dobitki od leve proti desni`;
   reels = new Reels($('#reels'), m.cfg, m.theme);
+  applyBackgrounds($('#board'), THEMES[m.theme]);
   const saved = S.load('kazino:bet', 10);
   bet = m.cfg.bets.includes(saved) ? saved : m.cfg.bets[0];
   show('machine');
@@ -470,7 +473,16 @@ function rules() {
         <li>${jp.rate} % vsakega plačanega vložka gre v skupni bazen. Začne se pri ${fmt(jp.start)}.</li>
         <li>Zadene lahko vsak plačan vrtljaj. Dvakrat večji vložek ima dvakrat večjo možnost (pri ${fmt(bet)}: približno 1 na ${fmt(Math.round(4294967296 / (bet * jp.perChip) / 1000) * 1000)}).</li></ul></div>
       <div><b>Linije</b><div class="kz-linemap">${lines}</div></div>
+      ${hasArt(THEMES[M.theme]) ? `<div class="kz-artset"><b>Grafika</b> <span class="mg-row" role="group" aria-label="Grafika">
+        <button type="button" class="mg-btn mg-btn--small" data-art="1" aria-pressed="${artOn()}">Slike</button>
+        <button type="button" class="mg-btn mg-btn--small" data-art="0" aria-pressed="${!artOn()}">Klasična</button></span></div>` : ''}
       <p class="mg-small mg-muted" style="margin:0">Izid izžreba strežnik. Dolgoročno avtomat vrne približno 95–96 % vložkov. Žetoni nimajo denarne vrednosti.</p></div>`,
+    onOpen: box => box.querySelectorAll('[data-art]').forEach(b => b.addEventListener('click', () => {
+      setArtOn(b.dataset.art === '1');
+      box.querySelectorAll('[data-art]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      reels.applyArt();
+      applyBackgrounds($('#board'), THEMES[M.theme]);
+    })),
   });
 }
 

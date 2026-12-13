@@ -1,0 +1,19 @@
+[
+  {
+    "t": "2026-12-13 21:22",
+    "asked": [
+      "zlatorog"
+    ],
+    "done": [
+      "zlatorog"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 1,
+    "usage": {
+      "h5": 7,
+      "week": 14,
+      "reset": "2026-12-14T02:03:09.000Z"
+    }
+  }
+]
