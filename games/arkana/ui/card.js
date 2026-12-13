@@ -1,7 +1,7 @@
 /* =====================================================================
    Arkana — izris karte (okvir v HTML/CSS, ilustracija iz SVG sprite-a; če ima karta sliko v art/img/index.js,
    je slika čez SVG — ob napaki nalaganja se odstrani in ostane SVG).
-   cardHTML(card, { size: 'l'|'m'|'s', atk, def, down, pos, uid, cls, finish, missing })
+   cardHTML(card, { size: 'l'|'m'|'s', atk, def, down, pos, uid, cls, finish, missing, art: 'svg' (brez slike) })
    Redkost (ak-r-*) in različica (ak-f-*: ultimativna, duh) sta le videz (CSS, game.css »redkosti«).
    Velikost določi CSS spremenljivka --w (vse mere so v em).
    ===================================================================== */
@@ -85,7 +85,7 @@ export function cardHTML(card, o = {}) {
     <div class="ak-frame">
       <div class="ak-head"><span class="ak-name">${esc(card.name)}</span>${elIcon(el, 'ak-ico ak-el')}</div>
       <div class="ak-meta">${levelHTML(card.level, size === 's')}<span class="ak-rar" title="${RARITY_NAME[card.rarity]}${fin ? ' · ' + FIN[fin].t : ''}">${fin ? `<i class="ak-fin">${FIN[fin].i}</i>` : ''}${RAR[card.rarity]}</span></div>
-      <div class="ak-art"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice"><use href="#ak-art-${card.id}"/></svg>${artImgHTML(card.id)}</div>
+      ${(() => { const img = o.art === 'svg' ? '' : artImgHTML(card.id); return `<div class="ak-art${img ? ' ak-art--img' : ''}"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice"><use href="#ak-art-${card.id}"/></svg>${img}</div>`; })()}
       ${size !== 's' ? `<div class="ak-type">${esc(typeLine(card))}</div>` : ''}
       ${body}
       ${stats}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1030">
+<meta name="robots" content="noindex">
+<title>Arkana · primerjava ilustracij</title>
+<link rel="stylesheet" href="../../../shared/ui.css">
+<link rel="stylesheet" href="../game.css">
+<style>
+  .cmp { max-width: 1200px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+  .cmp-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .cmp-bar label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .cmp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
+  .cmp-row h3 { grid-column: 1 / -1; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+  .cmp-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .cmp-side > b { font-size: 13px; opacity: .75; text-transform: uppercase; letter-spacing: .05em; }
+  .cmp-cards { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .cmp-none { display: grid; place-items: center; width: 270px; max-width: 100%; aspect-ratio: 5 / 7; border: 2px dashed rgba(255, 255, 255, .25); border-radius: 12px; opacity: .7; text-align: center; padding: 12px; }
+  @media (max-width: 700px) { .cmp-row { grid-template-columns: 1fr; } .cmp .ak-card--l { --w: min(270px, 80vw); } }
+</style>
+</head>
+<body class="mg ak">
+<main class="cmp">
+  <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <h2 class="ak-h2" style="margin:0">Primerjava ilustracij · SVG ↔ slika</h2>
+    <a class="mg-btn mg-btn--ghost mg-btn--small" href="../">← Arkana</a>
+  </div>
+  <div class="mg-card cmp-bar">
+    <span>Karte:</span>
+    <label><input type="radio" name="set" value="img" checked> s sliko</label>
+    <label><input type="radio" name="set" value="pilot"> poskusnih 6</label>
+    <label><input type="radio" name="set" value="all"> vse</label>
+    <span style="width:8px"></span>
+    <label><input type="checkbox" data-size="l" checked> velika</label>
+    <label><input type="checkbox" data-size="m" checked> srednja</label>
+    <label><input type="checkbox" data-size="s" checked> majhna</label>
+    <span style="width:8px"></span>
+    <label><input type="checkbox" data-holo checked> holo (premikaj miško čez karto)</label>
+  </div>
+  <p class="mg-muted mg-small" data-info style="margin:0"></p>
+  <div class="mg-stack" data-list style="gap:12px"></div>
+</main>
+<script type="module">
+  import { ALL_CARDS } from '../cards/index.js';
+  import { ART_IMAGES } from './img/index.js';
+  import { PILOT } from './prompts.js';
+  import { cardHTML, ensureSprite, esc } from '../ui/card.js';
+
+  ensureSprite();
+  const $ = s => document.querySelector(s);
+  const list = $('[data-list]');
+  const RAR = { navadna: 'navadna', redka: 'redka', super: 'super', ultra: 'ultra' };
+
+  function cards(mode) {
+    if (mode === 'pilot') return PILOT.map(id => ALL_CARDS.find(c => c.id === id));
+    if (mode === 'all') return ALL_CARDS;
+    return ALL_CARDS.filter(c => ART_IMAGES[c.id]);
+  }
+
+  async function sizeOf(f) {
+    try { const r = await fetch('img/' + f, { cache: 'no-store' }); return r.ok ? Math.round((await r.blob()).size / 1024) + ' KB' : 'ni datoteke'; } catch { return '?'; }
+  }
+
+  function render() {
+    const mode = document.querySelector('[name=set]:checked').value;
+    const sizes = [...document.querySelectorAll('[data-size]:checked')].map(x => x.dataset.size);
+    document.body.classList.toggle('ak-noholo', !$('[data-holo]').checked);
+    const cs = cards(mode);
+    const n = Object.keys(ART_IMAGES).length;
+    $('[data-info]').textContent = `Slike: ${n} od ${ALL_CARDS.length} kart (art/img/index.js). Nova slika: shrani v art/img/<id>.webp, poženi »node tools/arkana-art.mjs manifest« in osveži stran.`;
+    if (!cs.length) { list.innerHTML = '<div class="mg-card mg-muted">Nobena karta še nima slike. Izberi »poskusnih 6« ali »vse«, da vidiš sedanji SVG.</div>'; return; }
+    list.innerHTML = cs.map(c => {
+      const im = ART_IMAGES[c.id];
+      const row = (art) => sizes.map(s => cardHTML(c, { size: s, art })).join('');
+      return `<section class="mg-card cmp-row">
+        <h3><span>${esc(c.name)}</span><code class="mg-small mg-muted">${c.id}</code><span class="mg-small mg-muted">${esc(c.element || '—')} · ${RAR[c.rarity]}</span>${im ? `<span class="mg-small mg-muted" data-kb="${im.f}">${im.f}</span>` : ''}</h3>
+        <div class="cmp-side"><b>Prej · SVG</b><div class="cmp-cards">${row('svg')}</div></div>
+        <div class="cmp-side"><b>Po · slika</b><div class="cmp-cards">${im ? row() : '<div class="cmp-none">Slike še ni.<br>art/img/' + c.id + '.webp</div>'}</div></div>
+      </section>`;
+    }).join('');
+    list.querySelectorAll('[data-kb]').forEach(async el => { el.textContent = `${el.dataset.kb} · ${await sizeOf(el.dataset.kb)}`; });
+  }
+
+  // holo sledi miški (kot nagib v igri, brez vrtenja)
+  list.addEventListener('pointermove', e => {
+    const card = e.target.closest('.ak-card');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+    card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+  });
+  document.querySelector('.cmp-bar').addEventListener('change', render);
+  render();
+</script>
+</body>
+</html>

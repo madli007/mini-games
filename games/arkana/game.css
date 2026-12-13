@@ -296,6 +296,17 @@ details.ak-logbox summary { cursor: pointer; color: var(--mg-dim); font-size: 13
   mask-image: repeating-radial-gradient(circle at 30% 30%, #000 0 .35em, rgba(0, 0, 0, .35) .5em .8em);
 }
 .ak-r-ultra .ak-art::after { opacity: .7; }
+/* slika (art/img): naslikana ilustracija ima veliko detajlov, zato le blag lesk, ki sledi nagibu — brez krogov in mavrice čez celo sliko */
+body:not(.ak-svgart) .ak-r-super .ak-art--img::after, body:not(.ak-svgart) .ak-r-ultra .ak-art--img::after {
+  mix-blend-mode: soft-light; opacity: .55; -webkit-mask-image: none; mask-image: none;
+  background:
+    linear-gradient(115deg, transparent 30%, rgba(255, 216, 74, .35) 42%, rgba(90, 255, 200, .3) 50%, rgba(196, 90, 255, .35) 58%, transparent 70%),
+    radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, .7), transparent 40%);
+  background-size: 250% 250%, 100% 100%; background-position: var(--mx) var(--my), 0 0;
+}
+body:not(.ak-svgart) .ak-r-ultra .ak-art--img::after { opacity: .75; }
+/* nastavitev »Ilustracije: klasične«: slike skrite, ostane SVG s polnim holom */
+.ak-svgart .ak-artimg { display: none; }
 .ak-r-super .ak-frame { box-shadow: inset 0 0 0 .14em rgba(0, 0, 0, .35), inset 0 0 0 .32em rgba(180, 220, 255, .45); }
 .ak-r-ultra .ak-frame { box-shadow: inset 0 0 0 .14em rgba(0, 0, 0, .35), inset 0 0 0 .32em rgba(255, 210, 80, .75); }
 /* ultimativna: relief (bevel) + svetloba, ki teče po robovih */

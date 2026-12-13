@@ -34,6 +34,7 @@ export function arkanaArtTests(test, { eq, ok }) {
     for (const id of Object.keys(ART_IMAGES)) {
       const html = cardHTML(ALL_CARDS.find(c => c.id === id), { size: 'm' });
       ok(html.includes(`#ak-art-${id}`) && html.includes('ak-artimg'), 'SVG ostane kot rezerva: ' + id);
+      ok(!cardHTML(ALL_CARDS.find(c => c.id === id), { size: 'm', art: 'svg' }).includes('ak-artimg'), 'art: svg brez slike: ' + id);
     }
   });
   test('arkana slike: prompti — vsaka karta, pilot ročno opisan, enoten slog, brez besedila', () => {

@@ -221,13 +221,16 @@ album 30–85 dni, 1–2,6 paketka na dan.
 
 Karta lahko namesto proceduralnega SVG-ja pokaže sliko (npr. iz slikovnega modela). Slika je čez SVG v `.ak-art`
 (`ui/card.js` → `artImgHTML`); okvir, ime, besedilo in holo ostanejo v CSS. Če slike ni ali se ne naloži, ostane SVG,
-zato se slike dodajajo postopoma.
+zato se slike dodajajo postopoma. Na kartah s sliko (`.ak-art--img`) je holo le blag lesk brez krogov. Igralec lahko v meniju
+izbere »🖼 Ilustracije: slike / klasične« (lokalna nastavitev `arkana:settings.art`, razred `ak-svgart` na `<body>` skrije
+slike in vrne poln holo); gumb se pokaže le, če obstaja vsaj ena slika.
 
 1. `node tools/arkana-art.mjs prompts` → `art/PROMPTS.md` (privzeto 6 poskusnih kart, ena na element; `--all` ali
    `--ids a,b`). Skupni slog in ročni opisi so v `art/prompts.js`; karte brez ročnega opisa dobijo osnutek iz podatkov.
 2. Slika: 4:3, 768 × 576 px, WebP ~80, največ 150 KB, brez besedila in okvirja, ime `art/img/<id>.webp`.
 3. `node tools/arkana-art.mjs manifest` → `art/img/index.js` (hash vsebine osveži predpomnilnik; opozori na razmerje in velikost).
-4. Vir in licenco orodja vpiši v `CREDITS.md`.
+4. Primerjava prej/po: `art/primerjava.html` (SVG levo, slika desno, vse tri velikosti, holo z miško).
+5. Vir in licenco orodja vpiši v `CREDITS.md`.
 
 ## Struktura
 
@@ -238,7 +241,7 @@ decks/    presets.js (6 deckov po 30 kart)
 bot/      bot.js (Vajenec, Vešč, Mojster + osebnosti kampanje)
 campaign/ data.js (pokrajine, nasprotniki, dialogi, nagrade), logic.js (odklepanje, zvezdice, decki, config za SQL)
 art/      art.js (proceduralne SVG ilustracije), prompts.js (prompti za slikovni model), img/ (slike kart + index.js),
-          PROMPTS.md (ustvarjeno)
+          PROMPTS.md (ustvarjeno), primerjava.html (SVG ↔ slika)
 cards/    packs.js (paketki, gospodarstvo, prah, začetni decki — en vir za SQL in sim)
 ui/       card.js (okvir, hrbet, redkosti/različice), board.js (dvoboj), deckbuilder.js, tutorial.js,
           packs.js (trgovina, obred, povzetek), album.js, tilt.js (nagib), campaign.js (zemljevid, uvod, skrinje, trgovec)

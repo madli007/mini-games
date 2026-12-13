@@ -13,6 +13,7 @@ import { PRESETS, presetById } from './decks/presets.js';
 import { checkDeck, applyAction, createGame } from './engine/game.js';
 import { LEVELS } from './bot/bot.js';
 import { cardHTML, ensureSprite, esc, elIcon, textOf } from './ui/card.js';
+import { ART_IMAGES } from './art/img/index.js';
 import { typeLine, RARITY_NAME } from './engine/describe.js';
 import { DuelView } from './ui/board.js';
 import { openDeckbuilder, deckWarnings } from './ui/deckbuilder.js';
@@ -57,9 +58,12 @@ function deleteDeck(id) {
   S.save(K().decks, rows);
 }
 const stats = () => ({ ...Object.fromEntries(STAT_KEYS.map(k => [k, 0])), ...(S.load(K().stats, {}) || {}) });
-const settings = () => ({ fast: false, level: 'vesc', mine: 'kresni-ogenj', opp: 'random', first: 'random', holo: true, ...(S.load('arkana:settings', {}) || {}) });
+const settings = () => ({ fast: false, level: 'vesc', mine: 'kresni-ogenj', opp: 'random', first: 'random', holo: true, art: 'img', ...(S.load('arkana:settings', {}) || {}) });
 const saveSettings = o => S.save('arkana:settings', { ...settings(), ...o });
 const applyHolo = () => document.body.classList.toggle('ak-noholo', !settings().holo);
+/** Ilustracije: 'img' (slike iz art/img, kjer obstajajo) ali 'svg' (klasične). Le prikaz, lokalna nastavitev. */
+const HAS_ART_IMAGES = Object.keys(ART_IMAGES).length > 0;
+const applyArt = () => document.body.classList.toggle('ak-svgart', settings().art === 'svg');
 /** Manjkajoče karte »mojega decka« glede na zbirko ([] = popoln; offline neznano → null). */
 const deckMissing = d => (d.own && col.online ? missingFor(d.cards, owned()) : d.own ? null : []);
 
@@ -112,7 +116,7 @@ function menu() {
       <button class="mg-btn mg-btn--cyan mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="camp">🗺 Kampanja<small>${col.online ? (camp.loaded ? `★ ${CL.totalStars(camp.progress)}/${REGIONS.reduce((a, R) => a + CL.regionMaxStars(R.id), 0)} · Dežela arkan` : 'Dežela arkan') : 'Kampanja deluje samo s povezavo'}</small></button>
       ${['Dvoboj s prijatelji', 'Tržnica'].map(t => `<button class="mg-btn mg-btn--ghost mg-btn--big ak-soon" disabled>${t}<small>Kmalu</small></button>`).join('')}
     </div>
-    <div class="mg-row" style="justify-content:flex-end;gap:6px;flex-wrap:wrap"><button class="mg-btn mg-btn--ghost mg-btn--small" data-go="holo" aria-pressed="${settings().holo}">${settings().holo ? '✨ Holo učinki: vklopljeni' : '✨ Holo učinki: izklopljeni'}</button><button class="mg-btn mg-btn--ghost mg-btn--small" data-go="mute">${SND.isMuted() ? '🔇 Zvok izklopljen' : '🔊 Zvok vklopljen'}</button></div>
+    <div class="mg-row" style="justify-content:flex-end;gap:6px;flex-wrap:wrap"><button class="mg-btn mg-btn--ghost mg-btn--small" data-go="holo" aria-pressed="${settings().holo}">${settings().holo ? '✨ Holo učinki: vklopljeni' : '✨ Holo učinki: izklopljeni'}</button>${HAS_ART_IMAGES ? `<button class="mg-btn mg-btn--ghost mg-btn--small" data-go="art" title="Slike ali klasične ilustracije kart (samo videz)">${settings().art === 'svg' ? '🖼 Ilustracije: klasične' : '🖼 Ilustracije: slike'}</button>` : ''}<button class="mg-btn mg-btn--ghost mg-btn--small" data-go="mute">${SND.isMuted() ? '🔇 Zvok izklopljen' : '🔊 Zvok vklopljen'}</button></div>
   </section>`);
   app.querySelector('.ak-menu').addEventListener('click', async e => {
     const b = e.target.closest('[data-go]');
@@ -134,6 +138,7 @@ function menu() {
     }
     if (go === 'mute') { SND.setMuted(!SND.isMuted()); menu(); }
     if (go === 'holo') { saveSettings({ holo: !settings().holo }); applyHolo(); menu(); }
+    if (go === 'art') { saveSettings({ art: settings().art === 'svg' ? 'img' : 'svg' }); applyArt(); menu(); }
     if (go === 'packs' || go === 'album') {
       if (!col.online) { await loadCollection(hub); if (!col.online) { ui.toast(col.err?.code === 'no_profile' || !hub.profile ? 'Za zbirko izberi vzdevek.' : 'Zbirka deluje samo s povezavo.', { icon: '📡' }); menu(); return; } }
       if (!col.st.starter) { await starterPicker(); return; }
@@ -681,6 +686,7 @@ app.innerHTML = '<div class="mg-empty"><span class="mg-spin"></span> Mešam kart
 try { await startCloud(hub, () => { if (!view) menu(); }); } catch (e) { console.warn('[arkana] cloud', e); }
 try { for (const a of await hub.getAchievements()) unlocked.add(a.key); } catch { /* */ }
 applyHolo();
+applyArt();
 await loadCollection(hub);
 menu();
 if (col.online) loadCampaign(hub).then(() => { if (!view && app.querySelector('.ak-menu')) menu(); });
