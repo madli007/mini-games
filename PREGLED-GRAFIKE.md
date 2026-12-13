@@ -3,22 +3,22 @@
 Stanje 13. 12. 2026. Potek in pravila: `CLAUDE.md` → »Grafika z AI«, orodje `tools/art.mjs`, vzorec `games/arkana/art/`.
 Vsaka nadgradnja ima **rezervno grafiko** (sedanji izris ostane, slika ga le nadomesti), zato je lahko postopna.
 
-Ocena: **vrednost** (koliko igra pridobi) · **obseg** (število slik) · **delo** (koliko kode za vključitev).
+Stanje: ✅ narejeno · ⬜ odprto (ob izvedbi točke dopiši commit). Ocena: **vrednost** (koliko igra pridobi) · **obseg** (število slik) · **delo** (koliko kode za vključitev).
 
 ## Prednostni vrstni red
 
-| # | Kaj | Igra | Slik | Vrednost | Delo | Zakaj |
-|---|---|---|---:|---|---|---|
-| 1 | Ilustracije preostalih kart | Arkana | 91 | visoka | nič (pripravljeno) | Potek že deluje; najprej ročni opisi za folklorne like. |
-| 2 | Naslovne slike iger na nadzorni plošči | hub | ~20 (+ »kmalu«) | visoka | majhno | Kartice iger imajo zdaj le emoji; ena slika na igro polepša prvi vtis celotne strani. |
-| 3 | Portreti nasprotnikov in ozadja pokrajin v kampanji | Arkana | ~30 + 5 | visoka | majhno | `portraitHTML` riše SVG iz karte; portreti z obrazom in pokrajine dajo kampanji zgodbo. |
-| 4 | Simboli in ozadje avtomata | Kazino | ~10–12 na avtomat | srednja–visoka | srednje | Simboli so SVG (`render/themes.js`); naslikani simboli so pri avtomatih največ, kar se vidi. Potrebujejo prozorno ozadje ali enotno ploščico. |
-| 5 | Panorame ozadja skakalnic | Smučarski skoki | ~20 | srednja–visoka | srednje | Gore v ozadju so proceduralne (`render/world.js`); prepoznavna panorama (Planica, Kulm …) kot oddaljena ploskev. Široko razmerje (~3:1). |
-| 6 | Ikone powerupov, kart in vremena | Potapljanje ladjic | ~14 | srednja | majhno | Zdaj emoji (📡 🚀 🛡️ 🌫️ …); naslikane ikone v enotnem slogu. |
-| 7 | Nebo (skybox) po temah | Krogla, Rušilec, Motorist, Gneča, Minigolf 3D | ~5–10 | srednja | srednje | Ena panorama 2:1 na temo; tveganje: šiv na robu panorame in velikost datoteke. |
-| 8 | Ozadja prog in portreti komentatorjev | Dirka frnikol | ~5 + 2 | srednja | majhno | 2D izris prog; ozadje in obraz komentatorja dodata vzdušje. |
-| 9 | Naslovnica mize in »backglass« | Alu / Božični pinball | 2–4 | srednja | srednje | Naslovni zaslon in zgornja slika mize; sama miza ostane WebGL (slike na igralni ploskvi so zahtevne). |
-| 10 | AI avatarji in okvirji kot kozmetika | trgovina / profil | po potrebi | srednja | srednje | Avatarji so emoji; slikani avatarji bi bili nova vrsta predmeta v trgovini (`shared/cosmetics.js`, `shop_items`). |
+| # | Stanje | Kaj | Igra | Slik | Vrednost | Delo | Zakaj |
+|---|:---:|---|---|---:|---|---|---|
+| 1 | ✅ | Ilustracije vseh kart (1. komplet) | Arkana | 97 | visoka | nič | Narejeno 13. 12. 2026 (`8f01592`): 13 paketov, ~53 % 5-urnega okna Codexa. 2. komplet: prompt 77. |
+| 2 | ⬜ | Naslovne slike iger na nadzorni plošči | hub | ~20 (+ »kmalu«) | visoka | majhno | Kartice iger imajo zdaj le emoji; ena slika na igro polepša prvi vtis celotne strani. |
+| 3 | ⬜ | Portreti nasprotnikov in ozadja pokrajin v kampanji | Arkana | ~30 + 5 | visoka | majhno | `portraitHTML` riše SVG iz karte; portreti z obrazom in pokrajine dajo kampanji zgodbo. |
+| 4 | ⬜ | Simboli in ozadje avtomata | Kazino | ~10–12 na avtomat | srednja–visoka | srednje | Simboli so SVG (`render/themes.js`); naslikani simboli so pri avtomatih največ, kar se vidi. Potrebujejo prozorno ozadje ali enotno ploščico. |
+| 5 | ⬜ | Panorame ozadja skakalnic | Smučarski skoki | ~20 | srednja–visoka | srednje | Gore v ozadju so proceduralne (`render/world.js`); prepoznavna panorama (Planica, Kulm …) kot oddaljena ploskev. Široko razmerje (~3:1). |
+| 6 | ⬜ | Ikone powerupov, kart in vremena | Potapljanje ladjic | ~14 | srednja | majhno | Zdaj emoji (📡 🚀 🛡️ 🌫️ …); naslikane ikone v enotnem slogu. |
+| 7 | ⬜ | Nebo (skybox) po temah | Krogla, Rušilec, Motorist, Gneča, Minigolf 3D | ~5–10 | srednja | srednje | Ena panorama 2:1 na temo; tveganje: šiv na robu panorame in velikost datoteke. |
+| 8 | ⬜ | Ozadja prog in portreti komentatorjev | Dirka frnikol | ~5 + 2 | srednja | majhno | 2D izris prog; ozadje in obraz komentatorja dodata vzdušje. |
+| 9 | ⬜ | Naslovnica mize in »backglass« | Alu / Božični pinball | 2–4 | srednja | srednje | Naslovni zaslon in zgornja slika mize; sama miza ostane WebGL (slike na igralni ploskvi so zahtevne). |
+| 10 | ⬜ | AI avatarji in okvirji kot kozmetika | trgovina / profil | po potrebi | srednja | srednje | Avatarji so emoji; slikani avatarji bi bili nova vrsta predmeta v trgovini (`shared/cosmetics.js`, `shop_items`). |
 
 ## Kjer AI slike ne pomagajo (ali niso dovoljene)
 

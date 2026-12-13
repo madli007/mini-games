@@ -76,7 +76,8 @@ PROGRESS.md                               dnevnik dela
 
 ## Grafika z AI (Codex)
 Slike (ilustracije, ozadja, portreti, ikone) riše **Codex CLI** (`codex exec`, ChatGPT račun uporabnika, orodje ImageGen);
-Claude jih naroča, pregleda in vključi. Vzorec: Arkana (`games/arkana/art/`). Priložnosti v obstoječih igrah: `PREGLED-GRAFIKE.md`.
+Claude jih naroča, pregleda in vključi. Vzorec: Arkana (`games/arkana/art/`). Priložnosti v obstoječih igrah: `PREGLED-GRAFIKE.md`
+(ko je točka narejena: ✅ in commit v stolpcu »Stanje«).
 - **Rezervna grafika je obvezna.** Igra mora delovati in izgledati spodobno brez slik (SVG, CSS, emoji, Kenney); slika jo
   le nadgradi. Brez slike ali ob napaki nalaganja (`onerror`) ostane rezerva. Kjer je smiselno, igralec lahko izbere
   rezervni slog (lokalna nastavitev, npr. Arkana »Ilustracije: slike / klasične«).
