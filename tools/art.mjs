@@ -115,6 +115,21 @@ export function codexPrompt(cfg, items, review = {}) {
   return lines.join('\n');
 }
 
+/** Zadnje stanje porabe iz dnevnika seje Codexa (JSONL): { h5, week, reset } ali null. */
+export function parseUsage(text) {
+  const all = [...text.matchAll(/"rate_limits":\{.*?"primary":\{"used_percent":([\d.]+),"window_minutes":(\d+),"resets_at":(\d+)\}(?:,"secondary":\{"used_percent":([\d.]+))?/g)];
+  if (!all.length) return null;
+  const m = all[all.length - 1];
+  return { h5: +m[1], week: m[4] != null ? +m[4] : null, reset: new Date(+m[3] * 1000).toISOString() };
+}
+
+/** »5 h: 12 % · teden: 3 % · ponastavitev 14:05« */
+export function usageText(u) {
+  if (!u) return 'poraba ni znana';
+  const t = new Date(u.reset).toLocaleTimeString('sl-SI', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Ljubljana' });
+  return `5 h: ${u.h5} %${u.week != null ? ` · teden: ${u.week} %` : ''} · ponastavitev ${t}`;
+}
+
 const ST_LABEL = { ok: '✅ ok', pregled: '👀 za pregled', popravi: '🔁 popravi', manjka: '⬜ manjka' };
 
 /** STATUS.md */
@@ -129,8 +144,8 @@ export function statusMarkdown(cfg, items, images, review, runs = []) {
     nx.length ? `**Naslednji zagon:** \`node tools/art.mjs run ${cfg.game} --next 8\` → ${nx.join(', ')}` : '**Vse slike so narejene.**', '',
   ];
   if (runs.length) {
-    lines.push('## Zadnji zagoni', '', '| Čas | Zahtevano | Narejeno | Izid |', '|---|---:|---:|---|');
-    for (const r of runs.slice(-8).reverse()) lines.push(`| ${r.t} | ${r.asked.length} | ${r.done.length} | ${r.result}${r.missing?.length ? ' — manjka: ' + r.missing.join(', ') : ''} |`);
+    lines.push('## Zadnji zagoni', '', '| Čas | Zahtevano | Narejeno | Izid | Poraba Codexa po zagonu |', '|---|---:|---:|---|---|');
+    for (const r of runs.slice(-8).reverse()) lines.push(`| ${r.t} | ${r.asked.length} | ${r.done.length} | ${r.result}${r.missing?.length ? ' — manjka: ' + r.missing.join(', ') : ''} | ${r.usage ? usageText(r.usage) : '—'} |`);
     lines.push('');
   }
   let group = null;
@@ -217,8 +232,9 @@ export async function cli(argv) {
   if (cmd === 'status') return status();
   if (cmd === 'next') {
     const { images } = await manifest(true);
-    const nx = nextItems(items, images, await readJson(reviewUrl, {}), +(rest[0] || 8));
-    console.log(nx.length ? nx.map(it => `${it.id}  (${itemState(it.id, images, {})})`).join('\n') : 'Nič — vse slike so narejene.');
+    const review = await readJson(reviewUrl, {});
+    const nx = nextItems(items, images, review, +(rest[0] || 8));
+    console.log(nx.length ? nx.map(it => `${it.id}  (${itemState(it.id, images, review)})`).join('\n') : 'Nič — vse slike so narejene.');
     return;
   }
   if (cmd === 'prompts') {
@@ -255,7 +271,7 @@ export async function cli(argv) {
     if (rest.includes('--dry')) { console.log(`(--dry) Navodilo: ${path.join(tmp, 'prompt.md')}`); return; }
     const t0 = Date.now();
     const out = await new Promise((resolve) => {
-      const p = spawn('codex', ['exec', '-s', 'workspace-write', '--ephemeral', '-C', rootDir, '-o', last, '-'], { shell: process.platform === 'win32', stdio: ['pipe', 'pipe', 'pipe'] });
+      const p = spawn('codex', ['exec', '-s', 'workspace-write', '-C', rootDir, '-o', last, '-'], { shell: process.platform === 'win32', stdio: ['pipe', 'pipe', 'pipe'] });
       let log = '';
       p.stdout.on('data', d => { log += d; process.stdout.write(d); });
       p.stderr.on('data', d => { log += d; process.stderr.write(d); });
@@ -268,13 +284,24 @@ export async function cli(argv) {
     const missing = pick.map(it => it.id).filter(id => !done.includes(id));
     const report = await fs.readFile(last, 'utf8').catch(() => '');
     const limit = LIMIT_RE.test(out.log);
+    // poraba: Codex jo zapiše v dnevnik seje (~/.codex/sessions/…/rollout-*.jsonl) — branje ne stane nič
+    let usage = null;
+    try {
+      const sess = path.join(os.homedir(), '.codex', 'sessions');
+      const files = [];
+      const visit = async d => { for (const e of await fs.readdir(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) await visit(p); else if (e.name.endsWith('.jsonl')) { const st = await fs.stat(p); if (st.mtimeMs >= t0) files.push([st.mtimeMs, p]); } } };
+      await visit(sess);
+      files.sort((a, b) => b[0] - a[0]);
+      for (const [, p] of files) { usage = parseUsage(await fs.readFile(p, 'utf8')); if (usage) break; }
+    } catch { /* ni dnevnika — poraba ostane neznana */ }
     const result = !missing.length ? 'vse narejeno' : limit ? 'ustavljeno: zmanjkalo porabe Codexa' : out.code ? `napaka (izhod ${out.code})` : 'delno narejeno';
     const runs = await readJson(runsUrl, []);
-    runs.push({ t: new Date().toISOString().slice(0, 16).replace('T', ' '), asked: pick.map(it => it.id), done, missing, result, min: Math.round((Date.now() - t0) / 60000) });
+    runs.push({ t: new Date().toISOString().slice(0, 16).replace('T', ' '), asked: pick.map(it => it.id), done, missing, result, min: Math.round((Date.now() - t0) / 60000), ...(usage ? { usage } : {}) });
     await writeJson(runsUrl, runs.slice(-50));
     await manifest();
     await status(after);
     console.log(`\n${result}: ${done.length}/${pick.length}${missing.length ? ' — manjka: ' + missing.join(', ') : ''}`);
+    console.log(`Poraba Codexa: ${usageText(usage)}`);
     if (report) console.log('\nPoročilo Codexa:\n' + report.trim());
     if (missing.length) process.exitCode = limit ? 3 : 2;
     return;

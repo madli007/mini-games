@@ -12,5 +12,379 @@
     "missing": [],
     "result": "vse narejeno",
     "min": 2
+  },
+  {
+    "t": "2026-12-13 10:25",
+    "asked": [
+      "plamenski-skrat",
+      "kurentov-plesalec",
+      "kresna-vila",
+      "ognjeni-petelin",
+      "kresnik",
+      "lintvern",
+      "zmaj-smarne-gore",
+      "ognjeni-dih"
+    ],
+    "done": [
+      "plamenski-skrat",
+      "kurentov-plesalec",
+      "kresna-vila",
+      "ognjeni-petelin",
+      "kresnik",
+      "lintvern",
+      "zmaj-smarne-gore",
+      "ognjeni-dih"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 6
+  },
+  {
+    "t": "2026-12-13 10:33",
+    "asked": [
+      "zmaj-smarne-gore",
+      "kurentov-ples",
+      "ognjeni-zid",
+      "iskre-v-slami",
+      "zeleni-lovec",
+      "rakec-iz-potoka",
+      "vodna-vila",
+      "vidra-s-krke"
+    ],
+    "done": [
+      "zmaj-smarne-gore",
+      "kurentov-ples",
+      "ognjeni-zid",
+      "iskre-v-slami",
+      "zeleni-lovec",
+      "rakec-iz-potoka",
+      "vodna-vila",
+      "vidra-s-krke"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 7
+  },
+  {
+    "t": "2026-12-13 10:39",
+    "asked": [
+      "rakec-iz-potoka",
+      "vodomec",
+      "bistriski-povodnjak",
+      "duh-jezera",
+      "kacja-kraljica",
+      "ledeni-velikan",
+      "plima",
+      "jutranja-megla"
+    ],
+    "done": [
+      "rakec-iz-potoka",
+      "vodomec",
+      "bistriski-povodnjak",
+      "duh-jezera",
+      "kacja-kraljica",
+      "ledeni-velikan",
+      "plima",
+      "jutranja-megla"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 5
+  },
+  {
+    "t": "2026-12-13 10:46",
+    "asked": [
+      "vrtinec",
+      "poplava",
+      "barjanski-zmaj",
+      "kolisce",
+      "jazbec-varuh",
+      "rudarski-skrat",
+      "skrat-z-lucko",
+      "kamniti-moz"
+    ],
+    "done": [
+      "vrtinec",
+      "poplava",
+      "barjanski-zmaj",
+      "kolisce",
+      "jazbec-varuh",
+      "rudarski-skrat",
+      "skrat-z-lucko",
+      "kamniti-moz"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 7
+  },
+  {
+    "t": "2026-12-13 10:53",
+    "asked": [
+      "medved-s-sneznika",
+      "peter-klepec",
+      "gorski-velikan",
+      "speci-kralj",
+      "zemeljski-plaz",
+      "skratov-zaklad",
+      "kamnita-koza",
+      "medvedja-jama"
+    ],
+    "done": [
+      "medved-s-sneznika",
+      "peter-klepec",
+      "gorski-velikan",
+      "speci-kralj",
+      "zemeljski-plaz",
+      "skratov-zaklad",
+      "kamnita-koza",
+      "medvedja-jama"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 7
+  },
+  {
+    "t": "2026-12-13 10:57",
+    "asked": [
+      "ognjeni-dih",
+      "ognjeni-zid",
+      "jutranja-megla",
+      "poplava",
+      "kamniti-zid",
+      "pohorska-krona",
+      "lastovka",
+      "sraka-tatica"
+    ],
+    "done": [
+      "ognjeni-dih",
+      "ognjeni-zid",
+      "jutranja-megla",
+      "poplava",
+      "kamniti-zid",
+      "pohorska-krona",
+      "lastovka",
+      "sraka-tatica"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 4,
+    "usage": {
+      "h5": 28,
+      "week": 4,
+      "reset": "2026-12-13T14:31:25.000Z"
+    }
+  },
+  {
+    "t": "2026-12-13 11:03",
+    "asked": [
+      "vila-z-nanosa",
+      "duh-burje",
+      "veternica",
+      "vedomec",
+      "zlati-ptic",
+      "vetrni-zmaj",
+      "burja",
+      "vrtinec-misli"
+    ],
+    "done": [
+      "vila-z-nanosa",
+      "duh-burje",
+      "veternica",
+      "vedomec",
+      "zlati-ptic",
+      "vetrni-zmaj",
+      "burja",
+      "vrtinec-misli"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 6,
+    "usage": {
+      "h5": 31,
+      "week": 5,
+      "reset": "2026-12-13T14:31:25.000Z"
+    }
+  },
+  {
+    "t": "2026-12-13 11:11",
+    "asked": [
+      "krila-vetra",
+      "protiveter",
+      "vetrna-past",
+      "predjamski-grad",
+      "soncni-sokol",
+      "svetlobna-vila",
+      "danica",
+      "beli-konj"
+    ],
+    "done": [
+      "krila-vetra",
+      "protiveter",
+      "vetrna-past",
+      "predjamski-grad",
+      "soncni-sokol",
+      "svetlobna-vila",
+      "danica",
+      "beli-konj"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 8,
+    "usage": {
+      "h5": 35,
+      "week": 6,
+      "reset": "2026-12-13T14:31:25.000Z"
+    }
+  },
+  {
+    "t": "2026-12-13 11:21",
+    "asked": [
+      "plima",
+      "poplava",
+      "protiveter",
+      "vetrna-past",
+      "bela-zena",
+      "vitez-svetle-sulice",
+      "rojenice",
+      "zarja"
+    ],
+    "done": [
+      "plima",
+      "poplava",
+      "protiveter",
+      "vetrna-past",
+      "bela-zena",
+      "vitez-svetle-sulice",
+      "rojenice",
+      "zarja"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 9,
+    "usage": {
+      "h5": 39,
+      "week": 6,
+      "reset": "2026-12-13T14:31:25.000Z"
+    }
+  },
+  {
+    "t": "2026-12-13 11:29",
+    "asked": [
+      "studenec-zivljenja",
+      "triglavska-roza",
+      "svetli-scit",
+      "blescava",
+      "scit-svetlobe",
+      "nocna-vesca",
+      "nocni-skrat",
+      "crni-macek"
+    ],
+    "done": [
+      "studenec-zivljenja",
+      "triglavska-roza",
+      "svetli-scit",
+      "blescava",
+      "scit-svetlobe",
+      "nocna-vesca",
+      "nocni-skrat",
+      "crni-macek"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 8,
+    "usage": {
+      "h5": 43,
+      "week": 7,
+      "reset": "2026-12-13T14:31:25.000Z"
+    }
+  },
+  {
+    "t": "2026-12-13 11:36",
+    "asked": [
+      "triglavska-roza",
+      "grobni-duh",
+      "volkodlak",
+      "pesoglavec",
+      "hudi-duh-ursljegore",
+      "trot",
+      "klic-iz-pozabe",
+      "temni-obred"
+    ],
+    "done": [
+      "triglavska-roza",
+      "grobni-duh",
+      "volkodlak",
+      "pesoglavec",
+      "hudi-duh-ursljegore",
+      "trot",
+      "klic-iz-pozabe",
+      "temni-obred"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 7,
+    "usage": {
+      "h5": 48,
+      "week": 7,
+      "reset": "2026-12-13T14:31:25.000Z"
+    }
+  },
+  {
+    "t": "2026-12-13 11:42",
+    "asked": [
+      "pesoglavec",
+      "prekletstvo",
+      "senca-zanka",
+      "pajkova-mreza",
+      "vstajenje-iz-megle",
+      "morana",
+      "ledeni-dih",
+      "zlatorogov-rog"
+    ],
+    "done": [
+      "pesoglavec",
+      "prekletstvo",
+      "senca-zanka",
+      "pajkova-mreza",
+      "vstajenje-iz-megle",
+      "morana",
+      "ledeni-dih",
+      "zlatorogov-rog"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 5,
+    "usage": {
+      "h5": 50,
+      "week": 8,
+      "reset": "2026-12-13T14:31:25.000Z"
+    }
+  },
+  {
+    "t": "2026-12-13 11:47",
+    "asked": [
+      "senca-zanka",
+      "carobni-napoj",
+      "potres",
+      "zrcalo-resnice",
+      "verige",
+      "prazen-sod"
+    ],
+    "done": [
+      "senca-zanka",
+      "carobni-napoj",
+      "potres",
+      "zrcalo-resnice",
+      "verige",
+      "prazen-sod"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 5,
+    "usage": {
+      "h5": 53,
+      "week": 8,
+      "reset": "2026-12-13T14:31:25.000Z"
+    }
   }
 ]

@@ -2,7 +2,7 @@
    Testi skupnega orodja za AI grafiko (tools/art.mjs — čisti del brez node: uvozov) in konfiguracij iger.
    Registrira jih tests/tests.js.
    ===================================================================== */
-import { itemState, nextItems, codexPrompt, statusMarkdown, promptsMarkdown, manifestJs, LIMIT_RE, EXT } from '../tools/art.mjs';
+import { itemState, nextItems, codexPrompt, statusMarkdown, promptsMarkdown, manifestJs, LIMIT_RE, EXT, parseUsage, usageText } from '../tools/art.mjs';
 import arkanaArt from '../games/arkana/art/art.config.js';
 
 /** Konfiguracije iger z AI grafiko (nova igra: dodaj sem). */
@@ -44,6 +44,10 @@ export function artToolsTests(test, { eq, ok }) {
     ok(LIMIT_RE.test("You've hit your usage limit. Try again in 2 hours") && LIMIT_RE.test('HTTP 429 Too Many Requests'));
     ok(!LIMIT_RE.test('Obe ilustraciji sta narejeni.'));
     ok(EXT.test('zlatorog.webp') && !EXT.test('../x.webp') && !EXT.test('x.svg'));
+    const log = '{"rate_limits":{"limit_id":"codex","primary":{"used_percent":3.0,"window_minutes":300,"resets_at":1797172285},"secondary":{"used_percent":1.0,"window_minutes":10080,"resets_at":1797759085}}}\n{"rate_limits":{"limit_id":"codex","primary":{"used_percent":7.5,"window_minutes":300,"resets_at":1797172285},"secondary":{"used_percent":2.0,"window_minutes":10080,"resets_at":1797759085}}}';
+    const u = parseUsage(log);
+    eq([u.h5, u.week], [7.5, 2], 'zadnje stanje porabe');
+    ok(usageText(u).startsWith('5 h: 7.5 % · teden: 2 %') && parseUsage('nič') === null && usageText(null) === 'poraba ni znana');
   });
   test('art: konfiguracije iger — enolični id-ji, prompt za vsako sliko, veljavna specifikacija', () => {
     for (const [game, c] of Object.entries(CONFIGS)) {

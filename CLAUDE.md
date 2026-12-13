@@ -88,8 +88,9 @@ Claude jih naroča, pregleda in vključi. Vzorec: Arkana (`games/arkana/art/`). 
   **Ne generiraj** slik avtorsko zaščitenih likov ali blagovnih znamk (npr. Herodle: Marvel/DC).
 - **Potek** (vse prek `node tools/art.mjs <ukaz> <igra>`):
   1. `next` / `prompts --next 8` — kaj je na vrsti (najprej »popravi«, nato manjkajoče).
-  2. `run --next 8` — pošlje skupino Codexu (`codex exec -s workspace-write --ephemeral`; piše **samo** v `art/img/`, ne
-     commita, ne dodaja npm odvisnosti), nato manifest in `STATUS.md`. Nikoli `--dangerously-bypass-…`.
+  2. `run --next 8` — pošlje skupino Codexu (`codex exec -s workspace-write`; piše **samo** v `art/img/`, ne
+     commita, ne dodaja npm odvisnosti), nato manifest in `STATUS.md`. Porabo Codexa (5 h / teden) prebere iz
+     njegovega dnevnika seje (`~/.codex/sessions`, brez dodatne porabe) in jo zapiše v `runs.json` in `STATUS.md`. Nikoli `--dangerously-bypass-…`.
   3. Claude slike pogleda (Read) in v primerjavi; `review <id> ok|popravi "opomba"` → `art/review.json`.
   4. Pokaži uporabniku; commit šele po potrditvi. Vir v `CREDITS.md` (OpenAI GPT Image prek Codex ImageGen).
 - **Poraba:** napredek so same slike — prekinjen zagon nadaljuje pri prvi manjkajoči. Ko Codexu zmanjka porabe
