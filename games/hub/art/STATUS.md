@@ -1,0 +1,61 @@
+# Nadzorna plošča — naslovne slike iger — stanje slik
+
+Ustvari: `node tools/art.mjs status hub` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
+
+**34 slik:** ✅ 34 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
+
+**Vse slike so narejene.**
+
+## Zadnji zagoni
+
+| Čas | Zahtevano | Narejeno | Izid | Poraba Codexa po zagonu |
+|---|---:|---:|---|---|
+| 2026-12-13 12:28 | 7 | 7 | vse narejeno | 5 h: 68 % · teden: 11 % · ponastavitev 15:31 |
+| 2026-12-13 12:24 | 8 | 8 | vse narejeno | 5 h: 65 % · teden: 10 % · ponastavitev 15:31 |
+| 2026-12-13 12:18 | 8 | 7 | delno narejeno — manjka: minigolf3d | 5 h: 63 % · teden: 10 % · ponastavitev 15:31 |
+| 2026-12-13 12:11 | 8 | 6 | delno narejeno — manjka: svetisce, patrulja | 5 h: 59 % · teden: 9 % · ponastavitev 15:31 |
+| 2026-12-13 12:02 | 8 | 8 | vse narejeno | 5 h: 56 % · teden: 9 % · ponastavitev 15:31 |
+
+## Igre (live)
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `reakcija` | Reakcija | ✅ ok |  |
+| `pinball` | Alu Pinball | ✅ ok |  |
+| `bozicni-pinball` | Božični pinball | ✅ ok |  |
+| `ladjice` | Potapljanje ladjic | ✅ ok |  |
+| `krogla` | Hrčkova krogla | ✅ ok |  |
+| `rusilec` | Rušilec | ✅ ok |  |
+| `zaporedje` | Zaporedje | ✅ ok |  |
+| `herodle` | Herodle | ✅ ok |  |
+| `frnikole` | Dirka frnikol | ✅ ok |  |
+| `skoki` | Smučarski skoki | ✅ ok |  |
+| `ustavi-uro` | Ustavi uro | ✅ ok |  |
+| `svetisce` | Pot v svetišče | ✅ ok |  |
+| `patrulja` | Letalska patrulja | ✅ ok |  |
+| `kolo` | Kamnito kolo | ✅ ok |  |
+| `arkana` | Arkana | ✅ ok |  |
+| `motorist` | Motorist | ✅ ok |  |
+| `gneca` | Gneča | ✅ ok |  |
+| `kazino` | Kazino | ✅ ok |  |
+| `minigolf3d` | Minigolf 3D | ✅ ok |  |
+
+## Kmalu (neobvezno)
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `bomba-arena` | Bomba arena | ✅ ok |  |
+| `lane-wars` | Lane wars skozi dobe | ✅ ok |  |
+| `topovi` | Topovi na terenu | ✅ ok |  |
+| `pescena-ura` | Peščena ura | ✅ ok |  |
+| `kleti` | Grajske kleti | ✅ ok |  |
+| `plemena` | Plemena | ✅ ok |  |
+| `heks-mapa` | Osvajanje heks mape | ✅ ok |  |
+| `obramba-gradu` | Obramba gradu | ✅ ok |  |
+| `kresnik` | Kresnik | ✅ ok |  |
+| `celice` | Celice arena | ✅ ok |  |
+| `dirke` | Avtomobilčki | ✅ ok |  |
+| `risi-ugibaj` | Riši in ugibaj | ✅ ok |  |
+| `kviz` | Kviz | ✅ ok |  |
+| `izdajalec` | Kdo je izdajalec | ✅ ok |  |
+| `retro-arkada` | Retro arkada | ✅ ok |  |

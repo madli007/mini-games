@@ -139,6 +139,31 @@ a.dash-game:hover { transform: translateY(-3px); border-color: var(--gc); box-sh
 .dash-game__name { font: 400 12px/1.5 var(--mg-font-title); color: var(--gc); text-transform: uppercase; }
 .dash-game__desc { color: var(--mg-dim); font-size: 15px; flex: 1; }
 .dash-game__tags { display: flex; flex-wrap: wrap; gap: 4px; }
+/* naslovna slika na vrhu kartice (rezerva brez nje: sedanji videz) */
+.dash-game__art {
+  position: relative;
+  margin: calc(-1 * var(--mg-s4)) calc(-1 * var(--mg-s4)) 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: calc(var(--mg-r3) - 2px) calc(var(--mg-r3) - 2px) 0 0;
+  background: color-mix(in srgb, var(--gc) 12%, #0b0d22);
+}
+.dash-game__art img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
+.dash-game__art::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 40%;
+  background: linear-gradient(180deg, transparent, var(--mg-panel-2));
+  pointer-events: none;
+}
+a.dash-game:hover .dash-game__art img { transform: scale(1.04); }
+.dash-game--art .dash-game__top { position: relative; align-items: flex-end; margin-top: -30px; }
+.dash-game--art .dash-game__icon { background: color-mix(in srgb, var(--gc) 22%, #0b0d22); box-shadow: 0 4px 14px #0008; }
+@media (prefers-reduced-motion: reduce) {
+  .dash-game__art img { transition: none; }
+  a.dash-game:hover .dash-game__art img { transform: none; }
+}
 .dash-game--soon { filter: grayscale(.7) brightness(.7); box-shadow: none; cursor: default; }
 .dash-game--soon .dash-game__soon {
   position: absolute;

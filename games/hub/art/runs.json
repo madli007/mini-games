@@ -1,0 +1,157 @@
+[
+  {
+    "t": "2026-12-13 12:02",
+    "asked": [
+      "reakcija",
+      "pinball",
+      "bozicni-pinball",
+      "ladjice",
+      "krogla",
+      "rusilec",
+      "zaporedje",
+      "herodle"
+    ],
+    "done": [
+      "reakcija",
+      "pinball",
+      "bozicni-pinball",
+      "ladjice",
+      "krogla",
+      "rusilec",
+      "zaporedje",
+      "herodle"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 6,
+    "usage": {
+      "h5": 56,
+      "week": 9,
+      "reset": "2026-12-13T14:31:25.000Z"
+    }
+  },
+  {
+    "t": "2026-12-13 12:11",
+    "asked": [
+      "frnikole",
+      "skoki",
+      "ustavi-uro",
+      "svetisce",
+      "patrulja",
+      "kolo",
+      "arkana",
+      "motorist"
+    ],
+    "done": [
+      "frnikole",
+      "skoki",
+      "ustavi-uro",
+      "kolo",
+      "arkana",
+      "motorist"
+    ],
+    "missing": [
+      "svetisce",
+      "patrulja"
+    ],
+    "result": "delno narejeno",
+    "min": 9,
+    "usage": {
+      "h5": 59,
+      "week": 9,
+      "reset": "2026-12-13T14:31:25.000Z"
+    }
+  },
+  {
+    "t": "2026-12-13 12:18",
+    "asked": [
+      "skoki",
+      "arkana",
+      "svetisce",
+      "patrulja",
+      "gneca",
+      "kazino",
+      "minigolf3d",
+      "bomba-arena"
+    ],
+    "done": [
+      "skoki",
+      "arkana",
+      "svetisce",
+      "patrulja",
+      "gneca",
+      "kazino",
+      "bomba-arena"
+    ],
+    "missing": [
+      "minigolf3d"
+    ],
+    "result": "delno narejeno",
+    "min": 6,
+    "usage": {
+      "h5": 63,
+      "week": 10,
+      "reset": "2026-12-13T14:31:25.000Z"
+    }
+  },
+  {
+    "t": "2026-12-13 12:24",
+    "asked": [
+      "minigolf3d",
+      "lane-wars",
+      "topovi",
+      "pescena-ura",
+      "kleti",
+      "plemena",
+      "heks-mapa",
+      "obramba-gradu"
+    ],
+    "done": [
+      "minigolf3d",
+      "lane-wars",
+      "topovi",
+      "pescena-ura",
+      "kleti",
+      "plemena",
+      "heks-mapa",
+      "obramba-gradu"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 5,
+    "usage": {
+      "h5": 65,
+      "week": 10,
+      "reset": "2026-12-13T14:31:25.000Z"
+    }
+  },
+  {
+    "t": "2026-12-13 12:28",
+    "asked": [
+      "kresnik",
+      "celice",
+      "dirke",
+      "risi-ugibaj",
+      "kviz",
+      "izdajalec",
+      "retro-arkada"
+    ],
+    "done": [
+      "kresnik",
+      "celice",
+      "dirke",
+      "risi-ugibaj",
+      "kviz",
+      "izdajalec",
+      "retro-arkada"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 4,
+    "usage": {
+      "h5": 68,
+      "week": 11,
+      "reset": "2026-12-13T14:31:25.000Z"
+    }
+  }
+]

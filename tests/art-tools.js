@@ -4,9 +4,11 @@
    ===================================================================== */
 import { itemState, nextItems, codexPrompt, statusMarkdown, promptsMarkdown, manifestJs, LIMIT_RE, EXT, parseUsage, usageText } from '../tools/art.mjs';
 import arkanaArt from '../games/arkana/art/art.config.js';
+import hubArt, { GAMES as HUB_GAMES } from '../games/hub/art/art.config.js';
+import { HUB_ART } from '../games/hub/art/img/index.js';
 
 /** Konfiguracije iger z AI grafiko (nova igra: dodaj sem). */
-const CONFIGS = { arkana: arkanaArt };
+const CONFIGS = { arkana: arkanaArt, hub: hubArt };
 
 const items = [
   { id: 'a', name: 'A', group: 'G1', prompt: 'pa' },
@@ -58,5 +60,18 @@ export function artToolsTests(test, { eq, ok }) {
       ok(c.title, game + ': naslov');
     }
     return Object.keys(CONFIGS).join(', ');
+  });
+  test('art: hub — naslovna slika za vsako igro iz games.json (live in soon), manifest le z znanimi id-ji', ctx => {
+    if (!ctx?.games) return 'preskočeno (brez games.json)';
+    const live = ctx.games.filter(g => g.status === 'live').map(g => g.id).sort();
+    const soon = ctx.games.filter(g => g.status !== 'live').map(g => g.id).sort();
+    eq(HUB_GAMES.live.map(g => g.id).sort(), live, 'live igre');
+    eq(HUB_GAMES.soon.map(g => g.id).sort(), soon, 'igre kmalu');
+    const ids = new Set(hubArt.items().map(i => i.id));
+    for (const [id, a] of Object.entries(HUB_ART)) ok(ids.has(id) && /^[a-z0-9-]+\.(webp|png|jpe?g)$/.test(a.f) && /^[0-9a-f]{8}$/.test(a.v), 'manifest: ' + id);
+    ok(hubArt.spec.aspect === '16:9' && /No text/.test(hubArt.avoid) && /trademark/.test(hubArt.avoid), 'slog: 16:9, brez besedila in znamk');
+    const her = hubArt.items().find(i => i.id === 'herodle').prompt;
+    ok(/no character/i.test(her) && /nothing from Marvel or DC/.test(her), 'Herodle: le nevtralen motiv');
+    return `${Object.keys(HUB_ART).length}/${ids.size} slik`;
   });
 }

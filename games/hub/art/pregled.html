@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Nadzorna plošča · pregled naslovnih slik</title>
+<link rel="stylesheet" href="../../../shared/ui.css">
+<style>
+  .pg { max-width: 1400px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+  .pg-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+  .pg-it { display: flex; flex-direction: column; gap: 6px; padding: 10px; }
+  .pg-it img, .pg-none { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; display: block; }
+  .pg-none { display: grid; place-items: center; border: 2px dashed rgba(255, 255, 255, .25); font-size: 40px; }
+  .pg-it h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; justify-content: space-between; }
+  .pg-it details { font-size: 12px; opacity: .75; }
+</style>
+</head>
+<body class="mg">
+<main class="pg">
+  <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <h2 style="margin:0">Naslovne slike iger · pregled</h2>
+    <a class="mg-btn mg-btn--ghost mg-btn--small" href="../../../">← Nadzorna plošča</a>
+  </div>
+  <p class="mg-muted mg-small" data-info style="margin:0"></p>
+  <div class="pg-grid" data-list></div>
+</main>
+<script type="module">
+  import cfg from './art.config.js';
+  import { HUB_ART } from './img/index.js';
+  import { itemState } from '../../../tools/art.mjs';
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const review = await fetch('review.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const games = await fetch('../../../games.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => []);
+  const icon = id => games.find(g => g.id === id)?.icon || '🎮';
+  const ST = { ok: '✅', pregled: '👀', popravi: '🔁', manjka: '⬜' };
+  const only = new URLSearchParams(location.search).get('ids')?.split(',');
+  const items = cfg.items().filter(it => !only || only.includes(it.id));
+  document.querySelector('[data-info]').textContent = `${Object.keys(HUB_ART).length} slik od ${cfg.items().length} · ?ids=a,b za izbor`;
+  document.querySelector('[data-list]').innerHTML = items.map(it => {
+    const a = HUB_ART[it.id], st = itemState(it.id, HUB_ART, review);
+    return `<div class="mg-card pg-it">
+      ${a ? `<img src="img/${esc(a.f)}?v=${esc(a.v)}" alt="${esc(it.name)}">` : `<div class="pg-none">${esc(icon(it.id))}</div>`}
+      <h3><span>${esc(icon(it.id))} ${esc(it.name)} <code class="mg-muted">${esc(it.id)}</code></span><span title="${st}">${ST[st]}</span></h3>
+      ${review[it.id]?.note ? `<div class="mg-small">${esc(review[it.id].note)}</div>` : ''}
+      <details><summary>prompt</summary>${esc(it.prompt)}</details>
+    </div>`;
+  }).join('');
+</script>
+</body>
+</html>

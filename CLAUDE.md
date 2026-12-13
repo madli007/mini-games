@@ -84,6 +84,9 @@ Claude jih naroča, pregleda in vključi. Vzorec: Arkana (`games/arkana/art/`). 
 - Igra ima `games/<id>/art/art.config.js` (`title`, `spec` {w, h, aspect, maxKB, format}, `items()` → {id, name, group,
   prompt, draft}, neobvezno `style`/`avoid`), slike v `art/img/<id>.webp` in ustvarjeni `art/img/index.js` (manifest s
   hashem vsebine). Konfiguracijo dodaj v `CONFIGS` v `tests/art-tools.js`.
+  Skupna sredstva, ki niso igra, imajo enako mapo pod `games/hub/art/` (`node tools/art.mjs … hub`): naslovne slike iger
+  na kartici nadzorne plošče (id = id igre iz `games.json`; nova igra → opis v `art.config.js`, sicer test pade); pregled v
+  mreži: `games/hub/art/pregled.html`.
 - Skupni slog je en sam niz v vsakem promptu (sicer slog med slikami leze narazen). Ročni opisi za like iz izročila
   (osnutki iz podatkov so le za začetek). Okraski samo, kjer res obstajajo; nič na nebu ali na živalih.
   **Ne generiraj** slik avtorsko zaščitenih likov ali blagovnih znamk (npr. Herodle: Marvel/DC).

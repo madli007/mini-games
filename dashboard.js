@@ -23,6 +23,22 @@ const gameHref = (g, room) => {
 };
 const icon = g => /\.(svg|png)$/i.test(g.icon) ? `<img src="${esc(g.icon)}" alt="">` : esc(g.icon);
 
+/* Naslovne slike iger (games/hub/art, node tools/art.mjs … hub). Rezerva: brez slike ali ob napaki nalaganja ostane emoji kartica. */
+const HUB_ART_DIR = 'games/hub/art/img/';
+let HUB_ART = {};
+try { ({ HUB_ART } = await import('./games/hub/art/img/index.js')); } catch (e) { console.warn('Naslovne slike iger:', e); }
+const gameArt = g => {
+  const a = HUB_ART[g.id];
+  return a ? `<div class="dash-game__art"><img src="${esc(HUB_ART_DIR + a.f)}?v=${esc(a.v)}" alt="" loading="lazy" decoding="async" width="768" height="432"></div>` : '';
+};
+/** Slika se ni naložila → odstrani pas in vrni sedanji videz kartice (error ne mehurči, zato poslušamo v zajemu). */
+function artFallback(e) {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || !img.parentElement?.classList.contains('dash-game__art')) return;
+  img.closest('.dash-game')?.classList.remove('dash-game--art');
+  img.parentElement.remove();
+}
+
 /* --------------------------------------------------------------- glava */
 function header() {
   const el = ui.header({ title: '', back: false, join: true, chip: 'profile' });
@@ -407,9 +423,10 @@ function renderGames() {
   $('#games').innerHTML = list.length ? list.map(g => {
     const live = g.status === 'live';
     const pl = g.players.min === g.players.max ? `${g.players.min}` : `${g.players.min}–${g.players.max}`;
-    const tag = `${live ? 'a' : 'div'} class="dash-game ${live ? '' : 'dash-game--soon'}" style="--gc:${esc(g.color || '#ffd23f')}" ${live ? `href="${esc(gameHref(g))}"` : 'aria-disabled="true"'}`;
+    const art = gameArt(g);
+    const tag = `${live ? 'a' : 'div'} class="dash-game ${live ? '' : 'dash-game--soon'} ${art ? 'dash-game--art' : ''}"style="--gc:${esc(g.color || '#ffd23f')}" ${live ? `href="${esc(gameHref(g))}"` : 'aria-disabled="true"'}`;
     return `<${tag}>
-      ${live ? '' : '<span class="dash-game__soon">Kmalu</span>'}
+      ${art}${live ? '' : '<span class="dash-game__soon">Kmalu</span>'}
       <div class="dash-game__top"><span class="dash-game__icon">${icon(g)}</span><span class="dash-game__name">${esc(g.name)}</span></div>
       <div class="dash-game__desc">${esc(g.online && hub.offline ? g.name + ' deluje samo s povezavo.' : g.description)}</div>
       <div class="dash-game__tags">
@@ -470,6 +487,7 @@ function renderRecapBanner() {
 
 /* --------------------------------------------------------------- zagon */
 async function main() {
+  $('#games').addEventListener('error', artFallback, true);
   try { games = await hub.games(); } catch (e) { console.error('games.json:', e); games = []; }
   renderGames();
   await hub.init({ requireProfile: false });
