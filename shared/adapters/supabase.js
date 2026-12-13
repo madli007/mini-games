@@ -61,7 +61,7 @@ const MESSAGES = {
   not_craftable: 'Super in ultra redkih kart ni mogoče izdelati.',
   craft_max: 'Te karte imaš že dovolj izvodov.',
 };
-const ARKANA_RPC = ['state', 'starter', 'open_pack', 'reward', 'exchange', 'dismantle', 'craft', 'album', 'campaign_state', 'campaign_win', 'campaign_chest', 'campaign_buy'];
+const ARKANA_RPC = ['state', 'starter', 'open_pack', 'reward', 'dismantle', 'craft', 'album', 'campaign_state', 'campaign_win', 'campaign_chest', 'campaign_buy'];
 
 /** Vrstica objavljene proge (profil avtorja splošči kot pri ghostih). */
 function levelRow(r) {

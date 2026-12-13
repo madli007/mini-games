@@ -48,8 +48,6 @@ export function errText(e) {
     online_only: 'Zbirka deluje samo s povezavo.',
     not_enough_iskre: 'Premalo isker ✦.',
     not_enough_prah: 'Premalo prahu.',
-    not_enough_coins: 'Premalo kovancev.',
-    exchange_limit: 'Današnje menjave so porabljene. Vrni se jutri.',
     too_fast: 'Prehitro — počakaj trenutek.',
     daily_limit: 'Dosežena je dnevna meja paketkov (100).',
     not_owned: 'Te karte nimaš (ali ne toliko izvodov).',

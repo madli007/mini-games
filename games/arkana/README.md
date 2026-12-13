@@ -92,9 +92,9 @@ izven ciljnih 40–60 %, a znotraj meje testa; Voda je najšibkejši deck (povpr
 Samo online (`supabase/games/arkana.sql`, `hub.arkana(fn)`); offline: »Zbirka deluje samo s povezavo«, trening in peskovnik
 delujeta naprej. Klient nikamor ne piše neposredno — vse gre skozi `private.*` (security definer) z `public` ovojnicami.
 
-- **Iskre ✦** (`arkana_wallets`, dnevnik `arkana_ledger`) so ločena valuta; iskre → kovanci ne obstaja. Viri: ob prvem obisku
-  300 ✦, dnevna nagrada 30 ✦, zmaga v treningu (Vajenec 8, Vešč 12, Mojster 20; največ 5 na dan, najmanj 45 s med njimi;
-  `arkana_reward`), menjava 20 🪙 → 50 ✦ do 3× na dan (`arkana_exchange`, zapis tudi v `coin_ledger`).
+- **Iskre ✦** (`arkana_wallets`, dnevnik `arkana_ledger`) so zaprt sistem: s kovanci 🪙 se ne menjajo v nobeno smer. Viri: ob
+  prvem obisku 300 ✦, dnevna nagrada 50 ✦, zmaga v treningu (Vajenec 10, Vešč 15, Mojster 25; največ 5 na dan, najmanj 45 s
+  med njimi; `arkana_reward`) in kampanja (spodaj). Menjava 20 🪙 → 50 ✦ je bila odstranjena (dec. 2026), nagrade so dvignjene.
 - **Paketek »Zora arkan«** (100 ✦, odpri 1 ali 5): 9 kart = 7 navadnih, reža »redka ali boljša« (redka 75 %, super 20 %,
   ultra 5 %) in zlata reža (50 / 32 / 18 %). V paketku se karta ne ponovi. Različica za vsako karto posebej: ultimativna 0,28 %
   (≈ 1 na 40 paketkov), duh 0,44 % samo pri super in ultra (≈ 1 na 300). **Varovalka:** najkasneje vsak 10. paketek ima ultro
@@ -116,15 +116,15 @@ delujeta naprej. Klient nikamor ne piše neposredno — vse gre skozi `private.*
 paketki in dnevniki le lastniku. Strežnik hrani le povzetek karte (`cardData`: ime, vrsta, element, raven) — pravila in
 besedila ostanejo v `set1.js`, `node tools/arkana-sql.mjs --write` obnovi blok, test preveri ujemanje.
 
-**Gospodarstvo** (`node tests/arkana-econ-sim.js`, 300 igralcev; tipičen igralec: dnevna nagrada, 5 zmag Vešč, 1 menjava):
+**Gospodarstvo** (`node tests/arkana-econ-sim.js`, 300 igralcev; tipičen igralec brez kampanje: dnevna nagrada, 5 zmag Vešč):
 
 | | rezultat | cilj (test) |
 |---|---|---|
-| iskre na dan | 140 ✦ (30 + 5×12 + 50) | |
-| paketkov na dan | 1,49 | 1–2 |
+| iskre na dan | 125 ✦ (50 + 5×15) | |
+| paketkov na dan | 1,33 | 1–2 |
 | 50 % albuma | 1. dan (začetni deck + 3 paketki) | |
-| 90 % albuma | 16. dan | 10–30 |
-| 100 % albuma (mediana / 90. percentil) | 64. / 104. dan | 45–95 |
+| 90 % albuma | 18. dan | 10–30 |
+| 100 % albuma (mediana / 90. percentil) | 71. / 117. dan | 45–95 |
 | ultra na paketek | 25,0 % z varovalko (23,3 % brez) | |
 | ultimativna / duh | ≈ 1 na 40 / 1 na 303 paketkov | |
 

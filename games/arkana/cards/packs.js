@@ -12,14 +12,13 @@ export const RARITIES = ['navadna', 'redka', 'super', 'ultra'];
 export const FINISHES = ['osnovna', 'ultimativna', 'duh'];
 export const FINISH_NAME = { osnovna: 'Osnovna', ultimativna: 'Ultimativna', duh: 'Duh' };
 
-/** Gospodarstvo isker ✦ (enako v SQL prek konfiguracije 'economy'). Iskre → kovanci ne obstaja. */
+/** Gospodarstvo isker ✦ (enako v SQL prek konfiguracije 'economy'). Zaprt sistem: iskre se ne menjajo s kovanci (v nobeno smer). */
 export const ECONOMY = {
   start: 300,                                     // prvi obisk
-  daily: 30,                                      // prvi obisk dneva
-  training: { vajenec: 8, vesc: 12, mojster: 20 }, // zmaga v treningu
+  daily: 50,                                      // prvi obisk dneva
+  training: { vajenec: 10, vesc: 15, mojster: 25 }, // zmaga v treningu
   trainingPerDay: 5,
   trainingGapSec: 45,                              // najmanj med dvema nagradama (dvoboj traja dlje)
-  exchange: { coins: 20, iskre: 50, perDay: 3 },   // kovanci → iskre
   starterPacks: 3,
 };
 

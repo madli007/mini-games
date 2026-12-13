@@ -1,5 +1,5 @@
 /* =====================================================================
-   ARKANA — paketki: trgovina (iskre, varovalka, verjetnosti, menjava), obred odpiranja, povzetek.
+   ARKANA — paketki: trgovina (iskre, varovalka, verjetnosti), obred odpiranja, povzetek.
    Žreb je že opravljen na strežniku, preden se obred začne (karte so v zbirki; osvežitev sredi obreda ničesar
    ne izgubi — povzetek se znova odpre iz »Zadnji paketek«).
    ===================================================================== */
@@ -66,7 +66,7 @@ export function oddsModal(ui) {
 
 /* ------------------------------------------------------------ trgovina */
 /**
- * ctx: { hub, ui, root, onBack, onOpened(res), onDismantled(n), onExchanged() }
+ * ctx: { hub, ui, root, onBack, onOpened(res), onDismantled(n) }
  */
 export function shopScreen(ctx) {
   const { hub, ui, root } = ctx;
@@ -76,7 +76,7 @@ export function shopScreen(ctx) {
     const n = unopened();
     const cost5 = Math.max(0, 5 - n) * P.price;
     const can1 = n > 0 || st.iskre >= P.price, can5 = st.iskre >= cost5;
-    const ex = st.exchange || {}, tr = st.training || {};
+    const tr = st.training || {};
     root.innerHTML = `<section class="ak-screen mg-container ak-shopscr">
       <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← Meni</button><h2 class="ak-h2" style="margin:0">Paketki</h2></div>${walletHTML()}</div>
       <div class="mg-card ak-shop">
@@ -97,9 +97,8 @@ export function shopScreen(ctx) {
         <h3 class="ak-h3" style="margin:0">Kako dobim iskre ✦</h3>
         <p class="mg-small" style="margin:0">• Dnevna nagrada ob prvem obisku dneva: <b>${ECONOMY.daily} ✦</b><br>
         • Zmaga v treningu: Vajenec ${ECONOMY.training.vajenec}, Vešč ${ECONOMY.training.vesc}, Mojster ${ECONOMY.training.mojster} ✦ (še <b>${tr.left ?? 0}/${tr.per_day ?? 5}</b> nagrajenih zmag danes)<br>
-        • Menjava kovancev: ${ex.coins ?? 20} 🪙 → ${ex.iskre ?? 50} ✦ (še <b>${ex.left ?? 0}/${ex.per_day ?? 3}</b> danes)</p>
-        <p class="mg-small mg-muted" style="margin:0">Isker ni mogoče zamenjati nazaj v kovance.</p>
-        <div><button class="mg-btn mg-btn--green mg-btn--small" data-ex ${ex.left > 0 && hub.coins >= (ex.coins ?? 20) ? '' : 'disabled'}>Zamenjaj ${ex.coins ?? 20} 🪙 → ${ex.iskre ?? 50} ✦</button></div>
+        • Kampanja: prve zmage, nove zvezdice, ponovne zmage in skrinje</p>
+        <p class="mg-small mg-muted" style="margin:0">Iskre so valuta samo za Arkano — ne menjajo se s kovanci 🪙.</p>
       </div>
     </section>`;
     root.querySelector('.ak-shopscr').addEventListener('click', onClick);
@@ -112,17 +111,6 @@ export function shopScreen(ctx) {
     if (b.dataset.back != null) { ctx.onBack(); return; }
     if (b.dataset.odds != null) { oddsModal(ui); return; }
     if (b.dataset.last != null) { await summary(col.st.last.map(p => ({ source: p.source, cards: p.cards })), { ...ctx, fromLog: true }); render(); return; }
-    if (b.dataset.ex != null) {
-      busy = true;
-      try {
-        applyState(await hub.arkana('exchange'));
-        ui.toast(`+${col.st.exchange?.iskre ?? 50} ✦`, { icon: '✦' });
-        ctx.onExchanged?.();
-      } catch (err) { SND.play('error'); ui.toast(errText(err), { icon: '⚠' }); }
-      busy = false;
-      render();
-      return;
-    }
     if (b.dataset.open) {
       busy = true;
       b.disabled = true;

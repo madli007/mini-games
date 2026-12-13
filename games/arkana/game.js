@@ -644,7 +644,7 @@ async function afterDismantle(n) {
 }
 function packsScreen() {
   show('<div data-shop></div>');
-  shopScreen({ hub, ui, root: app.querySelector('[data-shop]'), onBack: () => menu(), onOpened: afterOpen, onDismantled: afterDismantle, onExchanged: headerIskre });
+  shopScreen({ hub, ui, root: app.querySelector('[data-shop]'), onBack: () => menu(), onOpened: afterOpen, onDismantled: afterDismantle });
 }
 function albumView() {
   show('<div data-alb></div>');

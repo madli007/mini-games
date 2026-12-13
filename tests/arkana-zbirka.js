@@ -105,7 +105,7 @@ export function arkanaZbirkaTests(test, { eq, ok }) {
   });
   test('arkana zbirka: offline zavrne RPC-je (online_only), naloge', async ctx => {
     const b = new LocalBackend({ userId: 'ak-test' });
-    for (const fn of ['state', 'open_pack', 'starter', 'reward', 'exchange', 'dismantle', 'craft', 'album']) {
+    for (const fn of ['state', 'open_pack', 'starter', 'reward', 'dismantle', 'craft', 'album']) {
       let code = null;
       try { await b.arkana(fn, {}); } catch (e) { code = e.code; }
       eq(code, 'online_only', fn);

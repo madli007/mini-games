@@ -1,7 +1,7 @@
 /* =====================================================================
    Arkana — uglasitev gospodarstva zbiranja (prompt 73).
    node tests/arkana-econ-sim.js [--n 300] [--quiet]
-   Tipičen igralec: dnevna nagrada, 5 zmag treninga (Vešč), 1 menjava kovancev na dan; odpre vse, kar lahko,
+   Tipičen igralec: dnevna nagrada, 5 zmag treninga (Vešč) na dan (brez kampanje); odpre vse, kar lahko,
    razstavi odvečne (nad 3) in izdela manjkajoče navadne/redke. Uporablja isto konfiguracijo in isti žreb
    kot strežnik (games/arkana/cards/packs.js = private.arkana_roll).
    Kampanja (prompt 74): drugi igralec poleg tega vsak dan premaga ~0,8 novega vozlišča kampanje (prva zmaga +
@@ -36,7 +36,7 @@ export function campaignTotals() {
 }
 
 const RAR = Object.fromEntries(SET1.map(c => [c.id, c.rarity]));
-const PER_DAY = ECONOMY.daily + ECONOMY.trainingPerDay * ECONOMY.training.vesc + ECONOMY.exchange.iskre;
+const PER_DAY = ECONOMY.daily + ECONOMY.trainingPerDay * ECONOMY.training.vesc;
 
 /** En igralec do 100 % (ali maxDays). Vrne { d50, d90, d100, packs, firstUlt, firstDuh }. */
 export function player(seed, { maxDays = 200, cfg = packConfig(), pityOn = true, camp = false } = {}) {
@@ -53,7 +53,7 @@ export function player(seed, { maxDays = 200, cfg = packConfig(), pityOn = true,
   const res = { d50: null, d90: null, d100: null };
   for (let day = 1; day <= maxDays; day++) {
     if (day > 1) iskre += ECONOMY.daily;
-    iskre += ECONOMY.trainingPerDay * ECONOMY.training.vesc + ECONOMY.exchange.iskre;
+    iskre += ECONOMY.trainingPerDay * ECONOMY.training.vesc;
     if (camp) {
       if (day > 1) iskre += CAMP.replaysPerDay * lastReplay;
       for (acc += CAMP.nodesPerDay; acc >= 1 && gi < gains.length; acc--) {
@@ -143,7 +143,7 @@ export function checkTargets(r) {
 
 export function formatEcon(r) {
   return [
-    `iskre na dan: ${r.perDayIskre} ✦ (${ECONOMY.daily} dnevna + ${ECONOMY.trainingPerDay}×${ECONOMY.training.vesc} trening + ${ECONOMY.exchange.iskre} menjava), paketek ${PACKS.zora.price} ✦`,
+    `iskre na dan: ${r.perDayIskre} ✦ (${ECONOMY.daily} dnevna + ${ECONOMY.trainingPerDay}×${ECONOMY.training.vesc} trening), paketek ${PACKS.zora.price} ✦`,
     `paketkov na dan: ${r.packsPerDay.toFixed(2)}`,
     `album (mediana ${r.n} igralcev): 50 % ${r.d50}. dan, 90 % ${r.d90}. dan, 100 % ${r.d100}. dan (90. percentil ${r.d100p90}.)`,
     `ultra na paketek: ${(r.ultRate * 100).toFixed(1)} % z varovalko, ${(r.ultRateNo * 100).toFixed(1)} % brez; 100 % brez varovalke: ${r.noPityD100 ?? "—"}. dan`,

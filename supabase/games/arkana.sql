@@ -3,9 +3,9 @@
 --
 --  Idempotentno. Zahteva supabase/schema.sql (private.mg_today, private.mg_imul, profiles, coin_ledger).
 --  Klient ničesar ne piše in ne žreba: samo RPC arkana_state(), arkana_starter(deck), arkana_open_pack(komplet, n),
---  arkana_reward('training', težavnost), arkana_exchange(), arkana_dismantle(karte), arkana_craft(karta),
+--  arkana_reward('training', težavnost), arkana_dismantle(karte), arkana_craft(karta),
 --  arkana_album(igralec); kampanja (prompt 74): arkana_campaign_state/win/chest/buy (razdelek KAMPANJA).
---  Iskre -> kovanci NE OBSTAJA (ne neposredno ne posredno). Kovanci -> iskre: arkana_exchange().
+--  Iskre so zaprt sistem: s kovanci se ne menjajo v nobeno smer (ne neposredno ne posredno).
 --  Žreb: private.arkana_roll = rollPack v games/arkana/cards/packs.js (enakost: tests/arkana-golden.json).
 --  Katalog, paketki, gospodarstvo in začetni decki: blok ARKANA_DATA (node tools/arkana-sql.mjs --write).
 --  Zbirke so berljive vsem prijavljenim (menjava v 76, »poglej album prijatelja«); denarnice, dnevniki in
@@ -38,8 +38,6 @@ create table if not exists public.arkana_wallets (
   train_day   date,                                    -- nagrade treninga: števec za dan
   train_n     int not null default 0,
   train_at    timestamptz,
-  ex_day      date,                                    -- menjava kovanci -> iskre
-  ex_n        int not null default 0,
   sec_at      timestamptz,                             -- omejitev hitrosti: okno 1 s
   sec_n       int not null default 0,
   day_at      date,                                    -- dnevna meja paketkov
@@ -82,7 +80,7 @@ create table if not exists public.arkana_pack_log (
 );
 create index if not exists arkana_pack_log_user_time on public.arkana_pack_log (user_id, created_at desc);
 
--- dnevnik isker in prahu (razlogi: start, daily, training, exchange, pack, dismantle, craft; 74–76 dodajo svoje)
+-- dnevnik isker in prahu (razlogi: start, daily, training, pack, (zgodovinsko exchange), dismantle, craft; 74–76 dodajo svoje)
 create table if not exists public.arkana_ledger (
   id          bigint generated always as identity primary key,
   user_id     uuid not null references public.profiles(id) on delete cascade,
@@ -320,10 +318,7 @@ begin
     'packs', (select coalesce(jsonb_object_agg(x.set, x.n), '{}'::jsonb)
                 from (select p.set, sum(p.qty)::int n from public.arkana_packs p where p.user_id = p_uid group by p.set) x),
     'training', jsonb_build_object('per_day', (eco ->> 'trainingPerDay')::int,
-       'left', greatest(0, (eco ->> 'trainingPerDay')::int - case when w.train_day = d then w.train_n else 0 end)),
-    'exchange', jsonb_build_object('coins', (eco #>> '{exchange,coins}')::int, 'iskre', (eco #>> '{exchange,iskre}')::int,
-       'per_day', (eco #>> '{exchange,perDay}')::int,
-       'left', greatest(0, (eco #>> '{exchange,perDay}')::int - case when w.ex_day = d then w.ex_n else 0 end)));
+       'left', greatest(0, (eco ->> 'trainingPerDay')::int - case when w.train_day = d then w.train_n else 0 end)));
 end $$;
 
 -- ---------------------------------------------------------------------
@@ -487,33 +482,10 @@ begin
   return jsonb_build_object('granted', amt, 'left', (eco ->> 'trainingPerDay')::int - n - 1, 'iskre', v);
 end $$;
 
--- ---------------------------------------------------------------------
---  RPC: arkana_exchange — kovanci -> iskre (obratne smeri ni)
---  napake: not_authenticated · no_profile · exchange_limit · not_enough_coins · too_fast
--- ---------------------------------------------------------------------
-create or replace function private.arkana_exchange()
-returns jsonb language plpgsql security definer set search_path = '' as $$
-declare
-  uid   uuid := auth.uid();
-  d     date := private.mg_today();
-  eco   jsonb := private.arkana_cfg('economy');
-  w     public.arkana_wallets;
-  c     int := (eco #>> '{exchange,coins}')::int;
-  n     int;
-  v_bal int;
-begin
-  perform private.arkana_touch(uid);                          -- najprej denarnica, nato profil
-  perform private.arkana_throttle(uid);
-  select * into w from public.arkana_wallets k where k.user_id = uid;
-  n := case when w.ex_day = d then w.ex_n else 0 end;
-  if n >= (eco #>> '{exchange,perDay}')::int then raise exception 'exchange_limit'; end if;
-  update public.profiles p set coins = p.coins - c where p.id = uid and p.coins >= c returning p.coins into v_bal;
-  if not found then raise exception 'not_enough_coins'; end if;
-  insert into public.coin_ledger (user_id, day, amount, reason, ref) values (uid, d, -c, 'arkana', 'exchange');
-  update public.arkana_wallets k set ex_day = d, ex_n = n + 1 where k.user_id = uid;
-  perform private.arkana_add(uid, 'iskre', (eco #>> '{exchange,iskre}')::bigint, 'exchange');
-  return private.arkana_info(uid) || jsonb_build_object('coins', v_bal);
-end $$;
+-- menjava kovanci -> iskre je odstranjena (zaprt sistem isker)
+drop function if exists public.arkana_exchange();
+drop function if exists private.arkana_exchange();
+alter table public.arkana_wallets drop column if exists ex_day, drop column if exists ex_n;
 
 -- ---------------------------------------------------------------------
 --  RPC: arkana_dismantle([{ card, finish, qty }]) — razstavi v prah (atomarno)
@@ -618,7 +590,6 @@ revoke all on function private.arkana_state() from public, anon;
 revoke all on function private.arkana_starter(text) from public, anon;
 revoke all on function private.arkana_open_pack(text, int) from public, anon;
 revoke all on function private.arkana_reward(text, text) from public, anon;
-revoke all on function private.arkana_exchange() from public, anon;
 revoke all on function private.arkana_dismantle(jsonb) from public, anon;
 revoke all on function private.arkana_craft(text) from public, anon;
 revoke all on function private.arkana_album(uuid) from public, anon;
@@ -626,7 +597,6 @@ grant execute on function private.arkana_state() to authenticated;
 grant execute on function private.arkana_starter(text) to authenticated;
 grant execute on function private.arkana_open_pack(text, int) to authenticated;
 grant execute on function private.arkana_reward(text, text) to authenticated;
-grant execute on function private.arkana_exchange() to authenticated;
 grant execute on function private.arkana_dismantle(jsonb) to authenticated;
 grant execute on function private.arkana_craft(text) to authenticated;
 grant execute on function private.arkana_album(uuid) to authenticated;
@@ -639,8 +609,6 @@ create or replace function public.arkana_open_pack(p_set text, p_count int)
 returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_open_pack(p_set, p_count); $$;
 create or replace function public.arkana_reward(p_kind text, p_level text)
 returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_reward(p_kind, p_level); $$;
-create or replace function public.arkana_exchange()
-returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_exchange(); $$;
 create or replace function public.arkana_dismantle(p_items jsonb)
 returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_dismantle(p_items); $$;
 create or replace function public.arkana_craft(p_card text)
@@ -652,7 +620,6 @@ revoke all on function public.arkana_state() from public, anon;
 revoke all on function public.arkana_starter(text) from public, anon;
 revoke all on function public.arkana_open_pack(text, int) from public, anon;
 revoke all on function public.arkana_reward(text, text) from public, anon;
-revoke all on function public.arkana_exchange() from public, anon;
 revoke all on function public.arkana_dismantle(jsonb) from public, anon;
 revoke all on function public.arkana_craft(text) from public, anon;
 revoke all on function public.arkana_album(uuid) from public, anon;
@@ -660,7 +627,6 @@ grant execute on function public.arkana_state() to authenticated;
 grant execute on function public.arkana_starter(text) to authenticated;
 grant execute on function public.arkana_open_pack(text, int) to authenticated;
 grant execute on function public.arkana_reward(text, text) to authenticated;
-grant execute on function public.arkana_exchange() to authenticated;
 grant execute on function public.arkana_dismantle(jsonb) to authenticated;
 grant execute on function public.arkana_craft(text) to authenticated;
 grant execute on function public.arkana_album(uuid) to authenticated;
@@ -1059,7 +1025,7 @@ insert into public.arkana_cards (id, set, num, rarity, data) values
 on conflict (id) do update set set = excluded.set, num = excluded.num, rarity = excluded.rarity, data = excluded.data;
 insert into public.arkana_config (id, config) values
   ('zora', '{"id":"zora","name":"Zora arkan","price":100,"v":1,"slots":[{"n":7,"w":{"navadna":10000}},{"n":1,"w":{"redka":7500,"super":2000,"ultra":500}},{"n":1,"w":{"redka":5000,"super":3200,"ultra":1800},"gold":true}],"pity":10,"finish":{"duh":{"w":44,"rarities":["super","ultra"]},"ultimativna":{"w":28,"rarities":["navadna","redka","super","ultra"]}},"pools":{"navadna":["iskrica","ognjeni-lisjak","plamenski-skrat","kurentov-plesalec","ognjeni-petelin","rakec-iz-potoka","vodna-vila","vidra-s-krke","vodomec","jazbec-varuh","rudarski-skrat","skrat-z-lucko","kamniti-moz","medved-s-sneznika","lastovka","sraka-tatica","duh-burje","veternica","orel-s-triglava","soncni-sokol","svetlobna-vila","danica","beli-konj","vitez-svetle-sulice","nocna-vesca","nocni-skrat","crni-macek","volkodlak","ognjeni-dih","jutranja-megla","skratov-zaklad","kamnita-koza","vrtinec-misli","krila-vetra","studenec-zivljenja","svetli-scit","temni-obred","carobni-napoj","iskre-v-slami","kamniti-zid","vetrna-past","blescava","pajkova-mreza","vstajenje-iz-megle","verige","prazen-sod"],"redka":["kresna-vila","bistriski-povodnjak","duh-jezera","perkmandeljc","vila-z-nanosa","bela-zena","grobni-duh","kurentov-ples","plima","burja","triglavska-roza","klic-iz-pozabe","prekletstvo","zlatorogov-rog","potres","ognjeni-zid","vrtinec","poplava","medvedja-jama","protiveter","scit-svetlobe","senca-zanka","zrcalo-resnice"],"super":["lintvern","kacja-kraljica","ledeni-velikan","peter-klepec","gorski-velikan","vedomec","zlati-ptic","rojenice","zarja","mora","pesoglavec","hudi-duh-ursljegore","kresna-noc","zemeljski-plaz"],"ultra":["kresnik","zmaj-smarne-gore","povodni-moz","speci-kralj","vetrni-zmaj","zlatorog","trot"]}}'::jsonb),
-  ('economy', '{"start":300,"daily":30,"training":{"vajenec":8,"vesc":12,"mojster":20},"trainingPerDay":5,"trainingGapSec":45,"exchange":{"coins":20,"iskre":50,"perDay":3},"starterPacks":3,"dust":{"value":{"navadna":5,"redka":20,"super":80,"ultra":300},"finishMult":{"osnovna":1,"ultimativna":4,"duh":20},"craft":{"navadna":50,"redka":200},"keep":3,"craftMax":3}}'::jsonb),
+  ('economy', '{"start":300,"daily":50,"training":{"vajenec":10,"vesc":15,"mojster":25},"trainingPerDay":5,"trainingGapSec":45,"starterPacks":3,"dust":{"value":{"navadna":5,"redka":20,"super":80,"ultra":300},"finishMult":{"osnovna":1,"ultimativna":4,"duh":20},"craft":{"navadna":50,"redka":200},"keep":3,"craftMax":3}}'::jsonb),
   ('starters', '{"kresni-ogenj":{"iskrica":3,"ognjeni-lisjak":3,"plamenski-skrat":2,"kurentov-plesalec":3,"kresna-vila":2,"ognjeni-petelin":3,"kresnik":1,"lintvern":1,"zmaj-smarne-gore":1,"ognjeni-dih":2,"kurentov-ples":2,"kresna-noc":1,"zlatorogov-rog":1,"ognjeni-zid":2,"iskre-v-slami":2,"zrcalo-resnice":1},"globine-ljubljanice":{"rakec-iz-potoka":2,"vodna-vila":1,"vidra-s-krke":3,"vodomec":3,"bistriski-povodnjak":2,"duh-jezera":2,"kacja-kraljica":2,"povodni-moz":1,"ledeni-velikan":1,"plima":3,"jutranja-megla":1,"zlatorogov-rog":1,"carobni-napoj":1,"vrtinec":2,"poplava":2,"kamniti-zid":1,"zrcalo-resnice":1,"verige":1},"pohorski-skrati":{"jazbec-varuh":2,"rudarski-skrat":3,"skrat-z-lucko":3,"perkmandeljc":3,"kamniti-moz":2,"medved-s-sneznika":3,"peter-klepec":1,"gorski-velikan":1,"speci-kralj":1,"zemeljski-plaz":2,"zlatorogov-rog":2,"kamnita-koza":1,"medvedja-jama":2,"kamniti-zid":2,"verige":2},"vetrovi-nanosa":{"lastovka":3,"sraka-tatica":2,"vila-z-nanosa":3,"duh-burje":3,"veternica":2,"orel-s-triglava":3,"vedomec":1,"zlati-ptic":1,"vetrni-zmaj":1,"burja":2,"vrtinec-misli":2,"krila-vetra":2,"protiveter":2,"vetrna-past":2,"prazen-sod":1},"straza-svita":{"soncni-sokol":2,"svetlobna-vila":3,"danica":2,"beli-konj":3,"bela-zena":2,"vitez-svetle-sulice":3,"rojenice":1,"zarja":1,"zlatorog":1,"studenec-zivljenja":1,"triglavska-roza":2,"svetli-scit":1,"zlatorogov-rog":1,"blescava":2,"scit-svetlobe":2,"zrcalo-resnice":2,"verige":1},"nocna-mora":{"nocna-vesca":3,"nocni-skrat":3,"crni-macek":3,"grobni-duh":2,"mora":2,"volkodlak":3,"pesoglavec":1,"hudi-duh-ursljegore":1,"trot":1,"klic-iz-pozabe":2,"temni-obred":2,"prekletstvo":2,"senca-zanka":2,"pajkova-mreza":1,"vstajenje-iz-megle":2}}'::jsonb),
   ('campaign', '{"v":1,"replayPerDay":10,"replayGapSec":45,"merchantPrice":{"redka":150,"super":450},"regions":["pohorje","barje","kras","triglav","morin"],"duels":["pohorje-1","pohorje-2","pohorje-3","pohorje-4","pohorje-sef","barje-1","barje-2","barje-3","barje-4","barje-sef","barje-izziv","kras-1","kras-2","kras-3","kras-4","kras-sef","kras-izziv","triglav-1","triglav-2","triglav-3","triglav-4","triglav-sef","triglav-izziv","morin-1","morin-2","morin-3","morin-4","morin-sef"],"nodes":{"pohorje-1":{"kind":"duel","region":"pohorje","req":{"nodes":[]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":[]},"starReward":4,"replay":3},"pohorje-2":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-1"]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":[]},"starReward":4,"replay":3},"pohorje-3":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-2"]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":["gorski-velikan"]},"starReward":4,"replay":3},"pohorje-4":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-3"]},"boss":false,"reward":{"iskre":20,"packs":1,"cards":[]},"starReward":4,"replay":3},"pohorje-sef":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["pohorska-krona"]},"starReward":4,"replay":5},"pohorje-trgovec":{"kind":"merchant","region":"pohorje","req":{"nodes":["pohorje-1"]},"pool":["perkmandeljc","peter-klepec","gorski-velikan","zemeljski-plaz","zlatorogov-rog","potres","medvedja-jama","zrcalo-resnice"]},"pohorje-skrinja":{"kind":"chest","region":"pohorje","req":{"nodes":[],"stars":{"region":"pohorje","n":8}},"reward":{"iskre":30,"packs":1,"prah":0}},"barje-1":{"kind":"duel","region":"barje","req":{"nodes":["pohorje-sef"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-2":{"kind":"duel","region":"barje","req":{"nodes":["barje-1"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":["klic-iz-pozabe"]},"starReward":5,"replay":4},"barje-3":{"kind":"duel","region":"barje","req":{"nodes":["barje-2"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-4":{"kind":"duel","region":"barje","req":{"nodes":["barje-3"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-sef":{"kind":"duel","region":"barje","req":{"nodes":["barje-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["barjanski-zmaj","kolisce"]},"starReward":5,"replay":6},"barje-izziv":{"kind":"izziv","region":"barje","req":{"nodes":["barje-2"],"stars":{"region":"barje","n":4}},"boss":false,"reward":{"iskre":40,"packs":1,"cards":[]},"starReward":5,"replay":4},"barje-skrinja":{"kind":"chest","region":"barje","req":{"nodes":[],"stars":{"region":"barje","n":8}},"reward":{"iskre":30,"packs":0,"prah":300}},"kras-1":{"kind":"duel","region":"kras","req":{"nodes":["barje-sef"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-2":{"kind":"duel","region":"kras","req":{"nodes":["kras-1"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":["zlati-ptic"]},"starReward":6,"replay":5},"kras-3":{"kind":"duel","region":"kras","req":{"nodes":["kras-2"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-4":{"kind":"duel","region":"kras","req":{"nodes":["kras-3"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-sef":{"kind":"duel","region":"kras","req":{"nodes":["kras-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["predjamski-grad"]},"starReward":6,"replay":7},"kras-trgovec":{"kind":"merchant","region":"kras","req":{"nodes":["kras-1"]},"pool":["vila-z-nanosa","vedomec","zlati-ptic","burja","zlatorogov-rog","potres","protiveter","zrcalo-resnice"]},"kras-izziv":{"kind":"izziv","region":"kras","req":{"nodes":["kras-2"],"stars":{"region":"kras","n":4}},"boss":false,"reward":{"iskre":50,"packs":1,"cards":[]},"starReward":6,"replay":5},"kras-skrinja":{"kind":"chest","region":"kras","req":{"nodes":[],"stars":{"region":"kras","n":8}},"reward":{"iskre":30,"packs":1,"prah":0}},"triglav-1":{"kind":"duel","region":"triglav","req":{"nodes":["kras-sef"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-2":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-1"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":["zarja"]},"starReward":7,"replay":6},"triglav-3":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-2"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-4":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-3"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-sef":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["zeleni-lovec"]},"starReward":7,"replay":8},"triglav-izziv":{"kind":"izziv","region":"triglav","req":{"nodes":["triglav-2"],"stars":{"region":"triglav","n":4}},"boss":false,"reward":{"iskre":60,"packs":1,"cards":[]},"starReward":7,"replay":6},"triglav-skrinja":{"kind":"chest","region":"triglav","req":{"nodes":[],"stars":{"region":"triglav","n":9}},"reward":{"iskre":40,"packs":1,"prah":0}},"morin-1":{"kind":"duel","region":"morin","req":{"nodes":["triglav-sef"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-2":{"kind":"duel","region":"morin","req":{"nodes":["morin-1"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-3":{"kind":"duel","region":"morin","req":{"nodes":["morin-2"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":["pesoglavec"]},"starReward":8,"replay":7},"morin-4":{"kind":"duel","region":"morin","req":{"nodes":["morin-3"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-sef":{"kind":"duel","region":"morin","req":{"nodes":["morin-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["morana","ledeni-dih"]},"starReward":8,"replay":9},"morin-skrinja":{"kind":"chest","region":"morin","req":{"nodes":[],"stars":{"region":"morin","n":9}},"reward":{"iskre":0,"packs":1,"prah":400}}}}'::jsonb)
 on conflict (id) do update set config = excluded.config;
