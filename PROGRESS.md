@@ -3374,7 +3374,7 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Dosežka `trgovec` (10 prodaj) in `zbiratelj-duhov` v brskalniku — le logika in SQL števci.
 - Opozorilo o decku v brskalniku (logika `deckImpact` je testirana).
 
-# Kazino — AI simboli in ozadja avtomata (PREGLED-GRAFIKE točka 4, 13. 12. 2026)
+# Kazino — AI simboli in ozadja avtomata (PREGLED-GRAFIKE točka 4, 13. 12. 2026, commit `fc6c5b6`)
 
 ## Narejeno
 - 14 slik iz Codexa (~9 % 5-urnega okna, 2 zagona + preizkus): 10 simbolov 384 × 384 s prozornim ozadjem (`art/simboli/`),
