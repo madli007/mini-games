@@ -547,7 +547,7 @@ arhitekturo brez sprememb v `shared/`: ena mapa `games/<id>/`, čista logika v `
     - **Multiplayer (2. prompt):** 2–4 igralci v istem rudniku v realnem času; pošilja se le izkopane ploščice in
       položaji (`room.send`), zelo lahko za omrežje. Tekma: kdo prvi zasluži X.
     - **Predlog za začetek:** najlažja od štirih in dobra za dnevni izziv.
-58. ⬜ **Alu obramba (v stilu Plants vs Zombies, tematika aluminijaste tovarne)** ★★
+58. 📝 **Alu obramba (v stilu Plants vs Zombies, tematika aluminijaste tovarne)** ★★ — prompti 81–84
     - **Igra:** mreža 5 vrst × 9 stolpcev, z leve braniš tovarno pred valovi **»rjavcev«** (rja, korozija,
       umazanija, oksidi). Kar pride do konca vrste, ustavi proizvodnjo.
     - **Vir energije** namesto sonca: **ingoti iz elektrolizne celice** (proizvodni stroj, ki ga postaviš).

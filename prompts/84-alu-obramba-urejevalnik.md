@@ -1,0 +1,102 @@
+# Prompt za AI agenta: Alu obramba — urejevalnik nivojev, nivoji skupnosti, tedenska izmena in trgovina (4. del)
+
+> **Stanje:** ⬜ čaka — 4/4, predpogoj 81 (82 in 83 priporočena)
+
+> Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
+> **»Preberi prompts/84-alu-obramba-urejevalnik.md in ga v celoti izvedi.«**
+>
+> Ozadje: točka 58 v `PREDLOGI-IGER.md`. Igra ima kampanjo, načine in (če sta 82/83 narejena) multiplayer. Ta del doda
+> vsebino, ki jo delajo igralci sami, tedenski skupni izziv in predmete v trgovini huba — da igra živi naprej.
+
+---
+
+## Najprej
+- Preberi `games/alu-obramba/README.md`, sekcijo igre v `PROGRESS.md` in razdelke »Spoznanja« spodaj.
+- Vzorci v repoju: urejevalnik in proge skupnosti v Krogli (`prompts/06-krogla-urejevalnik.md`, `games/krogla/`),
+  urejevalnik Motorista (`prompts/33-motorist-urejevalnik.md`) — objava s preverjanjem, glasovanje, nivo tedna.
+  Uporabi njihove tabele/vzorce, kjer se da; ne podvajaj.
+
+## Urejevalnik nivojev
+- **Teren:** svet (Livarna, Nočna izmena, Kanal, Dimna hala, Streha — glede na to, kaj obstaja), število vrst (1–7),
+  vrste vode, kupi odpadkov, sled rje, zaklenjena polja, začetni stroji (vnaprej postavljeni, tudi poškodovani).
+- **Pravila:** začetni ingoti, ingoti s stropa, dovoljeni/prepovedani stroji ali **fiksen nabor**, število rež,
+  viličarji da/ne, modifikator (iz dnevnega izziva 2. dela), cilji zvezdic.
+- **Valovi:** časovnica valov (vleci rjavce na vrsto in čas, kopiraj val, »naključno iz nabora« s seedom), veliki valovi,
+  vodja vala, šef (če obstaja). Predogled gostote po času (graf).
+- **Preizkus:** igraj takoj; **avtopilot preveri** rešljivost (prikaže, ali zmaga in v koliko poskusih).
+- **Objava:** nivo se da objaviti šele, ko ga avtor **sam premaga** — shrani se posnetek ukazov (`step` je deterministična,
+  posnetek je dokaz) in strežnik/odjemalec ob objavi preveri, da posnetek res pripelje do zmage (preveri v Node testu in
+  ob objavi v brskalniku). Ime, opis, težavnost (avtor oceni), oznake.
+- **Deljenje prek URL-ja** (`?nivo=<koda>`, stisnjen JSON v URL, če je kratek) tudi brez objave in offline.
+- Urejevalnik deluje na namizju in na telefonu (tap orodje → tap polje, časovnica z drsenjem).
+
+## Nivoji skupnosti
+- Seznam objavljenih: najnovejši, najbolj priljubljeni (všečki), najtežji (delež zmag), moji, prijatelji. Iskanje po
+  imenu in oznakah. Igranje šteje v statistiko nivoja (poskusi, zmage), všeček in prijava (skrije po N prijavah).
+- Shranjevanje: tabela `alu_levels` (+ `alu_level_votes`, `alu_level_plays`) v `supabase/games/alu-obramba.sql`
+  (idempotentno, RLS vklopljen: pisanje le svojih vrstic, glasovanje enkrat na uporabnika, `security definer` funkcije v
+  shemi `private`, v `public` le `security invoker` ovojnice). Če imaš Supabase MCP: migracija + `get_advisors`
+  (security + performance); sicer v `PROGRESS.md` zapiši, kaj mora uporabnik pognati.
+- **Offline:** lokalni adapter hrani nivoje v `localStorage` (prek `shared/storage.js`); objava in seznam skupnosti v
+  offline načinu delujeta lokalno (vzorec Krogle).
+
+## Tedenska izmena
+- Vsak teden (ponedeljek 00:00 po slovenskem času) nov **izbrani nivo**: ali najbolj všečkan objavljen nivo prejšnjega
+  tedna ali (če ga ni) generiran iz `hub.dailySeed`-podobnega tedenskega seeda. Lestvica tedna (`hub.submitScore`, seed =
+  `teden:<leto>-<teden>`), poskusi neomejeni, šteje najboljši. Avtor izbranega nivoja dobi dosežek in omembo.
+
+## Predmeti v trgovini huba (samo videz)
+- Prek `GAME_ITEMS` / `hub.gameItem('alu-obramba', …)` (glej `shared/README.md`, `shared/cosmetics.js`, SQL blok z
+  `node tools/shop-sql.mjs` → `schema.sql`): **barva viličarja**, **sloj strojev** (eloksirano zlato, črno, modro, »retro
+  zelena tovarna«), **izstrelki** (profili z bleščico, zvezdice), **plošče tal hale**, **zastava ob vhodu**.
+  Fizika in balans ostanejo enaki za vse. V multiplayerju se vidi oprema drugih (`cosmetics.gameItemOf`).
+- Predmeti se kupijo s kovanci huba; nekaj jih lahko odklene kampanja/dosežki (`unlock_item`, kot pri drugih igrah).
+- Ob vsaki spremembi kataloga: `node tools/shop-sql.mjs`, test enakosti kataloga in `schema.sql`, migracija.
+
+## Hub
+- **Dosežki (vsaj 5):** `urednik` (objavi prvi nivo), `priljubljen` (tvoj nivo dobi 10 všečkov), `izbran` (tvoj nivo je
+  tedenska izmena), `skupnost-10` (premagaj 10 nivojev skupnosti), `tedenski-vrh` (1. mesto tedenske izmene).
+- `hub.reportGame` tudi za nivoje skupnosti in tedensko izmeno; naloge: »Odigraj nivo skupnosti Alu obrambe«,
+  »Odigraj tedensko izmeno«.
+
+## Testi
+- Validacija nivoja iz urejevalnika (meje, neveljavni stroji/rjavci, prazni valovi), stiskanje/razširjanje URL kode,
+  preverjanje posnetka zmage (pravi posnetek → OK, spremenjen → zavrnjen), tedenski seed in izbira nivoja tedna,
+  ujemanje kataloga trgovine z `schema.sql`.
+
+---
+
+## Fiksni del (ne spreminjaj)
+
+**Delaj v enem kosu, do konca.** Ne ustavljaj se po fazah in ne sprašuj za potrditev vmesnih korakov.
+Vprašaj samo, če si res blokiran. Sproti vodi `PROGRESS.md` (sekcija igre: načrt s kljukicami, dnevnik, »Ni bilo preverjeno«).
+
+- Preberi `CLAUDE.md` (tudi »Supabase in varnost«), `shared/README.md`, `games/alu-obramba/README.md`.
+- Pravila repoja veljajo v celoti.
+
+### Obvezna preverjanja (pred commitom)
+1. Strežnik prek `.claude/launch.json` (`mini-games`, port 8124); vse preizkusi v brskalniku.
+2. **Konzola brez napak** v igri, v trgovini in na dashboardu.
+3. `node tests/run-node.mjs` in `tests.html` uspešni (tudi vsi obstoječi testi).
+4. Ročno: naredi nivo v urejevalniku, preizkusi, premagaj, objavi, odpri prek URL-ja v drugem zavihku (`?igralec=2`),
+   všečkaj, tedenska izmena, nakup in opremljanje predmeta (viden v igri in pri drugem igralcu v co-opu, če 83 obstaja);
+   vse tudi z `?offline=1`.
+5. Izgled na **telefonu (375×812)** in **namizju**: posnetki zaslonov urejevalnika in seznama, preglej in popravi.
+6. Posodobi `PROGRESS.md`, `games/alu-obramba/README.md` (urejevalnik, format, tedenska izmena), `games.json`,
+   korenski `README.md` in **stanje prompta**: vrstica na vrhu → ✅ s commitom, vrstica v `prompts/README.md` in seznam
+   »Kaj lahko poženem zdaj« (igro odstrani, če ni več promptov), oznaka pri točki 58 v `PREDLOGI-IGER.md` (✅, če so
+   narejeni vsi štirje).
+7. **Commit** na `main` z opisnim sporočilom. Ne pushaj.
+
+V končnem odgovoru kratko povzemi: kaj je narejeno, kaj moram narediti v Supabaseu (če kaj), kaj ni bilo preverjeno.
+
+---
+
+## Spoznanja iz 1. dela
+*(dopiše izvedba prompta 81)*
+
+## Spoznanja iz 2. dela
+*(dopiše izvedba prompta 82)*
+
+## Spoznanja iz 3. dela
+*(dopiše izvedba prompta 83)*
