@@ -947,7 +947,7 @@ način, `hub.reportGame`, napredek prek `shared/progress.js`). Ime, svet in prav
       Kenney: **Tiny Dungeon** / **1-Bit Pack** (2D ploščice in liki) kot možnost, rezerva so emoji/SVG.
     - **Predlog razdelitve:** 1 = generator, gibanje, boj, 10 nadstropij, relikvije, dnevni spust; 2 = odklepi, šefi,
       več likov, co-op; 3 (neobvezno) = urejevalnik izzivov.
-80. ⬜ **Dirka: Cesta čez prelaz (psevdo-3D arkadna dirka)** ★★
+80. 📝 **Dirka: Cesta čez prelaz (psevdo-3D arkadna dirka)** ★★ — prompta [`90-cesta`](prompts/90-cesta.md), [`91-cesta-kariera-dirka`](prompts/91-cesta-kariera-dirka.md)
     - **Igra:** retro cestna dirka s pogledom izza avta (psevdo-3D cesta iz segmentov kot v arkadah poznih 80.),
       ovinki, klanci, promet, kontrolne točke s časom. Izbiraš razcepe ceste (kot razcepi v Motoristu).
     - **Proge:** izmišljene slovenske ceste (prelaz s serpentinami, obala, avtocesta ponoči, snežna cesta); proga
