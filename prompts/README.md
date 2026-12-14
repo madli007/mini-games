@@ -8,29 +8,39 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
 
 ## Kaj lahko poženem zdaj (predpogoji izpolnjeni)
 
-| Prompt | Kaj | Velikost |
-|---|---|---|
-| [15-herodle-dvoboj](15-herodle-dvoboj.md) | Herodle: dvoboj 2–10 igralcev, TV pogled | srednje |
-| [17-frnikole-multiplayer](17-frnikole-multiplayer.md) | Dirka frnikol: multiplayer v živo | srednje |
-| [21-frnikole-kaos](21-frnikole-kaos.md) | Dirka frnikol: Kaos dirka (3D fizika) | srednje–veliko |
-| [19-krogla-dirka](19-krogla-dirka.md) | Hrčkova krogla: dirka v multiplayerju | veliko |
-| [10-minigolf](10-minigolf.md) | Hrčkov minigolf (nova igra) | veliko |
-| [25-pinball-vec-igralcev](25-pinball-vec-igralcev.md) | Pinball za več igralcev (obe mizi; 23 in 24 sta narejena) | veliko |
-| [26-lane-wars](26-lane-wars.md) | Lane wars skozi dobe (nova igra) | veliko |
-| [27-tarce](27-tarce.md) | Tarče, aim trainer (nova igra) | srednje |
-| [31-skoki-fizika-odriv](31-skoki-fizika-odriv.md) | Smučarski skoki: uglaševanje odriva in leta (DSJ), odriv kadarkoli | srednje |
-| [34-motorist-dirka](34-motorist-dirka.md) | Motorist: dirka do 10 igralcev, sezona, trgovina | veliko |
-| [36-kresnik](36-kresnik.md) | Kresnik: klasični 2D platformer, 1. del (nova igra) | veliko |
-| [44-gneca-dvoboj](44-gneca-dvoboj.md) | Gneča: dvoboj 1v1 online (lockstep), 2v2, sklopa Tovarna in Zima, predmeti v trgovini | veliko |
-| [51-dirke](51-dirke.md) | Avtomobilčki: RC dirke po stanovanju, 1. del (nova igra) | veliko |
-| [57-svetisce-dvoboj](57-svetisce-dvoboj.md) | Pot v svetišče: dvoboj in zadnji stoji v živo, ghosti, 4 nove preizkušnje, kozmetika | veliko |
-| [62-pescena-ura](62-pescena-ura.md) | Peščena ura: kinematografski platformer v slogu DOS Prince of Persia, 1. del (nova igra) | veliko |
-| [65-kleti](65-kleti.md) | Grajske kleti: raycaster v slogu Wolfenstein 3D, solo Pobeg iz kleti, 1. del (nova igra) | veliko |
-| [68-herodle-vsiljivec-trak](68-herodle-vsiljivec-trak.md) | Herodle: uganki dneva Vsiljivec in Časovni trak, ultra dan | srednje–veliko |
-| [69-herodle-skupine-nadgradnja](69-herodle-skupine-nadgradnja.md) | Herodle: nedeljski mega izziv 5×5, namig za življenje, Skupine prijateljev, razlaga, prijave | srednje–veliko |
-| [70-herodle-zgodbe-karte](70-herodle-zgodbe-karte.md) | Herodle: zgodbe ekip, značke, grb, holo karte | srednje |
-| [71-herodle-sezone-liga](71-herodle-sezone-liga.md) | Herodle: mesečne sezone in liga tedna (idealno po 70) | srednje–veliko |
-| [77-arkana-2v2-komplet](77-arkana-2v2-komplet.md) | Arkana: 2v2, uganka dneva, 2. komplet, kozmetika (6/6; 76 narejen) | veliko |
+Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi prompti igre v tabeli spodaj),
+**Kateri** = kje v zaporedju igre je ta prompt (prvi, vmesni, zadnji).
+
+### Nadaljuj začete igre (najbližje koncu najprej)
+
+| Igra | Napredek | Prompt | Kateri | Kaj | Velikost |
+|---|---|---|---|---|---|
+| Hrčkova krogla | ✅✅✅✅✅✅⬜ 6/7 | [19-krogla-dirka](19-krogla-dirka.md) | **zadnji** preostali | dirka v multiplayerju | veliko |
+| Motorist | ✅✅✅✅✅⬜ 5/6 | [34-motorist-dirka](34-motorist-dirka.md) | **zadnji** preostali (3/3 prvotnega načrta) | dirka do 10 igralcev, sezona, trgovina | veliko |
+| Arkana | ✅✅✅✅✅⬜ 5/6 | [77-arkana-2v2-komplet](77-arkana-2v2-komplet.md) | **zadnji** (6/6) | 2v2, uganka dneva, 2. komplet, kozmetika | veliko |
+| Smučarski skoki | ✅✅✅✅⬜ 4/5 | [31-skoki-fizika-odriv](31-skoki-fizika-odriv.md) | **zadnji** preostali (dodatek) | uglaševanje odriva in leta (DSJ), odriv kadarkoli | srednje |
+| Pinball | ✅✅✅⬜ 3/4 | [25-pinball-vec-igralcev](25-pinball-vec-igralcev.md) | **zadnji** (4/4) | več igralcev, obe mizi | veliko |
+| Gneča | ✅⬜ 1/2 | [44-gneca-dvoboj](44-gneca-dvoboj.md) | **zadnji** (2/2) | dvoboj 1v1 online (lockstep), 2v2, sklopa Tovarna in Zima, predmeti v trgovini | veliko |
+| Pot v svetišče | ✅⬜ 1/2 | [57-svetisce-dvoboj](57-svetisce-dvoboj.md) | **zadnji** (2/2) | dvoboj in zadnji stoji v živo, ghosti, 4 nove preizkušnje, kozmetika | veliko |
+| Herodle | ✅✅✅✅✅✅⬜⬜⬜⬜⬜ 6/11 | [15-herodle-dvoboj](15-herodle-dvoboj.md) | vmesni (3. faza prvotnega načrta) | dvoboj 2–10 igralcev, TV pogled | srednje |
+| | | [68-herodle-vsiljivec-trak](68-herodle-vsiljivec-trak.md) | vmesni (8/11) | uganki dneva Vsiljivec in Časovni trak, ultra dan | srednje–veliko |
+| | | [69-herodle-skupine-nadgradnja](69-herodle-skupine-nadgradnja.md) | vmesni (9/11) | nedeljski mega izziv 5×5, namig za življenje, Skupine prijateljev, razlaga, prijave | srednje–veliko |
+| | | [70-herodle-zgodbe-karte](70-herodle-zgodbe-karte.md) | vmesni (10/11) | zgodbe ekip, značke, grb, holo karte | srednje |
+| | | [71-herodle-sezone-liga](71-herodle-sezone-liga.md) | **zadnji** (11/11), idealno po 70 | mesečne sezone in liga tedna | srednje–veliko |
+| Dirka frnikol | ✅⬜⬜⬜ 1/4 | [17-frnikole-multiplayer](17-frnikole-multiplayer.md) | 2/4 (odklene 18 = 3/4) | multiplayer v živo | srednje |
+| | | [21-frnikole-kaos](21-frnikole-kaos.md) | **zadnji** (4/4) | Kaos dirka (3D fizika) | srednje–veliko |
+
+### Nove igre (prvi prompt)
+
+| Igra | Napredek | Prompt | Kateri | Kaj | Velikost |
+|---|---|---|---|---|---|
+| Kresnik | ⬜⬜⬜⬜ 0/4 | [36-kresnik](36-kresnik.md) | **prvi** (1/4, sledijo 37–39) | klasični 2D platformer | veliko |
+| Avtomobilčki | ⬜⬜⬜ 0/3 | [51-dirke](51-dirke.md) | **prvi** (1/3, sledita 52–53) | RC dirke po stanovanju | veliko |
+| Peščena ura | ⬜⬜⬜ 0/3 | [62-pescena-ura](62-pescena-ura.md) | **prvi** (1/3, sledita 63–64) | kinematografski platformer v slogu DOS Prince of Persia | veliko |
+| Grajske kleti | ⬜⬜ 0/2 | [65-kleti](65-kleti.md) | **prvi** (1/2, sledi 66) | raycaster v slogu Wolfenstein 3D, solo Pobeg iz kleti | veliko |
+| Hrčkov minigolf | ⬜ 0/1 | [10-minigolf](10-minigolf.md) | edini | minigolf na motorju Krogle, solo + do 10 (Minigolf 3D v Godotu je ločena igra, ✅ 80) | veliko |
+| Lane wars | ⬜ 0/1 | [26-lane-wars](26-lane-wars.md) | edini | lane wars skozi dobe | veliko |
+| Tarče | ⬜ 0/1 | [27-tarce](27-tarce.md) | edini | aim trainer | srednje |
 
 ## Vsi prompti
 
@@ -127,4 +137,7 @@ Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅
    Številke se ne podvajajo, tudi če hkrati teče več sej (preveri tabelo tik pred commitom).
 2. **Ko je prompt izveden:** stanje na vrhu prompta → `✅ narejeno — commit \`xxxxxxx\` (datum)`, vrstica v tej tabeli
    (stanje, commit), seznam »Kaj lahko poženem zdaj« in oznaka pri točki v `PREDLOGI-IGER.md`.
+   V seznamu so prompti razvrščeni **po igrah**: popravi trak napredka igre (✅/⬜ in N/M), stolpec »Kateri«
+   (prvi / vmesni / zadnji), igro brez preostalih promptov odstrani, igro z odklenjenim 1. promptom premakni iz
+   »Nove igre« v »Nadaljuj začete igre«. Nov prompt obstoječe igre poveča M pri njej.
 3. Imen datotek promptov **ne spreminjaj** (nanje se sklicujejo `PROGRESS.md`, README-ji in drugi prompti).
