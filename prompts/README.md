@@ -42,6 +42,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | Lane wars | ⬜ 0/1 | [26-lane-wars](26-lane-wars.md) | edini | lane wars skozi dobe | veliko |
 | Tarče | ⬜ 0/1 | [27-tarce](27-tarce.md) | edini | aim trainer | srednje |
 | Jamar | ⬜⬜⬜ 0/3 | [85-jamar](85-jamar.md) | **prvi** (1/3, sledita 86–87) | platformer s kijem v slogu 16-bitnih klasik (Prehistorik): kij, hrana in kvota, skrivnosti, Gozd in Jame (6 nivojev, 2 šefa), ghost, FM zvok | veliko |
+| Obramba prelaza | ⬜⬜ 0/2 | [88-prelaz](88-prelaz.md) | **prvi** (1/2, sledi 89) | klasičen tower defense s potjo v Alpah: 6 stolpov z vejami, kampanja 8 zemljevidov, dnevni zemljevid | veliko |
 
 ## Vsi prompti
 
@@ -134,9 +135,11 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 85 | [jamar](85-jamar.md) | Jamar: motor ploščic (splošen, tudi za Kresnika), gibanje (coyote, buffer), kij in udarec navzdol, hrana iz živali in kvota za izhod, skrivnosti, črke J-A-M-A-R, bonusi, sklopa Pravi gozd in Mračne jame (6 nivojev, šefa Rilec in Godrnjač), bonus soba, nivoji v JSON + `tools/jamar-levels.mjs`, skriptne rešitve, posnetek vnosov, lastni ghost, FM zvok `shared/retro/fm.js`, napredek online | 1/3 | ⬜ | | 01 ✅ (60 ✅) |
 | 86 | [jamar-svetova](86-jamar-svetova.md) | Jamar: Ledena doba (led, klanci, sapa) in Vulkan (lava, jahanje pterozavra), šefa Sablozob in Ognjerog, finale Požeruh in konec, 2. krog, vaški menjalec (zaloga → nadgradnje), dnevni nivo iz kosov, ghosti prijateljev (`jamar.sql`), kozmetika v trgovini | 2/3 | ⬜ | | 85 |
 | 87 | [jamar-urejevalnik-dirka](87-jamar-urejevalnik-dirka.md) | Jamar: urejevalnik nivojev, objava z dokazom, deljenje prek URL-ja, nivoji skupnosti, nivo tedna, dirka in Lov na hrano v živo do 10, TV način | 3/3 | ⬜ | | 85 (86 priporočen) |
+| 88 | [prelaz](88-prelaz.md) | Obramba prelaza: klasičen TD s potjo — simulacija s fiksnim korakom (ukazi, hash), 6 stolpov s 3 stopnjami in 2 vejama, Megleni roj (10 vrst + 2 šefa), kampanja 8 zemljevidov v 2 pokrajinah, Izzivi, Gorska delavnica, dnevni zemljevid s pravilom dneva, generator poti, prosta igra, avtopilot, portretna preslikava, AI grafika z rezervo, napredek online | 1/2 | ⬜ | | 01 ✅ |
+| 89 | [prelaz-dvoboj](89-prelaz-dvoboj.md) | Obramba prelaza: lockstep, co-op 2–4 (skupna srca, svoje zlato), versus 1v1/2v2 s pošiljanjem sovražnikov, boti, TV in gledalci, pokrajina Ledenik (zemljevidi 9–12, Ledeni zmaj), neskončni način, Pohod tedna, kozmetika v trgovini | 2/2 | ⬜ | | 88 |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
-**Naslednja prosta številka: 88.**
+**Naslednja prosta številka: 90.**
 
 ## Pravila (da se ne izgubimo)
 

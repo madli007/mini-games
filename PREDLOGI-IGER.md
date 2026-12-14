@@ -973,7 +973,7 @@ način, `hub.reportGame`, napredek prek `shared/progress.js`). Ime, svet in prav
       kart (150+ za prvi del). Slike kart so dobra priložnost za AI grafiko (Codex, `art.config.js`), rezerva emoji.
     - **Predlog razdelitve:** 1 = motor kart, kazalniki, 150 kart, konci, dnevni mandat, party glasovanje;
       2 = drugo obdobje (npr. »Župan v prihodnosti«) in Kronika.
-82. ⬜ **Tower defense: Obramba prelaza (klasičen TD s potjo)** ★★
+82. 📝 **Tower defense: Obramba prelaza (klasičen TD s potjo)** ★★ — prompta 88–89
     - **Igra:** sovražniki gredo po vnaprej določeni poti, ti na prosta mesta postavljaš in nadgrajuješ stolpe
       (lokostrelec, top, čarovnik z ledom, katapult), vsak stolp ima 2 veji nadgradnje. 20 valov, med valovi ekonomija.
     - **Ni podvajanje:** Alu obramba (58) je mreža z vrstami (PvZ), Obramba gradu (4) metanje z miško, Lane wars (3)
