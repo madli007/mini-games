@@ -1,6 +1,6 @@
 # Motorist
 
-Fizikalni trial s strani za enega igralca. Cilj: prevoziti progo čim hitreje in brez padca. Vsak padec doda 5 sekund.
+Fizikalni trial s strani: sam, v turnirjih, v mesečni sezoni ali v dirki v živo do 10 igralcev. Cilj: prevoziti progo čim hitreje in brez padca. Vsak padec doda 5 sekund.
 27 uradnih prog v 5 sklopih; v sklopu »Razcepi« se proga razcepi na 2–3 poti (A zgoraj, C spodaj).
 
 ## Kontrole
@@ -25,7 +25,7 @@ Fizikalni trial s strani za enega igralca. Cilj: prevoziti progo čim hitreje in
 | `objects.js` | ovire: telesa in posodabljanje | ne |
 | `bike.js` | motor, voznik, ragdoll, poza voznika | ne |
 | `physics.js` | `createRun`, `step`, `reset`, `crash`, `telemetry`, `loadPlanck` | ne |
-| `rules.js` | kazen, medalje, odklepanje, XP, dosežki, imena lestvic | ne |
+| `rules.js` | kazen, medalje, odklepanje, XP, dosežki, imena lestvic; vrstni red dirke, točke serije, pošteni pregledi | ne |
 | `forks.js` | razcepi: sledenje poti (`ForkTracker`), ključi prevoženih poti | ne |
 | `builder.js`, `autopilot.js` | gradnja prog iz odsekov in bot (`tools/motorist-tracks.mjs`) | ne |
 | `search.js` | iskanje namigov za bota (orodje in generator), vbrizgano naključje | ne |
@@ -36,6 +36,11 @@ Fizikalni trial s strani za enega igralca. Cilj: prevoziti progo čim hitreje in
 | `themes.js`, `scenery.js`, `bikeview.js`, `view.js` | izris (Three.js 0.160.0, deli iz `../krogla/render/`) | da |
 | `daily.js` | dnevna proga iz semena, niz dni, proga tedna | ne |
 | `cups.js` | turnirji: potek, napake, vsota, medalje, odklepi, tedenski izbor, shranjevanje, `validateCups` | ne |
+| `race.js` | dirka v živo pri hostu: nastavitve, napredek, cilj, DNF, odsotnost, posnetek/obnova, serija | ne |
+| `net.js` | protokol položajev (kvantizacija, paketi), `PosSender`, `LiveGhost` (interpolacija), `ClockSync` | ne |
+| `season.js` | mesečna sezona: koledar postaj, odprte postaje, točke, tabela, prvak | ne |
+| `gear.js` | oprema iz trgovine → barve motorja, voznika in sled | ne |
+| `live.js` | dirka v živo: soba, lobby, host, tekmeci, TV pogled, rezultati | da |
 | `editor/model.js`, `editor/share.js`, `editor/drafts.js` | model urejevalnika, povezave, osnutki | ne |
 | `editor.js`, `editor/view2d.js`, `editor/drive.js` | urejevalnik, 2D izris, preizkusna vožnja | da |
 | `input.js`, `sound.js`, `debug.js`, `game.js` | vnosi, zvok, drsniki, meni in zanka | da |
@@ -238,3 +243,78 @@ Skupni čas bota je vsota `dev` prog (vožnja brez napake); zlato = 1,2 × ta č
 `motorist_custom_likes`, `motorist_weekly`; RPC `motorist_publish_level`, `motorist_level_played`, `motorist_level_like`,
 `motorist_weekly_level`, `motorist_save_ghost` (samo boljši rezultat, pod 40 %
 zlatega časa zavrne, največ 60 000 znakov). Napredek (rekordi, medalje, XP dneva, turnirji, shranjen Maraton) je v skupni tabeli `game_saves`, slot `napredek`.
+
+## Dirka v živo (do 10 igralcev)
+
+Meni → **Dirka v živo** → *Ustvari sobo* (ali koda / QR / povezava `?room=KODA`). Lobby je `ui.lobby` huba; host izbere:
+
+- **Dirka:** ena proga ali **serija treh prog** (točke 10-8-6-5-4-3-2-1 za uvrstitve v cilju, DNF 0 točk).
+- **Proga:** uradna (ali naključna uradna), dnevna, proga tedna ali proga skupnosti (seznam priljubljenih). Proga
+  skupnosti potuje v sporočilu `mgo` (koda proge), vsak odjemalec jo dekodira in preveri z `ED.check`.
+- **Največ napak** (brez omejitve, 10, 5, 3: dovoljeno je toliko napak, ena več je DNF) in **čas po prvem v cilju**
+  (1, 3, 5 min ali brez).
+- **Ghost rekorderja** kot tekmec brez točk (bot iz najboljšega ghosta proge, `__bot`).
+
+Vsak igralec simulira **svoj** motor (fizika je za vse enaka, kozmetika ne vpliva nanjo); drugi so prosojni motorji
+v barvah svoje opreme z imenom (`ui.who`), brez trkov. Host vodi odštevanje po skupni uri, vrstni red, DNF,
+časovno omejitev in pošilja stanje (`mst`) ob vsaki spremembi in vsaj vsako sekundo.
+
+- **Vrstni red** (`rules.js` → `raceOrder`): rezultat = čas + 5 s na napako (kot sicer); enako → manj napak → kdo je
+  host prej sprejel v cilju → id. Kdor še vozi ali je DNF, je razvrščen po napredku (kontrolna točka, x).
+- **Pošteni pregledi** (`checkRaceFinish`): host zavrne cilj, če je čas pod 0,8 × zlati čas, če manjka kontrolna
+  točka ali če točke niso po vrsti. Ponovnega igranja vnosov ni (Planck se med JS pogoni razlikuje).
+- **Prenos hosta:** novi host nadaljuje iz zadnjega posnetka (`RC.restore`) in obdrži uro sobe (`ClockSync`).
+- **Ponovna povezava / osvežitev:** igralec se vrne na zadnjo kontrolno točko z istim časom in napakami
+  (`physics.resumeAt`). Kdor je odsoten več kot 20 s, je DNF »odšel«; če se vrne, vozi naprej.
+- **Pridružitev med dirko:** gleda in vozi od naslednje proge serije naprej.
+- **TV / zaslon:** `?tv=1` ali gumb »Samo zaslon (TV)« v lobbyju. Kamera sledi vodilnemu, celotni skupini ali
+  izbranemu (gumbi spodaj); stolpec z vrstnim redom, napakami in preostalim časom.
+- **Telefon:** pri več kot 4 tekmecih (ali nizki kakovosti) so motorji drugih poenostavljeni (`lite`).
+- **Nagrade:** enkrat po dirki (ali seriji) `hub.reportGame({ won, players, score, daily:false })`, XP 15 (+25 za zmago).
+  Dosežki: `zmaga-v-zivo`, `polna-soba` (10 v sobi), `foto-finis` (zmaga za < 0,1 s), `brez-padca-v-zivo`.
+- Pavza v dirki ne ustavi ure (meni: Nadaljuj, Odstopi (DNF), Zapusti sobo).
+
+### Protokol (`net.js`, `room.send`)
+
+| Sporočilo | Kdo | Vsebina |
+|---|---|---|
+| `mh` | vsi | pozdrav (`tv`, `req` = prosim stanje) |
+| `mping` / `mpong` | odjemalec / host | usklajevanje ure (najmanjši RTT od 8 meritev) |
+| `mgo` | host | začetek dirke ali sinhronizacija: `gid`, `idx`, proga (`ref`), `startAt`, `cfg`, `roster`, serija `S`, `snap` |
+| `mp` | voznik | položaji: `{g, f, c, x, ct, p:{t, d}}` — napake, kontrolna točka, napredek, čas točke, paket vzorcev |
+| `mfin` | voznik | cilj: čas, napake, časi kontrolnih točk (ponavlja, dokler ga host ne sprejme) |
+| `mdnf` | voznik | odstop (`odstop`, `napake`, `odsel`) |
+| `mst` | host | stanje dirke (`RC.snapshot`) in serije |
+| `mlobby` | host | nazaj v lobby |
+
+Položaji so kvantizirani v Int16 (x, y ×32; kot ×5000; nagib in vzmeti ×10⁴; kot kolesa) in zapisani v base64.
+En vzorec je 16 bajtov. Frekvenca je 20 vzorcev/s, sporočil pa je 20/s do 3 igralcev, 10/s do 6 in ~7/s nad tem
+(`batchFor`), da 10 igralcev ne preseže omejitev kanala. Drugi so izrisani z zamikom 120 ms in interpolirani
+(`LiveGhost`), največ 0,25 s ekstrapolacije; brez sporočil 4 s → ghost zbledi.
+
+## Sezona (mesečni pokal)
+
+Meni → **Sezona**. Sezona je koledarski mesec (Europe/Ljubljana, `shared/sport/season.js`), razdeljen na tedne (pon–ned).
+Vsak teden ima **3 postaje**: dve uradni progi iz sklopov 1–2 (izbrani iz semena meseca, brez ponavljanja) in progo tedna.
+Koledar se izračuna (`season.js` → `calendar`), zato je enak za vse in ga ni treba hraniti.
+
+- **Rezultat postaje** = najboljša vožnja tega tedna na tej progi (navadna vožnja proge ali proge tedna, ko je postaja odprta).
+- **Lestvica:** `game_scores` s semenom `season:<mesec>:<postaja>` (npr. `season:2026-12:t2a`). Lastne tabele ni, ker
+  hub že hrani najboljši rezultat na igralca za vsako seme (tabela sezone = eno branje na postajo).
+- **Točke:** 100-80-60-50-45 … (`CUP_POINTS`), izenačeni si delijo mesto; sezona = vsota.
+- **Prvak:** po koncu meseca, če sta sodelovala vsaj 2 igralca in prvo mesto ni izenačeno. Prvak dobi dosežek
+  `prvak-sezone` (in z njim naslov »Prvak Motorista« in čelado »Prvakova«).
+
+## Oprema (trgovina)
+
+`shared/cosmetics.js` → `GAME_ITEMS.motorist`, reže `bike`, `helmet`, `suit`, `trail` (27 predmetov; vsaka reža ima
+brezplačen privzeti predmet in enega za dosežek). Barve in učinke prebere `gear.js` (`colorsOf`, `trailOf`), izriše
+`bikeview.js` (kovina, žarenje) in `view.js` (sled). Oprema se vidi na lastnem motorju, na ghostih (shranjena oprema
+lastnika ghosta) in na tekmecih v dirki (oprema iz sobe). Fizika je za vse enaka.
+
+| Reža | Predmeti (cena) |
+|---|---|
+| Motorji | Tovarniški (0), Polnočni 120, Gozdar 150, Ledeni 260, Neonski 320, Kromirani 700, Zlati zmagovalec (dosežek »Zmaga v živo«) |
+| Čelada | Roza (0), Bela 60, Mat črna 90, Plamen 220, Kromirana 650, Prvakova (»Prvak sezone«) |
+| Dres | Modri (0), Rdeča puščica 100, Gozdni 120, Neonski 250, Retro 80-ih 300, Usnjeni 700, Brez padca (»Brez padca v živo«) |
+| Sled | Brez sledi (0), Dim 100, Iskre 150, Sneg 240, Mavrica 320, Ogenj 600, Konfeti (»Polna soba«) |

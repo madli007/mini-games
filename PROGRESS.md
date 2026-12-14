@@ -2370,6 +2370,56 @@ Prompt: `prompts/33-motorist-urejevalnik.md`. Stanje: **2. del končan** (3. 12.
 - Človeški časi na progah 11–20 in dnevnih progah. Proge 12–20 v brskalniku niso bile prevožene do cilja (bot jih prevozi v Node).
 - Proga tedna do cilja v brskalniku in dosežek za zmagovalca tedna.
 
+# Motorist — dirka v živo, sezona, trgovina
+
+Prompt: `prompts/34-motorist-dirka.md` (3. del). Stanje: **končano** (14. 12. 2026).
+
+## Načrt
+
+- [x] Dirka v živo do 10 igralcev (`live.js`, `race.js`, `net.js`): lobby, izbira proge (uradna, naključna uradna, dnevna, tedna, skupnosti), serija 3 prog
+- [x] Host: odštevanje po skupni uri, vrstni red, meja napak, čas po prvem, pošteni pregledi, stanje vsako sekundo
+- [x] Prenos hosta iz posnetka, ponovna povezava na zadnjo kontrolno točko, pridružitev med dirko kot gledalec
+- [x] TV pogled (`?tv=1` ali vloga v lobbyju), kamera vodilni / skupina / izbrani; bot iz ghosta rekorderja
+- [x] Nagrade: `reportGame` enkrat, XP 15 + 25, 4 dosežki; poenostavljeni tekmeci na telefonu
+- [x] Sezona (`season.js`, zaslon »Sezona«): koledar postaj, rezultati v `game_scores`, točke, prvak, dosežek `prvak-sezone`
+- [x] Trgovina: 27 predmetov v režah `bike`, `helmet`, `suit`, `trail` + naslov »Prvak Motorista«; vidno sam, na ghostih in v dirki
+- [x] SQL kataloga (`node tools/shop-sql.mjs --write`), pognan kot migracija `motorist_shop_items`; advisors brez novih opozoril
+- [x] Testi `tests/motorist6.js` (52 testov Motorista v skupnem zagonu): vrstni red, serija, izenačenja, pošteni pregledi,
+      protokol in interpolacija, obnova hosta, koledar in točke sezone, katalog = SQL
+- [x] `node tests/run-node.mjs` 581/581, `tests.html` 581/581, simulacija ekonomije zelena
+
+## Dnevnik
+
+- **Vrstni red** = čas + 5 s na napako, kot v igri za enega. Izenačenje: manj napak, nato kdo je host prej sprejel v cilju.
+- **Sezona brez lastne tabele:** hub že hrani najboljši rezultat igralca za vsako seme (`season:<mesec>:<postaja>`),
+  koledar pa se izračuna iz meseca. Postaje so iz sklopov 1–2, da jih lahko vozijo tudi novi igralci.
+- **Ura sobe** = ura prvega hosta; odjemalci jo dobijo z `mping`/`mpong` (najmanjši RTT), novi host obdrži svoj zamik.
+- **Paketi položajev** so odvisni od števila igralcev (1/2/3 vzorci na sporočilo), da 10 igralcev ostane pod ~70 sporočil/s.
+- **Brez ponovnega igranja vnosov:** Planck se med JS pogoni razlikuje (glej README Motorista), zato host preverja samo
+  čas proti zlatemu, kontrolne točke in vrstni red točk.
+- **Meja napak:** »največ N« pomeni N dovoljenih, N + 1 je DNF.
+- DNF v seriji dobi 0 točk. Kdor se pridruži sredi serije, vozi od naslednje proge.
+- **Preverjeno v brskalniku** (`?offline=1`, 3 zavihki): soba prek kode in prek `?room=`, dirka do cilja z rezultati in XP
+  v obeh zavihkih, serija treh prog do konca, odhod hosta sredi dirke (prevzel drugi, odsotni »odšel«), osvežitev
+  voznika sredi dirke (nazaj na kontrolno točko z istim časom), TV zavihek, pridružitev s kodo med dirko.
+  Trgovina offline: nakup in oprema Neonskega motorja in čelade Plamen; vidno na lastnem motorju, na lastnem ghostu
+  in pri drugem igralcu v dirki. Telefon 375×812: lobby in dirka; namizje 1280×800.
+- **Zavihki v ozadju:** brskalnik upočasni časovnike, zato host v skritem zavihku osvežuje stanje počasneje
+  (pri testu je moral biti host v ospredju). Na pravih napravah je host v ospredju.
+
+## Ni bilo narejeno
+
+- Naključno generirana proga (generator) kot proga dirke — host izbere naključno **uradno** progo.
+- Ponovna simulacija vnosov za preverjanje cilja (glej dnevnik).
+
+## Ni bilo preverjeno
+
+- Dirka na Supabase z več pravimi napravami (samo offline zavihki), omejitve hitrosti kanala z 10 igralci.
+- Dirka s 4+ igralci in poenostavljeni tekmeci na pravem telefonu.
+- Proga skupnosti v dirki (v offline načinu ni objavljenih prog).
+- Konec sezone in prvak (prvi mesec je december 2026); dosežka `foto-finis` in `polna-soba` v živo.
+- Človeško vozenje dirke do cilja (v testu je vozil bot iz posnetka proge).
+
 # Pot v svetišče (games/svetisce/)
 
 Prompt: `prompts/56-svetisce.md`. Stanje: **1. del končan** (4. 12. 2026). Nadaljevanje: prompt 57 (dvoboj, ghosti, nove preizkušnje).

@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Motorist (3. del: dirka do 10 igralcev v živo, sezona, predmeti v trgovini)
 
-> **Stanje:** ⬜ čaka — predpogoja 32 ✅ in 33 ✅
+> **Stanje:** ✅ narejeno (14. 12. 2026, commit `COMMIT`) — glej PROGRESS.md »Motorist — dirka v živo, sezona, trgovina«
 
 > **Dejansko stanje po promptu 32 (3. 12. 2026):** ghost snema `BikeRecorder` (`ghost.js`, 20/s): x, y, nagib, kot šasije ter vzmet zadaj, vzmet spredaj,
 > padec, kot kolesa. Tuji motor nariše `new BikeView(parent, { ghost: '#barva' })` iz `bikeview.js`; zgled uporabe je `View._ghost` v `view.js`.

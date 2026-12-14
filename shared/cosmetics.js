@@ -122,6 +122,7 @@ export const CATALOG = [
   { id: 'title-veteran', kind: 'title', name: 'Veteran', desc: 'Nivo 10.', rarity: E, price: 0, unlock: { level: 10 }, value: 'Veteran' },
   { id: 'title-pikselni-vitez', kind: 'title', name: 'Pikselni vitez', desc: 'Ščit iz 8 bitov.', rarity: E, price: 600, unlock: null, value: 'Pikselni vitez' },
   { id: 'title-arkadni-mojster', kind: 'title', name: 'Arkadni mojster', desc: 'Žetoni so zate drobiž.', rarity: E, price: 800, unlock: null, value: 'Arkadni mojster' },
+  { id: 'title-prvak-motorista', kind: 'title', name: 'Prvak Motorista', desc: 'Dosežek: zmaga v mesečni sezoni Motorista.', rarity: E, price: 0, unlock: { achievement: 'motorist:prvak-sezone' }, value: 'Prvak Motorista' },
   { id: 'title-zbiratelj-junakov', kind: 'title', name: 'Zbiratelj junakov', desc: 'Dosežek: popolni Herodex (vsi liki).', rarity: E, price: 0, unlock: { achievement: 'herodle:herodex-vsi' }, value: 'Zbiratelj junakov' },
   { id: 'title-legenda', kind: 'title', name: 'Legenda', desc: 'Nivo 15 in globok žep.', rarity: L, price: 4000, unlock: { level: 15 }, value: 'Legenda' },
   { id: 'title-adventni-mojster', kind: 'title', name: 'Adventni mojster', desc: 'Adventni koledar: odpri vseh 24 okenc (2026).', rarity: E, price: 0, unlock: { advent: 24, year: 2026 }, value: 'Adventni mojster' },
@@ -178,11 +179,11 @@ export const CATALOG = [
    ===================================================================== */
 
 /** Sloti po igrah (vrstni red = podzavihki v trgovini). */
-export const GAME_SLOTS = { skoki: ['suit', 'helmet', 'skis', 'flag'], herodle: ['theme', 'reveal'], patrulja: ['plane', 'trail', 'loop'], kolo: ['wheel', 'outfit', 'trail'] };
-export const GAME_NAMES = { skoki: 'Smučarski skoki', herodle: 'Herodle', patrulja: 'Letalska patrulja', kolo: 'Kamnito kolo' };
-export const GAME_ICONS = { skoki: '🎿', herodle: '🦸', patrulja: '✈️', kolo: '🪨' };
-export const GAME_SLOT_LABEL = { suit: 'Dresi', helmet: 'Čelade', skis: 'Smuči', flag: 'Zastavice', theme: 'Teme', reveal: 'Razkritja', plane: 'Letala', trail: 'Sledi', loop: 'Salti', wheel: 'Kolesa', outfit: 'Krzna' };
-export const GAME_SLOT_ONE = { suit: 'dres', helmet: 'čelada', skis: 'smuči', flag: 'zastavica', theme: 'tema', reveal: 'razkritje', plane: 'letalo', trail: 'sled', loop: 'salto', wheel: 'kolo', outfit: 'krzno' };
+export const GAME_SLOTS = { skoki: ['suit', 'helmet', 'skis', 'flag'], herodle: ['theme', 'reveal'], patrulja: ['plane', 'trail', 'loop'], kolo: ['wheel', 'outfit', 'trail'], motorist: ['bike', 'helmet', 'suit', 'trail'] };
+export const GAME_NAMES = { skoki: 'Smučarski skoki', herodle: 'Herodle', patrulja: 'Letalska patrulja', kolo: 'Kamnito kolo', motorist: 'Motorist' };
+export const GAME_ICONS = { skoki: '🎿', herodle: '🦸', patrulja: '✈️', kolo: '🪨', motorist: '🏍️' };
+export const GAME_SLOT_LABEL = { suit: 'Dresi', helmet: 'Čelade', skis: 'Smuči', flag: 'Zastavice', theme: 'Teme', reveal: 'Razkritja', plane: 'Letala', trail: 'Sledi', loop: 'Salti', wheel: 'Kolesa', outfit: 'Krzna', bike: 'Motorji' };
+export const GAME_SLOT_ONE = { suit: 'dres', helmet: 'čelada', skis: 'smuči', flag: 'zastavica', theme: 'tema', reveal: 'razkritje', plane: 'letalo', trail: 'sled', loop: 'salto', wheel: 'kolo', outfit: 'krzno', bike: 'motor' };
 
 const sk = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `skoki-${slot}-${key}`, kind: 'game', game: 'skoki', slot, name, desc, rarity, price, unlock, value });
 const ACH = a => ({ achievement: 'skoki:' + a });
@@ -191,6 +192,10 @@ const pt = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `patr
 const PT_ACH = a => ({ achievement: 'patrulja:' + a });
 const kl = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `kolo-${slot}-${key}`, kind: 'game', game: 'kolo', slot, name, desc, rarity, price, unlock, value });
 const KL_ACH = a => ({ achievement: 'kolo:' + a });
+const mo = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `motorist-${slot}-${key}`, kind: 'game', game: 'motorist', slot, name, desc, rarity, price, unlock, value });
+const MO_ACH = a => ({ achievement: 'motorist:' + a });
+/** Motorist: motor { frame, tank, accent, metal?, glow? }, čelada { helmet, visor, metal? }, dres { suit, suit2 }, sled { trail } (barve CSS). */
+const moSw = (...hex) => `linear-gradient(135deg,${hex.map((h, i) => `${h} ${Math.round(i * 100 / hex.length)}% ${Math.round((i + 1) * 100 / hex.length)}%`).join(',')})`;
 /** Kamnito kolo: barve kolesa { rim, hub, spot } in krzna { fur, dot, cap } so imena barv iz shared/retro/palette.js. */
 const klW = (rim, hub, spot) => ({ rim, hub, spot });
 /** Letalska patrulja: barvna shema Lastovke (imena barv iz shared/retro/palette.js — v igri 16-barvna paleta). */
@@ -285,6 +290,37 @@ export const GAME_ITEMS = [
   kl('trail', 'iskre', 'Iskre', 'Kamen na kamnu kreše iskre.', C, 120, null, { trail: 'iskre', icon: '✨', swatch: 'radial-gradient(circle,#d6d47c 0 18%,transparent 20%) 0 0/9px 9px,radial-gradient(circle,#946a2c 0 18%,transparent 20%) 4px 4px/9px 9px,#000' }),
   kl('trail', 'snezinke', 'Snežinke', 'Za tabo naletava sneg.', R, 240, null, { trail: 'snezinke', icon: '🌨️', swatch: 'radial-gradient(circle,#f2f0e4 0 18%,transparent 20%) 0 0/10px 10px,#7c78d8' }),
   kl('trail', 'listje', 'Listje', 'Zeleni listi iz pragozda.', R, 240, null, { trail: 'listje', icon: '🍃', swatch: 'radial-gradient(circle,#a6e28c 0 22%,transparent 24%) 0 0/11px 11px,radial-gradient(circle,#56a447 0 18%,transparent 20%) 5px 5px/11px 11px,#5b4714' }),
+  // Motorist — motor: { frame, tank, accent, metal?, glow?, icon, swatch } (samo videz; fizika enaka za vse)
+  mo('bike', 'tovarniski', 'Tovarniški', 'Privzeti motor: bel okvir, roza rezervoar.', C, 0, FREE, { frame: '#e8e8f0', tank: '#ff3d6e', accent: '#ffd23f', icon: '🏍️', swatch: moSw('#e8e8f0', '#ff3d6e', '#ffd23f') }),
+  mo('bike', 'crni', 'Polnočni', 'Črn okvir, temno siv rezervoar in oranžni poudarki.', C, 120, null, { frame: '#2a2b33', tank: '#3b3d48', accent: '#ff8a1f', icon: '🌑', swatch: moSw('#2a2b33', '#3b3d48', '#ff8a1f') }),
+  mo('bike', 'gozdni', 'Gozdar', 'Zelen rezervoar in peščen okvir za blatne proge.', C, 150, null, { frame: '#c9b98f', tank: '#2f8f46', accent: '#f4f6fb', icon: '🌲', swatch: moSw('#c9b98f', '#2f8f46', '#f4f6fb') }),
+  mo('bike', 'ledeni', 'Ledeni', 'Bel okvir z ledeno modrim rezervoarjem.', R, 260, null, { frame: '#f4f8ff', tank: '#4da3ff', accent: '#bfe8ff', icon: '🧊', swatch: moSw('#f4f8ff', '#4da3ff', '#bfe8ff') }),
+  mo('bike', 'neon', 'Neonski', 'Rezervoar in poudarki žarijo v temi.', R, 320, null, { frame: '#1a1630', tank: '#ff4fd8', accent: '#39ff88', glow: true, icon: '⚡', swatch: moSw('#1a1630', '#ff4fd8', '#39ff88') }),
+  mo('bike', 'krom', 'Kromirani', 'Zrcalni okvir in rezervoar (samo na videz hitrejši).', E, 700, null, { frame: '#d8dee8', tank: '#aab4c4', accent: '#4de1ff', metal: true, icon: '🪞', swatch: moSw('#f4f8ff', '#8a94a6', '#d8dee8') }),
+  mo('bike', 'zmagovalec', 'Zlati zmagovalec', 'Dosežek: zmaga v dirki v živo.', E, 0, MO_ACH('zmaga-v-zivo'), { frame: '#1d1d24', tank: '#d4a017', accent: '#fff1b0', metal: true, icon: '🏆', swatch: moSw('#1d1d24', '#d4a017', '#fff1b0') }),
+  // čelada: { helmet, visor, metal?, icon, swatch }
+  mo('helmet', 'roza', 'Roza', 'Privzeta čelada.', C, 0, FREE, { helmet: '#ff3d6e', visor: '#1a2238', icon: '⛑️', swatch: moSw('#ff3d6e', '#1a2238') }),
+  mo('helmet', 'bela', 'Bela', 'Bela čelada s temnim vizirjem.', C, 60, null, { helmet: '#f4f6fb', visor: '#1a2238', icon: '⚪', swatch: moSw('#f4f6fb', '#1a2238') }),
+  mo('helmet', 'crna', 'Mat črna', 'Črna čelada s svetlo modrim vizirjem.', C, 90, null, { helmet: '#15161c', visor: '#8fd8ff', icon: '⚫', swatch: moSw('#15161c', '#8fd8ff') }),
+  mo('helmet', 'plamen', 'Plamen', 'Oranžna kot ogenj, z zlatim vizirjem.', R, 220, null, { helmet: '#ff6a00', visor: '#ffd23f', icon: '🔥', swatch: moSw('#ff6a00', '#ffd23f') }),
+  mo('helmet', 'krom', 'Kromirana', 'Zrcalna kovinska čelada.', E, 650, null, { helmet: '#c8d0e0', visor: '#4de1ff', metal: true, icon: '🪖', swatch: moSw('#c8d0e0', '#4de1ff') }),
+  mo('helmet', 'prvak', 'Prvakova', 'Dosežek: prvak mesečne sezone.', E, 0, MO_ACH('prvak-sezone'), { helmet: '#d4a017', visor: '#14183a', metal: true, icon: '👑', swatch: moSw('#d4a017', '#14183a') }),
+  // dres: { suit, suit2, icon, swatch }
+  mo('suit', 'modri', 'Modri', 'Privzeti modro-beli dres.', C, 0, FREE, { suit: '#2b6cff', suit2: '#f4f6ff', icon: '🦺', swatch: moSw('#2b6cff', '#f4f6ff') }),
+  mo('suit', 'rdeci', 'Rdeča puščica', 'Rdeč dres s črnimi rokavi.', C, 100, null, { suit: '#e63946', suit2: '#1d1d24', icon: '🔴', swatch: moSw('#e63946', '#1d1d24') }),
+  mo('suit', 'gozdni', 'Gozdni', 'Olivno zelen z rjavimi rokavi.', C, 120, null, { suit: '#5b6b2f', suit2: '#8b5a2b', icon: '🌿', swatch: moSw('#5b6b2f', '#8b5a2b') }),
+  mo('suit', 'neon', 'Neonski', 'Zelen neon z roza rokavi — vidiš ga z Lune.', R, 250, null, { suit: '#39ff88', suit2: '#ff4fd8', icon: '💚', swatch: moSw('#39ff88', '#ff4fd8') }),
+  mo('suit', 'retro', 'Retro 80-ih', 'Oranžno-vijoličen, kot s stare kasete.', R, 300, null, { suit: '#ff8a1f', suit2: '#7b2ff7', icon: '📼', swatch: moSw('#ff8a1f', '#7b2ff7') }),
+  mo('suit', 'usnje', 'Usnjeni', 'Črno usnje z zlatimi šivi.', E, 700, null, { suit: '#17151c', suit2: '#d4a017', icon: '🧥', swatch: moSw('#17151c', '#d4a017') }),
+  mo('suit', 'trdno', 'Brez padca', 'Dosežek: zmaga v dirki v živo brez padca.', R, 0, MO_ACH('brez-padca-v-zivo'), { suit: '#f4f6fb', suit2: '#39c0ff', icon: '🧷', swatch: moSw('#f4f6fb', '#39c0ff') }),
+  // sled za motorjem: { trail, icon, swatch } — dim, iskre, sneg, mavrica, ogenj, konfeti
+  mo('trail', 'brez', 'Brez sledi', 'Samo prah izpod koles.', C, 0, FREE, { trail: 'brez', icon: '▫️', swatch: '#3b3d48' }),
+  mo('trail', 'dim', 'Dim', 'Sivi oblački iz izpuha.', C, 100, null, { trail: 'dim', icon: '💨', swatch: 'radial-gradient(circle,#b0b0b0 0 30%,transparent 32%) 0 0/14px 14px,#3b3d48' }),
+  mo('trail', 'iskre', 'Iskre', 'Rumene in oranžne iskre za zadnjim kolesom.', C, 150, null, { trail: 'iskre', icon: '✨', swatch: 'radial-gradient(circle,#ffd23f 0 18%,transparent 20%) 0 0/9px 9px,radial-gradient(circle,#ff8a1f 0 18%,transparent 20%) 4px 4px/9px 9px,#17151c' }),
+  mo('trail', 'sneg', 'Sneg', 'Za tabo naletavajo snežinke.', R, 240, null, { trail: 'sneg', icon: '🌨️', swatch: 'radial-gradient(circle,#fff 0 18%,transparent 20%) 0 0/10px 10px,#4d8fd6' }),
+  mo('trail', 'mavrica', 'Mavrica', 'Mavrična sled iz izpuha.', R, 320, null, { trail: 'mavrica', icon: '🌈', swatch: moSw('#e63946', '#ff8a1f', '#ffd23f', '#39ff88', '#4da3ff', '#7b2ff7') }),
+  mo('trail', 'ogenj', 'Ogenj', 'Plameni iz izpuha (gorijo samo na videz).', E, 600, null, { trail: 'ogenj', icon: '🔥', swatch: moSw('#7a1d0c', '#ff6a00', '#ffd23f') }),
+  mo('trail', 'konfeti', 'Konfeti', 'Dosežek: dirka s polno sobo (10 igralcev).', E, 0, MO_ACH('polna-soba'), { trail: 'konfeti', icon: '🎉', swatch: 'radial-gradient(circle,#ff4fd8 0 16%,transparent 18%) 0 0/9px 9px,radial-gradient(circle,#4de1ff 0 16%,transparent 18%) 4px 5px/9px 9px,radial-gradient(circle,#ffd23f 0 16%,transparent 18%) 2px 2px/7px 7px,#17151c' }),
 ];
 /* eslint-enable max-len */
 

@@ -4,28 +4,37 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { BIKE as B } from './config.js';
+import { DEFAULT_COLORS } from './gear.js';
 
-/** Privzete barve (kasneje iz trgovine). */
-export const DEFAULT_COLORS = { frame: '#e8e8f0', tank: '#ff3d6e', accent: '#ffd23f', suit: '#2b6cff', suit2: '#f4f6ff', helmet: '#ff3d6e', visor: '#1a2238' };
+/** Privzete barve (oprema iz trgovine: gear.js → colorsOf). */
+export { DEFAULT_COLORS };
 
 const UP = new THREE.Vector3(0, 1, 0), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
 
-function makeMats(c, ghost) {
-  const M = (color, rough = 0.5, metal = 0) => (ghost
-    ? new THREE.MeshBasicMaterial({ color: ghost, transparent: true, opacity: 0.3, depthWrite: false })
-    : new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal }));
+/**
+ * Materiali. ghost: barva (enobarven prosojen ghost) · tint: prosojen ghost v barvah opreme (dirka v živo, ghost z opremo).
+ * Oprema: c.metal (zrcalen okvir in rezervoar), c.glow (žareč rezervoar in poudarki), c.helmetMetal.
+ */
+function makeMats(c, ghost, tint, opacity) {
+  const M = (color, rough = 0.5, metal = 0, glow = false) => (ghost || tint
+    ? new THREE.MeshBasicMaterial({ color: tint ? color : ghost, transparent: true, opacity, depthWrite: false })
+    : new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...(glow ? { emissive: color, emissiveIntensity: 0.9 } : {}) }));
+  const met = c.metal ? [0.12, 1] : null;
   return {
-    frame: M(c.frame, 0.35, 0.7), tank: M(c.tank, 0.3, 0.1), accent: M(c.accent, 0.4), dark: M('#23242c', 0.7), tire: M('#17171a', 0.95),
-    rim: M('#c8ccd8', 0.3, 0.9), engine: M('#7a7e88', 0.45, 0.8), suit: M(c.suit, 0.75), suit2: M(c.suit2, 0.7), helmet: M(c.helmet, 0.25), visor: M(c.visor, 0.1, 0.4), glove: M('#1d1f28', 0.8),
+    frame: M(c.frame, met ? met[0] : 0.35, met ? met[1] : 0.7), tank: M(c.tank, met ? met[0] : 0.3, met ? met[1] : 0.1, c.glow), accent: M(c.accent, 0.4, 0, c.glow), dark: M('#23242c', 0.7), tire: M('#17171a', 0.95),
+    rim: M('#c8ccd8', 0.3, 0.9), engine: M('#7a7e88', 0.45, 0.8), suit: M(c.suit, 0.75), suit2: M(c.suit2, 0.7), helmet: M(c.helmet, c.helmetMetal ? 0.1 : 0.25, c.helmetMetal ? 1 : 0), visor: M(c.visor, 0.1, 0.4), glove: M('#1d1f28', 0.8),
   };
 }
 
 export class BikeView {
-  constructor(parent, { colors = DEFAULT_COLORS, ghost = null, shadows = true } = {}) {
+  /** lite: brez čepov gum in naper (ghosti drugih na šibkejših napravah) · tint + opacity: prosojen v barvah opreme */
+  constructor(parent, { colors = DEFAULT_COLORS, ghost = null, tint = false, opacity = 0.3, shadows = true, lite = false } = {}) {
     this.root = new THREE.Group(); parent.add(this.root);
-    this.m = makeMats({ ...DEFAULT_COLORS, ...colors }, ghost);
+    this.lite = lite;
+    this.m = makeMats({ ...DEFAULT_COLORS, ...colors }, ghost, tint, opacity);
+    this.ghost = !!(ghost || tint);
     this.geos = [];
-    this.shadows = shadows && !ghost;
+    this.shadows = shadows && !this.ghost;
     this.chassis = new THREE.Group(); this.root.add(this.chassis);
     this._frame(this.chassis);
     this.rear = this._wheel(); this.front = this._wheel();
@@ -97,7 +106,8 @@ export class BikeView {
   _wheel() {
     const g = new THREE.Group(), m = this.m; this.root.add(g);
     const R = B.wheelR;
-    this._mesh(new THREE.TorusGeometry(R - 0.055, 0.055, 10, 36), m.tire, g).scale.z = 1.25;
+    this._mesh(new THREE.TorusGeometry(R - 0.055, 0.055, this.lite ? 6 : 10, this.lite ? 18 : 36), m.tire, g).scale.z = 1.25;
+    if (this.lite) { this._mesh(new THREE.TorusGeometry(R - 0.1, 0.018, 4, 16), m.rim, g); return g; }
     const knob = new THREE.BoxGeometry(0.045, 0.03, 0.13);
     const kn = new THREE.InstancedMesh(knob, m.tire, 28), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(1, 1, 1);
     this.geos.push(knob);
@@ -141,6 +151,8 @@ export class BikeView {
     this.head.position.set(p.head[0], p.head[1], 0);
     this.head.rotation.z = p.headAngle + (s.headLift ?? 0.45);
   }
+  /** Prosojnost ghosta (zamrznjen igralec brez povezave je bolj prosojen). */
+  setOpacity(o) { if (this.ghost) for (const q of Object.values(this.m)) q.opacity = o; }
   dispose() {
     this.root.parent?.remove(this.root);
     this.root.traverse(o => { if (o.isInstancedMesh) o.dispose(); });

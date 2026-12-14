@@ -67,3 +67,73 @@ export const customSeed = id => 'custom:' + id;
 
 // naslovi, ikone in opisi: shared/achievements.js (katalog dosežkov)
 export const ACH = gameAch('motorist').filter(a => a.cat !== 'pokali');
+
+/* ------------------------------------------------------------ dirka v živo (race.js, live.js) */
+
+/**
+ * Vrstni red dirke v živo je ENAK kot v singleplayerju: rezultat = čas + 5 s na napako (manj je bolje).
+ * Ob enakem rezultatu odloči manj napak, nato kdo je bil prej v cilju (host ga je prej sprejel, `at`), nato id.
+ * Za njimi so tisti, ki še vozijo, nato DNF (preveč napak ali časovna omejitev), oboji po napredku
+ * (kontrolna točka, nato x), nato manj napak. Na koncu so odšli (`out`).
+ */
+export const SERIES_POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
+const ST_GROUP = { done: 0, riding: 1, dnf: 2, out: 3 };
+
+/**
+ * @param {{id:string, st:'riding'|'done'|'dnf'|'out', time?:number, faults?:number, cp?:number, x?:number, at?:number}[]} entries
+ * @returns {Object[]} kopije vnosov z `score` (samo done) in `place` (1 …), urejene
+ */
+export function raceOrder(entries) {
+  const list = entries.map(e => ({ ...e, faults: e.faults | 0, score: e.st === 'done' ? scoreOf(e.time, e.faults | 0) : null }));
+  const g = e => ST_GROUP[e.st] ?? 3;
+  list.sort((a, b) => g(a) - g(b)
+    || (g(a) === 0 ? a.score - b.score || a.faults - b.faults || (a.at || 0) - (b.at || 0)
+      : (b.cp ?? -1) - (a.cp ?? -1) || (b.x || 0) - (a.x || 0) || a.faults - b.faults)
+    || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  list.forEach((e, i) => { e.place = i + 1; });
+  return list;
+}
+
+/** Točke serije za mesto (samo uvrščeni v cilju; DNF in odšli 0). */
+export const seriesPoints = (place, st = 'done') => (st === 'done' && place >= 1 ? SERIES_POINTS[place - 1] || 0 : 0);
+
+/**
+ * Skupna razvrstitev serije.
+ * @param {{id:string, place:number, st:string}[][]} races rezultati posameznih dirk (raceOrder)
+ * @returns {{id:string, pts:number, wins:number, last:number, races:number[]}[]} urejeno: točke, zmage, boljše mesto na zadnji dirki
+ */
+export function seriesTable(races) {
+  const by = new Map();
+  races.forEach((rs, k) => {
+    for (const e of rs) {
+      if (!by.has(e.id)) by.set(e.id, { id: e.id, pts: 0, wins: 0, last: 99, races: Array(races.length).fill(0) });
+      const o = by.get(e.id), p = seriesPoints(e.place, e.st);
+      o.pts += p; o.races[k] = p;
+      if (e.st === 'done' && e.place === 1) o.wins++;
+      if (k === races.length - 1) o.last = e.st === 'done' ? e.place : 99;
+    }
+  });
+  return [...by.values()].sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.last - b.last || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+/** Preveč napak za dirko (max 0 = brez omejitve; max 10 = 10 je še dovoljeno). */
+export const overFaultLimit = (faults, max) => max > 0 && faults > max;
+
+/** Najkrajši verjeten čas (brez kazni) v dirki: 0,8 × zlati čas proge. */
+export const minRaceMs = track => Math.round((track?.medals?.gold || 0) * 0.8);
+
+/**
+ * Preverjanje cilja »na časten način« (host): čas ne sme biti pod 0,8 × zlato, vse kontrolne točke po vrsti,
+ * vsaka pred ciljem in časi naraščajo. @returns null (v redu) ali razlog
+ * @param {{time:number, faults:number, cps:number[]}} f čas in časi kontrolnih točk v ms
+ */
+export function checkRaceFinish(track, f) {
+  const n = track?.checkpoints?.length || 0;
+  if (!f || !Number.isFinite(f.time) || f.time <= 0) return 'cas';
+  if (!Number.isInteger(f.faults) || f.faults < 0 || f.faults > 999) return 'napake';
+  if (f.time < minRaceMs(track)) return 'prehitro';
+  const c = f.cps;
+  if (!Array.isArray(c) || c.length !== n) return 'tocke';
+  for (let i = 0; i < n; i++) if (!Number.isFinite(c[i]) || c[i] <= (i ? c[i - 1] : 0) || c[i] > f.time) return 'tocke';
+  return null;
+}

@@ -26,6 +26,19 @@ export function createRun(track, cfg, pl) {
   return run;
 }
 
+/**
+ * Dirka v živo, ponovna povezava: vožnja se nadaljuje na kontrolni točki cp z istimi napakami in časom vožnje t (s).
+ * Fizika se ne spremeni (isti spawn kot po padcu).
+ */
+export function resumeAt(run, { cp = -1, faults = 0, t = 0, cpTimes = [] } = {}) {
+  run.cp = Math.max(-1, Math.min(run.track.checkpoints.length - 1, cp | 0));
+  run.faults = Math.max(0, faults | 0);
+  run.steps = Math.max(0, Math.round(t / run.dt)); run.t = run.steps * run.dt;
+  run.cpTimes = cpTimes.slice(0, run.cp + 1);
+  while (run.cpTimes.length < run.cp + 1) run.cpTimes.push(run.t);
+  spawn(run);
+}
+
 /** Nov svet z motorjem na startu ali zadnji kontrolni točki (objekti so spet celi; dvigala tečejo po času proge). */
 function spawn(run) {
   const { track: T, pl } = run;

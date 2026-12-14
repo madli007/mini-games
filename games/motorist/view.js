@@ -15,6 +15,26 @@ import { riderPose, poseFrom, torsoAngle } from './bike.js';
 import { BIKE as B } from './config.js';
 import { bounds } from './track.js';
 
+const RAINBOW = ['#ff3b3b', '#ff9a1f', '#ffe23f', '#39ff88', '#4da3ff', '#a35bff'];
+const CONFETTI = ['#ff4fd8', '#4de1ff', '#ffd23f', '#39ff88', '#ffffff'];
+/**
+ * Sled iz izpuha (oprema »sled«). x, y: konec izpuha · sp: hitrost · k: delež (ghosti manj).
+ * @returns {void}
+ */
+export function emitTrail(fx, kind, x, y, z, sp, dt, q, k = 1) {
+  if (!fx || !kind || kind === 'brez' || dt <= 0) return;
+  const want = dt * 26 * q.particles * k * (0.25 + Math.min(1, sp / 5));
+  if (Math.random() >= want) return;
+  if (kind === 'dim') fx.puff(x, y, z, '#9a9aa8', 1, 0.5, 1.1, -0.5);
+  else if (kind === 'iskre') fx.spark(x, y, z, Math.random() < 0.5 ? '#ffb02e' : '#ffd23f', 1, 1.6, 0.45, 2.4);
+  else if (kind === 'sneg') fx.puff(x, y, z, '#ffffff', 1, 0.6, 1.4, 0.4);
+  else if (kind === 'mavrica') fx.spark(x, y, z, RAINBOW[Math.floor(performance.now() / 90) % RAINBOW.length], 1, 0.7, 0.8, 1.6);
+  else if (kind === 'ogenj') { fx.spark(x, y, z, '#ff6a00', 1, 1.2, 0.35, 3); if (Math.random() < 0.5) fx.puff(x, y + 0.1, z, '#4a3a36', 1, 0.4, 0.9, -0.8); }
+  else if (kind === 'konfeti') fx.spark(x, y, z, CONFETTI[(Math.random() * CONFETTI.length) | 0], 1, 1.4, 0.9, 1.5);
+}
+/** Izpuh v koordinatah šasije. */
+const EXHAUST = [-0.74, 0.2];
+
 const reducedMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
 export class View {
@@ -97,6 +117,8 @@ export class View {
     if (lk.snow && !this.reduced) { const b = bounds(track); this.snow = { n: Math.round(220 * this.q.particles), acc: 0, b }; } else this.snow = null;
     this.level.traverse(o => { for (const m of [].concat(o.material || [])) if (m.envMapIntensity !== undefined && !m.userData.env) { m.envMapIntensity *= lk.light.env; m.userData.env = true; } });
     this.bike = new BikeView(this.level, { colors, shadows: this.q.shadows });
+    this.bike.root.visible = !this.hidden;
+    if (this.rivals) { const l = [...this.rivals.values()]; this.rivals = null; this.setRivals(l); }
     this.cam.init = false;
     this.setGhost(this.ghostData);
     this._post();
@@ -105,6 +127,8 @@ export class View {
     this.gen++;
     const seen = new Set();
     this.bike?.dispose(); this.ghost?.dispose(); this.bike = this.ghost = null;
+    for (const o of this.rivals?.values() || []) o.view.dispose();
+    if (this.rivals) for (const o of this.rivals.values()) o.view = null;
     this.terrain?.dispose(); this.markers?.dispose(); this.signs?.dispose(); this.signs = null;
     this.level.traverse(o => {
       if (o.geometry && !o.geometry.userData.keep && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); }
@@ -115,11 +139,41 @@ export class View {
     if (this.sky) { this.scene.remove(this.sky); this.sky.geometry.dispose(); this.sky.material.dispose(); this.sky = null; }
   }
 
-  /** Ghost: { sample(t) → {x,y,a,lean,rear,front,crashed,wa} | null } ali null. */
+  /** Ghost: { sample(t) → {x,y,a,lean,rear,front,crashed,wa} | null, colors? } ali null. Z barvami opreme je prosojen v njih. */
   setGhost(g) {
     this.ghostData = g || null;
     this.ghost?.dispose(); this.ghost = null;
-    if (g && this.track) this.ghost = new BikeView(this.level, { ghost: '#7af0ff' });
+    if (g && this.track) this.ghost = g.colors ? new BikeView(this.level, { colors: g.colors, tint: true, opacity: 0.34 }) : new BikeView(this.level, { ghost: '#7af0ff' });
+  }
+
+  /** Sled mojega motorja (oprema). */
+  setTrail(kind) { this.trail = kind || 'brez'; }
+  /** Moj motor skrit (TV pogled, gledalec). */
+  hideSelf(on) { this.hidden = !!on; if (this.bike) this.bike.root.visible = !on; }
+
+  /**
+   * Tekmeci v dirki v živo: [{ id, src: { sample(t) }, colors, trail, lite }]. Prosojni motorji v barvah opreme, brez trkov.
+   * Isti id z istim videzom ostane (model se ne gradi znova).
+   */
+  setRivals(list) {
+    const keep = new Map();
+    for (const [i, r] of (list || []).entries()) {
+      const key = r.id + '|' + JSON.stringify(r.colors) + '|' + !!r.lite, old = this.rivals?.get(r.id);
+      const view = old && old.key === key && old.view ? old.view : new BikeView(this.level, { colors: r.colors, tint: true, opacity: 0.42, lite: !!r.lite });
+      if (old?.view && old.view !== view) old.view.dispose();
+      keep.set(r.id, { ...r, key, view, z: -0.7 - (i % 4) * 0.32, last: null, stale: false });
+    }
+    for (const [id, o] of this.rivals || []) if (!keep.has(id)) o.view?.dispose();
+    this.rivals = keep;
+  }
+  /** Položaji tekmecev ob zadnjem izrisu: [{ id, x, y, crashed, stale }] (za imena in kamero TV). */
+  rivalStates() { return [...(this.rivals?.values() || [])].filter(o => o.last).map(o => ({ id: o.id, ...o.last, stale: o.stale })); }
+  /** Točka sveta → zaslon (px glede na platno) ali null, če je za kamero. */
+  project(x, y, z = 0) {
+    const v = this._pv || (this._pv = new THREE.Vector3());
+    v.set(x, y, z).project(this.camera);
+    if (v.z > 1) return null;
+    return { x: (v.x + 1) / 2 * this.w, y: (1 - v.y) / 2 * this.h };
   }
 
   shake(v) { if (this.opts.shake && !this.reduced) this.cam.shake = Math.max(this.cam.shake, Math.min(0.5, v)); }
@@ -146,7 +200,7 @@ export class View {
    * @param {number} lead ostanek akumulatorja (s) — položaje premaknemo za hitrost × lead
    * @param {number} dt realni čas
    */
-  render(run, lead, dt, { ghostT = run.t, riding = true } = {}) {
+  render(run, lead, dt, { ghostT = run.t, riding = true, rivalT = null, focus = null } = {}) {
     if (this.lost || !this.track) return;
     this.gl.info.reset();
     this.vt += dt;
@@ -160,8 +214,13 @@ export class View {
     this.terrain.update(run.t);
     this.markers.update(run, dt);
     this._ghost(ghostT);
+    if (rivalT != null) this._rivals(rivalT, dt);
+    if (riding && !this.hidden && this.fx && this.trail && this.trail !== 'brez' && !b.ragdoll) {
+      const cs = Math.cos(c[2]), sn = Math.sin(c[2]);
+      emitTrail(this.fx, this.trail, c[0] + EXHAUST[0] * cs - EXHAUST[1] * sn, c[1] + EXHAUST[0] * sn + EXHAUST[1] * cs, 0.12, Math.abs(v.x), dt, this.q);
+    }
     // prah in iskre ob kolesih
-    if (riding && this.fx && dt > 0) {
+    if (riding && !this.hidden && this.fx && dt > 0) {
       const sp = Math.abs(v.x), lk = this.look, spin = -b.rear.body.getAngularVelocity() * B.wheelR - v.x;
       if (b.rear.ground && Math.random() < dt * this.q.particles * (sp * 1.6 + Math.abs(spin) * 14)) {
         if (Math.abs(spin) > 2.5 && (lk.hot || this.track.theme === 'neon')) this.fx.spark(r[0] - 0.1, r[1] - 0.3, 0, lk.edge, 3, 2.4, 0.35, 1.5);
@@ -170,7 +229,8 @@ export class View {
       if (b.scrape > 4) this.fx.spark(c[0], c[1] - 0.2, 0.1, '#ffd08a', 3, 2.5, 0.35, 2);
     }
     if (this.snow) { this.snow.acc += dt * 70 * this.q.particles; while (this.snow.acc > 1) { this.snow.acc--; this.fx.puff(this.cam.x + (Math.random() - 0.4) * 34, this.cam.y + 5 + Math.random() * 6, -4 + Math.random() * 6, '#ffffff', 1, 0.3, 2.6, 1.6); } }
-    this._camera(c, v, b, pose, dt);
+    if (focus) this._camera([focus.x, focus.y, 0], { x: focus.vx || 0, y: focus.vy || 0 }, { ragdoll: false, rear: { ground: true }, front: { ground: true } }, pose, dt, focus.span || 0);
+    else this._camera(c, v, b, pose, dt);
     this.fx.update(dt);
     this.sky.position.copy(this.camera.position);
     this.sky.material.uniforms.uTime.value = this.vt;
@@ -193,7 +253,28 @@ export class View {
     g.root.position.z = -0.5;
   }
 
-  _camera(c, v, b, pose, dt) {
+  _rivals(t, dt) {
+    const lite = this.q.particles < 0.6;
+    for (const o of this.rivals.values()) {
+      const g = o.view;
+      if (!g) continue;
+      const s = o.src.sample(t);
+      g.root.visible = !!s;
+      if (!s) { o.last = null; continue; }
+      const stale = !!o.src.stale?.();
+      if (stale !== o.stale) { o.stale = stale; g.setOpacity(stale ? 0.18 : 0.42); }
+      const c = Math.cos(s.a), n = Math.sin(s.a), at = (p, ax, k) => [s.x + (p[0] + ax[0] * k) * c - (p[1] + ax[1] * k) * n, s.y + (p[0] + ax[0] * k) * n + (p[1] + ax[1] * k) * c];
+      const r = at(B.rear, B.axisRear, s.rear), f = at(B.front, B.axisFront, s.front);
+      g.update({ x: s.x, y: s.y, a: s.a, rx: r[0], ry: r[1], ra: s.wa, fx: f[0], fy: f[1], fa: s.wa, pose: poseFrom(s.x, s.y, s.a, torsoAngle(Math.max(-1, Math.min(1, s.lean)))) });
+      g.root.position.z = o.z;
+      const sp = o.last && dt > 0 ? Math.hypot(s.x - o.last.x, s.y - o.last.y) / dt : 0;
+      if (o.trail && o.trail !== 'brez' && !s.crashed && !stale && sp > 0.5) emitTrail(this.fx, o.trail, s.x + EXHAUST[0] * c - EXHAUST[1] * n, s.y + EXHAUST[0] * n + EXHAUST[1] * c, o.z + 0.12, sp, dt, this.q, lite ? 0.3 : 0.6);
+      o.last = { x: s.x, y: s.y, crashed: s.crashed };
+    }
+  }
+
+  /** span: širina skupine (TV pogled) — kamera se odmakne, da so vidni vsi. */
+  _camera(c, v, b, pose, dt, span = 0) {
     const k = this.cam, asp = this.camera.aspect;
     const tx = b.ragdoll ? pose.hip[0] : c[0], ty = b.ragdoll ? pose.hip[1] : c[1];
     const sp = Math.hypot(v.x, v.y), air = !b.rear.ground && !b.front.ground;
@@ -201,7 +282,7 @@ export class View {
     // ob razcepu se kamera oddalji in malo spusti, da so vidne vse poti
     const fork = this.forkSpan?.some(([a, b2]) => tx >= a && tx <= b2) ? 1 : 0;
     k.fork = (k.fork ?? 0) + (fork - (k.fork ?? 0)) * (1 - Math.exp(-1.5 * dt));
-    const want = (10.5 + Math.min(7, sp * 0.42) + (air ? 1.4 : 0) + k.fork * 4.5) * wide;
+    const want = (10.5 + Math.min(7, sp * 0.42) + (air ? 1.4 : 0) + k.fork * 4.5) * wide + Math.min(40, span * 0.75 / Math.max(0.6, asp));
     const lead = Math.max(-1.5, Math.min(4.2, v.x * 0.32)) * (asp < 1 ? 0.45 : 1) + (asp < 1 ? 0.7 : 1.2);
     const s = (a, t, r) => a + (t - a) * (1 - Math.exp(-r * dt));
     if (!k.init || Math.hypot(tx - k.x, ty - k.y) > 25) { k.x = tx; k.y = ty; k.d = want; k.lead = lead; k.init = true; }

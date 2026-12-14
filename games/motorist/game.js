@@ -9,7 +9,7 @@ import * as S from '../../shared/storage.js';
 import { detectQuality } from '../krogla/render.js';
 import { MAX_STEPS, PHYS_VERSION } from './config.js';
 import { loadTracks, packInput, unpackInput, encodeRoute, decodeRoute } from './track.js';
-import { loadPlanck, createRun, step, withReverse, reset, telemetry } from './physics.js';
+import { loadPlanck, createRun, step, withReverse, reset, telemetry, resumeAt } from './physics.js';
 import * as R from './rules.js';
 import { BikeRecorder, unpack, player, MAX_DATA } from './ghost.js';
 import { View } from './view.js';
@@ -25,6 +25,9 @@ import { decodeTrack } from './editor/share.js';
 import * as G from './generate.js';
 import * as GU from './genui.js';
 import { ForkTracker, routeLabel, routeKey, allRoutesDone } from './forks.js';
+import * as LIVE from './live.js';
+import * as SN from './season.js';
+import { colorsOf, trailOf } from './gear.js';
 
 const GAME = 'motorist';
 const $ = s => document.querySelector(s);
@@ -83,11 +86,18 @@ async function boot() {
   // za preverjanje v brskalniku
   if (DEBUG || BOT || RECORD || QS.has('dev')) window.motorist = { get play() { return play; }, get cup() { return cup; }, get view() { return view; }, get input() { return input; }, frame: ts => frame(ts), TRACKS };
   loadPlanck().then(p => { planck = p; }).catch(() => {});
-  if (QS.get('custom')) await openShared(QS.get('custom'));
+  LIVE.init({
+    TRACKS, POOL, trackById, officialTracks, dailyNow, getWeekly, commTrack, startRide, stopPlay, showMenu, msg, sound, TOUCH,
+    unlock: k => unlock(k), play: () => play, view: () => view,
+    resume: (p, e) => { resumeAt(p.run, e); p.waiting = false; p.rec = new BikeRecorder(); view.cam.init = false; hud(true); },
+  });
+  if (LIVE.fromUrl()) { showMenu('live'); LIVE.joinRoom(LIVE.fromUrl()); }
+  else if (QS.get('custom')) await openShared(QS.get('custom'));
   else if (QS.get('seme')) openSeed();
   else if (QS.get('community')) showMenu('community');
   else showMenu();
   lateAch();
+  seasonChampion();
   cupAbandoned();
   addEventListener('beforeunload', e => { if (cup && !cup.over) { e.preventDefault(); e.returnValue = ''; } });
   const t = trackById(QS.get('track'));
@@ -136,6 +146,8 @@ function mainHtml() {
   <div class="mo-cards"><button class="mo-track" data-act="daily" style="--c:#ffd23f"><span class="mo-track__n">☀️ Vsak dan nova</span><b>Dnevna proga</b><span class="mo-track__t" id="cDaily"></span></button>
     <button class="mo-track" data-act="week" style="--c:#4de1ff"><span class="mo-track__n">📅 Do nedelje</span><b>Proga tedna</b><span class="mo-track__t" id="cWeek"></span></button>
     <button class="mo-track" data-act="cups" style="--c:#ff9f1c"><span class="mo-track__n">🏆 Več prog zapored</span><b>Turnirji</b><span class="mo-track__t">${cupSummary()}</span></button>
+    <button class="mo-track" data-act="live" style="--c:#39ff88"><span class="mo-track__n">👥 Do 10 igralcev</span><b>Dirka v živo</b><span class="mo-track__t">Soba s kodo, TV pogled</span></button>
+    <button class="mo-track" data-act="season" style="--c:#ff4fd8"><span class="mo-track__n">🏆 Mesečni pokal</span><b>Sezona</b><span class="mo-track__t" id="cSeason">${esc(seasonCard())}</span></button>
     <button class="mo-track" data-act="random" style="--c:#b388ff"><span class="mo-track__n">🎲 Vsakič nova</span><b>Naključna proga</b><span class="mo-track__t">${esc(G.optsLabel(GU.loadOpts()))}</span></button></div>
   ${SETS.map(s => {
     const ids = setIds(s.n), tot = total(s.n), from = s.after ?? s.n - 1, prev = SETS.find(q => q.n === from);
@@ -197,7 +209,7 @@ function bindTrack(id) {
       let g = null;
       try { g = await hub.getGhost({ level: id, userId: row.user_id }); } catch { /* brez povezave */ }
       if (!g) { ui.toast(`${row.nickname} za to progo nima ghosta.`, { icon: '👻' }); return; }
-      picked = { id, nickname: row.nickname, time_ms: g.time_ms, data: g.data };
+      picked = { id, nickname: row.nickname, time_ms: g.time_ms, data: g.data, equipped: row.equipped };
       document.querySelectorAll('#board tr').forEach(x => x.classList.toggle('mg-sel', x === tr));
       m.querySelectorAll('[data-g]').forEach(b => b.setAttribute('aria-pressed', 'false'));
       $('#gSel').textContent = `Izbran ghost: ${row.nickname} (${R.fmt(g.time_ms)})`;
@@ -242,7 +254,7 @@ function ensureInput() {
   $('#btnMute').onclick = () => { settings.sound = !settings.sound; saveSettings(); sound.set(settings.sound); $('#btnMute').textContent = settings.sound ? '🔊' : '🔇'; };
   $('#btnR').addEventListener('pointerdown', e => { e.preventDefault(); action('reset'); });
   addEventListener('resize', () => view && play && view.resize());
-  document.addEventListener('visibilitychange', () => { if (document.hidden && play?.state === 'ride') pause(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && play?.state === 'ride' && play.mode.kind !== 'race') pause(); });
   for (const n of ['touchstart', 'touchmove']) $('#play').addEventListener(n, e => { if (!e.target.closest('.mo-overlay,.mo-btn')) e.preventDefault(); }, { passive: false });
 }
 
@@ -252,11 +264,13 @@ async function loadGhost(p) {
   if (!id) return;
   let data = null, kind = settings.ghost, name = 'ghost';
   try {
-    if (picked?.id === id) { data = picked.data; kind = 'picked'; name = picked.nickname; }
-    else if (kind === 'mine') { data = S.load(uk('ghost:' + id), null) || (await hub.getGhost({ level: id, userId: hub.userId }))?.data; name = 'tvoj rekord'; }
-    else if (kind === 'best') { const top = (await hub.getGhosts({ level: id, limit: 1 }))[0]; if (top) { data = (await hub.getGhost({ level: id, userId: top.user_id }))?.data; name = top.nickname; } }
+    let eq = null;
+    if (picked?.id === id) { data = picked.data; kind = 'picked'; name = picked.nickname; eq = picked.equipped; }
+    else if (kind === 'mine') { data = S.load(uk('ghost:' + id), null) || (await hub.getGhost({ level: id, userId: hub.userId }))?.data; name = 'tvoj rekord'; eq = hub.profile?.equipped; }
+    else if (kind === 'best') { const top = (await hub.getGhosts({ level: id, limit: 1 }))[0]; if (top) { data = (await hub.getGhost({ level: id, userId: top.user_id }))?.data; name = top.nickname; eq = top.equipped; } }
     if (!data || play !== p) return;
     const g = player(unpack(data), kind);
+    if (eq?.games?.motorist && Object.keys(eq.games.motorist).length) g.colors = colorsOf(eq);   // ghost v barvah opreme lastnika
     p.ghost = { ...g, name }; view.setGhost(g);
   } catch (e) { console.info('Motorist: ghosta ni bilo mogoče naložiti.', e?.message || e); }
 }
@@ -279,7 +293,10 @@ async function startRide(track, mode) {
     if (!view) view = new View($('#cv'), { quality: QS.get('q') || (settings.quality === 'auto' ? detectQuality() : settings.quality), shake: settings.shake });
     view.opts.shake = settings.shake;
     view.setGhost(null);
-    view.load(track);
+    view.setRivals(null);
+    view.hideSelf(false);
+    view.load(track, colorsOf(hub.profile?.equipped));
+    view.setTrail(trailOf(hub.profile?.equipped));
     view.resize();
   } catch (e) {
     console.error(e);
@@ -290,6 +307,7 @@ async function startRide(track, mode) {
   $('#play').classList.toggle('mo-touchon', settings.touch === 'on' || (settings.touch === 'auto' && TOUCH));
   $('#btnMute').textContent = settings.sound ? '🔊' : '🔇';
   $('#hTrack').textContent = track.name;
+  $('#play').classList.remove('mo-live', 'mo-tv');
   const ghostKey = (mode.kind === 'official' || mode.kind === 'cup') && track.id !== DEV_ID ? track.id : mode.kind === 'community' ? R.customSeed(mode.row.id) : null;
   $('#hCup').classList.toggle('mg-hidden', mode.kind !== 'cup');
   play = { track, mode, ghostKey, state: 'ride', raf: 0, last: 0, slow: 0, fpsT: 0, fpsN: 0, ghost: null };
@@ -320,6 +338,10 @@ function newRun() {
 
 function action(a) {
   if (!play || play.state === 'done') return false;
+  if (play.mode.kind === 'race') {
+    if (a === 'pause') { if ($('#overlay').classList.contains('mg-hidden')) LIVE.pause(play); else $('#overlay').classList.add('mg-hidden'); return; }
+    if (a === 'restart') { ui.toast('V dirki proge ni mogoče začeti znova. R te vrne na kontrolno točko (napaka).', { icon: '🏁' }); return; }
+  }
   if (a === 'pause') { play.state === 'pause' ? resume() : pause(); return; }
   if (play.state === 'pause') return false;
   if (a === 'restart') {
@@ -361,6 +383,9 @@ function stopPlay() {
   if (input) { input.on = false; input.clear(); }
   sound.quiet();
   view?.setGhost(null);
+  view?.setRivals(null);
+  view?.hideSelf(false);
+  $('#play').classList.remove('mo-live', 'mo-tv');
   $('#play').classList.add('mg-hidden');
   $('#overlay').classList.add('mg-hidden');
   document.body.style.overflow = '';
@@ -379,7 +404,7 @@ const HINTS = TOUCH ? [
 ];
 function hint() {
   const el = $('#hint'), p = play;
-  if (!settings.hints || p.track.id !== TRACKS[0].id || best[p.track.id]) { el.classList.add('mg-hidden'); return; }
+  if (!settings.hints || p.mode.kind === 'race' || p.track.id !== TRACKS[0].id || best[p.track.id]) { el.classList.add('mg-hidden'); return; }
   const x = telemetry(p.run).x, h = HINTS.findLastIndex(q => x >= q[0]);
   const show = p.waiting || x < HINTS[h][0] + 20 || h === 0 && x < 15;
   el.classList.toggle('mg-hidden', !show);
@@ -396,10 +421,12 @@ function frame(ts) {
   const dt = p.last ? Math.max(0, Math.min(0.1, (ts - p.last) / 1000)) : 0;
   p.last = ts;
   const run = p.run;
+  const L = p.mode.kind === 'race' ? LIVE.frame(p, dt) : null;
   if (p.state === 'ride') {
-    const inp = input.read();
+    const inp = L?.block ? { throttle: 0, brake: 0, lean: 0 } : input.read();
     p.inp = inp;
-    if (p.waiting && (p.botCodes || inp.throttle || inp.brake || inp.lean)) { p.waiting = false; if (firstTry() && counts()) saveDaily(p.mode.day, 0); if (!p.botCodes && (inp.throttle || inp.lean)) msg('Gremo!', 600); }
+    if (L) { if (p.waiting && L.go) { p.waiting = false; p.acc = 0; } }
+    else if (p.waiting && (p.botCodes || inp.throttle || inp.brake || inp.lean)) { p.waiting = false; if (firstTry() && counts()) saveDaily(p.mode.day, 0); if (!p.botCodes && (inp.throttle || inp.lean)) msg('Gremo!', 600); }
     if (!p.waiting) {
       p.acc += dt * FAST;
       let n = 0;
@@ -414,7 +441,7 @@ function frame(ts) {
   }
   const m = telemetry(run);
   if (p.state === 'ride') sound.engine(m.rpm, (p.inp.throttle || run.rev) && !run.crashed, m.scrape); else sound.engine(0, 0, 0);
-  view.render(run, run.finished || p.waiting ? 0 : p.acc, dt, { ghostT: p.run.finished ? run.finishTime : run.t, riding: p.state === 'ride' && !p.waiting });
+  view.render(run, run.finished || p.waiting ? 0 : p.acc, dt, { ghostT: p.run.finished ? run.finishTime : run.t, riding: p.state === 'ride' && !p.waiting, rivalT: L ? L.rivalT : null, focus: L?.focus || null });
   hud();
   hint();
   debug?.update(run);
@@ -428,6 +455,7 @@ function tick(inp) {
   if (RECORD) p.codes.push(c);
   p.rec.sample(run);
   step(run, unpackInput(c));
+  if (p.mode.kind === 'race') LIVE.tick(p);
   if (p.forks && !run.crashed) { const q = run.W.bike.chassis.getPosition(); for (const e of p.forks.update(q.x, q.y)) routeMsg(e); }
 }
 
@@ -446,10 +474,11 @@ function drain() {
     view.event(e, run); sound.event(e, medal);
     if (e.type === 'crash' && !e.quiet) { p.falls++; msg(e.why === 'prepad' ? 'V prepad! +5 s' : 'Padec! +5 s'); if (p.falls >= 10 && counts()) unlock('ragdoll'); }
     if (e.type === 'crash' && e.quiet) msg('Nazaj na točko · +5 s');
+    if (p.mode.kind === 'race') LIVE.event(p, e);
     if (e.type === 'crash' && p.mode.kind === 'cup' && C.overByFaults(cup.c, cup.run, run.faults)) { cupLost(p); break; }
     if (e.type === 'checkpoint') split(e.i);
     if (e.type === 'salto') { msg('Salto!'); if (counts()) unlock('salto'); }
-    if (e.type === 'finish') finish();
+    if (e.type === 'finish') { if (p.mode.kind === 'race') LIVE.finished(p); else finish(); }
   }
   run.events.length = 0;
   if (run.bestWheelie >= 5 && counts()) unlock('wheelie');
@@ -538,6 +567,7 @@ async function finish() {
     const s5 = setIds(5);
     if (s5.length && s5.every(i => medals[i] === 3)) unlock('zlati-razcepi');
     if (p.mode.week) hub.submitScore(score, { seed: DY.weekSeed(p.mode.week), meta: { track: id } });
+    seasonSubmit({ track: id, week: p.mode.week }, score, { faults: run.faults, time: ms, track: id });
     const opened = [...unlocked()].find(n => !before.has(n));
     if (opened) ui.toast(`Odklenjen je sklop ${opened}!`, { icon: '🔓' });
   }
@@ -597,7 +627,7 @@ async function finishOther(p, { id, ms, score, medal, rank, record }) {
     if (data.length <= MAX_DATA) { S.save(uk('ghost:' + id), data); hub.saveGhost({ level: id, timeMs: score, data })?.catch?.(() => {}); }
   }
   hub.submitScore(score, { seed: R.customSeed(mode.row.id), meta });
-  if (mode.week) hub.submitScore(score, { seed: DY.weekSeed(mode.week), meta: { track: id } });
+  if (mode.week) { hub.submitScore(score, { seed: DY.weekSeed(mode.week), meta: { track: id } }); seasonSubmit({ week: mode.week }, score, { faults: run.faults, time: ms, track: id }); }
   hub.reportGame({ won: rank >= 1, players: 1, score, daily: false });
   if (mine) return 0;
   hub.levelPlayed(mode.row.id);
@@ -1157,6 +1187,89 @@ VIEWS.cup = (m, id) => {
     }
   };
   boards.push(ui.leaderboard($('#board'), { title: 'Lestvica turnirja', format: R.fmt, order: 'asc', tabs: [sel, ...diffs.filter(d => d !== sel)].map(d => ({ label: C.DIFFS[d].name, seed: C.cupBoard(c, d, week) })) }));
+};
+
+/* ===================================================================== */
+/*  Dirka v živo (live.js) in sezona (season.js)                         */
+/* ===================================================================== */
+
+VIEWS.live = m => LIVE.menuView(m);
+
+/** Proge sezone: uradne iz sklopov 1–2 (vsakemu dosegljive brez dolgega odklepanja). */
+const seasonTracks = () => officialTracks().filter(t => t.set <= 2).map(t => ({ id: t.id, set: t.set }));
+const seasonCal = (season = SN.seasonOf(Date.now())) => SN.calendar(season, seasonTracks());
+function seasonCard() {
+  try {
+    const cal = seasonCal(), w = cal.weeks.find(q => SN.weekState(q, Date.now()) === 'open');
+    return w ? `Teden ${w.k}: ${w.stations.filter(s => s.kind === 'track').map(s => trackById(s.track)?.name).join(', ')} + proga tedna` : cal.name;
+  } catch { return 'Mesečni pokal'; }
+}
+/** Rezultat vožnje gre tudi na lestvice odprtih postaj sezone (uradna proga ali proga tedna). */
+function seasonSubmit(q, score, meta) {
+  try {
+    const cal = seasonCal();
+    if (cal.season < SN.FIRST_SEASON) return;
+    for (const s of SN.openStations(cal, Date.now(), q)) hub.submitScore(score, { seed: s.seed, meta: { ...meta, station: s.id } });
+  } catch (e) { console.info('Motorist: sezona', e?.message || e); }
+}
+/** Lestvice vseh začetih postaj sezone → { postaja: vrstice }. */
+async function seasonRows(cal, t = Date.now()) {
+  const st = cal.weeks.filter(w => SN.weekState(w, t) !== 'soon').flatMap(w => w.stations);
+  const rows = await Promise.all(st.map(s => hub.getLeaderboard({ seed: s.seed, limit: 50 }).catch(() => [])));
+  return Object.fromEntries(st.map((s, i) => [s.id, rows[i] || []]));
+}
+/** Prvak prejšnje sezone: dosežek »prvak-sezone« (in z njim naslov ter čelada v trgovini). Enkrat na mesec. */
+async function seasonChampion() {
+  if (!hub.profile || myAch.has('prvak-sezone')) return;
+  const prev = SN.prevSeason(SN.seasonOf(Date.now()));
+  if (prev < SN.FIRST_SEASON || S.load(uk('season-checked'), '') === prev) return;
+  try {
+    const cal = seasonCal(prev), ch = SN.champion(SN.seasonTable(await seasonRows(cal)));
+    S.save(uk('season-checked'), prev);
+    if (ch?.user_id === hub.userId) { unlock('prvak-sezone'); ui.toast(`Prvak sezone ${cal.name.replace('Sezona ', '')}!`, { icon: '👑' }); }
+  } catch { /* brez povezave: poskusi ob naslednjem zagonu */ }
+}
+
+VIEWS.season = async (m, season) => {
+  const cur = SN.seasonOf(Date.now());
+  season = season && season >= SN.FIRST_SEASON && season <= cur ? season : cur;
+  const cal = seasonCal(season), t = Date.now(), open = unlocked();
+  const prev = SN.prevSeason(season), next = season < cur ? SN.seasonOf(cal.weeks.at(-1).closes + 864e5) : null;
+  let wk = null;
+  try { wk = await getWeekly(); } catch { /* brez povezave */ }
+  const stName = s => (s.kind === 'track' ? trackById(s.track)?.name || s.track : wk && wk.week === s.week ? `📅 ${wk.T.name}` : '📅 Proga tedna');
+  m.innerHTML = `${backBtn()}<div class="mo-row" style="margin-top:12px"><h2 style="margin:0;flex:1">🏆 ${esc(cal.name)}</h2>
+      ${prev >= SN.FIRST_SEASON ? `<button class="mg-btn mg-btn--small" data-season="${prev}" aria-label="Prejšnja sezona">◀</button>` : ''}${next ? `<button class="mg-btn mg-btn--small" data-season="${next}" aria-label="Naslednja sezona">▶</button>` : ''}</div>
+    <p class="mg-muted">Vsak teden dve uradni progi in proga tedna. Rezultat postaje je tvoja najboljša vožnja v tistem tednu. Točke po mestu: 100, 80, 60, 50, 45 … Prvak meseca dobi naslov in čelado.</p>
+    <div class="mo-detail"><div class="mg-stack" id="seasonCal">${cal.weeks.map(w => {
+      const state = SN.weekState(w, t);
+      return `<div class="mg-card mo-week ${state}"><div class="mo-row"><b>Teden ${w.k}</b><span class="mg-muted">${esc(SN.weekLabel(season, w))}</span><span class="mg-badge ${state === 'open' ? 'mg-badge--green' : ''}">${state === 'open' ? 'odprto' : state === 'done' ? 'končano' : 'kmalu'}</span></div>
+        ${w.stations.map(s => { const tr = s.kind === 'track' ? trackById(s.track) : null, lock = tr && !open.has(tr.set);
+          return `<div class="mo-station" data-st="${s.id}"><span>${tr ? lookOf(tr).icon + ' ' : ''}${esc(stName(s))}</span><span class="mg-muted" data-my="${s.id}"></span>${state === 'open' && (s.kind === 'week' ? wk?.week === s.week : !lock) ? `<button class="mg-btn mg-btn--small mg-btn--green" data-ride="${s.id}">Vozi</button>` : lock && state === 'open' ? '<span title="Odkleni sklop 2">🔒</span>' : ''}</div>`; }).join('')}</div>`;
+    }).join('')}</div>
+    <div class="mg-card" id="seasonTable"><div class="mg-empty"><span class="mg-spin"></span></div></div></div>`;
+  m.onclick = e => {
+    const b = e.target.closest('[data-act],[data-season],[data-ride]');
+    if (!b) return;
+    if (b.dataset.act === 'main') return showMenu();
+    if (b.dataset.season) return showMenu('season', b.dataset.season);
+    const s = cal.weeks.flatMap(w => w.stations).find(q => q.id === b.dataset.ride);
+    if (s?.kind === 'track') startRide(trackById(s.track), { kind: 'official', back: ['season', season] });
+    else if (s && wk) startRide(wk.T, wk.row ? { kind: 'community', row: wk.row, week: wk.week, back: ['season', season] } : { kind: 'official', week: wk.week, back: ['season', season] });
+  };
+  const tag = m.firstElementChild;
+  let rows;
+  try { rows = await seasonRows(cal, t); } catch { rows = {}; }
+  if (!tag.isConnected) return;
+  for (const [id, list] of Object.entries(rows)) {
+    const me = SN.stationStandings(list).find(r => r.user_id === hub.userId), el = m.querySelector(`[data-my="${id}"]`);
+    if (el) el.textContent = me ? `${me.rank}. · ${R.fmt(me.score)} · ${me.pts} t.` : list.length ? `${list.length} ${util.pluralWord(list.length, 'igralec', 'igralca', 'igralci', 'igralcev')}` : '';
+  }
+  const tab = SN.seasonTable(rows), done = SN.seasonDone(cal, t), ch = done ? SN.champion(tab) : null, mine = tab.find(r => r.user_id === hub.userId);
+  $('#seasonTable').innerHTML = `<h3 style="margin:0 0 6px">Skupna razvrstitev</h3>
+    ${ch ? `<div class="mo-champ">👑 Prvak: ${ui.who(ch)} · ${ch.pts} t.</div>` : done && tab.length ? '<p class="mg-muted">Za prvaka morata sodelovati vsaj dva igralca, prvi pa mora biti sam.</p>' : ''}
+    ${mine ? `<p>Ti: <b>${mine.rank}.</b> mesto · ${mine.pts} t. · ${mine.starts} ${util.pluralWord(mine.starts, 'postaja', 'postaji', 'postaje', 'postaj')}</p>` : '<p class="mg-muted">Še nimaš točk. Prevozi progo odprte postaje.</p>'}
+    ${tab.length ? `<table class="mg-table"><tbody>${tab.slice(0, 30).map(r => `<tr class="${r.user_id === hub.userId ? 'mg-me' : ''}"><td class="mg-rank">${r.rank}.</td><td>${ui.who(r, 'sm')}</td><td class="mg-num"><b>${r.pts}</b></td><td class="mg-num mg-muted">${r.wins ? '🥇' + r.wins : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="mg-empty">Še ni rezultatov.</p>'}`;
 };
 
 boot();

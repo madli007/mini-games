@@ -16,7 +16,6 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | Igra | Napredek | Prompt | Kateri | Kaj | Velikost |
 |---|---|---|---|---|---|
 | Hrčkova krogla | ✅✅✅✅✅✅⬜ 6/7 | [19-krogla-dirka](19-krogla-dirka.md) | **zadnji** preostali | dirka v multiplayerju | veliko |
-| Motorist | ✅✅✅✅✅⬜ 5/6 | [34-motorist-dirka](34-motorist-dirka.md) | **zadnji** preostali (3/3 prvotnega načrta) | dirka do 10 igralcev, sezona, trgovina | veliko |
 | Arkana | ✅✅✅✅✅⬜ 5/6 | [77-arkana-2v2-komplet](77-arkana-2v2-komplet.md) | **zadnji** (6/6) | 2v2, uganka dneva, 2. komplet, kozmetika | veliko |
 | Smučarski skoki | ✅✅✅✅⬜ 4/5 | [31-skoki-fizika-odriv](31-skoki-fizika-odriv.md) | **zadnji** preostali (dodatek) | uglaševanje odriva in leta (DSJ), odriv kadarkoli | srednje |
 | Pinball | ✅✅✅⬜ 3/4 | [25-pinball-vec-igralcev](25-pinball-vec-igralcev.md) | **zadnji** (4/4) | več igralcev, obe mizi | veliko |
@@ -79,7 +78,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 31 | [skoki-fizika-odriv](31-skoki-fizika-odriv.md) | Smučarski skoki: odriv in let (nastavljivo, slog DSJ), odriv kadarkoli | — | ⬜ | | 11 ✅, 12 ✅ |
 | 32 | [motorist](32-motorist.md) | Motorist: fizika (Planck.js), voznik z ragdollom, 2,5D, 10 prog, medalje, ghost | 1/3 | ✅ | `7c5414c` | 01 ✅ |
 | 33 | [motorist-urejevalnik](33-motorist-urejevalnik.md) | Motorist: urejevalnik, skupnostne proge, dnevna proga, sklopa 3–4 | 2/3 | ✅ | `553597b` | 32 ✅ |
-| 34 | [motorist-dirka](34-motorist-dirka.md) | Motorist: dirka do 10 igralcev v živo, sezona, predmeti v trgovini | 3/3 | ⬜ | | 32 ✅, 33 ✅ |
+| 34 | [motorist-dirka](34-motorist-dirka.md) | Motorist: dirka do 10 igralcev v živo, sezona, predmeti v trgovini | 3/3 | ✅ | COMMIT | 32 ✅, 33 ✅ |
 | 35 | [krogla-proge-turnirji](35-krogla-proge-turnirji.md) | Hrčkova krogla: 16 novih prog, turnirji (pokali), tedenski pokal, merjenje balansa | — | ✅ | `72588a7` | 03 ✅ (30 ✅) |
 | 36 | [kresnik](36-kresnik.md) | Kresnik: motor platformerja, gibanje, svetlobna krogla, 1. svet (6 nivojev + šef), zemljevid, reže, medalje, ghost | 1/4 | ⬜ | | 01 ✅ |
 | 37 | [kresnik-svetova](37-kresnik-svetova.md) | Kresnik: Kraške jame in Planine, prijem in zamah, lebdenje, voda, veter, led, 2 šefa | 2/4 | ⬜ | | 36 |

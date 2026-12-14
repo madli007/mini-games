@@ -21,7 +21,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 41. Druga pinball miza (Božični pinball) + več igralcev | 🟡 | prompti 22 ✅ (motor), 23 ✅ (miza), 24 ✅ (pravila), 25 (več igralcev) čaka |
 | 3. Lane wars skozi dobe | 📝 | prompt 26 |
 | 16. Tarče (aim trainer) | 📝 | prompt 27 |
-| 6. Motorist (fizikalni trial) | 🟡 1. in 2. del ✅, turnirji ✅, naključne proge ✅, 📝 3. del | `games/motorist/` (prompti 32, 33, 54, 55), prompt 34 |
+| 6. Motorist (fizikalni trial) | ✅ 1.–3. del (dirka v živo, sezona, trgovina), turnirji, naključne proge | `games/motorist/` (prompti 32, 33, 34, 54, 55) |
 | 61. Kresnik (klasični 2D platformer) | 📝 | prompti 36–39 |
 | 62. Gneča (top, vrata z množitelji, horde) | 🟡 1. del ✅, 📝 2. del (dvoboj, 2v2, Tovarna, Zima, trgovina) | `games/gneca/` (prompt 40), prompt 44 |
 | 18. Ustavi uro | ✅ | `games/ustavi-uro/` (prompt 28) |
@@ -76,7 +76,7 @@ Zahtevnost: ★ = lahko v enem promptu, ★★ = en prompt z multiplayerjem, ★
 5. ⬜ **Topovi na terenu (Worms-like, do 10 igralcev)** ★★
    - Igralci so na vrsti po potezah, teren je uničljiv, nastaviš kot in moč strela, po vmesnih krogih kupuješ orožja.
    - Ker je potezna, je odlična za Supabase in brez težav prenese 10 igralcev.
-6. 🟡 **Motorist (fizikalni trial)** ★★★ — 1. in 2. del ✅, turnirji ✅, naključne proge ✅ (`games/motorist/`) — prompti [`32-motorist`](prompts/32-motorist.md), [`33-motorist-urejevalnik`](prompts/33-motorist-urejevalnik.md), [`34-motorist-dirka`](prompts/34-motorist-dirka.md), [`54-motorist-turnirji`](prompts/54-motorist-turnirji.md), [`55-motorist-nakljucne-proge`](prompts/55-motorist-nakljucne-proge.md)
+6. ✅ **Motorist (fizikalni trial)** ★★★ — 1., 2. in 3. del ✅ (dirka v živo do 10, sezona, oprema v trgovini), turnirji ✅, naključne proge ✅ (`games/motorist/`) — prompti [`32-motorist`](prompts/32-motorist.md), [`33-motorist-urejevalnik`](prompts/33-motorist-urejevalnik.md), [`34-motorist-dirka`](prompts/34-motorist-dirka.md), [`54-motorist-turnirji`](prompts/54-motorist-turnirji.md), [`55-motorist-nakljucne-proge`](prompts/55-motorist-nakljucne-proge.md)
    - **Žanr:** motoristični trial s strani: plin, zavora in nagibanje telesa po progi z ovirami (skakalnice,
      hlodi, zaboji, gugalnice, stopnice, strmine). Ime, proge in videz so naši, ne kopija nobene obstoječe igre.
    - **Fizika:** motor sta **dve kolesi in šasija z vzmetenjem**, voznik premika težišče naprej in nazaj. Plin
@@ -116,6 +116,11 @@ Zahtevnost: ★ = lahko v enem promptu, ★★ = en prompt z multiplayerjem, ★
    - **Predlog razdelitve:** prompt 1 = fizika, voznik z ragdollom, kontrole, 2,5D izris, 10 prog v dveh sklopih,
      napake, medalje, ghost, drsniki; prompt 2 = urejevalnik, skupnostne proge v Supabase, dnevna proga, še 10 prog;
      prompt 3 = dirka do 10 igralcev v živo, sezona, predmeti v trgovini.
+   - ✅ **3. del** (prompt 34, 14. 12. 2026, commit `COMMIT`): dirka v živo do 10 s serijo treh prog, prenosom hosta,
+     ponovno povezavo in TV pogledom; mesečna sezona s postajami; 27 predmetov motorja v trgovini.
+     Ni narejeno (možni naslednji koraki):
+     - naključno generirana proga (generator s semenom) kot proga dirke — zdaj host izbere naključno uradno progo;
+     - preverjanje cilja s ponovno simulacijo vnosov (zdaj samo čas proti zlatemu in kontrolne točke).
 
 ### Multiplayer arene
 

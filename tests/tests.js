@@ -56,6 +56,7 @@ import { motoristEditorTests } from './motorist2.js';
 import { motoristCupTests } from './motorist3.js';
 import { motoristGenTests } from './motorist4.js';
 import { motoristForkTests } from './motorist5.js';
+import { motoristLiveTests } from './motorist6.js';
 import { svetisceTests } from './svetisce.js';
 import { patruljaTests } from './patrulja.js';
 import { koloTests } from './kolo.js';
@@ -1669,6 +1670,7 @@ motoristEditorTests(test, { eq, ok });
 motoristCupTests(test, { eq, ok });
 motoristGenTests(test, { eq, ok });
 motoristForkTests(test, { eq, ok });
+motoristLiveTests(test, { eq, ok });
 /* ------------------------------------------------------- Pot v svetišče (tests/svetisce.js) */
 svetisceTests(test, { eq, ok });
 
