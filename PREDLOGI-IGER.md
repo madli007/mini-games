@@ -572,7 +572,8 @@ arhitekturo brez sprememb v `shared/`: ena mapa `games/<id>/`, čista logika v `
       na eni napravi in boti za solo.
     - **Tveganje:** veliko orožij in AI botov → 2 prompta (1: teren, fizika, osnovna orožja, potezni multiplayer;
       2: več orožij, boti, trgovina, predmeti v hubu).
-60. ⬜ **Jamar (platformer v stilu Prehistorika)** ★★★
+60. 📝 **Jamar (platformer v stilu Prehistorika)** ★★★ — prompti [`85-jamar`](prompts/85-jamar.md),
+    [`86-jamar-svetova`](prompts/86-jamar-svetova.md), [`87-jamar-urejevalnik-dirka`](prompts/87-jamar-urejevalnik-dirka.md)
     - **Igra:** platformer s strani. Jamski človek s kijem nabira hrano (točke), premaga dinozavre in živali, na koncu
       nivoja mora imeti dovolj hrane, da odpre izhod. Skrivne sobe, bonus predmeti, šefi na koncu sklopa.
     - **Nivoji:** JSON v `games/jamar/levels/` (kot proge v Krogli), sklopi: gozd, jame, ledena doba, vulkan.
@@ -583,8 +584,9 @@ arhitekturo brez sprememb v `shared/`: ena mapa `games/<id>/`, čista logika v `
 
 **Vrstni red teh štirih:** Rudar → Alu obramba → Topovi → Jamar.
 
-> Jamar (60) se žanrsko prekriva s Kresnikom (61). Ko je 61 narejen, Jamar ni več samostojna igra, ampak
-> kvečjemu nov svet (ledena doba, vulkan) ali tema v Kresnikovem urejevalniku.
+> Jamar (60) se žanrsko prekriva s Kresnikom (61). Razmejitev v promptih 85–87: Jamar je **arkadni** 16-bitni
+> platformer (točke, čas, kvota hrane, kij, življenja, piksli 320×200, FM zvok), Kresnik poslikan platformer z
+> zemljevidom. Skupen jima je motor ploščic (`games/jamar/engine/`, pisan splošno); kdor je narejen drugi, ga prevzame.
 
 ### Klasični platformer
 

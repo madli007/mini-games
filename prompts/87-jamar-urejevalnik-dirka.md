@@ -1,0 +1,120 @@
+# Prompt za AI agenta: Jamar — urejevalnik nivojev, nivoji skupnosti, nivo tedna, dirka in Lov na hrano v živo (3. del)
+
+> **Stanje:** ⬜ čaka — predpogoj prompt 85 (86 priporočen: kosi, `mount`, ledene in vulkanske ploščice za paleto)
+
+> Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
+> **»Preberi prompts/87-jamar-urejevalnik-dirka.md in ga v celoti izvedi.«**
+>
+> Ozadje: `games/jamar/` je platformer s kijem (prompt 85: motor ploščic `engine/`, gibanje, hrana in kvota, 6 nivojev,
+> šefa, posnetek vnosov, skriptne rešitve, `tools/jamar-levels.mjs --check`; prompt 86: Ledena doba, Vulkan,
+> Požeruh, menjalec, dnevni nivo iz kosov, ghosti prijateljev, `supabase/games/jamar.sql`, kozmetika). **Preberi
+> `games/jamar/README.md` in spoznanja spodaj** — imajo prednost pred predlogi v tem promptu. Če 86 še ni narejen,
+> naredi urejevalnik s ploščicami in entitetami, ki obstajajo, ter `jamar.sql` ustvari tu.
+>
+> _(Spoznanja iz promptov 85 in 86 — dopolni ob njuni izvedbi.)_
+>
+> Vzor za skupnostne nivoje: `games/motorist/editor*` in `supabase/games/motorist.sql` (`*_custom_levels`,
+> `*_custom_plays`, `*_custom_likes`, `*_weekly`); za dirko v živo: `games/kolo/race.js`, `games/motorist/live.js`.
+
+---
+
+## Cilj 3. dela
+Igralci sami delajo nivoje in jih delijo, vsak teden je izbran **nivo tedna**, prijatelji pa tekmujejo **v živo** na
+istem nivoju (do 10 igralcev, brez trkov). `games.json`: `mode` → `realtime`, `players.max` → 10, oznaka `dirka`.
+
+### 1. Urejevalnik (`games/jamar/editor.html` + moduli v `editor/`)
+- **Mreža** v pikslih igre (16×16), povečava (1×–4×), premik s srednjim gumbom / dvema prstoma, vrstice in stolpci
+  dodaj/odstrani na robu. Velikost do 400 × 60 ploščic.
+- **Paleta:** ploščice po temah (gozd, jame, led, vulkan — tema nivoja določa ozadje, glasbo in videz ploščic),
+  entitete (sovražniki, hrana, bonusi, črke, lijane, premične/padajoče/krhke ploščadi, razbijne skale, lažne stene,
+  kontrolne točke, začetek, izhod, `mount`, šef — en na nivo, samo v areni z ustrezno velikostjo). Parametri entitete
+  v stranskem oknu (smer, pot premične ploščadi z vlečenjem, perioda, zamik).
+- **Orodja:** čopič, pravokotnik, polnjenje, izbor + premik/kopiraj/prilepi, pipeta, razveljavi/ponovi (≥ 100
+  korakov), samodejni robovi ploščic (trava na vrhu, robovi skal — »autotile«).
+- **Preizkus takoj** (tipka T / gumb ▶): igraj od začetka ali od kazalca, nazaj v urejevalnik na istem mestu.
+- **Sprotno preverjanje** (iz `tools/jamar-levels.mjs`, isti modul v brskalniku): manjka začetek/izhod, nedosegljiv
+  izhod ali hrana, kvota večja od dosegljive hrane / 1,4, entiteta v steni, šef brez arene. Napake označene na mreži.
+  **Kvota** se predlaga samodejno (≈ 70 % dosegljive hrane), avtor jo lahko zniža ali zviša v mejah.
+- **Telefon:** urejevalnik deluje v pokrajinski postavitvi (paleta v predalu, velika orodja), a je namenjen predvsem
+  namizju — na portretnem telefonu prijazno sporočilo in le »Igraj nivoje skupnosti«.
+- Shranjevanje osnutkov lokalno **in** online (`hub.writeSave`, ključ `osnutki`, do 10 osnutkov; pravilo napredka).
+
+### 2. Objava, deljenje, nivoji skupnosti
+- **Objava zahteva dokaz:** avtor mora nivo končati s polno kvoto; **posnetek vnosov** zmage se shrani z nivojem in se
+  ob objavi preveri v simulaciji (v brskalniku; strežnik preveri velikost in format). Brez nadgradenj menjalca.
+- **Deljenje prek URL-ja** (`?nivo=<stisnjena koda>`, deflate + base64url; nivo do ~6 kB) — deluje tudi offline brez
+  objave.
+- **Supabase** (`supabase/games/jamar.sql`, idempotentno, RLS, predpona `jamar_`): `jamar_custom_levels` (avtor,
+  ime, tema, podatki, posnetek avtorja, čas avtorja, ustvarjeno, skrit), `jamar_custom_plays` (najboljši čas in
+  točke po igralcu, ghost), `jamar_custom_likes` (všeček na igralca). RPC-ji za objavo (omejitev: 5 na dan na
+  avtorja, največja velikost), igranje, všeček, prijavo neprimernega imena (skrije po 3 prijavah). Avtor lahko svoj
+  nivo izbriše. Če imaš Supabase MCP orodja, poženi kot migracijo in preveri `get_advisors`; sicer zapiši v `PROGRESS.md`.
+- **Brskalnik nivojev:** zavihki Novi / Najbolj všečni / Prijatelji / Moji; kartica z imenom, avtorjem (`ui.who`),
+  temo, majhno sličico (izris mreže v canvas), številom igranj in všečkov, časom avtorja. Lestvica po nivoju z ghosti.
+- Offline: lokalni adapter hrani objavljene nivoje v `localStorage` (enako kot pri Motoristu).
+
+### 3. Nivo tedna
+- Vsak ponedeljek (Europe/Ljubljana) se deterministično izbere najbolj všečen nivo prejšnjega tedna med tistimi z
+  vsaj 3 igralci (RPC ali pogled po vzoru `motorist_weekly`; rezerva: izbor iz uradnih kosov). Lastna lestvica,
+  naloga v `games.json` (w »Končaj nivo tedna v Jamarju«), dosežek `nivo-tedna` za avtorja izbranega nivoja.
+
+### 4. Dirka v živo (do 10)
+- Host v lobbyju (`ui.lobby`) izbere nivo (uradni, dnevni, nivo tedna, skupnosti ali iz URL-ja) in način:
+  - **Dirka:** prvi skozi izhod s polno kvoto zmaga; ostali imajo 30 s, da končajo; vrstni red po času.
+  - **Lov na hrano:** 3 minute, kdo nabere največ hrane (kvota ni pomembna, izhod je zaprt); hrana in sovražniki so
+    **ločeni za vsakega igralca** (vsak v svoji simulaciji), zato ni kraje — tekmuješ v učinkovitosti.
+- **Vsak igra v svoji simulaciji** (isti nivo, deterministično), drugi so vidni kot prosojni Jamarji z imenom in
+  kozmetiko, **brez trkov**. Vsak pošilja položaj, sličico animacije, smer, hrano, srčke in fazo prek `room.send`
+  ~10–15 Hz; prejemnik interpolira z zakasnitvijo ~100 ms. Host vodi odštevanje (`ui.countdown`), časovnik in
+  razvrstitev; ob **prenosu hosta** (`hostChanged`) nov host nadaljuje iz zadnjega stanja; osvežitev igralca →
+  ponovna pridružitev, nadaljuje kot opazovalec do naslednje dirke.
+- **Brez nadgradenj** (vsi enako). Smrt = vrnitev na kontrolno točko (+3 s kazni), brez izgube življenj.
+- Trak napredka nad poljem (položaji vseh na osi nivoja, ime vodilnega), na koncu `ui.results` z `ui.who`.
+- **TV način** (`?tv=1`): host na TV-ju vidi pregled nivoja (pomanjšan) z vsemi igralci, lestvico v živo in ponovitev
+  zmagovalčevega teka; igralci igrajo na telefonih (pokrajinsko).
+- `hub.reportGame({ won, players, score })` za vsakega igralca enkrat; dosežka `prvi-v-cilju` (zmagaj dirko s vsaj
+  3 igralci) in `najvecji-lovec` (zmagaj Lov na hrano); `hub.reportEvent('jamar:race-win')`; XP +20 za zmago.
+
+### Kenney asseti
+**Kenney: ne** — urejevalnik uporablja ploščice in sprite-e igre; zvok klika v urejevalniku lahko iz Interface Sounds,
+če ga igra že uporablja. Novih zipov ni treba prenesti.
+
+### Testi (razširi `tests/jamar.js`)
+- Urejevalnik (čisti moduli): autotile, polnjenje, razveljavi/ponovi, serializacija nivoja ↔ URL koda (krožno),
+  meja velikosti, predlog kvote.
+- Preverjanje objave: veljaven posnetek sprejet, ponarejen (drug nivo, prekratek, brez kvote) zavrnjen.
+- Dirka: razvrstitev, kazen ob smrti, konec po 30 s, Lov na hrano štetje; interpolacija (čisti modul); prenos hosta
+  (simulirano s stanjem).
+- SQL (če imaš MCP): RLS — tuj nivo ne moreš spremeniti ali izbrisati, omejitev objav na dan.
+
+---
+
+## Fiksni del (ne spreminjaj)
+
+**Delaj v enem kosu, do konca.** Ne ustavljaj se po fazah in ne sprašuj za potrditev vmesnih korakov.
+Vprašaj samo, če si res blokiran. Sproti vodi `PROGRESS.md` (sekcija za to igro: načrt s kljukicami,
+dnevnik, »Ni bilo preverjeno«).
+
+### Najprej preberi
+1. `CLAUDE.md` — pravila repoja.
+2. `shared/README.md` (sobe, `room.send`, prenos hosta, ghosti) in `games/jamar/README.md`.
+3. `games/motorist/` (urejevalnik, skupnostne proge, proga tedna, dirka v živo) in `supabase/games/motorist.sql`;
+   `games/kolo/race.js`.
+
+### Obvezna preverjanja (pred commitom)
+1. Strežnik prek `.claude/launch.json` (`mini-games`, port 8124); vse preizkusi v brskalniku.
+2. **Konzola brez napak** v igri, urejevalniku in na dashboardu.
+3. `node tests/run-node.mjs`, `node tools/jamar-levels.mjs --check` in `tests.html` uspešni.
+4. Naredi nivo v urejevalniku, ga preizkusi, objavi (z dokazom), deli prek URL-ja in odpri v drugem zavihku; všeček,
+   lestvica, ghost. Nivo tedna (simuliraj z debug datumom).
+5. Dirka in Lov na hrano z `?offline=1` v **3 zavihkih** (ločena okna): ustvari sobo, pridruži se s kodo in prek
+   `?room=`, odigraj do konca, odhod hosta sredi dirke, osvežitev igralca; TV način.
+6. Izgled na **telefonu (812×375 pokrajinsko, 375×812 portret)** in **namizju**: posnemi zaslone, sam jih preglej in
+   popravi.
+7. Posodobi `games.json` (`realtime`, do 10, oznaka `dirka`, naloge), `games/jamar/README.md`, korenski `README.md`,
+   `PROGRESS.md` in **stanje prompta**: vrstica na vrhu → ✅ s commitom, `prompts/README.md` (tabela in »Kaj lahko
+   poženem zdaj«), oznaka pri točki 60 v `PREDLOGI-IGER.md` (✅, če sta 85 in 86 narejena).
+8. **Commit** na `main` z opisnim sporočilom. Ne pushaj.
+
+V končnem odgovoru kratko povzemi: kaj je narejeno, kako igrati in urejati, kaj moram narediti v Supabaseu (če kaj)
+in kaj ni bilo preverjeno.

@@ -41,6 +41,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | Hrčkov minigolf | ⬜ 0/1 | [10-minigolf](10-minigolf.md) | edini | minigolf na motorju Krogle, solo + do 10 (Minigolf 3D v Godotu je ločena igra, ✅ 80) | veliko |
 | Lane wars | ⬜ 0/1 | [26-lane-wars](26-lane-wars.md) | edini | lane wars skozi dobe | veliko |
 | Tarče | ⬜ 0/1 | [27-tarce](27-tarce.md) | edini | aim trainer | srednje |
+| Jamar | ⬜⬜⬜ 0/3 | [85-jamar](85-jamar.md) | **prvi** (1/3, sledita 86–87) | platformer s kijem v slogu 16-bitnih klasik (Prehistorik): kij, hrana in kvota, skrivnosti, Gozd in Jame (6 nivojev, 2 šefa), ghost, FM zvok | veliko |
 
 ## Vsi prompti
 
@@ -130,9 +131,12 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 82 | [alu-obramba-svetovi](82-alu-obramba-svetovi.md) | Alu obramba: svetovi Hladilni kanal, Dimna hala, Streha hale, šef Rjasti kolos in konec, Nadurno delo, nadgradnje strojev, Preživetje, 8 mini-iger, uganke (Razbij zaboje, Obrnjena izmena), dnevni modifikator | 2/4 | ⬜ | | 81 |
 | 83 | [alu-obramba-dvoboj](83-alu-obramba-dvoboj.md) | Alu obramba: lockstep z ukazi, co-op do 4 (deljene vrste, co-op Preživetje), versus 1v1/2v2 (tovarna proti koroziji, najboljši iz 3), boti, TV način, gledalci | 3/4 | ⬜ | | 81 (82 priporočen) |
 | 84 | [alu-obramba-urejevalnik](84-alu-obramba-urejevalnik.md) | Alu obramba: urejevalnik nivojev s preverjenim posnetkom zmage, nivoji skupnosti, deljenje prek URL-ja, tedenska izmena, predmeti v trgovini huba | 4/4 | ⬜ | | 81 (82, 83 priporočena) |
+| 85 | [jamar](85-jamar.md) | Jamar: motor ploščic (splošen, tudi za Kresnika), gibanje (coyote, buffer), kij in udarec navzdol, hrana iz živali in kvota za izhod, skrivnosti, črke J-A-M-A-R, bonusi, sklopa Pravi gozd in Mračne jame (6 nivojev, šefa Rilec in Godrnjač), bonus soba, nivoji v JSON + `tools/jamar-levels.mjs`, skriptne rešitve, posnetek vnosov, lastni ghost, FM zvok `shared/retro/fm.js`, napredek online | 1/3 | ⬜ | | 01 ✅ (60 ✅) |
+| 86 | [jamar-svetova](86-jamar-svetova.md) | Jamar: Ledena doba (led, klanci, sapa) in Vulkan (lava, jahanje pterozavra), šefa Sablozob in Ognjerog, finale Požeruh in konec, 2. krog, vaški menjalec (zaloga → nadgradnje), dnevni nivo iz kosov, ghosti prijateljev (`jamar.sql`), kozmetika v trgovini | 2/3 | ⬜ | | 85 |
+| 87 | [jamar-urejevalnik-dirka](87-jamar-urejevalnik-dirka.md) | Jamar: urejevalnik nivojev, objava z dokazom, deljenje prek URL-ja, nivoji skupnosti, nivo tedna, dirka in Lov na hrano v živo do 10, TV način | 3/3 | ⬜ | | 85 (86 priporočen) |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
-**Naslednja prosta številka: 85.**
+**Naslednja prosta številka: 88.**
 
 ## Pravila (da se ne izgubimo)
 
