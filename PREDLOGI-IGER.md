@@ -116,7 +116,7 @@ Zahtevnost: ★ = lahko v enem promptu, ★★ = en prompt z multiplayerjem, ★
    - **Predlog razdelitve:** prompt 1 = fizika, voznik z ragdollom, kontrole, 2,5D izris, 10 prog v dveh sklopih,
      napake, medalje, ghost, drsniki; prompt 2 = urejevalnik, skupnostne proge v Supabase, dnevna proga, še 10 prog;
      prompt 3 = dirka do 10 igralcev v živo, sezona, predmeti v trgovini.
-   - ✅ **3. del** (prompt 34, 14. 12. 2026, commit `COMMIT`): dirka v živo do 10 s serijo treh prog, prenosom hosta,
+   - ✅ **3. del** (prompt 34, 14. 12. 2026, commit `47ad315`): dirka v živo do 10 s serijo treh prog, prenosom hosta,
      ponovno povezavo in TV pogledom; mesečna sezona s postajami; 27 predmetov motorja v trgovini.
      Ni narejeno (možni naslednji koraki):
      - naključno generirana proga (generator s semenom) kot proga dirke — zdaj host izbere naključno uradno progo;
