@@ -925,6 +925,70 @@ Kamnito kolo (lahko skupaj z Jamarjem).
     - Dosežki se z dashboarda preselijo na profil: skupni katalog `shared/achievements.js` (tudi zaklenjeni in skriti),
       skupine po igrah in kategorijah, napredek »x / y«, filtri, oznaka kozmetike, ki jo dosežek odklene.
 
+### Nove ideje: roguelike, dirka, izbire, tower defense (14. 12. 2026)
+
+Vse štiri so izvedljive na obstoječi arhitekturi (ena mapa `games/<id>/`, čista logika v `logic.js` s testi, offline
+način, `hub.reportGame`, napredek prek `shared/progress.js`). Ime, svet in pravila so naši, ne kopija obstoječe igre.
+
+79. ⬜ **Roguelike: Spust v brezno** ★★–★★★
+    - **Igra:** potezni roguelike na mreži (premik = poteza, sovražniki se premaknejo za tabo). Vsak spust je nov,
+      generiran iz seeda: sobe, hodniki, pasti, skrinje, trgovec; vsakih 5 nadstropij šef. Smrt = konec spusta.
+    - **Gradnja med spustom:** ob vsakem nadstropju izbereš 1 od 3 nagrad (relikvije s sinergijami, npr. »vsak 3. udarec
+      zažge«), napitki in zvitki, ki jih ne poznaš, dokler jih ne preizkusiš.
+    - **Svet:** jame in podzemlje iz slovenskih pripovedk (škratje, Vile, Pehtra, zmaj v breznu); ne podvaja Kresnika
+      (ta je platformer, tu gre za potezno taktiko).
+    - **Hub:** **dnevni spust** (isti seed za vse, en poskus, lestvica po globini in točkah), med spusti trajni odklepi
+      (novi liki, relikvije v nabor) v `game_saves`. Ghost: na lestvici si ogledaš posnetek poteze za potezo.
+    - **Multiplayer (2. prompt):** co-op za 2–4 v istem breznu, potezno prek `room.pushMove` (krog: vsi odigrajo, nato
+      pošasti) — sinhronizacija trivialna, ker je vse deterministično iz seeda in potez.
+    - **Zakaj izvedljivo:** potezna logika je majhna in odlično testabilna; največ dela je v vsebini in ravnovesju.
+      Kenney: **Tiny Dungeon** / **1-Bit Pack** (2D ploščice in liki) kot možnost, rezerva so emoji/SVG.
+    - **Predlog razdelitve:** 1 = generator, gibanje, boj, 10 nadstropij, relikvije, dnevni spust; 2 = odklepi, šefi,
+      več likov, co-op; 3 (neobvezno) = urejevalnik izzivov.
+80. ⬜ **Dirka: Cesta čez prelaz (psevdo-3D arkadna dirka)** ★★
+    - **Igra:** retro cestna dirka s pogledom izza avta (psevdo-3D cesta iz segmentov kot v arkadah poznih 80.),
+      ovinki, klanci, promet, kontrolne točke s časom. Izbiraš razcepe ceste (kot razcepi v Motoristu).
+    - **Proge:** izmišljene slovenske ceste (prelaz s serpentinami, obala, avtocesta ponoči, snežna cesta); proga
+      je JSON segmentov, dnevna proga iz seeda.
+    - **Ni podvajanje:** Avtomobilčki (10) so 3D RC dirke po stanovanju, Krogla in Motorist sta fizikalni spretnosti;
+      to je hitra arkadna vožnja s preprosto fiziko in občutkom hitrosti. Zelo lahka za telefon (nagib ali dva gumba).
+    - **Hub:** ghost najboljšega časa, **dirka do 10 v živo** (drugi so prosojni avti, položaj prek `room.send`),
+      kariera z nadgradnjami (motor, gume, menjalnik) v `game_saves`, barve in nalepke v trgovini (samo videz v dirkah
+      v živo in na dnevni lestvici, nadgradnje le v karieri, da so lestvice poštene).
+    - **Zakaj izvedljivo:** psevdo-3D cesta je znana in poceni tehnika na canvasu (brez Three.js), deluje tudi na šibkih
+      telefonih. Kenney: **Racing Pack** (2D) za avte in ovire kot možnost, rezerva narisana s canvasom.
+    - **Predlog razdelitve:** 1 = cesta, vožnja, promet, 6 prog, ghost, dnevna proga; 2 = kariera, dirka v živo, trgovina.
+81. ⬜ **Igra izbir: Župan (zgodba z odločitvami)** ★–★★
+    - **Igra:** si župan izmišljene slovenske vasi. Prihajajo karte s prošnjami (»Gasilci hočejo nov kombi«,
+      »Medved v koruzi«), ti povlečeš levo ali desno. Vsaka izbira premakne 4 kazalnike (blagajna, ljudje, narava,
+      cerkev/društva); če kateri pade na 0 ali preseže 100, je mandata konec. Rezultat: število let na položaju.
+    - **Globina:** verige dogodkov (odločitev danes odklene karto čez 3 leta), liki, ki se vračajo, več koncev, zbirka
+      odkritih koncev in likov (»Kronika«) v `game_saves`.
+    - **Party način (do 10, za TV):** TV pokaže karto, vsi na telefonih glasujejo, večina odloči; po vsaki izbiri
+      se vidi, kdo je glasoval kako. Zelo družabno, ker se vsi prepirajo.
+    - **Dnevni mandat:** isti seed kart za vse, lestvica po letih.
+    - **Zakaj izvedljivo:** logika je najpreprostejša od štirih (stanje + seznam kart v JSON); večina dela je pisanje
+      kart (150+ za prvi del). Slike kart so dobra priložnost za AI grafiko (Codex, `art.config.js`), rezerva emoji.
+    - **Predlog razdelitve:** 1 = motor kart, kazalniki, 150 kart, konci, dnevni mandat, party glasovanje;
+      2 = drugo obdobje (npr. »Župan v prihodnosti«) in Kronika.
+82. ⬜ **Tower defense: Obramba prelaza (klasičen TD s potjo)** ★★
+    - **Igra:** sovražniki gredo po vnaprej določeni poti, ti na prosta mesta postavljaš in nadgrajuješ stolpe
+      (lokostrelec, top, čarovnik z ledom, katapult), vsak stolp ima 2 veji nadgradnje. 20 valov, med valovi ekonomija.
+    - **Ni podvajanje:** Alu obramba (58) je mreža z vrstami (PvZ), Obramba gradu (4) metanje z miško, Lane wars (3)
+      pošiljanje enot; tu je klasična pot z mesti za stolpe. Če bo narejena le ena obramba, izberi med 58 in 82.
+    - **Načini:** kampanja 12 zemljevidov (zvezdice za težavnost), **dnevni zemljevid** z naključnimi pravili
+      (»samo 3 vrste stolpov«), **neskončni način** za lestvico.
+    - **Multiplayer:** co-op 2–4 na istem zemljevidu (vsak ima svoje zlato, skupna življenja) ali versus, kjer
+      nasprotnik kupuje dodatne sovražnike v tvoj naslednji val. Pošiljajo se samo ukazi (postavi, nadgradi, pošlji),
+      simulacija je deterministična s fiksnim korakom.
+    - **Zakaj izvedljivo:** simulacija valov in stolpov je čista logika za teste; tap na mesto je idealen za telefon.
+      Kenney: **Tower Defense Kit** (3D) ali **Tower Defense (top-down)** (2D) — eden od njiju, rezerva SVG.
+    - **Predlog razdelitve:** 1 = motor, 6 stolpov, 8 zemljevidov, kampanja, dnevni; 2 = co-op/versus, še zemljevidi,
+      neskončni način, trgovina.
+
+**Vrstni red teh štirih:** Župan (81, najmanj kode, takoj party igra) → Tower defense (82) → Roguelike (79) →
+Dirka (80).
+
 ### Asseti s Kenney.nl (za preizkus, 2. 12. 2026)
 
 [Kenney](https://kenney.nl/assets) ima 3D pakete pod **CC0** (brez obvezne navedbe; vir vseeno v `CREDITS.md`),
@@ -972,6 +1036,7 @@ Hub, Ladjice, Krogla, Rušilec, Zaporedje, Herodle (1–2) in Dirka frnikol (1. 
 2. **Majhne igre ★** (16–34), ko je malo porabe: npr. Stolp, Tarče, Kača.
 3. **Party igre** (11–13) za večjo družbo: Kdo je izdajalec, Kviz.
 4. **Večje nove igre:** Rudar (57) → Alu obramba (58) → Topovi (59) → Bomba arena (7) → Plemena (1).
+   Nove ideje (14. 12. 2026): Župan (81) → Obramba prelaza (82) → Spust v brezno (79) → Cesta čez prelaz (80).
    **Kresnik (61)** ima prompte že napisane (36–39) in se lahko začne kadarkoli.
 5. **Sezonsko:** Adventni koledar (64) mora biti narejen pred 1. 12., Letni povzetek (65) pred koncem decembra.
    Dnevni troboj (66) in Besedle (67) sta majhna in primerna, ko je malo porabe; Nordijska kombinacija (68) po
