@@ -1,0 +1,58 @@
+/* =====================================================================
+   Alu obramba — uglaševanje: avtopilot odigra vse nivoje kampanje (s stroji, ki so
+   takrat odklenjeni, 6 rež) in N dnevnih izzivov.
+     node tools/alu-obramba-tune.mjs [--daily 200] [--only 2-10] [--seeds 5] [--free]
+   ===================================================================== */
+import { readFile } from 'node:fs/promises';
+import { createState, step, progressOf } from '../games/alu-obramba/sim.js';
+import { createAutopilot } from '../games/alu-obramba/autopilot.js';
+import { allowedUnits, validateLevel } from '../games/alu-obramba/level.js';
+import { dailyLevel, freeLevel } from '../games/alu-obramba/daily.js';
+import { resultOf } from '../games/alu-obramba/score.js';
+import { ENEMY_IDS } from '../games/alu-obramba/enemies.js';
+import { UNIT_IDS } from '../games/alu-obramba/units.js';
+
+const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
+const base = new URL('../games/alu-obramba/levels/', import.meta.url);
+const read = async f => JSON.parse(await readFile(new URL(f, base), 'utf8'));
+const idx = await read('index.json');
+const levels = await Promise.all(idx.worlds.flatMap(w => w.levels).map(read));
+
+function play(level, o = {}) {
+  const st = createState(level, o), ap = createAutopilot();
+  let peak = 0;
+  while (!st.over && st.step < 30 * 60 * 20) { step(st, ap(st)); if (st.enemies.length > peak) peak = st.enemies.length; }
+  return { st, peak };
+}
+const line = (id, { st, peak }) => {
+  const r = resultOf(st);
+  const t = Math.round(st.step / 30);
+  return `${r.won ? '✔' : '✘'} ${id.padEnd(5)} ${'★'.repeat(r.stars).padEnd(3)} ${String(r.score).padStart(5)} t ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} viličarji ${st.stats.mowersUsed} izgube ${st.stats.lost} ingoti ${st.ingots} največ ${peak}${r.won ? '' : ` ${st.over?.reason} ${Math.round(progressOf(st) * 100)} %`}  ${Object.entries(st.stats.placed).map(([k, n]) => k + ' ' + n).join(', ')}`;
+};
+
+const only = arg('only', ''), seeds = +arg('seeds', 1);
+const unlocked = ['stiskalnica'];
+for (const L of levels) {
+  const err = validateLevel(L);
+  if (err.length) console.log('NAPAKA', err.join('; '));
+  if (!only || only === L.id) for (let s = 0; s < seeds; s++) console.log(line(L.id, play(L, { seed: s ? L.id + '#' + s : L.id, allowed: allowedUnits(L, unlocked), slots: 6 })));
+  for (const u of [].concat(L.reward?.unit || [])) unlocked.push(u);
+}
+const nd = +arg('daily', only ? 0 : 200);
+if (nd) {
+  let won = 0, stars = 0;
+  const t0 = Date.now(), lost = [];
+  for (let i = 0; i < nd; i++) {
+    const day = new Date(Date.UTC(2026, 11, 15 + i)).toISOString().slice(0, 10);
+    const p = play(dailyLevel(day), { seed: day });
+    const r = resultOf(p.st);
+    if (r.won) { won++; stars += r.stars; } else lost.push(day + ' ' + dailyLevel(day).special + (p.st.L.night ? ' (noč)' : '') + ' ' + Math.round(progressOf(p.st) * 100) + ' % ' + p.st.L.given.join(' '));
+  }
+  console.log(`dnevni: ${won}/${nd} (${(won / nd * 100).toFixed(1)} %), povprečno ${(stars / Math.max(1, won)).toFixed(2)} zvezdice, ${((Date.now() - t0) / nd).toFixed(0)} ms na izziv`);
+  if (process.argv.includes('--lost')) for (const l of lost) console.log('  ✘ ' + l);
+  else { const by = {}; for (const l of lost) { const k = l.slice(11).split(/ \d+ %/)[0]; by[k] = (by[k] || 0) + 1; } console.log('  porazi:', Object.entries(by).map(([k, n]) => k + ' ' + n).join(', ') || '—'); }
+}
+if (process.argv.includes('--free')) for (const diff of ['lahka', 'normalna', 'tezka', 'peklenska']) for (const waves of [10, 20, 40]) {
+  const L = freeLevel({ world: 1, waves, diff, pool: ENEMY_IDS.filter(k => k !== 'velikan'), start: 100, seed: 'test' });
+  console.log(diff, waves, line('', play(L, { seed: 'test', allowed: allowedUnits(L, UNIT_IDS), slots: 8 })));
+}

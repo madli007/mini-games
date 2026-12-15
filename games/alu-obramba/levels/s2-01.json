@@ -1,0 +1,25 @@
+{
+  "id": "2-1",
+  "name": "Luči dol",
+  "world": 2,
+  "start": 125,
+  "heaps": [
+    [2, 7],
+    [4, 8]
+  ],
+  "reward": {
+    "unit": "mala"
+  },
+  "text": ["Nočna. S stropa ne pade nič, vse ingote skuhaš sam. Kondenzator je zastonj, a se po dveh minutah izprazni.", "In pazi na kupe odpadkov: na koncu iz njih nekaj vstane. Termit jih počisti."],
+  "waves": [
+    {"t":38,"e":["rjavec"]},
+    {"t":60,"e":["rjavec"]},
+    {"t":81,"e":["rjavec*2"]},
+    {"t":101,"e":["rjavec","celada"]},
+    {"t":121,"e":["vrtinec","rjavec"]},
+    {"t":146,"e":["rjavec*4","celada"],"big":true},
+    {"t":175,"e":["rjavec*2","celada"]},
+    {"t":195,"e":["vrtinec*2","rjavec*2"]},
+    {"t":222,"e":["rjavec*5","celada*2"],"big":true}
+  ]
+}

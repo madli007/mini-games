@@ -27,7 +27,10 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   dvoboj in Patruljna tekma do 10 v živo, posnetki najboljših z lestvice, kozmetika letala v trgovini), **Kamnito kolo** (jamski kolar na kamnitem enokolesu v slogu C64: 5 stopenj hitrosti,
   skok, dolg toliko, kolikor hitro pelješ, sklon; trije svetovi z 18 odseki — Kamniška dolina, Ledena doba z ledom in plazom,
   Pradavna močvirja z lianami in gejzirji —, šefi Grabež, Mrazoklun in Grabež v gnezdu, konec z odjavno špico in 2. krog, moderna vožnja,
-  dnevna proga iz vseh svetov, ghosti prijateljev in z lestvice, dirka v živo do 10 s TV načinom, kozmetika kolesa, SID zvok), **Minigolf 3D**
+  dnevna proga iz vseh svetov, ghosti prijateljev in z lestvice, dirka v živo do 10 s TV načinom, kozmetika kolesa, SID zvok), **Alu obramba**
+  (obramba po vrstah v tovarni aluminija: 13 strojev, 11 rjavcev, viličarji, kampanja Livarna in Nočna izmena z 20 nivoji,
+  dnevni izziv, prosta igra s semenom, Priročnik in skladišče, obrnjena mreža za telefon; svetovi 3–5, co-op in dvoboj ter
+  urejevalnik pridejo v promptih 82–84), **Minigolf 3D**
   (prva igra v **Godotu 4.8**: 9 lukenj iz Kenneyjevih ploščic s fiziko Jolt — mlini, klanci, led, pesek, voda in skakalnica;
   dnevno igrišče s 5 luknjami in dodatkom dneva, izmenično do 4 na enem telefonu, vadba, ghost rekorda), **Arkana**
   (zbirateljska igra s kartami iz slovenskih pripovedk: 90 kart z lastnimi proceduralnimi ilustracijami, bitja, uroki in zanke,
@@ -157,6 +160,7 @@ games/gneca/                              Gneča (sim, grid, level, daily, score
 games/kazino/                             Kazino (engine, machines, render, sounds · README.md), samo s povezavo
 games/svetisce/                           Pot v svetišče (run, trials/<id>.js + .draw.js, engine, bot, replay, audio · README.md)
 games/patrulja/                           Letalska patrulja (sim, levels/, bosses/, bot, replay, net/coop/mp — co-op in tekme v živo, skins · README.md)
+games/alu-obramba/                        Alu obramba (sim, balance, level, daily, autopilot, render/, art/ · levels/*.json · README.md)
 games/minigolf3d/                         Minigolf 3D: HTML ovojnica (game.js, logic.js, bridge.js) + engine/ (commitan Godotov izvoz)
 godot/minigolf3d/                         Godot projekt Minigolfa 3D (scripts/, holes/, tests/, tools/ · README.md)
 games/kolo/                               Kamnito kolo (sim, patterns, track, sections/, daily, bosses/, bot, replay, ghost · README.md)
@@ -172,6 +176,7 @@ tools/shop-sql.mjs                        SQL blok kataloga (shop_items) za sche
 tools/kazino-sql.mjs, kazino-golden.mjs   avtomati kazina → SQL, enakost motorja JS = SQL
 tools/motorist-tracks.mjs                 proge Motorista (gradnja, bot, medalje, SQL zlatih časov; --check; --random=N meritve generatorja)
 tools/godot-export.ps1                    Godot igre: testi brez okna + spletni izvoz v games/<id>/engine/
+tools/alu-obramba-tune.mjs                Alu obramba: avtopilot čez vse nivoje in dnevne izzive (uglaševanje)
 tools/krogla-levels.mjs                   generator prog Hrčkove krogle (+ autopilot, medalje, SQL zlatih časov)
 tools/rusilec-arenas.mjs                  generator aren Rušilca (arenas/*.json + index.json)
 tools/pinball-shots.mjs, pinball-bot.mjs  merilec strelov in bot statistika pinball miz

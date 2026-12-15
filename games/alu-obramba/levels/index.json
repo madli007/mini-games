@@ -1,0 +1,38 @@
+{
+  "worlds": [
+    {
+      "id": 1,
+      "name": "Livarna",
+      "sub": "Dnevna izmena",
+      "levels": [
+        "s1-01.json",
+        "s1-02.json",
+        "s1-03.json",
+        "s1-04.json",
+        "s1-05.json",
+        "s1-06.json",
+        "s1-07.json",
+        "s1-08.json",
+        "s1-09.json",
+        "s1-10.json"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Nočna izmena",
+      "sub": "Brez ingotov s stropa",
+      "levels": [
+        "s2-01.json",
+        "s2-02.json",
+        "s2-03.json",
+        "s2-04.json",
+        "s2-05.json",
+        "s2-06.json",
+        "s2-07.json",
+        "s2-08.json",
+        "s2-09.json",
+        "s2-10.json"
+      ]
+    }
+  ]
+}

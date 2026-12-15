@@ -18,6 +18,7 @@ supabase/schema.sql                       shema huba (idempotentna)
 supabase/games/<id>.sql                   lastne tabele posamezne igre (če jih potrebuje)
 tests/, tests.html                        testi brez build koraka (tudi simulacija ekonomije)
 tools/motorist-tracks.mjs                proge Motorista (gradnja, bot, medalje, SQL)
+tools/alu-obramba-tune.mjs                Alu obramba: avtopilot čez nivoje in dnevne (po vsaki spremembi balance.js)
 tools/shop-sql.mjs                        SQL blok kataloga za schema.sql
 tools/kazino-sql.mjs, kazino-golden.mjs   konfiguracija avtomatov → SQL, enakost JS = SQL
 tools/arkana-sql.mjs, arkana-golden.mjs   karte/paketki Arkane → SQL, enakost žreba JS = SQL; tools/arkana-market-check.sql scenariji tržnice (MCP)

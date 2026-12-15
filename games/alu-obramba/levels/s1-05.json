@@ -1,0 +1,36 @@
+{
+  "id": "1-5",
+  "name": "Tekoči trak",
+  "world": 1,
+  "special": "trak",
+  "reward": {
+    "unit": "ventilator"
+  },
+  "belt": {
+    "every": 5.5,
+    "pool": {
+      "stiskalnica": 6,
+      "ventilator": 2,
+      "blok": 2.5,
+      "kalup": 1.5,
+      "termit": 1.5
+    }
+  },
+  "text": ["Skladišče je zastalo, stroji prihajajo kar po traku. Ingotov danes ne rabiš.", "Pazi na prašne vrtince, hitri so kot malica v petek."],
+  "goal": {
+    "type": "time",
+    "n": 210
+  },
+  "waves": [
+    {"t":16,"e":["rjavec"]},
+    {"t":30,"e":["rjavec*2"]},
+    {"t":44,"e":["vrtinec","rjavec"]},
+    {"t":58,"e":["rjavec*2","celada"]},
+    {"t":74,"e":["vrtinec*2","rjavec*2"]},
+    {"t":94,"e":["rjavec*5","celada*2"],"big":true},
+    {"t":120,"e":["vrtinec*3"]},
+    {"t":136,"e":["rjavec*3","celada*2"]},
+    {"t":152,"e":["vrtinec*2","rjavec*4"]},
+    {"t":174,"e":["rjavec*6","celada*3","vrtinec*2"],"big":true}
+  ]
+}

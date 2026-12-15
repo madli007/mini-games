@@ -596,5 +596,25 @@
       { "id": "ace", "tier": "m", "text": "Zadeni hole in one v Minigolfu 3D", "event": "minigolf3d:ace", "target": 1, "from": "2026-12-12" },
       { "id": "pod-par", "tier": "h", "text": "Odigraj igrišče Minigolfa 3D pod parom", "event": "minigolf3d:pod-par", "target": 1, "from": "2026-12-12" }
     ]
+  },
+  {
+    "id": "alu-obramba",
+    "name": "Alu obramba",
+    "description": "Postavi stiskalnice, ventilatorje in robote ter ubrani tovarno aluminija pred rjavci. Kampanja, prosta igra in dnevni izziv.",
+    "icon": "🏭",
+    "path": "games/alu-obramba/",
+    "players": { "min": 1, "max": 1 },
+    "mode": "single",
+    "tags": ["strategija", "daily", "kampanja"],
+    "status": "live",
+    "scoreOrder": "desc",
+    "scoreUnit": "točk",
+    "color": "#9fb4c7",
+    "quests": [
+      { "id": "zmaga", "tier": "e", "text": "Zmagaj nivo Alu obrambe", "event": "alu-obramba:win", "target": 1, "from": "2026-12-16" },
+      { "id": "rjavci-100", "tier": "m", "text": "Uniči 100 rjavcev v Alu obrambi", "event": "alu-obramba:kills", "target": 100, "from": "2026-12-16" },
+      { "id": "dnevni-3", "tier": "h", "text": "Na dnevnem izzivu Alu obrambe dobi 3 zvezdice", "event": "alu-obramba:daily-stars", "target": 1, "cmp": "gte", "goal": 3, "from": "2026-12-16" },
+      { "id": "w-zmage-10", "tier": "w", "text": "Zmagaj 10 nivojev Alu obrambe ta teden", "event": "alu-obramba:win", "target": 10, "from": "2026-12-21" }
+    ]
   }
 ]

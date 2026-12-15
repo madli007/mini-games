@@ -68,6 +68,8 @@ const LIVE = [
     'A shiny retro slot machine with three spinning reels showing cherries, a lemon, a golden bell, a diamond and a star, golden marquee lights around it glowing, a small pile of round colourful plastic play tokens (plain, no currency signs) in front. Playful arcade feel. No sevens, no numbers, no banknotes or coins.'),
   G('minigolf3d', 'Minigolf 3D', 'grass green',
     'A colourful miniature-golf hole like a toy diorama: a little wooden windmill with turning sails, a ramp, a small icy blue patch and a spring bumper along a bright green felt course with wooden borders, a white golf ball rolling toward the cup with a small plain red flag. Sunny and cheerful.'),
+  G('alu-obramba', 'Alu obramba', 'silver blue and molten orange',
+    'A row of three sturdy friendly cartoon factory machines (a blue extrusion press shooting a square silver aluminium profile, a round icy cooling fan, a stacked sheet-metal block) defending a bright aluminium foundry hall on the left against a few goofy little creatures made of rust flakes and dust waddling in from the right, one wearing a dented steel bucket on its head. Playful, not scary. No people, no plants, no lettering.'),
 ];
 
 /** Igre »soon« (neobvezne; riše se jih šele za live). */

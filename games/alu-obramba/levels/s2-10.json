@@ -1,0 +1,29 @@
+{
+  "id": "2-10",
+  "name": "Oksidni velikan",
+  "world": 2,
+  "start": 150,
+  "heaps": [
+    [2, 8],
+    [4, 8]
+  ],
+  "reward": {
+    "letter": "pismo-5",
+    "bolts": 30
+  },
+  "text": ["Koleno ima vedno prav. Velikan zmečka stroj z enim udarcem, zato ga stopi, preden pride blizu.", "Termit, škarje in vse, kar strelja. Srečno, šef."],
+  "waves": [
+    {"t":36,"e":["rjavec"]},
+    {"t":56,"e":["rjavec*2"]},
+    {"t":74,"e":["celada","rjavec"]},
+    {"t":92,"e":["vrtinec*2"]},
+    {"t":110,"e":["celada*2","rjavec"]},
+    {"t":134,"e":["rjavec*4","celada","vedro"],"big":true},
+    {"t":166,"e":["kislina","skakac"]},
+    {"t":186,"e":["scit*2","rjavec*2"]},
+    {"t":206,"e":["celada*2","rjavec*2"]},
+    {"t":231,"e":["rjavec*4","vedro","kislina","celada"],"big":true},
+    {"t":267,"e":["vrtinec*2","rjavec*2"]},
+    {"t":293,"e":["velikan:3","rjavec*4","celada*2"],"big":true}
+  ]
+}

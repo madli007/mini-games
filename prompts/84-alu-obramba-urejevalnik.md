@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Alu obramba — urejevalnik nivojev, nivoji skupnosti, tedenska izmena in trgovina (4. del)
 
-> **Stanje:** ⬜ čaka — 4/4, predpogoj 81 (82 in 83 priporočena)
+> **Stanje:** ⬜ čaka — 4/4, predpogoj 81 ✅ (82 in 83 priporočena)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/84-alu-obramba-urejevalnik.md in ga v celoti izvedi.«**
@@ -93,7 +93,24 @@ V končnem odgovoru kratko povzemi: kaj je narejeno, kaj moram narediti v Supaba
 ---
 
 ## Spoznanja iz 1. dela
-*(dopiše izvedba prompta 81)*
+**Stanje:** 1. del je narejen (`__HASH__`, 15. 12. 2026). Podrobnosti: `games/alu-obramba/README.md`, sekcija v `PROGRESS.md`.
+
+- **Simulacija** (`sim.js`, 30 Hz, brez DOM-a): `createState(level, { seed, cards, allowed, slots, helper })`, `step(st, ukazi)`,
+  `hashState(st)`, `progressOf(st)`; pomožne `addUnit`, `addEnemy`, `addDrop`, `canPlaceAt`, `cardBlocked`. Stanje je čist JSON
+  (kopija sredi igre teče enako, test). `st.events` velja le za zadnji korak, zato ga preberi po **vsakem** `step`.
+- **Ukazi:** `{t:'izberi',u:[…]}`, `{t:'postavi',u,r,c}` (trak: `i` namesto `u`), `{t:'odstrani',r,c}`, `{t:'poberi',id|ids}`; `r` 0–4, `c` 0–8.
+- **Nivoji:** `levels/sN-NN.json` + `levels/index.json`; `validateLevel`, `normalizeLevel`, `loadIndex` v `level.js`. V JSON vrstice in
+  stolpci štejejo od 1, v simulaciji od 0. Valovi: `{ t, e: ["celada*2:3"], big, pool, pts }`.
+- **Mreža je zdaj fiksna 5 × 9** (`B.rows`, `B.cols`, `ROWS/COLS` v `render/view.js`, regex vrstice 1–5 v `waves.js`, `world` 1–2 v `validateLevel`).
+- **Avtopilot** (`createAutopilot()` → `ap(st)` vrne ukaze; `chooseLoadout`): kampanja 20/20, dnevni 195–196/200 (97,5–98 %). Orodje
+  `tools/alu-obramba-tune.mjs`; kontrola nivojev in 200 dnevnih traja ~5 s.
+- **Zmogljivost:** polna mreža in 40 rjavcev 0,6–0,8 ms na sličico (namizje in telefon @3x), s ×6 upočasnjenim procesorjem 3,1 ms.
+- **Posnetek zmage:** shrani seme, kartice in pare `[korak, ukazi]`; preverjanje = `createState` + `step` do `st.over`, nato `st.over.won` in `hashState`.
+  Odigran nivo (~9.000 korakov) se v Node preveri v nekaj 10 ms.
+- **`validateLevel`** že vrne seznam berljivih napak in ga urejevalnik lahko pokaže; `rows` podpira 1–5 vrstic, ne 7.
+- Prosta igra se že deli prek naslova (`?seed=…&hala=…`), `?nivo=1-7` odpre nivo kampanje: za kodo nivoja skupnosti izberi drugo ime parametra
+  ali loči po obliki (`N-N`).
+- Barve viličarja iz skladišča (`SKINS` v `progress.js`) se kupijo z vijaki igre, ne s kovanci huba; predmeti iz trgovine naj bodo drugi.
 
 ## Spoznanja iz 2. dela
 *(dopiše izvedba prompta 82)*

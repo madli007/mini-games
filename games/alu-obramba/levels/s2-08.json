@@ -1,0 +1,25 @@
+{
+  "id": "2-8",
+  "name": "Dvojno dno",
+  "world": 2,
+  "start": 150,
+  "heaps": [
+    [3, 8]
+  ],
+  "reward": {
+    "bolts": 15
+  },
+  "text": ["Kopači so prišli z družino. Zadaj škarje, spredaj stiskalnice, vmes pa mir."],
+  "waves": [
+    {"t":36,"e":["rjavec"]},
+    {"t":56,"e":["rjavec*2"]},
+    {"t":76,"e":["kopac"]},
+    {"t":96,"e":["celada","rjavec*2"]},
+    {"t":116,"e":["kopac","vrtinec"]},
+    {"t":141,"e":["rjavec*4","kopac","celada"],"big":true},
+    {"t":175,"e":["scit","rjavec*2"]},
+    {"t":197,"e":["kopac","rjavec*2"]},
+    {"t":220,"e":["skakac*2","celada"]},
+    {"t":251,"e":["rjavec*5","kopac*2","vedro","celada"],"big":true}
+  ]
+}

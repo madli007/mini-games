@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Alu obramba — co-op do 4 in versus 1v1 / 2v2 v živo (3. del)
 
-> **Stanje:** ⬜ čaka — 3/4, predpogoj 81 (82 priporočen: Obrnjena izmena in več enot za versus)
+> **Stanje:** ⬜ čaka — 3/4, predpogoj 81 ✅ (82 priporočen: Obrnjena izmena in več enot za versus)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/83-alu-obramba-dvoboj.md in ga v celoti izvedi.«**
@@ -104,7 +104,23 @@ Supabase z več napravami).
 ---
 
 ## Spoznanja iz 1. dela
-*(dopiše izvedba prompta 81)*
+**Stanje:** 1. del je narejen (`__HASH__`, 15. 12. 2026). Podrobnosti: `games/alu-obramba/README.md`, sekcija v `PROGRESS.md`.
+
+- **Simulacija** (`sim.js`, 30 Hz, brez DOM-a): `createState(level, { seed, cards, allowed, slots, helper })`, `step(st, ukazi)`,
+  `hashState(st)`, `progressOf(st)`; pomožne `addUnit`, `addEnemy`, `addDrop`, `canPlaceAt`, `cardBlocked`. Stanje je čist JSON
+  (kopija sredi igre teče enako, test). `st.events` velja le za zadnji korak, zato ga preberi po **vsakem** `step`.
+- **Ukazi:** `{t:'izberi',u:[…]}`, `{t:'postavi',u,r,c}` (trak: `i` namesto `u`), `{t:'odstrani',r,c}`, `{t:'poberi',id|ids}`; `r` 0–4, `c` 0–8.
+- **Nivoji:** `levels/sN-NN.json` + `levels/index.json`; `validateLevel`, `normalizeLevel`, `loadIndex` v `level.js`. V JSON vrstice in
+  stolpci štejejo od 1, v simulaciji od 0. Valovi: `{ t, e: ["celada*2:3"], big, pool, pts }`.
+- **Mreža je zdaj fiksna 5 × 9** (`B.rows`, `B.cols`, `ROWS/COLS` v `render/view.js`, regex vrstice 1–5 v `waves.js`, `world` 1–2 v `validateLevel`).
+- **Avtopilot** (`createAutopilot()` → `ap(st)` vrne ukaze; `chooseLoadout`): kampanja 20/20, dnevni 195–196/200 (97,5–98 %). Orodje
+  `tools/alu-obramba-tune.mjs`; kontrola nivojev in 200 dnevnih traja ~5 s.
+- **Zmogljivost:** polna mreža in 40 rjavcev 0,6–0,8 ms na sličico (namizje in telefon @3x), s ×6 upočasnjenim procesorjem 3,1 ms.
+- **Za lockstep:** `step(st, ukazi)` izvede ukaze po vrstnem redu seznama, zato naj host določi vrstni red. Vsak odjemalec dobi enako seme in
+  kartice v `createState`. Posnetek stanja je `JSON.stringify(st)` (pred pošiljanjem izprazni `st.events`).
+- **Še ni v simulaciji:** lastnik stroja ali ingota, več skladov ingotov (`st.ingots` je en), več naborov kartic (`st.cards` je en),
+  ukaz `poslji`, 6–7 vrstic. To je prvi korak tega dela; testi v `tests/alu-obramba.js` morajo ostati zeleni.
+- **Zanka igre** je v `game.js` (`tick`), hitrost ×2 in pavza sta tam in ne v simulaciji; v multiplayerju ju mora upravljati host.
 
 ## Spoznanja iz 2. dela
 *(dopiše izvedba prompta 82)*

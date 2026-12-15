@@ -1,0 +1,26 @@
+{
+  "id": "1-8",
+  "name": "Vrata so izginila",
+  "world": 1,
+  "reward": {
+    "unit": "trak"
+  },
+  "text": ["S ščitom se strelom smeji. Varilni robot pa mu zakuri kar čez ščit."],
+  "goal": {
+    "type": "ingots",
+    "n": 200
+  },
+  "start": 100,
+  "waves": [
+    {"t":32,"e":["rjavec"]},
+    {"t":54,"e":["rjavec*2"]},
+    {"t":76,"e":["scit"]},
+    {"t":98,"e":["rjavec*2","celada"]},
+    {"t":120,"e":["scit","rjavec*2"]},
+    {"t":144,"e":["rjavec*4","scit*2"],"big":true},
+    {"t":178,"e":["skakac*2","rjavec*2"]},
+    {"t":200,"e":["scit*2","celada"]},
+    {"t":222,"e":["vedro","rjavec*3"]},
+    {"t":251,"e":["rjavec*5","scit*3","celada*2"],"big":true}
+  ]
+}

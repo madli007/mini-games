@@ -3442,3 +3442,37 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 
 ## Ni bilo preverjeno
 - Pravi avtomat s prijavo (Kazino je samo online) — isti `Reels` in CSS kot v pregledu; kartica v predsobi ni videna.
+
+# Alu obramba — mreža, stroji, rjavci, svetova 1–2, 1. del (prompt 81, 15. 12. 2026, commit `__HASH__`)
+
+## Načrt
+- [x] Simulacija 30 Hz z ukazi, hash, ingoti, 13 strojev (+ kondenzatorska celica), 11 rjavcev, viličarji, kupi odpadkov
+- [x] Kampanja: Livarna in Nočna izmena, 20 nivojev v JSON, tekoči trak (1-5), rešilna izmena (2-5), zvezdice in cilji
+- [x] Izbira strojev, Priročnik, pisma rjavcev, vijaki in skladišče, prosta igra (seme, povezava), dnevni izziv z lestvico
+- [x] Izris na canvas (klasični slog) + AI slike, obrnjena mreža na telefonu, Kenney zvoki + sintetična rezerva, glasba
+- [x] Avtopilot, `tools/alu-obramba-tune.mjs`, `?debug=1`, `?demo=1`
+- [x] Napredek online (`game_saves` prek `shared/progress.js`), 9 dosežkov, 4 naloge, adventno okence, testi, dokumentacija
+
+## Dnevnik
+- **Stanje je čist JSON** in naključje hrani v sebi (`st.rng`), zato kopija sredi igre teče enako. To potrebujeta prompta 83 in 84.
+- **Vijaki se računajo** iz nivojev in nakupov in se ne seštevajo ob združitvi dveh naprav, zato se ne podvojijo.
+- **Uglaševanje z avtopilotom** (`tools/alu-obramba-tune.mjs`): vsak nivo s stroji, ki so takrat odklenjeni, in 6 režami.
+- **AI slike imajo različne prazne robove**, zato so stroji lebdeli nad sencami: `visibleBox` v `art.js` poravna vidni del na tla.
+- **Trak nima ingotov s stropa** (`sky: false` za nivoje z `belt`), ker tam nimajo namena.
+- **Izbira strojev** začne z zadnjim naborom in prosta mesta dopolni s predlogom, da igralec ne začne s praznimi režami.
+- **Naloge imajo `from`** (16. in 21. 12.), da se današnje ne spremenijo.
+- **Adventni koledar** zahteva vsako igro vsaj enkrat: 18. dan je zdaj »Zmagaj 2 nivoja Alu obrambe« (prej kratka proga Hrčkove
+  krogle, ki ostane na 9. dan); kovanci enaki (40), SQL brez sprememb.
+- **Grafika:** 30 slik Codexa (27 enot: stroji, rjavci, viličar, mojster Jože; 2 hali; naslovna v hubu), vse pregledane; commit slik čaka na potrditev uporabnika (do takrat v repoju prazni manifesti in klasična grafika).
+
+## Preverjanja
+- `node tests/run-node.mjs` in `tests.html`: 609/609 (28 novih). Avtopilot: kampanja 20/20, dnevni 195–196/200.
+- Samodejni igralec s pravimi kliki v brskalniku odigral in zmagal 1-1, 1-2, 1-5, 1-7, 1-10, 2-1, 2-5, 2-10 (namizje 1280×800,
+  telefon 375×812 in 812×375). Poraz, pavza, vlečenje kartice, odstranjevalec, pobiranje s potegom, prosta igra, dnevni izziv.
+- Napredek preživi osvežitev; konzola brez napak v igri in na nadzorni plošči (`?offline=1`).
+- Polna mreža + 40 rjavcev: izris 0,6–0,8 ms na sličico (1920×1080, 375×812@3x); s ×6 upočasnjenim procesorjem 3,1 ms.
+
+## Ni bilo preverjeno
+- Pravi telefon (dotik, temperatura, zvok); zvokov nisem slišal, preverjeno je le, da se naložijo in predvajajo brez napak.
+- Način s prijavo: sinhronizacija v `game_saves` med dvema napravama in dnevna lestvica v Supabaseu (testirano lokalno in z enotskimi testi).
+- Težavnost s pravimi igralci.

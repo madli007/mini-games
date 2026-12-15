@@ -1,0 +1,20 @@
+{
+  "id": "1-2",
+  "name": "Celica brni",
+  "world": 1,
+  "rows": [2, 3, 4],
+  "start": 50,
+  "given": ["celica", "stiskalnica"],
+  "reward": {
+    "unit": "blok"
+  },
+  "text": ["Elektrolizna celica kuha ingote. Najprej dve, tri celice zadaj, potem stiskalnice."],
+  "waves": [
+    {"t":26,"e":["rjavec"]},
+    {"t":46,"e":["rjavec"]},
+    {"t":64,"e":["rjavec*2"]},
+    {"t":82,"e":["rjavec*2"]},
+    {"t":100,"e":["rjavec*3"]},
+    {"t":122,"e":["rjavec*4"],"big":true}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "1-9",
+  "name": "Lestev brez pregleda",
+  "world": 1,
+  "reward": {
+    "unit": "dvojna"
+  },
+  "text": ["Lestev na naš blok in hop, vsi čez! Visoka paleta je zanje previsoka."],
+  "start": 100,
+  "waves": [
+    {"t":32,"e":["rjavec"]},
+    {"t":54,"e":["rjavec*2"]},
+    {"t":76,"e":["lestvicar"]},
+    {"t":100,"e":["rjavec*2","celada"]},
+    {"t":122,"e":["vrtinec*3"]},
+    {"t":146,"e":["rjavec*4","lestvicar*2"],"big":true},
+    {"t":181,"e":["scit*2","rjavec*2"]},
+    {"t":203,"e":["lestvicar","celada*2"]},
+    {"t":224,"e":["vedro","skakac*2"]},
+    {"t":256,"e":["rjavec*5","lestvicar*2","vedro","celada*2"],"big":true}
+  ]
+}

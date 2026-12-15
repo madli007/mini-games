@@ -1,0 +1,9 @@
+<!doctype html><html lang="sl"><meta charset="utf-8"><title>Alu obramba — pregled slik</title>
+<style>body{font:14px system-ui;background:#5d6b7c;color:#fff;margin:12px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}figure{margin:0;background:#8b9aab;border-radius:8px;padding:6px;text-align:center}figure img{width:100%}figure img.s{width:56px;background:#2c3444}.h img{width:100%;max-width:700px}</style>
+<h1>Alu obramba — slike</h1><div class="g" id="g"></div><div class="h" id="h"></div>
+<script type="module">
+import { SPRITES } from './opisi.js'; import { UNIT_ART } from './enote/img/index.js'; import { HALL_ART } from './hale/img/index.js';
+const src = (d, a) => `${d}/img/${a.f}?v=${a.v}`;
+g.innerHTML = SPRITES.map(s => { const a = UNIT_ART[s.id]; return `<figure>${a ? `<img src="${src('enote', a)}"><img class="s" src="${src('enote', a)}">` : '<p>manjka</p>'}<figcaption>${s.id}</figcaption></figure>`; }).join('');
+h.innerHTML = Object.values(HALL_ART).map(a => `<img src="${src('hale', a)}">`).join('');
+</script></html>

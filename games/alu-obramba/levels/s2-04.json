@@ -1,0 +1,29 @@
+{
+  "id": "2-4",
+  "name": "Odpad na kupu",
+  "world": 2,
+  "start": 100,
+  "heaps": [
+    [1, 6],
+    [2, 8],
+    [3, 6],
+    [4, 8],
+    [5, 6]
+  ],
+  "reward": {
+    "unit": "magnet"
+  },
+  "text": ["Kdo je to pustil sredi hale? Ne, nočem vedeti. Počisti, preden vstane."],
+  "waves": [
+    {"t":36,"e":["rjavec"]},
+    {"t":56,"e":["rjavec*2"]},
+    {"t":76,"e":["celada","rjavec"]},
+    {"t":96,"e":["scit"]},
+    {"t":116,"e":["rjavec*3"]},
+    {"t":141,"e":["rjavec*4","scit","celada"],"big":true},
+    {"t":172,"e":["vedro","rjavec"]},
+    {"t":193,"e":["skakac*2","rjavec*2"]},
+    {"t":213,"e":["scit*2","celada"]},
+    {"t":242,"e":["rjavec*5","vedro","celada*2","scit"],"big":true}
+  ]
+}

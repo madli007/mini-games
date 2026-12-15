@@ -1,0 +1,19 @@
+{
+  "id": "1-1",
+  "name": "Prvi dan",
+  "world": 1,
+  "rows": [3],
+  "start": 150,
+  "given": ["stiskalnica"],
+  "reward": {
+    "unit": "celica"
+  },
+  "text": ["Dobro jutro! Jaz sem Jože, delovodja. Rjavci nam spet lezejo v halo.", "Tapni kartico stiskalnice, nato polje. In pobiraj ingote, ki padajo s traku."],
+  "waves": [
+    {"t":18,"e":["rjavec"]},
+    {"t":34,"e":["rjavec"]},
+    {"t":50,"e":["rjavec"]},
+    {"t":66,"e":["rjavec*2"]},
+    {"t":84,"e":["rjavec*2"],"big":true}
+  ]
+}

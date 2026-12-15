@@ -1,0 +1,30 @@
+{
+  "id": "2-6",
+  "name": "Magnetna nevihta",
+  "world": 2,
+  "start": 100,
+  "heaps": [
+    [2, 7],
+    [4, 7]
+  ],
+  "reward": {
+    "bolts": 15
+  },
+  "text": ["Vedra, čelade, ščiti: cela kovinska moda. Magnet obožuje modo."],
+  "goal": {
+    "type": "kinds",
+    "n": 5
+  },
+  "waves": [
+    {"t":36,"e":["rjavec"]},
+    {"t":56,"e":["celada"]},
+    {"t":76,"e":["rjavec*2","celada"]},
+    {"t":96,"e":["vedro"]},
+    {"t":116,"e":["scit","rjavec*2"]},
+    {"t":141,"e":["rjavec*3","celada*2","vedro"],"big":true},
+    {"t":172,"e":["vedro","celada*2"]},
+    {"t":193,"e":["scit*2","rjavec*2"]},
+    {"t":213,"e":["vedro*2","rjavec"]},
+    {"t":242,"e":["rjavec*4","celada*3","vedro*2","scit"],"big":true}
+  ]
+}

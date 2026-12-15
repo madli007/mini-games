@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Alu obramba — svetovi 3–5, šef, nadgradnje strojev, Preživetje, mini-igre in uganke (2. del)
 
-> **Stanje:** ⬜ čaka — 2/4, predpogoj 81
+> **Stanje:** ⬜ čaka — 2/4, predpogoj 81 ✅
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/82-alu-obramba-svetovi.md in ga v celoti izvedi.«**
@@ -142,4 +142,25 @@ V končnem odgovoru kratko povzemi: kaj je narejeno, kaj ni bilo preverjeno, kat
 ---
 
 ## Spoznanja iz 1. dela
-*(dopiše izvedba prompta 81)*
+**Stanje:** 1. del je narejen (`__HASH__`, 15. 12. 2026). Podrobnosti: `games/alu-obramba/README.md`, sekcija v `PROGRESS.md`.
+
+- **Simulacija** (`sim.js`, 30 Hz, brez DOM-a): `createState(level, { seed, cards, allowed, slots, helper })`, `step(st, ukazi)`,
+  `hashState(st)`, `progressOf(st)`; pomožne `addUnit`, `addEnemy`, `addDrop`, `canPlaceAt`, `cardBlocked`. Stanje je čist JSON
+  (kopija sredi igre teče enako, test). `st.events` velja le za zadnji korak, zato ga preberi po **vsakem** `step`.
+- **Ukazi:** `{t:'izberi',u:[…]}`, `{t:'postavi',u,r,c}` (trak: `i` namesto `u`), `{t:'odstrani',r,c}`, `{t:'poberi',id|ids}`; `r` 0–4, `c` 0–8.
+- **Nivoji:** `levels/sN-NN.json` + `levels/index.json`; `validateLevel`, `normalizeLevel`, `loadIndex` v `level.js`. V JSON vrstice in
+  stolpci štejejo od 1, v simulaciji od 0. Valovi: `{ t, e: ["celada*2:3"], big, pool, pts }`.
+- **Mreža je zdaj fiksna 5 × 9** (`B.rows`, `B.cols`, `ROWS/COLS` v `render/view.js`, regex vrstice 1–5 v `waves.js`, `world` 1–2 v `validateLevel`).
+- **Avtopilot** (`createAutopilot()` → `ap(st)` vrne ukaze; `chooseLoadout`): kampanja 20/20, dnevni 195–196/200 (97,5–98 %). Orodje
+  `tools/alu-obramba-tune.mjs`; kontrola nivojev in 200 dnevnih traja ~5 s.
+- **Zmogljivost:** polna mreža in 40 rjavcev 0,6–0,8 ms na sličico (namizje in telefon @3x), s ×6 upočasnjenim procesorjem 3,1 ms.
+- **Napredek:** `progress.js` (`VERSION = 1`, polje `v`; `sanitize` briše neznana polja, zato jih dodaj tja **in** v `mergeProgress`). Vijaki
+  se ne hranijo, ampak računajo (`earned − spent`); nadgradnje strojev dodaj v `buy` / `spent`.
+- **Uglašeno:** celica da ingot na 18 s, čakanje med valovi skrajša `B.wave.early` 7 s, škarje počivajo 40 s. Najtežja nivoja sta 1-10 in 2-10 (robot in avtopilot: 1 zvezdica, viličar je zapeljal).
+- **Slike:** `art/opisi.js` + `art/enote|hale/art.config.js`; nov stroj ali rjavec = opis tja in klasična slika v `render/machines.js` /
+  `render/rusters.js`. `art.js` sam poravna slike na tla (`visibleBox`). Codex: 30 slik z naslovno, brez popravkov.
+
+**Najprej v tem delu (1. del ni naredil ali preveril):**
+1. Igranje na pravem telefonu (dotik, zvok, baterija) in s pravo prijavo (napredek med dvema napravama v Supabaseu).
+2. Težavnost z ljudmi: uglašena je z avtopilotom in samodejnim igralcem, ne s pravimi igralci. Po potrebi popravi 1-9, 1-10, 2-9, 2-10.
+3. Adventni koledar: Alu obramba je dobila okence 18 (prej kratka proga Hrčkove krogle).

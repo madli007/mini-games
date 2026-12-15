@@ -1,0 +1,27 @@
+{
+  "id": "2-2",
+  "name": "Kisla malica",
+  "world": 2,
+  "start": 75,
+  "heaps": [
+    [1, 8],
+    [3, 7],
+    [5, 8]
+  ],
+  "reward": {
+    "unit": "skarje"
+  },
+  "text": ["Ta z rezervoarjem pljuva kislino od daleč. Mala stiskalnica je zastonj, a kratkovidna."],
+  "waves": [
+    {"t":36,"e":["rjavec"]},
+    {"t":58,"e":["rjavec*2"]},
+    {"t":78,"e":["kislina"]},
+    {"t":99,"e":["rjavec*2"]},
+    {"t":119,"e":["kislina","celada"]},
+    {"t":143,"e":["rjavec*4","kislina"],"big":true},
+    {"t":172,"e":["skakac","rjavec*2"]},
+    {"t":193,"e":["kislina*2","rjavec"]},
+    {"t":213,"e":["celada*2","vrtinec*2"]},
+    {"t":240,"e":["rjavec*5","kislina*2","celada*2"],"big":true}
+  ]
+}

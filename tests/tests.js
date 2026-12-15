@@ -46,6 +46,7 @@ import { sport3Tests } from './sport3.js';
 import { skoki4Tests } from './skoki4.js';
 import { krogla2Tests } from './krogla2.js';
 import { gnecaTests } from './gneca.js';
+import { aluObrambaTests } from './alu-obramba.js';
 import { minigolf3dTests } from './minigolf3d.js';
 import { progressTests } from './progress.js';
 import { adventTests } from './advent.js';
@@ -1657,6 +1658,9 @@ krogla2Tests(test, { eq, ok });
 skoki4Tests(test, { eq, ok });
 /* ------------------------------------------------------- Gneča (tests/gneca.js) */
 gnecaTests(test, { eq, ok });
+
+/* ------------------------------------------------------- Alu obramba (tests/alu-obramba.js) */
+aluObrambaTests(test, { eq, ok });
 /* ------------------------------------------------------- napredek online (tests/progress.js) */
 progressTests(test, { eq, ok });
 adventTests(test, { eq, ok, throwsCode, users, rich });

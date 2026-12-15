@@ -300,6 +300,17 @@ export const ACHIEVEMENTS = [
     ['velikan', 'Velikanski udarec', '🗿', 'Podri stolp samo z velikani.', 'mojstrstvo'],
     ['dnevni-3', 'Dnevne tri', '⭐', '3 zvezdice na dnevnem nivoju.', 'dnevno'],
   ]),
+  ...T('alu-obramba', [
+    ['prva-izmena', 'Prva izmena', '🏭', 'Končaj nivo 1-1.', 'napredek'],
+    ['livarna', 'Livarna stoji', '🔥', 'Končaj vseh 10 nivojev Livarne.', 'napredek'],
+    ['nocna-izmena', 'Nočna ptica', '🌙', 'Končaj vseh 10 nivojev Nočne izmene.', 'napredek'],
+    ['zvezdice-20', 'Dvajset zvezdic', '🌟', 'Zberi 20 zvezdic v kampanji.', 'napredek'],
+    ['prirocnik', 'Poln priročnik', '📖', 'Odkrij vse stroje in vse rjavce.', 'napredek'],
+    ['brez-vilicarja', 'Viličar ima malico', '🚜', 'Zmagaj nivo, ne da bi viličar zapeljal.', 'mojstrstvo'],
+    ['varcno', 'Varčna izmena', '🪙', 'Zmagaj nivo z največ dvema vrstama strojev.', 'mojstrstvo'],
+    ['velikan', 'Velikan pometen', '🧹', 'Premagaj oksidnega velikana.', 'mojstrstvo'],
+    ['dnevni-3', 'Dnevna norma', '⭐', '3 zvezdice na dnevnem izzivu.', 'dnevno'],
+  ]),
   ...T('kazino', [
     ['prvi-vrtljaj', 'Prvi vrtljaj', '🎰', 'Zavrti avtomat.', 'sreca'],
     ['brezplacni', 'Zlati rog', '📯', 'Sproži brezplačne vrtljaje.', 'sreca'],

@@ -1,0 +1,22 @@
+{
+  "id": "1-3",
+  "name": "Cela hala",
+  "world": 1,
+  "start": 50,
+  "given": ["celica", "stiskalnica", "blok"],
+  "reward": {
+    "unit": "kalup"
+  },
+  "text": ["Danes pridejo po vseh petih vrstah. Pločevinasti blok postavi spredaj, da jih zadrži."],
+  "waves": [
+    {"t":26,"e":["rjavec"]},
+    {"t":46,"e":["rjavec"]},
+    {"t":64,"e":["rjavec*2"]},
+    {"t":82,"e":["rjavec*2"]},
+    {"t":98,"e":["rjavec*3"]},
+    {"t":116,"e":["rjavec*5"],"big":true},
+    {"t":142,"e":["rjavec*3"]},
+    {"t":160,"e":["rjavec*4"]},
+    {"t":180,"e":["rjavec*6"],"big":true}
+  ]
+}

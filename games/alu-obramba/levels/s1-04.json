@@ -1,0 +1,22 @@
+{
+  "id": "1-4",
+  "name": "Varstvo pri delu",
+  "world": 1,
+  "start": 50,
+  "given": ["celica", "stiskalnica", "blok", "kalup"],
+  "reward": {
+    "unit": "termit"
+  },
+  "text": ["Eden je ukradel čelado. Kalup zakoplji daleč spredaj: rabi 15 sekund, da se strdi."],
+  "waves": [
+    {"t":26,"e":["rjavec"]},
+    {"t":44,"e":["rjavec"]},
+    {"t":62,"e":["celada"]},
+    {"t":80,"e":["rjavec*2"]},
+    {"t":96,"e":["rjavec*2","celada"]},
+    {"t":116,"e":["rjavec*4","celada"],"big":true},
+    {"t":142,"e":["rjavec*2","celada"]},
+    {"t":160,"e":["rjavec*3","celada"]},
+    {"t":180,"e":["rjavec*5","celada*3"],"big":true}
+  ]
+}

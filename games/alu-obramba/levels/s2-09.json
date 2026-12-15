@@ -1,0 +1,28 @@
+{
+  "id": "2-9",
+  "name": "Generalka",
+  "world": 2,
+  "start": 100,
+  "heaps": [
+    [1, 7],
+    [5, 7]
+  ],
+  "reward": {
+    "letter": "pismo-4"
+  },
+  "text": ["Jutri pride nekaj velikega, čutim v kolenu. Danes vadimo z vsemi."],
+  "waves": [
+    {"t":36,"e":["rjavec"]},
+    {"t":56,"e":["rjavec*2"]},
+    {"t":74,"e":["celada","vrtinec"]},
+    {"t":92,"e":["kislina","rjavec"]},
+    {"t":112,"e":["scit","celada"]},
+    {"t":137,"e":["rjavec*4","vedro","skakac"],"big":true},
+    {"t":168,"e":["kopac","lestvicar"]},
+    {"t":188,"e":["kislina*2","celada"]},
+    {"t":208,"e":["vedro","scit","rjavec*2"]},
+    {"t":235,"e":["rjavec*4","celada*2","kopac","kislina"],"big":true},
+    {"t":269,"e":["vrtinec*3","skakac*2"]},
+    {"t":298,"e":["rjavec*5","celada*2","vedro*2","scit","kislina"],"big":true}
+  ]
+}

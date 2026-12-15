@@ -1,0 +1,28 @@
+{
+  "id": "2-3",
+  "name": "Nekaj ropota pod nami",
+  "world": 2,
+  "start": 100,
+  "heaps": [
+    [2, 8]
+  ],
+  "reward": {
+    "letter": "pismo-2"
+  },
+  "text": ["Slišiš? Koplje pod halo in pride ven pri naših vratih, za hrbtom strojev.", "Škarje zgrabijo tudi nazaj. Postavi jih čisto zadaj."],
+  "goal": {
+    "type": "noOnce"
+  },
+  "waves": [
+    {"t":36,"e":["rjavec"]},
+    {"t":58,"e":["rjavec*2"]},
+    {"t":81,"e":["kopac:3"]},
+    {"t":103,"e":["celada","rjavec"]},
+    {"t":123,"e":["kopac","rjavec"]},
+    {"t":148,"e":["rjavec*4","celada*2"],"big":true},
+    {"t":179,"e":["kopac*2"]},
+    {"t":199,"e":["kislina","rjavec*2"]},
+    {"t":220,"e":["vrtinec*2","celada"]},
+    {"t":249,"e":["rjavec*5","kopac*2","celada*2"],"big":true}
+  ]
+}

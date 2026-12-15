@@ -1,0 +1,41 @@
+{
+  "id": "2-5",
+  "name": "Rešilna izmena",
+  "world": 2,
+  "special": "resilna",
+  "start": 250,
+  "given": ["termit", "kalup", "skarje"],
+  "protect": 9,
+  "reward": {
+    "letter": "pismo-3"
+  },
+  "pre": [
+    ["celica", 1, 1],
+    ["celica", 3, 1],
+    ["celica", 5, 1],
+    ["stiskalnica", 1, 3],
+    ["stiskalnica", 2, 3],
+    ["dvojna", 3, 3],
+    ["stiskalnica", 4, 3],
+    ["stiskalnica", 5, 3],
+    ["ventilator", 2, 4],
+    ["ventilator", 4, 4],
+    ["robot", 1, 5],
+    ["robot", 5, 5],
+    ["blok", 2, 7],
+    ["blok", 3, 7],
+    ["blok", 4, 7]
+  ],
+  "text": ["Dnevna izmena je pustila stroje kar prižgane. Novih ni, imaš le termit, kalupe in škarje.", "Če ostane manj kot devet naših strojev, ugasnemo luči."],
+  "waves": [
+    {"t":20,"e":["rjavec*2"]},
+    {"t":38,"e":["celada","rjavec"]},
+    {"t":56,"e":["rjavec*3"]},
+    {"t":74,"e":["vrtinec*2","celada"]},
+    {"t":96,"e":["rjavec*4","celada*2"],"big":true},
+    {"t":122,"e":["scit","rjavec*2"]},
+    {"t":140,"e":["vedro","rjavec*2"]},
+    {"t":158,"e":["skakac*2","celada"]},
+    {"t":182,"e":["rjavec*5","celada*2","vedro"],"big":true}
+  ]
+}

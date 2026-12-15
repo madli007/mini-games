@@ -1,0 +1,26 @@
+{
+  "id": "1-6",
+  "name": "Skok čez malico",
+  "world": 1,
+  "reward": {
+    "unit": "paleta"
+  },
+  "text": ["Danes trenirajo skok s cevjo. Preskočijo prvi stroj, zato naj bo prvi stroj nekaj poceni."],
+  "goal": {
+    "type": "kinds",
+    "n": 4
+  },
+  "start": 100,
+  "waves": [
+    {"t":32,"e":["rjavec"]},
+    {"t":54,"e":["rjavec"]},
+    {"t":73,"e":["skakac"]},
+    {"t":95,"e":["rjavec*2"]},
+    {"t":115,"e":["skakac","rjavec*2"]},
+    {"t":139,"e":["rjavec*4","skakac*2"],"big":true},
+    {"t":171,"e":["vrtinec*2","rjavec"]},
+    {"t":190,"e":["skakac*2","celada"]},
+    {"t":210,"e":["rjavec*3","celada*2"]},
+    {"t":237,"e":["rjavec*5","skakac*3","celada*2"],"big":true}
+  ]
+}

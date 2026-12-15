@@ -1,0 +1,26 @@
+{
+  "id": "1-10",
+  "name": "Dan odprtih vrat",
+  "world": 1,
+  "start": 100,
+  "reward": {
+    "unit": "kondenzator",
+    "letter": "pismo-1"
+  },
+  "text": ["Danes pridejo vsi. Res vsi. Če obdržimo livarno, častim burek."],
+  "waves": [
+    {"t":32,"e":["rjavec"]},
+    {"t":54,"e":["rjavec*2"]},
+    {"t":73,"e":["celada","rjavec"]},
+    {"t":93,"e":["skakac","vrtinec"]},
+    {"t":112,"e":["scit","rjavec*2"]},
+    {"t":139,"e":["rjavec*4","celada*2","vedro"],"big":true},
+    {"t":173,"e":["lestvicar","vrtinec*2"]},
+    {"t":195,"e":["scit*2","celada"]},
+    {"t":217,"e":["vedro","skakac*2","rjavec*2"]},
+    {"t":249,"e":["rjavec*4","scit*2","celada*2","lestvicar"],"big":true},
+    {"t":285,"e":["vrtinec*3","vedro"]},
+    {"t":307,"e":["skakac*2","scit*2","celada*2"]},
+    {"t":342,"e":["rjavec*6","celada*3","vedro*2","vrtinec*2","scit","lestvicar","skakac"],"big":true}
+  ]
+}

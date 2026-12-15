@@ -11,6 +11,7 @@ import * as SIM from './economy-sim.js';
 
 /** Dogodki, ki jih igre res pošiljajo (grep "reportEvent(" games shared) — ob novem dogodku dopolni. */
 const KNOWN_EVENTS = new Set([
+  'alu-obramba:win', 'alu-obramba:kills', 'alu-obramba:daily-stars',
   'kolo:section', 'kolo:boss', 'kolo:clean', 'kolo:meters', 'kolo:score',
   'motorist:zlato', 'patrulja:pct', 'patrulja:boss', 'patrulja:kill', 'patrulja:landed', 'patrulja:coop', 'patrulja:race-win', 'patrulja:duel-win', 'patrulja:finale', 'svetisce:trial', 'svetisce:run', 'svetisce:round', 'svetisce:clean', 'svetisce:score', 'svetisce:daily-clean',
   'reakcija:avg', 'reakcija:duel', 'arkana:win', 'arkana:big', 'arkana:pack', 'arkana:dismantle', 'arkana:boss', 'arkana:camp',

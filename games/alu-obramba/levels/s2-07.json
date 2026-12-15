@@ -1,0 +1,23 @@
+{
+  "id": "2-7",
+  "name": "Ozka vrata",
+  "world": 2,
+  "rows": [2, 3, 4],
+  "start": 100,
+  "reward": {
+    "bolts": 15
+  },
+  "text": ["Stranski vrsti sta zaprti zaradi inventure. Vsi se bodo gnetli na sredini."],
+  "waves": [
+    {"t":34,"e":["rjavec"]},
+    {"t":54,"e":["rjavec*2"]},
+    {"t":74,"e":["kislina","rjavec"]},
+    {"t":94,"e":["celada*2"]},
+    {"t":114,"e":["lestvicar"]},
+    {"t":139,"e":["rjavec*4","celada","kislina"],"big":true},
+    {"t":170,"e":["vrtinec*3"]},
+    {"t":190,"e":["kislina*2","celada"]},
+    {"t":211,"e":["lestvicar","vedro"]},
+    {"t":240,"e":["rjavec*4","celada*2","vedro","kislina"],"big":true}
+  ]
+}

@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Alu obramba — mreža, stroji, rjavci in kampanja svetov 1–2 (nova igra, 1. del)
 
-> **Stanje:** ⬜ čaka — 1/4 (sledijo 82 svetovi 3–5 in načini, 83 co-op in versus, 84 urejevalnik in trgovina)
+> **Stanje:** ✅ narejeno (`__HASH__`, 15. 12. 2026) — 1/4 (sledijo 82 svetovi 3–5 in načini, 83 co-op in versus, 84 urejevalnik in trgovina); meritve in »Ni bilo preverjeno« v `PROGRESS.md`
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/81-alu-obramba.md in ga v celoti izvedi.«**

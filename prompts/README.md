@@ -26,6 +26,9 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | | | [69-herodle-skupine-nadgradnja](69-herodle-skupine-nadgradnja.md) | vmesni (9/11) | nedeljski mega izziv 5×5, namig za življenje, Skupine prijateljev, razlaga, prijave | srednje–veliko |
 | | | [70-herodle-zgodbe-karte](70-herodle-zgodbe-karte.md) | vmesni (10/11) | zgodbe ekip, značke, grb, holo karte | srednje |
 | | | [71-herodle-sezone-liga](71-herodle-sezone-liga.md) | **zadnji** (11/11), idealno po 70 | mesečne sezone in liga tedna | srednje–veliko |
+| Alu obramba | ✅⬜⬜⬜ 1/4 | [82-alu-obramba-svetovi](82-alu-obramba-svetovi.md) | 2/4 (idealno naslednji) | svetovi 3–5, šef in konec, nadgradnje strojev, Preživetje, mini-igre in uganke | veliko |
+| | | [83-alu-obramba-dvoboj](83-alu-obramba-dvoboj.md) | 3/4, idealno po 82 | co-op do 4 in versus 1v1/2v2 v živo (lockstep), boti, TV način | veliko |
+| | | [84-alu-obramba-urejevalnik](84-alu-obramba-urejevalnik.md) | **zadnji** (4/4), idealno po 82 in 83 | urejevalnik, nivoji skupnosti, tedenska izmena, predmeti v trgovini | veliko |
 | Dirka frnikol | ✅⬜⬜⬜ 1/4 | [17-frnikole-multiplayer](17-frnikole-multiplayer.md) | 2/4 (odklene 18 = 3/4) | multiplayer v živo | srednje |
 | | | [21-frnikole-kaos](21-frnikole-kaos.md) | **zadnji** (4/4) | Kaos dirka (3D fizika) | srednje–veliko |
 
@@ -33,7 +36,6 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 
 | Igra | Napredek | Prompt | Kateri | Kaj | Velikost |
 |---|---|---|---|---|---|
-| Alu obramba | ⬜⬜⬜⬜ 0/4 | [81-alu-obramba](81-alu-obramba.md) | **prvi** (1/4, sledijo 82–84) | obramba po vrstah (žanr PvZ) v tovarni aluminija: kampanja svetov 1–2, prosta igra, dnevni izziv | veliko |
 | Kresnik | ⬜⬜⬜⬜ 0/4 | [36-kresnik](36-kresnik.md) | **prvi** (1/4, sledijo 37–39) | klasični 2D platformer | veliko |
 | Avtomobilčki | ⬜⬜⬜ 0/3 | [51-dirke](51-dirke.md) | **prvi** (1/3, sledita 52–53) | RC dirke po stanovanju | veliko |
 | Peščena ura | ⬜⬜⬜ 0/3 | [62-pescena-ura](62-pescena-ura.md) | **prvi** (1/3, sledita 63–64) | kinematografski platformer v slogu DOS Prince of Persia | veliko |
@@ -129,10 +131,10 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 78 | [profil-dosezki](78-profil-dosezki.md) | Hub: pregledni dashboard (igre v ospredju, koda sobe v glavi), javni profil `profile.html` (vizitka, statistika, rekordi), katalog dosežkov `shared/achievements.js` (kategorije, zaklenjeni, skriti), `ui.who` povezuje na profil | — | ✅ | `e6e7b0b` | 02 ✅ |
 | 79 | [motorist-razcepi](79-motorist-razcepi.md) | Motorist: razcepi poti A/B/C (format `forks`, Builder, validator, bot z namigi po poti), nov sklop 6–8 prog, ponovni `--check` vseh prog na novi fiziki, table, primerjava poti, dosežki | 6 | ✅ | `1ac677d` | 55 ✅, popravek nagiba ✅ (`6c9ab80`) |
 | 80 | [minigolf-godot](80-minigolf-godot.md) | Minigolf 3D: prva igra v Godotu 4.8 — Godot projekt v `godot/minigolf3d/`, izvoz v `games/minigolf3d/engine/`, HTML ovojnica s hubom in most JS ↔ Godot, 9 lukenj (Kenney Minigolf Kit), fračo na dotik, dnevno igrišče, izmenično do 4, ghost, napredek online, testi brez okna, primerjava z JS | — | ✅ | `b384b0e` | 01 ✅ |
-| 81 | [alu-obramba](81-alu-obramba.md) | Alu obramba: mreža 5×9, simulacija s fiksnim korakom (ukazi, hash), ingoti, 13 strojev, 11 rjavcev, viličarji, kampanja svetov Livarna in Nočna izmena (20 nivojev), izbira strojev, Priročnik, vijaki in skladišče, prosta igra, dnevni izziv, avtopilot, portretna mreža na telefonu, AI grafika z rezervo, napredek online | 1/4 | ⬜ | | 01 ✅ |
-| 82 | [alu-obramba-svetovi](82-alu-obramba-svetovi.md) | Alu obramba: svetovi Hladilni kanal, Dimna hala, Streha hale, šef Rjasti kolos in konec, Nadurno delo, nadgradnje strojev, Preživetje, 8 mini-iger, uganke (Razbij zaboje, Obrnjena izmena), dnevni modifikator | 2/4 | ⬜ | | 81 |
-| 83 | [alu-obramba-dvoboj](83-alu-obramba-dvoboj.md) | Alu obramba: lockstep z ukazi, co-op do 4 (deljene vrste, co-op Preživetje), versus 1v1/2v2 (tovarna proti koroziji, najboljši iz 3), boti, TV način, gledalci | 3/4 | ⬜ | | 81 (82 priporočen) |
-| 84 | [alu-obramba-urejevalnik](84-alu-obramba-urejevalnik.md) | Alu obramba: urejevalnik nivojev s preverjenim posnetkom zmage, nivoji skupnosti, deljenje prek URL-ja, tedenska izmena, predmeti v trgovini huba | 4/4 | ⬜ | | 81 (82, 83 priporočena) |
+| 81 | [alu-obramba](81-alu-obramba.md) | Alu obramba: mreža 5×9, simulacija s fiksnim korakom (ukazi, hash), ingoti, 13 strojev, 11 rjavcev, viličarji, kampanja svetov Livarna in Nočna izmena (20 nivojev), izbira strojev, Priročnik, vijaki in skladišče, prosta igra, dnevni izziv, avtopilot, portretna mreža na telefonu, AI grafika z rezervo, napredek online | 1/4 | ✅ | `__HASH__` | 01 ✅ |
+| 82 | [alu-obramba-svetovi](82-alu-obramba-svetovi.md) | Alu obramba: svetovi Hladilni kanal, Dimna hala, Streha hale, šef Rjasti kolos in konec, Nadurno delo, nadgradnje strojev, Preživetje, 8 mini-iger, uganke (Razbij zaboje, Obrnjena izmena), dnevni modifikator | 2/4 | ⬜ | | 81 ✅ |
+| 83 | [alu-obramba-dvoboj](83-alu-obramba-dvoboj.md) | Alu obramba: lockstep z ukazi, co-op do 4 (deljene vrste, co-op Preživetje), versus 1v1/2v2 (tovarna proti koroziji, najboljši iz 3), boti, TV način, gledalci | 3/4 | ⬜ | | 81 ✅ (82 priporočen) |
+| 84 | [alu-obramba-urejevalnik](84-alu-obramba-urejevalnik.md) | Alu obramba: urejevalnik nivojev s preverjenim posnetkom zmage, nivoji skupnosti, deljenje prek URL-ja, tedenska izmena, predmeti v trgovini huba | 4/4 | ⬜ | | 81 ✅ (82, 83 priporočena) |
 | 85 | [jamar](85-jamar.md) | Jamar: motor ploščic (splošen, tudi za Kresnika), gibanje (coyote, buffer), kij in udarec navzdol, hrana iz živali in kvota za izhod, skrivnosti, črke J-A-M-A-R, bonusi, sklopa Pravi gozd in Mračne jame (6 nivojev, šefa Rilec in Godrnjač), bonus soba, nivoji v JSON + `tools/jamar-levels.mjs`, skriptne rešitve, posnetek vnosov, lastni ghost, FM zvok `shared/retro/fm.js`, napredek online | 1/3 | ⬜ | | 01 ✅ (60 ✅) |
 | 86 | [jamar-svetova](86-jamar-svetova.md) | Jamar: Ledena doba (led, klanci, sapa) in Vulkan (lava, jahanje pterozavra), šefa Sablozob in Ognjerog, finale Požeruh in konec, 2. krog, vaški menjalec (zaloga → nadgradnje), dnevni nivo iz kosov, ghosti prijateljev (`jamar.sql`), kozmetika v trgovini | 2/3 | ⬜ | | 85 |
 | 87 | [jamar-urejevalnik-dirka](87-jamar-urejevalnik-dirka.md) | Jamar: urejevalnik nivojev, objava z dokazom, deljenje prek URL-ja, nivoji skupnosti, nivo tedna, dirka in Lov na hrano v živo do 10, TV način | 3/3 | ⬜ | | 85 (86 priporočen) |
