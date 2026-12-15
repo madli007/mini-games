@@ -3443,7 +3443,7 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 ## Ni bilo preverjeno
 - Pravi avtomat s prijavo (Kazino je samo online) — isti `Reels` in CSS kot v pregledu; kartica v predsobi ni videna.
 
-# Alu obramba — mreža, stroji, rjavci, svetova 1–2, 1. del (prompt 81, 15. 12. 2026, commit `__HASH__`)
+# Alu obramba — mreža, stroji, rjavci, svetova 1–2, 1. del (prompt 81, 15. 12. 2026, commit `475a09e`)
 
 ## Načrt
 - [x] Simulacija 30 Hz z ukazi, hash, ingoti, 13 strojev (+ kondenzatorska celica), 11 rjavcev, viličarji, kupi odpadkov

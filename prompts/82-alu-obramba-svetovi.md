@@ -142,7 +142,7 @@ V končnem odgovoru kratko povzemi: kaj je narejeno, kaj ni bilo preverjeno, kat
 ---
 
 ## Spoznanja iz 1. dela
-**Stanje:** 1. del je narejen (`__HASH__`, 15. 12. 2026). Podrobnosti: `games/alu-obramba/README.md`, sekcija v `PROGRESS.md`.
+**Stanje:** 1. del je narejen (`475a09e`, 15. 12. 2026). Podrobnosti: `games/alu-obramba/README.md`, sekcija v `PROGRESS.md`.
 
 - **Simulacija** (`sim.js`, 30 Hz, brez DOM-a): `createState(level, { seed, cards, allowed, slots, helper })`, `step(st, ukazi)`,
   `hashState(st)`, `progressOf(st)`; pomožne `addUnit`, `addEnemy`, `addDrop`, `canPlaceAt`, `cardBlocked`. Stanje je čist JSON
