@@ -3,7 +3,7 @@
    Registrira jih tests/tests.js. Nivoji pridejo v ctx.aluLevels (vrstni red kampanje).
    ===================================================================== */
 import { B, steps } from '../games/alu-obramba/balance.js';
-import { UNITS, UNIT_IDS } from '../games/alu-obramba/units.js';
+import { UNITS, UNIT_IDS, CAMP_IDS } from '../games/alu-obramba/units.js';
 import { ENEMIES, ENEMY_IDS } from '../games/alu-obramba/enemies.js';
 import { createState, step, hashState, addUnit, addEnemy, addDrop, unitAt, progressOf } from '../games/alu-obramba/sim.js';
 import { validateLevel, allowedUnits, enemiesIn, goalText } from '../games/alu-obramba/level.js';
@@ -162,9 +162,9 @@ export function aluObrambaTests(test, { eq, ok }) {
 
   test('alu: vsi nivoji so veljavni, nagrade odklenejo vse stroje in pisma', ctx => {
     if (!ctx?.aluLevels) return 'preskočeno (brez nivojev)';
-    const L = ctx.aluLevels; eq(L.length, 20); eq(L.flatMap(validateLevel), []); eq(new Set(L.map(l => l.id)).size, L.length);
+    const L = ctx.aluLevels; eq(L.length, 50); eq(L.flatMap(validateLevel), []); eq(new Set(L.map(l => l.id)).size, L.length);
     const all = L.reduce((p, l) => P.recordLevel(p, l.id, { won: true, stars: 1, score: 1, seen: enemiesIn(l) }), P.newProgress());
-    eq(P.unlockedUnits(all, L), UNIT_IDS); eq(P.lettersOf(all, L).sort(), Object.keys(LETTERS).sort()); eq(all.seenE, [...ENEMY_IDS].sort(), 'kampanja pokaže vse rjavce');
+    eq(P.unlockedUnits(all, L), CAMP_IDS); eq(P.lettersOf(all, L).sort(), Object.keys(LETTERS).sort()); eq(all.seenE, [...ENEMY_IDS].sort(), 'kampanja pokaže vse rjavce');
     ok(validateLevel({ ...L[0], waves: [{ t: 3, e: ['duh'] }] }).length && validateLevel({ ...L[0], rows: [9] }).length && validateLevel(null).length, 'slabe zavrne');
   });
 
@@ -172,7 +172,7 @@ export function aluObrambaTests(test, { eq, ok }) {
     if (!ctx?.aluLevels) return 'preskočeno (brez nivojev)';
     const L = ctx.aluLevels, unlocked = ['stiskalnica'], lost = []; let stars = 0;
     for (const l of L) { const st = auto(l, { seed: l.id, allowed: allowedUnits(l, unlocked), slots: B.slots0 }); if (!st.over?.won) lost.push(l.id); stars += starsOf(st).n; unlocked.push(...[].concat(l.reward?.unit || [])); }
-    eq(lost, []); return `${stars}/60 zvezdic`;
+    eq(lost, []); return `${stars}/150 zvezdic`;
   });
 
   test('alu: dnevni izziv — enak za vse, avtopilot reši ≥ 95 % od 200', () => {
@@ -210,7 +210,7 @@ export function aluObrambaTests(test, { eq, ok }) {
     const base = w(P.newProgress(), '1-1', 2, 1000), a = w(base, '1-2', 3, 1500), b = w({ ...base, extra: 100 }, '1-2', 1, 1600);
     const m = P.mergeProgress(a, b); eq(m.levels['1-2'], { s: 3, b: 1600, w: 1 }); eq(m, P.mergeProgress(m, a)); eq(P.mergeProgress(m, m), m, 'idempotentno');
     eq(P.bolts(P.mergeProgress(base, base), L), P.bolts(base, L)); const shop = P.buy(b, L, 'slot'); eq(P.mergeProgress(shop, a).buy.slots, 1, 'nakup ostane');
-    eq(P.sanitize({ levels: { '1-1': { s: 99, b: -5 }, hack: {} }, buy: { slots: 50, skins: ['zlat'] }, skin: 'moder', pick: ['x', 'celica'] }), { ...P.newProgress(), levels: { '1-1': { s: 3, b: 0, w: 0 } }, buy: { slots: 4, helper: false, skins: [] }, pick: ['celica'] });
+    eq(P.sanitize({ levels: { '1-1': { s: 99, b: -5 }, hack: {} }, buy: { slots: 50, skins: ['zlat'] }, skin: 'moder', pick: ['x', 'celica'] }), { ...P.newProgress(), levels: { '1-1': { s: 3, b: 0, w: 0 } }, buy: { ...P.newProgress().buy, slots: 4 }, pick: ['celica'] });
     eq(P.sanitize(null), P.newProgress()); eq(P.sanitize(JSON.parse(JSON.stringify(m))), m);
   });
 

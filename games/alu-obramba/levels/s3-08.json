@@ -1,0 +1,22 @@
+{
+  "id": "3-8",
+  "name": "Dvojna plima",
+  "world": 3,
+  "start": 225,
+  "reward": {
+    "unit": "stolp"
+  },
+  "text": ["Voda je danes polna. Nihče ne plača karte, vsi se kopajo."],
+  "waves": [
+    {"t":30,"e":["plavalec"]},
+    {"t":48,"e":["plavalec","rjavec"]},
+    {"t":68,"e":["potapljac"]},
+    {"t":88,"e":["plavalec*2","celada"]},
+    {"t":110,"e":["vedro","rjavec"]},
+    {"t":135,"e":["rjavec*3","plavalec*3","potapljac","celada"],"big":true},
+    {"t":166,"e":["potapljac*2","vreca"]},
+    {"t":188,"e":["plavalec*3","celada"]},
+    {"t":212,"e":["vedro","potapljac","rjavec*2"]},
+    {"t":240,"e":["rjavec*3","plavalec*3","potapljac*2","celada","vedro"],"big":true}
+  ]
+}

@@ -5,6 +5,29 @@
 import { metal, box, circle, line, glow } from './paint.js';
 import { ROWS, COLS } from './view.js';
 
+/** Rezervno ozadje strehe: večerno nebo, obrisi tovarne, dimniki. */
+function drawRoof(c, v) {
+  const { w, h } = v, hy = Math.max(60, v.oy - v.up * 4);
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#3a4f86'); g.addColorStop(0.45, '#c98a7a'); g.addColorStop(1, '#8a6f7a'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (const [x, y, s] of [[0.12, 0.3, 70], [0.5, 0.18, 90], [0.82, 0.36, 60]]) for (let i = 0; i < 4; i++) { c.fillStyle = 'rgba(255,235,225,.28)'; c.beginPath(); c.ellipse(w * x + i * s * 0.5, hy * y + (i % 2) * 8, s * 0.5, s * 0.2, 0, 0, 7); c.fill(); }
+  c.fillStyle = '#46456a';
+  for (let i = 0; i < 9; i++) { const x = i * w / 8 - 30, t = hy * (0.55 + (i * 7 % 5) * 0.06); c.fillRect(x, t, w / 10, h); if (i % 3 === 1) c.fillRect(x + 12, t - hy * 0.35, 14, hy * 0.4); }
+  c.fillStyle = '#5a5266'; c.fillRect(0, hy + v.ch * 1.2, w, h);
+}
+/** Vodno korito pod poljem kanala. */
+function waterCell(c, q, alt) {
+  const g = c.createLinearGradient(q.x, q.y, q.x, q.y + q.h); g.addColorStop(0, alt ? '#2f86b5' : '#2a7dac'); g.addColorStop(1, alt ? '#256f9c' : '#216792');
+  c.fillStyle = g; c.fillRect(q.x - 0.5, q.y - 0.5, q.w + 1, q.h + 1);
+  c.strokeStyle = 'rgba(200,240,255,.16)'; c.lineWidth = 1; c.strokeRect(q.x + 3, q.y + 3, q.w - 6, q.h - 6);
+}
+/** Valovita pločevina strehe z zakovicami in grebenom. */
+function roofCell(c, q, r, col) {
+  const g = c.createLinearGradient(q.x, q.y, q.x, q.y + q.h), k = (r + col) % 2; g.addColorStop(0, k ? '#b4624e' : '#a85846'); g.addColorStop(0.8, k ? '#93493a' : '#8a4335'); g.addColorStop(1, '#5f2c26');
+  c.fillStyle = g; c.fillRect(q.x, q.y, q.w, q.h + 0.5);
+  for (let i = 1; i < 5; i++) { const x = q.x + q.w * i / 5; c.fillStyle = 'rgba(40,12,10,.3)'; c.fillRect(x, q.y, 2, q.h); c.fillStyle = 'rgba(255,205,180,.22)'; c.fillRect(x + 2, q.y, 1.5, q.h); }
+  c.fillStyle = 'rgba(255,215,190,.35)'; c.fillRect(q.x, q.y, q.w, 2); c.fillStyle = 'rgba(30,10,10,.45)'; c.fillRect(q.x, q.y + q.h - 3, q.w, 3); c.fillRect(q.x, q.y, 1.5, q.h);
+}
+
 /** Rezervna hala: stena z okni, stebri, žerjav, trak z ingoti, tla. */
 function drawHall(c, v, night) {
   const { w, h } = v, hy = v.portrait ? v.oy + v.ch * 0.1 : v.oy - 4;
@@ -42,17 +65,21 @@ export function paintBackground(c, v, L, img) {
     const ih = Math.max((h - top) / (1 - line0), w * 9 / 16, top / line0), iw = ih * 16 / 9;
     const ix = v.portrait ? (w - iw) * 0.42 : Math.min(0, Math.max(w - iw, (w - iw) * 0.12));
     c.drawImage(img, ix, top - ih * line0, iw, ih);
-  } else drawHall(c, v, L.night);
+  } else if (L.roof) drawRoof(c, v); else drawHall(c, v, L.night);
 
   // pas pred tovarno (viličarji) in polja
   const a = v.cell(0, 0), b = v.cell(ROWS - 1, COLS - 1);
   const x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), bw = v.portrait ? v.cw * ROWS : v.cw * COLS, bh = v.portrait ? v.ch * COLS : v.ch * ROWS;
   c.save();
   c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 16; c.shadowOffsetY = 4;
-  c.fillStyle = L.night ? '#1c2848' : '#75899e'; c.beginPath(); c.roundRect(x0 - 5, y0 - 5, bw + 10, bh + 10, 9); c.fill();
+  c.fillStyle = L.roof ? '#4d2a2a' : L.night ? '#1c2848' : '#75899e'; c.beginPath();
+  if (v.up) { const t = v.oy, d = v.up * (COLS - 1); c.moveTo(x0 - 6, t - 6); c.lineTo(x0 + bw + 6, t - d - 8); c.lineTo(x0 + bw + 6, t - d + bh + 6); c.lineTo(x0 - 6, t + bh + 8); c.closePath(); } else c.roundRect(x0 - 5, y0 - 5, bw + 10, bh + 10, 9);
+  c.fill();
   c.restore();
   for (let r = 0; r < ROWS; r++) for (let col = 0; col < COLS; col++) {
     const q = v.cell(r, col), on = L.rows.includes(r), alt = (r + col) % 2;
+    if (on && L.water.includes(r)) { waterCell(c, q, alt); continue; }
+    if (on && L.roof) { roofCell(c, q, r, col); continue; }
     const base = !on ? (L.night ? '#141d38' : '#5d6f83') : L.night ? (alt ? '#34456f' : '#2d3d64') : (alt ? '#b4c3d2' : '#a5b6c7');
     const g = c.createLinearGradient(q.x, q.y, q.x + q.w, q.y + q.h);
     g.addColorStop(0, base); g.addColorStop(0.5, on ? lighten(base, L.night ? 10 : 12) : base); g.addColorStop(1, base);
@@ -67,12 +94,18 @@ export function paintBackground(c, v, L, img) {
       c.restore();
     }
   }
+  if (L.water.length) {                                 // betonski rob korita
+    const a1 = v.cell(L.water[0], 0), b1 = v.cell(L.water[L.water.length - 1], COLS - 1), e = [Math.min(a1.x, b1.x), Math.min(a1.y, b1.y), Math.max(a1.x + a1.w, b1.x + b1.w), Math.max(a1.y + a1.h, b1.y + b1.h)];
+    c.strokeStyle = '#1d3550'; c.lineWidth = 6; c.strokeRect(e[0], e[1], e[2] - e[0], e[3] - e[1]); c.strokeStyle = '#dfe8f1'; c.lineWidth = 2; c.strokeRect(e[0] - 3, e[1] - 3, e[2] - e[0] + 6, e[3] - e[1] + 6);
+  }
   // varnostna črta med tovarno in poljem
+  if (v.up) { c.save(); c.translate(0, v.oy - y0); }
   c.save(); c.beginPath();
   if (v.portrait) c.rect(x0 - 5, y0 + bh + 1, bw + 10, 5); else c.rect(x0 - 6, y0 - 5, 5, bh + 10);
   c.clip(); c.fillStyle = '#f2b632'; c.fillRect(x0 - 6, y0 - 6, bw + 12, bh + 14); c.strokeStyle = '#1b2433'; c.lineWidth = 6;
   for (let k = -20; k < bw + bh + 40; k += 16) { c.beginPath(); if (v.portrait) { c.moveTo(x0 + k, y0 + bh - 4); c.lineTo(x0 + k + 12, y0 + bh + 10); } else { c.moveTo(x0 - 10, y0 + k); c.lineTo(x0 + 4, y0 + k + 12); } c.stroke(); }
   c.restore();
+  if (v.up) c.restore();
   if (L.night) for (let i = 0; i < 4; i++) {              // svetilke
     const lx = w * (0.14 + i * 0.24), ly = v.portrait ? v.oy * 0.9 : v.oy - 6;
     glow(c, lx, ly + v.ch, v.ch * 3, i % 2 ? '#3f7f8f' : '#8a6a2a', 0.5);

@@ -1,0 +1,17 @@
+{
+  "id": "5-10",
+  "name": "Rjasti kolos",
+  "world": 5,
+  "start": 800,
+  "boss": true,
+  "special": "sef",
+  "given": ["celica","nosilec","zerjav","zajemalka","kovicar","stolp","strelovod","paleta"],
+  "reward": {
+    "bolts": 60
+  },
+  "pre": [["celica",1,1],["celica",2,1],["celica",3,1],["celica",4,1],["celica",5,1],["zerjav",1,2],["zerjav",2,2],["zerjav",3,2],["zerjav",4,2],["zerjav",5,2]],
+  "text": ["To je to. Rjasti kolos, sestavljen iz mojih starih delov. V njem sedi Oksid.","Kislino pogasi hladilni stolp, strele ujame strelovod. Ko se pregreje, udari z vsem. Za livarno!"],
+  "waves": [
+    {"t":2,"e":["kolos:3"]}
+  ]
+}

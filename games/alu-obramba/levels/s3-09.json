@@ -1,0 +1,28 @@
+{
+  "id": "3-9",
+  "name": "Generalka na vodi",
+  "world": 3,
+  "start": 250,
+  "reward": {
+    "bolts": 25
+  },
+  "goal": {
+    "type": "ingots",
+    "n": 300
+  },
+  "text": ["Generalka. Vsi pridejo, vsi se bodo zmočili. Hladilni stolp drži za najhujše."],
+  "waves": [
+    {"t":30,"e":["rjavec"]},
+    {"t":50,"e":["plavalec","rjavec"]},
+    {"t":70,"e":["vreca","celada"]},
+    {"t":90,"e":["scit","plavalec"]},
+    {"t":112,"e":["skakac","potapljac"]},
+    {"t":138,"e":["rjavec*4","vedro","plavalec*2","vreca"],"big":true},
+    {"t":170,"e":["valjar","rjavec*2"]},
+    {"t":192,"e":["scit*2","potapljac"]},
+    {"t":214,"e":["vreca*2","vedro","celada"]},
+    {"t":242,"e":["rjavec*4","valjar","celada*2","plavalec*2","potapljac"],"big":true},
+    {"t":276,"e":["skakac*2","vreca*2"]},
+    {"t":302,"e":["rjavec*5","vedro*2","scit","plavalec*3","vreca*2"],"big":true}
+  ]
+}

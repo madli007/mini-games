@@ -1,0 +1,22 @@
+{
+  "id": "4-8",
+  "name": "Pod stropom",
+  "world": 4,
+  "start": 225,
+  "reward": {
+    "bolts": 25
+  },
+  "text": ["Strop je poln, tla so polna. Kar je vmes, je naše."],
+  "waves": [
+    {"t":36,"e":["rjavec"]},
+    {"t":54,"e":["balon","rjavec"]},
+    {"t":76,"e":["vreca","rjavec"]},
+    {"t":98,"e":["celada*2"]},
+    {"t":118,"e":["balon*2","skrivac"]},
+    {"t":144,"e":["rjavec*4","vreca*2","balon","celada"],"big":true},
+    {"t":176,"e":["scit","balon","rjavec"]},
+    {"t":198,"e":["vreca*2","vedro"]},
+    {"t":220,"e":["skrivac*2","balon*2"]},
+    {"t":250,"e":["rjavec*5","balon*3","vreca*3","celada*2","vedro"],"big":true}
+  ]
+}

@@ -8,6 +8,7 @@
     [4, 8]
   ],
   "reward": {
+    "unit": "splav",
     "letter": "pismo-5",
     "bolts": 30
   },

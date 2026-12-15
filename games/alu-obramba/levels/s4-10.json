@@ -1,0 +1,30 @@
+{
+  "id": "4-10",
+  "name": "Velika zadimitev",
+  "world": 4,
+  "start": 275,
+  "reward": {
+    "unit": [
+      "nosilec",
+      "zerjav"
+    ],
+    "letter": "pismo-9",
+    "bolts": 40
+  },
+  "text": ["Oksidni velikan, delovodja in dim do kolen. Lep večer za službo.","Če zdržimo, nam na dvorišču ostane samo še streha. Žerjav že ogrevam."],
+  "waves": [
+    {"t":36,"e":["rjavec"]},
+    {"t":54,"e":["rjavec*2"]},
+    {"t":74,"e":["skrivac*2"]},
+    {"t":94,"e":["celada","balon"]},
+    {"t":116,"e":["delovodja","rjavec"]},
+    {"t":144,"e":["rjavec*4","skrivac*2","vedro","celada"],"big":true},
+    {"t":178,"e":["valjar","scit"]},
+    {"t":200,"e":["balon*2","vreca*2"]},
+    {"t":224,"e":["skrivac*2","vedro"]},
+    {"t":252,"e":["rjavec*5","delovodja","valjar","celada*2"],"big":true},
+    {"t":288,"e":["kislina*2","balon*2"]},
+    {"t":312,"e":["scit*2","vedro","skrivac*2"]},
+    {"t":344,"e":["velikan:3","rjavec*5","delovodja","celada*3","skrivac*2","balon*2"],"big":true}
+  ]
+}

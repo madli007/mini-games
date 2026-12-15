@@ -1,0 +1,23 @@
+{
+  "id": "5-3",
+  "name": "Vzmet iz stola",
+  "world": 5,
+  "start": 175,
+  "pre": [["nosilec",1,1],["nosilec",2,1],["nosilec",3,1],["nosilec",4,1],["nosilec",5,1],["nosilec",1,2],["nosilec",2,2],["nosilec",3,2],["nosilec",4,2],["nosilec",5,2]],
+  "reward": {
+    "bolts": 25
+  },
+  "text": ["Tisti na vzmeti skoči čez vsak stroj posebej. Visoka paleta ga ustavi.","Vzmet je iz mojega stola. Zdaj stojim."],
+  "waves": [
+    {"t":32,"e":["rjavec"]},
+    {"t":52,"e":["rjavec*2"]},
+    {"t":74,"e":["vzmetnik"]},
+    {"t":96,"e":["celada","rjavec"]},
+    {"t":118,"e":["vzmetnik","rjavec*2"]},
+    {"t":144,"e":["rjavec*4","vzmetnik*2","celada"],"big":true},
+    {"t":176,"e":["balon*2","rjavec"]},
+    {"t":198,"e":["scit","vzmetnik"]},
+    {"t":220,"e":["vedro","rjavec*2"]},
+    {"t":248,"e":["rjavec*5","vzmetnik*3","celada*2"],"big":true}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "3-10",
+  "name": "Poplava",
+  "world": 3,
+  "start": 300,
+  "reward": {
+    "unit": "reflektor",
+    "letter": "pismo-7",
+    "bolts": 30
+  },
+  "text": ["Ventil je popustil. Če zdržimo do konca izmene, gremo v valjarno na suho.","Tam se sicer kadi. Ampak o tem jutri."],
+  "waves": [
+    {"t":30,"e":["rjavec"]},
+    {"t":48,"e":["plavalec*2"]},
+    {"t":68,"e":["celada","rjavec"]},
+    {"t":88,"e":["vreca","plavalec"]},
+    {"t":108,"e":["potapljac","scit"]},
+    {"t":134,"e":["rjavec*4","plavalec*2","celada*2","vedro"],"big":true},
+    {"t":166,"e":["valjar","vreca"]},
+    {"t":188,"e":["potapljac*2","celada*2"]},
+    {"t":210,"e":["scit*2","skakac","rjavec"]},
+    {"t":238,"e":["rjavec*5","valjar","plavalec*3","vedro","vreca*2"],"big":true},
+    {"t":272,"e":["lestvicar","vrtinec*2","potapljac"]},
+    {"t":296,"e":["vedro","scit*2","plavalec*2"]},
+    {"t":328,"e":["rjavec*5","celada*2","plavalec*3","potapljac","vreca*2","vedro","valjar"],"big":true}
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "3-5",
+  "name": "Splavarji",
+  "world": 3,
+  "special": "trak",
+  "reward": {
+    "bolts": 25
+  },
+  "goal": {
+    "type": "time",
+    "n": 240
+  },
+  "belt": {
+    "every": 4.2,
+    "pool": {
+      "stiskalnica": 6,
+      "splav": 5.5,
+      "ventilator": 2,
+      "blok": 2,
+      "crpalka": 1.5,
+      "termit": 1.2
+    }
+  },
+  "text": ["Danes pride vse po traku, tudi palete. Na vodi najprej paleta, potem stroj. Ne obratno, sem že poskusil."],
+  "waves": [
+    {"t":18,"e":["rjavec"]},
+    {"t":34,"e":["plavalec"]},
+    {"t":50,"e":["rjavec*2"]},
+    {"t":66,"e":["plavalec","rjavec"]},
+    {"t":82,"e":["celada","rjavec"]},
+    {"t":102,"e":["rjavec*4","plavalec*2","celada"],"big":true},
+    {"t":130,"e":["vrtinec*2"]},
+    {"t":148,"e":["plavalec*2","rjavec*2"]},
+    {"t":166,"e":["celada*2","rjavec"]},
+    {"t":190,"e":["rjavec*5","plavalec*3","celada*3"],"big":true}
+  ]
+}

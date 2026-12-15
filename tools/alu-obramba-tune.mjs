@@ -4,13 +4,17 @@
      node tools/alu-obramba-tune.mjs [--daily 200] [--only 2-10] [--seeds 5] [--free]
    ===================================================================== */
 import { readFile } from 'node:fs/promises';
-import { createState, step, progressOf } from '../games/alu-obramba/sim.js';
+import { createState, step, progressOf, survived, nextRound } from '../games/alu-obramba/sim.js';
 import { createAutopilot } from '../games/alu-obramba/autopilot.js';
 import { allowedUnits, validateLevel } from '../games/alu-obramba/level.js';
 import { dailyLevel, freeLevel } from '../games/alu-obramba/daily.js';
+import { SKIP, overtimeLevel, survivalLevel, SURV_WORLDS, MINIS, miniLevel } from '../games/alu-obramba/modes.js';
 import { resultOf } from '../games/alu-obramba/score.js';
 import { ENEMY_IDS } from '../games/alu-obramba/enemies.js';
-import { UNIT_IDS } from '../games/alu-obramba/units.js';
+import { UNIT_IDS, CAMP_IDS } from '../games/alu-obramba/units.js';
+
+import { CRATES, REVERSE, solveCrates, solveReverse, crateEndless, reverseEndless } from '../games/alu-obramba/puzzles.js';
+import { B } from '../games/alu-obramba/balance.js';
 
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const base = new URL('../games/alu-obramba/levels/', import.meta.url);
@@ -38,6 +42,24 @@ for (const L of levels) {
   if (!only || only === L.id) for (let s = 0; s < seeds; s++) console.log(line(L.id, play(L, { seed: s ? L.id + '#' + s : L.id, allowed: allowedUnits(L, unlocked), slots: 6 })));
   for (const u of [].concat(L.reward?.unit || [])) unlocked.push(u);
 }
+const on = n => process.argv.includes('--' + n) || process.argv.includes('--vse') && n !== 'zreb';
+if (on('nadure')) for (const L of levels) { const O = overtimeLevel(L); if (!only || only === L.id) console.log(line(O.id, play(O, { seed: O.id, allowed: allowedUnits(O, CAMP_IDS), slots: 8 })), O.locked ? '[' + O.locked.join(' ') + ']' : ''); }
+if (on('zreb')) for (const L of levels) { let i = 0; for (; i < 40; i++) { SKIP[L.id] = i; const O = overtimeLevel(L); if (resultOf(play(O, { seed: O.id, allowed: allowedUnits(O, CAMP_IDS), slots: 8 }).st).won) break; } if (i) console.log(`'${L.id}': ${i},`); if (!i) delete SKIP[L.id]; }
+if (on('uganke')) {
+  for (const L of CRATES) console.log(L.id, solveCrates(L) ? '✔' : '✘', validateLevel(L).join(';'));
+  for (const L of REVERSE) { const t0 = Date.now(), s = solveReverse(L); console.log(`'${L.id}': ${s ? Math.ceil(s.cost * B.reverse.slack / 25) * 25 : '✘'},`, s ? s.plan.map(q => q.p.join('+')).join(' | ') : '', Date.now() - t0 + ' ms', validateLevel(L).join(';')); }
+  let t0 = Date.now();
+  for (let i = 0; i < 100; i++) crateEndless(1 + i % 20, 's' + i);
+  console.log('zaboji', (Date.now() - t0) / 100, 'ms'); t0 = Date.now();
+  for (let i = 0; i < 100; i++) reverseEndless(1 + i % 20, 's' + i);
+  console.log('obrat', (Date.now() - t0) / 100, 'ms');
+}
+if (on('mini')) for (const m of MINIS) { const L = miniLevel(m.id), err = validateLevel(L); if (err.length) console.log('NAPAKA', err.join('; ')); console.log(line(m.id, play(L, { seed: L.id, allowed: allowedUnits(L, CAMP_IDS), slots: 8 }))); }
+if (on('prezivetje')) for (const w of SURV_WORLDS) for (let s = 0; s < 3; s++) {
+  const L = survivalLevel(w, 0, s), st = createState(L, { seed: L.id + s, allowed: allowedUnits(L, CAMP_IDS), slots: 8 }), ap = createAutopilot();
+  while (!st.over && st.round < 14) { if (st.phase === 'premor') nextRound(st, survivalLevel(w, st.round, s), L.id + s + ':' + st.round); step(st, ap(st)); }
+  console.log(L.id, 'valovi', survived(st), st.over?.reason || '(ustavljeno)', Math.round(st.step / 30) + ' s', st.units.length);
+}
 const nd = +arg('daily', only ? 0 : 200);
 if (nd) {
   let won = 0, stars = 0;
@@ -46,7 +68,7 @@ if (nd) {
     const day = new Date(Date.UTC(2026, 11, 15 + i)).toISOString().slice(0, 10);
     const p = play(dailyLevel(day), { seed: day });
     const r = resultOf(p.st);
-    if (r.won) { won++; stars += r.stars; } else lost.push(day + ' ' + dailyLevel(day).special + (p.st.L.night ? ' (noč)' : '') + ' ' + Math.round(progressOf(p.st) * 100) + ' % ' + p.st.L.given.join(' '));
+    if (r.won) { won++; stars += r.stars; } else lost.push(day + ' ' + dailyLevel(day).special + (p.st.L.night ? ' (noč)' : '') + ' ' + (p.st.L.mod || '') + ' ' + Math.round(progressOf(p.st) * 100) + ' % ' + p.st.L.given.join(' '));
   }
   console.log(`dnevni: ${won}/${nd} (${(won / nd * 100).toFixed(1)} %), povprečno ${(stars / Math.max(1, won)).toFixed(2)} zvezdice, ${((Date.now() - t0) / nd).toFixed(0)} ms na izziv`);
   if (process.argv.includes('--lost')) for (const l of lost) console.log('  ✘ ' + l);

@@ -1,0 +1,27 @@
+{
+  "id": "5-4",
+  "name": "Juha dneva",
+  "world": 5,
+  "start": 225,
+  "pre": [["nosilec",1,1],["nosilec",2,1],["nosilec",3,1],["nosilec",4,1],["nosilec",5,1],["nosilec",1,2],["nosilec",2,2],["nosilec",3,2],["nosilec",4,2],["nosilec",5,2]],
+  "reward": {
+    "unit": "zajemalka"
+  },
+  "goal": {
+    "type": "units",
+    "n": 60
+  },
+  "text": ["Sindikalna malica na strehi. Zajemalka je danes za juho, jutri za rjavce."],
+  "waves": [
+    {"t":32,"e":["rjavec"]},
+    {"t":52,"e":["rjavec*2"]},
+    {"t":72,"e":["celada","balon"]},
+    {"t":94,"e":["scit","rjavec"]},
+    {"t":116,"e":["rjavec*4"]},
+    {"t":142,"e":["rjavec*5","celada*2","vzmetnik"],"big":true},
+    {"t":174,"e":["balon*2","vedro"]},
+    {"t":196,"e":["rjavec*4","celada"]},
+    {"t":218,"e":["scit*2","vzmetnik"]},
+    {"t":246,"e":["rjavec*7","celada*3","balon*2","vedro"],"big":true}
+  ]
+}

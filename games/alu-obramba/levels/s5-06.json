@@ -1,0 +1,23 @@
+{
+  "id": "5-6",
+  "name": "Pretežno oblačno",
+  "world": 5,
+  "start": 225,
+  "pre": [["nosilec",1,1],["nosilec",2,1],["nosilec",3,1],["nosilec",4,1],["nosilec",5,1],["nosilec",1,2],["nosilec",2,2],["nosilec",3,2],["nosilec",4,2],["nosilec",5,2]],
+  "reward": {
+    "bolts": 25
+  },
+  "text": ["Dežnik ščiti tudi sosede. Poberi ga z magnetom ali pa najprej stopi tistega pod njim."],
+  "waves": [
+    {"t":32,"e":["rjavec"]},
+    {"t":52,"e":["rjavec*2"]},
+    {"t":74,"e":["deznik"]},
+    {"t":96,"e":["celada","rjavec"]},
+    {"t":116,"e":["deznik","rjavec*2"]},
+    {"t":142,"e":["rjavec*4","deznik","celada"],"big":true},
+    {"t":176,"e":["scit","vzmetnik"]},
+    {"t":198,"e":["deznik*2","rjavec"]},
+    {"t":222,"e":["vedro","balon"]},
+    {"t":250,"e":["rjavec*5","deznik*2","celada*2","vzmetnik"],"big":true}
+  ]
+}

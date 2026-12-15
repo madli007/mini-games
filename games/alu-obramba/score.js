@@ -14,6 +14,8 @@ export function goalMet(st) {
     case 'ingots': return st.ingots >= g.n;
     case 'time': return st.step / B.hz <= g.n;
     case 'noOnce': return !st.stats.placed.termit && !st.stats.placed.kalup;
+    case 'bounce': return st.stats.bounce >= g.n;
+    case 'repairs': return st.stats.repaired <= g.n;
     default: return false;
   }
 }
@@ -24,6 +26,10 @@ export function scoreOf(st) {
   if (!won) {
     const p = Math.min(S.loseCap, Math.round(progressOf(st) * 300) + st.stats.nKills * S.kill);
     return { total: p, parts: [['Napredek in uničeni rjavci', p]] };
+  }
+  if (st.L.reverse) {
+    const left = Math.round(Math.max(0, st.rja) * 2), parts = [['Prebita linija', S.win], ['Neporabljena rja', left], [`Uničeni stroji (${st.stats.lost})`, Math.min(S.lostCap, st.stats.lost * S.lost)]];
+    return { total: parts.reduce((s, p) => s + p[1], 0), parts };
   }
   const mow = st.mowers.filter(m => m.s === 0).length;
   const par = st.total + 75, sec = st.step / B.hz;
@@ -40,6 +46,10 @@ export function scoreOf(st) {
 /** Zvezdice: zmaga · vsi viličarji · brez izgubljenega stroja ALI cilj nivoja. */
 export function starsOf(st) {
   if (!st.over?.won) return { n: 0, won: false, mowers: false, third: false, goal: false };
+  if (st.L.reverse) {                                     // zvezdice za prihranjeno rjo
+    const f = st.rja / Math.max(1, st.L.reverse.rja), two = f >= B.reverse.star2, three = f >= B.reverse.star3;
+    return { n: 1 + (two ? 1 : 0) + (three ? 1 : 0), won: true, mowers: two, third: three, goal: false };
+  }
   const mowers = st.stats.mowersUsed === 0, goal = goalMet(st), third = st.stats.lost === 0 || goal;
   return { n: 1 + (mowers ? 1 : 0) + (third ? 1 : 0), won: true, mowers, third, goal };
 }

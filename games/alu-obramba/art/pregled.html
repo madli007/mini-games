@@ -3,7 +3,9 @@
 <h1>Alu obramba — slike</h1><div class="g" id="g"></div><div class="h" id="h"></div>
 <script type="module">
 import { SPRITES } from './opisi.js'; import { UNIT_ART } from './enote/img/index.js'; import { HALL_ART } from './hale/img/index.js';
+import { BOSS_ART } from './sef/img/index.js'; import { STORY_ART } from './zgodba/img/index.js';
+const only = new URLSearchParams(location.search).get('od');      // ?od=splav: samo od te slike naprej
 const src = (d, a) => `${d}/img/${a.f}?v=${a.v}`;
-g.innerHTML = SPRITES.map(s => { const a = UNIT_ART[s.id]; return `<figure>${a ? `<img src="${src('enote', a)}"><img class="s" src="${src('enote', a)}">` : '<p>manjka</p>'}<figcaption>${s.id}</figcaption></figure>`; }).join('');
-h.innerHTML = Object.values(HALL_ART).map(a => `<img src="${src('hale', a)}">`).join('');
+g.innerHTML = SPRITES.slice(only ? SPRITES.findIndex(s => s.id === only) : 0).map(s => { const a = UNIT_ART[s.id]; return `<figure>${a ? `<img src="${src('enote', a)}"><img class="s" src="${src('enote', a)}">` : '<p>manjka</p>'}<figcaption>${s.id}</figcaption></figure>`; }).join('');
+h.innerHTML = [['hale', HALL_ART], ['sef', BOSS_ART], ['zgodba', STORY_ART]].map(([d, m]) => Object.values(m).map(a => `<img src="${src(d, a)}">`).join('')).join('');
 </script></html>

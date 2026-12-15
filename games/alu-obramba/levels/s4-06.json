@@ -1,0 +1,22 @@
+{
+  "id": "4-6",
+  "name": "Manikura",
+  "world": 4,
+  "start": 150,
+  "reward": {
+    "unit": "valj"
+  },
+  "text": ["Spet cestarji. Tokrat iz dima, da je bolj zabavno."],
+  "waves": [
+    {"t":36,"e":["rjavec"]},
+    {"t":56,"e":["rjavec*2"]},
+    {"t":78,"e":["celada","skrivac"]},
+    {"t":100,"e":["valjar"]},
+    {"t":124,"e":["vrtinec*2","rjavec"]},
+    {"t":150,"e":["rjavec*4","valjar","celada"],"big":true},
+    {"t":184,"e":["skrivac*2","scit"]},
+    {"t":206,"e":["balon*2","celada"]},
+    {"t":230,"e":["valjar","rjavec*2"]},
+    {"t":258,"e":["rjavec*5","valjar*2","celada*2","skrivac"],"big":true}
+  ]
+}

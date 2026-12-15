@@ -1,0 +1,22 @@
+{
+  "id": "3-6",
+  "name": "Prepih",
+  "world": 3,
+  "start": 225,
+  "reward": {
+    "unit": "odsesovalnik"
+  },
+  "text": ["Piha z vseh strani in z vetrom pridejo gostje. Nekateri po zraku, nekateri s palico."],
+  "waves": [
+    {"t":30,"e":["rjavec"]},
+    {"t":50,"e":["vreca"]},
+    {"t":70,"e":["skakac","rjavec"]},
+    {"t":90,"e":["plavalec","vreca"]},
+    {"t":112,"e":["celada*2"]},
+    {"t":137,"e":["rjavec*4","vreca*3","skakac"],"big":true},
+    {"t":168,"e":["skakac*2","plavalec"]},
+    {"t":190,"e":["vreca*2","celada*2"]},
+    {"t":214,"e":["vedro","plavalec*2"]},
+    {"t":242,"e":["rjavec*5","vreca*4","skakac*2","celada*2"],"big":true}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "5-2",
+  "name": "Kovice po meri",
+  "world": 5,
+  "start": 200,
+  "pre": [["nosilec",1,1],["nosilec",2,1],["nosilec",3,1],["nosilec",4,1],["nosilec",5,1],["nosilec",1,2],["nosilec",2,2],["nosilec",3,2],["nosilec",4,2],["nosilec",5,2]],
+  "reward": {
+    "unit": "kovicar"
+  },
+  "text": ["Žerjav zadene tudi čez ščit. Meri počasi, ampak meri."],
+  "waves": [
+    {"t":32,"e":["rjavec"]},
+    {"t":52,"e":["rjavec*2"]},
+    {"t":74,"e":["scit"]},
+    {"t":94,"e":["celada","rjavec"]},
+    {"t":116,"e":["vrtinec*2"]},
+    {"t":142,"e":["rjavec*4","scit","celada"],"big":true},
+    {"t":174,"e":["vedro","rjavec"]},
+    {"t":196,"e":["scit*2","rjavec"]},
+    {"t":218,"e":["celada*2","vrtinec"]},
+    {"t":246,"e":["rjavec*5","scit*2","celada*2","vedro"],"big":true}
+  ]
+}

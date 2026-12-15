@@ -1,0 +1,27 @@
+{
+  "id": "4-7",
+  "name": "Nočni promet",
+  "world": 4,
+  "start": 200,
+  "reward": {
+    "bolts": 25
+  },
+  "goal": {
+    "type": "kinds",
+    "n": 6
+  },
+  "heaps": [[2,7],[4,7]],
+  "text": ["Brusni trak, nanj pa bodičasti valj. Valjar pride, valjar gre. V kosih."],
+  "waves": [
+    {"t":36,"e":["rjavec"]},
+    {"t":56,"e":["rjavec*2"]},
+    {"t":76,"e":["skrivac","celada"]},
+    {"t":98,"e":["valjar","rjavec"]},
+    {"t":122,"e":["scit*2"]},
+    {"t":148,"e":["rjavec*4","valjar","skrivac","celada"],"big":true},
+    {"t":182,"e":["delovodja"]},
+    {"t":206,"e":["vedro","skrivac*2"]},
+    {"t":230,"e":["valjar*2"]},
+    {"t":260,"e":["rjavec*5","valjar*2","vedro","delovodja","celada"],"big":true}
+  ]
+}

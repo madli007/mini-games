@@ -1,0 +1,22 @@
+{
+  "id": "4-3",
+  "name": "Rojstni dan",
+  "world": 4,
+  "start": 200,
+  "reward": {
+    "bolts": 20
+  },
+  "text": ["Baloni! Kdo ima rojstni dan? Nihče? Potem pa poči te balone.","Hladen zrak in iskra zadeneta tudi v zrak. Profili letijo prenizko."],
+  "waves": [
+    {"t":36,"e":["rjavec"]},
+    {"t":56,"e":["rjavec*2"]},
+    {"t":78,"e":["balon"]},
+    {"t":100,"e":["balon","rjavec"]},
+    {"t":120,"e":["celada","skrivac"]},
+    {"t":146,"e":["rjavec*4","balon*2","celada"],"big":true},
+    {"t":178,"e":["vrtinec*2","balon"]},
+    {"t":200,"e":["balon*2","celada"]},
+    {"t":222,"e":["vedro","rjavec*2"]},
+    {"t":250,"e":["rjavec*5","balon*4","celada*2"],"big":true}
+  ]
+}

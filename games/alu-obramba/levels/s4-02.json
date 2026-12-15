@@ -1,0 +1,26 @@
+{
+  "id": "4-2",
+  "name": "Iskre letijo",
+  "world": 4,
+  "start": 150,
+  "reward": {
+    "unit": "iskrilnik"
+  },
+  "goal": {
+    "type": "units",
+    "n": 40
+  },
+  "text": ["Stara varilnica. Danes brez petelina na strehi: kar se sveti, je naše."],
+  "waves": [
+    {"t":36,"e":["rjavec"]},
+    {"t":56,"e":["rjavec*2"]},
+    {"t":76,"e":["celada"]},
+    {"t":96,"e":["skrivac","rjavec"]},
+    {"t":116,"e":["scit","rjavec"]},
+    {"t":142,"e":["rjavec*4","celada*2","skrivac"],"big":true},
+    {"t":174,"e":["vedro","rjavec"]},
+    {"t":196,"e":["skrivac*2","celada"]},
+    {"t":218,"e":["scit*2","rjavec"]},
+    {"t":246,"e":["rjavec*5","skrivac*2","scit","celada*2"],"big":true}
+  ]
+}

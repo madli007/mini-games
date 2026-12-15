@@ -1,0 +1,21 @@
+{
+  "id": "4-1",
+  "name": "Kdo kadi?",
+  "world": 4,
+  "start": 150,
+  "reward": {
+    "bolts": 20
+  },
+  "text": ["Na desni se kadi, skozi dim vidiš le obrise. Streljaš pa vseeno lahko, profilov dim ne moti.","Skrivača ne zadeneš, dokler ga ne vidiš. Reflektor ga razkrije prej."],
+  "waves": [
+    {"t":36,"e":["rjavec"]},
+    {"t":56,"e":["rjavec"]},
+    {"t":78,"e":["skrivac"]},
+    {"t":100,"e":["rjavec*2"]},
+    {"t":120,"e":["skrivac","celada"]},
+    {"t":146,"e":["rjavec*4","skrivac","celada"],"big":true},
+    {"t":176,"e":["vrtinec*2","rjavec"]},
+    {"t":198,"e":["skrivac*2","rjavec"]},
+    {"t":226,"e":["rjavec*4","skrivac*2","celada*2"],"big":true}
+  ]
+}

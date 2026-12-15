@@ -1,0 +1,22 @@
+{
+  "id": "5-1",
+  "name": "Pod milim nebom",
+  "world": 5,
+  "start": 200,
+  "pre": [["nosilec",1,1],["nosilec",2,1],["nosilec",3,1],["nosilec",4,1],["nosilec",5,1]],
+  "reward": {
+    "bolts": 20
+  },
+  "text": ["Streha je poševna: ravni streli se zarijejo v prvi greben. Tu dela samo, kar meče v loku.","Vsak stroj rabi nosilec. Pet sem jih že privil, ostale privij sam."],
+  "waves": [
+    {"t":32,"e":["rjavec"]},
+    {"t":54,"e":["rjavec"]},
+    {"t":76,"e":["rjavec*2"]},
+    {"t":98,"e":["celada"]},
+    {"t":118,"e":["rjavec*3"]},
+    {"t":144,"e":["rjavec*4","celada*2"],"big":true},
+    {"t":176,"e":["scit","rjavec"]},
+    {"t":198,"e":["celada*2","rjavec"]},
+    {"t":226,"e":["rjavec*5","celada*2","scit"],"big":true}
+  ]
+}

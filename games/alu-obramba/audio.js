@@ -3,14 +3,23 @@
    in glasbena zanka iz WebAudio (bas na takt, kovinski klink na dobo, ob velikem
    valu hitrejša). Glasnosti: glasba in učinki ločeno (nastavitve igre).
    ===================================================================== */
-const FILES = ['zadetek1', 'zadetek2', 'tresk', 'ploscevina', 'oprema', 'griz', 'udarec', 'pok', 'postavi', 'izbira', 'poberi', 'napaka', 'odstrani', 'klik', 'poraz', 'val', 'zmaga', 'nov'];
-// bas in melodija (polton od A1), 16 korakov = 2 takta
-const BASS = [0, -1, 0, -1, 3, -1, 0, -1, 5, -1, 5, -1, 3, -1, -2, -1];
-const LEAD = [12, 0, 15, 0, 0, 19, 0, 17, 0, 15, 0, 12, 0, 0, 10, 0];
+const FILES = ['zadetek1', 'zadetek2', 'tresk', 'ploscevina', 'oprema', 'griz', 'udarec', 'pok', 'postavi', 'izbira', 'poberi', 'napaka', 'odstrani', 'klik', 'poraz', 'val', 'zmaga', 'nov', 'led', 'zaboj', 'kegelj', 'sef', 'voda'];
+/** Motivi hal: bas in melodija (polton od A1, 16 korakov = 2 takta; v basu -1 in v melodiji 0 = premor),
+    up = premiki akorda po taktih, step = dolžina koraka, lead = barva melodije. */
+const SONGS = {
+  1: { bass: [0, -1, 0, -1, 3, -1, 0, -1, 5, -1, 5, -1, 3, -1, -2, -1], lead: [12, 0, 15, 0, 0, 19, 0, 17, 0, 15, 0, 12, 0, 0, 10, 0], up: [0, 0, -4, -2], step: 0.155, wave: 'square' },
+  2: { bass: [0, -1, -1, 0, -1, -1, 3, -1, 2, -1, -1, 2, -1, -1, -2, -1], lead: [12, 0, 0, 15, 0, 0, 14, 0, 0, 12, 0, 0, 7, 0, 10, 0], up: [0, -4, 0, -5], step: 0.168, wave: 'triangle' },
+  3: { bass: [0, -1, 7, -1, 12, -1, 7, -1, 5, -1, 12, -1, 9, -1, 5, -1], lead: [24, 0, 19, 21, 0, 19, 0, 16, 0, 19, 0, 24, 0, 21, 0, 0], up: [0, 5, 0, -2], step: 0.16, wave: 'sine' },
+  4: { bass: [0, -1, -1, -1, 1, -1, 0, -1, -1, -1, 6, -1, 5, -1, 1, -1], lead: [12, 0, 13, 0, 0, 0, 18, 0, 17, 0, 0, 13, 0, 12, 0, 0], up: [0, 0, 1, -2], step: 0.18, wave: 'triangle' },
+  5: { bass: [0, -1, 0, 7, -1, 7, 0, -1, 3, -1, 3, 10, -1, 10, 5, -1], lead: [19, 0, 17, 15, 0, 12, 0, 15, 0, 17, 0, 22, 0, 19, 0, 17], up: [0, 3, -4, -2], step: 0.148, wave: 'square' },
+  sef: { bass: [0, 0, -1, 0, 1, -1, 0, 0, -1, 0, 6, -1, 5, -1, 1, -1], lead: [12, 0, 0, 13, 0, 18, 0, 17, 12, 0, 0, 13, 0, 6, 0, 0], up: [0, 0, 3, 1], step: 0.128, wave: 'sawtooth' },
+};
 
 export class Audio {
   /** @param {{music:number, sfx:number, mute:boolean}} set */
-  constructor(set) { this.set = set; this.ctx = null; this.buf = {}; this.last = {}; this.fast = false; this.playing = false; }
+  constructor(set) { this.set = set; this.ctx = null; this.buf = {}; this.last = {}; this.fast = false; this.playing = false; this.song = SONGS[1]; }
+  /** Motiv hale (1–5) ali 'sef'. */
+  hall(id) { this.song = SONGS[id] || SONGS[1]; }
 
   /** Ustvari kontekst ob prvi interakciji. */
   unlock() {
@@ -86,16 +95,16 @@ export class Audio {
     if (c.state !== 'running') return;
     if (this.next < c.currentTime - 0.3) this.next = c.currentTime + 0.05;
     while (this.next < c.currentTime + 0.18) {
-      const k = this.i % 16, bar = Math.floor(this.i / 16), t = this.next, hz = n => 55 * Math.pow(2, n / 12), out = this.mus;
-      const up = [0, 0, -4, -2][bar % 4];
+      const k = this.i % 16, bar = Math.floor(this.i / 16), t = this.next, hz = n => 55 * Math.pow(2, n / 12), out = this.mus, { bass: BASS, lead: LEAD, up: U, wave } = this.song;
+      const up = U[bar % 4];
       if (this.set.music > 0 && !this.set.mute) {
-        if (BASS[k] > -1 || k === 14) this._tone(hz(BASS[k] + up), 0.2, { type: 'triangle', vol: 0.5, at: t, out });
+        if (BASS[k] !== -1) this._tone(hz(BASS[k] + up), 0.2, { type: 'triangle', vol: 0.5, at: t, out });
         if (k % 4 === 0) this._noise(0.06, { vol: 0.35, freq: 130, q: 0.8, at: t, out });                         // boben stroja
         if (k % 4 === 2) { this._tone(2093, 0.07, { type: 'square', vol: 0.045, slide: 0.98, at: t, out }); this._tone(3136, 0.11, { vol: 0.05, at: t, out }); }   // klink
         if (this.fast && k % 2 === 1) this._noise(0.03, { vol: 0.12, freq: 6000, q: 2, at: t, out });
-        if (LEAD[k] && bar % 4 > 1) this._tone(hz(LEAD[k] + 12 + up), 0.16, { type: 'square', vol: 0.06, at: t, out });
+        if (LEAD[k] && bar % 4 > 1) this._tone(hz(LEAD[k] + 12 + up), 0.16, { type: wave, vol: wave === 'square' ? 0.06 : wave === 'sawtooth' ? 0.05 : 0.13, at: t, out });
       }
-      this.next += this.fast ? 0.115 : 0.155;
+      this.next += this.song.step * (this.fast ? 0.76 : 1);
       this.i++;
     }
   }
@@ -136,6 +145,27 @@ export class Audio {
       case 'kopac': if (this._ok('kopac', 200)) this._noise(0.5, { vol: 0.25, freq: 200 }); break;
       case 'velikval': this.play('val', { vol: 0.7, alt: () => [220, 220, 330].forEach((f, i) => this._tone(f, 0.2, { type: 'sawtooth', vol: 0.12, at: now() + i * 0.22 })) }); this.fast = true; break;
       case 'val': this.fast = !!e.big; break;
+      case 'iskra': if (this._ok('iskra', 80)) { this._noise(0.16, { vol: 0.16, freq: 5200, q: 2 }); this._tone(900, 0.12, { type: 'sawtooth', vol: 0.05, slide: 0.3 }); } break;
+      case 'zmrzal': this.play('led', { vol: 0.8, rate: 0.8, alt: () => this._tone(2400, 0.5, { vol: 0.12, slide: 0.5 }) }); this._noise(0.9, { vol: 0.2, freq: 5200, q: 0.7 }); break;
+      case 'posesan': this._noise(1.2, { vol: 0.35, freq: 700, q: 0.8 }); this._tone(90, 1.1, { type: 'sawtooth', vol: 0.12, slide: 3.4 }); break;
+      case 'srk': this.play('voda', { vol: 0.9, rate: 0.7 }); this._tone(420, 0.5, { vol: 0.2, slide: 0.2 }); break;
+      case 'plusk': case 'potop': this.play('voda', { vol: 0.2, gap: 260, rate: 1.2, alt: () => this._noise(0.12, { vol: 0.07, freq: 1500 }) }); break;
+      case 'pristal': this.play(e.k === 'talina' ? 'udarec' : 'ploscevina', { vol: e.hit ? 0.35 : 0.18, gap: 70, rate: e.k === 'kovica' ? 1.9 : 1.2, alt: () => this._noise(0.1, { vol: 0.2, freq: 800 }) }); break;
+      case 'odbit': this.play('zadetek1', { vol: 0.35, gap: 70, rate: 1.5 }); break;
+      case 'balon': if (this._ok('balon', 80)) { this._noise(0.07, { vol: 0.4, freq: 2600, q: 0.6 }); this._tone(700, 0.35, { vol: 0.08, slide: 0.3 }); } break;
+      case 'pisk': if (this._ok('pisk', 200)) { this._tone(2300, 0.16, { type: 'square', vol: 0.06 }); this._tone(2300, 0.4, { type: 'square', vol: 0.06, at: now() + 0.2 }); } break;
+      case 'kegelj': this.play('kegelj', { vol: 0.8, gap: 40, rate: 1 + Math.min(6, e.n) * 0.08, alt: () => this._noise(0.1, { vol: 0.35, freq: 900, q: 2 }) }); break;
+      case 'kolut': if (this._ok('kolut', 100)) this._noise(0.6, { vol: 0.12, freq: 160, q: 0.8 }); break;
+      case 'strela': this._noise(0.8, { vol: 0.45, freq: 260, q: 0.4 }); this._noise(0.1, { vol: 0.4, freq: 4200, q: 0.6 }); break;
+      case 'sodpok': this.play('pok', { vol: 0.7, rate: 1.2 }); this._noise(0.35, { vol: 0.35, freq: 220, q: 0.6 }); break;
+      case 'razzrt': case 'pogasen': this._noise(0.5, { vol: 0.2, freq: 3600, q: 0.9 }); break;
+      case 'napad': if (e.a !== 'poslji') this._tone(150, 0.5, { type: 'sawtooth', vol: 0.12, slide: 1.8 }); break;
+      case 'preobremenjen': this.play('sef', { vol: 0.8, alt: () => this._tone(110, 0.9, { type: 'sawtooth', vol: 0.2, slide: 0.5 }) }); break;
+      case 'zaboj': this.play('zaboj', { vol: 0.8, alt: () => this._noise(0.15, { vol: 0.35, freq: 600 }) }); break;
+      case 'poslan': this.play('izbira', { vol: 0.4, rate: 0.7, alt: () => this._tone(200, 0.1, { vol: 0.1 }) }); break;
+      case 'prebito': case 'popravljen': case 'premor': this.unlockUnit(); break;
+      case 'ukraden': if (this._ok('ukraden', 120)) this._tone(420, 0.18, { type: 'triangle', vol: 0.1, slide: 0.5 }); break;
+      case 'razkrit': if (this._ok('razkrit', 150)) this._tone(980, 0.16, { type: 'triangle', vol: 0.1, slide: 1.4 }); break;
       case 'napaka': this.error(); break;
       case 'zmaga': this.play('zmaga', { vol: 0.8, alt: () => [523, 659, 784, 1047].forEach((f, i) => this._tone(f, 0.25, { type: 'triangle', vol: 0.16, at: now() + i * 0.13 })) }); break;
       case 'poraz': this.play('poraz', { vol: 0.8, alt: () => [392, 330, 262].forEach((f, i) => this._tone(f, 0.25, { type: 'triangle', vol: 0.14, at: now() + i * 0.2 })) }); break;

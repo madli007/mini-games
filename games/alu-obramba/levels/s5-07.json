@@ -1,0 +1,26 @@
+{
+  "id": "5-7",
+  "name": "Žlebarji",
+  "world": 5,
+  "start": 225,
+  "pre": [["nosilec",1,1],["nosilec",2,1],["nosilec",3,1],["nosilec",4,1],["nosilec",5,1],["nosilec",1,2],["nosilec",2,2],["nosilec",3,2],["nosilec",4,2],["nosilec",5,2]],
+  "reward": {
+    "bolts": 25
+  },
+  "goal": {
+    "type": "noOnce"
+  },
+  "text": ["Plezalci pridejo po žlebu sredi strehe. Ko zaropota, glej med stroje, ne na rob."],
+  "waves": [
+    {"t":32,"e":["rjavec"]},
+    {"t":52,"e":["rjavec*2"]},
+    {"t":74,"e":["plezalec"]},
+    {"t":96,"e":["celada","rjavec"]},
+    {"t":118,"e":["plezalec*2"]},
+    {"t":144,"e":["rjavec*4","plezalec*2","celada"],"big":true},
+    {"t":176,"e":["vzmetnik","scit"]},
+    {"t":198,"e":["plezalec*2","balon"]},
+    {"t":222,"e":["vedro","deznik"]},
+    {"t":250,"e":["rjavec*5","plezalec*4","celada*2","vedro"],"big":true}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "3-3",
+  "name": "Smeti v zraku",
+  "world": 3,
+  "start": 200,
+  "reward": {
+    "unit": "trojna"
+  },
+  "text": ["Nekdo je pustil odprt zabojnik. Vreče letijo čez vse stroje, ustavi jih samo hladen zrak.","Ventilator v vsako vrsto, pa bo mir. Vsaj nad glavo."],
+  "waves": [
+    {"t":30,"e":["rjavec"]},
+    {"t":50,"e":["rjavec*2"]},
+    {"t":72,"e":["vreca"]},
+    {"t":94,"e":["plavalec","rjavec"]},
+    {"t":114,"e":["vreca","celada"]},
+    {"t":138,"e":["rjavec*4","vreca*2","plavalec"],"big":true},
+    {"t":168,"e":["celada*2","rjavec"]},
+    {"t":190,"e":["vreca*2","rjavec*2"]},
+    {"t":212,"e":["plavalec*2","celada"]},
+    {"t":240,"e":["rjavec*4","vreca*3","celada*2","plavalec*2"],"big":true}
+  ]
+}

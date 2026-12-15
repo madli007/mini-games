@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Alu obramba — svetovi 3–5, šef, nadgradnje strojev, Preživetje, mini-igre in uganke (2. del)
 
-> **Stanje:** ⬜ čaka — 2/4, predpogoj 81 ✅
+> **Stanje:** ✅ narejeno (`@@`, 16. 12. 2026) — 2/4 (sledita 83 co-op in versus, 84 urejevalnik in trgovina); meritve in »Ni bilo preverjeno« v `PROGRESS.md`
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/82-alu-obramba-svetovi.md in ga v celoti izvedi.«**

@@ -1,0 +1,27 @@
+{
+  "id": "5-9",
+  "name": "Nevihta",
+  "world": 5,
+  "start": 275,
+  "pre": [["nosilec",1,1],["nosilec",2,1],["nosilec",3,1],["nosilec",4,1],["nosilec",5,1],["nosilec",1,2],["nosilec",2,2],["nosilec",3,2],["nosilec",4,2],["nosilec",5,2],["nosilec",1,3],["nosilec",2,3],["nosilec",3,3],["nosilec",4,3],["nosilec",5,3]],
+  "storm": 24,
+  "reward": {
+    "letter": "pismo-10",
+    "bolts": 30
+  },
+  "text": ["Strele iščejo najvišji stroj. Strelovod jih ujame na vseh poljih okoli sebe.","Jutri pride on. Oksid. Moj nekdanji vajenec. Prinesel bo vse, kar sem kdaj vrgel stran."],
+  "waves": [
+    {"t":32,"e":["rjavec"]},
+    {"t":52,"e":["rjavec*2"]},
+    {"t":72,"e":["celada","balon"]},
+    {"t":94,"e":["deznik","rjavec"]},
+    {"t":116,"e":["plezalec","scit"]},
+    {"t":142,"e":["rjavec*4","vedro","vzmetnik"],"big":true},
+    {"t":174,"e":["plezalec*2","celada"]},
+    {"t":196,"e":["deznik","vedro"]},
+    {"t":218,"e":["vzmetnik*2","balon"]},
+    {"t":246,"e":["rjavec*5","celada*2","scit*2","plezalec"],"big":true},
+    {"t":280,"e":["delovodja","deznik"]},
+    {"t":308,"e":["velikan:3","rjavec*5","celada*2","vedro","plezalec*2"],"big":true}
+  ]
+}

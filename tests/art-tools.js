@@ -15,6 +15,8 @@ import { NODES, REGIONS } from '../games/arkana/campaign/data.js';
 import kzSimboli from '../games/kazino/art/simboli/art.config.js';
 import aluEnote from '../games/alu-obramba/art/enote/art.config.js';
 import aluHale from '../games/alu-obramba/art/hale/art.config.js';
+import aluSef from '../games/alu-obramba/art/sef/art.config.js';
+import aluZgodba from '../games/alu-obramba/art/zgodba/art.config.js';
 import kzVisoki from '../games/kazino/art/visoki/art.config.js';
 import kzOzadja from '../games/kazino/art/ozadja/art.config.js';
 import { CONFIG as ZLATOROG } from '../games/kazino/machines/zlatorog.js';
@@ -22,7 +24,7 @@ import { CONFIG as ZLATOROG } from '../games/kazino/machines/zlatorog.js';
 /** Konfiguracije iger z AI grafiko (nova igra: dodaj sem). */
 const CONFIGS = { arkana: arkanaArt, hub: hubArt, 'arkana/portreti': portretiArt, 'arkana/pokrajine': pokrajineArt,
   'kazino/simboli': kzSimboli, 'kazino/visoki': kzVisoki, 'kazino/ozadja': kzOzadja,
-  'alu-obramba/enote': aluEnote, 'alu-obramba/hale': aluHale };
+  'alu-obramba/enote': aluEnote, 'alu-obramba/hale': aluHale, 'alu-obramba/sef': aluSef, 'alu-obramba/zgodba': aluZgodba };
 
 const items = [
   { id: 'a', name: 'A', group: 'G1', prompt: 'pa' },

@@ -7,6 +7,7 @@
      big   velik val: opozorilo in vodja vala na čelu
    ===================================================================== */
 import { B } from './balance.js';
+import { ENEMIES } from './enemies.js';
 import { make } from './rng.js';
 
 const ITEM = /^([a-z]+)(?:\*(\d{1,2}))?(?::([1-5]))?$/;
@@ -25,9 +26,18 @@ export function expandWaves(level, seed) {
   let bag = [];
   // vrstice delimo iz premešane vreče, da rjavci ne pridejo večkrat zapored po isti vrsti
   const row = () => { if (!bag.length) bag = rnd.shuffle(rows); return bag.pop(); };
+  const water = level.water || [];
+  /** Vrsta za rjavca: plavalci le v kanal, valjar in kopač le na suho. */
+  const rowFor = k => {
+    const d = ENEMIES[k], fits = r => (d.water ? water.includes(r) : d.land ? !water.includes(r) : true);
+    const ok = rows.filter(fits);
+    if (ok.length === rows.length || !ok.length) return row();
+    const i = bag.findIndex(fits);
+    return i >= 0 ? bag.splice(i, 1)[0] : rnd.pick(ok);
+  };
   return level.waves.map(w => {
     const list = [];
-    const add = (k, r) => list.push({ k, r: r >= 0 && rows.includes(r) ? r : row() });
+    const add = (k, r) => list.push({ k, r: r >= 0 && rows.includes(r) ? r : rowFor(k) });
     if (w.big) add('vodja', -1);
     for (const s of w.e || []) { const it = parseItem(s); for (let i = 0; i < it.n; i++) add(it.k, it.r); }
     if (w.pool && w.pts) {

@@ -7,14 +7,27 @@
 import { B } from './balance.js';
 import { UNITS, isAttacker } from './units.js';
 import { ENEMIES } from './enemies.js';
-import { canPlaceAt, cardBlocked } from './sim.js';
-import { enemiesIn } from './level.js';
+import { canPlaceAt, cardBlocked, needsBase, baseAt, flying } from './sim.js';
+import { enemiesIn, TERRAINS } from './level.js';
 
 /** Izbira strojev pred nivojem (tudi gumb »Predlagaj«). */
 export function chooseLoadout(level, allowed, slots) {
-  const en = new Set(enemiesIn(level)), night = level.night ?? level.world === 2;
-  const want = ['celica', 'stiskalnica'];
+  const T = TERRAINS[level.world] || {}, en = new Set(enemiesIn(level)), night = level.night ?? !!T.night;
+  const roof = level.roof ?? !!T.roof, water = (level.water || T.water || []).length > 0;
+  const lock = (level.locked || []).filter(u => allowed.includes(u));
+  if (roof || water) {
+    const w = [...lock, 'celica', roof ? 'nosilec' : 'splav', roof ? 'zerjav' : 'stiskalnica'];
+    const fly = en.has('vreca') || en.has('balon');
+    if (fly) w.push(roof ? 'kovicar' : 'ventilator');
+    w.push(en.has('skakac') || en.has('vzmetnik') ? 'paleta' : 'blok');
+    if (roof) { w.push('zajemalka', 'termit'); if (level.storm || level.boss) w.push('strelovod'); if (level.boss) w.push('stolp'); if (en.has('deznik')) w.push('magnet'); w.push('kovicar'); }
+    else { if (en.has('valjar') || en.has('velikan')) w.push('termit'); if (en.has('scit')) w.push('robot'); w.push('trojna', 'dvojna', 'termit', 'crpalka', 'ventilator', 'odsesovalnik'); }
+    w.push('blok', 'paleta', 'termit', 'stolp', 'ojacan', 'velika');
+    return [...new Set(w)].filter(u => allowed.includes(u)).slice(0, slots);
+  }
+  const want = [...lock, 'celica', 'stiskalnica'];
   const add = (...u) => want.push(...u);
+  if (en.has('vreca') || en.has('balon')) add(...(night && allowed.includes('mala') ? ['mala'] : []), allowed.includes('iskrilnik') ? 'iskrilnik' : 'ventilator');
   if (en.has('kopac')) add('skarje');
   add(en.has('skakac') && allowed.includes('paleta') ? 'paleta' : 'blok');
   if (en.has('velikan')) add('dvojna', 'termit');
@@ -25,19 +38,28 @@ export function chooseLoadout(level, allowed, slots) {
   return [...new Set(want)].filter(u => allowed.includes(u)).slice(0, slots);
 }
 
-const DPS = { stiskalnica: 14.3, dvojna: 28.6, ventilator: 20, robot: 16, mala: 8 };
+const DPS = { stiskalnica: 14.3, dvojna: 28.6, ventilator: 20, robot: 16, mala: 8, trojna: 15, iskrilnik: 28, zerjav: 16, zajemalka: 32, kovicar: 14, stirikratna: 57, krozni: 22, ekstruder: 32 };
+/** Vrstni redi strelcev: prvi za prazno vrsto, potem za moč. Česar ni na karticah, se preskoči. */
+const CHEAP = ['mala', 'stiskalnica', 'zerjav', 'robot', 'kovicar', 'ventilator', 'iskrilnik', 'dvojna', 'trojna', 'zajemalka'];
+const baseId = st => (st.L.roof ? 'nosilec' : 'splav');
+/** Polje je dobro, če stroj nanj sme ali če nanj sme podloga zanj. */
+const ok = (st, r, c, u = 'celica') => canPlaceAt(st, r, c, u) || (needsBase(st, r, c, u) && !baseAt(st, r, c) && canPlaceAt(st, r, c, baseId(st)));
 
 export function createAutopilot() {
   let last = -99;
   return st => {
     if (st.over) return [];
+    if (st.phase === 'premor') return [];
+    if (st.phase === 'priprava') return prepare(st);
     if (st.phase === 'izbira') return [{ t: 'izberi', u: chooseLoadout(st.L, st.allowed || Object.keys(UNITS), st.slots) }];
     const out = [];
-    const ids = st.drops.filter(d => d.age > 12).map(d => d.id);
+    const ids = st.drops.filter(d => d.age > 12 || (st.L.hunt && d.fall < 40)).map(d => d.id);
     if (ids.length) out.push({ t: 'poberi', ids });
     if (st.step - last < 10) return out;
     last = st.step;
-    const mv = st.L.belt ? beltMove(st) : cardMove(st);
+    const fix = st.L.repairs && st.repairs > 0 ? st.units.filter(u => u.hp < UNITS[u.u].hp * (st.enemies.length ? 0.45 : 0.3)).sort((a, b) => UNITS[b.u].cost - UNITS[a.u].cost)[0] : null;
+    if (fix) return [...out, { t: 'popravi', r: fix.r, c: fix.c }];
+    const mv = st.L.bowl ? bowlMove(st) : st.L.belt ? beltMove(st) : cardMove(st);
     if (mv) out.push(mv);
     return out;
   };
@@ -47,7 +69,7 @@ export function createAutopilot() {
 
 function survey(st) {
   return st.L.rows.map(r => {
-    const es = st.enemies.filter(e => e.r === r && e.hp > 0);
+    const es = st.enemies.filter(e => e.r === r && e.hp > 0 && e.k !== 'kolos');
     const us = st.units.filter(u => u.r === r);
     const front = es.filter(e => e.dir < 0 && e.s !== 'koplje');
     return {
@@ -62,7 +84,7 @@ function survey(st) {
 
 /** Prvo prosto polje v vrsti iz seznama stolpcev (rjavec ne sme stati na njem). */
 function free(st, row, cols) {
-  for (const c of cols) if (c >= 0 && canPlaceAt(st, row.r, c) && !row.es.some(e => e.s !== 'koplje' && e.x > c - 0.4 && e.x < c + 1.3)) return c;
+  for (const c of cols) if (c >= 0 && ok(st, row.r, c) && !row.es.some(e => e.s !== 'koplje' && e.x > c - 0.4 && e.x < c + 1.3)) return c;
   return -1;
 }
 
@@ -78,7 +100,7 @@ function emergency(st, rows, has, put) {
   if (has('termit')) {                                      // 3×3 z največ škode
     let best = null, bv = 0;
     for (const row of rows) for (let c = 0; c < B.cols; c++) {
-      if (!canPlaceAt(st, row.r, c)) continue;
+      if (!ok(st, row.r, c)) continue;
       let v = 0, near = false;
       for (const e of st.enemies) if (Math.abs(e.r - row.r) <= 1 && e.s !== 'koplje' && e.x >= c - 0.8 && e.x <= c + 1.9) {
         v += Math.min(1800, e.hp + e.armor) * (e.k === 'velikan' ? 1.5 : 1);
@@ -89,18 +111,23 @@ function emergency(st, rows, has, put) {
     }
     if (best && bv >= 1300) return put('termit', ...best);
   }
+  const air = st.enemies.filter(e => flying(e) && e.hp > 0);
+  if (has('odsesovalnik') && (air.some(e => e.x < 2) || air.length > 3)) for (const row of rows) { const c = free(st, row, [1, 2, 0, 3, 4, 5]); if (c >= 0) return put('odsesovalnik', row.r, c); }
+  const crowd = st.enemies.filter(e => e.x < 4 && e.dir < 0 && e.k !== 'kolos').length;
+  if (has('stolp') && (st.balls.length || crowd > 4)) for (const row of rows) { const c = free(st, row, [1, 0, 2, 3, 4, 5]); if (c >= 0) return put('stolp', row.r, c); }
+  if (has('crpalka')) for (const row of rows) if (row.near < 5.5) { const c = Math.floor(row.near - 1); if (c >= 0 && canPlaceAt(st, row.r, c, 'crpalka') && row.hp > 200) return put('crpalka', row.r, c); }
   for (const row of [...rows].sort((a, b) => a.near - b.near)) {
     const digger = row.back.find(e => e.dir > 0 || e.x < 4);
     if (digger) {
       if (digger.dir > 0 && digger.x > 1.2) {                 // že hodi desno: strelec za njegov hrbet
         const bc = [0, 1, 2, 3, 4, 5].filter(c => c < digger.x - 0.9);
-        if (!row.us.some(u => isAttacker(u.u) && u.c < digger.x - 0.3)) for (const u of ['mala', 'stiskalnica', 'ventilator', 'dvojna', 'robot']) if (has(u)) { const c = bc.reverse().find(q => canPlaceAt(st, row.r, q)); if (c != null) return put(u, row.r, c); }
+        if (!row.us.some(u => isAttacker(u.u) && u.c < digger.x - 0.3)) for (const u of ['mala', 'stiskalnica', 'ventilator', 'dvojna', 'robot']) if (has(u)) { const c = bc.reverse().find(q => ok(st, row.r, q)); if (c != null) return put(u, row.r, c); }
       }
       const c0 = digger.s === 'koplje' ? 0 : Math.floor(digger.x);
       const ready = row.us.some(q => (q.u === 'skarje' && q.c <= c0 + 2 && q.c >= c0 - 1 && q.t < 60) || (q.u === 'kalup' && q.arm && q.c >= c0));
       if (!ready) for (const u of ['skarje', 'kalup', 'trak', 'robot']) {
         if (!has(u) || row.us.some(q => q.u === u && q.c <= c0 + 2 && u !== 'skarje')) continue;
-        for (const c of [c0 + 1, c0, c0 + 2]) if (canPlaceAt(st, row.r, c)) return put(u, row.r, c);
+        for (const c of [c0 + 1, c0, c0 + 2]) if (canPlaceAt(st, row.r, c, u)) return put(u, row.r, c);
       }
     }
     if (row.near > 4.6 || !row.front.length) continue;
@@ -121,27 +148,43 @@ const shooterCols = row => [2, 3, 4, 1, 5, 0].filter(c => c < row.near - 1.2);
 function cardMove(st) {
   const rows = survey(st), o = options(st);
   const has = u => o[u] && !o[u].why;
-  const put = (u, r, c) => ({ t: 'postavi', u, r, c });
+  // polje brez podloge: najprej podloga (stroj pride na naslednji potezi)
+  const put = (u, r, c) => (needsBase(st, r, c, u) && !baseAt(st, r, c) ? (has(baseId(st)) ? { t: 'postavi', u: baseId(st), r, c } : null) : { t: 'postavi', u, r, c });
   const em = emergency(st, rows, has, put);
   if (em) return em;
+  if (st.L.costs?.termit && st.ingots < 400) return null;               // Velikanska pošiljka: ingoti so za termit
+  const up = upgrade(st, rows, has, put);
+  if (up) return up;
 
   const future = st.waves.slice(st.wi, st.wi + 4);
   const expect = rows.map(row => future.reduce((s, w) => s + w.list.reduce((q, e) => (e.r === row.r ? q + ENEMIES[e.k].hp + (ENEMIES[e.k].armor || 0) : q), 0), 0));
   const count = u => st.units.reduce((n, q) => n + (q.u === u ? 1 : 0), 0);
   const nDef = st.units.filter(u => isAttacker(u.u)).length;
 
+  // 0) leteči: v vrsti mora biti stroj, ki zadene v zrak
+  const eco = count('celica') + count('kondenzator') >= 5 || !o.celica;
+  const airX = row => row.front.reduce((m, e) => (flying(e) ? Math.min(m, e.x) : m), 99);
+  for (const row of [...rows].sort((a, b) => airX(a) - airX(b))) {
+    const inAir = row.front.filter(flying);
+    if (!eco && !inAir.length) continue;
+    if ((!inAir.length && !future.some(w => w.list.some(e => e.r === row.r && ENEMIES[e.k].fly))) || row.us.some(u => UNITS[u.u].up)) continue;
+    for (const u of ['ventilator', 'kovicar', 'iskrilnik']) if (has(u)) { const c = free(st, row, shooterCols(row)); if (c >= 0) return put(u, row.r, c); }
+    if ((inAir.some(e => e.x < 7) || nDef >= rows.length) && ['ventilator', 'kovicar', 'iskrilnik'].some(u => o[u]?.why === 'ingoti')) return null;
+  }
+  // šef: strelovod k strelcem
+  if (has('strelovod') && (st.L.boss ? st.step > 1200 : nDef >= rows.length + 2)) for (const r of [1, 3]) for (const c of [2, 3]) if (!st.units.some(u => u.u === 'strelovod' && u.r === r) && ok(st, r, c)) return put('strelovod', r, c);
   // 1) vrsta z rjavcem brez obrambe
   const open = rows.filter(row => row.front.length && !row.us.some(u => isAttacker(u.u))).sort((a, b) => a.near - b.near)[0];
   if (open) {
-    for (const u of ['mala', 'stiskalnica', 'robot', 'ventilator', 'dvojna']) {
+    for (const u of CHEAP) {
       if (!has(u)) continue;
       const c = free(st, open, u === 'mala' || u === 'robot' ? [3, 2, 4, 1, 0].filter(x => x < open.near - 1) : shooterCols(open));
       if (c >= 0) return put(u, open.r, c);
     }
     // zadaj ni prostora: umakni zadnjo celico, da pride strelec na njeno mesto
     const cell = open.us.find(u => u.u === 'celica' && u.c === 1) || open.us.find(u => u.u === 'celica');
-    if (cell && !cell.pre && ['stiskalnica', 'dvojna', 'ventilator'].some(has) && !shooterCols(open).some(c => canPlaceAt(st, open.r, c))) return { t: 'odstrani', r: open.r, c: cell.c };
-    if (open.near < 7.5 && shooterCols(open).some(c => canPlaceAt(st, open.r, c)) && [o.stiskalnica, o.robot].some(x => x?.why)) return null;   // varčuj za strelca
+    if (cell && !cell.pre && ['stiskalnica', 'dvojna', 'ventilator'].some(has) && !shooterCols(open).some(c => ok(st, open.r, c))) return { t: 'odstrani', r: open.r, c: cell.c };
+    if (open.near < 7.5 && shooterCols(open).some(c => ok(st, open.r, c)) && [o.stiskalnica, o.robot, o.zerjav].some(x => x?.why)) return null;   // varčuj za strelca
   }
   // 1b) vrsta, ki jo rjavci prebijejo: koliko življenj ostane, ko pridejo do strelcev
   const deficit = row => {
@@ -153,7 +196,7 @@ function cardMove(st) {
   const weak = rows.map(row => ({ row, d: deficit(row) })).filter(q => q.d > 0 && q.row.near < 9.2).sort((a, b) => b.d - a.d);
   for (const { row } of weak) {
     const shield = row.front.some(e => e.gear === 'scit' || e.gear === 'lestev');
-    const u = (shield ? ['robot', 'dvojna', 'ventilator', 'stiskalnica'] : ['dvojna', 'ventilator', 'stiskalnica', 'robot']).find(has);
+    const u = (shield ? ['robot', 'iskrilnik', 'dvojna', 'ventilator', 'stiskalnica', 'zajemalka', 'zerjav', 'kovicar'] : ['dvojna', 'iskrilnik', 'ventilator', 'stiskalnica', 'robot', 'zajemalka', 'zerjav', 'kovicar']).find(has);
     if (u) { const c = free(st, row, u === 'robot' ? [4, 3, 5, 2] : shooterCols(row)); if (c >= 0) return put(u, row.r, c); }
     const w = row.front.some(e => e.k === 'skakac' && !e.jumped) ? (has('paleta') ? 'paleta' : null) : has('paleta') ? 'paleta' : has('blok') ? 'blok' : null;
     if (w && row.near < 7.5 && !row.us.some(q => UNITS[q.u].wall && q.c < row.near)) { const c = free(st, row, [5, 4, 6, 3].filter(x => x < row.near - 1)); if (c >= 0) return put(w, row.r, c); }
@@ -166,11 +209,12 @@ function cardMove(st) {
     for (const u of ['skarje', 'kalup', 'trak']) if (has(u)) { const c = free(st, row, [1, 0, 2]); if (c >= 0) return put(u, row.r, c); }
     if (o.skarje?.why === 'ingoti' && !weak.length) return null;
   }
-  // 2) gospodarstvo
+  // 2) gospodarstvo (na vodi je stroj dražji za podlago, zato najprej suho)
+  const wet = row => (st.L.water.includes(row.r) ? 1 : 0);
   if (has('kondenzator') && count('kondenzator') < 5) for (const row of rows) { const c = free(st, row, [0, 1]); if (c >= 0) return put('kondenzator', row.r, c); }
   const goal = Math.min(rows.length * 2, st.step < 900 ? 4 : st.step < 2400 ? 7 : 9);
   if (o.celica && count('celica') < goal && count('celica') < 2 + nDef * 2) {
-    if (has('celica')) for (const col of [0, 1]) for (const row of [...rows].sort((a, b) => a.hp - b.hp)) if (row.near > 4.5 && canPlaceAt(st, row.r, col)) return put('celica', row.r, col);
+    if (has('celica')) for (const col of [0, 1]) for (const row of [...rows].sort((a, b) => wet(a) - wet(b) || a.hp - b.hp)) if (row.near > 4.5 && ok(st, row.r, col)) return put('celica', row.r, col);
     if (o.celica.why === 'ingoti' && !rows.some(r => r.front.length && r.dps < 10)) return null;
   }
   if (has('mala')) for (const row of rows) if (row.us.filter(u => u.u === 'mala').length < 2) { const c = free(st, row, [4, 3].filter(x => x < row.near - 1)); if (c >= 0) return put('mala', row.r, c); }
@@ -187,8 +231,9 @@ function cardMove(st) {
   for (const { row } of order) {
     if (row.dps > 75) continue;
     const slowed = row.us.some(u => u.u === 'ventilator');
-    const pref = row.dps < 10 ? ['stiskalnica', 'robot', 'ventilator', 'dvojna'] : slowed ? ['dvojna', 'stiskalnica', 'robot'] : ['ventilator', 'dvojna', 'stiskalnica', 'robot'];
+    const pref = row.dps < 10 ? ['stiskalnica', 'zerjav', 'robot', 'ventilator', 'iskrilnik', 'dvojna', 'trojna'] : slowed ? ['dvojna', 'iskrilnik', 'trojna', 'stiskalnica', 'robot'] : ['ventilator', 'dvojna', 'iskrilnik', 'trojna', 'zajemalka', 'zerjav', 'kovicar', 'stiskalnica', 'robot'];
     const u = pref.find(has);
+    if (!u && st.L.roof && row.dps < 10) return null;                  // najprej strelec v vsako vrsto
     if (!u) continue;
     const c = free(st, row, u === 'robot' ? [4, 5, 3, 2] : shooterCols(row));
     if (c >= 0) return put(u, row.r, c);
@@ -211,13 +256,54 @@ function beltMove(st) {
   if (!st.belt.length) return null;
   const rows = survey(st), o = options(st);
   const has = u => !!o[u];
-  const put = (u, r, c) => ({ t: 'postavi', i: o[u].i, r, c });
+  const put = (u, r, c) => (canPlaceAt(st, r, c, u) ? { t: 'postavi', i: o[u].i, r, c } : null);
   const em = emergency(st, rows, has, put);
   if (em) return em;
   const order = [...rows].sort((a, b) => (b.hp + 80) / (b.dps + 4) - (a.hp + 80) / (a.dps + 4));
-  const tryAll = (u, rs, cols) => { if (has(u)) for (const row of rs) { const c = free(st, row, cols(row)); if (c >= 0) return put(u, row.r, c); } return null; };
-  for (const u of ['stiskalnica', 'ventilator', 'dvojna', 'robot', 'mala']) { const m = tryAll(u, order, shooterCols); if (m) return m; }
+  const tryAll = (u, rs, cols) => { if (has(u)) for (const row of rs) { const c = free(st, row, cols(row).filter(x => canPlaceAt(st, row.r, x, u))); if (c >= 0) return put(u, row.r, c); } return null; };
+  // podloge najprej: na stolpce strelcev, zidu in celic
+  const based = u => order.filter(row => needsBase(st, row.r, 2, u));
+  const bare0 = based('celica').sort((a, b) => a.us.length - b.us.length);
+  if (has(baseId(st))) for (const row of bare0) if (row.us.filter(u => UNITS[u.u].base).length - row.us.filter(u => !UNITS[u.u].base).length < 1) { const c = [2, 3, 5, 4, 1, 6].find(x => canPlaceAt(st, row.r, x, baseId(st)) && x < row.near - 1); if (c != null) return put(baseId(st), row.r, c); }
+  for (const u of ['zerjav', 'kovicar', 'zajemalka', 'stiskalnica', 'ventilator', 'dvojna', 'trojna', 'robot', 'mala']) { const m = tryAll(u, order, shooterCols); if (m) return m; }
   const bare = order.filter(row => !row.us.some(q => UNITS[q.u].wall));
   return tryAll('blok', bare, () => [6, 5, 7, 4]) || tryAll('paleta', bare, () => [6, 5, 7, 4])
-    || tryAll('kalup', order, row => [7, 6, 5].filter(x => x < row.near - 2.5));
+    || tryAll('kalup', order, row => [7, 6, 5].filter(x => x < row.near - 2.5))
+    || tryAll('skarje', order, row => [4, 5, 3, 2].filter(x => x < row.near - 0.8)) || tryAll('magnet', order, () => [1, 0, 2, 3]) || tryAll('trak', order, () => [5, 4, 6, 3]);
+}
+
+/** Nadgradnje: na najbolj ogroženo vrsto; ojačan blok na načetega. */
+function upgrade(st, rows, has, put) {
+  const spare = st.ingots, calm = st.enemies.length < 4;
+  if (has('ojacan')) { const w = st.units.find(u => u.u === 'blok' && u.hp < UNITS.blok.hp * 0.45); if (w) return put('ojacan', w.r, w.c); }
+  if (has('velika') && calm) { const w = st.units.find(u => u.u === 'celica'); if (w && rows.every(r => r.dps > 0 || !r.front.length)) return put('velika', w.r, w.c); }
+  const worst = [...rows].sort((a, b) => b.hp - a.hp);
+  for (const [u, min] of [['stirikratna', 300], ['ekstruder', 300], ['krozni', 350], ['valj', 300], ['avtokalup', 250]]) if (has(u) && spare >= min) {
+    for (const row of worst) { const w = row.us.find(q => q.u === UNITS[u].over); if (w) return put(u, w.r, w.c); }
+  }
+  return null;
+}
+
+/** Zadnja izmena: vse naenkrat, vrsta za vrsto, potem začni. */
+function prepare(st) {
+  const out = [], left = { n: st.ingots }, used = new Set(), has = u => st.cards.some(c => c.u === u);
+  const plan = [['dvojna', 2], ['blok', 6], ['ventilator', 3], ['dvojna', 1], ['robot', 4], ['paleta', 5], ['kalup', 7], ['dvojna', 0], ['stiskalnica', 2], ['stiskalnica', 1], ['trak', 8], ['stiskalnica', 0]];
+  for (const [u, c] of plan) if (has(u)) for (const r of st.L.rows) {
+    const cost = st.L.costs?.[u] ?? UNITS[u].cost;
+    if (left.n < cost || used.has(r * 9 + c) || !canPlaceAt(st, r, c, u)) continue;
+    left.n -= cost; used.add(r * 9 + c); out.push({ t: 'postavi', u, r, c });
+  }
+  return [...out, { t: 'zacni' }];
+}
+
+/** Kegljanje: velik kolut v najbolj polno vrsto, termitni v gnečo, navaden v najbolj ogroženo. */
+function bowlMove(st) {
+  if (!st.belt.length || !st.enemies.length) return null;
+  const rows = survey(st).map(row => ({ ...row, n: row.front.length }));
+  const danger = [...rows].sort((a, b) => a.near - b.near)[0], full = [...rows].sort((a, b) => b.n - a.n || b.hp - a.hp)[0];
+  for (const [u, row, min] of [['velkolut', full, 2], ['termkolut', full, 2], ['kolut', danger.near < 4 ? danger : full, 1], ['termkolut', danger, 1], ['velkolut', danger, 1]]) {
+    const i = st.belt.indexOf(u);
+    if (i >= 0 && row.n >= min && (row.near < 8.3)) return { t: 'postavi', i, r: row.r, c: Math.max(0, Math.min(2, Math.floor(row.near - 1))) };
+  }
+  return null;
 }

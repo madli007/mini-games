@@ -6,7 +6,10 @@
 import { UNIT_ART } from './art/enote/img/index.js';
 import { HALL_ART } from './art/hale/img/index.js';
 import { MACHINES, forklift } from './render/machines.js';
-import { RUSTERS, GEAR, joze } from './render/rusters.js';
+import { RUSTERS, GEAR, joze, oksid } from './render/rusters.js';
+import { MACHINES2 } from './render/machines2.js';
+import { BOSS_ART } from './art/sef/img/index.js';
+import { STORY_ART } from './art/zgodba/img/index.js';
 import { SKINS } from './progress.js';
 
 let style = 'slike';
@@ -33,6 +36,10 @@ function visibleBox(el) {
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (p[(y * n + x) * 4 + 3] > 60) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
   return x1 > x0 ? { x: x0 / n, y: y0 / n, w: (x1 - x0) / n, h: (y1 - y0) / n } : { x: 0, y: 0, w: 1, h: 1 };
 }
+const bossUrl = id => (BOSS_ART[id] ? new URL(`art/sef/img/${BOSS_ART[id].f}?v=${BOSS_ART[id].v}`, import.meta.url).href : null);
+/** Diapozitiv konca kampanje ali null (rezervna risba: ui-game.js). */
+export const storyUrl = id => (style === 'slike' && STORY_ART[id] ? new URL(`art/zgodba/img/${STORY_ART[id].f}?v=${STORY_ART[id].v}`, import.meta.url).href : null);
+const HALLS = { 1: 'livarna', 2: 'nocna', 3: 'kanal', 4: 'dimna', 5: 'streha' };
 const unitUrl = id => (UNIT_ART[id] ? new URL(`art/enote/img/${UNIT_ART[id].f}?v=${UNIT_ART[id].v}`, import.meta.url).href : null);
 const hallUrl = id => (HALL_ART[id] ? new URL(`art/hale/img/${HALL_ART[id].f}?v=${HALL_ART[id].v}`, import.meta.url).href : null);
 
@@ -44,8 +51,9 @@ export const whenLoaded = fn => { onLoad = fn; };
 export function preload(world) {
   if (style !== 'slike') return;
   for (const id of Object.keys(UNIT_ART)) image(id, unitUrl(id));
-  const h = world === 2 ? 'nocna' : 'livarna';
+  const h = HALLS[world];
   if (HALL_ART[h]) image('hala:' + h, hallUrl(h));
+  if (world === 5 && BOSS_ART.kolos) image('kolos', bossUrl('kolos'));
 }
 
 /** Slika stroja/rjavca/opreme. → { img } | { draw: ctx => … (okvir 100 × 100) } */
@@ -56,9 +64,11 @@ export function sprite(id, skin = 'rumen') {
     const el = image(art, unitUrl(art));
     if (el) return { img: id === 'vilicar' && SKINS[skin] && skin !== 'rumen' ? recolor(el, skin) : el };
   }
+  if (id === 'kolos' && style === 'slike' && BOSS_ART.kolos) { const el = image('kolos', bossUrl('kolos')); if (el) return { img: el }; }
   if (id === 'vilicar') return { draw: c => forklift(c, SKINS[skin]?.color || SKINS.rumen.color) };
   if (id === 'joze') return { draw: joze };
-  return { draw: MACHINES[id] || RUSTERS[id] };
+  if (id === 'oksid') return { draw: oksid };
+  return { draw: MACHINES[id] || MACHINES2[id] || RUSTERS[id] };
 }
 /** Barvni viličar: rumene točke slike dobijo odtenek kupljene barve (svetlost ostane). */
 const tinted = {};
@@ -80,7 +90,7 @@ function recolor(el, skin) {
 }
 
 export function hall(world) {
-  const h = world === 2 ? 'nocna' : 'livarna';
+  const h = HALLS[world];
   return style === 'slike' && HALL_ART[h] ? image('hala:' + h, hallUrl(h)) : null;
 }
 

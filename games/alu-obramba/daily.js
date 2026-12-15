@@ -4,6 +4,8 @@
    ===================================================================== */
 import { B } from './balance.js';
 import { make } from './rng.js';
+import { TERRAINS } from './level.js';
+import { ENEMIES } from './enemies.js';
 
 const GROUPS = [
   [['celada', 'vedro'], 'Oklepna izmena'], [['scit', 'celada'], 'Ščiti na boben'], [['skakac', 'vrtinec'], 'Hitri čeveljci'],
@@ -25,8 +27,21 @@ export function buildWaves({ rnd, n, pool, gap, base, grow, first = 22 }) {
   return waves;
 }
 
+/** Od tega dne dnevni pozna vse terene in modifikator; starejši dnevi ostanejo, kakršni so bili. */
+export const MOD_FROM = '2026-12-16';
+/** Dnevni modifikatorji: pokažejo se pred začetkom. */
+export const MODS = {
+  dvojni: { name: 'Dvojni ingoti', icon: '🪙', desc: 'Vsak ingot je vreden dvojno, rjavci pa so za tretjino trši.' },
+  velikani: { name: 'Dan velikanov', icon: '🦣', desc: 'Z velikimi valovi pride tudi oksidni velikan.' },
+  dim: { name: 'Dim', icon: '🌫️', desc: 'Desna stran hale je v dimu in v njem so skrivači.' },
+  metalci: { name: 'Samo metalci', icon: '🏗️', desc: 'Na karticah so samo stroji, ki mečejo v loku.' },
+  naglica: { name: 'Naglica', icon: '👟', desc: 'Rjavci so četrtino hitrejši, začneš pa z več ingoti.' },
+  zidovi: { name: 'Trdi zidovi', icon: '🧱', desc: 'Zidovi zdržijo dvakrat več, rjavci pa malo več.' },
+};
+
 /** @param {string} day npr. '2026-12-15' */
 export function dailyLevel(day) {
+  if (day >= MOD_FROM) return modDaily(day);
   const rnd = make('alu-dnevni:' + day);
   const night = rnd() < 0.4;
   const [extra, special] = rnd.pick(GROUPS);
@@ -51,17 +66,53 @@ export function dailyLevel(day) {
   };
 }
 
+const NEW = { 3: ['plavalec', 'potapljac', 'vreca', 'valjar'], 4: ['skrivac', 'balon', 'delovodja', 'skrivac'], 5: ['vzmetnik', 'deznik', 'plezalec', 'balon'] };
+/** Dnevni izziv z modifikatorjem (od MOD_FROM): pet terenov, 15 valov, fiksen nabor 8 strojev. */
+function modDaily(day) {
+  const rnd = make('alu-dnevni2:' + day), world = rnd.pick([1, 1, 2, 2, 3, 4, 5]), T = TERRAINS[world], night = !!T.night;
+  let mod = rnd.pick(Object.keys(MODS));
+  if ((mod === 'dim' && (world === 4 || world === 5)) || (mod === 'metalci' && world === 5)) mod = 'naglica';
+  const [extra, special] = world < 3 ? rnd.pick(GROUPS) : [['celada', ...rnd.shuffle(NEW[world]).slice(0, 2)], T.name];
+  const pool = ['rjavec', ...extra], has = k => pool.includes(k);
+  if (world === 2 && rnd() < 0.3) pool.push('kopac');
+  if (mod === 'dim') pool.push('skrivac');
+  const lob = world === 5 || mod === 'metalci', fly = has('vreca') || has('balon');
+  const cards = ['celica'];
+  const add = (...us) => { for (const u of us) if (cards.length < 8 && !cards.includes(u)) cards.push(u); };
+  if (world === 3) add('splav');
+  if (world === 5) add('nosilec');
+  add(lob ? 'zerjav' : 'stiskalnica', has('skakac') || has('vzmetnik') ? 'paleta' : 'blok');
+  if (night) add(lob ? 'kondenzator' : rnd.pick(['mala', 'mala', 'kondenzator']));
+  if (fly) add(lob ? 'kovicar' : 'ventilator');
+  if (mod === 'velikani' || has('valjar')) add('termit');
+  if (has('kopac')) add('skarje');
+  if (has('vedro') || has('deznik') || has('lestvicar')) add('magnet');
+  if (!lob && has('scit')) add('robot');
+  const flat = ['ventilator', 'dvojna', 'trojna', 'robot', 'iskrilnik', 'trak', 'kalup'];
+  add(...rnd.shuffle([...(lob ? ['zajemalka', 'kovicar'] : flat), 'termit', 'stolp', 'skarje', ...(world === 5 ? [] : ['kalup']), ...(world === 4 ? ['reflektor', 'odsesovalnik'] : []), ...(world === 3 ? ['crpalka'] : [])]));
+  const hard = world > 2 ? 0.62 : 0.75;
+  const waves = buildWaves({ rnd, n: 15, pool, gap: 22, base: 1, grow: hard, first: 28 });
+  if (mod === 'velikani') for (const w of waves.slice(5)) if (w.big) { w.e = ['velikan']; w.pts = Math.max(1, w.pts - 8); }
+  return {
+    id: 'dnevni-' + day, name: 'Dnevni izziv', world, night, start: 150 + (world > 2 ? 50 : 0) + (mod === 'naglica' ? 100 : 0), given: cards, mod, special, waves,
+    hpMul: { dvojni: 1.33, zidovi: 1.12 }[mod] || 1, ingotMul: mod === 'dvojni' ? 2 : 1, speedMul: mod === 'naglica' ? 1.25 : 1, wallMul: mod === 'zidovi' ? 2 : 1,
+    ...(mod === 'dim' ? { fog: 4 } : {}), ...(world === 5 ? { pre: [1, 2, 3, 4, 5].flatMap(r => [['nosilec', r, 1], ['nosilec', r, 2]]) } : {}),
+    goal: rnd.pick([{ type: 'kinds', n: world > 2 ? 6 : 5 }, { type: 'ingots', n: 400 }, { type: 'noOnce' }]),
+  };
+}
+
 /**
  * Prosta igra.
- * @param {{world:1|2, waves:number, diff:string, pool:string[], start:number, endless:boolean, seed:string}} o
+ * @param {{world:number, waves:number, diff:string, pool:string[], start:number, endless:boolean, seed:string}} o
  */
 export function freeLevel(o) {
   const d = B.diff[o.diff] || B.diff.normalna;
   const rnd = make('alu-prosta:' + o.seed);
   const n = Math.max(5, Math.min(40, o.waves | 0));
-  const pool = (o.pool || []).filter(k => B.enemies[k] && k !== 'vodja' && k !== 'mali' && k !== 'rjavec');
+  const world = TERRAINS[o.world] ? o.world : 1, wet = !!TERRAINS[world].water;
+  const pool = (o.pool || []).filter(k => ENEMIES[k] && !['vodja', 'mali', 'rjavec', 'kolos'].includes(k) && (wet || !ENEMIES[k].water));
   return {
-    id: 'prosta', name: 'Prosta igra', world: o.world === 2 ? 2 : 1, start: Math.max(0, Math.min(2000, o.start | 0)), endless: !!o.endless,
+    id: 'prosta', name: 'Prosta igra', world, start: Math.max(0, Math.min(2000, o.start | 0)), endless: !!o.endless,
     hpMul: d.hp, waves: buildWaves({ rnd, n, pool: ['rjavec', ...pool], gap: 22, base: d.pts, grow: 0.75 * d.pts, first: 28 }),
   };
 }

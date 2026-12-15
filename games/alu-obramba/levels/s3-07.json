@@ -1,0 +1,25 @@
+{
+  "id": "3-7",
+  "name": "Cestarji",
+  "world": 3,
+  "start": 200,
+  "reward": {
+    "bolts": 20
+  },
+  "goal": {
+    "type": "noOnce"
+  },
+  "text": ["Valjar zmečka vse, kar mu stoji na poti, in pusti sled rje. Na njej pol minute ne gradimo.","Ustaviš ga z veliko profili, s škarjami, kalupom ali termitom. Z lepo besedo ne."],
+  "waves": [
+    {"t":30,"e":["rjavec"]},
+    {"t":50,"e":["rjavec*2"]},
+    {"t":74,"e":["valjar"]},
+    {"t":98,"e":["plavalec*2","rjavec"]},
+    {"t":120,"e":["celada*2"]},
+    {"t":145,"e":["rjavec*4","valjar","celada"],"big":true},
+    {"t":178,"e":["potapljac","plavalec","rjavec"]},
+    {"t":200,"e":["valjar","rjavec*2"]},
+    {"t":224,"e":["celada*2","vrtinec*2"]},
+    {"t":252,"e":["rjavec*5","valjar*2","celada*2","plavalec*2"],"big":true}
+  ]
+}

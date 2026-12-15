@@ -1,0 +1,26 @@
+{
+  "id": "3-4",
+  "name": "Globok vdih",
+  "world": 3,
+  "start": 150,
+  "reward": {
+    "letter": "pismo-6"
+  },
+  "goal": {
+    "type": "units",
+    "n": 32
+  },
+  "text": ["Potapljač gre pod prvim strojem in pride ven za njim. Postavi v kanal še nekaj za hrbet."],
+  "waves": [
+    {"t":30,"e":["rjavec"]},
+    {"t":50,"e":["potapljac"]},
+    {"t":72,"e":["rjavec*2","plavalec"]},
+    {"t":92,"e":["potapljac","celada"]},
+    {"t":112,"e":["rjavec*3"]},
+    {"t":137,"e":["rjavec*4","potapljac*2","celada"],"big":true},
+    {"t":168,"e":["plavalec*2","celada"]},
+    {"t":190,"e":["potapljac*2","rjavec*2"]},
+    {"t":212,"e":["vedro","rjavec"]},
+    {"t":240,"e":["rjavec*4","potapljac*3","plavalec*2","celada*2"],"big":true}
+  ]
+}

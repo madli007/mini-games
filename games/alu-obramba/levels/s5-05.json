@@ -1,0 +1,37 @@
+{
+  "id": "5-5",
+  "name": "Dvigalo na strehi",
+  "world": 5,
+  "special": "trak",
+  "reward": {
+    "bolts": 30
+  },
+  "goal": {
+    "type": "time",
+    "n": 250
+  },
+  "belt": {
+    "every": 3.8,
+    "pool": {
+      "zerjav": 6,
+      "nosilec": 6,
+      "kovicar": 2,
+      "zajemalka": 1.6,
+      "paleta": 2,
+      "termit": 1.4
+    }
+  },
+  "text": ["Dvigalo vozi stroje gor, kakor se mu zdi. Nosilcev bo dovolj, potrpljenja upam tudi."],
+  "waves": [
+    {"t":20,"e":["rjavec"]},
+    {"t":38,"e":["rjavec*2"]},
+    {"t":56,"e":["celada","rjavec"]},
+    {"t":74,"e":["vzmetnik","rjavec"]},
+    {"t":92,"e":["scit","rjavec*2"]},
+    {"t":112,"e":["rjavec*4","celada*2","vzmetnik"],"big":true},
+    {"t":140,"e":["balon*2","rjavec"]},
+    {"t":160,"e":["vedro","rjavec*2"]},
+    {"t":180,"e":["scit*2","celada"]},
+    {"t":206,"e":["rjavec*6","celada*2","vzmetnik*2","vedro"],"big":true}
+  ]
+}

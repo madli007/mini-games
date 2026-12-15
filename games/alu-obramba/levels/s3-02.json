@@ -1,0 +1,26 @@
+{
+  "id": "3-2",
+  "name": "Kopalni dan",
+  "world": 3,
+  "start": 125,
+  "reward": {
+    "bolts": 20
+  },
+  "goal": {
+    "type": "kinds",
+    "n": 5
+  },
+  "text": ["Črpalka stoji kar v vodi. Prvi, ki priplava do nje, se poslovi. Kot odtok, le da z občutkom."],
+  "waves": [
+    {"t":30,"e":["plavalec"]},
+    {"t":50,"e":["rjavec*2"]},
+    {"t":70,"e":["plavalec","rjavec"]},
+    {"t":88,"e":["vrtinec*2"]},
+    {"t":106,"e":["plavalec*2","celada"]},
+    {"t":130,"e":["rjavec*4","plavalec*2","celada"],"big":true},
+    {"t":160,"e":["vrtinec*2","rjavec*2"]},
+    {"t":180,"e":["celada*2","plavalec"]},
+    {"t":200,"e":["plavalec*3"]},
+    {"t":226,"e":["rjavec*5","plavalec*3","celada*2","vrtinec*2"],"big":true}
+  ]
+}

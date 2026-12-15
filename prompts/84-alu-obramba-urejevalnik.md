@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Alu obramba — urejevalnik nivojev, nivoji skupnosti, tedenska izmena in trgovina (4. del)
 
-> **Stanje:** ⬜ čaka — 4/4, predpogoj 81 ✅ (82 in 83 priporočena)
+> **Stanje:** ⬜ čaka — 4/4, predpogoja 81 ✅ in 82 ✅ (83 priporočen)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/84-alu-obramba-urejevalnik.md in ga v celoti izvedi.«**
@@ -113,7 +113,18 @@ V končnem odgovoru kratko povzemi: kaj je narejeno, kaj moram narediti v Supaba
 - Barve viličarja iz skladišča (`SKINS` v `progress.js`) se kupijo z vijaki igre, ne s kovanci huba; predmeti iz trgovine naj bodo drugi.
 
 ## Spoznanja iz 2. dela
-*(dopiše izvedba prompta 82)*
+**Stanje:** 2. del je narejen (`@@`, 16. 12. 2026). Kjer se razlikuje od »Spoznanj iz 1. dela«, velja ta razdelek.
+
+- **Format nivoja** je dobil: `world` 1–5, `water` [vrstice od 1], `roof`, `fog`, `storm`, `boss`, `locked`, `hpMul`, `rate`, `noMowers`, `prep`, `repairs`,
+  `dark`, `bowl`, `hunt`. Vse preveri `validateLevel`, opis je v `games/alu-obramba/README.md`. Teren sveta je samo privzeta vrednost (`TERRAINS`).
+- **Podloge v `pre`:** stroj na vodi ali strehi dobi podlago sam (v 5-10 so celice in žerjavi vpisani brez nosilcev); urejevalnik naj jih tudi pokaže.
+- **Uganki kot nivo:** `crates: [[r, c, stroj|rjavec, označen?]]` in `reverse: { cards, rja }` s stroji v `pre`; obe brez `waves`. Navodilo za zgled: `CRATES`, `REVERSE` v `puzzles.js`.
+- **Preverjanje rešljivosti uganke:** `solveCrates(L)` (~9 ms) in `solveReverse(L)` (70–280 ms, vrne `cost` = najmanjša začetna rja). Reševalnik je omejen
+  na skupine za eno vrsto naenkrat, zato lahko zavrne tudi rešljivo uganko; ročni posnetek zmage naj velja enako.
+- **Posnetek zmage** deluje na vseh terenih; ukazi imajo tudi `razbij`, `poslji`, `popravi`, `zacni`.
+- **Meja `game_saves`** je 60.000 znakov: poln napredek kampanje in Nadurnega dela je pod 20.000, izmena Preživetja pod 6.000. Osnutke nivojev shrani v ločen slot.
+- **Kozmetika:** videz kartic (`CARDS` v `progress.js`) in barve viličarja se kupijo z vijaki; predmeti huba naj se z njima ne podvajajo.
+- **Ni narejeno:** uganke in mini-igre nimajo povezave za deljenje; prosta igra ima le seme in drsnike.
 
 ## Spoznanja iz 3. dela
 *(dopiše izvedba prompta 83)*

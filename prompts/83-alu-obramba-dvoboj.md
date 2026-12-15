@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Alu obramba — co-op do 4 in versus 1v1 / 2v2 v živo (3. del)
 
-> **Stanje:** ⬜ čaka — 3/4, predpogoj 81 ✅ (82 priporočen: Obrnjena izmena in več enot za versus)
+> **Stanje:** ⬜ čaka — 3/4, predpogoja 81 ✅ in 82 ✅ (Obrnjena izmena in več enot za versus)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/83-alu-obramba-dvoboj.md in ga v celoti izvedi.«**
@@ -123,4 +123,17 @@ Supabase z več napravami).
 - **Zanka igre** je v `game.js` (`tick`), hitrost ×2 in pavza sta tam in ne v simulaciji; v multiplayerju ju mora upravljati host.
 
 ## Spoznanja iz 2. dela
-*(dopiše izvedba prompta 82)*
+**Stanje:** 2. del je narejen (`@@`, 16. 12. 2026). Kjer se razlikuje od »Spoznanj iz 1. dela«, velja ta razdelek.
+
+- **Pošiljanje rjavcev že obstaja:** ukaz `{t:'poslji', r, k}` (r 0–4, k id rjavca). Cene so v `B.send`, razmik med pošiljkama `B.reverse.cd` (0,6 s),
+  proračun `st.rja`, pojedena celica vrne rjo. `canSend(st, r, k)` vrne '' ali razlog. Deluje samo, če ima nivo `reverse: { cards, rja }`;
+  za versus bo treba dodati **prihodek rje s časom** in dovoliti `reverse` hkrati z ingoti in karticami (zdaj je obramba v uganki fiksna).
+- **Cilj napadalca** je `st.goals` (prebite vrste); Obrnjena izmena nima viličarjev (`noMowers`). Za versus odloči, ali jih tovarna ima.
+- **Streli in ukazi ostanejo deterministični** na vseh terenih (test: posneti ukazi in kopija stanja sredi igre dajo isti hash na 3-7, 4-7, 5-9 in 5-10).
+- **Dve stvari na polju:** podloga (splav, nosilec) in stroj; `unitAt` vrne zgornjega, `baseAt` podlago. Omejitev »en stroj na polje« ni več prava.
+- **Co-op Preživetje:** `survivalLevel(world, round, seed)` da naslednjih pet valov, `nextRound(st, nivo, seme)` začne krog, faza `premor` je med njima.
+  `packRun`/`unpackRun` shranita izmeno v manj kot 6 kB; isti zapis je primeren za posnetek ob prenosu hosta **samo v premoru**, sicer pošlji celo stanje.
+- **Bot za napad:** `solveReverse(L)` najde najcenejše skupine po vrstah (70–280 ms na nivo). Za bota v živo je prepočasen na vsak korak, za načrt ob začetku runde zadošča.
+- **Avtopilot:** kampanja 50/50, dnevni 190/200, Preživetje 29–43 valov. Na strehi in vodi igra slabše kot človek, zato je meritev težavnosti približna.
+- **Skrit zavihek** ustavi risanje; za lockstep potrebuješ nadomeščanje zamujenih korakov (`step` stane 0,01–0,03 ms).
+- **Ni narejeno:** prihodek rje s časom, izbira rjavcev pred rundo in ločen pogled za napadalca (zdaj vidi isto mrežo kot obramba).

@@ -1,0 +1,26 @@
+{
+  "id": "4-4",
+  "name": "Piščalka",
+  "world": 4,
+  "start": 150,
+  "reward": {
+    "letter": "pismo-8"
+  },
+  "goal": {
+    "type": "time",
+    "n": 300
+  },
+  "text": ["Delovodja korozije piska na petnajst sekund in vsakič pridejo trije mali. Najprej njega, potem ostale."],
+  "waves": [
+    {"t":36,"e":["rjavec"]},
+    {"t":56,"e":["rjavec*2"]},
+    {"t":78,"e":["delovodja"]},
+    {"t":104,"e":["celada","rjavec"]},
+    {"t":126,"e":["skrivac","rjavec*2"]},
+    {"t":152,"e":["rjavec*4","delovodja","celada"],"big":true},
+    {"t":186,"e":["scit*2"]},
+    {"t":208,"e":["delovodja","balon"]},
+    {"t":232,"e":["celada*2","skrivac"]},
+    {"t":260,"e":["rjavec*4","delovodja*2","celada*2","vedro"],"big":true}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "4-9",
+  "name": "Polna postaja",
+  "world": 4,
+  "start": 250,
+  "heaps": [[1,7],[3,7],[5,7]],
+  "reward": {
+    "bolts": 30
+  },
+  "goal": {
+    "type": "ingots",
+    "n": 400
+  },
+  "text": ["Generalka v dimu. Jutri pridejo vsi, danes pridejo pa tudi vsi."],
+  "waves": [
+    {"t":36,"e":["rjavec"]},
+    {"t":56,"e":["rjavec*2"]},
+    {"t":76,"e":["skrivac","celada"]},
+    {"t":96,"e":["kopac","balon"]},
+    {"t":118,"e":["scit","kislina"]},
+    {"t":144,"e":["rjavec*4","vedro","skrivac*2"],"big":true},
+    {"t":176,"e":["delovodja","rjavec"]},
+    {"t":198,"e":["valjar","balon"]},
+    {"t":222,"e":["lestvicar","skrivac*2"]},
+    {"t":250,"e":["rjavec*4","delovodja","celada*2","balon*2"],"big":true},
+    {"t":284,"e":["kislina*2","vreca*2"]},
+    {"t":312,"e":["rjavec*4","vedro","valjar","skrivac*2","scit","balon*2"],"big":true}
+  ]
+}

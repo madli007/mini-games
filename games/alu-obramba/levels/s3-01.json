@@ -1,0 +1,21 @@
+{
+  "id": "3-1",
+  "name": "Mokre noge",
+  "world": 3,
+  "start": 150,
+  "reward": {
+    "unit": "crpalka"
+  },
+  "text": ["Kanal s hladilno vodo. Stroj na vodi potone, zato najprej plavajoča paleta, nanjo pa stroj.","Plavalec se skrije pod gladino. Ko pride po zrak, streljaj."],
+  "waves": [
+    {"t":30,"e":["rjavec"]},
+    {"t":50,"e":["plavalec"]},
+    {"t":70,"e":["rjavec*2"]},
+    {"t":90,"e":["plavalec","rjavec"]},
+    {"t":110,"e":["celada"]},
+    {"t":135,"e":["rjavec*3","plavalec*2","celada"],"big":true},
+    {"t":165,"e":["plavalec*2","rjavec"]},
+    {"t":186,"e":["celada*2","rjavec"]},
+    {"t":212,"e":["rjavec*4","plavalec*3","celada*2"],"big":true}
+  ]
+}

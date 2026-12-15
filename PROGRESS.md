@@ -3479,3 +3479,41 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Pravi telefon (dotik, temperatura, zvok); zvokov nisem slišal, preverjeno je le, da se naložijo in predvajajo brez napak.
 - Način s prijavo: sinhronizacija v `game_saves` med dvema napravama in dnevna lestvica v Supabaseu (testirano lokalno in z enotskimi testi).
 - Težavnost s pravimi igralci.
+
+# Alu obramba — svetovi 3–5, šef, načini in uganke, 2. del (prompt 82, 16. 12. 2026, commit `@@`)
+
+## Načrt
+- [x] Svetovi Hladilni kanal, Dimna hala, Streha hale (30 nivojev), 13 strojev in 11 rjavcev (s šefom), podloge, dim, voda, loki, nevihta
+- [x] Šef Rjasti kolos s tremi fazami, konec v šestih slikah, Nadurno delo za vseh 50 nivojev
+- [x] Nadgradnje strojev (6), trajne izboljšave, videz kartic; Priročnik s statistiko
+- [x] Izzivi: Preživetje (4 tereni, shranjena izmena), 8 mini-iger, uganke Razbij zaboje in Obrnjena izmena (9 + 9 in neskončna vrsta)
+- [x] Dnevni modifikator od 16. 12., dosežki, naloge, glasba svetov, zvoki, namigi
+- [x] Napredek v 2 (združljiv z v 1), testi, uglaševanje, dokumentacija
+- [x] AI slike: 30 enot, 3 hale, šef, 4 slike konca (narisane in pregledane; v repo gredo posebej po potrditvi uporabnika)
+
+## Dnevnik
+- **Napredek v 2** vsa nova polja doda starim zapisom (`sanitize`); ključi nivojev in vijaki ostanejo enaki. Rekordi Preživetja, mini-iger in ugank se
+  združijo z največjo vrednostjo, shranjena izmena ima števec, zato se končana izmena ne vrne z druge naprave.
+- **Dve vsiljeni kartici** v Nadurnem delu sta žreb iz imena nivoja. Kjer avtopilot z njima ne zmaga, je v `modes.js` naslednji žreb (`SKIP`).
+- **Avtopilot je v Nadurnem delu in Preživetju meril z osmimi režami** (dve kupljeni), v kampanji s šestimi. S šestimi v Nadurnem delu izgubi 6 nivojev od 50.
+- **Uganke se pred prikazom preverijo:** generator vzame prvo uganko, ki jo reševalnik reši (zaboji ~10 ms, obrat 10–280 ms).
+- **Nadurni 5-10** je dobil 500 začetnih ingotov več; prej ga avtopilot ni zmagal.
+- **Izbira strojev s 27 karticami** je na telefonu presegla zaslon; seznam se zdaj pomika, gumb za začetek ostane viden.
+- **Ekstruder** je bil na prvi AI sliki prenizek, zato je bil narisan še enkrat.
+- **Tedenska in skupna dnevna lestvica** mešata dneve z različnimi pravili (tako je bilo že v 1. delu); za tekmovanje je smiselna današnja.
+
+## Preverjanja
+- `node tests/run-node.mjs` in `tests.html`: 630/630 (20 novih za 2. del). Avtopilot: kampanja 50/50 (105 zvezdic), Nadurno delo 50/50 (106), mini-igre 8/8,
+  uganke 18/18 in 200 + 200 semen generatorjev, Preživetje 29–43 valov v testu, dnevni 190/200 (95 %).
+- Ekonomija: prva nadgradnja po 14 nivojih, vse po 74 od 100 (kampanja in Nadurno delo), brez ponavljanja nivojev.
+- V brskalniku (`?offline=1`): z avtopilotom 3-4, 3-7, 4-7, 4-9, 5-6, 5-10 do konca, Preživetje do 27. vala s shranitvijo in nadaljevanjem, mini-igri Kegljanje in Tema,
+  uganki zaboj-1 in obrat-1 do rezultata; s kliki nakupi, postavljanje, nadgradnja na stroj, del obeh ugank.
+- Napredek iz 1. dela (v 1) se naloži in nadaljuje pri 3-1. Klasična grafika vseh strojev in rjavcev. Konzola brez napak v igri in na nadzorni plošči.
+- Telefon 375×812 in 812×375 ter namizje 1280×800. Izris 0,7 ms (šef), 0,8 ms (poln dim; telefon @2x 0,8 ms), simulacija do 0,03 ms na korak.
+
+## Ni bilo preverjeno
+- Pravi telefon (dotik, toplota) in počasnejši procesor; FPS je izmerjen le v podoknu brskalnika na tem računalniku.
+- Zvoki in glasba: naložijo in predvajajo se brez napak, poslušal jih nisem.
+- Način s prijavo: prenos napredka med napravama in lestvice na Supabaseu (samo lokalno in z enotskimi testi).
+- Celotna kampanja s človeškim igralcem. Težavnost je uglašena z avtopilotom, ki na strehi in v vodi igra slabše kot človek.
+- Šest od osmih mini-iger in 16 od 18 ugank je odigral samo avtopilot v testih, ne v brskalniku.

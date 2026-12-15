@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090a1a">
-<meta name="description" content="Alu obramba — postavi stiskalnice, ventilatorje in robote ter ubrani tovarno aluminija pred rjavci. Kampanja, prosta igra in dnevni izziv.">
+<meta name="description" content="Alu obramba — postavi stiskalnice, ventilatorje in robote ter ubrani tovarno aluminija pred rjavci. Pet svetov s šefom, Preživetje, mini-igre, uganke in dnevni izziv.">
 <title>Alu obramba · MINI GAMES</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23243352'/%3E%3Cpath d='M2 12l2-7h8l2 7z' fill='%23d6e2ee' stroke='%230b1222'/%3E%3Cpath d='M5 7h4' stroke='%23fff' stroke-width='1.4'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,14 +22,17 @@
     <canvas id="cv" aria-label="Tovarniška hala"></canvas>
     <div class="ao-hud" id="hud">
       <div class="ao-ing" id="hudIng" aria-label="Ingoti"><canvas id="ingIcon" width="80" height="48"></canvas><b id="ingN">0</b></div>
-      <div class="ao-cards" id="cards" role="toolbar" aria-label="Stroji"></div>
+      <div class="ao-cards" id="cards" role="toolbar" aria-label="Kartice"></div>
       <div class="ao-tools">
+        <button class="ao-tool ao-tool--go mg-hidden" id="btnStart" type="button">Začni ▶︎</button>
+        <button class="ao-tool mg-hidden" id="btnRepair" type="button" aria-label="Popravilo" title="Popravi stroj (T)">🔧<i></i></button>
         <button class="ao-tool" id="btnRemove" type="button" aria-label="Odstranjevalec" title="Odstrani stroj (R)">🦾</button>
         <button class="ao-tool" id="btnSpeed" type="button" aria-label="Hitrost igre" title="Hitrost (F)">×1</button>
         <button class="ao-tool" id="btnPause" type="button" aria-label="Pavza" title="Pavza (P)">⏸︎</button>
       </div>
     </div>
     <div class="ao-prog" id="prog" aria-label="Napredek nivoja"><span class="ao-prog__name" id="progName"></span><div class="ao-prog__bar"><i id="progBar"></i><span id="progMarks"></span><em id="progHead"></em></div></div>
+    <div class="ao-boss mg-hidden" id="boss" role="progressbar" aria-label="Moč šefa"><b>Rjasti kolos</b><div><i></i><s></s><s></s></div></div>
     <div class="ao-banner mg-hidden" id="banner"></div>
     <div class="ao-tip mg-hidden" id="tip"></div>
     <div class="ao-prize mg-hidden" id="prize"></div>

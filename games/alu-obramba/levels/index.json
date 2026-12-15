@@ -33,6 +33,57 @@
         "s2-09.json",
         "s2-10.json"
       ]
+    },
+    {
+      "id": 3,
+      "name": "Hladilni kanal",
+      "sub": "Sredi hale teče voda",
+      "levels": [
+        "s3-01.json",
+        "s3-02.json",
+        "s3-03.json",
+        "s3-04.json",
+        "s3-05.json",
+        "s3-06.json",
+        "s3-07.json",
+        "s3-08.json",
+        "s3-09.json",
+        "s3-10.json"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Dimna hala",
+      "sub": "Nočna izmena v dimu",
+      "levels": [
+        "s4-01.json",
+        "s4-02.json",
+        "s4-03.json",
+        "s4-04.json",
+        "s4-05.json",
+        "s4-06.json",
+        "s4-07.json",
+        "s4-08.json",
+        "s4-09.json",
+        "s4-10.json"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Streha hale",
+      "sub": "Poševna, vetrovna in brez ograje",
+      "levels": [
+        "s5-01.json",
+        "s5-02.json",
+        "s5-03.json",
+        "s5-04.json",
+        "s5-05.json",
+        "s5-06.json",
+        "s5-07.json",
+        "s5-08.json",
+        "s5-09.json",
+        "s5-10.json"
+      ]
     }
   ]
 }
