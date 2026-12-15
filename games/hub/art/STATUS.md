@@ -2,7 +2,7 @@
 
 Ustvari: `node tools/art.mjs status hub` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
 
-**34 slik:** ✅ 34 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
+**35 slik:** ✅ 35 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
 
 **Vse slike so narejene.**
 
@@ -10,6 +10,7 @@ Ustvari: `node tools/art.mjs status hub` (ne urejaj ročno). Potek: CLAUDE.md �
 
 | Čas | Zahtevano | Narejeno | Izid | Poraba Codexa po zagonu |
 |---|---:|---:|---|---|
+| 2026-12-15 17:45 | 1 | 1 | vse narejeno | 5 h: 14 % · teden: 17 % · ponastavitev 23:11 |
 | 2026-12-13 12:28 | 7 | 7 | vse narejeno | 5 h: 68 % · teden: 11 % · ponastavitev 15:31 |
 | 2026-12-13 12:24 | 8 | 8 | vse narejeno | 5 h: 65 % · teden: 10 % · ponastavitev 15:31 |
 | 2026-12-13 12:18 | 8 | 7 | delno narejeno — manjka: minigolf3d | 5 h: 63 % · teden: 10 % · ponastavitev 15:31 |
@@ -39,6 +40,7 @@ Ustvari: `node tools/art.mjs status hub` (ne urejaj ročno). Potek: CLAUDE.md �
 | `gneca` | Gneča | ✅ ok |  |
 | `kazino` | Kazino | ✅ ok |  |
 | `minigolf3d` | Minigolf 3D | ✅ ok |  |
+| `alu-obramba` | Alu obramba | ✅ ok |  |
 
 ## Kmalu (neobvezno)
 

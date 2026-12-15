@@ -1,0 +1,116 @@
+[
+  {
+    "t": "2026-12-15 17:16",
+    "asked": [
+      "stiskalnica",
+      "celica",
+      "ventilator",
+      "rjavec",
+      "vedro",
+      "skakac"
+    ],
+    "done": [
+      "stiskalnica",
+      "celica",
+      "ventilator",
+      "rjavec",
+      "vedro",
+      "skakac"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 5,
+    "usage": {
+      "h5": 3,
+      "week": 15,
+      "reset": "2026-12-15T22:11:13.000Z"
+    }
+  },
+  {
+    "t": "2026-12-15 17:26",
+    "asked": [
+      "blok",
+      "dvojna",
+      "termit",
+      "kalup",
+      "trak",
+      "skarje",
+      "robot",
+      "magnet"
+    ],
+    "done": [
+      "blok",
+      "dvojna",
+      "termit",
+      "kalup",
+      "trak",
+      "skarje",
+      "robot",
+      "magnet"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 8,
+    "usage": {
+      "h5": 7,
+      "week": 16,
+      "reset": "2026-12-15T22:11:13.000Z"
+    }
+  },
+  {
+    "t": "2026-12-15 17:34",
+    "asked": [
+      "paleta",
+      "kondenzator",
+      "mala",
+      "vilicar",
+      "vodja",
+      "celada",
+      "vrtinec",
+      "scit"
+    ],
+    "done": [
+      "paleta",
+      "kondenzator",
+      "mala",
+      "vilicar",
+      "vodja",
+      "celada",
+      "vrtinec",
+      "scit"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 8,
+    "usage": {
+      "h5": 9,
+      "week": 16,
+      "reset": "2026-12-15T22:11:13.000Z"
+    }
+  },
+  {
+    "t": "2026-12-15 17:40",
+    "asked": [
+      "lestvicar",
+      "kislina",
+      "kopac",
+      "velikan",
+      "joze"
+    ],
+    "done": [
+      "lestvicar",
+      "kislina",
+      "kopac",
+      "velikan",
+      "joze"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 6,
+    "usage": {
+      "h5": 12,
+      "week": 16,
+      "reset": "2026-12-15T22:11:13.000Z"
+    }
+  }
+]

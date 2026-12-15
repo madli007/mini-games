@@ -3463,7 +3463,7 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - **Naloge imajo `from`** (16. in 21. 12.), da se današnje ne spremenijo.
 - **Adventni koledar** zahteva vsako igro vsaj enkrat: 18. dan je zdaj »Zmagaj 2 nivoja Alu obrambe« (prej kratka proga Hrčkove
   krogle, ki ostane na 9. dan); kovanci enaki (40), SQL brez sprememb.
-- **Grafika:** 30 slik Codexa (27 enot: stroji, rjavci, viličar, mojster Jože; 2 hali; naslovna v hubu), vse pregledane; commit slik čaka na potrditev uporabnika (do takrat v repoju prazni manifesti in klasična grafika).
+- **Grafika:** 30 slik Codexa (27 enot: stroji, rjavci, viličar, mojster Jože; 2 hali; naslovna v hubu), vse pregledane; uporabnik jih je potrdil 15. 12. 2026.
 
 ## Preverjanja
 - `node tests/run-node.mjs` in `tests.html`: 609/609 (28 novih). Avtopilot: kampanja 20/20, dnevni 195–196/200.

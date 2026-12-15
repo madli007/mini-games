@@ -2,6 +2,7 @@
    id → { f: datoteka v tej mapi, v: kratek hash vsebine za osvežitev predpomnilnika }.
    Brez vnosa (ali ob napaki nalaganja) igra pokaže svojo rezervno grafiko. */
 export const HUB_ART = {
+  'alu-obramba': { f: 'alu-obramba.webp', v: '4d382fc9' },
   'arkana': { f: 'arkana.webp', v: '61829e4b' },
   'bomba-arena': { f: 'bomba-arena.webp', v: '7da3bb9f' },
   'bozicni-pinball': { f: 'bozicni-pinball.webp', v: 'fd5b3a58' },

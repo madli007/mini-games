@@ -1,0 +1,36 @@
+[
+  {
+    "t": "2026-12-15 17:17",
+    "asked": [
+      "livarna"
+    ],
+    "done": [
+      "livarna"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 1,
+    "usage": {
+      "h5": 4,
+      "week": 15,
+      "reset": "2026-12-15T22:11:13.000Z"
+    }
+  },
+  {
+    "t": "2026-12-15 17:42",
+    "asked": [
+      "nocna"
+    ],
+    "done": [
+      "nocna"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 2,
+    "usage": {
+      "h5": 13,
+      "week": 17,
+      "reset": "2026-12-15T22:11:13.000Z"
+    }
+  }
+]

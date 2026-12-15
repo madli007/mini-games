@@ -153,5 +153,22 @@
       "week": 11,
       "reset": "2026-12-13T14:31:25.000Z"
     }
+  },
+  {
+    "t": "2026-12-15 17:45",
+    "asked": [
+      "alu-obramba"
+    ],
+    "done": [
+      "alu-obramba"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 2,
+    "usage": {
+      "h5": 14,
+      "week": 17,
+      "reset": "2026-12-15T22:11:13.000Z"
+    }
   }
 ]
