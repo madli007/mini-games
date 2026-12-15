@@ -167,6 +167,8 @@
 .ao-banner.zmaga { color: var(--ao-ok); top: 26%; }
 @keyframes ao-pop { from { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
 .ao-tip { position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); width: max-content; max-width: 92vw; background: var(--ao-warn); color: #1b2433; font-weight: 800; font-size: 18px; padding: 8px 18px; border-radius: 8px; border: 2px solid #1b2433; pointer-events: none; }
+.ao-tip { line-height: 1.25; text-align: center; }
+#play:has(.ao-tip:not(.mg-hidden)) .ao-banner.mala { bottom: 112px; }
 .ao-prize { position: absolute; left: 0; top: 0; pointer-events: none; font-size: 64px; line-height: 1; filter: drop-shadow(0 0 18px #ffe27a); }
 .ao-prize > * { display: block; transform: translate(-50%, -50%); }
 .ao-prize.fly { animation: ao-fly 1.6s cubic-bezier(.3, .1, .2, 1) forwards; }
@@ -243,5 +245,6 @@
   .ao-prog { bottom: 3px; } .ao-prog__name { font-size: 13px; } .ao-prog__bar { height: 9px; }
   .ao-load { padding: 8px; gap: 6px; } .ao-load__foes { display: none; } .ao-load__grid { min-height: 90px; } .ao-joze { margin-bottom: 4px; }
   .ao-banner.mala, .ao-tip { bottom: 26px; }
+  #play:has(.ao-tip:not(.mg-hidden)) .ao-banner.mala { bottom: 72px; }
 }
 @media (prefers-reduced-motion: reduce) { .now .ao-st, .ao-banner, .ao-cards--belt .ao-card { animation: none; } }

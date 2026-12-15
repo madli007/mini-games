@@ -13,7 +13,7 @@ Prompti 81–84, načrt in dnevnik v korenskem `PROGRESS.md`.
 | Postavi stroj | tapni kartico, nato polje (ali kartico potegni na polje) | `1`–`9`, `0` izbere kartico |
 | Poberi ingot ali vijak | povleci (ali tapni) čezenj | |
 | Odstranjevalec | gumb, nato stroj (brez vračila) | `R` |
-| Hitrost ×1 / ×2 | gumb | `F` |
+| Hitrost ×1 / ×2 / ×3 | gumb | `F` |
 | Pavza | gumb (ali skrit zavihek) | `P`, `Esc` |
 
 Parametri naslova: `?debug=1` (plošča: hitrost do ×10, neskončni ingoti, HP in hitboxi, dodaj rjavca, preskoči val,
@@ -57,6 +57,7 @@ kopač iz kanalizacije, oksidni velikan (vrže malega). **Vse številke so v `ba
 | `progress.js`, `cloud.js` | napredek (čista logika) in sinhronizacija v `game_saves` |
 | `render.js`, `render/` | izris na canvas: `view.js` (postavitev), `hall.js`, `machines.js`, `rusters.js`, `paint.js` |
 | `art.js`, `art/` | AI slike z rezervo (stil »Klasična« v nastavitvah), `art/pregled.html` |
+| `hints.js` | enkratni namigi med igro (pokazani v `progress.tips`) |
 | `input.js`, `audio.js`, `ui-menu.js`, `ui-game.js`, `letters.js`, `game.js` | vnos, zvok, meniji, HUD in rezultat, pisma rjavcev, zagon |
 
 **Ukazi** (edini vnos v simulacijo): `{t:'izberi', u:[id…]}`, `{t:'postavi', u, r, c}` (na traku `i` namesto `u`),

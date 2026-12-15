@@ -3464,6 +3464,9 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - **Adventni koledar** zahteva vsako igro vsaj enkrat: 18. dan je zdaj »Zmagaj 2 nivoja Alu obrambe« (prej kratka proga Hrčkove
   krogle, ki ostane na 9. dan); kovanci enaki (40), SQL brez sprememb.
 - **Grafika:** 30 slik Codexa (27 enot: stroji, rjavci, viličar, mojster Jože; 2 hali; naslovna v hubu), vse pregledane; uporabnik jih je potrdil 15. 12. 2026.
+- **Namigi za začetnike** (`hints.js`, dodano po 1. delu): osem enkratnih namigov ob prvi uporabi (celica, zbledel ingot, viličar, velik val,
+  izgubljen stroj, zvezdice, odstranjevalec, hitrost), po 7 s in samo, ko ni drugega napisa; pokazani so v napredku (`tips`), zato se
+  na drugi napravi ne ponovijo. Dnevni izziv pred končanim 1-1 opozori, da šteje prvi poskus, in ponudi nivo 1-1.
 
 ## Preverjanja
 - `node tests/run-node.mjs` in `tests.html`: 609/609 (28 novih). Avtopilot: kampanja 20/20, dnevni 195–196/200.

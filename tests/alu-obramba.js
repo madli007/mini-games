@@ -11,6 +11,7 @@ import { parseItem, expandWaves } from '../games/alu-obramba/waves.js';
 import { scoreOf, starsOf, resultOf, goalMet } from '../games/alu-obramba/score.js';
 import { dailyLevel, freeLevel } from '../games/alu-obramba/daily.js';
 import { createAutopilot } from '../games/alu-obramba/autopilot.js';
+import { HINTS, HINT_IDS, hintFor } from '../games/alu-obramba/hints.js';
 import { LETTERS } from '../games/alu-obramba/letters.js';
 import { makeView } from '../games/alu-obramba/render/view.js';
 import * as P from '../games/alu-obramba/progress.js';
@@ -211,6 +212,14 @@ export function aluObrambaTests(test, { eq, ok }) {
     eq(P.bolts(P.mergeProgress(base, base), L), P.bolts(base, L)); const shop = P.buy(b, L, 'slot'); eq(P.mergeProgress(shop, a).buy.slots, 1, 'nakup ostane');
     eq(P.sanitize({ levels: { '1-1': { s: 99, b: -5 }, hack: {} }, buy: { slots: 50, skins: ['zlat'] }, skin: 'moder', pick: ['x', 'celica'] }), { ...P.newProgress(), levels: { '1-1': { s: 3, b: 0, w: 0 } }, buy: { slots: 4, helper: false, skins: [] }, pick: ['celica'] });
     eq(P.sanitize(null), P.newProgress()); eq(P.sanitize(JSON.parse(JSON.stringify(m))), m);
+  });
+
+  test('alu: namigi — enkrat, po nivojih, združeni med napravami', () => {
+    eq(new Set(HINT_IDS).size, HINTS.length); ok(HINTS.every(h => h.text.length <= 90));
+    eq(hintFor({ t: 'vilicar' }, [])?.id, 'vilicar'); eq(hintFor({ t: 'vilicar' }, ['vilicar']), null); eq(hintFor({ t: 'strel' }, []), null);
+    eq(hintFor({ t: 'start' }, [], 0), null); eq(hintFor({ t: 'start' }, [], 1)?.id, 'zvezdice'); eq(hintFor({ t: 'start' }, ['zvezdice'], 1), null); eq(hintFor({ t: 'start' }, ['zvezdice'], 5)?.id, 'odstrani');
+    eq(hintFor({ t: 'start' }, []), null, 'zunaj kampanje'); eq(hintFor({ t: 'zbledel', kind: 'vijak' }, []), null);
+    const n = P.newProgress(); eq(P.mergeProgress({ ...n, tips: ['vilicar'] }, { ...n, tips: ['celica', 'x'] }).tips, ['celica', 'vilicar']); eq(P.sanitize({ levels: {} }).tips, [], 'star zapis');
   });
 
   test('alu: pogled — telefon pokonci obrnjen, klik najde isto polje', () => {

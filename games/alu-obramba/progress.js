@@ -1,12 +1,13 @@
 /* =====================================================================
    ALU OBRAMBA — progress.js: napredek igralca (čista logika, testi).
-   En zapis { v, levels, daily, buy, skin, pick, seenE, extra, stats }.
+   En zapis { v, levels, daily, buy, skin, pick, seenE, tips, extra, stats }.
    Odklenjeni stroji in stanje vijakov se IZRAČUNATA (iz zmag, zvezdic in nakupov),
    zato se ob združevanju dveh naprav nič ne podvoji. Shranjevanje: cloud.js.
    ===================================================================== */
 import { B } from './balance.js';
 import { UNIT_IDS } from './units.js';
 import { ENEMY_IDS } from './enemies.js';
+import { HINT_IDS } from './hints.js';
 
 export const VERSION = 1;
 export const SKINS = {
@@ -14,7 +15,7 @@ export const SKINS = {
   zelen: { name: 'Zelen', color: '#3fae6a' }, vijolicen: { name: 'Vijoličen', color: '#9566d6' },
 };
 
-export const newProgress = () => ({ v: VERSION, levels: {}, daily: {}, buy: { slots: 0, helper: false, skins: [] }, skin: 'rumen', pick: [], seenE: [], extra: 0, stats: { kills: 0, games: 0 } });
+export const newProgress = () => ({ v: VERSION, levels: {}, daily: {}, buy: { slots: 0, helper: false, skins: [] }, skin: 'rumen', pick: [], seenE: [], tips: [], extra: 0, stats: { kills: 0, games: 0 } });
 
 const int = (v, max = 1e6) => (Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -38,6 +39,7 @@ export function sanitize(p) {
   if (p.skin === 'rumen' || o.buy.skins.includes(p.skin)) o.skin = p.skin;
   o.pick = cleanList(p.pick, UNIT_IDS, false).slice(0, 10);
   o.seenE = cleanList(p.seenE, ENEMY_IDS);
+  o.tips = cleanList(p.tips, HINT_IDS);
   o.extra = int(p.extra);
   if (isObj(p.stats)) o.stats = { kills: int(p.stats.kills, 1e9), games: int(p.stats.games, 1e9) };
   return o;
@@ -64,6 +66,7 @@ export function mergeProgress(a, b) {
   o.skin = x.skin !== 'rumen' ? x.skin : y.skin;
   o.pick = x.pick.length ? x.pick : y.pick;
   o.seenE = [...new Set([...x.seenE, ...y.seenE])].sort();
+  o.tips = [...new Set([...x.tips, ...y.tips])].sort();
   o.extra = Math.max(x.extra, y.extra);
   o.stats = { kills: Math.max(x.stats.kills, y.stats.kills), games: Math.max(x.stats.games, y.stats.games) };
   return sanitize(o);

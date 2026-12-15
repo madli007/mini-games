@@ -14,6 +14,7 @@ import { loadIndex, allowedUnits, goalText, normalizeLevel } from './level.js';
 import { createState, step, addUnit, addEnemy, canPlaceAt, hashState } from './sim.js';
 import { resultOf } from './score.js';
 import { dailyLevel, freeLevel } from './daily.js';
+import { hintFor } from './hints.js';
 import { createAutopilot, chooseLoadout } from './autopilot.js';
 import { newProgress, sanitize, unlockedUnits, isOpen, slotsOf, starsTotal, worldDone, bolts, buy, recordLevel, recordDaily, recordFree } from './progress.js';
 import { progKey, startCloud } from './cloud.js';
@@ -62,7 +63,7 @@ if (qs.get('seed')) {
 let view = 'home', book = 'stroji', ach = new Set();
 
 const on = {
-  go: v => { audio.unlock(); audio.click(); if (v === 'daily') startLevel(dailyLevel(hub.dailySeed()), { mode: 'dnevni' }); else showMenu(v); },
+  go: v => { audio.unlock(); audio.click(); if (v === 'daily') daily(); else showMenu(v); },
   level: i => { audio.unlock(); if (isOpen(prog, levels, i)) startLevel(levels[i], { mode: 'kampanja' }); },
   free: f => { audio.unlock(); free = { ...free, ...f }; S.save('alu-obramba:prosta', { ...f }); startLevel(freeLevel(f), { mode: f.endless ? 'peskovnik' : 'prosta' }); },
   freeSave: f => { free = { ...free, ...f }; S.save('alu-obramba:prosta', { ...f }); },
@@ -87,6 +88,20 @@ const on = {
     if ('sfx' in o || 'mute' in o) audio.select();
   },
 };
+
+/** Dnevni izziv; kdor še ni končal nivoja 1-1, dobi opozorilo (šteje prvi poskus). */
+async function daily() {
+  const day = hub.dailySeed();
+  if (!prog.levels['1-1']?.s && !prog.daily[day]) {
+    const v = await ui.modal({
+      title: 'Prvič v tovarni?', html: '<p style="margin:0">Dnevni izziv ti da osem strojev brez razlage, na lestvico pa gre le prvi poskus. V nivoju 1-1 ti mojster Jože pokaže osnove.</p>',
+      actions: [{ label: 'Vseeno začni', value: 'daily' }, { label: 'Najprej nivo 1-1', value: 'uvod', kind: 'primary' }],
+    });
+    if (v === 'uvod') { on.level(0); return; }
+    if (v !== 'daily') return;
+  }
+  startLevel(dailyLevel(day), { mode: 'dnevni' });
+}
 
 async function showMenu(v = 'home', keep = false) {
   stopLoop(); run = null; audio.music(false);
@@ -152,7 +167,7 @@ async function startLevel(level, { mode, cards = null } = {}) {
   const allowed = allowedUnits(level, unlocked), slots = mode === 'dnevni' ? 8 : slotsOf(prog);
   const seed = mode === 'kampanja' ? level.id : mode === 'dnevni' ? hub.dailySeed() : free.seed;
   const st = createState(level, { seed, allowed, slots, helper: mode !== 'dnevni' && prog.buy.helper });
-  const r = run = { st, level, mode, seed, cmds: [], acc: 0, started: false, paused: false, ended: false, ap: DEMO ? createAutopilot() : null, cheat: false };
+  const r = run = { st, level, mode, seed, cmds: [], acc: 0, started: false, paused: false, ended: false, ap: DEMO ? createAutopilot() : null, cheat: false, hints: [], hint: null };
   $('#menu').classList.add('mg-hidden'); $('#play').classList.remove('mg-hidden');
   document.body.style.overflow = 'hidden';
   $('#over').classList.add('mg-hidden'); $('#prize').classList.add('mg-hidden'); $('#cv').classList.remove('ao-lost');
@@ -190,6 +205,7 @@ async function startLevel(level, { mode, cards = null } = {}) {
   r.started = true; lastT = performance.now();
   audio.fast = false; audio.music(true);
   if (st.L.goal) banner(`★ ${goalText(st.L.goal)}`, 3500, 'mala');
+  if (mode === 'kampanja') queueHint(r, { t: 'start' });
   tip();
 }
 /** Demo: stroji, ki bi bili ob tem nivoju odklenjeni. */
@@ -207,6 +223,20 @@ function banner(text, ms = 2500, cls = '') {
   b.textContent = text;
   if (text && ms) bannerTimer = setTimeout(() => b.classList.add('mg-hidden'), ms);
 }
+/** Enkratni namigi (hints.js): čakajo, da se umakneta napis in vodeni namig, nato stojijo 7 s. */
+function queueHint(r, e) {
+  if (r.ap || r.mode === 'peskovnik') return;
+  const h = hintFor(e, [...prog.tips, ...r.hints.map(x => x.id)], r.mode === 'kampanja' ? levels.indexOf(r.level) : -1);
+  if (h) r.hints.push(h);
+}
+function runHints(r, dt) {
+  if (r.hint) { if ((r.hint.left -= dt) <= 0) { r.hint = null; tip(); } return; }
+  if (!r.hints.length || !$('#tip').classList.contains('mg-hidden') || !$('#banner').classList.contains('mg-hidden')) return;
+  const h = r.hints.shift();
+  r.hint = { text: h.text, left: 7 };
+  save({ ...prog, tips: [...new Set([...prog.tips, h.id])].sort() });
+  tip();
+}
 /** Namig v prvih nivojih (kaj je naslednji dotik). */
 function tip(force) {
   const el = $('#tip'), st = run?.st;
@@ -216,6 +246,7 @@ function tip(force) {
     else if (st.stats.nPlaced === 0) t = 'Tapni kartico stiskalnice zgoraj.';
     else if (st.drops.length && !st.stats.collected) t = 'Tapni ingot, da ga pobereš.';
   }
+  if (!t && force == null && run?.hint && !run.ended) t = run.hint.text;
   if (input.remove) t = 'Tapni stroj, ki ga želiš odstraniti (brez vračila).';
   if (el.textContent !== t) { el.textContent = t; el.classList.toggle('mg-hidden', !t); }
 }
@@ -242,6 +273,7 @@ function tick(t) {
     if (n >= 40) r.acc = 0;
   }
   if (evs.length) react(r, evs);
+  if (live && !st.over) runHints(r, dt);
   renderer.frame(st, r.paused ? 0 : dt, live ? r.acc / B.dt : 1, { sel: input.sel?.u, remove: input.remove, hover: input.hover, ghost: input.ghost });
   hud.update(st);
   if (DEBUG) $('#fps').textContent = `${Math.round(renderer.fps)} FPS · izris ${renderer.ms.toFixed(1)} ms\nrjavci ${st.enemies.length} · stroji ${st.units.length} · korak ${st.step} · val ${st.wi}/${st.waves.length}`;
@@ -259,6 +291,7 @@ function stepRun(r, evs) {
 function react(r, evs) {
   if (evs.length > 400) evs.splice(0, evs.length - 400);
   renderer.events(evs); audio.events(evs);
+  for (const e of evs) queueHint(r, e);
   for (const e of evs) switch (e.t) {
     case 'postavljen': if (input.sel) input.clear(); break;
     case 'napaka': hud.shake(e.why); if (e.why === 'ingoti') banner('Premalo ingotov', 900, 'mala'); else if (e.why === 'hladi') banner('Kartica se še ohlaja', 900, 'mala'); break;

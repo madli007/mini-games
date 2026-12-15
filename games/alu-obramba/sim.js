@@ -502,7 +502,7 @@ function stepDrops(st) {
   }
   for (const id of auto) collect(st, id);
   if (gone.length) {
-    for (const d of gone) { if (d.kind === 'ingot') st.stats.missed += d.v; ev(st, 'zbledel', { id: d.id, r: d.r, x: d.x }); }
+    for (const d of gone) { if (d.kind === 'ingot') st.stats.missed += d.v; ev(st, 'zbledel', { id: d.id, kind: d.kind, r: d.r, x: d.x }); }
     st.drops = st.drops.filter(d => !gone.includes(d));
   }
 }
