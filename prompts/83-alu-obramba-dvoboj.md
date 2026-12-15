@@ -123,7 +123,7 @@ Supabase z več napravami).
 - **Zanka igre** je v `game.js` (`tick`), hitrost ×2 in pavza sta tam in ne v simulaciji; v multiplayerju ju mora upravljati host.
 
 ## Spoznanja iz 2. dela
-**Stanje:** 2. del je narejen (`@@`, 16. 12. 2026). Kjer se razlikuje od »Spoznanj iz 1. dela«, velja ta razdelek.
+**Stanje:** 2. del je narejen (`db189d6`, 16. 12. 2026). Kjer se razlikuje od »Spoznanj iz 1. dela«, velja ta razdelek.
 
 - **Pošiljanje rjavcev že obstaja:** ukaz `{t:'poslji', r, k}` (r 0–4, k id rjavca). Cene so v `B.send`, razmik med pošiljkama `B.reverse.cd` (0,6 s),
   proračun `st.rja`, pojedena celica vrne rjo. `canSend(st, r, k)` vrne '' ali razlog. Deluje samo, če ima nivo `reverse: { cards, rja }`;

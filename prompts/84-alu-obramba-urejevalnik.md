@@ -113,7 +113,7 @@ V končnem odgovoru kratko povzemi: kaj je narejeno, kaj moram narediti v Supaba
 - Barve viličarja iz skladišča (`SKINS` v `progress.js`) se kupijo z vijaki igre, ne s kovanci huba; predmeti iz trgovine naj bodo drugi.
 
 ## Spoznanja iz 2. dela
-**Stanje:** 2. del je narejen (`@@`, 16. 12. 2026). Kjer se razlikuje od »Spoznanj iz 1. dela«, velja ta razdelek.
+**Stanje:** 2. del je narejen (`db189d6`, 16. 12. 2026). Kjer se razlikuje od »Spoznanj iz 1. dela«, velja ta razdelek.
 
 - **Format nivoja** je dobil: `world` 1–5, `water` [vrstice od 1], `roof`, `fog`, `storm`, `boss`, `locked`, `hpMul`, `rate`, `noMowers`, `prep`, `repairs`,
   `dark`, `bowl`, `hunt`. Vse preveri `validateLevel`, opis je v `games/alu-obramba/README.md`. Teren sveta je samo privzeta vrednost (`TERRAINS`).

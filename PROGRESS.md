@@ -3480,7 +3480,7 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Način s prijavo: sinhronizacija v `game_saves` med dvema napravama in dnevna lestvica v Supabaseu (testirano lokalno in z enotskimi testi).
 - Težavnost s pravimi igralci.
 
-# Alu obramba — svetovi 3–5, šef, načini in uganke, 2. del (prompt 82, 16. 12. 2026, commit `@@`)
+# Alu obramba — svetovi 3–5, šef, načini in uganke, 2. del (prompt 82, 16. 12. 2026, commit `db189d6`)
 
 ## Načrt
 - [x] Svetovi Hladilni kanal, Dimna hala, Streha hale (30 nivojev), 13 strojev in 11 rjavcev (s šefom), podloge, dim, voda, loki, nevihta
