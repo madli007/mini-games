@@ -9,7 +9,7 @@
      at   datum prvega vnosa (YYYY-MM-DD)
      d, m, n, src   dogodek, ki je dal trenutno stopnjo: datum, način, poskusi, vir ('dan' | 'arhiv' | 'vadba')
    ===================================================================== */
-import { POOL_IDS, HINT_MODE_IDS, TEAMS, MEDIUM_LABEL, inPool, addDays, weekday, isHintMode, modeLabel } from './logic.js';
+import { POOL_IDS, HINT_MODE_IDS, TEAMS, MEDIUM_LABEL, inPool, addDays, weekday, isHintMode, isPuzzleMode, modeLabel, V4_MODE_IDS, ODDONE_MODE_ID } from './logic.js';
 
 export const TIER = { SEEN: 0, BRONZE: 1, SILVER: 2, GOLD: 3 };
 export const TIER_ICON = { 0: '👁️', 1: '🥉', 2: '🥈', 3: '🥇' };
@@ -23,6 +23,7 @@ export const goldLimit = mode => (mode === 'dosje' || mode === 'opis' ? 2 : 3);
 /** Poskusi v shranjenem stanju dneva (Klasika: vrstice; načini z namigi: napačni + pravilni). */
 export function gameAttempts(mode, g) {
   if (!g) return 0;
+  if (mode === ODDONE_MODE_ID) return g.correct | 0;   // Vsiljivec: število pravilnih (0–5), več je bolje
   if (isHintMode(mode)) return (g.wrong | 0) + (g.solved && !g.gaveUp ? 1 : 0);
   return Array.isArray(g.guesses) ? g.guesses.length : 0;
 }
@@ -89,6 +90,15 @@ export function historyEvents(entries, known = null) {
           if (known && !known.has(id)) continue;
           out.push({ heroId: id, ev: { t: TIER.BRONZE, d: date, m: mode, n: null, src: kind === 'a' ? 'arhiv' : 'dan' } });
         }
+      }
+      continue;
+    }
+    // Vsiljivec in Trak (prompt 68): liki pravilnih rund / pravilno razvrščeni so le 👁️ videni (niso bili uganjeni)
+    if (V4_MODE_IDS.includes(mode)) {
+      if (!g || !isDate(date)) continue;
+      for (const id of Array.isArray(g.seen) ? g.seen : []) {
+        if (known && !known.has(id)) continue;
+        out.push({ heroId: id, ev: { t: TIER.SEEN, d: date, m: mode, n: null, src: kind === 'a' ? 'arhiv' : 'dan' } });
       }
       continue;
     }
@@ -230,7 +240,7 @@ export function filterHerodex(heroes, coll, f = {}) {
 
 const fmtD = d => { const [y, m, x] = d.split('-').map(Number); return `${x}. ${m}. ${y}`; };
 const plural = n => (n % 100 === 1 ? 'poskus' : n % 100 === 2 ? 'poskusa' : n % 100 === 3 || n % 100 === 4 ? 'poskusi' : 'poskusov');
-const sourceMode = m => (m === 'skupine' ? 'Skupine' : m && (POOL_IDS.includes(m) || HINT_MODE_IDS.includes(m)) ? (isHintMode(m) ? modeLabel(m) : m === 'klasika' ? 'Klasika' : modeLabel(m)) : null);
+const sourceMode = m => (isPuzzleMode(m) ? modeLabel(m) : m && (POOL_IDS.includes(m) || HINT_MODE_IDS.includes(m)) ? (isHintMode(m) ? modeLabel(m) : m === 'klasika' ? 'Klasika' : modeLabel(m)) : null);
 
 /** Vrstica »Uganjen: 14. 12. 2026, Klasika, 3 poskusi« (ali »Viden: …«). */
 export function entryLine(e) {
@@ -241,7 +251,7 @@ export function entryLine(e) {
   if (ml) parts.push(ml);
   if (e.src && e.src !== 'dan') parts.push(SOURCE_LABEL[e.src] || e.src);
   if (e.n) parts.push(`${e.n} ${plural(e.n)}`);
-  return `${isFound(e) ? 'Uganjen' : 'Viden (predano)'}: ${parts.join(', ')}`;
+  return `${isFound(e) ? 'Uganjen' : V4_MODE_IDS.includes(e.m) ? 'Viden' : 'Viden (predano)'}: ${parts.join(', ')}`;
 }
 
 export const mediumLabel = m => (m ? MEDIUM_LABEL[m] : 'ni v MCU');
@@ -315,9 +325,11 @@ const finishedGame = g => !!(g && (g.solved || g.gaveUp || g.lost));
  * Agregati dneva (isto pravilo kot private.herodle_day_stats v SQL).
  * @param {string} mode
  * @param {object[]} games stanja dneva vseh igralcev (iz herodle_state ali lokalnih profilov)
- * @returns {{players:number, finished:number, solved:number, pct:number|null, avg:number|null, hist:number[]}}
+ * Vsiljivec: solved = ≥ 4/5, avg = povprečje pravilnih vseh, ki so končali, hist[0…5] = število pravilnih, ms = povprečni čas.
+ * @returns {{players:number, finished:number, solved:number, pct:number|null, avg:number|null, hist:number[], ms?:number|null}}
  */
 export function dayStatsAgg(mode, games) {
+  if (mode === ODDONE_MODE_ID) return oddoneStatsAgg(games);
   let players = 0, finished = 0, solved = 0, sum = 0;
   const hist = Array(DAY_BUCKETS).fill(0);
   for (const g of games || []) {
@@ -338,6 +350,27 @@ export function dayStatsAgg(mode, games) {
   };
 }
 
+function oddoneStatsAgg(games) {
+  const played = (games || []).filter(g => g && typeof g === 'object' && (finishedGame(g) || (Array.isArray(g.guesses) && g.guesses.length)));
+  const fin = played.filter(finishedGame);
+  const num = x => (typeof x === 'number' && x > 0 ? x : 0);
+  const hist = Array(6).fill(0);
+  for (const g of fin) hist[Math.max(0, Math.min(5, g.correct | 0))]++;
+  const mean = f => fin.reduce((a, g) => a + f(g), 0) / fin.length;
+  const solved = fin.filter(g => g.solved).length;
+  return { players: played.length, finished: fin.length, solved,
+    pct: fin.length ? Math.round(100 * solved / fin.length) : null,
+    avg: fin.length ? Math.round(10 * mean(g => Math.max(0, Math.min(5, g.correct | 0)))) / 10 : null,
+    ms: fin.length ? Math.round(mean(g => num(g.ms))) : null, hist };
+}
+
+/** Vsiljivec: odstotek drugih z manj pravilnimi (isti rezultat ni »boljši«). */
+export function betterThanOddone(s, correct) {
+  const others = (s?.finished || 0) - 1;
+  if (others <= 0) return null;
+  return Math.round(100 * s.hist.slice(0, correct).reduce((a, x) => a + x, 0) / others);
+}
+
 /**
  * Odstotek drugih igralcev (ki so dan končali), od katerih si bil boljši.
  * Boljši = rešil v manj poskusih ali rešil, ko oni niso. Sebe ne šteje.
@@ -356,8 +389,11 @@ export function betterThan(s, mine) {
   return Math.round(100 * Math.max(0, Math.min(others, slower + unsolved)) / others);
 }
 
-/** Boljši od povprečja dneva: rešeno v manj poskusih od povprečja rešenih. */
-export const beatsAverage = (s, mine) => !!(s && mine && mine.solved && s.avg != null && s.solved >= 2 && mine.attempts < s.avg);
+/** Boljši od povprečja dneva: rešeno v manj poskusih od povprečja rešenih (Vsiljivec: več pravilnih od povprečja). */
+export const beatsAverage = (s, mine, mode = null) => (mode === ODDONE_MODE_ID
+  ? !!(s && mine?.done && s.avg != null && s.finished >= 2 && mine.attempts > s.avg)
+  : beatsAttempts(s, mine));
+const beatsAttempts = (s, mine) => !!(s && mine && mine.solved && s.avg != null && s.solved >= 2 && mine.attempts < s.avg);
 
 /** Zaporedni dnevi do `today` (vključno), ko si bil v Klasiki (kateri koli bazen) boljši od povprečja. */
 export function beatStreak(cmp, today, modes = POOL_IDS) {

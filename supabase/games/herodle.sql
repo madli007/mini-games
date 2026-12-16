@@ -11,6 +11,7 @@
 --  herodle_progress        napačni poskusi v načinih z namigi (vsak bere svoje, piše SAMO RPC)
 --  herodle_collection      Herodex (prompt 42): zbirka likov, piše SAMO RPC herodle_collect (glej konec datoteke)
 --  herodle_groups          uganke načina Skupine (prompt 43, konec datoteke); za anon/authenticated NI berljiva
+--  herodle_oddone, herodle_timeline   uganki Vsiljivec in Trak (prompt 68, konec datoteke); za anon/authenticated NISTA berljivi
 --
 --  RPC (security definer v private, security invoker ovojnice v public):
 --    herodle_check(p_mode, p_date, p_hero_id)        → { solved, result } (id lika le, ko je rešen);
@@ -67,14 +68,14 @@ insert into private.herodle_secret (id, salt)
 -- ---------------------------------------------------------------- razpored
 create table if not exists public.herodle_daily (
   date     date not null,
-  mode     text not null check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine')),
+  mode     text not null check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine')),
   hero_id  text not null references public.herodle_heroes(id),
   primary key (date, mode)
 );
 -- 2. faza: novi načini (za obstoječo tabelo)
 alter table public.herodle_daily drop constraint if exists herodle_daily_mode_check;
 alter table public.herodle_daily add constraint herodle_daily_mode_check
-  check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine'));
+  check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine'));
 create index if not exists herodle_daily_mode_date on public.herodle_daily (mode, date);
 create index if not exists herodle_daily_hero on public.herodle_daily (hero_id);
 alter table public.herodle_daily enable row level security;
@@ -85,13 +86,13 @@ revoke all on table public.herodle_daily from public, anon, authenticated;
 create table if not exists public.herodle_giveups (
   user_id     uuid not null default auth.uid() references public.profiles(id) on delete cascade,
   date        date not null,
-  mode        text not null check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine')),
+  mode        text not null check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine')),
   created_at  timestamptz not null default now(),
   primary key (user_id, date, mode)
 );
 alter table public.herodle_giveups drop constraint if exists herodle_giveups_mode_check;
 alter table public.herodle_giveups add constraint herodle_giveups_mode_check
-  check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine'));
+  check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine'));
 alter table public.herodle_giveups enable row level security;
 drop policy if exists herodle_giveups_select on public.herodle_giveups;
 create policy herodle_giveups_select on public.herodle_giveups for select to authenticated using (user_id = (select auth.uid()));
@@ -126,7 +127,7 @@ alter table public.herodle_hints add constraint herodle_hints_sil_check check (s
 create table if not exists public.herodle_progress (
   user_id     uuid not null references public.profiles(id) on delete cascade,
   date        date not null,
-  mode        text not null check (mode in ('emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine')),
+  mode        text not null check (mode in ('vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine')),
   wrong       int not null default 0 check (wrong between 0 and 1000),
   solved      boolean not null default false,
   updated_at  timestamptz not null default now(),
@@ -136,7 +137,7 @@ create table if not exists public.herodle_progress (
 alter table public.herodle_progress add column if not exists found jsonb not null default '[]'::jsonb;
 alter table public.herodle_progress add column if not exists tries jsonb not null default '[]'::jsonb;
 alter table public.herodle_progress drop constraint if exists herodle_progress_mode_check;
-alter table public.herodle_progress add constraint herodle_progress_mode_check check (mode in ('emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine'));
+alter table public.herodle_progress add constraint herodle_progress_mode_check check (mode in ('vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine'));
 alter table public.herodle_progress enable row level security;
 drop policy if exists herodle_progress_select on public.herodle_progress;
 create policy herodle_progress_select on public.herodle_progress for select to authenticated using (user_id = (select auth.uid()));
@@ -176,6 +177,11 @@ revoke all on function private.herodle_today() from public, anon;
 create or replace function private.herodle_v3_from()
 returns date language sql immutable set search_path = '' as $$ select date '2026-12-08'; $$;
 revoke all on function private.herodle_v3_from() from public, anon, authenticated;
+
+-- prompt 68: prvi dan Vsiljivca in Traka (= MODES_V4_FROM v logic.js)
+create or replace function private.herodle_v4_from()
+returns date language sql immutable set search_path = '' as $$ select date '2026-12-17'; $$;
+revoke all on function private.herodle_v4_from() from public, anon, authenticated;
 
 -- Konec uganke brez rešitve (= hintLost v logic.js): Dosje po 6 napačnih, Opis po 5.
 create or replace function private.herodle_hint_lost(p_mode text, p_wrong int)
@@ -355,10 +361,11 @@ create or replace function private.herodle_guard(p_mode text, p_date date)
 returns void language plpgsql stable set search_path = '' as $$
 begin
   if auth.uid() is null then raise exception 'not_authenticated'; end if;
-  if p_mode is null or p_mode not in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine') then raise exception 'invalid_mode'; end if;
+  if p_mode is null or p_mode not in ('klasika', 'klasika-mcu', 'klasika-dc', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine') then raise exception 'invalid_mode'; end if;
   if p_date is null or p_date < date '2026-11-22' then raise exception 'invalid_date'; end if;
   -- prompt 67: Opis in Silhueta imata dnevne uganke šele od MODES_V3_FROM (logic.js)
   if p_mode in ('opis', 'silhueta') and p_date < private.herodle_v3_from() then raise exception 'invalid_date'; end if;
+  if p_mode in ('vsiljivec', 'trak') and p_date < private.herodle_v4_from() then raise exception 'invalid_date'; end if;
   if p_date > private.herodle_today() then raise exception 'future_date'; end if;
 end $$;
 revoke all on function private.herodle_guard(text, date) from public, anon, authenticated;
@@ -404,6 +411,9 @@ begin
   perform private.herodle_guard(p_mode, p_date);
   -- Skupine (prompt 43): p_hero_id = 4 id-ji, ločeni z vejico
   if p_mode = 'skupine' then return private.herodle_groups_check(p_date, p_hero_id); end if;
+  -- prompt 68: Vsiljivec 'runda:id:ms', Trak 5 id-jev po vrsti, ločenih z vejico
+  if p_mode = 'vsiljivec' then return private.herodle_oddone_check(p_date, p_hero_id); end if;
+  if p_mode = 'trak' then return private.herodle_timeline_check(p_date, p_hero_id); end if;
   select * into g from public.herodle_heroes h where h.id = p_hero_id;
   if not found then raise exception 'unknown_hero'; end if;
   if not private.herodle_in_pool(p_mode, g.universe, g.in_mcu) then raise exception 'not_in_pool'; end if;
@@ -458,6 +468,10 @@ begin
     return (select jsonb_build_object('tiles', to_jsonb(x.tiles), 'groups', private.herodle_groups_public(x.groups))
       from public.herodle_groups x where x.date = p_date);
   end if;
+  if p_mode in ('vsiljivec', 'trak') then
+    if p_date >= private.herodle_today() then raise exception 'not_past'; end if;
+    return private.herodle_puzzle_full(p_mode, p_date);
+  end if;
   if p_date >= private.herodle_today() then
     if not coalesce(p_give_up, false) then raise exception 'not_past'; end if;
     perform 1 from public.profiles p where p.id = auth.uid();
@@ -489,6 +503,8 @@ declare
 begin
   perform private.herodle_guard(p_mode, p_date);
   if p_mode = 'skupine' then return private.herodle_groups_state(p_date); end if;
+  if p_mode = 'vsiljivec' then return private.herodle_oddone_state(p_date); end if;
+  if p_mode = 'trak' then return private.herodle_timeline_state(p_date); end if;
   if p_mode not in ('emoji', 'kostum', 'dosje', 'opis', 'silhueta') then raise exception 'invalid_mode'; end if;
   tid := private.herodle_target(p_mode, p_date);
   select x.wrong, x.solved into w, sol from public.herodle_progress x
@@ -641,10 +657,30 @@ declare
   res     jsonb;
 begin
   if uid is null then raise exception 'not_authenticated'; end if;
-  if p_mode not in ('klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta') then raise exception 'invalid_mode'; end if;
+  if p_mode not in ('klasika', 'klasika-mcu', 'klasika-dc', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta') then raise exception 'invalid_mode'; end if;
   if p_date is null or p_date > today or p_date < date '2026-11-22' then raise exception 'invalid_date'; end if;
   if p_mode in ('opis', 'silhueta') and p_date < private.herodle_v3_from() then raise exception 'invalid_date'; end if;
+  if p_mode in ('vsiljivec', 'trak') and p_date < private.herodle_v4_from() then raise exception 'invalid_date'; end if;
   v_key := 'g:' || p_mode || ':' || to_char(p_date, 'YYYY-MM-DD');
+  if p_mode = 'vsiljivec' then
+  -- prompt 68: več pravilnih je bolje; hist = igralci po številu pravilnih 0–5, ms = povprečni čas (= oddoneStatsAgg)
+  with g as (
+    select coalesce(s.value -> 'solved' = 'true'::jsonb, false) as solved,
+      coalesce(s.value -> 'lost' = 'true'::jsonb, false) as lost,
+      case when jsonb_typeof(s.value -> 'guesses') = 'array' then jsonb_array_length(s.value -> 'guesses') else 0 end as ng,
+      case when jsonb_typeof(s.value -> 'correct') = 'number' then greatest(0, least(5, (s.value ->> 'correct')::numeric::int)) else 0 end as c,
+      case when jsonb_typeof(s.value -> 'ms') = 'number' then greatest(0, least(3000000, (s.value ->> 'ms')::numeric)) else 0 end as ms
+    from public.herodle_state s where s.key = v_key and jsonb_typeof(s.value) = 'object'
+  ), f as (select g.* from g where g.solved or g.lost)
+  select jsonb_build_object(
+    'players', (select count(*) from g where g.solved or g.lost or g.ng > 0)::int,
+    'finished', count(*)::int,
+    'solved', count(*) filter (where f.solved)::int,
+    'pct', case when count(*) > 0 then round(100.0 * count(*) filter (where f.solved) / count(*))::int end,
+    'avg', round(avg(f.c)::numeric, 1), 'ms', round(avg(f.ms))::int,
+    'hist', (select jsonb_agg((select count(*) from f q where q.c = b)::int order by b) from generate_series(0, 5) b)
+  ) into res from f;
+  else
   with g as (
     select coalesce(s.value -> 'solved' = 'true'::jsonb, false) as solved,
       coalesce(s.value -> 'gaveUp' = 'true'::jsonb, false) as gave,
@@ -669,6 +705,7 @@ begin
     'hist', (select jsonb_agg(coalesce((select count(*) from p q where q.ok and least(10, greatest(1, q.n)) = b), 0)::int order by b)
              from generate_series(1, 10) b)
   ) into res from p;
+  end if;
   if p_date = today then
     select s.value into mine from public.herodle_state s where s.user_id = uid and s.key = v_key;
     if mine is null or not (coalesce(mine -> 'solved' = 'true'::jsonb, false) or coalesce(mine -> 'gaveUp' = 'true'::jsonb, false)
@@ -867,3 +904,338 @@ begin
   return ins;
 end $$;
 revoke all on function private.herodle_groups_import(jsonb) from public, anon, authenticated;
+
+-- =====================================================================
+--  PROMPT 68 — Vsiljivec 🕵️ (5 rund po 5 likov) in Časovni trak ⏳ (5 likov po letu), od private.herodle_v4_from()
+--
+--  herodle_oddone          rounds = [{ ids[5] (premešani), odd, label, reason }] × 5; NI berljiva
+--  herodle_timeline        ids = pravilni vrstni red, key = 'comic' (prvi strip) | 'mcu' (debi v MCU); NI berljiva
+--    Uganke ustvari tools/herodle-oddone.mjs s SKRIVNIM seedom (okolje HERODLE_PUZZLES_SEED, nikoli v repo) in jih uvozita
+--    private.herodle_oddone_import / herodle_timeline_import (samo lastnik baze; pretekli in današnji dnevi se ne prepišejo).
+--  herodle_progress        'vsiljivec': tries = [{ r, id, ok, ms }], wrong = napačni · 'trak': tries = [[5 id-jev], …], wrong = napačni poskusi
+--                          (čas meri odjemalec na časten način, strežnik ga le shrani)
+--  RPC:
+--    herodle_oddone_today(p_date)     → { rounds: [[5 id-jev] × 5] } (brez vsiljivca, kategorije in razloga)
+--    herodle_timeline_today(p_date)   → { tiles, key } (premešano s skrivno soljo)
+--    herodle_check('vsiljivec', d, 'runda:id:ms') → { answer, answers, … }; ista runda drugič → already_answered
+--    herodle_check('trak', d, 'a,b,c,d,e')        → { kind: try|repeat, tries, colors, solved, lost, ids? }
+--    herodle_hint(način, d)           → stanje po osvežitvi (rešitev le za odgovorjene runde / po koncu)
+--    herodle_reveal(način, d)         → cela uganka samo za pretekle dneve (arhiv)
+--  Pravila so enaka step() v games/herodle/oddone.js in timeline.js — pri spremembi popravi obe.
+-- =====================================================================
+create table if not exists public.herodle_oddone (
+  date        date primary key,
+  rounds      jsonb not null check (jsonb_typeof(rounds) = 'array' and jsonb_array_length(rounds) = 5),
+  created_at  timestamptz not null default now()
+);
+create table if not exists public.herodle_timeline (
+  date        date primary key,
+  ids         text[] not null check (cardinality(ids) = 5),
+  key         text not null check (key in ('comic', 'mcu')),
+  created_at  timestamptz not null default now()
+);
+alter table public.herodle_oddone enable row level security;
+alter table public.herodle_timeline enable row level security;
+-- brez pravil: uganki berejo SAMO security definer funkcije spodaj
+revoke all on table public.herodle_oddone from public, anon, authenticated;
+revoke all on table public.herodle_timeline from public, anon, authenticated;
+
+-- ---------------------------------------------------------------- Vsiljivec
+-- Stanje igralca: odgovorjene runde z rešitvijo (neodgovorjene ostanejo skrite)
+create or replace function private.herodle_oddone_out(p_rounds jsonb, p_tries jsonb)
+returns jsonb language sql immutable set search_path = '' as $$
+  with a as (
+    select t || jsonb_build_object('odd', p_rounds -> (t ->> 'r')::int -> 'odd', 'label', p_rounds -> (t ->> 'r')::int -> 'label',
+      'reason', p_rounds -> (t ->> 'r')::int -> 'reason') as j, (t ->> 'r')::int as r, (t ->> 'ok')::boolean as ok
+    from jsonb_array_elements(p_tries) t
+  )
+  select jsonb_build_object('answers', coalesce(jsonb_agg(a.j order by a.r), '[]'::jsonb), 'correct', count(*) filter (where a.ok)::int,
+    'solved', count(*) >= 5 and count(*) filter (where a.ok) >= 4, 'lost', count(*) >= 5 and count(*) filter (where a.ok) < 4) from a;
+$$;
+revoke all on function private.herodle_oddone_out(jsonb, jsonb) from public, anon, authenticated;
+
+create or replace function private.herodle_oddone_state(p_date date)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  rs  jsonb;
+  tr  jsonb;
+begin
+  perform private.herodle_guard('vsiljivec', p_date);
+  select x.rounds into rs from public.herodle_oddone x where x.date = p_date;
+  if rs is null then raise exception 'no_puzzle'; end if;
+  select x.tries into tr from public.herodle_progress x where x.user_id = auth.uid() and x.date = p_date and x.mode = 'vsiljivec';
+  return private.herodle_oddone_out(rs, coalesce(tr, '[]'::jsonb));
+end $$;
+revoke all on function private.herodle_oddone_state(date) from public, anon, authenticated;
+
+-- Odgovor (kliče ga herodle_check). p_arg: 'runda:id' ali 'runda:id:ms'
+create or replace function private.herodle_oddone_check(p_date date, p_arg text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  rs   jsonb;
+  pr   public.herodle_progress;
+  m    text[];
+  r    int;
+  ans  jsonb;
+  t    jsonb;
+  res  jsonb;
+begin
+  perform private.herodle_guard('vsiljivec', p_date);
+  perform 1 from public.profiles p where p.id = auth.uid();
+  if not found then raise exception 'no_profile'; end if;
+  select x.rounds into rs from public.herodle_oddone x where x.date = p_date;
+  if rs is null then raise exception 'no_puzzle'; end if;
+  m := regexp_match(coalesce(p_arg, ''), '^([0-4]):([a-z0-9-]{2,40})(?::([0-9]{1,7}))?$');
+  if m is null then raise exception 'invalid_round'; end if;
+  r := m[1]::int;
+  if not (rs -> r -> 'ids') ? m[2] then raise exception 'invalid_round'; end if;
+  insert into public.herodle_progress (user_id, date, mode) values (auth.uid(), p_date, 'vsiljivec') on conflict do nothing;
+  select * into pr from public.herodle_progress x where x.user_id = auth.uid() and x.date = p_date and x.mode = 'vsiljivec' for update;
+  if jsonb_array_length(pr.tries) >= 5 then raise exception 'finished'; end if;
+  if exists (select 1 from jsonb_array_elements(pr.tries) e where (e ->> 'r')::int = r) then raise exception 'already_answered'; end if;
+  ans := jsonb_build_object('r', r, 'id', m[2], 'ok', (rs -> r ->> 'odd') = m[2], 'ms', least(600000, coalesce(m[3], '0')::int));
+  t := pr.tries || jsonb_build_array(ans);
+  res := private.herodle_oddone_out(rs, t);
+  update public.herodle_progress x set tries = t, wrong = jsonb_array_length(t) - (res ->> 'correct')::int, solved = (res ->> 'solved')::boolean, updated_at = now()
+    where x.user_id = auth.uid() and x.date = p_date and x.mode = 'vsiljivec';
+  return res || jsonb_build_object('answer', (select e from jsonb_array_elements(res -> 'answers') e where (e ->> 'r')::int = r));
+end $$;
+revoke all on function private.herodle_oddone_check(date, text) from public, anon, authenticated;
+
+create or replace function private.herodle_oddone_today(p_date date)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  rs  jsonb;
+begin
+  perform private.herodle_guard('vsiljivec', p_date);
+  select x.rounds into rs from public.herodle_oddone x where x.date = p_date;
+  if rs is null then raise exception 'no_puzzle'; end if;
+  return jsonb_build_object('rounds', (select jsonb_agg(e -> 'ids' order by o) from jsonb_array_elements(rs) with ordinality t(e, o)));
+end $$;
+revoke all on function private.herodle_oddone_today(date) from public, anon;
+grant execute on function private.herodle_oddone_today(date) to authenticated;
+
+create or replace function public.herodle_oddone_today(p_date date)
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  select private.herodle_oddone_today(p_date);
+$$;
+revoke all on function public.herodle_oddone_today(date) from public, anon;
+grant execute on function public.herodle_oddone_today(date) to authenticated;
+
+-- ---------------------------------------------------------------- Časovni trak
+-- Barve poskusa: 'g' pravo mesto, 'y' sosednje (±1), 'r' dlje (= colorsFor)
+create or replace function private.herodle_timeline_colors(p_ids text[], p_order jsonb)
+returns jsonb language sql immutable set search_path = '' as $$
+  select jsonb_agg(case abs(array_position(p_ids, v) - o::int) when 0 then 'g' when 1 then 'y' else 'r' end order by o)
+  from jsonb_array_elements_text(p_order) with ordinality t(v, o);
+$$;
+revoke all on function private.herodle_timeline_colors(text[], jsonb) from public, anon, authenticated;
+
+create or replace function private.herodle_timeline_out(p_ids text[], p_tries jsonb)
+returns jsonb language sql immutable set search_path = '' as $$
+  with s as (select coalesce(p_tries -> -1 = to_jsonb(p_ids), false) as solved, jsonb_array_length(p_tries) as n)
+  select jsonb_build_object('tries', p_tries, 'solved', s.solved, 'lost', not s.solved and s.n >= 3,
+    'colors', coalesce((select jsonb_agg(private.herodle_timeline_colors(p_ids, e) order by o) from jsonb_array_elements(p_tries) with ordinality t(e, o)), '[]'::jsonb))
+    || case when s.solved or s.n >= 3 then jsonb_build_object('ids', to_jsonb(p_ids)) else '{}'::jsonb end
+  from s;
+$$;
+revoke all on function private.herodle_timeline_out(text[], jsonb) from public, anon, authenticated;
+
+create or replace function private.herodle_timeline_state(p_date date)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  sol  text[];
+  tr   jsonb;
+begin
+  perform private.herodle_guard('trak', p_date);
+  select x.ids into sol from public.herodle_timeline x where x.date = p_date;
+  if sol is null then raise exception 'no_puzzle'; end if;
+  select x.tries into tr from public.herodle_progress x where x.user_id = auth.uid() and x.date = p_date and x.mode = 'trak';
+  return private.herodle_timeline_out(sol, coalesce(tr, '[]'::jsonb));
+end $$;
+revoke all on function private.herodle_timeline_state(date) from public, anon, authenticated;
+
+-- Poskus (kliče ga herodle_check). p_arg: 5 id-jev od najstarejšega do najnovejšega, ločenih z vejico
+create or replace function private.herodle_timeline_check(p_date date, p_arg text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  sol   text[];
+  pr    public.herodle_progress;
+  ord   text[] := string_to_array(left(coalesce(p_arg, ''), 400), ',');
+  prev  jsonb;
+  st    jsonb;
+  t     jsonb;
+begin
+  perform private.herodle_guard('trak', p_date);
+  perform 1 from public.profiles p where p.id = auth.uid();
+  if not found then raise exception 'no_profile'; end if;
+  select x.ids into sol from public.herodle_timeline x where x.date = p_date;
+  if sol is null then raise exception 'no_puzzle'; end if;
+  if cardinality(ord) <> 5 or not (ord @> sol and ord <@ sol) then raise exception 'invalid_order'; end if;
+  insert into public.herodle_progress (user_id, date, mode) values (auth.uid(), p_date, 'trak') on conflict do nothing;
+  select * into pr from public.herodle_progress x where x.user_id = auth.uid() and x.date = p_date and x.mode = 'trak' for update;
+  st := private.herodle_timeline_out(sol, pr.tries);
+  if (st ->> 'solved')::boolean or (st ->> 'lost')::boolean then raise exception 'finished'; end if;
+  -- ponovljena razvrstitev ne stane poskusa
+  if pr.tries @> jsonb_build_array(to_jsonb(ord)) and exists (select 1 from jsonb_array_elements(pr.tries) e where e = to_jsonb(ord)) then
+    return st || jsonb_build_object('kind', 'repeat');
+  end if;
+  -- zelena mesta zadnjega poskusa so zaklenjena
+  prev := pr.tries -> -1;
+  if prev is not null and exists (select 1 from generate_series(1, 5) i where prev ->> (i - 1) = sol[i] and ord[i] <> sol[i]) then raise exception 'invalid_order'; end if;
+  t := pr.tries || jsonb_build_array(to_jsonb(ord));
+  st := private.herodle_timeline_out(sol, t);
+  update public.herodle_progress x set tries = t, solved = (st ->> 'solved')::boolean,
+      wrong = jsonb_array_length(t) - case when (st ->> 'solved')::boolean then 1 else 0 end, updated_at = now()
+    where x.user_id = auth.uid() and x.date = p_date and x.mode = 'trak';
+  return st || jsonb_build_object('kind', 'try');
+end $$;
+revoke all on function private.herodle_timeline_check(date, text) from public, anon, authenticated;
+
+-- Premešan vrstni red (stalen za dan, iz skrivne soli; nikoli že pravilen)
+create or replace function private.herodle_timeline_tiles(p_date date, p_ids text[])
+returns text[] language sql stable security definer set search_path = '' as $$
+  with s as (select array_agg(u order by md5(x.salt || 'trak' || p_date::text || u)) as a from private.herodle_secret x, unnest(p_ids) u where x.id = 1)
+  select case when s.a = p_ids then array(select p_ids[i] from generate_series(5, 1, -1) i) else s.a end from s;
+$$;
+revoke all on function private.herodle_timeline_tiles(date, text[]) from public, anon, authenticated;
+
+create or replace function private.herodle_timeline_today(p_date date)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  pz  public.herodle_timeline;
+begin
+  perform private.herodle_guard('trak', p_date);
+  select * into pz from public.herodle_timeline x where x.date = p_date;
+  if not found then raise exception 'no_puzzle'; end if;
+  return jsonb_build_object('tiles', to_jsonb(private.herodle_timeline_tiles(p_date, pz.ids)), 'key', pz.key);
+end $$;
+revoke all on function private.herodle_timeline_today(date) from public, anon;
+grant execute on function private.herodle_timeline_today(date) to authenticated;
+
+create or replace function public.herodle_timeline_today(p_date date)
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  select private.herodle_timeline_today(p_date);
+$$;
+revoke all on function public.herodle_timeline_today(date) from public, anon;
+grant execute on function public.herodle_timeline_today(date) to authenticated;
+
+-- Cela uganka (arhiv): kliče jo herodle_reveal PO preverjanju, da je dan pretekel
+create or replace function private.herodle_puzzle_full(p_mode text, p_date date)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  res  jsonb;
+begin
+  if p_mode = 'vsiljivec' then
+    select jsonb_build_object('rounds', x.rounds) into res from public.herodle_oddone x where x.date = p_date;
+  else
+    select jsonb_build_object('ids', to_jsonb(x.ids), 'key', x.key, 'tiles', to_jsonb(private.herodle_timeline_tiles(p_date, x.ids))) into res
+      from public.herodle_timeline x where x.date = p_date;
+  end if;
+  if res is null then raise exception 'no_puzzle'; end if;
+  return res;
+end $$;
+revoke all on function private.herodle_puzzle_full(text, date) from public, anon, authenticated;
+
+-- ---------------------------------------------------------------- uvoz (SAMO lastnik baze; tools/herodle-oddone.mjs)
+-- Kompakten zapis: lik in oznaka sta dvomestni osnovi 36. Liki so indeksi v seznamu id-jev po abecedi (collate "C");
+-- p_heroes = md5 tega seznama, p_md5 = md5(p_data) — napačno prilepljeni ali zastareli podatki se zavrnejo.
+create or replace function private.herodle_b36(p text)
+returns int language sql immutable set search_path = '' as $$
+  select (strpos('0123456789abcdefghijklmnopqrstuvwxyz', substr(p, 1, 1)) - 1) * 36 + strpos('0123456789abcdefghijklmnopqrstuvwxyz', substr(p, 2, 1)) - 1;
+$$;
+revoke all on function private.herodle_b36(text) from public, anon, authenticated;
+
+create or replace function private.herodle_import_heroes(p_heroes text, p_data text, p_md5 text)
+returns text[] language plpgsql stable set search_path = '' as $$
+declare
+  hs  text[];
+begin
+  if md5(p_data) is distinct from p_md5 then raise exception 'bad_checksum'; end if;
+  select array_agg(h.id order by h.id collate "C") into hs from public.herodle_heroes h;
+  if md5(array_to_string(hs, ',')) is distinct from p_heroes then raise exception 'heroes_changed'; end if;
+  return hs;
+end $$;
+revoke all on function private.herodle_import_heroes(text, text, text) from public, anon, authenticated;
+
+-- Razlog za vsiljivca (= reasonText v oddone.js)
+create or replace function private.herodle_oddone_reason(p_label text, p_decoy text, p_universe text)
+returns text language sql immutable set search_path = '' as $$
+  select case when p_decoy is not null then '»' || translate(p_decoy, '»«', '›‹') || '« velja za vseh pet, »' || translate(p_label, '»«', '›‹') || '« le za štiri.'
+    when p_universe is not null then 'Isti univerzum (' || p_universe || '), a ni član: »' || translate(p_label, '»«', '›‹') || '«.'
+    else 'Ni član: »' || translate(p_label, '»«', '›‹') || '«.' end;
+$$;
+revoke all on function private.herodle_oddone_reason(text, text, text) from public, anon, authenticated;
+
+-- Vsiljivec: 75 znakov na dan = 5 rund × (5 likov po 2 znaka + mesto vsiljivca 0–4 + kategorija + zavajajoča kategorija | 'zu' isti univerzum | 'zz' nič)
+create or replace function private.herodle_oddone_import(p_from date, p_labels jsonb, p_data text, p_heroes text, p_md5 text)
+returns int language plpgsql security definer set search_path = '' as $$
+declare
+  hs   text[] := private.herodle_import_heroes(p_heroes, p_data, p_md5);
+  n    int := length(p_data) / 75;
+  i    int;
+  k    int;
+  s    text;
+  x    text;
+  ids  text[];
+  odd  text;
+  lab  text;
+  rs   jsonb;
+begin
+  if n < 1 or length(p_data) <> n * 75 then raise exception 'bad_length'; end if;
+  for i in 0..n - 1 loop
+    rs := '[]'::jsonb;
+    for k in 0..4 loop
+      s := substr(p_data, i * 75 + k * 15 + 1, 15);
+      ids := array(select hs[private.herodle_b36(substr(s, j * 2 + 1, 2)) + 1] from generate_series(0, 4) j order by j);
+      odd := ids[substr(s, 11, 1)::int + 1];
+      lab := p_labels ->> private.herodle_b36(substr(s, 12, 2));
+      x := substr(s, 14, 2);
+      if cardinality(array_remove(ids, null)) <> 5 or odd is null or lab is null then raise exception 'invalid_day %', p_from + i; end if;
+      rs := rs || jsonb_build_array(jsonb_build_object('ids', to_jsonb(ids), 'odd', odd, 'label', lab, 'reason', private.herodle_oddone_reason(lab,
+        case when x not in ('zu', 'zz') then p_labels ->> private.herodle_b36(x) end,
+        case when x = 'zu' then (select h.universe from public.herodle_heroes h where h.id = odd) end)));
+    end loop;
+    insert into public.herodle_oddone (date, rounds) values (p_from + i, rs)
+      on conflict (date) do update set rounds = excluded.rounds, created_at = now() where public.herodle_oddone.date > private.herodle_today();
+  end loop;
+  return n;
+end $$;
+revoke all on function private.herodle_oddone_import(date, jsonb, text, text, text) from public, anon, authenticated;
+
+-- Trak: 31 znakov na dan = merilo ('c' | 'm') + 3 različice po 5 likov v pravilnem vrstnem redu. Vzame prvo različico brez
+-- likov, ki so ta dan lik dneva v kateri koli Klasiki (da letnica ne izda odgovora), in preveri, da leta strogo naraščajo.
+create or replace function private.herodle_timeline_import(p_from date, p_data text, p_heroes text, p_md5 text)
+returns int language plpgsql security definer set search_path = '' as $$
+declare
+  hs    text[] := private.herodle_import_heroes(p_heroes, p_data, p_md5);
+  n     int := length(p_data) / 31;
+  i     int;
+  v     int;
+  s     text;
+  k     text;
+  ids   text[];
+  pick  text[];
+  ys    int[];
+begin
+  if n < 1 or length(p_data) <> n * 31 then raise exception 'bad_length'; end if;
+  for i in 0..n - 1 loop
+    s := substr(p_data, i * 31 + 1, 31);
+    k := case substr(s, 1, 1) when 'm' then 'mcu' when 'c' then 'comic' end;
+    pick := null;
+    for v in 0..2 loop
+      ids := array(select hs[private.herodle_b36(substr(s, 2 + v * 10 + j * 2, 2)) + 1] from generate_series(0, 4) j order by j);
+      ys := array(select case k when 'mcu' then h.mcu_debut else h.first_comic end
+        from unnest(ids) with ordinality t(u, o) join public.herodle_heroes h on h.id = t.u order by t.o);
+      if cardinality(array_remove(ys, null)) <> 5 or exists (select 1 from generate_series(2, 5) j where ys[j] <= ys[j - 1]) then raise exception 'invalid_day %', p_from + i; end if;
+      if not exists (select 1 from public.herodle_daily d where d.date = p_from + i and d.mode like 'klasika%' and d.hero_id = any(ids)) then
+        pick := ids; exit;
+      end if;
+    end loop;
+    if pick is null then raise exception 'all_variants_conflict %', p_from + i; end if;
+    insert into public.herodle_timeline (date, ids, key) values (p_from + i, pick, k)
+      on conflict (date) do update set ids = excluded.ids, key = excluded.key, created_at = now() where public.herodle_timeline.date > private.herodle_today();
+  end loop;
+  return n;
+end $$;
+revoke all on function private.herodle_timeline_import(date, text, text, text) from public, anon, authenticated;

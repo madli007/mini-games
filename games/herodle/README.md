@@ -1,7 +1,7 @@
 # Herodle 🦸
 
 Dnevna uganka: ugani skritega junaka ali zlobca (Marvel + DC) po barvnih namigih atributov (Klasika), emojijih,
-barvah kostuma ali tajnem dosjeju — ali razvrsti 16 likov v 4 skrite skupine (Skupine 👥).
+barvah kostuma ali tajnem dosjeju — ali reši uganko dneva: Skupine 👥, Vsiljivec 🕵️, Časovni trak ⏳.
 Neuradna fan igra, ni povezana z Marvel ali DC (brez slik, logotipov, citatov).
 
 Faze: 1. podatki, Klasika (3 bazeni, težki način), bonus, statistika, deljenje, Supabase ·
@@ -40,10 +40,13 @@ različice razporeda, težavnost tedna) · **`prompts/42-herodle-zbirka.md` (nar
 | `silhouettes.js` | Silhueta (prompt 67): oblika lika iz podatkov (`SIL[id]`, **dinamično**) |
 | `silhouette-svg.js` | `svgFor(sil, palette, stage, opts)` → SVG 200×300 (aria-label brez imena) |
 | `modes/opis.js`, `modes/silhueta.js` | načina prompta 67 (prek `createHintMode`) |
+| `oddone.js`, `timeline.js` | Vsiljivec in Časovni trak (prompt 68): generator, `validatePuzzle`, pravila `step`, točke, deljenje (brez DOM-a) |
+| `modes/vsiljivec.js`, `modes/trak.js`, `modes/puzzle-end.js` | načina prompta 68 in skupni zaključek (prijatelji, deljenje, odštevalnik) |
+| `../../tools/herodle-oddone.mjs` | uganke Vsiljivca in Traka za Supabase s skrivnim seedom (`HERODLE_PUZZLES_SEED`) |
 | `../../tools/herodle-groups.mjs` | uganke Skupin za Supabase s skrivnim seedom (`HERODLE_GROUPS_SEED`) |
 
 Id-ji načinov (seed lestvice `datum:način`, statistika, Supabase): `klasika`, `klasika-mcu`, `klasika-dc`,
-`emoji`, `kostum`, `dosje`, `opis`, `silhueta` (`ALL_MODE_IDS` v `logic.js` — načini z likom dneva) in `skupine` (`EVERY_MODE_IDS`). `?nacin=emoji` odpre način neposredno.
+`emoji`, `kostum`, `dosje`, `opis`, `silhueta` (`ALL_MODE_IDS` v `logic.js` — načini z likom dneva) ter uganke `skupine`, `vsiljivec`, `trak` (`PUZZLE_MODES`; vsi skupaj `EVERY_MODE_IDS`). `?nacin=emoji` odpre način neposredno.
 
 ## Vmesnik načina
 
@@ -278,3 +281,49 @@ nalogi `new-mode` (m) in `w-silhouette-3` (w) od 7. 12. 2026. Popolni in super d
 Deljenje: `Herodle #17 🌶️ · 💬 Opis 1/5 🟩` in `👤 Silhueta 3 ⬛⬛🟩`, oboje tudi v »Deli vse današnje«.
 
 **Dodajanje lika:** vnos v `descriptions.js` in `silhouettes.js` (ali `unsure`), nato `node tools/herodle-sql.mjs` in testi.
+
+
+## Vsiljivec 🕵️ in Časovni trak ⏳ (prompt 68)
+
+Uganki dneva **od `MODES_V4_FROM` = 2026-12-17** (= `private.herodle_v4_from()`; prej ju ni v zavihkih, arhivu ne statistiki).
+
+**Vsiljivec:** 5 rund po 5 likov; štirje si delijo kategorijo (iz `groups.js`), peti ne. En klik na rundo, nato razlaga s kategorijo
+in razlogom. Čas teče samo med izbiranjem (ne med razlago; osvežitev ga ne ponastavi). Rešeno = vsaj 4/5 (`PASS`).
+Točke `(5 − pravilni) · 10⁶ + ms`, `asc`: najprej pravilnost, nato čas. Težavnost kategorij raste po rundah (`PROFILE`).
+
+**Enoličnost** (`validatePuzzle`, 2000 seedov): nobena druga kategorija, tudi dvomljiva (`unsure`) ali očitna lastnost (univerzum, spol,
+stran, vrsta, MCU), ne izloči koga drugega. Zato je **zavajajoča podobnost kategorija, ki velja za vseh pet** (»Dom: Gotham« za vseh pet,
+»Zlobci« le za štiri). Prompt je predlagal tako, ki velja za vsiljivca in 3 od 4 članov, a bi potem obstajal drug pravilen odgovor.
+Če take ni, je vsiljivec vsaj iz istega univerzuma. Razlog sestavita `reasonText` in `private.herodle_oddone_reason`; popravi oba.
+
+**Časovni trak:** 5 likov od najstarejšega do najnovejšega, 3 poskusi; merilo dneva je leto prvega stripa ali debija v MCU (4 : 3 na teden,
+`criterion`). Vleka (pointer events) ali ▲▼. 🟩 pravo mesto (se zaklene), 🟨 eno mesto stran, ⬛ dlje; ponovljen vrstni red ne stane.
+Točke = poskusi (1–3, neuspeh 4). Razmiki in razpon let po težavnosti v `SPREAD`; liki z `unsure` letom niso v bazenu, likov današnje
+Klasike ni. Letnice so javne v `heroes.js`: **to je uganka znanja, ne skrivnost**; strežnik ščiti le vrstni red in število poskusov.
+
+**Zaščita (online):** tabeli `herodle_oddone (date, rounds jsonb)` in `herodle_timeline (date, key, ids text[])` nista berljivi za
+`anon`/`authenticated`. RPC:
+- `herodle_oddone_today(datum)` → samo `{ rounds: [[5 id-jev] × 5] }`; `herodle_timeline_today(datum)` → `{ key, tiles }` (premešano).
+- `herodle_check('vsiljivec', datum, 'runda:lik:ms')` → `{ answer: { r, id, ms, ok, odd, label, reason }, answers, correct, solved, lost }`;
+  ista runda drugič → `already_answered`. Čas pošlje odjemalec (na časten način).
+- `herodle_check('trak', datum, 'a,b,c,d,e')` → `{ kind, tries, colors, solved, lost, ids? }` (`ids` šele po koncu).
+- `herodle_hint(način, datum)` → stanje po osvežitvi (poslan odgovor brez odziva se prepozna po `game.sent`, zato se rezultat vseeno odda); `herodle_reveal(način, pretekli dan)` → celotna uganka za arhiv (danes `not_past`).
+Offline: ista generatorja z javnim seedom `offlineSeed(date)` in isti vmesnik v `daily.js`.
+
+**Uvoz (lastnik baze):** uvoženo je 17. 12. 2026 – 16. 12. 2027. Za naslednje leto (PowerShell):
+```
+$env:HERODLE_PUZZLES_SEED = '<vsaj 24 naključnih znakov>'
+node tools/herodle-oddone.mjs --from 2027-12-17 --days 365 --out $env:TEMP\herodle-oddone.sql
+```
+Izpis (z rešitvami, **nikoli v repo**) poženi v SQL editorju in datoteko izbriši. Pretekli in današnji dnevi se ne prepišejo;
+kontrolni vsoti zavrneta okrnjene podatke in drug seznam likov. Seed je lahko vsakič drug. Po dodajanju likov najprej uvozi
+`herodle-heroes.sql`, nato uganke od jutri naprej. Za dan brez uganke RPC vrne `no_puzzle`.
+
+**Arhiv, vadba, Herodex:** stolpca 🕵️ in ⏳ v arhivu, oba načina v vadbi (brez lestvice in niza). Liki pravilnih rund in pravilno razvrščeni
+liki so v Herodexu samo 👁️ videni, ker jih igralec ni uganil.
+
+**Nagrade:** Vsiljivec 2 XP na pravilno rundo, +5 za 5/5; Trak 15 XP, +10 v 1. poskusu; težak dan +5. **Ultra dan 💎** = isti dan rešeni
+vsi načini iz `ULTRA_MODES` (Klasika v katerem koli bazenu, Vsiljivec ≥ 4/5): +30 XP, dogodek `herodle:ultra-day`, vrstica pri »Deli vse«.
+Nov način dodaj v `ULTRA_MODES` in `modeOnDate`, pretekli dnevi se ne spremenijo. Popolni in super dan sta nespremenjena.
+Dosežki `jastreb` (5/5), `blisk` (5/5 pod 30 s), `zgodovinar` (Trak v 1. poskusu), `ultra-dan`. Naloge `oddone` (m), `timeline-first` (h),
+`w-ultra-day` (w). Deljenje: `🕵️ Vsiljivec 4/5 · 38 s` + 🟩🟥, `⏳ Trak 2/3 (strip)` + vrstica kvadratkov na poskus.

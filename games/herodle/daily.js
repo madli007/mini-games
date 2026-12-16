@@ -27,14 +27,23 @@
      const p  = await daily.groupsReveal('2026-11-20');         // pretekli dan: { tiles, groups } (arhiv)
    Online: tabela herodle_groups (skrivni seed, ni berljiva), RPC herodle_groups_today / herodle_check /
    herodle_hint / herodle_reveal z načinom 'skupine'. Offline: groups.generate z javnim seedom.
+   Vsiljivec 🕵️ in Trak ⏳ (prompt 68, od MODES_V4_FROM) — skupni vmesnik puzzle*(mode, date, …):
+     puzzleToday('vsiljivec', d) → { rounds: [[5 id-jev] × 5] } · puzzleToday('trak', d) → { tiles[5], key: 'comic'|'mcu' }
+     puzzleState(mode, d)        → { answers } · { tries, colors, solved, lost, ids? (rešitev šele po koncu) }
+     puzzleCheck('vsiljivec', d, { r, id, ms }) → { answer, answers } · puzzleCheck('trak', d, [5 id-jev]) → { kind, …stanje }
+     puzzleReveal(mode, pretekli dan) → cela uganka (arhiv)
+   Online: tabeli herodle_oddone in herodle_timeline (nista berljivi), RPC herodle_oddone_today / herodle_timeline_today +
+   herodle_check / herodle_hint / herodle_reveal.
    ===================================================================== */
 
 import {
   compare, cmpOpts, inPool, offlineHeroId, puzzleNumber, isValidDate, OFFLINE_ORIGIN, EVERY_MODE_IDS, isHintMode, stepGuess, visibleHints, hintLost,
-  isNewMode, modeOnDate, hintEntry, opisPool, silhouettePool,
+  isNewMode, modeOnDate, hintEntry, opisPool, silhouettePool, POOL_IDS, ODDONE_MODE_ID, TIMELINE_MODE_ID,
 } from './logic.js';
 import * as S from '../../shared/storage.js';
 import * as G from './groups.js';
+import * as O from './oddone.js';
+import * as T from './timeline.js';
 
 let adapter = null;
 
@@ -42,6 +51,9 @@ function param(name) {
   try { return new URLSearchParams(location.search).get(name); } catch { return null; }
 }
 const err = (code, message = code) => Object.assign(new Error(message), { code });
+
+/** Današnji liki dneva v vseh bazenih Klasike (Trak jih ne sme pokazati z letnico). */
+export const klasikaIds = (heroes, date) => POOL_IDS.map(m => offlineHeroId(m, date, heroes));
 
 /* ---------------------------------------------------------------- offline */
 function offlineAdapter(hub, heroes) {
@@ -96,8 +108,49 @@ function offlineAdapter(hub, heroes) {
   };
   const gOut = (date, st) => ({ found: st.found, tries: st.tries, mistakes: st.mistakes, solved: st.solved, lost: st.lost,
     ...(st.solved || st.lost ? { groups: puzzle(date).groups } : {}) });
+  // Vsiljivec in Trak (prompt 68): isti generator z javnim seedom, napredek kot herodle_progress
+  const v4 = new Map();
+  const v4Puzzle = (mode, date) => {
+    const k = `${mode}:${date}`;
+    if (!v4.has(k)) v4.set(k, mode === ODDONE_MODE_ID ? O.generate(heroes, O.offlineSeed(date), date) : T.generate(heroes, T.offlineSeed(date), date, { exclude: klasikaIds(heroes, date) }));
+    return v4.get(k);
+  };
+  const v4Guard = (mode, date) => { guard(mode, date); if (mode !== ODDONE_MODE_ID && mode !== TIMELINE_MODE_ID) throw err('invalid_mode'); };
+  const answersOf = date => (S.load(pk(ODDONE_MODE_ID, date), null)?.answers || []);
+  const trakState = date => { const t = S.load(pk(TIMELINE_MODE_ID, date), null); return { ...T.freshGame(), tries: t?.tries || [], colors: t?.colors || [], solved: !!t?.solved, lost: !!t?.lost }; };
+  const trakOut = (date, s) => ({ tries: s.tries, colors: s.colors, solved: s.solved, lost: s.lost, ...(s.solved || s.lost ? { ids: v4Puzzle(TIMELINE_MODE_ID, date).ids } : {}) });
   return {
     kind: 'offline',
+    async puzzleToday(mode, date) {
+      v4Guard(mode, date);
+      const p = v4Puzzle(mode, date);
+      return mode === ODDONE_MODE_ID ? { rounds: p.rounds.map(r => r.ids.slice()) } : { tiles: p.tiles.slice(), key: p.key };
+    },
+    async puzzleState(mode, date) {
+      v4Guard(mode, date);
+      return mode === ODDONE_MODE_ID ? { answers: answersOf(date) } : trakOut(date, trakState(date));
+    },
+    async puzzleCheck(mode, date, x) {
+      v4Guard(mode, date);
+      const p = v4Puzzle(mode, date);
+      if (mode === ODDONE_MODE_ID) {
+        const r = O.step(p, answersOf(date), x.r, x.id, x.ms);
+        if (r.kind !== 'answer') { const c = r.kind === 'answered' ? 'already_answered' : r.kind === 'invalid' ? 'invalid_round' : r.kind; throw err(c, MSG[c]); }
+        S.save(pk(mode, date), { answers: r.answers });
+        return { answer: r.answer, answers: r.answers };
+      }
+      const r = T.step(p, trakState(date), x);
+      if (r.kind === 'finished') throw err('finished', MSG.finished);
+      if (r.kind === 'invalid') throw err('invalid_order', MSG.invalid_order);
+      const { tries, colors, solved, lost } = r.state;
+      S.save(pk(mode, date), { tries, colors, solved, lost });
+      return { kind: r.kind, ...trakOut(date, r.state) };
+    },
+    async puzzleReveal(mode, date) {
+      v4Guard(mode, date);
+      if (date >= today()) throw err('not_past', MSG.not_past);
+      return v4Puzzle(mode, date);
+    },
     simulated: !!forced,
     today,
     async groupsToday(date) { guard(G.MODE_ID, date); return { tiles: puzzle(date).tiles.slice() }; },
@@ -156,15 +209,26 @@ function onlineAdapter(hub, heroesRef) {
   const call = async (fn, args) => {
     const { data, error } = await client.rpc(fn, args);
     if (error) {
-      const m = /(not_authenticated|invalid_mode|invalid_date|future_date|unknown_hero|not_in_pool|not_past|no_puzzle|finished|no_profile|invalid_tiles)/.exec(error.message || '');
+      const m = /(not_authenticated|invalid_mode|invalid_date|future_date|unknown_hero|not_in_pool|not_past|no_puzzle|finished|no_profile|invalid_tiles|already_answered|invalid_round|invalid_order)/.exec(error.message || '');
       throw err(m ? m[1] : 'rpc', m ? MSG[m[1]] || m[1] : error.message);
     }
     return data;
   };
   const gNorm = d => ({ found: d.found || [], tries: d.tries || [], mistakes: d.wrong | 0, solved: !!d.solved, lost: !!d.lost,
     ...(d.groups ? { groups: d.groups } : {}) });
+  const tNorm = d => ({ tries: d.tries || [], colors: d.colors || [], solved: !!d.solved, lost: !!d.lost, ...(d.ids ? { ids: d.ids } : {}) });
   return {
     kind: 'online',
+    async puzzleToday(mode, date) { return call(mode === ODDONE_MODE_ID ? 'herodle_oddone_today' : 'herodle_timeline_today', { p_date: date }); },
+    async puzzleState(mode, date) {
+      const d = await call('herodle_hint', { p_mode: mode, p_date: date });
+      return mode === ODDONE_MODE_ID ? { answers: d.answers || [] } : tNorm(d);
+    },
+    async puzzleCheck(mode, date, x) {
+      const d = await call('herodle_check', { p_mode: mode, p_date: date, p_hero_id: mode === ODDONE_MODE_ID ? `${x.r}:${x.id}:${Math.round(x.ms)}` : x.join(',') });
+      return mode === ODDONE_MODE_ID ? { answer: d.answer, answers: d.answers } : { kind: d.kind, ...tNorm(d) };
+    },
+    async puzzleReveal(mode, date) { return call('herodle_reveal', { p_mode: mode, p_date: date, p_give_up: false }); },
     simulated: false,
     today: () => hub.dailySeed(),   // ?date se namenoma ignorira
     async groupsToday(date) { const d = await call('herodle_groups_today', { p_date: date }); return { tiles: d.tiles }; },
@@ -212,6 +276,9 @@ const MSG = {
   finished: 'Ta uganka je že končana.',
   no_profile: 'Najprej si nastavi vzdevek.',
   no_puzzle: 'Uganka za ta dan še ni pripravljena.',
+  already_answered: 'Na to rundo si že odgovoril.',
+  invalid_round: 'Neveljaven odgovor.',
+  invalid_order: 'Neveljavna razvrstitev (zelena mesta so zaklenjena).',
   invalid_tiles: 'Izberi 4 like z mreže, ki še niso v najdeni skupini.',
 };
 
@@ -253,3 +320,8 @@ export const groupsState = date => need().groupsState(date);
 export const groupsCheck = (date, ids) => need().groupsCheck(date, ids);
 /** Skupine: rešitev preteklega dne (arhiv). */
 export const groupsReveal = date => need().groupsReveal(date);
+/** Vsiljivec / Trak: današnja uganka brez rešitve, stanje, odgovor, rešitev preteklega dne (glava datoteke). */
+export const puzzleToday = (mode, date) => need().puzzleToday(mode, date);
+export const puzzleState = (mode, date) => need().puzzleState(mode, date);
+export const puzzleCheck = (mode, date, x) => need().puzzleCheck(mode, date, x);
+export const puzzleReveal = (mode, date) => need().puzzleReveal(mode, date);

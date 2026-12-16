@@ -3525,3 +3525,38 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
   met soda z roko, izstrelitev kisline iz peči, dvignjena roka in blisk iz luči (strela). Rjavci, sod in krogla vidno priletijo iz kolosa.
 - Leva roka je izrezana iz obstoječe slike (brez nove grafike); pri klasični grafiki se premika celo telo.
 - Preverjeno v brskalniku po sličicah (1280×800 in 375×812), izris 1 ms. Na pravem telefonu ni preverjeno.
+
+# Herodle — Vsiljivec, Časovni trak in ultra dan (prompt 68, 17. 12. 2026, commit `@@HASH`)
+
+## Načrt
+- [x] Generatorja `oddone.js` in `timeline.js` (čista logika, preverjanje enoličnosti na 2000 seedih)
+- [x] Načina `modes/vsiljivec.js` in `modes/trak.js`, skupni zaključek `puzzle-end.js`, zavihka v skupini »Uganke«
+- [x] Arhiv, vadba, Herodex (👁️ videni), statistika, lestvica, deljenje, »Deli vse«
+- [x] Ultra dan 💎, 4 dosežki, 3 naloge
+- [x] Supabase: tabeli, RPC-ji, uvoz 365 dni s skrivnim seedom, varnost
+- [x] Testi (`tests/herodle7.js`) in dokumentacija
+
+## Dnevnik
+- **Zavajajoča podobnost velja za vseh pet.** Prompt je predlagal kategorijo, ki velja za vsiljivca in 3 od 4 članov. Takrat bi bil drug lik
+  enako pravilen odgovor, kar krši zahtevo po enoličnosti, zato je ta zahteva dobila prednost.
+- **Začetek 17. 12. 2026** (`MODES_V4_FROM` = `private.herodle_v4_from()`); prej načinov ni v zavihkih ne v arhivu.
+- **Uvoz** je šel po delih v začasno tabelo v shemi `private` (52 delov s kontrolno vsoto), ki je izbrisana. Povzetek ugank v bazi se
+  ujema z lokalnim. Seed ni nikjer shranjen; za naslednje obdobje se vzame nov.
+- **Izgubljen odziv na zadnji odgovor:** igra je uganko štela za končano na drugi napravi in rezultata ni oddala. Odkrito pri spletnem
+  preizkusu, popravljeno v obeh novih načinih (`game.sent`). Skupine imajo enak vzorec in niso popravljene.
+
+## Preverjanja
+- `node tests/run-node.mjs` 646/646 (po zadnjem popravku) in `tests.html` 646/646 (pred popravkom `game.sent`).
+- Brez povezave: oba načina, osvežitev sredi runde, vleka z miško in umetnim dotikom, ▲▼, zaklepanje, ponovljen poskus, poraz, arhiv, vadba,
+  5/5, ultra dan, deljenje; dan pred začetkom (7 starih načinov se odpre); 375×812, 412 px in namizje, pet tem. Konzola brez napak igre.
+- Na Supabaseu s testnim profilom: pred odgovorom odgovori strežnika nimajo vsiljivca, kategorije ali vrstnega reda; tabeli nista berljivi;
+  ponovljena runda `already_answered`, jutri `future_date`, razkritje danes `not_past`; statistika dneva, točke, dosežki; osvežitev obnovi stanje.
+- Pravila SQL (ponovitev, neveljaven vrstni red, konec, razkritje preteklega dne) v razveljavljeni transakciji.
+- `get_advisors`: za novi tabeli le »RLS brez politik« (INFO, namerno, kot pri ostalih ugankah Herodla); brez novih opozoril.
+- Testni profil in njegove vrstice so izbrisani, uganke so ostale.
+
+## Ni bilo preverjeno
+- Pravi telefon (dotik, vleka s prstom, zvok).
+- Arhiv novih načinov s povezavo v brskalniku (prvi pretekli dan bo šele 18. 12.; RPC je preverjen v SQL).
+- Ultra dan in lestvica z več igralci na Supabaseu; preizkušeno je le brez povezave oziroma z enim profilom.
+- Težavnost s pravimi igralci.

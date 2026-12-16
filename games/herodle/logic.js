@@ -864,8 +864,13 @@ export const HINT_MODE_IDS = HINT_MODES.map(m => m.id);
 export const NEW_MODE_IDS = ['opis', 'silhueta'];
 export const MODES_V3_FROM = '2026-12-08';
 export const isNewMode = m => NEW_MODE_IDS.includes(m);
+/** Uganki prompta 68 (brez lika dneva): Vsiljivec in Časovni trak, od MODES_V4_FROM. */
+export const ODDONE_MODE_ID = 'vsiljivec';
+export const TIMELINE_MODE_ID = 'trak';
+export const V4_MODE_IDS = [ODDONE_MODE_ID, TIMELINE_MODE_ID];
+export const MODES_V4_FROM = '2026-12-17';
 /** Ali ima način na ta dan dnevno uganko (nova načina šele od MODES_V3_FROM). */
-export const modeOnDate = (m, date) => !isNewMode(m) || date >= MODES_V3_FROM;
+export const modeOnDate = (m, date) => (!isNewMode(m) || date >= MODES_V3_FROM) && (!V4_MODE_IDS.includes(m) || date >= MODES_V4_FROM);
 /** Načini popolnega dne (prompt 14 — se ne spremenijo). */
 export const PERFECT_HINT_IDS = ['emoji', 'kostum', 'dosje'];
 /** Načini z likom dneva pred promptom 67 (razpored V1/V2, testi stare fiksture). */
@@ -874,10 +879,18 @@ export const LEGACY_MODE_IDS = ['klasika', 'klasika-mcu', 'klasika-dc', ...PERFE
 export const ALL_MODE_IDS = [...POOL_IDS, ...HINT_MODE_IDS];
 /** Vsi dnevni načini, tudi Skupine (prompt 43; nima lika dneva, zato NI v ALL_MODE_IDS — ta ostane za razpored likov). */
 export const GROUPS_MODE_ID = 'skupine';
-export const EVERY_MODE_IDS = [...ALL_MODE_IDS, GROUPS_MODE_ID];
+/** Uganke dneva brez lika dneva (skupina zavihkov »Uganke«). */
+export const PUZZLE_MODES = [
+  { id: GROUPS_MODE_ID, label: 'Skupine', icon: '👥' },
+  { id: ODDONE_MODE_ID, label: 'Vsiljivec', icon: '🕵️' },
+  { id: TIMELINE_MODE_ID, label: 'Trak', icon: '⏳' },
+];
+export const PUZZLE_MODE_IDS = PUZZLE_MODES.map(m => m.id);
+export const isPuzzleMode = m => PUZZLE_MODE_IDS.includes(m);
+export const EVERY_MODE_IDS = [...ALL_MODE_IDS, ...PUZZLE_MODE_IDS];
 export const isHintMode = m => HINT_MODE_IDS.includes(m);
-export const modeLabel = m => (m === GROUPS_MODE_ID ? 'Skupine' : HINT_MODES.find(x => x.id === m)?.label || `Klasika (${poolLabel(m)})`);
-export const modeIcon = m => (m === GROUPS_MODE_ID ? '👥' : HINT_MODES.find(x => x.id === m)?.icon || '🧩');
+export const modeLabel = m => (PUZZLE_MODES.find(x => x.id === m)?.label || HINT_MODES.find(x => x.id === m)?.label || `Klasika (${poolLabel(m)})`);
+export const modeIcon = m => (PUZZLE_MODES.find(x => x.id === m)?.icon || HINT_MODES.find(x => x.id === m)?.icon || '🧩');
 
 export const EMOJI_COUNT = 5;
 export const DOSSIER_COUNT = 6;
@@ -1092,6 +1105,21 @@ export const PERFECT_LINE = '🏆 Popolni dan';
 export function isPerfectDay(byMode) {
   const ok = m => !!byMode[m]?.solved && !byMode[m]?.gaveUp;
   return POOL_IDS.some(ok) && PERFECT_HINT_IDS.every(ok);
+}
+
+/**
+ * Ultra dan (prompt 68) = isti dan rešeni VSI dnevni načini. Nov način dodaj na ta seznam in v modeOnDate:
+ * za dneve pred njegovim prvim dnem se pogoj ne spremeni, že doseženi dnevi so zapisani v store.ultraDays.
+ * 'klasika' pomeni kateri koli bazen; Vsiljivec je rešen z vsaj 4/5 (oddone.PASS).
+ */
+export const ULTRA_MODES = ['klasika', ...HINT_MODE_IDS, ...PUZZLE_MODE_IDS];
+export const ULTRA_LINE = '💎 Ultra dan';
+export const XP_ULTRA = 30;
+/** @param {Record<string, {solved?:boolean, gaveUp?:boolean}>} byMode stanje dneva po načinih @param {string} date */
+export function isUltraDay(byMode, date) {
+  if (date < MODES_V4_FROM) return false;
+  const ok = m => !!byMode[m]?.solved && !byMode[m]?.gaveUp;
+  return ULTRA_MODES.filter(m => modeOnDate(m, date)).every(m => (m === 'klasika' ? POOL_IDS.some(ok) : ok(m)));
 }
 
 /**

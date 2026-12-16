@@ -9,11 +9,20 @@
    Lik se ne ponovi v zadnjih 20 ugankah istega načina (practice-recent).
    ===================================================================== */
 import * as C from './collection.js';
-import { compare, cmpOpts, poolLabel, modeLabel, isHintMode, FAME_LABEL, POOLS, isNewMode, hintEntry, opisPool, silhouettePool } from './logic.js';
+import { compare, cmpOpts, poolLabel, modeLabel, isHintMode, FAME_LABEL, POOLS, isNewMode, hintEntry, opisPool, silhouettePool, isPuzzleMode, PUZZLE_MODES, modeIcon, ODDONE_MODE_ID, TIMELINE_MODE_ID } from './logic.js';
 import * as G from './groups.js';
+import * as O from './oddone.js';
+import * as T from './timeline.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MODE_META = { klasika: { icon: '🧩', label: 'Klasika' }, emoji: { icon: '😶‍🌫️', label: 'Emoji' }, kostum: { icon: '🎨', label: 'Kostum' }, dosje: { icon: '🗂️', label: 'Dosje' }, opis: { icon: '💬', label: 'Opis' }, silhueta: { icon: '👤', label: 'Silhueta' }, skupine: { icon: '👥', label: 'Skupine' } };
+/** Uganke brez lika dneva: opis naključne uganke in generator iz seeda vadbe. */
+const PUZZLE_TXT = { [G.MODE_ID]: 'naključna mreža 16 likov', [ODDONE_MODE_ID]: '5 naključnih rund', [TIMELINE_MODE_ID]: '5 naključnih likov (strip ali MCU)' };
+export function practicePuzzle(mode, heroes, seed, date) {
+  if (mode === ODDONE_MODE_ID) return O.generate(heroes, seed, date);
+  if (mode === TIMELINE_MODE_ID) return T.generate(heroes, seed, date, { key: seed.charCodeAt(seed.length - 1) % 2 ? 'mcu' : 'comic' });
+  return G.generate(heroes, seed, date);
+}
 const DEF = { mode: 'klasika', pool: 'klasika', fame: 0, onlyNew: false };
 
 /**
@@ -35,14 +44,14 @@ export function createPractice(host) {
   }
   const allowFor = cfg => (isNewMode(cfg.mode) && extra ? extra.allow[cfg.mode] : null);
   const modeKey = cfg => (cfg.mode === 'klasika' ? cfg.pool : cfg.mode);
-  const isGroups = cfg => cfg.mode === G.MODE_ID;
-  const cfgText = cfg => isGroups(cfg) ? `${G.META.icon} Skupine · naključna mreža` : `${MODE_META[cfg.mode].icon} ${MODE_META[cfg.mode].label} · ${esc(poolLabel(cfg.pool))} · ${+cfg.fame ? '🌶️'.repeat(+cfg.fame) : '🌶️ vse'}${cfg.onlyNew ? ' · samo neodkriti' : ''}`;
+  const isPuzzle = cfg => isPuzzleMode(cfg.mode);
+  const cfgText = cfg => isPuzzle(cfg) ? `${modeIcon(cfg.mode)} ${modeLabel(cfg.mode)} · ${PUZZLE_TXT[cfg.mode]}` : `${MODE_META[cfg.mode].icon} ${MODE_META[cfg.mode].label} · ${esc(poolLabel(cfg.pool))} · ${+cfg.fame ? '🌶️'.repeat(+cfg.fame) : '🌶️ vse'}${cfg.onlyNew ? ' · samo neodkriti' : ''}`;
 
   /** Okno z izbiro načina, bazena, prepoznavnosti in »samo neodkriti«. */
   async function openSetup() {
     try { await ensureExtra(); } catch (e) { console.warn('[herodle] vadba', e); }
     const cur = store.practiceCurrent();
-    const unfinished = cur && !cur.done && (byId.has(cur.heroId) || (cur.cfg?.mode === G.MODE_ID && cur.seed));
+    const unfinished = cur && !cur.done && (byId.has(cur.heroId) || (isPuzzleMode(cur.cfg?.mode) && cur.seed));
     const c = cfgOf();
     const counter = store.practiceCounter();
     const xpToday = counter?.day === host.today() ? counter.xp | 0 : 0;
@@ -53,7 +62,7 @@ export function createPractice(host) {
         <p class="mg-small mg-muted">Neomejeno naključnih ugank. Ne šteje za lestvico, niz in statistiko — šteje pa za 📖 Herodex (🥉), naloge in XP
           (${C.XP_PRACTICE} na rešeno, največ ${C.XP_PRACTICE_DAY} na dan · danes ${xpToday}/${C.XP_PRACTICE_DAY} XP, rešenih ${solvedToday}).</p>
         <div><span class="mg-label">Način</span><div class="hd-prac__opts" data-g="mode">${C.PRACTICE_MODES.map(m => `<button type="button" class="hd-prac__opt" data-v="${m}" aria-pressed="${c.mode === m}"><span aria-hidden="true">${MODE_META[m].icon}</span> ${esc(MODE_META[m].label)}</button>`).join('')}
-          <button type="button" class="hd-prac__opt" data-v="${G.MODE_ID}" aria-pressed="${c.mode === G.MODE_ID}"><span aria-hidden="true">${G.META.icon}</span> Skupine</button></div></div>
+          ${PUZZLE_MODES.map(m => `<button type="button" class="hd-prac__opt" data-v="${m.id}" aria-pressed="${c.mode === m.id}"><span aria-hidden="true">${m.icon}</span> ${esc(m.label)}</button>`).join('')}</div></div>
         <div><span class="mg-label">Bazen</span><div class="hd-prac__opts" data-g="pool">${POOLS.map(p => `<button type="button" class="hd-prac__opt" data-v="${p.id}" aria-pressed="${c.pool === p.id}">${esc(p.label)}</button>`).join('')}</div></div>
         <div><span class="mg-label">Prepoznavnost</span><div class="hd-prac__opts" data-g="fame">${[0, 1, 2, 3].map(x => `<button type="button" class="hd-prac__opt" data-v="${x}" aria-pressed="${+c.fame === x}">${x ? `${'🌶️'.repeat(x)} <small>${esc(FAME_LABEL[x])}</small>` : 'Vse'}</button>`).join('')}</div></div>
         <label class="mg-check"><input type="checkbox" id="pracNew" ${c.onlyNew ? 'checked' : ''}><span>📖 <b>Samo neodkriti iz Herodexa</b></span></label>
@@ -66,7 +75,7 @@ export function createPractice(host) {
       ],
       onOpen: box => {
         const count = () => {
-          if (c.mode === G.MODE_ID) { box.querySelector('.hd-prac__n').textContent = 'Skupine: naključna mreža 16 likov (bazen, prepoznavnost in »samo neodkriti« ne veljajo).'; return; }
+          if (isPuzzle(c)) { box.querySelector('.hd-prac__n').textContent = `${modeLabel(c.mode)}: ${PUZZLE_TXT[c.mode]}` + ' (bazen, prepoznavnost in »samo neodkriti« ne veljajo).'; return; }
           const { list } = C.practiceCandidates(heroes, { ...c, coll: herodex.collection(), recent: [], allow: allowFor(c) });
           box.querySelector('.hd-prac__n').textContent = list.length ? `Na voljo ${list.length} likov.` : 'S temi nastavitvami ni nobenega lika — izberi drugače.';
         };
@@ -88,9 +97,9 @@ export function createPractice(host) {
 
   /** Nova uganka s trenutnimi nastavitvami. */
   async function start(cfg = cfgOf()) {
-    if (isGroups(cfg)) {
+    if (isPuzzle(cfg)) {
       const seed = `vadba:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 10)}`;
-      const cur = { cfg, heroId: null, seed, game: null, done: false, at: Date.now() };
+      const cur = { cfg, heroId: null, seed, date: host.today(), game: null, done: false, at: Date.now() };
       store.setPracticeCurrent(cur);
       await mount(cur);
       return;
@@ -116,17 +125,17 @@ export function createPractice(host) {
   async function mount(cur) {
     const cfg = { ...DEF, ...cur.cfg };
     const hero = byId.get(cur.heroId);
-    if (!hero && !(isGroups(cfg) && cur.seed)) { store.setPracticeCurrent(null); return start(cfg); }
+    if (!hero && !(isPuzzle(cfg) && cur.seed)) { store.setPracticeCurrent(null); return start(cfg); }
     const date = host.today();
     const view = store.practiceView();
     const base = { ...host.ctxFor(), store: view, date };
     const onFinish = r => finished(r);
     const onNext = () => start(cfgOf());
     let mod, c;
-    if (isGroups(cfg)) {
-      const puzzle = G.generate(heroes, cur.seed, date);
-      mod = host.modes.find(m => m.id === G.MODE_ID);
-      c = { ...base, archive: { date, mode: G.MODE_ID, puzzle, practice: true, onFinish, onNext } };
+    if (isPuzzle(cfg)) {
+      const puzzle = practicePuzzle(cfg.mode, heroes, cur.seed, cur.date || date);
+      mod = host.modes.find(m => m.id === cfg.mode);
+      c = { ...base, archive: { date, mode: cfg.mode, puzzle, practice: true, onFinish, onNext } };
     } else if (isHintMode(cfg.mode)) {
       const { HINTS } = await import('./hints.js');
       const x = isNewMode(cfg.mode) ? await ensureExtra() : {};
@@ -156,14 +165,17 @@ export function createPractice(host) {
   }
 
   /** Konec uganke v vadbi: Herodex, XP z dnevno mejo, naloge, reportGame (daily: false). */
-  async function finished({ solved, attempts, found }) {
+  async function finished({ solved, attempts, found, seen }) {
     const cur = store.practiceCurrent();
     if (!cur || cur.done) return;
     store.setPracticeCurrent({ ...cur, done: true });
     const cfg = { ...DEF, ...cur.cfg };
     const today = host.today();
     try {
-      if (isGroups(cfg)) {
+      if (isPuzzle(cfg) && cfg.mode !== G.MODE_ID) {
+        // Vsiljivec, Trak: liki so le 👁️ videni
+        for (const id of seen || []) herodex.record(id, { t: C.TIER.SEEN, d: today, m: cfg.mode, n: null, src: 'vadba' });
+      } else if (isPuzzle(cfg)) {
         // vsaka najdena skupina doda svoje 4 like kot 🥉
         const done = found || [];
         for (const g of done) for (const id of g.ids || []) herodex.record(id, { t: C.TIER.BRONZE, d: today, m: G.MODE_ID, n: null, src: 'vadba' });

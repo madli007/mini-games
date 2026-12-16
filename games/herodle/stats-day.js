@@ -9,7 +9,8 @@
    tedenski pregled in dosežek nad-povprecjem (7 dni zapored v Klasiki).
    ===================================================================== */
 import * as C from './collection.js';
-import { POOL_IDS, pluralPoskus } from './logic.js';
+import { POOL_IDS, pluralPoskus, ODDONE_MODE_ID, TIMELINE_MODE_ID } from './logic.js';
+import { fmtMs } from './oddone.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const cache = new Map();   // 'mode:date' → { at, data }
@@ -52,21 +53,23 @@ export function mineOf(store, mode, date) {
 }
 
 /** HTML vrstice in histograma. */
-export function dayStatsHtml(s, mine, { today = true, offline = false } = {}) {
+export function dayStatsHtml(s, mine, { today = true, offline = false, mode = null } = {}) {
   const when = today ? 'Danes' : 'Ta dan';
   if (!s) return '';
   if (s.locked) return `<p class="hd-ds__line">${when} ${igralo(s.players)} <b>${s.players}</b> · porazdelitev vidiš, ko končaš uganko.</p>`;
   if (!s.players) return `<p class="hd-ds__line mg-muted">${when} še nihče ni odigral tega načina.</p>`;
-  const bt = mine?.done ? C.betterThan(s, mine) : null;
+  const odd = mode === ODDONE_MODE_ID;
+  const bt = mine?.done ? (odd ? C.betterThanOddone(s, mine.attempts) : C.betterThan(s, mine)) : null;
   const parts = [`${when} ${igralo(s.players)} <b>${s.players}</b>`];
   if (s.pct != null) parts.push(`uganilo <b>${s.pct} %</b>`);
-  if (s.avg != null) parts.push(`povprečje <b>${esc(fmtAvg(s.avg))}</b>`);
+  if (s.avg != null) parts.push(odd ? `povprečje <b>${String(s.avg).replace('.', ',')} / 5</b>${s.ms ? ` v <b>${esc(fmtMs(s.ms))}</b>` : ''}` : `povprečje <b>${esc(fmtAvg(s.avg))}</b>`);
   if (bt != null) parts.push(`bil si boljši od <b>${bt} %</b>`);
-  const max = Math.max(1, ...s.hist);
-  const mb = mine?.solved ? C.bucketOf(mine.attempts) : -1;
+  const hist = mode === TIMELINE_MODE_ID ? s.hist.slice(0, 3) : s.hist;
+  const max = Math.max(1, ...hist);
+  const mb = odd ? (mine?.done ? mine.attempts : -1) : mine?.solved ? C.bucketOf(mine.attempts) : -1;
   return `<p class="hd-ds__line">${parts.join(' · ')}</p>
-    <div class="hd-mini hd-ds__hist" role="img" aria-label="Porazdelitev poskusov vseh igralcev">${s.hist.map((n, i) => `<div class="hd-mini__col${i === mb ? ' me' : ''}">
-      <span class="hd-mini__n">${n || ''}</span><i style="height:${Math.max(4, Math.round(48 * n / max))}px"></i><span>${i === C.DAY_BUCKETS - 1 ? '10+' : i + 1}</span></div>`).join('')}</div>
+    <div class="hd-mini hd-ds__hist" role="img" aria-label="${odd ? 'Porazdelitev pravilnih' : 'Porazdelitev poskusov'} vseh igralcev">${hist.map((n, i) => `<div class="hd-mini__col${i === mb ? ' me' : ''}">
+      <span class="hd-mini__n">${n || ''}</span><i style="height:${Math.max(4, Math.round(48 * n / max))}px"></i><span>${odd ? i : i === C.DAY_BUCKETS - 1 ? '10+' : i + 1}</span></div>`).join('')}</div>
     ${offline ? '<p class="mg-small mg-muted">Offline: iz lokalnih profilov v tem brskalniku.</p>' : ''}`;
 }
 
@@ -83,10 +86,10 @@ export async function renderDayStats(el, o) {
   if (!el.isConnected) return;
   if (!r.source) { el.innerHTML = r.error ? '<p class="hd-ds__line mg-muted">Statistika dneva trenutno ni na voljo.</p>' : '<p class="hd-ds__line mg-muted">Statistika dneva je na voljo samo online.</p>'; return; }
   const mine = mineOf(store, mode, date);
-  el.innerHTML = dayStatsHtml(r.data, mine, { today: date === today, offline: r.source === 'offline' });
+  el.innerHTML = dayStatsHtml(r.data, mine, { today: date === today, offline: r.source === 'offline', mode });
   if (!mine.done || r.locked || !r.data) return;
   if (r.data.solved < 2 && !(r.data.finished >= 2)) return;   // premalo igralcev za primerjavo
-  const cmp = store.markDayCmp(mode, date, C.beatsAverage(r.data, mine));
+  const cmp = store.markDayCmp(mode, date, C.beatsAverage(r.data, mine, mode));
   if (POOL_IDS.includes(mode) && C.beatStreak(cmp, date) >= 7) {
     try { await unlock('nad-povprecjem'); } catch { /* ignore */ }
   }

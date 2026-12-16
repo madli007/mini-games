@@ -679,3 +679,71 @@ body.hd-body {
   .hd-tabs { order: 2; flex-basis: 100%; }
   .hd-icons { margin-left: auto; }
 }
+
+/* =====================================================================
+   Prompt 68 — Vsiljivec 🕵️, Časovni trak ⏳
+   ===================================================================== */
+.hd-pstart { display: grid; justify-items: center; gap: 12px; padding: 20px 16px; text-align: center; background: var(--hd-paper); border: 3px solid var(--hd-ink); border-radius: 16px; box-shadow: 4px 4px 0 var(--hd-ink); }
+.hd-pstart p { margin: 0; max-width: 46ch; line-height: 1.45; }
+.hd-pstart__i { font-size: 52px; line-height: 1; }
+.hd-pstart .mg-btn { min-width: 180px; touch-action: manipulation; }
+.hd-od__dots { display: inline-flex; gap: 5px; }
+.hd-od__dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--hd-ink); background: var(--hd-paper-2); }
+.hd-od__dots i.ok { background: var(--hd-g); }
+.hd-od__dots i.no { background: var(--hd-r); border-radius: 3px; }
+.hd-od__dots i.cur { background: #fff; }
+.hd-od__head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 2px 8px; font: 400 22px/1 var(--hd-title); letter-spacing: .04em; }
+.hd-od__t { color: var(--mg-dim); font-size: 18px; }
+.hd-od__grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.hd-od__grid .hd-gtile { min-height: 104px; font-size: 16px; }
+.hd-od__grid .hd-gtile:disabled { cursor: default; }
+.hd-od__grid.done .hd-gtile.in { opacity: .72; }
+.hd-od__grid.done .hd-gtile.odd { background: var(--hd-g); color: var(--hd-g-t); }
+.hd-od__grid.done .hd-gtile.miss { background: var(--hd-r); color: var(--hd-r-t); }
+.hd-od__grid.done .hd-gtile.odd .hd-gtile__n::before { content: '🕵️'; display: block; font-size: 20px; }
+.hd-od__why { display: grid; gap: 4px; margin: 14px 0 10px; padding: 12px 14px; background: var(--hd-paper); border: 3px solid var(--hd-ink); border-left: 10px solid var(--hd-g); border-radius: 12px; }
+.hd-od__why.no { border-left-color: var(--hd-r); }
+.hd-od__cat { font: 400 24px/1.1 var(--hd-title); letter-spacing: .04em; color: var(--mg-yellow); }
+.hd-od__list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.hd-od__list li { padding: 9px 12px; background: var(--hd-paper); border: 3px solid var(--hd-ink); border-left: 8px solid var(--hd-g); border-radius: 12px; }
+.hd-od__list li.no { border-left-color: var(--hd-r); }
+.hd-od__list p { margin: 6px 0 0; font-size: 13px; color: var(--mg-dim); }
+.hd-od__lh { display: flex; justify-content: space-between; gap: 8px; }
+.hd-od__lh span { color: var(--mg-dim); white-space: nowrap; }
+.hd-od__list .hd-gr__names { justify-content: flex-start; }
+.hd-od .hd-gr__name, .hd-tl .hd-gr__name { background: rgba(255, 255, 255, .09); min-height: 34px; }
+.hd-od .hd-gr__name.odd { background: var(--hd-g); color: var(--hd-g-t); }
+.hd-od .hd-gr__name.odd::before { content: '🕵️ '; }
+.hd-od .hd-gr__name.miss { text-decoration: line-through 2px var(--hd-r); }
+.hd-tl__key { margin: 0 0 12px; padding: 8px 12px; background: var(--hd-paper-2); border: 2px solid var(--hd-ink); border-radius: 10px; }
+.hd-tl__key b { color: var(--mg-yellow); }
+.hd-tl__cap { font: 700 12px/1 var(--mg-font); letter-spacing: .1em; text-transform: uppercase; color: var(--mg-dim); padding: 0 4px 8px; }
+.hd-tl__hist { margin-bottom: 10px; }
+.hd-tl .hd-order { margin-bottom: 8px; }
+.hd-tl .hd-order__item { min-height: 60px; -webkit-user-select: none; -webkit-touch-callout: none; }
+.hd-tl .hd-order__item.locked { cursor: default; color: var(--hd-g-t); }
+.hd-tl .hd-order__name { min-width: 0; overflow-wrap: anywhere; line-height: 1.15; }
+.hd-tl .hd-order__btns button { width: 44px; height: 44px; color: #120b22; touch-action: manipulation; }
+.hd-tl__m { font-size: 15px; }
+.hd-tl__years { list-style: none; margin: 0 0 14px 4px; padding: 0 0 0 14px; border-left: 4px solid var(--mg-yellow); display: grid; gap: 8px; }
+.hd-tl__years li { position: relative; display: flex; align-items: center; gap: 12px; }
+.hd-tl__years li::before { content: ''; position: absolute; left: -23px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--hd-ink); background: var(--hd-g); }
+.hd-tl__years li.no::before { background: var(--hd-r); border-radius: 2px; }
+.hd-tl__years b { font: 400 28px/1 var(--hd-title); letter-spacing: .04em; min-width: 62px; }
+.hd-tl__years .hd-gr__name { font-size: 16px; min-height: 40px; }
+.hd-tl__years.anim li { animation: hd-say .4s ease-out both; animation-delay: calc(var(--i) * 90ms); }
+@media (max-width: 640px) {
+  .hd-od__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .hd-od__grid .hd-gtile { min-height: 84px; }
+  .hd-od__grid .hd-gtile:last-child { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .hd-tl__years.anim li { animation: none; } .hd-order__item.drag { transform: none; } }
+/* 9 zavihkov na ozkem telefonu: kljukica v kotu, da šest načinov ostane v eni vrsti */
+@media (max-width: 380px) {
+  .hd-tab { position: relative; }
+  .hd-tab .ok { position: absolute; right: 2px; top: 1px; margin: 0; font-size: 13px; line-height: 1; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+}
+/* arhiv z 11 stolpci se na telefonu pomika vstran: dan ostane viden */
+.hd-arch__row > :first-child { position: sticky; left: 0; z-index: 1; align-self: stretch; align-content: center; justify-content: center; background: #1d1b4c; box-shadow: 4px 0 0 #1d1b4c; }
+.hd-arch__d:first-child { justify-content: flex-start !important; }
+@media (max-width: 560px) { .hd-arch__row--head span:not(:first-child) { font-size: 10px; overflow: hidden; } .hd-arch__row { grid-template-columns: 62px repeat(var(--n, 7), minmax(36px, 1fr)); } }

@@ -9,9 +9,12 @@ import {
   ATTRS, POOLS, POOL_IDS, HINT_MODES, HINT_MODE_IDS, computeStats, pluralPoskus, poolLabel, compare, cmpOpts, isHintMode, modeLabel,
   isPerfectDay, shareAllText, archiveDates, fmtDate, XP_PERFECT, XP_ARCHIVE, puzzleNumber,
   dayLevel, levelText, weekday, LEVELS, DEBUT_ATTR, FILM_ATTR, streaks, EVERY_MODE_IDS,
-  isNewMode, modeOnDate, hintEntry, NEW_MODE_IDS, OBA_POGLEDA_MAX, MODES_V3_FROM,
+  isNewMode, modeOnDate, hintEntry, NEW_MODE_IDS, OBA_POGLEDA_MAX, PUZZLE_MODES, PUZZLE_MODE_IDS, isPuzzleMode, modeIcon,
+  isUltraDay, ULTRA_LINE, XP_ULTRA, chiliTag,
 } from './logic.js';
 import * as G from './groups.js';
+import * as O from './oddone.js';
+import * as T from './timeline.js';
 import * as daily from './daily.js';
 import * as store from './store.js';
 import * as sound from './sound.js';
@@ -22,6 +25,8 @@ import * as dosje from './modes/dosje.js';
 import * as opis from './modes/opis.js';
 import * as silhueta from './modes/silhueta.js';
 import * as skupine from './modes/skupine.js';
+import * as vsiljivec from './modes/vsiljivec.js';
+import * as trak from './modes/trak.js';
 import { token } from './search.js';
 import { enrichCards } from './bonus.js';
 import { shareOut, reduced } from './share.js';
@@ -36,13 +41,13 @@ const $ = s => document.querySelector(s);
 const esc = ui.esc;
 
 /** Registrirani načini (vrstni red = zavihki in »Naslednji način →«). */
-const MODES = [klasika, emoji, kostum, dosje, opis, silhueta, skupine];
-/** Skupini zavihkov (prompt 67): »Ugani lik« (lik dneva) in »Uganke« (Skupine; prompt 68 doda še dve). */
+const MODES = [klasika, emoji, kostum, dosje, opis, silhueta, skupine, vsiljivec, trak];
+/** Skupini zavihkov: »Ugani lik« (lik dneva) in »Uganke« (Skupine, Vsiljivec, Trak). */
 const TAB_GROUPS = [
   { label: 'Ugani lik', modes: [klasika, emoji, kostum, dosje, opis, silhueta] },
-  { label: 'Uganke', modes: [skupine] },
+  { label: 'Uganke', modes: [skupine, vsiljivec, trak] },
 ];
-/** Načini, ki imajo na dan dnevno uganko (Opis in Silhueta šele od MODES_V3_FROM). */
+/** Načini, ki imajo na dan dnevno uganko (Opis in Silhueta šele od MODES_V3_FROM, Vsiljivec in Trak od MODES_V4_FROM). */
 const activeModes = (d = date) => MODES.filter(m => modeOnDate(m.id, d));
 /** Načini popolnega dne (prompt 14; Skupine ga ne spremenijo — popolni dan + Skupine = super dan). */
 const PERFECT_MODES = [klasika, emoji, kostum, dosje];
@@ -121,7 +126,7 @@ function mountMode(m) {
 
 function todayStates() {
   const out = {};
-  for (const m of [...POOL_IDS, ...HINT_MODE_IDS]) out[m] = store.loadGame(m, date);
+  for (const m of EVERY_MODE_IDS) out[m] = store.loadGame(m, date);
   return out;
 }
 
@@ -173,18 +178,32 @@ async function afterSolve() {
       await unlock('super-dan');
     } catch (e) { console.warn('[herodle] super dan', e); }
   }
+  if (isUltraDay(todayStates(), date) && store.markUltra(date)) {
+    dayFx('💎', 'ULTRA DAN!', activeModes());
+    ui.toast(`💎 Ultra dan! Vsi dnevni načini rešeni. +${XP_ULTRA} XP`, { duration: 6000 });
+    try {
+      await hub.awardXp(XP_ULTRA, 'herodle: ultra dan');
+      await hub.reportEvent('herodle:ultra-day', 1);
+      await unlock('ultra-dan');
+    } catch (e) { console.warn('[herodle] ultra dan', e); }
+  }
 }
 
 function perfectFx() {
+  ui.toast('🏆 Popolni dan! Klasika, Emoji, Kostum in Dosje rešeni. +20 XP', { duration: 5000 });
+  dayFx('🏆', 'POPOLNI DAN!', PERFECT_MODES);
+}
+
+/** Praznovanje čez zaslon (popolni in ultra dan). */
+function dayFx(cup, title, modes) {
   sound.fanfare();
   ui.winFx?.('stars');
-  ui.toast('🏆 Popolni dan! Vsi štirje načini rešeni. +20 XP', { duration: 5000 });
   if (reduced()) return;
   const el = document.createElement('div');
   el.className = 'hd-perfect';
   el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `<div class="hd-perfect__in"><span class="hd-perfect__cup">🏆</span><b>POPOLNI DAN!</b>
-    <span class="hd-perfect__row">${PERFECT_MODES.map(m => `<i>${m.icon}</i>`).join('')}</span></div>`;
+  el.innerHTML = `<div class="hd-perfect__in"><span class="hd-perfect__cup">${cup}</span><b>${title}</b>
+    <span class="hd-perfect__row">${modes.map(m => `<i>${m.icon}</i>`).join('')}</span></div>`;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 3200);
 }
@@ -204,6 +223,12 @@ function shareAll() {
     text = text ? `${text}\n${line}` : `Herodle #${puzzleNumber(date)} · ${line}`;
     if (store.superDays().includes(date)) text += `\n${G.SUPER_LINE}`;
   }
+  // prompt 68: Vsiljivec in Trak s kvadratki, ultra dan
+  for (const m of [vsiljivec, trak]) {
+    const line = m.shareState(store, date);
+    if (line) text = text ? `${text}\n${line}` : `Herodle #${puzzleNumber(date)}${chiliTag(date)} · ${line}`;
+  }
+  if (text && store.ultraDays().includes(date)) text += `\n${ULTRA_LINE}`;
   if (!text) { ui.toast('Danes še nisi končal nobene uganke.', { icon: '🦸' }); return; }
   shareOut(ui, text, 'Deli vse današnje');
 }
@@ -215,7 +240,7 @@ function shareAll() {
 const ARCH_COLS = [
   ...POOLS.map(p => ({ id: p.id, icon: '🧩', short: p.short })),
   ...HINT_MODES.map(m => ({ id: m.id, icon: m.icon, short: m.label })),
-  { id: G.MODE_ID, icon: G.META.icon, short: G.META.label },
+  ...PUZZLE_MODES.map(m => ({ id: m.id, icon: m.icon, short: m.label })),
 ];
 /** Stolpci arhiva, ki imajo vsaj en dan v izbranem obdobju (Opis in Silhueta šele od MODES_V3_FROM). */
 const archCols = dates => ARCH_COLS.filter(c => dates.some(d => modeOnDate(c.id, d)));
@@ -231,7 +256,7 @@ function archState(mode, d) {
   if (a.solved) return { cls: 'ok arch', sym: '✓', txt: 'rešeno v arhivu' };
   if (a.gaveUp) return { cls: 'give arch', sym: '🏳️', txt: 'predano v arhivu' };
   if (a.lost) return { cls: 'lost arch', sym: '✗', txt: 'ni rešeno v arhivu' };
-  if (a.guesses.length || a.tries?.length) return { cls: 'play', sym: '…', txt: 'začeto' };
+  if (a.guesses.length || a.tries?.length || a.startedAt || a.open) return { cls: 'play', sym: '…', txt: 'začeto' };
   return { cls: 'none', sym: '', txt: 'neodigrano' };
 }
 
@@ -262,7 +287,7 @@ async function openArchive() {
 }
 
 async function openArchivePuzzle(mode, d) {
-  if (mode === G.MODE_ID) return openArchiveGroups(d);
+  if (isPuzzleMode(mode)) return openArchivePuzzleMode(mode, d);
   let heroId;
   try { heroId = await daily.reveal(mode, d); } catch (e) { ui.toast(e.message || 'Arhivske uganke ni bilo mogoče odpreti.', { icon: '⚠️' }); return; }
   const hero = byId.get(heroId);
@@ -294,13 +319,13 @@ async function openArchivePuzzle(mode, d) {
   el => el.querySelector('#archBack').addEventListener('click', () => closeArchiveView(true)));
 }
 
-/** Arhivske Skupine: rešitev preteklega dne (online herodle_reveal, offline javni seed), igra lokalno. */
-async function openArchiveGroups(d) {
+/** Arhivske Skupine, Vsiljivec, Trak: rešitev preteklega dne (online herodle_reveal, offline javni seed), igra lokalno. */
+async function openArchivePuzzleMode(mode, d) {
   let puzzle;
-  try { puzzle = await daily.groupsReveal(d); } catch (e) { ui.toast(e.message || 'Arhivske uganke ni bilo mogoče odpreti.', { icon: '⚠️' }); return; }
+  try { puzzle = mode === G.MODE_ID ? await daily.groupsReveal(d) : await daily.puzzleReveal(mode, d); } catch (e) { ui.toast(e.message || 'Arhivske uganke ni bilo mogoče odpreti.', { icon: '⚠️' }); return; }
   const view = store.archiveView();
-  const c = { ...ctxFor(), store: view, date: d, archive: { date: d, mode: G.MODE_ID, puzzle: { date: d, ...puzzle }, onFinish: r => archiveFinished(r, d) } };
-  mountPuzzle(skupine, c, `<div class="hd-archbar"><span>📅 <b>Arhiv · ${esc(fmtDate(d))}</b> · ${G.META.icon} Skupine${view.isDailyDone(G.MODE_ID, d) ? ' · samo pogled (rešeno kot dnevna uganka)' : ''}</span>
+  const c = { ...ctxFor(), store: view, date: d, archive: { date: d, mode, puzzle: { date: d, ...puzzle }, onFinish: r => archiveFinished(r, d) } };
+  mountPuzzle(MODES.find(m => m.id === mode), c, `<div class="hd-archbar"><span>📅 <b>Arhiv · ${esc(fmtDate(d))}</b> · ${modeIcon(mode)} ${esc(modeLabel(mode))}${view.isDailyDone(mode, d) ? ' · samo pogled (rešeno kot dnevna uganka)' : ''}</span>
     <button type="button" class="mg-btn mg-btn--small mg-btn--ghost" id="archBack">← Današnje uganke</button></div>`,
   el => el.querySelector('#archBack').addEventListener('click', () => closeArchiveView(true)));
 }
@@ -349,9 +374,12 @@ const boardTabs = () => [
   { label: 'DC', seed: `${date}:klasika-dc` },
   ...HINT_MODES.map(m => ({ label: `${m.icon} ${m.label}`, seed: `${date}:${m.id}` })),
   { label: `${G.META.icon} ${G.META.label}`, seed: `${date}:${G.MODE_ID}`, format: fmtMistakes },
-  { label: 'Ta teden', period: 'week' },
+  ...(modeOnDate(O.MODE_ID, date) ? [
+    { label: `${O.META.icon} ${O.META.label}`, seed: `${date}:${O.MODE_ID}`, format: O.fmtScore },
+    { label: `${T.META.icon} ${T.META.label}`, seed: `${date}:${T.MODE_ID}`, format: T.fmtScore }] : []),
+  { label: 'Ta teden', period: 'week', format: s => (s >= 1000 ? O.fmtScore(s) : fmtTries(s)) },
 ];
-const anyLabel = p => (isHintMode(p) || p === G.MODE_ID ? modeLabel(p) : poolLabel(p));
+const anyLabel = p => (isHintMode(p) || isPuzzleMode(p) ? modeLabel(p) : poolLabel(p));
 
 function refreshSide() {
   const pool = (!archive && current?.currentPool?.()) || 'klasika';
@@ -359,7 +387,7 @@ function refreshSide() {
     friends = ui.leaderboard($('#friends'), { title: '', order: 'asc', format: fmtTries, limit: 10, tabs: boardTabs() });
   } else friends.refresh();
   miniHist($('#friendsHist'), pool);
-  $('#sideLegendPanel').hidden = isHintMode(pool) || pool === G.MODE_ID;
+  $('#sideLegendPanel').hidden = isHintMode(pool) || isPuzzleMode(pool);
 }
 
 /** Koliko poskusov so danes rabili ostali (brez razkritja lika). */
@@ -367,7 +395,7 @@ async function miniHist(el, pool) {
   try {
     const rows = await hub.getLeaderboard({ seed: `${date}:${pool}`, limit: 100, order: 'asc' });
     if (!rows.length) { el.innerHTML = `<p class="mg-small mg-muted">Danes v načinu ${esc(anyLabel(pool))} še nihče ni rešil. Bodi prvi!</p>`; return; }
-    if (pool === G.MODE_ID) { el.innerHTML = groupsHist(rows); return; }
+    if (isPuzzleMode(pool)) { el.innerHTML = puzzleHist(pool, rows); return; }
     const b = Array(7).fill(0);   // 1,2,3,4,5,6–9,10+
     for (const r of rows) b[r.score <= 5 ? r.score - 1 : r.score <= 9 ? 5 : 6]++;
     const max = Math.max(...b);
@@ -380,15 +408,22 @@ async function miniHist(el, pool) {
   } catch { el.innerHTML = ''; }
 }
 
-/** Porazdelitev napak v Skupinah (0–4) med igralci, ki so danes rešili. */
-function groupsHist(rows) {
-  const b = Array(G.LIVES).fill(0);
-  for (const r of rows) if (r.score >= 0 && r.score < G.LIVES) b[r.score]++;
+/** Porazdelitev rezultatov uganke med današnjimi igralci: Skupine napake 0–3, Vsiljivec pravilni 0–5, Trak poskusi 1–3 in ✗. */
+const PUZZLE_HIST = {
+  [G.MODE_ID]: { labels: ['0', '1', '2', '3'], of: s => s, what: 'napake v Skupinah', verb: 'rešil' },
+  [O.MODE_ID]: { labels: ['0', '1', '2', '3', '4', '5'], of: s => O.decodeScore(s).correct, what: 'pravilni v Vsiljivcu', verb: 'odigral' },
+  [T.MODE_ID]: { labels: ['1', '2', '3', '✗'], of: s => s - 1, what: 'poskusi v Časovnem traku', verb: 'odigral' },
+};
+function puzzleHist(mode, rows) {
+  const h = PUZZLE_HIST[mode];
+  const b = h.labels.map(() => 0);
+  for (const r of rows) { const i = h.of(r.score); if (i in b) b[i]++; }
   const max = Math.max(1, ...b);
-  const mine = rows.find(r => r.user_id === hub.userId)?.score;
-  return `<div class="hd-mini" aria-label="Porazdelitev napak danes">${b.map((n, i) => `<div class="hd-mini__col${i === mine ? ' me' : ''}">
-    <span class="hd-mini__n">${n || ''}</span><i style="height:${Math.max(4, Math.round(56 * n / max))}px"></i><span>${i}</span></div>`).join('')}</div>
-    <p class="mg-small mg-muted mg-center">${rows.length} ${rows.length === 1 ? 'igralec je' : 'igralcev je'} danes rešil${rows.length === 1 ? '' : 'o'} · napake v Skupinah</p>`;
+  const me = rows.find(r => r.user_id === hub.userId);
+  const mine = me ? h.of(me.score) : -1;
+  return `<div class="hd-mini" aria-label="Porazdelitev danes: ${h.what}">${b.map((n, i) => `<div class="hd-mini__col${i === mine ? ' me' : ''}">
+    <span class="hd-mini__n">${n || ''}</span><i style="height:${Math.max(4, Math.round(56 * n / max))}px"></i><span>${h.labels[i]}</span></div>`).join('')}</div>
+    <p class="mg-small mg-muted mg-center">${rows.length} ${rows.length === 1 ? 'igralec je' : 'igralcev je'} danes ${h.verb}${rows.length === 1 ? '' : 'o'} · ${h.what}</p>`;
 }
 
 function legendHtml() {
@@ -426,7 +461,7 @@ function showLegend(focus) {
 /* ------------------------------------------------------------------ */
 
 const STAT_TABS = [...POOLS.map(p => ({ id: p.id, label: p.label })), ...HINT_MODES.map(m => ({ id: m.id, label: `${m.icon} ${m.label}` })),
-  { id: G.MODE_ID, label: `${G.META.icon} ${G.META.label}` }];
+  ...PUZZLE_MODES.map(m => ({ id: m.id, label: `${m.icon} ${m.label}` }))];
 
 /** Statistika Skupin: napake (0–4) namesto poskusov; brez »Danes vsi igralci« (ni agregata na strežniku). */
 function drawGroupStats(el, s) {
@@ -450,6 +485,35 @@ function drawGroupStats(el, s) {
     <p class="mg-small mg-muted">Super dni (popolni dan + Skupine): <b>${store.superDays().length}</b> · dni z rešenimi Skupinami: <b>${solved.length}</b></p>`;
 }
 
+/** Statistika Vsiljivca (pravilni 0–5, povprečni čas) in Traka (poskusi 1–3, ✗). */
+function drawV4Stats(el, s, mode) {
+  const odd = mode === O.MODE_ID;
+  const recs = Object.entries(store.statsDays(mode)).filter(([d, r]) => d <= date && r);
+  const bucket = r => (odd ? r.attempts | 0 : r.solved ? (r.attempts | 0) - 1 : T.TRIES);
+  const labels = odd ? ['0', '1', '2', '3', '4', '5'] : ['1', '2', '3', '✗'];
+  const hist = labels.map((_, i) => recs.filter(([, r]) => bucket(r) === i).length);
+  const max = Math.max(1, ...hist);
+  const mine = store.statsDays(mode)[date];
+  const today = mine ? bucket(mine) : -1;
+  const list = odd ? recs : recs.filter(([, r]) => r.solved);
+  const avg = list.length ? String(Math.round(10 * list.reduce((a, [, r]) => a + (r.attempts | 0), 0) / list.length) / 10).replace('.', ',') : '—';
+  const times = recs.map(([, r]) => r.ms | 0).filter(x => x > 0);
+  el.querySelector('.hd-stats__body').innerHTML = `
+    <div class="hd-nums">
+      <div><b>${s.played}</b><span>odigrano</span></div>
+      <div><b>${s.pct}%</b><span>${odd ? 'z vsaj 4/5' : 'rešenih'}</span></div>
+      <div><b>${s.current}</b><span>niz 🔥</span></div>
+      <div><b>${s.best}</b><span>najdaljši niz</span></div>
+      <div><b>${avg}</b><span>${odd ? 'povprečno pravilnih' : 'povprečje poskusov'}</span></div>
+      ${odd ? `<div><b>${times.length ? O.fmtMs(times.reduce((a, x) => a + x, 0) / times.length) : '—'}</b><span>povprečni čas</span></div>` : ''}
+    </div>
+    <h3 class="hd-sub">${odd ? 'Pravilni odgovori' : 'Poskusi do rešitve'}</h3>
+    <div class="hd-hist">${hist.map((n, i) => `<div class="hd-hist__row${today === i ? ' today' : ''}"><span>${labels[i]}</span><i style="width:${Math.max(6, Math.round(100 * n / max))}%"><b>${n}</b></i></div>`).join('')}</div>
+    <h3 class="hd-sub">Danes vsi igralci</h3><div class="hd-ds hd-stats__day"></div>
+    <p class="mg-small mg-muted">Ultra dni (vsi dnevni načini): <b>${store.ultraDays().length}</b></p>`;
+  if (modeOnDate(mode, date)) renderDayStats(el.querySelector('.hd-stats__day'), { hub, store, mode, date, today: date, unlock });
+}
+
 async function openStats(pool = current?.currentPool?.() || 'klasika') {
   let active = pool;
   const draw = el => {
@@ -457,7 +521,7 @@ async function openStats(pool = current?.currentPool?.() || 'klasika') {
     const max = Math.max(1, ...s.hist);
     el.querySelector('.hd-stats__tabs').innerHTML = STAT_TABS.map(p => `<button class="mg-tab" data-p="${p.id}" aria-selected="${p.id === active}">${esc(p.label)}</button>`).join('');
     const rows = active === 'dosje' ? 6 : active === 'opis' ? 5 : 10;
-    if (active === G.MODE_ID) { drawGroupStats(el, s); el.querySelectorAll('.hd-stats__tabs .mg-tab').forEach(b => b.addEventListener('click', () => { active = b.dataset.p; draw(el); })); return; }
+    if (isPuzzleMode(active)) { if (active === G.MODE_ID) drawGroupStats(el, s); else drawV4Stats(el, s, active); el.querySelectorAll('.hd-stats__tabs .mg-tab').forEach(b => b.addEventListener('click', () => { active = b.dataset.p; draw(el); })); return; }
     el.querySelector('.hd-stats__body').innerHTML = `
       <div class="hd-nums">
         <div><b>${s.played}</b><span>odigrano</span></div>
@@ -552,7 +616,9 @@ function helpHtml() {
     </ul>
     <p><b>👥 Skupine</b> — 16 likov razvrsti v 4 skrite skupine po 4 (ekipa, domovina, debi v MCU, »v imenu je ptica« …). Izberi štiri in potrdi.
     Imaš 4 življenja; »Ena manjka!« pomeni, da so trije pravilni. Barva pove težavnost skupine: 🟫 lahka, ⬜ srednja, 🟨 težka, 🟪 kozmična.</p>
-    <p>Reši Klasiko, Emoji, Kostum in Dosje isti dan za <b>🏆 popolni dan</b>, s Skupinami še za <b>🌟 super dan</b>. V <b>📅 arhivu</b> lahko odigraš zamujene dni zadnjega meseca (za XP in naloge, ne za niz).</p>
+    ${modeOnDate(O.MODE_ID, date) ? `<p><b>🕵️ Vsiljivec</b> — 5 rund po 5 likov: štirje imajo nekaj skupnega, eden ne sodi zraven. En dotik je odgovor. Šteje število pravilnih, nato čas (med razlago stoji).</p>
+    <p><b>⏳ Časovni trak</b> — razvrsti 5 likov od najstarejšega do najnovejšega (po prvem stripu ali debiju v MCU, merilo piše zgoraj). Povleci ali uporabi ▲▼. Imaš 3 poskuse: 🟩 pravo mesto, 🟨 eno mesto stran, ⬛ dlje.</p>` : ''}
+    <p>Reši Klasiko, Emoji, Kostum in Dosje isti dan za <b>🏆 popolni dan</b>, s Skupinami še za <b>🌟 super dan</b>${modeOnDate(O.MODE_ID, date) ? ', vse dnevne načine (Vsiljivec z vsaj 4/5) pa za <b>💎 ultra dan</b>' : ''}. V <b>📅 arhivu</b> lahko odigraš zamujene dni zadnjega meseca (za XP in naloge, ne za niz).</p>
     <p><b>📖 Herodex</b> je tvoja zbirka vseh junakov: lik odkriješ, ko ga uganeš kjer koli (🥉), v dnevnem načinu dobi 🥈, v največ 3 poskusih 🥇.
     V <b>♾️ vadbi</b> ugibaš neomejeno naključnih likov — tudi samo tiste, ki ti v zbirki še manjkajo.</p>
     <p class="mg-small mg-muted">Neuradna fan igra, ni povezana z Marvel ali DC.</p></div>`;
