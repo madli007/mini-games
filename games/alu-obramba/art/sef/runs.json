@@ -1,0 +1,19 @@
+[
+  {
+    "t": "2026-12-15 23:12",
+    "asked": [
+      "kolos"
+    ],
+    "done": [
+      "kolos"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 2,
+    "usage": {
+      "h5": 18,
+      "week": 20,
+      "reset": "2026-12-16T03:35:41.000Z"
+    }
+  }
+]

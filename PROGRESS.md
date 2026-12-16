@@ -3489,7 +3489,7 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - [x] Izzivi: Preživetje (4 tereni, shranjena izmena), 8 mini-iger, uganke Razbij zaboje in Obrnjena izmena (9 + 9 in neskončna vrsta)
 - [x] Dnevni modifikator od 16. 12., dosežki, naloge, glasba svetov, zvoki, namigi
 - [x] Napredek v 2 (združljiv z v 1), testi, uglaševanje, dokumentacija
-- [x] AI slike: 30 enot, 3 hale, šef, 4 slike konca (narisane in pregledane; v repo gredo posebej po potrditvi uporabnika)
+- [x] AI slike: 30 enot, 3 hale, šef, 4 slike konca (uporabnik jih je potrdil 16. 12. 2026)
 
 ## Dnevnik
 - **Napredek v 2** vsa nova polja doda starim zapisom (`sanitize`); ključi nivojev in vijaki ostanejo enaki. Rekordi Preživetja, mini-iger in ugank se

@@ -1,0 +1,25 @@
+[
+  {
+    "t": "2026-12-15 23:17",
+    "asked": [
+      "konec-1",
+      "konec-2",
+      "konec-3",
+      "konec-4"
+    ],
+    "done": [
+      "konec-1",
+      "konec-2",
+      "konec-3",
+      "konec-4"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 4,
+    "usage": {
+      "h5": 20,
+      "week": 20,
+      "reset": "2026-12-16T03:35:41.000Z"
+    }
+  }
+]

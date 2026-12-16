@@ -2,7 +2,7 @@
 
 Ustvari: `node tools/art.mjs status alu-obramba/enote` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
 
-**27 slik:** ✅ 27 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
+**57 slik:** ✅ 57 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
 
 **Vse slike so narejene.**
 
@@ -10,10 +10,14 @@ Ustvari: `node tools/art.mjs status alu-obramba/enote` (ne urejaj ročno). Potek
 
 | Čas | Zahtevano | Narejeno | Izid | Poraba Codexa po zagonu |
 |---|---:|---:|---|---|
+| 2026-12-15 23:21 | 1 | 1 | vse narejeno | 5 h: 21 % · teden: 20 % · ponastavitev 04:35 |
+| 2026-12-15 23:09 | 2 | 2 | vse narejeno | 5 h: 15 % · teden: 19 % · ponastavitev 04:35 |
+| 2026-12-15 23:07 | 7 | 7 | vse narejeno | 5 h: 14 % · teden: 19 % · ponastavitev 04:35 |
+| 2026-12-15 22:57 | 7 | 7 | vse narejeno | 5 h: 10 % · teden: 18 % · ponastavitev 04:35 |
+| 2026-12-15 22:51 | 7 | 7 | vse narejeno | 5 h: 7 % · teden: 18 % · ponastavitev 04:35 |
+| 2026-12-15 22:45 | 7 | 7 | vse narejeno | 5 h: 4 % · teden: 18 % · ponastavitev 04:35 |
 | 2026-12-15 17:40 | 5 | 5 | vse narejeno | 5 h: 12 % · teden: 16 % · ponastavitev 23:11 |
 | 2026-12-15 17:34 | 8 | 8 | vse narejeno | 5 h: 9 % · teden: 16 % · ponastavitev 23:11 |
-| 2026-12-15 17:26 | 8 | 8 | vse narejeno | 5 h: 7 % · teden: 16 % · ponastavitev 23:11 |
-| 2026-12-15 17:16 | 6 | 6 | vse narejeno | 5 h: 3 % · teden: 15 % · ponastavitev 23:11 |
 
 ## Stroji 1
 
@@ -71,8 +75,73 @@ Ustvari: `node tools/art.mjs status alu-obramba/enote` (ne urejaj ročno). Potek
 | `kopac` | Kopač iz kanalizacije | ✅ ok |  |
 | `velikan` | Oksidni velikan | ✅ ok |  |
 
+## Kanal
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `splav` | Plavajoča paleta | ✅ ok |  |
+| `crpalka` | Vodna črpalka | ✅ ok |  |
+| `trojna` | Trojna stiskalnica | ✅ ok |  |
+| `stolp` | Hladilni stolp | ✅ ok |  |
+| `odsesovalnik` | Odsesovalnik | ✅ ok |  |
+
+## Rjavci kanal
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `plavalec` | Plavalec | ✅ ok |  |
+| `potapljac` | Potapljač z masko | ✅ ok |  |
+| `vreca` | Leteča vreča smeti | ✅ ok |  |
+| `valjar` | Rjasti valjar | ✅ ok |  |
+
+## Dimna hala
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `reflektor` | Reflektor | ✅ ok |  |
+| `iskrilnik` | Iskrilnik | ✅ ok |  |
+| `valj` | Bodičasti brusni valj | ✅ ok |  |
+
+## Rjavci dim
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `skrivac` | Skrivač v dimu | ✅ ok |  |
+| `balon` | Rjavec z balonom | ✅ ok |  |
+| `delovodja` | Delovodja korozije | ✅ ok |  |
+
+## Streha
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `nosilec` | Nosilec | ✅ ok |  |
+| `zerjav` | Mostni žerjav | ✅ ok |  |
+| `zajemalka` | Livarska zajemalka | ✅ ok |  |
+| `kovicar` | Kovičar | ✅ ok |  |
+| `strelovod` | Strelovod | ✅ ok |  |
+
+## Rjavci streha
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `deznik` | Rjavec z dežnikom | ✅ ok |  |
+| `plezalec` | Plezalec po žlebu | ✅ ok |  |
+| `vzmetnik` | Rjasti skakač na vzmeti | ✅ ok |  |
+
+## Nadgradnje
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `stirikratna` | Štirikratna stiskalnica | ✅ ok |  |
+| `velika` | Velika elektrolizna celica | ✅ ok |  |
+| `ojacan` | Ojačan blok | ✅ ok |  |
+| `krozni` | Krožni ventilator | ✅ ok |  |
+| `ekstruder` | Ekstruder | ✅ ok |  |
+| `avtokalup` | Avtomatski kalup | ✅ ok |  |
+
 ## Liki
 
 | id | ime | stanje | opomba |
 |---|---|---|---|
+| `oksid` | Mojster Oksid | ✅ ok |  |
 | `joze` | Mojster Jože | ✅ ok |  |

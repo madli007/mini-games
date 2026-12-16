@@ -32,5 +32,26 @@
       "week": 17,
       "reset": "2026-12-15T22:11:13.000Z"
     }
+  },
+  {
+    "t": "2026-12-15 23:11",
+    "asked": [
+      "kanal",
+      "dimna",
+      "streha"
+    ],
+    "done": [
+      "kanal",
+      "dimna",
+      "streha"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 2,
+    "usage": {
+      "h5": 17,
+      "week": 19,
+      "reset": "2026-12-16T03:35:41.000Z"
+    }
   }
 ]

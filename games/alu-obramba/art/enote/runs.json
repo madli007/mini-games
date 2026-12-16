@@ -112,5 +112,157 @@
       "week": 16,
       "reset": "2026-12-15T22:11:13.000Z"
     }
+  },
+  {
+    "t": "2026-12-15 22:45",
+    "asked": [
+      "splav",
+      "crpalka",
+      "trojna",
+      "stolp",
+      "odsesovalnik",
+      "plavalec",
+      "potapljac"
+    ],
+    "done": [
+      "splav",
+      "crpalka",
+      "trojna",
+      "stolp",
+      "odsesovalnik",
+      "plavalec",
+      "potapljac"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 10,
+    "usage": {
+      "h5": 4,
+      "week": 18,
+      "reset": "2026-12-16T03:35:41.000Z"
+    }
+  },
+  {
+    "t": "2026-12-15 22:51",
+    "asked": [
+      "vreca",
+      "valjar",
+      "reflektor",
+      "iskrilnik",
+      "valj",
+      "skrivac",
+      "balon"
+    ],
+    "done": [
+      "vreca",
+      "valjar",
+      "reflektor",
+      "iskrilnik",
+      "valj",
+      "skrivac",
+      "balon"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 6,
+    "usage": {
+      "h5": 7,
+      "week": 18,
+      "reset": "2026-12-16T03:35:41.000Z"
+    }
+  },
+  {
+    "t": "2026-12-15 22:57",
+    "asked": [
+      "delovodja",
+      "nosilec",
+      "zerjav",
+      "zajemalka",
+      "kovicar",
+      "strelovod",
+      "deznik"
+    ],
+    "done": [
+      "delovodja",
+      "nosilec",
+      "zerjav",
+      "zajemalka",
+      "kovicar",
+      "strelovod",
+      "deznik"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 6,
+    "usage": {
+      "h5": 10,
+      "week": 18,
+      "reset": "2026-12-16T03:35:41.000Z"
+    }
+  },
+  {
+    "t": "2026-12-15 23:07",
+    "asked": [
+      "plezalec",
+      "vzmetnik",
+      "stirikratna",
+      "velika",
+      "ojacan",
+      "krozni",
+      "ekstruder"
+    ],
+    "done": [
+      "plezalec",
+      "vzmetnik",
+      "stirikratna",
+      "velika",
+      "ojacan",
+      "krozni",
+      "ekstruder"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 9,
+    "usage": {
+      "h5": 14,
+      "week": 19,
+      "reset": "2026-12-16T03:35:41.000Z"
+    }
+  },
+  {
+    "t": "2026-12-15 23:09",
+    "asked": [
+      "avtokalup",
+      "oksid"
+    ],
+    "done": [
+      "avtokalup",
+      "oksid"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 2,
+    "usage": {
+      "h5": 15,
+      "week": 19,
+      "reset": "2026-12-16T03:35:41.000Z"
+    }
+  },
+  {
+    "t": "2026-12-15 23:21",
+    "asked": [
+      "ekstruder"
+    ],
+    "done": [
+      "ekstruder"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 1,
+    "usage": {
+      "h5": 21,
+      "week": 20,
+      "reset": "2026-12-16T03:35:41.000Z"
+    }
   }
 ]
