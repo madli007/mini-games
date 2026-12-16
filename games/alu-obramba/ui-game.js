@@ -82,7 +82,7 @@ export class Hud {
   start(st, name) {
     this.key = null; this.last = {};
     const c = $('#ingIcon').getContext('2d');
-    c.clearRect(0, 0, 80, 48); paintIngot(c, 40, 25, 66);
+    c.clearRect(0, 0, 80, 48); paintIngot(c, 40, 24, 58);
     $('#progName').textContent = name;
     $('#progMarks').innerHTML = st.waves.filter(w => w.big).map(w => `<s style="left:${(w.t / st.total * 100).toFixed(1)}%"></s>`).join('');
     $('#progHead').replaceChildren(thumb('rjavec', 28));

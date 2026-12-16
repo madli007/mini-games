@@ -13,11 +13,15 @@ import * as W from './render/world.js';
 import { makeView, COLS } from './render/view.js';
 import { paintBackground, paintIngot, paintBolt, paintHeap } from './render/hall.js';
 import { sprite, hall, paintSprite } from './art.js';
+import { pose, hasRig, stride, FRAMES } from './render/walk.js';
 
 const BIG = { velikan: 1.75, valjar: 1.25 };
 const GEARED = new Set(['celada', 'vedro', 'scit', 'lestvicar', 'deznik', 'balon']);
 /** Naklon strehe (v višinah polja na stolpec). */
 export const TILT = 0.085;
+
+/** Skok novega ingota iz stroja (koraki simulacije, višina v poljih) in kje obleži (polj pod sredino). */
+const HOP = { t: 16, up: 0.75, rest: 0.2 };
 
 const TAU = Math.PI * 2;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -32,6 +36,7 @@ export class Renderer {
     this.parts = []; this.flies = []; this.ghosts = []; this.texts = [];
     this.anim = new Map();              // id enote → { kick, born, … }
     this.prev = new Map();
+    this.fell = new Set();              // ingoti, ki so padli s stropa (ne skočijo iz stroja)
     this.time = 0; this.shake = 0;
     this.counter = { x: 60, y: 30 };
     this.skin = 'rumen';
@@ -57,7 +62,7 @@ export class Renderer {
 
   load() {
     this.parts = []; this.flies = []; this.ghosts = []; this.texts = [];
-    this.anim.clear(); this.prev.clear();
+    this.anim.clear(); this.prev.clear(); this.fell.clear();
     this.shake = 0; this.bg = null; this.lose = null; this.fogA.fill(0);
   }
   /** Poljubna predpomnjena risba. */
@@ -84,15 +89,16 @@ export class Renderer {
 
   /* ------------------------------------------------------------ predpomnjene risbe */
 
-  /** mode: '' | 'bela' (zadetek) | 'mraz' | 'tema' (nov stroj se polni) | 'guba1' | 'guba2' */
-  spr(id, mode = '') {
+  /** mode: '' | 'bela' (zadetek) | 'mraz' | 'tema' (nov stroj se polni) | 'guba1' | 'guba2'; move: '' | 'hoja' | 'grize' s sličico i */
+  spr(id, mode = '', move = '', i = 0) {
     const s = Math.ceil(this.view.size * (BIG[id] || 1) * this.k);
-    const key = id + '|' + mode + '|' + (id === 'vilicar' ? this.skin : '');
+    const key = id + '|' + mode + '|' + (id === 'vilicar' ? this.skin : '') + (move ? move + i : '');
     let o = this.cache.get(key);
     if (o) return o;
     o = document.createElement('canvas'); o.width = o.height = s;
     const c = o.getContext('2d');
-    paintSprite(c, sprite(id, this.skin), 0, 0, s);
+    const sp = sprite(id, this.skin);
+    paintSprite(c, move && sp.img ? { img: pose(id, sp.img, move, i) } : sp, 0, 0, s);
     if (mode) {
       c.globalCompositeOperation = 'source-atop';
       if (mode === 'bela') { c.fillStyle = 'rgba(255,255,255,.72)'; c.fillRect(0, 0, s, s); }
@@ -115,9 +121,9 @@ export class Renderer {
   }
 
   /** Nariši risbo s stopali v (x, y). */
-  put(id, x, y, { mode = '', sx = 1, sy = 1, rot = 0, a = 1, scale = 1, flip = false } = {}) {
+  put(id, x, y, { mode = '', sx = 1, sy = 1, rot = 0, a = 1, scale = 1, flip = false, move = '', i = 0 } = {}) {
     const c = this.c, s = this.view.size * (BIG[id] || 1) * scale;
-    const im = this.spr(id, mode);
+    const im = this.spr(id, mode, move, i);
     c.save();
     if (a < 1) c.globalAlpha = a;
     c.translate(x, y); if (rot) c.rotate(rot);
@@ -241,6 +247,13 @@ export class Renderer {
     if (!e.gear && GEARED.has(e.k)) id = 'rjavec';
     if (e.k === 'skakac' && e.jumped && e.s !== 'skace') id = 'rjavec';
     const slow = e.stun > 0 ? 0 : e.slow > 0 ? 0.5 : 1, flip = e.dir > 0, wet = isWater(st, e.r), fly = flying(e);
+    // razrezan lik: sličica hoje sledi prehojeni poti, zato stopala ne drsijo in upočasnjen stopa počasneje
+    let move = '', i = 0;
+    if (!fly && hasRig(id) && (e.s === 'hodi' || e.s === 'grize') && sprite(id).img) {
+      move = e.s === 'hodi' ? 'hoja' : 'grize';
+      const q = move === 'hoja' ? (v.portrait ? p.y : -p.x) * (flip ? -1 : 1) / (stride(id) * v.size * scale) + e.id * 0.37 : e.stun > 0 ? 0 : (this.time * 1.75 * slow) + e.id * 0.37;
+      i = Math.floor((q - Math.floor(q)) * FRAMES) % FRAMES;
+    }
     if (e.s === 'pleza') {                                 // po žlebu navzdol na streho
       const q = 1 - e.t / steps(ENEMIES[e.k].climb);
       c.strokeStyle = '#c9d5e2'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y - v.size * 1.4); c.lineTo(x, y); c.stroke();
@@ -262,6 +275,7 @@ export class Renderer {
     if (e.stun > 0) { c.fillStyle = '#fff'; c.font = `${Math.round(v.size * 0.22)}px system-ui`; c.textAlign = 'center'; c.fillText('💫', x, y - v.size * 0.95); }
     else if (fly) { const w = Math.sin(this.time * (e.k === 'vreca' ? 9 : 3) + ph); sy = 1 + w * 0.04; rot = w * 0.05; }
     else if (e.k === 'valjar') y += Math.sin(this.time * 40) * 0.8;
+    else if (move === 'hoja') { /* giblje se sličica */ }
     else if (e.s === 'hodi') { const w = this.time * (e.k === 'vrtinec' ? 16 : 6.5) * slow + ph; rot = Math.sin(w) * (e.k === 'velikan' ? 0.04 : 0.09); y -= Math.abs(Math.cos(w)) * v.size * 0.05; }
     else if (e.s === 'grize' || e.s === 'brizga') { const w = Math.sin(this.time * 11 * slow + ph); sx = 1 + w * 0.05; sy = 1 - w * 0.05; rot = -0.06 + w * 0.05; if (e.k === 'velikan') rot = -0.25 * Math.sin(Math.min(1, e.t / 60) * Math.PI); }
     else if (e.s === 'vstaja') { const k = Math.min(1, e.t / 40); sy = 1 - k * 0.8; a = 1 - k * 0.5; }
@@ -276,9 +290,9 @@ export class Renderer {
     const mode = e.hit > 1 ? 'bela' : e.slow > 0 || e.stun > 0 ? 'mraz' : '';
     if (swim) {                                            // noge so pod vodo, okoli pasu obroč
       const s = v.size * (BIG[id] || 1) * scale;
-      c.save(); c.beginPath(); c.rect(x - s, y - s * 1.6, s * 2, s * 1.4); c.clip(); this.put(id, x, y, { mode, sx, sy, rot: rot * 0.5, a, scale, flip }); c.restore();
+      c.save(); c.beginPath(); c.rect(x - s, y - s * 1.6, s * 2, s * 1.4); c.clip(); this.put(id, x, y, { mode, sx, sy, rot: rot * 0.5, a, scale, flip, move, i }); c.restore();
       W.ring(this, x, y - s * 0.16, s, false);
-    } else this.put(id, x, y, { mode, sx, sy, rot, a, scale, flip });
+    } else this.put(id, x, y, { mode, sx, sy, rot, a, scale, flip, move, i });
     if (e.k === 'velikan' || this.debug) {
       const top = y - v.size * (e.k === 'velikan' ? 1.6 : 0.95);
       this.bar(x, top, e.hp / e.max, '#ff8a5c');
@@ -319,7 +333,10 @@ export class Renderer {
   /** Zaslonski položaj ingota (za vnos in izris). */
   dropPos(d, al = 0) {
     const v = this.view, p = v.pos(d.x, d.r);
+    p.y += v.ch * HOP.rest;
+    const age = (d.age ?? HOP.t) + al;
     if (d.fall > 0) { const q = Math.max(0, d.fall - al) / steps(B.sky.fall), y0 = v.oy - v.ch * 0.8; p.y = p.y + (y0 - p.y) * q; }
+    else if (age < HOP.t && !this.fell.has(d.id)) { const q = age / HOP.t; p.y -= v.ch * (HOP.rest + 0.3) * (1 - q) + Math.sin(q * Math.PI) * v.ch * HOP.up * 0.5; }
     return p;
   }
 
@@ -327,12 +344,13 @@ export class Renderer {
     const c = this.c, v = this.view, life = steps(B.drop.life);
     const s = Math.max(30, Math.min(46, v.size * 0.52));
     for (const d of st.drops) {
+      if (d.fall > 0) this.fell.add(d.id);
       const p = this.dropPos(d, al), left = life - d.age;
       const bob = d.fall > 0 ? 0 : Math.sin(this.time * 4 + d.id) * 2, a = left < 75 ? 0.35 + 0.6 * Math.abs(Math.sin(left * 0.2)) : 1;
       c.save(); c.globalAlpha = a;
       const g = c.createRadialGradient(p.x, p.y, 2, p.x, p.y, s * 0.95); g.addColorStop(0, 'rgba(255,240,170,.75)'); g.addColorStop(1, 'rgba(255,220,90,0)');
       c.fillStyle = g; c.fillRect(p.x - s, p.y - s, 2 * s, 2 * s);
-      if (d.kind === 'vijak') paintBolt(c, p.x, p.y + bob, s); else paintIngot(c, p.x, p.y + bob, d.v < 20 ? s * 0.72 : s);
+      if (d.kind === 'vijak') paintBolt(c, p.x, p.y + bob, s); else paintIngot(c, p.x, p.y + bob, (d.v < 20 ? 0.72 : 1) * s * (1 + Math.sin(this.time * 4 + d.id) * 0.05), (this.time * 1.8 + d.id * 0.37) % 3);
       c.restore();
     }
   }

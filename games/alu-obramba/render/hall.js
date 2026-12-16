@@ -113,13 +113,21 @@ export function paintBackground(c, v, L, img) {
 }
 const lighten = (hex, n) => '#' + [1, 3, 5].map(i => Math.min(255, parseInt(hex.slice(i, i + 2), 16) + n).toString(16).padStart(2, '0')).join('');
 
-/** Ingot (trapez z odsevom); s = širina. */
-export function paintIngot(c, x, y, s) {
-  const h = s * 0.5;
-  c.save(); c.translate(x, y);
-  c.beginPath(); c.moveTo(-s * 0.5, h * 0.5); c.lineTo(-s * 0.34, -h * 0.5); c.lineTo(s * 0.34, -h * 0.5); c.lineTo(s * 0.5, h * 0.5); c.closePath();
-  c.fillStyle = metal(c, -h * 0.5, h * 0.5, '#cfdde9'); c.fill(); c.lineWidth = Math.max(1.5, s * 0.06); c.lineJoin = 'round'; c.strokeStyle = '#1b2433'; c.stroke();
-  line(c, [[-s * 0.22, -h * 0.2], [s * 0.1, -h * 0.2]], '#ffffff', Math.max(1.5, s * 0.07));
+/** Sveže ulit ingot: žareče zlat z belo obrobo, da izstopa pred sivimi stroji; s = širina, shine 0–1 = lega odbleska. */
+export function paintIngot(c, x, y, s, shine = -1) {
+  const path = pts => { c.beginPath(); pts.forEach(([px, py], i) => c[i ? 'lineTo' : 'moveTo'](px * s, py * s)); c.closePath(); };
+  const all = [[-0.5, 0.27], [-0.4, -0.06], [-0.27, -0.27], [0.27, -0.27], [0.4, -0.06], [0.5, 0.27]];
+  c.save(); c.translate(x, y); c.lineJoin = 'round';
+  path(all); c.lineWidth = s * 0.27; c.strokeStyle = '#1b2433'; c.stroke(); c.lineWidth = s * 0.21; c.strokeStyle = '#ffffff'; c.stroke();
+  c.lineWidth = s * 0.08; c.strokeStyle = '#4a1d08'; c.stroke();
+  const g = c.createLinearGradient(0, -s * 0.06, 0, s * 0.27); g.addColorStop(0, '#ffc21f'); g.addColorStop(1, '#ff8a00');
+  path([all[0], all[1], all[4], all[5]]); c.fillStyle = g; c.fill();
+  path(all.slice(1, 5)); c.fillStyle = '#fff3a0'; c.fill();
+  path([[-0.26, -0.11], [-0.2, -0.2], [0.2, -0.2], [0.26, -0.11]]); c.fillStyle = '#ffd84a'; c.fill();
+  if (shine >= 0 && shine <= 1) {
+    path(all); c.clip(); const q = -0.75 + shine * 1.5;
+    path([[q - 0.1, 0.3], [q + 0.08, -0.3], [q + 0.24, -0.3], [q + 0.06, 0.3]]); c.fillStyle = 'rgba(255,255,255,.85)'; c.fill();
+  }
   c.restore();
 }
 export function paintBolt(c, x, y, s) {
