@@ -80,7 +80,7 @@ kopač iz kanalizacije, oksidni velikan (vrže malega). **Vse številke so v `ba
 | `puzzles.js` | uganke, generatorja in reševalnika (`solveCrates`, `solveReverse`) |
 | `autopilot.js` | `createAutopilot()` → `ap(st)` vrne ukaze; `chooseLoadout` |
 | `progress.js`, `cloud.js` | napredek (čista logika) in sinhronizacija v `game_saves` |
-| `render.js`, `render/` | izris na canvas: `view.js` (postavitev), `hall.js`, `machines.js`, `machines2.js` (stroji 2. dela), `rusters.js`, `world.js` (voda, dim, zaboji, nevarnosti, šef), `paint.js`, `walk.js` (hoja in grizenje: AI slika, razrezana na dele) |
+| `render.js`, `render/` | izris na canvas: `view.js` (postavitev), `hall.js`, `machines.js`, `machines2.js` (stroji 2. dela), `rusters.js`, `world.js` (voda, dim, zaboji, nevarnosti, šef), `paint.js`, `walk.js` in `rigs.js` (gibanje rjavcev: AI slika, razrezana na dele) |
 | `art.js`, `art/` | AI slike z rezervo (stil »Klasična« v nastavitvah), `art/pregled.html` |
 | `hints.js` | enkratni namigi med igro (pokazani v `progress.tips`) |
 | `input.js`, `audio.js`, `ui-menu.js`, `ui-game.js`, `letters.js`, `game.js` | vnos, zvok, meniji, HUD in rezultat, pisma rjavcev, zagon |
@@ -111,8 +111,9 @@ dajo isti `hashState`. `st.events` velja samo za zadnji korak (izris, zvok).
 **Nov stroj:** številke v `balance.js`, opis v `units.js`, obnašanje v `sim.js`, klasična slika v `render/machines.js`, AI opis v
 `art/opisi.js`, odklep v `reward` nivoja; po potrebi pravilo v `autopilot.js`.
 **Nov rjavec:** enako z `enemies.js` in `render/rusters.js` (oprema v `GEAR`).
-**Hoja iz AI slike:** v `render/walk.js` dodaj okostje v `RIGS` (mnogokotniki stopal in rok v točkah slike 512 × 512) in lik v `RIG_OF`.
-Brez okostja se slika le ziblje. Če se slika lika zamenja, je treba mnogokotnike prilagoditi. Zdaj ga imata `rjavec` in `mali`.
+**Gibanje iz AI slike:** v `render/rigs.js` dodaj okostje (mnogokotniki stopal, prostih rok, vzmeti ali kolesa v točkah slike 512 × 512;
+razlaga polj je na vrhu datoteke). Vrtinec in vreča valovita po pasovih (`WAVE` v `render/walk.js`). Brez okostja se slika le ziblje (zdaj samo kolos).
+Če se slika lika zamenja, je treba mnogokotnike odčitati na novo.
 
 ## Uglaševanje
 

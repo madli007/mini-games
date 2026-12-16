@@ -13,10 +13,14 @@ import * as W from './render/world.js';
 import { makeView, COLS } from './render/view.js';
 import { paintBackground, paintIngot, paintBolt, paintHeap } from './render/hall.js';
 import { sprite, hall, paintSprite } from './art.js';
-import { pose, hasRig, stride, makeParts, paintPose } from './render/walk.js';
+import { pose, hasRig, hasWave, isCart, stride, makeParts, paintPose, paintWave } from './render/walk.js';
 
 const BIG = { velikan: 1.75, valjar: 1.25 };
 const GEARED = new Set(['celada', 'vedro', 'scit', 'lestvicar', 'deznik', 'balon']);
+/** Stanja rjavca, v katerih nogi bingljata ali roke delajo. */
+const AIR = new Set(['skace', 'leti', 'pleza']), EAT = new Set(['grize', 'brizga']);
+/** Povečava slike, da vidni del zapolni okvir (kot paintSprite). */
+const fit = img => { const b = img.aoBox || { w: 1, h: 1 }; return Math.min(0.97 / b.w, 0.93 / b.h); };
 /** Naklon strehe (v višinah polja na stolpec). */
 export const TILT = 0.085;
 
@@ -126,16 +130,17 @@ export class Renderer {
     if (a < 1) c.globalAlpha = a;
     c.translate(x, y); if (rot) c.rotate(rot);
     c.scale(flip ? -sx : sx, sy);
-    if (rig) this.rigged(id, mode, rig, s); else c.drawImage(this.spr(id, mode), -s / 2, -s * 0.94, s, s);
+    if (rig?.wave != null) paintWave(c, this.spr(id, mode), id, s, rig.wave);
+    else if (rig) this.rigged(id, mode, rig, s); else c.drawImage(this.spr(id, mode), -s / 2, -s * 0.94, s, s);
     c.restore();
   }
 
   /** Razrezan lik v drži rig; lega in velikost kot paintSprite. */
   rigged(id, mode, rig, s) {
-    const c = this.c, img = sprite(id).img, b = img.aoBox || { x: 0, y: 0, w: 1, h: 1 }, f = Math.min(0.97 / b.w, 0.93 / b.h), k = f * s;
+    const c = this.c, img = sprite(id).img, b = img.aoBox || { x: 0, y: 0, w: 1, h: 1 }, f = fit(img), k = f * s;
     const key = 'deli|' + id + '|' + mode;
     let P = this.cache.get(key);
-    if (!P) { P = makeParts(id, img, Math.min(512, Math.ceil(f * this.view.size * this.k)), mode); this.cache.set(key, P); }
+    if (!P) { P = makeParts(id, img, Math.min(512, Math.ceil(f * this.view.size * (BIG[id] || 1) * this.k)), mode); this.cache.set(key, P); }
     c.translate(-(b.x + b.w / 2) * k, s * 0.01 - (b.y + b.h) * k); c.scale(k / 512, k / 512);
     paintPose(c, P, rig);
   }
@@ -257,20 +262,25 @@ export class Renderer {
     const slow = e.stun > 0 ? 0 : e.slow > 0 ? 0.5 : 1, flip = e.dir > 0, wet = isWater(st, e.r), fly = flying(e);
     // razrezan lik: hoja sledi prehojeni poti, zato stopala ne drsijo in upočasnjen stopa počasneje
     let move = '', rig = null;
-    if (!fly && hasRig(id) && (e.s === 'hodi' || e.s === 'grize') && sprite(id).img) {
-      move = e.s === 'hodi' ? 'hoja' : 'grize';
+    const img = hasRig(id) || hasWave(id) ? sprite(id).img : null;
+    if (img && !(wet && (e.under || e.s === 'potop')) && e.s !== 'koplje') {
       let g = this.anim.get(e.id);
-      if (!g) { g = { move, from: null, last: null, t0: -1, at: this.time, bite: e.id * 0.37 }; this.anim.set(e.id, g); }
-      g.bite += (this.time - g.at) * 1.75 * slow; g.at = this.time;
-      const to = pose(id, move, move === 'hoja' ? (v.portrait ? p.y : -p.x) * (flip ? -1 : 1) / (stride(id) * v.size * scale) + e.id * 0.37 : g.bite);
-      if (g.move !== move) { g.move = move; g.from = g.last; g.t0 = this.time; }          // mehak prehod med hojo in grizenjem
-      const k = g.from ? Math.min(1, (this.time - g.t0) / 0.25) : 1, f = k * k * (3 - 2 * k);
-      rig = g.last = k < 1 ? to.map((n, j) => g.from[j] + (n - g.from[j]) * f) : to;
+      if (!g || g.id !== id) { g = { id, move: '', from: null, last: null, t0: -1, at: this.time, t: e.id * 0.37 }; this.anim.set(e.id, g); }
+      g.t += (this.time - g.at) * slow; g.at = this.time;
+      if (hasWave(id)) rig = { wave: g.t };
+      else {
+        move = fly || AIR.has(e.s) ? 'zrak' : EAT.has(e.s) && !isCart(id) ? 'grize' : 'hoja';
+        const step = stride(id) / 512 * fit(img) * v.size * (BIG[id] || 1) * scale;
+        const to = pose(id, move, move === 'hoja' ? (v.portrait ? p.y : -p.x) * (flip ? -1 : 1) / step + e.id * 0.37 : g.t * (fly ? 0.6 : 1.75));
+        if (g.move !== move) { g.move = move; g.from = g.last; g.t0 = this.time; }        // mehak prehod med gibi
+        const k = g.from ? Math.min(1, (this.time - g.t0) / 0.25) : 1, f = k * k * (3 - 2 * k);
+        rig = g.last = k < 1 ? to.map((n, j) => g.from[j] + (n - g.from[j]) * f) : to;
+      }
     }
     if (e.s === 'pleza') {                                 // po žlebu navzdol na streho
       const q = 1 - e.t / steps(ENEMIES[e.k].climb);
       c.strokeStyle = '#c9d5e2'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y - v.size * 1.4); c.lineTo(x, y); c.stroke();
-      this.put(id, x + Math.sin(this.time * 12) * 2, y - v.size * (1.2 - q * 1.2), { scale: 0.8 + q * 0.2, a: 0.5 + q * 0.5, rot: Math.sin(this.time * 12) * 0.1 });
+      this.put(id, x + Math.sin(this.time * 12) * 2, y - v.size * (1.2 - q * 1.2), { rig, scale: 0.8 + q * 0.2, a: 0.5 + q * 0.5, rot: Math.sin(this.time * 12) * 0.1 });
       return;
     }
     if (wet && (e.under || e.s === 'potop')) {             // pod gladino: senca in kolobar
@@ -287,8 +297,11 @@ export class Renderer {
     }
     if (e.stun > 0) { c.fillStyle = '#fff'; c.font = `${Math.round(v.size * 0.22)}px system-ui`; c.textAlign = 'center'; c.fillText('💫', x, y - v.size * 0.95); }
     else if (fly) { const w = Math.sin(this.time * (e.k === 'vreca' ? 9 : 3) + ph); sy = 1 + w * 0.04; rot = w * 0.05; }
-    else if (e.k === 'valjar') y += Math.sin(this.time * 40) * 0.8;
-    else if (move === 'hoja') { /* gibljejo se deli */ }
+    else if (e.k === 'valjar') {
+      y += Math.sin(this.time * 40) * 0.8;
+      if (Math.random() < 0.06) this.dust(x - v.size * 0.22, y - v.size * 0.95, 1, '#b9aea8', 14, 30);       // dim iz dimnika
+    }
+    else if (move === 'hoja' && e.s === 'hodi') { /* gibljejo se deli */ }
     else if (e.s === 'hodi') { const w = this.time * (e.k === 'vrtinec' ? 16 : 6.5) * slow + ph; rot = Math.sin(w) * (e.k === 'velikan' ? 0.04 : 0.09); y -= Math.abs(Math.cos(w)) * v.size * 0.05; }
     else if (e.s === 'grize' || e.s === 'brizga') { const w = Math.sin(this.time * 11 * slow + ph); sx = 1 + w * 0.05; sy = 1 - w * 0.05; rot = -0.06 + w * 0.05; if (e.k === 'velikan') rot = -0.25 * Math.sin(Math.min(1, e.t / 60) * Math.PI); }
     else if (e.s === 'vstaja') { const k = Math.min(1, e.t / 40); sy = 1 - k * 0.8; a = 1 - k * 0.5; }
