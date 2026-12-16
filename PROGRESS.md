@@ -3543,7 +3543,7 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - **Uvoz** je šel po delih v začasno tabelo v shemi `private` (52 delov s kontrolno vsoto), ki je izbrisana. Povzetek ugank v bazi se
   ujema z lokalnim. Seed ni nikjer shranjen; za naslednje obdobje se vzame nov.
 - **Izgubljen odziv na zadnji odgovor:** igra je uganko štela za končano na drugi napravi in rezultata ni oddala. Odkrito pri spletnem
-  preizkusu, popravljeno v obeh novih načinih (`game.sent`). Skupine imajo enak vzorec in niso popravljene.
+  preizkusu, popravljeno v obeh novih načinih in nato še v Skupinah (`game.sent`; zmaga, poraz, osvežitev, druga naprava).
 
 ## Preverjanja
 - `node tests/run-node.mjs` 646/646 (po zadnjem popravku) in `tests.html` 646/646 (pred popravkom `game.sent`).

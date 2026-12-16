@@ -9,7 +9,7 @@
      • dnevno: ctx.daily.groups* (online strežnik — rešitev pred koncem NI na odjemalcu)
      • arhiv / vadba: ctx.archive = { date, mode: 'skupine', puzzle, onFinish, practice?, onNext? } (lokalno, groups.step)
    Stanje (store, ključ g:skupine:<datum>): { guesses (= tries), tries, found[], mistakes, wrong, solved, lost,
-   all (vse skupine po koncu), order (vrstni red mreže), reported, startedAt, ms }.
+   all (vse skupine po koncu), order (vrstni red mreže), sent (poskus brez odziva), reported, startedAt, ms }.
    ===================================================================== */
 import * as G from '../groups.js';
 import { puzzleNumber, dayLevel, levelText } from '../logic.js';
@@ -87,7 +87,7 @@ async function sync(g) {
   let t, s;
   try { [t, s] = await Promise.all([en.today(), en.state()]); } catch (e) {
     if (g !== gen || !root) return;
-    root.querySelector('#grBoard').innerHTML = `<div class="hd-empty">${esc(e.message || 'Uganke ni bilo mogoče naložiti.')}</div>`;
+    if (!tiles) root.querySelector('#grBoard').innerHTML = `<div class="hd-empty">${esc(e.message || 'Uganke ni bilo mogoče naložiti.')}</div>`;
     return;
   }
   if (g !== gen || !root) return;
@@ -100,6 +100,16 @@ async function sync(g) {
   if (s.groups) game.all = s.groups;
   if (!game.order) game.order = tiles.slice();
   if (!game.startedAt && !finished()) game.startedAt = Date.now();
+  sel = sel.filter(i => !game.found.some(x => x.ids.includes(i)));
+  // moj zadnji poskus, katerega odziv se je izgubil (slaba povezava, osvežitev): rezultat vseeno oddaj
+  const last = game.tries[game.tries.length - 1];
+  if (game.sent && last && G.keyOf(last) === game.sent && finished() && !wasDone && !game.reported && !ctx.archive) {
+    game.sent = null;
+    save();
+    render();
+    await (game.solved ? win() : lose());
+    return;
+  }
   if (finished() && !wasDone && !game.reported && !ctx.archive) {
     // končano na drugi napravi: zapiši statistiko, brez ponovne nagrade
     game.reported = true;
@@ -202,17 +212,22 @@ async function submit() {
   if (game.tries.some(t => G.keyOf(t) === G.keyOf(ids))) { setNote('To si že poskusil — ne stane življenja.'); ctx.sound.buzz(); return; }
   busy = true;
   renderBoard();
+  game.sent = G.keyOf(ids);
+  save();
   const g = gen;
   let r;
   try { r = await engine().check(ids); } catch (e) {
-    busy = false;
     if (g !== gen || !root) return;
     ctx.ui.toast(e.message || 'Napaka pri preverjanju.', { icon: '⚠️' });
-    if (e.code === 'finished') sync(gen); else renderBoard();
+    await sync(g);   // morda je strežnik poskus zapisal, a se je odziv izgubil
+    if (g !== gen || !root) return;
+    busy = false;
+    if (!finished()) renderBoard();
     return;
   }
-  if (g !== gen || !root) { busy = false; return; }
+  if (g !== gen || !root) return;   // način je zaprt: poskus je zapisan, ob vrnitvi ga prevzame sync
   busy = false;
+  game.sent = null;
   if (r.kind === 'repeat') { setNote('To si že poskusil — ne stane življenja.'); ctx.sound.buzz(); renderBoard(); return; }
   game.found = r.found; game.tries = r.tries; game.mistakes = r.mistakes; game.solved = r.solved; game.lost = r.lost;
   if (r.groups) game.all = r.groups;
