@@ -112,7 +112,7 @@ dajo isti `hashState`. `st.events` velja samo za zadnji korak (izris, zvok).
 `art/opisi.js`, odklep v `reward` nivoja; po potrebi pravilo v `autopilot.js`.
 **Nov rjavec:** enako z `enemies.js` in `render/rusters.js` (oprema v `GEAR`).
 **Gibanje iz AI slike:** v `render/rigs.js` dodaj okostje (mnogokotniki stopal, prostih rok, vzmeti ali kolesa v točkah slike 512 × 512;
-razlaga polj je na vrhu datoteke). Vrtinec in vreča valovita po pasovih (`WAVE` v `render/walk.js`). Brez okostja se slika le ziblje (zdaj samo kolos).
+razlaga polj je na vrhu datoteke). Vrtinec in vreča valovita po pasovih (`WAVE` v `render/walk.js`). Brez okostja se slika le ziblje (zdaj samo kolos: `boss` v `render/world.js` mu izreže levo roko, drže napadov so v `MOVES`).
 Če se slika lika zamenja, je treba mnogokotnike odčitati na novo.
 
 ## Uglaševanje

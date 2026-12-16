@@ -3517,3 +3517,11 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Način s prijavo: prenos napredka med napravama in lestvice na Supabaseu (samo lokalno in z enotskimi testi).
 - Celotna kampanja s človeškim igralcem. Težavnost je uglašena z avtopilotom, ki na strehi in v vodi igra slabše kot človek.
 - Šest od osmih mini-iger in 16 od 18 ugank je odigral samo avtopilot v testih, ne v brskalniku.
+
+# Alu obramba — animacije Rjastega kolosa (16. 12. 2026)
+
+- Samo izris (`render/world.js`: `bossPose`, `MOVES`, `bossAttack`); simulacija, uravnoteženost in zapisi ostanejo enaki.
+- Zadnjih 0,8 s pred napadom zamahne in peč zagori; pred preobremenitvijo se trese in spušča paro. Štirje gibi: poskok (pošlje rjavce),
+  met soda z roko, izstrelitev kisline iz peči, dvignjena roka in blisk iz luči (strela). Rjavci, sod in krogla vidno priletijo iz kolosa.
+- Leva roka je izrezana iz obstoječe slike (brez nove grafike); pri klasični grafiki se premika celo telo.
+- Preverjeno v brskalniku po sličicah (1280×800 in 375×812), izris 1 ms. Na pravem telefonu ni preverjeno.

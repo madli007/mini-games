@@ -40,6 +40,8 @@ export class Renderer {
     this.parts = []; this.flies = []; this.ghosts = []; this.texts = [];
     this.anim = new Map();              // id enote → { kick, born, … }
     this.prev = new Map();
+    this.bossA = null; this.bossAt = null;   // zadnji napad šefa in točke, iz katerih letijo stvari (render/world.js)
+    this.born = new Map();              // id rjavca, ki ga je poslal šef → čas
     this.fell = new Set();              // ingoti, ki so padli s stropa (ne skočijo iz stroja)
     this.time = 0; this.shake = 0;
     this.counter = { x: 60, y: 30 };
@@ -67,6 +69,7 @@ export class Renderer {
   load() {
     this.parts = []; this.flies = []; this.ghosts = []; this.texts = [];
     this.anim.clear(); this.prev.clear(); this.fell.clear();
+    this.bossA = null; this.bossAt = null; this.born.clear();
     this.shake = 0; this.bg = null; this.lose = null; this.fogA.fill(0);
   }
   /** Poljubna predpomnjena risba. */
@@ -179,10 +182,16 @@ export class Renderer {
     const list = [];
     for (const u of st.units) if (!low(u.u)) { const p = v.pos(u.c + 0.5, u.r); list.push([p.y + (u.c + 0.5) * v.up, 0, u, p]); if (u.u === 'reflektor') W.beam(this, u, p); }
     const boss = st.enemies.find(e => e.k === 'kolos');
-    if (boss) W.boss(this, boss);
+    if (boss) W.boss(this, boss); else { this.bossAt = null; this.born.clear(); }
     for (const k of st.crates || []) { const p = v.pos(k.c + 0.5, k.r); list.push([p.y, 3, k, p]); }
     for (const o of st.rolls) { const p = v.pos(ix(o), o.y); list.push([p.y + 0.4, 4, o, p]); }
-    for (const e of st.enemies) if (e !== boss) { const x = ix(e), p = v.pos(x, e.r); list.push([p.y + 0.5 + x * v.up, 1, e, p]); }
+    for (const e of st.enemies) if (e !== boss) {
+      const x = ix(e), q = (this.time - this.born.get(e.id)) / 0.55;      // šef ga izpljune iz peči (brez šefa NaN)
+      let p = v.pos(x, e.r);
+      const y = p.y;
+      if (q < 1) p = W.fly(this.bossAt.mouth, p, Math.max(0, q), v.size * 0.7);
+      list.push([y + 0.5 + x * v.up, 1, e, p]);
+    }
     for (const m of st.mowers) if (m.s < 2) { const q = this.prev.get('m' + m.r); const x = q == null ? m.x : q + (m.x - q) * al; const p = v.pos(x, m.r); list.push([p.y, 2, m, p]); }
     list.sort((a, b) => a[0] - b[0] || a[3].x - b[3].x);
     for (const [, kind, o, p] of list) {
@@ -430,6 +439,8 @@ export class Renderer {
     for (const e of evs) {
       switch (e.t) {
         case 'strel': this.kick(e.id); break;
+        case 'napad': W.bossAttack(this, e.a); break;
+        case 'prihod': if (this.bossAt && e.x < B.boss.front) this.born.set(e.id, this.time); break;
         case 'celica': { this.kick(e.id); const p = cell(e); this.spark(p.x, p.y, 4); break; }
         case 'zadetek': { const p = at(e.x - 0.2, e.r); if (e.gear && e.gear !== 'kramp') this.spark(p.x, p.y, 4); else this.dust(p.x, p.y, 2, '#c9703a', 50); break; }
         case 'postavljen': { const p = cell(e); this.dust(p.x, p.y + foot, 7, '#dfe8f1', 80, 10); break; }

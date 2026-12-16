@@ -6,6 +6,7 @@
 import { B, steps } from '../balance.js';
 import { UNITS } from '../units.js';
 import { fogEdge, fogged, bossPhase } from '../sim.js';
+import { sprite } from '../art.js';
 import { COLS } from './view.js';
 import { metal, box, line, circle, glow } from './paint.js';
 
@@ -87,11 +88,16 @@ export function hazards(R, st) {
     c.setLineDash([8, 6]); c.lineDashOffset = -R.time * 30; c.beginPath(); c.arc(p.x, p.y, r * (1.5 - q * 0.5), 0, TAU); c.stroke(); c.setLineDash([]);
     c.globalAlpha = 0.25 + 0.25 * q; c.fillStyle = h.k === 'strela' ? '#fff27a' : '#ff5a3a'; c.beginPath(); c.arc(p.x, p.y, r, 0, TAU); c.fill(); c.globalAlpha = 1;
     if (h.k === 'strela') { c.font = `${Math.round(v.size * 0.5)}px system-ui`; c.textAlign = 'center'; c.fillText('⚡', p.x, p.y + v.size * 0.18); }
-    else { c.translate(p.x, p.y - (1 - q * q) * v.size * 5); c.rotate(q * 7); barrel(c, v.size * 0.6); }
+    else {                                                  // sod: kolos ga vrže iz roke
+      const z = R.bossAt ? fly(R.bossAt.hand, p, q, v.size * 1.6) : { x: p.x, y: p.y - (1 - q * q) * v.size * 5 };
+      c.translate(z.x, z.y); c.rotate(-q * 7); barrel(c, v.size * 0.6);
+    }
     c.restore();
   }
   for (const b of st.balls) {
-    const p = v.pos(b.x, b.r), r = v.size * 0.36;
+    let p = v.pos(b.x, b.r);
+    const r = v.size * 0.36, q = (B.boss.front - 0.3 - b.x) / (B.boss.ball.speed * 0.6);   // prvih 0,6 s leti iz ust kolosa
+    if (q < 1 && R.bossAt) p = fly(R.bossAt.mouth, p, Math.max(0, q), v.size * 0.5);
     R.shadow(p.x, p.y + v.ch * 0.4, r);
     glow(c, p.x, p.y, r * 2, '#a8ff3e', 0.55);
     c.save(); c.translate(p.x, p.y); c.rotate(-R.time * 3);
@@ -122,14 +128,62 @@ export function lob(R, s, x) {
 
 /* ------------------------------------------------------------ šef */
 
+/** Deli AI slike (delež slike): izrez leve roke, rama in točke, iz katerih letijo napadi. Roka se riše za trupom, pod njo je sklep. */
+const CUT = [[0.262, 0.4], [0.27, 0.415], [0.274, 0.438], [0.278, 0.45], [0.289, 0.451], [0.285, 0.462], [0.298, 0.483], [0.308, 0.486], [0.313, 0.483], [0.317, 0.492], [0.317, 0.5], [0.3, 0.53], [0.29, 0.6], [0.283, 0.72], [0.2, 0.772], [0.03, 0.772], [0.03, 0.5]];
+const PARTS = { arm: [0.33, 0.468], hand: [0.17, 0.66], mouth: [0.48, 0.565], lamp: [0.48, 0.07], pipe: [0.765, 0.05] };
+const DRAWN = { arm: [0.24, 0.4], hand: [0.1, 0.72], mouth: [0.51, 0.53], lamp: [0.46, 0.08], pipe: [0.75, 0.06] };
+const WIND = 0.8, RAISED = 1.45;                            // s zamaha pred napadom, kot dvignjene roke
+const clamp = q => Math.max(0, Math.min(1, q)), ease = q => { q = clamp(q); return q * q * (3 - 2 * q); };
+/** Vrednost med ključnimi sličicami [[čas, vrednost], …]. */
+const keys = (K, t) => { let i = 1; while (i < K.length - 1 && t > K[i][0]) i++; const [a, x] = K[i - 1], [b, y] = K[i]; return x + (y - x) * ease((t - a) / (b - a)); };
+const MOVES = {                                            // začnejo se v drži ob koncu zamaha (lean 0.06, arm 0.6)
+  poslji: { lean: [[0, 0.06], [0.18, -0.08], [0.8, 0]], arm: [[0, 0.6], [0.2, 1.1], [0.45, -0.15], [0.8, 0]], up: [[0, 0], [0.12, 0.05], [0.26, 0], [0.8, 0]], glow: '#ff9d2e' },
+  sod: { lean: [[0, 0.06], [0.2, -0.1], [0.9, 0]], arm: [[0, 0.6], [0.14, RAISED], [0.36, -0.3], [0.9, 0]], up: [[0, 0], [1, 0]] },
+  krogla: { lean: [[0, 0.06], [0.16, -0.12], [0.5, -0.09], [1, 0]], arm: [[0, 0.6], [0.25, -0.2], [1, 0]], up: [[0, 0], [1, 0]], glow: '#a8ff3e' },
+  strela: { lean: [[0, 0.06], [0.2, 0.08], [1.1, 0.05], [1.5, 0]], arm: [[0, 0.6], [0.2, 1.75], [1.1, 1.7], [1.5, 0]], up: [[0, 0], [1, 0]], glow: '#fff27a' },
+};
+
+/** Drža šefa: zamah (zadnjih WIND s pred napadom), napad (R.bossA) ali preobremenitev. → { lean, arm, up, wind, press, glow, q } */
+export function bossPose(e, act, time) {
+  const idle = Math.sin(time * 1.3), o = { lean: idle * 0.012, arm: idle * 0.05, up: 0, wind: 0, press: 0, glow: '', q: 0 };
+  if (e.s === 'prihaja') return o;
+  if (e.open > 0) { const k = ease((steps(B.boss.open) - e.open) / 10) * ease(e.open / 10); o.lean -= 0.07 * k; o.arm = -0.22 * k + Math.sin(time * 31) * 0.04; return o; }
+  const M = act && MOVES[act.a], t = M ? time - act.t : 9;
+  if (t < 1.5) { for (const k of ['lean', 'arm', 'up']) o[k] += keys(M[k], t); o.glow = M.glow || ''; o.q = clamp(1 - t / 1.1); return o; }
+  const w = ease(1 - e.t / steps(WIND));
+  if (e.n >= B.boss.openAfter) o.press = w; else { o.wind = w; o.lean += 0.06 * w; o.arm += 0.6 * w; }
+  return o;
+}
+
 export function boss(R, e) {
   const c = R.c, v = R.view, p = v.pos(v.portrait ? 7.3 : 7.65, 2), k = e.s === 'prihaja' ? 1 - e.t / steps(B.boss.enter) : 1, ph = bossPhase(e);
-  const s = v.portrait ? Math.min(v.cw * 4.3, v.ch * 3.7) : Math.min(v.cw * 3.3, v.ch * 4.7), foot = p.y + s * 0.46;
-  const x = p.x + (v.portrait ? 0 : (1 - k) * v.cw * 4), y = foot - (v.portrait ? (1 - k) * v.ch * 4 : 0) + (e.open > 0 ? Math.sin(R.time * 40) : Math.sin(R.time * 2)) * 2;
+  const s = v.portrait ? Math.min(v.cw * 4.3, v.ch * 3.7) : Math.min(v.cw * 3.3, v.ch * 4.7), foot = p.y + s * 0.46, P = bossPose(e, R.bossA, R.time);
+  const tremble = e.open > 0 || P.press > 0.1 ? Math.sin(R.time * 40) : Math.sin(R.time * 2);
+  const x = p.x + (v.portrait ? 0 : (1 - k) * v.cw * 4), y = foot - (v.portrait ? (1 - k) * v.ch * 4 : 0) + tremble * 2;
+  const img = sprite('kolos').img, b = img?.aoBox || { x: 0, y: 0, w: 1, h: 1 }, f = Math.min(0.97 / b.w, 0.93 / b.h), D = img ? PARTS : DRAWN;
+  const loc = ([px, py]) => (img ? [(px - b.x - b.w / 2) * f * s, (0.01 + (py - b.y - b.h) * f) * s] : [(px - 0.5) * s, (py - 0.94) * s]);   // od stopal, kot paintSprite
+  const spin = ([a, d], t, [ox, oy] = [0, 0]) => [ox + (a - ox) * Math.cos(t) - (d - oy) * Math.sin(t), oy + (a - ox) * Math.sin(t) + (d - oy) * Math.cos(t)];
+  const lean = P.lean + (k < 1 ? Math.sin(R.time * 9) * 0.03 : 0), top = y - P.up * s;
+  const scr = (q, t = lean) => { const [a, d] = spin(q, t); return { x: x + a, y: top + d }; };
+  const sh = loc(D.arm), mouth = scr(loc(D.mouth)), lamp = scr(loc(D.lamp)), pipe = scr(loc(D.pipe));
+  R.bossAt = { hand: scr(img ? spin(loc(D.hand), RAISED, sh) : loc(D.hand), 0), mouth: scr(loc(D.mouth), 0), lamp, s };
   R.shadow(x, foot, s * 0.4, 0.35);
-  const im = R.big('kolos', s, e.hit > 1 ? 'bela' : '');
-  c.save(); c.translate(x, y); c.rotate(k < 1 ? Math.sin(R.time * 9) * 0.03 : Math.sin(R.time * 1.3) * 0.012);
-  c.drawImage(im, -s / 2, -s * 0.94, s, s); c.restore();
+  const mode = e.hit > 1 ? 'bela' : '', im = R.big('kolos', s, mode);
+  c.save(); c.translate(x, top); c.rotate(lean);
+  if (img) {
+    const n = im.width, part = (id, poly, op) => R.once('kolos-' + id + mode, n, n, q => {
+      q.drawImage(im, 0, 0); q.globalCompositeOperation = op; q.beginPath();
+      for (const a of poly) { const [lx, ly] = loc(a); q.lineTo((lx / s + 0.5) * n, (ly / s + 0.94) * n); }
+      q.closePath(); q.fill();
+    });
+    circle(c, sh[0], sh[1], s * 0.044, metal(c, sh[1] - s * 0.044, sh[1] + s * 0.044, '#8a6a5e'), 3);                       // sklep pokrije rob izreza
+    c.save(); c.translate(sh[0], sh[1]); c.rotate(P.arm); c.drawImage(part('roka', CUT, 'destination-in'), -s / 2 - sh[0], -s * 0.94 - sh[1], s, s); c.restore();
+    c.drawImage(part('trup', CUT, 'destination-out'), -s / 2, -s * 0.94, s, s);
+  } else c.drawImage(im, -s / 2, -s * 0.94, s, s);
+  c.restore();
+  if (P.wind > 0.05) glow(c, mouth.x, mouth.y, s * 0.2 * (0.6 + P.wind * 0.4), '#ff9d2e', P.wind * 0.8);                // zamah: peč zagori
+  if (P.glow && P.q > 0) { const g = P.glow === '#fff27a' ? lamp : mouth; glow(c, g.x, g.y, s * (0.18 + 0.12 * P.q), P.glow, P.q); }
+  if ((P.press > 0.1 || e.open > 0) && Math.random() < 0.6) R.dust(pipe.x, pipe.y, 1, '#dfe8f1', 26, 70);              // para iz dimnika
   if (e.open > 0) {                                        // preobremenjen: dvojna škoda
     glow(c, x, y - s * 0.45, s * 0.4, '#ff9d2e', 0.8);
     if (Math.random() < 0.5) R.spark(x + (Math.random() - 0.5) * s * 0.4, y - s * 0.5, 3);
@@ -138,6 +192,23 @@ export function boss(R, e) {
   }
   if (ph > 0 && Math.random() < 0.1 * ph) R.dust(x + s * 0.2, y - s * 0.85, 2, '#5d6a8a', 30, 50);
 }
+
+/** Napad šefa se je sprožil (dogodek 'napad'): začetek giba in učinki ob kolosu. */
+export function bossAttack(R, a) {
+  const A = R.bossAt;
+  if (!A) return;                                          // nevihta brez šefa
+  R.bossA = { a, t: R.time };
+  if (a === 'poslji') { R.shake = Math.max(R.shake, 5); R.dust(A.mouth.x, A.mouth.y, 14, '#ff9d2e', 120, 40); }
+  else if (a === 'sod') R.dust(A.hand.x, A.hand.y, 8, '#b5572a', 80);
+  else if (a === 'krogla') { R.shake = Math.max(R.shake, 4); R.dust(A.mouth.x, A.mouth.y, 18, '#a8ff3e', 140, 40); }
+  else if (a === 'strela') {
+    const z = [[A.lamp.x, A.lamp.y]];
+    for (let i = 1; i < 7; i++) z.push([A.lamp.x + (Math.random() - 0.5) * A.s * 0.2, A.lamp.y * (1 - i / 6)]);
+    R.bolt(z, 7, '#fff27a', 0.4); R.spark(A.lamp.x, A.lamp.y, 18, '#fff27a');
+  }
+}
+/** Let iz šefa: od točke a do b v loku, q 0–1. */
+export const fly = (a, b, q, h) => ({ x: a.x + (b.x - a.x) * q, y: a.y + (b.y - a.y) * q - Math.sin(q * Math.PI) * h });
 
 /* ------------------------------------------------------------ dim, tema */
 
