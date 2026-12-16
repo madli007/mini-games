@@ -13,7 +13,7 @@ import * as W from './render/world.js';
 import { makeView, COLS } from './render/view.js';
 import { paintBackground, paintIngot, paintBolt, paintHeap } from './render/hall.js';
 import { sprite, hall, paintSprite } from './art.js';
-import { pose, hasRig, stride, FRAMES } from './render/walk.js';
+import { pose, hasRig, stride, makeParts, paintPose } from './render/walk.js';
 
 const BIG = { velikan: 1.75, valjar: 1.25 };
 const GEARED = new Set(['celada', 'vedro', 'scit', 'lestvicar', 'deznik', 'balon']);
@@ -89,16 +89,15 @@ export class Renderer {
 
   /* ------------------------------------------------------------ predpomnjene risbe */
 
-  /** mode: '' | 'bela' (zadetek) | 'mraz' | 'tema' (nov stroj se polni) | 'guba1' | 'guba2'; move: '' | 'hoja' | 'grize' s sličico i */
-  spr(id, mode = '', move = '', i = 0) {
+  /** mode: '' | 'bela' (zadetek) | 'mraz' | 'tema' (nov stroj se polni) | 'guba1' | 'guba2' */
+  spr(id, mode = '') {
     const s = Math.ceil(this.view.size * (BIG[id] || 1) * this.k);
-    const key = id + '|' + mode + '|' + (id === 'vilicar' ? this.skin : '') + (move ? move + i : '');
+    const key = id + '|' + mode + '|' + (id === 'vilicar' ? this.skin : '');
     let o = this.cache.get(key);
     if (o) return o;
     o = document.createElement('canvas'); o.width = o.height = s;
     const c = o.getContext('2d');
-    const sp = sprite(id, this.skin);
-    paintSprite(c, move && sp.img ? { img: pose(id, sp.img, move, i) } : sp, 0, 0, s);
+    paintSprite(c, sprite(id, this.skin), 0, 0, s);
     if (mode) {
       c.globalCompositeOperation = 'source-atop';
       if (mode === 'bela') { c.fillStyle = 'rgba(255,255,255,.72)'; c.fillRect(0, 0, s, s); }
@@ -121,15 +120,24 @@ export class Renderer {
   }
 
   /** Nariši risbo s stopali v (x, y). */
-  put(id, x, y, { mode = '', sx = 1, sy = 1, rot = 0, a = 1, scale = 1, flip = false, move = '', i = 0 } = {}) {
+  put(id, x, y, { mode = '', sx = 1, sy = 1, rot = 0, a = 1, scale = 1, flip = false, rig = null } = {}) {
     const c = this.c, s = this.view.size * (BIG[id] || 1) * scale;
-    const im = this.spr(id, mode, move, i);
     c.save();
     if (a < 1) c.globalAlpha = a;
     c.translate(x, y); if (rot) c.rotate(rot);
     c.scale(flip ? -sx : sx, sy);
-    c.drawImage(im, -s / 2, -s * 0.94, s, s);
+    if (rig) this.rigged(id, mode, rig, s); else c.drawImage(this.spr(id, mode), -s / 2, -s * 0.94, s, s);
     c.restore();
+  }
+
+  /** Razrezan lik v drži rig; lega in velikost kot paintSprite. */
+  rigged(id, mode, rig, s) {
+    const c = this.c, img = sprite(id).img, b = img.aoBox || { x: 0, y: 0, w: 1, h: 1 }, f = Math.min(0.97 / b.w, 0.93 / b.h), k = f * s;
+    const key = 'deli|' + id + '|' + mode;
+    let P = this.cache.get(key);
+    if (!P) { P = makeParts(id, img, Math.min(512, Math.ceil(f * this.view.size * this.k)), mode); this.cache.set(key, P); }
+    c.translate(-(b.x + b.w / 2) * k, s * 0.01 - (b.y + b.h) * k); c.scale(k / 512, k / 512);
+    paintPose(c, P, rig);
   }
 
   shadow(x, y, w, a = 0.28) {
@@ -247,12 +255,17 @@ export class Renderer {
     if (!e.gear && GEARED.has(e.k)) id = 'rjavec';
     if (e.k === 'skakac' && e.jumped && e.s !== 'skace') id = 'rjavec';
     const slow = e.stun > 0 ? 0 : e.slow > 0 ? 0.5 : 1, flip = e.dir > 0, wet = isWater(st, e.r), fly = flying(e);
-    // razrezan lik: sličica hoje sledi prehojeni poti, zato stopala ne drsijo in upočasnjen stopa počasneje
-    let move = '', i = 0;
+    // razrezan lik: hoja sledi prehojeni poti, zato stopala ne drsijo in upočasnjen stopa počasneje
+    let move = '', rig = null;
     if (!fly && hasRig(id) && (e.s === 'hodi' || e.s === 'grize') && sprite(id).img) {
       move = e.s === 'hodi' ? 'hoja' : 'grize';
-      const q = move === 'hoja' ? (v.portrait ? p.y : -p.x) * (flip ? -1 : 1) / (stride(id) * v.size * scale) + e.id * 0.37 : e.stun > 0 ? 0 : (this.time * 1.75 * slow) + e.id * 0.37;
-      i = Math.floor((q - Math.floor(q)) * FRAMES) % FRAMES;
+      let g = this.anim.get(e.id);
+      if (!g) { g = { move, from: null, last: null, t0: -1, at: this.time, bite: e.id * 0.37 }; this.anim.set(e.id, g); }
+      g.bite += (this.time - g.at) * 1.75 * slow; g.at = this.time;
+      const to = pose(id, move, move === 'hoja' ? (v.portrait ? p.y : -p.x) * (flip ? -1 : 1) / (stride(id) * v.size * scale) + e.id * 0.37 : g.bite);
+      if (g.move !== move) { g.move = move; g.from = g.last; g.t0 = this.time; }          // mehak prehod med hojo in grizenjem
+      const k = g.from ? Math.min(1, (this.time - g.t0) / 0.25) : 1, f = k * k * (3 - 2 * k);
+      rig = g.last = k < 1 ? to.map((n, j) => g.from[j] + (n - g.from[j]) * f) : to;
     }
     if (e.s === 'pleza') {                                 // po žlebu navzdol na streho
       const q = 1 - e.t / steps(ENEMIES[e.k].climb);
@@ -275,7 +288,7 @@ export class Renderer {
     if (e.stun > 0) { c.fillStyle = '#fff'; c.font = `${Math.round(v.size * 0.22)}px system-ui`; c.textAlign = 'center'; c.fillText('💫', x, y - v.size * 0.95); }
     else if (fly) { const w = Math.sin(this.time * (e.k === 'vreca' ? 9 : 3) + ph); sy = 1 + w * 0.04; rot = w * 0.05; }
     else if (e.k === 'valjar') y += Math.sin(this.time * 40) * 0.8;
-    else if (move === 'hoja') { /* giblje se sličica */ }
+    else if (move === 'hoja') { /* gibljejo se deli */ }
     else if (e.s === 'hodi') { const w = this.time * (e.k === 'vrtinec' ? 16 : 6.5) * slow + ph; rot = Math.sin(w) * (e.k === 'velikan' ? 0.04 : 0.09); y -= Math.abs(Math.cos(w)) * v.size * 0.05; }
     else if (e.s === 'grize' || e.s === 'brizga') { const w = Math.sin(this.time * 11 * slow + ph); sx = 1 + w * 0.05; sy = 1 - w * 0.05; rot = -0.06 + w * 0.05; if (e.k === 'velikan') rot = -0.25 * Math.sin(Math.min(1, e.t / 60) * Math.PI); }
     else if (e.s === 'vstaja') { const k = Math.min(1, e.t / 40); sy = 1 - k * 0.8; a = 1 - k * 0.5; }
@@ -290,9 +303,9 @@ export class Renderer {
     const mode = e.hit > 1 ? 'bela' : e.slow > 0 || e.stun > 0 ? 'mraz' : '';
     if (swim) {                                            // noge so pod vodo, okoli pasu obroč
       const s = v.size * (BIG[id] || 1) * scale;
-      c.save(); c.beginPath(); c.rect(x - s, y - s * 1.6, s * 2, s * 1.4); c.clip(); this.put(id, x, y, { mode, sx, sy, rot: rot * 0.5, a, scale, flip, move, i }); c.restore();
+      c.save(); c.beginPath(); c.rect(x - s, y - s * 1.6, s * 2, s * 1.4); c.clip(); this.put(id, x, y, { mode, sx, sy, rot: rot * 0.5, a, scale, flip, rig }); c.restore();
       W.ring(this, x, y - s * 0.16, s, false);
-    } else this.put(id, x, y, { mode, sx, sy, rot, a, scale, flip, move, i });
+    } else this.put(id, x, y, { mode, sx, sy, rot, a, scale, flip, rig });
     if (e.k === 'velikan' || this.debug) {
       const top = y - v.size * (e.k === 'velikan' ? 1.6 : 0.95);
       this.bar(x, top, e.hp / e.max, '#ff8a5c');

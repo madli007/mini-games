@@ -1,10 +1,11 @@
 /* =====================================================================
    ALU OBRAMBA — render/walk.js: hoja in grizenje iz ene same AI slike.
    Slika se ob prvi rabi razreže na dele (telo, noga, roki) po mnogokotnikih v RIGS,
-   sličice pa se sestavijo iz zavrtenih delov. Vse mere so v točkah slike 512 × 512,
+   nato se deli rišejo sproti (zvezno gibanje, brez sličic). Vse mere so v točkah slike 512 × 512,
    lik gleda levo. Nov lik = nov vnos v RIGS (brez novih slik); brez vnosa ostane zibanje.
    ===================================================================== */
-export const FRAMES = 24;
+import { mix } from './paint.js';
+
 const INK = '#1b1526', N = 512, TAU = Math.PI * 2;
 
 const RIGS = {
@@ -63,35 +64,59 @@ function parts(img, R) {
   return p;
 }
 
-function turned(c, im, [x, y], a) { c.save(); c.translate(x, y); c.rotate(a); c.translate(-x, -y); c.drawImage(im, 0, 0); c.restore(); }
+/** Barvni preliv čez lik: zadetek, mraz. */
+const TINT = { bela: ['#ffffff', 0.72], mraz: ['#5abeff', 0.42] };
+/** Deli v velikosti zaslona (n točk na celo sliko) in z barvnim prelivom. */
+export function makeParts(id, img, n, mode = '') {
+  const R = RIGS[RIG_OF[id]], P = parts(img, R), t = TINT[mode], col = h => (t ? mix(h, t[0], t[1]) : h);
+  const q = n / N;
+  const fit = (src, x0, y0, x1, y1) => {                     // le zasedeni del slike, sicer vsak del stane kot cela
+    const px = Math.floor(x0 * q), py = Math.floor(y0 * q), o = document.createElement('canvas');
+    o.width = Math.ceil(x1 * q) - px; o.height = Math.ceil(y1 * q) - py;
+    const c = o.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(src, -px, -py, n, n);
+    if (t) { c.globalCompositeOperation = 'source-atop'; c.globalAlpha = t[1]; c.fillStyle = t[0]; c.fillRect(0, 0, o.width, o.height); }
+    return { im: o, x: px / q, y: py / q, w: o.width / q, h: o.height / q };
+  };
+  const by = (src, pts) => { const X = pts.map(p => p[0]), Y = pts.map(p => p[1]); return fit(src, Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)); };
+  const b = img.aoBox || { x: 0, y: 0, w: 1, h: 1 }, m = 8;
+  return {
+    R, body: fit(P.body, Math.max(0, b.x * N - m), Math.max(0, b.y * N - m), Math.min(N, (b.x + b.w) * N + m), Math.min(N, (b.y + b.h) * N + m)),
+    foot: P.foot.map(f => by(f, R.feet[0])), back: by(P.back, R.back.cut), front: by(P.front, R.front.cut),
+    ink: col(INK), leg: [col(R.dark), col(R.skin)],
+  };
+}
 
-/**
- * Sestavi sličico.
- * @param {string} id lik  @param {HTMLImageElement} img  @param {'hoja'|'grize'} kind  @param {number} i 0…FRAMES−1
- */
-export function pose(id, img, kind, i) {
-  const R = RIGS[RIG_OF[id]], P = parts(img, R), o = canvas(), c = o.getContext('2d'), w = i / FRAMES * TAU, walk = kind === 'hoja';
+/** Drža: [dx, dy, kot] daljne in bližnje noge, dvig in nagib telesa, kot zadnje in sprednje roke. q = krog giba (1 = cel). */
+export function pose(id, kind, q) {
+  const R = RIGS[RIG_OF[id]], w = q * TAU, walk = kind === 'hoja', out = [];
+  for (const n of [0, 1]) {
+    const u = (((q + n * 0.5) % 1) + 1) % 1;
+    if (!walk) out.push(n ? 22 : -22, 0, 0);
+    else if (u < 0.5) out.push(R.swing * (4 * u - 1), 0, 0.2 * Math.max(0, 1 - u * 10) - 0.16 * Math.max(0, u * 10 - 4));   // na tleh: nazaj (desno)
+    else { const k = (u - 0.5) * 2; out.push(R.swing * Math.cos(k * Math.PI), -R.lift * Math.sin(k * Math.PI), -0.16 + 0.36 * k - 0.2 * Math.sin(k * Math.PI)); }
+  }
   // telo je najvišje, ko je ena noga navpično pod njim
-  const up = walk ? -6 * (0.5 - 0.5 * Math.cos(2 * w)) : 0, lean = walk ? Math.sin(w) * 0.035 : -0.05 + Math.sin(w) * 0.04;
+  if (walk) out.push(-3 + 3 * Math.cos(2 * w), Math.sin(w) * 0.035, Math.sin(w) * 0.32, -Math.sin(w) * 0.2);
+  else out.push(0, -0.05 + Math.sin(w) * 0.04, 0.35 + Math.sin(w) * 0.5, 0.2 - Math.sin(w) * 0.3);
+  return out;
+}
+
+const part = (c, p) => c.drawImage(p.im, p.x, p.y, p.w, p.h);
+function turned(c, im, [x, y], a) { c.save(); c.translate(x, y); c.rotate(a); c.translate(-x, -y); part(c, im); c.restore(); }
+
+/** Nariši lik v koordinatah slike 512 × 512. */
+export function paintPose(c, P, p) {
+  const R = P.R, up = p[6];
   c.lineCap = 'round';
   for (const n of [0, 1]) {
-    const u = (i / FRAMES + n * 0.5) % 1, [hx, hy] = R.hips[n];
-    let dx = n ? 22 : -22, dy = 0, a = 0;
-    if (walk) {
-      if (u < 0.5) { dx = R.swing * (4 * u - 1); a = 0.2 * Math.max(0, 1 - u * 10) - 0.16 * Math.max(0, u * 10 - 4); }    // na tleh: nazaj (desno)
-      else { const q = (u - 0.5) * 2; dx = R.swing * Math.cos(q * Math.PI); dy = -R.lift * Math.sin(q * Math.PI); a = -0.16 + 0.36 * q - 0.2 * Math.sin(q * Math.PI); }
-    }
-    const fx = hx + 8 + dx, sx = fx + R.shin[0] - R.sole, sy = R.shin[1] + dy;
-    for (const [col, lw] of [[INK, 56], [n ? R.skin : R.dark, 44]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(hx, hy + up); c.lineTo(sx, sy); c.stroke(); }
-    c.save(); c.translate(fx, R.ground + dy); c.rotate(a); c.translate(-R.sole, -R.ground); c.drawImage(P.foot[n], 0, 0); c.restore();
+    const [hx, hy] = R.hips[n], dx = p[n * 3], dy = p[n * 3 + 1], fx = hx + 8 + dx;
+    for (const [col, lw] of [[P.ink, 56], [P.leg[n], 44]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(hx, hy + up); c.lineTo(fx + R.shin[0] - R.sole, R.shin[1] + dy); c.stroke(); }
+    c.save(); c.translate(fx, R.ground + dy); c.rotate(p[n * 3 + 2]); c.translate(-R.sole, -R.ground); part(c, P.foot[n]); c.restore();
   }
-  c.save(); c.translate(250, 380 + up); c.rotate(lean); c.translate(-250, -380);
-  const back = walk ? Math.sin(w) * 0.32 : 0.35 + Math.sin(w) * 0.5, front = walk ? -Math.sin(w) * 0.2 : 0.2 - Math.sin(w) * 0.3;
-  for (const [col, r] of [[INK, 21], [R.dark, 15]]) { c.fillStyle = col; c.beginPath(); c.arc(R.back.at[0] + 6, R.back.at[1], r, 0, TAU); c.fill(); }
-  turned(c, P.back, R.back.at, back);
-  c.drawImage(P.body, 0, 0);
-  turned(c, P.front, R.front.at, front);
+  c.save(); c.translate(250, 380 + up); c.rotate(p[7]); c.translate(-250, -380);
+  for (const [col, r] of [[P.ink, 21], [P.leg[0], 15]]) { c.fillStyle = col; c.beginPath(); c.arc(R.back.at[0] + 6, R.back.at[1], r, 0, TAU); c.fill(); }
+  turned(c, P.back, R.back.at, p[8]);
+  part(c, P.body);
+  turned(c, P.front, R.front.at, p[9]);
   c.restore();
-  o.aoBox = img.aoBox;
-  return o;
 }
