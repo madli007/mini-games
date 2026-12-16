@@ -718,7 +718,7 @@ narejeni kodi (Herodle, skoki).
 Vse uporabljajo obstoječe podatke (`heroes.js`, `hints.js`, kategorije Skupin v `groups.js`) in vmesnik načina iz
 `games/herodle/README.md`. Kot Skupine: online lik ali uganka dneva na strežniku, offline javni seed, arhiv in vadba.
 
-69. ✅ **Herodle: novi dnevni načini** ★★ — prompta 67 ✅ (Opis, Silhueta, `0ec2a78`) in 68 ✅ (Vsiljivec, Časovni trak, ultra dan, `@@HASH`)
+69. ✅ **Herodle: novi dnevni načini** ★★ — prompta 67 ✅ (Opis, Silhueta, `0ec2a78`) in 68 ✅ (Vsiljivec, Časovni trak, ultra dan, `8426cb5`)
     - **Opis brez imena:** kratek opis prizora ali lastnosti lika z **našimi besedami** (brez pravih citatov), namigi od
       splošnega do konkretnega; podobno kot Dosje, a v enem stavku na korak.
     - **Siluleta:** preprosta SVG oblika lika, sestavljena iz podatkov (ogrinjalo, rogovi, ušesa, čelada, krila; brez

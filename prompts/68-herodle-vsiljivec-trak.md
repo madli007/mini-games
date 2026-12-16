@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Herodle — dnevna načina Vsiljivec in Časovni trak, ultra dan 🕵️⏳
 
-> **Stanje:** ✅ narejeno — commit `@@HASH` (17. 12. 2026). Drugi del točke 69 v `PREDLOGI-IGER.md`; prvi del je prompt 67.
+> **Stanje:** ✅ narejeno — commit `8426cb5` (17. 12. 2026). Drugi del točke 69 v `PREDLOGI-IGER.md`; prvi del je prompt 67.
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/68-herodle-vsiljivec-trak.md in ga v celoti izvedi.«**

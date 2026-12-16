@@ -3526,7 +3526,7 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Leva roka je izrezana iz obstoječe slike (brez nove grafike); pri klasični grafiki se premika celo telo.
 - Preverjeno v brskalniku po sličicah (1280×800 in 375×812), izris 1 ms. Na pravem telefonu ni preverjeno.
 
-# Herodle — Vsiljivec, Časovni trak in ultra dan (prompt 68, 17. 12. 2026, commit `@@HASH`)
+# Herodle — Vsiljivec, Časovni trak in ultra dan (prompt 68, 17. 12. 2026, commit `8426cb5`)
 
 ## Načrt
 - [x] Generatorja `oddone.js` in `timeline.js` (čista logika, preverjanje enoličnosti na 2000 seedih)
