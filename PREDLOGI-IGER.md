@@ -992,6 +992,46 @@ način, `hub.reportGame`, napredek prek `shared/progress.js`). Ime, svet in prav
 **Vrstni red teh štirih:** Župan (81, najmanj kode, takoj party igra) → Tower defense (82) → Roguelike (79) →
 Dirka (80).
 
+### Velik projekt: taktika s kartami in bazo (17. 12. 2026)
+
+Prva igra, zasnovana za **~18 promptov** (ne 2–4): dolga kampanja, ki se igra več dni. Zvrst: taktični boj s kartami
+na majhnem bojišču + baza med misijami z odnosi med junaki (uporabniku je bila všeč ta zvrst). Svet, liki, imena in
+pravila so naši, ne kopija obstoječe igre.
+
+83. ⬜ **Nočna straža (taktika s kartami, baza, kampanja)** ★★★
+    - **Svet:** junaki iz slovenskega izročila (Peter Klepec, Martin Krpan, Vila, Kurent, Desetnica, trentarski
+      lovec …) proti temnim bitjem (vedomci, volkodlaki, more, povodni mož, Pehtra kot šefica poglavja). Liki iz
+      izročila so prosti, slog in opisi naši.
+    - **Boj (jedro):** v misijo gredo 3 junaki, vsak s svojim kompletom kart (napad, sposobnost, junaštvo). Na potezo
+      3 odigrane karte in 2 menjavi; navadne karte nabirajo **junaštvo**, ki ga porabijo močne karte. Bojišče z
+      okoljem (soda, stebri, ograje): odbijanje sovražnikov v stene in drug v drugega. Različni cilji misij (preživi
+      N potez, zaščiti vaščana, prekini obred, šef).
+    - **Baza (drugi pol igre):** dan in noč (ponoči misija, podnevi baza). **Prijateljstvo** z junaki (pogovori, darila,
+      skupne dejavnosti) odklepa pasivne bonuse in kombinirane napade. Kovačija/zeliščarna: izdelava in nadgradnja
+      kart, združevanje dvojnikov. Raziskovanje okolice baze (skrivnosti, viri, delčki zgodbe).
+    - **Kampanja:** 4 poglavja (vas, gozd, gore, podzemlje), ~25 glavnih misij + stranske, zgodba z dialogi, glavni
+      zlobnež, odločitve, ki spremenijo konec. Ves napredek (misije, karte, prijateljstva, viri) v `game_saves` prek
+      `shared/progress.js`; offline deluje lokalno.
+    - **Party (kasnejši prompti):** sodelovalna misija, vsak prijatelj vodi enega junaka, potezno prek
+      `room.setState`/`room.pushMove`; dnevni izziv (isti seed misije, lestvica po potezah in točkah).
+    - **Ni podvajanje:** Arkana (77) je zbirateljska kartaška igra 1v1 brez bojišča in baze; Spust v brezno (79) je
+      roguelike na mreži brez kart in brez trajne baze; Kresnik (61) je platformer. Morda se da ponovno uporabiti del
+      Arkaninega kartaškega motorja (komplet, roka, vlečenje) — preveri v 1. promptu.
+    - **Struktura:** `games/nocna-straza/` z moduli v slogu Arkane (`engine/`, `cards/`, `campaign/`, `base/`, `ui/`,
+      `data/`); podatki (karte, misije, dialogi) v tabelah, da kasnejši prompti večinoma dodajajo vsebino. Čista
+      logika boja v testih, avtopilot za ravnovesje (vzorec `tools/alu-obramba-tune.mjs`).
+    - **Grafika:** portreti junakov in sovražnikov ter pokrajine poglavij so dobra priložnost za AI grafiko
+      (`art.config.js`, podmape kot pri kampanji Arkane); rezerva SVG/emoji.
+    - **Predlog razdelitve (~18 promptov):**
+      1–4 = bojišče, 3 junaki, karte, junaštvo, sovražniki in njihov AI, okolje in odbijanje;
+      5 = vadnica in prva misija, zmaga/poraz, shranjevanje;
+      6–8 = baza: dan in noč, prijateljstva in dialogi, izdelava in nadgradnja kart;
+      9–12 = 4 poglavja kampanje (nova bitja, mehanika in šef v vsakem);
+      13–14 = 8 junakov skupaj, kombinirani napadi, odklepi;
+      15 = zgodba, odločitve, konci;
+      16–17 = sodelovalna misija s prijatelji, dnevni izziv, lestvica, trgovina;
+      18 = AI grafika, zvok, ravnovesje (avtopilot čez kampanjo).
+
 ### Asseti s Kenney.nl (za preizkus, 2. 12. 2026)
 
 [Kenney](https://kenney.nl/assets) ima 3D pakete pod **CC0** (brez obvezne navedbe; vir vseeno v `CREDITS.md`),
@@ -1040,6 +1080,7 @@ Hub, Ladjice, Krogla, Rušilec, Zaporedje, Herodle (1–2) in Dirka frnikol (1. 
 3. **Party igre** (11–13) za večjo družbo: Kdo je izdajalec, Kviz.
 4. **Večje nove igre:** Rudar (57) → Alu obramba (58) → Topovi (59) → Bomba arena (7) → Plemena (1).
    Nove ideje (14. 12. 2026): Župan (81) → Obramba prelaza (82) → Spust v brezno (79) → Cesta čez prelaz (80).
+   **Velik projekt (17. 12. 2026):** Nočna straža (83), ~18 promptov, ko je na voljo več porabe.
    **Kresnik (61)** ima prompte že napisane (36–39) in se lahko začne kadarkoli.
 5. **Sezonsko:** Adventni koledar (64) mora biti narejen pred 1. 12., Letni povzetek (65) pred koncem decembra.
    Dnevni troboj (66) in Besedle (67) sta majhna in primerna, ko je malo porabe; Nordijska kombinacija (68) po
