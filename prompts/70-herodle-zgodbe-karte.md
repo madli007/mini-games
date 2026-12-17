@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Herodle — zgodbe ekip in holo karte 📖✨
 
-> **Stanje:** ✅ narejeno (17. 12. 2026, commit `COMMIT70`) — predpogoj 42 ✅ (1. del točke 71 v `PREDLOGI-IGER.md`).
+> **Stanje:** ✅ narejeno (17. 12. 2026, commit `2ea971e`) — predpogoj 42 ✅ (1. del točke 71 v `PREDLOGI-IGER.md`).
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/70-herodle-zgodbe-karte.md in ga v celoti izvedi.«**

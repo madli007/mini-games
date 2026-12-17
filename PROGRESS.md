@@ -3561,7 +3561,7 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Ultra dan in lestvica z več igralci na Supabaseu; preizkušeno je le brez povezave oziroma z enim profilom.
 - Težavnost s pravimi igralci.
 
-# Herodle — zgodbe ekip, grb, značke in holo karte (prompt 70, 17. 12. 2026, commit `COMMIT70`)
+# Herodle — zgodbe ekip, grb, značke in holo karte (prompt 70, 17. 12. 2026, commit `2ea971e`)
 
 ## Načrt
 - [x] `teams.js`: 20 zgodb ekip (≥ 3 liki), grb in barva, naše besedilo; dejstva iz podatkov (`collection.teamFacts`)
