@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Hrčkov pohod — prototip</title>
+<!-- PROTOTIP za občutek igre (ni v games.json). Hrček in modeli okolice so iz Krogle. -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd4ff; font-family: system-ui, "Segoe UI", sans-serif; color: #2b2233; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+  .hud { position: fixed; top: 10px; left: 10px; display: flex; gap: 8px; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.85); border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  .help { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.8); border-radius: 12px;
+          padding: 6px 12px; font-size: 13px; pointer-events: none; white-space: nowrap; }
+  .toast { position: fixed; top: 22%; left: 50%; transform: translate(-50%, 0) scale(.9); font-size: 28px; font-weight: 800; color: #fff;
+           text-shadow: 0 3px 0 #c77a1a, 0 6px 14px rgba(0,0,0,.25); opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; text-align: center; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  .win { position: fixed; inset: 0; display: none; place-items: center; background: rgba(40,20,60,.35); }
+  .win.on { display: grid; }
+  .card { background: #fff; border-radius: 18px; padding: 22px 26px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.25); max-width: 90vw; }
+  .card h2 { margin: 0 0 8px; }
+  .card button { margin-top: 14px; font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 12px; border: 0; background: #ffb43a; color: #3a2400; cursor: pointer; }
+  .touch { display: none; }
+  body.is-touch .touch { display: block; }
+  body.is-touch .help { display: none; }
+  .btn { position: fixed; width: 78px; height: 78px; border-radius: 50%; border: 0; font-size: 15px; font-weight: 800; color: #fff;
+         touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+  #bJump { right: 22px; bottom: 34px; background: #ff9f2e; }
+  #bBall { right: 112px; bottom: 22px; width: 64px; height: 64px; background: #4aa8ff; }
+  #bBall.on { background: #1f6fd1; }
+  #joy { position: fixed; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,.25); border: 2px solid rgba(255,255,255,.6);
+         pointer-events: none; display: none; }
+  #joy i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px; border-radius: 50%; background: rgba(255,255,255,.85); }
+  .loading { position: fixed; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 18px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="loading" id="loading">Nalagam Hrčkov pohod …</div>
+<div class="hud">
+  <div class="pill" id="hStars">⭐ 0 / 5</div>
+  <div class="pill" id="hSeeds">🌻 0</div>
+  <div class="pill" id="hTime">0:00</div>
+</div>
+<div class="help">WASD / puščice tek · Presledek skok (v zraku še enkrat = dvojni) · drži Shift = krogla · vleci miško = kamera · R = znova na točko</div>
+<div class="toast" id="toast"></div>
+<div class="win" id="win"><div class="card"><h2>🐹 Vse zvezde zbrane!</h2><div id="winText"></div><button id="again">Znova</button></div></div>
+<div class="touch"><div id="joy"><i></i></div><button class="btn" id="bJump">SKOK</button><button class="btn" id="bBall">🔵</button></div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
