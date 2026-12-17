@@ -551,7 +551,8 @@ select private.herodle_fill(private.herodle_today(), 400) where exists (select 1
 --                          »Na časten način« kot lestvice: strežnik ne preverja, ali je bil lik res uganjen.
 --  RPC:
 --    herodle_collect(p_items jsonb)      [{h, t, at, src, d, m, n}, …] (≤ 400) → število spremenjenih vrstic
---    herodle_herodex_counts()            [{user_id, n}] — samo ŠTEVILA odkritih (do 50 igralcev), ne seznam likov
+--    herodle_herodex_counts()            [{user_id, n, teams, emblem}] — samo ŠTEVILA odkritih in odklenjenih zgodb ekip
+--                                        ter grb (prompt 70) do 50 igralcev, ne seznam likov
 --    herodle_day_stats(p_mode, p_date)   agregati dneva iz herodle_state (igralci, rešenih, povprečje, porazdelitev);
 --                                        za DANES le igralcu, ki je dan že končal (sicer samo število igralcev)
 -- =====================================================================
@@ -626,13 +627,28 @@ revoke all on function public.herodle_collect(jsonb) from public, anon;
 grant execute on function public.herodle_collect(jsonb) to authenticated;
 
 -- ---------------------------------------------------------------- RPC: števila odkritih (primerjava s prijatelji)
+-- prompt 70: + teams (število odklenjenih zgodb ekip = ekipe z ≥ 3 liki, katerih vsi liki so vsaj 🥉;
+-- isto pravilo kot unlockedTeams v games/herodle/collection.js) in emblem (grb igralca iz herodle_state, ključ 'emblem';
+-- »na časten način« — strežnik ne preverja, ali je ekipa res odklenjena). Seznama likov NE vrne.
 create or replace function private.herodle_herodex_counts()
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
 begin
   if auth.uid() is null then raise exception 'not_authenticated'; end if;
-  return (select coalesce(jsonb_agg(jsonb_build_object('user_id', t.user_id, 'n', t.n) order by t.n desc), '[]'::jsonb)
-    from (select c.user_id, count(*)::int as n from public.herodle_collection c
-          where c.tier >= 1 group by c.user_id order by n desc limit 50) t);
+  return (with
+    top as (select c.user_id, count(*)::int as n from public.herodle_collection c
+            where c.tier >= 1 group by c.user_id order by n desc limit 50),
+    tm as (select x.team, h.id as hero_id from public.herodle_heroes h cross join lateral unnest(h.teams) as x(team)),
+    big as (select tm.team, count(*)::int as n from tm group by tm.team having count(*) >= 3),
+    got as (select c.user_id, tm.team, count(*)::int as n
+            from public.herodle_collection c join tm on tm.hero_id = c.hero_id
+            where c.tier >= 1 and c.user_id in (select top.user_id from top) group by c.user_id, tm.team),
+    done as (select got.user_id, count(*)::int as teams from got join big on big.team = got.team and big.n = got.n group by got.user_id)
+    select coalesce(jsonb_agg(jsonb_build_object(
+        'user_id', top.user_id, 'n', top.n, 'teams', coalesce(done.teams, 0),
+        'emblem', (select case when s.value ->> 'team' ~ '^[A-Za-zČŠŽčšž -]{2,40}$' then s.value ->> 'team' end
+                   from public.herodle_state s where s.user_id = top.user_id and s.key = 'emblem')
+      ) order by top.n desc), '[]'::jsonb)
+    from top left join done on done.user_id = top.user_id);
 end $$;
 revoke all on function private.herodle_herodex_counts() from public, anon;
 grant execute on function private.herodle_herodex_counts() to authenticated;

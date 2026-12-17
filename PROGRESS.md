@@ -3560,3 +3560,41 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Arhiv novih načinov s povezavo v brskalniku (prvi pretekli dan bo šele 18. 12.; RPC je preverjen v SQL).
 - Ultra dan in lestvica z več igralci na Supabaseu; preizkušeno je le brez povezave oziroma z enim profilom.
 - Težavnost s pravimi igralci.
+
+# Herodle — zgodbe ekip, grb, značke in holo karte (prompt 70, 17. 12. 2026, commit `COMMIT70`)
+
+## Načrt
+- [x] `teams.js`: 20 zgodb ekip (≥ 3 liki), grb in barva, naše besedilo; dejstva iz podatkov (`collection.teamFacts`)
+- [x] Pravilo odklepa (`unlockedTeams`: vsi štejoči liki ≥ 🥉, dvomljivi člani ne štejejo), mreža ekip v Herodexu, okno zgodbe
+- [x] Trenutek odklepa (okno, fanfara, komentator, »Preberi«), tihi prvi zagon z enim toastom
+- [x] Dosežki `zgodba-1`, `zgodbe-5`, `zgodbe-10`, `zgodbe-vse`, XP 15 na ekipo, kovanci 20/40/80, značke v trgovini, naloga `w-team-story`
+- [x] Grb igralca (sinhroniziran ključ `emblem`) v »Prijatelji danes«, primerjavi s prijatelji in na karti; `herodle_herodex_counts` + `teams`, `emblem`
+- [x] Holo karte za 🥇 (sijaj iz palete, kazalec / nagib, redkost iz `fame`), »🖼️ Deli karto« (canvas 600 × 840), filter »✨ Holo«, `holo-10`, `holo-redka`
+- [x] Testi (`tests/herodle8.js`), migracija, dokumentacija
+
+## Dnevnik
+- **20 ekip:** Inhumans (1 lik) in Rogues (2) sta pod mejo in ostaneta le filtra »Manjše ekipe«. Noben lik nima `teams` v `unsure`, zato
+  pravilo za dvomljive člane zaenkrat ničesar ne spremeni; test ga preveri z izmišljenim likom.
+- **Brez imen članov v zgodbah** (test preveri ime, alter ego in vzdevke kot cele besede), da zaklenjena kartica ne izda manjkajočih.
+- **Značka »Legenda ekip« je epska, ne legendarna:** legendarna značka s ceno 0 ruši test ekonomije (vse legendarne so naprodaj).
+- **X-Men grb** je moder (#5c6bc0), ker je rumen izgledal kot zlati okvir »vse na 🥇«.
+- **Sijaj:** prvi poskus (konični preliv) je bil na kartici Dosje premočan, zdaj je mehak linearni preliv v načinu `soft-light`.
+- **Okno odklepa** se je pri testu zaprlo pred klikom (12 s), zdaj čaka 20 s.
+- `ui.leaderboard` ima novo možnost `nameHint` (HTML za imenom), opisano v `shared/README.md`.
+- Migracija `herodle_p70_zgodbe_grb` (funkcija `herodle_herodex_counts` in 3 značke v `shop_items`) je uveljavljena prek Supabase MCP.
+
+## Preverjanja
+- `node tests/run-node.mjs` 656/656 in `tests.html` 656/656 (tudi 254 kart, narisanih v canvasu).
+- Brez povezave, testni profil: 30 dni zgodovine → ob osvežitvi en toast »Odklenil si 5 zgodb ekip« (Fantastic Four, Hydra, Black Order,
+  Young Avengers, Batova družina), dosežki in +20 🪙; nato `record('cyclops')` → okno »📜 Nova zgodba: X-Men«, »Preberi« odpre zgodbo.
+  Skupaj 6 zgodb. Mreža, zaklenjene kartice (brez imen), zgodba, člani → Dosje in nazaj, grb, holo kartica, filter Holo 31/31, prenos
+  karte PNG, pregled kart v canvasu, rešena današnja Klasika → holo kartica Dosje in grb v »Prijatelji danes«, lažni lokalni prijatelj z grbom.
+- Značke v trgovini (Kronist odklenljiva po dosežku, ostali dve zaklenjeni). Telefon 375×812, namizje, teme. Konzola brez napak v igri in na nadzorni plošči.
+- Supabase: RPC vrne le `user_id`, `n`, `teams`, `emblem`; v razveljavljeni transakciji drug profil vidi `{ n: 88, teams: 1, emblem: "Hydra" }`
+  in nobene vrstice zbirke. V bazi ni ostal noben testni podatek. `get_advisors` (security, performance): nič novega.
+- Prebranih vseh 20 zgodb; popravljen en nejasen stavek (Black Order).
+
+## Ni bilo preverjeno
+- Brskalnik s prijavo na Supabase in dvema profiloma (grb prijatelja, `teams` s strežnika v UI, značke v garderobi s povezavo) — le SQL.
+- Emulacija `prefers-reduced-motion` (le pregled kode), pravi telefon: nagib, dotik, `navigator.share` z datoteko, kopija slike v odložišče.
+- Tedenska naloga `w-team-story` v živo (velja od tedna 21. 12. 2026).

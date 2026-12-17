@@ -353,10 +353,11 @@ export const ui = {
    *          order?:'asc'|'desc', limit?:number, format?:(score:number)=>string, title?:string, tabs?:{label:string, seed?:string|null, period?:string, format?:(score:number)=>string}[]}} [opt]
    *   tabs: lastni zavihki (npr. [{label:'Danes', seed: hub.dailySeed()}, {label:'Vseh časov'}]) — povozi periods
    *   onRow: (vrstica, tr, zavihek) => …  klik na vrstico (npr. izbira ghosta); rowHint: (vrstica, zavihek) => HTML za konec vrstice
+   *   nameHint: (vrstica, zavihek) => HTML takoj za imenom (npr. grb igralca v Herodlu)
    * @returns {{refresh:()=>Promise<void>, el:HTMLElement}}
    */
   leaderboard(container, { game = hub.gameId, seed = null, period = 'all', periods = ['today', 'week', 'all'], order = hub.scoreOrder,
-    limit = 10, format = s => s.toLocaleString('sl-SI'), title = 'Lestvica', tabs = null, onRow = null, rowHint = null } = {}) {
+    limit = 10, format = s => s.toLocaleString('sl-SI'), title = 'Lestvica', tabs = null, onRow = null, rowHint = null, nameHint = null } = {}) {
     const LABEL = { today: 'Danes', week: 'Teden', all: 'Vseh časov' };
     const tabList = tabs || (periods ? periods.map(p => ({ label: LABEL[p], period: p, seed })) : [{ label: '', period, seed }]);
     let active = tabs ? 0 : Math.max(0, tabList.findIndex(t => (t.period || 'all') === period && (t.seed ?? null) === (seed ?? null)));
@@ -374,7 +375,7 @@ export const ui = {
         lastRows = rows;
         body.innerHTML = rows.length
           ? `<table class="mg-table"><tbody>${rows.map((r, i) => `<tr class="${r.user_id === hub.userId ? 'mg-me' : ''}${onRow ? ' mg-click' : ''}" data-i="${i}"${onRow ? ' tabindex="0" role="button"' : ''}>
-              <td class="mg-rank">${i + 1}.</td><td>${ui.who(r, 'sm', { link: !onRow })}</td><td class="mg-num">${esc((t.format || format)(r.score))}${rowHint ? rowHint(r, t) : ''}</td></tr>`).join('')}</tbody></table>`
+              <td class="mg-rank">${i + 1}.</td><td>${ui.who(r, 'sm', { link: !onRow })}${nameHint ? nameHint(r, t) : ''}</td><td class="mg-num">${esc((t.format || format)(r.score))}${rowHint ? rowHint(r, t) : ''}</td></tr>`).join('')}</tbody></table>`
           : '<div class="mg-empty">Še ni rezultatov. Bodi prvi!</div>';
       } catch (e) {
         body.innerHTML = `<div class="mg-empty">Lestvice ni bilo mogoče naložiti.</div>`;

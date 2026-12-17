@@ -229,7 +229,7 @@ export function herodle4Tests(test, { eq, ok }) {
       ok(new RegExp(`function private\\.${f.replace(/[()]/g, '\\$&')}[\\s\\S]*?security definer`).test(s), 'private definer ' + f);
       ok(new RegExp(`function public\\.${f.replace(/[()]/g, '\\$&')}[\\s\\S]*?security invoker`).test(s), 'public invoker ' + f);
     }
-    ok(/jsonb_build_object\('user_id', t\.user_id, 'n', t\.n\)/.test(s), 'samo števila');
+    ok(/jsonb_build_object\(\s*'user_id', top\.user_id, 'n', top\.n, 'teams', [^)]*\),\s*'emblem'/.test(s), 'samo števila (+ prompt 70: teams, emblem)');
     ok(/if p_date = today then[\s\S]*'locked', true/.test(s), 'danes le po koncu');
     ok(/p_date > today[\s\S]*invalid_date/.test(s), 'prihodnost ne');
     ok(s.includes('create index if not exists herodle_state_key on public.herodle_state (key)'));

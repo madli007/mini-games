@@ -40,6 +40,7 @@ import { herodle4Tests } from './herodle4.js';
 import { herodle5Tests } from './herodle5.js';
 import { herodle6Tests } from './herodle6.js';
 import { herodle7Tests } from './herodle7.js';
+import { herodle8Tests } from './herodle8.js';
 import { frnikoleTests } from './frnikole.js';
 import { skokiTests } from './skoki.js';
 import { ustaviUroTests } from './ustavi-uro.js';
@@ -1650,6 +1651,8 @@ herodle5Tests(test, { eq, ok });
 herodle6Tests(test, { eq, ok });
 /* ------------------------------------------------------- Herodle prompt 68 (tests/herodle7.js) */
 herodle7Tests(test, { eq, ok });
+/* ------------------------------------------------------- Herodle prompt 70 (tests/herodle8.js) */
+herodle8Tests(test, { eq, ok });
 /* ------------------------------------------------------- Dirka frnikol (tests/frnikole.js) */
 frnikoleTests(test, { eq, ok });
 /* ------------------------------------------------------- Smučarski skoki (tests/skoki.js) */

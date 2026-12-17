@@ -19,7 +19,7 @@ const KNOWN_EVENTS = new Set([
   'ustavi-uro:rounds', 'ustavi-uro:round', 'ustavi-uro:total', 'ustavi-uro:mp-win',
   'herodle:classic', 'herodle:solved-day', 'herodle:mode', 'herodle:star', 'herodle:stars', 'herodle:perfect-day',
   'herodle:super-day', 'herodle:hard-day', 'herodle:mcu-day', 'herodle:archive', 'herodle:dossier', 'herodle:practice',
-  'herodle:herodex-new', 'herodle:groups', 'herodle:groups-clean',
+  'herodle:herodex-new', 'herodle:groups', 'herodle:groups-clean', 'herodle:team-story',
   'gneca:win', 'gneca:stars', 'gneca:crowd', 'gneca:giant', 'gneca:daily-stars',
   'frnikole:kvota', 'frnikole:tocke', 'frnikole:stava',
   'krogla:proga', 'krogla:dolga', 'krogla:sklop', 'krogla:pokal', 'krogla:turnir', 'krogla:gold', 'krogla:sprint-gold',

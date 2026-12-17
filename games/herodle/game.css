@@ -747,3 +747,111 @@ body.hd-body {
 .hd-arch__row > :first-child { position: sticky; left: 0; z-index: 1; align-self: stretch; align-content: center; justify-content: center; background: #1d1b4c; box-shadow: 4px 0 0 #1d1b4c; }
 .hd-arch__d:first-child { justify-content: flex-start !important; }
 @media (max-width: 560px) { .hd-arch__row--head span:not(:first-child) { font-size: 10px; overflow: hidden; } .hd-arch__row { grid-template-columns: 62px repeat(var(--n, 7), minmax(36px, 1fr)); } }
+
+/* =====================================================================
+   Prompt 70 — zgodbe ekip 📜, grb, holo karte ✨
+   ===================================================================== */
+/* grb (emoji na krogu v barvi ekipe) */
+.hdx-emb { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-size: 24px; line-height: 1;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--tc) 55%, #fff 0%), color-mix(in srgb, var(--tc) 35%, #0b0716));
+  border: 3px solid var(--tc); box-shadow: 2px 2px 0 var(--hd-ink); }
+.hdx-emb--lg { width: 72px; height: 72px; font-size: 40px; border-width: 4px; box-shadow: 4px 4px 0 var(--hd-ink); }
+.hd-embm { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 4px; vertical-align: middle; border-radius: 50%;
+  font-size: 13px; line-height: 1; border: 2px solid var(--tc); background: color-mix(in srgb, var(--tc) 30%, #0b0716); }
+.hdx-fr small { color: var(--mg-dim); font-weight: 700; }
+
+/* mreža kartic ekip */
+.hdx-teams summary b { color: var(--mg-yellow); }
+.hdx-teams__note { margin: 8px 0 0; }
+.hdx-tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; margin-top: 8px; }
+.hdx-tc { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 10px 8px 8px; min-height: 132px;
+  border-radius: 12px; border: 3px solid var(--hd-ink); background: var(--hd-paper-2); color: #fff; box-shadow: 3px 3px 0 var(--hd-ink);
+  font: inherit; text-align: center; cursor: pointer; touch-action: manipulation; }
+.hdx-tc:focus-visible { outline: 3px solid var(--mg-yellow); outline-offset: 2px; }
+.hdx-tc__n { font-size: 13px; line-height: 1.15; overflow-wrap: anywhere; }
+.hdx-tc__c { font-size: 12px; font-weight: 800; color: var(--mg-dim); }
+.hdx-tc__bar { width: 100%; height: 7px; border-radius: 999px; background: rgba(0, 0, 0, .35); overflow: hidden; }
+.hdx-tc__bar i { display: block; height: 100%; background: var(--tc); }
+.hdx-tc__h { font-size: 11px; color: var(--mg-dim); font-weight: 700; }
+.hdx-tc.is-locked .hdx-emb { filter: grayscale(1) brightness(.75); border-color: #6b6584; }
+.hdx-tc.is-locked .hdx-tc__bar i { background: #8a83a8; }
+.hdx-tc.is-open { border-color: var(--tc); background: linear-gradient(160deg, color-mix(in srgb, var(--tc) 30%, var(--hd-paper-2)), var(--hd-paper-2) 70%); }
+.hdx-tc.is-open .hdx-tc__h { color: #fff; }
+.hdx-tc.is-gold { border-color: #ffd23f; box-shadow: 3px 3px 0 var(--hd-ink), 0 0 0 2px #ffd23f88, 0 0 14px #ffd23f66; }
+.hdx-tc.is-mine::after { content: '★'; position: absolute; top: 4px; right: 7px; color: var(--mg-yellow); font-weight: 900; }
+
+/* zgodba ekipe */
+.hdx-story { display: grid; gap: 10px; padding: 16px; border-radius: 16px; border: 3px solid var(--tc); box-shadow: 5px 5px 0 var(--hd-ink);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--tc) 28%, #120b22), #120b22 72%); }
+.hdx-story.is-gold { border-color: #ffd23f; box-shadow: 5px 5px 0 var(--hd-ink), 0 0 0 3px #ffd23f66, 0 0 22px #ffd23f55; }
+.hdx-story__head { display: flex; gap: 14px; align-items: center; }
+.hdx-story__t { margin: 0; font: 400 32px/1 var(--hd-title); letter-spacing: .04em; text-shadow: 3px 3px 0 var(--hd-ink); }
+.hdx-story__head small { color: var(--mg-dim); font-weight: 700; }
+.hdx-story__txt { margin: 0; font-size: 17px; line-height: 1.5; }
+.hdx-facts { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+.hdx-facts li { padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, .3); font-size: 14px; font-weight: 600; }
+.hdx-story__h { margin: 4px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--mg-dim); }
+.hdx-mems { display: flex; flex-wrap: wrap; gap: 6px; }
+.hdx-mem { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 10px 4px 4px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, .2);
+  background: var(--hd-paper-2); color: #fff; font: 600 14px/1 var(--mg-font, system-ui); cursor: pointer; touch-action: manipulation; }
+.hdx-mem.gold { border-color: #ffd23f; }
+.hdx-emblem { justify-self: start; min-height: 44px; }
+
+/* trenutek odklepa */
+.hd-storyfx { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: rgba(5, 3, 14, .62); animation: hd-fade-in .3s both; }
+.hd-storyfx__in { display: grid; justify-items: center; gap: 8px; max-width: 420px; padding: 22px 20px 18px; border-radius: 18px; text-align: center;
+  border: 4px solid var(--tc); background: linear-gradient(160deg, color-mix(in srgb, var(--tc) 32%, #120b22), #120b22 75%); box-shadow: 6px 6px 0 var(--hd-ink), 0 0 40px color-mix(in srgb, var(--tc) 60%, transparent);
+  animation: hd-story-pop .7s cubic-bezier(.2, 1.5, .4, 1) both; }
+.hd-storyfx__emb { font-size: 84px; line-height: 1; filter: drop-shadow(4px 4px 0 var(--hd-ink)); animation: hd-story-spin 1s ease-out both; }
+.hd-storyfx__t { font: 400 30px/1.05 var(--hd-title); letter-spacing: .04em; color: #fff; text-shadow: 3px 3px 0 var(--hd-ink); }
+.hd-storyfx__more { color: var(--mg-dim); font-weight: 700; }
+.hd-storyfx__c { margin: 0; min-height: 0; }
+.hd-storyfx__btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.hd-storyfx__btns .mg-btn { min-height: 46px; min-width: 120px; touch-action: manipulation; }
+@keyframes hd-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hd-story-pop { from { opacity: 0; transform: scale(.6) rotate(-4deg); } to { opacity: 1; transform: none; } }
+@keyframes hd-story-spin { from { transform: rotateY(180deg) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.hd-storyfx.still, .hd-storyfx.still * { animation: none !important; }
+
+/* holo karte: sijaj sledi --mx / --my (kazalec, dotik, nagib); barve iz palete lika (--p0…--p3) */
+.hd-holo { --mx: 50%; --my: 35%; isolation: isolate; }
+.hd-holo::after, .hd-holo::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; }
+.hd-holo::after {
+  background:
+    radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, .38), transparent 38%),
+    linear-gradient(115deg, var(--p0, #ff4fd8), var(--p1, #4de1ff) 20%, #ffffff 30%, var(--p2, #ffe14d) 42%, var(--p3, #7cff6b) 58%, var(--p0, #ff4fd8) 72%, var(--p1, #4de1ff));
+  background-size: 100% 100%, 320% 320%;
+  background-position: center, var(--mx) var(--my);
+  mix-blend-mode: soft-light; opacity: .75; transition: opacity .2s;
+}
+.hd-holo::before {
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .45) 48%, rgba(255, 255, 255, .12) 54%, transparent 64%) 0 0 / 260% 260% no-repeat;
+  mix-blend-mode: overlay; animation: hd-holo-sweep 4.5s ease-in-out infinite;
+}
+.hd-holo:hover::after { opacity: .9; }
+.hd-card.hd-holo::after { opacity: .55; }
+@keyframes hd-holo-sweep { 0% { background-position: 120% 120%; } 55%, 100% { background-position: -40% -40%; } }
+.hd-rar-1 { border-color: #cfd8dc !important; }
+.hd-rar-2 { border-color: #4dd0e1 !important; }
+.hd-rar-3 { border-color: #ffb300 !important; box-shadow: 3px 3px 0 var(--hd-ink), 0 0 0 2px #ffe08288, 0 0 16px #ffb30077 !important; }
+.hd-card.hd-holo { border-width: 4px; }
+.hd-rar { font-weight: 800; letter-spacing: .02em; }
+.hd-rar--1 { color: #cfd8dc; }
+.hd-rar--2 { color: #4dd0e1; }
+.hd-rar--3 { color: #ffc94d; }
+.hd-card__holo { position: relative; z-index: 4; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 12px;
+  padding-top: 10px; border-top: 2px dashed rgba(255, 255, 255, .25); }
+.hd-sharecard { min-height: 40px; touch-action: manipulation; }
+@media (prefers-reduced-motion: reduce) {
+  .hd-holo::before { animation: none; background-position: 40% 40%; }
+  .hd-holo::after { transition: none; }
+  .hd-storyfx, .hd-storyfx * { animation: none !important; }
+}
+@media (max-width: 520px) {
+  .hdx-tgrid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .hdx-tc { min-height: 124px; padding: 8px 4px 6px; }
+  .hdx-emb { width: 38px; height: 38px; font-size: 20px; }
+  .hdx-story { padding: 12px; }
+  .hdx-story__t { font-size: 26px; }
+  .hdx-emb--lg { width: 58px; height: 58px; font-size: 32px; }
+}

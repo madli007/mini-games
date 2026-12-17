@@ -182,6 +182,89 @@ export function goldTeams(coll, heroes, min = 3) {
   return out;
 }
 
+/* ------------------------------------------------------------------ zgodbe ekip (prompt 70) */
+
+export const MIN_TEAM = 3;
+/**
+ * Ali lik šteje v pogoj odklepa ekipe. Lik, ki ima polje `teams` v `unsure` (članstvo je dvomljivo),
+ * ne šteje — ne v števec `of` ne v pogoj (pravilo v README).
+ */
+export const countsForTeam = h => !(h.unsure || []).includes('teams');
+
+/** Člani ekipe (vsi, tudi dvomljivi) — za velikost ekipe (≥ 3 = ekipa ima zgodbo). */
+export const teamMembers = (heroes, team) => heroes.filter(h => h.teams.includes(team));
+
+/** Ekipe z zgodbo: vsaj MIN_TEAM likov, po vrstnem redu iz logic.TEAMS. */
+export const storyTeams = (heroes, min = MIN_TEAM) => TEAMS.filter(t => teamMembers(heroes, t).length >= min);
+
+/**
+ * Napredek ekip z zgodbo (n = odkriti štejoči člani, of = štejoči člani).
+ * @returns {{team:string, n:number, of:number, left:number, unlocked:boolean, gold:boolean}[]}
+ */
+export function teamProgress(coll, heroes, min = MIN_TEAM) {
+  return storyTeams(heroes, min).map(team => {
+    const m = teamMembers(heroes, team).filter(countsForTeam);
+    const n = m.filter(h => isFound(coll[h.id])).length;
+    return { team, n, of: m.length, left: m.length - n, unlocked: m.length > 0 && n === m.length,
+      gold: m.length > 0 && m.every(h => coll[h.id]?.t === TIER.GOLD) };
+  });
+}
+
+/** Odklenjene ekipe: vsi (štejoči) liki ekipe so vsaj 🥉 odkriti. Lik v več ekipah šteje v vse. */
+export const unlockedTeams = (coll, heroes, min = MIN_TEAM) => teamProgress(coll, heroes, min).filter(t => t.unlocked).map(t => t.team);
+
+/**
+ * Dejstva ekipe iz podatkov (nič ročnega).
+ * @returns {{n:number, universe:string, from:number, to:number, mcu:number, star:object|null, nemesis:{id:string, name:string, n:number}|null}}
+ */
+export function teamFacts(team, heroes, byId = null) {
+  const m = teamMembers(heroes, team);
+  const years = m.map(h => h.firstComic);
+  const unis = [...new Set(m.map(h => h.universe))];
+  // najbolj prepoznaven: najnižji fame, nato najstarejši prvi strip, nato ime
+  const star = m.slice().sort((a, b) => a.fame - b.fame || a.firstComic - b.firstComic || a.name.localeCompare(b.name))[0] || null;
+  const nem = new Map();
+  for (const h of m) if (h.nemesis && !m.some(x => x.id === h.nemesis)) nem.set(h.nemesis, (nem.get(h.nemesis) || 0) + 1);
+  const top = [...nem].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
+  const nemName = id => byId?.get?.(id)?.name || heroes.find(h => h.id === id)?.name || id;
+  return {
+    n: m.length, universe: unis.join(' / '), from: Math.min(...years), to: Math.max(...years),
+    mcu: m.filter(h => h.inMcu).length, star,
+    nemesis: top && top[1] >= 2 ? { id: top[0], name: nemName(top[0]), n: top[1] } : null,
+  };
+}
+
+/** Mejniki zgodb: zgodba-1 brez kovancev, zgodbe-5/10/vse s kovanci (nagrada le enkrat, store 'teams-ms'). */
+export const STORY_MILESTONES = [
+  { key: '1', at: 1, coins: 0, ach: 'zgodba-1' },
+  { key: '5', at: 5, coins: 20, ach: 'zgodbe-5' },
+  { key: '10', at: 10, coins: 40, ach: 'zgodbe-10' },
+  { key: 'vse', at: null, coins: 80, ach: 'zgodbe-vse' },
+];
+export const XP_STORY = 15;
+/** Doseženi, še ne nagrajeni mejniki zgodb. */
+export function newStoryMilestones(unlocked, total, done = []) {
+  const d = new Set(done);
+  return STORY_MILESTONES.filter(m => !d.has(m.key) && total > 0 && unlocked >= (m.at ?? total));
+}
+
+/* ------------------------------------------------------------------ holo karte (prompt 70) */
+
+/** Redkost karte iz prepoznavnosti (obrnjeno: manj znan lik = redkejša karta). */
+export const rarityOf = h => Math.max(1, Math.min(3, (h?.fame | 0) || 2));
+export const RARITY_LABEL = { 1: 'pogosta', 2: 'ne-pogosta', 3: 'redka' };
+export const rarityStars = r => '★'.repeat(r);
+export const isHolo = e => e?.t === TIER.GOLD;
+export const holoCount = coll => Object.values(coll || {}).filter(isHolo).length;
+export const HOLO_ACH = 10;
+/** Dosežki holo kart, ki jih zbirka izpolnjuje: holo-10 (10 holo), holo-redka (holo karta ★★★). */
+export function holoAchievements(coll, heroes) {
+  const out = [];
+  if (holoCount(coll) >= HOLO_ACH) out.push('holo-10');
+  if (heroes.some(h => rarityOf(h) === 3 && isHolo(coll[h.id]))) out.push('holo-redka');
+  return out;
+}
+
 /* ------------------------------------------------------------------ filtri Herodexa */
 
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -216,6 +299,7 @@ export function filterHerodex(heroes, coll, f = {}) {
     if (f.universe && h.universe !== f.universe) continue;
     if (f.stage === 'found' && !isFound(e)) continue;
     if (f.stage === 'missing' && isFound(e)) continue;
+    if (f.stage === 'holo' && !isHolo(e)) continue;
     if (!known) {
       if (q) continue;
       if (leaky) {

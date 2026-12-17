@@ -17,7 +17,7 @@ export function setScope(s) { scope = String(s || 'x').replace(/[^a-zA-Z0-9_-]/g
 const K = rest => `herodle:${scope}:${rest}`;
 
 /* ------------------------------------------------------- sinhronizacija */
-const SYNC_RE = /^(?:[ga]:[a-z0-9_-]{1,30}:\d{4}-\d{2}-\d{2}|stats:[a-z0-9_-]{1,30}|solved-days|archive-solved|perfect-days|super-days|ultra-days|netflix-solved|herodex-ms|practice-xp|practice-recent|day-cmp)$/;
+const SYNC_RE = /^(?:[ga]:[a-z0-9_-]{1,30}:\d{4}-\d{2}-\d{2}|stats:[a-z0-9_-]{1,30}|solved-days|archive-solved|perfect-days|super-days|ultra-days|netflix-solved|herodex-ms|teams-done|teams-ms|emblem|practice-xp|practice-recent|day-cmp)$/;
 const LIST_CAP = { 'solved-days': 400, 'perfect-days': 400, 'super-days': 400, 'ultra-days': 400, 'archive-solved': 1000, 'netflix-solved': 400 };
 let cloud = null;            // { client, userId }
 const pending = new Map();   // ključ → vrednost za upsert
@@ -76,6 +76,7 @@ export function mergeValue(key, local, remote) {
   if (key.startsWith('stats:') || key === 'day-cmp') return { ...remote, ...local };
   if (key === 'practice-xp') return mergePracticeCounter(local, remote);
   if (key === 'practice-recent') return { ...remote, ...local };
+  if (key === 'emblem') return ((remote?.at || '') > (local?.at || '') ? remote : local);   // novejša izbira grba
   if (Array.isArray(local) && Array.isArray(remote)) return [...new Set([...local, ...remote])].sort().slice(-(LIST_CAP[key] || 1000));
   return local;
 }
@@ -322,6 +323,58 @@ export function localHerodexCounts(kind = 'off') {
     if (!m) continue;
     const c = S.load(k, null);
     if (c && typeof c === 'object') out.push({ userId: m[1], n: Object.values(c).filter(e => e && e.t >= 1).length });
+  }
+  return out;
+}
+
+/* ---------------------------------------------------------------- prompt 70
+   herodle:<obseg>:teams-done             ekipe, katerih zgodba je že bila objavljena (animacija / XP le enkrat)
+   herodle:<obseg>:teams-ms               nagrajeni mejniki zgodb ['1', '5', '10', 'vse']
+   herodle:<obseg>:emblem                 { team, at } grb igralca (team = null: brez grba)
+   Vse se sinhronizira prek herodle_state; odklepi se vedno dajo izračunati iz zbirke.
+   ------------------------------------------------------------------ */
+export function teamsDone() { return S.load(K('teams-done'), []) || []; }
+/** Zabeleži objavljene ekipe. Vrne tiste, ki so nove. */
+export function markTeamsDone(teams) {
+  const l = teamsDone();
+  const fresh = [...new Set(teams || [])].filter(t => !l.includes(t));
+  if (fresh.length) put('teams-done', [...l, ...fresh].sort());
+  return fresh;
+}
+export function teamsMilestones() { return S.load(K('teams-ms'), []) || []; }
+/** Zabeleži nagrajen mejnik zgodb. Vrne true samo prvič. */
+export function markTeamsMilestone(key) {
+  const l = teamsMilestones();
+  if (l.includes(key)) return false;
+  l.push(key);
+  put('teams-ms', l);
+  return true;
+}
+export function emblem() { const e = S.load(K('emblem'), null); return e && typeof e.team === 'string' ? e.team : null; }
+export function setEmblem(team) { put('emblem', { team: team || null, at: new Date().toISOString() }); }
+
+/** Lokalni profili z grbom (offline primerjava s prijatelji): Map userId → ekipa. */
+export function localEmblems(kind = 'off') {
+  const out = new Map();
+  const re = new RegExp(`^herodle:${kind}-([a-zA-Z0-9_-]+):emblem$`);
+  for (const k of S.keys('herodle:')) {
+    const m = re.exec(k);
+    if (!m) continue;
+    const e = S.load(k, null);
+    if (e && typeof e.team === 'string') out.set(m[1], e.team);
+  }
+  return out;
+}
+
+/** Zbirke lokalnih profilov (offline: število odklenjenih ekip prijateljev): Map userId → zbirka. */
+export function localCollections(kind = 'off') {
+  const out = new Map();
+  const re = new RegExp(`^herodle:${kind}-([a-zA-Z0-9_-]+):herodex$`);
+  for (const k of S.keys('herodle:')) {
+    const m = re.exec(k);
+    if (!m) continue;
+    const c = S.load(k, null);
+    if (c && typeof c === 'object') out.set(m[1], c);
   }
   return out;
 }

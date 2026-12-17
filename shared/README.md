@@ -135,6 +135,7 @@ const g = await hub.getGhost({ level: '03-skodelice', userId: list[0].user_id })
   const best = await hub.getGhosts({ level: 'orlova', order: 'desc' });
   ```
 - Lestvica z izbiro vrstice: `ui.leaderboard(el, { …, onRow: (row, tr) => …, rowHint: row => ' 👻' })` (npr. klik → ghost tega igralca).
+  `nameHint: row => html` doda HTML takoj za imenom (npr. grb igralca v Herodlu: `herodex.emblemHtml(row.user_id)`).
 
 ### Objavljene proge igralcev (»proge skupnosti«)
 Za igre z urejevalnikom prog (Hrčkova krogla, Motorist). Igralec objavi progo, vsi prijavljeni jo vidijo in igrajo; lestvica proge

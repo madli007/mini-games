@@ -384,7 +384,7 @@ const anyLabel = p => (isHintMode(p) || isPuzzleMode(p) ? modeLabel(p) : poolLab
 function refreshSide() {
   const pool = (!archive && current?.currentPool?.()) || 'klasika';
   if (!friends) {
-    friends = ui.leaderboard($('#friends'), { title: '', order: 'asc', format: fmtTries, limit: 10, tabs: boardTabs() });
+    friends = ui.leaderboard($('#friends'), { title: '', order: 'asc', format: fmtTries, limit: 10, tabs: boardTabs(), nameHint: r => herodex.emblemHtml(r.user_id) });
   } else friends.refresh();
   miniHist($('#friendsHist'), pool);
   $('#sideLegendPanel').hidden = isHintMode(pool) || isPuzzleMode(pool);
@@ -537,7 +537,7 @@ async function openStats(pool = current?.currentPool?.() || 'klasika') {
       <div class="hd-nums hd-nums--3">${[1, 2, 3].map(l => `<div><b>${s.byLevel[l].avg ?? '—'}</b><span>${LEVELS[l].chili} ${LEVELS[l].label}${s.byLevel[l].n ? ` · ${s.byLevel[l].n}×` : ''}</span></div>`).join('')}</div>
       <h3 class="hd-sub">Danes vsi igralci</h3><div class="hd-ds hd-stats__day"></div>
       ${weekLine(store, date) ? `<p class="mg-small">📈 ${weekLine(store, date)}</p>` : ''}
-      <p class="mg-small mg-muted">Popolnih dni: <b>${store.perfectDays().length}</b> · rešenih v arhivu: <b>${store.archiveSolved().length}</b> · likov iz Netflixa: <b>${store.netflixSolved().length}</b> · 📖 Herodex: <b>${herodex.summary().found}/${herodex.summary().total}</b></p>`;
+      <p class="mg-small mg-muted">Popolnih dni: <b>${store.perfectDays().length}</b> · rešenih v arhivu: <b>${store.archiveSolved().length}</b> · likov iz Netflixa: <b>${store.netflixSolved().length}</b> · 📖 Herodex: <b>${herodex.summary().found}/${herodex.summary().total}</b> · 📜 zgodbe ekip: <b>${herodex.summary().teams}/${herodex.summary().teamsOf}</b> · ✨ holo kart: <b>${herodex.summary().gold}</b></p>`;
     renderDayStats(el.querySelector('.hd-stats__day'), { hub, store, mode: active, date, today: date, unlock });
     el.querySelectorAll('.hd-stats__tabs .mg-tab').forEach(b => b.addEventListener('click', () => { active = b.dataset.p; draw(el); }));
   };
@@ -550,7 +550,7 @@ async function openStats(pool = current?.currentPool?.() || 'klasika') {
       <h3 class="hd-sub">Dosežki</h3><div class="hd-ach">${ACH.map(a => `<div class="hd-ach__item ${mine.has(a.key) ? '' : 'locked'}"><span>${a.icon}</span><div><b>${esc(a.title)}</b><small>${esc(a.desc)}</small></div></div>`).join('')}</div></div>`,
     onOpen: el => {
       draw(el);
-      ui.leaderboard(el.querySelector('.hd-stats__board'), { title: '', order: 'asc', format: fmtTries, tabs: boardTabs() });
+      ui.leaderboard(el.querySelector('.hd-stats__board'), { title: '', order: 'asc', format: fmtTries, tabs: boardTabs(), nameHint: r => herodex.emblemHtml(r.user_id) });
     },
   });
 }
@@ -620,6 +620,7 @@ function helpHtml() {
     <p><b>⏳ Časovni trak</b> — razvrsti 5 likov od najstarejšega do najnovejšega (po prvem stripu ali debiju v MCU, merilo piše zgoraj). Povleci ali uporabi ▲▼. Imaš 3 poskuse: 🟩 pravo mesto, 🟨 eno mesto stran, ⬛ dlje.</p>` : ''}
     <p>Reši Klasiko, Emoji, Kostum in Dosje isti dan za <b>🏆 popolni dan</b>, s Skupinami še za <b>🌟 super dan</b>${modeOnDate(O.MODE_ID, date) ? ', vse dnevne načine (Vsiljivec z vsaj 4/5) pa za <b>💎 ultra dan</b>' : ''}. V <b>📅 arhivu</b> lahko odigraš zamujene dni zadnjega meseca (za XP in naloge, ne za niz).</p>
     <p><b>📖 Herodex</b> je tvoja zbirka vseh junakov: lik odkriješ, ko ga uganeš kjer koli (🥉), v dnevnem načinu dobi 🥈, v največ 3 poskusih 🥇.
+    Ko odkriješ vse like ene ekipe, se odklene njena <b>📜 zgodba</b> in grb, ki ga lahko nosiš ob imenu. Lik na 🥇 dobi bleščečo <b>✨ holo karto</b>, ki jo lahko deliš kot sliko.
     V <b>♾️ vadbi</b> ugibaš neomejeno naključnih likov — tudi samo tiste, ki ti v zbirki še manjkajo.</p>
     <p class="mg-small mg-muted">Neuradna fan igra, ni povezana z Marvel ali DC.</p></div>`;
 }
@@ -661,7 +662,11 @@ function applyCosmetics() {
 
 /** Kartice »Dosje razkrit« dobijo paleto in dejstva (hints.js se naloži šele takrat). */
 function watchCards() {
-  const run = () => { if (document.querySelector('[data-more]:not([data-done])')) enrichCards(document); };
+  const run = () => {
+    if (document.querySelector('[data-more]:not([data-done])')) enrichCards(document);
+    if (document.querySelector('.hd-card:not([data-holo])')) herodex.decorateCards(document);
+  };
+  herodex.onChange(() => herodex.decorateCards(document));
   new MutationObserver(run).observe(document.body, { childList: true, subtree: true });
   run();
 }
@@ -680,7 +685,7 @@ async function main() {
   date = daily.today();
   applyCosmetics();
   hub.onProfile?.(applyCosmetics);
-  await herodex.init({ hub, ui, store, heroes: HEROES, byId, unlock });
+  await herodex.init({ hub, ui, store, heroes: HEROES, byId, unlock, onFriends: () => friends?.refresh() });
   practice = createPractice({
     hub, ui, store, heroes: HEROES, byId, herodex, unlock, modes: MODES, klasika,
     today: () => date, ctxFor, mountPuzzle, exit: () => closeArchiveView(true),

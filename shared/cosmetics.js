@@ -140,6 +140,9 @@ export const CATALOG = [
   { id: 'badge-trophy', kind: 'badge', name: 'Pokal', desc: 'Nivo 5.', rarity: R, price: 300, unlock: { level: 5 }, value: '🏆' },
   { id: 'badge-diamond', kind: 'badge', name: 'Diamant', desc: 'Redek in trd.', rarity: E, price: 800, unlock: null, value: '💎' },
   { id: 'badge-smrecica', kind: 'badge', name: 'Smrečica', desc: 'Adventni koledar: odpri 6 okenc (2026).', rarity: E, price: 0, unlock: { advent: 6, year: 2026 }, value: '🎄' },
+  { id: 'badge-kronist', kind: 'badge', name: 'Kronist', desc: 'Herodle: odkleni 5 zgodb ekip.', rarity: R, price: 0, unlock: { achievement: 'herodle:zgodbe-5' }, value: '📜' },
+  { id: 'badge-arhivar-ekip', kind: 'badge', name: 'Arhivar ekip', desc: 'Herodle: odkleni 10 zgodb ekip.', rarity: E, price: 0, unlock: { achievement: 'herodle:zgodbe-10' }, value: '🛡️' },
+  { id: 'badge-legenda-ekip', kind: 'badge', name: 'Legenda ekip', desc: 'Herodle: odkleni zgodbe vseh ekip.', rarity: E, price: 0, unlock: { achievement: 'herodle:zgodbe-vse' }, value: '🦸' },
   { id: 'badge-letnik-2026', kind: 'badge', name: 'Letnik 2026', desc: 'Letni povzetek: oglej si »Tvoje leto 2026« do konca.', rarity: E, price: 0, unlock: { achievement: 'hub:pogled-nazaj' }, value: '🎁' },
 
   /* ---------------------------------------------------------------- učinki ob zmagi */

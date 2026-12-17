@@ -8,7 +8,7 @@ Faze: 1. podatki, Klasika (3 bazeni, težki način), bonus, statistika, deljenje
 **2. (narejena)** `prompts/14-herodle-nacini.md` (Emoji, Kostum, Dosje, arhiv, popolni dan) ·
 3. `prompts/15-herodle-dvoboj.md` (dvoboj, TV).
 Nadgradnje: **`prompts/41-herodle-liki.md` (narejena:** 254 likov, pravilo `inMcu`, »Debi v MCU«, medij, prepoznavnost,
-različice razporeda, težavnost tedna) · **`prompts/42-herodle-zbirka.md` (narejena:** Herodex, vadba, statistika dneva, teme in razkritja v trgovini) · **`prompts/43-herodle-skupine.md` (narejena:** način Skupine 👥, glej konec datoteke).
+različice razporeda, težavnost tedna) · **`prompts/42-herodle-zbirka.md` (narejena:** Herodex, vadba, statistika dneva, teme in razkritja v trgovini) · **`prompts/43-herodle-skupine.md` (narejena:** način Skupine 👥, glej konec datoteke) · **`prompts/70-herodle-zgodbe-karte.md` (narejena:** zgodbe ekip, grb, značke, holo karte).
 
 ## Zgradba
 
@@ -29,7 +29,9 @@ različice razporeda, težavnost tedna) · **`prompts/42-herodle-zbirka.md` (nar
 | `share.js` | deljenje, »POW!«, odštevalnik (vsi načini) |
 | `main.js` | zagon, zavihki načinov, statistika, nastavitve, pomoč, »Prijatelji danes«, dosežki, arhiv 📅, popolni dan, »Deli vse današnje«, tema/razkritje iz trgovine |
 | `collection.js` | čista logika prompta 42: stopnje Herodexa, polnjenje iz zgodovine, filtri, mejniki, izbira lika vadbe, meja XP vadbe, agregati statistike dneva |
-| `herodex.js` | Herodex 📖: zbirka (lokalno + `herodle_collection`), mejniki, okno z mrežo in filtri |
+| `herodex.js` | Herodex 📖: zbirka (lokalno + `herodle_collection`), mejniki, okno z mrežo in filtri; zgodbe ekip, odklep, grb, holo na kartici (prompt 70) |
+| `teams.js` | zgodbe ekip (prompt 70): 20 ekip z ≥ 3 liki, grb (emoji, barva), naše besedilo |
+| `holo.js` | holo karte (prompt 70): karta 600 × 840 v canvasu, deljenje PNG, sijaj, ki sledi kazalcu / nagibu |
 | `practice.js` | Vadba ♾️ (prek modulov načinov, `ctx.archive.practice`) |
 | `stats-day.js` | statistika dneva 📊 (RPC `herodle_day_stats` / lokalni profili) |
 | `themes.css` | teme igre in animacije razkritja (predmeti v trgovini) |
@@ -206,6 +208,47 @@ primerjave** (`--hd-g/y/r` in visok kontrast). Splošna kozmetika: naziv »Zbira
 RLS: vsak bere svoje vrstice, pisanje SAMO prek RPC `herodle_collect(p_items)` (`tier = greatest(…)`); `herodle_herodex_counts()`
 in `herodle_day_stats(p_mode, p_date)` (security definer v `private`, ovojnice v `public`). Vse »na časten način« — strežnik ne
 preverja, ali je bil lik res uganjen (kot pri lestvicah). Lokalni ključi: glava prompta 42 v `store.js`.
+
+## Zgodbe ekip 📜, grb, holo karte ✨ (prompt 70)
+
+**Zgodbe ekip** (`teams.js`): za vsako ekipo iz `logic.TEAMS` z **vsaj 3 liki** (20 ekip; Inhumans 1 in Rogues 2 nimata zgodbe)
+vnos `{ team, emoji, color, story: [2–3 stavki] }`. Besedilo je naše (≤ 280 znakov, sedanjik, brez citatov, sloganov, spojlerjev in
+imen članov — test `tests/herodle8.js`), grb je en emoji (ne zastava, ne logotip). Dejstva pod zgodbo se izračunajo iz `heroes.js`
+(`collection.teamFacts`): število likov, univerzum, razpon prvih stripov, koliko jih je v MCU, najbolj prepoznaven član (najnižji
+`fame`, nato najstarejši strip, nato ime) in skupni nasprotnik, če ga imata vsaj 2 člana.
+
+**Pravilo odklepa** (`collection.unlockedTeams`, `teamProgress`): ekipa je odklenjena, ko so **vsi** njeni liki vsaj 🥉 (👁️ viden
+ni dovolj). Lik v več ekipah šteje v vse. Lik, ki ima polje `teams` v `unsure` (dvomljivo članstvo), ne šteje ne v števec ne v
+pogoj (trenutno ga nima noben lik; strežnik pri `teams` šteje vse člane). Zlata ekipa = vsi štejoči na 🥇 (obstoječi `zlata-ekipa`).
+
+**Prikaz:** razdelek »📜 Zgodbe ekip« v Herodexu je mreža kartic (grb, ime, n/of, trak). Zaklenjena: siv grb, »🔒 Odkrij še 3 like«,
+brez imen manjkajočih; klik nastavi filter ekipe (pokaže odkrite člane, neodkriti le kot število). Odklenjena: klik odpre zgodbo,
+dejstva, člane (klik → »Dosje razkrit«, »Nazaj na <ekipo>«) in gumb »Nastavi za moj grb«. Manjše ekipe ostanejo kot filtri.
+
+**Trenutek odklepa** (`herodex.checkTeams`): po uganki (`scan` ne-tiho) ali vadbi (`record`) okno »📜 Nova zgodba: X-Men« (grb, vrstica
+komentatorja, fanfara iz `sound.js`, gumba »Preberi« / »Zapri«, samo se zapre po 20 s; ob `prefers-reduced-motion` brez gibanja).
+Ob zagonu in prenosu z druge naprave se nove ekipe zabeležijo **tiho** (en toast »Odklenil si 5 zgodb ekip«). Objavljene ekipe so
+v `teams-done` (sinhronizirano), zato animacija in +15 XP na ekipo pridejo le enkrat; dogodek za naloge `herodle:team-story`
+(times = število novih, le ne-tiho). Mejniki (`STORY_MILESTONES`, nagrajeni v `teams-ms`): `zgodba-1` (1), `zgodbe-5` (5, +20 🪙),
+`zgodbe-10` (10, +40 🪙), `zgodbe-vse` (vse, +80 🪙) — `hub.awardCoins(…, 'herodle-zgodbe', 'zgodbe-<n>')`.
+Značke (hub, `shared/cosmetics.js`): 📜 Kronist (`zgodbe-5`), 🛡️ Arhivar ekip (`zgodbe-10`), 🦸 Legenda ekip (`zgodbe-vse`).
+Naloga `w-team-story` (tedenska, od tedna 21. 12. 2026).
+
+**Grb igralca:** `store.setEmblem(team)` → ključ `emblem` `{ team, at }` v `herodle_state` (pri združevanju zmaga novejši). Pokaže se ob
+imenu v »Prijatelji danes« (`ui.leaderboard` z novo možnostjo `nameHint`), v primerjavi Herodexa s prijatelji in na holo karti.
+`herodle_herodex_counts()` vrne `[{ user_id, n, teams, emblem }]`: `teams` strežnik izračuna iz `herodle_collection` in
+`herodle_heroes.teams` (isto pravilo ≥ 3), `emblem` prebere iz `herodle_state` (le ime ekipe, »na časten način« — ne preverja, ali
+je odklenjena). Seznama likov ne vrne. Offline: lokalni profili v tem brskalniku (`store.localCollections`, `localEmblems`).
+
+**Holo karte** (`holo.js`): lik na 🥇 ima v Herodexu in na kartici »Dosje razkrit« holo sijaj (`.hd-holo`: preliv v trakovih iz
+palete lika `--p0…--p3`, sledi kazalcu in dotiku, na Androidu tudi nagibu brez dovoljenja; ob `prefers-reduced-motion` miruje).
+**Redkost iz `fame`** (obrnjeno): `fame 1` = ★ pogosta, `2` = ★★ ne-pogosta, `3` = ★★★ redka — barva okvirja. Filter »✨ Holo« in
+števec »Holo karte 31/254«; dosežka `holo-10` (10 holo) in `holo-redka` (holo ★★★).
+**Deli karto** (gumb na kartici »Dosje razkrit« lika na 🥇): `drawCard` nariše 600 × 840 v `<canvas>` — ime, alter ego, univerzum,
+ekipe, prvi strip, paleta, simbol + emoji iz `hints.js`, redkost, datum in način 🥇, grb igralca, »HERODLE · MINI GAMES«. Portret je
+abstrakten motiv iz palete in naša SVG silhueta (prompt 67), če jo lik ima. Brez uradnih slik, logotipov in citatov. Na telefonu
+`navigator.share({ files })`, sicer prenos PNG in poskus kopije v odložišče. Ker se deli le lik na 🥇 (že rešen), karta ne more
+izdati današnje nerešene uganke. Pisave: sistemske (Segoe UI / Roboto), emoji: Segoe UI Emoji / Noto Color Emoji.
 
 
 ## Skupine 👥 (prompt 43)
