@@ -3599,7 +3599,7 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Emulacija `prefers-reduced-motion` (le pregled kode), pravi telefon: nagib, dotik, `navigator.share` z datoteko, kopija slike v odložišče.
 - Tedenska naloga `w-team-story` v živo (velja od tedna 21. 12. 2026).
 
-# Jamar — platformer s kijem, 1. del (prompt 85, 18. 12. 2026, commit `@@`)
+# Jamar — platformer s kijem, 1. del (prompt 85, 18. 12. 2026, commit `ffb1223`)
 
 ## Načrt
 - [x] Splošen motor ploščic (`engine/`): mreža z legendo, celoštevilska fizika, premične ploščadi, kamera
