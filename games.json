@@ -331,6 +331,25 @@
     ]
   },
   {
+    "id": "jamar",
+    "name": "Jamar",
+    "description": "Jamski lovec s kijem: premlati dinozavre, naberi dovolj hrane za vas in odpri izhod. Skrivne jame, bonusi in šefi v 16-bitnem slogu.",
+    "icon": "🍖",
+    "path": "games/jamar/",
+    "players": { "min": 1, "max": 1 },
+    "mode": "single",
+    "tags": ["platformer", "arkada", "retro"],
+    "status": "live",
+    "scoreUnit": "točk",
+    "color": "#d9822b",
+    "quests": [
+      { "id": "play", "tier": "e", "text": "Odigraj Jamarja", "event": "play:jamar", "target": 1, "from": "2026-12-19" },
+      { "id": "secrets", "tier": "m", "text": "V Jamarju najdi 3 skrivnosti", "event": "jamar:secret", "target": 3, "from": "2026-12-19" },
+      { "id": "boss", "tier": "h", "text": "Premagaj šefa v Jamarju", "event": "jamar:boss", "target": 1, "from": "2026-12-19" },
+      { "id": "w-food", "tier": "w", "text": "V Jamarju naberi 500 kosov hrane ta teden", "event": "jamar:food", "target": 50, "from": "2026-12-21" }
+    ]
+  },
+  {
     "id": "kolo",
     "name": "Kamnito kolo",
     "description": "Jamski kolar na kamnitem enokolesu: trije svetovi, led, liane in Grabežev vrh. Ghosti prijateljev in dirke v živo do 10.",

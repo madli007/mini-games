@@ -1,0 +1,97 @@
+/* Jamar — posebnosti igre (osnova je shared/ui.css). */
+.jm { max-width: 1100px; }
+#menu:not(.mg-hidden) { display: flex; flex-direction: column; gap: 16px; }
+.jm-hero { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
+.jm-titlecv { width: 480px; max-width: 100%; image-rendering: pixelated; background: #000; border-radius: 4px; display: block; }
+.jm-lead { margin: 0; }
+.jm-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.jm-mode { align-content: start; }
+.jm-tips { margin: 0; padding-left: 18px; }
+.jm-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.jm-lv { display: grid; gap: 6px; padding: 10px 12px; border-radius: 10px; background: rgba(217, 130, 43, .09); border: 1px solid rgba(217, 130, 43, .28); }
+.jm-lv.is-locked { opacity: .5; }
+.jm-lv__h { display: flex; gap: 8px; align-items: baseline; }
+.jm-lv__h b { flex: 1; min-width: 0; }
+.jm-lv__m { font-size: 20px; line-height: 1; }
+.jm-lv__s { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; color: var(--mg-dim); font-variant-numeric: tabular-nums; }
+.jm-lt { letter-spacing: 2px; font-weight: 700; }
+.jm-lt i { font-style: normal; opacity: .3; }
+.jm-lt i.on { opacity: 1; color: #ffd23c; }
+.jm-lv__b { display: flex; gap: 8px; }
+.jm-lv__b .mg-btn:first-child { flex: 1; }
+.jm-ach { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.jm-ach__i { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,.04); opacity: .45; }
+.jm-ach__i.is-on { opacity: 1; background: rgba(255, 190, 60, .1); }
+.jm-ach__i span { font-size: 22px; }
+.jm-ach__i b { display: block; font-size: 13px; }
+.jm-ach__i small { color: var(--mg-dim); font-size: 11px; }
+.jm-res { width: 100%; font-size: 13px; }
+.jm-res td, .jm-res th { padding: 3px 6px; }
+.jm-dbg { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 14px; font-size: 12px; }
+.jm-dbg label { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; }
+.jm-dbg input { grid-column: 1 / -1; width: 100%; }
+
+/* igra */
+.jm-play { display: flex; flex-direction: column; gap: 8px; }
+.jm-play.mg-hidden { display: none; }
+.jm-top { display: flex; gap: 8px; align-items: center; }
+.jm-wrap { position: relative; display: grid; grid-template-columns: 1fr; grid-template-areas: "field"; justify-items: center; align-items: center; gap: 10px;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.jm-field { grid-area: field; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.jm-border { padding: 8px; background: #3a2214; border-radius: 6px; line-height: 0; display: flex; flex-direction: column; }
+.jm-stage { position: relative; line-height: 0; overflow: hidden; background: #000; }
+.jm-stage canvas, .jm-hud { display: block; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; }
+.jm-stage.jm-crt::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.2) 3px, rgba(0,0,0,0) 4px),
+    radial-gradient(ellipse at center, rgba(0,0,0,0) 62%, rgba(0,0,0,.45) 100%); }
+.jm-repctl { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.jm-turn { display: none; margin: 0; }
+
+/* gumbi na dotik */
+.jm-pad { display: none; gap: 8px; }
+.jm-pad--l { grid-area: l; grid-template-columns: repeat(2, 72px); grid-template-areas: "u u" "a b" "d d"; justify-items: center; }
+.jm-pad--r { grid-area: r; flex-direction: column; }
+.jm-btn { min-width: 72px; min-height: 72px; border-radius: 16px; border: 2px solid rgba(255,255,255,.25); background: rgba(217, 130, 43, .26);
+  color: #fff4dc; font: 700 24px/1 system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; padding: 0; }
+.jm-btn--s { min-height: 46px; min-width: 88px; font-size: 18px; }
+#bUp { grid-area: u; } #bLeft { grid-area: a; } #bRight { grid-area: b; } #bDown { grid-area: d; }
+.jm-btn--jump, .jm-btn--hit { min-width: 96px; font-size: 15px; letter-spacing: .02em; }
+.jm-btn--jump { min-height: 88px; background: rgba(72, 170, 72, .34); }
+.jm-btn--hit { background: rgba(214, 70, 50, .34); }
+.jm-btn.is-down { background: rgba(255, 255, 255, .38); transform: scale(.96); }
+
+body.jm-touch .jm-pad--l { display: grid; }
+body.jm-touch .jm-pad--r { display: flex; }
+/* portret: polje zgoraj, gumbi spodaj v dosegu palcev */
+body.jm-touch .jm-wrap { grid-template-columns: auto 1fr auto; grid-template-areas: "field field field" "l . r"; padding-bottom: 12px; }
+body.jm-touch.jm-swap .jm-wrap { grid-template-areas: "field field field" "r . l"; }
+body.jm-touch:not(.jm-land) .jm-turn { display: block; }
+/* visok telefon: gumbi nižje, kjer počivata palca */
+body.jm-touch:not(.jm-land) .jm-pad { margin-top: clamp(0px, calc(100vh - 590px), 190px); }
+/* ležeče: polje čez višino, prosojni gumbi ob straneh */
+body.jm-touch.jm-land .jm-wrap { display: block; }
+body.jm-touch.jm-land .jm-pad { position: fixed; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 2; opacity: .8; }
+body.jm-touch.jm-land .jm-pad--l { left: max(6px, env(safe-area-inset-left)); grid-template-columns: repeat(2, 66px); gap: 6px; }
+body.jm-touch.jm-land .jm-pad--r { right: max(6px, env(safe-area-inset-right)); }
+body.jm-touch.jm-land.jm-swap .jm-pad--l { left: auto; right: max(6px, env(safe-area-inset-right)); }
+body.jm-touch.jm-land.jm-swap .jm-pad--r { right: auto; left: max(6px, env(safe-area-inset-left)); }
+body.jm-touch.jm-land .jm-pad--l .jm-btn { min-width: 66px; }
+
+@media (max-width: 900px) { .jm-modes { grid-template-columns: 1fr 1fr; } .jm-hero { grid-template-columns: 1fr; } .jm-titlecv { width: 100%; } }
+@media (max-width: 700px) {
+  .jm-modes { grid-template-columns: 1fr; }
+  body.jm-playing .mg-header { display: none; }
+  body.jm-playing .jm { padding-top: 6px; }
+  .jm-border { padding: 3px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  body.jm-playing { overflow: hidden; }
+  body.jm-playing .mg-header { display: none; }
+  body.jm-playing .jm { padding-top: 4px; padding-bottom: 0; }
+  body.jm-playing .jm-top { position: fixed; top: 4px; right: 6px; z-index: 3; }
+  body.jm-playing .jm-top .mg-badge { display: none; }
+  body.jm-playing .jm-repctl { position: fixed; left: 6px; top: 4px; z-index: 3; }
+  .jm-border { padding: 3px; }
+}
+.jm .mg-badge:empty { display: none; }

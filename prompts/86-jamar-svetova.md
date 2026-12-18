@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Jamar — Ledena doba, Vulkan, Požeruhov brlog, menjalec, dnevni nivo, ghosti prijateljev (2. del)
 
-> **Stanje:** ⬜ čaka — predpogoj prompt 85
+> **Stanje:** ⬜ čaka — predpogoj prompt 85 ✅
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/86-jamar-svetova.md in ga v celoti izvedi.«**
@@ -12,7 +12,28 @@
 > spodaj** (dejanska imena modulov, format nivoja, maska vnosov, vrednosti gibanja) — imajo prednost pred predlogi v
 > tem promptu.
 >
-> _(Spoznanja iz prompta 85 — dopolni ob izvedbi 85.)_
+> **Spoznanja iz prompta 85 (18. 12. 2026) — veljajo pred predlogi spodaj:**
+> - **Moduli:** `engine/tiles.js` (`LEGEND`, `parseTiles`, `flagsAt`, `setTiles` = copy-on-write), `engine/physics.js` (`moveX`, `moveY` s premičnimi
+>   ploščadmi, `hitsSolid`, `floorAt`, `overlap`, `wave`, `rnd(s, n)`), `engine/camera.js`, `player.js` (`movePlayer(st, maska)`, `clubBox`, `IN`), `food.js`,
+>   `items.js` (bonusi, ploščadi, predmeti), `enemies.js` (`makeEnemy`, `stepEnemy`, `hitEnemy`, `hurts`), `bosses/` (register `index.js`; modul `make, step, hit,
+>   vulnerable, touchHurts` + `.draw.js`), `levels.js` (`validateLevel`, `prepLevel`, `levelHash`), `sim.js`, `play.js` (zanka v brskalniku), `game.js` (načini).
+> - **Simulacija:** 60 korakov/s, 64 podenot/px, ploščica 1024. `simInit({ level, mode, carry, god, seed })`, `simStep(s, maska)`, dogodki v `s.events`, `stateHash(s)`.
+>   Vse stanje mora biti ravno (klon je plitev za mrežo, globlji za sezname — nov seznam dodaj v `simClone`).
+> - **Maska vnosov:** LEFT 1, RIGHT 2, UP 4, DOWN 8, JUMP 16, ATTACK 32 (6 bitov; RLE v `replay.js` ima natanko 64 znakov, zato sedmi bit zahteva `VERSION` 2).
+> - **Gibanje:** tek 112 (14 sličic zaleta), drsenje 16, skok 350 / odrez 205 / težnost 14 in 19 → 27 do 66 px, coyote in buffer 6, odboj 320 / 395 (`balance.js`).
+> - **Nivo:** `{ id, name, world, n, quota, time, par, music, bg, dark?, bonus?, w, h, tiles[], entities[], decor[] }`; legenda in entitete v `games/jamar/README.md`.
+>   Nove znake ploščic dodaj **na konec** `LEGEND`. Nivoje 1. dela gradi `tools/jamar-build.mjs` (ponoven zagon prepiše ročne spremembe JSON-a).
+> - **Posnetek / ghost:** `{ v: 1, id, h, mode, carry?, inputs, frames, score }`, do 12 kB (rešitve so do 2,7 kB); `h` je hash nivoja, ob spremembi posnetek ne velja več.
+>   Hash **ne** vključuje `balance.js`: sprememba gibanja ali sovražnikov tiho pokvari stare posnetke in ghoste, zato vrednosti 1. dela ne spreminjaj (ali dvigni `VERSION`).
+> - **`--check`:** `nav.js` požene makre gibanja skozi pravo fiziko pri 90 % hitrosti (dosegljivost, hrana ≥ 1,4 × kvota, obtičala mesta), nato predvaja skriptno rešitev.
+>   `--solve --par` jo najde sam (`bot.js`, iskanje po klonih simulacije) in zapiše medalje. Za nove mehanike dopolni makre v `nav.js` in `bot.js` (šefi: `BOSS`).
+>   Rešitve igrajo v človeškem tempu (premori), da trajajo 2–4 min; hitre trajajo 67–111 s.
+> - **Za ta del:** `cloud.js` že hrani zalogo `jamar:zaloga` `{ in, out }` (menjalec poveča `out`), ghosti so v slotih `duhovi1`, `duhovi2` (`ghostRules(svet)` → dodaj
+>   `duhovi3–5`, ključe dovoli `/^\d-\d$/`). Teme ploščic so v `tilesets.js` (`themeOf`), teme glasbe v `audio.js` (`SONGS`). Zgodba je v `overlay.js` (`STORY`); `konec` zdaj
+>   pravi »Nadaljevanje sledi« in ga zamenja finale. Dosežek `100` velja za nivoje 1. dela.
+> - **Ni narejeno v 1. delu:** klanci in led v `engine/`, voda kot plavalni prostor (zdaj je smrt), avtoscroll, entiteta `mount`. Igre ni v adventnem koledarju
+>   (`LATE` v `tests/advent.js`), zato je brez `"daily"`; dnevni nivo je delo tega prompta.
+> - **Občutek skoka in težavnost** je uglasil bot in meritve, ne človek: pred novimi nivoji vprašaj uporabnika za odziv na 1. del.
 
 ---
 

@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Jamar — platformer s kijem v slogu 16-bitnih klasik (nova igra, 1. del)
 
-> **Stanje:** ⬜ čaka — sledita prompta 86 (svetova, menjalec, dnevni nivo, ghosti prijateljev) in 87 (urejevalnik, dirka v živo)
+> **Stanje:** ✅ narejeno (18. 12. 2026, commit `@@`; po želji uporabnika brez vnosa v adventni koledar) — sledita prompta 86 (svetova, menjalec, dnevni nivo, ghosti prijateljev) in 87 (urejevalnik, dirka v živo)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/85-jamar.md in ga v celoti izvedi.«**

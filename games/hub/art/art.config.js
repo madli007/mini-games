@@ -56,6 +56,8 @@ const LIVE = [
     'Painted adventure scene (a plain illustration, no title): a narrow jungle path with a rickety rope bridge over a rushing river leads to the dark entrance of an ancient stone temple carved with giant stone masks with glowing eyes, wooden spear traps half-hidden in the foliage, golden light inside the doorway. No people.'),
   G('patrulja', 'Letalska patrulja', 'sky blue',
     'A small silver-and-sky-blue propeller fighter plane of an original fictional design (not a real aircraft model) banking over a turquoise sea with small green tropical islands, a formation of crimson enemy propeller planes approaching in the distance, puffs of cloud, a nostalgic 1980s arcade adventure mood (a plain illustration, no title). No insignia, no numbers, no pilot visible.'),
+  G('jamar', 'Jamar', 'warm orange',
+    'A big knobbly wooden caveman club leaning against a mossy rock in front of a dark cave entrance, beside it a generous pile of food (a huge roasted drumstick, apples, mushrooms, eggs, a fish, berries), a lush prehistoric forest valley behind and far away the misty silhouette of one enormous dinosaur, warm late-afternoon light. No person, no people.'),
   G('kolo', 'Kamnito kolo', 'stone amber',
     'A chunky stone-age unicycle — one thick round stone wheel with a wooden axle and a leather seat — rolling fast along a dusty prehistoric valley trail with ferns, boulders and a smoking volcano far behind; in the distance a small feathered dinosaur runs away carrying a little stone grill with a wisp of smoke. No rider, no person.'),
   G('arkana', 'Arkana', 'gold',

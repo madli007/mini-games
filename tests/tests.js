@@ -64,6 +64,7 @@ import { motoristLiveTests } from './motorist6.js';
 import { svetisceTests } from './svetisce.js';
 import { patruljaTests } from './patrulja.js';
 import { koloTests } from './kolo.js';
+import { jamarTests } from './jamar.js';
 import { arkanaTests } from './arkana.js';
 
 const tests = [];
@@ -1691,6 +1692,9 @@ patruljaTests(test, { eq, ok });
 
 // Kamnito kolo (prompts/60)
 koloTests(test, { eq, ok });
+
+// Jamar (prompts/85)
+jamarTests(test, { eq, ok });
 /* ------------------------------------------------------- Kazino (tests/kazino.js) */
 kazinoTests(test, { eq, ok });
 /* ------------------------------------------------------- Minigolf 3D (tests/minigolf3d.js) */

@@ -17,18 +17,19 @@ const G = {
   Y: [17, 17, 17, 10, 4, 4, 4], Z: [31, 1, 2, 4, 8, 16, 31],
   'Č': [10, 4, 14, 17, 16, 17, 14], 'Š': [10, 4, 15, 16, 14, 1, 30], 'Ž': [10, 4, 31, 2, 4, 8, 31], 'Ć': [2, 4, 14, 17, 16, 17, 14],
   ' ': [0, 0, 0, 0, 0, 0, 0], '.': [0, 0, 0, 0, 0, 12, 12], ',': [0, 0, 0, 0, 12, 4, 8], ':': [0, 12, 12, 0, 12, 12, 0],
-  '!': [4, 4, 4, 4, 4, 0, 4], '?': [14, 17, 1, 2, 4, 0, 4], '-': [0, 0, 0, 31, 0, 0, 0], '/': [1, 1, 2, 4, 8, 16, 16],
+  '!': [4, 4, 4, 4, 4, 0, 4], '?': [14, 17, 1, 2, 4, 0, 4], '-': [0, 0, 0, 31, 0, 0, 0], '/': [1, 1, 2, 4, 8, 16, 16], '\\': [16, 16, 8, 4, 2, 1, 1],
   '+': [0, 4, 4, 31, 4, 4, 0], '(': [2, 4, 8, 8, 8, 4, 2], ')': [8, 4, 2, 2, 2, 4, 8], '%': [24, 25, 2, 4, 8, 19, 3],
   "'": [4, 4, 8, 0, 0, 0, 0], '=': [0, 0, 31, 0, 31, 0, 0], '>': [8, 4, 2, 1, 2, 4, 8], '<': [2, 4, 8, 16, 8, 4, 2],
   '×': [0, 17, 10, 4, 10, 17, 0], '*': [0, 10, 31, 31, 14, 4, 0], '#': [10, 31, 10, 10, 31, 10, 0], '…': [0, 0, 0, 0, 0, 0, 21],
   '«': [0, 5, 10, 20, 10, 5, 0], '»': [0, 20, 10, 5, 10, 20, 0], '"': [10, 10, 0, 0, 0, 0, 0], '∞': [0, 0, 10, 21, 21, 10, 0], '·': [0, 0, 0, 4, 0, 0, 0],
+  '↑': [4, 14, 21, 4, 4, 4, 4], '↓': [4, 4, 4, 4, 21, 14, 4], '→': [0, 4, 2, 31, 2, 4, 0], '←': [0, 4, 8, 31, 8, 4, 0], '—': [0, 0, 0, 31, 0, 0, 0],
 };
 
 /** Širina niza v pikslih (8 na znak). */
 export const textWidth = (s, scale = 1) => String(s).length * 8 * scale;
 
 /**
- * Izpiši niz z bitno pisavo. `c` = indeks barve palete, `shadow` = barva sence (1 px desno-dol) ali null.
+ * Izpiši niz z bitno pisavo. `c` = indeks barve palete ali CSS barva (niz, za igre z lastno paleto), `shadow` = barva sence (1 px desno-dol) ali null.
  * Poravnava: align 'left' | 'center' | 'right' glede na x.
  */
 export function drawText(ctx, str, x, y, c = 1, { scale = 1, shadow = null, align = 'left' } = {}) {
@@ -39,7 +40,7 @@ export function drawText(ctx, str, x, y, c = 1, { scale = 1, shadow = null, alig
   drawRaw(ctx, s, x0, y, c, scale);
 }
 function drawRaw(ctx, s, x0, y, c, scale) {
-  ctx.fillStyle = PAL[c];
+  ctx.fillStyle = typeof c === 'string' ? c : PAL[c];
   for (let i = 0; i < s.length; i++) {
     const g = G[s[i]] || G['?'];
     for (let r = 0; r < 7; r++) {

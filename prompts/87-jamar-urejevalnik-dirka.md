@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Jamar — urejevalnik nivojev, nivoji skupnosti, nivo tedna, dirka in Lov na hrano v živo (3. del)
 
-> **Stanje:** ⬜ čaka — predpogoj prompt 85 (86 priporočen: kosi, `mount`, ledene in vulkanske ploščice za paleto)
+> **Stanje:** ⬜ čaka — predpogoj prompt 85 ✅ (86 priporočen: kosi, `mount`, ledene in vulkanske ploščice za paleto)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/87-jamar-urejevalnik-dirka.md in ga v celoti izvedi.«**
@@ -11,7 +11,28 @@
 > `games/jamar/README.md` in spoznanja spodaj** — imajo prednost pred predlogi v tem promptu. Če 86 še ni narejen,
 > naredi urejevalnik s ploščicami in entitetami, ki obstajajo, ter `jamar.sql` ustvari tu.
 >
-> _(Spoznanja iz promptov 85 in 86 — dopolni ob njuni izvedbi.)_
+> **Spoznanja iz prompta 85 (18. 12. 2026) — veljajo pred predlogi spodaj:**
+> - **Moduli:** `engine/tiles.js` (`LEGEND`, `parseTiles`, `flagsAt`, `setTiles` = copy-on-write), `engine/physics.js` (`moveX`, `moveY` s premičnimi
+>   ploščadmi, `hitsSolid`, `floorAt`, `overlap`, `wave`, `rnd(s, n)`), `engine/camera.js`, `player.js` (`movePlayer(st, maska)`, `clubBox`, `IN`), `food.js`,
+>   `items.js` (bonusi, ploščadi, predmeti), `enemies.js` (`makeEnemy`, `stepEnemy`, `hitEnemy`, `hurts`), `bosses/` (register `index.js`; modul `make, step, hit,
+>   vulnerable, touchHurts` + `.draw.js`), `levels.js` (`validateLevel`, `prepLevel`, `levelHash`), `sim.js`, `play.js` (zanka v brskalniku), `game.js` (načini).
+> - **Simulacija:** 60 korakov/s, 64 podenot/px, ploščica 1024. `simInit({ level, mode, carry, god, seed })`, `simStep(s, maska)`, dogodki v `s.events`, `stateHash(s)`.
+>   Vse stanje mora biti ravno (klon je plitev za mrežo, globlji za sezname — nov seznam dodaj v `simClone`).
+> - **Maska vnosov:** LEFT 1, RIGHT 2, UP 4, DOWN 8, JUMP 16, ATTACK 32 (6 bitov; RLE v `replay.js` ima natanko 64 znakov, zato sedmi bit zahteva `VERSION` 2).
+> - **Gibanje:** tek 112 (14 sličic zaleta), drsenje 16, skok 350 / odrez 205 / težnost 14 in 19 → 27 do 66 px, coyote in buffer 6, odboj 320 / 395 (`balance.js`).
+> - **Nivo:** `{ id, name, world, n, quota, time, par, music, bg, dark?, bonus?, w, h, tiles[], entities[], decor[] }`; legenda in entitete v `games/jamar/README.md`.
+>   Nove znake ploščic dodaj **na konec** `LEGEND`. Nivoje 1. dela gradi `tools/jamar-build.mjs` (ponoven zagon prepiše ročne spremembe JSON-a).
+> - **Posnetek / ghost:** `{ v: 1, id, h, mode, carry?, inputs, frames, score }`, do 12 kB (rešitve so do 2,7 kB); `h` je hash nivoja, ob spremembi posnetek ne velja več.
+>   Hash **ne** vključuje `balance.js`: sprememba gibanja ali sovražnikov tiho pokvari stare posnetke in ghoste, zato vrednosti 1. dela ne spreminjaj (ali dvigni `VERSION`).
+> - **`--check`:** `nav.js` požene makre gibanja skozi pravo fiziko pri 90 % hitrosti (dosegljivost, hrana ≥ 1,4 × kvota, obtičala mesta), nato predvaja skriptno rešitev.
+>   `--solve --par` jo najde sam (`bot.js`, iskanje po klonih simulacije) in zapiše medalje. Za nove mehanike dopolni makre v `nav.js` in `bot.js` (šefi: `BOSS`).
+>   Rešitve igrajo v človeškem tempu (premori), da trajajo 2–4 min; hitre trajajo 67–111 s.
+> - **Za urejevalnik:** `validateLevel` vrne napake v slovenščini, `fairness(prepLevel(j), { FOOD, EN })` pa `errors`, `ratio` in število vozlišč (nekaj 100 ms na nivo, zato v
+>   workerju); oboje teče v brskalniku. Dokaz zmage = posnetek, ki ga `simulate(rep, level)` pripelje do `won`. Igranje poljubnega nivoja: `play()` v `play.js`.
+>   Predogled ploščic: `createChunks(L)` iz `tilesets.js`. `validReplay` omeji id na `[a-z0-9-]{1,24}`.
+> - **Za dirko:** pošiljaj maske ali položaje; simulacija je deterministična, ghost (`makeGhost`) pa že teče vzporedno z igro in se izriše v `draw.js`.
+>
+> _(Spoznanja iz prompta 86 — dopolni ob izvedbi 86.)_
 >
 > Vzor za skupnostne nivoje: `games/motorist/editor*` in `supabase/games/motorist.sql` (`*_custom_levels`,
 > `*_custom_plays`, `*_custom_likes`, `*_weekly`); za dirko v živo: `games/kolo/race.js`, `games/motorist/live.js`.

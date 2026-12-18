@@ -3598,3 +3598,35 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Brskalnik s prijavo na Supabase in dvema profiloma (grb prijatelja, `teams` s strežnika v UI, značke v garderobi s povezavo) — le SQL.
 - Emulacija `prefers-reduced-motion` (le pregled kode), pravi telefon: nagib, dotik, `navigator.share` z datoteko, kopija slike v odložišče.
 - Tedenska naloga `w-team-story` v živo (velja od tedna 21. 12. 2026).
+
+# Jamar — platformer s kijem, 1. del (prompt 85, 18. 12. 2026, commit `@@`)
+
+## Načrt
+- [x] Splošen motor ploščic (`engine/`): mreža z legendo, celoštevilska fizika, premične ploščadi, kamera
+- [x] Gibanje (coyote, buffer, spremenljiv skok, počep, plezanje), kij, udarec navzdol z odbojem
+- [x] Hrana, kvota, nizi, zaloga vasi, bonusi, črke J-A-M-A-R, skrivnosti, kontrolne točke
+- [x] 8 sovražnikov, šefa Rilec in Godrnjač, 6 nivojev + bonus soba
+- [x] Orodje `tools/jamar-levels.mjs` (`--check`, `--stats`, `--ascii`, `--solve`), skriptne rešitve vseh nivojev
+- [x] Pot, Nadaljuj, izbira nivoja z medaljami in ghostom, vadba, posnetki, napredek v `game_saves`
+- [x] Pikselna grafika iz kode, FM zvok (`shared/retro/fm.js`), kontrole na dotik in plošček
+- [x] Vpis v hub (11 dosežkov, 4 naloge, naslovna slika), testi (`tests/jamar.js`, 33), dokumentacija, dopolnjeni prompti 86, 87 in 36
+
+## Dnevnik
+- **Brez adventnega koledarja** (želja uporabnika, koledar je pri koncu): `tests/advent.js` ima izjemo `LATE = ['jamar']`.
+- **Dosegljivost s pravo fiziko:** `nav.js` ne ocenjuje skoka, ampak poganja makre skozi `movePlayer` pri 90 % hitrosti. Isti graf vodi reševalnik.
+- **Rešitve v človeškem tempu:** bot nivo reši v 67–111 s, zato rešitve po ciljih počakajo, da so v oknu 2–4 min. Medalje so iz hitrih rešitev (zlato ×1,2, srebro ×1,55).
+- **Točke ob smrti** se vrnejo na kontrolno točko, sicer bi se jih dalo nabirati s smrtmi.
+- **Naslovna slika** je iz Codexa (ImageGen); v commit pride šele po potrditvi uporabnika, do takrat kartica uporablja rezervo.
+- `shared/retro/font.js` sprejme tudi CSS barve in ima nove znake (puščice, —, \\).
+
+## Preverjanja
+- `node tests/run-node.mjs` in `tests.html` 689/689; `jamar-levels.mjs --check`: vseh 7 nivojev v redu.
+- Brskalnik, `?offline=1`: cela Pot (vseh 7 nivojev, oba šefa, zgodba, rezultati) in nivo 1-1 z dogodki tipkovnice po skriptni rešitvi (pospešeno); Pot do konca igre,
+  Nadaljuj, vadba, ghost, `?replay=` (točke se ujemajo, pokvarjena koda), `?demo=`, `?debug=1` z obema šefoma, premor, gumbi na dotik (poslani dogodki).
+- Velikosti 375×812, 812×375 in namizje. Konzola brez napak v igri, na nadzorni plošči, v Kamnitem kolesu, Svetišču in Patrulji.
+
+## Ni bilo preverjeno
+- **Človeško igranje:** občutek skoka, težavnost in zabavnost. Nivoje so igrali bot in skriptne rešitve, ne človek v realnem času.
+- Zvok na uho (glasba in učinki), pravi telefon (dotik, cel zaslon), igralni plošček.
+- Prijava na Supabase: lestvice, nalaganje in združevanje napredka v živo (le testi pravil in offline adapter).
+- `prefers-reduced-motion` (le pregled kode).

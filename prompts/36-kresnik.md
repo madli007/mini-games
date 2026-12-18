@@ -12,6 +12,11 @@
 > in drsniki. Svetova 2–3 (`37-kresnik-svetova.md`), svetova 4–5 s finalom (`38-kresnik-finale.md`) in urejevalnik z
 > dnevnim nivojem (`39-kresnik-urejevalnik.md`) so že napisani. Na koncu jih **posodobi** z dejanskimi spoznanji
 > (glej zadnji razdelek).
+>
+> **Motor ploščic že obstaja (prompt 85, Jamar):** `games/jamar/engine/` (`tiles.js`, `physics.js`, `camera.js`) je splošen: mreža z legendo, celoštevilska fizika AABB
+> po oseh, enosmerne in premične ploščadi, kamera s pogledom naprej. Uporabno je tudi: `nav.js` (dosegljivost s pravo fiziko), `bot.js` (samodejna skriptna
+> rešitev), `replay.js` in vzorec orodja `tools/jamar-levels.mjs`. **Manjka** to, kar Kresnik potrebuje: klančine, 120 Hz (Jamar teče pri 60) in velike poslikane
+> plasti. Prevzemi ali kopiraj, a vrednosti Jamarja ne spreminjaj (posnetki in ghosti bi prenehali veljati).
 
 ---
 

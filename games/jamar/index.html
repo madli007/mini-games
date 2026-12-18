@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1210">
+<meta name="description" content="Jamar — jamski lovec s kijem: premlati dinozavre, naberi dovolj hrane za vas in odpri izhod. Skrivne jame, bonusi in šefi v 16-bitnem slogu.">
+<title>Jamar · MINI GAMES</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%2368b8e8'/%3E%3Crect y='12' width='16' height='4' fill='%233c9c3c'/%3E%3Cpath fill='%236c3c24' d='M3 12h3v-3h2V7h2V5h1V2h3v5h-1v2h-2v1H9v2H7v1H3z'/%3E%3Cpath fill='%23b87038' d='M11 2h2v3h-2zM8 7h2v1H8zM5 10h2v1H5z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../shared/ui.css">
+<link rel="stylesheet" href="../../shared/cosmetics.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body class="mg jm-body">
+  <main class="mg-container jm">
+
+    <!-- MENI -->
+    <section id="menu" class="jm-screen">
+      <div class="jm-hero mg-card mg-card--glow">
+        <canvas id="titleCv" class="jm-titlecv" width="320" height="120" aria-label="Jamar na skali z grčastim kijem, v ozadju gozd in silhueta velikega dinozavra"></canvas>
+        <p class="mg-muted jm-lead">Noč pred prvo snežinko je velikanski dinozaver <b>Požeruh</b> izpraznil shrambo vasi <b>Kamnišče</b>.
+          Lovec <b>Jamar</b> vzame kij: premlati živali in dinozavre, <b>naberi dovolj hrane za vas</b> in jo odnesi do izhoda.
+          Poglej tudi za stene, kjer se ti zdi, da ni ničesar.</p>
+      </div>
+
+      <div class="jm-modes">
+        <div class="mg-card mg-stack jm-mode">
+          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Pot</h2><span class="mg-badge" id="potBest"></span></div>
+          <p class="mg-muted mg-small" style="margin:0">Dva sklopa po 3 nivoje z dvema šefoma in bonus soba. 3 življenja, dodatno pri 20.000 točkah, nato vsakih 50.000 in za črke J-A-M-A-R. Gre na lestvico.</p>
+          <button class="mg-btn mg-btn--cyan mg-btn--big mg-btn--block" id="btnPot">Na lov</button>
+          <select class="mg-select" id="contSel" aria-label="Nadaljuj od nivoja"></select>
+          <button class="mg-btn mg-btn--ghost mg-btn--block" id="btnCont">Nadaljuj</button>
+        </div>
+        <div class="mg-card mg-stack jm-mode">
+          <h2 class="mg-title" style="margin:0">Vadba</h2>
+          <p class="mg-muted mg-small" style="margin:0">Počasnejša igra (×0,75) in nesmrtnost: spoznaj nivo in poišči skrivnosti. Brez lestvic, dosežkov in kovancev.</p>
+          <select class="mg-select" id="prSel" aria-label="Nivo za vadbo"></select>
+          <button class="mg-btn mg-btn--big mg-btn--block" id="btnPractice">Vadi</button>
+        </div>
+        <div class="mg-card mg-stack jm-mode">
+          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Zaloga vasi</h2><span class="mg-badge mg-badge--yellow" id="foodStore"></span></div>
+          <p class="mg-muted mg-small" style="margin:0">Hrana, ki jo prineseš <b>nad kvoto</b>, gre v skupno zalogo. Menjalec, ki jo vzame v zameno, pride v naslednjem delu.</p>
+          <p class="mg-small" style="margin:0" id="stats"></p>
+        </div>
+      </div>
+
+      <div class="mg-card mg-stack">
+        <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Izberi nivo</h2>
+          <label class="mg-check"><input type="checkbox" id="optGhost"> <span>👻 Moj najhitrejši tek</span></label></div>
+        <p class="mg-muted mg-small" style="margin:0">Odklenjeni nivoji, neskončno življenj. Lestvici za najkrajši čas (s kvoto) in največ točk. Srebro in zlato za hiter tek, 100 % za vse skrivnosti in črke.</p>
+        <div id="levels" class="jm-levels"></div>
+      </div>
+
+      <div class="mg-grid mg-grid--2">
+        <div class="mg-card" id="board"></div>
+        <div class="mg-card mg-stack">
+          <h2 class="mg-title" style="margin:0">Nastavitve</h2>
+          <label class="mg-check"><input type="checkbox" id="optSound"> <span>Zvok in glasba (FM)</span></label>
+          <label class="mg-check"><input type="checkbox" id="optCrt"> <span>CRT zaslon (črte, vinjeta)</span></label>
+          <label class="mg-check"><input type="checkbox" id="optDos"> <span>Zagon iz KAMEN-DOS-a pred igro</span></label>
+          <label class="mg-check"><input type="checkbox" id="optUpJump"> <span>↑ je tudi skok</span></label>
+          <label class="mg-check"><input type="checkbox" id="optSwap"> <span>Gumbi zamenjani (SKOK in UDAREC levo)</span></label>
+          <p class="mg-small mg-muted" style="margin:0"><span class="mg-kbd">←</span> <span class="mg-kbd">→</span> / <span class="mg-kbd">A</span> <span class="mg-kbd">D</span> tek ·
+            <span class="mg-kbd">preslednica</span> / <span class="mg-kbd">Z</span> / <span class="mg-kbd">K</span> skok (drži za višjega) ·
+            <span class="mg-kbd">X</span> / <span class="mg-kbd">J</span> / <span class="mg-kbd">Ctrl</span> udarec ·
+            <span class="mg-kbd">↓</span> počep · <span class="mg-kbd">↑</span> <span class="mg-kbd">↓</span> lijane · <span class="mg-kbd">P</span> / <span class="mg-kbd">Esc</span> premor.
+            Igralni plošček: smerni gumbi ali palica, A skok, X udarec.</p>
+          <ul class="mg-small mg-muted jm-tips">
+            <li><b>↓ + udarec v skoku</b>: kij pod nogami te odbije navzgor in razbije oklep.</li>
+            <li><b>↓ + skok</b> na tanki ploščadi: spust skoznjo.</li>
+            <li><b>↑ + udarec</b> z vrečo: vrže kamenček.</li>
+            <li>Hrana premlatenih živali izgine po 6 s; hitro pobiranje množi točke do ×8.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mg-card"><h2 class="mg-title">Dosežki</h2><div id="achList" class="jm-ach"></div></div>
+      <div class="mg-card mg-stack mg-hidden" id="debugCard"></div>
+    </section>
+
+    <!-- IGRA -->
+    <section id="play" class="jm-screen jm-play mg-hidden">
+      <div class="jm-top">
+        <span class="mg-badge mg-badge--cyan" id="modeLbl">Pot</span>
+        <span class="mg-spacer"></span>
+        <button class="mg-btn mg-btn--ghost mg-btn--small" id="btnMute" aria-label="Utišaj zvok">🔊</button>
+        <button class="mg-btn mg-btn--ghost mg-btn--small" id="btnPause" aria-label="Premor">⏸</button>
+        <button class="mg-btn mg-btn--ghost mg-btn--small" id="btnQuit">Prekini</button>
+      </div>
+      <div class="jm-wrap" id="wrap">
+        <div class="jm-field">
+          <div class="jm-border">
+            <canvas id="hud" class="jm-hud" width="320" height="24"></canvas>
+            <div class="jm-stage" id="stage"><canvas id="cv" width="320" height="200"></canvas></div>
+          </div>
+          <div class="jm-repctl mg-hidden" id="repCtl">
+            <button type="button" class="mg-btn mg-btn--small" data-speed="1" aria-pressed="true">×1</button>
+            <button type="button" class="mg-btn mg-btn--small" data-speed="2" aria-pressed="false">×2</button>
+            <button type="button" class="mg-btn mg-btn--small" data-speed="4" aria-pressed="false">×4</button>
+          </div>
+          <p class="jm-turn mg-small mg-muted">Za večjo sliko obrni telefon ležeče.</p>
+        </div>
+        <div class="jm-pad jm-pad--l">
+          <button type="button" class="jm-btn jm-btn--s" id="bUp" aria-label="Gor">▲</button>
+          <button type="button" class="jm-btn" id="bLeft" aria-label="Levo">◀</button>
+          <button type="button" class="jm-btn" id="bRight" aria-label="Desno">▶</button>
+          <button type="button" class="jm-btn jm-btn--s" id="bDown" aria-label="Dol">▼</button>
+        </div>
+        <div class="jm-pad jm-pad--r">
+          <button type="button" class="jm-btn jm-btn--hit" id="bHit">UDAREC</button>
+          <button type="button" class="jm-btn jm-btn--jump" id="bJump">SKOK</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

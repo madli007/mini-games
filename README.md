@@ -27,7 +27,8 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   dvoboj in Patruljna tekma do 10 v živo, posnetki najboljših z lestvice, kozmetika letala v trgovini), **Kamnito kolo** (jamski kolar na kamnitem enokolesu v slogu C64: 5 stopenj hitrosti,
   skok, dolg toliko, kolikor hitro pelješ, sklon; trije svetovi z 18 odseki — Kamniška dolina, Ledena doba z ledom in plazom,
   Pradavna močvirja z lianami in gejzirji —, šefi Grabež, Mrazoklun in Grabež v gnezdu, konec z odjavno špico in 2. krog, moderna vožnja,
-  dnevna proga iz vseh svetov, ghosti prijateljev in z lestvice, dirka v živo do 10 s TV načinom, kozmetika kolesa, SID zvok), **Alu obramba**
+  dnevna proga iz vseh svetov, ghosti prijateljev in z lestvice, dirka v živo do 10 s TV načinom, kozmetika kolesa, SID zvok), **Jamar** (platformer s kijem v slogu 16-bitnih klasik: hrana in kvota za izhod,
+  skrivne sobe, črke J-A-M-A-R, 6 nivojev v gozdu in jamah, šefa Rilec in Godrnjač, bonus soba, medalje, lastni ghost, vadba, FM zvok), **Alu obramba**
   (obramba po vrstah v tovarni aluminija: 33 strojev, 22 rjavcev, kampanja petih svetov s 50 nivoji — tudi na vodi, v dimu in na
   strehi —, šef Rjasti kolos in konec, Nadurno delo, Preživetje, osem mini-iger, uganke Razbij zaboje in Obrnjena izmena, dnevni izziv z
   modifikatorjem, prosta igra s semenom, nadgradnje, obrnjena mreža za telefon; co-op in dvoboj ter urejevalnik prideta v promptih 83–84), **Minigolf 3D**
@@ -144,7 +145,7 @@ shared/                                   skupni API (dokumentacija: shared/READ
   economy.js quests.js cosmetics.js cosmetics.css   kovanci, naloge, katalog kozmetike
   achievements.js                          katalog dosežkov (vse igre, kategorije, skriti)
   advent.js advent.json                    adventni koledar (izzivi 1.–24. 12., mejniki)
-  retro/                                   C64 moduli: palette, font, gfx, crt, sid (Svetišče, Patrulja, Kamnito kolo)
+  retro/                                   retro moduli: palette, font, gfx, crt, sid (Svetišče, Patrulja, Kamnito kolo), fm (Jamar)
   recap.js                                 letni povzetek: izračun (offline), diapozitivi, kartica za deljenje
   adapters/local.js adapters/supabase.js adapters/types.js
 games/reakcija/                           demo igra (index.html, game.js, logic.js, game.css)
@@ -164,6 +165,7 @@ games/alu-obramba/                        Alu obramba (sim, balance, level, mode
 games/minigolf3d/                         Minigolf 3D: HTML ovojnica (game.js, logic.js, bridge.js) + engine/ (commitan Godotov izvoz)
 godot/minigolf3d/                         Godot projekt Minigolfa 3D (scripts/, holes/, tests/, tools/ · README.md)
 games/kolo/                               Kamnito kolo (sim, patterns, track, sections/, daily, bosses/, bot, replay, ghost · README.md)
+games/jamar/                              Jamar (engine/ splošen motor ploščic, sim, player, enemies, bosses/, nav + bot, replay, ghost · levels/*.json, solutions/ · README.md)
 games/arkana/                             Arkana (engine/ motor + besednjak učinkov + hidden.js, cards/, decks/, bot/, online/, sealed/, market/, art/, ui/, cloud, sound · README.md)
 tests/arkana-sim.js                       simulacija ravnotežja deckov Arkane (node tests/arkana-sim.js --n 200; --campaign težavnost kampanje)
 tests/arkana-econ-sim.js                  gospodarstvo zbirke Arkane (node tests/arkana-econ-sim.js; --sealed paketni turnir; --market tržnica)

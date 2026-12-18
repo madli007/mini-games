@@ -35,6 +35,8 @@
     const skokiHills = await Promise.all(sIdx.hills.map(async f => (await fetch('games/skoki/hills/' + f, { cache: 'no-cache' })).json()));
     const skokiParams = await (await fetch('games/skoki/physics-params.json', { cache: 'no-cache' })).json();
     const skokiSql = await (await fetch('supabase/games/skoki.sql', { cache: 'no-cache' })).text();
+    const jamarIdx = await (await fetch('games/jamar/levels/index.json', { cache: 'no-cache' })).json();
+    const jamarLevels = await Promise.all(jamarIdx.levels.map(async id => (await fetch(`games/jamar/levels/${id}.json`, { cache: 'no-cache' })).json()));
     const koloSql = await (await fetch('supabase/games/kolo.sql', { cache: 'no-cache' })).text();
     const skokiRef = await (await fetch('tests/fixtures/skoki-ref.json', { cache: 'no-cache' })).json();
     const skokiBotRef = await (await fetch('tests/fixtures/skoki-bot-ref.json', { cache: 'no-cache' })).json();
@@ -69,7 +71,7 @@
       line.className = s.startsWith('✔') ? 'ok' : s.startsWith('✘') ? 'bad' : '';
       out.appendChild(line);
     };
-    const { fails } = await runAll(log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, planck, koloSql });
+    const { fails } = await runAll(log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, planck, koloSql, jamarLevels });
     document.title = (fails ? '✘ ' : '✔ ') + document.title;
   </script>
 </body>

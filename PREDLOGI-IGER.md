@@ -576,7 +576,7 @@ arhitekturo brez sprememb v `shared/`: ena mapa `games/<id>/`, čista logika v `
       na eni napravi in boti za solo.
     - **Tveganje:** veliko orožij in AI botov → 2 prompta (1: teren, fizika, osnovna orožja, potezni multiplayer;
       2: več orožij, boti, trgovina, predmeti v hubu).
-60. 📝 **Jamar (platformer v stilu Prehistorika)** ★★★ — prompti [`85-jamar`](prompts/85-jamar.md),
+60. 🟡 **Jamar (platformer v stilu Prehistorika)** ★★★ — 1. del narejen (gozd in jame, 2 šefa), ostaneta 86 in 87; prompti [`85-jamar`](prompts/85-jamar.md),
     [`86-jamar-svetova`](prompts/86-jamar-svetova.md), [`87-jamar-urejevalnik-dirka`](prompts/87-jamar-urejevalnik-dirka.md)
     - **Igra:** platformer s strani. Jamski človek s kijem nabira hrano (točke), premaga dinozavre in živali, na koncu
       nivoja mora imeti dovolj hrane, da odpre izhod. Skrivne sobe, bonus predmeti, šefi na koncu sklopa.

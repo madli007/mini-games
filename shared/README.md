@@ -482,11 +482,15 @@ pravila nakupa/opreme in pravila sob (polna, začeta, prevzem hosta) so v obeh a
 
 ## Retro moduli (`shared/retro/`)
 
-Skupni gradniki iger v slogu C64 (Pot v svetišče, Letalska patrulja). Brez DOM-a razen `crt.js`.
+Skupni gradniki retro iger (C64: Pot v svetišče, Letalska patrulja, Kamnito kolo; 16-bitni slog: Jamar). Brez DOM-a razen `crt.js`.
 
 - `palette.js` — 16-barvna paleta (`PAL`, imena barv v `C`).
-- `font.js` — bitna pisava 8×8 (`drawText(ctx, str, x, y, barva, { scale, shadow, align })`, `textWidth`, šumniki, `∞`, `·`).
+- `font.js` — bitna pisava 8×8 (`drawText(ctx, str, x, y, barva, { scale, shadow, align })`, `textWidth`, šumniki, `∞`, `·`, puščice `↑ ↓ → ←`, `—`, `\`).
+  Barva je indeks palete ali CSS barva (niz), za igre z lastno paleto.
 - `gfx.js` — pikselni izris (`sprite` iz nizov, `rect`, `px`, `disc`, `ellipse`, `line`, `bands(ctx, y, list, w = 320)` za pasove neba/morja).
 - `crt.js` — `applyCrt(stage, { crt, curve }, prefix = 'sv')`: CSS razred za črte in vinjeto.
 - `sid.js` — sintetizator v slogu SID (pulzni valovi, šum): `unlock`, `setMuted`, `note`, `playSong(name, song)`, `stopSong`.
   Melodije in zvočni učinki ostanejo v igri (`games/<id>/audio.js`).
+- `fm.js` — sintetizator v slogu kartic AdLib (dvooperatorski FM, 6 instrumentov v `INSTRUMENTS`, bobni, odmev): `unlock`, `setMuted`, `isMuted`,
+  `ready`, `note`, `drum`, `playSong(name, song, { tempo })`, `stopSong`, `songName`. Skladba: `{ bpm, vol, echo, tracks: [{ ins, vol, gate, notes: [['C4', osminke], …] }],
+  drums }` (`null` = pavza, polje not = akord). Brez AudioContext (Node) vse tiho ne naredi nič. Vzorec: `games/jamar/audio.js`.
