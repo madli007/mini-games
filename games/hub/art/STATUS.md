@@ -2,7 +2,7 @@
 
 Ustvari: `node tools/art.mjs status hub` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
 
-**35 slik:** ✅ 35 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
+**36 slik:** ✅ 36 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
 
 **Vse slike so narejene.**
 
@@ -10,6 +10,7 @@ Ustvari: `node tools/art.mjs status hub` (ne urejaj ročno). Potek: CLAUDE.md �
 
 | Čas | Zahtevano | Narejeno | Izid | Poraba Codexa po zagonu |
 |---|---:|---:|---|---|
+| 2026-12-18 19:57 | 1 | 1 | vse narejeno | 5 h: 1 % · teden: 0 % · ponastavitev 01:56 |
 | 2026-12-15 17:45 | 1 | 1 | vse narejeno | 5 h: 14 % · teden: 17 % · ponastavitev 23:11 |
 | 2026-12-13 12:28 | 7 | 7 | vse narejeno | 5 h: 68 % · teden: 11 % · ponastavitev 15:31 |
 | 2026-12-13 12:24 | 8 | 8 | vse narejeno | 5 h: 65 % · teden: 10 % · ponastavitev 15:31 |
@@ -34,6 +35,7 @@ Ustvari: `node tools/art.mjs status hub` (ne urejaj ročno). Potek: CLAUDE.md �
 | `ustavi-uro` | Ustavi uro | ✅ ok |  |
 | `svetisce` | Pot v svetišče | ✅ ok |  |
 | `patrulja` | Letalska patrulja | ✅ ok |  |
+| `jamar` | Jamar | ✅ ok | claude pregled |
 | `kolo` | Kamnito kolo | ✅ ok |  |
 | `arkana` | Arkana | ✅ ok |  |
 | `motorist` | Motorist | ✅ ok |  |

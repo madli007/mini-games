@@ -3616,7 +3616,7 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - **Dosegljivost s pravo fiziko:** `nav.js` ne ocenjuje skoka, ampak poganja makre skozi `movePlayer` pri 90 % hitrosti. Isti graf vodi reševalnik.
 - **Rešitve v človeškem tempu:** bot nivo reši v 67–111 s, zato rešitve po ciljih počakajo, da so v oknu 2–4 min. Medalje so iz hitrih rešitev (zlato ×1,2, srebro ×1,55).
 - **Točke ob smrti** se vrnejo na kontrolno točko, sicer bi se jih dalo nabirati s smrtmi.
-- **Naslovna slika** je iz Codexa (ImageGen); v commit pride šele po potrditvi uporabnika, do takrat kartica uporablja rezervo.
+- **Naslovna slika** je iz Codexa (ImageGen), uporabnik jo je potrdil 18. 12. 2026.
 - `shared/retro/font.js` sprejme tudi CSS barve in ima nove znake (puščice, —, \\).
 
 ## Preverjanja

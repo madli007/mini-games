@@ -13,6 +13,7 @@ export const HUB_ART = {
   'heks-mapa': { f: 'heks-mapa.webp', v: '39f3ead1' },
   'herodle': { f: 'herodle.webp', v: '767c507b' },
   'izdajalec': { f: 'izdajalec.webp', v: '44f3477b' },
+  'jamar': { f: 'jamar.webp', v: '785fa94f' },
   'kazino': { f: 'kazino.webp', v: 'b483987f' },
   'kleti': { f: 'kleti.webp', v: 'fd0a45cf' },
   'kolo': { f: 'kolo.webp', v: 'f755517c' },
