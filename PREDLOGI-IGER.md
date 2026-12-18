@@ -63,6 +63,9 @@ Zahtevnost: ★ = lahko v enem promptu, ★★ = en prompt z multiplayerjem, ★
    - Zgradbe se gradijo v realnem času (minute ali ure). Vojske potujejo po mapi s časom potovanja, poleg tega so tu še plemena/alianse in chat.
    - Bitke razrešuje Supabase edge function ali `pg_cron`.
    - Igra se v **sezonah** po 1–2 tedna za skupino prijateljev, ob koncu je zmagovalec sezone. To bi bila glavna igra huba.
+   - **Velika različica (18. 12. 2026, ~18 promptov):** 1–3 mapa, vas, surovine in gradnja; 4–6 vojske, potovanje, bitke na
+     strežniku; 7–9 alianse, diplomacija, chat; 10–12 raziskave, junak, barbarske vasi; 13–15 sezone in čudo sveta za
+     konec; 16–18 boti za prazna mesta, ravnovesje (avtopilot), poročila in trgovina.
 2. ⬜ **Osvajanje heks mape (asinhrono, 2–10 igralcev)** ★★
    - Ena poteza na dan ali takrat, ko so vsi odigrali (Risk meets Tribal Wars).
    - Precej lažje kot Plemena, a ima isti občutek osvajanja.
@@ -1032,6 +1035,90 @@ pravila so naši, ne kopija obstoječe igre.
       16–17 = sodelovalna misija s prijatelji, dnevni izziv, lestvica, trgovina;
       18 = AI grafika, zvok, ravnovesje (avtopilot čez kampanjo).
 
+### Veliki projekti: nove igre in razširitve (18. 12. 2026)
+
+Ideje za 8–18 promptov vsaka (po obsegu kot Nočna straža, 83). Razdelitve so okvirne; pred prvim promptom naredi načrt
+serije. Vsak prompt naj pusti igro igralno. Imena, svet in pravila so naši.
+
+**Nove igre**
+
+84. ⬜ **Liga prijateljev (športni menedžer, nogomet ali hokej)** ★★★ (~18 promptov)
+    - **Igra:** vsak prijatelj vodi svoj izmišljen klub v skupni ligi, proste klube vodi AI. Ureja postavo, taktiko,
+      trening, mladinsko šolo in finance. Krog se odigra ob določeni uri (npr. vsak dan ob 20h), tudi če nihče ni prijavljen.
+    - **Tekma:** deterministična simulacija iz semena, 2D posnetek s komentarjem v slovenščini; izmišljeni igralci in klubi.
+    - **Prestopi:** prestopni rok, ponudbe in protiponudbe; vzorec menjave in tržnice iz Arkane (prompt 76).
+    - **Sezona:** pokal, napredovanje in izpad, novinarske konference z izbirami, dosežki.
+    - **Glavno tveganje:** kdo izračuna krog. Simulacija mora teči na strežniku (`pg_cron` + plpgsql ali edge function) ali
+      pa jo izračuna prvi klient po uri in jo ostali preverijo iz semena. Odloči v 1. promptu. Offline: solo liga z AI.
+    - **Razdelitev:** 1–3 simulacija tekme in ravnovesje; 4–6 klub, igralci, trening; 7–9 liga in urnik krogov;
+      10–12 prestopi in mladinci; 13–15 posnetek tekme in komentar; 16–18 pokal, sezone, dosežki, trgovina.
+    - **Ni podvajanje:** Namizni nogomet (46) je spretnostna igra s fiziko. Kenney: preveri športne pakete (neobvezno).
+85. ⬜ **Dolina (kmetija in vas s prijatelji)** ★★★ (~18 promptov)
+    - **Igra:** kmetija, obrt in vas v slovenskem podeželju; letni časi sledijo koledarju. Pridelki, živali, ribolov,
+      rudnik, kuhanje, sejem, vaščani z odnosi in zgodbami, prazniki (pust, trgatev, koline).
+    - **S prijatelji:** obiski kmetij, menjava pridelkov, skupni projekti vasi (»obnovimo gasilski dom«: vsak prispeva).
+    - **Glavno tveganje:** količina vsebine in dolgoročno ravnovesje; podatki naj bodo v tabelah, da kasnejši prompti
+      večinoma dodajajo vsebino.
+    - **Razdelitev:** 1–4 svet, gibanje, njive, čas; 5–7 živali, ribolov, obrt; 8–10 vaščani in zgodbe; 11–12 rudnik;
+      13–15 obiski, menjava, skupni projekti; 16–18 prazniki, zbirke, grafika in ravnovesje.
+    - Kenney: Nature, Food in Survival Kit so že preneseni.
+86. ⬜ **Brezno pod gradom (potezni dungeon crawler iz prve osebe)** ★★★ (~15 promptov)
+    - **Igra:** skupina 4 junakov, korak po mreži, razredi, uroki, oprema, uganke s stikali, samodejni zemljevid,
+      10 nadstropij s šefi; co-op, kjer vsak vodi enega junaka; dnevno nadstropje iz semena.
+    - **Temelj:** izris iz Grajskih kleti (65, še čaka). Kleti imajo svoj koncept (zvezno gibanje, snežaki, čas pobega), zato
+      prompta 65–66 **ostaneta**; to je ločena igra, ki prevzame raycaster.
+    - **Razdelitev:** 1–3 gibanje, skupina, boj; 4–6 razredi, uroki, oprema; 7–11 nadstropja, uganke, šefi;
+      12–13 co-op; 14–15 dnevno nadstropje, zgodba, grafika, ravnovesje.
+    - **Ni podvajanje:** Spust v brezno (79) je roguelike od zgoraj z enim junakom in smrtjo kot koncem spusta.
+87. ⬜ **Zvezdna pot (vesoljsko trgovanje in raziskovanje)** ★★★ (~18 promptov)
+    - **Igra:** skupna galaksija za vse prijatelje; cene na postajah se odzivajo na trgovanje vseh. Misije, nadgradnje
+      ladje, frakcije, pirati in 2D boj v realnem času.
+    - **Glavno tveganje:** skupno gospodarstvo na strežniku in povezava trgovanja z bojem; najbolj tvegana od novih iger.
+    - **Razdelitev:** 1–4 let in boj; 5–7 trgovanje in postaje; 8–10 ladje in misije; 11–13 skupna galaksija;
+      14–16 frakcije in zgodba; 17–18 dogodki, grafika, ravnovesje.
+
+Sem spadajo še **Plemena (1)**, razširjena na ~18 promptov (razdelitev pri točki 1).
+
+**Razširitve obstoječih iger**
+
+88. ⬜ **Zimske igre (Skoki → večdisciplinska zimska kariera)** ★★★ (~15 promptov)
+    - Združi ideje Biatlon (48), Veleslalom (49), Bob in sankanje (50), Nordijska kombinacija (68) in zimski del točke
+      56 v eno serijo na obstoječem `shared/sport/` (tekma, sezona, kariera, KO, replay).
+    - **Kariera:** več sezon, zimske igre vsake 4 sezone, sponzorji, forma in poškodbe, oprema, skupna tabela medalj.
+    - **Razdelitev:** 1–3 tekaški modul in nordijska kombinacija; 4–6 biatlon (strelišče je nov modul, Tarče (27) še
+      niso narejene); 7–8 veleslalom in smuk; 9–10 bob; 11–13 skupna kariera in zimske igre; 14–15 vikend dogodek do 10
+      v živo, trgovina.
+    - Skoki ostanejo samostojna igra z nedotaknjenimi lestvicami; pred tem je smiseln prompt 31 (odriv in let).
+89. ⬜ **Arkana: 2. leto** ★★★ (~12 promptov, po promptu 77)
+    - Pohod z draftom (roguelike: komplet sestavljaš sproti), rangirana sezona z ligami, klani in klanski boji, skupinski
+      boj 2–4 proti šefu, kompleta 3 in 4, kampanja 2, turnirji z drevesom in gledalci, ponovitve dvobojev.
+    - **Zakaj:** najdražji del (motor pravil, strežniška zbirka, tržnica, dvoboj) že obstaja.
+    - **Pazi:** novi viri isker morajo skozi simulacijo ekonomije (`tests/arkana-econ-sim.js`); nagrade določa strežnik.
+    - **Razdelitev:** 1–2 pohod; 3–4 rangirana sezona; 5–6 klani; 7–8 skupinski boj; 9–10 komplet 3 in kampanja 2;
+      11–12 turnirji, gledalci, ponovitve, komplet 4.
+90. ⬜ **Kresnik kot povezan svet (metroidvania)** ★★★ (~15 promptov namesto 36–39)
+    - Namesto ločenih nivojev en povezan svet: sposobnosti odpirajo stara območja, zemljevid, bližnjice, skrivnosti,
+      liki s stranskimi nalogami, šefi, speedrun in 100 %.
+    - **Odločitev pred začetkom:** prompti 36–39 so napisani za nivoje in **ostajajo veljavni**, dokler se ne odločiš za
+      to različico; potem jih je treba prepisati (urejevalnik nivojev iz 39 bi postal urejevalnik sob).
+    - **Jamar (85–87) ostane svoja igra** z nivoji; Kresnik prevzame njegov splošni motor ploščic, zato je Jamar (85) prej.
+    - **Razdelitev:** 1–2 gibanje, povezane sobe, zemljevid; 3–10 območja s sposobnostmi in šefi; 11–12 liki, naloge,
+      konci; 13–15 speedrun, urejevalnik sob, grafika.
+91. ⬜ **Alu obramba: Tovarna (meta plast)** ★★★ (~10 promptov, po 83–84)
+    - Med nivoji gradiš tovarno: tekoči trakovi, proizvodne verige, naročila. Proizvaja ingote in stroje za obrambo in teče
+      tudi v odsotnosti (izračun iz časa, z zgornjo mejo).
+    - **Pazi:** bonusi iz tovarne ne smejo vplivati na dnevne nivoje, lestvice in versus (tam enaki pogoji za vse).
+    - **Razdelitev:** 1–3 trakovi in verige; 4–5 naročila in raziskave; 6–7 povezava z obrambo; 8–10 obiski prijateljev,
+      dogodki, ravnovesje.
+92. ⬜ **Dirkaški svet (skupna garaža in prvenstvo)** ★★★ (~10 promptov, po 51–53 in 90–91)
+    - Skupen profil voznika za Motorista, Avtomobilčke in Cesto čez prelaz: garaža, sponzorji, koledar dirk in prvenstvo
+      prijateljev s točkami iz vseh treh iger.
+    - Nadgradnje ostanejo v posamezni igri (različna fizika), skupni so točke, ugled in kozmetika.
+    - **Razdelitev:** 1–2 profil in garaža; 3–5 koledar in prvenstvo; 6–7 sponzorji in izzivi; 8–10 skupni vikend v živo.
+
+**Vrstni red:** Zimske igre (88, največ ponovne uporabe) → Liga prijateljev (84, najbolj družabna) → Arkana: 2. leto (89, po
+promptu 77). Plemena (1) in Dolina (85) sta obetavni, a zahtevata največ ravnovesja oziroma vsebine.
+
 ### Asseti s Kenney.nl (za preizkus, 2. 12. 2026)
 
 [Kenney](https://kenney.nl/assets) ima 3D pakete pod **CC0** (brez obvezne navedbe; vir vseeno v `CREDITS.md`),
@@ -1081,6 +1168,8 @@ Hub, Ladjice, Krogla, Rušilec, Zaporedje, Herodle (1–2) in Dirka frnikol (1. 
 4. **Večje nove igre:** Rudar (57) → Alu obramba (58) → Topovi (59) → Bomba arena (7) → Plemena (1).
    Nove ideje (14. 12. 2026): Župan (81) → Obramba prelaza (82) → Spust v brezno (79) → Cesta čez prelaz (80).
    **Velik projekt (17. 12. 2026):** Nočna straža (83), ~18 promptov, ko je na voljo več porabe.
+   **Veliki projekti (18. 12. 2026):** Zimske igre (88) → Liga prijateljev (84) → Arkana: 2. leto (89); ostali v razdelku
+   »Veliki projekti: nove igre in razširitve«.
    **Kresnik (61)** ima prompte že napisane (36–39) in se lahko začne kadarkoli.
 5. **Sezonsko:** Adventni koledar (64) mora biti narejen pred 1. 12., Letni povzetek (65) pred koncem decembra.
    Dnevni troboj (66) in Besedle (67) sta majhna in primerna, ko je malo porabe; Nordijska kombinacija (68) po
