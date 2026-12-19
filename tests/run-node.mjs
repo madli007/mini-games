@@ -1,7 +1,33 @@
-// Zagon testov brez brskalnika: node tests/run-node.mjs
+// Zagon testov brez brskalnika:
+//   node tests/run-node.mjs               vsi testi (~4 min, eno jedro polno obremenjeno) — enkrat, pred commitom kode
+//   node tests/run-node.mjs jamar kolo    samo testi teh iger (začetek imena testa ali id igre)
+//   node tests/run-node.mjs --hitro       vsi razen dolgih simulacij (SLOW spodaj); združljivo z imeni iger
 import { readFile } from 'node:fs/promises';
 import { runAll } from './tests.js';
 import { planckNode } from './planck-node.mjs';
+
+/* Dolge simulacije (čez ~3 s), ki jih --hitro izpusti. Nov dolg test dodaj sem (izpis »Najdaljši« na koncu pomaga). */
+const SLOW = [
+  'jamar 2: dnevni nivo', 'jamar 2: DRUGI LOV', 'jamar: nivoji so veljavni', 'alu 2: generator ugank', 'alu: dnevni izziv',
+  'gneca: dnevni nivo', 'svetisce: bot reši', 'patrulja: bot brez nesmrtnosti', 'arkana dvoboj: protokol', 'herodle7: Vsiljivec — 2000',
+  'kazino: RTP',
+];
+const args = process.argv.slice(2);
+const fast = args.includes('--hitro');
+const only = args.filter(a => a !== '--hitro');
+const bad = only.filter(a => a.startsWith('-'));
+if (bad.length) { console.error(`Neznana možnost: ${bad.join(' ')} (na voljo: --hitro in imena iger)`); process.exit(2); }
+const matches = (name, a) => name.startsWith(a) || a.startsWith(name.split(/[ :]/)[0] + '-');   // alu-obramba → »alu: …«
+const skipped = [], hit = new Set(), times = [];
+const pick = name => {
+  if (only.length) {
+    const m = only.filter(a => matches(name, a));
+    if (!m.length) return false;
+    m.forEach(a => hit.add(a));
+  }
+  if (fast && SLOW.some(p => name.startsWith(p))) { skipped.push(name); return false; }
+  return true;
+};
 
 const root = new URL('../', import.meta.url);
 const games = JSON.parse(await readFile(new URL('games.json', root), 'utf8'));
@@ -90,6 +116,11 @@ for (const m of (await readFile(new URL('games/herodle/collection.js', root), 'u
 for (const c of kroglaCups.cups || []) if (c.ach) codeAch.push({ game: 'krogla', key: c.ach, file: 'games/krogla/levels/cups.json' });
 
 const t0 = Date.now();
-const { fails } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql, jamarLevels, jamarChunks, jamarSql, jamarSeeds: 42, jamarBots: 6 });
+const { fails, passed } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql, jamarLevels, jamarChunks, jamarSql, jamarSeeds: 42, jamarBots: 6 }, { pick, onTime: (name, ms) => times.push([ms, name]) });
 console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
-process.exit(fails ? 1 : 0);
+const top = times.filter(t => t[0] >= 3000).sort((a, b) => b[0] - a[0]).slice(0, 5);
+if (top.length) console.log('Najdaljši: ' + top.map(([ms, n]) => `${(ms / 1000).toFixed(0)} s ${n.slice(0, 40)}`).join(' · '));
+if (skipped.length) console.log(`Izpuščeno zaradi --hitro: ${skipped.length} dolgih simulacij.`);
+const none = only.filter(a => !hit.has(a));
+if (none.length) console.error(`Za »${none.join('«, »')}« ni nobenega testa.`);
+process.exit(fails || none.length || !(passed + fails) ? 1 : 0);

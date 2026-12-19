@@ -1716,10 +1716,12 @@ artToolsTests(test, { eq, ok });
  * @param {(s:string)=>void} log
  * @param {{games:any[], schema:Object}} ctx
  */
-export async function runAll(log, ctx) {
+export async function runAll(log, ctx, { pick = null, onTime = null } = {}) {
   S.setPrefix('mg-test:');
   let fails = 0, passed = 0;
-  for (const t of tests) {
+  const list = pick ? tests.filter(t => pick(t.name)) : tests;
+  for (const t of list) {
+    const t0 = Date.now();
     try {
       const note = await t.fn(ctx);
       passed++;
@@ -1728,7 +1730,8 @@ export async function runAll(log, ctx) {
       fails++;
       log(`✘ ${t.name}\n    ${e.message}`);
     }
+    onTime?.(t.name, Date.now() - t0);
   }
-  log(`\n${passed} uspešnih, ${fails} neuspešnih (${tests.length} skupaj)`);
+  log(`\n${passed} uspešnih, ${fails} neuspešnih (${list.length === tests.length ? '' : list.length + ' od '}${tests.length} skupaj)`);
   return { fails, passed };
 }

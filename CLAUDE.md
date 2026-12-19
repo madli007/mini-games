@@ -131,6 +131,9 @@ Claude jih naroča, pregleda in vključi. Vzorec: Arkana (`games/arkana/art/`). 
 ## Testiranje
 - Strežnik: `npx --yes http-server@14.1.1 . -p 8124 -c-1` (ali `.claude/launch.json` → `mini-games`).
 - Testi: `node tests/run-node.mjs` in `tests.html` v brskalniku. Pinball: `node games/pinball/tests/run-node.mjs`.
+  **Varčno s procesorjem** (vsi testi: ~4 min polne obremenitve): med delom samo svoja igra (`node tests/run-node.mjs jamar`),
+  za širši pregled `--hitro` (brez dolgih simulacij), vsi testi **enkrat** pred commitom kode. Če se spremenijo samo
+  dokumenti ali prompti, testov ne poganjaj. Nov test čez ~3 s dodaj v `SLOW` v `tests/run-node.mjs`.
 - Obvezno pred commitom: konzola brez napak; multiplayer v 2–3 zavihkih z `?offline=1` (ustvari sobo, pridruži se
   s kodo in prek `?room=`, odigraj do konca, odhod hosta sredi igre, osvežitev igralca); telefon (375×812) in namizje.
 - `?offline=1` vsili offline način, `?igralec=2` ločeno identiteto (test z več igralci na Supabase).
