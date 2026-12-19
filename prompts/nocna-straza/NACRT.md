@@ -169,7 +169,7 @@ Podrobni prompti obstajajo samo za napisani sklop. Ostale vrstice so smer in se 
 | # | Faza | Cilj | Predpogoj | Na koncu mora delovati | Stanje | Commit |
 |---|---|---|---|---|---|---|
 | **Sklop 1: prototip** | | | | | | |
-| 01 | [prototip](01-prototip.md) | ena bitka v `prototypes/nocna-straza/` | — | bitka od začetka do konca na telefonu in namizju, testi pravil | ✅ | `HASH` |
+| 01 | [prototip](01-prototip.md) | ena bitka v `prototypes/nocna-straza/` | — | bitka od začetka do konca na telefonu in namizju, testi pravil | ✅ | `73f75f5` |
 | | **⏸ Odločitev A** | nadaljuj / popravi / opusti | 01 | | | |
 | **Sklop 2: prvo poglavje** (prompti še niso napisani) | | | | | | |
 | 02 | motor | pravila na novo v `games/nocna-straza/engine/`, karte kot podatki z validatorjem, avtopilot | A = nadaljuj | testi, avtopilot odigra bitko; igra je `"soon"` | ⬜ | |
@@ -224,7 +224,7 @@ Ob odločitvi povej tudi: ali napovedi napadov (O6) pomagajo ali dušijo in ali 
 
 ## Dnevnik sprememb
 
-- **19. 12. 2026 — faza 01, prototip** (`prototypes/nocna-straza/`, commit `HASH`). Čaka odločitev A.
+- **19. 12. 2026 — faza 01, prototip** (`prototypes/nocna-straza/`, commit `73f75f5`). Čaka odločitev A.
   - **Uglašene številke (faza 02 jih prenese; drugače kot v tabelah prompta 01):** škoda vedomec 3, mora 3, volkodlak 4 (prej 2, 2, 3);
     premik vseh 3 (prej 2); začetno junaštvo 2 ★ (prej 1); **11 sovražnikov** (prej 8): 5 na začetku, po 1. potezi 2 vedomca in mora, po 2. potezi
     volkodlak, mora in vedomec. Zdravje, karte (razen Vabečega klica), zemljevid, sodi 3, hlodi 3 in `1 + r` so po načrtu.

@@ -33,7 +33,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 74. Letalska patrulja (C64 slog, izvedba točke 29) | ✅ 1. in 2. del (`aa3c06c`, `445eb3f`) | `games/patrulja/` (prompta 58, 59) |
 | 72. Kamnito kolo (C64 slog) | ✅ 1. del (`4dd3b93`), 2. del (`fe8bd82`) | `games/kolo/` (prompt 60), prompt 61 |
 | 77. Arkana (zbirateljska igra s kartami, paketki, trgovanje) | 🟡 (📝 77) | `games/arkana/` (72 ✅, 73 ✅, 74 ✅, 75 ✅, 76 ✅), prompt 77 |
-| 83. Nočna straža (taktika s kartami, samo za enega igralca) | 🟡 prototip (`HASH`), čaka odločitev | [`prompts/nocna-straza/NACRT.md`](prompts/nocna-straza/NACRT.md) (velika serija), `prototypes/nocna-straza/` |
+| 83. Nočna straža (taktika s kartami, samo za enega igralca) | 🟡 prototip (`73f75f5`), čaka odločitev | [`prompts/nocna-straza/NACRT.md`](prompts/nocna-straza/NACRT.md) (velika serija), `prototypes/nocna-straza/` |
 | Vse ostale točke | ⬜ | — |
 
 ## Osnova: hub repo

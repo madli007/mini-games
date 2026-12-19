@@ -3667,7 +3667,7 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Zvok na uho, pravi telefon, igralni plošček.
 - Prijava na Supabase v živo: ghosti, dnevna lestvica in združevanje napredka med dvema napravama (le SQL in offline adapter).
 
-# Nočna straža — prototip ene bitke (serija nocna-straza, faza 01, 19. 12. 2026, commit `HASH`)
+# Nočna straža — prototip ene bitke (serija nocna-straza, faza 01, 19. 12. 2026, commit `73f75f5`)
 
 Prompt: `prompts/nocna-straza/01-prototip.md`. Stanje: **prototip igralen, čaka uporabnikova odločitev** (nadaljuj / popravi / opusti).
 Igra: `prototypes/nocna-straza/` (ni v `games.json`), `?seed=` ponovi bitko, `?postavitev=A|B|C` izbere postavitev.
