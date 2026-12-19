@@ -3631,7 +3631,7 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Prijava na Supabase: lestvice, nalaganje in združevanje napredka v živo (le testi pravil in offline adapter).
 - `prefers-reduced-motion` (le pregled kode).
 
-# Jamar — 2. del: Ledena doba, Vulkan, Požeruh, menjalec, dnevni nivo, ghosti (prompt 86, 19. 12. 2026, commit `COMMIT`)
+# Jamar — 2. del: Ledena doba, Vulkan, Požeruh, menjalec, dnevni nivo, ghosti (prompt 86, 19. 12. 2026, commit `f9c6d9f`)
 
 ## Načrt
 - [x] Ledena doba (3-1 do 3-3): led, sneg, klanci, plavanje s sapo, tanek led, ledene sveče, šef Sablozob
