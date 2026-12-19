@@ -188,7 +188,12 @@ prompts/NN-*.md                           prompti, s katerimi so nastale igre (0
 prompts/TEMPLATE-igra.md                  predloga prompta za novo igro
 CLAUDE.md                                 pravila repoja za AI agente
 PROGRESS.md                               dnevnik dela
+PREDLOGI-IGER.md                          ideje za igre in njihovo stanje (✅ 🟡 📝 ⬜)
+PREDLOGI-VELIKE-IGRE.md                   ideje za velike igre (15–20 promptov, N1–N19)
 ```
+
+Ideje za nove igre: [`PREDLOGI-IGER.md`](PREDLOGI-IGER.md) in, za večje projekte (15–20 promptov),
+[`PREDLOGI-VELIKE-IGRE.md`](PREDLOGI-VELIKE-IGRE.md).
 
 ## Kako dodati igro
 
