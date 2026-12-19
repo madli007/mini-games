@@ -5,7 +5,7 @@ Vsak prompt se izvede v **novi seji** (delovna mapa `D:\Git\Brainstorm\mini-game
 
 **Stanje:** ✅ narejeno · 🟡 delno · ⬜ čaka. Isto stanje je zapisano tudi na vrhu vsakega prompta.
 Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅ 🟡 📝 ⬜ pri vsaki točki).
-Ideje za velike igre (15–20 promptov, N1–N19) so v [`../PREDLOGI-VELIKE-IGRE.md`](../PREDLOGI-VELIKE-IGRE.md).
+Ideje za velike igre (15–20 promptov, N1–N27) so v [`../PREDLOGI-VELIKE-IGRE.md`](../PREDLOGI-VELIKE-IGRE.md).
 
 ## Kaj lahko poženem zdaj (predpogoji izpolnjeni)
 

@@ -1,7 +1,7 @@
 # Predlogi za velike igre: ideje izven okvirjev (19. 12. 2026)
 
 Ideje za igre po ~15–20 promptov (faz). Vsaka ima eno mehaniko, ki nosi celo igro. Ločeno od
-[`PREDLOGI-IGER.md`](PREDLOGI-IGER.md); oznake so **N1–N19**, da se ne mešajo s tamkajšnjimi številkami.
+[`PREDLOGI-IGER.md`](PREDLOGI-IGER.md); oznake so **N1–N27**, da se ne mešajo s tamkajšnjimi številkami.
 
 Vse so ⬜ samo ideje. Število faz je okvirno; pred prvim promptom naredi načrt serije.
 
@@ -28,6 +28,14 @@ Vse so ⬜ samo ideje. Število faz je okvirno; pred prvim promptom naredi načr
 | N17 | Tožba proti gravitaciji | sodna komedija in fizikalna pustolovščina | 2D, s strani | samo 1 | ~18 |
 | N18 | Rez | filmska uganka | 2D, svet iz kadrov | samo 1 | ~16 |
 | N19 | Ena sekunda | detektivska uganka v skoraj ustavljenem času | 3D diorama | samo 1 | ~17 |
+| N20 | Kralj je mrtev, nihče ne sme izvedeti | fizikalna komedija in prikradanje | 2D, s strani, lutka na vrvicah | samo 1 | ~16 |
+| N21 | Žep | roguelike z ugankami | 2D, mreža | samo 1 | ~17 |
+| N22 | Mesto v C-duru | gradnja mesta in glasba | 2D, izometrično | samo 1 | ~18 |
+| N23 | Hrošč | metroidvania | 2D, retro slog, ki razpada | samo 1 | ~17 |
+| N24 | Obrazec za konec sveta | uradniška satira z ugankami | 2D, pisalna miza | samo 1 | ~15 |
+| N25 | Vražja gostilna | party, namizna igra z mini igrami | 3D plošča, mini igre 2D/3D | 2–8, tudi 1 z boti | ~18 |
+| N26 | Zadnja nadgradnja | pustolovščina skozi dobe video iger | 1-bitni 2D → 3D | samo 1 | ~18 |
+| N27 | Bajeslovka | RPG z zbiranjem bitij | 2D, pikselna | 1 | ~20+ |
 
 ## Za enega in s prijatelji (N1–N9)
 
@@ -192,11 +200,94 @@ Zgodba in konec; brez lestvic, ghostov in dvobojev.
 - **Konec:** vseh ne moreš rešiti, dokler ne ugotoviš, čigava misel si.
 - **Tveganje:** 40 povezanih usod zahteva natančen načrt, še preden nastane prva vrstica kode.
 
+## Še pet norih za enega (N20–N24)
+
+### N20. ⬜ Kralj je mrtev, nihče ne sme izvedeti
+- **Mehanika:** kralj umre na predvečer kronanja, ti pa si dvorni lutkar. Z vrvicami izpod stropa mu premikaš roke,
+  glavo in čeljust: pozdravlja, podpisuje, pleše valček, poje juho.
+- **Napredek:** od mahanja z balkona do dvoboja, poroke in vojne. Kralj medtem postaja vse bolj priljubljen, ker končno posluša.
+- **Zaplet:** na sosednjem dvoru opaziš vrvice tudi nad njihovo kraljico.
+- **Prvi prompt:** prototip ene scene: kralj mora pojesti juho pred veleposlanikom.
+- **Tveganje:** upravljanje mora biti nerodno na smešen način, ne na tečen.
+
+### N21. ⬜ Žep
+- **Mehanika:** tvoj nahrbtnik je ječa, v katero lahko zlezeš. Kako zložiš predmete, taki so hodniki: meč je most, sir so
+  tla z luknjami, bakla razsvetli sobo. V globini srečaš nekoga z nahrbtnikom, v katerem si ti.
+- **Napredek:** žep v žepu v žepu. Kar premakneš na dnu, potrese vse ravni nad njim.
+- **Tveganje:** rekurzija mora ostati berljiva, zato največ 4 ravni.
+
+### N22. ⬜ Mesto v C-duru
+- **Mehanika:** mesto je skladba. Tramvaj je bas, semaforji dajejo takt, tržnica je melodija. Zastoj slišiš kot zamik,
+  zločin kot napačen ton. Mesto popravljaš po posluhu in po barvnih valovih.
+- **Napredek:** vsaka četrt ima svoj slog, od polke do tehna. Ko se prvič ujameta, nastane most.
+- **Zaplet:** pod mestom nekaj igra isto skladbo nazaj.
+- **Tveganje:** dobro mora zveneti tudi slabo zgrajeno mesto.
+
+### N23. ⬜ Hrošč
+- **Mehanika:** živiš v nedokončani igri, tvoje sposobnosti pa so napake. Hodiš skozi slabo zaprt zid, podvojiš ključ,
+  zdravje spustiš pod ničlo, da postane največje možno.
+- **Napredek:** vsaka napaka pokvari še nekaj drugega. Popravki so sovražniki: po vsaki »posodobitvi« izgubiš eno pot in
+  moraš najti novo.
+- **Konec:** igro izdaš polno napak ali pa jo popraviš in izgineš.
+- **Tveganje:** prave in namerne napake morajo biti jasno ločene.
+
+### N24. ⬜ Obrazec za konec sveta
+- **Mehanika:** delaš na uradu, kjer žig spremeni resničnost. Potrdiš vlogo za sončen dan in sonce posije, založiš mapo
+  »Dunaj« in Dunaja ni. Skozi okno vidiš posledice, naslednja stranka pa se pride pritožit.
+- **Napredek:** predpisi si začnejo nasprotovati, ti pa v luknjah med njimi iščeš čudeže, npr. vrnitev pokojnika zaradi
+  napačne priloge.
+- **Zaplet:** v kupu najdeš vlogo za konec sveta. Popolna je, rok za rešitev pa je petek.
+- **Tveganje:** veliko besedil, vendar malo zahtevne kode.
+
+## Uporabnikove ideje (N25–N27)
+
+Zamisli uporabnika, predelane v naše izvirne igre. Mehanike in žanri so praviloma prosti; imena, liki, grafika, glasba,
+besedila in nivoji morajo biti naši.
+
+### N25. ⬜ Vražja gostilna (namizna igra z mini igrami)
+**Plošča leži na gostilniški mizi, vrag pa je gostitelj in sproti spreminja pravila.** Uporabnikova ideja še iz študentskih let.
+- **Potek:** vržeš kocko, izbereš pot na razcepu in pristaneš na polju: mini igra, trgovina, past, dvoboj ali vragova
+  stava. Po vsakem krogu igrajo vsi.
+- **Zvitek:** plošča je živa. Poraženec mini igre lahko premakne most, zapre pot ali prestavi zaklad.
+- **Mini igre:** okoli 20, dolge 30–60 sekund: vsi proti vsem, 2 proti 2, eden proti vsem. Kratke različice bi lahko
+  izhajale iz Reakcije, Zaporedja, Ustavi uro in Rušilca.
+- **Igralci:** 2–8, plošča na TV-ju, telefoni kot upravljalniki, proste like vodi računalnik. Deluje tudi za enega.
+- **Razdelitev:** 1–4 plošča, poteze in sobe; 5–7 okvir in prvih 6 mini iger; 8–13 še 14 mini iger; 14–15 boti;
+  16–18 tri plošče, trgovina in grafika.
+- **Tveganje:** usklajenost v živo in prenos hosta sredi mini igre.
+
+### N26. ⬜ Zadnja nadgradnja (evolucija video iger)
+**Začneš kot en sam bel kvadrat na črnem zaslonu. Vsaka skrinja doda izum: barvo, zvok, pomikanje zaslona, shranjevanje,
+tretjo dimenzijo.**
+- **Zvitek (da ni kopija Evolanda):** dobe lahko preklapljaš. Zid v 3D je v 2D samo črta, ki jo obideš. Pošast iz 8-bitne
+  dobe ne pozna globine, zato te za stebrom ne najde.
+- **Zgodba:** vsaka nadgradnja nekoga izbriše, ker ga »ni več v novi različici«. Na koncu izbereš, v kateri dobi svet ostane.
+- **Razdelitev:** 1–3 prve dobe; 4–6 8- in 16-bitna pustolovščina; 7–9 potezni RPG; 10–13 prehod v 3D;
+  14–16 preklapljanje in velike uganke; 17–18 konci in grafika.
+- **Tveganje:** v resnici je to več majhnih motorjev. Vsaka doba mora biti kratka in se ne sme zgledovati po eni sami
+  prepoznavni igri.
+
+### N27. ⬜ Bajeslovka (zbiranje bitij)
+**Potuješ po izmišljeni deželi in zbiraš bitja po navdihu slovenskega izročila: škrate, vedomce, povodne može in izmišljene vrste.**
+- **Zvitek namesto lova s kroglicami:** z bitjem skleneš dogovor. Vsako nekaj hoče (pesem, skrivnost, da ne prižigaš
+  ognja). Če obljubo prelomiš, odide ali se ti upre.
+- **Duh starih prenosnih RPG-jev:** dan in noč po pravi uri, letni časi, bitja samo ob določenih dneh, potomci z mešanimi
+  lastnostmi in druga dežela po koncu.
+- **Obseg:** začetek s 40 bitji in 3 kraji, cilj okoli 120 bitij in 8 mojstrov.
+- **Razdelitev:** 1–3 svet in gibanje; 4–7 boj, tipi in dogovori; 8–9 razvoj in potomci; 10–16 dežela, mojstri in zgodba;
+  17–18 druga dežela; 19–20 ravnovesje in grafika.
+- **Tveganje:** količina vsebine in enoten slog animiranih bitij. Pravno najobčutljivejša od treh: brez kroglic za
+  lovljenje in brez bitij, ki spominjajo na obstoječa. Arkana že uporablja izročilo, zato bi se sveta lahko povezala.
+
 ## Priporočila
 
 - **Za ta hub:** Zaprto po polnoči (N1) → Dvojina (N2, najbolj izvirna in med tehnično varnejšimi) → Velikan (N5,
   najboljši za družbo, a najbolj tvegan).
 - **Samo za enega:** Dolžnik (N12) → Obratni zmaj (N15) → Zadnji svetilničar (N10).
 - **Najbolj nore:** Tožba proti gravitaciji (N17); najbolj drzna je Rez (N18).
-- **Najprej prototip:** pri N2, N3, N8, N12, N15 in N17 naj prvi prompt naredi samo majhen prototip mehanike (kot
+- **Še pet norih:** Kralj je mrtev (N20, najbolj smešen), Obrazec za konec sveta (N24, najlažje izvedljiv), Žep (N21,
+  najbolj izvirna mehanika).
+- **Uporabnikove ideje:** Vražja gostilna (N25, igralna že po 5. ali 6. fazi, najbolje se ujema s hubom) → Zadnja
+  nadgradnja (N26) → Bajeslovka (N27).
+- **Najprej prototip:** pri N2, N3, N8, N12, N15, N17 in N20 naj prvi prompt naredi samo majhen prototip mehanike (kot
   `prototypes/hrckov-pohod`). Če ni zabavna v petih minutah, je ne reši niti 15 faz vsebine.
