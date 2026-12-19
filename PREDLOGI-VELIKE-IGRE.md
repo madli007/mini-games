@@ -252,8 +252,10 @@ besedila in nivoji morajo biti naši.
 - **Mini igre:** okoli 20, dolge 30–60 sekund: vsi proti vsem, 2 proti 2, eden proti vsem. Kratke različice bi lahko
   izhajale iz Reakcije, Zaporedja, Ustavi uro in Rušilca.
 - **Igralci:** 2–8, plošča na TV-ju, telefoni kot upravljalniki, proste like vodi računalnik. Deluje tudi za enega.
-- **Razdelitev:** 1–4 plošča, poteze in sobe; 5–7 okvir in prvih 6 mini iger; 8–13 še 14 mini iger; 14–15 boti;
-  16–18 tri plošče, trgovina in grafika.
+- **Razdelitev:** 1 plošča, kocka in gibanje; 2 okvir za mini igre in prva mini igra (glavni krog: kocka → polje → mini
+  igra → nagrada); 3–4 cela partija s polji in trgovino, sobe, telefoni in TV; 5–7 še 5 mini iger; 8–13 še 14 mini iger;
+  14–15 boti; 16–18 tri plošče, kozmetika in grafika.
+- **Preverjanje smeri:** po 2. fazi uporabnik presodi, ali je glavni krog zabaven. Primerna za družbo je predvidoma po 7. fazi.
 - **Tveganje:** usklajenost v živo in prenos hosta sredi mini igre.
 
 ### N26. ⬜ Zadnja nadgradnja (evolucija video iger)
@@ -287,7 +289,7 @@ tretjo dimenzijo.**
 - **Najbolj nore:** Tožba proti gravitaciji (N17); najbolj drzna je Rez (N18).
 - **Še pet norih:** Kralj je mrtev (N20, najbolj smešen), Obrazec za konec sveta (N24, najlažje izvedljiv), Žep (N21,
   najbolj izvirna mehanika).
-- **Uporabnikove ideje:** Vražja gostilna (N25, igralna že po 5. ali 6. fazi, najbolje se ujema s hubom) → Zadnja
+- **Uporabnikove ideje:** Vražja gostilna (N25, glavni krog igralen že po 2. fazi, najbolje se ujema s hubom) → Zadnja
   nadgradnja (N26) → Bajeslovka (N27).
 - **Najprej prototip:** pri N2, N3, N8, N12, N15, N17 in N20 naj prvi prompt naredi samo majhen prototip mehanike (kot
   `prototypes/hrckov-pohod`). Če ni zabavna v petih minutah, je ne reši niti 15 faz vsebine.

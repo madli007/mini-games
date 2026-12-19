@@ -183,8 +183,29 @@ prompts/<id>/
 2. Naslednji sklop napiši, ko je prejšnji izveden: najprej preberi dejansko kodo in dnevnik sprememb, po potrebi popravi načrt.
 3. Prompt faze je kratek: stanje, cilj, obseg, kaj **ne** spada vanjo, preverjanje. Skupnih pravil ne ponavlja, ampak se sklicuje
    na načrt. Na vrhu naj piše: »Najprej preberi `NACRT.md`.«
-4. Vsaka faza pusti igro igralno in teste zelene. Če je mehanika negotova, je 1. faza majhen prototip; nadaljuj šele, ko
-   uporabnik potrdi, da je zabavna.
+4. Vsaka faza pusti igro igralno in teste zelene.
+5. Glavni krog igre (kar igralec ponavlja ves čas) naj bo igralen čim prej, najkasneje po 2.–3. fazi, čeprav z začasno grafiko.
+   Vsebina, meniji, trgovina in lepa grafika pridejo za njim.
+
+**Prototip (da hitro vidimo smer):**
+- **Kdaj:** če je zabavnost odvisna od nove ali negotove mehanike, občutka (gibanje, let, fizika) ali zmogljivosti telefona.
+  Pri znani zvrsti brez novosti ga preskoči in v `NACRT.md` napiši zakaj.
+- **Kaj:** 1. faza, ena sama seja. V načrt zapiši **eno vprašanje**, na katero odgovori (npr. »ali je hoja s kraljem na vrvicah
+  smešna?«). Ena scena, 2–5 minut igre, začasna grafika; brez menija, napredka, lestvic, kovancev in multiplayerja, razen
+  če je vprašanje prav o njem.
+- **Kje:** `prototypes/<id>/` (vzorec `prototypes/hrckov-pohod`), brez vnosa v `games.json`. Deluje naj tudi na telefonu.
+- **Odločitev:** uporabnik ga preizkusi in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali **opusti**. Odločitev in razlog
+  zapiši v `NACRT.md`. Prvi sklop je v tem primeru samo prototip; naslednji prompti sledijo po odločitvi.
+- **Potem:** prava igra nastane na novo v `games/<id>/`. Iz prototipa prenesi le, kar je dobro (uglašene vrednosti, formule).
+
+**Dokler igra še ni za igranje:**
+- V `games.json` ima `"status": "soon"`: na nadzorni plošči je kartica »Kmalu« brez povezave, igra pa je dosegljiva samo prek
+  neposrednega naslova `games/<id>/`. Naslov ni skrit: po pushu ga lahko odpre vsak, ki ga pozna.
+- V tem času ne oddaja rezultatov, kovancev, XP in dosežkov (`hub.reportGame`, lestvice), da testne igre ne pokvarijo podatkov.
+  To se vklopi v fazi objave.
+- Po vsaki fazi uporabniku napiši povezavo in v 1–2 stavkih, kaj lahko zdaj preizkusi.
+- V `NACRT.md` določi **fazo objave** in pogoj zanjo (npr. »cela partija od začetka do konca, 6 mini iger, deluje na telefonu«).
+  V `"live"` jo prestavi šele, ko je pogoj izpolnjen in uporabnik potrdi.
 
 **Številčenje in stanje:**
 - Faze imajo svoje številke znotraj mape (sklic: `<id>/01`) in **ne porabijo** skupnih številk `NN`.
@@ -195,4 +216,32 @@ prompts/<id>/
   seznam »Kaj lahko poženem zdaj«. Pri točki v datoteki predlogov zapiši 📝 in povezavo na načrt, ko je ta napisan, 🟡 po
   prvi izvedeni fazi in ✅, ko so končane vse.
 
-**Zagon v novi seji:** »Preberi `prompts/<id>/NACRT.md` in izvedi `prompts/<id>/01-<ime>.md`.«
+### Navodila za agenta (kopiraj v novo sejo)
+
+Delovna mapa je `D:\Git\Brainstorm\mini-games`. Zamenjaj samo dele v `<…>`.
+
+**1. Pripravi serijo za igro** (načrt in prvi sklop promptov, brez kode):
+
+```text
+Pripravi serijo promptov za igro <N25 Vražja gostilna> iz PREDLOGI-VELIKE-IGRE.md.
+Drži se pravil v prompts/README.md, razdelek »Velike serije«, in pravil v CLAUDE.md.
+Najprej preglej obstoječo kodo, ki bi jo lahko ponovno uporabili. Če je kakšna odločitev res moja, me vprašaj, preden pišeš.
+Napiši prompts/<id>/NACRT.md in podrobne prompte samo za prvi sklop. Povej, ali je smiseln prototip in na katero vprašanje odgovori.
+Igre še ne programiraj. Posodobi kazalo in na koncu na kratko povzemi faze ter odločitve.
+Moje želje: <neobvezno, npr. »2–8 igralcev, bolj smešno kot tekmovalno«>
+```
+
+**2. Izvedi fazo:**
+
+```text
+Preberi prompts/<id>/NACRT.md in v celoti izvedi prompts/<id>/<01-ime>.md.
+Na koncu posodobi stanje in mi daj povezavo ter napiši, kaj lahko preizkusim.
+```
+
+**3. Napiši naslednji sklop** (ko je prejšnji izveden):
+
+```text
+Za serijo prompts/<id>/ napiši naslednji sklop promptov po pravilih »Velike serije«.
+Najprej preberi dejansko kodo in dnevnik sprememb v NACRT.md ter načrt popravi, če ne drži več. Ne programiraj.
+Moje opombe po igranju: <kaj je dobro, kaj ni>
+```
