@@ -143,6 +143,8 @@ Claude jih naroča, pregleda in vključi. Vzorec: Arkana (`games/arkana/art/`). 
 - Kazalo in stanje vseh promptov: `prompts/README.md`. **Nov prompt:** vzemi naslednjo prosto številko iz kazala, ga takoj
   vpiši (⬜) in na vrh prompta dodaj vrstico `> **Stanje:** …`. **Po izvedbi prompta:** stanje na vrhu prompta → ✅ s commitom,
   vrstica v kazalu in oznaka pri točki v `PREDLOGI-IGER.md`. Imen datotek promptov ne spreminjaj.
+- **Velika serija (približno 8 ali več faz):** svoja mapa `prompts/<id>/` z `NACRT.md` in kratkimi datotekami faz; podrobne prompte piši
+  sproti po sklopih 3–4 faz, ne vseh vnaprej. Pravila: `prompts/README.md`, »Velike serije«.
 - **Seznam »Kaj lahko poženem zdaj«** v `prompts/README.md` posodobi ob **vsaki** spremembi stanja (pogosto pozabljeno):
   izvedeni prompt (✅) iz seznama **odstrani**, dodaj vse prompte, ki so zdaj odklenjeni (vsi predpogoji ✅, v tabeli
   popravi tudi stolpec »Predpogoj«), in popravi opombe pri ostalih (npr. »idealno po …«). Nov prompt z izpolnjenimi

@@ -155,3 +155,44 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
    (prvi / vmesni / zadnji), igro brez preostalih promptov odstrani, igro z odklenjenim 1. promptom premakni iz
    »Nove igre« v »Nadaljuj začete igre«. Nov prompt obstoječe igre poveča M pri njej.
 3. Imen datotek promptov **ne spreminjaj** (nanje se sklicujejo `PROGRESS.md`, README-ji in drugi prompti).
+
+## Velike serije (približno 8 ali več faz)
+
+Velja za nove velike igre in razširitve, npr. predloge N1–N27 iz [`../PREDLOGI-VELIKE-IGRE.md`](../PREDLOGI-VELIKE-IGRE.md)
+in velike projekte iz `PREDLOGI-IGER.md`. Manjše igre (1–4 prompti) ostanejo pri obliki `NN-<ime>.md`. Obstoječih
+promptov ne premikaj v mape.
+
+**Oblika:** ena mapa na serijo, v njej načrt in kratke datoteke faz.
+
+```
+prompts/<id>/
+  NACRT.md            glavni dokument serije
+  01-<ime>.md         ena faza = en prompt = ena seja
+  02-<ime>.md
+```
+
+**`NACRT.md`** vsebuje vse, kar velja za več faz:
+- pravila igre, svet in slog, arhitekturo (moduli, podatki, shranjevanje) in sprejete odločitve;
+- tabelo vseh faz: številka, cilj v enem stavku, predpogoj, kaj mora delovati na koncu faze, stanje (⬜ ✅), commit;
+- glavna tveganja in v kateri fazi se preverijo;
+- dnevnik sprememb: kaj se je med izvedbo izkazalo drugače, kot je pisalo v načrtu.
+
+**Pisanje faz:**
+1. Najprej napiši načrt za celo serijo, podrobne prompte pa **samo za naslednji sklop (3–4 faze)**. Promptov za vse faze ne
+   piši vnaprej, ker bi ugibali o kodi, ki je še ni.
+2. Naslednji sklop napiši, ko je prejšnji izveden: najprej preberi dejansko kodo in dnevnik sprememb, po potrebi popravi načrt.
+3. Prompt faze je kratek: stanje, cilj, obseg, kaj **ne** spada vanjo, preverjanje. Skupnih pravil ne ponavlja, ampak se sklicuje
+   na načrt. Na vrhu naj piše: »Najprej preberi `NACRT.md`.«
+4. Vsaka faza pusti igro igralno in teste zelene. Če je mehanika negotova, je 1. faza majhen prototip; nadaljuj šele, ko
+   uporabnik potrdi, da je zabavna.
+
+**Številčenje in stanje:**
+- Faze imajo svoje številke znotraj mape (sklic: `<id>/01`) in **ne porabijo** skupnih številk `NN`.
+- V tabeli »Vsi prompti« ima serija **eno vrstico** (`—` namesto številke, povezava na `NACRT.md`, narejeno N/M), v
+  seznamu »Kaj lahko poženem zdaj« pa eno vrstico z naslednjo fazo. Če prompti naslednjega sklopa še niso napisani, je
+  naslednji korak »napiši sklop X–Y«.
+- **Po izvedbi faze** posodobi: stanje na vrhu prompta, tabelo in dnevnik v `NACRT.md`, vrstico serije v tem kazalu in
+  seznam »Kaj lahko poženem zdaj«. Pri točki v datoteki predlogov zapiši 📝 in povezavo na načrt, ko je ta napisan, 🟡 po
+  prvi izvedeni fazi in ✅, ko so končane vse.
+
+**Zagon v novi seji:** »Preberi `prompts/<id>/NACRT.md` in izvedi `prompts/<id>/01-<ime>.md`.«
