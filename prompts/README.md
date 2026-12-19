@@ -45,6 +45,12 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | Obramba prelaza | ⬜⬜ 0/2 | [88-prelaz](88-prelaz.md) | **prvi** (1/2, sledi 89) | klasičen tower defense s potjo v Alpah: 6 stolpov z vejami, kampanja 8 zemljevidov, dnevni zemljevid | veliko |
 | Cesta čez prelaz | ⬜⬜ 0/2 | [90-cesta](90-cesta.md) | **prvi** (1/2, sledi 91) | psevdo-3D arkadna dirka: 6 slovenskih prog, promet, Etapna pot z razcepi, ghost, dnevna proga | veliko |
 
+### Velike serije (svoja mapa z `NACRT.md`)
+
+| Serija | Narejeno | Naslednja faza | Kaj | Velikost |
+|---|---|---|---|---|
+| Nočna straža | 0/18 ([načrt](nocna-straza/NACRT.md)) | [nocna-straza/01-prototip](nocna-straza/01-prototip.md) | prototip ene bitke; nato odločitev nadaljuj / popravi / opusti | srednje |
+
 ## Vsi prompti
 
 | # | Prompt | Igra | Del | Stanje | Commit | Predpogoj |
@@ -140,6 +146,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 89 | [prelaz-dvoboj](89-prelaz-dvoboj.md) | Obramba prelaza: lockstep, co-op 2–4 (skupna srca, svoje zlato), versus 1v1/2v2 s pošiljanjem sovražnikov, boti, TV in gledalci, pokrajina Ledenik (zemljevidi 9–12, Ledeni zmaj), neskončni način, Pohod tedna, kozmetika v trgovini | 2/2 | ⬜ | | 88 |
 | 90 | [cesta](90-cesta.md) | Cesta čez prelaz: psevdo-3D cesta na Canvas 2D (segmenti, klanci, predori, razcepi), arkadna vožnja s fiksnim korakom (ovinki, drsenje, podlage, trki), determinističen promet, 6 prog v JSON, Etapna pot (3 stopnje, odštevanje, 3 cilji), proga na čas z medaljami, ghost (`cesta_ghosts`), dnevna proga iz generatorja, prosta vožnja, avtopilot, nagib/dotik, zapečenje Kenney GLB v atlas, AI ozadja z rezervo, napredek online | 1/2 | ⬜ | | 01 ✅ |
 | 91 | [cesta-kariera-dirka](91-cesta-kariera-dirka.md) | Cesta čez prelaz: kariera (3 avti, 5 nadgradenj, gorivo ⛽, 4 prvenstva, 8 AI tekmecev z osebnostjo, izzivi), dirka v živo do 10 (prosojni avti, serija, prenos hosta, TV pogled, hupa), barve, nalepke, hupe in tablice v trgovini | 2/2 | ⬜ | | 90 |
+| — | [nocna-straza](nocna-straza/NACRT.md) | Nočna straža: taktika s kartami in porivanjem za enega igralca; prototip, prvo poglavje, nato baza (velika serija, napisana faza 01) | 0/18 | ⬜ | | 01 ✅ |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
 **Naslednja prosta številka: 92.**
