@@ -2,13 +2,13 @@
    JAMAR — hrana: pobiranje (točke, kvota, niz), hrana iz premaganih živali (parabola, izgine po 6 s).
    ===================================================================== */
 import { SUB, moveX, moveY, overlap, at } from './engine/physics.js';
-import { WATER } from './engine/tiles.js';
+import { WATER, LAVA } from './engine/tiles.js';
 import { FOOD, FOOD_LIFE, COMBO, LIFE_FIRST, LIFE_EVERY } from './balance.js';
 
 export const FOOD_BOX = { hw: 7 * SUB, h: 13 * SUB };
 
 export function addScore(s, n) {
-  s.score += n;
+  s.score += s.round === 2 ? n + (n >> 1) : n;        // 2. krog: točke ×1,5
   while (s.score >= s.nextLife) {
     s.nextLife = s.nextLife === LIFE_FIRST ? LIFE_EVERY : s.nextLife + LIFE_EVERY;
     if (!s.inf) { s.lives++; s.events.push({ t: 'life' }); }
@@ -54,7 +54,7 @@ export function stepFood(s) {
       const v = f.vy, hit = moveY(s.grid, f, v, s.pl);
       if (hit === -1) f.vy = 0;
       else if (hit === 1) { if (v > 120 && !f.slow) { f.vy = -(v >> 1) + 20; f.vx >>= 1; } else f.on = 1; } else if (hit >= 2) { f.vy = 0; f.vx = s.pl[hit - 2].vx || 0; }
-      if (at(s.grid, f.x, f.y - 6 * SUB) & WATER) { f.t = 0; s.events.push({ t: 'plop', x: f.x, y: f.y }); }
+      if (at(s.grid, f.x, f.y - 6 * SUB) & (WATER | LAVA)) { f.t = 0; s.events.push({ t: 'plop', x: f.x, y: f.y }); }
     }
     if (!f.wait && f.t > 0 && overlap(p, f)) { f.t = 0; if (f.bonus) s.give.push(f.k); else collect(s, f.k, f.x, f.y); }
     if (f.t <= 0) gone = true;

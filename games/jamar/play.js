@@ -1,8 +1,8 @@
 /* =====================================================================
    JAMAR — zanka igre za en nivo: play(opts) → { promise, sim, pause, resume, quit, setSpeed, … }.
    Fiksen korak 60 Hz (akumulator), izris, zvok, snemanje vnosov, ghosti. Pot je zaporedje klicev (game.js).
-   opts: { canvas, hud, level (JSON), mode, carry, god, input: () => maska | replay: '<rle>' | masks: [maske], rep (začetek posnetka),
-           sound, reduced, speed, label, hints, ghosts: [posnetek], setup(s), debug: { hitboxes, grid, arcs }, onEvent(ev, s) }
+   opts: { canvas, hud, level (JSON), mode, carry, god, up (nadgradnje), round, look: { body, trail }, input: () => maska | replay: '<rle>' | masks: [maske], rep (začetek posnetka),
+           sound, reduced, speed, label, hints, ghosts: [{ rep, name, color, look }], setup(s), debug: { hitboxes, grid, arcs }, onEvent(ev, s) }
    promise → { sim, summary, rep, quit }
    ===================================================================== */
 import { simInit, simStep, simQuit, summary } from './sim.js';
@@ -18,12 +18,12 @@ const STEP = 1 / 60;
 export function play(o) {
   const ctx = o.canvas.getContext('2d'), hctx = o.hud.getContext('2d');
   ctx.imageSmoothingEnabled = hctx.imageSmoothingEnabled = false;
-  const L = prepLevel(o.level);
-  const s = o.rep ? initFor(o.rep, L) : simInit({ level: L, mode: o.mode, carry: o.carry, god: o.god });
+  const round = o.rep?.round || o.round || 1, L = prepLevel(o.level, round);
+  const s = o.rep ? initFor(o.rep, L) : simInit({ level: L, mode: o.mode, carry: o.carry, god: o.god, up: o.up || 0, round });
   o.setup?.(s);
-  const view = createView(L, { reduced: o.reduced }), rec = recorder(), dbg = o.debug || {};
+  const view = createView(L, { reduced: o.reduced, look: o.look }), rec = recorder(), dbg = o.debug || {};
   const src = o.replay ? player(o.replay) : o.masks ? player(o.masks) : null;
-  const ghosts = (o.ghosts || []).map(g => makeGhost(g, L)).filter(Boolean);
+  const ghosts = (o.ghosts || []).map(g => makeGhost(g.rep, L, g)).filter(Boolean);
   const carry = o.carry ? [o.carry.score, o.carry.lives, o.carry.nextLife] : undefined;
   let paused = false, ended = false, quitFlag = false, acc = 0, last = 0, raf = 0, overT = 0, synced = false, resolve;
   const promise = new Promise(r => { resolve = r; });
@@ -32,14 +32,14 @@ export function play(o) {
   const music = () => {
     if (!on() || s.over) return;
     if (s.phase === 'tally') return;
-    if (s.boss && s.boss.st !== 'bezi') A.ensureSong('sef'); else A.ensureSong(L.music, { tempo: s.time < 30 * FPS && !L.bonus ? 1.3 : 1 });
+    if ((s.boss && s.boss.st !== 'bezi') || s.lov > 0) A.ensureSong('sef'); else A.ensureSong(L.music, { tempo: s.time < 30 * FPS && !L.bonus ? 1.3 : 1 });
   };
   const finish = () => {
     if (ended) return;
     ended = true;
     cancelAnimationFrame(raf);
     document.removeEventListener('visibilitychange', onVis);
-    resolve({ sim: s, summary: summary(s), quit: quitFlag, rep: { v: VERSION, id: L.id, h: L.hash, mode: s.mode, ...(carry ? { carry } : {}), inputs: rec.rle(), frames: s.frames, score: s.score } });
+    resolve({ sim: s, summary: summary(s), quit: quitFlag, rep: { v: VERSION, id: L.id, h: L.hash, mode: s.mode, ...(carry ? { carry } : {}), ...(s.up ? { up: s.up } : {}), ...(s.round === 2 ? { round: 2 } : {}), inputs: rec.rle(), frames: s.frames, score: s.score } });
   };
   const step = () => {
     if (s.over) { view.f++; if (++overT > (s.won ? 6 : PHASE.over)) finish(); return; }
@@ -54,7 +54,7 @@ export function play(o) {
       if (on()) {
         A.onEvent(ev);
         if (ev.t === 'go' || ev.t === 'respawn') music();
-        else if (ev.t === 'hurry') { A.stopSong(); music(); } else if (ev.t === 'boss') A.playSong('sef'); else if (ev.t === 'bossDown') A.playSong(L.music); else if (ev.t === 'die') A.stopSong(); else if (ev.t === 'tally') A.playSong('stetje'); else if (ev.t === 'over') A.playSong('konec');
+        else if (ev.t === 'hurry') { A.stopSong(); music(); } else if (ev.t === 'boss') A.playSong('sef'); else if (ev.t === 'chase') music(); else if (ev.t === 'chaseEnd' && !s.boss) A.playSong(L.music); else if (ev.t === 'bossDown') A.playSong(L.music); else if (ev.t === 'die') A.stopSong(); else if (ev.t === 'tally') A.playSong('stetje'); else if (ev.t === 'over') A.playSong('konec');
       }
       o.onEvent?.(ev, s);
     }
@@ -88,6 +88,8 @@ export function play(o) {
     music,
     quit() { quitFlag = true; simQuit(s); finish(); },
     setSpeed(v) { o.speed = v; },
+    /** Posnetek: preskoči n korakov brez zvoka. */
+    skip(n) { const snd = o.sound; o.sound = false; for (let i = 0; i < n && !ended && !s.over; i++) step(); o.sound = snd; if (!ended) { render(); if (!paused) music(); } },
     /** Debug in preizkus: n korakov brez čakanja na sličico. */
     advance(n = 1) { for (let i = 0; i < n && !ended; i++) step(); if (!ended) render(); },
   };

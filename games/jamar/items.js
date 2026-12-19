@@ -4,7 +4,8 @@
    ===================================================================== */
 import { SUB, T, overlap, wave } from './engine/physics.js';
 import { setTiles } from './engine/tiles.js';
-import { B, ITEMS, LETTERS, LETTERS_PTS, FPS, FALLPLAT, DROP_WARN, BEES, STONE } from './balance.js';
+import { ITEMS, LETTERS, LETTERS_PTS, FPS, FALLPLAT, CRUMBLE, SINK, DROP_WARN, BEES, STONE } from './balance.js';
+import { stepNature } from './nature.js';
 import { addScore, collect, spawnFood } from './food.js';
 
 /** Učinek bonusa. */
@@ -14,7 +15,7 @@ export function give(s, k) {
   if (k === 'sekira') p.axe = it.frames;
   else if (k === 'vreca') p.stones = Math.min(9, p.stones + it.n);
   else if (k === 'oklep') p.shell = true;
-  else if (k === 'srcek') p.hp = Math.min(B.hearts, p.hp + 1);
+  else if (k === 'srcek') p.hp = Math.min(p.maxHp, p.hp + 1);
   else if (k === 'ura') s.time += it.secs * FPS;
   else if (k === 'zob') s.tooth = true;
   s.events.push({ t: 'item', k, x: p.x, y: p.y, pts: it.pts });
@@ -60,21 +61,29 @@ export function stepPlats(s) {
         a.vy = Math.min(300, a.vy + 14); a.y += a.vy;
         if (a.y > a.y0 + 14 * T) { a.st = 3; a.c = FALLPLAT.gone; a.on = false; a.y = a.py = a.y0; }
       } else if (a.st === 3 && --a.c <= 0) { a.st = 0; a.on = true; }
-    } else if (a.m === 'skrita' && !a.seen && ride) { a.seen = true; s.events.push({ t: 'reveal', x: a.x + a.w / 2, y: a.y }); }
+    } else if (a.m === 'krhka') {
+      if (a.st === 0 && ride) { a.st = 1; a.c = CRUMBLE.shake; s.events.push({ t: 'shake', x: a.x, y: a.y }); } else if (a.st === 1) { if (--a.c <= 0) { a.st = 3; a.c = CRUMBLE.gone; a.on = false; s.events.push({ t: 'crumble', x: a.x + a.w / 2, y: a.y }); } } else if (a.st === 3 && --a.c <= 0) { a.st = 0; a.on = true; }
+    } else if (a.m === 'tone') {
+      a.c = ride ? Math.min(SINK.max, a.c + SINK.down) : Math.max(0, a.c - SINK.up);
+      a.y = a.y0 + a.c;
+    } else if (a.m === 'sveca') { if (a.on && --a.c <= 0) a.on = false; } else if (a.m === 'skrita' && !a.seen && ride) { a.seen = true; s.events.push({ t: 'reveal', x: a.x + a.w / 2, y: a.y }); }
     a.vx = a.x - ox;
     if (ride && a.on) { p.y = a.y; p.carry = a.vx; }
   }
 }
 
 /** Predmeti: razbijne skale, panj, kapniki, kristali, ribe. club = hitbox kija ali null. */
-export function stepObjects(s, club) {
+export function stepObjects(s, club, hurt) {
   const p = s.p;
   let dead = false;
   for (const o of s.ob) {
     if (Math.abs((o.x0 ?? o.x) - p.x) > 260 * SUB) continue;
     if (o.flash) o.flash--;
     const hit = club && o.aid !== p.aid && overlap(club, o);
-    if (o.k === 'skala') {
+    if (stepNature(s, o, club, hurt)) continue;
+    if (o.k === 'visi') {                              // viseča skala v finalu: kij jo zbije (boss pozeruh)
+      if (o.st === 0 && hit) { o.aid = p.aid; o.st = 1; o.vy = 0; if (p.atk === 2) s.pogoNow = true; s.events.push({ t: 'crack', x: o.x, y: o.y }); }
+    } else if (o.k === 'skala') {
       if (!hit) continue;
       o.aid = p.aid; o.hp -= p.axe ? 2 : 1; o.flash = 8;
       if (p.atk === 2) s.pogoNow = true;

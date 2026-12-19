@@ -28,10 +28,16 @@ export function renderLevels(el, levels, rec, reach, hasGhost) {
   }).join('');
 }
 
+/** Primerjava časov z ghosti ob cilju. */
+export function ghostTable(ghosts, frames) {
+  if (!ghosts.length) return '';
+  const rows = [...ghosts.map(g => ({ n: g.who === 'me' ? 'Moj prejšnji tek' : g.name, f: g.rep.frames, c: g.color })), { n: 'Ta tek', f: frames, me: true }].sort((a, b) => a.f - b.f);
+  return `<table class="mg-table jm-res"><tbody>${rows.map((r, i) => `<tr class="${r.me ? 'mg-me' : ''}"><td class="mg-rank">${i + 1}.</td><td>${r.me ? '🏏' : '👻'} <span${r.c ? ` style="color:${r.c}"` : ''}>${esc(r.n)}</span></td><td class="mg-num">${fmtTime(framesToMs(r.f))}</td></tr>`).join('')}</tbody></table>`;
+}
 /** Tabela odigranih nivojev enega teka. */
 export function resultsHtml(list, extra = '') {
   return `${extra}<table class="mg-table jm-res"><thead><tr><th>Nivo</th><th class="mg-num">Hrana</th><th class="mg-num">Čas</th><th class="mg-num">Skriv.</th><th class="mg-num">Črke</th><th></th></tr></thead><tbody>${list.map(r => `<tr>
-    <td>${esc(r.name)}</td><td class="mg-num">${r.bonus ? r.food : `${r.food}/${r.quota}`}</td><td class="mg-num">${r.bonus ? '–' : fmtTime(framesToMs(r.frames))}</td>
+    <td>${r.round === 2 ? '<b>2.</b> ' : ''}${esc(r.name)}</td><td class="mg-num">${r.bonus ? r.food : `${r.food}/${r.quota}`}</td><td class="mg-num">${r.bonus ? '–' : fmtTime(framesToMs(r.frames))}</td>
     <td class="mg-num">${r.bonus ? '–' : `${r.secretsN}/${r.secretsAll}`}</td><td class="mg-num">${r.bonus ? '–' : `${r.lettersN}/5`}</td>
     <td>${r.won ? (MEDAL_ICON[r.medal] || '✓') + (r.full ? '💯' : '') : '✗'}</td></tr>`).join('')}</tbody></table>`;
 }
@@ -48,8 +54,10 @@ export function renderDebug(el, levels, onPlay) {
       <label class="mg-small">x <input class="mg-input" id="dbX" type="number" min="0" style="width:80px" placeholder="start"></label>
       <label class="mg-small">y <input class="mg-input" id="dbY" type="number" min="0" style="width:80px"></label>
       <select class="mg-select" id="dbSpeed" style="width:auto"><option value="0.5">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option></select>
-      ${chk('dbGod', 'Nesmrtnost', 1)}${chk('dbBox', 'Hitboxi', 1)}${chk('dbGrid', 'Mreža')}${chk('dbArc', 'Loki skoka')}${chk('dbQuota', 'Polna kvota')}
-      <button class="mg-btn mg-btn--cyan" id="dbPlay">Igraj</button><button class="mg-btn" id="dbBoss">Na šefa</button><button class="mg-btn" id="dbDemo">Skriptna rešitev</button>
+      ${chk('dbGod', 'Nesmrtnost', 1)}${chk('dbBox', 'Hitboxi', 1)}${chk('dbGrid', 'Mreža')}${chk('dbArc', 'Loki skoka')}${chk('dbQuota', 'Polna kvota')}${chk('dbR2', '2. krog')}${chk('dbUp', 'Vse nadgradnje')}
+      <label class="mg-small">dan <input class="mg-input" id="dbDay" type="date" style="width:150px"></label>
+      <button class="mg-btn mg-btn--cyan" id="dbPlay">Igraj</button><button class="mg-btn" id="dbBoss">Na šefa</button><button class="mg-btn" id="dbDemo">Skriptna rešitev</button><button class="mg-btn mg-btn--ghost" id="dbTrade">Menjalec (+500 🍖)</button>
+      <select class="mg-select" id="dbStory" style="width:auto" aria-label="Prizor zgodbe"><option value="">Zgodba …</option>${['uvod', 'jama', 'led', 'vulkan', 'brlog', 'konec+spica', 'drugi', 'zmaga2'].map(k => `<option>${k}</option>`).join('')}</select>
     </div>
     <div class="jm-dbg">${SLIDERS.map(([k, t, a, b, st]) => `<label>${t}<input type="range" min="${a}" max="${b}" step="${st}" data-k="${k}"><output id="dbo-${k}"></output></label>`).join('')}</div>
     <div class="mg-row"><button class="mg-btn mg-btn--small" id="dbCopy">Kopiraj kot JSON</button><button class="mg-btn mg-btn--ghost mg-btn--small" id="dbReset">Privzete vrednosti</button></div>
@@ -66,9 +74,11 @@ export function renderDebug(el, levels, onPlay) {
   const go = o => {
     Object.assign(B, sel);
     const num = id => ($(id).value === '' ? null : +$(id).value);
-    onPlay({ id: $('#dbLv').value, x: num('#dbX'), y: num('#dbY'), speed: +$('#dbSpeed').value, god: $('#dbGod').checked, quota: $('#dbQuota').checked, debug: { hitboxes: $('#dbBox').checked, grid: $('#dbGrid').checked, arcs: $('#dbArc').checked }, ...o });
+    onPlay({ id: $('#dbLv').value, x: num('#dbX'), y: num('#dbY'), speed: +$('#dbSpeed').value, god: $('#dbGod').checked, quota: $('#dbQuota').checked, round: $('#dbR2').checked ? 2 : 1, up: $('#dbUp').checked, day: $('#dbDay').value, debug: { hitboxes: $('#dbBox').checked, grid: $('#dbGrid').checked, arcs: $('#dbArc').checked }, ...o });
   };
   $('#dbPlay').onclick = () => go({});
   $('#dbBoss').onclick = () => go({ boss: true });
   $('#dbDemo').onclick = () => go({ demo: true });
+  $('#dbTrade').onclick = () => go({ trader: true });
+  $('#dbStory').onchange = e => { const k = e.target.value; e.target.value = ''; if (k) go({ story: k }); };
 }

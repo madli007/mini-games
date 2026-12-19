@@ -65,6 +65,7 @@ import { svetisceTests } from './svetisce.js';
 import { patruljaTests } from './patrulja.js';
 import { koloTests } from './kolo.js';
 import { jamarTests } from './jamar.js';
+import { jamar2Tests } from './jamar2.js';
 import { arkanaTests } from './arkana.js';
 
 const tests = [];
@@ -1695,6 +1696,8 @@ koloTests(test, { eq, ok });
 
 // Jamar (prompts/85)
 jamarTests(test, { eq, ok });
+// Jamar, 2. del (prompts/86)
+jamar2Tests(test, { eq, ok });
 /* ------------------------------------------------------- Kazino (tests/kazino.js) */
 kazinoTests(test, { eq, ok });
 /* ------------------------------------------------------- Minigolf 3D (tests/minigolf3d.js) */

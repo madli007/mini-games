@@ -182,11 +182,11 @@ export const CATALOG = [
    ===================================================================== */
 
 /** Sloti po igrah (vrstni red = podzavihki v trgovini). */
-export const GAME_SLOTS = { skoki: ['suit', 'helmet', 'skis', 'flag'], herodle: ['theme', 'reveal'], patrulja: ['plane', 'trail', 'loop'], kolo: ['wheel', 'outfit', 'trail'], motorist: ['bike', 'helmet', 'suit', 'trail'] };
-export const GAME_NAMES = { skoki: 'Smučarski skoki', herodle: 'Herodle', patrulja: 'Letalska patrulja', kolo: 'Kamnito kolo', motorist: 'Motorist' };
-export const GAME_ICONS = { skoki: '🎿', herodle: '🦸', patrulja: '✈️', kolo: '🪨', motorist: '🏍️' };
-export const GAME_SLOT_LABEL = { suit: 'Dresi', helmet: 'Čelade', skis: 'Smuči', flag: 'Zastavice', theme: 'Teme', reveal: 'Razkritja', plane: 'Letala', trail: 'Sledi', loop: 'Salti', wheel: 'Kolesa', outfit: 'Krzna', bike: 'Motorji' };
-export const GAME_SLOT_ONE = { suit: 'dres', helmet: 'čelada', skis: 'smuči', flag: 'zastavica', theme: 'tema', reveal: 'razkritje', plane: 'letalo', trail: 'sled', loop: 'salto', wheel: 'kolo', outfit: 'krzno', bike: 'motor' };
+export const GAME_SLOTS = { skoki: ['suit', 'helmet', 'skis', 'flag'], herodle: ['theme', 'reveal'], patrulja: ['plane', 'trail', 'loop'], kolo: ['wheel', 'outfit', 'trail'], motorist: ['bike', 'helmet', 'suit', 'trail'], jamar: ['outfit', 'club', 'trail'] };
+export const GAME_NAMES = { skoki: 'Smučarski skoki', herodle: 'Herodle', patrulja: 'Letalska patrulja', kolo: 'Kamnito kolo', motorist: 'Motorist', jamar: 'Jamar' };
+export const GAME_ICONS = { skoki: '🎿', herodle: '🦸', patrulja: '✈️', kolo: '🪨', motorist: '🏍️', jamar: '🍖' };
+export const GAME_SLOT_LABEL = { suit: 'Dresi', helmet: 'Čelade', skis: 'Smuči', flag: 'Zastavice', theme: 'Teme', reveal: 'Razkritja', plane: 'Letala', trail: 'Sledi', loop: 'Salti', wheel: 'Kolesa', outfit: 'Krzna', bike: 'Motorji', club: 'Kiji' };
+export const GAME_SLOT_ONE = { suit: 'dres', helmet: 'čelada', skis: 'smuči', flag: 'zastavica', theme: 'tema', reveal: 'razkritje', plane: 'letalo', trail: 'sled', loop: 'salto', wheel: 'kolo', outfit: 'krzno', bike: 'motor', club: 'kij' };
 
 const sk = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `skoki-${slot}-${key}`, kind: 'game', game: 'skoki', slot, name, desc, rarity, price, unlock, value });
 const ACH = a => ({ achievement: 'skoki:' + a });
@@ -197,6 +197,8 @@ const kl = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `kolo
 const KL_ACH = a => ({ achievement: 'kolo:' + a });
 const mo = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `motorist-${slot}-${key}`, kind: 'game', game: 'motorist', slot, name, desc, rarity, price, unlock, value });
 const MO_ACH = a => ({ achievement: 'motorist:' + a });
+const ja = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `jamar-${slot}-${key}`, kind: 'game', game: 'jamar', slot, name, desc, rarity, price, unlock, value });
+const JA_ACH = a => ({ achievement: 'jamar:' + a });
 /** Motorist: motor { frame, tank, accent, metal?, glow? }, čelada { helmet, visor, metal? }, dres { suit, suit2 }, sled { trail } (barve CSS). */
 const moSw = (...hex) => `linear-gradient(135deg,${hex.map((h, i) => `${h} ${Math.round(i * 100 / hex.length)}% ${Math.round((i + 1) * 100 / hex.length)}%`).join(',')})`;
 /** Kamnito kolo: barve kolesa { rim, hub, spot } in krzna { fur, dot, cap } so imena barv iz shared/retro/palette.js. */
@@ -293,6 +295,24 @@ export const GAME_ITEMS = [
   kl('trail', 'iskre', 'Iskre', 'Kamen na kamnu kreše iskre.', C, 120, null, { trail: 'iskre', icon: '✨', swatch: 'radial-gradient(circle,#d6d47c 0 18%,transparent 20%) 0 0/9px 9px,radial-gradient(circle,#946a2c 0 18%,transparent 20%) 4px 4px/9px 9px,#000' }),
   kl('trail', 'snezinke', 'Snežinke', 'Za tabo naletava sneg.', R, 240, null, { trail: 'snezinke', icon: '🌨️', swatch: 'radial-gradient(circle,#f2f0e4 0 18%,transparent 20%) 0 0/10px 10px,#7c78d8' }),
   kl('trail', 'listje', 'Listje', 'Zeleni listi iz pragozda.', R, 240, null, { trail: 'listje', icon: '🍃', swatch: 'radial-gradient(circle,#a6e28c 0 22%,transparent 24%) 0 0/11px 11px,radial-gradient(circle,#56a447 0 18%,transparent 20%) 5px 5px/11px 11px,#5b4714' }),
+  // Jamar — krzno { fur }, kij { club }, sled { trail }: ključi iz games/jamar/sprites.js in looks.js (samo videz; doseg in moč enaka)
+  ja('outfit', 'rjavo', 'Rjavo krzno', 'Privzeto krzno jamskega lovca.', C, 0, FREE, { fur: 'rjavo', icon: '🦴', swatch: ptSw('#e08030', '#8a4a20') }),
+  ja('outfit', 'leopardje', 'Leopardje krzno', 'Rumeno krzno s temnimi lisami.', C, 120, null, { fur: 'leopardje', icon: '🐆', swatch: ptSw('#f0c040', '#5c3c20', '#f0c040') }),
+  ja('outfit', 'snezno', 'Snežno belo krzno', 'Toplo belo krzno iz Ledene dobe.', C, 150, null, { fur: 'snezno', icon: '❄️', swatch: ptSw('#f4f4ec', '#a8c8e0') }),
+  ja('outfit', 'mamutovo', 'Mamutovo krzno', 'Dolga temno rjava dlaka prednika.', R, 280, null, { fur: 'mamutovo', icon: '🦣', swatch: ptSw('#5c3c20', '#8a5a30', '#3a2414') }),
+  ja('outfit', 'ognjeno', 'Ognjeno krzno', 'Dosežek: premagaj Ognjeroga.', E, 0, JA_ACH('ognjerog'), { fur: 'ognjeno', icon: '🔥', swatch: ptSw('#d83828', '#f08028', '#f8d048') }),
+  ja('outfit', 'zlato', 'Zlato krzno', 'Dosežek: končaj Drugi lov.', E, 0, JA_ACH('drugi-lov'), { fur: 'zlato', icon: '🏆', swatch: ptSw('#f8d048', '#c08820', '#fff4c0') }),
+  // kij: { club, icon, swatch }
+  ja('club', 'grcasti', 'Grčasti kij', 'Privzeti kij iz stare korenine.', C, 0, FREE, { club: 'grcasti', icon: '🏏', swatch: ptSw('#8a5a30', '#5c3c20') }),
+  ja('club', 'kost', 'Velika kost', 'Ostanek včerajšnje večerje.', C, 100, null, { club: 'kost', icon: '🦴', swatch: ptSw('#f4f0dc', '#c8c0a0') }),
+  ja('club', 'bat', 'Kamniti bat', 'Kamen, privezan na palico. Videti je težji, kot je.', R, 260, null, { club: 'bat', icon: '🔨', swatch: ptSw('#8c8c94', '#5c5c64', '#8a5a30') }),
+  ja('club', 'ledeni', 'Ledeni kij', 'Dosežek: premagaj Sablozoba.', E, 0, JA_ACH('sablozob'), { club: 'ledeni', icon: '🧊', swatch: ptSw('#a8e0f8', '#58a8e0', '#f4fcff') }),
+  ja('club', 'obsidian', 'Obsidianski kij', 'Črno vulkansko steklo z žarečim robom.', E, 600, null, { club: 'obsidian', icon: '🌋', swatch: ptSw('#1c1828', '#4c3c68', '#f08028') }),
+  // sled pri skoku: { trail, icon, swatch }
+  ja('trail', 'brez', 'Brez sledi', 'Za Jamarjem ostane samo prah.', C, 0, FREE, { trail: '', icon: '💨', swatch: 'radial-gradient(circle,#c8b088 0 30%,transparent 32%) 0 0/14px 14px,#5c3c20' }),
+  ja('trail', 'listi', 'Listi', 'Ob skoku zaplešejo listi.', C, 120, null, { trail: 'listi', icon: '🍃', swatch: 'radial-gradient(circle,#88c850 0 22%,transparent 24%) 0 0/11px 11px,#2c5c34' }),
+  ja('trail', 'snezinke', 'Snežinke', 'Ob skoku naletava sneg.', R, 240, null, { trail: 'snezinke', icon: '🌨️', swatch: 'radial-gradient(circle,#f4f4ec 0 18%,transparent 20%) 0 0/10px 10px,#4878b8' }),
+  ja('trail', 'iskre', 'Iskre', 'Ob skoku se utrnejo iskre.', R, 240, null, { trail: 'iskre', icon: '✨', swatch: 'radial-gradient(circle,#f8d048 0 18%,transparent 20%) 0 0/9px 9px,#401818' }),
   // Motorist — motor: { frame, tank, accent, metal?, glow?, icon, swatch } (samo videz; fizika enaka za vse)
   mo('bike', 'tovarniski', 'Tovarniški', 'Privzeti motor: bel okvir, roza rezervoar.', C, 0, FREE, { frame: '#e8e8f0', tank: '#ff3d6e', accent: '#ffd23f', icon: '🏍️', swatch: moSw('#e8e8f0', '#ff3d6e', '#ffd23f') }),
   mo('bike', 'crni', 'Polnočni', 'Črn okvir, temno siv rezervoar in oranžni poudarki.', C, 120, null, { frame: '#2a2b33', tank: '#3b3d48', accent: '#ff8a1f', icon: '🌑', swatch: moSw('#2a2b33', '#3b3d48', '#ff8a1f') }),

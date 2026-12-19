@@ -28,7 +28,7 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   skok, dolg toliko, kolikor hitro pelješ, sklon; trije svetovi z 18 odseki — Kamniška dolina, Ledena doba z ledom in plazom,
   Pradavna močvirja z lianami in gejzirji —, šefi Grabež, Mrazoklun in Grabež v gnezdu, konec z odjavno špico in 2. krog, moderna vožnja,
   dnevna proga iz vseh svetov, ghosti prijateljev in z lestvice, dirka v živo do 10 s TV načinom, kozmetika kolesa, SID zvok), **Jamar** (platformer s kijem v slogu 16-bitnih klasik: hrana in kvota za izhod,
-  skrivne sobe, črke J-A-M-A-R, 6 nivojev v gozdu in jamah, šefa Rilec in Godrnjač, bonus soba, medalje, lastni ghost, vadba, FM zvok), **Alu obramba**
+  skrivne sobe, črke J-A-M-A-R, 13 nivojev od gozda do vulkana s plavanjem in letom na pterozavru, 5 šefov, 2. krog, vaški menjalec, dnevni nivo, medalje, ghosti prijateljev, kozmetika, vadba, FM zvok), **Alu obramba**
   (obramba po vrstah v tovarni aluminija: 33 strojev, 22 rjavcev, kampanja petih svetov s 50 nivoji — tudi na vodi, v dimu in na
   strehi —, šef Rjasti kolos in konec, Nadurno delo, Preživetje, osem mini-iger, uganke Razbij zaboje in Obrnjena izmena, dnevni izziv z
   modifikatorjem, prosta igra s semenom, nadgradnje, obrnjena mreža za telefon; co-op in dvoboj ter urejevalnik prideta v promptih 83–84), **Minigolf 3D**
@@ -91,12 +91,13 @@ Shema huba (`supabase/schema.sql`) je na projektu **že pognana**; pinball tabel
    Menjava in predmeti za žetone (prompt 48): **pognano 3. 12. 2026** (migracija `kazino_exchange_shop_currency`).
 7. **Motorist (ghosti, proge skupnosti)**: `supabase/games/motorist.sql`. **Pognano 3. 12. 2026** (migraciji `motorist`, `motorist_skupnost`). Po spremembi prog
    (`node tools/motorist-tracks.mjs`) ga poženi znova.
-8. **Čiščenje starih sob**: `pg_cron` je vklopljen in vsako uro pobriše sobe, starejše od 24 h
+8. **Jamar (ghosti)**: `supabase/games/jamar.sql` (`jamar_levels`, `jamar_ghosts`, RPC `jamar_save_ghost`). **Pognano 19. 12. 2026** (migraciji `jamar_ghosts`, `jamar_shop_items`).
+9. **Čiščenje starih sob**: `pg_cron` je vklopljen in vsako uro pobriše sobe, starejše od 24 h
    (opravilo `mg_cleanup_rooms`). Ročno: `select private.cleanup_old_rooms();`. Stare sobe se brišejo
    tudi sproti ob ustvarjanju nove.
 
 ### Preklop na drug Supabase projekt
-1. V novem projektu poženi `supabase/schema.sql`, `supabase/games/krogla.sql`, `supabase/games/motorist.sql` (in po želji `games/pinball/supabase/scores.sql`).
+1. V novem projektu poženi `supabase/schema.sql`, `supabase/games/krogla.sql`, `supabase/games/motorist.sql`, `supabase/games/jamar.sql` (in po želji `games/pinball/supabase/scores.sql`).
 2. Ponovi korake 1, 3 in 4 zgoraj.
 3. V `shared/config.js` vpiši `SUPABASE_URL` in `SUPABASE_ANON_KEY` (*Project Settings → API Keys →
    publishable*). **Nikoli ne vpiši `service_role` ključa.**
@@ -165,7 +166,7 @@ games/alu-obramba/                        Alu obramba (sim, balance, level, mode
 games/minigolf3d/                         Minigolf 3D: HTML ovojnica (game.js, logic.js, bridge.js) + engine/ (commitan Godotov izvoz)
 godot/minigolf3d/                         Godot projekt Minigolfa 3D (scripts/, holes/, tests/, tools/ · README.md)
 games/kolo/                               Kamnito kolo (sim, patterns, track, sections/, daily, bosses/, bot, replay, ghost · README.md)
-games/jamar/                              Jamar (engine/ splošen motor ploščic, sim, player, enemies, bosses/, nav + bot, replay, ghost · levels/*.json, solutions/ · README.md)
+games/jamar/                              Jamar (engine/ splošen motor ploščic, sim, player, enemies, bosses/, nav + bot, replay, ghost, daily · levels/*.json, chunks/ kosi dnevnega nivoja, solutions/ · README.md)
 games/arkana/                             Arkana (engine/ motor + besednjak učinkov + hidden.js, cards/, decks/, bot/, online/, sealed/, market/, art/, ui/, cloud, sound · README.md)
 tests/arkana-sim.js                       simulacija ravnotežja deckov Arkane (node tests/arkana-sim.js --n 200; --campaign težavnost kampanje)
 tests/arkana-econ-sim.js                  gospodarstvo zbirke Arkane (node tests/arkana-econ-sim.js; --sealed paketni turnir; --market tržnica)

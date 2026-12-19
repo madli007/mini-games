@@ -14,15 +14,21 @@ import { put, spr, frames } from './sprites.js';
 import { createChunks, drawBackdrop, tileCanvas } from './tilesets.js';
 import { drawBoss as drawRilec } from './bosses/rilec.draw.js';
 import { drawBoss as drawGodrnjac } from './bosses/godrnjac.draw.js';
+import { drawBoss as drawSablozob } from './bosses/sablozob.draw.js';
+import { drawBoss as drawOgnjerog } from './bosses/ognjerog.draw.js';
+import { drawBoss as drawPozeruh } from './bosses/pozeruh.draw.js';
 import { BOSS_NAMES } from './bosses/index.js';
 import { overlay, box } from './overlay.js';
+import { ambient, drawFluid, drawMount, drawNatureObj, drawNaturePlat, drawNatureTop, drawRisingLava } from './nature.draw.js';
+import { TRAILS } from './looks.js';
 
-const BOSS_DRAW = { rilec: drawRilec, godrnjac: drawGodrnjac };
+const BOSS_DRAW = { rilec: drawRilec, godrnjac: drawGodrnjac, sablozob: drawSablozob, ognjerog: drawOgnjerog, pozeruh: drawPozeruh };
 const FALSE_CODE = LEGEND.findIndex(l => l.ch === 'f'), WATER_CODE = LEGEND.findIndex(l => l.ch === '~');
 const px = v => v / SUB;
 
-export function createView(L, { reduced = false } = {}) {
-  return { L, cam: createCamera(W, H), chunks: createChunks(L), parts: [], pops: [], msgs: [], shake: 0, reduced, f: 0, flash: 0, falseA: 1, lock: null, wasDying: false };
+/** look: { body: pripona sprita (sprites.js → lookOf), trail } */
+export function createView(L, { reduced = false, look = {} } = {}) {
+  return { L, look, ptero: null, chaseAt: null, chaseW: 0, cam: createCamera(W, H), chunks: createChunks(L), parts: [], pops: [], msgs: [], shake: 0, reduced, f: 0, flash: 0, falseA: 1, lock: null, wasDying: false };
 }
 export function stepView(v, s) {
   const p = s.p, c = v.cam;
@@ -32,8 +38,12 @@ export function stepView(v, s) {
   if (s.phase !== 'dying') {
     const A = s.L.boss?.A;
     v.lock = s.boss && A ? v.lock || { x0: (A.x0 - 1) * 16, x1: (A.x1 + 1) * 16 } : null;
-    stepCamera(c, { x: px(p.x), y: px(p.y), dir: p.dir, moving: Math.abs(p.vx) > 20, grounded: p.st === 'tla', climbing: p.st === 'pleza', vy: px(p.vy) }, { w: s.L.w * 16, h: s.L.h * 16 }, v.lock);
+    const free = p.st === 'pleza' || p.st === 'plava' || !!p.ride;
+    stepCamera(c, { x: px(p.x) + (p.ride ? 40 : 0), y: px(p.y), dir: p.dir, moving: Math.abs(p.vx) > 20, grounded: p.st === 'tla', climbing: free, vy: px(p.vy) }, { w: s.L.w * 16, h: s.L.h * 16 }, v.lock);
+    if (s.lava && s.phase === 'play') c.y = Math.max(0, Math.min(c.y, Math.round(px(s.lava)) - H + 26));           // lava potiska pogled navzgor
   }
+  const tr = TRAILS[v.look.trail];
+  if (tr && !v.reduced && (p.st === 'zrak' || p.ride) && v.f % 3 === 0 && v.parts.length < 150) v.parts.push(tr(px(p.x), px(p.y), Math.random));
   for (const e of s.events) onEvent(v, s, e);
   if (v.shake) v.shake--;
   if (v.flash) v.flash--;
@@ -79,6 +89,20 @@ function onEvent(v, s, e) {
     case 'roar': quake(v, 10); break;
     case 'smash': burst(v, x, y - 14, 22, [P.stone, P.stoneL, P.stoneD], { sp: 2.2, g: 0.14, t: 40, r: 3 }); quake(v, 7); break;
     case 'crack': case 'break': case 'thud': burst(v, x, y - 8, 8, [P.stone, P.stoneL], { g: 0.14 }); quake(v, 3); break;
+    case 'ice': burst(v, x, y, 16, [P.white, P.skyL, P.sky], { sp: 1.8, g: 0.14, t: 34, r: 3 }); quake(v, 5); break;
+    case 'crumble': burst(v, x, y + 4, 12, [P.stone, P.stoneD, P.cream], { g: 0.16, up: 0 }); break;
+    case 'bubble': burst(v, x, y, 4, [P.white, P.skyL], { sp: 0.5, g: -0.03, t: 26 }); break;
+    case 'breath': say(v, 'ZMANJKUJE SAPE!', P.red, 80); break;
+    case 'lavaRise': say(v, 'LAVA SE DVIGA!', P.red, 140); quake(v, 18); break;
+    case 'chase': say(v, 'TECI!', P.red, 120); quake(v, 18); break;
+    case 'chaseEnd': say(v, 'UŠEL SI MU … ZA ZDAJ', P.greenL, 130); break;
+    case 'step': quake(v, 4); break;
+    case 'mount': say(v, '↑ ↓ VODIŠ PTEROZAVRA', P.teal, 130); break;
+    case 'dismount': if (e.clean) say(v, 'ČUDOVIT LET!', P.greenL, 110); break;
+    case 'crash': quake(v, 14); v.flash = 6; burst(v, x, y - 12, 18, [P.wood, P.cream, P.red]); break;
+    case 'rage': say(v, 'ZBIJ NANJ SKALO S TRTE!', P.orange, 170); break;
+    case 'rain': say(v, 'POŽERUHOVA SHRAMBA!', P.pink, 140); break;
+    case 'bite': quake(v, 8); break;
     case 'splash': case 'plop': burst(v, x, y, 12, [P.sky, P.skyL, P.white], { sp: 1.2, up: 1.6, g: 0.12 }); break;
     case 'crystal': burst(v, x, y - 14, 14, [P.teal, P.skyL, P.white], { g: -0.01 }); pop(v, x, y - 26, '+50', P.teal); break;
     case 'reveal': burst(v, x, y, 10, [P.yellow, P.white], { g: 0 }); break;
@@ -89,6 +113,8 @@ function onEvent(v, s, e) {
 /** Poza Jamarja: [sprite, sličica]. */
 export function jamarPose(p, v, s) {
   const ax = p.axe ? '+' : '';
+  if (p.ride && s.phase === 'play') return [p.thr ? 'mece' : 'leti', p.atk ? 1 : 0];
+  if (p.st === 'plava' && !p.atk && !p.knock) return ['plava', (p.anim >> 10) & 1];
   if (s.phase === 'tally') return ['zmaga', (v.f >> 4) & 1];
   if (s.phase === 'dying' || p.knock) return ['boli', 0];
   if (p.st === 'pleza') return ['pleza', (p.anim >> 3) & 1];
@@ -113,16 +139,16 @@ export function drawFrame(ctx, s, v, o = {}) {
   // vrata arene
   if (L.boss) {
     const A = L.boss.A;
-    for (const [gx, on] of [[A.x0 - 1, !!s.boss && s.boss.st !== 'bezi'], [A.x1, !s.bossDone]]) if (on && gx * 16 - cx > -20 && gx * 16 - cx < W + 20) for (let y = A.y0; y < A.y1; y++) ctx.drawImage(tileCanvas(v.chunks.theme, v.chunks.theme === 'gozd' ? 'L' : '%', 12, y & 1), gx * 16 - cx, y * 16 - cy);
+    for (const [gx, on] of [[A.x0 - 1, !!s.boss && s.boss.st !== 'bezi'], [A.x1, !s.bossDone]]) if (on && gx * 16 - cx > -20 && gx * 16 - cx < W + 20) for (let y = A.y0; y < A.y1; y++) ctx.drawImage(tileCanvas(v.chunks.theme, { gozd: 'L', led: 'i' }[v.chunks.theme] || '%', 12, y & 1), gx * 16 - cx, y * 16 - cy);
   }
   if (L.exit) {
     const x = X(L.exit.x), y = Y(L.exit.y), open = s.food >= L.quota && (!L.boss || s.bossDone);
     if (inView(x, y, 80)) {
-      put(ctx, L.world === 1 ? 'izhodG' : 'izhodJ', 0, x, y);
+      put(ctx, ['izhodG', 'izhodJ', 'izhodL', 'izhodV', 'izhodJ'][L.world - 1] || 'izhodG', 0, x, y);
       if (open) put(ctx, 'roka', 0, x, y - 60 + (v.reduced ? 0 : Math.round(Math.sin(f / 8) * 3))); else { ctx.globalAlpha = 0.4; put(ctx, 'roka', 0, x, y - 60, { white: true }); ctx.globalAlpha = 1; }
     }
   }
-  for (const [i, c] of L.cps.entries()) { const x = X(c.x), y = Y(c.y); if (inView(x, y, 50)) put(ctx, s.cp > i ? 'kt1' : 'kt0', 0, x, y); }
+  for (const [i, c] of L.cps.entries()) { const x = X(c.x), y = Y(c.y); if (c.mount || !inView(x, y, 90)) continue; if (c.ride) { for (let q = 0; q < 80; q += 10) box(ctx, x - 1 + Math.round(Math.sin(f / 10 + q) * 2), y - q, 3, 5, s.cp > i ? P.yellow : P.stoneL); } else put(ctx, s.cp > i ? 'kt1' : 'kt0', 0, x, y); }
   for (const k of L.kremen) { const x = X(k.x), y = Y(k.y); if (inView(x, y, 60)) put(ctx, 'kolo', (f >> 4) & 1, x + (v.reduced ? 0 : Math.round(Math.sin(f / 30) * 4)), y); }
   for (const g of L.signs) { const x = X(g.x), y = Y(g.y); if (inView(x, y)) { box(ctx, x - 1, y - 12, 3, 12, P.hair); box(ctx, x - 9, y - 21, 19, 11, P.woodD); box(ctx, x - 8, y - 20, 17, 9, P.woodL); drawText(ctx, '!', x - 2, y - 19, P.woodD); } }
   platforms(ctx, s, v, X, Y, f);
@@ -145,18 +171,24 @@ export function drawFrame(ctx, s, v, o = {}) {
   }
   for (const a of s.slime) { const x = X(a.x), y = Y(a.y); if (!inView(x, y)) continue; ctx.globalAlpha = Math.min(0.8, a.t / 200); box(ctx, x - 8, y - 2, 16, 2, P.teal); box(ctx, x - 5, y - 3, 5, 1, P.skyL); ctx.globalAlpha = 1; }
   for (const e of s.en) enemy(ctx, e, X, Y, f);
-  if (s.boss) BOSS_DRAW[s.boss.kind](ctx, s.boss, X(s.boss.x), Y(s.boss.y), f);
+  if (s.boss) BOSS_DRAW[s.boss.kind](ctx, s.boss, X(s.boss.x), Y(s.boss.y), f, { X, floor: L.boss.A.y1 * 16 - cy });
   shots(ctx, s, X, Y, f);
   for (const g of o.ghosts || []) {
     const q = g.s.p, x = X(q.x), y = Y(q.y);
     if (g.s.phase !== 'play' || !inView(x, y, 60)) continue;
     const [n, k] = jamarPose(q, v, g.s);
-    ctx.globalAlpha = 0.4; put(ctx, n, k, x, y, { flip: q.dir < 0, white: true }); ctx.globalAlpha = 1;
-    drawText(ctx, 'GHOST', x, y - 50, P.skyL, { align: 'center' });
+    ctx.globalAlpha = 0.42;
+    if (q.ride) put(ctx, 'ptero', (f >> 3) & 1, x, y + 2, { white: true });
+    put(ctx, n + (g.look || ''), k, x, y, { flip: q.dir < 0, white: !g.look }); ctx.globalAlpha = 1;
+    drawText(ctx, g.name || 'GHOST', x, y - 50, g.color || P.skyL, { align: 'center', shadow: P.ink });
   }
+  drawMount(ctx, s, v, X, Y, f);
   jamar(ctx, s, v, X(p.x), Y(p.y), f);
   foreground(ctx, s, v, cx, cy, v.reduced ? 0 : f);
+  drawRisingLava(ctx, s, cy, v.reduced ? 0 : f);
   if (L.dark) darkness(ctx, s, v, X, Y, f);
+  if (L.rich) drawNatureTop(ctx, s, v, X, Y, f);
+  if (!v.reduced) ambient(ctx, L, cx, cy, f);
   for (const a of v.parts) box(ctx, a.x - cx, a.y - cy, a.r, a.r, a.c);
   for (const a of v.pops) drawText(ctx, a.s, a.x - cx, a.y - cy, a.c, { align: 'center', shadow: P.ink });
   if (o.grid || o.hitboxes || o.arcs) debug(ctx, s, X, Y, cx, cy, o);
@@ -168,11 +200,11 @@ function jamar(ctx, s, v, x, y, f) {
   if (s.phase === 'over' || (blink && !v.reduced && (f >> 2) & 1)) return;
   const [n, k] = jamarPose(p, v, s);
   if (blink) ctx.globalAlpha = v.reduced ? 0.5 : 1;
-  put(ctx, n, k, x, y, { flip: p.dir < 0, white: v.flash > 3 });
+  put(ctx, n + (v.look.body || ''), k, x, y, { flip: p.dir < 0, white: v.flash > 3 });
   if (p.shell) put(ctx, 'oklep', 0, x - p.dir * 7, y - 10);
   ctx.globalAlpha = 1;
   if (p.atk === 1 && p.at > B.swingWind && p.at <= B.swingWind + B.swingAct) {      // sled zamaha
-    const t = p.at - B.swingWind, r = p.axe ? 30 : 24;
+    const t = p.at - B.swingWind, r = (p.axe ? 30 : 24) + p.reach;
     ctx.globalAlpha = 0.75 - t * 0.09;
     for (let i = 0; i < 9; i++) { const a = -1 + i * 0.22 + t * 0.08; box(ctx, x + p.dir * Math.cos(a) * r - 1, y - (p.duck ? 8 : 15) + Math.sin(a) * r * 0.8, 3, 3, i > 5 ? P.white : P.cream); }
     ctx.globalAlpha = 1;
@@ -188,6 +220,12 @@ function enemy(ctx, e, X, Y, f) {
     case 'netopir': k = e.st === 'hodi' ? 2 : (f >> 2) & 1; break;
     case 'pticek': if (e.st === 'meri') put(ctx, 'kamen', 0, x, y + 8); break;
     case 'rilcek': if (e.w) { k = 0; x += tremble; } else if (e.s0) k = (f >> 2) & 1; break;
+    case 'kosmatincek': if (e.st === 'meri') k = 2; break;
+    case 'kuscar': if (e.st === 'drsi') k = 2; else if (e.st === 'meri') x += tremble; break;
+    case 'volk': k = e.st === 'skrit' ? 3 : e.st === 'meri' ? 0 : (f >> 2) & 1; if (e.st === 'meri') { x += tremble; drawText(ctx, '!', x, y - 34, P.red, { align: 'center', shadow: P.ink }); } break;
+    case 'zerjavcek': if (e.st === 'meri') k = 2; break;
+    case 'snetopir': case 'plamenjak': k = (f >> 2) & 1; break;
+    case 'lavoskok': if (e.st !== 'skok') return; k = e.vy > 0 ? 1 : 0; break;
     case 'zaletavec': if (e.st === 'meri') { x += tremble; drawText(ctx, '!', x, y - 36, P.red, { align: 'center', shadow: P.ink }); } else if (e.st === 'zalet') k = (f >> 1) & 1; break;
   }
   put(ctx, e.k, stun ? 10 : k, x, y, { flip: e.dir < 0, white: e.flash > 8 });
@@ -199,6 +237,7 @@ function platforms(ctx, s, v, X, Y, f) {
     const y = Y(a.y), w = Math.round(a.w / SUB);
     let x = X(a.x);
     if (!a.on || x > W || x + w < 0 || y > H + 20 || y < -30) continue;
+    if (drawNaturePlat(ctx, a, x, y, w, f, s.L.world)) continue;
     if (a.m === 'skrita') {
       if (a.seen) for (let i = 0; i < w; i += 16) ctx.drawImage(tileCanvas(th, '=', (i ? 0 : 4) | (i + 16 < w ? 0 : 8), (i >> 4) & 7), x + i, y);
       else if (((f >> 3) + (a.x0 >> 10)) % 9 === 0) box(ctx, x + ((f * 5) % w), y, 2, 2, P.white);      // droben blesk izda skrito ploščad
@@ -216,7 +255,7 @@ function platforms(ctx, s, v, X, Y, f) {
 function objects(ctx, s, X, Y, f) {
   for (const o of s.ob) {
     const x = X(o.x), y = Y(o.y);
-    if (!inView(x, y, 60)) continue;
+    if (!inView(x, y, o.k === 'mehurcki' || o.k === 'gejzir' ? 160 : 60) || drawNatureObj(ctx, s, o, X, Y, f)) continue;
     if (o.k === 'panj') put(ctx, o.hp > 0 ? 'panj' : 'panj1', 0, x, y, { white: o.flash > 6 });
     else if (o.k === 'kristal') put(ctx, o.lit ? 'kristal1' : 'kristal0', 0, x, y);
     else if (o.k === 'kapnik') put(ctx, 'kapnik', 0, x + (o.st ? (f & 2) - 1 : 0), y);
@@ -234,8 +273,8 @@ function shots(ctx, s, X, Y, f) {
     const x = X(q.x), y = Y(q.y);
     if (q.k === 'cebele') { if (!q.w) put(ctx, 'cebele', (f >> 2) & 1, x, y); continue; }
     if (A && q.k !== 'moj') shadow(ctx, x, A.y1 * 16 + Y(0) - 3, 12);
-    if (q.k === 'kamen') for (let i = 1; i < 14; i++) if (LEGEND[codeAt(s.grid, q.x >> 10, (q.y >> 10) + i)].f & 3) { shadow(ctx, x, ((q.y >> 10) + i) * 16 + Y(0) - 2, 8); break; }
-    put(ctx, q.k, q.k === 'skala' ? (f >> 3) & 1 : 0, x + (q.w > 0 ? (f & 2) - 1 : 0), y);
+    if (q.k === 'kamen' || q.k === 'zar') for (let i = 1; i < 14; i++) if (LEGEND[codeAt(s.grid, q.x >> 10, (q.y >> 10) + i)].f & 3) { shadow(ctx, x, ((q.y >> 10) + i) * 16 + Y(0) - 2, 8); break; }
+    put(ctx, q.k, q.k === 'skala' || q.k === 'zar' || q.k === 'kroglica' || q.k === 'val' ? (f >> 3) & 1 : 0, x + (q.w > 0 ? (f & 2) - 1 : 0), y);
   }
 }
 /** Voda (prosojna, valovi) in lažne stene pred Jamarjem (ko je v njih, postanejo prosojne). */
@@ -247,6 +286,7 @@ function foreground(ctx, s, v, cx, cy, f) {
   v.falseA += ((inside ? 0.3 : 1) - v.falseA) * 0.15;
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const c = g.d[y * g.w + x], X0 = x * 16 - cx, Y0 = y * 16 - cy;
+    if (c && drawFluid(ctx, g, c, x, y, X0, Y0, f)) continue;
     if (c === FALSE_CODE) { ctx.globalAlpha = v.falseA; ctx.drawImage(tileCanvas(v.chunks.theme, 'f', 0, (x * 3 + y) & 7), X0, Y0); ctx.globalAlpha = 1; } else if (c === WATER_CODE) {
       const top = y === 0 || g.d[(y - 1) * g.w + x] !== WATER_CODE;
       ctx.globalAlpha = 0.78; box(ctx, X0, Y0 + (top ? 3 : 0), 16, top ? 13 : 16, cave ? '#1c5878' : P.blue); ctx.globalAlpha = 1;
@@ -257,7 +297,17 @@ function foreground(ctx, s, v, cx, cy, f) {
 function blob(ctx, x, y, r, c) { ctx.fillStyle = c; for (let q = -r; q <= r; q++) { const w = Math.floor(Math.sqrt(r * r - q * q + r * 0.6)); ctx.fillRect(Math.round(x - w), Math.round(y + q), w * 2 + 1, 1); } }
 function decor(ctx, d, x, y, f) {
   const b = (dx, dy, w, h, c) => box(ctx, x + dx, y + dy, w, h, c), o = (dx, dy, r, c) => blob(ctx, x + dx, y + dy, r, c);
-  if (d.kind === 'hrast' || d.kind === 'vrba') {
+  if (d.kind === 'smreka') {
+    b(-3, -26, 6, 26, P.woodD);
+    for (let k = 0; k < 4; k++) for (let q = 0; q < 20; q++) { const w = (7 + k * 4) * (q / 15); b(-w, -88 + k * 16 + q, Math.max(1, Math.round(w * 2)), 1, q < 5 || (q + k) % 9 === 0 ? P.white : q < 8 ? P.skyL : P.greenD); }
+  } else if (d.kind === 'snezak') {
+    o(0, -8, 9, P.skyL); o(-1, -9, 8, P.white); o(0, -22, 6, P.white); b(-3, -24, 2, 2, P.ink); b(2, -24, 2, 2, P.ink); b(0, -21, 6, 2, P.orange); b(-6, -30, 12, 2, P.hair); b(-4, -35, 8, 5, P.hair); b(-14, -16, 8, 1, P.hair); b(6, -17, 8, 1, P.hair);
+  } else if (d.kind === 'stor') {
+    b(-5, -22, 10, 22, P.ink); b(-4, -21, 3, 21, P.shade); b(5, -16, 8, 3, P.ink); b(11, -22, 3, 8, P.ink); b(-11, -13, 7, 3, P.ink);
+    for (let i = 0; i < 4; i++) b(-2 + i * 2, -26 - ((f / 2 + i * 7) % 22), 2, 2, i & 1 ? P.orange : P.stoneD);
+  } else if (d.kind === 'dim') {
+    b(-9, -4, 18, 4, P.shade); b(-6, -7, 12, 3, P.stoneD); ctx.globalAlpha = 0.4; for (let i = 0; i < 5; i++) { const q = (f / 2 + i * 13) % 60; o(Math.sin((q + i * 9) / 9) * 5, -8 - q, 3 + Math.floor(q / 12), P.stone); } ctx.globalAlpha = 1;
+  } else if (d.kind === 'hrast' || d.kind === 'vrba') {
     const [k, m, l] = d.kind === 'vrba' ? ['#3c7c5c', '#58986c', P.greenL] : [P.greenD, '#2c7c38', P.green];
     b(-6, -60, 12, 60, P.woodD); b(-5, -60, 4, 60, P.hair); o(-18, -66, 18, k); o(18, -64, 17, k); o(0, -80, 24, k); o(-4, -84, 18, m); o(-20, -70, 12, m); o(14, -70, 11, m); o(-8, -92, 8, l);
     if (d.kind === 'vrba') for (let i = -30; i < 34; i += 6) b(i, -60, 2, 22 + ((i * i) % 14), m);
@@ -302,10 +352,10 @@ export function drawHud(ctx, s, v) {
   const L = s.L, p = s.p, low = s.time < 30 * FPS && !L.bonus, icon = (n, x, y, k = 14) => ctx.drawImage(spr(n, 0).cv, 1, 2, 14, 14, x, y, k, k);
   box(ctx, 0, 0, W, HUD_H, P.shade); box(ctx, 0, HUD_H - 1, W, 1, P.ink); box(ctx, 0, 0, W, 1, P.hairL);
   drawText(ctx, String(s.score).padStart(6, '0'), 3, 3, P.white);
-  drawText(ctx, L.bonus ? 'BONUS' : `${L.world}-${L.n}`, 3, 13, P.orange);
+  drawText(ctx, L.bonus ? 'BONUS' : L.daily ? 'DAN' : `${L.world}-${L.n}`, 3, 13, s.round === 2 ? P.red : P.orange);
   if (!s.inf) { const j = spr('stoji', 0); ctx.drawImage(j.cv, j.ox - 11, j.oy - 35, 22, 18, 30, 12, 12, 10); drawText(ctx, '×' + s.lives, 43, 13, P.white); } else if (!L.bonus) drawText(ctx, '∞', 34, 13, P.stoneL);
   if (!L.bonus) {
-    for (let i = 0; i < B.hearts; i++) { ctx.globalAlpha = i < p.hp ? 1 : 0.22; icon('srcek', 62 + i * 12, 1, 11); ctx.globalAlpha = 1; }
+    for (let i = 0; i < p.maxHp; i++) { ctx.globalAlpha = i < p.hp ? 1 : 0.22; icon('srcek', 62 + i * 12, 1, 11); ctx.globalAlpha = 1; }
     for (let i = 0; i < LETTERS.length; i++) drawText(ctx, LETTERS[i], 62 + i * 8, 14, s.letters & (1 << i) ? P.yellow : P.stone);
   }
   const full = s.food >= L.quota, w = 104, x = 112, k = L.quota ? Math.min(1, s.food / L.quota) : 1, q = Math.round((w - 2) * k);

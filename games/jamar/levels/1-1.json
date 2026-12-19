@@ -146,7 +146,13 @@
     {"type":"hrana","x":209,"y":12,"kind":"jagoda"},
     {"type":"hrana","x":211,"y":12,"kind":"jagoda"},
     {"type":"skakavcek","x":213,"y":12},
-    {"type":"izhod","x":227,"y":12}
+    {"type":"izhod","x":227,"y":12},
+    {"type":"zaletavec","x":25,"y":11,"round2":true},
+    {"type":"skakavcek","x":90,"y":30,"round2":true},
+    {"type":"skakavcek","x":98,"y":21,"round2":true},
+    {"type":"zaletavec","x":106,"y":30,"round2":true},
+    {"type":"zaletavec","x":114,"y":22,"round2":true},
+    {"type":"skakavcek","x":220,"y":12,"round2":true}
   ],
   "decor": [
     {"kind":"hrast","x":3,"y":12},

@@ -19,7 +19,7 @@ supabase/games/<id>.sql                   lastne tabele posamezne igre (če jih 
 tests/, tests.html                        testi brez build koraka (tudi simulacija ekonomije)
 tools/motorist-tracks.mjs                proge Motorista (gradnja, bot, medalje, SQL)
 tools/alu-obramba-tune.mjs                Alu obramba: avtopilot čez nivoje in dnevne (po vsaki spremembi balance.js)
-tools/jamar-levels.mjs                    Jamar: preverjanje nivojev in skriptne rešitve (po spremembi nivoja ali balance.js: --solve --par, --check); jamar-build.mjs gradi nivoje
+tools/jamar-levels.mjs                    Jamar: preverjanje nivojev in skriptne rešitve (po spremembi nivoja ali balance.js: --solve --par, --check, --daily 300); jamar-build.mjs in jamar-build2.mjs gradita nivoje, jamar-chunks.mjs kose dnevnega nivoja, jamar-round2.mjs sovražnike 2. kroga
 tools/shop-sql.mjs                        SQL blok kataloga za schema.sql
 tools/kazino-sql.mjs, kazino-golden.mjs   konfiguracija avtomatov → SQL, enakost JS = SQL
 tools/arkana-sql.mjs, arkana-golden.mjs   karte/paketki Arkane → SQL, enakost žreba JS = SQL; tools/arkana-market-check.sql scenariji tržnice (MCP)

@@ -7,7 +7,7 @@
 .jm-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .jm-mode { align-content: start; }
 .jm-tips { margin: 0; padding-left: 18px; }
-.jm-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.jm-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; }
 .jm-lv { display: grid; gap: 6px; padding: 10px 12px; border-radius: 10px; background: rgba(217, 130, 43, .09); border: 1px solid rgba(217, 130, 43, .28); }
 .jm-lv.is-locked { opacity: .5; }
 .jm-lv__h { display: flex; gap: 8px; align-items: baseline; }
@@ -95,3 +95,17 @@ body.jm-touch.jm-land .jm-pad--l .jm-btn { min-width: 66px; }
   .jm-border { padding: 3px; }
 }
 .jm .mg-badge:empty { display: none; }
+
+/* menjalec */
+.jm-trade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.jm-trade canvas { width: 100%; }
+.jm-up { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px; }
+.jm-up__i { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: rgba(217, 130, 43, .09); border: 1px solid rgba(217, 130, 43, .28); }
+.jm-up__i.is-on { background: rgba(72, 170, 72, .14); border-color: rgba(72, 170, 72, .5); }
+.jm-up__i > span { font-size: 24px; }
+.jm-up__i > div { flex: 1; min-width: 0; }
+.jm-up__i b { display: block; font-size: 14px; }
+.jm-up__i small { color: var(--mg-dim); font-size: 12px; }
+.jm-owned { display: flex; gap: 8px; font-size: 20px; }
+.jm-owned span { opacity: .25; filter: grayscale(1); }
+.jm-owned span.on { opacity: 1; filter: none; }

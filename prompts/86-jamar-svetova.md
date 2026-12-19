@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Jamar — Ledena doba, Vulkan, Požeruhov brlog, menjalec, dnevni nivo, ghosti prijateljev (2. del)
 
-> **Stanje:** ⬜ čaka — predpogoj prompt 85 ✅
+> **Stanje:** ✅ narejeno (19. 12. 2026, commit `COMMIT`)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/86-jamar-svetova.md in ga v celoti izvedi.«**

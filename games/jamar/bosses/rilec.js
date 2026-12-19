@@ -46,8 +46,8 @@ export function step(s, b, A) {
       break;
   }
 }
-export function hit(s, b) {
+export function hit(s, b, how, dmg = 1) {
   if (b.st !== 'omamljen') return 0;
-  b.hp--; b.hits++; b.flash = 20;
+  b.hp -= dmg; b.hits++; b.flash = 20;
   return 1;
 }

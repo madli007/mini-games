@@ -50,8 +50,8 @@ export function step(s, b, A) {
     case 'zadet': if (b.t < 16) moveX(s.grid, b, -b.dir * 70); if (b.t > 34) { b.st = 'caka'; b.t = 0; } break;
   }
 }
-export function hit(s, b) {
+export function hit(s, b, how, dmg = 1) {
   if (b.st !== 'rjove') return 0;
-  b.hp--; b.flash = 20; b.st = 'zadet'; b.t = 0;
+  b.hp -= dmg; b.flash = 20; b.st = 'zadet'; b.t = 0;
   return 1;
 }

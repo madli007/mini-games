@@ -3,24 +3,26 @@
    iz vsake ploščice, na kateri lahko stoji ali pleza, požene nabor makrov (hoja, plazenje, skoki z različnim držanjem
    in smerjo, spust, plezanje) skozi PRAVO fiziko (movePlayer). Vozlišče = ploščica (stoji) ali w·h + ploščica (pleza).
    Uporabljajo ga tools/jamar-levels.mjs --check, testi in reševalnik (bot.js); kasneje urejevalnik in dnevni nivo.
+   minFrames(L) → najmanj mogoč čas nivoja (za zavrnitev ponarejenih ghostov, supabase/games/jamar.sql)
    buildNav(L, { margin }) → { reach, touched, stuck, dist(target) }
      margin 0.9: skoki z 90 % hitrosti (dolžina) in 97 % odriva — kar je dosegljivo, ni na meji možnega.
    ===================================================================== */
-import { T, SUB, SH } from './engine/physics.js';
-import { SOLID, ONEWAY, CLIMB, WATER, SPIKE, ROCK, FLAGS, CODE, flagsAt } from './engine/tiles.js';
+import { T, SUB, SH, hitsSolid } from './engine/physics.js';
+import { SOLID, ONEWAY, CLIMB, WATER, SPIKE, ROCK, SWIM, LAVA, THIN, FLAGS, CODE, flagsAt } from './engine/tiles.js';
 import { movePlayer, makePlayer, IN } from './player.js';
 import { B, BODY } from './balance.js';
 
-/** Mreža za navigacijo: razbite skale, odprta arena, ploščadi kot enosmerne ploščice čez vso pot. */
+/** Mreža za navigacijo: tanek led je prehoden (razbije ga udarec navzdol), razbite skale, odprta arena, ploščadi kot enosmerne ploščice čez vso pot. */
 export function navGrid(L) {
   const d = L.grid.d.slice(), { w, h } = L.grid;
-  for (let i = 0; i < d.length; i++) if ((FLAGS[d[i]] & ROCK) || d[i] === CODE.X) d[i] = 0;
+  for (let i = 0; i < d.length; i++) if ((FLAGS[d[i]] & ROCK) || d[i] === CODE.X) d[i] = 0; else if (FLAGS[d[i]] & THIN) d[i] = CODE['='];
   for (const p of L.plats) {
+    if (p.m === 'sveca') continue;
     const y0 = Math.min(p.y0, p.y0 + p.dy) >> SH, y1 = Math.max(p.y0, p.y0 + p.dy) >> SH;
     const x0 = Math.min(p.x0, p.x0 + p.dx) >> SH, x1 = (Math.max(p.x0, p.x0 + p.dx) + p.w - 1) >> SH;
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x >= 0 && y >= 0 && x < w && y < h && (d[y * w + x] === 0 || (FLAGS[d[y * w + x]] & WATER))) d[y * w + x] = CODE['='];
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x >= 0 && y >= 0 && x < w && y < h && (d[y * w + x] === 0 || (FLAGS[d[y * w + x]] & (WATER | SWIM | LAVA)))) d[y * w + x] = CODE['='];
   }
-  return { w, h, d };
+  return { w, h, d, ex: L.grid.ex };
 }
 
 const D = { '-1': IN.LEFT, 1: IN.RIGHT };
@@ -32,8 +34,8 @@ JUMPS.push([30, 99, 12], [30, 99, 20], [30, 30, 8]);
 /** Zgradi graf iz začetka (in neobvezno iz vseh dosegljivih točk). */
 export function buildNav(L, { margin = 0.9, starts = null } = {}) {
   const g = navGrid(L), { w, h } = g, N = w * h;
-  const save = { runMax: B.runMax, jumpV: B.jumpV, climbJump: B.climbJump };
-  B.runMax = Math.round(B.runMax * margin); if (margin < 1) B.jumpV = Math.round(B.jumpV * 0.97);
+  const save = { runMax: B.runMax, jumpV: B.jumpV, climbJump: B.climbJump, swimJump: B.swimJump };
+  B.runMax = Math.round(B.runMax * margin); if (margin < 1) { B.jumpV = Math.round(B.jumpV * 0.97); B.swimJump = Math.round(B.swimJump * 0.97); }
   // cilji po ploščicah
   const goals = new Map();       // ploščica → [oznake]
   const addGoal = (b, id) => {
@@ -52,6 +54,7 @@ export function buildNav(L, { margin = 0.9, starts = null } = {}) {
   const st = { grid: g, plats: null, p: null, events: [] };
   const stand = k => { const tx = k % w, ty = (k / w) | 0; return { tx, ty }; };
   const start = (k, vx = 0, dir = 1) => {
+    if (k >= 2 * N) { const { tx, ty } = stand(k - 2 * N), p = makePlayer(tx * T + T / 2, (ty + 1) * T, dir); p.st = 'plava'; p.on = 0; return p; }
     const climb = k >= N, { tx, ty } = stand(climb ? k - N : k);
     const p = makePlayer(tx * T + T / 2, (ty + 1) * T, dir);
     if (climb) { p.st = 'pleza'; p.on = 0; } else if (flagsAt(g, tx, ty - 1) & SOLID) { p.duck = true; p.h = BODY.crouch; }
@@ -65,6 +68,7 @@ export function buildNav(L, { margin = 0.9, starts = null } = {}) {
     const ty = (p.y - 1) >> SH;
     if (tx < 0 || tx >= w || ty < 0 || ty >= h) return -1;
     if (p.st === 'pleza') return N + ty * w + tx;
+    if (p.st === 'plava') return 2 * N + ty * w + tx;
     if (p.st !== 'tla') return -1;
     if (p.on >= 2 && !isStand(tx, ty)) for (const q of [1, -1, 2, -2, 3, -3]) if (isStand(tx, ty + q)) return (ty + q) * w + tx;   // na premični ali padajoči ploščadi
     if (!isStand(tx, ty)) { const a = (p.x - p.hw) >> SH, b = (p.x + p.hw - 1) >> SH; tx = isStand(a, ty) ? a : isStand(b, ty) ? b : -1; if (tx < 0) return -1; }
@@ -81,7 +85,7 @@ export function buildNav(L, { margin = 0.9, starts = null } = {}) {
       st.events.length = 0;
       movePlayer(st, mask(i, p));
       const ty1 = (p.y - 1) >> SH, tx = p.x >> SH;
-      if (p.y > (h + 1) * T || (flagsAt(g, tx, (p.y - 7 * SUB) >> SH) & WATER) || (flagsAt(g, tx, (p.y - 2 * SUB) >> SH) & SPIKE)) return;
+      if (p.y > (h + 1) * T || (flagsAt(g, tx, (p.y - 7 * SUB) >> SH) & WATER) || (flagsAt(g, tx, (p.y - 2 * SUB) >> SH) & SPIKE) || (flagsAt(g, tx, (p.y - 5 * SUB) >> SH) & LAVA)) return;
       for (let ty = (p.y - p.h) >> SH; ty <= ty1; ty++) for (const x of [(p.x - p.hw) >> SH, (p.x + p.hw - 1) >> SH]) {
         const l = goals.get(ty * w + x);
         if (l) for (const [id, b] of l) if (!touch.has(id) && p.x - p.hw < b.x + b.hw && p.x + p.hw > b.x - b.hw && p.y - p.h < b.y && p.y > b.y - b.h) touch.add(id);
@@ -104,11 +108,16 @@ export function buildNav(L, { margin = 0.9, starts = null } = {}) {
   const landed = (i, p) => i > 1 && p.st !== 'zrak';
 
   const open = [];
+  let ride = null;
   const push = k => { if (k >= 0 && !edges.has(k)) { edges.set(k, []); open.push(k); } };
   for (const s of starts || [L.start]) push(nodeOf({ ...makePlayer(s.x, s.y), st: 'tla' }));
   while (open.length) {
-    const k = open.pop(), climb = k >= N, { tx, ty } = stand(climb ? k - N : k);
-    if (climb) {
+    const k = open.pop(), climb = k >= N, { tx, ty } = stand(k % N);
+    if (k >= 2 * N) {                  // plavanje: osem smeri in skok z gladine
+      const x0 = tx * T + T / 2, y0 = (ty + 1) * T, go = (i, p) => p.st !== 'zrak' && (p.st !== 'plava' || Math.abs(p.x - x0) >= T - 130 || p.y - y0 >= T - 130 || p.y <= y0 - T);
+      for (const dx of [0, IN.LEFT, IN.RIGHT]) for (const dy of [0, IN.UP, IN.DOWN]) if (dx | dy) run(k, start(k), () => dx | dy, go, 60);
+      if (!(flagsAt(g, tx, ty - 1) & (SWIM | SOLID))) for (const d of [0, IN.LEFT, IN.RIGHT]) { run(k, start(k), i => (i > 8 && i < 40 ? IN.JUMP : i < 8 ? IN.UP : 0) | (i > 8 ? d : 0), (i, p) => i > 14 && p.st !== 'zrak'); if (d) run(k, start(k), i => (i > 8 && i < 40 ? IN.JUMP : i < 8 ? IN.UP : 0) | (i > 22 ? d : 0), (i, p) => i > 14 && p.st !== 'zrak'); }
+    } else if (climb) {
       const cy0 = (ty + 1) * T;
       run(k, start(k), () => IN.UP, (i, p) => p.st !== 'pleza' || p.y <= cy0 - T || i >= 16);
       run(k, start(k), () => IN.DOWN, (i, p) => p.st === 'tla' || (p.st === 'pleza' && p.y >= cy0 + T));
@@ -145,6 +154,38 @@ export function buildNav(L, { margin = 0.9, starts = null } = {}) {
       if (!low) run(k, start(k), i => (i < 30 ? IN.JUMP : 0), landed);
     }
     for (const e of edges.get(k)) push(e.to);
+    if (!open.length && L.mount && !ride) fly();
+  }
+  /** Let na pterozavru: dosegljive višine po stolpcih (blag nagib = rezerva), nato pristanek. */
+  function fly() {
+    const ci = L.cps.findIndex(c => c.mount), from = [];
+    for (const list of edges.values()) for (const e of list) if (e.touch?.includes('c' + ci) && !from.includes(e.to)) from.push(e.to);
+    if (!from.length) return;
+    const SX = 256, SY = margin < 1 ? 168 : 210, c = L.cps[ci], body = makePlayer(0, 0);
+    let ys = new Set([0]), x = c.x;
+    ride = { touch: new Set(), cells: new Set() };
+    for (; x < L.land.x && ys.size; x += SX) {
+      const next = new Set();
+      for (const q of ys) for (const dq of [-1, 0, 1]) {
+        const y = c.y + (q + dq) * SY;
+        if (next.has(q + dq) || y < body.h + 2 * SUB || y > h * T || hitsSolid(g, x + SX, y, body.hw, body.h) || (flagsAt(g, x >> SH, (y - 4 * SUB) >> SH) & LAVA)) continue;
+        next.add(q + dq);
+        const a = { x: x + SX, y, hw: body.hw, h: body.h };
+        for (let ty = (y - body.h) >> SH; ty <= (y - 1) >> SH; ty++) for (const tx of [(a.x - a.hw) >> SH, (a.x + a.hw - 1) >> SH]) { ride.cells.add(ty * w + tx); for (const [id, b] of goals.get(ty * w + tx) || []) if (a.x - a.hw < b.x + b.hw && a.x + a.hw > b.x - b.hw && y - a.h < b.y && y > b.y - b.h) ride.touch.add(id); }
+      }
+      ys = next;
+    }
+    ride.end = ys.size;
+    const lands = new Set();
+    for (const q of ys) {
+      const p = makePlayer(x, c.y + q * SY); p.st = 'zrak'; p.on = 0; p.vy = -180; p.vx = B.rideV; st.p = p;
+      for (let i = 0; i < 240; i++) { st.events.length = 0; movePlayer(st, 0); if (p.st !== 'zrak' || p.y > (h + 1) * T) break; }
+      const to = nodeOf(p); if (to >= 0) lands.add(to);
+    }
+    for (const t of ride.touch) touched.add(t);
+    const cost = Math.round((L.land.x - c.x) / B.rideV);
+    for (const f of from) for (const to of lands) { if (!edges.has(f)) continue; edges.get(f).push({ to, c: cost, touch: [...ride.touch] }); if (!rev.has(to)) rev.set(to, []); rev.get(to).push(f); }
+    for (const to of lands) push(to);
   }
   // odboj od sovražnika (entiteta »odboj«): namerna mesta z udarcem navzdol
   Object.assign(B, save);
@@ -163,7 +204,7 @@ export function buildNav(L, { margin = 0.9, starts = null } = {}) {
     const relax = (k, c) => { if (!(out.get(k) <= c)) { out.set(k, c); q.push(c, k); } };
     if (typeof target === 'string') {
       for (const [k, list] of edges) for (const e of list) if (e.touch && e.touch.includes(target)) relax(k, e.c);
-    } else for (const k of edges.keys()) { const c = k >= N ? k - N : k, x = Math.abs((c % w) - target.tx), y = Math.abs(((c / w) | 0) - target.ty); if (x <= (target.r || 2) && y <= (target.ry || 1)) relax(k, (x + y) * 9); }
+    } else if (Array.isArray(target)) { for (const k of target) relax(k, 0); } else for (const k of edges.keys()) { const c = k % N, x = Math.abs((c % w) - target.tx), y = Math.abs(((c / w) | 0) - target.ty); if (x <= (target.r || 2) && y <= (target.ry || 1)) relax(k, (x + y) * 9); }
     while (q.n) {
       const [c, k] = q.pop();
       if (c > out.get(k)) continue;
@@ -172,8 +213,8 @@ export function buildNav(L, { margin = 0.9, starts = null } = {}) {
     return out;
   }
   /** Dosegljiva vozlišča, iz katerih izhod ni več dosegljiv (igralec bi obtičal). */
-  const stuck = () => { if (!L.exit) return []; const d = dist('x'); return [...edges.keys()].filter(k => !d.has(k) && (k < N || (g.d[k - N] && FLAGS[g.d[k - N]] & CLIMB))).map(k => { const c = k >= N ? k - N : k; return [c % w, (c / w) | 0]; }); };
-  return { grid: g, edges, touched, nodeOf, dist, stuck, N, near: (tx, ty, r, ry) => [...edges.keys()].some(k => { const c = k >= N ? k - N : k; return Math.abs((c % w) - tx) <= r && Math.abs(((c / w) | 0) - ty) <= ry; }) };
+  const stuck = () => { if (!L.exit) return []; const d = dist('x'); return [...edges.keys()].filter(k => !d.has(k) && (k < N || k >= 2 * N || (g.d[k - N] && FLAGS[g.d[k - N]] & CLIMB))).map(k => { const c = k % N; return [c % w, (c / w) | 0]; }); };
+  return { grid: g, edges, touched, nodeOf, dist, stuck, N, ride, near: (tx, ty, r, ry) => (ride && [...ride.cells].some(c => Math.abs((c % w) - tx) <= r && Math.abs(((c / w) | 0) - ty) <= ry)) || [...edges.keys()].some(k => { const c = k % N; return Math.abs((c % w) - tx) <= r && Math.abs(((c / w) | 0) - ty) <= ry; }) };
 }
 
 /** Poročilo o poštenosti nivoja: { errors, food, quota, ratio, secrets, letters }. */
@@ -187,7 +228,8 @@ export function fairness(L, { FOOD, EN }) {
     if (f.s) { if (!okS('f' + i)) errors.push(`skrita hrana ${f.k} (${tile(f)}) ni dosegljiva`); } else if (ok('f' + i)) food += q; else errors.push(`hrana ${f.k} (${tile(f)}) ni dosegljiva`);
   });
   for (const e of L.enemies) {
-    const q = FOOD[EN[e.type].food].q, y = e.type === 'pajek' ? e.y + (e.len || 5) : e.type === 'netopir' || e.type === 'pticek' ? e.y + 4 : e.y; all += q;
+    if (e.type === 'lavoskok') continue;
+    const q = FOOD[EN[e.type].food].q, y = e.type === 'snetopir' || e.type === 'plamenjak' ? e.y + 2 : e.type === 'pajek' ? e.y + (e.len || 5) : e.type === 'netopir' || e.type === 'pticek' ? e.y + 4 : e.y; all += q;
     if (!a.near(e.x, y, 4, 4)) errors.push(`sovražnik ${e.type} (${e.x},${e.y}) je predaleč od poti`); else if (!e.s) food += q;
   }
   for (const o of L.objs) if (o.k === 'panj' || o.k === 'riba') {
@@ -204,4 +246,12 @@ export function fairness(L, { FOOD, EN }) {
   const ratio = L.quota ? food / L.quota : 0;
   if (!L.bonus && ratio < 1.4) errors.push(`hrane je ${food}, kvota ${L.quota} (razmerje ${ratio.toFixed(2)} < 1,4)`);
   return { errors, food, all, quota: L.quota, ratio, nodes: a.edges.size, nav: b };
+}
+
+/** Najmanj mogoč čas nivoja: navigacijska razdalja start → izhod, zmanjšana za 30 % (graf ne pozna vseh bližnjic). */
+export function minFrames(L) {
+  const n = buildNav(L, { margin: 1 }), sx = L.start.x >> 10, sy = L.start.y >> 10;
+  let best = Infinity;
+  for (const [k, v] of n.dist('x')) { const c = k % n.N; if (v < best && Math.abs((c % L.w) - sx) <= 1 && Math.abs(((c / L.w) | 0) - sy) <= 2) best = v; }
+  return Math.floor(best * 0.7);
 }

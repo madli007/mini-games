@@ -1,5 +1,5 @@
 /* =====================================================================
-   Testi: Jamar (prompts/85) — motor ploščic, gibanje, kij, hrana, sovražniki, šefa, nivoji in rešitve, posnetki, napredek, FM.
+   Testi: Jamar (prompts/85; 2. del prompts/86 je v jamar2.js) — motor ploščic, gibanje, kij, hrana, sovražniki, šefa, nivoji in rešitve, posnetki, napredek, FM.
    ctx.jamarLevels: JSON vseh nivojev po vrstnem redu (levels/index.json).
    ===================================================================== */
 import { simInit, simStep, simClone, stateHash, summary, carryOf, medalOf, IN, MODES } from '../games/jamar/sim.js';
@@ -28,8 +28,15 @@ import SB1 from '../games/jamar/solutions/bonus-1.js';
 import S21 from '../games/jamar/solutions/2-1.js';
 import S22 from '../games/jamar/solutions/2-2.js';
 import S23 from '../games/jamar/solutions/2-3.js';
+import S31 from '../games/jamar/solutions/3-1.js';
+import S32 from '../games/jamar/solutions/3-2.js';
+import S33 from '../games/jamar/solutions/3-3.js';
+import S41 from '../games/jamar/solutions/4-1.js';
+import S42 from '../games/jamar/solutions/4-2.js';
+import S43 from '../games/jamar/solutions/4-3.js';
+import S51 from '../games/jamar/solutions/5-1.js';
 
-const SOL = { '1-1': S11, '1-2': S12, '1-3': S13, 'bonus-1': SB1, '2-1': S21, '2-2': S22, '2-3': S23 };
+const SOL = { '1-1': S11, '1-2': S12, '1-3': S13, 'bonus-1': SB1, '2-1': S21, '2-2': S22, '2-3': S23, '3-1': S31, '3-2': S32, '3-3': S33, '4-1': S41, '4-2': S42, '4-3': S43, '5-1': S51 };
 const { LEFT, RIGHT, UP, DOWN, JUMP, ATTACK } = IN;
 
 /** Preizkusni nivo: prazna dvorana w × h s tlemi v zadnjih dveh vrsticah; edit(put) spremeni ploščice. */
@@ -57,7 +64,7 @@ function jumpHeight(hold, vx = 0) {
 }
 
 export function jamarTests(test, { eq, ok }) {
-  const each = (ctx, f) => { ok(ctx.jamarLevels?.length === 7, 'manjkajo nivoji v ctx'); for (const j of ctx.jamarLevels) f(j); };
+  const each = (ctx, f) => { ok(ctx.jamarLevels?.length === 14, 'manjkajo nivoji v ctx'); for (const j of ctx.jamarLevels) f(j); };
   const cache = new Map();
   /** Predvajaj rešitev nivoja (predpomnjeno: končno stanje in posnetek). */
   const solved = j => {
@@ -312,7 +319,7 @@ export function jamarTests(test, { eq, ok }) {
       eq(validateLevel(j), [], j.id);
       const L = prepLevel(j), r = fairness(L, { FOOD, EN });
       eq(r.errors, [], j.id);
-      if (!j.bonus) { ok(r.ratio >= 1.4, `${j.id}: ${r.ratio}`); ok(j.w >= 100 && j.w <= 320 && j.h >= 15, 'velikost'); ok(j.par.gold < j.par.silver); ok(j.entities.filter(e => e.type === 'crka' && e.s).length >= 2, `${j.id}: vsaj dve črki v skrivnostih`); out.push(`${j.id} ${r.ratio.toFixed(2)}`); }
+      if (!j.bonus) { ok(r.ratio >= 1.4, `${j.id}: ${r.ratio}`); ok(j.w >= 80 && j.w <= 400 && j.h >= 15, 'velikost'); ok(j.par.gold < j.par.silver); ok(j.entities.filter(e => e.type === 'crka' && e.s).length >= 2, `${j.id}: vsaj dve črki v skrivnostih`); out.push(`${j.id} ${r.ratio.toFixed(2)}`); }
       for (const n of j.entities.filter(e => e.type === 'napis')) ok(n.text.length <= 30, 'dolg napis');
     });
     ok(validateLevel({ ...ctx.jamarLevels[0], entities: [] }).length > 3); ok(validateLevel(null).length);
@@ -328,7 +335,7 @@ export function jamarTests(test, { eq, ok }) {
       ok(s.won, `${j.id}: ${s.phase} ${s.why}`); eq(s.deaths, 0);
       eq([s.frames, s.score, stateHash(s)], [x.frames, x.score, x.state], j.id);
       if (!j.bonus) { ok(s.frames >= 7200 && s.frames <= 14400, `${j.id}: ${s.frames}`); ok(s.food >= j.quota); }
-      if (s.L.boss) { ok(s.bossDone); eq(st.bossHits, 6); }
+      if (s.L.boss) { ok(s.bossDone); eq(st.bossHits, ['rilec', 'godrnjac'].includes(s.L.boss.kind) ? 6 : 8); }
       out.push(`${j.id} ${(s.frames / 60).toFixed(0)} s`);
     });
     return out.join(' · ');
@@ -384,7 +391,7 @@ export function jamarTests(test, { eq, ok }) {
     ok(3 * R.MAX_BYTES < 60000);
     for (const w of [1, 2]) eq(C.ghostRules(w).map(r => r.key('u')), [1, 2, 3].map(n => `jamar:ghost:${w}-${n}:u`));
     const sum = summary(solved(ctx.jamarLevels[0]).s), r = recordOf(sum); ok(r.m >= 1 && r.t === sum.frames); eq(mergeRecord(undefined, r), r);
-    eq(xpFor({ levels: 2, bosses: 1, full: 1 }), 10 + 20 + 40 + 20); eq(fmtTime(61230), '1:01,23'); eq(MODES, ['pot', 'nivo', 'vadba']);
+    eq(xpFor({ levels: 2, bosses: 1, full: 1 }), 10 + 20 + 40 + 20); eq(fmtTime(61230), '1:01,23'); eq(MODES, ['pot', 'nivo', 'vadba', 'dnevni']);
   });
   test('jamar: katalog — register, vsaj 10 dosežkov, naloge z izvedljivimi cilji', ctx => {
     const g = ctx.games.find(x => x.id === 'jamar');
@@ -392,7 +399,7 @@ export function jamarTests(test, { eq, ok }) {
     const keys = gameAch('jamar').map(a => a.key);
     for (const k of ['prvi-lov', 'polna-shramba', 'iskalec', 'jamar', 'rilec', 'godrnjac', 'brez-praske', 'pogo', 'niz', 'zlati-zob', '100']) ok(keys.includes(k), k);
     if (ctx.codeAch) { const used = new Set(ctx.codeAch.filter(x => x.game === 'jamar').map(x => x.key)); eq(keys.filter(k => !used.has(k)), [], 'dosežki brez unlock()'); }
-    eq(g.quests.map(q => q.tier), ['e', 'm', 'h', 'w']); ok(g.quests.every(q => q.target <= 100 && q.text.length <= 70));
+    eq(g.quests.map(q => q.tier).sort().join(''), 'ehhmmmww'); ok(g.tags.includes('daily')); ok(g.quests.every(q => q.target <= 100 && q.text.length <= 70));
     ok(ctx.jamarLevels.some(j => j.entities.some(e => e.kind === 'zob')), 'zlati zob obstaja');
   });
   test('jamar: drsniki ?debug=1 ne spremenijo privzetih vrednosti', () => {

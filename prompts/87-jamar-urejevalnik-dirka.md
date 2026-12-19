@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Jamar — urejevalnik nivojev, nivoji skupnosti, nivo tedna, dirka in Lov na hrano v živo (3. del)
 
-> **Stanje:** ⬜ čaka — predpogoj prompt 85 ✅ (86 priporočen: kosi, `mount`, ledene in vulkanske ploščice za paleto)
+> **Stanje:** ⬜ čaka — predpogoja prompta 85 ✅ in 86 ✅
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/87-jamar-urejevalnik-dirka.md in ga v celoti izvedi.«**
@@ -32,7 +32,22 @@
 >   Predogled ploščic: `createChunks(L)` iz `tilesets.js`. `validReplay` omeji id na `[a-z0-9-]{1,24}`.
 > - **Za dirko:** pošiljaj maske ali položaje; simulacija je deterministična, ghost (`makeGhost`) pa že teče vzporedno z igro in se izriše v `draw.js`.
 >
-> _(Spoznanja iz prompta 86 — dopolni ob izvedbi 86.)_
+> **Spoznanja iz prompta 86 (19. 12. 2026) — veljajo pred predlogi spodaj:**
+> - **Nove ploščice:** `i` led, `/ \` klanec 45°, `1 2 3 4` klanci 1:2, `s` sneg, `w` globoka voda, `-` tanek led, `&` lava. Pod klancem mora biti trdna ploščica
+>   (`i` = drsi). `grid.ex` je unija zastavic in vklopi dražje korake; nov znak ga nastavi sam. Samodejni robovi urejevalnika naj znajo tudi klance.
+> - **Nove entitete** (`nature.js`, parametri v README): `krhka, tone, gejzir, mehurcki, sveca, mount, pristanek, dviga, lov, pepel, dez, visi`. `mount` rabi `pristanek` desno od sebe
+>   in prost koridor, saj pterozaver leti sam naprej. `lov.from` mora biti > 0 (0 pomeni izklopljeno). `round2: true` je samo za 2. krog in ni v hashu; v urejevalniku ga ne ponujaj.
+> - **Šefi:** `sablozob` zahteva ledena tla in polici 4 ploščice nad tlemi, `pozeruh` pa police 3 ploščice nad tlemi in entitete `visi` (sicer 3. faza ni rešljiva). `sef.hp` prepiše energijo.
+> - **Kosi:** `chunks/<tema>.json` = `{ theme, chunks[], ends[] }`, kos `{ id, d, w, h, entry {y, k}, exit {y, k}, food, mech, mir, tiles, entities, decor }`; gradi jih
+>   `tools/jamar-chunks.mjs`, sestavlja `daily.js` (`buildDaily`, `mirrorChunk`, `pickChunks`). Rezerva za nivo tedna je kar `buildDaily('<ponedeljek>', lib)` z drugim semenom.
+> - **Ghost:** `jamar_ghosts (level, user_id, time_ms, data)` s `hub.saveGhost / getGhosts / getGhost`; `data` je `toB64(rep)`, največ 12.000 znakov. Smer je po predponi: `nivo:` manj je
+>   bolje, `dnevni:` več je bolje (`time_ms` tam hrani točke). `jamar_save_ghost` pozna samo nivoje iz tabele `jamar_levels` (najkrajši možni čas = `nav.minFrames`),
+>   zato nivoji skupnosti rabijo svojo tabelo ali vejo v funkciji. `makeGhost(rep, L, { who, name, color, look })`, hkrati tečejo 3 brez težav.
+> - **`jamar.sql` že obstaja** in je pognan (migraciji `jamar_ghosts`, `jamar_shop_items`): dopolni ga, ne ustvarjaj ga znova.
+> - **Poštenost:** nadgradnje menjalca (`up`) in 2. krog (`round`) sta v posnetku; objava in dirka morata zahtevati `!up && round !== 2` (glej `asGhost`).
+> - **Trajanje:** `fairness` za vodne nivoje traja dlje (3-2 ima 1102 vozlišč), zato v urejevalniku res v workerju in z zamikom. Testi Jamarja trajajo v Node približno 2 min.
+> - **Preizkus v brskalniku:** v skritem oknu `requestAnimationFrame` stoji; nadomesti ga z ročnim korakom in pošiljaj `keydown`/`keyup` iz mask rešitve.
+> - **Ni narejeno v 86:** lestvica in ghosti za 2. krog, predvajanje celotne Poti z lestvice (samo `?replay=zadnji`), ročni preizkus težavnosti s človekom.
 >
 > Vzor za skupnostne nivoje: `games/motorist/editor*` in `supabase/games/motorist.sql` (`*_custom_levels`,
 > `*_custom_plays`, `*_custom_likes`, `*_weekly`); za dirko v živo: `games/kolo/race.js`, `games/motorist/live.js`.

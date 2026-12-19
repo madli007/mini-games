@@ -3630,3 +3630,39 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - Zvok na uho (glasba in učinki), pravi telefon (dotik, cel zaslon), igralni plošček.
 - Prijava na Supabase: lestvice, nalaganje in združevanje napredka v živo (le testi pravil in offline adapter).
 - `prefers-reduced-motion` (le pregled kode).
+
+# Jamar — 2. del: Ledena doba, Vulkan, Požeruh, menjalec, dnevni nivo, ghosti (prompt 86, 19. 12. 2026, commit `COMMIT`)
+
+## Načrt
+- [x] Ledena doba (3-1 do 3-3): led, sneg, klanci, plavanje s sapo, tanek led, ledene sveče, šef Sablozob
+- [x] Vulkan (4-1 do 4-3): lava, potopne in krhke ploščadi, gejzirji, pepel, let s pterozavrom, dvigajoča se lava, šef Ognjerog
+- [x] Požeruhov brlog (5-1): lov, boj v treh fazah, konec zgodbe, špica, DRUGI LOV (2. krog)
+- [x] Vaški menjalec: zaloga vasi in 6 trajnih nadgradenj, napredek v `game_saves`
+- [x] Dnevni nivo iz 48 kosov in 8 koncev, prvi poskus na lestvico, nato vadba
+- [x] Ghosti prijateljev: `supabase/games/jamar.sql`, do 3 hkrati, predvajanje z lestvice
+- [x] Kozmetika (6 krzen, 5 kijev, 4 sledi), 10 novih dosežkov, 4 nove naloge (veljajo od 21. 12. 2026), oznaka `daily`
+- [x] Testi (`tests/jamar2.js`, 23), README, prompt 87 dopolnjen
+
+## Dnevnik
+- **Uporabnik je potrdil gibanje** (»Dobro je, pusti«) in **postopno težji** potek. Vrednosti 1. dela so nespremenjene, stari posnetki in ghosti veljajo.
+- **Sovražniki 2. kroga** (`round2: true`) niso v hashu nivoja, zato je JSON nivoja en sam za oba kroga.
+- **Časovne lestvice, medalje, ghosti in dnevni nivo so brez nadgradenj**; tek z nadgradnjami šteje le za napredek.
+- **Dnevna lestvica** v eni številki hrani točke in kot razsodnika čas (`dailyBoard`).
+- **Zaloga** je par števcev `{in, out}`: združevanje dveh naprav ne podvoji porabe.
+- **Supabase:** migraciji `jamar_ghosts` in `jamar_shop_items` sta pognani. `jamar_save_ghost` preizkušen v razveljavljeni transakciji (boljši in slabši čas, nemogoč čas,
+  neznan nivo, neposreden vpis zavrnjen). Advisors: le enake vrste opozoril kot pri drugih igrah.
+- Med preizkusom popravljeno: okno menjalca je bilo na ozkem zaslonu preširoko.
+
+## Preverjanja
+- `node tests/run-node.mjs` 712/712 (dobre 4 min, prej približno 2,5), `tests.html` 712/712.
+- `jamar-levels.mjs --check`: vseh 14 nivojev v redu v obeh krogih. `--daily 300 --bot 100`: 300/300 poštenih, bot konča 99/100 (pade le 23. 12. 2026, ledena tema).
+- Skriptne rešitve vseh nivojev in štirih nivojev 2. kroga (1-1, 2-1, 3-1, 4-1).
+- Brskalnik z `?offline=1`, poslani dogodki tipkovnice, pospešeno: dnevni nivo do konca (prvi poskus na lestvico, drugi vadba), ghosti z `?igralec=2`, izbira in predvajanje z
+  lestvice, 5-1 do konca → zgodba → špica → menjalec z nakupom → začetek 2. kroga, kozmetika v igri in trgovini, nadzorna plošča.
+- Velikosti 375×812 (z dotikom), 812×375 (z dotikom) in 1280×800. Konzola brez novih napak.
+
+## Ni bilo preverjeno
+- **Človeško igranje:** težavnost novih nivojev, občutek leta, plavanja in boja s Požeruhom. Igrali so bot in skriptne rešitve.
+- **Cel 2. krog:** rešitev za 4-3 bot ni našel (»arena ni dosežena«), za nivoje brez rešitve je preverjena le poštenost (dosegljivost in hrana).
+- Zvok na uho, pravi telefon, igralni plošček.
+- Prijava na Supabase v živo: ghosti, dnevna lestvica in združevanje napredka med dvema napravama (le SQL in offline adapter).

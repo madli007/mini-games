@@ -26,10 +26,16 @@
       <div class="jm-modes">
         <div class="mg-card mg-stack jm-mode">
           <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Pot</h2><span class="mg-badge" id="potBest"></span></div>
-          <p class="mg-muted mg-small" style="margin:0">Dva sklopa po 3 nivoje z dvema šefoma in bonus soba. 3 življenja, dodatno pri 20.000 točkah, nato vsakih 50.000 in za črke J-A-M-A-R. Gre na lestvico.</p>
+          <p class="mg-muted mg-small" style="margin:0">Pet dežel, 13 nivojev, pet šefov in nato še DRUGI LOV (točke × 1,5). 3 življenja, dodatno pri 20.000 točkah, nato vsakih 50.000 in za črke J-A-M-A-R. Gre na lestvico.</p>
           <button class="mg-btn mg-btn--cyan mg-btn--big mg-btn--block" id="btnPot">Na lov</button>
           <select class="mg-select" id="contSel" aria-label="Nadaljuj od nivoja"></select>
           <button class="mg-btn mg-btn--ghost mg-btn--block" id="btnCont">Nadaljuj</button>
+        </div>
+        <div class="mg-card mg-stack jm-mode">
+          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Dnevni nivo</h2><span class="mg-badge mg-badge--yellow" id="dailyState"></span></div>
+          <p class="mg-muted mg-small" style="margin:0">Danes: <b id="dailyTheme"></b>. Vsak dan nov nivo, za vse enak. <b>Šteje prvi poskus</b>, 3 življenja. Brez nadgradenj — enako za vse.</p>
+          <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnDaily">Na dnevni lov</button>
+          <button class="mg-btn mg-btn--ghost mg-btn--small mg-btn--block mg-hidden" id="dailyRep">▶ Posnetek mojega dnevnega teka</button>
         </div>
         <div class="mg-card mg-stack jm-mode">
           <h2 class="mg-title" style="margin:0">Vadba</h2>
@@ -38,15 +44,23 @@
           <button class="mg-btn mg-btn--big mg-btn--block" id="btnPractice">Vadi</button>
         </div>
         <div class="mg-card mg-stack jm-mode">
-          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Zaloga vasi</h2><span class="mg-badge mg-badge--yellow" id="foodStore"></span></div>
-          <p class="mg-muted mg-small" style="margin:0">Hrana, ki jo prineseš <b>nad kvoto</b>, gre v skupno zalogo. Menjalec, ki jo vzame v zameno, pride v naslednjem delu.</p>
+          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Vaški menjalec</h2><span class="mg-badge mg-badge--yellow" id="foodStore"></span></div>
+          <p class="mg-muted mg-small" style="margin:0">Hrana, ki jo prineseš <b>nad kvoto</b>, gre v zalogo vasi. Menjalec jo vzame v zameno za trajne nadgradnje.</p>
+          <div class="jm-owned" id="upOwned" aria-label="Kupljene nadgradnje"></div>
+          <button class="mg-btn mg-btn--block" id="btnTrader">K menjalcu</button>
           <p class="mg-small" style="margin:0" id="stats"></p>
         </div>
       </div>
 
       <div class="mg-card mg-stack">
         <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Izberi nivo</h2>
-          <label class="mg-check"><input type="checkbox" id="optGhost"> <span>👻 Moj najhitrejši tek</span></label></div>
+          <span class="mg-badge">Brez nadgradenj — enako za vse</span></div>
+        <div class="mg-row" style="flex-wrap:wrap;gap:4px 16px"><span class="mg-small">👻 Ghosti:</span>
+          <label class="mg-check"><input type="checkbox" id="optGhost"> <span>moj najhitrejši</span></label>
+          <label class="mg-check"><input type="checkbox" id="optGhostF"> <span>najboljši prijatelj</span></label>
+          <label class="mg-check"><input type="checkbox" id="optGhostB"> <span>izbrani z lestvice</span></label></div>
+        <div class="mg-small mg-muted" id="ghostPicks"></div>
+        <label class="mg-check mg-hidden" id="optUpRow"><input type="checkbox" id="optUp"> <span>Igraj z nadgradnjami (tak tek ne šteje za lestvice, medalje in ghoste)</span></label>
         <p class="mg-muted mg-small" style="margin:0">Odklenjeni nivoji, neskončno življenj. Lestvici za najkrajši čas (s kvoto) in največ točk. Srebro in zlato za hiter tek, 100 % za vse skrivnosti in črke.</p>
         <div id="levels" class="jm-levels"></div>
       </div>
@@ -69,6 +83,7 @@
             <li><b>↓ + udarec v skoku</b>: kij pod nogami te odbije navzgor in razbije oklep.</li>
             <li><b>↓ + skok</b> na tanki ploščadi: spust skoznjo.</li>
             <li><b>↑ + udarec</b> z vrečo: vrže kamenček.</li>
+            <li><b>↓ + udarec v skoku</b> razbije tudi tanek led. Pod vodo pazi na sapo, mehurčki jo vrnejo.</li>
             <li>Hrana premlatenih živali izgine po 6 s; hitro pobiranje množi točke do ×8.</li>
           </ul>
         </div>
@@ -94,9 +109,11 @@
             <div class="jm-stage" id="stage"><canvas id="cv" width="320" height="200"></canvas></div>
           </div>
           <div class="jm-repctl mg-hidden" id="repCtl">
+            <button type="button" class="mg-btn mg-btn--small" id="repPause" aria-label="Premor predvajanja">⏸</button>
             <button type="button" class="mg-btn mg-btn--small" data-speed="1" aria-pressed="true">×1</button>
             <button type="button" class="mg-btn mg-btn--small" data-speed="2" aria-pressed="false">×2</button>
             <button type="button" class="mg-btn mg-btn--small" data-speed="4" aria-pressed="false">×4</button>
+            <button type="button" class="mg-btn mg-btn--small" id="repSkip" aria-label="Preskoči 10 sekund">⏭ 10 s</button>
           </div>
           <p class="jm-turn mg-small mg-muted">Za večjo sliko obrni telefon ležeče.</p>
         </div>

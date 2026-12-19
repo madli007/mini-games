@@ -333,12 +333,12 @@
   {
     "id": "jamar",
     "name": "Jamar",
-    "description": "Jamski lovec s kijem: premlati dinozavre, naberi dovolj hrane za vas in odpri izhod. Skrivne jame, bonusi in šefi v 16-bitnem slogu.",
+    "description": "Jamski lovec s kijem: pet dežel od gozda do vulkana, pet šefov, plavanje, let s pterozavrom, dnevni nivo in ghosti prijateljev. V 16-bitnem slogu.",
     "icon": "🍖",
     "path": "games/jamar/",
     "players": { "min": 1, "max": 1 },
     "mode": "single",
-    "tags": ["platformer", "arkada", "retro"],
+    "tags": ["platformer", "arkada", "retro", "daily"],
     "status": "live",
     "scoreUnit": "točk",
     "color": "#d9822b",
@@ -346,7 +346,11 @@
       { "id": "play", "tier": "e", "text": "Odigraj Jamarja", "event": "play:jamar", "target": 1, "from": "2026-12-19" },
       { "id": "secrets", "tier": "m", "text": "V Jamarju najdi 3 skrivnosti", "event": "jamar:secret", "target": 3, "from": "2026-12-19" },
       { "id": "boss", "tier": "h", "text": "Premagaj šefa v Jamarju", "event": "jamar:boss", "target": 1, "from": "2026-12-19" },
-      { "id": "w-food", "tier": "w", "text": "V Jamarju naberi 500 kosov hrane ta teden", "event": "jamar:food", "target": 50, "from": "2026-12-21" }
+      { "id": "w-food", "tier": "w", "text": "V Jamarju naberi 500 kosov hrane ta teden", "event": "jamar:food", "target": 50, "from": "2026-12-21" },
+      { "id": "daily", "tier": "m", "text": "Odigraj dnevni nivo Jamarja", "event": "jamar:daily", "target": 1, "from": "2026-12-21" },
+      { "id": "ghost", "tier": "m", "text": "V Jamarju premagaj ghosta prijatelja", "event": "jamar:ghost-beat", "target": 1, "from": "2026-12-21" },
+      { "id": "pozeruh", "tier": "h", "text": "V Jamarju premagaj Požeruha", "event": "jamar:finale", "target": 1, "from": "2026-12-21" },
+      { "id": "w-world", "tier": "w", "text": "Ta teden v Jamarju osvoji 3 dežele (premagaj njihove šefe)", "event": "jamar:world", "target": 3, "from": "2026-12-21" }
     ]
   },
   {

@@ -24,6 +24,8 @@ const skokiParams = JSON.parse(await readFile(new URL('games/skoki/physics-param
 const skokiSql = await readFile(new URL('supabase/games/skoki.sql', root), 'utf8');
 const jIdx = JSON.parse(await readFile(new URL('games/jamar/levels/index.json', root), 'utf8'));
 const jamarLevels = await Promise.all(jIdx.levels.map(async id => JSON.parse(await readFile(new URL(`games/jamar/levels/${id}.json`, root), 'utf8'))));
+const jamarChunks = Object.fromEntries(await Promise.all(['gozd', 'jame', 'led', 'vulkan'].map(async t => [t, JSON.parse(await readFile(new URL(`games/jamar/chunks/${t}.json`, root), 'utf8'))])));
+const jamarSql = await readFile(new URL('supabase/games/jamar.sql', root), 'utf8');
 const koloSql = await readFile(new URL('supabase/games/kolo.sql', root), 'utf8');
 const skokiRef = JSON.parse(await readFile(new URL('tests/fixtures/skoki-ref.json', root), 'utf8'));
 const skokiBotRef = JSON.parse(await readFile(new URL('tests/fixtures/skoki-bot-ref.json', root), 'utf8'));
@@ -88,6 +90,6 @@ for (const m of (await readFile(new URL('games/herodle/collection.js', root), 'u
 for (const c of kroglaCups.cups || []) if (c.ach) codeAch.push({ game: 'krogla', key: c.ach, file: 'games/krogla/levels/cups.json' });
 
 const t0 = Date.now();
-const { fails } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql, jamarLevels });
+const { fails } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql, jamarLevels, jamarChunks, jamarSql, jamarSeeds: 42, jamarBots: 6 });
 console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 process.exit(fails ? 1 : 0);

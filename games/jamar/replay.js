@@ -45,13 +45,14 @@ export function player(rle) {
   return { next: () => (i < a.length ? a[i++] : 0), get done() { return i >= a.length; }, length: a.length };
 }
 
+/** Neobvezni polji: up = maska nadgradenj menjalca (1–63), round: 2 = DRUGI LOV. */
 export function validReplay(r) {
   return !!r && r.v === VERSION && /^[a-z0-9-]{1,24}$/.test(r.id || '') && /^[0-9a-f]{8}$/.test(r.h || '') && MODES.includes(r.mode) &&
     (r.carry == null || (Array.isArray(r.carry) && r.carry.length === 3 && r.carry.every(Number.isInteger))) &&
-    Number.isInteger(r.frames) && r.frames > 0 && typeof r.inputs === 'string' && RLE.test(r.inputs) && JSON.stringify(r).length <= MAX_BYTES;
+    (r.up == null || (Number.isInteger(r.up) && r.up >= 0 && r.up < 64)) && (r.round == null || r.round === 1 || r.round === 2) && Number.isInteger(r.frames) && r.frames > 0 && typeof r.inputs === 'string' && RLE.test(r.inputs) && JSON.stringify(r).length <= MAX_BYTES;
 }
 /** Začetno stanje posnetka na nivoju (JSON ali pripravljen). */
-export const initFor = (rep, level) => simInit({ level, mode: rep.mode, carry: rep.carry ? { score: rep.carry[0], lives: rep.carry[1], nextLife: rep.carry[2] } : null });
+export const initFor = (rep, level) => simInit({ level, mode: rep.mode, up: rep.up || 0, round: rep.round || 1, carry: rep.carry ? { score: rep.carry[0], lives: rep.carry[1], nextLife: rep.carry[2] } : null });
 /** Simuliraj posnetek brez izrisa → končno stanje. */
 export function simulate(rep, level) {
   const s = initFor(rep, level), p = player(rep.inputs);
@@ -59,8 +60,15 @@ export function simulate(rep, level) {
   return s;
 }
 
+/** Zmagovit tek kot ghost nivoja: brez nadgradenj, 1. krog; začetne točke in življenja Poti na gibanje ne vplivajo. */
+export const asGhost = (rep, gained) => { const { carry, up, round, ...r } = rep; return !up && (round || 1) === 1 ? { ...r, mode: 'nivo', score: gained } : null; };
+/** Največja dolžina podatkov ghosta v tabeli jamar_ghosts (base64). */
+export const MAX_GHOST_B64 = 12000;
 const b64 = s => (typeof btoa === 'function' ? btoa(s) : Buffer.from(s, 'binary').toString('base64'));
 const unb64 = s => (typeof atob === 'function' ? atob(s) : Buffer.from(s, 'base64').toString('binary'));
+/** Za objavo (hub.saveGhost): navaden base64 zapisa JSON. */
+export const toB64 = rep => b64(JSON.stringify(rep));
+export function fromB64(str) { try { const r = JSON.parse(unb64(String(str))); return validReplay(r) ? r : null; } catch { return null; } }
 export const toCode = rep => b64(JSON.stringify(rep)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 export function fromCode(code) {
   try { const r = JSON.parse(unb64(String(code).replace(/-/g, '+').replace(/_/g, '/'))); return validReplay(r) ? r : null; } catch { return null; }

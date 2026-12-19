@@ -156,7 +156,12 @@
     {"type":"hrana","x":196,"y":13,"kind":"jajce"},
     {"type":"kristal","x":176,"y":13},
     {"type":"kristal","x":184,"y":13},
-    {"type":"kristal","x":192,"y":13}
+    {"type":"kristal","x":192,"y":13},
+    {"type":"sluzavec","x":13,"y":12,"round2":true},
+    {"type":"oklepnik","x":42,"y":12,"round2":true},
+    {"type":"sluzavec","x":68,"y":25,"round2":true},
+    {"type":"oklepnik","x":83,"y":13,"round2":true},
+    {"type":"oklepnik","x":126,"y":13,"round2":true}
   ],
   "decor": [
 

@@ -67,19 +67,22 @@ export class Px {
 const JX = 38, JY = 52;
 /**
  * Poza: b = spust trupa, lean = nagib, f1/f2 = sprednje in zadnje stopalo [dx, dy], h1/h2 = roki [dx, dy] od ramen,
- * club = kot kija (stopinje, 0 = naprej, 90 = gor) ali null, look: 'boli' | 'veselo'.
+ * club = kot kija (stopinje, 0 = naprej, 90 = gor) ali null, look: 'boli' | 'veselo'. skin = { fur, club, up } (kozmetika in nadgradnje menjalca, glej lookOf).
  */
-function jamar({ b = 0, lean = 0, f1 = [3, 0], f2 = [-3, 0], h1 = [5, 5], h2 = [-4, 6], club = 60, look = '', duck = 0, back = false, axe = false, hair = R.hair }) {
+function jamar({ b = 0, lean = 0, f1 = [3, 0], f2 = [-3, 0], h1 = [5, 5], h2 = [-4, 6], club = 60, look = '', duck = 0, back = false, axe = false, hair = R.hair, skin = {} }) {
+  const F = FURS[skin.fur] || FURS[''], C = CLUBS[skin.club] || CLUBS[''], up = skin.up || 0, kremen = hair !== R.hair;
   const p = new Px(76, 64), hx = JX - lean * 0.3, hipY = JY - 10 + b + duck * 0.4, sx = JX + lean * 0.6, sy = JY - 18 + b + duck;
   // zadnja roka in noga
   p.limb(sx - 2, sy + 1, sx + h2[0], sy + h2[1], 2, 1.8, [P.skinD, P.skinD, P.skin]);
   p.limb(hx - 2, hipY, JX + f2[0], JY - 2 + f2[1], 2.6, 2, [P.skinD, P.skinD, P.skin]);
   p.rect(JX + f2[0] - 2, JY - 1 + f2[1], 6, 2, P.skinD);
+  if (up & 4 && !kremen) { p.ell(sx - 6, sy + 6, 4.6, 5.4, [P.woodD, P.wood, P.woodL]); p.line(sx - 9, sy + 3, sx - 4, sy + 9, P.hair).line(sx - 9, sy + 8, sx - 4, sy + 3, P.hair); }   // večja malha na hrbtu
   // kožuh
-  p.limb(sx, sy + 2, hx, hipY - 1, 5.4, 5.8, R.fur);
-  for (const [x, y] of [[-3, 3], [2, 5], [-1, 8], [4, 2], [-4, 7], [3, 9]]) p.set(sx + x, sy + y, P.hair).set(sx + x + 1, sy + y, P.hair);
-  for (let i = -6; i <= 5; i++) p.set(hx + i, hipY + 4 + ((i + 6) % 3 === 0 ? 1 : 0), P.orange).set(hx + i, hipY + 3, P.orange);
-  p.line(sx - 4, sy - 1, hx + 4, hipY - 4, P.skinL);
+  p.limb(sx, sy + 2, hx, hipY - 1, 5.4, 5.8, F.r);
+  for (const [x, y] of [[-3, 3], [2, 5], [-1, 8], [4, 2], [-4, 7], [3, 9]]) { p.set(sx + x, sy + y, F.spot).set(sx + x + 1, sy + y, F.spot); if (F.big) p.set(sx + x, sy + y + 1, F.spot); }
+  for (let i = -6; i <= 5; i++) p.set(hx + i, hipY + 4 + ((i + 6) % 3 === 0 ? 1 : 0), F.r[1]).set(hx + i, hipY + 3, F.hem || F.r[1]);
+  p.line(sx - 4, sy - 1, hx + 4, hipY - 4, F.sash || P.skinL);
+  if (up & 32 && !kremen) p.ell(hx + 4, hipY + 1, 2.4, 2.4, [P.woodD, P.wood, P.cream]);                  // vrečka kamenčkov
   // sprednja noga
   p.limb(hx + 2, hipY + 1, JX + f1[0], JY - 2 + f1[1], 2.8, 2.2, R.skin);
   p.rect(JX + f1[0] - 2, JY - 1 + f1[1], 7, 2, P.skin); p.set(JX + f1[0] + 4, JY + f1[1], P.skinL);
@@ -101,15 +104,20 @@ function jamar({ b = 0, lean = 0, f1 = [3, 0], f2 = [-3, 0], h1 = [5, 5], h2 = [
       if (look === 'veselo') p.rect(gx + 2, gy + 4, 5, 2, P.white).line(gx + 2, gy + 6, gx + 6, gy + 6, P.redD); else p.line(gx + 3, gy + 5, gx + 6, gy + 5, P.redD);
     }
     p.ell(gx - 3, gy + 1.5, 1.4, 1.6, [P.skinD, P.skin, P.skin]);
+    if (up & 1 && !kremen) p.ell(sx + 3, sy + 2, 1.6, 1.6, [P.redD, P.red, P.pink]);                        // srček na vratu
+    if (up & 16 && !kremen) p.limb(gx - 6, gy + 2, gx - 8, gy - 12, 0.8, 0.8, [P.greenD, P.green, P.greenL]);   // trstika za sapo
   }
   // kij in sprednja roka
   const ax = sx + 2 + h1[0], ay = sy + 1 + h1[1];
   const weapon = () => {
     if (club == null) return;
     const a = (club * Math.PI) / 180, ux = Math.cos(a), uy = -Math.sin(a);
-    p.limb(ax - ux * 2, ay - uy * 2, ax + ux * 15, ay + uy * 15, 1.1, axe ? 1.1 : 3.3, R.wood);
+    const len = up & 8 ? 18 : 15, th = (up & 2 ? 4.2 : 3.3) * (C.thin || 1);
+    p.limb(ax - ux * 2, ay - uy * 2, ax + ux * len, ay + uy * len, 1.1, axe ? 1.1 : th, axe ? R.wood : C.r);
+    if (!axe && C.head) p.ell(ax + ux * (len - 2), ay + uy * (len - 2), th + 1.4, th + 1, C.head);
+    if (!axe && C.knob) for (const o of [-2.4, 2.4]) p.ell(ax + ux * len - uy * o, ay + uy * len + ux * o, 2.4, 2.4, C.r);
     if (axe) { const bx = ax + ux * 13, by = ay + uy * 13; p.ell(bx, by, 4.4, 4.4, R.stone); p.set(bx - 1, by, P.stoneD).set(bx + 1, by + 1, P.stoneD); }
-    else for (const [t, o] of [[8, 2], [11, -3], [14, 2], [15, -1]]) p.set(ax + ux * t - uy * o, ay + uy * t + ux * o, P.cream);
+    else if (C.dot) for (const [t, o] of [[8, 2], [11, -3], [14, 2], [15, -1]]) p.set(ax + ux * t - uy * o, ay + uy * t + ux * o, C.dot);
   };
   if (hair !== R.hair) { p.ell(JX, JY - 10, 10, 10, R.stone); p.ell(JX, JY - 10, 3, 3, P.shade); for (const [x, y] of [[-5, -3], [4, 4], [3, -6], [-4, 5]]) p.set(JX + x, JY - 10 + y, P.stoneD).set(JX + x + 1, JY - 10 + y, P.stoneD); }
   weapon();
@@ -117,6 +125,27 @@ function jamar({ b = 0, lean = 0, f1 = [3, 0], f2 = [-3, 0], h1 = [5, 5], h2 = [
   p.ell(ax, ay, 1.8, 1.8, R.skin);
   return p.outline();
 }
+/* ------------------------------------------------------------ kozmetika (shared/cosmetics.js → ključi) */
+export const FURS = {
+  '': { r: R.fur, spot: P.hair },
+  rjavo: { r: [P.woodD, P.hairL, P.wood], spot: P.woodD, sash: P.cream },
+  leopardje: { r: [P.gold, P.yellow, P.cream], spot: P.ink, big: true, hem: P.gold },
+  snezno: { r: [P.stoneL, P.white, P.white], spot: P.skyL, hem: P.stoneL, sash: P.sky },
+  mamutovo: { r: [P.ink, P.redD, P.hairL], spot: P.woodD, big: true, hem: P.hair, sash: P.white },
+  ognjeno: { r: [P.redD, P.red, P.orange], spot: P.yellow, hem: P.yellow, sash: P.ink },
+  zlato: { r: [P.gold, P.yellow, P.white], spot: P.white, hem: P.gold, sash: P.red },
+};
+export const CLUBS = {
+  '': { r: R.wood, dot: P.cream },
+  grcasti: { r: [P.woodD, P.hair, P.hairL], dot: P.green, knob: true },
+  kost: { r: [P.stoneL, P.cream, P.white], thin: 0.6, knob: true },
+  bat: { r: R.wood, head: R.stone },
+  ledeni: { r: [P.blue, P.sky, P.white], dot: P.white },
+  obsidian: { r: [P.ink, P.purpleD, P.purple], dot: P.pink, head: [P.ink, P.shade, P.purple] },
+};
+/** Videz → pripona sprita: '@krzno.kij.nadgradnje'. */
+export const lookOf = (c = {}, up = 0) => { const a = FURS[c.fur] ? c.fur : '', b = CLUBS[c.club] ? c.club : ''; return a || b || up ? `@${a}.${b}.${up}` : ''; };
+const skinOf = s => { const [fur, club, up] = (s || '..0').split('.'); return { fur, club, up: +up }; };
 const run = k => {                              // 6 sličic teka
   const a = (k / 6) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
   return { b: -Math.abs(s) * 1.6, lean: 3, f1: [c * 8, -Math.max(0, -s) * 6], f2: [-c * 8, -Math.max(0, s) * 6], h1: [4 - c * 4, 5 - Math.abs(c)], h2: [-2 + c * 5, 5], club: 62 + s * 8 };
@@ -133,6 +162,8 @@ const POSES = {
   boli: [{ look: 'boli', lean: -4, h1: [6, -5], h2: [-7, -3], f1: [7, -3], f2: [-1, 0], club: 120 }],
   zmaga: [{ look: 'veselo', h1: [4, -8], h2: [-5, -7], club: 88 }, { look: 'veselo', h1: [5, -9], h2: [-6, -8], club: 70, b: -3, f1: [4, -4], f2: [-4, -3] }],
   kolo: [{ look: 'veselo', hair: R.red, b: -22, club: null, f1: [2, -22], f2: [-2, -23], h1: [7, -2], h2: [-6, -1] }, { look: 'veselo', hair: R.red, b: -22, club: null, f1: [-2, -23], f2: [2, -22], h1: [7, -5], h2: [-6, 1] }],   // Kremen na enokolesu
+  plava: [{ lean: 6, f1: [-4, -3], f2: [-9, -6], h1: [9, -1], h2: [4, 6], club: 30 }, { lean: 6, f1: [-8, -6], f2: [-4, -2], h1: [4, 6], h2: [8, 0], club: -20 }],
+  leti: [{ lean: 3, b: -2, f1: [7, -5], f2: [4, -4], h1: [7, 2], h2: [4, 4], club: 100 }, { lean: 4, b: -2, f1: [7, -5], f2: [4, -4], h1: [8, 0], h2: [4, 4], club: 12 }],
   mece: [{ lean: 3, h1: [8, -2], h2: [-5, 2], club: null, f1: [6, 0], f2: [-5, 0] }],
 };
 
@@ -259,7 +290,9 @@ function crystal(p, r) {
 
 /* ------------------------------------------------------------ predpomnilnik */
 const cache = new Map();
-function build(name, k) {
+function build(full, k) {
+  const [name, sk] = full.split('@');
+  if (sk) { const axe = name.endsWith('+'), list = POSES[axe ? name.slice(0, -1) : name]; return { p: jamar({ ...list[k % list.length], axe, skin: skinOf(sk) }), ox: JX, oy: JY + 1 }; }
   if (POSES[name]) return { p: jamar(POSES[name][k % POSES[name].length]), ox: JX, oy: JY + 1 };
   if (name.endsWith('+') && POSES[name.slice(0, -1)]) return { p: jamar({ ...POSES[name.slice(0, -1)][k % POSES[name.slice(0, -1)].length], axe: true }), ox: JX, oy: JY + 1 };
   if (MOBS[name]) { const [w, h, f] = MOBS[name], p = new Px(w, h + 1), d = k >= 10; f(p, d ? k - 10 : k, d); return { p: p.outline(), ox: w >> 1, oy: h }; }
@@ -269,6 +302,9 @@ function build(name, k) {
 }
 /** Registracija sprita (šefa iz bosses/*.draw.js): [w, h, ox, oy, riši(p, k)]. */
 export function addSprite(name, def) { THINGS[name] = def; }
+/** Registracija živali (sprites2.js): [w, h, riši(p, k, omamljen)], sidro spodaj na sredini. */
+export const addMob = (name, def) => { MOBS[name] = def; };
+export { EYE, legs4 };
 export function spr(name, k = 0, { flip = false, white = false } = {}) {
   const id = `${name}|${k}|${flip ? 1 : 0}${white ? 1 : 0}`;
   let s = cache.get(id);

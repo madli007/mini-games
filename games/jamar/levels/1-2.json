@@ -129,7 +129,13 @@
     {"type":"hrana","x":235,"y":15,"kind":"goba"},
     {"type":"hrana","x":237,"y":15,"kind":"goba"},
     {"type":"izhod","x":263,"y":15},
-    {"type":"rilcek","x":259,"y":15}
+    {"type":"rilcek","x":259,"y":15},
+    {"type":"skakavcek","x":73,"y":13,"round2":true},
+    {"type":"skakavcek","x":84,"y":15,"round2":true},
+    {"type":"zaletavec","x":137,"y":12,"round2":true},
+    {"type":"zaletavec","x":143,"y":18,"round2":true},
+    {"type":"skakavcek","x":234,"y":15,"round2":true},
+    {"type":"zaletavec","x":252,"y":15,"round2":true}
   ],
   "decor": [
     {"kind":"vrba","x":7,"y":15},
