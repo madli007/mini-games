@@ -3666,3 +3666,22 @@ trkalniki ploščic namesto Kenneyjevih mrež in reševalec že ob prvi luknji.
 - **Cel 2. krog:** rešitev za 4-3 bot ni našel (»arena ni dosežena«), za nivoje brez rešitve je preverjena le poštenost (dosegljivost in hrana).
 - Zvok na uho, pravi telefon, igralni plošček.
 - Prijava na Supabase v živo: ghosti, dnevna lestvica in združevanje napredka med dvema napravama (le SQL in offline adapter).
+
+# Nočna straža — prototip ene bitke (serija nocna-straza, faza 01, 19. 12. 2026, commit `HASH`)
+
+Prompt: `prompts/nocna-straza/01-prototip.md`. Stanje: **prototip igralen, čaka uporabnikova odločitev** (nadaljuj / popravi / opusti).
+Igra: `prototypes/nocna-straza/` (ni v `games.json`), `?seed=` ponovi bitko, `?postavitev=A|B|C` izbere postavitev.
+
+- Pravila (`rules/`) so čista in ločena od prikaza (`view/`); predogled je ista koda kot izvedba. Uglašene številke, simulacija in
+  odstopanja od prompta so v dnevniku v `prompts/nocna-straza/NACRT.md`.
+- **Odprto:** previdni bot zmaga v vseh bitkah (cilj 60–90 %), brezskrbni v 94 %. Ostali cilji uglaševanja so doseženi.
+
+## Preverjanja
+- `node prototypes/nocna-straza/tests/run-node.mjs` 49/49, `--sim 200`; `node tests/run-node.mjs` 712/712.
+- Brskalnik: cele bitke z botom skozi vmesnik (vse postavitve; poraza izzvana s čakanjem), ena odigrana ročno skoraj do konca; po vsakem dejanju se prikaz ujema s stanjem.
+- Dotik na 375×812: 340 tarč in 532 puščic v obeh pogledih, vse zadete prav (posneti dogodki). Poteg, razveljavitev.
+- Velikosti 375×812, 375×600, 740×360 in 1280×720. Konzola brez napak.
+
+## Ni bilo preverjeno
+- **Ali je zabavno:** to odloči uporabnik. Občutek udarca v polni hitrosti (brskalnik v aplikaciji je risal le okoli 19 sličic na sekundo).
+- Zvok na uho, vibracija, pravi telefon in `prefers-reduced-motion`.

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nočna straža — prototip</title>
+<!-- PROTOTIP ene bitke (ni v games.json). Načrt: prompts/nocna-straza/NACRT.md -->
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <header id="bar">
+    <span id="turn"></span>
+    <span id="star" title="Junaštvo"></span>
+    <span id="left" title="Preostali sovražniki"></span>
+    <span class="gap"></span>
+    <button id="bView" class="ic" aria-label="Pogled"></button>
+    <button id="bSound" class="ic" aria-label="Zvok">🔊</button>
+    <button id="bHelp" class="ic" aria-label="Pomoč">?</button>
+  </header>
+  <section id="field"><canvas id="cv"></canvas><div id="banner"></div></section>
+  <section id="panel">
+    <div id="info"><p id="msg"></p><div id="acts"></div></div>
+    <div id="hand"></div>
+    <div id="foot">
+      <span id="res"></span>
+      <button id="bUndo">↶ Razveljavi</button>
+      <button id="bEnd">Končaj potezo</button>
+    </div>
+  </section>
+</main>
+<div id="modal" hidden></div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

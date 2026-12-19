@@ -1,6 +1,6 @@
 # Nočna straža 01 — prototip ene bitke
 
-> **Stanje:** ⬜ čaka
+> **Stanje:** ✅ izvedeno 19. 12. 2026 (commit `HASH`). Uglašene številke in odstopanja: dnevnik v [`NACRT.md`](NACRT.md).
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/nocna-straza/NACRT.md in v celoti izvedi prompts/nocna-straza/01-prototip.md.«**

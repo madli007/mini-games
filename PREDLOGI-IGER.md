@@ -33,7 +33,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 74. Letalska patrulja (C64 slog, izvedba točke 29) | ✅ 1. in 2. del (`aa3c06c`, `445eb3f`) | `games/patrulja/` (prompta 58, 59) |
 | 72. Kamnito kolo (C64 slog) | ✅ 1. del (`4dd3b93`), 2. del (`fe8bd82`) | `games/kolo/` (prompt 60), prompt 61 |
 | 77. Arkana (zbirateljska igra s kartami, paketki, trgovanje) | 🟡 (📝 77) | `games/arkana/` (72 ✅, 73 ✅, 74 ✅, 75 ✅, 76 ✅), prompt 77 |
-| 83. Nočna straža (taktika s kartami, samo za enega igralca) | 📝 | [`prompts/nocna-straza/NACRT.md`](prompts/nocna-straza/NACRT.md) (velika serija, najprej prototip) |
+| 83. Nočna straža (taktika s kartami, samo za enega igralca) | 🟡 prototip (`HASH`), čaka odločitev | [`prompts/nocna-straza/NACRT.md`](prompts/nocna-straza/NACRT.md) (velika serija), `prototypes/nocna-straza/` |
 | Vse ostale točke | ⬜ | — |
 
 ## Osnova: hub repo
@@ -1002,7 +1002,7 @@ Prva igra, zasnovana za **~18 promptov** (ne 2–4): dolga kampanja, ki se igra 
 na majhnem bojišču + baza med misijami z odnosi med junaki (uporabniku je bila všeč ta zvrst). Svet, liki, imena in
 pravila so naši, ne kopija obstoječe igre.
 
-83. 📝 **Nočna straža (taktika s kartami, baza, kampanja)** ★★★ — načrt serije [`prompts/nocna-straza/NACRT.md`](prompts/nocna-straza/NACRT.md)
+83. 🟡 **Nočna straža (taktika s kartami, baza, kampanja)** ★★★ — načrt serije [`prompts/nocna-straza/NACRT.md`](prompts/nocna-straza/NACRT.md)
     - **Velja načrt, ne spodnji opis, kjer se razlikujeta (19. 12. 2026):** izključno za enega igralca (brez sodelovalne misije,
       dnevnega izziva, lestvic in ghostov), najprej prototip ene bitke, nato eno poglavje s 5 misijami, baza šele za njim.
     - **Svet:** junaki iz slovenskega izročila (Peter Klepec, Martin Krpan, Vila, Kurent, Desetnica, trentarski
@@ -1170,7 +1170,7 @@ Hub, Ladjice, Krogla, Rušilec, Zaporedje, Herodle (1–2) in Dirka frnikol (1. 
 3. **Party igre** (11–13) za večjo družbo: Kdo je izdajalec, Kviz.
 4. **Večje nove igre:** Rudar (57) → Alu obramba (58) → Topovi (59) → Bomba arena (7) → Plemena (1).
    Nove ideje (14. 12. 2026): Župan (81) → Obramba prelaza (82) → Spust v brezno (79) → Cesta čez prelaz (80).
-   **Velik projekt (17. 12. 2026):** Nočna straža (83), 18 faz, načrt napisan; naslednji je prototip (`prompts/nocna-straza/01-prototip.md`).
+   **Velik projekt (17. 12. 2026):** Nočna straža (83), 18 faz, prototip narejen (`prototypes/nocna-straza/`), čaka uporabnikova odločitev.
    **Veliki projekti (18. 12. 2026):** Zimske igre (88) → Liga prijateljev (84) → Arkana: 2. leto (89); ostali v razdelku
    »Veliki projekti: nove igre in razširitve«.
    **Kresnik (61)** ima prompte že napisane (36–39) in se lahko začne kadarkoli.

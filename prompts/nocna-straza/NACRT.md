@@ -1,7 +1,7 @@
 # Nočna straža — načrt serije
 
-> **Stanje:** načrt napisan 19. 12. 2026, narejeno **0/18**. Naslednji korak: [`01-prototip.md`](01-prototip.md).
-> Po njem se serija **ustavi** do uporabnikove odločitve (»Odločitev po prototipu« spodaj).
+> **Stanje:** načrt napisan 19. 12. 2026, narejeno **1/18**. Prototip (faza 01) je narejen: `prototypes/nocna-straza/`.
+> Serija zdaj **čaka na odločitev A** (»Odločitev po prototipu« spodaj). Sklop 2 se piše šele po njej.
 >
 > Izvor: točka 83 v [`PREDLOGI-IGER.md`](../../PREDLOGI-IGER.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -169,7 +169,7 @@ Podrobni prompti obstajajo samo za napisani sklop. Ostale vrstice so smer in se 
 | # | Faza | Cilj | Predpogoj | Na koncu mora delovati | Stanje | Commit |
 |---|---|---|---|---|---|---|
 | **Sklop 1: prototip** | | | | | | |
-| 01 | [prototip](01-prototip.md) | ena bitka v `prototypes/nocna-straza/` | — | bitka od začetka do konca na telefonu in namizju, testi pravil | ⬜ | |
+| 01 | [prototip](01-prototip.md) | ena bitka v `prototypes/nocna-straza/` | — | bitka od začetka do konca na telefonu in namizju, testi pravil | ✅ | `HASH` |
 | | **⏸ Odločitev A** | nadaljuj / popravi / opusti | 01 | | | |
 | **Sklop 2: prvo poglavje** (prompti še niso napisani) | | | | | | |
 | 02 | motor | pravila na novo v `games/nocna-straza/engine/`, karte kot podatki z validatorjem, avtopilot | A = nadaljuj | testi, avtopilot odigra bitko; igra je `"soon"` | ⬜ | |
@@ -223,6 +223,32 @@ Ob odločitvi povej tudi: ali napovedi napadov (O6) pomagajo ali dušijo in ali 
 | Krpan in Klepec sta si preveč podobna | 01, 06 | Klepec meče in teče, Krpan odriva okoli sebe in prenese več |
 
 ## Dnevnik sprememb
+
+- **19. 12. 2026 — faza 01, prototip** (`prototypes/nocna-straza/`, commit `HASH`). Čaka odločitev A.
+  - **Uglašene številke (faza 02 jih prenese; drugače kot v tabelah prompta 01):** škoda vedomec 3, mora 3, volkodlak 4 (prej 2, 2, 3);
+    premik vseh 3 (prej 2); začetno junaštvo 2 ★ (prej 1); **11 sovražnikov** (prej 8): 5 na začetku, po 1. potezi 2 vedomca in mora, po 2. potezi
+    volkodlak, mora in vedomec. Zdravje, karte (razen Vabečega klica), zemljevid, sodi 3, hlodi 3 in `1 + r` so po načrtu.
+  - **Vabeči klic** ni več vezan na ravno črto: tarča do 5 polj, potegne jo po eni osi proti Vili (največ do njene vrstice ali stolpca,
+    v isti črti do polja pred njo). Prej je bil na začetku poteze skoraj vedno neigralen (2 % rabe, zdaj 11 %).
+  - **Okrepitev** na zasedenem polju počaka samo enkrat, nato pride na najbližje prosto polje. Sicer junak na tem polju bitko ustavi za vedno.
+  - **Razlage nejasnih mest:** Izruvani hrast in Udarec ob tla zadeneta sovražnike in sode, junakov ne. Sunek vetra in Vabeči klic lahko premakneta
+    tudi junaka. Strel more gre čez vodnjak. Omotičen volkodlak se v tisti potezi tudi ne premakne. Udarec vedomca na predmet nima
+    učinka. Pred 1. potezo se sovražniki ne premaknejo, zato napade le eden. Sovražnik, ki ga premaga napad drugega sovražnika, šteje posebej (»med sabo«) in ne da ★.
+  - **Simulacija** (`--sim 200`, 600 bitk na bota). Cilji: zmaga 60–90 %, 4–6 potez, okolje ≥ 60 %, trk ≥ 3 na voljo ≥ 70 % potez.
+
+    | Bot | Zmaga (A / B / C) | Potez ob zmagi | Okolje / udarci / med sabo | Trk ≥ 3 na voljo | Padlih junakov |
+    |---|---|---|---|---|---|
+    | previdni (upošteva napovedi) | **100 %** (100 / 100 / 100) | 4,8 | 70 / 22 / 9 % | 81 % | 0,04 |
+    | brezskrbni (napovedi ne gleda) | **94 %** (89 / 96 / 96) | 5,3 | 74 / 24 / 1 % | 73 % | 0,71 |
+
+    **Cilj za zmage ni dosežen:** kdor gleda napovedi, zmaga vedno, tudi ob +1 škode, +1 zdravja in več sovražnikih. Pritisk mora v fazah 04–05
+    priti iz ciljev misij (zaščita, omejene poteze), ne iz večjih številk. Raba kart je enakomerna (3–11 %), ene same najboljše karte ni.
+  - **Opazke iz igranja** (ena bitka skoraj do konca in dve začeti, ostale je v vmesniku odigral bot). Dobro: porinjen sod, ki podre tri; izmik
+    Krpana, zaradi katerega se volkodlak zaleti v moro. Slabše: (1) ko sodov in hlodov zmanjka, je zadnja poteza le lov na ostanek; (2) prva poteza je mirna;
+    (3) Zdravilna rosa je ob polnem zdravju mrtva karta. Popravljeno med fazo: Vabeči klic, premalo napadov v 2. potezi, tiho preklicana karta ob dotiku
+    nedosegljivega bitja (zdaj pove razlog in ostane izbrana).
+  - **Prikaz:** Canvas 2D in SVG lutke, polje na 375 px je 56 × 42 px (rob za puščice), ne 60 × 45. Karta traja do 1,6 s (večinoma okoli 1 s), sovražnikova
+    poteza 1,6–3,6 s; dotik pospeši.
 
 - **19. 12. 2026** — načrt. Glede na predlog 83 odpadejo sodelovalna misija, dnevni izziv in lestvica ter predmeti v
   trgovini, prototip pride prvi, baza pa za prvim poglavjem.
