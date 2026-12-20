@@ -13,6 +13,9 @@ import { REGION_IMAGES } from '../games/arkana/art/pokrajine/img/index.js';
 import { portraitId, PORTRAITS, LANDSCAPES } from '../games/arkana/art/kampanja.js';
 import { NODES, REGIONS } from '../games/arkana/campaign/data.js';
 import kzSimboli from '../games/kazino/art/simboli/art.config.js';
+import pinballArt from '../games/pinball/art/art.config.js';
+import { PINBALL_ART } from '../games/pinball/art/img/index.js';
+import { artUrl as pinballArtUrl, stripHeight } from '../games/pinball/src/engine/backglass.js';
 import aluEnote from '../games/alu-obramba/art/enote/art.config.js';
 import aluHale from '../games/alu-obramba/art/hale/art.config.js';
 import aluSef from '../games/alu-obramba/art/sef/art.config.js';
@@ -22,7 +25,7 @@ import kzOzadja from '../games/kazino/art/ozadja/art.config.js';
 import { CONFIG as ZLATOROG } from '../games/kazino/machines/zlatorog.js';
 
 /** Konfiguracije iger z AI grafiko (nova igra: dodaj sem). */
-const CONFIGS = { arkana: arkanaArt, hub: hubArt, 'arkana/portreti': portretiArt, 'arkana/pokrajine': pokrajineArt,
+const CONFIGS = { arkana: arkanaArt, hub: hubArt, pinball: pinballArt, 'arkana/portreti': portretiArt, 'arkana/pokrajine': pokrajineArt,
   'kazino/simboli': kzSimboli, 'kazino/visoki': kzVisoki, 'kazino/ozadja': kzOzadja,
   'alu-obramba/enote': aluEnote, 'alu-obramba/hale': aluHale, 'alu-obramba/sef': aluSef, 'alu-obramba/zgodba': aluZgodba };
 
@@ -35,6 +38,14 @@ const items = [
 const cfg = { game: 'test', title: 'Test', imgPath: 'games/test/art/img/', spec: { w: 768, h: 576, aspect: '4:3', maxKB: 150, format: 'webp' } };
 
 export function artToolsTests(test, { eq, ok }) {
+  test('art: pinball — naslovnica in backglass obeh miz, brez slike rezerva, pas ne vzame prostora mizi', () => {
+    const ids = pinballArt.items().map(i => i.id);
+    eq(ids.join(), 'alu-naslovnica,alu-backglass,bozic-naslovnica,bozic-backglass');
+    for (const id of Object.keys(PINBALL_ART)) ok(ids.includes(id), 'manifest: ' + id);
+    ok(/art\/img\/alu-backglass\.webp\?v=/.test(pinballArtUrl('alu-backglass')), 'url');
+    eq([pinballArtUrl('ni-slike'), pinballArtUrl(undefined), pinballArtUrl('toString')], [null, null, null]);
+    eq([stripHeight(0, 350), stripHeight(60, 350), stripHeight(90, 350), stripHeight(900, 320)], [0, 0, 82, 180]);
+  });
   test('art: kazino — simbol za vsak simbol avtomata, wild čez kolut, alfa v navodilu', () => {
     eq(kzSimboli.items().map(i => i.id).join(), ZLATOROG.symbols.join());
     ok(kzVisoki.items().some(i => i.id === ZLATOROG.symbols[ZLATOROG.wild]), 'visoki wild');

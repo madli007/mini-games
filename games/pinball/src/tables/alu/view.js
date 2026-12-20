@@ -33,6 +33,7 @@ export const dmd = {
 
 export const ui = {
   title: CFG.naslov,
+  art: { cover: 'alu-naslovnica', glass: 'alu-backglass', focus: '52%' },
   version: CFG.verzija,
   subtitle: CFG.podnaslov,
   companies: CFG.imena.podjetja,

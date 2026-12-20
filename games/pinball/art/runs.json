@@ -1,0 +1,44 @@
+[
+  {
+    "t": "2026-12-20 10:47",
+    "asked": [
+      "alu-naslovnica",
+      "alu-backglass",
+      "bozic-naslovnica",
+      "bozic-backglass"
+    ],
+    "done": [
+      "alu-naslovnica",
+      "alu-backglass",
+      "bozic-naslovnica",
+      "bozic-backglass"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 6,
+    "usage": {
+      "h5": 4,
+      "week": 1,
+      "reset": "2026-12-20T15:36:50.000Z"
+    }
+  },
+  {
+    "t": "2026-12-20 10:52",
+    "asked": [
+      "alu-backglass",
+      "bozic-backglass"
+    ],
+    "done": [
+      "alu-backglass",
+      "bozic-backglass"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 4,
+    "usage": {
+      "h5": 8,
+      "week": 1,
+      "reset": "2026-12-20T15:36:50.000Z"
+    }
+  }
+]

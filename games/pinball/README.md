@@ -8,7 +8,7 @@
 Moderen pinball za hec v brskalniku: lastna 2D fizika, WebGL izris z bloomom, brušenim aluminijem
 in animirano talino, barvni DMD zaslon, svetlobni šovi, proceduralna glasba in efekti.
 Čisti HTML + JavaScript (ES moduli), **brez build koraka in brez knjižnic**. Teksture, zvok in glasba so generirani v kodi;
-edina slikovna datoteka je logotip v `assets/logos/impol.png`.
+slikovne datoteke so logotip `assets/logos/impol.png` ter naslovnici in sliki »backglass« v `art/img/` (neobvezne, brez njih je videz enak kot prej).
 
 Na mizi so prava podjetja skupine Impol in Alcad (Impol LLT, PCP, FT, Stampal SB, Rondal, R in R, Servis, Kadring,
 Seval, TLM, Alcloud).
@@ -128,6 +128,7 @@ src/engine/               MOTOR — brez imen in koordinat katerekoli mize
   shots.js                merilec strelov (mapa strelov)
   debug.js                ?debug=1 sloj, drsniki, korak za korakom
   leaderboard.js          lestvica huba po uporabniku, arhiv scores
+  backglass.js            naslovnica v meniju in slika ohišja (view.ui.art = { cover, glass, focus }; slike: art/img/, opisi: art/art.config.js)
   ui.js, input.js, audio.js, storage.js, bus.js
   render/                 renderer (kamera, efekti, kakovost), scene (dinamični sloj iz T), art (privzet statični izris),
                           gl (WebGL, bloom), lights (svetlobni šovi), dmd (DMD 128×32)

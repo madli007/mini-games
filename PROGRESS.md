@@ -3707,7 +3707,7 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - **Časi s sunkom** ne gredo na lestvico; dva kroga imata svojo lestvico.
 - **Ultra brez AO:** senčenje v kotih je ob imenih in prosojnih ghostih risalo črne črte, zato je v tej igri izklopljeno.
 - **Adventni koledar** je nespremenjen: dirka je v testu na seznamu poznejših iger (odločitev uporabnika z 18. 12. 2026).
-- **Naslovna slika** za kartico ni narejena (opis je v `games/hub/art/art.config.js`), do takrat je rezervna kartica.
+- **Naslovna slika** za kartico je iz Codexa (ImageGen), dodana 20. 12. 2026.
 
 ## Generator prog
 `node tools/dirka-tracks.mjs --check` (40 dirk 8 botov s trki na progo), vseh 5 ✓:
@@ -3736,3 +3736,16 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - **Supabase v živo:** sobe, zamik in omejitve sporočil (le offline adapter), oddaja časov na pravo lestvico. Igra z 8 ljudmi.
 - Pravi telefon: dotik z več prsti, nagib, hitrost izrisa. V brskalniku aplikacije je bilo 10–50 sličic/s.
 - Zvok na uho.
+
+# Pinball: naslovnici in »backglass« (20. 12. 2026, PREGLED-GRAFIKE.md točka 9)
+
+## Dnevnik (pinball slike)
+- 4 slike 1280 × 720 iz Codexa: `games/pinball/art/` (seznam `pinball` v `tools/art.mjs`), za Alu in Božični pinball po ena naslovnica in en backglass.
+- Naslovnica je vrh začetnega menija. Backglass je na širokem zaslonu na vrhu desnega stolpca, na telefonu pas nad DMD-jem,
+  vendar samo v prostem prostoru: velikost mize se ne spremeni, na nizkih telefonih (375 × 667) pasu ni.
+- Osvetlitev backglassa sledi igri (pred igro svetel, med igro zatemnjen, pri multiballu utripa; pri zmanjšanem gibanju ne).
+- Rezerva: brez slike ali ob napaki nalaganja sta meni in ohišje enaka kot prej. Motor: `src/engine/backglass.js`.
+- Testi: pinball 180/180, vsi 728/728. Brskalnik: 1440 × 900, 1280 × 640, 375 × 812, 375 × 667, konzola brez napak.
+
+## Ni bilo preverjeno (pinball slike)
+- Utripanje pri multiballu v živi igri in pravi telefon.

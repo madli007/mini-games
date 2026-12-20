@@ -79,6 +79,7 @@ export const dmd = {
 
 export const ui = {
   title: CFG.naslov,
+  art: { cover: 'bozic-naslovnica', glass: 'bozic-backglass', focus: '26%' },   // pas: obrazi dobrih mož
   version: CFG.verzija,
   subtitle: CFG.podnaslov,
   hint: 'ENTER za začetek · ✉ Pisma (desni orbit) = načini · 3 darila v vreči = Darilni multiball · vsi mini-wizardi = POLNOČ',

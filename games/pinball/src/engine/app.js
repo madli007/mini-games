@@ -12,6 +12,7 @@ import { DMD } from './render/dmd.js';
 import { Audio } from './audio.js';
 import { UI } from './ui.js';
 import { setupInput } from './input.js';
+import { Backglass } from './backglass.js';
 import * as Store from './storage.js';
 import * as Board from './leaderboard.js';
 
@@ -163,6 +164,7 @@ export function startApp(table, view = {}, opts = {}) {
   });
 
   /* ---------------- postavitev ---------------- */
+  const glass = new Backglass(view.ui?.art, () => layout());
   function layout() {
     const vw = window.innerWidth, vh = window.innerHeight;
     const wide = vw >= 1020 && vw / vh > 1.15;
@@ -176,6 +178,7 @@ export function startApp(table, view = {}, opts = {}) {
     const availH = vh - pad - extra;
     let tw = Math.min(availW, availH / (H / W + dmdK));
     tw = Math.max(200, Math.floor(tw));
+    glass.layout(wide, availH - tw * (H / W + dmdK), tw);
     $('backbox').style.width = tw + 'px';
     $('pf').style.width = tw + 'px';
     $('pf').style.height = Math.round(tw * H / W) + 'px';
@@ -216,6 +219,7 @@ export function startApp(table, view = {}, opts = {}) {
     let lvl = 0;
     if (game.state === 'play' || game.state === 'bonus') lvl = game.rules.musicLevel ? game.rules.musicLevel() : (game.multi ? 3 : 1);
     if (lvl !== audio.intensity) audio.setIntensity(lvl);
+    glass.setLevel(lvl);
     if (view.music && audio.music) {
       const th = lvl === 0 ? 'attract' : game.rules.musicTheme ? game.rules.musicTheme() : 'igra';
       if (audio.music.theme !== th) audio.setTheme(th);

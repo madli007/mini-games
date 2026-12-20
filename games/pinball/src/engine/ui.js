@@ -4,6 +4,7 @@
    Lestvica je skupna lestvica huba (po uporabniku, engine/leaderboard.js).
    ===================================================================== */
 import { QUALITY, QUALITY_ORDER, PHYSICS_VERSION, fmt } from './config.js';
+import { artUrl } from './backglass.js';
 import * as Store from './storage.js';
 import * as Board from './leaderboard.js';
 
@@ -76,7 +77,9 @@ export class UI {
   showStart() {
     const V = this.V;
     const logo = V.logo ? `<img class="brand-logo" src="${esc(V.logo)}" alt="${esc(V.logoAlt || '')}" onerror="this.remove()">` : '';
+    const cover = artUrl(V.art?.cover);
     this.open(`
+      ${cover ? `<img class="cover" src="${esc(cover)}" alt="" onerror="this.parentNode.classList.remove('has-cover');this.remove()">` : ''}
       ${logo}
       <h1 class="title">${esc(V.title)}</h1>
       ${V.version ? `<div class="title-ver">${esc(V.version)}</div>` : ''}
@@ -95,7 +98,7 @@ export class UI {
       ${this.controlsHtml()}
       <div class="hint">${esc(V.hint)}</div>
       ${V.legal ? `<div class="legal">${esc(V.legal)}</div>` : ''}
-      <a class="hub-back" href="../../">← MINI GAMES HUB</a>`, 'start');
+      <a class="hub-back" href="../../">← MINI GAMES HUB</a>`, 'start', cover ? 'has-cover' : '');
     this.on('uStart', () => this.app.startGame());
     this.on('uScores', () => this.showScores('start'));
     this.on('uSettings', () => this.showSettings('start'));

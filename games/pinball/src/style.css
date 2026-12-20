@@ -70,6 +70,24 @@ button { font-family: inherit; }
 .side { display: none; flex-direction: column; gap: 14px; width: 290px; max-height: 100%; overflow: hidden; }
 body.wide .side { display: flex; }
 
+/* ---------------- backglass in naslovnica (engine/backglass.js) ---------------- */
+.backglass { position: relative; overflow: hidden; pointer-events: none; background: #020304; }
+.backglass img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.backglass::after {   /* luč za steklom: zatemnitev po dogajanju; prosojnost je poceni tudi med igro */
+  content: ""; position: absolute; inset: 0; background: #020304; opacity: .12; transition: opacity .6s;
+}
+.backglass.top { display: none; border-radius: 12px 12px 6px 6px; margin-bottom: 8px; }
+.side > * { flex-shrink: 0; }
+.side > .backglass { flex: 0 1 auto; min-height: 0; aspect-ratio: 16 / 9; }
+body[data-glass="play"] .backglass::after { opacity: .34; }
+body[data-glass="hot"] .backglass::after { animation: glassHot .45s ease-in-out infinite alternate; }
+@keyframes glassHot { from { opacity: 0; } to { opacity: .42; } }
+.card.has-cover { isolation: isolate; padding-top: clamp(64px, 17vh, 150px); }
+.cover {
+  position: absolute; z-index: -1; left: 0; top: 0; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent 96%); mask-image: linear-gradient(#000 45%, transparent 96%);
+}
+
 /* ---------------- steklo ---------------- */
 .glass {
   background: var(--glass);
@@ -251,6 +269,7 @@ body.touch .touch-hint.show { display: flex; }
 @media (max-width: 520px) {
   .title { font-size: 34px; }
   .card { padding: 20px 18px 16px; }
+  .card.has-cover { padding-top: clamp(56px, 13vh, 110px); }
   .big { font-size: 30px; }
   .slot .ch { width: 56px; height: 66px; font-size: 38px; }
   #cab { padding: 5px; border-radius: 14px; }
@@ -262,6 +281,7 @@ body.touch .touch-hint.show { display: flex; }
 }
 @media (prefers-reduced-motion: reduce) {
   .card { transition: opacity .2s; transform: none !important; }
+  body[data-glass] .backglass::after { animation: none; }
 }
 .board.top3 { max-width: 300px; margin: 4px auto 0; text-align: left; }
 .board.top3 li { padding: 2px 8px; background: rgba(255,255,255,.03); }
