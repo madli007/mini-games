@@ -2,7 +2,7 @@
 
 Ustvari: `node tools/art.mjs status hub` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
 
-**36 slik:** ✅ 36 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
+**37 slik:** ✅ 37 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
 
 **Vse slike so narejene.**
 
@@ -10,6 +10,7 @@ Ustvari: `node tools/art.mjs status hub` (ne urejaj ročno). Potek: CLAUDE.md �
 
 | Čas | Zahtevano | Narejeno | Izid | Poraba Codexa po zagonu |
 |---|---:|---:|---|---|
+| 2026-12-20 10:37 | 1 | 1 | vse narejeno | 5 h: 1 % · teden: 0 % · ponastavitev 16:36 |
 | 2026-12-18 19:57 | 1 | 1 | vse narejeno | 5 h: 1 % · teden: 0 % · ponastavitev 01:56 |
 | 2026-12-15 17:45 | 1 | 1 | vse narejeno | 5 h: 14 % · teden: 17 % · ponastavitev 23:11 |
 | 2026-12-13 12:28 | 7 | 7 | vse narejeno | 5 h: 68 % · teden: 11 % · ponastavitev 15:31 |
@@ -28,6 +29,7 @@ Ustvari: `node tools/art.mjs status hub` (ne urejaj ročno). Potek: CLAUDE.md �
 | `ladjice` | Potapljanje ladjic | ✅ ok |  |
 | `krogla` | Hrčkova krogla | ✅ ok |  |
 | `rusilec` | Rušilec | ✅ ok |  |
+| `dirka` | Hrčkova dirka | ✅ ok |  |
 | `zaporedje` | Zaporedje | ✅ ok |  |
 | `herodle` | Herodle | ✅ ok |  |
 | `frnikole` | Dirka frnikol | ✅ ok |  |

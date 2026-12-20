@@ -7,6 +7,7 @@ export const HUB_ART = {
   'bomba-arena': { f: 'bomba-arena.webp', v: '7da3bb9f' },
   'bozicni-pinball': { f: 'bozicni-pinball.webp', v: 'fd5b3a58' },
   'celice': { f: 'celice.webp', v: 'b748f9bc' },
+  'dirka': { f: 'dirka.webp', v: '0437e8df' },
   'dirke': { f: 'dirke.webp', v: '91aafda9' },
   'frnikole': { f: 'frnikole.webp', v: '84d0801e' },
   'gneca': { f: 'gneca.webp', v: 'b2c1c399' },
