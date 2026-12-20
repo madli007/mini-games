@@ -1,0 +1,156 @@
+/* =====================================================================
+   HERODLE — dvoboj in TV pogled (prompt 15). Barve primerjave so iz game.css.
+   ===================================================================== */
+#duelRoot[hidden], .hd-status[hidden] { display: none; }
+body.hd-duel .hd-top, body.hd-duel .hd-layout, body.hd-duel #archBanner { display: none; }
+#duelRoot { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.hd-duelbtn {
+  font: 400 19px/1 var(--hd-title); letter-spacing: .05em; color: #120b22; background: var(--mg-yellow); cursor: pointer; white-space: nowrap;
+  padding: 0 13px; height: 42px; border: 3px solid var(--hd-ink); border-radius: 12px 12px 4px 12px; box-shadow: 2px 2px 0 var(--hd-ink);
+}
+
+.hd-dl__start { display: grid; gap: 14px; max-width: 560px; width: 100%; margin: 12px auto; box-sizing: border-box; }
+.hd-dl__start p { margin: 0; }
+.hd-dl__join { display: flex; gap: 10px; }
+.hd-dl__join input { flex: 1; min-width: 0; }
+.hd-dl__set { margin-bottom: 12px; }
+.hd-dl__cfg .hd-prac__opt:disabled { cursor: default; opacity: .45; }
+.hd-dl__cfg .hd-prac__opt[aria-pressed="true"]:disabled { opacity: 1; }
+
+/* ---------- vrstica runde ---------- */
+.hd-dl__bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.hd-dl__title b { font: 400 26px/1 var(--hd-title); letter-spacing: .04em; color: #fff; text-shadow: 2px 2px 0 var(--hd-accent); margin-right: 6px; }
+.hd-dl__title span, .hd-dl__code { color: var(--mg-dim); font-weight: 600; font-size: 14px; }
+.hd-dl__code b { color: var(--mg-yellow); letter-spacing: .12em; }
+.hd-dl__time { font: 400 28px/1 var(--hd-title); letter-spacing: .04em; color: var(--mg-yellow); font-variant-numeric: tabular-nums; }
+.hd-dl__time.low { color: #ff7d93; animation: hd-dl-low 1s infinite; }
+@keyframes hd-dl-low { 50% { opacity: .45; } }
+.hd-dl__ready { font: 400 28px/1.2 var(--hd-title); padding: 40px 14px; }
+
+/* ---------- kartice igralcev ---------- */
+.hd-dl__cards { display: flex; gap: 8px; overflow-x: auto; padding: 2px 4px 6px 2px; scrollbar-width: thin; }
+.hd-pc {
+  flex: 0 0 148px; box-sizing: border-box; display: grid; grid-template-rows: auto 1fr auto; gap: 6px; padding: 8px;
+  background: var(--hd-paper); border: 3px solid var(--hd-ink); border-radius: 12px; box-shadow: 2px 2px 0 var(--hd-ink); min-width: 0;
+}
+.hd-pc.me { box-shadow: inset 0 0 0 2px var(--mg-yellow); }
+.hd-pc.ok { background: color-mix(in srgb, var(--hd-g) 26%, var(--hd-paper)); }
+.hd-pc.no { background: color-mix(in srgb, var(--hd-r) 20%, var(--hd-paper)); }
+.hd-pc.left { opacity: .5; }
+.hd-pc__top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hd-pc__top .mg-who { flex: 1; min-width: 0; font-size: 14px; }
+.hd-pc__top .mg-who__txt, .hd-pc__top .mg-who__line { min-width: 0; overflow: hidden; }
+.hd-pc__pts { font: 400 20px/1 var(--hd-title); color: var(--mg-yellow); }
+.hd-pc__st { font-size: 13px; font-weight: 700; color: var(--mg-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hd-pc.ok .hd-pc__st { color: #fff; }
+.hd-mg { display: grid; align-content: start; gap: 3px; min-height: 45px; position: relative; }
+.hd-mg__row { display: flex; gap: 3px; }
+.hd-mg__row i { flex: 1; max-width: 22px; height: 9px; border-radius: 2px; background: var(--hd-n); }
+.hd-mg__row .c-g { background: var(--hd-g); }
+.hd-mg__row .c-y { background: var(--hd-y); }
+.hd-mg__row .c-r { background: var(--hd-r); }
+.hd-mg__more { position: absolute; right: 0; bottom: 0; font-size: 11px; font-weight: 700; color: #fff; background: var(--hd-ink); border-radius: 6px; padding: 0 5px; }
+.hd-mg--hint { align-content: center; }
+.hd-mg__hint { font-weight: 700; font-size: 15px; }
+
+/* ---------- razkritje, lestvica, konec ---------- */
+.hd-dl__reveal, .hd-dl__over { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 860px) { .hd-dl__reveal, .hd-dl__over { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.hd-dl__head { font: 400 28px/1.1 var(--hd-title); letter-spacing: .03em; color: #fff; text-shadow: 2px 2px 0 var(--hd-accent); margin: 0 0 10px; }
+.hd-dl__hero { animation: hd-dl-in .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes hd-dl-in { from { transform: scale(.85) rotate(-2deg); opacity: 0; } }
+.hd-dl__table { width: 100%; }
+.hd-dl__table th { font-size: 12px; text-align: left; color: var(--mg-dim); }
+.hd-dl__table th.mg-num { text-align: right; }
+.hd-dl__table td { padding-left: 4px; padding-right: 4px; }
+.hd-dl__table small { display: block; color: var(--mg-dim); }
+.hd-dl__table tr.left { opacity: .55; }
+.hd-dl__plus { color: var(--mg-yellow); font-weight: 800; }
+.hd-dl__heroes { margin-top: 16px; }
+.hd-dl__again { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; text-align: center; }
+.hd-aw { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin: 8px 0; text-align: left; }
+.hd-aw__i { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 12px; background: var(--hd-paper-2); min-width: 0; }
+.hd-aw__ic { font-size: 26px; line-height: 1; }
+.hd-aw__i b { font-size: 15px; }
+.hd-aw__i small { color: var(--mg-dim); }
+.hd-aw__who { display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 3px 0; }
+
+@media (max-width: 640px) {
+  .hd-dl__code { display: none; }
+  .hd-dl__title { flex: 1 1 100%; }
+  .hd-dl__bar .mg-spacer { flex: 1; }
+  .hd-dl__time { order: -1; }
+  .hd-dl__title { order: -2; }
+  .hd-pc { flex-basis: 128px; }
+}
+
+/* ---------- TV: celoten zaslon, branje z razdalje (mere po višini in širini zaslona) ---------- */
+body.hd-tv .mg-header, body.hd-tv .hd-foot { display: none; }
+body.hd-tv .hd { max-width: none; padding: 2vh 2vw; }
+body.hd-tv #duelRoot { gap: 2vh; }
+body.hd-tv .hd-dl__title b { font-size: clamp(30px, 3.4vw, 72px); }
+body.hd-tv .hd-dl__title span, body.hd-tv .hd-dl__code { display: inline; font-size: clamp(18px, 1.5vw, 32px); color: #fff; }
+body.hd-tv .hd-dl__code b { font-size: clamp(26px, 2.6vw, 56px); }
+body.hd-tv .hd-dl__time { font-size: clamp(48px, 6vw, 130px); }
+body.hd-tv .hd-dl__cards { display: grid; gap: 1.2vw; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); overflow: visible; }
+body.hd-tv .hd-dl__cards[data-n="1"], body.hd-tv .hd-dl__cards[data-n="2"], body.hd-tv .hd-dl__cards[data-n="4"] { --cols: 2; }
+body.hd-tv .hd-dl__cards[data-n="7"], body.hd-tv .hd-dl__cards[data-n="8"] { --cols: 4; }
+body.hd-tv .hd-dl__cards[data-n="9"], body.hd-tv .hd-dl__cards[data-n="10"] { --cols: 5; }
+body.hd-tv .hd-pc { padding: 1vw; gap: 1.2vh; border-radius: 20px; }
+body.hd-tv .hd-pc__top .mg-who { font-size: clamp(18px, 1.7vw, 36px); }
+body.hd-tv .hd-pc__pts { font-size: clamp(30px, 3vw, 64px); }
+body.hd-tv .hd-pc__st { font-size: clamp(18px, 1.6vw, 34px); color: #fff; }
+body.hd-tv .hd-mg { min-height: 19.5vh; gap: .7vh; }
+body.hd-tv .hd-mg__row { gap: .4vw; }
+body.hd-tv .hd-mg__row i { max-width: none; height: 2.2vh; border-radius: 5px; }
+body.hd-tv .hd-mg--hint { min-height: 14vh; }
+body.hd-tv .hd-mg__hint { font-size: clamp(28px, 3vw, 64px); }
+body.hd-tv .hd-mg__more { font-size: clamp(16px, 1.2vw, 26px); }
+body.hd-tv .hd-dl__tvmsg { text-align: center; font: 400 clamp(26px, 2.6vw, 56px)/1.1 var(--hd-title); letter-spacing: .04em; }
+body.hd-tv .hd-dl__tvmsg b { color: var(--mg-yellow); }
+body.hd-tv .hd-dl__head, body.hd-tv .hd-h { font-size: clamp(28px, 2.6vw, 56px); }
+body.hd-tv .hd-dl__table { font-size: clamp(18px, 1.8vw, 38px); }
+body.hd-tv .hd-dl__table th, body.hd-tv .hd-dl__table small { font-size: clamp(14px, 1vw, 22px); color: #d9d3ee; }
+body.hd-tv .hd-dl__table .mg-who { font-size: inherit; }
+body.hd-tv #dlSkip, body.hd-tv .hd-dl__again .mg-btn { font-size: clamp(22px, 1.9vw, 40px); padding: .7em 1.1em; }
+body.hd-tv .hd-aw { font-size: clamp(18px, 1.3vw, 28px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.hd-tv .hd-aw__i b, body.hd-tv .hd-aw__i small, body.hd-tv .hd-aw .mg-who { font-size: inherit; }
+body.hd-tv .hd-aw__ic { font-size: 2em; }
+body.hd-tv #duelRoot p { font-size: clamp(18px, 1.4vw, 30px); }
+
+@media (prefers-reduced-motion: reduce) { .hd-dl__time.low, .hd-dl__hero { animation: none; } }
+
+/* telefon: gumb Dvoboj v svoji vrstici nad ikonami (sicer jih izrine čez rob) */
+@media (max-width: 480px) {
+  .hd-icons { flex-wrap: wrap; justify-content: space-between; }
+  .hd-duelbtn { flex: 1 1 100%; margin-bottom: 4px; }
+}
+
+/* razkritje traja ~8 s: kartica lika je krajša, da je lestvica vidna brez drsenja */
+.hd-dl__hero .hd-card { margin: 0; }
+.hd-dl__hero .hd-card__more { display: none; }
+@media (max-width: 859px) {
+  .hd-dl__hero .hd-card__row:nth-child(n+7) { display: none; }
+  .hd-dl__bar #dlSkip { padding: 10px 12px; font-size: 14px; }
+}
+.mg-modal .hd-aw { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); }
+.mg-modal .hd-aw__i { padding: 8px; gap: 6px; background: rgba(0, 0, 0, .22); }
+.mg-modal .hd-aw__ic { font-size: 20px; }
+body.hd-tv .hd-dl__reveal { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+body.hd-tv .hd-dl__hero .hd-card { padding: 1.4vw; font-size: clamp(16px, 1.4vw, 28px); }
+body.hd-tv .hd-dl__hero .hd-card__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body.hd-tv .hd-dl__hero .hd-card__name { font-size: clamp(34px, 4.2vw, 88px); }
+body.hd-tv .hd-dl__hero .hd-card__row b { font-size: clamp(17px, 1.6vw, 34px); }
+body.hd-tv .hd-dl__hero .hd-card__row span { font-size: clamp(13px, 1vw, 21px); }
+/* do 3 igralci so v eni vrsti: mreža izkoristi višino zaslona */
+body.hd-tv .hd-dl__cards:is([data-n="1"], [data-n="2"], [data-n="3"]) .hd-mg:not(.hd-mg--hint) { min-height: 48vh; }
+body.hd-tv .hd-dl__cards:is([data-n="1"], [data-n="2"], [data-n="3"]) .hd-mg__row i { height: 5.6vh; }
+body.hd-tv #dlLeave { font-size: clamp(14px, 1vw, 22px); }
+body.hd-tv .hd-dl__table small { display: inline; margin-left: .5em; }
+body.hd-tv .hd-dl__table td { padding-top: .6vh; padding-bottom: .6vh; }
+@media (max-width: 859px) {
+  .hd-dl__hero .hd-card { padding: 12px; }
+  .hd-dl__hero .hd-card__head { margin-bottom: 8px; }
+  .hd-dl__hero .hd-card__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+}
+body.hd-tv .hd-pc .mg-avatar { zoom: 1.5; }

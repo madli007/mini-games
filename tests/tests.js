@@ -41,6 +41,7 @@ import { herodle5Tests } from './herodle5.js';
 import { herodle6Tests } from './herodle6.js';
 import { herodle7Tests } from './herodle7.js';
 import { herodle8Tests } from './herodle8.js';
+import { herodle9Tests } from './herodle9.js';
 import { frnikoleTests } from './frnikole.js';
 import { dirkaTests } from './dirka.js';
 import { skokiTests } from './skoki.js';
@@ -1656,6 +1657,8 @@ herodle6Tests(test, { eq, ok });
 herodle7Tests(test, { eq, ok });
 /* ------------------------------------------------------- Herodle prompt 70 (tests/herodle8.js) */
 herodle8Tests(test, { eq, ok });
+/* ------------------------------------------------------- Herodle prompt 15 — dvoboj (tests/herodle9.js) */
+herodle9Tests(test, { eq, ok });
 /* ------------------------------------------------------- Dirka frnikol (tests/frnikole.js) */
 frnikoleTests(test, { eq, ok });
 

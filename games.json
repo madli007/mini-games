@@ -166,12 +166,12 @@
   {
     "id": "herodle",
     "name": "Herodle",
-    "description": "Ugani lik dneva med 250+ junaki in zlobci na 6 načinov, reši skupine, najdi vsiljivca, uredi časovni trak. Herodex z zgodbami ekip in holo kartami.",
+    "description": "Ugani skritega superjunaka dneva po namigih, emojijih in barvah kostuma. Uganke, zbirka Herodex, niz dni in dvoboj s prijatelji.",
     "icon": "🦸",
     "path": "games/herodle/",
-    "players": { "min": 1, "max": 1 },
-    "mode": "single",
-    "tags": ["daily", "kviz", "ugibanje"],
+    "players": { "min": 1, "max": 10 },
+    "mode": "realtime",
+    "tags": ["daily", "kviz", "ugibanje", "party"],
     "status": "live",
     "scoreOrder": "asc",
     "scoreUnit": "poskusov",
@@ -200,7 +200,9 @@
       { "id": "oddone", "tier": "m", "text": "Odigraj Vsiljivca v Herodlu", "event": "herodle:oddone", "target": 1, "from": "2026-12-17" },
       { "id": "timeline-first", "tier": "h", "text": "Reši Časovni trak Herodla v prvem poskusu", "event": "herodle:timeline-first", "target": 1, "from": "2026-12-17" },
       { "id": "w-ultra-day", "tier": "w", "text": "Doseži ultra dan v Herodlu", "event": "herodle:ultra-day", "target": 1, "from": "2026-12-17" },
-      { "id": "w-team-story", "tier": "w", "text": "Odkleni novo zgodbo ekipe v Herodlu", "event": "herodle:team-story", "target": 1, "from": "2026-12-17" }
+      { "id": "w-team-story", "tier": "w", "text": "Odkleni novo zgodbo ekipe v Herodlu", "event": "herodle:team-story", "target": 1, "from": "2026-12-17" },
+      { "id": "duel", "tier": "m", "text": "Odigraj dvoboj v Herodlu", "event": "herodle:duel", "target": 1, "from": "2026-12-21" },
+      { "id": "w-duel-win-2", "tier": "w", "text": "Zmagaj 2 dvoboja v Herodlu", "event": "herodle:duel-win", "target": 2, "from": "2026-12-21" }
     ]
   },
   {

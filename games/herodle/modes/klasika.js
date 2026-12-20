@@ -21,7 +21,7 @@ const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce
 const SYM = { g: '✓', y: '≈', r: '✗' };
 const FLIP_GAP = 120, FLIP_DUR = 460;
 
-let root = null, ctx = null, search = null, mode = 'klasika', game = null, busy = false, timers = [];
+let root = null, ctx = null, search = null, mode = 'klasika', game = null, busy = false, timers = [], gen = 0;
 
 export const id = 'klasika';
 export const label = 'Klasika';
@@ -34,7 +34,7 @@ export function isDone(store, m, date) { const g = store.loadGame(m, date); retu
 export function isSolved(store, date) { return store.loadGame('klasika', date).solved; }
 
 export function mount(el, c) {
-  root = el; ctx = c;
+  root = el; ctx = c; gen++; busy = false;   // odhod sredi animacije poskusa ne sme zakleniti vnosa
   // arhiv (2. faza): ctx.archive = { mode, onFinish }, ctx.date = pretekli dan, ctx.daily = lokalni lik, ctx.store = archiveView()
   const saved = ctx.archive?.mode || ctx.store.getSettings().pool;
   mode = POOL_IDS.includes(saved) ? saved : 'klasika';
@@ -42,6 +42,7 @@ export function mount(el, c) {
 }
 
 export function unmount() {
+  gen++;
   timers.forEach(clearTimeout); timers = [];
   search?.destroy(); search = null;
   if (root) root.innerHTML = '';
@@ -55,6 +56,8 @@ export const currentPool = () => mode;
 
 function poolList() { return poolHeroes(mode, ctx.heroes); }
 const finished = () => game.solved || game.gaveUp;
+/** Dvoboj (prompt 15): ctx.archive.duel — brez statusne vrstice, bonusa in kartice; shrani poskuse ctx.store. */
+const inDuel = () => !!ctx.archive?.duel;
 
 function render() {
   timers.forEach(clearTimeout); timers = [];
@@ -68,7 +71,7 @@ function render() {
     ${ctx.archive ? '' : `<div class="hd-pools" role="tablist" aria-label="Bazen">${POOLS.map(p => {
       return `<button class="hd-pool" role="tab" data-p="${p.id}" aria-selected="${p.id === mode}">${esc(p.label)}<span class="hd-pool__mark"></span></button>`;
     }).join('')}</div>`}
-    <div class="hd-status">
+    <div class="hd-status"${inDuel() ? ' hidden' : ''}>
       <span class="hd-status__no">${prac ? '♾️' : '#' + puzzleNumber(ctx.date)}</span>
       <span class="hd-status__pool">${prac ? 'Vadba · ' : ''}Klasika · ${esc(poolLabel(mode))}</span>
       <span class="mg-spacer"></span>
@@ -129,9 +132,9 @@ function updateCount() {
 
 function renderGiveUp() {
   const el = root.querySelector('#hdGiveUp');
-  if (finished() || !game.guesses.length) { el.innerHTML = ''; return; }
+  if (finished() || (!game.guesses.length && !inDuel())) { el.innerHTML = ''; return; }
   const loud = game.guesses.length >= 10;
-  el.innerHTML = `<button type="button" class="mg-btn ${loud ? 'mg-btn--danger' : 'mg-btn--ghost mg-btn--small'}" id="hdGive">🏳️ Predam se</button>`;
+  el.innerHTML = `<button type="button" class="mg-btn ${loud ? 'mg-btn--danger' : 'mg-btn--ghost mg-btn--small'}" id="hdGive">🏳️ ${inDuel() ? 'Obupam' : 'Predam se'}</button>`;
   el.querySelector('#hdGive').addEventListener('click', giveUp);
 }
 
@@ -179,6 +182,7 @@ async function guess(hero) {
     }
   }
   busy = true;
+  const at = gen;
   search?.setDisabled(true);
   let res;
   try {
@@ -202,7 +206,7 @@ async function guess(hero) {
   const anim = reduced() ? 0 : (attrs.length - 1) * FLIP_GAP + FLIP_DUR;
   if (!reduced()) attrs.forEach((a, k) => timers.push(setTimeout(() => ctx.sound.tick(res.result[a.key]), k * FLIP_GAP + FLIP_DUR / 2)));
   await sleep(anim + 60);
-  if (!root) return;
+  if (!root || at !== gen) return;
   const n = game.guesses.length;
   root.querySelector('#hdComment').textContent = comment(res.result, n, res.solved);
   if (res.solved) {
@@ -235,8 +239,9 @@ async function win() {
     report(n, firstToday);
   }
   refreshPools();
+  const at = gen;
   await sleep(reduced() ? 200 : 1100);
-  if (!root) return;
+  if (!root || at !== gen) return;
   showEnd(true);
   ctx.onChange();
 }
@@ -270,13 +275,14 @@ async function report(n, firstToday) {
 
 async function giveUp() {
   if (busy || finished()) return;
+  const at = gen;
   const ok = await ctx.ui.modal({
-    title: 'Predaš se?',
-    html: ctx.archive ? `<p>Razkrijem lik tega dne v bazenu <b>${esc(poolLabel(mode))}</b>.</p>`
+    title: inDuel() ? 'Obupaš to rundo?' : 'Predaš se?',
+    html: inDuel() ? '<p>Za to rundo dobiš 0 točk. Lik se razkrije, ko končajo vsi.</p>' : ctx.archive ? `<p>Razkrijem lik tega dne v bazenu <b>${esc(poolLabel(mode))}</b>.</p>`
       : `<p>Razkrijem lik dneva v bazenu <b>${esc(poolLabel(mode))}</b>. Rezultat ne gre na lestvico, niz v tem bazenu se prekine.</p>`,
-    actions: [{ label: 'Še poskusim', value: false }, { label: '🏳️ Predam se', value: true, kind: 'danger' }],
+    actions: [{ label: 'Še poskusim', value: false }, { label: inDuel() ? '🏳️ Obupam' : '🏳️ Predam se', value: true, kind: 'danger' }],
   });
-  if (!ok || !root) return;
+  if (!ok || !root || at !== gen || finished()) return;
   busy = true;
   try {
     const heroId = await ctx.daily.giveUp(mode, ctx.date);
@@ -314,6 +320,7 @@ function showEnd(fresh) {
   renderGiveUp();
   const el = root.querySelector('#hdEnd');
   const hero = ctx.byId.get(game.heroId);
+  if (inDuel()) { el.innerHTML = ctx.archive.endHtml(game); return; }
   if (!hero) { el.innerHTML = ''; return; }
   const n = game.guesses.length;
   const other = ctx.archive ? [] : POOLS.filter(p => p.id !== mode && !isDone(ctx.store, p.id, ctx.date));

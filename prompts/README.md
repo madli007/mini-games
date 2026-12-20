@@ -21,8 +21,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | Pinball | ✅✅✅⬜ 3/4 | [25-pinball-vec-igralcev](25-pinball-vec-igralcev.md) | **zadnji** (4/4) | več igralcev, obe mizi | veliko |
 | Gneča | ✅⬜ 1/2 | [44-gneca-dvoboj](44-gneca-dvoboj.md) | **zadnji** (2/2) | dvoboj 1v1 online (lockstep), 2v2, sklopa Tovarna in Zima, predmeti v trgovini | veliko |
 | Pot v svetišče | ✅⬜ 1/2 | [57-svetisce-dvoboj](57-svetisce-dvoboj.md) | **zadnji** (2/2) | dvoboj in zadnji stoji v živo, ghosti, 4 nove preizkušnje, kozmetika | veliko |
-| Herodle | ✅✅✅✅✅✅✅✅⬜⬜⬜ 8/11 | [15-herodle-dvoboj](15-herodle-dvoboj.md) | vmesni (3. faza prvotnega načrta) | dvoboj 2–10 igralcev, TV pogled | srednje |
-| | | [69-herodle-skupine-nadgradnja](69-herodle-skupine-nadgradnja.md) | vmesni (9/11) | nedeljski mega izziv 5×5, namig za življenje, Skupine prijateljev, razlaga, prijave | srednje–veliko |
+| Herodle | ✅✅✅✅✅✅✅✅✅⬜⬜ 9/11 | [69-herodle-skupine-nadgradnja](69-herodle-skupine-nadgradnja.md) | vmesni (10/11) | nedeljski mega izziv 5×5, namig za življenje, Skupine prijateljev, razlaga, prijave | srednje–veliko |
 | | | [71-herodle-sezone-liga](71-herodle-sezone-liga.md) | **zadnji** (11/11) | mesečne sezone in liga tedna | srednje–veliko |
 | Alu obramba | ✅✅⬜⬜ 2/4 | [83-alu-obramba-dvoboj](83-alu-obramba-dvoboj.md) | 3/4 (idealno naslednji) | co-op do 4 in versus 1v1/2v2 v živo (lockstep), boti, TV način | veliko |
 | | | [84-alu-obramba-urejevalnik](84-alu-obramba-urejevalnik.md) | **zadnji** (4/4), idealno po 83 | urejevalnik, nivoji skupnosti, tedenska izmena, predmeti v trgovini | veliko |
@@ -68,7 +67,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 12 | [skoki-tekma](12-skoki-tekma.md) | Smučarski skoki: tekma | 2/3 | ✅ | `ab9c933`, `ce81cbf` | 11 ✅ |
 | 13 | [skoki-pokal](13-skoki-pokal.md) | Smučarski skoki: pokal | 3/3 | ✅ | `8936bc0` | 12 ✅, 29 ✅ |
 | 14 | [herodle-nacini](14-herodle-nacini.md) | Herodle, 2. faza | 2/3 | ✅ | `e3f8d5a` | 09 |
-| 15 | [herodle-dvoboj](15-herodle-dvoboj.md) | Herodle, 3. faza | 3/3 | ⬜ | | 14 ✅ |
+| 15 | [herodle-dvoboj](15-herodle-dvoboj.md) | Herodle, 3. faza: dvoboj 2–10 igralcev, TV pogled | 3/3 | ✅ | `HASH` | 14 ✅ |
 | 16 | [frnikole](16-frnikole.md) | Dirka frnikol: solo Dirkalni dan | 1 | ✅ | `59eb0ba` | 03, 07 |
 | 17 | [frnikole-multiplayer](17-frnikole-multiplayer.md) | Dirka frnikol: multiplayer | 2 | ⬜ | | 16 ✅ |
 | 18 | [frnikole-stave](18-frnikole-stave.md) | Dirka frnikol: stave s kovanci | 3 | ⬜ | | 17 (priporočeno) |

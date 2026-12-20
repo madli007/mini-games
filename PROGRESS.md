@@ -3749,3 +3749,37 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 
 ## Ni bilo preverjeno (pinball slike)
 - Utripanje pri multiballu v živi igri in pravi telefon.
+
+# Herodle 3. faza: dvoboj in TV pogled (20. 12. 2026, prompt 15)
+
+## Načrt
+- [x] Čista logika `games/herodle/duel/logic.js` (seme runde, točke, izenačenja, nagrade, stanje) in testi `tests/herodle9.js` (11)
+- [x] Lobby z nastavitvami v živo, 3-2-1, vrstica igralcev samo z barvami, razkritje z lestvico, nagrade, revanša
+- [x] Prenos hosta, osvežitev hosta in igralca, pridružitev med igro, odhod igralca
+- [x] TV pogled (tudi TV kot host), Klasika / Emoji / Dosje prek obstoječih modulov načinov
+- [x] XP, `reportGame`, dosežek `dvoboj`, nalogi `herodle:duel` in `herodle:duel-win` (od 21. 12. 2026), `games.json`, README
+
+## Dnevnik
+- **Ni kopij načinov:** dvoboj uporablja `modes/*` prek `ctx.archive` z zastavico `duel`; poskuse prestreže lasten `store`.
+- **Soba ostane v bazi `lobby`**, sicer pridružitev med igro zavrne `room_started` (enako kot Rušilec in Dirka).
+- **Popravljena stara napaka v `hintmode.js`:** druga uganka v Vadbi ali arhivu je lahko pokazala namige prejšnjega lika.
+- **Lik ni skrit pred razvijalsko konzolo** (na časten način, opisano v README igre).
+
+## Preverjanja
+- `node tests/run-node.mjs` 739/739, `tests.html` 739/739.
+- Brskalnik z `?offline=1` (trije oz. štirje igralci in TV v okvirjih ene strani, vsak s svojo identiteto):
+  - Klasika, 3 runde: ustvarjena soba, vstop s kodo in prek `?room=`, iztek časa, predaja, osvežitev igralca (poskusi ostanejo), odhod hosta
+    z gumbom, konec z nagradami.
+  - Nato Dosje (nove nastavitve): osvežitev hosta, pridružitev med igro, nenaden izpad hosta (prevzem v 5,6 s), nerešen lik ostane skrit, osvežitev po
+    koncu ne podvoji nagrad.
+  - TV kot host, 4 igralci, 5 rund brez omejitve, »Končaj rundo«, dosežek »Prvak lige«.
+  - Emoji, 3 runde z 2 igralcema, nato gumb »Revanša«: točke od 0, nov lik.
+- Supabase (3 testni profili, 3 runde Klasike): **mreže drugih se osvežujejo gladko**, poskus je pri nasprotniku viden v manj kot 150 ms (12 meritev,
+  vsi odjemalci na istem računalniku); osvežitev igralca 0,5 s, prenos hosta takoj. Testni profili in soba so izbrisani, število profilov, sob in
+  zapisov `scores` je enako kot pred testom.
+- Videz: telefon 375 × 812, namizje, TV 1920 × 1080 (mreža in lestvica tudi z 10 izmišljenimi igralci, brez drsenja).
+- Dnevna Klasika in Emoji, Vadba (3 zaporedne uganke Emoji) in nadzorna plošča offline. Konzola brez napak.
+
+## Ni bilo preverjeno (dvoboj)
+- Pravi telefoni, pravi TV in različna omrežja; zvok na uho.
+- Pravi dvoboj z več kot 4 igralci (10 le kot prikaz).

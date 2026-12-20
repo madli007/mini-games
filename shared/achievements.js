@@ -170,6 +170,7 @@ export const ACHIEVEMENTS = [
     ['holo-10', 'Bleščeča zbirka', '✨', 'Zberi 10 holo kart (liki na 🥇).', 'zbiranje'],
     ['holo-redka', 'Redka najdba', '💠', 'Dobi holo karto redkosti ★★★ (lik za poznavalce na 🥇).', 'zbiranje'],
     ['arhivar', 'Arhivar', '📚', 'Reši 10 arhivskih ugank.', 'zbiranje'],
+    ['dvoboj', 'Prvak lige', '🦸‍♂️', 'Zmagaj dvoboj z vsaj 4 igralci.', 'druzba'],
     ['vadba-10', 'Trening', '♾️', 'Reši 10 ugank v vadbi v enem dnevu.', 'zbiranje'],
     ['netflix-veteran', 'Ulični junak', '📺', 'Reši 5 likov iz Netflixovih serij (kateri koli način ali arhiv).', 'zbiranje'],
   ]),

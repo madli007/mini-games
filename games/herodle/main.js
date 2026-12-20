@@ -33,6 +33,7 @@ import { shareOut, reduced } from './share.js';
 import { attemptsOf } from './modes/hintmode.js';
 import * as herodex from './herodex.js';
 import { createPractice } from './practice.js';
+import { createDuel } from './duel/duel.js';
 import { renderDayStats, weekLine } from './stats-day.js';
 import { gameAch } from '../../shared/achievements.js';
 
@@ -62,6 +63,7 @@ let current = null;     // trenutni način
 let archive = null;     // { date, mode } ko je odprta arhivska uganka
 let friends = null;     // ui.leaderboard
 let practice = null;    // createPractice(…)
+let duel = null;        // createDuel(…) — moduli načinov so med dvobojem zasedeni
 let lastDaily = null;   // zadnji dnevni način (povratek iz arhiva / vadbe)
 
 /* ------------------------------------------------------------------ */
@@ -622,6 +624,8 @@ function helpHtml() {
     <p><b>📖 Herodex</b> je tvoja zbirka vseh junakov: lik odkriješ, ko ga uganeš kjer koli (🥉), v dnevnem načinu dobi 🥈, v največ 3 poskusih 🥇.
     Ko odkriješ vse like ene ekipe, se odklene njena <b>📜 zgodba</b> in grb, ki ga lahko nosiš ob imenu. Lik na 🥇 dobi bleščečo <b>✨ holo karto</b>, ki jo lahko deliš kot sliko.
     V <b>♾️ vadbi</b> ugibaš neomejeno naključnih likov — tudi samo tiste, ki ti v zbirki še manjkajo.</p>
+    <p><b>👥 Dvoboj</b>: 2–10 igralcev hkrati ugiba istega naključnega junaka. Ustvari sobo, prijatelji se pridružijo s kodo; veliki zaslon je lahko samo TV.
+    Manj poskusov je več točk (10, 7, 5, 3). Na dnevne uganke in nize ne vpliva.</p>
     <p class="mg-small mg-muted">Neuradna fan igra, ni povezana z Marvel ali DC.</p></div>`;
 }
 const openHelp = () => ui.modal({ title: 'Kako se igra', wide: true, html: helpHtml(), actions: [{ label: 'Gremo!', value: true, kind: 'primary' }] });
@@ -631,7 +635,7 @@ const openHelp = () => ui.modal({ title: 'Kako se igra', wide: true, html: helpH
 function watchMidnight() {
   if (daily.isSimulated()) return;
   setInterval(async () => {
-    if (hub.dailySeed() === date) return;
+    if (hub.dailySeed() === date || duel?.isOpen()) return;
     ui.toast('Nov dan, nov junak!', { icon: '🦸', duration: 4000 });
     await ui.modal({ title: 'Nov dan, nov junak', html: '<p>Polnoč je mimo — pripravljen je nov skriti lik.</p>', actions: [{ label: 'Osveži', value: true, kind: 'primary' }], dismissible: false });
     location.reload();
@@ -646,6 +650,7 @@ function watchCloud() {
     try { changed = await store.pull(); } catch { return; }
     herodex.pull().then(() => herodex.scan({ silent: true })).catch(() => {});
     if (!changed.some(k => /^g:/.test(k) && k.endsWith(':' + date))) return;
+    if (duel?.isOpen()) return;
     if (archive || !current) { renderTabs(); refreshSide(); return; }
     mountMode(current);
   });
@@ -690,9 +695,15 @@ async function main() {
     hub, ui, store, heroes: HEROES, byId, herodex, unlock, modes: MODES, klasika,
     today: () => date, ctxFor, mountPuzzle, exit: () => closeArchiveView(true),
   });
+  duel = createDuel({
+    hub, ui, util, heroes: HEROES, byId, sound, herodex, unlock, showLegend, modes: { klasika, emoji, dosje }, today: () => date,
+    onEnter: () => { current?.unmount(); current = null; archive = null; $('#archBanner').innerHTML = ''; },
+    onExit: () => mountMode(lastDaily || klasika),
+  });
   if (daily.isSimulated()) $('#simBanner').innerHTML = `<div class="hd-sim">🧪 Simuliran datum: <b>${esc(date)}</b> (offline, ?date=)</div>`;
   applySettings();
   $('#btnArchive').addEventListener('click', openArchive);
+  $('#btnDuel').addEventListener('click', () => duel.open());
   $('#btnHerodex').addEventListener('click', () => herodex.open());
   $('#btnPractice').addEventListener('click', () => practice.openSetup());
   $('#btnStats').addEventListener('click', () => openStats());
@@ -705,8 +716,10 @@ async function main() {
   window.addEventListener('keydown', unlockA, { once: true });
   watchCards();
   const want = new URLSearchParams(location.search).get('nacin');
-  mountMode(activeModes().find(m => m.id === want) || MODES[0]);
+  const first = activeModes().find(m => m.id === want) || MODES[0];
   watchMidnight();
+  if (duel.fromUrl()) { lastDaily = first; return; }      // ?room= ali ?tv=1: naravnost v dvoboj
+  mountMode(first);
   if (!store.getSettings().seenHelp) {
     store.setSettings({ seenHelp: true });
     await openHelp();

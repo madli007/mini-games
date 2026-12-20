@@ -33,6 +33,8 @@ export function createHintMode(cfg) {
   let root = null, ctx = null, search = null, game = null, busy = false, timers = [], date = null, store = null, engine = null, gen = 0;
 
   const finished = () => !!(game.solved || game.gaveUp || game.lost);
+  /** Dvoboj (prompt 15): ctx.archive.duel — brez statusne vrstice in kartice, »Obupam« vedno. */
+  const inDuel = () => !!ctx.archive?.duel;
 
   /* ---------------------------------------------------------------- vir resnice */
   function dailyEngine() {
@@ -63,7 +65,7 @@ export function createHintMode(cfg) {
     isDone: (st, d) => { const g = st.loadGame(id, d); return !!(g.solved || g.gaveUp || g.lost); },
     currentPool: () => id,
     mount(el, c) {
-      root = el; ctx = c; gen++;
+      root = el; ctx = c; gen++; busy = false; full = null;   // polni namigi prejšnje uganke
       date = ctx.archive?.date || ctx.date;
       store = ctx.store;
       engine = ctx.archive ? localEngine(ctx.archive) : dailyEngine();
@@ -88,7 +90,7 @@ export function createHintMode(cfg) {
     search?.destroy(); search = null;
     const prac = !!ctx.archive?.practice;
     root.innerHTML = `<div class="hd-mode hd-hm hd-hm--${id}">
-      <div class="hd-status">
+      <div class="hd-status"${inDuel() ? ' hidden' : ''}>
         <span class="hd-status__no">${prac ? '♾️' : '#' + puzzleNumber(date)}</span>
         <span class="hd-status__pool"><span aria-hidden="true">${meta.icon}</span> ${prac ? 'Vadba · ' : ''}${esc(meta.label)}</span>
         <span class="mg-spacer"></span>
@@ -146,9 +148,9 @@ export function createHintMode(cfg) {
   function renderGiveUp() {
     const el = root?.querySelector('#hdGiveUp');
     if (!el) return;
-    if (finished() || hintLimit(id) != null || !(game.wrong | 0)) { el.innerHTML = ''; return; }
+    if (finished() || (!inDuel() && (hintLimit(id) != null || !(game.wrong | 0)))) { el.innerHTML = ''; return; }
     const loud = (game.wrong | 0) >= 8;
-    el.innerHTML = `<button type="button" class="mg-btn ${loud ? 'mg-btn--danger' : 'mg-btn--ghost mg-btn--small'}" id="hdGive">🏳️ Predam se</button>`;
+    el.innerHTML = `<button type="button" class="mg-btn ${loud ? 'mg-btn--danger' : 'mg-btn--ghost mg-btn--small'}" id="hdGive">🏳️ ${inDuel() ? 'Obupam' : 'Predam se'}</button>`;
     el.querySelector('#hdGive').addEventListener('click', giveUp);
   }
 
@@ -183,10 +185,12 @@ export function createHintMode(cfg) {
   const shown = h => (h.emoji?.length ?? h.dossier?.length ?? h.opis?.length ?? (h.sil ? h.sil.stage : null) ?? ((h.team || h.dominant ? 1 : 0) + (h.symbol ? 1 : 0)));
 
   async function loadFull() {
-    if (full || !game.heroId) return;
+    if (full || !game.heroId || (inDuel() && !game.solved)) return;
+    const g = gen;
     try {
-      if (cfg.loadFull) full = await cfg.loadFull(game.heroId);
-      else full = (await import('../hints.js')).HINTS[game.heroId] || null;
+      const x = cfg.loadFull ? await cfg.loadFull(game.heroId) : (await import('../hints.js')).HINTS[game.heroId] || null;
+      if (g !== gen) return;
+      full = x;
       if (root) renderBoard(null);
     } catch { /* kartica brez polnih namigov */ }
   }
@@ -247,8 +251,9 @@ export function createHintMode(cfg) {
       save();
       report(n);
     }
+    const g = gen;
     await sleep(reduced() ? 150 : 900);
-    if (!root) return;
+    if (!root || g !== gen) return;
     showEnd();
     ctx.onChange();
   }
@@ -296,12 +301,13 @@ export function createHintMode(cfg) {
 
   async function giveUp() {
     if (busy || finished()) return;
+    const g = gen;
     const ok = await ctx.ui.modal({
-      title: 'Predaš se?',
-      html: `<p>Razkrijem lik ${ctx.archive ? 'tega dne' : 'dneva'} v načinu <b>${esc(meta.label)}</b>.${ctx.archive ? '' : ' Rezultat ne gre na lestvico, niz v tem načinu se prekine.'}</p>`,
-      actions: [{ label: 'Še poskusim', value: false }, { label: '🏳️ Predam se', value: true, kind: 'danger' }],
+      title: inDuel() ? 'Obupaš to rundo?' : 'Predaš se?',
+      html: inDuel() ? '<p>Za to rundo dobiš 0 točk. Lik se razkrije, ko končajo vsi.</p>' : `<p>Razkrijem lik ${ctx.archive ? 'tega dne' : 'dneva'} v načinu <b>${esc(meta.label)}</b>.${ctx.archive ? '' : ' Rezultat ne gre na lestvico, niz v tem načinu se prekine.'}</p>`,
+      actions: [{ label: 'Še poskusim', value: false }, { label: inDuel() ? '🏳️ Obupam' : '🏳️ Predam se', value: true, kind: 'danger' }],
     });
-    if (!ok || !root) return;
+    if (!ok || !root || g !== gen || finished()) return;
     busy = true;
     try {
       const heroId = await engine.giveUp();
@@ -326,6 +332,7 @@ export function createHintMode(cfg) {
     renderGiveUp();
     loadFull();
     const el = root.querySelector('#hdEnd');
+    if (inDuel()) { el.innerHTML = ctx.archive.endHtml(game); return; }
     const hero = ctx.byId.get(game.heroId);
     if (!hero) { el.innerHTML = ''; return; }
     const n = attemptsOf(game);

@@ -16,7 +16,8 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   **Hrčkova dirka** (dirka hrčkov v kroglah za 2–8 igralcev na PC-ju ali telefonu: 5 širokih prog z razcepi, ghosti ali trki,
   sunek, turnir treh prog, boti, lestvica časov, TV pogled),
   **Zaporedje**, **Herodle** (dnevna uganka: ugani junaka ali zlobca Marvel + DC po namigih — Klasika, Emoji, Kostum,
-  Dosje, Opis, Silhueta, uganke Skupine, Vsiljivec in Časovni trak, arhiv, popolni, super in ultra dan, zbirka Herodex, vadba, statistika dneva in teme v trgovini), **Ustavi uro** (štoparica, ki izgine: dnevni izziv s 7 modifikatorji, dvoboj, Zadnji stoji),
+  Dosje, Opis, Silhueta, uganke Skupine, Vsiljivec in Časovni trak, arhiv, popolni, super in ultra dan, zbirka Herodex, vadba, statistika dneva, teme v trgovini ter
+  dvoboj za 2–10 igralcev v živo s TV pogledom), **Ustavi uro** (štoparica, ki izgine: dnevni izziv s 7 modifikatorji, dvoboj, Zadnji stoji),
   **Dirka frnikol**, **Smučarski skoki** (2,5D, deterministična fizika, 3 skakalnice, prava pravila
   točkovanja, veter, trening z ghosti in rekord skakalnice), **Gneča** (3D »crowd« strelec: top, vrata ×2/×3/−/÷, horde,
   velikani in stolp; 20 nivojev v dveh sklopih s šefom, delavnica z nadgradnjami, dnevni nivo s fiksnimi nadgradnjami;
@@ -158,7 +159,7 @@ games/krogla/                             Hrčkova krogla (physics, level, rules
 games/rusilec/                            Rušilec (match, collide, net, bots, arena, view · arenas/*.json · README.md)
 games/dirka/                              Hrčkova dirka (track, race, bots, net, view, logic · tracks/*.json · README.md)
 games/ustavi-uro/                         Ustavi uro (logic.js, audio.js, game.js, game.css)
-games/herodle/                            Herodle (heroes.js, hints.js, logic.js, daily.js · README.md)
+games/herodle/                            Herodle (heroes.js, hints.js, logic.js, daily.js, duel/ dvoboj · README.md)
 games/pinball/                            pinball: motor (src/engine/) + Alu miza (src/tables/alu/) · README.md
 games/bozicni-pinball/                    Božični pinball: miza v table/, uvaža motor iz ../pinball/src/engine/ · README.md
 games/gneca/                              Gneča (sim, grid, level, daily, score, autopilot, upgrades, render/ · levels/*.json · README.md)

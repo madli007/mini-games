@@ -6,7 +6,7 @@ Neuradna fan igra, ni povezana z Marvel ali DC (brez slik, logotipov, citatov).
 
 Faze: 1. podatki, Klasika (3 bazeni, težki način), bonus, statistika, deljenje, Supabase ·
 **2. (narejena)** `prompts/14-herodle-nacini.md` (Emoji, Kostum, Dosje, arhiv, popolni dan) ·
-3. `prompts/15-herodle-dvoboj.md` (dvoboj, TV).
+**3. (narejena)** `prompts/15-herodle-dvoboj.md` (dvoboj 👥, TV; glej konec datoteke).
 Nadgradnje: **`prompts/41-herodle-liki.md` (narejena:** 254 likov, pravilo `inMcu`, »Debi v MCU«, medij, prepoznavnost,
 različice razporeda, težavnost tedna) · **`prompts/42-herodle-zbirka.md` (narejena:** Herodex, vadba, statistika dneva, teme in razkritja v trgovini) · **`prompts/43-herodle-skupine.md` (narejena:** način Skupine 👥, glej konec datoteke) · **`prompts/70-herodle-zgodbe-karte.md` (narejena:** zgodbe ekip, grb, značke, holo karte).
 
@@ -44,6 +44,8 @@ različice razporeda, težavnost tedna) · **`prompts/42-herodle-zbirka.md` (nar
 | `modes/opis.js`, `modes/silhueta.js` | načina prompta 67 (prek `createHintMode`) |
 | `oddone.js`, `timeline.js` | Vsiljivec in Časovni trak (prompt 68): generator, `validatePuzzle`, pravila `step`, točke, deljenje (brez DOM-a) |
 | `modes/vsiljivec.js`, `modes/trak.js`, `modes/puzzle-end.js` | načina prompta 68 in skupni zaključek (prijatelji, deljenje, odštevalnik) |
+| `duel/logic.js` | Dvoboj (prompt 15): čista logika rund, točk, nagrad, stanja in zakrivanja poskusov |
+| `duel/duel.js`, `duel/view.js`, `duel/duel.css` | Dvoboj: soba, protokol, prenos hosta, TV · HTML gradniki · slogi |
 | `../../tools/herodle-oddone.mjs` | uganke Vsiljivca in Traka za Supabase s skrivnim seedom (`HERODLE_PUZZLES_SEED`) |
 | `../../tools/herodle-groups.mjs` | uganke Skupin za Supabase s skrivnim seedom (`HERODLE_GROUPS_SEED`) |
 
@@ -370,3 +372,40 @@ vsi načini iz `ULTRA_MODES` (Klasika v katerem koli bazenu, Vsiljivec ≥ 4/5):
 Nov način dodaj v `ULTRA_MODES` in `modeOnDate`, pretekli dnevi se ne spremenijo. Popolni in super dan sta nespremenjena.
 Dosežki `jastreb` (5/5), `blisk` (5/5 pod 30 s), `zgodovinar` (Trak v 1. poskusu), `ultra-dan`. Naloge `oddone` (m), `timeline-first` (h),
 `w-ultra-day` (w). Deljenje: `🕵️ Vsiljivec 4/5 · 38 s` + 🟩🟥, `⏳ Trak 2/3 (strip)` + vrstica kvadratkov na poskus.
+
+## Dvoboj 👥 in TV pogled (prompt 15)
+
+2–10 igralcev hkrati ugiba istega naključnega lika, vsak na svojem telefonu. Gumb »Dvoboj 👥« → soba s kodo, QR ali povezavo.
+Ne vpliva na dnevne uganke, nize in lestvico.
+
+- **Nastavitve hosta** (vsi jih vidijo v živo): način Klasika / Emoji / Dosje, liki Mešano / MCU / DC, 3 / 5 / 7 rund, 60 / 90 / 120 s ali brez omejitve.
+- **Potek:** odštevanje 3-2-1 → ugibanje → razkritje z lestvico (8 s, host lahko preskoči) → konec, nagrade, »Revanša« ali »Nove nastavitve«.
+  Runda se konča, ko vsi končajo (uganejo, obupajo, porabijo namige), poteče čas ali jo konča host.
+- **Točke:** 10 / 7 / 5 / 3 (tudi vsi naslednji, ki uganejo) / 0. Vrstni red: manj poskusov, nato krajši čas (ms).
+- **Nagrade** (enak izid = več prejemnikov): 🔮 Jasnovidec — najmanj poskusov skupaj (nerešena runda šteje največ poskusov v njej + 1; samo kdor
+  je igral vse runde in vsaj eno rešil) · ⚡ Strela — najhitrejša rešitev · 🕵️ Detektiv — največ rešenih rund · 🍀 Smolar — največ poskusov v eni rundi (vsaj 2).
+- **Napredek:** 20 XP, zmagovalec še 40; `reportGame` enkrat na igro; naloge `herodle:duel` in `herodle:duel-win`; dosežek `dvoboj`
+  (zmaga z vsaj 4 igralci). Uganjen lik gre v Herodex kot 🥉.
+- **Pridružitev med igro:** igra od naslednje runde z 0 točkami (soba v bazi ostane `lobby`). Kdor odide, ostane na lestvici kot »odšel« in se
+  lahko vrne z isto kodo. Po osvežitvi strani se poskusi runde obnovijo.
+
+**Na časten način:** lik izračuna vsak odjemalec iz javnega semena runde (`heroOfRound`), primerjava teče lokalno. Kdor odpre konzolo, ga lahko
+izve. UI drugih igralcev kaže le barve; id-ji poskusov v sporočilih so zakriti (`maskTries`), a to ni zaščita pred namernim goljufanjem.
+
+**TV:** `?tv=1` (ali kljukica v lobbyju) — velika mreža vseh igralcev, brez ugibanja. TV je lahko host (veliki gumbi), ne šteje kot igralec,
+zasede pa eno od 10 mest v sobi. Parametri: `?room=KODA`, `?tv=1`, `?fast=1` (test: runda 20 s, razkritje 3 s; velja pri hostu).
+
+### Protokol sporočil (`room.send`)
+
+Host je vir resnice: iz zakritih poskusov sam izračuna barve in stanje. V bazo se med igro ne piše nič.
+
+| Sporočilo | Pošilja | Vsebina |
+|---|---|---|
+| `hello` | vsak ob vstopu | `{ tv, req, need }`; `req` = prosim za pozdrave in stanje, `need` = sem host brez stanja |
+| `cfg` | host | nastavitve v lobbyju |
+| `state` | host | javno stanje (`publicState`, brez lika trenutne runde) ob vsakem dogodku in vsaj vsaki 2 s; novejše po `v` |
+| `prog` | igralec | `{ gid, round, results, solved, guesses, ms, gaveUp, t }`, `t` = zakriti poskusi; ponovi se, dokler jih host nima |
+| `askMine` / `mine` | igralec / host | obnova poskusov po osvežitvi strani |
+| `back` | igralci | vrnejo stanje hostu, ki ga nima |
+| `resend` | nov host | vsi znova pošljejo svoj `prog` |
+| `toLobby`, `bye` | host, vsak | nove nastavitve; izrecen odhod |
