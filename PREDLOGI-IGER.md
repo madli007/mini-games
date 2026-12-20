@@ -29,7 +29,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 65. Letni povzetek | ✅ | `recap.html` (prompt 50, `965d691`) |
 | 10. Avtomobilčki (RC dirke po stanovanju) | 📝 | prompti 51–53 |
 | 73. Pot v svetišče (C64 slog) | 🟡 1. del ✅, 📝 2. del | `games/svetisce/` (prompt 56), prompt 57 |
-| 58. Alu obramba (aluminijasta tovarna) | 🟡 1.–3. del (`475a09e`, `db189d6`, `COMMIT`) | `games/alu-obramba/` (prompti 81–83; 84 čaka) |
+| 58. Alu obramba (aluminijasta tovarna) | 🟡 1.–3. del (`475a09e`, `db189d6`, `02134d4`) | `games/alu-obramba/` (prompti 81–83; 84 čaka) |
 | 74. Letalska patrulja (C64 slog, izvedba točke 29) | ✅ 1. in 2. del (`aa3c06c`, `445eb3f`) | `games/patrulja/` (prompta 58, 59) |
 | 72. Kamnito kolo (C64 slog) | ✅ 1. del (`4dd3b93`), 2. del (`fe8bd82`) | `games/kolo/` (prompt 60), prompt 61 |
 | 77. Arkana (zbirateljska igra s kartami, paketki, trgovanje) | ✅ | `games/arkana/` (72–77 ✅) |
@@ -552,7 +552,7 @@ arhitekturo brez sprememb v `shared/`: ena mapa `games/<id>/`, čista logika v `
     - **Multiplayer (2. prompt):** 2–4 igralci v istem rudniku v realnem času; pošilja se le izkopane ploščice in
       položaji (`room.send`), zelo lahko za omrežje. Tekma: kdo prvi zasluži X.
     - **Predlog za začetek:** najlažja od štirih in dobra za dnevni izziv.
-58. 🟡 **Alu obramba (v stilu Plants vs Zombies, tematika aluminijaste tovarne)** ★★ — prompt 81 ✅ (`475a09e`, svetova 1–2, prosta igra, dnevni izziv), prompt 82 ✅ (`db189d6`, svetovi 3–5, šef in konec, Nadurno delo, Preživetje, mini-igre, uganke, nadgradnje), prompt 83 ✅ (`COMMIT`, co-op do 4, versus 1v1/2v2 v živo, boti, TV), 84 čaka
+58. 🟡 **Alu obramba (v stilu Plants vs Zombies, tematika aluminijaste tovarne)** ★★ — prompt 81 ✅ (`475a09e`, svetova 1–2, prosta igra, dnevni izziv), prompt 82 ✅ (`db189d6`, svetovi 3–5, šef in konec, Nadurno delo, Preživetje, mini-igre, uganke, nadgradnje), prompt 83 ✅ (`02134d4`, co-op do 4, versus 1v1/2v2 v živo, boti, TV), 84 čaka
     - **Igra:** mreža 5 vrst × 9 stolpcev, z leve braniš tovarno pred valovi **»rjavcev«** (rja, korozija,
       umazanija, oksidi). Kar pride do konca vrste, ustavi proizvodnjo.
     - **Vir energije** namesto sonca: **ingoti iz elektrolizne celice** (proizvodni stroj, ki ga postaviš).

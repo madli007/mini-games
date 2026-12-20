@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Alu obramba — co-op do 4 in versus 1v1 / 2v2 v živo (3. del)
 
-> **Stanje:** ✅ narejeno (`COMMIT`) — 3/4, predpogoja 81 ✅ in 82 ✅
+> **Stanje:** ✅ narejeno (`02134d4`) — 3/4, predpogoja 81 ✅ in 82 ✅
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/83-alu-obramba-dvoboj.md in ga v celoti izvedi.«**
