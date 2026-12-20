@@ -3804,7 +3804,7 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - Migracije na Supabaseu (4): kozmetika za iskre, 2 proti 2 (dve), podatki 2. kompleta. Paketek »mrak« je do objave vračal `unknown_set`.
 
 ## Preverjanja
-- `node tests/run-node.mjs` 762/762. Simulacija 8 deckov × 100 dvobojev: vsi pari 37–63 %, prvi igralec 51 %.
+- `node tests/run-node.mjs` in `tests.html` 762/762. Simulacija 8 deckov × 100 dvobojev: vsi pari 37–63 %, prvi igralec 51 %.
 - Supabase z dvema testnima profiloma (izbrisana skupaj s sobo): paketek 2. kompleta, nakup za kovance in za iskre, zavrnjen nakup brez isker, kozmetika
   vidna nasprotniku, celoten 2 proti 2 (2 človeka + 2 bota) z osvežitvijo obeh sredi igre, preverjena igra in +30 ✦ zmagovalcu, revanša, odhod igralca
   (2 minuti, nato zmaga), uganka in lestvica dneva. Poteze je izbiral bot prek istega odjemalca, klikani so bili gumbi, decki in začetna roka.
