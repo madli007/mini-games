@@ -17,7 +17,7 @@ Stanje: ✅ narejeno · ⬜ odprto (ob izvedbi točke dopiši commit). Ocena: **
 | 6 | ⬜ | Ikone powerupov, kart in vremena | Potapljanje ladjic | ~14 | srednja | majhno | Zdaj emoji (📡 🚀 🛡️ 🌫️ …); naslikane ikone v enotnem slogu. |
 | 7 | ⬜ | Nebo (skybox) po temah | Krogla, Rušilec, Motorist, Gneča, Minigolf 3D | ~5–10 | srednja | srednje | Ena panorama 2:1 na temo; tveganje: šiv na robu panorame in velikost datoteke. |
 | 8 | ⬜ | Ozadja prog in portreti komentatorjev | Dirka frnikol | ~5 + 2 | srednja | majhno | 2D izris prog; ozadje in obraz komentatorja dodata vzdušje. |
-| 9 | ⬜ | Naslovnica mize in »backglass« | Alu / Božični pinball | 2–4 | srednja | srednje | Naslovni zaslon in zgornja slika mize; sama miza ostane WebGL (slike na igralni ploskvi so zahtevne). |
+| 9 | ✅ | Naslovnica mize in »backglass« | Alu / Božični pinball | 4 | srednja | srednje | Narejeno 20. 12. 2026 (`15d1ec2`): `games/pinball/art/` (16:9, obe mizi), prikaz `src/engine/backglass.js`; naslovnica na vrhu menija, backglass v desnem stolpcu oziroma na telefonu kot pas nad DMD-jem; brez slik ostane prejšnji videz. Sama miza ostane WebGL. |
 | 10 | ⬜ | AI avatarji in okvirji kot kozmetika | trgovina / profil | po potrebi | srednja | srednje | Avatarji so emoji; slikani avatarji bi bili nova vrsta predmeta v trgovini (`shared/cosmetics.js`, `shop_items`). |
 
 ## Kjer AI slike ne pomagajo (ali niso dovoljene)
