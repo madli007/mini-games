@@ -11,6 +11,16 @@ export const KW = {
   edinstvena: { name: 'Edinstvena', help: 'V decku je lahko le en izvod.' },
 };
 
+/** Mehaniki 2. kompleta (razlaga ob karti, kot pri ključnih besedah). */
+export const MECH = {
+  zveza: { name: 'Zveza', help: 'Učinek deluje le, če imaš na polju še eno odkrito bitje navedenega rodu.' },
+  prebujenje: { name: 'Prebujenje', help: 'Sproži se enkrat: na začetku tvoje poteze, ko jo bitje prvič dočaka odkrito na polju.' },
+};
+export const mechOf = card => [
+  (card.effects || []).some(f => f.condition?.zveza) && MECH.zveza,
+  (card.effects || []).some(f => f.trigger === 'onWake') && MECH.prebujenje,
+].filter(Boolean);
+
 export const TERMS = {
   vitalnost: 'Vitalnost — življenje igralca (začne s 4000). Na 0 izgubiš.',
   pozaba: 'Pozaba — javen kup uničenih, darovanih in odvrženih kart.',
@@ -35,6 +45,7 @@ const TRIG = {
   onDestroy: 'Ob uničenju',
   onAttack: 'Ko napade',
   onDamage: 'Ko v boju zada nasprotniku škodo',
+  onWake: 'Prebujenje',
   onTurnStart: 'Na začetku tvoje poteze',
   onTurnEnd: 'Ob koncu tvoje poteze',
   onOpponentAttack: 'Ko nasprotnik napade',
@@ -190,6 +201,7 @@ export function describe(card) {
     if (cond.length) body = `${cond.join(' in ')}: ${body}`;
     let line = pre ? `${pre}: ${body}` : cap1(body);
     if (pre && !cond.length) line = `${pre}: ${body}`;
+    if (g.condition?.zveza) line = `Zveza (${g.condition.zveza}) – ${line.charAt(0).toLowerCase() + line.slice(1)}`;
     if (g.cost) {
       const c = [];
       if (g.cost.discard) c.push(`odvrzi ${karte(g.cost.discard)}`);

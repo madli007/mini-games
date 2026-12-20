@@ -426,7 +426,7 @@
     "description": "Zbirateljska igra s kartami: prikliči bitja iz slovenskih pravljic, nastavi zanke in premagaj nasprotnika v dvoboju.",
     "icon": "🃏",
     "path": "games/arkana/",
-    "players": { "min": 1, "max": 2 },
+    "players": { "min": 1, "max": 4 },
     "mode": "turn",
     "tags": ["karte", "strategija", "zbiranje"],
     "status": "live",
@@ -440,7 +440,8 @@
       { "id": "razstavi-10", "tier": "m", "text": "Razstavi 10 kart v Arkani", "event": "arkana:dismantle", "target": 10, "from": "2026-12-13" },
       { "id": "sef", "tier": "w", "text": "Premagaj šefa v kampanji Arkane", "event": "arkana:boss", "target": 1, "from": "2026-12-14" },
       { "id": "kampanja-3", "tier": "m", "text": "Zmagaj 3 dvoboje v kampanji Arkane", "event": "arkana:camp", "target": 3, "from": "2026-12-14" },
-      { "id": "w-trgovina", "tier": "w", "text": "Zamenjaj ali prodaj karto v Arkani", "event": "arkana:trade", "target": 1, "from": "2026-12-21" }
+      { "id": "w-trgovina", "tier": "w", "text": "Zamenjaj ali prodaj karto v Arkani", "event": "arkana:trade", "target": 1, "from": "2026-12-21" },
+      { "id": "uganka", "tier": "m", "text": "Reši uganko dneva v Arkani", "event": "arkana:uganka", "target": 1, "from": "2026-12-21" }
     ]
   },
   {

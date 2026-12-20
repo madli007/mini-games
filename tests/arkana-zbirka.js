@@ -5,7 +5,8 @@
    ===================================================================== */
 import { PACKS, ECONOMY, DUST, RARITIES, packConfig, rollPack, oddsTable, dustValue, craftCost, surplus, ownedCounts, missingFor, albumProgress, cardNo, STARTERS } from '../games/arkana/cards/packs.js';
 import { SET1 } from '../games/arkana/cards/set1.js';
-import { PRESETS } from '../games/arkana/decks/presets.js';
+import { SET2 } from '../games/arkana/cards/set2.js';
+import { PRESETS, STARTER_PRESETS } from '../games/arkana/decks/presets.js';
 import { checkDeck as cloudDeck } from '../games/arkana/cloud.js';
 import { arkanaSql } from '../tools/arkana-sql.mjs';
 import { LocalBackend } from '../shared/adapters/local.js';
@@ -79,10 +80,13 @@ export function arkanaZbirkaTests(test, { eq, ok }) {
     eq(ownedCounts([{ card: 'a', finish: 'osnovna', qty: 2 }, { card: 'a', finish: 'duh', qty: 1 }]).a, 3);
     eq(cloudDeck({ id: 'd1', name: 'X', cards: [], t: 1, own: true }).own, true);
     eq('own' in cloudDeck({ id: 'd1', name: 'X', cards: [], t: 1, own: 'da' }), false);
-    for (const q of PRESETS) eq(Object.values(STARTERS[q.id]).reduce((a, b) => a + b, 0), q.list.length, q.id);
+    eq(Object.keys(STARTERS), STARTER_PRESETS.map(q => q.id));
+    for (const q of STARTER_PRESETS) eq(Object.values(STARTERS[q.id]).reduce((a, b) => a + b, 0), q.list.length, q.id);
     const pr = albumProgress([{ card: id, finish: 'osnovna', qty: 1 }]);
     eq(pr.all, [1, SET1.length]);
     eq(cardNo(SET1[0].id), '001/' + String(SET1.length).padStart(3, '0'));
+    eq(cardNo(SET2[0].id), '001/080');
+    eq(albumProgress([{ card: SET2[0].id, finish: 'osnovna', qty: 1 }], SET2).all, [1, 80]);
   });
   test('arkana zbirka: katalog, paketki in gospodarstvo = SQL', ctx => {
     const sql = ctx.arkanaSql.replace(/\r\n/g, '\n');
@@ -96,8 +100,13 @@ export function arkanaZbirkaTests(test, { eq, ok }) {
   test('arkana zbirka: golden — JS žreb = private.arkana_roll (md5 potrjen na Supabaseu)', ctx => {
     const g = ctx.arkanaGolden;
     eq(g.v, PACKS.zora.v, 'po spremembi paketkov: tools/arkana-golden.mjs');
-    const cfg = packConfig(g.set);
-    for (const c of g.cases) eq(rollPack(cfg, c.seed, c.pity), c.out, 'seme ' + c.seed);
+    for (const [set, cases] of [[g.set, g.cases], ['mrak', g.mrak]]) {
+      const cfg = packConfig(set);
+      for (const c of cases) eq(rollPack(cfg, c.seed, c.pity), c.out, `${set} seme ${c.seed}`);
+      const ids = new Set(Object.values(cfg.pools).flat());
+      ok(cases.every(c => c.out.cards.every(x => ids.has(x.id))), set + ': samo karte kompleta');
+    }
+    ok(g.mrak.length >= 60);
     ok(g.cases.length >= 190);
     ok(g.cases.some(c => c.out.cards.some(x => x.f === 'duh')), 'primer z duhom');
     ok(g.cases.some(c => c.out.cards.some(x => x.f === 'ultimativna')), 'primer z ultimativno');

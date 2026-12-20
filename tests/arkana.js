@@ -8,7 +8,7 @@ import { createGame, legalActions, applyAction, viewFor, stats, checkDeck, defOf
 import { validateSet, validateCard, statCap } from '../games/arkana/engine/vocab.js';
 import { describe } from '../games/arkana/engine/describe.js';
 import { ALL_CARDS, CARD } from '../games/arkana/cards/index.js';
-import { PRESETS } from '../games/arkana/decks/presets.js';
+import { PRESETS, STARTER_PRESETS } from '../games/arkana/decks/presets.js';
 import { chooseAction, LEVELS } from '../games/arkana/bot/bot.js';
 import * as CL from '../games/arkana/cloud.js';
 import { tutorialState, tutorialSteps, tutorialBot } from '../games/arkana/ui/tutorial.js';
@@ -89,7 +89,7 @@ export function arkanaTests(test, { eq, ok }) {
     ok(t.bitje >= 50 && t.bitje <= 58 && t.urok >= 18 && t.urok <= 22 && t.zanka >= 14 && t.zanka <= 18, JSON.stringify(t));
     ok(r.navadna >= 40 && r.redka >= 20 && r.super >= 10 && r.ultra >= 5 && r.ultra <= 9, JSON.stringify(r));
     ok(new Set(ALL_CARDS.map(c => c.id)).size === ALL_CARDS.length, 'podvojen id');
-    for (const c of ALL_CARDS) ok(c.set === 'zora' || c.set === 'kampanja', `${c.id} brez seta`);
+    for (const c of ALL_CARDS) ok(['zora', 'mrak', 'kampanja'].includes(c.set), `${c.id} brez seta`);
   });
   test('arkana: validator zavrne neveljavne karte', () => {
     ok(validateCard({ id: 'x', name: 'X', type: 'bitje', element: 'Ogenj', rod: 'Zver', level: 1, atk: 9000, def: 100, rarity: 'navadna', set: 'zora', keywords: [], art: {}, effects: [] }).length > 0, 'previsok NAP');
@@ -106,9 +106,12 @@ export function arkanaTests(test, { eq, ok }) {
     }
     ok(/Ob priklicu/.test(describe(CARD.iskrica).text), describe(CARD.iskrica).text);
   });
-  test('arkana: prednastavljeni decki — 6 veljavnih po 30 kart, en na element', () => {
-    eq(PRESETS.length, 6);
-    eq(new Set(PRESETS.map(p => p.element)).size, 6);
+  test('arkana: prednastavljeni decki — 6 začetnih (en na element) + 2 mešana z 2. kompletom, vsi veljavni po 30 kart', () => {
+    eq(PRESETS.length, 8);
+    eq(STARTER_PRESETS.length, 6);
+    eq(new Set(STARTER_PRESETS.map(p => p.element)).size, 6);
+    for (const p of STARTER_PRESETS) ok(p.list.every(id => CARD[id].set === 'zora'), p.id + ' samo 1. komplet');
+    for (const p of PRESETS.slice(6)) eq([...new Set(p.list.map(id => CARD[id].set))].sort(), ['mrak', 'zora'], p.id + ' meša kompleta');
     for (const p of PRESETS) {
       eq(p.list.length, 30, p.id);
       ok(checkDeck(p.list).ok, p.id + ' ' + checkDeck(p.list).errors.join(','));
@@ -323,9 +326,10 @@ export function arkanaTests(test, { eq, ok }) {
         ok(L.length, `${c.id}: ni priklica`);
         for (const a of L) { const r = act(s, a); ok(r.state.players[0].field.some(x => x?.uid === a.uid) || r.state.winner != null || r.events.some(e => e.t === 'negate'), c.id); n++; }
       } else if (c.type === 'urok') {
-        const { s, u } = scene({ p0: { hand: [c.id, 'iskrica'], field: ['ognjeni-petelin'], vit: 3000 }, p1: { field: ['medved-s-sneznika', { id: 'kamniti-moz', pos: 'def', down: true }], spells: [{ id: 'kamniti-zid', turn: 9 }] }, seed: 'smoke-' + c.id });
-        s.players[0].pozaba.push(...Object.keys(s.cards).filter(k => s.cards[k].owner === 0 && ['iskrica', 'kurentov-plesalec'].includes(s.cards[k].id) && s.players[0].deck.includes(k)).slice(0, 2));
-        s.players[0].deck = s.players[0].deck.filter(k => !s.players[0].pozaba.includes(k));
+        const d0 = STARTER_PRESETS.find(p => p.element === c.element)?.list;   // iskanje po elementu potrebuje prave karte v decku
+        const { s, u } = scene({ d0, p0: { hand: [c.id, 'iskrica', 'iskrica', 'kurentov-plesalec', 'coprniska-vajenka', 'sotni-mah'], field: ['ognjeni-petelin'], vit: 3000 }, p1: { field: ['medved-s-sneznika', { id: 'kamniti-moz', pos: 'def', down: true }], spells: [{ id: 'kamniti-zid', turn: 9 }] }, seed: 'smoke-' + c.id });
+        for (const i of [2, 3, 5]) { const k = u[`p0:hand:${i}`]; s.players[0].pozaba.push(k); s.players[0].hand = s.players[0].hand.filter(x => x !== k); }
+        { const k = u['p0:hand:4']; s.players[0].deck.push(k); s.players[0].hand = s.players[0].hand.filter(x => x !== k); }
         const L = legalActions(s, 0).filter(a => a.uid === u['p0:hand:0']);
         ok(L.length, `${c.id}: ni dejanja`);
         for (const a of L) { act(s, a); n++; }

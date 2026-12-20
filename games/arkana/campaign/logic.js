@@ -6,7 +6,7 @@
    ===================================================================== */
 import { NODES, NODE, REGIONS, EXTRA, RESTRICT, MERCHANT_PRICE, isDuel } from './data.js';
 import { CARD } from '../cards/index.js';
-import { SET1 } from '../cards/set1.js';
+import { SET_CARDS } from '../cards/packs.js';
 import { checkDeck } from '../engine/game.js';
 import { checkRules } from '../engine/vocab.js';
 import { missingFor } from '../cards/packs.js';
@@ -152,10 +152,10 @@ export function rewardFor(node, progress, stars, { replayLeft = REPLAY_PER_DAY }
 /** Karte, ki jih je mogoče dobiti v kampanji (ekskluzivne + izbrane nagrade). */
 export const rewardCards = () => NODES.flatMap(n => (n.reward?.cards || []).map(c => ({ card: c, node: n.id })));
 
-/** Pool trgovca: redke in super karte kompleta Zora z elementom pokrajine (+ nevtralne). */
+/** Pool trgovca: redke in super karte kompleta pokrajine (privzeto Zora) z elementom pokrajine (+ nevtralne). */
 export function merchantPool(node) {
-  const el = REGIONS.find(r => r.id === node.region).element;
-  return SET1.filter(c => (c.rarity === 'redka' || c.rarity === 'super') && (c.element === el || c.element == null)).map(c => c.id);
+  const R = REGIONS.find(r => r.id === node.region), el = R.element;
+  return SET_CARDS[R.set || 'zora'].filter(c => (c.rarity === 'redka' || c.rarity === 'super') && (c.element === el || c.element == null)).map(c => c.id);
 }
 
 /** Konfiguracija za strežnik (public.arkana_config 'campaign'): odklepanje, nagrade, trgovci. */
@@ -163,8 +163,9 @@ export function campaignConfig() {
   const nodes = {};
   for (const n of NODES) {
     const o = { kind: n.kind, region: n.region, req: { nodes: n.req?.nodes || [], ...(n.req?.stars ? { stars: n.req.stars } : {}) } };
-    if (isDuel(n)) Object.assign(o, { boss: !!n.boss, reward: n.reward, starReward: n.starReward, replay: n.replay });
-    if (n.kind === 'chest') o.reward = { iskre: n.reward.iskre | 0, packs: n.reward.packs | 0, prah: n.reward.prah | 0 };
+    const set = REGIONS.find(r => r.id === n.region).set;   // paketki pokrajine (privzeto 'zora')
+    if (isDuel(n)) Object.assign(o, { boss: !!n.boss, reward: { ...n.reward, ...(set ? { set } : {}) }, starReward: n.starReward, replay: n.replay });
+    if (n.kind === 'chest') o.reward = { iskre: n.reward.iskre | 0, packs: n.reward.packs | 0, prah: n.reward.prah | 0, ...(set ? { set } : {}) };
     if (n.kind === 'merchant') o.pool = merchantPool(n);
     nodes[n.id] = o;
   }

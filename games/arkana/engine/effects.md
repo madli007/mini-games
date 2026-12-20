@@ -19,7 +19,7 @@ Učinki so podatki (JSON), ne koda. Karta ima `effects: [učinek, …]`; motor (
 | `target` | `'opponent'` / `'self'` ali izbirnik | koga zadene (igralca ali karte) |
 | `amount` | število, `{ atk, def }`, `'atk'`/`'def'` | koliko (škoda, karte, okrepitev, položaj, poteze omame) |
 | `duration` | `turn` · `perm` | trajanje okrepitve (`turn` = do konca te poteze) |
-| `condition` | `{ vitBelow, vitAbove, oppMoreCreatures, noCreatures, minLevel, pozabaMin }` | učinek se izvede le, če pogoj drži |
+| `condition` | `{ vitBelow, vitAbove, oppMoreCreatures, noCreatures, minLevel, pozabaMin, zveza }` | učinek se izvede le, če pogoj drži |
 | `cost` | `{ discard: n }` · `{ vit: n }` | strošek uroka (odvrzi karte / plačaj vitalnost) |
 
 ## Sprožilci
@@ -31,12 +31,23 @@ Učinki so podatki (JSON), ne koda. Karta ima `effects: [učinek, …]`; motor (
 | `onDestroy` | bitje | ko je bitje uničeno (s polja v Pozabo) |
 | `onAttack` | bitje | ko bitje napade, pred izračunom boja |
 | `onDamage` | bitje | ko bitje v boju nasprotniku zada škodo |
+| `onWake` | bitje | **Prebujenje** (2. komplet): enkrat, na začetku prve lastnikove poteze, ki jo bitje dočaka odkrito (za `onTurnStart`); po vrnitvi v roko in novem priklicu se lahko prebudi znova |
 | `onTurnStart` / `onTurnEnd` | bitje, trajni urok | na začetku / koncu lastnikove poteze |
 | `aura` | bitje, trajni urok | stalno, dokler je karta odkrita na polju (le `buff`, brez trajanja) |
 | `onActivate` | urok | ob aktivaciji uroka |
 | `onOpponentAttack` | zanka | odziv na nasprotnikov napad |
 | `onOpponentSummon` | zanka | odziv na nasprotnikov priklic |
 | `onOpponentSpell` | zanka | odziv na nasprotnikov urok |
+
+## Zveza (2. komplet)
+
+Pogoj `condition: { zveza: 'Coprnica' }` drži, če ima lastnik učinka na polju **še eno** odkrito bitje tega rodu (vir učinka
+ne šteje; v 2v2 soigralčeva bitja ne štejejo). Dela pri vseh sprožilcih, tudi pri `aura` (okrepitev izgine, ko zveze ni več):
+
+```js
+{ trigger: 'onSummon', action: 'draw', target: 'self', amount: 1, condition: { zveza: 'Coprnica' } }
+{ trigger: 'aura', action: 'buff', target: { zone: 'this' }, amount: { atk: 400 }, condition: { zveza: 'Mrčes' } }
+```
 
 ## Dejanja
 

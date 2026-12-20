@@ -6,7 +6,7 @@
      Mojster: 2 dejanji naprej, mulligan, varčuje z daritvami
    Osebnosti (kampanja, PERSONAS): uteži v oceni stanja + pravila odločanja, ista koda za vse.
    ===================================================================== */
-import { legalActions, applyAction, defOf, stats, oppOf, locate } from '../engine/game.js';
+import { legalActions, applyAction, defOf, stats, oppOf, opponents, teamOf, wonBy, firstAttackTurn, locate } from '../engine/game.js';
 import { rnd, rint } from '../engine/rng.js';
 
 export const LEVELS = {
@@ -40,7 +40,7 @@ function slotValue(s, x, owner, w = W0) {
   // začasne spremembe (do konca poteze) štejejo le, če bitje ta potezo še lahko napade
   let ta = 0, td = 0;
   for (const m of x.mods) if (m.until) { ta += m.atk | 0; td += m.def | 0; }
-  const canHit = owner === s.active && s.turn > 1 && !x.att && !x.down && x.pos === 'atk' && !x.stun && (s.phase === 'glavna' || s.phase === 'boj');
+  const canHit = owner === s.active && s.turn >= firstAttackTurn(s) && !x.att && !x.down && x.pos === 'atk' && !x.stun && (s.phase === 'glavna' || s.phase === 'boj');
   const atk = Math.max(0, st.atk - (canHit ? 0.2 * ta : ta)), def = Math.max(0, st.def - (owner !== s.active ? 0 : td));
   let v = x.pos === 'atk' ? atk * 0.8 + def * 0.3 * w.def : atk * 0.55 + def * 0.6 * w.def;
   v += (d.level | 0) * 60 * w.level;
@@ -49,6 +49,7 @@ function slotValue(s, x, owner, w = W0) {
   if (has(d, 'prebojnost')) v += 100;
   if (d.effects.some(f => f.trigger === 'aura')) v += 250;
   if (d.effects.some(f => f.trigger === 'onTurnStart')) v += 200;
+  if (!x.awake && d.effects.some(f => f.trigger === 'onWake')) v += 160;   // Prebujenje še pride
   if (x.stun) v -= 150;
   return v;
 }
@@ -59,7 +60,8 @@ function slotValue(s, x, owner, w = W0) {
  * @param {number} p
  */
 export function evaluate(s, p, w = W0) {
-  if (s.winner != null) return s.winner === p ? 1e7 - s.turn : -1e7 + s.turn;
+  if (s.winner != null) return wonBy(s, p) ? 1e7 - s.turn : -1e7 + s.turn;
+  if (s.rules.teams) return evaluateTeam(s, p, w);
   const q = oppOf(s, p);
   const me = s.players[p], op = s.players[q];
   let v = 0;
@@ -86,13 +88,47 @@ export function evaluate(s, p, w = W0) {
   return v;
 }
 
+/**
+ * Ocena za 2v2: skupna vitalnost, moja polja, soigralčevo polje (nekoliko manj) in obe nasprotnikovi.
+ * Grožnje šteje po nasprotnikih: odprto polje enega člana ekipe je luknja za oba.
+ */
+function evaluateTeam(s, p, w) {
+  const opps = opponents(s, p), team = s.players.map((_, q) => q).filter(q => teamOf(s, q) === teamOf(s, p));
+  const vitV = x => (x <= 0 ? -5000 : x - Math.max(0, 2000 - x) * 0.8);
+  let v = vitV(s.players[p].vit) * w.myVit - vitV(s.players[opps[0]].vit) * w.oppVit;
+  const atkOf = x => stats(s, x.uid).atk;
+  const maxAtk = L => Math.max(0, ...L.flatMap(q => s.players[q].field.filter(x => x && !x.down && x.pos === 'atk').map(atkOf)));
+  const oppMax = maxAtk(opps), myMax = maxAtk(team);
+  for (const q of team) {
+    const k = q === p ? 1 : 0.8, F = s.players[q].field.filter(Boolean);
+    for (const x of F) {
+      v += slotValue(s, x, q, w) * w.field * k;
+      if (!x.down && x.pos === 'atk') { const a = atkOf(x); if (oppMax > a) v -= ((oppMax - a) * 0.35 + 150) * w.expose * k; }
+    }
+    if (!F.length && oppMax) v -= Math.min(oppMax, s.players[p].vit) * 0.4 * w.threat;
+    for (const x of s.players[q].spells) if (x) v += (x.down ? 220 * w.set : 380 * w.open) * k;
+  }
+  for (const q of opps) {
+    const F = s.players[q].field.filter(Boolean);
+    for (const x of F) {
+      v -= slotValue(s, x, q, w);
+      if (!x.down && x.pos === 'atk') { const a = atkOf(x); if (myMax > a) v += (myMax - a) * 0.15; }
+    }
+    if (!F.length && myMax) v += Math.min(myMax, s.players[q].vit) * 0.2;
+    for (const x of s.players[q].spells) if (x) v -= x.down ? 220 : 380;
+    v -= Math.min(s.players[q].hand.length, 8) * 130;
+  }
+  v += Math.min(s.players[p].hand.length, 8) * 260 * w.hand;
+  if (s.players[p].deck.length < 4) v -= (4 - s.players[p].deck.length) * 300;
+  return v;
+}
+
 /** Rahla prednost pri enaki oceni (napad pred menjavo položaja ipd.). */
 const PRIO = { attack: 3, battle: 2, summon: 1, cast: 1, position: -25, flip: -5, setCard: -3, end: -1 };
 
 function riskOf(s, a, p, cfg) {
   if (!cfg.risk) return 0;
-  const q = oppOf(s, p);
-  const set = s.players[q].spells.filter(x => x && x.down).length;
+  const set = (s.rules.teams ? opponents(s, p) : [oppOf(s, p)]).reduce((n, q) => n + s.players[q].spells.filter(x => x && x.down).length, 0);
   if (!set) return 0;
   if (a.type === 'attack') {
     const L = locate(s, a.uid);

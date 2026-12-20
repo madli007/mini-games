@@ -3,7 +3,7 @@
    Vse, kar premika karte ali iskre, je RPC (supabase/games/arkana.sql, razdelek MENJAVA IN TRŽNICA); klient prikazuje
    in vnaprej opozori (market/logic.js). Samo online: offline »Deluje samo s povezavo«.
    ===================================================================== */
-import { ALL_CARDS, CARD } from '../cards/index.js';
+import { ALL_CARDS, CARD, SETS } from '../cards/index.js';
 import { cardHTML, esc } from './card.js';
 import { RARITY_NAME, typeLine } from '../engine/describe.js';
 import { ELEMENTS } from '../engine/vocab.js';
@@ -238,7 +238,7 @@ export function marketScreen(ctx) {
   function renderMarket() {
     shell(`<div class="ak-db__filters ak-mfilters">
         <input class="mg-input" data-f="q" placeholder="Išči ime …" aria-label="Iskanje" value="${esc(f.q)}">
-        <select class="mg-select" data-f="set" aria-label="Komplet"><option value="">Vsi kompleti</option><option value="zora">Zora arkan</option></select>
+        <select class="mg-select" data-f="set" aria-label="Komplet"><option value="">Vsi kompleti</option>${MARKET.sets.map(k => `<option value="${k}">${esc(SETS[k].name)}</option>`).join('')}</select>
         <select class="mg-select" data-f="rar" aria-label="Redkost"><option value="">Vse redkosti</option>${Object.entries(RARITY_NAME).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
         <select class="mg-select" data-f="fin" aria-label="Različica"><option value="">Vse različice</option>${FINISHES.map(x => `<option value="${x}">${FINISH_NAME[x]}</option>`).join('')}</select>
         <select class="mg-select" data-f="el" aria-label="Element"><option value="">Vsi elementi</option>${ELEMENTS.map(e => `<option>${e}</option>`).join('')}</select>

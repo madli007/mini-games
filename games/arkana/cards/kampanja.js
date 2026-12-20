@@ -1,7 +1,7 @@
 /* =====================================================================
-   ARKANA — ekskluzivne karte kampanje (set »kampanja«, 7 kart).
+   ARKANA — ekskluzivne karte kampanje (set »kampanja«, 8 kart).
    Dobijo se SAMO kot nagrada šefa (arkana_campaign_win), nikoli v paketkih (pools() bere le SET1).
-   V albumu so v ločenem razdelku »Kampanja« (številke K1/7 …). Super in ultra → izdelava ni mogoča.
+   V albumu so v ločenem razdelku »Kampanja« (številke K1/8 …). Super in ultra → izdelava ni mogoča.
    ===================================================================== */
 
 const SET = 'kampanja';
@@ -40,4 +40,8 @@ export const KAMPANJA = [
   Z('ledeni-dih', 'Ledeni dih', 'super', 'Senca', {
     fx: [fx('onOpponentSummon', 'destroy', T('summoned'), null, { condition: { minLevel: 4 } })],
     fl: 'Zadnji izdih zime najde vsako srce, ki se prebudi.', art: { obj: 'megla' } }),
+  // 6. Slivnica — Strina Uršula
+  U('coprniska-jama', 'Coprniška jama', 'trajni', 'super', 'Senca', {
+    kw: ['edinstvena'], fx: [fx('aura', 'buff', OWN(null, { rod: 'Coprnica' }), { atk: 300, def: 300 }), fx('onTurnStart', 'heal', 'self', 150)],
+    fl: 'Pod vrhom Slivnice se odpre skala. Iz nje uhaja para — ali pa kotel vre.', art: { obj: 'jama' } }),
 ];

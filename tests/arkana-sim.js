@@ -10,7 +10,7 @@
    ===================================================================== */
 import { createGame, legalActions, applyAction, viewFor } from '../games/arkana/engine/game.js';
 import { chooseAction } from '../games/arkana/bot/bot.js';
-import { PRESETS } from '../games/arkana/decks/presets.js';
+import { PRESETS, STARTER_PRESETS } from '../games/arkana/decks/presets.js';
 import { rngFrom } from '../games/arkana/engine/rng.js';
 import { NODES, REGIONS, isDuel } from '../games/arkana/campaign/data.js';
 import { deckOf, duelRules, botOpts } from '../games/arkana/campaign/logic.js';
@@ -47,6 +47,8 @@ export const GOOD_DECKS = {
   5: X({ 'nocni-skrat': 3, 'crni-macek': 3, 'mora': 2, 'volkodlak': 3, 'grobni-duh': 2, 'pesoglavec': 2, 'hudi-duh-ursljegore': 2, 'trot': 1, 'vitez-svetle-sulice': 3, 'klic-iz-pozabe': 2, 'zlatorogov-rog': 2, 'senca-zanka': 2, 'zrcalo-resnice': 2, 'verige': 1 }),
 };
 GOOD_DECKS[2] = GOOD_DECKS[1];
+// 6. pokrajina: + Morana, Ledeni dih in karte 2. kompleta
+GOOD_DECKS[6] = X({ 'nocni-skrat': 2, 'crni-macek': 3, 'mora': 2, 'volkodlak': 3, 'grobni-duh': 2, 'pesoglavec': 2, 'hudi-duh-ursljegore': 1, 'morana': 1, 'mrak': 1, 'vitez-svetle-sulice': 3, 'torklja': 2, 'klic-iz-pozabe': 2, 'zlatorogov-rog': 2, 'senca-zanka': 2, 'zrcalo-resnice': 2, 'ledeni-dih': 1 });
 
 /** Dvoboj vozlišča kampanje: igralec (0) z deckom proti nasprotniku vozlišča. */
 export function campaignDuel(node, deck, seed, { player = 'mojster' } = {}) {
@@ -62,7 +64,7 @@ export function runCampaignSim({ n = 36, nodes = NODES.filter(isDuel), onNode } 
     const ch = REGIONS.find(r => r.id === node.region).n;
     let wp = 0, wg = 0;
     for (let g = 0; g < n; g++) {
-      if (campaignDuel(node, PRESETS[g % PRESETS.length].list, `camp:${node.id}:p:${g}`).won) wp++;
+      if (campaignDuel(node, STARTER_PRESETS[g % STARTER_PRESETS.length].list, `camp:${node.id}:p:${g}`).won) wp++;
       if (campaignDuel(node, GOOD_DECKS[ch], `camp:${node.id}:g:${g}`).won) wg++;
     }
     const row = { id: node.id, ch, name: node.name, boss: !!node.boss, kind: node.kind, preset: wp / n, good: wg / n };

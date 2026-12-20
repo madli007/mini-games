@@ -5,8 +5,9 @@
    Verjetnosti so v desettisočinkah (celo število, brez zaokroževanja v plpgsql).
    ===================================================================== */
 import { SET1 } from './set1.js';
+import { SET2 } from './set2.js';
 import { KAMPANJA } from './kampanja.js';
-import { PRESETS } from '../decks/presets.js';
+import { PRESETS, STARTER_PRESETS } from '../decks/presets.js';
 
 export const RARITIES = ['navadna', 'redka', 'super', 'ultra'];
 export const FINISHES = ['osnovna', 'ultimativna', 'duh'];
@@ -36,22 +37,26 @@ export const DUST = {
 
 const W = 10000;    // osnova uteži
 
-/** Komplet »Zora arkan«: 9 kart = 7 navadnih, reža »redka ali boljša«, zlata reža. */
-export const PACKS = {
-  zora: {
-    id: 'zora', name: 'Zora arkan', price: 100, v: 1,
-    slots: [
-      { n: 7, w: { navadna: W } },
-      { n: 1, w: { redka: 7500, super: 2000, ultra: 500 } },
-      { n: 1, w: { redka: 5000, super: 3200, ultra: 1800 }, gold: true },
-    ],
-    pity: 10,                                       // najkasneje vsak 10. paketek vsebuje ultra
-    // različice za vsako karto posebej: duh le za super/ultra (≈ 1 na 300 paketkov), ultimativna za vse (≈ 1 na 40)
-    finish: { duh: { w: 44, rarities: ['super', 'ultra'] }, ultimativna: { w: 28, rarities: RARITIES } },
-  },
+/** Pravila paketka (enaka za vse komplete): 9 kart = 7 navadnih, reža »redka ali boljša«, zlata reža. */
+const PACK_RULES = {
+  price: 100, v: 1,
+  slots: [
+    { n: 7, w: { navadna: W } },
+    { n: 1, w: { redka: 7500, super: 2000, ultra: 500 } },
+    { n: 1, w: { redka: 5000, super: 3200, ultra: 1800 }, gold: true },
+  ],
+  pity: 10,                                         // najkasneje vsak 10. paketek vsebuje ultra (števec za vsak komplet posebej)
+  // različice za vsako karto posebej: duh le za super/ultra (≈ 1 na 300 paketkov), ultimativna za vse (≈ 1 na 40)
+  finish: { duh: { w: 44, rarities: ['super', 'ultra'] }, ultimativna: { w: 28, rarities: RARITIES } },
 };
+export const PACKS = {
+  zora: { id: 'zora', name: 'Zora arkan', ...PACK_RULES },
+  mrak: { id: 'mrak', name: 'Mrak nad Barjem', ...PACK_RULES },
+};
+/** Karte kompletov v paketkih. */
+export const SET_CARDS = { zora: SET1, mrak: SET2 };
 
-/** Karte kompleta po redkosti v vrstnem redu kataloga (številka 001/090 = položaj v SET1). */
+/** Karte kompleta po redkosti v vrstnem redu kataloga (številka 001/090 = položaj v kompletu). */
 export function pools(cards = SET1) {
   const p = Object.fromEntries(RARITIES.map(r => [r, []]));
   for (const c of cards) p[c.rarity].push(c.id);
@@ -61,18 +66,22 @@ export function pools(cards = SET1) {
 /** Popolna konfiguracija za strežnik (shranjena v public.arkana_config). */
 export function packConfig(id = 'zora') {
   const P = PACKS[id];
-  return { ...P, pools: pools(SET1.filter(c => c.set === id)) };
+  return { ...P, pools: pools(SET_CARDS[id]) };
 }
 
 /** Številka karte v kompletu (1-osnovana) in skupno število. */
-export const CARD_NO = Object.fromEntries(SET1.map((c, i) => [c.id, i + 1]));
-export const SET_SIZE = { zora: SET1.length };
+export const CARD_NO = Object.fromEntries(Object.values(SET_CARDS).flatMap(cs => cs.map((c, i) => [c.id, i + 1])));
+export const SET_SIZE = Object.fromEntries(Object.entries(SET_CARDS).map(([k, cs]) => [k, cs.length]));
+const SET_OF = Object.fromEntries(Object.entries(SET_CARDS).flatMap(([k, cs]) => cs.map(c => [c.id, k])));
+const pad3 = n => String(n).padStart(3, '0');
 const K_NO = Object.fromEntries(KAMPANJA.map((c, i) => [c.id, i + 1]));
-/** Številka v albumu: 001/090 (Zora arkan) ali K1/7 (ekskluzivne karte kampanje). */
-export const cardNo = id => (K_NO[id] ? `K${K_NO[id]}/${KAMPANJA.length}` : String(CARD_NO[id] || 0).padStart(3, '0') + '/' + String(SET1.length).padStart(3, '0'));
+/** Številka v albumu: 001/090 (Zora arkan), 001/080 (Mrak nad Barjem) ali K1/8 (ekskluzivne karte kampanje). */
+export const cardNo = id => (K_NO[id] ? `K${K_NO[id]}/${KAMPANJA.length}` : `${pad3(CARD_NO[id] || 0)}/${pad3(SET_SIZE[SET_OF[id] || 'zora'])}`);
 
-/** Začetni decki (karta → število) za arkana_starter. */
-export const STARTERS = Object.fromEntries(PRESETS.map(p => [p.id, p.cards]));
+/** Začetni decki (karta → število) za arkana_starter — samo decki 1. kompleta. */
+export const STARTERS = Object.fromEntries(STARTER_PRESETS.map(p => [p.id, p.cards]));
+/** Vsi prednastavljeni decki (strežnik jih dovoli v dvobojih brez preverjanja zbirke). */
+export const PRESET_DECKS = Object.fromEntries(PRESETS.map(p => [p.id, p.cards]));
 
 /* ------------------------------------------------------------ žreb (mulberry32, = private.arkana_next) */
 function next(st) {

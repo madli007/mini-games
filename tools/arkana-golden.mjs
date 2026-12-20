@@ -17,10 +17,7 @@ export function pgText(v) {
   return JSON.stringify(v);
 }
 
-const cfg = packConfig('zora');
-// 200 primerov: semena 1..170 z varovalko 0..9 po vrsti, + primeri z različicami duh / ultimativna in prisiljeno ultro
-const cases = [];
-for (let s = 1; s <= 170; s++) cases.push({ seed: s * 2654435761 % 4294967296, pity: s % 10 });
+// primeri za oba kompleta: semena 1..n z varovalko 0..9 po vrsti, + primeri z različicami in prisiljeno ultro
 const want = [
   r => r.cards.some(c => c.f === 'duh'),
   r => r.cards.some(c => c.f === 'duh' && c.r === 'ultra'),
@@ -29,29 +26,32 @@ const want = [
   r => r.cards.filter(c => c.r === 'ultra').length === 2,
   r => r.cards.filter(c => c.f !== 'osnovna').length >= 2,
 ];
-for (const w of want) {
-  let n = 0;
-  for (let s = 1000; s < 5e6 && n < 4; s++) { const r = rollPack(cfg, s, 3); if (w(r)) { cases.push({ seed: s, pity: 3 }); n++; } }
+function build(set, n0, per) {
+  const cfg = packConfig(set), cases = [];
+  for (let s = 1; s <= n0; s++) cases.push({ seed: s * 2654435761 % 4294967296, pity: s % 10 });
+  for (const w of want) {
+    let n = 0;
+    for (let s = 1000; s < 5e6 && n < per; s++) { const r = rollPack(cfg, s, 3); if (w(r)) { cases.push({ seed: s, pity: 3 }); n++; } }
+  }
+  cases.push({ seed: 0, pity: 9 }, { seed: 4294967295, pity: 9 }, { seed: 2147483648, pity: 0 }, { seed: 123456789, pity: 12 });
+  for (const c of cases) c.out = rollPack(cfg, c.seed, c.pity);
+  return { set, cfg, cases, md5: createHash('md5').update(cases.map(c => pgText(c.out)).join('\n')).digest('hex') };
 }
-cases.push({ seed: 0, pity: 9 }, { seed: 4294967295, pity: 9 }, { seed: 2147483648, pity: 0 }, { seed: 123456789, pity: 12 });
-for (const c of cases) c.out = rollPack(cfg, c.seed, c.pity);
-
-const md5 = createHash('md5').update(cases.map(c => pgText(c.out)).join('\n')).digest('hex');
-const cfgMd5 = Object.fromEntries([['zora', cfg], ['economy', { ...ECONOMY, dust: DUST }], ['starters', STARTERS]]
+const Z = build('zora', 170, 4), M = build('mrak', 60, 2);
+const cfgMd5 = Object.fromEntries([['zora', Z.cfg], ['mrak', M.cfg], ['economy', { ...ECONOMY, dust: DUST }], ['starters', STARTERS]]
   .map(([k, v]) => [k, createHash('md5').update(pgText(v)).digest('hex')]));
 
 if (process.argv.includes('--write')) {
   const file = new URL('../tests/arkana-golden.json', import.meta.url);
-  writeFileSync(file, `{"set":"zora","v":${cfg.v},"md5":"${md5}","config":${JSON.stringify(cfgMd5)},"cases":[\n${cases.map(c => JSON.stringify(c)).join(',\n')}\n]}\n`);
-  console.log(`arkana-golden.json: ${cases.length} primerov`);
+  const rows = cs => cs.map(c => JSON.stringify(c)).join(',\n');
+  writeFileSync(file, `{"set":"zora","v":${Z.cfg.v},"md5":"${Z.md5}","md5mrak":"${M.md5}","config":${JSON.stringify(cfgMd5)},"cases":[\n${rows(Z.cases)}\n],"mrak":[\n${rows(M.cases)}\n]}\n`);
+  console.log(`arkana-golden.json: ${Z.cases.length} + ${M.cases.length} primerov`);
 } else {
-  console.log(`-- pričakovano: ${cases.length} primerov, md5 ${md5}; konfiguracija ${JSON.stringify(cfgMd5)}
-with c(o, s, p) as (
-  select g, (g::bigint * 2654435761) % 4294967296, g % 10 from generate_series(1, 170) g
-  union all
-  select 170 + x.o, x.s, x.p from unnest(array[${cases.slice(170).map(c => c.seed).join(',')}]::bigint[], array[${cases.slice(170).map(c => c.pity).join(',')}]::int[]) with ordinality x(s, p, o)),
-cfg as materialized (select config from public.arkana_config where id = 'zora')
-select count(*) as n, md5(string_agg(private.arkana_roll((select config from cfg), c.s, c.p)::text, E'\\n' order by c.o)) as md5,
-  (select jsonb_object_agg(id, md5(config::text)) from public.arkana_config) as config
-from c;`);
+  const sql = ({ set, cases }) => `select '${set}' as komplet, count(*) as n, md5(string_agg(private.arkana_roll((select config from public.arkana_config where id = '${set}'), c.s, c.p)::text, E'\\n' order by c.o)) as md5
+from unnest(array[${cases.map(c => c.seed).join(',')}]::bigint[], array[${cases.map(c => c.pity).join(',')}]::int[]) with ordinality c(s, p, o)`;
+  console.log(`-- pričakovano: zora ${Z.cases.length} primerov, md5 ${Z.md5}; mrak ${M.cases.length}, md5 ${M.md5}; konfiguracija ${JSON.stringify(cfgMd5)}
+${sql(Z)}
+union all
+${sql(M)};
+select id, md5(config::text) from public.arkana_config where id in ('zora', 'mrak', 'economy', 'starters');`);
 }

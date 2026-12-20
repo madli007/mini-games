@@ -9,6 +9,12 @@
    Stanje je navaden JSON. Vse naključje gre skozi state.rng.
    Igralci so seznam (ne trdo kodirana dva); nasprotnik = naslednji živi igralec druge ekipe.
 
+   2v2 (rules.teams = TEAMS_2V2, vrstni red A1 → B1 → A2 → B2): ekipa si deli vitalnost (vsi člani imajo isto vrednost),
+   v prvem krogu nihče ne napada, napadeš lahko polje kateregakoli nasprotnika (Straža velja za svoje polje),
+   »tvoja« bitja pri učinkih = bitja ekipe, roka/deck/Pozaba pa so vedno lastni. Odziv dobijo po vrsti vsi nasprotniki
+   tistega, ki je na vrhu sklada. Prazen deck ali predaja enega člana = poraz ekipe. Zmagovalec s.winner je prvi član
+   zmagovalne ekipe (wonBy pove, ali je zmagal igralec p).
+
    Skriti način (online, rules.hidden): vsak klient pozna le svoje karte (cards[uid].id), deck vsakega igralca
    je že premešan z njegovim zasebnim semenom, uid-ji so po vrsti (igralec p, indeks k v decku). Ko motor med
    razreševanjem potrebuje identiteto karte, ki še ni javna (c.pub), vpraša »orakelj« (applyAction(…, { oracle })):
@@ -24,6 +30,9 @@ export const DEFAULT_RULES = {
   vitBy: null,      // začetna vitalnost po igralcih (npr. [4000, 6000]); null = vsi `vit`
   field: null,      // pravilo pokrajine (kampanja): { auras, onTurnStart, onDestroy } — vocab.js checkRules
 };
+/** Ekipe in pravila za 2v2 (sedeži 0–3 = A1, B1, A2, B2). */
+export const TEAMS_2V2 = [0, 1, 0, 1];
+export const RULES_2V2 = { teams: TEAMS_2V2, vit: 6000, maxTurns: 160 };
 
 /* ------------------------------------------------------------ neznane karte (viewFor) */
 const UNKNOWN = {
@@ -59,6 +68,10 @@ export function defOf(state, uid, zone = 'other') {
 const has = (d, k) => d.keywords && d.keywords.includes(k);
 const alive = (s, i) => !s.players[i].out;
 export const teamOf = (s, i) => (s.rules.teams ? s.rules.teams[i] : i);
+/** Ali je dvoboj končan z zmago igralca p (ali njegove ekipe). */
+export const wonBy = (s, p) => s.winner != null && teamOf(s, s.winner) === teamOf(s, p);
+/** Prva poteza, v kateri se sme napadati (1v1: druga poteza, 2v2: po celem prvem krogu). */
+export const firstAttackTurn = s => (s.rules.teams ? s.players.length + 1 : 2);
 /** Nasprotniki igralca p (vrstni red potez za p). */
 export function opponents(s, p) {
   const n = s.players.length, out = [];
@@ -106,6 +119,7 @@ export function stats(s, uid) {
         const sd = defOf(s, src.uid);
         for (const f of sd.effects) {
           if (f.trigger !== 'aura') continue;
+          if (f.condition && !conditionOk(s, q, f.condition, { src: src.uid })) continue;
           if (f.target.zone === 'this' ? src.uid === uid : matches(s, q, f.target, L.p, uid, d, slot)) {
             atk += f.amount.atk | 0; def += f.amount.def | 0;
           }
@@ -124,6 +138,8 @@ function sideOk(s, owner, side, p) {
   const same = teamOf(s, owner) === teamOf(s, p);
   return side === 'own' ? same : !same;
 }
+/** Kupi (roka, deck, Pozaba): »tvoja« je v 2v2 samo lastna, ne soigralčeva. */
+const pileOk = (s, owner, side, p) => (s.rules.teams && side === 'own' ? owner === p : sideOk(s, owner, side, p));
 function filterOk(s, f, uid, d, slot) {
   if (!f) return true;
   if (f.type && d.type !== f.type) return false;
@@ -245,6 +261,7 @@ function lose(s, p, reason, ev) {
   if (P.out) return;
   P.out = true;
   ev.push({ t: 'lose', p, reason });
+  if (s.rules.teams) s.players.forEach((x, i) => { if (teamOf(s, i) === teamOf(s, p)) x.out = true; });
   const teams = new Set(s.players.map((x, i) => (x.out ? null : teamOf(s, i))).filter(x => x != null));
   if (teams.size <= 1 && s.winner == null) {
     const w = s.players.findIndex(x => !x.out);
@@ -256,11 +273,16 @@ function lose(s, p, reason, ev) {
   }
 }
 
+/** Vitalnost igralca (v 2v2 skupna: velja za vse člane ekipe). */
+function setVit(s, p, v) {
+  if (!s.rules.teams) { s.players[p].vit = v; return; }
+  s.players.forEach((x, i) => { if (teamOf(s, i) === teamOf(s, p)) x.vit = v; });
+}
 function damage(s, p, n, ev, src = null) {
   n = Math.max(0, Math.round(n));
   if (!n || s.winner != null) return;
   const P = s.players[p];
-  P.vit = Math.max(0, P.vit - n);
+  setVit(s, p, Math.max(0, P.vit - n));
   ev.push({ t: 'damage', p, amount: n, src, vit: P.vit });
   if (src) {
     const sp = s.cards[src]?.owner;
@@ -270,7 +292,7 @@ function damage(s, p, n, ev, src = null) {
 }
 function heal(s, p, n, ev) {
   const P = s.players[p];
-  P.vit += n;
+  setVit(s, p, P.vit + n);
   ev.push({ t: 'heal', p, amount: n, vit: P.vit });
 }
 
@@ -392,7 +414,7 @@ export function candidates(s, src, t, ctx = {}, srcDef = null) {
       return out;
     case 'pozaba': case 'deck': case 'hand':
       for (let q = 0; q < s.players.length; q++) {
-        if (!sideOk(s, q, t.side, src.p)) continue;
+        if (!pileOk(s, q, t.side, src.p)) continue;
         for (const uid of s.players[q][t.zone]) {
           const d = defOf(s, uid);
           if (d.unknown) continue;
@@ -415,7 +437,7 @@ export function candidates(s, src, t, ctx = {}, srcDef = null) {
 function pickTargets(s, src, t, ctx, action) {
   // skrita cona (deck/roka) v skritem načinu: izbere lastnik cone (orakelj), drugi klient porabi enako naključje
   if (ORACLE && (t.zone === 'deck' || t.zone === 'hand')) {
-    const owners = s.players.map((_, q) => q).filter(q => sideOk(s, q, t.side, src.p));
+    const owners = s.players.map((_, q) => q).filter(q => pileOk(s, q, t.side, src.p));
     if (owners.some(q => s.players[q][t.zone].some(u => s.cards[u].pub === false))) {
       if (owners.length !== 1 || !['random', 'strongest', 'weakest'].includes(t.pick)) throw Object.assign(new Error('skrita cona'), { code: 'bad_reveal' });
       const q = owners[0];
@@ -463,6 +485,8 @@ function conditionOk(s, p, c, ctx) {
   if (c.oppMoreCreatures && !(count(O) > count(P))) return false;
   if (c.noCreatures && count(P) > 0) return false;
   if (c.pozabaMin != null && P.pozaba.length < c.pozabaMin) return false;
+  // Zveza: še eno lastno odkrito bitje tega rodu (poleg vira učinka)
+  if (c.zveza && !P.field.some(x => x && !x.down && x.uid !== ctx.src && defOf(s, x.uid).rod === c.zveza)) return false;
   if (c.minLevel != null) {
     const l = (ctx.chain || s.chain).slice().reverse().find(x => x.kind === 'summon');
     if (!l || (defOf(s, l.uid).level | 0) < c.minLevel) return false;
@@ -473,7 +497,7 @@ function conditionOk(s, p, c, ctx) {
 /** Izvedi en učinek. src = { uid, p } (lastnik učinka). */
 function runEffect(s, src, f, ctx, ev) {
   if (s.winner != null) return;
-  if (!conditionOk(s, src.p, f.condition, ctx)) return;
+  if (f.condition && !conditionOk(s, src.p, f.condition, { ...ctx, src: src.uid })) return;
   const who = f.target === 'self' ? src.p : oppOf(s, src.p);
   ev.push({ t: 'effect', uid: src.uid, p: src.p, action: f.action });
   switch (f.action) {
@@ -594,7 +618,7 @@ function startTurn(s, p, ev) {
   if (s.turn > s.rules.maxTurns) {
     // varovalka: predolg dvoboj → zmaga igralec z več vitalnosti (enako: drugi igralec)
     const order = s.players.map((x, i) => i).sort((a, b) => s.players[b].vit - s.players[a].vit);
-    for (const q of order.slice(1)) lose(s, q, 'turns', ev);
+    for (const q of order.slice(1)) if (teamOf(s, q) !== teamOf(s, order[0])) lose(s, q, 'turns', ev);
     return;
   }
   if (!(s.turn === 1)) { if (!drawCard(s, p, ev)) return; }
@@ -602,8 +626,22 @@ function startTurn(s, p, ev) {
   if (s.winner != null) return;
   triggerField(s, p, 'onTurnStart', ev);
   if (s.winner != null) return;
+  wake(s, p, ev);
+  if (s.winner != null) return;
   s.phase = 'glavna';
   ev.push({ t: 'phase', phase: 'glavna', p });
+}
+
+/** Prebujenje: bitje, ki odkrito dočaka začetek lastnikove poteze, enkrat izvede učinke onWake. */
+function wake(s, p, ev) {
+  for (const x of s.players[p].field.slice()) {
+    if (!x || x.down || x.awake || s.winner != null || !locate(s, x.uid)) continue;
+    const fx = defOf(s, x.uid).effects.filter(f => f.trigger === 'onWake');
+    if (!fx.length) continue;
+    x.awake = true;
+    ev.push({ t: 'wake', uid: x.uid, p });
+    for (const f of fx) runEffect(s, { uid: x.uid, p }, f, {}, ev);
+  }
 }
 
 function triggerField(s, p, trig, ev) {
@@ -709,10 +747,12 @@ function payCost(s, p, d, cost, ev) {
 /** Skriti način: okno se odpre po javnem merilu (obrnjena karta v reži, nastavljena pred to potezo). */
 const maybeResponds = (s, q) => s.players[q].spells.some(x => x && x.down && x.turn < s.turn);
 
-function openWindow(s, ev) {
+/** after = igralec, ki je pravkar rekel »Naprej«: okno dobi naslednji nasprotnik po vrsti (2v2), sicer se sklad razreši. */
+function openWindow(s, ev, after = null) {
   if (s.winner != null) return;
   const top = s.chain[s.chain.length - 1];
-  for (const q of opponents(s, top.p)) {
+  const list = opponents(s, top.p);
+  for (const q of after == null ? list : list.slice(list.indexOf(after) + 1)) {
     if (s.rules.hidden ? maybeResponds(s, q) : responseOptions(s, q).length) {
       s.window = { p: q, kind: top.kind };
       ev.push({ t: 'window', p: q, kind: top.kind, uid: top.uid });
@@ -894,7 +934,7 @@ export function legalActions(s, p) {
       if (d.effects.some(f => f.action === 'negate' || ['attacker', 'defender', 'summoned'].includes(f.target?.zone))) continue;
       for (const target of targetsFor(s, { uid: x.uid, p }, d)) out.push({ type: 'activate', p, uid: x.uid, ...(target ? { target } : {}) });
     }
-    if (s.turn > 1 && P.field.some(x => x && !x.down && x.pos === 'atk' && !x.att && !x.stun)) out.push({ type: 'battle', p });
+    if (s.turn >= firstAttackTurn(s) && P.field.some(x => x && !x.down && x.pos === 'atk' && !x.att && !x.stun)) out.push({ type: 'battle', p });
     out.push({ type: 'end', p });
     return out;
   }
@@ -921,7 +961,7 @@ export function isLegal(s, a) {
     return list.length > 0 && Array.isArray(a.idx) && a.idx.every(i => Number.isInteger(i) && i >= 0 && i < n) && new Set(a.idx).size === a.idx.length;
   }
   const k = keyOf(a);
-  if (list.some(x => keyOf(x) === k)) return true;
+  if (list.some(x => keyOf(x) === k && (a.type !== 'attack' || !s.rules.teams || x.tp === a.tp))) return true;
   // enake karte v roki: legalActions vrne le prvi izvod — dovoli tudi druge izvode
   if (['summon', 'cast', 'setCard'].includes(a.type) && s.players[a.p]?.hand.includes(a.uid)) {
     const id = s.cards[a.uid]?.id;
@@ -1035,7 +1075,7 @@ function applyInner(state, a) {
       openWindow(s, ev);
       break;
     }
-    case 'pass': ev.push({ t: 'pass', p: a.p }); resolveChain(s, ev); break;
+    case 'pass': ev.push({ t: 'pass', p: a.p }); s.window = null; openWindow(s, ev, a.p); break;
     case 'discard': {
       toPozaba(s, a.uid, ev, 'discard');
       s.pending.n--;
@@ -1061,7 +1101,7 @@ function applyInner(state, a) {
 
 /**
  * Stanje, kot ga vidi igralec p: brez nasprotnikove roke, vrstnega reda deckov, obrnjenih nasprotnikovih kart in semena.
- * (Enaka ekipa vidi svoje roke; kasneje 2v2.)
+ * V 2v2 soigralčeve roke ne vidiš (le število kart); njegove obrnjene karte na polju so vidne, če jih motor pozna.
  */
 export function viewFor(state, p) {
   const s = cloneState(state);
@@ -1072,7 +1112,7 @@ export function viewFor(state, p) {
     for (const u of P.deck) hide.add(u);
     P.deck.sort((a, b) => +a.slice(1) - +b.slice(1));
     if (q !== p) for (const u of P.hand) hide.add(u);
-    if (!mine) {
+    if (!mine && !s.rules.open) {   // rules.open (uganka dneva): nasprotnikove obrnjene karte so razkrite
       for (const x of P.field) if (x && x.down) hide.add(x.uid);
       for (const x of P.spells) if (x && x.down) hide.add(x.uid);
     }

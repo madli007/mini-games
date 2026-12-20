@@ -1,9 +1,11 @@
 /* Arkana — seznam slik za tools/art.mjs (ilustracije kart; prompti in slog v prompts.js). */
-import { ALL_CARDS } from '../cards/index.js';
+import { ALL_CARDS, SETS } from '../cards/index.js';
 import { promptFor, STYLE, AVOID } from './prompts.js';
 
 const ORDER = ['Ogenj', 'Voda', 'Zemlja', 'Zrak', 'Svetloba', 'Senca', null];
-const GROUP = el => el || 'Brez elementa';
+// 1. komplet in kampanja: skupina = element; kasnejši kompleti: komplet + element
+const GROUP = c => (c.set === 'zora' || c.set === 'kampanja' ? '' : SETS[c.set].name + ' · ') + (c.element || 'Brez elementa');
+const SET_RANK = c => (c.set === 'zora' || c.set === 'kampanja' ? 0 : 1);
 
 export default {
   title: 'Arkana — ilustracije kart',
@@ -21,7 +23,7 @@ export default {
   /** Po elementih (tako riše Codex in tako je urejen STATUS.md). */
   items() {
     return [...ALL_CARDS]
-      .sort((a, b) => ORDER.indexOf(a.element || null) - ORDER.indexOf(b.element || null))
-      .map(c => { const p = promptFor(c); return { id: c.id, name: c.name, group: GROUP(c.element), meta: c.rarity, prompt: p.prompt, draft: p.draft }; });
+      .sort((a, b) => SET_RANK(a) - SET_RANK(b) || ORDER.indexOf(a.element || null) - ORDER.indexOf(b.element || null))
+      .map(c => { const p = promptFor(c); return { id: c.id, name: c.name, group: GROUP(c), meta: c.rarity, prompt: p.prompt, draft: p.draft }; });
   },
 };

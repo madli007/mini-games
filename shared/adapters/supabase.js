@@ -377,6 +377,11 @@ export class SupabaseBackend {
     if (!ARKANA_RPC.includes(fn)) throw codedError('invalid', 'Neznan klic Arkane: ' + fn);
     return check(await this.client.rpc('arkana_' + fn, args));
   }
+  /** Stanje isker brez stranskih učinkov (dnevno nagrado prevzame šele obisk Arkane). Brez denarnice 0. */
+  async arkanaIskre() {
+    const d = check(await this.client.from('arkana_wallets').select('iskre').eq('user_id', this.userId).maybeSingle());
+    return d ? Number(d.iskre) : 0;
+  }
 
   /* ------------------------------- kazino -------------------------------- */
   // Izid izračuna strežnik (supabase/games/kazino.sql); klient ga samo prikaže.

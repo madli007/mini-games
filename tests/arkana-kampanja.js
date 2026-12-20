@@ -39,14 +39,14 @@ function botGame(seed, deckA, deckB, rules, opts = [{}, {}], levels = ['vesc', '
 
 export function arkanaKampanjaTests(test, { eq, ok }) {
   /* ---------------------------------------------------------------- podatki */
-  test('arkana kampanja: podatki — 5 pokrajin × (4 + šef), dialogi, decki, pravila brez napak', () => {
+  test('arkana kampanja: podatki — 5 pokrajin × (4 + šef) + Slivnica (3 + šef), dialogi, decki, pravila brez napak', () => {
     eq(L.validateCampaign(), []);
-    eq(REGIONS.length, 5);
+    eq(REGIONS.length, 6);
     const duels = NODES.filter(n => n.kind === 'duel');
-    eq(duels.length, 25);
+    eq(duels.length, 29);
     for (const R of REGIONS) {
       const d = duels.filter(n => n.region === R.id);
-      eq(d.map(n => n.order), [1, 2, 3, 4, 5], R.id);
+      eq(d.map(n => n.order), R.id === 'slivnica' ? [1, 2, 3, 4] : [1, 2, 3, 4, 5], R.id);
       eq(d.filter(n => n.boss).length, 1, 'en šef ' + R.id);
       ok(NODES.some(n => n.region === R.id && n.kind === 'chest'), 'skrinja ' + R.id);
     }
@@ -60,15 +60,17 @@ export function arkanaKampanjaTests(test, { eq, ok }) {
       ok(ex.length >= 1 && ex.length <= 2, `${n.id}: 1–2 ekskluzivni karti`);
     }
   });
-  test('arkana kampanja: ekskluzivne karte — 7, vsaka nagrada natanko enega vozlišča, ne v paketkih', () => {
-    eq(KAMPANJA.length, 7);
+  test('arkana kampanja: ekskluzivne karte — 8, vsaka nagrada natanko enega vozlišča, ne v paketkih', () => {
+    eq(KAMPANJA.length, 8);
     for (const c of KAMPANJA) {
       eq(c.set, 'kampanja');
       eq(L.rewardCards().filter(r => r.card === c.id).length, 1, c.id);
-      ok(/^K\d\/7$/.test(cardNo(c.id)), cardNo(c.id));
+      ok(/^K\d\/8$/.test(cardNo(c.id)), cardNo(c.id));
     }
     for (const n of NODES.filter(isDuel)) for (const id of n.reward.cards) ok(CARD[id], id);
-    ok(ALL_CARDS.length === 97);
+    ok(ALL_CARDS.length === 90 + 80 + 8);
+    const mk = L.merchantPool(NODE['slivnica-trgovec']);
+    ok(mk.length >= 5 && mk.every(id => CARD[id].set === 'mrak'), 'trgovec Slivnice prodaja 2. komplet');
   });
 
   /* ---------------------------------------------------------------- pravila v motorju */
@@ -160,7 +162,7 @@ export function arkanaKampanjaTests(test, { eq, ok }) {
     const all = winAll(NODES.filter(n => n.kind === 'duel' && n.id !== 'triglav-sef').map(n => n.id));
     eq(L.nodeState(NODE['morin-1'], all), 'locked');
     eq(L.totalStars(winAll(NODES.filter(isDuel).map(n => n.id))), NODES.filter(isDuel).length);
-    eq(REGIONS.reduce((a, R) => a + L.regionMaxStars(R.id), 0), 75 + NODES.filter(n => n.kind === 'izziv').length * 3);
+    eq(REGIONS.reduce((a, R) => a + L.regionMaxStars(R.id), 0), 87 + NODES.filter(n => n.kind === 'izziv').length * 3);
   });
 
   /* ---------------------------------------------------------------- zvezdice in nagrade */
@@ -225,7 +227,8 @@ export function arkanaKampanjaTests(test, { eq, ok }) {
     const c = L.campaignConfig();
     eq(c.replayPerDay, L.REPLAY_PER_DAY);
     eq(Object.keys(c.nodes).length, NODES.length);
-    for (const id of c.duels) eq(c.nodes[id].reward, NODE[id].reward);
+    for (const id of c.duels) eq(c.nodes[id].reward, { ...NODE[id].reward, ...(NODE[id].region === 'slivnica' ? { set: 'mrak' } : {}) });
+    ok(sql.split("coalesce(n #>> '{reward,set}', 'zora')").length === 3, 'paketki pokrajine (zmaga in skrinja)');
     ok(!JSON.stringify(c).includes('dialog'), 'strežnik ne potrebuje dialogov');
   });
   test('arkana kampanja: offline — RPC-ji kampanje vrnejo online_only, naloga in dosežki', async ctx => {

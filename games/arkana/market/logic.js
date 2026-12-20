@@ -23,7 +23,7 @@ export const MARKET = {
   offersOpenMax: 20,                        // odprtih ponudb, ki sem jih poslal
   actionsPerMin: 30,                        // dejanja menjave/tržnice na minuto
   buysPerDay: 50,
-  sets: ['zora'],                           // karte kampanje (nagrade šefov) se ne menjajo in ne prodajajo
+  sets: ['zora', 'mrak'],                           // karte kampanje (nagrade šefov) se ne menjajo in ne prodajajo
   messages: {
     pozdrav: 'Živjo! Kaj praviš na tole?',
     posteno: 'Mislim, da je pošteno.',

@@ -1,12 +1,14 @@
 /* =====================================================================
-   ARKANA — dvoboj s prijatelji (soba 1v1): lobby, izbira in zaklep decka, DuelClient ↔ DuelView,
+   ARKANA — dvoboj s prijatelji (soba 1v1 ali 2v2 — manjkajoče igralce zamenjajo boti): lobby, izbira in zaklep decka, DuelClient ↔ DuelView,
    časovnik, emote, odhod nasprotnika, rezultati (iskre, Elo, tedenska lestvica, dosežki).
    Paketni turnir (solo in v sobi) je v ui/sealed.js; skupni del (bindMatch) uporablja tudi turnir.
 
    initOnline(A) dobi odvisnosti iz game.js: { hub, ui, app, show, menu, loadDecks, deckMissing, col, unlock,
    settings, saveSettings, recordOnline, applyState }.
    ===================================================================== */
-import { DuelClient, newMatch, scoreOf, LEAVE_MS, isoWeek } from '../online/duel-client.js';
+import { DuelClient, newMatch, scoreOf, teamIn, LEAVE_MS, isoWeek } from '../online/duel-client.js';
+import { chooseAction } from '../bot/bot.js';
+import { rngFrom } from '../engine/rng.js';
 import { sha256hex, canonDeck } from '../engine/hidden.js';
 import { checkDeck } from '../engine/game.js';
 import { DuelView } from './board.js';
@@ -18,6 +20,13 @@ import * as S from '../../../shared/storage.js';
 
 export const EMOTES = ['Pozdravljen!', 'Dobra poteza!', 'Hm …', 'Ups', 'Dober dvoboj'];
 export const MODE_NAME = { own: 'Lastni decki', preset: 'Prednastavljeni decki', mirror: 'Zrcalni dvoboj', sandbox: 'Peskovnik', sealed: 'Paketni turnir' };
+/** Hitri znaki soigralcu v 2v2 (vidi jih le soigralec). Nasprotnika sta po vrstnem redu sedežev, zato velja isto za oba. */
+const oppSeats = (M, p) => M.seats.map((_, q) => q).filter(q => teamIn(M, q) !== teamIn(M, p));
+const signalsFor = (M, p) => [...oppSeats(M, p).map(q => `⚔ Napadi: ${M.names[q]}`), '🪤 Imam zanko', '🛡 Varuj me', '⏳ Čakam', '👍 Dobro!'];
+const LEVEL_NAME = { vajenec: 'Vajenec', vesc: 'Vešč', mojster: 'Mojster' };
+const BOT_NICK = ['Škrat Bine', 'Vila Zala', 'Povodni Jaka', 'Vešča Neža'];
+/** Sedeži 2v2 (A1, B1, A2, B2) za igralce po vrstnem redu prihoda. */
+const PAIRS = { skupaj: [0, 2, 1, 3], nasproti: [0, 1, 2, 3] };
 const TIME_OPTS = [[60, '60 s'], [90, '90 s'], [180, '180 s'], [0, 'brez']];
 export const store = { load: (k, d) => S.load(k, d), save: (k, v) => S.save(k, v) };
 
@@ -48,9 +57,11 @@ export function duelHome() {
       <h2 class="mg-title" style="margin:0">⚔ Dvoboj s prijatelji</h2>
       <p class="mg-muted" style="margin:0">Ustvari sobo in pošlji kodo prijatelju. Karte v roki in vrstni red decka ostanejo skrite: vsak igralec se na začetku zaveže svojemu decku, po koncu pa se vse preveri.</p>
       <div class="mg-row" style="gap:8px;flex-wrap:wrap">
-        <button class="mg-btn mg-btn--pink" data-go="create">➕ Ustvari sobo</button>
+        <button class="mg-btn mg-btn--pink" data-go="create">➕ Soba 1 proti 1</button>
+        <button class="mg-btn mg-btn--green" data-go="create2">👥 Soba 2 proti 2</button>
         <form class="mg-row" data-join style="gap:6px"><input class="mg-input mg-input--code" maxlength="4" placeholder="KODA" aria-label="Koda sobe" style="width:110px"><button class="mg-btn mg-btn--cyan">Pridruži se</button></form>
       </div>
+      <p class="mg-small mg-muted" style="margin:0"><b>2 proti 2:</b> ekipa si deli vitalnost, vsak ima svoje polje, roko in deck. Prazna mesta zasedejo boti, zato lahko začneš že sam ali v dvoje.</p>
       ${col.online ? '' : '<p class="mg-small mg-muted" style="margin:0">Brez povezave: na voljo so prednastavljeni, zrcalni in peskovniški dvoboji (v več zavihkih). Lastni decki in paketni turnir delujejo samo s povezavo.</p>'}
     </div>
     <div class="mg-card mg-stack">
@@ -72,6 +83,7 @@ export function duelHome() {
     const go = b.dataset.go;
     if (go === 'back') A.menu();
     if (go === 'create') createRoom({ kind: 'duel', mode: col.online ? 'own' : 'preset', time: 90, vit: 4000, bo: 1, preset: PRESETS[0].id }, 2);
+    if (go === 'create2') createRoom({ kind: '2v2', mode: 'preset', time: 90, vit: 6000, bot: 'vesc', pairs: 'skupaj' }, 4);
     if (go === 'sealed') A.sealedSolo();
     if (go === 'sealedRoom') createRoom({ kind: 'sealed', pref: 'ko' }, 8);
   });
@@ -134,6 +146,7 @@ async function enterRoom(room) {
   R.offs.push(room.on('kicked', () => { A.ui.toast('Host te je odstranil iz sobe.', { icon: '🚪' }); leaveRoom(); A.menu(); }));
   R.offs.push(room.onStart(async settings => {
     if (!room.isHost) return;
+    if (settings.kind === '2v2') { await startTeams(room, settings); return; }
     const ps = room.players.slice(0, 2);
     if (ps.length < 2) return;
     const { version } = await room.getState();
@@ -149,9 +162,56 @@ async function enterRoom(room) {
   lobby();
 }
 
+/** Host: začetek 2v2 — sedeži po izbranih parih, prazna mesta boti z naključnimi prednastavljenimi decki. */
+async function startTeams(room, st) {
+  let ps = room.players.slice(0, 4);
+  if (st.pairs === 'zreb') ps = ps.map(p => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const map = PAIRS[st.pairs] || PAIRS.skupaj;
+  const seats = Array(4).fill(null), names = Array(4).fill(null), bots = Array(4).fill(null);
+  ps.forEach((p, i) => { seats[map[i]] = p.id; names[map[i]] = p.nickname || 'Igralec'; });
+  const pool = PRESETS.slice().sort(() => Math.random() - 0.5);
+  for (let q = 0; q < 4; q++) if (!seats[q]) {
+    const P = pool.pop();
+    seats[q] = 'bot:' + q; names[q] = BOT_NICK[q];
+    bots[q] = { level: LEVEL_NAME[st.bot] ? st.bot : 'vesc', preset: P.id, deck: P.list.slice() };
+  }
+  try {
+    const { version } = await room.getState();
+    const M = newMatch({ id: `${room.code}-${Date.now().toString(36)}`, seats, names, bots, cfg: { mode: st.mode, time: st.time, vit: st.vit || 6000, bo: 1 } });
+    await room.setState({ kind: 'duel', M }, { expectedVersion: version });
+  } catch (e) { console.warn('[arkana] začetek 2v2', e.code || e.message); }
+}
+
+function lobbyTeams() {
+  const { ui, col } = A;
+  const room = R.room;
+  A.show(`<section class="ak-screen mg-container"><div data-lobby></div>
+    <p class="mg-small mg-muted">Vrstni red potez: ekipa A, ekipa B, ekipa A, ekipa B. V prvem krogu nihče ne napada. Z zankami in hitrimi uroki lahko zaščitiš tudi soigralca. Če igralec zapusti dvoboj za več kot 2 minuti ali se preda, je to poraz njegove ekipe.</p></section>`);
+  R.lobby = ui.lobby(A.app.querySelector('[data-lobby]'), room, {
+    minPlayers: 1, title: '👥 2 proti 2',
+    onLeave: () => { leaveRoom(); duelHome(); },
+    settingsForm(el) {
+      const s = { mode: 'preset', time: 90, vit: 6000, bot: 'vesc', pairs: 'skupaj', ...(room.settings || {}) };
+      const modes = ['preset', 'own', 'sandbox'].filter(m => m !== 'own' || col.online);
+      const sel = (id, opts, v) => `<select class="mg-select" id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${String(k) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+      el.innerHTML = `<div class="mg-grid mg-grid--2" style="gap:10px">
+        <div class="mg-field"><label class="mg-label" for="ak2Mode">Decki</label>${sel('ak2Mode', modes.map(m => [m, MODE_NAME[m]]), s.mode)}</div>
+        <div class="mg-field"><label class="mg-label" for="ak2Pairs">Ekipi</label>${sel('ak2Pairs', [['skupaj', 'prva dva skupaj'], ['nasproti', 'prva dva nasproti'], ['zreb', 'žreb']], s.pairs)}</div>
+        <div class="mg-field"><label class="mg-label" for="ak2Bot">Boti na praznih mestih</label>${sel('ak2Bot', Object.entries(LEVEL_NAME), s.bot)}</div>
+        <div class="mg-field"><label class="mg-label" for="ak2Time">Čas poteze</label>${sel('ak2Time', TIME_OPTS, s.time)}</div>
+        <div class="mg-field"><label class="mg-label" for="ak2Vit">Vitalnost ekipe</label>${sel('ak2Vit', [[4000, '4000'], [6000, '6000'], [8000, '8000']], s.vit)}</div>
+      </div>
+      <p class="mg-small mg-muted" style="margin:6px 0 0">Iskre za zmago so kot v dvoboju (dnevna meja), če je v nasprotni ekipi vsaj en človek. Peskovnik je brez nagrad.</p>`;
+      const v = id => el.querySelector('#' + id).value;
+      return () => ({ kind: '2v2', mode: v('ak2Mode'), pairs: v('ak2Pairs'), bot: v('ak2Bot'), time: +v('ak2Time'), vit: +v('ak2Vit') });
+    },
+  });
+}
+
 function lobby() {
   const { ui, col } = A;
   const room = R.room;
+  if (room.settings?.kind === '2v2') { lobbyTeams(); return; }
   A.show(`<section class="ak-screen mg-container"><div data-lobby></div>
     <p class="mg-small mg-muted">Po začetku vsak izbere svoj deck. Med dvobojem igralec ne vidi nasprotnikove roke in decka; ${A.hub.offline ? 'igra se' : 'strežnik zaklene deck, igra pa se'} po koncu preveri iz zavez obeh igralcev.</p></section>`);
   R.lobby = ui.lobby(A.app.querySelector('[data-lobby]'), room, {
@@ -171,7 +231,7 @@ function lobby() {
       </div>
       <p class="mg-small mg-muted" data-modeinfo style="margin:6px 0 0"></p>
       ${col.online ? '' : '<p class="mg-small mg-muted" style="margin:4px 0 0">Lastni decki delujejo samo s povezavo.</p>'}`;
-      const info = { own: 'Vsak igra svoj deck iz zbirke (strežnik preveri karte). Zmaga prinese iskre.', preset: 'Vsak izbere enega od šestih prednastavljenih deckov. Zmaga prinese iskre.', mirror: 'Oba igrata isti deck.', sandbox: 'Poljubne karte (tudi peskovniški decki) — prijateljsko, brez nagrad.' };
+      const info = { own: 'Vsak igra svoj deck iz zbirke (strežnik preveri karte). Zmaga prinese iskre.', preset: 'Vsak izbere enega od osmih prednastavljenih deckov. Zmaga prinese iskre.', mirror: 'Oba igrata isti deck.', sandbox: 'Poljubne karte (tudi peskovniški decki) — prijateljsko, brez nagrad.' };
       const upd = () => {
         const m = el.querySelector('#akMode').value;
         el.querySelector('[data-mirror]').classList.toggle('mg-hidden', m !== 'mirror');
@@ -206,8 +266,9 @@ export function bindMatch(o) {
   const { hub, ui } = A;
   const room = o.room, myId = hub.userId;
   const M0 = o.select(o.root);
-  const me = M0.seats.indexOf(myId), op = 1 - me;
-  const b = { o, me, op, room, client: null, view: null, viewG: -1, done: false, leftAt: null, emotesOff: !!S.load('arkana:emotesOff', false), hashes: null, closed: false };
+  const me = M0.seats.indexOf(myId), team = !!M0.teams, op = team ? (me + 1) % 4 : 1 - me;
+  const mate = team ? (me + 2) % 4 : -1;
+  const b = { o, me, op, team, mate, left: op, room, client: null, view: null, viewG: -1, done: false, leftAt: null, emotesOff: !!S.load('arkana:emotesOff', false), hashes: null, closed: false };
   const offs = [];
   const transport = {
     get: async () => { const s = await room.getState(); return { state: s.state, version: s.version }; },
@@ -216,6 +277,12 @@ export function bindMatch(o) {
   const c = new DuelClient({
     transport, me, store, select: r => (r ? o.select(r) : null), assign: o.assign,
     hooks: {
+      // bote vodi prvi prisotni človek po sedežih (host ali kdorkoli po prenosu)
+      isDriver: cl => {
+        const here = new Set(room.players.map(p => p.id));
+        const i = cl.M.seats.findIndex((id, p) => !cl.isBot(p) && (p === me || here.has(id)));
+        return i === me;
+      },
       needDeck: () => pickDeck(b),
       lostPriv: () => { if (!b.lostShown) { b.lostShown = true; o.el.innerHTML = `<div class="mg-card mg-container" style="margin-top:20px"><h2 class="mg-title">Ni zasebnih podatkov tekme</h2><p>Ta tekma se je začela v drugem brskalniku ali napravi (zaveza decka je shranjena tam). Nadaljuj tam ali zapusti sobo.</p><button class="mg-btn" data-x>Zapusti</button></div>`; o.el.querySelector('[data-x]').onclick = () => o.onDone(b, { left: true }); } },
       onGameStart: () => { b.needView = true; },
@@ -232,18 +299,19 @@ export function bindMatch(o) {
   offs.push(room.on('emote', (p, from) => {
     if (!b.view || p?.m !== c.M?.id) return;
     const seat = c.M?.seats.indexOf(from);
-    if (seat < 0 || p?.m !== c.M?.id) return;
-    if (seat === op && b.emotesOff) return;
-    const t = EMOTES[p?.i | 0];
+    if (seat < 0) return;
+    if (team && seat !== me && seat !== mate) return;   // znaki so le za soigralca
+    if (seat !== me && b.emotesOff) return;
+    const t = (team ? signalsFor(c.M, seat) : EMOTES)[p?.i | 0];
     if (t) b.view.showEmote(seat, t);
   }));
   // odhod nasprotnika
   const checkPresent = ps => {
     const M = c.M;
     if (!M || M.done || b.done) { b.leftAt = null; return; }
-    const here = ps.some(x => x.id === M.seats[op]);
-    if (here) { if (b.leftAt) { b.leftAt = null; ui.toast('Nasprotnik je spet tu.', { icon: '🔌' }); } }
-    else if (!b.leftAt && !String(M.seats[op]).startsWith('bot:')) b.leftAt = Date.now();
+    const gone = M.seats.findIndex((id, q) => q !== me && !String(id).startsWith('bot:') && !ps.some(x => x.id === id));
+    if (gone < 0) { if (b.leftAt) { b.leftAt = null; ui.toast(team ? `${M.names[b.left]} je spet tu.` : 'Nasprotnik je spet tu.', { icon: '🔌' }); } }
+    else if (!b.leftAt || gone !== b.left) { b.left = gone; b.leftAt = Date.now(); }
     leaveBanner(b);
   };
   offs.push(room.onPlayers(checkPresent));
@@ -262,7 +330,15 @@ export function bindMatch(o) {
     leaveBanner(b);
     if (b.leftAt && Date.now() - b.leftAt > LEAVE_MS && !b.done && !c.busy) await forfeitLeft(b);
   }, 1000);
-  b.destroy = () => { b.closed = true; clearInterval(b.tick); for (const f of offs) try { f(); } catch { /* */ } b.view?.destroy(); b.view = null; };
+  if (team) {
+    const rng = rngFrom(M0.id + ':boti');
+    // zamik, da je poteza berljiva; med animacijo počakaj
+    b.bots = setInterval(() => {
+      if (b.closed || c.busy || b.view?.busy || b.view?.queue.length) return;
+      c.botMove((v, p, bt) => chooseAction(v, p, bt.level, rng)).catch(e => console.warn('[arkana] bot', e.code || e.message));
+    }, 650);
+  }
+  b.destroy = () => { b.closed = true; clearInterval(b.tick); clearInterval(b.bots); for (const f of offs) try { f(); } catch { /* */ } b.view?.destroy(); b.view = null; };
   waitScreen(b, 'Pripravljam dvoboj …');
   return b;
 }
@@ -270,11 +346,12 @@ export function bindMatch(o) {
 /** Nasprotnik je odšel za več kot 2 min: zmaga s predajo (trditev v dnevniku) ali konec tekme. */
 async function forfeitLeft(b) {
   const c = b.client, s = c.state;
-  if (s && s.winner == null && !c.G?.end) { await c.submit({ type: 'concede', p: b.op, claim: 'left' }); return; }
+  if (s && s.winner == null && !c.G?.end) { await c.submit({ type: 'concede', p: b.left, claim: 'left' }); return; }
   await c.write(M2 => {
     if (M2.done) return false;
     const sc = scoreOf(M2);
-    M2.done = { w: b.me, score: sc, left: true };
+    // 2v2: odigrana igra obdrži zmagovalca; pred koncem izgubi ekipa, ki je odšla
+    M2.done = { w: !b.team ? b.me : sc[0] !== sc[1] ? (sc[0] > sc[1] ? 0 : 1) : 1 - teamIn(M2, b.left), score: sc, left: true };
     return true;
   });
   c.kick();   // write ne sproži obdelave → brez tega se zaslon ne preklopi na rezultat
@@ -285,7 +362,9 @@ function leaveBanner(b) {
   if (!b.leftAt || b.done || b.closed) { el?.remove(); return; }
   if (!el) { el = document.createElement('div'); el.className = 'ak-leave mg-card'; document.body.appendChild(el); }
   const left = Math.max(0, Math.ceil((LEAVE_MS - (Date.now() - b.leftAt)) / 1000));
-  el.innerHTML = `🔌 Nasprotnik je izgubil povezavo. Če se ne vrne v <b>${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</b>, zmagaš s predajo.`;
+  const clock = `<b>${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</b>`;
+  el.innerHTML = b.team ? `🔌 ${esc(b.client.M.names[b.left])} je brez povezave. Če se ne vrne v ${clock}, izgubi ${b.left === b.mate ? 'vajina' : 'nasprotna'} ekipa.`
+    : `🔌 Nasprotnik je izgubil povezavo. Če se ne vrne v ${clock}, zmagaš s predajo.`;
 }
 
 function waitScreen(b, text) {
@@ -300,7 +379,8 @@ function update(b) {
     b.done = true;
     leaveBanner(b);
     const sc = M.done.score || scoreOf(M);
-    const res = { won: M.done.w === b.me, invalid: !!M.done.invalid, reason: M.done.reason || null, left: !!M.done.left, score: [sc[b.me], sc[b.op]], M };
+    const t = teamIn(M, b.me);
+    const res = { won: M.done.w === t, invalid: !!M.done.invalid, reason: M.done.reason || null, left: !!M.done.left, score: [sc[t], sc[1 - t]], M };
     setTimeout(() => b.o.onDone(b, res), b.view ? 1400 : 0);
     return;
   }
@@ -309,6 +389,7 @@ function update(b) {
     const G = c.G;
     if (!G) return;
     if (!G.setup[b.me]) waitScreen(b, 'Izberi deck …');
+    else if (b.team && !G.setup.every(Boolean)) waitScreen(b, `Čakam, da deck izbere: ${M.names.filter((_, p) => !G.setup[p]).join(', ')} …`);
     else if (!G.setup[b.op]) waitScreen(b, 'Čakam, da nasprotnik izbere deck …');
     else waitScreen(b, 'Mešam karte …');
     return;
@@ -329,9 +410,11 @@ function makeView(b) {
   b.endShown = null;
   const who = p => {
     const pl = room.players.find(x => x.id === M.seats[p]);
+    if (M.bots?.[p]) return `<span style="font-size:18px">${presetById(M.bots[p].preset)?.icon || '🤖'}</span><b>${esc(M.names[p])}</b><small class="mg-muted">🤖 ${LEVEL_NAME[M.bots[p].level]}</small>`;
     return pl ? ui.who(pl, 'sm', { link: false }) : `<b>${esc(M.names[p] || 'Igralec')}</b>`;
   };
-  const players = [0, 1].map(p => ({ name: M.names[p] || 'Igralec', who: who(p) }));
+  const players = M.seats.map((_, p) => ({ name: M.names[p] || 'Igralec', who: who(p), eq: room.players.find(x => x.id === M.seats[p])?.equipped }));
+  const says = b.team ? signalsFor(M, b.me) : EMOTES;
   b.o.el.innerHTML = '';
   const holder = document.createElement('div');
   b.o.el.appendChild(holder);
@@ -339,8 +422,8 @@ function makeView(b) {
   b.viewG = c.engG;
   b.view = new DuelView(holder, {
     ui, mode: 'online', me: b.me, state: c.state, players, fast: A.settings().fast,
-    emotes: EMOTES,
-    emote: t => room.send('emote', { i: EMOTES.indexOf(t), m: M.id }),
+    emotes: b.team && M.bots[b.mate] ? null : says,   // bot znakov ne bere
+    emote: t => room.send('emote', { i: says.indexOf(t), m: M.id }),
     emotesOff: () => b.emotesOff,
     toggleEmotes: () => { b.emotesOff = !b.emotesOff; S.save('arkana:emotesOff', b.emotesOff); return b.emotesOff; },
     submit: a => c.submit(a),
@@ -359,9 +442,8 @@ async function serverHashes(b) {
   if (b.hashes) return b.hashes;
   try {
     const r = await A.hub.arkana('match_reveal', { p_room: b.room.code });
-    const op = (r.decks || []).find(d => d.user_id === b.client.M.seats[b.op]);
-    b.hashes = { op: op?.hash || null, kind: op?.kind || null };
-  } catch (e) { console.warn('[arkana] reveal', e.code || e.message); b.hashes = { op: null, err: true }; }
+    b.hashes = { by: Object.fromEntries((r.decks || []).map(d => [d.user_id, d.hash])) };
+  } catch (e) { console.warn('[arkana] reveal', e.code || e.message); b.hashes = { by: {}, err: true }; }
   return b.hashes;
 }
 
@@ -369,24 +451,26 @@ async function serverHashes(b) {
 async function deckOk(b, p, deck) {
   const M = b.client.M, mode = M.cfg.mode;
   const canon = canonDeck(deck);
+  if (M.bots?.[p]) return canonDeck(M.bots[p].deck) === canon ? null : 'deck bota ni pravi';
   if (mode === 'mirror') { const P = presetById(M.cfg.preset); return P && canonDeck(P.list) === canon ? null : 'deck ni zrcalni'; }
   if (mode === 'preset' && !PRESETS.some(P => canonDeck(P.list) === canon)) return 'deck ni prednastavljen';
   if (p === b.me || mode === 'sandbox' || mode === 'mirror') return null;
   if (!A.col.online) return null;
   const h = await serverHashes(b);
   if (!h || h.err) return null;   // strežnik ni dosegljiv: preverjanje zaveze ostane
-  if (!h.op) return 'deck ni zaklenjen na strežniku';
-  return h.op === await sha256hex(canon) ? null : 'deck se ne ujema z zaklenjenim na strežniku';
+  const locked = h.by[M.seats[p]];
+  if (!locked) return 'deck ni zaklenjen na strežniku';
+  return locked === await sha256hex(canon) ? null : 'deck se ne ujema z zaklenjenim na strežniku';
 }
 
 const lockKind = mode => (mode === 'own' ? 'own' : mode === 'preset' ? 'preset' : mode === 'mirror' ? 'mirror' : mode === 'sealed' ? 'sealed' : null);
 
 /** Zaklep decka na strežniku (online, razen peskovnika). */
-export async function lockDeck(room, deck, mode) {
+export async function lockDeck(room, deck, mode, team = null) {
   const kind = lockKind(mode);
   if (!A.col.online || !kind) return true;
   const hash = await sha256hex(canonDeck(deck));
-  await A.hub.arkana('lock_deck', { p_room: room.code, p_deck_hash: hash, p_deck: deck, p_kind: kind });
+  await A.hub.arkana('lock_deck', { p_room: room.code, p_deck_hash: hash, p_deck: deck, p_kind: kind, ...(team != null ? { p_team: team } : {}) });
   return true;
 }
 
@@ -427,7 +511,7 @@ async function pickDeck(b) {
       deck = d.cards.slice(); meta = { key: d.key, name: d.name };
     }
     if (!deck) return;
-    try { await lockDeck(b.room, deck, mode); }
+    try { await lockDeck(b.room, deck, mode, b.team ? teamIn(M, b.me) : null); }
     catch (e) {
       SND.play('error');
       ui.toast(errMsg(e), { icon: '⚠' });
@@ -450,6 +534,8 @@ async function duelResults(b, res) {
   b.destroy();
   if (res.left && !res.M) { await leaveRoom(); duelHome(); return; }
   const M = res.M, mode = M.cfg.mode;
+  const names = t => esc(M.names.filter((_, p) => teamIn(M, p) === t).join(' + '));
+  const myT = teamIn(M, b.me);
   A.show(`<section class="ak-screen mg-container ak-results"><div class="mg-empty"><span class="mg-spin"></span> Zapisujem rezultat …</div></section>`);
   const out = await recordMatch({ M, me: b.me, res, room, mode });
   if (!R) return;
@@ -457,12 +543,12 @@ async function duelResults(b, res) {
   const head = res.invalid ? '⚠' : res.won ? '🏆' : '🌑';
   const title = res.invalid ? 'Tekma je neveljavna' : res.won ? 'Zmaga!' : 'Poraz';
   const why = res.invalid ? `Preverjanje po koncu ni uspelo (${esc(res.reason || 'neznano')}). Rezultat ne šteje, nagrad ni — opozorilo vidita oba igralca.`
-    : res.left ? (res.won ? 'Nasprotnik je zapustil dvoboj.' : 'Zapustil si dvoboj.') : '';
+    : res.left ? (b.team ? (res.won ? 'Nasprotna ekipa je zapustila dvoboj.' : 'Vajina ekipa je zapustila dvoboj.') : res.won ? 'Nasprotnik je zapustil dvoboj.' : 'Zapustil si dvoboj.') : '';
   A.show(`<section class="ak-screen mg-container ak-results">
     <div class="mg-card" style="text-align:center">
       <div style="font-size:54px">${head}</div>
       <h2 class="mg-title" style="margin:0">${title}</h2>
-      <p class="mg-muted">${esc(M.names[b.me])} ${sc[0]} : ${sc[1]} ${esc(M.names[b.op])} · ${esc(MODE_NAME[mode] || '')}${M.cfg.bo === 3 ? ' · najboljši iz 3' : ''}</p>
+      <p class="mg-muted">${names(myT)} ${sc[0]} : ${sc[1]} ${names(1 - myT)} · ${esc(MODE_NAME[mode] || '')}${M.cfg.bo === 3 ? ' · najboljši iz 3' : ''}</p>
       ${why ? `<p class="${res.invalid ? 'mg-error' : ''}">${why}</p>` : ''}
       ${!res.invalid ? `<p class="mg-small">${verifiedText(M.games.filter(G => G.verdict?.every(v => v === 'ok')).length)} ✓ (zaveze, deck, vse poteze)</p>` : ''}
       ${out.lines.map(l => `<p class="mg-small">${l}</p>`).join('')}
@@ -492,22 +578,25 @@ export async function recordMatch({ M, me, res, room, mode, sealed = false }) {
   S.save(key, { lines: ['Rezultat je že zapisan.'] });
   A.recordOnline({ won: res.won && !res.invalid, invalid: res.invalid, sandbox: mode === 'sandbox', sealed });
   if (!res.invalid) {
-    try { await hub.reportGame({ won: res.won, players: 2, score: res.won ? 1 : 0 }); } catch (e) { console.warn('[arkana] report', e); }
+    try { await hub.reportGame({ won: res.won, players: M.seats.filter(x => !String(x).startsWith('bot:')).length, score: res.won ? 1 : 0 }); } catch (e) { console.warn('[arkana] report', e); }
     try { await hub.awardXp(res.won ? 40 : 20, res.won ? 'zmaga online' : 'dvoboj online'); } catch { /* */ }
   }
-  const server = col.online && mode !== 'sandbox';
+  const human = !M.teams || M.seats.some((id, p) => teamIn(M, p) !== teamIn(M, me) && !String(id).startsWith('bot:'));
+  if (M.teams && res.won && !res.invalid) A.unlock('ekipa');
+  if (!human) lines.push('Proti samim botom ni isker in lestvice — je pa dobra vaja.');
+  const server = col.online && mode !== 'sandbox' && human;
   if (server) {
     try {
       const rt = await hub.arkana('match_end', { p_room: room.code, p_result: res.invalid ? 'invalid' : res.won ? 'win' : 'loss' });
       S.save(`arkana:rating:${hub.userId}`, rt);
       // ocena se posodobi, ko konec javita oba; če je nasprotnik še ni, ponovi klic (idempotenten) čez nekaj sekund
-      if (!res.invalid) {
+      if (!res.invalid && !M.teams) {
         const again = (ms, n) => setTimeout(async () => {
           try { const r2 = await hub.arkana('match_end', { p_room: room.code, p_result: res.won ? 'win' : 'loss' }); S.save(`arkana:rating:${hub.userId}`, r2); if (r2.games === rt.games && n > 0) again(ms * 2, n - 1); } catch { /* */ }
         }, ms);
         again(5000, 2);
       }
-      lines.push(`⚖ Ocena: <b>${rt.rating}</b> · ta teden ${rt.week_wins} ${rt.week_wins === 1 ? 'zmaga' : 'zmag'}`);
+      lines.push(`${M.teams ? '' : `⚖ Ocena: <b>${rt.rating}</b> · `}ta teden ${rt.week_wins} ${rt.week_wins === 1 ? 'zmaga' : 'zmag'}`);
       if (res.won && !res.invalid) try { await hub.submitScore(rt.week_wins, { seed: 'dvoboj:' + rt.week }); } catch { /* */ }
     } catch (e) { console.warn('[arkana] match_end', e.code || e.message); }
     if (res.won && !res.invalid && !sealed && (mode === 'own' || mode === 'preset')) {   // zrcalni in peskovnik brez isker
@@ -517,7 +606,7 @@ export async function recordMatch({ M, me, res, room, mode, sealed = false }) {
         lines.push(g.granted ? `✦ +${g.granted} isker za zmago` : g.reason === 'daily_limit' ? 'Dnevna meja nagrad za dvoboje je dosežena (5 na dan).' : g.reason === 'same_opponent' ? 'Proti istemu nasprotniku sta danes nagrajeni le 2 zmagi.' : '');
       } catch (e) { lines.push(e.code === 'disputed' ? 'Nasprotnik rezultata ne priznava — brez nagrade.' : 'Nagrade ni bilo mogoče prevzeti.'); console.warn('[arkana] nagrada', e.code || e.message); }
     }
-  } else if (!res.invalid && mode !== 'sandbox' && res.won) {
+  } else if (!res.invalid && mode !== 'sandbox' && res.won && human) {
     // brez strežnika: tedenska lestvica le lokalno (na časten način)
     const wk = weekSeed(hub), k = `arkana:week:${hub.userId || 'anon'}`;
     const w = S.load(k, null);

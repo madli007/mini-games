@@ -37,12 +37,12 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   modifikatorjem, prosta igra s semenom, nadgradnje, obrnjena mreža za telefon; co-op in dvoboj ter urejevalnik prideta v promptih 83–84), **Minigolf 3D**
   (prva igra v **Godotu 4.8**: 9 lukenj iz Kenneyjevih ploščic s fiziko Jolt — mlini, klanci, led, pesek, voda in skakalnica;
   dnevno igrišče s 5 luknjami in dodatkom dneva, izmenično do 4 na enem telefonu, vadba, ghost rekorda), **Arkana**
-  (zbirateljska igra s kartami iz slovenskih pripovedk: 90 kart z lastnimi proceduralnimi ilustracijami, bitja, uroki in zanke,
-  daritve in odzivni sklad, 6 prednastavljenih deckov, bot Vajenec/Vešč/Mojster, trening, peskovnik za decke, interaktivni vodič;
+  (zbirateljska igra s kartami iz slovenskih pripovedk: 178 kart v dveh kompletih z lastnimi proceduralnimi ilustracijami, bitja, uroki in zanke,
+  daritve in odzivni sklad, 8 prednastavljenih deckov, bot Vajenec/Vešč/Mojster, trening, peskovnik za decke, interaktivni vodič;
   zbirka na strežniku z iskrami ✦, paketki z obredom odpiranja in javnimi verjetnostmi, holo redkosti, album in prah;
-  kampanja »Dežela arkan« s 5 pokrajinami, 25 nasprotniki z osebnostjo in dialogi, šefi s pravili pokrajine in ekskluzivnimi kartami,
+  kampanja »Dežela arkan« s 6 pokrajinami, 29 nasprotniki z osebnostjo in dialogi, šefi s pravili pokrajine in ekskluzivnimi kartami,
   zvezdicami in nagradami na strežniku; dvoboj 1v1 online s commit-reveal in zaklepom decka na strežniku, najboljši iz 3, Elo,
-  paketni turnir sealed solo in v sobi do 8; menjava med igralci z zaklepom in protiponudbo, tržnica s provizijo 5 %, grafom cen in pošto; 2v2 pride v promptu 77) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
+  paketni turnir sealed solo in v sobi do 8; menjava med igralci z zaklepom in protiponudbo, tržnica s provizijo 5 %, grafom cen in pošto; ekipni dvoboj 2 proti 2 z boti na praznih mestih, uganka dneva z lestvico, hrbtišča, podloge in ovitki v trgovini) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
   [`prompts/README.md`](prompts/README.md)).
 - Čisti HTML/CSS/JS z ES moduli. **Brez build koraka, brez npm odvisnosti.** Izjema: Godot igre (Minigolf 3D) imajo
   izvoz commitan v `games/<id>/engine/`; ponovno ga ustvari `tools/godot-export.ps1` (glej `godot/minigolf3d/README.md`).
@@ -171,10 +171,11 @@ games/minigolf3d/                         Minigolf 3D: HTML ovojnica (game.js, l
 godot/minigolf3d/                         Godot projekt Minigolfa 3D (scripts/, holes/, tests/, tools/ · README.md)
 games/kolo/                               Kamnito kolo (sim, patterns, track, sections/, daily, bosses/, bot, replay, ghost · README.md)
 games/jamar/                              Jamar (engine/ splošen motor ploščic, sim, player, enemies, bosses/, nav + bot, replay, ghost, daily · levels/*.json, chunks/ kosi dnevnega nivoja, solutions/ · README.md)
-games/arkana/                             Arkana (engine/ motor + besednjak učinkov + hidden.js, cards/, decks/, bot/, online/, sealed/, market/, art/, ui/, cloud, sound · README.md)
+games/arkana/                             Arkana (engine/ motor + besednjak učinkov + hidden.js, cards/, decks/, bot/, online/, sealed/, market/, puzzle/, art/, ui/, cloud, sound · README.md)
 tests/arkana-sim.js                       simulacija ravnotežja deckov Arkane (node tests/arkana-sim.js --n 200; --campaign težavnost kampanje)
 tests/arkana-econ-sim.js                  gospodarstvo zbirke Arkane (node tests/arkana-econ-sim.js; --sealed paketni turnir; --market tržnica)
 tools/arkana-sql.mjs, arkana-golden.mjs   karte/paketki Arkane → SQL, enakost žreba JS = SQL
+tools/arkana-puzzles.mjs                  uganke dneva Arkane (izdelava, --check po spremembi kart)
 tools/art.mjs                             AI grafika iger: seznam, prompti, Codex, manifest, pregled
 supabase/schema.sql                       shema huba (idempotentna)
 supabase/games/                           SQL posameznih iger (če ga potrebujejo; napredek iger je v skupni game_saves v schema.sql)

@@ -6,6 +6,7 @@
    Brez DOM-a (testi v Node).
    ===================================================================== */
 import { hashString } from '../../../shared/util.js';
+import { makeSet2 } from './art2.js';
 
 /* ------------------------------------------------------------ barve */
 function hex(c) {
@@ -428,6 +429,11 @@ function wall(P, col) {
 /* ------------------------------------------------------------ sestava */
 
 /** Notranjost SVG ilustracije (brez ovoja), z enoličnimi id-ji. */
+// 2. komplet: nova telesa, predmeti, dodatki in motiv ozadja (art2.js)
+const SET2 = makeSet2({ f1, dark, light, mix, wings, horns, crown, hat, flames, beard });
+Object.assign(BODIES, SET2.bodies);
+Object.assign(OBJECTS, SET2.objects);
+
 export function artInner(card, prefix = 'ak') {
   const id = `${prefix}-${card.id}`;
   const r = rng('art:' + card.id);
@@ -439,10 +445,11 @@ export function artInner(card, prefix = 'ak') {
   const P = new Pen(id, c, a);
   const x = art.x || [];
   if (card.type === 'bitje') {
-    const body = BODIES[card.rod] || BODIES.Duh;
+    const body = BODIES[art.b] || BODIES[card.rod] || BODIES.Duh;
     const at = body(P, r, x);
-    if (x.includes('krona') && !['Ptica', 'Zmaj', 'Vodni', 'Junak'].includes(card.rod)) crown(P, at.head[0], at.head[1] + 6, 0.9);
-    if (x.includes('plamen') && card.rod !== 'Zmaj') flames(P, 100, 84, 0.9, r);
+    if (x.includes('krona') && !['Ptica', 'Zmaj', 'Vodni', 'Junak'].includes(card.rod) && art.b !== 'Kaca') crown(P, at.head[0], at.head[1] + 6, 0.9);
+    if (card.set === 'mrak') SET2.extra(P, r, x, at, card);
+    if (x.includes('plamen') && card.rod !== 'Zmaj' && art.b !== 'Snop') flames(P, 100, 84, 0.9, r);
     if (x.includes('luc')) lantern(P, at.hand[0], at.hand[1] + 6, 1);
     if (x.includes('kramp')) P.p(`M${at.hand[0]} ${at.hand[1] + 14} L${at.hand[0] + 6} ${at.hand[1] - 18} M${at.hand[0] - 8} ${at.hand[1] - 14} Q${at.hand[0] + 6} ${at.hand[1] - 26} ${at.hand[0] + 20} ${at.hand[1] - 14}`, 'none', `stroke="#6a6a70" stroke-width="3.4" stroke-linecap="round"`);
     if (x.includes('kristali') && card.rod !== 'Velikan') crystals(P, 100, 132, 1, c);
@@ -454,7 +461,7 @@ export function artInner(card, prefix = 'ak') {
     if (card.type === 'zanka') P.raw('<rect x="6" y="6" width="188" height="138" rx="6" fill="none" stroke="#000" stroke-width="10" opacity=".18"/>');
   }
   const vignette = `<radialGradient id="${id}-vg" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>`;
-  return `<defs>${bg.defs}${P.defs}${vignette}</defs>${bg.body}${P.out.join('')}<rect width="200" height="150" fill="url(#${id}-vg)"/>`;
+  return `<defs>${bg.defs}${P.defs}${vignette}</defs>${bg.body}${card.set === 'mrak' ? SET2.backdrop(card, rng('bg:' + card.id)) : ''}${P.out.join('')}<rect width="200" height="150" fill="url(#${id}-vg)"/>`;
 }
 
 /** Cel SVG (za ločen prikaz). */

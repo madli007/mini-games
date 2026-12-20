@@ -4,9 +4,10 @@
 //          node tools/arkana-sql.mjs --write   → zamenja blok ARKANA_DATA v supabase/games/arkana.sql
 // (test »arkana: katalog in paketki = SQL« preveri, da se ujemata).
 import { SET1 } from '../games/arkana/cards/set1.js';
+import { SET2 } from '../games/arkana/cards/set2.js';
 import { KAMPANJA } from '../games/arkana/cards/kampanja.js';
 import { campaignConfig } from '../games/arkana/campaign/logic.js';
-import { packConfig, PACKS, ECONOMY, DUST, STARTERS } from '../games/arkana/cards/packs.js';
+import { packConfig, PACKS, ECONOMY, DUST, STARTERS, PRESET_DECKS } from '../games/arkana/cards/packs.js';
 import { sealedConfig } from '../games/arkana/sealed/logic.js';
 import { DEFAULT_RULES } from '../games/arkana/engine/game.js';
 import { MARKET } from '../games/arkana/market/logic.js';
@@ -18,15 +19,16 @@ const q = s => `'${String(s).replace(/'/g, "''")}'`;
 
 export function arkanaSql() {
   const row = (c, i) => `  (${q(c.id)}, ${q(c.set)}, ${i + 1}, ${q(c.rarity)}, ${q(JSON.stringify(cardData(c)))}::jsonb)`;
-  const cards = [...SET1.map(row), ...KAMPANJA.map(row)];
+  const cards = [...SET1.map(row), ...KAMPANJA.map(row), ...SET2.map(row)];
   const cfg = [
     ...Object.keys(PACKS).map(id => [id, packConfig(id)]),
     ['economy', { ...ECONOMY, dust: DUST }],
     ['starters', STARTERS],
+    ['presets', PRESET_DECKS],
     ['campaign', campaignConfig()],
     ['sealed', sealedConfig()],
     ['market', MARKET],
-    ['deckrules', { min: DEFAULT_RULES.deckMin, max: DEFAULT_RULES.deckMax, copies: DEFAULT_RULES.copies, unique: [...SET1, ...KAMPANJA].filter(c => c.keywords.includes('edinstvena')).map(c => c.id) }],
+    ['deckrules', { min: DEFAULT_RULES.deckMin, max: DEFAULT_RULES.deckMax, copies: DEFAULT_RULES.copies, unique: [...SET1, ...KAMPANJA, ...SET2].filter(c => c.keywords.includes('edinstvena')).map(c => c.id) }],
   ].map(([id, v]) => `  (${q(id)}, ${q(JSON.stringify(v))}::jsonb)`);
   return `-- ARKANA_DATA:BEGIN (ustvari: node tools/arkana-sql.mjs --write)
 insert into public.arkana_cards (id, set, num, rarity, data) values

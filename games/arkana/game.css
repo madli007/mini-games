@@ -83,6 +83,28 @@
 /* hrbtna stran */
 .ak-back .ak-frame { padding: 0; background: #1a1030; }
 .ak-backart { width: 100%; height: 100%; display: block; }
+.ak-bk-glow { animation: ak-bkglow 3.2s ease-in-out infinite; transform-origin: 50px 76px; }
+@keyframes ak-bkglow { 50% { transform: scale(1.08) translateY(-2px); opacity: .82; } }
+.ak-mini { display: inline-block; width: 12px; vertical-align: -3px; }
+.ak-mini .ak-card { width: 12px; font-size: 1px; box-shadow: none; }
+/* kozmetika iz trgovine: podlaga (mat) pod polovico mize, ovitek (sleeve) okrog kart igralca; samo videz */
+.ak-mat { position: relative; isolation: isolate; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 0 24px rgba(0, 0, 0, .45); }
+.ak-side.ak-mat--gozd { background: radial-gradient(circle at 12% 80%, rgba(150, 200, 90, .28) 0 6%, transparent 14%), radial-gradient(circle at 86% 22%, rgba(150, 200, 90, .24) 0 7%, transparent 16%), radial-gradient(ellipse at 50% 50%, #35683a, #12261a 85%); }
+.ak-side.ak-mat--zvezde { background: linear-gradient(160deg, #0a1038, #2b1458); }
+.ak-mat--zvezde::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: radial-gradient(circle, #fff 0 1px, transparent 1.6px) 0 0 / 47px 41px, radial-gradient(circle, #cfe0ff 0 1px, transparent 1.6px) 19px 23px / 71px 59px, radial-gradient(circle, #ffe9a8 0 1.4px, transparent 2px) 33px 9px / 113px 97px; animation: ak-stars 4s ease-in-out infinite alternate; }
+@keyframes ak-stars { from { opacity: .45; } to { opacity: .95; } }
+.ak-side.ak-mat--slivnica { background: radial-gradient(ellipse 60% 45% at 50% 100%, rgba(90, 240, 150, .42), transparent 75%), linear-gradient(180deg, #3a1a5e, #160a26 70%); }
+.ak-side.ak-mat--dezela { background: radial-gradient(ellipse at 50% 50%, rgba(20, 12, 36, .9) 35%, rgba(20, 12, 36, .45)), conic-gradient(#c8452a, #d8a53a, #3d8a4a, #2f7fb0, #6a4ab0, #c8452a); }
+@property --ak-sl { syntax: '<color>'; inherits: true; initial-value: transparent; }
+.ak-sl .ak-card { outline: 2px solid var(--ak-sl); outline-offset: 0; border-radius: .7em; }
+.ak-sl--modri { --ak-sl: #4d9bff; }
+.ak-sl--zlati { --ak-sl: #e8bd45; }
+.ak-sl--mavrica { --ak-sl: #ffd36b; }
+.ak-sl--mavrica { animation: ak-slhue 8s linear infinite; }
+@keyframes ak-slhue { 0%, 100% { --ak-sl: #ff6a6a; } 20% { --ak-sl: #ffd36b; } 40% { --ak-sl: #7dff9a; } 60% { --ak-sl: #6ad8ff; } 80% { --ak-sl: #b38aff; } }
+.ak-sl--ekipa { --ak-sl: #4ad295; }
+.ak-sl--ekipa .ak-card { outline-style: double; outline-width: 4px; }
+@media (prefers-reduced-motion: reduce) { .ak-bk-glow, .ak-mat--zvezde::before, .ak-sl--mavrica { animation: none; } }
 /* stanje na polju */
 .ak-card.is-def { transform: rotate(90deg) scale(.86); }
 .ak-card.is-down .ak-frame { filter: brightness(.95); }
@@ -165,6 +187,8 @@ details.ak-logbox summary { cursor: pointer; color: var(--mg-dim); font-size: 13
 .ak-anim-drop { animation: ak-drop .42s cubic-bezier(.2, .8, .3, 1.2); }
 @keyframes ak-drop { from { transform: translateY(-40px) scale(1.25); opacity: 0; } }
 .ak-card.is-def.ak-anim-drop { animation: ak-drop-def .42s ease-out; }
+.ak-anim-wake { animation: ak-wake .9s ease-out; }
+@keyframes ak-wake { 0% { filter: brightness(1); } 35% { filter: brightness(1.7) drop-shadow(0 0 12px #b8ffb0); scale: 1.06; } 100% { filter: brightness(1); } }
 @keyframes ak-drop-def { from { transform: rotate(90deg) translateY(-40px) scale(1.2); opacity: 0; } }
 .ak-anim-die { animation: ak-die .5s ease-in forwards; }
 @keyframes ak-die { 30% { filter: brightness(2) drop-shadow(0 0 10px #fff); } to { transform: scale(.4) rotate(18deg); opacity: 0; filter: blur(3px); } }
@@ -179,7 +203,7 @@ details.ak-logbox summary { cursor: pointer; color: var(--mg-dim); font-size: 13
 @keyframes ak-banner { from { opacity: 0; transform: translate(-50%, -40%) scale(.9); } 15%, 75% { opacity: 1; transform: translate(-50%, -50%); } to { opacity: 0; } }
 .ak-fast .ak-anim-drop, .ak-fast .ak-anim-die { animation-duration: .15s; }
 @media (prefers-reduced-motion: reduce) {
-  .ak-anim-drop, .ak-anim-die, .ak-anim-shake, .ak-anim-flash, .ak-float, .ak-banner { animation-duration: .01s !important; }
+  .ak-anim-wake, .ak-anim-drop, .ak-anim-die, .ak-anim-shake, .ak-anim-flash, .ak-float, .ak-banner { animation-duration: .01s !important; }
 }
 
 /* pregled karte (modal) */
@@ -378,6 +402,13 @@ body:not(.ak-svgart) .ak-r-ultra .ak-art--img::after { opacity: .75; }
   box-shadow: 0 0 0 3px #e8d8ff55, 0 10px 24px rgba(0, 0, 0, .5), 0 0 28px var(--gl);
   touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
 }
+.ak-pack--mrak {
+  background:
+    radial-gradient(circle at 50% 38%, #c8ffd833, transparent 48%),
+    repeating-linear-gradient(100deg, rgba(255, 255, 255, .04) 0 5px, transparent 5px 13px),
+    linear-gradient(170deg, #2f6a62, #0f1a24 72%);
+}
+.ak-pack--mrak .ak-pack__title { font-size: 16px; color: #d8ffe0; }
 .ak-pack svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ak-pack__title { position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; font: 800 20px var(--mg-font); color: #ffe9b0; letter-spacing: .06em; text-shadow: 0 2px 0 #0008; }
 .ak-pack__sub { position: absolute; left: 0; right: 0; bottom: 8%; text-align: center; font: 600 11px var(--mg-font); color: #e8d8ffaa; letter-spacing: .2em; text-transform: uppercase; }
@@ -610,4 +641,46 @@ body:not(.ak-svgart) .ak-intro__top.has-bg .ak-intro__who { text-shadow: 0 1px 3
   .ak-histsum { grid-template-columns: repeat(2, 1fr); }
   .ak-sell { grid-template-columns: 1fr; justify-items: center; }
   .ak-pickgrid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+}
+
+/* ------------------------------------------------------------ uganka dneva */
+.ak-puzbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 6px; padding-bottom: 4px; max-width: 760px; }
+.ak-puzbar [data-clock] { font-variant-numeric: tabular-nums; color: var(--mg-dim); }
+.ak-arch { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; }
+.ak-sol { max-width: 760px; padding: 10px 12px 10px 34px; display: grid; gap: 2px; font-size: 14px; }
+
+/* ------------------------------------------------------------ 2v2: štiri polja */
+.ak-bar.is-active { border-color: #ffd36b; }
+.ak-bar--ally { border-color: rgba(74, 210, 149, .6); }
+.ak-seat { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ak-seat--2 .ak-side { background: radial-gradient(ellipse at 50% 50%, rgba(74, 210, 149, .16), transparent 70%); }
+.ak-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.ak-tab { position: relative; min-width: 0; min-height: 44px; padding: 4px 6px; border-radius: 10px; border: 1px solid var(--mg-line); background: var(--mg-panel); color: inherit; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+.ak-tab b { display: block; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ak-tab small { display: block; font-size: 10px; color: var(--mg-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ak-tab[aria-pressed="true"] { background: #3a2a6a; border-color: #a78bfa; }
+.ak-tab.is-ally[aria-pressed="true"] { background: #1d4a38; border-color: #4ad295; }
+.ak-tab.is-active b { color: #ffd36b; }
+.ak-tab.is-target { outline: 2px solid #ff4fd8; }
+@media (max-width: 1019px) {
+  .ak-quad .ak-seat:not(.is-shown) { display: none; }
+  .ak-quad .ak-emotes { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .ak-quad .ak-emotes .mg-btn { flex: none; min-height: 36px; white-space: nowrap; }
+}
+@media (min-width: 1020px) {
+  .ak-duel.ak-quad { max-width: 1240px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: row dense; gap: 6px 14px; align-items: start; }
+  .ak-quad > * { grid-column: 1 / -1; min-width: 0; }
+  .ak-quad .ak-tabs { display: none; }
+  .ak-quad .ak-seat--1 { grid-column: 1; }
+  .ak-quad .ak-seat--3 { grid-column: 2; }
+  .ak-quad .ak-seat--2 { grid-column: 2; order: 3; }
+  .ak-quad .ak-center { order: 1; }
+  .ak-quad .ak-emotes { order: 1; }
+  .ak-quad .ak-prompt { order: 2; }
+  .ak-quad .ak-side--me { grid-column: 1; order: 3; }
+  .ak-quad .ak-side--me ~ * { order: 4; }
+  .ak-quad .ak-row .ak-slot { max-width: min(92px, 10vh); }
+  .ak-quad .ak-row--sp .ak-slot { max-width: min(54px, 6vh); }
+  .ak-quad .ak-row .ak-slot > .ak-card { font-size: min(6.2px, .68vh); }
+  .ak-quad .ak-row--sp .ak-slot > .ak-card { font-size: min(3.9px, .42vh); }
 }

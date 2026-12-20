@@ -8,7 +8,7 @@ export const TYPES = ['bitje', 'urok', 'zanka'];
 export const SPELL_SUB = ['navadni', 'trajni', 'hitri'];
 export const RARITIES = ['navadna', 'redka', 'super', 'ultra'];
 export const ELEMENTS = ['Ogenj', 'Voda', 'Zemlja', 'Zrak', 'Svetloba', 'Senca'];
-export const RODS = ['Vila', 'Škrat', 'Zver', 'Ptica', 'Zmaj', 'Duh', 'Velikan', 'Vodni', 'Junak'];
+export const RODS = ['Vila', 'Škrat', 'Zver', 'Ptica', 'Zmaj', 'Duh', 'Velikan', 'Vodni', 'Junak', 'Mrčes', 'Coprnica', 'Rastje'];
 export const KEYWORDS = ['straza', 'prebojnost', 'odmev', 'krinka', 'edinstvena'];
 
 /** Sprožilci. own = sprožilec bitja/karte na polju, trap = sprožilec zanke (odziv), act = aktivacija uroka/zanke. */
@@ -18,6 +18,7 @@ export const TRIGGERS = {
   onDestroy: 'bitje',       // ob uničenju (iz polja v Pozabo)
   onAttack: 'bitje',        // ko to bitje napade (pred izračunom boja)
   onDamage: 'bitje',        // ko to bitje nasprotniku zada škodo v boju
+  onWake: 'bitje',          // Prebujenje: enkrat, na začetku prve lastnikove poteze, ki jo bitje dočaka odkrito
   onTurnStart: 'polje',     // na začetku lastnikove poteze (bitje ali trajni urok odkrit na polju)
   onTurnEnd: 'polje',       // ob koncu lastnikove poteze
   aura: 'polje',            // stalni učinek, dokler je karta odkrita na polju (samo buff)
@@ -44,7 +45,7 @@ export const SIDES = ['own', 'opp', 'any'];
 /** Kako se izbere tarča: choose = igralec ob aktivaciji (le uroki/zanke), ostalo samodejno. */
 export const PICKS = ['choose', 'all', 'strongest', 'weakest', 'random'];
 export const FILTERS = ['maxLevel', 'minLevel', 'element', 'rod', 'maxAtk', 'minAtk', 'type', 'down'];
-export const CONDITIONS = ['vitBelow', 'vitAbove', 'oppMoreCreatures', 'noCreatures', 'minLevel', 'pozabaMin'];
+export const CONDITIONS = ['vitBelow', 'vitAbove', 'oppMoreCreatures', 'noCreatures', 'minLevel', 'pozabaMin', 'zveza'];
 export const COSTS = ['discard', 'vit'];
 export const DURATIONS = ['turn', 'perm'];
 
@@ -128,6 +129,8 @@ function validateEffect(c, f) {
   }
   if (f.action === 'negate' && kind !== 'zanka' && c.subtype !== 'hitri') err.push('preklic le v odzivu');
   if (f.condition) for (const k of Object.keys(f.condition)) if (!CONDITIONS.includes(k)) err.push(`neznan pogoj ${k}`);
+  if (f.condition?.zveza && !RODS.includes(f.condition.zveza)) err.push('zveza: neznan rod');
+  if (f.trigger === 'aura' && f.condition?.minLevel) err.push('aura: pogoj minLevel ni smiseln');
   if (f.cost) {
     for (const k of Object.keys(f.cost)) if (!COSTS.includes(k)) err.push(`neznan strošek ${k}`);
     if (kind !== 'urok') err.push('strošek le pri urokih');

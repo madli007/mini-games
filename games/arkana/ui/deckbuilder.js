@@ -3,7 +3,7 @@
    openDeckbuilder(root, { deck, onSave(deck), onBack, ui, owned })
    deck: { id, name, cards: [id] }
    ===================================================================== */
-import { ALL_CARDS, CARD } from '../cards/index.js';
+import { ALL_CARDS, CARD, SETS } from '../cards/index.js';
 import { cardHTML, esc, elIcon, keywordHelp } from './card.js';
 import { RARITY_NAME, typeLine } from '../engine/describe.js';
 import { DEFAULT_RULES, checkDeck } from '../engine/game.js';
@@ -62,6 +62,7 @@ export function openDeckbuilder(root, { deck, onSave, onBack, ui, owned = null }
           <input class="mg-input" data-f="q" placeholder="Išči ime ali besedilo …" aria-label="Iskanje">
           <select class="mg-select" data-f="type" aria-label="Vrsta"><option value="">Vse vrste</option><option value="bitje">Bitja</option><option value="urok">Uroki</option><option value="zanka">Zanke</option></select>
           <select class="mg-select" data-f="el" aria-label="Element"><option value="">Vsi elementi</option>${ELEMENTS.map(e => `<option>${e}</option>`).join('')}</select>
+          <select class="mg-select" data-f="set" aria-label="Komplet"><option value="">Vsi kompleti</option>${Object.entries(SETS).map(([k, s]) => `<option value="${k}">${s.icon} ${esc(s.name)}</option>`).join('')}</select>
           <select class="mg-select" data-f="lv" aria-label="Raven"><option value="">Vse ravni</option><option value="1-2">Raven 1–2</option><option value="3-4">Raven 3–4</option><option value="5-6">Raven 5–6</option><option value="7-10">Raven 7+</option></select>
           <select class="mg-select" data-f="rar" aria-label="Redkost"><option value="">Vse redkosti</option>${Object.entries(RARITY_NAME).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
           ${own ? '<select class="mg-select" data-f="own" aria-label="Lastništvo"><option value="have">Samo moje karte</option><option value="">Vse karte</option></select>' : ''}
@@ -106,6 +107,7 @@ export function openDeckbuilder(root, { deck, onSave, onBack, ui, owned = null }
       if (f.type && c.type !== f.type) return false;
       if (f.el && c.element !== f.el) return false;
       if (f.rar && c.rarity !== f.rar) return false;
+      if (f.set && c.set !== f.set) return false;
       if (f.own === 'have' && !have(c.id)) return false;
       if (f.lv) { const [a, b] = f.lv.split('-').map(Number); if (c.type !== 'bitje' || c.level < a || c.level > b) return false; }
       if (q) {

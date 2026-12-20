@@ -15,9 +15,11 @@ let tab = 'frame';
 let rarity = 'all';
 let gameF = 'all', slotF = 'all';   // filtra v zavihku »Za igre«
 const isChips = it => K.currencyOf(it) === 'chips';
-const cur = it => (isChips(it) ? '🎰' : '🪙');
-/** Koliko imam valute, v kateri se predmet plača (žetoni: null = kazino ni dosegljiv). */
-const balance = it => (isChips(it) ? shop.chips : hub.coins);
+const isIskre = it => K.currencyOf(it) === 'iskre';
+const cur = it => ({ chips: '🎰', iskre: '✦' }[K.currencyOf(it)] || '🪙');
+/** Koliko imam valute, v kateri se predmet plača (žetoni in iskre: null = samo s povezavo). */
+const balance = it => (isChips(it) ? shop.chips : isIskre(it) ? shop.iskre : hub.coins);
+const ONLINE_ONLY = { chips: 'Kazino deluje samo s povezavo', iskre: 'Iskre ✦ so samo s povezavo' };
 const slotKey = it => (it.kind === 'game' ? it.game + '.' + it.slot : it.kind);
 const slotOne = it => (it.kind === 'game' ? (K.GAME_SLOT_ONE[it.slot] || it.slot) + ' · ' + (K.GAME_NAMES[it.game] || it.game) : K.SLOT_ONE[it.kind]);
 
@@ -100,7 +102,7 @@ function actionHtml(it) {
   if (it.owned) return `<button type="button" class="mg-btn mg-btn--green mg-btn--small mg-btn--block" data-equip="${esc(it.id)}">Opremi</button>`;
   if (it.locked) return `<button type="button" class="mg-btn mg-btn--ghost mg-btn--small mg-btn--block" disabled>🔒 ${esc(it.reason)}</button>`;
   if (it.price === 0) return `<button type="button" class="mg-btn mg-btn--cyan mg-btn--small mg-btn--block" data-buy="${esc(it.id)}">Odkleni</button>`;
-  if (isChips(it) && shop.chips === null) return `<button type="button" class="mg-btn mg-btn--ghost mg-btn--small mg-btn--block" disabled>${hub.offline || hub.profile ? 'Kazino deluje samo s povezavo' : 'Najprej izberi vzdevek'}</button>`;
+  if (balance(it) === null) return `<button type="button" class="mg-btn mg-btn--ghost mg-btn--small mg-btn--block" disabled>${hub.offline || hub.profile ? ONLINE_ONLY[K.currencyOf(it)] : 'Najprej izberi vzdevek'}</button>`;
   const poor = it.priceToday > balance(it);
   return `<button type="button" class="mg-btn ${poor ? 'mg-btn--ghost' : 'mg-btn--primary'} mg-btn--small mg-btn--block" data-buy="${esc(it.id)}">Kupi · ${ui.coins(it.priceToday)} ${cur(it)}</button>`;
 }
@@ -143,7 +145,7 @@ function renderHero() {
       ${nameBlock(p)}
     </div>
     <div class="shop-hero__stats">
-      <div class="shop-hero__coins"><span title="Kovanci">🪙 <b>${ui.coins(hub.coins)}</b></span>${shop?.chips != null ? `<span class="shop-hero__chips" title="Žetoni">🎰 <b>${ui.coins(shop.chips)}</b></span>` : ''}</div>
+      <div class="shop-hero__coins"><span title="Kovanci">🪙 <b>${ui.coins(hub.coins)}</b></span>${shop?.chips != null ? `<span class="shop-hero__chips" title="Žetoni">🎰 <b>${ui.coins(shop.chips)}</b></span>` : ''}${shop?.iskre ? `<span class="shop-hero__chips" title="Iskre (Arkana)">✦ <b>${ui.coins(shop.iskre)}</b></span>` : ''}</div>
       <div class="mg-small mg-muted">Nivo ${st.level || 1} · niz ${st.streak || 0} · v lasti ${ownedCount}/${paid}</div>
       <div class="mg-small mg-muted">Kovance služiš z igranjem, nalogami, nivoji in dosežki (z igranjem največ ${E.COINS.PLAY_PER_DAY} na dan, naloge so izvzete). <a href="${esc(hub.link(''))}">Naloge →</a></div>
     </div>`;
@@ -168,7 +170,7 @@ function renderPanel() {
   const inTab = i => (tab === 'igre' ? i.kind === 'game' && (gameF === 'all' || i.game === gameF) && (slotF === 'all' || i.slot === slotF) : tab === 'kazino' ? isChips(i) : i.kind === tab && !isChips(i));
   const list = shop.items.filter(i => inTab(i) && (rarity === 'all' || i.rarity === rarity))
     .sort((a, b) => (tab === 'igre' ? (K.GAME_SLOTS[a.game].indexOf(a.slot) - K.GAME_SLOTS[b.game].indexOf(b.slot)) : 0) || (tab === 'kazino' ? a.price - b.price : 0) || K.RARITIES.indexOf(a.rarity) - K.RARITIES.indexOf(b.rarity) || a.price - b.price || (a.name < b.name ? -1 : 1));
-  const intro = tab === 'igre' ? '<p class="mg-small mg-muted shop-gamesnote">Predmeti, ki se vidijo <b>v sami igri</b> — tudi drugim igralcem, v ghostih in replayih. Samo videz: fizika je za vse enaka.</p>'
+  const intro = tab === 'igre' ? '<p class="mg-small mg-muted shop-gamesnote">Predmeti, ki se vidijo <b>v sami igri</b> — tudi drugim igralcem, v ghostih in replayih. Samo videz: fizika in pravila so za vse enaki. Predmete s ceno v iskrah ✦ plačaš z iskrami iz Arkane (ne s kovanci).</p>'
     : tab === 'kazino' ? `<p class="mg-small mg-muted shop-gamesnote">Predmeti, ki se kupijo <b>samo z žetoni 🎰</b>. ${shop.chips === null ? 'Kazino deluje samo s povezavo.' : `Žetone dobiš v <a href="${esc(hub.link('games/kazino/'))}">Kazinu</a>.`} Žetonov ni mogoče zamenjati v kovance.</p>` : '';
   $('#panel').innerHTML = list.length
     ? `${intro}<div class="shop-grid">${list.map(cardHtml).join('')}</div>`
@@ -236,9 +238,9 @@ async function buy(id) {
   if (!it) return;
   if (!hub.profile) { await ui.profileModal({ required: true }); return reload(); }
   const have = balance(it);
-  if (have === null) { ui.toast('Kazino deluje samo s povezavo.', { icon: '🎰' }); return; }
+  if (have === null) { ui.toast(ONLINE_ONLY[K.currencyOf(it)] + '.', { icon: cur(it) }); return; }
   if (it.price > 0 && it.priceToday > have) {
-    ui.toast(`Premalo ${isChips(it) ? 'žetonov' : 'kovancev'} — manjka še ${ui.coins(it.priceToday - have)} ${cur(it)}.`, { icon: cur(it) });
+    ui.toast(`Premalo ${isChips(it) ? 'žetonov' : isIskre(it) ? 'isker' : 'kovancev'} — manjka še ${ui.coins(it.priceToday - have)} ${cur(it)}.`, { icon: cur(it) });
     return;
   }
   const ok = await ui.modal({
@@ -255,7 +257,7 @@ async function buy(id) {
   try {
     await hub.buy(id);
   } catch (e) {
-    const msg = { not_enough_coins: 'Premalo kovancev.', not_enough_chips: 'Premalo žetonov.', locked: 'Predmet je zaklenjen.', owned: 'Ta predmet že imaš.', unavailable: 'Predmet ni na voljo.' }[e.code] || e.message;
+    const msg = { not_enough_coins: 'Premalo kovancev.', not_enough_chips: 'Premalo žetonov.', not_enough_iskre: 'Premalo isker.', locked: 'Predmet je zaklenjen.', owned: 'Ta predmet že imaš.', unavailable: 'Predmet ni na voljo.' }[e.code] || e.message;
     ui.toast(msg, { icon: '⚠️' });
     return reload();
   }

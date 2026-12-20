@@ -4,9 +4,10 @@
    ne izgubi — povzetek se znova odpre iz »Zadnji paketek«).
    ===================================================================== */
 import { cardHTML, backHTML, esc, CARD } from './card.js';
-import { PACKS, ECONOMY, oddsTable, surplus, RARITIES } from '../cards/packs.js';
+import { PACKS, ECONOMY, oddsTable, packConfig, surplus, RARITIES } from '../cards/packs.js';
+import { SETS } from '../cards/index.js';
 import { RARITY_NAME } from '../engine/describe.js';
-import { col, applyState, unopened, pity, errText } from '../collection.js';
+import { col, applyState, unopened, unopenedAll, pity, errText } from '../collection.js';
 import { tiltHTML, attachTilt } from './tilt.js';
 import * as SND from '../sound.js';
 
@@ -25,7 +26,18 @@ export function bestOf(cards) {
 const special = c => RANK[c.r] >= 2 || (c.f && c.f !== 'osnovna');
 
 /** Ovitek paketka (lasten motiv: lunin krog z vozlom, zvezde). */
-export function packHTML(cls = '') {
+export function packHTML(cls = '', set = 'zora') {
+  if (set === 'mrak') return `<div class="ak-pack ak-pack--mrak ${cls}" data-pack>
+    <svg viewBox="0 0 100 160" aria-hidden="true">
+      ${[[16, 28], [84, 34], [30, 16], [70, 20], [88, 62], [12, 58]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 1 : 1.5}" fill="#e8ffe0" opacity=".75"/>`).join('')}
+      <circle cx="50" cy="60" r="25" fill="#d8f0d0" opacity=".16"/><circle cx="50" cy="60" r="25" fill="none" stroke="#c8ecd0" stroke-width="1.8"/>
+      <path d="M46 64c-3-8 2-13 5-20 1 6 7 9 7 17a9 9 0 0 1-9 9c-5 0-7-3-7-6 2 2 3 2 4 0z" fill="#c8ffd8" stroke="#2f7a5a" stroke-width="1.4"/>
+      <path d="M8 112q12-5 24 0t24 0 24 0 16 0M4 100q14-6 28 0t28 0 32 0" fill="none" stroke="#bfe0d8" stroke-width="1.8" opacity=".6"/>
+      ${[[12, 46], [18, 60], [25, 40], [76, 42], [83, 62], [90, 48]].map(([x, h], i) => `<path d="M${x} 118 q0 ${-h * 0.6} ${i % 2 ? 3 : -3} ${-h}" stroke="#7a9a5a" stroke-width="1.8" fill="none"/><path d="M${x + (i % 2 ? 3 : -3)} ${118 - h} v-8" stroke="#c89a5a" stroke-width="4" stroke-linecap="round"/>`).join('')}
+    </svg>
+    <div class="ak-pack__top"></div><div class="ak-pack__tear"></div>
+    <div class="ak-pack__title">MRAK NAD BARJEM</div><div class="ak-pack__sub">9 kart · komplet 2</div>
+  </div>`;
   return `<div class="ak-pack ${cls}" data-pack>
     <svg viewBox="0 0 100 160" aria-hidden="true">
       ${[[14, 30], [84, 26], [22, 120], [80, 110], [50, 18], [10, 80], [90, 72]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 1.1 : 1.6}" fill="#ffe9b0" opacity=".8"/>`).join('')}
@@ -41,7 +53,7 @@ export function packHTML(cls = '') {
 
 export function walletHTML() {
   const st = col.st;
-  const n = unopened();
+  const n = unopenedAll();
   return `<div class="ak-wallet" data-wallet><span class="ak-iskre" title="Iskre — valuta Arkane">✦ ${fmt(st.iskre)}</span><span class="ak-prah" title="Prah za izdelavo kart">◇ ${fmt(st.prah)} prahu</span>${n ? `<span title="Neodprti paketki">🎴 ${n} neodprt${n === 1 ? '' : n === 2 ? 'a' : n <= 4 ? 'i' : 'ih'}</span>` : ''}</div>`;
 }
 
@@ -51,15 +63,15 @@ export function pityText(set = 'zora') {
 }
 
 /** Tabela verjetnosti (pravilo poštenosti). */
-export function oddsModal(ui) {
-  const t = oddsTable();
+export function oddsModal(ui, set = 'zora') {
+  const t = oddsTable(packConfig(set));
   return ui.modal({
-    title: 'Verjetnosti — Zora arkan', wide: true,
+    title: `Verjetnosti — ${PACKS[set].name}`, wide: true,
     html: `<p class="mg-muted">Žreb opravi strežnik; te številke so ista konfiguracija, ki jo uporablja.</p>
       <div style="overflow-x:auto"><table class="ak-odds"><thead><tr><th>Reža</th>${RARITIES.map(r => `<th>${RARITY_NAME[r]}</th>`).join('')}</tr></thead>
       <tbody>${t.rows.map(r => `<tr><td>${esc(r.slot)}</td>${r.odds.map(o => `<td>${o}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <p><b>Različice</b> (za vsako karto posebej): <i>ultimativna</i> ${t.perCard.ultimativna} (≈ 1 na 40 paketkov), <i>duh</i> ${t.perCard.duh} — samo super in ultra redke (≈ 1 na 300 paketkov).</p>
-      <p><b>Varovalka sreče:</b> najkasneje vsak ${t.pity}. paketek vsebuje ultra redko karto (zlata reža). Števec se ponastavi ob vsaki ultra.</p>
+      <p><b>Varovalka sreče:</b> najkasneje vsak ${t.pity}. paketek vsebuje ultra redko karto (zlata reža). Števec se ponastavi ob vsaki ultra; vsak komplet ima svojega.</p>
       <p class="mg-small mg-muted">V enem paketku se karta ne ponovi. Karte so razvrščene po redkosti, najboljša je zadnja.</p>`,
   });
 }
@@ -68,23 +80,27 @@ export function oddsModal(ui) {
 /**
  * ctx: { hub, ui, root, onBack, onOpened(res), onDismantled(n) }
  */
+let lastSet = 'zora';
 export function shopScreen(ctx) {
   const { hub, ui, root } = ctx;
-  const P = PACKS.zora;
+  let set = lastSet;
   const render = () => {
+    const P = PACKS[set];
     const st = col.st;
-    const n = unopened();
+    const n = unopened(set);
     const cost5 = Math.max(0, 5 - n) * P.price;
     const can1 = n > 0 || st.iskre >= P.price, can5 = st.iskre >= cost5;
     const tr = st.training || {};
     root.innerHTML = `<section class="ak-screen mg-container ak-shopscr">
       <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← Meni</button><h2 class="ak-h2" style="margin:0">Paketki</h2></div>${walletHTML()}</div>
+      <div class="mg-row" style="gap:6px;flex-wrap:wrap" role="tablist" aria-label="Komplet">${Object.values(PACKS).map(p => `<button class="mg-btn mg-btn--small ${p.id === set ? 'mg-btn--primary' : 'mg-btn--ghost'}" data-set="${p.id}" role="tab" aria-selected="${p.id === set}">${SETS[p.id].icon} ${esc(p.name)}${unopened(p.id) ? ` · ${unopened(p.id)}` : ''}</button>`).join('')}</div>
       <div class="mg-card ak-shop">
-        ${packHTML(n ? 'is-hint' : '')}
+        ${packHTML(n ? 'is-hint' : '', set)}
         <div class="ak-shop__side">
-          <h3 class="ak-h3" style="margin:0">Zora arkan</h3>
+          <h3 class="ak-h3" style="margin:0">${esc(P.name)}</h3>
+          ${set === 'mrak' ? '<p class="mg-small" style="margin:0">2. komplet: 80 kart z Barja, Cerkniškega jezera in Slivnice. Novi rodovi Coprnica, Mrčes in Rastje, novi sposobnosti <b>Zveza</b> in <b>Prebujenje</b>.</p>' : ''}
           <p class="mg-muted" style="margin:0">9 kart: 7 navadnih, reža »redka ali boljša« in zlata reža z večjo možnostjo za super in ultra redke. Vsaka karta je lahko tudi <i>ultimativna</i> ali <i>duh</i>.</p>
-          <p class="ak-pity">${pityText()}</p>
+          <p class="ak-pity">${pityText(set)}</p>
           <button class="mg-btn mg-btn--pink mg-btn--big" data-open="1" ${can1 ? '' : 'disabled'}>🎴 Odpri paketek<small>${n ? `neodprt paketek (${n})` : `${P.price} ✦`}</small></button>
           <button class="mg-btn mg-btn--cyan" data-open="5" ${can5 ? '' : 'disabled'}>Odpri 5 paketkov · ${cost5 ? `${cost5} ✦` : 'neodprti'}${n && n < 5 ? ` + ${n} neodprt${n === 1 ? '' : 'i'}` : ''}</button>
           <div class="mg-row" style="gap:6px;flex-wrap:wrap">
@@ -109,13 +125,14 @@ export function shopScreen(ctx) {
     if (!b || busy) return;
     SND.unlock(); SND.play('click');
     if (b.dataset.back != null) { ctx.onBack(); return; }
-    if (b.dataset.odds != null) { oddsModal(ui); return; }
+    if (b.dataset.set) { set = lastSet = b.dataset.set; render(); return; }
+    if (b.dataset.odds != null) { oddsModal(ui, set); return; }
     if (b.dataset.last != null) { await summary(col.st.last.map(p => ({ source: p.source, cards: p.cards })), { ...ctx, fromLog: true }); render(); return; }
     if (b.dataset.open) {
       busy = true;
       b.disabled = true;
       let res;
-      try { res = await hub.arkana('open_pack', { p_set: 'zora', p_count: +b.dataset.open }); }
+      try { res = await hub.arkana('open_pack', { p_set: set, p_count: +b.dataset.open }); }
       catch (err) { busy = false; SND.play('error'); ui.toast(errText(err), { icon: '⚠' }); render(); return; }
       applyState(res);
       col.st.last = res.opened.map(p => ({ source: p.source, cards: p.cards }));
@@ -178,7 +195,7 @@ export function ritual(packs, ctx) {
     function showPack() {
       const cards = packs[i].cards;
       const b = bestOf(cards);
-      ov.innerHTML = `${bar()}${packHTML(`glow-${b} ${RANK[b] >= 2 || b === 'duh' ? 'is-hint' : ''}`)}<p class="ak-ritual__hint">Povleci čez vrh ovitka ali tapni, da ga odpreš.</p>`;
+      ov.innerHTML = `${bar()}${packHTML(`glow-${b} ${RANK[b] >= 2 || b === 'duh' ? 'is-hint' : ''}`, CARD[cards[0].id]?.set)}<p class="ak-ritual__hint">Povleci čez vrh ovitka ali tapni, da ga odpreš.</p>`;
       wireSkip();
       const pk = ov.querySelector('[data-pack]');
       const line = pk.querySelector('.ak-pack__tear');

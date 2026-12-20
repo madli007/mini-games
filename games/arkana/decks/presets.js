@@ -1,5 +1,6 @@
 /* =====================================================================
-   Arkana — 6 prednastavljenih deckov (30 kart), en za vsak element.
+   Arkana — prednastavljeni decki (30 kart): 6 iz kompleta Zora arkan (en za vsak element, tudi začetni decki)
+   in 2, ki mešata oba kompleta (set: 'mrak'; niso začetni).
    Uglašeni s simulacijo (tests/arkana-sim.js, rezultat v README.md).
    ===================================================================== */
 
@@ -66,8 +67,30 @@ export const PRESETS = [
       'senca-zanka': 2, 'pajkova-mreza': 1, 'vstajenje-iz-megle': 2,
     },
   },
+  {
+    id: 'coprniski-zbor', name: 'Coprniški zbor', element: 'Senca', icon: '🧙', set: 'mrak',
+    desc: 'Ena coprnica je sumljiva, tri so težava: Zveza jih krepi, kozel in Slivnica jih pripeljeta iz decka.',
+    cards: {
+      'coprniska-vajenka': 3, 'coprnica-z-metlo': 3, 'zeliscarka': 3, 'torklja': 2, 'coprnica-tocarica': 2, 'crni-macek': 2, 'volkodlak': 1,
+      'krastaca-s-krima': 1, 'blodna-vesca': 1, 'coprniski-kozel': 1, 'vrhovna-coprnica': 1,
+      'let-na-slivnico': 2, 'blodne-luci': 1, 'klic-iz-pozabe': 1, 'prekletstvo': 1,
+      'coprniski-krog': 1, 'senca-zanka': 2, 'vstajenje-iz-megle': 2,
+    },
+  },
+  {
+    id: 'zivo-barje', name: 'Živo Barje', element: 'Zemlja', icon: '🌿', set: 'mrak',
+    desc: 'Rastje zdrži prvo potezo in se nato prebudi. Kdor počaka, dobi gozd, ki hodi.',
+    cards: {
+      'sotni-mah': 2, 'rosika': 3, 'hrast-starosta': 3, 'lesnik': 3, 'polh': 2, 'medved-s-sneznika': 2, 'perkmandeljc': 1, 'rudarski-skrat': 2, 'jazbec-varuh': 1,
+      'jamski-medved': 1, 'ajd': 1,
+      'cvetenje-barja': 1, 'zemeljski-plaz': 1, 'objem-korenin': 1, 'mocvirska-logarica': 1,
+      'gozd-se-zapre': 2, 'kamniti-zid': 1, 'verige': 1, 'medvedja-jama': 1,
+    },
+  },
 ];
 
 for (const d of PRESETS) d.list = expand(d.cards);
+/** Decki, ki jih lahko izbereš kot začetnega (samo karte 1. kompleta). */
+export const STARTER_PRESETS = PRESETS.filter(d => !d.set);
 
 export const presetById = id => PRESETS.find(d => d.id === id) || null;

@@ -2,7 +2,7 @@
    ARKANA — stanje zbirke na klientu (samo prikaz; vse vrednosti hrani strežnik, supabase/games/arkana.sql).
    col.online: zbirka je na voljo (prijava + Supabase). Offline: »Zbirka deluje samo s povezavo«, nič se ne ponareja.
    ===================================================================== */
-import { ownedCounts, albumProgress } from './cards/packs.js';
+import { ownedCounts, albumProgress, SET_CARDS } from './cards/packs.js';
 
 export const col = { online: false, loaded: false, st: {}, coll: [], err: null };
 
@@ -33,8 +33,10 @@ export async function loadCollection(hub) {
 }
 
 export const owned = () => ownedCounts(col.coll);
-export const progress = () => albumProgress(col.coll);
+export const progress = (set = 'zora') => albumProgress(col.coll, SET_CARDS[set]);
 export const unopened = (set = 'zora') => (col.st.packs && col.st.packs[set]) | 0;
+/** Neodprti paketki vseh kompletov. */
+export const unopenedAll = () => Object.keys(SET_CARDS).reduce((a, s) => a + unopened(s), 0);
 export const pity = (set = 'zora') => (col.st.pity && col.st.pity[set]) | 0;
 /** Najboljša različica karte, ki jo imam (duh > ultimativna > osnovna), ali null. */
 export function bestFinish(id, coll = col.coll) {

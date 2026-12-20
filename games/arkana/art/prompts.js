@@ -7,6 +7,8 @@
    Seznam slik za tools/art.mjs: art.config.js (node tools/art.mjs prompts arkana …). Brez DOM-a.
    ===================================================================== */
 
+import { SUBJECTS2 } from './prompts2.js';
+
 /** Skupni slog za vse karte (en sam vir: enak v vsakem promptu, sicer slog med kartami leze narazen). */
 export const STYLE = [
   'Painted fantasy trading-card illustration, flat gouache look with a limited palette, visible soft brush texture,',
@@ -40,7 +42,7 @@ const ELEMENT = {
 
 const ROD = {
   Duh: 'spirit', Zver: 'beast', 'Škrat': 'gnome', Junak: 'hero', Vila: 'fairy (vila)', Ptica: 'bird',
-  Zmaj: 'dragon', Vodni: 'water creature', Velikan: 'giant',
+  Zmaj: 'dragon', Vodni: 'water creature', Velikan: 'giant', 'Mrčes': 'insect', Coprnica: 'witch', Rastje: 'living plant',
 };
 
 const EXTRA = {
@@ -128,6 +130,8 @@ export const SUBJECTS = {
   'triglavska-roza': 'Triglavska roža (Potentilla nitida), the Triglav rose: a low cushion of small silvery-green leaves with delicate pale pink five-petalled flowers, growing out of a narrow crack in a grey limestone rock high in the Julian Alps, a single drop of water glistening on the rock above it. Small real alpine flower, NOT a lily or edelweiss.',
   'senca-zanka': 'A snare of living shadow: dark smoky tendrils rising from the ground of a moonlit forest path and tightening in a loop around a dropped knight\'s sword, the larger the shadow the tighter the loop. No rope, no noose, no gallows, no people.',
 };
+
+Object.assign(SUBJECTS, SUBJECTS2);
 
 /** Poskusne karte: ena na element, različne redkosti, en urok. */
 export const PILOT = ['kresna-noc', 'povodni-moz', 'perkmandeljc', 'orel-s-triglava', 'zlatorog', 'mora'];

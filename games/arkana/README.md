@@ -4,8 +4,27 @@ Zbirateljska igra s kartami iz slovenskih pripovedk. Bitja, uroki in zanke, dari
 Del 1 (prompt 72): pravila (motor), set 1 »Zora« z 90 kartami, 6 prednastavljenih deckov, bot s tremi težavnostmi,
 trening, peskovnik za decke in interaktivni vodič. Del 2 (prompt 73): iskre ✦, zbirka na strežniku, paketki z obredom
 odpiranja, redkosti in različice s CSS holo, album, prah, začetni paket, decki iz zbirke. Del 3 (prompt 74): kampanja »Dežela arkan«.
-Del 4 (prompt 75): dvoboj online in paketni turnir. Del 5 (prompt 76): menjava med igralci in tržnica. 2v2, uganka dneva
-in 2. komplet pridejo v promptu 77.
+Del 4 (prompt 75): dvoboj online in paketni turnir. Del 5 (prompt 76): menjava med igralci in tržnica. Del 6 (prompt 77):
+2 proti 2, uganka dneva, 2. komplet »Mrak nad Barjem« in kozmetika.
+
+## Pregled načinov
+
+| Način | Igralci | Offline | Nagrada v iskrah |
+|---|---|---|---|
+| Trening | 1 proti botu | ✅ | 10 / 15 / 25 ✦ (Vajenec / Vešč / Mojster), 5 na dan |
+| Uganka dneva | 1 | ✅ (brez lestvice) | — (XP, kovanci, niz, lestvica) |
+| Kampanja »Dežela arkan« | 1 proti botu | — | prve zmage, zvezdice, skrinje, do 10 ponovitev na dan |
+| Dvoboj 1 proti 1 | 2 | ✅ v zavihkih | 30 ✦, 5 na dan, največ 2 proti istemu nasprotniku |
+| Dvoboj 2 proti 2 | 1–4 + boti | ✅ v zavihkih | 30 ✦ iz iste dnevne meje, če je v nasprotni ekipi človek |
+| Paketni turnir (sealed) | 1 ali soba do 8 | — | 0 / 100 / 300 / 600 ✦ po zmagah |
+| Paketki, album, tržnica, menjava | — | — | prodaja kart na tržnici |
+
+**Iskre ✦: viri** — začetek 300, dnevna nagrada 50, trening, dvoboji, kampanja, turnir, prodaja na tržnici.
+**Ponori** — paketki (100), vstopnina turnirja (300), trgovec v kampanji, nakup na tržnici in provizija 5 %, kozmetika za iskre
+(700–1200). Iskre se ne menjajo s kovanci v nobeno smer.
+
+**Verjetnosti paketka** (enake za oba kompleta, varovalka za vsak komplet posebej): 7 navadnih; reža »redka ali boljša« 75 / 20 / 5 %;
+zlata reža 50 / 32 / 18 % (redka / super / ultra); najkasneje vsak 10. paketek ima ultro; ultimativna ≈ 1 na 40, duh ≈ 1 na 300 paketkov.
 
 ## Pravila Arkane
 
@@ -214,8 +233,8 @@ vpliva, odločilna je raven bota, zato ima Mojster brez pogleda na odgovor in ne
 
 ### Gospodarstvo s kampanjo (`node tests/arkana-econ-sim.js`)
 
-Enkratne nagrade kampanje: ~1540 ✦ + 18 paketkov + 700 ◇ (≈ 33 paketkov). Igralec, ki dnevno odigra ~0,8 novega
-vozlišča in 5 ponovitev, odpre ~2,5 paketka na dan in zbere album v ~38 dneh (brez kampanje 64). Cilji: 20–45 paketkov,
+Enkratne nagrade kampanje (6 pokrajin): ~1850 ✦ + 22 paketkov + 700 ◇ (≈ 40 paketkov). Igralec, ki dnevno odigra ~0,8 novega
+vozlišča in 5 ponovitev, odpre ~2,4 paketka na dan in zbere album 1. kompleta v ~40 dneh (brez kampanje 71). Cilji: 20–45 paketkov,
 album 30–85 dni, 1–2,6 paketka na dan.
 
 ## Dvoboj online (prompt 75)
@@ -299,6 +318,55 @@ Skupine po 8 igralcev, 120 dni: kupijo manjkajočo karto, če je cena pod njihov
 vrednosti prahu. Ritem paketkov ostane (≈ 102 % brez tržnice), 100 % albuma prej (dan ≈ 48 namesto 60), provizija odtoči
 ≈ 0,3 % dohodka isker — tržnica ne zlomi ritma paketkov.
 
+## Dvoboj 2 proti 2 (prompt 77)
+
+»🤝 Dvoboj s prijatelji« → »👥 Soba 2 proti 2«. Motor je isti (`RULES_2V2`: `teams [0,1,0,1]`, skupna vitalnost 6000, 4 sedeži);
+dvoboj 1 proti 1 se zaradi tega ni spremenil.
+
+- Vsak ima svojo roko, deck, Pozabo in polje; vitalnost je skupna. Vrstni red A1 → B1 → A2 → B2, v prvem krogu nihče ne napada.
+- Napadeš lahko polje kateregakoli nasprotnika; **Straža** varuje le svoje polje. Neposredni napad zahteva prazno polje izbranega nasprotnika.
+- Zanke in hitri uroki ščitijo tudi soigralca. Na dejanje se po vrsti odzivajo nasprotniki.
+- Predaja, prazen deck ali več kot 2 minuti odsotnosti enega člana je poraz ekipe.
+- Prazna mesta zapolnijo boti. Njihov deck in seme sta javna, poteze pa vpisuje prvi prisotni človek po sedežih, zato igra preživi odhod hosta.
+- Commit-reveal in preverjanje po koncu sta enaka kot v 1 proti 1, z zavezo vsakega sedeža. Strežnik (`arkana_lock_deck`, `arkana_match_end`) pozna
+  ekipo, zaklene sestavo in nagradi vsakega zmagovalca posebej. 2 proti 2 ne šteje za Elo.
+- Telefon: zavihki s tremi ostalimi igralci nad ploščo; namizje pokaže vsa štiri polja.
+
+## Uganka dneva (prompt 77)
+
+»Zmagaj v tej potezi«: vse karte so odkrite, nasprotnik se brani najbolje, kar zna. Ista uganka za vse (datum → `puzzle/puzzles.js`, 60 ugank od
+20. 12. 2026, nato od začetka), arhiv zadnjih 30 dni. Šteje prvi poskus: lestvica dneva po času, niz dni, dosežka »Ena poteza« in »Teden ugank«.
+Napredek je online (`game_saves`, slot `uganke`).
+
+`node tools/arkana-puzzles.mjs --check` preveri vse uganke (rešitev obstaja in je dolga vsaj 3 dejanja), `--more 60 --write` jih doda na konec.
+Uganke uporabljajo prave karte: po spremembi učinka ali vrednosti karte poženi `--check`.
+
+## 2. komplet »Mrak nad Barjem« (prompt 77)
+
+80 kart (46 bitij, 20 urokov, 14 zank; 40 navadnih, 20 redkih, 13 super, 7 ultra), novi rodovi **Mrčes**, **Coprnica** in **Rastje**.
+
+- **Zveza (rod)** — učinek deluje le, če imaš na polju še eno odkrito bitje tega rodu.
+- **Prebujenje** — enkrat, na začetku tvoje poteze, ko jo bitje prvič dočaka odkrito.
+- Novi prednastavljeni decki: Coprniški zbor in Živo Barje (začetni paket ostane pri šestih deckih 1. kompleta).
+- Kampanja: 6. pokrajina **Slivnica in jezero** (Ribič Drago, Polhar Jernej, Coprnica Neža, šefinja Strina Uršula, trgovec in skrinja), odklene se po zmagi nad
+  Morano. Osma karta kampanje je Coprniška jama. Dosežek »finale« še vedno šteje prvih pet pokrajin.
+- Težavnost 6. pokrajine (Mojster, 36 dvobojev na par; predloge / dober deck): Drago 19 / 42 %, Jernej 33 / 53 %, Neža 58 / 78 %, Uršula 19 / 50 %.
+
+### Kako dodati nov komplet
+
+1. `cards/set3.js` po vzoru `set2.js` (gradniki: `engine/effects.md`), vključi ga v `cards/index.js`. Nova mehanika gre v `engine/vocab.js`,
+   `game.js` in `describe.js` (besedilo kart nastane samo), bot jo dobi prek ocene stanja.
+2. `cards/packs.js`: vnos v `PACKS` in `SET_CARDS`; ime kompleta v albumu in ovitek v `ui/packs.js`.
+3. Risbe: posebna telesa v `art/`, opisi za slike v `art/prompts*.js`.
+4. `node tools/arkana-sql.mjs --write` in `node tools/arkana-golden.mjs`, nato migracija bloka podatkov na Supabase.
+5. `node tests/arkana-sim.js --n 200`, `node tests/arkana-econ-sim.js`, `node tools/arkana-puzzles.mjs --check` in testi.
+
+## Kozmetika (prompt 77)
+
+Trgovina huba → »Igre« → Arkana: hrbtišče, podloga in ovitek (po 4). Cene v kovancih 🪙 80–700, trije predmeti samo za iskre (Mavrični ovitek 700,
+Blodne luči 900, Vrh Slivnice 1200 ✦), trije z dosežkom. Vidijo jih tudi nasprotniki in soigralci. Za iskre plača strežnik
+(`buy_item`, `currency = 'iskre'`, vpis v `arkana_ledger`); predmeti za iskre niso nikoli v dnevni ponudbi, offline se jih ne da kupiti.
+
 ## Ilustracije kot slike
 
 Karta lahko namesto proceduralnega SVG-ja pokaže sliko (npr. iz slikovnega modela). Slika je čez SVG v `.ak-art`
@@ -321,8 +389,8 @@ Potek je skupen vsem igram (`CLAUDE.md` → »Grafika z AI«, orodje `tools/art.
 
 ```
 engine/   rng.js (mulberry32), vocab.js (besednjak + validator), game.js (motor), describe.js (besedilo kart), effects.md
-cards/    set1.js (90 kart, set »zora«), kampanja.js (7 ekskluzivnih kart), index.js
-decks/    presets.js (6 deckov po 30 kart)
+cards/    set1.js (90 kart, set »zora«), set2.js (80 kart, set »mrak«), kampanja.js (8 ekskluzivnih kart), index.js
+decks/    presets.js (8 deckov po 30 kart)
 bot/      bot.js (Vajenec, Vešč, Mojster + osebnosti kampanje)
 campaign/ data.js (pokrajine, nasprotniki, dialogi, nagrade), logic.js (odklepanje, zvezdice, decki, config za SQL)
 art/      art.js (proceduralne SVG ilustracije), prompts.js (prompti za slikovni model), img/ (slike kart + index.js),
@@ -334,6 +402,7 @@ ui/       card.js (okvir, hrbet, redkosti/različice), board.js (dvoboj), deckbu
 engine/hidden.js   skrita informacija, commit-reveal, preverjanje dvoboja
 online/   duel-client.js (sinhronizacija tekme prek stanja sobe)
 sealed/   logic.js (bazen, pari, lestvica, nagrade)
+puzzle/   logic.js (izbira dneva, reševalnik, niz, zapis), puzzles.js (ustvarjeno: 60 ugank)
 market/   logic.js (MARKET: provizija, meje cen, roki; ponudba, decki, cene, filtri, pošta)
 cloud.js  napredek online, koda decka · collection.js (stanje zbirke) · sound.js (Kenney + WebAudio) · sounds/ (OGG)
 game.js   meni, trening, kampanja, rezultati, decki, statistika, pravila, zbirka, tržnica

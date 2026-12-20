@@ -35,6 +35,24 @@ function identityParam() {
   return v && /^[a-z0-9]{1,8}$/i.test(v) ? v : null;
 }
 
+/* Dosežki gredo v bazo eden za drugim; vzporedni zapisi v isti profil se lahko zaklenejo (»deadlock detected«).
+   Zavrnjena transakcija je razveljavljena v celoti in unlock je idempotenten, zato je ponovitev varna. */
+let unlockQ = Promise.resolve();
+function queueUnlock(fn) {
+  const run = async () => {
+    for (let k = 0; ; k++) {
+      try { return await fn(); }
+      catch (e) {
+        if (k >= 3 || !(e.code === '40P01' || /deadlock/i.test(e.message || ''))) throw e;
+        await new Promise(r => setTimeout(r, 150 * (k + 1) + Math.random() * 150));
+      }
+    }
+  };
+  const p = unlockQ.then(run);
+  unlockQ = p.catch(() => {});
+  return p;
+}
+
 export const hub = {
   /** @type {string|null} id trenutne igre (iz games.json) */
   gameId: null,
@@ -236,7 +254,7 @@ export const hub = {
     icon = d?.icon || icon || '🏆';
     if (!hub.profile) return false;
     try {
-      const fresh = await hub.backend.unlock({ game, key, title, icon });
+      const fresh = await queueUnlock(() => hub.backend.unlock({ game, key, title, icon }));
       if (fresh) {
         ui.toast(`Dosežek odklenjen: ${title} · +${E.COINS.ACHIEVEMENT} 🪙`, { icon, duration: 3500, href: hub.link('profile.html#dosezki') });
         await hub.refreshProfile();
@@ -806,16 +824,17 @@ export const hub = {
 
   /**
    * Katalog s stanjem za trenutnega igralca.
-   * chips: žetoni kazina ali null (offline, brez profila ali brez strežnika).
-   * @returns {Promise<{items:Object[], offer:string[], coins:number, chips:number|null, equipped:Object, owned:Set<string>, state:Object}>}
+   * chips: žetoni kazina, iskre: iskre Arkane — ali null (offline, brez profila ali brez strežnika).
+   * @returns {Promise<{items:Object[], offer:string[], coins:number, chips:number|null, iskre:number|null, equipped:Object, owned:Set<string>, state:Object}>}
    *   items[i]: predmet + { owned, locked, reason, priceToday, offer, equipped, free }
    */
   async getShop() {
     const offer = K.dailyOffer(U.dailySeed());
-    const [inv, st, kz] = hub.profile
+    const [inv, st, kz, iskre] = hub.profile
       ? await Promise.all([hub.backend.getInventory(), hub.backend.unlockState(),
-        hub.offline ? null : hub.kazinoState().catch(e => { console.warn('kazino_state:', e.message); return null; })])
-      : [[], { level: 1, achievements: [], streak: 0 }, null];
+        hub.offline ? null : hub.kazinoState().catch(e => { console.warn('kazino_state:', e.message); return null; }),
+        hub.backend.arkanaIskre().catch(e => { console.warn('arkana iskre:', e.message); return null; })])
+      : [[], { level: 1, achievements: [], streak: 0 }, null, null];
     const owned = new Set(inv.map(i => i.item_id));
     const eq = hub.profile?.equipped || {};
     const items = [...K.CATALOG, ...K.GAME_ITEMS].filter(i => i.active !== false).map(it => {
@@ -826,13 +845,13 @@ export const hub = {
         offer: offer.includes(it.id), priceToday: K.priceToday(it, offer), equipped: K.isEquipped(eq, it),
       };
     });
-    return { items, offer, coins: hub.coins, chips: kz ? kz.chips : null, refill: kz?.refill || 0, equipped: eq, owned, state: st };
+    return { items, offer, coins: hub.coins, chips: kz ? kz.chips : null, iskre, refill: kz?.refill || 0, equipped: eq, owned, state: st };
   },
 
   /**
    * Kupi predmet (ali odkleni, če je brezplačen s pogojem).
-   * Predmeti za žetone (currency 'chips') vrnejo { chips, price, item, currency } in kovancev ne spremenijo.
-   * @throws err.code 'not_enough_coins' | 'not_enough_chips' | 'online_only' | 'locked' | 'owned' | 'unavailable'
+   * Predmeti za žetone (currency 'chips') oz. iskre ('iskre') vrnejo { chips|iskre, price, item, currency } in kovancev ne spremenijo.
+   * @throws err.code 'not_enough_coins' | 'not_enough_chips' | 'not_enough_iskre' | 'online_only' | 'locked' | 'owned' | 'unavailable'
    */
   async buy(itemId) {
     await hub._needProfile();

@@ -8,7 +8,7 @@
 import { ALL_CARDS, CARD } from '../cards/index.js';
 import { artSymbol } from '../art/art.js';
 import { ART_IMAGES } from '../art/img/index.js';
-import { describe, typeLine, KW, RARITY_NAME } from '../engine/describe.js';
+import { describe, typeLine, KW, RARITY_NAME, mechOf } from '../engine/describe.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -94,8 +94,28 @@ export function cardHTML(card, o = {}) {
   </div>`;
 }
 
-/** Hrbtna stran: lunin krog z vozlom (lasten motiv). */
+/** Hrbtišča iz trgovine (value.key predmeta slota 'back'): barve in motiv v krogu 100 × 140. */
+const BACKS = {
+  jezero: { a: '#2b8fa6', b: '#071f2c', line: '#9fe8f5', ink: '#e6fbff', art: c => [52, 64, 76, 88].map((y, i) => `<path d="M${26 + i * 2} ${y}q6-6 12 0t12 0t12 0t${12 - i * 2} 0" fill="none" stroke="${i % 2 ? c.ink : c.line}" stroke-width="2.4" stroke-linecap="round"/>`).join('') + '<circle cx="50" cy="38" r="5" fill="#ffe9a8"/>' },
+  lipa: { a: '#4c9a48', b: '#0d2716', line: '#ffd36b', ink: '#f3ffe0', art: () => '<path d="M50 44c16 0 24 12 20 26c-3 10-12 18-20 26c-8-8-17-16-20-26c-4-14 4-26 20-26z" fill="#a8e07a" stroke="#ffd36b" stroke-width="1.6"/><path d="M50 46v58M50 62l12-8M50 62l-12-8M50 76l13-8M50 76l-13-8" fill="none" stroke="#2c6a2a" stroke-width="1.8" stroke-linecap="round"/>' },
+  lucke: { a: '#1b5a4c', b: '#050f14', line: '#7dffc0', ink: '#d8ffe9', art: () => '<g class="ak-bk-glow"><circle cx="50" cy="72" r="20" fill="#7dffc0" opacity=".22"/><path d="M50 46c4 12 14 16 14 28a14 14 0 0 1-28 0c0-12 10-16 14-28z" fill="#b6ffcf"/><circle cx="45" cy="74" r="1.8" fill="#07161a"/><circle cx="55" cy="74" r="1.8" fill="#07161a"/></g><circle cx="26" cy="108" r="3" fill="#b6ffcf" opacity=".8"/><circle cx="74" cy="30" r="2.4" fill="#b6ffcf" opacity=".8"/><path d="M14 116q9-5 18 0t18 0t18 0t18 0" fill="none" stroke="#7dffc0" stroke-width="1.6" opacity=".6"/>' },
+  mojster: { a: '#7a1a44', b: '#1a0612', line: '#ffd36b', ink: '#ffe9a8', art: () => `<path d="M50 44l7 18h19l-15 12l6 19l-17-11l-17 11l6-19l-15-12h19z" fill="#ffd36b" stroke="#fff1b0" stroke-width="1"/><circle cx="50" cy="71" r="7" fill="#7a1a44"/><path d="M50 66a5 5 0 1 0 4 8a4 4 0 0 1-4-8z" fill="#fff1b0"/>` },
+};
+
+/** Hrbtna stran: lunin krog z vozlom (lasten motiv); o.back = ključ hrbtišča iz trgovine. */
 export function backHTML(o = {}) {
+  const c = BACKS[o.back];
+  if (c) {
+    return `<div class="ak-card ak-card--${o.size || 'm'} ak-back ${o.cls || ''}"${o.uid ? ` data-uid="${o.uid}"` : ''}>
+    <div class="ak-frame"><svg viewBox="0 0 100 140" class="ak-backart" aria-hidden="true">
+      <defs><radialGradient id="akbk-${o.back}" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="${c.a}"/><stop offset="1" stop-color="${c.b}"/></radialGradient></defs>
+      <rect width="100" height="140" rx="6" fill="url(#akbk-${o.back})"/>
+      <rect x="5" y="5" width="90" height="130" rx="4" fill="none" stroke="${c.line}" stroke-width="1.4" opacity=".75"/>
+      <circle cx="50" cy="70" r="33" fill="none" stroke="${c.ink}" stroke-width="1.6" opacity=".8"/>
+      ${c.art(c)}
+      ${[[14, 16], [86, 16], [14, 124], [86, 124]].map(([x, y]) => `<path d="M${x} ${y - 5}l5 5l-5 5l-5-5z" fill="${c.line}" opacity=".85"/>`).join('')}
+    </svg></div></div>`;
+  }
   return `<div class="ak-card ak-card--${o.size || 'm'} ak-back ${o.cls || ''}"${o.uid ? ` data-uid="${o.uid}"` : ''}>
     <div class="ak-frame"><svg viewBox="0 0 100 140" class="ak-backart" aria-hidden="true">
       <defs><radialGradient id="akbk" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#5a3fa0"/><stop offset="1" stop-color="#1a1030"/></radialGradient></defs>
@@ -111,7 +131,7 @@ export function backHTML(o = {}) {
 
 /** Razlaga ključnih besed (za pregled karte). */
 export function keywordHelp(card) {
-  return (card.keywords || []).map(k => KW[k]).filter(Boolean);
+  return [...(card.keywords || []).map(k => KW[k]).filter(Boolean), ...mechOf(card)];
 }
 
 export { CARD, esc };

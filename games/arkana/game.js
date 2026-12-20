@@ -9,7 +9,7 @@ import { hub, ui } from '../../shared/hub.js';
 import * as S from '../../shared/storage.js';
 import { gameAch } from '../../shared/achievements.js';
 import { ALL_CARDS, CARD } from './cards/index.js';
-import { PRESETS, presetById } from './decks/presets.js';
+import { PRESETS, STARTER_PRESETS, presetById } from './decks/presets.js';
 import { checkDeck, applyAction, createGame } from './engine/game.js';
 import { LEVELS } from './bot/bot.js';
 import { cardHTML, ensureSprite, esc, elIcon, textOf } from './ui/card.js';
@@ -20,7 +20,7 @@ import { openDeckbuilder, deckWarnings } from './ui/deckbuilder.js';
 import { tutorialState, tutorialSteps, tutorialBot } from './ui/tutorial.js';
 import { keys, startCloud, MAX_DECKS, STAT_KEYS, encodeDeck } from './cloud.js';
 import * as SND from './sound.js';
-import { col, applyState, loadCollection, owned, progress, errText } from './collection.js';
+import { col, applyState, loadCollection, owned, progress, unopenedAll, errText } from './collection.js';
 import { shopScreen } from './ui/packs.js';
 import { albumScreen } from './ui/album.js';
 import { tiltHTML, tiltAll } from './ui/tilt.js';
@@ -29,6 +29,7 @@ import { NODE, NODES, REGIONS, isDuel } from './campaign/data.js';
 import * as CL from './campaign/logic.js';
 import { initOnline, duelHome, joinRoom as joinOnline } from './ui/online.js';
 import { initSealed, sealedSolo, sealedRoom } from './ui/sealed.js';
+import { initPuzzle, puzzleHome, puzzleBadge } from './ui/puzzle.js';
 import { marketScreen, checkMail, unreadCount } from './ui/market.js';
 import { camp, loadCampaign, applyCamp, campaignScreen, campResultHTML, campErr, portraitHTML, sayBubble, LEVEL_NAME as CAMP_LEVEL } from './ui/campaign.js';
 
@@ -112,11 +113,12 @@ function menu() {
     ${saved ? `<div class="ak-prompt"><p>Imaš nedokončan dvoboj (poteza ${saved.turn || 1}, ${saved.camp && NODE[saved.camp] ? 'kampanja: ' + esc(NODE[saved.camp].name) : esc(LEVEL_NAME[saved.level] || '')}).</p><button class="mg-btn mg-btn--green mg-btn--small" data-go="resume">▶ Nadaljuj</button><button class="mg-btn mg-btn--danger mg-btn--small" data-go="drop">Predaj</button></div>` : ''}
     <div class="mg-grid">
       <button class="mg-btn mg-btn--pink mg-btn--big" data-go="train">⚔ Trening<small>Dvoboj proti botu</small></button>
+      <button class="mg-btn mg-btn--green mg-btn--big" data-go="puzzle">🧩 Uganka dneva<small>${puzzleBadge()}</small></button>
       <button class="mg-btn mg-btn--cyan mg-btn--big" data-go="decks">🃏 Decki<small>Peskovnik in predloge</small></button>
       <button class="mg-btn mg-btn--green mg-btn--big" data-go="rules">📜 Pravila<small>${S.load(K().tut, false) ? 'Vodič ✓ · seznam kart' : 'Interaktivni vodič'}</small></button>
       <button class="mg-btn mg-btn--big" data-go="stats">📊 Statistika<small>${st.duels} dvobojev · ${st.wins} zmag</small></button>
-      <button class="mg-btn mg-btn--primary mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="packs">🎴 Paketki<small>${col.online ? (col.st.packs?.zora ? `${col.st.packs.zora} neodprtih` : `${col.st.iskre | 0} ✦`) : 'Zbirka deluje samo s povezavo'}</small></button>
-      <button class="mg-btn mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="album">📖 Album<small>${col.online ? `${progress().all[0]}/${progress().all[1]} kart` : 'Zbirka deluje samo s povezavo'}</small></button>
+      <button class="mg-btn mg-btn--primary mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="packs">🎴 Paketki<small>${col.online ? (unopenedAll() ? `neodprti: ${unopenedAll()}` : `${col.st.iskre | 0} ✦`) : 'Zbirka deluje samo s povezavo'}</small></button>
+      <button class="mg-btn mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="album">📖 Album<small>${col.online ? `${progress('zora').all[0] + progress('mrak').all[0]}/${progress('zora').all[1] + progress('mrak').all[1]} kart` : 'Zbirka deluje samo s povezavo'}</small></button>
       <button class="mg-btn mg-btn--cyan mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="camp">🗺 Kampanja<small>${col.online ? (camp.loaded ? `★ ${CL.totalStars(camp.progress)}/${REGIONS.reduce((a, R) => a + CL.regionMaxStars(R.id), 0)} · Dežela arkan` : 'Dežela arkan') : 'Kampanja deluje samo s povezavo'}</small></button>
       <button class="mg-btn mg-btn--pink mg-btn--big" data-go="online">🤝 Dvoboj s prijatelji<small>${st.online ? `${st.online} dvobojev · ${st.onlineW} zmag` : col.online ? 'Soba s kodo · paketni turnir' : 'Soba s kodo (več zavihkov)'}</small></button>
       <button class="mg-btn mg-btn--primary mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="market">🏪 Tržnica${mailN ? ` <span class="ak-mbadge">${mailN}</span>` : ''}<small>${col.online ? (mailN ? `${mailN} ${mailN === 1 ? 'novo' : mailN === 2 ? 'novi' : mailN < 5 ? 'nove' : 'novih'} v Pošti` : 'Menjava in prodaja kart') : 'Deluje samo s povezavo'}</small></button>
@@ -130,6 +132,7 @@ function menu() {
     const go = b.dataset.go;
     if (go === 'train') trainSetup();
     if (go === 'decks') decksScreen();
+    if (go === 'puzzle') puzzleHome();
     if (go === 'rules') rulesScreen();
     if (go === 'stats') statsScreen();
     if (go === 'resume') resumeDuel();
@@ -178,7 +181,7 @@ function trainSetup() {
   let opp = set.opp, level = set.level, first = set.first;
   const render = () => {
     const opts = deckOptions();
-    const pickDeck = (sel, attr, withRandom) => `<div class="ak-pick">${withRandom ? `<button data-${attr}="random" aria-pressed="${sel === 'random'}"><b>🎲 Naključen</b><small>Bot izbere enega od šestih deckov.</small></button>` : ''}${(withRandom ? PRESETS.map(p => deckByKey('p:' + p.id)) : opts).map(d => {
+    const pickDeck = (sel, attr, withRandom) => `<div class="ak-pick">${withRandom ? `<button data-${attr}="random" aria-pressed="${sel === 'random'}"><b>🎲 Naključen</b><small>Bot izbere enega od osmih deckov.</small></button>` : ''}${(withRandom ? PRESETS.map(p => deckByKey('p:' + p.id)) : opts).map(d => {
       const p = d.preset && presetById(d.preset);
       return `<button data-${attr}="${d.key}" aria-pressed="${sel === d.key}"><b>${d.icon} ${esc(d.name)}</b><small>${p ? esc(p.desc) : esc(deckLabel(d))}</small></button>`;
     }).join('')}</div>`;
@@ -220,7 +223,7 @@ function duelPlayers(cfg) {
   const A = deckByKey(cfg.mine), B = deckByKey(cfg.opp);
   if (!A || !B) return null;
   const me = hub.profile || { nickname: 'Ti' };
-  const me0 = { deck: A.cards, name: me.nickname || 'Ti', who: ui.who(me, 'sm', { link: false }) };
+  const me0 = { deck: A.cards, name: me.nickname || 'Ti', who: ui.who(me, 'sm', { link: false }), eq: me.equipped };
   if (B.node) return [me0, { deck: B.cards, name: B.node.name, who: `${portraitHTML(B.node, 'is-xs')}<b>${esc(B.node.name)}</b>`, bot: B.node.level, botOpts: CL.botOpts(B.node) }];
   const botName = `${BOT_NAMES[B.preset] || 'Bot'} · ${LEVEL_NAME[cfg.level]}`;
   return [
@@ -308,7 +311,7 @@ async function recordResult(r) {
     const w = S.load(K().wins, {}) || {};
     w[r.preset] = (w[r.preset] | 0) + 1;
     S.save(K().wins, w);
-    if (PRESETS.every(p => w[p.id] > 0)) unlock('vsi-decki');
+    if (STARTER_PRESETS.every(p => w[p.id] > 0)) unlock('vsi-decki');
   }
   try {
     await hub.reportGame({ won: r.won, players: 1, score: r.won ? 1 : 0 });
@@ -452,7 +455,8 @@ function campAch(node) {
   if (CL.won(P, 'kras-sef')) unlock('poglavje-3');
   if (CL.won(P, 'triglav-sef')) unlock('poglavje-4');
   if (CL.won(P, 'morin-sef')) unlock('poglavje-5');
-  if (NODES.filter(n => n.kind === 'duel').every(n => CL.won(P, n.id))) unlock('finale');
+  if (CL.won(P, 'slivnica-sef')) unlock('poglavje-6');
+  if (NODES.filter(n => n.kind === 'duel' && n.region !== 'slivnica').every(n => CL.won(P, n.id))) unlock('finale');
   if (CL.totalStars(P) >= REGIONS.reduce((a, R) => a + CL.regionMaxStars(R.id), 0)) unlock('vse-zvezdice');
 }
 function campResults(cfg, res, { info, stars, granted, err }) {
@@ -638,7 +642,7 @@ function startTutorial() {
   };
   view = new DuelView(root, {
     ui, seed: 'arkana-vodic', mode: 'tutorial', tutorial, fast: false,
-    players: [{ deck: [], name: me.nickname || 'Ti', who: ui.who(me, 'sm', { link: false }) }, { deck: [], name: 'Pohorski škrat', who: '<span style="font-size:20px">⛏️</span><b>Pohorski škrat · Vajenec</b>', bot: 'vajenec' }],
+    players: [{ deck: [], name: me.nickname || 'Ti', who: ui.who(me, 'sm', { link: false }), eq: me.equipped }, { deck: [], name: 'Pohorski škrat', who: '<span style="font-size:20px">⛏️</span><b>Pohorski škrat · Vajenec</b>', bot: 'vajenec' }],
     onQuit: () => rulesScreen(),
     onEnd: res => setTimeout(async () => { await ui.modal({ title: res.won ? 'Zmaga!' : 'Konec', html: `<p>${res.won ? 'Vodič si končal z zmago.' : 'Dvoboj v vodiču je končan.'} Pravi dvoboji te čakajo v Treningu.</p>` }); menu(); }, 900),
   }).start();
@@ -660,6 +664,8 @@ function checkAlbumAch() {
   const [have, all] = progress().all;
   if (have * 2 >= all) unlock('album-50');
   if (have >= all) unlock('album-100');
+  const [h2, a2] = progress('mrak').all;
+  if (h2 * 2 >= a2) unlock('album-barje');
 }
 async function afterDismantle(n) {
   headerIskre();
@@ -689,8 +695,8 @@ function marketView(tab) {
 async function starterPicker() {
   const pick = await ui.modal({
     title: 'Izberi začetni deck', wide: true,
-    html: `<p>Zbirka se začne tu. Izberi enega od šestih deckov — njegove karte postanejo tvoje, zraven dobiš še <b>3 neodprte paketke</b> in ${col.st.iskre | 0} ✦. Izbire ni mogoče spremeniti.</p>
-      <div class="ak-pick">${PRESETS.map(p => `<button data-pid="${p.id}"><b>${p.icon} ${esc(p.name)}</b><small>${esc(p.desc)} · ${Object.keys(STARTERS[p.id] || {}).length} različnih kart</small></button>`).join('')}</div>`,
+    html: `<p>Zbirka se začne tu. Izberi enega od šestih začetnih deckov — njegove karte postanejo tvoje, zraven dobiš še <b>3 neodprte paketke</b> in ${col.st.iskre | 0} ✦. Izbire ni mogoče spremeniti.</p>
+      <div class="ak-pick">${STARTER_PRESETS.map(p => `<button data-pid="${p.id}"><b>${p.icon} ${esc(p.name)}</b><small>${esc(p.desc)} · ${Object.keys(STARTERS[p.id] || {}).length} različnih kart</small></button>`).join('')}</div>`,
     actions: [{ label: 'Kasneje', value: null }],
     onOpen: (box, close) => box.addEventListener('click', e => { const b = e.target.closest('[data-pid]'); if (b) close(b.dataset.pid); }),
   });
@@ -725,6 +731,7 @@ const API = {
 };
 initOnline(API);
 initSealed(API);
+initPuzzle(API);
 
 /* ------------------------------------------------------------ zagon */
 await hub.init({ gameId: GAME });

@@ -20,12 +20,12 @@ update public.shop_items set active = false where kind <> 'game' and id not in (
 }
 
 export function gameItemsSql(items = GAME_ITEMS) {
-  const rows = items.map(i => `  (${q(i.id)}, 'game', ${q(i.rarity)}, ${i.price}, ${unl(i)}, ${i.active === false ? 'false' : 'true'}, ${q(i.game)}, ${q(i.slot)})`);
+  const rows = items.map(i => `  (${q(i.id)}, 'game', ${q(i.rarity)}, ${i.price}, ${unl(i)}, ${i.active === false ? 'false' : 'true'}, ${q(i.game)}, ${q(i.slot)}, ${q(currencyOf(i))})`);
   return `-- GAME_ITEMS:BEGIN (ustvari: node tools/shop-sql.mjs)
-insert into public.shop_items (id, kind, rarity, price, unlock, active, game, slot) values
+insert into public.shop_items (id, kind, rarity, price, unlock, active, game, slot, currency) values
 ${rows.join(',\n')}
 on conflict (id) do update set kind = excluded.kind, rarity = excluded.rarity, price = excluded.price,
-  unlock = excluded.unlock, active = excluded.active, game = excluded.game, slot = excluded.slot;
+  unlock = excluded.unlock, active = excluded.active, game = excluded.game, slot = excluded.slot, currency = excluded.currency;
 update public.shop_items set active = false where kind = 'game' and id not in (${items.map(i => q(i.id)).join(', ')});
 -- GAME_ITEMS:END`;
 }

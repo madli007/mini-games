@@ -17,6 +17,10 @@ import { arkanaKampanjaTests } from './arkana-kampanja.js';
 import { arkanaArtTests } from './arkana-art.js';
 import { arkanaDvobojTests } from './arkana-dvoboj.js';
 import { arkanaTrznicaTests } from './arkana-trznica.js';
+import { arkanaUgankaTests } from './arkana-uganka.js';
+import { arkana2v2Tests } from './arkana-2v2.js';
+import { arkanaSet2Tests } from './arkana-set2.js';
+import { arkanaKozmetikaTests } from './arkana-kozmetika.js';
 import { artToolsTests } from './art-tools.js';
 import * as K from '../shared/cosmetics.js';
 import * as SIM from './economy-sim.js';
@@ -1716,6 +1720,10 @@ arkanaKampanjaTests(test, { eq, ok });
 arkanaArtTests(test, { eq, ok });
 arkanaDvobojTests(test, { eq, ok });
 arkanaTrznicaTests(test, { eq, ok });
+arkanaUgankaTests(test, { eq, ok });
+arkana2v2Tests(test, { eq, ok });
+arkanaSet2Tests(test, { eq, ok });
+arkanaKozmetikaTests(test, { eq, ok });
 artToolsTests(test, { eq, ok });
 
 /**

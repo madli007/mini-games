@@ -4,12 +4,14 @@
            napredek  arkana:stats:<uid>   (statistika treninga, števci)
                      arkana:wins:<uid>    (zmage po prednastavljenih deckih)
                      arkana:tut:<uid>     (opravljen vodič)
+           uganke    arkana:uganke:<uid>  (uganka dneva: prvi poskusi zadnjih 60 dni, najdaljši niz)
    Lokalno ostanejo le nastavitve (zvok, hitrost) in tekoči dvoboj.
    Čiste funkcije (brez DOM): testi v tests/arkana.js.
    ===================================================================== */
 import { merge as M, cloudSync } from '../../shared/progress.js';
 import { CARD } from './cards/index.js';
 import { PRESETS } from './decks/presets.js';
+import { checkPuzzleSave, mergePuzzleSave } from './puzzle/logic.js';
 
 export const MAX_DECKS = 20;
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -20,6 +22,7 @@ export const keys = {
   stats: u => `arkana:stats:${u}`,
   wins: u => `arkana:wins:${u}`,
   tut: u => `arkana:tut:${u}`,
+  puzzle: u => `arkana:uganke:${u}`,
   duel: u => `arkana:duel:${u}`,
   last: u => `arkana:last:${u}`,
 };
@@ -74,6 +77,7 @@ export const SLOTS = {
       { name: 'tut', key: keys.tut, check: v => (v === true ? true : undefined), merge: M.or },
     ],
   },
+  uganke: { rules: [{ name: 'uganke', key: keys.puzzle, check: checkPuzzleSave, merge: mergePuzzleSave }] },
 };
 
 /** Vklopi sinhronizacijo (po hub.init). Razreši se, ko je prvi prenos končan (≤ ~4 s). */

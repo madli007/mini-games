@@ -16,7 +16,6 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 
 | Igra | Napredek | Prompt | Kateri | Kaj | Velikost |
 |---|---|---|---|---|---|
-| Arkana | ✅✅✅✅✅⬜ 5/6 | [77-arkana-2v2-komplet](77-arkana-2v2-komplet.md) | **zadnji** (6/6) | 2v2, uganka dneva, 2. komplet, kozmetika | veliko |
 | Smučarski skoki | ✅✅✅✅⬜ 4/5 | [31-skoki-fizika-odriv](31-skoki-fizika-odriv.md) | **zadnji** preostali (dodatek) | uglaševanje odriva in leta (DSJ), odriv kadarkoli | srednje |
 | Pinball | ✅✅✅⬜ 3/4 | [25-pinball-vec-igralcev](25-pinball-vec-igralcev.md) | **zadnji** (4/4) | več igralcev, obe mizi | veliko |
 | Gneča | ✅⬜ 1/2 | [44-gneca-dvoboj](44-gneca-dvoboj.md) | **zadnji** (2/2) | dvoboj 1v1 online (lockstep), 2v2, sklopa Tovarna in Zima, predmeti v trgovini | veliko |
@@ -129,7 +128,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 74 | [arkana-kampanja](74-arkana-kampanja.md) | Arkana: kampanja — zemljevid 5 pokrajin, ~25 nasprotnikov z osebnostjo in dialogi, šefi s pravili pokrajine in ekskluzivnimi kartami, zvezdice, nagrade na strežniku | 3/6 | ✅ | `9fa864b` | 73 ✅ |
 | 75 | [arkana-dvoboj](75-arkana-dvoboj.md) | Arkana: dvoboj 1v1 online (commit-reveal, zaklep decka na strežniku, najboljši iz 3, emote), paketni turnir sealed (solo in soba do 8) | 4/6 | ✅ | `a5dac1f` | 73 ✅ |
 | 76 | [arkana-trznica](76-arkana-trznica.md) | Arkana: menjava med igralci (zaklep, protiponudba) in tržnica (provizija 5 %, meje cen, povprečje 7 dni, graf cen, pošta) | 5/6 | ✅ | `4d5d6f0` | 73 ✅ |
-| 77 | [arkana-2v2-komplet](77-arkana-2v2-komplet.md) | Arkana: 2v2 ekipno, uganka dneva (generator + reševalnik), 2. komplet z novima mehanikama, kozmetika (hrbet, podloga, ovitek) v trgovini huba tudi za iskre | 6/6 | ⬜ | | 75 ✅ (74 ✅, 76 ✅) |
+| 77 | [arkana-2v2-komplet](77-arkana-2v2-komplet.md) | Arkana: 2v2 ekipno, uganka dneva (generator + reševalnik), 2. komplet z novima mehanikama, kozmetika (hrbet, podloga, ovitek) v trgovini huba tudi za iskre | 6/6 | ✅ | `HASH77` | 75 ✅ (74 ✅, 76 ✅) |
 | 78 | [profil-dosezki](78-profil-dosezki.md) | Hub: pregledni dashboard (igre v ospredju, koda sobe v glavi), javni profil `profile.html` (vizitka, statistika, rekordi), katalog dosežkov `shared/achievements.js` (kategorije, zaklenjeni, skriti), `ui.who` povezuje na profil | — | ✅ | `e6e7b0b` | 02 ✅ |
 | 79 | [motorist-razcepi](79-motorist-razcepi.md) | Motorist: razcepi poti A/B/C (format `forks`, Builder, validator, bot z namigi po poti), nov sklop 6–8 prog, ponovni `--check` vseh prog na novi fiziki, table, primerjava poti, dosežki | 6 | ✅ | `1ac677d` | 55 ✅, popravek nagiba ✅ (`6c9ab80`) |
 | 80 | [minigolf-godot](80-minigolf-godot.md) | Minigolf 3D: prva igra v Godotu 4.8 — Godot projekt v `godot/minigolf3d/`, izvoz v `games/minigolf3d/engine/`, HTML ovojnica s hubom in most JS ↔ Godot, 9 lukenj (Kenney Minigolf Kit), fračo na dotik, dnevno igrišče, izmenično do 4, ghost, napredek online, testi brez okna, primerjava z JS | — | ✅ | `b384b0e` | 01 ✅ |

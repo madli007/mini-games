@@ -821,7 +821,7 @@ begin
     perform private.arkana_add(uid, 'iskre', isk, case when fst then 'campaign' when rep then 'campaign-replay' else 'campaign-star' end, p_node);
   end if;
   if pk > 0 then
-    insert into public.arkana_packs (user_id, set, source, qty) values (uid, 'zora', 'kampanja:' || p_node, pk)
+    insert into public.arkana_packs (user_id, set, source, qty) values (uid, coalesce(n #>> '{reward,set}', 'zora'), 'kampanja:' || p_node, pk)
     on conflict (user_id, set, source) do update set qty = public.arkana_packs.qty + excluded.qty;
   end if;
   for card in select jsonb_array_elements_text(cards) loop
@@ -858,7 +858,7 @@ begin
   if isk > 0 then perform private.arkana_add(uid, 'iskre', isk, 'chest', p_node); end if;
   if pr > 0 then perform private.arkana_add(uid, 'prah', pr, 'chest', p_node); end if;
   if pk > 0 then
-    insert into public.arkana_packs (user_id, set, source, qty) values (uid, 'zora', 'kampanja:' || p_node, pk)
+    insert into public.arkana_packs (user_id, set, source, qty) values (uid, coalesce(n #>> '{reward,set}', 'zora'), 'kampanja:' || p_node, pk)
     on conflict (user_id, set, source) do update set qty = public.arkana_packs.qty + excluded.qty;
   end if;
   return private.arkana_info(uid) || jsonb_build_object('granted', jsonb_build_object('iskre', isk, 'packs', pk, 'prah', pr),
@@ -958,6 +958,8 @@ create table if not exists public.arkana_match_decks (
   primary key (room_code, user_id)
 );
 create index if not exists arkana_match_decks_user on public.arkana_match_decks (user_id);
+-- 2v2 (prompt 77): ekipa 0/1, null = dvoboj 1 proti 1 (brez Elo za ekipne dvoboje)
+alter table public.arkana_match_decks add column if not exists team smallint check (team in (0, 1));
 
 create table if not exists public.arkana_duel_rewards (
   id          bigint generated always as identity primary key,
@@ -1057,9 +1059,11 @@ end $$;
 -- ---------------------------------------------------------------------
 --  RPC: arkana_lock_deck(soba, hash, deck, vrsta) — zaklep decka za tekmo v sobi
 --  napake: not_in_room · bad_kind · bad_deck · bad_size · unknown_card · too_many_copies · bad_hash · not_owned ·
---          not_preset · not_sealed · already_locked
+--          not_preset · not_sealed · already_locked · bad_team (2v2: ekipa 0/1, v ekipi sta največ dva)
 -- ---------------------------------------------------------------------
-create or replace function private.arkana_lock_deck(p_room text, p_deck_hash text, p_deck jsonb, p_kind text)
+drop function if exists public.arkana_lock_deck(text, text, jsonb, text);    -- prejšnji podpis brez ekipe
+drop function if exists private.arkana_lock_deck(text, text, jsonb, text);
+create or replace function private.arkana_lock_deck(p_room text, p_deck_hash text, p_deck jsonb, p_kind text, p_team int default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   uid   uuid := auth.uid();
@@ -1074,6 +1078,7 @@ begin
   if uid is null then raise exception 'not_authenticated'; end if;
   if not private.arkana_in_room(uid, p_room) then raise exception 'not_in_room'; end if;
   if p_kind is null or p_kind not in ('own', 'preset', 'mirror', 'sealed') then raise exception 'bad_kind'; end if;
+  if p_team is not null and (p_team not in (0, 1) or p_kind not in ('own', 'preset')) then raise exception 'bad_team'; end if;
   if p_kind = 'sealed' then e := private.arkana_deck_err(p_deck, 20, 40, 99);
   else e := private.arkana_deck_err(p_deck, 30, 40, 3); end if;
   if e is not null then raise exception '%', e; end if;
@@ -1088,7 +1093,7 @@ begin
     end loop;
   elsif p_kind in ('preset', 'mirror') then
     select exists (
-      select 1 from jsonb_each(private.arkana_cfg('starters')) s
+      select 1 from jsonb_each(coalesce(private.arkana_cfg('presets'), private.arkana_cfg('starters'))) s
        where (select string_agg(k.key || ':' || k.value, ',' order by k.key collate "C") from jsonb_each_text(s.value) k)
            = (select string_agg(y.id || ':' || y.n, ',' order by y.id collate "C") from (select x id, count(*) n from jsonb_array_elements_text(p_deck) x group by x) y)
     ) into ok;
@@ -1100,13 +1105,15 @@ begin
   select * into rm from public.rooms k where k.code = p_room;
   select * into ex from public.arkana_match_decks m where m.room_code = p_room and m.user_id = uid for update;
   if ex.user_id is not null and ex.ended_at is null and ex.created_at >= rm.created_at then
-    if ex.deck_hash = h and ex.kind = p_kind then return jsonb_build_object('locked', true, 'hash', h); end if;
+    if ex.deck_hash = h and ex.kind = p_kind and ex.team is not distinct from p_team then return jsonb_build_object('locked', true, 'hash', h); end if;
     raise exception 'already_locked';   -- med tekmo decka ni mogoče zamenjati
   end if;
-  insert into public.arkana_match_decks as m (room_code, user_id, kind, deck_hash, deck)
-  values (p_room, uid, p_kind, h, p_deck)
+  if p_team is not null and (select count(*) from public.arkana_match_decks m where m.room_code = p_room and m.user_id <> uid
+     and m.team = p_team and m.ended_at is null and m.created_at > now() - interval '6 hours') >= 2 then raise exception 'bad_team'; end if;
+  insert into public.arkana_match_decks as m (room_code, user_id, kind, deck_hash, deck, team)
+  values (p_room, uid, p_kind, h, p_deck, p_team)
   on conflict (room_code, user_id) do update
-    set kind = excluded.kind, deck_hash = excluded.deck_hash, deck = excluded.deck, result = null, ended_at = null,
+    set team = excluded.team, kind = excluded.kind, deck_hash = excluded.deck_hash, deck = excluded.deck, result = null, ended_at = null,
         rewarded = false, rated = false, created_at = now();
   return jsonb_build_object('locked', true, 'hash', h);
 end $$;
@@ -1138,8 +1145,8 @@ begin
   end if;
   select * into op from public.arkana_match_decks m where m.room_code = p_room and m.user_id <> uid and m.created_at > now() - interval '6 hours'
    order by m.created_at desc limit 1 for update;
-  -- Elo: oba sta poročala, izida se ujemata (zmaga + poraz), še ni ocenjeno
-  if op.user_id is not null and not me.rated and not op.rated and me.result in ('win', 'loss') and op.result in ('win', 'loss')
+  -- Elo (samo 1 proti 1): oba sta poročala, izida se ujemata (zmaga + poraz), še ni ocenjeno
+  if op.user_id is not null and me.team is null and op.team is null and not me.rated and not op.rated and me.result in ('win', 'loss') and op.result in ('win', 'loss')
      and me.result <> op.result then
     insert into public.arkana_ratings (user_id) values (op.user_id) on conflict (user_id) do nothing;
     select t.rating into ra from public.arkana_ratings t where t.user_id = uid for update;
@@ -1158,23 +1165,21 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
---  RPC: arkana_match_reveal(soba) — hash zaklenjenega decka nasprotnika (vedno), deck šele, ko sta oba končala ali po 3 urah
+--  RPC: arkana_match_reveal(soba) — hashi zaklenjenih deckov ostalih (vedno), deck šele, ko sta oba končala ali po 3 urah
 -- ---------------------------------------------------------------------
 create or replace function private.arkana_match_reveal(p_room text)
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare
   uid  uuid := auth.uid();
   me   public.arkana_match_decks;
-  op   public.arkana_match_decks;
 begin
   select * into me from public.arkana_match_decks m where m.room_code = p_room and m.user_id = uid;
   if me.user_id is null then raise exception 'no_match'; end if;
-  select * into op from public.arkana_match_decks m where m.room_code = p_room and m.user_id <> uid order by m.created_at desc limit 1;
-  if op.user_id is null then return jsonb_build_object('decks', '[]'::jsonb); end if;
   -- hash je javen že med tekmo (preverjanje razkritja); sam deck šele, ko sta oba končala ali po 3 urah
-  return jsonb_build_object('decks', jsonb_build_array(jsonb_build_object('user_id', op.user_id, 'kind', op.kind, 'hash', op.deck_hash,
+  return jsonb_build_object('decks', coalesce((select jsonb_agg(jsonb_build_object('user_id', op.user_id, 'kind', op.kind, 'hash', op.deck_hash, 'team', op.team,
     'deck', case when (me.ended_at is not null and op.ended_at is not null) or now() - op.created_at > interval '3 hours' then op.deck end,
-    'result', case when me.ended_at is not null then op.result end)));
+    'result', case when me.ended_at is not null then op.result end) order by op.created_at desc)
+    from public.arkana_match_decks op where op.room_code = p_room and op.user_id <> uid), '[]'::jsonb));
 end $$;
 
 -- Nagrada za zmago v dvoboju (kliče arkana_reward('duel', soba)). Na časten način in omejeno.
@@ -1195,9 +1200,13 @@ begin
   if me.result is distinct from 'win' then raise exception 'not_won'; end if;
   if me.rewarded then return jsonb_build_object('granted', 0, 'reason', 'already'); end if;
   if me.kind not in ('own', 'preset') then return jsonb_build_object('granted', 0, 'reason', 'no_reward'); end if;  -- zrcalni in sealed brez isker za dvoboj
-  -- nasprotnik: zaklenjen deck v isti sobi, iz iste tekme (zaklepa največ 6 ur narazen)
+  -- nasprotnik: zaklenjen deck v isti sobi, iz iste tekme (zaklepa največ 6 ur narazen); 2v2: človek iz druge ekipe,
+  -- najprej tisti, ki nagradi oporeka, nato tisti, proti kateremu je danes najmanj nagrad
   select * into op from public.arkana_match_decks m where m.room_code = p_room and m.user_id <> p_uid
-     and abs(extract(epoch from m.created_at - me.created_at)) < 21600 order by m.created_at desc limit 1;
+     and case when me.team is null then m.team is null else m.team = 1 - me.team end
+     and abs(extract(epoch from m.created_at - me.created_at)) < 21600
+   order by (m.result in ('win', 'invalid')) desc nulls last,
+            (select count(*) from public.arkana_duel_rewards r where r.user_id = p_uid and r.day = d and r.opp_id = m.user_id), m.created_at desc limit 1;
   if op.user_id is null then raise exception 'no_opponent'; end if;
   if op.result in ('win', 'invalid') then raise exception 'disputed'; end if;  -- oba trdita, da sta zmagala, ali nasprotnik tekmo zavrača
   update public.arkana_match_decks m set rewarded = true where m.room_code = p_room and m.user_id = p_uid;
@@ -1411,7 +1420,7 @@ revoke all on function private.arkana_sealed_roll() from public, anon, authentic
 revoke all on function private.arkana_sealed_info(uuid) from public, anon, authenticated;
 revoke all on function private.arkana_sealed_enter(uuid, text, text) from public, anon, authenticated;
 revoke all on function private.arkana_sealed_close(public.arkana_sealed) from public, anon, authenticated;
-revoke all on function private.arkana_lock_deck(text, text, jsonb, text) from public, anon;
+revoke all on function private.arkana_lock_deck(text, text, jsonb, text, int) from public, anon;
 revoke all on function private.arkana_match_end(text, text) from public, anon;
 revoke all on function private.arkana_match_reveal(text) from public, anon;
 revoke all on function private.arkana_sealed_state() from public, anon;
@@ -1420,7 +1429,7 @@ revoke all on function private.arkana_sealed_join(text, text) from public, anon;
 revoke all on function private.arkana_sealed_deck(bigint, jsonb) from public, anon;
 revoke all on function private.arkana_sealed_result(bigint, boolean) from public, anon;
 revoke all on function private.arkana_sealed_finish(bigint) from public, anon;
-grant execute on function private.arkana_lock_deck(text, text, jsonb, text) to authenticated;
+grant execute on function private.arkana_lock_deck(text, text, jsonb, text, int) to authenticated;
 grant execute on function private.arkana_match_end(text, text) to authenticated;
 grant execute on function private.arkana_match_reveal(text) to authenticated;
 grant execute on function private.arkana_sealed_state() to authenticated;
@@ -1430,8 +1439,8 @@ grant execute on function private.arkana_sealed_deck(bigint, jsonb) to authentic
 grant execute on function private.arkana_sealed_result(bigint, boolean) to authenticated;
 grant execute on function private.arkana_sealed_finish(bigint) to authenticated;
 
-create or replace function public.arkana_lock_deck(p_room text, p_deck_hash text, p_deck jsonb, p_kind text)
-returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_lock_deck(p_room, p_deck_hash, p_deck, p_kind); $$;
+create or replace function public.arkana_lock_deck(p_room text, p_deck_hash text, p_deck jsonb, p_kind text, p_team int default null)
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_lock_deck(p_room, p_deck_hash, p_deck, p_kind, p_team); $$;
 create or replace function public.arkana_match_end(p_room text, p_result text)
 returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_match_end(p_room, p_result); $$;
 create or replace function public.arkana_match_reveal(p_room text)
@@ -1448,7 +1457,7 @@ create or replace function public.arkana_sealed_result(p_id bigint, p_won boolea
 returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_sealed_result(p_id, p_won); $$;
 create or replace function public.arkana_sealed_finish(p_id bigint)
 returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_sealed_finish(p_id); $$;
-revoke all on function public.arkana_lock_deck(text, text, jsonb, text) from public, anon;
+revoke all on function public.arkana_lock_deck(text, text, jsonb, text, int) from public, anon;
 revoke all on function public.arkana_match_end(text, text) from public, anon;
 revoke all on function public.arkana_match_reveal(text) from public, anon;
 revoke all on function public.arkana_sealed_state() from public, anon;
@@ -1457,7 +1466,7 @@ revoke all on function public.arkana_sealed_join(text, text) from public, anon;
 revoke all on function public.arkana_sealed_deck(bigint, jsonb) from public, anon;
 revoke all on function public.arkana_sealed_result(bigint, boolean) from public, anon;
 revoke all on function public.arkana_sealed_finish(bigint) from public, anon;
-grant execute on function public.arkana_lock_deck(text, text, jsonb, text) to authenticated;
+grant execute on function public.arkana_lock_deck(text, text, jsonb, text, int) to authenticated;
 grant execute on function public.arkana_match_end(text, text) to authenticated;
 grant execute on function public.arkana_match_reveal(text) to authenticated;
 grant execute on function public.arkana_sealed_state() to authenticated;
@@ -2207,15 +2216,98 @@ insert into public.arkana_cards (id, set, num, rarity, data) values
   ('predjamski-grad', 'kampanja', 4, 'super', '{"name":"Predjamski grad","type":"urok","element":"Zrak","level":0}'::jsonb),
   ('zeleni-lovec', 'kampanja', 5, 'ultra', '{"name":"Zeleni lovec","type":"bitje","element":"Ogenj","level":6}'::jsonb),
   ('morana', 'kampanja', 6, 'ultra', '{"name":"Morana, gospa zime","type":"bitje","element":"Senca","level":8}'::jsonb),
-  ('ledeni-dih', 'kampanja', 7, 'super', '{"name":"Ledeni dih","type":"zanka","element":"Senca","level":0}'::jsonb)
+  ('ledeni-dih', 'kampanja', 7, 'super', '{"name":"Ledeni dih","type":"zanka","element":"Senca","level":0}'::jsonb),
+  ('coprniska-jama', 'kampanja', 8, 'super', '{"name":"Coprniška jama","type":"urok","element":"Senca","level":0}'::jsonb),
+  ('kresnicka', 'mrak', 1, 'navadna', '{"name":"Kresnička","type":"bitje","element":"Ogenj","level":1}'::jsonb),
+  ('skopnik', 'mrak', 2, 'navadna', '{"name":"Škopnik","type":"bitje","element":"Ogenj","level":2}'::jsonb),
+  ('oglar', 'mrak', 3, 'navadna', '{"name":"Oglar ob kopi","type":"bitje","element":"Ogenj","level":3}'::jsonb),
+  ('coprnica-z-metlo', 'mrak', 4, 'navadna', '{"name":"Coprnica z metlo","type":"bitje","element":"Ogenj","level":3}'::jsonb),
+  ('sotni-duh', 'mrak', 5, 'redka', '{"name":"Šotni duh","type":"bitje","element":"Ogenj","level":4}'::jsonb),
+  ('zmajcek-iz-sote', 'mrak', 6, 'super', '{"name":"Zmajček iz šote","type":"bitje","element":"Ogenj","level":5}'::jsonb),
+  ('ognjeni-mejas', 'mrak', 7, 'ultra', '{"name":"Ognjeni mejaš","type":"bitje","element":"Ogenj","level":7}'::jsonb),
+  ('mocvirska-sklednica', 'mrak', 8, 'navadna', '{"name":"Močvirska sklednica","type":"bitje","element":"Voda","level":1}'::jsonb),
+  ('zaba-regarica', 'mrak', 9, 'navadna', '{"name":"Žaba regarica","type":"bitje","element":"Voda","level":2}'::jsonb),
+  ('kacji-pastir', 'mrak', 10, 'navadna', '{"name":"Kačji pastir","type":"bitje","element":"Voda","level":2}'::jsonb),
+  ('mostiscar', 'mrak', 11, 'navadna', '{"name":"Mostiščar","type":"bitje","element":"Voda","level":3}'::jsonb),
+  ('cloveska-ribica', 'mrak', 12, 'redka', '{"name":"Človeška ribica","type":"bitje","element":"Voda","level":3}'::jsonb),
+  ('povodna-deklica', 'mrak', 13, 'navadna', '{"name":"Povodna deklica iz Iške","type":"bitje","element":"Voda","level":4}'::jsonb),
+  ('som-iz-ljubljanice', 'mrak', 14, 'super', '{"name":"Som iz Ljubljanice","type":"bitje","element":"Voda","level":5}'::jsonb),
+  ('gospodar-jezera', 'mrak', 15, 'ultra', '{"name":"Gospodar Cerkniškega jezera","type":"bitje","element":"Voda","level":7}'::jsonb),
+  ('sotni-mah', 'mrak', 16, 'navadna', '{"name":"Šotni mah","type":"bitje","element":"Zemlja","level":1}'::jsonb),
+  ('polh', 'mrak', 17, 'navadna', '{"name":"Polh zaspanec","type":"bitje","element":"Zemlja","level":1}'::jsonb),
+  ('rosika', 'mrak', 18, 'navadna', '{"name":"Rosika","type":"bitje","element":"Zemlja","level":2}'::jsonb),
+  ('malik', 'mrak', 19, 'redka', '{"name":"Škrat Malik","type":"bitje","element":"Zemlja","level":2}'::jsonb),
+  ('hrast-starosta', 'mrak', 20, 'navadna', '{"name":"Hrast starosta","type":"bitje","element":"Zemlja","level":4}'::jsonb),
+  ('lesnik', 'mrak', 21, 'navadna', '{"name":"Lesnik","type":"bitje","element":"Zemlja","level":4}'::jsonb),
+  ('jamski-medved', 'mrak', 22, 'super', '{"name":"Jamski medved","type":"bitje","element":"Zemlja","level":5}'::jsonb),
+  ('ajd', 'mrak', 23, 'ultra', '{"name":"Ajd, zadnji velikan","type":"bitje","element":"Zemlja","level":7}'::jsonb),
+  ('kosec', 'mrak', 24, 'navadna', '{"name":"Kosec","type":"bitje","element":"Zrak","level":1}'::jsonb),
+  ('mali-podkovnjak', 'mrak', 25, 'navadna', '{"name":"Mali podkovnjak","type":"bitje","element":"Zrak","level":2}'::jsonb),
+  ('roj-komarjev', 'mrak', 26, 'navadna', '{"name":"Roj komarjev","type":"bitje","element":"Zrak","level":2}'::jsonb),
+  ('crna-storklja', 'mrak', 27, 'navadna', '{"name":"Črna štorklja","type":"bitje","element":"Zrak","level":3}'::jsonb),
+  ('coprnica-tocarica', 'mrak', 28, 'redka', '{"name":"Coprnica točarica","type":"bitje","element":"Zrak","level":4}'::jsonb),
+  ('velika-uharica', 'mrak', 29, 'super', '{"name":"Velika uharica","type":"bitje","element":"Zrak","level":5}'::jsonb),
+  ('vodja-divje-jage', 'mrak', 30, 'ultra', '{"name":"Vodja divje jage","type":"bitje","element":"Zrak","level":7}'::jsonb),
+  ('beli-lokvanj', 'mrak', 31, 'navadna', '{"name":"Beli lokvanj","type":"bitje","element":"Svetloba","level":1}'::jsonb),
+  ('kranjska-cebela', 'mrak', 32, 'navadna', '{"name":"Kranjska čebela","type":"bitje","element":"Svetloba","level":2}'::jsonb),
+  ('zalik-zena', 'mrak', 33, 'navadna', '{"name":"Žalik žena","type":"bitje","element":"Svetloba","level":3}'::jsonb),
+  ('desetnica', 'mrak', 34, 'redka', '{"name":"Desetnica","type":"bitje","element":"Svetloba","level":4}'::jsonb),
+  ('pehtra-baba', 'mrak', 35, 'super', '{"name":"Pehtra baba","type":"bitje","element":"Svetloba","level":5}'::jsonb),
+  ('bela-kaca', 'mrak', 36, 'super', '{"name":"Bela kača s krono","type":"bitje","element":"Svetloba","level":6}'::jsonb),
+  ('krsnik', 'mrak', 37, 'ultra', '{"name":"Krsnik","type":"bitje","element":"Svetloba","level":7}'::jsonb),
+  ('blodna-vesca', 'mrak', 38, 'navadna', '{"name":"Blodna vešča","type":"bitje","element":"Senca","level":1}'::jsonb),
+  ('krastaca-s-krima', 'mrak', 39, 'navadna', '{"name":"Krastača s Krima","type":"bitje","element":"Senca","level":2}'::jsonb),
+  ('coprniska-vajenka', 'mrak', 40, 'navadna', '{"name":"Coprniška vajenka","type":"bitje","element":"Senca","level":2}'::jsonb),
+  ('zeliscarka', 'mrak', 41, 'navadna', '{"name":"Zeliščarka z roba Barja","type":"bitje","element":"Senca","level":3}'::jsonb),
+  ('mocvirnik', 'mrak', 42, 'navadna', '{"name":"Močvirnik","type":"bitje","element":"Senca","level":4}'::jsonb),
+  ('torklja', 'mrak', 43, 'redka', '{"name":"Torklja","type":"bitje","element":"Senca","level":4}'::jsonb),
+  ('coprniski-kozel', 'mrak', 44, 'super', '{"name":"Coprniški kozel","type":"bitje","element":"Senca","level":5}'::jsonb),
+  ('vrhovna-coprnica', 'mrak', 45, 'ultra', '{"name":"Vrhovna coprnica s Slivnice","type":"bitje","element":"Senca","level":6}'::jsonb),
+  ('mrak', 'mrak', 46, 'ultra', '{"name":"Mrak, duh Barja","type":"bitje","element":"Senca","level":8}'::jsonb),
+  ('goreca-metla', 'mrak', 47, 'navadna', '{"name":"Goreča metla","type":"urok","element":"Ogenj","level":0}'::jsonb),
+  ('tleca-sota', 'mrak', 48, 'redka', '{"name":"Tleča šota","type":"urok","element":"Ogenj","level":0}'::jsonb),
+  ('coprniski-kotel', 'mrak', 49, 'super', '{"name":"Coprniški kotel","type":"urok","element":"Ogenj","level":0}'::jsonb),
+  ('presihanje', 'mrak', 50, 'redka', '{"name":"Presihanje jezera","type":"urok","element":"Voda","level":0}'::jsonb),
+  ('deblak', 'mrak', 51, 'navadna', '{"name":"Deblak","type":"urok","element":"Voda","level":0}'::jsonb),
+  ('barjanska-rosa', 'mrak', 52, 'navadna', '{"name":"Barjanska rosa","type":"urok","element":"Voda","level":0}'::jsonb),
+  ('barjansko-kolo', 'mrak', 53, 'redka', '{"name":"Barjansko kolo","type":"urok","element":"Zemlja","level":0}'::jsonb),
+  ('objem-korenin', 'mrak', 54, 'navadna', '{"name":"Objem korenin","type":"urok","element":"Zemlja","level":0}'::jsonb),
+  ('cvetenje-barja', 'mrak', 55, 'redka', '{"name":"Cvetenje Barja","type":"urok","element":"Zemlja","level":0}'::jsonb),
+  ('let-na-slivnico', 'mrak', 56, 'redka', '{"name":"Let na Slivnico","type":"urok","element":"Zrak","level":0}'::jsonb),
+  ('toca', 'mrak', 57, 'super', '{"name":"Toča","type":"urok","element":"Zrak","level":0}'::jsonb),
+  ('juzni-veter', 'mrak', 58, 'navadna', '{"name":"Južni veter","type":"urok","element":"Zrak","level":0}'::jsonb),
+  ('piscal-iz-jame', 'mrak', 59, 'super', '{"name":"Piščal iz Divjih bab","type":"urok","element":"Svetloba","level":0}'::jsonb),
+  ('jutro-na-barju', 'mrak', 60, 'navadna', '{"name":"Jutro na Barju","type":"urok","element":"Svetloba","level":0}'::jsonb),
+  ('mocvirska-logarica', 'mrak', 61, 'navadna', '{"name":"Močvirska logarica","type":"urok","element":"Svetloba","level":0}'::jsonb),
+  ('blodne-luci', 'mrak', 62, 'navadna', '{"name":"Blodne luči","type":"urok","element":"Senca","level":0}'::jsonb),
+  ('coprniski-ples', 'mrak', 63, 'redka', '{"name":"Coprniški ples","type":"urok","element":"Senca","level":0}'::jsonb),
+  ('zli-pogled', 'mrak', 64, 'redka', '{"name":"Zli pogled","type":"urok","element":"Senca","level":0}'::jsonb),
+  ('kupcija-na-razpotju', 'mrak', 65, 'redka', '{"name":"Kupčija na razpotju","type":"urok","element":null,"level":0}'::jsonb),
+  ('zbor-na-kolih', 'mrak', 66, 'navadna', '{"name":"Zbor na kolih","type":"urok","element":null,"level":0}'::jsonb),
+  ('sotni-pozar', 'mrak', 67, 'navadna', '{"name":"Šotni požar","type":"zanka","element":"Ogenj","level":0}'::jsonb),
+  ('ognjeni-krog', 'mrak', 68, 'redka', '{"name":"Ognjeni krog","type":"zanka","element":"Ogenj","level":0}'::jsonb),
+  ('zivo-blato', 'mrak', 69, 'redka', '{"name":"Živo blato","type":"zanka","element":"Voda","level":0}'::jsonb),
+  ('skrita-struga', 'mrak', 70, 'navadna', '{"name":"Skrita struga","type":"zanka","element":"Voda","level":0}'::jsonb),
+  ('past-v-trsju', 'mrak', 71, 'navadna', '{"name":"Past v trsju","type":"zanka","element":"Zemlja","level":0}'::jsonb),
+  ('gozd-se-zapre', 'mrak', 72, 'redka', '{"name":"Gozd se zapre","type":"zanka","element":"Zemlja","level":0}'::jsonb),
+  ('jata-vran', 'mrak', 73, 'navadna', '{"name":"Jata vran","type":"zanka","element":"Zrak","level":0}'::jsonb),
+  ('vihar-divje-jage', 'mrak', 74, 'super', '{"name":"Vihar divje jage","type":"zanka","element":"Zrak","level":0}'::jsonb),
+  ('jutranji-zvon', 'mrak', 75, 'redka', '{"name":"Jutranji zvon","type":"zanka","element":"Svetloba","level":0}'::jsonb),
+  ('sentjanzevke', 'mrak', 76, 'navadna', '{"name":"Šentjanževke na vratih","type":"zanka","element":"Svetloba","level":0}'::jsonb),
+  ('coprniski-krog', 'mrak', 77, 'redka', '{"name":"Coprniški krog","type":"zanka","element":"Senca","level":0}'::jsonb),
+  ('mocvirje-vzame', 'mrak', 78, 'super', '{"name":"Močvirje vzame","type":"zanka","element":"Senca","level":0}'::jsonb),
+  ('lazni-mejnik', 'mrak', 79, 'redka', '{"name":"Lažni mejnik","type":"zanka","element":null,"level":0}'::jsonb),
+  ('trhla-brv', 'mrak', 80, 'super', '{"name":"Trhla brv","type":"zanka","element":null,"level":0}'::jsonb)
 on conflict (id) do update set set = excluded.set, num = excluded.num, rarity = excluded.rarity, data = excluded.data;
 insert into public.arkana_config (id, config) values
   ('zora', '{"id":"zora","name":"Zora arkan","price":100,"v":1,"slots":[{"n":7,"w":{"navadna":10000}},{"n":1,"w":{"redka":7500,"super":2000,"ultra":500}},{"n":1,"w":{"redka":5000,"super":3200,"ultra":1800},"gold":true}],"pity":10,"finish":{"duh":{"w":44,"rarities":["super","ultra"]},"ultimativna":{"w":28,"rarities":["navadna","redka","super","ultra"]}},"pools":{"navadna":["iskrica","ognjeni-lisjak","plamenski-skrat","kurentov-plesalec","ognjeni-petelin","rakec-iz-potoka","vodna-vila","vidra-s-krke","vodomec","jazbec-varuh","rudarski-skrat","skrat-z-lucko","kamniti-moz","medved-s-sneznika","lastovka","sraka-tatica","duh-burje","veternica","orel-s-triglava","soncni-sokol","svetlobna-vila","danica","beli-konj","vitez-svetle-sulice","nocna-vesca","nocni-skrat","crni-macek","volkodlak","ognjeni-dih","jutranja-megla","skratov-zaklad","kamnita-koza","vrtinec-misli","krila-vetra","studenec-zivljenja","svetli-scit","temni-obred","carobni-napoj","iskre-v-slami","kamniti-zid","vetrna-past","blescava","pajkova-mreza","vstajenje-iz-megle","verige","prazen-sod"],"redka":["kresna-vila","bistriski-povodnjak","duh-jezera","perkmandeljc","vila-z-nanosa","bela-zena","grobni-duh","kurentov-ples","plima","burja","triglavska-roza","klic-iz-pozabe","prekletstvo","zlatorogov-rog","potres","ognjeni-zid","vrtinec","poplava","medvedja-jama","protiveter","scit-svetlobe","senca-zanka","zrcalo-resnice"],"super":["lintvern","kacja-kraljica","ledeni-velikan","peter-klepec","gorski-velikan","vedomec","zlati-ptic","rojenice","zarja","mora","pesoglavec","hudi-duh-ursljegore","kresna-noc","zemeljski-plaz"],"ultra":["kresnik","zmaj-smarne-gore","povodni-moz","speci-kralj","vetrni-zmaj","zlatorog","trot"]}}'::jsonb),
+  ('mrak', '{"id":"mrak","name":"Mrak nad Barjem","price":100,"v":1,"slots":[{"n":7,"w":{"navadna":10000}},{"n":1,"w":{"redka":7500,"super":2000,"ultra":500}},{"n":1,"w":{"redka":5000,"super":3200,"ultra":1800},"gold":true}],"pity":10,"finish":{"duh":{"w":44,"rarities":["super","ultra"]},"ultimativna":{"w":28,"rarities":["navadna","redka","super","ultra"]}},"pools":{"navadna":["kresnicka","skopnik","oglar","coprnica-z-metlo","mocvirska-sklednica","zaba-regarica","kacji-pastir","mostiscar","povodna-deklica","sotni-mah","polh","rosika","hrast-starosta","lesnik","kosec","mali-podkovnjak","roj-komarjev","crna-storklja","beli-lokvanj","kranjska-cebela","zalik-zena","blodna-vesca","krastaca-s-krima","coprniska-vajenka","zeliscarka","mocvirnik","goreca-metla","deblak","barjanska-rosa","objem-korenin","juzni-veter","jutro-na-barju","mocvirska-logarica","blodne-luci","zbor-na-kolih","sotni-pozar","skrita-struga","past-v-trsju","jata-vran","sentjanzevke"],"redka":["sotni-duh","cloveska-ribica","malik","coprnica-tocarica","desetnica","torklja","tleca-sota","presihanje","barjansko-kolo","cvetenje-barja","let-na-slivnico","coprniski-ples","zli-pogled","kupcija-na-razpotju","ognjeni-krog","zivo-blato","gozd-se-zapre","jutranji-zvon","coprniski-krog","lazni-mejnik"],"super":["zmajcek-iz-sote","som-iz-ljubljanice","jamski-medved","velika-uharica","pehtra-baba","bela-kaca","coprniski-kozel","coprniski-kotel","toca","piscal-iz-jame","vihar-divje-jage","mocvirje-vzame","trhla-brv"],"ultra":["ognjeni-mejas","gospodar-jezera","ajd","vodja-divje-jage","krsnik","vrhovna-coprnica","mrak"]}}'::jsonb),
   ('economy', '{"start":300,"daily":50,"training":{"vajenec":10,"vesc":15,"mojster":25},"trainingPerDay":5,"trainingGapSec":45,"starterPacks":3,"duel":30,"duelPerDay":5,"duelPerOpp":2,"dust":{"value":{"navadna":5,"redka":20,"super":80,"ultra":300},"finishMult":{"osnovna":1,"ultimativna":4,"duh":20},"craft":{"navadna":50,"redka":200},"keep":3,"craftMax":3}}'::jsonb),
   ('starters', '{"kresni-ogenj":{"iskrica":3,"ognjeni-lisjak":3,"plamenski-skrat":2,"kurentov-plesalec":3,"kresna-vila":2,"ognjeni-petelin":3,"kresnik":1,"lintvern":1,"zmaj-smarne-gore":1,"ognjeni-dih":2,"kurentov-ples":2,"kresna-noc":1,"zlatorogov-rog":1,"ognjeni-zid":2,"iskre-v-slami":2,"zrcalo-resnice":1},"globine-ljubljanice":{"rakec-iz-potoka":2,"vodna-vila":1,"vidra-s-krke":3,"vodomec":3,"bistriski-povodnjak":2,"duh-jezera":2,"kacja-kraljica":2,"povodni-moz":1,"ledeni-velikan":1,"plima":3,"jutranja-megla":1,"zlatorogov-rog":1,"carobni-napoj":1,"vrtinec":2,"poplava":2,"kamniti-zid":1,"zrcalo-resnice":1,"verige":1},"pohorski-skrati":{"jazbec-varuh":2,"rudarski-skrat":3,"skrat-z-lucko":3,"perkmandeljc":3,"kamniti-moz":2,"medved-s-sneznika":3,"peter-klepec":1,"gorski-velikan":1,"speci-kralj":1,"zemeljski-plaz":2,"zlatorogov-rog":2,"kamnita-koza":1,"medvedja-jama":2,"kamniti-zid":2,"verige":2},"vetrovi-nanosa":{"lastovka":3,"sraka-tatica":2,"vila-z-nanosa":3,"duh-burje":3,"veternica":2,"orel-s-triglava":3,"vedomec":1,"zlati-ptic":1,"vetrni-zmaj":1,"burja":2,"vrtinec-misli":2,"krila-vetra":2,"protiveter":2,"vetrna-past":2,"prazen-sod":1},"straza-svita":{"soncni-sokol":2,"svetlobna-vila":3,"danica":2,"beli-konj":3,"bela-zena":2,"vitez-svetle-sulice":3,"rojenice":1,"zarja":1,"zlatorog":1,"studenec-zivljenja":1,"triglavska-roza":2,"svetli-scit":1,"zlatorogov-rog":1,"blescava":2,"scit-svetlobe":2,"zrcalo-resnice":2,"verige":1},"nocna-mora":{"nocna-vesca":3,"nocni-skrat":3,"crni-macek":3,"grobni-duh":2,"mora":2,"volkodlak":3,"pesoglavec":1,"hudi-duh-ursljegore":1,"trot":1,"klic-iz-pozabe":2,"temni-obred":2,"prekletstvo":2,"senca-zanka":2,"pajkova-mreza":1,"vstajenje-iz-megle":2}}'::jsonb),
-  ('campaign', '{"v":1,"replayPerDay":10,"replayGapSec":45,"merchantPrice":{"redka":150,"super":450},"regions":["pohorje","barje","kras","triglav","morin"],"duels":["pohorje-1","pohorje-2","pohorje-3","pohorje-4","pohorje-sef","barje-1","barje-2","barje-3","barje-4","barje-sef","barje-izziv","kras-1","kras-2","kras-3","kras-4","kras-sef","kras-izziv","triglav-1","triglav-2","triglav-3","triglav-4","triglav-sef","triglav-izziv","morin-1","morin-2","morin-3","morin-4","morin-sef"],"nodes":{"pohorje-1":{"kind":"duel","region":"pohorje","req":{"nodes":[]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":[]},"starReward":4,"replay":3},"pohorje-2":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-1"]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":[]},"starReward":4,"replay":3},"pohorje-3":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-2"]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":["gorski-velikan"]},"starReward":4,"replay":3},"pohorje-4":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-3"]},"boss":false,"reward":{"iskre":20,"packs":1,"cards":[]},"starReward":4,"replay":3},"pohorje-sef":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["pohorska-krona"]},"starReward":4,"replay":5},"pohorje-trgovec":{"kind":"merchant","region":"pohorje","req":{"nodes":["pohorje-1"]},"pool":["perkmandeljc","peter-klepec","gorski-velikan","zemeljski-plaz","zlatorogov-rog","potres","medvedja-jama","zrcalo-resnice"]},"pohorje-skrinja":{"kind":"chest","region":"pohorje","req":{"nodes":[],"stars":{"region":"pohorje","n":8}},"reward":{"iskre":30,"packs":1,"prah":0}},"barje-1":{"kind":"duel","region":"barje","req":{"nodes":["pohorje-sef"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-2":{"kind":"duel","region":"barje","req":{"nodes":["barje-1"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":["klic-iz-pozabe"]},"starReward":5,"replay":4},"barje-3":{"kind":"duel","region":"barje","req":{"nodes":["barje-2"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-4":{"kind":"duel","region":"barje","req":{"nodes":["barje-3"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-sef":{"kind":"duel","region":"barje","req":{"nodes":["barje-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["barjanski-zmaj","kolisce"]},"starReward":5,"replay":6},"barje-izziv":{"kind":"izziv","region":"barje","req":{"nodes":["barje-2"],"stars":{"region":"barje","n":4}},"boss":false,"reward":{"iskre":40,"packs":1,"cards":[]},"starReward":5,"replay":4},"barje-skrinja":{"kind":"chest","region":"barje","req":{"nodes":[],"stars":{"region":"barje","n":8}},"reward":{"iskre":30,"packs":0,"prah":300}},"kras-1":{"kind":"duel","region":"kras","req":{"nodes":["barje-sef"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-2":{"kind":"duel","region":"kras","req":{"nodes":["kras-1"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":["zlati-ptic"]},"starReward":6,"replay":5},"kras-3":{"kind":"duel","region":"kras","req":{"nodes":["kras-2"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-4":{"kind":"duel","region":"kras","req":{"nodes":["kras-3"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-sef":{"kind":"duel","region":"kras","req":{"nodes":["kras-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["predjamski-grad"]},"starReward":6,"replay":7},"kras-trgovec":{"kind":"merchant","region":"kras","req":{"nodes":["kras-1"]},"pool":["vila-z-nanosa","vedomec","zlati-ptic","burja","zlatorogov-rog","potres","protiveter","zrcalo-resnice"]},"kras-izziv":{"kind":"izziv","region":"kras","req":{"nodes":["kras-2"],"stars":{"region":"kras","n":4}},"boss":false,"reward":{"iskre":50,"packs":1,"cards":[]},"starReward":6,"replay":5},"kras-skrinja":{"kind":"chest","region":"kras","req":{"nodes":[],"stars":{"region":"kras","n":8}},"reward":{"iskre":30,"packs":1,"prah":0}},"triglav-1":{"kind":"duel","region":"triglav","req":{"nodes":["kras-sef"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-2":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-1"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":["zarja"]},"starReward":7,"replay":6},"triglav-3":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-2"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-4":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-3"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-sef":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["zeleni-lovec"]},"starReward":7,"replay":8},"triglav-izziv":{"kind":"izziv","region":"triglav","req":{"nodes":["triglav-2"],"stars":{"region":"triglav","n":4}},"boss":false,"reward":{"iskre":60,"packs":1,"cards":[]},"starReward":7,"replay":6},"triglav-skrinja":{"kind":"chest","region":"triglav","req":{"nodes":[],"stars":{"region":"triglav","n":9}},"reward":{"iskre":40,"packs":1,"prah":0}},"morin-1":{"kind":"duel","region":"morin","req":{"nodes":["triglav-sef"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-2":{"kind":"duel","region":"morin","req":{"nodes":["morin-1"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-3":{"kind":"duel","region":"morin","req":{"nodes":["morin-2"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":["pesoglavec"]},"starReward":8,"replay":7},"morin-4":{"kind":"duel","region":"morin","req":{"nodes":["morin-3"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-sef":{"kind":"duel","region":"morin","req":{"nodes":["morin-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["morana","ledeni-dih"]},"starReward":8,"replay":9},"morin-skrinja":{"kind":"chest","region":"morin","req":{"nodes":[],"stars":{"region":"morin","n":9}},"reward":{"iskre":0,"packs":1,"prah":400}}}}'::jsonb),
+  ('presets', '{"kresni-ogenj":{"iskrica":3,"ognjeni-lisjak":3,"plamenski-skrat":2,"kurentov-plesalec":3,"kresna-vila":2,"ognjeni-petelin":3,"kresnik":1,"lintvern":1,"zmaj-smarne-gore":1,"ognjeni-dih":2,"kurentov-ples":2,"kresna-noc":1,"zlatorogov-rog":1,"ognjeni-zid":2,"iskre-v-slami":2,"zrcalo-resnice":1},"globine-ljubljanice":{"rakec-iz-potoka":2,"vodna-vila":1,"vidra-s-krke":3,"vodomec":3,"bistriski-povodnjak":2,"duh-jezera":2,"kacja-kraljica":2,"povodni-moz":1,"ledeni-velikan":1,"plima":3,"jutranja-megla":1,"zlatorogov-rog":1,"carobni-napoj":1,"vrtinec":2,"poplava":2,"kamniti-zid":1,"zrcalo-resnice":1,"verige":1},"pohorski-skrati":{"jazbec-varuh":2,"rudarski-skrat":3,"skrat-z-lucko":3,"perkmandeljc":3,"kamniti-moz":2,"medved-s-sneznika":3,"peter-klepec":1,"gorski-velikan":1,"speci-kralj":1,"zemeljski-plaz":2,"zlatorogov-rog":2,"kamnita-koza":1,"medvedja-jama":2,"kamniti-zid":2,"verige":2},"vetrovi-nanosa":{"lastovka":3,"sraka-tatica":2,"vila-z-nanosa":3,"duh-burje":3,"veternica":2,"orel-s-triglava":3,"vedomec":1,"zlati-ptic":1,"vetrni-zmaj":1,"burja":2,"vrtinec-misli":2,"krila-vetra":2,"protiveter":2,"vetrna-past":2,"prazen-sod":1},"straza-svita":{"soncni-sokol":2,"svetlobna-vila":3,"danica":2,"beli-konj":3,"bela-zena":2,"vitez-svetle-sulice":3,"rojenice":1,"zarja":1,"zlatorog":1,"studenec-zivljenja":1,"triglavska-roza":2,"svetli-scit":1,"zlatorogov-rog":1,"blescava":2,"scit-svetlobe":2,"zrcalo-resnice":2,"verige":1},"nocna-mora":{"nocna-vesca":3,"nocni-skrat":3,"crni-macek":3,"grobni-duh":2,"mora":2,"volkodlak":3,"pesoglavec":1,"hudi-duh-ursljegore":1,"trot":1,"klic-iz-pozabe":2,"temni-obred":2,"prekletstvo":2,"senca-zanka":2,"pajkova-mreza":1,"vstajenje-iz-megle":2},"coprniski-zbor":{"coprniska-vajenka":3,"coprnica-z-metlo":3,"zeliscarka":3,"torklja":2,"coprnica-tocarica":2,"crni-macek":2,"volkodlak":1,"krastaca-s-krima":1,"blodna-vesca":1,"coprniski-kozel":1,"vrhovna-coprnica":1,"let-na-slivnico":2,"blodne-luci":1,"klic-iz-pozabe":1,"prekletstvo":1,"coprniski-krog":1,"senca-zanka":2,"vstajenje-iz-megle":2},"zivo-barje":{"sotni-mah":2,"rosika":3,"hrast-starosta":3,"lesnik":3,"polh":2,"medved-s-sneznika":2,"perkmandeljc":1,"rudarski-skrat":2,"jazbec-varuh":1,"jamski-medved":1,"ajd":1,"cvetenje-barja":1,"zemeljski-plaz":1,"objem-korenin":1,"mocvirska-logarica":1,"gozd-se-zapre":2,"kamniti-zid":1,"verige":1,"medvedja-jama":1}}'::jsonb),
+  ('campaign', '{"v":1,"replayPerDay":10,"replayGapSec":45,"merchantPrice":{"redka":150,"super":450},"regions":["pohorje","barje","kras","triglav","morin","slivnica"],"duels":["pohorje-1","pohorje-2","pohorje-3","pohorje-4","pohorje-sef","barje-1","barje-2","barje-3","barje-4","barje-sef","barje-izziv","kras-1","kras-2","kras-3","kras-4","kras-sef","kras-izziv","triglav-1","triglav-2","triglav-3","triglav-4","triglav-sef","triglav-izziv","morin-1","morin-2","morin-3","morin-4","morin-sef","slivnica-1","slivnica-2","slivnica-3","slivnica-sef"],"nodes":{"pohorje-1":{"kind":"duel","region":"pohorje","req":{"nodes":[]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":[]},"starReward":4,"replay":3},"pohorje-2":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-1"]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":[]},"starReward":4,"replay":3},"pohorje-3":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-2"]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":["gorski-velikan"]},"starReward":4,"replay":3},"pohorje-4":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-3"]},"boss":false,"reward":{"iskre":20,"packs":1,"cards":[]},"starReward":4,"replay":3},"pohorje-sef":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["pohorska-krona"]},"starReward":4,"replay":5},"pohorje-trgovec":{"kind":"merchant","region":"pohorje","req":{"nodes":["pohorje-1"]},"pool":["perkmandeljc","peter-klepec","gorski-velikan","zemeljski-plaz","zlatorogov-rog","potres","medvedja-jama","zrcalo-resnice"]},"pohorje-skrinja":{"kind":"chest","region":"pohorje","req":{"nodes":[],"stars":{"region":"pohorje","n":8}},"reward":{"iskre":30,"packs":1,"prah":0}},"barje-1":{"kind":"duel","region":"barje","req":{"nodes":["pohorje-sef"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-2":{"kind":"duel","region":"barje","req":{"nodes":["barje-1"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":["klic-iz-pozabe"]},"starReward":5,"replay":4},"barje-3":{"kind":"duel","region":"barje","req":{"nodes":["barje-2"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-4":{"kind":"duel","region":"barje","req":{"nodes":["barje-3"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-sef":{"kind":"duel","region":"barje","req":{"nodes":["barje-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["barjanski-zmaj","kolisce"]},"starReward":5,"replay":6},"barje-izziv":{"kind":"izziv","region":"barje","req":{"nodes":["barje-2"],"stars":{"region":"barje","n":4}},"boss":false,"reward":{"iskre":40,"packs":1,"cards":[]},"starReward":5,"replay":4},"barje-skrinja":{"kind":"chest","region":"barje","req":{"nodes":[],"stars":{"region":"barje","n":8}},"reward":{"iskre":30,"packs":0,"prah":300}},"kras-1":{"kind":"duel","region":"kras","req":{"nodes":["barje-sef"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-2":{"kind":"duel","region":"kras","req":{"nodes":["kras-1"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":["zlati-ptic"]},"starReward":6,"replay":5},"kras-3":{"kind":"duel","region":"kras","req":{"nodes":["kras-2"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-4":{"kind":"duel","region":"kras","req":{"nodes":["kras-3"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-sef":{"kind":"duel","region":"kras","req":{"nodes":["kras-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["predjamski-grad"]},"starReward":6,"replay":7},"kras-trgovec":{"kind":"merchant","region":"kras","req":{"nodes":["kras-1"]},"pool":["vila-z-nanosa","vedomec","zlati-ptic","burja","zlatorogov-rog","potres","protiveter","zrcalo-resnice"]},"kras-izziv":{"kind":"izziv","region":"kras","req":{"nodes":["kras-2"],"stars":{"region":"kras","n":4}},"boss":false,"reward":{"iskre":50,"packs":1,"cards":[]},"starReward":6,"replay":5},"kras-skrinja":{"kind":"chest","region":"kras","req":{"nodes":[],"stars":{"region":"kras","n":8}},"reward":{"iskre":30,"packs":1,"prah":0}},"triglav-1":{"kind":"duel","region":"triglav","req":{"nodes":["kras-sef"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-2":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-1"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":["zarja"]},"starReward":7,"replay":6},"triglav-3":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-2"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-4":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-3"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-sef":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["zeleni-lovec"]},"starReward":7,"replay":8},"triglav-izziv":{"kind":"izziv","region":"triglav","req":{"nodes":["triglav-2"],"stars":{"region":"triglav","n":4}},"boss":false,"reward":{"iskre":60,"packs":1,"cards":[]},"starReward":7,"replay":6},"triglav-skrinja":{"kind":"chest","region":"triglav","req":{"nodes":[],"stars":{"region":"triglav","n":9}},"reward":{"iskre":40,"packs":1,"prah":0}},"morin-1":{"kind":"duel","region":"morin","req":{"nodes":["triglav-sef"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-2":{"kind":"duel","region":"morin","req":{"nodes":["morin-1"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-3":{"kind":"duel","region":"morin","req":{"nodes":["morin-2"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":["pesoglavec"]},"starReward":8,"replay":7},"morin-4":{"kind":"duel","region":"morin","req":{"nodes":["morin-3"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-sef":{"kind":"duel","region":"morin","req":{"nodes":["morin-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["morana","ledeni-dih"]},"starReward":8,"replay":9},"morin-skrinja":{"kind":"chest","region":"morin","req":{"nodes":[],"stars":{"region":"morin","n":9}},"reward":{"iskre":0,"packs":1,"prah":400}},"slivnica-1":{"kind":"duel","region":"slivnica","req":{"nodes":["morin-sef"]},"boss":false,"reward":{"iskre":45,"packs":0,"cards":[],"set":"mrak"},"starReward":9,"replay":8},"slivnica-2":{"kind":"duel","region":"slivnica","req":{"nodes":["slivnica-1"]},"boss":false,"reward":{"iskre":45,"packs":0,"cards":["hrast-starosta"],"set":"mrak"},"starReward":9,"replay":8},"slivnica-3":{"kind":"duel","region":"slivnica","req":{"nodes":["slivnica-2"]},"boss":false,"reward":{"iskre":45,"packs":0,"cards":[],"set":"mrak"},"starReward":9,"replay":8},"slivnica-sef":{"kind":"duel","region":"slivnica","req":{"nodes":["slivnica-3"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["coprniska-jama"],"set":"mrak"},"starReward":9,"replay":10},"slivnica-trgovec":{"kind":"merchant","region":"slivnica","req":{"nodes":["slivnica-1"]},"pool":["torklja","coprniski-kozel","coprniski-ples","zli-pogled","kupcija-na-razpotju","coprniski-krog","mocvirje-vzame","lazni-mejnik","trhla-brv"]},"slivnica-skrinja":{"kind":"chest","region":"slivnica","req":{"nodes":[],"stars":{"region":"slivnica","n":8}},"reward":{"iskre":40,"packs":2,"prah":0,"set":"mrak"}}}}'::jsonb),
   ('sealed', '{"entry":300,"packs":6,"rewards":[0,100,300,600],"perWeek":2,"maxMatches":3,"maxLosses":2,"resultGapSec":30,"buildSec":600,"welcomeTickets":1,"deckMin":20,"deckMax":40,"osnova":["ognjeni-lisjak","ognjeni-petelin","rakec-iz-potoka","vodna-vila","rudarski-skrat","medved-s-sneznika","lastovka","duh-burje","soncni-sokol","vitez-svetle-sulice","nocna-vesca","volkodlak"]}'::jsonb),
-  ('market', '{"fee":5,"price":{"navadna":[5,200],"redka":[10,600],"super":[30,2000],"ultra":[100,8000]},"finishMult":{"osnovna":1,"ultimativna":3,"duh":5},"listingDays":7,"listingsMax":20,"offerDays":3,"offerMaxCards":10,"offerMaxIskre":2000,"offersOpenMax":20,"actionsPerMin":30,"buysPerDay":50,"sets":["zora"],"messages":{"pozdrav":"Živjo! Kaj praviš na tole?","posteno":"Mislim, da je pošteno.","album":"Ta karta mi manjka v albumu.","deck":"Potrebujem jo za svoj deck.","zadnja":"To je moja zadnja ponudba.","hvala":"Hvala!"}}'::jsonb),
-  ('deckrules', '{"min":30,"max":40,"copies":3,"unique":["kresnik","zmaj-smarne-gore","povodni-moz","speci-kralj","vetrni-zmaj","zlatorog","trot","pohorska-krona","barjanski-zmaj","predjamski-grad","zeleni-lovec","morana"]}'::jsonb)
+  ('market', '{"fee":5,"price":{"navadna":[5,200],"redka":[10,600],"super":[30,2000],"ultra":[100,8000]},"finishMult":{"osnovna":1,"ultimativna":3,"duh":5},"listingDays":7,"listingsMax":20,"offerDays":3,"offerMaxCards":10,"offerMaxIskre":2000,"offersOpenMax":20,"actionsPerMin":30,"buysPerDay":50,"sets":["zora","mrak"],"messages":{"pozdrav":"Živjo! Kaj praviš na tole?","posteno":"Mislim, da je pošteno.","album":"Ta karta mi manjka v albumu.","deck":"Potrebujem jo za svoj deck.","zadnja":"To je moja zadnja ponudba.","hvala":"Hvala!"}}'::jsonb),
+  ('deckrules', '{"min":30,"max":40,"copies":3,"unique":["kresnik","zmaj-smarne-gore","povodni-moz","speci-kralj","vetrni-zmaj","zlatorog","trot","pohorska-krona","barjanski-zmaj","predjamski-grad","zeleni-lovec","morana","coprniska-jama","ognjeni-mejas","gospodar-jezera","ajd","vodja-divje-jage","krsnik","vrhovna-coprnica","mrak","piscal-iz-jame"]}'::jsonb)
 on conflict (id) do update set config = excluded.config;
 -- ARKANA_DATA:END

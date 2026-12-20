@@ -261,6 +261,7 @@ export class LocalBackend {
     const it = catalogItem(itemId);
     if (!it || it.active === false) throw codedError('unavailable', 'Predmet ni na voljo.');
     if (it.currency === 'chips') throw codedError('online_only', 'Kazino deluje samo s povezavo.');
+    if (it.currency === 'iskre') throw codedError('online_only', 'Iskre so na voljo samo s povezavo.');
     if (this._inv()[it.id]) throw codedError('owned', 'Ta predmet že imaš.');
     if (!checkUnlock(it.unlock, await this.unlockState()).ok) throw codedError('locked', 'Predmet je zaklenjen.');
     const price = dailyOffer(dailySeed()).includes(it.id) ? offerPrice(it.price) : it.price;
@@ -544,6 +545,7 @@ export class LocalBackend {
   /* ------------------------------- arkana (zbirka) ------------------------ */
   // Iskre, paketki, zbirka in prah so samo na strežniku: offline ničesar ne ponaredimo.
   async arkana() { throw codedError('online_only', 'Zbirka deluje samo s povezavo.'); }
+  async arkanaIskre() { return null; }
 
   /* --------------------------- shranjen napredek --------------------------- */
 

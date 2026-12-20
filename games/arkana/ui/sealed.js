@@ -199,7 +199,7 @@ function botDuel({ key, seed, myDeck, botDeckCards, level, botName, onEnd, rules
   const view = new DuelView(A.app.querySelector('[data-duel]'), {
     ui, seed, rules, mode: 'trening', fast: A.settings().fast, actions: saved?.actions || [],
     players: [
-      { deck: myDeck, name: me.nickname || 'Ti', who: ui.who(me, 'sm', { link: false }) },
+      { deck: myDeck, name: me.nickname || 'Ti', who: ui.who(me, 'sm', { link: false }), eq: me.equipped },
       { deck: botDeckCards, name: `${botName} · ${LEVEL_NAME[level]}`, who: `<span style="font-size:20px">🤖</span><b>${esc(botName)} · ${LEVEL_NAME[level]}</b>`, bot: level },
     ],
     onFast: v => A.saveSettings({ fast: v }),

@@ -51,7 +51,7 @@ export const PERSONA = {
   uravnotezen: ['Uravnotežen', 'Igra pametno, brez posebnosti.'],
 };
 export const LEVEL_NAME = { vajenec: 'Vajenec', vesc: 'Vešč', mojster: 'Mojster' };
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
 /** Zakaj je vozlišče zaklenjeno (prvi manjkajoči pogoj). */
 export function reqText(node, progress) {
@@ -85,7 +85,7 @@ const W = 360, RH = 340;
 const DUEL_POS = [[72, 84], [212, 110], [102, 180], [256, 220], [176, 290]];
 const SIDE_POS = { merchant: [314, 58], izziv: [44, 254], chest: [318, 292] };
 const THEME = {
-  gozd: ['#16301c', '#2c5432'], barje: ['#1b2c36', '#3a5862'], kras: ['#3a3528', '#6b6046'], gore: ['#263452', '#6c84a6'], grad: ['#120e1e', '#2e2442'],
+  gozd: ['#16301c', '#2c5432'], barje: ['#1b2c36', '#3a5862'], kras: ['#3a3528', '#6b6046'], gore: ['#263452', '#6c84a6'], grad: ['#120e1e', '#2e2442'], jezero: ['#1c1a34', '#2f5a68'],
 };
 function rnd(seed) { let h = 2166136261; for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
 
@@ -106,6 +106,13 @@ function decor(R, y0) {
     for (let i = 0; i < 4; i++) { const y = y0 + 50 + r() * (RH - 80); out.push(`<path d="M${r() * 80} ${y} q 30 -6 60 0" stroke="#e8f0ff" stroke-width="1.2" fill="none" opacity=".35"/>`); }
   }
   if (R.theme === 'gore') for (const [x, y] of spots(20).filter(far)) { const s = 14 + r() * 20; out.push(`<path d="M${x - s} ${y} L${x} ${y - s * 1.3} L${x + s} ${y}Z" fill="#4c5d7a"/><path d="M${x - s * .32} ${y - s * .88} L${x} ${y - s * 1.3} L${x + s * .32} ${y - s * .88} L${x + s * .1} ${y - s * .78} L${x - s * .12} ${y - s * .92}Z" fill="#f2f6ff"/>`); }
+  if (R.theme === 'jezero') {
+    out.push(`<path d="M0 ${y0 + 120} Q70 ${y0 + 50} 150 ${y0 + 46} T360 ${y0 + 118} V${y0 + 200} H0Z" fill="#141228" opacity=".6"/><ellipse cx="150" cy="${y0 + 52}" rx="90" ry="13" fill="#cfd8ee" opacity=".16"/>`);
+    out.push(`<path d="M0 ${y0 + 210} Q120 ${y0 + 180} 240 ${y0 + 206} T360 ${y0 + 200} V${y0 + RH} H0Z" fill="#3f8a9a" opacity=".35"/>`);
+    for (let i = 0; i < 9; i++) { const x = r() * W, y = y0 + 216 + r() * (RH - 226); out.push(`<path d="M${x} ${y} q 14 -5 28 0" stroke="#bfe8f0" stroke-width="1.4" fill="none" opacity=".4"/>`); }
+    for (const [x, y] of spots(22).filter(far)) out.push(`<path d="M${x} ${y} q 1 -12 -2 -20 M${x + 4} ${y} q 0 -10 3 -16" stroke="#7a8f5a" stroke-width="1.5" fill="none" opacity=".7"/>`);
+    for (const [x, y] of spots(9).filter(far)) out.push(`<circle cx="${x}" cy="${y}" r="5" fill="#c8ffd0" opacity=".15"/><circle cx="${x}" cy="${y}" r="1.6" fill="#e8ffd8" opacity=".8"/>`);
+  }
   if (R.theme === 'grad') {
     const cx = 290, cy = y0 + 150;
     out.push(`<path d="M${cx - 40} ${cy} v-40 h10 v-10 h8 v10 h12 v-26 l10 -14 l10 14 v26 h12 v-10 h8 v10 h10 v40Z" fill="#0b0814" opacity=".75"/>`);
@@ -116,8 +123,9 @@ function decor(R, y0) {
 
 function nodePos(node) {
   const ri = REGIONS.findIndex(r => r.id === node.region);
-  const [x, y] = isDuel(node) && node.kind === 'duel' ? DUEL_POS[node.order - 1] : SIDE_POS[node.kind];
-  return [x, ri * RH + y];
+  const [x, y] = isDuel(node) && node.kind === 'duel' ? DUEL_POS[node.boss ? 4 : node.order - 1] : SIDE_POS[node.kind];
+  // zadnja pokrajina nima pasu pod sabo: šef malo višje, da ime ni odrezano
+  return [x, ri * RH + y - (node.boss && ri === REGIONS.length - 1 ? 16 : 0)];
 }
 const reqFrom = node => (node.req?.nodes?.length ? NODE[node.req.nodes[node.req.nodes.length - 1]] : NODES.find(n => n.region === node.region && n.kind === 'duel' && n.order === 1));
 
@@ -139,6 +147,9 @@ function nodeSVG(node, P, today) {
     const ic = node.kind === 'merchant' ? '🛒' : node.kind === 'izziv' ? '🎯' : st === 'done' ? '📭' : '🧰';
     inner = `<text y="7" text-anchor="middle" font-size="19">${ic}</text>`;
   }
+  // dolgo ime ob robu zemljevida zamakni navznoter (približna širina napisa)
+  const half = label.length * 2.9 + 4;
+  const dx = Math.round(Math.min(0, W - x - half) + Math.max(0, half - x));
   const aria = `${label}${st === 'locked' ? ' — zaklenjeno' : st === 'done' ? ' — opravljeno' : ''}`;
   return `<g class="ak-mnode is-${st} ${boss ? 'is-boss' : ''} k-${node.kind}" data-node="${node.id}" transform="translate(${x} ${y})" role="button" tabindex="0" aria-label="${esc(aria)}">
     ${st === 'open' ? `<circle r="${rr + 6}" class="ak-mpulse"/>` : ''}
@@ -146,7 +157,7 @@ function nodeSVG(node, P, today) {
     ${st === 'locked' ? `<circle r="${rr - 3}" fill="#0a0812" opacity=".62"/><text y="6" text-anchor="middle" font-size="15">🔒</text>` : ''}
     ${boss ? `<text y="${-rr - 4}" text-anchor="middle" font-size="16">👑</text>` : ''}
     ${stars}
-    <text y="${rr + (isDuel(node) ? 26 : 14)}" text-anchor="middle" class="ak-mlabel">${esc(label)}</text>
+    <text x="${dx}" y="${rr + (isDuel(node) ? 26 : 14)}" text-anchor="middle" class="ak-mlabel">${esc(label)}</text>
   </g>`;
 }
 
@@ -204,7 +215,7 @@ export function campaignScreen(ctx) {
       <div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← Meni</button><h2 class="ak-h2" style="margin:0">Dežela arkan</h2></div>
       <div class="mg-row" style="gap:6px;flex-wrap:wrap"><span class="ak-chip">★ ${total}/${max}</span><span class="ak-chip">✦ ${col.st.iskre | 0}</span><span class="ak-chip" title="Nagrajene ponovitve danes">⟳ ${rp.left ?? L.REPLAY_PER_DAY}/${rp.per_day ?? L.REPLAY_PER_DAY}</span></div>
     </div>
-    <p class="mg-container mg-small mg-muted" style="margin:4px auto">Pet pokrajin, v vsaki štirje nasprotniki in šef. Zvezdice odklenejo izzive in skrinje. Tapni vozlišče na poti.</p>
+    <p class="mg-container mg-small mg-muted" style="margin:4px auto">Šest pokrajin, v vsaki več nasprotnikov in šef. Zvezdice odklenejo izzive in skrinje. Tapni vozlišče na poti.</p>
     <div class="ak-map" data-map>${mapBgHTML()}${mapSVG(P, camp.today)}</div>
   </section>`;
   root.querySelector('[data-back]').onclick = () => { SND.play('click'); ctx.onBack(); };

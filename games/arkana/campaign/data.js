@@ -54,12 +54,14 @@ export const REGIONS = [
     desc: 'Ostri grebeni, zlati rogovi in sonce, ki peče skozi led. Gore ne odpuščajo.' },
   { id: 'morin', n: 5, name: 'Morin grad', element: 'Senca', icon: '🏰', theme: 'grad',
     desc: 'Grad večne zime na robu sveta. Tu kraljuje Morana in čaka, da se vrne tema.' },
+  { id: 'slivnica', n: 6, name: 'Slivnica in jezero', element: 'Senca', icon: '🧙', theme: 'jezero', set: 'mrak',
+    desc: 'Cerkniško jezero pride in gre, kadar hoče. Nad njim se na Slivnici zbirajo coprnice — in Morana jih ni povabila.' },
 ];
 
-/* Nagrade po pokrajini n (1–5) — strežnik jih bere iz konfiguracije, ki nastane iz teh vozlišč. */
-const firstIskre = n => 15 + 5 * n;           // 20 … 40 ✦ (šef 80 ✦)
-const starIskre = n => 3 + n;                 // 4 … 8 ✦ za vsako novo dodatno zvezdico
-const replayIskre = (n, boss) => 2 + n + (boss ? 2 : 0);   // 3 … 9 ✦ (največ 10 nagrajenih ponovitev na dan)
+/* Nagrade po pokrajini n (1–6) — strežnik jih bere iz konfiguracije, ki nastane iz teh vozlišč. */
+const firstIskre = n => 15 + 5 * n;           // 20 … 45 ✦ (šef 80 ✦)
+const starIskre = n => 3 + n;                 // 4 … 9 ✦ za vsako novo dodatno zvezdico
+const replayIskre = (n, boss) => 2 + n + (boss ? 2 : 0);   // 3 … 10 ✦ (največ 10 nagrajenih ponovitev na dan)
 
 function duel(region, order, o) {
   const R = REGIONS.find(r => r.id === region);
@@ -360,6 +362,49 @@ export const NODES = [
     req: { nodes: ['morin-4'] },
   }),
   side('morin', 'chest', { key: 'skrinja', name: 'Moranina skrinja', desc: 'Odpre jo 9 zvezdic Morinega gradu.', req: { stars: { region: 'morin', n: 9 } }, reward: { packs: 1, prah: 400 } }),
+
+  /* ============================ 6. SLIVNICA IN JEZERO (2. komplet »Mrak nad Barjem«) ============================ */
+  duel('slivnica', 1, {
+    name: 'Ribič Drago', title: 'z Otoka na Cerkniškem jezeru', rod: 'Junak', element: 'Voda', art: { c: '#3f5a6a', a: '#d8b46a', x: ['brada', 'sulica'] },
+    desc: 'Spomladi tu lovi ščuke, poleti kosi travo. Na istem mestu.',
+    persona: 'previden', level: 'mojster', random: 0.1,
+    deck: D('globine-ljubljanice', { 'vidra-s-krke': -1, 'rakec-iz-potoka': -1, 'ledeni-velikan': -1, 'som-iz-ljubljanice': 1, 'gospodar-jezera': 1, 'mostiscar': 1 }),
+    rules: { field: { auras: [{ filter: { element: 'Voda' }, def: 300 }] } }, ruleText: 'Jezero prihaja: bitja Vode (obeh igralcev) imajo +300 OBR.',
+    stars: { vit: 1500, extra: ['turns', 16] },
+    dialog: { intro: 'Danes je jezero. Jutri ga mogoče ne bo. Hitro vrzi karto, preden odteče.', tribute: 'Veliko ribo loviš z veliko vabo.', win: 'Požiralniki so se odprli … in jaz sem ostal na suhem. Pojdi gor, na Slivnico. Če si upaš.', lose: 'Riba, ki je ušla, je bila vedno največja. Ti si bil srednji.' },
+    req: { nodes: ['morin-sef'] },
+  }),
+  duel('slivnica', 2, {
+    name: 'Polhar Jernej', title: 'iz snežniških gozdov', rod: 'Junak', element: 'Zemlja', art: { c: '#5a4630', a: '#8a6a3a', x: ['brada', 'luc'] },
+    desc: 'Ponoči hodi po bukovih gozdovih s kapo iz polhovine. Trdi, da ga hrasti pozdravljajo po imenu.',
+    persona: 'kombo', level: 'mojster', random: 0.05,
+    deck: D('zivo-barje', {}),
+    stars: { vit: 1500, extra: ['noSpells'] }, cards: ['hrast-starosta'],
+    dialog: { intro: 'Pssst! Polhi spijo. Igrajva potiho … dokler se ne zbudijo.', tribute: 'Gozd nikoli ne pozabi, kdo mu je kaj dal.', win: 'Zdaj si jih zbudil. Vse. Hvala lepa. Vzemi hrasta, mene ne posluša več.', lose: 'Vidiš? Kdor zaspi, zamudi. Razen polhov.' },
+    req: { nodes: ['slivnica-1'] },
+  }),
+  duel('slivnica', 3, {
+    name: 'Coprnica Neža', title: 'ki se še uči leteti', rod: 'Coprnica', art: { c: '#5a3a7a', a: '#ff9ad8', x: ['metla'] },
+    desc: 'Trikrat je padla v jezero in enkrat v kotel. Zdaj vadi na popotnikih.',
+    persona: 'kaoticen', level: 'mojster',
+    deck: D('coprniski-zbor', {}),
+    stars: { vit: 1500, extra: ['noTribute'] },
+    dialog: { intro: 'Pozor, pristajam! … Joj, oprosti. Si v redu? Super, potem pa igrajva!', tribute: 'Ooo, tega se še nismo učile!', win: 'Nič ne povej strini Uršuli! Prosim! Tja gor, za oblakom, pa ne skozi dimnik.', lose: 'Juhu! Prva zmaga, pri kateri nisem padla z metle!' },
+    req: { nodes: ['slivnica-2'] },
+  }),
+  duel('slivnica', 4, {
+    boss: true, name: 'Strina Uršula', title: 'ki vodi zbor na Slivnici', rod: 'Coprnica', art: { c: '#2a1a3a', a: '#b8f06a', x: ['luna', 'ogrlica'] },
+    desc: 'Kadar se Slivnica pokrije z oblakom, Uršula meša točo. Pravi, da je samo juha.',
+    persona: 'zankar', level: 'mojster',
+    deck: D('coprniski-zbor', { 'krastaca-s-krima': -1, 'blodna-vesca': -1, 'volkodlak': -1, 'coprniska-jama': 1, 'pesoglavec': 1, 'coprnica-tocarica': 1 }),
+    rules: { vitBy: [4000, 4500], field: { auras: [{ filter: { rod: 'Coprnica' }, atk: 100, def: 200 }] } },
+    ruleText: 'Polnočni zbor: Uršula začne s 4500 vitalnosti, vse Coprnice (obeh igralcev) imajo +100 NAP in +200 OBR.',
+    stars: { vit: 1000, extra: ['turns', 18] }, cards: ['coprniska-jama'],
+    dialog: { intro: 'Torej ti si premagal Morano. Sedi, juha bo kmalu. Ne glej v kotel.', tribute: 'Pravilno. Vsaka dobra juha potrebuje žrtev.', win: 'No prav. Jama je tvoja, ampak kotel ostane meni. In vreme do nedelje tudi.', lose: 'Toča bo ob treh. Dežnik ti ne bo pomagal.' },
+    req: { nodes: ['slivnica-3'] },
+  }),
+  side('slivnica', 'merchant', { key: 'trgovec', name: 'Krošnjar Matevž', desc: 'Od Cerknice do Vrhnike nosi karte, nogavice in govorice. Karte so najbolj zanesljive.', req: { nodes: ['slivnica-1'] } }),
+  side('slivnica', 'chest', { key: 'skrinja', name: 'Skrinja na dnu jezera', desc: 'Ko jezero odteče, jo odpre 8 zvezdic Slivnice.', req: { stars: { region: 'slivnica', n: 8 } }, reward: { packs: 2, iskre: 40 } }),
 ];
 
 /* izzivi: dvoboj + nagrada izziva (zvezdice in ponovitve kot pri nasprotniku pokrajine) */

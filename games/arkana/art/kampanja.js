@@ -70,6 +70,14 @@ export const PORTRAITS = {
   'morin-sef': 'Morana, the lady of winter: a tall, beautiful but cold pale woman with silver-white hair, a crown of sharp ice crystals, a long dark-blue robe edged with frost, icy blue eyes and a calm merciless half-smile, frost flowers forming around her, holding a bare black twig, snow falling softly in a dark blue winter night. Majestic, not grotesque.',
 };
 
+Object.assign(PORTRAITS, {
+  /* 6. Slivnica in jezero */
+  'slivnica-1': 'Ribič Drago, a fisherman of the intermittent Lake Cerknica: a stout weathered man in his fifties with a short grey beard and a straw hat, a rolled-up linen shirt, a fishing rod over one shoulder and a hay scythe over the other, an ironic patient look. Behind him half of the landscape is lake with a wooden boat and half is a mown meadow.',
+  'slivnica-2': 'Polhar Jernej, a dormouse trapper of the Snežnik forests: a wiry man with a big brown moustache and a round grey fur cap, a brown wool coat, an oil lantern in his raised hand, a finger on his lips for silence, two sleepy dormice with big dark eyes on a beech branch beside him. Dark beech forest at night behind.',
+  'slivnica-3': 'Coprnica Neža, a young clumsy witch who is still learning to fly: a cheerful freckled young woman with messy pink-brown hair, a crooked pointed violet hat with a leaf stuck on it, a broom with a bent handle in her arms, a bandage on her cheek and a wide friendly grin. Full moon and treetops behind.',
+  'slivnica-sef': 'Strina Uršula, the leader of the witches on Slivnica: a formidable plump old village aunt with silver hair under a black embroidered headscarf, a necklace of amber beads, sharp clever green eyes and a knowing half-smile, holding a long wooden ladle above a steaming cauldron with green glow. Behind her the bare top of Mount Slivnica under a hail cloud and a moon.',
+});
+
 /** Ročni opisi ozadij pokrajin (id pokrajine → opis). */
 export const LANDSCAPES = {
   pohorje: 'Pohorski gozd at dusk: a deep dark forest of tall spruces and firs on rolling Pohorje hills, mossy roots and boulders, narrow winding forest paths, a few tiny warm lantern glows from gnome burrow entrances among the roots, a small dark mountain bog lake with mist in a clearing. Palette of deep greens and earthy browns.',
@@ -78,6 +86,8 @@ export const LANDSCAPES = {
   triglav: 'Triglavsko pogorje: the high Julian Alps with the three-headed peak of Triglav in the distance, sharp limestone ridges, snow fields and glittering ice, a golden morning sun breaking through the ridges, steep scree slopes and a high alpine meadow with small pink Triglav roses in the lower part. Palette of cold blue-grey with warm gold light.',
   morin: 'Morin grad, the castle of eternal winter at the edge of the world: a dark frozen land under a deep blue night, snow-covered dead trees and icy cliffs, a cold dark castle with tall spires on a far cliff glowing faintly ice-blue, a frozen stream winding toward it, gentle falling snow and a few cold real stars. Palette of indigo, violet and ice blue.',
 };
+
+LANDSCAPES.slivnica = 'Mount Slivnica and Lake Cerknica at dusk: a broad rounded mountain with a grassy bare top under a thin cloud cap, below it the wide shallow intermittent lake with reed beds, small wooden boats and round sinkholes where water drains, patches of meadow between the water, a few pale green will-o\'-the-wisp lights, a violet evening sky. Palette of deep teal, violet and dark green.';
 
 /** Vozlišča dvobojev z lastnim portretom (vrstni red zemljevida). */
 export const PORTRAIT_NODES = NODES.filter(n => n.kind === 'duel');

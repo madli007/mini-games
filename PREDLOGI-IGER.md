@@ -32,7 +32,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 58. Alu obramba (aluminijasta tovarna) | 🟡 1. in 2. del (`475a09e`, `db189d6`) | `games/alu-obramba/` (prompta 81 in 82; 83–84 čakata) |
 | 74. Letalska patrulja (C64 slog, izvedba točke 29) | ✅ 1. in 2. del (`aa3c06c`, `445eb3f`) | `games/patrulja/` (prompta 58, 59) |
 | 72. Kamnito kolo (C64 slog) | ✅ 1. del (`4dd3b93`), 2. del (`fe8bd82`) | `games/kolo/` (prompt 60), prompt 61 |
-| 77. Arkana (zbirateljska igra s kartami, paketki, trgovanje) | 🟡 (📝 77) | `games/arkana/` (72 ✅, 73 ✅, 74 ✅, 75 ✅, 76 ✅), prompt 77 |
+| 77. Arkana (zbirateljska igra s kartami, paketki, trgovanje) | ✅ | `games/arkana/` (72–77 ✅) |
 | 83. Nočna straža (taktika s kartami, samo za enega igralca) | 🟡 prototip (`73f75f5`), čaka odločitev | [`prompts/nocna-straza/NACRT.md`](prompts/nocna-straza/NACRT.md) (velika serija), `prototypes/nocna-straza/` |
 | Vse ostale točke | ⬜ | — |
 
@@ -856,7 +856,7 @@ Kamnito kolo (lahko skupaj z Jamarjem).
 
 ### Zbirateljska igra s kartami (5. 12. 2026)
 
-77. 🟡 **Arkana (zbirateljska igra s kartami v duhu Yu-Gi-Oh)** — 1. del narejen (prompt 72, `9f9a58e`: motor, set 1, decki, trening, peskovnik), 2. del (prompt 73, `845b085`: iskre, zbirka, paketki, album, prah), 3. del (prompt 74, `9fa864b`: kampanja »Dežela arkan«), 4. del (prompt 75, `a5dac1f`: dvoboj online, paketni turnir), 5. del (prompt 76, `4d5d6f0`: menjava in tržnica); 77 čaka — ★★★ (delovno ime; drugi predlogi: *Karte usode*,
+77. ✅ **Arkana (zbirateljska igra s kartami v duhu Yu-Gi-Oh)** — 1. del narejen (prompt 72, `9f9a58e`: motor, set 1, decki, trening, peskovnik), 2. del (prompt 73, `845b085`: iskre, zbirka, paketki, album, prah), 3. del (prompt 74, `9fa864b`: kampanja »Dežela arkan«), 4. del (prompt 75, `a5dac1f`: dvoboj online, paketni turnir), 5. del (prompt 76, `4d5d6f0`: menjava in tržnica), 6. del (prompt 77: 2 proti 2, uganka dneva, 2. komplet »Mrak nad Barjem«, kozmetika) — ★★★ (delovno ime; drugi predlogi: *Karte usode*,
     *Dvoboj senc*) — dvoboji s kartami, **odpiranje paketkov**, zbirka, deckbuilding, trgovanje in tržnica
     - **Občutek:** dvoboj dveh igralcev s **pošastmi** (napad/obramba, položaj napad ali obramba, karta lahko leži
       obrnjena), **uroki** in **pastmi** (odziv v nasprotnikovi potezi), žrtvovanje šibkejših pošasti za priklic

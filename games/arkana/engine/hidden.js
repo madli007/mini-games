@@ -43,7 +43,10 @@ export const canonDeck = deck => deck.slice().sort().join(',');
 
 export const commitOf = (seed, deck) => sha256hex(`${seed}|${canonDeck(deck)}`);
 export const rcOf = r => sha256hex(`r|${r}`);
-export const sharedOf = (rA, rB) => sha256hex(`${rA}|${rB}`);
+/** Skupno seme iz prispevkov vseh igralcev po sedežih (2 v dvoboju, 4 v 2v2). */
+export const sharedOf = (...rs) => sha256hex(rs.join('|'));
+/** me je sedež, seznam sedežev (jaz + boti, katerih karte so znane vsem) ali 'all'. */
+const mineOf = (me, p) => me === 'all' || me === p || (Array.isArray(me) && me.includes(p));
 
 /** Zasebni vrstni red decka (vrh = indeks 0). */
 export async function privateOrder(seed, shared, deck) {
@@ -97,7 +100,7 @@ export function makeOracle({ me, tape = [], check = false }) {
       return v;
     }
     if (check) throw desync(`trak prekratek (${key})`);
-    if (me === 'all' || owner === me || known) {
+    if (mineOf(me, owner) || known) {
       const v = compute();
       out.push([key, v]);
       i++;
@@ -120,7 +123,7 @@ export function makeOracle({ me, tape = [], check = false }) {
 export function propose(state, a, me, tape = []) {
   const o = makeOracle({ me, tape });
   try {
-    const result = applyAction(state, a, { trusted: a.p !== me || tape.length > 0, oracle: o });
+    const result = applyAction(state, a, { trusted: !mineOf(me, a.p) || tape.length > 0, oracle: o });
     return { done: true, tape: o.tape, result };
   } catch (e) {
     if (e.code === 'need_info') return { done: false, tape: o.tape, need: e.owner };
@@ -160,7 +163,7 @@ export function sane(state, a) {
  */
 export function applyMove(state, move, me) {
   const a = move.a;
-  if (a.p !== me && !sane(state, a)) throw Object.assign(new Error('nedovoljena poteza nasprotnika'), { code: 'bad_move' });
+  if (!mineOf(me, a.p) && !sane(state, a)) throw Object.assign(new Error('nedovoljena poteza nasprotnika'), { code: 'bad_move' });
   const o = makeOracle({ me, tape: move.t || [] });
   let r;
   try { r = applyAction(state, a, { trusted: true, oracle: o }); }
@@ -195,7 +198,7 @@ export async function verifyDuel(o) {
     const why = await o.deckOk?.(p, R.deck);
     if (why) return { ok: false, p, reason: why };
   }
-  const shared = await sharedOf(setups[0].r, setups[1].r);
+  const shared = await sharedOf(...setups.map(x => x.r));
   if (o.shared && o.shared !== shared) return { ok: false, reason: 'skupno seme se ne ujema' };
   const orders = [];
   for (let p = 0; p < n; p++) orders.push(await privateOrder(reveals[p].seed, shared, reveals[p].deck));

@@ -4,7 +4,7 @@
    napredek po kompletu, redkosti in različicah, pregled karte z »Izdelaj« / »Razstavi«.
    Album prijatelja je samo za branje (zbirke so berljive vsem prijavljenim).
    ===================================================================== */
-import { ALL_CARDS, CARD } from '../cards/index.js';
+import { ALL_CARDS, CARD, SETS } from '../cards/index.js';
 import { cardHTML, esc, textOf } from './card.js';
 import { RARITY_NAME, typeLine } from '../engine/describe.js';
 import { ELEMENTS } from '../engine/vocab.js';
@@ -13,7 +13,6 @@ import { col, applyState, errText } from '../collection.js';
 import { tiltHTML, tiltAll } from './tilt.js';
 import { dismantleSurplus, walletHTML } from './packs.js';
 import * as SND from '../sound.js';
-import { KAMPANJA } from '../cards/kampanja.js';
 import { NODES } from '../campaign/data.js';
 import { mk, loadMarket, sellDialog } from './market.js';
 import { lowestPrice, tradable } from '../market/logic.js';
@@ -30,19 +29,21 @@ const best = rows => (rows.some(r => r.finish === 'duh') ? 'duh' : rows.some(r =
 export function albumScreen(ctx) {
   const { hub, ui, root } = ctx;
   const mine = !ctx.other;
-  const f = { q: '', type: '', el: '', rar: '', have: '' };
+  const f = { q: '', type: '', el: '', rar: '', have: '', set: ctx.set || 'zora' };   // set: zora | mrak | kampanja
   const coll = () => (mine ? col.coll : ctx.other.coll);
 
   function render() {
     const c = coll();
-    const pr = albumProgress(c);
+    const pr = albumProgress(c, SETS[f.set].cards);
+    const tab = k => { const p = albumProgress(c, SETS[k].cards).all; return `<button class="mg-btn mg-btn--small ${f.set === k ? 'mg-btn--primary' : 'mg-btn--ghost'}" data-set="${k}" role="tab" aria-selected="${f.set === k}">${SETS[k].icon} ${esc(SETS[k].name)} <small>${p[0]}/${p[1]}</small></button>`; };
     const who = mine ? '' : `<div class="mg-row" style="gap:8px;align-items:center">Album igralca ${ui.who(ctx.other.player, 'sm', { link: false })}</div>`;
     root.innerHTML = `<section class="ak-screen mg-container ak-albumscr">
       <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← ${mine ? 'Meni' : 'Moj album'}</button><h2 class="ak-h2" style="margin:0">Album</h2></div>${mine ? walletHTML() : who}</div>
       <div class="mg-card mg-stack" style="gap:8px">
-        <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap"><b>Zora arkan: ${pr.all[0]}/${pr.all[1]} kart (${pct(pr.all)} %)</b><span class="mg-small mg-muted">◈ ultimativne: ${pr.ultimativna} · ✧ duh: ${pr.duh}</span></div>
+        <div class="mg-row" style="gap:6px;flex-wrap:wrap" role="tablist" aria-label="Komplet">${Object.keys(SETS).map(tab).join('')}</div>
+        <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap"><b>${esc(SETS[f.set].name)}: ${pr.all[0]}/${pr.all[1]} kart (${pct(pr.all)} %)</b><span class="mg-small mg-muted">◈ ultimativne: ${pr.ultimativna} · ✧ duh: ${pr.duh}</span></div>
         <div class="ak-pbar"><i style="width:${pct(pr.all)}%"></i></div>
-        <div class="ak-prog">${['navadna', 'redka', 'super', 'ultra'].map(r => `<div><small>${RARITY_NAME[r]}: ${pr[r][0]}/${pr[r][1]}</small><div class="ak-pbar"><i style="width:${pct(pr[r])}%"></i></div></div>`).join('')}</div>
+        <div class="ak-prog">${['navadna', 'redka', 'super', 'ultra'].filter(r => pr[r][1]).map(r => `<div><small>${RARITY_NAME[r]}: ${pr[r][0]}/${pr[r][1]}</small><div class="ak-pbar"><i style="width:${pct(pr[r])}%"></i></div></div>`).join('')}</div>
       </div>
       <div class="ak-db__filters">
         <input class="mg-input" data-f="q" placeholder="Išči ime …" aria-label="Iskanje" value="${esc(f.q)}">
@@ -60,6 +61,7 @@ export function albumScreen(ctx) {
     for (const k of ['type', 'el', 'rar', 'have']) root.querySelector(`[data-f="${k}"]`).value = f[k];
     grid();
     root.querySelectorAll('[data-f]').forEach(el => el.addEventListener('input', () => { f[el.dataset.f] = el.value; grid(); }));
+    root.querySelectorAll('[data-set]').forEach(b => { b.onclick = () => { SND.play('page'); f.set = b.dataset.set; ctx.set = f.set; render(); }; });
     root.querySelector('[data-back]').onclick = () => { SND.play('click'); ctx.onBack(); };
     root.querySelector('[data-grid]').addEventListener('click', e => { const el = e.target.closest('[data-id]'); if (el) { SND.play('page'); detail(el.dataset.id); } });
     root.querySelector('[data-surplus]')?.addEventListener('click', async () => { const r = await dismantleSurplus(ctx); if (r) { ctx.onChanged?.('dismantle', r); render(); } });
@@ -72,6 +74,7 @@ export function albumScreen(ctx) {
     const q = f.q.trim().toLowerCase();
     const list = ALL_CARDS.filter(d => {
       const n = counts[d.id] || 0;
+      if (d.set !== f.set) return false;
       if (f.type && d.type !== f.type) return false;
       if (f.el && d.element !== f.el) return false;
       if (f.rar && d.rarity !== f.rar) return false;
@@ -88,10 +91,7 @@ export function albumScreen(ctx) {
       const hint = !n && d.set === 'kampanja' && FROM[d.id] ? `<span class="ak-reward-hint">${FROM[d.id].boss ? '👑 Nagrada šefa' : 'Nagrada'}: ${esc(FROM[d.id].name)}</span>` : '';
       return `<div class="ak-cell" data-id="${d.id}">${cardHTML(d, { size: 'm', finish: n ? best(rows) : null, missing: !n })}${hint}${n ? `<span class="ak-own">×${n}</span>` : ''}<span class="ak-no">${cardNo(d.id)}</span></div>`;
     };
-    const zora = list.filter(d => d.set !== 'kampanja'), kamp = list.filter(d => d.set === 'kampanja');
-    const kHave = KAMPANJA.filter(d => counts[d.id]).length;
-    root.querySelector('[data-grid]').innerHTML = list.length ? zora.map(cell).join('')
-      + (kamp.length ? `<h3 class="ak-h3 ak-albhead" style="grid-column:1/-1"><span>🗺 Kampanja — ekskluzivne karte</span><small class="mg-muted">${kHave}/${KAMPANJA.length} · samo kot nagrada šefov in nasprotnikov</small></h3>${kamp.map(cell).join('')}` : '')
+    root.querySelector('[data-grid]').innerHTML = list.length ? (f.set === 'kampanja' ? '<p class="mg-small mg-muted" style="grid-column:1/-1;margin:0">Ekskluzivne karte: samo kot nagrada šefov in nasprotnikov v kampanji.</p>' : '') + list.map(cell).join('')
       : '<p class="mg-muted">Nobena karta ne ustreza filtrom.</p>';
   }
 

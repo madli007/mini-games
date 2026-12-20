@@ -3783,3 +3783,35 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 ## Ni bilo preverjeno (dvoboj)
 - Pravi telefoni, pravi TV in različna omrežja; zvok na uho.
 - Pravi dvoboj z več kot 4 igralci (10 le kot prikaz).
+
+# Arkana — 2 proti 2, uganka dneva, 2. komplet, kozmetika, 6. del (prompt 77, 20. 12. 2026)
+
+## Načrt
+- [x] §2 Uganka dneva: reševalnik, generator (60 ugank), arhiv, niz, lestvica prvega poskusa
+- [x] §1 Dvoboj 2 proti 2: motor, bot, commit-reveal s štirimi sedeži, boti na praznih mestih, plošča za telefon in namizje, nagrade na strežniku
+- [x] §3 2. komplet »Mrak nad Barjem«: 80 kart, Zveza in Prebujenje, 2 decka, paketek, album, tržnica, 6. pokrajina, risbe SVG
+- [ ] §3 Slike kart 2. kompleta iz Codexa (80 + karta kampanje), 4 portreti in 1 pokrajina: riše se po skupinah, stanje v `art/STATUS.md`
+- [x] §4 Kozmetika: 12 predmetov (hrbtišče, podloga, ovitek), trije samo za iskre
+- [x] §5 README igre, glavni README
+
+## Dnevnik
+- **Dvoboj 1 proti 1 je nespremenjen** (prstni odtis iger pred in po spremembi motorja je enak).
+- **Popravljeno: izgubljena izbira začetne roke.** Če je med odprtim oknom svojo roko potrdil kdo drug, se je izbira tiho zavrgla in igra je čakala
+  do izteka časa. Pokazalo se je šele na Supabaseu, veljalo pa je tudi za 1 proti 1 (`canMulligan` v `ui/board.js`, test).
+- **Popravljeno v `shared/hub.js`: izgubljen dosežek.** Vzporedni zapisi v isti profil so lahko končali z »deadlock detected«; dosežki gredo zdaj
+  eden za drugim in se ob takem zavračanju ponovijo. Velja za vse igre.
+- 6. pokrajina na zemljevidu: rimska številka VI, imeni šefinje in skrinje nista več odrezani.
+- Migracije na Supabaseu (4): kozmetika za iskre, 2 proti 2 (dve), podatki 2. kompleta. Paketek »mrak« je do objave vračal `unknown_set`.
+
+## Preverjanja
+- `node tests/run-node.mjs` 762/762. Simulacija 8 deckov × 100 dvobojev: vsi pari 37–63 %, prvi igralec 51 %.
+- Supabase z dvema testnima profiloma (izbrisana skupaj s sobo): paketek 2. kompleta, nakup za kovance in za iskre, zavrnjen nakup brez isker, kozmetika
+  vidna nasprotniku, celoten 2 proti 2 (2 človeka + 2 bota) z osvežitvijo obeh sredi igre, preverjena igra in +30 ✦ zmagovalcu, revanša, odhod igralca
+  (2 minuti, nato zmaga), uganka in lestvica dneva. Poteze je izbiral bot prek istega odjemalca, klikani so bili gumbi, decki in začetna roka.
+- Goljufije na strežniku (povrnjeno): napačna ekipa, menjava ekipe, nagrada pred koncem ali dvakrat, razkrit deck med igro, nakup in oprema brez pravice.
+- Enakost žreba JS = SQL za oba kompleta; svetovalca za varnost in hitrost brez novih opozoril.
+- Offline: 2 proti 2 v dveh zavihkih do konca, osvežitev, uganka. Telefon 375 × 812 in namizje: plošča, uganka, album, paketki, zemljevid, trgovina.
+
+## Ni bilo preverjeno
+- **Človeško igranje:** ravnovesje 2 proti 2, težavnost ugank in zabavnost novih kart. Štirje ljudje v živo (le test protokola).
+- Pravi telefoni in različna omrežja. Odhod hosta v 2 proti 2 na Supabaseu (offline in v testu protokola da).
