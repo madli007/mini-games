@@ -72,7 +72,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 16 | [frnikole](16-frnikole.md) | Dirka frnikol: solo Dirkalni dan | 1 | ✅ | `59eb0ba` | 03, 07 |
 | 17 | [frnikole-multiplayer](17-frnikole-multiplayer.md) | Dirka frnikol: multiplayer | 2 | ⬜ | | 16 ✅ |
 | 18 | [frnikole-stave](18-frnikole-stave.md) | Dirka frnikol: stave s kovanci | 3 | ⬜ | | 17 (priporočeno) |
-| 19 | [krogla-dirka](19-krogla-dirka.md) | Hrčkova krogla: dirka (multiplayer) | — | ✅ | `COMMITHASH` | 07 ✅ |
+| 19 | [krogla-dirka](19-krogla-dirka.md) | Hrčkova krogla: dirka (multiplayer) | — | ✅ | `b5b36ab` | 07 ✅ |
 | 20 | [krogla-okras](20-krogla-okras.md) | Hrčkova krogla: okolica prog | — | ✅ | `a5da897` | 05 ✅ |
 | 21 | [frnikole-kaos](21-frnikole-kaos.md) | Dirka frnikol: Kaos dirka | 4 | ⬜ | | 16 ✅ |
 | 22 | [pinball-motor](22-pinball-motor.md) | Pinball: miza kot modul | 1/4 | ✅ | `89d8a4c` | — |

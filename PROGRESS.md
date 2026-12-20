@@ -3686,7 +3686,7 @@ Igra: `prototypes/nocna-straza/` (ni v `games.json`), `?seed=` ponovi bitko, `?p
 - **Ali je zabavno:** to odloči uporabnik. Občutek udarca v polni hitrosti (brskalnik v aplikaciji je risal le okoli 19 sličic na sekundo).
 - Zvok na uho, vibracija, pravi telefon in `prefers-reduced-motion`.
 
-# Hrčkova dirka — dirka hrčkov v živo (prompt 19, 20. 12. 2026, commit `COMMITHASH`)
+# Hrčkova dirka — dirka hrčkov v živo (prompt 19, 20. 12. 2026, commit `b5b36ab`)
 
 Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in format prog: njen README).
 

@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Hrčkova krogla — Dirka (multiplayer na širokih progah)
 
-> **Stanje:** ✅ narejeno 20. 12. 2026 (commit `COMMITHASH`) → `games/dirka/`
+> **Stanje:** ✅ narejeno 20. 12. 2026 (commit `b5b36ab`) → `games/dirka/`
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/19-krogla-dirka.md in ga v celoti izvedi.«**
