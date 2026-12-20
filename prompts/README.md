@@ -67,7 +67,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 12 | [skoki-tekma](12-skoki-tekma.md) | Smučarski skoki: tekma | 2/3 | ✅ | `ab9c933`, `ce81cbf` | 11 ✅ |
 | 13 | [skoki-pokal](13-skoki-pokal.md) | Smučarski skoki: pokal | 3/3 | ✅ | `8936bc0` | 12 ✅, 29 ✅ |
 | 14 | [herodle-nacini](14-herodle-nacini.md) | Herodle, 2. faza | 2/3 | ✅ | `e3f8d5a` | 09 |
-| 15 | [herodle-dvoboj](15-herodle-dvoboj.md) | Herodle, 3. faza: dvoboj 2–10 igralcev, TV pogled | 3/3 | ✅ | `HASH` | 14 ✅ |
+| 15 | [herodle-dvoboj](15-herodle-dvoboj.md) | Herodle, 3. faza: dvoboj 2–10 igralcev, TV pogled | 3/3 | ✅ | `f0952c2` | 14 ✅ |
 | 16 | [frnikole](16-frnikole.md) | Dirka frnikol: solo Dirkalni dan | 1 | ✅ | `59eb0ba` | 03, 07 |
 | 17 | [frnikole-multiplayer](17-frnikole-multiplayer.md) | Dirka frnikol: multiplayer | 2 | ⬜ | | 16 ✅ |
 | 18 | [frnikole-stave](18-frnikole-stave.md) | Dirka frnikol: stave s kovanci | 3 | ⬜ | | 17 (priporočeno) |

@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Herodle — 3. faza (dvoboj 2–10 igralcev, TV pogled)
 
-> **Stanje:** ✅ narejeno 20. 12. 2026 (commit `HASH`)
+> **Stanje:** ✅ narejeno 20. 12. 2026 (commit `f0952c2`)
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/15-herodle-dvoboj.md in ga v celoti izvedi.«**
