@@ -3,7 +3,7 @@
    predpomnjeno platno). Z AI sliko hale ali z rezervno halo iz kode.
    ===================================================================== */
 import { metal, box, circle, line, glow } from './paint.js';
-import { ROWS, COLS } from './view.js';
+import { COLS } from './view.js';
 
 /** Rezervno ozadje strehe: večerno nebo, obrisi tovarne, dimniki. */
 function drawRoof(c, v) {
@@ -68,7 +68,7 @@ export function paintBackground(c, v, L, img) {
   } else if (L.roof) drawRoof(c, v); else drawHall(c, v, L.night);
 
   // pas pred tovarno (viličarji) in polja
-  const a = v.cell(0, 0), b = v.cell(ROWS - 1, COLS - 1);
+  const ROWS = v.rows || 5, a = v.cell(0, 0), b = v.cell(ROWS - 1, COLS - 1);
   const x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), bw = v.portrait ? v.cw * ROWS : v.cw * COLS, bh = v.portrait ? v.ch * COLS : v.ch * ROWS;
   c.save();
   c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 16; c.shadowOffsetY = 4;

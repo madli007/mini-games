@@ -1,0 +1,95 @@
+{
+  "id": "c-01",
+  "name": "Dva para rok",
+  "world": 1,
+  "size": 5,
+  "coop": 2,
+  "start": 150,
+  "text": [
+    "Dva para rok, ena hala. Vsak skrbi za svoje vrste, ingote pa lahko podarita."
+  ],
+  "waves": [
+    {
+      "t": 34,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 2
+    },
+    {
+      "t": 56,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 3
+    },
+    {
+      "t": 78,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 5
+    },
+    {
+      "t": 100,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 7
+    },
+    {
+      "t": 122,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 8
+    },
+    {
+      "t": 144,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 14,
+      "big": true
+    },
+    {
+      "t": 174,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 11
+    },
+    {
+      "t": 196,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 13
+    },
+    {
+      "t": 218,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 14
+    },
+    {
+      "t": 240,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 20,
+      "big": true
+    }
+  ]
+}

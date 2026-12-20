@@ -3815,3 +3815,40 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 ## Ni bilo preverjeno
 - **Človeško igranje:** ravnovesje 2 proti 2, težavnost ugank in zabavnost novih kart. Štirje ljudje v živo (le test protokola).
 - Pravi telefoni in različna omrežja. Odhod hosta v 2 proti 2 na Supabaseu (offline in v testu protokola da).
+
+# Alu obramba — co-op do 4 in versus v živo, 3. del (prompt 83, 20. 12. 2026)
+
+## Načrt
+- [x] Simulacija za več igralcev: denarnice po igralcu (ločeni ali skupni ingoti), lastniki vrst in strojev, darilo, mreža 5–7 vrst, `viewFor`
+- [x] Versus v simulaciji: korozija z rjo, kotli, lijaki, rjasti sodi, ohlajanje po rjavcu, tri poti do konca (vdor, sodi, čas)
+- [x] Lockstep `net.js` (host, odjemalec, posnetek, hash, epohe) in `session.js` nad sobo huba (prenos hosta, bot za odšlega, pavza, emoti, kazalci)
+- [x] Boti korozije in branilca (tri težavnosti), uglaševanje z 200 igrami bot proti botu
+- [x] 12 co-op nivojev (5–7 vrst), co-op Preživetje z lestvico ekip, nivoji kampanje kot prosta igra za več igralcev
+- [x] `mp.js`: meni »Z prijatelji«, lobby z nastavitvami, skrita izbira kart s časom, serija na dve zmagi z menjavo strani, versus proti botu, TV, gledalci
+- [x] Napredek (`coop`, `vs`), 6 dosežkov, 2 nalogi, games.json (do 10, realtime, party, coop)
+- [x] Testi `tests/alu-obramba-3.js` (19), preverjanje v brskalniku, dokumentacija
+
+## Dnevnik
+- Stanje ostaja en JSON: igralec 0 ima denarnico v korenu stanja (kot solo), ostali v `st.pl`. Solo in stari testi so nespremenjeni.
+- `viewFor(st, p)` je `Object.create(st)` z denarnico igralca: HUD, vnos, avtopilot in boti berejo »svoj« pogled, simulacija ostane ena.
+- Prvi versus je bil neuravnotežen (branilec ni razbil nobenega soda, bot je zgradil 5 lijakov): sod 2600 → 1800, kotel 700 → 450,
+  lijak vsakih 16 s, največ 2 pri botu, na nočnih terenih brez male stiskalnice in kondenzatorja, ingoti s stropa tudi v versusu.
+- Co-op nivoji so narejeni za dva; za 3 in 4 igralce `coopLevel` doda rjavce (×1,3 in ×1,25, ker ima vsak manj vrst in svoj kup ingotov).
+- **Popravljeno med preverjanjem:** v skritem zavihku je rAF stal in host je ustavil igro vsem → časovnik (250 ms) poganja sejo, ko ni sličic;
+  delitev vrst se ni preračunala, ko se je pridružil drugi igralec; prvi `need` je bil v prvi sekundi po zagonu zavrnjen; okno rezultatov je ostalo
+  odprto čez lobby; sedež, ki je odšel med izbiro, ni dobil bota.
+
+## Preverjanja
+- `node tests/run-node.mjs` (vsi) in `tests.html`. Novi testi: lockstep s tremi odjemalci, izgubljeni paketi, razhajanje → posnetek, prenos hosta,
+  seja nad lažno sobo (osvežitev, odhod hosta, bot), pavza, pobiranje ingota, delitev vrst 2–4, darila, co-op nivoji z avtopilotoma,
+  co-op Preživetje, versus pravila, 200 iger bot proti botu (branilec ~40 %), determinizem, napredek.
+- Brskalnik, `?offline=1`, 3 zavihki (ločene identitete `?igralec=`): soba s kodo in `?room=`, co-op do konca (poraz in zmaga, TV host, 2 igralca),
+  versus 1 na 1 vse tri igre serije (časovnik izbire, menjava strani, osvežitev gosta v 3. igri, enak hash na koncu), gledalec, 2 na 2 (3 ljudje + bot) en krog,
+  odhod hosta sredi versusa (gost prevzame, bot za odšlega, gledalec ima enak hash), versus proti botu na obeh straneh do konca.
+  Konzola brez napak. Telefon 375 × 812, namizje 1024 × 768, TV 1920 × 1080 (zaslonski posnetki v podoknu so majhni).
+  V brskalniku so igre tekle pospešeno z boti na hostu (`?debug=1`, `aluDebug.net`).
+
+## Ni bilo preverjeno
+- **Supabase z več napravami** (pravi zamik, izguba paketov, prenos hosta prek omrežja); offline vse teče v enem brskalniku.
+- Človeško igranje versusa in co-opa (ravnovesje za ljudi, ne za bote), 4 ljudje v co-opu hkrati, pravi telefoni in TV.
+- Dolgo skrit zavihek hosta (brskalnik po nekaj minutah časovnike duši na 1/min).

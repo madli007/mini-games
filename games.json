@@ -648,12 +648,12 @@
   {
     "id": "alu-obramba",
     "name": "Alu obramba",
-    "description": "Postavi stiskalnice, ventilatorje in robote ter ubrani tovarno aluminija pred rjavci. Pet svetov s šefom, Preživetje, mini-igre, uganke in dnevni izziv.",
+    "description": "Ubrani tovarno aluminija pred rjavci. Kampanja s petimi svetovi, Preživetje, uganke, dnevni izziv, co-op Skupna izmena za 2–4 in versus proti koroziji.",
     "icon": "🏭",
     "path": "games/alu-obramba/",
-    "players": { "min": 1, "max": 1 },
-    "mode": "single",
-    "tags": ["strategija", "daily", "kampanja"],
+    "players": { "min": 1, "max": 10 },
+    "mode": "realtime",
+    "tags": ["strategija", "daily", "kampanja", "party", "coop"],
     "status": "live",
     "scoreOrder": "desc",
     "scoreUnit": "točk",
@@ -664,7 +664,9 @@
       { "id": "dnevni-3", "tier": "h", "text": "Na dnevnem izzivu Alu obrambe dobi 3 zvezdice", "event": "alu-obramba:daily-stars", "target": 1, "cmp": "gte", "goal": 3, "from": "2026-12-16" },
       { "id": "mini", "tier": "e", "text": "Odigraj mini-igro Alu obrambe", "event": "alu-obramba:mini", "target": 1, "from": "2026-12-17" },
       { "id": "prezivetje-10", "tier": "m", "text": "Preživi 10 valov v Preživetju Alu obrambe", "event": "alu-obramba:surv", "target": 1, "cmp": "gte", "goal": 10, "from": "2026-12-17" },
-      { "id": "w-zmage-10", "tier": "w", "text": "Zmagaj 10 nivojev Alu obrambe ta teden", "event": "alu-obramba:win", "target": 10, "from": "2026-12-21" }
+      { "id": "w-zmage-10", "tier": "w", "text": "Zmagaj 10 nivojev Alu obrambe ta teden", "event": "alu-obramba:win", "target": 10, "from": "2026-12-21" },
+      { "id": "coop", "tier": "e", "text": "Odigraj co-op Alu obrambe", "event": "alu-obramba:coop", "target": 1, "from": "2026-12-21" },
+      { "id": "vs-zmaga", "tier": "m", "text": "Zmagaj versus v Alu obrambi", "event": "alu-obramba:vs-win", "target": 1, "from": "2026-12-21" }
     ]
   }
 ]

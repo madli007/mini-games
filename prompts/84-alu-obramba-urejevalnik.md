@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Alu obramba — urejevalnik nivojev, nivoji skupnosti, tedenska izmena in trgovina (4. del)
 
-> **Stanje:** ⬜ čaka — 4/4, predpogoja 81 ✅ in 82 ✅ (83 priporočen)
+> **Stanje:** ⬜ čaka — 4/4, predpogoji 81 ✅, 82 ✅ in 83 ✅
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/84-alu-obramba-urejevalnik.md in ga v celoti izvedi.«**
@@ -127,4 +127,15 @@ V končnem odgovoru kratko povzemi: kaj je narejeno, kaj moram narediti v Supaba
 - **Ni narejeno:** uganke in mini-igre nimajo povezave za deljenje; prosta igra ima le seme in drsnike.
 
 ## Spoznanja iz 3. dela
-*(dopiše izvedba prompta 83)*
+- **Mreža ima lahko 5–7 vrst** (`size` v nivoju, `B.maxRows`); urejevalnik naj ponudi velikost in co-op oznako (`coop: 2`), validacija to že pozna.
+- **Stanje za več igralcev:** igralec 0 ima denarnico v korenu stanja, ostali v `st.pl`; stroji in ingoti imajo lastnika `o`.
+  Za posnetek zmage v urejevalniku zadošča solo (`createState` brez `players`), stari zapisi ukazov ostanejo veljavni.
+- **Ukaz nosi `p`** samo v igri z drugimi; posnetki zmage iz urejevalnika naj ga ne vsebujejo (sim ga brez `st.mp` ignorira).
+- `viewFor(st, p)` je pogled za HUD in avtopilot; avtopilot gradi samo v vrstah, kjer `mayBuild` dovoli.
+- Lockstep (`net.js`, `session.js`) je splošen: tedenska izmena ali nivo skupnosti se lahko igra v co-opu tako, da mp.js dobi nivo
+  (zdaj `levelRaw` v `mp.js` pozna co-op, Preživetje in kampanjo).
+- Co-op nivoji so v `levels/coop/` (svoj `index.json`), naložijo se ob zagonu; nivoje skupnosti je smiselno nalagati enako.
+- Versus ni nivo iz datoteke (`versusLevel(world)`); urejevalnik ga ne potrebuje.
+- Dosežki 3. dela so v `shared/achievements.js` (kategoriji `druzba`, `tekme`); nove naloge v `games.json` imajo `from: 2026-12-21`.
+- Preverjanje v brskalniku: `?debug=1` → `aluDebug.net` (seja), `aluDebug.net.speed = () => 20` pospeši igro (samo host), boti na hostu
+  (`aluDebug.net.bots.set(sedež, botFor(...))`) odigrajo celo serijo v pol minute.

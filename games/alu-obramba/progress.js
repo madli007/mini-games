@@ -29,7 +29,9 @@ export const newProgress = () => ({
   v: VERSION, levels: {}, over: {}, minis: {}, puz: {}, deep: {}, surv: {}, run: { n: 0, st: null }, daily: {},
   buy: { slots: 0, helper: false, skins: [], ups: [], start: false, fast: false, cards: [] }, skin: 'rumen', card: 'navadna',
   pick: [], seenE: [], tips: [], extra: 0, stats: { kills: 0, games: 0, by: {}, placed: {} },
+  coop: {}, vs: { games: 0, b: 0, k: 0, hard: [] },
 });
+const COOP = /^(c-\d{2}|surv-\w{1,12}|\d{1,2}-\d{1,2})$/;
 
 const int = (v, max = 1e6) => (Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -67,6 +69,8 @@ export function sanitize(p) {
   o.seenE = cleanList(p.seenE, ENEMY_IDS);
   o.tips = cleanList(p.tips, HINT_IDS);
   o.extra = int(p.extra);
+  o.coop = marks(p.coop, k => COOP.test(k));
+  if (isObj(p.vs)) o.vs = { games: int(p.vs.games, 1e9), b: int(p.vs.b, 1e9), k: int(p.vs.k, 1e9), hard: cleanList(p.vs.hard, ['b', 'k']) };
   if (isObj(p.stats)) o.stats = { kills: int(p.stats.kills, 1e9), games: int(p.stats.games, 1e9), by: counts(p.stats.by, Object.keys(ENEMIES)), placed: counts(p.stats.placed, UNIT_IDS) };
   return o;
 }
@@ -78,7 +82,8 @@ function cleanList(a, allowed, sort = true) {
 /** Združi dve napravi: po nivojih največ, nakupi unija, števci največ. Nič se ne sešteva dvakrat. */
 export function mergeProgress(a, b) {
   const x = sanitize(a), y = sanitize(b), o = newProgress();
-  for (const k of ['levels', 'over', 'minis', 'puz']) o[k] = maxMarks(x[k], y[k]);
+  for (const k of ['levels', 'over', 'minis', 'puz', 'coop']) o[k] = maxMarks(x[k], y[k]);
+  o.vs = { games: Math.max(x.vs.games, y.vs.games), b: Math.max(x.vs.b, y.vs.b), k: Math.max(x.vs.k, y.vs.k), hard: union(x.vs.hard, y.vs.hard) };
   for (const k of ['deep', 'surv']) o[k] = maxCounts(x[k], y[k]);
   o.run = y.run.n > x.run.n ? y.run : x.run;                  // števec n raste z vsakim shranjevanjem in brisanjem
   for (const k of new Set([...Object.keys(x.daily), ...Object.keys(y.daily)])) {
@@ -141,6 +146,7 @@ export function earned(p, levels) {
   for (const m of MINI_IDS) if (won(p, m, 'minis')) n += B.bolts.mini + B.bolts.miniStar * p.minis[m].s;
   for (const z of PUZ_IDS) if (won(p, z, 'puz')) n += B.bolts.puzzle;
   for (const d of Object.values(p.daily)) n += dailyBolts(d);
+  for (const v of Object.values(p.coop)) if (v.s > 0) n += Math.round((B.bolts.win + B.bolts.star * v.s) * B.coop.bolts);
   return n;
 }
 /** Stanje vijakov. */
@@ -186,6 +192,16 @@ export function recordSurvival(p, world, waves, r) {
 export const saveRun = (p, st) => ({ ...p, run: { n: p.run.n + 1, st } });
 /** Zmaga brez strelskih strojev (dosežek): dovoljeni so talni, enkratni, proizvodni stroji in podloge. */
 export const noShooters = placed => { const ids = Object.keys(placed); return ids.length > 0 && ids.every(u => !isAttacker(u) && (UNITS[u].ground || UNITS[u].once || UNITS[u].make || UNITS[u].base || u === 'avtokalup')); };
+
+/** Co-op »Skupna izmena«: zvezdice po igralcu (vsak v svoj napredek), manj vijakov kot solo (earned). */
+export const recordCoop = (p, id, r) => recordLevel(p, id, { ...r, bolts: Math.round((r.bolts | 0) * B.coop.bolts) }, 'coop');
+/** Versus: odigrane igre, zmage po straneh, strani, na katerih je igralec premagal težkega bota. */
+export function recordVersus(p, { won, side, hardBot = false }) {
+  const vs = { ...p.vs, games: p.vs.games + 1 };
+  if (won) vs[side] = (vs[side] || 0) + 1;
+  if (won && hardBot) vs.hard = union(vs.hard, [side]);
+  return { ...p, vs };
+}
 
 export function recordFree(p, r) {
   const o = base(p, r);

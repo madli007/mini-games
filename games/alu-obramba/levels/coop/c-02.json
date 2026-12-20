@@ -1,0 +1,109 @@
+{
+  "id": "c-02",
+  "name": "Skupna malica",
+  "world": 1,
+  "size": 5,
+  "coop": 2,
+  "start": 150,
+  "text": [
+    "Ščitarji in skakači. Dogovorita se, kdo kupi robota."
+  ],
+  "waves": [
+    {
+      "t": 34,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 2
+    },
+    {
+      "t": 56,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 2
+    },
+    {
+      "t": 78,
+      "pool": [
+        "rjavec",
+        "celada",
+        "scit"
+      ],
+      "pts": 4
+    },
+    {
+      "t": 100,
+      "pool": [
+        "rjavec",
+        "celada",
+        "scit"
+      ],
+      "pts": 6
+    },
+    {
+      "t": 122,
+      "pool": [
+        "rjavec",
+        "celada",
+        "scit",
+        "skakac"
+      ],
+      "pts": 6
+    },
+    {
+      "t": 144,
+      "pool": [
+        "rjavec",
+        "celada",
+        "scit",
+        "skakac"
+      ],
+      "pts": 12,
+      "big": true
+    },
+    {
+      "t": 174,
+      "pool": [
+        "rjavec",
+        "celada",
+        "scit",
+        "skakac"
+      ],
+      "pts": 10
+    },
+    {
+      "t": 196,
+      "pool": [
+        "rjavec",
+        "celada",
+        "scit",
+        "skakac"
+      ],
+      "pts": 10
+    },
+    {
+      "t": 218,
+      "pool": [
+        "rjavec",
+        "celada",
+        "scit",
+        "skakac"
+      ],
+      "pts": 12
+    },
+    {
+      "t": 240,
+      "pool": [
+        "rjavec",
+        "celada",
+        "scit",
+        "skakac"
+      ],
+      "pts": 17,
+      "big": true
+    }
+  ]
+}

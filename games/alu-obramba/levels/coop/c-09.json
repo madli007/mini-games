@@ -1,0 +1,120 @@
+{
+  "id": "c-09",
+  "name": "Dvojni kanal",
+  "world": 3,
+  "size": 7,
+  "coop": 2,
+  "start": 150,
+  "water": [
+    3,
+    4,
+    5
+  ],
+  "text": [
+    "Sedem vrst in sredi njih voda. Brez palet ne gre."
+  ],
+  "waves": [
+    {
+      "t": 34,
+      "pool": [
+        "rjavec",
+        "plavalec"
+      ],
+      "pts": 2
+    },
+    {
+      "t": 56,
+      "pool": [
+        "rjavec",
+        "plavalec"
+      ],
+      "pts": 3
+    },
+    {
+      "t": 78,
+      "pool": [
+        "rjavec",
+        "plavalec",
+        "potapljac"
+      ],
+      "pts": 5
+    },
+    {
+      "t": 100,
+      "pool": [
+        "rjavec",
+        "plavalec",
+        "potapljac"
+      ],
+      "pts": 5
+    },
+    {
+      "t": 122,
+      "pool": [
+        "rjavec",
+        "plavalec",
+        "potapljac",
+        "celada"
+      ],
+      "pts": 7
+    },
+    {
+      "t": 144,
+      "pool": [
+        "rjavec",
+        "plavalec",
+        "potapljac",
+        "celada"
+      ],
+      "pts": 13,
+      "big": true
+    },
+    {
+      "t": 174,
+      "pool": [
+        "rjavec",
+        "plavalec",
+        "potapljac",
+        "celada",
+        "valjar"
+      ],
+      "pts": 10
+    },
+    {
+      "t": 196,
+      "pool": [
+        "rjavec",
+        "plavalec",
+        "potapljac",
+        "celada",
+        "valjar"
+      ],
+      "pts": 11
+    },
+    {
+      "t": 218,
+      "pool": [
+        "rjavec",
+        "plavalec",
+        "potapljac",
+        "celada",
+        "valjar",
+        "vreca"
+      ],
+      "pts": 13
+    },
+    {
+      "t": 240,
+      "pool": [
+        "rjavec",
+        "plavalec",
+        "potapljac",
+        "celada",
+        "valjar",
+        "vreca"
+      ],
+      "pts": 18,
+      "big": true
+    }
+  ]
+}

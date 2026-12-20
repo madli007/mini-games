@@ -1,0 +1,113 @@
+{
+  "id": "c-06",
+  "name": "Na strehi v dvoje",
+  "world": 5,
+  "size": 5,
+  "coop": 2,
+  "start": 150,
+  "text": [
+    "Streha. Najprej nosilci, potem žerjavi."
+  ],
+  "waves": [
+    {
+      "t": 34,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 1
+    },
+    {
+      "t": 56,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 3
+    },
+    {
+      "t": 78,
+      "pool": [
+        "rjavec",
+        "celada",
+        "deznik"
+      ],
+      "pts": 4
+    },
+    {
+      "t": 100,
+      "pool": [
+        "rjavec",
+        "celada",
+        "deznik"
+      ],
+      "pts": 5
+    },
+    {
+      "t": 122,
+      "pool": [
+        "rjavec",
+        "celada",
+        "deznik",
+        "vzmetnik"
+      ],
+      "pts": 6
+    },
+    {
+      "t": 144,
+      "pool": [
+        "rjavec",
+        "celada",
+        "deznik",
+        "vzmetnik"
+      ],
+      "pts": 10,
+      "big": true
+    },
+    {
+      "t": 174,
+      "pool": [
+        "rjavec",
+        "celada",
+        "deznik",
+        "vzmetnik",
+        "plezalec"
+      ],
+      "pts": 8
+    },
+    {
+      "t": 196,
+      "pool": [
+        "rjavec",
+        "celada",
+        "deznik",
+        "vzmetnik",
+        "plezalec"
+      ],
+      "pts": 10
+    },
+    {
+      "t": 218,
+      "pool": [
+        "rjavec",
+        "celada",
+        "deznik",
+        "vzmetnik",
+        "plezalec"
+      ],
+      "pts": 11
+    },
+    {
+      "t": 240,
+      "pool": [
+        "rjavec",
+        "celada",
+        "deznik",
+        "vzmetnik",
+        "plezalec"
+      ],
+      "pts": 16,
+      "big": true
+    }
+  ]
+}

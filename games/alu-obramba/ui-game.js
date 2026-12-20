@@ -16,22 +16,44 @@ import { node, th, fillThumbs, stars, num, infoModal } from './ui-menu.js';
 
 const esc = ui.esc;
 const $ = s => document.querySelector(s);
+/** Zgradbe korozije (versus). */
+export const RIG_NAMES = {
+  kotel: { name: 'Rjasti kotel', desc: `Vsakih ${B.vs.rigs.kotel.every} s skuha ${B.vs.rigs.kotel.make} rje. Stoji pred sodom in ga ščiti pred streli.` },
+  lijak: { name: 'Lijak rje', desc: `Vsakih ${B.vs.rigs.lijak.every} s pošlje rjavca po svoji vrsti, zastonj.` },
+  sod: { name: 'Rjasti sod', desc: 'Tarča branilca. Ko branilec uniči tri, korozija izgubi.' },
+};
 
 /** Izbira strojev pred nivojem. → Promise<string[] | null> (null = nazaj) */
-export function loadout(el, { level, allowed, slots, pick, goal, title, note = '', back = '← Nazaj' }) {
+/** Kartica za izbiro: stroj, rjavec (versus: cena v rji) ali zgradba korozije. */
+export const cardInfo = id => UNITS[id] ? { name: UNITS[id].name, desc: UNITS[id].desc, cost: UNITS[id].cost }
+  : RIG_NAMES[id] ? { ...RIG_NAMES[id], cost: B.vs.rigs[id]?.cost ?? 0 }
+  : { name: ENEMIES[id]?.name || id, desc: ENEMIES[id]?.desc || '', cost: B.send[id] ?? 0 };
+/**
+ * Izbira strojev pred nivojem. → Promise<string[] | null> (null = nazaj)
+ *   timer: sekunde do samodejne potrditve (več igralcev) · ctl: { finish() } za potrditev od zunaj · foes: false = brez vrstice »Danes pridejo«
+ */
+export function loadout(el, { level, allowed, slots, pick, goal, title, note = '', back = '← Nazaj', timer = 0, ctl = null, foes: showFoes = true, go = 'Na izmeno ▶︎' }) {
   return new Promise(resolve => {
+    const UNITS = new Proxy({}, { get: (_, id) => cardInfo(id) });
     const lock = level.locked || [];
     allowed = [...new Set([...lock, ...allowed])];
     let sel = [...new Set([...lock, ...pick])].filter(u => allowed.includes(u)).slice(0, slots);
-    const foes = enemiesIn(level);
-    el.innerHTML = `<div class="ao-load"><header><h2 class="mg-title">${esc(title)}</h2>${goal ? `<p>★ Cilj: ${esc(goal)}</p>` : ''}${note ? `<p class="ao-load__note">${esc(note)}</p>` : ''}</header>
-      <div class="ao-load__foes"><b>Danes pridejo</b><div>${foes.map(k => `<button type="button" data-info="${k}" title="${esc(ENEMIES[k].name)}" aria-label="${esc(ENEMIES[k].name)}">${th(k, 44)}</button>`).join('')}</div></div>
+    const foes = showFoes ? enemiesIn(level) : [];
+    el.innerHTML = `<div class="ao-load"><header><h2 class="mg-title">${esc(title)}${timer ? ' <span class="ao-load__t" id="ldT"></span>' : ''}</h2>${goal ? `<p>★ Cilj: ${esc(goal)}</p>` : ''}${note ? `<p class="ao-load__note">${esc(note)}</p>` : ''}</header>
+      <div class="ao-load__foes${foes.length ? '' : ' mg-hidden'}"><b>Danes pridejo</b><div>${foes.map(k => `<button type="button" data-info="${k}" title="${esc(ENEMIES[k].name)}" aria-label="${esc(ENEMIES[k].name)}">${th(k, 44)}</button>`).join('')}</div></div>
       <div class="ao-load__slots" id="ldSlots"></div>
       <div class="ao-load__grid">${allowed.map(u => `<button type="button" data-u="${u}" aria-pressed="false" class="${lock.includes(u) ? 'lock' : ''}">${th(u, 56)}<b>${esc(UNITS[u].name)}</b><small>${lock.includes(u) ? '🔒 ' : ''}${level.costs?.[u] ?? UNITS[u].cost}</small></button>`).join('')}</div>
-      <footer><button class="mg-btn" type="button" id="ldBack">${back}</button><span id="ldDesc"></span><button class="mg-btn mg-btn--primary" type="button" id="ldGo">Na izmeno ▶︎</button></footer></div>`;
+      <footer>${back ? `<button class="mg-btn" type="button" id="ldBack">${back}</button>` : '<i></i>'}<span id="ldDesc"></span><button class="mg-btn mg-btn--primary" type="button" id="ldGo">${esc(go)}</button></footer></div>`;
     el.classList.remove('mg-hidden');
     fillThumbs(el);
-    const done = v => { el.classList.add('mg-hidden'); el.innerHTML = ''; resolve(v); };
+    let tm = 0, ended = false;
+    const done = v => { if (ended) return; ended = true; clearInterval(tm); el.classList.add('mg-hidden'); el.innerHTML = ''; resolve(v); };
+    if (ctl) ctl.finish = () => done(sel.length ? sel : pick.slice(0, slots));
+    if (timer) {
+      const end = performance.now() + timer * 1000;
+      const t = () => { const s = Math.max(0, Math.ceil((end - performance.now()) / 1000)); const b = el.querySelector('#ldT'); if (b) b.textContent = `⏱ ${s} s`; if (s <= 0) done(sel.length ? sel : pick.slice(0, slots)); };
+      tm = setInterval(t, 250); t();
+    }
     const say = t => { el.querySelector('#ldDesc').textContent = t; };
     const sync = last => {
       const box = el.querySelector('#ldSlots');
@@ -50,7 +72,7 @@ export function loadout(el, { level, allowed, slots, pick, goal, title, note = '
       else say('Vse reže so polne. Najprej kaj odstrani.');
     }));
     el.querySelectorAll('[data-info]').forEach(b => b.addEventListener('click', () => infoModal(b.dataset.info, [level])));
-    el.querySelector('#ldBack').addEventListener('click', () => done(null));
+    el.querySelector('#ldBack')?.addEventListener('click', () => done(null));
     el.querySelector('#ldGo').addEventListener('click', () => done(sel));
     sync();
   });
@@ -86,13 +108,14 @@ export class Hud {
     $('#progName').textContent = name;
     $('#progMarks').innerHTML = st.waves.filter(w => w.big).map(w => `<s style="left:${(w.t / st.total * 100).toFixed(1)}%"></s>`).join('');
     $('#progHead').replaceChildren(thumb('rjavec', 28));
+    const rust = !!st.L.reverse || st.side === 'k';
     $('#hudIng').classList.toggle('mg-hidden', !!st.L.belt);
-    $('#hudIng').setAttribute('aria-label', st.L.reverse ? 'Rja' : 'Ingoti');
-    if (st.L.reverse) { c.clearRect(0, 0, 80, 48); c.fillStyle = '#b5572a'; for (const [x, y, r] of [[28, 28, 13], [48, 24, 15], [40, 34, 10]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } c.fillStyle = '#f0a060'; c.beginPath(); c.arc(44, 19, 5, 0, 7); c.fill(); }
+    $('#hudIng').setAttribute('aria-label', rust ? 'Rja' : 'Ingoti');
+    if (rust) { c.clearRect(0, 0, 80, 48); c.fillStyle = '#b5572a'; for (const [x, y, r] of [[28, 28, 13], [48, 24, 15], [40, 34, 10]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } c.fillStyle = '#f0a060'; c.beginPath(); c.arc(44, 19, 5, 0, 7); c.fill(); }
     $('#cards').classList.toggle('ao-cards--belt', !!st.L.belt);
     $('#btnStart').classList.toggle('mg-hidden', st.phase !== 'priprava');
     $('#btnRepair').classList.toggle('mg-hidden', !st.L.repairs);
-    $('#btnRemove').classList.toggle('mg-hidden', !!(st.L.reverse || st.L.bowl));
+    $('#btnRemove').classList.toggle('mg-hidden', !!(st.L.reverse || st.L.bowl || st.side === 'k'));
     $('#boss').classList.add('mg-hidden');
     this.boss = false;
     this.update(st);
@@ -100,9 +123,9 @@ export class Hud {
   }
 
   build(st) {
-    const box = $('#cards'), belt = !!st.L.belt, ids = this.input.list(), D = u => UNITS[u] || ENEMIES[u], cost = u => (st.L.reverse ? B.send[u] : costOf(st, u));
+    const box = $('#cards'), belt = !!st.L.belt, ids = this.input.list(), D = u => UNITS[u] || ENEMIES[u] || RIG_NAMES[u], cost = u => (st.side === 'k' ? B.send[u] ?? B.vs.rigs[u].cost : st.L.reverse ? B.send[u] : costOf(st, u));
     box.replaceChildren(...ids.map((u, i) => {
-      const b = node(`<button type="button" class="ao-card" aria-label="${esc(D(u).name)}${belt ? '' : `, cena ${cost(u)}`}" title="${esc(D(u).name)}"><i class="ao-card__cd"></i><kbd>${(i + 1) % 10}</kbd>${belt ? '' : `<b>${cost(u)}</b>`}</button>`);
+      const b = node(`<button type="button" class="ao-card ${B.vs.rigs[u] ? 'ao-card--rig' : ''}" aria-label="${esc(D(u).name)}${belt ? '' : `, cena ${cost(u)}`}" title="${esc(D(u).name)}"><i class="ao-card__cd"></i><kbd>${(i + 1) % 10}</kbd>${belt ? '' : `<b>${cost(u)}</b>`}</button>`);
       b.prepend(thumb(u, 54));
       b.addEventListener('pointerdown', e => this.input.cardDown(i, e));
       b.addEventListener('dragstart', e => e.preventDefault());
@@ -115,13 +138,14 @@ export class Hud {
   update(st) {
     const L = this.last, ids = this.input.list().join() + (st.phase === 'priprava' ? '+' : '');
     if (ids !== this.key) { this.key = ids; this.build(st); this.sel(); }
-    if (st.L.reverse) st.L.reverse.cards.forEach((k, i) => { const o = this.cards[i], off = st.rja < B.send[k], q = st.sendT > 0 ? Math.ceil(st.sendT / (B.reverse.cd * B.hz) * 10) / 10 : 0; if (off !== o.off) { o.off = off; o.b.classList.toggle('off', off); } if (q !== o.q) { o.q = q; o.cd.style.transform = `scaleY(${q})`; } });
+    if (st.side === 'k') st.foes.forEach((f, i) => { const o = this.cards[i]; if (!o) return; const off = st.rja < (B.send[f.k] ?? B.vs.rigs[f.k].cost), q = f.cd > 0 ? Math.ceil(f.cd / f.max * 50) / 50 : 0; if (off !== o.off) { o.off = off; o.b.classList.toggle('off', off); } if (q !== o.q) { o.q = q; o.cd.style.transform = `scaleY(${q})`; } });
+    else if (st.L.reverse) st.L.reverse.cards.forEach((k, i) => { const o = this.cards[i], off = st.rja < B.send[k], q = st.sendT > 0 ? Math.ceil(st.sendT / (B.reverse.cd * B.hz) * 10) / 10 : 0; if (off !== o.off) { o.off = off; o.b.classList.toggle('off', off); } if (q !== o.q) { o.q = q; o.cd.style.transform = `scaleY(${q})`; } });
     else if (!st.L.belt) st.cards.forEach((k, i) => {
       const o = this.cards[i], q = k.cd > 0 ? Math.ceil(k.cd / k.max * 50) / 50 : 0, off = !!cardBlocked(st, k);
       if (q !== o.q) { o.q = q; o.cd.style.transform = `scaleY(${q})`; }
       if (off !== o.off) { o.off = off; o.b.classList.toggle('off', off); }
     });
-    const ing = st.L.reverse ? String(st.rja) : st.L.endless ? '∞' : String(st.ingots);
+    const ing = st.L.reverse || st.side === 'k' ? String(st.rja) : st.L.endless ? '∞' : String(st.ingots);
     if (ing !== L.ing) { L.ing = ing; $('#ingN').textContent = ing; }
     const p = Math.round(progressOf(st) * 500) / 5;
     if (p !== L.p) { L.p = p; $('#progBar').style.width = p + '%'; $('#progHead').style.left = p + '%'; }

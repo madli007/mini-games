@@ -1,0 +1,113 @@
+{
+  "id": "c-05",
+  "name": "Dim v očeh",
+  "world": 4,
+  "size": 5,
+  "coop": 2,
+  "start": 150,
+  "text": [
+    "V dimu vidi več oči več. Reflektor ne bo škodil."
+  ],
+  "waves": [
+    {
+      "t": 34,
+      "pool": [
+        "rjavec",
+        "skrivac"
+      ],
+      "pts": 2
+    },
+    {
+      "t": 56,
+      "pool": [
+        "rjavec",
+        "skrivac"
+      ],
+      "pts": 4
+    },
+    {
+      "t": 78,
+      "pool": [
+        "rjavec",
+        "skrivac",
+        "balon"
+      ],
+      "pts": 5
+    },
+    {
+      "t": 100,
+      "pool": [
+        "rjavec",
+        "skrivac",
+        "balon"
+      ],
+      "pts": 6
+    },
+    {
+      "t": 122,
+      "pool": [
+        "rjavec",
+        "skrivac",
+        "balon",
+        "celada"
+      ],
+      "pts": 8
+    },
+    {
+      "t": 144,
+      "pool": [
+        "rjavec",
+        "skrivac",
+        "balon",
+        "celada"
+      ],
+      "pts": 14,
+      "big": true
+    },
+    {
+      "t": 174,
+      "pool": [
+        "rjavec",
+        "skrivac",
+        "balon",
+        "celada",
+        "delovodja"
+      ],
+      "pts": 12
+    },
+    {
+      "t": 196,
+      "pool": [
+        "rjavec",
+        "skrivac",
+        "balon",
+        "celada",
+        "delovodja"
+      ],
+      "pts": 14
+    },
+    {
+      "t": 218,
+      "pool": [
+        "rjavec",
+        "skrivac",
+        "balon",
+        "celada",
+        "delovodja"
+      ],
+      "pts": 14
+    },
+    {
+      "t": 240,
+      "pool": [
+        "rjavec",
+        "skrivac",
+        "balon",
+        "celada",
+        "delovodja"
+      ],
+      "pts": 21,
+      "big": true
+    }
+  ]
+}

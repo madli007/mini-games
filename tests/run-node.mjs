@@ -10,7 +10,7 @@ import { planckNode } from './planck-node.mjs';
 const SLOW = [
   'jamar 2: dnevni nivo', 'jamar 2: DRUGI LOV', 'jamar: nivoji so veljavni', 'alu 2: generator ugank', 'alu: dnevni izziv',
   'gneca: dnevni nivo', 'svetisce: bot reši', 'patrulja: bot brez nesmrtnosti', 'arkana dvoboj: protokol', 'herodle7: Vsiljivec — 2000',
-  'kazino: RTP',
+  'kazino: RTP', 'alu 3: bot proti botu',
 ];
 const args = process.argv.slice(2);
 const fast = args.includes('--hitro');
@@ -70,6 +70,7 @@ const herodleSql = await readFile(new URL('supabase/games/herodle.sql', root), '
 
 const aluIdx = JSON.parse(await readFile(new URL('games/alu-obramba/levels/index.json', root), 'utf8'));
 const aluLevels = await Promise.all(aluIdx.worlds.flatMap(w => w.levels).map(async f => JSON.parse(await readFile(new URL('games/alu-obramba/levels/' + f, root), 'utf8'))));
+const aluCoop = await Promise.all(JSON.parse(await readFile(new URL('games/alu-obramba/levels/coop/index.json', root), 'utf8')).levels.map(async f => JSON.parse(await readFile(new URL('games/alu-obramba/levels/coop/' + f, root), 'utf8'))));
 const gIdx = JSON.parse(await readFile(new URL('games/gneca/levels/index.json', root), 'utf8'));
 const gnecaLevels = await Promise.all(gIdx.sets.flatMap(s => s.levels).map(async f => JSON.parse(await readFile(new URL('games/gneca/levels/' + f, root), 'utf8'))));
 
@@ -119,7 +120,7 @@ for (const m of (await readFile(new URL('games/herodle/collection.js', root), 'u
 for (const c of kroglaCups.cups || []) if (c.ach) codeAch.push({ game: 'krogla', key: c.ach, file: 'games/krogla/levels/cups.json' });
 
 const t0 = Date.now();
-const { fails, passed } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, dirkaTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql, jamarLevels, jamarChunks, jamarSql, jamarSeeds: 42, jamarBots: 6 }, { pick, onTime: (name, ms) => times.push([ms, name]) });
+const { fails, passed } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, dirkaTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, aluCoop, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql, jamarLevels, jamarChunks, jamarSql, jamarSeeds: 42, jamarBots: 6 }, { pick, onTime: (name, ms) => times.push([ms, name]) });
 console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 const top = times.filter(t => t[0] >= 3000).sort((a, b) => b[0] - a[0]).slice(0, 5);
 if (top.length) console.log('Najdaljši: ' + top.map(([ms, n]) => `${(ms / 1000).toFixed(0)} s ${n.slice(0, 40)}`).join(' · '));

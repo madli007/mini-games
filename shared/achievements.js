@@ -365,6 +365,12 @@ export const ACHIEVEMENTS = [
     ['obrnjena', 'Dvojni agent', '🦠', 'Reši vseh devet ugank Obrnjene izmene.', 'mojstrstvo'],
     ['nadgradnja', 'Tehnični pregled', '🔧', 'Postavi vseh šest nadgrajenih strojev.', 'napredek'],
     ['brez-strela', 'Brez strela', '🤫', 'Zmagaj nivo samo s talnimi, enkratnimi in proizvodnimi stroji.', 'mojstrstvo'],
+    ['skupna-izmena', 'Skupna izmena', '🤝', 'Zmagaj co-op nivo z drugimi.', 'druzba'],
+    ['cela-ekipa', 'Cela ekipa', '👷', 'Zmagaj co-op nivo s štirimi igralci.', 'druzba'],
+    ['korozija-zmaga', 'Rja ne spi', '🦠', 'Zmagaj versus kot korozija.', 'tekme'],
+    ['branilec-zmaga', 'Hala drži', '🛡️', 'Zmagaj versus kot branilec.', 'tekme'],
+    ['obrat', 'Obrat', '🔄', 'Zmagaj versus serijo, potem ko si izgubil prvo igro.', 'tekme'],
+    ['bot-tezek', 'Strojni mojster', '🤖', 'Premagaj težkega bota na obeh straneh.', 'mojstrstvo'],
   ]),
   ...T('kazino', [
     ['prvi-vrtljaj', 'Prvi vrtljaj', '🎰', 'Zavrti avtomat.', 'sreca'],

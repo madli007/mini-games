@@ -10,7 +10,7 @@ import { B } from './balance.js';
 import { ENEMIES } from './enemies.js';
 import { make } from './rng.js';
 
-const ITEM = /^([a-z]+)(?:\*(\d{1,2}))?(?::([1-5]))?$/;
+const ITEM = /^([a-z]+)(?:\*(\d{1,2}))?(?::([1-7]))?$/;
 /** "celada*2:3" → { k, n, r } (r = 0–4 ali -1) ali null. */
 export function parseItem(s) {
   const m = ITEM.exec(s);

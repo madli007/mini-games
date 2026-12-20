@@ -34,7 +34,7 @@ const DT = B.dt;
  *   cards: stroji na karticah; brez njih in brez level.given/belt se začne s fazo 'izbira' (ukaz izberi)
  *   fast, bonus: trajni izboljšavi (hitrejši pomočnik, dodatni začetni ingoti)
  */
-export function createState(raw, { seed = raw.id, cards = null, allowed = null, slots = B.slots0, helper = false, fast = false, bonus = 0 } = {}) {
+export function createState(raw, { seed = raw.id, cards = null, allowed = null, slots = B.slots0, helper = false, fast = false, bonus = 0, players = null, own = null, send = null, shared = false, freeGrid = false, mid = '' } = {}) {
   const L = normalizeLevel(raw);
   const waves = expandWaves(L, seed);
   const st = {
@@ -56,10 +56,118 @@ export function createState(raw, { seed = raw.id, cards = null, allowed = null, 
     const o = addUnit(st, u, r, c, true);
     if (f != null) o.hp = Math.round(o.hp * f);
   }
+  if (players) return setupPlayers(st, players, { own, send, shared, freeGrid, mid });
   if (L.given) setCards(st, L.given);
   else if (cards) setCards(st, cards);
   else if (!L.belt && !L.reverse) st.phase = 'izbira';
   return st;
+}
+
+/* ------------------------------------------------------------ več igralcev (3. del) */
+
+/**
+ * Igralci: st je denarnica igralca 0 (ingots, cards, rja, sendT, foes), st.pl[p − 1] denarnice ostalih.
+ * own[r] = lastnik vrste (indeks igralca, -1 = vsi). V versusu so branilci side 'b', korozija 'k'.
+ */
+function setupPlayers(st, players, { own, send, shared, freeGrid, mid }) {
+  const L = st.L, n = players.length;
+  st.side = players[0].side || 'b';
+  st.pl = players.slice(1).map(p => ({ side: p.side || 'b', ingots: L.start, cards: [], rja: 0, sendT: 0, foes: [], rjaT: 0 }));
+  st.foes = []; st.rjaT = 0;
+  const rows = st.L.size;
+  st.mp = { n, own: own ? own.slice(0, rows) : Array(rows).fill(-1), send: send ? send.slice(0, rows) : null, shared: !!shared, freeGrid: !!freeGrid, mid: mid || '', gave: 0, alt: null };
+  if (mid === 'izmenicno') {                                 // srednja vrsta izmenično: ob vsakem valu drugi lastnik
+    const r = st.mp.own.findIndex(o => o === -2);
+    const a = st.mp.own.find(o => o >= 0), b = st.mp.own.find(o => o >= 0 && o !== a);
+    if (r >= 0 && b != null) { st.mp.alt = [r, a, b]; st.mp.own[r] = a; }
+  }
+  players.forEach((p, i) => {
+    const w = walletOf(st, i);
+    if (w.side === 'k') { w.rja = L.versus ? B.vs.rja0 : 0; w.ingots = 0; w.foes = (p.foes || []).filter(k => B.send[k] || B.vs.rigs[k]).map(k => ({ k, cd: steps(B.vs.cd0), max: steps(B.vs.cd0) })); }
+    else if (p.cards) { w.cards = p.cards.filter(u => UNITS[u]).map(u => { const t = Math.min(UNITS[u].cd0, cdOf(st, u)); return { u, cd: steps(t), max: Math.max(1, steps(t)) }; }); }
+  });
+  if (L.versus) {
+    st.vs = { broken: 0, need: L.versus.need, limit: steps(L.versus.limit), zone: L.versus.zone };
+    for (const r of L.rows) addRig(st, 'sod', r, B.cols - 1, -1);
+  }
+  st.phase = 'igra';
+  return st;
+}
+/** Denarnica igralca p (0 = stanje samo). */
+export const walletOf = (st, p = 0) => (p > 0 && st.pl ? st.pl[p - 1] || st : st);
+/** Kje so ingoti igralca p (skupni ingoti: vsi pri igralcu 0). */
+export const purseOf = (st, p = 0) => (st.mp?.shared ? st : walletOf(st, p));
+/** Stran igralca: 'b' branilec, 'k' korozija. */
+export const sideOf = (st, p = 0) => walletOf(st, p).side || 'b';
+/** Kdo sme graditi v vrsti r (co-op in branilci v versusu). */
+export function mayBuild(st, r, p = 0) {
+  if (!st.mp) return true;
+  if (sideOf(st, p) === 'k') return false;
+  if (st.mp.freeGrid) return true;
+  const o = st.mp.own[r];
+  return o == null || o < 0 || o === p;
+}
+/** Kdo sme pošiljati v vrsto r (korozija v versusu; own[r] je za branilce, sendOwn za korozijo). */
+export function maySend(st, r, p = 0) {
+  if (!st.mp) return true;
+  const o = st.mp.send?.[r];
+  return o == null || o < 0 || o === p;
+}
+/** Pogled za igralca p: isto stanje, njegova denarnica (HUD, vnos, avtopilot). Samo za branje. */
+export function viewFor(st, p = 0) {
+  if (!p && !st.mp?.shared) return st;
+  const v = Object.create(st), w = walletOf(st, p);
+  v.ingots = purseOf(st, p).ingots; v.cards = w.cards; v.rja = w.rja; v.sendT = w.sendT; v.foes = w.foes; v.side = w.side; v.me = p;
+  return v;
+}
+
+/** Zgradba korozije (versus): sod (tarča), kotel (rja), lijak (rjavci). o = lastnik, -1 = nihče. */
+export function addRig(st, k, r, c, o) {
+  const d = B.vs.rigs[k];
+  const g = { id: st.nid++, k, r, c, hp: d.hp, max: d.hp, t: steps(d.every || 0), o, hit: 0 };
+  (st.rigs ||= []).push(g);
+  return g;
+}
+export const rigAt = (st, r, c) => (st.rigs ? st.rigs.find(g => g.r === r && g.c === c) || null : null);
+/** Najbolj leva zgradba korozije v vrsti med x0 in x1. */
+function rigIn(st, r, x0, x1) {
+  if (!st.rigs) return null;
+  let best = null;
+  for (const g of st.rigs) if (g.r === r && g.hp > 0 && g.c + 0.5 >= x0 && g.c + 0.3 <= x1 && (!best || g.c < best.c)) best = g;
+  return best;
+}
+function hurtRig(st, g, dmg) {
+  if (g.hp <= 0) return;
+  g.hp -= dmg; g.hit = 4;
+  if (g.hp > 0) return;
+  ev(st, 'zgradba', { k: g.k, r: g.r, c: g.c, id: g.id });
+  if (g.k === 'sod') st.vs.broken++;
+}
+/** Zakaj korozija na polje ne more postaviti zgradbe ('' = lahko). */
+export function canRig(st, r, c, k, p = st.me || 0) {
+  if (!st.vs || !B.vs.rigs[k] || k === 'sod' || sideOf(st, p) !== 'k') return 'kartica';
+  if (!st.L.rows.includes(r) || c < st.vs.zone || c >= B.cols - 1 || rigAt(st, r, c) || unitAt(st, r, c) || !maySend(st, r, p)) return 'polje';
+  const w = walletOf(st, p), f = w.foes.find(o => o.k === k);
+  if (!f) return 'kartica';
+  if (w.rja < B.vs.rigs[k].cost) return 'rja';
+  return f.cd > 0 ? 'hladi' : '';
+}
+function stepVersus(st) {
+  for (let p = 0; p < st.mp.n; p++) {
+    const w = walletOf(st, p);
+    if (w.side !== 'k') continue;
+    for (const f of w.foes) if (f.cd > 0) f.cd--;
+    if (++w.rjaT >= steps(1)) { w.rjaT = 0; w.rja = Math.min(B.vs.rjaMax, w.rja + B.vs.income + Math.floor(st.step / steps(60)) * B.vs.grow); }
+  }
+  for (const g of st.rigs) {
+    if (g.hit > 0) g.hit--;
+    if (g.hp <= 0 || g.k === 'sod' || --g.t > 0) continue;
+    const d = B.vs.rigs[g.k];
+    g.t = steps(d.every);
+    if (g.k === 'kotel') { const w = walletOf(st, g.o); w.rja = Math.min(B.vs.rjaMax, w.rja + d.make); ev(st, 'rja', { r: g.r, c: g.c, v: d.make, p: g.o }); }
+    else if (g.k === 'lijak') { addEnemy(st, d.spawn, g.r, g.c + 0.4); ev(st, 'lijak', { r: g.r, c: g.c }); }
+  }
+  if (st.rigs.some(g => g.hp <= 0)) st.rigs = st.rigs.filter(g => g.hp > 0);
 }
 
 export const costOf = (st, u) => st.L.costs?.[u] ?? UNITS[u].cost;
@@ -119,10 +227,11 @@ export function addEnemy(st, k, r, x = B.spawnX) {
   return e;
 }
 
-export function addDrop(st, r, x, v, { kind = 'ingot', fall = 0 } = {}) {
+export function addDrop(st, r, x, v, { kind = 'ingot', fall = 0, o = null } = {}) {
   const d = { id: st.nid++, kind, r, x, v: kind === 'ingot' ? v * st.L.ingotMul : v, age: 0, fall };
+  if (st.mp) d.o = kind === 'ingot' ? dropOwner(st, r, o) : -1;
   st.drops.push(d);
-  ev(st, 'ingot', { id: d.id, r, x, kind });
+  ev(st, 'ingot', { id: d.id, r, x, kind, o: d.o });
   return d;
 }
 
@@ -147,9 +256,11 @@ export function hurt(st, e, dmg, front = false) {
 /* ------------------------------------------------------------ ukazi */
 
 /** Ali je polje prosto za stroj? id: kateri stroj (podloge, nadgradnje); brez njega navaden stroj. */
-export function canPlaceAt(st, r, c, id = '') {
+export function canPlaceAt(st, r, c, id = '', p = st.me || 0) {
   if (!Number.isInteger(c) || c < 0 || c >= B.cols || !st.L.rows.includes(r) || heapAt(st, r, c) || rustAt(st, r, c) || crateAt(st, r, c)) return false;
   if (st.L.boss && c >= B.cols - B.boss.cols) return false;
+  if (st.mp && !mayBuild(st, r, p)) return false;
+  if (st.vs && c >= st.vs.zone) return false;
   const d = UNITS[id] || {}, u = unitAt(st, r, c), wet = isWater(st, r);
   if (d.roll) return c < B.bowl.cols;
   if (d.over) return !!u && u.u === d.over;
@@ -160,21 +271,24 @@ export function canPlaceAt(st, r, c, id = '') {
   return !u;
 }
 /** Zakaj stroja ni mogoče postaviti na polje: 'splav' | 'nosilec' (manjka podloga), 'nadgradnja' ali 'polje'. */
-export function placeProblem(st, r, c, id) {
+export function placeProblem(st, r, c, id, p = st.me || 0) {
   const inside = Number.isInteger(c) && c >= 0 && c < B.cols && st.L.rows.includes(r);
+  if (inside && st.mp && !mayBuild(st, r, p)) return 'tuja';
+  if (inside && st.vs && c >= st.vs.zone) return 'korozija';
   if (inside && UNITS[id].over) return 'nadgradnja';
   return inside && needsBase(st, r, c, id) && !unitAt(st, r, c) ? (st.L.roof ? 'nosilec' : 'splav') : 'polje';
 }
 /** Razlog, zakaj kartice ni mogoče igrati ('' = lahko). */
-export function cardBlocked(st, card) {
+export function cardBlocked(st, card, p = st.me || 0) {
   if (card.cd > 0) return 'hladi';
-  if (!st.L.endless && st.ingots < costOf(st, card.u)) return 'ingoti';
+  if (!st.L.endless && (p ? purseOf(st, p) : st).ingots < costOf(st, card.u)) return 'ingoti';
   return '';
 }
 
 function command(st, cmd) {
   if (!cmd) return;
-  const no = why => ev(st, 'napaka', { why });
+  const p = st.mp && Number.isInteger(cmd.p) && cmd.p >= 0 && cmd.p < st.mp.n ? cmd.p : 0;
+  const no = why => ev(st, 'napaka', { why, p });
   if (cmd.t === 'izberi') {
     if (st.phase !== 'izbira' || !Array.isArray(cmd.u)) return;
     const lock = (st.L.locked || []).filter(u => UNITS[u]);
@@ -184,15 +298,29 @@ function command(st, cmd) {
   }
   if (cmd.t === 'zacni') { if (st.phase === 'priprava') { st.phase = 'igra'; st.cards = []; ev(st, 'zacetek', {}); } return; }
   if (st.phase !== 'igra' && !(st.phase === 'priprava' && (cmd.t === 'postavi' || cmd.t === 'odstrani'))) return;
-  if (cmd.t === 'postavi') place(st, cmd, no);
+  if (cmd.t === 'postavi') place(st, cmd, no, p);
   else if (cmd.t === 'odstrani') {
     const u = unitAt(st, cmd.r, cmd.c);
-    if (!u || u.pre) { no('polje'); return; }
+    if (!u || u.pre || (st.mp && (u.o ?? 0) !== p && !st.mp.freeGrid)) { no('polje'); return; }
     st.units.splice(st.units.indexOf(u), 1);
     if (st.phase === 'priprava') st.ingots += costOf(st, u.u);          // v pripravi se lahko premisliš
-    ev(st, 'odstranjen', { u: u.u, r: u.r, c: u.c });
+    ev(st, 'odstranjen', { u: u.u, r: u.r, c: u.c, p });
   } else if (cmd.t === 'poberi') {
-    for (const id of Array.isArray(cmd.ids) ? cmd.ids : [cmd.id]) collect(st, id);
+    for (const id of (Array.isArray(cmd.ids) ? cmd.ids : [cmd.id]).slice(0, 60)) collect(st, id, p);
+  } else if (cmd.t === 'podari') {
+    const to = cmd.to;
+    if (!st.mp || st.mp.shared || !Number.isInteger(to) || to < 0 || to >= st.mp.n || to === p || sideOf(st, to) !== sideOf(st, p)) return;
+    const a = walletOf(st, p), b = walletOf(st, to), n = Math.min(B.gift, a.ingots);
+    if (n <= 0) { no('ingoti'); return; }
+    a.ingots -= n; b.ingots = Math.min(B.maxIngots, b.ingots + n); st.mp.gave += n;
+    ev(st, 'podarjeno', { p, to, n });
+  } else if (cmd.t === 'gradi') {
+    const why = canRig(st, cmd.r, cmd.c, cmd.k, p);
+    if (why) { no(why); return; }
+    const w = walletOf(st, p), f = w.foes.find(o => o.k === cmd.k);
+    w.rja -= B.vs.rigs[cmd.k].cost; f.cd = f.max = steps(B.vs.rigs[cmd.k].cd);
+    const g = addRig(st, cmd.k, cmd.r, cmd.c, p);
+    ev(st, 'zgrajen', { k: cmd.k, r: cmd.r, c: cmd.c, id: g.id, p });
   } else if (cmd.t === 'popravi') {
     const u = unitAt(st, cmd.r, cmd.c);
     if (!st.L.repairs || !u || u.hp >= UNITS[u.u].hp) { no('polje'); return; }
@@ -207,24 +335,26 @@ function command(st, cmd) {
     if (UNITS[k.k]) { st.belt.push(k.k); ev(st, 'trak', { u: k.k }); }
     else { const e = addEnemy(st, k.k, k.r, k.c + 0.5); if (e.s === 'hodi') { e.s = 'vstaja'; e.t = steps(0.5); } }
   } else if (cmd.t === 'poslji') {
-    const why = canSend(st, cmd.r, cmd.k);
+    const why = canSend(st, cmd.r, cmd.k, p);
     if (why) { no(why); return; }
-    st.rja -= B.send[cmd.k]; st.sendT = steps(B.reverse.cd); st.stats.sent++;
+    const w = walletOf(st, p);
+    w.rja -= B.send[cmd.k]; w.sendT = steps(B.reverse.cd); st.stats.sent++;
+    if (st.vs) { const f = w.foes.find(o => o.k === cmd.k); f.cd = f.max = steps(B.vs.cd[cmd.k] ?? B.vs.cdOther); }
     const e = addEnemy(st, cmd.k, cmd.r, 9.2);
-    ev(st, 'poslan', { r: cmd.r, k: cmd.k, id: e.id });
+    ev(st, 'poslan', { r: cmd.r, k: cmd.k, id: e.id, p });
   }
 }
 
-function place(st, cmd, no) {
-  const card = st.L.belt ? null : st.cards.find(k => k.u === cmd.u);
+function place(st, cmd, no, p = 0) {
+  const card = st.L.belt ? null : walletOf(st, p).cards.find(k => k.u === cmd.u);
   const id = st.L.belt ? st.belt[cmd.i] : card?.u;
   if (!id) return;
   const d = UNITS[id];
-  if (!canPlaceAt(st, cmd.r, cmd.c, id)) { no(placeProblem(st, cmd.r, cmd.c, id)); return; }
+  if (!canPlaceAt(st, cmd.r, cmd.c, id, p)) { no(placeProblem(st, cmd.r, cmd.c, id, p)); return; }
   if (card) {
-    const why = cardBlocked(st, card);
+    const why = cardBlocked(st, card, p);
     if (why) { no(why); return; }
-    if (!st.L.endless) st.ingots -= costOf(st, id);
+    if (!st.L.endless) purseOf(st, p).ingots -= costOf(st, id);
     card.cd = st.phase === 'priprava' ? 0 : steps(cdOf(st, id));
     card.max = Math.max(1, card.cd);
   } else st.belt.splice(cmd.i, 1);
@@ -234,28 +364,34 @@ function place(st, cmd, no) {
   const old = d.over ? unitAt(st, cmd.r, cmd.c) : null;
   if (old) st.units.splice(st.units.indexOf(old), 1);
   const u = addUnit(st, id, cmd.r, cmd.c, !!old?.pre);
-  ev(st, 'postavljen', { u: id, r: cmd.r, c: cmd.c, id: u.id, over: !!old });
+  if (st.mp) u.o = p;
+  ev(st, 'postavljen', { u: id, r: cmd.r, c: cmd.c, id: u.id, over: !!old, p });
 }
 
 /** Zakaj korozija rjavca ne more poslati ('' = lahko). Prebita vrsta rjavcev ne potrebuje več. */
-export function canSend(st, r, k) {
-  const R = st.L.reverse;
-  if (!R || !R.cards.includes(k) || !B.send[k]) return 'kartica';
-  if (!st.L.rows.includes(r) || st.goals.includes(r)) return 'polje';
+export function canSend(st, r, k, p = st.me || 0) {
+  const R = st.L.reverse, w = walletOf(st, p);
+  if (st.vs) { if (sideOf(st, p) !== 'k' || !B.send[k] || !w.foes.some(f => f.k === k)) return 'kartica'; }
+  else if (!R || !R.cards.includes(k) || !B.send[k]) return 'kartica';
+  if (!st.L.rows.includes(r) || st.goals.includes(r) || (st.mp && !maySend(st, r, p))) return 'polje';
   const d = ENEMIES[k];
   if ((d.water && !isWater(st, r)) || (d.land && isWater(st, r))) return 'polje';
-  if (st.rja < B.send[k]) return 'rja';
-  return st.sendT > 0 ? 'hladi' : '';
+  if (w.rja < B.send[k]) return 'rja';
+  if (st.vs) return w.foes.find(f => f.k === k).cd > 0 || w.sendT > 0 ? 'hladi' : '';
+  return w.sendT > 0 ? 'hladi' : '';
 }
 
-function collect(st, id) {
+/** Lastnik novega ingota: ločeni ingoti → lastnik stroja ali vrste, sicer nihče (-1). */
+const dropOwner = (st, r, o) => (!st.mp || st.mp.shared ? -1 : o != null && o >= 0 ? o : st.mp.own[r] ?? -1);
+function collect(st, id, p = 0) {
   const i = st.drops.findIndex(d => d.id === id);
   if (i < 0) return;
   const d = st.drops[i];
+  if (st.mp && d.kind === 'ingot' && (sideOf(st, p) === 'k' || (d.o != null && d.o >= 0 && d.o !== p))) return;      // tuj ingot
   st.drops.splice(i, 1);
   if (d.kind === 'vijak') st.stats.bolts += d.v;
-  else { st.ingots = Math.min(B.maxIngots, st.ingots + d.v); st.stats.collected += d.v; }
-  ev(st, 'pobran', { id, r: d.r, x: d.x, v: d.v, kind: d.kind, fall: d.fall });
+  else { const w = purseOf(st, d.o >= 0 ? d.o : p); w.ingots = Math.min(B.maxIngots, w.ingots + d.v); st.stats.collected += d.v; }
+  ev(st, 'pobran', { id, r: d.r, x: d.x, v: d.v, kind: d.kind, fall: d.fall, p });
 }
 
 /* ------------------------------------------------------------ korak */
@@ -273,6 +409,8 @@ export function step(st, cmds) {
   st.step++;
   for (const c of st.cards) if (c.cd > 0) c.cd--;
   if (st.sendT > 0) st.sendT--;
+  if (st.pl) for (const w of st.pl) { for (const c of w.cards) if (c.cd > 0) c.cd--; if (w.sendT > 0) w.sendT--; }
+  if (st.vs) stepVersus(st);
   if (st.fogOff > 0) st.fogOff--;
   if (st.L.hunt) stepHunt(st); else if (st.L.sky) stepSky(st);
   if (st.L.belt && !st.L.belt.hand) stepBelt(st);
@@ -330,6 +468,7 @@ function stepWaves(st) {
       for (const e of w.list) st.queue.push({ n: steps(e.dt), k: e.k, r: e.r });
       st.wi++;
       ev(st, 'val', { n: st.wi, of: st.waves.length, big: w.big });
+      if (st.mp?.alt) { const [r, a, b] = st.mp.alt; st.mp.own[r] = st.mp.own[r] === a ? b : a; ev(st, 'menjava', { r, p: st.mp.own[r] }); }
       if (st.wi === st.waves.length) {           // zadnji val: iz kupov odpadkov vstanejo rjavci
         for (const h of st.heaps) {
           const e = addEnemy(st, 'rjavec', h.r, h.c + 0.5);
@@ -379,7 +518,7 @@ function stepUnit(st, u) {
     if (u.life > 0 && --u.life === 0) { u.hp = 0; ev(st, 'prazen', { r: u.r, c: u.c, u: u.u }); return; }
     if (--u.t <= 0) {
       u.t = steps(d.every);
-      addDrop(st, u.r, u.c + 0.3 + next(st) * 0.4, d.make);
+      addDrop(st, u.r, u.c + 0.3 + next(st) * 0.4, d.make, { o: u.o });
       ev(st, 'celica', { r: u.r, c: u.c, id: u.id });
     }
     return;
@@ -447,9 +586,11 @@ function stepUnit(st, u) {
     case 'robot': {
       if (u.t > 0) { u.t--; return; }
       const x1 = reach(st, u, d);
-      if (!firstIn(st, u.r, u.c, x1)) return;
+      const g = st.rigs ? rigIn(st, u.r, u.c, x1) : null;
+      if (!firstIn(st, u.r, u.c, x1) && !g) return;
       u.t = steps(d.rate);
       for (const e of st.enemies) if (inRow(e, u.r) && e.x >= u.c && e.x <= x1 && hittable(e)) hurt(st, e, d.dmg);
+      if (g) hurtRig(st, g, d.dmg);
       ev(st, 'plamen', { r: u.r, c: u.c, id: u.id, x1 });
       return;
     }
@@ -494,7 +635,7 @@ function stepShooter(st, u, d) {
   if (u.n > 0 && --u.n % steps(d.gap) === 0) shoot(st, u, d);      // dvojna, štirikratna: ostali profili takoj za prvim
   if (u.t > 0) { u.t--; return; }
   const x1 = reach(st, u, d);
-  let go = !!firstIn(st, u.r, u.c, x1, d.up);
+  let go = !!firstIn(st, u.r, u.c, x1, d.up) || (!!st.rigs && !!rigIn(st, u.r, u.c, x1));
   if (!go && d.fan) go = [-1, 1].some(k => st.L.rows.includes(u.r + k) && firstIn(st, u.r + k, u.c, x1, d.up));
   if (!go && d.ring) go = !!firstIn(st, u.r, -0.5, u.c, true) || st.enemies.some(e => e.hp > 0 && e.k !== 'kolos' && hittable(e, true) && Math.abs(e.x - u.c - 0.5) < 0.6);
   if (!go) return;
@@ -516,7 +657,14 @@ function shoot(st, u, d) {
 function stepLobber(st, u, d) {
   if (u.t > 0) { u.t--; return; }
   const e = firstIn(st, u.r, u.c - 0.2, B.shotMax, d.up);
-  if (!e) return;
+  if (!e) {
+    const g = st.rigs ? rigIn(st, u.r, u.c, B.shotMax) : null;
+    if (!g) return;
+    u.t = steps(d.rate);
+    st.shots.push({ id: st.nid++, k: d.lob, r: u.r, x: u.c + 0.5, x0: u.c + 0.5, x1: g.c + 0.5, t: steps(d.air), T: steps(d.air), dmg: d.dmg, splash: 0, stun: 0, air: false, tid: -1, lob: true, rig: g.id });
+    ev(st, 'strel', { r: u.r, c: u.c, u: u.u, id: u.id });
+    return;
+  }
   u.t = steps(d.rate);
   u.n = (u.n + 1) % (d.nth || 1);
   const T = steps(d.air), walks = (e.s === 'hodi' && !e.stun) || flying(e);
@@ -528,6 +676,7 @@ function stepLobber(st, u, d) {
 const umbrella = (st, r, x) => st.enemies.find(e => e.gear === 'deznik' && e.hp > 0 && Math.abs(e.r - r) <= 1 && Math.abs(e.x - x) <= ENEMIES.deznik.cover) || null;
 
 function land(st, s) {
+  if (s.rig) { const g = st.rigs?.find(o => o.id === s.rig && o.hp > 0); ev(st, 'pristal', { r: s.r, x: s.x1, k: s.k, hit: !!g, gear: '', e: g?.k }); if (g) hurtRig(st, g, s.dmg); return; }
   let e = st.enemies.find(o => o.id === s.tid && o.hp > 0 && inRow(o, s.r) && hittable(o, s.air) && Math.abs(o.x - s.x1) < 0.9) || null;
   if (!e) e = firstIn(st, s.r, s.x1 - 0.45, s.x1 + 0.45, s.air);
   const um = umbrella(st, s.r, e ? e.x : s.x1);
@@ -582,7 +731,7 @@ function stepShots(st) {
     if (s.vr) {                                             // krožni ventilator: v sosednje vrste
       s.y += s.vr * v * 0.8;
       e = st.enemies.find(o => o.hp > 0 && o.k !== 'kolos' && o.r !== s.r && Math.abs(o.r - s.y) < 0.3 && Math.abs(o.x - s.x) < 0.6 && hittable(o, true)) || null;
-      if (!e) { if (s.y > -0.7 && s.y < B.rows - 0.3) keep.push(s); continue; }
+      if (!e) { if (s.y > -0.7 && s.y < st.L.size - 0.3) keep.push(s); continue; }
     } else if (s.dx) {                                      // krožni ventilator: nazaj
       s.x -= v;
       e = firstIn(st, s.r, s.x - 0.28, x0 + 0.3, s.air);
@@ -592,6 +741,8 @@ function stepShots(st) {
       if (s.y != null && s.y !== s.r) { const dy = s.r - s.y; s.y = Math.abs(dy) < 0.12 ? s.r : s.y + (dy > 0 ? 0.12 : -0.12); }
       if (s.got) {                                          // ekstruder: prebije vse
         for (const o of st.enemies) if (inRow(o, s.r) && o.hp > 0 && o.x >= x0 - 0.3 && o.x <= s.x + 0.28 && hittable(o, s.air) && !s.got.includes(o.id)) { s.got.push(o.id); hurt(st, o, s.dmg, true); ev(st, 'zadetek', { r: s.r, x: o.x, k: s.k, gear: o.gear, e: o.k }); }
+        const g = st.rigs ? rigIn(st, s.r, x0 - 0.3, s.x + 0.28) : null;
+        if (g) { hurtRig(st, g, s.dmg); ev(st, 'zadetek', { r: s.r, x: g.c + 0.5, k: s.k, gear: '', e: g.k }); continue; }
         if (s.x < s.end) keep.push(s);
         continue;
       }
@@ -602,7 +753,8 @@ function stepShots(st) {
       hurt(st, e, s.dmg, front);
       if (s.slow && !shield && e.k !== 'kolos') { if (!e.slow) ev(st, 'mraz', { r: e.r, x: e.x }); e.slow = s.slow; }
       ev(st, 'zadetek', { r: e.k === 'kolos' ? s.r : e.r, x: e.x, k: s.k, gear: e.gear, e: e.k });
-    } else if (s.x < s.end) keep.push(s);
+    } else if (st.rigs && !s.dx && !s.vr && (e = rigIn(st, s.r, x0 - 0.3, s.x + 0.28))) { hurtRig(st, e, s.dmg); ev(st, 'zadetek', { r: s.r, x: e.c + 0.5, k: s.k, gear: '', e: e.k }); }
+    else if (s.x < s.end) keep.push(s);
     else if (st.L.roof) ev(st, 'greben', { r: s.r, x: s.x });
   }
   st.shots = keep;
@@ -613,7 +765,7 @@ function stepRolls(st) {
   const v = B.bowl.speed * DT, keep = [];
   for (const o of st.rolls) {
     o.x += v; o.y += o.vr * v;
-    if (o.y < 0) { o.y = 0; o.vr = 1; } else if (o.y > B.rows - 1) { o.y = B.rows - 1; o.vr = -1; }
+    if (o.y < 0) { o.y = 0; o.vr = 1; } else if (o.y > st.L.size - 1) { o.y = st.L.size - 1; o.vr = -1; }
     let gone = o.x > B.cols + 0.6;
     for (const e of st.enemies) {
       if (gone || e.hp <= 0 || o.got.includes(e.id) || !hittable(e) || Math.abs(e.x - o.x) > B.bowl.r || Math.abs(e.r - o.y) > B.bowl.r) continue;
@@ -623,7 +775,7 @@ function stepRolls(st) {
       ev(st, 'kegelj', { r: e.r, x: e.x, n: o.n });
       if (e.hp <= 0 && o.n > 0) st.stats.bounce++;
       o.n++;
-      if (o.k === 'kolut') { o.vr = o.vr ? -o.vr : o.y < 0.5 ? 1 : o.y > B.rows - 1.5 ? -1 : next(st) < 0.5 ? -1 : 1; break; }
+      if (o.k === 'kolut') { o.vr = o.vr ? -o.vr : o.y < 0.5 ? 1 : o.y > st.L.size - 1.5 ? -1 : next(st) < 0.5 ? -1 : 1; break; }
     }
     if (!gone) keep.push(o);
   }
@@ -819,7 +971,7 @@ function stepMowers(st) {
   }
   for (const e of st.enemies) {
     if (e.hp <= 0 || e.dir > 0 || e.x > B.entryX) continue;
-    if (st.L.reverse) {                                   // cilj korozije: levi rob vrste
+    if (st.L.reverse || (st.vs && st.mowers.find(o => o.r === e.r)?.s === 2)) {      // cilj korozije: levi rob vrste (versus: ko viličarja ni več)
       e.hp = 0; e.run = true; e.in = true;
       if (!st.goals.includes(e.r)) { st.goals.push(e.r); ev(st, 'prebito', { r: e.r }); }
       continue;
@@ -845,7 +997,7 @@ function cleanup(st) {
     st.stats.nKills++;
     const x = Math.max(0.3, Math.min(8.7, e.x));
     ev(st, 'smrt', { k: e.k, r: e.r, x: e.x, id: e.id, run: !!e.run });
-    if (!st.L.endless && !st.L.reverse && e.k !== 'mali' && next(st) < B.bolt.chance) addDrop(st, e.r, x, 1, { kind: 'vijak' });
+    if (!st.L.endless && !st.L.reverse && !st.vs && e.k !== 'mali' && next(st) < B.bolt.chance) addDrop(st, e.r, x, 1, { kind: 'vijak' });
     st.last = { r: e.r, x };
   }
   if (dead) st.enemies = st.enemies.filter(e => e.hp > 0);
@@ -858,10 +1010,10 @@ function stepDrops(st) {
   for (const d of st.drops) {
     if (d.fall > 0) { d.fall--; continue; }
     d.age++;
-    if (st.L.hunt && d.kind === 'ingot' && st.enemies.some(e => e.r === d.r && e.hp > 0 && e.s !== 'koplje' && Math.abs(e.x - d.x) < B.hunt.steal)) { d.stolen = true; gone.push(d); } else if (st.helper && d.age >= help) auto.push(d.id);
+    if (st.L.hunt && d.kind === 'ingot' && st.enemies.some(e => e.r === d.r && e.hp > 0 && e.s !== 'koplje' && Math.abs(e.x - d.x) < B.hunt.steal)) { d.stolen = true; gone.push(d); } else if (st.helper && d.age >= help) auto.push(d);
     else if (d.age >= life) gone.push(d);
   }
-  for (const id of auto) collect(st, id);
+  for (const d of auto) collect(st, d.id, d.o >= 0 ? d.o : 0);
   if (gone.length) {
     for (const d of gone) {
       if (d.stolen) { st.stats.stolen += d.v; ev(st, 'ukraden', { id: d.id, r: d.r, x: d.x }); continue; }
@@ -875,6 +1027,7 @@ function stepDrops(st) {
 function end(st, won, reason, e) {
   if (won) for (const d of [...st.drops]) if (d.kind === 'vijak') collect(st, d.id);   // vijakov ob zmagi ne izgubiš
   st.over = { won, reason, step: st.step, r: e ? e.r : st.last.r };
+  if (st.vs) st.over.side = won ? 'b' : 'k';
   ev(st, won ? 'zmaga' : 'poraz', { r: st.over.r, x: won ? st.last.x : 0, reason });
 }
 
@@ -882,6 +1035,12 @@ function checkEnd(st) {
   if (st.over) return;
   const L = st.L, quiet = !st.queue.length && !st.enemies.length;
   if (L.protect && st.units.reduce((n, u) => n + (u.pre && !UNITS[u.u].base ? 1 : 0), 0) < L.protect) { end(st, false, 'varovani'); return; }
+  if (st.vs) {                                           // versus: korozija prebije need vrst, branilec uniči need sodov ali zdrži
+    if (st.goals.length >= st.vs.need) end(st, false, 'vdor');
+    else if (st.vs.broken >= st.vs.need) end(st, true, 'sodi');
+    else if (st.step >= st.vs.limit) end(st, true, 'cas');
+    return;
+  }
   if (L.reverse) {
     if (st.goals.length === L.rows.length) end(st, true, '');
     else if (quiet && st.rja < Math.min(...L.reverse.cards.map(k => B.send[k]))) end(st, false, 'rja');
@@ -900,7 +1059,7 @@ function checkEnd(st) {
 
 /** Premor po petih valovih: postavljeni stroji ostanejo, igralec izbere nove kartice. */
 function breakTime(st) {
-  for (const d of [...st.drops]) collect(st, d.id);
+  for (const d of [...st.drops]) collect(st, d.id, d.o >= 0 ? d.o : 0);
   st.round++;
   st.phase = 'premor';
   st.shots = []; st.haz = [];
@@ -920,6 +1079,7 @@ export function nextRound(st, raw, seed) {
 /** Napredek nivoja 0–1 (merilec valov). */
 export function progressOf(st) {
   if (st.over?.won) return 1;
+  if (st.vs) return Math.min(1, st.step / st.vs.limit);
   if (st.L.reverse) return st.goals.length / st.L.rows.length;
   if (st.crates) return 1 - st.crates.length / Math.max(1, st.L.crates.length);
   if (st.L.hunt) return Math.min(1, st.stats.collected / st.L.hunt.goal);
@@ -935,6 +1095,12 @@ export function hashState(st) {
   const s = v => { for (let i = 0; i < v.length; i++) { h ^= v.charCodeAt(i); h = Math.imul(h, 0x01000193); } };
   n(st.step); n(st.rng / 1000); n(st.ingots); n(st.clock); n(st.wi); n(st.nid); n(st.over ? (st.over.won ? 1 : 2) : 0);
   s(st.phase); n(st.round); n(st.rja); n(st.sendT); n(st.fogOff); n(st.repairs); n(st.stormT); for (const g of st.goals) n(g);
+  if (st.pl) for (const w of st.pl) { n(w.ingots); n(w.rja); n(w.sendT); n(w.rjaT); for (const c of w.cards) { s(c.u); n(c.cd); } for (const f of w.foes) { s(f.k); n(f.cd); } }
+  if (st.foes) for (const f of st.foes) { s(f.k); n(f.cd); }
+  if (st.mp) { n(st.rjaT || 0); for (const o of st.mp.own) n(o); }
+  if (st.rigs) for (const g of st.rigs) { s(g.k); n(g.r); n(g.c); n(g.hp); n(g.t); }
+  if (st.vs) n(st.vs.broken);
+  for (const u of st.units) if (u.o) n(u.o);
   for (const c of st.cards) { s(c.u); n(c.cd); }
   for (const b of st.belt) s(b);
   for (const u of st.units) { s(u.u); n(u.r); n(u.c); n(u.hp); n(u.t); n(u.n); n(u.arm ? 1 : 0); n(u.lad ? 1 : 0); }

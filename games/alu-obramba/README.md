@@ -32,6 +32,13 @@ Z `?debug=1` je v konzoli `window.aluDebug` (`advance(koraki)`, `stress()`, `ben
 - **Preživetje**: štirje tereni, krogi po pet valov. V premoru stroji ostanejo, kartice izbereš na novo, izmena se shrani (tudi online).
 - **Mini-igre**: osem nivojev s posebnimi pravili. **Uganke**: Razbij zaboje in Obrnjena izmena, po devet ročnih in neskončna vrsta.
 - **Dnevni modifikator** (od 16. 12. 2026): vsak dan eno od pravil iz `MODS` v `daily.js`.
+- **Z prijatelji** (meni → 👥, 3. del): **Skupna izmena** (co-op 2–4 na isti mreži, 12 co-op nivojev s 5–7 vrstami, co-op Preživetje z
+  lestvico ekip `coop:<n>`, vsi nivoji kampanje kot prosta igra), **Versus 1 na 1 / 2 na 2** »Tovarna proti koroziji« na dve zmagi
+  z menjavo strani in **Versus proti botu** (brez povezave, tri težavnosti, obe strani). TV način (`?tv=1` ali kljukica v lobbyju),
+  gledalci do 10, šest emotov (👍 😅 🔥 🛠️ 😱 🧯), kazalci drugih igralcev, gumb 👁 zatemni tuje vrste, 🎁 podari 25 ingotov.
+  Co-op: vsak gradi v svojih vrstah (rob v njegovi barvi; 2 igralca: 2 + 2, srednja skupna ali izmenična; 3–4: razporedi host),
+  možnosti »Skupni ingoti«, »Prosto po celi mreži«, »Vsi stroji odklenjeni«. Kartice vsak izbere iz svojih odklenjenih.
+  Nagrade: vijaki (60 % solo), XP 20 + 25 za zmago, co-op zvezdice v napredku vsakega igralca (`prog.coop`).
 - **Zvezdice**: zmaga · noben viličar ni zapeljal · noben stroj ni bil uničen **ali** izpolnjen cilj nivoja.
 - **Prosta igra**: hala, težavnost, valovi, nabor rjavcev, seme in povezava. Neskončni ingoti = peskovnik brez nagrad.
 - **Dnevni izziv**: 8 danih strojev in 15 valov, enako za vse (`hub.dailySeed` → `dailyLevel(dan)`); na lestvico gre prvi poskus.
@@ -84,11 +91,46 @@ kopač iz kanalizacije, oksidni velikan (vrže malega). **Vse številke so v `ba
 | `art.js`, `art/` | AI slike z rezervo (stil »Klasična« v nastavitvah), `art/pregled.html` |
 | `hints.js` | enkratni namigi med igro (pokazani v `progress.tips`) |
 | `input.js`, `audio.js`, `ui-menu.js`, `ui-game.js`, `letters.js`, `game.js` | vnos, zvok, meniji, HUD in rezultat, pisma rjavcev, zagon |
+| `net.js` | lockstep brez DOM-a: `Host` (potrjuje korake, ponovi pakete), `Client` (potrjeni koraki, čakajoči ukazi, hash), `snapshot` |
+| `session.js` | igra v živo nad sobo huba (`room.send`): zanka hosta in gosta, posnetki, prenos hosta, bot za odšlega, pavza, emoti, kazalci |
+| `coop.js` | Skupna izmena: `coopState`, `coopLevel` (več rjavcev za več igralcev), co-op Preživetje (`restStep`), `coopMatch` (testi) |
+| `versus.js` | versus: nivo, delitev vrst (`splitRows`), `versusState`, bota korozije in branilca, `botMatch`, serija na dve zmagi |
+| `mp.js` | meni »Z prijatelji«, sobe, lobby z nastavitvami, skrita izbira kart s časom, rezultati, versus proti botu |
+| `render/corrosion.js` | risbe rjastega soda, kotla in lijaka |
 
 **Ukazi** (edini vnos v simulacijo): `{t:'izberi', u:[id…]}`, `{t:'postavi', u, r, c}` (na traku `i` namesto `u`),
 `{t:'odstrani', r, c}`, `{t:'poberi', id}` ali `{ids:[…]}`, `{t:'razbij', r, c}` (zaboj), `{t:'poslji', r, k}` (rjavec za rjo),
-`{t:'popravi', r, c}`, `{t:'zacni'}` (konec priprave). `r` 0–4, `c` 0–8. Stanje je čist JSON; isti nivo, seme in ukazi
+`{t:'popravi', r, c}`, `{t:'zacni'}` (konec priprave); z drugimi še `{t:'podari', to}` (25 ingotov soigralcu) in
+`{t:'gradi', k, r, c}` (kotel ali lijak korozije). V igri z drugimi vsak ukaz nosi `p` (igralca vpiše host). Mreža ima 5–7 vrst (`size`). `r` 0–4, `c` 0–8. Stanje je čist JSON; isti nivo, seme in ukazi
 dajo isti `hashState`. `st.events` velja samo za zadnji korak (izris, zvok).
+
+## Mrežni model (lockstep)
+
+- Pošiljajo se **samo ukazi** (`room.send`). Vsi odjemalci poganjajo isto deterministično simulacijo (30 Hz). Med igro nič ne gre v bazo.
+- Odjemalec ukaz označi s korakom `t + D` (`D = delayFor(ping)`, 3–15 korakov, privzeto 6) in ga pošlje hostu (`ao:c`).
+- Host je ura: vsak korak potrdi z ukazi, ki so prispeli zanj (prepozne prestavi na prvi prost korak), sam vpiše igralca `p`
+  in zavrže dvojnike po `(p, n)`. Potrjene korake pošilja ~15× na sekundo v paketih `ao:f {a, n, c, e, h}`.
+- Odjemalec simulira samo potrjene korake; brez paketa čaka (po 1 s »Čakam na hosta …«), zamujeno nadoknadi (do 40 korakov na
+  sličico, v skritem zavihku do 300 na tik časovnika). Luknjo v paketih zapolni `ao:need {a}` (host ponovi iz dnevnika zadnjih 15 s).
+- **Hash** vsakih 30 korakov: ob razhajanju odjemalec zahteva posnetek (`ao:snap`), ga naloži in javi `console.warn`.
+- **Prenos hosta** (`hostChanged`): novi host nadaljuje iz zadnjega potrjenega koraka, poveča epoho in vsem pošlje posnetek;
+  čakajoči ukazi gredo znova. Kdor odide, dobi bota (vodi ga host); ko se vrne, bota ni več.
+- **Osvežitev** (`joinRoom(hub.roomFromUrl())`): `ao:hello` → host pove fazo (izbira ali igra); v igri pride posnetek z nastavitvami in serijo.
+- **Pobiranje ingota** je ukaz: kdor je v paketu prvi, ga dobi. Ingoti so obarvani po lastniku vrste (v skupni vrsti: kdor prej).
+- **Pavza**: prosi kdorkoli, potrdi host, največ 3 na igro. Hitrost je vedno ×1.
+- Izbira kart je **skrita in hkratna**: vsak pošlje `ao:pick`, host javi le, kdo je zaklenil (`ao:lock`); po vseh ali po 30 s
+  (co-op 45 s) pošlje `ao:go {picks, seed}` in vsi zgradijo isto stanje. Kdor ne izbere, dobi predlog.
+
+## Versus »Tovarna proti koroziji«
+
+- Branilec gradi v levih 6 stolpcih, korozija ima desne 3 (rjavo obarvane). Številke so v `B.vs` (`balance.js`).
+- **Korozija** ima rjo (100 na začetku, vsako sekundo dohodek, ki vsako minuto zraste). Z njo pošilja rjavce (cena `B.send`, vsak svoj
+  čas ohlajanja `B.vs.cd`), gradi **rjaste kotle** (vsakih 6 s skuhajo 25 rje, ščitijo sod pred streli) in **lijake rje** (vsakih 16 s zastonj rjavec).
+- **Rjasti sodi** stojijo v zadnjem stolpcu vsake vrste. Streli in lobi branilca zadenejo prvo zgradbo v vrsti.
+- Korozija zmaga, ko rjavci pridejo do vrat v **3 od 5 vrst** (viličar vrsto enkrat reši). Branilec zmaga, ko razbije **3 sode**
+  ali zdrži **6 minut**. Brez trajnih nadgradenj: vsi imajo iste stroje in rjavce, nočni terenski stroji so izključeni.
+- Serija na **dve zmagi**, po vsaki igri se strani zamenjata. 2 na 2: vsak branilec ima svoji vrsti (srednja skupna), enako korozija.
+- Uglašeno z botoma (`botMatch`, test 200 iger): normalna proti normalni branilec ~40 %; težka korozija premaga lahkega branilca.
 
 ## Format nivoja (`levels/sN-NN.json`)
 

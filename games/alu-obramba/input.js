@@ -4,6 +4,9 @@
    poteg čez več njih. Tipke: 1–9, 0 kartice, R odstranjevalec,
    T popravilo, P/Esc pavza, F hitrost. Uganke: tap na zaboj ga razbije, kartica rjavca → vrsta ga pošlje.
    ===================================================================== */
+const RIGS = new Set(['kotel', 'lijak']);
+export const isRig = k => RIGS.has(k);
+
 export class Input {
   /**
    * @param {HTMLCanvasElement} cv
@@ -30,7 +33,7 @@ export class Input {
   cancel() { this.down = false; this.drag = null; this.ghost = null; }
 
   pt(e) { const b = this.cv.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; }
-  list() { const st = this.h.state(); return st ? (st.L.reverse ? st.L.reverse.cards : st.L.belt ? st.belt : st.cards.map(c => c.u)) : []; }
+  list() { const st = this.h.state(); return st ? (st.side === 'k' ? st.foes.map(f => f.k) : st.L.reverse ? st.L.reverse.cards : st.L.belt ? st.belt : st.cards.map(c => c.u)) : []; }
 
   /** Izberi kartico (ponoven klik jo odloži). */
   pick(i) {
@@ -71,6 +74,7 @@ export class Input {
   place(q) {
     const st = this.h.state();
     if (!this.sel) return;
+    if (st.side === 'k') { this.h.send(isRig(this.sel.u) ? { t: 'gradi', k: this.sel.u, r: q.r, c: q.c } : { t: 'poslji', r: q.r, k: this.sel.u }); return; }
     if (st.L.reverse) { this.h.send({ t: 'poslji', r: q.r, k: this.sel.u }); return; }       // kartica ostane izbrana: pošlji še enega
     this.h.send(st.L.belt ? { t: 'postavi', i: this.sel.i, r: q.r, c: q.c } : { t: 'postavi', u: this.sel.u, r: q.r, c: q.c });
   }
@@ -98,10 +102,10 @@ export class Input {
 
   /** Poberi ingote pod prstom (cilj vsaj 48 px). */
   collect(p) {
-    const st = this.h.state(); if (!st) return false;
-    const R = Math.max(28, this.h.view().size * 0.36);
+    const st = this.h.state(); if (!st || st.side === 'k') return false;
+    const R = Math.max(28, this.h.view().size * 0.36), me = st.me || 0;
     const ids = [];
-    for (const d of st.drops) { if (this.got.has(d.id)) continue; const q = this.h.dropPos(d); if (Math.hypot(q.x - p.x, q.y - p.y) <= R) { ids.push(d.id); this.got.add(d.id); } }
+    for (const d of st.drops) { if (this.got.has(d.id) || (d.o >= 0 && d.o !== me)) continue; const q = this.h.dropPos(d); if (Math.hypot(q.x - p.x, q.y - p.y) <= R) { ids.push(d.id); this.got.add(d.id); } }
     if (ids.length) this.h.send({ t: 'poberi', ids });
     return ids.length > 0;
   }

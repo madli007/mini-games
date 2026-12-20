@@ -58,7 +58,7 @@ export function rust(R, st) {
 /** Obrnjena izmena: vrata na levem robu vsake vrste (prebita se označijo). */
 export function goals(R, st) {
   const c = R.c, v = R.view;
-  if (!st.L.reverse) return;
+  if (!st.L.reverse && !st.vs) return;
   for (const r of st.L.rows) {
     const p = v.pos(-0.5, r), done = st.goals.includes(r), s = v.size * 0.5;
     c.font = `${Math.round(s)}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff';

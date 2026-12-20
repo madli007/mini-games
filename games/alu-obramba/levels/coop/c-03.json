@@ -1,0 +1,113 @@
+{
+  "id": "c-03",
+  "name": "Nočni dežurni",
+  "world": 2,
+  "size": 5,
+  "coop": 2,
+  "start": 175,
+  "text": [
+    "Ponoči ni ingotov s stropa. Celice, fantje, celice."
+  ],
+  "waves": [
+    {
+      "t": 34,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 2
+    },
+    {
+      "t": 56,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 4
+    },
+    {
+      "t": 78,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vrtinec"
+      ],
+      "pts": 5
+    },
+    {
+      "t": 100,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vrtinec"
+      ],
+      "pts": 7
+    },
+    {
+      "t": 122,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vrtinec",
+        "lestvicar"
+      ],
+      "pts": 9
+    },
+    {
+      "t": 144,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vrtinec",
+        "lestvicar"
+      ],
+      "pts": 15,
+      "big": true
+    },
+    {
+      "t": 174,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vrtinec",
+        "lestvicar",
+        "kislina"
+      ],
+      "pts": 12
+    },
+    {
+      "t": 196,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vrtinec",
+        "lestvicar",
+        "kislina"
+      ],
+      "pts": 14
+    },
+    {
+      "t": 218,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vrtinec",
+        "lestvicar",
+        "kislina"
+      ],
+      "pts": 15
+    },
+    {
+      "t": 240,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vrtinec",
+        "lestvicar",
+        "kislina"
+      ],
+      "pts": 22,
+      "big": true
+    }
+  ]
+}

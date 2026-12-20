@@ -1,0 +1,115 @@
+{
+  "id": "c-08",
+  "name": "Velika noč",
+  "world": 2,
+  "size": 6,
+  "coop": 2,
+  "start": 175,
+  "text": [
+    "Kopači pod halo. Kdor ima zadnje vrste, naj pazi hrbet."
+  ],
+  "waves": [
+    {
+      "t": 34,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 2
+    },
+    {
+      "t": 56,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 4
+    },
+    {
+      "t": 78,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro"
+      ],
+      "pts": 6
+    },
+    {
+      "t": 100,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro"
+      ],
+      "pts": 8
+    },
+    {
+      "t": 122,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "lestvicar"
+      ],
+      "pts": 10
+    },
+    {
+      "t": 144,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "lestvicar"
+      ],
+      "pts": 17,
+      "big": true
+    },
+    {
+      "t": 174,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "lestvicar",
+        "kopac"
+      ],
+      "pts": 14
+    },
+    {
+      "t": 196,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "lestvicar",
+        "kopac"
+      ],
+      "pts": 16
+    },
+    {
+      "t": 218,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "lestvicar",
+        "kopac",
+        "vrtinec"
+      ],
+      "pts": 18
+    },
+    {
+      "t": 240,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "lestvicar",
+        "kopac",
+        "vrtinec"
+      ],
+      "pts": 25,
+      "big": true
+    }
+  ]
+}

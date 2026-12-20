@@ -1,0 +1,113 @@
+{
+  "id": "c-04",
+  "name": "Most čez kanal",
+  "world": 3,
+  "size": 5,
+  "coop": 2,
+  "start": 150,
+  "text": [
+    "Kanal je skupen. Palete tudi, če ste prijazni."
+  ],
+  "waves": [
+    {
+      "t": 34,
+      "pool": [
+        "rjavec",
+        "plavalec"
+      ],
+      "pts": 2
+    },
+    {
+      "t": 56,
+      "pool": [
+        "rjavec",
+        "plavalec"
+      ],
+      "pts": 4
+    },
+    {
+      "t": 78,
+      "pool": [
+        "rjavec",
+        "plavalec",
+        "potapljac"
+      ],
+      "pts": 5
+    },
+    {
+      "t": 100,
+      "pool": [
+        "rjavec",
+        "plavalec",
+        "potapljac"
+      ],
+      "pts": 7
+    },
+    {
+      "t": 122,
+      "pool": [
+        "rjavec",
+        "plavalec",
+        "potapljac",
+        "celada"
+      ],
+      "pts": 9
+    },
+    {
+      "t": 144,
+      "pool": [
+        "rjavec",
+        "plavalec",
+        "potapljac",
+        "celada"
+      ],
+      "pts": 16,
+      "big": true
+    },
+    {
+      "t": 174,
+      "pool": [
+        "rjavec",
+        "plavalec",
+        "potapljac",
+        "celada",
+        "vreca"
+      ],
+      "pts": 12
+    },
+    {
+      "t": 196,
+      "pool": [
+        "rjavec",
+        "plavalec",
+        "potapljac",
+        "celada",
+        "vreca"
+      ],
+      "pts": 14
+    },
+    {
+      "t": 218,
+      "pool": [
+        "rjavec",
+        "plavalec",
+        "potapljac",
+        "celada",
+        "vreca"
+      ],
+      "pts": 16
+    },
+    {
+      "t": 240,
+      "pool": [
+        "rjavec",
+        "plavalec",
+        "potapljac",
+        "celada",
+        "vreca"
+      ],
+      "pts": 23,
+      "big": true
+    }
+  ]
+}

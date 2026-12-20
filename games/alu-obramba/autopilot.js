@@ -7,7 +7,7 @@
 import { B } from './balance.js';
 import { UNITS, isAttacker } from './units.js';
 import { ENEMIES } from './enemies.js';
-import { canPlaceAt, cardBlocked, needsBase, baseAt, flying } from './sim.js';
+import { canPlaceAt, cardBlocked, needsBase, baseAt, flying, mayBuild } from './sim.js';
 import { enemiesIn, TERRAINS } from './level.js';
 
 /** Izbira strojev pred nivojem (tudi gumb »Predlagaj«). */
@@ -38,24 +38,30 @@ export function chooseLoadout(level, allowed, slots) {
   return [...new Set(want)].filter(u => allowed.includes(u)).slice(0, slots);
 }
 
-const DPS = { stiskalnica: 14.3, dvojna: 28.6, ventilator: 20, robot: 16, mala: 8, trojna: 15, iskrilnik: 28, zerjav: 16, zajemalka: 32, kovicar: 14, stirikratna: 57, krozni: 22, ekstruder: 32 };
+export const DPS = { stiskalnica: 14.3, dvojna: 28.6, ventilator: 20, robot: 16, mala: 8, trojna: 15, iskrilnik: 28, zerjav: 16, zajemalka: 32, kovicar: 14, stirikratna: 57, krozni: 22, ekstruder: 32 };
 /** Vrstni redi strelcev: prvi za prazno vrsto, potem za moč. Česar ni na karticah, se preskoči. */
 const CHEAP = ['mala', 'stiskalnica', 'zerjav', 'robot', 'kovicar', 'ventilator', 'iskrilnik', 'dvojna', 'trojna', 'zajemalka'];
 const baseId = st => (st.L.roof ? 'nosilec' : 'splav');
 /** Polje je dobro, če stroj nanj sme ali če nanj sme podloga zanj. */
 const ok = (st, r, c, u = 'celica') => canPlaceAt(st, r, c, u) || (needsBase(st, r, c, u) && !baseAt(st, r, c) && canPlaceAt(st, r, c, baseId(st)));
 
-export function createAutopilot() {
+/**
+ * @param {{every?:number, pick?:number}} [o] every: koraki med premisleki (bot v versusu: težavnost),
+ *   pick: delež ingotov, ki jih pobere (0–1, po id-ju, zato determinističen). Za igralca p mu daj viewFor(st, p).
+ */
+export function createAutopilot({ every = 10, pick = 1 } = {}) {
   let last = -99;
+  const mine = (st, d) => d.o == null || d.o < 0 || d.o === (st.me || 0);
+  const lucky = d => pick >= 1 || ((d.id * 2654435761) >>> 0) % 1000 < pick * 1000;
   return st => {
     if (st.over) return [];
     if (st.phase === 'premor') return [];
     if (st.phase === 'priprava') return prepare(st);
     if (st.phase === 'izbira') return [{ t: 'izberi', u: chooseLoadout(st.L, st.allowed || Object.keys(UNITS), st.slots) }];
     const out = [];
-    const ids = st.drops.filter(d => d.age > 12 || (st.L.hunt && d.fall < 40)).map(d => d.id);
+    const ids = st.drops.filter(d => (d.age > 12 || (st.L.hunt && d.fall < 40)) && mine(st, d) && (d.kind !== 'ingot' || lucky(d))).map(d => d.id);
     if (ids.length) out.push({ t: 'poberi', ids });
-    if (st.step - last < 10) return out;
+    if (st.step - last < every) return out;
     last = st.step;
     const fix = st.L.repairs && st.repairs > 0 ? st.units.filter(u => u.hp < UNITS[u.u].hp * (st.enemies.length ? 0.45 : 0.3)).sort((a, b) => UNITS[b.u].cost - UNITS[a.u].cost)[0] : null;
     if (fix) return [...out, { t: 'popravi', r: fix.r, c: fix.c }];
@@ -68,7 +74,7 @@ export function createAutopilot() {
 /* ------------------------------------------------------------ pregled polja */
 
 function survey(st) {
-  return st.L.rows.map(r => {
+  return st.L.rows.filter(r => mayBuild(st, r, st.me || 0)).map(r => {
     const es = st.enemies.filter(e => e.r === r && e.hp > 0 && e.k !== 'kolos');
     const us = st.units.filter(u => u.r === r);
     const front = es.filter(e => e.dir < 0 && e.s !== 'koplje');
@@ -158,8 +164,9 @@ function cardMove(st) {
 
   const future = st.waves.slice(st.wi, st.wi + 4);
   const expect = rows.map(row => future.reduce((s, w) => s + w.list.reduce((q, e) => (e.r === row.r ? q + ENEMIES[e.k].hp + (ENEMIES[e.k].armor || 0) : q), 0), 0));
-  const count = u => st.units.reduce((n, q) => n + (q.u === u ? 1 : 0), 0);
-  const nDef = st.units.filter(u => isAttacker(u.u)).length;
+  const own = q => !st.mp || (q.o ?? 0) === (st.me || 0);
+  const count = u => st.units.reduce((n, q) => n + (q.u === u && own(q) ? 1 : 0), 0);
+  const nDef = st.units.filter(u => isAttacker(u.u) && own(u)).length;
 
   // 0) leteči: v vrsti mora biti stroj, ki zadene v zrak
   const eco = count('celica') + count('kondenzator') >= 5 || !o.celica;
@@ -275,11 +282,11 @@ function beltMove(st) {
 /** Nadgradnje: na najbolj ogroženo vrsto; ojačan blok na načetega. */
 function upgrade(st, rows, has, put) {
   const spare = st.ingots, calm = st.enemies.length < 4;
-  if (has('ojacan')) { const w = st.units.find(u => u.u === 'blok' && u.hp < UNITS.blok.hp * 0.45); if (w) return put('ojacan', w.r, w.c); }
-  if (has('velika') && calm) { const w = st.units.find(u => u.u === 'celica'); if (w && rows.every(r => r.dps > 0 || !r.front.length)) return put('velika', w.r, w.c); }
+  if (has('ojacan')) { const w = st.units.find(u => u.u === 'blok' && (!st.mp || (u.o ?? 0) === (st.me || 0)) && u.hp < UNITS.blok.hp * 0.45); if (w) return put('ojacan', w.r, w.c); }
+  if (has('velika') && calm) { const w = st.units.find(u => u.u === 'celica' && (!st.mp || (u.o ?? 0) === (st.me || 0))); if (w && rows.every(r => r.dps > 0 || !r.front.length)) return put('velika', w.r, w.c); }
   const worst = [...rows].sort((a, b) => b.hp - a.hp);
   for (const [u, min] of [['stirikratna', 300], ['ekstruder', 300], ['krozni', 350], ['valj', 300], ['avtokalup', 250]]) if (has(u) && spare >= min) {
-    for (const row of worst) { const w = row.us.find(q => q.u === UNITS[u].over); if (w) return put(u, w.r, w.c); }
+    for (const row of worst) { const w = row.us.find(q => q.u === UNITS[u].over && (!st.mp || (q.o ?? 0) === (st.me || 0))); if (w) return put(u, w.r, w.c); }
   }
   return null;
 }

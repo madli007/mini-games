@@ -34,7 +34,7 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   skrivne sobe, črke J-A-M-A-R, 13 nivojev od gozda do vulkana s plavanjem in letom na pterozavru, 5 šefov, 2. krog, vaški menjalec, dnevni nivo, medalje, ghosti prijateljev, kozmetika, vadba, FM zvok), **Alu obramba**
   (obramba po vrstah v tovarni aluminija: 33 strojev, 22 rjavcev, kampanja petih svetov s 50 nivoji — tudi na vodi, v dimu in na
   strehi —, šef Rjasti kolos in konec, Nadurno delo, Preživetje, osem mini-iger, uganke Razbij zaboje in Obrnjena izmena, dnevni izziv z
-  modifikatorjem, prosta igra s semenom, nadgradnje, obrnjena mreža za telefon; co-op in dvoboj ter urejevalnik prideta v promptih 83–84), **Minigolf 3D**
+  modifikatorjem, prosta igra s semenom, nadgradnje, obrnjena mreža za telefon, co-op Skupna izmena do 4 na mreži do 7 vrst, versus Tovarna proti koroziji 1 na 1 in 2 na 2 na dve zmagi v živo z lockstepom, boti treh težavnosti, TV način in gledalci; urejevalnik pride v promptu 84), **Minigolf 3D**
   (prva igra v **Godotu 4.8**: 9 lukenj iz Kenneyjevih ploščic s fiziko Jolt — mlini, klanci, led, pesek, voda in skakalnica;
   dnevno igrišče s 5 luknjami in dodatkom dneva, izmenično do 4 na enem telefonu, vadba, ghost rekorda), **Arkana**
   (zbirateljska igra s kartami iz slovenskih pripovedk: 178 kart v dveh kompletih z lastnimi proceduralnimi ilustracijami, bitja, uroki in zanke,
@@ -166,7 +166,7 @@ games/gneca/                              Gneča (sim, grid, level, daily, score
 games/kazino/                             Kazino (engine, machines, render, sounds · README.md), samo s povezavo
 games/svetisce/                           Pot v svetišče (run, trials/<id>.js + .draw.js, engine, bot, replay, audio · README.md)
 games/patrulja/                           Letalska patrulja (sim, levels/, bosses/, bot, replay, net/coop/mp — co-op in tekme v živo, skins · README.md)
-games/alu-obramba/                        Alu obramba (sim, balance, level, modes, puzzles, daily, autopilot, render/, art/ · levels/*.json · README.md)
+games/alu-obramba/                        Alu obramba (sim, balance, level, modes, puzzles, daily, autopilot, net, session, coop, versus, mp, render/, art/ · levels/*.json, levels/coop/ · README.md)
 games/minigolf3d/                         Minigolf 3D: HTML ovojnica (game.js, logic.js, bridge.js) + engine/ (commitan Godotov izvoz)
 godot/minigolf3d/                         Godot projekt Minigolfa 3D (scripts/, holes/, tests/, tools/ · README.md)
 games/kolo/                               Kamnito kolo (sim, patterns, track, sections/, daily, bosses/, bot, replay, ghost · README.md)

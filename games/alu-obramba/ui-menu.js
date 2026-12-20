@@ -55,6 +55,7 @@ const VIEWS = {
       ${tile('karta', '🗺️', 'Kampanja', end ? 'Odprto je Nadurno delo' : 'Zemljevid tovarne')}
       ${tile('daily', '📅', 'Dnevni izziv', d ? `Danes: ${num(d.f)} točk` : 'Prvi poskus šteje', d ? '' : 'ao-tile--hot')}
       ${tile('izzivi', '🏆', 'Izzivi', records ? `Preživetje: ${records} valov` : 'Preživetje, mini-igre, uganke')}
+      ${tile('skupaj', '👥', 'Z prijatelji', 'Skupna izmena in versus', 'ao-tile--mp')}
       ${tile('prosta', '♾️', 'Prosta igra', 'Sestavi svojo izmeno', '', U.includes('celica') || m.free.link ? '' : 'Odpre se po nivoju 1-1')}
       ${tile('sklad', '🧰', 'Skladišče', 'Nadgradnje in videz')}
       ${tile('knjiga', '📖', 'Priročnik', `${U.length + p.seenE.length}/${UNIT_IDS.length + ENEMY_IDS.length} odkritih`)}

@@ -1,0 +1,115 @@
+{
+  "id": "c-12",
+  "name": "Zadnja skupna izmena",
+  "world": 2,
+  "size": 7,
+  "coop": 2,
+  "start": 175,
+  "text": [
+    "Zadnja skupna izmena. Potem je malica za vse."
+  ],
+  "waves": [
+    {
+      "t": 34,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 2
+    },
+    {
+      "t": 56,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 5
+    },
+    {
+      "t": 78,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro"
+      ],
+      "pts": 6
+    },
+    {
+      "t": 100,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro"
+      ],
+      "pts": 8
+    },
+    {
+      "t": 122,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit"
+      ],
+      "pts": 10
+    },
+    {
+      "t": 144,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit"
+      ],
+      "pts": 17,
+      "big": true
+    },
+    {
+      "t": 174,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit",
+        "kopac"
+      ],
+      "pts": 14
+    },
+    {
+      "t": 196,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit",
+        "kopac"
+      ],
+      "pts": 16
+    },
+    {
+      "t": 218,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit",
+        "kopac",
+        "skakac"
+      ],
+      "pts": 18
+    },
+    {
+      "t": 240,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit",
+        "kopac",
+        "skakac"
+      ],
+      "pts": 25,
+      "big": true
+    }
+  ]
+}

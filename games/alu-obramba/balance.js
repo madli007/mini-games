@@ -110,6 +110,27 @@ export const B = {
   /** Obrnjena izmena (in versus v 3. delu): cena rjavcev v rji in nagrada za uničeno celico. */
   send: { rjavec: 50, celada: 75, vrtinec: 75, skakac: 75, vedro: 125, scit: 100, lestvicar: 125, kislina: 125, kopac: 125, balon: 125, valjar: 200, velikan: 300 },
   reverse: { cell: 25, slack: 1.3, cd: 0.6, star2: 0.1, star3: 0.2 },
+  /** Več igralcev (3. del): največ vrst v co-opu, darilo ingotov. */
+  maxRows: 7, gift: 25,
+  /** Co-op: premor Preživetja (s), delež vijakov glede na solo. */
+  coop: { rest: 6, bolts: 0.6 },
+  /**
+   * Versus »Tovarna proti koroziji«: branilec gradi levo od zone, korozija v stolpcih zone … 7, sodi stojijo v zadnjem.
+   * rja0 začetna rja, income rje na sekundo (+grow vsako minuto), cd ohlajanje kartic rjavcev (s), rigs zgradbe korozije.
+   * Uglaševanje: node tools/alu-obramba-tune.mjs --versus (bot proti botu, cilj ~50 % zmag na vsaki strani).
+   */
+  vs: {
+    zone: 6, limit: 360, need: 3, start: 250, slots: 8, foes: 6, lijaki: 2,
+    rja0: 100, income: 7, grow: 2, rjaMax: 3000, cd0: 4, cdOther: 6,
+    cd: { rjavec: 2.5, celada: 4, vrtinec: 4, skakac: 5, vedro: 8, scit: 7, lestvicar: 8, kislina: 8, kopac: 10, balon: 9, valjar: 18, velikan: 30 },
+    rigs: {
+      sod: { hp: 1800 },
+      kotel: { cost: 100, hp: 450, cd: 14, every: 6, make: 25 },
+      lijak: { cost: 175, hp: 450, cd: 22, every: 16, spawn: 'rjavec' },
+    },
+    /** Boti: premislek (koraki), varčevanje za napad, delež pobranih ingotov. */
+    bot: { lahka: { think: 40, save: 0, pick: 0.8, err: 0.35 }, normalna: { think: 25, save: 1, pick: 0.85, err: 0.12 }, tezka: { think: 15, save: 1, pick: 1, err: 0.1 } },
+  },
   bowl: { speed: 4.4, r: 0.5, cols: 3 },
   hunt: { every: 1.9, life: 6, steal: 0.45 },
 

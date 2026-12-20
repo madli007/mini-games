@@ -1,0 +1,115 @@
+{
+  "id": "c-11",
+  "name": "Vsi na krov",
+  "world": 1,
+  "size": 7,
+  "coop": 2,
+  "start": 150,
+  "text": [
+    "Sedem vrst in oksidni velikani. Vsak naj ima termit pri roki."
+  ],
+  "waves": [
+    {
+      "t": 34,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 2
+    },
+    {
+      "t": 56,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 4
+    },
+    {
+      "t": 78,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro"
+      ],
+      "pts": 7
+    },
+    {
+      "t": 100,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro"
+      ],
+      "pts": 9
+    },
+    {
+      "t": 122,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit"
+      ],
+      "pts": 11
+    },
+    {
+      "t": 144,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit"
+      ],
+      "pts": 19,
+      "big": true
+    },
+    {
+      "t": 174,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit",
+        "lestvicar"
+      ],
+      "pts": 15
+    },
+    {
+      "t": 196,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit",
+        "lestvicar"
+      ],
+      "pts": 17
+    },
+    {
+      "t": 218,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit",
+        "lestvicar",
+        "kislina"
+      ],
+      "pts": 19
+    },
+    {
+      "t": 240,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit",
+        "lestvicar",
+        "kislina"
+      ],
+      "pts": 27,
+      "big": true
+    }
+  ]
+}

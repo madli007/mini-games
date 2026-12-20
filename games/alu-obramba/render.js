@@ -7,7 +7,7 @@
    ===================================================================== */
 import { B, steps } from './balance.js';
 import { UNITS } from './units.js';
-import { canPlaceAt, isWater, unitAt, flying } from './sim.js';
+import { canPlaceAt, isWater, unitAt, flying, canRig, canSend } from './sim.js';
 import { ENEMIES } from './enemies.js';
 import * as W from './render/world.js';
 import { makeView, COLS } from './render/view.js';
@@ -48,7 +48,10 @@ export class Renderer {
     this.skin = 'rumen';
     this.debug = false;
     this.fps = 60; this.ms = 0;
-    this.tilt = 0; this.fogA = new Float32Array(60);
+    this.tilt = 0; this.fogA = new Float32Array(80);
+    this.rows = 5;
+    /** Več igralcev: { me, colors: [barva po igralcu], cursors: Map(p → {r, c, u}) } ali null. */
+    this.mp = null;
   }
 
   /** Po menjavi sloga ali novi naloženi sliki. */
@@ -58,11 +61,11 @@ export class Renderer {
     const w = this.cv.clientWidth || innerWidth, h = this.cv.clientHeight || innerHeight;
     const k = Math.min(2, window.devicePixelRatio || 1);
     const old = this.view;
-    if (old && old.w === w && old.h === h && this.k === k && this.tilt === this.oldTilt && JSON.stringify(pad) === this.padKey) return;
+    if (old && old.w === w && old.h === h && this.k === k && this.tilt === this.oldTilt && old.rows === this.rows && JSON.stringify(pad) === this.padKey) return;
     this.k = k; this.padKey = JSON.stringify(pad);
     this.cv.width = Math.round(w * k); this.cv.height = Math.round(h * k);
     this.oldTilt = this.tilt;
-    this.view = makeView(w, h, pad, this.tilt);
+    this.view = makeView(w, h, pad, this.tilt, this.rows);
     this.invalidate();
   }
 
@@ -173,6 +176,7 @@ export class Renderer {
     c.drawImage(this.bg, 0, 0, v.w, v.h);
     if (this.shake > 0.2) { c.translate(rnd(-1, 1) * this.shake, rnd(-1, 1) * this.shake); this.shake *= Math.pow(0.02, dt); }
     W.water(this, st); W.rust(this, st); W.goals(this, st);
+    if (st.mp) this.lanes(st);
     this.cells(st, ui);
     const ix = e => { const p = this.prev.get(e.id); return p == null ? e.x : p + (e.x - p) * al; };
     const foot = v.ch * 0.42;
@@ -184,6 +188,7 @@ export class Renderer {
     const boss = st.enemies.find(e => e.k === 'kolos');
     if (boss) W.boss(this, boss); else { this.bossAt = null; this.born.clear(); }
     for (const k of st.crates || []) { const p = v.pos(k.c + 0.5, k.r); list.push([p.y, 3, k, p]); }
+    for (const g of st.rigs || []) { const p = v.pos(g.c + 0.5, g.r); list.push([p.y + (g.c + 0.5) * v.up, 5, g, p]); }
     for (const o of st.rolls) { const p = v.pos(ix(o), o.y); list.push([p.y + 0.4, 4, o, p]); }
     for (const e of st.enemies) if (e !== boss) {
       const x = ix(e), q = (this.time - this.born.get(e.id)) / 0.55;      // šef ga izpljune iz peči (brez šefa NaN)
@@ -195,9 +200,10 @@ export class Renderer {
     for (const m of st.mowers) if (m.s < 2) { const q = this.prev.get('m' + m.r); const x = q == null ? m.x : q + (m.x - q) * al; const p = v.pos(x, m.r); list.push([p.y, 2, m, p]); }
     list.sort((a, b) => a[0] - b[0] || a[3].x - b[3].x);
     for (const [, kind, o, p] of list) {
-      if (kind === 0) this.unit(st, o, foot, dt); else if (kind === 1) this.enemy(st, o, p, foot); else if (kind === 2) this.mower(o, p, foot); else if (kind === 3) W.crate(this, o, p); else W.roll(this, o, p);
+      if (kind === 0) this.unit(st, o, foot, dt); else if (kind === 1) this.enemy(st, o, p, foot); else if (kind === 2) this.mower(o, p, foot); else if (kind === 3) W.crate(this, o, p); else if (kind === 5) this.rig(o, p, foot); else W.roll(this, o, p);
     }
     this.shots(st, ix);
+    if (this.mp?.cursors?.size) this.cursors();
     W.fog(this, st, dt);
     W.hazards(this, st);
     if (st.L.dark && !st.over) W.dark(this, st);
@@ -209,13 +215,55 @@ export class Renderer {
     if (dt > 0) this.fps += (1 / dt - this.fps) * 0.05;
   }
 
+  /** Več igralcev: barva lastnika na robu vrste, v versusu območje korozije. */
+  lanes(st) {
+    const c = this.c, v = this.view, col = this.mp?.colors || [];
+    if (st.vs) for (const r of st.L.rows) for (let k = st.vs.zone; k < COLS; k++) { const q = v.cell(r, k); c.fillStyle = 'rgba(150,60,20,.16)'; c.fillRect(q.x + 1, q.y + 1, q.w - 2, q.h - 2); }
+    for (const r of st.L.rows) {
+      const o = st.mp.own[r], a = v.cell(r, 0), b = v.cell(r, (st.vs ? st.vs.zone : COLS) - 1);
+      const x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), x1 = Math.max(a.x + a.w, b.x + b.w), y1 = Math.max(a.y + a.h, b.y + b.h);
+      const paint = (cl, alpha) => { c.save(); c.globalAlpha = alpha; c.strokeStyle = cl; c.lineWidth = 3; c.beginPath(); c.roundRect(x0 + 2, y0 + 2, x1 - x0 - 4, y1 - y0 - 4, 6); c.stroke(); c.restore(); };
+      if (o >= 0 && col[o]) paint(col[o], o === this.mp?.me ? 0.85 : 0.45);
+      else if (o === -2) paint('#ffffff', 0.35);
+      const s = st.mp.send?.[r];
+      if (this.mp?.focus) { const mine = st.side === 'k' ? s === this.mp.me || s === -1 : o === this.mp.me || o === -1 || o === -2; if (!mine) { const e = v.cell(r, COLS - 1); c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(Math.min(a.x, e.x), Math.min(a.y, e.y), Math.max(a.x + a.w, e.x + e.w) - Math.min(a.x, e.x), Math.max(a.y + a.h, e.y + e.h) - Math.min(a.y, e.y)); } }
+      if (st.vs && s >= 0 && col[s]) { const z = v.cell(r, COLS - 1); c.save(); c.globalAlpha = 0.7; c.fillStyle = col[s]; if (v.portrait) c.fillRect(z.x + 3, z.y - 4, z.w - 6, 3); else c.fillRect(z.x + z.w + 2, z.y + 4, 3, z.h - 8); c.restore(); }
+    }
+  }
+  /** Zgradba korozije (sod, kotel, lijak). */
+  rig(g, p, foot) {
+    const y = p.y + foot, d = g.max ? g.hp / g.max : 1;
+    let sx = 1, sy = 1;
+    if (g.k === 'kotel' || g.k === 'lijak') { const w = Math.sin(this.time * 3 + g.id); sy = 1 + w * 0.02; sx = 1 - w * 0.01; }
+    this.shadow(p.x, y - 1, this.view.size * 0.34);
+    this.put(g.k, p.x + (g.hit > 0 ? Math.sin(this.time * 70) * this.view.size * 0.02 : 0), y, { mode: g.hit > 2 ? 'bela' : d < 0.34 ? 'guba2' : d < 0.67 ? 'guba1' : '', sx, sy, scale: g.k === 'sod' ? 0.9 : 0.85 });
+    if (d < 0.999) this.bar(p.x, y + 2, d, g.k === 'sod' ? '#ff8a5c' : '#ffb08a');
+    const own = g.o >= 0 ? this.mp?.colors?.[g.o] : null;
+    if (own) { this.c.fillStyle = own; this.c.beginPath(); this.c.arc(p.x + this.view.size * 0.3, y - this.view.size * 0.75, 4, 0, TAU); this.c.fill(); }
+  }
+  /** Kazalci drugih igralcev (kje bodo gradili). */
+  cursors() {
+    const c = this.c, v = this.view, now = performance.now();
+    for (const [p, q] of this.mp.cursors) {
+      if (p === this.mp.me || now - q.at > 4000 || q.r == null) continue;
+      const z = v.cell(q.r, q.c), col = this.mp.colors[p] || '#fff';
+      c.save(); c.strokeStyle = col; c.lineWidth = 3; c.setLineDash([6, 4]); c.beginPath(); c.roundRect(z.x + 4, z.y + 4, z.w - 8, z.h - 8, 6); c.stroke(); c.restore();
+      if (q.u) { c.globalAlpha = 0.45; this.put(q.u, z.x + z.w / 2, z.y + z.h * 0.92, { scale: 0.7 }); c.globalAlpha = 1; }
+      if (q.name) { c.font = `600 ${Math.max(10, Math.round(v.size * 0.16))}px system-ui`; c.textAlign = 'center'; c.fillStyle = col; c.fillText(q.name, z.x + z.w / 2, z.y + 2); }
+    }
+  }
+
   /** Obarvana polja ob izbrani kartici ali odstranjevalcu. */
   cells(st, ui) {
     if (!ui.sel && !ui.remove && !ui.repair && !ui.send) return;
     const c = this.c, v = this.view, pulse = 0.5 + 0.5 * Math.sin(this.time * 5);
+    const me = st.me || 0;
     for (const r of st.L.rows) for (let col = 0; col < COLS; col++) {
       const q = v.cell(r, col);
-      const ok = ui.remove ? st.units.some(u => u.r === r && u.c === col && !u.pre) : ui.repair ? st.units.some(u => u.r === r && u.c === col && u.hp < UNITS[u.u].hp) : ui.send ? !st.goals.includes(r) && col > 5 : canPlaceAt(st, r, col, ui.sel);
+      const ok = ui.remove ? st.units.some(u => u.r === r && u.c === col && !u.pre && (!st.mp || st.mp.freeGrid || (u.o ?? 0) === me))
+        : ui.repair ? st.units.some(u => u.r === r && u.c === col && u.hp < UNITS[u.u].hp)
+        : ui.rig ? !['polje', 'kartica'].includes(canRig(st, r, col, ui.rig))
+        : ui.send ? (st.vs ? col >= st.vs.zone && canSend(st, r, ui.send) !== 'polje' : !st.goals.includes(r) && col > 5) : canPlaceAt(st, r, col, ui.sel);
       c.beginPath(); c.roundRect(q.x + 2, q.y + 2, q.w - 4, q.h - 4, 5);
       if (!ok) { c.fillStyle = 'rgba(10,14,32,.42)'; c.fill(); continue; }
       const hov = ui.hover && ui.hover.r === r && ui.hover.c === col;
@@ -381,10 +429,12 @@ export class Renderer {
     for (const d of st.drops) {
       if (d.fall > 0) this.fell.add(d.id);
       const p = this.dropPos(d, al), left = life - d.age;
-      const bob = d.fall > 0 ? 0 : Math.sin(this.time * 4 + d.id) * 2, a = left < 75 ? 0.35 + 0.6 * Math.abs(Math.sin(left * 0.2)) : 1;
+      const bob = d.fall > 0 ? 0 : Math.sin(this.time * 4 + d.id) * 2, own = d.o >= 0 ? this.mp?.colors?.[d.o] : null, other = own && d.o !== this.mp.me;
+      const a = (left < 75 ? 0.35 + 0.6 * Math.abs(Math.sin(left * 0.2)) : 1) * (other ? 0.55 : 1);
       c.save(); c.globalAlpha = a;
       const g = c.createRadialGradient(p.x, p.y, 2, p.x, p.y, s * 0.95); g.addColorStop(0, 'rgba(255,240,170,.75)'); g.addColorStop(1, 'rgba(255,220,90,0)');
       c.fillStyle = g; c.fillRect(p.x - s, p.y - s, 2 * s, 2 * s);
+      if (own) { c.strokeStyle = own; c.lineWidth = 3; c.beginPath(); c.arc(p.x, p.y + bob, s * 0.48, 0, TAU); c.stroke(); }
       if (d.kind === 'vijak') paintBolt(c, p.x, p.y + bob, s); else paintIngot(c, p.x, p.y + bob, (d.v < 20 ? 0.72 : 1) * s * (1 + Math.sin(this.time * 4 + d.id) * 0.05), (this.time * 1.8 + d.id * 0.37) % 3);
       c.restore();
     }
@@ -519,7 +569,11 @@ export class Renderer {
         case 'met': { this.shake = 4; break; }
         case 'vilicar': { this.shake = 5; break; }
         case 'prazen': { const p = cell(e); this.text(p.x, p.y, 'prazno', '#c9d5e2'); break; }
-        case 'pobran': { const p = this.dropPos({ x: e.x, r: e.r, fall: e.fall || 0 }); this.flies.push({ t: 0, kind: e.kind, x: p.x, y: p.y, tx: this.counter.x, ty: this.counter.y }); if (e.kind === 'ingot') this.text(p.x, p.y - 10, '+' + e.v, '#fff3b0'); else this.text(p.x, p.y - 10, '+1 🔩', '#ffd27a'); break; }
+        case 'pobran': { const p = this.dropPos({ x: e.x, r: e.r, fall: e.fall || 0 }), mine = !this.mp || e.p === this.mp.me || this.mp.shared; if (mine) this.flies.push({ t: 0, kind: e.kind, x: p.x, y: p.y, tx: this.counter.x, ty: this.counter.y }); if (e.kind === 'ingot') this.text(p.x, p.y - 10, '+' + e.v, mine ? '#fff3b0' : this.mp.colors[e.p] || '#c9d5e2'); else this.text(p.x, p.y - 10, '+1 🔩', '#ffd27a'); break; }
+        case 'zgrajen': { const p = cell(e); this.dust(p.x, p.y + foot, 10, '#b5572a', 90, 20); break; }
+        case 'zgradba': { const p = cell(e), sod = e.k === 'sod'; this.ring(p.x, p.y, v.size * (sod ? 1.6 : 1), '#ff9d2e', 0.45); this.dust(p.x, p.y, sod ? 40 : 20, '#b5572a', 220, 70); this.spark(p.x, p.y, 14); if (sod) { this.text(p.x, p.y - v.size * 0.6, 'SOD!', '#ffd27a'); this.shake = 10; } break; }
+        case 'lijak': { const p = cell(e); this.dust(p.x, p.y - v.size * 0.4, 8, '#b5572a', 60, 40); break; }
+        case 'podarjeno': { const p = this.counter; this.text(p.x + 30, p.y + 30, `🎁 ${e.n}`, this.mp?.colors?.[e.to] || '#fff3b0'); break; }
         case 'smrt': {
           if (e.k === 'kolos') {
             for (let i = 0; i < 5; i++) { const q = at(6.4 + i * 0.6, i); this.ring(q.x, q.y, v.size * 1.6, '#ff9d2e', 0.5 + i * 0.1); this.dust(q.x, q.y, 34, i % 2 ? '#b5572a' : '#8ba0b5', 280, 90); this.spark(q.x, q.y, 20); }

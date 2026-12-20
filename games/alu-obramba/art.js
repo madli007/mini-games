@@ -8,6 +8,7 @@ import { HALL_ART } from './art/hale/img/index.js';
 import { MACHINES, forklift } from './render/machines.js';
 import { RUSTERS, GEAR, joze, oksid } from './render/rusters.js';
 import { MACHINES2 } from './render/machines2.js';
+import { CORROSION } from './render/corrosion.js';
 import { BOSS_ART } from './art/sef/img/index.js';
 import { STORY_ART } from './art/zgodba/img/index.js';
 import { SKINS } from './progress.js';
@@ -68,7 +69,7 @@ export function sprite(id, skin = 'rumen') {
   if (id === 'vilicar') return { draw: c => forklift(c, SKINS[skin]?.color || SKINS.rumen.color) };
   if (id === 'joze') return { draw: joze };
   if (id === 'oksid') return { draw: oksid };
-  return { draw: MACHINES[id] || MACHINES2[id] || RUSTERS[id] };
+  return { draw: MACHINES[id] || MACHINES2[id] || RUSTERS[id] || CORROSION[id] };
 }
 /** Barvni viličar: rumene točke slike dobijo odtenek kupljene barve (svetlost ostane). */
 const tinted = {};

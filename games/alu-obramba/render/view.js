@@ -3,14 +3,14 @@
    Ležeče/namizje: x → desno, vrstice navzdol. Portret na telefonu: mreža obrnjena,
    5 stolpcev × 9 vrstic, rjavci pridejo od zgoraj, tovarna in viličarji spodaj.
    ===================================================================== */
-export const ROWS = 5, COLS = 9;
+export const COLS = 9;
 
 /**
  * @param {number} w širina platna (CSS px)  @param {number} h višina
  * @param {{top:number, bottom:number, left:number, right:number}} pad prostor, ki ga zasede HUD
  * @param {number} [tilt] naklon strehe: za toliko višine polja se vsak stolpec dvigne (ležeče)
  */
-export function makeView(w, h, pad, tilt = 0) {
+export function makeView(w, h, pad, tilt = 0, ROWS = 5) {
   const portrait = h > w * 1.05;
   const aw = w - pad.left - pad.right, ah = h - pad.top - pad.bottom;
   let cw, ch, ox, oy;
@@ -30,7 +30,7 @@ export function makeView(w, h, pad, tilt = 0) {
   const up = portrait ? 0 : tilt * ch;                     // dvig na stolpec v točkah
   const size = Math.min(cw, ch) * (portrait ? 1.12 : 1.08);
   return {
-    w, h, portrait, cw, ch, ox, oy, size, up,
+    w, h, portrait, cw, ch, ox, oy, size, up, rows: ROWS,
     /** Točka (x po stezi v poljih, r vrstica) → zaslon; r je lahko decimalen (sredina vrstice = r). */
     pos: (x, r) => (portrait ? { x: ox + (r + 0.5) * cw, y: oy + (COLS - x) * ch } : { x: ox + x * cw, y: oy + (r + 0.5) * ch - (x - 0.5) * up }),
     /** Pravokotnik polja (r, c). */

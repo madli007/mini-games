@@ -1,0 +1,115 @@
+{
+  "id": "c-10",
+  "name": "Dimnik na dimnik",
+  "world": 4,
+  "size": 7,
+  "coop": 2,
+  "start": 150,
+  "text": [
+    "Dim, delovodje in valjarji. Pravi teambuilding."
+  ],
+  "waves": [
+    {
+      "t": 34,
+      "pool": [
+        "rjavec",
+        "skrivac"
+      ],
+      "pts": 2
+    },
+    {
+      "t": 56,
+      "pool": [
+        "rjavec",
+        "skrivac"
+      ],
+      "pts": 3
+    },
+    {
+      "t": 78,
+      "pool": [
+        "rjavec",
+        "skrivac",
+        "balon"
+      ],
+      "pts": 4
+    },
+    {
+      "t": 100,
+      "pool": [
+        "rjavec",
+        "skrivac",
+        "balon"
+      ],
+      "pts": 6
+    },
+    {
+      "t": 122,
+      "pool": [
+        "rjavec",
+        "skrivac",
+        "balon",
+        "vedro"
+      ],
+      "pts": 7
+    },
+    {
+      "t": 144,
+      "pool": [
+        "rjavec",
+        "skrivac",
+        "balon",
+        "vedro"
+      ],
+      "pts": 12,
+      "big": true
+    },
+    {
+      "t": 174,
+      "pool": [
+        "rjavec",
+        "skrivac",
+        "balon",
+        "vedro",
+        "delovodja"
+      ],
+      "pts": 9
+    },
+    {
+      "t": 196,
+      "pool": [
+        "rjavec",
+        "skrivac",
+        "balon",
+        "vedro",
+        "delovodja"
+      ],
+      "pts": 11
+    },
+    {
+      "t": 218,
+      "pool": [
+        "rjavec",
+        "skrivac",
+        "balon",
+        "vedro",
+        "delovodja",
+        "valjar"
+      ],
+      "pts": 12
+    },
+    {
+      "t": 240,
+      "pool": [
+        "rjavec",
+        "skrivac",
+        "balon",
+        "vedro",
+        "delovodja",
+        "valjar"
+      ],
+      "pts": 17,
+      "big": true
+    }
+  ]
+}

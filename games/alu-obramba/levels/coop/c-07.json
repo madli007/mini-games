@@ -1,0 +1,115 @@
+{
+  "id": "c-07",
+  "name": "Široka hala",
+  "world": 1,
+  "size": 6,
+  "coop": 2,
+  "start": 150,
+  "text": [
+    "Šest vrst. Za tri ali štiri delavce, ali za dva zelo pridna."
+  ],
+  "waves": [
+    {
+      "t": 34,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 2
+    },
+    {
+      "t": 56,
+      "pool": [
+        "rjavec",
+        "celada"
+      ],
+      "pts": 3
+    },
+    {
+      "t": 78,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro"
+      ],
+      "pts": 5
+    },
+    {
+      "t": 100,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro"
+      ],
+      "pts": 7
+    },
+    {
+      "t": 122,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit"
+      ],
+      "pts": 9
+    },
+    {
+      "t": 144,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit"
+      ],
+      "pts": 14,
+      "big": true
+    },
+    {
+      "t": 174,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit",
+        "skakac"
+      ],
+      "pts": 12
+    },
+    {
+      "t": 196,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit",
+        "skakac"
+      ],
+      "pts": 13
+    },
+    {
+      "t": 218,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit",
+        "skakac",
+        "kislina"
+      ],
+      "pts": 14
+    },
+    {
+      "t": 240,
+      "pool": [
+        "rjavec",
+        "celada",
+        "vedro",
+        "scit",
+        "skakac",
+        "kislina"
+      ],
+      "pts": 21,
+      "big": true
+    }
+  ]
+}

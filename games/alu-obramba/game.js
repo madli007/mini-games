@@ -11,7 +11,8 @@ import { B } from './balance.js';
 import { UNITS, UNIT_IDS, UP_IDS } from './units.js';
 import { ENEMIES, ENEMY_IDS } from './enemies.js';
 import { loadIndex, allowedUnits, goalText, normalizeLevel, TERRAINS } from './level.js';
-import { createState, step, addUnit, addEnemy, canPlaceAt, needsBase, hashState, survived, nextRound } from './sim.js';
+import { createState, step, addUnit, addEnemy, canPlaceAt, needsBase, hashState, survived, nextRound, viewFor } from './sim.js';
+import { initMp, renderHome, finished as mpFinished, leave as mpLeave, inRoom, EMOTES, COLORS } from './mp.js';
 import { resultOf } from './score.js';
 import { dailyLevel, freeLevel, MODS } from './daily.js';
 import { overtimeLevel, survivalLevel, miniLevel, MINIS, MINI_IDS, SURV_WORLDS, packRun, unpackRun } from './modes.js';
@@ -34,8 +35,9 @@ const DEBUG = qs.has('debug'), DEMO = qs.has('demo');
 await hub.init({ gameId: 'alu-obramba', scoreOrder: 'desc' });
 ui.header({ title: 'Alu obramba' });
 
-let worlds = [];
-try { [worlds] = await Promise.all([loadIndex('levels/'), startCloud(hub).ready]); }
+let worlds = [], coopLevels = [];
+const loadCoop = async () => { const get = async f => { const r = await fetch('levels/coop/' + f, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); }; return Promise.all((await get('index.json')).levels.map(get)); };
+try { [worlds, coopLevels] = await Promise.all([loadIndex('levels/'), loadCoop(), startCloud(hub).ready]); }
 catch (e) { $('#menu').innerHTML = `<div class="mg-card mg-error">Nivojev ni bilo mogoče naložiti: ${ui.esc(e.message)}</div>`; throw e; }
 const levels = worlds.flatMap(w => w.levels);
 
@@ -144,11 +146,17 @@ async function showStory() {
   await story($('#over'), hub.profile?.nickname || 'Delavec');
 }
 
-async function showMenu(v = 'home', keep = false) {
-  stopLoop(); run = null; audio.music(false);
-  view = v;
-  $('#play').classList.add('mg-hidden'); $('#menu').classList.remove('mg-hidden');
+/** Pokaži #menu brez izrisa menija (lobby, izbira kart v sobi). */
+function toMenu() {
+  stopLoop(); run = null; audio.music(false); netOff();
+  $('#play').classList.add('mg-hidden'); $('#menu').classList.remove('mg-hidden'); $('#over').classList.add('mg-hidden');
   document.body.style.overflow = '';
+}
+async function showMenu(v = 'home', keep = false) {
+  if (run?.net && inRoom()) mpLeave();
+  toMenu();
+  view = v;
+  if (v === 'skupaj') { renderHome($('#menu')); window.scrollTo({ top: 0 }); return; }
   if (v === 'home') ach = new Set((await hub.getAchievements()).map(a => a.key));
   if (run || view !== v) return;                       // medtem se je začel nivo
   const day = hub.dailySeed();
@@ -170,22 +178,22 @@ whenLoaded(() => { clearTimeout(artTimer); artTimer = setTimeout(() => { rendere
 preload(1);
 
 const input = new Input($('#cv'), {
-  state: () => run?.st, view: () => renderer.view, dropPos: d => renderer.dropPos(d),
-  send: c => { if (run && !run.ap) run.cmds.push(c); },
+  state: () => run?.view || run?.st, view: () => renderer.view, dropPos: d => renderer.dropPos(d),
+  send: c => { if (!run) return; if (run.net) run.net.cmd(c); else if (!run.ap) run.cmds.push(c); },
   onPause: () => pause(), onSpeed: () => nextSpeed(), onAny: () => audio.unlock(),
   onSelect: s => { hud.sel(); if (s) audio.select(); tip(); },
-  active: () => !!run && run.started && !run.paused && !run.ended && !run.rest,
+  active: () => !!run && run.started && !run.paused && !run.ended && !run.rest && !(run.net && (run.me < 0 || run.net.paused)),
 });
 const hud = new Hud(input);
 
 $('#btnPause').addEventListener('click', () => pause());
 $('#btnRemove').addEventListener('click', () => { if (run?.started) { input.toggleRemove(); audio.select(); } });
 $('#btnRepair').addEventListener('click', () => { if (run?.started) { input.toggleRepair(); audio.select(); } });
-$('#btnStart').addEventListener('click', () => { if (run?.started && !run.ap) run.cmds.push({ t: 'zacni' }); });
+$('#btnStart').addEventListener('click', () => { if (run?.started && !run.ap) input.h.send({ t: 'zacni' }); });
 $('#btnSpeed').addEventListener('click', () => nextSpeed());
 function nextSpeed() { set.speed = set.speed % 3 + 1; S.save('alu-obramba:set', set); $('#btnSpeed').textContent = '×' + set.speed; audio.click(); }
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (run?.started && !run.ended && !run.paused) pause(); audio.ctx?.suspend(); }
+  if (document.hidden) { if (run?.started && !run.ended && !run.paused && !run.net) pause(); audio.ctx?.suspend(); }
   else audio.ctx?.resume();
 });
 addEventListener('resize', () => { if (run) layout(); });
@@ -197,6 +205,7 @@ function layout() {
   const b = $('#hud').getBoundingClientRect();
   const bottom = portrait ? 34 : h < 480 ? 20 : 40, boss = run?.st.L.boss ? (h < 480 ? 12 : 26) : 0;
   renderer.tilt = run?.st.L.roof ? TILT : 0;
+  renderer.rows = run?.st.L.size || 5;
   renderer.resize({ top: Math.max(b.bottom, 56) + boss + (portrait ? 6 : h < 480 ? 14 : h * (renderer.tilt ? 0.07 : 0.1)), bottom, left: 6, right: 6 });
   renderer.counter = hud.counter();
 }
@@ -358,6 +367,7 @@ function tick(t) {
   lastT = t;
   const r = run;
   if (!r) return;
+  if (r.net) { frameAt = performance.now(); r.bgAt = frameAt; netTick(r, dt); return; }
   const st = r.st, live = r.started && !r.paused && !r.rest && !st.over, evs = [];
   if (live) {
     r.acc += dt * (debugSpeed || set.speed) * st.L.rate;
@@ -390,6 +400,7 @@ const WHY = { ingoti: 'Premalo ingotov', hladi: 'Kartica se še ohlaja', rja: 'P
 /** Dogodki → efekti, zvok, HUD. */
 function react(r, evs) {
   if (evs.length > 400) evs.splice(0, evs.length - 400);
+  if (r.net) { const me = r.me; evs = evs.filter(e => !(e.p != null && e.p !== me && (e.t === 'napaka' || e.t === 'postavljen' || e.t === 'pobran' || e.t === 'popravljen'))); if (!evs.length) return; }
   renderer.events(evs); audio.events(evs);
   for (const e of evs) queueHint(r, e);
   for (const e of evs) switch (e.t) {
@@ -412,7 +423,16 @@ function react(r, evs) {
 
 async function ending(r) {
   r.ended = true; input.reset(); hud.sel(); tip(); audio.music(false);
-  const st = r.st, won = st.over.won, wrong = !!st.L.reverse;
+  const st = r.st, wrong = !!st.L.reverse;
+  if (st.vs) {
+    const winB = st.over.won, mine = r.me < 0 ? null : (winB ? 'b' : 'k') === r.side;
+    if (mine === false) $('#cv').classList.add('ao-lost');
+    banner(r.me < 0 ? (winB ? 'Branilec je zmagal!' : 'Korozija je zmagala!') : mine ? 'Zmaga!' : 'Poraz', 0, mine === false ? 'poraz' : 'zmaga');
+    setTimeout(() => finish(r), 2600);
+    return;
+  }
+  const won = st.over.won;
+  if (r.net && !won) { $('#cv').classList.add('ao-lost'); banner('Rjavci so ustavili proizvodnjo', 0, 'poraz'); setTimeout(() => finish(r), 2200); return; }
   if (won) {
     // zadnji uničeni rjavec izpusti nagrado, ki prileti na sredino
     const firstWin = r.mode === 'kampanja' && !prog.levels[r.level.id]?.s;
@@ -431,6 +451,7 @@ async function ending(r) {
 
 async function pause() {
   const r = run;
+  if (r?.net) { netMenu(r); return; }
   if (!r || !r.started || r.paused || r.ended || r.rest) return;
   r.paused = true; audio.music(false);
   const v = await ui.modal({
@@ -454,6 +475,7 @@ const unlock = key => { const a = ACH.find(x => x.key === key); return hub.unloc
 async function finish(r) {
   if (r !== run) return;
   banner('');
+  if (r.net) { $('#prize').classList.add('mg-hidden'); mpFinished(r); return; }
   const st = r.st, res = resultOf(st), won = res.won, s = st.stats;
   const mode = r.cheat || r.ap ? 'peskovnik' : r.mode;
   const rec = { won, stars: res.stars, score: res.score, bolts: s.bolts, seen: Object.keys(s.seen), kills: s.nKills, by: s.kills, placed: s.placed };
@@ -543,6 +565,121 @@ async function finish(r) {
 }
 
 /* ===================================================================== */
+/*  Več igralcev (mp.js, session.js)                                     */
+/* ===================================================================== */
+
+/** Začni igro v živo (soba ali versus proti botu). */
+function startNet({ session, me, colors, tv, kind, side, title, names, solo = false }) {
+  stopLoop();
+  session.speed = () => debugSpeed || 1;                  // ?debug=1: hitrost iz plošče (samo host, gostje nadoknadijo)
+  if (DEBUG) setupDebug();
+  const st = session.st;
+  const r = run = { st, level: st.L, mode: 'mp', seed: '', ctx: {}, rest: false, cmds: [], acc: 0, started: true, paused: false, ended: false, ap: null, cheat: false, hints: [], hint: null,
+    net: session, me, side, kind, tv, solo, names, view: viewFor(st, Math.max(0, me)) };
+  $('#menu').classList.add('mg-hidden'); $('#play').classList.remove('mg-hidden');
+  document.body.style.overflow = 'hidden';
+  $('#over').classList.add('mg-hidden'); $('#prize').classList.add('mg-hidden'); $('#cv').classList.remove('ao-lost');
+  set.speed = 1; $('#btnSpeed').textContent = '×1';
+  preload(st.L.world);
+  input.reset(); renderer.load(); renderer.skin = prog.skin;
+  renderer.mp = { me, colors: colors || COLORS, cursors: session.cursors, shared: !!st.mp?.shared, focus: false };
+  $('#cards').className = 'ao-cards ao-cards--' + prog.card;
+  $('#play').classList.toggle('ao-play--spec', me < 0);
+  $('#play').classList.toggle('ao-play--tv', !!tv);
+  netBar(r);
+  audio.hall(st.L.world);
+  hud.start(r.view, title);
+  layout(); startLoop(); banner(st.vs ? (me < 0 ? 'Branilec proti koroziji' : side === 'b' ? 'Brani halo! Razbij tri rjaste sode.' : 'Pošlji rjavce do vrat v treh vrstah!') : 'Skupna izmena se začne!', 3000, 'mala'); tip('');
+  lastT = performance.now();
+  audio.fast = false; audio.music(true);
+}
+function netOff() {
+  renderer.mp = null;
+  $('#mpBar')?.classList.add('mg-hidden');
+  $('#play').classList.remove('ao-play--spec', 'ao-play--tv');
+}
+let netStepFrom = -1, frameAt = 0;
+/** Skrit zavihek: rAF stoji, igra z drugimi mora teči naprej (host je ura za vse). Brskalnik časovnik duši na ~1/s, zato do 300 korakov naenkrat. */
+setInterval(() => {
+  const r = run;
+  if (!r?.net || performance.now() - frameAt < 400) return;
+  const now = performance.now(), dt = Math.min(10, (now - (r.bgAt || now)) / 1000), evs = [];
+  r.bgAt = now;
+  r.net.tick(dt, evs, 300);
+  if (r.net.st) r.st = r.net.st;
+  if (r.st?.over && !r.ended) ending(r);
+}, 250);
+function netTick(r, dt) {
+  const s = r.net, evs = [];
+  if (s.ready) {
+    renderer.before(s.st);
+    s.tick(dt, evs);
+    if (r.st !== s.st) { r.st = s.st; input.reset(); hud.start(viewFor(r.st, Math.max(0, r.me)), $('#progName').textContent); layout(); }
+  } else s.tick(dt, evs);
+  const st = r.st;
+  r.view = viewFor(st, Math.max(0, r.me));
+  if (evs.some(e => e.t === 'krog')) { hud.start(r.view, `Co-op Preživetje · ${st.round * B.surv.chunk} valov`); layout(); banner(`${st.round * B.surv.chunk} valov preživetih!`, 2500, 'zmaga'); }
+  if (st.phase === 'premor' && netStepFrom !== st.round) { netStepFrom = st.round; banner(`Premor: ${B.coop.rest} s do naslednjih valov`, B.coop.rest * 1000, 'mala'); }
+  if (evs.length) react(r, evs);
+  renderer.mp.shared = !!st.mp?.shared;
+  renderer.frame(r.view, s.paused ? 0 : dt, 1, { sel: input.sel?.u, send: r.side === 'k' && !!input.sel, remove: input.remove, repair: input.repair, hover: input.hover, ghost: input.ghost });
+  hud.update(r.view);
+  s.cursor(input.hover, input.sel?.u);
+  const w = $('#mpWait'), txt = s.paused ? `⏸ Pavza (ostane ${3 - s.pauses})` : s.waiting || '';
+  if (w.textContent !== txt) { w.textContent = txt; w.classList.toggle('mg-hidden', !txt); }
+  if (st.over && !r.ended) ending(r);
+}
+/** Vrstica z emoti, darilom, pavzo in pogledom. */
+function netBar(r) {
+  const bar = $('#mpBar');
+  const coop = r.kind === 'coop' && r.me >= 0 && !r.net.st.mp?.shared && r.net.st.mp?.n > 1;
+  bar.innerHTML = `${r.solo ? '' : EMOTES.map(e => `<button type="button" data-emo="${e}" aria-label="Emot ${e}">${e}</button>`).join('')}
+    ${coop ? `<button type="button" data-gift title="Podari ${B.gift} ingotov" aria-label="Podari ingote">🎁</button>` : ''}
+    ${r.me >= 0 && !r.tv ? '<button type="button" data-focus title="Moje vrste / cela hala" aria-label="Preklopi pogled">👁</button>' : ''}`;
+  bar.classList.toggle('mg-hidden', !bar.innerHTML.trim());
+  bar.querySelectorAll('[data-emo]').forEach(b => { b.onclick = () => r.net.emote(b.dataset.emo); });
+  bar.querySelector('[data-focus]')?.addEventListener('click', () => { renderer.mp.focus = !renderer.mp.focus; renderer.invalidate(); });
+  bar.querySelector('[data-gift]')?.addEventListener('click', () => gift(r));
+}
+async function gift(r) {
+  const others = r.names.map((p, i) => ({ p, i })).filter(x => x.i !== r.me);
+  const v = others.length === 1 ? others[0].i : await ui.modal({ title: `Podari ${B.gift} ingotov`, html: '<p class="mg-muted" style="margin:0">Komu?</p>', actions: others.map(x => ({ label: x.p.nickname, value: x.i })) });
+  if (v == null || run !== r) return;
+  r.net.cmd({ t: 'podari', to: v });
+}
+/** Emot nad halo: ime in znak, 3 s. */
+function emote(from, e, seat) {
+  const box = $('#mpEmo'), p = run?.names?.[seat] || { nickname: '' };
+  const d = document.createElement('div');
+  d.className = 'ao-emo'; d.style.setProperty('--c', COLORS[seat] || '#fff');
+  d.innerHTML = `<span>${e}</span><b>${ui.esc(p.nickname || '')}</b>`;
+  box.append(d);
+  setTimeout(() => d.remove(), 3000);
+  while (box.children.length > 5) box.firstChild.remove();
+}
+function netPause(on) { if (run?.net) { run.paused = false; if (on) audio.music(false); else audio.music(true); } }
+/** Meni med igro z drugimi: pavza (prošnja), izhod. */
+async function netMenu(r) {
+  const s = r.net;
+  if (r.solo) {
+    s.paused = true; audio.music(false);
+    const v = await ui.modal({ title: 'Pavza', html: '<p class="mg-muted" style="margin:0">Bot čaka.</p>', actions: [{ label: 'Predaj in izhod', value: 'menu' }, { label: 'Nadaljuj', value: 'go', kind: 'primary' }] });
+    if (run !== r) return;
+    if (v === 'menu') { showMenu('skupaj'); return; }
+    s.paused = false; audio.music(true); return;
+  }
+  const left = 3 - s.pauses;
+  const v = await ui.modal({
+    title: 'Igra z drugimi', html: `<p class="mg-muted" style="margin:0">${s.paused ? 'Igra je v pavzi.' : `Pavzo potrdi host. Ostane jih še ${left}.`}${s.ping ? ` Zamik: ${s.ping} ms.` : ''}</p>`,
+    actions: [{ label: 'Zapusti igro', value: 'leave' }, ...(s.paused ? [{ label: 'Nadaljuj', value: 'resume', kind: 'primary' }] : left > 0 && r.me >= 0 ? [{ label: s.isHost ? 'Pavza' : 'Prosi za pavzo', value: 'pause', kind: 'primary' }] : []), { label: 'Zapri', value: null }],
+  });
+  if (run !== r) return;
+  if (v === 'leave') { if (await ui.confirm('Res zapustiš igro? Tvoje vrste prevzame bot.', { danger: true })) { await mpLeave(); showMenu('skupaj'); } }
+  else if (v === 'pause') s.requestPause(true);
+  else if (v === 'resume') s.requestPause(false);
+}
+
+/* ===================================================================== */
 /*  Debug                                                                */
 /* ===================================================================== */
 
@@ -600,11 +737,16 @@ function byId(id) {
   if (w) return [survivalLevel(w, 0, 'debug'), { mode: 'prezivetje', ctx: { world: w, seed: 'debug' } }];
   return [levels.find(L => L.id === id) || levels[0], { mode: 'kampanja' }];
 }
-if (DEBUG) window.aluDebug = { advance, byId, open: id => startLevel(...byId(id)), showStory, showMenu, on, pump, bench, stress, startLevel, levels, hashState, normalizeLevel, UNITS, ENEMIES, get run() { return run; }, get prog() { return prog; }, set prog(p) { save(sanitize(p)); }, renderer, input, audio };
+if (DEBUG) window.aluDebug = { get net() { return run?.net; }, advance, byId, open: id => startLevel(...byId(id)), showStory, showMenu, on, pump, bench, stress, startLevel, levels, hashState, normalizeLevel, UNITS, ENEMIES, get run() { return run; }, get prog() { return prog; }, set prog(p) { save(sanitize(p)); }, renderer, input, audio };
 
 /* ===================================================================== */
 
 const want = qs.get('nivo');
-if ((DEMO || DEBUG) && want) startLevel(...byId(want));
+const inMp = initMp({
+  startNet, showMenu, toMenu, levels, coopLevels, prog: () => prog, save, unlocked: () => unlockedUnits(prog, levels), slots: () => slotsOf(prog), unlock, netPause, emote,
+  loadSet: k => S.load(k, null), saveSet: (k, v) => S.save(k, v),
+});
+if (inMp) { /* soba iz ?room= */ }
+else if ((DEMO || DEBUG) && want) startLevel(...byId(want));
 else if (DEMO) startLevel(levels[6], { mode: 'kampanja' });
-else showMenu(qs.get('seed') ? 'prosta' : 'home');
+else showMenu(qs.get('seed') ? 'prosta' : qs.get('skupaj') ? 'skupaj' : 'home');
