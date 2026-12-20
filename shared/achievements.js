@@ -110,6 +110,15 @@ export const ACHIEVEMENTS = [
     ['vse-arene', 'Popotnik', '🗺️', 'Igraj na vsaki areni.', 'zbiranje'],
     ['kljucavnica', 'Ključar', '🗝️', 'Odkleni skrivno areno (Hrčkova krogla).', 'zbiranje', H],
   ]),
+  ...T('dirka', [
+    ['prva-zmaga', 'Prvi v cilju', '🏁', 'Zmagaj dirko z vsaj še enim človekom.', 'druzba'],
+    ['foto-finis', 'Foto finiš', '📸', 'Prvi ali drugi v dirki, ki jo odloči manj kot 0,05 s.', 'mojstrstvo'],
+    ['brez-padca', 'Trdno na progi', '🧲', 'Zmagaj dirko z vsaj 3 hrčki brez enega samega padca.', 'mojstrstvo'],
+    ['od-zadaj', 'Od zadaj', '🚀', 'Zmagaj z zadnjega startnega mesta (vsaj 3 hrčki).', 'mojstrstvo'],
+    ['bliznjica', 'Bližnjica', '🔀', 'Zmagaj dirko (vsaj 3 hrčki), v kateri si peljal po tvegani poti razcepa.', 'mojstrstvo'],
+    ['turnir', 'Prvak turnirja', '🏆', 'Zmagaj turnir treh prog z vsaj še enim človekom.', 'druzba'],
+    ['polna-mreza', 'Polna mreža', '🎉', 'Dirkaj v igri z 8 ljudmi.', 'druzba'],
+  ]),
   ...T('zaporedje', [
     ['prvi-koraki', 'Prvi koraki', '👣', 'Doseži zaporedje 5.', 'napredek'],
     ['slon', 'Spomin kot slon', '🐘', 'Doseži zaporedje 15.', 'napredek'],

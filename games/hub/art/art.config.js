@@ -42,6 +42,8 @@ const LIVE = [
     'A cute round brown-and-white hamster inside a transparent glass ball, rolling fast along a narrow tiled track that floats in a bright sky among clouds, the track curving ahead toward a glowing golden ring gate (the finish). Light and cheerful, the dark backdrop only at the edges. The hamster is a real hamster, no clothes.'),
   G('rusilec', 'Rušilec', 'hot pink',
     'Four transparent glass balls, each with a cute hamster of a different fur colour inside, crashing into each other on a round floating arena platform above a deep dark chasm; one ball is tipping over the edge, small sparks where they bump. Energetic party chaos seen from slightly above. Hamsters are real hamsters, no clothes.'),
+  G('dirka', 'Hrčkova dirka', 'bright cyan',
+    'A race of transparent glass balls, each with a cute hamster of a different fur colour running inside, side by side on a wide floating track with low guard rails high above the clouds, leaning into a banked curve; a plain black-and-white chequered finish arch in the distance, motion streaks behind the balls. Fast, sunny and cheerful. Hamsters are real hamsters, no clothes, no lettering on the arch.'),
   G('zaporedje', 'Zaporedje', 'violet',
     'A 2 × 2 grid of rounded-square glowing pads on a dark console, in violet, cyan, magenta and amber; one pad is lit brightly and casts coloured light, the others are dim, faint musical sound-wave rings ripple outward from the lit pad. Clean, minimal, memory-game feeling. Square pads, not a round device.'),
   G('herodle', 'Herodle', 'crimson red',

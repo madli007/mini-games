@@ -16,7 +16,6 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 
 | Igra | Napredek | Prompt | Kateri | Kaj | Velikost |
 |---|---|---|---|---|---|
-| Hrčkova krogla | ✅✅✅✅✅✅⬜ 6/7 | [19-krogla-dirka](19-krogla-dirka.md) | **zadnji** preostali | dirka v multiplayerju | veliko |
 | Arkana | ✅✅✅✅✅⬜ 5/6 | [77-arkana-2v2-komplet](77-arkana-2v2-komplet.md) | **zadnji** (6/6) | 2v2, uganka dneva, 2. komplet, kozmetika | veliko |
 | Smučarski skoki | ✅✅✅✅⬜ 4/5 | [31-skoki-fizika-odriv](31-skoki-fizika-odriv.md) | **zadnji** preostali (dodatek) | uglaševanje odriva in leta (DSJ), odriv kadarkoli | srednje |
 | Pinball | ✅✅✅⬜ 3/4 | [25-pinball-vec-igralcev](25-pinball-vec-igralcev.md) | **zadnji** (4/4) | več igralcev, obe mizi | veliko |
@@ -73,7 +72,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 16 | [frnikole](16-frnikole.md) | Dirka frnikol: solo Dirkalni dan | 1 | ✅ | `59eb0ba` | 03, 07 |
 | 17 | [frnikole-multiplayer](17-frnikole-multiplayer.md) | Dirka frnikol: multiplayer | 2 | ⬜ | | 16 ✅ |
 | 18 | [frnikole-stave](18-frnikole-stave.md) | Dirka frnikol: stave s kovanci | 3 | ⬜ | | 17 (priporočeno) |
-| 19 | [krogla-dirka](19-krogla-dirka.md) | Hrčkova krogla: dirka (multiplayer) | — | ⬜ | | 07 ✅ |
+| 19 | [krogla-dirka](19-krogla-dirka.md) | Hrčkova krogla: dirka (multiplayer) | — | ✅ | `COMMITHASH` | 07 ✅ |
 | 20 | [krogla-okras](20-krogla-okras.md) | Hrčkova krogla: okolica prog | — | ✅ | `a5da897` | 05 ✅ |
 | 21 | [frnikole-kaos](21-frnikole-kaos.md) | Dirka frnikol: Kaos dirka | 4 | ⬜ | | 16 ✅ |
 | 22 | [pinball-motor](22-pinball-motor.md) | Pinball: miza kot modul | 1/4 | ✅ | `89d8a4c` | — |

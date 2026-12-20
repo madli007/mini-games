@@ -11,7 +11,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | Reakcija (demo) | ✅ | `games/reakcija/` |
 | Alu Pinball (kopija) | ✅ | `games/pinball/` |
 | 8. Potapljanje ladjic | ✅ | `games/ladjice/` |
-| 15. Hrčkova krogla (+ urejevalnik, proge skupnosti, naključne proge) | ✅ (📝 dirka, okolica) | `games/krogla/` |
+| 15. Hrčkova krogla (+ urejevalnik, proge skupnosti, naključne proge) | ✅ (dirka v živo: `games/dirka/`) | `games/krogla/` |
 | Rušilec (party arena Krogle) | ✅ | `games/rusilec/` |
 | 19. Zaporedje | ✅ | `games/zaporedje/` |
 | Herodle (izven tega seznama, `../herodle.md`) | 🟡 faza 1–2 ✅, novi MCU liki in težavnost tedna ✅ (41), 📝 dvoboj (15), ✅ Herodex + vadba + statistika dneva + trgovina (42), ✅ način Skupine (43), ✅ novi dnevni načini (67, 68), 📝 nadgradnja Skupin (69), ✅ zgodbe ekip in holo karte (70, 1. del ideje 71), 📝 sezone in liga (71) | `games/herodle/` |
@@ -171,7 +171,7 @@ Zahtevnost: ★ = lahko v enem promptu, ★★ = en prompt z multiplayerjem, ★
 ### Spretnostne igre s fiziko
 
 15. ✅ **Hrčkova krogla (Hamsterball varianta)** ★★★
-    - **Stanje:** ✅ narejeno → `games/krogla/` (prompti 03, 05, 06, 30 — generator naključnih prog) in Rušilec `games/rusilec/` (07); okolica prog (20) ✅; čakajo 📝 `19-krogla-dirka`, `35-krogla-proge-turnirji`
+    - **Stanje:** ✅ narejeno → `games/krogla/` (prompti 03, 05, 06, 30 — generator naključnih prog) in Rušilec `games/rusilec/` (07); okolica prog (20) ✅; proge in turnirji (35) ✅; Hrčkova dirka `games/dirka/` (19) ✅
     - **Kako deluje original** (Hamsterball, Raptisoft, 2004): hrčka v prozorni krogli s fiziko kotališ skozi
       progo do cilja. **Življenj ni.** Imaš skupno uro: na začetku vsake proge se ji prišteje nekaj časa,
       preostanek pa se prenese v naslednjo progo, zato se hitrost na lahkih progah obrestuje na težkih.
@@ -460,8 +460,8 @@ in urejevalnika prog iz `games/krogla/` ter 2D fizike, flipperjev in DMD-ja iz `
 
 **D) Razširitve Hrčkove krogle**
 
-- 📝 **Dirka dveh:** online realtime na isti progi (original ima deljen zaslon), z ghosti ostalih.
-  Prompt: `prompts/19-krogla-dirka.md` (čaka). Okolica prog: `prompts/20-krogla-okras.md` (✅ narejeno).
+- ✅ **Dirka dveh:** online realtime na isti progi (original ima deljen zaslon), z ghosti ostalih.
+  Prompt: `prompts/19-krogla-dirka.md` (✅ narejeno → `games/dirka/`, 2–8 igralcev). Okolica prog: `prompts/20-krogla-okras.md` (✅ narejeno).
 - ✅ **Nove proge in več turnirjev:** 16 novih prog različnih dolžin (sprinti ~10 s do maratonov ~2 min) in težavnosti,
   pokali (Hrčkov, Sprint, Svetovna turneja, Maraton, Peklenski, Tedenski) s svojimi lestvicami in odklepi, izmerjen balans.
   Prompt: `prompts/35-krogla-proge-turnirji.md` (narejeno, commit `72588a7`).

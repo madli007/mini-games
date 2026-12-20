@@ -95,7 +95,7 @@ export class ArenaRenderer extends Renderer {
     const shadowTex = contactShadow();
     this.vis = this.slots.map(sl => {
       const q = sl.me || !lowQ ? this.q : { ...this.q, furShells: Math.min(3, this.q.furShells), glass: 'fake' };
-      const root = makeBall(sl.skin || DEFAULT_SKIN, R, q);
+      const root = makeBall(sl.skin || DEFAULT_SKIN, R, q, sl.ghost ? { ghost: true, ghostColor: sl.color } : undefined);   // ghost: prosojna krogla (Hrčkova dirka)
       this.level.add(root);
       const col = new THREE.Color(sl.color);
       const ring = new THREE.Mesh(new THREE.RingGeometry(R * 1.12, R * 1.5, 40).rotateX(-Math.PI / 2),

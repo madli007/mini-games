@@ -44,6 +44,9 @@ const rusilecArenas = await Promise.all(rIdx.arenas.map(async f => JSON.parse(aw
 const fIdx = JSON.parse(await readFile(new URL('games/frnikole/tracks/index.json', root), 'utf8'));
 const frnikoleTracks = await Promise.all(fIdx.tracks.map(async f => JSON.parse(await readFile(new URL('games/frnikole/tracks/' + f, root), 'utf8'))));
 
+const dIdx = JSON.parse(await readFile(new URL('games/dirka/tracks/index.json', root), 'utf8'));
+const dirkaTracks = await Promise.all(dIdx.tracks.map(async f => JSON.parse(await readFile(new URL('games/dirka/tracks/' + f, root), 'utf8'))));
+
 const sIdx = JSON.parse(await readFile(new URL('games/skoki/hills/index.json', root), 'utf8'));
 const skokiHills = await Promise.all(sIdx.hills.map(async f => JSON.parse(await readFile(new URL('games/skoki/hills/' + f, root), 'utf8'))));
 const skokiParams = JSON.parse(await readFile(new URL('games/skoki/physics-params.json', root), 'utf8'));
@@ -116,7 +119,7 @@ for (const m of (await readFile(new URL('games/herodle/collection.js', root), 'u
 for (const c of kroglaCups.cups || []) if (c.ach) codeAch.push({ game: 'krogla', key: c.ach, file: 'games/krogla/levels/cups.json' });
 
 const t0 = Date.now();
-const { fails, passed } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql, jamarLevels, jamarChunks, jamarSql, jamarSeeds: 42, jamarBots: 6 }, { pick, onTime: (name, ms) => times.push([ms, name]) });
+const { fails, passed } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, dirkaTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql, jamarLevels, jamarChunks, jamarSql, jamarSeeds: 42, jamarBots: 6 }, { pick, onTime: (name, ms) => times.push([ms, name]) });
 console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 const top = times.filter(t => t[0] >= 3000).sort((a, b) => b[0] - a[0]).slice(0, 5);
 if (top.length) console.log('Najdaljši: ' + top.map(([ms, n]) => `${(ms / 1000).toFixed(0)} s ${n.slice(0, 40)}`).join(' · '));

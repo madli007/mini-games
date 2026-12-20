@@ -3685,3 +3685,54 @@ Igra: `prototypes/nocna-straza/` (ni v `games.json`), `?seed=` ponovi bitko, `?p
 ## Ni bilo preverjeno
 - **Ali je zabavno:** to odloči uporabnik. Občutek udarca v polni hitrosti (brskalnik v aplikaciji je risal le okoli 19 sličic na sekundo).
 - Zvok na uho, vibracija, pravi telefon in `prefers-reduced-motion`.
+
+# Hrčkova dirka — dirka hrčkov v živo (prompt 19, 20. 12. 2026, commit `COMMITHASH`)
+
+Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in format prog: njen README).
+
+## Načrt
+- [x] Skupna želvica `tools/lib/track-turtle.mjs`, generator `tools/dirka-tracks.mjs` s preverjanjem, 5 prog (ena krožna)
+- [x] Simulacija dirke, boti z linijami, startna mreža, točke, cilj z delčkom koraka, foto finiš
+- [x] Načina Ghosti in Trki, sunek, turnir treh prog, 1 ali 2 kroga, vadba z boti
+- [x] Omrežje: prenos hosta, osvežitev hosta in igralca, odsotni igralci, samo zaslon (TV)
+- [x] HUD, kamera, kontrole za PC in telefon, lestvica na progo, XP, 7 dosežkov, 4 naloge (veljajo od 21. 12. 2026)
+- [x] Povezave iz Krogle in Rušilca, testi (`tests/dirka.js`, 17), dokumentacija
+
+## Dnevnik
+- **Samostojna igra, ne način Krogle:** svoja kartica, sobe, lestvice in naloge; Krogla ostane singleplayer.
+- **Napredek namesto `physics.step`:** kontrolna točka Krogle ima polmer 0,75 m, proge pa so široke do 7 ploščic. Dirka zato uporablja
+  `stepBody` in `advanceWorld`, točke in cilj pa meri po razdalji ob poti. `physics.js` je nespremenjen.
+- **Obstoječe igre:** v `games/rusilec/view.js` je dodan neobvezen `ghost` pri krogli, v menijih povezava. Pričakovane vrednosti
+  njihovih testov so nespremenjene. `node tools/frnikole-tracks.mjs` po izločitvi želvice zapiše enake JSON-e.
+- **Časi s sunkom** ne gredo na lestvico; dva kroga imata svojo lestvico.
+- **Ultra brez AO:** senčenje v kotih je ob imenih in prosojnih ghostih risalo črne črte, zato je v tej igri izklopljeno.
+- **Adventni koledar** je nespremenjen: dirka je v testu na seznamu poznejših iger (odločitev uporabnika z 18. 12. 2026).
+- **Naslovna slika** za kartico ni narejena (opis je v `games/hub/art/art.config.js`), do takrat je rezervna kartica.
+
+## Generator prog
+`node tools/dirka-tracks.mjs --check` (40 dirk 8 botov s trki na progo), vseh 5 ✓:
+
+| Proga | Dolžina | Autopilot glavna / druga pot | Zadnji od 8 botov | Padcev na dirko | Največ zmag enega slota |
+|---|---|---|---|---|---|
+| Vrtni spust | 267 m | 43,1 / 47,0 s | ≤ 104,2 s | 0,7 | 8 od 40 |
+| Velika kuhinja | 253 m | 42,8 / 47,0 s | ≤ 87,4 s | 0,2 | 7 od 40 |
+| Nočna izmena | 254 m | 41,4 / 44,4 s | ≤ 89,9 s | 0,3 | 7 od 40 |
+| Ledeni greben | 268 m | 42,2 / 45,8 s | ≤ 90,7 s | 0,4 | 7 od 40 |
+| Neonski krog | 287 m | 47,5 / 51,0 s, krog 46,3 s | ≤ 114,6 s | 0,5 | 7 od 40 |
+
+## Preverjanja
+- `node tests/run-node.mjs` 727/727, `tests.html` 727/727.
+- `node tools/frnikole-tracks.mjs --check --sims=80`: enaki rezultati kot pred spremembo, vse ✓.
+- Brskalnik z `?offline=1`, trije odjemalci hkrati (trije okvirji ene strani, vsak s svojo identiteto; namizni pogled in 375×812),
+  vozil jih je testni autopilot:
+  - Ghosti z 2 botoma: soba, vstop s kodo in prek `?room=`, odhod hosta sredi dirke (gosta vozita brez prekinitve, boti nadaljujejo
+    pri novem hostu), osvežitev igralca, iztek 30 s, rezultati z XP in kovanci.
+  - Trki s sunkom, turnir treh prog s 4 boti, ena naprava kot TV: osvežitev hosta, nato odhod hosta, vmesna lestvica, konec turnirja.
+- Vadba: do cilja in rezultatov. Vsaka proga naložena. Tipkovnica, preslednica, R; na 375×812 palica, SUNEK in ↺ z miškinim kazalcem; 812×375.
+- Krogla (meni in začetek turnirja), Rušilec (meni in vadba), Frnikole (meni) in nadzorna plošča. Konzola brez napak iger.
+
+## Ni bilo preverjeno
+- **Človeško igranje:** težavnost, občutek trkov in kamere ter ali je dirka zabavna.
+- **Supabase v živo:** sobe, zamik in omejitve sporočil (le offline adapter), oddaja časov na pravo lestvico. Igra z 8 ljudmi.
+- Pravi telefon: dotik z več prsti, nagib, hitrost izrisa. V brskalniku aplikacije je bilo 10–50 sličic/s.
+- Zvok na uho.

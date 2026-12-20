@@ -1,0 +1,46 @@
+/* HRČKOVA DIRKA — posebnosti (osnova: shared/ui.css, HUD in lobby: ../rusilec/game.css) */
+.di-hero .ru-hero__icon { filter: drop-shadow(0 0 18px rgba(77, 225, 255, .6)); }
+.di-track canvas { width: 100%; height: 84px; display: block; }
+.di-track .mg-small { color: var(--mg-dim); }
+
+.di-play .ru-knob { background: rgba(77, 225, 255, .5); box-shadow: 0 0 16px rgba(77, 225, 255, .5); }
+.di-play .ru-feed { top: auto; bottom: max(16px, env(safe-area-inset-bottom)); }
+.di-play .ru-feed div { border-left-color: var(--mg-cyan); }
+.di-play .ru-msg { text-shadow: 0 0 14px rgba(77, 225, 255, .8), 0 2px 0 #000; }
+
+.di-place { position: absolute; left: max(14px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); pointer-events: none;
+  font-family: var(--mg-font-title); font-size: clamp(30px, 5vw, 52px); line-height: 1; color: #fff; text-shadow: 0 3px 0 #000, 0 0 20px rgba(0, 0, 0, .5); }
+.di-place small { font-size: .42em; color: #cfd3ee; }
+.di-place.p1 { color: var(--mg-yellow); }
+
+.di-arrow { position: absolute; left: 50%; top: calc(max(8px, env(safe-area-inset-top)) + 46px); width: 44px; margin-left: -22px; text-align: center; pointer-events: none; }
+.di-arrow svg { width: 34px; height: 34px; display: block; margin: 0 auto; transform: rotate(var(--a, 0deg)); fill: var(--mg-cyan); stroke: #06101c; stroke-width: 1.5; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .6)); }
+.di-arrow span { font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px #000; white-space: nowrap; }
+
+.di-play .ru-board { gap: 2px; }
+.di-play .ru-board .row { grid-template-columns: 20px 10px minmax(0, 1fr) auto; }
+.di-play .ru-board .pl { font-weight: 700; color: #cfd3ee; text-align: right; }
+.di-play .ru-board .sc { font-size: 12px; color: #cfd3ee; }
+.di-play .ru-board .done .sc { color: var(--mg-green); }
+
+.di-finish { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%) scale(.7); opacity: 0; pointer-events: none; text-align: center; transition: opacity .25s, transform .35s cubic-bezier(.2, 1.6, .4, 1); }
+.di-finish.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.di-finish b { display: block; font-family: var(--mg-font-title); font-size: clamp(38px, 12vw, 100px); line-height: 1; color: var(--mg-yellow); text-shadow: 0 5px 0 #000, 0 0 40px rgba(255, 210, 63, .6); white-space: nowrap; }
+.di-finish span { font-size: clamp(16px, 4vw, 24px); font-weight: 700; color: #fff; text-shadow: 0 2px 6px #000; }
+
+@media (max-width: 640px) {
+  .di-play .ru-top { padding: calc(max(8px, env(safe-area-inset-top)) + 40px) 10px 0 12px; justify-content: flex-start; }
+  .di-play #hTrack { display: none; }
+  .di-play .ru-board { display: flex; top: calc(max(8px, env(safe-area-inset-top)) + 46px); bottom: auto; right: 8px; width: 136px; padding: 5px; background: rgba(9, 10, 26, .45); }
+  .di-play .ru-board .row { font-size: 11px; padding: 1px 2px; gap: 4px; grid-template-columns: 12px 8px minmax(0, 1fr) auto; }
+  .di-play .ru-board .sc { font-size: 10px; }
+  .di-play .ru-board .dot { width: 8px; height: 8px; }
+  .di-play .ru-feed { top: calc(max(8px, env(safe-area-inset-top)) + 76px); bottom: auto; max-width: 52vw; }
+  .di-arrow { top: calc(max(8px, env(safe-area-inset-top)) + 2px); }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .di-play .ru-board { display: flex; width: 170px; top: calc(max(8px, env(safe-area-inset-top)) + 42px); }
+  .di-play .ru-feed { left: 50%; transform: translateX(-50%); bottom: 8px; }
+}
+@media (pointer: coarse) { .di-play .ru-dash small { display: none; } }
+@media (prefers-reduced-motion: reduce) { .di-finish { transition: opacity .25s; } }

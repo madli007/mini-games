@@ -242,8 +242,8 @@ odklepov in dosežkov.
 
 Moduli: `editor/track.js` (želvica `Track` + `finish`, skupna z `tools/krogla-levels.mjs`), `editor/generate.js` (čista
 logika, testi v `tests/tests.js`), `editor/gen-worker.js` (Web Worker; brez modulnih workerjev teče generator v kosih na
-glavni niti), `editor/genui.js` (okno, povzetek, zagon). `tools/frnikole-tracks.mjs` ima svojo kopijo želvice (drug format
-prog) — združitev je možna kasneje.
+glavni niti), `editor/genui.js` (okno, povzetek, zagon). Široki progi Dirke frnikol in Hrčkove dirke
+imata svojo skupno želvico (`tools/lib/track-turtle.mjs`, drug format prog) — združitev s to je možna kasneje.
 
 **Gradnja.** `generateLevel(opts) → { L, seed, tries, ok, report }`. Proga je zaporedje odsekov: polnila (ravnina,
 zavoj, klanec gor/dol, ozek most — tudi cikcak ali s padajočimi/ledenimi ploščicami, led/lepilo/valovi, tekoči trak

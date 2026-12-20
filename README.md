@@ -13,6 +13,8 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   7 turnirjev/pokalov s prenosom časa in svojimi lestvicami — Klasični, Hrčkov, Sprint, Svetovna turneja, Maraton, Peklenski,
   Tedenski; Na čas z ghosti in filtri po dolžini, zrcalni turnir, dnevni izziv), **Rušilec**
   (party arena Hrčkove krogle za 2–8 igralcev v realnem času: izrivanje čez rob, 9 aren, boti, ekipe, TV pogled),
+  **Hrčkova dirka** (dirka hrčkov v kroglah za 2–8 igralcev na PC-ju ali telefonu: 5 širokih prog z razcepi, ghosti ali trki,
+  sunek, turnir treh prog, boti, lestvica časov, TV pogled),
   **Zaporedje**, **Herodle** (dnevna uganka: ugani junaka ali zlobca Marvel + DC po namigih — Klasika, Emoji, Kostum,
   Dosje, Opis, Silhueta, uganke Skupine, Vsiljivec in Časovni trak, arhiv, popolni, super in ultra dan, zbirka Herodex, vadba, statistika dneva in teme v trgovini), **Ustavi uro** (štoparica, ki izgine: dnevni izziv s 7 modifikatorji, dvoboj, Zadnji stoji),
   **Dirka frnikol**, **Smučarski skoki** (2,5D, deterministična fizika, 3 skakalnice, prava pravila
@@ -154,6 +156,7 @@ games/ladjice/                            Potapljanje ladjic (logic.js, ai.js, c
 games/motorist/                           Motorist (physics, bike, track, forks, rules, ghost, view … · editor.html + editor/ · daily · cups · generate + gen-verify + gen-worker · live + race + net · season · gear · tracks/*.json, tracks/cups.json · README.md)
 games/krogla/                             Hrčkova krogla (physics, level, rules, ghost, render, … · levels/*.json · README.md)
 games/rusilec/                            Rušilec (match, collide, net, bots, arena, view · arenas/*.json · README.md)
+games/dirka/                              Hrčkova dirka (track, race, bots, net, view, logic · tracks/*.json · README.md)
 games/ustavi-uro/                         Ustavi uro (logic.js, audio.js, game.js, game.css)
 games/herodle/                            Herodle (heroes.js, hints.js, logic.js, daily.js · README.md)
 games/pinball/                            pinball: motor (src/engine/) + Alu miza (src/tables/alu/) · README.md
@@ -182,6 +185,8 @@ tools/godot-export.ps1                    Godot igre: testi brez okna + spletni 
 tools/alu-obramba-tune.mjs                Alu obramba: avtopilot čez vse nivoje in dnevne izzive (uglaševanje)
 tools/krogla-levels.mjs                   generator prog Hrčkove krogle (+ autopilot, medalje, SQL zlatih časov)
 tools/rusilec-arenas.mjs                  generator aren Rušilca (arenas/*.json + index.json)
+tools/dirka-tracks.mjs                    generator prog Hrčkove dirke in preverjanje z boti (--check; --sims=N)
+tools/frnikole-tracks.mjs                 generator prog Dirke frnikol; želvica prog je skupna: tools/lib/track-turtle.mjs
 tools/pinball-shots.mjs, pinball-bot.mjs  merilec strelov in bot statistika pinball miz
 prompts/README.md                         kazalo vseh promptov (stanje, vrstni red, naslednja prosta številka)
 prompts/NN-*.md                           prompti, s katerimi so nastale igre (01 hub, 02 trgovina …) in čakajoči

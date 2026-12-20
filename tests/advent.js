@@ -25,7 +25,7 @@ const KNOWN_EVENTS = new Set([
   'krogla:proga', 'krogla:dolga', 'krogla:sklop', 'krogla:pokal', 'krogla:turnir', 'krogla:gold', 'krogla:sprint-gold',
   'ladjice:ability', 'ladjice:sink', 'ladjice:crate', 'ladjice:contract', 'ladjice:daily-shots', 'ladjice:br-win',
   'ladjice:admiral-win', 'ladjice:mp-win',
-  'rusilec:izriv', 'rusilec:zmaga', 'rusilec:arena', 'rusilec:nagrada',
+  'rusilec:izriv', 'rusilec:zmaga', 'rusilec:arena', 'rusilec:nagrada', 'dirka:cilj', 'dirka:oder', 'dirka:zmaga',
   'skoki:skok', 'skoki:k', 'skoki:hs', 'skoki:tocke', 'skoki:telemark', 'skoki:letalnica', 'skoki:tekma', 'skoki:oder',
   'skoki:zmaga', 'skoki:pokal', 'skoki:kariera-zmaga', 'skoki:kariera-liga',
   'bozicni-pinball:superjackpot', 'bozicni-pinball:multiball',
@@ -140,7 +140,7 @@ export function adventTests(test, { eq, ok, throwsCode, users, rich }) {
       per[c.game] = (per[c.game] || 0) + 1;
     }
     // igre, dodane po sestavi koledarja 2026 (odločitev uporabnika 18. 12. 2026), nimajo svojega dne
-    const LATE = ['jamar'];
+    const LATE = ['jamar', 'dirka'];
     for (const g of live.filter(id => !ctx.games.find(x => x.id === id).online && !LATE.includes(id))) ok(per[g] >= 1 && per[g] <= 3, `${g}: ${per[g] || 0}× (dovoljeno 1–3)`);
     // vsi izzivi so izvedljivi solo (odločitev uporabnika 29. 11. 2026: brez multiplayer izzivov); 24. 12. Božični pinball
     for (const c of list) {
