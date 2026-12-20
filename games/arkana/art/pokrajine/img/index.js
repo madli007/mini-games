@@ -6,5 +6,6 @@ export const REGION_IMAGES = {
   'kras': { f: 'kras.webp', v: 'e28fa0b2' },
   'morin': { f: 'morin.webp', v: '5dbb2097' },
   'pohorje': { f: 'pohorje.webp', v: 'babb085d' },
+  'slivnica': { f: 'slivnica.webp', v: '0533f19f' },
   'triglav': { f: 'triglav.webp', v: '77248b5f' },
 };

@@ -1,7 +1,7 @@
 # Prompt za AI agenta: Arkana 6/6 — 2v2 ekipno, uganka dneva, 2. komplet, kozmetika v trgovini huba
 
-> **Stanje:** ✅ narejeno 20. 12. 2026 (commit: glej `prompts/README.md`) — vsi štirje deli; slike kart 2. kompleta se dodajajo posebej
-> (`node tools/art.mjs status arkana`), do takrat ima karta risbo SVG
+> **Stanje:** ✅ narejeno 20. 12. 2026 (commit: glej `prompts/README.md`) — vsi štirje deli, skupaj s
+> slikami kart, portretov in pokrajine
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/77-arkana-2v2-komplet.md in ga v celoti izvedi.«**

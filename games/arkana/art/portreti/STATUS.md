@@ -2,7 +2,7 @@
 
 Ustvari: `node tools/art.mjs status arkana/portreti` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
 
-**25 slik:** ✅ 25 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
+**29 slik:** ✅ 29 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
 
 **Vse slike so narejene.**
 
@@ -10,6 +10,7 @@ Ustvari: `node tools/art.mjs status arkana/portreti` (ne urejaj ročno). Potek: 
 
 | Čas | Zahtevano | Narejeno | Izid | Poraba Codexa po zagonu |
 |---|---:|---:|---|---|
+| 2026-12-20 16:47 | 4 | 4 | vse narejeno | 5 h: 45 % · teden: 9 % · ponastavitev 21:37 |
 | 2026-12-13 14:21 | 3 | 3 | vse narejeno | 5 h: 82 % · teden: 13 % · ponastavitev 15:31 |
 | 2026-12-13 14:17 | 8 | 8 | vse narejeno | 5 h: 80 % · teden: 12 % · ponastavitev 15:31 |
 | 2026-12-13 14:09 | 8 | 8 | vse narejeno | 5 h: 75 % · teden: 12 % · ponastavitev 15:31 |
@@ -64,3 +65,12 @@ Ustvari: `node tools/art.mjs status arkana/portreti` (ne urejaj ročno). Potek: 
 | `morin-3` | Vedomec Mrak | ✅ ok |  |
 | `morin-4` | Kralj Matjaž | ✅ ok |  |
 | `morin-sef` | Morana | ✅ ok |  |
+
+## Slivnica in jezero
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `slivnica-1` | Ribič Drago | ✅ ok |  |
+| `slivnica-2` | Polhar Jernej | ✅ ok |  |
+| `slivnica-3` | Coprnica Neža | ✅ ok |  |
+| `slivnica-sef` | Strina Uršula | ✅ ok |  |

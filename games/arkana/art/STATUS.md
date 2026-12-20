@@ -2,7 +2,7 @@
 
 Ustvari: `node tools/art.mjs status arkana` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
 
-**97 slik:** ✅ 97 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
+**178 slik:** ✅ 178 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
 
 **Vse slike so narejene.**
 
@@ -10,14 +10,14 @@ Ustvari: `node tools/art.mjs status arkana` (ne urejaj ročno). Potek: CLAUDE.md
 
 | Čas | Zahtevano | Narejeno | Izid | Poraba Codexa po zagonu |
 |---|---:|---:|---|---|
-| 2026-12-13 11:47 | 6 | 6 | vse narejeno | 5 h: 53 % · teden: 8 % · ponastavitev 15:31 |
-| 2026-12-13 11:42 | 8 | 8 | vse narejeno | 5 h: 50 % · teden: 8 % · ponastavitev 15:31 |
-| 2026-12-13 11:36 | 8 | 8 | vse narejeno | 5 h: 48 % · teden: 7 % · ponastavitev 15:31 |
-| 2026-12-13 11:29 | 8 | 8 | vse narejeno | 5 h: 43 % · teden: 7 % · ponastavitev 15:31 |
-| 2026-12-13 11:21 | 8 | 8 | vse narejeno | 5 h: 39 % · teden: 6 % · ponastavitev 15:31 |
-| 2026-12-13 11:11 | 8 | 8 | vse narejeno | 5 h: 35 % · teden: 6 % · ponastavitev 15:31 |
-| 2026-12-13 11:03 | 8 | 8 | vse narejeno | 5 h: 31 % · teden: 5 % · ponastavitev 15:31 |
-| 2026-12-13 10:57 | 8 | 8 | vse narejeno | 5 h: 28 % · teden: 4 % · ponastavitev 15:31 |
+| 2026-12-20 16:44 | 3 | 3 | vse narejeno | 5 h: 43 % · teden: 9 % · ponastavitev 21:37 |
+| 2026-12-20 16:40 | 8 | 8 | vse narejeno | 5 h: 40 % · teden: 8 % · ponastavitev 21:37 |
+| 2026-12-20 16:32 | 8 | 8 | vse narejeno | 5 h: 35 % · teden: 7 % · ponastavitev 21:37 |
+| 2026-12-20 16:27 | 8 | 8 | vse narejeno | 5 h: 32 % · teden: 7 % · ponastavitev 21:37 |
+| 2026-12-20 16:21 | 8 | 8 | vse narejeno | 5 h: 27 % · teden: 6 % · ponastavitev 21:37 |
+| 2026-12-20 16:15 | 8 | 8 | vse narejeno | 5 h: 22 % · teden: 5 % · ponastavitev 21:37 |
+| 2026-12-20 16:09 | 8 | 8 | vse narejeno | 5 h: 18 % · teden: 5 % · ponastavitev 21:37 |
+| 2026-12-20 16:01 | 8 | 8 | vse narejeno | 5 h: 13 % · teden: 4 % · ponastavitev 21:37 |
 
 ## Ogenj
 
@@ -139,6 +139,7 @@ Ustvari: `node tools/art.mjs status arkana` (ne urejaj ročno). Potek: CLAUDE.md
 | `vstajenje-iz-megle` | Vstajenje iz megle | ✅ ok |  |
 | `morana` | Morana, gospa zime | ✅ ok |  |
 | `ledeni-dih` | Ledeni dih | ✅ ok |  |
+| `coprniska-jama` | Coprniška jama | ✅ ok |  |
 
 ## Brez elementa
 
@@ -150,3 +151,118 @@ Ustvari: `node tools/art.mjs status arkana` (ne urejaj ročno). Potek: CLAUDE.md
 | `zrcalo-resnice` | Zrcalo resnice | ✅ ok | osnutek opisa |
 | `verige` | Verige | ✅ ok | osnutek opisa |
 | `prazen-sod` | Prazen sod | ✅ ok | osnutek opisa |
+
+## Mrak nad Barjem · Ogenj
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `kresnicka` | Kresnička | ✅ ok |  |
+| `skopnik` | Škopnik | ✅ ok |  |
+| `oglar` | Oglar ob kopi | ✅ ok |  |
+| `coprnica-z-metlo` | Coprnica z metlo | ✅ ok |  |
+| `sotni-duh` | Šotni duh | ✅ ok |  |
+| `zmajcek-iz-sote` | Zmajček iz šote | ✅ ok |  |
+| `ognjeni-mejas` | Ognjeni mejaš | ✅ ok |  |
+| `goreca-metla` | Goreča metla | ✅ ok |  |
+| `tleca-sota` | Tleča šota | ✅ ok |  |
+| `coprniski-kotel` | Coprniški kotel | ✅ ok |  |
+| `sotni-pozar` | Šotni požar | ✅ ok |  |
+| `ognjeni-krog` | Ognjeni krog | ✅ ok |  |
+
+## Mrak nad Barjem · Voda
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `mocvirska-sklednica` | Močvirska sklednica | ✅ ok |  |
+| `zaba-regarica` | Žaba regarica | ✅ ok |  |
+| `kacji-pastir` | Kačji pastir | ✅ ok |  |
+| `mostiscar` | Mostiščar | ✅ ok |  |
+| `cloveska-ribica` | Človeška ribica | ✅ ok |  |
+| `povodna-deklica` | Povodna deklica iz Iške | ✅ ok |  |
+| `som-iz-ljubljanice` | Som iz Ljubljanice | ✅ ok |  |
+| `gospodar-jezera` | Gospodar Cerkniškega jezera | ✅ ok |  |
+| `presihanje` | Presihanje jezera | ✅ ok |  |
+| `deblak` | Deblak | ✅ ok |  |
+| `barjanska-rosa` | Barjanska rosa | ✅ ok |  |
+| `zivo-blato` | Živo blato | ✅ ok |  |
+| `skrita-struga` | Skrita struga | ✅ ok |  |
+
+## Mrak nad Barjem · Zemlja
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `sotni-mah` | Šotni mah | ✅ ok |  |
+| `polh` | Polh zaspanec | ✅ ok |  |
+| `rosika` | Rosika | ✅ ok |  |
+| `malik` | Škrat Malik | ✅ ok |  |
+| `hrast-starosta` | Hrast starosta | ✅ ok |  |
+| `lesnik` | Lesnik | ✅ ok |  |
+| `jamski-medved` | Jamski medved | ✅ ok |  |
+| `ajd` | Ajd, zadnji velikan | ✅ ok |  |
+| `barjansko-kolo` | Barjansko kolo | ✅ ok |  |
+| `objem-korenin` | Objem korenin | ✅ ok |  |
+| `cvetenje-barja` | Cvetenje Barja | ✅ ok |  |
+| `past-v-trsju` | Past v trsju | ✅ ok |  |
+| `gozd-se-zapre` | Gozd se zapre | ✅ ok |  |
+
+## Mrak nad Barjem · Zrak
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `kosec` | Kosec | ✅ ok |  |
+| `mali-podkovnjak` | Mali podkovnjak | ✅ ok |  |
+| `roj-komarjev` | Roj komarjev | ✅ ok |  |
+| `crna-storklja` | Črna štorklja | ✅ ok |  |
+| `coprnica-tocarica` | Coprnica točarica | ✅ ok |  |
+| `velika-uharica` | Velika uharica | ✅ ok |  |
+| `vodja-divje-jage` | Vodja divje jage | ✅ ok |  |
+| `let-na-slivnico` | Let na Slivnico | ✅ ok |  |
+| `toca` | Toča | ✅ ok |  |
+| `juzni-veter` | Južni veter | ✅ ok |  |
+| `jata-vran` | Jata vran | ✅ ok |  |
+| `vihar-divje-jage` | Vihar divje jage | ✅ ok |  |
+
+## Mrak nad Barjem · Svetloba
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `beli-lokvanj` | Beli lokvanj | ✅ ok |  |
+| `kranjska-cebela` | Kranjska čebela | ✅ ok |  |
+| `zalik-zena` | Žalik žena | ✅ ok |  |
+| `desetnica` | Desetnica | ✅ ok |  |
+| `pehtra-baba` | Pehtra baba | ✅ ok |  |
+| `bela-kaca` | Bela kača s krono | ✅ ok |  |
+| `krsnik` | Krsnik | ✅ ok |  |
+| `piscal-iz-jame` | Piščal iz Divjih bab | ✅ ok |  |
+| `jutro-na-barju` | Jutro na Barju | ✅ ok |  |
+| `mocvirska-logarica` | Močvirska logarica | ✅ ok |  |
+| `jutranji-zvon` | Jutranji zvon | ✅ ok |  |
+| `sentjanzevke` | Šentjanževke na vratih | ✅ ok |  |
+
+## Mrak nad Barjem · Senca
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `blodna-vesca` | Blodna vešča | ✅ ok |  |
+| `krastaca-s-krima` | Krastača s Krima | ✅ ok |  |
+| `coprniska-vajenka` | Coprniška vajenka | ✅ ok |  |
+| `zeliscarka` | Zeliščarka z roba Barja | ✅ ok |  |
+| `mocvirnik` | Močvirnik | ✅ ok |  |
+| `torklja` | Torklja | ✅ ok |  |
+| `coprniski-kozel` | Coprniški kozel | ✅ ok |  |
+| `vrhovna-coprnica` | Vrhovna coprnica s Slivnice | ✅ ok |  |
+| `mrak` | Mrak, duh Barja | ✅ ok |  |
+| `blodne-luci` | Blodne luči | ✅ ok |  |
+| `coprniski-ples` | Coprniški ples | ✅ ok |  |
+| `zli-pogled` | Zli pogled | ✅ ok |  |
+| `coprniski-krog` | Coprniški krog | ✅ ok |  |
+| `mocvirje-vzame` | Močvirje vzame | ✅ ok |  |
+
+## Mrak nad Barjem · Brez elementa
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `kupcija-na-razpotju` | Kupčija na razpotju | ✅ ok |  |
+| `zbor-na-kolih` | Zbor na kolih | ✅ ok |  |
+| `lazni-mejnik` | Lažni mejnik | ✅ ok |  |
+| `trhla-brv` | Trhla brv | ✅ ok |  |

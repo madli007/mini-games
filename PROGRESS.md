@@ -3790,7 +3790,7 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - [x] §2 Uganka dneva: reševalnik, generator (60 ugank), arhiv, niz, lestvica prvega poskusa
 - [x] §1 Dvoboj 2 proti 2: motor, bot, commit-reveal s štirimi sedeži, boti na praznih mestih, plošča za telefon in namizje, nagrade na strežniku
 - [x] §3 2. komplet »Mrak nad Barjem«: 80 kart, Zveza in Prebujenje, 2 decka, paketek, album, tržnica, 6. pokrajina, risbe SVG
-- [ ] §3 Slike kart 2. kompleta iz Codexa (80 + karta kampanje), 4 portreti in 1 pokrajina: riše se po skupinah, stanje v `art/STATUS.md`
+- [x] §3 Slike iz Codexa: 81 kart (80 + karta kampanje), 4 portreti, 1 pokrajina; vse pregledane, dve narisani znova
 - [x] §4 Kozmetika: 12 predmetov (hrbtišče, podloga, ovitek), trije samo za iskre
 - [x] §5 README igre, glavni README
 

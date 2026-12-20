@@ -386,5 +386,336 @@
       "week": 8,
       "reset": "2026-12-13T14:31:25.000Z"
     }
+  },
+  {
+    "t": "2026-12-20 15:18",
+    "asked": [
+      "coprniska-jama",
+      "kresnicka",
+      "skopnik",
+      "oglar",
+      "coprnica-z-metlo",
+      "sotni-duh",
+      "zmajcek-iz-sote",
+      "ognjeni-mejas"
+    ],
+    "done": [
+      "coprniska-jama",
+      "kresnicka",
+      "skopnik",
+      "oglar",
+      "coprnica-z-metlo",
+      "sotni-duh",
+      "zmajcek-iz-sote",
+      "ognjeni-mejas"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 6,
+    "usage": {
+      "h5": 12,
+      "week": 2,
+      "reset": "2026-12-20T15:36:50.000Z"
+    }
+  },
+  {
+    "t": "2026-12-20 15:44",
+    "asked": [
+      "goreca-metla",
+      "tleca-sota",
+      "coprniski-kotel",
+      "sotni-pozar",
+      "ognjeni-krog",
+      "mocvirska-sklednica",
+      "zaba-regarica",
+      "kacji-pastir"
+    ],
+    "done": [
+      "goreca-metla",
+      "tleca-sota",
+      "coprniski-kotel",
+      "sotni-pozar",
+      "ognjeni-krog",
+      "mocvirska-sklednica",
+      "zaba-regarica",
+      "kacji-pastir"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 8,
+    "usage": {
+      "h5": 5,
+      "week": 3,
+      "reset": "2026-12-20T20:37:07.000Z"
+    }
+  },
+  {
+    "t": "2026-12-20 15:56",
+    "asked": [
+      "tleca-sota",
+      "ognjeni-krog",
+      "mostiscar",
+      "cloveska-ribica",
+      "povodna-deklica",
+      "som-iz-ljubljanice",
+      "gospodar-jezera",
+      "presihanje"
+    ],
+    "done": [
+      "tleca-sota",
+      "ognjeni-krog",
+      "mostiscar",
+      "cloveska-ribica",
+      "povodna-deklica",
+      "som-iz-ljubljanice",
+      "gospodar-jezera",
+      "presihanje"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 5,
+    "usage": {
+      "h5": 8,
+      "week": 3,
+      "reset": "2026-12-20T20:37:07.000Z"
+    }
+  },
+  {
+    "t": "2026-12-20 16:01",
+    "asked": [
+      "deblak",
+      "barjanska-rosa",
+      "zivo-blato",
+      "skrita-struga",
+      "sotni-mah",
+      "polh",
+      "rosika",
+      "malik"
+    ],
+    "done": [
+      "deblak",
+      "barjanska-rosa",
+      "zivo-blato",
+      "skrita-struga",
+      "sotni-mah",
+      "polh",
+      "rosika",
+      "malik"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 5,
+    "usage": {
+      "h5": 13,
+      "week": 4,
+      "reset": "2026-12-20T20:37:07.000Z"
+    }
+  },
+  {
+    "t": "2026-12-20 16:09",
+    "asked": [
+      "hrast-starosta",
+      "lesnik",
+      "jamski-medved",
+      "ajd",
+      "barjansko-kolo",
+      "objem-korenin",
+      "cvetenje-barja",
+      "past-v-trsju"
+    ],
+    "done": [
+      "hrast-starosta",
+      "lesnik",
+      "jamski-medved",
+      "ajd",
+      "barjansko-kolo",
+      "objem-korenin",
+      "cvetenje-barja",
+      "past-v-trsju"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 7,
+    "usage": {
+      "h5": 18,
+      "week": 5,
+      "reset": "2026-12-20T20:37:07.000Z"
+    }
+  },
+  {
+    "t": "2026-12-20 16:15",
+    "asked": [
+      "gozd-se-zapre",
+      "kosec",
+      "mali-podkovnjak",
+      "roj-komarjev",
+      "crna-storklja",
+      "coprnica-tocarica",
+      "velika-uharica",
+      "vodja-divje-jage"
+    ],
+    "done": [
+      "gozd-se-zapre",
+      "kosec",
+      "mali-podkovnjak",
+      "roj-komarjev",
+      "crna-storklja",
+      "coprnica-tocarica",
+      "velika-uharica",
+      "vodja-divje-jage"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 6,
+    "usage": {
+      "h5": 22,
+      "week": 5,
+      "reset": "2026-12-20T20:37:07.000Z"
+    }
+  },
+  {
+    "t": "2026-12-20 16:21",
+    "asked": [
+      "let-na-slivnico",
+      "toca",
+      "juzni-veter",
+      "jata-vran",
+      "vihar-divje-jage",
+      "beli-lokvanj",
+      "kranjska-cebela",
+      "zalik-zena"
+    ],
+    "done": [
+      "let-na-slivnico",
+      "toca",
+      "juzni-veter",
+      "jata-vran",
+      "vihar-divje-jage",
+      "beli-lokvanj",
+      "kranjska-cebela",
+      "zalik-zena"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 6,
+    "usage": {
+      "h5": 27,
+      "week": 6,
+      "reset": "2026-12-20T20:37:07.000Z"
+    }
+  },
+  {
+    "t": "2026-12-20 16:27",
+    "asked": [
+      "desetnica",
+      "pehtra-baba",
+      "bela-kaca",
+      "krsnik",
+      "piscal-iz-jame",
+      "jutro-na-barju",
+      "mocvirska-logarica",
+      "jutranji-zvon"
+    ],
+    "done": [
+      "desetnica",
+      "pehtra-baba",
+      "bela-kaca",
+      "krsnik",
+      "piscal-iz-jame",
+      "jutro-na-barju",
+      "mocvirska-logarica",
+      "jutranji-zvon"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 7,
+    "usage": {
+      "h5": 32,
+      "week": 7,
+      "reset": "2026-12-20T20:37:07.000Z"
+    }
+  },
+  {
+    "t": "2026-12-20 16:32",
+    "asked": [
+      "sentjanzevke",
+      "blodna-vesca",
+      "krastaca-s-krima",
+      "coprniska-vajenka",
+      "zeliscarka",
+      "mocvirnik",
+      "torklja",
+      "coprniski-kozel"
+    ],
+    "done": [
+      "sentjanzevke",
+      "blodna-vesca",
+      "krastaca-s-krima",
+      "coprniska-vajenka",
+      "zeliscarka",
+      "mocvirnik",
+      "torklja",
+      "coprniski-kozel"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 5,
+    "usage": {
+      "h5": 35,
+      "week": 7,
+      "reset": "2026-12-20T20:37:07.000Z"
+    }
+  },
+  {
+    "t": "2026-12-20 16:40",
+    "asked": [
+      "vrhovna-coprnica",
+      "mrak",
+      "blodne-luci",
+      "coprniski-ples",
+      "zli-pogled",
+      "coprniski-krog",
+      "mocvirje-vzame",
+      "kupcija-na-razpotju"
+    ],
+    "done": [
+      "vrhovna-coprnica",
+      "mrak",
+      "blodne-luci",
+      "coprniski-ples",
+      "zli-pogled",
+      "coprniski-krog",
+      "mocvirje-vzame",
+      "kupcija-na-razpotju"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 8,
+    "usage": {
+      "h5": 40,
+      "week": 8,
+      "reset": "2026-12-20T20:37:07.000Z"
+    }
+  },
+  {
+    "t": "2026-12-20 16:44",
+    "asked": [
+      "zbor-na-kolih",
+      "lazni-mejnik",
+      "trhla-brv"
+    ],
+    "done": [
+      "zbor-na-kolih",
+      "lazni-mejnik",
+      "trhla-brv"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 4,
+    "usage": {
+      "h5": 43,
+      "week": 9,
+      "reset": "2026-12-20T20:37:07.000Z"
+    }
   }
 ]
