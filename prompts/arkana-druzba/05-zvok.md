@@ -1,6 +1,6 @@
 # Arkana za družbo 05 (prompt 103) — Glasba in glasovi
 
-> **Stanje:** ✅ narejeno 21. 12. 2026. Glasba je proceduralna (v paketih Kenney so samo kratki jingli); uporabnik je še ni poslušal.
+> **Stanje:** ✅ narejeno 21. 12. 2026 (`e94c417`). Glasba je proceduralna (v paketih Kenney so samo kratki jingli); uporabnik je še ni poslušal.
 >
 > Uporaba: **»Preberi prompts/arkana-druzba/NACRT.md in v celoti izvedi prompts/arkana-druzba/05-zvok.md.«**
 

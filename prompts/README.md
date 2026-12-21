@@ -157,7 +157,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 100 | [arkana-vecer](arkana-druzba/02-vecer.md) | Arkana: turnirski večer 3–10 igralcev z lastnimi decki (krožno, švicarski, izločanje), TV semafor, finale, podelitev ([načrt](arkana-druzba/NACRT.md)) | 8/11 | ✅ | 66e8a5a | 99 ✅ |
 | 101 | [arkana-draft](arkana-druzba/03-draft.md) | Arkana: draft »vzemi in podaj« (bot drafter, vadbeni offline, soba 2–8 kot različica sealed brez novih isker) | 9/11 | ⬜ | | 77 ✅ (idealno 99) |
 | 102 | [arkana-zgodbe](arkana-druzba/04-zgodbe.md) | Arkana: zgodbe kart iz izročila (ultra, duh, kampanja, rodovi), odklep z igranjem, album Zgodbe, slike Codexa | 10/11 | ⬜ | | 77 ✅ |
-| 103 | [arkana-zvok](arkana-druzba/05-zvok.md) | Arkana: glasba po elementih (CC0 ali proceduralna), stopnjevanje, vzkliki botov, manjkajoči zvoki dogodkov | 11/11 | ✅ | | 77 ✅ (99 ✅) |
+| 103 | [arkana-zvok](arkana-druzba/05-zvok.md) | Arkana: glasba po elementih (CC0 ali proceduralna), stopnjevanje, vzkliki botov, manjkajoči zvoki dogodkov | 11/11 | ✅ | `e94c417` | 77 ✅ (99 ✅) |
 | 104 | [gost](104-gost.md) | Hub: način gost (igranje brez vzdevka, lokalni adapter, brez baze) in TV naprava (`?tv=1` brez računa, profil `kind = 'naprava'` brez XP/lestvic, sedeži brez naprav), poenoten TV v 10 igrah | — | ✅ | `1c71e89` | 01 ✅ |
 | — | [nocna-straza](nocna-straza/NACRT.md) | Nočna straža: taktika s kartami in porivanjem za enega igralca; prototip, prvo poglavje, nato baza (velika serija, faza 01 narejena, čaka odločitev A) | 1/18 | 🟡 | `73f75f5` | 01 ✅ |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
