@@ -27,6 +27,7 @@ tools/kazino-sql.mjs, kazino-golden.mjs   konfiguracija avtomatov → SQL, enako
 tools/arkana-sql.mjs, arkana-golden.mjs   karte/paketki Arkane → SQL, enakost žreba JS = SQL; tools/arkana-market-check.sql scenariji tržnice (MCP)
 tools/art.mjs                             AI grafika iger: seznam, prompti, Codex, manifest, pregled (»Grafika z AI«)
 PREGLED-GRAFIKE.md                        kje AI slike pomagajo obstoječim igram (prednostni vrstni red)
+POPRAVKI.md                               popravki in izboljšave obstoječih iger in portala (vrstni red, stanje)
 prompts/README.md                         kazalo promptov (stanje, vrstni red, naslednja prosta številka)
 prompts/TEMPLATE-igra.md                  predloga prompta za novo igro
 PROGRESS.md                               dnevnik dela

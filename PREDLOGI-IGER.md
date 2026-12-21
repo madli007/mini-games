@@ -4,6 +4,7 @@
 
 **Oznake pri točkah:** ✅ narejeno · 🟡 delno narejeno · 📝 prompt napisan, čaka · ⬜ samo ideja.
 Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/README.md)**.
+Popravki obstoječih iger in portala (pregled 21. 12. 2026): **[`POPRAVKI.md`](POPRAVKI.md)**.
 
 | Igra | Stanje | Kje |
 |---|---|---|

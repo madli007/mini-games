@@ -1,0 +1,75 @@
+# Popravki in izboljšave (pregled 21. 12. 2026)
+
+Pregled Arkane, portala in dela drugih iger ob prehodu na Opus 5.6. Tu so izboljšave **obstoječega**; nove igre so v
+[`PREDLOGI-IGER.md`](PREDLOGI-IGER.md), grafični demi v [`TECH-DEMOS.md`](TECH-DEMOS.md), AI slike v
+[`PREGLED-GRAFIKE.md`](PREGLED-GRAFIKE.md), prompti v [`prompts/README.md`](prompts/README.md).
+
+**Oznake:** ⬜ odprto · 📝 prompt napisan · 🟡 delno · ✅ narejeno (dopiši commit).
+
+**Obseg pregleda:** offline kot gost, 1440 × 860. Arkana: meni, izbira treninga, začetna roka in začetek dvoboja (ta tudi
+375 × 812). Nadzorna plošča; meniji Krogle, Skokov, Ladjic in Gneče; začetek skoka in nivoja 1-1 v Gneči.
+**Ni preverjeno:** cel dvoboj, spletni deli (zbirka, kampanja, tržnica, sobe), vožnja v Krogli, ostale igre, pravi telefon.
+
+## Vrstni red
+
+| # | Stanje | Kaj | Kje | Obseg |
+|---|:---:|---|---|---|
+| 1 | ⬜ | Miza in meni (A1–A3) + šumniki v naslovih (P1) | Arkana, hub | srednje |
+| 2 | ⬜ | Učinki po elementih (A4) + glasba (prompt 103) | Arkana | srednje–veliko |
+| 3 | ⬜ | Skupna grafična osnova (G1), nato Gneča (G2) in Skoki (G3) | `shared/gfx/`, igri | veliko |
+| 4 | ⬜ | Pohod (A6) ali Senčno gledališče (`TECH-DEMOS.md`, 5) | Arkana / nova igra | veliko |
+
+Ostale točke (A5, P2, P3) se lahko naredijo kadarkoli.
+
+## Arkana
+
+- ⬜ **A1. Meni.** Neonski gumbi se ne ujemajo s slikanimi kartami. Ilustriran vhod v deželo: glavna dejanja (Kampanja,
+  Dvoboj, Trening, Uganka dneva) ločena od zbirke (Paketki, Album, Decki, Tržnica) in nastavitev.
+- ⬜ **A2. Večja miza na namizju.** Pri 1440 × 860 so mesta za bitja široka ~75 px, ob straneh pa je veliko praznega
+  prostora. Velikost omejuje višina (`DuelView.fit()` v `ui/board.js`): glava, trak gosta, vrstica faze in namig jemljejo
+  prostor. Predlog: med dvobojem skrčiti glavo, namig in fazo premakniti v stranski stolpec, »Konec poteze« ob mizo.
+  Merilo: opazno širša mesta, brez drsenja, telefon 375 × 812 ostane tak ali boljši. TV in 2 proti 2 preveriti posebej.
+- ⬜ **A3. Izbira decka.** Zdaj samo besedilo. Dodati glavno karto, krivuljo ravni in slog igre (napad, obramba, zanke);
+  nasprotnikov deck strnjen, ker podvoji dolžino strani.
+- ⬜ **A4. Učinki po elementih.** Napad, urok in uničenje imajo skoraj enako animacijo za vse karte (`animate`,
+  `postAnimate`, `bigSummon` v `ui/board.js`). Plast WebGL čez mizo: ogenj, voda, zemlja, veter, svetloba, senca, razpad
+  karte; svoj prihod za legendarna bitja. Obvezno: zdajšnje animacije kot rezerva, »Hitro«, `prefers-reduced-motion`, telefon.
+- ⬜ **A5. 3D odpiranje paketkov.** Trganje folije, debelina karte, holografski odsev; zdajšnji obred s CSS ostane rezerva.
+- ⬜ **A6. Pohod.** Kampanja, v kateri deck sestavljaš sproti (točka 89 v `PREDLOGI-IGER.md`). Motor, boti in karte
+  obstajajo; novi viri isker morajo skozi `tests/arkana-econ-sim.js`.
+
+Od že napisanih promptov prednostno: **103 glasba**, nato **100 turnirski večer**.
+
+### Ne zdaj: močnejši bot
+
+Izmerjeno 21. 12. 2026: Mojster premaga Vešča v 315 od 480 dvobojev (65,6 %); odločitev traja ~0,1 ms (mediana), največ 2,2 ms.
+Poskus z botom, ki ugiba skrite karte in vsako potezo 16-krat odigra do konca (Vešč proti Vešču), je proti Mojstru dobil
+**55 od 106** (52 %) pri mediani ~150 ms in 95. percentilu ~0,8–1,2 s. Prednosti ni pokazal. Če se kdaj vrnemo k temu: več simulacij za
+manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
+
+## Portal
+
+- ⬜ **P1. Šumniki v naslovih.** V pisavi `Press Start 2P` (`--mg-font-title` v `shared/ui.css`) so Č, Š in Ž videti kot
+  male črke (»HRčKOVA«, »ZAčETNA ROKA«). Možnosti: druga pikselna pisava s polnimi šumniki ali lastna z dodanimi znaki.
+  Vidno v vseh igrah, zato po menjavi preveriti prelome naslovov.
+- ⬜ **P2. Svoj izgled za vsako igro.** Meniji Krogle, Skokov, Ladjic in Gneče so skoraj enaki (temno modra plošča, neonski
+  gumbi). Skupni ostanejo glava, razporeditev in razredi `mg-*`; ozadje, naslov in barve določi igra s CSS spremenljivkami
+  (izhodišče so naslovne slike v `games/hub/art/`).
+- ⬜ **P3. Prvi obisk.** Nov igralec najprej dobi okno za vzdevek. Predlog: takoj igra kot gost, profil ponudimo po prvi igri.
+  **Odločitev pred izvedbo:** napredek gosta se zdaj namenoma ne prenese v profil (prompt 104); za ta tok bi bilo smiselno
+  prenesti vsaj zadnji rezultat.
+
+## 3D igre
+
+- ⬜ **G1. Skupna grafična osnova `shared/gfx/`** (`TECH-DEMOS.md`, točka 0) pred prenovami. Krogla, Rušilec, Dirka, Frnikole,
+  Skoki, Gneča in Motorist uporabljajo `three@0.160.0`; morebitna nadgradnja za vse skupaj, s primerjavo slik pred in po njej.
+  Krogla že ima dobro verigo naknadne obdelave (`games/krogla/render/post.js`), ki je lahko izhodišče.
+- ⬜ **G2. Gneča.** Puščava je zelo prazna: nebo in obzorje, sipine, kanjon, podrobnosti stolpa in topa, prah in učinki množice.
+- ⬜ **G3. Skoki.** Gozd iz enostavnih stožcev, prazen sneg: raznolika drevesa, zasnežene veje, sledi in zrnatost snega,
+  publika, panorame gora (`PREGLED-GRAFIKE.md`, točka 5).
+
+## Za prompte z Opus 5.6
+
+- Model brez izrecne zahteve dela preprosto grafiko. V prompt za izgled napiši, da naj bo **vizualno dodelano**, in kaj to pomeni.
+- Krepkejši je pri 3D prizorih, simulacijah in animacijah iz kode; slik ne generira, zato ilustracije ostanejo pri Codexu.
+- Vir: [Prompting Claude Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6).
