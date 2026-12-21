@@ -21,7 +21,7 @@ Za igro brez TV-ja serija doda draft, zgodbe kart iz izročila ter glasbo in gla
 | # | Prompt | Cilj | Predpogoj | Na koncu deluje | Stanje | Commit |
 |---|---|---|---|---|---|---|
 | 01 | [99 · TV način](01-tv.md) | TV kot miza + gledalci, telefon kot krmilnik | [104](../104-gost.md) ✅ (gost in TV naprava v hubu) | dvoboj 1v1 in 2v2 na TV-ju, gledalci s kodo, roke skrite, telefon v načinu krmilnika | ✅ | 09a8da6 |
-| 02 | [100 · Turnirski večer](02-vecer.md) | turnir 3–10 igralcev z lastnimi decki, TV kot semafor | 01 | krožni / izločanje / švicarski, vzporedni dvoboji, finale na TV-ju, lestvica večera | ✅ | |
+| 02 | [100 · Turnirski večer](02-vecer.md) | turnir 3–10 igralcev z lastnimi decki, TV kot semafor | 01 | krožni / izločanje / švicarski, vzporedni dvoboji, finale na TV-ju, lestvica večera | ✅ | 66e8a5a |
 | 03 | [101 · Draft](03-draft.md) | »vzemi in podaj« iz paketkov, nato dvoboji | — (idealno po 01) | vadbeni draft offline z boti, draft v sobi 2–8 online, TV pokaže mizo drafta | ⬜ | |
 | 04 | [102 · Zgodbe kart](04-zgodbe.md) | izročilo za vsako legendarno karto + ilustracija | — | zgodbe v albumu in pregledu karte, odklep z igranjem, slike Codexa z rezervo | ⬜ | |
 | 05 | [103 · Glasba in glasovi](05-zvok.md) | glasbena podlaga po elementih, vzkliki botov, odzivni zvoki | — (idealno po 01) | glasba v dvoboju in meniju, stopnjevanje v napetih trenutkih, vzkliki, nastavitve glasnosti | ⬜ | |
