@@ -130,7 +130,7 @@ export function cardHTML(card, o = {}) {
       ${body}
       ${stats}
       <div class="ak-holo" aria-hidden="true"></div>
-    </div>
+    </div>${o.extra || ''}
   </div>`;
 }
 

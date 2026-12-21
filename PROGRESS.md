@@ -3861,3 +3861,13 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - Animacije: trak vitalnosti z zakasnjeno sledjo, rdeč blisk, večja števila škode, puščica napada, napisi (Uničeno, V roko,
   +NAP), obrat karte ob razkritju. Namig »kaj lahko narediš« v vrstici pod fazo; razlage izrazov (Ob priklicu, Ob razkritju …).
 - 2v2 ostane na stari postavitvi (brez prilagajanja višini). Preverjeno: namizje 1440×860, telefon 375×812, vodič; testi arkana 100/100.
+
+# Arkana — daritev, Pozaba na mizi, animacije, slike dvoboja (21. 12. 2026)
+- Daritev: okno vedno pokaže, katera bitja daruješ (karte, vsota ravni), tudi ko je možnost ena; enake kombinacije združene.
+- Pozaba je na mizi ob vrstici urokov (vrhnja karta, število, hover pregled, tap → ves kup). Ikone za deck, Pozabo in faze.
+- Oznaki na kartah polja: ⚡ učinek še deluje (Ko napade, Ob uničenju, Stalni …), ⛓ omamljeno (ne more napadati, s črtami).
+- Animacije: vleka iz decka v roko, urok/zanka se zasuka v sredini, priklic ravni 7+ (žarki, stresanje), uničena in darovana
+  bitja odletijo v Pozabo, »Zmaga!/Poraz« s konfeti na mizi; nov zaslon rezultatov (slika, nagrade, ploščice, najmočnejše bitje).
+- Codex: `art/boti` (8 portretov botov, imena v `art/dvoboj.js`), `art/mize` (6 miz po elementu + zmaga/poraz), `art/ikone` (6, prozorno).
+  Miza v treningu dobi ozadje po elementu nasprotnikovega decka (`opts.arena`).
+- Odzivi: utripajoče karte, kratki gumbi, okno »Izberi odziv« pri 3+; dnevnik ob strani privzeto zaprt.

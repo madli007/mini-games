@@ -784,3 +784,111 @@ body.ak-induel { padding-bottom: 0; }
   .ak-hint2 { display: none; }
   .ak-duel--fit .ak-controls .mg-btn { padding-inline: 8px; }
 }
+/* odzivi: utripajoče karte, kratki gumbi, izbirnik */
+.ak-card.is-respond { filter: drop-shadow(0 0 .45em #ff4fd8) drop-shadow(0 0 .15em #fff); }
+.ak-card.is-respond::after { content: ''; position: absolute; inset: -.2em; border: .16em solid #ff4fd8; border-radius: .85em; animation: ak-pulse 1s infinite; pointer-events: none; }
+.ak-respbtn { max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
+.ak-dimtxt { color: var(--mg-dim); }
+.ak-resp { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ak-resp__opt { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border-radius: 12px; border: 1px solid var(--mg-line); background: var(--mg-panel-2); color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; text-align: left; }
+.ak-resp__opt:hover, .ak-resp__opt:focus-visible { border-color: #ff4fd8; box-shadow: 0 0 0 2px #ff4fd855; }
+.ak-resp__opt .ak-card { --w: 120px; }
+.ak-resp__opt span { font-size: 12.5px; line-height: 1.3; color: var(--mg-dim); }
+/* zložljiv dnevnik ob strani (privzeto zaprt) */
+.ak-sidelog { flex: none; }
+.ak-sidepanel.is-logopen .ak-sidelog { flex: 1; }
+.ak-sidelog__head { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: 0; padding: 2px 0; color: var(--mg-dim); font: 700 12px var(--mg-font); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; text-align: left; }
+.ak-sidelog__head i { margin-left: auto; font-style: normal; transition: transform .15s; }
+.ak-sidepanel.is-logopen .ak-sidelog__head i { transform: rotate(90deg); }
+.ak-sidelog .ak-log { display: none; }
+.ak-sidepanel.is-logopen .ak-sidelog .ak-log { display: block; margin-top: 4px; }
+.ak-sidepanel:not(.is-logopen) .ak-peek { max-height: none; }
+/* ================================================================ mize, Pozaba, oznake, daritev, animacije, konec */
+.ak-arenabg { position: fixed; inset: 0; z-index: -1; background: center / cover no-repeat; opacity: .9; pointer-events: none; }
+.ak-arenabg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(12, 8, 28, .3), rgba(12, 8, 28, .7) 80%); }
+.ak-icoimg { width: 1.35em; height: 1.35em; vertical-align: -.3em; object-fit: contain; }
+.ak-phico .ak-icoimg { width: 22px; height: 22px; vertical-align: -6px; margin-right: 4px; }
+.ak-pile .ak-icoimg { width: 16px; height: 16px; vertical-align: -3px; }
+.ak-botpic { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgba(255, 255, 255, .25); flex: none; }
+/* Pozaba na mizi */
+.ak-duel--fit .ak-row--sp { grid-template-columns: repeat(4, calc(var(--slot) * .62)) calc(var(--slot) * .62); }
+.ak-grave { position: relative; width: calc(var(--slot) * .62); aspect-ratio: 5 / 7; border-radius: 8px; border: 1.5px solid rgba(178, 140, 255, .5); background: rgba(20, 12, 40, .6); padding: 0; cursor: pointer; touch-action: manipulation; display: flex; align-items: center; justify-content: center; margin-left: calc(var(--slot) * .15); color: var(--mg-dim); }
+.ak-grave > .ak-card { --w: 100%; width: 100%; font-size: calc(var(--slot) * .62 / 12.5); filter: grayscale(.45) brightness(.85) drop-shadow(0 .2em .3em rgba(0, 0, 0, .5)); }
+.ak-grave:hover > .ak-card { filter: none; }
+.ak-grave__empty { font-size: calc(var(--slot) * .22); opacity: .5; }
+.ak-grave__empty .ak-icoimg { width: calc(var(--slot) * .36); height: calc(var(--slot) * .36); }
+.ak-grave__n { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: #7b4fd6; color: #fff; font: 800 11px/20px var(--mg-font); text-align: center; z-index: 3; box-shadow: 0 2px 4px rgba(0, 0, 0, .5); }
+.ak-grave__lbl { position: absolute; bottom: -2px; left: 50%; transform: translate(-50%, 100%); font: 700 9px var(--mg-font); letter-spacing: .06em; text-transform: uppercase; color: var(--mg-dim); white-space: nowrap; }
+.ak-side--opp .ak-grave__lbl { bottom: auto; top: -2px; transform: translate(-50%, -100%); }
+/* oznake na kartah polja */
+.ak-badges { position: absolute; top: -.35em; right: -.35em; display: flex; gap: .15em; z-index: 4; pointer-events: auto; }
+.ak-badge { width: 1.6em; height: 1.6em; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 1.45em; line-height: 1; box-shadow: 0 .1em .3em rgba(0, 0, 0, .6); }
+.ak-badge--fx { background: #ffd23f; color: #3a2400; }
+.ak-badge--stun { background: #5a6a80; color: #fff; }
+.ak-card.is-def .ak-badges { transform: rotate(-90deg); }
+.ak-card.is-stun .ak-frame { filter: saturate(.5) brightness(.85); }
+.ak-card.is-stun .ak-frame::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(-30deg, transparent 0 .9em, rgba(160, 180, 210, .35) .9em 1.2em); }
+/* daritev */
+.ak-trib { display: flex; flex-direction: column; gap: 10px; }
+.ak-trib__opt { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--mg-line); background: var(--mg-panel-2); color: inherit; font: inherit; cursor: pointer; text-align: left; touch-action: manipulation; }
+.ak-trib__opt:hover, .ak-trib__opt:focus-visible { border-color: #39ff88; box-shadow: 0 0 0 2px #39ff8844; }
+.ak-trib__cards { display: flex; align-items: center; gap: 6px; }
+.ak-trib__cards .ak-card { --w: 74px; }
+.ak-trib__plus { font-size: 20px; color: var(--mg-dim); }
+.ak-trib__sum { flex: 1; min-width: 120px; color: var(--mg-dim); }
+.ak-trib__sum b { color: #39ff88; font-size: 18px; }
+/* urok ali zanka v sredini */
+.ak-spellshow { position: fixed; left: 50%; top: 44%; z-index: 59; transform: translate(-50%, -50%); pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 8px; perspective: 800px; animation: ak-spfade 1.3s ease forwards; }
+.ak-spellshow.is-mine { animation-duration: .9s; }
+.ak-spellshow__card { animation: ak-spspin .55s cubic-bezier(.2, .8, .3, 1.2); filter: drop-shadow(0 0 18px #9fd0ff) drop-shadow(0 0 40px rgba(159, 208, 255, .6)); }
+.ak-spellshow.is-trap .ak-spellshow__card { filter: drop-shadow(0 0 18px #ff9a5a) drop-shadow(0 0 40px rgba(255, 120, 60, .6)); }
+.ak-spellshow .ak-card { --w: 150px; }
+.ak-spellshow__lbl { font: 800 18px var(--mg-font); color: #fff; background: rgba(20, 12, 40, .9); border: 2px solid #9fd0ff; border-radius: 10px; padding: 4px 12px; }
+.ak-spellshow.is-trap .ak-spellshow__lbl { border-color: #ff9a5a; }
+@keyframes ak-spspin { from { transform: rotateY(180deg) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ak-spfade { 0%, 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -60%); } }
+/* močan priklic */
+.ak-anim-big { animation: ak-big 1s cubic-bezier(.2, .8, .3, 1.1); z-index: 5; }
+@keyframes ak-big { 0% { transform: translateY(-120px) scale(2.2); opacity: 0; filter: brightness(3); } 45% { transform: scale(1.15); opacity: 1; filter: brightness(1.8) drop-shadow(0 0 20px #ffd23f); } 100% { transform: none; } }
+.ak-card.is-def.ak-anim-big { animation: none; }
+.ak-rays { position: fixed; z-index: 56; width: 520px; height: 520px; margin: -260px 0 0 -260px; pointer-events: none; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255, 210, 63, .55) 0 6deg, transparent 6deg 20deg); -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%); animation: ak-rays2 1.3s ease-out forwards; }
+.ak-rays.is-8 { background: repeating-conic-gradient(from 0deg, rgba(255, 79, 216, .5) 0 6deg, transparent 6deg 16deg); }
+@keyframes ak-rays2 { from { transform: scale(.2) rotate(0); opacity: 0; } 25% { opacity: 1; } to { transform: scale(1.3) rotate(60deg); opacity: 0; } }
+.ak-anim-quake { animation: ak-quake .6s; }
+@keyframes ak-quake { 10%, 50%, 90% { translate: -5px 2px; } 30%, 70% { translate: 5px -2px; } }
+/* konec na mizi */
+.ak-finale { position: fixed; inset: 0; z-index: 61; pointer-events: none; display: flex; align-items: center; justify-content: center; overflow: hidden; animation: ak-finbg 1.9s ease forwards; }
+.ak-finale.is-win { background: radial-gradient(circle, rgba(255, 210, 63, .35), rgba(10, 6, 24, .75) 70%); }
+.ak-finale.is-lose { background: radial-gradient(circle, rgba(40, 40, 80, .4), rgba(5, 3, 12, .85) 70%); }
+.ak-finale__txt { font: 900 clamp(56px, 12vw, 140px)/1 var(--mg-font); letter-spacing: .04em; color: #fff; text-shadow: 0 6px 0 rgba(0, 0, 0, .5), 0 0 40px rgba(255, 210, 63, .8); animation: ak-fintxt 1.9s cubic-bezier(.2, .8, .3, 1.2) forwards; }
+.ak-finale.is-lose .ak-finale__txt { color: #c9c4e6; text-shadow: 0 6px 0 rgba(0, 0, 0, .5), 0 0 30px rgba(120, 110, 200, .6); }
+@keyframes ak-fintxt { 0% { transform: scale(3); opacity: 0; } 25% { transform: scale(1); opacity: 1; } 85% { opacity: 1; } 100% { transform: scale(1.1); opacity: 0; } }
+@keyframes ak-finbg { 0% { opacity: 0; } 15%, 85% { opacity: 1; } 100% { opacity: 0; } }
+.ak-confetti { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; background: var(--c); animation: ak-conf 1.7s ease-in var(--d) forwards; }
+@keyframes ak-conf { to { transform: translateY(110vh) rotate(720deg); } }
+/* zaslon rezultatov */
+.ak-endhero { position: relative; overflow: hidden; text-align: center; border-radius: 18px; padding: 34px 16px 26px; background: radial-gradient(ellipse at 50% 30%, #3a2a6a, #120c24 75%); background-size: cover; background-position: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+.ak-results.is-win .ak-endhero { box-shadow: 0 0 0 2px #ffd23f88, 0 10px 40px rgba(255, 210, 63, .25); }
+.ak-endhero__ico { font-size: 60px; animation: ak-endico .8s cubic-bezier(.2, .8, .3, 1.4); }
+.ak-endhero__title { margin: 4px 0; font: 900 clamp(40px, 8vw, 72px)/1 var(--mg-font); color: #fff; text-shadow: 0 4px 0 rgba(0, 0, 0, .5), 0 0 30px rgba(255, 210, 63, .6); animation: ak-endico .7s .1s cubic-bezier(.2, .8, .3, 1.3) both; }
+.ak-results.is-lose .ak-endhero__title { text-shadow: 0 4px 0 rgba(0, 0, 0, .5), 0 0 24px rgba(140, 130, 220, .5); color: #dcd8f4; }
+.ak-endhero__why { color: #e8e2ff; opacity: .85; margin: 6px 0; }
+.ak-endhero__rew { display: flex; justify-content: center; gap: 8px; margin: 10px 0 0; }
+.ak-endhero__rew span { background: rgba(0, 0, 0, .45); border: 1px solid #ffd23f88; color: #ffe08a; font: 800 16px var(--mg-font); padding: 4px 12px; border-radius: 999px; animation: ak-endico .6s .4s both; }
+.ak-endhero__spark { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 20% 30%, #fff8 0 2px, transparent 3px), radial-gradient(circle at 75% 25%, #ffd23f 0 2px, transparent 3px), radial-gradient(circle at 60% 70%, #fff8 0 1.5px, transparent 3px), radial-gradient(circle at 30% 75%, #ff4fd8 0 2px, transparent 3px); animation: ak-twinkle 2.4s ease-in-out infinite; }
+@keyframes ak-endico { from { transform: scale(.3); opacity: 0; } }
+@keyframes ak-twinkle { 50% { opacity: .3; transform: scale(1.05); } }
+.ak-endbody { display: flex; flex-direction: column; gap: 14px; }
+.ak-stat--pop { animation: ak-endico .45s calc(.35s + var(--i) * 70ms) both; }
+.ak-endbest { display: flex; align-items: center; gap: 16px; background: var(--mg-panel); border: 1px solid var(--mg-line); border-radius: var(--mg-r2); padding: 12px; }
+.ak-endbest .ak-card { --w: 110px; }
+.ak-endbtns .mg-btn--pink { min-width: 140px; }
+@media (prefers-reduced-motion: reduce) {
+  .ak-spellshow, .ak-spellshow__card, .ak-anim-big, .ak-rays, .ak-anim-quake, .ak-finale, .ak-finale__txt, .ak-confetti, .ak-endhero__ico, .ak-endhero__title, .ak-endhero__rew span, .ak-endhero__spark, .ak-stat--pop { animation-duration: .01s !important; animation-delay: 0s !important; }
+}
+@media (max-width: 520px) {
+  .ak-grave { margin-left: 4px; }
+  .ak-grave__n { min-width: 16px; height: 16px; font-size: 9.5px; line-height: 16px; top: -5px; right: -5px; }
+  .ak-trib__cards .ak-card { --w: 60px; }
+  .ak-spellshow .ak-card { --w: 120px; }
+}

@@ -1,0 +1,33 @@
+[
+  {
+    "t": "2026-12-21 16:41",
+    "asked": [
+      "ogenj",
+      "voda",
+      "zemlja",
+      "zrak",
+      "svetloba",
+      "senca",
+      "zmaga",
+      "poraz"
+    ],
+    "done": [
+      "ogenj",
+      "voda",
+      "zemlja",
+      "zrak",
+      "svetloba",
+      "senca",
+      "zmaga",
+      "poraz"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 7,
+    "usage": {
+      "h5": 11,
+      "week": 11,
+      "reset": "2026-12-21T21:27:23.000Z"
+    }
+  }
+]

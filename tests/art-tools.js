@@ -8,6 +8,9 @@ import hubArt, { GAMES as HUB_GAMES } from '../games/hub/art/art.config.js';
 import { HUB_ART } from '../games/hub/art/img/index.js';
 import portretiArt from '../games/arkana/art/portreti/art.config.js';
 import pokrajineArt from '../games/arkana/art/pokrajine/art.config.js';
+import botiArt from '../games/arkana/art/boti/art.config.js';
+import mizeArt from '../games/arkana/art/mize/art.config.js';
+import ikoneArt from '../games/arkana/art/ikone/art.config.js';
 import { PORTRAIT_IMAGES } from '../games/arkana/art/portreti/img/index.js';
 import { REGION_IMAGES } from '../games/arkana/art/pokrajine/img/index.js';
 import { portraitId, PORTRAITS, LANDSCAPES } from '../games/arkana/art/kampanja.js';
@@ -26,6 +29,7 @@ import { CONFIG as ZLATOROG } from '../games/kazino/machines/zlatorog.js';
 
 /** Konfiguracije iger z AI grafiko (nova igra: dodaj sem). */
 const CONFIGS = { arkana: arkanaArt, hub: hubArt, pinball: pinballArt, 'arkana/portreti': portretiArt, 'arkana/pokrajine': pokrajineArt,
+  'arkana/boti': botiArt, 'arkana/mize': mizeArt, 'arkana/ikone': ikoneArt,
   'kazino/simboli': kzSimboli, 'kazino/visoki': kzVisoki, 'kazino/ozadja': kzOzadja,
   'alu-obramba/enote': aluEnote, 'alu-obramba/hale': aluHale, 'alu-obramba/sef': aluSef, 'alu-obramba/zgodba': aluZgodba };
 

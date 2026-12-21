@@ -14,6 +14,7 @@ import * as CL from '../games/arkana/cloud.js';
 import { tutorialState, tutorialSteps, tutorialBot } from '../games/arkana/ui/tutorial.js';
 import { deckWarnings } from '../games/arkana/ui/deckbuilder.js';
 import { duel, runSim } from './arkana-sim.js';
+import { BOTS, TABLES, ICONS } from '../games/arkana/art/dvoboj.js';
 
 const deckOf = id => PRESETS.find(p => p.id === id).list;
 
@@ -105,6 +106,12 @@ export function arkanaTests(test, { eq, ok }) {
       if (c.effects.length) ok(d.lines.length > 0, `${c.id} brez besedila učinka`);
     }
     ok(/Ob priklicu/.test(describe(CARD.iskrica).text), describe(CARD.iskrica).text);
+  });
+  test('arkana: slike dvoboja — bot za vsak prednastavljen deck, miza za vsak element, ikone za faze', () => {
+    eq(BOTS.map(b => b.id).sort(), PRESETS.map(p => p.id).sort());
+    for (const b of BOTS) eq(b.element, PRESETS.find(p => p.id === b.id).element, b.id);
+    eq(TABLES.map(t => t.id).sort(), [...new Set(PRESETS.map(p => p.element))].sort());
+    for (const k of ['pozaba', 'deck', 'zora', 'glavna', 'boj', 'mrak']) ok(ICONS.some(i => i.id === k), k);
   });
   test('arkana: prednastavljeni decki — 6 začetnih (en na element) + 2 mešana z 2. kompletom, vsi veljavni po 30 kart', () => {
     eq(PRESETS.length, 8);

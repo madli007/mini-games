@@ -15,7 +15,9 @@ import { LEVELS } from './bot/bot.js';
 import { cardHTML, ensureSprite, esc, elIcon, textOf } from './ui/card.js';
 import { ART_IMAGES } from './art/img/index.js';
 import { typeLine, RARITY_NAME } from './engine/describe.js';
-import { DuelView } from './ui/board.js';
+import { DuelView, tableURL } from './ui/board.js';
+import { BOT_IMAGES } from './art/boti/img/index.js';
+import { BOT_NAME } from './art/dvoboj.js';
 import { openDeckbuilder, deckWarnings } from './ui/deckbuilder.js';
 import { tutorialState, tutorialSteps, tutorialBot } from './ui/tutorial.js';
 import { keys, startCloud, MAX_DECKS, STAT_KEYS, encodeDeck } from './cloud.js';
@@ -41,7 +43,14 @@ const unlock = k => { if (unlocked.has(k)) return; unlocked.add(k); return hub.u
 
 const LEVEL_NAME = { vajenec: 'Vajenec', vesc: 'Vešč', mojster: 'Mojster' };
 const LEVEL_DESC = { vajenec: 'Uči se pravil, včasih se zmoti.', vesc: 'Preudaren nasprotnik, pozna vse karte.', mojster: 'Načrtuje celo potezo in tvoj odgovor.' };
-const BOT_NAMES = { 'kresni-ogenj': 'Kurent', 'globine-ljubljanice': 'Povodni mož', 'pohorski-skrati': 'Perkmandeljc', 'vetrovi-nanosa': 'Vila z Nanosa', 'straza-svita': 'Rojenica', 'nocna-mora': 'Mora' };
+const BOT_NAMES = BOT_NAME;
+const BOT_BASE = new URL('./art/boti/img/', import.meta.url).href;
+/** Portret bota v treningu (AI slika) ali emoji decka. */
+function botPic(preset, icon) {
+  const im = BOT_IMAGES[preset];
+  if (!im || !/^[a-z0-9-]+\.webp$/.test(im.f)) return `<span style="font-size:20px">${icon}</span>`;
+  return `<img class="ak-botpic" src="${BOT_BASE}${im.f}?v=${im.v}" alt="" onerror="this.outerHTML='<span style=&quot;font-size:20px&quot;>${icon}</span>'">`;
+}
 
 const app = document.getElementById('app');
 let view = null;   // tekoči DuelView
@@ -228,7 +237,7 @@ function duelPlayers(cfg) {
   const botName = `${BOT_NAMES[B.preset] || 'Bot'} · ${LEVEL_NAME[cfg.level]}`;
   return [
     me0,
-    { deck: B.cards, name: botName, who: `<span style="font-size:20px">${B.icon}</span><b>${esc(botName)}</b>`, bot: cfg.level },
+    { deck: B.cards, name: botName, who: `${botPic(B.preset, B.icon)}<b>${esc(botName)}</b>`, bot: cfg.level },
   ];
 }
 
@@ -244,7 +253,7 @@ function startDuel(cfg, { replay = false } = {}) {
   const node = cfg.camp ? NODE[cfg.camp] : null;
   let saidTribute = false;
   view = new DuelView(root, {
-    ui, seed: cfg.seed, players, rules: cfgRules(cfg), ruleText: node?.ruleText || null, actions: cfg.actions, mode: replay ? 'replay' : node ? 'kampanja' : 'trening', fast: set.fast,
+    ui, seed: cfg.seed, players, rules: cfgRules(cfg), arena: deckByKey(cfg.opp)?.element || deckByKey(cfg.mine)?.element || null, ruleText: node?.ruleText || null, actions: cfg.actions, mode: replay ? 'replay' : node ? 'kampanja' : 'trening', fast: set.fast,
     onEvents: (events, s, a) => {
       if (!node || replay || saidTribute) return;
       if (a.p === 1 && a.type === 'summon' && a.tributes?.length) { saidTribute = true; sayBubble(node, node.dialog.tribute); }
@@ -339,30 +348,30 @@ function results(cfg, res, { info = null, replay = false } = {}) {
   const why = { vit: won ? 'Nasprotnikova vitalnost je padla na 0.' : 'Tvoja vitalnost je padla na 0.', deck: won ? 'Nasprotniku je zmanjkalo kart v decku.' : 'Zmanjkalo ti je kart v decku.', concede: won ? 'Nasprotnik se je predal.' : 'Predal si se.', turns: 'Dvoboj je trajal predolgo — zmaga višja vitalnost.' }[s.reason] || '';
   const best = P.st.best && CARD[P.st.best];
   const xp = info ? xpFor(info) : 0;
-  show(`<section class="ak-screen mg-container ak-results">
-    <div class="mg-card" style="text-align:center">
-      <div style="font-size:54px">${won ? '🏆' : '🌑'}</div>
-      <h2 class="mg-title" style="margin:0">${replay ? 'Ponovitev končana' : won ? 'Zmaga!' : 'Poraz'}</h2>
-      <p class="mg-muted">${esc(why)}</p>
-      ${info && !(info.conceded && !won) ? `<p class="mg-small">+${xp} XP${info.iskre ? ` · +${info.iskre} ✦` : ''}</p>` : ''}
+  const bg = tableURL(won ? 'zmaga' : 'poraz');
+  const opp = deckByKey(cfg.opp);
+  const tiles = [['Tvoja vitalnost', P.vit], ['Nasprotnik', O.vit], ['Tvoje poteze', Math.ceil(s.turn / 2)], ['Povzročena škoda', P.st.dmg], ['Priklici', P.st.summons], ['Najvišja raven', P.st.maxLv || '—']];
+  show(`<section class="ak-screen mg-container ak-results ${won ? 'is-win' : 'is-lose'}">
+    <div class="ak-endhero"${bg ? ` style="background-image:linear-gradient(180deg, rgba(10,6,24,.15), rgba(10,6,24,.85)), url('${bg}')"` : ''}>
+      <div class="ak-endhero__ico">${won ? '🏆' : '🌑'}</div>
+      <h2 class="ak-endhero__title">${replay ? 'Ponovitev končana' : won ? 'Zmaga!' : 'Poraz'}</h2>
+      <p class="ak-endhero__why">${esc(why)}${opp && !opp.node ? ` · ${esc(opp.name)} (${esc(LEVEL_NAME[cfg.level] || '')})` : ''}</p>
+      ${info && !(info.conceded && !won) ? `<p class="ak-endhero__rew"><span>+${xp} XP</span>${info.iskre ? `<span>+${info.iskre} ✦</span>` : ''}</p>` : ''}
       ${info?.won && col.online && !info.iskre && info.iskreWhy ? `<p class="mg-small mg-muted">${info.iskreWhy === 'daily_limit' ? 'Današnje nagrade isker za trening so porabljene.' : 'Iskre za to zmago: prehitro po prejšnji zmagi.'}</p>` : ''}
+      ${won && !replay ? '<div class="ak-endhero__spark" aria-hidden="true"></div>' : ''}
     </div>
-    <div class="ak-stats-grid">
-      <div class="ak-stat"><small>Tvoja vitalnost</small><b>${P.vit}</b></div>
-      <div class="ak-stat"><small>Nasprotnik</small><b>${O.vit}</b></div>
-      <div class="ak-stat"><small>Tvoje poteze</small><b>${Math.ceil(s.turn / 2)}</b></div>
-      <div class="ak-stat"><small>Povzročena škoda</small><b>${P.st.dmg}</b></div>
-      <div class="ak-stat"><small>Priklici</small><b>${P.st.summons}</b></div>
-      <div class="ak-stat"><small>Najvišja raven</small><b>${P.st.maxLv || '—'}</b></div>
+    <div class="ak-endbody">
+      <div class="ak-stats-grid">${tiles.map(([k, v], i) => `<div class="ak-stat ak-stat--pop" style="--i:${i}"><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+      ${best ? `<div class="ak-endbest">${tiltHTML(cardHTML(best, { size: 'm' }))}<div><small class="mg-muted">Najmočnejše bitje v dvoboju</small><h3 style="margin:2px 0 4px">${esc(best.name)}</h3><p class="mg-muted" style="margin:0">${esc(typeLine(best))} · raven ${best.level || '—'}</p></div></div>` : ''}
     </div>
-    ${best ? `<div class="mg-row" style="gap:12px;align-items:center">${cardHTML(best, { size: 'm' })}<p class="mg-muted">Tvoje najmočnejše bitje v dvoboju: <b>${esc(best.name)}</b>.</p></div>` : ''}
-    <div class="mg-row" style="gap:8px;flex-wrap:wrap">
+    <div class="mg-row ak-endbtns" style="gap:8px;flex-wrap:wrap">
       <button class="mg-btn mg-btn--pink" data-r="again">⚔ Znova</button>
       <button class="mg-btn mg-btn--cyan" data-r="replay">⏪ Ponovi dvoboj</button>
       <button class="mg-btn mg-btn--ghost" data-r="log">📋 Kopiraj dnevnik</button>
       <button class="mg-btn mg-btn--ghost" data-r="menu">Meni</button>
     </div>
   </section>`);
+  tiltAll(app);
   app.querySelector('.ak-results').addEventListener('click', async e => {
     const b = e.target.closest('[data-r]');
     if (!b) return;
