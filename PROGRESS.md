@@ -3989,3 +3989,10 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
   izris, umetno počasen izris, izguba konteksta med potegom, po odtrganju, v pahljači in v trenutku. Po koncu 0 kontekstov, konzola brez napak.
   Učinki dvoboja po razširitvi `fx.js` preverjeni posamično (napad, razpad, priklic, urok), ne v celem dvoboju.
 - **Ni preverjeno:** pravi telefon, prijavljen igralec na Supabase, zvok na uho, celotni testi (pognani samo testi Arkane `--hitro`).
+
+## Arkana: berljiv »duh« in kartice deckov v kampanji (22. 12. 2026)
+
+- Različica »duh« (`game.css`): siva in prosojna je samo še ilustracija; ime, besedilo in vrednosti so nad hologramom.
+- Kampanja (`introModal`): izbira decka s skupno kartico (`deckCardHTML`, nova možnost `bad` = razlog, zakaj deck ni dovoljen).
+- Preverjeno: karte l/m/s, trenutek »duh« pri odpiranju paketka, izbira in zavrnitev decka na namizju in telefonu (umetni podatki); `arkana --hitro` 141/141.
+- Ni preverjeno: kampanja s pravim računom, celotni testi.

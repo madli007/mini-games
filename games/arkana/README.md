@@ -10,7 +10,7 @@ Del 4 (prompt 75): dvoboj online in paketni turnir. Del 5 (prompt 76): menjava m
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (50 modulov, 14206 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (50 modulov, 14210 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs arkana`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -44,7 +44,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (50 modulov, 14206 vrstic). Preberi to
 | `sound.js` | 230 | zvoki dogodkov (Kenney CC0, sounds/ + ponovna raba iz kazina in motorista; rezerva je sinteza WebAudio), glasnosti »Zvoki« in »Glasba« (samo na … | `PREF_KEY`, `cleanPrefs`, `defaultMusic`, `isPhone`, `prefs`, `setPref` … (+17) |
 | `ui/album.js` | 170 | album: vse karte kompleta po številki (001/090) + razdelek »Kampanja« (K1/7, nagrade šefov), manjkajoče kot temne silhuete z imenom, napredek po … | `albumScreen` |
 | `ui/board.js` | 1394 | zaslon dvoboja (polje, roka, pregled karte, tarče, odzivi, animacije) new DuelView(root, opts) → .start() opts: { seed, players: [{ deck, name, … | `iconHTML`, `tableURL`, `deckElement`, `canMulligan`, `DuelView`, `LEVELS` … (+4) |
-| `ui/campaign.js` | 392 | kampanja »Dežela arkan«: ilustriran zemljevid (SVG), uvod nasprotnika z dialogom, izbira decka, skrinje, trgovec, prikaz nagrad. | `camp`, `normProgress`, `applyCamp`, `loadCampaign`, `PERSONA`, `LEVEL_NAME` … (+12) |
+| `ui/campaign.js` | 396 | kampanja »Dežela arkan«: ilustriran zemljevid (SVG), uvod nasprotnika z dialogom, izbira decka, skrinje, trgovec, prikaz nagrad. | `camp`, `normProgress`, `applyCamp`, `loadCampaign`, `PERSONA`, `LEVEL_NAME` … (+12) |
 | `ui/card.js` | 178 | Arkana — izris karte (okvir v HTML/CSS, ilustracija iz SVG sprite-a; če ima karta sliko v art/img/index.js, je slika čez SVG — ob napaki nalaganja … | `ELEMENT_ICON`, `elIcon`, `levelHTML`, `artImgHTML`, `ensureSprite`, `fitCard` … (+7) |
 | `ui/deckbuilder.js` | 227 | urejanje decka: peskovnik (vse karte) ali »moj deck« iz zbirke (owned: karta → število izvodov) openDeckbuilder(root, { deck, onSave(deck), … | `deckWarnings`, `maxCopies`, `ownWarnings`, `openDeckbuilder` |
 | `ui/deckcard.js` | 46 | Arkana — ui/deckcard.js: kartica decka za vse izbire decka (turnirski večer, dvoboj s prijatelji, trening, začetni deck). | `deckCardHTML`, `deckGridHTML`, `deckRowHTML` |

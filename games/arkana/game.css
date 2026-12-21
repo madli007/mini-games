@@ -332,9 +332,16 @@ body:not(.ak-svgart) .ak-r-ultra .ak-art--img::after { opacity: .75; }
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 /* duh: bel prosojen hologram cele karte (najredkejša) */
-.ak-f-duh .ak-frame { filter: grayscale(1) brightness(1.55) contrast(.9); background: linear-gradient(160deg, #f4f8ff, #b9c6dc 70%); }
+.ak-f-duh { --tx: #1b2540; --box: #f8fbff; --boxtx: #131a2e; }
+.ak-f-duh .ak-frame { background: linear-gradient(160deg, #f4f8ff, #b9c6dc 70%); }
 .ak-f-duh { filter: drop-shadow(0 0 .5em rgba(200, 230, 255, .85)); }
-.ak-f-duh .ak-frame > :not(.ak-holo) { opacity: .82; }
+/* duhovna je ilustracija; ime, besedilo in vrednosti so nad hologramom in ostanejo berljivi */
+.ak-f-duh .ak-art > svg, .ak-f-duh .ak-artimg { filter: grayscale(1) brightness(1.3) contrast(.92); }
+.ak-f-duh .ak-art { opacity: .88; }
+.ak-f-duh .ak-frame > :not(.ak-holo, .ak-art) { position: relative; z-index: 1; }
+.ak-f-duh .ak-head { background: rgba(30, 42, 74, .82); }
+.ak-f-duh .ak-name { background: none; -webkit-text-fill-color: currentColor; color: #fff; }
+.ak-f-duh .ak-stats > span { background: rgba(30, 42, 74, .88); }
 .ak-f-duh .ak-holo {
   display: block; mix-blend-mode: screen; opacity: .85;
   background:
@@ -584,8 +591,6 @@ body:not(.ak-svgart) .ak-intro__top.has-bg .ak-intro__who { text-shadow: 0 1px 3
 .ak-rewcards { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .ak-rewcard { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .ak-rewcard small { color: #ffe27a; font-weight: 700; }
-.ak-pick--deck button.is-bad { opacity: .5; }
-.ak-pick--deck button.is-bad small { color: var(--mg-orange); }
 .ak-rulebar { text-align: center; font-size: 12.5px; background: #1c2a40; border: 1px solid #4f7fc8; border-radius: 8px; padding: 3px 8px; margin: 2px 0; }
 .ak-saybub { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); z-index: 60; display: flex; gap: 8px; align-items: center; max-width: min(92vw, 460px); background: #f6f0ff; color: #1b1426; border-radius: 14px; padding: 6px 12px 6px 6px; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); animation: ak-banner 3.2s ease forwards; }
 .ak-saybub p { margin: 0; font-size: 14px; }
@@ -1162,6 +1167,7 @@ body.mg:has(.ak-tv), body.mg:has(.ak-tvres), body.mg.ak-tvlobby { padding-bottom
 .ak-dcard--Zrak { --dk: #4fa8c0; } .ak-dcard--Svetloba { --dk: #c9a24a; } .ak-dcard--Senca { --dk: #6a4cb0; }
 .ak-dcard:focus-visible, .ak-opp summary:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .ak-dcard[aria-pressed="true"] { border-color: var(--mg-yellow); box-shadow: 0 0 0 2px var(--mg-yellow) inset; }
+.ak-dcard.is-bad { --dk: var(--mg-line); cursor: help; } .ak-dcard.is-bad .ak-dcard__pic, .ak-dcard.is-bad .ak-dcard__tags { filter: grayscale(1); opacity: .5; } .ak-dcard.is-bad small { color: #ffb070; font-weight: 600; }
 .ak-dcard:disabled { opacity: .6; cursor: progress; }
 .ak-dcard__pic { display: grid; gap: 5px; }
 .ak-dcard__art { position: relative; display: block; width: 92px; height: 69px; border-radius: 8px; overflow: hidden; background: #1b1426; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }

@@ -11,6 +11,7 @@ import { PORTRAIT_IMAGES } from '../art/portreti/img/index.js';
 import { REGION_IMAGES } from '../art/pokrajine/img/index.js';
 import { portraitId } from '../art/kampanja.js';
 import { cardHTML, esc } from './card.js';
+import { deckCardHTML } from './deckcard.js';
 import { col, applyState, errText } from '../collection.js';
 import { withProfileNote } from '../../../shared/role.js';
 import * as SND from '../sound.js';
@@ -281,8 +282,11 @@ export function introModal(ctx, node) {
     ${starsListHTML(node, sm)}
     ${rewardsHTML(node, P)}
     <h4 class="ak-h3" style="margin:6px 0 2px">Izberi deck in začni</h4>
-    <div class="ak-pick ak-pick--deck">${rows.map(({ d, probs }) => `<button data-deck="${esc(d.key)}" ${probs.length ? 'aria-disabled="true" class="is-bad"' : ''} ${ctx.lastDeck === d.key && !probs.length ? 'aria-pressed="true"' : ''}>
-      <b>${d.icon} ${esc(d.name)}</b><small>${probs.length ? esc(probs[0]) + (probs.length > 1 ? ` (+${probs.length - 1})` : '') : d.kind === 'own' ? 'Moj deck · iz zbirke' : 'Prednastavljen deck'}</small></button>`).join('')}</div>
+    <div class="ak-dgrid">${rows.map(({ d, probs }) => deckCardHTML(d, {
+      on: ctx.lastDeck === d.key && !probs.length,
+      desc: d.kind === 'own' ? 'Moj deck · iz zbirke' : undefined,
+      bad: probs.length ? probs[0] + (probs.length > 1 ? ` (+${probs.length - 1})` : '') : '',
+    })).join('')}</div>
   </div>`;
   return ui.modal({
     title: '', wide: true, html,

@@ -23,16 +23,16 @@ const artHTML = id => `<span class="ak-dcard__art">${CARD[id] ? `<svg viewBox="0
 
 /**
  * Kartica decka (gumb). d: { key, name, icon, cards, desc? }
- * o: { attr: 'data-deck', value? (sicer d.key), on, desc? (namesto opisa decka) }
+ * o: { attr: 'data-deck', value? (sicer d.key), on, desc? (namesto opisa decka), bad? (razlog, zakaj deck ni dovoljen) }
  */
-export function deckCardHTML(d, { attr = 'data-deck', value = d.key, on = false, desc } = {}) {
+export function deckCardHTML(d, { attr = 'data-deck', value = d.key, on = false, desc, bad = '' } = {}) {
   const p = String(d.key).startsWith('p:') ? presetById(d.key.slice(2)) : null;
   const s = deckSummary(d.cards), el = p?.element || s.element;
-  return `<button type="button" class="ak-dcard ${el ? `ak-dcard--${el}` : ''}" ${attr}="${esc(value)}" aria-pressed="${!!on}">
+  return `<button type="button" class="ak-dcard ${el ? `ak-dcard--${el}` : ''}${bad ? ' is-bad' : ''}" ${attr}="${esc(value)}"${bad ? ' aria-disabled="true"' : ''} aria-pressed="${!!on}">
     <span class="ak-dcard__pic">${artHTML(s.main)}${curveHTML(s.curve)}</span>
     <span class="ak-dcard__body"><b>${esc(d.icon)} ${esc(d.name)}</b>
       <span class="ak-dcard__tags">${el ? `<i class="ak-dcard__el ak-bg-${el}">${elIcon(el)}${el}</i>` : ''}${s.style.map(t => `<i>${t}</i>`).join('')}${p && DIFF[p.diff] ? `<i class="ak-dcard__diff is-${p.diff}">${DIFF[p.diff]}</i>` : ''}</span>
-      <small>${esc(desc ?? p?.desc ?? d.desc ?? '')}</small></span></button>`;
+      <small>${bad ? '⛔ ' : ''}${esc(bad || (desc ?? p?.desc ?? d.desc ?? ''))}</small></span></button>`;
 }
 
 /** Mreža kartic; o.on = ključ izbranega decka, o.before = HTML pred prvo kartico. */

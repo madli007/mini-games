@@ -34,8 +34,8 @@ Ostale točke (P3, G1a) se lahko naredijo kadarkoli.
   Merilo: opazno širša mesta, brez drsenja, telefon 375 × 812 ostane tak ali boljši. TV in 2 proti 2 preveriti posebej.
 - ✅ **A3. Izbira decka.** *Narejeno 21. 12. 2026:* skupna kartica (`ui/deckcard.js`) v turnirskem večeru, dvoboju s prijatelji
   (tudi 2 proti 2), treningu in pri začetnem decku: glavna karta, element, slog, krivulja ravni, opis, pri pripravljenih deckih
-  zahtevnost. Nasprotnikov deck v treningu je strnjen v eno vrstico. Izbira decka v kampanji (`ui/campaign.js`) in predloge v
-  zaslonu »Decki« so še besedilo.
+  zahtevnost. Nasprotnikov deck v treningu je strnjen v eno vrstico. Od 22. 12. 2026 tudi v kampanji (nedovoljen deck je siv, z
+  razlogom). Predloge v zaslonu »Decki« so še besedilo.
 - ✅ **A4. Učinki po elementih.** *Narejeno 21. 12. 2026 (`74b415e`):* plast WebGL2 `ui/fx.js` + `ui/fx-glsl.js`; stare animacije so
   rezerva. Opis: `games/arkana/README.md`, »Učinki po elementih«. Nastavitev »Učinki« (tudi samodejno znižanje).
   Prej: Napad, urok in uničenje imajo skoraj enako animacijo za vse karte (`animate`,
