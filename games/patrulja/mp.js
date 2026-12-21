@@ -25,7 +25,7 @@ const STALE_MS = 15000;        // brez novic toliko časa → igralec šteje za 
 let env = null, room = null, lobbyView = null, busy = false;
 const $ = s => document.querySelector(s);
 const esc = s => ui.esc(String(s ?? ''));
-let isTV = Q.get('tv') === '1';
+let isTV = hub.tvView();
 
 /** Ime in oprema igralca (tudi tistih, ki so medtem odšli). */
 const known = new Map();
@@ -97,7 +97,7 @@ function showLobby() {
   lobbyView?.destroy();
   const kind = kindOf(), K = KINDS[kind];
   lobbyView = ui.lobby($('#mpLobby'), room, {
-    minPlayers: K.min + (kind === 'race' && isTV && room.isHost ? 1 : 0), title: 'Letalska patrulja — ' + K.title,
+    minPlayers: K.min + (kind === 'race' && isTV && room.isHost && !hub.device ? 1 : 0), title: 'Letalska patrulja — ' + K.title, tvDevice: kind === 'race',
     onLeave: () => { room = null; lobbyView?.destroy(); lobbyView = null; clearRoomUrl(); env.showMenu(); },
     settingsForm: el => settingsForm(el, kind),
   });
@@ -113,7 +113,7 @@ function showLobby() {
   const chk = side.querySelector('#mpTvChk');
   if (chk) chk.onchange = () => {
     isTV = chk.checked;
-    try { const u = new URL(location.href); if (isTV) u.searchParams.set('tv', '1'); else u.searchParams.delete('tv'); history.replaceState(null, '', u); } catch { /* */ }
+    isTV = hub.setTvView(isTV);   // stikalo velja za zavihek; ?tv=1 je naprava (hub.device)
     showLobby();
   };
 }
@@ -126,7 +126,7 @@ function settingsForm(el, kind) {
     <select class="mg-select" id="mpLevel"><option value="0" ${cur === 0 ? 'selected' : ''}>Dnevni nivo</option>${opts}</select></label>`;
   return () => {
     const level = +el.querySelector('#mpLevel').value || 0;
-    const ids = room.players.map(p => p.id);
+    const ids = room.seatPlayers().map(p => p.id);   // naprave (TV) niso igralci
     const tv = kind === 'race' && isTV && room.isHost ? hub.userId : null;
     const roster = ids.filter(id => id !== tv);
     return { mp: kind, level, seed: level ? env.rid(kind) : hub.dailySeed(), slots: roster.slice(0, 2), roster, tv, at: Date.now() };

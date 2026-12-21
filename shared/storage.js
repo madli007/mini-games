@@ -3,7 +3,10 @@
    V zasebnem oknu ali z blokiranimi piškotki deluje iz pomnilnika.
    ===================================================================== */
 
-let PREFIX = 'mg:';
+import { ROLE } from './role.js';
+
+// gost (prompt 104): vsa shramba (hub in predpomnilniki iger) v ločenem imenskem prostoru — ne pomeša se s profilom brskalnika
+let PREFIX = ROLE === 'gost' ? 'mg:gost:' : 'mg:';
 
 /** Zamenjaj predpono ključev (testi uporabljajo svojo, da ne pobrišejo pravih podatkov). */
 export function setPrefix(p) { PREFIX = p; }

@@ -30,7 +30,7 @@ async function unlockMany(keys) { for (const k of keys) await unlock(k); }
 
 let lobbyView = null;
 let lbView = null;
-let tv = new URLSearchParams(location.search).get('tv') === '1';
+let tv = hub.tvView();
 
 function show(id) {
   for (const s of document.querySelectorAll('.zp-screen')) s.classList.toggle('mg-hidden', s.id !== id);
@@ -425,7 +425,7 @@ async function joinRoom(code) {
 function setTv(on) {
   tv = !!on;
   document.body.classList.toggle('zp-tv', tv);
-  try { const u = new URL(location.href); if (tv) u.searchParams.set('tv', '1'); else u.searchParams.delete('tv'); history.replaceState(null, '', u); } catch { /* ignore */ }
+  tv = hub.setTvView(tv);   // stikalo velja za zavihek; ?tv=1 je naprava (hub.device)
   if (room && !room.left) room.send('spec', { on: tv });
 }
 

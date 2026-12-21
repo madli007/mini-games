@@ -520,7 +520,8 @@ function press() {
 async function main() {
   await hub.init({ gameId: 'kazino', requireProfile: false });
   ui.header({ title: 'Kazino' });
-  if (hub.offline) { message('🔌', 'Kazino deluje samo s povezavo', 'Žetone in izide hrani strežnik, zato offline način tu ni na voljo.'); return; }
+  if (hub.offline) { message('🔌', 'Kazino deluje samo s povezavo' + (hub.guest ? ' in profilom' : ''), hub.guest ? 'Žetone in izide hrani strežnik, zato kot gost Kazino ni na voljo.' : 'Žetone in izide hrani strežnik, zato offline način tu ni na voljo.'); return; }
+  if (hub.device) { message('📺', 'Kazino ni za zaslon', 'Naprava (TV) nima žetonov. Igraj na svojem telefonu.'); return; }
   if (!hub.profile) await ui.profileModal({ required: true });
   if (!await reload()) { message('⚠️', 'Strežnik ni dosegljiv', 'Žetonov ni bilo mogoče naložiti.', true); return; }
 

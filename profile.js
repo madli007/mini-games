@@ -30,7 +30,7 @@ async function main() {
   const want = TABS.some(t => t[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'pregled';
   tab = want;
   const id = q && /^[A-Za-z0-9_-]{1,64}$/.test(q) ? q : q ? '' : hub.userId;
-  if (!q && !hub.profile) { renderNoProfile(); return; }
+  if (!q && (!hub.profile || hub.guest || hub.device)) { renderNoProfile(); return; }   // gost / TV nimata javnega profila
   await load(id);
   let lastXp = hub.profile?.xp;
   hub.onProfile(p => { if (view?.own && p && (p.xp !== lastXp || p.equipped !== view.p.equipped)) { lastXp = p.xp; view.p = p; renderCard(); } });

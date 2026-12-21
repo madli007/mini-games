@@ -36,6 +36,8 @@ import { marketScreen, checkMail, unreadCount } from './ui/market.js';
 import { camp, loadCampaign, applyCamp, campaignScreen, campResultHTML, campErr, portraitHTML, regionUrl, sayBubble, LEVEL_NAME as CAMP_LEVEL } from './ui/campaign.js';
 
 const GAME = 'arkana';
+/** »… deluje samo s povezavo« (gost: »… in profilom«, prompt 104). */
+const SP = 'samo s povezavo' + (hub.guest ? ' in profilom' : '');
 const ACH = gameAch(GAME);
 const achDef = k => ACH.find(a => a.key === k) || { title: k, icon: '🃏' };
 const unlocked = new Set();
@@ -126,11 +128,11 @@ function menu() {
       <button class="mg-btn mg-btn--cyan mg-btn--big" data-go="decks">🃏 Decki<small>Peskovnik in predloge</small></button>
       <button class="mg-btn mg-btn--green mg-btn--big" data-go="rules">📜 Pravila<small>${S.load(K().tut, false) ? 'Vodič ✓ · seznam kart' : 'Interaktivni vodič'}</small></button>
       <button class="mg-btn mg-btn--big" data-go="stats">📊 Statistika<small>${st.duels} dvobojev · ${st.wins} zmag</small></button>
-      <button class="mg-btn mg-btn--primary mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="packs">🎴 Paketki<small>${col.online ? (unopenedAll() ? `neodprti: ${unopenedAll()}` : `${col.st.iskre | 0} ✦`) : 'Zbirka deluje samo s povezavo'}</small></button>
-      <button class="mg-btn mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="album">📖 Album<small>${col.online ? `${progress('zora').all[0] + progress('mrak').all[0]}/${progress('zora').all[1] + progress('mrak').all[1]} kart` : 'Zbirka deluje samo s povezavo'}</small></button>
-      <button class="mg-btn mg-btn--cyan mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="camp">🗺 Kampanja<small>${col.online ? (camp.loaded ? `★ ${CL.totalStars(camp.progress)}/${REGIONS.reduce((a, R) => a + CL.regionMaxStars(R.id), 0)} · Dežela arkan` : 'Dežela arkan') : 'Kampanja deluje samo s povezavo'}</small></button>
+      <button class="mg-btn mg-btn--primary mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="packs">🎴 Paketki<small>${col.online ? (unopenedAll() ? `neodprti: ${unopenedAll()}` : `${col.st.iskre | 0} ✦`) : 'Zbirka deluje ' + SP}</small></button>
+      <button class="mg-btn mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="album">📖 Album<small>${col.online ? `${progress('zora').all[0] + progress('mrak').all[0]}/${progress('zora').all[1] + progress('mrak').all[1]} kart` : 'Zbirka deluje ' + SP}</small></button>
+      <button class="mg-btn mg-btn--cyan mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="camp">🗺 Kampanja<small>${col.online ? (camp.loaded ? `★ ${CL.totalStars(camp.progress)}/${REGIONS.reduce((a, R) => a + CL.regionMaxStars(R.id), 0)} · Dežela arkan` : 'Dežela arkan') : 'Kampanja deluje ' + SP}</small></button>
       <button class="mg-btn mg-btn--pink mg-btn--big" data-go="online">🤝 Dvoboj s prijatelji<small>${st.online ? `${st.online} dvobojev · ${st.onlineW} zmag` : col.online ? 'Soba s kodo · paketni turnir' : 'Soba s kodo (več zavihkov)'}</small></button>
-      <button class="mg-btn mg-btn--primary mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="market">🏪 Tržnica${mailN ? ` <span class="ak-mbadge">${mailN}</span>` : ''}<small>${col.online ? (mailN ? `${mailN} ${mailN === 1 ? 'novo' : mailN === 2 ? 'novi' : mailN < 5 ? 'nove' : 'novih'} v Pošti` : 'Menjava in prodaja kart') : 'Deluje samo s povezavo'}</small></button>
+      <button class="mg-btn mg-btn--primary mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="market">🏪 Tržnica${mailN ? ` <span class="ak-mbadge">${mailN}</span>` : ''}<small>${col.online ? (mailN ? `${mailN} ${mailN === 1 ? 'novo' : mailN === 2 ? 'novi' : mailN < 5 ? 'nove' : 'novih'} v Pošti` : 'Menjava in prodaja kart') : 'Deluje ' + SP}</small></button>
     </div>
     <div class="mg-row" style="justify-content:flex-end;gap:6px;flex-wrap:wrap"><button class="mg-btn mg-btn--ghost mg-btn--small" data-go="holo" aria-pressed="${settings().holo}">${settings().holo ? '✨ Holo učinki: vklopljeni' : '✨ Holo učinki: izklopljeni'}</button>${HAS_ART_IMAGES ? `<button class="mg-btn mg-btn--ghost mg-btn--small" data-go="art" title="Slike ali klasične ilustracije kart (samo videz)">${settings().art === 'svg' ? '🖼 Ilustracije: klasične' : '🖼 Ilustracije: slike'}</button>` : ''}<button class="mg-btn mg-btn--ghost mg-btn--small" data-go="mute">${SND.isMuted() ? '🔇 Zvok izklopljen' : '🔊 Zvok vklopljen'}</button></div>
   </section>`);
@@ -158,13 +160,13 @@ function menu() {
     if (go === 'holo') { saveSettings({ holo: !settings().holo }); applyHolo(); menu(); }
     if (go === 'art') { saveSettings({ art: settings().art === 'svg' ? 'img' : 'svg' }); applyArt(); menu(); }
     if (go === 'market') {
-      if (!col.online) { await loadCollection(hub); if (!col.online) { ui.toast(!hub.profile ? 'Za tržnico izberi vzdevek.' : 'Menjava in tržnica delujeta samo s povezavo.', { icon: '📡' }); menu(); return; } }
+      if (!col.online) { await loadCollection(hub); if (!col.online) { ui.toast(!hub.profile ? 'Za tržnico izberi vzdevek.' : 'Menjava in tržnica delujeta ' + SP + '.', { icon: '📡' }); menu(); return; } }
       if (!col.st.starter) { await starterPicker(); return; }
       marketView();
       return;
     }
     if (go === 'packs' || go === 'album') {
-      if (!col.online) { await loadCollection(hub); if (!col.online) { ui.toast(col.err?.code === 'no_profile' || !hub.profile ? 'Za zbirko izberi vzdevek.' : 'Zbirka deluje samo s povezavo.', { icon: '📡' }); menu(); return; } }
+      if (!col.online) { await loadCollection(hub); if (!col.online) { ui.toast(col.err?.code === 'no_profile' || !hub.profile ? 'Za zbirko izberi vzdevek.' : 'Zbirka deluje ' + SP + '.', { icon: '📡' }); menu(); return; } }
       if (!col.st.starter) { await starterPicker(); return; }
       if (go === 'packs') packsScreen(); else albumView();
     }
@@ -416,7 +418,7 @@ function campDecks() {
 }
 async function campaignView() {
   if (!col.online) await loadCollection(hub);
-  if (!col.online) { ui.toast(!hub.profile && !hub.offline ? 'Za kampanjo izberi vzdevek.' : 'Kampanja deluje samo s povezavo.', { icon: '📡' }); menu(); return; }
+  if (!col.online) { ui.toast(!hub.profile && !hub.offline ? 'Za kampanjo izberi vzdevek.' : 'Kampanja deluje ' + SP + '.', { icon: '📡' }); menu(); return; }
   if (!camp.loaded || camp.err) {
     app.innerHTML = '<div class="mg-empty"><span class="mg-spin"></span> Odpiram zemljevid …</div>';
     await loadCampaign(hub);
@@ -511,7 +513,7 @@ function decksScreen() {
     <div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← Meni</button><h2 class="ak-h2" style="margin:0">Decki</h2></div>
     <p class="mg-muted">Deck ima ${30}–${40} kart, največ 3 enake (edinstvene 1). Shrani lahko do ${MAX_DECKS} deckov skupaj; shranijo se v tvoj profil.</p>
     <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><h3 class="ak-h3" style="margin:0">📗 Moji decki (iz zbirke)</h3><button class="mg-btn mg-btn--green mg-btn--small" data-new="own" ${mine.length >= MAX_DECKS || !col.online ? 'disabled' : ''}>+ Nov deck iz zbirke</button></div>
-    <p class="mg-small mg-muted" style="margin:0">${col.online ? 'Samo karte, ki jih imaš. Uporabni bodo za kampanjo, dvoboje s prijatelji in vse prihodnje načine.' : 'Zbirka deluje samo s povezavo — ownership ni preverjen.'}</p>
+    <p class="mg-small mg-muted" style="margin:0">${col.online ? 'Samo karte, ki jih imaš. Uporabni bodo za kampanjo, dvoboje s prijatelji in vse prihodnje načine.' : 'Zbirka deluje ' + SP + ' — ownership ni preverjen.'}</p>
     ${deckCards(mine.filter(d => d.own), 'Še nimaš deckov iz zbirke.')}
     <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><h3 class="ak-h3" style="margin:0">🧪 Peskovnik</h3><button class="mg-btn mg-btn--ghost mg-btn--small" data-new="sand" ${mine.length >= MAX_DECKS ? 'disabled' : ''}>+ Nov peskovnik</button></div>
     <p class="mg-small mg-muted" style="margin:0">Vse karte so na voljo — samo za trening proti botu.</p>

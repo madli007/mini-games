@@ -103,7 +103,7 @@ function skinFor(r) {
 /* ===================================================================== */
 
 async function main() {
-  isTV = QS.get('tv') === '1';
+  isTV = hub.tvView();
   await hub.init({ gameId: GAME });
   ME = hub.userId;
   await startCloud(hub);   // napredek online (odigrane arene)
@@ -360,7 +360,7 @@ function renderLobbySide() {
     </section>`;
   $('#btnTv').onclick = () => {
     isTV = !isTV;
-    try { const u = new URL(location.href); if (isTV) u.searchParams.set('tv', '1'); else u.searchParams.delete('tv'); history.replaceState(null, '', u); } catch { /* */ }
+    isTV = hub.setTvView(isTV);   // stikalo velja za zavihek; ?tv=1 je naprava (hub.device)
     hello(0);
     renderLobbySide();
   };

@@ -12,6 +12,7 @@ import { REGION_IMAGES } from '../art/pokrajine/img/index.js';
 import { portraitId } from '../art/kampanja.js';
 import { cardHTML, esc } from './card.js';
 import { col, applyState, errText } from '../collection.js';
+import { withProfileNote } from '../../../shared/role.js';
 import * as SND from '../sound.js';
 
 /* ------------------------------------------------------------ stanje (s strežnika) */
@@ -350,7 +351,7 @@ export function campErr(e) {
     unknown_node: 'Neznano vozlišče kampanje — osveži stran.',
     bad_stars: 'Neveljaven izid dvoboja.',
     bad_summary: 'Zapis dvoboja je prevelik.',
-    online_only: 'Kampanja deluje samo s povezavo.',
+    online_only: withProfileNote('Kampanja deluje samo s povezavo.'),
   }[e?.code] || errText(e);
 }
 

@@ -82,6 +82,69 @@ begin
 exception when duplicate_object then null;
 end $$;
 
+-- ---------------------------------------------------------------------
+--  Vloga profila (prompt 104): 'igralec' ali 'naprava' (skupni zaslon / TV, ?tv=1).
+--  kind NI v grant insert/update: nastavi ga samo private.device_profile, zato si igralec ne more
+--  preklopiti vloge (zaradi lestvic) in obratno. Naprava ne dobi XP, kovancev, nalog, dosežkov,
+--  rezultatov ali vrstic v play_log (zapore v award_xp, grant_coins, report_game, claim_quest, RLS).
+-- ---------------------------------------------------------------------
+alter table public.profiles add column if not exists kind text not null default 'igralec';
+do $$
+begin
+  alter table public.profiles add constraint profiles_kind_check check (kind in ('igralec', 'naprava'));
+exception when duplicate_object then null;
+end $$;
+create index if not exists profiles_devices on public.profiles (updated_at) where kind = 'naprava';
+
+-- Ali je uporabnik naprava? (security definer: za RLS pravila, brez kroženja)
+create or replace function private.is_device(p_uid uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.profiles p where p.id = p_uid and p.kind = 'naprava');
+$$;
+revoke all on function private.is_device(uuid) from public, anon;
+grant execute on function private.is_device(uuid) to authenticated;
+
+-- Profil naprave za trenutno (anonimno) sejo: obstoječ (osveži updated_at) ali nov s samodejnim vzdevkom TV-1234.
+-- napake: not_authenticated · profile_exists (seja že ima profil igralca) · no_free_nickname
+create or replace function private.device_profile()
+returns public.profiles language plpgsql security definer set search_path = '' as $$
+declare
+  uid  uuid := auth.uid();
+  pr   public.profiles;
+  nick text;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  select * into pr from public.profiles p where p.id = uid for update;
+  if found then
+    if pr.kind <> 'naprava' then raise exception 'profile_exists'; end if;
+    update public.profiles p set updated_at = now() where p.id = uid returning * into pr;
+    return pr;
+  end if;
+  perform private.cleanup_devices();   -- sproti (brez pg_cron)
+  for attempt in 1..40 loop
+    nick := 'TV-' || lpad(floor(random() * 10000)::int::text, 4, '0');
+    begin
+      insert into public.profiles (id, nickname, avatar, kind)
+        values (uid, nick, '{"emoji":"📺","color":"#4de1ff"}'::jsonb, 'naprava')
+        returning * into pr;
+      return pr;
+    exception when unique_violation then
+      select * into pr from public.profiles p where p.id = uid;   -- hkraten klic iste seje
+      if found then return pr; end if;
+    end;
+  end loop;
+  raise exception 'no_free_nickname';
+end $$;
+revoke all on function private.device_profile() from public, anon;
+grant execute on function private.device_profile() to authenticated;
+
+create or replace function public.device_profile()
+returns public.profiles language sql security invoker set search_path = '' as $$
+  select * from private.device_profile();
+$$;
+revoke all on function public.device_profile() from public, anon;
+grant execute on function public.device_profile() to authenticated;
+
 -- =====================================================================
 --  XP (dnevnik + RPC award_xp)
 -- =====================================================================
@@ -118,6 +181,7 @@ begin
   if uid is null then raise exception 'not_authenticated'; end if;
   perform 1 from public.profiles p where p.id = uid for update;
   if not found then raise exception 'no_profile'; end if;
+  if private.is_device(uid) then raise exception 'device_forbidden'; end if;
 
   if amount is null or amount <= 0 then
     select p.xp, p.coins into new_xp, coins from public.profiles p where p.id = uid;
@@ -172,7 +236,7 @@ drop policy if exists game_scores_select on public.game_scores;
 create policy game_scores_select on public.game_scores for select to authenticated using (true);
 drop policy if exists game_scores_insert on public.game_scores;
 create policy game_scores_insert on public.game_scores for insert to authenticated
-  with check (user_id = (select auth.uid()));
+  with check (user_id = (select auth.uid()) and not private.is_device((select auth.uid())));
 revoke all on table public.game_scores from anon, authenticated;
 grant select on table public.game_scores to authenticated;
 grant insert (game, score, seed, meta) on table public.game_scores to authenticated;
@@ -200,7 +264,7 @@ language sql stable security invoker set search_path = '' as $$
              case when not p_asc then s.score end desc,
              s.created_at asc
   ) b
-  join public.profiles p on p.id = b.user_id
+  join public.profiles p on p.id = b.user_id and p.kind = 'igralec'
   order by case when p_asc then b.score end asc,
            case when not p_asc then b.score end desc,
            b.created_at asc
@@ -229,7 +293,7 @@ drop policy if exists achievements_select on public.achievements;
 create policy achievements_select on public.achievements for select to authenticated using (true);
 drop policy if exists achievements_insert on public.achievements;
 create policy achievements_insert on public.achievements for insert to authenticated
-  with check (user_id = (select auth.uid()));
+  with check (user_id = (select auth.uid()) and not private.is_device((select auth.uid())));
 revoke all on table public.achievements from anon, authenticated;
 grant select on table public.achievements to authenticated;
 grant insert (game, key, title, icon) on table public.achievements to authenticated;
@@ -368,8 +432,13 @@ begin
     return r;
   end if;
   if r.status <> 'lobby' then raise exception 'room_started'; end if;
-  select count(*) into n from public.room_players rp where rp.room_code = r.code;
-  if n >= r.max_players then raise exception 'room_full'; end if;
+  -- naprave (TV) niso sedež: ne štejejo v max_players in jih polna soba ne zavrne
+  if not private.is_device(uid) then
+    select count(*) into n from public.room_players rp
+      join public.profiles p on p.id = rp.user_id and p.kind = 'igralec'
+     where rp.room_code = r.code;
+    if n >= r.max_players then raise exception 'room_full'; end if;
+  end if;
   insert into public.room_players (room_code, user_id) values (r.code, uid);
   update public.rooms x set updated_at = now() where x.code = r.code returning * into r;
   return r;
@@ -1037,7 +1106,7 @@ create policy quest_progress_select on public.quest_progress for select to authe
   using (user_id = (select auth.uid()));
 drop policy if exists quest_progress_insert on public.quest_progress;
 create policy quest_progress_insert on public.quest_progress for insert to authenticated
-  with check (user_id = (select auth.uid()) and claimed_at is null);
+  with check (user_id = (select auth.uid()) and claimed_at is null and not private.is_device((select auth.uid())));
 drop policy if exists quest_progress_update on public.quest_progress;
 create policy quest_progress_update on public.quest_progress for update to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
@@ -1071,6 +1140,7 @@ begin
   if p_amount is null or p_amount <= 0 then return 0; end if;
   perform 1 from public.profiles p where p.id = p_uid for update;
   if not found then return 0; end if;
+  if private.is_device(p_uid) then return 0; end if;   -- naprava (TV) nima kovancev
   if p_reason in ('quest', 'quest_bonus', 'advent') then
     -- nagrade nalog in adventnega koledarja niso pod dnevno mejo (omejene so z enim prevzemom na nalogo/dan)
     g := p_amount;
@@ -1201,6 +1271,7 @@ begin
   if p_game is null or p_game !~ '^[a-z0-9-]{1,32}$' then raise exception 'invalid'; end if;
   select * into pr from public.profiles p where p.id = uid for update;
   if not found then raise exception 'no_profile'; end if;
+  if pr.kind = 'naprava' then raise exception 'device_forbidden'; end if;
 
   insert into public.play_log (user_id, day, game, players, won, score, room)
     values (uid, d, p_game, least(greatest(coalesce(p_players, 1), 1), 100), coalesce(p_won, false), p_score,
@@ -1416,6 +1487,7 @@ begin
   if uid is null then raise exception 'not_authenticated'; end if;
   perform 1 from public.profiles p where p.id = uid for update;
   if not found then raise exception 'no_profile'; end if;
+  if private.is_device(uid) then raise exception 'device_forbidden'; end if;
   if p_period is null or p_quest_id is null
      or p_period !~ '^(d:\d{4}-\d{2}-\d{2}|w:\d{4}-W\d{2})$'
      or p_quest_id !~ '^(e|m|h|w1|w2)\.[a-z0-9:_-]{1,48}$' then
@@ -1479,6 +1551,7 @@ begin
   if p_day is null or p_day < 1 or p_day > 24 then raise exception 'invalid'; end if;
   perform 1 from public.profiles p where p.id = uid for update;
   if not found then raise exception 'no_profile'; end if;
+  if private.is_device(uid) then raise exception 'device_forbidden'; end if;
   if extract(month from d) <> 12 or extract(day from d) <> p_day then raise exception 'not_today'; end if;
   v_ref := 'advent:' || to_char(d, 'YYYY-MM-DD');
   if exists (select 1 from public.coin_ledger l where l.user_id = uid and l.reason = 'advent' and l.ref = v_ref) then
@@ -1544,6 +1617,19 @@ returns int language sql security definer set search_path = '' as $$
 $$;
 revoke all on function private.cleanup_old_rooms() from public, anon, authenticated;
 
+-- Profili naprav (TV, prompt 104), ki niso v nobeni sobi in jih 30 dni ni nihče odprl (updated_at osveži
+-- device_profile ob vsakem zagonu TV-ja). Anonimni auth.users ostanejo (kot pri igralcih brez profila).
+create or replace function private.cleanup_devices()
+returns int language sql security definer set search_path = '' as $$
+  with d as (
+    delete from public.profiles p
+     where p.kind = 'naprava' and p.updated_at < now() - interval '30 days'
+       and not exists (select 1 from public.room_players rp where rp.user_id = p.id)
+    returning 1)
+  select count(*)::int from d;
+$$;
+revoke all on function private.cleanup_devices() from public, anon, authenticated;
+
 -- pg_cron (če je na voljo): vsako uro. Sicer: ročno `select private.cleanup_old_rooms();`
 -- (create_room stare sobe počisti tudi sproti).
 do $$
@@ -1555,6 +1641,8 @@ begin
   end;
   if exists (select 1 from pg_extension where extname = 'pg_cron') then
     perform cron.schedule('mg_cleanup_rooms', '17 * * * *', 'select private.cleanup_old_rooms()');
+    -- profili naprav (TV), ki jih 30 dni ni nihče odprl (brez pg_cron: sproti v device_profile)
+    perform cron.schedule('mg_cleanup_devices', '43 4 * * *', 'select private.cleanup_devices()');
   end if;
 end $$;
 
@@ -1846,7 +1934,7 @@ begin
     'fav_game', (select json_build_object('game', fav.game, 'n', fav.n) from fav),
     'items', (select count(*) from public.inventory i where i.user_id = p_id)::int,
     'achievements', (select count(*) from public.achievements a where a.user_id = p_id)::int,
-    'players', (select count(*) from public.profiles)::int,
+    'players', (select count(*) from public.profiles p where p.kind = 'igralec')::int,
     'records', coalesce((select json_agg(json_build_object('game', rk.game, 'best', rk.best, 'rank', rk.rnk, 'total', rk.total)
                                          order by rk.rnk, rk.total desc, rk.game) from rk), '[]'::json),
     'ach_stats', coalesce((select json_agg(json_build_object('game', st.game, 'key', st.key, 'holders', st.holders)) from st), '[]'::json)

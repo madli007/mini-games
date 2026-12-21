@@ -71,6 +71,15 @@ function renderMe(p) {
   el.classList.toggle('mgc-anim-bg', !!banner?.anim);
   el.classList.toggle('dash-me--banner', !!banner);
   if (!p) { el.innerHTML = '<button class="mg-btn mg-btn--primary" id="mkProfile">Ustvari profil</button>'; $('#mkProfile').onclick = () => ui.profileModal(); return; }
+  // gost / naprava (prompt 104): brez kovancev, nalog, trgovine in profila
+  if (hub.guest || hub.device) {
+    el.innerHTML = `<span class="dash-me__av">${ui.avatar(p, 'lg')}</span>
+      <div class="dash-me__info"><div class="dash-me__name">${hub.guest ? 'Gost' : '📺 TV'}</div>
+        <div class="mg-small mg-muted">${hub.guest ? 'Za kovance in trgovino ustvari profil. Rezultati gosta se ne shranjujejo.' : 'Ta naprava je samo zaslon: brez vzdevka, XP in kovancev; v sobi ni igralec.'}</div></div>
+      <div class="dash-me__actions"><button class="mg-btn mg-btn--primary mg-btn--small" id="mkProfile">${hub.guest ? 'Ustvari profil' : 'Igram na tej napravi'}</button></div>`;
+    $('#mkProfile').onclick = () => hub.switchRole(null);
+    return;
+  }
   const lv = hub.level(p.xp);
   const title = K.item(p.equipped?.title);
   const badge = K.item(p.equipped?.badge);
@@ -129,6 +138,11 @@ function questRow(q) {
 let questsBusy = false;
 async function renderQuests() {
   const el = $('#quests');
+  if (hub.guest || hub.device) {
+    el.innerHTML = `<p class="mg-small mg-muted" style="margin:0">${hub.guest ? 'Naloge in kovanci so na voljo s profilom. <button type="button" class="mg-btn mg-btn--ghost mg-btn--small" id="qMk">Ustvari profil</button>' : 'Naprava (TV) nima nalog.'}</p>`;
+    el.querySelector('#qMk')?.addEventListener('click', () => hub.switchRole(null));
+    return;
+  }
   if (questsBusy) return;
   questsBusy = true;
   try {
@@ -258,7 +272,7 @@ async function renderAdvent() {
   } finally {
     advBusy = false;
   }
-  if (!adv || adv.phase === 'hidden') { el.classList.add('mg-hidden'); el.innerHTML = ''; return; }
+  if (!adv || adv.phase === 'hidden' || hub.guest || hub.device) { el.classList.add('mg-hidden'); el.innerHTML = ''; return; }
   el.classList.remove('mg-hidden');
   if (adv.phase === 'soon') {
     el.classList.add('adv--soon');
@@ -428,7 +442,7 @@ function renderGames() {
     return `<${tag}>
       ${art}${live ? '' : '<span class="dash-game__soon">Kmalu</span>'}
       <div class="dash-game__top"><span class="dash-game__icon">${icon(g)}</span><span class="dash-game__name">${esc(g.name)}</span></div>
-      <div class="dash-game__desc">${esc(g.online && hub.offline ? g.name + ' deluje samo s povezavo.' : g.description)}</div>
+      <div class="dash-game__desc">${esc(g.online && hub.offline ? g.name + ' deluje samo s povezavo' + (hub.guest ? ' in profilom.' : '.') : g.description)}</div>
       <div class="dash-game__tags">
         <span class="mg-badge">👥 ${pl}</span>
         <span class="mg-badge">${MODE[g.mode]}</span>

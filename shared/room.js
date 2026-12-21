@@ -31,6 +31,7 @@ const SYNC_WAIT_MS = 1500;      // koliko časa novinec čaka na odgovor obstoje
  * @property {boolean} isHost
  * @property {boolean} ready
  * @property {string} joinedAt
+ * @property {boolean} [device] naprava / TV (hub.device): ni sedež — glej room.seatPlayers()
  */
 
 export class Room {
@@ -96,8 +97,15 @@ export class Room {
       equipped: this.profile?.equipped || {},
       joinedAt: this.joinedAt,
       ready: this.ready,
+      ...(this.profile?.kind === 'naprava' ? { device: true } : {}),
     };
   }
+
+  /**
+   * Igralci, ki zasedajo sedež: brez naprav (TV, player.device). Uporabi za roster, minPlayers, sedeže, boti.
+   * @returns {Player[]}
+   */
+  seatPlayers() { return this.players.filter(p => !p.device); }
 
   /** Nov profil (npr. po opremljanju kozmetike) → posodobi presence (kliče hub). */
   async _updateProfile(profile) {
@@ -239,7 +247,7 @@ export class Room {
   _refreshPlayers() {
     const present = this._present || [this._meta()];
     this.players = present
-      .map(m => ({ id: m.id, nickname: m.nickname, avatar: m.avatar, equipped: m.equipped || {}, ready: !!m.ready, joinedAt: m.joinedAt, isHost: m.id === this.hostId }))
+      .map(m => ({ id: m.id, nickname: m.nickname, avatar: m.avatar, equipped: m.equipped || {}, ready: !!m.ready, joinedAt: m.joinedAt, isHost: m.id === this.hostId, ...(m.device ? { device: true } : {}) }))
       .sort((a, b) => (new Date(a.joinedAt) - new Date(b.joinedAt)) || (a.id < b.id ? -1 : 1));
     this._emit('__players', this.players);
   }

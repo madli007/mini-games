@@ -95,6 +95,10 @@ export const ui = {
    *   razen med igro v sobi (hub.room) — tam bi klik zapustil igro. link: false = nikoli.
    */
   who(p, size = 'sm', { title = true, link = true } = {}) {
+    // naprava (TV): brez kozmetike in povezave na profil (p.device v room.players, p.kind iz profila)
+    if (p?.device || p?.kind === 'naprava') {
+      return `<span class="mg-who mg-who--tv" title="${esc(p?.nickname || 'TV')} — skupni zaslon">${avatarHtml({ avatar: { emoji: '📺', color: '#4de1ff' } }, size)}<span class="mg-who__txt"><span class="mg-who__line"><b>📺 TV</b></span></span></span>`;
+    }
     const badge = eqItem(p, 'badge');
     const t = title ? eqItem(p, 'title') : null;
     const inner = `${avatarHtml(p, size)}<span class="mg-who__txt"><span class="mg-who__line">${nameHtml(p)}${badge ? `<span class="mg-who__badge" title="${esc(badge.name)}">${esc(badge.value)}</span>` : ''}</span>${t ? `<small class="mg-who__title mgc-${esc(t.id)}">${esc(t.value)}</small>` : ''}</span>`;
@@ -136,11 +140,22 @@ export const ui = {
     const coin = el.querySelector('.mg-coin-chip');
     const off = el.querySelector('.mg-offline');
     chip.addEventListener('click', () => {
-      if (chipMode === 'profile' && hub.profile) location.href = hub.link('profile.html');
+      if (hub.guest) ui.guestModal();
+      else if (hub.device) ui.deviceModal();
+      else if (chipMode === 'profile' && hub.profile) location.href = hub.link('profile.html');
       else ui.profileModal();
     });
     if (join) setupJoin(el);
     const render = p => {
+      if (hub.guest || hub.device) {
+        coin.classList.add('mg-hidden');
+        if (hub.offline && hub.device) { off.classList.remove('mg-hidden'); off.title = 'Offline način: ' + (hub.offlineReason || ''); }
+        chip.innerHTML = hub.device
+          ? `${avatarHtml({ avatar: { emoji: '📺', color: '#4de1ff' } })}<span class="mg-profile-chip__info"><span class="mg-profile-chip__name">TV</span><span class="mg-profile-chip__lvl">samo zaslon</span></span>`
+          : `${avatarHtml({ avatar: { emoji: '👤', color: '#9aa4b2' } })}<span class="mg-profile-chip__info"><span class="mg-profile-chip__name">Gost</span></span>`;
+        chip.title = hub.device ? `Naprava ${p?.nickname || ''}: skupni zaslon, brez vzdevka in točk` : 'Igraš kot gost';
+        return;
+      }
       if (hub.offline) {
         off.classList.remove('mg-hidden');
         off.title = 'Offline način: podatki so shranjeni samo v tem brskalniku. ' + (hub.offlineReason || '');
@@ -161,6 +176,12 @@ export const ui = {
     render(hub.profile);
     hub.onProfile(render);
     parent.prepend(el);
+    // gost: diskreten trak pod glavo (»Ustvari profil« → pravi adapter in obstoječe okno za vzdevek)
+    if (hub.guest) {
+      const bar = h(`<div class="mg-guestbar" role="note"><span>Igraš kot gost — rezultati se ne shranjujejo</span> · <button type="button" class="mg-guestbar__go">Ustvari profil</button></div>`);
+      bar.querySelector('button').addEventListener('click', () => hub.switchRole(null));
+      el.after(bar);
+    }
     return el;
   },
 
@@ -234,6 +255,8 @@ export const ui = {
    * @param {{required?:boolean}} [opt]
    */
   profileModal({ required = false } = {}) {
+    if (hub.guest) return ui.guestModal();
+    if (hub.device) return ui.deviceModal();
     const cur = hub.profile;
     let avatar = { ...(cur?.avatar || randomAvatar()) };
     const eq = { ...(cur?.equipped || {}) };   // opremljen premium emoji/ozadje povozi osnovnega
@@ -252,6 +275,9 @@ export const ui = {
           <div class="mg-color-grid">${AVATAR_COLORS.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Barva ${c}" aria-pressed="${c === avatar.color}"></button>`).join('')}</div></div>
         ${cur ? `<a class="mg-btn mg-btn--ghost mg-btn--small" href="${esc(hub.link('shop.html#moje'))}">🎨 Okvirji, naslovi in ostala kozmetika → Trgovina</a>` : ''}
         <div class="mg-error" id="mgErr"></div>
+        ${!cur ? `<div class="mg-roles">
+          <button type="button" class="mg-btn mg-btn--ghost mg-btn--small" id="mgAsGuest" title="Brez vzdevka; rezultati se ne shranjujejo">Igraj kot gost</button>
+          <button type="button" class="mg-btn mg-btn--ghost mg-btn--small" id="mgAsTv" title="Skupni zaslon (miza, semafor, trak dirke) — nikoli igralec">📺 Ta naprava je samo zaslon</button></div>` : ''}
         ${hub.offline ? `<p class="mg-small mg-muted">Offline način: profil je shranjen samo v tem brskalniku.${backend?.isGuest ? ' Ta zavihek ima <b>gostujoči profil</b> (za testiranje multiplayerja v več zavihkih).' : ''}</p>` : ''}
         ${canEmail && cur ? `<details class="mg-small"><summary class="mg-muted" style="cursor:pointer">Shrani profil za drugo napravo (email)</summary>
           <div class="mg-stack" style="margin-top:8px">
@@ -315,10 +341,46 @@ export const ui = {
           emailMsg.textContent = 'Pošiljam …';
           try { await fn(v); emailMsg.textContent = 'Preveri pošto in klikni povezavo.'; } catch (e) { emailMsg.textContent = 'Napaka: ' + e.message; }
         };
+        box.querySelector('#mgAsGuest')?.addEventListener('click', () => hub.switchRole('gost'));
+        box.querySelector('#mgAsTv')?.addEventListener('click', () => hub.switchRole('naprava'));
         box.querySelector('#mgLink')?.addEventListener('click', () => doEmail(v => backend.linkEmail(v)));
         box.querySelector('#mgLogin')?.addEventListener('click', () => doEmail(v => backend.signInWithEmail(v)));
       },
     });
+  },
+
+  /** Okno gosta: kaj pomeni in »Ustvari profil«. */
+  async guestModal() {
+    const v = await ui.modal({
+      title: 'Igraš kot gost',
+      html: `<p>Trening in preizkus brez vzdevka. Rezultati, XP in dosežki ostanejo le v tem zavihku (ločeno od profila) in se ne shranjujejo na strežnik.</p>
+        <p class="mg-small mg-muted">Za kovance, naloge, trgovino in igro v sobi ustvari profil. Napredek gosta se ne prenese (namenoma).</p>`,
+      actions: [{ label: 'Ostani gost', value: null }, { label: 'Ustvari profil', value: 'profile', kind: 'primary' }],
+    });
+    if (v === 'profile') hub.switchRole(null);
+    return null;
+  },
+
+  /** Gost poskuša ustvariti sobo ali se pridružiti: izbira vzdevka ali TV. */
+  async guestRoomModal() {
+    const v = await ui.modal({
+      title: 'Za igro v sobi izberi vzdevek ali odpri kot TV',
+      html: '<p>Gost ne more biti igralec v sobi — drugi ne bi vedeli, kdo je. Izberi vzdevek ali to napravo uporabi kot skupni zaslon (TV).</p>',
+      actions: [{ label: 'Prekliči', value: null }, { label: '📺 Odpri kot TV', value: 'tv', kind: 'cyan' }, { label: 'Izberi vzdevek', value: 'profile', kind: 'primary' }],
+    });
+    if (v === 'profile') hub.switchRole(null);
+    if (v === 'tv') hub.switchRole('naprava');
+  },
+
+  /** Okno naprave (TV): izhod iz vloge zaslona. */
+  async deviceModal() {
+    const v = await ui.modal({
+      title: '📺 Ta naprava je samo zaslon',
+      html: `<p>${esc(hub.profile?.nickname || 'TV')} je skupni zaslon: kaže mizo, semafor ali trak dirke, v sobi nikoli ne zaseda sedeža in nima XP, kovancev ali mest na lestvicah.</p>`,
+      actions: [{ label: 'V redu', value: null, kind: 'primary' }, { label: 'Igram na tej napravi', value: 'player' }],
+    });
+    if (v === 'player') hub.switchRole(null);
+    return null;
   },
 
   /* --------------------------- odštevanje ---------------------------- */
@@ -409,7 +471,7 @@ export const ui = {
    *   requireReady: vsi morajo biti pripravljeni (privzeto false: host lahko začne, ko je dovolj igralcev)
    * @returns {{destroy:()=>void, el:HTMLElement}}
    */
-  lobby(container, room, { minPlayers = 2, title = 'Lobby', onStart, onLeave, settingsForm, requireReady = false } = {}) {
+  lobby(container, room, { minPlayers = 2, title = 'Lobby', onStart, onLeave, settingsForm, requireReady = false, tvDevice = false } = {}) {
     const url = joinUrl(room.code);
     const el = h(`<div class="mg-lobby">
       <section class="mg-card mg-card--glow mg-stack">
@@ -430,6 +492,7 @@ export const ui = {
         <ul class="mg-players"></ul>
         <div class="mg-settings"></div>
         <div class="mg-lobby__hint mg-muted mg-small mg-center"></div>
+        ${tvDevice && !hub.device ? `<button type="button" class="mg-btn mg-btn--ghost mg-btn--small mg-lobby__tv" title="Zapusti sobo kot igralec in se vrni kot skupni zaslon (brez sedeža)">📺 Ta naprava je samo zaslon</button>` : ''}
         <div class="mg-row">
           <button type="button" class="mg-btn mg-btn--ghost mg-leave">Zapusti</button>
           <span class="mg-spacer"></span>
@@ -453,7 +516,8 @@ export const ui = {
     });
 
     const render = players => {
-      count.textContent = `${players.length}/${room.maxPlayers}`;
+      const seats = players.filter(p => !p.device);   // naprave (TV) niso sedež
+      count.textContent = `${seats.length}/${room.maxPlayers}${seats.length < players.length ? ' · 📺' : ''}`;
       // posodobi samo spremenjene vrstice (da animacija ne utripa)
       const want = players.map(p => [p.id, `${ui.who(p, 'sm', { link: false })}
         ${p.isHost ? '<span class="mg-badge mg-badge--yellow">Host</span>' : ''}
@@ -473,8 +537,9 @@ export const ui = {
       readyBtn.classList.toggle('mg-btn--green', !room.ready);
       readyBtn.classList.toggle('mg-btn--ghost', room.ready);
       startBtn.classList.toggle('mg-hidden', !room.isHost);
-      const enough = players.length >= minPlayers;
-      const allReady = players.filter(p => !p.isHost).every(p => p.ready);
+      readyBtn.classList.toggle('mg-hidden', !!hub.device);   // TV ni igralec
+      const enough = seats.length >= minPlayers;
+      const allReady = seats.filter(p => !p.isHost).every(p => p.ready);
       const can = enough && (!requireReady || allReady);
       startBtn.disabled = !can;
       if (!enough) hint.textContent = `Čakam igralce … (vsaj ${minPlayers})`;
@@ -493,6 +558,14 @@ export const ui = {
     startBtn.addEventListener('click', async () => {
       startBtn.disabled = true;
       await room.start(readSettings ? readSettings() : room.settings);
+    });
+    el.querySelector('.mg-lobby__tv')?.addEventListener('click', async () => {
+      const code = room.code;
+      await room.leave();
+      const u = new URL(location.href);
+      u.searchParams.set('room', code);
+      history.replaceState(null, '', u);
+      hub.switchRole('naprava');
     });
     el.querySelector('.mg-leave').addEventListener('click', async () => {
       await room.leave();

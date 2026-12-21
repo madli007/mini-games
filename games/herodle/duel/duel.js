@@ -28,7 +28,7 @@ const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(
 export function createDuel(host) {
   const { hub, ui, heroes, byId, sound } = host;
   const root = document.querySelector('#duelRoot');
-  let isTV = Q.get('tv') === '1';
+  let isTV = hub.tvView();   // naprava (hub.device) vedno TV; sicer stikalo zavihka
   let open = false, room = null, G = null, cfg = { ...D.DEF_CFG };
   let lobby = null, timer = null, offs = [], scene = '', mod = null;
   let my = null;                          // { key, ids[], gaveUp, ms, ready } — moji poskusi v rundi
@@ -40,7 +40,7 @@ export function createDuel(host) {
   const ME = () => hub.userId;
   const key = k => `herodle:duel:${k}:${ME()}`;
   const roundKey = () => (G ? `${G.gid}:${G.round}` : '');
-  const tvOf = id => (id === ME() ? isTV : !!peers.get(id)?.tv);
+  const tvOf = id => (id === ME() ? isTV : !!peers.get(id)?.tv || !!room?.players.find(p => p.id === id)?.device);   // naprava (TV) ni igralec
   const who = id => ({ ...(G?.roster.find(p => p.id === id) || { nickname: '???', avatar: { emoji: '❔', color: '#888' } }), ...(room?.players.find(p => p.id === id) || {}), id });
   const modeKey = c => (c.mode === 'klasika' ? c.pool : c.mode);
   const iPlay = () => !isTV && !!G && D.inRound(G).some(p => p.id === ME());
@@ -62,8 +62,7 @@ export function createDuel(host) {
     open = false;
     root.hidden = true; root.innerHTML = '';
     document.body.classList.remove('hd-duel', 'hd-tv');
-    setParam('tv', null);
-    isTV = false;
+    isTV = hub.setTvView(false);
     host.onExit();
   }
   function cleanup() {
@@ -82,7 +81,7 @@ export function createDuel(host) {
     try { const u = new URL(location.href); if (v == null) u.searchParams.delete(k); else u.searchParams.set(k, v); history.replaceState(null, '', u); } catch { /* */ }
   }
   function applyTv() { document.body.classList.toggle('hd-tv', open && isTV); }
-  function setTv(v) { isTV = !!v; setParam('tv', isTV ? '1' : null); applyTv(); if (room) hello(false); }
+  function setTv(v) { isTV = hub.setTvView(!!v); applyTv(); if (room) hello(false); }
 
   function showStart() {
     enter();
@@ -456,7 +455,7 @@ export function createDuel(host) {
   function drawLobby() {
     root.innerHTML = `<div id="dlLobbyBox"></div><section class="hd-panel hd-dl__cfg" id="dlCfg"></section>
       <label class="mg-check hd-panel"><input type="checkbox" id="dlTv" ${isTV ? 'checked' : ''}><span>📺 <b>Ta zaslon je samo TV</b>: velika mreža vseh igralcev, brez ugibanja</span></label>`;
-    lobby = ui.lobby(q('#dlLobbyBox'), room, { minPlayers: 2, title: 'Herodle · dvoboj', settingsForm: () => () => ({ ...cfg }), onLeave: exit });
+    lobby = ui.lobby(q('#dlLobbyBox'), room, { minPlayers: 2, tvDevice: true, title: 'Herodle · dvoboj', settingsForm: () => () => ({ ...cfg }), onLeave: exit });
     q('#dlTv').addEventListener('change', e => setTv(e.target.checked));
     drawCfg();
   }

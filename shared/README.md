@@ -480,6 +480,45 @@ ui.esc(text);                                         // escape za HTML
 Omejitve XP (500/klic, 5000/dan), kovancev (dnevna meja igranja 120, naloge izvzete, števci iger in zmag, en prevzem na nalogo),
 pravila nakupa/opreme in pravila sob (polna, začeta, prevzem hosta) so v obeh adapterjih enaka (testi).
 
+## Gost in TV naprava (prompt 104)
+
+Dve vlogi brez vzdevka; vloga velja za **zavihek** (`sessionStorage`, `shared/role.js`), URL ima prednost in se ohrani pri
+navigaciji (`hub.link`, `ui.profileHref`), kot `?offline`. Okno za vzdevek ima gumba »Igraj kot gost« in
+»📺 Ta naprava je samo zaslon«; `ui.lobby(…, { tvDevice: true })` doda gumb, ki igralca vrne v sobo kot TV.
+
+| | Gost (`?gost=1`, `hub.guest`) | Naprava (`?tv=1`, `hub.device`) |
+|---|---|---|
+| Adapter | vedno lokalni; **vsa shramba** pod predpono `mg:gost:` (`storage.js` jo nastavi ob nalaganju) | Supabase z ločeno anonimno sejo (`mg-auth-tv`), offline lokalni (`tv-<uuid>` na zavihek) |
+| Profil | samodejni `Gost` (lokalno) | `kind = 'naprava'`, vzdevek `TV-1234` (RPC `device_profile`) |
+| XP, kovanci, naloge, dosežki, lestvice | delujejo lokalno (igra ne ve razlike); UI huba ne kaže kovancev, nalog, trgovine | **ne**: hub jih ne kliče, strežnik in lokalni adapter jih zavrneta (`device_forbidden`) ali vrneta 0 |
+| Sobe | **ne kot igralec**: `createRoom`/`joinRoom` pokažeta okno »izberi vzdevek ali odpri kot TV« in vržeta `guest` | da, kot zaslon: član sobe, lahko host (prenos hosta kot zdaj), **nikoli sedež** |
+| Online deli (Kazino, zbirka/kampanja/tržnica Arkane) | »… deluje samo s povezavo **in profilom**« (`withProfileNote`) | Kazino: sporočilo; Arkana zbirka: `device_forbidden` |
+
+API:
+- `hub.guest`, `hub.device` — vloga (določena ob nalaganju modula, pred `init`).
+- `hub.switchRole('gost' | 'naprava' | null)` — preklop in ponovno nalaganje (`null` = običajni igralec; brez profila se
+  odpre obstoječe okno za vzdevek). Trak gosta »Ustvari profil« in gumb »Igram na tej napravi« kličeta `switchRole(null)`.
+- `hub.tvView()` / `hub.setTvView(on)` — ali zavihek kaže TV pogled igre: naprava vedno, sicer stikalo »samo zaslon« v lobbyju
+  igre (velja za zavihek in pot igre, **ne** piše `?tv=1` v URL — ta pomeni napravo). Naprava stikala ne more izklopiti.
+- `room.players[i].device` (iz presence) · `room.seatPlayers()` / `hub.seats(players)` — igralci brez naprav.
+  `ui.lobby` šteje le sedeže (števec, `minPlayers`, »vsi pripravljeni«); naprava nima gumba »Pripravljen«.
+- `ui.who(p)` za napravo prikaže »📺 TV« (brez kozmetike in povezave na profil).
+
+Kaj igra **sme / mora**: vlogo bere iz `hub.device` / `hub.tvView()` (nikoli sama iz URL-ja); roster, sedeže, `minPlayers`
+in voznika botov računa s `room.seatPlayers()`; napravi pokaže TV pogled (ali pogled gledalca, če ni host); `reportGame`,
+`awardXp`, `unlock`, `submitScore` lahko kliče kot zdaj (hub jih za napravo preskoči). Igra **ne sme** napravi dati sedeža
+ali je šteti v rezultate, niti gosta pustiti v sobo mimo `hub.joinRoom`.
+
+Prenos gostovega napredka v profil **namenoma ne obstaja**: lokalnih rezultatov ni mogoče preveriti, prenos bi bil
+odprta pot za goljufanje z lestvicami. Ob zaprtju zavihka se lahko podatki gosta izgubijo — to je namen.
+
+Supabase: `profiles.kind` (`igralec` | `naprava`) nastavi le `private.device_profile` (ni v `grant insert/update`).
+Zapore: `award_xp`, `report_game` (pred `play_log`), `claim_quest`, `claim_advent` → `device_forbidden`; `grant_coins` → 0;
+RLS `game_scores_insert`, `achievements_insert`, `quest_progress_insert` → `not private.is_device(...)`; `get_leaderboard`,
+`public_profile.players` in `topXp` le igralci; `join_room`: naprava ne šteje v `max_players`. Čiščenje: `private.cleanup_devices()`
+(profili naprav brez sobe, ki jih 30 dni ni nihče odprl) — pg_cron `mg_cleanup_devices` vsak dan, sproti tudi v `device_profile`.
+Anonimni `auth.users` brez profila ostanejo kot doslej.
+
 ## Retro moduli (`shared/retro/`)
 
 Skupni gradniki retro iger (C64: Pot v svetišče, Letalska patrulja, Kamnito kolo; 16-bitni slog: Jamar). Brez DOM-a razen `crt.js`.

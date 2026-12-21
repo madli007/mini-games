@@ -547,7 +547,7 @@ export function publicProfileLocal({ uid, logs = [], scores = [], ach = [], inve
     fav_game: fav ? { game: fav[0], n: fav[1] } : null,
     items: Object.keys(inventory[uid] || {}).length,
     achievements: ach.filter(a => a.user_id === uid).length,
-    players: Object.keys(profiles).length,
+    players: Object.values(profiles).filter(p => p?.kind !== 'naprava').length,   // brez naprav (TV)
     records,
     ach_stats: [...stats].map(([k, holders]) => { const i = k.indexOf(':'); return { game: k.slice(0, i), key: k.slice(i + 1), holders }; }),
   };

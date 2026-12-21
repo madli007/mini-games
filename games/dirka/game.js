@@ -89,7 +89,7 @@ const skinFor = r => (r.bot ? DEFAULT_SKIN : r.id === ME ? mySkin : peers.get(r.
 /* ===================================================================== */
 
 async function main() {
-  isTV = QS.get('tv') === '1';
+  isTV = hub.tvView();
   await hub.init({ gameId: GAME, scoreOrder: 'asc' });
   ME = hub.userId;
   ui.header({ title: 'Hrčkova dirka' });
@@ -318,7 +318,7 @@ function renderLobbySide() {
     </section>`;
   $('#btnTv').onclick = () => {
     isTV = !isTV;
-    try { const u = new URL(location.href); if (isTV) u.searchParams.set('tv', '1'); else u.searchParams.delete('tv'); history.replaceState(null, '', u); } catch { /* */ }
+    isTV = hub.setTvView(isTV);   // stikalo velja za zavihek; ?tv=1 je naprava (hub.device)
     hello(0);
     renderLobbySide();
   };

@@ -23,7 +23,7 @@ import { fmtTime, framesToMs } from './score.js';
 
 const Q = new URLSearchParams(location.search);
 let env = null, room = null, lobbyView = null, busy = false;
-let isTV = Q.get('tv') === '1';
+let isTV = hub.tvView();
 const $ = s => document.querySelector(s);
 const esc = s => ui.esc(String(s ?? ''));
 
@@ -100,7 +100,7 @@ function showLobby() {
   $('#mpLobby').classList.remove('mg-hidden');
   lobbyView?.destroy();
   lobbyView = ui.lobby($('#mpLobby'), room, {
-    minPlayers: 2 + (isTV && room.isHost ? 1 : 0), title: 'Kamnito kolo — dirka v živo',
+    minPlayers: 2 + (isTV && room.isHost && !hub.device ? 1 : 0), title: 'Kamnito kolo — dirka v živo', tvDevice: true,   // lobby šteje le sedeže (brez naprav)
     onLeave: () => { room = null; lobbyView?.destroy(); lobbyView = null; clearRoomUrl(); env.showMenu(); },
     settingsForm: el => settingsForm(el),
   });
@@ -113,7 +113,7 @@ function showLobby() {
   const chk = side.querySelector('#mpTvChk');
   if (chk) chk.onchange = () => {
     isTV = chk.checked;
-    try { const u = new URL(location.href); if (isTV) u.searchParams.set('tv', '1'); else u.searchParams.delete('tv'); history.replaceState(null, '', u); } catch { /* */ }
+    isTV = hub.setTvView(isTV);   // stikalo velja za zavihek; ?tv=1 je naprava (hub.device)
     showLobby();
   };
 }
@@ -129,7 +129,7 @@ function settingsForm(el) {
   return () => {
     const scope = el.querySelector('#mpScope').value || 'odsek:1';
     const tv = isTV && room.isHost ? hub.userId : null;
-    const roster = room.players.map(p => p.id).filter(id => id !== tv);
+    const roster = room.seatPlayers().map(p => p.id).filter(id => id !== tv);   // naprave (TV) ne vozijo
     return { mp: 'dirka', scope, seed: scope === 'dnevna' ? hub.dailySeed() : 'dirka', roster, tv, at: Date.now() };
   };
 }

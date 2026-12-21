@@ -25,6 +25,7 @@ export const KNOWN = [
   'not_enough_chips', 'exchange_limit', 'too_fast', 'daily_limit', 'bad_bet', 'unknown_machine', 'bonus_pending', 'no_bonus', 'bad_pick',
   'not_enough_iskre', 'not_enough_prah', 'already_started', 'unknown_deck', 'bad_count', 'unknown_set', 'not_craftable', 'craft_max',
   'unknown_card', 'bad_items', 'unknown_player', 'bad_level', 'bad_kind',
+  'device_forbidden', 'profile_exists', 'no_free_nickname',
   'invalid'];   // 'invalid' zadnji: daljša imena (invalid_level) imajo prednost
 const MESSAGES = {
   not_today: 'To okence danes ni odprto.',
@@ -68,6 +69,8 @@ const MESSAGES = {
   already_started: 'Začetni paket si že prevzel.',
   not_craftable: 'Super in ultra redkih kart ni mogoče izdelati.',
   craft_max: 'Te karte imaš že dovolj izvodov.',
+  device_forbidden: 'Naprava (TV) nima XP, kovancev, nalog in lestvic.',
+  profile_exists: 'Ta seja že ima profil igralca.',
 };
 export const ARKANA_RPC = ['state', 'starter', 'open_pack', 'reward', 'dismantle', 'craft', 'album', 'campaign_state', 'campaign_win', 'campaign_chest', 'campaign_buy',
   'lock_deck', 'match_end', 'match_reveal', 'sealed_state', 'sealed_start', 'sealed_join', 'sealed_deck', 'sealed_result', 'sealed_finish',
@@ -156,6 +159,16 @@ export class SupabaseBackend {
 
   dispose() { this.client?.removeAllChannels(); }
 
+  /* ------------------------- naprava (TV, prompt 104) ------------------------- */
+
+  /** Profil naprave za to anonimno sejo (RPC device_profile: kind 'naprava', vzdevek TV-1234). */
+  async ensureDevice() {
+    return check(await this.client.rpc('device_profile'));
+  }
+
+  /** Gost na Supabase ne teče (hub ga vedno požene na lokalnem adapterju). */
+  async ensureGuest() { throw codedError('invalid', 'Gost teče samo na lokalnem adapterju.'); }
+
   /* ------------------------------- profil -------------------------------- */
 
   async getProfile(id = this.userId) {
@@ -179,7 +192,7 @@ export class SupabaseBackend {
   }
 
   async topXp(limit = 10) {
-    return check(await this.client.from('profiles').select('id,nickname,avatar,xp,equipped').order('xp', { ascending: false }).limit(limit));
+    return check(await this.client.from('profiles').select('id,nickname,avatar,xp,equipped').eq('kind', 'igralec').order('xp', { ascending: false }).limit(limit));
   }
 
   /* --------------------------------- XP ---------------------------------- */

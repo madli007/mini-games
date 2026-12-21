@@ -314,6 +314,14 @@ function offerTimer() {
 async function main() {
   await hub.init({ requireProfile: false });
   ui.header({ title: 'Trgovina', join: true, chip: 'profile' });
+  // gost in naprava (prompt 104) nimata kovancev in trgovine
+  if (hub.guest || hub.device) {
+    document.querySelector('main').innerHTML = `<section class="mg-card mg-stack mg-center"><h2 class="mg-title">Trgovina</h2>
+      <p>${hub.guest ? 'Za kovance in trgovino ustvari profil.' : 'Naprava (TV) nima kovancev in kozmetike.'}</p>
+      <div><button type="button" class="mg-btn mg-btn--primary" id="mkProfile">${hub.guest ? 'Ustvari profil' : 'Igram na tej napravi'}</button></div></section>`;
+    document.getElementById('mkProfile').onclick = () => hub.switchRole(null);
+    return;
+  }
   const h = location.hash.slice(1);
   if (TABS.includes(h)) tab = h;
   await reload();

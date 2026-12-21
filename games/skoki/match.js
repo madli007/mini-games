@@ -46,7 +46,7 @@ const REACTS = [['zvon', '🔔'], ['ploskanje', '👏'], ['groza', '😱'], ['og
 const REACT_MS = 2000;
 
 let E = null;                // motor skoka (game.js)
-let room = null, isTV = URLP.get('tv') === '1';
+let room = null, isTV = hub.tvView();
 let lobbyView = null;
 let ST = null, VER = 0;      // zadnje znano stanje tekme in verzija
 let host = null;             // stanje hosta (časovniki), ko sem host
@@ -281,7 +281,7 @@ function openOnline() {
 
 function setTV(on) {
   isTV = on;
-  try { const u = new URL(location.href); if (on) u.searchParams.set('tv', '1'); else u.searchParams.delete('tv'); history.replaceState(null, '', u); } catch { /* */ }
+  isTV = hub.setTvView(on);   // stikalo velja za zavihek; ?tv=1 je naprava (hub.device)
   room?.send('hello', helloPayload());
 }
 const helloPayload = (req = 0) => ({ tv: isTV ? 1 : 0, un: E.hills().filter(h => h.def.unlock && E.hillOpen(h.def.id)).map(h => h.def.id), req, name: hub.profile?.nickname });

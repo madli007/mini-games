@@ -94,7 +94,7 @@ export function renderHome(el) {
 
 /* ------------------------------------------------------------ sobe */
 
-const defaults = kind => ({ kind, level: 'c-01', diff: 'normalna', split: 'skupna', rows: null, shared: false, free: false, all: false, world: 1, first: null, teams: null, tv: Q.get('tv') === '1', spec: [] });
+const defaults = kind => ({ kind, level: 'c-01', diff: 'normalna', split: 'skupna', rows: null, shared: false, free: false, all: false, world: 1, first: null, teams: null, tv: hub.tvView(), spec: [] });
 
 async function createRoom(kind) {
   try { enterRoom(await hub.createRoom({ maxPlayers: 10, settings: defaults(kind), isPublic: true })); }
@@ -145,7 +145,7 @@ function showLobby() {
   const el = $('#menu');
   const k = room.settings.kind || 'coop';
   lobby = ui.lobby(el, room, {
-    title: KINDS[k].title, minPlayers: KINDS[k].min,
+    title: KINDS[k].title, minPlayers: KINDS[k].min, tvDevice: true,
     onStart: s => begin(s), onLeave: () => { drop(); clearRoomUrl(); env.showMenu('skupaj'); },
     settingsForm: (box) => settingsForm(box),
   });
@@ -160,7 +160,7 @@ function showLobby() {
 function settingsForm(box) {
   let s = { ...defaults(room.settings.kind || 'coop'), ...room.settings };
   const draw = () => {
-    const players = room.players, coop = s.kind === 'coop';
+    const players = room.seatPlayers(), coop = s.kind === 'coop';   // naprave (TV) niso sedež
     const seats = seatIds(s, players);
     const L = coop ? levelRaw(s.level) : null, size = L?.size || 5, n = seats.length;
     if (coop && (!s.rows || s.rows.length !== size || s.rowsN !== n || s.rows.some(o => o >= n))) { s.rows = splitRows(size, n, s.split); s.rowsN = n; }
@@ -193,7 +193,7 @@ function settingsForm(box) {
   const off = room.onPlayers(() => { if (box.isConnected) draw(); else off(); });
   draw();
   return () => {
-    const players = room.players;
+    const players = room.seatPlayers();   // naprave (TV) niso sedež
     const seats = seatIds(s, players);
     const out = { ...s, order: seats };
     if (s.kind !== 'coop') out.teams = teamsOf(s, players, seats);

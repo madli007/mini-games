@@ -52,6 +52,8 @@ PROGRESS.md                               dnevnik dela
   lokalni adapter vrne `online_only`, UI pokaže »Zbirka deluje samo s povezavo«; enako **kampanja** (iskre, karte, zvezdice na
   strežniku: »Kampanja deluje samo s povezavo«); trening, predloge, peskovnik in vodič delujejo
   offline, zato Arkana v `games.json` **nima** `"online": true`. Iskre → kovanci ne sme obstajati.
+- **Gost in TV naprava** (`shared/README.md`, »Gost in TV naprava«): nova igra s TV pogledom vlogo bere iz `hub.device` /
+  `hub.tvView()` (ne iz `?tv=1`), sedeže in roster pa računa z `room.seatPlayers()` (naprava nikoli ni igralec).
 - Realtime igre: stanje prek `room.send` (broadcast), ne pišemo v bazo za vsak tick. Host preverja pravila
   in mora preživeti **prenos hosta** (`hostChanged`) — stanje redno pošiljaj vsem.
 - Potezne/asinhrone igre: `room.setState(..., { expectedVersion })` in `room.pushMove`.

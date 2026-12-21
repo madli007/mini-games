@@ -45,7 +45,7 @@ function scaledDeadline(spec) { return U.lastStop(spec) + U.OVERRUN_MS * SCALE; 
 
 let lobbyView = null;
 let lbView = null;
-let tv = params.get('tv') === '1';
+let tv = hub.tvView();
 let diff = S.load(`${GAME}:diff`, 'easy');
 
 function show(id) {
@@ -631,7 +631,7 @@ async function joinRoom(code) {
 function setTv(on) {
   tv = !!on;
   document.body.classList.toggle('uu-tv', tv);
-  try { const u = new URL(location.href); if (tv) u.searchParams.set('tv', '1'); else u.searchParams.delete('tv'); history.replaceState(null, '', u); } catch { /* ignore */ }
+  tv = hub.setTvView(tv);   // stikalo velja za zavihek; ?tv=1 je naprava (hub.device)
   if (room && !room.left) room.send('spec', { on: tv });
 }
 

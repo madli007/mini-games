@@ -1386,7 +1386,7 @@ function renderLobbyCaps() {
   }
   $('#btnTv').onclick = () => {
     isTV = !isTV;
-    try { const u = new URL(location.href); if (isTV) u.searchParams.set('tv', '1'); else u.searchParams.delete('tv'); history.replaceState(null, '', u); } catch { /* ignore */ }
+    isTV = hub.setTvView(isTV);   // stikalo velja za zavihek; ?tv=1 je naprava (hub.device)
     room.send('pick', { cap: myPick, tv: isTV });
   };
 }
@@ -1469,7 +1469,7 @@ function renderTV() {
 /* ===================================================================== */
 
 async function main() {
-  try { isTV = new URLSearchParams(location.search).get('tv') === '1'; } catch { isTV = false; }
+  try { isTV = hub.tvView(); } catch { isTV = false; }
   FX.startOcean($('#ocean'));
   // obrazec ne sme poslati strani, preden je hub pripravljen
   $('#joinForm').addEventListener('submit', e => e.preventDefault());

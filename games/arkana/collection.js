@@ -3,6 +3,7 @@
    col.online: zbirka je na voljo (prijava + Supabase). Offline: »Zbirka deluje samo s povezavo«, nič se ne ponareja.
    ===================================================================== */
 import { ownedCounts, albumProgress, SET_CARDS } from './cards/packs.js';
+import { withProfileNote } from '../../shared/role.js';
 
 export const col = { online: false, loaded: false, st: {}, coll: [], err: null };
 
@@ -47,7 +48,7 @@ export function bestFinish(id, coll = col.coll) {
 /** Sporočilo za kodo napake (slovensko). */
 export function errText(e) {
   return {
-    online_only: 'Zbirka deluje samo s povezavo.',
+    online_only: withProfileNote('Zbirka deluje samo s povezavo.'),
     not_enough_iskre: 'Premalo isker ✦.',
     not_enough_prah: 'Premalo prahu.',
     too_fast: 'Prehitro — počakaj trenutek.',

@@ -34,7 +34,7 @@ const rid = () => Math.random().toString(36).slice(2, 10);
 
 let G = null;                      // povezava z game.js (init)
 let room = null, lobbyView = null, settingsEl = null, lastSettings = null;
-let isTV = QS.get('tv') === '1';
+let isTV = hub.tvView();
 const peers = new Map();           // id → { tv }
 const clock = new ClockSync();
 let race = null;                   // dirka na tej napravi
@@ -87,7 +87,7 @@ export function menuView(m) {
 
 function setTV(on) {
   isTV = !!on;
-  try { const u = new URL(location.href); if (isTV) u.searchParams.set('tv', '1'); else u.searchParams.delete('tv'); history.replaceState(null, '', u); } catch { /* */ }
+  isTV = hub.setTvView(isTV);   // stikalo velja za zavihek; ?tv=1 je naprava (hub.device)
   if (room) hello(0);
 }
 

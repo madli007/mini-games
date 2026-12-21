@@ -559,3 +559,18 @@ body.mg a.mg-toast--link { color: #eef0ff; }
   .mg-header:has(.mg-join) .mg-profile-chip:has(.mg-avatar) { padding: 3px; }
   .mg-header:has(.mg-join) .mg-profile-chip__info { display: none; }
 }
+
+/* ------------------------------------------------ gost in naprava (prompt 104) */
+.mg-guestbar {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 6px;
+  max-width: 100%; box-sizing: border-box; padding: 4px 10px;
+  font: 600 12px/1.35 var(--mg-font); color: var(--mg-muted, #9aa4b2); text-align: center;
+  background: rgba(154, 164, 178, .08); border-bottom: 1px dashed var(--mg-line);
+}
+.mg-guestbar__go {
+  font: inherit; color: var(--mg-cyan, #4de1ff); background: none; border: 0; padding: 2px 4px;
+  text-decoration: underline; cursor: pointer; touch-action: manipulation;
+}
+.mg-roles { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.mg-lobby__tv { align-self: center; }
+.mg-who--tv b { color: var(--mg-cyan, #4de1ff); }

@@ -74,6 +74,7 @@ import { koloTests } from './kolo.js';
 import { jamarTests } from './jamar.js';
 import { jamar2Tests } from './jamar2.js';
 import { arkanaTests } from './arkana.js';
+import { gostTests } from './gost.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -1691,6 +1692,9 @@ recapTests(test, { eq, ok, throwsCode, users });
 /* ------------------------------------------------------- katalog dosežkov, javni profil, ui.who (tests/achievements.js) */
 achievementsTests(test, { eq, ok });
 whoLinkTests(test, { eq, ok }, () => import('../shared/hub.js'));
+
+/* ------------------------------------------------------- gost in TV naprava (tests/gost.js, prompt 104) */
+gostTests(test, { eq, ok, throwsCode, loadHub: () => import('../shared/hub.js') });
 /* ------------------------------------------------------- Motorist (tests/motorist.js) */
 motoristTests(test, { eq, ok });
 motoristEditorTests(test, { eq, ok });

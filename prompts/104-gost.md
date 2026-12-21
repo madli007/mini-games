@@ -1,6 +1,6 @@
 # 104 — Način gost in TV naprava (hub)
 
-> **Stanje:** ⬜ čaka — predpogoji izpolnjeni (01 ✅). Izvedi **pred 99** (Arkana TV način), ki gradi na tem.
+> **Stanje:** ✅ narejeno (21. 12. 2026, commit `HASH104`). Odklene 99 (Arkana TV način).
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši **»V celoti izvedi prompts/104-gost.md.«**
 

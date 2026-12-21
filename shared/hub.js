@@ -19,6 +19,7 @@ import * as A from './advent.js';
 import * as ACH from './achievements.js';
 import { ui } from './ui.js';
 import { installLandscapeFullscreen } from './landscape-mode.js';
+import { ROLE, writeRole } from './role.js';
 
 const listeners = new Set();
 const questListeners = new Set();
@@ -34,6 +35,16 @@ function identityParam() {
   const v = param('igralec');
   return v && /^[a-z0-9]{1,8}$/i.test(v) ? v : null;
 }
+
+/* ---------------------------------------------------------------------
+   Vloga zavihka (prompt 104): 'gost' (?gost=1 ali »Igraj kot gost«) ali 'naprava' (?tv=1 ali »📺 Ta naprava je
+   samo zaslon«). Določi se OB NALAGANJU modula (pred branjem nastavitev iger) in velja za zavihek (sessionStorage).
+   Gost: lokalni adapter in vsa shramba pod predpono mg:gost: (ločeno od offline profila in predpomnilnikov iger).
+   --------------------------------------------------------------------- */
+// gost: shramba je pod predpono mg:gost: (shared/storage.js to nastavi ob nalaganju)
+
+/** Napaka za dejanja, ki jih naprava (TV) ne sme (XP, kovanci, lestvice …). */
+const deviceError = () => codedError('device_forbidden', 'Naprava (TV) nima XP, kovancev, nalog in lestvic.');
 
 /* Dosežki gredo v bazo eden za drugim; vzporedni zapisi v isti profil se lahko zaklenejo (»deadlock detected«).
    Zavrnjena transakcija je razveljavljena v celoti in unlock je idempotenten, zato je ponovitev varna. */
@@ -68,6 +79,10 @@ export const hub = {
   profile: null,
   /** @type {Room|null} trenutna soba */
   room: null,
+  /** Gost (?gost=1): igra brez vzdevka na lokalnem adapterju, nič v bazi, ne more biti igralec v sobi. */
+  guest: ROLE === 'gost',
+  /** Naprava / TV (?tv=1): skupni zaslon brez vzdevka; v sobi nikoli sedež; brez XP, kovancev, lestvic. */
+  device: ROLE === 'naprava',
 
   _initPromise: null,
 
@@ -87,12 +102,14 @@ export const hub = {
 
   async _init({ requireProfile = true } = {}) {
     ui._ensureCss();
-    const forceOffline = param('offline') === '1';
+    const forceOffline = param('offline') === '1' || hub.guest;
     const identity = identityParam();
     if (SUPABASE_URL && SUPABASE_ANON_KEY && !forceOffline) {
       try {
         const { SupabaseBackend } = await import('./adapters/supabase.js');
-        const b = new SupabaseBackend({ url: SUPABASE_URL, key: SUPABASE_ANON_KEY, lib: SUPABASE_JS, identity });
+        // naprava ima svojo anonimno sejo (mg-auth-tv…), da ne prevzame profila igralca v istem brskalniku
+        const ident = hub.device ? 'tv' + (identity ? '-' + identity : '') : identity;
+        const b = new SupabaseBackend({ url: SUPABASE_URL, key: SUPABASE_ANON_KEY, lib: SUPABASE_JS, identity: ident });
         await withTimeout(b.init(), 8000);
         hub.backend = b;
         hub.mode = 'supabase';
@@ -101,17 +118,58 @@ export const hub = {
         hub.offlineReason = 'Strežnik ni dosegljiv (' + (e?.message || 'napaka') + ').';
       }
     } else {
-      hub.offlineReason = forceOffline ? 'Vklopljen z ?offline=1.' : 'Supabase ni nastavljen (shared/config.js).';
+      hub.offlineReason = hub.guest ? 'Igraš kot gost.' : forceOffline ? 'Vklopljen z ?offline=1.' : 'Supabase ni nastavljen (shared/config.js).';
     }
     if (!hub.backend) {
-      hub.backend = new LocalBackend(identity ? { userId: 'local-' + identity } : {});
+      const opt = identity ? { userId: 'local-' + (hub.device ? 'tv-' : '') + identity } : {};
+      hub.backend = new LocalBackend({ ...opt, device: hub.device });
       await hub.backend.init();
       hub.mode = 'local';
     }
-    hub.profile = await hub.backend.getProfile();
-    if (!hub.profile && requireProfile) await ui.profileModal({ required: true });
+    if (hub.device) {
+      hub.profile = await hub.backend.ensureDevice();
+    } else if (hub.guest) {
+      hub.profile = await hub.backend.ensureGuest();
+    } else {
+      hub.profile = await hub.backend.getProfile();
+      if (!hub.profile && requireProfile) await ui.profileModal({ required: true });
+    }
     hub._emitProfile();
     return hub;
+  },
+
+  /** Igralec, ki šteje (XP, kovanci, lestvice, naloge): profil, ki ni naprava. */
+  get _scoring() { return !!hub.profile && !hub.device; },
+
+  /**
+   * Preklopi vlogo zavihka in naloži stran znova: 'gost', 'naprava' ali null (običajni igralec).
+   * @param {'gost'|'naprava'|null} role
+   * Brez vloge in brez profila se ob nalaganju samo odpre obstoječe okno za vzdevek (prenosa napredka gosta ni).
+   */
+  switchRole(role) {
+    writeRole(role);
+    const u = new URL(location.href);
+    u.searchParams.delete('gost');
+    u.searchParams.delete('tv');
+    if (role === 'gost') u.searchParams.set('gost', '1');
+    if (role === 'naprava') u.searchParams.set('tv', '1');
+    location.replace(u.href);
+  },
+
+  /**
+   * Ali ta zavihek kaže TV pogled igre: naprava (vedno) ali host je v igri vklopil stikalo »samo zaslon«.
+   * Stikalo velja za zavihek in pot igre (sessionStorage), ne za URL — ?tv=1 pomeni napravo.
+   */
+  tvView() {
+    if (hub.device) return true;
+    return S.load('tv-view:' + tvKey(), false, 'session') === true;
+  },
+
+  /** Nastavi stikalo TV pogleda (naprava ga ne more izklopiti). Vrne veljavno vrednost. */
+  setTvView(on) {
+    if (hub.device) return true;
+    if (on) S.save('tv-view:' + tvKey(), true, 'session'); else S.remove('tv-view:' + tvKey(), 'session');
+    return !!on;
   },
 
   /** Ali teče offline način (localStorage + BroadcastChannel)? */
@@ -166,7 +224,7 @@ export const hub = {
    * @param {{seed?:string|null, meta?:Object, game?:string}} [opt] seed: npr. hub.dailySeed() za dnevni izziv
    */
   async submitScore(score, { seed = null, meta = {}, game = hub.gameId } = {}) {
-    if (!hub.profile) return null;
+    if (!hub._scoring) return null;
     try {
       return await hub.backend.submitScore({ game, score, seed, meta });
     } catch (e) {
@@ -212,7 +270,7 @@ export const hub = {
    * @returns {Promise<{xp:number, granted:number}>}
    */
   async awardXp(amount, reason = '') {
-    if (!hub.profile) return { xp: 0, granted: 0 };
+    if (!hub._scoring) return { xp: hub.profile?.xp || 0, granted: 0 };
     try {
       const before = U.level(hub.profile.xp).level;
       const res = await hub.backend.awardXp(amount, reason || hub.gameId || '');
@@ -220,7 +278,7 @@ export const hub = {
       hub._emitProfile();
       if (res.granted > 0) {
         const after = U.level(res.xp).level;
-        if (after > before) ui.toast(`Nivo ${after}!${res.level_coins ? ` +${res.level_coins} 🪙` : ''}`, { icon: '⭐' });
+        if (after > before) ui.toast(`Nivo ${after}!${res.level_coins && !hub.guest ? ` +${res.level_coins} 🪙` : ''}`, { icon: '⭐' });
       }
       return res;
     } catch (e) {
@@ -252,11 +310,12 @@ export const hub = {
     }
     title = d?.title || title || key;
     icon = d?.icon || icon || '🏆';
-    if (!hub.profile) return false;
+    if (!hub._scoring) return false;
     try {
       const fresh = await queueUnlock(() => hub.backend.unlock({ game, key, title, icon }));
       if (fresh) {
-        ui.toast(`Dosežek odklenjen: ${title} · +${E.COINS.ACHIEVEMENT} 🪙`, { icon, duration: 3500, href: hub.link('profile.html#dosezki') });
+        if (hub.guest) ui.toast(`Dosežek: ${title} (kot gost se ne shrani)`, { icon, duration: 3500 });
+        else ui.toast(`Dosežek odklenjen: ${title} · +${E.COINS.ACHIEVEMENT} 🪙`, { icon, duration: 3500, href: hub.link('profile.html#dosezki') });
         await hub.refreshProfile();
         await hub._questEvents([{ name: 'ach' }]);
       }
@@ -285,7 +344,7 @@ export const hub = {
    * @returns {Promise<{saved:boolean}|null>} null ob napaki
    */
   async saveGhost({ level, mirror = false, timeMs, data, order = 'asc', game = hub.gameId }) {
-    if (!hub.profile) return null;
+    if (!hub._scoring) return null;
     try {
       return await hub.backend.saveGhost({ game, level, mirror, timeMs, data, order });
     } catch (e) {
@@ -353,6 +412,7 @@ export const hub = {
    */
   async publishLevel({ name, hash, data, devMs, replace = null, game = hub.gameId }) {
     if (!hub.profile) throw Object.assign(new Error('Najprej izberi vzdevek.'), { code: 'no_profile' });
+    if (hub.device) throw deviceError();
     return hub.backend.publishLevel({ game, name, hash, data, devMs: Math.round(devMs), replace });
   },
 
@@ -372,7 +432,7 @@ export const hub = {
 
   /** Všečkaj objavljeno progo (Motorist) ali všeček umakni → novo število všečkov (ali null). */
   async likeLevel(id, on = true, { game = hub.gameId } = {}) {
-    if (!hub.profile) return null;
+    if (!hub._scoring) return null;
     try { return await hub.backend.likeLevel({ game, id, on }); }
     catch (e) { console.warn('likeLevel:', e.message); return null; }
   },
@@ -392,7 +452,7 @@ export const hub = {
 
   /** Zabeleži igranje objavljene proge (vsak igralec šteje enkrat). Napake se ne javijo. */
   async levelPlayed(id, { game = hub.gameId } = {}) {
-    if (!hub.profile) return false;
+    if (!hub._scoring) return false;
     try { return await hub.backend.levelPlayed({ game, id }); }
     catch (e) { console.warn('levelPlayed:', e.message); return false; }
   },
@@ -418,12 +478,13 @@ export const hub = {
    *   capped: nagrado za igro je ustavila dnevna meja igranja
    */
   async reportGame({ won = false, players = 1, score = null, daily = false, game = hub.gameId } = {}) {
-    if (!hub.profile || !game) return null;
+    if (!hub._scoring || !game) return null;
     let res = null;
     try {
       // score in koda sobe gresta v dnevnik iger (play_log, letni povzetek)
       const room = hub.room && !hub.room.left ? hub.room.code : null;
       res = await hub.backend.reportGame({ game, won: !!won, players: Math.max(1, players | 0), score, room });
+      if (hub.guest) return res;   // gost: lokalno, brez kovancev in nalog v UI
       hub._setCoins(res.coins);
       if (res.streak_bonus > 0) ui.toast(`Niz ${U.plural(res.streak, 'dan', 'dneva', 'dnevi', 'dni')}: +${res.streak_bonus} 🪙`, { icon: '🔥', duration: 3000 });
       const g = (res.game || 0) + (res.win || 0);
@@ -446,7 +507,7 @@ export const hub = {
    * @param {{times?:number}} [opt] times: dogodek se zgodi večkrat (npr. 55 ponovljenih korakov), v enem klicu (≤ 100)
    */
   async reportEvent(name, value = 1, { times = 1 } = {}) {
-    if (!hub.profile || !/^[a-z0-9:_-]{2,40}$/.test(name || '')) return;
+    if (!hub._scoring || hub.guest || !/^[a-z0-9:_-]{2,40}$/.test(name || '')) return;
     const n = Math.max(0, Math.min(100, times | 0));
     if (!n) return;
     await hub._questEvents(Array.from({ length: n }, () => ({ name, value })));
@@ -457,7 +518,7 @@ export const hub = {
    * @returns {Promise<{coins:number, granted:number}>}
    */
   async awardCoins(amount, reason = '', ref = null) {
-    if (!hub.profile) return { coins: 0, granted: 0 };
+    if (!hub._scoring || hub.guest) return { coins: hub.coins, granted: 0 };
     try {
       const res = await hub.backend.awardCoins(amount, reason || hub.gameId || '', ref);
       hub._setCoins(res.coins);
@@ -472,13 +533,13 @@ export const hub = {
   // Samo s Supabaseom; offline oba klica vržeta napako s kodo 'online_only'.
 
   /** Žetoni, dnevni dvig, statistika in funkcije v teku: { chips, refill, stats, machines, states, exchange }. */
-  kazinoState() { return hub.backend.kazinoState(); },
+  kazinoState() { return hub.device ? Promise.reject(deviceError()) : hub.backend.kazinoState(); },
 
   /**
    * En vrtljaj; izid izračuna strežnik.
    * @throws err.code not_enough_chips · bad_bet · too_fast · daily_limit · unknown_machine · online_only
    */
-  kazinoSpin(machine, bet) { return hub.backend.kazinoSpin({ machine, bet }); },
+  kazinoSpin(machine, bet) { return hub.device ? Promise.reject(deviceError()) : hub.backend.kazinoSpin({ machine, bet }); },
 
   /**
    * Razkrij kamen v čakajočem bonusu; ob zadnjem strežnik izplača.
@@ -492,6 +553,7 @@ export const hub = {
    */
   async kazinoExchange() {
     await hub._needProfile();
+    if (hub.device) throw deviceError();
     const r = await hub.backend.kazinoExchange();
     hub._setCoins(r.coins);
     return r;
@@ -521,6 +583,7 @@ export const hub = {
    */
   async arkana(fn, args = {}) {
     if (fn !== 'album') await hub._needProfile();
+    if (hub.device && fn !== 'album') throw deviceError();
     const r = await hub.backend.arkana(fn, args);
     if (r && typeof r.coins === 'number') hub._setCoins(r.coins);
     return r;
@@ -564,7 +627,7 @@ export const hub = {
   /** Posodobi napredek nalog po dogodkih (zaporedno, da se klici ne prehitevajo). */
   _questEvents(events) {
     const run = async () => {
-      if (!hub.profile) return;
+      if (!hub._scoring || hub.guest) return;   // gost in naprava nimata nalog
       let quests;
       try { quests = await hub.getQuests(); } catch { return; }
       for (const q of quests) {
@@ -598,7 +661,9 @@ export const hub = {
    * @throws err.code 'claimed' | 'expired' | 'not_done' | 'invalid'
    */
   async claimQuest(id) {
-    const q = (await hub.getQuests()).find(x => x.id === id);
+    if (hub.device) throw deviceError();
+    if (hub.guest) throw codedError('guest', 'Za kovance in naloge ustvari profil.');
+    const q =(await hub.getQuests()).find(x => x.id === id);
     if (!q) throw codedError('invalid', 'Neznana naloga.');
     if (q.claimed) throw codedError('claimed', 'Nagrada je že prevzeta.');
     if (!q.done) throw codedError('not_done', 'Naloga še ni opravljena.');
@@ -739,6 +804,8 @@ export const hub = {
    * @throws err.code 'claimed' | 'not_done' | 'not_today' | 'invalid'
    */
   async claimAdvent(day) {
+    if (hub.device) throw deviceError();
+    if (hub.guest) throw codedError('guest', 'Za adventni koledar ustvari profil.');
     await hub._needProfile();
     const adv = await hub.getAdvent();
     const d = adv.days.find(x => x.day === day);
@@ -855,6 +922,8 @@ export const hub = {
    */
   async buy(itemId) {
     await hub._needProfile();
+    if (hub.device) throw deviceError();
+    if (hub.guest) throw codedError('guest', 'Za kovance in trgovino ustvari profil.');
     const it = K.item(itemId);
     const res = it && it.price === 0 ? await hub.backend.unlockItem(itemId) : await hub.backend.buyItem(itemId);
     if (res.coins != null) hub._setCoins(res.coins);
@@ -897,6 +966,7 @@ export const hub = {
    */
   async cupSubmit({ season, event, round, points, dist = 0, inputs, paramsVersion = 1, window = null, now = Date.now(), cut = 30, maxPoints = 1000, game = hub.gameId }) {
     if (!hub.profile) throw codedError('no_profile', 'Najprej izberi vzdevek.');
+    if (hub.device) throw deviceError();
     return hub.backend.cupSubmit({ game, season, event, round, points: Math.round(points * 10) / 10, dist: Math.round(dist * 10) / 10, inputs, paramsVersion, window, now, cut, maxPoints });
   },
 
@@ -941,6 +1011,7 @@ export const hub = {
    */
   async createRoom({ maxPlayers = 10, settings = {}, isPublic = true } = {}) {
     await hub._needProfile();
+    await hub._guestRoomBlock();
     if (hub.room && !hub.room.left) await hub.room.leave();
     const row = await hub.backend.createRoom({ game: hub.gameId, maxPlayers, settings, isPublic });
     return hub._enter(row);
@@ -954,6 +1025,7 @@ export const hub = {
    */
   async joinRoom(code) {
     await hub._needProfile();
+    await hub._guestRoomBlock();
     const c = U.normalizeRoomCode(code);
     if (!c) throw codedError('room_not_found', 'Neveljavna koda sobe.');
     if (hub.room && !hub.room.left && hub.room.code === c) return hub.room;
@@ -998,6 +1070,20 @@ export const hub = {
     if (!hub.profile) await ui.profileModal({ required: true });
   },
 
+  /** Gost ne more biti igralec v sobi (drugi ne vedo, kdo je): okno z izbiro, nato napaka 'guest'. */
+  async _guestRoomBlock() {
+    if (!hub.guest) return;
+    await ui.guestRoomModal();
+    throw codedError('guest', 'Za igro v sobi izberi vzdevek ali odpri kot TV.');
+  },
+
+  /**
+   * Igralci, ki zasedajo sedež (brez naprav/TV) — za sedeže, minPlayers, roster in voznika botov.
+   * Enako kot room.seatPlayers().
+   * @param {import('./room.js').Player[]} [players]
+   */
+  seats(players = hub.room?.players || []) { return players.filter(p => !p.device); },
+
   /* ------------------------------ ostalo ------------------------------ */
 
   /** Top igralci po XP. */
@@ -1010,6 +1096,9 @@ export const hub = {
   link(path = '') {
     const u = new URL(path, hub.root);
     for (const k of ['igralec', 'offline']) { const v = param(k); if (v) u.searchParams.set(k, v); }
+    // vloga zavihka (gost / TV) se ohrani pri navigaciji, kot ?offline
+    if (hub.guest) u.searchParams.set('gost', '1');
+    if (hub.device) u.searchParams.set('tv', '1');
     // testni datum koledarja (velja samo offline) — ohrani ga pri prehodu v igro in nazaj
     if (param('offline') === '1' && A.validDate(param('datum'))) u.searchParams.set('datum', param('datum'));
     return u.href;
@@ -1021,6 +1110,11 @@ export const hub = {
     return res.json();
   },
 };
+
+/** Ključ stikala TV pogleda: pot igre (npr. /mini-games/games/kolo/) — vsaka igra ima svoje. */
+function tvKey() {
+  try { return location.pathname.replace(/index\.html$/, ''); } catch { return '-'; }
+}
 
 function withTimeout(p, ms) {
   return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('časovna omejitev')), ms))]);

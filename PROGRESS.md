@@ -3871,3 +3871,17 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - Codex: `art/boti` (8 portretov botov, imena v `art/dvoboj.js`), `art/mize` (6 miz po elementu + zmaga/poraz), `art/ikone` (6, prozorno).
   Ozadje mize: trening in online po elementu nasprotnikovega decka, kampanja pokrajina regije (`opts.arena`, `opts.arenaURL`); Pozaba tudi v 2 proti 2.
 - Odzivi: utripajoče karte, kratki gumbi, okno »Izberi odziv« pri 3+; dnevnik ob strani privzeto zaprt.
+
+# Hub — način gost in TV naprava (prompt 104, 21. 12. 2026)
+- Vloga zavihka v `shared/role.js` (`?gost=1`, `?tv=1`, sessionStorage; `hub.link` jo nosi naprej). Gost: lokalni adapter z
+  imenskim prostorom `mg:gost:`, brez kovancev, nalog in trgovine, trak »Igraš kot gost« pod glavo, »Ustvari profil« → pravi
+  adapter; v sobo ne more (okno »Za igro v sobi izberi vzdevek ali odpri kot TV«). Prenosa napredka gosta namenoma ni.
+- TV naprava: brez okna za vzdevek, anonimna prijava z ločenim `storageKey` in profil `kind = 'naprava'` (`TV-NNNN`) prek
+  `device_profile()`; strežnik zavrne XP, kovance, `report_game`, naloge, advent, rezultate in dosežke; lestvice in štetja
+  naprave izločijo; `join_room` je ne šteje v `max_players`. Čiščenje `mg_cleanup_devices` (pg_cron, 30 dni brez sobe).
+- `room.seatPlayers()`, `hub.seats()`, `ui.who` »📺 TV«, lobby gumb »📺 Ta naprava je samo zaslon« (`tvDevice`).
+  TV igre (10 + Herodle dvoboj) berejo `hub.tvView()` / `hub.setTvView()` namesto `?tv=1` v URL-ju.
+- Preverjeno: gost (Arkana trening, Reakcija lokalna lestvica, 0 zahtev na Supabase, okno ob sobi), Kolo dirka z napravo
+  kot hostom in 2 igralcema na Supabase (štetje 2/10 · 📺, trak brez TV-ja, osvežitev TV-ja, rezultati), v bazi naprava
+  XP 0 in brez play_log/game_scores; telefon 375×812 brez drsenja. Advisors: brez novih opozoril (nov INFO unused_index
+  `profiles_devices`). Testi `tests/gost.js` (10).

@@ -72,6 +72,13 @@ export class LocalBackend {
 
   async init() {
     if (this.opt.userId) { this.userId = this.opt.userId; return this.userId; }
+    if (this.opt.device) {
+      // naprava (TV): vsak zavihek svoja identiteta (preživi osvežitev), brez zakupa glavnega profila
+      let d = S.load('deviceUser', null, 'session');
+      if (!d) { d = 'tv-' + uuid(); S.save('deviceUser', d, 'session'); }
+      this.userId = d;
+      return d;
+    }
     let id = S.load('sessionUser', null, 'session');
     if (!id) {
       const main = S.load('mainUser', null) || uuid();
@@ -94,8 +101,42 @@ export class LocalBackend {
 
   /** Ali je ta zavihek gost (ne glavni profil brskalnika)? */
   get isGuest() {
-    return !this.opt.userId && this.userId !== S.load('mainUser', null);
+    return !this.opt.userId && !this.opt.device && this.userId !== S.load('mainUser', null);
   }
+
+  /* ------------------------- gost in naprava (prompt 104) ------------------------- */
+
+  /** Ustvari (ali vrne) samodejni profil z vzdevkom <predpona>-1234, ki ustreza omejitvam (2–16, enoličen). */
+  _autoProfile({ prefix, avatar, kind }) {
+    const all = this._profiles();
+    const cur = all[this.userId];
+    if (cur) return withDefaults(cur);
+    const taken = new Set(Object.values(all).map(p => String(p.nickname).toLowerCase()));
+    const rnd = () => prefix + '-' + String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+    let nick = kind === 'naprava' ? rnd() : prefix;   // naprava vedno TV-1234 (kot device_profile), gost najprej »Gost«
+    for (let i = 0; i < 200 && taken.has(nick.toLowerCase()); i++) nick = rnd();
+    const p = { id: this.userId, nickname: nick, avatar, kind, xp: 0, created_at: now(), updated_at: now() };
+    all[this.userId] = p;
+    S.save('db:profiles', all);
+    return withDefaults(p);
+  }
+
+  /** Profil naprave (TV): kind 'naprava', brez XP, kovancev, lestvic (kot private.device_profile). */
+  async ensureDevice() {
+    const cur = this._profiles()[this.userId];
+    if (cur && cur.kind !== 'naprava') throw codedError('profile_exists', 'Ta seja že ima profil igralca.');
+    return this._autoProfile({ prefix: 'TV', avatar: { emoji: '📺', color: '#4de1ff' }, kind: 'naprava' });
+  }
+
+  /** Profil gosta (samo v ločenem imenskem prostoru shrambe gosta, mg:gost:). */
+  async ensureGuest() {
+    return this._autoProfile({ prefix: 'Gost', avatar: { emoji: '👤', color: '#9aa4b2' }, kind: 'igralec' });
+  }
+
+  /** Ali je profil (privzeto moj) naprava? */
+  _isDevice(id = this.userId) { return this._profiles()[id]?.kind === 'naprava'; }
+
+  _noDevice() { if (this._isDevice()) throw codedError('device_forbidden', 'Naprava (TV) nima XP, kovancev, nalog in lestvic.'); }
 
   dispose() {
     this._timers.forEach(clearInterval);
@@ -131,7 +172,7 @@ export class LocalBackend {
   }
 
   async topXp(limit = 10) {
-    return Object.values(this._profiles()).map(withDefaults).sort((a, b) => b.xp - a.xp).slice(0, limit);
+    return Object.values(this._profiles()).filter(p => p.kind !== 'naprava').map(withDefaults).sort((a, b) => b.xp - a.xp).slice(0, limit);
   }
 
   /* --------------------------------- XP ---------------------------------- */
@@ -140,6 +181,7 @@ export class LocalBackend {
     const all = this._profiles();
     const p = all[this.userId];
     if (!p) return { xp: 0, granted: 0 };
+    this._noDevice();
     const day = dailySeed();
     const log = S.load('db:xplog', {});
     const mine = log[this.userId]?.day === day ? log[this.userId] : { day, used: 0 };
@@ -181,7 +223,7 @@ export class LocalBackend {
   _grant(amount, reason, ref = null, perCall = Infinity) {
     const all = this._profiles();
     const p = all[this.userId];
-    if (!p) return 0;
+    if (!p || p.kind === 'naprava') return 0;   // naprava nima kovancev (kot private.grant_coins)
     const g = isCapped(reason) ? grantableCoins(amount, this._earnedToday(), perCall) : Math.max(0, Math.floor(amount || 0));
     if (g > 0) {
       this._log(g, reason, ref);
@@ -193,6 +235,7 @@ export class LocalBackend {
 
   async awardCoins(amount, reason = '', ref = null) {
     if (!(await this.getProfile())) throw codedError('no_profile');
+    this._noDevice();
     const granted = this._grant(amount, 'bonus:' + String(reason || '').slice(0, 30), ref, COINS.PER_CALL);
     return { coins: (await this.getProfile()).coins, granted };
   }
@@ -201,6 +244,7 @@ export class LocalBackend {
     const all = this._profiles();
     const p = all[this.userId];
     if (!p) throw codedError('no_profile', 'Najprej izberi vzdevek.');
+    this._noDevice();   // naprava: nič v play_log (kot report_game)
     if (!/^[a-z0-9-]{1,32}$/.test(game || '')) throw codedError('invalid');
     const d = dailySeed();
     // dnevnik iger (letni povzetek) — vedno, tudi ko je dnevna meja kovancev dosežena (kot public.play_log)
@@ -333,6 +377,7 @@ export class LocalBackend {
 
   async saveQuestProgress({ period, quest_id, progress, data = {} }) {
     if (!PERIOD_RE.test(period) || !QUEST_ID_RE.test(quest_id)) throw codedError('invalid');
+    this._noDevice();
     let out = 0;
     S.update('db:quests', all => {
       const mine = all[this.userId] || {};
@@ -350,6 +395,7 @@ export class LocalBackend {
 
   async claimQuest(period, questId) {
     if (!(await this.getProfile())) throw codedError('no_profile');
+    this._noDevice();
     if (!PERIOD_RE.test(period || '') || !QUEST_ID_RE.test(questId || '')) throw codedError('invalid');
     const slot = questId.split('.')[0];
     const d = dailySeed();
@@ -397,6 +443,7 @@ export class LocalBackend {
    */
   async claimAdvent(day, { today = dailySeed() } = {}) {
     if (!(await this.getProfile())) throw codedError('no_profile');
+    this._noDevice();
     if (!Number.isInteger(day) || day < 1 || day > ADVENT_DAYS) throw codedError('invalid', 'Neveljavno okence.');
     if (!validDate(today) || adventDay(today) !== day) throw codedError('not_today', 'To okence danes ni odprto.');
     const year = +today.slice(0, 4);
@@ -446,15 +493,16 @@ export class LocalBackend {
   /* ------------------------------ lestvice ------------------------------- */
 
   async submitScore({ game, score, seed = null, meta = {} }) {
+    this._noDevice();   // kot RLS game_scores_insert
     const row = { id: uuid(), game, user_id: this.userId, score: Math.round(score), seed, meta, created_at: now() };
     S.update('db:scores', rows => { rows.push(row); return rows.slice(-5000); }, []);
     return row;
   }
 
   async getLeaderboard({ game, seed = null, since = null, limit = 10, asc = false }) {
-    const rows = S.load('db:scores', []).filter(r => r.game === game);
-    const best = bestPerUser(rows, { seed, since, asc, limit });
     const all = this._profiles();
+    const rows = S.load('db:scores', []).filter(r => r.game === game && all[r.user_id]?.kind !== 'naprava');
+    const best = bestPerUser(rows, { seed, since, asc, limit });
     return best.map(r => ({
       user_id: r.user_id, score: r.score, created_at: r.created_at,
       nickname: all[r.user_id]?.nickname || '???', avatar: all[r.user_id]?.avatar || { emoji: '❔', color: '#888' },
@@ -465,7 +513,7 @@ export class LocalBackend {
   async getTopScores({ game, seed = null, limit = 10, asc = false, userId = null }) {
     const all = this._profiles();
     return S.load('db:scores', [])
-      .filter(r => r.game === game && (seed == null || r.seed === seed) && (userId == null || r.user_id === userId))
+      .filter(r => r.game === game && (seed == null || r.seed === seed) && (userId == null || r.user_id === userId) && all[r.user_id]?.kind !== 'naprava')
       .sort((a, b) => (asc ? a.score - b.score : b.score - a.score) || (a.created_at < b.created_at ? -1 : 1))
       .slice(0, Math.max(1, Math.min(limit, 100)))
       .map(r => ({
@@ -484,6 +532,7 @@ export class LocalBackend {
   /* ------------------------------ dosežki -------------------------------- */
 
   async unlock({ game, key, title = null, icon = null }) {
+    this._noDevice();   // kot RLS achievements_insert
     const list = S.load('db:ach', []);
     if (list.some(a => a.user_id === this.userId && a.game === game && a.key === key)) return false;
     list.push({ user_id: this.userId, game, key, title, icon, unlocked_at: now() });
@@ -742,7 +791,8 @@ export class LocalBackend {
     const players = this._players(code);
     if (players.some(p => p.user_id === this.userId)) return r;
     if (r.status !== 'lobby') throw codedError('room_started', 'Igra v tej sobi se je že začela.');
-    if (players.length >= r.max_players) throw codedError('room_full', 'Soba je polna.');
+    // naprave (TV) niso sedež: ne štejejo v max_players (kot private.join_room)
+    if (!this._isDevice() && players.filter(p => !this._isDevice(p.user_id)).length >= r.max_players) throw codedError('room_full', 'Soba je polna.');
     players.push({ user_id: this.userId, joined_at: now() });
     this._savePlayers(code, players);
     r.updated_at = now();
