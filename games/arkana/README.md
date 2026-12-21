@@ -7,6 +7,54 @@ odpiranja, redkosti in različice s CSS holo, album, prah, začetni paket, decki
 Del 4 (prompt 75): dvoboj online in paketni turnir. Del 5 (prompt 76): menjava med igralci in tržnica. Del 6 (prompt 77):
 2 proti 2, uganka dneva, 2. komplet »Mrak nad Barjem« in kozmetika.
 
+<!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
+## Zemljevid modulov
+
+Ustvarjeno iz komentarjev na vrhu modulov (35 modulov, 10141 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+(`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs arkana`.
+
+| Modul | Vrstic | Vloga | Glavni izvozi |
+|---|---|---|---|
+| `bot/bot.js` | 271 | Arkana — bot. Vidi le viewFor (ne goljufa z nasprotnikovo roko ali deckom). Ocena stanja + iskanje 1–2 dejanj naprej po legalActions. Vajenec: … | `LEVELS`, `PERSONAS`, `evaluate`, `botConfig`, `chooseAction` |
+| `campaign/data.js` | 425 | kampanja »Dežela arkan«: pokrajine, vozlišča, nasprotniki, decki, dialogi, pravila pokrajin. | `EXTRA`, `RESTRICT`, `PERSONA_ICON`, `REGIONS`, `NODES`, `MERCHANT_PRICE` … (+4) |
+| `campaign/logic.js` | 194 | logika kampanje (čiste funkcije, brez DOM; testi v tests/arkana-kampanja.js). | `STAR`, `REPLAY_PER_DAY`, `REPLAY_GAP_SEC`, `popcount`, `deckOf`, `duelRules` … (+20) |
+| `cards/index.js` | 15 | Arkana — register vseh kart (po id). | `SETS`, `ALL_CARDS`, `CARD` |
+| `cards/kampanja.js` | 48 | ekskluzivne karte kampanje (set »kampanja«, 8 kart). | `KAMPANJA` |
+| `cards/packs.js` | 205 | paketki, različice, prah, iskre (en vir resnice za klienta in strežnik). | `RARITIES`, `FINISHES`, `FINISH_NAME`, `ECONOMY`, `DUST`, `PACKS` … (+16) |
+| `cards/set1.js` | 222 | 1. komplet »Zora arkan« (90 kart: 54 bitij, 20 urokov, 16 zank) Karte so podatki (ne koda). | `SET1` |
+| `cards/set2.js` | 204 | 2. komplet »Mrak nad Barjem« (80 kart: 46 bitij, 20 urokov, 14 zank) Novi rodovi in mehaniki: Mrčes, Coprnica, Rastje · Zveza (condition.zveza) · … | `SET2` |
+| `cloud.js` | 113 | napredek online (shared/progress.js → hub.writeSave, tabela game_saves) Sloti: decki arkana:decks:<uid> (shranjeni decki iz peskovnika, do 20) … | `MAX_DECKS`, `keys`, `checkDeck`, `checkDecks`, `mergeDecks`, `STAT_KEYS` … (+6) |
+| `collection.js` | 62 | stanje zbirke na klientu (samo prikaz; vse vrednosti hrani strežnik, supabase/games/arkana.sql). | `col`, `applyState`, `parseColl`, `loadCollection`, `owned`, `progress` … (+5) |
+| `decks/presets.js` | 97 | Arkana — prednastavljeni decki (30 kart): 6 iz kompleta Zora arkan (en za vsak element, tudi začetni decki) in 2, ki mešata oba kompleta (set: … | `PRESETS`, `STARTER_PRESETS`, `presetById` |
+| `engine/describe.js` | 231 | Arkana — besedilo karte iz učinkov (en vir resnice: JSON). | `KW`, `MECH`, `mechOf`, `TERMS`, `plural`, `effectText` … (+3) |
+| `engine/game.js` | 1134 | motor pravil (čist JS, brez DOM-a, determinističen iz semena) createGame({ seed, players: [{ deck, name }], rules }) → stanje legalActions(state, … | `DEFAULT_RULES`, `TEAMS_2V2`, `RULES_2V2`, `defOf`, `teamOf`, `wonBy` … (+16) |
+| `engine/hidden.js` | 226 | skrita informacija za dvoboj brez strežnika, ki bi delil karte (commit-reveal) 1. Vsak igralec i izbere zasebno seme seed_i in naključni prispevek … | `sha256hex`, `randomHex`, `canonDeck`, `commitOf`, `rcOf`, `sharedOf` … (+10) |
+| `engine/rng.js` | 26 | Arkana — PRNG s stanjem v objektu (stanje dvoboja je navaden JSON, zato je dvoboj ponovljiv iz semena). | `rngFrom`, `rnd`, `rint`, `shuffle` |
+| `engine/vocab.js` | 181 | Arkana — besednjak učinkov kart (gradniki JSON jezika) in validator. | `TYPES`, `SPELL_SUB`, `RARITIES`, `ELEMENTS`, `RODS`, `KEYWORDS` … (+17) |
+| `game.js` | 751 | ovojnica igre: meni, trening, decki, statistika, pravila, rezultati. | `duelLogText` |
+| `market/logic.js` | 210 | menjava in tržnica: konfiguracija (en vir za klienta in strežnik) in čista logika (prompt 76). | `MARKET`, `MSG_KEYS`, `priceBounds`, `feeOf`, `netOf`, `tradable` … (+11) |
+| `online/duel-client.js` | 400 | dvoboj 1v1 in 2v2 prek stanja sobe (room.setState z expectedVersion), brez DOM-a. | `isoWeek`, `LEAVE_MS`, `GRACE_MS`, `newMatch`, `newGame`, `teamIn` … (+4) |
+| `puzzle/logic.js` | 215 | uganka dneva: zapis, stanje, reševalec, izbor po dnevu, napredek (čiste funkcije, brez DOM). | `FILLER`, `DAY0`, `ARCHIVE_DAYS`, `dayNo`, `addDays`, `puzzleFor` … (+16) |
+| `puzzle/puzzles.js` | 64 | Ustvarjeno: node tools/arkana-puzzles.mjs — ne urejaj ročno (zapis opisuje puzzle/logic.js). | `PUZZLES` |
+| `sealed/logic.js` | 202 | paketni turnir (sealed): bazen, Osnova, pravila decka, samodejni deck za bote, pari turnirja. | `OSNOVA`, `IS_OSNOVA`, `SEALED`, `SEALED_RULES`, `SOLO_BOTS`, `poolFromSeeds` … (+15) |
+| `sound.js` | 87 | Zvok Arkane: Kenney (CC0, sounds/ + ponovna raba iz kazina in motorista) + sinteza WebAudio (rezerva brez datotek). | `play`, `isMuted`, `setMuted`, `unlock` |
+| `ui/album.js` | 170 | album: vse karte kompleta po številki (001/090) + razdelek »Kampanja« (K1/7, nagrade šefov), manjkajoče kot temne silhuete z imenom, napredek po … | `albumScreen` |
+| `ui/board.js` | 1021 | zaslon dvoboja (polje, roka, pregled karte, tarče, odzivi, animacije) new DuelView(root, opts) → .start() opts: { seed, players: [{ deck, name, … | `canMulligan`, `DuelView`, `LEVELS`, `tributeSets`, `elIcon`, `textOf` … (+1) |
+| `ui/campaign.js` | 389 | kampanja »Dežela arkan«: ilustriran zemljevid (SVG), uvod nasprotnika z dialogom, izbira decka, skrinje, trgovec, prikaz nagrad. | `camp`, `normProgress`, `applyCamp`, `loadCampaign`, `PERSONA`, `LEVEL_NAME` … (+12) |
+| `ui/card.js` | 178 | Arkana — izris karte (okvir v HTML/CSS, ilustracija iz SVG sprite-a; če ima karta sliko v art/img/index.js, je slika čez SVG — ob napaki nalaganja … | `ELEMENT_ICON`, `elIcon`, `levelHTML`, `artImgHTML`, `ensureSprite`, `fitCard` … (+7) |
+| `ui/deckbuilder.js` | 227 | urejanje decka: peskovnik (vse karte) ali »moj deck« iz zbirke (owned: karta → število izvodov) openDeckbuilder(root, { deck, onSave(deck), … | `deckWarnings`, `maxCopies`, `ownWarnings`, `openDeckbuilder` |
+| `ui/market.js` | 572 | tržnica in menjava (prompt 76): zavihki Tržnica · Moji oglasi · Menjava · Pošta · Zgodovina. | `mk`, `ts`, `mkErr`, `loadMarket`, `loadTrade`, `unreadCount` … (+3) |
+| `ui/online.js` | 622 | dvoboj s prijatelji (soba 1v1 ali 2v2 — manjkajoče igralce zamenjajo boti): lobby, izbira in zaklep decka, DuelClient ↔ DuelView, časovnik, emote, … | `EMOTES`, `MODE_NAME`, `store`, `weekSeed`, `errMsg`, `initOnline` … (+8) |
+| `ui/packs.js` | 327 | paketki: trgovina (iskre, varovalka, verjetnosti), obred odpiranja, povzetek. | `bestOf`, `packHTML`, `walletHTML`, `pityText`, `oddsModal`, `shopScreen` … (+3) |
+| `ui/puzzle.js` | 196 | uganka dneva (zaslon): ena pripravljena poteza na dan, »zmagaj to potezo«. Prvi poskus šteje (rešeno/ne, čas → lestvica s semenom uganka:<dan>), … | `initPuzzle`, `puzzleSeed`, `puzzleBadge`, `puzzleHome` |
+| `ui/sealed.js` | 703 | paketni turnir (sealed): solo (3 boti, vedno močnejši; konec ob 2 porazih) in turnir v sobi (2–8 igralcev, boti zapolnijo mesta, 10 min za … | `initSealed`, `sealedSolo`, `builder`, `leaveSealedRoom`, `sealedRoom`, `tableHTML` … (+1) |
+| `ui/tilt.js` | 62 | Arkana — nagib karte (holo): miška, žiroskop (deviceorientation, z gladenjem) ali počasno samodejno nihanje. | `attachTilt`, `tiltHTML`, `tiltAll` |
+| `ui/tutorial.js` | 91 | interaktivni vodič (5 korakov na pripravljenem stanju, 3. poteza) Koraki: priklic · nastavitev zanke · napad · odziv z zanko · daritev za raven 7. … | `tutorialState`, `tutorialSteps`, `tutorialBot` |
+
+**Testi:** `tests/arkana-2v2.js`, `tests/arkana-art.js`, `tests/arkana-dvoboj.js`, `tests/arkana-econ-sim.js`, `tests/arkana-kampanja.js`, `tests/arkana-kozmetika.js`, `tests/arkana-set2.js`, `tests/arkana-sim.js`, `tests/arkana-trznica.js`, `tests/arkana-uganka.js`, `tests/arkana-zbirka.js`, `tests/arkana.js` (`node tests/run-node.mjs arkana`).
+**Orodja:** `tools/arkana-art.mjs`, `tools/arkana-golden.mjs`, `tools/arkana-market-check.sql`, `tools/arkana-puzzles.mjs`, `tools/arkana-sql.mjs`.
+<!-- ZEMLJEVID-MODULOV:END -->
+
 ## Pregled načinov
 
 | Način | Igralci | Offline | Nagrada v iskrah |

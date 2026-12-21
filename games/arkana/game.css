@@ -106,13 +106,13 @@
 .ak-sl--ekipa .ak-card { outline-style: double; outline-width: 4px; }
 @media (prefers-reduced-motion: reduce) { .ak-bk-glow, .ak-mat--zvezde::before, .ak-sl--mavrica { animation: none; } }
 /* stanje na polju */
-.ak-card.is-def { transform: rotate(90deg) scale(.86); }
+.ak-card.is-def { transform: rotate(90deg) scale(.72); }
 .ak-card.is-down .ak-frame { filter: brightness(.95); }
 .ak-card.is-target { filter: drop-shadow(0 0 .5em #ff4fd8) drop-shadow(0 0 .2em #fff); cursor: pointer; }
 .ak-card.is-target::after, .ak-slot.is-target::after { content: ''; position: absolute; inset: -.25em; border: .18em solid #ff4fd8; border-radius: .9em; animation: ak-pulse 1s infinite; pointer-events: none; }
 .ak-card.is-ready { filter: drop-shadow(0 0 .35em #39ff88); }
 .ak-card.is-sel { transform: translateY(-.8em) scale(1.04); filter: drop-shadow(0 0 .5em var(--mg-yellow)); }
-.ak-card.is-def.is-sel { transform: rotate(90deg) scale(.9); }
+.ak-card.is-def.is-sel { transform: rotate(90deg) scale(.76); }
 .ak-card.is-used { filter: saturate(.55) brightness(.8); }
 @keyframes ak-pulse { 50% { opacity: .35; } }
 
@@ -683,4 +683,104 @@ body:not(.ak-svgart) .ak-intro__top.has-bg .ak-intro__who { text-shadow: 0 1px 3
   .ak-quad .ak-row--sp .ak-slot { max-width: min(54px, 6vh); }
   .ak-quad .ak-row .ak-slot > .ak-card { font-size: min(6.2px, .68vh); }
   .ak-quad .ak-row--sp .ak-slot > .ak-card { font-size: min(3.9px, .42vh); }
+}
+
+/* ================================================================ preglednost dvoboja (prompt: pripombe igralca)
+   Miza brez drsenja: .ak-duel--fit zavzame višino okna, --slot (širina mesta za bitje) nastavi DuelView.fit().
+   Na širokem zaslonu stranski stolpec s pregledom karte (prehod z miško) in dnevnikom. */
+.ak-name--2 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.02; }
+.ak-text--noflav .ak-flavor { display: none; }
+body.ak-induel { padding-bottom: 0; }
+.ak-duel--fit { --slot: 90px; max-width: 1500px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 12px; padding: 4px 6px 0; overflow: hidden; }
+.ak-board { display: flex; flex-direction: column; gap: 5px; min-height: 0; height: 100%; overflow: hidden; }
+.ak-board > * { flex: none; }
+.ak-board { justify-content: safe center; }
+.ak-duel--fit .ak-hand--opp { min-height: calc(var(--slot) * .45); align-items: center; }
+.ak-duel--fit .ak-row { grid-template-columns: repeat(5, var(--slot)); justify-content: center; gap: 8px; }
+.ak-duel--fit .ak-row--sp { grid-template-columns: repeat(4, calc(var(--slot) * .62)); padding: 0; gap: 8px; }
+.ak-duel--fit .ak-row .ak-slot { width: var(--slot); max-width: none; }
+.ak-duel--fit .ak-row--sp .ak-slot { width: calc(var(--slot) * .62); max-width: none; }
+.ak-duel--fit .ak-row .ak-slot > .ak-card { font-size: calc(var(--slot) / 12.5); }
+.ak-duel--fit .ak-row--sp .ak-slot > .ak-card { font-size: calc(var(--slot) * .62 / 12.5); }
+.ak-duel--fit .ak-hand[data-hand="0"] { flex: none; min-height: 0; padding: calc(var(--slot) * .12) 4px 2px; overflow-x: auto; overflow-y: hidden; justify-content: safe center; }
+.ak-duel--fit .ak-hand[data-hand="0"] .ak-card { --w: clamp(58px, calc(var(--slot) * 1.02), 150px); margin: 0 calc(var(--slot) * -.08); }
+.ak-duel--fit .ak-hand[data-hand="0"] .ak-card.is-ready { filter: drop-shadow(0 0 .35em #39ff88) drop-shadow(0 .2em .3em rgba(0, 0, 0, .5)); }
+.ak-duel--fit .ak-hand--opp .ak-card { --w: clamp(20px, calc(var(--slot) * .32), 44px); margin: 0 -4px; }
+.ak-duel--fit .ak-side { flex: none; padding: 4px; gap: 6px; }
+.ak-duel--fit .ak-prompt { flex: none; min-height: 44px; padding: 5px 10px; }
+.ak-duel--fit .ak-prompt.mg-hidden { display: flex; }
+.ak-prompt.is-hint { background: rgba(42, 31, 74, .55); border-color: rgba(123, 79, 214, .5); font-size: 14px; color: var(--mg-dim); }
+.ak-prompt.is-hint b { color: var(--mg-text); }
+.ak-g { color: #39ff88 !important; }
+.ak-duel--fit .ak-controls { flex: none; }
+.ak-duel--fit .ak-bar { flex: none; }
+.ak-duel--fit .ak-center { flex: none; }
+.ak-sidepanel { display: none; }
+@media (min-width: 1100px) {
+  .ak-duel--fit { grid-template-columns: minmax(0, 1fr) 300px; }
+  .ak-sidepanel { display: flex; flex-direction: column; gap: 10px; min-height: 0; height: 100%; overflow: hidden; }
+  .ak-duel--fit .ak-logbtn { display: none; }
+}
+@media (min-width: 1400px) { .ak-duel--fit { grid-template-columns: minmax(0, 1fr) 340px; } }
+.ak-peek { flex: none; background: var(--mg-panel); border: 1px solid var(--mg-line); border-radius: var(--mg-r2); padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; max-height: 72%; overflow: auto; }
+.ak-peek .ak-card--l { --w: 250px; }
+.ak-peek__info { width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.ak-peek__text { font-size: 13.5px; line-height: 1.3; }
+.ak-peek__text p { margin: 0 0 3px; }
+.ak-peek__empty { margin: 30px 0; text-align: center; }
+.ak-sidelog { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--mg-panel); border: 1px solid var(--mg-line); border-radius: var(--mg-r2); padding: 8px 10px; }
+.ak-sidelog h4 { margin: 0 0 4px; font: 700 12px var(--mg-font); letter-spacing: .06em; text-transform: uppercase; color: var(--mg-dim); }
+.ak-sidelog .ak-log { max-height: none; flex: 1; }
+.ak-log--modal { max-height: 60vh; }
+/* plavajoči pregled (ožje namizno okno) */
+.ak-peekfloat { position: fixed; z-index: 70; width: 250px; pointer-events: none; background: rgba(20, 12, 40, .96); border: 1px solid #7b4fd6; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); opacity: 0; transition: opacity .12s; }
+.ak-peekfloat.is-on { opacity: 1; }
+.ak-peekfloat .ak-card--l { --w: 234px; }
+.ak-peekfloat .ak-peek__info { font-size: 12.5px; }
+/* trak vitalnosti */
+.ak-bar { position: relative; overflow: visible; }
+.ak-hp { position: absolute; left: 8px; right: 8px; bottom: 2px; height: 4px; border-radius: 3px; background: rgba(0, 0, 0, .45); overflow: hidden; pointer-events: none; }
+.ak-hp i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.ak-hp__fill { background: linear-gradient(90deg, #39d97a, #8dff9a); transition: width .45s ease-out; }
+.ak-hp__fill.low { background: linear-gradient(90deg, #ff3b4a, #ff8a6a); }
+.ak-hp__lag { background: #ffdf6b; transition: width .7s ease-in .55s; }
+.ak-anim-hit { animation: ak-hit .9s ease-out; }
+@keyframes ak-hit { 0% { box-shadow: 0 0 0 2px #ff3b4a, 0 0 24px rgba(255, 59, 74, .8); background-color: #4a1420; } 100% { box-shadow: none; } }
+.ak-anim-hit .ak-vit { animation: ak-vitpop .5s ease-out; }
+@keyframes ak-vitpop { 30% { transform: scale(1.3); color: #ff5a5a; } }
+.ak-float.big { font-size: 40px; }
+.ak-float.kill { color: #fff; font-size: 17px; background: rgba(160, 20, 40, .9); padding: 2px 8px; border-radius: 8px; text-shadow: none; }
+/* napad: puščica in izbira tarče */
+.ak-arrow { position: fixed; inset: 0; z-index: 58; pointer-events: none; }
+.ak-arrow line { animation: ak-arrowout .9s ease-in forwards; filter: drop-shadow(0 0 6px rgba(0, 0, 0, .7)); }
+@keyframes ak-arrow { to { stroke-dashoffset: 0; } }
+@keyframes ak-arrowout { 0% { opacity: 0; } 12%, 70% { opacity: .95; } 100% { opacity: 0; } }
+.ak-card.is-attacker { filter: drop-shadow(0 0 .6em #39ff88) drop-shadow(0 0 .2em #fff); }
+.ak-duel.is-targeting [data-side="0"] .ak-card:not(.is-attacker), .ak-duel.is-targeting [data-hand="0"] { opacity: .55; }
+.ak-tbadge { position: absolute; left: 50%; bottom: -4px; transform: translate(-50%, 50%); z-index: 6; pointer-events: none; white-space: nowrap; font: 800 11px/1.2 var(--mg-font); padding: 2px 6px; border-radius: 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
+.ak-bar .ak-tbadge { bottom: auto; top: 50%; left: auto; right: 90px; transform: translateY(-50%); font-size: 13px; }
+.ak-tbadge--good { background: #39d97a; color: #04210f; }
+.ak-tbadge--bad { background: #ff4f6a; color: #fff; }
+.ak-tbadge--mid { background: #ffd36b; color: #2a1a00; }
+.ak-bar.is-target { cursor: pointer; outline: 2px solid #ff4fd8; animation: ak-pulse 1s infinite; }
+/* razkritje: obrat karte */
+.ak-anim-flip { animation: ak-flip .5s ease-out; }
+@keyframes ak-flip { 0% { rotate: y 90deg; filter: brightness(1.8); } 60% { filter: brightness(1.3); } 100% { rotate: y 0deg; } }
+.ak-anim-bounce { animation: ak-bounce .5s ease-in forwards; }
+@keyframes ak-bounce { to { transform: translateY(80px) scale(.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ak-anim-hit, .ak-anim-flip, .ak-anim-bounce, .ak-arrow line, .ak-hp i { animation-duration: .01s !important; transition: none !important; }
+}
+@media (max-width: 520px) {
+  .ak-duel--fit { padding: 2px 2px 0; gap: 0; }
+  .ak-duel--fit .ak-row, .ak-duel--fit .ak-row--sp { gap: 4px; }
+  .ak-prompt.is-hint { font-size: 12.5px; }
+  .ak-duel--fit .ak-prompt { min-height: 40px; padding: 4px 8px; }
+  .ak-duel--fit .ak-bar { padding: 4px 8px 7px; }
+  .ak-tbadge { font-size: 9.5px; padding: 1px 4px; }
+}
+.ak-duel--fit .ak-controls { flex-wrap: nowrap; }
+@media (max-width: 520px) {
+  .ak-hint2 { display: none; }
+  .ak-duel--fit .ak-controls .mg-btn { padding-inline: 8px; }
 }

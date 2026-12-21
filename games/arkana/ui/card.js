@@ -53,6 +53,46 @@ export function ensureSprite(doc = document) {
   div.innerHTML = `<svg id="ak-sprite" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">${ALL_CARDS.map(artSymbol).join('')}</svg>`;
   doc.body.prepend(div.firstChild);
   spriteReady = true;
+  autoFit(doc);
+}
+
+/** Prilagodi naslov in besedilo karte, da nič ni odrezano (pomanjša pisavo; dolgo ime v dve vrstici, nato skrije
+ *  pripoved). Vrne false, če karta še ni izrisana (skrita) — poskusi znova ob naslednji spremembi. */
+export function fitCard(card) {
+  const name = card.querySelector('.ak-name');
+  if (!name || !name.clientWidth) return false;
+  name.style.fontSize = '';
+  name.classList.remove('ak-name--2');
+  let f = 1.05;
+  while (name.scrollWidth > name.clientWidth + 1 && f > 0.78) { f -= 0.05; name.style.fontSize = f.toFixed(2) + 'em'; }
+  if (name.scrollWidth > name.clientWidth + 1) { name.classList.add('ak-name--2'); name.style.fontSize = '.86em'; }
+  const t = card.querySelector('.ak-text');
+  if (t && t.clientHeight) {
+    t.style.fontSize = '';
+    t.classList.remove('ak-text--noflav');
+    const over = () => t.scrollHeight > t.clientHeight + 1;
+    let g = 0.82;
+    while (over() && g > 0.66) { g -= 0.03; t.style.fontSize = g.toFixed(2) + 'em'; }
+    if (over() && t.querySelector('.ak-flavor')) t.classList.add('ak-text--noflav');
+    while (over() && g > 0.52) { g -= 0.03; t.style.fontSize = g.toFixed(2) + 'em'; }
+  }
+  return true;
+}
+
+let fitObs = null;
+/** Samodejno prilagajanje vseh velikih in srednjih kart, ki se pojavijo v dokumentu. */
+export function autoFit(doc = document) {
+  if (fitObs || typeof MutationObserver !== 'function') return;
+  let queued = false;
+  const run = () => {
+    queued = false;
+    doc.querySelectorAll('.ak-card--l:not([data-fit]), .ak-card--m:not([data-fit])').forEach(c => { if (fitCard(c)) c.dataset.fit = '1'; });
+  };
+  fitObs = new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(run); } });
+  fitObs.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'open', 'hidden'] });
+  // pisava iz Google Fonts lahko pride kasneje in spremeni širino
+  doc.fonts?.ready?.then(() => { doc.querySelectorAll('.ak-card[data-fit]').forEach(c => delete c.dataset.fit); run(); });
+  run();
 }
 
 const descCache = new Map();

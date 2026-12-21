@@ -3852,3 +3852,12 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - **Supabase z več napravami** (pravi zamik, izguba paketov, prenos hosta prek omrežja); offline vse teče v enem brskalniku.
 - Človeško igranje versusa in co-opa (ravnovesje za ljudi, ne za bote), 4 ljudje v co-opu hkrati, pravi telefoni in TV.
 - Dolgo skrit zavihek hosta (brskalnik po nekaj minutah časovnike duši na 1/min).
+
+# Arkana — preglednost dvoboja (pripombe igralca, 21. 12. 2026)
+- Karte: naslov in besedilo se prilagodita (`fitCard`/`autoFit` v `ui/card.js`: manjša pisava, dolgo ime v dve vrstici, nato skrita pripoved).
+- Miza brez drsenja (`.ak-duel--fit`, `DuelView.fit()` poišče največji `--slot`): na PC-ju večje karte in polje, od 1100 px
+  stranski stolpec s pregledom karte ob prehodu z miško in dnevnikom; ožje okno: plavajoči pregled; telefon: dnevnik v oknu.
+- Napad: tarčo izbereš vedno (tudi edino), z napovedjo izida na tarči in razlago Straže; gumb za neposreden napad.
+- Animacije: trak vitalnosti z zakasnjeno sledjo, rdeč blisk, večja števila škode, puščica napada, napisi (Uničeno, V roko,
+  +NAP), obrat karte ob razkritju. Namig »kaj lahko narediš« v vrstici pod fazo; razlage izrazov (Ob priklicu, Ob razkritju …).
+- 2v2 ostane na stari postavitvi (brez prilagajanja višini). Preverjeno: namizje 1440×860, telefon 375×812, vodič; testi arkana 100/100.

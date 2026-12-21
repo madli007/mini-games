@@ -23,6 +23,21 @@ import { gameItemOf } from '../../../shared/cosmetics.js';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const nameOf = (s, uid) => { const d = defOf(s, uid); return d.unknown ? 'obrnjena karta' : d.name; };
+/** Razlage izrazov iz besedila karte (prikažejo se ob karti). */
+const TERM_HELP = [
+  [/ob priklicu/i, 'Ob priklicu', 'Sproži se, ko bitje prikličeš: položiš ga iz roke na polje odkrito. Če ga položiš obrnjeno v obrambo, se ne sproži.'],
+  [/ob razkritju/i, 'Ob razkritju', 'Sproži se, ko se obrnjeno bitje razkrije: ko ga obrneš sam (»Obrni«) ali ko ga nasprotnik napade.'],
+  [/ob uničenju/i, 'Ob uničenju', 'Sproži se, ko je bitje uničeno in gre v Pozabo.'],
+  [/ko napade/i, 'Ko napade', 'Sproži se vsakič, ko to bitje napove napad (pred bojem).'],
+  [/v roko/i, 'Vrne v roko', 'Karta zapusti polje in gre nazaj v roko lastnika; lahko jo odigra znova.'],
+  [/pozab/i, 'Pozaba', 'Javen kup uničenih, darovanih in odvrženih kart.'],
+  [/izgn/i, 'Izgnanstvo', 'Karte, odstranjene iz igre (ne vrnejo se).'],
+  [/darova|daritev/i, 'Daritev', 'Svoja bitja s polja pošlješ v Pozabo kot ceno za priklic močnejšega bitja.'],
+];
+function termHelp(card) {
+  const txt = textOf(card).lines.join(' ');
+  return TERM_HELP.filter(([re]) => re.test(txt)).map(([, name, help]) => ({ name, help }));
+}
 const PHASE = { mulligan: 'Začetna roka', zora: 'Zora', glavna: 'Glavna faza', boj: 'Boj', mrak: 'Mrak', konec: 'Konec' };
 
 /** Ali izbira začetne roke še velja: faza teče, igralec še ni potrdil in roka je ista kot ob odprtju okna. */
@@ -77,7 +92,13 @@ export class DuelView {
     return this;
   }
 
-  destroy() { this.closed = true; clearTimeout(this.timer); clearInterval(this.clock); this.mullClose?.(null); this.root.innerHTML = ''; }
+  destroy() {
+    this.closed = true; clearTimeout(this.timer); clearInterval(this.clock); this.mullClose?.(null); this.root.innerHTML = '';
+    if (this.onResize) window.removeEventListener('resize', this.onResize);
+    document.body.classList.remove('ak-induel');
+    document.querySelector('.ak-peekfloat')?.remove();
+    document.querySelectorAll('.ak-arrow').forEach(x => x.remove());
+  }
 
   get view() { return viewFor(this.state, this.me); }
   /** Prikaz (0 = spodaj, jaz; 1 = zgoraj) ↔ sedež v motorju. */
@@ -105,11 +126,14 @@ export class DuelView {
   build() {
     const o = this.o;
     const opp = o.players[this.op], me = o.players[this.me];
-    const bar = (d, pl) => `<div class="ak-bar ak-bar--opp ${d === 2 ? 'ak-bar--ally' : ''}" data-bar="${d}"><div class="ak-who">${pl.who || `<b>${esc(pl.name)}</b>`}</div><div class="ak-piles" data-piles="${d}"></div><div class="ak-vit" data-vit="${d}"></div></div>`;
+    const hp = d => `<div class="ak-hp" aria-hidden="true"><i class="ak-hp__lag" data-hplag="${d}"></i><i class="ak-hp__fill" data-hp="${d}"></i></div>`;
+    const bar = (d, pl) => `<div class="ak-bar ak-bar--opp ${d === 2 ? 'ak-bar--ally' : ''}" data-bar="${d}"><div class="ak-who">${pl.who || `<b>${esc(pl.name)}</b>`}</div><div class="ak-piles" data-piles="${d}"></div><div class="ak-vit" data-vit="${d}"></div>${hp(d)}</div>`;
+    const fit = !this.quad;
     const side = d => `<div class="ak-hand ak-hand--opp" data-hand="${d}"></div>
       <div class="ak-side ak-side--opp" data-side="${d}"><div class="ak-row" data-row="${d}"></div><div class="ak-row ak-row--sp" data-sp="${d}"></div></div>`;
     const rule = o.ruleText ? `<div class="ak-rulebar" data-rulebar>⚖ ${esc(o.ruleText)}</div>` : '';
-    this.root.innerHTML = `<section class="ak-screen ak-duel ${this.quad ? 'ak-quad' : ''} ${this.fast ? 'ak-fast' : ''}">
+    this.root.innerHTML = `<section class="ak-screen ak-duel ${this.quad ? 'ak-quad' : 'ak-duel--fit'} ${this.fast ? 'ak-fast' : ''}">
+      ${fit ? '<div class="ak-board">' : ''}
       ${this.quad ? `${rule}<div class="ak-tabs" role="group" aria-label="Pokaži polje">${[1, 3, 2].map(d => `<button class="ak-tab ${d === 2 ? 'is-ally' : ''}" data-tab="${d}"><b>${d === 2 ? '🤝' : '⚔'} ${esc(o.players[this.P(d)].name)}</b><small data-tabinfo="${d}"></small></button>`).join('')}</div>
       ${[1, 3, 2].map(d => `<div class="ak-seat ak-seat--${d}" data-seat="${d}">${bar(d, o.players[this.P(d)])}${side(d)}</div>`).join('')}`
     : `${bar(1, opp)}${rule}${side(1)}`}
@@ -118,17 +142,23 @@ export class DuelView {
       <div class="ak-prompt mg-hidden" data-prompt></div>
       <div class="ak-side ak-side--me" data-side="0"><div class="ak-row" data-row="0"></div><div class="ak-row ak-row--sp" data-sp="0"></div></div>
       <div class="ak-hand" data-hand="0"></div>
-      <div class="ak-bar ak-bar--me" data-bar="0"><div class="ak-who">${me.who || `<b>${esc(me.name)}</b>`}</div><div class="ak-piles" data-piles="0"></div><div class="ak-vit" data-vit="0"></div></div>
-      <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
-        <details class="ak-logbox" style="flex:1;min-width:200px"><summary>Dnevnik dvoboja</summary><ol class="ak-log" data-log></ol></details>
+      <div class="ak-bar ak-bar--me" data-bar="0"><div class="ak-who">${me.who || `<b>${esc(me.name)}</b>`}</div><div class="ak-piles" data-piles="0"></div><div class="ak-vit" data-vit="0"></div>${hp(0)}</div>
+      <div class="mg-row ak-controls" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
+        ${fit ? '<button class="mg-btn mg-btn--ghost mg-btn--small ak-logbtn" data-logbtn>📜 Dnevnik</button>' : '<details class="ak-logbox" style="flex:1;min-width:200px"><summary>Dnevnik dvoboja</summary><ol class="ak-log" data-log></ol></details>'}
         <div class="mg-row" style="gap:6px">
           <button class="mg-btn mg-btn--ghost mg-btn--small" data-fast>${this.fast ? '⏩ Hitro: da' : '▶ Hitro: ne'}</button>
           <button class="mg-btn mg-btn--ghost mg-btn--small" data-mute>${SND.isMuted() ? '🔇' : '🔊'}</button>
           ${o.mode === 'replay' ? '<button class="mg-btn mg-btn--ghost mg-btn--small" data-stop>⏹ Ustavi</button>' : o.mode === 'tutorial' ? '<button class="mg-btn mg-btn--ghost mg-btn--small" data-quit>Zapusti vodič</button>' : '<button class="mg-btn mg-btn--danger mg-btn--small" data-concede>⚑ Predaja</button>'}
         </div>
       </div>
+      ${fit ? `</div>
+      <aside class="ak-sidepanel">
+        <div class="ak-peek" data-peek><p class="mg-muted ak-peek__empty">Pokaži z miško na karto in tu vidiš, kaj dela.</p></div>
+        <div class="ak-sidelog"><h4>Dnevnik dvoboja</h4><ol class="ak-log" data-log></ol></div>
+      </aside>` : ''}
     </section>`;
     this.el = sel => this.root.querySelector(sel);
+    document.body.classList.toggle('ak-induel', fit);
     for (const d of this.seats) {
       const p = this.P(d), mat = this.cos(p, 'mat'), sl = this.cos(p, 'sleeve');
       if (mat) this.el(`[data-side="${d}"]`).classList.add('ak-mat', 'ak-mat--' + mat);
@@ -159,6 +189,100 @@ export class DuelView {
     if (this.quad) this.markTab();
     if (o.deadline) this.clock = setInterval(() => this.renderTimer(), 500);
     this.setupDrag();
+    this.setupPeek();
+    R.querySelector('[data-logbtn]')?.addEventListener('click', () => {
+      SND.play('click');
+      this.ui.modal({ title: 'Dnevnik dvoboja', html: `<ol class="ak-log ak-log--modal">${this.log.slice().reverse().map(l => `<li class="${l.cls}">${esc(l.text)}</li>`).join('')}</ol>` });
+    });
+    if (fit) {
+      this.onResize = () => { cancelAnimationFrame(this._fitRaf); this._fitRaf = requestAnimationFrame(() => this.fit(true)); };
+      window.addEventListener('resize', this.onResize);
+    }
+  }
+
+  /** Miza brez drsenja: velikost mesta za bitje (--slot) je največja, pri kateri gre vse na zaslon. */
+  fit(full = true) {
+    const sec = this.root.querySelector('.ak-duel--fit');
+    if (!sec || !sec.isConnected) return;
+    const board = sec.querySelector('.ak-board');
+    const over = () => board.scrollHeight > board.clientHeight + 1 || board.scrollWidth > board.clientWidth + 1;
+    if (!full && !over()) return;
+    const top = sec.getBoundingClientRect().top + window.scrollY;
+    sec.style.height = Math.max(420, window.innerHeight - top - 4) + 'px';
+    const rowW = board.clientWidth - 16;
+    let lo = 40, hi = Math.min(190, Math.floor((rowW - 4 * 8) / 5));
+    const set = v => sec.style.setProperty('--slot', v + 'px');
+    if (hi < lo) hi = lo;
+    set(hi);
+    if (over()) {
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; set(m); if (over()) hi = m; else lo = m; }
+      set(lo);
+    }
+  }
+
+  /* ------------------------------------------------------------ pregled karte ob prehodu z miško */
+  setupPeek() {
+    if (typeof matchMedia !== 'function' || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const R = this.root.querySelector('.ak-duel');
+    let cur = null;
+    R.addEventListener('pointerover', e => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      const c = e.target.closest('[data-uid]');
+      if (!c || c.closest('[data-hand]:not([data-hand="0"])')) return;
+      if (c.dataset.uid === cur) return;
+      cur = c.dataset.uid;
+      this.peek(cur, c);
+    });
+    R.addEventListener('pointerout', e => {
+      const c = e.target.closest('[data-uid]');
+      if (!c || (e.relatedTarget && c.contains(e.relatedTarget))) return;
+      cur = null;
+      this.hideFloat();
+    });
+  }
+  peek(uid, el) {
+    const s = this.view;
+    if (!locate(s, uid)) return;
+    const info = this.infoFor(uid);
+    const html = `${info.card}<div class="ak-peek__info">${info.side}</div>`;
+    const panel = this.el('[data-peek]');
+    if (panel && panel.offsetParent) { panel.innerHTML = html; return; }
+    // brez stranskega stolpca (ožje okno): plavajoči pregled ob karti
+    let f = document.querySelector('.ak-peekfloat');
+    if (!f) { f = document.createElement('div'); f.className = 'ak-peekfloat'; document.body.appendChild(f); }
+    f.innerHTML = html;
+    const r = el.getBoundingClientRect(), W = 250, H = f.offsetHeight || 420;
+    const left = r.right + 12 + W < innerWidth ? r.right + 12 : Math.max(6, r.left - W - 12);
+    f.style.left = left + 'px';
+    f.style.top = Math.max(6, Math.min(innerHeight - H - 6, r.top + r.height / 2 - H / 2)) + 'px';
+    f.classList.add('is-on');
+  }
+  hideFloat() { document.querySelector('.ak-peekfloat')?.classList.remove('is-on'); }
+
+  /** Velika karta in razlage (za pregled ob kliku in ob prehodu z miško). */
+  infoFor(uid) {
+    const s = this.view;
+    const L = locate(s, uid);
+    const zone = L?.zone === 'field' ? 'creature' : L?.zone === 'spells' ? 'spell' : 'other';
+    const d = defOf(s, uid, zone);
+    const st = L?.zone === 'field' && !d.unknown ? stats(s, uid) : null;
+    const hidden = d.unknown;
+    const kwh = hidden ? [] : [...keywordHelp(d), ...termHelp(d)];
+    const extra = [];
+    if (st && (st.atk !== d.atk || st.def !== d.def)) extra.push(`Trenutno: NAP ${st.atk} · OBR ${st.def} (osnova ${d.atk} / ${d.def})`);
+    const slot = L && (L.zone === 'field' || L.zone === 'spells') ? s.players[L.p][L.zone][L.i] : null;
+    if (slot?.down && !hidden) extra.push(L.p === this.me ? 'Karta je obrnjena (nasprotnik je ne vidi).' : 'Karta je obrnjena — v uganki vidiš tudi take.');
+    if (L?.zone === 'field' && slot) extra.push(slot.pos === 'def' ? 'Položaj: obramba (v boju šteje OBR).' : 'Položaj: napad (v boju šteje NAP).');
+    if (slot?.att) extra.push('V tej potezi je že napadlo.');
+    if (slot?.stun) extra.push('Ne more napadati.');
+    if (L?.zone === 'spells' && L.p === this.me && slot?.down && slot.turn >= s.turn && !hidden) extra.push('Aktivirati jo je mogoče šele od naslednje poteze.');
+    if (!hidden && d.type === 'bitje' && d.level >= 5) extra.push(`Raven ${d.level}: za priklic moraš darovati svoja bitja s skupno ravnjo vsaj ${d.level}.`);
+    const card = hidden ? backHTML({ size: 'l', back: L ? this.cos(L.p, 'back') : '' }) : cardHTML(d, { size: 'l', atk: st?.atk, def: st?.def });
+    const side = `${hidden ? '<p class="mg-muted">Obrnjena karta. Kaj je, izveš, ko se razkrije.</p>' : `<p class="mg-small mg-muted" style="margin:0">${esc(typeLine(d))} · ${RARITY_NAME[d.rarity]}${d.level ? ` · raven ${d.level}` : ''}</p>`}
+        ${hidden ? '' : `<div class="ak-peek__text">${textOf(d).lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`}
+        ${kwh.map(k => `<p class="ak-kwhelp"><b>${esc(k.name)}</b> — ${esc(k.help)}</p>`).join('')}
+        ${extra.map(x => `<p class="ak-kwhelp">${esc(x)}</p>`).join('')}`;
+    return { d, L, st, hidden, card, side };
   }
 
   /* ------------------------------------------------------------ izris */
@@ -174,6 +298,12 @@ export class DuelView {
       if (shown !== P.vit) this.countTo(v, shown, P.vit); else v.innerHTML = `<small>VITALNOST</small>${P.vit}`;
       v.dataset.v = P.vit;
       v.classList.toggle('low', P.vit <= 1000);
+      // trak vitalnosti: polnilo takoj, rdeča »sled« z zamikom (vidiš, koliko je šlo)
+      this.vitMax = Math.max(this.vitMax || 4000, P.vit);
+      const pct = Math.max(0, Math.min(100, P.vit / this.vitMax * 100)) + '%';
+      const fill = this.el(`[data-hp="${d}"]`), lag = this.el(`[data-hplag="${d}"]`);
+      if (fill) { fill.style.width = pct; fill.classList.toggle('low', P.vit <= 1000); }
+      if (lag) lag.style.width = pct;
       this.el(`[data-piles="${d}"]`).innerHTML = `<button class="ak-pile" data-pile="deck" data-p="${p}" title="Deck">${this.cos(p, 'back') ? `<i class="ak-mini">${backHTML({ size: 's', back: this.cos(p, 'back') })}</i>` : '🂠'} ${P.deck.length}</button><button class="ak-pile" data-pile="pozaba" data-p="${p}" title="Pozaba">🜂 ${P.pozaba.length}</button>${P.exile.length ? `<span class="ak-pile">✕ ${P.exile.length}</span>` : ''}`;
       // polje
       this.el(`[data-row="${d}"]`).innerHTML = P.field.map((x, i) => `<div class="ak-slot" data-slot="${d}:${i}">${x ? this.fieldCard(s, x, p, legal) : ''}</div>`).join('');
@@ -209,6 +339,27 @@ export class DuelView {
     this.markTargets();
     this.renderLog();
     this.renderTimer();
+    if (!this._fitted) { this._fitted = true; requestAnimationFrame(() => this.fit(true)); } else this.fit(false);
+  }
+
+  /** Kratek namig: kaj lahko igralec zdaj naredi. */
+  hintText(s, legal) {
+    if (s.winner != null || s.phase === 'mulligan' || this.o.mode === 'replay') return '';
+    if (s.active !== this.me) return `${this.quad ? esc(this.nm(s.active)) : 'Nasprotnik'} je na potezi …`;
+    if (!legal.length) return '';
+    const has = t => legal.some(a => a.type === t);
+    const P = s.players[this.me];
+    const inHand = t => legal.some(a => a.type === t && P.hand.includes(a.uid));
+    if (s.phase === 'boj') {
+      return has('attack') ? '⚔ Boj: tapni svoje bitje z <b class="ak-g">zeleno obrobo</b> in izberi, koga napade. Ko končaš, »Konec poteze«.' : 'Napadov ni več. Tapni »Konec poteze«.';
+    }
+    const can = [];
+    if (inHand('summon')) can.push('prikliči bitje iz roke');
+    if (inHand('cast') || inHand('setCard')) can.push('odigraj ali nastavi urok/zanko');
+    if (has('flip') || has('position')) can.push('obrni ali premakni bitje na polju');
+    if (has('battle')) can.push('pojdi v <b>⚔ Boj</b>');
+    const first = s.turn === 1 && !has('battle') ? ' (prva poteza: brez napada)' : '';
+    return can.length ? `Tvoja poteza: ${can.join(' · ')} ali končaj potezo${first}.<span class="ak-hint2"> Karte, ki jih lahko uporabiš, imajo <b class="ak-g">zeleno obrobo</b>.</span>` : `Ni več dejanj — tapni »Konec poteze«${first}.`;
   }
 
   /** Časovnik poteze (online). */
@@ -258,7 +409,8 @@ export class DuelView {
     const tut = this.o.tutorial && this.tutStep();
     if (tut) html += `<div class="ak-tut" style="flex:1 1 100%"><h3>Korak ${this.tutIndex + 1}/${this.o.tutorial.steps.length}: ${esc(tut.title)}</h3><p>${tut.text}</p></div>`;
     if (this.targeting) {
-      html += `<p>🎯 ${esc(this.targeting.label)}</p><button class="mg-btn mg-btn--ghost mg-btn--small" data-cancel>Prekliči</button>`;
+      const direct = this.targeting.options.filter(o => o.key.startsWith('direct:'));
+      html += `<p>🎯 ${esc(this.targeting.label)}${this.targeting.note ? `<br><small>${esc(this.targeting.note)}</small>` : ''}</p>${direct.map(o => `<button class="mg-btn mg-btn--pink mg-btn--small" data-tkey="${o.key}">⚔ Neposredno${this.quad ? ' · ' + esc(this.nm(this.P(+o.key.slice(7)))) : ''}${o.badge ? ` (${esc(o.badge.txt)})` : ''}</button>`).join('')}<button class="mg-btn mg-btn--ghost mg-btn--small" data-cancel>Prekliči</button>`;
     } else if (s.winner == null && s.window && s.window.p === this.me && this.o.mode !== 'replay') {
       const top = s.chain[s.chain.length - 1];
       const who = this.quad ? esc(this.nm(top.p)) : 'Nasprotnik';
@@ -276,18 +428,31 @@ export class DuelView {
     } else if (this.online && (this.waiting || this.o.pending?.())) {
       html += '<p class="mg-pulse">Čakam na nasprotnika …</p>';
     }
+    const hint = !html && this.hintText(s, legal);
+    if (hint) html = `<p>${hint}</p>`;
     box.innerHTML = html;
-    box.classList.toggle('mg-hidden', !html);
+    box.classList.toggle('is-hint', !!hint);
+    // miza brez drsenja: okvir ostane (stalna višina), sicer se skrije
+    box.classList.toggle('mg-hidden', !html && this.quad);
   }
 
   markTargets() {
     const R = this.root;
     R.querySelectorAll('.is-target').forEach(e => e.classList.remove('is-target'));
+    R.querySelectorAll('.ak-tbadge').forEach(e => e.remove());
+    R.querySelector('.ak-duel')?.classList.toggle('is-targeting', !!this.targeting);
     if (!this.targeting) return;
     const tabs = new Set();
+    if (this.targeting.from) R.querySelector(`.ak-duel [data-uid="${this.targeting.from}"]`)?.classList.add('is-attacker');
     for (const t of this.targeting.options) {
       const el = t.key.startsWith('direct:') ? R.querySelector(`[data-bar="${t.key.slice(7)}"]`) : R.querySelector(`.ak-duel [data-uid="${t.key}"]`);
       el?.classList.add('is-target');
+      if (el && t.badge) {
+        const b = document.createElement('span');
+        b.className = 'ak-tbadge ak-tbadge--' + t.badge.cls;
+        b.textContent = t.badge.txt;
+        (el.classList.contains('ak-card') ? el.parentElement : el).appendChild(b);
+      }
       const seat = el?.closest('[data-seat]')?.dataset.seat;
       if (seat) tabs.add(+seat);
     }
@@ -351,6 +516,12 @@ export class DuelView {
     if (rb) { this.chooseFor(this.myLegal().filter(a => a.type === 'respond' && a.uid === rb.dataset.respond), 'Izberi tarčo odziva.'); return; }
     const pile = t.closest('[data-pile]');
     if (pile) { if (pile.dataset.pile === 'pozaba') this.showPile(+pile.dataset.p); return; }
+    const tk = t.closest('[data-tkey]');
+    if (tk && this.targeting) {
+      const opt = this.targeting.options.find(o => o.key === tk.dataset.tkey);
+      if (opt) { this.targeting = null; SND.play('select'); this.act(opt.action); }
+      return;
+    }
     if (this.targeting) {
       const bar = t.closest('[data-bar]');
       const c = t.closest('[data-uid]');
@@ -371,12 +542,48 @@ export class DuelView {
     this.preview(uid);
   }
 
-  /** Ponudi izbiro tarče, če jih je več; sicer izvede dejanje. */
+  /** Ponudi izbiro tarče, če jih je več; sicer izvede dejanje. Napad: tarčo izbereš vedno (tudi edino), z napovedjo izida. */
   chooseFor(list, label) {
     if (!list.length) return;
-    if (list.length === 1 || list.every(a => (a.target ?? null) === null)) { this.act(list[0]); return; }
-    this.targeting = { label, options: list.map(a => ({ key: a.target === 'direct' ? 'direct:' + this.D(a.tp) : a.target, action: a })) };
+    const attack = list[0].type === 'attack';
+    if (!attack && (list.length === 1 || list.every(a => (a.target ?? null) === null))) { this.act(list[0]); return; }
+    let note = '';
+    if (attack) {
+      const s = this.view;
+      const opps = [...new Set(list.map(a => a.tp))];
+      const guarded = opps.some(q => {
+        const field = s.players[q].field.filter(Boolean);
+        return field.length && list.filter(a => a.tp === q).length < field.length;
+      });
+      if (guarded) note = `Straža: najprej moraš napasti ${list.filter(a => a.target !== 'direct').map(a => nameOf(s, a.target)).join(' ali ')}.`;
+      else if (list.every(a => a.target === 'direct')) note = 'Nasprotnik nima bitij — napadeš neposredno njegovo vitalnost.';
+    }
+    this.targeting = { label, note, from: attack ? list[0].uid : null, options: list.map(a => ({ key: a.target === 'direct' ? 'direct:' + this.D(a.tp) : a.target, action: a, badge: attack ? this.predict(a) : null })) };
+    this.hideFloat();
     this.render();
+  }
+
+  /** Napoved izida napada (pred morebitnimi zankami in učinki). */
+  predict(a) {
+    const s = this.view;
+    try {
+      const A = stats(s, a.uid).atk;
+      if (a.target === 'direct') return { txt: `−${A} vitalnosti`, cls: 'good' };
+      const L = locate(s, a.target);
+      const slot = L && s.players[L.p].field[L.i];
+      const d = defOf(s, a.target, 'creature');
+      if (!slot || d.unknown) return { txt: '? obrnjena', cls: 'mid' };
+      const T = stats(s, a.target);
+      const pierce = (defOf(s, a.uid, 'creature').keywords || []).includes('prebojnost');
+      if (slot.pos === 'atk') {
+        if (A > T.atk) return { txt: `uniči · −${A - T.atk}`, cls: 'good' };
+        if (A < T.atk) return { txt: `izgubiš bitje · −${T.atk - A} tebi`, cls: 'bad' };
+        return { txt: 'uničeni obe', cls: 'mid' };
+      }
+      if (A > T.def) return { txt: pierce ? `uniči · −${A - T.def}` : 'uniči', cls: 'good' };
+      if (A < T.def) return { txt: `−${T.def - A} tebi`, cls: 'bad' };
+      return { txt: 'brez učinka', cls: 'mid' };
+    } catch { return null; }
   }
 
   async preview(uid) {
@@ -417,21 +624,11 @@ export class DuelView {
         if (a2.length) this.chooseFor(a2, `${d.name} napada: izberi tarčo.`);
       });
     }
-    const hidden = d.unknown;
-    const kwh = hidden ? [] : keywordHelp(d);
-    const extra = [];
-    if (st && (st.atk !== d.atk || st.def !== d.def)) extra.push(`Trenutno: NAP ${st.atk} · OBR ${st.def}`);
-    const slot = L && (L.zone === 'field' || L.zone === 'spells') ? s.players[L.p][L.zone][L.i] : null;
-    if (slot?.down && !hidden) extra.push(L.p === this.me ? 'Karta je obrnjena (nasprotnik je ne vidi).' : 'Karta je obrnjena — v uganki vidiš tudi take.');
-    if (slot?.stun) extra.push('Ne more napadati.');
-    if (L?.zone === 'spells' && L.p === this.me && slot?.down && slot.turn >= s.turn && !hidden) extra.push('Aktivirati jo je mogoče šele od naslednje poteze.');
-    const html = `<div class="ak-preview">${hidden ? backHTML({ size: 'l', back: L ? this.cos(L.p, 'back') : '' }) : cardHTML(d, { size: 'l', atk: st?.atk, def: st?.def })}
-      <div class="ak-preview__side">
-        ${hidden ? '<p class="mg-muted">Obrnjena karta. Kaj je, izveš, ko se razkrije.</p>' : `<p class="mg-small mg-muted" style="margin:0">${esc(typeLine(d))} · ${RARITY_NAME[d.rarity]}${d.level ? ` · raven ${d.level}` : ''}</p>`}
-        ${kwh.map(k => `<p class="ak-kwhelp"><b>${esc(k.name)}</b> — ${esc(k.help)}</p>`).join('')}
-        ${extra.map(x => `<p class="ak-kwhelp">${esc(x)}</p>`).join('')}
+    const info = this.infoFor(uid);
+    const html = `<div class="ak-preview">${info.card}<div class="ak-preview__side">${info.side}
         <div data-acts style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div>
       </div></div>`;
+    this.hideFloat();
     await this.ui.modal({
       title: '', html, wide: true, actions: [{ label: 'Zapri', value: null }],
       onOpen: (box, close) => {
@@ -604,8 +801,9 @@ export class DuelView {
         if (el && to && el.animate) {
           const A = el.getBoundingClientRect(), B = to.getBoundingClientRect();
           const dx = (B.left + B.width / 2 - A.left - A.width / 2) * 0.55, dy = (B.top + B.height / 2 - A.top - A.height / 2) * 0.55;
-          const base = el.classList.contains('is-def') ? 'rotate(90deg) scale(.7)' : '';
+          const base = el.classList.contains('is-def') ? 'rotate(90deg) scale(.72)' : '';
           const dur = quick ? 160 : 380;
+          if (!quick) { this.arrow(el, to, e.p === this.me || this.ally(e.p)); await sleep(260); }
           const anim = el.animate([{ transform: base }, { transform: `${base} translate(${dx}px, ${dy}px) scale(1.08)` }, { transform: base }], { duration: dur, easing: 'ease-in-out' });
           // skrit zavihek ne poganja animacij → ne čakaj v nedogled
           await Promise.race([anim.finished.catch(() => {}), sleep(dur + 120)]);
@@ -622,7 +820,13 @@ export class DuelView {
     const dying = events.filter(e => ['destroy', 'tribute', 'bounce', 'exile'].includes(e.t) && ['field', 'spells'].includes(e.from));
     if (dying.length) {
       if (dying.some(e => e.t === 'destroy')) SND.play('destroy');
-      for (const e of dying) R.querySelector(`[data-uid="${e.uid}"]`)?.classList.add('ak-anim-die');
+      const LBL = { destroy: 'Uničeno', tribute: 'Darovano', bounce: '↩ V roko', exile: 'Izgnano' };
+      for (const e of dying) {
+        const c = R.querySelector(`[data-uid="${e.uid}"]`);
+        if (!c) continue;
+        c.classList.add(e.t === 'bounce' ? 'ak-anim-bounce' : 'ak-anim-die');
+        this.float(c, LBL[e.t], e.t === 'bounce' ? 'info' : 'kill');
+      }
       await sleep(quick ? 140 : 430);
     }
     if (events.some(e => e.t === 'used')) await sleep(quick ? 50 : 200);
@@ -634,15 +838,41 @@ export class DuelView {
       if (e.t === 'summon') { R.querySelector(`[data-uid="${e.uid}"]`)?.classList.add('ak-anim-drop'); SND.play(e.down ? 'set' : 'place'); }
       if (e.t === 'set') { R.querySelector(`[data-uid="${e.uid}"]`)?.classList.add('ak-anim-drop'); SND.play('set'); }
       if (e.t === 'draw' && e.p === this.me) { R.querySelector(`[data-hand="0"] [data-uid="${e.uid}"]`)?.classList.add('ak-anim-drop'); SND.play('draw', { gain: 0.6 }); }
-      if (e.t === 'damage') { this.float(R.querySelector(`[data-vit="${this.D(e.p)}"]`), `−${e.amount}`, 'dmg'); R.querySelector(`[data-bar="${this.D(e.p)}"]`)?.classList.add('ak-anim-shake'); SND.play('hit'); }
+      if (e.t === 'damage') {
+        this.float(R.querySelector(`[data-vit="${this.D(e.p)}"]`), `−${e.amount}`, 'dmg big');
+        const bar = R.querySelector(`[data-bar="${this.D(e.p)}"]`);
+        if (bar) { bar.classList.remove('ak-anim-hit'); void bar.offsetWidth; bar.classList.add('ak-anim-shake', 'ak-anim-hit'); setTimeout(() => bar.classList.remove('ak-anim-hit'), 900); }
+        SND.play('hit');
+      }
       if (e.t === 'heal') { this.float(R.querySelector(`[data-vit="${this.D(e.p)}"]`), `+${e.amount}`, 'heal'); SND.play('heal'); }
-      if (e.t === 'reveal' || e.t === 'buff') R.querySelector(`[data-uid="${e.uid}"]`)?.classList.add('ak-anim-flash');
+      if (e.t === 'reveal') { const c = R.querySelector(`[data-uid="${e.uid}"]`); if (c) { c.classList.add('ak-anim-flip'); this.float(c, 'Razkrito!', 'info'); } }
+      if (e.t === 'buff') {
+        const c = R.querySelector(`[data-uid="${e.uid}"]`);
+        c?.classList.add('ak-anim-flash');
+        const t = [e.atk ? `${e.atk > 0 ? '+' : '−'}${Math.abs(e.atk)} NAP` : '', e.def ? `${e.def > 0 ? '+' : '−'}${Math.abs(e.def)} OBR` : ''].filter(Boolean).join(' ');
+        if (c && t) this.float(c, t, (e.atk || e.def) < 0 ? 'dmg' : 'heal');
+      }
       if (e.t === 'negate') this.banner('Preklicano!');
       if (e.t === 'wake') { const c = R.querySelector(`[data-uid="${e.uid}"]`); if (c) { c.classList.add('ak-anim-wake'); setTimeout(() => c.classList.remove('ak-anim-wake'), 900); } SND.play('buff'); }
       if (e.t === 'rule') { this.root.querySelector('[data-rulebar]')?.classList.add('ak-anim-flash'); setTimeout(() => this.root.querySelector('[data-rulebar]')?.classList.remove('ak-anim-flash'), 700); }
       if (e.t === 'turn' && e.turn > 1) { this.banner(e.p === this.me ? 'Tvoja poteza' : this.quad ? `${this.ally(e.p) ? '🤝 ' : ''}${this.nm(e.p)}` : 'Poteza nasprotnika'); this.showSeat(e.p); }
     }
     setTimeout(() => R.querySelectorAll('.ak-anim-shake').forEach(x => x.classList.remove('ak-anim-shake')), 400);
+  }
+
+  /** Puščica napadalec → tarča (med napadom). */
+  arrow(from, to, mine) {
+    const A = from.getBoundingClientRect(), B = to.getBoundingClientRect();
+    const x1 = A.left + A.width / 2, y1 = A.top + A.height / 2, x2 = B.left + B.width / 2, y2 = B.top + B.height / 2;
+    const len = Math.hypot(x2 - x1, y2 - y1), k = Math.max(0, len - 26) / (len || 1);
+    const ex = x1 + (x2 - x1) * k, ey = y1 + (y2 - y1) * k;
+    const col = mine ? '#39ff88' : '#ff4f6a';
+    const w = document.createElement('div');
+    w.className = 'ak-arrow';
+    w.innerHTML = `<svg width="100%" height="100%"><defs><marker id="akarr" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5z" fill="${col}"/></marker></defs>
+      <line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" stroke="${col}" stroke-width="7" stroke-linecap="round" marker-end="url(#akarr)"/></svg>`;
+    document.body.appendChild(w);
+    setTimeout(() => w.remove(), 900);
   }
 
   float(el, text, cls) {
