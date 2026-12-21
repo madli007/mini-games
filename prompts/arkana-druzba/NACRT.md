@@ -80,4 +80,4 @@ Edini skupni datoteki sta `ui/board.js` in `game.css` — dve seji naj ju ne spr
   Razlike od načrta: kdor na začetku kroga manjka, izgubi šele po **4 min** (telefon z ugasnjenim zaslonom med čakanjem), sredi
   dvoboja ostaneta 2 min; vodja lahko z ⚖ zataknjen dvoboj ponovi ali odloči. Slike Codexa in Kenney jingle izpuščeni (CSS, 🏆 in
   obstoječi `win.ogg`). Popravljena tudi stara napaka: »zadana škoda« ni štela napadov, na katere se je nasprotnik odzval.
-  Preizkušeno offline; **pravi Supabase z več igralci še ne**. Za 03: `vecer/logic.js` (krogi, lestvica) in stranske sobe so splošni.
+  Preizkušeno offline in na pravem Supabase (3 profili + TV); pravi telefoni in več kot 3 igralci na Supabase še ne. Za 03: `vecer/logic.js` (krogi, lestvica) in stranske sobe so splošni.

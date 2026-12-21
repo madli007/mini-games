@@ -1,6 +1,6 @@
 # Arkana za družbo 02 (prompt 100) — Turnirski večer
 
-> **Stanje:** ✅ narejeno 21. 12. 2026 (razlike v dnevniku sprememb [`NACRT.md`](NACRT.md)); pravi Supabase z več igralci še ni preizkušen.
+> **Stanje:** ✅ narejeno 21. 12. 2026 (razlike v dnevniku sprememb [`NACRT.md`](NACRT.md)); preizkušeno tudi na pravem Supabase (3 profili + TV).
 >
 > Uporaba: **»Preberi prompts/arkana-druzba/NACRT.md in v celoti izvedi prompts/arkana-druzba/02-vecer.md.«**
 

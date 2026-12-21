@@ -866,7 +866,7 @@ export async function recordMatch({ M, me, res, room, mode, sealed = false, audi
         }, ms);
         again(5000, 2);
       }
-      lines.push(`${M.teams ? '' : `⚖ Ocena: <b>${rt.rating}</b> · `}ta teden ${rt.week_wins} ${rt.week_wins === 1 ? 'zmaga' : 'zmag'}`);
+      lines.push(`${M.teams ? '' : `⚖ Ocena: <b>${rt.rating}</b> · `}ta teden ${rt.week_wins} ${rt.week_wins === 1 ? 'zmaga' : rt.week_wins === 2 ? 'zmagi' : rt.week_wins === 3 || rt.week_wins === 4 ? 'zmage' : 'zmag'}`);
       if (res.won && !res.invalid) try { await hub.submitScore(rt.week_wins, { seed: 'dvoboj:' + rt.week }); } catch { /* */ }
     } catch (e) { console.warn('[arkana] match_end', e.code || e.message); }
     if (res.won && !res.invalid && !sealed && (mode === 'own' || mode === 'preset')) {   // zrcalni in peskovnik brez isker

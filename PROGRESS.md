@@ -3919,4 +3919,8 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - Popravljeno: »zadana škoda« v statistiki dvoboja (napadi z odzivom nasprotnika); gumb za zvok na TV-ju ne prekriva več vitalnosti.
 - Preverjeno (offline): 3, 4, 5 in 8 igralcev do podelitve, izločanje s 5, 3 igralci z botom, brez TV-ja in s TV-jem kot hostom,
   odhod in vrnitev igralca, odstop, odločitev vodje, odhod TV-ja (host) sredi kroga, osvežitev TV-ja in igralcev, »Nov večer« v isti
-  sobi; 375×812 in 1920×1080. Testi 806/806 (`tests/arkana-vecer.js`: 12). **Ni preverjeno: pravi Supabase z več igralci.**
+  sobi; 375×812 in 1920×1080. Testi 806/806 (`tests/arkana-vecer.js`: 12).
+- Preverjeno na pravem Supabase (objavljena stran, 3 testni profili + TV, v istem brskalniku): 3 večeri do podelitve, zaklep prednastavljenega in
+  lastnega decka (`own`, 32 kart), iskre +30 in meja 2 zmagi na nasprotnika, Elo, XP, dosežki, zgodovina, osvežitev sredi dvoboja,
+  odhod TV-ja (hosta) in igralca-hosta, predaja po 2 min, vrnitev v finale. Testni profili in sobe so izbrisani.
+  **Ni preverjeno:** pravi telefoni (ugasnjen zaslon, menjava omrežja) in več kot 3 igralci na Supabase.
