@@ -10,6 +10,7 @@ import * as S from '../../shared/storage.js';
 import { gameAch } from '../../shared/achievements.js';
 import { ALL_CARDS, CARD } from './cards/index.js';
 import { PRESETS, STARTER_PRESETS, presetById } from './decks/presets.js';
+import { deckCardHTML, deckGridHTML, deckRowHTML } from './ui/deckcard.js';
 import { checkDeck, applyAction, createGame } from './engine/game.js';
 import { LEVELS } from './bot/bot.js';
 import { cardHTML, ensureSprite, esc, elIcon, textOf } from './ui/card.js';
@@ -192,43 +193,46 @@ function trainSetup() {
   let mine = deckByKey(set.mine) ? set.mine : 'p:kresni-ogenj';
   if (!mine.includes(':')) mine = 'p:' + mine;
   let opp = set.opp, level = set.level, first = set.first;
-  const render = () => {
-    const opts = deckOptions();
-    const pickDeck = (sel, attr, withRandom) => `<div class="ak-pick">${withRandom ? `<button data-${attr}="random" aria-pressed="${sel === 'random'}"><b>🎲 Naključen</b><small>Bot izbere enega od osmih deckov.</small></button>` : ''}${(withRandom ? PRESETS.map(p => deckByKey('p:' + p.id)) : opts).map(d => {
-      const p = d.preset && presetById(d.preset);
-      return `<button data-${attr}="${d.key}" aria-pressed="${sel === d.key}"><b>${d.icon} ${esc(d.name)}</b><small>${p ? esc(p.desc) : esc(deckLabel(d))}</small></button>`;
-    }).join('')}</div>`;
-    show(`<section class="ak-screen mg-container ak-setup">
-      <div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← Meni</button><h2 class="ak-h2" style="margin:0">Trening</h2></div>
-      <h3 class="ak-h3">Tvoj deck</h3>${pickDeck(mine, 'mine', false)}
-      <h3 class="ak-h3">Nasprotnikov deck</h3>${pickDeck(opp, 'opp', true)}
-      <h3 class="ak-h3">Težavnost</h3>
-      <div class="ak-pick">${Object.keys(LEVELS).map(l => `<button data-level="${l}" aria-pressed="${level === l}"><b>${LEVEL_NAME[l]}</b><small>${LEVEL_DESC[l]}</small></button>`).join('')}</div>
-      <h3 class="ak-h3">Kdo začne</h3>
-      <div class="ak-pick">${[['random', '🎲 Žreb'], ['me', 'Jaz'], ['bot', 'Bot']].map(([k, t]) => `<button data-first="${k}" aria-pressed="${first === k}"><b>${t}</b></button>`).join('')}</div>
-      <p class="mg-small mg-muted">Kdor začne, v prvi potezi ne vleče karte in ne napada.</p>
-      <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" data-start>⚔ V dvoboj</button>
-    </section>`);
-    app.querySelector('.ak-setup').addEventListener('click', e => {
-      const t = e.target.closest('button');
-      if (!t) return;
-      if (t.dataset.back != null) { menu(); return; }
-      if (t.dataset.mine) mine = t.dataset.mine;
-      if (t.dataset.opp) opp = t.dataset.opp;
-      if (t.dataset.level) level = t.dataset.level;
-      if (t.dataset.first) first = t.dataset.first;
-      if (t.dataset.start != null) {
-        saveSettings({ mine, opp, level, first });
-        const oppKey = opp === 'random' ? 'p:' + PRESETS[Math.floor(Math.random() * PRESETS.length)].id : opp;
-        const firstIdx = first === 'random' ? (Math.random() < 0.5 ? 0 : 1) : first === 'me' ? 0 : 1;
-        startDuel({ seed: 'ak-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1e6).toString(36), mine, opp: oppKey, level, first: firstIdx, actions: [] });
-        return;
-      }
-      SND.play('select');
-      render();
-    });
-  };
-  render();
+  // kartice se izrišejo enkrat; ob izbiri se spremenijo samo oznake (fokus, drsenje in slike ostanejo)
+  const own = deckOptions().map(d => (d.preset ? d : { ...d, desc: deckLabel(d) }));
+  const oppRow = () => (opp !== 'random' && deckByKey(opp) ? deckRowHTML(deckByKey(opp)) : '<span><b>🎲 Naključen</b><small>Bot izbere enega od osmih deckov.</small></span>');
+  show(`<section class="ak-screen mg-container ak-setup">
+    <div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← Meni</button><h2 class="ak-h2" style="margin:0">Trening</h2></div>
+    <h3 class="ak-h3">Tvoj deck</h3>${deckGridHTML(own, { attr: 'data-mine', on: mine })}
+    <h3 class="ak-h3">Nasprotnikov deck</h3>
+    <details class="ak-opp"><summary>${oppRow()}</summary>${deckGridHTML(PRESETS.map(p => deckByKey('p:' + p.id)), { attr: 'data-opp', on: opp, before: `<button type="button" class="ak-dcard ak-dcard--rnd" data-opp="random" aria-pressed="${opp === 'random'}"><span class="ak-dcard__body"><b>🎲 Naključen</b><small>Bot izbere enega od osmih deckov.</small></span></button>` })}</details>
+    <h3 class="ak-h3">Težavnost</h3>
+    <div class="ak-pick">${Object.keys(LEVELS).map(l => `<button data-level="${l}" aria-pressed="${level === l}"><b>${LEVEL_NAME[l]}</b><small>${LEVEL_DESC[l]}</small></button>`).join('')}</div>
+    <h3 class="ak-h3">Kdo začne</h3>
+    <div class="ak-pick">${[['random', '🎲 Žreb'], ['me', 'Jaz'], ['bot', 'Bot']].map(([k, t]) => `<button data-first="${k}" aria-pressed="${first === k}"><b>${t}</b></button>`).join('')}</div>
+    <p class="mg-small mg-muted">Kdor začne, v prvi potezi ne vleče karte in ne napada.</p>
+    <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" data-start>⚔ V dvoboj</button>
+  </section>`);
+  app.querySelector('.ak-setup').addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.dataset.back != null) { menu(); return; }
+    if (t.dataset.mine) mine = t.dataset.mine;
+    if (t.dataset.opp) opp = t.dataset.opp;
+    if (t.dataset.level) level = t.dataset.level;
+    if (t.dataset.first) first = t.dataset.first;
+    if (t.dataset.start != null) {
+      saveSettings({ mine, opp, level, first });
+      const oppKey = opp === 'random' ? 'p:' + PRESETS[Math.floor(Math.random() * PRESETS.length)].id : opp;
+      const firstIdx = first === 'random' ? (Math.random() < 0.5 ? 0 : 1) : first === 'me' ? 0 : 1;
+      startDuel({ seed: 'ak-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1e6).toString(36), mine, opp: oppKey, level, first: firstIdx, actions: [] });
+      return;
+    }
+    SND.play('select');
+    for (const [a, v] of Object.entries({ mine, opp, level, first })) app.querySelectorAll(`.ak-setup [data-${a}]`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[a] === v)));
+    if (t.dataset.opp) {
+      const box = app.querySelector('.ak-opp'), sum = box.querySelector('summary');
+      sum.innerHTML = oppRow();
+      box.open = false;
+      sum.focus({ preventScroll: true });
+      sum.scrollIntoView({ block: 'nearest' });
+    }
+  });
 }
 
 /* ------------------------------------------------------------ dvoboj */
@@ -709,7 +713,7 @@ async function starterPicker() {
   const pick = await ui.modal({
     title: 'Izberi začetni deck', wide: true,
     html: `<p>Zbirka se začne tu. Izberi enega od šestih začetnih deckov — njegove karte postanejo tvoje, zraven dobiš še <b>3 neodprte paketke</b> in ${col.st.iskre | 0} ✦. Izbire ni mogoče spremeniti.</p>
-      <div class="ak-pick">${STARTER_PRESETS.map(p => `<button data-pid="${p.id}"><b>${p.icon} ${esc(p.name)}</b><small>${esc(p.desc)} · ${Object.keys(STARTERS[p.id] || {}).length} različnih kart</small></button>`).join('')}</div>`,
+      <div class="ak-dgrid">${STARTER_PRESETS.map(p => deckCardHTML(deckByKey('p:' + p.id), { attr: 'data-pid', value: p.id, desc: `${p.desc} · ${Object.keys(STARTERS[p.id] || {}).length} različnih kart` })).join('')}</div>`,
     actions: [{ label: 'Kasneje', value: null }],
     onOpen: (box, close) => box.addEventListener('click', e => { const b = e.target.closest('[data-pid]'); if (b) close(b.dataset.pid); }),
   });

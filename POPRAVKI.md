@@ -14,7 +14,7 @@ Pregled Arkane, portala in dela drugih iger ob prehodu na Opus 5.6. Tu so izbolj
 
 | # | Stanje | Kaj | Kje | Obseg |
 |---|:---:|---|---|---|
-| 1 | 🔶 | Meni in izbira decka (A1, A3); miza (A2) in šumniki (P1) ✅ | Arkana, hub | srednje |
+| 1 | 🔶 | Meni (A1); izbira decka (A3), miza (A2) in šumniki (P1) ✅ | Arkana, hub | srednje |
 | 2 | ⬜ | Učinki po elementih (A4) + glasba (prompt 103) | Arkana | srednje–veliko |
 | 3 | ⬜ | Skupna grafična osnova (G1), nato Gneča (G2) in Skoki (G3) | `shared/gfx/`, igri | veliko |
 | 4 | ⬜ | Pohod (A6) ali Senčno gledališče (`TECH-DEMOS.md`, 5) | Arkana / nova igra | veliko |
@@ -30,8 +30,10 @@ Ostale točke (A5, P2, P3, G1a) se lahko naredijo kadarkoli.
   prostora. Velikost omejuje višina (`DuelView.fit()` v `ui/board.js`): glava, trak gosta, vrstica faze in namig jemljejo
   prostor. Predlog: med dvobojem skrčiti glavo, namig in fazo premakniti v stranski stolpec, »Konec poteze« ob mizo.
   Merilo: opazno širša mesta, brez drsenja, telefon 375 × 812 ostane tak ali boljši. TV in 2 proti 2 preveriti posebej.
-- ⬜ **A3. Izbira decka.** Zdaj samo besedilo. Dodati glavno karto, krivuljo ravni in slog igre (napad, obramba, zanke);
-  nasprotnikov deck strnjen, ker podvoji dolžino strani.
+- ✅ **A3. Izbira decka.** *Narejeno 21. 12. 2026:* skupna kartica (`ui/deckcard.js`) v turnirskem večeru, dvoboju s prijatelji
+  (tudi 2 proti 2), treningu in pri začetnem decku: glavna karta, element, slog, krivulja ravni, opis, pri pripravljenih deckih
+  zahtevnost. Nasprotnikov deck v treningu je strnjen v eno vrstico. Izbira decka v kampanji (`ui/campaign.js`) in predloge v
+  zaslonu »Decki« so še besedilo.
 - ⬜ **A4. Učinki po elementih.** Napad, urok in uničenje imajo skoraj enako animacijo za vse karte (`animate`,
   `postAnimate`, `bigSummon` v `ui/board.js`). Plast WebGL čez mizo: ogenj, voda, zemlja, veter, svetloba, senca, razpad
   karte; svoj prihod za legendarna bitja. Obvezno: zdajšnje animacije kot rezerva, »Hitro«, `prefers-reduced-motion`, telefon.

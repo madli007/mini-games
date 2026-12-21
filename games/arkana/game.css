@@ -1112,3 +1112,41 @@ body.mg:has(.ak-tv), body.mg:has(.ak-tvres), body.mg.ak-tvlobby { padding-bottom
   .ak-vc--tv .mg-podium__block--1 { height: 20vh; } .ak-vc--tv .mg-podium__block--2 { height: 14vh; } .ak-vc--tv .mg-podium__block--3 { height: 9vh; }
   .ak-vc--tv .vc-cup { font-size: 2.6em; }
 }
+
+/* ---------- kartica decka pri izbiri (ui/deckcard.js) ---------- */
+.ak-dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr)); gap: var(--mg-s2); }
+.ak-dcard { --dk: var(--mg-line); display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; align-items: start; width: 100%; min-height: 112px; padding: 8px; text-align: left; font: inherit; color: var(--mg-text); background: linear-gradient(100deg, color-mix(in srgb, var(--dk) 34%, var(--mg-panel-2)), var(--mg-panel-2) 62%); border: 2px solid color-mix(in srgb, var(--dk) 55%, var(--mg-line)); border-radius: var(--mg-r2); cursor: pointer; touch-action: manipulation; }
+.ak-dcard--Ogenj { --dk: #c4362a; } .ak-dcard--Voda { --dk: #2f7fc8; } .ak-dcard--Zemlja { --dk: #8a6a38; }
+.ak-dcard--Zrak { --dk: #4fa8c0; } .ak-dcard--Svetloba { --dk: #c9a24a; } .ak-dcard--Senca { --dk: #6a4cb0; }
+.ak-dcard:focus-visible, .ak-opp summary:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.ak-dcard[aria-pressed="true"] { border-color: var(--mg-yellow); box-shadow: 0 0 0 2px var(--mg-yellow) inset; }
+.ak-dcard:disabled { opacity: .6; cursor: progress; }
+.ak-dcard__pic { display: grid; gap: 5px; }
+.ak-dcard__art { position: relative; display: block; width: 92px; height: 69px; border-radius: 8px; overflow: hidden; background: #1b1426; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
+.ak-dcard__art svg { width: 100%; height: 100%; display: block; }
+.ak-dcard__on { display: none; position: absolute; right: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; place-items: center; font: 700 15px/1 var(--mg-font); color: #1b1426; background: var(--mg-yellow); box-shadow: 0 1px 4px #000; }
+.ak-dcard[aria-pressed="true"] .ak-dcard__on { display: grid; }
+.ak-dcard__curve { width: 92px; height: 36px; display: block; }
+.ak-dcard__curve rect { fill: #ffe9b0; } .ak-dcard__curve rect.is-0 { fill: #ffffff55; }
+.ak-dcard__curve text { font: 600 9px var(--mg-font); fill: var(--mg-text); text-anchor: middle; opacity: .8; }
+.ak-dcard__body { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.ak-dcard__body b { font-size: 16px; line-height: 1.15; overflow-wrap: anywhere; }
+.ak-dcard__body small { font-size: 13px; line-height: 1.25; color: var(--mg-dim); }
+.ak-dcard__tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.ak-dcard__tags i { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font: 600 11.5px/1.3 var(--mg-font); color: #fff; background: #ffffff1f; white-space: nowrap; }
+.ak-dcard__tags .ak-ico { width: 11px; height: 11px; }
+.ak-dcard__tags .ak-dcard__el { text-shadow: 0 1px 2px #000a; }
+.ak-dcard__tags .ak-bg-Ogenj { background: #b32f24; } .ak-dcard__tags .ak-bg-Voda { background: #2a70b4; } .ak-dcard__tags .ak-bg-Zemlja { background: #80602f; }
+.ak-dcard__tags .ak-bg-Zrak { background: #2b7a90; } .ak-dcard__tags .ak-bg-Svetloba { background: #8a6a1c; } .ak-dcard__tags .ak-bg-Senca { background: #5d42a0; }
+.ak-dcard__diff { background: none !important; box-shadow: 0 0 0 1px currentColor inset; }
+.ak-dcard__diff.is-1 { color: #7dffa8 !important; } .ak-dcard__diff.is-2 { color: #ffe27a !important; } .ak-dcard__diff.is-3 { color: #ffa07a !important; }
+.ak-dcard--rnd { grid-template-columns: 1fr; min-height: 56px; }
+.ak-opp { border: 2px solid var(--mg-line); border-radius: var(--mg-r2); background: var(--mg-panel-2); }
+.ak-opp summary { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 10px; cursor: pointer; list-style: none; touch-action: manipulation; }
+.ak-opp summary::-webkit-details-marker { display: none; }
+.ak-opp summary::after { content: 'Zamenjaj ▾'; margin-left: auto; flex: none; font-size: 13px; font-weight: 600; color: var(--mg-yellow); }
+.ak-opp[open] summary::after { content: 'Zapri ▴'; }
+.ak-opp summary > span:not(.ak-dcard__art) { display: flex; flex-direction: column; min-width: 0; }
+.ak-opp summary small { color: var(--mg-dim); }
+.ak-opp summary .ak-dcard__art { width: 60px; height: 45px; flex: none; }
+.ak-opp .ak-dgrid { padding: 8px; }

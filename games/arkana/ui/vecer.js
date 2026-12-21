@@ -11,8 +11,10 @@ import * as L from '../vecer/logic.js';
 import { newMatch, scoreOf } from '../online/duel-client.js';
 import { sha256hex, canonDeck } from '../engine/hidden.js';
 import { PRESETS } from '../decks/presets.js';
+import { deckElement } from '../decks/summary.js';
 import { CARD } from '../cards/index.js';
 import { esc, elIcon } from './card.js';
+import { deckGridHTML } from './deckcard.js';
 import { bindMatch, bindWatch, createRoom, deckChoices, recordMatch, dropRoomParam, errMsg, lobbyWatch, watchKey } from './online.js';
 import { botDuel } from './sealed.js';
 import { keys } from '../cloud.js';
@@ -226,12 +228,6 @@ const deckList = root => {
   return [...own, ...deckChoices('preset').map(d => ({ ...d, kind: 'preset' }))];
 };
 const isPreset = cards => { const c = canonDeck(cards); return PRESETS.some(P => canonDeck(P.list) === c); };
-/** Prevladujoči element decka (edino, kar o decku vidijo drugi). */
-function deckElement(cards) {
-  const n = {};
-  for (const id of cards) { const e = CARD[id]?.element; if (e) n[e] = (n[e] || 0) + 1; }
-  return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
-}
 async function lockEveningDeck(d) {
   const root = V.root, me = uid(), had = root.ready[me], deck = { cards: d.cards.slice(), name: d.name, kind: isPreset(d.cards) ? 'preset' : 'own', key: d.key };
   const hash = await sha256hex(canonDeck(deck.cards));
@@ -245,10 +241,12 @@ async function lockEveningDeck(d) {
   S.save(deckKey(root), deck);
   S.save('arkana:onlineDeck', d.key);
   SND.play('set');
-  return (V.deck = deck);
+  V.deck = deck;
+  draw();   // stanje sobe se izriše pred tem: pokaži ime novega decka
+  return deck;
 }
 function deckButtons(root, on) {
-  return `<div class="ak-pick">${deckList(root).map(d => `<button data-deck="${esc(d.key)}" aria-pressed="${d.key === on}"><b>${d.icon} ${esc(d.name)}</b><small>${esc(d.desc || '')}</small></button>`).join('')}</div>`;
+  return deckGridHTML(deckList(root), { on });
 }
 /** Izbira decka v oknu (med krogi ali ko deck manjka). */
 async function askDeck(title, note = '') {

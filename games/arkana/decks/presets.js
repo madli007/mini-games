@@ -6,9 +6,10 @@
 
 const expand = list => Object.entries(list).flatMap(([id, n]) => Array(n).fill(id));
 
+/** diff: zahtevnost za igralca (1 za začetnike, 2 srednje, 3 za izkušene); samo prikaz pri izbiri. */
 export const PRESETS = [
   {
-    id: 'kresni-ogenj', name: 'Kresni ogenj', element: 'Ogenj', icon: '🔥',
+    id: 'kresni-ogenj', diff: 1, name: 'Kresni ogenj', element: 'Ogenj', icon: '🔥',
     desc: 'Napad od prve poteze: hitra bitja, Prebojnost in neposredna škoda. Konča, preden se nasprotnik postavi.',
     cards: {
       'iskrica': 3, 'ognjeni-lisjak': 3, 'plamenski-skrat': 2, 'kurentov-plesalec': 3, 'kresna-vila': 2, 'ognjeni-petelin': 3,
@@ -18,7 +19,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'globine-ljubljanice', name: 'Globine Ljubljanice', element: 'Voda', icon: '🌊',
+    id: 'globine-ljubljanice', diff: 2, name: 'Globine Ljubljanice', element: 'Voda', icon: '🌊',
     desc: 'Vrni nasprotnikova bitja v roko, zdrži za visoko obrambo in udari, ko je polje prazno.',
     cards: {
       'rakec-iz-potoka': 2, 'vodna-vila': 1, 'vidra-s-krke': 3, 'vodomec': 3, 'bistriski-povodnjak': 2, 'duh-jezera': 2,
@@ -28,7 +29,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'pohorski-skrati', name: 'Pohorski škrati', element: 'Zemlja', icon: '⛰️',
+    id: 'pohorski-skrati', diff: 1, name: 'Pohorski škrati', element: 'Zemlja', icon: '⛰️',
     desc: 'Straža in debela obramba. Škratje si pomagajo med seboj, velikani pa pridejo počasi, a za vedno.',
     cards: {
       'jazbec-varuh': 2, 'rudarski-skrat': 3, 'skrat-z-lucko': 3, 'perkmandeljc': 3, 'kamniti-moz': 2, 'medved-s-sneznika': 3,
@@ -38,7 +39,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'vetrovi-nanosa', name: 'Vetrovi Nanosa', element: 'Zrak', icon: '🌪️',
+    id: 'vetrovi-nanosa', diff: 3, name: 'Vetrovi Nanosa', element: 'Zrak', icon: '🌪️',
     desc: 'Vleci, vleci, vleci. Hitri uroki v nasprotnikovi potezi in ptice, ki napadajo iz zraka.',
     cards: {
       'lastovka': 3, 'sraka-tatica': 2, 'vila-z-nanosa': 3, 'duh-burje': 3, 'veternica': 2, 'orel-s-triglava': 3,
@@ -48,7 +49,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'straza-svita', name: 'Straža svita', element: 'Svetloba', icon: '☀️',
+    id: 'straza-svita', diff: 2, name: 'Straža svita', element: 'Svetloba', icon: '☀️',
     desc: 'Zdravi se, ščiti in prekliči napade. Dolg dvoboj je tvoj dvoboj.',
     cards: {
       'soncni-sokol': 2, 'svetlobna-vila': 3, 'danica': 2, 'beli-konj': 3, 'bela-zena': 2, 'vitez-svetle-sulice': 3,
@@ -58,7 +59,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'nocna-mora', name: 'Nočna mora', element: 'Senca', icon: '🌑',
+    id: 'nocna-mora', diff: 3, name: 'Nočna mora', element: 'Senca', icon: '🌑',
     desc: 'Obrnjena bitja, zanke in vstajenje iz Pozabe. Kar uničiš, se vrne.',
     cards: {
       'nocna-vesca': 3, 'nocni-skrat': 3, 'crni-macek': 3, 'grobni-duh': 2, 'mora': 2, 'volkodlak': 3,
@@ -68,7 +69,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'coprniski-zbor', name: 'Coprniški zbor', element: 'Senca', icon: '🧙', set: 'mrak',
+    id: 'coprniski-zbor', diff: 2, name: 'Coprniški zbor', element: 'Senca', icon: '🧙', set: 'mrak',
     desc: 'Ena coprnica je sumljiva, tri so težava: Zveza jih krepi, kozel in Slivnica jih pripeljeta iz decka.',
     cards: {
       'coprniska-vajenka': 3, 'coprnica-z-metlo': 3, 'zeliscarka': 3, 'torklja': 2, 'coprnica-tocarica': 2, 'crni-macek': 2, 'volkodlak': 1,
@@ -78,7 +79,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'zivo-barje', name: 'Živo Barje', element: 'Zemlja', icon: '🌿', set: 'mrak',
+    id: 'zivo-barje', diff: 2, name: 'Živo Barje', element: 'Zemlja', icon: '🌿', set: 'mrak',
     desc: 'Rastje zdrži prvo potezo in se nato prebudi. Kdor počaka, dobi gozd, ki hodi.',
     cards: {
       'sotni-mah': 2, 'rosika': 3, 'hrast-starosta': 3, 'lesnik': 3, 'polh': 2, 'medved-s-sneznika': 2, 'perkmandeljc': 1, 'rudarski-skrat': 2, 'jazbec-varuh': 1,

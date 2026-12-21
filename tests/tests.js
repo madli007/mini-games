@@ -23,6 +23,7 @@ import { arkanaSet2Tests } from './arkana-set2.js';
 import { arkanaKozmetikaTests } from './arkana-kozmetika.js';
 import { arkanaTvTests } from './arkana-tv.js';
 import { arkanaVecerTests } from './arkana-vecer.js';
+import { arkanaDeckiTests } from './arkana-decki.js';
 import { artToolsTests } from './art-tools.js';
 import * as K from '../shared/cosmetics.js';
 import * as SIM from './economy-sim.js';
@@ -1733,6 +1734,7 @@ arkana2v2Tests(test, { eq, ok });
 arkanaSet2Tests(test, { eq, ok });
 arkanaKozmetikaTests(test, { eq, ok });
 arkanaTvTests(test, { eq, ok });
+arkanaDeckiTests(test, { eq, ok });
 arkanaVecerTests(test, { eq, ok, loadHub: () => import('../shared/hub.js') });
 artToolsTests(test, { eq, ok });
 

@@ -17,6 +17,7 @@ import { sha256hex, canonDeck } from '../engine/hidden.js';
 import { checkDeck, teamOf } from '../engine/game.js';
 import { DuelView } from './board.js';
 import { PRESETS, presetById } from '../decks/presets.js';
+import { deckGridHTML } from './deckcard.js';
 import { CARD } from '../cards/index.js';
 import { esc, cardHTML } from './card.js';
 import * as SND from '../sound.js';
@@ -761,7 +762,7 @@ async function pickDeck(b) {
       const last = S.load('arkana:onlineDeck', null);
       const pick = await ui.modal({
         title: `Izberi deck · ${MODE_NAME[mode]}`, wide: true,
-        html: `<div class="ak-pick">${list.map(d => `<button data-k="${esc(d.key)}" class="${d.key === last ? 'is-on' : ''}"><b>${d.icon} ${esc(d.name)}</b><small>${esc(d.desc || '')}</small></button>`).join('')}</div>`,
+        html: deckGridHTML(list, { attr: 'data-k', on: last }),
         actions: [{ label: 'Zapusti sobo', value: '__leave' }],
         onOpen: (box, close) => box.addEventListener('click', e => { const x = e.target.closest('[data-k]'); if (x) close(x.dataset.k); }),
       });

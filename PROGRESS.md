@@ -3924,3 +3924,14 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
   lastnega decka (`own`, 32 kart), iskre +30 in meja 2 zmagi na nasprotnika, Elo, XP, dosežki, zgodovina, osvežitev sredi dvoboja,
   odhod TV-ja (hosta) in igralca-hosta, predaja po 2 min, vrnitev v finale. Testni profili in sobe so izbrisani.
   **Ni preverjeno:** pravi telefoni (ugasnjen zaslon, menjava omrežja) in več kot 3 igralci na Supabase.
+
+# Arkana — izbira decka s karticami (21. 12. 2026, POPRAVKI A3)
+
+- [x] `decks/summary.js` (element, glavna karta, krivulja, slog iz seznama kart) in `ui/deckcard.js` (kartica, mreža, strnjena vrstica).
+- [x] Vgrajeno v turnirski večer, dvoboj s prijatelji (1v1, 2v2), trening (nasprotnik strnjen) in začetni deck. Ključi, atributi,
+      sestave deckov, zaklep in stanje sobe so nespremenjeni; v `presets.js` je dodano samo polje `diff`.
+- [x] Preizkušeno offline na 375×812 in 1440×900: večer s 3 igralci do začetka 1. dvoboja (tudi zamenjava decka), dvoboj 1v1, 2v2 z
+      botoma, trening; konzola brez napak. Lastni decki z začasnimi podatki, začetni deck s simuliranim stanjem zbirke.
+- Past: razreda `ak-deck` in `ak-decks` že uporabljata urejevalnik in zaslon deckov, zato ima kartica predpono `ak-dcard`.
+- Popravljeno: po zamenjavi decka v večeru napis »Deck je zaklenjen: …« do naslednjega izrisa je kazal prejšnje ime
+  (`lockEveningDeck` nastavi `V.deck` po izrisu). Zaklenjen in igran je pravi deck.
