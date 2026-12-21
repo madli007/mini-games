@@ -25,10 +25,10 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | | | [71-herodle-sezone-liga](71-herodle-sezone-liga.md) | **zadnji** (11/11) | mesečne sezone in liga tedna | srednje–veliko |
 | Alu obramba | ✅✅✅⬜ 3/4 | [84-alu-obramba-urejevalnik](84-alu-obramba-urejevalnik.md) | **zadnji** (4/4) | urejevalnik, nivoji skupnosti, tedenska izmena, predmeti v trgovini | veliko |
 | Jamar | ✅✅⬜ 2/3 | [87-jamar-urejevalnik-dirka](87-jamar-urejevalnik-dirka.md) | **zadnji** (3/3) | urejevalnik, nivoji skupnosti, nivo tedna, dirka in Lov na hrano v živo do 10 | veliko |
-| Arkana | ✅✅✅✅✅✅⬜⬜⬜⬜⬜ 6/11 | [99 · TV način](arkana-druzba/01-tv.md) | vmesni (7/11, odklene 100, [načrt](arkana-druzba/NACRT.md)) | TV kot miza, gledalci, telefon kot krmilnik, roke skrite | veliko |
-| | | [101 · Draft](arkana-druzba/03-draft.md) | vmesni (neodvisen, idealno po 99) | »vzemi in podaj« iz paketkov, vadbeni offline z boti, soba 2–8 | veliko |
+| Arkana | ✅✅✅✅✅✅⬜⬜⬜⬜⬜ 6/11 | [101 · Draft](arkana-druzba/03-draft.md) | vmesni (neodvisen, idealno po 99) | »vzemi in podaj« iz paketkov, vadbeni offline z boti, soba 2–8 | veliko |
 | | | [102 · Zgodbe kart](arkana-druzba/04-zgodbe.md) | vmesni (neodvisen) | zgodbe iz izročila za legendarne karte in rodove, odklep, slike Codexa | srednje–veliko |
 | | | [103 · Glasba in glasovi](arkana-druzba/05-zvok.md) | vmesni (neodvisen, idealno po 99) | glasba po elementih s stopnjevanjem, vzkliki botov, manjkajoči zvoki | srednje |
+| Hub | — | [104 · Gost in TV naprava](104-gost.md) | samostojen (odklene 99 Arkana TV) | igranje brez vzdevka (gost, brez baze), TV naprava brez računa v sobah, poenoten `?tv=1` | srednje–veliko |
 | Dirka frnikol | ✅⬜⬜⬜ 1/4 | [17-frnikole-multiplayer](17-frnikole-multiplayer.md) | 2/4 (odklene 18 = 3/4) | multiplayer v živo | srednje |
 | | | [21-frnikole-kaos](21-frnikole-kaos.md) | **zadnji** (4/4) | Kaos dirka (3D fizika) | srednje–veliko |
 
@@ -50,7 +50,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 
 | Serija | Narejeno | Naslednja faza | Kaj | Velikost |
 |---|---|---|---|---|
-| Arkana za družbo | 0/5 ([načrt](arkana-druzba/NACRT.md)) | 99 TV način (101–103 neodvisni) | TV, turnirski večer, draft, zgodbe kart, glasba (prompti 99–103) | veliko |
+| Arkana za družbo | 0/5 ([načrt](arkana-druzba/NACRT.md)) | 104 (hub, gost in TV) → 99 TV način (101–103 neodvisni) | TV, turnirski večer, draft, zgodbe kart, glasba (prompti 99–103) | veliko |
 | Nočna straža | 1/18 ([načrt](nocna-straza/NACRT.md)) | **čaka odločitev A** (uporabnik): nadaljuj / popravi / opusti | prototip je v `prototypes/nocna-straza/`; po »nadaljuj« je naslednji korak »napiši sklop 2 (faze 02–06)« | — |
 
 ## Vsi prompti
@@ -155,15 +155,16 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 96 | [lane-wars-steze](96-lane-wars-steze.md) | Lane wars: zemljevidi z 2–3 stezami, zastava na sredini, AI na več stezah, poglavje Razpotja | 6/8 | ⬜ | | 95 |
 | 97 | [lane-wars-grafika](97-lane-wars-grafika.md) | Lane wars: AI grafika z rezervo, Kenney zvoki, vodič in priročnik, kozmetika v trgovini (neobvezen) | 7/8 | ⬜ | | 26 (najbolje zadnji) |
 | 98 | [lane-wars-2v2](98-lane-wars-2v2.md) | Lane wars: 2v2 online (4 strani, skupna baza, darilo zlata, prevzem odsotnega), boti kot soigralci | 8/8 | ⬜ | | 96 |
-| 99 | [arkana-tv](arkana-druzba/01-tv.md) | Arkana: TV način (miza na TV-ju, roke skrite), gledalci s kodo, telefon kot krmilnik, 1v1 in 2v2 ([načrt](arkana-druzba/NACRT.md)) | 7/11 | ⬜ | | 77 ✅ |
+| 99 | [arkana-tv](arkana-druzba/01-tv.md) | Arkana: TV način (miza na TV-ju, roke skrite), gledalci s kodo, telefon kot krmilnik, 1v1 in 2v2 ([načrt](arkana-druzba/NACRT.md)) | 7/11 | ⬜ | | 77 ✅, 104 |
 | 100 | [arkana-vecer](arkana-druzba/02-vecer.md) | Arkana: turnirski večer 3–10 igralcev z lastnimi decki (krožno, švicarski, izločanje), TV semafor, finale, podelitev | 8/11 | ⬜ | | 99 |
 | 101 | [arkana-draft](arkana-druzba/03-draft.md) | Arkana: draft »vzemi in podaj« (bot drafter, vadbeni offline, soba 2–8 kot različica sealed brez novih isker) | 9/11 | ⬜ | | 77 ✅ (idealno 99) |
 | 102 | [arkana-zgodbe](arkana-druzba/04-zgodbe.md) | Arkana: zgodbe kart iz izročila (ultra, duh, kampanja, rodovi), odklep z igranjem, album Zgodbe, slike Codexa | 10/11 | ⬜ | | 77 ✅ |
 | 103 | [arkana-zvok](arkana-druzba/05-zvok.md) | Arkana: glasba po elementih (CC0 ali proceduralna), stopnjevanje, vzkliki botov, manjkajoči zvoki dogodkov | 11/11 | ⬜ | | 77 ✅ (idealno 99) |
+| 104 | [gost](104-gost.md) | Hub: način gost (igranje brez vzdevka, lokalni adapter, brez baze) in TV naprava (`?tv=1` brez računa, profil `kind = 'naprava'` brez XP/lestvic, sedeži brez naprav), poenoten TV v 10 igrah | — | ⬜ | | 01 ✅ |
 | — | [nocna-straza](nocna-straza/NACRT.md) | Nočna straža: taktika s kartami in porivanjem za enega igralca; prototip, prvo poglavje, nato baza (velika serija, faza 01 narejena, čaka odločitev A) | 1/18 | 🟡 | `73f75f5` | 01 ✅ |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
-**Naslednja prosta številka: 104.**
+**Naslednja prosta številka: 105.**
 
 ## Pravila (da se ne izgubimo)
 

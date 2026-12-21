@@ -20,7 +20,7 @@ Za igro brez TV-ja serija doda draft, zgodbe kart iz izročila ter glasbo in gla
 
 | # | Prompt | Cilj | Predpogoj | Na koncu deluje | Stanje | Commit |
 |---|---|---|---|---|---|---|
-| 01 | [99 · TV način](01-tv.md) | TV kot miza + gledalci, telefon kot krmilnik | 72–77 ✅ | dvoboj 1v1 in 2v2 na TV-ju, gledalci s kodo, roke skrite, telefon v načinu krmilnika | ⬜ | |
+| 01 | [99 · TV način](01-tv.md) | TV kot miza + gledalci, telefon kot krmilnik | [104](../104-gost.md) (gost in TV naprava v hubu) | dvoboj 1v1 in 2v2 na TV-ju, gledalci s kodo, roke skrite, telefon v načinu krmilnika | ⬜ | |
 | 02 | [100 · Turnirski večer](02-vecer.md) | turnir 3–10 igralcev z lastnimi decki, TV kot semafor | 01 | krožni / izločanje / švicarski, vzporedni dvoboji, finale na TV-ju, lestvica večera | ⬜ | |
 | 03 | [101 · Draft](03-draft.md) | »vzemi in podaj« iz paketkov, nato dvoboji | — (idealno po 01) | vadbeni draft offline z boti, draft v sobi 2–8 online, TV pokaže mizo drafta | ⬜ | |
 | 04 | [102 · Zgodbe kart](04-zgodbe.md) | izročilo za vsako legendarno karto + ilustracija | — | zgodbe v albumu in pregledu karte, odklep z igranjem, slike Codexa z rezervo | ⬜ | |
@@ -39,11 +39,12 @@ Edini skupni datoteki sta `ui/board.js` in `game.css` — dve seji naj ju ne spr
 | O3 | Brez novih virov isker ✦. Turnirski večer daje XP, kovance (`reportGame`), dosežke in pokal večera (kozmetika ali značka), iskre le prek obstoječe dnevne meje dvobojev. Draft deli vstopnino, tedensko mejo in nagrade s paketnim turnirjem | načrt | ekonomija je uglašena v `tests/arkana-econ-sim.js` |
 | O4 | Offline ostane obvezen: TV, gledalci, večer in vadbeni draft delujejo z `?offline=1` v več zavihkih. Samo nagrade in karte v zbirko so online | CLAUDE.md | |
 | O5 | Zgodbe kart so **naše besedilo po slovenskem izročilu** (ne prepis knjig); vir motiva se navede v `CREDITS.md`. Slike riše Codex, rezerva je obstoječa ilustracija karte | načrt | avtorske pravice, enoten slog |
+| O7 | **TV je naprava iz huba** (prompt 104): odpre se s `?tv=1` brez računa in vzdevka, ne dobi XP, kovancev, lestvic. Arkana ne izumlja svoje identitete za TV | uporabnik | TV pri prijatelju ne sme zahtevati profila |
 | O6 | Glasba je lahko izklopljena posebej od zvokov; privzeto tiha na telefonu, glasna na TV-ju | načrt | telefoni v družbi ne smejo igrati vsak svoje glasbe |
 
 ## Arhitektura (kar velja za več faz)
 
-- **Gledalec** (`role: 'tv' | 'gledalec'`): član sobe, ki ga `online.js` izloči iz sedežev (`M.seats`). Iz `room_state` bere
+- **Gledalec** (TV = `hub.device` iz 104, ali igralec, ki izbere »Gledam«): član sobe, ki ga `online.js` izloči iz sedežev (`M.seats`). Iz `room_state` bere
   trak potez in z motorjem v skritem načinu sestavi javni pogled (karte, ki jih nihče še ni razkril, so hrbti).
   Ključ: gledalec ne sme nikoli dobiti `seed_i`, `r_i` ali decka igralca — preveri v `engine/hidden.js`, da ga za javni
   pogled ne potrebuje (orakelj vpraša le za karte, ki postanejo javne; te so na traku).
@@ -69,3 +70,4 @@ Edini skupni datoteki sta `ui/board.js` in `game.css` — dve seji naj ju ne spr
 ## Dnevnik sprememb
 
 - 21. 12. 2026 — načrt napisan.
+- 21. 12. 2026 — TV identiteta premaknjena v hub (prompt 104, način gost in TV naprava); 99 čaka nanj.
