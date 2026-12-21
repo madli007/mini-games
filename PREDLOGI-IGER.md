@@ -1122,6 +1122,29 @@ Sem spadajo še **Plemena (1)**, razširjena na ~18 promptov (razdelitev pri to�
 **Vrstni red:** Zimske igre (88, največ ponovne uporabe) → Liga prijateljev (84, najbolj družabna) → Arkana: 2. leto (89, po
 promptu 77). Plemena (1) in Dolina (85) sta obetavni, a zahtevata največ ravnovesja oziroma vsebine.
 
+### Igre z »vau« učinkom (21. 12. 2026)
+
+Grafično impresivne ideje (sence, svetloba, odsevi, sledenje žarkom) so v ločeni datoteki [`TECH-DEMOS.md`](TECH-DEMOS.md).
+
+93. ⬜ **Miza telefonov (ena igra čez več zaslonov)** ★★–★★★ (~6–8 promptov)
+    - **Ideja:** 3–6 ljudi položi telefone drug ob drugem na mizo, ti postanejo ena velika igralna ploskev. Žogica,
+      avtomobilček ali voda se zapelje z enega zaslona na drugega; vsak igralec upravlja svoj del, a vsi vidijo celoto.
+    - **Umerjanje:** en poteg s prstom čez vse zaslone (od prvega do zadnjega) pove, kako ležijo: vrstni red, zamik in
+      kot. Zaslon pokaže mrežo in puščice; ponovno umerjanje kadarkoli. Velikost zaslona iz `devicePixelRatio` in mm na piksel
+      (ocena, popravek z drsnikom »poravnaj črto«). Razmiki med telefoni so »mrtva cona«, ki jo igra preskoči ali pa izkoristi
+      (luknja, tunel).
+    - **Mreža:** soba v hubu (`room.send`), eden je host in poganja simulacijo, ostali dobijo stanje predmetov, ki so na
+      njihovem zaslonu ali blizu roba (napoved gibanja, da prehod čez rob ne zatika). Ura poravnana s pingom.
+    - **Mini-igre na mizi:** *Fliper čez mizo* (vsak telefon je svoj del mize, flipperja na robovih), *Labirint* (nagibanje
+      telefona z giroskopom premakne žogico, ki mora čez vse zaslone), *Vodovod* (vsak obrača cevi na svojem zaslonu, voda teče
+      čez vse), *Hokej na zraku* (dva igralca na koncih, vmes telefoni kot »teren« z ovirami), *Domine* (sproži verigo, ki
+      se podira čez mizo).
+    - **Zakaj vau:** v živo tega skoraj nihče še ni videl; na zabavi vsi takoj vzamejo telefone ven.
+    - **Tveganja:** natančnost umerjanja (različne velikosti in razmerja zaslonov), zakasnitev pri prehodu čez rob,
+      zaslon se ugaša (Wake Lock API), iOS dovoljenje za giroskop (Safari ni cilj, a iPhone s Chromom uporablja isti motor).
+    - **Razdelitev:** 1–2 umerjanje in skupen koordinatni sistem, testna žogica čez vse zaslone; 3–4 prva mini-igra
+      (Fliper ali Labirint) in lobby; 5–6 še dve mini-igri, točke, nagrade v hubu; 7–8 ostale mini-igre, urejevalnik postavitve.
+
 ### Asseti s Kenney.nl (za preizkus, 2. 12. 2026)
 
 [Kenney](https://kenney.nl/assets) ima 3D pakete pod **CC0** (brez obvezne navedbe; vir vseeno v `CREDITS.md`),

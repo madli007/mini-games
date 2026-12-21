@@ -197,10 +197,11 @@ CLAUDE.md                                 pravila repoja za AI agente
 PROGRESS.md                               dnevnik dela
 PREDLOGI-IGER.md                          ideje za igre in njihovo stanje (✅ 🟡 📝 ⬜)
 PREDLOGI-VELIKE-IGRE.md                   ideje za velike igre (15–20 promptov, N1–N27)
+TECH-DEMOS.md                             grafično impresivni demi (sence, svetloba, odsevi, sledenje žarkom)
 ```
 
 Ideje za nove igre: [`PREDLOGI-IGER.md`](PREDLOGI-IGER.md) in, za večje projekte (15–20 promptov),
-[`PREDLOGI-VELIKE-IGRE.md`](PREDLOGI-VELIKE-IGRE.md).
+[`PREDLOGI-VELIKE-IGRE.md`](PREDLOGI-VELIKE-IGRE.md). Grafični demi: [`TECH-DEMOS.md`](TECH-DEMOS.md).
 
 ## Kako dodati igro
 
