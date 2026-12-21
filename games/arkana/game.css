@@ -1112,3 +1112,8 @@ body.mg:has(.ak-tv), body.mg:has(.ak-tvres), body.mg.ak-tvlobby { padding-bottom
   .ak-vc--tv .mg-podium__block--1 { height: 20vh; } .ak-vc--tv .mg-podium__block--2 { height: 14vh; } .ak-vc--tv .mg-podium__block--3 { height: 9vh; }
   .ak-vc--tv .vc-cup { font-size: 2.6em; }
 }
+
+/* ---------------------------------------------------------------- učinki po elementih (A4, ui/fx.js) */
+/* platno WebGL čez mizo: nad kartami, pod napisi in karto uroka; dotikov ne prestreza, brez učinkov je skrito */
+.ak-fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 56; pointer-events: none; display: none; }
+.ak-fx.is-on { display: block; }

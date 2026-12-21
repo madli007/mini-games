@@ -3924,3 +3924,16 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
   lastnega decka (`own`, 32 kart), iskre +30 in meja 2 zmagi na nasprotnika, Elo, XP, dosežki, zgodovina, osvežitev sredi dvoboja,
   odhod TV-ja (hosta) in igralca-hosta, predaja po 2 min, vrnitev v finale. Testni profili in sobe so izbrisani.
   **Ni preverjeno:** pravi telefoni (ugasnjen zaslon, menjava omrežja) in več kot 3 igralci na Supabase.
+
+## Arkana: učinki po elementih (21. 12. 2026, POPRAVKI A4)
+
+- Plast WebGL2 čez mizo (`ui/fx.js`, senčilniki `ui/fx-glsl.js`, brez knjižnic): svoj napad, urok, prihod in razpad karte za ogenj,
+  vodo, zemljo, zrak, svetlobo in senco; večji prihod za 17 legendarnih bitij. Brez WebGL, ob izgubi konteksta ali na prepočasni
+  napravi se predvaja stara animacija. »Hitro« in telefon rišeta manj; ob `prefers-reduced-motion` se plast ne ustvari.
+- Popravljena starejša napaka (od prompta 75): `DuelClient` je `live` vklopil samo v `start()`, vmesnik pa kliče `ingest()`, zato
+  spletni dvoboji in TV niso nikoli predvajali animacij in napisov dogodkov. Zdaj jih.
+- Preverjeno (offline, Chrome brez okna): trening do konca 1440×900, 375×812, »Hitro«, zmanjšano gibanje, brez WebGL, izguba konteksta;
+  soba z 2 igralcema in TV-jem 1920×1080 do konca; turnirski večer s 3 igralci in TV-jem do finala (finale ni odigran do konca).
+  Vedno en kontekst na napravo, po izhodu 0; 30 zaporednih miz pusti 0 kontekstov. Isti dvoboj 34,4 s z učinki, 34,0 s brez.
+  Sličica pri velikosti telefona ~7–9 ms, a na namizni grafični kartici. Testi 812/812 (`tests/arkana-fx.js`: 6).
+- **Ni preverjeno:** pravi telefoni in pravi TV, 2 proti 2 z učinki, spletna soba na pravem Supabase.

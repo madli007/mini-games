@@ -12,7 +12,7 @@
    naenkrat vidno eno tuje polje (zavihki data-tab), na širokem zaslonu vsa štiri.
    mode 'tv' (prompt 99): miza za TV in gledalce — javni pogled (publicView: brez rok, deckov, obrnjenih kart), brez gumbov in
    pregleda ob strani; napisi dogodkov enega za drugim, zadnja karta v velikem, emote igralcev in publike (showCrowd), počasnejše
-   animacije (this.k), brez »Hitro«. opts.layout 'krmilnik': telefon pred TV-jem — velika roka in gumbi, majhno polje.
+   animacije (this.k), brez »Hitro«. Učinki po elementih: ui/fx.js (this.gfx; null → navadne animacije). opts.layout 'krmilnik': telefon pred TV-jem — velika roka in gumbi, majhno polje.
    ===================================================================== */
 import { createGame, legalActions, applyAction, viewFor, stats, defOf, locate, tributeSets, teamOf, wonBy } from '../engine/game.js';
 import { chooseAction, LEVELS } from '../bot/bot.js';
@@ -20,6 +20,7 @@ import { rngFrom } from '../engine/rng.js';
 import { CARD } from '../cards/index.js';
 import { cardHTML, backHTML, esc, keywordHelp, textOf, elIcon } from './card.js';
 import { publicView } from '../engine/hidden.js';
+import { createFx, elementOf, isLegend, causes } from './fx.js';
 import { RARITY_NAME, typeLine } from '../engine/describe.js';
 import * as SND from '../sound.js';
 import * as ST from '../../../shared/storage.js';
@@ -121,6 +122,7 @@ export class DuelView {
     }
     this.replayQueue = o.mode === 'replay' ? (o.actions || []).slice() : null;
     this.build();
+    if (!reduced()) this.fx = createFx();
     this.render();
     if (!this.replayQueue && !o.actions?.length && !o.tutorial) SND.play('shuffle');
     this.pump();
@@ -128,7 +130,7 @@ export class DuelView {
   }
 
   destroy() {
-    this.closed = true; clearTimeout(this.timer); clearTimeout(this.capT); clearInterval(this.clock); this.mullClose?.(null); this.root.innerHTML = '';
+    this.closed = true; clearTimeout(this.timer); clearTimeout(this.capT); clearInterval(this.clock); this.fx?.dispose(); this.fx = null; this.mullClose?.(null); this.root.innerHTML = '';
     this.sideObs?.disconnect();
     if (this.onResize) window.removeEventListener('resize', this.onResize);
     document.body.classList.remove('ak-induel');
@@ -137,6 +139,8 @@ export class DuelView {
   }
 
   get view() { return this.vw(this.state); }
+  /** Plast učinkov, če jo zdaj lahko uporabimo (sicer null → navadna animacija). */
+  get gfx() { return this.fx && !this.closed && !reduced() && this.fx.ready ? this.fx : null; }
   /** Pogled na stanje s: igralec vidi svoje, TV le javno. */
   vw(s) { return this.tv ? publicView(s) : viewFor(s, this.me); }
   /** Prikaz (0 = spodaj, jaz; 1 = zgoraj) ↔ sedež v motorju. */
@@ -419,6 +423,7 @@ export class DuelView {
     // okno za odziv: karte, s katerimi se lahko odzoveš, utripajo (tap → pregled z gumbom »Odzovi se«)
     const resp = new Set(legal.filter(a => a.type === 'respond').map(a => a.uid));
     this.root.querySelectorAll('.ak-duel [data-uid]').forEach(e => e.classList.toggle('is-respond', resp.has(e.dataset.uid)));
+    if (this.gone) this.root.querySelectorAll('[data-row] [data-uid], [data-sp] [data-uid]').forEach(e => { if (this.gone.has(e.dataset.uid)) e.style.visibility = 'hidden'; });   // izris sredi animacije uničenih kart ne vrne
     this.renderLog();
     this.renderTimer();
     if (!this._fitted) { this._fitted = true; requestAnimationFrame(() => this.fit(true)); } else this.fit(false);
@@ -964,6 +969,7 @@ export class DuelView {
     this.actions.push(a);
     await this.animate(prev, r.state, r.events, a);
     this.state = r.state;
+    this.gone = null;
     this.o.onAction?.(this.actions, this.state);
     try { this.o.onEvents?.(r.events, this.state, a); } catch (e) { console.warn('[arkana] onEvents', e); }
     if (this.o.tutorial) this.tutCheck(a, r.events);
@@ -985,16 +991,18 @@ export class DuelView {
       while (this.queue.length && !this.closed) {
         const m = this.queue.shift();
         this.busy = true;
-        if (m.live) await this.animate(m.prev, m.next, m.events, m.a);
+        const late = this.queue.length > 5;   // zaslon zaostaja: dohiti brez animacij
+        if (m.live && !late) await this.animate(m.prev, m.next, m.events, m.a);
         else for (const e of m.events) this.logEvent(e, this.vw(m.prev), this.vw(m.next), m.a);
         this.state = m.next;
+        this.gone = null;
         this.actions.push(m.a);
         this.busy = false;
         if (m.claim) this.addLog(this.quad ? `${this.nm(m.a.p)}: ${m.claim === 'time' ? 'potekel je čas' : 'zapustil dvoboj'}.` : m.claim === 'time' ? 'Nasprotniku je potekel čas.' : 'Nasprotnik je zapustil dvoboj.', 'hl');
         try { this.o.onEvents?.(m.events, this.state, m.a); } catch (e) { console.warn('[arkana] onEvents', e); }
         if (this.closed) return;
         this.render();
-        if (m.live) this.postAnimate(m.events);
+        if (m.live && !late) this.postAnimate(m.events);
       }
     } finally { this.feeding = false; this.busy = false; }
     this.pump();
@@ -1004,7 +1012,9 @@ export class DuelView {
     const quick = this.fast || reduced();
     const R = this.root;
     const pv = this.vw(prev), nv = this.vw(next);
-    const k = this.k;
+    const k = this.k, G = this.gfx;
+    const elOf = u => elementOf(typeof u !== 'string' || u === 'direct' ? null : defOf(nv.cards[u]?.id ? nv : pv, u));   // samo pogled igralca ali TV
+    const why = G ? causes(events, elOf) : [];
     for (const e of events) this.logEvent(e, pv, nv, a);
     this.caption(this.tv ? this.captionsFor(events, pv, nv) : []);
     if (this.quad && a) {   // telefon: pokaži polje, kjer se kaj dogaja
@@ -1022,7 +1032,8 @@ export class DuelView {
           const dx = (B.left + B.width / 2 - A.left - A.width / 2) * 0.55, dy = (B.top + B.height / 2 - A.top - A.height / 2) * 0.55;
           const base = el.classList.contains('is-def') ? 'rotate(90deg) scale(.72)' : '';
           const dur = quick ? 160 : 380 * k;
-          if (!quick) { this.arrow(el, to, this.tv ? e.p === this.P(0) || teamOf(this.state, e.p) === teamOf(this.state, this.P(0)) : e.p === this.me || this.ally(e.p)); await sleep(260 * k); }
+          const fx = G?.attack(el, to, elOf(e.uid), { k, quick });
+          if (!quick) { if (!fx) this.arrow(el, to, this.tv ? e.p === this.P(0) || teamOf(this.state, e.p) === teamOf(this.state, this.P(0)) : e.p === this.me || this.ally(e.p)); await sleep(260 * k); }
           const anim = el.animate([{ transform: base }, { transform: `${base} translate(${dx}px, ${dy}px) scale(1.08)` }, { transform: base }], { duration: dur, easing: 'ease-in-out' });
           // skrit zavihek ne poganja animacij → ne čakaj v nedogled
           await Promise.race([anim.finished.catch(() => {}), sleep(dur + 120)]);
@@ -1031,7 +1042,12 @@ export class DuelView {
       }
       if (e.t === 'trap' || e.t === 'cast') {
         SND.play(e.t === 'trap' ? 'trap' : 'spell');
-        if (!quick) { this.spellShow(nv, e.uid, e.t === 'trap', e.p === this.me && !this.tv); await sleep((e.p === this.me && !this.tv ? 520 : 900) * k); }
+        if (!quick) {
+          const ms = (e.p === this.me && !this.tv ? 520 : 900) * k;
+          G?.spell(e.target ? [R.querySelector(`[data-uid="${e.target}"]`)] : [], elOf(e.uid), { trap: e.t === 'trap', k, wait: ms / 1000 });
+          this.spellShow(nv, e.uid, e.t === 'trap', e.p === this.me && !this.tv);
+          await sleep(ms);
+        }
         else if (e.p !== this.me) this.banner(`${e.t === 'trap' ? 'Zanka' : 'Urok'}: ${nameOf(nv, e.uid)}`);
       }
     }
@@ -1043,8 +1059,10 @@ export class DuelView {
       for (const e of dying) {
         const c = R.querySelector(`[data-uid="${e.uid}"]`);
         if (!c) continue;
+        (this.gone ||= new Set()).add(e.uid);
         this.float(c, LBL[e.t], e.t === 'bounce' ? 'info' : 'kill');
         const grave = (e.t === 'destroy' || e.t === 'tribute') && !quick && R.querySelector(`[data-grave="${this.D(e.p)}"]`);
+        if ((e.t === 'destroy' || e.t === 'exile') && G?.shatter(c, why[events.indexOf(e)], { grave: grave || null, k, quick })) continue;
         if (grave) this.flyTo(c, grave); else c.classList.add(e.t === 'bounce' ? 'ak-anim-bounce' : 'ak-anim-die');
       }
       await sleep(quick ? 140 : 430 * k);
@@ -1053,12 +1071,16 @@ export class DuelView {
   }
 
   postAnimate(events) {
-    const R = this.root;
-    for (const e of events) {
+    const R = this.root, G = this.gfx, quick = this.fast, k = this.k, V = this.view;
+    const elOf = u => elementOf(typeof u === 'string' && V.cards[u]?.id ? defOf(V, u) : null);
+    const why = G ? causes(events, elOf) : [];
+    for (const [i, e] of events.entries()) {
       if (e.t === 'summon') {
         const c = R.querySelector(`[data-uid="${e.uid}"]`);
         const lv = e.down ? 0 : defOf(this.view, e.uid).level | 0;
-        if (lv >= 7 && c && !this.fast && !reduced()) this.bigSummon(c, lv);
+        const legend = !e.down && isLegend(defOf(V, e.uid));
+        const fx = !e.down && !!c && !!G?.summon(c, elOf(e.uid), { legend, k, quick });
+        if ((lv >= 7 || (legend && fx)) && c && !this.fast && !reduced()) this.bigSummon(c, lv, fx, legend ? defOf(V, e.uid).name : '');
         else c?.classList.add('ak-anim-drop');
         if (this.tv && !e.down) this.tvLast(this.view, e.uid);
         SND.play(e.down ? 'set' : 'place');
@@ -1076,12 +1098,13 @@ export class DuelView {
         if (d === 0 && !this.tv) SND.play('draw', { gain: 0.6 });
       }
       if (e.t === 'damage') {
+        G?.pulse(R.querySelector(`[data-vit="${this.D(e.p)}"]`), why[i], { k, quick });
         this.float(R.querySelector(`[data-vit="${this.D(e.p)}"]`), `−${e.amount}`, 'dmg big');
         const bar = R.querySelector(`[data-bar="${this.D(e.p)}"]`);
         if (bar) { bar.classList.remove('ak-anim-hit'); void bar.offsetWidth; bar.classList.add('ak-anim-shake', 'ak-anim-hit'); setTimeout(() => bar.classList.remove('ak-anim-hit'), 900); }
         SND.play('hit');
       }
-      if (e.t === 'heal') { this.float(R.querySelector(`[data-vit="${this.D(e.p)}"]`), `+${e.amount}`, 'heal'); SND.play('heal'); }
+      if (e.t === 'heal') { this.float(R.querySelector(`[data-vit="${this.D(e.p)}"]`), `+${e.amount}`, 'heal'); G?.pulse(R.querySelector(`[data-vit="${this.D(e.p)}"]`), elementOf({ element: 'Svetloba' }), { k, quick, up: true }); SND.play('heal'); }
       if (e.t === 'reveal') { const c = R.querySelector(`[data-uid="${e.uid}"]`); if (c) { c.classList.add('ak-anim-flip'); this.float(c, 'Razkrito!', 'info'); } if (this.tv) this.tvLast(this.view, e.uid); }
       if (e.t === 'buff') {
         const c = R.querySelector(`[data-uid="${e.uid}"]`);
@@ -1090,7 +1113,7 @@ export class DuelView {
         if (c && t) this.float(c, t, (e.atk || e.def) < 0 ? 'dmg' : 'heal');
       }
       if (e.t === 'negate') this.banner('Preklicano!');
-      if (e.t === 'wake') { const c = R.querySelector(`[data-uid="${e.uid}"]`); if (c) { c.classList.add('ak-anim-wake'); setTimeout(() => c.classList.remove('ak-anim-wake'), 900); } SND.play('buff'); }
+      if (e.t === 'wake') { const c = R.querySelector(`[data-uid="${e.uid}"]`); if (c) { G?.pulse(c, elOf(e.uid), { k, quick, up: true }); c.classList.add('ak-anim-wake'); setTimeout(() => c.classList.remove('ak-anim-wake'), 900); } SND.play('buff'); }
       if (e.t === 'rule') { this.root.querySelector('[data-rulebar]')?.classList.add('ak-anim-flash'); setTimeout(() => this.root.querySelector('[data-rulebar]')?.classList.remove('ak-anim-flash'), 700); }
       if (e.t === 'turn' && e.turn > 1) { this.banner(this.tv ? `Na potezi: ${this.nm(e.p)}` : e.p === this.me ? 'Tvoja poteza' : this.quad ? `${this.ally(e.p) ? '🤝 ' : ''}${this.nm(e.p)}` : 'Poteza nasprotnika'); this.showSeat(e.p); }
     }
@@ -1126,21 +1149,25 @@ export class DuelView {
     an.finished.catch(() => {}).finally(() => g.remove());
     setTimeout(() => g.remove(), 900);
   }
-  /** Priklic bitja ravni 7+: žarki, stresanje mize, velik pristanek. */
-  bigSummon(c, lv) {
+  /** Priklic bitja ravni 7+ ali legende: žarki, stresanje mize, velik pristanek. fx = plast učinkov že riše svoje (brez CSS žarkov). */
+  bigSummon(c, lv, fx = false, legend = '') {
+    const long = fx && legend ? this.k : 1;
     c.classList.add('ak-anim-big');
-    setTimeout(() => c.classList.remove('ak-anim-big'), 1100);
-    const r = c.getBoundingClientRect();
-    const w = document.createElement('div');
-    w.className = 'ak-rays' + (lv >= 8 ? ' is-8' : '');
-    w.style.left = r.left + r.width / 2 + 'px';
-    w.style.top = r.top + r.height / 2 + 'px';
-    document.body.appendChild(w);
-    setTimeout(() => w.remove(), 1300);
+    if (long > 1) c.style.animationDuration = long + 's';
+    setTimeout(() => c.classList.remove('ak-anim-big'), 1100 * long);
+    if (!fx) {
+      const r = c.getBoundingClientRect();
+      const w = document.createElement('div');
+      w.className = 'ak-rays' + (lv >= 8 ? ' is-8' : '');
+      w.style.left = r.left + r.width / 2 + 'px';
+      w.style.top = r.top + r.height / 2 + 'px';
+      document.body.appendChild(w);
+      setTimeout(() => w.remove(), 1300);
+    }
     const duel = this.root.querySelector('.ak-duel');
-    duel?.classList.add('ak-anim-quake');
-    setTimeout(() => duel?.classList.remove('ak-anim-quake'), 650);
-    this.banner(`Raven ${lv}!`);
+    const quake = () => { duel?.classList.add('ak-anim-quake'); setTimeout(() => duel?.classList.remove('ak-anim-quake'), 650); };
+    if (fx && legend) setTimeout(quake, 460 * long); else quake();   // legenda pristane po zbiranju moči
+    this.banner(fx && legend ? `✦ ${legend} ✦` : `Raven ${lv}!`);
     SND.play('destroy', { rate: 0.6, gain: 0.7 });
   }
 
