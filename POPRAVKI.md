@@ -32,7 +32,7 @@ Ostale točke (A5, P2, P3, G1a) se lahko naredijo kadarkoli.
   Merilo: opazno širša mesta, brez drsenja, telefon 375 × 812 ostane tak ali boljši. TV in 2 proti 2 preveriti posebej.
 - ⬜ **A3. Izbira decka.** Zdaj samo besedilo. Dodati glavno karto, krivuljo ravni in slog igre (napad, obramba, zanke);
   nasprotnikov deck strnjen, ker podvoji dolžino strani.
-- ✅ **A4. Učinki po elementih.** *Narejeno 21. 12. 2026 (`@@A4`):* plast WebGL2 `ui/fx.js` + `ui/fx-glsl.js`; stare animacije so
+- ✅ **A4. Učinki po elementih.** *Narejeno 21. 12. 2026 (`74b415e`):* plast WebGL2 `ui/fx.js` + `ui/fx-glsl.js`; stare animacije so
   rezerva. Opis: `games/arkana/README.md`, »Učinki po elementih«. Prej: Napad, urok in uničenje imajo skoraj enako animacijo za vse karte (`animate`,
   `postAnimate`, `bigSummon` v `ui/board.js`). Plast WebGL čez mizo: ogenj, voda, zemlja, veter, svetloba, senca, razpad
   karte; svoj prihod za legendarna bitja. Obvezno: zdajšnje animacije kot rezerva, »Hitro«, `prefers-reduced-motion`, telefon.
