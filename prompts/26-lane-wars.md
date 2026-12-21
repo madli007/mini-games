@@ -1,11 +1,14 @@
-# Prompt za AI agenta: Lane wars skozi dobe (nova igra)
+# Prompt za AI agenta: Lane wars skozi dobe (nova igra, 1. del od 7)
 
-> **Stanje:** ⬜ čaka — lahko takoj (predpogoj 01 je narejen)
+> **Stanje:** ⬜ čaka — lahko takoj (predpogoj 01 je narejen) — 1/7 serije, sledijo 92–97
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/26-lane-wars.md in ga v celoti izvedi.«**
 >
 > Ozadje: točka 3 v `PREDLOGI-IGER.md` (»Lane wars skozi dobe«), vnos `lane-wars` v `games.json` je zdaj `soon`.
+> **Najprej preberi [`prompts/lane-wars/NACRT.md`](lane-wars/NACRT.md)**: načrt serije (7 promptov), arhitektura
+> in odločitve, ki jih ta del pripravi za poznejše dele (strani in ekipe, steze, `mods`, ljudstvo, cilji, determinizem).
+> Ta del je **cela igra za enega igralca** (proti AI in dnevni izziv). 1v1 online pride v promptu 95.
 > Žanr: dve bazi na koncih ene steze, igralca pošiljata enote, ki same korakajo in se bijejo, z izkušnjami pa
 > napredujeta skozi dobe. **Ime, enote, grafika, zvok in posebne sposobnosti so naši** — ne posnemaj nobene
 > obstoječe igre (imena, videz enot, napisi, vrstni red enot, zvoki).
@@ -16,8 +19,8 @@
 
 - **Ime:** Lane wars skozi dobe
 - **id / mapa:** `lane-wars` → `games/lane-wars/`
-- **Kratek opis:** »Pošiljaj enote po stezi, gradi stolpe in napreduj od kamene dobe do vesolja. Proti AI, dnevni izziv ali 1v1.«
-- **Način:** `realtime` · **Igralci:** 1–2 (+ neobvezno gledalci) · **Oznake:** `strategija`, `daily`, `akcija`
+- **Kratek opis:** »Pošiljaj enote po stezi, gradi stolpe in napreduj od kamene dobe do vesolja. Proti AI ali dnevni izziv.«
+- **Način:** `single` (95 ga spremeni v `realtime`) · **Igralci:** 1 (95 doda 1v1) · **Oznake:** `strategija`, `daily`, `akcija`
 - **Rezultat:** točke dnevnega izziva (več je bolje, `desc`, enota `točk`).
 
 ### Osnovna pravila
@@ -46,33 +49,35 @@
   plazma ščitnik, **mech**.
 - Celotna igra traja 8–15 min proti srednjemu AI. Vse številke (cene, HP, pragovi) v **enem modulu**
   (`balance.js`) in stran z drsniki `?debug=1` za uravnoteženje (hitrost igre ×1/×2/×4, zlato, takojšnja doba).
+- **Pavza** (Esc / gumb) in hitrost ×1/×2 v solo igri; oboje je v zanki igre (`game.js`), ne v simulaciji.
 
 ### Načini
 1. **Proti AI** — težavnosti Lahko / Srednje / Težko. AI uporablja **iste ukaze in pravila kot igralec** (brez
    goljufanja z zlatom ali informacijami; Težko sme le hitreje reagirati in bolje izbirati protiukrepe).
    AI: ekonomija (kdaj varčevati za dobo), odziv na nasprotnikove enote (protiukrepi), obramba s stolpi,
-   uporaba posebne sposobnosti, ko je na stezi dovolj nasprotnikov.
-2. **Dnevni izziv** — `hub.dailySeed()` določi AI (osebnost: agresiven / ekonomist / stolpar), modifikator dneva
-   (npr. »dvojno zlato za uboje«, »stolpi so dražji«, »začneš v srednjem veku«) in časovno omejitev. Šteje
-   **prvi poskus** za lestvico (`hub.submitScore`), naslednji so vadba. Točke: zmaga + preostali HP baze +
-   bonus za hitrost + doseženo dobo; poraz da delne točke (škoda bazi, doba). Formula v `logic` modulu + testi.
-3. **1v1 online** — soba prek `hub.createRoom` / `ui.lobby` (koda, `?room=`). Gledalci (do 8) lahko spremljajo
-   (TV pogled), a ne igrajo.
+   uporaba posebne sposobnosti, ko je na stezi dovolj nasprotnikov. Zgradi ga tako, da ima **osebnost**
+   (uteži: agresiven / ekonomist / stolpar) ločeno od **težavnosti** — kampanja (92) bo kombinirala obe.
+2. **Dnevni izziv** — `hub.dailySeed()` določi AI (osebnost), modifikator dneva (npr. »dvojno zlato za uboje«,
+   »stolpi so dražji«, »začneš v srednjem veku«) in časovno omejitev. Šteje **prvi poskus** za lestvico
+   (`hub.submitScore`), naslednji so vadba. Porabljen poskus se shrani **online** (`hub.loadSave`/`writeSave` prek
+   `shared/progress.js`, vzorec `games/skoki/cloud.js`), ne samo v `localStorage`. Točke: zmaga + preostali HP baze
+   + bonus za hitrost + doseženo dobo; poraz da delne točke (škoda bazi, doba). Formula v `daily.js` + testi.
 
-### Multiplayer: lockstep (pošiljajo se samo ukazi)
-- Simulacija je **deterministična**: fiksen korak (npr. 20 tickov/s), samo celoštevilska/fiksna aritmetika ali
-  skrbno zaokroževanje (brez `Math.random`, brez odvisnosti od FPS), naključje le iz seeda igre.
-- Ukazi: `train(unitId)`, `cancel(slot)`, `tower(slot, towerId)`, `sell(slot)`, `buySlot`, `evolve`, `special`.
-  Ukaz se izvede na **ticku T + zamik** (npr. 6 tickov ≈ 300 ms), da ga drugi odjemalec prejme pravočasno.
-- **Host je ura:** vsak tick (ali paket po npr. 2 tickih) pošlje potrditev s seznamom ukazov obeh igralcev za ta
-  tick; gost simulira le do zadnjega potrjenega ticka (če zaostaja, malo pospeši; če čaka, pokaže »čakam na
-  povezavo …«). Host preverja veljavnost ukazov (dovolj zlata ipd.) — neveljavni se zavržejo enako na obeh straneh.
-- **Hash stanja** vsakih ~2 s; ob razhajanju host pošlje **posnetek stanja** (snapshot) in gost nadaljuje iz njega
-  (zapiši v konzolo kot opozorilo; v testih mora do razhajanja priti 0-krat).
-- **Ponovna povezava:** osvežitev strani → `joinRoom(hub.roomFromUrl())` → zahtevaj snapshot + nadaljuj.
-- **Prenos hosta** (`room.on('hostChanged')`): preostali igralec postane ura in nadaljuje iz zadnjega potrjenega
-  ticka; igra je med tem na pavzi. Če se odsotni ne vrne v 30 s, zmaga preostali (predaja). Gumb **Predaj**.
-- Pri gledalcih: dobivajo isti tok ukazov (ali redke snapshote) in samo izrisujejo.
+### Determinizem (za teste, dnevni izziv, posnetke in poznejši lockstep v 95)
+- Simulacija je **deterministična**: fiksen korak 20 tickov/s, samo celoštevilska aritmetika ali skrbno
+  zaokroževanje (brez `Math.random`, brez odvisnosti od FPS), naključje le iz seeda v stanju. Stanje je čist JSON.
+- Ukazi `{ t, side, … }`: `train(unitId)`, `cancel(slot)`, `tower(slot, towerId)`, `sell(slot)`, `buySlot`, `evolve`,
+  `special`. Tudi v solo igri gre ves vnos igralca in AI-ja skozi ukaze in `step(st, ukazi)`; neveljaven ukaz
+  (premalo zlata, polna vrsta, ni naslednje dobe) se zavrže, razlog vrne `commands.js`.
+- `hashState(st)` in zapis vseh ukazov z ukazom ticka (v 95 iz tega nastanejo posnetki in lockstep).
+- Zanka igre nadomesti zamujene korake, če je bil zavihek nekaj časa skrit (`step` mora biti hiter).
+
+### Priprava za poznejše dele (glej `NACRT.md`, »Arhitektura«)
+Za to ni UI-ja in ni vsebine, le oblika podatkov in testi, da 92–96 ne bodo zahtevali predelave:
+`st.sides[]` s `team` in `st.bases[team]`, `st.lanes[]` (ena steza), enota ima `lane`; vse spremembe pravil
+(modifikator dneva) gredo skozi `mods.js`; `side.faction = null`; `createState({ goals })` s privzetim ciljem
+»uniči bazo« in `st.result`. Igralec je stran 0, AI stran 1, simulacija pa nikjer ne predpostavlja, da je
+»igralec« poseben (oba dajeta iste ukaze).
 
 ### Postavitev zaslona in kontrole
 - **Namizje:** steza vodoravno čez širino, spodaj vrstica: zlato, XP do naslednje dobe, gumbi enot (ikona, cena,
@@ -87,35 +92,40 @@
   hoje in napada — 2–4 sličice ali »squash & stretch«), številke škode, delci (prah, iskre, eksplozije), tresenje
   kamere pri posebnih sposobnostih. Ozadje s paralakso po dobah (jame in ognji → grad → polja s topovi → mesto →
   vesoljska postaja). Vsaka doba svoja paleta.
+- Izris naj gre skozi `sprites.js` z eno funkcijo na enoto, stolp in bazo, da 97 lahko doda slike in ohrani rezervo.
 - Pri 2×20 enotah + delcih tekoče 60 FPS na namizju in ≥ 40 FPS na telefonu (izmeri in zapiši v `PROGRESS.md`).
 - Zvok z **WebAudio sintezo** (udarci, streli, eksplozije, fanfara ob novi dobi), gumb za utišanje (shrani v storage).
+- **Kenney: ne v tem delu**, ker je izris proceduralen in zvok sintetiziran. Kenney zvoki in AI grafika so prompt 97.
 
 ### Hub
-- **Dosežki (vsaj 6):** `prva-zmaga` (premagaj AI), `vesolje` (doseži dobo Vesolje), `tezko` (premagaj AI na Težko),
-  `brez-stolpov` (zmagaj brez enega stolpa), `zgodnja-doba` (zmagaj, ne da bi zapustil prvi dve dobi),
-  `1v1-zmaga` (zmagaj online), `nedotaknjen` (zmagaj z ≥ 90 % HP baze).
-- **XP (`hub.awardXp`):** 20 za odigrano igro, +40 za zmago proti AI (×1/×1,5/×2 po težavnosti), +60 za zmago 1v1.
-- `hub.reportGame({ won, players, score, daily })` po vsaki igri, za vsakega igralca enkrat (tudi v 1v1).
-- `hub.reportEvent`: `lane-wars:win`, `lane-wars:age` (doseženo število dob), `lane-wars:kills`, `lane-wars:mp-win`.
+- **Dosežki (vsaj 6, v `shared/achievements.js`):** `prva-zmaga` (premagaj AI), `vesolje` (doseži dobo Vesolje),
+  `tezko` (premagaj AI na Težko), `brez-stolpov` (zmagaj brez enega stolpa), `zgodnja-doba` (zmagaj, ne da bi zapustil
+  prvi dve dobi), `nedotaknjen` (zmagaj z ≥ 90 % HP baze). Dosežek za 1v1 doda 95.
+- **XP (`hub.awardXp`):** 20 za odigrano igro, +40 za zmago proti AI (×1/×1,5/×2 po težavnosti).
+- `hub.reportGame({ won, players, score, daily })` po vsaki igri.
+- `hub.reportEvent`: `lane-wars:win`, `lane-wars:age` (doseženo število dob), `lane-wars:kills`.
 - **Naloge** v `games.json`, npr. e: »Odigraj igro Lane wars«, m: »Ubij 50 enot v Lane wars«, h: »Doseži dobo
   Vesolje«, w: »Zmagaj 3 igre Lane wars ta teden«.
 
-### Moduli (predlog)
+### Moduli (predlog, glej tudi `NACRT.md`)
 `balance.js` (vse številke), `sim.js` (čista deterministična simulacija: stanje, `step(state, commands)`, boj,
-ekonomija, dobe, sposobnosti — **brez DOM-a**), `commands.js` (validacija ukazov), `ai.js` (AI kot generator
-ukazov), `daily.js` (seed → AI + modifikator, točkovanje), `net.js` (lockstep, hash, snapshot, hostChanged),
-`render.js` + `sprites.js` (canvas), `audio.js`, `ui-bar.js` (gumbi), `game.js` (vstop).
+ekonomija, dobe, sposobnosti — **brez DOM-a**), `commands.js` (validacija ukazov), `mods.js` (modifikatorji),
+`ai.js` (AI kot generator ukazov), `daily.js` (seed → AI + modifikator, točkovanje), `cloud.js` (dnevni poskus online),
+`render.js` + `sprites.js` (canvas), `audio.js`, `ui-bar.js` (gumbi), `game.js` (vstop). Mreže (`net.js`) v tem delu **ni**.
 
 ### Testi (`tests/lane-wars.js`, vključi v `tests/tests.js`)
-- Determinizem: ista seed + isti ukazi → isti hash po 5000 tickih (dvakrat zaporedoma in s kloniranim stanjem).
+- Determinizem: ista seed + isti ukazi → isti hash po 5000 tickih (dvakrat zaporedoma in s kloniranim stanjem
+  sredi igre, `JSON.parse(JSON.stringify(st))`).
 - Boj: protiukrepi, doseg, ustavljanje kolone, stolpi, posebne sposobnosti, konec igre.
 - Ekonomija: neveljaven ukaz (premalo zlata, polna vrsta, ni naslednje dobe) se zavrže.
+- Priprava: `mods` lahko velja samo za eno stran; cilj `baza` nastavi `st.result`.
 - AI proti AI: 20 tihih iger Srednje proti Lahko → Srednje zmaga večino; nobena igra ne traja dlje od omejitve;
-  izmeri ms na igro.
+  izmeri ms na igro. Tudi osebnosti med seboj (nobena ne zmaga skoraj vedno).
 - Točkovanje dnevnega izziva in izbira AI/modifikatorja iz seeda.
 
-### Kasneje (ne v tem promptu, zapiši v `PROGRESS.md`)
-2v2 ali 3 steze, kozmetika v trgovini (barve baze, zastave), turnir, ponovitve (replay iz ukazov je že skoraj zastonj).
+### Kasneje (ne v tem promptu — načrt je v `prompts/lane-wars/NACRT.md`)
+Kampanja (92), nadgradnje in drevo (93), ljudstva (94), 1v1 online in posnetki (95), več stez in 2v2 (96), grafika,
+zvok, vodič in kozmetika (97). **V tem delu zanje ne dodajaj gumbov ali menijev »kmalu«.**
 
 ---
 
@@ -127,24 +137,21 @@ dnevnik, meritve, »Ni bilo preverjeno«).
 
 ### Najprej preberi
 1. `CLAUDE.md` — pravila repoja.
-2. `shared/README.md` — API (`hub`, `room`, `ui`) s primeri.
-3. `games/reakcija/` — referenčna igra (solo z dnevnim seedom + multiplayer s prenosom hosta).
-4. `games/rusilec/` — realtime igra s hostom (kako se tam pošilja stanje in rešuje `hostChanged`).
+2. `shared/README.md` — API (`hub`, `ui`) s primeri.
+3. `prompts/lane-wars/NACRT.md` — načrt serije in arhitektura.
+4. `games/alu-obramba/` — referenčna igra z deterministično simulacijo (`sim.js`, ukazi, `hashState`, `balance.js`,
+   avtopilot, dnevni izziv, `cloud.js`). Uporabi iste vzorce.
 
 ### Tehnično
 - Igra v `games/lane-wars/`, **brez build koraka**, ES moduli, relativne poti, besedila v slovenščini.
 - `<body class="mg">`, `<link rel="stylesheet" href="../../shared/ui.css">` in `../../shared/cosmetics.css`, svoj CSS le za posebnosti igre.
 - `import { hub, ui } from '../../shared/hub.js'`; `await hub.init({ gameId: 'lane-wars' })`; `ui.header({ title })`.
 - Uporabi `shared/` za profil, XP (`hub.awardXp`), dosežke (`hub.unlock`), lestvice (`hub.submitScore`,
-  `ui.leaderboard`), dnevni seed (`hub.dailySeed`, `hub.rng`), sobe (`hub.createRoom`, `hub.joinRoom`,
-  `hub.roomFromUrl`, `ui.lobby`), konec igre (`ui.results`), `ui.toast`, `ui.modal`, `ui.countdown`.
-- **Po vsaki odigrani igri pokliči `hub.reportGame({ won, players, score, daily })`** — v solo in v multiplayerju,
-  enkrat na igralca. Posebne dogodke za naloge sporoči s `hub.reportEvent('lane-wars:<ime>', vrednost)`.
-  Igralce prikazuj z `ui.who(p)` / `ui.avatar(p)`, da se vidi kozmetika.
-- Multiplayer: realtime prek `room.send` (ne pišemo v bazo za vsak tick). Podpri **prenos hosta** in **ponovno
-  povezavo** (opisano zgoraj).
-- Lastne tabele niso potrebne. Če jih vseeno dodaš: `supabase/games/lane-wars.sql` (idempotentno, RLS vklopljen),
-  poženi kot migracijo, če imaš Supabase MCP, in preveri `get_advisors`; sicer zapiši v `PROGRESS.md`, kaj pognati.
+  `ui.leaderboard`), dnevni seed (`hub.dailySeed`, `hub.rng`), napredek (`shared/progress.js`), konec igre
+  (`ui.results`), `ui.toast`, `ui.modal`, `ui.countdown`.
+- **Po vsaki odigrani igri pokliči `hub.reportGame({ won, players, score, daily })`**. Posebne dogodke za naloge
+  sporoči s `hub.reportEvent('lane-wars:<ime>', vrednost)`. Igralce prikazuj z `ui.who(p)` / `ui.avatar(p)`.
+- Lastne tabele niso potrebne.
 - Čisto logiko v ločene module brez DOM-a, testi v `tests/`.
 - Telefon (portret, 375 px) in namizje.
 
@@ -153,13 +160,16 @@ dnevnik, meritve, »Ni bilo preverjeno«).
 2. **Konzola brez napak** v igri in na dashboardu.
 3. `node tests/run-node.mjs` in `tests.html` uspešni.
 4. Odigraj celo igro proti AI (vsaj do 3. dobe; z `?debug=1` hitrost ×4 do konca) in dnevni izziv.
-5. Multiplayer v **offline načinu** (`?offline=1`) v 2 zavihkih (+ 1 gledalec): ustvari sobo, pridruži se s kodo in
-   prek `?room=`, odigraj do konca, odhod hosta sredi igre, osvežitev strani gosta, **ni razhajanja hasha**.
+5. Offline način (`?offline=1`): igra proti AI in dnevni izziv delujeta, poskus dneva ostane porabljen po osvežitvi.
 6. Izgled na **telefonu (375×812)** in **namizju**: posnemi zaslone, sam jih preglej in popravi, kar je neurejeno.
-7. V `games.json` spremeni vnos `lane-wars` iz `soon` v **`live`**, posodobi opis, `players`, oznake, `scoreOrder`,
-   `scoreUnit` in dodaj `quests` (test sheme mora uspeti).
-8. Posodobi `PROGRESS.md`, `games/lane-wars/README.md` (pravila, balans, lockstep protokol) in **stanje prompta**:
-   vrstica na vrhu prompta → ✅ s commitom, vrstica v `prompts/README.md`, oznaka pri točki 3 v `PREDLOGI-IGER.md`.
-9. **Commit** na `main` z opisnim sporočilom. Ne pushaj.
+7. V `games.json` spremeni vnos `lane-wars` iz `soon` v **`live`**, posodobi opis, `players`, `mode`, oznake,
+   `scoreOrder`, `scoreUnit` in dodaj `quests` (test sheme mora uspeti).
+8. Posodobi `PROGRESS.md`, `games/lane-wars/README.md` (pravila, balans, oblika stanja in ukazov), korenski `README.md`
+   in **stanje prompta**: vrstica na vrhu prompta → ✅ s commitom, vrstica v `prompts/README.md` in seznam »Kaj lahko
+   poženem zdaj« (odklenjena sta 92 in 94, 95 in 97), oznaka pri točki 3 v `PREDLOGI-IGER.md`, tabela in dnevnik v
+   `prompts/lane-wars/NACRT.md`.
+9. V `prompts/92-lane-wars-kampanja.md` dopiši razdelek **»Spoznanja iz 1. dela«** (API simulacije, oblika ukazov in
+   `mods`, AI, meritve, kaj je drugače od načrta). V 94, 95 in 97 dodaj eno vrstico s sklicem nanj.
+10. **Commit** na `main` z opisnim sporočilom. Ne pushaj.
 
 V končnem odgovoru kratko povzemi: kaj je narejeno, kako igrati, rezultati AI-proti-AI, zmogljivost in kaj ni bilo preverjeno.

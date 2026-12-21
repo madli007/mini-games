@@ -19,7 +19,7 @@ Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/READM
 | 36. Smučarski skoki | ✅ vse tri faze (tekma, dnevni izziv, letalnica, svetovni pokal, kariera, oprema v trgovini), prave skakalnice ✅ | `games/skoki/`, prompti 11, 12, 29, 13 |
 | 37. Hrčkov minigolf | 🟡 | prompt 10 (JS); Godot različica Minigolf 3D ✅ (prompt 80) |
 | 41. Druga pinball miza (Božični pinball) + več igralcev | 🟡 | prompti 22 ✅ (motor), 23 ✅ (miza), 24 ✅ (pravila), 25 (več igralcev) čaka |
-| 3. Lane wars skozi dobe | 📝 | prompt 26 |
+| 3. Lane wars skozi dobe | 📝 | prompti 26, 92–97 ([načrt](prompts/lane-wars/NACRT.md)) |
 | 16. Tarče (aim trainer) | 📝 | prompt 27 |
 | 6. Motorist (fizikalni trial) | ✅ 1.–3. del (dirka v živo, sezona, trgovina), turnirji, naključne proge | `games/motorist/` (prompti 32, 33, 34, 54, 55) |
 | 61. Kresnik (klasični 2D platformer) | 📝 | prompti 36–39 |
@@ -73,7 +73,7 @@ Zahtevnost: ★ = lahko v enem promptu, ★★ = en prompt z multiplayerjem, ★
 
 ### Stil Age of War / Miniclip
 
-3. 📝 **Lane wars skozi dobe** ★★ — prompt [`26-lane-wars`](prompts/26-lane-wars.md)
+3. 📝 **Lane wars skozi dobe** ★★ — serija 7 promptov, [načrt](prompts/lane-wars/NACRT.md): [`26-lane-wars`](prompts/26-lane-wars.md) (osnova), [`92`](prompts/92-lane-wars-kampanja.md) kampanja, [`93`](prompts/93-lane-wars-nadgradnje.md) nadgradnje, [`94`](prompts/94-lane-wars-ljudstva.md) ljudstva, [`95`](prompts/95-lane-wars-dvoboj.md) dvoboj, [`96`](prompts/96-lane-wars-steze.md) steze in 2v2, [`97`](prompts/97-lane-wars-grafika.md) grafika
    - Dve bazi, po stezi pošiljaš enote, z XP napreduješ iz kamene dobe v srednji vek, nato v moderno dobo in na koncu v futur.
    - Lahko igraš proti AI ali 1v1 online. Ker igralca pošiljata samo ukaze »pošlji enoto X«, se igra lepo sinhronizira.
 4. ⬜ **Obramba gradu** ★
