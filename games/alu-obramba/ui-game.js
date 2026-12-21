@@ -73,24 +73,26 @@ export function loadout(el, { level, allowed, slots, pick, goal, title, note = '
         const i = +b.dataset.i;
         peek(b, () => b.dataset.out);
         b.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); move(i, i + (e.key === 'ArrowLeft' ? -1 : 1)); } });
-        // vlečenje: premik > 8 px = prestavi v režo pod prstom, sicer klik = odstrani
+        // vlečenje kot pri seznamu: stroj drsi levo/desno, ostali se mu sproti umikajo; brez premika = klik = odstrani
         b.addEventListener('pointerdown', e => {
           if (e.button) return;
-          const x0 = e.clientX, y0 = e.clientY; let drag = false, over = i;
+          const btns = [...box.querySelectorAll('[data-out]')], rs = btns.map(c => c.getBoundingClientRect());
+          const n = btns.length, step = n > 1 ? rs[1].left - rs[0].left : rs[0].width;
+          const x0 = e.clientX, y0 = e.clientY; let drag = false, to = i;
           b.setPointerCapture(e.pointerId);
           const mv = ev => {
-            if (!drag && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) { drag = true; b.classList.add('drag'); }
+            if (!drag && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 6) { if (n < 2) return; drag = true; b.classList.add('drag'); box.classList.add('sorting'); }
             if (!drag) return;
-            b.style.transform = `translate(${ev.clientX - x0}px, ${ev.clientY - y0}px)`;
-            const all = [...box.children]; over = i;
-            all.forEach((c, j) => { const r = c.getBoundingClientRect(); if (ev.clientX >= r.left && ev.clientX <= r.right) over = j; c.classList.toggle('over', drag && j === over && j !== i); });
+            const dx = Math.max(rs[0].left - rs[i].left, Math.min(rs[n - 1].left - rs[i].left, ev.clientX - x0));
+            b.style.transform = `translateX(${dx}px) scale(1.1)`;
+            to = Math.max(0, Math.min(n - 1, Math.round(i + dx / step)));
+            btns.forEach((c, j) => { if (j !== i) c.style.transform = i < j && j <= to ? `translateX(${-step}px)` : to <= j && j < i ? `translateX(${step}px)` : ''; });
           };
           const up = ev => {
             b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up);
             if (!drag) { if (ev.type === 'pointerup') remove(b.dataset.out); return; }
-            b.style.transform = ''; b.classList.remove('drag');
-            [...box.children].forEach(c => c.classList.remove('over'));
-            if (over !== i) move(i, Math.min(over, sel.length - 1)); else say(status);
+            box.classList.remove('sorting'); b.classList.remove('drag'); btns.forEach(c => { c.style.transform = ''; });
+            if (to !== i && ev.type === 'pointerup') move(i, to); else say(status);
           };
           b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
         });

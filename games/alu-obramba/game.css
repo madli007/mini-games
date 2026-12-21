@@ -186,8 +186,8 @@
 .ao-load__slots > * { flex: 0 1 52px; aspect-ratio: 1; min-width: 44px; display: grid; place-items: center; border-radius: 8px; border: 2px dashed #465a86; background: none; padding: 0; }
 .ao-load__slots button { position: relative; border-style: solid; background: linear-gradient(180deg, #8ba1bd, #64799a); cursor: grab; touch-action: none; }
 .ao-load__slots button kbd { position: absolute; left: 2px; top: 1px; font-size: 11px; font-weight: 800; line-height: 1; color: #fff; text-shadow: 0 1px 2px #000; pointer-events: none; }
-.ao-load__slots button.drag { z-index: 2; cursor: grabbing; box-shadow: 0 6px 14px #0009; }
-.ao-load__slots .over { border-color: var(--mg-yellow); border-style: solid; }
+.ao-load__slots.sorting button { transition: transform .12s ease-out; }
+.ao-load__slots button.drag { z-index: 2; cursor: grabbing; transition: none; border-color: var(--mg-yellow); box-shadow: 0 4px 12px #0009; }
 .ao-load__grid { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); overflow-y: auto; min-height: 120px; padding: 2px; touch-action: pan-y; }
 .ao-load__grid button { position: relative; display: flex; flex-direction: column; align-items: center; padding: 4px 4px 6px; border-radius: 9px; font: inherit; color: #fff; cursor: pointer; background: linear-gradient(180deg, #7c93b1, #51658a); border: 2px solid #0c1226; }
 .ao-load__grid b { font-size: 14px; line-height: 1.1; min-height: 2.2em; display: grid; place-items: center; text-align: center; }
