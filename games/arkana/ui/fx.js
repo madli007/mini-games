@@ -4,7 +4,7 @@
    shatter, pulse) takoj vrne true (učinek teče sam) ali false → DuelView predvaja navadno animacijo (rezerva: ni WebGL2,
    izgubljen kontekst, skrit zavihek, prepočasna naprava). Učinki nikoli ne čakajo in ne zamikajo dvoboja.
    Riše samo iz tega, kar je že na zaslonu, in iz podanega elementa (elementOf javnega pogleda), zato ne more izdati skrite karte.
-   Na strani živi največ en kontekst (nova miza sprosti prejšnjega). Senčilniki: ui/fx-glsl.js. Čista logika (test
+   Na strani živi največ en kontekst (nova miza ali paketek, ui/pack3d.js, sprosti prejšnjega). Senčilniki: ui/fx-glsl.js. Čista logika (test
    tests/arkana-fx.js): elementOf, isLegend, causes, quality. Nastavitev »Učinki« in samodejno znižanje: ui/fx-settings.js.
    ===================================================================== */
 import * as G from './fx-glsl.js';
@@ -71,19 +71,23 @@ let live = null, made = 0, software = false;
 /** Za preizkus: koliko kontekstov je živih in koliko jih je bilo ustvarjenih. */
 export const fxInfo = () => ({ live: live ? 1 : 0, made, fx: live });
 
-export function createFx() {
+/** Cls: podrazred plasti (3D paketek, ui/pack3d.js); isti nadzor konteksta, nastavitve in programskega izrisa. */
+export function createFx(Cls = Fx) {
   live?.dispose();
   const plan = fxPlan(loadFx());
   if (!plan || (plan.auto && software)) return null;   // izklopljeno ali programski izris: brez konteksta
-  try { const f = new Fx(plan); if (!f.gl) return null; live = f; made++; return f; } catch (e) { console.warn('[arkana] učinki niso na voljo:', e.message); return null; }
+  try { const f = new Cls(plan); if (!f.gl) return null; live = f; made++; return f; } catch (e) { console.warn('[arkana] učinki niso na voljo:', e.message); return null; }
 }
 
-class Fx {
+export class Fx {
+  /** Dodatne lastnosti konteksta in izbor senčilnikov (podrazred jih zamenja). */
+  static GL = {};
+  static PROGRAMS = { impact: [G.QUAD_VS, G.IMPACT_FS], trail: [G.QUAD_VS, G.TRAIL_FS], sigil: [G.QUAD_VS, G.SIGIL_FS], legend: [G.QUAD_VS, G.LEGEND_FS], shard: [G.SHARD_VS, G.SHARD_FS], part: [G.PART_VS, G.PART_FS] };
   constructor({ level = 0, auto = true } = {}) {
     const c = this.cv = document.createElement('canvas');
     c.className = 'ak-fx';
     c.setAttribute('aria-hidden', 'true');
-    this.gl = c.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: auto });
+    this.gl = c.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: auto, ...this.constructor.GL });
     if (!this.gl) return;
     if (auto && isSoftware(renderer(this.gl))) { software = true; this.gl.getExtension('WEBGL_lose_context')?.loseContext(); this.gl = null; return; }
     this.auto = auto;
@@ -115,7 +119,7 @@ class Fx {
       gl.linkProgram(p);
       return { p, sh, u: {} };
     };
-    this.pr = { impact: mk(G.QUAD_VS, G.IMPACT_FS), trail: mk(G.QUAD_VS, G.TRAIL_FS), sigil: mk(G.QUAD_VS, G.SIGIL_FS), legend: mk(G.QUAD_VS, G.LEGEND_FS), shard: mk(G.SHARD_VS, G.SHARD_FS), part: mk(G.PART_VS, G.PART_FS) };
+    this.pr = Object.fromEntries(Object.entries(this.constructor.PROGRAMS).map(([k, [vs, fs]]) => [k, mk(vs, fs)]));
     this.vao0 = gl.createVertexArray();
     this.vao = gl.createVertexArray();
     this.buf = gl.createBuffer();
@@ -187,17 +191,24 @@ class Fx {
     this.data?.fill(0); this.dirty = [0, MAXP];
     this.cv.classList.remove('is-on');
   }
+  /** Za podrazred: under(t) riše pod učinki, alive(t) drži zanko, rest(ts, t) = 'skip' (izpusti sličico) ali 'sleep' (počivaj). */
+  under() {}
+  alive() { return false; }
+  rest() { return null; }
   frame(ts) {
     this.raf = 0;
     if (this.gone || this.lost) return;
     try {
       const t = this.now();
       this.fx = this.fx.filter(f => t < f.at + f.dur || this.free(f));
-      if (!this.fx.length && t > this.until) { this.draw(t); this.stop(); return; }
+      const idle = !this.fx.length && t > this.until;
+      if (idle && !this.alive(t)) { this.draw(t); this.stop(); return; }
       if (this.last) this.measure(ts - this.last);
       if (this.gone) return;
       this.last = ts;
-      this.draw(t);
+      const z = idle ? this.rest(ts, t) : null;
+      if (z === 'sleep') return;
+      if (!z) this.draw(t);
       this.raf = requestAnimationFrame(x => this.frame(x));
     } catch (e) { this.fail(e); }
   }
@@ -222,6 +233,7 @@ class Fx {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     const sx = scrollX, sy = scrollY;
+    this.under(t);
     gl.bindVertexArray(this.vao0);
     let cur = null;
     for (const f of this.fx) {

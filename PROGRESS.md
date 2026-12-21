@@ -3975,3 +3975,17 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
   18 zaporednih miz: po koncu 0 živih virov, pomnilnik 67 → 68 MB. Konzola brez napak. Testi `arkana --hitro` 137/137.
 - **Ni preverjeno:** kako zveni (treba je poslušati), pravi telefon in TV, počasen računalnik, kampanja s povezavo (šef samo s poskusnim
   oblačkom), 2 proti 2, soba na Supabase, neprekinjen 10-minutni dvoboj, celotni testi.
+
+## Arkana: 3D odpiranje paketkov (22. 12. 2026, POPRAVKI A5)
+
+- Mešana pot: paketek (napihnjena folija, gube, lesk, obračanje), trganje tam, kjer vleče prst, in odlet traku so WebGL2 (`ui/pack3d.js`,
+  podrazred plasti `ui/fx.js`, isti en kontekst); karte ostanejo HTML z debelino v CSS 3D. Super in ultra redke imajo folijo čez cel okvir.
+  Ultra redke in različice: karta prileti iz pahljače v svetlobi in delcih svojega elementa (platno je takrat za karto).
+- Žreb, vrstni red, povzetek in klici strežnika so isti. Ovitek s CSS je rezerva na istem mestu; prevzame tudi sredi potega.
+- Popravljene starejše napake: oznaka »NOVO« je bila stisnjena v krogec (pravilo `.ak-badge` z mize), preskok med čakanjem na zadnjo karto je
+  lahko odprl trenutek čez povzetek, trenutka se ni dalo zapreti s tipkovnico.
+- Preverjeno v Chromu brez okna z umetnimi paketki: 1280×800 in 375×812 (dotik, brez drsenja); potegi z leve, z desne in v dveh delih, klik,
+  Enter, presledek, preskok (tudi med trganjem), več paketkov, oba kompleta, vse štiri nastavitve, zmanjšano gibanje, brez WebGL, programski
+  izris, umetno počasen izris, izguba konteksta med potegom, po odtrganju, v pahljači in v trenutku. Po koncu 0 kontekstov, konzola brez napak.
+  Učinki dvoboja po razširitvi `fx.js` preverjeni posamično (napad, razpad, priklic, urok), ne v celem dvoboju.
+- **Ni preverjeno:** pravi telefon, prijavljen igralec na Supabase, zvok na uho, celotni testi (pognani samo testi Arkane `--hitro`).

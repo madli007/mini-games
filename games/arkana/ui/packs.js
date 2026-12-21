@@ -2,6 +2,8 @@
    ARKANA — paketki: trgovina (iskre, varovalka, verjetnosti), obred odpiranja, povzetek.
    Žreb je že opravljen na strežniku, preden se obred začne (karte so v zbirki; osvežitev sredi obreda ničesar
    ne izgubi — povzetek se znova odpre iz »Zadnji paketek«).
+   Obred ima dva izgleda: 3D paketek v WebGL (ui/pack3d.js) s kartami, ki imajo debelino (HTML, CSS 3D), ali ovitek in karte s CSS.
+   Potek, vrstni red in časovniki so skupni; če 3D med odpiranjem odpove, se nadaljuje ovitek s CSS na istem mestu.
    ===================================================================== */
 import { cardHTML, backHTML, esc, CARD } from './card.js';
 import { PACKS, ECONOMY, oddsTable, packConfig, surplus, RARITIES } from '../cards/packs.js';
@@ -9,6 +11,9 @@ import { SETS } from '../cards/index.js';
 import { RARITY_NAME } from '../engine/describe.js';
 import { col, applyState, unopened, unopenedAll, pity, errText } from '../collection.js';
 import { tiltHTML, attachTilt } from './tilt.js';
+import { elementOf } from './fx.js';
+import { loadFx } from './fx-settings.js';
+import { createPack3d, zoneOf, newTear, tearStart, tearMove, tearFront, tearDone } from './pack3d.js';
 import * as SND from '../sound.js';
 
 const RANK = { navadna: 0, redka: 1, super: 2, ultra: 3 };
@@ -160,18 +165,40 @@ function sparks(el, rarity, n) {
   }
 }
 
-function moment(c) {
+/** Karta z debelino za CSS 3D: hrbet, plasti roba, lice. */
+const solidHTML = (back, face) => `<div class="ak-solid">${back}${[-2, -1, 0, 1, 2].map(k => `<i class="ak-edge" style="--k:${k}"></i>`).join('')}${face}</div>`;
+const isKey = e => e.key === 'Enter' || e.key === ' ';
+
+/** Trenutek za ultra redko karto ali različico; fx + from = karta prileti iz pahljače v svetlobi svojega elementa. */
+function moment(c, fx = null, from = null) {
   return new Promise(res => {
-    const duh = c.f === 'duh';
+    const duh = c.f === 'duh', rich = !!fx && !fx.gone;
     const m = document.createElement('div');
-    m.className = 'ak-moment';
+    m.className = `ak-moment${rich ? ' ak-moment--3d' : ''}`;
     m.style.setProperty('--gl', duh ? '#ffffff' : c.f === 'ultimativna' ? '#ffe9a0' : '#ffd23f');
-    m.innerHTML = `<h2>${duh ? '✧ DUH — najredkejša različica! ✧' : c.r === 'ultra' ? '✦ ULTRA REDKA! ✦' : 'Ultimativna!'}</h2>${tiltHTML(cardHTML(CARD[c.id], { size: 'l', finish: c.f }))}<p class="ak-ritual__hint">${esc(CARD[c.id].name)}${c.new === 'card' ? ' · NOVA' : ''} — tapni za nadaljevanje</p>`;
+    const face = cardHTML(CARD[c.id], { size: 'l', finish: c.f, cls: rich ? 'ak-face' : '' });
+    m.innerHTML = `<h2>${duh ? '✧ DUH — najredkejša različica! ✧' : c.r === 'ultra' ? '✦ ULTRA REDKA! ✦' : 'Ultimativna!'}</h2>${tiltHTML(rich ? solidHTML(backHTML({ size: 'l', cls: 'ak-back' }), face) : face)}<p class="ak-ritual__hint">${esc(CARD[c.id].name)}${c.new === 'card' ? ' · NOVA' : ''} — tapni za nadaljevanje</p>`;
+    m.tabIndex = -1;
+    m.setAttribute('role', 'button');
     document.body.appendChild(m);
-    attachTilt(m.querySelector('.ak-tilt'));
-    sparks(m.querySelector('.ak-card'), duh ? 'duh' : 'ultra', 40);
-    const close = () => { m.remove(); res(); };
-    setTimeout(() => m.addEventListener('click', close, { once: true }), 350);
+    const wrap = m.querySelector('.ak-tilt'), solid = m.querySelector('.ak-solid'), prev = document.activeElement;
+    m.focus({ preventScroll: true });
+    if (rich) {
+      const A = from.getBoundingClientRect(), B = wrap.getBoundingClientRect();
+      solid.style.setProperty('--dx', `${A.left + A.width / 2 - B.left - B.width / 2}px`);
+      solid.style.setProperty('--dy', `${A.top + A.height / 2 - B.top - B.height / 2}px`);
+      solid.style.setProperty('--sc', (A.width / B.width).toFixed(3));
+      solid.classList.add('is-flying');
+      m.prepend(fx.cv);                                  // svetloba žari izza karte, besedilo ostane ostro
+      fx.glory(wrap, elementOf(CARD[c.id]), { big: duh || c.r === 'ultra' });
+      solid.addEventListener('animationend', () => { solid.classList.remove('is-flying'); attachTilt(wrap, { max: 20, targets: [solid, solid.querySelector('.ak-face')] }); sparks(solid, duh ? 'duh' : 'ultra', 24); }, { once: true });
+    } else {
+      attachTilt(wrap);
+      sparks(m.querySelector('.ak-card'), duh ? 'duh' : 'ultra', 40);
+    }
+    const close = () => { if (rich && !fx.gone) document.body.appendChild(fx.cv); m.remove(); prev?.focus?.({ preventScroll: true }); res(); };
+    const key = e => { if (isKey(e) || e.key === 'Escape') { e.preventDefault(); if (!e.repeat) { m.removeEventListener('keydown', key); close(); } } };
+    setTimeout(() => { m.addEventListener('click', close, { once: true }); m.addEventListener('keydown', key); }, rich ? 1100 : 350);
   });
 }
 
@@ -182,8 +209,15 @@ export function ritual(packs, ctx) {
     ov.className = 'ak-ritual';
     document.body.appendChild(ov);
     document.body.style.overflow = 'hidden';
-    let i = 0, skip = false;
+    let i = 0, skip = false, byKey = false;
+    let onLost = null;                                   // kaj storiti, če 3D odpove med tem korakom
+    const fx = createPack3d(loadFx(), reduced());
+    if (fx) fx.onGone = () => onLost?.();
+    const rich = () => !!fx && !fx.gone;
     const done = async () => {
+      if (!ov.isConnected) return;
+      onLost = null;
+      fx?.dispose();
       ov.remove();
       document.body.style.overflow = '';
       await summary(packs, ctx);
@@ -194,43 +228,105 @@ export function ritual(packs, ctx) {
 
     function showPack() {
       const cards = packs[i].cards;
-      const b = bestOf(cards);
-      ov.innerHTML = `${bar()}${packHTML(`glow-${b} ${RANK[b] >= 2 || b === 'duh' ? 'is-hint' : ''}`, CARD[cards[0].id]?.set)}<p class="ak-ritual__hint">Povleci čez vrh ovitka ali tapni, da ga odpreš.</p>`;
+      const b = bestOf(cards), set = CARD[cards[0].id]?.set;
+      ov.classList.toggle('is-3d', rich());
+      ov.innerHTML = `${bar()}${packHTML(`glow-${b} ${RANK[b] >= 2 || b === 'duh' ? 'is-hint' : ''}`, set)}<p class="ak-ritual__hint">Povleci čez vrh ovitka ali tapni, da ga odpreš.${rich() ? '<br>Povleci nižje, da ga obrneš.' : ''}</p>`;
       wireSkip();
       const pk = ov.querySelector('[data-pack]');
       const line = pk.querySelector('.ak-pack__tear');
-      let sx = null, torn = false;
-      const tear = () => {
+      let sx = null, sy = 0, px = 0, py = 0, moved = 0, zone = '', torn = false, solid = false, T = newTear(), snd = 0;
+      pk.tabIndex = 0;
+      pk.setAttribute('role', 'button');
+      pk.setAttribute('aria-label', 'Odpri paketek');
+      if (byKey) pk.focus({ preventScroll: true });
+      /* 3D prevzame, ko je pripravljen in se odpiranje še ni začelo; do takrat (največ 0,7 s skrit) in ob težavi velja ovitek s CSS */
+      if (rich()) {
+        pk.classList.add('is-wait');
+        setTimeout(() => pk.classList.remove('is-wait'), 700);
+        fx.show(pk, set, () => pk.isConnected && !torn && sx == null).then(ok => {
+          if (!ok || torn) return;
+          solid = true;
+          pk.classList.add('is-gl');
+          fx.release();
+        });
+      }
+      onLost = () => { solid = false; pk.classList.remove('is-gl', 'is-wait'); line.style.width = tearFront(T) * 100 + '%'; if (torn) pk.classList.add('is-torn'); };
+      const tear = (dir = 1) => {
         if (torn) return;
         torn = true;
         SND.play('tear');
         line.style.width = '100%';
-        pk.classList.add('is-torn');
-        setTimeout(() => pk.classList.add('is-gone'), reduced() ? 50 : 420);
+        if (solid) fx.finish(dir);
+        else pk.classList.add('is-torn');
+        setTimeout(() => { if (!solid) pk.classList.add('is-gone'); }, reduced() ? 50 : 420);
         setTimeout(() => { if (!skip) deal(cards); }, reduced() ? 120 : 800);
       };
-      pk.addEventListener('pointerdown', e => { sx = e.clientX; pk.setPointerCapture?.(e.pointerId); });
-      pk.addEventListener('pointermove', e => {
-        if (sx == null || torn) return;
-        const r = pk.getBoundingClientRect();
-        const f = Math.abs(e.clientX - sx) / r.width;
-        line.style.width = Math.min(100, f * 140) + '%';
-        if (f > 0.55) tear();
+      const at = e => { const r = pk.getBoundingClientRect(); return { u: (e.clientX - r.left) / r.width, v: (e.clientY - r.top) / r.height, w: r.width }; };
+      pk.addEventListener('pointerdown', e => {
+        if (sx != null || e.button) return;              // drugi prst ali druga tipka
+        const p = at(e);
+        sx = px = e.clientX; sy = py = e.clientY; moved = 0; byKey = false;
+        zone = solid ? zoneOf(p.v) : 'css';
+        if (zone === 'trgaj') T = tearStart(T, p.u);
+        try { pk.setPointerCapture(e.pointerId); } catch { /* kazalca ni več */ }
       });
-      pk.addEventListener('pointerup', e => { if (sx != null && Math.abs(e.clientX - sx) < 12) tear(); sx = null; });
-      pk.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') tear(); });
-      pk.tabIndex = 0;
+      pk.addEventListener('pointermove', e => {
+        const p = at(e);
+        if (torn) return;
+        if (sx == null) { if (solid && e.pointerType === 'mouse') fx.hover(p.u * 2 - 1, p.v * 2 - 1); return; }
+        moved = Math.max(moved, Math.hypot(e.clientX - sx, e.clientY - sy));
+        if (zone === 'css' || !solid) {
+          const f = Math.abs(e.clientX - sx) / p.w;
+          line.style.width = Math.min(100, f * 140) + '%';
+          if (f > 0.55) tear(e.clientX < sx ? -1 : 1);
+        } else if (zone === 'trgaj') {
+          T = tearMove(T, p.u);
+          fx.tear(T, p.u);
+          if (tearFront(T) > snd + 0.24) { snd = tearFront(T); SND.play('tear', { gain: 0.3, rate: 1.5 }); }
+          if (tearDone(T)) tear(T.drag.dir || 1);
+        } else fx.turn((e.clientX - px) / p.w, (e.clientY - py) / p.w);
+        px = e.clientX; py = e.clientY;
+      });
+      const up = e => {
+        if (sx == null) return;
+        sx = null;
+        if (torn) return;
+        if (e.type === 'pointerup' && (moved < 12 || (zone === 'trgaj' && tearDone(T, true)))) tear(T.drag?.dir || (T.r > T.l ? -1 : 1));
+        else if (solid) fx.release();
+        else line.style.width = '0';
+      };
+      pk.addEventListener('pointerup', up);
+      pk.addEventListener('pointercancel', up);
+      pk.addEventListener('pointerleave', () => { if (sx == null && solid && !torn) fx.release(); });
+      pk.addEventListener('keydown', e => { if (isKey(e)) { e.preventDefault(); byKey = true; tear(); } });
     }
 
+    const faceOf = c => cardHTML(CARD[c.id], { size: 'm', finish: c.f, cls: 'ak-face' });
     function deal(cards) {
+      const solid = rich(), from = ov.querySelector('[data-pack]')?.getBoundingClientRect();
+      onLost = null;
       SND.play('fan');
       ov.innerHTML = `${bar()}<p class="ak-ritual__hint" data-hint>Tapni karto, da jo obrneš.</p>
-        <div class="ak-fan">${cards.map((c, j) => `<div class="ak-flip r-${c.r} f-${c.f || 'osnovna'}" style="--i:${j}" data-j="${j}" role="button" tabindex="0" aria-label="Obrni karto ${j + 1}">
-          ${backHTML({ size: 'm', cls: 'ak-back' })}${cardHTML(CARD[c.id], { size: 'm', finish: c.f, cls: 'ak-face' })}
+        <div class="ak-fan${solid ? ' ak-fan--3d' : ''}">${cards.map((c, j) => `<div class="ak-flip r-${c.r} f-${c.f || 'osnovna'}" style="--i:${j}" data-j="${j}" role="button" tabindex="0" aria-label="Obrni karto ${j + 1}">
+          ${solid ? solidHTML(backHTML({ size: 'm', cls: 'ak-back' }), faceOf(c)) : backHTML({ size: 'm', cls: 'ak-back' }) + faceOf(c)}
           ${c.new === 'card' ? '<span class="ak-badge">NOVO</span>' : c.new === 'finish' ? '<span class="ak-badge fin">Nova različica</span>' : ''}</div>`).join('')}</div>
         <div class="mg-row" style="gap:8px;justify-content:center" data-act><button class="mg-btn mg-btn--cyan" data-all>Odpri vse</button></div>`;
       wireSkip();
       const els = [...ov.querySelectorAll('.ak-flip')];
+      if (solid) {                                       // karte izletijo iz odprtine paketka na svoja mesta
+        const x = from ? from.left + from.width / 2 : innerWidth / 2, y = from ? from.top + from.height * 0.5 : innerHeight / 2;
+        const pos = els.map(el => el.getBoundingClientRect());
+        els.forEach((el, j) => {
+          const r = pos[j];
+          el.style.setProperty('--dx', `${x - r.left - r.width / 2}px`);
+          el.style.setProperty('--dy', `${y - r.top - r.height / 2}px`);
+          el.style.setProperty('--up', `${-(from ? from.height * 0.62 : 180)}px`);
+          el.style.setProperty('--tw', `${((j * 37) % 50) - 25}deg`);
+        });
+        ov.querySelector('.ak-fan').classList.add('is-fly');
+        setTimeout(() => fx.leave(), 780);
+      }
+      if (byKey) els[0].focus({ preventScroll: true });
       const opened = new Set();
       let queue = Promise.resolve();
       const last = cards.length - 1;
@@ -243,10 +339,16 @@ export function ritual(packs, ctx) {
           if (j === last && special(c) && !reduced()) {
             el.style.setProperty('--gl', { super: '#6fd0ff', ultra: '#ffd23f' }[c.r] || '#fff');
             el.classList.add('is-tense');
-            await sleep(950);
+            await sleep(solid ? 1250 : 950);
+            if (skip) return;
             el.classList.remove('is-tense');
           }
           el.classList.add('is-open');
+          if (solid && (RANK[c.r] >= 1 || (c.f && c.f !== 'osnovna'))) {
+            const body = el.querySelector('.ak-solid');
+            body.addEventListener('animationend', e => { if (e.animationName !== 'ak-turn' || !el.isConnected) return; body.classList.add('is-still'); attachTilt(el, { max: 9 + RANK[c.r] * 4, targets: [body, body.querySelector('.ak-face')] }); });
+            if (RANK[c.r] >= 2) fx.spark(el, elementOf(CARD[c.id]), c.r === 'ultra' ? 60 : 34);
+          }
           SND.play('flip');
           if (c.f === 'duh') SND.play('reveal-duh');
           else if (c.r === 'ultra') SND.play('reveal-ultra');
@@ -254,7 +356,7 @@ export function ritual(packs, ctx) {
           else if (c.r === 'redka') SND.play('reveal-redka');
           const kind = c.f === 'duh' ? 'duh' : c.r;
           if (RANK[c.r] >= 1 || c.f !== 'osnovna') sparks(el, kind, { redka: 8, super: 18, ultra: 30, duh: 40 }[kind] || 10);
-          if (c.r === 'ultra' || c.f && c.f !== 'osnovna') { await sleep(reduced() ? 50 : 450); await moment(c); }
+          if (c.r === 'ultra' || c.f && c.f !== 'osnovna') { await sleep(reduced() ? 50 : solid ? 700 : 450); if (skip) return; await moment(c, solid ? fx : null, el); }
           if (opened.size === cards.length) finish();
         });
         return queue;
@@ -267,11 +369,13 @@ export function ritual(packs, ctx) {
           : '<button class="mg-btn mg-btn--pink" data-sum>Povzetek</button>';
         act.querySelector('[data-next]')?.addEventListener('click', () => { i++; SND.play('click'); showPack(); });
         act.querySelector('[data-sum]').addEventListener('click', () => { SND.play('click'); done(); });
+        if (byKey) act.querySelector('button').focus({ preventScroll: true });
       };
-      ov.querySelector('.ak-fan').addEventListener('click', e => { const el = e.target.closest('.ak-flip'); if (el) flip(+el.dataset.j); });
-      ov.querySelector('.ak-fan').addEventListener('keydown', e => { const el = e.target.closest('.ak-flip'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); flip(+el.dataset.j); } });
+      ov.querySelector('.ak-fan').addEventListener('click', e => { const el = e.target.closest('.ak-flip'); if (el) { if (e.detail) byKey = false; flip(+el.dataset.j); } });
+      ov.querySelector('.ak-fan').addEventListener('keydown', e => { const el = e.target.closest('.ak-flip'); if (el && isKey(e)) { e.preventDefault(); byKey = true; flip(+el.dataset.j); } });
       ov.querySelector('[data-all]').addEventListener('click', e => {
         e.currentTarget.disabled = true;
+        byKey = !e.detail;
         cards.forEach((_, j) => { if (!opened.has(j)) { flip(j); queue = queue.then(() => sleep(reduced() ? 0 : 160)); } });
       });
     }

@@ -1,5 +1,5 @@
 /* =====================================================================
-   ARKANA — nastavitev »Učinki« (Samodejno / Polni / Manj / Izklopljeni) za plast ui/fx.js: shranjena lokalno na napravo
+   ARKANA — nastavitev »Učinki« (Samodejno / Polni / Manj / Izklopljeni) za plast ui/fx.js in 3D paketek: shranjena lokalno na napravo
    (arkana:fx, nikoli v oblak), okno za izbiro in čista logika samodejnega znižanja (test tests/arkana-fx.js).
    Zapis { mode, low }: low = znižanje, ki si ga je zapomnil način Samodejno ('manj' ali 'off'); vsaka ročna izbira ga pobriše.
    ===================================================================== */
@@ -64,7 +64,7 @@ export async function fxDialog(ui, { note = '', onChange = null } = {}) {
   const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'V sistemu je vklopljeno zmanjšano gibanje, zato so učinki izklopljeni ne glede na izbiro.' : '';
   const mode = await ui.modal({
     title: 'Učinki',
-    html: `<div class="ak-fxset"><p class="mg-small mg-muted">Učinki elementov med dvobojem. Nastavitev velja samo za to napravo.</p>${[calm, low, note].filter(Boolean).map(t => `<p class="mg-small">${t}</p>`).join('')}
+    html: `<div class="ak-fxset"><p class="mg-small mg-muted">Učinki elementov med dvobojem in 3D odpiranje paketkov. Nastavitev velja samo za to napravo.</p>${[calm, low, note].filter(Boolean).map(t => `<p class="mg-small">${t}</p>`).join('')}
       ${FX_MODES.map(([id, name, text]) => `<button type="button" class="mg-btn ${id === v.mode ? 'mg-btn--primary' : 'mg-btn--ghost'}" data-fxmode="${id}" aria-pressed="${id === v.mode}">${name}<small>${text}</small></button>`).join('')}</div>`,
     actions: [{ label: 'Zapri', value: null }],
     onOpen: (box, close) => box.querySelectorAll('[data-fxmode]').forEach(b => { b.onclick = () => close(b.dataset.fxmode); }),

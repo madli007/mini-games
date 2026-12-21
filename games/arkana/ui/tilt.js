@@ -1,6 +1,6 @@
 /* =====================================================================
    Arkana — nagib karte (holo): miška, žiroskop (deviceorientation, z gladenjem) ali počasno samodejno nihanje.
-   attachTilt(wrap) — wrap je .ak-tilt z eno .ak-card. Nastavlja --rx/--ry (stopinje) in --mx/--my (%).
+   attachTilt(wrap) — wrap je .ak-tilt z eno .ak-card (ali podani targets: karta z debelino in njeno lice). Nastavlja --rx/--ry (stopinje) in --mx/--my (%).
    Zanka se ustavi sama, ko wrap ni več v dokumentu. Izklop: razred ak-noholo na <body> ali prefers-reduced-motion.
    ===================================================================== */
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,9 +15,10 @@ function onOrient(e) {
   orient = { x: clamp((e.gamma - base.g) / 25), y: clamp((e.beta - base.b) / 25), t: performance.now() };
 }
 
-export function attachTilt(wrap, { max = 14 } = {}) {
-  const card = wrap?.querySelector('.ak-card');
-  if (!card || reduced() || document.body.classList.contains('ak-noholo')) return () => {};
+export function attachTilt(wrap, { max = 14, targets = null } = {}) {
+  const cards = targets || [wrap?.querySelector('.ak-card')].filter(Boolean);
+  const set = (k, v) => { for (const c of cards) c.style.setProperty(k, v); };
+  if (!cards.length || reduced() || document.body.classList.contains('ak-noholo')) return () => {};
   if (!listening && typeof window !== 'undefined' && 'DeviceOrientationEvent' in window) {
     window.addEventListener('deviceorientation', onOrient);
     listening = true;
@@ -40,10 +41,10 @@ export function attachTilt(wrap, { max = 14 } = {}) {
     else { const t = (now - t0) / 1000; tx = Math.sin(t * 0.7) * 0.55; ty = Math.cos(t * 0.5) * 0.35; }
     cx += (tx - cx) * 0.12;          // gladenje
     cy += (ty - cy) * 0.12;
-    card.style.setProperty('--rx', (cx * max).toFixed(2) + 'deg');
-    card.style.setProperty('--ry', (-cy * max).toFixed(2) + 'deg');
-    card.style.setProperty('--mx', (50 + cx * 45).toFixed(1) + '%');
-    card.style.setProperty('--my', (50 + cy * 45).toFixed(1) + '%');
+    set('--rx', (cx * max).toFixed(2) + 'deg');
+    set('--ry', (-cy * max).toFixed(2) + 'deg');
+    set('--mx', (50 + cx * 45).toFixed(1) + '%');
+    set('--my', (50 + cy * 45).toFixed(1) + '%');
     raf = requestAnimationFrame(frame);
   };
   raf = requestAnimationFrame(frame);

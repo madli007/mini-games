@@ -20,7 +20,7 @@ Pregled Arkane, portala in dela drugih iger ob prehodu na Opus 5.6. Tu so izbolj
 | 4 | ⬜ | Skupna grafična osnova (G1), nato Gneča (G2) in Skoki (G3) | `shared/gfx/`, igri | veliko |
 | 5 | ⬜ | Pohod (A6) ali Senčno gledališče (`TECH-DEMOS.md`, 5) | Arkana / nova igra | veliko |
 
-Ostale točke (A5, P3, G1a) se lahko naredijo kadarkoli.
+Ostale točke (P3, G1a) se lahko naredijo kadarkoli.
 
 ## Arkana
 
@@ -41,7 +41,9 @@ Ostale točke (A5, P3, G1a) se lahko naredijo kadarkoli.
   Prej: Napad, urok in uničenje imajo skoraj enako animacijo za vse karte (`animate`,
   `postAnimate`, `bigSummon` v `ui/board.js`). Plast WebGL čez mizo: ogenj, voda, zemlja, veter, svetloba, senca, razpad
   karte; svoj prihod za legendarna bitja. Obvezno: zdajšnje animacije kot rezerva, »Hitro«, `prefers-reduced-motion`, telefon.
-- ⬜ **A5. 3D odpiranje paketkov.** Trganje folije, debelina karte, holografski odsev; zdajšnji obred s CSS ostane rezerva.
+- ✅ **A5. 3D odpiranje paketkov.** *Narejeno 22. 12. 2026 (veja `arkana-a5-paketki`, še ni objavljeno):* paketek in trganje v WebGL2
+  (`ui/pack3d.js`), karte HTML z debelino in močnejšim odsevom, daljši trenutek po elementu; obred s CSS ostane rezerva. Opis:
+  `games/arkana/README.md`, »3D odpiranje paketkov«.
 - ⬜ **A6. Pohod.** Kampanja, v kateri deck sestavljaš sproti (točka 89 v `PREDLOGI-IGER.md`). Motor, boti in karte
   obstajajo; novi viri isker morajo skozi `tests/arkana-econ-sim.js`.
 
