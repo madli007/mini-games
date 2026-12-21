@@ -19,7 +19,7 @@ Pregled Arkane, portala in dela drugih iger ob prehodu na Opus 5.6. Tu so izbolj
 | 3 | ⬜ | Skupna grafična osnova (G1), nato Gneča (G2) in Skoki (G3) | `shared/gfx/`, igri | veliko |
 | 4 | ⬜ | Pohod (A6) ali Senčno gledališče (`TECH-DEMOS.md`, 5) | Arkana / nova igra | veliko |
 
-Ostale točke (A5, P2, P3) se lahko naredijo kadarkoli.
+Ostale točke (A5, P2, P3, G1a) se lahko naredijo kadarkoli.
 
 ## Arkana
 
@@ -61,9 +61,20 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
 
 ## 3D igre
 
-- ⬜ **G1. Skupna grafična osnova `shared/gfx/`** (`TECH-DEMOS.md`, točka 0) pred prenovami. Krogla, Rušilec, Dirka, Frnikole,
-  Skoki, Gneča in Motorist uporabljajo `three@0.160.0`; morebitna nadgradnja za vse skupaj, s primerjavo slik pred in po njej.
-  Krogla že ima dobro verigo naknadne obdelave (`games/krogla/render/post.js`), ki je lahko izhodišče.
+- ⬜ **G1. Skupna grafična osnova `shared/gfx/`** (`TECH-DEMOS.md`, točka 0) pred prenovami. Izhodišče je veriga naknadne
+  obdelave v Krogli (`games/krogla/render/post.js`).
+  **Različica three.js (odločitev 21. 12. 2026): postopna nadgradnja, ne vse igre hkrati.** Krogla, Rušilec, Dirka, Frnikole,
+  Skoki, Gneča in Motorist so na `three@0.160.0` (dec. 2023), ker jo je kot primer navedel prompt 03 in so jo ostali prevzeli.
+  - Obstoječih iger ne nadgrajujemo samo zaradi verzije: slika bi bila drugačna, ne nujno lepša ali hitrejša.
+  - `shared/gfx/` začne na **0.187** (WebGL; natančno verzijo pripni ob izvedbi), prvi preizkus je Gneča (G2). Ostale igre
+    po eno, s primerjavo slik pred in po; vsaka ima svoj importmap.
+  - Ne 0.188, dokler ostanemo pri WebGL: odstrani `GTAOPass` (Krogla na Ultra), nadomestek je samo za WebGPU.
+  - Ob nadgradnji preveri: luči in materiale (odsevi in PMREM r181, r187; r188 še ambientna svetloba), sence
+    (`PCFSoftShadowMap` → `PCFShadowMap`, r182), `SMAAPass` brez velikosti v konstruktorju (r175), `onBeforeCompile`.
+  - WebGPU in TSL (množice, delci, voda) sta ločena odločitev: predelava lastnih shaderjev in obvezna rezerva WebGL2.
+  - Vir: [Migration Guide](https://github.com/mrdoob/three.js/wiki/Migration-Guide).
+- ⬜ **G1a. Pomanjšano jedro (majhno, kadarkoli).** V importmapih `three.module.js` → `three.module.min.js` iste verzije 0.160.0:
+  prenos 201 → 135 KB. Preveriti vse strani s three.js (tudi urejevalnika Krogle in Motorista): konzola brez napak, enak izgled.
 - ⬜ **G2. Gneča.** Puščava je zelo prazna: nebo in obzorje, sipine, kanjon, podrobnosti stolpa in topa, prah in učinki množice.
 - ⬜ **G3. Skoki.** Gozd iz enostavnih stožcev, prazen sneg: raznolika drevesa, zasnežene veje, sledi in zrnatost snega,
   publika, panorame gora (`PREGLED-GRAFIKE.md`, točka 5).
