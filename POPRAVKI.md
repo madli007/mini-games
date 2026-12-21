@@ -16,10 +16,11 @@ Pregled Arkane, portala in dela drugih iger ob prehodu na Opus 5.6. Tu so izbolj
 |---|:---:|---|---|---|
 | 1 | ✅ | Meni (A1), izbira decka (A3), miza (A2) in šumniki (P1) | Arkana, hub | srednje |
 | 2 | 🟡 | Učinki po elementih (A4) ✅ + glasba (prompt 103) ⬜ | Arkana | srednje–veliko |
-| 3 | ⬜ | Skupna grafična osnova (G1), nato Gneča (G2) in Skoki (G3) | `shared/gfx/`, igri | veliko |
-| 4 | ⬜ | Pohod (A6) ali Senčno gledališče (`TECH-DEMOS.md`, 5) | Arkana / nova igra | veliko |
+| 3 | ⬜ | Prenova huba (P4), nato meniji iger (P2) | hub, igre | srednje–veliko |
+| 4 | ⬜ | Skupna grafična osnova (G1), nato Gneča (G2) in Skoki (G3) | `shared/gfx/`, igri | veliko |
+| 5 | ⬜ | Pohod (A6) ali Senčno gledališče (`TECH-DEMOS.md`, 5) | Arkana / nova igra | veliko |
 
-Ostale točke (A5, P2, P3, G1a) se lahko naredijo kadarkoli.
+Ostale točke (A5, P3, G1a) se lahko naredijo kadarkoli.
 
 ## Arkana
 
@@ -65,6 +66,15 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
 - ⬜ **P3. Prvi obisk.** Nov igralec najprej dobi okno za vzdevek. Predlog: takoj igra kot gost, profil ponudimo po prvi igri.
   **Odločitev pred izvedbo:** napredek gosta se zdaj namenoma ne prenese v profil (prompt 104); za ta tok bi bilo smiselno
   prenesti vsaj zadnji rezultat.
+- ⬜ **P4. Grafična prenova huba.** Uporabniku je všeč novi meni Arkane (A1, `games/arkana/ui/menu.js`); podoben pristop za portal, po
+  turnirju 22. 12. 2026. Hub ohrani arkadno podobo (brez Arkaninega zlatega okvirja). Koraki, vsak zase:
+  1. **Nadzorna plošča:** na vrhu velika slika igre dneva ali zadnje igrane igre z gumbom »Igraj«; igre kot ploščice z naslovno sliko
+     čez celo ploščico (`games/hub/art/`, emoji ostane rezerva); jasni razdelki: igre, nato naloge, lestvica in koledar, posebej
+     profil in nastavitve.
+  2. **Profil in trgovina** v istem slogu.
+  3. **Meniji iger** po točki P2, eden po eden.
+
+  Brez novih slik v prvem koraku. Merilo: na telefonu 375 × 812 so igre vidne brez dolgega drsenja, offline in gost delujeta enako.
 
 ## 3D igre
 
