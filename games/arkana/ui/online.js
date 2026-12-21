@@ -2,6 +2,9 @@
    ARKANA — dvoboj s prijatelji (soba 1v1 ali 2v2 — manjkajoče igralce zamenjajo boti): lobby, izbira in zaklep decka, DuelClient ↔ DuelView,
    časovnik, emote, odhod nasprotnika, rezultati (iskre, Elo, tedenska lestvica, dosežki).
    Paketni turnir (solo in v sobi) je v ui/sealed.js; skupni del (bindMatch) uporablja tudi turnir.
+   TV in gledalci (prompt 99): naprava (hub.device) in igralec, ki izbere »Gledam« (room.setWatching), nista sedež —
+   bindWatch: DuelClient brez sedeža (me = -1) + DuelView mode 'tv' (javni pogled, brez rok). Telefon igralca ima
+   postavitev »krmilnik« (privzeto, ko je v sobi TV). Emote iz publike (CROWD, 1 na 5 s), zaslon rezultatov s statistiko.
 
    initOnline(A) dobi odvisnosti iz game.js: { hub, ui, app, show, menu, loadDecks, deckMissing, col, unlock,
    settings, saveSettings, recordOnline, applyState }.
@@ -10,11 +13,11 @@ import { DuelClient, newMatch, scoreOf, teamIn, LEAVE_MS, isoWeek } from '../onl
 import { chooseAction } from '../bot/bot.js';
 import { rngFrom } from '../engine/rng.js';
 import { sha256hex, canonDeck } from '../engine/hidden.js';
-import { checkDeck } from '../engine/game.js';
+import { checkDeck, teamOf } from '../engine/game.js';
 import { DuelView } from './board.js';
 import { PRESETS, presetById } from '../decks/presets.js';
 import { CARD } from '../cards/index.js';
-import { esc } from './card.js';
+import { esc, cardHTML } from './card.js';
 import * as SND from '../sound.js';
 import * as S from '../../../shared/storage.js';
 
@@ -28,6 +31,15 @@ const BOT_NICK = ['Škrat Bine', 'Vila Zala', 'Povodni Jaka', 'Vešča Neža'];
 /** Sedeži 2v2 (A1, B1, A2, B2) za igralce po vrstnem redu prihoda. */
 const PAIRS = { skupaj: [0, 2, 1, 3], nasproti: [0, 1, 2, 3] };
 const TIME_OPTS = [[60, '60 s'], [90, '90 s'], [180, '180 s'], [0, 'brez']];
+/** Mesta za gledalce v sobi dvoboja (sedeži ostanejo 2 / 4; naprave ne štejejo v max_players). */
+export const WATCH_SLOTS = 6;
+/** Emote iz publike (gledalci na telefonih), največ 1 na CROWD_GAP ms. */
+export const CROWD = ['👏 Bravo!', '😱 Uf!', '🔥 Še!', '😂 Haha', '🍿 Napeto!'];
+const CROWD_GAP = 5000;
+/** Postavitev telefona: 'krmilnik' | 'navadno' | null (samodejno: krmilnik, ko je v sobi TV). */
+export const layoutPref = () => S.load('arkana:layout', null);
+export const setLayoutPref = v => S.save('arkana:layout', v);
+const ctrlOn = room => (layoutPref() ? layoutPref() === 'krmilnik' : room.players.some(p => p.device));
 export const store = { load: (k, d) => S.load(k, d), save: (k, v) => S.save(k, v) };
 
 export const weekSeed = hub => 'dvoboj:' + isoWeek(hub.dailySeed());
@@ -49,6 +61,7 @@ export function initOnline(api) { A = api; }
 /* ------------------------------------------------------------ vstop */
 export function duelHome() {
   const { hub, ui, col } = A;
+  if (hub.device) { tvHome(); return; }
   const rt = S.load(`arkana:rating:${hub.userId || 'anon'}`, null);
   A.show(`<section class="ak-screen mg-container ak-online">
     <div class="mg-row" style="justify-content:space-between"><button class="mg-btn mg-btn--ghost mg-btn--small" data-go="back">← Meni</button>
@@ -82,10 +95,41 @@ export function duelHome() {
     SND.play('click');
     const go = b.dataset.go;
     if (go === 'back') A.menu();
-    if (go === 'create') createRoom({ kind: 'duel', mode: col.online ? 'own' : 'preset', time: 90, vit: 4000, bo: 1, preset: PRESETS[0].id }, 2);
-    if (go === 'create2') createRoom({ kind: '2v2', mode: 'preset', time: 90, vit: 6000, bot: 'vesc', pairs: 'skupaj' }, 4);
+    if (go === 'create') createDuel(1);
+    if (go === 'create2') createDuel(2);
     if (go === 'sealed') A.sealedSolo();
     if (go === 'sealedRoom') createRoom({ kind: 'sealed', pref: 'ko' }, 8);
+  });
+}
+
+/** Soba dvoboja 1v1 (n = 1) ali 2v2 (n = 2) z mesti za gledalce. */
+function createDuel(n) {
+  const { col } = A;
+  if (n === 1) createRoom({ kind: 'duel', mode: col.online ? 'own' : 'preset', time: 90, vit: 4000, bo: 1, preset: PRESETS[0].id, watch: true }, 2 + WATCH_SLOTS);
+  else createRoom({ kind: '2v2', mode: 'preset', time: 90, vit: 6000, bot: 'vesc', pairs: 'skupaj', watch: true }, 4 + WATCH_SLOTS);
+}
+
+/** TV naprava (hub.device): samo ustvari sobo ali se pridruži kot zaslon. */
+function tvHome() {
+  A.show(`<section class="ak-screen mg-container ak-online ak-tvhome">
+    <div class="mg-card mg-stack" style="text-align:center">
+      <h2 class="mg-title" style="margin:0">📺 Arkana na velikem zaslonu</h2>
+      <p class="mg-muted" style="margin:0">Ta naprava je miza: pokaže dvoboj v velikem, igralci igrajo na telefonih. Karte v roki ostanejo skrite.</p>
+      <div class="mg-row" style="gap:10px;flex-wrap:wrap;justify-content:center">
+        <button class="mg-btn mg-btn--pink mg-btn--big" data-go="create">➕ Soba 1 proti 1</button>
+        <button class="mg-btn mg-btn--green mg-btn--big" data-go="create2">👥 Soba 2 proti 2</button>
+      </div>
+      <form class="mg-row" data-join style="gap:6px;justify-content:center"><input class="mg-input mg-input--code" maxlength="4" placeholder="KODA" aria-label="Koda sobe" style="width:130px"><button class="mg-btn mg-btn--cyan">Pokaži sobo</button></form>
+      <p class="mg-small mg-muted" style="margin:0">Igralci se pridružijo s kodo ali QR kodo na telefonu. Kdor ne igra, lahko izbere »👀 Gledam«.</p>
+    </div>
+  </section>`);
+  const root = A.app.querySelector('.ak-tvhome');
+  root.querySelector('[data-join]').addEventListener('submit', e => { e.preventDefault(); const c = e.target.querySelector('input').value.trim().toUpperCase(); if (c) joinRoom(c); });
+  root.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]');
+    if (!b) return;
+    SND.unlock(); SND.play('click');
+    createDuel(b.dataset.go === 'create2' ? 2 : 1);
   });
 }
 
@@ -96,7 +140,7 @@ export async function createRoom(settings, maxPlayers) {
 
 export async function joinRoom(code) {
   const { hub, ui } = A;
-  try { enterRoom(await hub.joinRoom(code)); }
+  try { enterRoom(await hub.joinRoom(code, { watch: true })); }   // med dvobojem le kot gledalec (settings.watch)
   catch (e) {
     if (e.code === 'wrong_game') {
       const g = (await hub.games()).find(x => x.id === e.game);
@@ -126,28 +170,39 @@ export async function leaveRoom() {
 async function enterRoom(room) {
   if ((room.settings || {}).kind === 'sealed') { A.sealedRoom(room); return; }
   R = { room, bind: null, lobby: null, offs: [] };
+  const me = A.hub.userId;
+  // sedež ali gledalec: kdor ni v M.seats (TV, »Gledam«, pozen prihod), gleda
+  const begin = (st, ver) => (st.M.seats.includes(me) ? startMatch(st, ver) : startWatch(st, ver));
+  if (!A.hub.device && S.load(watchKey(room), false, 'session')) { try { await room.setWatching(true); } catch { /* */ } }
   // varnostna mreža v lobbyju: če zgrešim dogodek 'state' ob začetku tekme, jo najdem z branjem vsake 4 s
   const poll = setInterval(async () => {
     if (!R || R.room !== room || R.bind) return;
     try {
       const s = await room.getState();
       const M = s?.state?.kind === 'duel' ? s.state.M : null;
-      if (R && !R.bind && M && !M.done && M.seats.includes(A.hub.userId)) startMatch(s.state, s.version);
+      if (R && !R.bind && M && !M.done) begin(s.state, s.version);
     } catch { /* */ }
   }, 4000);
   R.offs.push(() => clearInterval(poll));
-  const me = A.hub.userId;
   R.offs.push(room.on('state', ({ state, version }) => {
     if (state?.kind !== 'duel') return;
     if (R?.bind) R.bind.ingest(state, version);
-    else if (state.M && !state.M.done && state.M.seats.includes(me)) startMatch(state, version);
+    else if (state.M && !state.M.done) begin(state, version);
+  }));
+  // »Znova« s telefona, ko je host TV ali gledalec (le host sme vrniti sobo v lobby)
+  R.offs.push(room.on('ak-start', (_, from) => {
+    const seats = room.seatPlayers();
+    if (room.isHost && room.status === 'lobby' && seats.some(p => p.id === from) && seats.length >= (room.settings?.kind === '2v2' ? 1 : 2)) room.start(room.settings).catch(() => {});
+  }));
+  R.offs.push(room.on('ak-again', (_, from) => {
+    if (room.isHost && room.status !== 'lobby' && room.seatPlayers().some(p => p.id === from)) room.setStatus('lobby').catch(() => {});
   }));
   R.offs.push(room.on('status', s => { if (s === 'lobby' && R && !R.lobby) { R.bind?.destroy(); R.bind = null; lobby(); } }));
   R.offs.push(room.on('kicked', () => { A.ui.toast('Host te je odstranil iz sobe.', { icon: '🚪' }); leaveRoom(); A.menu(); }));
   R.offs.push(room.onStart(async settings => {
     if (!room.isHost) return;
     if (settings.kind === '2v2') { await startTeams(room, settings); return; }
-    const ps = room.players.slice(0, 2);
+    const ps = room.seatPlayers().slice(0, 2);   // TV in gledalci niso sedež
     if (ps.length < 2) return;
     const { version } = await room.getState();
     const M = newMatch({
@@ -158,13 +213,16 @@ async function enterRoom(room) {
     catch (e) { console.warn('[arkana] začetek', e.code || e.message); }
   }));
   const s = await room.getState().catch(() => null);
-  if (s?.state?.kind === 'duel' && s.state.M && (room.status === 'playing' || room.status === 'finished') && s.state.M.seats.includes(me)) { startMatch(s.state, s.version); return; }
+  if (s?.state?.kind === 'duel' && s.state.M && (room.status === 'playing' || room.status === 'finished')) {
+    if (s.state.M.seats.includes(me)) { startMatch(s.state, s.version); return; }
+    if (!s.state.M.done) { startWatch(s.state, s.version); return; }
+  }
   lobby();
 }
 
 /** Host: začetek 2v2 — sedeži po izbranih parih, prazna mesta boti z naključnimi prednastavljenimi decki. */
 async function startTeams(room, st) {
-  let ps = room.players.slice(0, 4);
+  let ps = room.seatPlayers().slice(0, 4);
   if (st.pairs === 'zreb') ps = ps.map(p => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   const map = PAIRS[st.pairs] || PAIRS.skupaj;
   const seats = Array(4).fill(null), names = Array(4).fill(null), bots = Array(4).fill(null);
@@ -188,7 +246,7 @@ function lobbyTeams() {
   A.show(`<section class="ak-screen mg-container"><div data-lobby></div>
     <p class="mg-small mg-muted">Vrstni red potez: ekipa A, ekipa B, ekipa A, ekipa B. V prvem krogu nihče ne napada. Z zankami in hitrimi uroki lahko zaščitiš tudi soigralca. Če igralec zapusti dvoboj za več kot 2 minuti ali se preda, je to poraz njegove ekipe.</p></section>`);
   R.lobby = ui.lobby(A.app.querySelector('[data-lobby]'), room, {
-    minPlayers: 1, title: '👥 2 proti 2',
+    minPlayers: 1, title: '👥 2 proti 2', ...lobbyWatch(room),
     onLeave: () => { leaveRoom(); duelHome(); },
     settingsForm(el) {
       const s = { mode: 'preset', time: 90, vit: 6000, bot: 'vesc', pairs: 'skupaj', ...(room.settings || {}) };
@@ -203,9 +261,30 @@ function lobbyTeams() {
       </div>
       <p class="mg-small mg-muted" style="margin:6px 0 0">Iskre za zmago so kot v dvoboju (dnevna meja), če je v nasprotni ekipi vsaj en človek. Peskovnik je brez nagrad.</p>`;
       const v = id => el.querySelector('#' + id).value;
-      return () => ({ kind: '2v2', mode: v('ak2Mode'), pairs: v('ak2Pairs'), bot: v('ak2Bot'), time: +v('ak2Time'), vit: +v('ak2Vit') });
+      return () => ({ kind: '2v2', watch: true, mode: v('ak2Mode'), pairs: v('ak2Pairs'), bot: v('ak2Bot'), time: +v('ak2Time'), vit: +v('ak2Vit') });
     },
   });
+  wrapLobby(room);
+}
+
+/** Možnosti lobbyja za TV in gledalce: gumb »Gledam«, »Ta naprava je samo zaslon«; TV dobi velik lobby. */
+const watchKey = room => 'arkana:watch:' + room.code;
+/** Host je TV: prvi igralec na sedežu lahko začne dvoboj s telefona (host ga začne z nastavitvami sobe). */
+function wrapLobby(room) {
+  const L = R.lobby, el = A.app.querySelector('[data-lobby]');
+  if (!L || !el) return;
+  const box = document.createElement('div');
+  box.className = 'ak-askstart';
+  el.after(box);
+  const upd = () => { box.innerHTML = askAgain(room) && !room.watching ? '<button class="mg-btn mg-btn--primary mg-btn--big" data-askstart>▶ Začni dvoboj</button><p class="mg-small mg-muted" style="margin:4px 0 0">Host sobe je TV — dvoboj lahko začneš s telefona.</p>' : ''; };
+  upd();
+  const off = room.onPlayers(upd);
+  box.addEventListener('click', e => { if (e.target.closest('[data-askstart]')) { SND.play('click'); room.send('ak-start'); } });
+  R.lobby = { ...L, destroy: () => { off(); box.remove(); L.destroy?.(); } };
+}
+function lobbyWatch(room) {
+  document.body.classList.toggle('ak-tvlobby', !!A.hub.device);
+  return { watch: true, tvDevice: true, onWatch: on => S.save(watchKey(room), on, 'session') };
 }
 
 function lobby() {
@@ -215,7 +294,7 @@ function lobby() {
   A.show(`<section class="ak-screen mg-container"><div data-lobby></div>
     <p class="mg-small mg-muted">Po začetku vsak izbere svoj deck. Med dvobojem igralec ne vidi nasprotnikove roke in decka; ${A.hub.offline ? 'igra se' : 'strežnik zaklene deck, igra pa se'} po koncu preveri iz zavez obeh igralcev.</p></section>`);
   R.lobby = ui.lobby(A.app.querySelector('[data-lobby]'), room, {
-    minPlayers: 2, title: '⚔ Dvoboj',
+    minPlayers: 2, title: '⚔ Dvoboj', ...lobbyWatch(room),
     onLeave: () => { leaveRoom(); duelHome(); },
     settingsForm(el) {
       const s = { mode: 'preset', time: 90, vit: 4000, bo: 1, preset: PRESETS[0].id, ...(room.settings || {}) };
@@ -239,15 +318,17 @@ function lobby() {
       };
       el.querySelector('#akMode').addEventListener('change', upd);
       upd();
-      return () => ({ kind: 'duel', mode: el.querySelector('#akMode').value, preset: el.querySelector('#akPreset').value, time: +el.querySelector('#akTime').value, vit: +el.querySelector('#akVit').value, bo: +el.querySelector('#akBo').value });
+      return () => ({ kind: 'duel', watch: true, mode: el.querySelector('#akMode').value, preset: el.querySelector('#akPreset').value, time: +el.querySelector('#akTime').value, vit: +el.querySelector('#akVit').value, bo: +el.querySelector('#akBo').value });
     },
   });
+  wrapLobby(room);
 }
 
 function startMatch(root, version) {
   if (!R || R.bind) return;
   R.lobby?.destroy?.();
   R.lobby = null;
+  document.body.classList.remove('ak-tvlobby');
   A.show('<div data-duel></div>');
   const room = R.room;
   R.bind = bindMatch({
@@ -255,6 +336,165 @@ function startMatch(root, version) {
     select: r => (r?.kind === 'duel' ? r.M : null), assign: (r, M) => ({ ...r, M }),
     onDone: (b, res) => duelResults(b, res),
   });
+}
+
+/** Gledalec (TV, »Gledam«, pozen prihod): miza brez rok, nič ne piše. */
+function startWatch(root, version) {
+  if (!R || R.bind) return;
+  R.lobby?.destroy?.();
+  R.lobby = null;
+  document.body.classList.remove('ak-tvlobby');
+  A.show('<div data-duel></div>');
+  R.bind = bindWatch({ room: R.room, root, version, el: A.app.querySelector('[data-duel]') });
+}
+
+/* ------------------------------------------------------------ statistika tekme (rezultati, TV) */
+export const newStats = n => ({ best: Array(n).fill(null), dealt: Array(n).fill(0), played: Array(n).fill(0), lost: Array(n).fill(0) });
+/** Doda potezo m (onMove) v statistiko: najmočnejše bitje (osnovni NAP), zadana škoda, odigrane karte, izgubljena bitja. */
+export function addStats(st, m) {
+  const a = m.a, s = m.next;
+  for (const e of m.events || []) {
+    if ((e.t === 'summon' && !e.down) || e.t === 'reveal') {
+      const id = s.cards[e.uid]?.id, d = id && CARD[id], p = s.cards[e.uid]?.owner;
+      if (d?.type === 'bitje' && p != null && st.best[p] !== undefined && (!st.best[p] || d.atk > st.best[p].atk)) st.best[p] = { id, atk: d.atk };
+    }
+    if (e.t === 'damage' && a && a.p != null && teamOf(s, e.p) !== teamOf(s, a.p)) st.dealt[a.p] += e.amount | 0;
+    if (e.t === 'destroy' && e.from === 'field' && e.p != null) st.lost[e.p]++;
+  }
+  if (a && ['summon', 'cast', 'setCard'].includes(a.type)) st.played[a.p]++;
+}
+function statsHTML(M, st) {
+  const row = p => {
+    const b = st.best[p], d = b && CARD[b.id];
+    return `<div class="ak-rstat">
+      <div class="ak-rstat__card">${d ? cardHTML(d, { size: 's' }) : '<span class="ak-rstat__none">—</span>'}</div>
+      <div class="ak-rstat__nums"><b class="ak-rstat__who">${esc(M.names[p] || 'Igralec')}${M.teams ? ` <small class="mg-muted">· ekipa ${'AB'[teamIn(M, p)]}</small>` : ''}</b>
+        <span>Najmočnejše bitje: <b>${d ? esc(d.name) : '—'}</b>${d ? ` (${d.atk})` : ''}</span>
+        <span>⚔ Zadana škoda: <b>${st.dealt[p]}</b></span><span>🃏 Odigrane karte: <b>${st.played[p]}</b></span><span>💀 Izgubljena bitja: <b>${st.lost[p]}</b></span></div></div>`;
+  };
+  return `<div class="ak-rstats${M.seats.length > 2 ? ' ak-rstats--4' : ''}">${M.seats.map((_, p) => row(p)).join('')}</div>`;
+}
+/** Prikaz igralca na sedežu p (ui.who ali bot). */
+function seatInfo(room, M) {
+  const { ui } = A;
+  const who = p => {
+    const pl = room.players.find(x => x.id === M.seats[p]);
+    if (M.bots?.[p]) return `<span style="font-size:18px">${presetById(M.bots[p].preset)?.icon || '🤖'}</span><b>${esc(M.names[p])}</b><small class="mg-muted">🤖 ${LEVEL_NAME[M.bots[p].level]}</small>`;
+    return pl ? ui.who(pl, 'sm', { link: false }) : `<b>${esc(M.names[p] || 'Igralec')}</b>`;
+  };
+  return M.seats.map((_, p) => ({ name: M.names[p] || 'Igralec', who: who(p), eq: room.players.find(x => x.id === M.seats[p])?.equipped }));
+}
+
+/* ------------------------------------------------------------ gledalec: TV in publika */
+function bindWatch(o) {
+  const room = o.room;
+  const b = { o, room, me: -1, watch: true, client: null, view: null, viewG: -1, done: false, closed: false, stats: null, lastCrowd: 0 };
+  const offs = [];
+  const transport = {
+    get: async () => { const s = await room.getState(); return { state: s.state, version: s.version }; },
+    set: () => Promise.reject(Object.assign(new Error('gledalec ne piše v stanje sobe'), { code: 'watcher' })),
+  };
+  const c = new DuelClient({
+    transport, me: -1, store, select: r => (r?.kind === 'duel' ? r.M : null), assign: (r, M) => ({ ...r, M }),
+    hooks: {
+      onGameStart: () => { b.needView = true; },
+      onMove: (cl, m) => { addStats(b.stats ||= newStats(cl.M.seats.length), m); if (b.view && b.viewG === c.engG) b.view.feed(m); },
+      onUpdate: () => updateWatch(b),
+      onError: e => console.warn('[arkana gledalec]', e.code || '', e.message),
+    },
+  });
+  b.client = c;
+  c.ingest(o.root, o.version, true);
+  b.ingest = (state, version) => c.ingest(state, version);
+  offs.push(room.on('emote', (p, from) => {
+    if (!b.view || p?.m !== c.M?.id) return;
+    const seat = c.M.seats.indexOf(from);
+    if (seat >= 0) {
+      if (c.M.teams) return;   // 2v2: znaki so le za soigralca (TV jih ne izda)
+      const t = EMOTES[p.i | 0];
+      if (t) b.view.showEmote(seat, t);
+      return;
+    }
+    const t = p.aud && CROWD[p.i | 0];
+    if (t) b.view.showCrowd(room.players.find(x => x.id === from)?.nickname || 'Gledalec', t);
+  }));
+  b.tick = setInterval(async () => {
+    if (b.closed || c.busy || Date.now() - (b.polled || 0) < 4000) return;
+    b.polled = Date.now();
+    try { const s = await transport.get(); if (!b.closed && !c.busy && s.version > c.ver) c.ingest(s.state, s.version, true); } catch { /* */ }
+  }, 1000);
+  b.destroy = () => { b.closed = true; clearInterval(b.tick); for (const f of offs) try { f(); } catch { /* */ } b.view?.destroy(); b.view = null; };
+  waitScreen(b, 'Pripravljam mizo …');
+  return b;
+}
+
+function crowd(b, t) {
+  const now = Date.now();
+  if (now - b.lastCrowd < CROWD_GAP) { A.ui.toast('Publika lahko vzklika enkrat na 5 sekund.', { icon: '⏳' }); return; }
+  b.lastCrowd = now;
+  b.room.send('emote', { i: CROWD.indexOf(t), m: b.client.M.id, aud: true });
+}
+
+function updateWatch(b) {
+  const c = b.client, M = c.M;
+  if (b.closed || !M) return;
+  if (M.done && !b.done) { b.done = true; setTimeout(() => watchResults(b), b.view ? 2200 : 0); return; }
+  if (b.needView && c.state) { b.needView = false; makeTvView(b); }
+  if (!b.view) {
+    const G = c.G, miss = G ? M.names.filter((_, p) => !G.setup[p]) : [];
+    waitScreen(b, miss.length ? `Čakam, da deck izbere: ${miss.join(', ')} …` : 'Mešam karte …');
+    return;
+  }
+  b.view.render();
+}
+
+function makeTvView(b) {
+  const c = b.client, M = c.M;
+  b.view?.destroy();
+  b.o.el.innerHTML = '';
+  const holder = document.createElement('div');
+  b.o.el.appendChild(holder);
+  if (M.cfg.bo === 3) holder.insertAdjacentHTML('beforebegin', `<div class="ak-bo mg-small">Igra ${M.g + 1} · najboljši iz 3 · ${scoreOf(M).join(' : ')}</div>`);
+  b.viewG = c.engG;
+  SND.setLevel(A.hub.device ? 1.4 : 0.8);   // TV glasno, gledalec na telefonu tišje (O6)
+  b.view = new DuelView(holder, {
+    ui: A.ui, mode: 'tv', me: 0, state: c.state, players: seatInfo(b.room, M),
+    emotes: A.hub.device ? null : CROWD, emote: t => crowd(b, t),
+    deadline: () => c.deadline(), pending: () => false, submit: async () => false, onEnd: () => {},
+  }).start();
+  window.__arkana = b.view;
+}
+
+function watchResults(b) {
+  const room = b.room, M = b.client.M, st = b.stats;
+  b.destroy();
+  if (!R) return;
+  const sc = M.done.score || scoreOf(M);
+  const names = t => esc(M.names.filter((_, p) => teamIn(M, p) === t).join(' + '));
+  const w = M.done.invalid ? null : M.done.w;
+  SND.play(w == null ? 'lose' : 'win');
+  A.show(`<section class="ak-screen mg-container ak-results ak-tvres">
+    <div class="mg-card mg-stack" style="text-align:center">
+      <div class="ak-tvres__icon">${M.done.invalid ? '⚠' : '🏆'}</div>
+      <h2 class="mg-title ak-tvres__title">${M.done.invalid ? 'Tekma je neveljavna' : w == null ? 'Konec dvoboja' : `Zmaga: ${names(w)}`}</h2>
+      <p class="ak-tvres__score">${names(0)} <b>${sc[0]} : ${sc[1]}</b> ${names(1)}</p>
+      ${M.done.left ? '<p class="mg-muted">Ena stran je zapustila dvoboj.</p>' : ''}
+      ${M.done.invalid ? `<p class="mg-error">Preverjanje po koncu ni uspelo (${esc(M.done.reason || 'neznano')}). Rezultat ne šteje.</p>` : ''}
+      ${st ? statsHTML(M, st) : ''}
+      <div class="mg-row" style="justify-content:center;gap:8px;flex-wrap:wrap">
+        ${room.isHost ? '<button class="mg-btn mg-btn--pink" data-go="again">↻ Revanša</button>' : ''}
+        <span class="mg-small mg-muted">Revanšo začne host ali igralec z gumbom »↻ Revanša« na telefonu.</span>
+        <button class="mg-btn mg-btn--ghost" data-go="leave">Zapusti sobo</button>
+      </div>
+    </div>
+  </section>`);
+  A.app.querySelector('.ak-tvres').addEventListener('click', async e => {
+    const x = e.target.closest('[data-go]');
+    if (!x) return;
+    if (x.dataset.go === 'again') { try { await room.setStatus('lobby'); } catch (er) { A.ui.toast(errMsg(er), { icon: '⚠' }); } }
+    if (x.dataset.go === 'leave') { await leaveRoom(); duelHome(); }
+  });
+  if (R) R.bind = null;
 }
 
 /* ------------------------------------------------------------ skupno: ena tekma (dvoboj ali par v turnirju) */
@@ -268,7 +508,7 @@ export function bindMatch(o) {
   const M0 = o.select(o.root);
   const me = M0.seats.indexOf(myId), team = !!M0.teams, op = team ? (me + 1) % 4 : 1 - me;
   const mate = team ? (me + 2) % 4 : -1;
-  const b = { o, me, op, team, mate, left: op, room, client: null, view: null, viewG: -1, done: false, leftAt: null, emotesOff: !!S.load('arkana:emotesOff', false), hashes: null, closed: false };
+  const b = { o, me, op, team, mate, left: op, room, client: null, view: null, viewG: -1, done: false, leftAt: null, emotesOff: !!S.load('arkana:emotesOff', false), hashes: null, closed: false, stats: newStats(M0.seats.length), audience: room.watchers?.().length > 0 };
   const offs = [];
   const transport = {
     get: async () => { const s = await room.getState(); return { state: s.state, version: s.version }; },
@@ -286,7 +526,7 @@ export function bindMatch(o) {
       needDeck: () => pickDeck(b),
       lostPriv: () => { if (!b.lostShown) { b.lostShown = true; o.el.innerHTML = `<div class="mg-card mg-container" style="margin-top:20px"><h2 class="mg-title">Ni zasebnih podatkov tekme</h2><p>Ta tekma se je začela v drugem brskalniku ali napravi (zaveza decka je shranjena tam). Nadaljuj tam ali zapusti sobo.</p><button class="mg-btn" data-x>Zapusti</button></div>`; o.el.querySelector('[data-x]').onclick = () => o.onDone(b, { left: true }); } },
       onGameStart: () => { b.needView = true; },
-      onMove: (_, m) => { if (b.view && b.viewG === c.engG) b.view.feed(m); },
+      onMove: (_, m) => { addStats(b.stats, m); if (b.view && b.viewG === c.engG) b.view.feed(m); },
       onUpdate: () => update(b),
       onError: e => { if (e.code !== 'conflict') ui.toast('Napaka v dvoboju: ' + (e.message || e), { icon: '⚠' }); },
       deckOk: (p, deck) => deckOk(b, p, deck),
@@ -308,6 +548,7 @@ export function bindMatch(o) {
   // odhod nasprotnika
   const checkPresent = ps => {
     const M = c.M;
+    if (ps.some(x => x.device || x.watching)) b.audience = true;   // dosežek »Pred občinstvom«
     if (!M || M.done || b.done) { b.leftAt = null; return; }
     const gone = M.seats.findIndex((id, q) => q !== me && !String(id).startsWith('bot:') && !ps.some(x => x.id === id));
     if (gone < 0) { if (b.leftAt) { b.leftAt = null; ui.toast(team ? `${M.names[b.left]} je spet tu.` : 'Nasprotnik je spet tu.', { icon: '🔌' }); } }
@@ -408,12 +649,9 @@ function makeView(b) {
   const c = b.client, M = c.M, room = b.room;
   b.view?.destroy();
   b.endShown = null;
-  const who = p => {
-    const pl = room.players.find(x => x.id === M.seats[p]);
-    if (M.bots?.[p]) return `<span style="font-size:18px">${presetById(M.bots[p].preset)?.icon || '🤖'}</span><b>${esc(M.names[p])}</b><small class="mg-muted">🤖 ${LEVEL_NAME[M.bots[p].level]}</small>`;
-    return pl ? ui.who(pl, 'sm', { link: false }) : `<b>${esc(M.names[p] || 'Igralec')}</b>`;
-  };
-  const players = M.seats.map((_, p) => ({ name: M.names[p] || 'Igralec', who: who(p), eq: room.players.find(x => x.id === M.seats[p])?.equipped }));
+  const players = seatInfo(room, M);
+  const ctrl = ctrlOn(room);
+  SND.setLevel(ctrl ? 0.6 : 1);   // telefon pred TV-jem tišje (O6)
   const says = b.team ? signalsFor(M, b.me) : EMOTES;
   b.o.el.innerHTML = '';
   const holder = document.createElement('div');
@@ -431,6 +669,8 @@ function makeView(b) {
     deadline: () => c.deadline(),
     myClock: () => c.actors().includes(b.me),
     onFast: v => A.saveSettings({ fast: v }),
+    layout: ctrl ? 'krmilnik' : null,
+    onLayout: v => { setLayoutPref(v); SND.setLevel(v === 'krmilnik' ? 0.6 : 1); },
     onEnd: () => {},
   }).start();
   window.__arkana = b.view;
@@ -537,7 +777,7 @@ async function duelResults(b, res) {
   const names = t => esc(M.names.filter((_, p) => teamIn(M, p) === t).join(' + '));
   const myT = teamIn(M, b.me);
   A.show(`<section class="ak-screen mg-container ak-results"><div class="mg-empty"><span class="mg-spin"></span> Zapisujem rezultat …</div></section>`);
-  const out = await recordMatch({ M, me: b.me, res, room, mode });
+  const out = await recordMatch({ M, me: b.me, res, room, mode, audience: b.audience });
   if (!R) return;
   const sc = res.score;
   const head = res.invalid ? '⚠' : res.won ? '🏆' : '🌑';
@@ -552,8 +792,9 @@ async function duelResults(b, res) {
       ${why ? `<p class="${res.invalid ? 'mg-error' : ''}">${why}</p>` : ''}
       ${!res.invalid ? `<p class="mg-small">${verifiedText(M.games.filter(G => G.verdict?.every(v => v === 'ok')).length)} ✓ (zaveze, deck, vse poteze)</p>` : ''}
       ${out.lines.map(l => `<p class="mg-small">${l}</p>`).join('')}
+      ${statsHTML(M, b.stats)}
       <div class="mg-row" style="justify-content:center;gap:8px;flex-wrap:wrap">
-        ${room.isHost ? '<button class="mg-btn mg-btn--pink" data-go="again">↻ Revanša</button>' : '<span class="mg-small mg-muted" data-wait>Revanšo začne host.</span>'}
+        ${room.isHost ? '<button class="mg-btn mg-btn--pink" data-go="again">↻ Revanša</button>' : askAgain(room) ? '<button class="mg-btn mg-btn--pink" data-go="ask">↻ Revanša</button>' : '<span class="mg-small mg-muted" data-wait>Revanšo začne host.</span>'}
         <button class="mg-btn mg-btn--ghost" data-go="leave">Zapusti sobo</button>
       </div>
     </div>
@@ -562,13 +803,20 @@ async function duelResults(b, res) {
     const x = e.target.closest('[data-go]');
     if (!x) return;
     if (x.dataset.go === 'again') { try { await room.setStatus('lobby'); } catch (er) { ui.toast(errMsg(er), { icon: '⚠' }); } }
+    if (x.dataset.go === 'ask') { room.send('ak-again'); x.disabled = true; ui.toast('Host (TV) bo sobo vrnil v lobby.', { icon: '↻' }); }
     if (x.dataset.go === 'leave') { await leaveRoom(); duelHome(); }
   });
   if (R) R.bind = null;
 }
 
+/** Host je TV ali gledalec (nima gumbov za igralce): revanšo lahko zahteva prvi prisotni igralec na sedežu. */
+function askAgain(room) {
+  const seats = room.seatPlayers();
+  return !seats.some(p => p.id === room.hostId) && seats[0]?.id === A.hub.userId;
+}
+
 /** Statistika, poročilo huba, Elo, nagrada, tedenska lestvica in dosežki — enkrat na tekmo (tudi po osvežitvi). */
-export async function recordMatch({ M, me, res, room, mode, sealed = false }) {
+export async function recordMatch({ M, me, res, room, mode, sealed = false, audience = false }) {
   const { hub, col } = A;
   const key = `arkana:duel:${M.id}:rep:${me}`;
   const lines = [];
@@ -583,6 +831,7 @@ export async function recordMatch({ M, me, res, room, mode, sealed = false }) {
   }
   const human = !M.teams || M.seats.some((id, p) => teamIn(M, p) !== teamIn(M, me) && !String(id).startsWith('bot:'));
   if (M.teams && res.won && !res.invalid) A.unlock('ekipa');
+  if (audience && res.won && !res.invalid) A.unlock('pred-obcinstvom');   // TV ali vsaj en gledalec (naprava dosežkov ne dobi)
   if (!human) lines.push('Proti samim botom ni isker in lestvice — je pa dobra vaja.');
   const server = col.online && mode !== 'sandbox' && human;
   if (server) {

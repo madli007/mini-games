@@ -110,6 +110,7 @@ function show(html) {
 }
 
 function menu() {
+  if (hub.device) { duelHome(); return; }   // TV naprava (prompt 104) je le miza za dvoboje
   const st = stats();
   const saved = S.load(K().duel, null);
   const heroCards = ['zlatorog', 'zmaj-smarne-gore', 'vila-z-nanosa', 'povodni-moz', 'pesoglavec'].filter(id => CARD[id]).slice(0, 3);

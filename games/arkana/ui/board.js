@@ -10,12 +10,16 @@
    opts.deadline() → rok poteze (časovnik), opts.emote(text) / showEmote(p, text) — vnaprej določeni emote.
    2v2 (opts.players.length === 4): prikaz d = 1 naslednji nasprotnik, 2 soigralec, 3 drugi nasprotnik. Na telefonu je
    naenkrat vidno eno tuje polje (zavihki data-tab), na širokem zaslonu vsa štiri.
+   mode 'tv' (prompt 99): miza za TV in gledalce — javni pogled (publicView: brez rok, deckov, obrnjenih kart), brez gumbov in
+   pregleda ob strani; napisi dogodkov enega za drugim, zadnja karta v velikem, emote igralcev in publike (showCrowd), počasnejše
+   animacije (this.k), brez »Hitro«. opts.layout 'krmilnik': telefon pred TV-jem — velika roka in gumbi, majhno polje.
    ===================================================================== */
 import { createGame, legalActions, applyAction, viewFor, stats, defOf, locate, tributeSets, teamOf, wonBy } from '../engine/game.js';
 import { chooseAction, LEVELS } from '../bot/bot.js';
 import { rngFrom } from '../engine/rng.js';
 import { CARD } from '../cards/index.js';
 import { cardHTML, backHTML, esc, keywordHelp, textOf, elIcon } from './card.js';
+import { publicView } from '../engine/hidden.js';
 import { RARITY_NAME, typeLine } from '../engine/describe.js';
 import * as SND from '../sound.js';
 import * as ST from '../../../shared/storage.js';
@@ -86,7 +90,11 @@ export class DuelView {
     this.queue = [];
     this.waiting = false;
     this.actions = [];
-    this.fast = !!opts.fast;
+    this.tv = opts.mode === 'tv';
+    this.fast = !!opts.fast && !this.tv;
+    this.k = this.tv ? 1.6 : 1;   // TV: počasnejše animacije
+    this.ctrl = opts.layout === 'krmilnik' && !this.tv;
+    this.caps = [];
     this.log = [];
     this.busy = false;
     this.targeting = null;
@@ -120,21 +128,23 @@ export class DuelView {
   }
 
   destroy() {
-    this.closed = true; clearTimeout(this.timer); clearInterval(this.clock); this.mullClose?.(null); this.root.innerHTML = '';
+    this.closed = true; clearTimeout(this.timer); clearTimeout(this.capT); clearInterval(this.clock); this.mullClose?.(null); this.root.innerHTML = '';
     if (this.onResize) window.removeEventListener('resize', this.onResize);
     document.body.classList.remove('ak-induel');
     document.querySelector('.ak-peekfloat')?.remove();
     document.querySelectorAll('.ak-arrow').forEach(x => x.remove());
   }
 
-  get view() { return viewFor(this.state, this.me); }
+  get view() { return this.vw(this.state); }
+  /** Pogled na stanje s: igralec vidi svoje, TV le javno. */
+  vw(s) { return this.tv ? publicView(s) : viewFor(s, this.me); }
   /** Prikaz (0 = spodaj, jaz; 1 = zgoraj) ↔ sedež v motorju. */
   D(p) { return (p - this.me + this.n) % this.n; }
   P(d) { return (this.me + d) % this.n; }
   get seats() { return this.o.players.map((_, d) => d); }
   ally(p) { return p !== this.me && teamOf(this.state, p) === teamOf(this.state, this.me); }
   /** Ime igralca za besedila (»Nasprotnik« v dvoboju, ime v 2v2). */
-  nm(p) { return p === this.me ? 'Ti' : this.o.players[p].name; }
+  nm(p) { return p === this.me && !this.tv ? 'Ti' : this.o.players[p].name; }
   /** Oprema igralca p iz trgovine (players[p].eq = equipped): ključ hrbtišča 'back', podlage 'mat' ali ovitka 'sleeve'. */
   cos(p, slot) { return gameItemOf(this.o.players[p]?.eq, 'arkana', slot)?.value.key || ''; }
   /** 2v2 na telefonu: pokaži polje igralca p. */
@@ -147,7 +157,7 @@ export class DuelView {
     this.root.querySelectorAll('[data-seat]').forEach(e => e.classList.toggle('is-shown', +e.dataset.seat === this.tab));
     this.root.querySelectorAll('[data-tab]').forEach(e => e.setAttribute('aria-pressed', String(+e.dataset.tab === this.tab)));
   }
-  get online() { return this.o.mode === 'online'; }
+  get online() { return this.o.mode === 'online' || this.tv; }
 
   /* ------------------------------------------------------------ ogrodje */
   build() {
@@ -159,7 +169,7 @@ export class DuelView {
     const side = d => `<div class="ak-hand ak-hand--opp" data-hand="${d}"></div>
       <div class="ak-side ak-side--opp" data-side="${d}"><div class="ak-row" data-row="${d}"></div><div class="ak-row ak-row--sp" data-sp="${d}"></div></div>`;
     const rule = o.ruleText ? `<div class="ak-rulebar" data-rulebar>⚖ ${esc(o.ruleText)}</div>` : '';
-    this.root.innerHTML = `<section class="ak-screen ak-duel ${this.quad ? 'ak-quad' : 'ak-duel--fit'} ${this.fast ? 'ak-fast' : ''}">
+    this.root.innerHTML = `<section class="ak-screen ak-duel ${this.quad ? 'ak-quad' : 'ak-duel--fit'} ${this.fast ? 'ak-fast' : ''} ${this.tv ? 'ak-tv' : ''} ${this.ctrl ? 'ak-ctrl' : ''}">
       ${fit ? '<div class="ak-board">' : ''}
       ${this.quad ? `${rule}<div class="ak-tabs" role="group" aria-label="Pokaži polje">${[1, 3, 2].map(d => `<button class="ak-tab ${d === 2 ? 'is-ally' : ''}" data-tab="${d}"><b>${d === 2 ? '🤝' : '⚔'} ${esc(o.players[this.P(d)].name)}</b><small data-tabinfo="${d}"></small></button>`).join('')}</div>
       ${[1, 3, 2].map(d => `<div class="ak-seat ak-seat--${d}" data-seat="${d}">${bar(d, o.players[this.P(d)])}${side(d)}</div>`).join('')}`
@@ -167,22 +177,24 @@ export class DuelView {
       <div class="ak-center"><span class="ak-phase" data-phase></span><span class="ak-timer mg-hidden" data-timer></span><div class="ak-actions" data-btns></div></div>
       ${o.emotes ? '<div class="ak-emotes" data-emotes>' + o.emotes.map((t, i) => '<button class="mg-btn mg-btn--ghost mg-btn--small" data-emote="' + i + '">' + esc(t) + '</button>').join('') + '<button class="mg-btn mg-btn--ghost mg-btn--small" data-emoteoff title="' + (this.quad ? 'Skrij sporočila soigralca' : 'Skrij nasprotnikove emote') + '">' + (o.emotesOff?.() ? '🙊' : '💬') + '</button></div>' : ''}
       <div class="ak-prompt mg-hidden" data-prompt></div>
+      ${this.tv ? '<div class="ak-caption" data-caption aria-live="polite"></div><div class="ak-tvlast" data-tvlast></div><div class="ak-crowd" data-crowd></div>' : ''}
       <div class="ak-side ak-side--me" data-side="0"><div class="ak-row" data-row="0"></div><div class="ak-row ak-row--sp" data-sp="0"></div></div>
       <div class="ak-hand" data-hand="0"></div>
       <div class="ak-bar ak-bar--me" data-bar="0"><div class="ak-who">${me.who || `<b>${esc(me.name)}</b>`}</div><div class="ak-piles" data-piles="0"></div><div class="ak-vit" data-vit="0"></div>${hp(0)}</div>
-      <div class="mg-row ak-controls" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
+      ${this.tv ? `<div class="mg-row ak-controls ak-controls--tv"><button class="mg-btn mg-btn--ghost mg-btn--small" data-mute>${SND.isMuted() ? '🔇' : '🔊'}</button></div>` : `<div class="mg-row ak-controls" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
         ${fit ? '<button class="mg-btn mg-btn--ghost mg-btn--small ak-logbtn" data-logbtn>📜 Dnevnik</button>' : '<details class="ak-logbox" style="flex:1;min-width:200px"><summary>Dnevnik dvoboja</summary><ol class="ak-log" data-log></ol></details>'}
         <div class="mg-row" style="gap:6px">
           <button class="mg-btn mg-btn--ghost mg-btn--small" data-fast>${this.fast ? '⏩ Hitro: da' : '▶ Hitro: ne'}</button>
           <button class="mg-btn mg-btn--ghost mg-btn--small" data-mute>${SND.isMuted() ? '🔇' : '🔊'}</button>
+          ${o.mode === 'online' && !this.quad ? `<button class="mg-btn mg-btn--ghost mg-btn--small" data-layout title="Postavitev za igranje pred TV-jem: velika roka in gumbi" aria-pressed="${this.ctrl}">🎮 Krmilnik</button>` : ''}
           ${o.mode === 'replay' ? '<button class="mg-btn mg-btn--ghost mg-btn--small" data-stop>⏹ Ustavi</button>' : o.mode === 'tutorial' ? '<button class="mg-btn mg-btn--ghost mg-btn--small" data-quit>Zapusti vodič</button>' : '<button class="mg-btn mg-btn--danger mg-btn--small" data-concede>⚑ Predaja</button>'}
         </div>
-      </div>
-      ${fit ? `</div>
+      </div>`}
+      ${fit && !this.tv ? `</div>
       <aside class="ak-sidepanel">
         <div class="ak-peek" data-peek><p class="mg-muted ak-peek__empty">Pokaži z miško na karto in tu vidiš, kaj dela.</p></div>
         <div class="ak-sidelog"><button class="ak-sidelog__head" data-sidelog aria-expanded="false">📜 Dnevnik dvoboja <span data-logn></span><i>▸</i></button><ol class="ak-log" data-log></ol></div>
-      </aside>` : ''}
+      </aside>` : fit ? '</div>' : ''}
     </section>`;
     this.el = sel => this.root.querySelector(sel);
     document.body.classList.toggle('ak-induel', fit);
@@ -196,7 +208,15 @@ export class DuelView {
       if (sl) for (const x of ['side', 'hand']) this.el(`[data-${x}="${d}"]`).classList.add('ak-sl', 'ak-sl--' + sl);
     }
     const R = this.root;
-    R.querySelector('[data-fast]').onclick = () => {
+    R.querySelector('[data-layout]')?.addEventListener('click', e => {
+      this.ctrl = !this.ctrl;
+      R.querySelector('.ak-duel').classList.toggle('ak-ctrl', this.ctrl);
+      e.currentTarget.setAttribute('aria-pressed', String(this.ctrl));
+      this.o.onLayout?.(this.ctrl ? 'krmilnik' : 'navadno');
+      SND.play('click');
+      requestAnimationFrame(() => this.fit(true));
+    });
+    if (R.querySelector('[data-fast]')) R.querySelector('[data-fast]').onclick = () => {
       this.fast = !this.fast;
       R.querySelector('.ak-duel').classList.toggle('ak-fast', this.fast);
       R.querySelector('[data-fast]').textContent = this.fast ? '⏩ Hitro: da' : '▶ Hitro: ne';
@@ -362,8 +382,10 @@ export class DuelView {
         this.el(`[data-bar="${d}"]`).classList.toggle('is-active', s.winner == null && s.active === this.P(d) && s.phase !== 'mulligan');
       }
     }
+    // TV: vrstica igralca na potezi sveti (tudi 1v1)
+    if (this.tv) for (const d of this.seats) this.el(`[data-bar="${d}"]`)?.classList.toggle('is-active', s.winner == null && s.phase !== 'mulligan' && s.active === this.P(d));
     // faza in gumbi
-    const turnOf = s.winner != null ? '' : s.phase === 'mulligan' ? '' : s.active === this.me ? 'Tvoja poteza' : this.quad ? `${this.ally(s.active) ? '🤝 ' : ''}${esc(this.nm(s.active))}` : 'Nasprotnik';
+    const turnOf = s.winner != null ? '' : s.phase === 'mulligan' ? '' : this.tv ? `na potezi: ${esc(this.nm(s.active))}` : s.active === this.me ? 'Tvoja poteza' : this.quad ? `${this.ally(s.active) ? '🤝 ' : ''}${esc(this.nm(s.active))}` : 'Nasprotnik';
     const pi = PHASE_ICON[s.phase];
     this.el('[data-phase]').innerHTML = `${pi ? `<span class="ak-phico">${iconHTML(pi[0], pi[1])}</span>` : ''}${s.turn ? `Poteza ${s.turn} · ` : ''}<b>${PHASE[s.phase] || ''}</b>${turnOf ? ' · ' + turnOf : ''}`;
     const btns = [];
@@ -415,6 +437,78 @@ export class DuelView {
     if (left <= 5 && left > 0 && left !== this._tick && this.o.myClock?.()) { this._tick = left; SND.play('tick', { gain: 0.5 }); }
   }
 
+  /** TV: vzklik iz publike ob robu mize. */
+  showCrowd(name, text) {
+    const box = this.el && this.el('[data-crowd]');
+    if (!box) return;
+    const b = document.createElement('div');
+    b.className = 'ak-crowd__msg';
+    b.innerHTML = `<small>iz publike · ${esc(name)}</small>${esc(text)}`;
+    box.appendChild(b);
+    while (box.children.length > 4) box.firstChild.remove();
+    SND.play('emote', { gain: 0.4, rate: 1.2 });
+    setTimeout(() => b.remove(), 4000);
+  }
+  /** TV: napisi dogodkov, eden naenkrat (velika pisava). */
+  caption(lines) {
+    if (!this.tv || !lines.length) return;
+    this.caps.push(...lines);
+    if (this.caps.length > 6) this.caps.splice(0, this.caps.length - 6);
+    if (!this.capT) this.nextCaption();
+  }
+  nextCaption() {
+    const el = this.el && this.el('[data-caption]');
+    const t = this.caps.shift();
+    if (!el || this.closed) return;
+    if (t == null) { this.capT = null; el.classList.remove('is-on'); return; }
+    el.textContent = t;
+    el.classList.remove('is-on'); void el.offsetWidth; el.classList.add('is-on');
+    this.capT = setTimeout(() => this.nextCaption(), this.caps.length > 2 ? 1300 : 2200);
+  }
+  /** Besedila napisov za dogodke ene poteze (napad + škoda v enem stavku). */
+  captionsFor(events, pv, nv) {
+    const n = u => nameOf(nv.cards[u]?.id ? nv : pv, u);
+    const out = [], used = new Set();
+    events.forEach((e, i) => {
+      if (used.has(i)) return;
+      if (e.t === 'attack') {
+        let dmg = 0;
+        const kill = [];
+        for (let j = i + 1; j < events.length && events[j].t !== 'attack'; j++) {
+          const f = events[j];
+          if (f.t === 'damage') { dmg += f.amount | 0; used.add(j); }
+          if (f.t === 'destroy') { kill.push(n(f.uid)); used.add(j); }
+        }
+        out.push(`${n(e.uid)} napade ${e.target === 'direct' ? this.nm(e.tp) : n(e.target)}${dmg ? ` — ${dmg} škode` : ''}${kill.length ? ` · uničeno: ${kill.join(', ')}` : ''}`);
+        return;
+      }
+      const t = {
+        summon: () => (e.down ? `${this.nm(e.p)} položi bitje obrnjeno` : `${this.nm(e.p)} prikliče ${n(e.uid)}`),
+        set: () => `${this.nm(e.p)} nastavi karto obrnjeno`,
+        cast: () => `${this.nm(e.p)}: urok ${n(e.uid)}${e.target ? ` → ${n(e.target)}` : ''}`,
+        trap: () => `Zanka! ${n(e.uid)} (${this.nm(e.p)})`,
+        damage: () => `${this.nm(e.p)}: −${e.amount} vitalnosti`,
+        heal: () => `${this.nm(e.p)}: +${e.amount} vitalnosti`,
+        destroy: () => `Uničeno: ${n(e.uid)}`,
+        negate: () => 'Preklicano!',
+        reveal: () => `Razkrito: ${n(e.uid)}`,
+        lose: () => (e.reason === 'deck' ? `${this.nm(e.p)}: prazen deck!` : e.reason === 'concede' ? `${this.nm(e.p)} se preda` : `${this.nm(e.p)}: vitalnost 0`),
+      }[e.t]?.();
+      if (t) out.push(t);
+    });
+    return out;
+  }
+  /** TV: zadnja odigrana karta v velikem za ~2,5 s. */
+  tvLast(s, uid) {
+    const box = this.el && this.el('[data-tvlast]');
+    const d = defOf(s, uid);
+    if (!box || d.unknown) return;
+    box.innerHTML = `<div class="ak-tvlast__card">${cardHTML(d, { size: 'm' })}</div><div class="ak-tvlast__who">${esc(this.nm(s.cards[uid]?.owner ?? 0))}</div>`;
+    box.classList.remove('is-on'); void box.offsetWidth; box.classList.add('is-on');
+    clearTimeout(this.lastT);
+    this.lastT = setTimeout(() => box.classList.remove('is-on'), 2600);
+  }
+
   /** Emote igralca p (oblaček ob njegovi vrstici). */
   showEmote(p, text) {
     const bar = this.root.querySelector(`[data-bar="${this.D(p)}"]`);
@@ -457,6 +551,12 @@ export class DuelView {
   renderPrompt(s, legal) {
     const box = this.el('[data-prompt]');
     let html = '';
+    if (this.tv) {   // TV: le, kdo razmišlja (brez namigov in gumbov)
+      html = s.winner != null ? '' : s.window ? `<p>${esc(this.nm(s.window.p))} razmišlja o odzivu …</p>` : s.pending ? `<p>${esc(this.nm(s.pending.p))} odvrže karto …</p>` : s.phase === 'mulligan' ? '<p>Igralci izbirajo začetno roko …</p>' : '';
+      box.innerHTML = html;
+      box.classList.toggle('mg-hidden', !html);
+      return;
+    }
     const tut = this.o.tutorial && this.tutStep();
     if (tut) html += `<div class="ak-tut" style="flex:1 1 100%"><h3>Korak ${this.tutIndex + 1}/${this.o.tutorial.steps.length}: ${esc(tut.title)}</h3><p>${tut.text}</p></div>`;
     if (this.targeting) {
@@ -538,7 +638,7 @@ export class DuelView {
 
   /* ------------------------------------------------------------ dejanja človeka */
   myLegal() {
-    if (this.o.mode === 'replay' || this.busy || this.waiting || this.queue.length) return [];
+    if (this.tv || this.o.mode === 'replay' || this.busy || this.waiting || this.queue.length) return [];
     if (this.online && this.o.pending?.()) return [];
     let L = legalActions(this.state, this.me);
     const tut = this.o.tutorial && this.tutStep();
@@ -866,7 +966,7 @@ export class DuelView {
         const m = this.queue.shift();
         this.busy = true;
         if (m.live) await this.animate(m.prev, m.next, m.events, m.a);
-        else for (const e of m.events) this.logEvent(e, viewFor(m.prev, this.me), viewFor(m.next, this.me), m.a);
+        else for (const e of m.events) this.logEvent(e, this.vw(m.prev), this.vw(m.next), m.a);
         this.state = m.next;
         this.actions.push(m.a);
         this.busy = false;
@@ -883,8 +983,10 @@ export class DuelView {
   async animate(prev, next, events, a) {
     const quick = this.fast || reduced();
     const R = this.root;
-    const pv = viewFor(prev, this.me), nv = viewFor(next, this.me);
+    const pv = this.vw(prev), nv = this.vw(next);
+    const k = this.k;
     for (const e of events) this.logEvent(e, pv, nv, a);
+    this.caption(this.tv ? this.captionsFor(events, pv, nv) : []);
     if (this.quad && a) {   // telefon: pokaži polje, kjer se kaj dogaja
       const at = events.find(e => e.t === 'attack');
       if (at && a.p === this.me) this.showSeat(at.tp); else if (['summon', 'attack', 'cast', 'setCard', 'respond', 'activate'].includes(a.type)) this.showSeat(a.p);
@@ -899,8 +1001,8 @@ export class DuelView {
           const A = el.getBoundingClientRect(), B = to.getBoundingClientRect();
           const dx = (B.left + B.width / 2 - A.left - A.width / 2) * 0.55, dy = (B.top + B.height / 2 - A.top - A.height / 2) * 0.55;
           const base = el.classList.contains('is-def') ? 'rotate(90deg) scale(.72)' : '';
-          const dur = quick ? 160 : 380;
-          if (!quick) { this.arrow(el, to, e.p === this.me || this.ally(e.p)); await sleep(260); }
+          const dur = quick ? 160 : 380 * k;
+          if (!quick) { this.arrow(el, to, this.tv ? e.p === this.P(0) || teamOf(this.state, e.p) === teamOf(this.state, this.P(0)) : e.p === this.me || this.ally(e.p)); await sleep(260 * k); }
           const anim = el.animate([{ transform: base }, { transform: `${base} translate(${dx}px, ${dy}px) scale(1.08)` }, { transform: base }], { duration: dur, easing: 'ease-in-out' });
           // skrit zavihek ne poganja animacij → ne čakaj v nedogled
           await Promise.race([anim.finished.catch(() => {}), sleep(dur + 120)]);
@@ -909,7 +1011,7 @@ export class DuelView {
       }
       if (e.t === 'trap' || e.t === 'cast') {
         SND.play(e.t === 'trap' ? 'trap' : 'spell');
-        if (!quick) { this.spellShow(nv, e.uid, e.t === 'trap', e.p === this.me); await sleep(e.p === this.me ? 520 : 900); }
+        if (!quick) { this.spellShow(nv, e.uid, e.t === 'trap', e.p === this.me && !this.tv); await sleep((e.p === this.me && !this.tv ? 520 : 900) * k); }
         else if (e.p !== this.me) this.banner(`${e.t === 'trap' ? 'Zanka' : 'Urok'}: ${nameOf(nv, e.uid)}`);
       }
     }
@@ -925,9 +1027,9 @@ export class DuelView {
         const grave = (e.t === 'destroy' || e.t === 'tribute') && !quick && R.querySelector(`[data-grave="${this.D(e.p)}"]`);
         if (grave) this.flyTo(c, grave); else c.classList.add(e.t === 'bounce' ? 'ak-anim-bounce' : 'ak-anim-die');
       }
-      await sleep(quick ? 140 : 430);
+      await sleep(quick ? 140 : 430 * k);
     }
-    if (events.some(e => e.t === 'used')) await sleep(quick ? 50 : 200);
+    if (events.some(e => e.t === 'used')) await sleep(quick ? 50 : 200 * k);
   }
 
   postAnimate(events) {
@@ -938,6 +1040,7 @@ export class DuelView {
         const lv = e.down ? 0 : defOf(this.view, e.uid).level | 0;
         if (lv >= 7 && c && !this.fast && !reduced()) this.bigSummon(c, lv);
         else c?.classList.add('ak-anim-drop');
+        if (this.tv && !e.down) this.tvLast(this.view, e.uid);
         SND.play(e.down ? 'set' : 'place');
       }
       if (e.t === 'set') { R.querySelector(`[data-uid="${e.uid}"]`)?.classList.add('ak-anim-drop'); SND.play('set'); }
@@ -950,7 +1053,7 @@ export class DuelView {
           const dx = A.left + A.width / 2 - (B.left + B.width / 2), dy = A.top + A.height / 2 - (B.top + B.height / 2);
           c.animate([{ transform: `translate(${dx}px, ${dy}px) scale(.3) rotate(-12deg)`, opacity: 0.3 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.2, .8, .3, 1.1)' });
         } else if (d === 0) c?.classList.add('ak-anim-drop');
-        if (d === 0) SND.play('draw', { gain: 0.6 });
+        if (d === 0 && !this.tv) SND.play('draw', { gain: 0.6 });
       }
       if (e.t === 'damage') {
         this.float(R.querySelector(`[data-vit="${this.D(e.p)}"]`), `−${e.amount}`, 'dmg big');
@@ -959,7 +1062,7 @@ export class DuelView {
         SND.play('hit');
       }
       if (e.t === 'heal') { this.float(R.querySelector(`[data-vit="${this.D(e.p)}"]`), `+${e.amount}`, 'heal'); SND.play('heal'); }
-      if (e.t === 'reveal') { const c = R.querySelector(`[data-uid="${e.uid}"]`); if (c) { c.classList.add('ak-anim-flip'); this.float(c, 'Razkrito!', 'info'); } }
+      if (e.t === 'reveal') { const c = R.querySelector(`[data-uid="${e.uid}"]`); if (c) { c.classList.add('ak-anim-flip'); this.float(c, 'Razkrito!', 'info'); } if (this.tv) this.tvLast(this.view, e.uid); }
       if (e.t === 'buff') {
         const c = R.querySelector(`[data-uid="${e.uid}"]`);
         c?.classList.add('ak-anim-flash');
@@ -969,7 +1072,7 @@ export class DuelView {
       if (e.t === 'negate') this.banner('Preklicano!');
       if (e.t === 'wake') { const c = R.querySelector(`[data-uid="${e.uid}"]`); if (c) { c.classList.add('ak-anim-wake'); setTimeout(() => c.classList.remove('ak-anim-wake'), 900); } SND.play('buff'); }
       if (e.t === 'rule') { this.root.querySelector('[data-rulebar]')?.classList.add('ak-anim-flash'); setTimeout(() => this.root.querySelector('[data-rulebar]')?.classList.remove('ak-anim-flash'), 700); }
-      if (e.t === 'turn' && e.turn > 1) { this.banner(e.p === this.me ? 'Tvoja poteza' : this.quad ? `${this.ally(e.p) ? '🤝 ' : ''}${this.nm(e.p)}` : 'Poteza nasprotnika'); this.showSeat(e.p); }
+      if (e.t === 'turn' && e.turn > 1) { this.banner(this.tv ? `Na potezi: ${this.nm(e.p)}` : e.p === this.me ? 'Tvoja poteza' : this.quad ? `${this.ally(e.p) ? '🤝 ' : ''}${this.nm(e.p)}` : 'Poteza nasprotnika'); this.showSeat(e.p); }
     }
     setTimeout(() => R.querySelectorAll('.ak-anim-shake').forEach(x => x.classList.remove('ak-anim-shake')), 400);
   }
@@ -982,7 +1085,7 @@ export class DuelView {
     w.className = `ak-spellshow ${trap ? 'is-trap' : ''} ${mine ? 'is-mine' : ''}`;
     w.innerHTML = `<div class="ak-spellshow__card">${cardHTML(d, { size: 'm' })}</div><div class="ak-spellshow__lbl">${trap ? 'Zanka' : 'Urok'}: ${esc(d.name)}</div>`;
     document.body.appendChild(w);
-    setTimeout(() => w.remove(), mine ? 900 : 1300);
+    setTimeout(() => w.remove(), (mine ? 900 : 1300) * this.k);
   }
   /** Karta odleti na kup Pozabe. */
   flyTo(c, to) {
@@ -1053,7 +1156,8 @@ export class DuelView {
     b.className = 'ak-banner';
     b.textContent = text;
     document.body.appendChild(b);
-    setTimeout(() => b.remove(), 1150);
+    if (this.tv) b.style.animationDuration = 1.1 * this.k + 's';
+    setTimeout(() => b.remove(), 1150 * this.k);
   }
 
   logEvent(e, pv, nv, a) {
@@ -1092,6 +1196,7 @@ export class DuelView {
     // okno mulligana je odveč, ko je odločitev že padla (iztek časa) ali je igre konec
     if (this.mullOpen && (s.phase !== 'mulligan' || s.players[this.me].mull != null || s.winner != null)) this.mullClose?.(null);
     if (s.winner != null) { this.finish(); return; }
+    if (this.tv) return;   // TV ne igra
     if (this.online) {
       if (this.busy || this.waiting || this.queue.length || this.o.pending?.()) return;
       const L = legalActions(s, this.me);
@@ -1160,12 +1265,13 @@ export class DuelView {
     if (this.ended) return;
     this.ended = true;
     const s = this.state;
-    const won = wonBy(s, this.me);
+    const won = this.tv || wonBy(s, this.me);
     if (this.o.mode !== 'replay') SND.play(won ? 'win' : 'lose');
     if (this.o.mode !== 'replay' && !this.closed && !reduced()) {
       const w = document.createElement('div');
       w.className = `ak-finale ${won ? 'is-win' : 'is-lose'}`;
-      w.innerHTML = `<div class="ak-finale__txt">${won ? 'Zmaga!' : s.reason === 'concede' ? 'Predaja' : 'Poraz'}</div>`;
+      const winners = s.winner == null ? '' : this.o.players.map((pl, p) => (teamOf(s, p) === teamOf(s, s.winner) ? pl.name : null)).filter(Boolean).join(' + ');
+      w.innerHTML = this.tv ? `<div class="ak-finale__txt">Zmaga!<small>${esc(winners)}</small></div>` : `<div class="ak-finale__txt">${won ? 'Zmaga!' : s.reason === 'concede' ? 'Predaja' : 'Poraz'}</div>`;
       this.root.querySelector('.ak-duel')?.appendChild(w);
       if (won) for (let i = 0; i < 28; i++) {
         const p = document.createElement('i');

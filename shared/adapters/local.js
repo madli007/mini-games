@@ -782,7 +782,7 @@ export class LocalBackend {
     return row;
   }
 
-  async joinRoom(input) {
+  async joinRoom(input, { watch = false } = {}) {
     const code = normalizeRoomCode(input);
     const rooms = this._rooms();
     const r = code && rooms[code];
@@ -790,7 +790,8 @@ export class LocalBackend {
     if (!(await this.getProfile())) throw codedError('no_profile', 'Najprej izberi vzdevek.');
     const players = this._players(code);
     if (players.some(p => p.user_id === this.userId)) return r;
-    if (r.status !== 'lobby') throw codedError('room_started', 'Igra v tej sobi se je že začela.');
+    // gledalec (ali naprava) sme med igro, če soba to dovoli (settings.watch) — kot private.join_room
+    if (r.status !== 'lobby' && !((watch || this._isDevice()) && r.settings?.watch)) throw codedError('room_started', 'Igra v tej sobi se je že začela.');
     // naprave (TV) niso sedež: ne štejejo v max_players (kot private.join_room)
     if (!this._isDevice() && players.filter(p => !this._isDevice(p.user_id)).length >= r.max_players) throw codedError('room_full', 'Soba je polna.');
     players.push({ user_id: this.userId, joined_at: now() });

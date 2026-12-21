@@ -19,7 +19,7 @@
 
    Čista logika brez DOM-a (Web Crypto: brskalnik in Node ≥ 18).
    ===================================================================== */
-import { createGame, applyAction, isLegal, checkDeck, legalActions } from './game.js';
+import { createGame, applyAction, isLegal, checkDeck, legalActions, viewFor } from './game.js';
 import { rngFrom, shuffle } from './rng.js';
 import { CARD } from '../cards/index.js';
 
@@ -71,6 +71,24 @@ export function hiddenGame({ shared, sizes, names, orders, rules = {} }) {
     players: sizes.map((n, p) => (orders[p] ? { deck: orders[p], name: names[p] } : { deck: null, size: n, name: names[p] })),
     rules: { ...rules, hidden: true },
   });
+}
+
+/* ------------------------------------------------------------ gledalec (TV, publika) */
+
+/**
+ * Motor gledalca: brez zasebnih vrstnih redov (nihče ga ne pozna). Ker gre vsak odgovor oraklja na trak poteze,
+ * gledalec s applyMove(state, move, []) dobi enako javno stanje kot igralca — brez semen, deckov in rok.
+ */
+export const watchGame = ({ shared, sizes, names, rules = {} }) => hiddenGame({ shared, sizes, names, orders: sizes.map(() => null), rules });
+
+/**
+ * Javni pogled (TV, gledalec): kar vidi miza — brez rok, deckov in obrnjenih kart (vseh sedežev, tudi botov).
+ * Števci (roka, deck, Pozaba) ostanejo pravilni.
+ */
+export function publicView(state) {
+  const v = viewFor(state, -1);
+  v.view = 'tv';
+  return v;
 }
 
 /* ------------------------------------------------------------ orakelj in trak */

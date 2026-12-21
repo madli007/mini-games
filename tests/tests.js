@@ -21,6 +21,7 @@ import { arkanaUgankaTests } from './arkana-uganka.js';
 import { arkana2v2Tests } from './arkana-2v2.js';
 import { arkanaSet2Tests } from './arkana-set2.js';
 import { arkanaKozmetikaTests } from './arkana-kozmetika.js';
+import { arkanaTvTests } from './arkana-tv.js';
 import { artToolsTests } from './art-tools.js';
 import * as K from '../shared/cosmetics.js';
 import * as SIM from './economy-sim.js';
@@ -1730,6 +1731,7 @@ arkanaUgankaTests(test, { eq, ok });
 arkana2v2Tests(test, { eq, ok });
 arkanaSet2Tests(test, { eq, ok });
 arkanaKozmetikaTests(test, { eq, ok });
+arkanaTvTests(test, { eq, ok });
 artToolsTests(test, { eq, ok });
 
 /**

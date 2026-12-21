@@ -1,6 +1,6 @@
 # Arkana za družbo — načrt serije
 
-> **Stanje:** načrt napisan 21. 12. 2026, narejeno **0/5**. Prompti 99–103 v [`prompts/README.md`](../README.md).
+> **Stanje:** načrt napisan 21. 12. 2026, narejeno **1/5**. Prompti 99–103 v [`prompts/README.md`](../README.md).
 >
 > Izvor: pogovor po prenovi dvoboja (commit `b4b85ac`) in točka 89 »Arkana: 2. leto« v
 > [`PREDLOGI-IGER.md`](../../PREDLOGI-IGER.md) (turnirji z gledalci, draft). Kjer se razlikujeta, velja ta načrt.
@@ -20,7 +20,7 @@ Za igro brez TV-ja serija doda draft, zgodbe kart iz izročila ter glasbo in gla
 
 | # | Prompt | Cilj | Predpogoj | Na koncu deluje | Stanje | Commit |
 |---|---|---|---|---|---|---|
-| 01 | [99 · TV način](01-tv.md) | TV kot miza + gledalci, telefon kot krmilnik | [104](../104-gost.md) ✅ (gost in TV naprava v hubu) | dvoboj 1v1 in 2v2 na TV-ju, gledalci s kodo, roke skrite, telefon v načinu krmilnika | ⬜ | |
+| 01 | [99 · TV način](01-tv.md) | TV kot miza + gledalci, telefon kot krmilnik | [104](../104-gost.md) ✅ (gost in TV naprava v hubu) | dvoboj 1v1 in 2v2 na TV-ju, gledalci s kodo, roke skrite, telefon v načinu krmilnika | ✅ | COMMIT |
 | 02 | [100 · Turnirski večer](02-vecer.md) | turnir 3–10 igralcev z lastnimi decki, TV kot semafor | 01 | krožni / izločanje / švicarski, vzporedni dvoboji, finale na TV-ju, lestvica večera | ⬜ | |
 | 03 | [101 · Draft](03-draft.md) | »vzemi in podaj« iz paketkov, nato dvoboji | — (idealno po 01) | vadbeni draft offline z boti, draft v sobi 2–8 online, TV pokaže mizo drafta | ⬜ | |
 | 04 | [102 · Zgodbe kart](04-zgodbe.md) | izročilo za vsako legendarno karto + ilustracija | — | zgodbe v albumu in pregledu karte, odklep z igranjem, slike Codexa z rezervo | ⬜ | |
@@ -71,3 +71,8 @@ Edini skupni datoteki sta `ui/board.js` in `game.css` — dve seji naj ju ne spr
 
 - 21. 12. 2026 — načrt napisan.
 - 21. 12. 2026 — TV identiteta premaknjena v hub (prompt 104, način gost in TV naprava); 99 čaka nanj.
+- 21. 12. 2026 — 01 (99) narejen. Razlike od načrta: gledalec pozna karte, ki so bile **javno razkrite** (ne le tiste na
+  polju) — enako kot nasprotnik; javni pogled je `publicView` = `viewFor(state, -1)` nad trakom z `watchGame` (orakelj je vedno
+  na traku, zato zasebnih semen ne potrebuje). Gledalec med tekmo vstopi prek `join_room(p_code, p_watch)` in `settings.watch`
+  (sicer `room_started`). Ko je host TV, prvi sedež sproži začetek (`ak-start`) in revanšo (`ak-again`); host potrdi. Gost
+  lahko gleda le kot »odpri kot TV« (gost nima sobe). Za 02: `room.watchers()`, `startWatch`/`bindWatch` v `ui/online.js`.

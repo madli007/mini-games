@@ -1093,7 +1093,7 @@ Sem spadajo še **Plemena (1)**, razširjena na ~18 promptov (razdelitev pri to�
       v živo, trgovina.
     - Skoki ostanejo samostojna igra z nedotaknjenimi lestvicami; pred tem je smiseln prompt 31 (odriv in let).
 89. ⬜ **Arkana: 2. leto** ★★★ (~12 promptov, po promptu 77)
-    - **Del je v serijah:** TV način z gledalci, turnirski večer, draft, zgodbe kart, glasba → [`prompts/arkana-druzba/`](prompts/arkana-druzba/NACRT.md) (prompti 99–103, ⬜).
+    - **Del je v serijah:** TV način z gledalci, turnirski večer, draft, zgodbe kart, glasba → [`prompts/arkana-druzba/`](prompts/arkana-druzba/NACRT.md) (prompti 99–103; 99 TV način ✅ COMMIT, ostali ⬜).
     - Pohod z draftom (roguelike: komplet sestavljaš sproti), rangirana sezona z ligami, klani in klanski boji, skupinski
       boj 2–4 proti šefu, kompleta 3 in 4, kampanja 2, turnirji z drevesom in gledalci, ponovitve dvobojev.
     - **Zakaj:** najdražji del (motor pravil, strežniška zbirka, tržnica, dvoboj) že obstaja.

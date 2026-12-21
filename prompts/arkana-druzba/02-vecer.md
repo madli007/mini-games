@@ -1,6 +1,6 @@
 # Arkana za družbo 02 (prompt 100) — Turnirski večer
 
-> **Stanje:** ⬜ čaka na 01 (prompt 99).
+> **Stanje:** ⬜ čaka — predpogoji izpolnjeni (01 = prompt 99 ✅).
 >
 > Uporaba: **»Preberi prompts/arkana-druzba/NACRT.md in v celoti izvedi prompts/arkana-druzba/02-vecer.md.«**
 

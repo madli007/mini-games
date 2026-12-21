@@ -1020,10 +1020,13 @@ export const hub = {
   /**
    * Pridruži se sobi s kodo. Napake (err.code): room_not_found, room_full, room_started, wrong_game.
    * Pri wrong_game ima napaka err.game (id prave igre).
+   * watch: v sobo, kjer igra že teče, se lahko pridruži gledalec — le če ima soba settings.watch (igra s pogledom
+   * gledalca); sicer room_started kot doslej.
    * @param {string} code
+   * @param {{watch?:boolean}} [opt]
    * @returns {Promise<Room>}
    */
-  async joinRoom(code) {
+  async joinRoom(code, { watch = false } = {}) {
     await hub._needProfile();
     await hub._guestRoomBlock();
     const c = U.normalizeRoomCode(code);
@@ -1037,7 +1040,7 @@ export const hub = {
       throw e;
     }
     if (hub.room && !hub.room.left) await hub.room.leave();
-    const row = await hub.backend.joinRoom(c);
+    const row = await hub.backend.joinRoom(c, { watch });
     return hub._enter(row);
   },
 
@@ -1082,7 +1085,7 @@ export const hub = {
    * Enako kot room.seatPlayers().
    * @param {import('./room.js').Player[]} [players]
    */
-  seats(players = hub.room?.players || []) { return players.filter(p => !p.device); },
+  seats(players = hub.room?.players || []) { return players.filter(p => !p.device && !p.watching); },
 
   /* ------------------------------ ostalo ------------------------------ */
 

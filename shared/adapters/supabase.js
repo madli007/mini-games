@@ -506,10 +506,10 @@ export class SupabaseBackend {
     }));
   }
 
-  async joinRoom(input) {
+  async joinRoom(input, { watch = false } = {}) {
     const code = normalizeRoomCode(input);
     if (!code) throw codedError('room_not_found', MESSAGES.room_not_found);
-    return check(await this.client.rpc('join_room', { p_code: code }));
+    return check(await this.client.rpc('join_room', { p_code: code, ...(watch ? { p_watch: true } : {}) }));
   }
 
   async findRoom(input) {

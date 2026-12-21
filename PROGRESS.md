@@ -3885,3 +3885,17 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
   kot hostom in 2 igralcema na Supabase (štetje 2/10 · 📺, trak brez TV-ja, osvežitev TV-ja, rezultati), v bazi naprava
   XP 0 in brez play_log/game_scores; telefon 375×812 brez drsenja. Advisors: brez novih opozoril (nov INFO unused_index
   `profiles_devices`). Testi `tests/gost.js` (10).
+
+# Arkana — TV način in gledalci (prompt 99, 21. 12. 2026)
+- Soba dvoboja z mesti za gledalce (2 + 6, 4 + 6, `settings.watch`): TV (`hub.device`) in »👀 Gledam« niso sedeži, ne vodijo
+  botov in nikoli ne pišejo `room_state`. Gledalec vstopi tudi med tekmo (`join_room(p_code, p_watch)`, migracija
+  `join_room_watch` na Supabase; lokalni adapter enako). `room.setWatching`, `room.watchers()`, `ui.lobby({ watch })`.
+- Javni pogled: `watchGame` + `publicView` (`engine/hidden.js`), `DuelClient` v načinu gledalca (me = -1) predvaja trak.
+  Test `tests/arkana-tv.js`: 20 dvobojev brez razkrite skrite karte, 2v2 s poznim gledalcem (0 zapisov, enak izid).
+- TV: lobby z veliko kodo/QR, miza 16:9 (1v1 in 2v2 brez drsenja pri 1280×720 in 1920×1080), hrbti s številom kart, zadnja
+  karta v velikem, počasnejše animacije, napisi dogodkov, veliki emoti in »iz publike« (1 na 5 s), glasnejši zvok, rezultati s
+  statistiko. Host-TV: začetek in revanšo sproži prvi sedež (`ak-start`, `ak-again`).
+- Telefon: način »🎮 Krmilnik« (velika roka, gumbi ≥ 44 px, 375×812 brez drsenja). Dosežek `pred-obcinstvom`.
+- Preverjeno (offline, 4–5 zavihkov): 1v1 do konca z gledalcem, revanša, osvežitev TV-ja in igralca med dvobojem, pozen
+  gledalec, odhod TV-ja (host) sredi igre → prenos hosta, 2v2 z boti do konca na TV-ju; pomnilnik TV-ja brez kart iz rok;
+  konzole brez napak.

@@ -1,6 +1,6 @@
 # Arkana za družbo 05 (prompt 103) — Glasba in glasovi
 
-> **Stanje:** ⬜ čaka — predpogoji izpolnjeni (72–77 ✅); idealno po 01 (glasba pride do izraza na TV-ju).
+> **Stanje:** ⬜ čaka — predpogoji izpolnjeni (72–77 ✅); 01 ✅ (glasba pride do izraza na TV-ju).
 >
 > Uporaba: **»Preberi prompts/arkana-druzba/NACRT.md in v celoti izvedi prompts/arkana-druzba/05-zvok.md.«**
 

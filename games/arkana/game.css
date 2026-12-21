@@ -899,3 +899,98 @@ body.ak-induel { padding-bottom: 0; }
 .ak-quad .ak-grave__n { min-width: 16px; height: 16px; font-size: 9.5px; line-height: 16px; top: -5px; right: -5px; }
 .ak-quad .ak-grave__empty { font-size: 14px; }
 .ak-quad .ak-grave__empty .ak-icoimg { width: 22px; height: 22px; }
+
+/* =====================================================================
+   TV način in gledalci (prompt 99): .ak-tv = miza brez rok in gumbov, berljiva s 3 m (16:9).
+   .ak-ctrl = telefon kot krmilnik (velika roka in gumbi, majhno polje). Lobby na TV-ju: body.ak-tvlobby.
+   ===================================================================== */
+.ak-tv { --tvk: 1; }
+.ak-duel--fit.ak-tv { grid-template-columns: minmax(0, 1fr); max-width: none; }
+.ak-tv .ak-sidepanel, .ak-tv .ak-logbtn { display: none; }
+.ak-tv .ak-hand .ak-card:hover { transform: none; }
+.ak-tv .ak-hand[data-hand="0"] { min-height: 0; padding: 2px; }
+.ak-duel--fit.ak-tv .ak-hand[data-hand="0"] .ak-card { --w: clamp(20px, calc(var(--slot) * .32), 44px); margin: 0 -4px; cursor: default; }
+.ak-tv .ak-bar.is-active { box-shadow: 0 0 0 2px #ffd36b, 0 0 24px rgba(255, 211, 107, .35); }
+.ak-tv .ak-controls--tv { justify-content: flex-end; }
+.ak-tv .ak-emotes { justify-content: center; }
+.ak-tv .ak-prompt { justify-content: center; text-align: center; }
+.ak-caption { position: fixed; left: 50%; bottom: 7vh; transform: translateX(-50%); z-index: 54; max-width: 86vw; padding: .35em .9em; border-radius: 16px; background: rgba(12, 8, 26, .9); border: 2px solid #b28cff; color: #fff; font: 800 clamp(16px, 2.6vw, 40px)/1.2 var(--mg-font); text-align: center; pointer-events: none; opacity: 0; transition: opacity .25s; text-shadow: 0 2px 0 rgba(0, 0, 0, .6); }
+.ak-caption.is-on { opacity: 1; animation: ak-capin .35s ease-out; }
+@keyframes ak-capin { from { transform: translate(-50%, 12px); } }
+.ak-tvlast { position: fixed; right: 2vw; top: 50%; transform: translateY(-50%) scale(.6); z-index: 53; display: flex; flex-direction: column; align-items: center; gap: 6px; opacity: 0; pointer-events: none; transition: opacity .3s, transform .35s cubic-bezier(.2, .8, .3, 1.2); }
+.ak-tvlast.is-on { opacity: 1; transform: translateY(-50%) scale(1); }
+.ak-tvlast .ak-card { --w: clamp(120px, 15vw, 260px); }
+.ak-tvlast__who { font: 800 clamp(14px, 1.6vw, 26px) var(--mg-font); color: #fff; background: rgba(0, 0, 0, .55); padding: 2px 12px; border-radius: 999px; }
+.ak-crowd { position: fixed; left: 1.5vw; top: 50%; transform: translateY(-50%); z-index: 53; display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 26vw; }
+.ak-crowd__msg { background: #f6f0ff; color: #1b1426; border-radius: 14px; padding: 6px 12px; font: 800 clamp(14px, 1.7vw, 28px) var(--mg-font); box-shadow: 0 6px 20px rgba(0, 0, 0, .5); animation: ak-emote 4s ease forwards; }
+.ak-crowd__msg small { display: block; font: 600 clamp(10px, .9vw, 15px) var(--mg-font); opacity: .65; }
+.ak-finale__txt small { display: block; font-size: .42em; margin-top: .2em; }
+/* velik zaslon: TV pri 1280×720 in 1920×1080 */
+@media (min-width: 1100px) {
+  .ak-tv .ak-vit { font-size: clamp(26px, 2.6vw, 48px); min-width: 110px; }
+  .ak-tv .ak-bar { padding: 10px 16px; }
+  .ak-tv .ak-who { font-size: clamp(16px, 1.5vw, 28px); }
+  .ak-tv .ak-who .mg-avatar { transform: scale(1.3); }
+  .ak-tv .ak-phase { font-size: clamp(16px, 1.5vw, 28px); color: #fff; }
+  .ak-tv .ak-timer { font-size: clamp(18px, 1.7vw, 32px); padding: 4px 16px; }
+  .ak-tv .ak-pile { font-size: clamp(14px, 1.3vw, 24px); }
+  .ak-tv .ak-prompt { font-size: clamp(15px, 1.4vw, 26px); }
+  .ak-tv .ak-emote { font-size: clamp(18px, 1.8vw, 32px); padding: 10px 18px; border-radius: 18px; }
+  .ak-tv .ak-row .ak-slot { max-width: none; }
+  .ak-tv .ak-spellshow .ak-card, .ak-spellshow .ak-card { --w: clamp(150px, 16vw, 280px); }
+  .ak-quad.ak-tv { max-width: none; }
+  /* 2v2 na TV-ju: vsa štiri polja na en zaslon (16:9, brez drsenja) */
+  .ak-quad.ak-tv { gap: 2px 14px; }
+  .ak-quad.ak-tv .ak-row .ak-slot { max-width: min(130px, 7.6vh); }
+  .ak-quad.ak-tv .ak-row--sp .ak-slot { max-width: min(70px, 4.6vh); }
+  .ak-quad.ak-tv .ak-row .ak-slot > .ak-card { font-size: min(10px, .61vh); }
+  .ak-quad.ak-tv .ak-row--sp .ak-slot > .ak-card { font-size: min(5.6px, .37vh); }
+  .ak-quad.ak-tv .ak-bar { padding: 4px 12px; }
+  .ak-quad.ak-tv .ak-vit { font-size: clamp(22px, 2vw, 40px); }
+  .ak-quad.ak-tv .ak-side { padding: 2px; gap: 2px; }
+  .ak-quad.ak-tv .ak-hand--opp { min-height: 0; padding: 0; }
+}
+body:has(.ak-tv) .ak-banner { font-size: clamp(18px, 2.4vw, 44px); padding: .4em 1em; }
+body:has(.ak-tv) .ak-float.big { font-size: clamp(28px, 3vw, 56px); }
+/* gledalec na telefonu: napisi nad emoti, publika in zadnja karta manjši */
+@media (max-width: 700px) {
+  .ak-caption { bottom: 12vh; font-size: 15px; }
+  .ak-tvlast { display: none; }
+  .ak-crowd { top: auto; bottom: 18vh; max-width: 60vw; }
+}
+/* lobby na TV-ju: velika koda in QR */
+body.ak-tvlobby .mg-lobby__code { font-size: clamp(64px, 10vw, 160px); letter-spacing: .12em; }
+body.ak-tvlobby .mg-qr { transform: scale(1.4); transform-origin: left top; margin: 0 40px 40px 0; }
+body.ak-tvlobby .mg-players { font-size: clamp(16px, 1.6vw, 28px); }
+.ak-askstart { text-align: center; margin: 10px 0; }
+/* rezultati: statistika obeh igralcev, TV v velikem */
+.ak-rstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 12px 0; text-align: left; }
+.ak-rstat { display: flex; gap: 12px; align-items: center; background: var(--mg-panel); border: 1px solid var(--mg-line); border-radius: var(--mg-r2); padding: 10px; }
+.ak-rstat .ak-card { --w: 76px; }
+.ak-rstat__none { display: inline-block; width: 76px; text-align: center; opacity: .5; font-size: 28px; }
+.ak-rstat__nums { display: flex; flex-direction: column; gap: 2px; font-size: 14px; min-width: 0; }
+.ak-rstat__who { font-size: 16px; }
+.ak-tvres__icon { font-size: clamp(48px, 7vw, 110px); }
+.ak-tvres__title { font-size: clamp(28px, 4vw, 64px); margin: 0; }
+.ak-tvres__score { font-size: clamp(18px, 2.2vw, 36px); margin: 0; }
+@media (min-width: 1100px) { .ak-tvres .ak-rstat .ak-card { --w: 120px; } .ak-tvres .ak-rstat__nums { font-size: clamp(14px, 1.3vw, 22px); } .ak-tvres .ak-rstat__who { font-size: clamp(16px, 1.6vw, 28px); } }
+
+/* telefon kot krmilnik: polje majhno (pregled in tarče), roka čez spodnjo polovico, veliki gumbi */
+.ak-duel--fit.ak-ctrl .ak-hand[data-hand="0"] { padding: 10px 4px 4px; align-items: center; }
+.ak-duel--fit.ak-ctrl .ak-hand[data-hand="0"] .ak-card { --w: clamp(80px, 23vw, 150px); margin: 0 -8px; }
+.ak-tv [data-emoteoff] { display: none; }
+.ak-ctrl .mg-btn--small, .ak-ctrl .ak-controls .mg-btn, .ak-ctrl .ak-pile { min-height: 44px; }
+.ak-ctrl .ak-actions .mg-btn, .ak-ctrl .ak-prompt .mg-btn { min-height: 48px; font-size: 16px; padding-inline: 16px; }
+.ak-ctrl .ak-emotes { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+.ak-ctrl .ak-emotes .mg-btn { flex: none; white-space: nowrap; }
+.ak-ctrl [data-layout][aria-pressed="true"] { border-color: #39ff88; color: #39ff88; }
+/* TV: lastna roka sedeža 0 je le vrsta hrbtov, gumb za zvok v kotu (miza zavzame cel zaslon) */
+.ak-tv .ak-hand[data-hand="0"] .ak-card { --w: 30px; margin: 0 -5px; cursor: default; }
+.ak-quad.ak-tv .ak-hand[data-hand="0"] { min-height: 0; padding: 2px; }
+.ak-tv .ak-controls--tv { position: fixed; right: 10px; bottom: 10px; z-index: 50; }
+body.mg:has(.ak-tv), body.mg:has(.ak-tvres), body.mg.ak-tvlobby { padding-bottom: 0; }
+/* TV rezultati: širši okvir; pri 4 igralcih karta nad številkami (vsi štirje v eni vrsti) */
+.ak-tvres { max-width: min(1500px, 94vw); }
+.ak-tvres .ak-rstats--4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.ak-tvres .ak-rstats--4 .ak-rstat { flex-direction: column; align-items: center; text-align: center; }
+@media (min-width: 1100px) { .ak-tvres .ak-rstats--4 .ak-rstat .ak-card { --w: min(120px, 11vh); } }

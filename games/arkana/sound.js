@@ -18,7 +18,7 @@ function ensure() {
   if (!AC) return false;
   ctx = new AC();
   master = ctx.createGain();
-  master.gain.value = 0.5;
+  master.gain.value = 0.5 * level;
   master.connect(ctx.destination);
   for (const [k, f] of Object.entries(FILES)) {
     fetch(new URL(f, import.meta.url)).then(r => (r.ok ? r.arrayBuffer() : Promise.reject())).then(b => ctx.decodeAudioData(b)).then(b => { buf[k] = b; }).catch(() => {});
@@ -81,6 +81,9 @@ export function play(name, { rate = 1, gain = 1 } = {}) {
   } catch { /* zvok ni nujen */ }
 }
 export const isMuted = () => muted;
+let level = 1;
+/** Glasnost glede na napravo (TV 1,4, telefon pred TV-jem 0,6, sicer 1); nastavitev »zvok« ostane ločena. */
+export function setLevel(k) { level = Math.max(0, Math.min(2, +k || 1)); if (master) master.gain.value = 0.5 * level; }
 export function setMuted(v) { muted = !!v; S.save('arkana:mute', muted); }
 /** Odkleni zvok ob prvem dotiku (brskalniki zahtevajo gesto). */
 export function unlock() { if (!muted) ensure(); }

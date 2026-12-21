@@ -5,6 +5,7 @@
    prispevkov vseh štirih. Botov deck in seme sta javna (setup[p].open), zato bota vodi kdorkoli — »voznik« je prvi prisotni
    človek (hook isDriver), ob prenosu hosta prevzame naslednji. Bot se odloča samo iz viewFor svojega sedeža.
    Rezultati (score, done.w) so po ekipah; v 1v1 je ekipa = sedež.
+   Gledalec (TV, publika: me = -1) ne piše nikoli in ne pozna nobenega zasebnega podatka: motor H.watchGame, poteze s traku.
 
    Stanje dvoboja M (v room_state ali v podobjektu, npr. sealed turnir):
    { v, id, seats: [uidA, uidB], names, cfg: { mode, time, vit, bo, deckRules }, g, games: [G], done }
@@ -61,6 +62,7 @@ export class DuelClient {
     this.t = o.transport;
     this.me = o.me;
     this.op = 1 - o.me;
+    this.watch = o.me == null || o.me < 0;   // gledalec (TV, publika): ne piše, ne pozna zasebnih podatkov nikogar
     this.store = o.store;
     this.sel = o.select || (root => root);
     if (o.select && !o.assign) throw new Error('DuelClient: select brez assign bi prepisal celo stanje sobe');
@@ -152,9 +154,9 @@ export class DuelClient {
   get n() { return this.M?.seats.length || 2; }
   isBot(p) { return !!this.M?.bots?.[p]; }
   /** Sedeži, katerih skrite karte poznam: jaz in boti (njihovi podatki so javni). */
-  get mine() { return this.M?.bots ? [this.me, ...this.M.bots.map((b, p) => (b ? p : -1)).filter(p => p >= 0)] : this.me; }
+  get mine() { if (this.watch) return []; return this.M?.bots ? [this.me, ...this.M.bots.map((b, p) => (b ? p : -1)).filter(p => p >= 0)] : this.me; }
   knows(p) { return p === this.me || this.isBot(p); }
-  get driver() { return !!this.M?.bots && (this.hooks.isDriver ? this.hooks.isDriver(this) : this.M.seats.findIndex((_, p) => !this.isBot(p)) === this.me); }
+  get driver() { return !this.watch && !!this.M?.bots && (this.hooks.isDriver ? this.hooks.isDriver(this) : this.M.seats.findIndex((_, p) => !this.isBot(p)) === this.me); }
   /** Kdo mora zdaj ukrepati: seznam sedežev (mulligan: oba), [] = nihče. */
   actors() {
     const s = this.state;
@@ -169,6 +171,7 @@ export class DuelClient {
     if (!M || M.done?.invalidAll) return false;
     const g = M.g, G = this.G, me = this.me;
     if (!G) return false;
+    if (this.watch) return this.watchStep(M, g, G);
     // 1. zaveza
     if (!G.setup[me]) {
       const deck = this.deck;
@@ -287,6 +290,28 @@ export class DuelClient {
     return false;
   }
 
+  /** Gledalec: le motor brez zasebnih vrstnih redov in poteze s traku (nobenega zapisa v stanje sobe). */
+  async watchStep(M, g, G) {
+    if (!G.setup.every(x => x?.r)) return false;
+    if (this.engG !== g) {
+      this.shared = await H.sharedOf(...G.setup.map(x => x.r));
+      this.eng = H.watchGame({ shared: this.shared, sizes: G.setup.map(x => x.n), names: M.names, rules: rulesFor(M, G) });
+      this.engG = g; this.applied = 0;
+      this.hooks.onGameStart?.(this, g);
+      return true;
+    }
+    if (this.applied >= G.log.length) return false;
+    while (this.applied < G.log.length) {
+      const mv = G.log[this.applied], prev = this.eng;
+      let r;
+      try { r = H.applyMove(prev, mv, []); }
+      catch (e) { this.err = e; console.warn('[arkana gledalec]', e.message); return false; }
+      this.eng = r.state; this.applied++;
+      this.hooks.onMove?.(this, { prev, next: r.state, events: r.events, a: mv.a, claim: mv.claim || null, live: this.live });
+    }
+    return true;
+  }
+
   async markInvalid(g, reason) {
     await this.write(M2 => {
       const G2 = M2.games[g];
@@ -312,6 +337,7 @@ export class DuelClient {
    * Moje dejanje. Vrne 'done' | 'pending' (čaka na nasprotnikovo razkritje) | false (ni mogoče zdaj).
    */
   async submit(a) {
+    if (this.watch) return false;
     await this.idle();
     const s = this.state;
     const g = this.M?.g;
@@ -370,7 +396,7 @@ export class DuelClient {
   /** Časovnik: kliči ~1× na sekundo. Samodejno dejanje ob izteku mojega časa, trditev ob nasprotnikovem. */
   async tick() {
     const M = this.M, G = this.G, s = this.state;
-    if (!M || !G || !s || s.winner != null || this.busy || !M.cfg.time) return;
+    if (this.watch || !M || !G || !s || s.winner != null || this.busy || !M.cfg.time) return;
     const limit = M.cfg.time * 1000;
     const since = this.now() - (G.pend ? G.pend.at : G.at || this.now());
     const act = this.actors();

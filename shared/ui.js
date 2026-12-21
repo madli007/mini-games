@@ -469,9 +469,10 @@ export const ui = {
    *          settingsForm?:(el:HTMLElement, room:import('./room.js').Room)=>(()=>Object), requireReady?:boolean}} [opt]
    *   settingsForm: nariše nastavitve v el (samo pri hostu) in vrne funkcijo, ki vrne nastavitve ob začetku
    *   requireReady: vsi morajo biti pripravljeni (privzeto false: host lahko začne, ko je dovolj igralcev)
+   *   watch: gumb »👀 Gledam / 🎮 Igram« (room.setWatching; gledalec ni sedež), onWatch(on) ob preklopu
    * @returns {{destroy:()=>void, el:HTMLElement}}
    */
-  lobby(container, room, { minPlayers = 2, title = 'Lobby', onStart, onLeave, settingsForm, requireReady = false, tvDevice = false } = {}) {
+  lobby(container, room, { minPlayers = 2, title = 'Lobby', onStart, onLeave, settingsForm, requireReady = false, tvDevice = false, watch = false, onWatch } = {}) {
     const url = joinUrl(room.code);
     const el = h(`<div class="mg-lobby">
       <section class="mg-card mg-card--glow mg-stack">
@@ -492,6 +493,7 @@ export const ui = {
         <ul class="mg-players"></ul>
         <div class="mg-settings"></div>
         <div class="mg-lobby__hint mg-muted mg-small mg-center"></div>
+        ${watch && !hub.device ? '<button type="button" class="mg-btn mg-btn--ghost mg-btn--small mg-lobby__watch" title="Ne sedeš za mizo, le gledaš (in pošiljaš emote iz publike)">👀 Gledam</button>' : ''}
         ${tvDevice && !hub.device ? `<button type="button" class="mg-btn mg-btn--ghost mg-btn--small mg-lobby__tv" title="Zapusti sobo kot igralec in se vrni kot skupni zaslon (brez sedeža)">📺 Ta naprava je samo zaslon</button>` : ''}
         <div class="mg-row">
           <button type="button" class="mg-btn mg-btn--ghost mg-leave">Zapusti</button>
@@ -516,12 +518,13 @@ export const ui = {
     });
 
     const render = players => {
-      const seats = players.filter(p => !p.device);   // naprave (TV) niso sedež
-      count.textContent = `${seats.length}/${room.maxPlayers}${seats.length < players.length ? ' · 📺' : ''}`;
+      const seats = players.filter(p => !p.device && !p.watching);   // naprave (TV) in gledalci niso sedež
+      const nWatch = players.filter(p => p.watching).length;
+      count.textContent = `${seats.length}/${room.maxPlayers}${players.some(p => p.device) ? ' · 📺' : ''}${nWatch ? ` · 👀 ${nWatch}` : ''}`;
       // posodobi samo spremenjene vrstice (da animacija ne utripa)
       const want = players.map(p => [p.id, `${ui.who(p, 'sm', { link: false })}
         ${p.isHost ? '<span class="mg-badge mg-badge--yellow">Host</span>' : ''}
-        ${p.ready ? '<span class="mg-badge mg-badge--green">Pripravljen</span>' : '<span class="mg-badge">Čaka</span>'}
+        ${p.device ? '' : p.watching ? '<span class="mg-badge mg-badge--cyan">👀 Gleda</span>' : p.ready ? '<span class="mg-badge mg-badge--green">Pripravljen</span>' : '<span class="mg-badge">Čaka</span>'}
         ${room.isHost && p.id !== hub.userId ? `<button class="mg-btn mg-btn--ghost mg-btn--small" data-kick="${esc(p.id)}" title="Odstrani" aria-label="Odstrani igralca">✕</button>` : ''}`]);
       const existing = new Map([...list.children].map(li => [li.dataset.id, li]));
       want.forEach(([id, html], i) => {
@@ -537,7 +540,9 @@ export const ui = {
       readyBtn.classList.toggle('mg-btn--green', !room.ready);
       readyBtn.classList.toggle('mg-btn--ghost', room.ready);
       startBtn.classList.toggle('mg-hidden', !room.isHost);
-      readyBtn.classList.toggle('mg-hidden', !!hub.device);   // TV ni igralec
+      readyBtn.classList.toggle('mg-hidden', !!hub.device || !!room.watching);   // TV in gledalec nista igralca
+      const wb = el.querySelector('.mg-lobby__watch');
+      if (wb) wb.textContent = room.watching ? '🎮 Igram' : '👀 Gledam';
       const enough = seats.length >= minPlayers;
       const allReady = seats.filter(p => !p.isHost).every(p => p.ready);
       const can = enough && (!requireReady || allReady);
@@ -555,6 +560,7 @@ export const ui = {
       if (b) room.kick(b.dataset.kick);
     });
     readyBtn.addEventListener('click', () => room.setReady(!room.ready));
+    el.querySelector('.mg-lobby__watch')?.addEventListener('click', async () => { await room.setWatching(!room.watching); render(room.players); onWatch?.(room.watching); });
     startBtn.addEventListener('click', async () => {
       startBtn.disabled = true;
       await room.start(readSettings ? readSettings() : room.settings);

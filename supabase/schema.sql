@@ -417,7 +417,10 @@ grant execute on function public.create_room(text, int, jsonb, boolean) to authe
 
 -- Pridruži se sobi. Napake: room_not_found, room_started, room_full.
 -- Kdor je že v sobi (osvežitev strani), se lahko vrne tudi med igro.
-create or replace function private.join_room(p_code text)
+-- p_watch: gledalec (ali naprava) sme vstopiti med igro, če soba to dovoli (settings.watch, npr. TV način Arkane).
+drop function if exists public.join_room(text);
+drop function if exists private.join_room(text);
+create or replace function private.join_room(p_code text, p_watch boolean default false)
 returns public.rooms language plpgsql security definer set search_path = '' as $$
 declare
   uid uuid := auth.uid();
@@ -431,7 +434,10 @@ begin
   if exists (select 1 from public.room_players rp where rp.room_code = r.code and rp.user_id = uid) then
     return r;
   end if;
-  if r.status <> 'lobby' then raise exception 'room_started'; end if;
+  if r.status <> 'lobby'
+     and not ((p_watch or private.is_device(uid)) and coalesce((r.settings->>'watch')::boolean, false)) then
+    raise exception 'room_started';
+  end if;
   -- naprave (TV) niso sedež: ne štejejo v max_players in jih polna soba ne zavrne
   if not private.is_device(uid) then
     select count(*) into n from public.room_players rp
@@ -443,15 +449,15 @@ begin
   update public.rooms x set updated_at = now() where x.code = r.code returning * into r;
   return r;
 end $$;
-revoke all on function private.join_room(text) from public, anon;
-grant execute on function private.join_room(text) to authenticated;
+revoke all on function private.join_room(text, boolean) from public, anon;
+grant execute on function private.join_room(text, boolean) to authenticated;
 
-create or replace function public.join_room(p_code text)
+create or replace function public.join_room(p_code text, p_watch boolean default false)
 returns public.rooms language sql security invoker set search_path = '' as $$
-  select * from private.join_room(p_code);
+  select * from private.join_room(p_code, p_watch);
 $$;
-revoke all on function public.join_room(text) from public, anon;
-grant execute on function public.join_room(text) to authenticated;
+revoke all on function public.join_room(text, boolean) from public, anon;
+grant execute on function public.join_room(text, boolean) to authenticated;
 
 -- Poišči sobo po kodi (tudi zasebno) — za »Pridruži se s kodo« na dashboardu.
 create or replace function private.find_room(p_code text)

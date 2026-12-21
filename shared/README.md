@@ -503,6 +503,10 @@ API:
 - `room.players[i].device` (iz presence) · `room.seatPlayers()` / `hub.seats(players)` — igralci brez naprav.
   `ui.lobby` šteje le sedeže (števec, `minPlayers`, »vsi pripravljeni«); naprava nima gumba »Pripravljen«.
 - `ui.who(p)` za napravo prikaže »📺 TV« (brez kozmetike in povezave na profil).
+- **Gledalci** (prompt 99): `room.setWatching(on)` (presence `watching`, `room.players[i].watching`), `room.watchers()`;
+  `seatPlayers()` / `hub.seats()` izpustita tudi gledalce. `ui.lobby(…, { watch: true, onWatch })` doda gumb »👀 Gledam / 🎮 Igram«
+  in značko »👀 Gleda«. Pridružitev med igro: soba z `settings.watch: true` sprejme `hub.joinRoom(code, { watch: true })`
+  in napravo tudi po začetku (RPC `join_room(p_code, p_watch)`, lokalni adapter enako), sicer `room_started`.
 
 Kaj igra **sme / mora**: vlogo bere iz `hub.device` / `hub.tvView()` (nikoli sama iz URL-ja); roster, sedeže, `minPlayers`
 in voznika botov računa s `room.seatPlayers()`; napravi pokaže TV pogled (ali pogled gledalca, če ni host); `reportGame`,

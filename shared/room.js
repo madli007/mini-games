@@ -32,6 +32,7 @@ const SYNC_WAIT_MS = 1500;      // koliko časa novinec čaka na odgovor obstoje
  * @property {boolean} ready
  * @property {string} joinedAt
  * @property {boolean} [device] naprava / TV (hub.device): ni sedež — glej room.seatPlayers()
+ * @property {boolean} [watching] igralec je izbral »Gledam« (room.setWatching): ni sedež, le gleda
  */
 
 export class Room {
@@ -52,6 +53,7 @@ export class Room {
     /** @type {Player[]} prisotni igralci, urejeni po času pridružitve */ this.players = [];
     this.profile = profile;
     this.ready = false;
+    this.watching = false;
     this.left = false;
     this._dbHost = row.host_id;
     this._handlers = new Map();
@@ -97,15 +99,19 @@ export class Room {
       equipped: this.profile?.equipped || {},
       joinedAt: this.joinedAt,
       ready: this.ready,
+      ...(this.watching ? { watching: true } : {}),
       ...(this.profile?.kind === 'naprava' ? { device: true } : {}),
     };
   }
 
   /**
-   * Igralci, ki zasedajo sedež: brez naprav (TV, player.device). Uporabi za roster, minPlayers, sedeže, boti.
+   * Igralci, ki zasedajo sedež: brez naprav (TV, player.device) in gledalcev (player.watching). Uporabi za roster,
+   * minPlayers, sedeže, boti.
    * @returns {Player[]}
    */
-  seatPlayers() { return this.players.filter(p => !p.device); }
+  seatPlayers() { return this.players.filter(p => !p.device && !p.watching); }
+  /** Člani brez sedeža: naprave (TV) in gledalci. */
+  watchers() { return this.players.filter(p => p.device || p.watching); }
 
   /** Nov profil (npr. po opremljanju kozmetike) → posodobi presence (kliče hub). */
   async _updateProfile(profile) {
@@ -247,7 +253,7 @@ export class Room {
   _refreshPlayers() {
     const present = this._present || [this._meta()];
     this.players = present
-      .map(m => ({ id: m.id, nickname: m.nickname, avatar: m.avatar, equipped: m.equipped || {}, ready: !!m.ready, joinedAt: m.joinedAt, isHost: m.id === this.hostId, ...(m.device ? { device: true } : {}) }))
+      .map(m => ({ id: m.id, nickname: m.nickname, avatar: m.avatar, equipped: m.equipped || {}, ready: !!m.ready, joinedAt: m.joinedAt, isHost: m.id === this.hostId, ...(m.device ? { device: true } : {}), ...(m.watching ? { watching: true } : {}) }))
       .sort((a, b) => (new Date(a.joinedAt) - new Date(b.joinedAt)) || (a.id < b.id ? -1 : 1));
     this._emit('__players', this.players);
   }
@@ -294,6 +300,18 @@ export class Room {
   /** @param {boolean} ready */
   async setReady(ready) {
     this.ready = !!ready;
+    await this.t.track(this._meta());
+    this._onPresence(this.t.presence());
+  }
+
+  /**
+   * »Gledam« (true) ali »Igram« (false): gledalec ni sedež (seatPlayers), igra mu pokaže pogled gledalca.
+   * Naprava (TV) je vedno gledalec in tega ne potrebuje.
+   * @param {boolean} on
+   */
+  async setWatching(on) {
+    this.watching = !!on;
+    if (this.watching) this.ready = false;
     await this.t.track(this._meta());
     this._onPresence(this.t.presence());
   }

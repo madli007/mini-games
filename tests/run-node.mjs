@@ -9,7 +9,7 @@ import { planckNode } from './planck-node.mjs';
 /* Dolge simulacije (čez ~3 s), ki jih --hitro izpusti. Nov dolg test dodaj sem (izpis »Najdaljši« na koncu pomaga). */
 const SLOW = [
   'jamar 2: dnevni nivo', 'jamar 2: DRUGI LOV', 'jamar: nivoji so veljavni', 'alu 2: generator ugank', 'alu: dnevni izziv',
-  'gneca: dnevni nivo', 'svetisce: bot reši', 'patrulja: bot brez nesmrtnosti', 'arkana dvoboj: protokol', 'herodle7: Vsiljivec — 2000',
+  'gneca: dnevni nivo', 'svetisce: bot reši', 'patrulja: bot brez nesmrtnosti', 'arkana dvoboj: protokol', 'arkana tv: gledalec', 'herodle7: Vsiljivec — 2000',
   'kazino: RTP', 'alu 3: bot proti botu',
 ];
 const args = process.argv.slice(2);

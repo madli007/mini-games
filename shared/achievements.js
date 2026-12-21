@@ -420,6 +420,7 @@ export const ACHIEVEMENTS = [
     ['trgovec', 'Trgovec', '💰', 'Prodaj 10 kart na tržnici.', 'zbiranje'],
     ['zbiratelj-duhov', 'Zbiratelj duhov', '👻', 'Kupi ali zamenjaj karto v različici duh.', 'zbiranje'],
     ['ekipa', 'Z ramo ob rami', '👥', 'Zmagaj v ekipnem dvoboju 2 proti 2.', 'druzba'],
+    ['pred-obcinstvom', 'Pred občinstvom', '📺', 'Zmagaj dvoboj, ki ga gleda TV ali vsaj en gledalec.', 'druzba'],
     ['uganka', 'Ena poteza', '🧩', 'Reši uganko dneva v prvem poskusu.', 'napredek'],
     ['uganka-7', 'Teden ugank', '🧠', 'Reši uganko dneva v prvem poskusu 7 dni zapored.', 'mojstrstvo'],
   ]),
