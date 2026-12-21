@@ -35,6 +35,13 @@ export function tableURL(key) {
   const im = key && TABLE_IMAGES[String(key).toLowerCase()];
   return im && /^[a-z0-9-]+\.webp$/.test(im.f) ? `${TABLE_BASE}${im.f}?v=${im.v}` : null;
 }
+/** Prevladujoči element decka (seznam id-jev kart) → za ozadje mize, ko ga dvoboj ne poda. */
+export function deckElement(deck) {
+  if (!Array.isArray(deck)) return null;
+  const n = {};
+  for (const x of deck) { const c = CARD[typeof x === 'string' ? x : x?.id]; if (c?.type === 'bitje' && c.element) n[c.element] = (n[c.element] | 0) + 1; }
+  return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || null;
+}
 /** Sprožilci, ki na polju še delujejo (oznaka ⚡ na karti). */
 const LIVE_TRIG = { aura: 'Stalni učinek', onAttack: 'Ko napade', onDamage: 'Ko zada škodo', onDestroy: 'Ob uničenju', onTurnStart: 'Na začetku tvoje poteze', onTurnEnd: 'Ob koncu poteze', onWake: 'Prebujenje' };
 const PHASE_ICON = { zora: ['zora', '🌅'], glavna: ['glavna', '🃏'], boj: ['boj', '⚔'], mrak: ['mrak', '🌙'] };
@@ -179,7 +186,9 @@ export class DuelView {
     </section>`;
     this.el = sel => this.root.querySelector(sel);
     document.body.classList.toggle('ak-induel', fit);
-    const bg = fit && tableURL(o.arena);
+    // ozadje mize: podan url (kampanja: pokrajina), element ali prevladujoči element nasprotnikovega decka
+    const bg = o.arenaURL || tableURL(o.arena) || tableURL(deckElement(o.players?.[this.op]?.deck)) || tableURL(deckElement(o.players?.[this.me]?.deck))
+      || tableURL(deckElement(Object.values(this.state?.cards || {}).filter(c => c.owner === this.op).map(c => c.id)));   // online: decki niso podani
     if (bg) { const d = document.createElement('div'); d.className = 'ak-arenabg'; d.style.backgroundImage = `url("${bg}")`; this.root.prepend(d); }
     for (const d of this.seats) {
       const p = this.P(d), mat = this.cos(p, 'mat'), sl = this.cos(p, 'sleeve');
@@ -334,7 +343,7 @@ export class DuelView {
       this.el(`[data-piles="${d}"]`).innerHTML = `<button class="ak-pile" data-pile="deck" data-deck="${d}" data-p="${p}" title="Deck: ${P.deck.length} kart">${this.cos(p, 'back') ? `<i class="ak-mini">${backHTML({ size: 's', back: this.cos(p, 'back') })}</i>` : iconHTML('deck', '🂠')} ${P.deck.length}</button><button class="ak-pile" data-pile="pozaba" data-p="${p}" title="Pozaba (tapni za ogled)">${iconHTML('pozaba', '🜂')} ${P.pozaba.length}</button>${P.exile.length ? `<span class="ak-pile" title="Izgnanstvo">✕ ${P.exile.length}</span>` : ''}`;
       // polje
       this.el(`[data-row="${d}"]`).innerHTML = P.field.map((x, i) => `<div class="ak-slot" data-slot="${d}:${i}">${x ? this.fieldCard(s, x, p, legal) : ''}</div>`).join('');
-      this.el(`[data-sp="${d}"]`).innerHTML = P.spells.map((x, i) => `<div class="ak-slot" data-sslot="${d}:${i}">${x ? this.spellCard(s, x, p) : ''}</div>`).join('') + (this.quad ? '' : this.graveHTML(s, P, p, d));
+      this.el(`[data-sp="${d}"]`).innerHTML = P.spells.map((x, i) => `<div class="ak-slot" data-sslot="${d}:${i}">${x ? this.spellCard(s, x, p) : ''}</div>`).join('') + this.graveHTML(s, P, p, d);
     }
     // roke
     const myHand = s.players[this.me].hand;
@@ -437,7 +446,7 @@ export class DuelView {
   graveHTML(s, P, p, d) {
     const top = P.pozaba[P.pozaba.length - 1];
     const card = top ? cardHTML(defOf(s, top), { size: 's' }) : `<span class="ak-grave__empty">${iconHTML('pozaba', '🜂')}</span>`;
-    return `<button class="ak-grave" data-pile="pozaba" data-p="${p}" data-grave="${d}"${top ? ` data-peekuid="${top}"` : ''} title="Pozaba: ${P.pozaba.length} — tapni za ogled">${card}<span class="ak-grave__n">${P.pozaba.length}</span><span class="ak-grave__lbl">Pozaba</span></button>`;
+    return `<button class="ak-slot ak-grave" data-pile="pozaba" data-p="${p}" data-grave="${d}"${top ? ` data-peekuid="${top}"` : ''} title="Pozaba: ${P.pozaba.length} — tapni za ogled">${card}<span class="ak-grave__n">${P.pozaba.length}</span><span class="ak-grave__lbl">Pozaba</span></button>`;
   }
   spellCard(s, x, p) {
     const d = defOf(s, x.uid, 'spell');

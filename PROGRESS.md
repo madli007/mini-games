@@ -3869,5 +3869,5 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - Animacije: vleka iz decka v roko, urok/zanka se zasuka v sredini, priklic ravni 7+ (žarki, stresanje), uničena in darovana
   bitja odletijo v Pozabo, »Zmaga!/Poraz« s konfeti na mizi; nov zaslon rezultatov (slika, nagrade, ploščice, najmočnejše bitje).
 - Codex: `art/boti` (8 portretov botov, imena v `art/dvoboj.js`), `art/mize` (6 miz po elementu + zmaga/poraz), `art/ikone` (6, prozorno).
-  Miza v treningu dobi ozadje po elementu nasprotnikovega decka (`opts.arena`).
+  Ozadje mize: trening in online po elementu nasprotnikovega decka, kampanja pokrajina regije (`opts.arena`, `opts.arenaURL`); Pozaba tudi v 2 proti 2.
 - Odzivi: utripajoče karte, kratki gumbi, okno »Izberi odziv« pri 3+; dnevnik ob strani privzeto zaprt.

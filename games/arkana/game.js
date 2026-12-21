@@ -33,7 +33,7 @@ import { initOnline, duelHome, joinRoom as joinOnline } from './ui/online.js';
 import { initSealed, sealedSolo, sealedRoom } from './ui/sealed.js';
 import { initPuzzle, puzzleHome, puzzleBadge } from './ui/puzzle.js';
 import { marketScreen, checkMail, unreadCount } from './ui/market.js';
-import { camp, loadCampaign, applyCamp, campaignScreen, campResultHTML, campErr, portraitHTML, sayBubble, LEVEL_NAME as CAMP_LEVEL } from './ui/campaign.js';
+import { camp, loadCampaign, applyCamp, campaignScreen, campResultHTML, campErr, portraitHTML, regionUrl, sayBubble, LEVEL_NAME as CAMP_LEVEL } from './ui/campaign.js';
 
 const GAME = 'arkana';
 const ACH = gameAch(GAME);
@@ -253,7 +253,7 @@ function startDuel(cfg, { replay = false } = {}) {
   const node = cfg.camp ? NODE[cfg.camp] : null;
   let saidTribute = false;
   view = new DuelView(root, {
-    ui, seed: cfg.seed, players, rules: cfgRules(cfg), arena: deckByKey(cfg.opp)?.element || deckByKey(cfg.mine)?.element || null, ruleText: node?.ruleText || null, actions: cfg.actions, mode: replay ? 'replay' : node ? 'kampanja' : 'trening', fast: set.fast,
+    ui, seed: cfg.seed, players, rules: cfgRules(cfg), arena: deckByKey(cfg.opp)?.element || deckByKey(cfg.mine)?.element || null, arenaURL: node ? regionUrl(node.region) : null, ruleText: node?.ruleText || null, actions: cfg.actions, mode: replay ? 'replay' : node ? 'kampanja' : 'trening', fast: set.fast,
     onEvents: (events, s, a) => {
       if (!node || replay || saidTribute) return;
       if (a.p === 1 && a.type === 'summon' && a.tributes?.length) { saidTribute = true; sayBubble(node, node.dialog.tribute); }

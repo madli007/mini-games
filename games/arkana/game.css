@@ -892,3 +892,10 @@ body.ak-induel { padding-bottom: 0; }
   .ak-trib__cards .ak-card { --w: 60px; }
   .ak-spellshow .ak-card { --w: 120px; }
 }
+/* 2 proti 2: Pozaba kot peto mesto v vrstici urokov */
+.ak-quad .ak-row--sp { grid-template-columns: repeat(5, 1fr); padding: 0 4%; }
+.ak-quad .ak-grave { width: 100%; margin-left: 0; border-style: solid; }
+.ak-quad .ak-grave__lbl { display: none; }
+.ak-quad .ak-grave__n { min-width: 16px; height: 16px; font-size: 9.5px; line-height: 16px; top: -5px; right: -5px; }
+.ak-quad .ak-grave__empty { font-size: 14px; }
+.ak-quad .ak-grave__empty .ak-icoimg { width: 22px; height: 22px; }
