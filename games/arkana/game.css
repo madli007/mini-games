@@ -1150,3 +1150,14 @@ body.mg:has(.ak-tv), body.mg:has(.ak-tvres), body.mg.ak-tvlobby { padding-bottom
 .ak-opp summary small { color: var(--mg-dim); }
 .ak-opp summary .ak-dcard__art { width: 60px; height: 45px; flex: none; }
 .ak-opp .ak-dgrid { padding: 8px; }
+
+/* ---------------------------------------------------------------- učinki po elementih (A4, ui/fx.js) */
+/* platno WebGL čez mizo: nad kartami, pod napisi in karto uroka; dotikov ne prestreza, brez učinkov je skrito */
+.ak-fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 56; pointer-events: none; display: none; }
+.ak-fx.is-on { display: block; }
+.ak-fxset { display: grid; gap: 8px; }
+.ak-fxset p { margin: 0; }
+.ak-fxset .mg-btn small { text-transform: none; letter-spacing: 0; font-weight: 500; }
+/* telefon: prostor za gumb »Učinki« — trening v eni vrstici, spletni dvoboj (s Krmilnikom) v dveh */
+@media (max-width: 420px) { .ak-logbtn__t { display: none; } .ak-duel--fit .ak-controls > .mg-row { display: contents; } }
+.ak-fxset .mg-btn { width: 100%; min-height: 44px; flex-direction: column; align-items: flex-start; text-align: left; white-space: normal; }

@@ -3935,3 +3935,20 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - Past: razreda `ak-deck` in `ak-decks` že uporabljata urejevalnik in zaslon deckov, zato ima kartica predpono `ak-dcard`.
 - Popravljeno: po zamenjavi decka v večeru napis »Deck je zaklenjen: …« do naslednjega izrisa je kazal prejšnje ime
   (`lockEveningDeck` nastavi `V.deck` po izrisu). Zaklenjen in igran je pravi deck.
+
+## Arkana: učinki po elementih (21. 12. 2026, POPRAVKI A4)
+
+- Plast WebGL2 čez mizo (`ui/fx.js`, senčilniki `ui/fx-glsl.js`, brez knjižnic): svoj napad, urok, prihod in razpad karte za ogenj,
+  vodo, zemljo, zrak, svetlobo in senco; večji prihod za 17 legendarnih bitij. Brez WebGL, ob izgubi konteksta ali na prepočasni
+  napravi se predvaja stara animacija. »Hitro« in telefon rišeta manj; ob `prefers-reduced-motion` se plast ne ustvari.
+- Popravljena starejša napaka (od prompta 75): `DuelClient` je `live` vklopil samo v `start()`, vmesnik pa kliče `ingest()`, zato
+  spletni dvoboji in TV niso nikoli predvajali animacij in napisov dogodkov. Zdaj jih.
+- Preverjeno (offline, Chrome brez okna): trening do konca 1440×900, 375×812, »Hitro«, zmanjšano gibanje, brez WebGL, izguba konteksta;
+  soba z 2 igralcema in TV-jem 1920×1080 do konca; turnirski večer s 3 igralci in TV-jem do finala (finale ni odigran do konca).
+  Vedno en kontekst na napravo, po izhodu 0; 30 zaporednih miz pusti 0 kontekstov. Isti dvoboj 34,4 s z učinki, 34,0 s brez.
+  Sličica pri velikosti telefona ~7–9 ms, a na namizni grafični kartici. Testi 812/812 pred dodano nastavitvijo.
+- Nastavitev »Učinki« (`ui/fx-settings.js`, gumb 🎇 v meniju in med dvobojem): Samodejno / Polni / Manj / Izklopljeni, lokalno na napravo.
+  Samodejno ob počasnem izrisu zniža na Manj, nato izklopi, in si to zapomni; ob programskem izrisu začne brez WebGL. Preverjeno: vse štiri
+  možnosti in preklop sredi dvoboja, simulirane počasne sličice (hudo → izklop, zmerno → Manj), Chrome brez grafične kartice, osvežitev
+  strani, 375×812 in TV 1280×720. Po tem pognani samo testi Arkane (`--hitro`), celotni ne.
+- **Ni preverjeno:** pravi telefoni in pravi TV, pravi počasni računalnik, 2 proti 2 z učinki, spletna soba na pravem Supabase.

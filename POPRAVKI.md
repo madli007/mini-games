@@ -15,7 +15,7 @@ Pregled Arkane, portala in dela drugih iger ob prehodu na Opus 5.6. Tu so izbolj
 | # | Stanje | Kaj | Kje | Obseg |
 |---|:---:|---|---|---|
 | 1 | 🔶 | Meni (A1); izbira decka (A3), miza (A2) in šumniki (P1) ✅ | Arkana, hub | srednje |
-| 2 | ⬜ | Učinki po elementih (A4) + glasba (prompt 103) | Arkana | srednje–veliko |
+| 2 | 🟡 | Učinki po elementih (A4) ✅ + glasba (prompt 103) ⬜ | Arkana | srednje–veliko |
 | 3 | ⬜ | Skupna grafična osnova (G1), nato Gneča (G2) in Skoki (G3) | `shared/gfx/`, igri | veliko |
 | 4 | ⬜ | Pohod (A6) ali Senčno gledališče (`TECH-DEMOS.md`, 5) | Arkana / nova igra | veliko |
 
@@ -34,7 +34,9 @@ Ostale točke (A5, P2, P3, G1a) se lahko naredijo kadarkoli.
   (tudi 2 proti 2), treningu in pri začetnem decku: glavna karta, element, slog, krivulja ravni, opis, pri pripravljenih deckih
   zahtevnost. Nasprotnikov deck v treningu je strnjen v eno vrstico. Izbira decka v kampanji (`ui/campaign.js`) in predloge v
   zaslonu »Decki« so še besedilo.
-- ⬜ **A4. Učinki po elementih.** Napad, urok in uničenje imajo skoraj enako animacijo za vse karte (`animate`,
+- ✅ **A4. Učinki po elementih.** *Narejeno 21. 12. 2026 (`74b415e`):* plast WebGL2 `ui/fx.js` + `ui/fx-glsl.js`; stare animacije so
+  rezerva. Opis: `games/arkana/README.md`, »Učinki po elementih«. Nastavitev »Učinki« (tudi samodejno znižanje).
+  Prej: Napad, urok in uničenje imajo skoraj enako animacijo za vse karte (`animate`,
   `postAnimate`, `bigSummon` v `ui/board.js`). Plast WebGL čez mizo: ogenj, voda, zemlja, veter, svetloba, senca, razpad
   karte; svoj prihod za legendarna bitja. Obvezno: zdajšnje animacije kot rezerva, »Hitro«, `prefers-reduced-motion`, telefon.
 - ⬜ **A5. 3D odpiranje paketkov.** Trganje folije, debelina karte, holografski odsev; zdajšnji obred s CSS ostane rezerva.

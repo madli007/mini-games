@@ -139,6 +139,7 @@ export class DuelClient {
         while (more && n++ < 50) more = await this.step();
         this.hooks.onUpdate?.(this);
       }
+      this.live = true;   // dohitevanje je končano, tudi če UI namesto start() pokliče ingest()
     } catch (e) {
       this.err = e;
       console.warn('[arkana duel]', e.code || '', e.message);
