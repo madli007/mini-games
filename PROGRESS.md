@@ -3908,3 +3908,15 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - Pisava `shared/fonts/mg-sumniki.ttf` (Č, Ć, Š, Ž v polni višini) iz `tools/title-font.mjs`; prva v `--mg-font-title`.
 - Preverjeno (offline): samodejni dvoboji pri 1100×680 (129 korakov brez prekrivanja in drsenja), vodič, krmilnik, TV, 2v2, telefon.
   Ni preverjeno: prava spletna soba z dvema igralcema.
+
+# Arkana — Turnirski večer (prompt 100, 21. 12. 2026)
+- `vecer/logic.js` (čista logika) in `ui/vecer.js` (soba, razpored, semafor, finale, podelitev). 3–10 igralcev z enim deckom za cel
+  večer: vsak z vsakim do 6, švicarski od 7, izločanje po izbiri; finale najboljši iz 3. Prost krog ali bot za liho mesto.
+- Vsak dvoboj v svoji stranski sobi (`hub.createSideRoom` / `joinSideRoom`), soba večera le razpored, kode in rezultati. Shema baze ista.
+- Odhod: 2 min sredi dvoboja, 4 min na začetku kroga; prenos hosta; vodja z ⚖ dvoboj ponovi ali odloči; »Odstopam« je dokončno.
+- TV (neobvezen): lobby, semafor z vitalnostmi v živo, žreb, vrtenje dvobojev, najboljša poteza kroga, drevo, podelitev.
+- Dosežki `vecer-prvak`, `vecer-neporazen`, `vecer-organizator`; zgodovina v slotu `vecer`.
+- Popravljeno: »zadana škoda« v statistiki dvoboja (napadi z odzivom nasprotnika); gumb za zvok na TV-ju ne prekriva več vitalnosti.
+- Preverjeno (offline): 3, 4, 5 in 8 igralcev do podelitve, izločanje s 5, 3 igralci z botom, brez TV-ja in s TV-jem kot hostom,
+  odhod in vrnitev igralca, odstop, odločitev vodje, odhod TV-ja (host) sredi kroga, osvežitev TV-ja in igralcev, »Nov večer« v isti
+  sobi; 375×812 in 1920×1080. Testi 806/806 (`tests/arkana-vecer.js`: 12). **Ni preverjeno: pravi Supabase z več igralci.**

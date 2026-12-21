@@ -31,6 +31,7 @@ import { NODE, NODES, REGIONS, isDuel } from './campaign/data.js';
 import * as CL from './campaign/logic.js';
 import { initOnline, duelHome, joinRoom as joinOnline } from './ui/online.js';
 import { initSealed, sealedSolo, sealedRoom } from './ui/sealed.js';
+import { initEvening, eveningRoom, createEvening, eveningHistory } from './ui/vecer.js';
 import { initPuzzle, puzzleHome, puzzleBadge } from './ui/puzzle.js';
 import { marketScreen, checkMail, unreadCount } from './ui/market.js';
 import { camp, loadCampaign, applyCamp, campaignScreen, campResultHTML, campErr, portraitHTML, regionUrl, sayBubble, LEVEL_NAME as CAMP_LEVEL } from './ui/campaign.js';
@@ -739,10 +740,12 @@ const API = {
   applyState: r => { applyState(r); headerIskre(); },
   reloadCollection: async () => { await loadCollection(hub); headerIskre(); },
   albumView: () => albumView(), duelHome: () => duelHome(), sealedSolo: () => sealedSolo(), sealedRoom: r => sealedRoom(r),
+  eveningRoom: r => eveningRoom(r), createEvening: () => createEvening(), eveningHistory: () => eveningHistory(),
   setView: v => { view = v; window.__arkana = v; },
 };
 initOnline(API);
 initSealed(API);
+initEvening(API);
 initPuzzle(API);
 
 /* ------------------------------------------------------------ zagon */
@@ -751,7 +754,7 @@ uid = hub.userId || 'anon';
 ui.header({ title: 'Arkana' });
 ensureSprite();
 app.innerHTML = '<div class="mg-empty"><span class="mg-spin"></span> Mešam karte …</div>';
-try { await startCloud(hub, () => { if (!view) menu(); }); } catch (e) { console.warn('[arkana] cloud', e); }
+try { await startCloud(hub, () => { if (!view && !(hub.room && !hub.room.left)) menu(); }); } catch (e) { console.warn('[arkana] cloud', e); }
 try { for (const a of await hub.getAchievements()) unlocked.add(a.key); } catch { /* */ }
 applyHolo();
 applyArt();

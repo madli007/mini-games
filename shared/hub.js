@@ -942,6 +942,7 @@ export const hub = {
     hub.profile = { ...hub.profile, equipped: equipped || {} };
     hub._emitProfile();
     if (hub.room && !hub.room.left) hub.room._updateProfile(hub.profile);
+    for (const r of hub._sideRooms) if (!r.left) r._updateProfile(hub.profile);
     return equipped;
   },
 
@@ -1015,6 +1016,45 @@ export const hub = {
     if (hub.room && !hub.room.left) await hub.room.leave();
     const row = await hub.backend.createRoom({ game: hub.gameId, maxPlayers, settings, isPublic });
     return hub._enter(row);
+  },
+
+  /**
+   * Stranska soba: druga soba HKRATI s trenutno (npr. dvoboj znotraj turnirskega večera). Ne zapusti in ne zamenja
+   * hub.room ter ne spremeni ?room= v naslovu; zanjo skrbi igra (room.leave()). Privzeto ni javna.
+   * @param {{maxPlayers?:number, settings?:Object, isPublic?:boolean}} [opt]
+   * @returns {Promise<Room>}
+   */
+  async createSideRoom({ maxPlayers = 10, settings = {}, isPublic = false } = {}) {
+    await hub._needProfile();
+    await hub._guestRoomBlock();
+    const row = await hub.backend.createRoom({ game: hub.gameId, maxPlayers, settings, isPublic });
+    return hub._enterSide(row);
+  },
+
+  /**
+   * Pridruži se stranski sobi (glej createSideRoom). Napake kot joinRoom. Soba, v kateri sem že, se vrne ista.
+   * @param {string} code
+   * @param {{watch?:boolean}} [opt]
+   * @returns {Promise<Room>}
+   */
+  async joinSideRoom(code, { watch = false } = {}) {
+    await hub._needProfile();
+    await hub._guestRoomBlock();
+    const c = U.normalizeRoomCode(code);
+    if (!c) throw codedError('room_not_found', 'Neveljavna koda sobe.');
+    for (const r of [hub.room, ...hub._sideRooms]) if (r && !r.left && r.code === c) return r;
+    const row = await hub.backend.joinRoom(c, { watch });
+    return hub._enterSide(row);
+  },
+
+  /** @type {Set<Room>} odprte stranske sobe */
+  _sideRooms: new Set(),
+  async _enterSide(row) {
+    const room = new Room(hub.backend, row, hub.profile);
+    await room._connect();
+    for (const r of hub._sideRooms) if (r.left) hub._sideRooms.delete(r);
+    hub._sideRooms.add(room);
+    return room;
   },
 
   /**

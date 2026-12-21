@@ -1020,10 +1020,95 @@ body.ak-tvlobby .mg-players { font-size: clamp(16px, 1.6vw, 28px); }
 /* TV: lastna roka sedeža 0 je le vrsta hrbtov, gumb za zvok v kotu (miza zavzame cel zaslon) */
 .ak-tv .ak-hand[data-hand="0"] .ak-card { --w: 30px; margin: 0 -5px; cursor: default; }
 .ak-quad.ak-tv .ak-hand[data-hand="0"] { min-height: 0; padding: 2px; }
-.ak-tv .ak-controls--tv { position: fixed; right: 10px; bottom: 10px; z-index: 50; }
+.ak-tv .ak-controls--tv { position: fixed; right: 10px; top: 50%; transform: translateY(-50%); z-index: 50; }
 body.mg:has(.ak-tv), body.mg:has(.ak-tvres), body.mg.ak-tvlobby { padding-bottom: 0; }
 /* TV rezultati: širši okvir; pri 4 igralcih karta nad številkami (vsi štirje v eni vrsti) */
 .ak-tvres { max-width: min(1500px, 94vw); }
 .ak-tvres .ak-rstats--4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .ak-tvres .ak-rstats--4 .ak-rstat { flex-direction: column; align-items: center; text-align: center; }
 @media (min-width: 1100px) { .ak-tvres .ak-rstats--4 .ak-rstat .ak-card { --w: min(120px, 11vh); } }
+
+/* =====================================================================
+   Turnirski večer (prompt 100): .ak-vc = razpored, lestvica, podelitev; .ak-vc--tv = semafor na TV-ju.
+   ===================================================================== */
+.vc-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.vc-head .mg-title { margin: 0; flex: 1 1 auto; }
+.vc-note { margin: 0; font-size: 16px; line-height: 1.45; }
+.vc-res { padding: 10px 14px; }
+.vc-res p { margin: 4px 0 0; }
+.vc-res.is-win { border-color: color-mix(in srgb, var(--mg-green) 55%, transparent); }
+[data-p]:empty { display: none; }
+[data-p="mine"] { display: flex; flex-direction: column; gap: 10px; }
+.vc-main { display: grid; gap: var(--mg-s3); align-items: start; }
+.vc-main > * { min-width: 0; }
+.vc-main aside { display: flex; flex-direction: column; gap: var(--mg-s3); }
+@media (min-width: 900px) { .vc-main:has(aside:not(:empty)) { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); } }
+.vc-pairs { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+.vc-pairs--final { grid-template-columns: minmax(0, 560px); justify-content: center; }
+.vc-pair { background: var(--mg-panel); border: 1px solid var(--mg-line); border-radius: var(--mg-r2); padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.vc-pair.is-open { border-color: color-mix(in srgb, var(--mg-cyan) 50%, transparent); }
+.vc-pair.is-mine { box-shadow: 0 0 0 1px var(--mg-yellow); }
+.vc-pair--bye { flex-direction: row; justify-content: space-between; align-items: center; opacity: .8; }
+.vc-side { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 2px 6px; border-radius: 8px; border-left: 3px solid transparent; }
+.vc-side__who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vc-side.is-turn { border-left-color: #ffd36b; background: rgba(255, 211, 107, .1); }
+.vc-side.is-win { font-weight: 800; }
+.vc-side.is-win::after { content: '✓'; color: var(--mg-green); font-weight: 900; }
+.vc-side.is-lose { opacity: .55; }
+.vc-vit { font-variant-numeric: tabular-nums; font-size: 18px; }
+.vc-score { background: var(--mg-panel-2); border-radius: 6px; padding: 0 8px; }
+.vc-pair__foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 22px; color: var(--mg-muted, #aaa); }
+.vc-pair__foot > span { display: flex; gap: 6px; }
+.vc-side__who.is-draw { opacity: .7; filter: blur(.6px); }
+.vc-people { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.vc-person { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--mg-panel); border: 1px solid var(--mg-line); border-radius: var(--mg-r2); padding: 8px 12px; }
+.vc-person.is-ready { border-color: color-mix(in srgb, var(--mg-green) 50%, transparent); }
+.vc-el { display: inline-flex; vertical-align: -3px; margin-right: 5px; }
+.vc-el svg { width: 17px; height: 17px; }
+.vc-el--ogenj { color: #ff7a4d; } .vc-el--voda { color: #56b4ff; } .vc-el--zemlja { color: #c79a5b; } .vc-el--zrak { color: #a6e6df; } .vc-el--svetloba { color: #ffe27a; } .vc-el--senca { color: #b38cff; }
+.vc-table td:nth-child(n+3), .vc-table th:nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vc-table tr.is-out td { opacity: .5; }
+.vc-hit { border-color: color-mix(in srgb, #ff8a1f 55%, transparent); }
+.vc-foot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.vc-late { background: rgba(255, 138, 31, .16); border: 1px solid #ff8a1f; border-radius: var(--mg-r2); padding: 8px 12px; margin-bottom: 8px; }
+.vc-late.mg-hidden { display: none; }
+.vc-hist { margin-top: 10px; }
+.vc-hist summary, .vc-set summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+.vc-hist h4 { margin: 10px 0 6px; }
+.vc-hist__row { padding: 6px 0; border-top: 1px solid var(--mg-line); }
+.vc-plan { margin: 0; font-weight: 700; }
+.vc-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 8px 4px; }
+.vc-br { display: flex; gap: 12px; overflow-x: auto; }
+.vc-br__c { flex: 1 0 104px; display: flex; flex-direction: column; justify-content: space-around; gap: 8px; }
+.vc-br__c > b { flex: none; font-size: 13px; }
+.vc-br__m { display: flex; flex-direction: column; background: var(--mg-panel-2); border-radius: 8px; padding: 4px 8px; font-size: 14px; }
+.vc-br__m span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vc-br__m .is-win { font-weight: 800; color: var(--mg-green); } .vc-br__m .is-lose { opacity: .5; }
+.vc-stage { background: radial-gradient(ellipse at 50% 0, rgba(255, 211, 107, .22), transparent 65%), var(--mg-panel); text-align: center; }
+.vc-cup { font-size: 44px; line-height: 1; }
+.vc-tiles { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); text-align: left; }
+.vc-tile { display: flex; gap: 10px; align-items: center; background: var(--mg-panel-2); border-radius: var(--mg-r2); padding: 8px 12px; }
+.vc-tile > span { font-size: 28px; }
+@media (min-width: 1100px) {
+  .ak-vc--tv { max-width: 96vw; font-size: clamp(17px, 1.6vw, 34px); }
+  body.mg:has(.ak-vc--tv) { padding-bottom: 0; }
+  .ak-vc--tv .vc-head .mg-title { font-size: clamp(30px, 3.2vw, 64px); }
+  .ak-vc--tv .ak-timer, .ak-vc--tv .vc-head .mg-badge { font-size: clamp(18px, 1.6vw, 32px); padding: 4px 14px; }
+  .ak-vc--tv .vc-note { font-size: 1.1em; }
+  .ak-vc--tv .vc-pairs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 24vw), 1fr)); }
+  .ak-vc--tv .vc-pairs--final { grid-template-columns: minmax(0, 50vw); }
+  .ak-vc--tv .vc-side { min-height: 2.4em; }
+  .ak-vc--tv .vc-side .mg-who, .ak-vc--tv .vc-person .mg-who { font-size: 1.1em; }
+  .ak-vc--tv .vc-table { line-height: 1.7; }
+  .ak-vc--tv .vc-vit { font-size: 1.5em; }
+  .ak-vc--tv .vc-pair__foot small, .ak-vc--tv .vc-br__m, .ak-vc--tv .vc-br__c > b, .ak-vc--tv .vc-tile small { font-size: .8em; }
+  .ak-vc--tv .vc-table { font-size: 1em; }
+  .ak-vc--tv .vc-el svg { width: 1.1em; height: 1.1em; }
+  .ak-vc--tv .mg-podium { min-height: 44vh; gap: 1vw; }
+  .ak-vc--tv .mg-podium__col { max-width: 13vw; }
+  .ak-vc--tv .mg-podium__name { font-size: 1.4em; }
+  .ak-vc--tv .mg-podium__score, .ak-vc--tv .mg-small { font-size: .75em; }
+  .ak-vc--tv .mg-podium__block { font-size: 2em; }
+  .ak-vc--tv .mg-podium__block--1 { height: 20vh; } .ak-vc--tv .mg-podium__block--2 { height: 14vh; } .ak-vc--tv .mg-podium__block--3 { height: 9vh; }
+  .ak-vc--tv .vc-cup { font-size: 2.6em; }
+}

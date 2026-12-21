@@ -344,6 +344,15 @@ const code = hub.roomFromUrl();
 const room = await hub.joinRoom(code);
 // napake (err.code): room_not_found, room_full, room_started, wrong_game (err.game = prava igra)
 ```
+**Stranska soba** (turnir: vsak dvoboj v svoji sobi, soba večera ostane odprta):
+```js
+const duel = await hub.createSideRoom({ maxPlayers: 8, settings: { … } });   // hub.room in ?room=… v URL-ju se ne spremenita
+const duel2 = await hub.joinSideRoom(code, { watch: true });                 // ista soba dvakrat vrne isti objekt
+await duel.leave();                                                          // zapusti le stransko sobo
+```
+Stranska soba je običajen `Room` (presence, host, `setState`). Aplikacija jo mora zapustiti sama; po osvežitvi strani se
+vrne le glavna soba, kode stranskih sob naj zato hrani njeno stanje (vzor: `games/arkana/ui/vecer.js`).
+
 `createRoom`/`joinRoom` v URL zapišeta `?room=KODA`, zato se igralec po **osvežitvi strani
 vrne v isto sobo** z istim profilom (tudi med igro: pokliči `joinRoom(hub.roomFromUrl())`).
 
@@ -439,7 +448,7 @@ ui.leaderboard(el, { tabs: [{ label: 'Danes', seed: hub.dailySeed() }, { label: 
 // zavihek lahko povozi vrstni red in obliko (npr. točke padajoče, časi naraščajoče — Kamnito kolo):
 ui.leaderboard(el, { tabs: [{ label: 'Točke', seed: 'pot' }, { label: 'Čas', seed: 'moderna', order: 'asc', format: fmtMs }] });
 ui.lobby(el, room, {
-  minPlayers: 2,
+  minPlayers: 2,                                      // maxSeats: 10 — meja sedežev, ko ima soba še mesta za TV in gledalce
   onStart: settings => startGame(settings),
   onLeave: () => showMenu(),
   settingsForm: el => { el.innerHTML = '<select …>'; return () => ({ rounds: +el.querySelector('select').value }); },

@@ -1,6 +1,6 @@
 # Arkana za družbo 02 (prompt 100) — Turnirski večer
 
-> **Stanje:** ⬜ čaka — predpogoji izpolnjeni (01 = prompt 99 ✅).
+> **Stanje:** ✅ narejeno 21. 12. 2026 (razlike v dnevniku sprememb [`NACRT.md`](NACRT.md)); pravi Supabase z več igralci še ni preizkušen.
 >
 > Uporaba: **»Preberi prompts/arkana-druzba/NACRT.md in v celoti izvedi prompts/arkana-druzba/02-vecer.md.«**
 

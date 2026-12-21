@@ -191,7 +191,7 @@ function finalScreen(run, { solo = false, room = null, table = '' } = {}) {
 /* ------------------------------------------------------------ dvoboj proti botu (solo in v sobi) */
 const duelKey = (where, id, k) => `arkana:sealedDuel:${where}:${id}:${k}`;
 
-function botDuel({ key, seed, myDeck, botDeckCards, level, botName, onEnd, rules = { vit: SEALED_RULES.vit }, back = null }) {
+export function botDuel({ key, seed, myDeck, botDeckCards, level, botName, onEnd, rules = { vit: SEALED_RULES.vit }, back = null, reason = 'paketni turnir' }) {
   const { hub, ui } = A;
   const saved = S.load(key, null);
   A.show('<div data-duel></div>');
@@ -207,7 +207,7 @@ function botDuel({ key, seed, myDeck, botDeckCards, level, botName, onEnd, rules
     onQuit: () => back?.(),
     onEnd: async res => {
       S.remove(key);
-      try { await hub.reportGame({ won: res.won, players: 1, score: res.won ? 1 : 0 }); await hub.awardXp(res.won ? 30 : 15, 'paketni turnir'); } catch { /* */ }
+      try { await hub.reportGame({ won: res.won, players: 1, score: res.won ? 1 : 0 }); await hub.awardXp(res.won ? 30 : 15, reason); } catch { /* */ }
       setTimeout(() => onEnd(res.won), 1100);
     },
   }).start();

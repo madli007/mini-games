@@ -5,12 +5,14 @@
                      arkana:wins:<uid>    (zmage po prednastavljenih deckih)
                      arkana:tut:<uid>     (opravljen vodič)
            uganke    arkana:uganke:<uid>  (uganka dneva: prvi poskusi zadnjih 60 dni, najdaljši niz)
+           vecer     arkana:vecer:<uid>   (zgodovina turnirskih večerov, zadnjih 10)
    Lokalno ostanejo le nastavitve (zvok, hitrost) in tekoči dvoboj.
    Čiste funkcije (brez DOM): testi v tests/arkana.js.
    ===================================================================== */
 import { merge as M, cloudSync } from '../../shared/progress.js';
 import { CARD } from './cards/index.js';
 import { PRESETS } from './decks/presets.js';
+import { checkHistory, mergeHistory } from './vecer/logic.js';
 import { checkPuzzleSave, mergePuzzleSave } from './puzzle/logic.js';
 
 export const MAX_DECKS = 20;
@@ -24,6 +26,7 @@ export const keys = {
   tut: u => `arkana:tut:${u}`,
   puzzle: u => `arkana:uganke:${u}`,
   duel: u => `arkana:duel:${u}`,
+  evening: u => `arkana:vecer:${u}`,
   last: u => `arkana:last:${u}`,
 };
 
@@ -78,6 +81,7 @@ export const SLOTS = {
     ],
   },
   uganke: { rules: [{ name: 'uganke', key: keys.puzzle, check: checkPuzzleSave, merge: mergePuzzleSave }] },
+  vecer: { rules: [{ name: 'zgodovina', key: keys.evening, check: checkHistory, merge: mergeHistory }] },
 };
 
 /** Vklopi sinhronizacijo (po hub.init). Razreši se, ko je prvi prenos končan (≤ ~4 s). */

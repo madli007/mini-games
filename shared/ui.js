@@ -470,9 +470,10 @@ export const ui = {
    *   settingsForm: nariše nastavitve v el (samo pri hostu) in vrne funkcijo, ki vrne nastavitve ob začetku
    *   requireReady: vsi morajo biti pripravljeni (privzeto false: host lahko začne, ko je dovolj igralcev)
    *   watch: gumb »👀 Gledam / 🎮 Igram« (room.setWatching; gledalec ni sedež), onWatch(on) ob preklopu
+   *   maxSeats: največ igralcev za izpis »n/max«, če ima soba več mest zaradi gledalcev
    * @returns {{destroy:()=>void, el:HTMLElement}}
    */
-  lobby(container, room, { minPlayers = 2, title = 'Lobby', onStart, onLeave, settingsForm, requireReady = false, tvDevice = false, watch = false, onWatch } = {}) {
+  lobby(container, room, { minPlayers = 2, title = 'Lobby', onStart, onLeave, settingsForm, requireReady = false, tvDevice = false, watch = false, onWatch, maxSeats = 0 } = {}) {
     const url = joinUrl(room.code);
     const el = h(`<div class="mg-lobby">
       <section class="mg-card mg-card--glow mg-stack">
@@ -520,7 +521,7 @@ export const ui = {
     const render = players => {
       const seats = players.filter(p => !p.device && !p.watching);   // naprave (TV) in gledalci niso sedež
       const nWatch = players.filter(p => p.watching).length;
-      count.textContent = `${seats.length}/${room.maxPlayers}${players.some(p => p.device) ? ' · 📺' : ''}${nWatch ? ` · 👀 ${nWatch}` : ''}`;
+      count.textContent = `${seats.length}/${maxSeats || room.maxPlayers}${players.some(p => p.device) ? ' · 📺' : ''}${nWatch ? ` · 👀 ${nWatch}` : ''}`;
       // posodobi samo spremenjene vrstice (da animacija ne utripa)
       const want = players.map(p => [p.id, `${ui.who(p, 'sm', { link: false })}
         ${p.isHost ? '<span class="mg-badge mg-badge--yellow">Host</span>' : ''}

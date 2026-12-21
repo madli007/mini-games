@@ -25,8 +25,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | | | [71-herodle-sezone-liga](71-herodle-sezone-liga.md) | **zadnji** (11/11) | mesečne sezone in liga tedna | srednje–veliko |
 | Alu obramba | ✅✅✅⬜ 3/4 | [84-alu-obramba-urejevalnik](84-alu-obramba-urejevalnik.md) | **zadnji** (4/4) | urejevalnik, nivoji skupnosti, tedenska izmena, predmeti v trgovini | veliko |
 | Jamar | ✅✅⬜ 2/3 | [87-jamar-urejevalnik-dirka](87-jamar-urejevalnik-dirka.md) | **zadnji** (3/3) | urejevalnik, nivoji skupnosti, nivo tedna, dirka in Lov na hrano v živo do 10 | veliko |
-| Arkana | ✅✅✅✅✅✅✅⬜⬜⬜⬜ 7/11 | [100 · Turnirski večer](arkana-druzba/02-vecer.md) | vmesni (8/11, gradi na 99 ✅) | turnir 3–10 igralcev z lastnimi decki, TV semafor, finale, lestvica večera | veliko |
-| | | [101 · Draft](arkana-druzba/03-draft.md) | vmesni (neodvisen; 99 ✅, TV miza drafta) | »vzemi in podaj« iz paketkov, vadbeni offline z boti, soba 2–8 | veliko |
+| Arkana | ✅✅✅✅✅✅✅✅⬜⬜⬜ 8/11 | [101 · Draft](arkana-druzba/03-draft.md) | vmesni (neodvisen; 99 ✅ TV miza, 100 ✅ krogi in stranske sobe) | »vzemi in podaj« iz paketkov, vadbeni offline z boti, soba 2–8 | veliko |
 | | | [102 · Zgodbe kart](arkana-druzba/04-zgodbe.md) | vmesni (neodvisen) | zgodbe iz izročila za legendarne karte in rodove, odklep, slike Codexa | srednje–veliko |
 | | | [103 · Glasba in glasovi](arkana-druzba/05-zvok.md) | vmesni (neodvisen; 99 ✅) | glasba po elementih s stopnjevanjem, vzkliki botov, manjkajoči zvoki | srednje |
 | Dirka frnikol | ✅⬜⬜⬜ 1/4 | [17-frnikole-multiplayer](17-frnikole-multiplayer.md) | 2/4 (odklene 18 = 3/4) | multiplayer v živo | srednje |
@@ -50,7 +49,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 
 | Serija | Narejeno | Naslednja faza | Kaj | Velikost |
 |---|---|---|---|---|
-| Arkana za družbo | 1/5 ([načrt](arkana-druzba/NACRT.md)) | 104 ✅ → 99 ✅ → 100 turnirski večer (101–103 neodvisni) | TV, turnirski večer, draft, zgodbe kart, glasba (prompti 99–103) | veliko |
+| Arkana za družbo | 2/5 ([načrt](arkana-druzba/NACRT.md)) | 104 ✅ → 99 ✅ → 100 ✅ → 101 draft (101–103 neodvisni) | TV, turnirski večer, draft, zgodbe kart, glasba (prompti 99–103) | veliko |
 | Nočna straža | 1/18 ([načrt](nocna-straza/NACRT.md)) | **čaka odločitev A** (uporabnik): nadaljuj / popravi / opusti | prototip je v `prototypes/nocna-straza/`; po »nadaljuj« je naslednji korak »napiši sklop 2 (faze 02–06)« | — |
 
 ## Vsi prompti
@@ -156,7 +155,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 97 | [lane-wars-grafika](97-lane-wars-grafika.md) | Lane wars: AI grafika z rezervo, Kenney zvoki, vodič in priročnik, kozmetika v trgovini (neobvezen) | 7/8 | ⬜ | | 26 (najbolje zadnji) |
 | 98 | [lane-wars-2v2](98-lane-wars-2v2.md) | Lane wars: 2v2 online (4 strani, skupna baza, darilo zlata, prevzem odsotnega), boti kot soigralci | 8/8 | ⬜ | | 96 |
 | 99 | [arkana-tv](arkana-druzba/01-tv.md) | Arkana: TV način (miza na TV-ju, roke skrite), gledalci s kodo, telefon kot krmilnik, 1v1 in 2v2 ([načrt](arkana-druzba/NACRT.md)) | 7/11 | ✅ | 09a8da6 | 77 ✅, 104 ✅ |
-| 100 | [arkana-vecer](arkana-druzba/02-vecer.md) | Arkana: turnirski večer 3–10 igralcev z lastnimi decki (krožno, švicarski, izločanje), TV semafor, finale, podelitev | 8/11 | ⬜ | | 99 ✅ |
+| 100 | [arkana-vecer](arkana-druzba/02-vecer.md) | Arkana: turnirski večer 3–10 igralcev z lastnimi decki (krožno, švicarski, izločanje), TV semafor, finale, podelitev ([načrt](arkana-druzba/NACRT.md)) | 8/11 | ✅ | | 99 ✅ |
 | 101 | [arkana-draft](arkana-druzba/03-draft.md) | Arkana: draft »vzemi in podaj« (bot drafter, vadbeni offline, soba 2–8 kot različica sealed brez novih isker) | 9/11 | ⬜ | | 77 ✅ (idealno 99) |
 | 102 | [arkana-zgodbe](arkana-druzba/04-zgodbe.md) | Arkana: zgodbe kart iz izročila (ultra, duh, kampanja, rodovi), odklep z igranjem, album Zgodbe, slike Codexa | 10/11 | ⬜ | | 77 ✅ |
 | 103 | [arkana-zvok](arkana-druzba/05-zvok.md) | Arkana: glasba po elementih (CC0 ali proceduralna), stopnjevanje, vzkliki botov, manjkajoči zvoki dogodkov | 11/11 | ⬜ | | 77 ✅ (idealno 99) |

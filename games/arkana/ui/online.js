@@ -1,7 +1,8 @@
 /* =====================================================================
    ARKANA — dvoboj s prijatelji (soba 1v1 ali 2v2 — manjkajoče igralce zamenjajo boti): lobby, izbira in zaklep decka, DuelClient ↔ DuelView,
    časovnik, emote, odhod nasprotnika, rezultati (iskre, Elo, tedenska lestvica, dosežki).
-   Paketni turnir (solo in v sobi) je v ui/sealed.js; skupni del (bindMatch) uporablja tudi turnir.
+   Paketni turnir (solo in v sobi) je v ui/sealed.js, turnirski večer v ui/vecer.js; skupni del (bindMatch, bindWatch)
+   uporabljata oba.
    TV in gledalci (prompt 99): naprava (hub.device) in igralec, ki izbere »Gledam« (room.setWatching), nista sedež —
    bindWatch: DuelClient brez sedeža (me = -1) + DuelView mode 'tv' (javni pogled, brez rok). Telefon igralca ima
    postavitev »krmilnik« (privzeto, ko je v sobi TV). Emote iz publike (CROWD, 1 na 5 s), zaslon rezultatov s statistiko.
@@ -50,7 +51,7 @@ const ERR = {
   not_in_room: 'Nisi v tej sobi.', bad_hash: 'Napaka pri zaklepu decka.',
   not_sealed: 'Deck se ne ujema s tvojim turnirskim deckom.', too_many_copies: 'Preveč izvodov iste karte.', bad_size: 'Deck ima napačno število kart.',
   no_ticket: 'Nimaš vstopnice.', weekly_limit: 'Ta teden si porabil vse vstope v paketni turnir.', already_active: 'Paketni turnir že igraš.',
-  already_done: 'Ta turnir je že končan.', already_playing: 'Deck po prvem dvoboju ni več mogoče spremeniti.', not_in_pool: 'Karta ni v tvojem bazenu.',
+  too_many_rooms: 'Preveč odprtih sob — počakaj nekaj minut.', already_done: 'Ta turnir je že končan.', already_playing: 'Deck po prvem dvoboju ni več mogoče spremeniti.', not_in_pool: 'Karta ni v tvojem bazenu.',
   not_enough_iskre: 'Premalo isker.', disputed: 'Nasprotnik rezultata ne priznava.', too_fast: 'Prehitro — poskusi čez nekaj sekund.',
 };
 export const errMsg = e => ERR[e?.code] || ERR[e?.message] || e?.message || 'Napaka';
@@ -78,6 +79,12 @@ export function duelHome() {
       ${col.online ? '' : '<p class="mg-small mg-muted" style="margin:0">Brez povezave: na voljo so prednastavljeni, zrcalni in peskovniški dvoboji (v več zavihkih). Lastni decki in paketni turnir delujejo samo s povezavo.</p>'}
     </div>
     <div class="mg-card mg-stack">
+      <h3 class="mg-title" style="margin:0">🏆 Turnirski večer</h3>
+      <p class="mg-muted" style="margin:0">Turnir za 3–10 prijateljev, vsak s svojim deckom. Dvoboji kroga tečejo hkrati, lestvica in razpored se vodita sama, na koncu finale. TV je neobvezen.</p>
+      <div class="mg-row" style="gap:8px;flex-wrap:wrap"><button class="mg-btn mg-btn--pink" data-go="evening">🏆 Nov večer</button></div>
+      ${A.eveningHistory?.() || ''}
+    </div>
+    <div class="mg-card mg-stack">
       <h3 class="mg-title" style="margin:0">🎁 Paketni turnir</h3>
       ${col.online
         ? `<p class="mg-muted" style="margin:0">Odpri 6 svežih paketkov, sestavi deck iz bazena (+ karte Osnove) in odigraj 3 dvoboje. Vse karte bazena ostanejo tebi, zmage prinesejo iskre.</p>
@@ -97,6 +104,7 @@ export function duelHome() {
     if (go === 'back') A.menu();
     if (go === 'create') createDuel(1);
     if (go === 'create2') createDuel(2);
+    if (go === 'evening') A.createEvening();
     if (go === 'sealed') A.sealedSolo();
     if (go === 'sealedRoom') createRoom({ kind: 'sealed', pref: 'ko' }, 8);
   });
@@ -118,6 +126,7 @@ function tvHome() {
       <div class="mg-row" style="gap:10px;flex-wrap:wrap;justify-content:center">
         <button class="mg-btn mg-btn--pink mg-btn--big" data-go="create">➕ Soba 1 proti 1</button>
         <button class="mg-btn mg-btn--green mg-btn--big" data-go="create2">👥 Soba 2 proti 2</button>
+        <button class="mg-btn mg-btn--primary mg-btn--big" data-go="evening">🏆 Turnirski večer</button>
       </div>
       <form class="mg-row" data-join style="gap:6px;justify-content:center"><input class="mg-input mg-input--code" maxlength="4" placeholder="KODA" aria-label="Koda sobe" style="width:130px"><button class="mg-btn mg-btn--cyan">Pokaži sobo</button></form>
       <p class="mg-small mg-muted" style="margin:0">Igralci se pridružijo s kodo ali QR kodo na telefonu. Kdor ne igra, lahko izbere »👀 Gledam«.</p>
@@ -129,6 +138,7 @@ function tvHome() {
     const b = e.target.closest('[data-go]');
     if (!b) return;
     SND.unlock(); SND.play('click');
+    if (b.dataset.go === 'evening') { A.createEvening(); return; }
     createDuel(b.dataset.go === 'create2' ? 2 : 1);
   });
 }
@@ -169,6 +179,7 @@ export async function leaveRoom() {
 
 async function enterRoom(room) {
   if ((room.settings || {}).kind === 'sealed') { A.sealedRoom(room); return; }
+  if ((room.settings || {}).kind === 'vecer') { A.eveningRoom(room); return; }
   R = { room, bind: null, lobby: null, offs: [] };
   const me = A.hub.userId;
   // sedež ali gledalec: kdor ni v M.seats (TV, »Gledam«, pozen prihod), gleda
@@ -268,7 +279,7 @@ function lobbyTeams() {
 }
 
 /** Možnosti lobbyja za TV in gledalce: gumb »Gledam«, »Ta naprava je samo zaslon«; TV dobi velik lobby. */
-const watchKey = room => 'arkana:watch:' + room.code;
+export const watchKey = room => 'arkana:watch:' + room.code;
 /** Host je TV: prvi igralec na sedežu lahko začne dvoboj s telefona (host ga začne z nastavitvami sobe). */
 function wrapLobby(room) {
   const L = R.lobby, el = A.app.querySelector('[data-lobby]');
@@ -282,7 +293,7 @@ function wrapLobby(room) {
   box.addEventListener('click', e => { if (e.target.closest('[data-askstart]')) { SND.play('click'); room.send('ak-start'); } });
   R.lobby = { ...L, destroy: () => { off(); box.remove(); L.destroy?.(); } };
 }
-function lobbyWatch(room) {
+export function lobbyWatch(room) {
   document.body.classList.toggle('ak-tvlobby', !!A.hub.device);
   return { watch: true, tvDevice: true, onWatch: on => S.save(watchKey(room), on, 'session') };
 }
@@ -349,19 +360,25 @@ function startWatch(root, version) {
 }
 
 /* ------------------------------------------------------------ statistika tekme (rezultati, TV) */
-export const newStats = n => ({ best: Array(n).fill(null), dealt: Array(n).fill(0), played: Array(n).fill(0), lost: Array(n).fill(0) });
-/** Doda potezo m (onMove) v statistiko: najmočnejše bitje (osnovni NAP), zadana škoda, odigrane karte, izgubljena bitja. */
+export const newStats = n => ({ hit: Array(n).fill(null), best: Array(n).fill(null), dealt: Array(n).fill(0), played: Array(n).fill(0), lost: Array(n).fill(0) });
+/** Doda potezo m (onMove) v statistiko: najmočnejše bitje (osnovni NAP), zadana škoda (in največ v eni potezi), odigrane karte, izgubljena bitja. */
 export function addStats(st, m) {
   const a = m.a, s = m.next;
+  const hit = {};   // škoda te poteze po igralcih: { d, c: karta }
   for (const e of m.events || []) {
     if ((e.t === 'summon' && !e.down) || e.t === 'reveal') {
       const id = s.cards[e.uid]?.id, d = id && CARD[id], p = s.cards[e.uid]?.owner;
       if (d?.type === 'bitje' && p != null && st.best[p] !== undefined && (!st.best[p] || d.atk > st.best[p].atk)) st.best[p] = { id, atk: d.atk };
     }
-    if (e.t === 'damage' && a && a.p != null && teamOf(s, e.p) !== teamOf(s, a.p)) st.dealt[a.p] += e.amount | 0;
+    if (e.t === 'damage') {
+      // škodo je zadal lastnik vira (potezo lahko sproži tudi nasprotnik, ko se odpove odzivu)
+      const src = s.cards[e.src], by = src?.owner ?? a?.p;
+      if (by != null && teamOf(s, e.p) !== teamOf(s, by)) { st.dealt[by] += e.amount | 0; const h = (hit[by] ||= { d: 0, c: src?.id || null }); h.d += e.amount | 0; }
+    }
     if (e.t === 'destroy' && e.from === 'field' && e.p != null) st.lost[e.p]++;
   }
   if (a && ['summon', 'cast', 'setCard'].includes(a.type)) st.played[a.p]++;
+  for (const [p, h] of Object.entries(hit)) if (h.d > (st.hit[p]?.d || 0)) st.hit[p] = h;
 }
 function statsHTML(M, st) {
   const row = p => {
@@ -386,7 +403,8 @@ function seatInfo(room, M) {
 }
 
 /* ------------------------------------------------------------ gledalec: TV in publika */
-function bindWatch(o) {
+/** o: { room, root, version, el, onDone?(b) } — brez onDone pokaže zaslon rezultatov sobe dvoboja. */
+export function bindWatch(o) {
   const room = o.room;
   const b = { o, room, me: -1, watch: true, client: null, view: null, viewG: -1, done: false, closed: false, stats: null, lastCrowd: 0 };
   const offs = [];
@@ -438,7 +456,7 @@ function crowd(b, t) {
 function updateWatch(b) {
   const c = b.client, M = c.M;
   if (b.closed || !M) return;
-  if (M.done && !b.done) { b.done = true; setTimeout(() => watchResults(b), b.view ? 2200 : 0); return; }
+  if (M.done && !b.done) { b.done = true; setTimeout(() => (b.o.onDone ? b.o.onDone(b) : watchResults(b)), b.view ? 2200 : 0); return; }
   if (b.needView && c.state) { b.needView = false; makeTvView(b); }
   if (!b.view) {
     const G = c.G, miss = G ? M.names.filter((_, p) => !G.setup[p]) : [];
@@ -500,7 +518,8 @@ function watchResults(b) {
 /* ------------------------------------------------------------ skupno: ena tekma (dvoboj ali par v turnirju) */
 /**
  * Poveže tekmo M v stanju sobe z DuelClientom in DuelView.
- * o: { room, root, version, el, select, assign, onDone(b, res), pickDeck?(b) → deck|null, deckKind? }
+ * o: { room, root, version, el, select, assign, onDone(b, res), pickDeck?(b) → deck|null, lockKind?() → vrsta zaklepa,
+ *      onLockError?(e) (počaka, nato nov poskus), deckOk?(p, deck) → razlog|null, ctrl? (telefon privzeto krmilnik) }
  */
 export function bindMatch(o) {
   const { hub, ui } = A;
@@ -650,7 +669,7 @@ function makeView(b) {
   b.view?.destroy();
   b.endShown = null;
   const players = seatInfo(room, M);
-  const ctrl = ctrlOn(room);
+  const ctrl = ctrlOn(room) || (!layoutPref() && !!b.o.ctrl);
   SND.setLevel(ctrl ? 0.6 : 1);   // telefon pred TV-jem tišje (O6)
   const says = b.team ? signalsFor(M, b.me) : EMOTES;
   b.o.el.innerHTML = '';
@@ -691,6 +710,8 @@ async function serverHashes(b) {
 async function deckOk(b, p, deck) {
   const M = b.client.M, mode = M.cfg.mode;
   const canon = canonDeck(deck);
+  const own = await b.o.deckOk?.(p, deck);
+  if (own) return own;
   if (M.bots?.[p]) return canonDeck(M.bots[p].deck) === canon ? null : 'deck bota ni pravi';
   if (mode === 'mirror') { const P = presetById(M.cfg.preset); return P && canonDeck(P.list) === canon ? null : 'deck ni zrcalni'; }
   if (mode === 'preset' && !PRESETS.some(P => canonDeck(P.list) === canon)) return 'deck ni prednastavljen';
@@ -706,15 +727,14 @@ async function deckOk(b, p, deck) {
 const lockKind = mode => (mode === 'own' ? 'own' : mode === 'preset' ? 'preset' : mode === 'mirror' ? 'mirror' : mode === 'sealed' ? 'sealed' : null);
 
 /** Zaklep decka na strežniku (online, razen peskovnika). */
-export async function lockDeck(room, deck, mode, team = null) {
-  const kind = lockKind(mode);
+export async function lockDeck(room, deck, mode, team = null, kind = lockKind(mode)) {
   if (!A.col.online || !kind) return true;
   const hash = await sha256hex(canonDeck(deck));
   await A.hub.arkana('lock_deck', { p_room: room.code, p_deck_hash: hash, p_deck: deck, p_kind: kind, ...(team != null ? { p_team: team } : {}) });
   return true;
 }
 
-function deckChoices(mode) {
+export function deckChoices(mode) {
   const own = A.loadDecks();
   const pre = PRESETS.map(p => ({ key: 'p:' + p.id, name: p.name, icon: p.icon, cards: p.list, desc: p.desc }));
   if (mode === 'preset') return pre;
@@ -729,7 +749,7 @@ async function pickDeck(b) {
   const c = b.client, M = c.M, mode = M.cfg.mode;
   try {
     let deck = null, meta = {};
-    if (b.o.pickDeck) { deck = await b.o.pickDeck(b); meta = { kind: 'sealed' }; }
+    if (b.o.pickDeck) { deck = await b.o.pickDeck(b); meta = { kind: b.o.lockKind?.() || 'sealed' }; }
     else if (mode === 'mirror') { const P = presetById(M.cfg.preset); deck = P.list.slice(); meta = { key: 'p:' + P.id, name: P.name }; }
     else {
       const list = deckChoices(mode);
@@ -751,10 +771,11 @@ async function pickDeck(b) {
       deck = d.cards.slice(); meta = { key: d.key, name: d.name };
     }
     if (!deck) return;
-    try { await lockDeck(b.room, deck, mode, b.team ? teamIn(M, b.me) : null); }
+    try { await lockDeck(b.room, deck, mode, b.team ? teamIn(M, b.me) : null, b.o.lockKind?.()); }
     catch (e) {
       SND.play('error');
       ui.toast(errMsg(e), { icon: '⚠' });
+      if (b.o.onLockError) { await b.o.onLockError(e); b.picking = false; setTimeout(() => pickDeck(b), 1500); return; }
       b.picking = false;
       if (e.code === 'already_locked' || e.message === 'already_locked') return;
       setTimeout(() => pickDeck(b), 400);
