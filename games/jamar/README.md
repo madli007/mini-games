@@ -5,6 +5,64 @@ Platformer s kijem v slogu 16-bitnih klasik: premlati živali in dinozavre, nabe
 DRUGI LOV (2. krog), vaški menjalec, dnevni nivo, ghosti prijateljev, kozmetika. Skupaj 13 nivojev, bonus soba in 5 šefov. Sledi
 `87-jamar-urejevalnik-dirka.md`. Vsi liki, imena, nivoji in glasba so naši.
 
+<!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
+## Zemljevid modulov
+
+Ustvarjeno iz komentarjev na vrhu modulov (44 modulov, 5293 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+(`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs jamar`.
+
+| Modul | Vrstic | Vloga | Glavni izvozi |
+|---|---|---|---|
+| `audio.js` | 134 | lastne melodije in zvočni učinki (FM sintetizator shared/retro/fm.js). | `SONGS`, `playSong`, `ensureSong`, `sfx`, `FX_NAMES`, `onEvent` |
+| `balance.js` | 140 | vse številke igre na enem mestu (podenote: SUB = 64 na piksel, 60 korakov na sekundo). | `FPS`, `W`, `DEFAULTS`, `B`, `resetBalance`, `BODY` … (+32) |
+| `bosses/godrnjac.draw.js` | 32 | izris šefa Godrnjača (jamski medved): 0/1 hoja, 2 dviguje (met, udarec), 3 vzravnan, 4 rjove (svetel trebuh = ranljiv), 5 zadet. | `drawBoss` |
+| `bosses/godrnjac.js` | 58 | šef GODRNJAČ (jamski medved), konec nivoja 2-3. Krog: hodi → meče skale v loku → udari v tla (s stropa padajo kapniki) → se postavi na zadnje noge … | `make`, `vulnerable`, `touchHurts`, `step`, `hit` |
+| `bosses/index.js` | 12 | šefi: registracija po imenu (entiteta »sef« → kind). | `BOSSES`, `BOSS_NAMES` |
+| `bosses/ognjerog.draw.js` | 24 | izris šefa Ognjeroga (ognjeni trirožec): 0/1 tek, 2 koplje, 3 zataknjen (utripa rep), 4 vzpet, 5 pljuva. | `drawBoss` |
+| `bosses/ognjerog.js` | 63 | šef OGNJEROG (ognjeni trirožec), konec nivoja 4-3. 1. faza: koplje (opozorilo) → zalet čez areno → rogovi se zataknejo v steno: ranljiv je REP … | `make`, `vulnerable`, `touchHurts`, `step`, `hit` |
+| `bosses/pozeruh.draw.js` | 28 | izris Požeruha: 0/1 hoja, 2 dvignjen (topot), 3 zeha (pred ugrizom), 4 gobec v tleh, 5 pobesnel tek, 6 zadet. | `drawBoss`, `drawChase` |
+| `bosses/pozeruh.js` | 74 | zadnji šef POŽERUH (nivo 5-1). | `make`, `vulnerable`, `touchHurts`, `step`, `hit` |
+| `bosses/rilec.draw.js` | 23 | izris šefa Rilca (velik merjasec): telo, glava z okloma, noge; sličice: 0/1 hoja, 2 koplje, 3 omamljen. | `drawBoss` |
+| `bosses/rilec.js` | 54 | šef RILEC (velik merjasec), konec nivoja 1-3. čaka → koplje s parkljem (opozorilo) → zalet čez areno → trk v drevo: omamljen in ranljiv, s krošnje … | `make`, `vulnerable`, `touchHurts`, `step`, `hit` |
+| `bosses/sablozob.draw.js` | 26 | izris šefa Sabloza (sabljezobi tiger): 0/1 stoji in hodi, 2 prežanje, 3 skok, 4 zdrs, 5 omamljen. | `drawBoss` |
+| `bosses/sablozob.js` | 64 | šef SABLOZOB (sabljezobi tiger), konec nivoja 3-3. Krog: čaka → skok na ledeno polico → senca na tleh (cilj skoka, opozorilo) → skok v loku → dolg … | `make`, `vulnerable`, `touchHurts`, `step`, `hit` |
+| `bot.js` | 283 | reševalnik in ukazi rešitev (čista logika, Node in brskalnik). | `compileCmd`, `toCmd`, `solve` |
+| `cloud.js` | 79 | napredek online (shared/progress.js → game_saves; slot »napredek«, posnetki v »duhovi1« … »duhovi5«) jamar:reach:<uid> 1..N najvišji dosežen nivo … | `checkReach`, `checkBest`, `checkLevels`, `mergeLevels`, `checkFood`, `checkStats` … (+14) |
+| `daily.js` | 95 | dnevni nivo iz kosov (čista logika, brez DOM-a). | `THEMES`, `THEME_NAMES`, `DAILY`, `dailyTheme`, `dailyId`, `mirrorChunk` … (+3) |
+| `draw.js` | 390 | izris polja 320 × 200 in HUD-a 320 × 24 (brskalnik). | `createView`, `stepView`, `say`, `jamarPose`, `drawFrame`, `drawHud` |
+| `enemies.js` | 213 | sovražniki (deterministično, brez naključja). | `makeEnemy`, `stepEnemy`, `hurts`, `hitEnemy` |
+| `engine/camera.js` | 33 | MOTOR PLOŠČIC (splošen) — kamera: mrtva cona, pogled naprej v smeri teka, navpično sledenje le ob pristanku, plezanju ali hitrem padcu, meje … | `createCamera`, `stepCamera`, `resetCamera` |
+| `engine/physics.js` | 115 | MOTOR PLOŠČIC (splošen) — celoštevilska fizika: AABB proti mreži, ločeno po oseh. | `SUB`, `slopeUnder`, `snapGround`, `moveX`, `moveY`, `hitsSolid` … (+5) |
+| `engine/tiles.js` | 72 | MOTOR PLOŠČIC (splošen — brez česar koli iz Jamarja) — mreža, legenda znakov, lastnosti ploščic. | `SOLID`, `LEGEND`, `CODE`, `FLAGS`, `SLOPES`, `parseTiles` … (+4) |
+| `food.js` | 64 | hrana: pobiranje (točke, kvota, niz), hrana iz premaganih živali (parabola, izgine po 6 s). | `FOOD_BOX`, `addScore`, `collect`, `spawnFood`, `stepFood` |
+| `game.js` | 512 | vstop: hub, meni, načini (Pot z 2. krogom, Nadaljuj od nivoja, Izbira nivoja, Vadba, Dnevni nivo), zgodba, menjalec, ghosti (moj / prijatelj / z … | — |
+| `ghost.js` | 20 | ghost: vzporedna simulacija iz posnetka; izriše se samo prosojen Jamar (draw.js). | `makeGhost` |
+| `input.js` | 76 | vnos → maska (LEFT 1, RIGHT 2, UP 4, DOWN 8, JUMP 16, ATTACK 32): tipkovnica, dotik, igralni plošček. | `createInput` |
+| `items.js` | 121 | bonus predmeti (sekira, vreča kamenčkov, želvji oklep, srček, peščena ura, zlati zob), črke J-A-M-A-R, premične / padajoče / skrite ploščadi in … | `give`, `stepItems`, `stepPlats`, `stepObjects`, `throwStone` |
+| `levels.js` | 126 | nivoji: validacija JSON-a in priprava za simulacijo (brez DOM-a). | `ENEMY_TYPES`, `TYPES`, `levelHash`, `validateLevel`, `prepLevel` |
+| `looks.js` | 23 | kozmetika iz trgovine (shared/cosmetics.js): krzno (outfit), kij (club), sled pri skoku (trail). | `TRAILS`, `lookFrom`, `MARKS` |
+| `menjalec.js` | 23 | vaški menjalec (čista logika): zaloga hrane → trajne nadgradnje (balance.js → UPGRADES). | `has`, `spent`, `balance`, `buy`, `upFor`, `ranked` |
+| `nature.draw.js` | 122 | izris mehanik 2. dela: voda, lava, zameti, gejzirji, sveče, ploščadi, pterozaver, Požeruhov lov (brskalnik). | `drawFluid`, `drawRisingLava`, `drawNatureObj`, `drawNaturePlat`, `drawMount`, `drawNatureTop` … (+2) |
+| `nature.js` | 123 | narava dežel 2. dela (čista logika): sapa pod vodo, jahanje (mount), dvigajoča se lava, Požeruhov lov (avtoscroll), gejzirji, ledene sveče, … | `airMax`, `stepRide`, `stepWater`, `breakIce`, `lavaKills`, `stepZones` … (+1) |
+| `nav.js` | 258 | navigacijski graf nivoja (čista logika): kam Jamar res pride. | `navGrid`, `buildNav`, `fairness`, `minFrames` |
+| `overlay.js` | 179 | napisi čez polje (table, sporočila, šef, uvod v nivo, seštevanje, konec) in slike zgodbe (uvod, nadaljevanje). | `box`, `overlay`, `STORY`, `STORY_BEFORE`, `BOOT`, `drawBoot` … (+1) |
+| `palette.js` | 21 | lastna paleta 32 barv (slog 16-bitnih DOS/Amiga iger). | `P`, `R` |
+| `play.js` | 99 | zanka igre za en nivo: play(opts) → { promise, sim, pause, resume, quit, setSpeed, … }. Fiksen korak 60 Hz (akumulator), izris, zvok, snemanje … | `play` |
+| `player.js` | 226 | gibanje junaka in kij (čista logika). | `IN`, `makePlayer`, `movePlayer`, `clubBox`, `pogoBounce` |
+| `replay.js` | 76 | posnetek vnosov (RLE po korakih) in predvajanje (čista logika). | `VERSION`, `MAX_BYTES`, `recorder`, `encodeRle`, `decodeRle`, `player` … (+9) |
+| `score.js` | 32 | XP, časi, pravila za napredek (čista logika). | `XP`, `xpFor`, `GHOST_BEAT_DAY`, `countBeats`, `dailyBoard`, `dailyBoardPoints` … (+6) |
+| `sim.js` | 366 | simulacija enega nivoja (čista logika, 60 korakov/s, brez DOM-a in Math.random). | `MODES`, `simInit`, `simClone`, `damage`, `die`, `bits` … (+8) |
+| `sprites.js` | 318 | pikselni sprite-i, narisani v kodi (brskalnik). | `Px`, `FURS`, `CLUBS`, `lookOf`, `addSprite`, `addMob` … (+6) |
+| `sprites2.js` | 94 | sprite-i 2. dela: živali Ledene dobe in Vulkana, pterozaver, sveče, skale, izstrelki, smreke (glej sprites.js). | — |
+| `tilesets.js` | 254 | ploščice 16 × 16 in plasti ozadja (paralaksa), narisane v kodi po svetovih (brskalnik). | `themeOf`, `tileCanvas`, `createChunks`, `drawBackdrop` |
+| `ui-game.js` | 85 | deli menija in rezultatov (HTML): kartice nivojev, dosežki, tabela teka, ?debug=1. | `ACH`, `fmt`, `renderAch`, `renderLevels`, `ghostTable`, `resultsHtml` … (+1) |
+| `ui-menjalec.js` | 63 | okno vaškega menjalca: retro prizor (menjalec za pultom, Jamar s kupljenim), kratek dialog, nadgradnje. | `openTrader` |
+
+**Podatki:** `chunks/` (4 JSON), `levels/` (15 JSON).
+**Testi:** `tests/jamar.js`, `tests/jamar2.js` (`node tests/run-node.mjs jamar`).
+**Orodja:** `tools/jamar-build.mjs`, `tools/jamar-build2.mjs`, `tools/jamar-chunks.mjs`, `tools/jamar-daily.mjs`, `tools/jamar-lev.mjs`, `tools/jamar-levels.mjs`, `tools/jamar-round2.mjs`.
+<!-- ZEMLJEVID-MODULOV:END -->
+
 ## Načini
 - **Pot** — vsi nivoji po vrsti (`levels/index.json`), 3 življenja, dodatno pri 20.000 točkah, nato pri vsakih 50.000
   in za vseh pet črk. Lestvica `seed = 'pot'`. Po Požeruhu: konec zgodbe, špica in 2. krog. **Nadaljuj od nivoja** (tudi v 2. krogu): 0 točk, brez lestvice Poti.

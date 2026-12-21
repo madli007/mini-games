@@ -11,6 +11,26 @@ geometrija, pravila, grafika in besedila. Vse je proceduralno (canvas/WebGL), br
 - Orodja (iz korena repoja): `node tools/pinball-shots.mjs bozic --korak=1`, `node tools/pinball-bot.mjs bozic 200`,
   testi `node games/pinball/tests/run-node.mjs` (sklop »božična«).
 
+<!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
+## Zemljevid modulov
+
+Ustvarjeno iz komentarjev na vrhu modulov (9 modulov, 3072 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+(`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs bozicni-pinball`.
+
+| Modul | Vrstic | Vloga | Glavni izvozi |
+|---|---|---|---|
+| `table/art.js` | 721 | STATIČNA IN DINAMIČNA GRAFIKA (vse proceduralno, brez slikovnih datotek) floor : snežna noč (temno modra pokrajina, vasica z okni, zameti, … | `along`, `drawFloor`, `drawMask`, `drawRaised`, `drawEmissive`, `drawRamp` … (+3) |
+| `table/config.js` | 138 | BOŽIČNA MIZA »Trije dobri možje« — konfiguracija (besedila, ravnotežje, paleta) Splošne fizikalne konstante so v ../../pinball/src/engine/config.js. | `CFG`, `PAL`, `SHOTS`, `MODES`, `MINIS`, `MOZJE` … (+2) |
+| `table/dmdfx.js` | 289 | DMD animacije (128 × 32) in zasloni med igro Kliče jih motor (engine/render/dmd.js): anims[ime](dmd, sporočilo, igra) za say(..., { anim }), … | `DW`, `man`, `anims`, `score` |
+| `table/index.js` | 45 | BOŽIČNA MIZA »Trije dobri možje« — modul mize za motor (../../pinball/src/engine/) Logika (CFG, geometrija, pravila) se naloži tudi v Node (testi, … | — |
+| `table/music.js` | 116 | proceduralna glasba (predvaja jo motor: engine/audio.js → Music.scheduleSong) SAMO ljudske ali javno dostopne melodije (avtorji umrli pred > 100 … | `music` |
+| `table/rules.js` | 1299 | BOŽIČNA MIZA »Trije dobri možje« — PRAVILA (vtičnik jedra ../../pinball/src/engine/game.js) Prompt 23: skill shot (Z·V·O·N) in super skill shot … | `ARROW`, `BozicRules` |
+| `table/sfx.js` | 73 | zvočni efekti (vse sintetizirano v kodi, brez datotek) sfx(audio, ime, podatki) kliče motor ob vsakem dogodku (engine/app.js); vrne true, če efekt … | `sfx` |
+| `table/table.js` | 241 | BOŽIČNA MIZA »Trije dobri možje« — geometrija (logične koordinate 600 × 1000, y navzdol) Plasti: 0 = igralna površina, 1 = leva žičnata rampa … | `PLUNGER_Y`, `OUT`, `smooth`, `RAMP_L`, `RAMP_R`, `POS` … (+1) |
+| `table/view.js` | 150 | grafika in besedila za brskalnik (art, DMD, UI, pomoč) | `envBlobs`, `dmd`, `ui`, `art`, `music`, `sfx` |
+
+<!-- ZEMLJEVID-MODULOV:END -->
+
 ## Kontrole
 
 | Vnos | Akcija |

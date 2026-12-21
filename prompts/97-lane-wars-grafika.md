@@ -1,6 +1,6 @@
-# Prompt za AI agenta: Lane wars — grafika, zvok, vodič in kozmetika (7. del od 7, neobvezen)
+# Prompt za AI agenta: Lane wars — grafika, zvok, vodič in kozmetika (7. del od 8, neobvezen)
 
-> **Stanje:** ⬜ čaka — predpogoj 26 (najbolje zadnji, po 92–96) — 7/7 serije
+> **Stanje:** ⬜ čaka — predpogoj 26 (najbolje zadnji, po 92–96 in 98) — 7/8 serije
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/97-lane-wars-grafika.md in ga v celoti izvedi.«**

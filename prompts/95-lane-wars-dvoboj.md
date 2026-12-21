@@ -1,6 +1,6 @@
-# Prompt za AI agenta: Lane wars — dvoboj 1v1 online, liga in posnetki (5. del od 7)
+# Prompt za AI agenta: Lane wars — dvoboj 1v1 online, liga in posnetki (5. del od 8)
 
-> **Stanje:** ⬜ čaka — predpogoj 26 (94 priporočen) — 5/7 serije
+> **Stanje:** ⬜ čaka — predpogoj 26 (94 priporočen) — 5/8 serije
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/95-lane-wars-dvoboj.md in ga v celoti izvedi.«**

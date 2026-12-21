@@ -7,6 +7,37 @@ sklopih (Puščava, Kanjon s šefom), **delavnica** z nadgradnjami in **dnevni n
 - Prompt: [`prompts/40-gneca.md`](../../prompts/40-gneca.md) (1. del). Dvoboj, 2v2, nova sklopa in trgovina: `prompts/44-gneca-dvoboj.md`.
 - Three.js **0.160.0** (importmap kot Krogla). Nebo in okolje za odseve uvozi iz `../krogla/render/sky.js`.
 
+<!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
+## Zemljevid modulov
+
+Ustvarjeno iz komentarjev na vrhu modulov (17 modulov, 2726 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+(`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs gneca`.
+
+| Modul | Vrstic | Vloga | Glavni izvozi |
+|---|---|---|---|
+| `audio.js` | 102 | WebAudio sinteza (brez datotek): strel, »pop« pri množenju, udarec, velikan, padec stolpa, fanfara, poraz. | `Audio` |
+| `autopilot.js` | 101 | preprost igralec za teste in ?demo=1. Ves čas strelja, velikana izstreli takoj, ko je merilec poln, top pa postavi na x, pri katerem bi namišljena … | `pathValue`, `createAutopilot`, `playOut` |
+| `balance.js` | 81 | vse številke igre na enem mestu (brez DOM-a). | `B`, `runnerRadius` |
+| `daily.js` | 94 | dnevni nivo iz seeda (čista logika). | `DAILY`, `dailyLevel` |
+| `game.js` | 360 | vstop. Hub (profil, XP, dosežki, lestvica, naloge), napredek (zobniki, nadgradnje, zvezdice: shared/storage.js + hub.writeSave → Supabase tabela … | — |
+| `grid.js` | 63 | prostorska mreža (celice cell × cell) za iskanje sosedov. | `Grid` |
+| `input.js` | 90 | vnos → { tx, fire, giant } za sim.step. | `Input` |
+| `level.js` | 137 | nalaganje, privzete vrednosti in validacija nivoja (JSON v games/gneca/levels/). | `OPS`, `OP_LABEL`, `OBSTACLES`, `THEMES`, `MAX_GATES`, `gateLabel` … (+5) |
+| `render/figures.js` | 101 | lik tekača (telo kot kapsula, oči) kot InstancedMesh za vse tekače ene strani. | `Crowd` |
+| `render/fx.js` | 90 | delci (»puf« ob spopadu, iskrice ob množenju, razbitine stolpa) kot en InstancedMesh in kratki sledi strelov stolpičev (LineSegments). | `Particles`, `Tracers` |
+| `render/lane.js` | 304 | steza, okolica, top, sovražni stolp, vrata (prosojne plošče z napisom iz canvas teksture), ovire in stolpiči. | `labelTexture`, `Tag`, `buildLane` |
+| `render/looks.js` | 30 | videz tem (nebo za krogla/render/sky.js, svetloba, barve steze in okolice). | `SIDE`, `LOOKS`, `lookFor` |
+| `render.js` | 241 | izris s Three.js 0.160.0 (CDN, importmap kot pri Krogli). | `QUALITY`, `QUALITY_ORDER`, `detectQuality`, `Renderer` |
+| `score.js` | 53 | točke in zvezdice nivoja (čista logika). | `scoreOf`, `starsOf`, `resultOf`, `gearsFor` |
+| `sim.js` | 560 | deterministična 2D simulacija (x, z), fiksen korak 60 Hz, brez DOM-a in brez Three.js. | `defaultParams`, `createState`, `step`, `hashState`, `timeLeft`, `addUnit` … (+2) |
+| `ui-game.js` | 219 | meni (zemljevid sklopov z zvezdicami, delavnica, dnevni nivo, lestvica, dosežki), HUD med igro, debug drsniki in povzetek ob koncu. | `ACH`, `renderMenu`, `levelName`, `Hud`, `debugPanel`, `resultHtml` |
+| `upgrades.js` | 100 | nadgradnje delavnice (cene in učinek na parametre simulacije) in napredek igralca (zvezdice, zobniki). | `UPGRADES`, `MAX_UPGRADES`, `NO_UPGRADES`, `upgradeCost`, `paramsFor`, `newProgress` … (+5) |
+
+**Podatki:** `levels/` (21 JSON).
+**Testi:** `tests/gneca.js` (`node tests/run-node.mjs gneca`).
+**Orodja:** `tools/gneca-tune.mjs`.
+<!-- ZEMLJEVID-MODULOV:END -->
+
 ## Kontrole
 
 | | Telefon | Namizje |

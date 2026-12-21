@@ -10,6 +10,57 @@ Faze: 1. podatki, Klasika (3 bazeni, težki način), bonus, statistika, deljenje
 Nadgradnje: **`prompts/41-herodle-liki.md` (narejena:** 254 likov, pravilo `inMcu`, »Debi v MCU«, medij, prepoznavnost,
 različice razporeda, težavnost tedna) · **`prompts/42-herodle-zbirka.md` (narejena:** Herodex, vadba, statistika dneva, teme in razkritja v trgovini) · **`prompts/43-herodle-skupine.md` (narejena:** način Skupine 👥, glej konec datoteke) · **`prompts/70-herodle-zgodbe-karte.md` (narejena:** zgodbe ekip, grb, značke, holo karte).
 
+<!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
+## Zemljevid modulov
+
+Ustvarjeno iz komentarjev na vrhu modulov (38 modulov, 13606 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+(`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs herodle`.
+
+| Modul | Vrstic | Vloga | Glavni izvozi |
+|---|---|---|---|
+| `bonus.js` | 192 | bonus krogi po zmagi (3 vprašanja, vsako z enim poskusom) in kartica lika »Dosje razkrit«. | `runBonus`, `bonusSummary`, `heroCard`, `enrichCards` |
+| `collection.js` | 500 | čista logika zbirke (Herodex), vadbe in statistike dneva (prompt 42). | `TIER`, `TIER_ICON`, `TIER_LABEL`, `SOURCES`, `SOURCE_LABEL`, `goldLimit` … (+55) |
+| `daily.js` | 328 | lik dneva: en vir za vse načine. | `klasikaIds`, `init`, `isSimulated`, `today`, `getToday`, `check` … (+11) |
+| `descriptions.js` | 1807 | način Opis 💬 (prompt 67): pet stavkov za vsak lik. | `DESCRIPTIONS` |
+| `duel/duel.js` | 515 | dvoboj (prompt 15): soba, runde, prenos hosta, TV pogled. | `createDuel` |
+| `duel/logic.js` | 290 | dvoboj (prompt 15), čista logika brez DOM-a in omrežja. | `DUEL_MODES`, `ROUNDS`, `LIMITS`, `DEF_CFG`, `MAX_PLAYERS`, `COUNT_MS` … (+36) |
+| `duel/view.js` | 110 | dvoboj: HTML gradniki (brez stanja in omrežja). | `points`, `cfgPanel`, `statusText`, `miniGrid`, `playerCards`, `table` … (+7) |
+| `groups-curated.js` | 99 | ročne kategorije za način Skupine 👥 (prompt 43). | `CURATED` |
+| `groups.js` | 300 | način Skupine 👥 (prompt 43): kategorije, generator, pravila, deljenje. | `MODE_ID`, `META`, `LIVES`, `GROUP_SIZE`, `GROUP_COUNT`, `LEVELS` … (+17) |
+| `herodex.js` | 577 | Herodex 📖: zbirka vseh likov (prompt 42). | `collection`, `onChange`, `init`, `pull`, `push`, `scan` … (+10) |
+| `heroes.js` | 316 | podatki o likih (1. faza). | `HEROES`, `heroById` |
+| `hints.js` | 2076 | namigi za načine Emoji, Kostum in Dosje (2. faza). | `HINTS` |
+| `holo.js` | 299 | holo karte (prompt 70). | `CARD_W`, `cardData`, `drawCard`, `loadSilhouette`, `cardBlob`, `shareCard` … (+2) |
+| `logic.js` | 1326 | čista logika (brez DOM-a), testirana v tests/herodle.js. | `EPOCH`, `UNIVERSES`, `TEAMS`, `SPECIES`, `ORIGINS`, `GENDERS` … (+140) |
+| `main.js` | 733 | zagon, zavihki načinov, statistika, nastavitve, pomoč, »Prijatelji danes«, arhiv, popolni dan. | `ACH` |
+| `modes/dosje.js` | 33 | način Dosje 🗂️: tajni dosje s 6 namigi od splošnega do konkretnega. | — |
+| `modes/emoji.js` | 26 | način Emoji 😶‍🌫️: lik opisan s 5 emojiji. | — |
+| `modes/hintmode.js` | 375 | skupno ogrodje načinov z namigi (Emoji, Kostum, Dosje). | `attemptsOf`, `createHintMode`, `triesCounter` |
+| `modes/klasika.js` | 437 | način Klasika 🧩 (ugibanje po atributih, 3 bazeni). | `id`, `label`, `icon`, `pools`, `isDone`, `isSolved` … (+4) |
+| `modes/kostum.js` | 42 | način Kostum 🎨: barvna paleta kostuma kot abstraktni trakovi (naše barve, ne slika). | — |
+| `modes/opis.js` | 33 | način Opis 💬 (prompt 67): lik opisan s petimi kratkimi prizori in navadami (descriptions.js), od splošnega do konkretnega. | — |
+| `modes/puzzle-end.js` | 72 | skupni deli ugank dneva Vsiljivec in Trak (prompt 68): statusna vrstica, začetna kartica, končna kartica z gumbi, klik na lik → »Dosje razkrit«. | `esc`, `statusHtml`, `startHtml`, `nameBtn`, `onCardClick`, `renderEnd` |
+| `modes/silhueta.js` | 56 | način Silhueta 👤 (prompt 67): preprost SVG lik, sestavljen iz podatkov (silhouettes.js + paleta in simbol iz hints.js; izris silhouette-svg.js). | — |
+| `modes/skupine.js` | 345 | način Skupine 👥 (prompt 43): 16 likov razvrsti v 4 skrite skupine po 4. Izberi 4 žetone in potrdi. | `id`, `isSolved`, `isDone`, `currentPool`, `mount`, `unmount` … (+1) |
+| `modes/trak.js` | 284 | način Časovni trak ⏳ (prompt 68): razvrsti 5 likov od najstarejšega do najnovejšega. | `id`, `isSolved`, `isDone`, `currentPool`, `mount`, `unmount` … (+1) |
+| `modes/vsiljivec.js` | 255 | način Vsiljivec 🕵️ (prompt 68): 5 rund po 5 likov, en dotik = odgovor. | `id`, `isSolved`, `isDone`, `currentPool`, `mount`, `unmount` … (+1) |
+| `oddone.js` | 206 | način Vsiljivec 🕵️ (prompt 68): generator, pravila, deljenje. | `MODE_ID`, `META`, `ROUNDS`, `SIZE`, `PASS`, `MAX_MS` … (+19) |
+| `practice.js` | 196 | Vadba ♾️ (prompt 42): neomejeno naključnih ugank, LOKALNO (logic.compare / stepGuess + hints.js), brez Supabase RPC-jev za lik. | `practicePuzzle`, `createPractice` |
+| `roster.js` | 60 | zamrznjeni seznami likov za OFFLINE razpored (različice). | `ROSTER_V1` |
+| `search.js` | 123 | iskalno polje z avtocomplete (skupno vsem načinom). | `token`, `createSearch` |
+| `share.js` | 67 | skupni drobni pripomočki za konec uganke (vsi načini): deljenje besedila, »POW!«, odštevalnik do polnoči. | `reduced`, `shareOut`, `REVEALS`, `powFx`, `nextMidnight`, `countdown` |
+| `silhouette-svg.js` | 420 | izris silhuete (prompt 67). | `svgFor`, `colorsIn` |
+| `silhouettes.js` | 289 | način Silhueta 👤 (prompt 67): oblika lika iz podatkov (ne slika). | `SIL` |
+| `sound.js` | 90 | kratki sintetizirani efekti (WebAudio, brez datotek). | `unlockAudio`, `isMuted`, `setMuted`, `tick`, `whoosh`, `fanfare` … (+2) |
+| `stats-day.js` | 104 | Statistika dneva 📊 (prompt 42): kako so dan odigrali vsi igralci. | `fetchDayStats`, `mineOf`, `dayStatsHtml`, `renderDayStats`, `weekLine` |
+| `store.js` | 381 | lokalno stanje (shared/storage.js: vse v try/catch). | `setScope`, `attachCloud`, `flush`, `mergeValue`, `pull`, `getSettings` … (+46) |
+| `teams.js` | 104 | zgodbe ekip (prompt 70). | `TEAM_STORIES`, `STORY_BY_TEAM`, `storyOf`, `storyText` |
+| `timeline.js` | 140 | način Časovni trak ⏳ (prompt 68): generator, pravila, deljenje. | `MODE_ID`, `META`, `SIZE`, `TRIES`, `KEYS`, `criterion` … (+17) |
+
+**Testi:** `tests/herodle.js`, `tests/herodle2.js`, `tests/herodle3.js`, `tests/herodle4.js`, `tests/herodle5.js`, `tests/herodle6.js`, `tests/herodle7.js`, `tests/herodle8.js`, `tests/herodle9.js` (`node tests/run-node.mjs herodle`).
+**Orodja:** `tools/herodle-groups.mjs`, `tools/herodle-oddone.mjs`, `tools/herodle-sql.mjs`.
+<!-- ZEMLJEVID-MODULOV:END -->
+
 ## Zgradba
 
 | Datoteka | Vsebina |

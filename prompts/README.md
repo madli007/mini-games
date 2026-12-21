@@ -36,7 +36,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | Peščena ura | ⬜⬜⬜ 0/3 | [62-pescena-ura](62-pescena-ura.md) | **prvi** (1/3, sledita 63–64) | kinematografski platformer v slogu DOS Prince of Persia | veliko |
 | Grajske kleti | ⬜⬜ 0/2 | [65-kleti](65-kleti.md) | **prvi** (1/2, sledi 66) | raycaster v slogu Wolfenstein 3D, solo Pobeg iz kleti | veliko |
 | Hrčkov minigolf | ⬜ 0/1 | [10-minigolf](10-minigolf.md) | edini | minigolf na motorju Krogle, solo + do 10 (Minigolf 3D v Godotu je ločena igra, ✅ 80) | veliko |
-| Lane wars | ⬜⬜⬜⬜⬜⬜⬜ 0/7 | [26-lane-wars](26-lane-wars.md) | **prvi** (1/7, sledijo 92–97, [načrt](lane-wars/NACRT.md)) | lane wars skozi dobe: simulacija, 5 dob, AI, dnevni izziv | veliko |
+| Lane wars | ⬜⬜⬜⬜⬜⬜⬜⬜ 0/8 | [26-lane-wars](26-lane-wars.md) | **prvi** (1/8, sledijo 92–98, [načrt](lane-wars/NACRT.md)) | lane wars skozi dobe: simulacija, 5 dob, AI, dnevni izziv | veliko |
 | Tarče | ⬜ 0/1 | [27-tarce](27-tarce.md) | edini | aim trainer | srednje |
 | Obramba prelaza | ⬜⬜ 0/2 | [88-prelaz](88-prelaz.md) | **prvi** (1/2, sledi 89) | klasičen tower defense s potjo v Alpah: 6 stolpov z vejami, kampanja 8 zemljevidov, dnevni zemljevid | veliko |
 | Cesta čez prelaz | ⬜⬜ 0/2 | [90-cesta](90-cesta.md) | **prvi** (1/2, sledi 91) | psevdo-3D arkadna dirka: 6 slovenskih prog, promet, Etapna pot z razcepi, ghost, dnevna proga | veliko |
@@ -76,7 +76,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 23 | [pinball-bozic-miza](23-pinball-bozic-miza.md) | Božični pinball: miza | 2/4 | ✅ | `47e79b6` | 22 ✅ |
 | 24 | [pinball-bozic-pravila](24-pinball-bozic-pravila.md) | Božični pinball: pravila | 3/4 | ✅ | `8a7efc4` | 23 ✅ |
 | 25 | [pinball-vec-igralcev](25-pinball-vec-igralcev.md) | Pinball za več igralcev (obe mizi) | 4/4 | ⬜ | | 22 ✅ |
-| 26 | [lane-wars](26-lane-wars.md) | Lane wars skozi dobe: deterministična simulacija, 5 dob, enote, stolpi, sposobnosti, AI (3 težavnosti, osebnosti), dnevni izziv, priprava za serijo ([načrt](lane-wars/NACRT.md)) | 1/7 | ⬜ | | 01 ✅ |
+| 26 | [lane-wars](26-lane-wars.md) | Lane wars skozi dobe: deterministična simulacija, 5 dob, enote, stolpi, sposobnosti, AI (3 težavnosti, osebnosti), dnevni izziv, priprava za serijo ([načrt](lane-wars/NACRT.md)) | 1/8 | ⬜ | | 01 ✅ |
 | 27 | [tarce](27-tarce.md) | Tarče (aim trainer) | — | ⬜ | | 01 ✅ |
 | 28 | [ustavi-uro](28-ustavi-uro.md) | Ustavi uro | — | ✅ | `43c338d` | 01 ✅ |
 | 29 | [skoki-prave-skakalnice](29-skoki-prave-skakalnice.md) | Smučarski skoki: prave skakalnice | 2b | ✅ | `1b3a8ba` | 12 ✅ |
@@ -142,16 +142,17 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 89 | [prelaz-dvoboj](89-prelaz-dvoboj.md) | Obramba prelaza: lockstep, co-op 2–4 (skupna srca, svoje zlato), versus 1v1/2v2 s pošiljanjem sovražnikov, boti, TV in gledalci, pokrajina Ledenik (zemljevidi 9–12, Ledeni zmaj), neskončni način, Pohod tedna, kozmetika v trgovini | 2/2 | ⬜ | | 88 |
 | 90 | [cesta](90-cesta.md) | Cesta čez prelaz: psevdo-3D cesta na Canvas 2D (segmenti, klanci, predori, razcepi), arkadna vožnja s fiksnim korakom (ovinki, drsenje, podlage, trki), determinističen promet, 6 prog v JSON, Etapna pot (3 stopnje, odštevanje, 3 cilji), proga na čas z medaljami, ghost (`cesta_ghosts`), dnevna proga iz generatorja, prosta vožnja, avtopilot, nagib/dotik, zapečenje Kenney GLB v atlas, AI ozadja z rezervo, napredek online | 1/2 | ⬜ | | 01 ✅ |
 | 91 | [cesta-kariera-dirka](91-cesta-kariera-dirka.md) | Cesta čez prelaz: kariera (3 avti, 5 nadgradenj, gorivo ⛽, 4 prvenstva, 8 AI tekmecev z osebnostjo, izzivi), dirka v živo do 10 (prosojni avti, serija, prenos hosta, TV pogled, hupa), barve, nalepke, hupe in tablice v trgovini | 2/2 | ⬜ | | 90 |
-| 92 | [lane-wars-kampanja](92-lane-wars-kampanja.md) | Lane wars: kampanja 5 poglavij (4 bitke + šef), cilji misij, zvezdice, AI osebnosti, avtopilot, napredek online | 2/7 | ⬜ | | 26 |
-| 93 | [lane-wars-nadgradnje](93-lane-wars-nadgradnje.md) | Lane wars: kovačnica in rudnik med igro, tehnološko drevo (Znanje 📜, 3 veje) za kampanjo in igro proti AI | 3/7 | ⬜ | | 92 |
-| 94 | [lane-wars-ljudstva](94-lane-wars-ljudstva.md) | Lane wars: 3 ljudstva (Gorjani, Brodarji, Stepnjaki) z bonusi in 15 unikatnimi enotami, matrika AI proti AI | 4/7 | ⬜ | | 26 (92, 93 priporočena) |
-| 95 | [lane-wars-dvoboj](95-lane-wars-dvoboj.md) | Lane wars: dvoboj 1v1 online (lockstep, hash, prenos hosta), gledalci, liga tedna, posnetki iger z deljenjem | 5/7 | ⬜ | | 26 (94 priporočen) |
-| 96 | [lane-wars-steze](96-lane-wars-steze.md) | Lane wars: zemljevidi z 2–3 stezami, zastava na sredini, AI na več stezah, 2v2 online z boti, poglavje Razpotja | 6/7 | ⬜ | | 95 |
-| 97 | [lane-wars-grafika](97-lane-wars-grafika.md) | Lane wars: AI grafika z rezervo, Kenney zvoki, vodič in priročnik, kozmetika v trgovini (neobvezen) | 7/7 | ⬜ | | 26 (najbolje zadnji) |
+| 92 | [lane-wars-kampanja](92-lane-wars-kampanja.md) | Lane wars: kampanja 5 poglavij (4 bitke + šef), cilji misij, zvezdice, AI osebnosti, avtopilot, napredek online | 2/8 | ⬜ | | 26 |
+| 93 | [lane-wars-nadgradnje](93-lane-wars-nadgradnje.md) | Lane wars: kovačnica in rudnik med igro, tehnološko drevo (Znanje 📜, 3 veje) za kampanjo in igro proti AI | 3/8 | ⬜ | | 92 |
+| 94 | [lane-wars-ljudstva](94-lane-wars-ljudstva.md) | Lane wars: 3 ljudstva (Gorjani, Brodarji, Stepnjaki) z bonusi in 15 unikatnimi enotami, matrika AI proti AI | 4/8 | ⬜ | | 26 (92, 93 priporočena) |
+| 95 | [lane-wars-dvoboj](95-lane-wars-dvoboj.md) | Lane wars: dvoboj 1v1 online (lockstep, hash, prenos hosta), gledalci, liga tedna, posnetki iger z deljenjem | 5/8 | ⬜ | | 26 (94 priporočen) |
+| 96 | [lane-wars-steze](96-lane-wars-steze.md) | Lane wars: zemljevidi z 2–3 stezami, zastava na sredini, AI na več stezah, poglavje Razpotja | 6/8 | ⬜ | | 95 |
+| 97 | [lane-wars-grafika](97-lane-wars-grafika.md) | Lane wars: AI grafika z rezervo, Kenney zvoki, vodič in priročnik, kozmetika v trgovini (neobvezen) | 7/8 | ⬜ | | 26 (najbolje zadnji) |
+| 98 | [lane-wars-2v2](98-lane-wars-2v2.md) | Lane wars: 2v2 online (4 strani, skupna baza, darilo zlata, prevzem odsotnega), boti kot soigralci | 8/8 | ⬜ | | 96 |
 | — | [nocna-straza](nocna-straza/NACRT.md) | Nočna straža: taktika s kartami in porivanjem za enega igralca; prototip, prvo poglavje, nato baza (velika serija, faza 01 narejena, čaka odločitev A) | 1/18 | 🟡 | `73f75f5` | 01 ✅ |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
-**Naslednja prosta številka: 98.**
+**Naslednja prosta številka: 99.**
 
 ## Pravila (da se ne izgubimo)
 

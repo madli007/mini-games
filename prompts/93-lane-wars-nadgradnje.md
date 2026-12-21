@@ -1,6 +1,6 @@
-# Prompt za AI agenta: Lane wars — kovačnica, rudnik in tehnološko drevo (3. del od 7)
+# Prompt za AI agenta: Lane wars — kovačnica, rudnik in tehnološko drevo (3. del od 8)
 
-> **Stanje:** ⬜ čaka — predpogoj 92 — 3/7 serije
+> **Stanje:** ⬜ čaka — predpogoj 92 — 3/8 serije
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/93-lane-wars-nadgradnje.md in ga v celoti izvedi.«**

@@ -4,6 +4,48 @@ Sedem preizkušenj do vrat Svetišča kamnitih mask v slogu domačih računalnik
 lastna 8×8 pisava, SID zvok. Vsa imena, liki, grafika, glasba in besedila so naši. Prompt: `prompts/56-svetisce.md`
 (nadaljevanje: `57-svetisce-dvoboj.md`).
 
+<!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
+## Zemljevid modulov
+
+Ustvarjeno iz komentarjev na vrhu modulov (30 modulov, 2853 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+(`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs svetisce`.
+
+| Modul | Vrstic | Vloga | Glavni izvozi |
+|---|---|---|---|
+| `audio.js` | 78 | zvok: lastne melodije (pentatonika) in zvočni učinki. | `unlock`, `playSong`, `sfx`, `onEvent` |
+| `balance.js` | 60 | vse številke na enem mestu (krogi, hitrosti, okna za tajming). | `FPS`, `W`, `HERO`, `ROUND`, `speedFor`, `WARN` … (+6) |
+| `bot.js` | 116 | bot (za teste rešljivosti in ?demo=1). | `search`, `trialBot`, `playTrial`, `CONFIGS`, `solve`, `runBot` |
+| `cloud.js` | 69 | napredek online (shared/progress.js → game_saves, slot »napredek«) svetisce:reach:<uid> 0..6 najdlje dosežena preizkušnja (odklepi vadbe) → max … | `checkReach`, `checkRound`, `checkBest`, `checkFails`, `checkStats`, `checkPractice` … (+6) |
+| `draw.js` | 123 | izris celotnega zaslona 320×200: preizkušnja, Iskalec, HUD, prekrivni napisi faz. | `drawFrame` |
+| `engine.js` | 89 | vmesnik za vstavitev: play(opts) → { promise, pause, resume, quit, run }. Fiksen korak 60 Hz (akumulator), izris na platnu 320×200, zvok, snemanje … | `play` |
+| `game.js` | 343 | vstop: hub, meni, načini (Pustolovščina, Dnevni pohod, Vadba), nagrade, posnetek, ?debug=1 (drsniki), ?demo=1 (bot igra), … | — |
+| `input.js` | 59 | vnos: tipkovnica (puščice, WASD, preslednica = skok) in štirje gumbi na zaslonu. | `createInput` |
+| `replay.js` | 78 | posnetek vnosov (RLE po korakih) in predvajanje. | `MAX_BYTES`, `recorder`, `encodeRle`, `decodeRle`, `player`, `simulate` … (+3) |
+| `run.js` | 134 | celoten tek kot čist avtomat stanj (brez DOM-a, brez Math.random). | `PH`, `runInit`, `trialMod`, `trialSeed`, `addScore`, `runStep` … (+2) |
+| `scenery.js` | 73 | skupna pokrajina: nebo v pasovih, megla, gore, tropsko rastlinje (paralaksa). | `TOP`, `sky`, `ridge`, `mist`, `palm`, `bushes` … (+2) |
+| `score.js` | 38 | točke, bonusi, dodatna življenja, XP (čiste funkcije). | `eventPoints`, `trialBonus`, `roundBonus`, `nextLifeAt`, `livesBetween`, `xpFor` |
+| `sprites.js` | 148 | pikselni sprite-i kot nizi (brez zunanjih slik). | `HERO_FRAMES`, `HEROINE_FRAMES`, `HEROES`, `THROWER_MAP`, `SYMBOL_ROWS`, `SYMBOL_COLORS` … (+3) |
+| `trials/common.js` | 135 | skupno za vse preizkušnje: tipke (bitna maska), Iskalec (hoja, skok, počep), trki, kloniranje. | `IN`, `clamp`, `newHero`, `heroBox`, `hits`, `stepHero` … (+7) |
+| `trials/dvorisce.draw.js` | 60 | Izris: Dvorišče padajočih kamnov. | `draw` |
+| `trials/dvorisce.js` | 84 | z vrha zidu padajo kamni; senca na tleh pokaže, kam bo padel, in raste, dokler ne pade. | `id`, `name`, `short`, `GROUND`, `ROCK`, `ROLL_R` … (+7) |
+| `trials/hodnik.draw.js` | 74 | Izris: Hodnik pasti. | `draw`, `drawHammersBehind` |
+| `trials/hodnik.js` | 95 | bodice iz tal, rezila iz sten in nihajoče kladivo, vsaka past v svojem ritmu (deterministične periode, zamik iz seeda). | `id`, `name`, `short`, `FLOOR`, `SPIKE_W`, `BLADE_Y0` … (+8) |
+| `trials/index.js` | 19 | Seznam preizkušenj v vrstnem redu poti. | `TRIALS`, `byId`, `indexOf`, `REASONS` |
+| `trials/kopja.draw.js` | 55 | Izris: Dolina kopij. | `spear`, `draw` |
+| `trials/kopja.js` | 113 | kopja z leve in desne na dveh višinah (nizko → skok, visoko → počep), kasneje dvojna (nizko + visoko z zamikom) in kopje, ki pade od zgoraj (umik). | `id`, `name`, `short`, `GROUND`, `SPEAR_LEN`, `init` … (+5) |
+| `trials/most.draw.js` | 53 | Izris: Viseči most. | `draw` |
+| `trials/most.js` | 105 | deske v vzorcu počijo in padejo (prej se tresejo), po času se vrnejo. | `id`, `name`, `short`, `DECK`, `B1`, `WORLD` … (+8) |
+| `trials/reka.draw.js` | 65 | Izris: Reka kamnov. | `draw` |
+| `trials/reka.js` | 134 | skakanje po kamnih, ki se v ritmu potapljajo in dvigajo (prej mehurčki in tresenje). | `id`, `name`, `short`, `BANK`, `BANK_L`, `SW2` … (+10) |
+| `trials/stopnice.draw.js` | 58 | Izris: Stopnice mask. | `draw` |
+| `trials/stopnice.js` | 123 | vzpon po stopnišču, z vrha se kotalijo kamni. | `id`, `name`, `short`, `BASE`, `N`, `TOP_X` … (+11) |
+| `trials/vrata.draw.js` | 61 | Izris: Vrata mask. | `symbol`, `draw` |
+| `trials/vrata.js` | 85 | finale. Maska nad vrati pokaže zaporedje simbolov (2 + krog, največ 7), ti stopiš na plošče v pravem vrstnem redu (ploščo, ki je ne rabiš, … | `id`, `name`, `short`, `FLOOR`, `PLATE_W`, `DOOR_X` … (+10) |
+| `ui-game.js` | 126 | DOM: naslovna slika, izbira lika, dosežki, statistika napak, rezultati, debug drsniki. | `fmt`, `ACH`, `drawTitle`, `renderHeroPick`, `renderAch`, `renderFails` … (+3) |
+
+**Testi:** `tests/svetisce.js` (`node tests/run-node.mjs svetisce`).
+<!-- ZEMLJEVID-MODULOV:END -->
+
 ## Igranje
 
 | Tipka | Gumb na zaslonu | Dejanje |

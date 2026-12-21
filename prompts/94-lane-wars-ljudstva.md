@@ -1,6 +1,6 @@
-# Prompt za AI agenta: Lane wars — ljudstva (4. del od 7)
+# Prompt za AI agenta: Lane wars — ljudstva (4. del od 8)
 
-> **Stanje:** ⬜ čaka — predpogoj 26 (92 in 93 priporočena) — 4/7 serije
+> **Stanje:** ⬜ čaka — predpogoj 26 (92 in 93 priporočena) — 4/8 serije
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/94-lane-wars-ljudstva.md in ga v celoti izvedi.«**

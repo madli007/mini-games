@@ -1,6 +1,6 @@
-# Prompt za AI agenta: Lane wars — kampanja (2. del od 7)
+# Prompt za AI agenta: Lane wars — kampanja (2. del od 8)
 
-> **Stanje:** ⬜ čaka — predpogoj 26 — 2/7 serije
+> **Stanje:** ⬜ čaka — predpogoj 26 — 2/8 serije
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/92-lane-wars-kampanja.md in ga v celoti izvedi.«**

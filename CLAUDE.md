@@ -22,6 +22,7 @@ tools/dirka-tracks.mjs, frnikole-tracks.mjs   generatorja širokih prog s prever
 tools/alu-obramba-tune.mjs                Alu obramba: avtopilot čez nivoje in dnevne (po vsaki spremembi balance.js)
 tools/jamar-levels.mjs                    Jamar: preverjanje nivojev in skriptne rešitve (po spremembi nivoja ali balance.js: --solve --par, --check, --daily 300); jamar-build.mjs in jamar-build2.mjs gradita nivoje, jamar-chunks.mjs kose dnevnega nivoja, jamar-round2.mjs sovražnike 2. kroga
 tools/shop-sql.mjs                        SQL blok kataloga za schema.sql
+tools/module-map.mjs                      zemljevid modulov v games/<id>/README.md (»Varčno s kontekstom«)
 tools/kazino-sql.mjs, kazino-golden.mjs   konfiguracija avtomatov → SQL, enakost JS = SQL
 tools/arkana-sql.mjs, arkana-golden.mjs   karte/paketki Arkane → SQL, enakost žreba JS = SQL; tools/arkana-market-check.sql scenariji tržnice (MCP)
 tools/art.mjs                             AI grafika iger: seznam, prompti, Codex, manifest, pregled (»Grafika z AI«)
@@ -142,6 +143,23 @@ Claude jih naroča, pregleda in vključi. Vzorec: Arkana (`games/arkana/art/`). 
   igralec v dolgo skritem zavihku »izgine« iz presence. Za daljše teste uporabi ločena okna.
 - **Po koncu dela vedno pospravi:** ustavi localhost strežnik (`preview_stop`) in zapri vse zavihke brskalnika, ki si jih
   odprl (`tabs_close`).
+
+## Varčno s kontekstom
+Velike igre (Herodle, Krogla, Arkana, Alu obramba, Skoki …) imajo 5.000–14.000 vrstic JS. Seja, ki prebere vse, se
+večkrat kompaktira in izgubi podrobnosti. Zato:
+- **Najprej zemljevid modulov:** `games/<id>/README.md` ima razdelek **»Zemljevid modulov«** (modul → vrstic → vloga v
+  enem stavku → glavni izvozi, mape s podatki, testi, orodja). Preberi ga, nato **samo module, ki jih spreminjaš**, in
+  module, ki jih ti neposredno kličejo. Velike datoteke beri po delih (`Grep` za funkcijo, nato `Read` z `offset`/`limit`).
+- Zemljevid ustvari **`node tools/module-map.mjs <igra>`** iz komentarja na vrhu vsakega modula (med oznakama
+  `ZEMLJEVID-MODULOV`, ročno besedilo README-ja ostane). Zato vsak modul začni s kratkim opisom (»IGRA — ime.js: kaj dela.«).
+  **Ob vsakem promptu, ki doda ali spremeni module, ga poženi znova.** Nova igra ga ima od začetka; obstoječa igra brez
+  zemljevida ga dobi ob prvem naslednjem promptu.
+- **Testi s kratkim izpisom:** med delom samo svoja igra in samo neuspeli testi ter povzetek:
+  `node tests/run-node.mjs <igra> 2>&1 | grep -v '^✔'`. Celoten izpis le, ko iščeš napako.
+- **Brskalnik:** za besedilo in strukturo `read_page`/`get_page_text`/`javascript_tool`, posnetke zaslonov pa
+  predvsem na koncu za pregled izgleda (telefon, namizje), ne po vsakem popravku. `read_page` omeji z `ref_id` ali `max_chars`.
+- **Dolgi izpisi orodij** (generatorji, avtopilot, SQL) naj gredo v datoteko v scratchpadu ali skozi `tail`; v pogovor
+  samo povzetek.
 
 ## Prompti
 - Kazalo in stanje vseh promptov: `prompts/README.md`. **Nov prompt:** vzemi naslednjo prosto številko iz kazala, ga takoj

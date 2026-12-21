@@ -1,12 +1,12 @@
-# Prompt za AI agenta: Lane wars skozi dobe (nova igra, 1. del od 7)
+# Prompt za AI agenta: Lane wars skozi dobe (nova igra, 1. del od 8)
 
-> **Stanje:** ⬜ čaka — lahko takoj (predpogoj 01 je narejen) — 1/7 serije, sledijo 92–97
+> **Stanje:** ⬜ čaka — lahko takoj (predpogoj 01 je narejen) — 1/8 serije, sledijo 92–98
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/26-lane-wars.md in ga v celoti izvedi.«**
 >
 > Ozadje: točka 3 v `PREDLOGI-IGER.md` (»Lane wars skozi dobe«), vnos `lane-wars` v `games.json` je zdaj `soon`.
-> **Najprej preberi [`prompts/lane-wars/NACRT.md`](lane-wars/NACRT.md)**: načrt serije (7 promptov), arhitektura
+> **Najprej preberi [`prompts/lane-wars/NACRT.md`](lane-wars/NACRT.md)**: načrt serije (8 promptov), arhitektura
 > in odločitve, ki jih ta del pripravi za poznejše dele (strani in ekipe, steze, `mods`, ljudstvo, cilji, determinizem).
 > Ta del je **cela igra za enega igralca** (proti AI in dnevni izziv). 1v1 online pride v promptu 95.
 > Žanr: dve bazi na koncih ene steze, igralca pošiljata enote, ki same korakajo in se bijejo, z izkušnjami pa
@@ -124,7 +124,7 @@ ekonomija, dobe, sposobnosti — **brez DOM-a**), `commands.js` (validacija ukaz
 - Točkovanje dnevnega izziva in izbira AI/modifikatorja iz seeda.
 
 ### Kasneje (ne v tem promptu — načrt je v `prompts/lane-wars/NACRT.md`)
-Kampanja (92), nadgradnje in drevo (93), ljudstva (94), 1v1 online in posnetki (95), več stez in 2v2 (96), grafika,
+Kampanja (92), nadgradnje in drevo (93), ljudstva (94), 1v1 online in posnetki (95), več stez (96), 2v2 (98), grafika,
 zvok, vodič in kozmetika (97). **V tem delu zanje ne dodajaj gumbov ali menijev »kmalu«.**
 
 ---
@@ -164,9 +164,9 @@ dnevnik, meritve, »Ni bilo preverjeno«).
 6. Izgled na **telefonu (375×812)** in **namizju**: posnemi zaslone, sam jih preglej in popravi, kar je neurejeno.
 7. V `games.json` spremeni vnos `lane-wars` iz `soon` v **`live`**, posodobi opis, `players`, `mode`, oznake,
    `scoreOrder`, `scoreUnit` in dodaj `quests` (test sheme mora uspeti).
-8. Posodobi `PROGRESS.md`, `games/lane-wars/README.md` (pravila, balans, oblika stanja in ukazov), korenski `README.md`
+8. Posodobi `PROGRESS.md`, `games/lane-wars/README.md` (pravila, balans, oblika stanja in ukazov, **zemljevid modulov** po `CLAUDE.md`, »Varčno s kontekstom«), korenski `README.md`
    in **stanje prompta**: vrstica na vrhu prompta → ✅ s commitom, vrstica v `prompts/README.md` in seznam »Kaj lahko
-   poženem zdaj« (odklenjena sta 92 in 94, 95 in 97), oznaka pri točki 3 v `PREDLOGI-IGER.md`, tabela in dnevnik v
+   poženem zdaj« (odklenjeni so 92, 94, 95 in 97), oznaka pri točki 3 v `PREDLOGI-IGER.md`, tabela in dnevnik v
    `prompts/lane-wars/NACRT.md`.
 9. V `prompts/92-lane-wars-kampanja.md` dopiši razdelek **»Spoznanja iz 1. dela«** (API simulacije, oblika ukazov in
    `mods`, AI, meritve, kaj je drugače od načrta). V 94, 95 in 97 dodaj eno vrstico s sklicem nanj.

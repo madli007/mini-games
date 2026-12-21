@@ -15,6 +15,54 @@ Seval, TLM, Alcloud).
 
 > Igra za hec. Imena in logotipi so uporabljeni z dovoljenjem (nastavljivo v `src/tables/alu/config.js`).
 
+<!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
+## Zemljevid modulov
+
+Ustvarjeno iz komentarjev na vrhu modulov (35 modulov, 7642 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+(`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs pinball`.
+
+| Modul | Vrstic | Vloga | Glavni izvozi |
+|---|---|---|---|
+| `src/engine/app.js` | 265 | povezuje jedro, pravila mize, izris, DMD, zvok, UI in vnos. | `startApp` |
+| `src/engine/audio.js` | 382 | Web Audio: sintetizirani efekti (plasti, reverb s konvolucijo, stereo panning) in proceduralna glasba z dinamičnimi plastmi. | `Audio` |
+| `src/engine/backglass.js` | 64 | naslovnica (vrh začetnega menija) in backglass (slika ohišja). | `artUrl`, `stripHeight`, `Backglass` |
+| `src/engine/bot.js` | 134 | deterministične simulirane igre za katerokoli mizo botGame({ table, seed, skill, trace }) z zamenjavo Math.random odigra igro; … | `FRAME`, `seeded`, `makeGame`, `botGame`, `botReport` |
+| `src/engine/bus.js` | 21 | Preprost dogodkovni vodilo: pravila oddajajo dogodke, izris/zvok/DMD jih poslušajo. | `Bus` |
+| `src/engine/config.js` | 54 | splošne konstante (enake za vse mize) Fizika, dimenzije, kakovost izrisa in privzeta paleta. | `PHYSICS_VERSION`, `W`, `BR`, `GRAV`, `MAXV`, `STEP` … (+7) |
+| `src/engine/debug.js` | 266 | DEBUG (?debug=1, ?debug=shots) — orodja za uglaševanje občutka - prekrivni sloj: segmenti po plasteh, enosmerna vrata, senzorji z imeni, strele, … | `createDebug` |
+| `src/engine/game.js` | 666 | vse, kar je enako na vsaki mizi žogice, izstrelitev in plunger, flipperji, tilt z opozorili, ball save, drain, ball search, bonus ob koncu žogice … | `Rules`, `Game`, `fmt` |
+| `src/engine/input.js` | 117 | tipkovnica, dotik, gamepad. | `setupInput` |
+| `src/engine/leaderboard.js` | 139 | skupna lestvica huba (portal); v igri arkadno: najboljše igre (isti igralec večkrat) Rezultati gredo prek hub.submitScore v game_scores (vezano na … | `seedFor`, `seed`, `onChange`, `init`, `whenReady`, `hasHub` … (+12) |
+| `src/engine/physics.js` | 279 | 2D, fiksni korak, kapsule + krogi, plasti (rampe) Splošna za vse mize: vse dobi iz T (engine/table.js). | `createPhysics` |
+| `src/engine/render/art.js` | 345 | splošni gradniki in privzeti izris mize iz T Miza lahko vse povozi v tables/<id>/art.js (drawFloor, drawMask, drawRaised, drawEmissive, drawRamp, … | `FONT_T`, `FONT_U`, `FONT_M`, `makeCanvas`, `rng`, `tablePath` … (+17) |
+| `src/engine/render/dmd.js` | 506 | barvni »dot matrix« zaslon 128 × 32 z animacijami Lastna bitna pisava 5×7 (s Č Š Ž), izris pik z masko in sijem. | `DW`, `textWidth`, `DMD` |
+| `src/engine/render/gl.js` | 370 | WebGL izris: miza (brušen aluminij, talina, dinamične luči), HDR-ish bloom (večnivojski dual-kawase), končna obdelava. | `createGL` |
+| `src/engine/render/lights.js` | 209 | koreografije insertov in GI čez celo mizo | `Lights` |
+| `src/engine/render/renderer.js` | 357 | povezuje statično grafiko, dinamični sloj, WebGL post-processing, efekte (iskre, bliski), kamero in svetlobne šove. | `Renderer` |
+| `src/engine/render/scene.js` | 479 | vse, kar se premika ali sveti (vsak frame), splošno iz T g = barvni sloj, e = emisijski sloj (bloom), oba v logičnih koordinatah | `drawLamps`, `drawBumpers`, `drawSlings`, `drawTargets`, `drawSpinners`, `drawPlunger` … (+6) |
+| `src/engine/shots.js` | 177 | kateri strel zadene žogica s flipperja glede na čas udarca Za vsak flipper in začetek (žogica pride iz inlana / leži v cradlu) preleti čas … | `sampleShot`, `shotMap`, `shotMapMarkdown` |
+| `src/engine/storage.js` | 59 | Shramba: samo localStorage, vsak dostop v try/catch (igra deluje tudi brez shrambe). | `load`, `save`, `loadStats`, `recordGame`, `loadSettings`, `saveSettings` |
+| `src/engine/table.js` | 360 | gradniki, ki jih uporablja tables/<id>/table.js Logične koordinate 600 × 1000, y navzdol. | `createTable`, `bbox`, `insideOutline` |
+| `src/engine/ui.js` | 406 | zasloni (začetni, pavza, nastavitve, konec igre, lestvica), stranski paneli in obvestila. | `UI` |
+| `src/main.js` | 22 | vhod: izbere mizo (?miza=<id>, privzeto alu) in jo zažene. | — |
+| `src/tables/alu/art.js` | 536 | STATIČNA GRAFIKA (proceduralno, brez slikovnih datotek) floor : potisk na aluminiju (RGBA; alfa = pokritost z barvo) mask : G = talina (animirana … | `drawFloor`, `meltPaths`, `drawMask`, `drawRaised`, `drawEmissive`, `drawRamp` … (+2) |
+| `src/tables/alu/config.js` | 86 | konfiguracija (imena, besedila, ravnotežje, paleta, misije) Splošne fizikalne konstante so v engine/config.js. | `CFG`, `PAL`, `MODES` |
+| `src/tables/alu/index.js` | 19 | modul mize za motor (engine/) Logika (CFG, geometrija, pravila) se naloži tudi v Node (testi, bot); grafika (art.js, logotipi) se naloži le v … | — |
+| `src/tables/alu/logos.js` | 82 | PNG s prosojnim ozadjem v assets/logos/ Če slike ni (ali CFG.logotipi = false), igra namesto logotipa nariše tekst. | `loadLogos`, `hasLogo`, `logoUrl`, `logoAspect`, `tinted`, `drawLogo` … (+1) |
+| `src/tables/alu/rules.js` | 636 | PRAVILA (vtičnik jedra engine/game.js) Misije, multiball z locki, jackpoti, wizard, mystery, skill shot, A·L·U kanali, B·U·G tarče, kickback, spinner. | `AluRules` |
+| `src/tables/alu/table.js` | 177 | geometrija (logične koordinate 600 × 1000, y navzdol) Plasti: 0 = igralna površina, 1 = rampa »stiskalnica«. Vrstni red elementov je pomemben … | `PLUNGER_Y`, `SCOOP`, `SPINNER`, `RAMP`, `buildTable` |
+| `src/tables/alu/view.js` | 64 | grafika in besedila za brskalnik (art, DMD, UI, logotipi) | `loadAssets`, `dmd`, `ui`, `art` |
+| `src/tables/index.js` | 13 | id → modul mize (tables/<id>/index.js) Nova miza: mapa tables/<id>/ (index.js, table.js, rules.js, config.js, view.js, art.js) + vrstica tukaj. | `TABLES`, `DEFAULT_TABLE` |
+| `src/tables/test/config.js` | 16 | konfiguracija (preizkus elementov motorja, ne pokaže se v hubu) | `CFG`, `PAL` |
+| `src/tables/test/index.js` | 14 | modul (?miza=test). | — |
+| `src/tables/test/rules.js` | 150 | minimalna pravila, ki uporabijo vse nove elemente - drop banka (4) prižge LOCK v VUK-u; 2 zaklenjeni žogici → multiball (sprostitev vseh) - … | `TestRules` |
+| `src/tables/test/table.js` | 147 | vsi novi elementi motorja na eni mizi (?miza=test) 2 rampi (žičnata + plastična z zavrnitvijo), VUK, zgornji flipper, drop banka, standupi, ujeta … | `buildTable` |
+| `src/tables/test/view.js` | 25 | izris: privzeta grafika motorja (engine/render/art.js), le besedila | `art`, `dmd`, `ui` |
+
+**Testi:** `games/pinball/tests/` (`node tests/run-node.mjs pinball`).
+**Orodja:** `tools/pinball-bot.mjs`, `tools/pinball-shots.mjs`.
+<!-- ZEMLJEVID-MODULOV:END -->
+
 ## Zagon lokalno
 
 ES moduli zahtevajo strežnik (v korenu repoja `mini-games`):

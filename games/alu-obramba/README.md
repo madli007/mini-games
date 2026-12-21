@@ -4,6 +4,58 @@ Obramba po vrstah na mreži 5 × 9 v izmišljeni tovarni aluminija. Z leve brani
 rjavci. Pobiraš ingote, z njimi postavljaš stroje; viličar na začetku vrste enkrat reši zamujeno vrsto.
 Prompta 81 in 82 sta narejena (83 dvoboj, 84 urejevalnik čakata), načrt in dnevnik v korenskem `PROGRESS.md`.
 
+<!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
+## Zemljevid modulov
+
+Ustvarjeno iz komentarjev na vrhu modulov (38 modulov, 7470 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+(`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs alu-obramba`.
+
+| Modul | Vrstic | Vloga | Glavni izvozi |
+|---|---|---|---|
+| `art.js` | 130 | AI slike (art/) z rezervno grafiko iz kode. | `storyUrl`, `setStyle`, `hasArt`, `whenLoaded`, `preload`, `sprite` … (+4) |
+| `audio.js` | 176 | učinki (Kenney OGG v sounds/, CC0) z rezervno sintezo in glasbena zanka iz WebAudio (bas na takt, kovinski klink na dobo, ob velikem valu hitrejša). | `Audio` |
+| `autopilot.js` | 317 | preprost igralec za teste, uglaševanje in ?demo=1. | `chooseLoadout`, `DPS`, `createAutopilot` |
+| `balance.js` | 157 | VSE številke igre (čist modul). | `HZ`, `B`, `steps` |
+| `cloud.js` | 12 | napredek online (shared/progress.js → hub.writeSave, tabela game_saves). | `progKey`, `RULES`, `startCloud` |
+| `coop.js` | 75 | »Skupna izmena« za 2–4 igralce (čista logika, testi). | `COOP_MUL`, `coopFor`, `coopLevel`, `coopState`, `coopSurvival`, `roundSeed` … (+3) |
+| `daily.js` | 119 | dnevni izziv in prosta igra iz semena (čista logika). | `buildWaves`, `MOD_FROM`, `MODS`, `dailyLevel`, `freeLevel` |
+| `enemies.js` | 40 | definicije rjavcev (ime, opis, posebnosti). | `ENEMIES`, `ENEMY_IDS` |
+| `game.js` | 753 | vstop. Hub (profil, XP, dosežki, lestvica, naloge), meni, potek nivoja (izbira strojev → mojster → igra → rezultati), premori Preživetja, zanka s … | — |
+| `hints.js` | 34 | enkratni namigi med igro (čista logika). | `HINTS`, `HINT_IDS`, `hintFor` |
+| `input.js` | 130 | dotik, miška in tipke → ukazi simulacije. | `isRig`, `Input` |
+| `letters.js` | 16 | pisma rjavcev (nagrade nivojev; zavihek Pisma v Priročniku). | `LETTERS` |
+| `level.js` | 116 | nalaganje, dopolnitev in preverjanje nivojev (JSON). | `GOALS`, `goalText`, `TERRAINS`, `validateLevel`, `normalizeLevel`, `enemiesIn` … (+2) |
+| `modes.js` | 120 | načini iz podatkov (čista logika, testi): Nadurno delo (nivoji kampanje še enkrat, težje), Preživetje (krogi po 5 valov) in 8 mini-iger. | `SKIP`, `overtimeLevel`, `SURV_WORLDS`, `survivalLevel`, `MINIS`, `MINI_IDS` … (+4) |
+| `mp.js` | 518 | igra z drugimi (sobe huba, lobby, izbira kart, serija, rezultati). | `COLORS`, `KINDS`, `who`, `inRoom`, `isTv`, `initMp` … (+6) |
+| `net.js` | 172 | lockstep za več igralcev (čista logika brez DOM-a in sob; testi v tests/alu-obramba-3.js). | `HZ`, `DELAY`, `SEND_EVERY`, `HASH_EVERY`, `KEEP`, `CATCHUP` … (+6) |
+| `progress.js` | 235 | napredek igralca (čista logika, testi). | `VERSION`, `SKINS`, `CARDS`, `DEEP`, `newProgress`, `sanitize` … (+29) |
+| `puzzles.js` | 155 | uganke (čista logika, testi). | `CRATES`, `crateEndless`, `crateMove`, `solveCrates`, `REVERSE`, `solveReverse` … (+3) |
+| `render/corrosion.js` | 44 | grafika zgradb korozije za versus (Canvas poti, okvir 100 × 100, tla pri 94). | `CORROSION` |
+| `render/hall.js` | 147 | ozadje hale in mreža polj (nariše se enkrat v predpomnjeno platno). | `paintBackground`, `paintIngot`, `paintBolt`, `paintHeap` |
+| `render/machines.js` | 128 | rezervna grafika strojev (in viličarja), narisana s Canvas potmi v okvirju 100 × 100. Stroji gledajo desno. | `MACHINES`, `forklift` |
+| `render/machines2.js` | 130 | rezervna grafika strojev svetov 3–5, nadgradenj in kolutov (Canvas poti, okvir 100 × 100). | `MACHINES2` |
+| `render/paint.js` | 58 | skupni čopiči za rezervno grafiko (Canvas 2D). | `INK`, `metal`, `mix`, `box`, `circle`, `poly` … (+5) |
+| `render/rigs.js` | 141 | kako se razrežejo AI slike rjavcev (za walk.js). | `RIGS` |
+| `render/rusters.js` | 166 | rezervna grafika rjavcev, njihove opreme in mojstra Jožeta (Canvas poti, okvir 100 × 100). | `GEAR`, `RUSTERS`, `oksid`, `joze` |
+| `render/view.js` | 46 | preslikava simulacija ↔ zaslon (čista logika, testi). | `COLS`, `makeView` |
+| `render/walk.js` | 225 | gibanje rjavcev iz ene same AI slike. | `hasRig`, `isCart`, `stride`, `makeParts`, `pose`, `paintPose` … (+2) |
+| `render/world.js` | 245 | kar ni ne stroj ne rjavec: voda, dim, tema, rja, zaboji, nevarnosti (sod, strela), kislina, koluti, loki metalcev in šef. | `water`, `ring`, `rust`, `goals`, `crate`, `hazards` … (+9) |
+| `render.js` | 606 | izris stanja simulacije (Canvas 2D). | `TILT`, `Renderer` |
+| `rng.js` | 27 | naključje s stanjem v navadnem številu (da je stanje simulacije čist JSON). | `seedOf`, `next`, `pick`, `make` |
+| `score.js` | 61 | točke, zvezdice, cilji nivoja (čista logika). | `goalMet`, `scoreOf`, `starsOf`, `resultOf` |
+| `session.js` | 197 | ena igra v živo (lockstep iz net.js nad sobo huba, room.send). | `EMOTES`, `MAX_PAUSES`, `Session` |
+| `sim.js` | 1119 | simulacija (brez DOM-a, deterministična, 30 Hz). | `createState`, `walletOf`, `purseOf`, `sideOf`, `mayBuild`, `maySend` … (+30) |
+| `ui-game.js` | 261 | vse nad igralnim poljem — izbira strojev, mojster Jože, HUD (ingoti, kartice, merilec valov), povzetek ob koncu in debug plošča. | `RIG_NAMES`, `cardInfo`, `loadout`, `joze`, `Hud`, `resultHtml` … (+4) |
+| `ui-menu.js` | 237 | zasloni menija (glavni meni, zemljevid tovarne, izzivi, skladišče, priročnik, prosta igra, nastavitve). | `num`, `ACH`, `stars`, `node`, `th`, `fillThumbs` … (+2) |
+| `units.js` | 103 | definicije strojev (ime, opis, lastnosti). | `UNITS`, `UNIT_IDS`, `UP_IDS`, `CAMP_IDS`, `isAttacker`, `isFlat` |
+| `versus.js` | 195 | »Tovarna proti koroziji« in skupne stvari za več igralcev (čista logika, testi). | `VS_WORLDS`, `FOE_IDS`, `RIG_IDS`, `DIFFS`, `versusLevel`, `splitRows` … (+21) |
+| `waves.js` | 59 | urnik valov (JSON) + seme → raven seznam prihodov. | `parseItem`, `expandWaves` |
+
+**Podatki:** `levels/` (64 JSON).
+**Testi:** `tests/alu-obramba-2.js`, `tests/alu-obramba-3.js`, `tests/alu-obramba.js` (`node tests/run-node.mjs alu-obramba`).
+**Orodja:** `tools/alu-obramba-tune.mjs`.
+<!-- ZEMLJEVID-MODULOV:END -->
+
 ## Zagon in kontrole
 
 `games/alu-obramba/` (lokalno `?offline=1`). Na telefonu pokonci je mreža obrnjena: rjavci pridejo od zgoraj.
