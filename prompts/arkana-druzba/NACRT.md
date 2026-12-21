@@ -1,6 +1,6 @@
 # Arkana za družbo — načrt serije
 
-> **Stanje:** načrt napisan 21. 12. 2026, narejeno **2/5**. Prompti 99–103 v [`prompts/README.md`](../README.md).
+> **Stanje:** načrt napisan 21. 12. 2026, narejeno **3/5**. Prompti 99–103 v [`prompts/README.md`](../README.md).
 >
 > Izvor: pogovor po prenovi dvoboja (commit `b4b85ac`) in točka 89 »Arkana: 2. leto« v
 > [`PREDLOGI-IGER.md`](../../PREDLOGI-IGER.md) (turnirji z gledalci, draft). Kjer se razlikujeta, velja ta načrt.

@@ -13,6 +13,8 @@
    mode 'tv' (prompt 99): miza za TV in gledalce — javni pogled (publicView: brez rok, deckov, obrnjenih kart), brez gumbov in
    pregleda ob strani; napisi dogodkov enega za drugim, zadnja karta v velikem, emote igralcev in publike (showCrowd), počasnejše
    animacije (this.k), brez »Hitro«. Učinki po elementih: ui/fx.js (this.gfx; null → navadne animacije). opts.layout 'krmilnik': telefon pred TV-jem — velika roka in gumbi, majhno polje.
+   Zvok: sound.js (dogodki), music.js (podlaga po elementu mize, v napetih trenutkih dodatna plast); opts.talk = vzkliki nasprotnika
+   (ui/vzkliki.js talker): { p, say(dogodek), close() }.
    ===================================================================== */
 import { createGame, legalActions, applyAction, viewFor, stats, defOf, locate, tributeSets, teamOf, wonBy } from '../engine/game.js';
 import { chooseAction, LEVELS } from '../bot/bot.js';
@@ -24,6 +26,9 @@ import { createFx, elementOf, isLegend, causes } from './fx.js';
 import { fxDialog } from './fx-settings.js';
 import { RARITY_NAME, typeLine } from '../engine/describe.js';
 import * as SND from '../sound.js';
+import * as MUS from '../music.js';
+import { isTense } from '../music/score.js';
+import { soundDialog, soundIcon } from './sound-settings.js';
 import * as ST from '../../../shared/storage.js';
 import { ICON_IMAGES } from '../art/ikone/img/index.js';
 import { TABLE_IMAGES } from '../art/mize/img/index.js';
@@ -124,6 +129,7 @@ export class DuelView {
     this.replayQueue = o.mode === 'replay' ? (o.actions || []).slice() : null;
     this.build();
     this.resetFx();
+    this.music();
     this.render();
     if (!this.replayQueue && !o.actions?.length && !o.tutorial) SND.play('shuffle');
     this.pump();
@@ -131,6 +137,7 @@ export class DuelView {
   }
 
   destroy() {
+    MUS.release(this); if (!this.ended) this.o.talk?.close();
     this.closed = true; clearTimeout(this.timer); clearTimeout(this.capT); clearInterval(this.clock); this.fx?.dispose(); this.fx = null; this.mullClose?.(null); this.root.innerHTML = '';
     this.sideObs?.disconnect();
     if (this.onResize) window.removeEventListener('resize', this.onResize);
@@ -140,6 +147,8 @@ export class DuelView {
   }
 
   get view() { return this.vw(this.state); }
+  /** Podlaga po elementu mize; dokler element ni znan (splet, TV: decka ne vidimo), igra tema menija do prvega odkritega bitja. */
+  music(el = this.element) { this.element = el; MUS.scene(el || 'meni', this); }
   /** Plast učinkov po nastavitvi »Učinki« (nova izbira velja takoj; nedokončani učinki se odrežejo, dvoboj teče naprej). */
   resetFx() { this.fx?.dispose(); this.fx = this.closed || reduced() ? null : createFx(); }
   /** Plast učinkov, če jo zdaj lahko uporabimo (sicer null → navadna animacija). */
@@ -191,12 +200,12 @@ export class DuelView {
       <div class="ak-side ak-side--me" data-side="0"><div class="ak-row" data-row="0"></div><div class="ak-row ak-row--sp" data-sp="0"></div></div>
       <div class="ak-hand" data-hand="0"></div>
       ${lc('me')}<div class="ak-bar ak-bar--me" data-bar="0"><div class="ak-who">${me.who || `<b>${esc(me.name)}</b>`}</div><div class="ak-piles" data-piles="0"></div><div class="ak-vit" data-vit="0"></div>${hp(0)}</div>
-      ${this.tv ? `<div class="mg-row ak-controls ak-controls--tv"><button class="mg-btn mg-btn--ghost mg-btn--small" data-fxset title="Učinki" aria-label="Učinki">🎇</button><button class="mg-btn mg-btn--ghost mg-btn--small" data-mute>${SND.isMuted() ? '🔇' : '🔊'}</button></div>` : `<div class="mg-row ak-controls" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
+      ${this.tv ? `<div class="mg-row ak-controls ak-controls--tv"><button class="mg-btn mg-btn--ghost mg-btn--small" data-fxset title="Učinki" aria-label="Učinki">🎇</button><button class="mg-btn mg-btn--ghost mg-btn--small" data-mute title="Zvok" aria-label="Zvok">${soundIcon()}</button></div>` : `<div class="mg-row ak-controls" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
         ${fit ? '<button class="mg-btn mg-btn--ghost mg-btn--small ak-logbtn" data-logbtn aria-label="Dnevnik dvoboja">📜<span class="ak-logbtn__t"> Dnevnik</span></button>' : '<details class="ak-logbox" style="flex:1;min-width:200px"><summary>Dnevnik dvoboja</summary><ol class="ak-log" data-log></ol></details>'}
         <div class="mg-row" style="gap:6px">
           <button class="mg-btn mg-btn--ghost mg-btn--small" data-fast>${this.fast ? '⏩ Hitro: da' : '▶ Hitro: ne'}</button>
           <button class="mg-btn mg-btn--ghost mg-btn--small" data-fxset title="Učinki" aria-label="Učinki">🎇</button>
-          <button class="mg-btn mg-btn--ghost mg-btn--small" data-mute>${SND.isMuted() ? '🔇' : '🔊'}</button>
+          <button class="mg-btn mg-btn--ghost mg-btn--small" data-mute title="Zvok" aria-label="Zvok">${soundIcon()}</button>
           ${o.mode === 'online' && !this.quad ? `<button class="mg-btn mg-btn--ghost mg-btn--small" data-layout title="Postavitev za igranje pred TV-jem: velika roka in gumbi" aria-pressed="${this.ctrl}">🎮 Krmilnik</button>` : ''}
           ${o.mode === 'replay' ? '<button class="mg-btn mg-btn--ghost mg-btn--small" data-stop>⏹ Ustavi</button>' : o.mode === 'tutorial' ? '<button class="mg-btn mg-btn--ghost mg-btn--small" data-quit>Zapusti vodič</button>' : '<button class="mg-btn mg-btn--danger mg-btn--small" data-concede>⚑ Predaja</button>'}
         </div>
@@ -210,8 +219,9 @@ export class DuelView {
     this.el = sel => this.root.querySelector(sel);
     document.body.classList.toggle('ak-induel', fit);
     // ozadje mize: podan url (kampanja: pokrajina), element ali prevladujoči element nasprotnikovega decka
-    const bg = o.arenaURL || tableURL(o.arena) || tableURL(deckElement(o.players?.[this.op]?.deck)) || tableURL(deckElement(o.players?.[this.me]?.deck))
-      || tableURL(deckElement(Object.values(this.state?.cards || {}).filter(c => c.owner === this.op).map(c => c.id)));   // online: decki niso podani
+    this.element = o.arena || deckElement(o.players?.[this.op]?.deck) || deckElement(o.players?.[this.me]?.deck)
+      || deckElement(Object.values(this.state?.cards || {}).filter(c => c.owner === this.op).map(c => c.id));   // online: decki niso podani
+    const bg = o.arenaURL || tableURL(this.element);
     if (bg) { const d = document.createElement('div'); d.className = 'ak-arenabg'; d.style.backgroundImage = `url("${bg}")`; this.root.prepend(d); }
     for (const d of this.seats) {
       const p = this.P(d), mat = this.cos(p, 'mat'), sl = this.cos(p, 'sleeve');
@@ -234,7 +244,11 @@ export class DuelView {
       this.o.onFast?.(this.fast);
     };
     R.querySelector('[data-fxset]').onclick = () => { SND.play('click'); fxDialog(this.ui, { onChange: () => this.resetFx() }); };
-    R.querySelector('[data-mute]').onclick = e => { SND.setMuted(!SND.isMuted()); e.target.textContent = SND.isMuted() ? '🔇' : '🔊'; };
+    R.querySelector('[data-mute]').onclick = () => {
+      SND.play('click');
+      const onChange = () => { const b = R.querySelector('[data-mute]'), m = R.querySelector('[data-emoteoff]'); if (b) b.textContent = soundIcon(); if (m) m.textContent = o.emotesOff?.() ? '🙊' : '💬'; };
+      soundDialog(this.ui, { onChange, quiet: o.toggleEmotes ? { get: () => !!o.emotesOff?.(), toggle: () => o.toggleEmotes() } : null });
+    };
     R.querySelector('[data-concede]')?.addEventListener('click', async () => {
       if (this.state.winner != null) return;
       if (!(await this.ui.confirm((this.quad ? 'Res se predaš? V 2v2 to pomeni predajo cele ekipe.' : this.online ? 'Res se predaš? Ta igra šteje kot poraz.' : 'Res se predaš? Dvoboj šteje kot poraz.'), { title: 'Predaja', yes: 'Predaj se', danger: true }))) return;
@@ -1044,6 +1058,7 @@ export class DuelView {
           await Promise.race([anim.finished.catch(() => {}), sleep(dur + 120)]);
           to.classList.add('ak-anim-shake');
         }
+        if (e.target !== 'direct' && defOf(nv.cards[e.target]?.id ? nv : pv, e.target).keywords?.includes('straza')) SND.play('guard', { gain: 0.8 });
       }
       if (e.t === 'trap' || e.t === 'cast') {
         SND.play(e.t === 'trap' ? 'trap' : 'spell');
@@ -1060,6 +1075,7 @@ export class DuelView {
     const dying = events.filter(e => ['destroy', 'tribute', 'bounce', 'exile'].includes(e.t) && ['field', 'spells'].includes(e.from));
     if (dying.length) {
       if (dying.some(e => e.t === 'destroy')) SND.play('destroy');
+      this.sounds(events, 'polje');
       const LBL = { destroy: 'Uničeno', tribute: 'Darovano', bounce: '↩ V roko', exile: 'Izgnano' };
       for (const e of dying) {
         const c = R.querySelector(`[data-uid="${e.uid}"]`);
@@ -1086,9 +1102,10 @@ export class DuelView {
         const legend = !e.down && isLegend(defOf(V, e.uid));
         const fx = !e.down && !!c && !!G?.summon(c, elOf(e.uid), { legend, k, quick });
         if ((lv >= 7 || (legend && fx)) && c && !this.fast && !reduced()) this.bigSummon(c, lv, fx, legend ? defOf(V, e.uid).name : '');
-        else c?.classList.add('ak-anim-drop');
+        else { c?.classList.add('ak-anim-drop'); if (lv >= 7) SND.play('big', { gain: 0.7 }); }
         if (this.tv && !e.down) this.tvLast(this.view, e.uid);
         SND.play(e.down ? 'set' : 'place');
+        if (!this.element && !e.down && defOf(V, e.uid).element) this.music(defOf(V, e.uid).element);
       }
       if (e.t === 'set') { R.querySelector(`[data-uid="${e.uid}"]`)?.classList.add('ak-anim-drop'); SND.play('set'); }
       if (e.t === 'draw') {
@@ -1122,7 +1139,19 @@ export class DuelView {
       if (e.t === 'rule') { this.root.querySelector('[data-rulebar]')?.classList.add('ak-anim-flash'); setTimeout(() => this.root.querySelector('[data-rulebar]')?.classList.remove('ak-anim-flash'), 700); }
       if (e.t === 'turn' && e.turn > 1) { this.banner(this.tv ? `Na potezi: ${this.nm(e.p)}` : e.p === this.me ? 'Tvoja poteza' : this.quad ? `${this.ally(e.p) ? '🤝 ' : ''}${this.nm(e.p)}` : 'Poteza nasprotnika'); this.showSeat(e.p); }
     }
+    this.sounds(events, 'po');
+    this.talk(events, V);
     setTimeout(() => R.querySelectorAll('.ak-anim-shake').forEach(x => x.classList.remove('ak-anim-shake')), 400);
+  }
+
+  sounds(events, stage) { for (const [n, o] of SND.eventSounds(events, stage, { mine: p => p === this.me, tv: this.tv })) SND.play(n, o); }
+  /** Vzklik nasprotnika ob dogodkih ene poteze (največ en; ui/vzkliki.js skrbi za razmik). */
+  talk(events, V) {
+    const T = this.o.talk;
+    if (!T || V.winner != null || V.phase === 'mulligan') return;
+    if (!this.greeted) { this.greeted = true; if (V.turn <= 1) { T.say('start'); return; } }
+    if (events.some(e => e.t === 'summon' && e.p === T.p && !e.down && defOf(V, e.uid).level >= 7)) T.say('big');
+    else if (events.some(e => e.t === 'destroy' && e.p === T.p && e.from === 'field')) T.say('lost');
   }
 
   /** Urok ali zanka: karta se zasuka in zasveti v sredini mize. */
@@ -1173,7 +1202,7 @@ export class DuelView {
     const quake = () => { duel?.classList.add('ak-anim-quake'); setTimeout(() => duel?.classList.remove('ak-anim-quake'), 650); };
     if (fx && legend) setTimeout(quake, 460 * long); else quake();   // legenda pristane po zbiranju moči
     this.banner(fx && legend ? `✦ ${legend} ✦` : `Raven ${lv}!`);
-    SND.play('destroy', { rate: 0.6, gain: 0.7 });
+    SND.play('big', { land: fx && legend ? 0.46 * long : 0 });
   }
 
   /** Puščica napadalec → tarča (med napadom). */
@@ -1240,12 +1269,22 @@ export class DuelView {
     void a;
   }
 
+  /** Nasprotnikovo dejanje čaka na moj odziv (enkrat na okno; samo če odziv res imam). */
+  askSound(s) {
+    if (this.tv || this.asked === s || s.window?.p !== this.me || s.winner != null) return;
+    this.asked = s;
+    if (this.o.mode !== 'replay' && legalActions(s, this.me).length > 1) SND.play('respond');
+  }
+
   /* ------------------------------------------------------------ potek: bot, človek, konec */
   pump() {
     if (this.closed) return;
     clearTimeout(this.timer);
     const s = this.state;
     // okno mulligana je odveč, ko je odločitev že padla (iztek časa) ali je igre konec
+    const V = this.view;
+    MUS.tense(isTense(V, this.tv ? null : this.me, u => defOf(V, u).level | 0), this);
+    this.askSound(s);
     if (this.mullOpen && (s.phase !== 'mulligan' || s.players[this.me].mull != null || s.winner != null)) this.mullClose?.(null);
     if (s.winner != null) { this.finish(); return; }
     if (this.tv) return;   // TV ne igra
@@ -1318,7 +1357,8 @@ export class DuelView {
     this.ended = true;
     const s = this.state;
     const won = this.tv || wonBy(s, this.me);
-    if (this.o.mode !== 'replay') SND.play(won ? 'win' : 'lose');
+    if (this.o.mode === 'replay') MUS.release(this);
+    else { if (!MUS.finish(won, this)) SND.play(won ? 'win' : 'lose'); this.o.talk?.say(won ? 'lose' : 'win'); }
     if (this.o.mode !== 'replay' && !this.closed && !reduced()) {
       const w = document.createElement('div');
       w.className = `ak-finale ${won ? 'is-win' : 'is-lose'}`;

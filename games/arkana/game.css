@@ -1195,3 +1195,15 @@ body.mg:has(.ak-tv), body.mg:has(.ak-tvres), body.mg.ak-tvlobby { padding-bottom
   .ak-tile__txt { padding: 8px 10px; } .ak-tile--big .ak-tile__txt b { font-size: 18px; } .ak-tile__txt b { font-size: 17px; }
   .ak-foot__help, .ak-foot__set { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .ak-plain { min-width: 0; padding: 8px 10px; } .ak-set { padding: 6px; font-size: 14px; }
 }
+
+/* ---------------------------------------------------------------- okno »Zvok« in vzkliki (prompt 103) */
+.ak-sndset [data-vols] { display: grid; gap: 14px; }
+.ak-sndset [data-vols].is-off { opacity: .5; }
+.ak-vol { display: grid; gap: 2px; }
+.ak-vol > span { display: flex; justify-content: space-between; }
+.ak-vol input { width: 100%; height: 36px; margin: 0; accent-color: var(--mg-cyan, #4de1ff); touch-action: pan-y; }
+.ak-vol small, .ak-volcheck small { display: block; opacity: .75; }
+.ak-volcheck { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+.ak-volcheck input { width: 22px; height: 22px; flex: none; accent-color: var(--mg-cyan, #4de1ff); }
+.ak-saybub__pic { flex: none; display: flex; }
+.ak-saybub__pic img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }

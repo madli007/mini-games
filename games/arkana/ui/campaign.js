@@ -356,14 +356,16 @@ export function campErr(e) {
 }
 
 /* ------------------------------------------------------------ med dvobojem: oblaček z dialogom */
-export function sayBubble(node, text, ms = 3200) {
+/** pic = HTML slike za govorca, ki ni vozlišče kampanje (bot v treningu). Vrne element. */
+export function sayBubble(node, text, ms = 3200, pic = null) {
   document.querySelector('.ak-saybub')?.remove();
   const el = document.createElement('div');
   el.className = 'ak-saybub';
-  el.innerHTML = `${portraitHTML(node, 'is-s')}<p><b>${esc(node.name)}:</b> ${esc(text)}</p>`;
+  el.innerHTML = `${pic ? `<span class="ak-saybub__pic">${pic}</span>` : portraitHTML(node, 'is-s')}<p><b>${esc(node.name)}:</b> ${esc(text)}</p>`;
   document.body.appendChild(el);
   el.addEventListener('click', () => el.remove());
   setTimeout(() => el.remove(), ms);
+  return el;
 }
 
 /* ------------------------------------------------------------ rezultat */

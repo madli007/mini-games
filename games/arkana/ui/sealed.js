@@ -17,6 +17,8 @@ import { RARITY_NAME } from '../engine/describe.js';
 import { bindMatch, errMsg, recordMatch, dropRoomParam, store } from './online.js';
 import { LEAVE_MS } from '../online/duel-client.js';
 import * as SND from '../sound.js';
+import { talker } from './vzkliki.js';
+import { QUIP_BY_NAME } from '../bot/vzkliki.js';
 import * as S from '../../../shared/storage.js';
 
 const LEVEL_NAME = { vajenec: 'Vajenec', vesc: 'Vešč', mojster: 'Mojster' };
@@ -191,13 +193,13 @@ function finalScreen(run, { solo = false, room = null, table = '' } = {}) {
 /* ------------------------------------------------------------ dvoboj proti botu (solo in v sobi) */
 const duelKey = (where, id, k) => `arkana:sealedDuel:${where}:${id}:${k}`;
 
-export function botDuel({ key, seed, myDeck, botDeckCards, level, botName, onEnd, rules = { vit: SEALED_RULES.vit }, back = null, reason = 'paketni turnir' }) {
+export function botDuel({ key, seed, myDeck, botDeckCards, level, botName, onEnd, rules = { vit: SEALED_RULES.vit }, back = null, reason = 'paketni turnir', quips = QUIP_BY_NAME[botName] }) {
   const { hub, ui } = A;
   const saved = S.load(key, null);
   A.show('<div data-duel></div>');
   const me = hub.profile || { nickname: 'Ti' };
   const view = new DuelView(A.app.querySelector('[data-duel]'), {
-    ui, seed, rules, mode: 'trening', fast: A.settings().fast, actions: saved?.actions || [],
+    ui, seed, rules, talk: talker({ id: quips, name: botName, pic: '<span style="font-size:26px">🤖</span>', seed }), mode: 'trening', fast: A.settings().fast, actions: saved?.actions || [],
     players: [
       { deck: myDeck, name: me.nickname || 'Ti', who: ui.who(me, 'sm', { link: false }), eq: me.equipped },
       { deck: botDeckCards, name: `${botName} · ${LEVEL_NAME[level]}`, who: `<span style="font-size:20px">🤖</span><b>${esc(botName)} · ${LEVEL_NAME[level]}</b>`, bot: level },
@@ -351,6 +353,7 @@ export async function sealedRoom(room) {
       else if (!T.absent[p.id]) T.absent[p.id] = now;
     }
   }));
+  T.offs.push(A.watchTv(room));
   T.offs.push(room.onStart(async settings => { if (room.isHost) await hostInit(settings); }));
   T.timer = setInterval(() => { if (T) { hostStep(); renderClock(); pollRoot(); } }, 1000);
   const s = await room.getState().catch(() => null);

@@ -15,7 +15,7 @@ Pregled Arkane, portala in dela drugih iger ob prehodu na Opus 5.6. Tu so izbolj
 | # | Stanje | Kaj | Kje | Obseg |
 |---|:---:|---|---|---|
 | 1 | ✅ | Meni (A1), izbira decka (A3), miza (A2) in šumniki (P1) | Arkana, hub | srednje |
-| 2 | 🟡 | Učinki po elementih (A4) ✅ + glasba (prompt 103) ⬜ | Arkana | srednje–veliko |
+| 2 | ✅ | Učinki po elementih (A4) in glasba (prompt 103) | Arkana | srednje–veliko |
 | 3 | ⬜ | Prenova huba (P4), nato meniji iger (P2) | hub, igre | srednje–veliko |
 | 4 | ⬜ | Skupna grafična osnova (G1), nato Gneča (G2) in Skoki (G3) | `shared/gfx/`, igri | veliko |
 | 5 | ⬜ | Pohod (A6) ali Senčno gledališče (`TECH-DEMOS.md`, 5) | Arkana / nova igra | veliko |
@@ -45,7 +45,7 @@ Ostale točke (A5, P3, G1a) se lahko naredijo kadarkoli.
 - ⬜ **A6. Pohod.** Kampanja, v kateri deck sestavljaš sproti (točka 89 v `PREDLOGI-IGER.md`). Motor, boti in karte
   obstajajo; novi viri isker morajo skozi `tests/arkana-econ-sim.js`.
 
-Od že napisanih promptov prednostno: **103 glasba**, nato **100 turnirski večer**.
+Od že napisanih promptov sta prednostna **103 glasba** in **100 turnirski večer** narejena; odprta sta 101 draft in 102 zgodbe kart.
 
 ### Ne zdaj: močnejši bot
 

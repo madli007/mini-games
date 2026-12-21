@@ -58,6 +58,7 @@ export async function eveningRoom(room) {
   V.offs.push(room.on('status', s => { if (V === me && s === 'lobby') lobby(); }));
   V.offs.push(room.on('kicked', () => { ui.toast('Host te je odstranil iz sobe.', { icon: '🚪' }); leaveEvening(); A.menu(); }));
   V.offs.push(room.on('hostChanged', () => draw()));
+  V.offs.push(A.watchTv(room));
   V.offs.push(room.on('vc-live', (p, from) => {
     const P = V?.root && L.findPair(V.root, p?.k);
     if (P && P.w == null && (from === P.a || from === P.b)) { const ints = x => (Array.isArray(x) ? x.slice(0, 2).map(n => n | 0) : []); V.live[P.k] = { v: ints(p.v), t: p.t | 0, p: p.p === 0 || p.p === 1 ? p.p : null, g: ints(p.g) }; draw(); }
@@ -425,7 +426,7 @@ async function startBot(v, root, P) {
   const B = PRESETS[[...`${root.id}${P.k}`].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % PRESETS.length];
   botDuel({
     key: `arkana:vbot:${root.id}:${P.k}:${uid()}`, seed: `${root.id}:${P.k}`, myDeck: deck.cards.slice(), botDeckCards: B.list.slice(), level: 'vesc', botName: B.name,
-    rules: { vit: root.cfg.vit }, reason: 'turnirski večer',
+    rules: { vit: root.cfg.vit }, reason: 'turnirski večer', quips: B.id,
     onEnd: async won => {
       if (V !== v) return;
       v.last = { k: P.k, won, lines: ['Dvoboj z botom šteje za točke, isker ni.'] };

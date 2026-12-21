@@ -3961,3 +3961,17 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - Po spremembi nastavitve meni ostane na istem mestu; sklanjatev »1 dvoboj · 1 zmaga«.
 - Preverjeno offline: 375×812, 1280×720, 1440×900, vsi gumbi in vrnitev v meni, nastavitve, nadaljevanje dvoboja; konzola brez napak.
   Testi Arkane `--hitro` 128/128. **Ni preverjeno:** prijavljen igralec na Supabase, pravi telefon, celotni testi.
+
+## Arkana: glasba in glasovi (21. 12. 2026, prompt 103)
+
+- Proceduralna glasba (`music/score.js`, `music.js`): 6 elementov, meni, kampanja, jingla; plast napetosti. Zanka se izriše enkrat, zato med
+  igro tečeta največ dva vira. Paket Music Jingles ima samo kratke jingle, dolgih CC0 podlag ni bilo. `music.js` ostaja v Arkani (en uporabnik).
+- Vzkliki 9 botov in 6 šefov z mrmranjem; novi zvoki: nasprotnikova vleka, velik priklic (udarec in zbor), Pozaba, Straža, omama, odziv,
+  preklic, okrepitev in oslabitev, vrnitev v roko, izgon, razkritje, začetek moje poteze. Klic zvoka 'buff' (Prebujenje) je bil prej nem.
+- Gumb 🔊 odpre okno »Zvok« (izklop, drsnika Glasba in Zvoki, vzkliki, govor). Glasba je privzeto izklopljena na telefonu in ob TV-ju v sobi.
+- Odločitvi: vzklik ob koncu dvoboja sme prekršiti razmik 8 s (sicer bi pogosto izostal); jingel nadomesti zvok zmage ali poraza le, če glasba igra.
+- Preverjeno offline v brskalniku: trening do konca, soba 1 proti 1 s TV-jem do konca (meni → element → napetost → jingel → meni), turnirski
+  večer s 3 igralci (1. krog, gledanje), brez WebAudio, brez zvočnih datotek, skrit zavihek, shranjena glasnost po osvežitvi strani, 375×812.
+  18 zaporednih miz: po koncu 0 živih virov, pomnilnik 67 → 68 MB. Konzola brez napak. Testi `arkana --hitro` 137/137.
+- **Ni preverjeno:** kako zveni (treba je poslušati), pravi telefon in TV, počasen računalnik, kampanja s povezavo (šef samo s poskusnim
+  oblačkom), 2 proti 2, soba na Supabase, neprekinjen 10-minutni dvoboj, celotni testi.

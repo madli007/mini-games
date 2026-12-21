@@ -26,6 +26,9 @@ import { openDeckbuilder, deckWarnings } from './ui/deckbuilder.js';
 import { tutorialState, tutorialSteps, tutorialBot } from './ui/tutorial.js';
 import { keys, startCloud, MAX_DECKS, STAT_KEYS, encodeDeck } from './cloud.js';
 import * as SND from './sound.js';
+import * as MUS from './music.js';
+import { soundDialog, soundLabel } from './ui/sound-settings.js';
+import { talker } from './ui/vzkliki.js';
 import { col, applyState, loadCollection, owned, progress, unopenedAll, errText } from './collection.js';
 import { shopScreen } from './ui/packs.js';
 import { albumScreen } from './ui/album.js';
@@ -38,7 +41,7 @@ import { initSealed, sealedSolo, sealedRoom } from './ui/sealed.js';
 import { initEvening, eveningRoom, createEvening, eveningHistory } from './ui/vecer.js';
 import { initPuzzle, puzzleHome, puzzleBadge } from './ui/puzzle.js';
 import { marketScreen, checkMail, unreadCount } from './ui/market.js';
-import { camp, loadCampaign, applyCamp, campaignScreen, campResultHTML, campErr, portraitHTML, regionUrl, sayBubble, LEVEL_NAME as CAMP_LEVEL } from './ui/campaign.js';
+import { camp, loadCampaign, applyCamp, campaignScreen, campResultHTML, campErr, portraitHTML, regionUrl, LEVEL_NAME as CAMP_LEVEL } from './ui/campaign.js';
 
 const GAME = 'arkana';
 /** »… deluje samo s povezavo« (gost: »… in profilom«, prompt 104). */
@@ -109,6 +112,7 @@ function headerIskre() {
 }
 function show(html) {
   if (view) { view.destroy(); view = null; }
+  MUS.scene('meni');   // miza (DuelView) in kampanja takoj zamenjata podlago
   headerIskre();
   app.innerHTML = html;
   window.scrollTo(0, 0);
@@ -140,7 +144,7 @@ function menu() {
       { go: 'fx', label: '🎇 Učinki: ' + fxLabel() },
       { go: 'holo', label: set.holo ? '✨ Holo: vklopljen' : '✨ Holo: izklopljen', pressed: set.holo },
       ...(HAS_ART_IMAGES ? [{ go: 'art', label: set.art === 'svg' ? '🖼 Ilustracije: klasične' : '🖼 Ilustracije: slike', title: 'Slike ali klasične ilustracije kart (samo videz)' }] : []),
-      { go: 'mute', label: SND.isMuted() ? '🔇 Zvok: izklopljen' : '🔊 Zvok: vklopljen' },
+      { go: 'mute', label: soundLabel() },
     ],
   }));
   // nastavitev na dnu menija: po izrisu ostani na istem mestu in gumbu
@@ -166,7 +170,7 @@ function menu() {
       menu();
     }
     if (go === 'fx' && await fxDialog(ui)) redraw(go);
-    if (go === 'mute') { SND.setMuted(!SND.isMuted()); redraw(go); }
+    if (go === 'mute') { await soundDialog(ui); redraw(go); }
     if (go === 'holo') { saveSettings({ holo: !settings().holo }); applyHolo(); redraw(go); }
     if (go === 'art') { saveSettings({ art: settings().art === 'svg' ? 'img' : 'svg' }); applyArt(); redraw(go); }
     if (go === 'market') {
@@ -267,11 +271,12 @@ function startDuel(cfg, { replay = false } = {}) {
   const set = settings();
   const node = cfg.camp ? NODE[cfg.camp] : null;
   let saidTribute = false;
+  const oppDeck = deckByKey(cfg.opp), talk = replay ? null : talker({ id: node ? node.id : oppDeck?.preset, node, name: BOT_NAMES[oppDeck?.preset] || 'Bot', pic: node ? null : botPic(oppDeck?.preset, oppDeck?.icon), seed: cfg.seed });
   view = new DuelView(root, {
-    ui, seed: cfg.seed, players, rules: cfgRules(cfg), arena: deckByKey(cfg.opp)?.element || deckByKey(cfg.mine)?.element || null, arenaURL: node ? regionUrl(node.region) : null, ruleText: node?.ruleText || null, actions: cfg.actions, mode: replay ? 'replay' : node ? 'kampanja' : 'trening', fast: set.fast,
+    ui, talk, seed: cfg.seed, players, rules: cfgRules(cfg), arena: deckByKey(cfg.opp)?.element || deckByKey(cfg.mine)?.element || null, arenaURL: node ? regionUrl(node.region) : null, ruleText: node?.ruleText || null, actions: cfg.actions, mode: replay ? 'replay' : node ? 'kampanja' : 'trening', fast: set.fast,
     onEvents: (events, s, a) => {
       if (!node || replay || saidTribute) return;
-      if (a.p === 1 && a.type === 'summon' && a.tributes?.length) { saidTribute = true; sayBubble(node, node.dialog.tribute); }
+      if (a.p === 1 && a.type === 'summon' && a.tributes?.length) { saidTribute = true; talk.line(node.dialog.tribute); }
     },
     onFast: v => saveSettings({ fast: v }),
     onAction: (actions, s) => {
@@ -438,6 +443,7 @@ async function campaignView() {
     if (!camp.loaded) { ui.toast(campErr(camp.err), { icon: '⚠' }); menu(); return; }
   }
   show('<div data-camp></div>');
+  MUS.scene('kampanja');
   campaignScreen({
     hub, ui, root: app.querySelector('[data-camp]'), onBack: () => menu(),
     decks: campDecks, owned: () => (col.online ? owned() : null), lastDeck: settings().campDeck || null,
@@ -753,6 +759,12 @@ const API = {
   albumView: () => albumView(), duelHome: () => duelHome(), sealedSolo: () => sealedSolo(), sealedRoom: r => sealedRoom(r),
   eveningRoom: r => eveningRoom(r), createEvening: () => createEvening(), eveningHistory: () => eveningHistory(),
   setView: v => { view = v; window.__arkana = v; },
+  /** Dokler je v sobi TV, glasbo igra on: druge naprave je privzeto nimajo (O6). Vrne odjavo. */
+  watchTv: room => {
+    const f = () => SND.setNearTv(room.players.some(p => p.device)), off = room.onPlayers(f);
+    f();
+    return () => { off?.(); SND.setNearTv(false); };
+  },
 };
 initOnline(API);
 initSealed(API);
@@ -773,4 +785,4 @@ await loadCollection(hub);
 if (hub.roomFromUrl()) joinOnline(hub.roomFromUrl()); else menu();
 if (col.online) loadCampaign(hub).then(() => { if (!view && app.querySelector('.ak-menu')) menu(); });
 if (col.online && col.st.starter) checkMail({ hub, ui, unlock, me: hub.userId }).then(n => { mailN = n; if (!view && app.querySelector('.ak-menu')) menu(); });
-window.addEventListener('pointerdown', () => SND.unlock(), { once: true });
+SND.unlockOnTouch();

@@ -21,6 +21,7 @@ import { deckGridHTML } from './deckcard.js';
 import { CARD } from '../cards/index.js';
 import { esc, cardHTML } from './card.js';
 import * as SND from '../sound.js';
+import * as MUS from '../music.js';
 import * as S from '../../../shared/storage.js';
 
 export const EMOTES = ['Pozdravljen!', 'Dobra poteza!', 'Hm …', 'Ups', 'Dober dvoboj'];
@@ -196,6 +197,7 @@ async function enterRoom(room) {
     } catch { /* */ }
   }, 4000);
   R.offs.push(() => clearInterval(poll));
+  R.offs.push(A.watchTv(room));
   R.offs.push(room.on('state', ({ state, version }) => {
     if (state?.kind !== 'duel') return;
     if (R?.bind) R.bind.ingest(state, version);
@@ -491,7 +493,7 @@ function watchResults(b) {
   const sc = M.done.score || scoreOf(M);
   const names = t => esc(M.names.filter((_, p) => teamIn(M, p) === t).join(' + '));
   const w = M.done.invalid ? null : M.done.w;
-  SND.play(w == null ? 'lose' : 'win');
+  if (!MUS.inJingle()) SND.play(w == null ? 'lose' : 'win');
   A.show(`<section class="ak-screen mg-container ak-results ak-tvres">
     <div class="mg-card mg-stack" style="text-align:center">
       <div class="ak-tvres__icon">${M.done.invalid ? '⚠' : '🏆'}</div>

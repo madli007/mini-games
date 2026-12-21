@@ -26,6 +26,7 @@ import { arkanaVecerTests } from './arkana-vecer.js';
 import { arkanaDeckiTests } from './arkana-decki.js';
 import { arkanaMeniTests } from './arkana-meni.js';
 import { arkanaFxTests } from './arkana-fx.js';
+import { arkanaZvokTests } from './arkana-zvok.js';
 import { artToolsTests } from './art-tools.js';
 import * as K from '../shared/cosmetics.js';
 import * as SIM from './economy-sim.js';
@@ -1739,6 +1740,7 @@ arkanaTvTests(test, { eq, ok });
 arkanaDeckiTests(test, { eq, ok });
 arkanaMeniTests(test, { eq, ok });
 arkanaFxTests(test, { eq, ok });
+arkanaZvokTests(test, { eq, ok });
 arkanaVecerTests(test, { eq, ok, loadHub: () => import('../shared/hub.js') });
 artToolsTests(test, { eq, ok });
 
