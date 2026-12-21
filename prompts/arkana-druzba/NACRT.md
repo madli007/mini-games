@@ -52,8 +52,8 @@ Edini skupni datoteki sta `ui/board.js` in `game.css` — dve seji naj ju ne spr
   napisi, imena igralcev z `ui.who`, časovnik poteze, emote igralcev v velikem. Postavitev za 16:9, berljiva z 3 m.
 - **Telefon kot krmilnik** (`layout: 'krmilnik'`, lokalna nastavitev, privzeto vklopljena, ko je v sobi TV): roka čez pol
   zaslona, velika dejanja, majhno polje samo za izbiro tarče. Isti `DuelView`, drugačna postavitev v `game.css`.
-- **Soba večera** (02) je nadrejena soba z razporedom; posamezni dvoboji tečejo kot pod-stanja (vzorec: paketni turnir v
-  `ui/sealed.js`, ki že ima `roundRobin`, `swissPairs`, `knockoutFirst/Next`, `standingsOf` v `sealed/logic.js`).
+- **Soba večera** (02) je nadrejena soba z razporedom; posamezni dvoboji tečejo **vsak v svoji sobi**
+  (popravek 21. 12. 2026, razlogi v `02-vecer.md`). Vodenje krogov po vzoru `ui/sealed.js`, ki že ima `roundRobin`, `swissPairs`, `knockoutFirst/Next`, `standingsOf` v `sealed/logic.js`.
 - Napredek (dosežki večera, odklenjene zgodbe, nastavitve glasbe ne) gre prek `cloud.js` / `hub.writeSave`.
 
 ## Glavna tveganja
@@ -63,7 +63,7 @@ Edini skupni datoteki sta `ui/board.js` in `game.css` — dve seji naj ju ne spr
 | Javni pogled iz traku brez zasebnih podatkov morda ne obstaja v `hidden.js` (motor ga potrebuje za nasprotnika, ki pa ima svoje seme) | 01, prvi korak; če ne gre, TV sestavi pogled iz razkritij na traku + števcev, brez motorja |
 | Gledalec, ki se pridruži sredi dvoboja, mora ujeti stanje (ponovi trak od začetka) | 01 |
 | Sobe imajo `max_players` 1–16; dvoboj je ustvarjen z 2 / 4 → gledalci potrebujejo višjo mejo, sedeži pa ostanejo 2 / 4 | 01 |
-| Vzporedni dvoboji v eni sobi (02) pišejo v isto `room_state` → konflikti verzij | 02 (vzorec sealed: vsak dvoboj svoj podobjekt + `expectedVersion`) |
+| Vzporedni dvoboji v eni sobi (02) pišejo v isto `room_state` → konflikti verzij | 02 (rešitev: vsak dvoboj v svoji sobi, v sobi večera le razpored in rezultati) |
 | Draft zahteva hkratne izbire vseh; počasen igralec ustavi mizo | 03 (časovnik izbire, samodejna izbira bota) |
 | Glasba na mobilnih napravah (samodejno predvajanje, baterija) | 05 |
 
