@@ -25,7 +25,7 @@ Ostale točke (A5, P2, P3, G1a) se lahko naredijo kadarkoli.
 
 - ⬜ **A1. Meni.** Neonski gumbi se ne ujemajo s slikanimi kartami. Ilustriran vhod v deželo: glavna dejanja (Kampanja,
   Dvoboj, Trening, Uganka dneva) ločena od zbirke (Paketki, Album, Decki, Tržnica) in nastavitev.
-- ✅ **A2. Večja miza na namizju.** *Narejeno 21. 12. 2026:* od širine 1100 px so imeni, faza, gumbi in namig v levem stolpcu;
+- ✅ **A2. Večja miza na namizju.** *Narejeno 21. 12. 2026 (`a3653a8`):* od širine 1100 px so imeni, faza, gumbi in namig v levem stolpcu;
   širina mesta 75 → 111 px (1440 × 860), 52 → 89 px (1280 × 720), 109 → 144 px (1920 × 1080). Telefon, TV in 2 proti 2 enaki. Prej: Pri 1440 × 860 so mesta za bitja široka ~75 px, ob straneh pa je veliko praznega
   prostora. Velikost omejuje višina (`DuelView.fit()` v `ui/board.js`): glava, trak gosta, vrstica faze in namig jemljejo
   prostor. Predlog: med dvobojem skrčiti glavo, namig in fazo premakniti v stranski stolpec, »Konec poteze« ob mizo.
@@ -50,7 +50,7 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
 
 ## Portal
 
-- ✅ **P1. Šumniki v naslovih.** *Narejeno 21. 12. 2026:* dodatna pisava samo za Č, Ć, Š, Ž (`shared/fonts/mg-sumniki.ttf`,
+- ✅ **P1. Šumniki v naslovih.** *Narejeno 21. 12. 2026 (`a3653a8`):* dodatna pisava samo za Č, Ć, Š, Ž (`shared/fonts/mg-sumniki.ttf`,
   `tools/title-font.mjs`). Prej: V pisavi `Press Start 2P` (`--mg-font-title` v `shared/ui.css`) so Č, Š in Ž videti kot
   male črke (»HRčKOVA«, »ZAčETNA ROKA«). Možnosti: druga pikselna pisava s polnimi šumniki ali lastna z dodanimi znaki.
   Vidno v vseh igrah, zato po menjavi preveriti prelome naslovov.
