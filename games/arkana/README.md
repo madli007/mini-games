@@ -90,7 +90,7 @@ Kdor začne, v prvi potezi ne vleče in ne napada.
 **Glavna faza.**
 - **Priklic** — enkrat na potezo prikličeš bitje: odkrito v napad ali obrnjeno v obrambo. Bitja ravni 1–4 brez daritve.
   Za bitje ravni 5 ali več **daruješ** svoja bitja s polja, katerih ravni skupaj dosežejo raven novega bitja
-  (npr. 4 + 3 za raven 7). Polje ima 5 mest za bitja.
+  (npr. 4 + 3 za raven 7). Šteje vsota ravni, ne število bitij: dve bitji ravni 2 (skupaj 4) ne zadoščata za bitje ravni 5. Polje ima 5 mest za bitja.
 - **Obrni** obrnjeno bitje (razkrije se v napad, sproži se »ob razkritju«) ali **spremeni položaj** (enkrat na potezo, ne
   v potezi priklica).
 - **Uroki** — *navadni* delujejo enkrat in gredo v Pozabo, *trajni* ostanejo na polju, *hitri* se lahko odigrajo zdaj

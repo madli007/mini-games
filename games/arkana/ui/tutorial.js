@@ -68,7 +68,7 @@ export function tutorialSteps(T) {
     },
     {
       title: 'Daritev za močno bitje',
-      text: 'Tvoja poteza. <b>Lintvern</b> ima raven 7: tapni ga in izberi <b>Prikliči z daritvijo</b>. Daruješ petelina (4) in plesalca (3), skupaj 7. Ob priklicu uniči nasprotnikovo najšibkejše bitje.',
+      text: 'Tvoja poteza. <b>Lintvern</b> ima raven 7: tapni ga in izberi <b>Prikliči z daritvijo</b>. Daruješ petelina (4) in plesalca (3), skupaj 7. Šteje vsota ravni, ne število bitij: dve bitji ravni 2 (skupaj 4) ne zadoščata za bitje ravni 5. Ob priklicu uniči nasprotnikovo najšibkejše bitje.',
       allow: a => a.type === 'summon' && a.uid === T.lintvern && a.tributes,
       done: a => a.type === 'summon' && a.uid === T.lintvern,
     },

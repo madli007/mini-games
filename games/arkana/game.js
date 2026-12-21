@@ -595,7 +595,7 @@ function rulesScreen() {
     <div class="mg-card mg-stack" style="gap:6px">
       <p><b>Cilj:</b> nasprotnikovo vitalnost (4000) spravi na 0. Izgubiš tudi, če moraš vleči iz praznega decka.</p>
       <p><b>Poteza:</b> Zora (vlečeš karto) → Glavna faza (priklic, uroki, zanke) → Boj (napadi) → Mrak (konec). Kdor začne, v prvi potezi ne vleče in ne napada.</p>
-      <p><b>Bitja:</b> eno običajno priklicanje na potezo, v napad (odkrito) ali obrnjeno v obrambo. Bitja do ravni 4 prikličeš brez daritve. Za bitje ravni 5 ali več daruješ svoja bitja s polja, katerih ravni skupaj dosežejo njegovo raven (npr. 4 + 3 za raven 7).</p>
+      <p><b>Bitja:</b> eno običajno priklicanje na potezo, v napad (odkrito) ali obrnjeno v obrambo. Bitja do ravni 4 prikličeš brez daritve. Za bitje ravni 5 ali več daruješ svoja bitja s polja, katerih ravni skupaj dosežejo njegovo raven (npr. 4 + 3 za raven 7). Šteje vsota ravni, ne število bitij: dve bitji ravni 2 (skupaj 4) ne zadoščata za bitje ravni 5.</p>
       <p><b>Boj:</b> napad proti napadu — šibkejše je uničeno, razlika gre od vitalnosti. Napad proti obrambi — če je NAP večji od OBR, je branilec uničen (brez škode, razen s <i>Prebojnostjo</i>); če je manjši, razliko izgubi napadalec. Brez bitij na polju napadeš neposredno.</p>
       <p><b>Uroki:</b> navadni delujejo enkrat, trajni ostanejo na polju, hitri se lahko nastavijo in odzovejo v nasprotnikovi potezi. <b>Zanke</b> nastaviš obrnjene; sprožijo se na nasprotnikov napad, priklic ali urok, a šele od naslednje poteze.</p>
       <p><b>Odzivi:</b> na vsako dejanje se lahko odzoveš z zanko ali hitrim urokom; zadnji odziv se razreši prvi. <i>Preklic</i> ustavi dejanje pod sabo.</p>
