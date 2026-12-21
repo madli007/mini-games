@@ -129,6 +129,7 @@ export class DuelView {
 
   destroy() {
     this.closed = true; clearTimeout(this.timer); clearTimeout(this.capT); clearInterval(this.clock); this.mullClose?.(null); this.root.innerHTML = '';
+    this.sideObs?.disconnect();
     if (this.onResize) window.removeEventListener('resize', this.onResize);
     document.body.classList.remove('ak-induel');
     document.querySelector('.ak-peekfloat')?.remove();
@@ -166,6 +167,8 @@ export class DuelView {
     const hp = d => `<div class="ak-hp" aria-hidden="true"><i class="ak-hp__lag" data-hplag="${d}"></i><i class="ak-hp__fill" data-hp="${d}"></i></div>`;
     const bar = (d, pl) => `<div class="ak-bar ak-bar--opp ${d === 2 ? 'ak-bar--ally' : ''}" data-bar="${d}"><div class="ak-who">${pl.who || `<b>${esc(pl.name)}</b>`}</div><div class="ak-piles" data-piles="${d}"></div><div class="ak-vit" data-vit="${d}"></div>${hp(d)}</div>`;
     const fit = !this.quad;
+    // 1v1: na namizju so ovoji .ak-lc levi stolpec (nasprotnik, poteza, jaz), sicer display: contents (vrstni red ostane)
+    const lc = k => (fit ? `<div class="ak-lc ak-lc--${k}">` : ''), lcEnd = fit ? '</div>' : '';
     const side = d => `<div class="ak-hand ak-hand--opp" data-hand="${d}"></div>
       <div class="ak-side ak-side--opp" data-side="${d}"><div class="ak-row" data-row="${d}"></div><div class="ak-row ak-row--sp" data-sp="${d}"></div></div>`;
     const rule = o.ruleText ? `<div class="ak-rulebar" data-rulebar>⚖ ${esc(o.ruleText)}</div>` : '';
@@ -173,14 +176,14 @@ export class DuelView {
       ${fit ? '<div class="ak-board">' : ''}
       ${this.quad ? `${rule}<div class="ak-tabs" role="group" aria-label="Pokaži polje">${[1, 3, 2].map(d => `<button class="ak-tab ${d === 2 ? 'is-ally' : ''}" data-tab="${d}"><b>${d === 2 ? '🤝' : '⚔'} ${esc(o.players[this.P(d)].name)}</b><small data-tabinfo="${d}"></small></button>`).join('')}</div>
       ${[1, 3, 2].map(d => `<div class="ak-seat ak-seat--${d}" data-seat="${d}">${bar(d, o.players[this.P(d)])}${side(d)}</div>`).join('')}`
-    : `${bar(1, opp)}${rule}${side(1)}`}
-      <div class="ak-center"><span class="ak-phase" data-phase></span><span class="ak-timer mg-hidden" data-timer></span><div class="ak-actions" data-btns></div></div>
+    : `${lc('opp')}${bar(1, opp)}${rule}${lcEnd}${side(1)}`}
+      ${lc('turn')}<div class="ak-center"><span class="ak-phase" data-phase></span><span class="ak-timer mg-hidden" data-timer></span><div class="ak-actions" data-btns></div></div>
       ${o.emotes ? '<div class="ak-emotes" data-emotes>' + o.emotes.map((t, i) => '<button class="mg-btn mg-btn--ghost mg-btn--small" data-emote="' + i + '">' + esc(t) + '</button>').join('') + '<button class="mg-btn mg-btn--ghost mg-btn--small" data-emoteoff title="' + (this.quad ? 'Skrij sporočila soigralca' : 'Skrij nasprotnikove emote') + '">' + (o.emotesOff?.() ? '🙊' : '💬') + '</button></div>' : ''}
-      <div class="ak-prompt mg-hidden" data-prompt></div>
+      <div class="ak-prompt mg-hidden" data-prompt></div>${lcEnd}
       ${this.tv ? '<div class="ak-caption" data-caption aria-live="polite"></div><div class="ak-tvlast" data-tvlast></div><div class="ak-crowd" data-crowd></div>' : ''}
       <div class="ak-side ak-side--me" data-side="0"><div class="ak-row" data-row="0"></div><div class="ak-row ak-row--sp" data-sp="0"></div></div>
       <div class="ak-hand" data-hand="0"></div>
-      <div class="ak-bar ak-bar--me" data-bar="0"><div class="ak-who">${me.who || `<b>${esc(me.name)}</b>`}</div><div class="ak-piles" data-piles="0"></div><div class="ak-vit" data-vit="0"></div>${hp(0)}</div>
+      ${lc('me')}<div class="ak-bar ak-bar--me" data-bar="0"><div class="ak-who">${me.who || `<b>${esc(me.name)}</b>`}</div><div class="ak-piles" data-piles="0"></div><div class="ak-vit" data-vit="0"></div>${hp(0)}</div>
       ${this.tv ? `<div class="mg-row ak-controls ak-controls--tv"><button class="mg-btn mg-btn--ghost mg-btn--small" data-mute>${SND.isMuted() ? '🔇' : '🔊'}</button></div>` : `<div class="mg-row ak-controls" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
         ${fit ? '<button class="mg-btn mg-btn--ghost mg-btn--small ak-logbtn" data-logbtn>📜 Dnevnik</button>' : '<details class="ak-logbox" style="flex:1;min-width:200px"><summary>Dnevnik dvoboja</summary><ol class="ak-log" data-log></ol></details>'}
         <div class="mg-row" style="gap:6px">
@@ -189,7 +192,7 @@ export class DuelView {
           ${o.mode === 'online' && !this.quad ? `<button class="mg-btn mg-btn--ghost mg-btn--small" data-layout title="Postavitev za igranje pred TV-jem: velika roka in gumbi" aria-pressed="${this.ctrl}">🎮 Krmilnik</button>` : ''}
           ${o.mode === 'replay' ? '<button class="mg-btn mg-btn--ghost mg-btn--small" data-stop>⏹ Ustavi</button>' : o.mode === 'tutorial' ? '<button class="mg-btn mg-btn--ghost mg-btn--small" data-quit>Zapusti vodič</button>' : '<button class="mg-btn mg-btn--danger mg-btn--small" data-concede>⚑ Predaja</button>'}
         </div>
-      </div>`}
+      </div>`}${lcEnd}
       ${fit && !this.tv ? `</div>
       <aside class="ak-sidepanel">
         <div class="ak-peek" data-peek><p class="mg-muted ak-peek__empty">Pokaži z miško na karto in tu vidiš, kaj dela.</p></div>
@@ -250,6 +253,10 @@ export class DuelView {
       this.ui.modal({ title: 'Dnevnik dvoboja', html: `<ol class="ak-log ak-log--modal">${this.log.slice().reverse().map(l => `<li class="${l.cls}">${esc(l.text)}</li>`).join('')}</ol>` });
     });
     if (fit) {
+      if (typeof ResizeObserver === 'function') {
+        this.sideObs = new ResizeObserver(() => this.fitSide());
+        R.querySelectorAll('.ak-lc, .ak-board').forEach(e => this.sideObs.observe(e));
+      }
       this.onResize = () => { cancelAnimationFrame(this._fitRaf); this._fitRaf = requestAnimationFrame(() => this.fit(true)); };
       window.addEventListener('resize', this.onResize);
     }
@@ -273,6 +280,19 @@ export class DuelView {
       while (hi - lo > 1) { const m = (lo + hi) >> 1; set(m); if (over()) hi = m; else lo = m; }
       set(lo);
     }
+  }
+
+  /** Levi stolpec (namizje 1v1): blok s fazo in gumbi na sredino prostora med trakovoma; če je previsok, drsi. */
+  fitSide() {
+    const [a, b, c] = this.root.querySelectorAll('.ak-lc');
+    if (!c) return;
+    b.style.top = b.style.maxHeight = '';
+    b.classList.remove('is-tight');
+    if (getComputedStyle(b).display === 'contents') return;
+    const from = a.getBoundingClientRect().bottom + 6, to = c.getBoundingClientRect().top - 6;
+    if (b.scrollHeight > to - from) { b.style.maxHeight = Math.max(60, to - from) + 'px'; b.classList.add('is-tight'); }
+    const r = b.getBoundingClientRect();
+    b.style.top = Math.round((from + to - r.top - r.bottom) / 2) + 'px';
   }
 
   /* ------------------------------------------------------------ pregled karte ob prehodu z miško */

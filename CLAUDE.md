@@ -25,6 +25,7 @@ tools/shop-sql.mjs                        SQL blok kataloga za schema.sql
 tools/module-map.mjs                      zemljevid modulov v games/<id>/README.md (»Varčno s kontekstom«)
 tools/kazino-sql.mjs, kazino-golden.mjs   konfiguracija avtomatov → SQL, enakost JS = SQL
 tools/arkana-sql.mjs, arkana-golden.mjs   karte/paketki Arkane → SQL, enakost žreba JS = SQL; tools/arkana-market-check.sql scenariji tržnice (MCP)
+tools/title-font.mjs                      pisava za Č, Ć, Š, Ž v naslovih → shared/fonts/mg-sumniki.ttf
 tools/art.mjs                             AI grafika iger: seznam, prompti, Codex, manifest, pregled (»Grafika z AI«)
 PREGLED-GRAFIKE.md                        kje AI slike pomagajo obstoječim igram (prednostni vrstni red)
 POPRAVKI.md                               popravki in izboljšave obstoječih iger in portala (vrstni red, stanje)

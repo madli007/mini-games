@@ -8,6 +8,9 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@500;600;700&display=swap');
 
+/* velike Č, Š, Ž, Ć v polni višini (v Press Start 2P so stisnjene in videti kot male črke); tools/title-font.mjs */
+@font-face { font-family: 'MG Sumniki'; src: url('fonts/mg-sumniki.ttf') format('truetype'); font-display: swap; unicode-range: U+106, U+10C, U+160, U+17D; }
+
 :root {
   /* barve */
   --mg-bg: #090a1a;
@@ -32,7 +35,7 @@
 
   /* pisave */
   --mg-emoji: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji';
-  --mg-font-title: 'Press Start 2P', ui-monospace, 'Courier New', monospace, var(--mg-emoji);
+  --mg-font-title: 'MG Sumniki', 'Press Start 2P', ui-monospace, 'Courier New', monospace, var(--mg-emoji);
   --mg-font: 'Rajdhani', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif, var(--mg-emoji);
   --mg-font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
@@ -270,7 +273,7 @@ h3.mg-title { font-size: 11px; color: var(--mg-dim); }
   border-bottom: 2px solid var(--mg-line);
 }
 .mg-header__back { flex: none; }
-.mg-header__title { flex: 1; min-width: 0; font-family: var(--mg-font-title); font-size: clamp(10px, 2.8vw, 14px); color: var(--mg-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg-header__title { padding-top: .4em; margin-top: -.4em; /* strešica Č, Š, Ž sega nad vrstico */ flex: 1; min-width: 0; font-family: var(--mg-font-title); font-size: clamp(10px, 2.8vw, 14px); color: var(--mg-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mg-profile-chip {
   display: flex;
   align-items: center;
@@ -373,7 +376,7 @@ body.mg a.mg-coin-chip { color: var(--mg-yellow); }
   animation: mg-pop .25s cubic-bezier(.2, 1.3, .4, 1);
 }
 .mg-modal--wide { width: min(100%, 640px); }
-.mg-modal__title { font: 400 14px/1.6 'Press Start 2P', monospace; color: var(--mg-yellow); margin: 0 0 var(--mg-s4); text-transform: uppercase; }
+.mg-modal__title { font: 400 14px/1.6 var(--mg-font-title); color: var(--mg-yellow); margin: 0 0 var(--mg-s4); text-transform: uppercase; }
 .mg-modal__actions { display: flex; gap: var(--mg-s2); justify-content: flex-end; flex-wrap: wrap; margin-top: var(--mg-s5); }
 @keyframes mg-fade { from { opacity: 0; } }
 @keyframes mg-pop { from { transform: scale(.92); opacity: 0; } }
@@ -404,7 +407,7 @@ body.mg a.mg-coin-chip { color: var(--mg-yellow); }
   background: rgba(4, 5, 14, .45);
 }
 .mg-countdown span {
-  font: 400 clamp(64px, 22vw, 180px) 'Press Start 2P', monospace;
+  font: 400 clamp(64px, 22vw, 180px) var(--mg-font-title);
   color: var(--mg-yellow);
   text-shadow: 0 0 30px rgba(255, 210, 63, .7), 6px 6px 0 #000;
   animation: mg-count .9s ease-out forwards;
@@ -415,7 +418,7 @@ body.mg a.mg-coin-chip { color: var(--mg-yellow); }
 .mg-lobby { display: grid; gap: var(--mg-s4); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 820px) { .mg-lobby { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } }
 .mg-lobby__code {
-  font: 400 clamp(40px, 14vw, 84px)/1 'Press Start 2P', monospace;
+  font: 400 clamp(40px, 14vw, 84px)/1 var(--mg-font-title);
   letter-spacing: .12em;
   color: var(--mg-yellow);
   text-shadow: 0 0 24px rgba(255, 210, 63, .45), 4px 4px 0 #000;
@@ -453,7 +456,7 @@ body.mg a.mg-coin-chip { color: var(--mg-yellow); }
   display: grid;
   place-items: center;
   border-radius: 10px 10px 0 0;
-  font: 400 22px 'Press Start 2P', monospace;
+  font: 400 22px var(--mg-font-title);
   color: #000;
 }
 .mg-podium__block--1 { height: 110px; background: linear-gradient(var(--mg-gold), #c99a10); }

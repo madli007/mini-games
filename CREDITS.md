@@ -2,6 +2,7 @@
 
 | Vir | Avtor | Licenca | Uporaba |
 |---|---|---|---|
+| [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) | CodeMan38 | [SIL OFL 1.1](https://openfontlicense.org/) | naslovi (Google Fonts); `shared/fonts/mg-sumniki.ttf` – Č, Ć, Š, Ž, narisani po oblikah te pisave (`tools/title-font.mjs`), tudi pod OFL 1.1 |
 | [Nature Kit 2.1](https://kenney.nl/assets/nature-kit) | Kenney (kenney.nl) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `games/krogla/models/nature/nature.glb` – okolica prog: vrt (izbrani modeli, barve zapečene v oglišča); `games/motorist/models/nature/nature.glb` – ozadje prog Motorista |
 | [Food Kit 2.0](https://kenney.nl/assets/food-kit) | Kenney (kenney.nl) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `games/krogla/models/food/food.glb` – okolica prog: kuhinja (izbrani modeli, barve zapečene v oglišča) |
 | [Factory Kit 3.0](https://kenney.nl/assets/factory-kit) | Kenney (kenney.nl) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `games/krogla/models/factory/factory.glb` – okolica prog: tovarna (izbrani modeli, barve zapečene v oglišča); `games/motorist/models/factory/factory.glb` – ozadje prog Motorista |

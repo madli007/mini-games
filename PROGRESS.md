@@ -3899,3 +3899,12 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - Preverjeno (offline, 4–5 zavihkov): 1v1 do konca z gledalcem, revanša, osvežitev TV-ja in igralca med dvobojem, pozen
   gledalec, odhod TV-ja (host) sredi igre → prenos hosta, 2v2 z boti do konca na TV-ju; pomnilnik TV-ja brez kart iz rok;
   konzole brez napak.
+
+## Arkana: večja miza na namizju, šumniki v naslovih (21. 12. 2026, POPRAVKI A2 in P1)
+
+- Miza 1v1 od 1100 px: ovoji `.ak-lc` (nasprotnik, poteza, jaz) so levi stolpec, drugje `display: contents` (telefon, ožje okno,
+  TV, krmilnik nespremenjeni; 2v2 jih nima). `DuelView.fitSide()` postavi blok poteze med trakova in mu da drsnik, če je previsok.
+- Mesto za bitje: 1440×860 75 → 111 px, 1280×720 52 → 89 px, 1920×1080 109 → 144 px, 375×812 64 px (enako).
+- Pisava `shared/fonts/mg-sumniki.ttf` (Č, Ć, Š, Ž v polni višini) iz `tools/title-font.mjs`; prva v `--mg-font-title`.
+- Preverjeno (offline): samodejni dvoboji pri 1100×680 (129 korakov brez prekrivanja in drsenja), vodič, krmilnik, TV, 2v2, telefon.
+  Ni preverjeno: prava spletna soba z dvema igralcema.
