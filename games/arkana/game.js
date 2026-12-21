@@ -7,6 +7,8 @@
    ===================================================================== */
 import { hub, ui } from '../../shared/hub.js';
 import * as S from '../../shared/storage.js';
+import { plural } from '../../shared/util.js';
+import { menuHTML, duelsWins } from './ui/menu.js';
 import { fxDialog, fxLabel } from './ui/fx-settings.js';
 import { gameAch } from '../../shared/achievements.js';
 import { ALL_CARDS, CARD } from './cards/index.js';
@@ -116,30 +118,33 @@ function menu() {
   if (hub.device) { duelHome(); return; }   // TV naprava (prompt 104) je le miza za dvoboje
   const st = stats();
   const saved = S.load(K().duel, null);
-  const heroCards = ['zlatorog', 'zmaj-smarne-gore', 'vila-z-nanosa', 'povodni-moz', 'pesoglavec'].filter(id => CARD[id]).slice(0, 3);
-  show(`<section class="ak-screen ak-menu mg-container">
-    <div class="ak-hero mg-card">
-      <div class="ak-hero__text">
-        <h1 class="mg-title" style="margin:0">Arkana</h1>
-        <p class="mg-muted" style="margin:4px 0 0">Zbirateljska igra s kartami iz slovenskih pripovedk. Prikliči bitja, nastavi zanke, daruj šibke za močne in spravi nasprotnikovo vitalnost na nič.</p>
-      </div>
-      <div class="ak-hero__cards">${heroCards.map((id, i) => `<div style="transform:rotate(${(i - 1) * 8}deg) translateY(${Math.abs(i - 1) * 8}px)">${cardHTML(CARD[id], { size: 'm' })}</div>`).join('')}</div>
-    </div>
-    ${saved ? `<div class="ak-prompt"><p>Imaš nedokončan dvoboj (poteza ${saved.turn || 1}, ${saved.camp && NODE[saved.camp] ? 'kampanja: ' + esc(NODE[saved.camp].name) : esc(LEVEL_NAME[saved.level] || '')}).</p><button class="mg-btn mg-btn--green mg-btn--small" data-go="resume">▶ Nadaljuj</button><button class="mg-btn mg-btn--danger mg-btn--small" data-go="drop">Predaj</button></div>` : ''}
-    <div class="mg-grid">
-      <button class="mg-btn mg-btn--pink mg-btn--big" data-go="train">⚔ Trening<small>Dvoboj proti botu</small></button>
-      <button class="mg-btn mg-btn--green mg-btn--big" data-go="puzzle">🧩 Uganka dneva<small>${puzzleBadge()}</small></button>
-      <button class="mg-btn mg-btn--cyan mg-btn--big" data-go="decks">🃏 Decki<small>Peskovnik in predloge</small></button>
-      <button class="mg-btn mg-btn--green mg-btn--big" data-go="rules">📜 Pravila<small>${S.load(K().tut, false) ? 'Vodič ✓ · seznam kart' : 'Interaktivni vodič'}</small></button>
-      <button class="mg-btn mg-btn--big" data-go="stats">📊 Statistika<small>${st.duels} dvobojev · ${st.wins} zmag</small></button>
-      <button class="mg-btn mg-btn--primary mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="packs">🎴 Paketki<small>${col.online ? (unopenedAll() ? `neodprti: ${unopenedAll()}` : `${col.st.iskre | 0} ✦`) : 'Zbirka deluje ' + SP}</small></button>
-      <button class="mg-btn mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="album">📖 Album<small>${col.online ? `${progress('zora').all[0] + progress('mrak').all[0]}/${progress('zora').all[1] + progress('mrak').all[1]} kart` : 'Zbirka deluje ' + SP}</small></button>
-      <button class="mg-btn mg-btn--cyan mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="camp">🗺 Kampanja<small>${col.online ? (camp.loaded ? `★ ${CL.totalStars(camp.progress)}/${REGIONS.reduce((a, R) => a + CL.regionMaxStars(R.id), 0)} · Dežela arkan` : 'Dežela arkan') : 'Kampanja deluje ' + SP}</small></button>
-      <button class="mg-btn mg-btn--pink mg-btn--big" data-go="online">🤝 Dvoboj s prijatelji<small>${st.online ? `${st.online} dvobojev · ${st.onlineW} zmag` : col.online ? 'Soba s kodo · paketni turnir' : 'Soba s kodo (več zavihkov)'}</small></button>
-      <button class="mg-btn mg-btn--primary mg-btn--big ${col.online ? '' : 'ak-dim'}" data-go="market">🏪 Tržnica${mailN ? ` <span class="ak-mbadge">${mailN}</span>` : ''}<small>${col.online ? (mailN ? `${mailN} ${mailN === 1 ? 'novo' : mailN === 2 ? 'novi' : mailN < 5 ? 'nove' : 'novih'} v Pošti` : 'Menjava in prodaja kart') : 'Deluje ' + SP}</small></button>
-    </div>
-    <div class="mg-row" style="justify-content:flex-end;gap:6px;flex-wrap:wrap"><button class="mg-btn mg-btn--ghost mg-btn--small" data-go="holo" aria-pressed="${settings().holo}">${settings().holo ? '✨ Holo učinki: vklopljeni' : '✨ Holo učinki: izklopljeni'}</button>${HAS_ART_IMAGES ? `<button class="mg-btn mg-btn--ghost mg-btn--small" data-go="art" title="Slike ali klasične ilustracije kart (samo videz)">${settings().art === 'svg' ? '🖼 Ilustracije: klasične' : '🖼 Ilustracije: slike'}</button>` : ''}<button class="mg-btn mg-btn--ghost mg-btn--small" data-go="fx">🎇 Učinki: ${fxLabel()}</button><button class="mg-btn mg-btn--ghost mg-btn--small" data-go="mute">${SND.isMuted() ? '🔇 Zvok izklopljen' : '🔊 Zvok vklopljen'}</button></div>
-  </section>`);
+  const on = col.online, set = settings(), z = progress('zora').all, mr = progress('mrak').all;
+  show(menuHTML({
+    day: hub.dailySeed(),
+    saved: saved ? `poteza ${saved.turn || 1}, ${saved.camp && NODE[saved.camp] ? 'kampanja: ' + NODE[saved.camp].name : LEVEL_NAME[saved.level] || ''}` : '',
+    off: on ? [] : ['camp', 'packs', 'album', 'market'],
+    badge: { market: mailN, packs: on ? unopenedAll() : 0 },
+    sub: {
+      camp: !on ? 'Deluje ' + SP : camp.loaded ? `Dežela arkan · ★ ${CL.totalStars(camp.progress)}/${REGIONS.reduce((a, R) => a + CL.regionMaxStars(R.id), 0)}` : 'Dežela arkan',
+      online: st.online ? duelsWins(st.online, st.onlineW) : 'Soba s kodo · turnirski večer',
+      train: 'Dvoboj proti botu',
+      puzzle: puzzleBadge(),
+      packs: !on ? 'Deluje ' + SP : unopenedAll() ? `Neodprti: ${unopenedAll()}` : `${col.st.iskre | 0} ✦`,
+      album: on ? `${z[0] + mr[0]}/${z[1] + mr[1]} kart` : 'Deluje ' + SP,
+      decks: 'Tvoji decki in predloge',
+      market: !on ? 'Deluje ' + SP : mailN ? plural(mailN, 'novo', 'novi', 'nove', 'novih') + ' v Pošti' : 'Menjava in prodaja kart',
+      rules: S.load(K().tut, false) ? 'Vodič ✓ · seznam kart' : 'Interaktivni vodič',
+      stats: duelsWins(st.duels, st.wins),
+    },
+    settings: [
+      { go: 'fx', label: '🎇 Učinki: ' + fxLabel() },
+      { go: 'holo', label: set.holo ? '✨ Holo: vklopljen' : '✨ Holo: izklopljen', pressed: set.holo },
+      ...(HAS_ART_IMAGES ? [{ go: 'art', label: set.art === 'svg' ? '🖼 Ilustracije: klasične' : '🖼 Ilustracije: slike', title: 'Slike ali klasične ilustracije kart (samo videz)' }] : []),
+      { go: 'mute', label: SND.isMuted() ? '🔇 Zvok: izklopljen' : '🔊 Zvok: vklopljen' },
+    ],
+  }));
+  // nastavitev na dnu menija: po izrisu ostani na istem mestu in gumbu
+  const redraw = go => { const y = window.scrollY; menu(); window.scrollTo(0, y); app.querySelector(`.ak-set[data-go="${go}"]`)?.focus({ preventScroll: true }); };
   app.querySelector('.ak-menu').addEventListener('click', async e => {
     const b = e.target.closest('[data-go]');
     if (!b) return;
@@ -160,10 +165,10 @@ function menu() {
       if (sv) recordResult({ won: false, level: sv.level, conceded: true, camp: sv.camp || null, preset: deckByKey(sv.mine)?.preset, turns: sv.turn || 1, st: { dmg: 0, maxLv: 0 }, vit: 0 });
       menu();
     }
-    if (go === 'fx' && await fxDialog(ui)) menu();
-    if (go === 'mute') { SND.setMuted(!SND.isMuted()); menu(); }
-    if (go === 'holo') { saveSettings({ holo: !settings().holo }); applyHolo(); menu(); }
-    if (go === 'art') { saveSettings({ art: settings().art === 'svg' ? 'img' : 'svg' }); applyArt(); menu(); }
+    if (go === 'fx' && await fxDialog(ui)) redraw(go);
+    if (go === 'mute') { SND.setMuted(!SND.isMuted()); redraw(go); }
+    if (go === 'holo') { saveSettings({ holo: !settings().holo }); applyHolo(); redraw(go); }
+    if (go === 'art') { saveSettings({ art: settings().art === 'svg' ? 'img' : 'svg' }); applyArt(); redraw(go); }
     if (go === 'market') {
       if (!col.online) { await loadCollection(hub); if (!col.online) { ui.toast(!hub.profile ? 'Za tržnico izberi vzdevek.' : 'Menjava in tržnica delujeta ' + SP + '.', { icon: '📡' }); menu(); return; } }
       if (!col.st.starter) { await starterPicker(); return; }

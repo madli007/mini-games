@@ -10,7 +10,7 @@ Del 4 (prompt 75): dvoboj online in paketni turnir. Del 5 (prompt 76): menjava m
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (42 modulov, 12939 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (43 modulov, 13012 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs arkana`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -32,7 +32,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (42 modulov, 12939 vrstic). Preberi to
 | `engine/hidden.js` | 244 | skrita informacija za dvoboj brez strežnika, ki bi delil karte (commit-reveal) 1. Vsak igralec i izbere zasebno seme seed_i in naključni prispevek … | `sha256hex`, `randomHex`, `canonDeck`, `commitOf`, `rcOf`, `sharedOf` … (+12) |
 | `engine/rng.js` | 26 | Arkana — PRNG s stanjem v objektu (stanje dvoboja je navaden JSON, zato je dvoboj ponovljiv iz semena). | `rngFrom`, `rnd`, `rint`, `shuffle` |
 | `engine/vocab.js` | 181 | Arkana — besednjak učinkov kart (gradniki JSON jezika) in validator. | `TYPES`, `SPELL_SUB`, `RARITIES`, `ELEMENTS`, `RODS`, `KEYWORDS` … (+17) |
-| `game.js` | 772 | ovojnica igre: meni, trening, decki, statistika, pravila, rezultati. | `duelLogText` |
+| `game.js` | 777 | ovojnica igre: meni, trening, decki, statistika, pravila, rezultati. | `duelLogText` |
 | `market/logic.js` | 210 | menjava in tržnica: konfiguracija (en vir za klienta in strežnik) in čista logika (prompt 76). | `MARKET`, `MSG_KEYS`, `priceBounds`, `feeOf`, `netOf`, `tradable` … (+11) |
 | `online/duel-client.js` | 427 | dvoboj 1v1 in 2v2 prek stanja sobe (room.setState z expectedVersion), brez DOM-a. | `isoWeek`, `LEAVE_MS`, `GRACE_MS`, `newMatch`, `newGame`, `teamIn` … (+4) |
 | `puzzle/logic.js` | 215 | uganka dneva: zapis, stanje, reševalec, izbor po dnevu, napredek (čiste funkcije, brez DOM). | `FILLER`, `DAY0`, `ARCHIVE_DAYS`, `dayNo`, `addDays`, `puzzleFor` … (+16) |
@@ -49,6 +49,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (42 modulov, 12939 vrstic). Preberi to
 | `ui/fx-settings.js` | 77 | nastavitev »Učinki« (Samodejno / Polni / Manj / Izklopljeni) za plast ui/fx.js: shranjena lokalno na napravo (arkana:fx, nikoli v oblak), okno za … | `FX_KEY`, `FX_MODES`, `LESS`, `cleanFx`, `loadFx`, `setFxMode` … (+7) |
 | `ui/fx.js` | 461 | plast učinkov čez mizo (WebGL2, brez knjižnic): napad, urok, prihod bitja, legendarni prihod in razpad karte po elementih. | `FX_ELEMENTS`, `NEUTRAL`, `elementOf`, `isLegend`, `causes`, `LEVELS_FX` … (+3) |
 | `ui/market.js` | 572 | tržnica in menjava (prompt 76): zavihki Tržnica · Moji oglasi · Menjava · Pošta · Zgodovina. | `mk`, `ts`, `mkErr`, `loadMarket`, `loadTrade`, `unreadCount` … (+3) |
+| `ui/menu.js` | 68 | Arkana — ui/menu.js: glavni meni (vhod v deželo): pokrajina dneva, ploščice »Igraj« in »Zbirka«, pomoč in nastavitve. | `PLAY`, `COLLECT`, `regionOfDay`, `duelsWins`, `menuHTML` |
 | `ui/online.js` | 893 | dvoboj s prijatelji (soba 1v1 ali 2v2 — manjkajoče igralce zamenjajo boti): lobby, izbira in zaklep decka, DuelClient ↔ DuelView, časovnik, emote, … | `EMOTES`, `MODE_NAME`, `WATCH_SLOTS`, `CROWD`, `layoutPref`, `setLayoutPref` … (+18) |
 | `ui/packs.js` | 327 | paketki: trgovina (iskre, varovalka, verjetnosti), obred odpiranja, povzetek. | `bestOf`, `packHTML`, `walletHTML`, `pityText`, `oddsModal`, `shopScreen` … (+3) |
 | `ui/puzzle.js` | 196 | uganka dneva (zaslon): ena pripravljena poteza na dan, »zmagaj to potezo«. Prvi poskus šteje (rešeno/ne, čas → lestvica s semenom uganka:<dan>), … | `initPuzzle`, `puzzleSeed`, `puzzleBadge`, `puzzleHome` |
@@ -58,7 +59,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (42 modulov, 12939 vrstic). Preberi to
 | `ui/vecer.js` | 814 | turnirski večer v sobi (3–10 igralcev, TV neobvezen): lobby, izbira decka, žreb, krogi, lestvica, finale, podelitev. | `initEvening`, `createEvening`, `eveningHistory`, `eveningRoom`, `leaveEvening` |
 | `vecer/logic.js` | 352 | turnirski večer: format in krogi, žreb parov, prosti krogi, odstopi, lestvica, finale, zgodovina. | `MIN_PLAYERS`, `MAX_PLAYERS`, `POINTS`, `BOT`, `DRAW_MS`, `BREAK_MS` … (+36) |
 
-**Testi:** `tests/arkana-2v2.js`, `tests/arkana-art.js`, `tests/arkana-decki.js`, `tests/arkana-dvoboj.js`, `tests/arkana-econ-sim.js`, `tests/arkana-fx.js`, `tests/arkana-kampanja.js`, `tests/arkana-kozmetika.js`, `tests/arkana-set2.js`, `tests/arkana-sim.js`, `tests/arkana-trznica.js`, `tests/arkana-tv.js`, `tests/arkana-uganka.js`, `tests/arkana-vecer.js`, `tests/arkana-zbirka.js`, `tests/arkana.js` (`node tests/run-node.mjs arkana`).
+**Testi:** `tests/arkana-2v2.js`, `tests/arkana-art.js`, `tests/arkana-decki.js`, `tests/arkana-dvoboj.js`, `tests/arkana-econ-sim.js`, `tests/arkana-fx.js`, `tests/arkana-kampanja.js`, `tests/arkana-kozmetika.js`, `tests/arkana-meni.js`, `tests/arkana-set2.js`, `tests/arkana-sim.js`, `tests/arkana-trznica.js`, `tests/arkana-tv.js`, `tests/arkana-uganka.js`, `tests/arkana-vecer.js`, `tests/arkana-zbirka.js`, `tests/arkana.js` (`node tests/run-node.mjs arkana`).
 **Orodja:** `tools/arkana-art.mjs`, `tools/arkana-golden.mjs`, `tools/arkana-market-check.sql`, `tools/arkana-puzzles.mjs`, `tools/arkana-sql.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->
 

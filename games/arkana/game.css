@@ -117,15 +117,6 @@
 @keyframes ak-pulse { 50% { opacity: .35; } }
 
 /* ---------------------------------------------------------------- meni */
-.ak-hero { display: flex; gap: var(--mg-s4); align-items: center; }
-.ak-hero__cards { display: flex; flex: none; }
-.ak-hero__cards .ak-card { --w: 70px; }
-.ak-hero__cards .ak-card + .ak-card { margin-left: -34px; }
-.ak-hero__cards .ak-card:nth-child(1) { transform: rotate(-10deg) translateY(4px); }
-.ak-hero__cards .ak-card:nth-child(3) { transform: rotate(10deg) translateY(4px); }
-.ak-menu .mg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--mg-s2); }
-.ak-menu .mg-btn { min-height: 64px; flex-direction: column; gap: 4px; }
-.ak-menu .mg-btn small { font-size: 12px; opacity: .75; font-weight: 500; text-transform: none; letter-spacing: 0; }
 .ak-soon { opacity: .45; pointer-events: none; }
 .ak-dim { opacity: .55; }
 .ak-stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--mg-s2); }
@@ -246,7 +237,6 @@ details.ak-logbox summary { cursor: pointer; color: var(--mg-dim); font-size: 13
   .ak-deck__list { max-height: 260px; }
 }
 @media (max-width: 520px) {
-  .ak-hero__cards { display: none; }
   .ak-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
   .ak-grid .ak-card { --w: 96px; }
   .ak-hand .ak-card { --w: 64px; margin: 0 -8px; }
@@ -260,15 +250,9 @@ details.ak-logbox summary { cursor: pointer; color: var(--mg-dim); font-size: 13
 /* ---------------------------------------------------------------- meni, naslovi, tabela kart */
 .ak-h2 { font: 800 22px var(--mg-font); letter-spacing: .03em; }
 .ak-h3 { font: 700 16px var(--mg-font); margin: 6px 0 0; color: var(--mg-dim); letter-spacing: .05em; text-transform: uppercase; }
-.ak-hero { display: flex; align-items: center; gap: 16px; overflow: hidden; background: radial-gradient(ellipse at 80% 50%, rgba(123, 79, 214, .45), transparent 70%), var(--mg-panel); }
-.ak-hero__text { flex: 1; min-width: 0; }
-.ak-hero__cards { display: flex; padding: 10px 16px 4px 0; }
-.ak-hero__cards > div { margin-left: -26px; }
-.ak-hero__cards .ak-card { --w: 92px; }
 .ak-cardtable td, .ak-cardtable th { vertical-align: top; }
 .ak-cardtable td:first-child { white-space: nowrap; }
 .ak-results .ak-card { --w: 96px; }
-@media (max-width: 520px) { .ak-hero__cards { display: none; } }
 @media (max-width: 520px) {
   .ak-row--sp .ak-slot { max-width: 44px; }
   .ak-row--sp .ak-slot > .ak-card { font-size: 3.3px; }
@@ -1161,3 +1145,53 @@ body.mg:has(.ak-tv), body.mg:has(.ak-tvres), body.mg.ak-tvlobby { padding-bottom
 /* telefon: prostor za gumb »Učinki« — trening v eni vrstici, spletni dvoboj (s Krmilnikom) v dveh */
 @media (max-width: 420px) { .ak-logbtn__t { display: none; } .ak-duel--fit .ak-controls > .mg-row { display: contents; } }
 .ak-fxset .mg-btn { width: 100%; min-height: 44px; flex-direction: column; align-items: flex-start; text-align: left; white-space: normal; }
+
+/* ---------------------------------------------------------------- glavni meni (A1, ui/menu.js) */
+.ak-menu { --ak-gold: #e9c46a; gap: 12px; }
+.ak-land { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; min-height: 250px; overflow: hidden; border-radius: 16px; border: 2px solid #8a6a34; box-shadow: inset 0 0 0 1px #00000080, 0 8px 26px rgba(0, 0, 0, .5); background: linear-gradient(170deg, #4a3f78, #1b2a3a 60%, #14201c); isolation: isolate; }
+.ak-land--barje { background: linear-gradient(170deg, #5a7480, #1d3338 65%); } .ak-land--kras { background: linear-gradient(170deg, #8a7a78, #4a2f22 70%); }
+.ak-land--triglav { background: linear-gradient(170deg, #c98a4a, #46586e 45%, #22301f); } .ak-land--morin, .ak-land--slivnica { background: linear-gradient(170deg, #57428a, #171430 70%); }
+.ak-land > .ak-artimg { z-index: -2; object-position: 50% 45%; }
+.ak-land::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(12, 8, 20, .8), rgba(12, 8, 20, .12) 75%, transparent); pointer-events: none; }
+.ak-land__txt { padding: 18px 20px; max-width: 560px; text-shadow: 0 2px 6px #000; }
+.ak-land h1 { margin: 0; font: 400 clamp(26px, 5vw, 46px)/1.1 var(--mg-font-title); color: #ffe3a0; text-shadow: 0 3px 0 #4a2c10, 0 6px 16px #000; }
+.ak-land p { margin: 10px 0 6px; font-size: 18px; line-height: 1.25; color: #fff6e2; }
+.ak-land small { font-size: 14px; color: #f0d9a8; }
+.ak-land__cards { display: flex; flex: none; padding: 22px 34px 18px 0; }
+.ak-land__cards > div { margin-left: -28px; transform: rotate(-8deg) translateY(8px); }
+.ak-land__cards > div:nth-child(2) { transform: none; z-index: 1; } .ak-land__cards > div:nth-child(3) { transform: rotate(8deg) translateY(8px); }
+.ak-land__cards .ak-card { --w: 122px; }
+.ak-menu .ak-sec { display: flex; align-items: center; gap: 12px; margin: 6px 0 -2px; font: 700 18px var(--mg-font); letter-spacing: .06em; text-transform: uppercase; color: var(--ak-gold); }
+.ak-sec::after { content: ''; flex: 1; height: 2px; background: linear-gradient(90deg, #8a6a34, transparent); }
+.ak-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ak-tile { position: relative; display: flex; align-items: flex-end; min-height: 112px; padding: 0; overflow: hidden; border: 2px solid #8a6a34; border-radius: 14px; background: #241a38; color: #fff6e2; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; isolation: isolate; box-shadow: 0 4px 14px rgba(0, 0, 0, .4); transition: border-color .15s, transform .15s; }
+.ak-tile--big { min-height: 176px; }
+.ak-tile__art { position: absolute; inset: 0; z-index: -1; }
+.ak-tile__art svg { width: 100%; height: 100%; display: block; }
+.ak-tile__art .ak-artimg { object-position: 50% var(--py, 30%); transition: transform .35s; }
+.ak-tile__art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(14, 9, 24, .95) 12%, rgba(14, 9, 24, .72) 42%, transparent 78%); }
+.ak-tile__txt { display: flex; flex-direction: column; width: 100%; min-width: 0; padding: 10px 12px; text-shadow: 0 1px 4px #000; }
+.ak-tile__txt b { font-size: 19px; line-height: 1.1; } .ak-tile--big .ak-tile__txt b { font-size: 22px; }
+.ak-tile__txt i { font-style: normal; }
+.ak-tile__txt small, .ak-plain small { font-size: 14px; line-height: 1.2; color: #eadcc0; }
+.ak-tile:active, .ak-plain:active, .ak-set:active { transform: translateY(2px); }
+.ak-tile:focus-visible, .ak-plain:focus-visible, .ak-set:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.ak-tile.is-off { border-color: #5b5468; } .ak-tile.is-off .ak-tile__art { filter: grayscale(.9) brightness(.65); }
+.ak-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.ak-foot__help, .ak-foot__set { display: flex; flex-wrap: wrap; gap: 8px; }
+.ak-plain { display: flex; flex-direction: column; min-width: 180px; padding: 8px 14px; border: 2px solid #8a6a34; border-radius: 12px; background: linear-gradient(180deg, #34264e, #241a38); color: #fff6e2; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+.ak-plain b { font-size: 18px; line-height: 1.2; }
+.ak-set { min-height: 44px; padding: 6px 12px; border: 1px solid #6a5a80; border-radius: 10px; background: #1b1430; color: #eadcc0; font: 600 15px var(--mg-font); cursor: pointer; touch-action: manipulation; }
+@media (hover: hover) { .ak-tile:hover, .ak-plain:hover, .ak-set:hover { border-color: #ffd98a; } .ak-tile:hover .ak-artimg { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .ak-tile, .ak-tile__art .ak-artimg { transition: none; } .ak-tile:hover .ak-artimg { transform: none; } }
+@media (max-width: 860px) {
+  .ak-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ak-land__cards .ak-card { --w: 92px; }
+}
+@media (max-width: 620px) {
+  .ak-menu { gap: 10px; padding: 10px; }
+  .ak-land { min-height: 168px; } .ak-land__cards { display: none; } .ak-land__txt { padding: 12px 14px; } .ak-land p { font-size: 16px; margin: 8px 0 4px; }
+  .ak-tile { min-height: 92px; } .ak-tile--big { min-height: 128px; }
+  .ak-tile__txt { padding: 8px 10px; } .ak-tile--big .ak-tile__txt b { font-size: 18px; } .ak-tile__txt b { font-size: 17px; }
+  .ak-foot__help, .ak-foot__set { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .ak-plain { min-width: 0; padding: 8px 10px; } .ak-set { padding: 6px; font-size: 14px; }
+}

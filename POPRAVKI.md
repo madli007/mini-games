@@ -14,7 +14,7 @@ Pregled Arkane, portala in dela drugih iger ob prehodu na Opus 5.6. Tu so izbolj
 
 | # | Stanje | Kaj | Kje | Obseg |
 |---|:---:|---|---|---|
-| 1 | 🔶 | Meni (A1); izbira decka (A3), miza (A2) in šumniki (P1) ✅ | Arkana, hub | srednje |
+| 1 | ✅ | Meni (A1), izbira decka (A3), miza (A2) in šumniki (P1) | Arkana, hub | srednje |
 | 2 | 🟡 | Učinki po elementih (A4) ✅ + glasba (prompt 103) ⬜ | Arkana | srednje–veliko |
 | 3 | ⬜ | Skupna grafična osnova (G1), nato Gneča (G2) in Skoki (G3) | `shared/gfx/`, igri | veliko |
 | 4 | ⬜ | Pohod (A6) ali Senčno gledališče (`TECH-DEMOS.md`, 5) | Arkana / nova igra | veliko |
@@ -23,7 +23,8 @@ Ostale točke (A5, P2, P3, G1a) se lahko naredijo kadarkoli.
 
 ## Arkana
 
-- ⬜ **A1. Meni.** Neonski gumbi se ne ujemajo s slikanimi kartami. Ilustriran vhod v deželo: glavna dejanja (Kampanja,
+- ✅ **A1. Meni.** *Narejeno 21. 12. 2026:* `ui/menu.js` — pokrajina dneva, ploščice s slikami kart (Igraj, Zbirka), pomoč in nastavitve.
+  Prej: Neonski gumbi se ne ujemajo s slikanimi kartami. Ilustriran vhod v deželo: glavna dejanja (Kampanja,
   Dvoboj, Trening, Uganka dneva) ločena od zbirke (Paketki, Album, Decki, Tržnica) in nastavitev.
 - ✅ **A2. Večja miza na namizju.** *Narejeno 21. 12. 2026 (`a3653a8`):* od širine 1100 px so imeni, faza, gumbi in namig v levem stolpcu;
   širina mesta 75 → 111 px (1440 × 860), 52 → 89 px (1280 × 720), 109 → 144 px (1920 × 1080). Telefon, TV in 2 proti 2 enaki. Prej: Pri 1440 × 860 so mesta za bitja široka ~75 px, ob straneh pa je veliko praznega

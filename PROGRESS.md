@@ -3952,3 +3952,12 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
   možnosti in preklop sredi dvoboja, simulirane počasne sličice (hudo → izklop, zmerno → Manj), Chrome brez grafične kartice, osvežitev
   strani, 375×812 in TV 1280×720. Po tem pognani samo testi Arkane (`--hitro`), celotni ne.
 - **Ni preverjeno:** pravi telefoni in pravi TV, pravi počasni računalnik, 2 proti 2 z učinki, spletna soba na pravem Supabase.
+
+## Arkana: nov meni (21. 12. 2026, POPRAVKI A1)
+
+- `ui/menu.js` (`menuHTML`, samo HTML iz podatkov): na vrhu pokrajina kampanje, vsak dan druga; ploščice s slikami kart v skupinah »Igraj«
+  in »Zbirka«; Pravila, Statistika in nastavitve na dnu. Dejanja (`data-go`) in njihova obravnava v `game.js` so enaka kot prej.
+- Brez novih slik. Brez slik ali pri »Ilustracije: klasične« so ploščice SVG kart, glava pa barvni preliv.
+- Po spremembi nastavitve meni ostane na istem mestu; sklanjatev »1 dvoboj · 1 zmaga«.
+- Preverjeno offline: 375×812, 1280×720, 1440×900, vsi gumbi in vrnitev v meni, nastavitve, nadaljevanje dvoboja; konzola brez napak.
+  Testi Arkane `--hitro` 128/128. **Ni preverjeno:** prijavljen igralec na Supabase, pravi telefon, celotni testi.
