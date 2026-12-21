@@ -21,6 +21,7 @@ import { CARD } from '../cards/index.js';
 import { cardHTML, backHTML, esc, keywordHelp, textOf, elIcon } from './card.js';
 import { publicView } from '../engine/hidden.js';
 import { createFx, elementOf, isLegend, causes } from './fx.js';
+import { fxDialog } from './fx-settings.js';
 import { RARITY_NAME, typeLine } from '../engine/describe.js';
 import * as SND from '../sound.js';
 import * as ST from '../../../shared/storage.js';
@@ -122,7 +123,7 @@ export class DuelView {
     }
     this.replayQueue = o.mode === 'replay' ? (o.actions || []).slice() : null;
     this.build();
-    if (!reduced()) this.fx = createFx();
+    this.resetFx();
     this.render();
     if (!this.replayQueue && !o.actions?.length && !o.tutorial) SND.play('shuffle');
     this.pump();
@@ -139,6 +140,8 @@ export class DuelView {
   }
 
   get view() { return this.vw(this.state); }
+  /** Plast učinkov po nastavitvi »Učinki« (nova izbira velja takoj; nedokončani učinki se odrežejo, dvoboj teče naprej). */
+  resetFx() { this.fx?.dispose(); this.fx = this.closed || reduced() ? null : createFx(); }
   /** Plast učinkov, če jo zdaj lahko uporabimo (sicer null → navadna animacija). */
   get gfx() { return this.fx && !this.closed && !reduced() && this.fx.ready ? this.fx : null; }
   /** Pogled na stanje s: igralec vidi svoje, TV le javno. */
@@ -188,10 +191,11 @@ export class DuelView {
       <div class="ak-side ak-side--me" data-side="0"><div class="ak-row" data-row="0"></div><div class="ak-row ak-row--sp" data-sp="0"></div></div>
       <div class="ak-hand" data-hand="0"></div>
       ${lc('me')}<div class="ak-bar ak-bar--me" data-bar="0"><div class="ak-who">${me.who || `<b>${esc(me.name)}</b>`}</div><div class="ak-piles" data-piles="0"></div><div class="ak-vit" data-vit="0"></div>${hp(0)}</div>
-      ${this.tv ? `<div class="mg-row ak-controls ak-controls--tv"><button class="mg-btn mg-btn--ghost mg-btn--small" data-mute>${SND.isMuted() ? '🔇' : '🔊'}</button></div>` : `<div class="mg-row ak-controls" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
-        ${fit ? '<button class="mg-btn mg-btn--ghost mg-btn--small ak-logbtn" data-logbtn>📜 Dnevnik</button>' : '<details class="ak-logbox" style="flex:1;min-width:200px"><summary>Dnevnik dvoboja</summary><ol class="ak-log" data-log></ol></details>'}
+      ${this.tv ? `<div class="mg-row ak-controls ak-controls--tv"><button class="mg-btn mg-btn--ghost mg-btn--small" data-fxset title="Učinki" aria-label="Učinki">🎇</button><button class="mg-btn mg-btn--ghost mg-btn--small" data-mute>${SND.isMuted() ? '🔇' : '🔊'}</button></div>` : `<div class="mg-row ak-controls" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
+        ${fit ? '<button class="mg-btn mg-btn--ghost mg-btn--small ak-logbtn" data-logbtn aria-label="Dnevnik dvoboja">📜<span class="ak-logbtn__t"> Dnevnik</span></button>' : '<details class="ak-logbox" style="flex:1;min-width:200px"><summary>Dnevnik dvoboja</summary><ol class="ak-log" data-log></ol></details>'}
         <div class="mg-row" style="gap:6px">
           <button class="mg-btn mg-btn--ghost mg-btn--small" data-fast>${this.fast ? '⏩ Hitro: da' : '▶ Hitro: ne'}</button>
+          <button class="mg-btn mg-btn--ghost mg-btn--small" data-fxset title="Učinki" aria-label="Učinki">🎇</button>
           <button class="mg-btn mg-btn--ghost mg-btn--small" data-mute>${SND.isMuted() ? '🔇' : '🔊'}</button>
           ${o.mode === 'online' && !this.quad ? `<button class="mg-btn mg-btn--ghost mg-btn--small" data-layout title="Postavitev za igranje pred TV-jem: velika roka in gumbi" aria-pressed="${this.ctrl}">🎮 Krmilnik</button>` : ''}
           ${o.mode === 'replay' ? '<button class="mg-btn mg-btn--ghost mg-btn--small" data-stop>⏹ Ustavi</button>' : o.mode === 'tutorial' ? '<button class="mg-btn mg-btn--ghost mg-btn--small" data-quit>Zapusti vodič</button>' : '<button class="mg-btn mg-btn--danger mg-btn--small" data-concede>⚑ Predaja</button>'}
@@ -229,6 +233,7 @@ export class DuelView {
       R.querySelector('[data-fast]').textContent = this.fast ? '⏩ Hitro: da' : '▶ Hitro: ne';
       this.o.onFast?.(this.fast);
     };
+    R.querySelector('[data-fxset]').onclick = () => { SND.play('click'); fxDialog(this.ui, { onChange: () => this.resetFx() }); };
     R.querySelector('[data-mute]').onclick = e => { SND.setMuted(!SND.isMuted()); e.target.textContent = SND.isMuted() ? '🔇' : '🔊'; };
     R.querySelector('[data-concede]')?.addEventListener('click', async () => {
       if (this.state.winner != null) return;

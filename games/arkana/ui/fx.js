@@ -5,9 +5,10 @@
    izgubljen kontekst, skrit zavihek, prepočasna naprava). Učinki nikoli ne čakajo in ne zamikajo dvoboja.
    Riše samo iz tega, kar je že na zaslonu, in iz podanega elementa (elementOf javnega pogleda), zato ne more izdati skrite karte.
    Na strani živi največ en kontekst (nova miza sprosti prejšnjega). Senčilniki: ui/fx-glsl.js. Čista logika (test
-   tests/arkana-fx.js): elementOf, isLegend, causes, quality, nextLevel.
+   tests/arkana-fx.js): elementOf, isLegend, causes, quality. Nastavitev »Učinki« in samodejno znižanje: ui/fx-settings.js.
    ===================================================================== */
 import * as G from './fx-glsl.js';
+import { loadFx, fxPlan, isSoftware, autoStep, median, rememberLow } from './fx-settings.js';
 
 /* ------------------------------------------------------------ čista logika */
 export const FX_ELEMENTS = ['Ogenj', 'Voda', 'Zemlja', 'Zrak', 'Svetloba', 'Senca'];
@@ -42,13 +43,6 @@ export function quality({ w, h, dpr = 1, level = 0 }) {
   const cap = Math.min(dpr || 1, L.dpr, phone ? 1.5 : 2), max = phone ? 1.0e6 : 2.6e6;
   return { phone, scale: Math.min(cap, Math.sqrt(max / Math.max(1, w * h))), parts: L.parts * (phone ? 0.5 : 1), grid: phone ? [8, 11] : [12, 17] };
 }
-/** Naslednja stopnja po povprečnem času sličice (ms); -1 = tudi najnižja stopnja je prepočasna, učinke izklopi.
- *  first = čas na najvišji stopnji: če nižje ni nič hitreje, omejuje zaslon (varčevanje, 30 Hz), ne risanje → stopnja 1. */
-export function nextLevel(level, ms, first = 0) {
-  if (level >= LEVELS_FX.length - 1) return ms > 60 ? -1 : ms > 24 && first && ms > first * 0.85 ? 1 : level;
-  return ms > 24 ? level + 1 : level;
-}
-
 /* ------------------------------------------------------------ barve in delci */
 const PAL = [
   [[0.55, 0.06, 0.02], [1, 0.36, 0.05], [1, 0.86, 0.42]],
@@ -73,23 +67,27 @@ const RECIPE = [
 const MAXP = 2600, STRIDE = 19, MAXTEX = 12;
 const rnd = (a, b) => a + Math.random() * (b - a);
 
-let live = null, made = 0;
+let live = null, made = 0, software = false;
 /** Za preizkus: koliko kontekstov je živih in koliko jih je bilo ustvarjenih. */
 export const fxInfo = () => ({ live: live ? 1 : 0, made, fx: live });
 
-export function createFx(o = {}) {
+export function createFx() {
   live?.dispose();
-  try { const f = new Fx(o); if (!f.gl) return null; live = f; made++; return f; } catch (e) { console.warn('[arkana] učinki niso na voljo:', e.message); return null; }
+  const plan = fxPlan(loadFx());
+  if (!plan || (plan.auto && software)) return null;   // izklopljeno ali programski izris: brez konteksta
+  try { const f = new Fx(plan); if (!f.gl) return null; live = f; made++; return f; } catch (e) { console.warn('[arkana] učinki niso na voljo:', e.message); return null; }
 }
 
 class Fx {
-  constructor() {
+  constructor({ level = 0, auto = true } = {}) {
     const c = this.cv = document.createElement('canvas');
     c.className = 'ak-fx';
     c.setAttribute('aria-hidden', 'true');
-    this.gl = c.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true });
+    this.gl = c.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: auto });
     if (!this.gl) return;
-    this.level = 0;
+    if (auto && isSoftware(renderer(this.gl))) { software = true; this.gl.getExtension('WEBGL_lose_context')?.loseContext(); this.gl = null; return; }
+    this.auto = auto;
+    this.st = { level, slow: 0, first: 0, lock: false };
     this.t0 = performance.now();
     this.fx = [];
     this.until = 0;
@@ -168,7 +166,7 @@ class Fx {
   /* ---------------------------------------------------------- zanka */
   now() { return (performance.now() - this.t0) / 1000; }
   resize() {
-    const w = innerWidth, h = innerHeight, q = this.q = quality({ w, h, dpr: devicePixelRatio, level: this.level });
+    const w = innerWidth, h = innerHeight, q = this.q = quality({ w, h, dpr: devicePixelRatio, level: this.st.level });
     this.w = w; this.h = h;
     const W = Math.max(1, Math.round(w * q.scale)), H = Math.max(1, Math.round(h * q.scale));
     if (this.cv.width !== W || this.cv.height !== H) { this.cv.width = W; this.cv.height = H; }
@@ -177,7 +175,7 @@ class Fx {
   run() {
     if (this.raf || this.gone) return;
     this.cv.classList.add('is-on');
-    this.last = 0; this.ms.length = 0;
+    this.last = 0;
     this.raf = requestAnimationFrame(t => this.frame(t));
   }
   stop() {
@@ -203,16 +201,17 @@ class Fx {
       this.raf = requestAnimationFrame(x => this.frame(x));
     } catch (e) { this.fail(e); }
   }
-  /** Prepočasno risanje: manj pik in delcev, na koncu izklop. */
+  /** Samodejno: ob prepočasnem risanju manj pik in delcev, na koncu izklop; znižanje si zapomni za to napravo. */
   measure(ms) {
-    if (ms > 250) return;                    // zavihek je bil ustavljen
+    if (!this.auto || ms > 1000) return;     // ročna izbira ali ustavljen zavihek
     this.ms.push(ms);
-    if (this.ms.length < 24) return;
-    const avg = this.ms.reduce((a, b) => a + b, 0) / this.ms.length, n = this.lock && avg <= 60 ? this.level : nextLevel(this.level, avg, this.first);
-    this.fps = Math.round(1000 / avg);
-    this.ms.length = 0;
-    if (n < 0) this.fail('prepočasna naprava');
-    else if (n !== this.level) { if (!this.level) this.first = avg; if (n < this.level) this.lock = true; this.level = n; this.sized = false; }
+    this.sum = (this.sum || 0) + ms;
+    if (this.ms.length < 6 || (this.ms.length < 24 && this.sum < 900)) return;   // počasna naprava ne čaka na 24 sličic
+    const was = this.st.level, s = this.st = autoStep(this.st, median(this.ms));
+    this.ms.length = this.sum = 0;
+    if (s.level === was) return;
+    rememberLow(s.level);
+    if (s.level < 0) { console.info('[arkana] učinki izklopljeni: prepočasna naprava'); this.dispose(); } else this.sized = false;
   }
   free(f) { if (f.tex) { this.gl.deleteTexture(f.tex); f.tex = null; this.tex--; } return false; }
 
@@ -405,6 +404,11 @@ class Fx {
 }
 
 /* ------------------------------------------------------------ DOM → podatki */
+/** Ime izrisovalnika (Chrome pravo ime pove le z razširitvijo). */
+function renderer(gl) {
+  const r = String(gl.getParameter(gl.RENDERER) || ''), x = /^webkit/i.test(r) && gl.getExtension('WEBGL_debug_renderer_info');
+  return x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : r;
+}
 /** Središče, velikost in s = krajša stranica elementa na zaslonu (null = ni viden). */
 function box(el) {
   let r = el?.getBoundingClientRect?.();

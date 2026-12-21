@@ -3935,5 +3935,9 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - Preverjeno (offline, Chrome brez okna): trening do konca 1440×900, 375×812, »Hitro«, zmanjšano gibanje, brez WebGL, izguba konteksta;
   soba z 2 igralcema in TV-jem 1920×1080 do konca; turnirski večer s 3 igralci in TV-jem do finala (finale ni odigran do konca).
   Vedno en kontekst na napravo, po izhodu 0; 30 zaporednih miz pusti 0 kontekstov. Isti dvoboj 34,4 s z učinki, 34,0 s brez.
-  Sličica pri velikosti telefona ~7–9 ms, a na namizni grafični kartici. Testi 812/812 (`tests/arkana-fx.js`: 6).
-- **Ni preverjeno:** pravi telefoni in pravi TV, 2 proti 2 z učinki, spletna soba na pravem Supabase.
+  Sličica pri velikosti telefona ~7–9 ms, a na namizni grafični kartici. Testi 812/812 pred dodano nastavitvijo.
+- Nastavitev »Učinki« (`ui/fx-settings.js`, gumb 🎇 v meniju in med dvobojem): Samodejno / Polni / Manj / Izklopljeni, lokalno na napravo.
+  Samodejno ob počasnem izrisu zniža na Manj, nato izklopi, in si to zapomni; ob programskem izrisu začne brez WebGL. Preverjeno: vse štiri
+  možnosti in preklop sredi dvoboja, simulirane počasne sličice (hudo → izklop, zmerno → Manj), Chrome brez grafične kartice, osvežitev
+  strani, 375×812 in TV 1280×720. Po tem pognani samo testi Arkane (`--hitro`), celotni ne.
+- **Ni preverjeno:** pravi telefoni in pravi TV, pravi počasni računalnik, 2 proti 2 z učinki, spletna soba na pravem Supabase.

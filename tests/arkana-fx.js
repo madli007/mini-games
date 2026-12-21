@@ -2,7 +2,8 @@
    Testi plasti učinkov Arkane (games/arkana/ui/fx.js): element, vzrok uničenja, skrite karte, kakovost, rezerva brez WebGL.
    Registrira jih tests/tests.js (brez node: modulov — teče tudi v tests.html).
    ===================================================================== */
-import { elementOf, isLegend, causes, quality, nextLevel, LEVELS_FX, NEUTRAL, FX_ELEMENTS, createFx, fxInfo } from '../games/arkana/ui/fx.js';
+import { elementOf, isLegend, causes, quality, LEVELS_FX, NEUTRAL, FX_ELEMENTS, createFx, fxInfo } from '../games/arkana/ui/fx.js';
+import { cleanFx, fxPlan, isSoftware, autoStep, median, fxLabel, LESS, LAST } from '../games/arkana/ui/fx-settings.js';
 import * as GLSL from '../games/arkana/ui/fx-glsl.js';
 import { ALL_CARDS } from '../games/arkana/cards/index.js';
 import { ELEMENTS } from '../games/arkana/engine/vocab.js';
@@ -55,16 +56,38 @@ export function arkanaFxTests(test, { eq, ok }) {
     ok(seen > 5 && hidden > 5, `premalo primerov: ${seen}, ${hidden}`);
     return `${seen} razpadov, ${hidden} skritih kart`;
   });
-  test('arkana učinki: telefon riše manj pik in delcev, prepočasna naprava stopnjo niže in nato izklop', () => {
+  test('arkana učinki: telefon in nižje stopnje rišejo manj pik in delcev', () => {
     const ph = quality({ w: 375, h: 812, dpr: 3 }), pc = quality({ w: 1440, h: 900, dpr: 1 }), tv = quality({ w: 3840, h: 2160, dpr: 1 });
     ok(ph.phone && !pc.phone && ph.scale <= 1.5 && ph.parts < pc.parts && ph.grid[0] < pc.grid[0], 'telefon');
     eq(pc.scale, 1);
     ok(3840 * 2160 * tv.scale ** 2 <= 2.61e6, '4K omejen');
     for (let l = 1; l < LEVELS_FX.length; l++) ok(quality({ w: 375, h: 812, dpr: 3, level: l }).scale <= quality({ w: 375, h: 812, dpr: 3, level: l - 1 }).scale, 'stopnja ' + l);
-    eq(nextLevel(0, 16.7), 0); eq(nextLevel(0, 33), 1);
-    let l = 0; for (let i = 0; i < 9 && l >= 0; i++) l = nextLevel(l, 90);
-    eq(l, -1, 'izklop'); eq(nextLevel(LEVELS_FX.length - 1, 34), LEVELS_FX.length - 1, '30 sličic na sekundo ostane');
-    eq(nextLevel(3, 33, 33), 1, 'omejen zaslon: nižja stopnja ne pomaga → 1'); eq(nextLevel(3, 26, 50), 3, 'nižja stopnja pomaga → ostane');
+  });
+  test('arkana učinki: samodejno znižanje — Polni → Manj → izklop, en zastoj ne šteje, zaslon 30 Hz ostane pri Manj', () => {
+    eq(LAST, LEVELS_FX.length - 1);
+    const run = (ms, n = 20, s = { level: 0 }) => { const path = [s.level]; for (let i = 0; i < n && s.level >= 0; i++) { s = autoStep(s, typeof ms === 'function' ? ms(s.level) : ms); if (s.level !== path.at(-1)) path.push(s.level); } return path.join(); };
+    eq(run(16.7), '0', 'hitra naprava');
+    eq(run(90), '0,2,-1', 'zelo počasna');
+    eq(run(50), '0,1,2,3,-1', 'počasna');
+    eq(run(l => [45, 38, 30, 20][l]), '0,1,2,3', 'nižja stopnja pomaga');
+    eq(run(33.4), '0,1,2,3,2', '30 Hz: ostane pri Manj');
+    eq(run(90, 20, { level: 2, lock: true, first: 33 }), '2,-1');
+    eq(autoStep(autoStep({ level: 0 }, 40), 16).slow, 0, 'počasno mora biti zapored');
+    eq(median([16, 16, 300, 16, 16]), 16, 'zastoj ne šteje');
+    for (const n of ['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)', 'llvmpipe (LLVM 15.0.7)', 'ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11)']) ok(isSoftware(n), n);
+    for (const n of ['ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11)', 'Adreno (TM) 640', 'Apple GPU', '']) ok(!isSoftware(n), n);
+  });
+  test('arkana učinki: nastavitev — štiri možnosti, ročna izbira povozi zapomnjeno znižanje', () => {
+    eq(JSON.stringify(cleanFx(null)), '{"mode":"auto","low":null}');
+    eq(cleanFx({ mode: 'nekaj', low: 'x' }).mode, 'auto');
+    eq(cleanFx({ mode: 'polni', low: 'off' }).low, null, 'ročna izbira');
+    eq(JSON.stringify(fxPlan({ mode: 'auto' })), '{"level":0,"auto":true}');
+    eq(fxPlan({ mode: 'auto', low: 'manj' }).level, LESS);
+    eq(fxPlan({ mode: 'auto', low: 'off' }), null);
+    eq(fxPlan({ mode: 'off' }), null);
+    eq(JSON.stringify(fxPlan({ mode: 'polni', low: 'off' })), '{"level":0,"auto":false}');
+    eq(JSON.stringify(fxPlan({ mode: 'manj' })), `{"level":${LESS},"auto":false}`);
+    eq(fxLabel({ mode: 'auto', low: 'off' }), 'samodejno (izklopljeni)');
   });
   test('arkana učinki: spletni dvoboj in TV sta po prvem stanju »v živo« tudi z ingest() (brez start() ni bilo animacij)', async () => {
     const M = newMatch({ id: 'fx', seats: ['a', 'b'], names: ['A', 'B'], cfg: { mode: 'preset', time: 90, vit: 4000, bo: 1 } });
