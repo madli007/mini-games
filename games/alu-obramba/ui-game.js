@@ -55,15 +55,53 @@ export function loadout(el, { level, allowed, slots, pick, goal, title, note = '
       tm = setInterval(t, 250); t();
     }
     const say = t => { el.querySelector('#ldDesc').textContent = t; };
+    let status = '';   // besedilo, ki se vrne, ko miška zapusti stroj
+    const about = u => `${UNITS[u].name} (${level.costs?.[u] ?? UNITS[u].cost}): ${UNITS[u].desc}`;
+    const peek = (b, u) => {   // opis že ob prehodu z miško ali fokusu (klik izbiro zamenja)
+      b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') say(about(u())); });
+      b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') say(status); });
+      b.addEventListener('focus', () => { if (b.matches(':focus-visible')) say(about(u())); });
+      b.addEventListener('blur', () => say(status));
+    };
+    const move = (from, to) => { if (from === to || to < 0 || to >= sel.length) return; const s = [...sel], [u] = s.splice(from, 1); s.splice(to, 0, u); sel = s; sync(); el.querySelectorAll('#ldSlots [data-out]')[to]?.focus({ preventScroll: true }); };
+    const remove = u => { if (lock.includes(u)) { say('Ta stroj je izbrala tovarna.'); return; } sel = sel.filter(x => x !== u); sync(); };
     const sync = last => {
       const box = el.querySelector('#ldSlots');
-      box.innerHTML = Array.from({ length: slots }, (_, i) => (sel[i] ? `<button type="button" data-out="${sel[i]}" aria-label="Odstrani ${esc(UNITS[sel[i]].name)}">${th(sel[i], 42)}</button>` : '<i></i>')).join('');
+      box.innerHTML = Array.from({ length: slots }, (_, i) => (sel[i] ? `<button type="button" data-out="${sel[i]}" data-i="${i}" title="Klik: odstrani · vleci ali ←/→: premakni" aria-label="${i + 1}. ${esc(UNITS[sel[i]].name)}: odstrani s klikom, premakni s puščicama"><kbd>${(i + 1) % 10}</kbd>${th(sel[i], 42)}</button>` : '<i></i>')).join('');
       fillThumbs(box);
-      box.querySelectorAll('[data-out]').forEach(b => b.addEventListener('click', () => { if (lock.includes(b.dataset.out)) { say('Ta stroj je izbrala tovarna.'); return; } sel = sel.filter(u => u !== b.dataset.out); sync(); }));
+      box.querySelectorAll('[data-out]').forEach(b => {
+        const i = +b.dataset.i;
+        peek(b, () => b.dataset.out);
+        b.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); move(i, i + (e.key === 'ArrowLeft' ? -1 : 1)); } });
+        // vlečenje: premik > 8 px = prestavi v režo pod prstom, sicer klik = odstrani
+        b.addEventListener('pointerdown', e => {
+          if (e.button) return;
+          const x0 = e.clientX, y0 = e.clientY; let drag = false, over = i;
+          b.setPointerCapture(e.pointerId);
+          const mv = ev => {
+            if (!drag && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) { drag = true; b.classList.add('drag'); }
+            if (!drag) return;
+            b.style.transform = `translate(${ev.clientX - x0}px, ${ev.clientY - y0}px)`;
+            const all = [...box.children]; over = i;
+            all.forEach((c, j) => { const r = c.getBoundingClientRect(); if (ev.clientX >= r.left && ev.clientX <= r.right) over = j; c.classList.toggle('over', drag && j === over && j !== i); });
+          };
+          const up = ev => {
+            b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up);
+            if (!drag) { if (ev.type === 'pointerup') remove(b.dataset.out); return; }
+            b.style.transform = ''; b.classList.remove('drag');
+            [...box.children].forEach(c => c.classList.remove('over'));
+            if (over !== i) move(i, Math.min(over, sel.length - 1)); else say(status);
+          };
+          b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+        });
+        b.addEventListener('click', e => { if (e.detail === 0) remove(b.dataset.out); });   // tipkovnica (Enter/preslednica)
+      });
       el.querySelectorAll('[data-u]').forEach(b => { b.setAttribute('aria-pressed', sel.includes(b.dataset.u)); b.classList.toggle('full', sel.length >= slots && !sel.includes(b.dataset.u)); });
-      say(last ? UNITS[last].desc : `Izbranih ${sel.length} od ${slots}`);
+      status = `Izbranih ${sel.length} od ${slots}` + (sel.length > 1 ? ' · vrstni red rež = tipke 1–9, vleci za premik' : '');
+      say(last ? UNITS[last].desc : status);
       el.querySelector('#ldGo').disabled = !sel.length;
     };
+    el.querySelectorAll('[data-u]').forEach(b => peek(b, () => b.dataset.u));
     el.querySelectorAll('[data-u]').forEach(b => b.addEventListener('click', () => {
       const u = b.dataset.u;
       if (lock.includes(u)) say('Ta stroj je izbrala tovarna. ' + UNITS[u].desc);
