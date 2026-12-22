@@ -72,7 +72,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | | **Odločitev A** | nadaljuj / popravi / opusti; 2D ali 3D plošča | 01 | | ✅ nadaljuj | |
 | **Sklop 2: igra v družbi** | | | | | | |
 | 02 | [motor in plošča](02-motor.md) | pravila na novo v `games/vrazja-gostilna/engine/` za 2–8 igralcev, prava grafika plošče | A = nadaljuj | solo partija v novi mapi, `"soon"` | ✅ | `dffabc2` |
-| 03 | [sobe](03-sobe.md) | lobby, 2–8 igralcev vsak na svoji napravi, boti na praznih mestih, prenos hosta na plošči | 02 | partija v 3 zavihkih, odhod hosta | ✅ | `HASH` |
+| 03 | [sobe](03-sobe.md) | lobby, 2–8 igralcev vsak na svoji napravi, boti na praznih mestih, prenos hosta na plošči | 02 | partija v 3 zavihkih, odhod hosta | ✅ | `8e9e99f` |
 | 04 | [mini igre v živo](04-mini-v-zivo.md) | okvir za vzporedne in skupne mini igre, vse tri v živo, prenos hosta sredi mini igre | 03 | odhod hosta v vsaki mini igri | ⬜ | |
 | 05 | [TV in telefon](05-tv.md) | plošča na TV-ju, telefon kot upravljalnik | 04 | TV in 3 telefoni | ⬜ | |
 | | **⏸ Odločitev B** | preizkus s prijatelji: tempo, čakanje, število krogov | 05 | | | |
