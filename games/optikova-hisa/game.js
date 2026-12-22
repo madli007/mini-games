@@ -11,7 +11,7 @@ import { drawMenu, finishModal } from './ui/menu.js';
 import { loadNotes, saveNotes } from './ui/notes.js';
 import { badNet } from '../vrazja-gostilna/net/clock.js';
 import { createCoop } from './net/table.js';
-import { LENS } from './view/lenses.js';
+import { lensOf } from './view/lenses.js';
 import { createPlayer } from './view/play.js';
 import * as sound from './view/sound.js';
 
@@ -55,7 +55,7 @@ function menu() {
   drawMenu($('menu'), { progress: progress(), run: running(), test, settings, guest: hub.guest });
 }
 const coop = createCoop({
-  show, menu, openRoom, player: () => player, done: () => progress().rooms, seed: q.get('seme'), bad: badNet(q), lensNames: l => l.map(m => LENS[m].name),
+  show, menu, openRoom, player: () => player, done: () => progress().rooms, seed: q.get('seme'), bad: badNet(q), lensNames: l => l.map(m => lensOf(m, player?.room?.era).name),
   /** Beležka skupne igre je ločena od solo sobe v teku. */
   async notes(gid, back) { pins = 0; player.hud.notes.set(back ? await loadNotes(notesKey(), gid) : []); },
 });

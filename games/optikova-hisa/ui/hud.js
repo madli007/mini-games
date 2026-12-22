@@ -1,7 +1,7 @@
 /* OPTIKOVA HIŠA — hud.js: vmesnik med igro: izbirnik leč, gumbi ključavnic, inventar, sporočila, beležka, namigi. */
 import { ui } from '../../../shared/hub.js';
 import { EXIT, HINTS, LENSES, hintsFor, inventory, itemOf, open, puzzleOf } from '../engine/room.js';
-import { LENS } from '../view/lenses.js';
+import { LENS, lensOf } from '../view/lenses.js';
 import { createNotes } from './notes.js';
 
 const $ = id => document.getElementById(id);
@@ -27,13 +27,13 @@ export function createHud(h, onNotes) {
     hush() { clearTimeout(sayT); $('say').classList.remove('on'); },
     /** Leča, ki je igralec še nima, je prazno mesto brez imena; dokler nima nobene, izbirnika ni.
         V co-opu (net) so tuje leče vidne z avatarjem imetnika: dotik predlaga menjavo, vklopiti jih ni mogoče.
-        pick = moji leči; mate = { lens, name } soigralčeva leča, zložena čez mojo. Med zloženima lečama je spona. */
-    lenses(state, pick, net = null, mate = null) {
-      const mine = net ? net.lenses() : state.lenses, face = `viewBox="0 0 24 24" aria-hidden="true"`;
+        era = leto sobe (ime rumenega stekla); pick = moji leči; mate = { lens, name } soigralčeva leča, zložena čez mojo. Med zloženima lečama je spona. */
+    lenses(state, pick, net = null, mate = null, era = 0) {
+      const nm = l => lensOf(l, era).name, mine = net ? net.lenses() : state.lenses, face = `viewBox="0 0 24 24" aria-hidden="true"`;
       const html = LENSES.map((m, i) => (mine.includes(m)
-        ? `<button class="lens" data-m="${m}" title="Tipka ${i + 1}" style="--c:${LENS[m].color}"><svg ${face}>${LENS[m].icon}</svg>${LENS[m].name}</button>`
+        ? `<button class="lens" data-m="${m}" title="Tipka ${i + 1}" style="--c:${LENS[m].color}"><svg ${face}>${LENS[m].icon}</svg>${nm(m)}</button>`
         : net && state.lenses.includes(m)
-          ? `<button class="lens theirs" data-w="${m}" style="--c:${LENS[m].color}" aria-label="${LENS[m].name}, ima: ${ui.esc(net.holders(m).map(p => p.nickname).join(', '))}. Predlagaj menjavo."><svg ${face}>${LENS[m].icon}</svg><span>${LENS[m].name}</span><i>${net.holders(m).map(p => ui.avatar(p, 'sm')).join('')}</i></button>`
+          ? `<button class="lens theirs" data-w="${m}" style="--c:${LENS[m].color}" aria-label="${nm(m)}, ima: ${ui.esc(net.holders(m).map(p => p.nickname).join(', '))}. Predlagaj menjavo."><svg ${face}>${LENS[m].icon}</svg><span>${nm(m)}</span><i>${net.holders(m).map(p => ui.avatar(p, 'sm')).join('')}</i></button>`
           : '<span class="lens none" role="img" aria-label="Prazno mesto za steklo"></span>')).join('');
       if (html !== slots) { $('lenses').innerHTML = html; $('lenses').append(clasp); slots = html; }
       $('lenses').hidden = !state.lenses.length || !!net?.watch; $('bHint').hidden = !!net?.watch;
@@ -42,11 +42,13 @@ export function createHud(h, onNotes) {
       $('lenses').classList.toggle('pair', on); clasp.hidden = !on;
       if (!on) return;
       clasp.style.setProperty('--a', at[0]); clasp.style.setProperty('--b', at[1]);
-      const inside = mate ? `<span>${ui.esc(mate.name)}: ${LENS[mate.lens].name}</span>` : '<button aria-label="Razdruži stekli">🔗 Razdruži</button>';
+      const inside = mate ? `<span>${ui.esc(mate.name)}: ${nm(mate.lens)}</span>` : '<button aria-label="Razdruži stekli">🔗 Razdruži</button>';
       if (clasp.innerHTML !== inside) clasp.innerHTML = inside;
     },
     /** Pogled skozi okroglo okence (prizor ob koncu sobe). */
     glass(on) { $('play').classList.toggle('glass', on); },
+    /** Rumeno steklo: enkrat obrne peščeno uro ('turn') ali za hip utripne ('blink'), ker se je v drugem času nekaj spremenilo. */
+    nudge(how) { const b = $('lenses').querySelector('[data-m=preteklost], [data-w=preteklost]'); if (!b) return; b.classList.remove('turn', 'blink'); void b.offsetWidth; b.classList.add(how); },
     call(on) { $('lenses').classList.toggle('call', on); },
     /** list: [{ label, a, main, off }] ali { note } ali { read } */
     acts(list) {

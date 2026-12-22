@@ -4148,3 +4148,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Sobi 7 in 8 sta igralni sam in v skupini, 2. poglavje je celo in se konča s prizorom (13,3 s, se da preskočiti). Nova ključavnica za pretakanje, tirnica in vrtljivi gumbi, 12 novih znakov, zvoki Kenney. Igra ostaja `"soon"`.
 - Preverjeno: 116 testov igre v 4,5 s, obe sobi samo iz posnetkov, poglavje z osvežitvijo sredi uganke, 3 igralci v obeh sobah do konca, zmanjšano gibanje, tipkovnica, menjave sob brez rasti pomnilnika. Vsi testi: 1030/1030 (238 s).
 - Ni preverjeno: pravi telefon, zvok na posluh, prava Supabase, igra z ljudmi. Podrobnosti: dnevnik v `prompts/optikova-hisa/NACRT.md`. Naslednje: faza 08.
+
+## Optikova hiša: Trgovina 1974 in Zimski vrt, začetek 3. poglavja (serija optikova-hisa, faza 08, 22. 12. 2026)
+
+- Sobi 9 in 10 sta igralni sam in v skupini. Novo: soba ima lahko leto (`era: 1974`), rumeno steklo tam kaže prihodnost, rešene uganke jo spreminjajo. Začetni zaslon po 2. poglavju pokaže isto hišo leta 1974; Observatorij in zadnja soba sta »v pripravi«. Igra ostaja `"soon"`.
+- Preverjeno: 135 testov igre, vsi testi 1049/1049 (243 s), obe sobi z dotikom in miško z osvežitvijo po vsaki uganki, zmanjšano gibanje, 2 igralca v obeh sobah do konca, sobe 1–8 na posnetkih nespremenjene, menjave sob brez rasti pomnilnika.
+- Ni preverjeno: pravi telefon, zvok na posluh, prava Supabase, igra z ljudmi. Podrobnosti: dnevnik v `prompts/optikova-hisa/NACRT.md`. Naslednje: faza 09.

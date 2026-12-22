@@ -1,6 +1,6 @@
 # Optikova hiša 08 — sobi 9 in 10: Trgovina 1974 in Zimski vrt
 
-> **Stanje:** ⬜ še ni izvedeno. ⚠️ Ta datoteka vsebuje **rešitve ugank**. Kdor želi sobi igrati brez predznanja, naj je ne bere.
+> **Stanje:** ✅ izvedeno 22. 12. 2026, commit `COMMIT`. Odstopanja in meritve: dnevnik v [`NACRT.md`](NACRT.md). ⚠️ Ta datoteka vsebuje **rešitve ugank**. Kdor želi sobi igrati brez predznanja, naj je ne bere.
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/optikova-hisa/NACRT.md in v celoti izvedi prompts/optikova-hisa/08-trgovina-1974-zimski-vrt.md.«**

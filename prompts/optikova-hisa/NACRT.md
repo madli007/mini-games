@@ -1,7 +1,7 @@
 # Optikova hiša — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **7/12**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
-> Odločitev B: **nadaljuj**. Sklop 3 (faze 06–09, sobe 5–12) je napisan, naslednja je [08](08-trgovina-1974-zimski-vrt.md). ⚠️ Prompti 03, 04 in 06–09 vsebujejo rešitve ugank, 09 tudi konca.
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **8/12**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
+> Odločitev B: **nadaljuj**. Sklop 3 (faze 06–09, sobe 5–12) je napisan, naslednja je [09](09-observatorij-zadnja-soba.md). ⚠️ Prompti 03, 04 in 06–09 vsebujejo rešitve ugank, 09 tudi konca.
 >
 > Izvor: točka N28 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -169,7 +169,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | **Sklop 3: preostala kampanja** | | | | | | |
 | 06 | [Temnica in Kurilnica](06-temnica-kurilnica.md) | sobi 5 in 6, dve leči hkrati, ohlajanje | B | sobi solo in v co-opu, par iz dveh naprav | ✅ | `05c8285` |
 | 07 | [Vinska klet in Arhiv](07-vinska-klet-arhiv.md) | sobi 7 in 8, pretakanje, projektor, konec poglavja 2 | 06 | poglavje 2 solo in v co-opu | ✅ | `3df8c94` |
-| 08 | [Trgovina 1974 in Zimski vrt](08-trgovina-1974-zimski-vrt.md) | sobi 9 in 10, rumena leča kaže prihodnost, posledice | 07 | sobi solo in v co-opu, sobe 1–8 nespremenjene | ⬜ | |
+| 08 | [Trgovina 1974 in Zimski vrt](08-trgovina-1974-zimski-vrt.md) | sobi 9 in 10, rumena leča kaže prihodnost, posledice | 07 | sobi solo in v co-opu, sobe 1–8 nespremenjene | ✅ | `COMMIT` |
 | 09 | [Observatorij in zadnja soba](09-observatorij-zadnja-soba.md) | sobi 11 in 12, žarek, izbira konca | 08 | kampanja od začetka do konca z dvema koncema | ⬜ | |
 | **Sklop 4: peta leča, ponovno igranje in objava** (še ni napisan) | | | | | | |
 | 10 | peta leča | 8 drobcev, vračanje v sobe, skriti konec | 09 | vsi trije konci dosegljivi | ⬜ | |
@@ -319,3 +319,17 @@ Uporabnik odigra sobo in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali 
     rešitev pozna, s pravimi dotiki. Obe sobi s 3 igralci v brskalniku do konca (dejanja je delal bot), tudi trije, ki pretakajo hkrati. Tipkovnica na sodih, klopi in projektorju. Konzola brez napak. V tabeli delitve ni nihče brez dela.
   - **Ni preverjeno:** pravi telefon, zvok na posluh, prava Supabase, odhod hosta v teh dveh sobah v brskalniku (pokrivajo ga testi) in igralec, ki ugank ne pozna.
   - Tveganje »12 sob je preveč dela« je bilo predvideno za pregled po tej fazi: obseg ostane 12 sob, dokler uporabnik ne odloči drugače.
+- **22. 12. 2026, faza 08 (Trgovina 1974 in Zimski vrt, začetek 3. poglavja):**
+  - Obe sobi, `era`, posledice in hiša leta 1974 na začetnem zaslonu po promptu. Kako deluje, je v `games/optikova-hisa/README.md`, »Soba leta 1974«. Soba 9 ima seme 1. sobe, soba 10 `vrt-1` (preverjeno na posnetkih). Uporabnikovih opomb po igranju prejšnjih sob ni bilo.
+  - **Odstopanja:** na pultu v 9. sobi stoji v obeh časih devet stvari, v 1. sobi so videti samo tri od njih; kljuka vrat je v predalu, zato so vrata po odmaknjenem zapahu priprta; hiša leta 1974 je nad hišo danes, ker je po 2. poglavju tam naslednja soba.
+    Zamenjava časov je v `stage.js` in senčilniku (dve novi podobi: leto 1974 s prostim očesom in hladna prihodnost).
+  - **Prihodnost skozi napačno steklo:** isti prostor s spremenjenim podatkom namiga je skozi vsa druga stekla enak do slikovne pike (devet podatkov, vsi pogledi). Pred rešitvijo gred rumeno steklo ob različnih gredah pokaže isto sliko.
+  - **Sobe 1–8:** vseh 40 pogledov (osem sob, pet pogledov) pred spremembo in po njej: razlika največ 2 od 255 stopenj barve, kolikor znaša šum izrisa.
+  - **Popravljeno med igranjem:** stojalo je na širokem zaslonu prestreglo dotik stvari za njim; prava senca kazalca je kazala drugo uro kot namig; napisa pod kolescema je zakrival okvir; klopca je zakrivala dotik lopute; vrečke na sprednjih gredah so zakrivale oznake zadnjih.
+  - **Prostor za drobce pete leče (faza 10):** Trgovina 1974: stena S je prazna. Zimski vrt: stena E med oknom in vogalom. Obe steni sta v začetnem pogledu za kamero.
+  - **Možnosti, če stekla ne uporabiš** (najmanj med 40 semeni): zapahi brez rentgena ali prihodnosti 220; geslo brez UV 24, brez prihodnosti 5; sledi brez toplote ali prihodnosti 3.024; sončna ura brez UV ali prihodnosti 12; cvetovi brez toplote 70, brez UV 24;
+    grede brez toplote ali rentgena 4 (najmanj v sobi; ustavi jih premor po treh napakah).
+  - **Meritve:** 135 testov igre v 5,7 s, vsi testi 1049/1049. Chrome brez okna na namizni kartici, 1280×800: do 311 klicev izrisa in 27.000 trikotnikov na sličico, gradnja sobe pod 35 ms. Osem menjav sob: Trgovina 1974 vedno 576 geometrij in 60 tekstur, Zimski vrt 373 in 55, brez rasti. Sličic na sekundo to pot nismo merili.
+  - **Preverjeno:** namigi obeh sob prebrani s posnetkov; nato je obe sobi do konca odigrala skripta, ki rešitev pozna, s pravimi dotiki (375×812) in kliki (1280×800, z »Manj gibanja«), z osvežitvijo po vsaki uganki (posledice ostanejo). Dva igralca v brskalniku v obeh sobah do konca
+    (dejanja je delal bot): par z dveh naprav, ime »Prihodnost« na steklih, sponi in v menjavi. Tipkovnica na pultu. V tabeli delitve ni nihče brez dela. Konzola brez napak.
+  - **Ni preverjeno:** pravi telefon, zvok na posluh, prava Supabase, odhod hosta v teh dveh sobah v brskalniku (pokrivajo ga testi) in igralec, ki ugank ne pozna.

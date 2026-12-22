@@ -16,12 +16,20 @@ const INSIDE = {
   kurilnica: '<rect x="16" y="24" width="50" height="64" rx="16" fill="#59666b"/><rect x="27" y="58" width="28" height="18" rx="3" fill="#ff8a3a"/><path d="M41 24V0M66 40h40V8h48M106 40v26h46" fill="none" stroke="#c79a45" stroke-width="6"/><circle cx="106" cy="40" r="10" fill="#8d2f2a"/><circle cx="134" cy="66" r="8" fill="#8d2f2a"/>',
   klet: '<path d="M14 88V52a22 22 0 0 1 44 0v36zM66 88V52a22 22 0 0 1 44 0v36zM118 88V60a18 18 0 0 1 36 0v28z" fill="#6b4630"/>',
   arhiv: '<path d="M14 12h132v5H14zM14 40h132v5H14zM14 68h132v5H14z" fill="#7a5a3a"/><path d="M22 20h8v20h-8zM36 20h8v20h-8zM58 20h8v20h-8zM88 48h8v20h-8zM102 48h8v20h-8zM124 48h8v20h-8z" fill="#8fb0b8"/>',
+  trgovina74: '<path d="M0 0h160v92H0z" fill="#8a4f22"/><path d="M12 0v92M36 0v92M60 0v92M84 0v92M108 0v92M132 0v92M156 0v92" stroke="#a8652c" stroke-width="7"/><path d="M20 58h62v34H20zM12 53h78v6H12z" fill="#b0692f"/><path d="M104 14h42v78h-42z" fill="#7a4522"/><path d="M109 40h14v11h-14zM127 40h14v11h-14zM109 55h14v11h-14zM127 55h14v11h-14zM109 70h14v11h-14zM127 70h14v11h-14z" fill="#d08a42"/><circle cx="52" cy="41" r="9" fill="#e0432a" stroke="#ffd070" stroke-width="3"/><path d="M52 50v4" stroke="#ffd070" stroke-width="3"/>',
+  vrt: '<path d="M0 0h160v92H0z" fill="#4f6a48"/><path d="M0 26 80 4l80 22M80 4v88M40 15v77M120 15v77M0 50h160" fill="none" stroke="#a9c0a0" stroke-width="3"/><path d="M14 70h36v18H14zM62 70h36v18H62zM110 70h36v18h-36z" fill="#a8693a"/><path d="M32 70V52M80 70V44M128 70V56" stroke="#2f4a28" stroke-width="4"/><circle cx="32" cy="48" r="9" fill="#e0a83a"/><circle cx="80" cy="40" r="10" fill="#d8624a"/><circle cx="128" cy="52" r="8" fill="#c65a8e"/>',
+  observatorij: '<path d="M30 88a50 50 0 0 1 100 0z" fill="#56698a"/><path d="M74 58 118 18l10 11-44 40z" fill="#c79a45"/><path d="M80 66 62 90M84 66l18 24" stroke="#8a5a36" stroke-width="5"/><path d="M24 22h3M52 12h3M140 48h3" stroke="#ffe9b0" stroke-width="3"/>',
+  zadnja: '<path d="M56 88V22h48v66z" fill="none" stroke="#c9b58c" stroke-width="3" stroke-dasharray="6 6"/><circle cx="94" cy="58" r="3" fill="#c9b58c"/>',
 };
+/** Prvih osem sob kampanje je hiša danes, zadnje štiri so ista hiša leta 1974. */
+const TODAY = 8;
+const ROOF74 = '<div class="oh-roof"><svg viewBox="0 0 320 96" aria-hidden="true"><path d="M246 40V8h22v50z" fill="#8a4a32"/><path d="M160 4 316 94H4z" fill="#7a3f28" stroke="#c98a4a" stroke-width="7" stroke-linejoin="round"/><circle cx="160" cy="50" r="13" fill="#ffd98a" stroke="#e0b070" stroke-width="4"/><path d="M147 50h26M160 37v26" stroke="#e0b070" stroke-width="3"/></svg><small>Ista hiša, leto 1974</small></div>';
 const ROOF = '<div class="oh-roof"><svg viewBox="0 0 320 96" aria-hidden="true"><path d="M246 40V8h22v50z" fill="#4a2f22"/><path d="M160 4 316 94H4z" fill="#1a1310" stroke="#6d4327" stroke-width="7" stroke-linejoin="round"/><circle cx="160" cy="56" r="13" fill="#0c0908" stroke="#57442f" stroke-width="4"/><path d="M147 56h26M160 43v26" stroke="#57442f" stroke-width="3"/></svg><small>Podstrešje · zaklenjeno</small></div>';
 
 /** o: { progress, run (soba v teku ali null), test (id preizkusne sobe iz naslova), settings: { muted, calm } } */
 export function drawMenu(el, { progress, run, test, settings, guest = false }) {
   const extra = Object.values(ROOMS).filter(r => r.test && (r.id === test || r.id === run?.room));
+  const back = CAMPAIGN.some(({ id }, i) => i >= TODAY && (unlocked(id, progress.rooms) || run?.room === id));      // po 2. poglavju
   /** Soba v prerezu hiše. */
   const cell = ({ id, name }, i) => {
     const best = progress.rooms[id], can = unlocked(id, progress.rooms), now = run?.room === id;
@@ -37,7 +45,8 @@ export function drawMenu(el, { progress, run, test, settings, guest = false }) {
     <section class="mg-card mg-card--glow mg-cover oh-hero"><div><h1 class="mg-title">Optikova hiša</h1>
       <p>Stari optik Vid je izginil in za sabo zaklenil hišo. Ostala so štiri stekla in vsako pokaže isto sobo drugače.</p></div>
       ${run ? `<button class="mg-btn mg-btn--primary mg-btn--big" data-do="resume">Nadaljuj: ${ui.esc(ROOMS[run.room].name)} · ${mmss(run.ms)}</button>` : ''}</section>
-    <section class="oh-house" aria-label="Prerez hiše">${ROOF}${CAMPAIGN.map(cell).join('')}<div class="oh-ground"><small>Klet · z jedilnim dvigalom</small></div></section>
+    ${back ? `<section class="oh-house oh-1974" aria-label="Prerez hiše leta 1974">${ROOF74}${CAMPAIGN.map((r, i) => (i < TODAY ? '' : cell(r, i))).join('')}</section>` : ''}
+    <section class="oh-house" aria-label="Prerez hiše">${ROOF}${CAMPAIGN.slice(0, TODAY).map(cell).join('')}<div class="oh-ground"><small>Klet · z jedilnim dvigalom</small></div></section>
     ${extra.length ? `<section class="mg-card"><h2>Preizkusne sobe</h2><ul class="oh-rooms">${extra.map(r => row(r, null)).join('')}</ul></section>` : ''}
     <section class="mg-card oh-coop"><h2>Skupaj, 2–4 igralci</h2><p>Vsak na svoji napravi, stekla so razdeljena: kar vidiš ti, drugi ne vidijo. Povejte si, kaj je v sobi.</p>
       ${guest ? '<p><b>Gost lahko igra samo sam; za skupno sobo potrebuješ vzdevek.</b></p>' : ''}
@@ -60,7 +69,7 @@ export function drawMenu(el, { progress, run, test, settings, guest = false }) {
 export function finishModal(room, state, ms, next, coop = false) {
   const n = hintCount(state);
   return ui.modal({
-    title: room.chapter?.title || 'Vrata so odprta', dismissible: false,
+    title: room.chapter?.title || room.exit.open || 'Vrata so odprta', dismissible: false,
     html: `<div class="oh-end">${room.chapter ? `<p>${ui.esc(room.chapter.text)}</p>` : ''}${starsHTML(starsFor(n))}<dl><dt>Čas</dt><dd>${mmss(ms)}</dd><dt>Namigi</dt><dd>${n}</dd></dl></div>`,
     actions: coop ? [{ label: 'Naprej', value: null, kind: 'primary' }] : [{ label: 'Še enkrat', value: 'again' }, ...(room.test ? [{ label: 'Druge šifre', value: 'shuffle' }] : []), { label: 'Naprej', value: next ? 'next' : null, kind: 'primary' }],
   });

@@ -14,6 +14,7 @@ body.oh { --bg: #14100e; --ink: #f3e9d6; --dim: #b9a98f; --line: rgba(243,233,21
 .oh-house { width: 100%; max-width: 460px; margin: 0 auto; display: grid; grid-template: "roof roof" auto "otroska jedilnica" 1fr "trgovina delavnica" 1fr "tla tla" auto "temnica kurilnica" 1fr "klet arhiv" 1fr / 1fr 1fr; gap: 6px; }
 .oh-roof { grid-area: roof; position: relative; text-align: center; margin: 0 -4px -6px; } .oh-roof svg { display: block; width: 100%; } .oh-roof small { position: absolute; left: 0; right: 0; bottom: 5px; }
 .oh-ground { grid-area: tla; margin: 2px -6px; padding: 4px 0 5px; text-align: center; background: repeating-linear-gradient(100deg, #2b2019 0 9px, #241a14 9px 17px); border-top: 5px solid #4a3a2c; border-radius: 3px; }
+.oh-1974 { grid-template: "roof roof" auto "observatorij zadnja" 1fr "trgovina74 vrt" 1fr / 1fr 1fr; margin-bottom: 14px; } .oh-1974 .oh-roof small { color: #fff0d0; }
 .oh-house small { color: var(--dim); font-size: 14px; }
 .oh-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 132px; padding: 6px 6px 10px; font: inherit; color: var(--ink); background: #15100d; border: 3px solid #4a3a2c; border-radius: 4px; cursor: pointer; touch-action: manipulation; }
 .oh-cell svg { width: 100%; flex: 1; filter: brightness(.35) saturate(.4); } .oh-cell:disabled { cursor: default; color: var(--dim); }
@@ -109,3 +110,6 @@ body.oh { --bg: #14100e; --ink: #f3e9d6; --dim: #b9a98f; --line: rgba(243,233,21
 #clasp > * { flex: none; margin-bottom: 26px; white-space: nowrap; pointer-events: auto; } #clasp > button { border: 2px solid var(--gold); background: #2c2019; min-height: 44px; font-size: 14.5px; }
 #clasp > span { padding: 6px 12px; border-radius: 12px; background: var(--gold); color: #22160a; font-weight: 700; font-size: 14.5px; }
 #notes .strip button > span { position: absolute; left: 2px; bottom: 2px; display: flex; gap: 2px; } #notes .strip button > span svg { position: static; }
+/* rumeno steklo v letu 1974: peščena ura se obrne, po rešeni uganki steklo utripne */
+.lens.turn svg { animation: turn 1.5s cubic-bezier(.5,0,.3,1) .2s; } .lens.blink { animation: blink .8s 2; }
+@keyframes turn { to { transform: rotate(180deg); } } @keyframes blink { 50% { box-shadow: 0 0 26px 4px var(--c); border-color: var(--c); } }

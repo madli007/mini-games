@@ -1,5 +1,5 @@
 /* OPTIKOVA HIŠA — sound.js: Kenney Interface Sounds, Impact Sounds in Music Jingles (CC0), ostalo sinteza WebAudio; sinteza je tudi rezerva. */
-const FILES = { lens: ['steklo1', 'steklo2'], wheel: ['kolesce'], key: ['tipka'], bell: ['zvonec'], wood: ['les'], metal: ['kovina'], step: ['korak1', 'korak2'], drawer: ['predalcek'], glass: ['steklo3'], power: ['stikalo'], heavy: ['kovina2'], plate: ['kroznik1', 'kroznik2'], thud: ['zagozda'], cage: ['dvigalo'], chapter: ['poglavje'], point: ['poglej'], swap: ['menjava'], clip: ['spona'], brick: ['opeka'], valve: ['ventil'], pipe: ['cev'], enlarger: ['povecevalnik'], cup: ['kozarec1', 'kozarec2'], barrel: ['sod'], knob: ['gumb'], projector: ['projektor'], rail: ['nosilec'], chapter2: ['poglavje2'] };
+const FILES = { lens: ['steklo1', 'steklo2'], wheel: ['kolesce'], key: ['tipka'], bell: ['zvonec'], wood: ['les'], metal: ['kovina'], step: ['korak1', 'korak2'], drawer: ['predalcek'], glass: ['steklo3'], power: ['stikalo'], heavy: ['kovina2'], plate: ['kroznik1', 'kroznik2'], thud: ['zagozda'], cage: ['dvigalo'], chapter: ['poglavje'], point: ['poglej'], swap: ['menjava'], clip: ['spona'], brick: ['opeka'], valve: ['ventil'], pipe: ['cev'], enlarger: ['povecevalnik'], cup: ['kozarec1', 'kozarec2'], barrel: ['sod'], knob: ['gumb'], projector: ['projektor'], rail: ['nosilec'], chapter2: ['poglavje2'], peg: ['zatic'], soil: ['zemlja'], hatch: ['loputa'] };
 let ctx = null, master = null, muted = false, noiseBuf = null;
 const buf = {};
 
@@ -92,6 +92,9 @@ const SYNTH = {
   barrel: () => { tone(92, 0.26, { type: 'triangle', gain: 0.35, to: 52 }); noise(0.08, { from: 500, to: 200, gain: 0.35, attack: 0.003 }); },
   /** Sod se kotali po kamnitih tleh. */
   roll: () => { noise(1.6, { from: 130, to: 90, gain: 0.8, attack: 0.3 }); for (let i = 0; i < 6; i++) tone(70, 0.1, { type: 'triangle', gain: 0.2, at: 0.1 + i * 0.25, to: 48 }); },
+  peg: () => { noise(0.02, { from: 3600, to: 1900, gain: 0.3, attack: 0.001 }); tone(620, 0.1, { type: 'triangle', gain: 0.1, to: 480 }); },
+  soil: () => noise(0.14, { from: 700, to: 260, gain: 0.4, attack: 0.01 }),
+  hatch: () => { tone(105, 0.22, { type: 'triangle', gain: 0.32, to: 62 }); noise(0.07, { from: 800, to: 300, gain: 0.3, attack: 0.002 }); },
   knob: () => noise(0.03, { from: 3000, to: 1600, gain: 0.35, attack: 0.002 }),
   rail: () => noise(0.05, { from: 2400, to: 3200, gain: 0.2, attack: 0.004 }),
   projector: () => { noise(0.05, { from: 2200, to: 900, gain: 0.35, attack: 0.002 }); tone(100, 1.2, { type: 'sawtooth', gain: 0.04, to: 118 }); },

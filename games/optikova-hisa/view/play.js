@@ -22,7 +22,7 @@ export function createPlayer(canvas, makeHud, hooks) {
 
   const elapsed = () => (net ? Math.round(net.elapsed()) : Math.round(ms + (since === null ? 0 : performance.now() - since)));
   /** Leče, skozi katere lahko gledam (v co-opu samo moje). */
-  const mine = () => (net ? net.lenses() : state.lenses), lensBar = () => hud.lenses(state, pick, net, mate);
+  const mine = () => (net ? net.lenses() : state.lenses), lensBar = () => hud.lenses(state, pick, net, mate, room.era);
   let pick = 'oko', base = 'oko', mate = null;                                                    // moji leči (ena ali »a+b«), prva od njiju in soigralčeva leča, zložena čez mojo
   const run = on => { if (on === (since !== null)) return; if (on) since = performance.now(); else { ms = elapsed(); since = null; } };
   const later = (f, t) => { const id = setTimeout(() => { timers.delete(id); f(); }, t); timers.add(id); };
@@ -33,6 +33,8 @@ export function createPlayer(canvas, makeHud, hooks) {
   function anim(t, f, done) { anims.add({ t: performance.now(), ms: calm ? 1 : t, f, done }); }
   const spotOf = id => S.spots.find(s => s.id === id), lockSpot = id => S.spots.find(s => s.lock === id);
   const said = t => (typeof t === 'function' ? t(state) : t);                                      // besedilo mesta je lahko odvisno od stanja
+  /** Izhod je v drugem času: skozi gre le, kdor ga vidi (room.exit.through = leča). */
+  const shut = () => !!room.exit.through && !parts(pick).includes(room.exit.through);
   const nameOf = s => (typeof s.name === 'function' ? s.name(state) : s.name);
   const here = () => C.focus && spotOf(C.focus.id);
   const names = () => hud.spots(S.spots.map(s => ({ id: s.id, name: nameOf(s) })), enter);
@@ -65,7 +67,7 @@ export function createPlayer(canvas, makeHud, hooks) {
         for (const x of S.locks[id]?.acts?.() || []) out.push(x.set ? { label: x.label, a: { t: 'set', id, ...x.set } } : x);
         const go = T.try || 'Poskusi';
         if (left > 0) out.push(room.puzzles.find(p => p.id === id).lock.type === 'order' ? { note: `Premor ${left} s` } : { label: `Premor ${left} s`, main: true, off: true });
-        else if (id === EXIT) out.push({ label: go, a: { t: 'exit' }, main: true }); else if (room.puzzles.find(p => p.id === id).lock.type !== 'order') out.push({ label: go, a: { t: 'try', id }, main: true });
+        else if (id === EXIT && shut()) out.push({ note: said(T.shut) }); else if (id === EXIT) out.push({ label: go, a: { t: 'exit' }, main: true }); else if (room.puzzles.find(p => p.id === id).lock.type !== 'order') out.push({ label: go, a: { t: 'try', id }, main: true });
       }
     }
     for (const i of lying) out.push({ label: `Vzemi: ${itemOf(room, i).name.toLowerCase()}`, a: { t: 'take', item: i }, main: true });
@@ -84,7 +86,7 @@ export function createPlayer(canvas, makeHud, hooks) {
     net?.look(C.focus?.id || null, parts(pick));
     mate = findMate();
     const shown = mate ? pairKey([pick, mate.lens]) : pick;
-    lensBar(); refit();
+    lensBar(); if (room.exit.through) acts(); refit();
     if (shown === L.mode) return;
     dim(); L.set(shown, performance.now()); sound.lensSound(shown); dirty = true;
   }
@@ -126,6 +128,7 @@ export function createPlayer(canvas, makeHud, hooks) {
     sound.unlock();
     if (a.t === 'touch') { const tool = missing(room, state, a.id); if (!tool) return; a = state.items[tool] === 'inv' ? { t: 'use', item: tool, on: a.id } : { t: 'try', id: a.id }; }
     if (net?.watch) return;
+    if (a.t === 'exit' && isOpen(room, state, EXIT) && shut()) { hud.say(said(textOf(EXIT).shut)); sound.play('tick'); return; }
     const r = applyAction(room, state, { ...a, at: elapsed() });
     if (net && !(r.events.length && r.events.every(e => LOCAL.includes(e.t)))) return void net.act(a);   // o vsem, kar spremeni sobo, odloči host
     if (!r.events.length) return;
@@ -191,7 +194,7 @@ export function createPlayer(canvas, makeHud, hooks) {
     const p = S.poses[id] || {}, mine = game, turn = flow, other = p.look && spotOf(p.look), film = p.film;
     if (p.say && (own || near(id))) later(() => { const t = said(p.say); if (t) hud.say(t, 5200); }, p.sayAt ?? 900);
     const go = () => { (p.sound || []).forEach((n, i) => later(() => sound.play(n), i * 60)); if (p.f) anim(p.ms || 600, k => { p.f(p.raw ? k : io(k)); if (film && !calm) { film.follow(k, film.view); C.touch(); } }, () => S.shadows()); if (!calm) for (const [t, n, o] of p.cues || []) later(() => sound.play(n, o), t); };
-    if (id !== EXIT) later(() => sound.play('good'), 320);
+    if (id !== EXIT) { later(() => sound.play('good'), 320); if (room.era === 1974) later(() => hud.nudge('blink'), 1500); }       // posledica je vidna skozi rumeno steklo
     if (!other || !own) { go(); const s = lockSpot(id); if (s?.after && C.focus?.id === s.id) C.go(s.after, performance.now(), 800); return; }
     busy = true;
     await wait(900); if (mine !== game) return; if (turn !== flow) { p.f?.(1); return; }
@@ -225,7 +228,7 @@ export function createPlayer(canvas, makeHud, hooks) {
       const k = Math.min((w * 0.97) / C.focus.w, h / C.focus.h), a = Math.min(w, C.focus.w * k * 1.05), b = Math.min(h, C.focus.h * k * 1.05);
       x = (w - a) / 2; y += (h - b) / 2; w = a; h = b;
     }
-    hud.notes.pin(canvas, { x, y, w, h }, L.mode, C.focus ? nameOf(here()) : 'Soba');
+    hud.notes.pin(canvas, { x, y, w, h }, L.mode, C.focus ? nameOf(here()) : 'Soba', room.era);
     sound.unlock(); sound.play('pin'); hud.say('Pripeto v beležko.', 1200); dirty = true;
   }
 
@@ -310,6 +313,7 @@ export function createPlayer(canvas, makeHud, hooks) {
       busy = scene = false; pick = base = 'oko'; mate = null; lensBar(); usedLens = false; last = 0; run(!document.hidden);
       requestAnimationFrame(loop);
       still = performance.now();
+      if (room.intro && elapsed() < 4000 && !state.solved.length) later(() => { hud.nudge('turn'); hud.say(room.intro, 6000); }, 900);
       S.spots.forEach((s, i) => later(() => {                                                      // ob vstopu se predmeti enkrat narahlo zasvetijo
         if (!calm) flash(s, 0.42);
       }, 900 + i * 260));

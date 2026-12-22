@@ -11,17 +11,21 @@ const PAST = new Set(['oko', 'preteklost']);
 export function createStage(room) {
   const scene = new THREE.Scene(), things = [], owned = new Set(), clues = [], items = [], lights = [], walls = [];
   let applied = null, state = null;
+  /* Kateri čas kaže kateri pogled (edino mesto). Običajna soba: oko in tri leče danes, rumena leto 1974. Soba leta 1974 (era: 1974): oko in tri leče 1974, rumena danes. */
+  const flip = room.era === 1974, NOW = flip ? 'preteklost' : 'oko', THEN = flip ? 'oko' : 'preteklost';
+  /** Podoba predmeta, ki obstaja samo v enem času: pusti le poglede tega časa. */
+  const only = (look, era) => (era === 'both' ? look : Object.fromEntries(Object.entries(look).filter(([m]) => ((m === 'preteklost') !== flip) === (era === 'past'))));
   const keep = t => { owned.add(t); return t; };
 
   /** mats: material za vsako lečo; brez vnosa je predmet skoznjo neviden. */
   function reg(obj, mats) { obj.userData.mats = mats; things.push(obj); applied = null; return obj; }
   /** Navaden predmet. era: 'both' | 'now' | 'past'; x: gostota za rentgen; temp: temperatura. */
   function solid(parent, geo, mat, { era = 'both', past = mat, x = 'soft', temp = 0.1, lines = true, cast = true, at = null } = {}) {
-    const m = new THREE.Mesh(geo, mat), now = era !== 'past';
-    reg(m, { oko: now ? mat : null, preteklost: era !== 'now' ? past : null, toplota: now ? thermal(temp) : null, uv: now ? uvFace : null, rentgen: now && x ? XRAY[x] : null });
+    const m = new THREE.Mesh(geo, mat), here = era !== (flip ? 'now' : 'past');                     // here: obstaja v času, v katerem stojim
+    reg(m, { [NOW]: era !== 'past' ? mat : null, [THEN]: era !== 'now' ? past : null, toplota: here ? thermal(temp) : null, uv: here ? uvFace : null, rentgen: here && x ? XRAY[x] : null });
     m.castShadow = cast; m.receiveShadow = true;
     if (at) m.position.set(...at);
-    if (lines && now) { const l = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28), uvLine); reg(l, { uv: uvLine, rentgen: x ? xLine : null }); m.add(l); }
+    if (lines && here) { const l = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28), uvLine); reg(l, { uv: uvLine, rentgen: x ? xLine : null }); m.add(l); }
     parent.add(m);
     return m;
   }
@@ -53,7 +57,7 @@ export function createStage(room) {
       show(i.at, at === 'mesto' && (from === 'start' || isSolved(state, from) || isOpen(room, state, from)));        // rentgen ga pred časom ne izda
       if (i.used) show(i.used, at === EXIT || room.puzzles.some(p => p.id === at));
     }
-    for (const l of lights) l.group.visible = l.era === (mode === 'preteklost' ? 'preteklost' : 'oko');
+    for (const l of lights) l.group.visible = (l.era === 'preteklost') === ((mode === 'preteklost') !== flip);
     for (const o of things) { const k = o.userData.mats[mode] || (pair && o.userData.mats[pair]); o.visible = !!k && !o.userData.off; if (k) o.material = k; }
   }
 
@@ -89,7 +93,7 @@ export function createStage(room) {
   }
 
   return {
-    scene, room, reg, solid, inner, decal, keep, clue, item, spot, grab, ring, halo, viewOf, spots, grabs, items, lights, walls,
+    scene, room, NOW, THEN, only, reg, solid, inner, decal, keep, clue, item, spot, grab, ring, halo, viewOf, spots, grabs, items, lights, walls,
     locks: {}, act() {}, poke() {},                                  // oboje nastavi view/play.js: dejanje; prikaz ključavnice se je spremenil
     get state() { return state; },
     set(s) { state = s; applied = null; },

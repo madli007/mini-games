@@ -115,7 +115,7 @@ export function createKit(room, palette = {}) {
   /** Slika: danes le madež in žebelj, leta 1974 okvir z motivom draw(c, 376, 488). clue = namig, ki ga nosi: pred časom je okvir zakrit. */
   function picture(wall, x, y, draw, { frame = M.dark, clue = null } = {}) {
     const o = { era: 'past', lines: false }, sheet = f => lam('#fff', { map: tex(376, 488, f) });
-    decal(wall, 0.5, 0.64, blank, { oko: P.stain.map(v => v * 0.97) }, [x, y, 0.004]);
+    decal(wall, 0.5, 0.64, blank, { [S.NOW]: P.stain.map(v => v * 0.97) }, [x, y, 0.004]);
     inner(wall, disc(0.012, 0.1, 10), 'bone', [x, y + 0.27, -0.01]);
     solid(wall, box(0.52, 0.66, 0.03), frame, { ...o, at: [x, y, 0.016] });
     const art = solid(wall, new THREE.PlaneGeometry(0.47, 0.61), sheet(c => { c.fillStyle = '#f7ecd0'; c.fillRect(0, 0, 376, 488); c.strokeStyle = '#c9b184'; c.lineWidth = 5; c.strokeRect(12, 12, 352, 464); draw(c, 376, 488); }), { ...o, cast: false, at: [x, y, 0.0325] });
@@ -129,7 +129,7 @@ export function createKit(room, palette = {}) {
     return decal(parent, w, h, glyphs(W, H, c => { c.font = `bold ${size}px Georgia, serif`; lines.forEach((t, i) => c.fillText(t, W / 2, H / 2 + (i - (lines.length - 1) / 2) * size * 1.25, W - 24)); }), look, [at[0], at[1], at[2] + 0.012]);
   };
   /** Kratka oznaka (številka, črka), vidna skozi vse leče; ink = barva s prostim očesom. */
-  const label = (parent, text, size, at, ink = [0.03, 0.024, 0.02]) => decal(parent, size * Math.max(1, text.length * 0.62), size, glyphs(Math.round(96 * Math.max(1, text.length * 0.62)), 96, (c => { c.font = 'bold 78px Georgia, serif'; c.fillText(text, 48 * Math.max(1, text.length * 0.62), 52); })), { oko: ink, preteklost: ink, toplota: 0.3, uv: [0.1, 0.06, 0.3], rentgen: [0.2, 0.5, 0.32] }, at);
+  const label = (parent, text, size, at, ink = [0.03, 0.024, 0.02], era = 'both') => decal(parent, size * Math.max(1, text.length * 0.62), size, glyphs(Math.round(96 * Math.max(1, text.length * 0.62)), 96, (c => { c.font = 'bold 78px Georgia, serif'; c.fillText(text, 48 * Math.max(1, text.length * 0.62), 52); })), S.only({ oko: ink, preteklost: ink, toplota: 0.3, uv: [0.1, 0.06, 0.3], rentgen: [0.2, 0.5, 0.32] }, era), at);
   /** Vhodna vrata s kljuko; vrne { door (vrti y), lever (vrti z), at: [x, y] kljuke v vratih }. */
   function door(wall, x, { w = 0.94, h = 2.08 } = {}) {
     const street = tex(128, 256, (c, a, b) => { const g = c.createLinearGradient(0, 0, 0, b); g.addColorStop(0, '#1b2744'); g.addColorStop(0.6, '#4b5f86'); g.addColorStop(1, '#222b3d'); c.fillStyle = g; c.fillRect(0, 0, a, b); const r = c.createRadialGradient(80, 80, 2, 80, 80, 60); r.addColorStop(0, '#fff3c4'); r.addColorStop(1, 'rgba(255,220,140,0)'); c.fillStyle = r; c.fillRect(0, 0, a, b); });
@@ -227,27 +227,27 @@ export function createKit(room, palette = {}) {
       if (i < pts.length - 1) inner(parent, new THREE.SphereGeometry(r, 8, 6), kind).position.copy(b);
     }
   }
-  /** Ud ali palica med točkama (samo leto 1974; za ljudi, ujete sredi giba). */
-  function limb(g, a, b, r, m) {
-    const A = V(...a), B = V(...b), o = solid(g, new THREE.CapsuleGeometry(r, A.distanceTo(B), 5, 12), m, { era: 'past', lines: false });
+  /** Ud ali palica med točkama (privzeto samo leto 1974; za ljudi, ujete sredi giba). */
+  function limb(g, a, b, r, m, era = 'past') {
+    const A = V(...a), B = V(...b), o = solid(g, new THREE.CapsuleGeometry(r, A.distanceTo(B), 5, 12), m, { era, lines: false });
     o.position.copy(A).lerp(B, 0.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), B.sub(A).normalize());
     return o;
   }
   /** Človek leta 1974, ujet sredi giba, vedno brez obraza; gleda v +z. h = višina do temena (tudi pri sedečem velja višina stoječega),
-      head = velikost glave (otroci 1,25), arms = [leva, desna] kot { e: komolec, h: dlan } glede na trup. Vrne { g, up, head, hands: [leva, desna] }. */
-  function person(parent, at, ry = 0, { h = 1.72, coat = '#857b68', legs = '#3a3a46', hair = '#6e675c', skin = '#b07a52', sit = false, skirt = false, head: hs = 1, lean = 0, turn = 0, arms = [] } = {}) {
-    const o = { era: 'past', lines: false }, g = group(parent, at, ry), y0 = sit ? 0.5 : 0.84, [c, l, r, s] = [coat, legs, hair, skin].map(x => lam(x)), ball = (q, a = 18, b = 12) => new THREE.SphereGeometry(q, a, b);
+      head = velikost glave (otroci 1,25), arms = [leva, desna] kot { e: komolec, h: dlan } glede na trup, era 'now' = človek iz našega časa. Vrne { g, up, head, hands: [leva, desna] }. */
+  function person(parent, at, ry = 0, { h = 1.72, coat = '#857b68', legs = '#3a3a46', hair = '#6e675c', skin = '#b07a52', sit = false, skirt = false, head: hs = 1, lean = 0, turn = 0, arms = [], era = 'past' } = {}) {
+    const o = { era, lines: false }, part = (q, a, b, k, m) => limb(q, a, b, k, m, era), g = group(parent, at, ry), y0 = sit ? 0.5 : 0.84, [c, l, r, s] = [coat, legs, hair, skin].map(x => lam(x)), ball = (q, a = 18, b = 12) => new THREE.SphereGeometry(q, a, b);
     g.scale.setScalar(h / (1.58 + 0.15 * hs));
-    for (const x of [-0.1, 0.1]) if (sit) { limb(g, [x, 0.53, 0.02], [x, 0.53, 0.4], 0.08, l); limb(g, [x, 0.5, 0.42], [x, 0.08, 0.44], 0.062, l); } else limb(g, [x, 0.07, x * 0.3], [x, 0.8, 0], 0.075, l);
+    for (const x of [-0.1, 0.1]) if (sit) { part(g, [x, 0.53, 0.02], [x, 0.53, 0.4], 0.08, l); part(g, [x, 0.5, 0.42], [x, 0.08, 0.44], 0.062, l); } else part(g, [x, 0.07, x * 0.3], [x, 0.8, 0], 0.075, l);
     if (skirt) solid(g, sit ? box(0.42, 0.14, 0.5) : cyl(0.3, 0.5, 20, 0.17), c, { ...o, at: sit ? [0, 0.55, 0.2] : [0, 0.62, 0] });
     const up = group(g, [0, y0, 0]); up.rotation.x = lean;
     solid(up, cyl(0.205, 0.56, 20, 0.175), c, { ...o, at: [0, 0.24, 0] }); solid(up, ball(0.195, 20, 12), c, { ...o, at: [0, 0.5, 0] }).scale.set(1, 0.5, 0.8);
-    limb(up, [0, 0.54, 0], [0, 0.64, 0.01], 0.052, s);
+    part(up, [0, 0.54, 0], [0, 0.64, 0.01], 0.052, s);
     const top = group(up, [0, 0.74, 0.015]); top.rotation.y = turn;
     solid(top, ball(0.128 * hs, 22, 16), s, o).scale.set(0.92, 1.08, 1); solid(top, ball(0.139 * hs, 22, 14), r, { ...o, at: [0, 0.022, -0.028] }).scale.set(0.96, 0.92, 0.94);
     const hands = [-1, 1].map((k, i) => {
       const a = arms[i] || {}, e = a.e || [k * 0.27, 0.27, 0.06], p = a.h || [k * 0.15, 0.2, 0.32];
-      limb(up, [k * 0.19, 0.49, 0], e, 0.055, c); limb(up, e, p, 0.045, c); solid(up, ball(0.05, 12, 10), s, { ...o, at: p });
+      part(up, [k * 0.19, 0.49, 0], e, 0.055, c); part(up, e, p, 0.045, c); solid(up, ball(0.05, 12, 10), s, { ...o, at: p });
       return group(up, p);
     });
     return { g, up, head: top, hands };

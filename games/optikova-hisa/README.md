@@ -2,7 +2,7 @@
 
 Escape room v 3D maketi: štiri stekla (toplota, UV, rentgen, preteklost) pokažejo isto sobo vsako drugače. Načrt serije in pravila ugank:
 [`prompts/optikova-hisa/NACRT.md`](../../prompts/optikova-hisa/NACRT.md).
-Stanje: »kmalu«. Igralni sta 1. poglavje (Trgovina, Delavnica, Otroška soba, Jedilnica) in 2. poglavje (Temnica, Kurilnica, Vinska klet, Arhiv stekel), sam ali v skupini 2–4. Preizkusna (`?soba=preizkus`) in vzorčna soba
+Stanje: »kmalu«. Igralni sta 1. poglavje (Trgovina, Delavnica, Otroška soba, Jedilnica), 2. poglavje (Temnica, Kurilnica, Vinska klet, Arhiv stekel) in začetek 3. poglavja (Trgovina 1974, Zimski vrt), sam ali v skupini 2–4. Preizkusna (`?soba=preizkus`) in vzorčna soba
 (`?soba=vzorec`) sta dosegljivi samo prek naslova.
 
 Naslov: `?soba=<id>` odpre ali nadaljuje preizkusno sobo, `&seme=…` jo začne z drugimi šiframi, `&meri=1` pokaže sličice na sekundo in pomnilnik.
@@ -34,7 +34,7 @@ Skupna igra: `?room=KODA` pridružitev, `&zamik=120&izguba=5` umetna zakasnitev 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (65 modulov, 6044 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (71 modulov, 6657 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs optikova-hisa`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -42,7 +42,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (65 modulov, 6044 vrstic). Preberi to,
 | `cloud.js` | 53 | napredek in soba v teku na strežniku (shared/progress.js → game_saves). | `progressKey`, `roomKey`, `EMPTY`, `checkProgress`, `mergeProgress`, `withResult` … (+4) |
 | `engine/locks.js` | 142 | pet vrst ključavnic (kolesca, stikala, vrstni red, mesta, pretakanje): vse vrednosti, premiki in začetna lega. | `LOCK_TYPES`, `lockSize`, `lockValues`, `lockStart`, `lockFull`, `lockOk` … (+2) |
 | `engine/rng.js` | 3 | PRNG iz semena (isti kot v Arkani); drugega naključja v engine/ in rooms/ ni. | `rngFrom`, `rnd`, `rint`, `shuffle` |
-| `engine/room.js` | 201 | stanje sobe in dejanja za katerokoli sobo; applyAction(soba, stanje, dejanje) → { state, events }. Pravilna je vrednost, ki ustreza vsem namigom … | `V`, `LENSES`, `clueAfter`, `puzzleOf`, `itemOf`, `sourceOf` … (+24) |
+| `engine/room.js` | 202 | stanje sobe in dejanja za katerokoli sobo; applyAction(soba, stanje, dejanje) → { state, events }. Pravilna je vrednost, ki ustreza vsem namigom … | `V`, `LENSES`, `clueAfter`, `puzzleOf`, `itemOf`, `sourceOf` … (+24) |
 | `engine/solver.js` | 31 | splošni reševalnik: možne vrednosti ključavnice z danimi lečami in pot od začetka sobe do izhoda. | `candidates`, `solve` |
 | `game.js` | 173 | zagon, začetni zaslon, odpiranje in nadaljevanje sob, shranjevanje. | — |
 | `net/lenses.js` | 49 | delitev leč med igralce: { leča: [igralci] }. Osnovna delitev (deal), odhod igralca (release), menjava (swap) in skupna leča za tistega, ki bi … | `lensesOf`, `deal`, `release`, `canSwap`, `swap`, `useful` … (+1) |
@@ -50,30 +50,32 @@ Ustvarjeno iz komentarjev na vrhu modulov (65 modulov, 6044 vrstic). Preberi to,
 | `net/table.js` | 176 | skupna igra na tej napravi: soba huba, lobby z izbiro sobe, vozlišče (protocol.js) ↔ prikaz sobe, vrnitev po osvežitvi in konec. | `createCoop` |
 | `rooms/arhiv.js` | 76 | 8. soba kampanje (velika, konec 2. poglavja): kartoteka s stekli, optična klop in projektor, v katerega gredo vsa štiri stekla. | `PICTURES`, `MARKS`, `GLASSES` |
 | `rooms/delavnica.js` | 80 | 2. soba kampanje (še rentgen): zobniki v zaprti omarici, žice v steni in brus. | `gearTurn` |
-| `rooms/index.js` | 27 | register sob, vrstni red kampanje in pravilo, katera soba je odprta. | `ROOMS`, `CAMPAIGN`, `unlocked`, `nextRoom` |
+| `rooms/index.js` | 30 | register sob, vrstni red kampanje in pravilo, katera soba je odprta. | `ROOMS`, `CAMPAIGN`, `unlocked`, `nextRoom` |
 | `rooms/jedilnica.js` | 60 | 4. soba kampanje (vse štiri leče, večja): pogrnjena miza, ura in sef; izhod je dvigalo v klet. | `GUESTS` |
 | `rooms/klet.js` | 121 | 7. soba kampanje (sprememba, ki jo vidiš samo skozi lečo): kozarci s pravili, pretakanje med sodi in vrata z grozdi. | `MARKS`, `CAPS`, `BUNCHES`, `RULES`, `barrelText` |
 | `rooms/kurilnica.js` | 78 | 6. soba kampanje (toplota se ohlaja, zato pove vrstni red): ročaji, razdelilniki na ceveh in kotel. | `SIGNS`, `PLATES`, `WAYS` |
 | `rooms/otroska.js` | 78 | 3. soba kampanje (še preteklost): zavite igrače, merilo za višino in vlakec. | `TOYS`, `KIDS`, `CARGO` |
 | `rooms/preizkus.js` | 29 | preizkusna soba s tremi ugankami iz prototipa (predal, ura, sef); sestavljena iz skupnih ugank. | — |
 | `rooms/sef.js` | 35 | uganka s tipkami sefa (preizkusna soba in Jedilnica): prsti, zvonec, živali in njihov vrstni red na steni. | `ANIMALS`, `safeData`, `safePuzzle` |
-| `rooms/tablica.js` | 41 | uganka s tablico za preverjanje vida (preizkusna soba in Trgovina): podatki, namigi in rešitev. | `chartData`, `chartPuzzle` |
+| `rooms/tablica.js` | 42 | uganka s tablico za preverjanje vida (preizkusna soba in Trgovina): podatki, namigi in rešitev. | `chartData`, `chartPuzzle` |
 | `rooms/temnica.js` | 90 | 5. soba kampanje (dve leči hkrati, dvojno držalo): stekleni negativi, kadi s števčniki in zazidana odprtina. | `SEGMENTS`, `BATHS` |
 | `rooms/trgovina.js` | 74 | 1. soba kampanje (toplota in UV): omara s predalčki, tablica za vid in recept za očala. | `FRAMES`, `SYMBOLS` |
+| `rooms/trgovina74.js` | 79 | 9. soba kampanje: ista trgovina leta 1974 z istimi podatki kot 1. soba; rumeno steklo kaže prihodnost. | `THINGS`, `PINS`, `DRAWERS` |
 | `rooms/ura.js` | 37 | uganka z uro na treh mestih in žico v steni (preizkusna soba in Jedilnica): podatki, namigi in rešitev. | `clockText`, `clockData`, `clockPuzzle` |
+| `rooms/vrt.js` | 84 | 10. soba kampanje (leto 1974, dejanje v preteklosti spremeni sedanjost): sončna ura, cvetovi in tri semena v sedmih gredah. | `MONTHS`, `SEEDS` |
 | `rooms/vzorec.js` | 44 | najmanjša soba za preizkus motorja: stikala in mesta, dve uganki hkrati, leča kot predmet v sobi. | — |
 | `ui/crew.js` | 66 | co-op vmesnik: soigralci in pri čem so, kratka obvestila, predlog menjave leč. | `COLORS`, `createCrew` |
-| `ui/hud.js` | 84 | vmesnik med igro: izbirnik leč, gumbi ključavnic, inventar, sporočila, beležka, namigi. | `createHud` |
-| `ui/menu.js` | 68 | začetni zaslon (nadaljuj, sobe, pravila, nastavitve) in okno ob koncu sobe. | `mmss`, `starsHTML`, `drawMenu`, `finishModal` |
+| `ui/hud.js` | 86 | vmesnik med igro: izbirnik leč, gumbi ključavnic, inventar, sporočila, beležka, namigi. | `createHud` |
+| `ui/menu.js` | 77 | začetni zaslon (nadaljuj, sobe, pravila, nastavitve) in okno ob koncu sobe. | `mmss`, `starsHTML`, `drawMenu`, `finishModal` |
 | `ui/notes.js` | 66 | beležka s slikami pogledov (največ 8), odpre se tudi ob ključavnici. | `loadNotes`, `saveNotes`, `createNotes` |
 | `view/animals.js` | 91 | silhuete živali na 100 × 100. Ista risba je na tipkah sefa (UV) in na slikah (preteklost). | `animalCanvas` |
 | `view/camera.js` | 93 | vrtenje makete, približevanje in prelet k pogledu od blizu. | `createCamera` |
-| `view/chart.js` | 17 | tablica za preverjanje vida na steni: črke, UV številke in topla vrstica (uganka iz rooms/tablica.js). | `eyeChart` |
+| `view/chart.js` | 18 | tablica za preverjanje vida na steni: črke, UV številke in topla vrstica (uganka iz rooms/tablica.js). | `eyeChart` |
 | `view/clocks.js` | 29 | stena s tremi mesti za uro (uganka iz rooms/ura.js): današnja ura, ure leta 1974 in žica v steni. | `clockWall` |
 | `view/guests.js` | 68 | gostje Jedilnice: isti predmet v roki leta 1974 (3D) in na portretu na steni (risba), barva obleke je obakrat ista. | `guest`, `portrait` |
 | `view/input.js` | 88 | dotik in miška: v sobi vrti maketo in odpira poglede, v pogledu od blizu poteg in dotik preda prijemu (stage.grab). | `createInput` |
 | `view/kit.js` | 257 | gradniki sob (stene, tla, luč, omara, predal, slika, vrata, okno, napis, drobnarije); vsak ima podobo za vse leče. | `cyl`, `disc`, `lam`, `shiny`, `glow`, `WALL` … (+4) |
-| `view/lenses.js` | 193 | leče kot svetovi: materiali za vsako lečo in končni senčilnik, ki leči doda teksturo in ob menjavi čez zaslon potegne steklo z lomom in odsevom. | `MODES`, `LENS`, `split`, `thermal`, `uvFace`, `XRAY` … (+4) |
+| `view/lenses.js` | 206 | leče kot svetovi: materiali za vsako lečo in končni senčilnik, ki leči doda teksturo in ob menjavi čez zaslon potegne steklo z lomom in odsevom. | `MODES`, `LENS`, `lensOf`, `split`, `thermal`, `uvFace` … (+5) |
 | `view/locks/frame.js` | 54 | ključavnica wheels kot poskusni okvir za očala: oblika okvirja na sredini, levo in desno steklo iz šestih oštevilčenih škatlic. | `trialFrame` |
 | `view/locks/gears.js` | 57 | ključavnica wheels kot omarica z gumbi: vsak gumb (8 leg) vrti svoj zobnik za vratci naprej in naslednjega nazaj. | `gearBox` |
 | `view/locks/knobs.js` | 30 | ključavnica wheels kot vrsta vrtljivih gumbov; vsak premik javi tudi prizoru, da zavrti, kar gumb nastavlja. | `knobs` |
@@ -84,8 +86,9 @@ Ustvarjeno iz komentarjev na vrhu modulov (65 modulov, 6044 vrstic). Preberi to,
 | `view/locks/rail.js` | 43 | ključavnica wheels kot tirnica: nosilca drsita po merilu, vsak ima svoj pas za prst (prvi spodaj, drugi zgoraj). | `rail` |
 | `view/locks/stations.js` | 39 | ključavnica order kot postaje ob progi: dotik postaje dvigne njen signal, zadnja sama požene vlak. | `stations` |
 | `view/locks/switches.js` | 43 | ključavnica switches: vrsta vzvodov ali drugih delov z dvema legama (make), npr. | `levers` |
+| `view/locks/touch.js` | 33 | ključavnica order kot stvari, razporejene po ploskvi: dotakneš se jih po vrsti, na vsaki dotaknjeni ostane topel odtis. | `touch` |
 | `view/locks/wheels.js` | 148 | ključavnica wheels: kolesca z znaki (drums) in številčnica s kazalcema (dial, eno kolo s 144 legami). | `spinner`, `arrows`, `picker`, `drums`, `handAngles`, `clockFace` … (+2) |
-| `view/play.js` | 326 | ena odigrana soba: dejanja gredo v motor, dogodki v prikaz in zvok; vodi čas, pogled, leče in zanko izrisa. | `modalOpen`, `createPlayer` |
+| `view/play.js` | 330 | ena odigrana soba: dejanja gredo v motor, dogodki v prikaz in zvok; vodi čas, pogled, leče in zanko izrisa. | `modalOpen`, `createPlayer` |
 | `view/prints.js` | 27 | dlan in prstna odtisa (vrtinec, zanka); isti risbi sta na ročajih, na listku in na igralčevi roki. | `hand`, `TIPS`, `fingerprint` |
 | `view/props.js` | 81 | predmeti za vzdušje, ki niso del ugank, so pa v lečah zanimivi (peč, miš, mačka, sledi, lobanja, pajčevina), in ljudje iz leta 1974. | `createProps` |
 | `view/rings.js` | 32 | obroč »poglej sem« v barvi igralca nad mestom v sobi (co-op). | `createRings` |
@@ -97,11 +100,14 @@ Ustvarjeno iz komentarjev na vrhu modulov (65 modulov, 6044 vrstic). Preberi to,
 | `view/rooms/otroska.js` | 203 | postavitev 3. sobe (otroška soba): polica z igračami, merilo ob vratih, skrinjica in vlakec na tleh. | `build` |
 | `view/rooms/preizkus.js` | 124 | postavitev preizkusne sobe (optikova trgovina iz prototipa). | `build` |
 | `view/rooms/temnica.js` | 187 | postavitev 5. sobe (temnica v kleti): povečevalnik s tremi negativi, kadi z razpredelnico, vrv s fotografijami in stena za zastorom. | `build` |
-| `view/rooms/trgovina.js` | 126 | postavitev 1. sobe (optikova trgovina). | `build` |
+| `view/rooms/trgovina.js` | 108 | postavitev 1. sobe (optikova trgovina). | `build` |
+| `view/rooms/trgovina74.js` | 169 | postavitev 9. sobe: ista trgovina leta 1974 (razpored iz 1. sobe), skozi rumeno steklo taka, kot jo igralec pozna. | `build` |
+| `view/rooms/vrt.js` | 182 | postavitev 10. sobe (zimski vrt leta 1974): sončna ura s koledarjem, cvetovi ob čebeljem hotelu, sedem gred in loputa; skozi rumeno steklo to, kar … | `build` |
 | `view/rooms/vzorec.js` | 59 | postavitev vzorčne sobe (stikala, škatle na polici, leča na mizi); najkrajši primer nove sobe. | `build` |
 | `view/safe.js` | 33 | sef v steni (uganka iz rooms/sef.js): vrata s tipkami, živali v UV, topli odtisi in žica do zvonca. | `wallSafe` |
-| `view/sound.js` | 121 | Kenney Interface Sounds, Impact Sounds in Music Jingles (CC0), ostalo sinteza WebAudio; sinteza je tudi rezerva. | `play`, `lensSound`, `isMuted`, `setMuted`, `unlock` |
-| `view/stage.js` | 113 | prizor ene sobe: register predmetov z materialom za vsako lečo, vidnost namigov in predmetov po stanju, mesta za pogled od blizu, prijemi in … | `V`, `box`, `createStage` |
+| `view/shop.js` | 43 | deli optikove trgovine, ki so skupni 1. sobi in isti trgovini leta 1974 (9. soba): omara s predalčki, stojalo za steklo, recept. | `shopCabinet`, `glassStand`, `recipePaper` |
+| `view/sound.js` | 124 | Kenney Interface Sounds, Impact Sounds in Music Jingles (CC0), ostalo sinteza WebAudio; sinteza je tudi rezerva. | `play`, `lensSound`, `isMuted`, `setMuted`, `unlock` |
+| `view/stage.js` | 117 | prizor ene sobe: register predmetov z materialom za vsako lečo, vidnost namigov in predmetov po stanju, mesta za pogled od blizu, prijemi in … | `V`, `box`, `createStage` |
 | `view/symbols.js` | 57 | znaki in oblike na 100 × 100: stekla in okvirji (Trgovina), predmeti otrok in tovori vlakca (Otroška soba), posode (Temnica), znaki kotla … | `drawSymbol`, `drawFrame` |
 | `view/toys.js` | 54 | igrače iz delov (v škatli jih pokaže rentgen, na polici leto 1974) in lesena lokomotiva z vagoni. | `toy`, `engine`, `wagon`, `windKey` |
 
@@ -131,6 +137,16 @@ Ustvarjeno iz komentarjev na vrhu modulov (65 modulov, 6044 vrstic). Preberi to,
    - večja soba: `K.shell({ half })` in `size: half / 2.3` v vrnjenem predmetu; ljudje iz leta 1974 so `K.person(…)` (brez obrazov). Uri in sef sta skupna: `rooms/ura.js` + `view/clocks.js`, `rooms/sef.js` + `view/safe.js`;
    - drobnarije brez namiga (peč, miška, pajčevina, mačka, čaj …) so v `view/props.js`. Ne smejo biti videti kot namig.
 4. Vsaka stvar potrebuje podobo za vseh pet pogledov (oko in štiri stekla). `kit.js` jo da za običajne predmete samodejno; preglej jih v igri.
+
+### Soba leta 1974 (`era: 1974`) in posledice
+
+- Id stekla ostane `preteklost`, igralec pa vidi ime »Prihodnost« (`lensOf(leča, era)` v `view/lenses.js`; ime v kodi vmesnika vedno beri od tam). Vse se zamenja na enem mestu, v `view/stage.js`.
+- `solid(…, { era: 'past' })` je stvar, ki obstaja leta 1974 (vidijo jo oko, toplota, UV in rentgen), `era: 'now'` samo v prihodnosti (vidi jo le rumeno steklo), brez `era` stoji v obeh časih; `past:` je njen material leta 1974.
+- Podobe v `decal` in `label` so vedno po **lečah** (`oko`, `preteklost` …), ne po letih. `K.NOW` in `K.THEN` povesta, katera leča kaže današnji čas in katera leto 1974; `K.only(podoba, era)` pusti samo pravi čas.
+- **Posledice:** `K.refresh(state)` ob vsaki spremembi (tudi po osvežitvi) nastavi, kaj se v prihodnosti vidi, samo iz `state.solved` in `state.items`. Po rešeni uganki rumeno steklo na kratko utripne.
+  Pred rešitvijo prihodnost ne sme povedati, ali je postavitev prava.
+- `exit.through: '<leča>'` zahteva, da ima igralec ob odhodu to steklo vklopljeno; mesto izhoda dobi še besedilo `shut` (kaj piše brez njega). `exit.open` je naslov okna ob koncu, `intro` stavek ob prvem vstopu.
+- Skupna risba obeh Trgovin je v `view/shop.js`; podatki 9. sobe so `trgovina.vary(seme)` in test pade, če se razideta. `touch` (`view/locks/touch.js`) je vrstni red stvari na ploskvi, na katerih ostane topel odtis.
 
 Motorja, vnosa in shranjevanja zaradi nove sobe ni treba spreminjati.
 

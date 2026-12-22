@@ -11,6 +11,9 @@ export const LENS = {
   preteklost: { name: 'Preteklost', color: '#f2c14e', icon: '<path d="M5 2h14v2.500h-1.500c0 4-2.500 5.500-3.800 7.500 1.300 2 3.800 3.500 3.800 7.500H19V22H5v-2.500h1.500c0-4 2.500-5.500 3.800-7.500C9 10 6.500 8.500 6.500 4.500H5z"/>' },
 };
 
+/** Ime, barva in znak leče. V sobi leta 1974 je rumeno steklo isto, kaže pa našo sedanjost, zato se imenuje drugače. */
+export const lensOf = (l, era) => (era === 1974 && l === 'preteklost' ? { ...LENS[l], name: 'Prihodnost' } : LENS[l]);
+
 /** Leče v načinu: »uv+rentgen« → ['uv', 'rentgen']. */
 export const split = m => m.split('+');
 
@@ -78,6 +81,15 @@ vec3 look(int m, sampler2D t, vec2 uv){
     vec2 b = abs(px-res/dpr*.5)-(res/dpr*.5-16.-9.); float d = length(max(b,0.))-16.;
     c = mix(c, c*.55+vec3(.42,.36,.25), smoothstep(-26.,6.,d)*.75);
     o = c;
+  } else if (m == 5) {                                   // leto 1974 s prostim očesom: topla stara fotografija brez roba in prask
+    vec3 c = gam(aces(textureLod(t, uv, 0.).rgb*1.1)); float l = dot(c, vec3(.3,.59,.11));
+    c = mix(c, l*vec3(1.14,.98,.74)+.015, .3); o = (c*.95 + vec3(.035,.024,.01))*(1.-.30*smoothstep(.35,.85,r));
+  } else if (m == 6) {                                   // prihodnost: hladna, zbledela, v zraku počasen prah
+    vec3 h = textureLod(t, uv, 0.).rgb, c = gam(aces(h*1.12)); float l = dot(c, vec3(.3,.59,.11));
+    c = mix(c, l*vec3(.84,.98,1.16)+.012, .55*(1.-smoothstep(.6,1.4,h.r-h.b)));            // kar žari toplo, ostane toplo c = c*.90 + vec3(.022,.032,.046);
+    vec2 g = px/46. + vec2(time*.10, -time*.16), f = fract(g)-.5, id = floor(g); float s = hash(id);
+    c += vec3(.20,.24,.28)*step(.62,s)*smoothstep(.055+.05*hash(id+7.), 0., length(f-(vec2(hash(id+3.),hash(id+5.))-.5)*.7))*(.5+.5*sin(time*1.3+s*40.));
+    o = c*(1.-.42*smoothstep(.35,.85,r));
   } else o = gam(aces(textureLod(t, uv, 0.).rgb*1.05))*(1.-.38*smoothstep(.35,.85,r));
   return o;
 }
@@ -87,7 +99,7 @@ vec3 now(vec2 uv){
   if (mC >= 0) {
     vec3 b = look(mC, tC, uv);
     if (mB == 1) { float h = smoothstep(.45,.95,a.r); a = mix(b*.86 + a*.22, a*.82 + b*.22, h); }
-    else a = 1.-(1.-a)*(1.-b*(mC == 4 ? .72 : 1.));
+    else a = 1.-(1.-a)*(1.-b*(mC == 4 || mC == 6 ? .72 : 1.));
   }
   return a;
 }
@@ -129,7 +141,8 @@ export function createLenses(canvas, camera) {
   post.add(quad);
   let mode = 'oko', old = 'oko', t0 = -1e9, last = 0, calm = false;
   let frozen = false;                                              // v A je končana slika prejšnjega para
-  const DUR = 290, SETTLE = 240, rate = m => Math.min(...split(m).map(x => RATE[x] || Infinity)), index = m => MODES.indexOf(m);
+  const DUR = 290, SETTLE = 240, rate = m => Math.min(...split(m).map(x => RATE[x] || Infinity));
+  const index = m => (stage.room.era === 1974 && { oko: 5, preteklost: 6 }[m]) || MODES.indexOf(m);                      // številka videza v senčilniku
 
   /** Svet skozi eno lečo ali par (par rabi še C). */
   function view(m, target) {
@@ -142,7 +155,7 @@ export function createLenses(canvas, camera) {
   function world(m, target, pair = null) {
     stage.look(m, pair);
     renderer.setRenderTarget(target);
-    renderer.setClearColor(new THREE.Color().setRGB(...CLEAR[m]), 1);
+    renderer.setClearColor(new THREE.Color().setRGB(...CLEAR[m === stage.THEN ? 'preteklost' : m === stage.NOW ? 'oko' : m]), 1);
     renderer.render(stage.scene, camera);
   }
   return {

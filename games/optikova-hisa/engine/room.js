@@ -44,6 +44,7 @@ export function checkRoom(room) {
   for (const l of [...room.lenses, ...room.puzzles.flatMap(p => p.uses)]) say(LENSES.includes(l) && room.lenses.includes(l), `leča ${l}`);
   for (const p of room.pairs || []) say(p.length === 2 && p[0] !== p[1] && p.every(l => room.lenses.includes(l)), `par ${p}`);
   if (bad.length) return bad;
+  say(!room.exit.through || room.lenses.includes(room.exit.through), `izhod skozi ${room.exit.through}`);
   const holder = room.items.find(i => i.pair);
   for (const p of room.puzzles) {
     const prev = before(room, p.id);

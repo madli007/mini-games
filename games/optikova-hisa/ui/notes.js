@@ -1,5 +1,5 @@
 /* OPTIKOVA HIŠA — notes.js: beležka s slikami pogledov (največ 8), odpre se tudi ob ključavnici. Slike ostanejo na tej napravi (IndexedDB). */
-import { LENS } from '../view/lenses.js';
+import { LENS, lensOf } from '../view/lenses.js';
 
 const MAX = 8;
 const lit = m => m.split('+').filter(x => LENS[x]);           // slika skozi par ima znaka obeh leč
@@ -49,12 +49,12 @@ export function createNotes(root, onChange) {
     get full() { return list.length >= MAX; },
     get open() { return open; },
     /** Izreže del platna (v pikah CSS) in ga shrani; vrne false, če je beležka polna. */
-    pin(canvas, rect, mode, where) {
+    pin(canvas, rect, mode, where, era) {
       if (list.length >= MAX) return false;
       const k = canvas.width / canvas.clientWidth, w = Math.min(760, Math.round(rect.w * k)), h = Math.round(w * rect.h / rect.w);
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
       cv.getContext('2d').drawImage(canvas, rect.x * k, rect.y * k, rect.w * k, rect.h * k, 0, 0, w, h);
-      list.push({ w, h, src: cv.toDataURL('image/jpeg', 0.86), mode, name: `${where} · ${lit(mode).map(x => LENS[x].name).join(' + ') || 'prosto oko'}` });
+      list.push({ w, h, src: cv.toDataURL('image/jpeg', 0.86), mode, name: `${where} · ${lit(mode).map(x => lensOf(x, era).name).join(' + ') || 'prosto oko'}` });
       draw(); onChange(list, open, true);
       return true;
     },

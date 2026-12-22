@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { box, createKit, cyl, disc, lam } from '../kit.js';
 import { eyeChart } from '../chart.js';
 import { createProps } from '../props.js';
-import { drawFrame, drawSymbol } from '../symbols.js';
+import { glassStand, recipePaper, shopCabinet } from '../shop.js';
+import { drawSymbol } from '../symbols.js';
 import { drums } from '../locks/wheels.js';
 import { levers } from '../locks/switches.js';
 import { trialFrame } from '../locks/frame.js';
@@ -20,29 +21,17 @@ export function build(room, data) {
   drums(K, 'tablica', 'predal', drawer, data.chart.wheel, { pull: [-0.42, 0.42] });
   const handleItem = K.handle(drawer); handleItem.position.set(0, -0.165, -0.24); handleItem.rotation.x = -Math.PI / 2; handleItem.scale.setScalar(1.3);
   grab('predal', handleItem, [0, 0, 0.02], [0.44, 0.24, 0.2], { take: 'kljuka' });
-  solid(stand, cyl(0.08, 0.03, 24), M.brass, { x: 'solid', temp: 0.12, lines: false, at: [0, 0.015, 0] }); solid(stand, cyl(0.01, 0.16, 8), M.brass, { x: 'solid', temp: 0.12, lines: false, at: [0, 0.1, 0] });
+  glassStand(K, stand);
   const red = K.lensGlass(stand, [0, 0.29, 0], '#e0432a', { r: 0.115, glow: '#6a1509' });
   grab('steklo', red, [0, 0, 0], [0.34, 0.34, 0.1], { take: 'rdece' });
   solid(counter, box(0.4, 0.025, 0.28), M.green, { x: null, at: [-0.55, 1.022, 0.05] }); K.glasses(counter, [-0.55, 1.06, 0.05], 0.3, M.black);
   solid(counter, box(0.2, 0.05, 0.28), M.red, { temp: 0.11, at: [-0.05, 1.035, -0.08] }).rotation.y = 0.35;                 // poslovna knjiga
 
   /* ---------- omara s predalčki ---------- */
-  const cab = group(on('omara'), [at.omara.x, 0, 0.23]), oak = { past: M.furniturePast };
-  solid(cab, box(1.36, 0.68, 0.42), M.furniture, { ...oak, at: [0, 0.34, 0] });
-  for (const x of [-0.665, 0.665]) solid(cab, box(0.03, 1.28, 0.42), M.furniture, { ...oak, at: [x, 1.32, 0] });
-  solid(cab, box(1.42, 0.05, 0.48), M.dark, { at: [0, 1.985, 0] }); solid(cab, box(1.3, 1.28, 0.02), M.dark, { at: [0, 1.32, -0.2], lines: false });
-  for (const y of [0.69, 0.93, 1.17, 1.41, 1.45]) solid(cab, box(1.3, 0.018, 0.4), M.dark, { x: null, at: [0, y, 0], lines: false });
-  for (const x of [-0.32, 0, 0.32]) solid(cab, box(0.018, 0.72, 0.4), M.dark, { x: null, at: [x, 1.05, 0], lines: false });
-  const front = group(cab, [0, 1.05, 0.2]);
+  const { cab, front, face } = shopCabinet(K, on('omara'), at.omara.x), oak = { past: M.furniturePast };
   levers(K, 'omara', 'omara', front, {
     cols: 4, gap: [0.32, 0.24], sound: ['drawer', i => ({ gain: 0.8, rate: 0.9 + (i % 4) * 0.05 })],
-    make(_, g, i) {
-      const d = group(g);
-      solid(d, box(0.29, 0.21, 0.025), M.wood, { temp: 0.12, at: [0, 0, 0.0125] }); solid(d, box(0.25, 0.15, 0.3), M.dark, { x: null, temp: 0.1, at: [0, -0.01, -0.151], lines: false });
-      solid(d, box(0.1, 0.065, 0.006), M.ivory, { x: null, temp: 0.16, at: [0, 0.052, 0.027], lines: false, cast: false }); label(d, String(i + 1), 0.055, [0, 0.052, 0.032]);
-      solid(d, disc(0.024, 0.035, 18), M.brass, { x: 'solid', temp: 0.14, at: [0, -0.04, 0.042], lines: false });
-      return { part: d, draw(v) { d.position.z = 0.15 * v; } };
-    },
+    make: (_, g, i) => face(g, i),
     each(i, d) {
       if (!data.hot.includes(i)) return;
       const g = clue('omara/topli', group(d));
@@ -64,14 +53,7 @@ export function build(room, data) {
   const chart = eyeChart(K, 'tablica', on('tablica'), [at.tablica.x, at.tablica.y, 0], data.chart);
   const nails = group(on('recepti'), [at.recepti.x, at.recepti.y, 0]), shapes = Object.keys(FRAMES);
   data.recipes.forEach((r, i) => {
-    const g = group(nails, [i % 2 ? 0.25 : -0.25, i < 2 ? 0.31 : -0.31, 0.012]), paper = tex(352, 440, c => {
-      c.fillStyle = '#efe4c6'; c.fillRect(0, 0, 352, 440); c.strokeStyle = '#c4b48c'; c.lineWidth = 4; c.strokeRect(10, 10, 332, 420);
-      c.fillStyle = '#2c211a'; c.textAlign = 'center'; c.font = 'italic bold 34px Georgia, serif'; c.fillText('Recept za očala', 176, 62);
-      c.strokeStyle = '#2c211a'; for (const x of [98, 254]) drawFrame(c, shapes[r.frame], x, 160, 116); c.lineWidth = 8; c.beginPath(); c.moveTo(157, r.frame === 2 ? 122 : 152); c.lineTo(195, r.frame === 2 ? 122 : 152); c.stroke();
-      c.fillStyle = '#8c2b1c'; c.font = 'bold 40px Georgia, serif'; c.fillText('L', 98, 268); c.fillText('D', 254, 268);
-      c.strokeStyle = 'rgba(44,33,26,.35)'; c.lineWidth = 3; for (const x of [98, 254]) c.strokeRect(x - 54, 284, 108, 100);
-      c.strokeStyle = '#3b4a7a'; c.lineWidth = 3; c.beginPath(); c.moveTo(210, 412); c.bezierCurveTo(230, 392, 240, 424, 258, 404); c.bezierCurveTo(272, 392, 282, 418, 316, 402); c.stroke();
-    });
+    const g = group(nails, [i % 2 ? 0.25 : -0.25, i < 2 ? 0.31 : -0.31, 0.012]), paper = recipePaper(K, shapes[r.frame]);
     solid(g, box(0.44, 0.55, 0.004), lam('#fff', { map: paper }), { x: null, temp: 0.17, cast: false });
     for (const [t, x] of [['L', -0.0975], ['D', 0.0975]]) decal(g, 0.07, 0.07, K.glyphs(64, 64, c => { c.font = 'bold 58px Georgia, serif'; c.fillText(t, 32, 35); }), { toplota: 0.27, uv: [0.12, 0.07, 0.34] }, [x, -0.042, 0.005]); solid(g, disc(0.012, 0.03, 10), M.iron, { x: 'bone', temp: 0.1, lines: false, at: [0, 0.255, 0.012] });
     clue('recept/znaki', decal(g, 0.44, 0.55, K.glyphs(352, 440, c => { drawSymbol(c, r.left, 98, 334, 82); drawSymbol(c, r.right, 254, 334, 82); }, 10), { uv: [0.85, 0.62, 2.3] }, [0, 0, 0.005]));

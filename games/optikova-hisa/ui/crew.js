@@ -2,14 +2,14 @@
 import { ui } from '../../../shared/hub.js';
 import { EXIT, HINTS, itemOf, puzzleOf } from '../engine/room.js';
 import { canSwap, lensesOf } from '../net/lenses.js';
-import { LENS } from '../view/lenses.js';
+import { lensOf } from '../view/lenses.js';
 
 const $ = id => document.getElementById(id);
 export const COLORS = ['#5ec8ff', '#ff9f5a', '#8fe388', '#ff8fd0'];
-const lensHTML = l => `<span class="glassy" style="--c:${LENS[l].color}"><svg viewBox="0 0 24 24" aria-hidden="true">${LENS[l].icon}</svg>${LENS[l].name}</span>`;
 
-/** n() → vozlišče (net/protocol.js), me = moj id, spotName(id) → ime mesta v odprti sobi. */
-export function createCrew({ n, me, spotName }) {
+/** n() → vozlišče (net/protocol.js), me = moj id, spotName(id) → ime mesta v odprti sobi, era() → leto sobe. */
+export function createCrew({ n, me, spotName, era }) {
+  const lens = l => lensOf(l, era()), lensHTML = l => `<span class="glassy" style="--c:${lens(l).color}"><svg viewBox="0 0 24 24" aria-hidden="true">${lens(l).icon}</svg>${lens(l).name}</span>`;
   const who = id => n().who[id] || { nickname: 'Igralec' }, name = id => who(id).nickname, color = id => COLORS[Math.max(0, n().roster.findIndex(r => r[0] === id)) % COLORS.length];
   let shown = '', bar = '';
   function feed(text, ms = 5000, by = null) {
@@ -53,8 +53,8 @@ export function createCrew({ n, me, spotName }) {
     const N = n(), to = N.roster.find(([id, away]) => !away && id !== me && N.own[want]?.includes(id) && lensesOf(N.own, me).some(l => canSwap(N.own, me, id, l, want)))?.[0];
     if (!to) { feed('Tega stekla zdaj ni mogoče zamenjati.'); return; }
     const give = await ui.modal({
-      title: `Menjava: ${LENS[want].name}`, html: `<p>Steklo ima ${ui.esc(name(to))}. Kaj ponudiš v zameno?</p>`,
-      actions: [{ label: 'Prekliči', value: null }, ...lensesOf(N.own, me).filter(l => canSwap(N.own, me, to, l, want)).map(l => ({ label: LENS[l].name, value: l, kind: 'primary' }))],
+      title: `Menjava: ${lens(want).name}`, html: `<p>Steklo ima ${ui.esc(name(to))}. Kaj ponudiš v zameno?</p>`,
+      actions: [{ label: 'Prekliči', value: null }, ...lensesOf(N.own, me).filter(l => canSwap(N.own, me, to, l, want)).map(l => ({ label: lens(l).name, value: l, kind: 'primary' }))],
     });
     if (give) n().act({ t: 'swap', to, give, want });
   }

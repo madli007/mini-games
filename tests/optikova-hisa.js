@@ -6,6 +6,8 @@ import { rngFrom } from '../games/optikova-hisa/engine/rng.js';
 import { CAMPAIGN, ROOMS, nextRoom, unlocked } from '../games/optikova-hisa/rooms/index.js';
 import { SEGMENTS } from '../games/optikova-hisa/rooms/temnica.js';
 import { BUNCHES, CAPS, RULES, barrelText } from '../games/optikova-hisa/rooms/klet.js';
+import { DRAWERS, PINS, THINGS } from '../games/optikova-hisa/rooms/trgovina74.js';
+import { MONTHS } from '../games/optikova-hisa/rooms/vrt.js';
 import { gearTurn } from '../games/optikova-hisa/rooms/delavnica.js';
 import { EMPTY, checkProgress, checkRun, mergeProgress, mergeRun, withResult } from '../games/optikova-hisa/cloud.js';
 import { mergeBags } from '../shared/progress.js';
@@ -316,10 +318,34 @@ export function optikovaHisaTests(test, { eq, ok }) {
     for (const x of [null, { rev: 0, gone: true }, { rev: 2, room: 'preizkus' }, { ...at(1, 1), ms: -1 }, { ...at(1, 1), state: 'x' }, { ...at(1, 1), state: { a: 'x'.repeat(30000) } }]) eq(checkRun(x), undefined);
     ok(JSON.stringify(at(1, 1)).length < 4000, 'soba v teku je prevelika');
   });
+  T('trgovina 1974 — isti podatki, ista šifra in ista postavitev kot 1. soba', () => {
+    const A = ROOMS.trgovina, B = ROOMS.trgovina74; eq([B.era, A.era, B.seed], [1974, undefined, A.seed]); ok(B.layout === A.layout);
+    const code = (r, id, s) => { const l = r.puzzles.find(p => p.id === id), d = r.vary(s); return lockValues(l.lock).filter(v => l.clues.every(c => c.ok(v, d))).map(v => v.join()); };
+    const wheels = A.puzzles.find(p => p.lock.type === 'wheels' && p.lock.n === 4 && p.lock.m === 10).id;
+    for (const s of [A.seed, ...SEEDS]) {
+      const a = json(A.vary(s)), b = json(B.vary(s)); for (const k of Object.keys(a)) eq(b[k], a[k], `${s} ${k}`);
+      eq([...b.pins].sort((x, y) => x - y), Array.from({ length: 12 }, (_, i) => i), 'vsak zatič svoj predalček'); eq(new Set(b.trail).size, 4); eq(b.trail[3], 0, 'zadnje je steklo');
+    }
+    for (const s of [A.seed, ...SEEDS.slice(0, 8)]) { const c = code(A, wheels, s); eq(c.length, 1); eq(code(B, 'geslo', s), c); }
+    eq([PINS.length, DRAWERS.length, Object.keys(THINGS).length], [12, 12, 9]);
+  });
+  T('vrt — podatki, dvoumnost z enim steklom in izhod samo skozi prihodnost', () => {
+    const R = ROOMS.vrt, G = R.puzzles.find(p => p.id === 'grede'), all = lockValues(G.lock); eq([R.era, R.exit.through, MONTHS.length], [1974, 'preteklost', 12]);
+    for (const s of SEEDS) {
+      const d = R.vary(s); eq(new Set(d.sun.signs).size, 12); eq([...d.flowers.rings].sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8]); eq(d.flowers.warm.length, 4); eq(d.garden.beds.length, 7);
+      const n = G.clues.map(c => all.filter(v => c.ok(v, d)).length); ok(n[0] > 1 && n[1] > 1, `${s}: eno steklo zadošča`); eq(all.filter(v => G.clues.every(c => c.ok(v, d))).length, 1);
+    }
+  });
+  T('leto 1974 — par se vidi samo skozi obe stekli, soba z napačnim izhodom pade', () => {
+    const B = ROOMS.trgovina74, c = B.puzzles.find(p => p.id === 'sledi').clues[0]; ok(c.pair); eq(c.lenses, ['toplota', 'preteklost']); eq(B.pairs, [c.lenses]);
+    ok(checkRoom(ROOMS.vrt).length === 0 && checkRoom({ ...ROOMS.vrt, exit: { ...ROOMS.vrt.exit, through: 'ni' } }).length > 0);
+    ok(Object.values(ROOMS).filter(r => r.era).every(r => ['trgovina74', 'vrt'].includes(r.id)));
+  });
   T('kampanja — soba je odprta, ko je rešena prejšnja', () => {
-    eq(CAMPAIGN.length, 8); ok(!unlocked('ni')); ok(unlocked('preizkus')); eq(nextRoom('preizkus'), null);
+    eq(CAMPAIGN.length, 12); ok(!unlocked('ni')); ok(unlocked('preizkus')); eq(nextRoom('preizkus'), null);
     ok(unlocked('trgovina') && !unlocked('delavnica') && unlocked('delavnica', { trgovina: {} }) && unlocked('delavnica', { delavnica: {} })); ok(unlocked('otroska', { delavnica: {} }) && !unlocked('jedilnica', { delavnica: {} }));
-    eq(['trgovina', 'delavnica', 'otroska', 'jedilnica', 'temnica', 'kurilnica', 'klet', 'arhiv'].map(nextRoom), ['delavnica', 'otroska', 'jedilnica', 'temnica', 'kurilnica', 'klet', 'arhiv', null]); ok(unlocked('klet', { kurilnica: {} }) && !unlocked('arhiv', { kurilnica: {} }));
+    eq(['trgovina', 'delavnica', 'otroska', 'jedilnica', 'temnica', 'kurilnica', 'klet', 'arhiv'].map(nextRoom), ['delavnica', 'otroska', 'jedilnica', 'temnica', 'kurilnica', 'klet', 'arhiv', 'trgovina74']);
+    eq(['trgovina74', 'vrt'].map(nextRoom), ['vrt', null]); ok(!unlocked('trgovina74', { klet: {} }) && unlocked('trgovina74', { arhiv: {} }) && unlocked('vrt', { trgovina74: {} })); ok(!unlocked('observatorij', { vrt: {} }), 'soba v pripravi'); ok(unlocked('klet', { kurilnica: {} }) && !unlocked('arhiv', { kurilnica: {} }));
     eq(Object.values(ROOMS).filter(x => x.chapter).map(x => x.id), ['jedilnica', 'arhiv']); ok(['jedilnica', 'arhiv'].every(id => ROOMS[id].chapter.title && ROOMS[id].chapter.text));
   });
   T('meja — engine/ in rooms/ brez DOM, časa, naključja in prikaza', async () => {
