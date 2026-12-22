@@ -5,7 +5,7 @@ import { DT, aheadTray, createTray, mixTray, packTray, shove, stepTray, trayBots
 import { LIVE } from '../games/vrazja-gostilna/engine/tempo.js';
 import { world } from './vrazja-gostilna-net.js';
 
-const IDS = Object.keys(LOGIC), STEP = 25;
+const IDS = Object.keys(LOGIC), STEP = 25, shared = id => LOGIC[id].kind === 'skupna';
 
 export function vrazjaGostilnaMiniTests(test, { eq, ok }) {
   const T = (name, f) => test('vrazja-gostilna mini: ' + name, f);
@@ -34,16 +34,16 @@ export function vrazjaGostilnaMiniTests(test, { eq, ok }) {
     eq([79, 80.4, 5000, -5, NaN, '200', null].map(LOGIC.zdravje.clean), [EARLY, 80, LATE, EARLY, null, null, null]);
     eq([2, -1, 0.71236, Infinity].map(LOGIC.pivo.clean), [1.02, 0, 0.7124, null]);
   });
-  T('150 ms zakasnitve in 5 % izgube: vse tri igre dajo enaka mesta na vseh napravah', () => {
+  T('150 ms zakasnitve in 5 % izgube: vse igre dajo enaka mesta na vseh napravah', () => {
     for (const id of IDS) for (let i = 0; i < 6; i++) {
       const W = world({ seed: id + i, mini: id, people: 4, size: 4 + i % 2 * 4, rounds: 1, loss: 0.05, dup: 0.05, lag: [120, 180] });
       ok(upTo(W, 'igra'), 'začetek'); sameEnd(W, id + i);
       ok(run(W, () => W.ended() && W.equal(), 120000), id + ': konec');
-      if (id === 'pladenj') ok(W.list().length && [...W.nodes.values()].some(n => n.shoves > 2), 'ljudje niso igrali');
+      if (shared(id)) ok(W.list().length && [...W.nodes.values()].some(n => n.shoves > 2), 'ljudje niso igrali');
     }
   });
   T('host odide v vsaki stopnji vsake mini igre', () => {
-    const cases = id => [['uvod', () => true], ...(id === 'pladenj' ? [0, 3000, 9000].map(ms => ['igra', (_, x) => x.since > ms, ms]) : Array.from({ length: LOGIC[id].rounds + 1 }, (_, k) => ['igra', m => m.round === k, k])), ['izid', () => true]];
+    const cases = id => [['uvod', () => true], ...(shared(id) ? [0, 3000, 9000].map(ms => ['igra', (_, x) => x.since > ms, ms]) : Array.from({ length: LOGIC[id].rounds + 1 }, (_, k) => ['igra', m => m.round === k, k])), ['izid', () => true]];
     for (const id of IDS) for (const [stage, more, k] of cases(id)) for (const quiet of [true, false]) {
       const name = `${id} ${stage} ${k ?? ''}${quiet ? ' izpad' : ' slovo'}`, W = world({ seed: name, mini: id, people: 4, size: 6, rounds: 2, loss: 0.03, lag: [40, 120] });
       ok(run(W, () => minis(W).every(x => x.m?.stage === stage) && more(minis(W)[1].m, minis(W)[1]), 600000), name + ': stopnje ni');
@@ -51,7 +51,7 @@ export function vrazjaGostilnaMiniTests(test, { eq, ok }) {
       const was = minis(W)[1].m, stageWas = was.stage, mid = was.mid;
       W.drop('u0', quiet);
       ok(run(W, () => W.list().some(n => n.lead), 12000), name + ': ni prevzema');
-      if (stage === 'igra' && stageWas === 'igra' && id === 'pladenj') { ok(run(W, () => minis(W).every(x => x.m?.k === 1), 3000), name + ': ni ponovitve'); ok(minis(W)[0].m.mid !== mid, 'mid'); }
+      if (stage === 'igra' && stageWas === 'igra' && shared(id)) { ok(run(W, () => minis(W).every(x => x.m?.k === 1), 3000), name + ': ni ponovitve'); ok(minis(W)[0].m.mid !== mid, 'mid'); }
       if (stage !== 'izid') { const p = sameEnd(W, name); if (stageWas === 'igra' && was.round < (LOGIC[id].rounds ?? 1)) eq(p[0], 6, name + ': odsoten host ni zadnji'); }
       ok(run(W, () => W.ended() && W.equal(), 400000), name + ': konec partije');
     }
@@ -80,7 +80,7 @@ export function vrazjaGostilnaMiniTests(test, { eq, ok }) {
       const { saved } = W.nodes.get('u2'); W.nodes.delete('u2'); W.here.delete('u2'); run(W, () => false, 1500);
       const b = W.add('u2', { back: true, saved: JSON.parse(saved) }).node;
       ok(run(W, () => b.mini.m?.out.includes(2), 5000), id + ': vrnjeni ni gledalec'); ok(!b.mini.playing);
-      if (id === 'pladenj') ok(run(W, () => b.mini.view(), 2000), 'gledalec ne vidi pladnja');
+      if (shared(id)) ok(run(W, () => b.mini.view(), 2000), 'gledalec ne vidi igre');
       eq(sameEnd(W, id)[2], 4); ok(run(W, () => W.ended() && W.equal()));
     }
   });

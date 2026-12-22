@@ -1,7 +1,7 @@
 /* VRAŽJA GOSTILNA — net/table.js: igra v sobi: lobby, vloga zaslona (TV, krmilnik, oboje), miza na tej napravi (vrsta korakov, izbire, čakanje, vzkliki, ura) in vrnitev po osvežitvi. Pravila mreže so v net/protocol.js. */
 import { hub, ui } from '../../../shared/hub.js';
 import * as storage from '../../../shared/storage.js';
-import { MAX_PLAYERS, MIN_PLAYERS, ROUNDS, current, prizes } from '../engine/game.js';
+import { MAX_PLAYERS, MIN_PLAYERS, ROUNDS, current } from '../engine/game.js';
 import { GUESTS } from '../engine/bots.js';
 import { marks as boardMarks } from '../engine/marks.js';
 import { momentsOf } from '../engine/moments.js';
@@ -13,7 +13,7 @@ import { line } from '../view/devil.js';
 import { setQuiet } from '../view/sound.js';
 import { podium, turnText } from '../view/tv.js';
 import { COLORS, Quit, esc, wait } from '../view/util.js';
-import { showMini } from '../mini/frame.js';
+import { miniNote, showMini } from '../mini/frame.js';
 import { ticker, wrapRoom } from './clock.js';
 import { EMOTES, createNode } from './protocol.js';
 import { screenOf, seatList, tvDelay } from './roles.js';
@@ -234,8 +234,7 @@ export function createOnline({ session, show, finish, menu, quit, onScreen = () 
           $('acts').innerHTML = '';
           v.say('Dovolj sprehajanja. Mini igra!', 'laugh');
           await wait(Math.min(ANNOUNCE, Math.max(0, -n.mini.since)), ac.signal);
-          const note = s.players[me]?.bet ? 'Tvoja stava nase velja: zmagaj!' : `${s.rule === 'dvojno' ? 'Vrag časti, nagrade so dvojne' : 'Nagrade'}: ${prizes(s).join(', ')} cekinov.`;
-          await showMini(n.mini, { watch: f => { T.mini.add(f); return () => T.mini.delete(f); }, players: list, note, signal: ac.signal, onQuit: quit, screen: () => screen, delay });
+          await showMini(n.mini, { watch: f => { T.mini.add(f); return () => T.mini.delete(f); }, players: list, note: miniNote(s, me), signal: ac.signal, onQuit: quit, screen: () => screen, delay });
           return;                                            // naslednji korak pošlje host
         }
         document.body.classList.add('vg-turn');              // krmilnik med mojo potezo kaže samo izbiro

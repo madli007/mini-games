@@ -1,12 +1,21 @@
 /* VRAŽJA GOSTILNA — engine/minis.js: logika vseh mini iger v eni obliki, ki jo poznajo sodnik (net/mini.js), boti in testi. Brez DOM.
-   vzporedna: { rounds, none (rezultat, če ga ni), length(seed, i) ms, clean(x) → veljaven rezultat ali null, bot(seed, i, sedež, spretnost), points(vsi) }
-   skupna:    { DT, create(n, seed, zamik s), step(w, spretnosti (null = človek), naključja), rands, input(w, i, x, y) → true | false | null (še ne more),
-                alive, remove, done, scores, pack, unpack, mix, ahead } — zadnje štiri so posnetki, interpolacija in napoved lastnega lika */
+   vse:       { kind, min (najmanj igralcev, privzeto 2), sides ('ekipi' | 'sam', sicer vsak zase) }
+   vzporedna: { rounds, none (rezultat, če ga ni), length(seed, i) ms, reveal (izid kroga v ms, privzeto LIVE.reveal), clean(x, n) → veljaven rezultat ali null,
+                bot(seed, i, sedež, spretnost, n), points(vsi, seed, i, { sides, gone(j) = izpadel }) }
+   skupna:    { DT, create(n, seed, zamik s, strani), step(w, spretnosti (null = človek), naključja), rands, input(w, i, x, y) → true | false | null (še ne more),
+                bodies(w) → liki po sedežih (vsak ima x in y; lastnega nadomesti napoved), ready(lik) → ali lahko dobi nov vnos, alive, remove, done, scores,
+                event(e) → [vrsta, …] za posnetek ali null (se ne pošlje), readEvent([vrsta, …]) → dogodek,
+                pack, unpack(d, t, { seed, sides }), mix, ahead } — zadnje štiri so posnetki, interpolacija in napoved lastnega lika */
 import { CALLS, EARLY, FAKE_MS, LATE, POURS, POUR_WAIT, OVER, WINDOW, botLevel, botTime, callPoints, callsOf, pourScore, poursOf, timeTo } from './skill.js';
 import { DT, aheadTray, createTray, mixTray, packTray, removeMug, shove, stepTray, trayBots, trayDone, trayRands, trayScores, unpackTray } from './tray.js';
+import { GRABS, GRAB_MS, GRAB_REVEAL, botGrab, grabPoints, mugsFor } from './vrc.js';
+import { BEATS, PULLS, beatsOf, botPull, pullPoints } from './klop.js';
+import * as misi from './misi.js';
+import { LIVE } from './tempo.js';
 
 /** Hitreje od tega človek ne odreagira: velja kot prezgodaj. */
 export const FASTEST = 80;
+const r3 = v => Math.round(v * 1000) / 1000;
 const number = x => (typeof x === 'number' && Number.isFinite(x) ? x : null);
 
 export const LOGIC = {
@@ -27,11 +36,39 @@ export const LOGIC = {
   pladenj: {
     kind: 'skupna', DT, create: createTray, step: (w, skills, rands) => { trayBots(w, skills, rands); stepTray(w); }, rands: trayRands,
     input: (w, i, x, y) => (w.mugs[i].alive && w.mugs[i].cool > 0 ? null : shove(w, i, x, y)),
+    bodies: w => w.mugs, ready: m => m.cool <= 0,
+    event: e => (e.type === 'fall' ? [e.type, e.id] : e.power > 0.15 ? [e.type, r3(e.x), r3(e.y), r3(e.power)] : null),
+    readEvent: ([type, a, b, c]) => (type === 'fall' ? { type, id: a } : { type, x: a, y: b, power: c }),
     alive: (w, i) => w.mugs[i].alive, remove: removeMug, done: trayDone, scores: trayScores,
     pack: packTray, unpack: unpackTray, mix: mixTray, ahead: aheadTray,
   },
+  vrc: {
+    kind: 'vzporedna', rounds: GRABS, none: 0, reveal: GRAB_REVEAL,
+    length: () => GRAB_MS,
+    clean: (x, n = 8) => (Number.isInteger(x) && x >= 0 && x <= mugsFor(n) ? x : null),       // 0 = čas je potekel brez izbire
+    bot: botGrab,
+    points: (all, seed, i) => grabPoints(all, i),
+  },
+  klop: {
+    kind: 'vzporedna', min: 4, sides: 'ekipi', rounds: PULLS, none: 0,
+    length: (seed, i) => { const b = beatsOf(seed, i); return b.at[BEATS - 1] + b.gap / 2; },
+    clean: x => (number(x) == null ? null : Math.round(Math.max(0, Math.min(100, x)) * 10) / 10),
+    bot: botPull,
+    points: (all, seed, i, { sides, gone }) => pullPoints(all, sides, gone),
+  },
+  misi: {
+    kind: 'skupna', min: 3, sides: 'sam', DT: misi.DT, create: misi.createMisi, step: (w, skills, rands) => { misi.misiBots(w, skills, rands); misi.stepMisi(w); }, rands: misi.misiRands,
+    input: misi.pounce, bodies: w => w.figs, ready: b => b.cool <= 0,
+    event: e => (e.type === 'skok' ? null : [e.type, e.id, r3(e.x), r3(e.y)]), readEvent: ([type, id, x, y]) => ({ type, id, x, y }),
+    alive: (w, i) => w.figs[i].alive, remove: misi.removeFig, done: misi.misiDone, scores: misi.misiScores,
+    pack: misi.packMisi, unpack: misi.unpackMisi, mix: misi.mixMisi, ahead: misi.aheadMisi,
+  },
 };
+/** Igre, ki jih lahko igra n igralcev. */
+export const minisFor = n => Object.keys(LOGIC).filter(id => n >= (LOGIC[id].min || 2));
+/** Koliko časa se kaže izid kroga (ms). */
+export const revealOf = id => LOGIC[id].reveal || LIVE.reveal;
 /** Točke kroga; null (izpadel) šteje kot brez rezultata. */
-export const roundPoints = (id, seed, i, all) => LOGIC[id].points(all.map(v => v ?? LOGIC[id].none), seed, i);
-/** Seštevek točk odigranih krogov (res = rezultati vseh po krogih). */
-export const tally = (id, seed, res, n) => res.reduce((sum, all, i) => roundPoints(id, seed, i, all).map((p, j) => sum[j] + p), Array(n).fill(0));
+export const roundPoints = (id, seed, i, all, sides = null) => LOGIC[id].points(all.map(v => v ?? LOGIC[id].none), seed, i, { sides, gone: j => all[j] == null });
+/** Seštevek točk (decimalke ostanejo na eno mesto) odigranih krogov (res = rezultati vseh po krogih). */
+export const tally = (id, seed, res, n, sides = null) => res.reduce((sum, all, i) => roundPoints(id, seed, i, all, sides).map((p, j) => Math.round((sum[j] + p) * 10) / 10), Array(n).fill(0));

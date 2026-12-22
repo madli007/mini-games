@@ -1,7 +1,7 @@
 # Vražja gostilna — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **5/17**. Igra: `games/vrazja-gostilna/` (solo z boti, sobe, TV in telefoni, »kmalu«); prototip (faza 01): `prototypes/vrazja-gostilna/`.
-> **Odločitvi A in B: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je narejen, prompti za sklop 3 (06–08) so napisani; **na vrsti je 06**.
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **6/17**. Igra: `games/vrazja-gostilna/` (solo z boti, sobe, TV in telefoni, »kmalu«); prototip (faza 01): `prototypes/vrazja-gostilna/`.
+> **Odločitvi A in B: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je narejen, prompti za sklop 3 (06–08) so napisani; 06 je narejen, **na vrsti je 07**.
 >
 > Izvor: N25 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md) (uporabnikova ideja). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -49,6 +49,9 @@ pravilo, ponuja sumljive stave in vse skupaj zbadljivo komentira.
 **Mini igre v prototipu:** *Na zdravje!* (refleks z lažnimi vzkliki), *Toči do črte* (drži in spusti), *S pladnja!* (vrčki se
 izrivajo s krčečega se pladnja). Pokrivajo refleks, občutek in izrivanje v realnem času.
 
+**Dodane v fazi 06:** *Grabi vrč!* (blef: vrč dobi samo, kdor ga je edini izbral), *Potegni klop!* (ekipi, ritem; od 4 igralcev), *Mačka v kleti*
+(vodilni sam proti vsem; od 3). Člani strani dobijo povprečje nagrad zasedenih mest, zaokroženo navzdol; moč zadnjega dobi najrevnejši poraženec.
+
 ## Arhitektura
 
 - `rules/` (v pravi igri `engine/`): `board.js` graf, `game.js` stroj stanj, `bots.js`, logika mini iger. Brez DOM in ure.
@@ -77,7 +80,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 05 | [TV in telefon](05-tv.md) | plošča na TV-ju, telefon kot upravljalnik | 04 | TV in 3 telefoni | ✅ | `9ef1971` |
 | | **Odločitev B** | preizkus s prijatelji: tempo, čakanje, število krogov | 05 | | ✅ nadaljuj | |
 | **Sklop 3: objava** | | | | | | |
-| 06 | [mini igre 4–6](06-mini-igre.md) | Grabi vrč (blef), Potegni klop (ekipi), Mačka v kleti (eden proti vsem) | B | 6 mini iger | ⬜ | |
+| 06 | [mini igre 4–6](06-mini-igre.md) | Grabi vrč (blef), Potegni klop (ekipi), Mačka v kleti (eden proti vsem) | B | 6 mini iger | ✅ | `XXXXXXX` |
 | 07 | [gostilničar in vrag](07-gostilnicar.md) | trgovina s predmeti, več pravil in stav, več zbadljivk | 06 | 6 predmetov, 12 pravil, 6 stav | ⬜ | |
 | 08 | [grafika in **objava**](08-objava.md) | AI grafika z rezervo, zvok, hub (kovanci, XP, dosežki, naslovna slika) | 07 | pogoj objave (spodaj) | ⬜ | |
 | **Sklop 4: širitev** | | | | | | |
@@ -162,6 +165,17 @@ odgovore, če pridejo, upošteva naslednja faza.
 - **05, črke:** izbire zadnjega imajo enolične črke A–H, ker TV ne ve, ali igralec gleda most, sod ali ključ. Nova vrsta spremembe plošče (07, 11) mora ostati pri največ 8 možnostih.
 - **05, stikalo:** navaden profil je lahko TV s stikalom v lobbyju, brez menjave vloge; gumb huba (`tvDevice`) bi ustvarjalca vrgel iz sobe in s tem predal hosta.
 - **05, za B:** po zmagi se TV vrne v lobby po 40 s ali s klikom, novo rundo začne host. Če je host TV, mora nekdo klikniti na njem; preveri, ali to moti.
+
+- **06, strani:** `s.sides` izračuna motor (`engine/sides.js`), sodnik jih samo nosi. Povprečje nagrad je zaokroženo **navzdol**, zato ekipna igra nikoli ne prinese več
+  cekinov od navadne. Zmaga množice nad enim ne šteje za Kralja mize. Skupna igra ni več vezana na pladenj: like, pripravljenost in dogodke opiše vnos v `LOGIC`.
+- **06, Grabi vrč pri dveh:** po osnovnem pravilu najvišji vrč nikoli ne izgubi. Zato pri dveh velja še: kdor izbere **točno enega manj**, izpije oba. Najboljša stalna izbira
+  zmaga pri 2, 3, 4, 6 in 8 igralcih v 58, 39, 28, 20 in 14 % (pošteno 50, 33, 25, 17, 13), torej je prednost majhna, a pri 2 in 3 ni nič.
+- **06, Mačka v kleti (250 iger z boti):** mačka zmaga pri 3, 4, 6 in 8 igralcih v 51, 48, 49 in 52 % (cilj 40–60), mediana 15–19 s. Prvi poskus je trajal 4,5 s, zato so liki manjši in
+  počasnejši, luknji sta dve, ujeti sir pa se vrne. Posnetek največ 278 B, 16,5 sporočila na sekundo. Z ljudmi je razmerje lahko drugačno: nastavitve so v `LEVELS`.
+- **06, simulacija (500 partij; v oklepaju faza 02):** menjav vodstva pri 4, 6, 8: 0,95 (0,90), 1,23 (1,26), 1,49 (1,52); pri 6 in 8 za 0,03 manj, kar je v mejah šuma. Izenačenih po ključih
+  25, 35, 38 %. Trajanje, če so vsi ljudje: 4 → 11,6, 6 → 14,5, 8 → **17,5 min** (cilj ≤ 18), zato za trgovino v 07 ostane pol minute.
+- **06:** poraz se še vedno ne splača: vedno prvi zmaga pri 2, 4 in 8 igralcih v 86, 81 in 67 % partij, vedno zadnji v 13, 2 in 1 %.
+- **06:** odgovorov na vprašanja odločitve B (tempo, čakanje) uporabnik še ni sporočil, zato časi niso spremenjeni.
 
 - **Priprava sklopa 3 (22. 12. 2026):** `net/mini.js` je za skupne igre še vezan na pladenj (`mugs`, `fall`), to odpravi 06. Zbadljivke izbira vsaka naprava sama, zato se
   TV in telefon razlikujeta; to odpravi 07. Trajanje pri 8 igralcih je že 17 min, zato trgovina ustavi le tistega, ki lahko kaj kupi. Pri eden proti vsem je sam

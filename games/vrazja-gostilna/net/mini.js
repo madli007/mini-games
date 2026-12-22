@@ -3,9 +3,9 @@
      mini { m, t, t0, c, p }              vodja: stanje mini igre, ms od začetka kroga in od začetka igre, žig ure, zakasnitve sedežev; ob spremembi in vsako sekundo
      mi   { mid, ok | out | r, x | n, x, y | e }   igralec: pripravljen, samo gledam, rezultat kroga r, sunek n, odmev žiga
      pos  { mid, s, t, d, a, e }          vodja 15× na sekundo: posnetek skupne igre, zadnji upoštevani sunki, dogodki zadnjih treh posnetkov
-   m = { mid, v, id, seed, k (0, po prevzemu skupne igre 1), stage: 'uvod' | 'igra' | 'izid', ready, play, out (izpadli po vrsti), round, res, got, scores, places } */
+   m = { mid, v, id, seed, sides (stran vsakega sedeža ali null), k (0, po prevzemu skupne igre 1), stage: 'uvod' | 'igra' | 'izid', ready, play, out (izpadli po vrsti), round, res, got, scores, places } */
 import { placesOf } from '../engine/game.js';
-import { LOGIC, tally } from '../engine/minis.js';
+import { LOGIC, revealOf, tally } from '../engine/minis.js';
 import { LIVE } from '../engine/tempo.js';
 
 const FADE = 0.12, JUMP = 0.7, r3 = v => Math.round(v * 1000) / 1000;
@@ -40,8 +40,8 @@ export function createMini({ now, send, lead, seat, skills, humans, here = () =>
   const deliver = p => { p = { mid: m.mid, ...p }; if (lead()) receive(seat(), p); else send('mi', p); };
 
   /* ------------------------------------------------------------ vodja */
-  function open({ at, id, seed, since }) {
-    m = { mid: `${at}.0`, v: 1, id, seed, k: 0, stage: 'uvod', ready: [], play: [], out: [], round: 0, res: [], got: [] };
+  function open({ at, id, seed, since, sides = null }) {
+    m = { mid: `${at}.0`, v: 1, id, seed, sides, k: 0, stage: 'uvod', ready: [], play: [], out: [], round: 0, res: [], got: [] };
     atR = at0 = since; vals = {}; w = null; rtt = []; lag = [];
     note(); onChange();
   }
@@ -50,7 +50,7 @@ export function createMini({ now, send, lead, seat, skills, humans, here = () =>
     atR = at0 = now(); vals = {};
     if (L().kind === 'skupna') {
       const n = skills().length;
-      w = L().create(n, m.seed, LIVE.delay / 1000); rands = L().rands(m.seed, n);
+      w = L().create(n, m.seed, LIVE.delay / 1000, m.sides); rands = L().rands(m.seed, n);
       bots = skills().map((k, i) => (m.play.includes(i) ? null : k));
       m.out.forEach(i => L().remove(w, i));
       w.events.length = 0; queue = []; acks = Array(n).fill(0); snapN = logN = acc = endAt = 0; log = []; last = snapAt = now();
@@ -74,14 +74,14 @@ export function createMini({ now, send, lead, seat, skills, humans, here = () =>
     if (p.out) drop(i);
     if (!playing(i)) return;
     if (L().kind === 'vzporedna' && p.r === m.round && !(i in vals)) {
-      const x = L().clean(p.x);
+      const x = L().clean(p.x, skills().length);
       if (x != null) { vals[i] = x; m.got.push(i); bump(false); }
     }
     // hostovi sunki počakajo za povprečno pot drugih, da host nima prednosti
     if (w && p.n > acks[i] && Number.isFinite(p.x) && Number.isFinite(p.y) && !queue.some(q => q.i === i && q.n >= p.n)) queue.push({ i, n: p.n, x: p.x, y: p.y, at: now() + (i === seat() ? lag[i] || 0 : 0) });
   }
   function closeRound() {
-    m.res.push(skills().map((k, i) => (!m.play.includes(i) ? L().bot(m.seed, m.round, i, k) : m.out.includes(i) ? null : vals[i] ?? L().none)));
+    m.res.push(skills().map((k, i) => (!m.play.includes(i) ? L().bot(m.seed, m.round, i, k, skills().length) : m.out.includes(i) ? null : vals[i] ?? L().none)));
     m.round++; m.got = []; vals = {}; atR = now();
     bump();
   }
@@ -109,7 +109,8 @@ export function createMini({ now, send, lead, seat, skills, humans, here = () =>
     }
     for (const e of w.events.splice(0)) {
       if (direct() && events.push(e) > 40) events.shift();
-      if (e.type === 'fall' || e.power > 0.15) log.push([snapN, [++logN, e.type, ...(e.type === 'fall' ? [e.id] : [r3(e.x), r3(e.y), r3(e.power)])]]);
+      const x = L().event(e);
+      if (x) log.push([snapN, [++logN, ...x]]);
     }
     while (log.length && log[0][0] <= snapN - 4) log.shift();
     const over = L().done(w) && !endAt;
@@ -125,8 +126,8 @@ export function createMini({ now, send, lead, seat, skills, humans, here = () =>
     } else if (m.stage === 'igra') {
       for (const i of active()) if (away(i)) drop(i);
       if (L().kind === 'skupna') simulate();
-      else if (m.round >= L().rounds) { if (e >= LIVE.reveal) result(tally(m.id, m.seed, m.res, skills().length)); } else {
-        const on = active(), lead = m.round ? LIVE.reveal : LIVE.delay, full = lead + L().length(m.seed, m.round);
+      else if (m.round >= L().rounds) { if (e >= revealOf(m.id)) result(tally(m.id, m.seed, m.res, skills().length, m.sides)); } else {
+        const on = active(), lead = m.round ? revealOf(m.id) : LIVE.delay, full = lead + L().length(m.seed, m.round);
         if (on.length ? on.every(i => i in vals) || e >= full + LIVE.slack : e >= full) closeRound();
       }
     } else if (finish && e >= LIVE.result) { finish(m.places); return; }
@@ -183,13 +184,13 @@ export function createMini({ now, send, lead, seat, skills, humans, here = () =>
   const predicted = () => playing(seat()) && buf.length > 0 && L().alive(buf.at(-1), seat());
   function absorb(p) {
     if (!m || p.mid !== m.mid || m.stage !== 'igra' || (buf.length && p.s <= buf.at(-1).s)) return;
-    const was = predicted() ? mine() : null, snap = Object.assign(L().unpack(p.d, p.t / 1000), { s: p.s }), o = snap.t - now() / 1000;
+    const was = predicted() ? mine() : null, snap = Object.assign(L().unpack(p.d, p.t / 1000, m), { s: p.s }), o = snap.t - now() / 1000;
     off = off == null || Math.abs(o - off) > 0.5 ? o : off + (o - off) * (o > off ? 0.3 : 0.05);          // hitrejši posnetek je bližje resnici
     buf.push(snap);
     if (buf.length > 20) buf.shift();
     inputs = inputs.filter(s => s.n > p.a[seat()] && clock() - s.t < 1);
     if (was && predicted()) { const is = mine(), T = now(), k = Math.exp(-(T - slip.at) / 1000 / FADE); slip = { x: slip.x * k + was.x - is.x, y: slip.y * k + was.y - is.y, at: T }; if (Math.hypot(slip.x, slip.y) > JUMP) slip = { x: 0, y: 0, at: T }; }
-    for (const [n, type, a, b, c] of p.e) if (n > seen) { seen = n; events.push(type === 'fall' ? { type, id: a } : { type, x: a, y: b, power: c }); }
+    for (const [n, ...e] of p.e) if (n > seen) { seen = n; events.push(L().readEvent(e)); }
     if (events.length > 40) events.splice(0, events.length - 40);
   }
   /** Svet za prikaz ob tem trenutku (null, dokler ni prvega posnetka); events so novi dogodki. */
@@ -200,7 +201,7 @@ export function createMini({ now, send, lead, seat, skills, humans, here = () =>
     if (!buf.length) return null;
     pulse();
     const t = clock() - LIVE.interp / 1000, k = buf.findIndex(s => s.t > t), out = k < 0 ? L().mix(buf.at(-1), null, t) : k === 0 ? L().mix(buf[0], buf[0], t) : L().mix(buf[k - 1], buf[k], t);
-    if (predicted()) { const p = mine(), f = Math.exp(-(now() - slip.at) / 1000 / FADE); Object.assign(out.mugs[seat()], p, { x: p.x + slip.x * f, y: p.y + slip.y * f }); }
+    if (predicted()) { const p = mine(), f = Math.exp(-(now() - slip.at) / 1000 / FADE); Object.assign(L().bodies(out)[seat()], p, { x: p.x + slip.x * f, y: p.y + slip.y * f }); }
     out.events = events.splice(0);
     return out;
   }
@@ -208,7 +209,7 @@ export function createMini({ now, send, lead, seat, skills, humans, here = () =>
   function push(x, y) {
     if (!m || !playing(seat()) || my.watch) return false;
     if (w && direct()) return !!L().input(w, seat(), x, y);
-    if (!predicted() || clock() < 0 || mine().cool > 0 || Math.hypot(x, y) < 0.05) return false;
+    if (!predicted() || clock() < 0 || !L().ready(mine()) || Math.hypot(x, y) < 0.05) return false;
     inputs.push({ n: ++inN, x: r3(x), y: r3(y), t: clock(), at: clock() + ping() });
     sentN = -1e9; pulse();
     return true;

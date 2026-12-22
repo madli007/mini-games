@@ -4090,3 +4090,12 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Preverjeno: 7 novih testov (`tests/vrazja-gostilna-tv.js`); Chrome brez okna, `?offline=1`, TV in 3 telefoni 375×812 z navideznimi igralci: partija do konca in druga runda, TV kot host zaprt na plošči
   in sredi pladnja, TV se vrne, osvežitev TV-ja med »Na zdravje!«, stikalo za TV pri navadnem profilu, 8 sedežev, solo, gost; 1280×720, 1920×1080, 812×375. Konzola brez napak.
 - Ni preverjeno: pravi TV in telefoni, pravi Supabase, zamik in zvok v domačem omrežju, vibriranje, berljivost s 3 m.
+
+## Vražja gostilna: mini igre 4–6 (serija vrazja-gostilna, faza 06, 22. 12. 2026)
+
+- Nove: »Grabi vrč!« (blef), »Potegni klop!« (ekipi, od 4 igralcev), »Mačka v kleti« (vodilni proti vsem, od 3). Strani določi motor, razlaga pokaže, kdo je s kom.
+- `net/mini.js` ni več vezan na pladenj; `mini/poteg.js` je skupen vnos in oder za pladenj in mačko. `?mini=vrc|klop|misi`, pri vaji `&stran=0|1`.
+- Preverjeno: 16 novih testov (`tests/vrazja-gostilna-igre.js`), vseh 74 za to igro uspešnih; simulacija (številke v načrtu). Chrome brez okna, `?offline=1`, z navideznimi igralci: vsaka nova igra solo,
+  4 okna, TV in 3 telefoni, zaprt host pri vsaki (Mačka se enkrat ponovi, tudi če odide TV) pri 60 ms in 3 % izgube; povsod ista mesta in končno stanje, konzola brez napak. 375×812, 812×375, 1280×720.
+- Obstoječi testi so malo spremenjeni: pladenj se preverja po splošni poti za vse skupne igre, test značajev botov ima vpisano lego ključa, ker strani porabijo naključje iz semena.
+- Ni preverjeno: celotni testi vseh iger (`shared/` ni spremenjen), pravi telefoni in TV, pravi Supabase, občutek ritma in ravnovesje mačke z ljudmi.

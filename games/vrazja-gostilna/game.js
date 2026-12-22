@@ -1,19 +1,20 @@
 /* VRAŽJA GOSTILNA — game.js: meni, potek solo partije (človek in 1–7 botov), vstop v sobo, vaja mini iger, pravila in konec.
-   ?seed=…  ista partija · ?mini=zdravje|pivo|pladenj  samo ena mini igra · ?krogi=2  krajša partija · ?igralcev=8  velikost mize
+   ?seed=…  ista partija · ?mini=zdravje|pivo|pladenj|vrc|klop|misi  samo ena mini igra (&stran=0|1: v kateri ekipi sem; misi 1 = mačka) · ?krogi=2  krajša partija · ?igralcev=8  velikost mize
    ?zamik=120&izguba=5  umetna zakasnitev (ms v eno smer) in izguba (%) v sobi in v vaji · ?soba=1&mini=…  v sobi vedno ista mini igra
    ?sedez=3  človek na sedežu 3 (0–7) · ?boti=1  igra sama, hitro (samodejni preizkus) */
 import { hub, ui } from '../../shared/hub.js';
 import * as storage from '../../shared/storage.js';
-import { AWARDS, KEY_PRICE, MAX_PLAYERS, MIN_PLAYERS, ROUNDS, act, createGame, current, prizes, standings } from './engine/game.js';
+import { AWARDS, KEY_PRICE, MAX_PLAYERS, MIN_PLAYERS, ROUNDS, act, createGame, current, standings } from './engine/game.js';
 import { choose as botChoice, guests } from './engine/bots.js';
-import { miniSeed } from './engine/auto.js';
+import { freeSides, miniSeed } from './engine/auto.js';
+import { LOGIC } from './engine/minis.js';
 import { ANNOUNCE, HELLO, THINK } from './engine/tempo.js';
 import { choose, choosing, wireChoices } from './view/choose.js';
 import { createPlayer } from './view/play.js';
 import { devilSVG, line } from './view/devil.js';
 import * as sound from './view/sound.js';
 import { COLORS, esc, keepAwake } from './view/util.js';
-import { GAMES, runMini } from './mini/frame.js';
+import { GAMES, miniNote, runMini } from './mini/frame.js';
 import { badNet } from './net/clock.js';
 import { createOnline } from './net/table.js';
 import { mouseButtons } from './view/tv.js';
@@ -24,7 +25,7 @@ const AUTO = q.get('boti') === '1', FAST = 'vrazja-gostilna:hitro', PEEK = 'vraz
 const SPEED = AUTO ? 12 : 1, bad = badNet(q), only = GAMES[q.get('mini')] ? q.get('mini') : null;
 const rounds = num('krogi', ROUNDS, 1, 12);
 /** Ocena minut za enega človeka z boti (tools/vrazja-gostilna-sim.mjs). */
-const MINUTES = { 2: 7, 3: 8, 4: 9, 5: 9, 6: 10, 7: 11, 8: 12 };
+const MINUTES = { 2: 8, 3: 8, 4: 9, 5: 10, 6: 11, 7: 11, 8: 12 };
 let size = num('igralcev', storage.load(SIZE, 4), MIN_PLAYERS, MAX_PLAYERS), fast = storage.load(FAST, false) === true;
 let game = null;                                           // { abort, view } odprte partije ali vaje
 
@@ -65,11 +66,11 @@ const play = () => session(async own => {
     let a;
     if (s.phase === 'mini') {
       v.calm(); v.hud(-1);
-      const pay = prizes(s), note = s.players[me]?.bet ? 'Tvoja stava nase velja: zmagaj!' : `${s.rule === 'dvojno' ? 'Vrag časti, nagrade so dvojne' : 'Nagrade'}: ${pay.join(', ')} cekinov.${s.round < s.rounds ? ' Zadnji spremeni ploščo.' : ''}`;
+      const note = miniNote(s, me);
       v.say('Dovolj sprehajanja. Mini igra!', 'laugh');
       $('acts').innerHTML = '';
       await v.sleep(ANNOUNCE);
-      a = { type: 'mini', places: (await runMini(s.minis[s.round - 1], { players: list, me, seed: miniSeed(s), note, speed: SPEED, signal, onQuit: quit })).places };
+      a = { type: 'mini', places: (await runMini(s.minis[s.round - 1], { players: list, me, seed: miniSeed(s), sides: s.sides, note, speed: SPEED, signal, onQuit: quit })).places };
     } else if (s.phase === 'rule') a = { type: 'next' };
     else if (current(s) === me) { v.calm(); v.hud(me); a = await choose(s, me, { say: v.say, signal }); } else {
       const id = current(s);
@@ -111,14 +112,16 @@ async function quit() {
   menu();
 }
 const practice = id => session(async own => {
-  const { me, list } = seats(size);
+  const { me, list } = seats(Math.max(size, LOGIC[id].min || 2)), want = q.has('stran') ? num('stran', 0, 0, 1) : null;
+  let seed = q.get('seed') || newSeed();
+  for (let k = 0; want != null && me >= 0 && k < 200 && freeSides(id, seed, list.length)?.[me] !== want; k++) seed = newSeed();
   document.body.classList.add('vg-play');
-  await runMini(id, { players: list, me, seed: q.get('seed') || newSeed(), next: 'V meni', speed: SPEED, bad, signal: own.abort.signal, onQuit: quit });
+  await runMini(id, { players: list, me, seed, next: 'V meni', speed: SPEED, bad, signal: own.abort.signal, onQuit: quit });
   menu();
 });
 
 /* ------------------------------------------------------------ meni in pravila */
-const RULES_HTML = `<ul class="vg-rules"><li>Zmaga, kdor ima po koncu (krogov: ${rounds}) <b>največ ključev</b>. Ob enakem številu odločijo cekini.</li><li>Ključ kupiš, ko prideš do njega ali greš mimo. Stane ${KEY_PRICE} cekinov, nato se preseli.</li><li>Pred metom lahko plačaš še eno kocko.</li><li>Po vsakem krogu je mini igra. <b>Zadnji v njej spremeni ploščo:</b> most, sod ali ključ.</li><li>Od 2. kroga vrag vsakič postavi novo pravilo.</li><li>Polja: +3 in −3 cekini, ? vragova ponudba, ⚔ dvoboj, 🍺 naslednji met +3, ⌂ pult +3 vsakič mimo.</li><li>Na koncu vrag podeli še dva ključa: ${Object.values(AWARDS).map(a => `${a.icon} <b>${a.name}</b> (${a.text})`).join(' in ')}. Ob izenačenju ga dobi revnejši.</li></ul>`;
+const RULES_HTML = `<ul class="vg-rules"><li>Zmaga, kdor ima po koncu (krogov: ${rounds}) <b>največ ključev</b>. Ob enakem številu odločijo cekini.</li><li>Ključ kupiš, ko prideš do njega ali greš mimo. Stane ${KEY_PRICE} cekinov, nato se preseli.</li><li>Pred metom lahko plačaš še eno kocko.</li><li>Po vsakem krogu je mini igra: vsak zase, v ekipah ali vsi proti vodilnemu. <b>Zadnji v njej spremeni ploščo:</b> most, sod ali ključ.</li><li>Od 2. kroga vrag vsakič postavi novo pravilo.</li><li>Polja: +3 in −3 cekini, ? vragova ponudba, ⚔ dvoboj, 🍺 naslednji met +3, ⌂ pult +3 vsakič mimo.</li><li>Na koncu vrag podeli še dva ključa: ${Object.values(AWARDS).map(a => `${a.icon} <b>${a.name}</b> (${a.text})`).join(' in ')}. Ob izenačenju ga dobi revnejši.</li></ul>`;
 const help = () => ui.modal({ title: 'Pravila', html: RULES_HTML, actions: [{ label: 'V redu', value: true, kind: 'primary' }] });
 function menu() {
   $('menu').innerHTML = `

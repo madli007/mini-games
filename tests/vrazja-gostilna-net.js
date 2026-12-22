@@ -6,20 +6,23 @@ import { ROOM } from '../games/vrazja-gostilna/engine/tempo.js';
 import { createNode } from '../games/vrazja-gostilna/net/protocol.js';
 import { LOGIC } from '../games/vrazja-gostilna/engine/minis.js';
 import { VMAX, botTray } from '../games/vrazja-gostilna/engine/tray.js';
+import { mugsFor } from '../games/vrazja-gostilna/engine/vrc.js';
+import { botMisi } from '../games/vrazja-gostilna/engine/misi.js';
 
 const COSMETICS = { frame: 'okvir-zlata-krona', name: 'ime-mavrica', title: 'naslov-kralj-mize', badge: 'znacka-pivo', bg: 'ozadje-gostilna' };
 
-/** Človek v mini igri: pripravljen po kratkem premisleku, naključni rezultati, na pladnju igra kot bot po tem, kar vidi na svoji napravi. */
+/** Človek v mini igri: pripravljen po kratkem premisleku, naključni rezultati, v skupnih igrah igra kot bot po tem, kar vidi na svoji napravi. */
 function human(n, T, r, dt) {
   const M = n.node.mini, m = M.m;
   if (!m || M.seat < 0) return;
   if (n.mid !== m.mid + m.stage + m.round) { n.mid = m.mid + m.stage + m.round; n.due = T + 200 + r() * 1500; }
   if (m.stage === 'uvod') { if (T >= n.due) M.ready(); return; }
   if (m.stage !== 'igra' || !M.playing) return;
-  if (LOGIC[m.id].kind === 'vzporedna') { if (T >= n.due + 1500) M.submit(m.round, m.id === 'pivo' ? 0.5 + r() * 0.5 : 200 + r() * 500); return; }
-  const w = M.view(), me = w?.mugs[M.seat];
+  if (LOGIC[m.id].kind === 'vzporedna') { if (T >= n.due + 1500) M.submit(m.round, { pivo: () => 0.5 + r() * 0.5, vrc: () => 1 + Math.floor(r() * mugsFor(n.node.state.players.length)), klop: () => 30 + r() * 70 }[m.id]?.() ?? 200 + r() * 500); return; }
+  const w = M.view(), me = w && LOGIC[m.id].bodies(w)[M.seat];
   if (!me?.alive || w.t < 0) return;
   me.think = n.think ??= 0.5;
+  if (m.id === 'misi') { botMisi(w, M.seat, n.skill ?? 0.5, r, dt / 1000, (_w, _i, x, y) => { n.shoves = (n.shoves || 0) + 1; M.push(x, y); }); n.think = me.think; return; }
   const vx = me.vx, vy = me.vy;
   w.events.length = 0;
   botTray(w, M.seat, n.skill ?? 0.5, r, dt / 1000);

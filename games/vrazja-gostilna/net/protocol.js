@@ -8,6 +8,7 @@
      grem   { gid }            igralec zapušča mizo · vzklik { gid, i }
    term (mandat) zraste ob vsakem prevzemu: višji mandat vedno velja, zato se uskladita tudi dva, ki hkrati mislita, da vodita. */
 import { act, createGame, current, legal } from '../engine/game.js';
+import { minisFor } from '../engine/minis.js';
 import { NEUTRAL, choose as botChoice } from '../engine/bots.js';
 import { miniSeed } from '../engine/auto.js';
 import { ANNOUNCE, HELLO, LIVE, ROOM, THINK, total } from '../engine/tempo.js';
@@ -47,14 +48,14 @@ export function createNode({ uid, gid, hostId, present, send, make, onStep = () 
     const r = act(g.state, a);
     Object.assign(g, { state: r.state, seq: g.seq + 1, at: g.seq + 1, activeAt: now() + total(r.events) });
     pending = null;
-    if (r.state.phase === 'mini') mini.open({ at: g.at, id: r.state.minis[r.state.round - 1], seed: miniSeed(r.state), since: g.activeAt + ANNOUNCE }); else mini.close();
+    if (r.state.phase === 'mini') mini.open({ at: g.at, id: r.state.minis[r.state.round - 1], seed: miniSeed(r.state), sides: r.state.sides, since: g.activeAt + ANNOUNCE }); else mini.close();
     send('korak', wire(r.events));
     emit(r.events, false, false);
   }
   function start() {
     const { seats, seed, rounds, mini: only } = make();
     const state = createGame({ seed, rounds, players: seats.map(p => ({ name: p.name, bot: p.uid ? null : p.bot })) });
-    if (only) state.minis = state.minis.map(() => only);
+    if (minisFor(seats.length).includes(only)) state.minis = state.minis.map(() => only);
     g = { term: 1, h: uid, seq: 1, at: 1, state, roster: seats.map(p => [p.uid || null, false]), who: seats.map(p => p.who || null), activeAt: now() + HELLO };
     lead = true;
     send('korak', wire([], true));

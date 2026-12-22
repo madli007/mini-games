@@ -1,6 +1,8 @@
 /* VRAŽJA GOSTILNA — engine/game.js: potek partije za 2–8 igralcev kot stroj stanj: act(s, akcija) → { state, events }. Brez DOM in brez ure; stanje je čist JSON. */
 import { rng } from '../../../shared/util.js';
 import { BRIDGES, KEY_NODES, NODES, barrelSpots, dist, exits } from './board.js';
+import { LOGIC, minisFor } from './minis.js';
+import { payouts, pickSides, soloOf } from './sides.js';
 
 export const ROUNDS = 7, KEY_PRICE = 10, START_COINS = 8, PASS = 3, FIELD = 3;
 export const MIN_PLAYERS = 2, MAX_PLAYERS = 8;
@@ -16,7 +18,6 @@ export const AWARDS = {
   pot: { icon: '👣', name: 'Zlati podplat', text: 'najdaljša prehojena pot', of: p => p.walked },
 };
 export const LOAN = { get: 8, pay: 12 }, SELF = { stake: 3, win: 10 }, DOUBLE = 5, DUEL = 5, EXTRA = 5;
-export const MINIS = ['zdravje', 'pivo', 'pladenj'];
 
 /** Vragova pravila; v 1. krogu ga še ni, potem vsak krog drugo. */
 export const RULES = {
@@ -43,9 +44,9 @@ export const ahead = (s, n) => (n === s.chest ? 1 + Math.min(...pathsFrom(s, n).
 export function createGame({ seed = '1', players = [], rounds = ROUNDS, awards = Object.keys(AWARDS) } = {}) {
   if (players.length < MIN_PLAYERS || players.length > MAX_PLAYERS) throw new Error(`Igralcev mora biti ${MIN_PLAYERS}–${MAX_PLAYERS}`);
   const r = rng(`${seed}:start`);
-  const minis = [];
+  const minis = [], can = minisFor(players.length);          // vsaka dovoljena pride na vrsto, preden se katera ponovi
   while (minis.length < rounds) {
-    const next = r.shuffle(MINIS);
+    const next = r.shuffle(can);
     if (next[0] === minis.at(-1)) next.push(next.shift());
     minis.push(...next);
   }
@@ -54,7 +55,7 @@ export function createGame({ seed = '1', players = [], rounds = ROUNDS, awards =
     order: r.shuffle(players.map((_, i) => i)),
     players: players.map((p, id) => ({ id, name: p.name, bot: p.bot || null, pos: 0, coins: START_COINS, keys: 0, debt: 0, bet: false, boost: 0, wins: 0, walked: 0 })),
     chest: r.pick([5, 6, 7, 12]), bridge: 0, barrel: null, barrelTill: 0,
-    rule: null, rules: r.shuffle(Object.keys(RULES)), minis, steps: 0, power: null, places: null,
+    rule: null, rules: r.shuffle(Object.keys(RULES)), minis, sides: null, steps: 0, power: null, places: null,
   };
 }
 
@@ -84,6 +85,11 @@ export const placesOf = scores => scores.map(a => 1 + scores.filter(b => b > a).
 /** Končni vrstni red: ključi, nato cekini. */
 export const standings = s => placesOf(s.players.map(p => p.keys * 10000 + p.coins));
 
+/** Strani mini igre, ki pride na vrsto: ključ je vreden 10 cekinov, sam proti vsem je trenutno vodilni. */
+export function sidesFor(s) {
+  const kind = LOGIC[s.minis[s.round - 1]].sides;
+  return pickSides(kind, s.players.map(p => p.keys * (kind === 'sam' ? 10000 : KEY_PRICE) + p.coins), rng(`${s.seed}:strani:${s.round}`));
+}
 const wealth = q => q.keys * 1000 + q.coins;
 const poorest = list => list.slice().sort((x, y) => wealth(x) - wealth(y))[0];
 
@@ -106,7 +112,7 @@ export function act(state, a) {
     s.chest = best[roll(s, best.length)].n;
     ev.push({ type: 'chest', to: s.chest, why: 'nov' });
   };
-  const endTurn = () => { s.turn++; s.phase = s.turn < s.order.length ? 'roll' : 'mini'; };
+  const endTurn = () => { s.turn++; s.phase = s.turn < s.order.length ? 'roll' : 'mini'; if (s.phase === 'mini') s.sides = sidesFor(s); };
   const land = () => {
     const t = NODES[p.pos].t;
     ev.push({ type: 'land', player: p.id, t });
@@ -209,15 +215,16 @@ export function act(state, a) {
       if (a.places?.length !== s.players.length || a.places.some(v => !Number.isInteger(v) || v < 1 || v > s.players.length)) throw new Error('Neveljavna mesta: ' + JSON.stringify(a.places));
       s.places = a.places.slice();
       ev.push({ type: 'places', places: s.places });
-      const prize = prizes(s);
+      const prize = payouts(prizes(s), s.places, s.sides), solo = soloOf(s.sides);
       for (const q of s.players) {
-        pay(q, prize[s.places[q.id] - 1], 'mini');
-        if (s.places[q.id] === 1) q.wins++;
+        pay(q, prize[q.id], 'mini');
+        if (s.places[q.id] === 1 && (solo < 0 || q.id === solo)) q.wins++;       // zmaga množice nad enim ne šteje za Kralja mize
         if (q.bet) { q.bet = false; const won = s.places[q.id] === 1; ev.push({ type: 'self', player: q.id, won }); if (won) pay(q, SELF.win, 'stava'); }
       }
       const worst = Math.max(...s.places);
       const last = poorest(s.players.filter(q => s.places[q.id] === worst));
       const first = s.players.filter(q => s.places[q.id] === 1).sort((x, y) => wealth(y) - wealth(x)).find(q => q.id !== last.id);
+      s.sides = null;
       if (s.rule === 'stoli' && first) {
         [first.pos, last.pos] = [last.pos, first.pos];
         ev.push({ type: 'swap', a: first.id, b: last.id });

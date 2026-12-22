@@ -168,7 +168,7 @@ export function vrazjaGostilnaTests(test, { eq, ok }) {
     ok(GUESTS.length >= 8 && new Set(GUESTS.map(g => g.name[0])).size === GUESTS.length && GUESTS.every(g => STYLES[g.bot.style]), 'gostje');
     ok(!guests(6, ['Metka', 'jan']).some(g => /^[MJ]/.test(g.name)) && guests(7, ['Metka', 'jan']).length === 7, 'začetnice');
     eq(guests(3, ['Metka']).map(g => g.name), ['Jaka', 'Berta', 'Lojze']);
-    const bets = (style, seat) => { let k = 0; for (let i = 0; i < 200; i++) { const s = at({ phase: 'bet', turn: seat }); s.players[seat].bot = { style, skill: 0.5 }; if (choose(s, seat, rng('b' + i)).offer !== 'ne') k++; } return k; };
+    const bets = (style, seat) => { let k = 0; for (let i = 0; i < 200; i++) { const s = at({ phase: 'bet', turn: seat, chest: 12 }); s.players[seat].bot = { style, skill: 0.5 }; if (choose(s, seat, rng('b' + i)).offer !== 'ne') k++; } return k; };
     for (const seat of [0, 3]) ok(bets('hazarder', seat) > bets('previden', seat) * 2, 'sedež ' + seat);
     eq(bets('hazarder', 0), bets('hazarder', 3));
   });
