@@ -4102,7 +4102,7 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 ## Optikova hiša: prototip ene sobe (serija optikova-hisa, faza 01, 22. 12. 2026)
 
-- `prototypes/optikova-hisa/` (ni v `games.json`), `?seed=` ponovi sobo, `?fps=1` kaže sličice. Stanje: **igralen, čaka uporabnikova odločitev** (nadaljuj / popravi / opusti).
+- `prototypes/optikova-hisa/` (ni v `games.json`), `?seed=` ponovi sobo, `?fps=1` kaže sličice. Stanje: **igralen, odločitev: nadaljuj**; naslednja je faza 02 (`prompts/optikova-hisa/02-motor.md`).
 - Ena soba, tri uganke, štiri leče, beležka, trije namigi na uganko; pravila in reševalnik v `rules/` brez DOM. Odstopanja in meritve: dnevnik v `prompts/optikova-hisa/NACRT.md`.
 - Preverjeno: 13 testov (500 semen); Chrome brez okna: soba do konca samo s posnetkov zaslona s semeni 7 (dotik, 375×812), 345 (tipkovnica, 1280×800) in 12 (miška, 1280×800);
   zvonec, premor, namigi, beležka, zmanjšano gibanje, približevanje z dvema prstoma, leče v sivinah, pogled 812×375. Konzola brez napak.
