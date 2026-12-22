@@ -163,7 +163,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 104 | [gost](104-gost.md) | Hub: način gost (igranje brez vzdevka, lokalni adapter, brez baze) in TV naprava (`?tv=1` brez računa, profil `kind = 'naprava'` brez XP/lestvic, sedeži brez naprav), poenoten TV v 10 igrah | — | ✅ | `1c71e89` | 01 ✅ |
 | — | [nocna-straza](nocna-straza/NACRT.md) | Nočna straža: taktika s kartami in porivanjem za enega igralca; prototip, prvo poglavje, nato baza (velika serija, faza 01 narejena, čaka odločitev A) | 1/18 | 🟡 | `73f75f5` | 01 ✅ |
 | — | [vrazja-gostilna](vrazja-gostilna/NACRT.md) | Vražja gostilna: namizna igra z mini igrami za 2–8, vrag spreminja pravila, zadnji spremeni ploščo (velika serija, faze 01–06 narejene, prompta 07 in 08 napisana) | 6/17 | 🟡 | `71a9079` | 06 ✅ |
-| — | [optikova-hisa](optikova-hisa/NACRT.md) | Optikova hiša: escape room s štirimi lečami za 1–4, kampanja 12 sob, premešane sobe in dnevna soba (velika serija, faze 01–03 narejene, prompta 04 in 05 napisana) | 3/10 | 🟡 | `d03dfcf`, `12d44a7` | 03 ✅ |
+| — | [optikova-hisa](optikova-hisa/NACRT.md) | Optikova hiša: escape room s štirimi lečami za 1–4, kampanja 12 sob, premešane sobe in dnevna soba (velika serija, faze 01–03 narejene, prompta 04 in 05 napisana) | 3/10 | 🟡 | `d03dfcf`, `12d44a7`, `cc7187b` | 03 ✅ |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
 **Naslednja prosta številka: 105.**
