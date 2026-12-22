@@ -4177,3 +4177,7 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Slepi preizkus štirih sob s podagentoma (brez namigov) in popravki nejasnosti; slike poglavij in koncev, glasba, `rewards.js` (XP, lestvica dnevne sobe, dosežki, naloge), slot `drzalo` v trgovini. Igra ostaja `"soon"`: preklop, trgovina na pravi Supabase in push čakajo potrditev.
 - Preverjeno: vsi testi 1115/1116 (padla je samo tema neobjavljene igre; prestavljena med korake preklopa, prizadeti testi ponovljeni uspešno); cela kampanja z botom na praznem profilu, trije konci, dnevna, premešana, 3 igralci z odhodom hosta, tipkovnica, sivine, brez slik, brez CDN, telefon pokončno in ležeče.
 - Ni preverjeno: igra z ljudmi, pravi telefon, zvok na posluh, prava Supabase. Podrobnosti: dnevnik v `prompts/optikova-hisa/NACRT.md`.
+
+## Optikova hiša: objava (23. 12. 2026)
+
+- Igra je `"live"`: slike v commitu, držala v trgovini na pravi Supabase, preizkus z dvema testnima profiloma uspešen, naloge od 24. 12. 2026. Vsi testi: 1115 od 1116; padlo je le pravilo adventnega koledarja, igra je dodana med igre brez svojega dne (pravilo z 18. 12. 2026), sklop nato uspešen. Ni preverjeno: igra z ljudmi, pravi telefon, zvok na posluh.

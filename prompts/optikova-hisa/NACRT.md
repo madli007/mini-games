@@ -1,7 +1,7 @@
 # Optikova hiša — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **11/12**, faza 12 izvedena in čaka potrditev objave. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
-> Odločitev B: **nadaljuj**. Sklop 3 (faze 06–09, sobe 5–12) je izveden, kampanja ima vseh 12 sob in dva konca. Prompti sklopa 4 (faze 10–12) so napisani, vse tri so izvedene; preklop v `"live"`, trgovina in preizkus na pravi Supabase ter push čakajo uporabnikovo potrditev (faza [12](12-objava.md)). ⚠️ Prompti 03, 04 in 06–11 vsebujejo rešitve ali pravila ugank, 09 in 10 tudi konce.
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **12/12**, igra je objavljena 23. 12. 2026. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
+> Odločitev B: **nadaljuj**. Sklop 3 (faze 06–09, sobe 5–12) je izveden, kampanja ima vseh 12 sob in dva konca. Prompti sklopa 4 (faze 10–12) so napisani, vse tri so izvedene. ⚠️ Prompti 03, 04 in 06–11 vsebujejo rešitve ali pravila ugank, 09 in 10 tudi konce.
 >
 > Izvor: točka N28 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -175,7 +175,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | **Sklop 4: peta leča, ponovno igranje in objava** | | | | | | |
 | 10 | [peta leča](10-peta-leca.md) | obisk rešene sobe, 8 drobcev, skriti konec | 09 | vsi trije konci dosegljivi, sobe 1–8 v običajni igri nespremenjene | ✅ | `b5d4745` |
 | 11 | [premešane in dnevna](11-premesane-dnevna.md) | premešane sobe (tudi v družbi), 6 kratkih sob na podstrešju, dnevni poskus | 10 | 200 semen na sobo rešljivih, dnevna enaka za vse, rezultati kampanje nedotaknjeni | ✅ | `08e387f` |
-| 12 | [objava](12-objava.md) | slepi preizkus, grafika, zvok, dosežki, lestvica, naloge, trgovina, `"live"` | 11 | pogoj objave (spodaj) | 🟡 čaka potrditev | `db4c379` |
+| 12 | [objava](12-objava.md) | slepi preizkus, grafika, zvok, dosežki, lestvica, naloge, trgovina, `"live"` | 11 | pogoj objave (spodaj) | ✅ | `db4c379`, OBJAVA |
 
 **Pogoj objave (12):** kampanja solo in v co-opu od začetka do konca, vse sobe preveri reševalnik, dnevna soba deluje, telefon
 375 px brez drsenja, vsi trije konci dosegljivi, slepi preizkus opravljen in najdene nejasnosti popravljene, nagrade oddane natanko enkrat, ter potrditev uporabnika. Prvotni pogoj, da vsaj eno sobo odigra človek, ki rešitev ne pozna, je opuščen (O12); uporabnik ob potrditvi izve, da tega preizkusa ni bilo.
@@ -385,9 +385,15 @@ Uporabnik odigra sobo in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali 
     - telefon 375 px brez drsenja: ✅ prvi gumb na začetnem zaslonu, soba 1 po enem dotiku; 812×375 ✅ začetni zaslon in soba 1;
     - vsi trije konci: ✅; slepi preizkus: ✅ in popravki zgoraj;
     - nagrade natanko enkrat: ✅ testi in brskalnik (osvežitev tik po rešitvi, trije igralci, odhod hosta sredi sobe); nič pri `"soon"`, ponovljeni izbiri in vaji ✅ v brskalniku, obisk in TV samo v testih;
-    - potrditev uporabnika: ⬜.
+    - potrditev uporabnika: ✅ 23. 12. 2026.
   - **Drugo preverjeno:** soba 1 od začetka do konca samo s tipkovnico; fokus v oknu namigov; vsi gumbi imajo ime; vse uganke skozi vsa stekla v sivinah; brez slik; blokiran CDN; slike ob prvem obisku 109 KB, vse skupaj približno 400 KB; nadzorna plošča, trgovina, nakup in oprema držala.
   - **Omejitev lokalnega načina:** kadar več zavihkov istega brskalnika konča hkrati, si v skupnem `localStorage` prepisujejo nagrade. Vsak zavihek jih pokliče natanko enkrat; pri Supabase vsak piše svoje. Obstajalo je že prej in velja za vse igre.
   - **Ni preverjeno:** igra z ljudmi, pravi telefon, zvok in glasba na posluh, prava Supabase z dvema profiloma (nagrade, prevzem hosta, druga naprava), katalog trgovine na pravi bazi.
   - **Meritve:** 201 test igre v 10,0 s (meja 15 s), vsi testi enkrat (263 s): 1115 od 1116; padel je test, ki temo v `THEMES` dovoli samo objavljeni igri. Tema je zato prestavljena med korake preklopa, prizadeti testi (teme, slike, igra) so nato uspešni.
   - **Slike niso v commitu** (naslovna, tri poglavja, trije konci, z vpisom v `CREDITS.md`): čakajo potrditev. Brez njih je manifest prazen in igra pokaže rezervo.
+- **23. 12. 2026, objava:**
+  - Slike potrjene in v commitu. Šest držal vpisanih v `shop_items` na pravi Supabase (samo nove vrstice, shema nespremenjena). Varnostni svetovalec je bil pregledan tik pred vpisom: samo znana opozorila (anonimna prijava, tabele brez pravil); vpis vrstic nanje ne vpliva. Svetovalca za hitrost nismo poganjali.
+  - **Preizkus na pravi Supabase** z dvema novima profiloma (»Preizkus 1«, »Preizkus 2«) v ločenih brskalniških kontekstih: sobi 1 in 2 skupaj, odhod hosta sredi 2. sobe in dokončanje, osvežitev po rešitvi, prijava na drugi »napravi« brez krajevnih podatkov (napredek je tam, začeta soba se nadaljuje), dnevna soba z zapisom na lestvici. V bazi je za vsako rešitev natanko en zapis XP, igre in dosežka. Konzola čista.
+    Dejanja je delal bot; dnevno sobo je namenoma reševal 7 minut, da na lestvici ni neresničnega rekorda. Profila in njuni zapisi ostanejo v bazi.
+  - Igra je `"live"`, z barvno temo; naloge veljajo od 24. 12. 2026. Vsi testi: 1115 od 1116; padlo je le pravilo adventnega koledarja, igra je dodana med igre brez svojega dne (pravilo z 18. 12. 2026), sklop nato uspešen.
+  - **Ni preverjeno:** igra z ljudmi, pravi telefon, zvok in glasba na posluh, nakup držala na pravi bazi.

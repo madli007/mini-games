@@ -36,7 +36,8 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   strehi —, šef Rjasti kolos in konec, Nadurno delo, Preživetje, osem mini-iger, uganke Razbij zaboje in Obrnjena izmena, dnevni izziv z
   modifikatorjem, prosta igra s semenom, nadgradnje, obrnjena mreža za telefon, co-op Skupna izmena do 4 na mreži do 7 vrst, versus Tovarna proti koroziji 1 na 1 in 2 na 2 na dve zmagi v živo z lockstepom, boti treh težavnosti, TV način in gledalci; urejevalnik pride v promptu 84), **Minigolf 3D**
   (prva igra v **Godotu 4.8**: 9 lukenj iz Kenneyjevih ploščic s fiziko Jolt — mlini, klanci, led, pesek, voda in skakalnica;
-  dnevno igrišče s 5 luknjami in dodatkom dneva, izmenično do 4 na enem telefonu, vadba, ghost rekorda), **Arkana**
+  dnevno igrišče s 5 luknjami in dodatkom dneva, izmenično do 4 na enem telefonu, vadba, ghost rekorda), **Optikova hiša**
+  (escape room v 3D maketi: štiri stekla pokažejo isto sobo vsako drugače; kampanja 12 sob v treh poglavjih, premešane sobe, dnevna soba z lestvico, sam ali v družbi 2–4 z razdeljenimi stekli), **Arkana**
   (zbirateljska igra s kartami iz slovenskih pripovedk: 178 kart v dveh kompletih z lastnimi proceduralnimi ilustracijami, bitja, uroki in zanke,
   daritve in odzivni sklad, 8 prednastavljenih deckov, bot Vajenec/Vešč/Mojster, trening, peskovnik za decke, interaktivni vodič;
   zbirka na strežniku z iskrami ✦, paketki z obredom odpiranja in javnimi verjetnostmi, holo redkosti, album in prah;
@@ -161,7 +162,7 @@ games/rusilec/                            Rušilec (match, collide, net, bots, a
 games/dirka/                              Hrčkova dirka (track, race, bots, net, view, logic · tracks/*.json · README.md)
 games/ustavi-uro/                         Ustavi uro (logic.js, audio.js, game.js, game.css)
 games/vrazja-gostilna/                    Vražja gostilna (»kmalu«: engine/ pravila in boti, mini/ mini igre, view/ prikaz, net/ sobe; solo z boti, 2–8 v sobi, plošča na TV-ju s telefoni)
-games/optikova-hisa/                      Optikova hiša (»kmalu«: engine/ splošen motor ugank in reševalnik, rooms/ sobe kot podatki, view/ maketa v 3D s štirimi lečami; net/ skupna igra; igralna cela kampanja, 12 sob v treh poglavjih z več konci, obiski rešenih sob, premešanimi šiframi in dnevno sobo (daily/): Trgovina, Delavnica, Otroška soba, Jedilnica, Temnica, Kurilnica, Vinska klet, Arhiv stekel, Trgovina 1974, Zimski vrt, Observatorij, Soba, ki je ni na načrtu, dve leči hkrati, sam ali 2–4 z razdeljenimi lečami; rewards.js nagrade, lestvica in dosežki, view/music.js glasba, art/ slike poglavij in koncev; preizkusni ?soba=preizkus in ?soba=vzorec)
+games/optikova-hisa/                      Optikova hiša (engine/ splošen motor ugank in reševalnik, rooms/ sobe kot podatki, view/ maketa v 3D s štirimi lečami; net/ skupna igra; igralna cela kampanja, 12 sob v treh poglavjih z več konci, obiski rešenih sob, premešanimi šiframi in dnevno sobo (daily/): Trgovina, Delavnica, Otroška soba, Jedilnica, Temnica, Kurilnica, Vinska klet, Arhiv stekel, Trgovina 1974, Zimski vrt, Observatorij, Soba, ki je ni na načrtu, dve leči hkrati, sam ali 2–4 z razdeljenimi lečami; rewards.js nagrade, lestvica in dosežki, view/music.js glasba, art/ slike poglavij in koncev; preizkusni ?soba=preizkus in ?soba=vzorec)
 games/herodle/                            Herodle (heroes.js, hints.js, logic.js, daily.js, duel/ dvoboj · README.md)
 games/pinball/                            pinball: motor (src/engine/) + Alu miza (src/tables/alu/) · README.md
 games/bozicni-pinball/                    Božični pinball: miza v table/, uvaža motor iz ../pinball/src/engine/ · README.md

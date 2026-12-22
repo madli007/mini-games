@@ -45,6 +45,7 @@ Ustvari: `node tools/art.mjs status hub` (ne urejaj ročno). Potek: CLAUDE.md �
 | `kazino` | Kazino | ✅ ok |  |
 | `minigolf3d` | Minigolf 3D | ✅ ok |  |
 | `alu-obramba` | Alu obramba | ✅ ok |  |
+| `optikova-hisa` | Optikova hiša | ✅ ok |  |
 
 ## Kmalu (neobvezno)
 
@@ -66,4 +67,3 @@ Ustvari: `node tools/art.mjs status hub` (ne urejaj ročno). Potek: CLAUDE.md �
 | `izdajalec` | Kdo je izdajalec | ✅ ok |  |
 | `vrazja-gostilna` | Vražja gostilna | ⬜ manjka |  |
 | `retro-arkada` | Retro arkada | ✅ ok |  |
-| `optikova-hisa` | Optikova hiša | ✅ ok |  |

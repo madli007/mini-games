@@ -2,7 +2,7 @@
 
 Escape room v 3D maketi: štiri stekla (toplota, UV, rentgen, preteklost) pokažejo isto sobo vsako drugače. Načrt serije in pravila ugank:
 [`prompts/optikova-hisa/NACRT.md`](../../prompts/optikova-hisa/NACRT.md).
-Stanje: »kmalu«. Igralni sta 1. poglavje (Trgovina, Delavnica, Otroška soba, Jedilnica), 2. poglavje (Temnica, Kurilnica, Vinska klet, Arhiv stekel) in 3. poglavje (Trgovina 1974, Zimski vrt, Observatorij, Soba, ki je ni na načrtu), sam ali v skupini 2–4, po koncu tudi s premešanimi šiframi, in dnevna soba na podstrešju: kampanja je igralna od začetka do konca in ima več koncev; po prvem se lahko vrneš v sobe 1–8 (»Obisk in drobci«). Preizkusna (`?soba=preizkus`) in vzorčna soba
+Stanje: objavljena (»live«, 23. 12. 2026). Igralni sta 1. poglavje (Trgovina, Delavnica, Otroška soba, Jedilnica), 2. poglavje (Temnica, Kurilnica, Vinska klet, Arhiv stekel) in 3. poglavje (Trgovina 1974, Zimski vrt, Observatorij, Soba, ki je ni na načrtu), sam ali v skupini 2–4, po koncu tudi s premešanimi šiframi, in dnevna soba na podstrešju: kampanja je igralna od začetka do konca in ima več koncev; po prvem se lahko vrneš v sobe 1–8 (»Obisk in drobci«). Preizkusna (`?soba=preizkus`) in vzorčna soba
 (`?soba=vzorec`) sta dosegljivi samo prek naslova.
 
 Naslov: `?soba=<id>` odpre ali nadaljuje preizkusno sobo, `&seme=…` jo začne z drugimi šiframi, `?offline=1&datum=LLLL-MM-DD` izbere dan dnevne sobe, `&meri=1` pokaže sličice na sekundo in pomnilnik.
@@ -79,13 +79,7 @@ Skupna igra: `?room=KODA` pridružitev, `&zamik=120&izguba=5` umetna zakasnitev 
 - **Slike** (`art/`, `node tools/art.mjs … optikova-hisa`): tri poglavja in trije konci. Brez slike ostane okno brez nje. ⚠️ `art.config.js` in slike `zadnja-*` izdajo konce.
 - **Nedosegljiv CDN:** `index.html` naloži `game.js` dinamično in ob napaki pokaže sporočilo z gumbom »Poskusi znova«.
 
-### Preklop v »live«
-
-1. Poženi blok trgovine iz `supabase/schema.sql` na pravi bazi (šest predmetov `optikova-hisa-drzalo-*`), nato preveri svetovalce.
-2. `games.json`: `"status": "live"`, pri osmih nalogah `"from"` = dan po objavi.
-3. `games/hub/art/art.config.js`: igro prestavi iz `soon` v `live`.
-4. `shared/themes.js`: v `THEMES` dodaj `'optikova-hisa': ['#e2b25a', '#8a4f22'],` (test dovoli temo samo objavljeni igri z naslovno sliko; kontrast je preverjen).
-5. Vsi testi.
+Trgovina (šest predmetov `optikova-hisa-drzalo-*`) je vpisana v pravo bazo; naloge veljajo od 24. 12. 2026.
 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov

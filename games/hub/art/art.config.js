@@ -74,6 +74,8 @@ const LIVE = [
     'A colourful miniature-golf hole like a toy diorama: a little wooden windmill with turning sails, a ramp, a small icy blue patch and a spring bumper along a bright green felt course with wooden borders, a white golf ball rolling toward the cup with a small plain red flag. Sunny and cheerful.'),
   G('alu-obramba', 'Alu obramba', 'silver blue and molten orange',
     'A row of three sturdy friendly cartoon factory machines (a blue extrusion press shooting a square silver aluminium profile, a round icy cooling fan, a stacked sheet-metal block) defending a bright aluminium foundry hall on the left against a few goofy little creatures made of rust flakes and dust waddling in from the right, one wearing a dented steel bucket on its head. Playful, not scary. No people, no plants, no lettering.'),
+  G('optikova-hisa', 'Optikova hiša', 'brass and violet',
+    'A cosy old optician\'s shop at night seen as a small cutaway diorama: a wooden counter with a lamp, a glass cabinet full of spectacles, a letter chart without readable letters, a wall clock. In front a large brass magnifying glass; through its lens the same room glows in thermal colours and a hidden safe behind the wall panel becomes visible. No people.'),
 ];
 
 /** Igre »soon« (neobvezne; riše se jih šele za live). */
@@ -110,8 +112,6 @@ const SOON = [
     'A cosy dark medieval tavern table lit by candles: a hand-drawn parchment board-game path with round spaces and a tiny wooden plank bridge, colourful beer mugs used as playing pieces, a big old brass key glowing in the middle, two dice mid-roll, and the horned shadow of a friendly cartoon devil innkeeper falling across the table. No text, no numbers on the spaces.'),
   G('retro-arkada', 'Retro arkada', 'neon magenta',
     'A classic upright arcade cabinet of an original design glowing in a dark room with neon magenta and cyan light, its screen showing an abstract pixel-art pattern of blocks and stars, a joystick and two buttons, a little calendar-like glowing card on top suggesting a daily game. No characters from real games, no text.'),
-  G('optikova-hisa', 'Optikova hiša', 'brass and violet',
-    'A cosy old optician\'s shop at night seen as a small cutaway diorama: a wooden counter with a lamp, a glass cabinet full of spectacles, a letter chart without readable letters, a wall clock. In front a large brass magnifying glass; through its lens the same room glows in thermal colours and a hidden safe behind the wall panel becomes visible. No people.'),
 ];
 
 /** Sestavi prompt: motiv + poudarna barva + skupni slog + prepovedi. */
