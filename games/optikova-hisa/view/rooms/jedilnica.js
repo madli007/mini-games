@@ -46,6 +46,9 @@ export function build(room, data) {
   const note = group(table, [0.78, TOP + 0.014, 0], 0); note.rotation.y = 0.07;                                             // listek
   solid(note, box(0.4, 0.004, 0.32), M.white, { ...now, x: null, temp: 0.15, lines: false, cast: false });
   decal(note, 0.4, 0.32, glyphs(480, 384, c => { c.font = 'italic bold 78px Georgia, serif'; ['Kdor', 'je vstal,', 'ne je več.'].forEach((t, i) => c.fillText(t, 240, 92 + i * 100, 450)); }), { oko: [0.03, 0.03, 0.09], uv: [0.06, 0.04, 0.2] }, [0, 0.004, 0]).rotation.x = -Math.PI / 2;
+  const sixth = group(table);                                                                                               // šesti kozarec iz Vinske kleti; pokaže se šele, ko je miza rešena (prej bi izdal prazno mesto)
+  { const [x, s] = seatAt(warm[0]), g = group(sixth, [x + (x > 0 ? -0.24 : 0.24), TOP + 0.008, s * 0.21]), green = lam('#3f5a4a'), o = { ...now, lines: false };
+    solid(g, cyl(0.036, 0.075, 28, 0.047), green, { ...o, x: 'soft', temp: 0.12, at: [0, 0.045, 0] }); solid(g, cyl(0.042, 0.008, 28), green, { ...o, x: 'soft', temp: 0.12, at: [0, 0.004, 0] }); solid(g, cyl(0.041, 0.003, 28), M.black, { ...o, x: null, temp: 0.12, cast: false, at: [0, 0.083, 0] }); }
   const drawer = group(table, [-1.0, TOP - 0.13, 0]);                                                                       // predal v krajši stranici mize
   solid(drawer, box(0.03, 0.15, 0.62), M.wood, { past: lam('#a4602c'), temp: 0.12 }); solid(drawer, disc(0.024, 0.04, 16).rotateY(Math.PI / 2), gold, { x: 'solid', temp: 0.13, lines: false, at: [-0.03, 0, 0] }); solid(drawer, box(0.66, 0.012, 0.56), M.dark, { lines: false, at: [0.34, -0.06, 0] }); for (const z of [-0.28, 0.28]) solid(drawer, box(0.66, 0.11, 0.014), M.dark, { lines: false, at: [0.34, -0.01, z] });
   const loose = group(drawer, [0.34, -0.035, 0]);                                                                           // plošča s tipkami, še nenameščena
@@ -132,6 +135,7 @@ export function build(room, data) {
 
   return Object.assign(K, {
     size: HALF / 2.3,
+    refresh(s) { sixth.visible = s.solved.includes('miza'); },
     poses: {
       miza: { ms: 800, f(k) { drawer.position.x = -1.0 - 0.62 * k; }, sound: ['plate', 'wood', 'slide'] },
       ura: { ms: 1100, f(k) { mirrorHinge.rotation.y = -2.0 * k; }, look: 'sef', sound: ['metal', 'wood'] },

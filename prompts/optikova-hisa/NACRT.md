@@ -1,7 +1,7 @@
 # Optikova hiša — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **6/12**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
-> Odločitev B: **nadaljuj**. Sklop 3 (faze 06–09, sobe 5–12) je napisan, naslednja je [07](07-vinska-klet-arhiv.md). ⚠️ Prompti 03, 04 in 06–09 vsebujejo rešitve ugank, 09 tudi konca.
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **7/12**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
+> Odločitev B: **nadaljuj**. Sklop 3 (faze 06–09, sobe 5–12) je napisan, naslednja je [08](08-trgovina-1974-zimski-vrt.md). ⚠️ Prompti 03, 04 in 06–09 vsebujejo rešitve ugank, 09 tudi konca.
 >
 > Izvor: točka N28 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -168,7 +168,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | | **Odločitev B** | sta solo in co-op zabavna? Potrdi obseg poglavij 2 in 3 | 05 | | ✅ nadaljuj | |
 | **Sklop 3: preostala kampanja** | | | | | | |
 | 06 | [Temnica in Kurilnica](06-temnica-kurilnica.md) | sobi 5 in 6, dve leči hkrati, ohlajanje | B | sobi solo in v co-opu, par iz dveh naprav | ✅ | `05c8285` |
-| 07 | [Vinska klet in Arhiv](07-vinska-klet-arhiv.md) | sobi 7 in 8, pretakanje, projektor, konec poglavja 2 | 06 | poglavje 2 solo in v co-opu | ⬜ | |
+| 07 | [Vinska klet in Arhiv](07-vinska-klet-arhiv.md) | sobi 7 in 8, pretakanje, projektor, konec poglavja 2 | 06 | poglavje 2 solo in v co-opu | ✅ | `COMMIT07` |
 | 08 | [Trgovina 1974 in Zimski vrt](08-trgovina-1974-zimski-vrt.md) | sobi 9 in 10, rumena leča kaže prihodnost, posledice | 07 | sobi solo in v co-opu, sobe 1–8 nespremenjene | ⬜ | |
 | 09 | [Observatorij in zadnja soba](09-observatorij-zadnja-soba.md) | sobi 11 in 12, žarek, izbira konca | 08 | kampanja od začetka do konca z dvema koncema | ⬜ | |
 | **Sklop 4: peta leča, ponovno igranje in objava** (še ni napisan) | | | | | | |
@@ -302,3 +302,20 @@ Uporabnik odigra sobo in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali 
   - **Preverjeno:** obe sobi rešeni samo iz posnetkov (dotik 375×812); z miško 1280×800 in tipkovnico Temnica do konca, Kurilnica do odprtega kotla (izhod samo z dotikom); zlaganje z dolgim pritiskom in s tipkami; Temnica z zmanjšanim gibanjem do konca; pripeta slika para; sobe 1–4 odprte z vsemi mesti;
     2 in 3 igralci: par z dveh naprav, ugasnjeno steklo in odhod. Konzola brez napak. V tabeli delitve ima pri vsaki odprti uganki vsak od 2, 3 ali 4 igralcev koristno lečo.
   - **Ni preverjeno:** pravi telefon (sličice, dolg pritisk s prstom, vibriranje), zvok na posluh, prava Supabase, cela soba v družbi do konca v brskalniku (do konca jo odigrajo testi) in igralec, ki ugank ne pozna.
+- **22. 12. 2026, faza 07 (Vinska klet in Arhiv stekel, konec 2. poglavja):**
+  - Obe sobi, ključavnica `pour` in lastnost `sees` po promptu. Semeni kampanje sta `klet-1` in `arhiv-1`, preverjeni na posnetkih. Uporabnikovih opomb po igranju prejšnjih sob ni bilo.
+  - **Pregled vseh 24 ugank:** zadnja uganka 7. sobe ima isto pravilo o vrstnem redu kot 6. soba, zato je drugače predstavljena (podatek je na drugem predmetu in v drugi obliki, podrobnosti v `rooms/klet.js`). Klop v 8. sobi to pravilo uporabi le za izbiro med dvema
+    in ima nov prikaz (tirnica z merilom). Ostali sosednji pari se razlikujejo po ključavnici ali po tem, kje so podatki. Če bo ohlajanje v treh sobah zapored komu preveč, je zadnja uganka 7. sobe prvi kandidat za spremembo.
+  - **Novi prikazi za naprej:** `barrels` (`pour.js`), `rail` (`rail.js`), `knobs` (`knobs.js`); poglavje ima lahko svojo melodijo (`chapter.sound`).
+  - **Prostor za drobce pete leče (faza 10):** Vinska klet: desni del stene E. Arhiv: desni del stene S. Obe steni sta v začetnem pogledu za kamero, soba se zavrti s potegom.
+  - **Popravljeno med igranjem samo iz slik:** predmet v predalu kartoteke in žarnica v predalu klopi se od zgoraj nista dobro videla; izza platna po rešitvi ni bilo luči, čeprav jo besedilo omenja; ohišje projektorja je v rentgenu zakrivalo gumbe; oznake na sodih so bile za desko;
+    listek ob klopi je bil napol zakrit.
+  - **Možnosti, če stekla ne uporabiš** (najmanj med 60 semeni): kozarci brez UV ali rentgena 120; sodi brez UV ali preteklosti 2 (brez rentgena se vsebine ne vidi); grozd brez toplote 229, brez preteklosti 729; predali brez rentgena ali preteklosti 1.320;
+    klop brez toplote 20, brez UV 256; projektor brez kateregakoli stekla 6.
+  - **Skritost količin:** brez rentgena se slike in besedila (tudi za bralnik zaslona) dveh različnih stanj sodov ne razlikujejo več kot dve sliki istega stanja (primerjava slikovnih pik).
+  - **Meritve:** 116 testov igre v 4,5 s. Chrome brez okna na namizni kartici, Arhiv 375×812 pri gostoti 2, procesor upočasnjen 4×: 110 sličic na sekundo v vseh steklih, najdaljša sličica 20 ms (to **ni** meritev telefona). Osem menjav sob: Vinska klet vedno 456 geometrij in 39 tekstur,
+    Arhiv 311 in 65, brez rasti. Zaključni prizor 13,3 s, z »Manj gibanja« 6,6 s, preskok deluje.
+  - **Preverjeno:** celo 2. poglavje na profilu z rešenim 1. poglavjem (prvi dve sobi je odigrala skripta); samo iz posnetkov Vinska klet z dotikom 375×812, z osvežitvijo sredi pretakanja, in Arhiv z miško 1280×800. Obratni kombinaciji (klet z miško, Arhiv z dotikom) je odigrala skripta, ki
+    rešitev pozna, s pravimi dotiki. Obe sobi s 3 igralci v brskalniku do konca (dejanja je delal bot), tudi trije, ki pretakajo hkrati. Tipkovnica na sodih, klopi in projektorju. Konzola brez napak. V tabeli delitve ni nihče brez dela.
+  - **Ni preverjeno:** pravi telefon, zvok na posluh, prava Supabase, odhod hosta v teh dveh sobah v brskalniku (pokrivajo ga testi) in igralec, ki ugank ne pozna.
+  - Tveganje »12 sob je preveč dela« je bilo predvideno za pregled po tej fazi: obseg ostane 12 sob, dokler uporabnik ne odloči drugače.

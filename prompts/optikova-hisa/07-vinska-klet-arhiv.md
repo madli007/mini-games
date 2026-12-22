@@ -1,6 +1,6 @@
 # Optikova hiša 07 — sobi 7 in 8: Vinska klet in Arhiv stekel
 
-> **Stanje:** ⬜ še ni izvedeno. ⚠️ Ta datoteka vsebuje **rešitve ugank**. Kdor želi sobi igrati brez predznanja, naj je ne bere.
+> **Stanje:** ✅ izvedeno 22. 12. 2026, commit `COMMIT07`. Odstopanja in meritve: dnevnik v [`NACRT.md`](NACRT.md). ⚠️ Ta datoteka vsebuje **rešitve ugank**. Kdor želi sobi igrati brez predznanja, naj je ne bere.
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/optikova-hisa/NACRT.md in v celoti izvedi prompts/optikova-hisa/07-vinska-klet-arhiv.md.«**

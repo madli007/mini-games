@@ -4142,3 +4142,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 - Sobi 5 in 6 kampanje sta igralni sam in v skupini. Novo: dvojno držalo zloži dve stekli (dolg pritisk ali Shift + številka); v skupini se zložita stekli dveh igralcev, ki gledata isto mesto. Prerez hiše ima klet s štirimi sobami, zadnji dve sta »v pripravi«. Igra ostaja `"soon"`.
 - Preverjeno: 94 testov igre, obe sobi samo iz posnetkov, 2 in 3 igralci v brskalniku, zmanjšano gibanje, menjave sob brez rasti pomnilnika. Ni preverjeno: pravi telefon, zvok na posluh, prava Supabase, igra z ljudmi. Podrobnosti: dnevnik v `prompts/optikova-hisa/NACRT.md`. Naslednje: faza 07.
+
+## Optikova hiša: Vinska klet in Arhiv stekel, konec 2. poglavja (serija optikova-hisa, faza 07, 22. 12. 2026)
+
+- Sobi 7 in 8 sta igralni sam in v skupini, 2. poglavje je celo in se konča s prizorom (13,3 s, se da preskočiti). Nova ključavnica za pretakanje, tirnica in vrtljivi gumbi, 12 novih znakov, zvoki Kenney. Igra ostaja `"soon"`.
+- Preverjeno: 116 testov igre v 4,5 s, obe sobi samo iz posnetkov, poglavje z osvežitvijo sredi uganke, 3 igralci v obeh sobah do konca, zmanjšano gibanje, tipkovnica, menjave sob brez rasti pomnilnika. Vsi testi: 1030/1030 (238 s).
+- Ni preverjeno: pravi telefon, zvok na posluh, prava Supabase, igra z ljudmi. Podrobnosti: dnevnik v `prompts/optikova-hisa/NACRT.md`. Naslednje: faza 08.

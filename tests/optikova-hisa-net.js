@@ -1,6 +1,6 @@
 // Testi: Optikova hiša, co-op — delitev leč in protokol na navideznem omrežju (zakasnitev, izguba, podvojitev, odhod hosta), brez brskalnika.
 import { EXIT, PAUSE_MS, applyAction, canTake, inventory, isKept, makeState, open, puzzleOf, toolsOf } from '../games/optikova-hisa/engine/room.js';
-import { lockFull, lockMoves } from '../games/optikova-hisa/engine/locks.js';
+import { lockFull, lockMoves, lockOk } from '../games/optikova-hisa/engine/locks.js';
 import { candidates } from '../games/optikova-hisa/engine/solver.js';
 import { rng } from '../shared/util.js';
 import { CAMPAIGN, ROOMS } from '../games/optikova-hisa/rooms/index.js';
@@ -136,6 +136,18 @@ export function optikovaHisaNetTests(test, { eq, ok }) {
     W.n('u1').act({ t: 'set', id: 'tablica', i: 0, d: 2 }); W.n('u2').act({ t: 'set', id: 'tablica', i: 0, d: 3 });
     eq([at('u0'), at('u1'), at('u2')], [v, (v + 2) % 10, (v + 3) % 10]);
     W.run(W.calm); eq(W.list().map(n => n.base.values.tablica[0]), Array(3).fill((v + 5) % 10));
+  });
+  T('hkratno pretakanje — dejanji dveh igralcev se izvedeta po vrsti, ne seštejeta, napoved se uskladi, tekočina se ne izgubi', () => {
+    const { lock } = ROOMS.klet.puzzles.find(p => p.id === 'sodi'), at = u => W.n(u).state.values.sodi, W = world({ room: 'klet', people: 3, lag: [100, 100] });
+    W.run(W.ready); W.wait(300);
+    W.n('u1').act({ t: 'set', id: 'sodi', i: 0, value: 1 }); W.n('u2').act({ t: 'set', id: 'sodi', i: 0, value: 2 });
+    eq([at('u0'), at('u1'), at('u2')], [[12, 0, 0, 0], [4, 8, 0, 0], [7, 0, 5, 0]], 'svoj premik je viden takoj');
+    W.run(W.calm);
+    const both = at('u0').join(); ok(both === '0,8,4,0' || both === '0,7,5,0', both); eq(W.list().map(n => n.state.values.sodi.join()), Array(3).fill(both));
+    W.n('u1').act({ t: 'set', id: 'sodi', i: 1, value: 3 }); W.n('u1').act({ t: 'set', id: 'sodi', i: 3, value: 0 }); W.n('u2').act({ t: 'set', id: 'sodi' });        // eden pretaka naprej, drugi vrne na začetek
+    W.run(W.calm); eq(new Set(W.list().map(n => n.state.values.sodi.join())).size, 1);
+    for (let k = 0; k < 60; k++) { for (const u of ['u0', 'u1', 'u2']) W.n(u).act({ t: 'set', id: 'sodi', i: Math.floor(W.r() * 4), value: Math.floor(W.r() * 4) }); W.tick(30); }
+    W.run(W.calm); ok(W.calm()); ok(lockOk(lock, at('u0')), at('u0').join()); eq(at('u0').reduce((a, b) => a + b, 0), 12);
   });
   T('vlečenje — največ 10 pošiljk na sekundo, končna lega je prava, zvok premika samo enkrat', () => {
     const W = world({ room: 'jedilnica', people: 2 }); W.run(W.ready); W.wait(500);

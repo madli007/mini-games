@@ -1,4 +1,4 @@
-/* OPTIKOVA HIŠA — locks.js: štiri vrste ključavnic (kolesca, stikala, vrstni red, mesta): vse vrednosti, premiki in začetna lega. */
+/* OPTIKOVA HIŠA — locks.js: pet vrst ključavnic (kolesca, stikala, vrstni red, mesta, pretakanje): vse vrednosti, premiki in začetna lega. */
 import { rint } from './rng.js';
 
 const ints = (n, f = i => i) => Array.from({ length: n }, (_, i) => f(i));
@@ -13,6 +13,33 @@ function tuples(n, k) {
   let out = [[]];
   for (let i = 0; i < k; i++) out = out.flatMap(t => ints(n).filter(x => !t.includes(x)).map(x => [...t, x]));
   return out;
+}
+
+/* ---------- pretakanje ---------- */
+const amounts = v => v.join();
+/** Pretoči iz soda i v sod to, dokler prvi ni prazen ali drugi poln; null, če se nič ne premakne. */
+function pour({ caps }, v, i, to) {
+  if (!isIdx(i, caps.length) || !isIdx(to, caps.length) || i === to) return null;
+  const q = Math.min(v[i], caps[to] - v[to]);
+  return q > 0 ? v.with(i, v[i] - q).with(to, v[to] + q) : null;
+}
+/** Iskanje v širino od stanja a: ključ → { v, prev, move }, po vrsti od najbližjega. */
+function flood(l, a) {
+  const seen = new Map([[amounts(a), { v: a, prev: null, move: null }]]);
+  for (const [key, { v }] of seen) {                                                        // Map med obhodom raste
+    for (let i = 0; i < l.caps.length; i++) for (let to = 0; to < l.caps.length; to++) {
+      const next = pour(l, v, i, to);
+      if (next && !seen.has(amounts(next))) seen.set(amounts(next), { v: next, prev: key, move: { i, value: to } });
+    }
+  }
+  return seen;
+}
+const floods = new Map();
+/** Vsa stanja, dosegljiva od začetka (izračunana enkrat). */
+function reach(l) {
+  const key = `${l.caps}|${l.start}`;
+  if (!floods.has(key)) floods.set(key, flood(l, l.start));
+  return floods.get(key);
 }
 
 /* Vsaka vrsta: size, all (vse končne vrednosti), start, full (vrednost je popolna), ok (veljavna, tudi delna),
@@ -75,6 +102,26 @@ const KIND = {
       return other < 0 ? next : next.with(other, v[i]);
     },
     moves: (l, a, b) => [...a.flatMap((s, i) => (s >= 0 && s !== b[i] ? [{ i, value: -1 }] : [])), ...b.flatMap((s, i) => (s >= 0 && s !== a[i] ? [{ i, value: s }] : []))],
+  },
+  /* { caps: [12, 8, 5, 3], start: [12, 0, 0, 0] } → količine v sodih; set { i, value } pretoči iz i v value, brez i vrne začetek.
+     Vrednosti so samo dosegljiva stanja, moves je najkrajša pot (null, če je ni). */
+  pour: {
+    size: l => reach(l).size,
+    all: l => [...reach(l).values()].map(x => x.v),
+    start: l => [...l.start],
+    full: () => true,
+    ok: (l, v) => v.every(Number.isInteger) && reach(l).has(amounts(v)),
+    set(l, v, { i, value }) {
+      if (i === undefined) return amounts(v) === amounts(l.start) ? null : [...l.start];
+      return pour(l, v, i, value);
+    },
+    moves(l, a, b) {
+      const seen = flood(l, a), out = [];
+      let at = seen.get(amounts(b));
+      if (!at) return null;
+      for (; at.move; at = seen.get(at.prev)) out.unshift(at.move);
+      return out;
+    },
   },
 };
 

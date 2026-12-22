@@ -1,5 +1,5 @@
 /* OPTIKOVA HIŠA — sound.js: Kenney Interface Sounds, Impact Sounds in Music Jingles (CC0), ostalo sinteza WebAudio; sinteza je tudi rezerva. */
-const FILES = { lens: ['steklo1', 'steklo2'], wheel: ['kolesce'], key: ['tipka'], bell: ['zvonec'], wood: ['les'], metal: ['kovina'], step: ['korak1', 'korak2'], drawer: ['predalcek'], glass: ['steklo3'], power: ['stikalo'], heavy: ['kovina2'], plate: ['kroznik1', 'kroznik2'], thud: ['zagozda'], cage: ['dvigalo'], chapter: ['poglavje'], point: ['poglej'], swap: ['menjava'], clip: ['spona'], brick: ['opeka'], valve: ['ventil'], pipe: ['cev'], enlarger: ['povecevalnik'] };
+const FILES = { lens: ['steklo1', 'steklo2'], wheel: ['kolesce'], key: ['tipka'], bell: ['zvonec'], wood: ['les'], metal: ['kovina'], step: ['korak1', 'korak2'], drawer: ['predalcek'], glass: ['steklo3'], power: ['stikalo'], heavy: ['kovina2'], plate: ['kroznik1', 'kroznik2'], thud: ['zagozda'], cage: ['dvigalo'], chapter: ['poglavje'], point: ['poglej'], swap: ['menjava'], clip: ['spona'], brick: ['opeka'], valve: ['ventil'], pipe: ['cev'], enlarger: ['povecevalnik'], cup: ['kozarec1', 'kozarec2'], barrel: ['sod'], knob: ['gumb'], projector: ['projektor'], rail: ['nosilec'], chapter2: ['poglavje2'] };
 let ctx = null, master = null, muted = false, noiseBuf = null;
 const buf = {};
 
@@ -86,6 +86,16 @@ const SYNTH = {
   blind: () => { for (let i = 0; i < 10; i++) noise(0.05, { from: 900 + i * 60, to: 500, gain: 0.2, at: i * 0.07, attack: 0.005 }); },
   /** Voda steče po ceveh. */
   water: () => { noise(2.6, { from: 420, to: 1300, gain: 0.32, attack: 0.5 }); for (let i = 0; i < 9; i++) tone(260 + (i * 97) % 240, 0.09, { gain: 0.06, at: 0.3 + i * 0.23, to: 520 }); },
+  /** Vino steče iz soda v sod (vedno enako dolgo, da zvok količine ne pove). */
+  pour: () => { noise(0.9, { from: 520, to: 1100, gain: 0.26, attack: 0.12 }); for (let i = 0; i < 5; i++) tone(300 + (i * 83) % 190, 0.08, { gain: 0.06, at: 0.1 + i * 0.15, to: 560 }); },
+  cup: () => { tone(1780, 0.16, { gain: 0.07 }); tone(2660, 0.12, { gain: 0.04 }); },
+  barrel: () => { tone(92, 0.26, { type: 'triangle', gain: 0.35, to: 52 }); noise(0.08, { from: 500, to: 200, gain: 0.35, attack: 0.003 }); },
+  /** Sod se kotali po kamnitih tleh. */
+  roll: () => { noise(1.6, { from: 130, to: 90, gain: 0.8, attack: 0.3 }); for (let i = 0; i < 6; i++) tone(70, 0.1, { type: 'triangle', gain: 0.2, at: 0.1 + i * 0.25, to: 48 }); },
+  knob: () => noise(0.03, { from: 3000, to: 1600, gain: 0.35, attack: 0.002 }),
+  rail: () => noise(0.05, { from: 2400, to: 3200, gain: 0.2, attack: 0.004 }),
+  projector: () => { noise(0.05, { from: 2200, to: 900, gain: 0.35, attack: 0.002 }); tone(100, 1.2, { type: 'sawtooth', gain: 0.04, to: 118 }); },
+  chapter2: () => [294, 370, 440, 587, 740, 587].forEach((f, i) => tone(f, 1.3, { gain: 0.08, at: i * 0.22 })),
   /** Ogenj zagori. */
   fire: () => { noise(2.2, { from: 160, to: 420, gain: 0.6, attack: 0.5 }); for (let i = 0; i < 8; i++) noise(0.02, { from: 2600, to: 1500, gain: 0.25, at: 0.5 + ((i * 0.37) % 1.6), attack: 0.001 }); },
   steam: () => noise(1.4, { from: 5200, to: 2400, gain: 0.22, attack: 0.06 }),

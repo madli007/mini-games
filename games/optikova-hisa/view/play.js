@@ -163,7 +163,7 @@ export function createPlayer(canvas, makeHud, hooks) {
   };
   const textOf = id => lockSpot(id)?.text || {};
   const EV = {
-    set({ id, i }) { const l = S.locks[id], [name, o] = l.sound; if (i === undefined) return void sound.play('tick'); l.pressed?.(i); sound.play(name, o(i)); },
+    set({ id, i, by }) { const l = S.locks[id]; if (l.heard) return void l.heard(i, !!net && by !== net.me); const [name, o] = l.sound; if (i === undefined) return void sound.play('tick'); l.pressed?.(i); sound.play(name, o(i)); },
     locked({ id }) { hud.say(said(textOf(id).closed) || 'Zaprto.'); sound.play('wrong'); },
     missing({ id }) { hud.say(said(textOf(id).missing) || 'Nekaj manjka.'); sound.play('wrong'); },
     incomplete({ id }) { hud.say(textOf(id).incomplete || 'Ni še vse na svojem mestu.', 2200); sound.play('tick'); },
@@ -212,7 +212,7 @@ export function createPlayer(canvas, makeHud, hooks) {
     } else if (L.mode !== 'oko') { setLens('oko', true); await wait(400); if (mine !== game) return; }
     reveal(EXIT);
     await wait(calm ? 300 : (S.poses[EXIT]?.ms || 0) + 400); if (mine !== game) return;
-    sound.play(room.chapter ? 'chapter' : 'end'); hooks.done();
+    sound.play(room.chapter ? room.chapter.sound || 'chapter' : 'end'); hooks.done();
   }
 
   function pin() {

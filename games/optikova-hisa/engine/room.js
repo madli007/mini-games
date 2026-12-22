@@ -30,6 +30,8 @@ export const hasPair = (room, a, b) => a !== b && (room.pairs || []).some(p => p
 export const isKept = item => !!(item.lens || item.pair);
 /** Dve leči se dasta zložiti: soba pozna pare in dvojno držalo je že v rokah (ali ga je igralec prinesel s seboj). */
 export const canPair = (room, s) => !!room.pairs && !room.items.some(i => i.pair && s.items[i.id] === 'mesto');
+/** Leče, brez katerih igralec vrednosti ključavnice sploh ne vidi (lock.sees). Niso namig in rešitve ne zožijo, uganka pa jih rabi. */
+export const seesOf = p => p.lock.sees || [];
 /** Leče, ki jih igralec prinese s seboj (ostale najde v sobi kot predmete). */
 export const ownLenses = room => room.lenses.filter(l => !room.items.some(i => i.lens === l));
 
@@ -52,7 +54,7 @@ export function checkRoom(room) {
     say(!prev.has(p.id), `${p.id} čaka samo nase`);
     say(LOCK_TYPES.includes(p.lock.type) && lockSize(p.lock) >= MIN_VALUES, `${p.id}: ključavnica ima premalo možnosti`);
     for (const c of p.clues) say(clueAfter(c).every(id => prev.has(id)), `${p.id}/${c.id}: namig pride po ključavnici`);
-    const used = new Set(p.clues.flatMap(c => c.lenses));
+    const used = new Set([...p.clues.flatMap(c => c.lenses), ...seesOf(p)]);
     say(used.size === p.uses.length && p.uses.every(l => used.has(l)), `${p.id}: uses se ne ujema z namigi`);
     for (const l of p.uses) { const it = room.items.find(i => i.lens === l), src = it && sourceOf(room, it.id); say(!it || src === 'start' || prev.has(src), `${p.id}: leča ${l} pride prepozno`); }
   }
@@ -124,7 +126,8 @@ function attempt(p, s, at, ev) {
 }
 
 const DO = {
-  /** { id, i, d | value }: premik enega dela ključavnice; order: { id, i } pritisne tipko, { id } pobriše vnos. */
+  /** { id, i, d | value }: premik enega dela ključavnice; order: { id, i } pritisne tipko, { id } pobriše vnos;
+      pour: { id, i, value } pretoči iz soda i v sod value, { id } vrne vse na začetek. */
   set(room, s, a, ev) {
     const p = ready(room, s, a.id, ev), auto = p?.lock.type === 'order';
     if (!p || (auto && (!Number.isFinite(a.at) || paused(s, a.id, a.at, ev)))) return;

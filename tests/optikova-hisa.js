@@ -1,10 +1,11 @@
 // Testi: Optikova hiša — ključavnice, motor sob, reševalnik čez vse sobe v registru, shranjevanje in združevanje napredka.
 import { lockFull, lockMoves, lockOk, lockSet, lockSize, lockStart, lockValues } from '../games/optikova-hisa/engine/locks.js';
-import { EXIT, HINTS, PAUSE_MS, applyAction, before, canPair, checkRoom, clueAfter, hintsFor, inventory, isRight, makeState, open, restoreState, starsFor, toolsOf, visible } from '../games/optikova-hisa/engine/room.js';
+import { EXIT, HINTS, PAUSE_MS, applyAction, before, canPair, checkRoom, clueAfter, hintsFor, inventory, isRight, makeState, open, restoreState, seesOf, starsFor, toolsOf, visible } from '../games/optikova-hisa/engine/room.js';
 import { candidates, solve } from '../games/optikova-hisa/engine/solver.js';
 import { rngFrom } from '../games/optikova-hisa/engine/rng.js';
 import { CAMPAIGN, ROOMS, nextRoom, unlocked } from '../games/optikova-hisa/rooms/index.js';
 import { SEGMENTS } from '../games/optikova-hisa/rooms/temnica.js';
+import { BUNCHES, CAPS, RULES, barrelText } from '../games/optikova-hisa/rooms/klet.js';
 import { gearTurn } from '../games/optikova-hisa/rooms/delavnica.js';
 import { EMPTY, checkProgress, checkRun, mergeProgress, mergeRun, withResult } from '../games/optikova-hisa/cloud.js';
 import { mergeBags } from '../shared/progress.js';
@@ -24,7 +25,7 @@ export function optikovaHisaTests(test, { eq, ok }) {
   const T = (name, f) => test('optikova-hisa: ' + name, f);
 
   T('ključavnice — velikost, seznam vrednosti in premiki med njimi', () => {
-    const size = { predal: [{ type: 'wheels', n: 4, m: 10 }, 10000], ocala: [{ type: 'wheels', sizes: [3, 6, 6] }, 108], ura: [{ type: 'wheels', n: 1, m: 144 }, 144], omara: [{ type: 'switches', n: 12, pick: 3 }, 220], elektrika: [{ type: 'switches', n: 8 }, 256], sef: [{ type: 'order', n: 9, k: 4 }, 3024], igrace: [{ type: 'place', things: 5, spots: 8 }, 6720], miza: [{ type: 'place', things: 6, spots: 6, free: true }, 13327] };
+    const size = { predal: [{ type: 'wheels', n: 4, m: 10 }, 10000], ocala: [{ type: 'wheels', sizes: [3, 6, 6] }, 108], ura: [{ type: 'wheels', n: 1, m: 144 }, 144], omara: [{ type: 'switches', n: 12, pick: 3 }, 220], elektrika: [{ type: 'switches', n: 8 }, 256], sef: [{ type: 'order', n: 9, k: 4 }, 3024], igrace: [{ type: 'place', things: 5, spots: 8 }, 6720], miza: [{ type: 'place', things: 6, spots: 6, free: true }, 13327], sodi: [{ type: 'pour', caps: [12, 8, 5, 3], start: [12, 0, 0, 0] }, 144] };
     for (const [name, [l, n]] of Object.entries(size)) {
       const all = lockValues(l), r = rngFrom(name);
       eq(lockSize(l), n, name); eq(all.length, n, name + ' seznam'); eq(new Set(all.map(v => v.join())).size, n, name + ' ponovitve');
@@ -56,6 +57,7 @@ export function optikovaHisaTests(test, { eq, ok }) {
         for (const p of room.puzzles) {
           eq(candidates(room, p.id, s.data).length, 1, `${seed}/${p.id}`);
           for (const l of p.uses) {
+            if (seesOf(p).includes(l) && !p.clues.some(c => c.lenses.includes(l))) continue;                 // leča za pogled na ključavnico: glej test »brez rentgena«
             const n = candidates(room, p.id, s.data, room.lenses.filter(x => x !== l)).length;
             ok(n > 1, `${seed}: ${p.id} brez ${l} ima ${n} rešitev`);
             min[`${p.id}−${l}`] = Math.min(min[`${p.id}−${l}`] ?? 1e9, n);
@@ -155,6 +157,62 @@ export function optikovaHisaTests(test, { eq, ok }) {
       eq(new Set(Object.values(letters)).size, 6, seed); eq([0, 1, 2, 3, 4, 5].filter(k => !v.includes(k)), warm, seed); eq(v.filter(k => k < 0).length, 2, seed);
     }
     eq(open(J, makeState(J, 1)), ['miza', 'ura']); eq(inventory(solvedTo(J, 1, 'ura')).includes('rocica'), false);
+  });
+  T('pretakanje — vsa stanja so dosegljiva, iz vsakega se da nazaj na začetek, pot je najkrajša in pripelje do cilja', () => {
+    const locks = Object.values(ROOMS).flatMap(r => r.puzzles.map(p => p.lock)).filter(l => l.type === 'pour');
+    ok(locks.length); eq(lockSize({ type: 'pour', caps: [8, 5, 3], start: [8, 0, 0] }), 16, 'trije sodi imajo premalo stanj');
+    for (const l of locks) {
+      const all = lockValues(l), sum = v => v.reduce((a, b) => a + b, 0), walk = (v, list) => list.reduce((x, m) => { const n = lockSet(l, x, m); ok(n && lockOk(l, n) && sum(n) === sum(l.start), 'premik'); return n; }, v);
+      for (const v of all) { ok(v.every((x, i) => x >= 0 && x <= l.caps[i])); eq(walk(l.start, lockMoves(l, l.start, v)), v); eq(walk(v, lockMoves(l, v, l.start)), l.start, 'nazaj na začetek'); }
+      const far = lockMoves(l, l.start, all.at(-1)).length, seen = new Set([l.start.join()]);                 // neodvisno preštete plasti: po n potezah je dosegljivo vse, česar pot je dolga največ n
+      let rim = [l.start];
+      for (let n = 0; n <= far; n++) {
+        ok(rim.every(v => lockMoves(l, l.start, v).length === n), `plast ${n}`);
+        rim = rim.flatMap(v => l.caps.flatMap((_, i) => l.caps.flatMap((_, value) => { const x = lockSet(l, v, { i, value }); return x && !seen.has(x.join()) && seen.add(x.join()) ? [x] : []; })));
+      }
+      eq(seen.size, all.length); eq(lockSet(l, all.at(-1), {}), l.start); eq(lockSet(l, l.start, {}), null); eq(lockStart(l), l.start);
+      for (const a of [{ i: 1, value: 0 }, { i: 0, value: 0 }, { i: 0, value: 9 }, { i: -1, value: 1 }, { i: 0 }, { i: 'x', value: 1 }]) eq(lockSet(l, l.start, a), null);
+      for (const v of [[9, 1, 1, 1], [12, 0, 0], [6, 6, 0, 0.5], [0, 12, 0, 0], null]) ok(!lockOk(l, v), String(v));
+    }
+  });
+  T('pretakanje — cilj je 6–8 potez daleč, brez praznega soda; shranjeno stanje sredi pretakanja se obnovi, nedosegljivo ne', () => {
+    const K = ROOMS.klet, { lock } = K.puzzles.find(p => p.id === 'sodi');
+    for (const seed of SEEDS) {
+      const s = makeState(K, seed), { goal, uv, past } = s.data.barrels, path = lockMoves(lock, lock.start, goal);
+      ok(path.length >= 6 && path.length <= 8 && goal.every(Boolean), seed); eq([...uv, ...past].sort(), [0, 1, 2, 3], seed); eq(s.values.sodi, [12, 0, 0, 0]);
+      let x = s;
+      for (const m of path) { x = applyAction(K, x, { t: 'set', id: 'sodi', ...m, at: 0 }).state; eq(restoreState(K, json(x)), x); }
+      eq(types(applyAction(K, x, { t: 'try', id: 'sodi', at: 0 })), ['solved']);
+      eq(applyAction(K, x, { t: 'set', id: 'sodi', at: 0 }).state.values.sodi, lock.start);
+    }
+    const bad = json(makeState(K, 1)); bad.values.sodi = [8, 2, 1, 1]; eq(restoreState(K, bad), null);
+  });
+  T('pretakanje brez rentgena — leča je potrebna, količin pa ne pove ne napis ne prvi namig', () => {
+    const K = ROOMS.klet, p = K.puzzles.find(x => x.id === 'sodi'), s = makeState(K, 1), rest = K.lenses.filter(l => l !== 'rentgen');
+    eq(seesOf(p), ['rentgen']); ok(p.uses.includes('rentgen')); eq(checkRoom({ ...K, puzzles: K.puzzles.map(x => (x.id === 'sodi' ? { ...x, uses: ['uv', 'preteklost'] } : x)) }).length, 1);
+    const said = new Set(lockValues(p.lock).map(v => JSON.stringify([CAPS.map((_, i) => [[], ...rest.map(l => [l]), rest].map(l => barrelText(i, v, l))), hintsFor(K, { ...s, values: { ...s.values, sodi: v } }, 'sodi').slice(0, 2)])));
+    eq(said.size, 1); ok(barrelText(0, [7, 0, 0, 0], ['rentgen']).includes('7/12'));
+    ok(!applyAction(K, s, { t: 'set', id: 'sodi', i: 0, value: 2, at: 0 }).events.some(e => 'value' in e || 'amount' in e), 'dogodek ne nosi količin');
+  });
+  T('vinska klet — pravila, grozdi in sled so v mejah', () => {
+    const K = ROOMS.klet;
+    for (const seed of SEEDS) {
+      const { glasses: { marks, order, cards }, vine: { counts, warm } } = makeState(K, seed).data, rules = cards.filter(Boolean);
+      eq([...marks].sort(), [...order].sort(), seed); eq([marks.length, cards.length, counts.length], [5, 5, BUNCHES], seed); ok(rules.length >= 4 && rules.length <= 5, `${seed}: pravil ${rules.length}`);
+      ok(rules.every(q => RULES[q.t].ok(order.indexOf(q.a), order.indexOf(q.b))) && rules.filter(q => q.t === 'levo').length <= 2, seed);
+      ok(counts.every(n => n >= 1 && n <= 9) && new Set(warm.map(i => counts[i])).size === 3, seed);
+    }
+    eq(open(K, makeState(K, 1)), ['kozarci', 'sodi']); eq(toolsOf(K, 'grozd'), ['tolkalo']);
+  });
+  T('arhiv — kartica, goriščne razdalje in lege risb so v mejah, vsak par stekel se da zložiti', () => {
+    const A = ROOMS.arhiv;
+    for (const seed of SEEDS) {
+      const { files: { drawers, card }, bench: { focus, warm }, slides } = makeState(A, seed).data;
+      eq([new Set(drawers).size, new Set(card).size], [12, 3], seed); ok(card.every(k => drawers.includes(k)), seed);
+      eq(new Set(focus).size, 5, seed); ok(focus.every(n => n >= 2 && n <= 7) && warm[0] !== warm[1], seed); eq(slides.length, 4); ok(slides.every(x => x >= 0 && x < 6), seed);
+    }
+    eq(open(A, makeState(A, 1)), ['predali', 'klop']); eq(A.pairs.length, 6); ok(canPair(A, makeState(A, 1)));
+    for (const l of A.lenses) eq(visible(A, solvedTo(A, 1, 'klop'), l).filter(c => c.startsWith('projektor/')), solvedTo(A, 1, 'klop').solved.length > 1 ? [`projektor/${l}`] : []);
   });
   T('odprte uganke — v vzorčni sobi dve hkrati, namig za izbrano, izhod šele po obeh', () => {
     let s = makeState(Z, 3);
@@ -261,8 +319,8 @@ export function optikovaHisaTests(test, { eq, ok }) {
   T('kampanja — soba je odprta, ko je rešena prejšnja', () => {
     eq(CAMPAIGN.length, 8); ok(!unlocked('ni')); ok(unlocked('preizkus')); eq(nextRoom('preizkus'), null);
     ok(unlocked('trgovina') && !unlocked('delavnica') && unlocked('delavnica', { trgovina: {} }) && unlocked('delavnica', { delavnica: {} })); ok(unlocked('otroska', { delavnica: {} }) && !unlocked('jedilnica', { delavnica: {} }));
-    eq(['trgovina', 'delavnica', 'otroska', 'jedilnica', 'temnica', 'kurilnica'].map(nextRoom), ['delavnica', 'otroska', 'jedilnica', 'temnica', 'kurilnica', null]); ok(!unlocked('klet', { kurilnica: {} }));
-    eq(Object.values(ROOMS).filter(x => x.chapter).map(x => x.id), ['jedilnica']); ok(ROOMS.jedilnica.chapter.title && ROOMS.jedilnica.chapter.text);
+    eq(['trgovina', 'delavnica', 'otroska', 'jedilnica', 'temnica', 'kurilnica', 'klet', 'arhiv'].map(nextRoom), ['delavnica', 'otroska', 'jedilnica', 'temnica', 'kurilnica', 'klet', 'arhiv', null]); ok(unlocked('klet', { kurilnica: {} }) && !unlocked('arhiv', { kurilnica: {} }));
+    eq(Object.values(ROOMS).filter(x => x.chapter).map(x => x.id), ['jedilnica', 'arhiv']); ok(['jedilnica', 'arhiv'].every(id => ROOMS[id].chapter.title && ROOMS[id].chapter.text));
   });
   T('meja — engine/ in rooms/ brez DOM, časa, naključja in prikaza', async () => {
     const files = [...['locks', 'room', 'solver', 'rng'].map(f => `engine/${f}.js`), 'rooms/index.js', 'rooms/tablica.js', 'rooms/ura.js', 'rooms/sef.js', ...Object.keys(ROOMS).map(f => `rooms/${f}.js`)];

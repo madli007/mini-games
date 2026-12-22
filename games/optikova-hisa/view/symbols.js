@@ -1,4 +1,4 @@
-/* OPTIKOVA HIŠA — symbols.js: znaki in oblike na 100 × 100: stekla in okvirji (Trgovina), predmeti otrok in tovori vlakca (Otroška soba), posode (Temnica), znaki kotla (Kurilnica). */
+/* OPTIKOVA HIŠA — symbols.js: znaki in oblike na 100 × 100: stekla in okvirji (Trgovina), predmeti otrok in tovori vlakca (Otroška soba), posode (Temnica), znaki kotla (Kurilnica), risbe na steklih (Arhiv). */
 
 const poly = (c, pts) => { c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.closePath(); };
 const el = (c, x, y, rx, ry) => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
@@ -30,6 +30,19 @@ const DRAW = {
   les(c) { for (const [x, y] of [[28, 72], [72, 72], [50, 34]]) el(c, x, y, 22, 22); cut(c, () => { for (const [x, y] of [[28, 72], [72, 72], [50, 34]]) { c.lineWidth = 4; for (const r of [7, 14]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); } } }); },
   posta(c) { c.fillRect(6, 20, 88, 60); cut(c, () => line(c, 6, 'M8 24 L50 56 L92 24 M8 78 L38 48 M92 78 L62 48')); },
   sir(c) { poly(c, [[4, 58], [82, 20], [96, 46], [96, 82], [4, 82]]); c.fill(); cut(c, () => { line(c, 5, 'M4 58 L96 50'); el(c, 28, 70, 7, 6); el(c, 58, 68, 9, 8); el(c, 82, 74, 5, 5); el(c, 72, 38, 6, 5); }); },
+  /* risbe na steklih v kartoteki */
+  sonce(c) { el(c, 50, 50, 21, 21); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; line(c, 8, `M${50 + 31 * Math.cos(a)} ${50 + 31 * Math.sin(a)} L${50 + 43 * Math.cos(a)} ${50 + 43 * Math.sin(a)}`); } },
+  gora(c) { poly(c, [[2, 88], [38, 14], [56, 50], [66, 34], [98, 88]]); c.fill(); cut(c, () => line(c, 5, 'M25 42 L34 50 L40 42 L50 50')); },
+  hisa(c) { poly(c, [[50, 6], [96, 46], [84, 46], [84, 94], [16, 94], [16, 46], [4, 46]]); c.fill(); cut(c, () => { c.fillRect(42, 62, 17, 32); c.fillRect(24, 54, 12, 12); c.fillRect(65, 54, 12, 12); }); },
+  drevo(c) { c.fillRect(43, 56, 14, 40); el(c, 50, 30, 25, 25); el(c, 27, 47, 21, 19); el(c, 73, 47, 21, 19); },
+  kljuc(c) { c.lineWidth = 13; c.beginPath(); c.arc(28, 50, 19, 0, 7); c.stroke(); c.fillRect(46, 44, 50, 12); c.fillRect(70, 50, 9, 24); c.fillRect(86, 50, 9, 19); },
+  sidro(c) { c.lineWidth = 8; c.beginPath(); c.arc(50, 16, 10, 0, 7); c.stroke(); line(c, 11, 'M50 28 L50 88 M28 38 L72 38 M10 58 C14 82 32 90 50 90 C68 90 86 82 90 58'); poly(c, [[2, 66], [12, 46], [24, 64]]); c.fill(); poly(c, [[98, 66], [88, 46], [76, 64]]); c.fill(); },
+  krona(c) { poly(c, [[8, 82], [4, 28], [28, 52], [50, 14], [72, 52], [96, 28], [92, 82]]); c.fill(); for (const [x, y] of [[5, 24], [50, 12], [95, 24]]) el(c, x, y, 6, 6); cut(c, () => line(c, 5, 'M14 70 L86 70')); },
+  list(c) { path(c, 'M12 90 C2 40 36 6 92 8 C94 62 62 98 24 80 L14 94 Z'); cut(c, () => line(c, 5, 'M22 80 L74 26 M44 58 L42 34 M44 58 L68 56 M58 43 L57 26')); },
+  ptica(c) { path(c, 'M4 40 L22 32 C28 18 48 18 52 34 C62 50 78 50 98 46 C88 72 66 84 44 80 C24 76 16 60 20 44 Z'); line(c, 5, 'M42 78 L40 96 M54 79 L56 96'); cut(c, () => { el(c, 34, 33, 4, 4); line(c, 4, 'M44 56 C54 66 66 64 76 58'); }); },
+  oko(c) { path(c, 'M2 50 C24 14 76 14 98 50 C76 86 24 86 2 50 Z'); cut(c, () => el(c, 50, 50, 22, 22)); el(c, 50, 50, 11, 11); },
+  deznik(c) { path(c, 'M4 52 C6 0 94 0 96 52 C84 42 74 42 66 52 C58 42 42 42 34 52 C26 42 16 42 4 52 Z'); line(c, 7, 'M50 44 L50 82 C50 96 30 96 30 82'); },
+  sveca(c) { c.fillRect(36, 40, 28, 46); c.fillRect(20, 84, 60, 11); path(c, 'M50 2 C62 16 62 32 50 34 C38 32 38 16 50 2 Z'); line(c, 4, 'M50 30 L50 42'); },
   zvonovi(c) { path(c, 'M50 8 C28 10 26 34 24 52 C22 66 14 72 8 78 L92 78 C86 72 78 66 76 52 C74 34 72 10 50 8 Z'); el(c, 50, 86, 11, 9); el(c, 50, 8, 6, 6); cut(c, () => line(c, 4, 'M22 64 L78 64')); },
 };
 const FRAME = {
