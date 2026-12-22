@@ -16,10 +16,11 @@ import { COLORS, esc, keepAwake } from './view/util.js';
 import { GAMES, runMini } from './mini/frame.js';
 import { badNet } from './net/clock.js';
 import { createOnline } from './net/table.js';
+import { mouseButtons } from './view/tv.js';
 
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const num = (k, d, lo, hi) => { const v = parseInt(q.get(k), 10); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
-const AUTO = q.get('boti') === '1', FAST = 'vrazja-gostilna:hitro', SIZE = 'vrazja-gostilna:miza';
+const AUTO = q.get('boti') === '1', FAST = 'vrazja-gostilna:hitro', PEEK = 'vrazja-gostilna:plosca-na-telefonu', SIZE = 'vrazja-gostilna:miza';
 const SPEED = AUTO ? 12 : 1, bad = badNet(q), only = GAMES[q.get('mini')] ? q.get('mini') : null;
 const rounds = num('krogi', ROUNDS, 1, 12);
 /** Ocena minut za enega človeka z boti (tools/vrazja-gostilna-sim.mjs). */
@@ -38,7 +39,7 @@ function seats(n) {
   return { me, list };
 }
 const show = id => { for (const s of ['menu', 'lobby', 'app', 'over']) $(s).hidden = s !== id && !(id === 'over' && s === 'app'); document.body.classList.toggle('vg-play', id !== 'menu' && id !== 'lobby'); if (id === 'menu' || id === 'lobby') scrollTo(0, 0); };
-const settings = () => { $('bSpeed').textContent = fast ? '▶▶' : '▶'; $('bSpeed').setAttribute('aria-label', fast ? 'Hitrost: hitro' : 'Hitrost: običajno'); $('bSound').textContent = sound.isOn() ? '🔊' : '🔇'; $('bSound').setAttribute('aria-label', sound.isOn() ? 'Zvok: vklopljen' : 'Zvok: izklopljen'); };
+const settings = () => { $('bSpeed').textContent = fast ? '▶▶' : '▶'; $('bSpeed').setAttribute('aria-label', fast ? 'Hitrost: hitro' : 'Hitrost: običajno'); const snd = sound.state(); $('bSound').textContent = snd.icon; $('bSound').setAttribute('aria-label', snd.label); $('bSound').title = snd.label; };
 
 /* ------------------------------------------------------------ partija */
 /** Zažene partijo ali vajo; izhod (Quit) se tiho konča v meniju. */
@@ -103,7 +104,7 @@ function finish(s, me, list, v, room = false) {
 async function quit() {
   const own = game;
   if (!own || document.querySelector('.mg-modal-back')) return;
-  if ((own.view || own.online) && !await ui.confirm(own.online ? 'Tvoj stol prevzame računalnik, v to partijo se ne moreš vrniti.' : 'Partija se ne shrani.', { title: 'Zapustiš gostilno?', yes: 'Zapusti', no: 'Ostani', danger: true })) return;
+  if ((own.view || own.online) && !await ui.confirm(own.tv ? 'Partija teče naprej na telefonih, TV se lahko vrne s kodo sobe.' : own.online ? 'Tvoj stol prevzame računalnik, v to partijo se ne moreš vrniti.' : 'Partija se ne shrani.', { title: 'Zapustiš gostilno?', yes: 'Zapusti', no: 'Ostani', danger: true })) return;
   if (game !== own) return;
   own.abort.abort();
   own.leave?.();
@@ -123,18 +124,18 @@ function menu() {
   $('menu').innerHTML = `
     <div class="mg-card mg-card--glow mg-cover vg-hero"><div class="mg-cover__icon">${devilSVG('laugh')}</div><div><h1 class="mg-title">Vražja gostilna</h1>
       <p>Vrag je zaklenil vrata. Zberi največ ključev, preden zapre pipo. Kdor je v mini igri zadnji, spremeni ploščo.</p></div></div>
-    <div class="mg-card mg-stack">
+    ${hub.device ? '' : `<div class="mg-card mg-stack">
       <h2 class="mg-title">Solo</h2>
       <div class="vg-size"><span id="sizeL">Igralcev za mizo (s tabo)</span><div class="vg-seg" role="group" aria-labelledby="sizeL">${Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => i + MIN_PLAYERS).map(n => `<button type="button" data-n="${n}" aria-pressed="${n === size}">${n}</button>`).join('')}</div></div>
       <p class="mg-muted mg-small" id="sizeT"></p>
       <button class="btn main" data-a="play">Sedi za mizo</button>
-    </div>
-    <div class="mg-card mg-stack"><h2 class="mg-title">S prijatelji</h2><p class="mg-muted mg-small">2–8 igralcev, vsak na svoji napravi. Prazne stole zasedejo računalniški gostje.</p>
+    </div>`}
+    <div class="mg-card mg-stack"><h2 class="mg-title">S prijatelji</h2><p class="mg-muted mg-small">${hub.device ? 'Ta naprava je TV: pokaže mizo, igralci pa se pridružijo s telefoni.' : '2–8 igralcev, vsak na svoji napravi, plošča je lahko tudi na TV-ju. Prazne stole zasedejo računalniški gostje.'} ${hub.guest ? '<b>Gost lahko igra samo solo; za sobo potrebuješ vzdevek.</b>' : 'Vsak igralec potrebuje vzdevek.'}</p>
       <button class="btn main" data-a="create">Ustvari sobo</button>
       <form class="row" id="join"><input class="mg-input mg-input--code" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="KODA" aria-label="Koda sobe"><button class="btn">Pridruži se</button></form></div>
-    <div class="mg-card mg-stack"><h2 class="mg-title">Vaja mini iger</h2><div class="row">${Object.values(GAMES).map(g => `<button class="btn" data-a="mini" data-id="${g.id}">${g.title}</button>`).join('')}</div></div>
+    ${hub.device ? '' : `<div class="mg-card mg-stack"><h2 class="mg-title">Vaja mini iger</h2><div class="row">${Object.values(GAMES).map(g => `<button class="btn" data-a="mini" data-id="${g.id}">${g.title}</button>`).join('')}</div></div>`}
     <button class="btn" data-a="help">Pravila</button>`;
-  sizeText();
+  if ($('sizeT')) sizeText();
   show('menu');
 }
 function sizeText() {
@@ -154,7 +155,7 @@ document.addEventListener('click', e => {
   if (b.dataset.a === 'mini') practice(b.dataset.id);
 });
 
-const online = createOnline({ session, show, finish, menu: () => { game?.abort.abort(); menu(); }, quit, query: { seed: q.get('seed'), rounds: q.has('krogi') ? rounds : 0, mini: only, bad } });
+const online = createOnline({ session, show, finish, menu: () => { game?.abort.abort(); menu(); }, quit, onScreen: () => settings(), query: { seed: q.get('seed'), rounds: q.has('krogi') ? rounds : 0, mini: only, bad } });
 document.addEventListener('submit', e => { if (e.target.id !== 'join') return; e.preventDefault(); const code = $('code').value.trim(); if (code) online.join(code); });
 
 /* ------------------------------------------------------------ zagon */
@@ -170,6 +171,13 @@ $('bQuit').addEventListener('click', quit);
 $('bHelp').addEventListener('click', help);
 $('bSpeed').addEventListener('click', () => { fast = !fast; storage.save(FAST, fast); game?.view?.setBase(fast ? 0.5 : 1); settings(); });
 $('bSound').addEventListener('click', () => { sound.unlock(); sound.toggle(); settings(); });
+const peek = on => { document.body.classList.toggle('vg-peek', on); $('bPeek').textContent = on ? 'Skrij ploščo' : 'Pokaži ploščo'; };
+$('bPeek').addEventListener('click', () => { const on = !document.body.classList.contains('vg-peek'); storage.save(PEEK, on); peek(on); });
+peek(storage.load(PEEK, false) === true);
+mouseButtons();
+// TV po osvežitvi nima dovoljenja za zvok, dokler kdo ne klikne ali pritisne tipke
+for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { if (document.body.classList.contains('vg-tv')) sound.unlock(); });
+setInterval(() => { $('bUnmute').hidden = !document.body.classList.contains('vg-tv') || !document.body.classList.contains('vg-play') || !sound.blocked(); }, 1000);
 settings();
 menu();
 if (hub.roomFromUrl()) online.join(hub.roomFromUrl());

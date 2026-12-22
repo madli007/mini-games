@@ -176,7 +176,7 @@ export function createNode({ uid, gid, hostId, present, send, make, onStep = () 
     /** Pošlje vzklik; false, če je od prejšnjega premalo časa. */
     emote(i) { if (now() - mine < ROOM.emote) return false; mine = now(); send('vzklik', { gid, i }); return true; },
     get state() { return g?.state || null; }, get roster() { return g?.roster || []; }, get who() { return g?.who || null; },
-    get seq() { return g?.seq || 0; }, get term() { return g?.term || 0; }, get lead() { return lead; }, get seat() { return seatOf(uid); },
+    get seq() { return g?.seq || 0; }, get term() { return g?.term || 0; }, get lead() { return lead; }, get host() { return g?.h || null; }, get seat() { return seatOf(uid); },
     /** Ali je moja izbira že oddana in čaka na potrditev. */
     get sent() { return !!pending; },
     get activeAt() { return g?.activeAt ?? 0; },

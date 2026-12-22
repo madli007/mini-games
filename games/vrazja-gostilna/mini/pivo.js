@@ -48,7 +48,7 @@ export default {
           if (from && !done) {
             mine = Math.min(OVER, level(p, Math.max(0, now - from) / 1000));
             pour?.level(mine);
-            if (mine > 1) { done = true; pour?.stop(); sound.play('les', 0.6); }
+            if (mine > 1) { done = true; pour?.stop(); sound.own.play('les', 0.6); }
           }
           if (!from && t > POUR_WAIT / 1000) done = true;    // kdor ne toči, ostane praznih rok
           if (on) fill(me, mine);

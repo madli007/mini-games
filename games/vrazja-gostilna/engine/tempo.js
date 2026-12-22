@@ -22,6 +22,12 @@ export const ROOM = { turn: 20000, warn: 8000, away: 20000, beat: 2000, resend: 
     ponovno pošiljanje rezultata in sunka, zamik interpolacije; fair = delež povprečnega pinga drugih, za kolikor počakajo hostovi sunki. */
 export const LIVE = { ready: 15000, delay: 1800, reveal: 1700, slack: 4000, result: 5000, out: 5000, hold: 700, snap: 1000 / 15, say: 1000, resend: 700, again: 150, interp: 100, fair: 0.5 };
 
+/** Podelitev na TV-ju (ms): uvod, vsako mesto, nato koliko časa ostane. Telefoni izid pokažejo šele, ko ga razglasi TV. */
+export const PODIUM = { first: 1500, each: 1100, stay: 40000 };
+export const podiumTime = n => PODIUM.first + n * PODIUM.each;
+/** TV predvaja nekoliko počasneje; zaostanek nadoknadi med premisleki. */
+export const TV_PACE = 1.12;
+
 /* --- ocena (ni za predvajanje): človekov premislek, branje razlage in izida, povprečna dolžina mini igre --- */
 export const HUMAN = { roll: 3000, fork: 4000, bet: 5000, duel: 4000, power: 9000 };
 export const MINI = { zdravje: 26000, pivo: 17000, pladenj: 22000 }, INTRO = 8000, RESULT = 5000;

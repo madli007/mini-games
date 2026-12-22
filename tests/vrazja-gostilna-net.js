@@ -26,9 +26,10 @@ function human(n, T, r, dt) {
   n.think = me.think;
   if (w.events.length) { n.shoves = (n.shoves || 0) + 1; M.push((me.vx - vx * 0.3) / VMAX, (me.vy - vy * 0.3) / VMAX); }
 }
-/** Navidezna soba: people naprav (prva je host) in boti do size. Vsaka pošiljka gre skozi JSON kot v resnici. mini = vedno ista mini igra. */
-export function world({ seed, people = 3, size = 4, rounds = 2, loss = 0, dup = 0, lag = [20, 20], humans = true, mini = null }) {
-  const r = rng('net:' + seed), W = { t: 0, q: [], nodes: new Map(), host: 'u0', here: new Set(), max: 0, sent: 0, by: {}, applied: [], block: null };
+/** Navidezna soba: people naprav (prva je host) in boti do size. Vsaka pošiljka gre skozi JSON kot v resnici. mini = vedno ista mini igra.
+    tv = v sobi je še zaslon brez sedeža (uid 'tv'), privzeto host; tvHost: false = host je u0. */
+export function world({ seed, people = 3, size = 4, rounds = 2, loss = 0, dup = 0, lag = [20, 20], humans = true, mini = null, tv = false, tvHost = true }) {
+  const r = rng('net:' + seed), W = { t: 0, q: [], nodes: new Map(), host: tv && tvHost ? 'tv' : 'u0', here: new Set(), max: 0, sent: 0, by: {}, applied: [], block: null };
   const id = i => 'u' + i, uids = Array.from({ length: people }, (_, i) => id(i));
   const make = () => ({ seed: String(seed), rounds, mini, seats: [...uids.map(u => ({ uid: u, name: 'Igralec ' + u, bot: null, who: { avatar: { emoji: '🙂', color: '#ffd23f' }, equipped: COSMETICS } })), ...guests(size - people).map(g => ({ uid: null, ...g }))] });
   W.add = (u, opt = {}) => {
@@ -66,7 +67,7 @@ export function world({ seed, people = 3, size = 4, rounds = 2, loss = 0, dup = 
   W.list = () => [...W.nodes.values()].map(n => n.node);
   W.ended = () => W.list().every(n => n.state?.phase === 'end');
   W.equal = () => new Set(W.list().map(n => JSON.stringify(n.state))).size === 1;
-  for (const u of uids) W.add(u);
+  for (const u of tv ? ['tv', ...uids] : uids) W.add(u);
   return W;
 }
 

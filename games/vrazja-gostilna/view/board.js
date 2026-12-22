@@ -95,8 +95,8 @@ export function pop(n, text, good) {
   $('pops').append(t);
   setTimeout(() => t.remove(), 1100);
 }
-/** Tapljive oznake A, B, C na poljih (številka) ali poteh ([od, do]). */
-export function showPicks(list, onPick) {
+/** Tapljive oznake A, B, C na poljih (številka) ali poteh ([od, do]); brez onPick so samo za gledanje (TV). */
+export function showPicks(list, onPick = () => {}) {
   $('picks').innerHTML = list.map((o, i) => { const p = Array.isArray(o.at) ? mid(o.at) : NODES[o.at]; return `<g class="pick" data-i="${i}"><circle class="hit" cx="${p.x}" cy="${p.y}" r="8"/><circle class="dot" cx="${p.x}" cy="${p.y}" r="5.4"/><text x="${p.x}" y="${p.y + 0.2}">${o.mark}</text></g>`; }).join('');
   $('picks').onclick = e => { const g = e.target.closest('.pick'); if (g) onPick(+g.dataset.i); };
 }

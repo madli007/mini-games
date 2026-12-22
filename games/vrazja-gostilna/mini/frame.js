@@ -1,6 +1,7 @@
 /* VRAŽJA GOSTILNA — mini/frame.js: okvir mini iger: razlaga in »Pripravljen«, igra, mesta; sledi stopnjam iz net/mini.js. Isti za sobo in solo.
    Mini igra izvozi { id, title, how, show(točke), run(ctx) } in ima logiko pod istim id v engine/minis.js. run samo prikazuje in bere vnos.
-   ctx = { box, players: [{ name, color }], me (sedež ali −1), playing (ali igram; sicer gledam), human(i), skills, seed, sound, signal, speed, wait(ms), loop(tick), count() }
+   ctx = { box, players: [{ name, color }], me (sedež ali −1), playing (ali igram; sicer gledam),
+     screen ('tv' = skupni zaslon brez vnosa | 'krmilnik' = telefon, igra je na TV-ju | 'oboje'; med igro se lahko spremeni), delay() (ocena zamika na TV-ju, ms), human(i), skills, seed, sound, signal, speed, wait(ms), loop(tick), count() }
    vzporedna: from, sum (točke dosedanjih krogov), round(i, play({ signal, wait, loop }) → rezultat) → { all (null = izpadel), points }
    skupna:    view() → svet ali null, push(x, y) → ali je sunek uspel */
 import { NEUTRAL } from '../engine/bots.js';
@@ -33,9 +34,10 @@ function child(parent) {
 
 /**
  * Prikazuje mini igro (mini = createMini), dokler je sodnik ne zapre; v solo načinu (next = napis gumba) počaka na gumb in vrne mesta.
+ * screen() → glej ctx.screen; delay() → ocena zamika na TV-ju.
  * watch(fn) → odjava: klic ob vsaki spremembi stanja. speed > 1 = samodejni preizkus. onQuit: klic ob ✕ (igra se prekine šele s signalom).
  */
-export async function showMini(mini, { watch, players, note = '', next = null, speed = 1, signal, onQuit }) {
+export async function showMini(mini, { watch, players, note = '', next = null, speed = 1, signal, onQuit, screen = () => 'oboje', delay = () => 0 }) {
   const box = document.getElementById('mini'), own = child(signal), subs = new Set(), off = watch(() => subs.forEach(f => f()));
   const list = players.map((p, i) => ({ name: p.name, color: COLORS[i] })), me = mini.seat;
   const until = (ok, sig) => new Promise((res, rej) => {
@@ -49,7 +51,7 @@ export async function showMini(mini, { watch, players, note = '', next = null, s
   const names = l => l.map(i => esc(list[i].name)).join(', ');
 
   async function intro(g, _m, sig) {
-    box.innerHTML = `<div class="card"><button class="ic x" data-quit aria-label="Zapusti mini igro">✕</button><div class="hero">${devilSVG('laugh')}</div><h2>${g.title}</h2><p>${g.how}</p>${note ? `<p><b>${note}</b></p>` : ''}${me >= 0 ? `<button class="btn main" data-go>${next ? 'Začni' : 'Pripravljen'}</button>` : ''}<p class="wait" data-w role="status"></p></div>`;
+    box.innerHTML = `<div class="card"><button class="ic x" data-quit aria-label="Zapusti mini igro">✕</button><div class="hero">${devilSVG('laugh')}</div><h2>${g.title}</h2><p>${g.how}</p>${screen() === 'krmilnik' && g.pad ? `<p class="wait">${g.pad}</p>` : ''}${note ? `<p><b>${note}</b></p>` : ''}${me >= 0 ? `<button class="btn main" data-go>${next ? 'Začni' : 'Pripravljen'}</button>` : ''}<p class="wait" data-w role="status"></p></div>`;
     const go = box.querySelector('[data-go]'), w = box.querySelector('[data-w]');
     const paint = () => { const left = Math.max(0, Math.ceil((LIVE.ready - mini.since) / 1000)), l = mini.waiting.filter(i => i !== me); w.innerHTML = next ? '' : `${mini.ok || me < 0 ? l.length ? `Čakamo: <b>${names(l)}</b> · ` : '' : ''}Začetek najkasneje čez ${Math.min(left, LIVE.ready / 1000)} s`; };
     go?.focus({ preventScroll: true });
@@ -59,7 +61,7 @@ export async function showMini(mini, { watch, players, note = '', next = null, s
   async function game(g, m, sig) {
     const L = LOGIC[m.id], again = m.k > 0;
     const ctx = {
-      box, players: list, me, seed: m.seed, sound, signal: sig, speed, get playing() { return mini.playing; }, human: i => m.play.includes(i), skills: players.map(p => (p.bot || NEUTRAL).skill),
+      box, players: list, me, seed: m.seed, sound, signal: sig, speed, get playing() { return mini.playing; }, get screen() { return screen(); }, delay, human: i => m.play.includes(i), skills: players.map(p => (p.bot || NEUTRAL).skill),
       wait: ms => wait(ms / speed, sig), loop: tick => loop(sig, tick), count: () => count(box, ms => wait(ms / speed, sig), LIVE.delay - mini.since),
       from: m.round, sum: L.rounds ? tally(m.id, m.seed, m.res, list.length) : null,
       async round(i, play) {

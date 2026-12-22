@@ -1,6 +1,6 @@
 /* VRAŽJA GOSTILNA — view/play.js: predvajalnik dogodkov (besedila, zvoki, animacije) in stanje na zaslonu; pravil ne računa.
    Trajanja so v engine/tempo.js. Dogodki so dovolj: prikaz se posodablja iz njih, na koncu pa se poravna s stanjem. */
-import { LOAN, AWARDS, RULES } from '../engine/game.js';
+import { LOAN, AWARDS, RULES, ahead } from '../engine/game.js';
 import { duration } from '../engine/tempo.js';
 import { ui } from '../../../shared/hub.js';
 import * as B from './board.js';
@@ -28,6 +28,14 @@ export function createPlayer({ roster, me, signal, fast = false }) {
 
   /* --- vrag in gostje --- */
   function say(html, m = 'sly') { $('say').innerHTML = `<span>${html}</span>`; if (m !== mood) { mood = m; $('devil').innerHTML = devilSVG(m); } }
+  /** Moje stanje na telefonu, ki je krmilnik. */
+  function own() {
+    const p = v.players[me], el = $('mineV');
+    if (!p) { el.innerHTML = ''; return; }
+    const d = ahead(v, p.pos), extra = [p.debt ? `dolg ${p.debt}` : '', p.bet ? 'stava nase' : '', p.boost ? 'naslednji met +3' : ''].filter(Boolean).join(' · ');
+    el.style.setProperty('--c', COLORS[me]);
+    el.innerHTML = `<span>🗝<b>${p.keys}</b><small>${p.keys === 1 ? 'ključ' : 'ključi'}</small></span><span>🪙<b>${p.coins}</b><small>cekini</small></span><span>👣<b>${Number.isFinite(d) ? d : '—'}</b><small>do ključa</small></span>${extra ? `<em>${extra}</em>` : ''}`;
+  }
   function hud(who = turn) {
     turn = who;
     $('round').textContent = `Krog ${v.round}/${v.rounds}`;
@@ -40,6 +48,7 @@ export function createPlayer({ roster, me, signal, fast = false }) {
       g.querySelector('em').textContent = [p.debt ? `dolg ${p.debt}` : '', p.bet ? 'stava' : '', p.boost ? '+3' : ''].filter(Boolean).join(' · ');
     });
     B.setTurn(who);
+    own();
   }
   const bump = id => { const g = $('g' + id); g.classList.remove('bump'); void g.offsetWidth; g.classList.add('bump'); };
 
@@ -68,7 +77,7 @@ export function createPlayer({ roster, me, signal, fast = false }) {
         $('dice').innerHTML = '';
         p.boost = 0;
         return;
-      case 'step': B.hop(e.player, e.to); p.pos = e.to; sound.play('korak', 0.4, 0.9 + Math.random() * 0.2); break;
+      case 'step': B.hop(e.player, e.to); p.pos = e.to; if (e.player === me) own(); sound.play('korak', 0.4, 0.9 + Math.random() * 0.2); break;
       case 'coins':
         p.coins = e.coins; hud();
         if (e.d) { bump(e.player); B.pop(p.pos, (e.d > 0 ? '+' : '−') + Math.abs(e.d), e.d > 0); sound.play('cekini', 0.45, e.d > 0 ? 1.15 : 0.75); }

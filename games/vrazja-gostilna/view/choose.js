@@ -1,5 +1,5 @@
 /* VRAŽJA GOSTILNA — view/choose.js: izbira igralca na potezi (gumbi, oznake na plošči, tipke 1–9 in presledek) za vse faze pravil. */
-import { BRIDGES } from '../engine/board.js';
+import { KINDS, marks } from '../engine/marks.js';
 import { DOUBLE, DUEL, EXTRA, LOAN, SELF, act, ahead, legal, price, standings, toKey } from '../engine/game.js';
 import * as B from './board.js';
 import { line } from './devil.js';
@@ -7,7 +7,6 @@ import * as sound from './sound.js';
 import { Quit, coin, esc, plural } from './util.js';
 
 const $ = id => document.getElementById(id);
-const MARK = 'ABCDEFGH';
 const steps = n => (Number.isFinite(n) ? (n ? `do ključa ${n}` : 'ključ je tu!') : 'zdaj nedosegljiv');
 const far = n => (Number.isFinite(n) ? n : '—');
 let pending = null;
@@ -18,7 +17,7 @@ export function ask(options, signal) {
   return new Promise((res, rej) => {
     const close = () => { pending = null; B.hidePicks(); $('acts').innerHTML = ''; signal.removeEventListener('abort', off); };
     const off = () => { close(); rej(new Quit()); };
-    const pick = i => { if (!options[i] || pending !== pick) return; close(); sound.unlock(); sound.tone(520, 0.06); res(options[i].value); };
+    const pick = i => { if (!options[i] || pending !== pick) return; close(); sound.unlock(); sound.own.tone(520, 0.06); res(options[i].value); };
     if (signal.aborted) { rej(new Quit()); return; }
     signal.addEventListener('abort', off, { once: true });
     pending = pick;
@@ -52,7 +51,7 @@ export async function choose(s, me, { say, signal }) {
   }
   if (s.phase === 'fork') {
     say(`Razcep! Ostane ti še ${plural(s.steps, 'korak', 'koraka', 'koraki', 'korakov')}. Kam?`);
-    return q(list.map((a, i) => ({ value: a, at: a.to, mark: MARK[i], html: `Pot ${MARK[i]}<small>${steps(toKey(s, a.to))}</small>` })));
+    return q(marks(s).map(({ a, at, mark }) => ({ value: a, at, mark, html: `Pot ${mark}<small>${steps(toKey(s, a.to))}</small>` })));
   }
   if (s.phase === 'bet') {
     say('Psst. Imam ponudbo, ki je ne moreš … no, lahko jo zavrneš.', 'laugh');
@@ -67,11 +66,11 @@ export async function choose(s, me, { say, signal }) {
     const T = { most: 'Prestavi most<small>spremeni bližnjico</small>', sod: 'Zapri pot<small>sod stoji en krog</small>', kljuc: 'Prestavi ključ<small>na eno od ponujenih polj</small>' };
     for (;;) {
       say(`<b>Zadnje mesto je tvoje</b>, ${line('power')}`, 'laugh');
-      const kind = await q(Object.keys(T).map(k => ({ value: k, html: T[k] })));
+      const kind = await q(Object.keys(KINDS).map(k => ({ value: k, html: T[k] })));
       say(kind === 'kljuc' ? 'Kam naj gre ključ?' : kind === 'sod' ? 'Katero pot zaprem?' : 'Kam naj gre most?');
-      const v = await q([...list.filter(a => a.kind === kind).map((a, i) => {
+      const v = await q([...marks(s).filter(o => o.kind === kind).map(({ a, at, mark }) => {
         const next = act(s, a).state; next.rule = null;          // nove razdalje, kot da bi že veljalo
-        return { value: a, at: kind === 'most' ? BRIDGES[a.target] : a.target, mark: MARK[i], html: `${MARK[i]}<small>do ključa: ${distances(next, me)}</small>` };
+        return { value: a, at, mark, html: `${mark}<small>do ključa: ${distances(next, me)}</small>` };
       }), { value: null, html: '← Nazaj' }]);
       if (v) return v;
     }

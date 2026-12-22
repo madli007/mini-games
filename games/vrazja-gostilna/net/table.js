@@ -1,28 +1,37 @@
-/* VRAŽJA GOSTILNA — net/table.js: igra v sobi: lobby, miza na tej napravi (vrsta korakov, izbire, čakanje, vzkliki, ura) in vrnitev po osvežitvi. Pravila mreže so v net/protocol.js. */
+/* VRAŽJA GOSTILNA — net/table.js: igra v sobi: lobby, vloga zaslona (TV, krmilnik, oboje), miza na tej napravi (vrsta korakov, izbire, čakanje, vzkliki, ura) in vrnitev po osvežitvi. Pravila mreže so v net/protocol.js. */
 import { hub, ui } from '../../../shared/hub.js';
 import * as storage from '../../../shared/storage.js';
 import { MAX_PLAYERS, MIN_PLAYERS, ROUNDS, current, prizes } from '../engine/game.js';
-import { GUESTS, guests } from '../engine/bots.js';
-import { ANNOUNCE, HELLO, ROOM } from '../engine/tempo.js';
+import { GUESTS } from '../engine/bots.js';
+import { marks as boardMarks } from '../engine/marks.js';
+import { momentsOf } from '../engine/moments.js';
+import { ANNOUNCE, HELLO, ROOM, TV_PACE, podiumTime } from '../engine/tempo.js';
 import { choose, distances } from '../view/choose.js';
 import { createPlayer } from '../view/play.js';
+import { hidePicks, showPicks } from '../view/board.js';
 import { line } from '../view/devil.js';
+import { setQuiet } from '../view/sound.js';
+import { podium, turnText } from '../view/tv.js';
 import { COLORS, Quit, esc, wait } from '../view/util.js';
 import { showMini } from '../mini/frame.js';
 import { ticker, wrapRoom } from './clock.js';
 import { EMOTES, createNode } from './protocol.js';
+import { screenOf, seatList, tvDelay } from './roles.js';
 
 const $ = id => document.getElementById(id);
 /** Kratka partija ima 4 kroge. */
 const LENGTHS = { kratka: 4, obicajna: ROUNDS }, SIZE = 'vrazja-gostilna:soba-miza', LONG = 'vrazja-gostilna:soba-dolzina';
+/** Toliko časa po izginotju TV-ja (npr. osvežitev) telefon še ostane krmilnik. */
+const TV_GRACE = 3000;
 const newId = () => Math.random().toString(36).slice(2, 10);
 
 /**
  * session(run) zažene edino odprto partijo, show(zaslon), finish(...) pokaže konec, menu() se vrne na začetek, quit() vpraša za izhod.
+ * onScreen(vloga) ob spremembi zaslona ('tv' | 'krmilnik' | 'oboje').
  * query = { seed, rounds, mini, bad: { lag, loss } } za preizkus.
  */
-export function createOnline({ session, show, finish, menu, quit, query = {} }) {
-  let room = null, node = null, lobby = null, wire = null, timer = null, offs = [], view = null, endAt = 0;
+export function createOnline({ session, show, finish, menu, quit, onScreen = () => {}, query = {} }) {
+  let room = null, node = null, lobby = null, wire = null, timer = null, offs = [], view = null, endAt = 0, screen = 'oboje', tvAt = -1e9;
 
   /* ------------------------------------------------------------ soba */
   const fail = async e => {
@@ -30,9 +39,9 @@ export function createOnline({ session, show, finish, menu, quit, query = {} }) 
     const msg = { room_full: 'Soba je polna.', room_started: 'Igra v tej sobi se je že začela.', room_not_found: 'Soba s to kodo ne obstaja.' }[e.code] || e.message;
     await ui.modal({ title: 'Ne gre', html: `<p>${esc(msg)}</p>`, actions: [{ label: 'V redu', value: true, kind: 'primary' }] });
   };
-  async function create() { try { enter(await hub.createRoom({ maxPlayers: MAX_PLAYERS, isPublic: false })); } catch (e) { await fail(e); } }
+  async function create() { try { enter(await hub.createRoom({ maxPlayers: MAX_PLAYERS, isPublic: false, settings: { watch: true } })); } catch (e) { await fail(e); } }
   async function join(code) {
-    try { enter(await hub.joinRoom(code)); } catch (e) {
+    try { enter(await hub.joinRoom(code, { watch: hub.tvView() })); } catch (e) {
       const g = e.code === 'wrong_game' && (await hub.games()).find(x => x.id === e.game);
       if (g) { const to = hub.link(g.path); location.href = `${to}${to.includes('?') ? '&' : '?'}room=${encodeURIComponent(code)}`; return; }
       try { const u = new URL(location.href); u.searchParams.delete('room'); history.replaceState(null, '', u); } catch { /* ni nujno */ }
@@ -40,9 +49,30 @@ export function createOnline({ session, show, finish, menu, quit, query = {} }) 
       await fail(e);
     }
   }
+  /** Zaslon te naprave: TV, krmilnik (v sobi je TV) ali oboje. Preveri se ob vsakem tiku, ker TV pride in odide tudi med partijo. */
+  function look() {
+    if (room?.watchers().length) tvAt = Date.now();
+    const next = room ? screenOf({ tv: hub.tvView(), tvHere: Date.now() - tvAt < TV_GRACE, seated: !node?.state || node.seat >= 0 }) : 'oboje';
+    if (next === screen) return;
+    const left = screen === 'krmilnik' && next === 'oboje' && node?.state && !lobby && node.state.phase !== 'end';
+    screen = next;
+    document.body.classList.toggle('vg-tv', next === 'tv');
+    document.body.classList.toggle('vg-pad', next === 'krmilnik');
+    setQuiet(next === 'krmilnik');
+    if (left) ui.toast('TV je odšel, plošča je zdaj na telefonu.', { icon: '📺' });
+    onScreen(next);
+  }
+  /** Ocena zamika slike na TV-ju iz izmerjenih pingov (samo skupne mini igre jih merijo). */
+  function delay() {
+    const n = node, lag = n.mini.lag, hosts = room.watchers().some(p => p.id === n.host), others = n.roster.flatMap(([id, away], i) => (id && !away && i !== n.seat && lag[i] != null ? [lag[i]] : []));
+    const rtt = lag[n.seat] ?? 120, tvRtt = others.length ? others.reduce((a, b) => a + b, 0) / others.length : rtt;
+    return tvDelay({ rtt, tvRtt, leader: hosts ? 'tv' : n.lead ? 'jaz' : 'drug' });
+  }
   function enter(r) {
     drop();
     room = r;
+    if (hub.tvView() && !hub.device) r.setWatching(true).catch(() => {});     // naprava je zaslon že sama po sebi
+    look();
     wire = wrapRoom(r, query.bad);
     const to = type => (p, from) => node?.onMessage(type, p, from);
     offs = [
@@ -53,7 +83,7 @@ export function createOnline({ session, show, finish, menu, quit, query = {} }) 
         node?.onMessage('utrip', p, from);
       }),
       r.onStart(s => { if (s.gid) open(s, false); }),
-      r.on('hostChanged', ({ hostId }) => { if (hostId === hub.userId && node?.state && !lobby) ui.toast('Host je odšel, mizo vodiš ti.', { icon: '👑' }); }),
+      r.on('hostChanged', ({ hostId }) => { if (hostId === hub.userId && node?.state && !lobby) ui.toast(screen === 'tv' ? 'Host je odšel, mizo vodi ta TV.' : 'Host je odšel, mizo vodiš ti.', { icon: '👑' }); }),
       r.on('kicked', () => { drop(); ui.toast('Host te je odstranil iz sobe.', { icon: '🚪' }); menu(); }),
     ];
     timer = ticker(tick, 250);                               // teče tudi v skritem zavihku
@@ -63,11 +93,13 @@ export function createOnline({ session, show, finish, menu, quit, query = {} }) 
     timer?.stop();
     offs.forEach(f => f());
     lobby?.destroy();
-    room = node = lobby = view = wire = timer = null; offs = [];
+    room = node = lobby = view = wire = timer = null; offs = []; tvAt = -1e9;
+    look();
     $('clock').hidden = true;
   }
   async function leave() { const r = room; node?.leave(); drop(); await r?.leave(); }
   function tick() {
+    look();
     node?.tick();
     timer?.set(node?.lead && node.mini.busy ? 33 : 250);       // skupno mini igro računam pogosteje
     clock();
@@ -89,48 +121,59 @@ export function createOnline({ session, show, finish, menu, quit, query = {} }) 
         return () => {
           const v = { size: +el.querySelector('#lSize').value, length: el.querySelector('#lLen').value };
           storage.save(SIZE, v.size); storage.save(LONG, v.length);
-          return { ...v, gid: newId(), seed: query.seed || newId() };
+          return { ...v, watch: true, gid: newId(), seed: query.seed || newId() };
         };
       },
     });
-    room.setReady(ready).catch(() => {});
+    const side = document.createElement('section');
+    side.className = 'mg-card mg-stack vg-role';
+    side.innerHTML = `${hub.device ? '<b>📺 Ta naprava je TV</b>' : `<label class="mg-check"><input type="checkbox" ${hub.tvView() ? 'checked' : ''}> <span>📺 Ta naprava je samo zaslon (TV)</span></label>`}
+      <p>TV kaže mizo in ne igra. Igralci se pridružijo s telefonom, ki je potem upravljalnik.</p><p><b>Vsak igralec potrebuje vzdevek.</b> Naprava brez vzdevka je lahko samo TV.</p>`;
+    side.querySelector('input')?.addEventListener('change', async e => {
+      const on = hub.setTvView(e.target.checked), r = room;
+      try { await r.setWatching(on); } catch { /* prisotnost se popravi ob naslednji spremembi */ }
+      if (room === r) { look(); if (!on) r.setReady(false).catch(() => {}); }
+    });
+    lobby.el.append(side);
+    if (!hub.tvView()) room.setReady(ready).catch(() => {});
   }
-  /** Sedeži ob začetku: igralci v sobi (brez naprav in gledalcev), nato boti do izbranega števila. Kliče jo samo host. */
-  const seats = s => {
-    const people = room.seatPlayers().slice(0, MAX_PLAYERS), n = Math.max(MIN_PLAYERS, people.length, Math.min(MAX_PLAYERS, s.size || 4));
-    return [...people.map(p => ({ uid: p.id, name: p.nickname, bot: null, who: { avatar: p.avatar, equipped: p.equipped } })), ...guests(n - people.length, people.map(p => p.nickname)).map(g => ({ uid: null, name: g.name, bot: g.bot }))];
-  };
 
   /* ------------------------------------------------------------ miza */
   function open(settings, back) {
     lobby?.destroy();
     lobby = null; endAt = 0;
     const key = `vrazja-gostilna:soba:${room.code}`, old = back ? storage.load(key, null, 'session') : null;
-    const T = view = { queue: [], wake: null, onEmote: () => {}, mini: new Set() }, r = room, out = wire;
+    const T = view = { queue: [], wake: null, onEmote: () => {}, mini: new Set(), moments: (back && hub.tvView() && storage.load(`${key}:trenutki`, null, 'session')?.[settings.gid]) || [], prev: null }, r = room, out = wire;
     node = createNode({
       uid: hub.userId, gid: settings.gid, back, saved: old?.gid === settings.gid ? old.g : null,
       hostId: () => r.hostId, present: () => r.players.map(p => p.id), send: (t, p) => out.send(t, p),
-      make: () => ({ seats: seats(settings), seed: settings.seed || settings.gid, rounds: query.rounds || LENGTHS[settings.length] || ROUNDS, mini: query.mini }),
+      make: () => ({ seats: seatList(r.seatPlayers(), settings.size), seed: settings.seed || settings.gid, rounds: query.rounds || LENGTHS[settings.length] || ROUNDS, mini: query.mini }),
       save: g => storage.save(key, { gid: settings.gid, g }, 'session'),
-      onStep: e => { T.queue.push(e); T.wake?.(); }, onMini: () => { T.mini.forEach(f => f()); }, onEmote: (i, e) => T.onEmote(i, e),
+      onStep: e => {
+        if (screen === 'tv' && T.prev && e.events.length && !e.jump) { const m = momentsOf(T.prev, e.events); if (m.length) { T.moments.push(...m); storage.save(`${key}:trenutki`, { [settings.gid]: T.moments }, 'session'); } }
+        T.prev = e.state;
+        T.queue.push(e); T.wake?.();
+      }, onMini: () => { T.mini.forEach(f => f()); }, onEmote: (i, e) => T.onEmote(i, e),
     });
     const n = node;
-    window.__gostilna = () => ({ s: n.state, me: n.seat, node: n, sent: out.sent });     // za preizkus v konzoli
+    T.prev ??= n.state;
+    look();
+    window.__gostilna = () => ({ s: n.state, me: n.seat, node: n, sent: out.sent, screen, delay: delay() });     // za preizkus v konzoli
     if (n.state) T.queue.push({ state: n.state, events: [], jump: true });
-    session(own => { own.leave = leave; own.online = true; return table(own, n, T, back); });
+    session(own => { own.leave = leave; own.online = true; own.tv = screen === 'tv'; return table(own, n, T, back); });
     n.tick();
   }
 
   async function table(own, n, T, back) {
-    const signal = own.abort.signal;
+    const signal = own.abort.signal, r0 = room;
     let v = null, me = -1, list = [], run = null, sent = 0;
     show('app');
     document.body.classList.add('vg-room');
     for (const id of ['guests', 'dice', 'board', 'round', 'rule']) $(id).innerHTML = '';
     $('devil').innerHTML = '';
-    $('say').innerHTML = '<span>Iščem tvoj stol …</span>';
+    $('say').innerHTML = `<span>${screen === 'tv' ? 'Pripravljam mizo …' : 'Iščem tvoj stol …'}</span>`;
     $('acts').innerHTML = '';
-    signal.addEventListener('abort', () => { run?.ac.abort(); document.body.classList.remove('vg-room'); }, { once: true });
+    signal.addEventListener('abort', () => { run?.ac.abort(); document.body.classList.remove('vg-room', 'vg-turn'); }, { once: true });
 
     const person = i => { const p = n.state.players[i], w = n.who?.[i], g = GUESTS.find(x => x.name === p.name); return { name: p.name, bot: p.bot, who: { nickname: p.name, avatar: w?.avatar || { emoji: p.bot ? g?.emoji || '🙂' : '🙂', color: '#6d3a1e' }, equipped: w?.equipped } }; };
     /** Nova plošča (začetek, vrnitev, zaostanek). */
@@ -138,6 +181,7 @@ export function createOnline({ session, show, finish, menu, quit, query = {} }) 
       me = n.seat;
       list = s.players.map((_, i) => person(i));
       v = createPlayer({ roster: list, me, signal });
+      if (screen === 'tv') v.setBase(TV_PACE);
       v.reset(s);
     };
     const marks = () => n.roster.forEach(([, away], i) => { const g = $('g' + i); g?.classList.toggle('away', away); if (g) g.title = away ? 'Odsoten: igra računalnik' : ''; });
@@ -146,7 +190,7 @@ export function createOnline({ session, show, finish, menu, quit, query = {} }) 
     function waiting() {
       const s = n.state;
       if (!s || s.phase === 'end') return;
-      const text = s.phase === 'mini' ? 'Takoj bo mini igra …' : s.phase === 'rule' ? 'Vrag si izmišljuje pravilo …' : current(s) === me ? 'Potrjujem izbiro …' : `Na potezi: <b>${esc(list[current(s)].name)}</b>`;
+      const tv = screen === 'tv', text = tv && !['mini', 'rule'].includes(s.phase) ? turnText(s, list[current(s)].name) : s.phase === 'mini' ? 'Takoj bo mini igra …' : s.phase === 'rule' ? 'Vrag si izmišljuje pravilo …' : current(s) === me ? 'Potrjujem izbiro …' : `Na potezi: <b>${esc(list[current(s)].name)}</b>`;
       const html = `<p class="wait">${text}<small>Do ključa: ${distances(s, me)}</small></p>`;
       const box = $('acts').querySelector('.waitbox');
       if (box) { if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; } return; }
@@ -179,6 +223,11 @@ export function createOnline({ session, show, finish, menu, quit, query = {} }) 
         if (m === 'wait') {
           waiting();
           if (s.phase === 'power') v.say(`<b>${esc(list[current(s)].name)} je na zadnjem mestu</b>. Kaj bo na plošči drugače?`);
+          if (screen === 'tv' && s.phase !== 'rule') {
+            const [id, away] = n.roster[current(s)];
+            if (id && !away) showPicks(boardMarks(s));         // boti izberejo prehitro, da bi se splačalo
+            ac.signal.addEventListener('abort', hidePicks, { once: true });
+          }
           return;
         }
         if (m === 'mini') {
@@ -186,10 +235,12 @@ export function createOnline({ session, show, finish, menu, quit, query = {} }) 
           v.say('Dovolj sprehajanja. Mini igra!', 'laugh');
           await wait(Math.min(ANNOUNCE, Math.max(0, -n.mini.since)), ac.signal);
           const note = s.players[me]?.bet ? 'Tvoja stava nase velja: zmagaj!' : `${s.rule === 'dvojno' ? 'Vrag časti, nagrade so dvojne' : 'Nagrade'}: ${prizes(s).join(', ')} cekinov.`;
-          await showMini(n.mini, { watch: f => { T.mini.add(f); return () => T.mini.delete(f); }, players: list, note, signal: ac.signal, onQuit: quit });
+          await showMini(n.mini, { watch: f => { T.mini.add(f); return () => T.mini.delete(f); }, players: list, note, signal: ac.signal, onQuit: quit, screen: () => screen, delay });
           return;                                            // naslednji korak pošlje host
         }
-        const a = await choose(s, me, { say: v.say, signal: ac.signal });
+        document.body.classList.add('vg-turn');              // krmilnik med mojo potezo kaže samo izbiro
+        if (screen === 'krmilnik') navigator.vibrate?.(60);
+        const a = await choose(s, me, { say: v.say, signal: ac.signal }).finally(() => document.body.classList.remove('vg-turn'));
         if (run !== mine) return;
         n.choose(a);
         if (run === mine) { run = null; if (!T.queue.length) prompt(); else waiting(); }
@@ -220,7 +271,11 @@ export function createOnline({ session, show, finish, menu, quit, query = {} }) 
         v.sync(e.state); marks();
       }
       const s = n.state;
-      if (s.phase === 'end') { run = null; finish(s, me, list, v, true); $('clock').hidden = true; } else prompt();
+      if (s.phase !== 'end') { prompt(); continue; }
+      run = null; $('clock').hidden = true;
+      if (screen === 'tv') { v.hud(-1); podium(s, list, T.moments, show, signal).then(() => { own.abort.abort(); if (room === r0) showLobby(); }).catch(e => { if (!e.quit) console.error(e); }); continue; }
+      if (screen === 'krmilnik') { v.hud(-1); $('acts').innerHTML = '<p class="wait">Vrag razglaša na TV-ju. Poglej gor!</p>'; await wait(podiumTime(list.length), signal); }
+      finish(s, me, list, v, true);
     }
   }
 

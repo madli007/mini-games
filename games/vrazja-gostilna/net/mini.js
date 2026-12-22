@@ -98,8 +98,8 @@ export function createMini({ now, send, lead, seat, skills, humans, here = () =>
     send('pos', p);
     if (!direct()) absorb(p);
   }
-  /** Sam z boti: slika naravnost iz simulacije, brez zamika. */
-  const direct = () => !!w && lead() && active().every(i => i === seat());
+  /** Sam z boti ali TV brez sedeža: slika naravnost iz simulacije, brez zamika. */
+  const direct = () => !!w && lead() && (seat() < 0 || active().every(i => i === seat()));
   function simulate() {
     const T = now(), rate = active().some(i => L().alive(w, i)) ? 1 : 1.7;            // samo še boti: hitreje do konca
     acc = Math.min(3, acc + Math.max(0, T - last) / 1000 * rate); last = T;
@@ -108,7 +108,7 @@ export function createMini({ now, send, lead, seat, skills, humans, here = () =>
       L().step(w, bots, rands);
     }
     for (const e of w.events.splice(0)) {
-      if (direct()) events.push(e);
+      if (direct() && events.push(e) > 40) events.shift();
       if (e.type === 'fall' || e.power > 0.15) log.push([snapN, [++logN, e.type, ...(e.type === 'fall' ? [e.id] : [r3(e.x), r3(e.y), r3(e.power)])]]);
     }
     while (log.length && log[0][0] <= snapN - 4) log.shift();

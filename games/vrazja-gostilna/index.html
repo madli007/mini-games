@@ -28,6 +28,7 @@
     </header>
     <section id="table"><svg id="board" viewBox="0 -7 100 99.500" role="img" aria-label="Igralna plošča"></svg><div id="dice"></div></section>
     <section id="side">
+      <div id="mine"><div id="mineV"></div><button id="bPeek" class="ic" type="button">Pokaži ploščo</button></div>
       <div id="guests"></div>
       <div id="talk"><div id="devil"></div><p id="say" aria-live="polite"></p></div>
       <div id="acts"></div>
@@ -35,6 +36,7 @@
   </main>
   <div id="mini" hidden></div>
   <div id="over" hidden></div>
+  <button id="bUnmute" type="button" hidden>🔇 Klikni za zvok</button>
   <div id="clock" role="timer" hidden></div>
   <script type="module" src="game.js"></script>
 </body>

@@ -4082,3 +4082,11 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
   igralci: vsaka mini igra v partiji do konca z zamikom 120 ms in 5 % izgube, zaprt host sredi pladnja (8 sedežev) in sredi točenja, osvežitev sredi pladnja; 812×375 in 1280×800. Konzola brez napak.
 - Meritve: host 16,5 sporočila na sekundo, brez dolgih sličic (namizni računalnik).
 - Ni preverjeno: pravi telefoni (sličice, občutek, Wake Lock), pravi Supabase, zares skrit zavihek hosta (ustavljen je bil samo izris; upočasnjen tik pokriva test), občutek z ljudmi.
+
+## Vražja gostilna: TV in telefoni (serija vrazja-gostilna, faza 05, 22. 12. 2026)
+
+- TV kaže lobby s kodo in QR, ploščo, mini igre in podelitev s tremi trenutki partije; telefon je upravljalnik (moje stanje, velike izbire, »Pokaži ploščo«). Brez TV-ja je vse kot prej.
+- Vloga zaslona se določa sproti (`net/roles.js`): TV pride in odide med partijo. TV je lahko host, sedeža nima. Vzkliki v »Na zdravje!« so samo na telefonu.
+- Preverjeno: 7 novih testov (`tests/vrazja-gostilna-tv.js`); Chrome brez okna, `?offline=1`, TV in 3 telefoni 375×812 z navideznimi igralci: partija do konca in druga runda, TV kot host zaprt na plošči
+  in sredi pladnja, TV se vrne, osvežitev TV-ja med »Na zdravje!«, stikalo za TV pri navadnem profilu, 8 sedežev, solo, gost; 1280×720, 1920×1080, 812×375. Konzola brez napak.
+- Ni preverjeno: pravi TV in telefoni, pravi Supabase, zamik in zvok v domačem omrežju, vibriranje, berljivost s 3 m.

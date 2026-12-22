@@ -20,18 +20,20 @@ export default {
     const tap = at => {
       if (!live || mine != null) return;
       mine = real ? clean(Math.max(0, at - real)) : EARLY;
-      if (mine !== EARLY) sound.play('cin', 0.7);
-      else { sound.tone(160, 0.3, { type: 'sawtooth', to: 70 }); pad.classList.add('shake'); face('laugh', 'PREZGODAJ!', 'bad'); navigator.vibrate?.(80); }
+      if (mine !== EARLY) sound.own.play('cin', 0.7);
+      else { sound.own.tone(160, 0.3, { type: 'sawtooth', to: 70 }); pad.classList.add('shake'); face('laugh', 'PREZGODAJ!', 'bad'); navigator.vibrate?.(80); }
     };
     pad.addEventListener('pointerdown', e => tap(e.timeStamp), { signal });
     addEventListener('keydown', e => { if (e.repeat || (e.key !== ' ' && e.key !== 'Enter') || e.target.closest?.('button')) return; e.preventDefault(); tap(e.timeStamp); }, { signal });
-    face('sly', 'Pripravi se …');
+    const tv = ctx.screen === 'tv';                         // TV zamuja, zato pravega in lažnega vzklika nikoli ne pokaže
+    face('sly', tv ? 'Glejte telefone!' : 'Pripravi se …');
     pad.focus({ preventScroll: true });
     if (!ctx.from) await ctx.count();
     for (let i = ctx.from; i < CALLS; i++) {
       const c = calls[i];
       box.querySelector('[data-n]').textContent = `${i + 1} / ${CALLS}`;
       const { all, points } = await ctx.round(i, async ({ wait }) => {
+        if (tv) { face('sly', ''); return null; }
         const on = ctx.playing;
         pad.classList.remove('shake');
         real = 0; mine = null; live = on;
@@ -58,6 +60,13 @@ export default {
       live = false;
       points.forEach((p, j) => { sum[j] += all[j] == null ? 0 : p; box.querySelector(`[data-v="${j}"]`).textContent = sum[j]; });
       const time = t => (t == null || t < 0 ? LATE : t), best = all.reduce((b, t, j) => (time(t) < time(all[b]) ? j : b), 0), my = me >= 0 && ctx.human(me) ? all[me] : null;
+      if (tv) {
+        face('laugh', '');
+        shout.innerHTML = `<ol class="times">${players.map((_, j) => j).sort((a, b) => time(all[a]) - time(all[b])).map(j => `<li style="--c:${players[j].color}"><span>${esc(players[j].name)}</span><b>${all[j] == null ? 'izpadel' : all[j] === EARLY ? 'prezgodaj' : all[j] === LATE ? 'prepozno' : `${all[j]} ms`}</b></li>`).join('')}</ol>`;
+        sound.play('cin', 0.6);
+        await ctx.wait(LIVE.reveal);
+        continue;
+      }
       if (my == null) face('laugh', time(all[best]) === LATE ? 'Nihče!' : `${players[best].name}: ${all[best]} ms`, 'real');
       else face(best === me && points[me] > 0 ? 'angry' : 'laugh', my === EARLY ? 'Prezgodaj! −1' : my === LATE ? 'Prepozno!' : `${my} ms · +${points[me]}`, points[me] > 0 ? 'real' : 'bad');
       const liars = players.filter((_, j) => j !== me && all[j] === EARLY).map(p => p.name), first = my != null && best !== me && time(all[best]) < LATE ? `najhitrejši: ${players[best].name}, ${all[best]} ms` : '';
