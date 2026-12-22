@@ -4007,3 +4007,4 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - Ni preverjeno: pravi profil na Supabase, pravi telefon, celotni testi.
 - Popravek: telefon v ležečem položaju (`orientation: landscape`, višina do 500 px) je dobil namizno postavitev z veliko sliko, višjo od zaslona. Zdaj nizka
   vrsta treh slik, manjše ploščice, glava se odmakne z vsebino, rob upošteva izrez kamere. Preverjeno 640×320, 812×375, 932×380 (posnemano, ne na pravem telefonu).
+- Popravek: filtri iger so na telefonu vsi v eni vrstici (prej odrezani, z vodoravnim drsenjem). Pri 360×740 in 740×330 ni odrezanih elementov.

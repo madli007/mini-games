@@ -180,8 +180,10 @@ a.dash-game:hover .gart__img { transform: scale(1.04); }
   .dash-game__name { font-size: 10px; }
   .dash-game__meta { font-size: 13px; gap: 0 8px; margin-top: 2px; }
   .dash-game__daily i { display: none; }
-  #filters { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
-  #filters .mg-tab { flex: none; }
+  /* vsi filtri v eni vrstici, brez vodoravnega drsenja */
+  #filters { width: 100%; }
+  #filters .mg-tab { flex: 1 1 auto; padding-left: 7px; padding-right: 7px; font-size: 13px; letter-spacing: 0; }
+  .dash-tab-w { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gart__img, .dash-game, .dash-game__desc { transition: none; }
