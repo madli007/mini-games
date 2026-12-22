@@ -1,5 +1,5 @@
 /* OPTIKOVA HIŠA — sound.js: Kenney Interface Sounds, Impact Sounds in Music Jingles (CC0), ostalo sinteza WebAudio; sinteza je tudi rezerva. */
-const FILES = { lens: ['steklo1', 'steklo2'], wheel: ['kolesce'], key: ['tipka'], bell: ['zvonec'], wood: ['les'], metal: ['kovina'], step: ['korak1', 'korak2'], drawer: ['predalcek'], glass: ['steklo3'], power: ['stikalo'], heavy: ['kovina2'], plate: ['kroznik1', 'kroznik2'], thud: ['zagozda'], cage: ['dvigalo'], chapter: ['poglavje'], point: ['poglej'], swap: ['menjava'] };
+const FILES = { lens: ['steklo1', 'steklo2'], wheel: ['kolesce'], key: ['tipka'], bell: ['zvonec'], wood: ['les'], metal: ['kovina'], step: ['korak1', 'korak2'], drawer: ['predalcek'], glass: ['steklo3'], power: ['stikalo'], heavy: ['kovina2'], plate: ['kroznik1', 'kroznik2'], thud: ['zagozda'], cage: ['dvigalo'], chapter: ['poglavje'], point: ['poglej'], swap: ['menjava'], clip: ['spona'], brick: ['opeka'], valve: ['ventil'], pipe: ['cev'], enlarger: ['povecevalnik'] };
 let ctx = null, master = null, muted = false, noiseBuf = null;
 const buf = {};
 
@@ -75,6 +75,20 @@ const SYNTH = {
   good: () => [523, 659, 784].forEach((f, i) => tone(f, 0.4, { gain: 0.09, at: i * 0.09 })),
   point: () => { tone(988, 0.14, { gain: 0.1 }); tone(1480, 0.2, { gain: 0.08, at: 0.08 }); },
   swap: () => { tone(1700, 0.18, { gain: 0.07 }); tone(2270, 0.2, { gain: 0.07, at: 0.09 }); },
+  clip: () => { noise(0.02, { from: 4200, to: 2600, gain: 0.35, attack: 0.001 }); tone(1500, 0.08, { gain: 0.08, at: 0.03 }); },
+  brick: () => { noise(0.09, { from: 700, to: 260, gain: 0.45, attack: 0.003 }); tone(110, 0.1, { type: 'triangle', gain: 0.2, to: 70 }); },
+  valve: () => [310, 467].forEach(f => tone(f, 0.18, { type: 'triangle', gain: 0.12 })),
+  pipe: () => [205, 330].forEach(f => tone(f, 0.45, { type: 'triangle', gain: 0.13 })),
+  enlarger: () => noise(0.05, { from: 2200, to: 900, gain: 0.35, attack: 0.002 }),
+  /** Kamen drsi po kamnu. */
+  stone: () => noise(1.5, { from: 170, to: 260, gain: 0.7, attack: 0.25 }),
+  /** Zastor se navija. */
+  blind: () => { for (let i = 0; i < 10; i++) noise(0.05, { from: 900 + i * 60, to: 500, gain: 0.2, at: i * 0.07, attack: 0.005 }); },
+  /** Voda steče po ceveh. */
+  water: () => { noise(2.6, { from: 420, to: 1300, gain: 0.32, attack: 0.5 }); for (let i = 0; i < 9; i++) tone(260 + (i * 97) % 240, 0.09, { gain: 0.06, at: 0.3 + i * 0.23, to: 520 }); },
+  /** Ogenj zagori. */
+  fire: () => { noise(2.2, { from: 160, to: 420, gain: 0.6, attack: 0.5 }); for (let i = 0; i < 8; i++) noise(0.02, { from: 2600, to: 1500, gain: 0.25, at: 0.5 + ((i * 0.37) % 1.6), attack: 0.001 }); },
+  steam: () => noise(1.4, { from: 5200, to: 2400, gain: 0.22, attack: 0.06 }),
   pin: () => { noise(0.05, { from: 4000, to: 1500, gain: 0.3, attack: 0.002 }); tone(300, 0.06, { gain: 0.1, at: 0.05 }); },
   end: () => [392, 523, 659, 784].forEach((f, i) => tone(f, 0.9, { gain: 0.08, at: i * 0.16 })),
 };
@@ -89,7 +103,7 @@ export function play(name, { rate = 1, gain = 1 } = {}) {
     s.connect(g).connect(master); s.start();
   } catch { /* zvok ni nujen */ }
 }
-export function lensSound(mode) { play('lens', { gain: 0.5, rate: mode === 'oko' ? 1.15 : 1 }); if (!muted && ctx?.state === 'running') TINT[mode](); }
+export function lensSound(mode) { play('lens', { gain: 0.5, rate: mode === 'oko' ? 1.15 : 1 }); if (!muted && ctx?.state === 'running') for (const m of mode.split('+')) TINT[m](); }
 export const isMuted = () => muted;
 export const setMuted = v => { muted = !!v; };
 /** Brskalnik dovoli zvok šele po dotiku. */

@@ -30,7 +30,7 @@ export function stages(room, seed = 1) {
 if (typeof process !== 'undefined' && process.argv[1]?.endsWith('optikova-hisa-delitev.mjs')) {
   const want = process.argv.slice(2);
   for (const [k, { id }] of CAMPAIGN.entries()) {
-    if (want.length && !want.includes(id)) continue;
+    if (!ROOMS[id] || (want.length && !want.includes(id))) continue;
     const room = ROOMS[id];
     console.log(`\n${room.name}`);
     for (const s of stages(room)) {

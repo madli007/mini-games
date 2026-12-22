@@ -22,6 +22,14 @@ export function before(room, target, seen = new Set()) {
   for (const n of needsOf(room, target)) if (!seen.has(n)) { seen.add(n); before(room, n, seen); }
   return seen;
 }
+/** Ime para leč: »uv+rentgen«, vedno v vrstnem redu LENSES. */
+export const pairKey = list => LENSES.filter(l => list.includes(l)).join('+');
+/** Ali soba za ti dve leči pripravi kaj več kot mešanico obeh pogledov. */
+export const hasPair = (room, a, b) => a !== b && (room.pairs || []).some(p => p.includes(a) && p.includes(b));
+/** Predmet, ki ga igralec obdrži v rokah do konca (steklo ali dvojno držalo). */
+export const isKept = item => !!(item.lens || item.pair);
+/** Dve leči se dasta zložiti: soba pozna pare in dvojno držalo je že v rokah (ali ga je igralec prinesel s seboj). */
+export const canPair = (room, s) => !!room.pairs && !room.items.some(i => i.pair && s.items[i.id] === 'mesto');
 /** Leče, ki jih igralec prinese s seboj (ostale najde v sobi kot predmete). */
 export const ownLenses = room => room.lenses.filter(l => !room.items.some(i => i.lens === l));
 
@@ -32,9 +40,15 @@ export function checkRoom(room) {
   say(new Set([...all, EXIT, 'start']).size === all.length + 2, 'ponovljen id');
   for (const n of [...room.puzzles.flatMap(p => [...p.needs, ...(p.gives || [])]), ...room.exit.needs]) say(all.includes(n), `neznan pogoj ali predmet ${n}`);
   for (const l of [...room.lenses, ...room.puzzles.flatMap(p => p.uses)]) say(LENSES.includes(l) && room.lenses.includes(l), `leča ${l}`);
+  for (const p of room.pairs || []) say(p.length === 2 && p[0] !== p[1] && p.every(l => room.lenses.includes(l)), `par ${p}`);
   if (bad.length) return bad;
+  const holder = room.items.find(i => i.pair);
   for (const p of room.puzzles) {
     const prev = before(room, p.id);
+    for (const c of p.clues) if (c.pair) {
+      say(c.lenses.length === 2 && hasPair(room, ...c.lenses), `${p.id}/${c.id}: soba nima para ${c.lenses}`);
+      say(!holder || sourceOf(room, holder.id) === 'start' || prev.has(sourceOf(room, holder.id)), `${p.id}/${c.id}: držalo pride prepozno`);
+    }
     say(!prev.has(p.id), `${p.id} čaka samo nase`);
     say(LOCK_TYPES.includes(p.lock.type) && lockSize(p.lock) >= MIN_VALUES, `${p.id}: ključavnica ima premalo možnosti`);
     for (const c of p.clues) say(clueAfter(c).every(id => prev.has(id)), `${p.id}/${c.id}: namig pride po ključavnici`);
@@ -74,8 +88,14 @@ export const inventory = s => Object.keys(s.items).filter(i => s.items[i] === 'i
 export const canTake = (room, s, item) => s.items[item] === 'mesto' && (sourceOf(room, item) === 'start' || isSolved(s, sourceOf(room, item)));
 /** Predmet, ki ga ključavnica ali izhod še pogreša (ali null). */
 export const missing = (room, s, target) => toolsOf(room, target).find(i => s.items[i] !== target) || null;
-/** Namigi, ki so skozi lečo (null = prosto oko) ta trenutek na voljo; prikaz izriše samo te. */
-export const visible = (room, s, lens) => room.puzzles.flatMap(p => p.clues.filter(c => clueAfter(c).every(id => isSolved(s, id)) && (lens ? c.lenses.includes(lens) : !c.lenses.length)).map(c => `${p.id}/${c.id}`));
+/** Namigi, ki so skozi lečo (null = prosto oko) ali zloženi par [leča, leča] ta trenutek na voljo; prikaz izriše samo te.
+    Namig s pair: true se vidi samo skozi svoj par, posamezna leča ga ne pokaže. */
+export function visible(room, s, lens) {
+  const on = [lens].flat().filter(Boolean);
+  if (on.length > 1 && !canPair(room, s)) return [];
+  const seen = c => (c.pair ? on.length === 2 && c.lenses.every(l => on.includes(l)) : on.length ? c.lenses.some(l => on.includes(l)) : !c.lenses.length);
+  return room.puzzles.flatMap(p => p.clues.filter(c => seen(c) && clueAfter(c).every(id => isSolved(s, id))).map(c => `${p.id}/${c.id}`));
+}
 export const hintsFor = (room, s, id) => (id === EXIT ? room.exit : puzzleOf(room, id)).hints(s.data, s);
 export const hintCount = s => Object.values(s.hints).reduce((a, b) => a + b, 0);
 export const starsFor = n => (n === 0 ? 3 : n <= 2 ? 2 : 1);
@@ -122,7 +142,7 @@ const DO = {
   take(room, s, { item }, ev) {
     if (!itemOf(room, item) || !canTake(room, s, item)) return;
     const { lens } = itemOf(room, item);
-    s.items[item] = lens ? 'leca' : 'inv';
+    s.items[item] = isKept(itemOf(room, item)) ? 'leca' : 'inv';
     if (lens && !s.lenses.includes(lens)) s.lenses = room.lenses.filter(l => l === lens || s.lenses.includes(l));
     ev.push({ t: 'take', item, ...(lens ? { lens } : {}) });
   },
@@ -166,7 +186,7 @@ export function restoreState(room, raw) {
     for (const i of room.items) {
       const at = raw.items[i.id], used = at === EXIT || room.puzzles.some(p => p.id === at);
       if (at !== 'mesto' && !canTake(room, s, i.id)) return null;
-      if (!(at === 'mesto' || at === (i.lens ? 'leca' : 'inv') || (used && toolsOf(room, at).includes(i.id)))) return null;
+      if (!(at === 'mesto' || at === (isKept(i) ? 'leca' : 'inv') || (used && toolsOf(room, at).includes(i.id)))) return null;
     }
     s.items = Object.fromEntries(room.items.map(i => [i.id, raw.items[i.id]]));
     if (s.solved.some(id => missing(room, s, id))) return null;

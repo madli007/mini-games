@@ -3,13 +3,16 @@ import trgovina from './trgovina.js';
 import delavnica from './delavnica.js';
 import otroska from './otroska.js';
 import jedilnica from './jedilnica.js';
+import temnica from './temnica.js';
+import kurilnica from './kurilnica.js';
 import preizkus from './preizkus.js';
 import vzorec from './vzorec.js';
 
 /** Vse sobe, ki obstajajo; vsako preverijo testi. Postavitev je v view/rooms/<id>.js. */
-export const ROOMS = Object.fromEntries([trgovina, delavnica, otroska, jedilnica, preizkus, vzorec].map(r => [r.id, r]));
+export const ROOMS = Object.fromEntries([trgovina, delavnica, otroska, jedilnica, temnica, kurilnica, preizkus, vzorec].map(r => [r.id, r]));
 /** Kampanja po vrsti; soba brez podatkov v ROOMS je na začetnem zaslonu »v pripravi«. */
-export const CAMPAIGN = [{ id: 'trgovina', name: 'Trgovina' }, { id: 'delavnica', name: 'Delavnica' }, { id: 'otroska', name: 'Otroška soba' }, { id: 'jedilnica', name: 'Jedilnica' }];
+export const CAMPAIGN = [{ id: 'trgovina', name: 'Trgovina' }, { id: 'delavnica', name: 'Delavnica' }, { id: 'otroska', name: 'Otroška soba' }, { id: 'jedilnica', name: 'Jedilnica' },
+  { id: 'temnica', name: 'Temnica' }, { id: 'kurilnica', name: 'Kurilnica' }, { id: 'klet', name: 'Vinska klet' }, { id: 'arhiv', name: 'Arhiv stekel' }];
 
 /** Soba je odprta, če je prva, že rešena ali je rešena prejšnja (rooms = rešene sobe iz napredka). */
 export function unlocked(id, rooms = {}) {

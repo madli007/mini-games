@@ -1,4 +1,4 @@
-/* OPTIKOVA HIŠA — symbols.js: znaki in oblike na 100 × 100: stekla in okvirji (Trgovina), predmeti otrok in tovori vlakca (Otroška soba). */
+/* OPTIKOVA HIŠA — symbols.js: znaki in oblike na 100 × 100: stekla in okvirji (Trgovina), predmeti otrok in tovori vlakca (Otroška soba), posode (Temnica), znaki kotla (Kurilnica). */
 
 const poly = (c, pts) => { c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.closePath(); };
 const el = (c, x, y, rx, ry) => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
@@ -12,6 +12,13 @@ const DRAW = {
   kriz(c) { c.fillRect(38, 8, 24, 84); c.fillRect(8, 38, 84, 24); },
   srce(c) { c.beginPath(); c.moveTo(50, 90); c.bezierCurveTo(-14, 46, 18, -4, 50, 28); c.bezierCurveTo(82, -4, 114, 46, 50, 90); c.fill(); },
   strela(c) { poly(c, [[60, 4], [20, 56], [46, 56], [36, 96], [80, 40], [54, 40]]); c.fill(); },
+  obroc(c) { c.lineWidth = 17; c.beginPath(); c.arc(50, 50, 36, 0, 7); c.stroke(); },
+  trikotnik(c) { poly(c, [[50, 8], [94, 86], [6, 86]]); c.fill(); },
+  valovi(c) { line(c, 13, 'M8 30 Q22 12 36 30 T64 30 T92 30 M8 54 Q22 36 36 54 T64 54 T92 54 M8 78 Q22 60 36 78 T64 78 T92 78'); },
+  /* posode ob kadeh */
+  bucka(c) { c.fillRect(40, 6, 20, 40); c.fillRect(33, 4, 34, 9); el(c, 50, 64, 33, 31); },
+  kozarec(c) { path(c, 'M22 6 L78 6 L72 96 L28 96 Z'); cut(c, () => line(c, 5, 'M34 30 L56 30 M35 48 L52 48 M36 66 L56 66')); },
+  lijak(c) { poly(c, [[6, 10], [94, 10], [58, 58], [58, 96], [42, 96], [42, 58]]); c.fill(); },
   /* predmeti otrok ob merilu */
   kapa(c) { path(c, 'M14 62 C14 24 34 14 50 14 C68 14 82 28 82 62 Z'); path(c, 'M60 62 L82 56 C92 58 98 64 98 72 L60 72 Z'); el(c, 50, 13, 6, 5); cut(c, () => line(c, 4, 'M50 18 C42 34 40 48 40 62 M14 62 L82 62')); },
   pentlja(c) { path(c, 'M46 50 C32 22 12 14 6 24 C0 40 0 62 6 76 C12 86 32 78 46 50 Z'); path(c, 'M54 50 C68 22 88 14 94 24 C100 40 100 62 94 76 C88 86 68 78 54 50 Z'); cut(c, () => { el(c, 50, 50, 15, 17); line(c, 4, 'M14 40 L30 47 M14 62 L30 54 M86 40 L70 47 M86 62 L70 54'); }); el(c, 50, 50, 10, 12); },

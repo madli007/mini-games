@@ -7,11 +7,17 @@ import { createNotes } from './notes.js';
 const $ = id => document.getElementById(id);
 const nameOf = (room, id) => (id === EXIT ? room.exit : puzzleOf(room, id)).name;
 
-/** h: { lens(leča), ask(tuja leča), act(dejanje), button(ime gumba), back, pin, quit, sound } */
+const HOLD = 420;                                                // dolg pritisk na lečo (ms)
+
+/** h: { lens(leča), stack(leča) zloži čez vklopljeno, split() razdruži, ask(tuja leča), act(dejanje), button(ime gumba), back, pin, quit, sound } */
 export function createHud(h, onNotes) {
   const notes = createNotes($('notes'), (list, isOpen, changed) => { $('nNotes').textContent = list.length; $('bNotes').setAttribute('aria-pressed', isOpen); onNotes(list, changed); });
-  let sayT = 0, slots = '';
-  $('lenses').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) h.lens(b.dataset.m); else if (e.target.closest('[data-w]')) h.ask(e.target.closest('[data-w]').dataset.w); });
+  let sayT = 0, slots = '', holdT = 0, held = false;
+  const clasp = Object.assign(document.createElement('div'), { id: 'clasp', hidden: true });
+  $('lenses').addEventListener('pointerdown', e => { const b = e.target.closest('[data-m]'); clearTimeout(holdT); held = false; if (b && e.button === 0) holdT = setTimeout(() => { held = true; h.stack(b.dataset.m); }, HOLD); });
+  for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('lenses').addEventListener(t, () => clearTimeout(holdT));
+  $('lenses').addEventListener('contextmenu', e => e.preventDefault());
+  $('lenses').addEventListener('click', e => { if (held) { held = false; return; } const b = e.target.closest('[data-m]'); if (e.target.closest('#clasp')) h.split(); else if (b) h.lens(b.dataset.m); else if (e.target.closest('[data-w]')) h.ask(e.target.closest('[data-w]').dataset.w); });
   $('acts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) h.button(JSON.parse(b.dataset.a)); });
   $('bBack').onclick = h.back; $('bPin').onclick = h.pin; $('bNotes').onclick = () => notes.toggle(); $('bHint').onclick = h.hint; $('bSound').onclick = h.sound; $('bQuit').onclick = h.quit;
 
@@ -20,17 +26,24 @@ export function createHud(h, onNotes) {
     say(text, ms = 3200) { $('say').textContent = text; $('say').classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => $('say').classList.remove('on'), ms); },
     hush() { clearTimeout(sayT); $('say').classList.remove('on'); },
     /** Leča, ki je igralec še nima, je prazno mesto brez imena; dokler nima nobene, izbirnika ni.
-        V co-opu (net) so tuje leče vidne z avatarjem imetnika: dotik predlaga menjavo, vklopiti jih ni mogoče. */
-    lenses(state, mode, net = null) {
+        V co-opu (net) so tuje leče vidne z avatarjem imetnika: dotik predlaga menjavo, vklopiti jih ni mogoče.
+        pick = moji leči; mate = { lens, name } soigralčeva leča, zložena čez mojo. Med zloženima lečama je spona. */
+    lenses(state, pick, net = null, mate = null) {
       const mine = net ? net.lenses() : state.lenses, face = `viewBox="0 0 24 24" aria-hidden="true"`;
       const html = LENSES.map((m, i) => (mine.includes(m)
         ? `<button class="lens" data-m="${m}" title="Tipka ${i + 1}" style="--c:${LENS[m].color}"><svg ${face}>${LENS[m].icon}</svg>${LENS[m].name}</button>`
         : net && state.lenses.includes(m)
           ? `<button class="lens theirs" data-w="${m}" style="--c:${LENS[m].color}" aria-label="${LENS[m].name}, ima: ${ui.esc(net.holders(m).map(p => p.nickname).join(', '))}. Predlagaj menjavo."><svg ${face}>${LENS[m].icon}</svg><span>${LENS[m].name}</span><i>${net.holders(m).map(p => ui.avatar(p, 'sm')).join('')}</i></button>`
           : '<span class="lens none" role="img" aria-label="Prazno mesto za steklo"></span>')).join('');
-      if (html !== slots) { $('lenses').innerHTML = html; slots = html; }
+      if (html !== slots) { $('lenses').innerHTML = html; $('lenses').append(clasp); slots = html; }
       $('lenses').hidden = !state.lenses.length || !!net?.watch; $('bHint').hidden = !!net?.watch;
-      for (const b of $('lenses').querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === mode);
+      for (const b of $('lenses').querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', pick.split('+').includes(b.dataset.m));
+      const two = mate ? [pick, mate.lens] : pick.split('+'), at = two.map(m => LENSES.indexOf(m)).sort((a, b) => a - b), on = two.length > 1;
+      $('lenses').classList.toggle('pair', on); clasp.hidden = !on;
+      if (!on) return;
+      clasp.style.setProperty('--a', at[0]); clasp.style.setProperty('--b', at[1]);
+      const inside = mate ? `<span>${ui.esc(mate.name)}: ${LENS[mate.lens].name}</span>` : '<button aria-label="Razdruži stekli">🔗 Razdruži</button>';
+      if (clasp.innerHTML !== inside) clasp.innerHTML = inside;
     },
     /** Pogled skozi okroglo okence (prizor ob koncu sobe). */
     glass(on) { $('play').classList.toggle('glass', on); },

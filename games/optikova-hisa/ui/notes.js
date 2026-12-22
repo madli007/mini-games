@@ -2,7 +2,8 @@
 import { LENS } from '../view/lenses.js';
 
 const MAX = 8;
-const badge = m => (LENS[m] ? `<svg viewBox="0 0 24 24">${LENS[m].icon}</svg>` : '');
+const lit = m => m.split('+').filter(x => LENS[x]);           // slika skozi par ima znaka obeh leč
+const badge = m => lit(m).map(x => `<svg viewBox="0 0 24 24" style="--c:${LENS[x].color}">${LENS[x].icon}</svg>`).join('');
 
 /* ---------- shramba slik: en zapis na igralca, { game, list } ---------- */
 const db = () => new Promise((done, fail) => {
@@ -34,7 +35,7 @@ export function createNotes(root, onChange) {
   }
   function fill() {
     const n = list[shown];
-    root.innerHTML = list.length ? `<div class="bar"><div class="strip">${list.map((p, i) => `<button data-i="${i}" aria-pressed="${i === shown}" aria-label="Slika ${i + 1}: ${p.name}" style="--c:${LENS[p.mode]?.color || '#d8cdb8'}"><img src="${p.src}" alt="">${badge(p.mode)}</button>`).join('')}</div>${n ? `<button data-del="${shown}" aria-label="Izbriši sliko">🗑</button>` : ''}</div>
+    root.innerHTML = list.length ? `<div class="bar"><div class="strip">${list.map((p, i) => `<button data-i="${i}" aria-pressed="${i === shown}" aria-label="Slika ${i + 1}: ${p.name}" style="--c:${LENS[lit(p.mode)[0]]?.color || '#d8cdb8'}"><img src="${p.src}" alt=""><span>${badge(p.mode)}</span></button>`).join('')}</div>${n ? `<button data-del="${shown}" aria-label="Izbriši sliko">🗑</button>` : ''}</div>
       ${n ? `<figure><img src="${n.src}" width="${n.w}" height="${n.h}" alt="${n.name}"></figure>` : ''}`
       : '<p>Beležka je prazna. »Pripni« shrani pogled, ki ga imaš pred sabo.</p>';
   }
@@ -53,7 +54,7 @@ export function createNotes(root, onChange) {
       const k = canvas.width / canvas.clientWidth, w = Math.min(760, Math.round(rect.w * k)), h = Math.round(w * rect.h / rect.w);
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
       cv.getContext('2d').drawImage(canvas, rect.x * k, rect.y * k, rect.w * k, rect.h * k, 0, 0, w, h);
-      list.push({ w, h, src: cv.toDataURL('image/jpeg', 0.86), mode, name: `${where} · ${LENS[mode]?.name || 'prosto oko'}` });
+      list.push({ w, h, src: cv.toDataURL('image/jpeg', 0.86), mode, name: `${where} · ${lit(mode).map(x => LENS[x].name).join(' + ') || 'prosto oko'}` });
       draw(); onChange(list, open, true);
       return true;
     },

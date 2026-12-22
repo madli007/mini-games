@@ -2,14 +2,15 @@
 import { disc, glow, lam } from '../kit.js';
 import { box } from '../stage.js';
 
-/** parent: sredina ploskve; cols stolpcev, step razmik; each(k, skupina, [x, y]) doda, kar tipka kaže skozi leče. */
-export function keypad(K, id, spot, parent, { cols = 3, step = 0.16, size = 0.128, z = 0.03, y0 = 0.09, lampsY = 0.345, each }) {
+/** parent: sredina ploskve; cols stolpcev, step razmik; each(k, skupina, [x, y]) doda, kar tipka kaže skozi leče.
+    make(k, skupina) nariše drugačno tipko (npr. ročaj) in lahko vrne draw(v) za njen gib od 0 do 1. */
+export function keypad(K, id, spot, parent, { cols = 3, step = 0.16, size = 0.128, z = 0.03, y0 = 0.09, lampsY = 0.345, each, make = null, sound = ['key', () => ({ gain: 0.8 })] }) {
   const { n, k: count } = K.room.puzzles.find(p => p.id === id).lock, { solid, group, grab, ring, M } = K, rows = Math.ceil(n / cols);
   const pos = k => [((k % cols) - (cols - 1) / 2) * step, y0 - (Math.floor(k / cols) - 1) * step];
-  const live = () => !K.state.solved.includes(id), cap = lam('#d8d2c2'), capPast = lam('#f0e6cc'), geo = box(size, size, 0.03), press = Array(n).fill(0);
+  const live = () => !K.state.solved.includes(id), cap = lam('#d8d2c2'), capPast = lam('#f0e6cc'), geo = box(size, size, 0.03), press = Array(n).fill(0), draw = [];
   const keys = Array.from({ length: n }, (_, k) => {
     const [x, y] = pos(k), g = group(parent, [x, y, z]);
-    solid(g, geo, cap, { past: capPast, x: 'soft', temp: 0.2, cast: false });
+    if (make) draw[k] = make(k, g); else solid(g, geo, cap, { past: capPast, x: 'soft', temp: 0.2, cast: false });
     each?.(k, g, [x, y]);
     grab(spot, parent, [x, y, z + 0.02], [step - 0.002, step - 0.002, 0.04], { when: live, down() { K.act({ t: 'set', id, i: k }); } });
     return g;
@@ -26,8 +27,8 @@ export function keypad(K, id, spot, parent, { cols = 3, step = 0.16, size = 0.12
     keyPos: pos,
     sync(v) { down = v; lamps.forEach((l, i) => { l.on.visible = i < v.length; l.off.visible = !l.on.visible; }); },
     /** Pritisnjena tipka ostane notri, dokler se vnos ne pobriše. */
-    step(dt, calm) { let ch = false; keys.forEach((g, k) => { const to = down.includes(k) && live() ? 1 : 0, d = to - press[k]; if (d) { press[k] = Math.abs(d) < 0.02 || calm ? to : press[k] + d * Math.min(1, dt * 0.02); g.position.z = z - 0.012 * press[k]; ch = true; } }); return ch; },
-    pressed(k) { press[k] = 1.3; },
+    step(dt, calm) { let ch = false; keys.forEach((g, k) => { const to = down.includes(k) && live() ? 1 : 0, d = to - press[k]; if (d) { press[k] = Math.abs(d) < 0.02 || calm ? to : press[k] + d * Math.min(1, dt * 0.02); if (draw[k]) draw[k](Math.min(1, press[k])); else g.position.z = z - 0.012 * press[k]; ch = true; } }); return ch; },
+    pressed(k) { if (!make) press[k] = 1.3; },
     acts: () => (live() && down.length ? [{ label: 'Pobriši', set: {} }] : []),
     key(dx, dy, enter) {
       if (!live()) return false;
@@ -37,6 +38,6 @@ export function keypad(K, id, spot, parent, { cols = 3, step = 0.16, size = 0.12
       return true;
     },
     blur() { at = -1; frame.visible = false; },
-    sound: ['key', () => ({ gain: 0.8 })],
+    sound,
   };
 }

@@ -1,6 +1,7 @@
 /* OPTIKOVA HIŠA — lenses.js: leče kot svetovi: materiali za vsako lečo in končni senčilnik, ki leči doda teksturo in ob menjavi čez
-   zaslon potegne steklo z lomom in odsevom. En izrisovalnik za vse sobe; prizor (view/stage.js) se zamenja s show(). */
+   zaslon potegne steklo z lomom in odsevom. Zloženi leči (način »uv+rentgen«) se izrišeta vsaka v svojo sliko, senčilnik ju zmeša. En izrisovalnik za vse sobe; prizor (view/stage.js) se zamenja s show(). */
 import * as THREE from 'three';
+import { pairKey } from '../engine/room.js';
 
 export const MODES = ['oko', 'toplota', 'uv', 'rentgen', 'preteklost'];
 export const LENS = {
@@ -9,6 +10,9 @@ export const LENS = {
   rentgen: { name: 'Rentgen', color: '#6fe0a4', icon: '<path d="M7 3a3 3 0 0 1 3 3.6L17.4 14A3 3 0 1 1 18 19a3 3 0 1 1-5-.6L5.6 11A3 3 0 1 1 5 5.600 3 3 0 0 1 7 3z"/>' },
   preteklost: { name: 'Preteklost', color: '#f2c14e', icon: '<path d="M5 2h14v2.500h-1.500c0 4-2.500 5.500-3.800 7.500 1.300 2 3.800 3.500 3.800 7.500H19V22H5v-2.500h1.500c0-4 2.500-5.500 3.800-7.500C9 10 6.500 8.500 6.500 4.500H5z"/>' },
 };
+
+/** Leče v načinu: »uv+rentgen« → ['uv', 'rentgen']. */
+export const split = m => m.split('+');
 
 /* ---------- materiali ---------- */
 const VERT = `varying vec3 vN; varying vec3 vP;
@@ -38,7 +42,7 @@ export const isShared = m => SHARED.has(m) || [...heatCache.values()].includes(m
 /* ---------- končna slika ---------- */
 const FRAG = `
 precision highp float;
-uniform sampler2D tA, tB; uniform int mA, mB; uniform float p, dir, time, soft, fade; uniform vec2 res; uniform float dpr;
+uniform sampler2D tA, tB, tC; uniform int mA, mB, mC; uniform float p, dir, time, soft, fade; uniform vec2 res; uniform float dpr;
 varying vec2 vUv;
 float hash(vec2 q){ q = fract(q*vec2(123.34,456.21)); q += dot(q,q+45.32); return fract(q.x*q.y); }
 vec3 aces(vec3 c){ return clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.); }
@@ -50,7 +54,8 @@ vec3 ramp(float t){
 vec3 look(int m, sampler2D t, vec2 uv){
   vec2 px = uv*res/dpr; vec2 q = uv-.5; float asp = res.x/res.y; vec3 o = vec3(0.);
   float r = length(q*vec2(min(asp,1.)*1.1+.2, 1.));
-  if (m == 1) {                                   // toplota: žarenje, utrip, vodoravne vrstice
+  if (m == 9) o = textureLod(t, uv, 0.).rgb;                                   // že končana slika (prejšnji par)
+  else if (m == 1) {                                   // toplota: žarenje, utrip, vodoravne vrstice
     float v = textureLod(t, uv, 0.).r, g = 0.;
     for (int i=0;i<8;i++){ float a = float(i)*.7854; vec2 e = vec2(cos(a),sin(a))*(i-(i/2)*2==0?5.:11.)*dpr/res; g += max(0., textureLod(t, uv+e, 0.).r-.3); }
     v += g*.05; v += smoothstep(.4,.7,v)*.06*sin(time*3.2 + px.y*.02);
@@ -76,9 +81,19 @@ vec3 look(int m, sampler2D t, vec2 uv){
   } else o = gam(aces(textureLod(t, uv, 0.).rgb*1.05))*(1.-.38*smoothstep(.35,.85,r));
   return o;
 }
+/* Nova slika: ena leča ali dve zloženi. Toplota je vedno prva: vroče ostane barvno čez drugo sliko, hladno jo le malo zatemni. */
+vec3 now(vec2 uv){
+  vec3 a = look(mB, tB, uv);
+  if (mC >= 0) {
+    vec3 b = look(mC, tC, uv);
+    if (mB == 1) { float h = smoothstep(.45,.95,a.r); a = mix(b*.86 + a*.22, a*.82 + b*.22, h); }
+    else a = 1.-(1.-a)*(1.-b*(mC == 4 ? .72 : 1.));
+  }
+  return a;
+}
 void main(){
-  if (p >= 1.) { vec2 uv = (vUv-.5)*(1.-.035*soft)+.5; gl_FragColor = vec4(look(mB, tB, uv),1.); return; }
-  if (fade > .5) { gl_FragColor = vec4(mix(look(mA,tA,vUv), look(mB,tB,vUv), p),1.); return; }
+  if (p >= 1.) { vec2 uv = (vUv-.5)*(1.-.035*soft)+.5; gl_FragColor = vec4(now(uv),1.); return; }
+  if (fade > .5) { gl_FragColor = vec4(mix(look(mA,tA,vUv), now(vUv), p),1.); return; }
   float band = .17, s = dir > 0. ? vUv.x : 1.-vUv.x;
   s += .10*(vUv.y-.5) + .16*(vUv.y-.5)*(vUv.y-.5);
   float d = p*(1.14+band) - s - .06;
@@ -87,9 +102,9 @@ void main(){
     gl_FragColor = vec4(c,1.); return;
   }
   vec2 uv = (vUv-.5)*(1.-.035*soft)+.5;
-  if (d > band) { gl_FragColor = vec4(look(mB,tB,uv),1.); return; }
+  if (d > band) { gl_FragColor = vec4(now(uv),1.); return; }
   float k = d/band, bend = (1.-k)*(1.-k)*.17*dir;
-  vec3 c = vec3(look(mB,tB,uv+vec2(bend*.86,0.)).r, look(mB,tB,uv+vec2(bend,0.)).g, look(mB,tB,uv+vec2(bend*1.16,0.)).b);
+  vec3 c = vec3(now(uv+vec2(bend*.86,0.)).r, now(uv+vec2(bend,0.)).g, now(uv+vec2(bend*1.16,0.)).b);
   float sheen = exp(-pow((k-.07)/.035,2.))*.95 + exp(-pow((k-.45)/.13,2.))*.20 + exp(-pow((k-.96)/.02,2.))*.22;
   c = c*(.86+.14*k) + sheen*vec3(.93,.98,1.);
   gl_FragColor = vec4(c,1.);
@@ -105,18 +120,27 @@ export function createLenses(canvas, camera) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const rt = () => new THREE.WebGLRenderTarget(4, 4, { samples: 4, type: THREE.HalfFloatType });
-  const A = rt(), B = rt();
-  const u = { tA: { value: A.texture }, tB: { value: B.texture }, mA: { value: 0 }, mB: { value: 0 }, p: { value: 1 }, dir: { value: 1 }, time: { value: 0 }, soft: { value: 0 }, fade: { value: 0 }, res: { value: new THREE.Vector2() }, dpr: { value: 1 } };
+  const A = rt(), B = rt(), C = rt();                              // A: slika pred menjavo, B in C: nova (C samo pri dveh lečah, velikost dobi ob prvem paru)
+  const u = { tC: { value: C.texture }, mC: { value: -1 }, tA: { value: A.texture }, tB: { value: B.texture }, mA: { value: 0 }, mB: { value: 0 }, p: { value: 1 }, dir: { value: 1 }, time: { value: 0 }, soft: { value: 0 }, fade: { value: 0 }, res: { value: new THREE.Vector2() }, dpr: { value: 1 } };
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms: u, fragmentShader: FRAG, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy,0.,1.); }', depthTest: false, depthWrite: false }));
   quad.frustumCulled = false;
   const post = new THREE.Scene(), flat = new THREE.Camera();
   post.add(quad);
   let mode = 'oko', old = 'oko', t0 = -1e9, last = 0, calm = false;
-  const DUR = 290, SETTLE = 240;
+  let frozen = false;                                              // v A je končana slika prejšnjega para
+  const DUR = 290, SETTLE = 240, rate = m => Math.min(...split(m).map(x => RATE[x] || Infinity)), index = m => MODES.indexOf(m);
 
-  function world(m, target) {
-    stage.look(m);
+  /** Svet skozi eno lečo ali par (par rabi še C). */
+  function view(m, target) {
+    const [a, b] = split(m);
+    world(a, target);
+    if (!b) return;
+    if (C.width !== target.width || C.height !== target.height) C.setSize(target.width, target.height);
+    world(b, C, m);
+  }
+  function world(m, target, pair = null) {
+    stage.look(m, pair);
     renderer.setRenderTarget(target);
     renderer.setClearColor(new THREE.Color().setRGB(...CLEAR[m]), 1);
     renderer.render(stage.scene, camera);
@@ -126,33 +150,40 @@ export function createLenses(canvas, camera) {
     get mode() { return mode; },
     set calm(v) { calm = v; },
     /** Zamenja sobo (null = nič za izris); vsaka se začne s prostim očesom. */
-    show(next) { stage = next; mode = old = 'oko'; t0 = -1e9; if (stage) this.warm(); },
+    show(next) { stage = next; mode = old = 'oko'; t0 = -1e9; frozen = false; C.setSize(4, 4); if (stage) this.warm(); },
     resize(w, h) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
-      A.setSize(w * dpr, h * dpr); B.setSize(w * dpr, h * dpr);
+      A.setSize(w * dpr, h * dpr); B.setSize(w * dpr, h * dpr); if (C.width > 4) C.setSize(w * dpr, h * dpr);
       u.res.value.set(w * dpr, h * dpr); u.dpr.value = dpr;
     },
     set(next, now) {
+      frozen = split(mode).length > 1;
+      if (frozen) {                                                // iz para: njegova slika se zmeša enkrat in med menjavo miruje, zato četrta tarča ni potrebna
+        view(mode, B);
+        u.mB.value = index(split(mode)[0]); u.mC.value = index(split(mode)[1]); u.p.value = 1; u.soft.value = 0;
+        renderer.setRenderTarget(A); renderer.render(post, flat);
+      }
       old = mode; mode = next; t0 = now;
       u.dir.value = next === 'oko' ? -1 : 1;                       // brez leče: steklo zdrsne nazaj
     },
     /** Prevede vse senčilnike, da prva menjava ne zatakne. */
-    warm() { for (const m of MODES) world(m, A); },
+    warm() { for (const m of MODES) world(m, A); for (const p of stage.room.pairs || []) world(pairKey(p).split('+')[1], A, pairKey(p)); },
     /** dirty: prizor se je spremenil. Vrne, ali je bilo kaj izrisano. */
     frame(now, dirty) {
       if (!stage) return false;
       const dt = now - t0, moving = dt < DUR + SETTLE;
-      if (!dirty && !moving && !(RATE[mode] && !calm && now - last >= RATE[mode])) return false;
+      if (!dirty && !moving && !(!calm && now - last >= rate(mode))) return false;
       last = now;
       const k = Math.min(1, dt / (calm ? 130 : DUR));
       u.p.value = calm ? k : k >= 1 ? 1 : 1 - (1 - k) ** 1.7;
       u.fade.value = calm ? 1 : 0;
       u.soft.value = calm ? 0 : 1 - Math.min(1, dt / (DUR + SETTLE)) ** 0.6;
       u.time.value = calm ? 0 : (now / 1000) % 1000;
-      u.mA.value = MODES.indexOf(old); u.mB.value = MODES.indexOf(mode);
-      if (k < 1) world(old, A);
-      if (dirty || moving) world(mode, B);
+      const [a, b] = split(mode);
+      u.mA.value = frozen ? 9 : index(old); u.mB.value = index(a); u.mC.value = b ? index(b) : -1;
+      if (k < 1 && !frozen) world(old, A);
+      if (dirty || moving) view(mode, B);
       renderer.setRenderTarget(null);
       renderer.render(post, flat);
       return true;

@@ -4137,3 +4137,8 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Protokol (`net/protocol.js`): vsi delajo hkrati, host potrdi in pošlje celo stanje, vsako dejanje natanko enkrat, prevzem hosta brez izgube. Kdor ne bi imel česa početi, dobi dodatno skupno lečo (`tools/optikova-hisa-delitev.mjs`).
 - Preverjeno: 74 testov igre, 2, 3 in 4 igralci v brskalniku do konca, odhod hosta sredi uganke, vrnitev po 30 s, TV kot gledalec, solo soba nedotaknjena, prava Supabase z 2 testnima profiloma. Ni preverjeno: igra z ljudmi, pravi telefoni,
   zvok na posluh. Podrobnosti: dnevnik v `prompts/optikova-hisa/NACRT.md`. Naslednje: **odločitev B**.
+
+## Optikova hiša: Temnica in Kurilnica, dve leči hkrati (serija optikova-hisa, faza 06, 22. 12. 2026)
+
+- Sobi 5 in 6 kampanje sta igralni sam in v skupini. Novo: dvojno držalo zloži dve stekli (dolg pritisk ali Shift + številka); v skupini se zložita stekli dveh igralcev, ki gledata isto mesto. Prerez hiše ima klet s štirimi sobami, zadnji dve sta »v pripravi«. Igra ostaja `"soon"`.
+- Preverjeno: 94 testov igre, obe sobi samo iz posnetkov, 2 in 3 igralci v brskalniku, zmanjšano gibanje, menjave sob brez rasti pomnilnika. Ni preverjeno: pravi telefon, zvok na posluh, prava Supabase, igra z ljudmi. Podrobnosti: dnevnik v `prompts/optikova-hisa/NACRT.md`. Naslednje: faza 07.

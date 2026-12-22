@@ -55,5 +55,5 @@ export default {
     hints: () => ['Jedilno dvigalo je dovolj veliko za človeka, manjka mu ročica.', 'Ročica je v sefu. Vzemi jo in pojdi k dvigalu.', 'Natakni ročico na dvigalo in jo zavrti.'],
   },
   /** Zadnja soba poglavja: drugačno okno in melodija ob koncu. */
-  chapter: { title: 'Konec 1. poglavja', text: 'Dvigalo se je ustavilo. Tu spodaj hiša še ni končana.' },
+  chapter: { title: 'Konec 1. poglavja', text: 'Dvigalo se je ustavilo v kleti. Pod vrati se vidi rdeča svetloba.' },
 };

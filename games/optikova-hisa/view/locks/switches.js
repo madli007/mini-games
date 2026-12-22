@@ -12,10 +12,10 @@ function lever({ solid, group, M }, g) {
   return { part: g, draw(v) { arm.rotation.x = 0.75 - 1.5 * v; } };
 }
 
-/** parent: sredina plošče; make(K, skupina, i) nariše del (privzeto vzvod), each(i, skupina) doda, kar kaže skozi leče. */
-export function levers(K, id, spot, parent, { cols = 4, gap = [0.21, 0.36], make = lever, each, sound = ['key', i => ({ gain: 0.7, rate: 0.75 + (i % 3) * 0.05 })] } = {}) {
+/** parent: sredina plošče; make(K, skupina, i) nariše del (privzeto vzvod), each(i, skupina) doda, kar kaže skozi leče; shift(vrsta) zamakne vrsto (zid). */
+export function levers(K, id, spot, parent, { cols = 4, gap = [0.21, 0.36], shift = () => 0, make = lever, each, sound = ['key', i => ({ gain: 0.7, rate: 0.75 + (i % 3) * 0.05 })] } = {}) {
   const { n } = K.room.puzzles.find(p => p.id === id).lock, { group, grab, ring } = K, rows = Math.ceil(n / cols);
-  const pos = i => [((i % cols) - (cols - 1) / 2) * gap[0], ((rows - 1) / 2 - Math.floor(i / cols)) * gap[1]], live = () => !K.state.solved.includes(id);
+  const pos = i => [((i % cols) - (cols - 1) / 2) * gap[0] + shift(Math.floor(i / cols)), ((rows - 1) / 2 - Math.floor(i / cols)) * gap[1]], live = () => !K.state.solved.includes(id);
   const list = Array.from({ length: n }, (_, i) => {
     const [x, y] = pos(i), p = make(K, group(parent, [x, y, 0]), i);
     each?.(i, p.part);

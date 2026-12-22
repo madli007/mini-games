@@ -3,10 +3,10 @@
      korak   { gid, term, h, seq, t, state, events, holders, offers, roster, done, who? }   vodja; t = ms od začetka sobe, done = zadnja izvedena številka vsake naprave
      daj     { gid }           kdor se vrne ali opazi vrzel; odgovor je korak brez dogodkov
      utrip   { gid, term, h, seq, t, end }   vodja vsaki 2 s
-     poglej  { gid, spot, at }  obroč na mestu · kje { gid, spot } pri čem je igralec · grem { gid } igralec zapušča sobo
+     poglej  { gid, spot, at }  obroč na mestu · kje { gid, spot, on } pri čem je igralec in katera njegova stekla so vklopljena · grem { gid } igralec zapušča sobo
    Vsak korak nosi celo stanje, zato nadaljuje kdorkoli. term (mandat) zraste ob vsakem prevzemu; višji velja vedno.
    Dejanja mreže poleg motorjevih: { t: 'swap', to, give, want } predlaga menjavo leč, { t: 'answer', yes } odgovori nanjo. */
-import { applyAction, puzzleOf } from '../engine/room.js';
+import { LENSES, applyAction, canPair, hasPair, puzzleOf } from '../engine/room.js';
 import { canSwap, deal, lensesOf, release, share, swap, useful } from './lenses.js';
 
 export const NET = { beat: 2000, resend: 900, away: 20000, settle: 2000, ask: 600, flush: 100, offer: 15000, point: 2000, where: 4000 };
@@ -18,7 +18,7 @@ export function between(a, b) {
   const out = [];
   for (const [item, at] of Object.entries(b.items)) {
     if (a.items[item] === at) continue;
-    if (a.items[item] === 'mesto') out.push({ t: 'take', item, ...(at === 'leca' ? { lens: b.lenses.find(l => !a.lenses.includes(l)) } : {}) });
+    if (a.items[item] === 'mesto') out.push({ t: 'take', item, ...(at === 'leca' && b.lenses.length > a.lenses.length ? { lens: b.lenses.find(l => !a.lenses.includes(l)) } : {}) });
     if (at !== 'leca' && at !== 'inv' && at !== 'mesto') out.push({ t: 'use', item, on: at });
   }
   for (const id of b.solved) if (!a.solved.includes(id)) out.push({ t: 'solved', id });
@@ -34,7 +34,7 @@ const ahead = (a, b) => a.solved.every(id => b.solved.includes(id)) && Object.ke
  * onStep({ events, regress }) ob vsaki spremembi; events imajo by (kdo). soon() = nekaj čaka na flush().
  */
 export function createNode({ uid, gid, rooms, hostId, present, send, make, onStep = () => {}, onPoint = () => {}, now = Date.now, rand = Math.random, back = false, saved = null, save = () => {}, soon = () => {} }) {
-  let g = saved, lead = false, askedAt = -1e9, beatAt = -1e9, heardAt = now(), replyAt = -1e9, sentAt = -1e9, lostAt = null, outAt = -1e9, pointAt = -1e9, whereAt = -1e9, spot = null;
+  let g = saved, lead = false, askedAt = -1e9, beatAt = -1e9, heardAt = now(), replyAt = -1e9, sentAt = -1e9, lostAt = null, outAt = -1e9, pointAt = -1e9, whereAt = -1e9, spot = null, on = [];
   let sid = '', count = 0, log = [], waiting = new Map(), outbox = null;
   const born = now(), missing = new Map(), gone = new Set(), where = new Map(), pointed = new Map();
   const session = () => { sid = `${uid}~${Math.floor(rand() * 1e9).toString(36)}`; count = 0; };
@@ -162,7 +162,7 @@ export function createNode({ uid, gid, rooms, hostId, present, send, make, onSte
     } else if (type === 'daj') { gone.delete(from); if (g && (lead || from === g.h || from === hostId())) reply(); }
     else if (type === 'dejanje') { if (lead) receive(p, from); }
     else if (type === 'grem') { gone.add(from); where.delete(from); }
-    else if (type === 'kje') { if (seated(from)) where.set(from, { spot: typeof p.spot === 'string' ? p.spot : null, at: now() }); }
+    else if (type === 'kje') { if (seated(from)) where.set(from, { spot: typeof p.spot === 'string' ? p.spot : null, on: Array.isArray(p.on) ? p.on.filter(l => LENSES.includes(l)).slice(0, 2) : [], at: now() }); }
     else if (type === 'poglej') {
       if (!seated(from) || now() - (pointed.get(from) ?? -1e9) < NET.point * 0.8 || !Array.isArray(p.at) || p.at.length !== 3 || !p.at.every(Number.isFinite)) return;
       pointed.set(from, now());
@@ -185,7 +185,7 @@ export function createNode({ uid, gid, rooms, hostId, present, send, make, onSte
     const here = new Set(present()), T = now();
     here.add(uid);
     for (const id of g ? [...g.roster.map(r => r[0]), g.h] : []) if (here.has(id)) missing.delete(id); else if (!missing.has(id)) missing.set(id, T);
-    if (g && !g.state.done && seated(uid) && T - whereAt >= NET.where) { whereAt = T; send('kje', { gid, spot }); }
+    if (g && !g.state.done && seated(uid) && T - whereAt >= NET.where) { whereAt = T; send('kje', { gid, spot, on }); }
     if (lead) { if (!g.state.done) roster(); flush(); if (T - beatAt >= NET.beat) { beatAt = T; send('utrip', { gid, term: g.term, h: uid, seq: g.seq, t: time(), end: g.state.done }); } return; }
     const settled = !back || T - born >= NET.settle, host = hostId() === uid;
     if (!settled) ask();
@@ -235,8 +235,20 @@ export function createNode({ uid, gid, rooms, hostId, present, send, make, onSte
     leave() { flush(true); send('grem', { gid }); },
     /** Pokaže mesto vsem (tudi meni); false, če je od prejšnjega premalo časa. */
     point(id, at) { if (!g || !seated(uid) || now() - pointAt < NET.point) return false; pointAt = now(); send('poglej', { gid, spot: id, at }); onPoint({ by: uid, spot: id, at }); return true; },
-    /** Pri čem sem (mesto v sobi ali null). */
-    look(id) { if (id === spot) return; spot = id; if (g && seated(uid)) { whereAt = now(); send('kje', { gid, spot }); } },
+    /** Pri čem sem (mesto v sobi ali null) in katera stekla imam vklopljena. */
+    look(id, lit = on) { if (id === spot && same(lit, on)) return; spot = id; on = lit; if (g && seated(uid)) { whereAt = now(); send('kje', { gid, spot, on }); } },
+    /** Soigralec, ki gleda isto mesto skozi steklo, s katerim ima moje v tej sobi par: { id, lens } ali null. */
+    mate(id, lens) {
+      if (!g || !id || !lens || !seated(uid) || !canPair(room(), g.state)) return null;
+      const all = this.all;
+      for (const p of active()) {
+        const w = p !== uid && where.get(p);
+        if (!w || w.spot !== id || now() - w.at >= NET.where * 3 || !present().includes(p)) continue;
+        const l = w.on.find(x => hasPair(room(), x, lens) && all[x]?.includes(p));
+        if (l) return { id: p, lens: l };
+      }
+      return null;
+    },
     whereIs(id) { const w = where.get(id); return w && now() - w.at < NET.where * 3 ? w.spot : null; },
     /** Moje stanje za prikaz (s še nepotrjenimi premiki); base je potrjeno. */
     get state() { return preview(); }, get base() { return g?.state || null; },

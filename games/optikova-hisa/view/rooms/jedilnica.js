@@ -6,6 +6,7 @@ import { animalCanvas } from '../animals.js';
 import { clockWall } from '../clocks.js';
 import { wallSafe } from '../safe.js';
 import { guest, portrait } from '../guests.js';
+import { hand } from '../prints.js';
 import { placer } from '../locks/place.js';
 
 const HALF = 2.7;
@@ -13,15 +14,6 @@ const PALETTE = {
   wall: '#6d5a5c', wallStains: ['44,30,32', '156,136,132'], paper: '#7a2f38', stripe: 'rgba(60,14,22,.45)', motif: '226,186,110', floor: [['#4a3428', '#1a0f09'], ['#7a4a26', '#331a0a']], wainscot: [['#3d2c24', '#150c08'], ['#5f3018', '#29100a']],
   furniture: [['#5d3a26', '#23120a'], ['#8a4a22', '#3b1a0a']], panel: [['#553526', '#201009'], ['#7d4220', '#38180a']], rug: [['#4c3f42', '#7a6c62', '#5f5150'], ['#1f3f5f', '#d8b25a', '#7a2f38']], shade: [['#5a3a30', '#2c1a14'], ['#d8a23a', '#7a520e']], door: ['#4a3026', '#7d4a2c'], doorPanel: ['#5a3c2f', '#93592f'],
 };
-/** Dlan s prsti na 200 × 260; ista risba je topel odtis in igralčeva roka. */
-function hand(c, arm = false) {
-  c.fillStyle = c.strokeStyle = '#fff'; c.lineCap = 'round';
-  c.beginPath(); c.ellipse(100, 160, 44, 48, 0, 0, 7); c.fill(); c.lineWidth = 23;
-  for (const [x, y, a, b] of [[66, 140, 46, 62], [88, 130, 80, 36], [111, 130, 114, 32], [133, 138, 146, 56]]) { c.beginPath(); c.moveTo(x, y); c.lineTo(a, b); c.stroke(); }
-  c.lineWidth = 26; c.beginPath(); c.moveTo(134, 176); c.lineTo(178, 128); c.stroke();
-  if (arm) { c.beginPath(); c.moveTo(66, 180); c.lineTo(134, 180); c.lineTo(156, 800); c.lineTo(44, 800); c.fill(); }
-}
-
 export function build(room, data) {
   const K = createKit(room, PALETTE), P = createProps(K), { scene, solid, decal, group, clue, item, spot, grab, glyphs, tex, M, halo } = K, { N, E, S, W } = K.shell({ half: HALF });
   const old = { past: M.furniturePast }, now = { era: 'now' }, { seats, rings, portraits, letters, warm } = data.table;

@@ -1,5 +1,5 @@
 // Testi: Optikova hiša, co-op — delitev leč in protokol na navideznem omrežju (zakasnitev, izguba, podvojitev, odhod hosta), brez brskalnika.
-import { EXIT, PAUSE_MS, applyAction, canTake, inventory, makeState, open, puzzleOf, toolsOf } from '../games/optikova-hisa/engine/room.js';
+import { EXIT, PAUSE_MS, applyAction, canTake, inventory, isKept, makeState, open, puzzleOf, toolsOf } from '../games/optikova-hisa/engine/room.js';
 import { lockFull, lockMoves } from '../games/optikova-hisa/engine/locks.js';
 import { candidates } from '../games/optikova-hisa/engine/solver.js';
 import { rng } from '../shared/util.js';
@@ -8,7 +8,7 @@ import { canSwap, deal, lensesOf, release, share, swap, useful } from '../games/
 import { NET, between, createNode } from '../games/optikova-hisa/net/protocol.js';
 import { stages } from '../tools/optikova-hisa-delitev.mjs';
 
-const ROOM_IDS = CAMPAIGN.map(r => r.id);
+const ROOM_IDS = CAMPAIGN.map(r => r.id).filter(id => ROOMS[id]);
 /** Realtime na Supabase vrne predmete s ključi po abecedi, zato se nanje ne sme zanašati nihče. */
 const sorted = v => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sorted(v[k])])) : v);
 /** Navidezna soba. Vsaka pošiljka gre skozi JSON; hist = dogodki, ki jih je videla naprava. */
@@ -72,7 +72,7 @@ function play(W, n) {
 /** Po koncu: vse rešeno, vsak predmet natanko enkrat na svojem mestu. */
 function whole(s) {
   const room = ROOMS[s.room];
-  return s.done && s.solved.length === room.puzzles.length && new Set(s.solved).size === s.solved.length && room.items.every(i => s.items[i.id] === (i.lens ? 'leca' : [...room.puzzles.map(p => p.id), EXIT].find(t => toolsOf(room, t).includes(i.id))));
+  return s.done && s.solved.length === room.puzzles.length && new Set(s.solved).size === s.solved.length && room.items.every(i => s.items[i.id] === (isKept(i) ? 'leca' : [...room.puzzles.map(p => p.id), EXIT].find(t => toolsOf(room, t).includes(i.id))));
 }
 
 export function optikovaHisaNetTests(test, { eq, ok }) {
@@ -201,6 +201,20 @@ export function optikovaHisaNetTests(test, { eq, ok }) {
     ok(W.n('u0').point('omara', [1, 2, 3])); ok(!W.n('u0').point('omara', [1, 2, 3])); W.wait(200); eq(W.nodes.get('u1').points, [{ by: 'u0', spot: 'omara', at: [1, 2, 3] }]);
     W.n('u1').onMessage('poglej', { gid: 'g', spot: 'x', at: [1, null, 3] }, 'u0'); W.n('u1').onMessage('poglej', { gid: 'g', spot: 'x', at: [1, 2, 3] }, 'tujec'); eq(W.nodes.get('u1').points.length, 1);
     W.n('u0').look('omara'); W.wait(200); eq(W.n('u1').whereIs('u0'), 'omara'); W.n('u0').look(null); W.wait(200); eq(W.n('u1').whereIs('u0'), null);
+  });
+  T('par z dveh naprav — vklopi se šele z držalom, na istem mestu in z ujemajočima se stekloma; ugasne, ko eden odneha ali odide', () => {
+    for (const people of [2, 3]) for (const quiet of [true, false]) {
+      const W = world({ room: 'temnica', people }); W.run(W.ready); W.wait(300);
+      const holds = l => W.list().find(n => n.mine.includes(l)), a = holds('uv'), b = holds('rentgen');
+      if (a === b) { const other = W.list().find(n => n !== a), l = other.mine[0]; a.look('povecevalnik', ['uv']); other.look('povecevalnik', [l]); W.wait(200); eq(a.mate('povecevalnik', 'uv'), null); continue; }
+      const ua = W.list().indexOf(a), ub = W.list().indexOf(b), both = () => [a.mate('povecevalnik', 'uv'), b.mate('povecevalnik', 'rentgen')];
+      a.look('povecevalnik', ['uv']); b.look('povecevalnik', ['rentgen']); W.wait(200); eq(both(), [null, null], 'brez držala');
+      a.act({ t: 'take', item: 'dvojno' }); W.run(W.calm); W.wait(200); eq(both(), [{ id: `u${ub}`, lens: 'rentgen' }, { id: `u${ua}`, lens: 'uv' }]);
+      b.look('povecevalnik', []); W.wait(200); eq(a.mate('povecevalnik', 'uv'), null, 'ugasnjeno steklo');
+      b.look('kadi', ['rentgen']); W.wait(200); eq(a.mate('povecevalnik', 'uv'), null, 'drugo mesto');
+      b.look('povecevalnik', ['rentgen']); W.wait(200); ok(a.mate('povecevalnik', 'uv')); eq(a.mate('povecevalnik', 'toplota'), null, 'par ni v tej sobi');
+      W.drop(`u${ub}`, quiet); W.wait(30000); eq(a.mate('povecevalnik', 'uv'), null, 'soigralec je odšel');
+    }
   });
   T('manjkajoči koraki — dogodki se izpeljejo iz razlike stanj', () => {
     const room = ROOMS.trgovina, s = makeState(room, 1), b = applyAction(room, s, { t: 'take', item: 'rdece' }).state;

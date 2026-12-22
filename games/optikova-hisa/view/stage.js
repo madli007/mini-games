@@ -27,7 +27,7 @@ export function createStage(room) {
   }
   /** Samo v rentgenu: žice, zobniki, vsebina. */
   function inner(parent, geo, kind = 'bone', at = null) { const m = reg(new THREE.Mesh(geo, XRAY[kind]), { rentgen: XRAY[kind] }); if (at) m.position.set(...at); parent.add(m); return m; }
-  /** Nalepka z masko; look: { leča: [r, g, b] ali temperatura }. */
+  /** Nalepka z masko; look: { leča: [r, g, b] ali temperatura }. Kar je vidno samo v paru, ima ključ 'uv+rentgen' (pairKey) in barvo. */
   function decal(parent, w, h, map, look, [x, y, z] = [0, 0, 0]) {
     const mats = {};
     for (const [mode, c] of Object.entries(look)) {
@@ -45,8 +45,8 @@ export function createStage(room) {
   function clue(id, obj, early = null) { if (!room.puzzles.some(p => p.clues.some(c => `${p.id}/${c.id}` === id))) throw new Error(`neznan namig ${id}`); clues.push({ id, obj, early }); return obj; }
   /** Predmet: at = na svojem mestu, used = vstavljen v ključavnico; spot = kje ga igralec vzame. */
   function item(id, { at, used = null, spot }) { items.push({ id, at, used, spot }); }
-  function apply(mode) {
-    const now = new Set(visible(room, state, mode === 'oko' ? null : mode)), any = new Set([null, ...room.lenses].flatMap(l => visible(room, state, l)));
+  function apply(mode, pair) {
+    const now = new Set(visible(room, state, pair ? pair.split('+') : mode === 'oko' ? null : mode)), any = new Set([null, ...room.lenses, ...(room.pairs || [])].flatMap(l => visible(room, state, l)));
     for (const c of clues) { show(c.obj, now.has(c.id)); if (c.early) show(c.early, !any.has(c.id)); }
     for (const i of items) {
       const from = sourceOf(room, i.id), at = state.items[i.id];
@@ -54,7 +54,7 @@ export function createStage(room) {
       if (i.used) show(i.used, at === EXIT || room.puzzles.some(p => p.id === at));
     }
     for (const l of lights) l.group.visible = l.era === (mode === 'preteklost' ? 'preteklost' : 'oko');
-    for (const o of things) { const k = o.userData.mats[mode]; o.visible = !!k && !o.userData.off; if (k) o.material = k; }
+    for (const o of things) { const k = o.userData.mats[mode] || (pair && o.userData.mats[pair]); o.visible = !!k && !o.userData.off; if (k) o.material = k; }
   }
 
   /* ---------- pogledi od blizu in prijemi ---------- */
@@ -93,8 +93,8 @@ export function createStage(room) {
     locks: {}, act() {}, poke() {},                                  // oboje nastavi view/play.js: dejanje; prikaz ključavnice se je spremenil
     get state() { return state; },
     set(s) { state = s; applied = null; },
-    /** Pokaže svet skozi lečo; brez sprememb ne naredi nič. */
-    look(mode) { if (applied !== mode) { apply(mode); applied = mode; } },
+    /** Pokaže svet skozi lečo; pair doda še predmete, vidne samo v tem paru. Brez sprememb ne naredi nič. */
+    look(mode, pair = null) { const key = `${mode}|${pair}`; if (applied !== key) { apply(mode, pair); applied = key; } },
     shadows() { for (const l of lights) l.shadow.needsUpdate = true; },
     /** Stena, za katero je kamera, se skrije. */
     cutWalls(cam) { for (const w of walls) w.g.visible = cam.clone().sub(w.at).dot(w.inward) > 0.02; },

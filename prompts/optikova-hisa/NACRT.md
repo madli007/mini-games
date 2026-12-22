@@ -1,7 +1,7 @@
 # Optikova hiša — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **5/12**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
-> Odločitev B: **nadaljuj**. Sklop 3 (faze 06–09, sobe 5–12) je napisan, naslednja je [06](06-temnica-kurilnica.md). ⚠️ Prompti 03, 04 in 06–09 vsebujejo rešitve ugank, 09 tudi konca.
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **6/12**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
+> Odločitev B: **nadaljuj**. Sklop 3 (faze 06–09, sobe 5–12) je napisan, naslednja je [07](07-vinska-klet-arhiv.md). ⚠️ Prompti 03, 04 in 06–09 vsebujejo rešitve ugank, 09 tudi konca.
 >
 > Izvor: točka N28 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -167,7 +167,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 05 | [co-op](05-co-op.md) | 2–4 igralci z razdeljenimi lečami, prenos hosta | 04 | sobe 1–4 v 2–4 zavihkih, odhod hosta sredi sobe | ✅ | `f82474d` |
 | | **Odločitev B** | sta solo in co-op zabavna? Potrdi obseg poglavij 2 in 3 | 05 | | ✅ nadaljuj | |
 | **Sklop 3: preostala kampanja** | | | | | | |
-| 06 | [Temnica in Kurilnica](06-temnica-kurilnica.md) | sobi 5 in 6, dve leči hkrati, ohlajanje | B | sobi solo in v co-opu, par iz dveh naprav | ⬜ | |
+| 06 | [Temnica in Kurilnica](06-temnica-kurilnica.md) | sobi 5 in 6, dve leči hkrati, ohlajanje | B | sobi solo in v co-opu, par iz dveh naprav | ✅ | `HASH06` |
 | 07 | [Vinska klet in Arhiv](07-vinska-klet-arhiv.md) | sobi 7 in 8, pretakanje, projektor, konec poglavja 2 | 06 | poglavje 2 solo in v co-opu | ⬜ | |
 | 08 | [Trgovina 1974 in Zimski vrt](08-trgovina-1974-zimski-vrt.md) | sobi 9 in 10, rumena leča kaže prihodnost, posledice | 07 | sobi solo in v co-opu, sobe 1–8 nespremenjene | ⬜ | |
 | 09 | [Observatorij in zadnja soba](09-observatorij-zadnja-soba.md) | sobi 11 in 12, žarek, izbira konca | 08 | kampanja od začetka do konca z dvema koncema | ⬜ | |
@@ -287,3 +287,18 @@ Uporabnik odigra sobo in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali 
   - Motor dobi: namige za par leč (06), ključavnico za pretakanje in `sees` (07), sobe v letu 1974 (08), žarek in izbiro konca (09). Posledice v prihodnosti so odvisne od rešenih ugank, zato ne rabijo nove vrste stanja.
   - **Preverjeno z izračunom pred pisanjem** (začasna skripta, ni v repoju): števke iz dveh polovic, pravila za kozarce, pretakanje (3 sodi imajo premalo stanj, 4 jih imajo 144) in žarek. Pri žarku zrcala z dvema legama niso dala nobene dobre postavitve,
     s tretjo, zloženo lego pa vsako seme.
+- **22. 12. 2026, faza 06 (Temnica in Kurilnica, dve leči hkrati):**
+  - Vse po promptu. Opis za naprej je v `games/optikova-hisa/README.md`, »Dve leči hkrati«. Semeni kampanje sta `temnica-1` in `kurilnica-1`: preverjeni na posnetkih, ne izbrani med več sto kot pri poglavju 1. Uporabnikovih opomb po igranju 1. poglavja ni bilo.
+  - **Zlaganje:** dolg pritisk (0,42 s) ali Shift + številka; »🔗 Razdruži« na sponi. V družbi se zloži samo par, ki je v `pairs` sobe, in šele, ko je držalo pobrano; na sponi piše, čigavo je drugo steklo. V Kurilnici noben namig ne zahteva para,
+    toplota in UV sta zložljiva zaradi udobja. V sobah 1–4 dolg pritisk naredi navadno menjavo.
+  - **So `kadi` in `pec` preveč podobne poglavju 1 (»toplota izbere, druga leča uredi«)?** Po ogledu ne: pri kadeh toplota da stolpec v razpredelnici na steni, pri kotlu toplota izbere in uredi, UV pa je slovar znakov na drugem mestu. Predstavitve nista spremenjeni.
+    Pač pa imata prva in zadnja uganka Kurilnice isto pravilo o vrstnem redu: druga namenoma uporabi, kar je igralec izvedel pri prvi. Če bo to komu preveč enako, je to prvi kandidat za spremembo.
+  - **Prostor za drobce pete leče (faza 10):** Temnica: stena E nad vrvjo s fotografijami, približno 2,0 × 0,5 m. Kurilnica: stena S nad klopjo, približno 1,5 × 1,2 m. Obe steni sta v začetnem pogledu za kamero, soba se zavrti s potegom.
+  - **Popravljeno med igranjem samo iz slik:** segreto mesto v Kurilnici je rahlo žarelo že pred rešitvijo; rentgen je v Temnici kazal oznake izbranih opek pri vseh; skozi odprto steno je štrlela letev obloge; listek je bil napol skrit za oblogo; ročaji so se zlivali s cevjo;
+    zapah je visel čez odprta vrata. Senčilnik ni več sprožil opozorila v konzoli. Par z dveh naprav se je ob naglem odhodu soigralca ugasnil prepozno (zdaj, ko ga ni več med prisotnimi).
+  - **Možnosti, če stekla ne uporabiš** (najmanj med semeni): negativi brez UV 8, brez rentgena 12; kadi brez toplote 216, brez UV 1.000; opeke brez toplote 15, brez preteklosti 35; ročaji brez toplote 24, brez UV 15; razdelilniki brez rentgena 256, brez preteklosti 3; kotel 3.024.
+  - **Meritve:** 94 testov v 3,7 s. Chrome brez okna na namizni kartici, 375×812 pri gostoti 2, procesor upočasnjen 4×: 174 sličic na sekundo z eno in z dvema lečama (meja zaslona; to **ni** meritev telefona). Par v mirovanju: 0 izrisov v 2 s.
+    Enajst menjav sob: Temnica vedno 248 geometrij in 43 tekstur, Kurilnica 254 in 24, brez rasti.
+  - **Preverjeno:** obe sobi rešeni samo iz posnetkov (dotik 375×812); z miško 1280×800 in tipkovnico Temnica do konca, Kurilnica do odprtega kotla (izhod samo z dotikom); zlaganje z dolgim pritiskom in s tipkami; Temnica z zmanjšanim gibanjem do konca; pripeta slika para; sobe 1–4 odprte z vsemi mesti;
+    2 in 3 igralci: par z dveh naprav, ugasnjeno steklo in odhod. Konzola brez napak. V tabeli delitve ima pri vsaki odprti uganki vsak od 2, 3 ali 4 igralcev koristno lečo.
+  - **Ni preverjeno:** pravi telefon (sličice, dolg pritisk s prstom, vibriranje), zvok na posluh, prava Supabase, cela soba v družbi do konca v brskalniku (do konca jo odigrajo testi) in igralec, ki ugank ne pozna.

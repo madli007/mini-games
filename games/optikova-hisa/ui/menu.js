@@ -6,12 +6,16 @@ import { hintCount, starsFor } from '../engine/room.js';
 export const mmss = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 export const starsHTML = n => `<span class="oh-stars" role="img" aria-label="Zvezdice: ${n} od 3">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></span>`;
 
-/* Prerez hiše: notranjost sob poglavja 1 in streha; zaklenjene sobe so v temi (CSS). */
+/* Prerez hiše: notranjost sob, streha in klet; zaklenjene sobe so v temi (CSS). */
 const INSIDE = {
   trgovina: '<path d="M20 58h62v28H20zM12 53h78v6H12z" fill="#7a4b2c"/><rect x="106" y="18" width="34" height="46" fill="#e4ddc8"/><path d="M112 27h22M114 36h18M116 45h14M118 54h10" stroke="#2a1a12" stroke-width="4"/><circle cx="52" cy="41" r="9" fill="#e0432a" stroke="#c79a45" stroke-width="3"/><path d="M52 50v4" stroke="#c79a45" stroke-width="3"/>',
   delavnica: '<path d="M14 60h70v6H14zM20 66h6v22h-6zM72 66h6v22h-6z" fill="#6b5138"/><circle cx="48" cy="44" r="13" fill="#b9b4aa"/><circle cx="48" cy="44" r="4" fill="#c79a45"/><path d="M96 30h52v5H96z" fill="#8a5a36"/><path d="M102 14h12v16h-12zM121 19h20v11h-20z" fill="#69757b"/><circle cx="122" cy="62" r="15" fill="none" stroke="#c79a45" stroke-width="6" stroke-dasharray="6 4"/>',
   otroska: '<path d="M16 60h58v18H16zM16 44h6v44h-6zM68 54h6v34h-6z" fill="#6b4a5a"/><path d="M98 86c10-14 34-14 44 0M106 78V58h22v20" fill="none" stroke="#8a5a36" stroke-width="5"/><circle cx="96" cy="26" r="9" fill="#8d2f2a"/>',
   jedilnica: '<path d="M24 56h112v7H24zM36 63h6v25h-6zM118 63h6v25h-6z" fill="#7a4b2c"/><path d="M80 0v18M62 26a18 10 0 0 1 36 0z" stroke="#c79a45" stroke-width="3" fill="#c79a45"/><path d="M44 50h14M73 50h14M102 50h14" stroke="#e4ddc8" stroke-width="4"/>',
+  temnica: '<path d="M8 22c44 14 98 14 144 0" fill="none" stroke="#b9a98f" stroke-width="2"/><path d="M34 29h20v26H34zM70 32h20v26H70zM106 29h20v26h-20z" fill="#d9cbb2"/><path d="M12 70h136v18H12z" fill="#5c4236"/><path d="M20 62h34v9H20zM63 62h34v9H63zM106 62h34v9h-34z" fill="#7f8d8f"/><circle cx="80" cy="9" r="8" fill="#ff4a30"/>',
+  kurilnica: '<rect x="16" y="24" width="50" height="64" rx="16" fill="#59666b"/><rect x="27" y="58" width="28" height="18" rx="3" fill="#ff8a3a"/><path d="M41 24V0M66 40h40V8h48M106 40v26h46" fill="none" stroke="#c79a45" stroke-width="6"/><circle cx="106" cy="40" r="10" fill="#8d2f2a"/><circle cx="134" cy="66" r="8" fill="#8d2f2a"/>',
+  klet: '<path d="M14 88V52a22 22 0 0 1 44 0v36zM66 88V52a22 22 0 0 1 44 0v36zM118 88V60a18 18 0 0 1 36 0v28z" fill="#6b4630"/>',
+  arhiv: '<path d="M14 12h132v5H14zM14 40h132v5H14zM14 68h132v5H14z" fill="#7a5a3a"/><path d="M22 20h8v20h-8zM36 20h8v20h-8zM58 20h8v20h-8zM88 48h8v20h-8zM102 48h8v20h-8zM124 48h8v20h-8z" fill="#8fb0b8"/>',
 };
 const ROOF = '<div class="oh-roof"><svg viewBox="0 0 320 96" aria-hidden="true"><path d="M246 40V8h22v50z" fill="#4a2f22"/><path d="M160 4 316 94H4z" fill="#1a1310" stroke="#6d4327" stroke-width="7" stroke-linejoin="round"/><circle cx="160" cy="56" r="13" fill="#0c0908" stroke="#57442f" stroke-width="4"/><path d="M147 56h26M160 43v26" stroke="#57442f" stroke-width="3"/></svg><small>Podstrešje · zaklenjeno</small></div>';
 
@@ -33,7 +37,7 @@ export function drawMenu(el, { progress, run, test, settings, guest = false }) {
     <section class="mg-card mg-card--glow mg-cover oh-hero"><div><h1 class="mg-title">Optikova hiša</h1>
       <p>Stari optik Vid je izginil in za sabo zaklenil hišo. Ostala so štiri stekla in vsako pokaže isto sobo drugače.</p></div>
       ${run ? `<button class="mg-btn mg-btn--primary mg-btn--big" data-do="resume">Nadaljuj: ${ui.esc(ROOMS[run.room].name)} · ${mmss(run.ms)}</button>` : ''}</section>
-    <section class="oh-house" aria-label="Prerez hiše">${ROOF}${CAMPAIGN.map(cell).join('')}<div class="oh-cellar"><svg viewBox="0 0 320 46" aria-hidden="true"><path d="M14 0h40v9h-9v9h-9v9h-9v9H14z" fill="#2a211b"/><path d="M110 46V24a14 14 0 0 1 28 0v22zM180 46V24a14 14 0 0 1 28 0v22zM250 46V24a14 14 0 0 1 28 0v22z" fill="#0a0706"/></svg><small>Klet · ${progress.rooms[CAMPAIGN.at(-1).id] ? 'nadaljevanje sledi' : 'zaklenjeno'}</small></div></section>
+    <section class="oh-house" aria-label="Prerez hiše">${ROOF}${CAMPAIGN.map(cell).join('')}<div class="oh-ground"><small>Klet · z jedilnim dvigalom</small></div></section>
     ${extra.length ? `<section class="mg-card"><h2>Preizkusne sobe</h2><ul class="oh-rooms">${extra.map(r => row(r, null)).join('')}</ul></section>` : ''}
     <section class="mg-card oh-coop"><h2>Skupaj, 2–4 igralci</h2><p>Vsak na svoji napravi, stekla so razdeljena: kar vidiš ti, drugi ne vidijo. Povejte si, kaj je v sobi.</p>
       ${guest ? '<p><b>Gost lahko igra samo sam; za skupno sobo potrebuješ vzdevek.</b></p>' : ''}
@@ -42,10 +46,11 @@ export function drawMenu(el, { progress, run, test, settings, guest = false }) {
     <section class="mg-card"><h2>Kako se igra</h2><ul class="oh-rules">
       <li>Sobo vrtiš s potegom, z dvema prstoma jo približaš. Dotik predmeta ga pokaže od blizu.</li>
       <li>Vsako steklo pokaže nekaj, česar druga ne. Večina ugank potrebuje vsaj dve.</li>
+      ${progress.rooms.jedilnica ? '<li>Z dvojnim držalom (najdeš ga v kleti) zložiš dve stekli: eno vklopi, drugo drži malo dlje.</li>' : ''}
       <li>»Pripni« shrani pogled v beležko, da papirja ne rabiš.</li>
       <li>Čas se samo meri. Zvezdice so odvisne od namigov: brez njih tri, z največ dvema dve.</li>
       <li>Skupaj: dolg pritisk na predmet ga pokaže ostalim. Dotik tujega stekla predlaga menjavo.</li>
-      <li class="oh-keys">Tipke: 1–4 stekla, puščice in Enter ključavnica, P pripni, B beležka, N namig, K pokaži ostalim, Esc nazaj.</li></ul></section>
+      <li class="oh-keys">Tipke: 1–4 stekla (Shift + številka zloži drugo), puščice in Enter ključavnica, P pripni, B beležka, N namig, K pokaži ostalim, Esc nazaj.</li></ul></section>
     <section class="mg-card"><h2>Nastavitve</h2>
       <label class="mg-check"><input type="checkbox" data-set="sound" ${settings.muted ? '' : 'checked'}> Zvok</label>
       <label class="mg-check"><input type="checkbox" data-set="calm" ${settings.calm ? 'checked' : ''}> Manj gibanja</label></section>`;

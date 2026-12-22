@@ -62,7 +62,7 @@ export function createCoop(o) {
     if (!node) return;
     node.tick();
     if (view?.ready) {
-      crew.draw();
+      crew.draw(); o.player().pairUp();
       if (node.silent !== silent) { silent = node.silent; if (silent) crew.feed('Čakam na povezavo s hostom …'); }
     }
     // po koncu je soba spet lobby, da lahko pridejo novi
@@ -146,7 +146,9 @@ export function createCoop(o) {
       me: me(), get watch() { return !n.seated; },
       act: a => n.act(a), elapsed: () => n.time, state: () => n.state, lenses: () => n.mine,
       holders: l => (n.all[l] || []).filter(id => id !== me()).map(id => n.who[id] || { nickname: '?' }),
-      look: id => n.look(id), point: (id, at) => n.point(id, at), ask: l => crew.ask(l),
+      look: (id, on) => n.look(id, on),
+      /** Soigralčeva leča iz istega para na istem mestu: { id, lens, name } ali null. */
+      mate(id, lens) { const m = n.mate(id, lens); return m && { ...m, name: n.who[m.id]?.nickname || '?' }; }, point: (id, at) => n.point(id, at), ask: l => crew.ask(l),
     };
     const ok = await o.openRoom(def.id, () => n.state, 0, net);
     T.opening = false;

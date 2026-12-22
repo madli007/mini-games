@@ -1,9 +1,10 @@
 // Testi: Optikova hiša — ključavnice, motor sob, reševalnik čez vse sobe v registru, shranjevanje in združevanje napredka.
 import { lockFull, lockMoves, lockOk, lockSet, lockSize, lockStart, lockValues } from '../games/optikova-hisa/engine/locks.js';
-import { EXIT, HINTS, PAUSE_MS, applyAction, before, checkRoom, clueAfter, hintsFor, inventory, isRight, makeState, open, restoreState, starsFor, toolsOf, visible } from '../games/optikova-hisa/engine/room.js';
+import { EXIT, HINTS, PAUSE_MS, applyAction, before, canPair, checkRoom, clueAfter, hintsFor, inventory, isRight, makeState, open, restoreState, starsFor, toolsOf, visible } from '../games/optikova-hisa/engine/room.js';
 import { candidates, solve } from '../games/optikova-hisa/engine/solver.js';
 import { rngFrom } from '../games/optikova-hisa/engine/rng.js';
 import { CAMPAIGN, ROOMS, nextRoom, unlocked } from '../games/optikova-hisa/rooms/index.js';
+import { SEGMENTS } from '../games/optikova-hisa/rooms/temnica.js';
 import { gearTurn } from '../games/optikova-hisa/rooms/delavnica.js';
 import { EMPTY, checkProgress, checkRun, mergeProgress, mergeRun, withResult } from '../games/optikova-hisa/cloud.js';
 import { mergeBags } from '../shared/progress.js';
@@ -84,7 +85,7 @@ export function optikovaHisaTests(test, { eq, ok }) {
           }
           s = applyAction(room, s, a).state;
         }
-        const all = new Set([null, ...room.lenses].flatMap(l => visible(room, s, l)));
+        const all = new Set([null, ...room.lenses, ...(room.pairs || [])].flatMap(l => visible(room, s, l)));
         eq(all.size, room.puzzles.reduce((n, p) => n + p.clues.length, 0), 'na koncu so vidni vsi namigi');
       }
     });
@@ -203,6 +204,34 @@ export function optikovaHisaTests(test, { eq, ok }) {
     let e; try { makeState({ ...P, exit: { needs: ['x'] } }, 1); } catch (x) { e = x; } ok(e);
     eq([...before(P, 'sef')].sort(), ['predal', 'ura']);
   });
+  T('dve leči — namig para se vidi samo skozi zloženo držalo, brez držala se stekli ne zložita', () => {
+    const R = ROOMS.temnica, all = [...R.lenses, null], s = makeState(R, 1), t = applyAction(R, s, { t: 'take', item: 'dvojno' }).state, pair = R.puzzles.flatMap(p => p.clues.filter(c => c.pair).map(c => `${p.id}/${c.id}`));
+    eq(pair, ['negativi/zlozeno', 'opeke/oboje']); eq(t.items.dvojno, 'leca'); ok(!inventory(R, t).some(i => (i.id ?? i) === 'dvojno'), 'držalo ni med predmeti');
+    const end = solvedTo(R, 1, 'opeke');
+    for (const x of [s, t, end]) for (const l of all) ok(!visible(R, x, l).some(c => pair.includes(c)), `skozi ${l}`);
+    ok(!canPair(R, s)); eq(visible(R, s, ['uv', 'rentgen']), []); ok(canPair(R, t));
+    eq(visible(R, t, ['rentgen', 'uv']).filter(c => pair.includes(c)), ['negativi/zlozeno']); ok(!visible(R, t, ['uv', 'toplota']).includes('negativi/zlozeno'));
+    eq(visible(R, end, ['toplota', 'preteklost']).filter(c => pair.includes(c)), ['opeke/oboje']);
+    ok(canPair(ROOMS.kurilnica, makeState(ROOMS.kurilnica, 1)), 'v Kurilnico ga igralec prinese s seboj');
+    for (const id of ['trgovina', 'delavnica', 'otroska', 'jedilnica']) ok(!canPair(ROOMS[id], makeState(ROOMS[id], 1)), id);
+  });
+  T('dve leči — soba z napačnim parom se ne zažene', () => {
+    const R = ROOMS.temnica, tweak = f => { const r = { ...R, items: R.items.map(i => ({ ...i })), puzzles: R.puzzles.map(p => ({ ...p, clues: p.clues.map(c => ({ ...c })), gives: [...(p.gives || [])] })) }; f(r); return checkRoom(r).join(); };
+    eq(tweak(() => {}), ''); ok(/nima para/.test(tweak(r => { r.pairs = [['uv', 'rentgen']]; }))); ok(/nima para/.test(tweak(r => { r.puzzles[0].clues[2].lenses = ['uv']; })));
+    for (const p of [['uv'], ['uv', 'uv'], ['uv', 'rentgen', 'toplota'], ['uv', 'daljnogled']]) ok(/par /.test(tweak(r => { r.pairs = [...R.pairs, p]; })), p.join());
+    ok(/prepozno/.test(tweak(r => { r.puzzles[2].gives = ['dvojno']; })), 'držalo šele za uganko, ki ga rabi');
+  });
+  T('temnica in kurilnica — negativi, kadi, opeke, ročaji, razdelilniki in kotel so v mejah', () => {
+    const A = ROOMS.temnica, B = ROOMS.kurilnica;
+    for (const seed of SEEDS) {
+      const { plates, baths, bricks } = makeState(A, seed).data, { handles, pipes, boiler } = makeState(B, seed).data;
+      plates.digits.forEach((d, i) => { ok(plates.uv[i] && plates.xray[i], seed); eq([...plates.uv[i], ...plates.xray[i]].sort().join(''), [...SEGMENTS[d]].sort().join(''), seed); });
+      ok(baths.lines.every(n => n >= 1 && n <= 6) && baths.rows.every(r => r.length === 6), seed); eq([...baths.order].sort(), [0, 1, 2], seed);
+      eq([bricks.fresh.length, bricks.warm.length, bricks.fresh.filter(i => bricks.warm.includes(i)).length], [6, 7, 4], seed);
+      eq([handles.heat.filter(Boolean).length, handles.whorl.length, handles.whorl.filter(k => handles.heat[k]).length, new Set(handles.heat.filter(Boolean)).size], [6, 4, 4, 6], seed);
+      ok(pipes.tables.length === 3 && pipes.tables.flat().every(x => x >= 0 && x < 4) && pipes.shift.some(Boolean), seed); eq([new Set(boiler.keys).size, new Set(boiler.plate.map(p => p.heat)).size], [9, 4], seed);
+    }
+  });
   T('pokvarjen ali tuj zapis sobe se zavrne brez napake', () => {
     const good = solvedTo(P, 5, 'ura'), bad = f => { const s = json(good); f(s); return restoreState(P, s); };
     eq(restoreState(P, json(good)), good);
@@ -230,9 +259,9 @@ export function optikovaHisaTests(test, { eq, ok }) {
     ok(JSON.stringify(at(1, 1)).length < 4000, 'soba v teku je prevelika');
   });
   T('kampanja — soba je odprta, ko je rešena prejšnja', () => {
-    eq(CAMPAIGN.length, 4); ok(!unlocked('ni')); ok(unlocked('preizkus')); eq(nextRoom('preizkus'), null);
+    eq(CAMPAIGN.length, 8); ok(!unlocked('ni')); ok(unlocked('preizkus')); eq(nextRoom('preizkus'), null);
     ok(unlocked('trgovina') && !unlocked('delavnica') && unlocked('delavnica', { trgovina: {} }) && unlocked('delavnica', { delavnica: {} })); ok(unlocked('otroska', { delavnica: {} }) && !unlocked('jedilnica', { delavnica: {} }));
-    eq(['trgovina', 'delavnica', 'otroska', 'jedilnica'].map(nextRoom), ['delavnica', 'otroska', 'jedilnica', null]);
+    eq(['trgovina', 'delavnica', 'otroska', 'jedilnica', 'temnica', 'kurilnica'].map(nextRoom), ['delavnica', 'otroska', 'jedilnica', 'temnica', 'kurilnica', null]); ok(!unlocked('klet', { kurilnica: {} }));
     eq(Object.values(ROOMS).filter(x => x.chapter).map(x => x.id), ['jedilnica']); ok(ROOMS.jedilnica.chapter.title && ROOMS.jedilnica.chapter.text);
   });
   T('meja — engine/ in rooms/ brez DOM, časa, naključja in prikaza', async () => {
