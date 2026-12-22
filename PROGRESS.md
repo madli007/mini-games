@@ -4032,3 +4032,13 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - **Patrulja:** polje s ploščo čez višino (prej ~130 px široko), SALTO desno. **Svetišče:** slika čez skoraj vso višino.
 - Jamar in Kamnito kolo: slika raste le v celih korakih pikslov, zato na nekaterih zaslonih ostane prazen pas; pustil.
 - Krogla, Motorist, Rušilec v redu. Nepreverjeno: sobe za več igralcev, Kazino (potrebuje povezavo), pravi telefon.
+
+## Hub: profil, trgovina in meniji iger — POPRAVKI P4 (koraka 2 in 3) in P2 (22. 12. 2026)
+
+- **Tema igre** (`shared/themes.js`, `ui.css`): `ui.header` nastavi poudarek in odtenek plošč, ozadja in glave za 18 iger. Naslovna kartica `mg-cover`
+  (Reakcija, Ladjice, Krogla, Rušilec, Dirka, Zaporedje, Frnikole, Ustavi uro, Motorist, Gneča, Minigolf) ima sliko igre; brez slike ostane emoji.
+- **Profil:** v vizitki slika najljubše igre (če igralec nima pasice), rekordi kot ploščice s sliko, slika v glavi skupine dosežkov.
+- **Trgovina:** vrste predmetov so ploščice s številom v lasti (prej 11 zavihkov z drsenjem), izbira igre s slikami, poudarjena dnevna ponudba.
+- Preverjeno offline v Chromu brez okna: 1280×800, 375×812, 812×375 (posnemano); gost, TV naprava, brez slik, nakup in oprema predmeta, začetek igre v
+  Reakciji, Ladjicah, Ustavi uro in Zaporedju; konzola brez napak. Kontrast barv preverja `tests/teme.js`.
+- Ni preverjeno: pravi telefon, prijavljen igralec na Supabase in Kazino s povezavo.

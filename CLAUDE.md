@@ -127,7 +127,8 @@ Claude jih naroča, pregleda in vključi. Vzorec: Arkana (`games/arkana/art/`). 
 
 ## Nova igra — kontrolni seznam
 1. Mapa `games/<id>/` z `index.html` (`<body class="mg">`, `../../shared/ui.css`) in moduli.
-2. `await hub.init({ gameId: '<id>' })`, `ui.header({ title })`.
+2. `await hub.init({ gameId: '<id>' })`, `ui.header({ title })`. Barvi igre vpiši v `THEMES` (`shared/themes.js`), naslovna kartica menija
+   dobi razred `mg-cover` (`shared/README.md`, »Tema igre«).
 3. Čisto logiko daj v ločen modul (npr. `logic.js`) in jo dodaj v `tests/tests.js`. Po vsaki igri `hub.reportGame(...)`.
    Nove dosežke vpiši v `shared/achievements.js` (UI igre jih bere z `achievements.gameAch('<id>')`, `hub.unlock(key)`).
 4. V `games.json` spremeni vnos iz `"status": "soon"` v `"live"` (ali dodaj nov vnos po `games.schema.json`).

@@ -10,8 +10,11 @@ import {
 } from './util.js';
 import { item as catalogItem } from './cosmetics.js';
 import { fmtCoins } from './economy.js';
+import { applyTheme, loadArt, artUrl } from './themes.js';
 
 const QR_LIB = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm';
+
+let artGuard = false;   // poslušalec za slike, ki se ne naložijo (ui.loadArt)
 
 /** Ustvari element iz HTML niza. */
 function h(html) {
@@ -111,6 +114,25 @@ export const ui = {
   /** Povezava na javni profil igralca (p.id ali p.user_id) ali null. */
   profileHref: p => profileHref(p),
 
+  /**
+   * Naslovna slika igre čez cel element (starš: position: relative; barva v --gc); pod sliko je emoji kot rezerva.
+   * @param {{id:string, icon:string}} g vnos iz games.json · @param {Object} art rezultat ui.loadArt()
+   */
+  gameArt(g, art, { eager = false } = {}) {
+    const url = artUrl(art, g.id);
+    const icon = /\.(svg|png)$/i.test(g.icon) ? `<img src="${esc(hub.link(g.icon))}" alt="">` : esc(g.icon);
+    return `<span class="gart" aria-hidden="true"><span class="gart__emoji">${icon}</span>${url
+      ? `<img class="gart__img" src="${esc(url)}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="sync" width="768" height="432">` : ''}</span>`;
+  },
+  /** Seznam naslovnih slik; slika, ki se ne naloži, se odstrani (pod njo je emoji). */
+  loadArt() {
+    if (!artGuard) {
+      artGuard = true;
+      document.addEventListener('error', e => { if (e.target instanceof HTMLImageElement && e.target.classList.contains('gart__img')) e.target.remove(); }, true);
+    }
+    return loadArt();
+  },
+
   /** Oblikovan znesek kovancev (1.240). */
   coins: fmtCoins,
 
@@ -127,6 +149,7 @@ export const ui = {
    * @returns {HTMLElement}
    */
   header({ title, back, parent = document.body, join = false, chip: chipMode = 'edit' } = {}) {
+    if (hub.gameId) applyTheme(hub.gameId);
     const href = back === false ? null : (back || hub.link(''));
     const el = h(`<header class="mg-header">
       ${href ? `<a class="mg-btn mg-btn--ghost mg-btn--small mg-header__back" href="${esc(href)}">← Hub</a>` : ''}

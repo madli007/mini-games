@@ -140,7 +140,7 @@ function mainHtml() {
       <span class="mo-track__n">${lk.icon} ${esc(lk.name)}</span><b>${esc(t.name)}</b><span class="mo-track__m">${locked ? '🔒' : best[t.id] ? R.MEDAL_ICON[R.MEDALS[m]] : ''}</span>
       <span class="mo-track__t">${best[t.id] ? R.fmt(best[t.id]) : locked ? 'zaklenjeno' : 'še ni prevožena'}</span></button>`;
   };
-  return `<div class="mo-hero"><div class="mo-hero__icon" aria-hidden="true">🏍️</div><div><h1>Motorist</h1>
+  return `<div class="mo-hero mg-card mg-card--glow mg-cover"><div class="mo-hero__icon mg-cover__icon" aria-hidden="true">🏍️</div><div><h1 class="mg-title">Motorist</h1>
     <p class="mg-muted">Pripelji do cilja brez padca. Vsaka napaka doda 5 sekund.</p></div></div>
   <div class="mo-row"><span class="mg-badge">🥇 ${golds} / ${TRACKS.filter(t => t.id !== DEV_ID).length}</span><button class="mg-btn mg-btn--small" data-act="settings">⚙️ Nastavitve</button><button class="mg-btn mg-btn--small" data-act="community">🌍 Proge skupnosti</button><a class="mg-btn mg-btn--small" href="${editorUrl()}">✏️ Urejevalnik</a></div>
   <div class="mo-cards"><button class="mo-track" data-act="daily" style="--c:#ffd23f"><span class="mo-track__n">☀️ Vsak dan nova</span><b>Dnevna proga</b><span class="mo-track__t" id="cDaily"></span></button>

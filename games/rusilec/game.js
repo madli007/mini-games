@@ -154,8 +154,8 @@ function showMenu() {
   show('menu');
   const open = ARENAS.filter(A => !A.secret), secret = ARENAS.filter(A => A.secret);
   $('#menu').innerHTML = `
-    <section class="mg-card mg-card--glow mg-stack">
-      <div class="ru-hero"><div class="ru-hero__icon" aria-hidden="true">💥</div>
+    <section class="mg-card mg-card--glow mg-cover mg-stack">
+      <div class="ru-hero"><div class="ru-hero__icon mg-cover__icon" aria-hidden="true">💥</div>
         <div><h1 class="mg-title" style="margin:0">Rušilec</h1>
         <p class="mg-muted">Hrčki v kroglah v areni nad prepadom. Izrini prijatelje čez rob, preden poteče čas. 2–8 igralcev — vsak na svojem telefonu, host na TV-ju.</p></div></div>
       <div class="mg-row" style="flex-wrap:wrap;gap:8px">

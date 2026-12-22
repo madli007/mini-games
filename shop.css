@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   gap: var(--mg-s4);
-  min-height: 150px;
+  min-height: 180px;
   padding: var(--mg-s4) var(--mg-s5);
   background: var(--bni), linear-gradient(135deg, var(--mg-panel-2), var(--mg-panel));
 }
@@ -20,7 +20,8 @@
 .shop-hero__name { font-size: 26px; font-weight: 700; display: flex; align-items: center; gap: 6px; min-width: 0; }
 .shop-hero__name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .shop-hero__stats { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: var(--mg-s4) var(--mg-s5); }
-.shop-hero__coins { font: 400 22px var(--mg-font-title); color: var(--mg-yellow); }
+.shop-hero__lbl { font-weight: 700; font-size: 14px; color: var(--mg-dim); }
+.shop-hero__coins { font: 400 30px var(--mg-font-title); color: var(--mg-yellow); }
 .shop-hero__coins { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .shop-hero__chips { color: #ffb45e; }
 .shop-hero__coins b { font-weight: 400; }
@@ -32,8 +33,35 @@
 }
 
 /* --------------------------------------------------------------- zavihki in filtri */
-.shop-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
-.shop-tabs .mg-tab { flex: none; }
+.shop-cats { display: grid; gap: 8px; grid-template-columns: repeat(11, minmax(0, 1fr)); }
+.shop-cat {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 92px; padding: 8px 4px;
+  border-radius: 14px; border: 2px solid var(--mg-line); background: linear-gradient(180deg, var(--mg-panel-2), var(--mg-panel));
+  color: var(--mg-text); font: 700 15px/1.1 var(--mg-font); cursor: pointer; touch-action: manipulation;
+}
+.shop-cat b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shop-cat small { font-weight: 600; font-size: 13px; color: var(--mg-dim); font-variant-numeric: tabular-nums; }
+.shop-cat__ic { font: 28px/1 var(--mg-emoji); }
+.shop-cat:hover { border-color: var(--mg-cyan); }
+.shop-cat--mine { border-color: color-mix(in srgb, var(--mg-green) 55%, var(--mg-line)); }
+.shop-cat[aria-selected="true"] { border-color: var(--mg-yellow); background: linear-gradient(180deg, color-mix(in srgb, var(--mg-yellow) 26%, var(--mg-panel-2)), var(--mg-panel)); box-shadow: 0 0 18px rgba(255, 210, 63, .22); }
+@media (max-width: 1000px) { .shop-cats { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .shop-cats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .shop-cat { min-height: 70px; padding: 6px 2px; font-size: 13px; gap: 2px; }
+  .shop-cat__ic { font-size: 22px; }
+}
+/* izbira igre v zavihku »Za igre« */
+.shop-games { flex-basis: 100%; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); margin-bottom: 6px; }
+.shop-game {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; aspect-ratio: 16 / 9; min-width: 0; padding: 6px 8px;
+  border-radius: 12px; border: 2px solid var(--mg-line); background: none; color: var(--mg-text); font: 700 14px/1.1 var(--mg-font); text-align: left; cursor: pointer; touch-action: manipulation;
+}
+.shop-game > .gart { z-index: -2; }
+.shop-game .gart__emoji { font-size: 30px; }
+.shop-game::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 35%, rgba(9, 10, 26, .92)); }
+.shop-game[aria-pressed="true"] { border-color: var(--mg-yellow); box-shadow: 0 0 14px rgba(255, 210, 63, .35); }
+@media (max-width: 600px) { .shop-games { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .shop-game { aspect-ratio: 1; padding: 4px 6px; font-size: 12px; } }
 .shop-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
 .shop-chip {
   padding: 6px 12px;
@@ -50,7 +78,9 @@
 
 /* --------------------------------------------------------------- mreža predmetov */
 .shop-grid { display: grid; gap: var(--mg-s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
-.shop-grid--offer { margin-top: var(--mg-s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.shop-grid--offer { margin-top: var(--mg-s3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+.shop-offer { border-color: color-mix(in srgb, var(--mg-pink) 45%, var(--mg-line)); background: linear-gradient(120deg, color-mix(in srgb, var(--mg-pink) 20%, var(--mg-panel)), var(--mg-panel) 55%); }
+.shop-offer .shop-pv { min-height: 120px; }
 @media (max-width: 480px) { .shop-grid, .shop-grid--offer { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
 
 .shop-item {
@@ -156,3 +186,15 @@
 .shop-chipsep { font-size: 12px; color: var(--mg-dim); align-self: center; margin: 0 2px 0 6px; }
 .shop-pv--game svg { display: block; border-radius: 10px; max-width: 100%; height: auto; }
 .shop-gamesnote { margin: 0 0 10px; }
+
+/* telefon v ležečem položaju */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.mg > .mg-header { position: relative; }
+  .shop { gap: 12px; padding-top: 10px; }
+  .shop-hero__banner { min-height: 0; padding: 12px 16px; }
+  .shop-hero__stats { padding: 10px 16px; }
+  .shop-cats { grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 5px; }
+  .shop-cat { min-height: 60px; padding: 4px 2px; font-size: 11px; gap: 2px; }
+  .shop-cat__ic { font-size: 20px; }
+  .shop-games { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
+}

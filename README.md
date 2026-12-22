@@ -146,6 +146,7 @@ recap.html  recap.js  recap.css           letni povzetek »Tvoje leto v mini igr
 games.json  games.schema.json             register iger + JSON Schema
 shared/                                   skupni API (dokumentacija: shared/README.md)
   hub.js room.js ui.js ui.css util.js storage.js config.js progress.js (napredek iger online)
+  themes.js                                barve menijev in naslovne slike iger
   economy.js quests.js cosmetics.js cosmetics.css   kovanci, naloge, katalog kozmetike
   achievements.js                          katalog dosežkov (vse igre, kategorije, skriti)
   advent.js advent.json                    adventni koledar (izzivi 1.–24. 12., mejniki)

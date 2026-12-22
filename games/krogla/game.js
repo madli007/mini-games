@@ -287,8 +287,8 @@ function mainHtml() {
   return `
   <div class="mg-stack">
     ${settings.qPicked ? '' : qualityPickHtml()}
-    <div class="mg-card mg-card--glow kr-hero">
-      <div class="kr-hero__icon" aria-hidden="true">🐹</div>
+    <div class="mg-card mg-card--glow mg-cover kr-hero">
+      <div class="kr-hero__icon mg-cover__icon" aria-hidden="true">🐹</div>
       <div class="mg-stack" style="gap:6px">
         <h1 class="mg-title" style="margin:0">Hrčkova krogla</h1>
         <p class="mg-muted" style="margin:0">Kotali hrčka v stekleni krogli po zračnih progah do cilja. <b>Življenj ni</b> — igra se na uro,

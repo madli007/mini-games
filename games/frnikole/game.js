@@ -97,8 +97,8 @@ async function showMenu() {
   const st = await dailyStatus();
   const el = $('#menu');
   el.innerHTML = `
-    <div class="mg-card mg-card--glow fr-hero">
-      <div class="fr-hero__icon" aria-hidden="true">🔮</div>
+    <div class="mg-card mg-card--glow mg-cover fr-hero">
+      <div class="fr-hero__icon mg-cover__icon" aria-hidden="true">🔮</div>
       <div class="mg-stack" style="gap:6px">
         <h1 class="mg-title" style="margin:0">Dirka frnikol</h1>
         <p class="mg-muted" style="margin:0">Osem steklenih frnikol drvi po dolgi progi navzdol. Pred dirko staviš točke na zmagovalca,

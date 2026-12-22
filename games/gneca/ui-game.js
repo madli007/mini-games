@@ -33,8 +33,8 @@ export function renderMenu(el, m, h) {
   const dp = m.daily.played;
   el.innerHTML = `
   <div class="mg-stack">
-    <div class="mg-card mg-card--glow gn-hero">
-      <div class="gn-hero__icon">🏃</div>
+    <div class="mg-card mg-card--glow mg-cover gn-hero">
+      <div class="gn-hero__icon mg-cover__icon">🏃</div>
       <div class="gn-hero__txt">
         <h1 class="mg-title" style="margin:0 0 6px">Gneča</h1>
         <p class="mg-muted" style="margin:0">Drži za strel in vleci levo-desno. Pošlji tekače skozi <b style="color:var(--mg-cyan)">×2</b> in <b style="color:var(--mg-cyan)">×3</b>,

@@ -138,8 +138,8 @@ function showMenu() {
   const saved = LG.sanitizeCfg({ bots: 5, ...S.load('dirka:practice', {}) }, IDS);
   const boards = TRACKS.flatMap(T => [[T.id, 1, T.name + (T.loop ? ' · 1 krog' : '')], ...(T.loop ? [[T.id, 2, T.name + ' · 2 kroga']] : [])]);
   $('#menu').innerHTML = `
-    <section class="mg-card mg-card--glow mg-stack">
-      <div class="ru-hero di-hero"><div class="ru-hero__icon" aria-hidden="true">🏁</div>
+    <section class="mg-card mg-card--glow mg-cover mg-stack">
+      <div class="ru-hero di-hero"><div class="ru-hero__icon mg-cover__icon" aria-hidden="true">🏁</div>
         <div><h1 class="mg-title" style="margin:0">Hrčkova dirka</h1>
         <p class="mg-muted">Hrčki v kroglah dirkajo po širokih zračnih progah. Prvi v cilju zmaga. 2–8 igralcev, vsak na svojem PC-ju ali telefonu.</p></div></div>
       <div class="mg-row" style="flex-wrap:wrap;gap:8px">

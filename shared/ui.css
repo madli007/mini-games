@@ -577,3 +577,47 @@ body.mg a.mg-toast--link { color: #eef0ff; }
 .mg-roles { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .mg-lobby__tv { align-self: center; }
 .mg-who--tv b { color: var(--mg-cyan, #4de1ff); }
+
+/* ------------------------------------------------ naslovna slika igre (shared/themes.js): emoji spodaj (rezerva), slika čez */
+.gart { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--gc, var(--mg-yellow)) 42%, #0b0d22), #0b0d22 75%); }
+.gart__emoji { position: absolute; inset: 0 0 26%; display: grid; place-items: center; font: 56px/1 var(--mg-emoji); }
+.gart__emoji img { width: 64px; height: 64px; }
+.gart__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+
+/* ------------------------------------------------ tema igre (shared/themes.js: --gt poudarek, --gt-tint plošče in ozadje) */
+body.mg.mg-themed {
+  --mg-accent: var(--gt);
+  --mg-glow: 0 0 18px color-mix(in srgb, var(--gt) 40%, transparent);
+  --mg-panel: color-mix(in srgb, var(--gt-tint) 17%, #10122a);
+  --mg-panel-2: color-mix(in srgb, var(--gt-tint) 30%, #151838);
+  --mg-line: color-mix(in srgb, var(--gt-tint) 52%, #262b5c);
+  --mg-dim: color-mix(in srgb, var(--gt) 22%, #a3a9d2);
+  background:
+    radial-gradient(1100px 620px at 82% -12%, color-mix(in srgb, var(--gt-tint) 46%, transparent), transparent 68%),
+    radial-gradient(900px 620px at -5% 105%, color-mix(in srgb, var(--gt-tint) 26%, transparent), transparent 65%),
+    #090a1a;
+  background-attachment: fixed;
+}
+body.mg.mg-themed .mg-header { background: color-mix(in srgb, var(--gt-tint) 14%, rgba(9, 10, 26, .9)); }
+
+/* naslovna kartica menija: <div class="mg-card mg-card--glow mg-cover">; vsebina levo, slika igre desno (na telefonu zgoraj) */
+.mg-cover { position: relative; isolation: isolate; overflow: hidden; }
+.mg-cover > * { position: relative; }
+.mg-cover h1.mg-title { font-size: clamp(20px, 3.4vw, 34px); line-height: 1.3; color: var(--mg-accent); text-shadow: 3px 3px 0 #0009; overflow-wrap: anywhere; }
+.mg-has-art .mg-cover .mg-cover__icon { display: none; }
+.mg-has-art .mg-cover::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 0 0 auto; width: 56%;
+  background: var(--gt-art) 50% 42% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 42%); mask-image: linear-gradient(90deg, transparent, #000 42%);
+}
+@media (min-width: 721px) {
+  .mg-has-art .mg-cover { min-height: 236px; padding: var(--mg-s5) calc(46% + var(--mg-s3)) var(--mg-s5) var(--mg-s5); }
+}
+@media (max-width: 720px) {
+  .mg-has-art .mg-cover { padding-top: min(42vw, 210px); }
+  .mg-has-art .mg-cover::before { inset: 0 0 auto; width: 100%; height: min(52vw, 262px); -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .mg-has-art .mg-cover { min-height: 0; padding: 14px calc(40% + 10px) 14px 16px; }
+  .mg-has-art .mg-cover::before { inset: 0 0 0 auto; width: 48%; height: auto; -webkit-mask-image: linear-gradient(90deg, transparent, #000 42%); mask-image: linear-gradient(90deg, transparent, #000 42%); }
+}

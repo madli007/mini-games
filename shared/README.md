@@ -32,6 +32,7 @@ Igre **ne vedo**, ali teče Supabase ali offline način — API je isti.
 | `hub.js` | glavni vhod: `hub` (profil, XP, lestvice, dosežki, seed, sobe) in re-export `ui`, `Room`, `util` |
 | `room.js` | razred `Room` (lobby, broadcast, presence, prenos hosta, stanje, poteze) |
 | `ui.js`, `ui.css` | skupni gradniki in izgled |
+| `themes.js` | barve menija za vsako igro in naslovne slike iger (glej »Tema igre«) |
 | `util.js` | čista logika (PRNG, dnevni seed, kode sob, nivoji, validator sheme) |
 | `economy.js` | kovanci: viri, omejitve, niz dni, popust (čista logika) |
 | `quests.js` | generator dnevnih/tedenskih nalog in napredek (čista logika) |
@@ -433,6 +434,12 @@ const info = await hub.findRoom('ABCD');   // { code, game, status, max_players,
 ---
 
 ## `ui` — skupni gradniki
+
+### Tema igre
+`ui.header()` sam nastavi temo iz `THEMES` v `shared/themes.js` (poudarek `--gt`, odtenek plošč `--gt-tint`); igra brez vnosa obdrži svoj izgled.
+Naslovna kartica menija: `<div class="mg-card mg-card--glow mg-cover">` z `<h1 class="mg-title">`; slika iz `games/hub/art` je na računalniku desno, na telefonu
+zgoraj. Emoji z razredom `mg-cover__icon` je rezerva in se ob sliki skrije. Slika igre drugje: `ui.gameArt(igra, await ui.loadArt())`
+v starša s `position: relative; overflow: hidden`.
 
 ```js
 ui.header({ title: 'Moja igra' });                    // back: false = brez gumba »← Hub«

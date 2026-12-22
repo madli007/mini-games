@@ -16,7 +16,7 @@ Pregled Arkane, portala in dela drugih iger ob prehodu na Opus 5.6. Tu so izbolj
 |---|:---:|---|---|---|
 | 1 | ✅ | Meni (A1), izbira decka (A3), miza (A2) in šumniki (P1) | Arkana, hub | srednje |
 | 2 | ✅ | Učinki po elementih (A4) in glasba (prompt 103) | Arkana | srednje–veliko |
-| 3 | 🟡 | Prenova huba (P4), nato meniji iger (P2) | hub, igre | srednje–veliko |
+| 3 | ✅ | Prenova huba (P4), nato meniji iger (P2) | hub, igre | srednje–veliko |
 | 4 | ⬜ | Skupna grafična osnova (G1), nato Gneča (G2) in Skoki (G3) | `shared/gfx/`, igri | veliko |
 | 5 | ⬜ | Pohod (A6) ali Senčno gledališče (`TECH-DEMOS.md`, 5) | Arkana / nova igra | veliko |
 
@@ -62,13 +62,15 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
   `tools/title-font.mjs`). Prej: V pisavi `Press Start 2P` (`--mg-font-title` v `shared/ui.css`) so Č, Š in Ž videti kot
   male črke (»HRčKOVA«, »ZAčETNA ROKA«). Možnosti: druga pikselna pisava s polnimi šumniki ali lastna z dodanimi znaki.
   Vidno v vseh igrah, zato po menjavi preveriti prelome naslovov.
-- ⬜ **P2. Svoj izgled za vsako igro.** Meniji Krogle, Skokov, Ladjic in Gneče so skoraj enaki (temno modra plošča, neonski
+- ✅ **P2. Svoj izgled za vsako igro.** *Narejeno 22. 12. 2026:* `shared/themes.js` (barve 18 iger) in naslovna kartica `mg-cover` s sliko igre v
+  desetih menijih in Motoristu. Arkana, Herodle in pinballa imajo svoj izgled; Jamar, Kamnito kolo, Patrulja in Svetišče obdržijo pikselni naslov,
+  Skoki, Alu obramba in Kazino pa svojo glavo (dobijo samo barve). Prej: Meniji Krogle, Skokov, Ladjic in Gneče so skoraj enaki (temno modra plošča, neonski
   gumbi). Skupni ostanejo glava, razporeditev in razredi `mg-*`; ozadje, naslov in barve določi igra s CSS spremenljivkami
   (izhodišče so naslovne slike v `games/hub/art/`).
 - ⬜ **P3. Prvi obisk.** Nov igralec najprej dobi okno za vzdevek. Predlog: takoj igra kot gost, profil ponudimo po prvi igri.
   **Odločitev pred izvedbo:** napredek gosta se zdaj namenoma ne prenese v profil (prompt 104); za ta tok bi bilo smiselno
   prenesti vsaj zadnji rezultat.
-- 🟡 **P4. Grafična prenova huba.** *Korak 1 narejen 22. 12. 2026; odprta sta 2 in 3.* Uporabniku je všeč novi meni Arkane (A1, `games/arkana/ui/menu.js`); podoben pristop za portal, po
+- ✅ **P4. Grafična prenova huba.** *Vsi trije koraki narejeni 22. 12. 2026.* Uporabniku je všeč novi meni Arkane (A1, `games/arkana/ui/menu.js`); podoben pristop za portal, po
   turnirju 22. 12. 2026. Hub ohrani arkadno podobo (brez Arkaninega zlatega okvirja). Koraki, vsak zase:
   1. **Nadzorna plošča:** na vrhu velika slika igre dneva ali zadnje igrane igre z gumbom »Igraj«; igre kot ploščice z naslovno sliko
      čez celo ploščico (`games/hub/art/`, emoji ostane rezerva); jasni razdelki: igre, nato naloge, lestvica in koledar, posebej

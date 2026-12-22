@@ -4,12 +4,14 @@ import { hub, ui, util, cosmetics as K, economy as E } from './shared/hub.js';
 const $ = s => document.querySelector(s);
 const esc = ui.esc;
 const TABS = [...K.SLOTS, 'igre', 'kazino', 'moje'];
-const TAB_LABEL = { ...K.SLOT_LABEL, igre: 'Za igre', kazino: 'Kazino 🎰', moje: 'Moje' };
+const TAB_LABEL = { ...K.SLOT_LABEL, igre: 'Za igre', kazino: 'Kazino', moje: 'Moje' };
+const TAB_ICON = { frame: '🖼️', emoji: '😎', bg: '🎨', name: '✍️', title: '🏷️', badge: '🎖️', win: '🎉', banner: '🚩', igre: '🎮', kazino: '🎰', moje: '👕' };
 const GAMES = Object.keys(K.GAME_SLOTS);
 /** Privzeti videz skakalca (kot DEFAULT_SKIN v games/skoki/render/jumper.js) za predogled opreme. */
 const SK_BASE = { suit: '#e63946', suit2: '#ffffff', helmet: '#ffd23f', skis: '#1d3557', skiTip: '#ffd23f', flag: '' };
 const WIN_ICON = { confetti: '🎊', fireworks: '🎆', pixelrain: '🟪', stars: '⭐', gg: 'GG', snow: '❄️', coins: '🪙' };
 
+let ART = {};             // naslovne slike iger (ui.loadArt)
 let shop = null;          // hub.getShop()
 let tab = 'frame';
 let rarity = 'all';
@@ -145,6 +147,7 @@ function renderHero() {
       ${nameBlock(p)}
     </div>
     <div class="shop-hero__stats">
+      <div class="shop-hero__lbl">Na voljo imaš</div>
       <div class="shop-hero__coins"><span title="Kovanci">🪙 <b>${ui.coins(hub.coins)}</b></span>${shop?.chips != null ? `<span class="shop-hero__chips" title="Žetoni">🎰 <b>${ui.coins(shop.chips)}</b></span>` : ''}${shop?.iskre ? `<span class="shop-hero__chips" title="Iskre (Arkana)">✦ <b>${ui.coins(shop.iskre)}</b></span>` : ''}</div>
       <div class="mg-small mg-muted">Nivo ${st.level || 1} · niz ${st.streak || 0} · v lasti ${ownedCount}/${paid}</div>
       <div class="mg-small mg-muted">Kovance služiš z igranjem, nalogami, nivoji in dosežki (z igranjem največ ${E.COINS.PLAY_PER_DAY} na dan, naloge so izvzete). <a href="${esc(hub.link(''))}">Naloge →</a></div>
@@ -157,18 +160,29 @@ function renderOffer() {
 }
 
 function renderTabs() {
-  $('#tabs').innerHTML = TABS.map(t => `<button class="mg-tab" role="tab" data-tab="${t}" aria-selected="${t === tab}">${esc(TAB_LABEL[t])}${t === 'moje' ? ' 👕' : ''}</button>`).join('');
-  const tabsEl = $('#tabs'), on = tabsEl.querySelector('[aria-selected="true"]');
-  if (on) tabsEl.scrollLeft = on.offsetLeft - tabsEl.offsetLeft - (tabsEl.clientWidth - on.offsetWidth) / 2;   // izbrani zavihek v pogled (telefon)
-  const gameChips = tab !== 'igre' ? '' : `<span class="shop-chipsep">Igra:</span>${['all', ...GAMES].map(g => `<button type="button" class="shop-chip" data-gf="${g}" aria-pressed="${g === gameF}">${g === 'all' ? 'Vse igre' : esc((K.GAME_ICONS[g] || '') + ' ' + (K.GAME_NAMES[g] || g))}</button>`).join('')}
+  const count = t => {
+    const list = shop.items.filter(i => inTab(i, t)), have = list.filter(i => i.owned).length;
+    return t === 'moje' ? String(have) : `${have}/${list.length}`;
+  };
+  $('#tabs').innerHTML = TABS.map(t => `<button class="shop-cat${t === 'moje' ? ' shop-cat--mine' : ''}" role="tab" data-tab="${t}" aria-selected="${t === tab}">
+    <span class="shop-cat__ic" aria-hidden="true">${TAB_ICON[t]}</span><b>${esc(TAB_LABEL[t])}</b><small title="V lasti">${count(t)}</small></button>`).join('');
+  const gameChips = tab !== 'igre' ? '' : `<div class="shop-games">${['all', ...GAMES].map(g => `<button type="button" class="shop-game" data-gf="${g}" aria-pressed="${g === gameF}">${ui.gameArt({ id: g, icon: g === 'all' ? '🎮' : K.GAME_ICONS[g] || '🎮' }, ART)}<b>${g === 'all' ? 'Vse igre' : esc(K.GAME_NAMES[g] || g)}</b></button>`).join('')}</div>
     ${gameF !== 'all' ? `<span class="shop-chipsep">Kos:</span>${['all', ...K.GAME_SLOTS[gameF]].map(x => `<button type="button" class="shop-chip" data-sf="${x}" aria-pressed="${x === slotF}">${x === 'all' ? 'Vse' : esc(K.GAME_SLOT_LABEL[x] || x)}</button>`).join('')}` : ''}<span class="shop-chipsep">Redkost:</span>`;
   $('#filters').innerHTML = tab === 'moje' ? '' : gameChips + ['all', ...K.RARITIES].map(r => `<button type="button" class="shop-chip ${r === 'all' ? '' : 'mg-rar-' + r}" data-rar="${r}" aria-pressed="${r === rarity}">${r === 'all' ? 'Vse' : esc(K.RARITY_LABEL[r])}</button>`).join('');
 }
 
+/** Ali predmet spada v zavihek (brez filtrov). */
+function inTab(i, t) {
+  if (t === 'moje') return i.owned;
+  if (t === 'igre') return i.kind === 'game';
+  if (t === 'kazino') return isChips(i);
+  return i.kind === t && !isChips(i);
+}
+
 function renderPanel() {
   if (tab === 'moje') return renderWardrobe();
-  const inTab = i => (tab === 'igre' ? i.kind === 'game' && (gameF === 'all' || i.game === gameF) && (slotF === 'all' || i.slot === slotF) : tab === 'kazino' ? isChips(i) : i.kind === tab && !isChips(i));
-  const list = shop.items.filter(i => inTab(i) && (rarity === 'all' || i.rarity === rarity))
+  const inGame = i => tab !== 'igre' || ((gameF === 'all' || i.game === gameF) && (slotF === 'all' || i.slot === slotF));
+  const list = shop.items.filter(i => inTab(i, tab) && inGame(i) && (rarity === 'all' || i.rarity === rarity))
     .sort((a, b) => (tab === 'igre' ? (K.GAME_SLOTS[a.game].indexOf(a.slot) - K.GAME_SLOTS[b.game].indexOf(b.slot)) : 0) || (tab === 'kazino' ? a.price - b.price : 0) || K.RARITIES.indexOf(a.rarity) - K.RARITIES.indexOf(b.rarity) || a.price - b.price || (a.name < b.name ? -1 : 1));
   const intro = tab === 'igre' ? '<p class="mg-small mg-muted shop-gamesnote">Predmeti, ki se vidijo <b>v sami igri</b> — tudi drugim igralcem, v ghostih in replayih. Samo videz: fizika in pravila so za vse enaki. Predmete s ceno v iskrah ✦ plačaš z iskrami iz Arkane (ne s kovanci).</p>'
     : tab === 'kazino' ? `<p class="mg-small mg-muted shop-gamesnote">Predmeti, ki se kupijo <b>samo z žetoni 🎰</b>. ${shop.chips === null ? 'Kazino deluje samo s povezavo.' : `Žetone dobiš v <a href="${esc(hub.link('games/kazino/'))}">Kazinu</a>.`} Žetonov ni mogoče zamenjati v kovance.</p>` : '';
@@ -312,6 +326,7 @@ function offerTimer() {
 /* ------------------------------------------------------------ zagon */
 
 async function main() {
+  ART = await ui.loadArt();
   await hub.init({ requireProfile: false });
   ui.header({ title: 'Trgovina', join: true, chip: 'profile' });
   // gost in naprava (prompt 104) nimata kovancev in trgovine

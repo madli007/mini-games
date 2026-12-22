@@ -12,6 +12,7 @@ const fmtDay = d => (d ? d.split('-').reverse().map(Number).join('. ') : '');
 const num = n => (Number(n) || 0).toLocaleString('sl-SI');
 
 let games = [];
+let ART = {};             // naslovne slike iger (ui.loadArt)
 let view = null;          // { p, stats, rows, mine, own, prog }
 let tab = 'pregled';
 let filter = 'all';
@@ -24,6 +25,7 @@ const gameIcon = id => (id === 'hub' ? '⭐' : icon(gameById(id)));
 /* ------------------------------------------------------------ zagon */
 async function main() {
   try { games = await hub.games(); } catch (e) { console.error('games.json:', e); games = []; }
+  ART = await ui.loadArt();
   await hub.init({ requireProfile: false });
   ui.header({ title: 'Profil', join: true, chip: 'profile' });
   const q = new URLSearchParams(location.search).get('id');
@@ -102,11 +104,15 @@ function renderCard() {
   el.style.setProperty('--bni', banner?.kind === 'banner' ? banner.value : '');
   el.classList.toggle('mgc-anim-bg', !!banner?.anim);
   el.classList.toggle('pf-card--banner', banner?.kind === 'banner');
+  // brez pasice: slika najljubše igre (ali igre z najboljšim mestom)
+  const fav = banner?.kind === 'banner' ? null : gameById(view.stats?.fav_game?.game) || gameById(view.stats?.records?.[0]?.game);
+  el.classList.toggle('pf-card--art', !!fav);
+  el.style.setProperty('--gc', fav?.color || '');
   const lv = hub.level(p.xp || 0);
   const title = K.item(p.equipped?.title);
   const badge = K.item(p.equipped?.badge);
   const st = streakNow(p);
-  el.innerHTML = `<div class="pf-card__av">${ui.avatar(p, 'xl')}</div>
+  el.innerHTML = `${fav ? ui.gameArt(fav, ART, { eager: true }) : ''}<div class="pf-card__av">${ui.avatar(p, 'xl')}</div>
     <div class="pf-card__info">
       <h1 class="pf-card__name">${ui.name(p)}${badge?.kind === 'badge' ? ` <span class="mg-who__badge" title="${esc(badge.name)}">${esc(badge.value)}</span>` : ''}</h1>
       ${title?.kind === 'title' ? `<div class="mg-who__title mgc-${esc(title.id)}">${esc(title.value)}</div>` : ''}
@@ -172,7 +178,7 @@ function renderOverview() {
       </section>
       <section class="mg-card pf-sec">
         <div class="mg-row mg-row--between"><h2 class="mg-title pf-h">Najboljša mesta</h2><button class="mg-btn mg-btn--ghost mg-btn--small" data-go="rekordi">Vsi →</button></div>
-        ${top.length ? recordsTable(top) : `<div class="mg-empty">${stats ? 'Še ni rezultatov na lestvicah.' : 'Ni podatkov.'}</div>`}
+        ${top.length ? recordTiles(top) : `<div class="mg-empty">${stats ? 'Še ni rezultatov na lestvicah.' : 'Ni podatkov.'}</div>`}
       </section>
     </div>`;
 }
@@ -184,13 +190,14 @@ function fmtScore(g, v) {
   return num(v) + unit;
 }
 
-function recordsTable(list) {
-  return `<table class="mg-table pf-rec"><tbody>${list.map(r => {
+/** Rekordi kot ploščice s sliko igre: rezultat in mesto na lestvici vseh časov. */
+function recordTiles(list) {
+  return `<div class="pf-recs">${list.map(r => {
     const g = gameById(r.game);
-    return `<tr><td class="pf-rec__g"><span class="pf-rec__ic">${icon(g)}</span> <b>${esc(g?.name || r.game)}</b></td>
-      <td class="mg-num">${esc(fmtScore(g, r.best))}</td>
-      <td class="pf-rec__rk" title="Mesto na lestvici vseh časov (najboljši rezultat vsakega igralca)">${r.rank <= 3 ? MEDAL[r.rank - 1] : ''} ${r.rank}.<small class="mg-muted"> / ${r.total}</small></td></tr>`;
-  }).join('')}</tbody></table>`;
+    return `<a class="pf-rec" href="${esc(hub.link(g.path))}" style="--gc:${esc(g.color || '#ffd23f')}">${ui.gameArt(g, ART)}
+      <span class="pf-rec__rk${r.rank <= 3 ? ' is-top' : ''}" title="Mesto na lestvici vseh časov (najboljši rezultat vsakega igralca)">${r.rank <= 3 ? MEDAL[r.rank - 1] + ' ' : ''}${r.rank}.<small> / ${r.total}</small></span>
+      <span class="pf-rec__b"><b class="pf-rec__n">${esc(g.name)}</b><span class="pf-rec__v">${esc(fmtScore(g, r.best))}</span></span></a>`;
+  }).join('')}</div>`;
 }
 
 function renderRecords() {
@@ -202,7 +209,7 @@ function renderRecords() {
     <h2 class="mg-title pf-h">Rekordi po igrah</h2>
     <p class="mg-small mg-muted">Najboljši rezultat v vsaki igri (vse lestvice igre skupaj) in mesto med vsemi igralci.</p>
     ${!stats ? '<div class="mg-empty">Rekordov ni bilo mogoče naložiti.</div>'
-      : list.length ? recordsTable(list) : '<div class="mg-empty">Še ni rezultatov na lestvicah.</div>'}
+      : list.length ? recordTiles(list) : '<div class="mg-empty">Še ni rezultatov na lestvicah.</div>'}
   </section>`;
 }
 
@@ -262,7 +269,7 @@ function renderAch() {
     const extraBy = new Map();
     for (const x of extra) { if (!extraBy.has(x.label)) extraBy.set(x.label, []); extraBy.get(x.label).push(x); }
     return `<details class="pf-grp${g.unlocked === g.total && g.total ? ' is-done' : ''}" ${g.unlocked > 0 || filter === 'on' ? 'open' : ''} style="--gc:${esc(gameById(g.game)?.color || '#ffd23f')}">
-      <summary class="pf-grp__head">
+      <summary class="pf-grp__head">${gameById(g.game) ? ui.gameArt(gameById(g.game), ART) : ''}
         <span class="pf-grp__ic">${gameIcon(g.game)}</span>
         <span class="pf-grp__name">${esc(gameName(g.game))}</span>
         <span class="pf-grp__n">${g.unlocked} / ${g.total}</span>

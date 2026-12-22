@@ -23,19 +23,9 @@ const gameHref = (g, room) => {
 };
 const icon = g => /\.(svg|png)$/i.test(g.icon) ? `<img src="${esc(g.icon)}" alt="">` : esc(g.icon);
 
-/* Naslovne slike iger (games/hub/art, node tools/art.mjs … hub). Pod sliko je vedno emoji: ostane viden brez slike ali ob napaki nalaganja. */
-const HUB_ART_DIR = 'games/hub/art/img/';
-let HUB_ART = {};
-try { ({ HUB_ART } = await import('./games/hub/art/img/index.js')); } catch (e) { console.warn('Naslovne slike iger:', e); }
-const gameArt = (g, eager = false) => {
-  const a = HUB_ART[g.id];
-  return `<span class="gart" aria-hidden="true"><span class="gart__emoji">${icon(g)}</span>${a
-    ? `<img class="gart__img" src="${esc(HUB_ART_DIR + a.f)}?v=${esc(a.v)}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="sync" width="768" height="432">` : ''}</span>`;
-};
-/** Slika se ni naložila → odstrani jo, pod njo je emoji (error ne mehurči, zato poslušamo v zajemu). */
-function artFallback(e) {
-  if (e.target instanceof HTMLImageElement && e.target.classList.contains('gart__img')) e.target.remove();
-}
+/* Naslovne slike iger (shared/themes.js). Pod sliko je vedno emoji: ostane viden brez slike ali ob napaki nalaganja. */
+const HUB_ART = await ui.loadArt();
+const gameArt = (g, eager = false) => ui.gameArt(g, HUB_ART, { eager });
 const playersText = g => (g.players.min === g.players.max ? `${g.players.min}` : `${g.players.min}–${g.players.max}`);
 /** Igra »samo s povezavo« (Kazino) brez strežnika. */
 const needsNet = g => !!(g.online && hub.offline);
@@ -560,7 +550,6 @@ function renderRecapBanner() {
 
 /* --------------------------------------------------------------- zagon */
 async function main() {
-  document.querySelector('.dash').addEventListener('error', artFallback, true);
   try { games = await hub.games(); } catch (e) { console.error('games.json:', e); games = []; }
   renderGames();
   await hub.init({ requireProfile: false });
