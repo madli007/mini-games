@@ -1,6 +1,6 @@
 # Optikova hiša 12 — grafika, zvok in objava
 
-> **Stanje:** ✅ izvedeno in objavljeno 23. 12. 2026 (commiti: `db4c379`, OBJAVA). Rešitev ugank ni; omenja pa, da so konci trije.
+> **Stanje:** ✅ izvedeno in objavljeno 23. 12. 2026 (commiti: `db4c379`, `325a12a`). Rešitev ugank ni; omenja pa, da so konci trije.
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/optikova-hisa/NACRT.md in v celoti izvedi prompts/optikova-hisa/12-objava.md.«**

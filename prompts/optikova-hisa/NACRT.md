@@ -175,7 +175,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | **Sklop 4: peta leča, ponovno igranje in objava** | | | | | | |
 | 10 | [peta leča](10-peta-leca.md) | obisk rešene sobe, 8 drobcev, skriti konec | 09 | vsi trije konci dosegljivi, sobe 1–8 v običajni igri nespremenjene | ✅ | `b5d4745` |
 | 11 | [premešane in dnevna](11-premesane-dnevna.md) | premešane sobe (tudi v družbi), 6 kratkih sob na podstrešju, dnevni poskus | 10 | 200 semen na sobo rešljivih, dnevna enaka za vse, rezultati kampanje nedotaknjeni | ✅ | `08e387f` |
-| 12 | [objava](12-objava.md) | slepi preizkus, grafika, zvok, dosežki, lestvica, naloge, trgovina, `"live"` | 11 | pogoj objave (spodaj) | ✅ | `db4c379`, OBJAVA |
+| 12 | [objava](12-objava.md) | slepi preizkus, grafika, zvok, dosežki, lestvica, naloge, trgovina, `"live"` | 11 | pogoj objave (spodaj) | ✅ | `db4c379`, `325a12a` |
 
 **Pogoj objave (12):** kampanja solo in v co-opu od začetka do konca, vse sobe preveri reševalnik, dnevna soba deluje, telefon
 375 px brez drsenja, vsi trije konci dosegljivi, slepi preizkus opravljen in najdene nejasnosti popravljene, nagrade oddane natanko enkrat, ter potrditev uporabnika. Prvotni pogoj, da vsaj eno sobo odigra človek, ki rešitev ne pozna, je opuščen (O12); uporabnik ob potrditvi izve, da tega preizkusa ni bilo.
