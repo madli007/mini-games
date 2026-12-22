@@ -4005,3 +4005,5 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - Vrstni red: sobe, igre, koledar, naloge in lestvica, profil. Telefon: dve ploščici v vrsti, brez opisov.
 - Preverjeno offline: 375×812, 768×1024, 1440×860, profil in gost, filtri, brez slik; soba in nagrada z umetnimi podatki. Testi advent, gost, art 26/26.
 - Ni preverjeno: pravi profil na Supabase, pravi telefon, celotni testi.
+- Popravek: telefon v ležečem položaju (`orientation: landscape`, višina do 500 px) je dobil namizno postavitev z veliko sliko, višjo od zaslona. Zdaj nizka
+  vrsta treh slik, manjše ploščice, glava se odmakne z vsebino, rob upošteva izrez kamere. Preverjeno 640×320, 812×375, 932×380 (posnemano, ne na pravem telefonu).
