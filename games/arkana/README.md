@@ -527,7 +527,7 @@ ritual([paket('zora', true), paket('mrak')], { ui, hub: {} });
 - **Kdaj igra:** po prvem dotiku, v vidnem zavihku. Privzeto 50 % na računalniku in TV-ju, 0 na telefonu in na napravah v sobi s TV-jem
   (`A.watchTv`); ko igralec premakne drsnik, velja njegova izbira.
 - **Okno »Zvok«** (`ui/sound-settings.js`, gumb 🔊 v meniju in med dvobojem): izklop, drsnika Glasba in Zvoki, vzkliki, »Bot govori na glas«
-  (samo če ima naprava slovenski glas). Shranjeno na napravi: `arkana:mute`, `arkana:zvok`, `arkana:emotesOff`.
+  (brez slovenskega glasu na napravi je siva, z navodilom). Shranjeno na napravi: `arkana:mute`, `arkana:zvok`, `arkana:emotesOff`.
 - **Vzkliki** (`bot/vzkliki.js`, `ui/vzkliki.js`): boti treninga, paketnega turnirja in večera ter šefi kampanje; največ eden na 8 s, zadnji (ob koncu
   dvoboja) sme prej. Glas je sintetizirano mrmranje, en zlog na samoglasnik.
 - **Zvoki dogodkov:** `eventSounds` v `sound.js` pove, kateri dogodek dobi kateri zvok; vsak ima sintezo za primer brez datoteke.

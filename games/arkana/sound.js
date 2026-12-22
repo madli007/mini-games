@@ -198,8 +198,10 @@ function mumble(text, { f: base = 180, type = 'sawtooth', form = 800, rate = 7 }
     o.onended = () => { o.disconnect(); f.disconnect(); g.disconnect(); };
   } catch { /* zvok ni nujen */ }
 }
+/** Oznaka jezika za slovenščino: sl, sl-SI, na Androidu tudi sl_SI ali slv_SVN. */
+export const isSl = lang => /^(sl|slv)([-_]|$)/i.test(lang || '');
 /** Slovenski glas naprave ali null. */
-export function slVoice() { try { return globalThis.speechSynthesis?.getVoices().find(v => /^sl\b/i.test(v.lang)) || null; } catch { return null; } }
+export function slVoice() { try { return globalThis.speechSynthesis?.getVoices().find(v => isSl(v.lang)) || null; } catch { return null; } }
 slVoice();   // brskalnik seznam glasov naloži ob prvem klicu
 /** Nasprotnik govori: na glas (nastavitev in slovenski glas naprave), sicer mrmranje. */
 export function speak(text, voice = {}) {
@@ -208,7 +210,7 @@ export function speak(text, voice = {}) {
   if (!v) { mumble(text, voice); return; }
   try {
     const u = new SpeechSynthesisUtterance(text);
-    u.voice = v; u.lang = v.lang; u.volume = Math.min(1, vol(set.sfx) * level); u.pitch = Math.max(0.5, Math.min(1.6, (voice.f || 180) / 180));
+    u.voice = v; u.lang = 'sl-SI'; u.volume = Math.min(1, vol(set.sfx) * level); u.pitch = Math.max(0.5, Math.min(1.6, (voice.f || 180) / 180));
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch { mumble(text, voice); }
 }

@@ -4016,3 +4016,5 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
   skrita; začetna roka in okno karte brez drsenja; nižji meni. `fit()` v `ui/board.js`: v tem položaju najmanj 250 px. Mesto za bitje 40 → 66 px (812×375).
 - Preverjeno (posnemano): 667×320, 740×340, 812×375, 844×390, obračanje, pokončno 375×812, namizje 1440×860; trening pet potez, vodič 1. korak. `arkana --hitro` 141/141.
 - Ni preverjeno: pravi telefon, spletni dvoboj (emoti, časovnik), paketki v ležečem položaju. »Krmilnik«, TV in 2 proti 2 so ostali enaki.
+- **»Bot govori na glas« na telefonu:** možnost se je skrila, če naprava ni javila slovenskega glasu; Androidov zapis `sl_SI` ni bil prepoznan (`isSl` v `sound.js`).
+  Zdaj je možnost vedno vidna; brez glasu je siva z navodilom, ob poznem seznamu glasov (`voiceschanged`) se odklene.

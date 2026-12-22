@@ -3,7 +3,7 @@
    Registrira jih tests/tests.js (brez node: modulov — teče tudi v tests.html).
    ===================================================================== */
 import { TRACKS, TABLE_TRACKS, compose, composeJingle, parseMelody, scaleOf, isTense } from '../games/arkana/music/score.js';
-import { cleanPrefs, defaultMusic, isPhone, eventSounds, syllables } from '../games/arkana/sound.js';
+import { cleanPrefs, defaultMusic, isPhone, eventSounds, syllables, isSl } from '../games/arkana/sound.js';
 import { QUIPS, QUIP_EVENTS, QUIP_BY_NAME, QUIP_GAP, quipPicker } from '../games/arkana/bot/vzkliki.js';
 import * as MUS from '../games/arkana/music.js';
 import { BOTS } from '../games/arkana/art/dvoboj.js';
@@ -73,6 +73,10 @@ export function arkanaZvokTests(test, { eq, ok }) {
     eq(names([{ t: 'draw', p: 0 }], 'po', { tv: true }), 'draw');
     eq(names([{ t: 'tribute', from: 'field' }, { t: 'bounce', from: 'field' }, { t: 'exile', from: 'spells' }, { t: 'destroy', from: 'field' }], 'polje'), 'grave,bounce,exile');
     eq(names([{ t: 'discard' }, { t: 'stun' }, { t: 'negate' }, { t: 'buff', atk: -200 }, { t: 'turn', p: 0, turn: 3 }], 'po'), 'grave,stun,negate,debuff,turn');
+  });
+  test('arkana zvok: slovenski glas — zapis jezika na računalniku in Androidu', () => {
+    for (const l of ['sl', 'sl-SI', 'sl_SI', 'SL-si', 'slv_SVN']) ok(isSl(l), l);
+    for (const l of ['sk-SK', 'hr_HR', 'slo', '', undefined]) ok(!isSl(l), String(l));
   });
   test('arkana vzkliki: vsak bot in šef ima vrstice za vse dogodke', () => {
     const ids = [...BOTS.map(b => b.id), ...NODES.filter(n => n.boss).map(n => n.id), ...Object.values(QUIP_BY_NAME)];
