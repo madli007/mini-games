@@ -182,11 +182,11 @@ export const CATALOG = [
    ===================================================================== */
 
 /** Sloti po igrah (vrstni red = podzavihki v trgovini). */
-export const GAME_SLOTS = { skoki: ['suit', 'helmet', 'skis', 'flag'], herodle: ['theme', 'reveal'], patrulja: ['plane', 'trail', 'loop'], kolo: ['wheel', 'outfit', 'trail'], motorist: ['bike', 'helmet', 'suit', 'trail'], jamar: ['outfit', 'club', 'trail'], arkana: ['back', 'mat', 'sleeve'] };
-export const GAME_NAMES = { skoki: 'Smučarski skoki', herodle: 'Herodle', patrulja: 'Letalska patrulja', kolo: 'Kamnito kolo', motorist: 'Motorist', jamar: 'Jamar', arkana: 'Arkana' };
-export const GAME_ICONS = { skoki: '🎿', herodle: '🦸', patrulja: '✈️', kolo: '🪨', motorist: '🏍️', jamar: '🍖', arkana: '🌙' };
-export const GAME_SLOT_LABEL = { suit: 'Dresi', helmet: 'Čelade', skis: 'Smuči', flag: 'Zastavice', theme: 'Teme', reveal: 'Razkritja', plane: 'Letala', trail: 'Sledi', loop: 'Salti', wheel: 'Kolesa', outfit: 'Krzna', bike: 'Motorji', club: 'Kiji', back: 'Hrbtišča', mat: 'Podlage', sleeve: 'Ovitki' };
-export const GAME_SLOT_ONE = { suit: 'dres', helmet: 'čelada', skis: 'smuči', flag: 'zastavica', theme: 'tema', reveal: 'razkritje', plane: 'letalo', trail: 'sled', loop: 'salto', wheel: 'kolo', outfit: 'krzno', bike: 'motor', club: 'kij', back: 'hrbtišče', mat: 'podlaga', sleeve: 'ovitek' };
+export const GAME_SLOTS = { skoki: ['suit', 'helmet', 'skis', 'flag'], herodle: ['theme', 'reveal'], patrulja: ['plane', 'trail', 'loop'], kolo: ['wheel', 'outfit', 'trail'], motorist: ['bike', 'helmet', 'suit', 'trail'], jamar: ['outfit', 'club', 'trail'], arkana: ['back', 'mat', 'sleeve'], 'optikova-hisa': ['drzalo'] };
+export const GAME_NAMES = { skoki: 'Smučarski skoki', herodle: 'Herodle', patrulja: 'Letalska patrulja', kolo: 'Kamnito kolo', motorist: 'Motorist', jamar: 'Jamar', arkana: 'Arkana', 'optikova-hisa': 'Optikova hiša' };
+export const GAME_ICONS = { skoki: '🎿', herodle: '🦸', patrulja: '✈️', kolo: '🪨', motorist: '🏍️', jamar: '🍖', arkana: '🌙', 'optikova-hisa': '🔎' };
+export const GAME_SLOT_LABEL = { suit: 'Dresi', helmet: 'Čelade', skis: 'Smuči', flag: 'Zastavice', theme: 'Teme', reveal: 'Razkritja', plane: 'Letala', trail: 'Sledi', loop: 'Salti', wheel: 'Kolesa', outfit: 'Krzna', bike: 'Motorji', club: 'Kiji', back: 'Hrbtišča', mat: 'Podlage', sleeve: 'Ovitki', drzalo: 'Držala' };
+export const GAME_SLOT_ONE = { suit: 'dres', helmet: 'čelada', skis: 'smuči', flag: 'zastavica', theme: 'tema', reveal: 'razkritje', plane: 'letalo', trail: 'sled', loop: 'salto', wheel: 'kolo', outfit: 'krzno', bike: 'motor', club: 'kij', back: 'hrbtišče', mat: 'podlaga', sleeve: 'ovitek', drzalo: 'držalo' };
 
 const sk = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `skoki-${slot}-${key}`, kind: 'game', game: 'skoki', slot, name, desc, rarity, price, unlock, value });
 const ACH = a => ({ achievement: 'skoki:' + a });
@@ -203,6 +203,8 @@ const JA_ACH = a => ({ achievement: 'jamar:' + a });
     currency 'iskre': plača se samo z iskrami ✦ iz Arkane (strežnik), nikoli v dnevni ponudbi. */
 const ak = (slot, key, name, desc, rarity, price, unlock, value, currency) => ({ id: `arkana-${slot}-${key}`, kind: 'game', game: 'arkana', slot, name, desc, rarity, price, unlock, ...(currency ? { currency } : {}), value: { key, ...value } });
 const AK_ACH = a => ({ achievement: 'arkana:' + a });
+/** Optikova hiša: okvir gumbov s stekli in rob zaslona ob menjavi stekla: value.rim = [glavna, svetla, temna] (ui/hud.js). */
+const oh = (key, name, desc, rarity, price, unlock, icon, ...rim) => ({ id: `optikova-hisa-drzalo-${key}`, kind: 'game', game: 'optikova-hisa', slot: 'drzalo', name, desc, rarity, price, unlock, value: { icon, rim, swatch: `linear-gradient(135deg,${rim[2]},${rim[0]} 35%,${rim[1]} 50%,${rim[0]} 65%,${rim[2]})` } });
 /** Motorist: motor { frame, tank, accent, metal?, glow? }, čelada { helmet, visor, metal? }, dres { suit, suit2 }, sled { trail } (barve CSS). */
 const moSw = (...hex) => `linear-gradient(135deg,${hex.map((h, i) => `${h} ${Math.round(i * 100 / hex.length)}% ${Math.round((i + 1) * 100 / hex.length)}%`).join(',')})`;
 /** Kamnito kolo: barve kolesa { rim, hub, spot } in krzna { fur, dot, cap } so imena barv iz shared/retro/palette.js. */
@@ -363,6 +365,13 @@ export const GAME_ITEMS = [
   ak('sleeve', 'zlati', 'Zlati ovitek', 'Zlat rob okrog vsake karte.', R, 320, null, { icon: '🟨', swatch: 'linear-gradient(135deg,#fff1b0,#d4a017 50%,#8a6010)' }),
   ak('sleeve', 'mavrica', 'Mavrični ovitek', 'Rob se počasi preliva v vseh barvah. Samo za iskre ✦.', R, 700, null, { icon: '🌈', swatch: 'conic-gradient(#ff6a6a,#ffd36b,#7dff9a,#6ad8ff,#b38aff,#ff6a6a)' }, 'iskre'),
   ak('sleeve', 'ekipa', 'Ovitek zaveznikov', 'Dosežek: zmaga v ekipnem dvoboju 2 proti 2.', R, 0, AK_ACH('ekipa'), { icon: '🤝', swatch: 'linear-gradient(135deg,#4ad295 0 50%,#ff8ad0 50%)' }),
+  // Optikova hiša: držalo stekel (samo videz)
+  oh('medenina', 'Medeninasto držalo', 'Tako, kot ga je pustil Vid.', C, 0, { free: true }, '🔎', '#c79a45', '#f3d58c', '#6e4f1c'),
+  oh('oreh', 'Orehovo držalo', 'Temen les, zglajen od let uporabe.', C, 100, null, '🌰', '#8a5634', '#c98f5e', '#40230f'),
+  oh('nikelj', 'Nikljano držalo', 'Hladen sijaj stare ordinacije.', C, 180, null, '🥄', '#9aa7ad', '#eef4f6', '#4b565c'),
+  oh('baker', 'Bakreno držalo', 'Topel baker z zeleno patino na robu.', R, 280, null, '🪙', '#c46a3c', '#f2a878', '#2f6f5e'),
+  oh('emajl', 'Emajlirano držalo', 'Kobaltno moder emajl z zlatim robom.', E, 600, null, '💙', '#2f55b8', '#e8c869', '#172a66'),
+  oh('vajenec', 'Vajenčevo držalo', 'Dosežek: rešenih vseh 12 sob.', E, 0, { achievement: 'optikova-hisa:kampanja' }, '🏅', '#e8dcc0', '#fffaf0', '#c79a45'),
 ];
 /* eslint-enable max-len */
 

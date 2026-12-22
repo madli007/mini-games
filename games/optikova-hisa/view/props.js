@@ -48,6 +48,53 @@ export function createProps(K) {
       for (const z of [0.01, 0.09]) warm(g, new THREE.ConeGeometry(0.025, 0.06, 8), 0.7, [-0.17, 0.2, z]);
       warm(g, new THREE.TorusGeometry(0.15, 0.022, 8, 20, 2.2).rotateX(Math.PI / 2), 0.58, [0.05, 0.05, 0.03]);
     },
+    /** Letev s kljukicami: delovna halja, kapa in brisača. */
+    coats(wall, x) {
+      const g = group(wall, [x, 1.72, 0]), blue = lam('#3f5468');
+      solid(g, box(1.3, 0.09, 0.03), M.dark, { x: 'soft', at: [0, 0, 0.03] });
+      for (const k of [-0.45, 0, 0.45]) solid(g, disc(0.018, 0.08, 12), M.brass, { x: 'solid', temp: 0.12, lines: false, at: [k, 0, 0.08] });
+      solid(g, box(0.34, 0.62, 0.07), blue, { temp: 0.13, at: [-0.45, -0.37, 0.075] }); for (const s of [-1, 1]) solid(g, box(0.085, 0.5, 0.06), blue, { temp: 0.13, lines: false, at: [-0.45 + s * 0.2, -0.36, 0.07] }).rotation.z = s * 0.07;
+      solid(g, box(0.012, 0.56, 0.01), M.dark, { x: null, lines: false, cast: false, at: [-0.45, -0.38, 0.115] });
+      solid(g, ball(0.12, 20, 12), lam('#5b4a3a'), { temp: 0.13, lines: false, at: [0, -0.05, 0.12] }).scale.y = 0.55; solid(g, box(0.17, 0.015, 0.1), lam('#4a3b2e'), { x: null, lines: false, at: [0, -0.08, 0.23] });
+      solid(g, box(0.2, 0.42, 0.03), M.cloth, { x: null, temp: 0.11, at: [0.45, -0.24, 0.075] }); for (const y of [-0.34, -0.38]) solid(g, box(0.202, 0.015, 0.032), M.red, { x: null, lines: false, cast: false, at: [0.45, y, 0.076] });
+    },
+    /** Kite česna na žeblju; vrne skupino (ob obisku se umakne). */
+    garlic(wall, x) {
+      const g = group(wall, [x, 0, 0.08]), bulb = lam('#d8cfbb'), stalk = lam('#8a7a4e');
+      for (const [dx, top, n] of [[-0.3, 2.2, 7], [0, 2.3, 9], [0.3, 2.15, 6]]) {
+        solid(g, disc(0.012, 0.08, 10), M.iron, { x: 'solid', lines: false, at: [dx, top, -0.03] }); solid(g, cyl(0.014, n * 0.1, 8), stalk, { x: null, temp: 0.1, lines: false, at: [dx, top - n * 0.05, 0] });
+        for (let i = 0; i < n; i++) solid(g, ball(0.055, 12, 9), bulb, { temp: 0.1, lines: false, at: [dx + (i % 2 ? 0.045 : -0.045), top - 0.1 - i * 0.095, 0.03] }).scale.y = 0.85;
+      }
+      return g;
+    },
+    /** Lestev, prislonjena ob steno; vrne skupino (ob obisku se umakne). */
+    ladder(wall, x) {
+      const g = group(wall, [x, 0, 0.46]); g.rotation.x = -0.17;
+      for (const s of [-1, 1]) solid(g, box(0.05, 2.3, 0.07), M.wood, { temp: 0.1, at: [s * 0.23, 1.15, 0] });
+      for (let i = 0; i < 7; i++) solid(g, box(0.44, 0.03, 0.08), M.dark, { temp: 0.1, lines: false, at: [0, 0.28 + i * 0.3, 0] });
+      return g;
+    },
+    /** Stenska polica s knjigami in zvitki. */
+    ledge(wall, x, y) {
+      const g = group(wall, [x, y, 0.14]);
+      solid(g, box(1.1, 0.035, 0.24), M.dark, { at: [0, 0, 0] }); for (const s of [-0.42, 0.42]) solid(g, box(0.03, 0.14, 0.16), M.dark, { lines: false, at: [s, -0.08, -0.03] });
+      for (let i = 0, a = -0.48; i < 8; i++) { const w = 0.04 + (i * 5 % 4) * 0.009, h = 0.2 + (i * 7 % 5) * 0.018; solid(g, box(w, h, 0.16), lam(['#6b2f2a', '#3b4f63', '#7a6a3e', '#46583f'][i * 3 % 4]), { temp: 0.1, lines: false, at: [a + w / 2, 0.018 + h / 2, -0.01] }); a += w + 0.004; }
+      for (const [dx, dy] of [[0.18, 0.05], [0.26, 0.05], [0.22, 0.118]]) solid(g, cyl(0.036, 0.2, 18).rotateX(Math.PI / 2), M.ivory, { x: 'soft', temp: 0.1, lines: false, at: [dx, dy, 0.005] });
+    },
+    /** Gnezdo iz slame; v toploti v njem čepi ptica. */
+    nest(parent, at) {
+      const g = group(parent, at), straw = lam('#9a8250');
+      solid(g, new THREE.TorusGeometry(0.13, 0.05, 10, 26).rotateX(Math.PI / 2), straw, { x: null, temp: 0.16, at: [0, 0.05, 0], lines: false }); solid(g, cyl(0.12, 0.04, 22), lam('#6f5c36'), { x: null, temp: 0.2, at: [0, 0.03, 0], lines: false });
+      for (let i = 0; i < 9; i++) { const s = solid(g, box(0.15, 0.006, 0.008), straw, { x: null, temp: 0.14, at: [Math.cos(i * 2.4) * 0.14, 0.05 + (i % 3) * 0.02, Math.sin(i * 2.4) * 0.14], lines: false }); s.rotation.set(0, i * 1.1, 0.3); }
+      warm(g, ball(0.09).scale(1.3, 0.85, 0.95), 0.64, [0, 0.11, 0]); warm(g, ball(0.05), 0.74, [-0.1, 0.19, 0.01]); warm(g, new THREE.ConeGeometry(0.016, 0.05, 8).rotateZ(Math.PI / 2), 0.56, [-0.165, 0.185, 0.01]); warm(g, box(0.12, 0.02, 0.06), 0.5, [0.14, 0.14, 0]).rotation.z = 0.35;
+    },
+    /** Pločevinka za piškote; rentgen pokaže, da so v njej seveda šivanke in sukanec. */
+    tin(parent, at) {
+      const g = group(parent, at), tin = lam('#3e5a86');
+      solid(g, cyl(0.17, 0.13, 36), tin, { x: 'soft', temp: 0.1, at: [0, 0.065, 0] }); solid(g, cyl(0.176, 0.035, 36), lam('#c9b27a'), { x: 'soft', temp: 0.1, at: [0, 0.145, 0], lines: false });
+      for (const x of [-0.08, 0.075]) { inner(g, cyl(0.026, 0.07, 14), 'bone', [x, 0.06, 0.04]); for (const y of [0.028, 0.092]) inner(g, cyl(0.036, 0.008, 16), 'bone', [x, y, 0.04]); }
+      for (const a of [-0.5, 0.5]) { inner(g, box(0.012, 0.11, 0.006), 'bone', [0, 0.075, 0.03]).rotation.z = a; inner(g, new THREE.TorusGeometry(0.017, 0.005, 6, 16), 'bone', [a * 0.055, 0.022, 0.03]); }
+    },
     /** Škatla za klobuke; rentgen v njej pokaže lobanjo za vaje iz anatomije. */
     skull(parent, at) {
       const g = group(parent, at);

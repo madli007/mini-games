@@ -5,6 +5,7 @@
 import { readFile } from 'node:fs/promises';
 import { runAll } from './tests.js';
 import { planckNode } from './planck-node.mjs';
+import { marks } from '../games/optikova-hisa/rewards.js';
 
 /* Dolge simulacije (čez ~3 s), ki jih --hitro izpusti. Nov dolg test dodaj sem (izpis »Najdaljši« na koncu pomaga). */
 const SLOW = [
@@ -117,6 +118,9 @@ for (const f of await walk(new URL('games/', root))) {
 for (const m of (await readFile(new URL('recap.js', root), 'utf8')).matchAll(/unlock\('([a-z0-9_-]+)', \{ game: 'hub'/g)) codeAch.push({ game: 'hub', key: m[1], file: 'recap.js' });
 // Herodex: mejniki zbirke (collection.js → ach: '…'), Krogla: pokali (cups.json → ach)
 for (const m of (await readFile(new URL('games/herodle/collection.js', root), 'utf8')).matchAll(/ach: '([a-z0-9_-]+)'/g)) codeAch.push({ game: 'herodle', key: m[1], file: 'games/herodle/collection.js' });
+// Optikova hiša: dosežki iz napredka (rewards.js → marks) in iz tabele korakov (['unlock', '…'])
+for (const key of Object.keys(marks({ rooms: {}, mixed: {}, shards: [], ends: [] }, { last: {} }))) codeAch.push({ game: 'optikova-hisa', key, file: 'games/optikova-hisa/rewards.js' });
+for (const m of (await readFile(new URL('games/optikova-hisa/rewards.js', root), 'utf8')).matchAll(/\['unlock', '([a-z0-9_-]+)'\]/g)) codeAch.push({ game: 'optikova-hisa', key: m[1], file: 'games/optikova-hisa/rewards.js' });
 for (const c of kroglaCups.cups || []) if (c.ach) codeAch.push({ game: 'krogla', key: c.ach, file: 'games/krogla/levels/cups.json' });
 
 const t0 = Date.now();

@@ -66,12 +66,31 @@ Skupna igra: `?room=KODA` pridružitev, `&zamik=120&izguba=5` umetna zakasnitev 
 - **Pravila** so v `daily/<soba>.js`, enako zapisana kot sobe kampanje (`rooms/`), skupni deli v `daily/common.js`; prikaz je v `view/daily/<soba>.js` na skupni lupini `view/daily/attic.js`.
 - **Poskus** (`daily/attempt.js`): šteje prvi, zapis je v `game_saves`, slot `dnevna` (`checkDaily`, `mergeDaily` v `cloud.js`), ločeno od kampanje. Čas teče le ob vidni strani, vsak namig doda 60 s, zvezdic ni. Hranimo zadnjih 60 dni. Po polnoči lahko začeto sobo dokončaš za dan, ko si jo začel; nedokončana se naslednji dan umakne.
 - **»Še enkrat«** je način `'vaja'`: ne zapiše ničesar. Gost ima dnevno sobo samo na svoji napravi.
-- **Oddaja rezultata:** `onDaily({ day, room, ms, hints })` v `game.js` se pokliče enkrat, ob prvem rešenem poskusu. Zdaj ne naredi nič; lestvico in naloge priklopi faza 12.
+- **Oddaja rezultata:** `onDaily({ day, room, ms, hints })` v `game.js` se pokliče enkrat, ob prvem rešenem poskusu. Kliče `rewards.js`.
+
+## Nagrade, glasba, slike
+
+- **`rewards.js`** je edino mesto, ki govori s hubom: `rewardOf(…)` je čista tabela (XP, `reportGame`, lestvica, dogodki nalog), `marks(napredek, dnevne)` pove zaslužene dosežke, `createRewards` vse odda. Kliče se iz zapisa rešitve v `game.js`, nikoli iz prikaza.
+  Vsaka oddaja ima ključ (`gid` skupne igre, `soba:seme:rev` ali dan) v `sessionStorage` (`optikova-hisa:nagrade`); korak se prečrta pred klicem, zato ga osvežitev, prevzem hosta ali drugi `end` ne ponovijo. Naprava TV in gledalec ne oddata ničesar.
+- **Stikalo je status igre v `games.json`:** dokler ni `"live"`, se ne odda nič. Kdor je kaj rešil prej, dobi dosežke ob prvem zagonu po objavi.
+- **Lestvica** ima samo dnevna soba (`seed` = datum, sekunde z minuto na namig, manj je bolje).
+- **Trgovina:** slot `drzalo` (`shared/cosmetics.js`) spremeni barvo okvirja gumbov s stekli in roba zaslona (`dress()` v `game.js`, spremenljivke `--rim*`).
+- **Glasba** (`view/music.js`) je sinteza brez datotek: tri podlage po poglavjih, svoje stikalo in glasnost, v skupni igri privzeto izklopljena; med zvoki, ki jih je treba poslušati, se utiša.
+- **Slike** (`art/`, `node tools/art.mjs … optikova-hisa`): tri poglavja in trije konci. Brez slike ostane okno brez nje. ⚠️ `art.config.js` in slike `zadnja-*` izdajo konce.
+- **Nedosegljiv CDN:** `index.html` naloži `game.js` dinamično in ob napaki pokaže sporočilo z gumbom »Poskusi znova«.
+
+### Preklop v »live«
+
+1. Poženi blok trgovine iz `supabase/schema.sql` na pravi bazi (šest predmetov `optikova-hisa-drzalo-*`), nato preveri svetovalce.
+2. `games.json`: `"status": "live"`, pri osmih nalogah `"from"` = dan po objavi.
+3. `games/hub/art/art.config.js`: igro prestavi iz `soon` v `live`.
+4. `shared/themes.js`: v `THEMES` dodaj `'optikova-hisa': ['#e2b25a', '#8a4f22'],` (test dovoli temo samo objavljeni igri z naslovno sliko; kontrast je preverjen).
+5. Vsi testi.
 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (96 modulov, 8896 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (98 modulov, 9194 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs optikova-hisa`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -82,7 +101,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (96 modulov, 8896 vrstic). Preberi to,
 | `daily/index.js` | 28 | seznam dnevnih sob na podstrešju in izbira dneva: v vsakih šestih dneh je vsaka na vrsti natanko enkrat. | `DAILY`, `dayNumber`, `roomOfDay` |
 | `daily/kovcek.js` | 39 | dnevna soba »Kovček«: nalepke na kovčku in zaponke na zaboju. | `STICKERS` |
 | `daily/lutke.js` | 41 | dnevna soba »Lutke«: vrvice lutkovnega odra in valji s kulisami. | `DOLLS` |
-| `daily/popotna.js` | 58 | dnevna soba »Popotna miza«: poti po zemljevidu in kompas s svečo. | `PLACES`, `COLS`, `WINDS`, `drawn` |
+| `daily/popotna.js` | 58 | dnevna soba »Popotnikov kot«: poti po zemljevidu in kompas s svečo. | `PLACES`, `COLS`, `WINDS`, `drawn` |
 | `daily/radio.js` | 36 | dnevna soba »Radio«: dve postaji na lestvici in elektronke. | `STATIONS` |
 | `daily/skrinja.js` | 35 | dnevna soba »Skrinja«: gumbi s plašča in škatle s čevlji. | `BUTTONS`, `SHOES`, `RACK` |
 | `daily/tehtnica.js` | 45 | dnevna soba »Tehtnica«: škatlice z utežmi in lekarniške stekleničke. | `FLASKS`, `BOXES` |
@@ -90,13 +109,14 @@ Ustvarjeno iz komentarjev na vrhu modulov (96 modulov, 8896 vrstic). Preberi to,
 | `engine/rng.js` | 3 | PRNG iz semena (isti kot v Arkani); drugega naključja v engine/ in rooms/ ni. | `rngFrom`, `rnd`, `rint`, `shuffle` |
 | `engine/room.js` | 222 | stanje sobe in dejanja za katerokoli sobo; applyAction(soba, stanje, dejanje) → { state, events }. Pravilna je vrednost, ki ustreza vsem namigom … | `V`, `LENSES`, `clueAfter`, `puzzleOf`, `itemOf`, `sourceOf` … (+27) |
 | `engine/solver.js` | 37 | splošni reševalnik: možne vrednosti ključavnice z danimi lečami in pot od začetka sobe do izhoda (pri izbiri konca vzame prvo). | `candidates`, `solve`, `beforeExit` |
-| `game.js` | 255 | zagon, začetni zaslon, odpiranje in nadaljevanje sob, shranjevanje, dnevna soba na podstrešju. | — |
+| `game.js` | 293 | zagon, začetni zaslon, odpiranje in nadaljevanje sob, shranjevanje, dnevna soba na podstrešju. | — |
 | `net/lenses.js` | 49 | delitev leč med igralce: { leča: [igralci] }. Osnovna delitev (deal), odhod igralca (release), menjava (swap) in skupna leča za tistega, ki bi … | `lensesOf`, `deal`, `release`, `canSwap`, `swap`, `useful` … (+1) |
 | `net/protocol.js` | 286 | ena soba na več napravah. | `NET`, `between`, `createNode` |
-| `net/table.js` | 179 | skupna igra na tej napravi: soba huba, lobby z izbiro sobe, vozlišče (protocol.js) ↔ prikaz sobe, vrnitev po osvežitvi in konec. | `createCoop` |
+| `net/table.js` | 181 | skupna igra na tej napravi: soba huba, lobby z izbiro sobe, vozlišče (protocol.js) ↔ prikaz sobe, vrnitev po osvežitvi in konec. | `createCoop` |
+| `rewards.js` | 101 | XP, oddaja igre, lestvica dnevne sobe, dogodki nalog in dosežki: čista tabela pravil in tanek klic huba (vsaka oddaja natanko enkrat). | `BIG`, `XP`, `FULL_CREW`, `rewardOf`, `longestStreak`, `marks` … (+3) |
 | `rooms/arhiv.js` | 76 | 8. soba kampanje (velika, konec 2. poglavja): kartoteka s stekli, optična klop in projektor, v katerega gredo vsa štiri stekla. | `PICTURES`, `MARKS`, `GLASSES` |
 | `rooms/delavnica.js` | 80 | 2. soba kampanje (še rentgen): zobniki v zaprti omarici, žice v steni in brus. | `gearTurn` |
-| `rooms/index.js` | 42 | register sob, vrstni red kampanje in pravilo, katera soba je odprta. | `ROOMS`, `CAMPAIGN`, `unlocked`, `nextRoom`, `fairSeed`, `isMixed` |
+| `rooms/index.js` | 46 | register sob, vrstni red kampanje in pravilo, katera soba je odprta. | `ROOMS`, `CAMPAIGN`, `CHAPTERS`, `chapterOf`, `unlocked`, `nextRoom` … (+2) |
 | `rooms/jedilnica.js` | 60 | 4. soba kampanje (vse štiri leče, večja): pogrnjena miza, ura in sef; izhod je dvigalo v klet. | `GUESTS` |
 | `rooms/klet.js` | 121 | 7. soba kampanje (sprememba, ki jo vidiš samo skozi lečo): kozarci s pravili, pretakanje med sodi in vrata z grozdi. | `MARKS`, `CAPS`, `BUNCHES`, `RULES`, `barrelText` |
 | `rooms/kurilnica.js` | 78 | 6. soba kampanje (toplota se ohlaja, zato pove vrstni red): ročaji, razdelilniki na ceveh in kotel. | `SIGNS`, `PLATES`, `WAYS` |
@@ -114,8 +134,8 @@ Ustvarjeno iz komentarjev na vrhu modulov (96 modulov, 8896 vrstic). Preberi to,
 | `rooms/vrt.js` | 84 | 10. soba kampanje (leto 1974, dejanje v preteklosti spremeni sedanjost): sončna ura, cvetovi in tri semena v sedmih gredah. | `MONTHS`, `SEEDS` |
 | `rooms/vzorec.js` | 44 | najmanjša soba za preizkus motorja: stikala in mesta, dve uganki hkrati, leča kot predmet v sobi. | — |
 | `ui/crew.js` | 68 | co-op vmesnik: soigralci in pri čem so, kratka obvestila, predlog menjave leč. | `COLORS`, `createCrew` |
-| `ui/hud.js` | 94 | vmesnik med igro: izbirnik leč, gumbi ključavnic, inventar, sporočila, beležka, namigi. | `createHud` |
-| `ui/menu.js` | 135 | začetni zaslon (nadaljuj, sobe, pravila, nastavitve) in okno ob koncu sobe. | `mmss`, `hhmm`, `starsHTML`, `totals`, `lensIntro`, `dailyModal` … (+2) |
+| `ui/hud.js` | 97 | vmesnik med igro: izbirnik leč, gumbi ključavnic, inventar, sporočila, beležka, namigi. | `createHud` |
+| `ui/menu.js` | 143 | začetni zaslon (nadaljuj, sobe, pravila, nastavitve) in okno ob koncu sobe. | `mmss`, `hhmm`, `starsHTML`, `totals`, `lensIntro`, `dailyModal` … (+2) |
 | `ui/notes.js` | 66 | beležka s slikami pogledov (največ 8), odpre se tudi ob ključavnici. | `loadNotes`, `saveNotes`, `createNotes` |
 | `view/animals.js` | 91 | silhuete živali na 100 × 100. Ista risba je na tipkah sefa (UV) in na slikah (preteklost). | `animalCanvas` |
 | `view/camera.js` | 93 | vrtenje makete, približevanje in prelet k pogledu od blizu. | `createCamera` |
@@ -124,7 +144,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (96 modulov, 8896 vrstic). Preberi to,
 | `view/daily/attic.js` | 82 | podstrešje, skupno vsem dnevnim sobam: poševna streha, okroglo okno, vrata s ključavnico za dve polovici ključa, predalčki zanju, listki in obroči … | `INK`, `MARK`, `attic` |
 | `view/daily/kovcek.js` | 55 | postavitev dnevne sobe »Kovček«: kovček z nalepkami in kolesci, zaboj z zaponkami. | `build` |
 | `view/daily/lutke.js` | 69 | postavitev dnevne sobe »Lutke«: lutkovni oder z osmimi vrvicami in trije valji s kulisami. | `build` |
-| `view/daily/popotna.js` | 66 | postavitev dnevne sobe »Popotna miza«: zemljevid s kraji, kompas s pokrovom in stojalo za svečo z urami. | `build` |
+| `view/daily/popotna.js` | 66 | postavitev dnevne sobe »Popotnikov kot«: zemljevid s kraji, kompas s pokrovom in stojalo za svečo z urami. | `build` |
 | `view/daily/radio.js` | 68 | postavitev dnevne sobe »Radio«: radio z lestvico in dvema kazalcema, spored na steni in plošča z elektronkami. | `build` |
 | `view/daily/skrinja.js` | 72 | postavitev dnevne sobe »Skrinja«: obešalnik, škatla z gumbi in polica s škatlami za čevlje. | `build` |
 | `view/daily/tehtnica.js` | 60 | postavitev dnevne sobe »Tehtnica«: tehtnica z desetimi škatlicami, polica s stekleničkami in mizica. | `build` |
@@ -147,16 +167,17 @@ Ustvarjeno iz komentarjev na vrhu modulov (96 modulov, 8896 vrstic). Preberi to,
 | `view/locks/switches.js` | 43 | ključavnica switches: vrsta vzvodov ali drugih delov z dvema legama (make), npr. | `levers` |
 | `view/locks/touch.js` | 33 | ključavnica order kot stvari, razporejene po ploskvi: dotakneš se jih po vrsti, na vsaki dotaknjeni ostane topel odtis. | `touch` |
 | `view/locks/wheels.js` | 150 | ključavnica wheels: kolesca z znaki (drums) in številčnica s kazalcema (dial, eno kolo s 144 legami). | `spinner`, `arrows`, `picker`, `drums`, `handAngles`, `clockFace` … (+2) |
-| `view/play.js` | 373 | ena odigrana soba: dejanja gredo v motor, dogodki v prikaz in zvok; vodi čas, pogled, leče in zanko izrisa. | `modalOpen`, `createPlayer` |
+| `view/music.js` | 78 | tiha glasbena podlaga za vsako poglavje, sinteza v zanki (1 tiktakanje in godala, 2 voda v kleti, 3 kot prvo, a toplejše). | `THEMES`, `play`, `set`, `status` |
+| `view/play.js` | 378 | ena odigrana soba: dejanja gredo v motor, dogodki v prikaz in zvok; vodi čas, pogled, leče in zanko izrisa. | `modalOpen`, `createPlayer` |
 | `view/prints.js` | 27 | dlan in prstna odtisa (vrtinec, zanka); isti risbi sta na ročajih, na listku in na igralčevi roki. | `hand`, `TIPS`, `fingerprint` |
-| `view/props.js` | 81 | predmeti za vzdušje, ki niso del ugank, so pa v lečah zanimivi (peč, miš, mačka, sledi, lobanja, pajčevina), in ljudje iz leta 1974. | `createProps` |
+| `view/props.js` | 128 | predmeti za vzdušje, ki niso del ugank, so pa v lečah zanimivi (peč, miš, mačka, sledi, lobanja, pajčevina), in ljudje iz leta 1974. | `createProps` |
 | `view/rings.js` | 32 | obroč »poglej sem« v barvi igralca nad mestom v sobi (co-op). | `createRings` |
-| `view/rooms/arhiv.js` | 200 | postavitev 8. sobe (velika): kartoteka z arhivarjem, optična klop s tirnico in stojalom stekel, projektor in platno pred prehodom; za platnom je … | `build` |
+| `view/rooms/arhiv.js` | 202 | postavitev 8. sobe (velika): kartoteka z arhivarjem, optična klop s tirnico in stojalom stekel, projektor in platno pred prehodom; za platnom je … | `build` |
 | `view/rooms/delavnica.js` | 153 | postavitev 2. sobe (delavnica): omarica z gumbi, stroji s stikali, brus in vrata z okroglim okencem. | `build` |
 | `view/rooms/jedilnica.js` | 161 | postavitev 4. sobe (jedilnica, večja): pogrnjena miza, portreti, ura, sef za ogledalom in jedilno dvigalo. | `build` |
-| `view/rooms/klet.js` | 157 | postavitev 7. sobe (vinska klet): oboki s steklenicami, štirje sodi na klopi, miza s kozarci in podstavki, vrata z vencem trte za velikim sodom. | `build` |
+| `view/rooms/klet.js` | 159 | postavitev 7. sobe (vinska klet): oboki s steklenicami, štirje sodi na klopi, miza s kozarci in podstavki, vrata z vencem trte za velikim sodom. | `build` |
 | `view/rooms/kurilnica.js` | 149 | postavitev 6. sobe (kurilnica): kotel s tipkami, razdelilniki in tri plošče, ročaji z omarico in železna vrata. | `build` |
-| `view/rooms/observatorij.js` | 154 | postavitev 11. sobe (observatorij leta 1974): loputa kupole, zvezdna karta, svetlobna miza z zrcali, teleskop in omara pred ozkimi vrati. | `build` |
+| `view/rooms/observatorij.js` | 155 | postavitev 11. sobe (observatorij leta 1974): loputa kupole, zvezdna karta, svetlobna miza z zrcali, teleskop in omara pred ozkimi vrati. | `build` |
 | `view/rooms/otroska.js` | 204 | postavitev 3. sobe (otroška soba): polica z igračami, merilo ob vratih, skrinjica in vlakec na tleh. | `build` |
 | `view/rooms/preizkus.js` | 124 | postavitev preizkusne sobe (optikova trgovina iz prototipa). | `build` |
 | `view/rooms/soba12.js` | 238 | postavitev 12. sobe, ki je zunaj časa (zahodna polovica leto 1974, vzhodna danes): maketa hiše, plošča z dlanjo, prazen okvir (s peto lečo), … | `build` |
@@ -168,9 +189,9 @@ Ustvarjeno iz komentarjev na vrhu modulov (96 modulov, 8896 vrstic). Preberi to,
 | `view/safe.js` | 33 | sef v steni (uganka iz rooms/sef.js): vrata s tipkami, živali v UV, topli odtisi in žica do zvonca. | `wallSafe` |
 | `view/shards.js` | 135 | drobci pete leče v že zgrajeni sobi, samo ob obisku: stvari za izbiro, mesto za pogled od blizu, drobec v roki in prizor, v katerem se kosi … | `addShard` |
 | `view/shop.js` | 43 | deli optikove trgovine, ki so skupni 1. sobi in isti trgovini leta 1974 (9. soba): omara s predalčki, stojalo za steklo, recept. | `shopCabinet`, `glassStand`, `recipePaper` |
-| `view/sound.js` | 138 | Kenney Interface Sounds, Impact Sounds in Music Jingles (CC0), ostalo sinteza WebAudio; sinteza je tudi rezerva. | `play`, `lensSound`, `isMuted`, `setMuted`, `unlock` |
+| `view/sound.js` | 144 | Kenney Interface Sounds, Impact Sounds in Music Jingles (CC0), ostalo sinteza WebAudio; sinteza je tudi rezerva. | `onPlay`, `context`, `play`, `lensSound`, `isMuted`, `setMuted` … (+1) |
 | `view/stage.js` | 117 | prizor ene sobe: register predmetov z materialom za vsako lečo, vidnost namigov in predmetov po stanju, mesta za pogled od blizu, prijemi in … | `V`, `box`, `createStage` |
-| `view/symbols.js` | 57 | znaki in oblike na 100 × 100: stekla in okvirji (Trgovina), predmeti otrok in tovori vlakca (Otroška soba), posode (Temnica), znaki kotla … | `drawSymbol`, `drawFrame` |
+| `view/symbols.js` | 58 | znaki in oblike na 100 × 100: stekla in okvirji (Trgovina), predmeti otrok in tovori vlakca (Otroška soba), posode (Temnica), znaki kotla … | `drawSymbol`, `drawFrame` |
 | `view/toys.js` | 54 | igrače iz delov (v škatli jih pokaže rentgen, na polici leto 1974) in lesena lokomotiva z vagoni. | `toy`, `engine`, `wagon`, `windKey` |
 
 **Testi:** `tests/optikova-hisa-net.js`, `tests/optikova-hisa.js` (`node tests/run-node.mjs optikova-hisa`).

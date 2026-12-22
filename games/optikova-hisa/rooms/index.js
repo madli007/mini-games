@@ -22,6 +22,10 @@ export const CAMPAIGN = [{ id: 'trgovina', name: 'Trgovina' }, { id: 'delavnica'
   { id: 'temnica', name: 'Temnica' }, { id: 'kurilnica', name: 'Kurilnica' }, { id: 'klet', name: 'Vinska klet' }, { id: 'arhiv', name: 'Arhiv stekel' },
   { id: 'trgovina74', name: 'Trgovina 1974' }, { id: 'vrt', name: 'Zimski vrt' }, { id: 'observatorij', name: 'Observatorij' }, { id: 'soba12', name: 'Soba, ki je ni' }];
 
+/** Poglavja po štiri sobe; dnevne in preizkusne sobe niso v nobenem (0). */
+export const CHAPTERS = ['Hiša', 'Klet', 'Leto 1974'];
+export const chapterOf = id => Math.floor(CAMPAIGN.findIndex(r => r.id === id) / 4) + 1;
+
 /** Soba je odprta, če je prva, že rešena ali je rešena prejšnja (rooms = rešene sobe iz napredka). */
 export function unlocked(id, rooms = {}) {
   if (!ROOMS[id]) return false;

@@ -9,7 +9,7 @@ const nameOf = (room, id) => (id === EXIT ? room.exit : puzzleOf(room, id)).name
 
 const HOLD = 420;                                                // dolg pritisk na lečo (ms)
 
-/** h: { lens(leča), stack(leča) zloži čez vklopljeno, split() razdruži, ask(tuja leča), act(dejanje), button(ime gumba), back, pin, quit, sound } */
+/** h: { lens(leča), stack(leča) zloži čez vklopljeno, split() razdruži, ask(tuja leča), act(dejanje), button(ime gumba), back, pin, quit, sound, tell(predmet) pove, kaj držim } */
 export function createHud(h, onNotes) {
   const notes = createNotes($('notes'), (list, isOpen, changed) => { $('nNotes').textContent = list.length; $('bNotes').setAttribute('aria-pressed', isOpen); onNotes(list, changed); });
   let sayT = 0, slots = '', holdT = 0, held = false;
@@ -19,6 +19,7 @@ export function createHud(h, onNotes) {
   $('lenses').addEventListener('contextmenu', e => e.preventDefault());
   $('lenses').addEventListener('click', e => { if (held) { held = false; return; } const b = e.target.closest('[data-m]'); if (e.target.closest('#clasp')) h.split(); else if (b) h.lens(b.dataset.m); else if (e.target.closest('[data-w]')) h.ask(e.target.closest('[data-w]').dataset.w); });
   $('acts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) h.button(JSON.parse(b.dataset.a)); });
+  $('inv').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) h.tell(b.dataset.i); });
   $('bBack').onclick = h.back; $('bPin').onclick = h.pin; $('bNotes').onclick = () => notes.toggle(); $('bHint').onclick = h.hint; $('bSound').onclick = h.sound; $('bQuit').onclick = h.quit;
 
   /** Okno z že odprtimi namigi; vrne true, če igralec hoče naslednjega. */
@@ -53,6 +54,8 @@ export function createHud(h, onNotes) {
     },
     /** Čas dnevne sobe z dodatkom za namige (besedilo ali null). */
     clock(text) { $('clock').hidden = !text; if (text && $('clock').textContent !== text) $('clock').textContent = text; },
+    /** Rob držala za hip zdrsne čez zaslon (menjava stekla). */
+    edge() { const e = $('edge'); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); },
     /** Pogled skozi okroglo okence (prizor ob koncu sobe). */
     glass(on) { $('play').classList.toggle('glass', on); },
     /** Rumeno steklo: enkrat obrne peščeno uro ('turn') ali za hip utripne ('blink'), ker se je v drugem času nekaj spremenilo. */
@@ -65,7 +68,7 @@ export function createHud(h, onNotes) {
       if (acts !== html) { $('acts').innerHTML = html; acts = html; }
     },
     main() { $('acts').querySelector('.main:not(:disabled)')?.click(); },
-    inv(room, state) { $('inv').innerHTML = inventory(state).map(i => { const it = itemOf(room, i); return `<span>${it.icon} ${ui.esc(it.name)}</span>`; }).join(''); },
+    inv(room, state) { $('inv').innerHTML = inventory(state).map(i => { const it = itemOf(room, i); return `<button data-i="${i}">${it.icon} ${ui.esc(it.name)}</button>`; }).join(''); },
     focus(on) { $('bBack').hidden = !on; $('bQuit').hidden = !!on; },
     sound(muted) { $('bSound').textContent = muted ? '🔇' : '🔊'; $('bSound').setAttribute('aria-label', muted ? 'Vklopi zvok' : 'Izklopi zvok'); },
     /** Prosti del zaslona: odprta beležka na telefonu zavzame vrh, zato se pogled od blizu umakne podnjo. */

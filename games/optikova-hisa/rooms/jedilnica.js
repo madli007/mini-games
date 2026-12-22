@@ -26,7 +26,7 @@ export default {
   vary,
   items: [
     { id: 'plosca', name: 'Plošča s tipkami', icon: '🔳', say: 'Plošča z devetimi tipkami. Od nekod je bila odvita.' },
-    { id: 'rocica', name: 'Ročica dvigala', icon: '🔧' },
+    { id: 'rocica', name: 'Ročica dvigala', icon: '🔧', say: 'Ročica dvigala. Sodi v luknjo ob njem.' },
   ],
   puzzles: [
     {

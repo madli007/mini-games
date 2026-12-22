@@ -13,7 +13,7 @@ export const rising = (v, f) => v.every((x, i) => !i || f(v[i - 1]) < f(x));
 export function dailyRoom({ id, name, vary, puzzles }) {
   return {
     id, name, v: 1, seed: `${id}-1`, daily: true, lenses: [...LENSES], vary,
-    items: [{ id: 'glava', name: 'Pol ključa', icon: '🗝️', say: 'Pol ključa: glava z obročem.' }, { id: 'brada', name: 'Pol ključa', icon: '🗝️', say: 'Pol ključa: brada z zobmi.' }],
+    items: [{ id: 'glava', name: 'Glava ključa', icon: '🗝️', say: 'Pol ključa: glava z obročem.' }, { id: 'brada', name: 'Brada ključa', icon: '🗝️', say: 'Pol ključa: brada z zobmi.' }],
     puzzles: puzzles.map((p, i) => ({ needs: [], gives: [i ? 'brada' : 'glava'], ...p, clues: p.clues.map(c => ({ from: 'start', ...c })) })),
     exit: { name: 'Vrata', needs: ['glava', 'brada'], open: 'Podstrešje je odprto', hints: () => ['Obe polovici ključa sta na dosegu.', 'Vzemi polovici in pojdi k vratom.', 'Vstavi obe polovici v ključavnico in odpri vrata.'] },
   };

@@ -19,6 +19,10 @@ import { fairSeed, isMixed } from '../games/optikova-hisa/rooms/index.js';
 import { DAILY, dayNumber, roomOfDay } from '../games/optikova-hisa/daily/index.js';
 import { HINT_MS, KEEP, NONE, attemptOf, checkDaily, finishAttempt, keepAttempt, mergeDaily, resultOf, streakOf } from '../games/optikova-hisa/daily/attempt.js';
 import { dailySeed, dayStart } from '../shared/util.js';
+import { BIG, XP, createRewards, earned, keyOf, longestStreak, rewardOf } from '../games/optikova-hisa/rewards.js';
+import { gameEvents } from '../shared/quests.js';
+import { gameAch, def as achDef } from '../shared/achievements.js';
+import { GAME_ITEMS, GAME_SLOTS } from '../shared/cosmetics.js';
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => (i % 2 ? i : `s${i}`));
 const json = v => JSON.parse(JSON.stringify(v));
@@ -468,6 +472,51 @@ export function optikovaHisaTests(test, { eq, ok }) {
     const last = {}; for (let i = 0; i < 90; i++) last[dailySeed(new Date(Date.UTC(2027, 0, 1 + i, 12)))] = { ms: 1, hints: 0, at: i }; const w = checkDaily({ rev: 1, day: '2027-03-31', state: null, ms: 0, done: true, last }); eq(Object.keys(w.last).length, KEEP);
     eq([streakOf(w, '2027-03-31'), streakOf(w, '2027-04-01'), streakOf(w, '2027-04-02')], [60, 60, 0]); eq([streakOf(NONE, day), streakOf(done, day), streakOf(done, next)], [0, 1, 1]);
     for (const x of [null, 3, {}, { ...v, rev: 0 }, { ...v, day: 'x' }, { ...v, last: null }]) eq(checkDaily(x), undefined);
+  });
+  /** Hub, ki si zapomni klice, in shramba zavihka. */
+  const fakeHub = (have = []) => { const calls = []; return { calls, device: false, getAchievements: async () => have.map(key => ({ key })), ...Object.fromEntries(['awardXp', 'reportGame', 'submitScore', 'reportEvent', 'unlock'].map(n => [n, async (...a) => { calls.push([n, ...a]); }])) }; };
+  const fakeStore = () => { const m = {}; return { load: (k, d) => (k in m ? json(m[k]) : d), save: (k, v) => { m[k] = json(v); } }; };
+  const st = (id, seed = ROOMS[id].seed) => makeState(ROOMS[id], seed), names = c => c.map(x => x[0]), count = (c, n) => names(c).filter(x => x === n).length;
+
+  T('nagrade — tabela: XP po vrsti sobe, igralci, dnevna z rezultatom; vaja, obisk, izbira, preizkusna soba in gledalec nič', () => {
+    const xp = o => rewardOf(o)?.find(x => x[0] === 'awardXp')[1], rep = o => rewardOf(o).find(x => x[0] === 'reportGame')[1], m = 'igra';
+    for (const { id } of CAMPAIGN) { eq(xp({ mode: m, state: st(id) }), BIG.includes(id) ? XP.big : XP.room, id); eq(xp({ mode: m, state: st(id), rooms: { [id]: {} } }), XP.again); eq(xp({ mode: m, state: st(id, 'm5') }), XP.mixed); }
+    eq([XP.room, XP.big, XP.again, XP.mixed, XP.daily], [60, 90, 10, 40, 50]);
+    eq(rep({ mode: m, state: st('trgovina'), players: 3 }), { won: true, players: 3 });
+    const d = DAILY[0], r = rewardOf({ mode: 'dnevna', state: st(d.id, 'dnevna:2027-01-10'), daily: { day: '2027-01-10', ms: 184600, hints: 1 } });
+    eq(r.slice(0, 3), [['awardXp', 50, 'dnevna soba'], ['reportGame', { won: true, players: 1, score: 185, daily: true }], ['submitScore', 185, { seed: '2027-01-10', meta: { hints: 1, soba: d.id } }]]);
+    for (const mode of ['vaja', 'obisk', 'izbira']) eq(rewardOf({ mode, state: st('soba12') }), null, mode);
+    eq([rewardOf({ mode: m, state: st('preizkus') }), rewardOf({ mode: m, state: st('vzorec') }), rewardOf({ mode: m, state: st('trgovina'), players: 0 }), rewardOf({ mode: 'dnevna', state: st(d.id) })], [null, null, null, null]);
+  });
+  T('nagrade — natanko enkrat: dvakratni konec, osvežitev med oddajo, prevzem hosta; nič pri "soon" in na TV', async () => {
+    const o = { mode: 'igra', state: st('trgovina'), players: 2, gid: 'abc' }, store = fakeStore(), hub = fakeHub(), R = createRewards({ hub, store, live: () => true });
+    R.give(o); R.give(o); await R.idle(); await createRewards({ hub, store, live: () => true }).give(o); eq([count(hub.calls, 'awardXp'), count(hub.calls, 'reportGame')], [1, 1]);
+    eq(keyOf({ ...o, rev: 5 }), keyOf({ ...o, rev: 9 }), 'v družbi samo gid'); ok(keyOf({ state: o.state, rev: 5 }) !== keyOf({ state: o.state, rev: 9 }), 'sam: vsaka igra svoj ključ');
+    /* stran se zapre med prvim klicem: po osvežitvi gredo samo še preostali koraki */
+    const s2 = fakeStore(), h2 = fakeHub(); h2.awardXp = (...a) => { h2.calls.push(['awardXp', ...a]); return new Promise(() => {}); };
+    createRewards({ hub: h2, store: s2, live: () => true }).give(o); await new Promise(r => setTimeout(r, 5)); eq(names(h2.calls), ['awardXp']);
+    const h3 = fakeHub(); await createRewards({ hub: h3, store: s2, live: () => true }).check(EMPTY, NONE); eq(names(h3.calls), names(rewardOf(o)).slice(1));
+    for (const [live, device] of [[false, false], [true, true]]) { const h = fakeHub(), S = fakeStore(); h.device = device; const X = createRewards({ hub: h, store: S, live: () => live }); X.give(o); X.check({ ...EMPTY, rooms: { trgovina: { stars: 3 } } }, NONE); await X.idle(); eq(h.calls, []); eq(S.load('optikova-hisa:nagrade', null), null); }
+  });
+  T('nagrade — dosežki iz napredka (tudi izpred objave), enkrat; vsi v katalogu in vsi dosegljivi', async () => {
+    const all = Object.fromEntries(CAMPAIGN.map(r => [r.id, { stars: 3, hints: 0, ms: 1 }])), days = n => Object.fromEntries(Array.from({ length: n }, (_, i) => [dailySeed(new Date(Date.UTC(2027, 0, 28 + i, 12))), { ms: 1, hints: 0, at: i }]));
+    eq(earned(EMPTY, NONE), []); eq(earned({ ...EMPTY, rooms: { trgovina: { stars: 1 } } }, NONE), ['prva-soba']);
+    const full = earned({ rooms: all, mixed: { klet: { n: 1, ms: 1, stars: 3 } }, shards: SHARDS.map(s => s.id), ends: ROOMS.soba12.exit.choice.map(c => c.id) }, { last: days(7) });
+    eq([...full, 'skupaj', 'cetverica'].sort(), gameAch('optikova-hisa', { hidden: true }).map(a => a.key).sort());
+    for (const k of full) ok(achDef('optikova-hisa', k), k);
+    eq([longestStreak(days(6)), longestStreak(days(9)), longestStreak({ '2027-01-01': 1, '2027-01-03': 1 })], [6, 9, 1]);
+    const h = fakeHub(['prva-soba']), R = createRewards({ hub: h, store: fakeStore(), live: () => true }), p = { ...EMPTY, rooms: { trgovina: { stars: 3 } } }; R.check(p, NONE); await R.check({ ...p, mixed: { klet: { n: 1, ms: 1, stars: 1 } } }, NONE); await R.check(p, NONE); eq(h.calls, [['unlock', 'premesana']]);
+  });
+  T('nagrade — vsaka naloga ima dogodek, ki ga igra res pošlje; samo dnevna soba odda rezultat; držala v katalogu', ctx => {
+    if (!ctx?.games) return 'preskočeno (brez games.json)';
+    const g = ctx.games.find(x => x.id === 'optikova-hisa'), sent = new Set(), scores = [];
+    for (const o of [{ mode: 'igra', state: st('trgovina'), players: 4 }, { mode: 'igra', state: st('klet', 'm1') }, { mode: 'dnevna', state: st(DAILY[0].id, 1), daily: { day: '2027-01-10', ms: 1000, hints: 0 } }]) for (const [n, a] of rewardOf(o)) {
+      if (n === 'reportEvent') sent.add(a); if (n === 'reportGame') { const ev = gameEvents({ game: g.id, ...a }); ev.forEach(e => sent.add(e.name)); if (ev.some(e => e.name === 'score:optikova-hisa')) scores.push(o.mode); }
+    }
+    eq(scores, ['dnevna']); eq([g.scoreOrder, g.scoreUnit], ['asc', 's']); ok(g.quests.length >= 7 && g.quests.length <= 8 && 'emhw'.split('').every(t => g.quests.some(q => q.tier === t)));
+    for (const q of g.quests) ok(sent.has(q.event) && q.from, q.id);
+    const I = GAME_ITEMS.filter(i => i.game === 'optikova-hisa'); eq(GAME_SLOTS['optikova-hisa'], ['drzalo']); eq(I.length, 6); eq(I.filter(i => i.unlock?.free).length, 1); eq(new Set(I.filter(i => i.price).map(i => i.price)).size, 4);
+    for (const i of I) { ok(i.value.rim.length === 3 && i.value.rim.every(c => /^#[0-9a-f]{6}$/.test(c)), i.id); if (ctx.schemaSql) ok(ctx.schemaSql.includes(`('${i.id}', 'game'`), i.id); }
   });
   T('meja — engine/, rooms/ in daily/ brez DOM, časa, naključja in prikaza', async () => {
     const files = [...['locks', 'room', 'solver', 'rng'].map(f => `engine/${f}.js`), 'rooms/index.js', 'rooms/tablica.js', 'rooms/ura.js', 'rooms/sef.js', 'rooms/shards.js', ...['common', 'index', 'attempt'].map(f => `daily/${f}.js`), ...Object.values(ROOMS).map(r => `${r.daily ? 'daily' : 'rooms'}/${r.id}.js`)];

@@ -4171,3 +4171,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Vsaka rešena soba kampanje ima po prvem koncu tudi nove šifre, sam ali v družbi; rezultat gre v `progress.mixed` in kampanje ne spremeni. Na podstrešju je vsak dan ena od šestih kratkih sob, za vse enaka, šteje prvi poskus (`game_saves`, slot `dnevna`). Igra ostaja `"soon"`.
 - Preverjeno: 197 testov igre v 9,4 s, vsi testi 1111/1111 (262.3 s); 12 sob × 6 semen na posnetkih, vseh šest dnevnih sob z dotikom do konca, tri premešane sobe, 3 igralci v družbi, polnoč, osvežitev, menjave sob brez rasti pomnilnika, konzola čista.
 - Ni preverjeno: koliko časa za dnevno sobo potrebuje človek, pravi telefon, zvok na posluh, prava Supabase, igra z ljudmi. Podrobnosti: dnevnik v `prompts/optikova-hisa/NACRT.md`. Naslednje: faza 12.
+
+## Optikova hiša: slepi preizkus, slike, glasba in nagrade (serija optikova-hisa, faza 12, 23. 12. 2026)
+
+- Slepi preizkus štirih sob s podagentoma (brez namigov) in popravki nejasnosti; slike poglavij in koncev, glasba, `rewards.js` (XP, lestvica dnevne sobe, dosežki, naloge), slot `drzalo` v trgovini. Igra ostaja `"soon"`: preklop, trgovina na pravi Supabase in push čakajo potrditev.
+- Preverjeno: vsi testi 1115/1116 (padla je samo tema neobjavljene igre; prestavljena med korake preklopa, prizadeti testi ponovljeni uspešno); cela kampanja z botom na praznem profilu, trije konci, dnevna, premešana, 3 igralci z odhodom hosta, tipkovnica, sivine, brez slik, brez CDN, telefon pokončno in ležeče.
+- Ni preverjeno: igra z ljudmi, pravi telefon, zvok na posluh, prava Supabase. Podrobnosti: dnevnik v `prompts/optikova-hisa/NACRT.md`.

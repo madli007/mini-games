@@ -1,6 +1,7 @@
-/* OPTIKOVA HIŠA — videz: temna lesena hiša, medenina, stekla. Barve igre so samo tu (tema v shared/themes.js pride ob objavi). */
+/* OPTIKOVA HIŠA — videz: temna lesena hiša, medenina, stekla. Barve igre so tu, poudarek in odtenek huba v shared/themes.js. */
 body.oh { --bg: #14100e; --ink: #f3e9d6; --dim: #b9a98f; --line: rgba(243,233,214,.2); --glass: rgba(24,18,15,.78); --gold: #e2b25a;
   --mg-accent: #e2b25a; --mg-yellow: #e2b25a; --mg-text: #f3e9d6; --mg-dim: #b9a98f; --mg-panel: #231a15; --mg-line: #57442f; background: radial-gradient(ellipse at 50% 0, #3a2a1e, var(--bg) 70%) fixed; color: var(--ink); }
+body.oh.mg-themed { background: radial-gradient(ellipse at 50% 0, #3a2a1e, #14100e 70%) fixed; }
 .oh [hidden] { display: none !important; }
 .oh-play { overflow: hidden; height: 100dvh; overscroll-behavior: none; } .oh-play > .mg-header, .oh-play > .mg-guestbar { display: none; } body.oh-play::after { display: none; }
 .oh-menu { max-width: 640px; display: grid; gap: 14px; } .oh-menu :is(h1, h2, p) { margin: 0; } .oh-menu h2 { margin-bottom: 10px; font: 700 20px/1.2 Georgia, serif; color: var(--gold); }
@@ -54,7 +55,7 @@ body.oh { --bg: #14100e; --ink: #f3e9d6; --dim: #b9a98f; --line: rgba(243,233,21
 #tools { display: flex; flex-wrap: wrap-reverse; gap: 8px; align-items: center; white-space: nowrap; }
 #tools b { color: var(--gold); }
 #inv { margin-left: auto; display: flex; gap: 6px; }
-#inv span { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--gold); background: var(--glass); font-weight: 600; animation: pop .35s; }
+#tools #inv button { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--gold); background: var(--glass); font-weight: 600; animation: pop .35s; }
 @keyframes pop { 0% { transform: scale(.4); } 70% { transform: scale(1.12); } }
 #lenses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .lens { position: relative; min-height: 68px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 18px; font-size: 13.5px; color: var(--ink); border: 2px solid color-mix(in srgb, var(--c) 55%, transparent); transition: background .15s, color .15s; }
@@ -78,7 +79,7 @@ body.oh { --bg: #14100e; --ink: #f3e9d6; --dim: #b9a98f; --line: rgba(243,233,21
 #spots button { position: absolute; left: -9999px; white-space: nowrap; }
 #spots button:focus { left: 0; }
 #load { position: fixed; inset: 0; margin: 0; display: grid; place-items: center; background: var(--bg); color: var(--dim); transition: opacity .5s; pointer-events: none; padding: 20px; text-align: center; }
-@media (max-width: 480px) { #tools { gap: 6px; } #tools button, #inv span { padding: 0 9px; font-size: 13.5px; gap: 5px; } }
+@media (max-width: 480px) { #tools { gap: 6px; } #tools button, #tools #inv button { padding: 0 9px; font-size: 13.5px; gap: 5px; } }
 @media (min-width: 760px), (max-height: 500px) {
   #bottom { display: grid; grid-template-columns: 1fr minmax(360px, 520px) 1fr; align-items: end; }
   #acts { grid-column: 1 / -1; } #tools { grid-column: 1; grid-row: 2; } #lenses { grid-column: 2; grid-row: 2; }
@@ -125,3 +126,17 @@ button.oh-roof { padding: 0; font: inherit; color: var(--ink); background: none;
 .oh-daily h2 small { float: right; font-size: 16px; color: var(--ink); } .oh-menu .oh-next { margin-top: 10px; color: var(--dim); font-size: 15px; } .oh-end .oh-time { margin: 0; font: 700 44px/1.2 Georgia, serif; color: var(--gold); font-variant-numeric: tabular-nums; }
 .oh-lenses { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; } .oh-lenses li { display: flex; gap: 12px; align-items: center; } .oh-lenses svg { flex: none; width: 30px; height: 30px; fill: currentColor; color: var(--c); }
 #clock { align-self: center; padding: 9px 12px; border-radius: 12px; background: var(--glass); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* držalo stekel (trgovina, samo videz): okvir gumbov in rob zaslona ob menjavi */
+#play { --rim: #c79a45; --rim-hi: #f3d58c; --rim-lo: #6e4f1c; }
+#lenses .lens:not(.none, .theirs) { box-shadow: 0 0 0 1px var(--rim-lo), 0 0 0 3px var(--rim), 0 0 0 4px var(--rim-hi); }
+#lenses .lens[aria-pressed=true] { box-shadow: 0 0 0 1px var(--rim-lo), 0 0 0 3px var(--rim), 0 0 0 4px var(--rim-hi), 0 0 22px 4px color-mix(in srgb, var(--c) 60%, transparent); }
+#lenses .lens:focus-visible { outline-offset: 5px; }
+#edge { position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0; border: 7px solid var(--rim); box-shadow: inset 0 0 0 2px var(--rim-hi), inset 0 0 26px 4px var(--rim-lo); } #edge.on { animation: edge .5s ease-out; }
+@keyframes edge { 0% { opacity: 0; transform: scale(1.03); } 30% { opacity: .95; transform: none; } 100% { opacity: 0; } }
+/* slike poglavij in konca */
+.oh-pic { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin: 0 0 12px; background: #1a120d; }
+#load.chapter { pointer-events: auto; cursor: pointer; } #load.chapter > span { display: grid; gap: 4px; width: min(560px, 90vw); } #load.chapter b { font: 700 34px/1.2 Georgia, serif; color: var(--gold); } #load.chapter small { font-size: 16px; }
+#load.failed { pointer-events: auto; color: var(--ink); line-height: 1.5; } #load.failed :is(button, a) { margin: 14px 4px 0; }
+/* lestvica dnevne sobe in glasba */
+.oh-board { margin-top: 12px; } .oh-board summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--gold); font-weight: 700; } .oh-board summary::before { content: '▸'; margin-right: 8px; } .oh-board[open] summary::before { content: '▾'; }
+.oh-vol { display: flex; align-items: center; gap: 12px; min-height: 44px; } .oh-vol input { flex: 1; min-width: 0; height: 44px; accent-color: var(--gold); }

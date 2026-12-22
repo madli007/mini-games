@@ -23,6 +23,9 @@ import aluEnote from '../games/alu-obramba/art/enote/art.config.js';
 import aluHale from '../games/alu-obramba/art/hale/art.config.js';
 import aluSef from '../games/alu-obramba/art/sef/art.config.js';
 import aluZgodba from '../games/alu-obramba/art/zgodba/art.config.js';
+import optikaArt from '../games/optikova-hisa/art/art.config.js';
+import { chapterPic, endIds, endPic } from '../games/optikova-hisa/art/pictures.js';
+import { ROOMS as OPTIKA_ROOMS } from '../games/optikova-hisa/rooms/index.js';
 import kzVisoki from '../games/kazino/art/visoki/art.config.js';
 import kzOzadja from '../games/kazino/art/ozadja/art.config.js';
 import { CONFIG as ZLATOROG } from '../games/kazino/machines/zlatorog.js';
@@ -31,7 +34,8 @@ import { CONFIG as ZLATOROG } from '../games/kazino/machines/zlatorog.js';
 const CONFIGS = { arkana: arkanaArt, hub: hubArt, pinball: pinballArt, 'arkana/portreti': portretiArt, 'arkana/pokrajine': pokrajineArt,
   'arkana/boti': botiArt, 'arkana/mize': mizeArt, 'arkana/ikone': ikoneArt,
   'kazino/simboli': kzSimboli, 'kazino/visoki': kzVisoki, 'kazino/ozadja': kzOzadja,
-  'alu-obramba/enote': aluEnote, 'alu-obramba/hale': aluHale, 'alu-obramba/sef': aluSef, 'alu-obramba/zgodba': aluZgodba };
+  'alu-obramba/enote': aluEnote, 'alu-obramba/hale': aluHale, 'alu-obramba/sef': aluSef, 'alu-obramba/zgodba': aluZgodba, 'optikova-hisa': optikaArt };
+const OPTIKA_ENDS = endIds();
 
 const items = [
   { id: 'a', name: 'A', group: 'G1', prompt: 'pa' },
@@ -121,6 +125,13 @@ export function artToolsTests(test, { eq, ok }) {
     const her = hubArt.items().find(i => i.id === 'herodle').prompt;
     ok(/no character/i.test(her) && /nothing from Marvel or DC/.test(her), 'Herodle: le nevtralen motiv');
     return `${Object.keys(HUB_ART).length}/${ids.size} slik`;
+  });
+  test('art: Optikova hiša — vsak konec ima svojo sliko, ime datoteke ga ne izda, brez slike prazno', () => {
+    const ids = optikaArt.items().map(i => i.id), ends = OPTIKA_ROOMS.soba12.exit.choice;
+    eq([...OPTIKA_ENDS].sort(), ends.map(c => c.id).sort());
+    ok(ids.every(id => !ends.some(c => id.includes(c.id))) && ids.length === 3 + ends.length, 'imena');
+    eq([endPic('ni-konca'), chapterPic(9)], ['', '']);
+    const seen = ends.map(c => endPic(c.id)).filter(Boolean); eq(new Set(seen).size, seen.length, 'različne slike');
   });
   test('art: kampanja Arkane — portret za vsak dvoboj in izziv, ozadje za vsako pokrajino, ročni opisi', () => {
     const pIds = new Set(portretiArt.items().map(i => i.id)), rIds = new Set(pokrajineArt.items().map(i => i.id));

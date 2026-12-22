@@ -1,4 +1,4 @@
-/* OPTIKOVA HIŠA — daily/popotna.js: postavitev dnevne sobe »Popotna miza«: zemljevid s kraji, kompas s pokrovom in stojalo za svečo z urami. */
+/* OPTIKOVA HIŠA — daily/popotna.js: postavitev dnevne sobe »Popotnikov kot«: zemljevid s kraji, kompas s pokrovom in stojalo za svečo z urami. */
 import * as THREE from 'three';
 import { box, cyl, disc, lam, shiny } from '../kit.js';
 import { drawSymbol } from '../symbols.js';
@@ -53,7 +53,7 @@ export function build(room, data) {
   { const h = clue('kompas/ura', group(post, [-0.04, 0, 0.02])); for (let i = 0; i <= data.hour; i++) { const last = i === data.hour; decal(h, last ? 0.13 : 0.07, last ? 0.062 : 0.056, K.round, { toplota: last ? 0.9 : 0.44 }, [last ? 0.02 : 0, mark(i), 0.002]); } }
   const slide = group(post, [-0.2, 0, 0.02]); solid(slide, box(0.05, 0.05, 0.02), M.red, { x: 'soft', temp: 0.2, lines: false }); solid(slide, new THREE.CylinderGeometry(0.03, 0.03, 0.014, 3).rotateX(Math.PI / 2), M.red, { x: 'soft', temp: 0.2, lines: false, at: [0.045, 0, 0] }).rotation.z = -Math.PI / 2;
   knobs(K, 'kompas', 'kompas', side, { gap: 0.4, r: 0.075, y: -0.5, turn(i, v) { if (i) slide.position.y = mark(wrap(v)); else hand.rotation.z = -v * Math.PI / 8; } });
-  ['zvezda', 'sveca'].forEach((n, i) => { solid(side, box(0.1, 0.1, 0.01), M.ivory, { x: 'soft', temp: 0.15, lines: false, cast: false, at: [(i - 0.5) * 0.4, -0.355, 0.006] }); decal(side, 0.084, 0.084, glyphs(96, 96, c => drawSymbol(c, n, 48, 48, 88)), MARK, [(i - 0.5) * 0.4, -0.355, 0.013]); });
+  ['kompas', 'sveca'].forEach((n, i) => { solid(side, box(0.1, 0.1, 0.01), M.ivory, { x: 'soft', temp: 0.15, lines: false, cast: false, at: [(i - 0.5) * 0.4, -0.355, 0.006] }); decal(side, 0.084, 0.084, glyphs(96, 96, c => drawSymbol(c, n, 48, 48, 88)), MARK, [(i - 0.5) * 0.4, -0.355, 0.013]); });
   K.card(side, 0.56, 0.24, ['Kazalec kaže kot igla.', 'Sveča gori od vrha:', 'kje je ugasnila?'], [-0.28, -0.16, 0.012], 38);
   const open2 = K.niche(side, [0.48, -0.5, 0.012], 'brada', 'kompas');
   K.clutter();

@@ -153,7 +153,7 @@ export function build(room, data) {
   pipe(lift, [[0.5, 0.9, 0.1], [0.5, 2.6, 0.1]], 0.012, 'solid');
   const shelf = group(S, [0.35, 0, 0.18]);
   for (const y of [0.5, 1.05, 1.6]) solid(shelf, box(2.1, 0.035, 0.32), M.wood, { temp: 0.11, at: [0, y, 0] }); for (const x of [-1.05, 1.05]) solid(shelf, box(0.035, 1.64, 0.32), M.dark, { at: [x, 0.82, 0] });
-  P.skull(shelf, [-0.72, 1.07, 0]); P.cat(shelf, [0.62, 1.07, 0]);
+  P.skull(shelf, [-0.72, 1.07, 0]); P.nest(shelf, [0.62, 1.07, 0]);
   [['#7a3f22', 0.2], ['#3f5a4a', 0.26], ['#8a7a3a', 0.18], ['#54414e', 0.24], ['#7a3f22', 0.22], ['#3f5a4a', 0.19]].forEach(([c, h], i) => { const g = group(shelf, [-0.86 + i * 0.2, 1.62, 0]); solid(g, cyl(0.062, h, 20), lam(c), { x: 'soft', temp: 0.1, lines: false, at: [0, h / 2, 0] }); solid(g, cyl(0.026, 0.07, 14), black, { x: 'solid', temp: 0.1, lines: false, at: [0, h + 0.03, 0] }); solid(g, box(0.07, 0.07, 0.004), M.ivory, { x: null, temp: 0.12, lines: false, cast: false, at: [0, h / 2, 0.062] }); });
   for (const [x, w, h, c] of [[-0.7, 0.5, 0.3, '#5c4640'], [0.0, 0.36, 0.22, '#6e5a44'], [0.6, 0.6, 0.34, '#4c5048']]) solid(shelf, box(w, h, 0.26), lam(c), { temp: 0.09, at: [x, 0.52 + h / 2, 0] });
   P.web(N, -2.26, 2.4, 0.6); P.mouse(S, -1.6); P.paws([1.9, 1.7], [-1.6, 0.6]); P.man([-0.55, 0, 0.55], 0.7);

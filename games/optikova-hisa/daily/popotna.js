@@ -1,4 +1,4 @@
-/* OPTIKOVA HIŠA — daily/popotna.js: dnevna soba »Popotna miza«: poti po zemljevidu in kompas s svečo. */
+/* OPTIKOVA HIŠA — daily/popotna.js: dnevna soba »Popotnikov kot«: poti po zemljevidu in kompas s svečo. */
 import { rngFrom, rint, rnd, shuffle } from '../engine/rng.js';
 import { dailyRoom, range, same } from './common.js';
 
@@ -33,7 +33,7 @@ function vary(seed) {
 export const drawn = d => [...d.routes].sort((a, b) => Math.min(...a) - Math.min(...b));
 
 export default dailyRoom({
-  id: 'popotna', name: 'Popotna miza', vary,
+  id: 'popotna', name: 'Popotnikov kot', vary,
   puzzles: [
     {
       id: 'pot', name: 'Zemljevid', uses: ['uv', 'preteklost'], lock: { type: 'order', n: 12, k: 4 },

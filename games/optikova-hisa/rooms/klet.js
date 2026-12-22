@@ -60,7 +60,7 @@ function vary(seed) {
 
   let counts, warm;
   do { counts = Array.from({ length: BUNCHES }, () => 1 + rint(r, 9)); } while (new Set(counts).size < 7);
-  do warm = mix(BUNCHES).slice(0, 3); while (new Set(warm.map(i => counts[i])).size < 3 || warm.some((k, i) => i && [1, BUNCHES - 1].includes(Math.abs(k - warm[i - 1]))));      // sled gre vedno čez venec
+  do warm = mix(BUNCHES).slice(0, 3); while (new Set(warm.map(i => counts[i])).size < 3 || warm.some((k, i) => i && [1, BUNCHES - 1].includes(Math.abs(k - warm[i - 1]))) || [1, -1].some(d => warm.every((k, i) => !i || counts[k] - counts[warm[i - 1]] === d)));      // sled gre vedno čez venec, zaporedne številke (1 2 3) bi kdo uganil
   return { glasses: { marks, order, cards }, barrels: { goal: [...barrels.goal], uv: [...barrels.uv], past: [...barrels.past] }, vine: { counts, warm } };
 }
 const rulesOf = d => d.glasses.cards.filter(Boolean);
@@ -71,7 +71,7 @@ const code = ({ vine: { counts, warm } }) => warm.map(i => counts[i]);
 export const barrelText = (i, values, lenses) => `${i + 1}. sod${lenses.includes('rentgen') ? `: ${values[i]}/${CAPS[i]}` : ''}`;
 
 export default {
-  id: 'klet', name: 'Vinska klet', v: 1, seed: 'klet-1',
+  id: 'klet', name: 'Vinska klet', v: 2, seed: 'klet-1',
   lenses: ['toplota', 'uv', 'rentgen', 'preteklost'], pairs: [['toplota', 'preteklost']],
   vary,
   items: [{ id: 'tolkalo', name: 'Tolkalo za vrata', icon: '🚪', say: 'Tolkalo v obliki trte. Sodi na vrata.' }],

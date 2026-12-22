@@ -94,7 +94,7 @@ export function build(room, data) {
   const green = K.lensGlass(box1, [0, 0.075, 0], '#35b56c', { r: 0.105, glow: '#0c4424' }); green.rotation.x = -Math.PI / 2;
   grab('miza', box1, [0, 0.09, 0], [0.36, 0.14, 0.34], { take: 'zeleno' });
   P.tea(table, [-0.42, 0.87, 0.12]);
-  solid(table, box(0.3, 0.004, 0.22), M.white, { x: null, temp: 0.13, lines: false, at: [-0.12, 0.873, -0.1] }).rotation.y = 0.2; for (const [x, z, r] of [[-0.6, -0.12, 0.4], [-0.52, -0.16, 0.2]]) solid(table, cyl(0.012, 0.22, 8).rotateX(Math.PI / 2), M.brass, { x: 'bone', temp: 0.11, lines: false, at: [x, 0.884, z] }).rotation.y = r;
+  solid(table, box(0.24, 0.012, 0.2), lam('#7d6f86'), { x: null, temp: 0.13, lines: false, at: [-0.12, 0.876, -0.1] }).rotation.y = 0.2; for (const [x, z, r] of [[-0.6, -0.12, 0.4], [-0.52, -0.16, 0.2]]) solid(table, cyl(0.012, 0.22, 8).rotateX(Math.PI / 2), M.brass, { x: 'bone', temp: 0.11, lines: false, at: [x, 0.884, z] }).rotation.y = r;
 
   /* ---------- vrata z okencem ---------- */
   const out = K.door(E, -0.7), [HX, HY] = out.at, eye = group(out.door, [0.47, 1.56, 0.045]);
@@ -107,7 +107,7 @@ export function build(room, data) {
   const low = group(S, [-0.85, 0, 0.2]);
   for (const y of [0.42, 1.0, 1.58]) solid(low, box(1.4, 0.035, 0.36), M.wood, { temp: 0.11, at: [0, y, 0] });
   for (const x of [-0.7, 0.7]) solid(low, box(0.035, 1.62, 0.36), M.dark, { at: [x, 0.81, 0] });
-  const junk = group(low); P.skull(junk, [-0.42, 1.02, 0]); P.cat(junk, [0.3, 1.02, 0]);
+  const junk = group(low); P.skull(junk, [-0.42, 1.02, 0]); P.nest(junk, [0.3, 1.02, 0]);
   for (const [x, y, w, h, c] of [[0.1, 1.6, 0.3, 0.2, '#8b6a45'], [-0.45, 1.6, 0.24, 0.3, '#5d6a52'], [-0.35, 0.44, 0.4, 0.3, '#8b6a45'], [0.35, 0.44, 0.34, 0.24, '#6a5a72']]) solid(y > 1 ? junk : low, box(w, h, 0.26), lam(c), { temp: 0.09, at: [x, y + h / 2, 0] });
   for (const [x, l] of [[0.42, 0.05], [0.5, 0.07], [0.57, 0.045]]) solid(junk, new THREE.TorusGeometry(l, 0.012, 8, 20), M.brass, { x: 'bone', temp: 0.1, lines: false, at: [x, 1.6 + l, 0.02 + l] });
   P.man([0.0, 0, 1.12], 0.05, { lean: 0.32 });

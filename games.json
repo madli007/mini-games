@@ -691,6 +691,18 @@
     "mode": "realtime",
     "tags": ["miselna", "co-op", "kampanja"],
     "status": "soon",
-    "color": "#e2b25a"
+    "scoreOrder": "asc",
+    "scoreUnit": "s",
+    "color": "#e2b25a",
+    "quests": [
+      { "id": "soba", "tier": "e", "text": "Reši sobo v Optikovi hiši", "event": "play:optikova-hisa", "target": 1, "from": "2026-12-24" },
+      { "id": "dnevna", "tier": "m", "text": "Reši dnevno sobo v Optikovi hiši", "event": "daily:optikova-hisa", "target": 1, "from": "2026-12-24" },
+      { "id": "skupaj", "tier": "m", "text": "Reši sobo Optikove hiše v družbi", "event": "optikova-hisa:skupaj", "target": 1, "from": "2026-12-24" },
+      { "id": "dnevna-sam", "tier": "h", "text": "Reši dnevno sobo v Optikovi hiši brez namiga", "event": "optikova-hisa:dnevna-namigi", "target": 1, "cmp": "lte", "goal": 0, "from": "2026-12-24" },
+      { "id": "dnevna-5min", "tier": "h", "text": "Reši dnevno sobo v Optikovi hiši v manj kot 5 minutah", "event": "score:optikova-hisa", "target": 1, "cmp": "lte", "goal": 299, "from": "2026-12-24" },
+      { "id": "premesana", "tier": "h", "text": "Reši premešano sobo v Optikovi hiši", "event": "optikova-hisa:premesana", "target": 1, "from": "2026-12-24" },
+      { "id": "w-dnevne-3", "tier": "w", "text": "Reši 3 dnevne sobe v Optikovi hiši ta teden", "event": "daily:optikova-hisa", "target": 3, "from": "2026-12-24" },
+      { "id": "w-sobe-3", "tier": "w", "text": "Reši 3 sobe v Optikovi hiši ta teden", "event": "play:optikova-hisa", "target": 3, "from": "2026-12-24" }
+    ]
   }
 ]

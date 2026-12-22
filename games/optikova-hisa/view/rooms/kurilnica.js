@@ -117,7 +117,7 @@ export function build(room, data) {
   for (let i = 0; i < 26; i++) { const m = solid(bin, new THREE.DodecahedronGeometry(0.09 + K.noise() * 0.06), coal, { x: 'soft', temp: 0.08, lines: false, at: [(K.noise() - 0.5) * 1.0, 0.2 + K.noise() * 0.3, (K.noise() - 0.5) * 0.55] }); m.rotation.set(K.noise() * 3, K.noise() * 3, 0); }
   const spade = group(bin, [0.75, 0, 0.15]); spade.rotation.z = -0.16; solid(spade, cyl(0.016, 1.1, 10), M.wood, { x: 'soft', temp: 0.12, lines: false, at: [0, 0.75, 0] }); solid(spade, box(0.2, 0.26, 0.02), M.steel, { x: 'solid', temp: 0.1, at: [0, 0.14, 0] });
   const seat = group(S, [0.95, 0, 0.3]); solid(seat, box(1.5, 0.06, 0.42), M.furniture, { ...old, at: [0, 0.48, 0] }); for (const x of [-0.65, 0.65]) solid(seat, box(0.06, 0.46, 0.36), M.dark, { at: [x, 0.23, 0] }); P.cat(seat, [-0.4, 0.51, 0]); P.tea(seat, [0.35, 0.51, 0.05]);
-  P.web(S, -2.26, 2.4, 0.6); P.mouse(E, 1.5); P.paws([1.7, -0.6], [-0.4, 1.7]); P.man([-0.75, 0, 0.3], 0.35, { lean: 0.3 });
+  P.coats(S, 0.95); P.web(S, -2.26, 2.4, 0.6); P.mouse(E, 1.5); P.paws([1.7, -0.6], [-0.4, 1.7]); P.man([-0.75, 0, 0.3], 0.35, { lean: 0.3 });
   tube(E, [[0.75, 0.3, 0.07], [2.1, 0.3, 0.07], [2.1, 2.7, 0.07]], 0.045, rust); tube(E, [[0.75, 0.3, 0.07], [0.75, 0.02, 0.07]], 0.045, rust);
 
   item('kljuc', { at: key, used: keyIn, spot: 'rocaji' });

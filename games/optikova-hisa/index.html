@@ -31,6 +31,7 @@
       <div id="crew" aria-label="Soigralci" hidden></div>
     </header>
     <div id="rings" aria-hidden="true"></div>
+    <div id="edge" aria-hidden="true"></div>
     <div id="coop" hidden><div id="offer" role="alert" hidden></div><div id="feed" role="status"></div></div>
     <nav id="spots" aria-label="Predmeti v sobi"></nav>
     <section id="notes" hidden></section>
@@ -46,6 +47,15 @@
     </footer>
   </main>
   <p id="load">Nalagam …</p>
-  <script type="module" src="game.js"></script>
+  <script type="module">
+    /* Brez knjižnice za 3D (CDN) ali katerega od modulov igra ne more steči: pove zakaj, namesto da ostane »Nalagam …«. */
+    import('./game.js').catch(e => {
+      console.error(e);
+      const el = document.getElementById('load');
+      el.hidden = false; el.classList.add('failed');
+      el.innerHTML = '<span><b>Igre ni bilo mogoče naložiti.</b><br>Za 3D sobe potrebuje knjižnico s spleta (cdn.jsdelivr.net). Preveri povezavo ali blokiranje vsebine in poskusi znova.<br><button type="button" class="mg-btn mg-btn--primary">Poskusi znova</button> <a class="mg-btn" href="../../index.html">Na nadzorno ploščo</a></span>';
+      el.querySelector('button').onclick = () => location.reload();
+    });
+  </script>
 </body>
 </html>

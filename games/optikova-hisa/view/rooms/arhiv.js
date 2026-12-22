@@ -175,7 +175,9 @@ export function build(room, data) {
   grab('platno', W, [0, 1.1, 0.12], [OW, 2.0, 0.04], { exit: true });
   spot('police', 'Police s stekli', E, [-0.5, 1.1, 0.2], [3.7, 2.2, 0.4], { wall: E, view: { at: [-0.5, 1.15, 0.2], w: 2.4, h: 2.1, clip: 0.9 }, text: { note: 'Na vsakem steklu je leto. Zadnje je 1974.' } });
 
+  const ladder = P.ladder(S, 0.95);
   return Object.assign(K, {
+    visit: { clear: [ladder] },
     size: HALF / 2.3,
     refresh(s) { const on = both(s), ok = s.solved.includes('projektor'); shine.visible = on; parts.visible = on && !ok; whole.visible = ok; beam.visible = s.solved.includes('klop'); },
     poses: {

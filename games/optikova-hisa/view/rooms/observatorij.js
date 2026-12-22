@@ -130,6 +130,7 @@ export function build(room, data) {
   /* ---------- vzdušje ---------- */
   K.windowAt(E, 0.9, 1.62); P.mouse(E, -1.6); P.web(N, 0.45, 2.36, 0.5);
   { const g = group(scene, [2.02, 0, -1.1]); solid(g, cyl(0.16, 0.06, 28), M.dark, { ...plain, at: [0, 0.03, 0] }); solid(g, cyl(0.03, 0.62, 12), gold, { ...plain, x: 'solid', at: [0, 0.36, 0] }); solid(g, new THREE.SphereGeometry(0.2, 32, 20), lam('#2f5a7a'), { past: lam('#4a7aa0'), x: 'soft', temp: 0.13, at: [0, 0.86, 0] }); solid(g, new THREE.TorusGeometry(0.24, 0.012, 8, 48).rotateY(0.4), gold, { ...plain, x: 'solid', temp: 0.13, at: [0, 0.86, 0] }); }
+  P.ledge(S, 1.0, 1.55);
   { const g = group(S, [1.0, 0, 0.28]); solid(g, box(1.1, 0.05, 0.46), M.furniture, { ...oak, at: [0, 0.78, 0] }); for (const x of [-0.5, 0.5]) solid(g, box(0.05, 0.76, 0.42), M.dark, { at: [x, 0.38, 0] }); for (let i = 0; i < 4; i++) solid(g, cyl(0.035, 0.5, 14).rotateZ(Math.PI / 2), M.ivory, { ...plain, x: 'soft', temp: 0.12, at: [-0.15, 0.84 + (i === 3 ? 0.06 : 0), -0.1 + (i % 3) * 0.075] }); P.tea(g, [0.36, 0.805, 0.05]); }
 
   spot('kupola', 'Kupola', N, [...DOME, 0.08], [1.24, 1.24, 0.16], { wall: N, view: { w: 1.3, h: 1.34, clip: 0.45 }, text: { note: s => (s.solved.includes('karta') ? 'Nebo je jasno.' : 'Loputa kupole je zaprta.') } });

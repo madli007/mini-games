@@ -45,7 +45,7 @@ export function createPlayer(canvas, makeHud, hooks) {
   const viewOf = s => (s.after && s.lock && isSolved(state, s.lock) ? s.after : s.view);
 
   const hud = makeHud({
-    lens: setLens, stack, split: () => wear(base), back, pin, act, quit: () => hooks.quit(), hint: () => { if (busy) return; if (visit) hud.shardHints(visit.shard.name, hintsOf(visit.shard, visit.data), () => visit.s, () => { visit.s = nextHint(visit.s); }); else if (!net?.watch) hud.hints(room, () => state, askHint); }, ask: m => net?.ask(m),
+    lens: setLens, stack, split: () => wear(base), back, pin, act, quit, tell: i => { const it = itemOf(room, i); hud.say((net && it.sayNet) || it.say || `${it.name}.`, 5000); }, hint: () => { if (busy) return; if (visit) hud.shardHints(visit.shard.name, hintsOf(visit.shard, visit.data), () => visit.s, () => { visit.s = nextHint(visit.s); }); else if (!net?.watch) hud.hints(room, () => state, askHint); }, ask: m => net?.ask(m),
     button: a => (a.t === 'skip' ? skip() : act(a)), sound: () => hooks.sound(),
   }, (list, changed) => { if (changed) hooks.notes(list); refit(); });
 
@@ -96,7 +96,7 @@ export function createPlayer(canvas, makeHud, hooks) {
     const shown = mate ? pairKey([pick, mate.lens]) : pick;
     lensBar(); if (room.exit.through) acts(); refit();
     if (shown === L.mode) return;
-    dim(); L.set(shown, performance.now()); sound.lensSound(shown); dirty = true;
+    dim(); L.set(shown, performance.now()); sound.lensSound(shown); if (!calm) hud.edge(); dirty = true;
   }
   function setLens(m, auto = false) {
     if ((busy && !auto) || (m !== 'oko' && !auto && !mine().includes(m))) return;
@@ -128,7 +128,10 @@ export function createPlayer(canvas, makeHud, hooks) {
       act({ t: 'use', item: tool, on: s.lock });
     }
   }
-  function back() { if (C.focus && !busy) look(null); }
+  let backAt = -1e4;
+  function back() { if (C.focus && !busy) { look(null); backAt = performance.now(); } }
+  /** × stoji tam, kjer je bil prej »Nazaj«: dvojni dotik ali držan Escape ne sme zapreti sobe. */
+  function quit() { if (performance.now() - backAt > 600) hooks.quit(); }
 
   /* ---------- dejanja in dogodki ---------- */
   function act(a) {
@@ -215,7 +218,7 @@ export function createPlayer(canvas, makeHud, hooks) {
       sound.play('wrong'); if (S.wrongSound?.[id]) sound.play(S.wrongSound[id]);
       if (S.shake?.[id]) shake(S.shake[id], 0.006);
       S.locks[id].wrong?.();
-      if (n < 3) hud.say(textOf(id).wrong || 'Narobe.', 1800);
+      if (n < 3) hud.say(textOf(id).wrong || 'Narobe.', 2600);
     },
     pause() { hud.say(`Trije napačni poskusi. Premor ${PAUSE_MS / 1000} sekund.`, 2600); },
     paused() { sound.play('tick'); },
@@ -269,12 +272,14 @@ export function createPlayer(canvas, makeHud, hooks) {
 
   /* ---------- vnos ---------- */
   const input = createInput(canvas, C, { stage: () => S, busy: () => busy, enter, act, canTake: i => !net?.watch && canTake(room, state, i), points: () => !!net && !net.watch && !busy, point: (id, at) => net.point(id, at) });
+  let inModal = false;                                                                            // okno se zapre, še preden tipka pride do igre: Esc v oknu ne sme zapustiti sobe
+  addEventListener('keydown', () => { inModal = modalOpen(); }, true);
   addEventListener('keydown', e => {
-    if (!S || e.ctrlKey || e.metaKey || e.altKey || modalOpen()) return;
+    if (!S || e.ctrlKey || e.metaKey || e.altKey || inModal || modalOpen()) return;
     if (scene) { if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); skip(); } return; }
     const k = e.key, lock = S.locks[here()?.lock], onButton = document.activeElement?.tagName === 'BUTTON', digit = +(/^(?:Digit|Numpad)([1-4])$/.exec(e.code)?.[1] || /^[1-4]$/.exec(k)?.[0] || 0);
     if (digit) (e.shiftKey ? stack : setLens)(LENSES[digit - 1]);
-    else if (k === 'Escape') { if (hud.notes.open) hud.notes.toggle(false); else if (C.focus) back(); else hooks.quit(); } else if (/^p$/i.test(k)) pin(); else if (/^b$/i.test(k)) hud.notes.toggle();
+    else if (k === 'Escape') { if (hud.notes.open) hud.notes.toggle(false); else if (C.focus) back(); else quit(); } else if (/^p$/i.test(k)) pin(); else if (/^b$/i.test(k)) hud.notes.toggle();
     else if (/^k$/i.test(k) && net && C.focus) net.point(C.focus.id, here().mesh.getWorldPosition(C.cam.position.clone()).toArray());
     else if (/^n$/i.test(k)) document.getElementById('bHint').click();
     else if (k.startsWith('Arrow')) {

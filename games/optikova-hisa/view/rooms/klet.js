@@ -54,7 +54,7 @@ export function build(room, data) {
     const z = i % 2 ? 0.31 : -0.31, g = group(table, [(i - 2) * GX, TOP, 0]);
     solid(g, cyl(0.105, 0.01, 36), cork, { x: 'soft', temp: 0.12, lines: false, at: [0, 0.006, 0] }); solid(g, new THREE.TorusGeometry(0.105, 0.006, 6, 40).rotateX(Math.PI / 2), gold, { x: 'soft', temp: 0.12, lines: false, cast: false, at: [0, 0.01, 0] });
     solid(g, box(0.05, 0.006, 0.12), gold, { x: 'soft', temp: 0.12, lines: false, cast: false, at: [0, 0.004, z / 2 - Math.sign(z) * 0.01] }); solid(g, box(0.63, 0.012, 0.32), slate, { x: 'soft', temp: 0.12, cast: false, at: [0, 0.006, z] });
-    if (!q) return;
+    if (!q) return void decal(g, 0.61, 0.3, glyphs(732, 360, c => { c.fillRect(306, 172, 120, 16); }, 6), { uv: [0.5, 0.38, 1.3] }, [0, 0.0135, z]).rotateX(-Math.PI / 2);      // črtica: tu pravila ni
     clue('kozarci/pravila', decal(g, 0.61, 0.3, glyphs(732, 360, c => {
       const near = q.t === 'ob', xa = near ? 235 : 120, xb = near ? 497 : 612; drawSymbol(c, q.a, xa, 138, 208); drawSymbol(c, q.b, xb, 138, 208);
       if (q.t === 'levo') for (const k of [-1, 0, 1]) { c.beginPath(); c.arc(366 + k * 62, 138, 15, 0, 7); c.fill(); }
@@ -129,7 +129,7 @@ export function build(room, data) {
   /* ---------- vzdušje ---------- */
   vault(E, -1.35, 1.0, 2.05, 6); vault(S, -1.2, 1.1, 2.1, 7);
   const shelf = group(S, [0.9, 0, 0.2]); for (const y of [0.45, 1.0]) solid(shelf, box(1.5, 0.04, 0.34), M.wood, { temp: 0.11, at: [0, y, 0] }); for (const x of [-0.75, 0.75]) solid(shelf, box(0.04, 1.04, 0.34), M.dark, { at: [x, 0.52, 0] });
-  P.skull(shelf, [0.42, 1.02, 0]); P.cat(shelf, [-0.3, 1.02, 0]); for (const [x, c] of [[-0.45, '#5c4a36'], [0.15, '#4c5048']]) solid(shelf, box(0.5, 0.3, 0.28), lam(c), { temp: 0.09, at: [x, 0.62, 0] });
+  P.tin(shelf, [0.42, 1.02, 0]); P.nest(shelf, [-0.3, 1.02, 0]); for (const [x, c] of [[-0.45, '#5c4a36'], [0.15, '#4c5048']]) solid(shelf, box(0.5, 0.3, 0.28), lam(c), { temp: 0.09, at: [x, 0.62, 0] });
   P.web(N, -2.26, 2.4, 0.6); P.mouse(S, 1.95); P.paws([1.8, -0.9], [-0.7, 1.9]); P.man([1.85, 0, 0.35], -1.9, { coat: '#6d4a3a', lean: 0.15 });
   for (const [x, z, h] of [[1.75, -1.75, 0.5]]) { const g = group(scene, [x, 0, z]); solid(g, box(0.6, h, 0.5), M.wood, { temp: 0.09, at: [0, h / 2, 0] }); solid(g, cyl(0.03, 0.16, 16), M.ivory, { x: 'soft', temp: 0.2, lines: false, at: [0, h + 0.09, 0] }); solid(g, cyl(0.075, 0.02, 24), gold, { x: 'solid', temp: 0.13, lines: false, at: [0, h + 0.01, 0] }); solid(g, new THREE.ConeGeometry(0.014, 0.05, 10), glow(5, 3, 1), { x: 'bone', temp: 0.95, lines: false, cast: false, at: [0, h + 0.2, 0] }); }
 
@@ -143,7 +143,9 @@ export function build(room, data) {
   { const o = { x: 'solid', temp: 0.11, lines: false, cast: false };                                  // veriga od sodov do velikega soda, ob tleh po steni
     for (let k = 0; k < 26; k++) { const m = solid(N, new THREE.TorusGeometry(0.03, 0.008, 6, 14), iron, { ...o, at: [-2.2 + k * 0.062, 0.3 + Math.sin(k * 0.12) * 0.02, 0.2] }); m.rotation.x = k % 2 ? Math.PI / 2 : 0; } }
 
+  const garlic = P.garlic(E, 0.65);
   return Object.assign(K, {
+    visit: { clear: [garlic] },
     poses: {
       kozarci: { ms: 800, f(k) { drawer.position.z = 0.86 + 0.42 * k; }, sound: ['cup', 'drawer'] },
       sodi: { ms: 1900, f: roll, look: 'vrata', sound: ['metal', 'roll'], cues: [[1750, 'barrel', { gain: 0.9 }]], say: 'Veriga je potegnila. Veliki sod se je odkotalil.', sayAt: 1500 },

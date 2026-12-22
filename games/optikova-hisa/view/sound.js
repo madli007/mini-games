@@ -120,8 +120,14 @@ const SYNTH = {
   end: () => [392, 523, 659, 784].forEach((f, i) => tone(f, 0.9, { gain: 0.08, at: i * 0.16 })),
 };
 
+let heard = null;
+/** f(ime) ob vsakem predvajanem zvoku (podlaga se med melodijami utiša). */
+export const onPlay = f => { heard = f; };
+/** AudioContext, ko ga je dotik že odprl, ali null. */
+export const context = () => ctx;
 export function play(name, { rate = 1, gain = 1 } = {}) {
   if (muted || !ensure() || ctx.state !== 'running') return;
+  heard?.(name);
   try {
     const f = FILES[name], b = f && buf[f[Math.floor(Math.random() * f.length)]];
     if (!b) return void SYNTH[name]?.(rate);

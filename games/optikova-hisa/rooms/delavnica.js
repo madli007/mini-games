@@ -34,8 +34,8 @@ export default {
   vary,
   items: [
     { id: 'zeleno', name: 'Zeleno steklo', icon: '🟢', lens: 'rentgen', say: 'Zeleno steklo. Zanj ni zaprtih vrat.' },
-    { id: 'surovo', name: 'Surovo steklo', icon: '⚪' },
-    { id: 'rumeno', name: 'Rumeno steklo', icon: '🟡' },
+    { id: 'surovo', name: 'Surovo steklo', icon: '⚪', say: 'Surovo steklo. Rob je še grob, treba ga je zbrusiti.' },
+    { id: 'rumeno', name: 'Rumeno steklo', icon: '🟡', say: 'Rumeno steklo, okroglo in veliko kot kukalo.' },
   ],
   puzzles: [
     {

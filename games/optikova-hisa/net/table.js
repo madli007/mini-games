@@ -14,7 +14,7 @@ const list = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} in 
 /** Zapre odprta okna (namig, konec sobe), kadar se začne nova soba. */
 const closeModals = () => { for (const m of document.querySelectorAll('.mg-modal-back')) (m.querySelector('[data-value="null"], [data-value="false"]') || m.querySelector('.mg-modal__actions button'))?.click(); };
 
-/** o: { show(zaslon), menu(), openRoom(id, stanje(), 0, net) → bool, player(), done() → rešene sobe, seenEnd() → igralec je že videl kateri konec, notes(gid, nadaljevanje), lensNames(leče), seed, bad (umetno slabo omrežje) } */
+/** o: { show(zaslon), menu(), openRoom(id, stanje(), 0, net) → bool, player(), done() → rešene sobe, seenEnd() → igralec je že videl kateri konec, notes(gid, nadaljevanje), lensNames(leče), seed, bad (umetno slabo omrežje), late(stanje, ms, gid) konec, ki sem ga zamudil med osvežitvijo } */
 export function createCoop(o) {
   let room = null, wire = null, node = null, lobby = null, timer = null, offs = [], view = null, crew = null, flushT = 0, endAt = 0, silent = false;
   const solved = {};                                       // sobe, rešene v tej skupni igri (TV svojega napredka nima)
@@ -139,7 +139,7 @@ export function createCoop(o) {
   }
   async function load(T, settings, back) {
     if (T.opening) return;
-    if (node.base.done) { T.opening = true; showLobby(nextRoom(node.base.room)); return; }                          // vrnil sem se, ko je bilo že konec
+    if (node.base.done) { T.opening = true; o.late(node.base, node.time, node.gid); showLobby(nextRoom(node.base.room)); return; }                          // vrnil sem se, ko je bilo že konec
     const def = ROOMS[node.base.room];
     if (!def || !restoreState(def, node.base)) { await leave(); o.menu(); ui.toast('Igralci imate različno različico igre. Osvežite stran.', { icon: '⚠️', duration: 6000 }); return; }
     T.opening = true;
@@ -170,6 +170,8 @@ export function createCoop(o) {
     get on() { return !!view && !!node; },
     get gid() { return node?.gid; },
     get seated() { return !!node?.seated; },
+    /** Igralci na sedežih, ki so še tu (0, če ta naprava samo gleda). */
+    get players() { return node?.seated ? node.roster.filter(r => !r[1]).length : 0; },
     /** Soba je rešena na tej napravi. */
     finished(id) { solved[id] = { stars: 1 }; },
     /** Po oknu ob koncu: nazaj v isti lobby, host ima izbrano naslednjo sobo. */
