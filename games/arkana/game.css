@@ -1031,11 +1031,11 @@ body.ak-tvlobby .mg-players { font-size: clamp(16px, 1.6vw, 28px); }
 .ak-ctrl .ak-emotes { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
 .ak-ctrl .ak-emotes .mg-btn { flex: none; white-space: nowrap; }
 .ak-ctrl [data-layout][aria-pressed="true"] { border-color: #39ff88; color: #39ff88; }
-/* Namizje 1v1: imena, faza, namig in gumbi so v levem stolpcu, vsa višina gre polju in roki (--slot, DuelView.fit()).
+/* Namizje 1v1 in ležeč telefon (popravki zanj na koncu datoteke): imena, faza, namig in gumbi so v levem stolpcu, vsa višina gre polju in roki (--slot, DuelView.fit()).
    Drugje (telefon, ožje okno, TV, krmilnik) so ovoji .ak-lc nevidni (contents) in velja postavitev v enem stolpcu. */
 .ak-lc { display: contents; }
 .ak-lc > * { flex: none; }
-@media (min-width: 1100px) {
+@media (min-width: 1100px), (orientation: landscape) and (max-height: 500px) {
   .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) { max-width: 1760px; }
   .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-board { display: grid; grid-template-columns: 224px minmax(0, 1fr); grid-template-rows: repeat(4, max-content); column-gap: 12px; row-gap: 4px; align-content: safe center; }
   .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-board > :not(.ak-lc) { grid-column: 2; min-width: 0; }
@@ -1272,3 +1272,59 @@ body.mg:has(.ak-tv), body.mg:has(.ak-tvres), body.mg.ak-tvlobby { padding-bottom
 .ak-volcheck input { width: 22px; height: 22px; flex: none; accent-color: var(--mg-cyan, #4de1ff); }
 .ak-saybub__pic { flex: none; display: flex; }
 .ak-saybub__pic img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+
+/* ---------------------------------------------------------------- telefon v ležečem položaju
+   Dvoboj 1v1: levi stolpec kot na namizju, bitja in uroki v isti vrsti, glava skrita — cela miza brez drsenja. */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.ak > .mg-header { position: relative; }
+  body.ak-induel:has(.ak-duel--fit:not(.ak-tv):not(.ak-ctrl)) > .mg-header, body.ak-induel:has(.ak-duel--fit:not(.ak-tv):not(.ak-ctrl)) > .mg-guestbar { display: none; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) { padding: 3px max(6px, env(safe-area-inset-right)) 0 max(6px, env(safe-area-inset-left)); }
+  /* vrstice se raztegnejo čez vso višino, da ima levi stolpec čim več prostora za gumbe */
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-board { grid-template-columns: 188px minmax(0, 1fr); grid-template-rows: repeat(4, auto); align-content: stretch; column-gap: 8px; row-gap: 2px; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-side { flex-direction: row; align-items: center; justify-content: center; gap: 12px; padding: 2px; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-row { gap: 5px; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-hand--opp { min-height: 0; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-hand--opp .ak-card { --w: 18px; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc { gap: 4px; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-bar { padding: 4px 8px 9px; gap: 0 6px; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-bar .ak-who { font-size: 14px; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-bar .ak-vit { font-size: 20px; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-bar .ak-vit small { display: none; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-bar .ak-hp { left: 8px; right: 8px; bottom: 3px; height: 4px; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-center, .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-actions { gap: 4px; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-phase { font-size: 11px; line-height: 1.2; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-actions { flex-flow: row wrap; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-actions .mg-btn { flex: 1 1 80px; width: auto; min-height: 40px; padding: 4px 6px; font-size: 13px; line-height: 1.1; white-space: normal; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-prompt p { min-width: 0; flex: 1 1 100%; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-prompt .mg-btn { min-height: 38px; padding: 4px 10px; font-size: 13px; }
+  /* vodič: besedilo koraka ima prednost, od nastavitev ostane le izhod */
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-prompt:has(.ak-tut) { padding: 0; border: 0; background: none; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-prompt .ak-tut { padding: 5px 8px; } .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-prompt .ak-tut h3 { font-size: 13px; margin: 0 0 2px; } .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-prompt .ak-tut p { font-size: 13px; line-height: 1.15; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-board:has(.ak-tut) .ak-phase, .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-board:has(.ak-tut) .ak-controls .mg-btn:not([data-quit]) { display: none; }
+  /* med vprašanjem (izberi tarčo …) se nastavitve umaknejo */
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-board:has(.ak-prompt:not(.is-hint):not(.mg-hidden):not(:has(.ak-tut))) .ak-controls { display: none; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-prompt { min-height: 0; padding: 4px 8px; font-size: 14px; line-height: 1.2; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-prompt.is-hint, .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-prompt.mg-hidden, .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-emotes:has(~ .ak-prompt:not(.is-hint):not(.mg-hidden)) { display: none; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-emotes { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-emotes .mg-btn { flex: none; min-height: 34px; padding: 2px 8px; font-size: 12px; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-controls { flex-wrap: wrap !important; justify-content: flex-start !important; gap: 4px !important; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-controls > .mg-row { display: contents; }
+  .ak-duel--fit:not(.ak-tv):not(.ak-ctrl) .ak-lc .ak-controls .mg-btn { flex: 1 1 auto; min-height: 34px; padding: 2px 7px; font-size: 12px; }
+  .ak-duel--fit .ak-logbtn__t { display: none; }
+  /* okna: cela začetna roka brez drsenja */
+  body.ak .mg-modal-back { padding: 6px; }
+  body.ak .mg-modal { max-height: calc(100dvh - 12px); padding: 10px 14px; }
+  body.ak .mg-modal--wide { width: min(100%, 760px); }
+  body.ak .mg-modal__title { margin-bottom: 4px; }
+  body.ak .mg-modal__actions { margin-top: 8px; }
+  .ak-grid[data-mull] { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; justify-items: center; }
+  .ak-grid[data-mull] .ak-card { --w: min(112px, 32vh); }
+  .mg-modal p:has(+ .ak-grid[data-mull]) { margin: 0 0 6px; font-size: 14px; line-height: 1.2; }
+  .ak-preview .ak-card--l { --w: min(205px, 52vh); }
+  /* meni in paketki */
+  .ak-land { min-height: 132px; } .ak-land__cards { padding: 12px 30px 10px 0; } .ak-land__cards .ak-card { --w: 74px; }
+  .ak-land__txt { padding: 10px 14px; } .ak-land h1 { font-size: 26px; } .ak-land p { margin: 6px 0 2px; font-size: 16px; }
+  .ak-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ak-tile--big { min-height: 120px; } .ak-tile { min-height: 92px; }
+  .ak-moment .ak-card { --w: min(270px, 48vh); }
+  .ak-ritual { justify-content: safe center; }
+}

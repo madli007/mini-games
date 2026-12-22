@@ -59,6 +59,8 @@ const PHASE_ICON = { zora: ['zora', '🌅'], glavna: ['glavna', '🃏'], boj: ['
 import { gameItemOf } from '../../../shared/cosmetics.js';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+/** Telefon v ležečem položaju: malo višine (enak pogoj kot na koncu game.css). */
+const lowLandscape = () => typeof matchMedia === 'function' && matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const nameOf = (s, uid) => { const d = defOf(s, uid); return d.unknown ? 'obrnjena karta' : d.name; };
 /** Razlage izrazov iz besedila karte (prikažejo se ob karti). */
@@ -293,7 +295,8 @@ export class DuelView {
     const over = () => board.scrollHeight > board.clientHeight + 1 || board.scrollWidth > board.clientWidth + 1;
     if (!full && !over()) return;
     const top = sec.getBoundingClientRect().top + window.scrollY;
-    sec.style.height = Math.max(420, window.innerHeight - top - 4) + 'px';
+    const min = lowLandscape() && !this.ctrl && !this.tv ? 250 : 420;
+    sec.style.height = Math.max(min, window.innerHeight - top - 4) + 'px';
     const rowW = board.clientWidth - 16;
     let lo = 40, hi = Math.min(190, Math.floor((rowW - 4 * 8) / 5));
     const set = v => sec.style.setProperty('--slot', v + 'px');

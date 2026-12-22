@@ -4008,3 +4008,11 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - Popravek: telefon v ležečem položaju (`orientation: landscape`, višina do 500 px) je dobil namizno postavitev z veliko sliko, višjo od zaslona. Zdaj nizka
   vrsta treh slik, manjše ploščice, glava se odmakne z vsebino, rob upošteva izrez kamere. Preverjeno 640×320, 812×375, 932×380 (posnemano, ne na pravem telefonu).
 - Popravek: filtri iger so na telefonu vsi v eni vrstici (prej odrezani, z vodoravnim drsenjem). Pri 360×740 in 740×330 ni odrezanih elementov.
+
+## Arkana: telefon v ležečem položaju (22. 12. 2026)
+
+- Vzrok: miza je bila visoka vsaj 420 px, ležeč telefon ima ~320–390 px; roka je bila pod robom, stran je drsela.
+- `game.css` (konec datoteke, `orientation: landscape` in višina do 500 px): levi stolpec kot na namizju, bitja in uroki v isti vrsti, glava med dvobojem
+  skrita; začetna roka in okno karte brez drsenja; nižji meni. `fit()` v `ui/board.js`: v tem položaju najmanj 250 px. Mesto za bitje 40 → 66 px (812×375).
+- Preverjeno (posnemano): 667×320, 740×340, 812×375, 844×390, obračanje, pokončno 375×812, namizje 1440×860; trening pet potez, vodič 1. korak. `arkana --hitro` 141/141.
+- Ni preverjeno: pravi telefon, spletni dvoboj (emoti, časovnik), paketki v ležečem položaju. »Krmilnik«, TV in 2 proti 2 so ostali enaki.
