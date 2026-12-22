@@ -1,7 +1,7 @@
 # Vražja gostilna — načrt serije
 
 > **Stanje:** načrt napisan 22. 12. 2026, narejeno **5/17**. Igra: `games/vrazja-gostilna/` (solo z boti, sobe, TV in telefoni, »kmalu«); prototip (faza 01): `prototypes/vrazja-gostilna/`.
-> **Odločitev A: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je narejen; **čaka odločitev B** (uporabnik, preizkus s prijatelji).
+> **Odločitvi A in B: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je narejen, prompti za sklop 3 (06–08) so napisani; **na vrsti je 06**.
 >
 > Izvor: N25 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md) (uporabnikova ideja). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -75,11 +75,11 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 03 | [sobe](03-sobe.md) | lobby, 2–8 igralcev vsak na svoji napravi, boti na praznih mestih, prenos hosta na plošči | 02 | partija v 3 zavihkih, odhod hosta | ✅ | `8e9e99f` |
 | 04 | [mini igre v živo](04-mini-v-zivo.md) | okvir za vzporedne in skupne mini igre, vse tri v živo, prenos hosta sredi mini igre | 03 | odhod hosta v vsaki mini igri | ✅ | `8bd6d04` |
 | 05 | [TV in telefon](05-tv.md) | plošča na TV-ju, telefon kot upravljalnik | 04 | TV in 3 telefoni | ✅ | `9ef1971` |
-| | **⏸ Odločitev B** | preizkus s prijatelji: tempo, čakanje, število krogov | 05 | | ⏳ čaka | |
-| **Sklop 3: objava** (prompti še niso napisani) | | | | | | |
-| 06 | mini igre 4–6 | tri nove, vsaj ena 2 proti 2 in ena vsi proti enemu | B | 6 mini iger | ⬜ | |
-| 07 | gostilničar in vrag | trgovina s predmeti, več pravil in stav, več zbadljivk | 06 | vsaj 5 predmetov, 12 pravil | ⬜ | |
-| 08 | grafika in **objava** | AI grafika z rezervo, zvok, hub (kovanci, XP, dosežki, naslovna slika) | 07 | pogoj objave (spodaj) | ⬜ | |
+| | **Odločitev B** | preizkus s prijatelji: tempo, čakanje, število krogov | 05 | | ✅ nadaljuj | |
+| **Sklop 3: objava** | | | | | | |
+| 06 | [mini igre 4–6](06-mini-igre.md) | Grabi vrč (blef), Potegni klop (ekipi), Mačka v kleti (eden proti vsem) | B | 6 mini iger | ⬜ | |
+| 07 | [gostilničar in vrag](07-gostilnicar.md) | trgovina s predmeti, več pravil in stav, več zbadljivk | 06 | 6 predmetov, 12 pravil, 6 stav | ⬜ | |
+| 08 | [grafika in **objava**](08-objava.md) | AI grafika z rezervo, zvok, hub (kovanci, XP, dosežki, naslovna slika) | 07 | pogoj objave (spodaj) | ⬜ | |
 | **Sklop 4: širitev** | | | | | | |
 | 09 | mini igre 7–9 | tri nove | 08 | 9 mini iger | ⬜ | |
 | 10 | mini igre 10–12 | tri nove, brez ponavljanja v partiji | 09 | 12 mini iger | ⬜ | |
@@ -111,6 +111,8 @@ plošča ostane 2D (O2), število krogov pa določi simulacija v fazi 02.
 
 **Odločitev B (po fazi 05, preizkus s prijatelji):** Ali je čakanje na druge predolgo in pri koliko igralcih? Katera mini igra je najboljša in
 katera najslabša? Ali kdo namenoma izgublja zaradi moči zadnjega? Ali bi igrali še eno?
+**Odločitev:** **nadaljuj** (uporabnik, 22. 12. 2026), brez odgovorov na ta vprašanja. Število krogov, roki in moč zadnjega zato ostanejo, kot so;
+odgovore, če pridejo, upošteva naslednja faza.
 
 ## Tveganja
 
@@ -161,6 +163,9 @@ katera najslabša? Ali kdo namenoma izgublja zaradi moči zadnjega? Ali bi igral
 - **05, stikalo:** navaden profil je lahko TV s stikalom v lobbyju, brez menjave vloge; gumb huba (`tvDevice`) bi ustvarjalca vrgel iz sobe in s tem predal hosta.
 - **05, za B:** po zmagi se TV vrne v lobby po 40 s ali s klikom, novo rundo začne host. Če je host TV, mora nekdo klikniti na njem; preveri, ali to moti.
 
+- **Priprava sklopa 3 (22. 12. 2026):** `net/mini.js` je za skupne igre še vezan na pladenj (`mugs`, `fall`), to odpravi 06. Zbadljivke izbira vsaka naprava sama, zato se
+  TV in telefon razlikujeta; to odpravi 07. Trajanje pri 8 igralcih je že 17 min, zato trgovina ustavi le tistega, ki lahko kaj kupi. Pri eden proti vsem je sam
+  vodilni, nagrade ekip pa so povprečje zasedenih mest, da ekipne igre ne prinesejo več cekinov.
 - **Priprava sklopa 2 (22. 12. 2026):** načrt je za fazo 05 predvideval gosta brez računa, a hub gostu ne dovoli v sobo kot igralcu; popravljeno.
   Prototip ima človeka trdo vpisanega kot igralca 0 in nagrade za 4 igralce; oboje odpravi faza 02. Vzkliki v »Na zdravje!« bodo pri TV-ju
   samo na telefonu, ker bi zakasnitev TV-ja dajala napačen znak (05).
