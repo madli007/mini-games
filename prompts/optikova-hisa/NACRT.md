@@ -1,7 +1,7 @@
 # Optikova hiša — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **10/12**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
-> Odločitev B: **nadaljuj**. Sklop 3 (faze 06–09, sobe 5–12) je izveden, kampanja ima vseh 12 sob in dva konca. Prompti sklopa 4 (faze 10–12) so napisani, faza 10 je izvedena; naslednja je faza [11](11-premesane-dnevna.md). ⚠️ Prompti 03, 04 in 06–11 vsebujejo rešitve ali pravila ugank, 09 in 10 tudi konce.
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **11/12**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
+> Odločitev B: **nadaljuj**. Sklop 3 (faze 06–09, sobe 5–12) je izveden, kampanja ima vseh 12 sob in dva konca. Prompti sklopa 4 (faze 10–12) so napisani, fazi 10 in 11 sta izvedeni; naslednja je faza [12](12-objava.md). ⚠️ Prompti 03, 04 in 06–11 vsebujejo rešitve ali pravila ugank, 09 in 10 tudi konce.
 >
 > Izvor: točka N28 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -174,7 +174,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 09 | [Observatorij in zadnja soba](09-observatorij-zadnja-soba.md) | sobi 11 in 12, žarek, izbira konca | 08 | kampanja od začetka do konca z dvema koncema | ✅ | `a9aa4b2` |
 | **Sklop 4: peta leča, ponovno igranje in objava** | | | | | | |
 | 10 | [peta leča](10-peta-leca.md) | obisk rešene sobe, 8 drobcev, skriti konec | 09 | vsi trije konci dosegljivi, sobe 1–8 v običajni igri nespremenjene | ✅ | `b5d4745` |
-| 11 | [premešane in dnevna](11-premesane-dnevna.md) | premešane sobe (tudi v družbi), 6 kratkih sob na podstrešju, dnevni poskus | 10 | 200 semen na sobo rešljivih, dnevna enaka za vse, rezultati kampanje nedotaknjeni | ⬜ | |
+| 11 | [premešane in dnevna](11-premesane-dnevna.md) | premešane sobe (tudi v družbi), 6 kratkih sob na podstrešju, dnevni poskus | 10 | 200 semen na sobo rešljivih, dnevna enaka za vse, rezultati kampanje nedotaknjeni | ✅ | `COMMIT11` |
 | 12 | [objava](12-objava.md) | slepi preizkus, grafika, zvok, dosežki, lestvica, naloge, trgovina, `"live"` | 11 | pogoj objave (spodaj) | ⬜ | |
 
 **Pogoj objave (12):** kampanja solo in v co-opu od začetka do konca, vse sobe preveri reševalnik, dnevna soba deluje, telefon
@@ -362,3 +362,12 @@ Uporabnik odigra sobo in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali 
   - **Preverjeno v brskalniku:** vseh osem drobcev pobranih s kliki po posnetkih (štirje na 375×812, štirje na 1280×800; v večino mest je pogled odprla konzola, v Trgovini miška), napačni dotiki in premor, trije namigi, osvežitev strani med obiskom, solo soba v teku nespremenjena, izhod iz obiska v vseh osmih sobah, vstavitev in tretji konec, preskok, »Manj gibanja«. Dva igralca v dveh zavihkih: drugi igralec vstavi lečo, prvi (brez drobcev) vidi izbiro, isti konec se zapiše obema, drobci ne. Konzola čista.
   - **Ni preverjeno:** pravi telefon in dotik (kliki so bili miška pri velikosti telefona), zvok na posluh, prava Supabase in drobci na drugi napravi (združevanje pokrivajo testi), sličice na sekundo (okno brskalnika je risalo le 2 na sekundo; zato je tudi trajanje prizora, približno 19 s, izračunano), TV kot host v brskalniku (pokrivajo ga testi) in igralec, ki ugank ne pozna.
   - **Najdeno:** ob menjavi Vinske kleti z drugo sobo ostane ena tekstura več na krog. Enako je v različici pred to fazo, zato je tu nismo spreminjali; smiselno za 12.
+- **22. 12. 2026, faza 11 (premešane sobe in dnevna soba):**
+  - Premešane sobe sam in v družbi, šest dnevnih sob, dnevni poskus in kartica »Podstrešje« so narejeni po promptu. Kako deluje, je v `games/optikova-hisa/README.md`, »Premešane sobe« in »Dnevna soba«. Podatki, semena kampanje in `v` obstoječih sob so nespremenjeni.
+  - **Berljivost naključnih semen:** 12 sob, po šest semen, vsa mesta z namigi v 375×812: vse berljivo, delež zavrnjenih 0 %. `fair` je na voljo, uporablja pa ga nobena soba, ker generatorja Ure in Trgovine 1974 slabe postavitve zavržeta že sama.
+  - **Odstopanja:** pred prvim videnim koncem se rešena soba ponovi s stalnim semenom brez okna »Znova« / »Premešaj«. `onDaily` se pokliče enkrat, a še ne naredi nič (faza 12).
+  - **Popravljeno med preverjanjem:** gumbi, ki so bili na začetku videti vklopljeni; predalček pod ploščo; besedilo dveh listkov; odvečni podatek v tretjem namigu; znak, ki ga je zakrival ovratnik.
+  - **Meritve:** 197 testov igre v 9,4 s (meja 15 s), vsi testi 1111/1111 (262.3 s). Prvo odpiranje dnevne sobe v sveže zagnanem brskalniku 2,2 s (Delavnica 1,8 s), naslednja 0,3 s. Dvanajst menjav treh dnevnih sob: geometrije in teksture v vseh štirih krogih enake. Chrome brez okna, namizna kartica, 1280×800, ena soba: približno 240 sličic na sekundo v vseh steklih.
+  - **Preverjeno:** vseh šest dnevnih sob na dnevih, ki jih reševalec še ni videl, rešenih samo iz posnetkov (bral je tisti, ki je sobe napisal) in nato odigranih z dotikom v 375×812 od začetnega zaslona do konca. Namig z minuto, osvežitev in nadaljevanje, ustavljena ura ob skriti strani, niz, naslednji dan, dokončanje po polnoči, ponovitev brez zapisa, »Začni znova« kampanje ob dnevni v teku.
+    Tri premešane sobe (Trgovina, Vinska klet, zadnja) je od začetnega zaslona do konca odigral bot, z »Manj gibanja«; zvezdice kampanje enake. Trije igralci v treh oknih v premešani Jedilnici do konca in nazaj v lobby (dejanja je delal bot). Konzola brez napak.
+  - **Ni preverjeno:** koliko časa za dnevno sobo potrebuje človek (cilj je 5 minut; skripta z znano rešitvijo rabi 10–16 s, kar o tem ne pove nič), dnevne sobe z miško do konca, pravi telefon, zvok na posluh, prava Supabase z dvema napravama (združevanje pokrivajo testi) in igralec, ki ugank ne pozna.

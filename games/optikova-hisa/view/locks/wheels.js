@@ -72,6 +72,8 @@ export function drums(K, id, spot, parent, labels, { gap = 0.185, y = 0, pull = 
     step(dt, calm) { let ch = false; for (const w of wheels) if (w.spin.step(dt, calm)) { w.g.rotation.x = dir * w.spin.v * Math.PI * 2 / w.N - TILT; ch = true; } return ch; },
     first() { for (const w of wheels) w.g.rotation.x = dir * w.spin.v * Math.PI * 2 / w.N - TILT; },
     ...pick,
+    /** Skupine valjev, za znake, ki se vrtijo z njimi. */
+    drums: wheels.map(w => w.g),
     sound: ['wheel', i => ({ gain: 0.8, rate: 0.9 + i * 0.06 })],
   };
 }

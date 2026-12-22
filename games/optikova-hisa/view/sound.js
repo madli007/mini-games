@@ -112,6 +112,11 @@ const SYNTH = {
   endOpen: () => [330, 415, 494, 659, 554, 831, 988].forEach((f, i) => tone(f, 1.6, { gain: 0.08, at: i * 0.21 })),
   shard: () => { tone(1880, 0.3, { gain: 0.08 }); tone(2790, 0.4, { gain: 0.05, at: 0.05 }); },
   whole: () => [1320, 1760, 2217, 2637].forEach((f, i) => tone(f, 0.9, { gain: 0.06, at: i * 0.07 })),
+  /** Radio: šumenje med postajami in postaja, ki se izostri. */
+  static: () => { for (let i = 0; i < 5; i++) noise(0.16, { from: 1200 + (i * 733) % 1900, to: 2600, gain: 0.22, at: i * 0.13, attack: 0.02 }); },
+  tuned: () => { noise(0.7, { from: 2600, to: 700, gain: 0.2, attack: 0.05 }); [392, 494, 587, 784].forEach((f, i) => tone(f, 0.34, { type: 'triangle', gain: 0.07, at: 0.45 + i * 0.17 })); },
+  /** Lesene lutke zaropotajo. */
+  clatter: () => { for (let i = 0; i < 9; i++) tone(300 + (i * 137) % 260, 0.05, { type: 'triangle', gain: 0.2, at: i * 0.055 + (i % 3) * 0.02, to: 180 }); },
   end: () => [392, 523, 659, 784].forEach((f, i) => tone(f, 0.9, { gain: 0.08, at: i * 0.16 })),
 };
 

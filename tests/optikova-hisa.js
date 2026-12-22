@@ -12,9 +12,13 @@ import { ENTRY, FLAT, MIRRORS, SIDE, STARS, trace } from '../games/optikova-hisa
 import { COLS, PAIRS, halfOf } from '../games/optikova-hisa/rooms/soba12.js';
 import { SHARDS, countShards, dataOf, hintsOf, isWhole, nextHint, options, pick, shardOf, startSearch } from '../games/optikova-hisa/rooms/shards.js';
 import { gearTurn } from '../games/optikova-hisa/rooms/delavnica.js';
-import { EMPTY, checkProgress, checkRun, mergeProgress, mergeRun, withEnd, withResult, withShard } from '../games/optikova-hisa/cloud.js';
+import { EMPTY, checkProgress, checkRun, mergeProgress, mergeRun, withEnd, withMixed, withResult, withShard } from '../games/optikova-hisa/cloud.js';
 import { mergeBags } from '../shared/progress.js';
 import { SLOTS } from '../games/optikova-hisa/cloud.js';
+import { fairSeed, isMixed } from '../games/optikova-hisa/rooms/index.js';
+import { DAILY, dayNumber, roomOfDay } from '../games/optikova-hisa/daily/index.js';
+import { HINT_MS, KEEP, NONE, attemptOf, checkDaily, finishAttempt, keepAttempt, mergeDaily, resultOf, streakOf } from '../games/optikova-hisa/daily/attempt.js';
+import { dailySeed, dayStart } from '../shared/util.js';
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => (i % 2 ? i : `s${i}`));
 const json = v => JSON.parse(JSON.stringify(v));
@@ -309,7 +313,7 @@ export function optikovaHisaTests(test, { eq, ok }) {
     eq(m.rooms.trgovina, { stars: 3, hints: 0, ms: 400 }); eq(Object.keys(m.rooms).sort(), ['trgovina', 'x', 'y']); eq(m.shards, ['d1', 'd2']); eq(m.ends, ['krog']);
     eq(json(mergeProgress(b, a).rooms.trgovina), m.rooms.trgovina); eq(checkProgress(json(m)), m);
     eq(withResult(m, 'trgovina', { stars: 1, hints: 6, ms: 999 }), mergeProgress(m, EMPTY));
-    eq(checkProgress({ rooms: { ok: { stars: 2, hints: 0, ms: 1 }, 'S L A B O': { stars: 2 }, y: { stars: 9, hints: 0, ms: 1 } }, shards: [1, 'd1'] }), { v: 1, rooms: { ok: { stars: 2, hints: 0, ms: 1 } }, shards: ['d1'], ends: [] });
+    eq(checkProgress({ rooms: { ok: { stars: 2, hints: 0, ms: 1 }, 'S L A B O': { stars: 2 }, y: { stars: 9, hints: 0, ms: 1 } }, shards: [1, 'd1'] }), { v: 1, rooms: { ok: { stars: 2, hints: 0, ms: 1 } }, mixed: {}, shards: ['d1'], ends: [] });
     for (const x of [null, 3, {}, { rooms: [] }]) eq(checkProgress(x), undefined);
     eq([0, 1, 2, 3, 9].map(starsFor), [3, 2, 2, 1, 1]);
   });
@@ -429,8 +433,44 @@ export function optikovaHisaTests(test, { eq, ok }) {
     eq(hintsFor(R, s, EXIT).length, HINTS); ok(!/lečo|peta/i.test(hintsFor(R, s, EXIT).join(' ')), 'brez leče namig ne omeni pete'); 
     for (const x of Object.values(ROOMS)) if (x !== R) { const q = makeState(x, 1); ok(!('glass' in q)); eq(types(applyAction(x, q, { t: 'glass' })), []); }
   });
-  T('meja — engine/ in rooms/ brez DOM, časa, naključja in prikaza', async () => {
-    const files = [...['locks', 'room', 'solver', 'rng'].map(f => `engine/${f}.js`), 'rooms/index.js', 'rooms/tablica.js', 'rooms/ura.js', 'rooms/sef.js', 'rooms/shards.js', ...Object.keys(ROOMS).map(f => `rooms/${f}.js`)];
+  T('premešana soba — ima svoj zapis, stalne sobe, drobcev in koncev ne spremeni', () => {
+    const p = { ...EMPTY, rooms: { trgovina: { stars: 1, hints: 5, ms: 900 } }, shards: ['d1'], ends: ['prekini'] }, a = withMixed(p, 'trgovina', { ms: 500, stars: 3 }), b = withMixed(withMixed(a, 'trgovina', { ms: 700, stars: 1 }), 'klet', { ms: 90, stars: 2 });
+    eq(a.mixed, { trgovina: { n: 1, ms: 500, stars: 3 } }); eq(b.mixed, { trgovina: { n: 2, ms: 500, stars: 3 }, klet: { n: 1, ms: 90, stars: 2 } });
+    for (const x of [a, b]) eq([x.rooms, x.shards, x.ends], [p.rooms, p.shards, p.ends]);
+    eq(checkProgress(json(b)), b); eq(mergeProgress(a, b).mixed.trgovina, { n: 2, ms: 500, stars: 3 }); eq(withResult(b, 'trgovina', { stars: 3, hints: 0, ms: 1000 }).mixed, b.mixed);
+    eq(checkProgress({ rooms: {} }).mixed, {}, 'star zapis brez mixed'); eq(checkProgress({ rooms: {}, mixed: { a: { n: 0, ms: 1, stars: 1 }, b: 3, 'S L': { n: 1, ms: 1, stars: 1 }, c: { n: 2, ms: 5, stars: 2 } } }).mixed, { c: { n: 2, ms: 5, stars: 2 } });
+    for (const { id } of CAMPAIGN) { const R = ROOMS[id]; eq([isMixed(makeState(R, R.seed)), isMixed(makeState(R, 'm77'))], [false, true], id); }
+  });
+  T('izbira semena — room.fair preskoči slaba semena, brez njega ostane prvo', () => {
+    eq(fairSeed(ROOMS.trgovina, 'm5'), 'm5'); const R = { vary: s => s, fair: s => s === 'm5-3' }; eq(fairSeed(R, 'm5'), 'm5-3'); eq(fairSeed({ ...R, fair: () => false }, 'm5'), 'm5'); eq(fairSeed({ ...R, fair: () => true }, 'm5'), 'm5');
+    for (const r of Object.values(ROOMS)) if (r.fair) { ok(r.fair(r.vary(r.seed)), `${r.id}: stalno seme ni pošteno`); let bad = 0; for (const s of SEEDS) { if (!r.fair(r.vary(s))) bad++; ok(r.fair(r.vary(fairSeed(r, s)))); } ok(bad < SEEDS.length * 0.6, `${r.id}: zavrnjenih ${bad}`); }
+  });
+  T('dnevna soba — 400 dni: cele šesterice, nikoli ista dva dni zapored, tudi čez premik ure in letnico', () => {
+    const names = [], t0 = Date.UTC(2026, 11, 20, 11); let day0 = null;
+    for (let i = 0; i < 400; i++) { const day = dailySeed(new Date(t0 + i * 864e5)), n = dayNumber(day); if (day0 !== null) eq(n, day0 + 1, day); day0 = n; names.push([n, roomOfDay(day).room.id]); eq(roomOfDay(day).seed, `dnevna:${day}`); }
+    eq(new Set(names.map(x => names[0][0] <= x[0] && x[1])).size, DAILY.length);
+    const six = {}; names.forEach(([n, id], i) => { if (i) ok(id !== names[i - 1][1], `ponovitev ${n}`); (six[Math.floor(n / 6)] ||= []).push(id); });
+    const full = Object.values(six).filter(x => x.length === 6); ok(full.length >= 65); for (const x of full) eq(new Set(x).size, 6);
+    for (const [y, m, d] of [[2027, 2, 28], [2026, 9, 25]]) for (const h of [0, 1, 2, 3, 12, 21]) { const now = new Date(Date.UTC(y, m, d, h)), next = dayStart(new Date(dayStart(now).getTime() + 36 * 3600e3)); eq(dayNumber(dailySeed(next)), dayNumber(dailySeed(now)) + 1); ok(next > now && dailySeed(new Date(next - 1)) === dailySeed(now), 'konec dneva ob premiku ure'); }
+    for (const r of DAILY) { eq(unlocked(r.id, {}), false); ok(unlocked(r.id, { trgovina: { stars: 1 } }) && nextRoom(r.id) === null && !CAMPAIGN.some(c => c.id === r.id)); }
+  });
+  T('dnevni poskus — šteje prvi, polnoč, druga naprava, namigi in niz', () => {
+    const day = '2027-01-10', next = '2027-01-11', { room, seed } = roomOfDay(day), s = makeState(room, seed), h = applyAction(room, s, { t: 'hint', id: room.puzzles[0].id }).state;
+    let v = keepAttempt(NONE, day, h, 1000); eq(checkDaily(json(v)), v); eq(attemptOf(v, day).ms, 1000); eq(attemptOf(v, next), null, 'včerajšnji se umakne');
+    const done = finishAttempt(v, day, h, 5000, 777); eq(resultOf(done, day), { ms: 5000 + HINT_MS, hints: 1, at: 777 }); eq([attemptOf(done, day), keepAttempt(done, day, s, 1), finishAttempt(done, day, s, 1, 999)], [null, null, null], 'drugi poskus brez zapisa');
+    eq(resultOf(finishAttempt(v, day, h, 5000, 777), next), null, 'začet pred polnočjo šteje za svoj dan');
+    const late = finishAttempt(keepAttempt(v, next, s, 5), day, h, 6000, 800); eq([late.day, attemptOf(late, next).ms, resultOf(late, day).ms], [next, 5, 66000]); eq(keepAttempt(late, day, s, 1), null);
+    /* druga naprava: končan zmaga, za isti dan ostane prej končan, vrstni red združitve ni pomemben */
+    const other = finishAttempt(keepAttempt(NONE, day, s, 1), day, s, 100, 900), run = keepAttempt(keepAttempt(keepAttempt(v, day, h, 2), day, h, 3), day, h, 9000);
+    for (const [a, b] of [[done, other], [other, done]]) eq(resultOf(mergeDaily(a, b), day).at, 777);
+    for (const [a, b] of [[done, run], [run, done]]) { const m = mergeDaily(a, b); eq([m.done, m.state, attemptOf(m, day)], [true, null, null]); eq(checkDaily(json(m)), m); }
+    eq(attemptOf(mergeDaily(v, run), day).ms, 9000); eq(mergeBags(SLOTS.dnevna, { dnevna: done }, { dnevna: run }).dnevna.done, true);
+    const last = {}; for (let i = 0; i < 90; i++) last[dailySeed(new Date(Date.UTC(2027, 0, 1 + i, 12)))] = { ms: 1, hints: 0, at: i }; const w = checkDaily({ rev: 1, day: '2027-03-31', state: null, ms: 0, done: true, last }); eq(Object.keys(w.last).length, KEEP);
+    eq([streakOf(w, '2027-03-31'), streakOf(w, '2027-04-01'), streakOf(w, '2027-04-02')], [60, 60, 0]); eq([streakOf(NONE, day), streakOf(done, day), streakOf(done, next)], [0, 1, 1]);
+    for (const x of [null, 3, {}, { ...v, rev: 0 }, { ...v, day: 'x' }, { ...v, last: null }]) eq(checkDaily(x), undefined);
+  });
+  T('meja — engine/, rooms/ in daily/ brez DOM, časa, naključja in prikaza', async () => {
+    const files = [...['locks', 'room', 'solver', 'rng'].map(f => `engine/${f}.js`), 'rooms/index.js', 'rooms/tablica.js', 'rooms/ura.js', 'rooms/sef.js', 'rooms/shards.js', ...['common', 'index', 'attempt'].map(f => `daily/${f}.js`), ...Object.values(ROOMS).map(r => `${r.daily ? 'daily' : 'rooms'}/${r.id}.js`)];
     for (const f of files) {
       const url = new URL(`../games/optikova-hisa/${f}`, import.meta.url);
       const src = url.protocol === 'file:' ? await (await import('node:fs/promises')).readFile(url, 'utf8') : await (await fetch(url)).text();

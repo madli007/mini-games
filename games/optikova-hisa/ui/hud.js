@@ -51,6 +51,8 @@ export function createHud(h, onNotes) {
       const inside = mate ? `<span>${ui.esc(mate.name)}: ${nm(mate.lens)}</span>` : '<button aria-label="Razdruži stekli">🔗 Razdruži</button>';
       if (clasp.innerHTML !== inside) clasp.innerHTML = inside;
     },
+    /** Čas dnevne sobe z dodatkom za namige (besedilo ali null). */
+    clock(text) { $('clock').hidden = !text; if (text && $('clock').textContent !== text) $('clock').textContent = text; },
     /** Pogled skozi okroglo okence (prizor ob koncu sobe). */
     glass(on) { $('play').classList.toggle('glass', on); },
     /** Rumeno steklo: enkrat obrne peščeno uro ('turn') ali za hip utripne ('blink'), ker se je v drugem času nekaj spremenilo. */
@@ -79,7 +81,7 @@ export function createHud(h, onNotes) {
       if (ids.length > 1) id = await ui.modal({ title: 'Namig', html: '<p>Za kaj potrebuješ namig?</p>', actions: ids.map(i => ({ label: `${nameOf(room, i)}${get().hints[i] ? ` (${get().hints[i]}/${HINTS})` : ''}`, value: i, kind: 'primary' })) });
       while (id) {
         const s = get();
-        if (!await ladder(nameOf(room, id), hintsFor(room, s, id), s.hints[id], ' Tri zvezdice dobiš brez namigov, dve z največ dvema.')) return;
+        if (!await ladder(nameOf(room, id), hintsFor(room, s, id), s.hints[id], room.daily ? ' Vsak doda času eno minuto.' : ' Tri zvezdice dobiš brez namigov, dve z največ dvema.')) return;
         await ask(id);
         if (!open(room, get()).includes(id)) return;
       }

@@ -1,6 +1,7 @@
 /* OPTIKOVA HIŠA — play.js: ena odigrana soba: dejanja gredo v motor, dogodki v prikaz in zvok; vodi čas, pogled, leče in zanko izrisa.
    V co-opu (net iz net/table.js) gredo dejanja v omrežje, nazaj pa pridejo skozi step(); solo tega dela ne uporablja. */
-import { EXIT, LENSES, PAUSE_MS, applyAction, canPair, canTake, choiceOf, choicesOf, inventory, isOpen, isSolved, itemOf, missing, open, pairKey, takesGlass, toolsOf } from '../engine/room.js';
+import { EXIT, LENSES, PAUSE_MS, applyAction, canPair, canTake, choiceOf, choicesOf, hintCount, inventory, isOpen, isSolved, itemOf, missing, open, pairKey, takesGlass, toolsOf } from '../engine/room.js';
+import { HINT_MS } from '../daily/attempt.js';
 import { hintsOf, nextHint, pick as pickShard } from '../rooms/shards.js';
 import { createCamera } from './camera.js';
 import { createInput } from './input.js';
@@ -308,12 +309,16 @@ export function createPlayer(canvas, makeHud, hooks) {
   }
 
   /* ---------- zanka ---------- */
+  let ticked = 0;
+  /** Dnevna soba: čas z minuto za vsak namig, sproti. */
+  function tickClock() { const s = Math.floor((elapsed() + hintCount(state) * HINT_MS) / 1000); hud.clock(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); }
   function loop(now) {
     if (!S) return;
     requestAnimationFrame(loop);
     const dt = Math.min(50, now - (last || now)); last = now;
     for (const a of anims) { const k = Math.min(1, Math.max(0, (performance.now() - a.t) / a.ms)); a.f(k); dirty = true; if (k >= 1) { anims.delete(a); a.done?.(); } }
     for (const [id, l] of Object.entries(S.locks)) if (l.step(dt, calm, here()?.lock === id, L.mode)) dirty = true;
+    if (room.daily && now - ticked > 200) { ticked = now; tickClock(); }
     if (now - still > IDLE) { still = now; if (!busy && !state.done && !document.hidden && !modalOpen()) nudge(); }
     if (S.fifth) S.fifth.live = C.focus?.id === 'okvir' || C.focus?.id === 'peta';
     if (C.update(now, input.held)) { dirty = true; S.cutWalls(C.cam.position); }
@@ -347,7 +352,7 @@ export function createPlayer(canvas, makeHud, hooks) {
       for (const id of state.solved) S.poses[id]?.f?.(1);
       C.reset(S.size || 1); resize(); C.update(performance.now(), true); S.cutWalls(C.cam.position); S.shadows();
       L.show(S); stale?.forEach(t => t.dispose()); stale = null;
-      names(); hud.hush(); draw(); resize();
+      names(); hud.hush(); hud.clock(null); draw(); resize();
       busy = scene = false; pick = base = 'oko'; mate = null; lensBar(); usedLens = false; last = 0; run(!document.hidden);
       requestAnimationFrame(loop);
       still = performance.now();

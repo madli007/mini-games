@@ -3,18 +3,18 @@ import { hub, ui } from '../../../shared/hub.js';
 import * as storage from '../../../shared/storage.js';
 import { ticker, wrapRoom } from '../../vrazja-gostilna/net/clock.js';
 import { choiceOf, makeState, restoreState } from '../engine/room.js';
-import { CAMPAIGN, ROOMS, nextRoom, unlocked } from '../rooms/index.js';
+import { CAMPAIGN, ROOMS, fairSeed, isMixed, nextRoom, unlocked } from '../rooms/index.js';
 import { createCrew } from '../ui/crew.js';
 import * as sound from '../view/sound.js';
 import { createNode } from './protocol.js';
 
-const $ = id => document.getElementById(id), MAX = 4, LAST = 'optikova-hisa:skupaj-soba';
+const $ = id => document.getElementById(id), MAX = 4, LAST = 'optikova-hisa:skupaj-soba', MIX = 'optikova-hisa:skupaj-premesaj';
 const newId = () => Math.random().toString(36).slice(2, 10);
 const list = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} in ${a.at(-1)}`);
 /** Zapre odprta okna (namig, konec sobe), kadar se začne nova soba. */
 const closeModals = () => { for (const m of document.querySelectorAll('.mg-modal-back')) (m.querySelector('[data-value="null"], [data-value="false"]') || m.querySelector('.mg-modal__actions button'))?.click(); };
 
-/** o: { show(zaslon), menu(), openRoom(id, stanje(), 0, net) → bool, player(), done() → rešene sobe, notes(gid, nadaljevanje), lensNames(leče), seed, bad (umetno slabo omrežje) } */
+/** o: { show(zaslon), menu(), openRoom(id, stanje(), 0, net) → bool, player(), done() → rešene sobe, seenEnd() → igralec je že videl kateri konec, notes(gid, nadaljevanje), lensNames(leče), seed, bad (umetno slabo omrežje) } */
 export function createCoop(o) {
   let room = null, wire = null, node = null, lobby = null, timer = null, offs = [], view = null, crew = null, flushT = 0, endAt = 0, silent = false;
   const solved = {};                                       // sobe, rešene v tej skupni igri (TV svojega napredka nima)
@@ -79,8 +79,9 @@ export function createCoop(o) {
       onLeave: () => { drop(); o.menu(); },
       settingsForm(el) {
         const can = CAMPAIGN.filter(r => unlocked(r.id, doneRooms())), want = [next, storage.load(LAST, null)].find(id => can.some(r => r.id === id)) || can.at(-1).id;
-        el.innerHTML = `<div class="mg-field"><label class="mg-label" for="lRoom">Soba (izbiraš med svojimi odklenjenimi)</label><select class="mg-select" id="lRoom">${can.map(r => `<option value="${r.id}" ${r.id === want ? 'selected' : ''}>${CAMPAIGN.indexOf(r) + 1}. ${ui.esc(r.name)}</option>`).join('')}</select></div>`;
-        return () => { const soba = el.querySelector('#lRoom').value; storage.save(LAST, soba); return { watch: true, gid: newId(), soba, seme: o.seed || ROOMS[soba].seed }; };
+        el.innerHTML = `<div class="mg-field"><label class="mg-label" for="lRoom">Soba (izbiraš med svojimi odklenjenimi)</label><select class="mg-select" id="lRoom">${can.map(r => `<option value="${r.id}" ${r.id === want ? 'selected' : ''}>${CAMPAIGN.indexOf(r) + 1}. ${ui.esc(r.name)}</option>`).join('')}</select></div>
+          ${o.seenEnd() ? `<div class="mg-field"><label class="mg-check"><input type="checkbox" id="lMix" ${storage.load(MIX, false) ? 'checked' : ''}> Premešaj šifre</label><small>Soba dobi nove šifre. Tako lahko igraš tudi sobo, ki jo poznaš, s kom, ki je še ne. Rezultat ne spremeni zvezdic kampanje.</small></div>` : ''}`;
+        return () => { const soba = el.querySelector('#lRoom').value; const mix = !!el.querySelector('#lMix')?.checked; storage.save(LAST, soba); if (o.seenEnd()) storage.save(MIX, mix); return { watch: true, gid: newId(), soba, seme: mix ? fairSeed(ROOMS[soba], `m${newId()}`) : o.seed || ROOMS[soba].seed }; };
       },
     });
     const note = document.createElement('section');
@@ -161,7 +162,7 @@ export function createCoop(o) {
     await o.notes(settings.gid, back);
     if (view !== T) return;
     if (n.base.done) o.player().step([{ t: 'end' }]);      // konec je prišel med nalaganjem
-    else crew.feed(n.seated ? `${T.mine.length ? `Tvoja stekla: ${list(o.lensNames(T.mine))}. ` : ''}Drži prst na predmetu, da ga pokažeš ostalim.` : 'Ta naprava samo gleda.', 7000);
+    else crew.feed(n.seated && isMixed(n.base) ? 'Šifre v tej sobi so premešane.' : ''), crew.feed(n.seated ? `${T.mine.length ? `Tvoja stekla: ${list(o.lensNames(T.mine))}. ` : ''}Drži prst na predmetu, da ga pokažeš ostalim.` : 'Ta naprava samo gleda.', 7000);
   }
 
   return {

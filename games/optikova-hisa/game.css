@@ -120,3 +120,8 @@ body.oh { --bg: #14100e; --ink: #f3e9d6; --dim: #b9a98f; --line: rgba(243,233,21
 /* rumeno steklo v letu 1974: peščena ura se obrne, po rešeni uganki steklo utripne */
 .lens.turn svg { animation: turn 1.5s cubic-bezier(.5,0,.3,1) .2s; } .lens.blink { animation: blink .8s 2; }
 @keyframes turn { to { transform: rotate(180deg); } } @keyframes blink { 50% { box-shadow: 0 0 26px 4px var(--c); border-color: var(--c); } }
+/* podstrešje: dnevna soba */
+button.oh-roof { padding: 0; font: inherit; color: var(--ink); background: none; border: 0; cursor: pointer; touch-action: manipulation; } button.oh-roof small { color: #ffe3b0; } button.oh-roof:hover path:nth-of-type(2) { stroke: var(--gold); } button.oh-roof:focus-visible { outline: 3px solid var(--gold); }
+.oh-daily h2 small { float: right; font-size: 16px; color: var(--ink); } .oh-menu .oh-next { margin-top: 10px; color: var(--dim); font-size: 15px; } .oh-end .oh-time { margin: 0; font: 700 44px/1.2 Georgia, serif; color: var(--gold); font-variant-numeric: tabular-nums; }
+.oh-lenses { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; } .oh-lenses li { display: flex; gap: 12px; align-items: center; } .oh-lenses svg { flex: none; width: 30px; height: 30px; fill: currentColor; color: var(--c); }
+#clock { align-self: center; padding: 9px 12px; border-radius: 12px; background: var(--glass); font-weight: 700; font-variant-numeric: tabular-nums; }

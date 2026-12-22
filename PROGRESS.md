@@ -4165,3 +4165,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Po prvem koncu se igralec lahko vrne v sobe 1–8 z vsemi stekli in dvojnim držalom. Drobci se zapišejo v `progress.shards` (tudi v `game_saves`); obisk ne spremeni zvezdic, časa ali sobe v teku. Sobe 1–8 so v običajni igri nespremenjene. Igra ostaja `"soon"`.
 - Preverjeno: 163 testov igre v 8,4 s, vsi testi 1077/1077 (257 s); 640 pogledov pred spremembo in po njej brez razlike; cela pot sam (telefonska in namizna velikost) in v dveh zavihkih; »Manj gibanja«, osvežitev, konzola čista.
 - Ni preverjeno: pravi telefon, zvok na posluh, prava Supabase, igra z ljudmi. Podrobnosti: dnevnik v `prompts/optikova-hisa/NACRT.md`. Naslednje: faza 11.
+
+## Optikova hiša: premešane sobe in dnevna soba (serija optikova-hisa, faza 11, 22. 12. 2026)
+
+- Vsaka rešena soba kampanje ima po prvem koncu tudi nove šifre, sam ali v družbi; rezultat gre v `progress.mixed` in kampanje ne spremeni. Na podstrešju je vsak dan ena od šestih kratkih sob, za vse enaka, šteje prvi poskus (`game_saves`, slot `dnevna`). Igra ostaja `"soon"`.
+- Preverjeno: 197 testov igre v 9,4 s, vsi testi 1111/1111 (262.3 s); 12 sob × 6 semen na posnetkih, vseh šest dnevnih sob z dotikom do konca, tri premešane sobe, 3 igralci v družbi, polnoč, osvežitev, menjave sob brez rasti pomnilnika, konzola čista.
+- Ni preverjeno: koliko časa za dnevno sobo potrebuje človek, pravi telefon, zvok na posluh, prava Supabase, igra z ljudmi. Podrobnosti: dnevnik v `prompts/optikova-hisa/NACRT.md`. Naslednje: faza 12.

@@ -1,28 +1,32 @@
-/* OPTIKOVA HIŠA — game.js: zagon, začetni zaslon, odpiranje in nadaljevanje sob, shranjevanje.
+/* OPTIKOVA HIŠA — game.js: zagon, začetni zaslon, odpiranje in nadaljevanje sob, shranjevanje, dnevna soba na podstrešju.
    ?soba=preizkus|vzorec  preizkusna soba naravnost · ?seme=…  drugo seme · ?meri=1  sličice na sekundo in pomnilnik
    ?room=KODA  skupna soba · ?zamik=120&izguba=5  umetna zakasnitev (ms) in izguba (%) v skupni sobi */
 import { hub, ui } from '../../shared/hub.js';
 import * as storage from '../../shared/storage.js';
 import { LENSES, hintCount, makeState, restoreState, starsFor } from './engine/room.js';
 import { beforeExit } from './engine/solver.js';
-import { ROOMS, nextRoom, unlocked } from './rooms/index.js';
+import { ROOMS, fairSeed, isMixed, nextRoom, unlocked } from './rooms/index.js';
+import { NONE, attemptOf, checkDaily, finishAttempt, keepAttempt, resultOf, score, streakOf } from './daily/attempt.js';
+import { roomOfDay } from './daily/index.js';
 import { SHARDS, countShards, dataOf, isWhole, shardOf, startSearch } from './rooms/shards.js';
-import { EMPTY, checkProgress, checkRun, progressKey, roomKey, startCloud, withEnd, withResult, withShard } from './cloud.js';
+import { EMPTY, checkProgress, checkRun, dailyKey, progressKey, roomKey, startCloud, withEnd, withMixed, withResult, withShard } from './cloud.js';
 import { createHud } from './ui/hud.js';
-import { drawMenu, finishModal } from './ui/menu.js';
+import { dailyModal, drawMenu, finishModal, hhmm, lensIntro, mmss } from './ui/menu.js';
 import { loadNotes, saveNotes } from './ui/notes.js';
 import { badNet } from '../vrazja-gostilna/net/clock.js';
 import { createCoop } from './net/table.js';
 import { lensOf } from './view/lenses.js';
 import { createPlayer } from './view/play.js';
 import * as sound from './view/sound.js';
+import { dayStart } from '../../shared/util.js';
 
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), SET = 'optikova-hisa:nastavitve';
 const test = ROOMS[q.get('soba')]?.test ? q.get('soba') : null, reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const settings = { muted: false, calm: reduced.matches, ...storage.load(SET, {}) };
-/** 'igra' | 'izbira' (ponovljena zadnja izbira) | 'obisk' (rešena soba z drobcem). Zadnja dva ne shranita sobe, časa in zvezdic. */
-let mode = 'igra';
-let player = null, cloud = null, rev = 0, gone = false, pins = 0, saveT = 0;
+/** 'igra' | 'izbira' (ponovljena zadnja izbira) | 'obisk' (rešena soba z drobcem) | 'dnevna' (prvi poskus dneva) | 'vaja' (dnevna soba še enkrat).
+    'izbira', 'obisk' in 'vaja' ne shranijo sobe, časa in zvezdic; 'dnevna' ima svoj slot, zato soba kampanje v teku ostane. */
+let mode = 'igra', day = '';                                         // day: dan, za katerega šteje dnevna soba v teku
+let player = null, cloud = null, rev = 0, dayRev = 0, gone = false, pins = 0, saveT = 0;
 
 /* ---------- shranjevanje ---------- */
 const uid = () => hub.userId || 'jaz';
@@ -33,10 +37,20 @@ function running() {
   const run = saved(), room = run && !run.gone && ROOMS[run.room], state = room && restoreState(room, run.state);
   return state && !state.done ? { ...run, state } : null;
 }
+/* dnevna soba */
+const daily = () => checkDaily(storage.load(dailyKey(uid()), null)) || NONE;
+/** Današnji poskus v teku, ki ga ta različica igre zna nadaljevati, ali null. */
+function dailyRun(today) {
+  const run = attemptOf(daily(), today), { room, seed } = roomOfDay(today), state = run && restoreState(room, run.state);
+  return state && !state.done && state.seed === fairSeed(room, seed) ? { ms: run.ms, state } : null;
+}
+/** Dan je končan (enkrat na dan). Sem prideta lestvica in hub.reportGame v fazi 12: { day, room, ms (z dodatkom za namige), hints }. */
+function onDaily(result) { void result; }
 const gameId = state => `${state.room}:${state.seed}`;
 function write() {
   clearTimeout(saveT); saveT = 0;
   if (gone || !player?.room) return;
+  if (mode === 'dnevna') { const v = keepAttempt(daily(), day, player.state, player.elapsed()); if (v) { storage.save(dailyKey(uid()), v); dayRev = v.rev; } return; }
   storage.save(roomKey(uid()), { rev: ++rev, room: player.room.id, state: player.state, ms: player.elapsed(), pins });
 }
 const save = now => { if (now) write(); else if (!saveT) saveT = setTimeout(write, 500); };
@@ -56,10 +70,20 @@ function show(name) {
 }
 function menu() {
   show('menu');
-  drawMenu($('menu'), { progress: progress(), run: running(), test, settings, guest: hub.guest });
+  const p = progress(), v = daily(), today = hub.today(), { room } = roomOfDay(today);
+  shownDay = today;
+  drawMenu($('menu'), { progress: p, run: running(), test, settings, guest: hub.guest, daily: { open: unlocked(room.id, p.rooms), name: room.name, run: dailyRun(today), result: resultOf(v, today), streak: streakOf(v, today), left: msToTomorrow() } });
 }
+/** Do ljubljanske polnoči; dan ob premiku ure ni dolg 24 ur, zato začetek jutrišnjega dne poiščem od poldneva. */
+function msToTomorrow(now = Date.now()) { return dayStart(new Date(dayStart(new Date(now)).getTime() + 36 * 3600e3)).getTime() - now; }
+let shownDay = '';
+setInterval(() => {                                                   // v meniju teče čas do nove sobe, ob polnoči se zamenja
+  if ($('menu').hidden || document.hidden || document.querySelector('.mg-modal-back')) return;
+  if (hub.today() !== shownDay) return void menu();
+  const el = $('menu').querySelector('[data-left]'); if (el) el.textContent = hhmm(msToTomorrow());
+}, 20000);
 const coop = createCoop({
-  show, menu, openRoom, player: () => player, done: () => progress().rooms, seed: q.get('seme'), bad: badNet(q), lensNames: l => l.map(m => lensOf(m, player?.room?.era).name),
+  show, menu, openRoom, player: () => player, done: () => progress().rooms, seenEnd: () => progress().ends.length > 0, seed: q.get('seme'), bad: badNet(q), lensNames: l => l.map(m => lensOf(m, player?.room?.era).name),
   /** Beležka skupne igre je ločena od solo sobe v teku. */
   async notes(gid, back) { pins = 0; player.hud.notes.set(back ? await loadNotes(notesKey(), gid) : []); },
 });
@@ -71,12 +95,17 @@ $('menu').addEventListener('click', async e => {
   if (b.dataset.do === 'resume') return void resume();
   if (b.dataset.do === 'last') return void lastChoice();
   if (b.dataset.visit) return void visit(b.dataset.visit);
+  if (b.dataset.do === 'daily') return void openDaily();
   if (b.dataset.do === 'create') { b.disabled = true; await coop.create(); b.disabled = false; return; }
   const id = b.dataset.room, run = running();
   if (!id || !unlocked(id, progress().rooms)) return;
+  const p = progress(), solved = p.rooms[id] && p.ends.length > 0, mix = solved ? [{ label: 'Premešaj', value: 'mix' }] : [], m = p.mixed[id];
   if (run?.room === id) {
-    const a = await ui.modal({ title: ROOMS[id].name, html: '<p>V tej sobi že imaš začeto igro.</p>', actions: [{ label: 'Začni znova', value: 'new' }, { label: 'Nadaljuj', value: 'go', kind: 'primary' }] });
-    if (a === 'go') resume(); else if (a) begin(id);
+    const a = await ui.modal({ title: ROOMS[id].name, html: `<p>V tej sobi že imaš začeto igro${isMixed(run.state) ? ' s premešanimi šiframi' : ''}.</p>`, actions: [...mix, { label: 'Začni znova', value: 'new' }, { label: 'Nadaljuj', value: 'go', kind: 'primary' }] });
+    if (a === 'go') resume(); else if (a === 'mix') shuffled(id); else if (a) begin(id);
+  } else if (solved) {
+    const a = await ui.modal({ title: ROOMS[id].name, html: `<p><b>Znova</b> ima iste šifre kot prej. <b>Premešaj</b> da sobi nove; rezultat ne spremeni zvezdic kampanje.</p>${m ? `<p>Premešana: ${m.n}-krat rešena, najboljši čas ${mmss(m.ms)}, zvezdice ${m.stars} od 3.</p>` : ''}${run ? `<p>Začeta igra (${ui.esc(ROOMS[run.room].name)}) se bo izbrisala.</p>` : ''}`, actions: [{ label: 'Prekliči', value: null }, { label: 'Znova', value: 'new' }, { label: 'Premešaj', value: 'mix', kind: 'primary' }] });
+    if (a === 'mix') shuffled(id); else if (a) begin(id);
   } else if (!run || await ui.confirm(`Začeta igra (${ROOMS[run.room].name}) se bo izbrisala.`, { title: 'Nova soba', yes: 'Začni' })) begin(id);
 });
 $('menu').addEventListener('change', e => {
@@ -97,7 +126,7 @@ function ensure() {
       }
       if (!player.state.done) { write(); cloud?.flush(); menu(); } },
     sound() { settings.muted = !settings.muted; apply(); storage.save(SET, settings); sound.unlock(); },
-    notes(list) { if (mode !== 'igra') return; pins = list.length; saveNotes(notesKey(), coop.on ? coop.gid : gameId(player.state), list); save(false); },
+    notes(list) { if (mode === 'dnevna') return void saveNotes(`${uid()}:dnevna`, gameId(player.state), list); if (mode !== 'igra') return; pins = list.length; saveNotes(notesKey(), coop.on ? coop.gid : gameId(player.state), list); save(false); },
     home: menu,
     /** Drobec se zapiše takoj. */
     shard(id) { const p = withShard(progress(), id); storage.save(progressKey(uid()), p); cloud?.flush(); return { count: countShards(p.shards), all: SHARDS.length }; },
@@ -107,37 +136,47 @@ function ensure() {
       const s = player.state, n = hintCount(s);
       clearTimeout(saveT); saveT = 0; gone = true;
       const keep = p => storage.save(progressKey(uid()), s.end ? withEnd(p, s.end) : p);
+      if (mode === 'vaja') return;
+      if (mode === 'dnevna') {
+        const v = finishAttempt(daily(), day, s, player.elapsed(), Date.now());
+        if (!v) return;                                                // medtem ga je končala druga naprava
+        storage.save(dailyKey(uid()), v); cloud?.flush(); onDaily({ day, room: s.room, ...score(s, player.elapsed()) });
+        return;
+      }
+      /* Zvezdice kampanje šteje samo stalno seme sobe (tudi v skupni igri in pri ?seme=). */
+      const result = p => (isMixed(s) ? withMixed(p, s.room, { stars: starsFor(n), ms: player.elapsed() }) : withResult(p, s.room, { stars: starsFor(n), hints: n, ms: player.elapsed() }));
       if (mode === 'izbira') return void keep(progress());                       // ponovljena izbira: samo konec, zvezdice in soba v teku ostanejo
       if (coop.on) {                                                 // solo soba v teku ostane, kot je
         coop.finished(s.room);
-        if (coop.seated) keep(withResult(progress(), s.room, { stars: starsFor(n), hints: n, ms: player.elapsed() }));
+        if (coop.seated) keep(result(progress()));
         return;
       }
-      keep(withResult(progress(), s.room, { stars: starsFor(n), hints: n, ms: player.elapsed() }));
+      keep(result(progress()));
       storage.save(roomKey(uid()), { rev: ++rev, gone: true });
       saveNotes(uid(), '', []);
     },
     async done() {
-      if (coop.on) { const gid = coop.gid, id = player.room.id; await finishModal(player.room, player.state, player.elapsed(), null, { coop: true, all: coop.seated ? progress().rooms : {}, shards: coop.seated ? countShards(progress().shards) : 0 }); coop.after(gid, id); return; }
-      const { room, state } = player, next = nextRoom(room.id), a = await finishModal(room, state, player.elapsed(), next, { all: progress().rooms, replay: mode === 'izbira', shards: countShards(progress().shards) });
+      if (mode === 'dnevna' || mode === 'vaja') { const v = daily(), mine = score(player.state, player.elapsed()); await dailyModal(player.room, mine, { practice: mode === 'vaja', best: resultOf(v, day), streak: streakOf(v, day) }); menu(); return; }
+      if (coop.on) { const gid = coop.gid, id = player.room.id; await finishModal(player.room, player.state, player.elapsed(), null, { coop: true, mixed: isMixed(player.state), all: coop.seated ? progress().rooms : {}, shards: coop.seated ? countShards(progress().shards) : 0 }); coop.after(gid, id); return; }
+      const { room, state } = player, mixed = mode === 'igra' && !room.test && isMixed(state), next = mixed ? null : nextRoom(room.id), a = await finishModal(room, state, player.elapsed(), next, { all: progress().rooms, replay: mode === 'izbira', mixed, shards: countShards(progress().shards) });
       if (a === 'last') return void lastChoice();
-      if (a === 'next') begin(next); else if (a === 'again') begin(room.id, state.seed); else if (a === 'shuffle') begin(room.id, String(Math.floor(Math.random() * 1e6))); else menu();
+      if (a === 'next') begin(next); else if (a === 'again') begin(room.id, state.seed); else if (a === 'shuffle') shuffled(room.id); else menu();
     },
   });
   apply();
   if (q.get('meri')) meter();
 }
 /** state je stanje ali funkcija, ki ga vrne tik pred začetkom (co-op se med nalaganjem premika naprej); tour = obisk { room, shard, data, s, tint }. */
-async function openRoom(id, state, ms, net = null, tour = null) {
-  mode = tour ? 'obisk' : 'igra';
+async function openRoom(id, state, ms, net = null, tour = null, as = tour ? 'obisk' : 'igra') {
+  mode = as;
   $('load').hidden = false; $('load').textContent = 'Odpiram sobo …';
   try {
-    const { build } = await import(`./view/rooms/${id}.js`);
+    const { build } = await import(`./view/${ROOMS[id].daily ? 'daily' : 'rooms'}/${id}.js`);
     ensure(); show('play'); $('load').hidden = false;
     await new Promise(r => setTimeout(r, 30));                       // napis se izriše, preden gradnja sobe zasede nit
     if (net && !coop.on) return false;                                // igralec je medtem zapustil sobo
     player.start(tour?.room || ROOMS[id], build, typeof state === 'function' ? state() : state, ms, net, tour);
-    gone = !!net || !!tour;
+    gone = !!net || !!tour || mode === 'vaja';
     $('load').hidden = true;
     return true;
   } catch (e) {
@@ -151,6 +190,18 @@ async function begin(id, seed = q.get('seme') || ROOMS[id].seed) {
   if (!await openRoom(id, makeState(ROOMS[id], seed), 0)) return;
   player.hud.notes.set([]); saveNotes(uid(), gameId(player.state), []);
   write();
+}
+/** Ista soba z drugimi šiframi. */
+const shuffled = id => begin(id, fairSeed(ROOMS[id], `m${Math.floor(Math.random() * 1e9)}`));
+/** Podstrešje: nadaljuje današnji poskus ali ga začne; ko je dan končan, je soba za vajo in se nič ne zapiše. */
+async function openDaily() {
+  const today = hub.today(), { room, seed: base } = roomOfDay(today), v = daily(), run = dailyRun(today), practice = !!v.last[today] || v.day > today;
+  if (!unlocked(room.id, progress().rooms)) return;
+  if (!run && !practice && !Object.keys(v.last).length && !v.day) await lensIntro();
+  const list = run ? await loadNotes(`${uid()}:dnevna`, gameId(run.state)) : [];
+  if (!await openRoom(room.id, run?.state || makeState(room, fairSeed(room, base)), run?.ms || 0, null, null, practice ? 'vaja' : 'dnevna')) return;
+  day = today; dayRev = v.rev; player.hud.notes.set(list);
+  if (!practice) write();
 }
 /** Zadnja soba tik pred izbiro. Nič se ne shrani, zato zvezdice, čas in druga soba v teku ostanejo; zapiše se samo videni konec. */
 async function lastChoice() {
@@ -181,8 +232,9 @@ async function resume() {
 function remote(names) {
   if (coop.on || !$('lobby').hidden) return;
   if ($('play').hidden) return void ($('menu').hidden || menu());
-  if (!names.includes('soba') || gone || (saved()?.rev || 0) <= rev) return;
-  menu(); ui.toast('Soba se je nadaljevala na drugi napravi.', { icon: '📱', duration: 5000 });
+  if (gone) return;
+  if (mode === 'dnevna' ? !names.includes('dnevna') || (daily().rev <= dayRev && !resultOf(daily(), day)) : !names.includes('soba') || (saved()?.rev || 0) <= rev) return;
+  gone = true; menu(); ui.toast('Soba se je nadaljevala na drugi napravi.', { icon: '📱', duration: 5000 });
 }
 function meter() {
   const el = document.body.appendChild(Object.assign(document.createElement('p'), { id: 'meter' }));
