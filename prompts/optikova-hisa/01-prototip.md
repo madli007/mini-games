@@ -1,6 +1,6 @@
 # Optikova hiša 01 — prototip ene sobe
 
-> **Stanje:** ✅ izvedeno 22. 12. 2026 (commit `@@C`). Meritve in odstopanja: dnevnik v [`NACRT.md`](NACRT.md).
+> **Stanje:** ✅ izvedeno 22. 12. 2026 (commit `d03dfcf`). Meritve in odstopanja: dnevnik v [`NACRT.md`](NACRT.md).
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/optikova-hisa/NACRT.md in v celoti izvedi prompts/optikova-hisa/01-prototip.md.«**
