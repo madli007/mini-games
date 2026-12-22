@@ -1,6 +1,6 @@
 # Vražja gostilna 04 — mini igre v živo
 
-> **Stanje:** ✅ narejeno 22. 12. 2026, commit `COMMIT`.
+> **Stanje:** ✅ narejeno 22. 12. 2026, commit `8bd6d04`.
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/vrazja-gostilna/NACRT.md in v celoti izvedi prompts/vrazja-gostilna/04-mini-v-zivo.md.«**
