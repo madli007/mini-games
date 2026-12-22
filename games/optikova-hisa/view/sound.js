@@ -1,5 +1,5 @@
-/* OPTIKOVA HIŠA — sound.js: Kenney Interface in Impact Sounds (CC0), ostalo sinteza WebAudio; sinteza je tudi rezerva. */
-const FILES = { lens: ['steklo1', 'steklo2'], wheel: ['kolesce'], key: ['tipka'], bell: ['zvonec'], wood: ['les'], metal: ['kovina'], step: ['korak1', 'korak2'], drawer: ['predalcek'], glass: ['steklo3'], power: ['stikalo'], heavy: ['kovina2'] };
+/* OPTIKOVA HIŠA — sound.js: Kenney Interface Sounds, Impact Sounds in Music Jingles (CC0), ostalo sinteza WebAudio; sinteza je tudi rezerva. */
+const FILES = { lens: ['steklo1', 'steklo2'], wheel: ['kolesce'], key: ['tipka'], bell: ['zvonec'], wood: ['les'], metal: ['kovina'], step: ['korak1', 'korak2'], drawer: ['predalcek'], glass: ['steklo3'], power: ['stikalo'], heavy: ['kovina2'], plate: ['kroznik1', 'kroznik2'], thud: ['zagozda'], cage: ['dvigalo'], chapter: ['poglavje'] };
 let ctx = null, master = null, muted = false, noiseBuf = null;
 const buf = {};
 
@@ -59,6 +59,15 @@ const SYNTH = {
   heavy: () => [180, 271].forEach(f => tone(f, 0.4, { type: 'triangle', gain: 0.16 })),
   hum: () => [50, 100, 150].forEach((f, i) => tone(f, 1.8, { type: 'sawtooth', gain: 0.05 / (i + 1), to: f * 1.15 })),
   grind: () => { noise(2, { from: 2600, to: 3800, gain: 0.22, attack: 0.3 }); tone(96, 2, { type: 'sawtooth', gain: 0.05, to: 150 }); },
+  plate: () => { tone(1250, 0.18, { gain: 0.09 }); tone(2050, 0.12, { gain: 0.05 }); },
+  thud: () => { tone(130, 0.2, { type: 'triangle', gain: 0.35, to: 60 }); noise(0.06, { from: 900, to: 300, gain: 0.3, attack: 0.002 }); },
+  cage: () => [140, 211].forEach(f => tone(f, 0.5, { type: 'triangle', gain: 0.18 })),
+  chapter: () => [262, 330, 392, 523, 494].forEach((f, i) => tone(f, 1.3, { gain: 0.08, at: i * 0.24 })),
+  /** Vlakec: puhanje, ki se pospeši, za 6 s. */
+  train: () => { for (let i = 0, t = 0; t < 5.9; i++) { noise(0.1, { from: 1500, to: 500, gain: i % 4 ? 0.1 : 0.2, at: t, attack: 0.01 }); t += Math.max(0.13, 0.32 - i * 0.02); } },
+  whistle: () => { for (const f of [740, 932]) { tone(f, 0.28, { type: 'triangle', gain: 0.07 }); tone(f, 0.55, { type: 'triangle', gain: 0.07, at: 0.36 }); } },
+  wind: () => { for (let i = 0; i < 9; i++) noise(0.03, { from: 2600 + i * 90, to: 1600, gain: 0.2, at: i * 0.075, attack: 0.002 }); },
+  lift: () => { tone(52, 3.4, { type: 'sawtooth', gain: 0.1, to: 38 }); noise(3.4, { from: 180, to: 110, gain: 0.35, attack: 0.5 }); for (let i = 0; i < 6; i++) tone(95, 0.12, { type: 'triangle', gain: 0.12, at: 0.4 + i * 0.5, to: 60 }); },
   tick: r => noise(0.025, { from: 3600 * r, to: 2400 * r, gain: 0.3, attack: 0.002 }),
   slide: () => noise(0.8, { from: 240, to: 520, gain: 0.5, attack: 0.15 }),
   take: () => { tone(880, 0.12, { gain: 0.08 }); tone(1320, 0.2, { gain: 0.08, at: 0.07 }); },

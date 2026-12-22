@@ -233,5 +233,24 @@ export function createKit(room, palette = {}) {
     o.position.copy(A).lerp(B, 0.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), B.sub(A).normalize());
     return o;
   }
-  return Object.assign(S, { THREE, P, M, tex, glyphs, wood, halo, round, blank, print, noise, group, shell, rug, lamp, picture, sign, door, windowAt, counter, drawer, cabinet, glasses, crank, doorKey, label, lensGlass, handle, pipe, limb });
+  /** Človek leta 1974, ujet sredi giba, vedno brez obraza; gleda v +z. h = višina do temena (tudi pri sedečem velja višina stoječega),
+      head = velikost glave (otroci 1,25), arms = [leva, desna] kot { e: komolec, h: dlan } glede na trup. Vrne { g, up, head, hands: [leva, desna] }. */
+  function person(parent, at, ry = 0, { h = 1.72, coat = '#857b68', legs = '#3a3a46', hair = '#6e675c', skin = '#b07a52', sit = false, skirt = false, head: hs = 1, lean = 0, turn = 0, arms = [] } = {}) {
+    const o = { era: 'past', lines: false }, g = group(parent, at, ry), y0 = sit ? 0.5 : 0.84, [c, l, r, s] = [coat, legs, hair, skin].map(x => lam(x)), ball = (q, a = 18, b = 12) => new THREE.SphereGeometry(q, a, b);
+    g.scale.setScalar(h / (1.58 + 0.15 * hs));
+    for (const x of [-0.1, 0.1]) if (sit) { limb(g, [x, 0.53, 0.02], [x, 0.53, 0.4], 0.08, l); limb(g, [x, 0.5, 0.42], [x, 0.08, 0.44], 0.062, l); } else limb(g, [x, 0.07, x * 0.3], [x, 0.8, 0], 0.075, l);
+    if (skirt) solid(g, sit ? box(0.42, 0.14, 0.5) : cyl(0.3, 0.5, 20, 0.17), c, { ...o, at: sit ? [0, 0.55, 0.2] : [0, 0.62, 0] });
+    const up = group(g, [0, y0, 0]); up.rotation.x = lean;
+    solid(up, cyl(0.205, 0.56, 20, 0.175), c, { ...o, at: [0, 0.24, 0] }); solid(up, ball(0.195, 20, 12), c, { ...o, at: [0, 0.5, 0] }).scale.set(1, 0.5, 0.8);
+    limb(up, [0, 0.54, 0], [0, 0.64, 0.01], 0.052, s);
+    const top = group(up, [0, 0.74, 0.015]); top.rotation.y = turn;
+    solid(top, ball(0.128 * hs, 22, 16), s, o).scale.set(0.92, 1.08, 1); solid(top, ball(0.139 * hs, 22, 14), r, { ...o, at: [0, 0.022, -0.028] }).scale.set(0.96, 0.92, 0.94);
+    const hands = [-1, 1].map((k, i) => {
+      const a = arms[i] || {}, e = a.e || [k * 0.27, 0.27, 0.06], p = a.h || [k * 0.15, 0.2, 0.32];
+      limb(up, [k * 0.19, 0.49, 0], e, 0.055, c); limb(up, e, p, 0.045, c); solid(up, ball(0.05, 12, 10), s, { ...o, at: p });
+      return group(up, p);
+    });
+    return { g, up, head: top, hands };
+  }
+  return Object.assign(S, { person, THREE, P, M, tex, glyphs, wood, halo, round, blank, print, noise, group, shell, rug, lamp, picture, sign, door, windowAt, counter, drawer, cabinet, glasses, crank, doorKey, label, lensGlass, handle, pipe, limb });
 }

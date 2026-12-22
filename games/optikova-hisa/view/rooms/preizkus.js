@@ -1,16 +1,14 @@
 /* OPTIKOVA HIŠA — rooms/preizkus.js: postavitev preizkusne sobe (optikova trgovina iz prototipa). */
 import * as THREE from 'three';
-import { box, createKit, cyl, disc, lam, shiny } from '../kit.js';
+import { box, createKit, cyl, lam, shiny } from '../kit.js';
 import { eyeChart } from '../chart.js';
 import { animalCanvas } from '../animals.js';
-import { clockFace, dial, drums, hands } from '../locks/wheels.js';
-import { keypad } from '../locks/order.js';
-import { clockText } from '../../rooms/preizkus.js';
-
-const CLOCKS = [[-0.36, 0.31], [0.36, 0.31], [0, -0.33]];
+import { clockWall } from '../clocks.js';
+import { wallSafe } from '../safe.js';
+import { drums } from '../locks/wheels.js';
 
 export function build(room, data) {
-  const K = createKit(room), { scene, solid, inner, decal, group, clue, item, spot, grab, M, glyphs, print, halo } = K;
+  const K = createKit(room), { scene, solid, decal, group, item, spot, grab, M } = K;
   const { N, E, S, W } = K.shell();
   K.rug(2.7, 1.8, 0.1, 0.75);
   K.lamp();
@@ -31,42 +29,10 @@ export function build(room, data) {
   const chart = eyeChart(K, 'predal', W, [0.62, 1.62, 0], data.chart);
 
   /* ---------- ure ---------- */
-  const cl = group(N, [-0.98, 1.62, 0]), { now, wire, times } = data.clock;
-  CLOCKS.forEach(([x, y], i) => {
-    inner(cl, disc(0.018, 0.12), 'bone', [x, y, -0.02]);
-    if (i !== now) decal(cl, 0.5, 0.5, K.round, { oko: K.P.stain }, [x, y, 0.004]);                                        // svetel madež
-    const g = group(cl, [x, y, 0]), [col, serif] = [['#7b2f22', true], ['#2f4a63', false], ['#3d3324', true]][i], o = { era: 'past', lines: false };
-    solid(g, disc(0.24, 0.07), lam(col), { ...o, at: [0, 0, 0.035] });
-    solid(g, new THREE.CircleGeometry(0.212, 40), clockFace(K, '#fbf1d8', '#23170f', serif), { ...o, cast: false, at: [0, 0, 0.0725] });
-    const h = hands(K, g, 0.08, (p, len, w) => solid(p, box(w, len, 0.006), M.black, { ...o, cast: false, at: [0, len / 2 - 0.02, 0] }));
-    h.set(times[i]); clue('ura/casi', h.g);                                                                                // pred časom so ure brez kazalcev
-    solid(g, disc(0.014, 0.03, 12), M.brass, { ...o, at: [0, 0, 0.09] });
-  });
-  const clockNow = group(cl, [...CLOCKS[now], 0]);
-  dial(K, 'ura', 'ura', clockNow, { text: clockText, tool: 'rocica' });
-  const crankIn = K.crank(clockNow, 0.8, 'now'); crankIn.position.set(0, -0.262, 0.1); crankIn.rotation.z = -0.25;
-  { const w = clue('ura/zica', group(cl)), [ax, ay] = CLOCKS[now], [bx, by] = CLOCKS[wire], z = -0.05;
-    K.pipe(w, ay === by ? [[ax, ay, z], [ax, 0.03, z], [bx, 0.03, z], [bx, by, z]] : ay > by ? [[ax, ay, z], [ax, by, z], [bx, by, z]] : [[ax, ay, z], [bx, ay, z], [bx, by, z]], 0.011);
-    inner(w, new THREE.TorusGeometry(0.075, 0.013, 8, 30), 'wire', [bx, by, z]); inner(w, disc(0.034, 0.02, 20), 'wire', [bx, by, z]); }
+  const { g: cl, crank: crankIn } = clockWall(K, 'ura', 'ura', N, [-0.98, 1.62, 0], data.clock, { tool: 'rocica' });
 
   /* ---------- lesena plošča in sef ---------- */
-  const sf = group(N, [1.2, 1.5, 0]);
-  for (const [w, h, x, y] of [[0.7, 0.03, 0, 0.42], [0.7, 0.03, 0, -0.42], [0.03, 0.84, -0.335, 0], [0.03, 0.84, 0.335, 0]]) solid(sf, box(w, h, 0.16), M.iron, { past: M.green, x: 'solid', temp: 0.09, at: [x, y, 0.08], lines: false });
-  solid(sf, box(0.66, 0.82, 0.01), M.black, { x: null, temp: 0.06, at: [0, 0, 0.008], lines: false });
-  const safeDoor = group(sf, [-0.32, 0, 0.15]), face = group(safeDoor, [0.32, 0, 0]), { animals, hot, bell, pics } = data.safe;
-  solid(face, box(0.64, 0.81, 0.04), M.steel, { past: lam('#4f6e58'), x: 'soft', temp: 0.1 });
-  const pad = keypad(K, 'sef', 'sef', face, { each(k, g) {
-    clue('sef/zivali', decal(g, 0.125, 0.125, glyphs(160, 160, c => c.drawImage(animalCanvas(animals[k], 128), 16, 16), 14), { uv: [0.75, 0.55, 2.1] }, [0, 0, 0.018]));
-    if (hot.includes(k)) clue('sef/prsti', decal(g, 0.1, 0.12, print, { toplota: 0.72 }, [0, 0, 0.0175]));
-  } });
-  for (let k = 0; k < 3; k++) { const b = solid(face, cyl(0.012, 0.2, 10), M.brass, { x: 'solid', temp: 0.12, at: [0, -0.315, 0.05], lines: false }); b.rotation.z = k * Math.PI / 3; b.scale.y = 0.75; }
-  solid(face, disc(0.028, 0.06, 18), M.brass, { x: 'solid', temp: 0.12, at: [0, -0.315, 0.05], lines: false });
-  { const b = clue('sef/zvonec', group(face)), [x, y] = pad.keyPos(bell), gx = x + 0.08, top = 0.325, z = -0.03;           // zvonec in njegova žica
-    K.pipe(b, [[x, y, z], [gx, y, z], [gx, top, z], [0.235, top, z]], 0.0075);
-    inner(b, disc(0.03, 0.03, 20), 'wire', [x, y, z]);
-    inner(b, new THREE.SphereGeometry(0.052, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), 'bone', [0.235, 0.325, z]);
-    inner(b, new THREE.TorusGeometry(0.055, 0.008, 8, 24).rotateX(Math.PI / 2), 'wire', [0.235, 0.325, z]); inner(b, new THREE.SphereGeometry(0.014, 10, 8), 'wire', [0.235, 0.3, z]); }
-  for (const y of [0.2, -0.05, -0.3]) inner(face, box(0.09, 0.03, 0.03), 'bone', [0.3, y, -0.03]);
+  const { g: sf, door: safeDoor } = wallSafe(K, 'sef', 'sef', N, [1.2, 1.5, 0], data.safe), { pics } = data.safe;
   const keyItem = K.doorKey(sf); keyItem.position.set(-0.17, -0.27, 0.06); keyItem.rotation.z = Math.PI / 2;
   grab('sef', sf, [0, 0, 0.1], [0.5, 0.6, 0.06], { take: 'kljuc' });
   const panel = group(sf, [0, 0, 0.215]);

@@ -1,6 +1,6 @@
 # Optikova hiša 04 — sobi 3 in 4: Otroška soba in Jedilnica
 
-> **Stanje:** ⬜ še ni izvedeno. ⚠️ Ta datoteka vsebuje **rešitve ugank**. Kdor želi sobi igrati brez predznanja, naj je ne bere.
+> **Stanje:** ✅ izvedeno 22. 12. 2026, commit `COMMIT04` (odstopanja in meritve: dnevnik v `NACRT.md`). ⚠️ Ta datoteka vsebuje **rešitve ugank**. Kdor želi sobi igrati brez predznanja, naj je ne bere.
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/optikova-hisa/NACRT.md in v celoti izvedi prompts/optikova-hisa/04-otroska-jedilnica.md.«**

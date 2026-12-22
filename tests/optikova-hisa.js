@@ -137,6 +137,24 @@ export function optikovaHisaTests(test, { eq, ok }) {
     }
     eq(makeState(R, 1).lenses, []);
   });
+  T('otroška soba — igrače, višine in postaje so vse različne, uganki sta na začetku odprti hkrati', () => {
+    const O = ROOMS.otroska, uniq = (a, n, m) => eq(new Set(a).size, n, m);
+    for (const seed of SEEDS) {
+      const s = makeState(O, seed), { toys, meter, train } = s.data;
+      uniq(toys.boxes, 5, seed); eq([...toys.boxes].sort(), toys.spots.filter(Boolean).sort(), seed); uniq(meter.heights, 3, seed); eq([...meter.kids].sort(), [...meter.wheels].sort(), seed);
+      uniq(train.stops, 6, seed); eq([...train.stops].sort(), [...train.table].sort(), seed); uniq(train.hot, 4, seed); eq(open(O, s), ['igrace', 'merilo'], seed);
+    }
+    eq(toolsOf(O, 'vlakec').sort(), ['kljuc', 'lokomotiva']);
+  });
+  T('jedilnica — šest gostov na vsakem seznamu, prazni ostaneta natanko stola, ki sta topla', () => {
+    const J = ROOMS.jedilnica;
+    for (const seed of SEEDS) {
+      const { seats, rings, portraits, letters, warm } = makeState(J, seed).data.table, who = [...seats].sort(), v = candidates(J, 'miza', makeState(J, seed).data)[0];
+      for (const x of [rings, portraits, Object.keys(letters)]) eq([...x].sort(), who, seed);
+      eq(new Set(Object.values(letters)).size, 6, seed); eq([0, 1, 2, 3, 4, 5].filter(k => !v.includes(k)), warm, seed); eq(v.filter(k => k < 0).length, 2, seed);
+    }
+    eq(open(J, makeState(J, 1)), ['miza', 'ura']); eq(inventory(solvedTo(J, 1, 'ura')).includes('rocica'), false);
+  });
   T('odprte uganke — v vzorčni sobi dve hkrati, namig za izbrano, izhod šele po obeh', () => {
     let s = makeState(Z, 3);
     eq(open(Z, s), ['stikala', 'skatle']);
@@ -213,11 +231,12 @@ export function optikovaHisaTests(test, { eq, ok }) {
   });
   T('kampanja — soba je odprta, ko je rešena prejšnja', () => {
     eq(CAMPAIGN.length, 4); ok(!unlocked('ni')); ok(unlocked('preizkus')); eq(nextRoom('preizkus'), null);
-    ok(unlocked('trgovina') && !unlocked('delavnica') && unlocked('delavnica', { trgovina: {} }) && unlocked('delavnica', { delavnica: {} })); ok(!unlocked('otroska', { delavnica: {} }), 'soba brez podatkov');
-    eq(nextRoom('trgovina'), 'delavnica'); eq(nextRoom('delavnica'), null);
+    ok(unlocked('trgovina') && !unlocked('delavnica') && unlocked('delavnica', { trgovina: {} }) && unlocked('delavnica', { delavnica: {} })); ok(unlocked('otroska', { delavnica: {} }) && !unlocked('jedilnica', { delavnica: {} }));
+    eq(['trgovina', 'delavnica', 'otroska', 'jedilnica'].map(nextRoom), ['delavnica', 'otroska', 'jedilnica', null]);
+    eq(Object.values(ROOMS).filter(x => x.chapter).map(x => x.id), ['jedilnica']); ok(ROOMS.jedilnica.chapter.title && ROOMS.jedilnica.chapter.text);
   });
   T('meja — engine/ in rooms/ brez DOM, časa, naključja in prikaza', async () => {
-    const files = [...['locks', 'room', 'solver', 'rng'].map(f => `engine/${f}.js`), 'rooms/index.js', 'rooms/tablica.js', ...Object.keys(ROOMS).map(f => `rooms/${f}.js`)];
+    const files = [...['locks', 'room', 'solver', 'rng'].map(f => `engine/${f}.js`), 'rooms/index.js', 'rooms/tablica.js', 'rooms/ura.js', 'rooms/sef.js', ...Object.keys(ROOMS).map(f => `rooms/${f}.js`)];
     for (const f of files) {
       const url = new URL(`../games/optikova-hisa/${f}`, import.meta.url);
       const src = url.protocol === 'file:' ? await (await import('node:fs/promises')).readFile(url, 'utf8') : await (await fetch(url)).text();

@@ -33,7 +33,7 @@ export function drawMenu(el, { progress, run, test, settings }) {
     <section class="mg-card mg-card--glow mg-cover oh-hero"><div><h1 class="mg-title">Optikova hiša</h1>
       <p>Stari optik Vid je izginil in za sabo zaklenil hišo. Ostala so štiri stekla in vsako pokaže isto sobo drugače.</p></div>
       ${run ? `<button class="mg-btn mg-btn--primary mg-btn--big" data-do="resume">Nadaljuj: ${ui.esc(ROOMS[run.room].name)} · ${mmss(run.ms)}</button>` : ''}</section>
-    <section class="oh-house" aria-label="Prerez hiše">${ROOF}${CAMPAIGN.map(cell).join('')}<div class="oh-cellar"><svg viewBox="0 0 320 46" aria-hidden="true"><path d="M14 0h40v9h-9v9h-9v9h-9v9H14z" fill="#2a211b"/><path d="M110 46V24a14 14 0 0 1 28 0v22zM180 46V24a14 14 0 0 1 28 0v22zM250 46V24a14 14 0 0 1 28 0v22z" fill="#0a0706"/></svg><small>Klet · zaklenjeno</small></div></section>
+    <section class="oh-house" aria-label="Prerez hiše">${ROOF}${CAMPAIGN.map(cell).join('')}<div class="oh-cellar"><svg viewBox="0 0 320 46" aria-hidden="true"><path d="M14 0h40v9h-9v9h-9v9h-9v9H14z" fill="#2a211b"/><path d="M110 46V24a14 14 0 0 1 28 0v22zM180 46V24a14 14 0 0 1 28 0v22zM250 46V24a14 14 0 0 1 28 0v22z" fill="#0a0706"/></svg><small>Klet · ${progress.rooms[CAMPAIGN.at(-1).id] ? 'nadaljevanje sledi' : 'zaklenjeno'}</small></div></section>
     ${extra.length ? `<section class="mg-card"><h2>Preizkusne sobe</h2><ul class="oh-rooms">${extra.map(r => row(r, null)).join('')}</ul></section>` : ''}
     <section class="mg-card"><h2>Kako se igra</h2><ul class="oh-rules">
       <li>Sobo vrtiš s potegom, z dvema prstoma jo približaš. Dotik predmeta ga pokaže od blizu.</li>
@@ -50,8 +50,8 @@ export function drawMenu(el, { progress, run, test, settings }) {
 export function finishModal(room, state, ms, next) {
   const n = hintCount(state);
   return ui.modal({
-    title: 'Vrata so odprta', dismissible: false,
-    html: `<div class="oh-end">${starsHTML(starsFor(n))}<dl><dt>Čas</dt><dd>${mmss(ms)}</dd><dt>Namigi</dt><dd>${n}</dd></dl></div>`,
+    title: room.chapter?.title || 'Vrata so odprta', dismissible: false,
+    html: `<div class="oh-end">${room.chapter ? `<p>${ui.esc(room.chapter.text)}</p>` : ''}${starsHTML(starsFor(n))}<dl><dt>Čas</dt><dd>${mmss(ms)}</dd><dt>Namigi</dt><dd>${n}</dd></dl></div>`,
     actions: [{ label: 'Še enkrat', value: 'again' }, ...(room.test ? [{ label: 'Druge šifre', value: 'shuffle' }] : []), { label: 'Naprej', value: next ? 'next' : null, kind: 'primary' }],
   });
 }

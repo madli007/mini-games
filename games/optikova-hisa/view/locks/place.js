@@ -1,10 +1,12 @@
 /* OPTIKOVA HIŠA — place.js: ključavnica place: dotakni se stvari, nato mesta; stvar na mestu se z izbrano zamenja, izbrana se ob drugem dotiku vrne na polico. */
 
-/** things: skupine stvari (izhodišče spodaj na sredini), home in spots: seznama položajev [x, y, z] v parent; size: [š, v, g] prijema. */
-export function placer(K, id, spot, parent, { things, home, spots, size = [0.2, 0.22, 0.2], pick = 'Izberi stvar' }) {
+/** things: skupine stvari (izhodišče spodaj na sredini), home in spots: seznama položajev [x, y, z] v parent; size: [š, v, g] prijema, spotSize za prazna mesta;
+    flat: ploskev gledaš od zgoraj (okvir za tipkovnico leži). */
+export function placer(K, id, spot, parent, { things, home, spots, size = [0.2, 0.22, 0.2], spotSize = size, flat = false, pick = 'Izberi stvar' }) {
   const { grab, ring } = K, live = () => !K.state.solved.includes(id), LIFT = 0.05, up = size[1] / 2;
   const list = things.map((g, i) => { parent.add(g); return { g, p: [...home[i]], to: home[i] }; });
-  const frame = ring(parent, size[0] * 0.95, size[1] * 0.95, [0, 0, 0]);
+  const frame = ring(parent, size[0] * 0.95, size[flat ? 2 : 1] * 0.95, [0, 0, 0]);
+  if (flat) frame.rotation.x = -Math.PI / 2;
   let sel = -1, at = -1, value = things.map(() => -1);
   const goal = i => { const p = value[i] < 0 ? home[i] : spots[value[i]]; return i === sel ? [p[0], p[1] + LIFT, p[2] + 0.03] : p; };
   const aim = () => list.forEach((t, i) => { t.to = goal(i); });
@@ -14,8 +16,8 @@ export function placer(K, id, spot, parent, { things, home, spots, size = [0.2, 
     aim(); K.poke();
   }
   list.forEach((t, i) => grab(spot, t.g, [0, up, 0], size, { when: live, up: (e, tap) => tap && touch(i) }));
-  spots.forEach((p, s) => grab(spot, parent, [p[0], p[1] + up, p[2] - 0.02], size, { when: () => live() && sel >= 0, up: (e, tap) => tap && put(s) }));
-  const show = p => { frame.position.set(p[0], p[1] + up, p[2] + size[2] / 2); frame.visible = true; };
+  spots.forEach((p, s) => grab(spot, parent, [p[0], p[1] + up, p[2] - (flat ? 0 : 0.02)], spotSize, { when: () => live() && sel >= 0, up: (e, tap) => tap && put(s) }));
+  const show = p => { if (flat) frame.position.set(p[0], p[1] + size[1], p[2]); else frame.position.set(p[0], p[1] + up, p[2] + size[2] / 2); frame.visible = true; };
   return K.locks[id] = {
     sync(v, now) { value = v; aim(); if (now) for (const t of list) t.p = [...t.to]; },
     first() { for (const t of list) t.g.position.set(...t.p); },

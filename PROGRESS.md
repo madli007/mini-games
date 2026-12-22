@@ -4123,3 +4123,10 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
   osvežitev sredi vseh šestih ugank; sivinski pogled, zmanjšano gibanje, pomoč po 20 s, pomnilnik ob menjavi sob. Konzola brez napak. Popravki in meritve: dnevnik v `prompts/optikova-hisa/NACRT.md`.
 - Testi: 36 testov igre, vsi testi vseh iger 950/950 (259 s).
 - Ni preverjeno: pravi telefon, zvok na posluh, prava Supabase, igralec brez predznanja.
+
+## Optikova hiša: sobi Otroška soba in Jedilnica, konec 1. poglavja (serija optikova-hisa, faza 04, 22. 12. 2026)
+
+- Igra (še vedno `"soon"`) ima celo 1. poglavje: štiri sobe z 12 ugankami, začetni zaslon jih odklepa po vrsti, zadnja se konča s prizorom (15,5 s, se da preskočiti) in oknom »Konec 1. poglavja«.
+- Uganki ura in sef sta zdaj skupna modula (preizkusna soba in Jedilnica); nova ključavnica na tleh, ljudje iz leta 1974 v `view/kit.js`, kamera, ki sledi gibu. Zvoki: Kenney Impact Sounds in Music Jingles.
+- Preverjeno: obe sobi samo iz posnetkov (dotik in miška), poglavje na praznem profilu z nadaljevanjem po osvežitvi, zmanjšano gibanje, osem menjav sob brez rasti pomnilnika (najdena in odpravljena ena puščajoča tekstura),
+  48 testov igre v 2,3 s. Ni preverjeno na pravem telefonu, na posluh in s pravo Supabase. Naslednje: faza 05 (co-op), nato odločitev B.

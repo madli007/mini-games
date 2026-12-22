@@ -12,13 +12,17 @@ export const modalOpen = () => !!document.querySelector('.mg-modal-back');
 export function createPlayer(canvas, makeHud, hooks) {
   const C = createCamera(), L = createLenses(canvas, C.cam), anims = new Set(), timers = new Set();
   let room = null, S = null, state = null, dirty = true, busy = false, calm = false, last = 0, game = 0, usedLens = false;
+  let stale = null;                                                                               // teksture prejšnje sobe (stage.dispose)
+  let scene = false, skipped = false, hurry = null;                                                // prizor ob koncu sobe
   let ms = 0, since = null;                                                                       // čas sobe teče samo, ko je stran vidna
 
   const elapsed = () => Math.round(ms + (since === null ? 0 : performance.now() - since));
   const run = on => { if (on === (since !== null)) return; if (on) since = performance.now(); else { ms = elapsed(); since = null; } };
   const later = (f, t) => { const id = setTimeout(() => { timers.delete(id); f(); }, t); timers.add(id); };
   /** Čaka in se ne nadaljuje, če igralec medtem zapusti sobo. */
-  const wait = t => new Promise(r => later(r, calm ? Math.min(t, 1200) : t));
+  const wait = t => new Promise(r => { later(r, skipped ? 0 : calm ? Math.min(t, 1200) : t); hurry = r; });
+  /** Prizor ob koncu sobe se odvije takoj do konca. */
+  function skip() { if (!scene || skipped) return; skipped = true; for (const a of anims) a.ms = 1; hurry?.(); }
   function anim(t, f, done) { anims.add({ t: performance.now(), ms: calm ? 1 : t, f, done }); }
   const spotOf = id => S.spots.find(s => s.id === id), lockSpot = id => S.spots.find(s => s.lock === id);
   const said = t => (typeof t === 'function' ? t(state) : t);                                      // besedilo mesta je lahko odvisno od stanja
@@ -29,7 +33,7 @@ export function createPlayer(canvas, makeHud, hooks) {
 
   const hud = makeHud({
     lens: setLens, back, pin, act, quit: () => hooks.quit(), hint: () => { if (!busy) hud.hints(room, () => state, id => act({ t: 'hint', id })); },
-    button: a => act(a), sound: () => hooks.sound(),
+    button: a => (a.t === 'skip' ? skip() : act(a)), sound: () => hooks.sound(),
   }, (list, changed) => { if (changed) hooks.notes(list); refit(); });
 
   /* ---------- prikaz stanja ---------- */
@@ -40,6 +44,7 @@ export function createPlayer(canvas, makeHud, hooks) {
   }
   function acts() {
     const s = here(), out = [];
+    if (scene) return void hud.acts(skipped ? [] : [{ label: 'Preskoči', a: { t: 'skip' } }]);
     if (!s) return void hud.acts(out);
     const T = s.text, id = s.lock, left = id && id !== EXIT ? Math.ceil((state.until[id] - elapsed()) / 1000) : 0;
     const lying = S.items.filter(i => i.spot === s.id && canTake(room, state, i.id)).map(i => i.id);
@@ -77,8 +82,12 @@ export function createPlayer(canvas, makeHud, hooks) {
     const s = spotOf(id);
     if (busy || !s || C.focus?.id === id) return;
     dim(); sound.unlock(); look(s);
-    const tool = s.lock && isOpen(room, state, s.lock) && toolsOf(room, s.lock).find(i => inventory(state).includes(i));
-    if (tool) { await wait(calm ? 50 : 700); if (C.focus?.id === id && !busy) act({ t: 'use', item: tool, on: s.lock }); }       // predmet se uporabi sam
+    for (const tool of s.lock && isOpen(room, state, s.lock) ? toolsOf(room, s.lock) : []) {                                       // predmeti se uporabijo sami
+      if (!inventory(state).includes(tool)) continue;
+      await wait(calm ? 50 : 700);
+      if (C.focus?.id !== id || busy) return;
+      act({ t: 'use', item: tool, on: s.lock });
+    }
   }
   function back() { if (C.focus && !busy) look(null); }
 
@@ -119,27 +128,34 @@ export function createPlayer(canvas, makeHud, hooks) {
     end() { finish(); },
   };
   function shake(o, d) { if (o.userData.shaking) return; const x = o.position.x; o.userData.shaking = true; anim(280, k => { o.position.x = x + d * Math.sin(k * 28) * (1 - k); }, () => { o.position.x = x; o.userData.shaking = false; }); }
-  /** Predvaja odprtje: zvok, gib in po potrebi pogled na to, kar se je odprlo. */
+  /** Predvaja odprtje: zvok, gib in po potrebi pogled na to, kar se je odprlo. Neobvezno v poses: raw (gib brez pojemanja),
+      cues [[ms, zvok, možnosti]], film { view, follow(k, view) } (kamera sledi gibu, nato pokaže look). */
   async function reveal(id) {
-    const p = S.poses[id] || {}, mine = game, other = p.look && spotOf(p.look);
+    const p = S.poses[id] || {}, mine = game, other = p.look && spotOf(p.look), film = p.film;
     if (p.say) later(() => { const t = said(p.say); if (t) hud.say(t, 5200); }, p.sayAt ?? 900);
-    const go = () => { (p.sound || []).forEach((n, i) => later(() => sound.play(n), i * 60)); if (p.f) anim(p.ms || 600, k => p.f(io(k)), () => S.shadows()); };
+    const go = () => { (p.sound || []).forEach((n, i) => later(() => sound.play(n), i * 60)); if (p.f) anim(p.ms || 600, k => { p.f(p.raw ? k : io(k)); if (film && !calm) { film.follow(k, film.view); C.touch(); } }, () => S.shadows()); if (!calm) for (const [t, n, o] of p.cues || []) later(() => sound.play(n, o), t); };
     if (id !== EXIT) later(() => sound.play('good'), 320);
     if (!other) { go(); const s = lockSpot(id); if (s?.after && C.focus?.id === s.id) C.go(s.after, performance.now(), 800); return; }
     busy = true;
     await wait(900); if (mine !== game) return;
-    look(other, 700);
-    await wait(650); if (mine !== game) return;
-    go(); await wait((p.ms || 600) + 60); if (mine !== game) return;
+    if (film && !calm) { film.follow(0, film.view); C.go(film.view, performance.now(), 800); blur(); draw(); } else look(other, 700);
+    await wait(film ? 850 : 650); if (mine !== game) return;
+    go(); await wait((calm ? 1 : p.ms || 600) + 60); if (mine !== game) return;
+    if (film && !calm) { await wait(500); if (mine !== game) return; look(other, 900); }
     busy = false; draw();
   }
   async function finish() {
     const mine = game;
     busy = true; run(false); hooks.solved(); draw();
-    if (S.leave) { await S.leave({ mode: () => L.mode, lens: m => setLens(m, true), wait, look: v => { C.go(typeof v === 'string' ? viewOf(spotOf(v)) : v, performance.now(), 900); dirty = true; }, glass: hud.glass }); if (mine !== game) return; } else if (L.mode !== 'oko') { setLens('oko', true); await wait(400); if (mine !== game) return; }
+    if (S.leave) {
+      scene = true; skipped = false; draw();
+      await S.leave({ anim: (t, f) => new Promise(r => anim(skipped ? 1 : t, k => f(io(k)), r)), sound: (n, o) => { if (!skipped) sound.play(n, o); }, calm, mode: () => L.mode, lens: m => setLens(m, true), wait, look: v => { C.go(typeof v === 'string' ? viewOf(spotOf(v)) : v, performance.now(), 900); dirty = true; }, glass: hud.glass });
+      if (mine !== game) return;
+      scene = false; draw();
+    } else if (L.mode !== 'oko') { setLens('oko', true); await wait(400); if (mine !== game) return; }
     reveal(EXIT);
     await wait(calm ? 300 : (S.poses[EXIT]?.ms || 0) + 400); if (mine !== game) return;
-    sound.play('end'); hooks.done();
+    sound.play(room.chapter ? 'chapter' : 'end'); hooks.done();
   }
 
   function pin() {
@@ -160,6 +176,7 @@ export function createPlayer(canvas, makeHud, hooks) {
   const input = createInput(canvas, C, { stage: () => S, busy: () => busy, enter, act, canTake: i => canTake(room, state, i) });
   addEventListener('keydown', e => {
     if (!S || e.ctrlKey || e.metaKey || e.altKey || modalOpen()) return;
+    if (scene) { if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); skip(); } return; }
     const k = e.key, lock = S.locks[here()?.lock], onButton = document.activeElement?.tagName === 'BUTTON';
     if (/^[1-4]$/.test(k)) setLens(LENSES[+k - 1]);
     else if (k === 'Escape') { if (hud.notes.open) hud.notes.toggle(false); else if (C.focus) back(); else hooks.quit(); } else if (/^p$/i.test(k)) pin(); else if (/^b$/i.test(k)) hud.notes.toggle();
@@ -222,9 +239,9 @@ export function createPlayer(canvas, makeHud, hooks) {
       sync(true);
       for (const id of state.solved) S.poses[id]?.f?.(1);
       C.reset(S.size || 1); resize(); C.update(performance.now(), true); S.cutWalls(C.cam.position); S.shadows();
-      L.show(S);
+      L.show(S); stale?.forEach(t => t.dispose()); stale = null;
       names(); hud.hush(); draw(); resize();
-      busy = false; usedLens = false; last = 0; run(!document.hidden);
+      busy = scene = false; usedLens = false; last = 0; run(!document.hidden);
       requestAnimationFrame(loop);
       still = performance.now();
       S.spots.forEach((s, i) => later(() => {                                                      // ob vstopu se predmeti enkrat narahlo zasvetijo
@@ -235,7 +252,7 @@ export function createPlayer(canvas, makeHud, hooks) {
     stop() {
       if (!S) return;
       run(false); game++; clearTimeout(acts.t); hud.glass(false); timers.forEach(clearTimeout); timers.clear(); anims.clear(); input.reset(); hud.call(false); hud.hush();
-      L.show(null); S.dispose(); S = null; L.renderer.renderLists.dispose();
+      L.show(null); stale = S.dispose(); S = null; L.renderer.renderLists.dispose();
     },
     pause(on) { if (S && !state.done) run(!on); },
   };

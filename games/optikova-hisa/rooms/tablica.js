@@ -20,15 +20,15 @@ export function chartData(r) {
 
 const word = (v, { chart }) => v.map(i => chart.wheel[i]).join('');
 const code = ({ chart }, i) => rowCode(chart.rows[i], chart.nums[i]);
-/** Iste črke v poljubnem vrstnem redu (v vrstici se črka ne ponovi). */
-const sameLetters = (w, row) => new Set(w).size === 4 && row.every(ch => w.includes(ch));
+/** Iste črke v poljubnem vrstnem redu: v vrstici so štiri različne, zato zadošča, da so v besedi vse. */
+const sameLetters = (w, row) => row.every(ch => w.includes(ch));
 
 /** Uganka s kolesci na predalu; podatki so v data.chart. from = od kdaj so vidni namigi. */
 export const chartPuzzle = ({ from = 'start', ...o }) => ({
   uses: ['toplota', 'uv'], lock: { type: 'wheels', n: 4, m: WHEEL }, ...o,
   clues: [
     { id: 'sledi', lenses: ['toplota'], from, ok: (v, d) => sameLetters(word(v, d), d.chart.rows[d.chart.hotRow]) },
-    { id: 'stevilke', lenses: ['uv'], from, ok: (v, d) => { const w = word(v, d); return d.chart.rows.some((_, i) => code(d, i) === w); } },
+    { id: 'stevilke', lenses: ['uv'], from, ok: (v, d) => { const w = word(v, d); return d.chart.rows.some((row, i) => sameLetters(w, row) && code(d, i) === w); } },
     { id: 'vrstica', lenses: ['toplota', 'uv'], from, ok: (v, d) => word(v, d) === code(d, d.chart.hotRow) },
     { id: 'tablica', lenses: [], from, ok: (v, d) => { const w = word(v, d); return d.chart.rows.some(row => sameLetters(w, row)); } },
   ],

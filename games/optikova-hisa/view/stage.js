@@ -99,11 +99,14 @@ export function createStage(room) {
     /** Stena, za katero je kamera, se skrije. */
     cutWalls(cam) { for (const w of walls) w.g.visible = cam.clone().sub(w.at).dot(w.inward) > 0.02; },
     itemName: id => itemOf(room, id).name,
+    /** Vrne sproščene teksture: play.js jih po prvem izrisu naslednje sobe sprosti še enkrat (senčna karta v Three.js zadnjo znova naloži). */
     dispose() {
+      const maps = new Set();
       for (const o of things) for (const m of Object.values(o.userData.mats)) if (m) owned.add(m);
       scene.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) owned.add(o.material); if (o.isLight) o.dispose(); });
-      for (const m of owned) if (!isShared(m)) { m.map?.dispose(); m.dispose(); }
+      for (const m of owned) if (!isShared(m)) { const t = m.isTexture ? m : m.map; if (t) maps.add(t); m.map?.dispose(); m.dispose(); }
       owned.clear(); things.length = 0; scene.clear();
+      return maps;
     },
   };
 }

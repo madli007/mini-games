@@ -1,42 +1,14 @@
-/* OPTIKOVA HIŠA — preizkus.js: preizkusna soba s tremi ugankami iz prototipa (predal, ura, sef); podatki, namigi in pogoji. */
-import { rngFrom, rint, shuffle } from '../engine/rng.js';
+/* OPTIKOVA HIŠA — preizkus.js: preizkusna soba s tremi ugankami iz prototipa (predal, ura, sef); sestavljena iz skupnih ugank. */
+import { rngFrom } from '../engine/rng.js';
+import { ANIMALS, safeData, safePuzzle } from './sef.js';
 import { chartData, chartPuzzle } from './tablica.js';
+import { clockData, clockPuzzle } from './ura.js';
 
-const STEPS = 144;                                        // časov na uri (12 ur po 5 minut)
-/** Živali: ključ risbe → ime v tožilniku. */
-const ANIMALS = {
-  macka: 'mačko', riba: 'ribo', metulj: 'metulja', polz: 'polža', zelva: 'želvo', zajec: 'zajca',
-  slon: 'slona', zirafa: 'žirafo', raca: 'raco', pajek: 'pajka', kaca: 'kačo',
-};
-const PLACES = ['zgoraj levo', 'zgoraj desno', 'spodaj'];
-
-export const clockText = t => `${Math.floor(t / 12) || 12}:${String((t % 12) * 5).padStart(2, '0')}`;
-const apart = (a, b, n) => { const d = Math.abs(a - b) % n; return Math.min(d, n - d); };
-/** Čas je dobro berljiv, kadar se kazalca ne prekrivata. */
-const readable = t => apart(t * 2.5, (t % 12) * 30, 360) >= 25;
+const POOL = Object.keys(ANIMALS).slice(0, 11);            // živali iz prototipa: vrstni red mora ostati
 
 function vary(seed) {
-  const r = rngFrom(`optik:${seed}`);
-  const pick = (from, n) => shuffle(r, [...from]).slice(0, n);
-
-  // 1. predal: tablica za vid
-  const chart = chartData(r);
-
-  // 2. ura: tri mesta, na mestu `now` visi današnja, žica vodi k enemu od drugih dveh
-  const now = rint(r, 3), wire = (now + 1 + rint(r, 2)) % 3, times = [];
-  while (times.length < 4) {                               // četrti čas je današnja, ustavljena ura
-    const t = rint(r, STEPS);
-    if (readable(t) && times.every(x => apart(x, t, STEPS) >= 9)) times.push(t);
-  }
-  const stopped = times.pop();
-
-  // 3. sef
-  const animals = pick(Object.keys(ANIMALS), 9);
-  const keys = pick([0, 1, 2, 3, 4, 5, 6, 7, 8], 7);
-  const hot = keys.slice(0, 5).sort((a, b) => a - b), bell = keys[rint(r, 5)];
-  const pics = shuffle(r, keys.map(k => animals[k]));
-
-  return { chart, clock: { now, wire, times, stopped }, safe: { animals, hot, bell, pics } };
+  const r = rngFrom(`optik:${seed}`), chart = chartData(r), clock = clockData(r);
+  return { chart, clock, safe: safeData(r, POOL) };
 }
 
 export default {
@@ -46,35 +18,8 @@ export default {
   items: [{ id: 'rocica', name: 'Ročica', icon: '🔧' }, { id: 'kljuc', name: 'Ključ', icon: '🗝️' }],
   puzzles: [
     chartPuzzle({ id: 'predal', name: 'Predal', needs: [], gives: ['rocica'] }),
-    {
-      id: 'ura', name: 'Ura', needs: ['rocica'], uses: ['rentgen', 'preteklost'], lock: { type: 'wheels', n: 1, m: STEPS },
-      start: d => [d.clock.stopped],
-      clues: [
-        { id: 'casi', lenses: ['preteklost'], from: 'predal', ok: ([t], d) => d.clock.times.includes(t) },
-        { id: 'zica', lenses: ['rentgen', 'preteklost'], from: 'predal', ok: ([t], d) => t === d.clock.times[d.clock.wire] },
-      ],
-      hints: (d, s) => [
-        `${s.items.rocica === 'mesto' ? 'V odprtem predalu je ročica, vzemi jo. ' : ''}Ob uri sta nekoč viseli še dve. Poglej, kaj je bilo na steni in kaj je za njo.`,
-        'V preteklosti vsaka od treh ur kaže svoj čas. Rentgen pokaže, s katerim mestom je današnja ura povezana z žico.',
-        `Žica vodi na mesto ${PLACES[d.clock.wire]}. Uro nastavi na ${clockText(d.clock.times[d.clock.wire])} in jo poženi.`,
-      ],
-    },
-    {
-      id: 'sef', name: 'Sef', needs: ['ura'], uses: ['toplota', 'uv', 'rentgen', 'preteklost'], lock: { type: 'order', n: 9, k: 4 }, gives: ['kljuc'],
-      clues: [
-        { id: 'prsti', lenses: ['toplota'], from: 'ura', ok: (v, d) => v.every(k => d.safe.hot.includes(k)) },
-        { id: 'zvonec', lenses: ['rentgen'], from: 'ura', ok: (v, d) => !v.includes(d.safe.bell) },
-        { id: 'zivali', lenses: ['uv', 'preteklost'], from: 'ura', ok: (v, d) => { const at = v.map(k => d.safe.pics.indexOf(d.safe.animals[k])); return at.every((x, i) => x >= 0 && (!i || at[i - 1] < x)); } },
-      ],
-      hints({ safe: { animals, hot, bell, pics } }) {
-        const keys = pics.map(a => animals.indexOf(a)).filter(k => hot.includes(k) && k !== bell);
-        return [
-          'Vsako steklo ti o tipkah pove nekaj drugega. Vrstni red pa ni na sefu, ampak na nasprotni steni.',
-          'Uporabi tople tipke, razen tiste, ki je vezana na zvonec. Slike v preteklosti povedo vrstni red, od leve proti desni.',
-          `Pritisni ${keys.map(k => ANIMALS[animals[k]]).join(', ')}. Živali na tipkah pokaže UV: ${keys.map(k => `${k + 1}.`).join(', ')} tipka (šteto po vrsticah).`,
-        ];
-      },
-    },
+    clockPuzzle({ id: 'ura', name: 'Ura', needs: ['rocica'], from: 'predal', lead: s => (s.items.rocica === 'mesto' ? 'V odprtem predalu je ročica, vzemi jo. ' : '') }),
+    safePuzzle({ id: 'sef', name: 'Sef', needs: ['ura'], from: 'ura', gives: ['kljuc'] }),
   ],
   exit: {
     name: 'Izhod', needs: ['kljuc'],

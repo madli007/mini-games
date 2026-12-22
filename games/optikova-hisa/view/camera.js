@@ -62,6 +62,8 @@ export function createCamera() {
       }
       dirty = true;
     },
+    /** Pogled od blizu (focus) se je premaknil: kamera naj mu sledi. */
+    touch() { dirty = true; },
     zoom(k) {
       if (focus) pan.zoom = clamp(pan.zoom * k, 0.4, 1.15); else orbit.zoom = clamp(orbit.zoom * k, 0.42, 1.15);
       dirty = true;
@@ -76,7 +78,8 @@ export function createCamera() {
       if (fly) {
         const k = Math.min(1, (now - fly.t) / fly.ms), e = ease(k);
         cur.pos.lerpVectors(from.pos, g.pos, e); cur.target.lerpVectors(from.target, g.target, e);
-        cur.near = Math.max(0.1, from.near + (g.near - from.near) * (k < 1 ? e * e : 1));
+        const c0 = from.pos.distanceTo(from.target) - from.near, c1 = g.pos.distanceTo(g.target) - g.near;                    // koliko pred ciljem se vidi: med preletom ne reže tega, kar gledaš
+        cur.near = k < 1 ? Math.max(0.1, Math.min(from.near + (g.near - from.near) * e * e, cur.pos.distanceTo(cur.target) - c0 - (c1 - c0) * e)) : g.near;
         if (k >= 1) fly = null;
       } else { cur.pos.copy(g.pos); cur.target.copy(g.target); cur.near = g.near; }
       cam.setViewOffset(view.w, view.h, 0, view.h / 2 - (view.top + (view.h - view.top - view.bottom) / 2), view.w, view.h);

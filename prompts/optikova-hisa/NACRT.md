@@ -1,7 +1,7 @@
 # Optikova hiša — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **3/10**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
-> Sklop 2 (faze 02–05) je napisan, naslednja je [03](03-trgovina-delavnica.md). ⚠️ Prompta 03 in 04 vsebujeta rešitve ugank.
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **4/10**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
+> Sklop 2 (faze 02–05) je napisan, naslednja je [05](05-co-op.md), nato odločitev B. ⚠️ Prompta 03 in 04 vsebujeta rešitve ugank.
 >
 > Izvor: točka N28 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -162,7 +162,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | **Sklop 2: osnova in poglavje 1** | | | | | | |
 | 02 | [motor](02-motor.md) | motor ugank na novo v `games/`, reševalnik, beležka, inventar, namigi, shranjevanje | A = nadaljuj | preizkusna soba teče na motorju, nadaljevanje na drugi napravi; igra je `"soon"` | ✅ | `12d44a7` |
 | 03 | [Trgovina in Delavnica](03-trgovina-delavnica.md) | sobi 1 in 2, učenje toplote, UV in rentgena, začetek zgodbe | 02 | od praznega profila do konca 2. sobe | ✅ | `cc7187b` |
-| 04 | [Otroška soba in Jedilnica](04-otroska-jedilnica.md) | sobi 3 in 4, preteklost, zaključek poglavja | 03 | celo poglavje 1 od začetka do konca | ⬜ | |
+| 04 | [Otroška soba in Jedilnica](04-otroska-jedilnica.md) | sobi 3 in 4, preteklost, zaključek poglavja | 03 | celo poglavje 1 od začetka do konca | ✅ | `COMMIT04` |
 | 05 | [co-op](05-co-op.md) | 2–4 igralci z razdeljenimi lečami, prenos hosta | 04 | sobe 1–4 v 2–4 zavihkih, odhod hosta sredi sobe | ⬜ | |
 | | **⏸ Odločitev B** | sta solo in co-op zabavna? Potrdi obseg poglavij 2 in 3 | 05 | | | |
 | **Sklop 3: preostala kampanja** | | | | | | |
@@ -242,3 +242,19 @@ Uporabnik odigra sobo in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali 
   - **Meritve:** 36 testov v 4,5 s. Chrome brez okna na namizni kartici: 121–175 sličic na sekundo, najdaljši zastoj ob odprtju Delavnice 162 ms; ob menjavah sob
     262 geometrij in 48 tekstur (Trgovina), 434 in 36 (Delavnica), brez rasti. To ni meritev telefona.
   - **Ni preverjeno:** pravi telefon (sličice, dotik, vibriranje), zvok na posluh, prava Supabase in igralec, ki ugank ne pozna. **Pred fazo 04 naj sobi nekdo odigra** in opombe zapiše sem.
+- **22. 12. 2026, faza 04 (Otroška soba in Jedilnica):**
+  - Poglavje 1 je celo. Semeni kampanje sta `otroska-16` in `jedilnica-4` (izbrani po merilih berljivosti: razlike med podatki dovolj velike, nič urejeno po vrsti). Uporabnikovih opomb po igranju sob 1 in 2 ni bilo.
+  - **Pregled vseh 12 ugank:** po obliki sta si bili v sosednjih sobah preveč podobni zadnja uganka 3. sobe in sef v 4. sobi. V 3. sobi je zato en namig prestavljen na drug predmet kot v promptu (kateri, piše v
+    `rooms/otroska.js`; tu ne, ker bi izdal rešitev). Ostali pari se razlikujejo po ključavnici ali po tem, kje so podatki.
+  - **Odstopanja:** vrata se odpirajo v sobo, zato jih vlak ne potisne, ampak izbije zagozdo pod njimi. Jedilnica ima polovico stranice 2,7 (ploščina 1,38× običajne). Stene S in E so v začetnem pogledu za kamero:
+    soba se zavrti s potegom, nato je vsako od sedmih mest odprto z enim dotikom (preverjeno pri 375×812, najmanjše 48×63 px).
+  - **Splošni dodatki:** ura in sef sta skupna preizkusni sobi in Jedilnici; kamera lahko sledi gibu (`film`); prizor ob koncu se da preskočiti; zadnja soba poglavja ima svoje okno in melodijo.
+  - **Popravljeno med igranjem samo iz slik:** postelja je zakrivala del police; črte merila so prečrtale številke; lestva na steni je rezala spodnje portrete; dva predmeta gostov od zgoraj nista bila prepoznavna; krožniki na steni
+    so bili na telefonu predrobni (zdaj v cikcaku, skoraj dvakrat večji); ročica je gledala skozi vrata sefa; kamera je med preletom rezala, kar je gledala.
+  - **Pomnilnik:** pri menjavi sob je občasno ostala ena tekstura prejšnje sobe (Three.js jo po sprostitvi znova naloži). Odpravljeno v `stage.js` in `play.js`; po osmih sobah v meniju vedno 2 geometriji in 2 teksturi.
+  - **Možnosti, če stekla ne uporabiš** (najmanj med semeni): igrače brez rentgena 120, brez preteklosti 6.720; merilo brez UV 6, brez preteklosti 1.000; vlakec brez toplote 15, brez preteklosti 360;
+    miza brez toplote 64, brez UV ali preteklosti 360; ura brez rentgena 3, brez preteklosti 144; sef brez toplote 15, brez UV ali preteklosti 24, brez rentgena 5.
+  - **Meritve:** 48 testov v 2,3 s (prej 36 v 4,5 s; pohitreno je preverjanje tablice). Reševalnik: igrače 0,17 ms, miza 0,30 ms na seme. Zaključni prizor 15,5 s. Otroška soba 482 geometrij in 45 tekstur, Jedilnica 547 in 48.
+    Chrome brez okna na namizni kartici, 375×812 pri gostoti 3, Jedilnica: procesor upočasnjen 4× 173–176, 6× 118–168 sličic na sekundo. To **ni** meritev telefona.
+  - **Preverjeno:** obe sobi rešeni samo iz posnetkov (dotik 375×812, miška 1280×800), celo poglavje na praznem profilu z osvežitvijo sredi 3. sobe, oba prizora tudi z zmanjšanim gibanjem, konzola brez napak.
+  - **Ni preverjeno:** pravi telefon, zvok na posluh, prava Supabase in igralec, ki ugank ne pozna. **Pred odločitvijo B naj poglavje nekdo odigra** in opombe zapiše sem.
