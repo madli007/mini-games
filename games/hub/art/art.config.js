@@ -110,6 +110,8 @@ const SOON = [
     'A cosy dark medieval tavern table lit by candles: a hand-drawn parchment board-game path with round spaces and a tiny wooden plank bridge, colourful beer mugs used as playing pieces, a big old brass key glowing in the middle, two dice mid-roll, and the horned shadow of a friendly cartoon devil innkeeper falling across the table. No text, no numbers on the spaces.'),
   G('retro-arkada', 'Retro arkada', 'neon magenta',
     'A classic upright arcade cabinet of an original design glowing in a dark room with neon magenta and cyan light, its screen showing an abstract pixel-art pattern of blocks and stars, a joystick and two buttons, a little calendar-like glowing card on top suggesting a daily game. No characters from real games, no text.'),
+  G('optikova-hisa', 'Optikova hiša', 'brass and violet',
+    'A cosy old optician\'s shop at night seen as a small cutaway diorama: a wooden counter with a lamp, a glass cabinet full of spectacles, a letter chart without readable letters, a wall clock. In front a large brass magnifying glass; through its lens the same room glows in thermal colours and a hidden safe behind the wall panel becomes visible. No people.'),
 ];
 
 /** Sestavi prompt: motiv + poudarna barva + skupni slog + prepovedi. */

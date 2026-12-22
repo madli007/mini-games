@@ -680,5 +680,17 @@
     "tags": ["party", "druzabna"],
     "status": "soon",
     "color": "#c8321f"
+  },
+  {
+    "id": "optikova-hisa",
+    "name": "Optikova hiša",
+    "description": "Escape room s štirimi stekli: toplota, UV, rentgen in preteklost pokažejo isto sobo vsako drugače. Sam ali v co-opu.",
+    "icon": "🔎",
+    "path": "games/optikova-hisa/",
+    "players": { "min": 1, "max": 4 },
+    "mode": "realtime",
+    "tags": ["miselna", "co-op", "kampanja"],
+    "status": "soon",
+    "color": "#e2b25a"
   }
 ]

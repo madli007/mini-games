@@ -1,0 +1,79 @@
+/* OPTIKOVA HIŠA — sound.js: Kenney Interface in Impact Sounds (CC0), ostalo sinteza WebAudio; sinteza je tudi rezerva. */
+const FILES = { lens: ['steklo1', 'steklo2'], wheel: ['kolesce'], key: ['tipka'], bell: ['zvonec'], wood: ['les'], metal: ['kovina'], step: ['korak1', 'korak2'] };
+let ctx = null, master = null, muted = false, noiseBuf = null;
+const buf = {};
+
+function ensure() {
+  if (ctx) { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return true; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return false;
+  ctx = new AC();
+  master = ctx.createDynamicsCompressor();
+  const g = ctx.createGain();
+  g.gain.value = 0.6;
+  master.connect(g).connect(ctx.destination);
+  for (const f of Object.values(FILES).flat()) {
+    fetch(new URL(`../sounds/${f}.ogg`, import.meta.url)).then(r => (r.ok ? r.arrayBuffer() : Promise.reject())).then(b => ctx.decodeAudioData(b)).then(b => { buf[f] = b; }).catch(() => {});
+  }
+  return true;
+}
+function tone(f, dur, { type = 'sine', gain = 0.15, at = 0, to = null } = {}) {
+  const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.02);
+}
+function noise(dur, { from = 1200, to = 200, gain = 0.3, type = 'bandpass', at = 0, attack = 0.02 } = {}) {
+  if (!noiseBuf) {
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const t = ctx.currentTime + at, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = noiseBuf; s.loop = true; f.type = type;
+  f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + dur + 0.02);
+}
+
+/* Vsaka leča ima pod steklenim zvokom svoj odtenek. */
+const TINT = {
+  oko: () => noise(0.16, { from: 2600, to: 700, gain: 0.12 }),
+  toplota: () => { noise(0.4, { from: 300, to: 900, gain: 0.3, attack: 0.12 }); tone(110, 0.4, { gain: 0.12, to: 165 }); },
+  uv: () => { tone(1320, 0.45, { gain: 0.05 }); tone(1980, 0.35, { gain: 0.03, at: 0.05 }); },
+  rentgen: () => { tone(120, 0.35, { type: 'sawtooth', gain: 0.05 }); tone(60, 0.35, { type: 'square', gain: 0.04 }); },
+  preteklost: () => [0, 1, 2, 3].forEach(i => noise(0.03, { from: 3200, to: 1800, gain: 0.16, at: i * 0.07, attack: 0.003 })),
+};
+const SYNTH = {
+  lens: () => { tone(2100, 0.35, { gain: 0.08 }); tone(3150, 0.25, { gain: 0.05, at: 0.02 }); },
+  wheel: () => noise(0.035, { from: 3000, to: 1500, gain: 0.35, attack: 0.002 }),
+  key: () => { noise(0.03, { from: 2400, to: 900, gain: 0.35, attack: 0.002 }); tone(210, 0.06, { gain: 0.12, to: 130 }); },
+  bell: () => [880, 1320, 2217].forEach((f, i) => tone(f, 0.9, { gain: 0.12 / (i + 1) })),
+  wood: () => tone(150, 0.14, { type: 'triangle', gain: 0.3, to: 70 }),
+  metal: () => [420, 633].forEach(f => tone(f, 0.25, { type: 'triangle', gain: 0.12 })),
+  step: () => tone(90, 0.12, { gain: 0.3, to: 50 }),
+  tick: r => noise(0.025, { from: 3600 * r, to: 2400 * r, gain: 0.3, attack: 0.002 }),
+  slide: () => noise(0.8, { from: 240, to: 520, gain: 0.5, attack: 0.15 }),
+  take: () => { tone(880, 0.12, { gain: 0.08 }); tone(1320, 0.2, { gain: 0.08, at: 0.07 }); },
+  wrong: () => { tone(170, 0.12, { type: 'triangle', gain: 0.2, to: 120 }); tone(140, 0.16, { type: 'triangle', gain: 0.2, at: 0.13, to: 90 }); },
+  good: () => [523, 659, 784].forEach((f, i) => tone(f, 0.4, { gain: 0.09, at: i * 0.09 })),
+  pin: () => { noise(0.05, { from: 4000, to: 1500, gain: 0.3, attack: 0.002 }); tone(300, 0.06, { gain: 0.1, at: 0.05 }); },
+  end: () => [392, 523, 659, 784].forEach((f, i) => tone(f, 0.9, { gain: 0.08, at: i * 0.16 })),
+};
+
+export function play(name, { rate = 1, gain = 1 } = {}) {
+  if (muted || !ensure() || ctx.state !== 'running') return;
+  try {
+    const f = FILES[name], b = f && buf[f[Math.floor(Math.random() * f.length)]];
+    if (!b) return void SYNTH[name]?.(rate);
+    const s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain;
+    s.connect(g).connect(master); s.start();
+  } catch { /* zvok ni nujen */ }
+}
+export function lensSound(mode) { play('lens', { gain: 0.5, rate: mode === 'oko' ? 1.15 : 1 }); if (!muted && ctx?.state === 'running') TINT[mode](); }
+export const isMuted = () => muted;
+export const setMuted = v => { muted = !!v; };
+/** Brskalnik dovoli zvok šele po dotiku. */
+export const unlock = () => { if (!muted) ensure(); };

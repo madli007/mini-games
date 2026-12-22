@@ -161,6 +161,7 @@ games/rusilec/                            Rušilec (match, collide, net, bots, a
 games/dirka/                              Hrčkova dirka (track, race, bots, net, view, logic · tracks/*.json · README.md)
 games/ustavi-uro/                         Ustavi uro (logic.js, audio.js, game.js, game.css)
 games/vrazja-gostilna/                    Vražja gostilna (»kmalu«: engine/ pravila in boti, mini/ mini igre, view/ prikaz, net/ sobe; solo z boti, 2–8 v sobi, plošča na TV-ju s telefoni)
+games/optikova-hisa/                      Optikova hiša (»kmalu«: engine/ splošen motor ugank in reševalnik, rooms/ sobe kot podatki, view/ maketa v 3D s štirimi lečami; preizkusni sobi ?soba=preizkus in ?soba=vzorec)
 games/herodle/                            Herodle (heroes.js, hints.js, logic.js, daily.js, duel/ dvoboj · README.md)
 games/pinball/                            pinball: motor (src/engine/) + Alu miza (src/tables/alu/) · README.md
 games/bozicni-pinball/                    Božični pinball: miza v table/, uvaža motor iz ../pinball/src/engine/ · README.md

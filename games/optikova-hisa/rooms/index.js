@@ -1,0 +1,17 @@
+/* OPTIKOVA HIŠA — rooms/index.js: register sob, vrstni red kampanje in pravilo, katera soba je odprta. */
+import preizkus from './preizkus.js';
+import vzorec from './vzorec.js';
+
+/** Vse sobe, ki obstajajo; vsako preverijo testi. Postavitev je v view/rooms/<id>.js. */
+export const ROOMS = Object.fromEntries([preizkus, vzorec].map(r => [r.id, r]));
+/** Kampanja po vrsti; soba brez podatkov v ROOMS je na začetnem zaslonu »v pripravi«. */
+export const CAMPAIGN = [{ id: 'trgovina', name: 'Trgovina' }, { id: 'delavnica', name: 'Delavnica' }, { id: 'otroska', name: 'Otroška soba' }, { id: 'jedilnica', name: 'Jedilnica' }];
+
+/** Soba je odprta, če je prva, že rešena ali je rešena prejšnja (rooms = rešene sobe iz napredka). */
+export function unlocked(id, rooms = {}) {
+  if (!ROOMS[id]) return false;
+  const i = CAMPAIGN.findIndex(r => r.id === id);
+  return i <= 0 || !!rooms[id] || !!rooms[CAMPAIGN[i - 1].id];
+}
+/** Naslednja soba kampanje, če že obstaja. */
+export const nextRoom = id => { const i = CAMPAIGN.findIndex(r => r.id === id); return (i >= 0 && ROOMS[CAMPAIGN[i + 1]?.id]?.id) || null; };

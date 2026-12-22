@@ -1,7 +1,7 @@
 # Optikova hiša — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **1/10**. Prototip (faza 01) je narejen: `prototypes/optikova-hisa/`. Odločitev A: **nadaljuj**.
-> Sklop 2 (faze 02–05) je napisan, naslednja je [02](02-motor.md). ⚠️ Prompta 03 in 04 vsebujeta rešitve ugank.
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **2/10**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
+> Sklop 2 (faze 02–05) je napisan, naslednja je [03](03-trgovina-delavnica.md). ⚠️ Prompta 03 in 04 vsebujeta rešitve ugank.
 >
 > Izvor: točka N28 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -160,7 +160,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 01 | [prototip](01-prototip.md) | ena soba, 3 uganke, vse štiri leče, solo | — | soba od začetka do konca na telefonu in namizju, reševalnik v testih | ✅ | `d03dfcf` |
 | | **Odločitev A** | nadaljuj / popravi / opusti | 01 | | ✅ nadaljuj | |
 | **Sklop 2: osnova in poglavje 1** | | | | | | |
-| 02 | [motor](02-motor.md) | motor ugank na novo v `games/`, reševalnik, beležka, inventar, namigi, shranjevanje | A = nadaljuj | preizkusna soba teče na motorju, nadaljevanje na drugi napravi; igra je `"soon"` | ⬜ | |
+| 02 | [motor](02-motor.md) | motor ugank na novo v `games/`, reševalnik, beležka, inventar, namigi, shranjevanje | A = nadaljuj | preizkusna soba teče na motorju, nadaljevanje na drugi napravi; igra je `"soon"` | ✅ | |
 | 03 | [Trgovina in Delavnica](03-trgovina-delavnica.md) | sobi 1 in 2, učenje toplote, UV in rentgena, začetek zgodbe | 02 | od praznega profila do konca 2. sobe | ⬜ | |
 | 04 | [Otroška soba in Jedilnica](04-otroska-jedilnica.md) | sobi 3 in 4, preteklost, zaključek poglavja | 03 | celo poglavje 1 od začetka do konca | ⬜ | |
 | 05 | [co-op](05-co-op.md) | 2–4 igralci z razdeljenimi lečami, prenos hosta | 04 | sobe 1–4 v 2–4 zavihkih, odhod hosta sredi sobe | ⬜ | |
@@ -219,3 +219,14 @@ Uporabnik odigra sobo in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali 
     Co-op je zdaj 05, poznejše faze so se zamaknile za ena, serija ima **10 faz**.
   - Uganke prototipa se vrnejo: tablica v 1. sobi, ura in sef v 4. sobi. Zvonec se oglasi šele po celi šifri.
   - Soba v teku se shranjuje tudi na strežnik (prej samo lokalno). Določena je delitev leč, kadar jih je manj kot igralcev.
+- **22. 12. 2026, faza 02 (motor):**
+  - Soba je podatek (`rooms/<id>.js`) in postavitev (`view/rooms/<id>.js`); navodilo »Kako dodaš sobo« je v `games/optikova-hisa/README.md`. Rešitev ni zapisana
+    posebej: pravilna je vrednost, ki ustreza vsem namigom, zato se motor in reševalnik ne moreta raziti.
+  - **Dodano:** druga preizkusna soba `vzorec` (ni del kampanje). Uganke prototipa ne uporabijo ključavnic `switches` in `place`, dveh odprtih ugank hkrati in leče kot
+    predmeta. Rabi tudi za preverjanje pomnilnika. Obe sobi sta v meniju, dokler ni prve sobe kampanje.
+  - **Natančneje kot v promptu:** `needs` lahko našteje tudi predmete (predmet je treba na mestu uporabiti); namig s `from` na uganko se pokaže, ko je ta rešena;
+    risalnik in render targeta so skupni vsem sobam, sprostijo se geometrije, teksture in materiali sobe; rešitev se zapiše takoj, še pred animacijo vrat.
+  - **Meritve:** 24 testov v 2,3 s (vsaka soba × 200 semen). `renderer.info.memory` po sedmih menjavah sob nespremenjen: preizkusna soba 347 geometrij in 27 tekstur,
+    vzorčna 153 in 34, v meniju 2 in 2. Rešitve za `optik-1` so enake prototipu.
+  - **Ni preverjeno:** pravi telefon (sličice, dotik, vibriranje), zvok na posluh in nadaljevanje prek prave Supabase. Druga naprava je preverjena z lokalnim adapterjem
+    (strežniški zapis ostane, lokalni ključi in beležka so pobrisani), tudi trk dveh naprav. Sličic na sekundo ni izmerilo skrito okno brskalnika.

@@ -4107,3 +4107,11 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Preverjeno: 13 testov (500 semen); Chrome brez okna: soba do konca samo s posnetkov zaslona s semeni 7 (dotik, 375×812), 345 (tipkovnica, 1280×800) in 12 (miška, 1280×800);
   zvonec, premor, namigi, beležka, zmanjšano gibanje, približevanje z dvema prstoma, leče v sivinah, pogled 812×375. Konzola brez napak.
 - Ni preverjeno: **ali je zabavno in razumljivo** (igral je avtor, ki uganke pozna), pravi telefon (sličice, dotik kazalcev, vibriranje), zvok na posluh.
+
+## Optikova hiša: motor ugank in ogrodje igre (serija optikova-hisa, faza 02, 22. 12. 2026)
+
+- `games/optikova-hisa/` (`"soon"`, dosegljiva samo prek povezave): soba je podatek, štiri splošne ključavnice, splošen reševalnik, meni, nadaljevanje na drugi napravi. Preizkusni sobi
+  `?soba=preizkus` (tri uganke prototipa) in `?soba=vzorec` (stikala, mesta, leča kot predmet). Naslednja je faza 03 (Trgovina in Delavnica).
+- Preverjeno: 24 testov igre, testi registra, naslovnic in tem. Brskalnik: preizkusna soba do konca z dotikom (375×812) in s tipkovnico in miško (1280×800), vzorčna z miško in tipkovnico, osvežitev
+  sredi uganke, premor, namigi, beležka, `?gost=1`, `?offline=1`, pokvarjen zapis, trk dveh naprav, pomnilnik po sedmih menjavah sob. Dotik in tipke so bili sproženi s skripto.
+- Ni preverjeno: pravi telefon, sličice na sekundo, zvok na posluh, prava Supabase z dvema napravama, celotni testi vseh iger (`shared/` ni spremenjen).
