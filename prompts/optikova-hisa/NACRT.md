@@ -1,7 +1,7 @@
 # Optikova hiša — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **8/12**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
-> Odločitev B: **nadaljuj**. Sklop 3 (faze 06–09, sobe 5–12) je napisan, naslednja je [09](09-observatorij-zadnja-soba.md). ⚠️ Prompti 03, 04 in 06–09 vsebujejo rešitve ugank, 09 tudi konca.
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **9/12**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
+> Odločitev B: **nadaljuj**. Sklop 3 (faze 06–09, sobe 5–12) je izveden, kampanja ima vseh 12 sob in dva konca. Naslednji korak je napisati prompte sklopa 4 (faze 10–12); prej naj nekdo odigra vsaj 2. poglavje. ⚠️ Prompti 03, 04 in 06–09 vsebujejo rešitve ugank, 09 tudi konca.
 >
 > Izvor: točka N28 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -170,7 +170,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 06 | [Temnica in Kurilnica](06-temnica-kurilnica.md) | sobi 5 in 6, dve leči hkrati, ohlajanje | B | sobi solo in v co-opu, par iz dveh naprav | ✅ | `05c8285` |
 | 07 | [Vinska klet in Arhiv](07-vinska-klet-arhiv.md) | sobi 7 in 8, pretakanje, projektor, konec poglavja 2 | 06 | poglavje 2 solo in v co-opu | ✅ | `3df8c94` |
 | 08 | [Trgovina 1974 in Zimski vrt](08-trgovina-1974-zimski-vrt.md) | sobi 9 in 10, rumena leča kaže prihodnost, posledice | 07 | sobi solo in v co-opu, sobe 1–8 nespremenjene | ✅ | `4c431ba` |
-| 09 | [Observatorij in zadnja soba](09-observatorij-zadnja-soba.md) | sobi 11 in 12, žarek, izbira konca | 08 | kampanja od začetka do konca z dvema koncema | ⬜ | |
+| 09 | [Observatorij in zadnja soba](09-observatorij-zadnja-soba.md) | sobi 11 in 12, žarek, izbira konca | 08 | kampanja od začetka do konca z dvema koncema | ✅ | `HASH09` |
 | **Sklop 4: peta leča, ponovno igranje in objava** (še ni napisan) | | | | | | |
 | 10 | peta leča | 8 drobcev, vračanje v sobe, skriti konec | 09 | vsi trije konci dosegljivi | ⬜ | |
 | 11 | premešane in dnevna | `vary` za vse sobe, 6 kratkih sob, dnevna soba | 10 | 200 semen na sobo rešljivih, dnevna enaka za vse | ⬜ | |
@@ -333,3 +333,15 @@ Uporabnik odigra sobo in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali 
   - **Preverjeno:** namigi obeh sob prebrani s posnetkov; nato je obe sobi do konca odigrala skripta, ki rešitev pozna, s pravimi dotiki (375×812) in kliki (1280×800, z »Manj gibanja«), z osvežitvijo po vsaki uganki (posledice ostanejo). Dva igralca v brskalniku v obeh sobah do konca
     (dejanja je delal bot): par z dveh naprav, ime »Prihodnost« na steklih, sponi in v menjavi. Tipkovnica na pultu. V tabeli delitve ni nihče brez dela. Konzola brez napak.
   - **Ni preverjeno:** pravi telefon, zvok na posluh, prava Supabase, odhod hosta v teh dveh sobah v brskalniku (pokrivajo ga testi) in igralec, ki ugank ne pozna.
+- **22. 12. 2026, faza 09 (Observatorij, zadnja soba, dva konca):**
+  - Obe sobi, izbira, prizora, »Zadnja izbira« in skupna izbira po promptu. Kako izbira deluje, je v `games/optikova-hisa/README.md`, »Izbira konca«. Uporabnikovih opomb po igranju prejšnjih sob ni bilo.
+  - **Odstopanja:** soba 12 nima besedila »Konec poglavja«, ker okno konca pokaže konec in povzetek kampanje. V družbi okno konca nima gumba »Zadnja izbira« (ponovi jo vsak sam z začetnega zaslona). Ponovljena izbira uporabi stalno seme sobe.
+  - **Prostor za drobce pete leče (faza 10):** po načrtu so drobci v sobah 1–8; prazna je v obeh sobah stena S (v sobi 12 levo od okna). Prazni okvir nad kolesci v sobi 12 čaka na peto lečo.
+  - **Možnosti, če stekla ne uporabiš** (najmanj med 60 semeni): karta 24, 12 in 12; žarek brez UV 7, brez rentgena 2; ozvezdje brez toplote 120, brez UV ali prihodnosti 2; maketa brez rentgena ali preteklosti 2; dlan brez toplote 120, brez UV 2; okvir 4 za vsako steklo.
+    Kjer ostaneta dve možnosti, igralec lahko ugiba; ustavi ga le premor po treh napakah.
+  - **Generator:** maketa zavrže približno 94 % poskusov, povprečno 17 na seme, skupaj pod 0,3 ms na seme. Pri žarku je med 200 semeni 196 z eno ploščo in 4 z dvema. Test edine rešitve žarka (2.187 leg) teče na vseh 200 semenih v splošnem testu, podrobni test pravila o zrcalih na 40.
+  - **Meritve:** 158 testov igre v 7,1 s (meja 12 s), vsi testi 1072/1072 (269 s). Namizni računalnik, 1280×800: soba 12 približno 1,1 ms na sličico (oko, toplota, rentgen). Šest menjav sob: Observatorij vedno 355 geometrij in 93 tekstur, soba 12 vedno 292 in 77, brez rasti. Prizora 17,2 in 15,9 s, mirno 9,9 s, preskok 1 s.
+  - **Popravljeno med igranjem:** napis ob svetlobni mizi je zakrival predal; naslanjač je zakrival okvir; vogal skrite mize je gledal izza zavese in se videl z rentgenom; prehod na prizora je šel čez prazen prostor.
+  - **Preverjeno:** sobi 11 in 12 rešeni z miško (1280×800) po namigih s posnetkov, z osvežitvijo po uganki in tik pred izbiro; reševal je tisti, ki je sobi napisal. Postavitev in vsa stekla pregledana tudi na 375×812. Kampanja na praznem profilu: sobe 1–10 je skozi igro odigral bot, 11 in 12 miška;
+    oba konca; sredi 9. sobe izbrisan krajevni zapis in nadaljevano iz `game_saves` lokalnega adapterja. Trije igralci v treh zavihkih v obeh sobah do konca, različni izbiri, premislek hosta, vsem zapisan isti konec. »Manj gibanja«. Konzola: samo opozorila Chroma o tresenju brez dotika (sprožil jih je bot).
+  - **Ni preverjeno:** celotni sobi z dotikom do konca (na 375×812 so bile z dotikom preverjene le posamezne poteze, uganke je rešil bot), pravi telefon, sličice na sekundo med igranjem, zvok na posluh, prava Supabase z dvema napravama, odhod hosta med izbiro v brskalniku (pokrivajo ga testi) in igralec, ki ugank ne pozna.

@@ -4154,3 +4154,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Sobi 9 in 10 sta igralni sam in v skupini. Novo: soba ima lahko leto (`era: 1974`), rumeno steklo tam kaže prihodnost, rešene uganke jo spreminjajo. Začetni zaslon po 2. poglavju pokaže isto hišo leta 1974; Observatorij in zadnja soba sta »v pripravi«. Igra ostaja `"soon"`.
 - Preverjeno: 135 testov igre, vsi testi 1049/1049 (243 s), obe sobi z dotikom in miško z osvežitvijo po vsaki uganki, zmanjšano gibanje, 2 igralca v obeh sobah do konca, sobe 1–8 na posnetkih nespremenjene, menjave sob brez rasti pomnilnika.
 - Ni preverjeno: pravi telefon, zvok na posluh, prava Supabase, igra z ljudmi. Podrobnosti: dnevnik v `prompts/optikova-hisa/NACRT.md`. Naslednje: faza 09.
+
+## Optikova hiša: Observatorij in zadnja soba, kampanja z dvema koncema (serija optikova-hisa, faza 09, 22. 12. 2026)
+
+- Sobi 11 in 12 sta igralni sam in v skupini; kampanja ima vseh 12 sob in dva konca. Novo: svetlobna miza z živim žarkom, vrtljiva karta, maketa hiše, izbira konca, »Zadnja izbira« brez ponovnega reševanja, povzetek kampanje. V skupini morajo vsi prisotni izbrati isto. Igra ostaja `"soon"`.
+- Preverjeno: 158 testov igre v 7,1 s, vsi testi 1072/1072 (269 s); cela kampanja na praznem profilu (sobe 1–10 bot, 11 in 12 z miško), oba konca, osvežitev tik pred izbiro, 3 igralci v obeh sobah do konca, zmanjšano gibanje, menjave sob brez rasti pomnilnika.
+- Ni preverjeno: pravi telefon, celotni sobi z dotikom, zvok na posluh, prava Supabase, igra z ljudmi. Podrobnosti: dnevnik v `prompts/optikova-hisa/NACRT.md`. Naslednje: nekdo naj odigra vsaj 2. poglavje, nato prompti sklopa 4 (faze 10–12).

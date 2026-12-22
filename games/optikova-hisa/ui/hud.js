@@ -50,10 +50,10 @@ export function createHud(h, onNotes) {
     /** Rumeno steklo: enkrat obrne peščeno uro ('turn') ali za hip utripne ('blink'), ker se je v drugem času nekaj spremenilo. */
     nudge(how) { const b = $('lenses').querySelector('[data-m=preteklost], [data-w=preteklost]'); if (!b) return; b.classList.remove('turn', 'blink'); void b.offsetWidth; b.classList.add(how); },
     call(on) { $('lenses').classList.toggle('call', on); },
-    /** list: [{ label, a, main, off }] ali { note } ali { read } */
+    /** list: [{ label, a, main, off, who: [kdo je to izbral] }] ali { note } ali { read } */
     acts(list) {
       const html = list.map(x => (x.note ? `<span class="note">${ui.esc(x.note)}</span>` : x.read ? `<span class="read">${ui.esc(x.read)}</span>`
-        : `<button data-a='${JSON.stringify(x.a)}' class="${x.main ? 'main' : ''}" ${x.off ? 'disabled' : ''}>${ui.esc(x.label)}</button>`)).join('');
+        : `<button data-a='${JSON.stringify(x.a)}' class="${x.main ? 'main' : ''} ${x.who ? 'end' : ''}" ${x.off ? 'disabled' : ''}>${ui.esc(x.label)}${x.who?.length ? `<small>${ui.esc(x.who.join(', '))}</small>` : ''}</button>`)).join('');
       if (acts !== html) { $('acts').innerHTML = html; acts = html; }
     },
     main() { $('acts').querySelector('.main:not(:disabled)')?.click(); },

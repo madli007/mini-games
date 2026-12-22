@@ -29,6 +29,7 @@ export function mergeProgress(a, b) {
   for (const [id, r] of Object.entries(a.rooms)) rooms[id] = rooms[id] ? best(r, rooms[id]) : r;
   return { v: 1, rooms, shards: M.union(40)(a.shards, b.shards), ends: M.union(40)(a.ends, b.ends) };
 }
+export const withEnd = (p, end) => mergeProgress({ ...EMPTY, ends: [end] }, p);
 export const withResult = (p, id, result) => mergeProgress({ ...EMPTY, rooms: { [id]: result } }, p);
 
 /** Soba v teku { rev, room, state, ms, pins } ali nagrobnik { rev, gone: true }. Stanje samo preveri motor (restoreState). */

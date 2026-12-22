@@ -252,5 +252,5 @@ export function createKit(room, palette = {}) {
     });
     return { g, up, head: top, hands };
   }
-  return Object.assign(S, { person, THREE, P, M, tex, glyphs, wood, halo, round, blank, print, noise, group, shell, rug, lamp, picture, sign, door, windowAt, counter, drawer, cabinet, glasses, crank, doorKey, label, lensGlass, handle, pipe, limb });
+  return Object.assign(S, { papers: { now: wallNow, past: wallPast }, person, THREE, P, M, tex, glyphs, wood, halo, round, blank, print, noise, group, shell, rug, lamp, picture, sign, door, windowAt, counter, drawer, cabinet, glasses, crank, doorKey, label, lensGlass, handle, pipe, limb });
 }

@@ -1,6 +1,6 @@
 /* OPTIKOVA HIŠA — play.js: ena odigrana soba: dejanja gredo v motor, dogodki v prikaz in zvok; vodi čas, pogled, leče in zanko izrisa.
    V co-opu (net iz net/table.js) gredo dejanja v omrežje, nazaj pa pridejo skozi step(); solo tega dela ne uporablja. */
-import { EXIT, LENSES, PAUSE_MS, applyAction, canPair, canTake, inventory, isOpen, isSolved, itemOf, missing, open, pairKey, toolsOf } from '../engine/room.js';
+import { EXIT, LENSES, PAUSE_MS, applyAction, canPair, canTake, choiceOf, inventory, isOpen, isSolved, itemOf, missing, open, pairKey, toolsOf } from '../engine/room.js';
 import { createCamera } from './camera.js';
 import { createInput } from './input.js';
 import { createLenses } from './lenses.js';
@@ -67,7 +67,7 @@ export function createPlayer(canvas, makeHud, hooks) {
         for (const x of S.locks[id]?.acts?.() || []) out.push(x.set ? { label: x.label, a: { t: 'set', id, ...x.set } } : x);
         const go = T.try || 'Poskusi';
         if (left > 0) out.push(room.puzzles.find(p => p.id === id).lock.type === 'order' ? { note: `Premor ${left} s` } : { label: `Premor ${left} s`, main: true, off: true });
-        else if (id === EXIT && shut()) out.push({ note: said(T.shut) }); else if (id === EXIT) out.push({ label: go, a: { t: 'exit' }, main: true }); else if (room.puzzles.find(p => p.id === id).lock.type !== 'order') out.push({ label: go, a: { t: 'try', id }, main: true });
+        else if (id === EXIT && shut()) out.push({ note: said(T.shut) }); else if (id === EXIT && room.exit.choice) for (const c of room.exit.choice) { const who = net?.votes(c.id) || []; out.push({ label: c.label, a: { t: 'exit', choice: c.id }, who, main: who.includes('Ti') }); } else if (id === EXIT) out.push({ label: go, a: { t: 'exit' }, main: true }); else if (room.puzzles.find(p => p.id === id).lock.type !== 'order') out.push({ label: go, a: { t: 'try', id }, main: true });
       }
     }
     for (const i of lying) out.push({ label: `Vzemi: ${itemOf(room, i).name.toLowerCase()}`, a: { t: 'take', item: i }, main: true });
@@ -138,7 +138,7 @@ export function createPlayer(canvas, makeHud, hooks) {
     draw();
     hooks.save(r.events.some(e => !['set', 'paused', 'missing', 'locked'].includes(e.t)));
   }
-  const LOCAL = ['locked', 'missing', 'incomplete', 'paused'];
+  const LOCAL = ['locked', 'missing', 'incomplete', 'paused', 'choose'];
   /** Namig: v co-opu počaka, da ga host odpre vsem. */
   async function askHint(id) {
     const n = state.hints[id];
@@ -162,6 +162,7 @@ export function createPlayer(canvas, makeHud, hooks) {
     use(e) { EV.use(e); },
     wrong(e) { if (near(e.id)) EV.wrong(e); },
     pause(e) { if (near(e.id)) EV.pause(e); },
+    vote() { sound.play('point', { gain: 0.6 }); },
     solved({ id }) { names(); reveal(id, false); },
   };
   const textOf = id => lockSpot(id)?.text || {};
@@ -170,6 +171,8 @@ export function createPlayer(canvas, makeHud, hooks) {
     locked({ id }) { hud.say(said(textOf(id).closed) || 'Zaprto.'); sound.play('wrong'); },
     missing({ id }) { hud.say(said(textOf(id).missing) || 'Nekaj manjka.'); sound.play('wrong'); },
     incomplete({ id }) { hud.say(textOf(id).incomplete || 'Ni še vse na svojem mestu.', 2200); sound.play('tick'); },
+    choose() { hud.say('Izberi, kaj narediš.'); },
+    vote() { sound.play('tick'); },
     take({ item, lens }) { sound.play('take'); const it = itemOf(room, item); hud.say((net && it.sayNet) || it.say || (lens ? `${it.name}. Poglej skozenj.` : `${it.name}.`), it.pair ? 9000 : lens ? 5000 : 3200); if (lens) later(() => { lensBar(); hud.call(true); refit(); }, 0); },
     use({ item }) {
       const g = S.items.find(i => i.id === item)?.used, k = g?.scale.x;
@@ -209,13 +212,13 @@ export function createPlayer(canvas, makeHud, hooks) {
     flow++; busy = true; run(false); hooks.solved(); draw();
     if (S.leave) {
       scene = true; skipped = false; draw();
-      await S.leave({ anim: (t, f) => new Promise(r => anim(skipped ? 1 : t, k => f(io(k)), r)), sound: (n, o) => { if (!skipped) sound.play(n, o); }, calm, mode: () => L.mode, lens: m => setLens(m, true), wait, look: v => { C.go(typeof v === 'string' ? viewOf(spotOf(v)) : v, performance.now(), 900); dirty = true; }, glass: hud.glass });
+      await S.leave({ end: state.end, anim: (t, f) => new Promise(r => anim(skipped ? 1 : t, k => f(io(k)), r)), sound: (n, o) => { if (!skipped) sound.play(n, o); }, calm, mode: () => L.mode, lens: m => setLens(m, true), wait, look: (v, ms = 900) => { C.go(typeof v === 'string' ? viewOf(spotOf(v)) : v, performance.now(), ms); dirty = true; }, glass: hud.glass });
       if (mine !== game) return;
       scene = false; draw();
     } else if (L.mode !== 'oko') { setLens('oko', true); await wait(400); if (mine !== game) return; }
     reveal(EXIT);
     await wait(calm ? 300 : (S.poses[EXIT]?.ms || 0) + 400); if (mine !== game) return;
-    sound.play(room.chapter ? room.chapter.sound || 'chapter' : 'end'); hooks.done();
+    sound.play(choiceOf(room, state.end)?.sound || (room.chapter ? room.chapter.sound || 'chapter' : 'end')); hooks.done();
   }
 
   function pin() {
@@ -287,7 +290,7 @@ export function createPlayer(canvas, makeHud, hooks) {
   const stats = { frames: 0 };
 
   return {
-    hud, L, C, stats, elapsed, step,
+    hud, L, C, stats, elapsed, step, enter,
     /** Obroč »poglej sem« za 4 s. */
     ring(at, color, name) { if (S) { rings.add(at, color, name); sound.play('point', { gain: 0.8 }); } },
     refresh() { if (S) draw(); },

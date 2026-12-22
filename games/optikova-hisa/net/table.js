@@ -2,7 +2,7 @@
 import { hub, ui } from '../../../shared/hub.js';
 import * as storage from '../../../shared/storage.js';
 import { ticker, wrapRoom } from '../../vrazja-gostilna/net/clock.js';
-import { makeState, restoreState } from '../engine/room.js';
+import { choiceOf, makeState, restoreState } from '../engine/room.js';
 import { CAMPAIGN, ROOMS, nextRoom, unlocked } from '../rooms/index.js';
 import { createCrew } from '../ui/crew.js';
 import * as sound from '../view/sound.js';
@@ -109,7 +109,7 @@ export function createCoop(o) {
       onStep: e => { if (view === T) onStep(T, e, settings, back); },
       onPoint: p => { if (view === T && T.ready) o.player().ring(p.at, crew.color(p.by), p.by === me() ? 'Ti' : crew.name(p.by)); if (view === T && T.ready && p.by !== me()) crew.feed(`${crew.name(p.by)} kaže: ${spotName(p.spot) || 'soba'}`, 4000, p.by); },
     });
-    crew = createCrew({ n: () => n, me: me(), spotName, era: () => ROOMS[n.base?.room]?.era });
+    crew = createCrew({ n: () => n, me: me(), spotName, era: () => ROOMS[n.base?.room]?.era, choice: id => choiceOf(ROOMS[n.base.room], id) });
     window.__skupaj = () => n;                             // za preizkus v konzoli
     if (n.base) load(T, settings, back);
     n.tick();
@@ -146,6 +146,8 @@ export function createCoop(o) {
       me: me(), get watch() { return !n.seated; },
       act: a => n.act(a), elapsed: () => n.time, state: () => n.state, lenses: () => n.mine,
       holders: l => (n.all[l] || []).filter(id => id !== me()).map(id => n.who[id] || { nickname: '?' }),
+      /** Kdo je izbral ta konec: [ime]; jaz sem »Ti«. */
+      votes: c => n.roster.filter(([id]) => n.votes[id] === c).map(([id]) => (id === me() ? 'Ti' : n.who[id]?.nickname || '?')),
       look: (id, on) => n.look(id, on),
       /** Soigralčeva leča iz istega para na istem mestu: { id, lens, name } ali null. */
       mate(id, lens) { const m = n.mate(id, lens); return m && { ...m, name: n.who[m.id]?.nickname || '?' }; }, point: (id, at) => n.point(id, at), ask: l => crew.ask(l),

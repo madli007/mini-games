@@ -1,15 +1,17 @@
 // Testi: Optikova hiša — ključavnice, motor sob, reševalnik čez vse sobe v registru, shranjevanje in združevanje napredka.
 import { lockFull, lockMoves, lockOk, lockSet, lockSize, lockStart, lockValues } from '../games/optikova-hisa/engine/locks.js';
-import { EXIT, HINTS, PAUSE_MS, applyAction, before, canPair, checkRoom, clueAfter, hintsFor, inventory, isRight, makeState, open, restoreState, seesOf, starsFor, toolsOf, visible } from '../games/optikova-hisa/engine/room.js';
-import { candidates, solve } from '../games/optikova-hisa/engine/solver.js';
+import { EXIT, HINTS, PAUSE_MS, applyAction, before, canPair, checkRoom, choiceOf, clueAfter, hintsFor, inventory, isRight, makeState, open, restoreState, seesOf, starsFor, toolsOf, visible } from '../games/optikova-hisa/engine/room.js';
+import { beforeExit, candidates, solve } from '../games/optikova-hisa/engine/solver.js';
 import { rngFrom } from '../games/optikova-hisa/engine/rng.js';
 import { CAMPAIGN, ROOMS, nextRoom, unlocked } from '../games/optikova-hisa/rooms/index.js';
 import { SEGMENTS } from '../games/optikova-hisa/rooms/temnica.js';
 import { BUNCHES, CAPS, RULES, barrelText } from '../games/optikova-hisa/rooms/klet.js';
 import { DRAWERS, PINS, THINGS } from '../games/optikova-hisa/rooms/trgovina74.js';
 import { MONTHS } from '../games/optikova-hisa/rooms/vrt.js';
+import { ENTRY, FLAT, MIRRORS, SIDE, STARS, trace } from '../games/optikova-hisa/rooms/observatorij.js';
+import { COLS, PAIRS, halfOf } from '../games/optikova-hisa/rooms/soba12.js';
 import { gearTurn } from '../games/optikova-hisa/rooms/delavnica.js';
-import { EMPTY, checkProgress, checkRun, mergeProgress, mergeRun, withResult } from '../games/optikova-hisa/cloud.js';
+import { EMPTY, checkProgress, checkRun, mergeProgress, mergeRun, withEnd, withResult } from '../games/optikova-hisa/cloud.js';
 import { mergeBags } from '../shared/progress.js';
 import { SLOTS } from '../games/optikova-hisa/cloud.js';
 
@@ -339,14 +341,54 @@ export function optikovaHisaTests(test, { eq, ok }) {
   T('leto 1974 — par se vidi samo skozi obe stekli, soba z napačnim izhodom pade', () => {
     const B = ROOMS.trgovina74, c = B.puzzles.find(p => p.id === 'sledi').clues[0]; ok(c.pair); eq(c.lenses, ['toplota', 'preteklost']); eq(B.pairs, [c.lenses]);
     ok(checkRoom(ROOMS.vrt).length === 0 && checkRoom({ ...ROOMS.vrt, exit: { ...ROOMS.vrt.exit, through: 'ni' } }).length > 0);
-    ok(Object.values(ROOMS).filter(r => r.era).every(r => ['trgovina74', 'vrt'].includes(r.id)));
+    ok(Object.values(ROOMS).filter(r => r.era).every(r => ['trgovina74', 'vrt', 'observatorij'].includes(r.id)));
   });
   T('kampanja — soba je odprta, ko je rešena prejšnja', () => {
     eq(CAMPAIGN.length, 12); ok(!unlocked('ni')); ok(unlocked('preizkus')); eq(nextRoom('preizkus'), null);
     ok(unlocked('trgovina') && !unlocked('delavnica') && unlocked('delavnica', { trgovina: {} }) && unlocked('delavnica', { delavnica: {} })); ok(unlocked('otroska', { delavnica: {} }) && !unlocked('jedilnica', { delavnica: {} }));
     eq(['trgovina', 'delavnica', 'otroska', 'jedilnica', 'temnica', 'kurilnica', 'klet', 'arhiv'].map(nextRoom), ['delavnica', 'otroska', 'jedilnica', 'temnica', 'kurilnica', 'klet', 'arhiv', 'trgovina74']);
-    eq(['trgovina74', 'vrt'].map(nextRoom), ['vrt', null]); ok(!unlocked('trgovina74', { klet: {} }) && unlocked('trgovina74', { arhiv: {} }) && unlocked('vrt', { trgovina74: {} })); ok(!unlocked('observatorij', { vrt: {} }), 'soba v pripravi'); ok(unlocked('klet', { kurilnica: {} }) && !unlocked('arhiv', { kurilnica: {} }));
+    eq(['trgovina74', 'vrt', 'observatorij', 'soba12'].map(nextRoom), ['vrt', 'observatorij', 'soba12', null]); ok(!unlocked('trgovina74', { klet: {} }) && unlocked('trgovina74', { arhiv: {} }) && unlocked('vrt', { trgovina74: {} })); ok(unlocked('observatorij', { vrt: {} }) && !unlocked('soba12', { vrt: {} }) && unlocked('soba12', { observatorij: {} })); ok(unlocked('klet', { kurilnica: {} }) && !unlocked('arhiv', { kurilnica: {} }));
     eq(Object.values(ROOMS).filter(x => x.chapter).map(x => x.id), ['jedilnica', 'arhiv']); ok(['jedilnica', 'arhiv'].every(id => ROOMS[id].chapter.title && ROOMS[id].chapter.text));
+  });
+  T('žarek — sled, zloženo zrcalo, plošča in pravilo o zrcalih zunaj poti', () => {
+    const flat = Array(MIRRORS).fill(FLAT), b = { row: 2, mirrors: [15, 3, 33, 5, 6, 7, 8], plates: [] };      // zrcala: (3,2), (3,0), (3,5) in štiri drugod
+    eq(trace(b, flat), { path: [0, 1, 2, 3, 4, 5].map(x => [x, 2]), hit: [0], exit: SIDE + 2, plate: false }); eq(ENTRY(2), 3 * SIDE + 2);
+    const up = trace(b, [0, FLAT, FLAT, FLAT, FLAT, FLAT, FLAT]); eq([up.path.at(-1), up.exit, up.hit], [[3, 0], 3, [0, 1]]);
+    const down = trace(b, [1, FLAT, FLAT, FLAT, FLAT, FLAT, FLAT]); eq([down.path.at(-1), down.exit, down.hit], [[3, 5], 2 * SIDE + 3, [0, 2]]);
+    eq(trace(b, [0, 0, FLAT, FLAT, FLAT, FLAT, FLAT]).hit.slice(0, 3), [0, 1, 3], '/ obrne žarek navzgor v desno');
+    const wall = trace({ ...b, plates: [14] }, flat); eq([wall.plate, wall.exit, wall.path.at(-1)], [true, null, [2, 2]]); eq(trace({ ...b, plates: [14] }, flat, false).exit, SIDE + 2);
+  });
+  T('žarek — natanko ena rešitev; odveč zrcalo brez pravila ali plošča brez rentgena jo pokvari', () => {
+    const R = ROOMS.observatorij, p = R.puzzles.find(x => x.id === 'zarek'), all = lockValues(p.lock); let more = 0;
+    for (const s of SEEDS.slice(0, 40)) {
+      const d = R.vary(s), B = d.bench, good = all.filter(v => p.clues.every(c => c.ok(v, d))); eq(good.length, 1, `${s}`);
+      const t = trace(B, good[0]); eq([t.exit, t.plate], [B.goal, false], s); ok(good[0].every((x, i) => x === FLAT || t.hit.includes(i)), s); ok(good[0].some((x, i) => x === FLAT && !t.hit.includes(i)), `${s}: nobeno zrcalo ni odveč`);
+      ok(!B.mirrors.some(c => B.plates.includes(c)) && new Set(B.mirrors).size === MIRRORS, s); if (all.filter(v => trace(B, v).exit === B.goal).length > 1) more++;
+    }
+    ok(more === 40, 'brez pravila o zloženih zrcalih je možnosti več');
+  });
+  T('observatorij in soba12 — ozvezdje, maketa, dlan in okvir so v mejah', () => {
+    for (const s of SEEDS) {
+      const { map, scope } = ROOMS.observatorij.vary(s), { model, palm, frame } = ROOMS.soba12.vary(s);
+      eq([new Set(map.order).size, map.warm.length, scope.stars.length, new Set(scope.house).size, new Set(scope.house.map(i => scope.heat[i])).size], [12, 4, STARS, 5, 5], s); ok(map.warm.every((h, i) => h >= 0 && h < 24 && (!i || h === map.warm[i - 1] + 1)), s);
+      ok(scope.stars.every((a, i) => Math.hypot(...a) < 0.81 && scope.stars.every((b, k) => k <= i || Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.3)), `${s}: zvezdi sta preblizu`);
+      eq(new Set(model.rooms).size, 6, s); ok(model.pipes.every(t => t.some(Boolean)) && model.doors.every(t => t.some(Boolean)), s);
+      for (const h of palm.heat) eq([...h].sort(), [1, 2, 3, 4, 5], s); ok(palm.heat[0].join() !== palm.heat[1].join(), s); eq(new Set(frame.signs).size, 4, s);
+      PAIRS.forEach((p, i) => eq(p.map(l => halfOf({ frame }, i, l)).sort(), ['low', 'top'], s));
+    }
+    eq(COLS, 3);
+  });
+  T('izbira konca — brez veljavne izbire se soba ne konča, oba konca jo rešita in ostaneta v shrambi', () => {
+    const R = ROOMS.soba12, s = beforeExit(R, 3), ids = R.exit.choice.map(c => c.id); eq([...ids].sort(), ['nadaljuj', 'prekini']); eq([s.done, s.end, s.solved.length], [false, null, 3]);
+    eq(restoreState(R, json(s)), s, 'soba tik pred izbiro'); eq(starsFor(Object.values(s.hints).reduce((a, b) => a + b, 0)), 3);
+    for (const choice of [undefined, null, 'ni', 5]) { const r = applyAction(R, s, { t: 'exit', choice }); eq(types(r), ['choose']); ok(!r.state.done && r.state.end === null); }
+    for (const id of ids) {
+      const r = applyAction(R, s, { t: 'exit', choice: id }), t = r.state; ok(t.done); eq([t.end, choiceOf(R, t.end).id], [id, id]); eq(restoreState(R, json(t)), t); ok(choiceOf(R, id).name && choiceOf(R, id).text && choiceOf(R, id).icon);
+      eq(restoreState(R, { ...json(t), end: 'ni' }), null); eq(restoreState(R, { ...json(t), end: null }), null); eq(restoreState(R, { ...json(s), end: id }), null);
+    }
+    const early = applyAction(R, makeState(R, 3), { t: 'exit', choice: ids[0] }); ok(!early.state.done && !early.state.end); ok(!('end' in makeState(ROOMS.trgovina, 1)));
+    ok(checkRoom({ ...R, exit: { ...R.exit, choice: [R.exit.choice[0]] } }).length > 0 && checkRoom({ ...R, exit: { ...R.exit, choice: [R.exit.choice[0], R.exit.choice[0]] } }).length > 0);
+    const p = withResult({ ...EMPTY, rooms: {} }, 'soba12', { stars: 2, hints: 1, ms: 5000 }), q = withEnd(withEnd(withEnd(p, ids[0]), ids[1]), ids[0]); eq([...q.ends].sort(), [...ids].sort()); eq(q.rooms, p.rooms); eq(checkProgress(json(q)), q);
   });
   T('meja — engine/ in rooms/ brez DOM, časa, naključja in prikaza', async () => {
     const files = [...['locks', 'room', 'solver', 'rng'].map(f => `engine/${f}.js`), 'rooms/index.js', 'rooms/tablica.js', 'rooms/ura.js', 'rooms/sef.js', ...Object.keys(ROOMS).map(f => `rooms/${f}.js`)];

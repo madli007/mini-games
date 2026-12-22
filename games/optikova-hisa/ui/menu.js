@@ -1,7 +1,7 @@
 /* OPTIKOVA HIŠA — menu.js: začetni zaslon (nadaljuj, sobe, pravila, nastavitve) in okno ob koncu sobe. */
 import { ui } from '../../../shared/hub.js';
 import { CAMPAIGN, ROOMS, unlocked } from '../rooms/index.js';
-import { hintCount, starsFor } from '../engine/room.js';
+import { choiceOf, hintCount, starsFor } from '../engine/room.js';
 
 export const mmss = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 export const starsHTML = n => `<span class="oh-stars" role="img" aria-label="Zvezdice: ${n} od 3">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></span>`;
@@ -19,22 +19,31 @@ const INSIDE = {
   trgovina74: '<path d="M0 0h160v92H0z" fill="#8a4f22"/><path d="M12 0v92M36 0v92M60 0v92M84 0v92M108 0v92M132 0v92M156 0v92" stroke="#a8652c" stroke-width="7"/><path d="M20 58h62v34H20zM12 53h78v6H12z" fill="#b0692f"/><path d="M104 14h42v78h-42z" fill="#7a4522"/><path d="M109 40h14v11h-14zM127 40h14v11h-14zM109 55h14v11h-14zM127 55h14v11h-14zM109 70h14v11h-14zM127 70h14v11h-14z" fill="#d08a42"/><circle cx="52" cy="41" r="9" fill="#e0432a" stroke="#ffd070" stroke-width="3"/><path d="M52 50v4" stroke="#ffd070" stroke-width="3"/>',
   vrt: '<path d="M0 0h160v92H0z" fill="#4f6a48"/><path d="M0 26 80 4l80 22M80 4v88M40 15v77M120 15v77M0 50h160" fill="none" stroke="#a9c0a0" stroke-width="3"/><path d="M14 70h36v18H14zM62 70h36v18H62zM110 70h36v18h-36z" fill="#a8693a"/><path d="M32 70V52M80 70V44M128 70V56" stroke="#2f4a28" stroke-width="4"/><circle cx="32" cy="48" r="9" fill="#e0a83a"/><circle cx="80" cy="40" r="10" fill="#d8624a"/><circle cx="128" cy="52" r="8" fill="#c65a8e"/>',
   observatorij: '<path d="M30 88a50 50 0 0 1 100 0z" fill="#56698a"/><path d="M74 58 118 18l10 11-44 40z" fill="#c79a45"/><path d="M80 66 62 90M84 66l18 24" stroke="#8a5a36" stroke-width="5"/><path d="M24 22h3M52 12h3M140 48h3" stroke="#ffe9b0" stroke-width="3"/>',
-  zadnja: '<path d="M56 88V22h48v66z" fill="none" stroke="#c9b58c" stroke-width="3" stroke-dasharray="6 6"/><circle cx="94" cy="58" r="3" fill="#c9b58c"/>',
+  soba12: '<path d="M56 88V22h48v66z" fill="none" stroke="#c9b58c" stroke-width="3" stroke-dasharray="6 6"/><circle cx="94" cy="58" r="3" fill="#c9b58c"/>',
 };
 /** Prvih osem sob kampanje je hiša danes, zadnje štiri so ista hiša leta 1974. */
 const TODAY = 8;
 const ROOF74 = '<div class="oh-roof"><svg viewBox="0 0 320 96" aria-hidden="true"><path d="M246 40V8h22v50z" fill="#8a4a32"/><path d="M160 4 316 94H4z" fill="#7a3f28" stroke="#c98a4a" stroke-width="7" stroke-linejoin="round"/><circle cx="160" cy="50" r="13" fill="#ffd98a" stroke="#e0b070" stroke-width="4"/><path d="M147 50h26M160 37v26" stroke="#e0b070" stroke-width="3"/></svg><small>Ista hiša, leto 1974</small></div>';
 const ROOF = '<div class="oh-roof"><svg viewBox="0 0 320 96" aria-hidden="true"><path d="M246 40V8h22v50z" fill="#4a2f22"/><path d="M160 4 316 94H4z" fill="#1a1310" stroke="#6d4327" stroke-width="7" stroke-linejoin="round"/><circle cx="160" cy="56" r="13" fill="#0c0908" stroke="#57442f" stroke-width="4"/><path d="M147 56h26M160 43v26" stroke="#57442f" stroke-width="3"/></svg><small>Podstrešje · zaklenjeno</small></div>';
 
+/** Konci, ki jih je igralec že videl, z znakom in imenom; o drugih začetni zaslon ne pove nič. */
+const seenEnds = (id, ends) => (ROOMS[id]?.exit.choice || []).filter(c => ends.includes(c.id)).map(c => `<span class="oh-seen" role="img" aria-label="Konec: ${ui.esc(c.name)}" title="${ui.esc(c.name)}">${c.icon}</span>`).join('');
+/** Seštevek kampanje: čas, namigi in zvezdice najboljših rešitev. */
+export function totals(rooms) {
+  const got = CAMPAIGN.map(r => rooms[r.id]).filter(Boolean), sum = k => got.reduce((n, r) => n + r[k], 0);
+  return { rooms: got.length, ms: sum('ms'), hints: sum('hints'), stars: sum('stars') };
+}
+
 /** o: { progress, run (soba v teku ali null), test (id preizkusne sobe iz naslova), settings: { muted, calm } } */
 export function drawMenu(el, { progress, run, test, settings, guest = false }) {
   const extra = Object.values(ROOMS).filter(r => r.test && (r.id === test || r.id === run?.room));
   const back = CAMPAIGN.some(({ id }, i) => i >= TODAY && (unlocked(id, progress.rooms) || run?.room === id));      // po 2. poglavju
+  const last = CAMPAIGN.some(({ id }) => ROOMS[id]?.exit.choice && progress.rooms[id]);
   /** Soba v prerezu hiše. */
   const cell = ({ id, name }, i) => {
     const best = progress.rooms[id], can = unlocked(id, progress.rooms), now = run?.room === id;
     return `<button class="oh-cell ${can ? 'open' : ''} ${now ? 'now' : ''}" data-room="${id}" style="grid-area:${id}" ${can ? '' : 'disabled'}><svg viewBox="0 0 160 92" aria-hidden="true">${INSIDE[id]}</svg><b>${i + 1}. ${ui.esc(name)}</b>
-      ${best ? starsHTML(best.stars) : `<small>${now ? 'V teku' : can ? 'Vstopi' : ROOMS[id] ? '🔒 Zaklenjena' : '🔒 V pripravi'}</small>`}</button>`;
+      ${best ? starsHTML(best.stars) + (ROOMS[id].exit.choice ? `<span class="oh-ends">${seenEnds(id, progress.ends)}</span>` : '') : `<small>${now ? 'V teku' : can ? 'Vstopi' : ROOMS[id] ? '🔒 Zaklenjena' : '🔒 V pripravi'}</small>`}</button>`;
   };
   const row = ({ id, name }, i) => {
     const best = progress.rooms[id], can = unlocked(id, progress.rooms), why = ROOMS[id] ? 'Zaklenjena' : 'V pripravi';
@@ -46,6 +55,7 @@ export function drawMenu(el, { progress, run, test, settings, guest = false }) {
       <p>Stari optik Vid je izginil in za sabo zaklenil hišo. Ostala so štiri stekla in vsako pokaže isto sobo drugače.</p></div>
       ${run ? `<button class="mg-btn mg-btn--primary mg-btn--big" data-do="resume">Nadaljuj: ${ui.esc(ROOMS[run.room].name)} · ${mmss(run.ms)}</button>` : ''}</section>
     ${back ? `<section class="oh-house oh-1974" aria-label="Prerez hiše leta 1974">${ROOF74}${CAMPAIGN.map((r, i) => (i < TODAY ? '' : cell(r, i))).join('')}</section>` : ''}
+    ${last ? `<section class="mg-card"><h2>Zadnja izbira</h2><p>Vrni se za Vidovo mizo in izberi drugače. Soba ostane rešena.</p><button class="mg-btn" data-do="last">Odpri zadnjo izbiro</button></section>` : ''}
     <section class="oh-house" aria-label="Prerez hiše">${ROOF}${CAMPAIGN.slice(0, TODAY).map(cell).join('')}<div class="oh-ground"><small>Klet · z jedilnim dvigalom</small></div></section>
     ${extra.length ? `<section class="mg-card"><h2>Preizkusne sobe</h2><ul class="oh-rooms">${extra.map(r => row(r, null)).join('')}</ul></section>` : ''}
     <section class="mg-card oh-coop"><h2>Skupaj, 2–4 igralci</h2><p>Vsak na svoji napravi, stekla so razdeljena: kar vidiš ti, drugi ne vidijo. Povejte si, kaj je v sobi.</p>
@@ -65,9 +75,18 @@ export function drawMenu(el, { progress, run, test, settings, guest = false }) {
       <label class="mg-check"><input type="checkbox" data-set="calm" ${settings.calm ? 'checked' : ''}> Manj gibanja</label></section>`;
 }
 
-/** Konec sobe; vrne 'next' | 'again' | 'shuffle' | null (na začetek). */
-export function finishModal(room, state, ms, next, coop = false) {
-  const n = hintCount(state);
+/** Konec sobe; vrne 'next' | 'again' | 'shuffle' | 'last' | null (na začetek). all = rešene sobe kampanje za povzetek ob koncu, replay = ponovljena zadnja izbira. */
+export function finishModal(room, state, ms, next, { coop = false, all = {}, replay = false } = {}) {
+  const n = hintCount(state), end = choiceOf(room, state.end);
+  if (end) {
+    const t = totals(all), dl = list => `<dl>${list.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+    return ui.modal({
+      title: end.name, dismissible: false,
+      html: `<div class="oh-end"><p class="oh-sign" aria-hidden="true">${end.icon}</p><p>${ui.esc(end.text)}</p>${replay ? '' : `${starsHTML(starsFor(n))}${dl([['Čas te sobe', mmss(ms)], ['Namigi', n]])}`}
+        ${t.rooms ? `<h3>Kampanja</h3>${dl([['Rešene sobe', `${t.rooms} od ${CAMPAIGN.length}`], ['Čas', mmss(t.ms)], ['Namigi', t.hints], ['Zvezdice', `${t.stars} od ${3 * CAMPAIGN.length}`]])}` : ''}</div>`,
+      actions: coop ? [{ label: 'Naprej', value: null, kind: 'primary' }] : [{ label: 'Zadnja izbira', value: 'last' }, { label: 'Na začetek', value: null, kind: 'primary' }],
+    });
+  }
   return ui.modal({
     title: room.chapter?.title || room.exit.open || 'Vrata so odprta', dismissible: false,
     html: `<div class="oh-end">${room.chapter ? `<p>${ui.esc(room.chapter.text)}</p>` : ''}${starsHTML(starsFor(n))}<dl><dt>Čas</dt><dd>${mmss(ms)}</dd><dt>Namigi</dt><dd>${n}</dd></dl></div>`,

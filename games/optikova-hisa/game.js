@@ -4,8 +4,9 @@
 import { hub, ui } from '../../shared/hub.js';
 import * as storage from '../../shared/storage.js';
 import { hintCount, makeState, restoreState, starsFor } from './engine/room.js';
+import { beforeExit } from './engine/solver.js';
 import { ROOMS, nextRoom, unlocked } from './rooms/index.js';
-import { EMPTY, checkProgress, checkRun, progressKey, roomKey, startCloud, withResult } from './cloud.js';
+import { EMPTY, checkProgress, checkRun, progressKey, roomKey, startCloud, withEnd, withResult } from './cloud.js';
 import { createHud } from './ui/hud.js';
 import { drawMenu, finishModal } from './ui/menu.js';
 import { loadNotes, saveNotes } from './ui/notes.js';
@@ -18,7 +19,7 @@ import * as sound from './view/sound.js';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), SET = 'optikova-hisa:nastavitve';
 const test = ROOMS[q.get('soba')]?.test ? q.get('soba') : null, reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const settings = { muted: false, calm: reduced.matches, ...storage.load(SET, {}) };
-let player = null, cloud = null, rev = 0, gone = false, pins = 0, saveT = 0;
+let player = null, cloud = null, replay = false, rev = 0, gone = false, pins = 0, saveT = 0;
 
 /* ---------- shranjevanje ---------- */
 const uid = () => hub.userId || 'jaz';
@@ -65,6 +66,7 @@ $('menu').addEventListener('click', async e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.do === 'resume') return void resume();
+  if (b.dataset.do === 'last') return void lastChoice();
   if (b.dataset.do === 'create') { b.disabled = true; await coop.create(); b.disabled = false; return; }
   const id = b.dataset.room, run = running();
   if (!id || !unlocked(id, progress().rooms)) return;
@@ -91,23 +93,26 @@ function ensure() {
       }
       if (!player.state.done) { write(); cloud?.flush(); menu(); } },
     sound() { settings.muted = !settings.muted; apply(); storage.save(SET, settings); sound.unlock(); },
-    notes(list) { pins = list.length; saveNotes(notesKey(), coop.on ? coop.gid : gameId(player.state), list); save(false); },
+    notes(list) { if (replay) return; pins = list.length; saveNotes(notesKey(), coop.on ? coop.gid : gameId(player.state), list); save(false); },
     /** Rešitev se zapiše takoj, še preden se predvajajo vrata. */
     solved() {
       const s = player.state, n = hintCount(s);
       clearTimeout(saveT); saveT = 0; gone = true;
+      const keep = p => storage.save(progressKey(uid()), s.end ? withEnd(p, s.end) : p);
+      if (replay) return void keep(progress());                       // ponovljena izbira: samo konec, zvezdice in soba v teku ostanejo
       if (coop.on) {                                                 // solo soba v teku ostane, kot je
         coop.finished(s.room);
-        if (coop.seated) storage.save(progressKey(uid()), withResult(progress(), s.room, { stars: starsFor(n), hints: n, ms: player.elapsed() }));
+        if (coop.seated) keep(withResult(progress(), s.room, { stars: starsFor(n), hints: n, ms: player.elapsed() }));
         return;
       }
-      storage.save(progressKey(uid()), withResult(progress(), s.room, { stars: starsFor(n), hints: n, ms: player.elapsed() }));
+      keep(withResult(progress(), s.room, { stars: starsFor(n), hints: n, ms: player.elapsed() }));
       storage.save(roomKey(uid()), { rev: ++rev, gone: true });
       saveNotes(uid(), '', []);
     },
     async done() {
-      if (coop.on) { const gid = coop.gid, id = player.room.id; await finishModal(player.room, player.state, player.elapsed(), null, true); coop.after(gid, id); return; }
-      const { room, state } = player, next = nextRoom(room.id), a = await finishModal(room, state, player.elapsed(), next);
+      if (coop.on) { const gid = coop.gid, id = player.room.id; await finishModal(player.room, player.state, player.elapsed(), null, { coop: true, all: coop.seated ? progress().rooms : {} }); coop.after(gid, id); return; }
+      const { room, state } = player, next = nextRoom(room.id), a = await finishModal(room, state, player.elapsed(), next, { all: progress().rooms, replay });
+      if (a === 'last') return void lastChoice();
       if (a === 'next') begin(next); else if (a === 'again') begin(room.id, state.seed); else if (a === 'shuffle') begin(room.id, String(Math.floor(Math.random() * 1e6))); else menu();
     },
   });
@@ -116,6 +121,7 @@ function ensure() {
 }
 /** state je stanje ali funkcija, ki ga vrne tik pred začetkom (co-op se med nalaganjem premika naprej). */
 async function openRoom(id, state, ms, net = null) {
+  replay = false;
   $('load').hidden = false; $('load').textContent = 'Odpiram sobo …';
   try {
     const { build } = await import(`./view/rooms/${id}.js`);
@@ -137,6 +143,13 @@ async function begin(id, seed = q.get('seme') || ROOMS[id].seed) {
   if (!await openRoom(id, makeState(ROOMS[id], seed), 0)) return;
   player.hud.notes.set([]); saveNotes(uid(), gameId(player.state), []);
   write();
+}
+/** Zadnja soba tik pred izbiro. Nič se ne shrani, zato zvezdice, čas in druga soba v teku ostanejo; zapiše se samo videni konec. */
+async function lastChoice() {
+  const id = Object.keys(progress().rooms).find(k => ROOMS[k]?.exit.choice);
+  if (!id || !await openRoom(id, beforeExit(ROOMS[id], ROOMS[id].seed), 0)) return;
+  gone = replay = true; pins = 0;
+  player.hud.notes.set([]); player.enter(ROOMS[id].exit.at);
 }
 async function resume() {
   const run = running();

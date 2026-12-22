@@ -1,7 +1,7 @@
 // Testi: Optikova hiša, co-op — delitev leč in protokol na navideznem omrežju (zakasnitev, izguba, podvojitev, odhod hosta), brez brskalnika.
 import { EXIT, PAUSE_MS, applyAction, canTake, inventory, isKept, makeState, open, puzzleOf, toolsOf } from '../games/optikova-hisa/engine/room.js';
 import { lockFull, lockMoves, lockOk } from '../games/optikova-hisa/engine/locks.js';
-import { candidates } from '../games/optikova-hisa/engine/solver.js';
+import { beforeExit, candidates } from '../games/optikova-hisa/engine/solver.js';
 import { rng } from '../shared/util.js';
 import { CAMPAIGN, ROOMS } from '../games/optikova-hisa/rooms/index.js';
 import { canSwap, deal, lensesOf, release, share, swap, useful } from '../games/optikova-hisa/net/lenses.js';
@@ -12,13 +12,13 @@ const ROOM_IDS = CAMPAIGN.map(r => r.id).filter(id => ROOMS[id]);
 /** Realtime na Supabase vrne predmete s ključi po abecedi, zato se nanje ne sme zanašati nihče. */
 const sorted = v => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sorted(v[k])])) : v);
 /** Navidezna soba. Vsaka pošiljka gre skozi JSON; hist = dogodki, ki jih je videla naprava. */
-function world({ room = 'trgovina', people = 3, seed = 1, loss = 0, dup = 0, lag = [20, 60], tv = false }) {
+function world({ room = 'trgovina', people = 3, seed = 1, loss = 0, dup = 0, lag = [20, 60], tv = false, ready = false }) {
   const r = rng(`net:${room}:${people}:${seed}`), uids = Array.from({ length: people }, (_, i) => `u${i}`), W = { t: 1e6, q: [], nodes: new Map(), host: tv ? 'tv' : 'u0', here: new Set(), sent: {}, max: 0, r };
   W.add = (u, opt = {}) => {
     const n = { u, hist: [], points: [], saved: null, plan: 0 };
     n.node = createNode({
       uid: u, gid: 'g', rooms: ROOMS, hostId: () => W.host, present: () => [...W.here], now: () => W.t, rand: r, save: g => { n.saved = JSON.stringify(g); }, ...opt,
-      make: () => ({ state: makeState(ROOMS[room], seed), players: uids, who: Object.fromEntries(uids.map(x => [x, { nickname: x }])), shift: ROOM_IDS.indexOf(room) }),
+      make: () => ({ state: ready ? beforeExit(ROOMS[room], seed) : makeState(ROOMS[room], seed), players: uids, who: Object.fromEntries(uids.map(x => [x, { nickname: x }])), shift: ROOM_IDS.indexOf(room) }),
       onStep: e => { n.hist.push(...e.events); if (e.regress) n.regress = (n.regress || 0) + 1; }, onPoint: p => n.points.push(p),
       send(type, p) {
         const m = JSON.stringify(p);
@@ -43,7 +43,7 @@ function world({ room = 'trgovina', people = 3, seed = 1, loss = 0, dup = 0, lag
   W.wait = ms => { const end = W.t + ms; while (W.t < end) W.tick(); };
   W.list = () => [...W.nodes.values()].map(n => n.node);
   W.n = u => W.nodes.get(u).node;
-  W.equal = () => new Set(W.list().map(n => JSON.stringify(sorted([n.base, n.own, n.roster, n.offers])))).size === 1;
+  W.equal = () => new Set(W.list().map(n => JSON.stringify(sorted([n.base, n.own, n.roster, n.offers, n.votes])))).size === 1;
   W.ready = () => W.list().every(n => n.base);
   W.calm = () => W.equal() && W.list().every(n => !n.waiting);
   if (tv) W.add('tv');
@@ -59,7 +59,7 @@ function play(W, n) {
   for (const id of open(room, s)) {
     const tools = toolsOf(room, id).filter(i => s.items[i] !== id);
     if (tools.length) { const have = tools.filter(i => inventory(s).includes(i)); if (have.length) list.push(have.map(item => ({ t: 'use', item, on: id }))); continue; }
-    if (id === EXIT) { list.push([{ t: 'exit' }]); continue; }
+    if (id === EXIT) { const c = room.exit.choice; list.push([{ t: 'exit', ...(c ? { choice: c[W.r() < 0.8 ? 0 : 1].id } : {}) }]); continue; }
     const { lock } = puzzleOf(room, id);
     n.found ??= {}; const want = n.found[id] ??= candidates(room, id, s.data)[0], moves = lockMoves(lock, s.values[id], want);
     if (lock.type === 'order' && s.values[id].length) { const k = s.values[id].length; if (s.values[id].every((x, i) => x === want[i])) { list.push([{ t: 'set', id, i: want[k] }]); continue; } }
@@ -128,6 +128,34 @@ export function optikovaHisaNetTests(test, { eq, ok }) {
       if (people === 2 && left && W.list()[0].roster.some(r => r[1])) eq(W.list()[0].mine, ROOMS[id].lenses.filter(l => W.list()[0].base.lenses.includes(l)), 'zadnji ima vse leče');
     }
     ok(terms >= 4, `odhodov ${terms}`);
+  });
+  const vote = (W, u, choice) => W.n(u).act({ t: 'exit', choice }), ends = W => W.list().map(n => n.base.end), last = (n, opt = {}) => { const W = world({ room: 'soba12', people: n, ready: true, ...opt }); W.run(W.ready); W.wait(300); return W; };
+  T('skupna izbira — konec šele, ko vsi izberejo isto; vsak vidi izbire in se lahko premisli (2–4 igralci)', () => {
+    for (const n of [2, 3, 4]) for (const opt of [{}, { loss: 0.15, dup: 0.15, lag: [30, 200] }]) {
+      const W = last(n, opt), all = Array.from({ length: n }, (_, i) => `u${i}`), name = `${n}`;
+      all.forEach((u, i) => vote(W, u, i ? 'nadaljuj' : 'prekini')); W.run(() => W.calm() && Object.keys(W.n('u0').votes).length === n, 20000);
+      ok(W.list().every(x => !x.base.done), name + ' različni izbiri'); for (const x of W.list()) eq(sorted(x.votes), Object.fromEntries(all.map((u, i) => [u, i ? 'nadaljuj' : 'prekini'])), name + ' vsi vidijo izbire');
+      vote(W, 'u0', 'ni'); W.wait(1000); ok(W.list().every(x => !x.base.done), name + ' neveljavna izbira');
+      vote(W, 'u0', 'nadaljuj'); ok(W.run(() => W.list().every(x => x.base.done), 20000), name + ' složni'); eq(ends(W), Array(n).fill('nadaljuj')); ok(W.run(W.calm, 20000));
+    }
+  });
+  T('skupna izbira — kdor odide ali izgine za več kot 20 s, ne šteje; ko se vrne, izbira znova', () => {
+    for (const quiet of [false, true]) {
+      const W = last(3); vote(W, 'u0', 'prekini'); vote(W, 'u1', 'prekini'); W.run(W.calm); ok(!W.n('u0').base.done, 'tretji še ni izbral');
+      W.drop('u2', quiet); if (quiet) { W.wait(15000); ok(!W.n('u0').base.done, 'kratek odhod še šteje'); }
+      ok(W.run(() => W.list().every(x => x.base.done), 40000), `odhod ${quiet}`); eq(ends(W), ['prekini', 'prekini']);
+    }
+    const W = last(3); vote(W, 'u2', 'prekini'); W.run(W.calm); W.drop('u2'); W.wait(30000); W.add('u2'); W.run(W.calm, 20000); eq(W.n('u0').votes, {}, 'izbira odsotnega ne ostane');
+    vote(W, 'u0', 'prekini'); vote(W, 'u1', 'prekini'); W.wait(2000); ok(!W.n('u0').base.done, 'vrnjeni spet šteje'); vote(W, 'u2', 'prekini'); ok(W.run(() => W.list().every(x => x.base.end === 'prekini'), 20000));
+  });
+  T('skupna izbira — host odide med izbiro: izbire ostanejo, ostali se dogovorijo', () => {
+    for (const n of [2, 3, 4]) for (const quiet of [false, true]) {
+      const W = last(n), rest = Array.from({ length: n - 1 }, (_, i) => `u${i + 1}`);
+      vote(W, 'u0', 'prekini'); rest.forEach(u => vote(W, u, 'nadaljuj')); W.run(W.calm); W.drop('u0', quiet);
+      ok(W.run(() => W.list().every(x => x.base.done), 60000), `${n}/${quiet}`); eq(ends(W), rest.map(() => 'nadaljuj'));
+    }
+    const W = last(4); vote(W, 'u1', 'prekini'); vote(W, 'u2', 'nadaljuj'); W.run(W.calm); W.drop('u0'); W.wait(40000); ok(!W.n('u1').base.done); eq(sorted(W.n('u3').votes), { u1: 'prekini', u2: 'nadaljuj' });
+    vote(W, 'u2', 'prekini'); vote(W, 'u3', 'prekini'); ok(W.run(() => W.list().every(x => x.base.end === 'prekini'), 20000));
   });
   T('hkratna zasuka istega kolesca se seštejeta, lasten premik je viden takoj', () => {
     const W = world({ people: 3, lag: [100, 100] }), at = u => W.n(u).state.values.tablica[0];

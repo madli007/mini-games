@@ -3,10 +3,11 @@ import { disc, glow, lam } from '../kit.js';
 import { box } from '../stage.js';
 
 /** parent: sredina ploskve; cols stolpcev, step razmik; each(k, skupina, [x, y]) doda, kar tipka kaže skozi leče.
+    at(k) → [x, y] postavi tipke prosto (namesto v mrežo), step je potem velikost prijema.
     make(k, skupina) nariše drugačno tipko (npr. ročaj) in lahko vrne draw(v) za njen gib od 0 do 1. */
-export function keypad(K, id, spot, parent, { cols = 3, step = 0.16, size = 0.128, z = 0.03, y0 = 0.09, lampsY = 0.345, each, make = null, sound = ['key', () => ({ gain: 0.8 })] }) {
+export function keypad(K, id, spot, parent, { cols = 3, step = 0.16, size = 0.128, z = 0.03, y0 = 0.09, lampsY = 0.345, at: free = null, each, make = null, sound = ['key', () => ({ gain: 0.8 })] }) {
   const { n, k: count } = K.room.puzzles.find(p => p.id === id).lock, { solid, group, grab, ring, M } = K, rows = Math.ceil(n / cols);
-  const pos = k => [((k % cols) - (cols - 1) / 2) * step, y0 - (Math.floor(k / cols) - 1) * step];
+  const pos = free || (k => [((k % cols) - (cols - 1) / 2) * step, y0 - (Math.floor(k / cols) - 1) * step]);
   const live = () => !K.state.solved.includes(id), cap = lam('#d8d2c2'), capPast = lam('#f0e6cc'), geo = box(size, size, 0.03), press = Array(n).fill(0), draw = [];
   const keys = Array.from({ length: n }, (_, k) => {
     const [x, y] = pos(k), g = group(parent, [x, y, z]);

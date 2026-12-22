@@ -1,6 +1,6 @@
 # Optikova hiša 09 — sobi 11 in 12: Observatorij in soba, ki je ni na načrtu
 
-> **Stanje:** ⬜ še ni izvedeno. ⚠️ Ta datoteka vsebuje **rešitve ugank in oba konca**. Kdor želi sobi igrati brez predznanja, naj je ne bere.
+> **Stanje:** ✅ izvedeno 22. 12. 2026, commit `HASH09`. Odstopanja in meritve: dnevnik v [`NACRT.md`](NACRT.md). ⚠️ Ta datoteka vsebuje **rešitve ugank in oba konca**. Kdor želi sobi igrati brez predznanja, naj je ne bere.
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/optikova-hisa/NACRT.md in v celoti izvedi prompts/optikova-hisa/09-observatorij-zadnja-soba.md.«**

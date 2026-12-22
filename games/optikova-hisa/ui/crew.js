@@ -7,8 +7,8 @@ import { lensOf } from '../view/lenses.js';
 const $ = id => document.getElementById(id);
 export const COLORS = ['#5ec8ff', '#ff9f5a', '#8fe388', '#ff8fd0'];
 
-/** n() → vozlišče (net/protocol.js), me = moj id, spotName(id) → ime mesta v odprti sobi, era() → leto sobe. */
-export function createCrew({ n, me, spotName, era }) {
+/** n() → vozlišče (net/protocol.js), me = moj id, spotName(id) → ime mesta v odprti sobi, era() → leto sobe, choice(id) → izbira konca. */
+export function createCrew({ n, me, spotName, era, choice }) {
   const lens = l => lensOf(l, era()), lensHTML = l => `<span class="glassy" style="--c:${lens(l).color}"><svg viewBox="0 0 24 24" aria-hidden="true">${lens(l).icon}</svg>${lens(l).name}</span>`;
   const who = id => n().who[id] || { nickname: 'Igralec' }, name = id => who(id).nickname, color = id => COLORS[Math.max(0, n().roster.findIndex(r => r[0] === id)) % COLORS.length];
   let shown = '', bar = '';
@@ -30,6 +30,7 @@ export function createCrew({ n, me, spotName, era }) {
     if (e.t === 'offer') return void (mine ? say(`Predlog je poslan: ${name(e.to)}.`) : null);
     if (e.t === 'away') return say(`${N}: ni povezave. Stekla so razdeljena med ostale.`);
     if (e.t === 'back') return say(`${N} je spet tu. Stekla so razdeljena na novo.`);
+    if (e.t === 'vote') return say(`${mine ? 'Tvoja izbira' : N}: ${choice(e.choice).short}. ${n().roster.every(([id, away]) => away || n().votes[id] === e.choice) ? '' : 'Vsi morate izbrati isto.'}`);
     if (mine) return;
     if (e.t === 'take') say(`${N}: v rokah je ${itemOf(room, e.item).name.toLowerCase()}.`);
     if (e.t === 'use') say(`${N}: ${itemOf(room, e.item).name.toLowerCase()} je na svojem mestu.`);
@@ -39,7 +40,7 @@ export function createCrew({ n, me, spotName, era }) {
   }
   function draw() {
     const N = n();
-    const html = N.roster.filter(r => r[0] !== me).map(([id, away]) => { const s = N.whereIs(id); return `<span class="${away ? 'off' : ''}" style="--c:${color(id)}">${ui.avatar(who(id), 'sm')}<span><b>${ui.esc(name(id))}</b><small>${ui.esc(away ? 'ni povezave' : (s && spotName(s)) || 'gleda sobo')}</small></span></span>`; }).join('');
+    const html = N.roster.filter(r => r[0] !== me).map(([id, away]) => { const s = N.whereIs(id), v = N.votes[id]; return `<span class="${away ? 'off' : ''}" style="--c:${color(id)}">${ui.avatar(who(id), 'sm')}<span><b>${ui.esc(name(id))}</b><small>${ui.esc(away ? 'ni povezave' : v ? `${choice(v).icon} ${choice(v).short}` : (s && spotName(s)) || 'gleda sobo')}</small></span></span>`; }).join('');
     if (html !== shown) { $('crew').innerHTML = html; shown = html; }
     const o = N.offers.find(x => x.to === me), left = o ? Math.ceil((o.until - N.time) / 1000) : 0, next = o ? `${o.by}${o.give}${o.want}${o.until}` : '';
     if (next !== bar) {

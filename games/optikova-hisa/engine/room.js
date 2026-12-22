@@ -32,6 +32,8 @@ export const isKept = item => !!(item.lens || item.pair);
 export const canPair = (room, s) => !!room.pairs && !room.items.some(i => i.pair && s.items[i.id] === 'mesto');
 /** Leče, brez katerih igralec vrednosti ključavnice sploh ne vidi (lock.sees). Niso namig in rešitve ne zožijo, uganka pa jih rabi. */
 export const seesOf = p => p.lock.sees || [];
+/** Izbira konca (room.exit.choice) z danim id ali null; soba brez izbire se konča kot vedno. */
+export const choiceOf = (room, id) => room.exit.choice?.find(c => c.id === id) || null;
 /** Leče, ki jih igralec prinese s seboj (ostale najde v sobi kot predmete). */
 export const ownLenses = room => room.lenses.filter(l => !room.items.some(i => i.lens === l));
 
@@ -45,6 +47,8 @@ export function checkRoom(room) {
   for (const p of room.pairs || []) say(p.length === 2 && p[0] !== p[1] && p.every(l => room.lenses.includes(l)), `par ${p}`);
   if (bad.length) return bad;
   say(!room.exit.through || room.lenses.includes(room.exit.through), `izhod skozi ${room.exit.through}`);
+  const ends = room.exit.choice;
+  say(!ends || (ends.length > 1 && new Set(ends.map(c => c.id)).size === ends.length && ends.every(c => c.id && c.label)), 'izbira konca');
   const holder = room.items.find(i => i.pair);
   for (const p of room.puzzles) {
     const prev = before(room, p.id);
@@ -77,7 +81,7 @@ export function makeState(room, seed) {
   return {
     v: V, rv: room.v || 1, room: room.id, seed, data, values, solved: [], done: false,
     items: Object.fromEntries(room.items.map(i => [i.id, 'mesto'])),                       // mesto → inv → uganka ali izhod
-    lenses: ownLenses(room), fails: zero(0), until: zero(0), hints: { ...zero(0), [EXIT]: 0 },
+    lenses: ownLenses(room), fails: zero(0), until: zero(0), hints: { ...zero(0), [EXIT]: 0 }, ...(room.exit.choice ? { end: null } : {}),
   };
 }
 
@@ -160,11 +164,16 @@ const DO = {
     if (!isOpen(room, s, id) || s.hints[id] >= HINTS || (level !== undefined && level !== s.hints[id] + 1)) return;
     ev.push({ t: 'hint', id, level: ++s.hints[id] });
   },
+  /** V sobi z izbiro konca rabi še { choice }; brez veljavne se soba ne konča (»choose«). */
   exit(room, s, a, ev) {
     if (s.done) return;
     if (!reached(room, s, EXIT)) { ev.push({ t: 'locked', id: EXIT }); return; }
     const item = missing(room, s, EXIT);
     if (item) { ev.push({ t: 'missing', id: EXIT, item }); return; }
+    if (room.exit.choice) {
+      if (!choiceOf(room, a.choice)) { ev.push({ t: 'choose' }); return; }
+      s.end = a.choice;
+    }
     s.done = true; ev.push({ t: 'end' });
   },
 };
@@ -196,6 +205,7 @@ export function restoreState(room, raw) {
     if (s.solved.some(id => missing(room, s, id))) return null;
     s.lenses = room.lenses.filter(l => ownLenses(room).includes(l) || room.items.some(i => i.lens === l && s.items[i.id] === 'leca'));
     s.done = raw.done === true;
+    if (room.exit.choice) { if (s.done ? !choiceOf(room, raw.end) : raw.end !== null) return null; s.end = raw.end; }
     return clone(s);
   } catch { return null; }
 }

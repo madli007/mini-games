@@ -1,5 +1,5 @@
 /* OPTIKOVA HIŠA — sound.js: Kenney Interface Sounds, Impact Sounds in Music Jingles (CC0), ostalo sinteza WebAudio; sinteza je tudi rezerva. */
-const FILES = { lens: ['steklo1', 'steklo2'], wheel: ['kolesce'], key: ['tipka'], bell: ['zvonec'], wood: ['les'], metal: ['kovina'], step: ['korak1', 'korak2'], drawer: ['predalcek'], glass: ['steklo3'], power: ['stikalo'], heavy: ['kovina2'], plate: ['kroznik1', 'kroznik2'], thud: ['zagozda'], cage: ['dvigalo'], chapter: ['poglavje'], point: ['poglej'], swap: ['menjava'], clip: ['spona'], brick: ['opeka'], valve: ['ventil'], pipe: ['cev'], enlarger: ['povecevalnik'], cup: ['kozarec1', 'kozarec2'], barrel: ['sod'], knob: ['gumb'], projector: ['projektor'], rail: ['nosilec'], chapter2: ['poglavje2'], peg: ['zatic'], soil: ['zemlja'], hatch: ['loputa'] };
+const FILES = { lens: ['steklo1', 'steklo2'], wheel: ['kolesce'], key: ['tipka'], bell: ['zvonec'], wood: ['les'], metal: ['kovina'], step: ['korak1', 'korak2'], drawer: ['predalcek'], glass: ['steklo3'], power: ['stikalo'], heavy: ['kovina2'], plate: ['kroznik1', 'kroznik2'], thud: ['zagozda'], cage: ['dvigalo'], chapter: ['poglavje'], point: ['poglej'], swap: ['menjava'], clip: ['spona'], brick: ['opeka'], valve: ['ventil'], pipe: ['cev'], enlarger: ['povecevalnik'], cup: ['kozarec1', 'kozarec2'], barrel: ['sod'], knob: ['gumb'], projector: ['projektor'], rail: ['nosilec'], chapter2: ['poglavje2'], peg: ['zatic'], soil: ['zemlja'], hatch: ['loputa'], mirror: ['zrcalo'], dome: ['kupola'], block: ['soba'], palm: ['dlan'], endLoop: ['konec1'], endBreak: ['konec2'] };
 let ctx = null, master = null, muted = false, noiseBuf = null;
 const buf = {};
 
@@ -103,6 +103,12 @@ const SYNTH = {
   fire: () => { noise(2.2, { from: 160, to: 420, gain: 0.6, attack: 0.5 }); for (let i = 0; i < 8; i++) noise(0.02, { from: 2600, to: 1500, gain: 0.25, at: 0.5 + ((i * 0.37) % 1.6), attack: 0.001 }); },
   steam: () => noise(1.4, { from: 5200, to: 2400, gain: 0.22, attack: 0.06 }),
   pin: () => { noise(0.05, { from: 4000, to: 1500, gain: 0.3, attack: 0.002 }); tone(300, 0.06, { gain: 0.1, at: 0.05 }); },
+  mirror: () => { tone(1450, 0.07, { gain: 0.09 }); noise(0.03, { from: 3200, to: 1500, gain: 0.3, attack: 0.002 }); },
+  dome: () => { [98, 147].forEach(f => tone(f, 0.7, { type: 'triangle', gain: 0.2 })); },
+  block: () => tone(170, 0.12, { type: 'triangle', gain: 0.3, to: 80 }),
+  palm: () => tone(120, 0.12, { gain: 0.3, to: 70 }),
+  endLoop: () => [392, 330, 262, 392, 330, 262].forEach((f, i) => tone(f, 1.4, { gain: 0.08, at: i * 0.26 })),
+  endBreak: () => [262, 330, 392, 523, 659, 784].forEach((f, i) => tone(f, 1.5, { gain: 0.08, at: i * 0.2 })),
   end: () => [392, 523, 659, 784].forEach((f, i) => tone(f, 0.9, { gain: 0.08, at: i * 0.16 })),
 };
 

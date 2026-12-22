@@ -1,12 +1,13 @@
 /* OPTIKOVA HIŠA — protocol.js: ena soba na več napravah. Vsi delajo hkrati, dejanja izvaja samo vodja (host). Brez DOM; čas in omrežje dobi od zunaj.
      dejanje { gid, id, a }    kdorkoli; id = »naprava:zaporedna številka«. Vodja izvede vsakega enkrat in po vrsti, igralec ga pošilja do potrditve.
      korak   { gid, term, h, seq, t, state, events, holders, offers, roster, done, who? }   vodja; t = ms od začetka sobe, done = zadnja izvedena številka vsake naprave
+     Pri izbiri konca nosi še votes = { uid: izbira }; soba se konča šele, ko vsi prisotni izberejo isto (vote).
      daj     { gid }           kdor se vrne ali opazi vrzel; odgovor je korak brez dogodkov
      utrip   { gid, term, h, seq, t, end }   vodja vsaki 2 s
      poglej  { gid, spot, at }  obroč na mestu · kje { gid, spot, on } pri čem je igralec in katera njegova stekla so vklopljena · grem { gid } igralec zapušča sobo
    Vsak korak nosi celo stanje, zato nadaljuje kdorkoli. term (mandat) zraste ob vsakem prevzemu; višji velja vedno.
    Dejanja mreže poleg motorjevih: { t: 'swap', to, give, want } predlaga menjavo leč, { t: 'answer', yes } odgovori nanjo. */
-import { LENSES, applyAction, canPair, hasPair, puzzleOf } from '../engine/room.js';
+import { EXIT, LENSES, applyAction, canPair, choiceOf, hasPair, isOpen, puzzleOf } from '../engine/room.js';
 import { canSwap, deal, lensesOf, release, share, swap, useful } from './lenses.js';
 
 export const NET = { beat: 2000, resend: 900, away: 20000, settle: 2000, ask: 600, flush: 100, offer: 15000, point: 2000, where: 4000 };
@@ -34,7 +35,7 @@ const ahead = (a, b) => a.solved.every(id => b.solved.includes(id)) && Object.ke
  * onStep({ events, regress }) ob vsaki spremembi; events imajo by (kdo). soon() = nekaj čaka na flush().
  */
 export function createNode({ uid, gid, rooms, hostId, present, send, make, onStep = () => {}, onPoint = () => {}, now = Date.now, rand = Math.random, back = false, saved = null, save = () => {}, soon = () => {} }) {
-  let g = saved, lead = false, askedAt = -1e9, beatAt = -1e9, heardAt = now(), replyAt = -1e9, sentAt = -1e9, lostAt = null, outAt = -1e9, pointAt = -1e9, whereAt = -1e9, spot = null, on = [];
+  let g = saved && { votes: {}, ...saved }, lead = false, askedAt = -1e9, beatAt = -1e9, heardAt = now(), replyAt = -1e9, sentAt = -1e9, lostAt = null, outAt = -1e9, pointAt = -1e9, whereAt = -1e9, spot = null, on = [];
   let sid = '', count = 0, log = [], waiting = new Map(), outbox = null;
   const born = now(), missing = new Map(), gone = new Set(), where = new Map(), pointed = new Map();
   const session = () => { sid = `${uid}~${Math.floor(rand() * 1e9).toString(36)}`; count = 0; };
@@ -48,7 +49,7 @@ export function createNode({ uid, gid, rooms, hostId, present, send, make, onSte
   const pending = () => (g ? log.filter(x => x.n > acked()) : []);
   const rank = p => (!g ? 1 : p.term - g.term || (p.h > g.h ? 1 : p.h < g.h ? -1 : 0));
   const ask = () => { if (now() - askedAt >= NET.ask) { askedAt = now(); send('daj', { gid }); } };
-  const wire = (events, full) => ({ gid, term: g.term, h: g.h, seq: g.seq, t: time(), state: g.state, events, shift: g.shift, holders: g.holders, offers: g.offers, roster: g.roster, done: g.done, ...(full ? { who: g.who } : {}) });
+  const wire = (events, full) => ({ gid, term: g.term, h: g.h, seq: g.seq, t: time(), state: g.state, events, shift: g.shift, holders: g.holders, offers: g.offers, votes: g.votes, roster: g.roster, done: g.done, ...(full ? { who: g.who } : {}) });
   const reply = () => { if (now() - replyAt < 300) return; if (outbox) flushSteps(); replyAt = now(); send('korak', wire([], true)); };
 
   /* --- vodja --- */
@@ -82,6 +83,19 @@ export function createNode({ uid, gid, rooms, hostId, present, send, make, onSte
       g.holders = swap(g.holders, o.by, o.to, o.give, o.want);
       return [{ t: 'swap', to: o.by, give: o.want, want: o.give }];
     }
+    if (a.t === 'exit' && !g.state.done && isOpen(room(), g.state, EXIT) && choiceOf(room(), a.choice)) {
+      if (g.votes[by] === a.choice) return [];
+      g.votes = { ...g.votes, [by]: a.choice };
+      return [{ t: 'vote', choice: a.choice }, ...agree()];
+    }
+    return engine(a);
+  }
+  /** Vsi prisotni so izbrali isti konec: šele zdaj gre skupno dejanje v motor. */
+  function agree() {
+    const all = active(), choice = g.votes[all[0]];
+    return choice && !g.state.done && all.every(id => g.votes[id] === choice) ? engine({ t: 'exit', choice }) : [];
+  }
+  function engine(a) {
     const before = g.state.lenses, r = applyAction(room(), g.state, { ...a, at: time() });
     if (r.state.done && !g.state.done) g.end = time();
     g.state = r.state;
@@ -107,7 +121,7 @@ export function createNode({ uid, gid, rooms, hostId, present, send, make, onSte
   }
   function start() {
     const { state, players, who, shift } = make();
-    g = { term: 1, h: uid, seq: 0, t0: now(), end: 0, state, shift, holders: deal(state.lenses, players, shift), offers: [], roster: players.map(id => [id, false]), who, done: {} };
+    g = { term: 1, h: uid, seq: 0, t0: now(), end: 0, state, shift, holders: deal(state.lenses, players, shift), offers: [], votes: {}, roster: players.map(id => [id, false]), who, done: {} };
     lead = true;
     emit([], true);
   }
@@ -123,10 +137,11 @@ export function createNode({ uid, gid, rooms, hostId, present, send, make, onSte
       const since = missing.get(id), next = gone.has(id) || (since != null && (away || now() - since >= NET.away));
       if (next === away) continue;
       g.roster = g.roster.map(r => (r[0] === id ? [id, next] : r));
-      if (next) { g.holders = release(g.holders, id, active()); g.offers = g.offers.filter(o => o.by !== id && o.to !== id); } else redeal();
+      if (next) { g.holders = release(g.holders, id, active()); g.offers = g.offers.filter(o => o.by !== id && o.to !== id); g.votes = Object.fromEntries(Object.entries(g.votes).filter(([k]) => k !== id)); } else redeal();
       events.push({ t: next ? 'away' : 'back', by: id });
     }
     for (const o of g.offers) if (!stamp(o.until)) { g.offers = g.offers.filter(x => x !== o); events.push({ t: 'declined', by: o.to, to: o.by }); }
+    events.push(...agree());                                 // odsotni ne šteje: morda smo zdaj ostali složni
     if (events.length) emit(events, true);
   }
 
@@ -135,7 +150,7 @@ export function createNode({ uid, gid, rooms, hostId, present, send, make, onSte
     const old = g, shown = new Set(log.filter(x => x.shown).map(x => `${sid}:${x.n}`));
     const next = !!old && p.term === old.term && p.seq === old.seq + 1 && !(p.who && !p.events.length), regress = !!old && !ahead(old.state, p.state), T = now();
     lead = false; lostAt = null; outbox = null; heardAt = T;
-    g = { term: p.term, h: p.h, seq: p.seq, t0: old ? Math.min(old.t0, T - p.t) : T - p.t, end: p.t, state: p.state, shift: p.shift, holders: p.holders, offers: p.offers, roster: p.roster, done: p.done, who: p.who || old?.who || null };
+    g = { term: p.term, h: p.h, seq: p.seq, t0: old ? Math.min(old.t0, T - p.t) : T - p.t, end: p.t, state: p.state, shift: p.shift, holders: p.holders, offers: p.offers, votes: p.votes || {}, roster: p.roster, done: p.done, who: p.who || old?.who || null };
     if (!g.who) ask();
     if (log.length && acked() < log[0].n - 1) {              // nov vodja je predaleč zadaj: nepotrjena dejanja pošljem pod novo številko
       const rest = pending();
@@ -258,6 +273,8 @@ export function createNode({ uid, gid, rooms, hostId, present, send, make, onSte
     get all() { return g ? share(g.holders, useful(room(), g.state), active()) : {}; },
     get mine() { return lensesOf(this.all, uid); },
     get offers() { return (g?.offers || []).filter(o => stamp(o.until)); },
+    /** Izbire konca: { uid: izbira }. */
+    get votes() { return g?.votes || {}; },
     get roster() { return g?.roster || []; }, get who() { return g?.who || {}; },
     get seq() { return g?.seq || 0; }, get term() { return g?.term || 0; }, get lead() { return lead; }, get host() { return g?.h || null; }, get seated() { return seated(uid); },
     get waiting() { return pending().length; },
