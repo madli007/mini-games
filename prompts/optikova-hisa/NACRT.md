@@ -1,0 +1,194 @@
+# Optikova hiša — načrt serije
+
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **0/9**. Na vrsti je prototip: [`01-prototip.md`](01-prototip.md).
+> Sklop 2 se piše šele po **odločitvi A** (spodaj).
+>
+> Izvor: točka N28 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
+> Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
+
+## Igra v treh stavkih
+
+Stari optik Vid je izginil in za sabo zaklenil hišo. Ostala so štiri stekla in vsako pokaže isto sobo drugače: toploto,
+skrite napise, notranjost sten in preteklost. Igralec leče menja sam, v co-opu pa si jih 2–4 igralci razdelijo in morajo
+drug drugemu povedati, kaj vidijo.
+
+- **id / mapa:** `optikova-hisa` → `games/optikova-hisa/` (prototip: `prototypes/optikova-hisa/`)
+- **Igralci:** 1–4 · **Oznake:** `miselna`, `co-op`, `kampanja`
+- **Ena soba:** 10–20 minut · **kampanja:** 12 sob, približno 3 ure · **dnevna soba:** okoli 5 minut
+
+## Sprejete odločitve
+
+| # | Odločitev | Kdo | Zakaj |
+|---|---|---|---|
+| O1 | **Štiri leče** so edina glavna mehanika: solo jih menjaš, v co-opu so razdeljene | uporabnik | ista soba deluje za enega in za štiri |
+| O2 | **Večja kampanja (12 ročnih sob) namesto generatorja sob** | uporabnik | čar je domislica; generator zamenja podatke, ne domislic |
+| O3 | Naključnost ostane kot **premešane sobe** in **dnevna soba** | uporabnik | ponovno igranje in igra s prijateljem, ki sobe še ne pozna |
+| O4 | Brez odštevanja do poraza, strašenja in iskanja drobnih pik. Čas se samo meri | uporabnik | uganka naj bo težka, iskanje pa ne |
+| O5 | Trije namigi na uganko, zadnji je rešitev | uporabnik | nihče ne obtiči |
+| O6 | **3D soba kot maketa**: prst jo vrti, dotik odpre pogled od blizu | uporabnik | dobro za telefon |
+| O7 | Uganke so **podatki**, rešljivost preverja **reševalnik** v testih | uporabnik (reševalnik), načrt (oblika) | iste uganke uporabijo kampanja, premešane sobe in dnevna |
+| O8 | Leča velja za **cel zaslon**, ne za krog pod prstom | načrt, preveri 01 | prst na telefonu bi krog zakril; besedila so berljiva |
+| O9 | Leče niso samo barvni filter: vsaka pokaže **druge predmete in podatke** | načrt | barvni preliv sam po sebi ne nosi uganke |
+| O10 | Zvezdice so odvisne samo od namigov, ne od časa | načrt | O4; čas šteje le na lestvici dnevne sobe |
+
+## Leče
+
+| Leča | Barva in oznaka | Kaj pokaže | Omejitev |
+|---|---|---|---|
+| **Toplota** | rdeča, plamen | sledi dotikov, tople cevi, delujoče stroje | ne pokaže napisov |
+| **UV** | vijolična, žarek | nevidno črnilo, simbole, prstne odtise s črnilom | ne pokaže barv |
+| **Rentgen** | zelena, kost | žice, zobnike, vsebino zaprtih predmetov, prostor za steno | ne pokaže površine (napisov, slik) |
+| **Preteklost** | rumena, peščena ura | sobo leta 1974: druge slike, pohištvo, ljudi, ujete sredi giba | predmetov iz sedanjosti ni |
+
+Barva nikoli ni edini nosilec pomena: leča ima ikono, ime in svojo teksturo (šrafura, zrno, obrisi), sledi in simboli pa obliko.
+
+## Pravila ugank
+
+1. **Vsaka uganka od 2. sobe naprej potrebuje vsaj dve leči.** Reševalnik za vsako lečo, ki je navedena kot potrebna, preveri, da brez nje
+   ostane več možnih rešitev.
+2. **Ena sama rešitev brez ugibanja**, ko so vidni vsi namigi. Vsi potrebni namigi so dosegljivi, preden je ključavnica potrebna.
+3. **Vsaka soba ima vsaj eno uganko, ki se ne ponovi nikjer drugje**, in vsaj eno »aha« domislico.
+4. Kar je za uganko pomembno, je dovolj veliko za prst (vsaj 44 px v pogledu od blizu) in se ob dotiku odzove.
+5. Napačen poskus nikoli ne uniči napredka. Po treh napačnih zapored je kratek premor (5 s), da poskušanje ni hitrejše od razmišljanja.
+6. Znanje iz resničnega sveta (Morsejeva abeceda, note) ni potrebno, ali pa je razlaga v sobi.
+7. **Namigi:** 1 kam poglej, 2 kako sta stvari povezani, 3 rešitev. Vedno za uganko, ki je v tem trenutku rešljiva.
+8. **Zvezdice:** ★ rešena soba, ★★ največ 2 namiga, ★★★ brez namigov.
+
+### Oblika podatkov (izhodišče, dokončno določi faza 02)
+
+```js
+{ id: 'sef', needs: ['ura'],                       // odprto šele, ko je rešena »ura«
+  lock: { type: 'keys', length: 4 },               // vrsta ključavnice
+  clues: [{ id: 'topli', lens: 'toplota', on: 'tipkovnica' }, …],   // lens: null = s prostim očesom
+  hints: ['…', '…', '…'] }
+```
+
+- `vary(seed)` ustvari podatke sobe (šifre, simbole, mesta). Kampanja uporabi stalno seme, premešana in dnevna soba drugo.
+- `candidates(puzzle, data, clues)` vrne vse rešitve, ki se ujemajo z danimi namigi. **Vsi namigi → natanko ena; brez
+  katerekoli potrebne leče → več kot ena.**
+- `solve(room)` preveri še, da se od začetka pride do izhoda. Test za vsako sobo preveri vsaj 200 semen.
+
+## Kampanja
+
+Podrobnosti sob se določijo v promptih faz 03, 05 in 06; imena in novosti so smer. Leče se odklepajo postopoma.
+
+| # | Soba | Novost | Uganka, ki je samo tu (zamisel) |
+|---|---|---|---|
+| **Poglavje 1: Hiša** | | | |
+| 1 | Trgovina | toplota in UV, učenje brez dolgih besedil | recept za očala, ki pove, katero steklo iz vitrine rabiš |
+| 2 | Delavnica | rentgen | zobniki v zaprti omarici, ki jih od zunaj zavrtiš v pravo lego |
+| 3 | Otroška soba | preteklost | igrače postaviš tja, kjer so stale leta 1974 |
+| 4 | **Jedilnica** (velika) | vse štiri skupaj | pogrnjena miza: kdo je kje sedel in kdo je vstal |
+| **Poglavje 2: Klet** | | | |
+| 5 | Temnica | **dve leči hkrati** | fotografije, ki se razvijejo v različne slike |
+| 6 | Kurilnica | **toplota se ohlaja** (vrstni red) | cevi, po katerih usmeriš vročo vodo, da pokaže napis |
+| 7 | Vinska klet | sprememba, ki jo vidiš samo skozi lečo | vsebino sodov pretakaš po rentgenu |
+| 8 | **Arhiv stekel** (velika) | leče zlagaš v projektor | sestaviš sliko iz štirih stekel |
+| **Poglavje 3: Leta 1974** | | | |
+| 9 | Trgovina 1974 | ista soba kot 1; **rumena leča zdaj kaže prihodnost** | pripraviš ključavnico, ki si jo odprl v 1. sobi |
+| 10 | Zimski vrt | **dejanje v preteklosti spremeni sedanjost** | posadiš drevo tako, da pozneje dvigne loputo |
+| 11 | Observatorij | žarek svetlobe skozi leče | ozvezdje, ki ga vidiš samo skozi prave leče |
+| 12 | **Soba, ki je ni na načrtu** (velika) | vse skupaj | sestaviš hišo iz prejšnjih sob; izbira konca |
+
+**Zgodba (osnutek, potrdi se pred fazo 03):** v prvi sobi so topli prstni odtisi, čeprav naj bi bila hiša prazna. Nekdo hodi
+korak pred igralcem. V 3. poglavju igralec pride v leto 1974 in sam nastavi ključavnice iz 1. sobe: sledi so bile
+njegove. Vid je skozi **peto lečo** videl, da se to ponavlja, in se je skril v sobo, ki je ni na načrtu.
+
+- **Peta leča:** 8 drobcev, po eden v sobah 1–8. Nekateri se vidijo šele z lečo ali prijemom iz kasnejše sobe, zato se igralec vrne.
+- **Trije konci:** krog prekineš, krog nadaljuješ, ali pa (z vsemi drobci) odpreš skriti konec.
+- **Pripovedovanje:** kratko, s predmeti, prizori iz preteklosti in Vidovimi listki. Brez dolgih besedil.
+
+## Ponovno igranje
+
+- **Premešana soba:** odprta po koncu kampanje; ista soba z drugim semenom. Kdor sobo pozna, pozna potek, ne pa rešitev.
+- **Dnevna soba:** 6 posebnih kratkih sob, seme iz `hub.dailySeed()`, za vse enaka. Odprta po rešeni 1. sobi. Lestvica časa, vsak
+  namig doda 60 s. Šteje prvi poskus (napredek dnevnega poskusa v `game_saves`).
+- Generatorja celih sob ni (O2). Oblika podatkov ga ne onemogoča.
+
+## Co-op (faza 04)
+
+- **Delitev leč:** 2 igralca po dve, 3 igralci 2 + 1 + 1, 4 igralci po eno. Med sobo jih je mogoče zamenjati z dogovorom.
+- Vsak ima svojo kamero, pogled in beležko. **Beležke se ne delijo:** pogovor je igra.
+- Predmeti, ključavnice in inventar so skupni. Host potrjuje dejanja (`room.send`), stanje redno pošilja vsem in preživi
+  **prenos hosta**. Leče igralca, ki odide, se razdelijo med ostale; sam lahko igro nadaljuje z vsemi.
+- Dve leči hkrati (od 5. sobe): imetnika ju združita in rezultat vidita oba. Pri enem imetniku deluje kot solo.
+- Rešena soba se vpiše vsem prisotnim. Namig porabi cela skupina.
+- Offline deluje v več zavihkih. TV pogleda ni; naprava TV je samo gledalec sobe brez leč.
+
+## Prikaz
+
+- **Three.js 0.160.0** (ista pripeta verzija kot druge igre, importmap). Pravokotna soba, stena pred kamero se sama skrije.
+- **Vrtenje** s potegom (omejen nagib), dva prsta za približanje. Dotik predmeta → kamera se zapelje bliže, gumb »Nazaj« jo vrne.
+- **Leče:** vsak predmet ima opis za vsako lečo (material, vidnost, dodatni predmeti). Menjava leče je preklop vidnosti in
+  materialov s kratkim prehodom čez zaslon, ne drugo nalaganje sobe. Za preteklost je druga skupina predmetov.
+- **Beležka:** »Pripni« shrani sliko trenutnega pogleda z lečo. Pripete slike odpreš ob ključavnici, zato papir ni potreben.
+- Zmogljivost: cilj 60 slik na sekundo na srednjem telefonu; izriše se samo ob spremembi, kadar se nič ne premika.
+- Dostopnost: tipkovnica na namizju, `prefers-reduced-motion`, zvok nikoli ni edini namig.
+
+## Arhitektura
+
+```
+games/optikova-hisa/
+  engine/     čista logika: room (stanje, dejanja), locks, solver, vary, hints, rng
+  rooms/      ena datoteka na sobo: podatki, uganke, postavitev predmetov
+  daily/      kratke sobe za dnevno sobo
+  net/        co-op: delitev leč, host, prenos hosta
+  view/       scena, leče, kamera, pogled od blizu, predmeti, učinki
+  ui/         leče, beležka, inventar, namigi, zasloni kampanje
+  cloud.js, sound.js, game.js, game.css, index.html, README.md
+tests/optikova-hisa.js         logika in reševalnik čez vse sobe
+```
+
+- `engine/`, `rooms/` in `daily/` ne uvažajo iz `view/` in `ui/` ter ne uporabljajo `document`, `window`, časovnikov, `Math.random` ali
+  `Date` (preverja test). Stanje je navaden JSON.
+- `applyAction(state, action) → { state, events }`; prikaz predvaja dogodke in ne odloča, ali je rešitev prava.
+- **Shranjevanje:** rešene sobe, zvezdice, drobci, konci in dnevni poskusi v `game_saves` prek `shared/progress.js` (`cloudSync`).
+  Lastnih tabel ni. Lokalno ostanejo nastavitve, beležka in soba v teku.
+- **Hub:** `hub.reportGame`, XP, dosežki, lestvica in naloge se vklopijo v fazi 09. Do takrat je igra v `games.json` `"soon"`.
+
+## Faze
+
+Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se popravijo po vsakem sklopu.
+
+| # | Faza | Cilj | Predpogoj | Na koncu mora delovati | Stanje | Commit |
+|---|---|---|---|---|---|---|
+| **Sklop 1: prototip** | | | | | | |
+| 01 | [prototip](01-prototip.md) | ena soba, 3 uganke, vse štiri leče, solo | — | soba od začetka do konca na telefonu in namizju, reševalnik v testih | ⬜ | |
+| | **⏸ Odločitev A** | nadaljuj / popravi / opusti | 01 | | | |
+| **Sklop 2: osnova in poglavje 1** (prompti še niso napisani) | | | | | | |
+| 02 | motor | motor ugank na novo v `games/`, reševalnik, beležka, inventar, namigi, shranjevanje | A = nadaljuj | preizkusna soba teče na motorju, nadaljevanje na drugi napravi; igra je `"soon"` | ⬜ | |
+| 03 | poglavje 1 | sobe 1–4 (Hiša), učenje leč, začetek zgodbe | 02 | celo poglavje od začetka do konca | ⬜ | |
+| 04 | co-op | 2–4 igralci z razdeljenimi lečami, prenos hosta | 03 | sobe 1–4 v 2–4 zavihkih, odhod hosta sredi sobe | ⬜ | |
+| | **⏸ Odločitev B** | sta solo in co-op zabavna? Potrdi obseg poglavij 2 in 3 | 04 | | | |
+| **Sklop 3: preostala kampanja** | | | | | | |
+| 05 | poglavje 2 | sobe 5–8 (Klet), dve leči hkrati, ohlajanje | B | poglavje solo in v co-opu | ⬜ | |
+| 06 | poglavje 3 | sobe 9–12 (1974), posledice v sedanjosti | 05 | kampanja od začetka do konca z dvema koncema | ⬜ | |
+| 07 | peta leča | 8 drobcev, vračanje v sobe, skriti konec | 06 | vsi trije konci dosegljivi | ⬜ | |
+| **Sklop 4: ponovno igranje in objava** | | | | | | |
+| 08 | premešane in dnevna | `vary` za vse sobe, 6 kratkih sob, dnevna soba | 07 | 200 semen na sobo rešljivih, dnevna enaka za vse | ⬜ | |
+| 09 | objava | grafika, zvok, dosežki, lestvica, naloge, trgovina, `"live"` | 08 | pogoj objave (spodaj) | ⬜ | |
+
+**Pogoj objave (09):** kampanja solo in v co-opu od začetka do konca, vse sobe preveri reševalnik, dnevna soba deluje, telefon
+375 px brez drsenja, vsaj ena soba odigrana s človekom, ki rešitev ni poznal, in potrditev uporabnika.
+
+## Tveganja
+
+| Tveganje | Kje se preveri | Kaj če se uresniči |
+|---|---|---|
+| Menjavanje leč je le pregledovanje štirih filtrov | 01, odločitev A | poskusi krog, ki ga vlečeš (O8), ali dve leči hkrati že na začetku |
+| Uganke so nejasne, avtor pa tega ne opazi | 01 in vsako poglavje: soba s človekom, ki je ne pozna | boljši namig 1, jasnejša povezava v sobi |
+| Reševalnik potrdi logično rešljivo, a človeku nerazumljivo sobo | isto | reševalnik je nujen, ne zadosten pogoj |
+| Co-op: eden rešuje, ostali čakajo | 04 | v vsaki sobi vsaj dve uganki hkrati odprti |
+| 12 sob je preveč dela | odločitev B | poglavje 3 skrči na 2 sobi; predmete deli med sobami |
+| Zmogljivost telefona | 01 | manj luči in senc, izris samo ob spremembi |
+
+## Odločitev po prototipu (A)
+
+Uporabnik odigra sobo in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali **opusti**. Odločitev in razlog se zapišeta sem.
+
+- *(še ni odločeno)*
+
+## Dnevnik sprememb
+
+- **22. 12. 2026:** načrt napisan. Uganka s sefom je glede na prvotni predlog popravljena: na steni je v preteklosti sedem slik, ne pet.
+  Pri petih bi slike same povedale, katere tipke so prave, in toplota bi bila odveč.

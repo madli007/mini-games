@@ -1,7 +1,7 @@
 # Predlogi za velike igre: ideje izven okvirjev (19. 12. 2026)
 
 Ideje za igre po ~15–20 promptov (faz). Vsaka ima eno mehaniko, ki nosi celo igro. Ločeno od
-[`PREDLOGI-IGER.md`](PREDLOGI-IGER.md); oznake so **N1–N27**, da se ne mešajo s tamkajšnjimi številkami.
+[`PREDLOGI-IGER.md`](PREDLOGI-IGER.md); oznake so **N1–N28**, da se ne mešajo s tamkajšnjimi številkami.
 
 Vse so ⬜ samo ideje. Število faz je okvirno; pred prvim promptom naredi načrt serije.
 
@@ -36,6 +36,7 @@ Vse so ⬜ samo ideje. Število faz je okvirno; pred prvim promptom naredi načr
 | N25 | Vražja gostilna | party, namizna igra z mini igrami | 3D plošča, mini igre 2D/3D | 2–8, tudi 1 z boti | ~18 |
 | N26 | Zadnja nadgradnja | pustolovščina skozi dobe video iger | 1-bitni 2D → 3D | samo 1 | ~18 |
 | N27 | Bajeslovka | RPG z zbiranjem bitij | 2D, pikselna | 1 | ~20+ |
+| N28 | Optikova hiša | escape room, miselna igra | 3D soba kot maketa | 1, co-op 2–4 | 9 |
 
 ## Za enega in s prijatelji (N1–N9)
 
@@ -282,6 +283,22 @@ tretjo dimenzijo.**
   17–18 druga dežela; 19–20 ravnovesje in grafika.
 - **Tveganje:** količina vsebine in enoten slog animiranih bitij. Pravno najobčutljivejša od treh: brez kroglic za
   lovljenje in brez bitij, ki spominjajo na obstoječa. Arkana že uporablja izročilo, zato bi se sveta lahko povezala.
+
+## Escape room (N28)
+
+### N28. 📝 Optikova hiša
+> Potrjeno 22. 12. 2026. Velja načrt [`prompts/optikova-hisa/NACRT.md`](prompts/optikova-hisa/NACRT.md), na vrsti je prototip (faza 01).
+
+**Stari optik je izginil in za sabo zaklenil hišo. Ostala so štiri stekla in vsako pokaže isto sobo drugače.**
+- **Mehanika:** toplota pokaže sledi dotikov, UV skrite napise, rentgen notranjost sten in ključavnic, preteklost sobo leta 1974.
+  Rešitev je praviloma sestavljena iz več pogledov.
+- **Prijatelji:** v co-opu si 2–4 igralci leče razdelijo. Nihče ne vidi vsega, zato se morajo pogovarjati.
+- **Kampanja:** 12 ročno narejenih sob v treh poglavjih (Hiša, Klet, Leta 1974), drobci pete leče in trije konci.
+- **Ponovno igranje:** premešane sobe (druge šifre in mesta namigov) in dnevna soba z lestvico. Generatorja celih sob ni:
+  zamenjal bi podatke, ne domislic.
+- **Razdelitev:** 1 prototip; 2 motor ugank in reševalnik; 3 poglavje 1; 4 co-op; 5–6 poglavji 2 in 3; 7 peta leča in konci;
+  8 premešane in dnevna soba; 9 grafika in objava.
+- **Tveganje:** nejasne uganke. Logično rešljivost preveri reševalnik, razumljivost pa samo človek, ki sobe ne pozna.
 
 ## Priporočila
 
