@@ -4055,3 +4055,12 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Igra: `prototypes/vrazja-gostilna/` (ni v `games.json`), ti in trije boti, 6 krogov, 3 mini igre. `?mini=zdravje|pivo|pladenj`, `?krogi=`, `?seed=`, `?boti=1`.
 - Preverjeno: `node prototypes/vrazja-gostilna/tests/run-node.mjs` 20/20, `--sim 500`; Chrome brez okna 375×812, 812×375, 1280×800.
 - Ni preverjeno: pravi telefon, zvok na posluh in ali je zabavno.
+
+## Vražja gostilna: motor in plošča (serija vrazja-gostilna, faza 02, 22. 12. 2026)
+
+- `games/vrazja-gostilna/` (»kmalu«, dosegljiva samo prek naslova): solo z 1–7 boti, vaja treh mini iger, pravila. Zemljevid modulov v README igre.
+- Pravila za 2–8 igralcev, stanje čist JSON, naključje iz semena; 7 krogov in dve končni nagradi po simulaciji (`tools/vrazja-gostilna-sim.mjs`, številke v načrtu).
+- Mini igre: okvir z `me` in `seed`, vsebina enaka za vse; tap pospeši poteze botov; izhod iz partije in vaje.
+- Preverjeno: testi (29 za to igro); Chrome brez okna: cele partije z 1, 3 in 7 boti (1280×800, 812×375, 375×812; človek na sedežih 0, 1 in 3), `?gost=1`,
+  `?offline=1` z vzdevkom, izhod sredi partije in vaje, konzola brez napak.
+- Ni preverjeno: pravi telefon, zvok na posluh, trajanje s pravimi ljudmi.

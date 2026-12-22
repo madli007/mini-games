@@ -83,6 +83,7 @@ import { jamar2Tests } from './jamar2.js';
 import { arkanaTests } from './arkana.js';
 import { gostTests } from './gost.js';
 import { temeTests } from './teme.js';
+import { vrazjaGostilnaTests } from './vrazja-gostilna.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -1747,6 +1748,7 @@ arkanaZvokTests(test, { eq, ok });
 arkanaVecerTests(test, { eq, ok, loadHub: () => import('../shared/hub.js') });
 artToolsTests(test, { eq, ok });
 temeTests(test, { eq, ok });
+vrazjaGostilnaTests(test, { eq, ok });
 
 /**
  * Zaženi vse teste.

@@ -106,6 +106,8 @@ const SOON = [
     'A TV quiz-show stage: a large glowing screen showing four empty coloured answer panels, spotlights sweeping, confetti in the air, a few smartphones in the foreground glowing as buzzers. No people, no text on the panels.'),
   G('izdajalec', 'Kdo je izdajalec', 'blood red',
     'A party social-deduction scene: a circle of plain playing cards on a dark table, all face-down except one turned over and glowing red, a magnifying glass lying beside them, a single dramatic spotlight from above. No people, no characters.'),
+  G('vrazja-gostilna', 'Vražja gostilna', 'devil red',
+    'A cosy dark medieval tavern table lit by candles: a hand-drawn parchment board-game path with round spaces and a tiny wooden plank bridge, colourful beer mugs used as playing pieces, a big old brass key glowing in the middle, two dice mid-roll, and the horned shadow of a friendly cartoon devil innkeeper falling across the table. No text, no numbers on the spaces.'),
   G('retro-arkada', 'Retro arkada', 'neon magenta',
     'A classic upright arcade cabinet of an original design glowing in a dark room with neon magenta and cyan light, its screen showing an abstract pixel-art pattern of blocks and stars, a joystick and two buttons, a little calendar-like glowing card on top suggesting a daily game. No characters from real games, no text.'),
 ];

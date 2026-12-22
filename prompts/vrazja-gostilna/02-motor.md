@@ -1,6 +1,6 @@
 # Vražja gostilna 02 — motor in plošča za 2–8 igralcev
 
-> **Stanje:** ⬜ čaka (predpogoj: 01 ✅, odločitev A ✅).
+> **Stanje:** ✅ narejeno 22. 12. 2026, commit `@C@`.
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/vrazja-gostilna/NACRT.md in v celoti izvedi prompts/vrazja-gostilna/02-motor.md.«**

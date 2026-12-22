@@ -1,0 +1,32 @@
+/* VRAŽJA GOSTILNA — engine/tempo.js: trajanja vseh dogodkov, premisleka in mini iger (ms) v eni tabeli ter ocena dolžine partije. Brez ure. */
+
+/** Koliko časa se predvaja dogodek; kar ni število, je odvisno od podrobnosti dogodka. */
+export const TIMES = {
+  round: 0, places: 0, rule: 2600, dice: 950, step: 290, land: 120, boost: 900, key: 1900, poor: 1300, chest: 1300, bridge: 1600,
+  duel: 2400, self: 1100, swap: 1400, debt: 1700, award: 2800, end: 900,
+  coins: e => (e.why === 'sestica' ? 1280 : !e.d ? 0 : e.why === 'mini' ? 230 : 380),
+  barrel: e => (e.edge ? 1600 : 0),
+  bet: e => ({ dvojno: 1800, nase: 1100, posojilo: 1300, ne: 800 })[e.offer],
+};
+export const duration = e => { const t = TIMES[e.type]; return (typeof t === 'function' ? t(e) : t) || 0; };
+export const total = events => events.reduce((t, e) => t + duration(e), 0);
+
+/** Premislek bota pred potezo, po fazi. */
+export const THINK = { roll: 550, fork: 750, bet: 750, duel: 750, power: 1300 };
+/** Najava mini igre in začetni pozdrav. */
+export const ANNOUNCE = 900, HELLO = 1700;
+
+/* --- ocena (ni za predvajanje): človekov premislek, branje razlage in izida, povprečna dolžina mini igre --- */
+export const HUMAN = { roll: 3000, fork: 4000, bet: 5000, duel: 4000, power: 9000 };
+export const MINI = { zdravje: 26000, pivo: 17000, pladenj: 22000 }, INTRO = 8000, RESULT = 5000;
+
+/** Ocena dolžine partije v ms iz dnevnika (engine/auto.js); people = koliko sedežev od začetka vodijo ljudje. */
+export function estimate(log, people) {
+  let t = HELLO;
+  for (const e of log) {
+    if (e.type !== '@') t += duration(e);
+    else if (e.phase === 'mini') t += ANNOUNCE + INTRO + MINI[e.mini] + RESULT;
+    else if (e.player >= 0) t += (e.player < people ? HUMAN : THINK)[e.phase];
+  }
+  return t;
+}

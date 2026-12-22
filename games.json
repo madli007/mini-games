@@ -668,5 +668,17 @@
       { "id": "coop", "tier": "e", "text": "Odigraj co-op Alu obrambe", "event": "alu-obramba:coop", "target": 1, "from": "2026-12-21" },
       { "id": "vs-zmaga", "tier": "m", "text": "Zmagaj versus v Alu obrambi", "event": "alu-obramba:vs-win", "target": 1, "from": "2026-12-21" }
     ]
+  },
+  {
+    "id": "vrazja-gostilna",
+    "name": "Vražja gostilna",
+    "description": "Namizna igra z mini igrami: zberi največ ključev, preden vrag zapre pipo. Zadnji v mini igri spremeni ploščo.",
+    "icon": "😈",
+    "path": "games/vrazja-gostilna/",
+    "players": { "min": 1, "max": 8 },
+    "mode": "realtime",
+    "tags": ["party", "druzabna"],
+    "status": "soon",
+    "color": "#c8321f"
   }
 ]

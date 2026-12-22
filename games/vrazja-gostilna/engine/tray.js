@@ -1,0 +1,73 @@
+/* VRAŽJA GOSTILNA — engine/tray.js: fizika mini igre »S pladnja!« za 2–8 vrčkov (drsijo po krčečem se pladnju) in boti. Polmer pladnja = 1. */
+import { rng } from '../../../shared/util.js';
+export const DT = 1 / 120, R = 0.115, TIME = 40, COOL = 0.75, VMAX = 2.0, DRAG = 1.75, BOUNCE = 1;
+
+/** Začetni položaji so odvisni samo od semena. */
+export function createTray(n, seed, start = 0) {
+  const rand = rng(`${seed}:pladenj`), far = n > 5 ? 0.62 : 0.5;
+  const turn = rand() * Math.PI * 2;
+  return {
+    t: -start, radius: 1, events: [], out: [],
+    mugs: Array.from({ length: n }, (_, i) => { const a = turn + i * 2 * Math.PI / n; return { id: i, x: Math.cos(a) * far, y: Math.sin(a) * far, vx: 0, vy: 0, cool: 0, alive: true, think: 0.5 + rand() * 0.8 }; }),
+  };
+}
+/** Sunek: (dx, dy) z dolžino 0–1 = moč. Vrne true, če je bil dovoljen. */
+export function shove(w, id, dx, dy) {
+  const m = w.mugs[id], l = Math.hypot(dx, dy);
+  if (!m.alive || m.cool > 0 || w.t < 0 || l < 0.05) return false;
+  const k = VMAX * Math.min(1, l) / l;
+  m.vx = m.vx * 0.3 + dx * k; m.vy = m.vy * 0.3 + dy * k; m.cool = COOL;
+  w.events.push({ type: 'shove', id });
+  return true;
+}
+export function stepTray(w, dt = DT) {
+  w.t += dt;
+  if (w.t < 0) return;
+  w.radius = w.t < 6 ? 1 : Math.max(0.42, 1 - (w.t - 6) * 0.0205);
+  const live = w.mugs.filter(m => m.alive), f = Math.exp(-DRAG * dt);
+  for (const m of live) { m.x += m.vx * dt; m.y += m.vy * dt; m.vx *= f; m.vy *= f; m.cool = Math.max(0, m.cool - dt); }
+  for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+    const a = live[i], b = live[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6;
+    if (d >= R * 2) continue;
+    const nx = dx / d, ny = dy / d, push = (R * 2 - d) / 2;
+    a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
+    const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+    if (rel <= 0) continue;
+    const imp = rel * (1 + BOUNCE) / 2;
+    a.vx -= imp * nx; a.vy -= imp * ny; b.vx += imp * nx; b.vy += imp * ny;
+    w.events.push({ type: 'hit', x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, power: rel });
+  }
+  const fell = live.filter(m => Math.hypot(m.x, m.y) > w.radius + R * 0.25);
+  for (const m of fell) { m.alive = false; w.events.push({ type: 'fall', id: m.id }); }
+  if (fell.length) w.out.push(fell.map(m => m.id));
+}
+export const trayDone = w => w.mugs.filter(m => m.alive).length <= 1 || w.t >= TIME;
+/** Točke za placesOf: kdor pade kasneje, ima več; ob izteku časa zmaga bližji sredini. */
+export function trayScores(w) {
+  const s = w.mugs.map(() => 0);
+  w.out.forEach((ids, k) => ids.forEach(id => { s[id] = k + 1; }));
+  const live = w.mugs.filter(m => m.alive).sort((a, b) => Math.hypot(b.x, b.y) - Math.hypot(a.x, a.y));
+  live.forEach((m, k) => { s[m.id] = 100 + k; });
+  return s;
+}
+/** Naključje botov: vsak sedež ima svoje, zato vnos človeka drugih ne premakne iz zaporedja. */
+export const trayRands = (seed, n) => Array.from({ length: n }, (_, i) => rng(`${seed}:bot:${i}`));
+/** Poteze vseh botov v enem koraku; sedež me vodi človek (−1 = nobenega). */
+export const trayBots = (w, skills, rands, me = -1) => skills.forEach((k, i) => { if (i !== me) botTray(w, i, k, rands[i]); });
+/** Bot: na robu se reši proti sredini, sicer sune najbližjega ali tistega ob robu; skill 0–1 = natančnost. */
+export function botTray(w, id, skill, rand, dt = DT) {
+  const m = w.mugs[id];
+  if (!m.alive || w.t < 0) return;
+  m.think -= dt;
+  if (m.think > 0 || m.cool > 0) return;
+  m.think = 0.35 + rand() * (1.7 - skill);
+  const sx = m.x + m.vx / DRAG, sy = m.y + m.vy / DRAG, stop = Math.hypot(sx, sy);     // kje bi se ustavil
+  const err = (rand() - 0.5) * (1.3 - skill) * 0.9;
+  const turned = (x, y, p) => { const a = Math.atan2(y, x) + err; shove(w, id, Math.cos(a) * p, Math.sin(a) * p); };
+  if (stop > w.radius * 0.72) { turned(-sx, -sy, Math.min(1, 0.35 + stop * 0.5)); return; }
+  const foes = w.mugs.filter(f => f.alive && f.id !== id);
+  if (!foes.length) return;
+  const f = foes.map(q => ({ q, v: Math.hypot(q.x - m.x, q.y - m.y) - Math.hypot(q.x, q.y) * 0.6 + rand() * 0.4 })).sort((a, b) => a.v - b.v)[0].q;
+  const dx = f.x + f.vx * 0.2 - m.x, dy = f.y + f.vy * 0.2 - m.y;
+  turned(dx, dy, Math.min(1, 0.4 + Math.hypot(dx, dy) * 0.55));
+}

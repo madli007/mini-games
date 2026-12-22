@@ -21,6 +21,7 @@ tools/motorist-tracks.mjs                proge Motorista (gradnja, bot, medalje,
 tools/dirka-tracks.mjs, frnikole-tracks.mjs   generatorja širokih prog s preverjanjem (skupna želvica tools/lib/track-turtle.mjs: po spremembi poženi oba)
 tools/alu-obramba-tune.mjs                Alu obramba: avtopilot čez nivoje in dnevne (po vsaki spremembi balance.js)
 tools/jamar-levels.mjs                    Jamar: preverjanje nivojev in skriptne rešitve (po spremembi nivoja ali balance.js: --solve --par, --check, --daily 300); jamar-build.mjs in jamar-build2.mjs gradita nivoje, jamar-chunks.mjs kose dnevnega nivoja, jamar-round2.mjs sovražnike 2. kroga
+tools/vrazja-gostilna-sim.mjs             Vražja gostilna: ravnovesje partij z boti in ocena trajanja (po spremembi pravil, nagrad ali botov)
 tools/shop-sql.mjs                        SQL blok kataloga za schema.sql
 tools/module-map.mjs                      zemljevid modulov v games/<id>/README.md (»Varčno s kontekstom«)
 tools/kazino-sql.mjs, kazino-golden.mjs   konfiguracija avtomatov → SQL, enakost JS = SQL

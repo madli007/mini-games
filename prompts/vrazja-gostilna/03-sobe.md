@@ -1,6 +1,6 @@
 # Vražja gostilna 03 — sobe: vsak na svoji napravi
 
-> **Stanje:** ⬜ čaka (predpogoj: 02 ✅).
+> **Stanje:** ⬜ čaka (predpogoj: 02 ✅, izpolnjen).
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/vrazja-gostilna/NACRT.md in v celoti izvedi prompts/vrazja-gostilna/03-sobe.md.«**

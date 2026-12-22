@@ -1,7 +1,7 @@
 # Vražja gostilna — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **1/17**. Prototip (faza 01): `prototypes/vrazja-gostilna/`.
-> **Odločitev A: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je napisan; na vrsti je [02-motor](02-motor.md).
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **2/17**. Igra: `games/vrazja-gostilna/` (solo z boti, »kmalu«); prototip (faza 01): `prototypes/vrazja-gostilna/`.
+> **Odločitev A: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je napisan; na vrsti je [03-sobe](03-sobe.md).
 >
 > Izvor: N25 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md) (uporabnikova ideja). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -14,7 +14,7 @@ pravilo, ponuja sumljive stave in vse skupaj zbadljivo komentira.
 
 - **id / mapa:** `vrazja-gostilna` → `games/vrazja-gostilna/` (prototip: `prototypes/vrazja-gostilna/`)
 - **Igralci:** 2–8 (TV in telefoni ali vsak na svoji napravi), prazna mesta vodijo boti; tudi 1 z boti
-- **Partija:** 6 krogov, približno 10 minut s 4 igralci
+- **Partija:** 7 krogov, približno 11 minut s 4 igralci, 17 z 8 (ocena iz `tempo.js`)
 
 ## Sprejete odločitve
 
@@ -29,21 +29,22 @@ pravilo, ponuja sumljive stave in vse skupaj zbadljivo komentira.
 | O7 | Mreža takoj po prototipu (sklop 2) | načrt | prenos hosta sredi mini igre je največje tveganje |
 | O8 | Pravila so čist stroj stanj `act(s, akcija) → { state, events }`, naključje iz semena | načrt | host računa, ostali predvajajo dogodke; testi in simulacija |
 
-## Pravila (kot v prototipu)
+## Pravila (veljajo v `games/vrazja-gostilna/`)
 
-- **Krog:** vsi po vrsti mečejo → mini igra → nagrade 8/5/3/1 cekinov → zadnji spremeni ploščo → vrag določi pravilo. Boljši v
-  mini igri v naslednjem krogu meče prej. Začetek s 5 cekini.
-- **Ključ:** 10 cekinov, kupi se samodejno ob prihodu ali mimogrede; nato se preseli vsaj 4 korake od vseh.
+- **Krog:** vsi po vrsti mečejo → mini igra → nagrade (pri 4: 8/5/3/1 cekinov, tabela `PRIZES` za 2–8) → zadnji spremeni ploščo → vrag določi pravilo. Boljši v
+  mini igri v naslednjem krogu meče prej. Začetek z 8 cekini.
+- **Ključ:** 10 cekinov, kupi se samodejno ob prihodu ali mimogrede; nato se preseli na eno od treh polj, ki so najdlje od najbližjega igralca.
 - **Druga kocka:** pred metom lahko plačaš 5 cekinov za še eno kocko.
 - **Plošča:** 20 polj, zunanji krog, bližnjica z mostom (tri lege), klet z ločenim razcepom. Polja: +3, −3, `?` stava, ⚔ dvoboj
   (kocki, 5 cekinov), 🍺 naslednji met +3, ⌂ pult (+3 vsakič mimo).
 - **Moč zadnjega** (razen po zadnjem krogu): most v drugo lego / sod zapre eno pot na razcepu do konca naslednjega kroga / ključ na
-  eno od treh ponujenih polj. Izenačenje na zadnjem mestu dobi revnejši.
+  eno od dveh ponujenih polj. Izenačenje na zadnjem mestu dobi revnejši.
 - **Vragove stave:** dvojno ali nič (±5), stava nase (plačaš 3, zmaga v mini igri +10), posojilo (+8 zdaj, −12 na koncu; kdor
   ne more plačati, izgubi ključ), ali zavrneš.
 - **Vragova pravila** (od 2. kroga, brez ponavljanja): dvojna kocka, rikverc, prekleta šestica, razprodaja, žeparji, zamenjava
   stolov, dvojne nagrade.
-- **Konec:** največ ključev, nato cekini.
+- **Konec:** obračun dolgov, nato vrag podeli dva ključa: *Kralj mize* (največ dobljenih mini iger) in *Zlati podplat* (najdaljša pot); ob
+  izenačenju ga dobi revnejši. Zmaga največ ključev, nato cekini.
 
 **Mini igre v prototipu:** *Na zdravje!* (refleks z lažnimi vzkliki), *Toči do črte* (drži in spusti), *S pladnja!* (vrčki se
 izrivajo s krčečega se pladnja). Pokrivajo refleks, občutek in izrivanje v realnem času.
@@ -70,7 +71,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 01 | [prototip](01-prototip.md) | cela partija z boti v `prototypes/vrazja-gostilna/` | — | 6 krogov, 3 mini igre, telefon in namizje, testi pravil | ✅ | `0c76ec1` |
 | | **Odločitev A** | nadaljuj / popravi / opusti; 2D ali 3D plošča | 01 | | ✅ nadaljuj | |
 | **Sklop 2: igra v družbi** | | | | | | |
-| 02 | [motor in plošča](02-motor.md) | pravila na novo v `games/vrazja-gostilna/engine/` za 2–8 igralcev, prava grafika plošče | A = nadaljuj | solo partija v novi mapi, `"soon"` | ⬜ | |
+| 02 | [motor in plošča](02-motor.md) | pravila na novo v `games/vrazja-gostilna/engine/` za 2–8 igralcev, prava grafika plošče | A = nadaljuj | solo partija v novi mapi, `"soon"` | ✅ | `@C@` |
 | 03 | [sobe](03-sobe.md) | lobby, 2–8 igralcev vsak na svoji napravi, boti na praznih mestih, prenos hosta na plošči | 02 | partija v 3 zavihkih, odhod hosta | ⬜ | |
 | 04 | [mini igre v živo](04-mini-v-zivo.md) | okvir za vzporedne in skupne mini igre, vse tri v živo, prenos hosta sredi mini igre | 03 | odhod hosta v vsaki mini igri | ⬜ | |
 | 05 | [TV in telefon](05-tv.md) | plošča na TV-ju, telefon kot upravljalnik | 04 | TV in 3 telefoni | ⬜ | |
@@ -129,6 +130,17 @@ katera najslabša? Ali kdo namenoma izgublja zaradi moči zadnjega? Ali bi igral
   zmage 22/33/20/26 %. Menjav vodstva je malo (0,6 na partijo): v fazi 02 preveri 7–8 krogov ali končne nagrade.
 - **01:** boti kot zadnji največkrat prestavijo ključ, mostu pa redko. Če je pri ljudeh enako, naj bo most močnejši.
 - **01:** posamezna partija s človekom še ni bila izmerjena; 10 minut je ocena.
+
+- **02, izbira po simulaciji (4 igralci, 300–500 partij):** brez končnih nagrad je pri 6 krogih 0,40 menjave vodstva in 44 % izenačenj; z obema
+  nagradama 0,68 in 32 %. Izbrano: **7 krogov, obe nagradi**, začetek z 8 cekini (prej 5), ključ na 2 ponujeni polji (prej 3; delež ključa 53 → 45 %).
+  8 krogov da 1,01 menjave, a pri 8 igralcih preseže 18 minut.
+- **02, končno stanje (500 partij):** pri 4 igralcih izenačenih po ključih 29 % (cilj ≤ 30), ključ je 45 % sprememb plošče (cilj ≤ 50), pri enakih botih
+  nima noben sedež več kot 28 % zmag (cilj ≤ 32). **Malo pod ciljem:** menjav vodstva 0,90 (cilj 1,0; pri enakih botih 0,98) in razlika ≤ 1 v 68 % (cilj 70;
+  pri enakih botih 70). Pri 6 in 8 igralcih je menjav 1,26 in 1,52. Trajanje, če so vsi ljudje: 2 → 8,5, 4 → 11,2, 6 → 14,1, 8 → 17,0 min.
+- **02:** poraz se ne splača: pri 4 igralcih zmaga vedno prvi v mini igri v 83 % partij, vedno zadnji v 1 %. Tveganje za B je zdaj obratno: mini
+  igre morda odločijo preveč.
+- **02:** pri 2 igralcih je razlika pogosto velika (razlika ≤ 1 v 40 % partij). Cekinov na koncu ostane 23–29; porabila jih bo trgovina (07).
+- **02:** človek je lahko na katerem koli sedežu (`?sedez=`), značaj bota je v stanju, stanje ima največ 1,6 kB pri 8 igralcih (cilj faze 03 je 4 kB).
 
 - **Priprava sklopa 2 (22. 12. 2026):** načrt je za fazo 05 predvideval gosta brez računa, a hub gostu ne dovoli v sobo kot igralcu; popravljeno.
   Prototip ima človeka trdo vpisanega kot igralca 0 in nagrade za 4 igralce; oboje odpravi faza 02. Vzkliki v »Na zdravje!« bodo pri TV-ju
