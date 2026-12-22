@@ -168,7 +168,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | | **Odločitev B** | sta solo in co-op zabavna? Potrdi obseg poglavij 2 in 3 | 05 | | ✅ nadaljuj | |
 | **Sklop 3: preostala kampanja** | | | | | | |
 | 06 | [Temnica in Kurilnica](06-temnica-kurilnica.md) | sobi 5 in 6, dve leči hkrati, ohlajanje | B | sobi solo in v co-opu, par iz dveh naprav | ✅ | `05c8285` |
-| 07 | [Vinska klet in Arhiv](07-vinska-klet-arhiv.md) | sobi 7 in 8, pretakanje, projektor, konec poglavja 2 | 06 | poglavje 2 solo in v co-opu | ✅ | `COMMIT07` |
+| 07 | [Vinska klet in Arhiv](07-vinska-klet-arhiv.md) | sobi 7 in 8, pretakanje, projektor, konec poglavja 2 | 06 | poglavje 2 solo in v co-opu | ✅ | `3df8c94` |
 | 08 | [Trgovina 1974 in Zimski vrt](08-trgovina-1974-zimski-vrt.md) | sobi 9 in 10, rumena leča kaže prihodnost, posledice | 07 | sobi solo in v co-opu, sobe 1–8 nespremenjene | ⬜ | |
 | 09 | [Observatorij in zadnja soba](09-observatorij-zadnja-soba.md) | sobi 11 in 12, žarek, izbira konca | 08 | kampanja od začetka do konca z dvema koncema | ⬜ | |
 | **Sklop 4: peta leča, ponovno igranje in objava** (še ni napisan) | | | | | | |
