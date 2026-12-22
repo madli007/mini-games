@@ -66,7 +66,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | # | Faza | Cilj | Predpogoj | Na koncu mora delovati | Stanje | Commit |
 |---|---|---|---|---|---|---|
 | **Sklop 1: prototip** | | | | | | |
-| 01 | [prototip](01-prototip.md) | cela partija z boti v `prototypes/vrazja-gostilna/` | — | 6 krogov, 3 mini igre, telefon in namizje, testi pravil | ✅ | |
+| 01 | [prototip](01-prototip.md) | cela partija z boti v `prototypes/vrazja-gostilna/` | — | 6 krogov, 3 mini igre, telefon in namizje, testi pravil | ✅ | `0c76ec1` |
 | | **⏸ Odločitev A** | nadaljuj / popravi / opusti; 2D ali 3D plošča | 01 | | | |
 | **Sklop 2: igra v družbi** (prompti še niso napisani) | | | | | | |
 | 02 | motor in plošča | pravila na novo v `games/vrazja-gostilna/engine/` za 2–8 igralcev, prava grafika plošče | A = nadaljuj | solo partija v novi mapi, `"soon"` | ⬜ | |
