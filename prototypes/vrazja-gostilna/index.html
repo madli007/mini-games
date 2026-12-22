@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vražja gostilna — prototip</title>
+<!-- PROTOTIP glavnega kroga (ni v games.json). Načrt: prompts/vrazja-gostilna/NACRT.md -->
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <header id="bar">
+    <span id="round"></span><span id="rule"></span><span class="gap"></span>
+    <button id="bSpeed" class="ic" aria-label="Hitrost"></button>
+    <button id="bSound" class="ic" aria-label="Zvok"></button>
+    <button id="bHelp" class="ic" aria-label="Pravila">?</button>
+  </header>
+  <section id="table"><svg id="board" viewBox="0 -6 100 94" role="img" aria-label="Igralna plošča"></svg><div id="dice"></div></section>
+  <section id="side">
+    <div id="guests"></div>
+    <div id="talk"><div id="devil"></div><p id="say" aria-live="polite"></p></div>
+    <div id="acts"></div>
+  </section>
+</main>
+<div id="mini" hidden></div>
+<div id="modal" hidden></div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

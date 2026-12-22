@@ -1,0 +1,127 @@
+# Vražja gostilna — načrt serije
+
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **1/17**. Prototip (faza 01): `prototypes/vrazja-gostilna/`.
+> Serija **čaka na odločitev A** (»Odločitev po prototipu« spodaj). Sklop 2 se piše šele po njej.
+>
+> Izvor: N25 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md) (uporabnikova ideja). Kjer se razlikujeta, velja ta načrt.
+> Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
+
+## Igra v treh stavkih
+
+Vrag je zaklenil gostilno; kdor do konca večera zbere največ ključev, gre domov, ostali pomivajo posodo. Gostje mečejo kocko po
+plošči na gostilniški mizi, po vsakem krogu odigrajo kratko mini igro, zadnji v njej pa spremeni ploščo. Vrag vsak krog doda novo
+pravilo, ponuja sumljive stave in vse skupaj zbadljivo komentira.
+
+- **id / mapa:** `vrazja-gostilna` → `games/vrazja-gostilna/` (prototip: `prototypes/vrazja-gostilna/`)
+- **Igralci:** 2–8 (TV in telefoni ali vsak na svoji napravi), prazna mesta vodijo boti; tudi 1 z boti
+- **Partija:** 6 krogov, približno 10 minut s 4 igralci
+
+## Sprejete odločitve
+
+| # | Odločitev | Kdo | Zakaj |
+|---|---|---|---|
+| O1 | Najprej prototip z enim človekom in tremi boti, brez sob | uporabnik | preveri glavni krog, preden gradimo mrežo |
+| O2 | **2D plošča**; o 3D se odloči po prototipu | načrt | hitrejša, čitljiva na telefonu |
+| O3 | **Vrag je glavna posebnost:** pravila, stave, komentarji | načrt | loči igro od običajne namizne igre z mini igrami |
+| O4 | Moč spremeniti ploščo dobi **zadnji v mini igri** | izvorna ideja | lovi zaostanek in zaplete načrte vodilnih |
+| O5 | Objava s **6 mini igrami**, ostale po objavi | načrt | igra ne čaka na vsebino |
+| O6 | Boti so v igri od začetka, ne šele v zadnjih fazah | načrt | igro se da preizkusiti brez družbe |
+| O7 | Mreža takoj po prototipu (sklop 2) | načrt | prenos hosta sredi mini igre je največje tveganje |
+| O8 | Pravila so čist stroj stanj `act(s, akcija) → { state, events }`, naključje iz semena | načrt | host računa, ostali predvajajo dogodke; testi in simulacija |
+
+## Pravila (kot v prototipu)
+
+- **Krog:** vsi po vrsti mečejo → mini igra → nagrade 8/5/3/1 cekinov → zadnji spremeni ploščo → vrag določi pravilo. Boljši v
+  mini igri v naslednjem krogu meče prej. Začetek s 5 cekini.
+- **Ključ:** 10 cekinov, kupi se samodejno ob prihodu ali mimogrede; nato se preseli vsaj 4 korake od vseh.
+- **Druga kocka:** pred metom lahko plačaš 5 cekinov za še eno kocko.
+- **Plošča:** 20 polj, zunanji krog, bližnjica z mostom (tri lege), klet z ločenim razcepom. Polja: +3, −3, `?` stava, ⚔ dvoboj
+  (kocki, 5 cekinov), 🍺 naslednji met +3, ⌂ pult (+3 vsakič mimo).
+- **Moč zadnjega** (razen po zadnjem krogu): most v drugo lego / sod zapre eno pot na razcepu do konca naslednjega kroga / ključ na
+  eno od treh ponujenih polj. Izenačenje na zadnjem mestu dobi revnejši.
+- **Vragove stave:** dvojno ali nič (±5), stava nase (plačaš 3, zmaga v mini igri +10), posojilo (+8 zdaj, −12 na koncu; kdor
+  ne more plačati, izgubi ključ), ali zavrneš.
+- **Vragova pravila** (od 2. kroga, brez ponavljanja): dvojna kocka, rikverc, prekleta šestica, razprodaja, žeparji, zamenjava
+  stolov, dvojne nagrade.
+- **Konec:** največ ključev, nato cekini.
+
+**Mini igre v prototipu:** *Na zdravje!* (refleks z lažnimi vzkliki), *Toči do črte* (drži in spusti), *S pladnja!* (vrčki se
+izrivajo s krčečega se pladnja). Pokrivajo refleks, občutek in izrivanje v realnem času.
+
+## Arhitektura
+
+- `rules/` (v pravi igri `engine/`): `board.js` graf, `game.js` stroj stanj, `bots.js`, logika mini iger. Brez DOM in ure.
+- `mini/`: vsaka mini igra izvozi `{ title, how, show, run(ctx) → točke }`; okvir skrbi za razlago, odštevanje in vrstni red.
+- `view/`: plošča v SVG, vrag, zvok. Prikaz samo predvaja dogodke in pravil ne računa.
+- **Mreža (sklop 2, predlog):** host hrani stanje in ga po vsaki akciji pošlje vsem (`room.send`), da preživi `hostChanged`. Mini
+  igre v dveh vrstah: *vzporedna* (vsak igra na svoji napravi in pošlje rezultat, npr. refleks in točenje; zakasnitev ne šteje) in
+  *skupna* (host simulira, telefoni pošiljajo poteze, npr. pladenj). Če host odide sredi skupne mini igre, se ta ponovi.
+- **TV:** plošča in skupne mini igre na TV-ju, telefon je upravljalnik. Vloga iz `hub.device` / `hub.tvView()`, sedeži iz
+  `room.seatPlayers()`.
+
+## Faze
+
+Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se popravijo po vsakem sklopu.
+
+| # | Faza | Cilj | Predpogoj | Na koncu mora delovati | Stanje | Commit |
+|---|---|---|---|---|---|---|
+| **Sklop 1: prototip** | | | | | | |
+| 01 | [prototip](01-prototip.md) | cela partija z boti v `prototypes/vrazja-gostilna/` | — | 6 krogov, 3 mini igre, telefon in namizje, testi pravil | ✅ | |
+| | **⏸ Odločitev A** | nadaljuj / popravi / opusti; 2D ali 3D plošča | 01 | | | |
+| **Sklop 2: igra v družbi** (prompti še niso napisani) | | | | | | |
+| 02 | motor in plošča | pravila na novo v `games/vrazja-gostilna/engine/` za 2–8 igralcev, prava grafika plošče | A = nadaljuj | solo partija v novi mapi, `"soon"` | ⬜ | |
+| 03 | sobe | lobby, 2–8 igralcev vsak na svoji napravi, boti na praznih mestih, prenos hosta na plošči | 02 | partija v 3 zavihkih, odhod hosta | ⬜ | |
+| 04 | mini igre v živo | okvir za vzporedne in skupne mini igre, vse tri v živo, prenos hosta sredi mini igre | 03 | odhod hosta v vsaki mini igri | ⬜ | |
+| 05 | TV in telefon | plošča na TV-ju, telefon kot upravljalnik, gost brez računa | 04 | TV in 3 telefoni | ⬜ | |
+| | **⏸ Odločitev B** | preizkus s prijatelji: tempo, čakanje, število krogov | 05 | | | |
+| **Sklop 3: objava** | | | | | | |
+| 06 | mini igre 4–6 | tri nove, vsaj ena 2 proti 2 in ena vsi proti enemu | B | 6 mini iger | ⬜ | |
+| 07 | gostilničar in vrag | trgovina s predmeti, več pravil in stav, več zbadljivk | 06 | vsaj 5 predmetov, 12 pravil | ⬜ | |
+| 08 | grafika in **objava** | AI grafika z rezervo, zvok, hub (kovanci, XP, dosežki, naslovna slika) | 07 | pogoj objave (spodaj) | ⬜ | |
+| **Sklop 4: širitev** | | | | | | |
+| 09 | mini igre 7–9 | tri nove | 08 | 9 mini iger | ⬜ | |
+| 10 | mini igre 10–12 | tri nove, brez ponavljanja v partiji | 09 | 12 mini iger | ⬜ | |
+| 11 | druga plošča: Klet | nova oblika in ena nova mehanika plošče | 08 | izbira plošče | ⬜ | |
+| 12 | gostje | izbira lika, videz, kozmetika v trgovini | 08 | 8 likov | ⬜ | |
+| 13 | boti z značajem | težavnosti in boti za vse mini igre | 10 | ravnovesje s simulacijo | ⬜ | |
+| **Sklop 5: dokončanje** | | | | | | |
+| 14 | mini igre 13–16 | štiri nove | 10 | 16 mini iger | ⬜ | |
+| 15 | tretja plošča: Podstrešje | nova oblika in mehanika | 11 | tri plošče | ⬜ | |
+| 16 | hitra igra in turnir | samo mini igre, lestvica večera | 14 | oba načina | ⬜ | |
+| 17 | zaključek | ravnovesje, zvok, dostopnost, pravi telefoni | 16 | brez napak in zastojev | ⬜ | |
+
+**Objava (faza 08):** cela partija 2–8 igralcev od začetka do konca, 6 mini iger, TV in telefoni, prenos hosta, solo z boti in
+offline, konzola brez napak, uporabnik potrdi. Do takrat `"soon"` in brez oddajanja v hub.
+
+## Odločitev po prototipu
+
+**Vprašanje:** ali je krog *kocka → polje → mini igra → sprememba plošče* zabaven?
+
+| Odločitev | Kdaj |
+|---|---|
+| **Nadaljuj** | po koncu sam začneš še eno partijo in se spomniš trenutka, ko je sprememba plošče ali vrag obrnil igro |
+| **Popravi** (največ 2 kroga) | zamisel je zabavna, motijo pa tempo, čakanje na bote, premalo odločitev ali posamezna mini igra |
+| **Opusti** | plošča je samo čakanje med mini igrami |
+
+Ob odločitvi povej tudi: katera mini igra je najboljša in katera najslabša, ali je 6 krogov prav in ali plošča ostane 2D.
+**Odločitev in razlog:** _(še ni)_
+
+## Tveganja
+
+| Tveganje | Preveri v fazi |
+|---|---|
+| Čakanje, ko mečejo drugi (pri 8 igralcih je lahko predolgo) | 01 z boti, 03 in B z ljudmi; rezerva: hkratno metanje |
+| Sreča prevlada nad odločitvami | 01 (simulacija), B |
+| Odhod hosta sredi mini igre, zakasnitev v skupni mini igri | 04 |
+| Poraz v mini igri se splača (moč zadnjega) | 01, B; nagrada za 1. mesto mora biti vredna več |
+| Količina mini iger | objava s 6, okvir iz faze 04 |
+
+## Dnevnik sprememb
+
+- **01 (22. 12. 2026):** v prvi simulaciji so se cekini nabirali brez pomena (povprečno 32 na koncu), zato je dodana **plačljiva druga
+  kocka** (5 cekinov): ključev na partijo 4,5 → 6,0, cekinov na koncu 21. Pladenj se je končal v 11 s, zato manjši sunek in več trenja (19 s).
+- **01, simulacija 500 partij z boti:** zmagovalec 2,5 ključa, razlika ≤ 1 v 86 %, izenačeno po ključih 40 %, brez ključa vsaj eden v 42 %,
+  zmage 22/33/20/26 %. Menjav vodstva je malo (0,6 na partijo): v fazi 02 preveri 7–8 krogov ali končne nagrade.
+- **01:** boti kot zadnji največkrat prestavijo ključ, mostu pa redko. Če je pri ljudeh enako, naj bo most močnejši.
+- **01:** posamezna partija s človekom še ni bila izmerjena; 10 minut je ocena.
+
