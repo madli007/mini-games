@@ -169,3 +169,23 @@ body.fr-playing .mg-header { display: none; }
   .fr-bank b { font-size: 22px; }
   .fr-gobar { position: sticky; bottom: 8px; z-index: 5; }
 }
+
+/* telefon v ležečem položaju: gumbi ob robovih, sredina prosta za dirko; vrstni red odpre 📋 */
+@media (orientation: landscape) and (max-height: 500px) {
+  #btnList { display: grid; }
+  .fr-top { padding-right: 150px; justify-content: flex-start; }
+  .fr-comment { top: calc(max(8px, env(safe-area-inset-top)) + 36px); width: auto; max-width: 56vw; font-size: 14px; padding: 4px 10px; }
+  .fr-feed { top: calc(max(8px, env(safe-area-inset-top)) + 40px); max-width: 32vw; }
+  .fr-feed div { font-size: 12px; } .fr-feed div:nth-child(n+4) { display: none; }
+  .fr-list { display: none; top: calc(max(8px, env(safe-area-inset-top)) + 46px); width: 210px; z-index: 2; gap: 0; }
+  body.fr-list-open .fr-list { display: flex; }
+  .fr-bottom { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'cams . .' 'marb bets nudge'; gap: 8px 10px; align-items: end; }
+  .fr-cams { grid-area: cams; } .fr-bets { grid-area: bets; }
+  .fr-pill { padding: 5px 9px; font-size: 12px; }
+  .fr-mbtns { grid-area: marb; display: grid; grid-template-columns: repeat(4, 40px); gap: 7px; justify-content: start; }
+  .fr-mbtn { width: 40px; height: 40px; }
+  .fr-nudge { grid-area: nudge; width: auto; display: grid; grid-template-columns: 100px 100px; gap: 6px 8px; }
+  .fr-sel { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+  .fr-sel small { display: none; }
+  .fr-nbtn { min-width: 0; min-height: 56px; }
+}
