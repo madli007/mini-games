@@ -4071,5 +4071,5 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - `net/protocol.js` (čist protokol z mandati hosta), `net/table.js` (lobby in miza). Mini igre so začasne: vsak zase proti botom (zamenja faza 04).
 - Preverjeno: 11 testov mreže na navideznem omrežju (100 partij z odhodom hosta); Chrome brez okna, `?offline=1`: partija treh do konca z enakim stanjem in druga runda,
   zaprt host na razcepu, pri stavi in med izbiro zadnjega, izhod hosta z ✕, osvežitev igralca na potezi in hosta, vrnitev po 30 s, 1 človek z botom, solo; 375×812, 812×375, 1280×800.
-- Pravi Supabase, 2 testna profila (`TestVg1`, `TestVg2`): soba, osvežitev, zaprt host (prevzem po 6,7 s), konec; konzola brez napak. Profila sta še v bazi (izbris čaka potrditev).
+- Pravi Supabase, 2 testna profila (`TestVg1`, `TestVg2`): soba, osvežitev, zaprt host (prevzem po 6,7 s), konec; konzola brez napak. Profila in soba so izbrisani.
 - Ni preverjeno: pravi telefoni, host v dolgo skritem zavihku, več kot 3 ljudje v brskalniku (4 v testih protokola), tempo z ljudmi.
