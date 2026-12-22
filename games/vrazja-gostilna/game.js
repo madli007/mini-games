@@ -1,4 +1,4 @@
-/* VRAŽJA GOSTILNA — game.js: meni, potek solo partije (človek in 1–7 botov), vaja mini iger, pravila in konec.
+/* VRAŽJA GOSTILNA — game.js: meni, potek solo partije (človek in 1–7 botov), vstop v sobo, vaja mini iger, pravila in konec.
    ?seed=…  ista partija · ?mini=zdravje|pivo|pladenj  samo ena mini igra · ?krogi=2  krajša partija · ?igralcev=8  velikost mize
    ?sedez=3  človek na sedežu 3 (0–7) · ?boti=1  igra sama, hitro (samodejni preizkus) */
 import { hub, ui } from '../../shared/hub.js';
@@ -13,6 +13,7 @@ import { devilSVG, line } from './view/devil.js';
 import * as sound from './view/sound.js';
 import { COLORS, esc } from './view/util.js';
 import { GAMES, runMini } from './mini/frame.js';
+import { createOnline } from './net/table.js';
 
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const num = (k, d, lo, hi) => { const v = parseInt(q.get(k), 10); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
@@ -33,7 +34,7 @@ function seats(n) {
   if (me >= 0) list.splice(me, 0, human);
   return { me, list };
 }
-const show = id => { for (const s of ['menu', 'app', 'over']) $(s).hidden = s !== id && !(id === 'over' && s === 'app'); document.body.classList.toggle('vg-play', id !== 'menu'); if (id === 'menu') scrollTo(0, 0); };
+const show = id => { for (const s of ['menu', 'lobby', 'app', 'over']) $(s).hidden = s !== id && !(id === 'over' && s === 'app'); document.body.classList.toggle('vg-play', id !== 'menu' && id !== 'lobby'); if (id === 'menu' || id === 'lobby') scrollTo(0, 0); };
 const settings = () => { $('bSpeed').textContent = fast ? '▶▶' : '▶'; $('bSpeed').setAttribute('aria-label', fast ? 'Hitrost: hitro' : 'Hitrost: običajno'); $('bSound').textContent = sound.isOn() ? '🔊' : '🔇'; $('bSound').setAttribute('aria-label', sound.isOn() ? 'Zvok: vklopljen' : 'Zvok: izklopljen'); };
 
 /* ------------------------------------------------------------ partija */
@@ -81,7 +82,7 @@ const play = () => session(async own => {
   }
   finish(s, me, list, v);
 });
-function finish(s, me, list, v) {
+function finish(s, me, list, v, room = false) {
   v.hud(-1);
   $('acts').innerHTML = '';
   const pl = standings(s), order = list.map((_, i) => i).sort((a, b) => pl[a] - pl[b]), won = pl[me] === 1;
@@ -90,7 +91,7 @@ function finish(s, me, list, v) {
   $('over').innerHTML = `<div class="card"><div class="hero">${devilSVG(won ? 'angry' : 'laugh')}</div><h2>${won ? 'Vrata so odprta!' : me < 0 ? 'Konec večera' : 'Pomivaš posodo.'}</h2>
     <p>${won ? 'Imaš največ ključev in greš domov. Vrag si te je zapomnil.' : `Domov gre ${esc(list[order[0]].name)}.${me < 0 ? '' : ' Tebe čaka kup umazanih vrčkov.'}`}</p>
     <ul class="rank">${order.map(i => `<li class="${i === me ? 'me' : ''}" style="--c:${COLORS[i]}"><b>${pl[i]}.</b><span>${ui.who(list[i].who, 'sm', { title: false, link: false })}</span><span>🗝${s.players[i].keys} 🪙${s.players[i].coins}</span></li>`).join('')}</ul>
-    <button class="btn main" data-a="play">Še ena runda</button><button class="btn" data-a="menu">Meni</button></div>`;
+    <button class="btn main" data-a="${room ? 'again' : 'play'}">Še ena runda</button><button class="btn" data-a="${room ? 'leave' : 'menu'}">${room ? 'Zapusti sobo' : 'Meni'}</button></div>`;
   show('over');
   $('over').scrollTop = 0;
   $('over').querySelector('.btn').focus({ preventScroll: true });
@@ -98,9 +99,10 @@ function finish(s, me, list, v) {
 async function quit() {
   const own = game;
   if (!own || document.querySelector('.mg-modal-back')) return;
-  if (own.view && !await ui.confirm('Partija se ne shrani.', { title: 'Zapustiš gostilno?', yes: 'Zapusti', no: 'Ostani', danger: true })) return;
+  if ((own.view || own.online) && !await ui.confirm(own.online ? 'Tvoj stol prevzame računalnik, v to partijo se ne moreš vrniti.' : 'Partija se ne shrani.', { title: 'Zapustiš gostilno?', yes: 'Zapusti', no: 'Ostani', danger: true })) return;
   if (game !== own) return;
   own.abort.abort();
+  own.leave?.();
   menu();
 }
 const practice = id => session(async own => {
@@ -123,6 +125,9 @@ function menu() {
       <p class="mg-muted mg-small" id="sizeT"></p>
       <button class="btn main" data-a="play">Sedi za mizo</button>
     </div>
+    <div class="mg-card mg-stack"><h2 class="mg-title">S prijatelji</h2><p class="mg-muted mg-small">2–8 igralcev, vsak na svoji napravi. Prazne stole zasedejo računalniški gostje.</p>
+      <button class="btn main" data-a="create">Ustvari sobo</button>
+      <form class="row" id="join"><input class="mg-input mg-input--code" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="KODA" aria-label="Koda sobe"><button class="btn">Pridruži se</button></form></div>
     <div class="mg-card mg-stack"><h2 class="mg-title">Vaja mini iger</h2><div class="row">${Object.values(GAMES).map(g => `<button class="btn" data-a="mini" data-id="${g.id}">${g.title}</button>`).join('')}</div></div>
     <button class="btn" data-a="help">Pravila</button>`;
   sizeText();
@@ -138,9 +143,15 @@ document.addEventListener('click', e => {
   if (b.dataset.n) { size = +b.dataset.n; storage.save(SIZE, size); sizeText(); return; }
   if (b.dataset.a === 'play') play();
   if (b.dataset.a === 'menu') menu();
+  if (b.dataset.a === 'create') { b.disabled = true; online.create().finally(() => { b.disabled = false; }); }
+  if (b.dataset.a === 'again') { game?.abort.abort(); online.again(); }
+  if (b.dataset.a === 'leave') { game?.abort.abort(); online.leave(); menu(); }
   if (b.dataset.a === 'help') help();
   if (b.dataset.a === 'mini') practice(b.dataset.id);
 });
+
+const online = createOnline({ session, show, finish, menu: () => { game?.abort.abort(); menu(); }, quit, query: { seed: q.get('seed'), rounds: q.has('krogi') ? rounds : 0 } });
+document.addEventListener('submit', e => { if (e.target.id !== 'join') return; e.preventDefault(); const code = $('code').value.trim(); if (code) online.join(code); });
 
 /* ------------------------------------------------------------ zagon */
 await hub.init({ gameId: 'vrazja-gostilna' });
@@ -157,5 +168,6 @@ $('bSpeed').addEventListener('click', () => { fast = !fast; storage.save(FAST, f
 $('bSound').addEventListener('click', () => { sound.unlock(); sound.toggle(); settings(); });
 settings();
 menu();
-if (AUTO && !q.get('mini')) play();
+if (hub.roomFromUrl()) online.join(hub.roomFromUrl());
+else if (AUTO && !q.get('mini')) play();
 else if (GAMES[q.get('mini')]) practice(q.get('mini'));

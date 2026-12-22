@@ -36,9 +36,9 @@ export function wireChoices(busy) {
   });
 }
 /** Razdalje do ključa po spremembi plošče: pri manjši mizi vsi, pri večji jaz in najboljša dva. */
-function distances(s, me) {
+export function distances(s, me) {
   const pl = standings(s), ids = s.players.map((_, i) => i);
-  const show = ids.length <= 4 ? ids : [me, ...ids.filter(i => i !== me).sort((a, b) => pl[a] - pl[b]).slice(0, 2)];
+  const show = ids.length <= 4 ? ids : [...(me >= 0 ? [me] : []), ...ids.filter(i => i !== me).sort((a, b) => pl[a] - pl[b]).slice(0, 2)];
   return show.map(i => `${i === me ? 'ti' : esc(s.players[i].name)} ${far(ahead(s, s.players[i].pos))}`).join(' · ');
 }
 

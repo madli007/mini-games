@@ -16,11 +16,22 @@ export const GAMES = Object.fromEntries([zdravje, pivo, pladenj].map(g => [g.id,
 export const scoresHTML = (players, vals, me) => `<div class="scores">${players.map((p, i) => `<div class="${i === me ? 'me' : ''}" style="--c:${p.color}"><span>${esc(p.name)}</span><b data-v="${i}">${vals[i]}</b></div>`).join('')}</div>`;
 export const headHTML = title => `<header><span>${title}</span><span data-n></span><button class="ic" data-quit aria-label="Zapusti mini igro">✕</button></header>`;
 
+const rankHTML = (players, places, me, text) => `<ul class="rank">${players.map((_, i) => i).sort((a, b) => places[a] - places[b]).map(i => `<li class="${i === me ? 'me' : ''}" style="--c:${COLORS[i]}"><b>${places[i]}.</b><span>${esc(players[i].name)}</span><span>${text(i)}</span></li>`).join('')}</ul>`;
+/** Razglasitev mest v sobi: ms na zaslonu, brez gumba. */
+export async function showPlaces(title, players, places, me, ms, signal) {
+  const box = document.getElementById('mini');
+  box.innerHTML = `<div class="card"><h2>${title}</h2>${rankHTML(players, places, me, () => '')}</div>`;
+  box.hidden = false;
+  sound.play(places[me] === 1 ? 'zmaga' : 'cin', 0.5);
+  try { await wait(ms, signal); } finally { box.hidden = true; box.innerHTML = ''; }
+}
+
 /**
  * Odigra mini igro in vrne { scores, places }. players: [{ name, bot }], me = sedež človeka (−1 = sami boti), fast = samodejni preizkus.
+ * board = false: brez končne lestvice (v sobi mesta razglasi host, showPlaces).
  * onQuit: klic ob ✕ (igra se prekine šele, ko klicatelj sproži signal).
  */
-export async function runMini(id, { players, me = -1, seed, note = '', next = 'Nazaj na ploščo', fast = false, signal, onQuit }) {
+export async function runMini(id, { players, me = -1, seed, note = '', next = 'Nazaj na ploščo', fast = false, board = true, signal, onQuit }) {
   const g = GAMES[id], box = document.getElementById('mini');
   const own = new AbortController(), stop = () => own.abort();            // pospravi poslušalce tudi po rednem koncu
   signal.addEventListener('abort', stop, { once: true });
@@ -36,8 +47,8 @@ export async function runMini(id, { players, me = -1, seed, note = '', next = 'N
     sound.unlock();
     const scores = await g.run(ctx), places = placesOf(scores);
     sound.play(places[me] === 1 ? 'zmaga' : 'cin', 0.5);
-    const order = list.map((_, i) => i).sort((a, b) => places[a] - places[b]);
-    box.innerHTML = `<div class="card"><h2>${g.title}</h2><ul class="rank">${order.map(i => `<li class="${i === me ? 'me' : ''}" style="--c:${list[i].color}"><b>${places[i]}.</b><span>${esc(list[i].name)}</span><span>${g.show ? g.show(scores[i]) : ''}</span></li>`).join('')}</ul><button class="btn main" data-go>${next}</button></div>`;
+    if (!board) return { scores, places };
+    box.innerHTML = `<div class="card"><h2>${g.title}</h2>${rankHTML(list, places, me, i => (g.show ? g.show(scores[i]) : ''))}<button class="btn main" data-go>${next}</button></div>`;
     await press('[data-go]');
     return { scores, places };
   } finally {

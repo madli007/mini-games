@@ -1,6 +1,6 @@
 # Vražja gostilna 04 — mini igre v živo
 
-> **Stanje:** ⬜ čaka (predpogoj: 03 ✅).
+> **Stanje:** ⬜ čaka (predpogoj: 03 ✅, izpolnjen).
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/vrazja-gostilna/NACRT.md in v celoti izvedi prompts/vrazja-gostilna/04-mini-v-zivo.md.«**

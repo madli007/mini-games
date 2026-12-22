@@ -119,5 +119,5 @@ export function createPlayer({ roster, me, signal, fast = false }) {
     }
     await sleep(T);
   }
-  return { say, hud, reset, sync, show, sleep, hurry, calm, setBase: k => { base = k; } };
+  return { round: () => v.round, say, hud, reset, sync, show, sleep, hurry, calm, setBase: k => { base = k; } };
 }

@@ -4064,3 +4064,12 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Preverjeno: testi (29 za to igro); Chrome brez okna: cele partije z 1, 3 in 7 boti (1280×800, 812×375, 375×812; človek na sedežih 0, 1 in 3), `?gost=1`,
   `?offline=1` z vzdevkom, izhod sredi partije in vaje, konzola brez napak.
 - Ni preverjeno: pravi telefon, zvok na posluh, trajanje s pravimi ljudmi.
+
+## Vražja gostilna: sobe (serija vrazja-gostilna, faza 03, 22. 12. 2026)
+
+- 2–8 igralcev vsak na svoji napravi (koda ali `?room=`), prazna mesta in odsotne vodijo boti; lobby z velikostjo mize in dolžino, »Še ena runda«, vzkliki, odštevanje zadnjih 8 s.
+- `net/protocol.js` (čist protokol z mandati hosta), `net/table.js` (lobby in miza). Mini igre so začasne: vsak zase proti botom (zamenja faza 04).
+- Preverjeno: 11 testov mreže na navideznem omrežju (100 partij z odhodom hosta); Chrome brez okna, `?offline=1`: partija treh do konca z enakim stanjem in druga runda,
+  zaprt host na razcepu, pri stavi in med izbiro zadnjega, izhod hosta z ✕, osvežitev igralca na potezi in hosta, vrnitev po 30 s, 1 človek z botom, solo; 375×812, 812×375, 1280×800.
+- Pravi Supabase, 2 testna profila (`TestVg1`, `TestVg2`): soba, osvežitev, zaprt host (prevzem po 6,7 s), konec; konzola brez napak. Profila sta še v bazi (izbris čaka potrditev).
+- Ni preverjeno: pravi telefoni, host v dolgo skritem zavihku, več kot 3 ljudje v brskalniku (4 v testih protokola), tempo z ljudmi.

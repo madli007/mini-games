@@ -15,6 +15,8 @@ export const total = events => events.reduce((t, e) => t + duration(e), 0);
 export const THINK = { roll: 550, fork: 750, bet: 750, duel: 750, power: 1300 };
 /** Najava mini igre in začetni pozdrav. */
 export const ANNOUNCE = 900, HELLO = 1700;
+/** Roki v sobi (ms): poteza, zadnje odštevanje, odsoten → bot, mini igra, razglasitev mest, utrip hosta, ponovno pošiljanje, vrnitev (čakanje na odgovore), izgubljen host, vzklik. */
+export const ROOM = { turn: 20000, warn: 8000, away: 20000, mini: 60000, result: 4500, beat: 2000, resend: 1500, settle: 2500, host: 5000, emote: 3000 };
 
 /* --- ocena (ni za predvajanje): človekov premislek, branje razlage in izida, povprečna dolžina mini igre --- */
 export const HUMAN = { roll: 3000, fork: 4000, bet: 5000, duel: 4000, power: 9000 };

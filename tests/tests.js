@@ -84,6 +84,7 @@ import { arkanaTests } from './arkana.js';
 import { gostTests } from './gost.js';
 import { temeTests } from './teme.js';
 import { vrazjaGostilnaTests } from './vrazja-gostilna.js';
+import { vrazjaGostilnaNetTests } from './vrazja-gostilna-net.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -1749,6 +1750,7 @@ arkanaVecerTests(test, { eq, ok, loadHub: () => import('../shared/hub.js') });
 artToolsTests(test, { eq, ok });
 temeTests(test, { eq, ok });
 vrazjaGostilnaTests(test, { eq, ok });
+vrazjaGostilnaNetTests(test, { eq, ok });
 
 /**
  * Zaženi vse teste.

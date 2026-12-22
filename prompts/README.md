@@ -50,7 +50,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 |---|---|---|---|---|
 | Arkana za družbo | 3/5 ([načrt](arkana-druzba/NACRT.md)) | 104 ✅ → 99 ✅ → 100 ✅ → 103 ✅ → 101 draft (101 in 102 neodvisna) | TV, turnirski večer, draft, zgodbe kart, glasba (prompti 99–103) | veliko |
 | Nočna straža | 1/18 ([načrt](nocna-straza/NACRT.md)) | **čaka odločitev A** (uporabnik): nadaljuj / popravi / opusti | prototip je v `prototypes/nocna-straza/`; po »nadaljuj« je naslednji korak »napiši sklop 2 (faze 02–06)« | — |
-| Vražja gostilna | 2/17 ([načrt](vrazja-gostilna/NACRT.md)) | [03 · Sobe](vrazja-gostilna/03-sobe.md) → 04 mini igre v živo → 05 TV | solo z 1–7 boti deluje v `games/vrazja-gostilna/` (»kmalu«); naslednje: vsak na svoji napravi | veliko |
+| Vražja gostilna | 3/17 ([načrt](vrazja-gostilna/NACRT.md)) | [04 · Mini igre v živo](vrazja-gostilna/04-mini-v-zivo.md) → 05 TV | solo in sobe za 2–8 delujejo v `games/vrazja-gostilna/` (»kmalu«); naslednje: vsi hkrati v isti mini igri | veliko |
 
 ## Vsi prompti
 
@@ -161,7 +161,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 103 | [arkana-zvok](arkana-druzba/05-zvok.md) | Arkana: glasba po elementih (CC0 ali proceduralna), stopnjevanje, vzkliki botov, manjkajoči zvoki dogodkov | 11/11 | ✅ | `e94c417` | 77 ✅ (99 ✅) |
 | 104 | [gost](104-gost.md) | Hub: način gost (igranje brez vzdevka, lokalni adapter, brez baze) in TV naprava (`?tv=1` brez računa, profil `kind = 'naprava'` brez XP/lestvic, sedeži brez naprav), poenoten TV v 10 igrah | — | ✅ | `1c71e89` | 01 ✅ |
 | — | [nocna-straza](nocna-straza/NACRT.md) | Nočna straža: taktika s kartami in porivanjem za enega igralca; prototip, prvo poglavje, nato baza (velika serija, faza 01 narejena, čaka odločitev A) | 1/18 | 🟡 | `73f75f5` | 01 ✅ |
-| — | [vrazja-gostilna](vrazja-gostilna/NACRT.md) | Vražja gostilna: namizna igra z mini igrami za 2–8, vrag spreminja pravila, zadnji spremeni ploščo (velika serija, fazi 01 in 02 narejeni, prompti 03–05 napisani) | 2/17 | 🟡 | `dffabc2` | 02 ✅ |
+| — | [vrazja-gostilna](vrazja-gostilna/NACRT.md) | Vražja gostilna: namizna igra z mini igrami za 2–8, vrag spreminja pravila, zadnji spremeni ploščo (velika serija, faze 01–03 narejene, prompta 04 in 05 napisana) | 3/17 | 🟡 | `HASH` | 03 ✅ |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
 **Naslednja prosta številka: 105.**

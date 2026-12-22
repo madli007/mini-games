@@ -1,7 +1,7 @@
 # Vražja gostilna — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **2/17**. Igra: `games/vrazja-gostilna/` (solo z boti, »kmalu«); prototip (faza 01): `prototypes/vrazja-gostilna/`.
-> **Odločitev A: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je napisan; na vrsti je [03-sobe](03-sobe.md).
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **3/17**. Igra: `games/vrazja-gostilna/` (solo z boti in sobe, »kmalu«); prototip (faza 01): `prototypes/vrazja-gostilna/`.
+> **Odločitev A: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je napisan; na vrsti je [04-mini-v-zivo](04-mini-v-zivo.md).
 >
 > Izvor: N25 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md) (uporabnikova ideja). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -72,7 +72,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | | **Odločitev A** | nadaljuj / popravi / opusti; 2D ali 3D plošča | 01 | | ✅ nadaljuj | |
 | **Sklop 2: igra v družbi** | | | | | | |
 | 02 | [motor in plošča](02-motor.md) | pravila na novo v `games/vrazja-gostilna/engine/` za 2–8 igralcev, prava grafika plošče | A = nadaljuj | solo partija v novi mapi, `"soon"` | ✅ | `dffabc2` |
-| 03 | [sobe](03-sobe.md) | lobby, 2–8 igralcev vsak na svoji napravi, boti na praznih mestih, prenos hosta na plošči | 02 | partija v 3 zavihkih, odhod hosta | ⬜ | |
+| 03 | [sobe](03-sobe.md) | lobby, 2–8 igralcev vsak na svoji napravi, boti na praznih mestih, prenos hosta na plošči | 02 | partija v 3 zavihkih, odhod hosta | ✅ | `HASH` |
 | 04 | [mini igre v živo](04-mini-v-zivo.md) | okvir za vzporedne in skupne mini igre, vse tri v živo, prenos hosta sredi mini igre | 03 | odhod hosta v vsaki mini igri | ⬜ | |
 | 05 | [TV in telefon](05-tv.md) | plošča na TV-ju, telefon kot upravljalnik | 04 | TV in 3 telefoni | ⬜ | |
 | | **⏸ Odločitev B** | preizkus s prijatelji: tempo, čakanje, število krogov | 05 | | | |
@@ -141,6 +141,13 @@ katera najslabša? Ali kdo namenoma izgublja zaradi moči zadnjega? Ali bi igral
   igre morda odločijo preveč.
 - **02:** pri 2 igralcih je razlika pogosto velika (razlika ≤ 1 v 40 % partij). Cekinov na koncu ostane 23–29; porabila jih bo trgovina (07).
 - **02:** človek je lahko na katerem koli sedežu (`?sedez=`), značaj bota je v stanju, stanje ima največ 1,6 kB pri 8 igralcih (cilj faze 03 je 4 kB).
+
+- **03, mandat:** samo naraščajoč `seq` ne zadošča: host, ki izgubi povezavo in se vrne, še misli, da vodi. Zato ima vsak prevzem višji `term`, ki vedno velja;
+  naprave sprejemajo od nosilca najvišjega mandata, `room.hostId` pa samo sproži prevzem. Faza 04 naj mini igre veže na isti mandat.
+- **03, meritve:** največji `korak` 3,2 kB (8 sedežev, 4 ljudje s kozmetiko; cilj 4), v povprečju manj kot 1 sporočilo na sekundo na vso sobo. 100 partij z 8 % izgube, 10 %
+  podvojitev in do 350 ms zakasnitve, kjer host odide, se konča z enakim stanjem. Na pravem Supabase je prevzem po zaprtju zavihka trajal 6,7 s.
+- **03:** kratka partija ima 4 kroge. Kdor zapusti sobo z ✕, dobi bota takoj in se v to partijo ne more vrniti (soba ga ne sprejme več); osvežitev in prekinitev sta v redu.
+- **03, za B:** 20 s na potezo in 60 s za mini igro sta oceni; preveri z ljudmi.
 
 - **Priprava sklopa 2 (22. 12. 2026):** načrt je za fazo 05 predvideval gosta brez računa, a hub gostu ne dovoli v sobo kot igralcu; popravljeno.
   Prototip ima človeka trdo vpisanega kot igralca 0 in nagrade za 4 igralce; oboje odpravi faza 02. Vzkliki v »Na zdravje!« bodo pri TV-ju
