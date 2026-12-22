@@ -1,5 +1,6 @@
 /* OPTIKOVA HIŠA — game.js: zagon, začetni zaslon, odpiranje in nadaljevanje sob, shranjevanje.
-   ?soba=preizkus|vzorec  preizkusna soba naravnost · ?seme=…  drugo seme · ?meri=1  sličice na sekundo in pomnilnik */
+   ?soba=preizkus|vzorec  preizkusna soba naravnost · ?seme=…  drugo seme · ?meri=1  sličice na sekundo in pomnilnik
+   ?room=KODA  skupna soba · ?zamik=120&izguba=5  umetna zakasnitev (ms) in izguba (%) v skupni sobi */
 import { hub, ui } from '../../shared/hub.js';
 import * as storage from '../../shared/storage.js';
 import { hintCount, makeState, restoreState, starsFor } from './engine/room.js';
@@ -8,6 +9,9 @@ import { EMPTY, checkProgress, checkRun, progressKey, roomKey, startCloud, withR
 import { createHud } from './ui/hud.js';
 import { drawMenu, finishModal } from './ui/menu.js';
 import { loadNotes, saveNotes } from './ui/notes.js';
+import { badNet } from '../vrazja-gostilna/net/clock.js';
+import { createCoop } from './net/table.js';
+import { LENS } from './view/lenses.js';
 import { createPlayer } from './view/play.js';
 import * as sound from './view/sound.js';
 
@@ -37,20 +41,31 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) leavi
 addEventListener('pagehide', leaving);
 
 /* ---------- zasloni ---------- */
-function show(play) {
-  $('menu').hidden = play; $('play').hidden = !play;
-  document.body.classList.toggle('oh-play', play);
-  if (!play) scrollTo(0, 0);
+/** 'menu' | 'lobby' | 'play' | 'load' (nalagam); zapuščena soba se ustavi. */
+function show(name) {
+  if (name !== 'play' && !$('play').hidden && player?.room) { player.stop(); clearTimeout(saveT); saveT = 0; }
+  if (name !== 'play') gone = true;
+  for (const id of ['menu', 'lobby', 'play']) $(id).hidden = id !== name;
+  $('load').hidden = name !== 'load';
+  document.body.classList.toggle('oh-play', name === 'play');
+  if (name !== 'play') scrollTo(0, 0);
 }
 function menu() {
-  if (!$('play').hidden && player?.room) { player.stop(); clearTimeout(saveT); saveT = 0; }
-  gone = true; show(false);
-  drawMenu($('menu'), { progress: progress(), run: running(), test, settings });
+  show('menu');
+  drawMenu($('menu'), { progress: progress(), run: running(), test, settings, guest: hub.guest });
 }
+const coop = createCoop({
+  show, menu, openRoom, player: () => player, done: () => progress().rooms, seed: q.get('seme'), bad: badNet(q), lensNames: l => l.map(m => LENS[m].name),
+  /** Beležka skupne igre je ločena od solo sobe v teku. */
+  async notes(gid, back) { pins = 0; player.hud.notes.set(back ? await loadNotes(notesKey(), gid) : []); },
+});
+const notesKey = () => (coop.on ? `${uid()}:skupaj` : uid());
+$('menu').addEventListener('submit', e => { if (e.target.id !== 'join') return; e.preventDefault(); const code = $('code').value.trim(); if (code) coop.join(code); });
 $('menu').addEventListener('click', async e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.do === 'resume') return void resume();
+  if (b.dataset.do === 'create') { b.disabled = true; await coop.create(); b.disabled = false; return; }
   const id = b.dataset.room, run = running();
   if (!id || !unlocked(id, progress().rooms)) return;
   if (run?.room === id) {
@@ -69,18 +84,29 @@ function apply() { sound.setMuted(settings.muted); if (player) { player.calm = s
 function ensure() {
   if (player) return;
   player = createPlayer($('cv'), createHud, {
-    save, quit: () => { if (!player.state.done) { write(); cloud?.flush(); menu(); } },
+    save, quit: async () => {
+      if (coop.on) {
+        if (document.querySelector('.mg-modal-back') || !await ui.confirm('Ostali igrajo naprej, tvoja stekla dobijo oni. V to sobo se do konca ne moreš vrniti.', { title: 'Zapustiš igro?', yes: 'Zapusti', no: 'Ostani', danger: true }) || !coop.on) return;
+        coop.leave(); menu(); return;
+      }
+      if (!player.state.done) { write(); cloud?.flush(); menu(); } },
     sound() { settings.muted = !settings.muted; apply(); storage.save(SET, settings); sound.unlock(); },
-    notes(list) { pins = list.length; saveNotes(uid(), gameId(player.state), list); save(false); },
+    notes(list) { pins = list.length; saveNotes(notesKey(), coop.on ? coop.gid : gameId(player.state), list); save(false); },
     /** Rešitev se zapiše takoj, še preden se predvajajo vrata. */
     solved() {
       const s = player.state, n = hintCount(s);
       clearTimeout(saveT); saveT = 0; gone = true;
+      if (coop.on) {                                                 // solo soba v teku ostane, kot je
+        coop.finished(s.room);
+        if (coop.seated) storage.save(progressKey(uid()), withResult(progress(), s.room, { stars: starsFor(n), hints: n, ms: player.elapsed() }));
+        return;
+      }
       storage.save(progressKey(uid()), withResult(progress(), s.room, { stars: starsFor(n), hints: n, ms: player.elapsed() }));
       storage.save(roomKey(uid()), { rev: ++rev, gone: true });
       saveNotes(uid(), '', []);
     },
     async done() {
+      if (coop.on) { const gid = coop.gid, id = player.room.id; await finishModal(player.room, player.state, player.elapsed(), null, true); coop.after(gid, id); return; }
       const { room, state } = player, next = nextRoom(room.id), a = await finishModal(room, state, player.elapsed(), next);
       if (a === 'next') begin(next); else if (a === 'again') begin(room.id, state.seed); else if (a === 'shuffle') begin(room.id, String(Math.floor(Math.random() * 1e6))); else menu();
     },
@@ -88,14 +114,16 @@ function ensure() {
   apply();
   if (q.get('meri')) meter();
 }
-async function openRoom(id, state, ms) {
+/** state je stanje ali funkcija, ki ga vrne tik pred začetkom (co-op se med nalaganjem premika naprej). */
+async function openRoom(id, state, ms, net = null) {
   $('load').hidden = false; $('load').textContent = 'Odpiram sobo …';
   try {
     const { build } = await import(`./view/rooms/${id}.js`);
-    ensure(); show(true);
+    ensure(); show('play'); $('load').hidden = false;
     await new Promise(r => setTimeout(r, 30));                       // napis se izriše, preden gradnja sobe zasede nit
-    player.start(ROOMS[id], build, state, ms);
-    gone = false;
+    if (net && !coop.on) return false;                                // igralec je medtem zapustil sobo
+    player.start(ROOMS[id], build, typeof state === 'function' ? state() : state, ms, net);
+    gone = !!net;
     $('load').hidden = true;
     return true;
   } catch (e) {
@@ -121,6 +149,7 @@ async function resume() {
 }
 /** Druga naprava je zapisala novejše stanje: v meniju osveži, v sobi pa prepusti igro njej. */
 function remote(names) {
+  if (coop.on || !$('lobby').hidden) return;
   if ($('play').hidden) return void ($('menu').hidden || menu());
   if (!names.includes('soba') || gone || (saved()?.rev || 0) <= rev) return;
   menu(); ui.toast('Soba se je nadaljevala na drugi napravi.', { icon: '📱', duration: 5000 });
@@ -139,4 +168,5 @@ cloud = startCloud(hub, remote);
 await cloud.ready;
 rev = saved()?.rev || 0;
 $('load').hidden = true;
-if (test) { if (running()?.room === test && !q.get('seme')) await resume(); else await begin(test); } else menu();
+if (hub.roomFromUrl()) await coop.join(hub.roomFromUrl());
+else if (test) { if (running()?.room === test && !q.get('seme')) await resume(); else await begin(test); } else menu();

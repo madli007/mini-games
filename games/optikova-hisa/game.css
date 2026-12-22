@@ -84,5 +84,22 @@ body.oh { --bg: #14100e; --ink: #f3e9d6; --dim: #b9a98f; --line: rgba(243,233,21
 .lens.none { border: 2px dashed rgba(243,233,214,.18); background: rgba(24,18,15,.4); }
 #meter { position: fixed; left: 8px; top: 60px; margin: 0; font: 700 14px monospace; color: #0f0; background: #000; pointer-events: none; z-index: 5; }
 @media (prefers-reduced-motion: reduce) { #play *, #play *::before { animation: none !important; transition: none !important; } }
+/* skupaj */
+.oh-coop { display: grid; gap: 10px; } .oh-menu .oh-coop h2 { margin: 0; } #join { display: flex; gap: 10px; } #join input { flex: 1; min-width: 0; } #lobby { max-width: 640px; }
+#rings { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
+.ring { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.ring::before { content: ''; position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; box-sizing: border-box; border: 5px solid var(--c); border-radius: 50%; box-shadow: 0 0 0 2px #000a, inset 0 0 0 2px #000a; animation: ring 1s infinite; }
+.ring.edge::before { left: -16px; top: -16px; width: 32px; height: 32px; }
+.ring b { position: absolute; top: 36px; left: 0; transform: translateX(-50%); padding: 2px 9px; border-radius: 9px; background: rgba(12,9,8,.88); color: var(--c); font-size: 14px; white-space: nowrap; } .ring.edge b { display: none; }
+@keyframes ring { 50% { transform: scale(1.18); } }
+#play.coop #top { flex-wrap: wrap; } #play.coop #notes { top: calc(108px + env(safe-area-inset-top)); } #play.coop #spots { top: 108px; }
+#crew { flex: 1 0 100%; display: flex; gap: 6px; }
+#crew > span { flex: 0 1 180px; min-width: 0; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 8px 0 6px; border-radius: 12px; background: var(--glass); border: 1px solid var(--line); border-left: 5px solid var(--c); }
+#crew > span.off { opacity: .55; } #crew > span > span:last-child { min-width: 0; display: grid; } #crew :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; } #crew b { font-size: 13.5px; } #crew small { font-size: 12.5px; color: var(--dim); }
+#coop { position: fixed; top: calc(108px + env(safe-area-inset-top)); left: 10px; right: 10px; display: grid; gap: 6px; justify-items: start; pointer-events: none; z-index: 2; }
+#feed { display: grid; gap: 4px; justify-items: start; } #feed p { margin: 0; padding: 6px 11px; border-radius: 10px; background: rgba(12,9,8,.86); border-left: 4px solid var(--c, var(--gold)); font-size: 14.5px; }
+#offer { justify-self: center; max-width: 420px; padding: 10px 12px; border-radius: 14px; background: #1d1511; border: 2px solid var(--gold); pointer-events: auto; } #offer p { margin: 0 0 8px; } #offer div { display: flex; gap: 8px; } #offer button { flex: 1; }
+.glassy { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--c); white-space: nowrap; } .glassy svg { width: 18px; height: 18px; fill: currentColor; }
+.lens.theirs { border-style: dashed; background: rgba(24,18,15,.55); } .lens.theirs > :is(svg, span) { opacity: .5; } .lens.theirs i { position: absolute; top: -8px; right: -4px; display: flex; font-style: normal; } .lens.theirs i .mg-avatar + .mg-avatar { margin-left: -10px; }
 /* prizor skozi okroglo okence */
 #play.glass::after { content: ''; position: fixed; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(circle at 50% 42%, transparent 0 min(44vw, 36vh), #c79a45 calc(min(44vw, 36vh) + 1px) calc(min(44vw, 36vh) + 12px), #0b0807 calc(min(44vw, 36vh) + 13px)); }

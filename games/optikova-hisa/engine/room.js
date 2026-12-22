@@ -131,8 +131,9 @@ const DO = {
     if (s.items[item] !== 'inv') { ev.push({ t: 'missing', id: on, item }); return; }
     s.items[item] = on; ev.push({ t: 'use', item, on });
   },
-  hint(room, s, { id }, ev) {
-    if (!isOpen(room, s, id) || s.hints[id] >= HINTS) return;
+  /** level (neobvezno): kateri namig hočem; če ga je medtem odprl že kdo drug, naslednjega ne porabi. */
+  hint(room, s, { id, level }, ev) {
+    if (!isOpen(room, s, id) || s.hints[id] >= HINTS || (level !== undefined && level !== s.hints[id] + 1)) return;
     ev.push({ t: 'hint', id, level: ++s.hints[id] });
   },
   exit(room, s, a, ev) {

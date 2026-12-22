@@ -89,6 +89,7 @@ import { vrazjaGostilnaMiniTests } from './vrazja-gostilna-mini.js';
 import { vrazjaGostilnaTvTests } from './vrazja-gostilna-tv.js';
 import { vrazjaGostilnaIgreTests } from './vrazja-gostilna-igre.js';
 import { optikovaHisaTests } from './optikova-hisa.js';
+import { optikovaHisaNetTests } from './optikova-hisa-net.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -1761,6 +1762,7 @@ vrazjaGostilnaIgreTests(test, { eq, ok });
 
 /* Optikova hiša (tests/optikova-hisa.js) */
 optikovaHisaTests(test, { eq, ok });
+optikovaHisaNetTests(test, { eq, ok });
 
 /**
  * Zaženi vse teste.

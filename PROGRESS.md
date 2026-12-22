@@ -4130,3 +4130,10 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Uganki ura in sef sta zdaj skupna modula (preizkusna soba in Jedilnica); nova ključavnica na tleh, ljudje iz leta 1974 v `view/kit.js`, kamera, ki sledi gibu. Zvoki: Kenney Impact Sounds in Music Jingles.
 - Preverjeno: obe sobi samo iz posnetkov (dotik in miška), poglavje na praznem profilu z nadaljevanjem po osvežitvi, zmanjšano gibanje, osem menjav sob brez rasti pomnilnika (najdena in odpravljena ena puščajoča tekstura),
   48 testov igre v 2,3 s. Ni preverjeno na pravem telefonu, na posluh in s pravo Supabase. Naslednje: faza 05 (co-op), nato odločitev B.
+
+## Optikova hiša: skupna igra za 2–4 (serija optikova-hisa, faza 05, 22. 12. 2026)
+
+- Vse štiri sobe 1. poglavja so igralne v skupini: leče so razdeljene, menjajo se s predlogom in potrditvijo (15 s), »Poglej sem« z dolgim pritiskom, skupni namigi, naslednja soba v istem lobbyju. Igra ostaja `"soon"`.
+- Protokol (`net/protocol.js`): vsi delajo hkrati, host potrdi in pošlje celo stanje, vsako dejanje natanko enkrat, prevzem hosta brez izgube. Kdor ne bi imel česa početi, dobi dodatno skupno lečo (`tools/optikova-hisa-delitev.mjs`).
+- Preverjeno: 74 testov igre, 2, 3 in 4 igralci v brskalniku do konca, odhod hosta sredi uganke, vrnitev po 30 s, TV kot gledalec, solo soba nedotaknjena, prava Supabase z 2 testnima profiloma. Ni preverjeno: igra z ljudmi, pravi telefoni,
+  zvok na posluh. Podrobnosti: dnevnik v `prompts/optikova-hisa/NACRT.md`. Naslednje: **odločitev B**.

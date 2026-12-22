@@ -1,10 +1,12 @@
 /* OPTIKOVA HIŠA — input.js: dotik in miška: v sobi vrti maketo in odpira poglede, v pogledu od blizu poteg in dotik preda prijemu (stage.grab). */
 import * as THREE from 'three';
 
-/** api: stage(), busy(), enter(mesto), act(dejanje) */
+/** Toliko časa mora prst mirovati, da pokaže mesto drugim (co-op). */
+const HOLD = 480;
+/** api: stage(), busy(), enter(mesto), act(dejanje), points() (co-op: dolg pritisk kaže), point(mesto, [x, y, z]) */
 export function createInput(canvas, C, api) {
   const ray = new THREE.Raycaster(), P = new Map(), p2 = new THREE.Vector2();
-  let grab = null, start = null, moved = false, pinch = 0;
+  let grab = null, start = null, moved = false, pinch = 0, holdT = 0, lazy = false;
 
   const aim = (x, y) => { p2.set((x / canvas.clientWidth) * 2 - 1, 1 - (y / canvas.clientHeight) * 2); ray.setFromCamera(p2, C.cam); return ray; };
   const spotAt = (x, y) => aim(x, y).intersectObjects(api.stage().spots.filter(s => !s.wall || s.wall.visible).map(s => s.mesh), false)[0]?.object.userData.spot;
@@ -23,19 +25,36 @@ export function createInput(canvas, C, api) {
       return hit && obj.worldToLocal(hit);
     },
   });
+  /** Mesto pod prstom in točka na njem. */
+  function hitAt(x, y) {
+    const S = api.stage(), list = C.focus ? S.spots.filter(s => s.id === C.focus.id) : S.spots.filter(s => !s.wall || s.wall.visible);
+    const h = aim(x, y).intersectObjects(list.map(s => s.mesh), false)[0];
+    return h && { id: h.object.userData.spot, at: h.point.toArray().map(v => Math.round(v * 1000) / 1000) };
+  }
+  function hold() {
+    if (!start || moved || P.size !== 1 || !api.stage() || !api.points()) return;
+    const h = hitAt(start.x, start.y), e = { clientX: start.x, clientY: start.y };
+    if (!h) return;
+    if (!lazy) drop(e);
+    grab = start = null; moved = true; lazy = false;
+    api.point(h.id, h.at);
+  }
   const drop = e => { if (grab) grab.h.up?.(ev(e), false); grab = null; };
   const dist = () => { const [a, b] = [...P.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 
   canvas.addEventListener('pointerdown', e => {
     if (!api.stage() || api.busy()) return;
     try { canvas.setPointerCapture(e.pointerId); } catch { /* sintetični dogodek */ }
+    clearTimeout(holdT);
     if (P.size === 1) drop(e);
     P.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (P.size === 2) { moved = true; pinch = dist(); return; }
     if (P.size > 2) return;
     start = { x: e.clientX, y: e.clientY }; moved = false;
     grab = C.focus && !C.flying ? grabAt(e.clientX, e.clientY) : null;
-    grab?.h.down?.(ev(e));
+    lazy = !!grab?.h.down && !grab.h.up && !grab.h.drag && api.points();              // tipka se v co-opu sproži ob spustu, da jo lahko tudi samo pokažem
+    if (!lazy) grab?.h.down?.(ev(e));
+    if (api.points()) holdT = setTimeout(hold, HOLD);
   });
   canvas.addEventListener('pointermove', e => {
     if (!api.stage()) return;
@@ -53,12 +72,16 @@ export function createInput(canvas, C, api) {
   function up(e) {
     if (!P.delete(e.pointerId) || !api.stage()) return;
     pinch = 0;
+    clearTimeout(holdT);
     if (P.size) { start = null; grab = null; return; }
+    if (lazy && grab && e.type === 'pointerup' && !api.busy()) grab.h.down(ev(e));
+    lazy = false;
     const g = grab, tap = !moved && start && e.type === 'pointerup' && !api.busy();
     if (g) { const x = ev(e); grab = null; g.h.up?.(x, tap); if (tap && g.h.take) api.act({ t: 'take', item: g.h.take }); if (tap && g.h.exit) api.act({ t: 'exit' }); } else if (tap && !C.focus) { const id = spotAt(e.clientX, e.clientY); if (id) api.enter(id); }
   }
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('contextmenu', e => { if (api.stage() && api.points()) e.preventDefault(); });
   canvas.addEventListener('wheel', e => { e.preventDefault(); if (api.stage() && !api.busy()) C.zoom(Math.exp(e.deltaY * 0.0011)); }, { passive: false });
-  return { get held() { return P.size > 0; }, reset() { P.clear(); grab = start = null; } };
+  return { get held() { return P.size > 0; }, reset() { clearTimeout(holdT); P.clear(); grab = start = null; } };
 }

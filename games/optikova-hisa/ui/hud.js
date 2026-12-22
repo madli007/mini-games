@@ -7,11 +7,11 @@ import { createNotes } from './notes.js';
 const $ = id => document.getElementById(id);
 const nameOf = (room, id) => (id === EXIT ? room.exit : puzzleOf(room, id)).name;
 
-/** h: { lens(leča), act(dejanje), button(ime gumba), back, pin, quit, sound } */
+/** h: { lens(leča), ask(tuja leča), act(dejanje), button(ime gumba), back, pin, quit, sound } */
 export function createHud(h, onNotes) {
   const notes = createNotes($('notes'), (list, isOpen, changed) => { $('nNotes').textContent = list.length; $('bNotes').setAttribute('aria-pressed', isOpen); onNotes(list, changed); });
   let sayT = 0, slots = '';
-  $('lenses').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) h.lens(b.dataset.m); });
+  $('lenses').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) h.lens(b.dataset.m); else if (e.target.closest('[data-w]')) h.ask(e.target.closest('[data-w]').dataset.w); });
   $('acts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) h.button(JSON.parse(b.dataset.a)); });
   $('bBack').onclick = h.back; $('bPin').onclick = h.pin; $('bNotes').onclick = () => notes.toggle(); $('bHint').onclick = h.hint; $('bSound').onclick = h.sound; $('bQuit').onclick = h.quit;
 
@@ -19,13 +19,17 @@ export function createHud(h, onNotes) {
     notes,
     say(text, ms = 3200) { $('say').textContent = text; $('say').classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => $('say').classList.remove('on'), ms); },
     hush() { clearTimeout(sayT); $('say').classList.remove('on'); },
-    /** Leča, ki je igralec še nima, je prazno mesto brez imena; dokler nima nobene, izbirnika ni. */
-    lenses(state, mode) {
-      const html = LENSES.map((m, i) => (state.lenses.includes(m)
-        ? `<button class="lens" data-m="${m}" title="Tipka ${i + 1}" style="--c:${LENS[m].color}"><svg viewBox="0 0 24 24" aria-hidden="true">${LENS[m].icon}</svg>${LENS[m].name}</button>`
-        : '<span class="lens none" role="img" aria-label="Prazno mesto za steklo"></span>')).join('');
+    /** Leča, ki je igralec še nima, je prazno mesto brez imena; dokler nima nobene, izbirnika ni.
+        V co-opu (net) so tuje leče vidne z avatarjem imetnika: dotik predlaga menjavo, vklopiti jih ni mogoče. */
+    lenses(state, mode, net = null) {
+      const mine = net ? net.lenses() : state.lenses, face = `viewBox="0 0 24 24" aria-hidden="true"`;
+      const html = LENSES.map((m, i) => (mine.includes(m)
+        ? `<button class="lens" data-m="${m}" title="Tipka ${i + 1}" style="--c:${LENS[m].color}"><svg ${face}>${LENS[m].icon}</svg>${LENS[m].name}</button>`
+        : net && state.lenses.includes(m)
+          ? `<button class="lens theirs" data-w="${m}" style="--c:${LENS[m].color}" aria-label="${LENS[m].name}, ima: ${ui.esc(net.holders(m).map(p => p.nickname).join(', '))}. Predlagaj menjavo."><svg ${face}>${LENS[m].icon}</svg><span>${LENS[m].name}</span><i>${net.holders(m).map(p => ui.avatar(p, 'sm')).join('')}</i></button>`
+          : '<span class="lens none" role="img" aria-label="Prazno mesto za steklo"></span>')).join('');
       if (html !== slots) { $('lenses').innerHTML = html; slots = html; }
-      $('lenses').hidden = !state.lenses.length;
+      $('lenses').hidden = !state.lenses.length || !!net?.watch; $('bHint').hidden = !!net?.watch;
       for (const b of $('lenses').querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === mode);
     },
     /** Pogled skozi okroglo okence (prizor ob koncu sobe). */
@@ -57,7 +61,8 @@ export function createHud(h, onNotes) {
         const more = n < HINTS ? [{ label: n === HINTS - 1 ? 'Pokaži rešitev' : `Pokaži ${n + 1}. namig`, value: true, kind: 'primary' }] : [];
         const go = await ui.modal({ title: `Namig: ${nameOf(room, id)}`, html: n ? `<ol class="oh-hints">${list.map(t => `<li>${ui.esc(t)}</li>`).join('')}</ol>` : '<p>Namigi so trije: kam poglej, kako je povezano in rešitev. Tri zvezdice dobiš brez namigov, dve z največ dvema.</p>', actions: [{ label: 'Zapri', value: false }, ...more] });
         if (!go) return;
-        ask(id);
+        await ask(id);
+        if (!open(room, get()).includes(id)) return;
       }
     },
   };

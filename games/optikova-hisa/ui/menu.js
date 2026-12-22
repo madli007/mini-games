@@ -16,7 +16,7 @@ const INSIDE = {
 const ROOF = '<div class="oh-roof"><svg viewBox="0 0 320 96" aria-hidden="true"><path d="M246 40V8h22v50z" fill="#4a2f22"/><path d="M160 4 316 94H4z" fill="#1a1310" stroke="#6d4327" stroke-width="7" stroke-linejoin="round"/><circle cx="160" cy="56" r="13" fill="#0c0908" stroke="#57442f" stroke-width="4"/><path d="M147 56h26M160 43v26" stroke="#57442f" stroke-width="3"/></svg><small>Podstrešje · zaklenjeno</small></div>';
 
 /** o: { progress, run (soba v teku ali null), test (id preizkusne sobe iz naslova), settings: { muted, calm } } */
-export function drawMenu(el, { progress, run, test, settings }) {
+export function drawMenu(el, { progress, run, test, settings, guest = false }) {
   const extra = Object.values(ROOMS).filter(r => r.test && (r.id === test || r.id === run?.room));
   /** Soba v prerezu hiše. */
   const cell = ({ id, name }, i) => {
@@ -35,23 +35,28 @@ export function drawMenu(el, { progress, run, test, settings }) {
       ${run ? `<button class="mg-btn mg-btn--primary mg-btn--big" data-do="resume">Nadaljuj: ${ui.esc(ROOMS[run.room].name)} · ${mmss(run.ms)}</button>` : ''}</section>
     <section class="oh-house" aria-label="Prerez hiše">${ROOF}${CAMPAIGN.map(cell).join('')}<div class="oh-cellar"><svg viewBox="0 0 320 46" aria-hidden="true"><path d="M14 0h40v9h-9v9h-9v9h-9v9H14z" fill="#2a211b"/><path d="M110 46V24a14 14 0 0 1 28 0v22zM180 46V24a14 14 0 0 1 28 0v22zM250 46V24a14 14 0 0 1 28 0v22z" fill="#0a0706"/></svg><small>Klet · ${progress.rooms[CAMPAIGN.at(-1).id] ? 'nadaljevanje sledi' : 'zaklenjeno'}</small></div></section>
     ${extra.length ? `<section class="mg-card"><h2>Preizkusne sobe</h2><ul class="oh-rooms">${extra.map(r => row(r, null)).join('')}</ul></section>` : ''}
+    <section class="mg-card oh-coop"><h2>Skupaj, 2–4 igralci</h2><p>Vsak na svoji napravi, stekla so razdeljena: kar vidiš ti, drugi ne vidijo. Povejte si, kaj je v sobi.</p>
+      ${guest ? '<p><b>Gost lahko igra samo sam; za skupno sobo potrebuješ vzdevek.</b></p>' : ''}
+      <button class="mg-btn mg-btn--primary" data-do="create">Ustvari sobo</button>
+      <form id="join"><input class="mg-input mg-input--code" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="KODA" aria-label="Koda sobe"><button class="mg-btn">Pridruži se</button></form></section>
     <section class="mg-card"><h2>Kako se igra</h2><ul class="oh-rules">
       <li>Sobo vrtiš s potegom, z dvema prstoma jo približaš. Dotik predmeta ga pokaže od blizu.</li>
       <li>Vsako steklo pokaže nekaj, česar druga ne. Večina ugank potrebuje vsaj dve.</li>
       <li>»Pripni« shrani pogled v beležko, da papirja ne rabiš.</li>
       <li>Čas se samo meri. Zvezdice so odvisne od namigov: brez njih tri, z največ dvema dve.</li>
-      <li class="oh-keys">Tipke: 1–4 stekla, puščice in Enter ključavnica, P pripni, B beležka, N namig, Esc nazaj.</li></ul></section>
+      <li>Skupaj: dolg pritisk na predmet ga pokaže ostalim. Dotik tujega stekla predlaga menjavo.</li>
+      <li class="oh-keys">Tipke: 1–4 stekla, puščice in Enter ključavnica, P pripni, B beležka, N namig, K pokaži ostalim, Esc nazaj.</li></ul></section>
     <section class="mg-card"><h2>Nastavitve</h2>
       <label class="mg-check"><input type="checkbox" data-set="sound" ${settings.muted ? '' : 'checked'}> Zvok</label>
       <label class="mg-check"><input type="checkbox" data-set="calm" ${settings.calm ? 'checked' : ''}> Manj gibanja</label></section>`;
 }
 
 /** Konec sobe; vrne 'next' | 'again' | 'shuffle' | null (na začetek). */
-export function finishModal(room, state, ms, next) {
+export function finishModal(room, state, ms, next, coop = false) {
   const n = hintCount(state);
   return ui.modal({
     title: room.chapter?.title || 'Vrata so odprta', dismissible: false,
     html: `<div class="oh-end">${room.chapter ? `<p>${ui.esc(room.chapter.text)}</p>` : ''}${starsHTML(starsFor(n))}<dl><dt>Čas</dt><dd>${mmss(ms)}</dd><dt>Namigi</dt><dd>${n}</dd></dl></div>`,
-    actions: [{ label: 'Še enkrat', value: 'again' }, ...(room.test ? [{ label: 'Druge šifre', value: 'shuffle' }] : []), { label: 'Naprej', value: next ? 'next' : null, kind: 'primary' }],
+    actions: coop ? [{ label: 'Naprej', value: null, kind: 'primary' }] : [{ label: 'Še enkrat', value: 'again' }, ...(room.test ? [{ label: 'Druge šifre', value: 'shuffle' }] : []), { label: 'Naprej', value: next ? 'next' : null, kind: 'primary' }],
   });
 }

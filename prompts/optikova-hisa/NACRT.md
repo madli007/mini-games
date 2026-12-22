@@ -1,7 +1,7 @@
 # Optikova hiša — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **4/10**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
-> Sklop 2 (faze 02–05) je napisan, naslednja je [05](05-co-op.md), nato odločitev B. ⚠️ Prompta 03 in 04 vsebujeta rešitve ugank.
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **5/10**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
+> Sklop 2 (faze 02–05) je narejen, zdaj **čaka odločitev B** (uporabnik bo sobe igral na koncu serije). Sklopa 3 pred njo ne piši. ⚠️ Prompta 03 in 04 vsebujeta rešitve ugank.
 >
 > Izvor: točka N28 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -111,7 +111,7 @@ njegove. Vid je skozi **peto lečo** videl, da se to ponavlja, in se je skril v 
 
 ## Co-op (faza 05)
 
-- **Delitev leč:** 2 igralca po dve, 3 igralci 2 + 1 + 1, 4 igralci po eno. V sobah z manj lečami kot igralci isto lečo dobita dva. Med sobo jih je mogoče zamenjati z dogovorom.
+- **Delitev leč:** 2 igralca po dve, 3 igralci 2 + 1 + 1, 4 igralci po eno. V sobah z manj lečami kot igralci isto lečo dobita dva. Kdor z razdeljenimi zdaj ne bi imel česa početi, dobi še eno skupno (faza 05). Med sobo jih je mogoče zamenjati z dogovorom.
 - Vsak ima svojo kamero, pogled in beležko. **Beležke se ne delijo:** pogovor je igra.
 - Predmeti, ključavnice in inventar so skupni. Host potrjuje dejanja (`room.send`), stanje redno pošilja vsem in preživi
   **prenos hosta**. Leče igralca, ki odide, se razdelijo med ostale; sam lahko igro nadaljuje z vsemi.
@@ -163,7 +163,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 02 | [motor](02-motor.md) | motor ugank na novo v `games/`, reševalnik, beležka, inventar, namigi, shranjevanje | A = nadaljuj | preizkusna soba teče na motorju, nadaljevanje na drugi napravi; igra je `"soon"` | ✅ | `12d44a7` |
 | 03 | [Trgovina in Delavnica](03-trgovina-delavnica.md) | sobi 1 in 2, učenje toplote, UV in rentgena, začetek zgodbe | 02 | od praznega profila do konca 2. sobe | ✅ | `cc7187b` |
 | 04 | [Otroška soba in Jedilnica](04-otroska-jedilnica.md) | sobi 3 in 4, preteklost, zaključek poglavja | 03 | celo poglavje 1 od začetka do konca | ✅ | `451282b` |
-| 05 | [co-op](05-co-op.md) | 2–4 igralci z razdeljenimi lečami, prenos hosta | 04 | sobe 1–4 v 2–4 zavihkih, odhod hosta sredi sobe | ⬜ | |
+| 05 | [co-op](05-co-op.md) | 2–4 igralci z razdeljenimi lečami, prenos hosta | 04 | sobe 1–4 v 2–4 zavihkih, odhod hosta sredi sobe | ✅ | `@@HASH@@` |
 | | **⏸ Odločitev B** | sta solo in co-op zabavna? Potrdi obseg poglavij 2 in 3 | 05 | | | |
 | **Sklop 3: preostala kampanja** | | | | | | |
 | 06 | poglavje 2 | sobe 5–8 (Klet), dve leči hkrati, ohlajanje | B | poglavje solo in v co-opu | ⬜ | |
@@ -258,3 +258,17 @@ Uporabnik odigra sobo in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali 
     Chrome brez okna na namizni kartici, 375×812 pri gostoti 3, Jedilnica: procesor upočasnjen 4× 173–176, 6× 118–168 sličic na sekundo. To **ni** meritev telefona.
   - **Preverjeno:** obe sobi rešeni samo iz posnetkov (dotik 375×812, miška 1280×800), celo poglavje na praznem profilu z osvežitvijo sredi 3. sobe, oba prizora tudi z zmanjšanim gibanjem, konzola brez napak.
   - **Ni preverjeno:** pravi telefon, zvok na posluh, prava Supabase in igralec, ki ugank ne pozna. **Pred odločitvijo B naj poglavje nekdo odigra** in opombe zapiše sem.
+- **22. 12. 2026, faza 05 (co-op za 2–4):**
+  - Vse po promptu: `net/lenses.js`, `net/protocol.js`, `net/table.js`, `ui/crew.js`, `view/rings.js`; opis za naprej je v `games/optikova-hisa/README.md`, »Skupna igra«. Podatki sobe so v stanju, ki ga dobijo vsi (sprejeto).
+  - **Je kdo brez dela?** Tabela za vse štiri sobe in 2, 3, 4 igralce (`node tools/optikova-hisa-delitev.mjs`): s samo osnovno delitvijo bi v posameznih delih Delavnice, Otroške sobe in Jedilnice kdo imel le leče,
+    ki jih odprte uganke ne rabijo. Popravek: tak igralec dobi še **dodatno skupno lečo**, ki je zdaj potrebna, imetnik pa svojo obdrži. Test to preveri za vsak dosegljiv trenutek in 1–4 igralce. V tabeli so imena ugank, rešitev ni.
+  - **Odstopanja:** naprava pošilja dejanja po vrsti (`id` = igralec~seja:številka), zato je v `korak` le zadnja številka vsake naprave, ne seznam vseh `id`; v `korak` so še delitev leč, predlogi menjav, prisotnost in čas igre.
+    Menjava leč gre skozi ista potrjena dejanja kot vse drugo. Namig nosi stopnjo, zato dve hkratni prošnji odpreta (in porabita) enega. Tipka na sefu se v družbi sproži ob spustu prsta, da je dolgi pritisk prost za »Poglej sem«; na tipkovnici ga da K.
+    Beležka skupne igre je shranjena ločeno od solo beležke.
+  - **Popravljeno med preverjanjem:** izgubljeno sporočilo o rešeni uganki ni sprožilo odprtja pri vseh (dogodki se zdaj izračunajo iz razlike stanj); vlečenje je poslalo sto sporočil v dveh sekundah (zdaj največ 10/s); TV je imel gumb »Namig« brez učinka.
+  - **Meritve:** 74 testov v 4,6 s: vsaka soba z 2, 3 in 4 igralci čez 8 semen, zakasnitev 30–220 ms, izguba in podvojitev po 10 %, host odide na naključnem koraku. Največji `korak` 1.377 znakov. Prevzem hosta po zaprtem oknu 6–7 s.
+  - **Preverjeno v brskalniku** (dejanja je delal bot prek igre; dotik, miška in posnetki posebej): 2 igralca Trgovina do konca z menjavo leč; 3 igralci Jedilnica do konca, host odide sredi sefa, novi host osveži stran med premorom; 4 igralci Trgovina
+    pri 120 ms in 5 % izgube, zavrnjena menjava, skupni namig, vrnitev po 30 s; TV kot host in gledalec, pozna pridružitev zavrnjena, med sobama sprejeta, naslednja soba v istem lobbyju; solo soba v teku po skupni igri nespremenjena in dokončana.
+    Telefon 375×812 in namizje, konzola brez napak.
+  - **Prava Supabase, 2 testna profila** (`TestOh1`, `TestOh2`): Trgovina do konca, osvežitev igralca, naslednja soba, prevzem hosta po 6,9 s. Realtime vrne predmete s ključi po abecedi; navidezno omrežje v testih zdaj dela enako.
+  - **Ni preverjeno:** igra z ljudmi (nihče še ni igral), pravi telefoni in različna omrežja, zvok na posluh, več kot 2 igralca na pravi Supabase.

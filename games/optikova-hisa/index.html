@@ -18,6 +18,7 @@
 </head>
 <body class="mg oh">
   <main id="menu" class="mg-container oh-menu" hidden></main>
+  <main id="lobby" class="mg-container oh-menu" hidden></main>
   <main id="play" hidden>
     <canvas id="cv" aria-label="Soba"></canvas>
     <header id="top">
@@ -26,7 +27,10 @@
       <span class="gap"></span>
       <button id="bHint">💡 Namig</button>
       <button id="bSound" class="ic" aria-label="Zvok">🔊</button>
+      <div id="crew" aria-label="Soigralci" hidden></div>
     </header>
+    <div id="rings" aria-hidden="true"></div>
+    <div id="coop" hidden><div id="offer" role="alert" hidden></div><div id="feed" role="status"></div></div>
     <nav id="spots" aria-label="Predmeti v sobi"></nav>
     <section id="notes" hidden></section>
     <footer id="bottom">
