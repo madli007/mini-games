@@ -1,6 +1,6 @@
 # Optikova hiša 12 — grafika, zvok in objava
 
-> **Stanje:** 🟡 izvedeno 23. 12. 2026 (commit: COMMIT), razen preklopa v `"live"`, spremembe trgovine in preizkusa na pravi Supabase ter pusha: ti čakajo na uporabnikovo potrditev. Rešitev ugank ni; omenja pa, da so konci trije.
+> **Stanje:** 🟡 izvedeno 23. 12. 2026 (commit: `db4c379`), razen preklopa v `"live"`, spremembe trgovine in preizkusa na pravi Supabase ter pusha: ti čakajo na uporabnikovo potrditev. Rešitev ugank ni; omenja pa, da so konci trije.
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/optikova-hisa/NACRT.md in v celoti izvedi prompts/optikova-hisa/12-objava.md.«**
