@@ -394,6 +394,6 @@ Uporabnik odigra sobo in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali 
 - **23. 12. 2026, objava:**
   - Slike potrjene in v commitu. Šest držal vpisanih v `shop_items` na pravi Supabase (samo nove vrstice, shema nespremenjena). Varnostni svetovalec je bil pregledan tik pred vpisom: samo znana opozorila (anonimna prijava, tabele brez pravil); vpis vrstic nanje ne vpliva. Svetovalca za hitrost nismo poganjali.
   - **Preizkus na pravi Supabase** z dvema novima profiloma (»Preizkus 1«, »Preizkus 2«) v ločenih brskalniških kontekstih: sobi 1 in 2 skupaj, odhod hosta sredi 2. sobe in dokončanje, osvežitev po rešitvi, prijava na drugi »napravi« brez krajevnih podatkov (napredek je tam, začeta soba se nadaljuje), dnevna soba z zapisom na lestvici. V bazi je za vsako rešitev natanko en zapis XP, igre in dosežka. Konzola čista.
-    Dejanja je delal bot; dnevno sobo je namenoma reševal 7 minut, da na lestvici ni neresničnega rekorda. Profila in njuni zapisi ostanejo v bazi.
+    Dejanja je delal bot; dnevno sobo je namenoma reševal 7 minut, da na lestvici ni neresničnega rekorda. Profila in njuni zapisi so bili po preizkusu izbrisani (na uporabnikovo željo).
   - Igra je `"live"`, z barvno temo; naloge veljajo od 24. 12. 2026. Vsi testi: 1115 od 1116; padlo je le pravilo adventnega koledarja, igra je dodana med igre brez svojega dne (pravilo z 18. 12. 2026), sklop nato uspešen.
   - **Ni preverjeno:** igra z ljudmi, pravi telefon, zvok in glasba na posluh, nakup držala na pravi bazi.
