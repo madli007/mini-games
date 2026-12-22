@@ -5,7 +5,7 @@ Zbirka spletnih iger za igranje s prijatelji (do 10 ljudi). Statična stran na G
 
 ## Struktura
 ```
-index.html, dashboard.js, dashboard.css   dashboard (igre, nazadnje igrano, jaz, naloge, lobbyji, lestvica)
+index.html, dashboard.js, dashboard.css   dashboard (izbrane igre, danes, lobbyji, igre, koledar, naloge, lestvica, jaz)
 profile.html, profile.js, profile.css     javni profil igralca (?id=…): vizitka, statistika, dosežki, rekordi
 shop.html, shop.js, shop.css             trgovina s kozmetiko in garderoba
 recap.html, recap.js, recap.css          letni povzetek »Tvoje leto v mini igrah« (shared/recap.js)

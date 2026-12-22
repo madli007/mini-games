@@ -3996,3 +3996,12 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - Kampanja (`introModal`): izbira decka s skupno kartico (`deckCardHTML`, nova možnost `bad` = razlog, zakaj deck ni dovoljen).
 - Preverjeno: karte l/m/s, trenutek »duh« pri odpiranju paketka, izbira in zavrnitev decka na namizju in telefonu (umetni podatki); `arkana --hitro` 141/141.
 - Ni preverjeno: kampanja s pravim računom, celotni testi.
+
+## Hub: nova nadzorna plošča — POPRAVKI P4, korak 1 (22. 12. 2026)
+
+- Na vrhu velika slika zadnje igrane igre (`play_log`), sicer igre dneva (`dayGames`: vsak dan druga, za vse enaka), ob njej dve manjši.
+- Trak »Danes« (`setToday`): okence koledarja in naloge; rumen, ko je nagrada za prevzem.
+- Igre so ploščice s sliko čez celo ploščico (`.gart`: pod sliko je vedno emoji kot rezerva); »soon« v zloženem razdelku »Kmalu«.
+- Vrstni red: sobe, igre, koledar, naloge in lestvica, profil. Telefon: dve ploščici v vrsti, brez opisov.
+- Preverjeno offline: 375×812, 768×1024, 1440×860, profil in gost, filtri, brez slik; soba in nagrada z umetnimi podatki. Testi advent, gost, art 26/26.
+- Ni preverjeno: pravi profil na Supabase, pravi telefon, celotni testi.

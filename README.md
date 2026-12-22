@@ -139,7 +139,7 @@ Repo: `madli007/mini-games`, veja `main`.
 ## Struktura
 
 ```
-index.html  dashboard.js  dashboard.css   dashboard (igre, nazadnje igrano, adventni koledar, naloge, lobbyji, lestvica)
+index.html  dashboard.js  dashboard.css   dashboard (izbrane igre z veliko sliko, danes, lobbyji, igre, adventni koledar, naloge, lestvica, profil)
 profile.html  profile.js  profile.css     javni profil igralca (?id=…): vizitka, statistika, dosežki, rekordi
 shop.html  shop.js  shop.css              trgovina in garderoba
 recap.html  recap.js  recap.css           letni povzetek »Tvoje leto v mini igrah« (pasica na dashboardu 26. 12.–15. 1.)

@@ -56,24 +56,63 @@ body.mg a.dash-me__ach { color: var(--mg-cyan); }
   .dash-me__actions > * { flex: 1; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
 }
 
-/* nazadnje igrano */
-.dash-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.dash-recent__lbl { font: 400 9px var(--mg-font-title); color: var(--mg-dim); text-transform: uppercase; margin-right: 4px; }
-.dash-recent__g {
+/* naslovna slika igre: emoji spodaj (rezerva), slika čez */
+.gart { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--gc) 42%, #0b0d22), #0b0d22 75%); }
+.gart__emoji { position: absolute; inset: 0 0 26%; display: grid; place-items: center; font: 56px/1 var(--mg-emoji); }
+.gart__emoji img { width: 64px; height: 64px; }
+.gart__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+
+/* izbrane igre: velika + dve manjši */
+.dash-hero { display: grid; gap: var(--mg-s4); grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); height: 384px; }
+.hero {
   --gc: var(--mg-yellow);
-  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px 4px 4px;
-  border-radius: 12px; border: 2px solid color-mix(in srgb, var(--gc) 45%, var(--mg-line));
-  background: color-mix(in srgb, var(--gc) 10%, var(--mg-panel)); font-weight: 700; text-decoration: none; touch-action: manipulation;
+  position: relative; display: flex; align-items: flex-end; min-width: 0; overflow: hidden; isolation: isolate;
+  border-radius: var(--mg-r3); border: 2px solid color-mix(in srgb, var(--gc) 50%, var(--mg-line));
+  box-shadow: var(--mg-shadow); text-decoration: none; touch-action: manipulation;
+  transition: border-color .15s, box-shadow .15s;
 }
-body.mg a.dash-recent__g { color: var(--mg-text); }
-.dash-recent__g:hover { border-color: var(--gc); }
-.dash-recent__ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; font: 18px/1 var(--mg-emoji); background: #0b0d22; }
-.dash-recent__ic img { width: 22px; height: 22px; }
-@media (max-width: 480px) {
-  .dash-recent { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dash-recent__lbl { grid-column: 1 / -1; }
-  .dash-recent__g span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.mg a.hero { color: var(--mg-text); }
+.hero:hover { border-color: var(--gc); box-shadow: var(--mg-shadow), 0 0 26px color-mix(in srgb, var(--gc) 40%, transparent); }
+.hero:hover .gart__img { transform: scale(1.03); }
+.hero--big .gart__img { object-position: 50% 20%; }
+.hero--big, .hero--wait { grid-row: 1 / -1; }
+.hero--wait { grid-column: 1 / -1; align-items: center; justify-content: center; background: var(--mg-panel); }
+.hero::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 35%, rgba(9, 10, 26, .92)); }
+.hero--big::after { background: linear-gradient(180deg, transparent 25%, rgba(9, 10, 26, .9) 88%), linear-gradient(90deg, rgba(9, 10, 26, .55), transparent 60%); }
+.hero--wait::after { content: none; }
+.hero__body { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: var(--mg-s4); }
+.hero--big .hero__body { gap: 10px; padding: var(--mg-s5); max-width: 620px; }
+.hero__label { font-size: 14px; font-weight: 700; color: color-mix(in srgb, var(--gc) 70%, #fff); text-shadow: 0 1px 4px #000; }
+.hero__name { font: 400 13px/1.45 var(--mg-font-title); text-transform: uppercase; text-shadow: 2px 2px 0 #000a; overflow-wrap: anywhere; }
+.hero--big .hero__name { font-size: clamp(17px, 2.5vw, 28px); }
+.hero__desc { font-size: 17px; line-height: 1.35; text-shadow: 0 1px 4px #000; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.hero__row { display: flex; align-items: center; gap: var(--mg-s4); margin-top: 4px; }
+.hero__meta { font-weight: 600; text-shadow: 0 1px 4px #000; }
+@media (max-width: 720px) {
+  .dash-hero { height: auto; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 212px 92px; }
+  .hero--big { grid-row: 1; grid-column: 1 / -1; }
+  .hero--big .hero__body { padding: 14px; gap: 6px; }
+  .hero--big .hero__desc { display: none; }
+  .hero--side .hero__body { padding: 8px 10px; gap: 2px; }
+  .hero--side .hero__name { font-size: 9px; }
+  .hero--side .hero__label { font-size: 12px; }
 }
+
+/* danes: kaj še čaka */
+.dash-today { display: flex; flex-wrap: wrap; gap: 10px; }
+.dash-today__i {
+  display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 48px; padding: 6px 16px 6px 12px; touch-action: manipulation;
+  border-radius: 12px; border: 2px solid var(--mg-line); background: var(--mg-panel); text-decoration: none;
+}
+body.mg a.dash-today__i { color: var(--mg-text); }
+.dash-today__i:hover { border-color: var(--mg-cyan); }
+.dash-today__i.is-hot { border-color: var(--mg-yellow); background: color-mix(in srgb, var(--mg-yellow) 12%, var(--mg-panel)); }
+.dash-today__ic { font: 24px/1 var(--mg-emoji); }
+.dash-today__t { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.dash-today__t > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-today__t small { font-size: 14px; color: var(--mg-dim); }
+@media (max-width: 720px) { .dash-today__i { flex: 1 1 0; padding: 6px 10px; } }
+#adventCard, #questsCard, #lobbiesCard { scroll-margin-top: calc(var(--mg-header-h) + 12px); }
 
 /* naloge + lestvica v dveh stolpcih */
 .dash-section.dash-duo { display: grid; align-items: start; }
@@ -102,79 +141,51 @@ body.mg a.dash-recent__g { color: var(--mg-text); }
 /* igre */
 .dash-games-head { gap: var(--mg-s3); }
 .dash-games { display: grid; gap: var(--mg-s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.dash-lobby__icon { font-family: var(--mg-emoji); }
 .dash-game {
   --gc: var(--mg-yellow);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--mg-s2);
-  padding: var(--mg-s4);
-  border-radius: var(--mg-r3);
-  border: 2px solid color-mix(in srgb, var(--gc) 35%, var(--mg-line));
-  background:
-    radial-gradient(260px 120px at 85% -20%, color-mix(in srgb, var(--gc) 25%, transparent), transparent 70%),
-    linear-gradient(180deg, var(--mg-panel-2), var(--mg-panel));
-  color: var(--mg-text);
-  text-decoration: none;
-  box-shadow: var(--mg-shadow);
+  position: relative; display: flex; align-items: flex-end; aspect-ratio: 16 / 10; min-width: 0; overflow: hidden; isolation: isolate;
+  border-radius: var(--mg-r3); border: 2px solid color-mix(in srgb, var(--gc) 35%, var(--mg-line));
+  color: var(--mg-text); text-decoration: none; box-shadow: var(--mg-shadow); touch-action: manipulation;
   transition: transform .12s, border-color .12s, box-shadow .12s;
 }
-a.dash-game:hover { transform: translateY(-3px); border-color: var(--gc); box-shadow: var(--mg-shadow), 0 0 22px color-mix(in srgb, var(--gc) 40%, transparent); }
-.dash-game__top { display: flex; align-items: center; gap: var(--mg-s3); }
-.dash-game__icon, .dash-lobby__icon {
-  font-family: var(--mg-emoji);
+body.mg a.dash-game { color: var(--mg-text); }
+a.dash-game:hover, a.dash-game:focus-visible { transform: translateY(-3px); border-color: var(--gc); box-shadow: var(--mg-shadow), 0 0 22px color-mix(in srgb, var(--gc) 40%, transparent); }
+a.dash-game:hover .gart__img { transform: scale(1.04); }
+.dash-game::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 30%, rgba(9, 10, 26, .94) 80%); }
+.dash-game__body { position: relative; z-index: 2; display: flex; flex-direction: column; width: 100%; min-width: 0; padding: 12px 14px; }
+.dash-game__name { font: 400 12px/1.5 var(--mg-font-title); text-transform: uppercase; color: color-mix(in srgb, var(--gc) 45%, #fff); text-shadow: 2px 2px 0 #000c, 0 0 8px #000; overflow-wrap: anywhere; }
+.dash-game__meta { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 4px; font-size: 14px; font-weight: 600; }
+.dash-game__daily i { font-style: normal; }
+/* opis: z miško ali tipkovnico; na dotik ga pokaže meni igre */
+.dash-game__desc { display: none; font-size: 15px; line-height: 1.3; }
+@media (hover: hover) and (min-width: 721px) {
+  .dash-game__desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; max-height: 0; opacity: 0; transition: max-height .2s, opacity .2s; }
+  .dash-game:hover .dash-game__desc, .dash-game:focus-visible .dash-game__desc { max-height: 5.2em; opacity: 1; margin-top: 4px; }
+  .dash-game:hover::after, .dash-game:focus-visible::after { background: linear-gradient(180deg, rgba(9, 10, 26, .25), rgba(9, 10, 26, .94) 55%); }
 }
-.dash-game__icon {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  flex: none;
-  border-radius: 14px;
-  font-size: 30px;
-  background: color-mix(in srgb, var(--gc) 18%, #0b0d22);
-  border: 2px solid color-mix(in srgb, var(--gc) 60%, transparent);
+.dash-game--net .gart { filter: grayscale(.8) brightness(.65); }
+.dash-game--soon { box-shadow: none; }
+.dash-game--soon .gart { filter: grayscale(.7) brightness(.7); }
+.dash-soon > summary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.dash-soon > summary::before { content: '▸'; color: var(--mg-dim); }
+.dash-soon[open] > summary::before { content: '▾'; }
+.dash-soon > summary .mg-title { font-size: 12px; color: var(--mg-dim); }
+.dash-soon .dash-games { margin-top: var(--mg-s2); }
+@media (max-width: 720px) {
+  .dash { gap: var(--mg-s4); }
+  .dash-games { gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-game { aspect-ratio: 4 / 3; }
+  .dash-game__body { padding: 8px 10px; }
+  .dash-game__name { font-size: 10px; }
+  .dash-game__meta { font-size: 13px; gap: 0 8px; margin-top: 2px; }
+  .dash-game__daily i { display: none; }
+  #filters { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  #filters .mg-tab { flex: none; }
 }
-.dash-game__icon img { width: 34px; height: 34px; }
-.dash-game__name { font: 400 12px/1.5 var(--mg-font-title); color: var(--gc); text-transform: uppercase; }
-.dash-game__desc { color: var(--mg-dim); font-size: 15px; flex: 1; }
-.dash-game__tags { display: flex; flex-wrap: wrap; gap: 4px; }
-/* naslovna slika na vrhu kartice (rezerva brez nje: sedanji videz) */
-.dash-game__art {
-  position: relative;
-  margin: calc(-1 * var(--mg-s4)) calc(-1 * var(--mg-s4)) 0;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: calc(var(--mg-r3) - 2px) calc(var(--mg-r3) - 2px) 0 0;
-  background: color-mix(in srgb, var(--gc) 12%, #0b0d22);
-}
-.dash-game__art img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
-.dash-game__art::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 40%;
-  background: linear-gradient(180deg, transparent, var(--mg-panel-2));
-  pointer-events: none;
-}
-a.dash-game:hover .dash-game__art img { transform: scale(1.04); }
-.dash-game--art .dash-game__top { position: relative; align-items: flex-end; margin-top: -30px; }
-.dash-game--art .dash-game__icon { background: color-mix(in srgb, var(--gc) 22%, #0b0d22); box-shadow: 0 4px 14px #0008; }
 @media (prefers-reduced-motion: reduce) {
-  .dash-game__art img { transition: none; }
-  a.dash-game:hover .dash-game__art img { transform: none; }
-}
-.dash-game--soon { filter: grayscale(.7) brightness(.7); box-shadow: none; cursor: default; }
-.dash-game--soon .dash-game__soon {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  font: 400 9px var(--mg-font-title);
-  color: #1a1300;
-  background: var(--mg-yellow);
-  padding: 5px 7px;
-  border-radius: 6px;
-  transform: rotate(4deg);
+  .gart__img, .dash-game, .dash-game__desc { transition: none; }
+  a.dash-game:hover, a.dash-game:focus-visible, a.dash-game:hover .gart__img, .hero:hover .gart__img { transform: none; }
 }
 
 .dash-foot { text-align: center; padding-top: var(--mg-s4); }

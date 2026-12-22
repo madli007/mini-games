@@ -23,21 +23,23 @@ const gameHref = (g, room) => {
 };
 const icon = g => /\.(svg|png)$/i.test(g.icon) ? `<img src="${esc(g.icon)}" alt="">` : esc(g.icon);
 
-/* Naslovne slike iger (games/hub/art, node tools/art.mjs … hub). Rezerva: brez slike ali ob napaki nalaganja ostane emoji kartica. */
+/* Naslovne slike iger (games/hub/art, node tools/art.mjs … hub). Pod sliko je vedno emoji: ostane viden brez slike ali ob napaki nalaganja. */
 const HUB_ART_DIR = 'games/hub/art/img/';
 let HUB_ART = {};
 try { ({ HUB_ART } = await import('./games/hub/art/img/index.js')); } catch (e) { console.warn('Naslovne slike iger:', e); }
-const gameArt = g => {
+const gameArt = (g, eager = false) => {
   const a = HUB_ART[g.id];
-  return a ? `<div class="dash-game__art"><img src="${esc(HUB_ART_DIR + a.f)}?v=${esc(a.v)}" alt="" loading="lazy" decoding="async" width="768" height="432"></div>` : '';
+  return `<span class="gart" aria-hidden="true"><span class="gart__emoji">${icon(g)}</span>${a
+    ? `<img class="gart__img" src="${esc(HUB_ART_DIR + a.f)}?v=${esc(a.v)}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="sync" width="768" height="432">` : ''}</span>`;
 };
-/** Slika se ni naložila → odstrani pas in vrni sedanji videz kartice (error ne mehurči, zato poslušamo v zajemu). */
+/** Slika se ni naložila → odstrani jo, pod njo je emoji (error ne mehurči, zato poslušamo v zajemu). */
 function artFallback(e) {
-  const img = e.target;
-  if (!(img instanceof HTMLImageElement) || !img.parentElement?.classList.contains('dash-game__art')) return;
-  img.closest('.dash-game')?.classList.remove('dash-game--art');
-  img.parentElement.remove();
+  if (e.target instanceof HTMLImageElement && e.target.classList.contains('gart__img')) e.target.remove();
 }
+const playersText = g => (g.players.min === g.players.max ? `${g.players.min}` : `${g.players.min}–${g.players.max}`);
+/** Igra »samo s povezavo« (Kazino) brez strežnika. */
+const needsNet = g => !!(g.online && hub.offline);
+const gameDesc = g => (needsNet(g) ? `${g.name} deluje samo s povezavo${hub.guest ? ' in profilom.' : '.'}` : g.description);
 
 /* --------------------------------------------------------------- glava */
 function header() {
@@ -139,6 +141,7 @@ let questsBusy = false;
 async function renderQuests() {
   const el = $('#quests');
   if (hub.guest || hub.device) {
+    setToday('quests', null);
     el.innerHTML = `<p class="mg-small mg-muted" style="margin:0">${hub.guest ? 'Naloge in kovanci so na voljo s profilom. <button type="button" class="mg-btn mg-btn--ghost mg-btn--small" id="qMk">Ustvari profil</button>' : 'Naprava (TV) nima nalog.'}</p>`;
     el.querySelector('#qMk')?.addEventListener('click', () => hub.switchRole(null));
     return;
@@ -153,11 +156,15 @@ async function renderQuests() {
     const doneN = list => list.filter(q => q.done || q.claimed).length;
     const claimable = qs.filter(q => q.done && !q.claimed);
     const open = questsOpen();
+    const reward = claimable.reduce((s, q) => s + q.reward, 0);
+    setToday('quests', !hub.profile ? null : claimable.length
+      ? { icon: '🎁', title: `+${reward} 🪙`, text: 'Prevzemi', href: '#questsCard', hot: true }
+      : { icon: '🎯', title: `Naloge ${doneN(daily)}/${daily.length}`, text: all3 ? 'Dnevne so opravljene' : 'Dnevne naloge', href: '#questsCard' });
     // strnjen pogled: povzetek + »Prevzemi« takoj, ko je kaj za prevzeti; razpri za seznam
     el.innerHTML = `<div class="dash-qsum">
         <span class="dash-qsum__txt"><b>Dnevne ${doneN(daily)}/${daily.length}</b> · <b>Tedenske ${doneN(weekly)}/${weekly.length}</b>
           ${all3 ? '<span class="mg-badge mg-badge--green">✓ bonus</span>' : ''}</span>
-        ${claimable.length ? `<button class="mg-btn mg-btn--primary mg-btn--small mg-pulse" data-claim-all>Prevzemi${claimable.length > 1 ? ` (${claimable.length})` : ''} +${claimable.reduce((s, q) => s + q.reward, 0)} 🪙</button>` : ''}
+        ${claimable.length ? `<button class="mg-btn mg-btn--primary mg-btn--small mg-pulse" data-claim-all>Prevzemi${claimable.length > 1 ? ` (${claimable.length})` : ''} +${reward} 🪙</button>` : ''}
         <button class="mg-btn mg-btn--ghost mg-btn--small dash-qsum__tog" data-qtoggle aria-expanded="${open}">${open ? 'Skrij ▴' : 'Razpri ▾'}</button>
       </div>
       <div class="dash-qlist ${open ? '' : 'mg-hidden'}">
@@ -207,7 +214,7 @@ function setupQuests() {
     const ms = Math.max(0, next - Date.now());
     const hh = Math.floor(ms / 3600e3), mm = Math.floor((ms % 3600e3) / 60e3);
     $('#questTimer').textContent = `⏳ nove čez ${hh} h ${String(mm).padStart(2, '0')} min`;
-    if (hub.dailySeed() !== day) { day = hub.dailySeed(); renderQuests(); renderAdvent(); renderRecapBanner(); }
+    if (hub.dailySeed() !== day) { day = hub.dailySeed(); renderHero(); renderQuests(); renderAdvent(); renderRecapBanner(); }
   };
   tick();
   setInterval(tick, 20000);
@@ -272,6 +279,7 @@ async function renderAdvent() {
   } finally {
     advBusy = false;
   }
+  setToday('advent', null);
   if (!adv || adv.phase === 'hidden' || hub.guest || hub.device) { el.classList.add('mg-hidden'); el.innerHTML = ''; return; }
   el.classList.remove('mg-hidden');
   if (adv.phase === 'soon') {
@@ -285,6 +293,10 @@ async function renderAdvent() {
   el.classList.remove('adv--soon');
   const by = new Map(adv.days.map(d => [d.day, d]));
   const today = adv.day ? by.get(adv.day) : null;
+  if (hub.profile && today && (today.state === 'open' || today.state === 'done')) {
+    const done = today.state === 'done';
+    setToday('advent', { icon: '🎄', title: `Okence ${adv.day}`, text: done ? `Prevzemi +${today.coins} 🪙` : gameById(today.game)?.name || 'Današnji izziv', href: '#adventCard', hot: done });
+  }
   const ms = adv.milestones.map(m => `<div class="adv-ms ${m.reached ? 'is-reached' : ''}">
       <div class="adv-ms__prev">${milestonePreview(m)}</div>
       <div class="adv-ms__txt"><b>${m.n} okenc</b><span class="mg-small mg-muted">${m.reached ? '✓ odklenjeno' : `še ${m.left}`}</span></div>
@@ -399,26 +411,68 @@ async function renderLobbies() {
   }
 }
 
-/* --------------------------------------------------------------- nazadnje igrano */
-// Do 4 igre iz dnevnika iger (play_log, zadnjih 60 dni); brez podatkov se pas ne pokaže.
-async function renderRecent() {
-  const el = $('#recent');
-  let ids = [];
-  if (hub.profile) {
-    try {
-      const log = await hub.getPlayLog({ from: E.addDays(hub.dailySeed(), -60) });
-      const seen = new Set();
-      for (let i = log.length - 1; i >= 0 && ids.length < 4; i--) {
-        const g = gameById(log[i].game);
-        if (g && g.status === 'live' && !seen.has(g.id)) { seen.add(g.id); ids.push(g.id); }
-      }
-    } catch (e) { console.warn('play_log:', e.message); }
-  }
-  el.classList.toggle('mg-hidden', !ids.length);
-  el.innerHTML = ids.length ? `<span class="dash-recent__lbl">Nazadnje igrano</span>${ids.map(id => {
-    const g = gameById(id);
-    return `<a class="dash-recent__g" href="${esc(gameHref(g))}" style="--gc:${esc(g.color || '#ffd23f')}"><span class="dash-recent__ic">${icon(g)}</span><span>${esc(g.name)}</span></a>`;
-  }).join('')}` : '';
+/* --------------------------------------------------------------- izbrane igre na vrhu */
+// Velika slika: zadnja igrana igra (play_log, zadnjih 60 dni), sicer igra dneva. Ob njej dve manjši:
+// igra dneva in predzadnja igrana; brez dnevnika iger še dva predloga.
+
+/** Igre dneva: vsak dan (ljubljanski) druga, za vse enaka; naslednje v seznamu so predlogi. */
+function dayGames() {
+  const pool = games.filter(g => g.status === 'live' && !g.online);
+  if (!pool.length) return [];
+  const n = Math.floor(Date.parse(hub.dailySeed()) / 864e5) || 0;
+  return [...new Set([0, 5, 11, 1, 2].map(k => pool[(n + k) % pool.length]))];
+}
+
+async function recentGames() {
+  if (!hub.profile) return [];
+  const out = [];
+  try {
+    const log = await hub.getPlayLog({ from: E.addDays(hub.dailySeed(), -60) });
+    for (let i = log.length - 1; i >= 0 && out.length < 3; i--) {
+      const g = gameById(log[i].game);
+      if (g?.status === 'live' && !needsNet(g) && !out.includes(g)) out.push(g);
+    }
+  } catch (e) { console.warn('play_log:', e.message); }
+  return out;
+}
+
+const heroCard = ({ g, label }, big) => `<a class="hero ${big ? 'hero--big' : 'hero--side'}" href="${esc(gameHref(g))}" style="--gc:${esc(g.color || '#ffd23f')}">
+    ${gameArt(g, true)}
+    <span class="hero__body">
+      <span class="hero__label">${esc(label)}</span>
+      <span class="hero__name">${esc(g.name)}</span>
+      ${big ? `<span class="hero__desc">${esc(g.description)}</span>
+      <span class="hero__row"><span class="mg-btn mg-btn--primary">▶\uFE0E Igraj</span><span class="hero__meta">👥 ${playersText(g)} · ${MODE[g.mode]}</span></span>` : ''}
+    </span>
+  </a>`;
+
+let heroRun = 0;
+async function renderHero() {
+  const run = ++heroRun;
+  const recent = await recentGames();
+  if (run !== heroRun) return;   // medtem se je zamenjal profil
+  const [day, ...tips] = dayGames();
+  const picks = [];
+  const add = (g, label) => { if (g && picks.length < 3 && !picks.some(p => p.g === g)) picks.push({ g, label }); };
+  add(recent[0], 'Nadaljuj z igranjem');
+  add(day, 'Igra dneva');
+  add(recent[1], 'Nazadnje igrano');
+  add(recent[2], 'Nazadnje igrano');
+  tips.forEach(g => add(g, 'Poskusi tudi'));
+  const el = $('#hero');
+  el.classList.toggle('mg-hidden', !picks.length);
+  el.innerHTML = picks.map((p, i) => heroCard(p, i === 0)).join('');
+}
+
+/* --------------------------------------------------------------- danes */
+// Kratek trak pod izbranimi igrami: kaj danes še čaka (okence, naloge). Vir sta renderAdvent in renderQuests.
+const todayItems = { advent: null, quests: null };
+function setToday(key, item) {
+  todayItems[key] = item;
+  const list = Object.values(todayItems).filter(Boolean);
+  const el = $('#today');
+  el.classList.toggle('mg-hidden', !list.length);
+  el.innerHTML = list.map(t => `<a class="dash-today__i ${t.hot ? 'is-hot' : ''}" href="${t.href}"><span class="dash-today__ic" aria-hidden="true">${t.icon}</span><span class="dash-today__t"><b>${esc(t.title)}</b><small>${esc(t.text)}</small></span></a>`).join('');
 }
 
 /* --------------------------------------------------------------- igre */
@@ -432,24 +486,29 @@ function matches(g) {
   }
 }
 
+function gameTile(g) {
+  const live = g.status === 'live';
+  const net = needsNet(g);
+  const daily = g.tags.includes('daily');
+  const tag = live ? 'a' : 'div';
+  return `<${tag} class="dash-game ${live ? '' : 'dash-game--soon'} ${net ? 'dash-game--net' : ''}" style="--gc:${esc(g.color || '#ffd23f')}" ${live ? `href="${esc(gameHref(g))}"` : ''}>
+    ${gameArt(g)}
+    <span class="dash-game__body">
+      <span class="dash-game__name">${esc(g.name)}</span>
+      <span class="dash-game__desc">${esc(gameDesc(g))}</span>
+      <span class="dash-game__meta">${net ? '<span>🔌 Samo s povezavo</span>' : `<span>👥 ${playersText(g)}</span><span>${MODE[g.mode]}</span>${daily ? '<span class="dash-game__daily" title="Dnevni izziv">📅<i> Dnevni izziv</i></span>' : ''}`}</span>
+    </span>
+  </${tag}>`;
+}
+
 function renderGames() {
-  const list = games.filter(matches).sort((a, b) => (a.status === b.status ? 0 : a.status === 'live' ? -1 : 1));
-  $('#games').innerHTML = list.length ? list.map(g => {
-    const live = g.status === 'live';
-    const pl = g.players.min === g.players.max ? `${g.players.min}` : `${g.players.min}–${g.players.max}`;
-    const art = gameArt(g);
-    const tag = `${live ? 'a' : 'div'} class="dash-game ${live ? '' : 'dash-game--soon'} ${art ? 'dash-game--art' : ''}"style="--gc:${esc(g.color || '#ffd23f')}" ${live ? `href="${esc(gameHref(g))}"` : 'aria-disabled="true"'}`;
-    return `<${tag}>
-      ${art}${live ? '' : '<span class="dash-game__soon">Kmalu</span>'}
-      <div class="dash-game__top"><span class="dash-game__icon">${icon(g)}</span><span class="dash-game__name">${esc(g.name)}</span></div>
-      <div class="dash-game__desc">${esc(g.online && hub.offline ? g.name + ' deluje samo s povezavo' + (hub.guest ? ' in profilom.' : '.') : g.description)}</div>
-      <div class="dash-game__tags">
-        <span class="mg-badge">👥 ${pl}</span>
-        <span class="mg-badge">${MODE[g.mode]}</span>
-        ${g.tags.map(t => `<span class="mg-badge ${TAG_COLOR[t] ? 'mg-badge--' + TAG_COLOR[t] : ''}">${esc(TAG[t] || t)}</span>`).join('')}
-      </div>
-    </${live ? 'a' : 'div'}>`;
-  }).join('') : '<div class="mg-empty">Ni iger za ta filter.</div>';
+  const list = games.filter(matches);
+  const live = list.filter(g => g.status === 'live');
+  const soon = list.filter(g => g.status !== 'live');
+  $('#games').innerHTML = live.length ? live.map(gameTile).join('') : '<div class="mg-empty">Ni iger za ta filter.</div>';
+  $('#soon').classList.toggle('mg-hidden', !soon.length);
+  $('#soonN').textContent = soon.length;
+  $('#soonGames').innerHTML = soon.map(gameTile).join('');
 }
 
 /* --------------------------------------------------------------- lestvica */
@@ -501,7 +560,7 @@ function renderRecapBanner() {
 
 /* --------------------------------------------------------------- zagon */
 async function main() {
-  $('#games').addEventListener('error', artFallback, true);
+  document.querySelector('.dash').addEventListener('error', artFallback, true);
   try { games = await hub.games(); } catch (e) { console.error('games.json:', e); games = []; }
   renderGames();
   await hub.init({ requireProfile: false });
@@ -511,10 +570,10 @@ async function main() {
   setupQuests();
   setupAdvent();
   let lastUid = null;
-  hub.onProfile(p => { renderMe(p); if ((p?.id || null) !== lastUid) { lastUid = p?.id || null; loadAch(); renderRecent(); renderQuests(); renderAdvent(); renderRecapBanner(); } });
+  hub.onProfile(p => { renderMe(p); if ((p?.id || null) !== lastUid) { lastUid = p?.id || null; loadAch(); renderHero(); renderQuests(); renderAdvent(); renderRecapBanner(); } });
   if (!hub.profile) {
     renderMe(null);
-    renderRecent();
+    renderHero();
     renderQuests();
     renderAdvent();
     ui.profileModal({ required: true }).then(() => { renderBoard(); loadAch(); });

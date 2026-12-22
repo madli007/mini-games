@@ -19,10 +19,18 @@
   <main class="mg-container dash">
     <a class="mg-card mg-card--glow dash-recap mg-hidden" id="recapBanner" href="recap.html"></a>
 
-    <section class="mg-card dash-section adv mg-hidden" id="adventCard" aria-labelledby="advTitle"></section>
+    <section class="dash-hero" id="hero" aria-label="Izbrane igre">
+      <div class="hero hero--wait"><span class="mg-spin"></span></div>
+    </section>
 
-    <section class="mg-card dash-me mg-banner" id="meCard" aria-label="Moj profil">
-      <div class="mg-empty"><span class="mg-spin"></span></div>
+    <nav class="dash-today mg-hidden" id="today" aria-label="Danes"></nav>
+
+    <section class="mg-card dash-section mg-hidden" id="lobbiesCard">
+      <div class="mg-row mg-row--between">
+        <h2 class="mg-title" style="margin:0">Aktivni lobbyji</h2>
+        <span class="mg-badge mg-badge--green mg-pulse" id="lobbyLive">● v živo</span>
+      </div>
+      <div id="lobbies" class="dash-lobbies"></div>
     </section>
 
     <section class="dash-section" aria-labelledby="gamesTitle">
@@ -36,17 +44,14 @@
           <button class="mg-tab" role="tab" data-f="daily">Dnevni izziv</button>
         </div>
       </div>
-      <div id="recent" class="dash-recent mg-hidden" aria-label="Nazadnje igrano"></div>
       <div id="games" class="dash-games"></div>
+      <details class="dash-soon mg-hidden" id="soon">
+        <summary><span class="mg-title">Kmalu</span> <span class="mg-badge" id="soonN"></span></summary>
+        <div id="soonGames" class="dash-games dash-games--soon"></div>
+      </details>
     </section>
 
-    <section class="mg-card dash-section mg-hidden" id="lobbiesCard">
-      <div class="mg-row mg-row--between">
-        <h2 class="mg-title" style="margin:0">Aktivni lobbyji</h2>
-        <span class="mg-badge mg-badge--green mg-pulse" id="lobbyLive">● v živo</span>
-      </div>
-      <div id="lobbies" class="dash-lobbies"></div>
-    </section>
+    <section class="mg-card dash-section adv mg-hidden" id="adventCard" aria-labelledby="advTitle"></section>
 
     <section class="mg-grid mg-grid--2 dash-section dash-duo">
       <div class="mg-card" id="questsCard">
@@ -66,6 +71,10 @@
         </div>
         <div id="board"></div>
       </div>
+    </section>
+
+    <section class="mg-card dash-me mg-banner" id="meCard" aria-label="Moj profil">
+      <div class="mg-empty"><span class="mg-spin"></span></div>
     </section>
 
     <footer class="dash-foot mg-muted mg-small">
