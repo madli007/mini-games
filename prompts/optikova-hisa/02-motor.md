@@ -1,6 +1,6 @@
 # Optikova hiša 02 — motor ugank in ogrodje igre
 
-> **Stanje:** ✅ izvedeno 22. 12. 2026. Odstopanja in meritve: dnevnik v [`NACRT.md`](NACRT.md).
+> **Stanje:** ✅ izvedeno 22. 12. 2026 (commit `12d44a7`). Odstopanja in meritve: dnevnik v [`NACRT.md`](NACRT.md).
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/optikova-hisa/NACRT.md in v celoti izvedi prompts/optikova-hisa/02-motor.md.«**
