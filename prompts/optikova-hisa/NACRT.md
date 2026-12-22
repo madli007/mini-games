@@ -1,7 +1,7 @@
 # Optikova hiša — načrt serije
 
 > **Stanje:** načrt napisan 22. 12. 2026, narejeno **9/12**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
-> Odločitev B: **nadaljuj**. Sklop 3 (faze 06–09, sobe 5–12) je izveden, kampanja ima vseh 12 sob in dva konca. Naslednji korak je napisati prompte sklopa 4 (faze 10–12); prej naj nekdo odigra vsaj 2. poglavje. ⚠️ Prompti 03, 04 in 06–09 vsebujejo rešitve ugank, 09 tudi konca.
+> Odločitev B: **nadaljuj**. Sklop 3 (faze 06–09, sobe 5–12) je izveden, kampanja ima vseh 12 sob in dva konca. Prompti sklopa 4 (faze 10–12) so napisani; naslednja je faza [10](10-peta-leca.md). ⚠️ Prompti 03, 04 in 06–11 vsebujejo rešitve ali pravila ugank, 09 in 10 tudi konce.
 >
 > Izvor: točka N28 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -31,6 +31,7 @@ drug drugemu povedati, kaj vidijo.
 | O9 | Leče niso samo barvni filter: vsaka pokaže **druge predmete in podatke** | načrt | barvni preliv sam po sebi ne nosi uganke |
 | O10 | Zvezdice so odvisne samo od namigov, ne od časa | načrt | O4; čas šteje le na lestvici dnevne sobe |
 | O11 | **Cela kampanja (vseh 12 sob, drobci in vsi konci) je igralna solo**, z vsemi lečami pri enem igralcu; co-op je dodatek in nobena uganka ga ne zahteva | uporabnik | igra ne sme čakati na družbo |
+| O12 | **Na uporabnikove opombe po igranju se ne čaka**: nobena faza in tudi objava jih nimata za pogoj. Nadomesti jih slepi preizkus (faza 12) | uporabnik (22. 12. 2026), preizkus: načrt | opomb ne bo; potrditev za `"live"` ostane uporabnikova |
 
 ## Leče
 
@@ -74,7 +75,7 @@ Barva nikoli ni edini nosilec pomena: leča ima ikono, ime in svojo teksturo (š
 
 ## Kampanja
 
-Podrobnosti sob 1–4 so v promptih 03 in 04, sob 5–12 v promptih 06–09. Leče se odklepajo postopoma.
+Podrobnosti sob 1–4 so v promptih 03 in 04, sob 5–12 v promptih 06–09, drobcev v 10, dnevnih sob v 11. Leče se odklepajo postopoma.
 
 | # | Soba | Novost | Uganka, ki je samo tu (zamisel) |
 |---|---|---|---|
@@ -98,14 +99,14 @@ Podrobnosti sob 1–4 so v promptih 03 in 04, sob 5–12 v promptih 06–09. Le�
 korak pred igralcem. V 3. poglavju igralec pride v leto 1974 in sam nastavi ključavnice iz 1. sobe: sledi so bile
 njegove. Vid je skozi **peto lečo** videl, da se to ponavlja, in se je skril v sobo, ki je ni na načrtu.
 
-- **Peta leča:** 8 drobcev, po eden v sobah 1–8. Nekateri se vidijo šele z lečo ali prijemom iz kasnejše sobe, zato se igralec vrne.
-- **Trije konci:** krog prekineš, krog nadaljuješ, ali pa (z vsemi drobci) odpreš skriti konec.
+- **Peta leča:** 8 drobcev, po eden v sobah 1–8. Najdeš jih ob **obisku** že rešene sobe, z vsemi štirimi stekli in dvojnim držalom, po prvem videnem koncu. Vsak je majhna uganka v enem koraku, ne iskanje pike (O4). Peta leča deluje samo v okvirju 12. sobe.
+- **Trije konci:** krog prekineš, krog nadaljuješ, ali pa (z vsemi drobci) odpreš skriti konec. Igra tretjega konca ne napove.
 - **Pripovedovanje:** kratko, s predmeti, prizori iz preteklosti in Vidovimi listki. Brez dolgih besedil.
 
 ## Ponovno igranje
 
-- **Premešana soba:** odprta po koncu kampanje; ista soba z drugim semenom. Kdor sobo pozna, pozna potek, ne pa rešitev.
-- **Dnevna soba:** 6 posebnih kratkih sob, seme iz `hub.dailySeed()`, za vse enaka. Odprta po rešeni 1. sobi. Lestvica časa, vsak
+- **Premešana soba:** odprta po koncu kampanje; ista soba z drugim semenom. Kdor sobo pozna, pozna potek, ne pa rešitev. Rezultat je ločen od kampanje; na voljo je tudi v družbi.
+- **Dnevna soba:** 6 posebnih kratkih sob na podstrešju, dve uganki v vsaki, solo, brez parov leč; dan iz `hub.today()`, za vse enaka. Odprta po rešeni 1. sobi. Lestvica časa, vsak
   namig doda 60 s. Šteje prvi poskus (napredek dnevnega poskusa v `game_saves`).
 - Generatorja celih sob ni (O2). Oblika podatkov ga ne onemogoča.
 
@@ -136,7 +137,7 @@ njegove. Vid je skozi **peto lečo** videl, da se to ponavlja, in se je skril v 
 games/optikova-hisa/
   engine/     čista logika: room (stanje, dejanja), locks, solver, vary, hints, rng
   rooms/      ena datoteka na sobo: podatki, uganke, namigi (brez prikaza)
-  daily/      kratke sobe za dnevno sobo
+  daily/      šest kratkih sob na podstrešju in izbira dneva (faza 11)
   net/        co-op: delitev leč, host, prenos hosta
   view/       leče, kamera, pogled od blizu, kit (gradniki), locks/ (prikaz ključavnic), rooms/ (postavitev sob)
   ui/         leče, beležka, inventar, namigi, zasloni kampanje
@@ -171,26 +172,28 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 07 | [Vinska klet in Arhiv](07-vinska-klet-arhiv.md) | sobi 7 in 8, pretakanje, projektor, konec poglavja 2 | 06 | poglavje 2 solo in v co-opu | ✅ | `3df8c94` |
 | 08 | [Trgovina 1974 in Zimski vrt](08-trgovina-1974-zimski-vrt.md) | sobi 9 in 10, rumena leča kaže prihodnost, posledice | 07 | sobi solo in v co-opu, sobe 1–8 nespremenjene | ✅ | `4c431ba` |
 | 09 | [Observatorij in zadnja soba](09-observatorij-zadnja-soba.md) | sobi 11 in 12, žarek, izbira konca | 08 | kampanja od začetka do konca z dvema koncema | ✅ | `a9aa4b2` |
-| **Sklop 4: peta leča, ponovno igranje in objava** (še ni napisan) | | | | | | |
-| 10 | peta leča | 8 drobcev, vračanje v sobe, skriti konec | 09 | vsi trije konci dosegljivi | ⬜ | |
-| 11 | premešane in dnevna | `vary` za vse sobe, 6 kratkih sob, dnevna soba | 10 | 200 semen na sobo rešljivih, dnevna enaka za vse | ⬜ | |
-| 12 | objava | grafika, zvok, dosežki, lestvica, naloge, trgovina, `"live"` | 11 | pogoj objave (spodaj) | ⬜ | |
+| **Sklop 4: peta leča, ponovno igranje in objava** | | | | | | |
+| 10 | [peta leča](10-peta-leca.md) | obisk rešene sobe, 8 drobcev, skriti konec | 09 | vsi trije konci dosegljivi, sobe 1–8 v običajni igri nespremenjene | ⬜ | |
+| 11 | [premešane in dnevna](11-premesane-dnevna.md) | premešane sobe (tudi v družbi), 6 kratkih sob na podstrešju, dnevni poskus | 10 | 200 semen na sobo rešljivih, dnevna enaka za vse, rezultati kampanje nedotaknjeni | ⬜ | |
+| 12 | [objava](12-objava.md) | slepi preizkus, grafika, zvok, dosežki, lestvica, naloge, trgovina, `"live"` | 11 | pogoj objave (spodaj) | ⬜ | |
 
 **Pogoj objave (12):** kampanja solo in v co-opu od začetka do konca, vse sobe preveri reševalnik, dnevna soba deluje, telefon
-375 px brez drsenja, vsaj ena soba odigrana s človekom, ki rešitev ni poznal, in potrditev uporabnika.
+375 px brez drsenja, vsi trije konci dosegljivi, slepi preizkus opravljen in najdene nejasnosti popravljene, nagrade oddane natanko enkrat, ter potrditev uporabnika. Prvotni pogoj, da vsaj eno sobo odigra človek, ki rešitev ne pozna, je opuščen (O12); uporabnik ob potrditvi izve, da tega preizkusa ni bilo.
 
 ## Tveganja
 
 | Tveganje | Kje se preveri | Kaj če se uresniči |
 |---|---|---|
 | Menjavanje leč je le pregledovanje štirih filtrov | 01, odločitev A | poskusi krog, ki ga vlečeš (O8), ali dve leči hkrati že na začetku |
-| Uganke so nejasne, avtor pa tega ne opazi | 01 in vsako poglavje: soba s človekom, ki je ne pozna | boljši namig 1, jasnejša povezava v sobi |
+| Uganke so nejasne, avtor pa tega ne opazi | 12: slepi preizkus s podagentom samo iz posnetkov (človeka ni, O12) | boljši namig 1, jasnejša povezava v sobi |
 | Reševalnik potrdi logično rešljivo, a človeku nerazumljivo sobo | isto | reševalnik je nujen, ne zadosten pogoj |
 | Co-op: eden rešuje, ostali čakajo | 05 | v vsaki sobi vsaj dve uganki hkrati odprti |
 | Uganke so si preveč podobne (»toplota izbere, druga leča uredi«) | 04, pregled vseh 12 ugank poglavja 1 | druga ključavnica ali druga predstavitev |
 | 12 sob je preveč dela | po fazi 07 | poglavje 3 skrči na 2 sobi; predmete deli med sobami |
 | Dve leči hkrati: zlaganja igralec ne odkrije ali je na telefonu nerodno | 06 | gumb »Zloži« namesto dolgega pritiska |
 | Prihodnost namesto preteklosti zmede (soba 9) | 08 | jasnejši uvod, drugačna slika rumene leče |
+| Naključno seme da slabo berljivo sobo, čeprav je rešljiva | 11: pregled 6 semen na sobo na posnetkih | `fair(data)` izbere naslednje seme, `vary` ostane |
+| Drobci se občutijo kot iskanje pike | 10 | Vidov stavek naj pove več, manj izbir |
 | Zmogljivost telefona | 01 | manj luči in senc, izris samo ob spremembi |
 
 ## Odločitev po prototipu (A)
@@ -345,3 +348,9 @@ Uporabnik odigra sobo in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali 
   - **Preverjeno:** sobi 11 in 12 rešeni z miško (1280×800) po namigih s posnetkov, z osvežitvijo po uganki in tik pred izbiro; reševal je tisti, ki je sobi napisal. Postavitev in vsa stekla pregledana tudi na 375×812. Kampanja na praznem profilu: sobe 1–10 je skozi igro odigral bot, 11 in 12 miška;
     oba konca; sredi 9. sobe izbrisan krajevni zapis in nadaljevano iz `game_saves` lokalnega adapterja. Trije igralci v treh zavihkih v obeh sobah do konca, različni izbiri, premislek hosta, vsem zapisan isti konec. »Manj gibanja«. Konzola: samo opozorila Chroma o tresenju brez dotika (sprožil jih je bot).
   - **Ni preverjeno:** celotni sobi z dotikom do konca (na 375×812 so bile z dotikom preverjene le posamezne poteze, uganke je rešil bot), pravi telefon, sličice na sekundo med igranjem, zvok na posluh, prava Supabase z dvema napravama, odhod hosta med izbiro v brskalniku (pokrivajo ga testi) in igralec, ki ugank ne pozna.
+- **22. 12. 2026, prompti za sklop 4:**
+  - Napisani so vsi trije (10, 11, 12) naenkrat, na uporabnikovo željo brez čakanja na opombe po igranju. Iz tega sledi O12: pogoj objave s človekom, ki rešitev ne pozna, nadomesti slepi preizkus. Tveganje ostane in ga objava uporabniku pove.
+  - **Drobci** so v posebnem načinu »obisk« in ne v običajni igri, kot je bilo mišljeno prej: podatki, različice in shranjene igre sob 1–8 se tako ne spremenijo. Motor obisk že zmore: `beforeExit` z vsemi štirimi lečami in šestimi pari deluje v vseh osmih sobah.
+  - **Preverjeno z izračunom pred pisanjem** (začasna skripta, ni v repoju, 200 semen): osem drobcev in dvanajst dnevnih ugank ima natanko eno rešitev, brez vsake potrebne leče ostanejo vsaj 3 možnosti. Poti na zemljevidu so tri, ker bi pri eni sami brez preteklosti ostali le dve možnosti. Tehtnica ima teže 1–20, ker pri manjših večkrat obstaja druga trojica z isto vsoto.
+  - **Premešane sobe:** `vary` vseh 12 sob je bil izračunan na 2.000 semenih na sobo: vse različno, najdlje 6 ms, med 100 rešenimi nobena brez poti. Berljivosti naključnih semen na zaslonu še nihče ni pregledal.
+  - **Najdeno v kodi:** `solved()` zapiše zvezdice kampanje za katerokoli seme (popravi 11); `restoreState` in `checkProgress` neznana polja zavržeta (upoštevata 10 in 11); `hub.dailySeed()` ne upošteva `?datum=`, `hub.today()` pa ga v offline načinu; naslovne slike igre še ni.
