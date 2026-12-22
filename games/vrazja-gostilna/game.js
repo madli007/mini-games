@@ -1,5 +1,6 @@
 /* VRAŽJA GOSTILNA — game.js: meni, potek solo partije (človek in 1–7 botov), vstop v sobo, vaja mini iger, pravila in konec.
    ?seed=…  ista partija · ?mini=zdravje|pivo|pladenj  samo ena mini igra · ?krogi=2  krajša partija · ?igralcev=8  velikost mize
+   ?zamik=120&izguba=5  umetna zakasnitev (ms v eno smer) in izguba (%) v sobi in v vaji · ?soba=1&mini=…  v sobi vedno ista mini igra
    ?sedez=3  človek na sedežu 3 (0–7) · ?boti=1  igra sama, hitro (samodejni preizkus) */
 import { hub, ui } from '../../shared/hub.js';
 import * as storage from '../../shared/storage.js';
@@ -11,13 +12,15 @@ import { choose, choosing, wireChoices } from './view/choose.js';
 import { createPlayer } from './view/play.js';
 import { devilSVG, line } from './view/devil.js';
 import * as sound from './view/sound.js';
-import { COLORS, esc } from './view/util.js';
+import { COLORS, esc, keepAwake } from './view/util.js';
 import { GAMES, runMini } from './mini/frame.js';
+import { badNet } from './net/clock.js';
 import { createOnline } from './net/table.js';
 
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const num = (k, d, lo, hi) => { const v = parseInt(q.get(k), 10); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
 const AUTO = q.get('boti') === '1', FAST = 'vrazja-gostilna:hitro', SIZE = 'vrazja-gostilna:miza';
+const SPEED = AUTO ? 12 : 1, bad = badNet(q), only = GAMES[q.get('mini')] ? q.get('mini') : null;
 const rounds = num('krogi', ROUNDS, 1, 12);
 /** Ocena minut za enega človeka z boti (tools/vrazja-gostilna-sim.mjs). */
 const MINUTES = { 2: 7, 3: 8, 4: 9, 5: 9, 6: 10, 7: 11, 8: 12 };
@@ -43,7 +46,8 @@ async function session(run) {
   game?.abort.abort();
   const own = game = { abort: new AbortController(), view: null };
   sound.unlock();
-  try { await run(own); } catch (e) { if (!e.quit) throw e; } finally { if (game === own) game = null; }
+  keepAwake(own.abort.signal);
+  try { await run(own); } catch (e) { if (!e.quit) throw e; } finally { if (game === own) game = null; if (!own.online) own.abort.abort(); }
 }
 const play = () => session(async own => {
   const signal = own.abort.signal, { me, list } = seats(size);
@@ -64,7 +68,7 @@ const play = () => session(async own => {
       v.say('Dovolj sprehajanja. Mini igra!', 'laugh');
       $('acts').innerHTML = '';
       await v.sleep(ANNOUNCE);
-      a = { type: 'mini', places: (await runMini(s.minis[s.round - 1], { players: list, me, seed: miniSeed(s), note, fast: AUTO, signal, onQuit: quit })).places };
+      a = { type: 'mini', places: (await runMini(s.minis[s.round - 1], { players: list, me, seed: miniSeed(s), note, speed: SPEED, signal, onQuit: quit })).places };
     } else if (s.phase === 'rule') a = { type: 'next' };
     else if (current(s) === me) { v.calm(); v.hud(me); a = await choose(s, me, { say: v.say, signal }); } else {
       const id = current(s);
@@ -108,7 +112,7 @@ async function quit() {
 const practice = id => session(async own => {
   const { me, list } = seats(size);
   document.body.classList.add('vg-play');
-  await runMini(id, { players: list, me, seed: q.get('seed') || newSeed(), next: 'V meni', fast: AUTO, signal: own.abort.signal, onQuit: quit });
+  await runMini(id, { players: list, me, seed: q.get('seed') || newSeed(), next: 'V meni', speed: SPEED, bad, signal: own.abort.signal, onQuit: quit });
   menu();
 });
 
@@ -150,7 +154,7 @@ document.addEventListener('click', e => {
   if (b.dataset.a === 'mini') practice(b.dataset.id);
 });
 
-const online = createOnline({ session, show, finish, menu: () => { game?.abort.abort(); menu(); }, quit, query: { seed: q.get('seed'), rounds: q.has('krogi') ? rounds : 0 } });
+const online = createOnline({ session, show, finish, menu: () => { game?.abort.abort(); menu(); }, quit, query: { seed: q.get('seed'), rounds: q.has('krogi') ? rounds : 0, mini: only, bad } });
 document.addEventListener('submit', e => { if (e.target.id !== 'join') return; e.preventDefault(); const code = $('code').value.trim(); if (code) online.join(code); });
 
 /* ------------------------------------------------------------ zagon */
@@ -169,5 +173,5 @@ $('bSound').addEventListener('click', () => { sound.unlock(); sound.toggle(); se
 settings();
 menu();
 if (hub.roomFromUrl()) online.join(hub.roomFromUrl());
-else if (AUTO && !q.get('mini')) play();
-else if (GAMES[q.get('mini')]) practice(q.get('mini'));
+else if (only && q.get('soba') !== '1') practice(only);
+else if (AUTO) play();

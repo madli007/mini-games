@@ -245,7 +245,7 @@ Zamisli uporabnika, predelane v naše izvirne igre. Mehanike in žanri so pravil
 besedila in nivoji morajo biti naši.
 
 ### N25. 🟡 Vražja gostilna (namizna igra z mini igrami)
-> Prototip narejen (22. 12. 2026), odločitev: nadaljuj; motor, solo igra in sobe (fazi 02 in 03) narejeni, prompti do faze 05 so napisani. Velja načrt [`prompts/vrazja-gostilna/NACRT.md`](prompts/vrazja-gostilna/NACRT.md), kjer se razlikuje od opisa.
+> Prototip narejen (22. 12. 2026), odločitev: nadaljuj; motor, solo igra, sobe in mini igre v živo (faze 02–04) narejeni, prompti do faze 05 so napisani. Velja načrt [`prompts/vrazja-gostilna/NACRT.md`](prompts/vrazja-gostilna/NACRT.md), kjer se razlikuje od opisa.
 
 **Plošča leži na gostilniški mizi, vrag pa je gostitelj in sproti spreminja pravila.** Uporabnikova ideja še iz študentskih let.
 - **Potek:** vržeš kocko, izbereš pot na razcepu in pristaneš na polju: mini igra, trgovina, past, dvoboj ali vragova

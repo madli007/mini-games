@@ -4073,3 +4073,12 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
   zaprt host na razcepu, pri stavi in med izbiro zadnjega, izhod hosta z ✕, osvežitev igralca na potezi in hosta, vrnitev po 30 s, 1 človek z botom, solo; 375×812, 812×375, 1280×800.
 - Pravi Supabase, 2 testna profila (`TestVg1`, `TestVg2`): soba, osvežitev, zaprt host (prevzem po 6,7 s), konec; konzola brez napak. Profila in soba so izbrisani.
 - Ni preverjeno: pravi telefoni, host v dolgo skritem zavihku, več kot 3 ljudje v brskalniku (4 v testih protokola), tempo z ljudmi.
+
+## Vražja gostilna: mini igre v živo (serija vrazja-gostilna, faza 04, 22. 12. 2026)
+
+- Vse tri mini igre igrajo vsi hkrati z enakim izidom: »Pripravljen« ali 15 s, odštevanje, igra, mesta 5 s. Vzporedni igri meri vsaka naprava sama, pladenj simulira host.
+- `net/mini.js` (sodnik, posnetki, napoved, izpadli, prevzem), `net/clock.js` (ura v Workerju, umetni zamik), `engine/minis.js` (logika vseh mini iger). Solo teče po isti poti. Wake Lock med partijo.
+- Preverjeno: 11 novih testov (150 ms in 5 % izgube, odhod hosta v vsaki stopnji vsake igre, dvojni odhod, izpadli, pozni, poraba); Chrome brez okna, `?offline=1`, 4 okna 375×812 z navideznimi
+  igralci: vsaka mini igra v partiji do konca z zamikom 120 ms in 5 % izgube, zaprt host sredi pladnja (8 sedežev) in sredi točenja, osvežitev sredi pladnja; 812×375 in 1280×800. Konzola brez napak.
+- Meritve: host 16,5 sporočila na sekundo, brez dolgih sličic (namizni računalnik).
+- Ni preverjeno: pravi telefoni (sličice, občutek, Wake Lock), pravi Supabase, zares skrit zavihek hosta (ustavljen je bil samo izris; upočasnjen tik pokriva test), občutek z ljudmi.

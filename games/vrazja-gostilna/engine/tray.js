@@ -20,10 +20,11 @@ export function shove(w, id, dx, dy) {
   w.events.push({ type: 'shove', id });
   return true;
 }
-export function stepTray(w, dt = DT) {
+export const radiusAt = t => (t < 6 ? 1 : Math.max(0.42, 1 - (t - 6) * 0.0205));
+export function stepTray(w, dt = DT, radius = null) {
   w.t += dt;
   if (w.t < 0) return;
-  w.radius = w.t < 6 ? 1 : Math.max(0.42, 1 - (w.t - 6) * 0.0205);
+  w.radius = radius ?? radiusAt(w.t);
   const live = w.mugs.filter(m => m.alive), f = Math.exp(-DRAG * dt);
   for (const m of live) { m.x += m.vx * dt; m.y += m.vy * dt; m.vx *= f; m.vy *= f; m.cool = Math.max(0, m.cool - dt); }
   for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
@@ -52,8 +53,8 @@ export function trayScores(w) {
 }
 /** Naključje botov: vsak sedež ima svoje, zato vnos človeka drugih ne premakne iz zaporedja. */
 export const trayRands = (seed, n) => Array.from({ length: n }, (_, i) => rng(`${seed}:bot:${i}`));
-/** Poteze vseh botov v enem koraku; sedež me vodi človek (−1 = nobenega). */
-export const trayBots = (w, skills, rands, me = -1) => skills.forEach((k, i) => { if (i !== me) botTray(w, i, k, rands[i]); });
+/** Poteze vseh botov v enem koraku; sedež me in sedeže s spretnostjo null vodijo ljudje. */
+export const trayBots = (w, skills, rands, me = -1) => skills.forEach((k, i) => { if (i !== me && k != null) botTray(w, i, k, rands[i]); });
 /** Bot: na robu se reši proti sredini, sicer sune najbližjega ali tistega ob robu; skill 0–1 = natančnost. */
 export function botTray(w, id, skill, rand, dt = DT) {
   const m = w.mugs[id];
@@ -71,3 +72,38 @@ export function botTray(w, id, skill, rand, dt = DT) {
   const dx = f.x + f.vx * 0.2 - m.x, dy = f.y + f.vy * 0.2 - m.y;
   turned(dx, dy, Math.min(1, 0.4 + Math.hypot(dx, dy) * 0.55));
 }
+
+/* --- omrežje: posnetek (6 × int16 na vrček, base64), vmesno stanje in napoved lastnega vrčka --- */
+const i16 = v => Math.max(-32768, Math.min(32767, Math.round(v))), PER = 6, POS = 10000, VEL = 5000;
+export function packTray(w) {
+  const a = new Int16Array(w.mugs.length * PER);
+  w.mugs.forEach((m, i) => {
+    const rank = w.out.findIndex(ids => ids.includes(m.id)) + 1;                    // kateri po vrsti je padel; 0 = ni padel
+    a.set([i16(m.x * POS), i16(m.y * POS), i16(m.vx * VEL), i16(m.vy * VEL), i16(m.cool * 1000), (m.alive ? 1 : 0) | rank << 1], i * PER);
+  });
+  return btoa(String.fromCharCode(...new Uint8Array(a.buffer)));
+}
+export function unpackTray(d, t) {
+  const a = new Int16Array(Uint8Array.from(atob(d), c => c.charCodeAt(0)).buffer), out = [];
+  const mugs = Array.from({ length: a.length / PER }, (_, i) => {
+    const [x, y, vx, vy, cool, f] = a.subarray(i * PER, i * PER + PER);
+    if (f >> 1) (out[(f >> 1) - 1] ??= []).push(i);
+    return { id: i, x: x / POS, y: y / POS, vx: vx / VEL, vy: vy / VEL, cool: cool / 1000, alive: !!(f & 1), think: 0 };
+  });
+  return { t, radius: radiusAt(t), events: [], out: Array.from(out, ids => ids || []), mugs };
+}
+/** Stanje ob času t med posnetkoma a in b; za zadnjim (b = null) vrčki drsijo naprej največ 0,15 s. */
+export function mixTray(a, b, t) {
+  const f = b ? Math.max(0, Math.min(1, (t - a.t) / Math.max(1e-6, b.t - a.t))) : 0, d = b ? 0 : (1 - Math.exp(-DRAG * Math.max(0, Math.min(0.15, t - a.t)))) / DRAG;
+  const mugs = a.mugs.map((m, i) => { const n = b?.mugs[i]; return !m.alive ? { ...m } : n ? { ...n, alive: n.alive || f < 1, x: m.x + (n.x - m.x) * f, y: m.y + (n.y - m.y) * f } : { ...m, x: m.x + m.vx * d, y: m.y + m.vy * d }; });
+  return { t, radius: radiusAt(t), events: [], out: a.out, mugs };
+}
+/** Moj vrček ob času t: od posnetka naprej z istimi pravili in še nepotrjenimi sunki [{ at, x, y }]. O padcu odloča samo host. */
+export function aheadTray(w, id, inputs, t) {
+  const c = { t: w.t, radius: 9, events: [], out: [], mugs: w.mugs.map(m => ({ ...m })) }, left = inputs.slice(), end = Math.min(t, w.t + 0.7);
+  const fire = () => { while (left.length && left[0].at <= c.t + 1e-6) { const s = left.shift(); c.mugs[id].cool = 0; shove(c, id, s.x, s.y); } };
+  for (fire(); end - c.t > 1e-6; fire()) { stepTray(c, Math.min(DT, end - c.t), 9); c.events.length = 0; }
+  return c.mugs[id];
+}
+/** Igralec je izpadel: vrček izgine brez mesta med padlimi. */
+export function removeMug(w, id) { const m = w.mugs[id]; if (m.alive) { m.alive = false; w.events.push({ type: 'fall', id }); } }

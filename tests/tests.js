@@ -85,6 +85,7 @@ import { gostTests } from './gost.js';
 import { temeTests } from './teme.js';
 import { vrazjaGostilnaTests } from './vrazja-gostilna.js';
 import { vrazjaGostilnaNetTests } from './vrazja-gostilna-net.js';
+import { vrazjaGostilnaMiniTests } from './vrazja-gostilna-mini.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -1751,6 +1752,7 @@ artToolsTests(test, { eq, ok });
 temeTests(test, { eq, ok });
 vrazjaGostilnaTests(test, { eq, ok });
 vrazjaGostilnaNetTests(test, { eq, ok });
+vrazjaGostilnaMiniTests(test, { eq, ok });
 
 /**
  * Zaženi vse teste.

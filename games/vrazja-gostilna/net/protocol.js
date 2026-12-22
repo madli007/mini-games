@@ -1,57 +1,69 @@
 /* VRAŽJA GOSTILNA — net/protocol.js: miza v sobi (ena naprava): namere, koraki hosta, ura potez, boti na praznih sedežih in prevzem hosta. Brez DOM, čas in omrežje dobi od zunaj.
    Samo vodja (host) kliče act. Vsak korak nosi celotno stanje, zato lahko partijo nadaljuje kdorkoli.
-     akcija { gid, seq, a }   igralec; seq = korak, na katerem je izbral (at). Mini igra: a = { type: 'mini', score }
-     korak  { gid, term, h, seq, at, t, state, events, roster, got, who? }   vodja; t = ms od začetka poteze (negativno: še se predvaja)
+     akcija { gid, seq, a }   igralec; seq = korak, na katerem je izbral (at)
+     korak  { gid, term, h, seq, at, t, state, events, roster, mini, who? }   vodja; t = ms od začetka poteze (negativno: še se predvaja)
      daj    { gid }            kdor se vrne ali opazi vrzel
-     utrip  { gid, term, h, seq, got, end }   vodja vsaki 2 s
+     utrip  { gid, term, h, seq, end }   vodja vsaki 2 s
+     mini   { gid, term, h, at, … } · mi, pos { gid, … }   mini igra v živo; opis v net/mini.js
      grem   { gid }            igralec zapušča mizo · vzklik { gid, i }
    term (mandat) zraste ob vsakem prevzemu: višji mandat vedno velja, zato se uskladita tudi dva, ki hkrati mislita, da vodita. */
-import { act, createGame, current, legal, placesOf } from '../engine/game.js';
+import { act, createGame, current, legal } from '../engine/game.js';
 import { NEUTRAL, choose as botChoice } from '../engine/bots.js';
-import { autoScores, miniSeed } from '../engine/auto.js';
-import { ANNOUNCE, HELLO, ROOM, THINK, total } from '../engine/tempo.js';
+import { miniSeed } from '../engine/auto.js';
+import { ANNOUNCE, HELLO, LIVE, ROOM, THINK, total } from '../engine/tempo.js';
+import { createMini } from './mini.js';
 
 export const EMOTES = ['🍻', '😂', '😱', '😈'];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-/** Koliko časa vsi predvajajo dogodke koraka (z razglasitvijo mini igre). */
-export const busy = events => total(events) + (events.some(e => e.type === 'places') ? ROOM.result : 0);
 
 /**
  * uid = jaz, gid = partija; hostId() in present() → kdo je host sobe in kdo je prisoten; send(type, payload) vsem.
- * onStep({ state, events, jump, same }) ob vsakem novem koraku, onInfo() ob spremembi zbranih točk, onEmote(sedež, i).
- * make() → { seats: [{ uid | null, name, bot, who }], seed, rounds } za novo partijo; back = vrnitev (najprej vprašaj druge), saved/save = shramba zavihka.
+ * onStep({ state, events, jump, same }) ob vsakem novem koraku, onMini() ob spremembi mini igre, onEmote(sedež, i).
+ * make() → { seats: [{ uid | null, name, bot, who }], seed, rounds, mini? (vedno ista mini igra, za preizkus) } za novo partijo; back = vrnitev (najprej vprašaj druge), saved/save = shramba zavihka.
  */
-export function createNode({ uid, gid, hostId, present, send, make, onStep = () => {}, onInfo = () => {}, onEmote = () => {}, now = Date.now, rand = Math.random, back = false, saved = null, save = () => {} }) {
+export function createNode({ uid, gid, hostId, present, send, make, onStep = () => {}, onMini = () => {}, onEmote = () => {}, now = Date.now, rand = Math.random, back = false, saved = null, save = () => {} }) {
   let g = saved, lead = false, pending = null, sentAt = 0, askedAt = -1e9, beatAt = -1e9, heardAt = now(), replyAt = -1e9;
   const born = now(), missing = new Map(), gone = new Map(), emoted = new Map();
 
   const rank = p => (!g ? 1 : p.term - g.term || (p.h > g.h ? 1 : p.h < g.h ? -1 : 0));
+  const mini = createMini({
+    now, onChange: () => onMini(), lead: () => lead, seat: () => seatOf(uid),
+    send: (type, p) => send(type, type === 'mini' ? { gid, term: g.term, h: g.h, at: g.at, ...p } : { gid, ...p }),
+    skills: () => g.state.players.map(p => (p.bot || NEUTRAL).skill),
+    humans: () => g.roster.flatMap(([id, away], i) => (id && !away ? [i] : [])),
+    here: i => !missing.has(g.roster[i][0]) && !gone.has(g.roster[i][0]),
+    away: i => { const id = g.roster[i][0]; return id !== uid && (gone.has(id) || now() - (missing.get(id) ?? now()) >= LIVE.out); },
+    finish: places => step({ type: 'mini', places }),
+  });
   const seatOf = id => (g ? g.roster.findIndex(r => r[0] === id) : -1);
-  const wire = (events, full) => ({ gid, term: g.term, h: g.h, seq: g.seq, at: g.at, t: now() - g.activeAt, state: g.state, events, roster: g.roster, got: Object.keys(g.got).map(Number), ...(full ? { who: g.who } : {}) });
-  const emit = (events, jump, unchanged) => { save(g); onStep({ state: g.state, events, jump, same: unchanged }); };
+  const wire = (events, full) => ({ gid, term: g.term, h: g.h, seq: g.seq, at: g.at, t: now() - g.activeAt, state: g.state, events, roster: g.roster, ...(mini.m ? { mini: mini.wire() } : {}), ...(full ? { who: g.who } : {}) });
+  const emit = (events, jump, unchanged) => { save(mini.m ? { ...g, mini: mini.wire() } : g); onStep({ state: g.state, events, jump, same: unchanged }); };
   const ask = () => { if (now() - askedAt >= ROOM.resend) { askedAt = now(); send('daj', { gid }); } };
   const reply = () => { if (now() - replyAt >= 300) { replyAt = now(); send('korak', wire([], true)); } };
-  const beat = () => { beatAt = now(); send('utrip', { gid, term: g.term, h: uid, seq: g.seq, got: Object.keys(g.got).map(Number), end: g.state.phase === 'end' }); };
+  const beat = () => { beatAt = now(); send('utrip', { gid, term: g.term, h: uid, seq: g.seq, end: g.state.phase === 'end' }); };
 
   /* --- vodja --- */
   function step(a) {
     const r = act(g.state, a);
-    Object.assign(g, { state: r.state, seq: g.seq + 1, at: g.seq + 1, activeAt: now() + busy(r.events), got: {} });
+    Object.assign(g, { state: r.state, seq: g.seq + 1, at: g.seq + 1, activeAt: now() + total(r.events) });
     pending = null;
+    if (r.state.phase === 'mini') mini.open({ at: g.at, id: r.state.minis[r.state.round - 1], seed: miniSeed(r.state), since: g.activeAt + ANNOUNCE }); else mini.close();
     send('korak', wire(r.events));
     emit(r.events, false, false);
   }
   function start() {
-    const { seats, seed, rounds } = make();
+    const { seats, seed, rounds, mini: only } = make();
     const state = createGame({ seed, rounds, players: seats.map(p => ({ name: p.name, bot: p.uid ? null : p.bot })) });
-    g = { term: 1, h: uid, seq: 1, at: 1, state, roster: seats.map(p => [p.uid || null, false]), who: seats.map(p => p.who || null), got: {}, activeAt: now() + HELLO };
+    if (only) state.minis = state.minis.map(() => only);
+    g = { term: 1, h: uid, seq: 1, at: 1, state, roster: seats.map(p => [p.uid || null, false]), who: seats.map(p => p.who || null), activeAt: now() + HELLO };
     lead = true;
     send('korak', wire([], true));
     emit([], true, false);
   }
   function takeOver() {
-    Object.assign(g, { term: g.term + 1, h: uid, seq: g.seq + 1, got: {}, activeAt: Math.max(g.activeAt, now()) });
+    Object.assign(g, { term: g.term + 1, h: uid, seq: g.seq + 1, activeAt: Math.max(g.activeAt, now()) });
     lead = true;
+    mini.takeOver();
     send('korak', wire([], true));
     emit([], false, true);
     if (pending) receive(pending, uid);
@@ -60,11 +72,7 @@ export function createNode({ uid, gid, hostId, present, send, make, onStep = () 
   function receive({ seq, a }, from) {
     const i = seatOf(from), s = g.state;
     if (i < 0 || seq !== g.at || !a) return;
-    if (s.phase === 'mini') {
-      if (a.type !== 'mini' || !Number.isFinite(a.score) || i in g.got) return;
-      g.got[i] = a.score;
-      beat(); onInfo();
-    } else if (s.phase !== 'end' && s.phase !== 'rule' && current(s) === i && legal(s).some(l => same(l, a))) step(a);
+    if (s.phase !== 'mini' && s.phase !== 'end' && s.phase !== 'rule' && current(s) === i && legal(s).some(l => same(l, a))) step(a);
   }
   function roster() {
     let change = false;
@@ -83,17 +91,9 @@ export function createNode({ uid, gid, hostId, present, send, make, onStep = () 
   }
   function advance() {
     const s = g.state, e = now() - g.activeAt;
+    if (s.phase === 'mini') { mini.tick(); return; }
     if (s.phase === 'end' || e < 0) return;
     if (s.phase === 'rule') { step({ type: 'next' }); return; }
-    if (s.phase === 'mini') {
-      const people = g.roster.flatMap(([id, away], i) => (id && !away ? [i] : []));
-      const done = people.length ? people.every(i => i in g.got) : e >= ANNOUNCE + 3000;
-      if (!done && e < ANNOUNCE + ROOM.mini) return;
-      // ZAČASNO (do faze 04): vsak je igral zase, bote in odsotne odigra host; kdor točk ni poslal, ima 0
-      const bots = autoScores(s.minis[s.round - 1], miniSeed(s), s.players.map(p => (p.bot || NEUTRAL).skill));
-      step({ type: 'mini', places: placesOf(s.players.map((_, i) => g.got[i] ?? (people.includes(i) ? 0 : bots[i]))) });
-      return;
-    }
     const i = current(s), [id, away] = g.roster[i];
     if (!id || away) { if (e >= THINK[s.phase]) step(botChoice(s, i, rand)); } else if (e >= ROOM.turn) step(s.phase === 'roll' ? { type: 'roll' } : botChoice(s, i, rand));
   }
@@ -101,12 +101,14 @@ export function createNode({ uid, gid, hostId, present, send, make, onStep = () 
   /* --- vsi --- */
   function adopt(p) {
     const next = p.seq === g?.seq + 1 && p.events.length > 0, unchanged = !!g && same(p.state, g.state);
+    const renew = !g || p.term !== g.term || p.at !== g.at;
     if (lead && p.h !== uid) lead = false;
-    g = { term: p.term, h: p.h, seq: p.seq, at: p.at, state: p.state, roster: p.roster, who: p.who || g?.who || null, got: Object.fromEntries((p.got || []).map(i => [i, g?.at === p.at ? g.got[i] ?? 0 : 0])), activeAt: now() - p.t };
+    g = { term: p.term, h: p.h, seq: p.seq, at: p.at, state: p.state, roster: p.roster, who: p.who || g?.who || null, activeAt: now() - p.t };
     if (pending && pending.seq !== g.at) pending = null;
     heardAt = now();
     if (pending) sentAt = -1e9;                              // nov host morda moje izbire nima: pošlji takoj
     if (!g.who) ask();
+    if (p.mini) mini.take(p.mini, renew); else mini.close();
     emit(p.events, !next && !unchanged, unchanged);
   }
   function onMessage(type, p, from) {
@@ -116,6 +118,7 @@ export function createNode({ uid, gid, hostId, present, send, make, onStep = () 
       if (from === uid) return;
       const r = rank(p);
       if (r > 0 || (r === 0 && p.seq > g.seq)) { if (p.h === uid) lead = false; adopt(p); } else if (r === 0 && p.seq === g.seq && !g.who && p.who) { g.who = p.who; emit([], true, false); }
+      else if (r === 0 && p.at === g.at && !lead) mini.take(p.mini);
     } else if (type === 'utrip') {
       if (from === uid || from !== p.h) return;
       const r = rank(p);
@@ -123,8 +126,15 @@ export function createNode({ uid, gid, hostId, present, send, make, onStep = () 
       else if (r === 0) {
         heardAt = now();
         if (p.seq < g.seq) reply();                          // host je po osvežitvi pozabil del partije
-        else { const got = Object.fromEntries((p.got || []).map(i => [i, 0])); if (!same(Object.keys(got), Object.keys(g.got))) { g.got = got; onInfo(); } }
       }
+    } else if (type === 'mini') {
+      if (from === uid || from !== p.h) return;
+      const r = rank(p);
+      if (r === 0 && p.at === g.at) { heardAt = now(); mini.take(p); } else if (r > 0 || (r === 0 && p.at > g.at)) ask();
+    } else if (type === 'pos') {
+      if (from !== uid && !lead && from === g?.h) { heardAt = now(); mini.absorb(p); return; }
+    } else if (type === 'mi') {
+      if (lead && from !== uid) mini.receive(seatOf(from), p);
     } else if (type === 'daj') { if (from !== uid) { gone.delete(from); if (g && (lead || from === g.h || from === hostId())) reply(); } }
     else if (type === 'akcija') { if (lead && from !== uid) receive(p, from); }
     else if (type === 'grem') gone.set(from, now());
@@ -149,32 +159,31 @@ export function createNode({ uid, gid, hostId, present, send, make, onStep = () 
     if (!g) { if (host && settled) start(); else if (settled) ask(); return; }
     const lost = g.h === uid ? settled : gone.has(g.h) || T - (missing.get(g.h) ?? T) >= ROOM.host;
     if (host && lost) { takeOver(); return; }
+    mini.tick();
     if (T - heardAt > ROOM.beat * 2.5) ask();
-    if (pending && !(pending.a.type === 'mini' && seatOf(uid) in g.got) && T - sentAt >= ROOM.resend) { sentAt = T; send('akcija', { gid, ...pending }); }
+    if (pending && T - sentAt >= ROOM.resend) { sentAt = T; send('akcija', { gid, ...pending }); }
   }
-  /** Moja izbira ({ type: 'mini', score } za mini igro); pošilja se, dokler je korak ne potrdi. Točke si zapomnim do konca mini igre, ker jih nov host nima. */
+  /** Moja izbira; pošilja se, dokler je korak ne potrdi. */
   function choose(a) {
     pending = { seq: g.at, a };
     if (lead) receive(pending, uid); else { sentAt = now(); send('akcija', { gid, ...pending }); }
   }
+  if (g?.mini) { mini.take(g.mini, true); delete g.mini; }
   let mine = -1e9;
   return {
-    gid, onMessage, tick, choose,
+    gid, mini, onMessage, tick, choose,
     leave() { send('grem', { gid }); },
     /** Pošlje vzklik; false, če je od prejšnjega premalo časa. */
     emote(i) { if (now() - mine < ROOM.emote) return false; mine = now(); send('vzklik', { gid, i }); return true; },
     get state() { return g?.state || null; }, get roster() { return g?.roster || []; }, get who() { return g?.who || null; },
     get seq() { return g?.seq || 0; }, get term() { return g?.term || 0; }, get lead() { return lead; }, get seat() { return seatOf(uid); },
-    /** Ali je moja izbira že oddana (čaka na potrditev ali so točke zbrane). */
-    get sent() { return !!pending || (g?.state.phase === 'mini' && seatOf(uid) in g.got); },
-    /** Sedeži ljudi, katerih točke mini igre še manjkajo. */
-    waiting() { return g ? g.roster.flatMap(([id, away], i) => (id && !away && !(i in g.got) && !(id === uid && pending) ? [i] : [])) : []; },
+    /** Ali je moja izbira že oddana in čaka na potrditev. */
+    get sent() { return !!pending; },
     get activeAt() { return g?.activeAt ?? 0; },
-    /** Do kdaj ima čas igralec na potezi oziroma vsi v mini igri; null, če nihče ne odšteva. */
+    /** Do kdaj ima čas igralec na potezi; null, če nihče ne odšteva (mini igra ima svoje roke). */
     deadline() {
       const s = g?.state;
-      if (!s || s.phase === 'end' || s.phase === 'rule') return null;
-      if (s.phase === 'mini') return g.activeAt + ANNOUNCE + ROOM.mini;
+      if (!s || ['end', 'rule', 'mini'].includes(s.phase)) return null;
       const [id, away] = g.roster[current(s)];
       return id && !away ? g.activeAt + ROOM.turn : null;
     },

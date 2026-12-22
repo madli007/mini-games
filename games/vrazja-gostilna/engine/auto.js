@@ -2,10 +2,8 @@
 import { rng } from '../../../shared/util.js';
 import { act, createGame, current, placesOf } from './game.js';
 import { GUESTS, NEUTRAL, choose } from './bots.js';
-import { callPoints, callsOf, levels, pourScore, poursOf, times } from './skill.js';
+import { LOGIC, tally } from './minis.js';
 import { createTray, stepTray, trayBots, trayDone, trayRands, trayScores } from './tray.js';
-
-const total = (n, rounds) => rounds.reduce((sum, pts) => sum.map((v, j) => v + pts[j]), Array(n).fill(0));
 
 /** Pladenj, na katerem igrajo sami boti; vrne končni svet. */
 export function autoTray(seed, skills) {
@@ -16,8 +14,8 @@ export function autoTray(seed, skills) {
 /** Točke mini igre, kot jih dosežejo boti z danimi spretnostmi. */
 export function autoScores(id, seed, skills) {
   if (id === 'pladenj') return trayScores(autoTray(seed, skills));
-  if (id === 'pivo') return total(skills.length, poursOf(seed).map((p, i) => levels(seed, i, p, skills, -1).map(v => pourScore(p, v))));
-  return total(skills.length, callsOf(seed).map((c, i) => callPoints(times(seed, i, c, skills, -1))));
+  const L = LOGIC[id];
+  return tally(id, seed, Array.from({ length: L.rounds }, (_, i) => skills.map((k, j) => L.bot(seed, i, j, k))), skills.length);
 }
 /** Seme mini igre v trenutnem krogu. */
 export const miniSeed = s => `${s.seed}:mini:${s.round}`;

@@ -4,6 +4,8 @@ const botRand = (seed, id, i) => rng(`${seed}:bot:${id}:${i}`);
 
 /* --- Toči do črte: drži za točenje, spusti pri črti --- */
 export const POURS = 3;
+/** Najvišji nivo (malo čez rob) in koliko ms ima igralec, da začne točiti. */
+export const OVER = 1.02, POUR_WAIT = 8000;
 export const makePour = (rand, i) => ({ speed: 0.26 + i * 0.09 + rand() * 0.08, accel: 0.05 + i * 0.05, target: 0.62 + rand() * 0.28 });
 export const level = (p, t) => p.speed * t + p.accel * t * t;
 export const timeTo = (p, y) => (-p.speed + Math.sqrt(p.speed ** 2 + 4 * p.accel * y)) / (2 * p.accel);
@@ -20,6 +22,8 @@ export const levels = (seed, i, p, skills, me, mine) => skills.map((k, j) => (j 
 
 /* --- Na zdravje!: tapni samo ob pravem vzkliku --- */
 export const CALLS = 5, WINDOW = 1600;
+/** Kako dolgo je lažni vzklik na zaslonu (ms). */
+export const FAKE_MS = 620;
 /** Posebna časa klica: prezgodaj in prepozno (števili, da gresta v JSON). */
 export const EARLY = -1, LATE = 99999;
 export const FAKES = ['NA ZDRAV … ilišče!', 'NA SONCE!', 'NA ZDRAVNIKA!', 'NAZDRAVLJE … nega?', 'NA ZADRAVEC!', 'NA MORJE!', 'NA RAČUN!', 'ZDRAVO!'];

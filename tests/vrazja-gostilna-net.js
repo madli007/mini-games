@@ -4,14 +4,33 @@ import { act, current } from '../games/vrazja-gostilna/engine/game.js';
 import { choose as botChoice, guests } from '../games/vrazja-gostilna/engine/bots.js';
 import { ROOM } from '../games/vrazja-gostilna/engine/tempo.js';
 import { createNode } from '../games/vrazja-gostilna/net/protocol.js';
+import { LOGIC } from '../games/vrazja-gostilna/engine/minis.js';
+import { VMAX, botTray } from '../games/vrazja-gostilna/engine/tray.js';
 
 const COSMETICS = { frame: 'okvir-zlata-krona', name: 'ime-mavrica', title: 'naslov-kralj-mize', badge: 'znacka-pivo', bg: 'ozadje-gostilna' };
 
-/** Navidezna soba: people naprav (prva je host) in boti do size. Vsaka pošiljka gre skozi JSON kot v resnici. */
-function world({ seed, people = 3, size = 4, rounds = 2, loss = 0, dup = 0, lag = [20, 20], humans = true }) {
-  const r = rng('net:' + seed), W = { t: 0, q: [], nodes: new Map(), host: 'u0', here: new Set(), max: 0, sent: 0, applied: [], block: null };
+/** Človek v mini igri: pripravljen po kratkem premisleku, naključni rezultati, na pladnju igra kot bot po tem, kar vidi na svoji napravi. */
+function human(n, T, r, dt) {
+  const M = n.node.mini, m = M.m;
+  if (!m || M.seat < 0) return;
+  if (n.mid !== m.mid + m.stage + m.round) { n.mid = m.mid + m.stage + m.round; n.due = T + 200 + r() * 1500; }
+  if (m.stage === 'uvod') { if (T >= n.due) M.ready(); return; }
+  if (m.stage !== 'igra' || !M.playing) return;
+  if (LOGIC[m.id].kind === 'vzporedna') { if (T >= n.due + 1500) M.submit(m.round, m.id === 'pivo' ? 0.5 + r() * 0.5 : 200 + r() * 500); return; }
+  const w = M.view(), me = w?.mugs[M.seat];
+  if (!me?.alive || w.t < 0) return;
+  me.think = n.think ??= 0.5;
+  const vx = me.vx, vy = me.vy;
+  w.events.length = 0;
+  botTray(w, M.seat, n.skill ?? 0.5, r, dt / 1000);
+  n.think = me.think;
+  if (w.events.length) { n.shoves = (n.shoves || 0) + 1; M.push((me.vx - vx * 0.3) / VMAX, (me.vy - vy * 0.3) / VMAX); }
+}
+/** Navidezna soba: people naprav (prva je host) in boti do size. Vsaka pošiljka gre skozi JSON kot v resnici. mini = vedno ista mini igra. */
+export function world({ seed, people = 3, size = 4, rounds = 2, loss = 0, dup = 0, lag = [20, 20], humans = true, mini = null }) {
+  const r = rng('net:' + seed), W = { t: 0, q: [], nodes: new Map(), host: 'u0', here: new Set(), max: 0, sent: 0, by: {}, applied: [], block: null };
   const id = i => 'u' + i, uids = Array.from({ length: people }, (_, i) => id(i));
-  const make = () => ({ seed: String(seed), rounds, seats: [...uids.map(u => ({ uid: u, name: 'Igralec ' + u, bot: null, who: { avatar: { emoji: '🙂', color: '#ffd23f' }, equipped: COSMETICS } })), ...guests(size - people).map(g => ({ uid: null, ...g }))] });
+  const make = () => ({ seed: String(seed), rounds, mini, seats: [...uids.map(u => ({ uid: u, name: 'Igralec ' + u, bot: null, who: { avatar: { emoji: '🙂', color: '#ffd23f' }, equipped: COSMETICS } })), ...guests(size - people).map(g => ({ uid: null, ...g }))] });
   W.add = (u, opt = {}) => {
     const n = { u, plan: null, hist: [], view: new Set(W.here), saved: null };
     n.node = createNode({
@@ -19,7 +38,7 @@ function world({ seed, people = 3, size = 4, rounds = 2, loss = 0, dup = 0, lag 
       onStep: e => { n.hist.push({ at: W.t, ...e }); if (n.node?.lead && !e.same && e.events.length) W.applied.push(JSON.stringify(e.state)); },
       send: (type, p) => {
         const m = JSON.stringify(p);
-        W.sent++;
+        W.sent++; W.by[u] = (W.by[u] || 0) + 1; W.onSend?.(type, u, p);
         if (type === 'korak') W.max = Math.max(W.max, new TextEncoder().encode(m).length);
         for (const to of W.nodes.keys()) for (let k = r() < dup ? 2 : 1; k > 0; k--) if (r() >= loss && !W.block?.(type, u, to)) W.q.push({ at: W.t + lag[0] + r() * (lag[1] - lag[0]), to, type, m, from: u });
       },
@@ -34,12 +53,13 @@ function world({ seed, people = 3, size = 4, rounds = 2, loss = 0, dup = 0, lag 
     W.q = W.q.filter(m => m.at > W.t);
     for (const m of due) W.nodes.get(m.to)?.node.onMessage(m.type, JSON.parse(m.m), m.from);
     if (W.hostGone && W.t >= W.hostGone) { W.hostGone = 0; if (!W.here.has(W.host)) W.host = [...W.here].sort()[0]; }
-    for (const n of W.nodes.values()) {
+    for (const n of [...W.nodes.values()]) {
       n.node.tick();
+      if (humans) human(n, W.t, r, ms);
       const s = n.node.state, i = n.node.seat;
-      if (!humans || !s || i < 0 || s.phase === 'end' || n.node.sent || W.t < n.node.activeAt || (s.phase !== 'mini' && (s.phase === 'rule' || current(s) !== i))) { if (!n.node.sent) n.plan = null; continue; }
-      n.plan ??= W.t + 200 + r() * (s.phase === 'mini' ? 9000 : 1500);
-      if (W.t >= n.plan) { n.plan = null; n.node.choose(s.phase === 'mini' ? { type: 'mini', score: Math.floor(r() * 20) } : botChoice(s, i, r)); }
+      if (!humans || !s || i < 0 || s.phase === 'end' || n.node.sent || W.t < n.node.activeAt || s.phase === 'mini' || s.phase === 'rule' || current(s) !== i) { if (!n.node.sent) n.plan = null; continue; }
+      n.plan ??= W.t + 200 + r() * 1500;
+      if (W.t >= n.plan) { n.plan = null; n.node.choose(botChoice(s, i, r)); }
     }
   };
   W.run = (stop, limit = 60 * 60 * 1000) => { const end = W.t + limit; while (!stop() && W.t < end) W.tick(); return stop(); };
@@ -76,21 +96,20 @@ export function vrazjaGostilnaNetTests(test, { eq, ok }) {
     ok(took >= 95, 'prevzemov ' + took);
     return `${took} prevzemov`;
   });
-  T('host odide na razcepu, pri stavi, med izbiro zadnjega in v mini igri; nepotrjena izbira se pošlje novemu', () => {
-    for (const phase of ['fork', 'bet', 'power', 'mini']) {
+  T('host odide na razcepu, pri stavi in med izbiro zadnjega; nepotrjena izbira se pošlje novemu', () => {
+    for (const phase of ['fork', 'bet', 'power']) {
       let found = false;
       for (let i = 0; i < 40 && !found; i++) {
         const W = world({ seed: phase + i, rounds: 3 }), u2 = W.nodes.get('u2').node;
-        if (!W.run(() => u2.state?.phase === phase && W.t >= u2.activeAt && (phase === 'mini' || turn(W, 'u2')) || W.ended()) || u2.state.phase !== phase) continue;
+        if (!W.run(() => u2.state?.phase === phase && turn(W, 'u2') || W.ended()) || u2.state.phase !== phase) continue;
         found = true;
         const before = u2.seq, s = u2.state;
         W.block = (type, from) => type === 'akcija' && from === 'u2' && W.host === 'u0';      // stari host izbire nikoli ne dobi
-        const a = phase === 'mini' ? { type: 'mini', score: 99 } : botChoice(s, u2.seat, rng('a'));
+        const a = botChoice(s, u2.seat, rng('a'));
         u2.choose(a);
         W.drop('u0');
         W.run(() => u2.state.phase !== phase || u2.seq > before + 3, 90000);
-        if (phase !== 'mini') { const h = W.nodes.get('u1').hist.find(e => e.events.length && e.at > W.t - 90000 && JSON.stringify(e.state) === JSON.stringify(act(s, a).state)); ok(h, phase + ': izbira se ni izvedla'); }
-        else eq(u2.state.places[2], 1, 'točke niso prišle do novega hosta');
+        const h = W.nodes.get('u1').hist.find(e => e.events.length && e.at > W.t - 90000 && JSON.stringify(e.state) === JSON.stringify(act(s, a).state)); ok(h, phase + ': izbira se ni izvedla');
         ok(W.run(W.ended) && W.run(W.equal, 10000), phase + ': konec');
       }
       ok(found, 'ni primera za ' + phase);
@@ -153,8 +172,8 @@ export function vrazjaGostilnaNetTests(test, { eq, ok }) {
     ok(W.run(() => !a.lead && a.seq === b.seq && W.equal(), 8000), 'uskladitev');
     ok(W.run(W.ended) && W.run(W.equal, 10000)); eq(W.list().filter(n => n.lead).length, 1);
   });
-  T('kdor je prisoten in ne igra, ne ustavi partije: 20 s na potezo, mini igra 60 s', () => {
-    const W = world({ seed: 'spi', people: 2, size: 2, rounds: 1, humans: false }), h = W.nodes.get('u0');
+  T('kdor je prisoten in ne igra, ne ustavi partije: 20 s na potezo, v mini igri vsak krog do roka', () => {
+    const W = world({ seed: 'spi', people: 2, size: 2, rounds: 1, humans: false, mini: 'zdravje' }), h = W.nodes.get('u0');
     ok(W.run(W.ended, 15 * 60000));
     const rolls = h.hist.filter(e => e.events[0]?.type === 'dice'), places = h.hist.find(e => e.events[0]?.type === 'places');
     eq(rolls.length, 2); ok(rolls[0].at >= ROOM.turn && rolls.every(e => e.events[0].dice.length === 1));

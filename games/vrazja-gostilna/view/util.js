@@ -32,3 +32,15 @@ export const click = (el, signal) => new Promise((res, rej) => {
   el.addEventListener('click', () => res(), { once: true });
   signal.addEventListener('abort', () => rej(new Quit()), { once: true });
 });
+/** Zaslon med partijo ne ugasne (telefon na mizi bi sicer izpadel iz sobe); napake se tiho prezrejo. */
+export function keepAwake(signal) {
+  let lock = null;
+  const ask = async () => {
+    if (lock || signal.aborted || document.visibilityState !== 'visible' || !navigator.wakeLock) return;
+    lock = {};
+    try { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); if (signal.aborted) await lock?.release(); } catch { lock = null; }
+  };
+  document.addEventListener('visibilitychange', ask, { signal });
+  signal.addEventListener('abort', () => lock?.release?.().catch(() => {}), { once: true });
+  ask();
+}

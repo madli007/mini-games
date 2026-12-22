@@ -3,13 +3,13 @@ import { hub, ui } from '../../../shared/hub.js';
 import * as storage from '../../../shared/storage.js';
 import { MAX_PLAYERS, MIN_PLAYERS, ROUNDS, current, prizes } from '../engine/game.js';
 import { GUESTS, guests } from '../engine/bots.js';
-import { miniSeed } from '../engine/auto.js';
 import { ANNOUNCE, HELLO, ROOM } from '../engine/tempo.js';
 import { choose, distances } from '../view/choose.js';
 import { createPlayer } from '../view/play.js';
 import { line } from '../view/devil.js';
 import { COLORS, Quit, esc, wait } from '../view/util.js';
-import { GAMES, runMini, showPlaces } from '../mini/frame.js';
+import { showMini } from '../mini/frame.js';
+import { ticker, wrapRoom } from './clock.js';
 import { EMOTES, createNode } from './protocol.js';
 
 const $ = id => document.getElementById(id);
@@ -19,10 +19,10 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 
 /**
  * session(run) zažene edino odprto partijo, show(zaslon), finish(...) pokaže konec, menu() se vrne na začetek, quit() vpraša za izhod.
- * query = { seed, rounds } za preizkus.
+ * query = { seed, rounds, mini, bad: { lag, loss } } za preizkus.
  */
 export function createOnline({ session, show, finish, menu, quit, query = {} }) {
-  let room = null, node = null, lobby = null, timer = 0, offs = [], view = null, endAt = 0;
+  let room = null, node = null, lobby = null, wire = null, timer = null, offs = [], view = null, endAt = 0;
 
   /* ------------------------------------------------------------ soba */
   const fail = async e => {
@@ -43,10 +43,11 @@ export function createOnline({ session, show, finish, menu, quit, query = {} }) 
   function enter(r) {
     drop();
     room = r;
+    wire = wrapRoom(r, query.bad);
     const to = type => (p, from) => node?.onMessage(type, p, from);
     offs = [
-      ...['korak', 'daj', 'akcija', 'grem', 'vzklik'].map(t => r.on(t, to(t))),
-      r.on('utrip', (p, from) => {
+      ...['korak', 'daj', 'akcija', 'grem', 'vzklik', 'mini', 'mi', 'pos'].map(t => wire.on(t, to(t))),
+      wire.on('utrip', (p, from) => {
         // začetek se je na poti izgubil: partija teče, jaz pa sem še v lobbyju
         if (p?.gid && p.gid !== node?.gid && !p.end && from === r.hostId) open({ ...r.settings, gid: p.gid }, true);
         node?.onMessage('utrip', p, from);
@@ -55,19 +56,20 @@ export function createOnline({ session, show, finish, menu, quit, query = {} }) 
       r.on('hostChanged', ({ hostId }) => { if (hostId === hub.userId && node?.state && !lobby) ui.toast('Host je odšel, mizo vodiš ti.', { icon: '👑' }); }),
       r.on('kicked', () => { drop(); ui.toast('Host te je odstranil iz sobe.', { icon: '🚪' }); menu(); }),
     ];
-    timer = setInterval(tick, 250);                          // teče tudi v skritem zavihku (tam največ enkrat na sekundo)
+    timer = ticker(tick, 250);                               // teče tudi v skritem zavihku
     if (r.status === 'playing' && r.settings.gid) open(r.settings, true); else showLobby();
   }
   function drop() {
-    clearInterval(timer);
+    timer?.stop();
     offs.forEach(f => f());
     lobby?.destroy();
-    room = node = lobby = view = null; offs = [];
+    room = node = lobby = view = wire = timer = null; offs = [];
     $('clock').hidden = true;
   }
   async function leave() { const r = room; node?.leave(); drop(); await r?.leave(); }
   function tick() {
     node?.tick();
+    timer?.set(node?.lead && node.mini.busy ? 33 : 250);       // skupno mini igro računam pogosteje
     clock();
     // po koncu je soba spet lobby, da lahko pridejo novi in se začne nova runda
     if (node?.state?.phase === 'end' && room.isHost && room.status === 'playing') { endAt ||= Date.now(); if (Date.now() - endAt > 3000) { endAt = Infinity; room.setStatus('lobby').catch(() => { endAt = 0; }); } }
@@ -104,16 +106,16 @@ export function createOnline({ session, show, finish, menu, quit, query = {} }) 
     lobby?.destroy();
     lobby = null; endAt = 0;
     const key = `vrazja-gostilna:soba:${room.code}`, old = back ? storage.load(key, null, 'session') : null;
-    const T = view = { queue: [], wake: null, onEmote: () => {}, refresh: () => {} }, r = room;
+    const T = view = { queue: [], wake: null, onEmote: () => {}, mini: new Set() }, r = room, out = wire;
     node = createNode({
       uid: hub.userId, gid: settings.gid, back, saved: old?.gid === settings.gid ? old.g : null,
-      hostId: () => r.hostId, present: () => r.players.map(p => p.id), send: (t, p) => r.send(t, p),
-      make: () => ({ seats: seats(settings), seed: settings.seed || settings.gid, rounds: query.rounds || LENGTHS[settings.length] || ROUNDS }),
+      hostId: () => r.hostId, present: () => r.players.map(p => p.id), send: (t, p) => out.send(t, p),
+      make: () => ({ seats: seats(settings), seed: settings.seed || settings.gid, rounds: query.rounds || LENGTHS[settings.length] || ROUNDS, mini: query.mini }),
       save: g => storage.save(key, { gid: settings.gid, g }, 'session'),
-      onStep: e => { T.queue.push(e); T.wake?.(); }, onInfo: () => T.refresh(), onEmote: (i, e) => T.onEmote(i, e),
+      onStep: e => { T.queue.push(e); T.wake?.(); }, onMini: () => { T.mini.forEach(f => f()); }, onEmote: (i, e) => T.onEmote(i, e),
     });
     const n = node;
-    window.__gostilna = () => ({ s: n.state, me: n.seat, node: n });     // za preizkus v konzoli
+    window.__gostilna = () => ({ s: n.state, me: n.seat, node: n, sent: out.sent });     // za preizkus v konzoli
     if (n.state) T.queue.push({ state: n.state, events: [], jump: true });
     session(own => { own.leave = leave; own.online = true; return table(own, n, T, back); });
     n.tick();
@@ -144,8 +146,7 @@ export function createOnline({ session, show, finish, menu, quit, query = {} }) 
     function waiting() {
       const s = n.state;
       if (!s || s.phase === 'end') return;
-      const late = s.phase === 'mini' ? n.waiting().map(i => esc(list[i].name)) : [];
-      const text = s.phase === 'mini' ? (me >= 0 && !n.sent ? 'Takoj bo mini igra …' : late.length ? `Še igrajo: <b>${late.join(', ')}</b>` : 'Vrag šteje točke …') : s.phase === 'rule' ? 'Vrag si izmišljuje pravilo …' : current(s) === me ? 'Potrjujem izbiro …' : `Na potezi: <b>${esc(list[current(s)].name)}</b>`;
+      const text = s.phase === 'mini' ? 'Takoj bo mini igra …' : s.phase === 'rule' ? 'Vrag si izmišljuje pravilo …' : current(s) === me ? 'Potrjujem izbiro …' : `Na potezi: <b>${esc(list[current(s)].name)}</b>`;
       const html = `<p class="wait">${text}<small>Do ključa: ${distances(s, me)}</small></p>`;
       const box = $('acts').querySelector('.waitbox');
       if (box) { if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; } return; }
@@ -166,7 +167,7 @@ export function createOnline({ session, show, finish, menu, quit, query = {} }) 
     };
 
     /* --- moja izbira ali čakanje; teče ob vrsti korakov in jo nov korak prekine --- */
-    const mode = s => (s.phase === 'end' ? 'end' : me < 0 || n.sent ? 'wait' : s.phase === 'mini' ? 'mini' : s.phase !== 'rule' && current(s) === me ? 'turn' : 'wait');
+    const mode = s => (s.phase === 'end' ? 'end' : s.phase === 'mini' ? 'mini' : me < 0 || n.sent ? 'wait' : s.phase !== 'rule' && current(s) === me ? 'turn' : 'wait');
     function prompt() {
       const s = n.state, m = mode(s);
       if (run && run.mode === m) { if (m === 'wait') waiting(); return; }
@@ -180,23 +181,20 @@ export function createOnline({ session, show, finish, menu, quit, query = {} }) 
           if (s.phase === 'power') v.say(`<b>${esc(list[current(s)].name)} je na zadnjem mestu</b>. Kaj bo na plošči drugače?`);
           return;
         }
-        let a;
-        if (m === 'turn') a = await choose(s, me, { say: v.say, signal: ac.signal });
-        else {
+        if (m === 'mini') {
           $('acts').innerHTML = '';
           v.say('Dovolj sprehajanja. Mini igra!', 'laugh');
-          await wait(ANNOUNCE, ac.signal);
-          const note = s.players[me].bet ? 'Tvoja stava nase velja: zmagaj!' : `${s.rule === 'dvojno' ? 'Vrag časti, nagrade so dvojne' : 'Nagrade'}: ${prizes(s).join(', ')} cekinov.`;
-          // ZAČASNO (do faze 04): vsak igra zase proti botom, host zbere točke
-          const { scores } = await runMini(s.minis[s.round - 1], { players: list, me, seed: miniSeed(s), note, board: false, signal: ac.signal, onQuit: quit });
-          a = { type: 'mini', score: scores[me] };
+          await wait(Math.min(ANNOUNCE, Math.max(0, -n.mini.since)), ac.signal);
+          const note = s.players[me]?.bet ? 'Tvoja stava nase velja: zmagaj!' : `${s.rule === 'dvojno' ? 'Vrag časti, nagrade so dvojne' : 'Nagrade'}: ${prizes(s).join(', ')} cekinov.`;
+          await showMini(n.mini, { watch: f => { T.mini.add(f); return () => T.mini.delete(f); }, players: list, note, signal: ac.signal, onQuit: quit });
+          return;                                            // naslednji korak pošlje host
         }
+        const a = await choose(s, me, { say: v.say, signal: ac.signal });
         if (run !== mine) return;
         n.choose(a);
         if (run === mine) { run = null; if (!T.queue.length) prompt(); else waiting(); }
       })().catch(e => { if (!e.quit) console.error(e); });
     }
-    T.refresh = () => { if (run && v) prompt(); };
 
     /* --- vrsta korakov --- */
     while (true) {
@@ -216,7 +214,6 @@ export function createOnline({ session, show, finish, menu, quit, query = {} }) 
         if (e.same) { marks(); continue; }
         waiting();
         for (const x of e.events) {
-          if (x.type === 'places') await showPlaces(GAMES[e.state.minis[v.round() - 1]].title, list, x.places, me, ROOM.result, signal);
           await v.show(x);
           if (steps() > 2) break;
         }

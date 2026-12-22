@@ -1,7 +1,7 @@
 # Vražja gostilna — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **3/17**. Igra: `games/vrazja-gostilna/` (solo z boti in sobe, »kmalu«); prototip (faza 01): `prototypes/vrazja-gostilna/`.
-> **Odločitev A: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je napisan; na vrsti je [04-mini-v-zivo](04-mini-v-zivo.md).
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **4/17**. Igra: `games/vrazja-gostilna/` (solo z boti in sobe, »kmalu«); prototip (faza 01): `prototypes/vrazja-gostilna/`.
+> **Odločitev A: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je napisan; na vrsti je [05-tv](05-tv.md).
 >
 > Izvor: N25 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md) (uporabnikova ideja). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -73,7 +73,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | **Sklop 2: igra v družbi** | | | | | | |
 | 02 | [motor in plošča](02-motor.md) | pravila na novo v `games/vrazja-gostilna/engine/` za 2–8 igralcev, prava grafika plošče | A = nadaljuj | solo partija v novi mapi, `"soon"` | ✅ | `dffabc2` |
 | 03 | [sobe](03-sobe.md) | lobby, 2–8 igralcev vsak na svoji napravi, boti na praznih mestih, prenos hosta na plošči | 02 | partija v 3 zavihkih, odhod hosta | ✅ | `8e9e99f` |
-| 04 | [mini igre v živo](04-mini-v-zivo.md) | okvir za vzporedne in skupne mini igre, vse tri v živo, prenos hosta sredi mini igre | 03 | odhod hosta v vsaki mini igri | ⬜ | |
+| 04 | [mini igre v živo](04-mini-v-zivo.md) | okvir za vzporedne in skupne mini igre, vse tri v živo, prenos hosta sredi mini igre | 03 | odhod hosta v vsaki mini igri | ✅ | `COMMIT` |
 | 05 | [TV in telefon](05-tv.md) | plošča na TV-ju, telefon kot upravljalnik | 04 | TV in 3 telefoni | ⬜ | |
 | | **⏸ Odločitev B** | preizkus s prijatelji: tempo, čakanje, število krogov | 05 | | | |
 | **Sklop 3: objava** (prompti še niso napisani) | | | | | | |
@@ -148,6 +148,12 @@ katera najslabša? Ali kdo namenoma izgublja zaradi moči zadnjega? Ali bi igral
   podvojitev in do 350 ms zakasnitve, kjer host odide, se konča z enakim stanjem. Na pravem Supabase je prevzem po zaprtju zavihka trajal 6,7 s.
 - **03:** kratka partija ima 4 kroge. Kdor zapusti sobo z ✕, dobi bota takoj in se v to partijo ne more vrniti (soba ga ne sprejme več); osvežitev in prekinitev sta v redu.
 - **03, za B:** 20 s na potezo in 60 s za mini igro sta oceni; preveri z ljudmi.
+
+- **04, en sodnik za vse:** `net/mini.js` vodi mini igro v solo igri in v sobi, posamezna igra opiše le logiko (`engine/minis.js`) in prikaz. Nova mini igra omrežja ne spreminja.
+- **04, napoved je potrebna:** brez nje bi se lasten vrček pri 120 ms v eno smer premaknil šele po ~340 ms (pot tja in nazaj + interpolacija). Zato je napovedan, drugi so interpolirani.
+- **04, prednost hosta (4 enako dobri igralci, 400 iger, napaka ±2 %, pošteno 25 %):** ping 80 ms: 27 % brez izravnave, 22 % s pol pinga; 150 ms: 28 % in 28 %. Prednost je v mejah šuma; pol pinga ostane.
+- **04, meritve:** host pladnja 16,5 sporočila na sekundo (vrh v testu 18), igralec do 5, posnetek do 291 B. Prevzem po zaprtju zavihka 5 s, nato ponovitev.
+- **04:** kdor čaka na točenje, ima po odštevanju 8 s (prej 12). Med čakanjem na prevzem pladenj 5 s stoji. Za B: ali ponovitev pladnja koga moti?
 
 - **Priprava sklopa 2 (22. 12. 2026):** načrt je za fazo 05 predvideval gosta brez računa, a hub gostu ne dovoli v sobo kot igralcu; popravljeno.
   Prototip ima človeka trdo vpisanega kot igralca 0 in nagrade za 4 igralce; oboje odpravi faza 02. Vzkliki v »Na zdravje!« bodo pri TV-ju
