@@ -204,5 +204,22 @@
       "week": 0,
       "reset": "2026-12-20T15:36:50.000Z"
     }
+  },
+  {
+    "t": "2026-12-22 22:45",
+    "asked": [
+      "optikova-hisa"
+    ],
+    "done": [
+      "optikova-hisa"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 1,
+    "usage": {
+      "h5": 1,
+      "week": 12,
+      "reset": "2026-12-23T03:44:37.000Z"
+    }
   }
 ]

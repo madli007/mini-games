@@ -26,6 +26,7 @@ export const HUB_ART = {
   'minigolf3d': { f: 'minigolf3d.webp', v: '66d83e48' },
   'motorist': { f: 'motorist.webp', v: '8e1a812d' },
   'obramba-gradu': { f: 'obramba-gradu.webp', v: '6416530e' },
+  'optikova-hisa': { f: 'optikova-hisa.webp', v: 'b3684cdd' },
   'patrulja': { f: 'patrulja.webp', v: '57451289' },
   'pescena-ura': { f: 'pescena-ura.webp', v: '06db4f8e' },
   'pinball': { f: 'pinball.webp', v: '500ecb5d' },

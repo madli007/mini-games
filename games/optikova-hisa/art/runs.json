@@ -1,0 +1,44 @@
+[
+  {
+    "t": "2026-12-22 22:47",
+    "asked": [
+      "poglavje-1"
+    ],
+    "done": [
+      "poglavje-1"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 2,
+    "usage": {
+      "h5": 3,
+      "week": 12,
+      "reset": "2026-12-23T03:44:37.000Z"
+    }
+  },
+  {
+    "t": "2026-12-22 22:53",
+    "asked": [
+      "poglavje-2",
+      "poglavje-3",
+      "zadnja-1",
+      "zadnja-2",
+      "zadnja-3"
+    ],
+    "done": [
+      "poglavje-2",
+      "poglavje-3",
+      "zadnja-1",
+      "zadnja-2",
+      "zadnja-3"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 5,
+    "usage": {
+      "h5": 6,
+      "week": 13,
+      "reset": "2026-12-23T03:44:37.000Z"
+    }
+  }
+]
