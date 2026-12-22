@@ -1,7 +1,7 @@
 # Optikova hiša — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **5/10**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
-> Sklop 2 (faze 02–05) je narejen, zdaj **čaka odločitev B** (uporabnik bo sobe igral na koncu serije). Sklopa 3 pred njo ne piši. ⚠️ Prompta 03 in 04 vsebujeta rešitve ugank.
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **5/12**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
+> Odločitev B: **nadaljuj**. Sklop 3 (faze 06–09, sobe 5–12) je napisan, naslednja je [06](06-temnica-kurilnica.md). ⚠️ Prompti 03, 04 in 06–09 vsebujejo rešitve ugank, 09 tudi konca.
 >
 > Izvor: točka N28 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -74,7 +74,7 @@ Barva nikoli ni edini nosilec pomena: leča ima ikono, ime in svojo teksturo (š
 
 ## Kampanja
 
-Podrobnosti sob 1–4 so v promptih 03 in 04, ostale se določijo v fazah 06 in 07; imena in novosti so smer. Leče se odklepajo postopoma.
+Podrobnosti sob 1–4 so v promptih 03 in 04, sob 5–12 v promptih 06–09. Leče se odklepajo postopoma.
 
 | # | Soba | Novost | Uganka, ki je samo tu (zamisel) |
 |---|---|---|---|
@@ -115,7 +115,8 @@ njegove. Vid je skozi **peto lečo** videl, da se to ponavlja, in se je skril v 
 - Vsak ima svojo kamero, pogled in beležko. **Beležke se ne delijo:** pogovor je igra.
 - Predmeti, ključavnice in inventar so skupni. Host potrjuje dejanja (`room.send`), stanje redno pošilja vsem in preživi
   **prenos hosta**. Leče igralca, ki odide, se razdelijo med ostale; sam lahko igro nadaljuje z vsemi.
-- Dve leči hkrati (od 5. sobe): imetnika ju združita in rezultat vidita oba. Pri enem imetniku deluje kot solo.
+- Dve leči hkrati (od 5. sobe): če imetnika gledata isto mesto in imata vsak svojo lečo vključeno, zloženo sliko vidita oba. Pri enem imetniku deluje kot solo.
+- Izbira konca (12. soba): vsi prisotni morajo izbrati isto.
 - Rešena soba se vpiše vsem prisotnim. Namig porabi cela skupina.
 - Offline deluje v več zavihkih. TV pogleda ni; naprava TV je samo gledalec sobe brez leč.
 
@@ -148,7 +149,7 @@ tests/optikova-hisa.js         logika in reševalnik čez vse sobe
 - `applyAction(state, action) → { state, events }`; prikaz predvaja dogodke in ne odloča, ali je rešitev prava.
 - **Shranjevanje:** rešene sobe, zvezdice, drobci, konci in dnevni poskusi v `game_saves` prek `shared/progress.js` (`cloudSync`).
   Lastnih tabel ni. Tudi **soba v teku** gre na strežnik (nadaljevanje na drugi napravi). Lokalno ostanejo nastavitve in beležka (slike).
-- **Hub:** `hub.reportGame`, XP, dosežki, lestvica in naloge se vklopijo v fazi 10. Do takrat je igra v `games.json` `"soon"`.
+- **Hub:** `hub.reportGame`, XP, dosežki, lestvica in naloge se vklopijo v fazi 12. Do takrat je igra v `games.json` `"soon"`.
 
 ## Faze
 
@@ -164,16 +165,18 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 03 | [Trgovina in Delavnica](03-trgovina-delavnica.md) | sobi 1 in 2, učenje toplote, UV in rentgena, začetek zgodbe | 02 | od praznega profila do konca 2. sobe | ✅ | `cc7187b` |
 | 04 | [Otroška soba in Jedilnica](04-otroska-jedilnica.md) | sobi 3 in 4, preteklost, zaključek poglavja | 03 | celo poglavje 1 od začetka do konca | ✅ | `451282b` |
 | 05 | [co-op](05-co-op.md) | 2–4 igralci z razdeljenimi lečami, prenos hosta | 04 | sobe 1–4 v 2–4 zavihkih, odhod hosta sredi sobe | ✅ | `f82474d` |
-| | **⏸ Odločitev B** | sta solo in co-op zabavna? Potrdi obseg poglavij 2 in 3 | 05 | | | |
+| | **Odločitev B** | sta solo in co-op zabavna? Potrdi obseg poglavij 2 in 3 | 05 | | ✅ nadaljuj | |
 | **Sklop 3: preostala kampanja** | | | | | | |
-| 06 | poglavje 2 | sobe 5–8 (Klet), dve leči hkrati, ohlajanje | B | poglavje solo in v co-opu | ⬜ | |
-| 07 | poglavje 3 | sobe 9–12 (1974), posledice v sedanjosti | 06 | kampanja od začetka do konca z dvema koncema | ⬜ | |
-| 08 | peta leča | 8 drobcev, vračanje v sobe, skriti konec | 07 | vsi trije konci dosegljivi | ⬜ | |
-| **Sklop 4: ponovno igranje in objava** | | | | | | |
-| 09 | premešane in dnevna | `vary` za vse sobe, 6 kratkih sob, dnevna soba | 08 | 200 semen na sobo rešljivih, dnevna enaka za vse | ⬜ | |
-| 10 | objava | grafika, zvok, dosežki, lestvica, naloge, trgovina, `"live"` | 09 | pogoj objave (spodaj) | ⬜ | |
+| 06 | [Temnica in Kurilnica](06-temnica-kurilnica.md) | sobi 5 in 6, dve leči hkrati, ohlajanje | B | sobi solo in v co-opu, par iz dveh naprav | ⬜ | |
+| 07 | [Vinska klet in Arhiv](07-vinska-klet-arhiv.md) | sobi 7 in 8, pretakanje, projektor, konec poglavja 2 | 06 | poglavje 2 solo in v co-opu | ⬜ | |
+| 08 | [Trgovina 1974 in Zimski vrt](08-trgovina-1974-zimski-vrt.md) | sobi 9 in 10, rumena leča kaže prihodnost, posledice | 07 | sobi solo in v co-opu, sobe 1–8 nespremenjene | ⬜ | |
+| 09 | [Observatorij in zadnja soba](09-observatorij-zadnja-soba.md) | sobi 11 in 12, žarek, izbira konca | 08 | kampanja od začetka do konca z dvema koncema | ⬜ | |
+| **Sklop 4: peta leča, ponovno igranje in objava** (še ni napisan) | | | | | | |
+| 10 | peta leča | 8 drobcev, vračanje v sobe, skriti konec | 09 | vsi trije konci dosegljivi | ⬜ | |
+| 11 | premešane in dnevna | `vary` za vse sobe, 6 kratkih sob, dnevna soba | 10 | 200 semen na sobo rešljivih, dnevna enaka za vse | ⬜ | |
+| 12 | objava | grafika, zvok, dosežki, lestvica, naloge, trgovina, `"live"` | 11 | pogoj objave (spodaj) | ⬜ | |
 
-**Pogoj objave (10):** kampanja solo in v co-opu od začetka do konca, vse sobe preveri reševalnik, dnevna soba deluje, telefon
+**Pogoj objave (12):** kampanja solo in v co-opu od začetka do konca, vse sobe preveri reševalnik, dnevna soba deluje, telefon
 375 px brez drsenja, vsaj ena soba odigrana s človekom, ki rešitev ni poznal, in potrditev uporabnika.
 
 ## Tveganja
@@ -185,7 +188,9 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | Reševalnik potrdi logično rešljivo, a človeku nerazumljivo sobo | isto | reševalnik je nujen, ne zadosten pogoj |
 | Co-op: eden rešuje, ostali čakajo | 05 | v vsaki sobi vsaj dve uganki hkrati odprti |
 | Uganke so si preveč podobne (»toplota izbere, druga leča uredi«) | 04, pregled vseh 12 ugank poglavja 1 | druga ključavnica ali druga predstavitev |
-| 12 sob je preveč dela | odločitev B | poglavje 3 skrči na 2 sobi; predmete deli med sobami |
+| 12 sob je preveč dela | po fazi 07 | poglavje 3 skrči na 2 sobi; predmete deli med sobami |
+| Dve leči hkrati: zlaganja igralec ne odkrije ali je na telefonu nerodno | 06 | gumb »Zloži« namesto dolgega pritiska |
+| Prihodnost namesto preteklosti zmede (soba 9) | 08 | jasnejši uvod, drugačna slika rumene leče |
 | Zmogljivost telefona | 01 | manj luči in senc, izris samo ob spremembi |
 
 ## Odločitev po prototipu (A)
@@ -194,6 +199,11 @@ Uporabnik odigra sobo in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali 
 
 - **22. 12. 2026: nadaljuj** (uporabnik: »Looks good to me«). Podrobnejših opomb, števila namigov in menjav leč ni navedel, zato vprašanje, ali se leče menjajo
   z namenom, ostane odprto. Ponovno se preveri po fazi 03 in pri odločitvi B.
+
+## Odločitev po poglavju 1 in co-opu (B)
+
+- **22. 12. 2026: nadaljuj, napiši sklop 3** (uporabnik). Na vprašanja, ali je kdo čakal, ali je bil pogovor zabaven in ali je obseg 8 sob pravi, ni odgovoril in opomb po igranju ni navedel. Obseg zato ostane 8 sob, **igralnih opomb pa še ni**:
+  če pridejo pred fazo 06 ali 07, jih najprej upoštevaj v promptih, ki še niso izvedeni.
 
 ## Dnevnik sprememb
 
@@ -272,3 +282,8 @@ Uporabnik odigra sobo in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali 
     Telefon 375×812 in namizje, konzola brez napak.
   - **Prava Supabase, 2 testna profila** (`TestOh1`, `TestOh2`): Trgovina do konca, osvežitev igralca, naslednja soba, prevzem hosta po 6,9 s. Realtime vrne predmete s ključi po abecedi; navidezno omrežje v testih zdaj dela enako.
   - **Ni preverjeno:** igra z ljudmi (nihče še ni igral), pravi telefoni in različna omrežja, zvok na posluh, več kot 2 igralca na pravi Supabase.
+- **22. 12. 2026, prompti za sklop 3:**
+  - Osem sob je v **štirih fazah po dve** (prvotno dve fazi po štiri): tudi poglavje 1 je bilo razdeljeno, ker so štiri ročne sobe preveč za eno sejo. Peta leča je zato faza 10, premešane in dnevna 11, objava 12; serija ima **12 faz**. V že izvedenih promptih so ostale stare številke.
+  - Motor dobi: namige za par leč (06), ključavnico za pretakanje in `sees` (07), sobe v letu 1974 (08), žarek in izbiro konca (09). Posledice v prihodnosti so odvisne od rešenih ugank, zato ne rabijo nove vrste stanja.
+  - **Preverjeno z izračunom pred pisanjem** (začasna skripta, ni v repoju): števke iz dveh polovic, pravila za kozarce, pretakanje (3 sodi imajo premalo stanj, 4 jih imajo 144) in žarek. Pri žarku zrcala z dvema legama niso dala nobene dobre postavitve,
+    s tretjo, zloženo lego pa vsako seme.
