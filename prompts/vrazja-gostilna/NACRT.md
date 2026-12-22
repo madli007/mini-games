@@ -1,7 +1,7 @@
 # Vražja gostilna — načrt serije
 
 > **Stanje:** načrt napisan 22. 12. 2026, narejeno **1/17**. Prototip (faza 01): `prototypes/vrazja-gostilna/`.
-> Serija **čaka na odločitev A** (»Odločitev po prototipu« spodaj). Sklop 2 se piše šele po njej.
+> **Odločitev A: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je napisan; na vrsti je [02-motor](02-motor.md).
 >
 > Izvor: N25 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md) (uporabnikova ideja). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -53,11 +53,12 @@ izrivajo s krčečega se pladnja). Pokrivajo refleks, občutek in izrivanje v re
 - `rules/` (v pravi igri `engine/`): `board.js` graf, `game.js` stroj stanj, `bots.js`, logika mini iger. Brez DOM in ure.
 - `mini/`: vsaka mini igra izvozi `{ title, how, show, run(ctx) → točke }`; okvir skrbi za razlago, odštevanje in vrstni red.
 - `view/`: plošča v SVG, vrag, zvok. Prikaz samo predvaja dogodke in pravil ne računa.
-- **Mreža (sklop 2, predlog):** host hrani stanje in ga po vsaki akciji pošlje vsem (`room.send`), da preživi `hostChanged`. Mini
-  igre v dveh vrstah: *vzporedna* (vsak igra na svoji napravi in pošlje rezultat, npr. refleks in točenje; zakasnitev ne šteje) in
-  *skupna* (host simulira, telefoni pošiljajo poteze, npr. pladenj). Če host odide sredi skupne mini igre, se ta ponovi.
+- **Mreža:** samo host kliče `act`; drugi pošljejo namero, host po vsaki akciji pošlje vsem celotno stanje in dogodke z zaporedno številko.
+  Zato lahko vsak prevzame partijo ob `hostChanged`. Omejitev je 20 sporočil na sekundo na napravo. Mini igre v dveh vrstah: *vzporedna*
+  (isti seed, vsak meri na svoji napravi in pošlje rezultat, zakasnitev ne šteje) in *skupna* (host simulira, telefoni pošiljajo poteze).
+  Če host odide sredi vzporedne, se nadaljuje, sredi skupne pa se ta enkrat ponovi. Podrobno v fazah 03 in 04.
 - **TV:** plošča in skupne mini igre na TV-ju, telefon je upravljalnik. Vloga iz `hub.device` / `hub.tvView()`, sedeži iz
-  `room.seatPlayers()`.
+  `room.seatPlayers()`. Gost (`hub.guest`) v sobo ne more kot igralec; to je pravilo huba.
 
 ## Faze
 
@@ -67,14 +68,14 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 |---|---|---|---|---|---|---|
 | **Sklop 1: prototip** | | | | | | |
 | 01 | [prototip](01-prototip.md) | cela partija z boti v `prototypes/vrazja-gostilna/` | — | 6 krogov, 3 mini igre, telefon in namizje, testi pravil | ✅ | `0c76ec1` |
-| | **⏸ Odločitev A** | nadaljuj / popravi / opusti; 2D ali 3D plošča | 01 | | | |
-| **Sklop 2: igra v družbi** (prompti še niso napisani) | | | | | | |
-| 02 | motor in plošča | pravila na novo v `games/vrazja-gostilna/engine/` za 2–8 igralcev, prava grafika plošče | A = nadaljuj | solo partija v novi mapi, `"soon"` | ⬜ | |
-| 03 | sobe | lobby, 2–8 igralcev vsak na svoji napravi, boti na praznih mestih, prenos hosta na plošči | 02 | partija v 3 zavihkih, odhod hosta | ⬜ | |
-| 04 | mini igre v živo | okvir za vzporedne in skupne mini igre, vse tri v živo, prenos hosta sredi mini igre | 03 | odhod hosta v vsaki mini igri | ⬜ | |
-| 05 | TV in telefon | plošča na TV-ju, telefon kot upravljalnik, gost brez računa | 04 | TV in 3 telefoni | ⬜ | |
+| | **Odločitev A** | nadaljuj / popravi / opusti; 2D ali 3D plošča | 01 | | ✅ nadaljuj | |
+| **Sklop 2: igra v družbi** | | | | | | |
+| 02 | [motor in plošča](02-motor.md) | pravila na novo v `games/vrazja-gostilna/engine/` za 2–8 igralcev, prava grafika plošče | A = nadaljuj | solo partija v novi mapi, `"soon"` | ⬜ | |
+| 03 | [sobe](03-sobe.md) | lobby, 2–8 igralcev vsak na svoji napravi, boti na praznih mestih, prenos hosta na plošči | 02 | partija v 3 zavihkih, odhod hosta | ⬜ | |
+| 04 | [mini igre v živo](04-mini-v-zivo.md) | okvir za vzporedne in skupne mini igre, vse tri v živo, prenos hosta sredi mini igre | 03 | odhod hosta v vsaki mini igri | ⬜ | |
+| 05 | [TV in telefon](05-tv.md) | plošča na TV-ju, telefon kot upravljalnik | 04 | TV in 3 telefoni | ⬜ | |
 | | **⏸ Odločitev B** | preizkus s prijatelji: tempo, čakanje, število krogov | 05 | | | |
-| **Sklop 3: objava** | | | | | | |
+| **Sklop 3: objava** (prompti še niso napisani) | | | | | | |
 | 06 | mini igre 4–6 | tri nove, vsaj ena 2 proti 2 in ena vsi proti enemu | B | 6 mini iger | ⬜ | |
 | 07 | gostilničar in vrag | trgovina s predmeti, več pravil in stav, več zbadljivk | 06 | vsaj 5 predmetov, 12 pravil | ⬜ | |
 | 08 | grafika in **objava** | AI grafika z rezervo, zvok, hub (kovanci, XP, dosežki, naslovna slika) | 07 | pogoj objave (spodaj) | ⬜ | |
@@ -104,7 +105,11 @@ offline, konzola brez napak, uporabnik potrdi. Do takrat `"soon"` in brez oddaja
 | **Opusti** | plošča je samo čakanje med mini igrami |
 
 Ob odločitvi povej tudi: katera mini igra je najboljša in katera najslabša, ali je 6 krogov prav in ali plošča ostane 2D.
-**Odločitev in razlog:** _(še ni)_
+**Odločitev in razlog:** **nadaljuj** (uporabnik, 22. 12. 2026). O najboljši in najslabši mini igri, številu krogov in 2D/3D ni povedal nič, zato
+plošča ostane 2D (O2), število krogov pa določi simulacija v fazi 02.
+
+**Odločitev B (po fazi 05, preizkus s prijatelji):** Ali je čakanje na druge predolgo in pri koliko igralcih? Katera mini igra je najboljša in
+katera najslabša? Ali kdo namenoma izgublja zaradi moči zadnjega? Ali bi igrali še eno?
 
 ## Tveganja
 
@@ -125,3 +130,6 @@ Ob odločitvi povej tudi: katera mini igra je najboljša in katera najslabša, a
 - **01:** boti kot zadnji največkrat prestavijo ključ, mostu pa redko. Če je pri ljudeh enako, naj bo most močnejši.
 - **01:** posamezna partija s človekom še ni bila izmerjena; 10 minut je ocena.
 
+- **Priprava sklopa 2 (22. 12. 2026):** načrt je za fazo 05 predvideval gosta brez računa, a hub gostu ne dovoli v sobo kot igralcu; popravljeno.
+  Prototip ima človeka trdo vpisanega kot igralca 0 in nagrade za 4 igralce; oboje odpravi faza 02. Vzkliki v »Na zdravje!« bodo pri TV-ju
+  samo na telefonu, ker bi zakasnitev TV-ja dajala napačen znak (05).

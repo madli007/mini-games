@@ -4051,7 +4051,7 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 ## Vražja gostilna: načrt in prototip (serija vrazja-gostilna, faza 01, 22. 12. 2026)
 
-- Načrt 17 faz: `prompts/vrazja-gostilna/NACRT.md`. Stanje: **prototip igralen, čaka uporabnikova odločitev** (nadaljuj / popravi / opusti).
+- Načrt 17 faz: `prompts/vrazja-gostilna/NACRT.md`. Stanje: **prototip igralen, odločitev: nadaljuj**; prompti za faze 02–05 so napisani, na vrsti je 02.
 - Igra: `prototypes/vrazja-gostilna/` (ni v `games.json`), ti in trije boti, 6 krogov, 3 mini igre. `?mini=zdravje|pivo|pladenj`, `?krogi=`, `?seed=`, `?boti=1`.
 - Preverjeno: `node prototypes/vrazja-gostilna/tests/run-node.mjs` 20/20, `--sim 500`; Chrome brez okna 375×812, 812×375, 1280×800.
 - Ni preverjeno: pravi telefon, zvok na posluh in ali je zabavno.
