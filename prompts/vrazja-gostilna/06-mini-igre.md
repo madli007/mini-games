@@ -1,6 +1,6 @@
 # Vražja gostilna 06 — mini igre 4–6: ekipe, eden proti vsem in blef
 
-> **Stanje:** ✅ narejeno 22. 12. 2026, commit `XXXXXXX`.
+> **Stanje:** ✅ narejeno 22. 12. 2026, commit `71a9079`.
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/vrazja-gostilna/NACRT.md in v celoti izvedi prompts/vrazja-gostilna/06-mini-igre.md.«**
