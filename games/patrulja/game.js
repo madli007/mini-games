@@ -131,11 +131,12 @@ function showMenu() {
 const narrow = () => innerWidth <= 700;
 function fit() {
   const dpr = window.devicePixelRatio || 1;
-  const nar = narrow();
-  const touchbar = matchMedia('(hover: none), (pointer: coarse)').matches ? 90 : 0;
+  const land = matchMedia('(orientation: landscape) and (max-height: 520px)').matches;   // telefon ležeče: polje s ploščo čez vso višino, SALTO desno
+  const nar = narrow() && !land;
+  const touchbar = !land && matchMedia('(hover: none), (pointer: coarse)').matches ? 90 : 0;
   const top = $('#wrap').getBoundingClientRect().top;
   const aw = Math.max(160, ($('#wrap').clientWidth || innerWidth) - (nar ? 0 : 24));
-  const ah = Math.max(224, innerHeight - Math.max(40, top) - touchbar - (nar ? 16 : 24));
+  const ah = Math.max(224, land ? innerHeight - 12 : innerHeight - Math.max(40, top) - touchbar - (nar ? 16 : 24));
   const fw = nar ? W : W + PANEL_W + 16 / 1, fh = nar ? H + 12 : H + 16 / 1;
   const k = Math.max(1, Math.floor(Math.min(aw * dpr / fw, ah * dpr / fh)));
   const css = v => (v * k / dpr) + 'px';

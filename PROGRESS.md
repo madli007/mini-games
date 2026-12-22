@@ -4027,3 +4027,8 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - **Zaporedje:** stanje levo, ploščice desno. **Ustavi uro:** ura levo, STOP desno; `fitPlay()` je vsiljeval 420 px. **Reakcija:** polje čez zaslon.
 - **Herodle:** nižja glava in zavihki v eni vrsti, iskanje vidno brez drsenja; predlogi nad tipkovnico ne sežejo čez rob.
 - V redu brez sprememb: Gneča, Minigolf, Dirka, Skoki, Alu obramba.
+- **Ladjice:** mreža levo čez vso višino, ladje, mana, sposobnost in gumbi desno; enako pri postavljanju flote. Dnevnik dogodkov je ležeče skrit.
+- **Frnikole:** izbira frnikol levo spodaj, sunka desno spodaj, vrstni red se odpre s 📋; sredina je prosta.
+- **Patrulja:** polje s ploščo čez višino (prej ~130 px široko), SALTO desno. **Svetišče:** slika čez skoraj vso višino.
+- Jamar in Kamnito kolo: slika raste le v celih korakih pikslov, zato na nekaterih zaslonih ostane prazen pas; pustil.
+- Krogla, Motorist, Rušilec v redu. Nepreverjeno: sobe za več igralcev, Kazino (potrebuje povezavo), pravi telefon.

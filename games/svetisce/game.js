@@ -102,7 +102,7 @@ function fit() {
   const padW = land ? 2 * 100 : 0, padH = narrow && !land ? 110 : 0;
   const aw = Math.max(320, (wrap.clientWidth || innerWidth) - padW - 24);
   const top = $('#play').getBoundingClientRect().top + scrollY;
-  const ah = Math.max(200, innerHeight - (land ? 70 : Math.min(top, 140)) - 60 - padH);
+  const ah = Math.max(200, land ? innerHeight - 14 : innerHeight - Math.min(top, 140) - 60 - padH);
   const k = Math.max(1, Math.floor(Math.min(aw * dpr / 320, ah * dpr / 200)));
   const cv = $('#cv');
   cv.style.width = (320 * k / dpr) + 'px';
