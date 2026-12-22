@@ -1,6 +1,6 @@
 # Optikova hiša — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **0/9**. Na vrsti je prototip: [`01-prototip.md`](01-prototip.md).
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **1/9**. Prototip (faza 01) je narejen: `prototypes/optikova-hisa/`. **Čaka odločitev A.**
 > Sklop 2 se piše šele po **odločitvi A** (spodaj).
 >
 > Izvor: točka N28 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
@@ -153,7 +153,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | # | Faza | Cilj | Predpogoj | Na koncu mora delovati | Stanje | Commit |
 |---|---|---|---|---|---|---|
 | **Sklop 1: prototip** | | | | | | |
-| 01 | [prototip](01-prototip.md) | ena soba, 3 uganke, vse štiri leče, solo | — | soba od začetka do konca na telefonu in namizju, reševalnik v testih | ⬜ | |
+| 01 | [prototip](01-prototip.md) | ena soba, 3 uganke, vse štiri leče, solo | — | soba od začetka do konca na telefonu in namizju, reševalnik v testih | ✅ | `@@C` |
 | | **⏸ Odločitev A** | nadaljuj / popravi / opusti | 01 | | | |
 | **Sklop 2: osnova in poglavje 1** (prompti še niso napisani) | | | | | | |
 | 02 | motor | motor ugank na novo v `games/`, reševalnik, beležka, inventar, namigi, shranjevanje | A = nadaljuj | preizkusna soba teče na motorju, nadaljevanje na drugi napravi; igra je `"soon"` | ⬜ | |
@@ -192,3 +192,18 @@ Uporabnik odigra sobo in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali 
 
 - **22. 12. 2026:** načrt napisan. Uganka s sefom je glede na prvotni predlog popravljena: na steni je v preteklosti sedem slik, ne pet.
   Pri petih bi slike same povedale, katere tipke so prave, in toplota bi bila odveč.
+- **22. 12. 2026, faza 01 (prototip):**
+  - Vse po promptu; leča velja za cel zaslon (O8). Končna slika gre skozi en senčilnik, ki leči doda teksturo in ob menjavi (290 ms) čez
+    zaslon potegne steklo. Vsak predmet ima material za vsako lečo (`reg`, `solid`, `inner`, `decal`): menjava je preklop, ne nalaganje.
+  - **Odstopanja:** mesta ur so v trikotniku, ne v vrsti (na telefonu so številčnice tako skoraj enkrat večje); črke so samo soglasniki
+    brez R, zato iz njih ne nastane beseda; ob uri je izpisan nastavljeni čas in gumba ±5, ker se v preteklosti današnja ura ne vidi;
+    če igralec kljuke sam ne pogleda skozi toploto, se leča ob pritisku nanjo vklopi sama; risbe živali so v dodatni datoteki `view/animals.js`.
+  - **Popravljeno med preverjanjem:** ročica na sredini ure je bila videti kot tretji kazalec (zdaj je pod številčnico); na kolescih ni bilo
+    jasno, katera črka velja (okence pokaže samo eno); pohištvo je v pogledu od blizu zakrivalo zadnjo sliko; odprta beležka je na telefonu
+    zakrivala ključavnico (pogled se zdaj umakne podnjo).
+  - **Za odločitev A in fazo 02:** (1) zvonec se razkrije tudi s poskušanjem: pritisk na tipko pove isto kot rentgen, čeprav reševalnik
+    rentgen šteje za nujen. V kampanji naj poskus ne razkrije podatka, ki ga nosi leča. (2) Rentgen in UV marsikaj pokažeta že iz pogleda
+    na celo sobo in pred časom (žica, zvonec in ključ v sefu za ploščo).
+  - **Meritve:** 13 testov (500 semen) v 0,5 s. Chrome brez okna, 375×812, procesor upočasnjen 4×: 166–175 sličic na sekundo v vseh lečah
+    (meja zaslona; grafična kartica je namizna, zato to **ni** meritev telefona). V mirovanju 0 izrisov, pri toploti 20 in preteklosti 12 osvežitev
+    teksture na sekundo. Nalaganje približno 2 s.

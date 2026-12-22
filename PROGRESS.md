@@ -4099,3 +4099,11 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
   4 okna, TV in 3 telefoni, zaprt host pri vsaki (Mačka se enkrat ponovi, tudi če odide TV) pri 60 ms in 3 % izgube; povsod ista mesta in končno stanje, konzola brez napak. 375×812, 812×375, 1280×720.
 - Obstoječi testi so malo spremenjeni: pladenj se preverja po splošni poti za vse skupne igre, test značajev botov ima vpisano lego ključa, ker strani porabijo naključje iz semena.
 - Ni preverjeno: celotni testi vseh iger (`shared/` ni spremenjen), pravi telefoni in TV, pravi Supabase, občutek ritma in ravnovesje mačke z ljudmi.
+
+## Optikova hiša: prototip ene sobe (serija optikova-hisa, faza 01, 22. 12. 2026)
+
+- `prototypes/optikova-hisa/` (ni v `games.json`), `?seed=` ponovi sobo, `?fps=1` kaže sličice. Stanje: **igralen, čaka uporabnikova odločitev** (nadaljuj / popravi / opusti).
+- Ena soba, tri uganke, štiri leče, beležka, trije namigi na uganko; pravila in reševalnik v `rules/` brez DOM. Odstopanja in meritve: dnevnik v `prompts/optikova-hisa/NACRT.md`.
+- Preverjeno: 13 testov (500 semen); Chrome brez okna: soba do konca samo s posnetkov zaslona s semeni 7 (dotik, 375×812), 345 (tipkovnica, 1280×800) in 12 (miška, 1280×800);
+  zvonec, premor, namigi, beležka, zmanjšano gibanje, približevanje z dvema prstoma, leče v sivinah, pogled 812×375. Konzola brez napak.
+- Ni preverjeno: **ali je zabavno in razumljivo** (igral je avtor, ki uganke pozna), pravi telefon (sličice, dotik kazalcev, vibriranje), zvok na posluh.
