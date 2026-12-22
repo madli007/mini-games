@@ -4042,3 +4042,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Preverjeno offline v Chromu brez okna: 1280×800, 375×812, 812×375 (posnemano); gost, TV naprava, brez slik, nakup in oprema predmeta, začetek igre v
   Reakciji, Ladjicah, Ustavi uro in Zaporedju; konzola brez napak. Kontrast barv preverja `tests/teme.js`.
 - Ni preverjeno: pravi telefon, prijavljen igralec na Supabase in Kazino s povezavo.
+
+## Arkana: testna povezava za paketke (22. 12. 2026)
+
+- `games/arkana/?paketek=1` (`ui/pack-demo.js`): odpiranje brez prijave in strežnika, nič se ne shrani. Zagon igre je zdaj v `start()` v `game.js`.
+- Popravek: pri »Odpri vse« se je »Povzetek« pokazal že po prvi karti (trenutek redke karte se je dal zamuditi); zdaj po zadnji.
+- Preverjeno offline v Chromu brez okna (375×812 in namizje); testi `arkana --hitro`. Ni preverjeno: pravi telefon.

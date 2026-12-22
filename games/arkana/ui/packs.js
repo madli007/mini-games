@@ -328,6 +328,7 @@ export function ritual(packs, ctx) {
       }
       if (byKey) els[0].focus({ preventScroll: true });
       const opened = new Set();
+      let shown = 0;                                     // do konca obrnjene (»Odpri vse« jih v opened doda takoj)
       let queue = Promise.resolve();
       const last = cards.length - 1;
       const flip = j => {
@@ -357,13 +358,13 @@ export function ritual(packs, ctx) {
           const kind = c.f === 'duh' ? 'duh' : c.r;
           if (RANK[c.r] >= 1 || c.f !== 'osnovna') sparks(el, kind, { redka: 8, super: 18, ultra: 30, duh: 40 }[kind] || 10);
           if (c.r === 'ultra' || c.f && c.f !== 'osnovna') { await sleep(reduced() ? 50 : solid ? 700 : 450); if (skip) return; await moment(c, solid ? fx : null, el); }
-          if (opened.size === cards.length) finish();
+          if (++shown === cards.length) finish();
         });
         return queue;
       };
       const finish = () => {
         const act = ov.querySelector('[data-act]');
-        ov.querySelector('[data-hint]').textContent = 'Vse karte so v tvoji zbirki.';
+        ov.querySelector('[data-hint]').textContent = ctx.demo ? 'Testni paketek: karte se ne shranijo.' : 'Vse karte so v tvoji zbirki.';
         act.innerHTML = i < packs.length - 1
           ? '<button class="mg-btn mg-btn--pink" data-next>Naslednji paketek ▶</button><button class="mg-btn mg-btn--ghost" data-sum>Povzetek</button>'
           : '<button class="mg-btn mg-btn--pink" data-sum>Povzetek</button>';
@@ -399,13 +400,13 @@ export async function summary(packs, ctx) {
   const all = packs.flatMap(p => p.cards);
   const nNew = list.filter(g => g.isNew === 'card').length;
   const cnt = r => all.filter(c => c.r === r).length;
-  const sur = surplus(col.coll, rarityOf);
+  const sur = ctx.demo ? { items: [], dust: 0 } : surplus(col.coll, rarityOf);
   const v = await ui.modal({
     title: ctx.fromLog ? 'Zadnji paketek' : packs.length > 1 ? `Povzetek: ${packs.length} paketkov` : 'Povzetek paketka', wide: true,
     html: `<div class="ak-sum">
-      <p class="mg-muted" style="margin:0 0 8px">${all.length} kart${ctx.fromLog ? '' : ` · <b>${nNew}</b> novih`} · redke ${cnt('redka')} · super ${cnt('super')} · ultra ${cnt('ultra')}${all.some(c => c.f && c.f !== 'osnovna') ? ` · različice ${all.filter(c => c.f && c.f !== 'osnovna').length}` : ''}</p>
+      <p class="mg-muted" style="margin:0 0 8px">${all.length} kart${ctx.fromLog || ctx.demo ? '' : ` · <b>${nNew}</b> novih`} · redke ${cnt('redka')} · super ${cnt('super')} · ultra ${cnt('ultra')}${all.some(c => c.f && c.f !== 'osnovna') ? ` · različice ${all.filter(c => c.f && c.f !== 'osnovna').length}` : ''}</p>
       <div class="ak-grid">${list.map(g => `<div class="ak-cell">${g.n > 1 ? `<span class="ak-count">×${g.n}</span>` : ''}${cardHTML(CARD[g.id], { size: 'm', finish: g.f })}${g.isNew === 'card' ? '<span class="ak-tag">NOVO</span>' : g.isNew === 'finish' ? '<span class="ak-tag fin">Nova različica</span>' : ''}</div>`).join('')}</div>
-      <p class="mg-small" style="margin:12px 0 0">${sur.items.length ? `V zbirki imaš <b>${sur.items.reduce((a, x) => a + x.qty, 0)}</b> odvečnih kart (nad 3 izvode osnovne različice) za <b>${sur.dust} ◇</b> prahu.` : 'Odvečnih kart (nad 3 izvode) nimaš.'}</p>
+      <p class="mg-small" style="margin:12px 0 0">${ctx.demo ? 'Testni paketek: karte se ne shranijo.' : sur.items.length ? `V zbirki imaš <b>${sur.items.reduce((a, x) => a + x.qty, 0)}</b> odvečnih kart (nad 3 izvode osnovne različice) za <b>${sur.dust} ◇</b> prahu.` : 'Odvečnih kart (nad 3 izvode) nimaš.'}</p>
     </div>`,
     actions: [...(sur.items.length ? [{ label: `Razstavi odvečne (+${sur.dust} ◇)`, value: 'dust', kind: 'danger' }] : []), { label: 'Zapri', value: null, kind: 'primary' }],
   });

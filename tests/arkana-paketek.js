@@ -3,6 +3,7 @@
    Registrira jih tests/tests.js (brez node: modulov — teče tudi v tests.html).
    ===================================================================== */
 import { wants3d, zoneOf, newTear, tearStart, tearMove, tearFront, tearDone, createPack3d } from '../games/arkana/ui/pack3d.js';
+import { demoPack } from '../games/arkana/ui/pack-demo.js';
 import { TEAR_V } from '../games/arkana/ui/pack3d-glsl.js';
 
 const pull = (t, ...us) => us.slice(1).reduce(tearMove, tearStart(t, us[0]));
@@ -40,5 +41,12 @@ export function arkanaPaketekTests(test, { eq, ok }) {
     let t = pull(newTear(), ...path(0, 0.45));
     t = pull(t, ...path(1, 0.5));
     ok(tearDone(t) && tearFront(t) <= 1, 'z obeh strani do sredine');
+  });
+  test('arkana paketek: testni paketek ima 9 kart, zagotovljeno ultra redko ali »duha«', () => {
+    for (const set of ['zora', 'mrak']) for (let s = 1; s <= 50; s++) {
+      eq(demoPack(set, '', s).cards.length, 9);
+      ok(demoPack(set, 'ultra', s).cards.some(c => c.r === 'ultra'), set + ' ultra ' + s);
+      eq(demoPack(set, 'duh', s).cards.at(-1).f, 'duh');
+    }
   });
 }

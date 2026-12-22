@@ -31,6 +31,7 @@ import { soundDialog, soundLabel } from './ui/sound-settings.js';
 import { talker } from './ui/vzkliki.js';
 import { col, applyState, loadCollection, owned, progress, unopenedAll, errText } from './collection.js';
 import { shopScreen } from './ui/packs.js';
+import { packDemo } from './ui/pack-demo.js';
 import { albumScreen } from './ui/album.js';
 import { tiltHTML, tiltAll } from './ui/tilt.js';
 import { missingFor, STARTERS } from './cards/packs.js';
@@ -772,17 +773,28 @@ initEvening(API);
 initPuzzle(API);
 
 /* ------------------------------------------------------------ zagon */
-await hub.init({ gameId: GAME });
-uid = hub.userId || 'anon';
-ui.header({ title: 'Arkana' });
-ensureSprite();
-app.innerHTML = '<div class="mg-empty"><span class="mg-spin"></span> Mešam karte …</div>';
-try { await startCloud(hub, () => { if (!view && !(hub.room && !hub.room.left)) menu(); }); } catch (e) { console.warn('[arkana] cloud', e); }
-try { for (const a of await hub.getAchievements()) unlocked.add(a.key); } catch { /* */ }
-applyHolo();
-applyArt();
-await loadCollection(hub);
-if (hub.roomFromUrl()) joinOnline(hub.roomFromUrl()); else menu();
-if (col.online) loadCampaign(hub).then(() => { if (!view && app.querySelector('.ak-menu')) menu(); });
-if (col.online && col.st.starter) checkMail({ hub, ui, unlock, me: hub.userId }).then(n => { mailN = n; if (!view && app.querySelector('.ak-menu')) menu(); });
-SND.unlockOnTouch();
+async function start() {
+  await hub.init({ gameId: GAME });
+  uid = hub.userId || 'anon';
+  ui.header({ title: 'Arkana' });
+  ensureSprite();
+  app.innerHTML = '<div class="mg-empty"><span class="mg-spin"></span> Mešam karte …</div>';
+  try { await startCloud(hub, () => { if (!view && !(hub.room && !hub.room.left)) menu(); }); } catch (e) { console.warn('[arkana] cloud', e); }
+  try { for (const a of await hub.getAchievements()) unlocked.add(a.key); } catch { /* */ }
+  applyHolo();
+  applyArt();
+  await loadCollection(hub);
+  if (hub.roomFromUrl()) joinOnline(hub.roomFromUrl()); else menu();
+  if (col.online) loadCampaign(hub).then(() => { if (!view && app.querySelector('.ak-menu')) menu(); });
+  if (col.online && col.st.starter) checkMail({ hub, ui, unlock, me: hub.userId }).then(n => { mailN = n; if (!view && app.querySelector('.ak-menu')) menu(); });
+  SND.unlockOnTouch();
+}
+
+// ?paketek=1: testno odpiranje paketkov brez prijave (ui/pack-demo.js)
+if (new URLSearchParams(location.search).get('paketek') === '1') {
+  ensureSprite();
+  applyHolo();
+  applyArt();
+  SND.unlockOnTouch();
+  packDemo(app);
+} else await start();
