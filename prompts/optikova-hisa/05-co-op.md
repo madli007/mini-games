@@ -1,6 +1,6 @@
 # Optikova hiša 05 — co-op za 2–4 igralce
 
-> **Stanje:** ✅ izvedeno 22. 12. 2026, commit `@@HASH@@`. Odstopanja in meritve: dnevnik v [`NACRT.md`](NACRT.md).
+> **Stanje:** ✅ izvedeno 22. 12. 2026, commit `f82474d`. Odstopanja in meritve: dnevnik v [`NACRT.md`](NACRT.md).
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/optikova-hisa/NACRT.md in v celoti izvedi prompts/optikova-hisa/05-co-op.md.«**
