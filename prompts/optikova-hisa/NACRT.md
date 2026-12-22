@@ -1,6 +1,6 @@
 # Optikova hiša — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **2/10**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **3/10**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
 > Sklop 2 (faze 02–05) je napisan, naslednja je [03](03-trgovina-delavnica.md). ⚠️ Prompta 03 in 04 vsebujeta rešitve ugank.
 >
 > Izvor: točka N28 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
@@ -161,7 +161,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | | **Odločitev A** | nadaljuj / popravi / opusti | 01 | | ✅ nadaljuj | |
 | **Sklop 2: osnova in poglavje 1** | | | | | | |
 | 02 | [motor](02-motor.md) | motor ugank na novo v `games/`, reševalnik, beležka, inventar, namigi, shranjevanje | A = nadaljuj | preizkusna soba teče na motorju, nadaljevanje na drugi napravi; igra je `"soon"` | ✅ | `12d44a7` |
-| 03 | [Trgovina in Delavnica](03-trgovina-delavnica.md) | sobi 1 in 2, učenje toplote, UV in rentgena, začetek zgodbe | 02 | od praznega profila do konca 2. sobe | ⬜ | |
+| 03 | [Trgovina in Delavnica](03-trgovina-delavnica.md) | sobi 1 in 2, učenje toplote, UV in rentgena, začetek zgodbe | 02 | od praznega profila do konca 2. sobe | ✅ | |
 | 04 | [Otroška soba in Jedilnica](04-otroska-jedilnica.md) | sobi 3 in 4, preteklost, zaključek poglavja | 03 | celo poglavje 1 od začetka do konca | ⬜ | |
 | 05 | [co-op](05-co-op.md) | 2–4 igralci z razdeljenimi lečami, prenos hosta | 04 | sobe 1–4 v 2–4 zavihkih, odhod hosta sredi sobe | ⬜ | |
 | | **⏸ Odločitev B** | sta solo in co-op zabavna? Potrdi obseg poglavij 2 in 3 | 05 | | | |
@@ -230,3 +230,15 @@ Uporabnik odigra sobo in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali 
     vzorčna 153 in 34, v meniju 2 in 2. Rešitve za `optik-1` so enake prototipu.
   - **Ni preverjeno:** pravi telefon (sličice, dotik, vibriranje), zvok na posluh in nadaljevanje prek prave Supabase. Druga naprava je preverjena z lokalnim adapterjem
     (strežniški zapis ostane, lokalni ključi in beležka so pobrisani), tudi trk dveh naprav. Sličic na sekundo ni izmerilo skrito okno brskalnika.
+- **22. 12. 2026, faza 03 (Trgovina in Delavnica):**
+  - Sobi po promptu; semeni kampanje sta `trgovina-396` in `delavnica-892` (izbrani med 400 in 3.000: rešitve razpršene, brez dvoumnih leg). Začetni zaslon je prerez hiše (SVG in CSS).
+  - **Splošni dodatki v motorju in prikazu:** namig lahko čaka na več ugank (`from` je seznam), besedila mest so lahko odvisna od stanja, po 20 s mirovanja utripne nepobran predmet ali
+    odprta uganka, soba ima lahko prizor pred odhodom. Tablica je skupna preizkusni sobi in Trgovini (`rooms/tablica.js`).
+  - **Kjer je bilo treba ugibati ali je motilo (popravljeno med igranjem samo iz slik):** spodnji del omare in brusa se na dotik ni odprl; na receptih v UV ni bilo robov listov in oznak L in D;
+    zgornja puščica je številko zmanjšala (okvir za očala in brus); kljuka v odprtem predalu ni bila vidna; pod kolesci brusa so kukale sosednje številke; na telefonu je daljše ime
+    predmeta prelomilo vrstico in premaknilo sobo; prizor iz leta 1974 je kazal noge namesto človeka; pomoč po 20 s je v 2. sobi govorila o steklih, preden je bilo zeleno pobrano.
+  - **Možnosti, če stekla ne uporabiš** (najmanj med semeni): omara brez toplote 220; tablica brez toplote 5, brez UV 24; recept brez toplote 4, brez UV 36; zobniki 512; stikala brez toplote 256,
+    brez rentgena 56; brus brez UV 216, brez rentgena 4. Kjer je številka majhna, ugibanje zavira premor po treh napakah.
+  - **Meritve:** 36 testov v 4,5 s. Chrome brez okna na namizni kartici: 121–175 sličic na sekundo, najdaljši zastoj ob odprtju Delavnice 162 ms; ob menjavah sob
+    262 geometrij in 48 tekstur (Trgovina), 434 in 36 (Delavnica), brez rasti. To ni meritev telefona.
+  - **Ni preverjeno:** pravi telefon (sličice, dotik, vibriranje), zvok na posluh, prava Supabase in igralec, ki ugank ne pozna. **Pred fazo 04 naj sobi nekdo odigra** in opombe zapiše sem.

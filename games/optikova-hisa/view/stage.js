@@ -89,7 +89,7 @@ export function createStage(room) {
   }
 
   return {
-    scene, room, reg, solid, inner, decal, keep, clue, item, spot, grab, ring, halo, spots, grabs, items, lights, walls,
+    scene, room, reg, solid, inner, decal, keep, clue, item, spot, grab, ring, halo, viewOf, spots, grabs, items, lights, walls,
     locks: {}, act() {}, poke() {},                                  // oboje nastavi view/play.js: dejanje; prikaz ključavnice se je spremenil
     get state() { return state; },
     set(s) { state = s; applied = null; },

@@ -1,9 +1,10 @@
 // Testi: Optikova hiša — ključavnice, motor sob, reševalnik čez vse sobe v registru, shranjevanje in združevanje napredka.
 import { lockFull, lockMoves, lockOk, lockSet, lockSize, lockStart, lockValues } from '../games/optikova-hisa/engine/locks.js';
-import { EXIT, HINTS, PAUSE_MS, applyAction, before, checkRoom, hintsFor, inventory, isRight, makeState, open, restoreState, starsFor, toolsOf, visible } from '../games/optikova-hisa/engine/room.js';
+import { EXIT, HINTS, PAUSE_MS, applyAction, before, checkRoom, clueAfter, hintsFor, inventory, isRight, makeState, open, restoreState, starsFor, toolsOf, visible } from '../games/optikova-hisa/engine/room.js';
 import { candidates, solve } from '../games/optikova-hisa/engine/solver.js';
 import { rngFrom } from '../games/optikova-hisa/engine/rng.js';
 import { CAMPAIGN, ROOMS, nextRoom, unlocked } from '../games/optikova-hisa/rooms/index.js';
+import { gearTurn } from '../games/optikova-hisa/rooms/delavnica.js';
 import { EMPTY, checkProgress, checkRun, mergeProgress, mergeRun, withResult } from '../games/optikova-hisa/cloud.js';
 import { mergeBags } from '../shared/progress.js';
 import { SLOTS } from '../games/optikova-hisa/cloud.js';
@@ -79,7 +80,7 @@ export function optikovaHisaTests(test, { eq, ok }) {
         for (const a of solve(room, seed)) {
           for (const l of [null, ...room.lenses]) for (const c of visible(room, s, l)) {
             const [pid, cid] = c.split('/'), clue = room.puzzles.find(p => p.id === pid).clues.find(x => x.id === cid);
-            ok(clue.from === 'start' || s.solved.includes(clue.from), `${c} pred časom`);
+            ok(clueAfter(clue).every(id => s.solved.includes(id)), `${c} pred časom`);
           }
           s = applyAction(room, s, a).state;
         }
@@ -114,6 +115,27 @@ export function optikovaHisaTests(test, { eq, ok }) {
   T('seme optik-1 — preizkusna soba ima enake rešitve kot prototip', () => {
     const d = makeState(P, 'optik-1').data, one = id => candidates(P, id, d)[0];
     eq([one('predal').map(i => d.chart.wheel[i]).join(''), one('ura')[0], one('sef')], PROTOTIP);
+  });
+  T('delavnica — zobniki imajo natanko eno rešitev za vse oznake, žice vodijo vsaka k svojemu stroju', () => {
+    const D = ROOMS.delavnica, clue = D.puzzles.find(p => p.id === 'zobniki').clues[0], all = lockValues({ type: 'wheels', n: 3, m: 8 });
+    for (const notch of all.filter((_, i) => i % 37 === 0)) {
+      const hits = new Set();                                                                     // 512 leg da 512 različnih postavitev zarez, zato vsaki oznaki ustreza ena
+      for (const v of all) { const mark = gearTurn(v).map((t, i) => (((notch[i] + t) % 8) + 8) % 8); ok(clue.ok(v, { gears: { notch, mark } })); hits.add(mark.join()); }
+      eq(hits.size, 512);
+    }
+    for (const seed of SEEDS) {
+      const { power: { wire, lane, hot }, grind } = makeState(D, seed).data;
+      eq(new Set(wire).size, 8, seed); eq(new Set(lane).size, 8, seed); ok(hot.length >= 3 && hot.length <= 5, seed); eq(new Set(grind.settings.map(String)).size, 4, seed);
+    }
+  });
+  T('trgovina — štirje recepti se razlikujejo, brez toplote ostanejo 4 možnosti, brez UV 36', () => {
+    const R = ROOMS.trgovina;
+    for (const seed of SEEDS) {
+      const d = makeState(R, seed).data;
+      eq(new Set(d.recipes.map(x => JSON.stringify(x))).size, 4, seed); eq(new Set(d.recipes.map(x => x.frame)).size, 3, seed); ok(d.recipes.every(x => x.left !== x.right), seed);
+      eq([['uv'], ['toplota']].map(l => candidates(R, 'recept', d, l).length), [4, 36], seed);
+    }
+    eq(makeState(R, 1).lenses, []);
   });
   T('odprte uganke — v vzorčni sobi dve hkrati, namig za izbrano, izhod šele po obeh', () => {
     let s = makeState(Z, 3);
@@ -191,9 +213,11 @@ export function optikovaHisaTests(test, { eq, ok }) {
   });
   T('kampanja — soba je odprta, ko je rešena prejšnja', () => {
     eq(CAMPAIGN.length, 4); ok(!unlocked('ni')); ok(unlocked('preizkus')); eq(nextRoom('preizkus'), null);
+    ok(unlocked('trgovina') && !unlocked('delavnica') && unlocked('delavnica', { trgovina: {} }) && unlocked('delavnica', { delavnica: {} })); ok(!unlocked('otroska', { delavnica: {} }), 'soba brez podatkov');
+    eq(nextRoom('trgovina'), 'delavnica'); eq(nextRoom('delavnica'), null);
   });
   T('meja — engine/ in rooms/ brez DOM, časa, naključja in prikaza', async () => {
-    const files = [...['locks', 'room', 'solver', 'rng'].map(f => `engine/${f}.js`), 'rooms/index.js', ...Object.keys(ROOMS).map(f => `rooms/${f}.js`)];
+    const files = [...['locks', 'room', 'solver', 'rng'].map(f => `engine/${f}.js`), 'rooms/index.js', 'rooms/tablica.js', ...Object.keys(ROOMS).map(f => `rooms/${f}.js`)];
     for (const f of files) {
       const url = new URL(`../games/optikova-hisa/${f}`, import.meta.url);
       const src = url.protocol === 'file:' ? await (await import('node:fs/promises')).readFile(url, 'utf8') : await (await fetch(url)).text();

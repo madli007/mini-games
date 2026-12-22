@@ -28,6 +28,8 @@ export function createHud(h, onNotes) {
       $('lenses').hidden = !state.lenses.length;
       for (const b of $('lenses').querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === mode);
     },
+    /** Pogled skozi okroglo okence (prizor ob koncu sobe). */
+    glass(on) { $('play').classList.toggle('glass', on); },
     call(on) { $('lenses').classList.toggle('call', on); },
     /** list: [{ label, a, main, off }] ali { note } ali { read } */
     acts(list) {

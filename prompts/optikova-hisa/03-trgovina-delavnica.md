@@ -1,6 +1,6 @@
 # Optikova hiša 03 — sobi 1 in 2: Trgovina in Delavnica
 
-> **Stanje:** ⬜ še ni izvedeno. ⚠️ Ta datoteka vsebuje **rešitve ugank**. Kdor želi sobi igrati brez predznanja, naj je ne bere.
+> **Stanje:** ✅ izvedeno 22. 12. 2026. Odstopanja in meritve: dnevnik v [`NACRT.md`](NACRT.md). ⚠️ Ta datoteka vsebuje **rešitve ugank**. Kdor želi sobi igrati brez predznanja, naj je ne bere.
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/optikova-hisa/NACRT.md in v celoti izvedi prompts/optikova-hisa/03-trgovina-delavnica.md.«**

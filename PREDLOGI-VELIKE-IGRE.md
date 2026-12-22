@@ -287,7 +287,7 @@ tretjo dimenzijo.**
 ## Escape room (N28)
 
 ### N28. 🟡 Optikova hiša
-> Potrjeno 22. 12. 2026. Velja načrt [`prompts/optikova-hisa/NACRT.md`](prompts/optikova-hisa/NACRT.md), prototip (faza 01) je narejen: `prototypes/optikova-hisa/`. Odločitev A: nadaljuj; prompti 02–05 so napisani.
+> Potrjeno 22. 12. 2026. Velja načrt [`prompts/optikova-hisa/NACRT.md`](prompts/optikova-hisa/NACRT.md), prototip (faza 01) je narejen: `prototypes/optikova-hisa/`. Odločitev A: nadaljuj; narejeni sta fazi 02 (motor) in 03 (sobi Trgovina in Delavnica), prompta 04 in 05 sta napisana.
 
 **Stari optik je izginil in za sabo zaklenil hišo. Ostala so štiri stekla in vsako pokaže isto sobo drugače.**
 - **Mehanika:** toplota pokaže sledi dotikov, UV skrite napise, rentgen notranjost sten in ključavnic, preteklost sobo leta 1974.

@@ -6,6 +6,8 @@ import { LOCK_TYPES, lockFull, lockOk, lockSet, lockSize, lockStart } from './lo
 export const V = 1, PAUSE_MS = 5000, MAX_FAILS = 3, MIN_VALUES = 100, HINTS = 3, EXIT = 'izhod';
 export const LENSES = ['toplota', 'uv', 'rentgen', 'preteklost'];
 
+/** Uganke, po katerih je namig viden (from je lahko tudi seznam); prazno = od začetka. */
+export const clueAfter = c => [c.from].flat().filter(id => id !== 'start');
 const clone = o => JSON.parse(JSON.stringify(o));
 export const puzzleOf = (room, id) => room.puzzles.find(p => p.id === id);
 export const itemOf = (room, id) => room.items.find(i => i.id === id);
@@ -35,7 +37,7 @@ export function checkRoom(room) {
     const prev = before(room, p.id);
     say(!prev.has(p.id), `${p.id} čaka samo nase`);
     say(LOCK_TYPES.includes(p.lock.type) && lockSize(p.lock) >= MIN_VALUES, `${p.id}: ključavnica ima premalo možnosti`);
-    for (const c of p.clues) say(c.from === 'start' || prev.has(c.from), `${p.id}/${c.id}: namig pride po ključavnici`);
+    for (const c of p.clues) say(clueAfter(c).every(id => prev.has(id)), `${p.id}/${c.id}: namig pride po ključavnici`);
     const used = new Set(p.clues.flatMap(c => c.lenses));
     say(used.size === p.uses.length && p.uses.every(l => used.has(l)), `${p.id}: uses se ne ujema z namigi`);
     for (const l of p.uses) { const it = room.items.find(i => i.lens === l), src = it && sourceOf(room, it.id); say(!it || src === 'start' || prev.has(src), `${p.id}: leča ${l} pride prepozno`); }
@@ -73,7 +75,7 @@ export const canTake = (room, s, item) => s.items[item] === 'mesto' && (sourceOf
 /** Predmet, ki ga ključavnica ali izhod še pogreša (ali null). */
 export const missing = (room, s, target) => toolsOf(room, target).find(i => s.items[i] !== target) || null;
 /** Namigi, ki so skozi lečo (null = prosto oko) ta trenutek na voljo; prikaz izriše samo te. */
-export const visible = (room, s, lens) => room.puzzles.flatMap(p => p.clues.filter(c => (c.from === 'start' || isSolved(s, c.from)) && (lens ? c.lenses.includes(lens) : !c.lenses.length)).map(c => `${p.id}/${c.id}`));
+export const visible = (room, s, lens) => room.puzzles.flatMap(p => p.clues.filter(c => clueAfter(c).every(id => isSolved(s, id)) && (lens ? c.lenses.includes(lens) : !c.lenses.length)).map(c => `${p.id}/${c.id}`));
 export const hintsFor = (room, s, id) => (id === EXIT ? room.exit : puzzleOf(room, id)).hints(s.data, s);
 export const hintCount = s => Object.values(s.hints).reduce((a, b) => a + b, 0);
 export const starsFor = n => (n === 0 ? 3 : n <= 2 ? 2 : 1);

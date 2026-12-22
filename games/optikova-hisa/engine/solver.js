@@ -1,11 +1,11 @@
 /* OPTIKOVA HIŠA — solver.js: splošni reševalnik: možne vrednosti ključavnice z danimi lečami in pot od začetka sobe do izhoda. */
 import { lockMoves, lockValues } from './locks.js';
-import { EXIT, applyAction, before, canTake, inventory, makeState, open, puzzleOf, toolsOf } from './room.js';
+import { EXIT, applyAction, before, canTake, clueAfter, inventory, makeState, open, puzzleOf, toolsOf } from './room.js';
 
 /** Vrednosti, ki ustrezajo vsem namigom, dosegljivim s podanimi lečami, ko je uganka na vrsti (prosto oko vedno). */
 export function candidates(room, id, data, lenses = room.lenses) {
   const p = puzzleOf(room, id), prev = before(room, id);
-  return p.clues.filter(c => (c.from === 'start' || prev.has(c.from)) && c.lenses.every(l => lenses.includes(l)))
+  return p.clues.filter(c => clueAfter(c).every(x => prev.has(x)) && c.lenses.every(l => lenses.includes(l)))
     .reduce((left, c) => left.filter(v => c.ok(v, data)), lockValues(p.lock));
 }
 

@@ -1,9 +1,8 @@
 /* OPTIKOVA HIŠA — preizkus.js: preizkusna soba s tremi ugankami iz prototipa (predal, ura, sef); podatki, namigi in pogoji. */
 import { rngFrom, rint, shuffle } from '../engine/rng.js';
+import { chartData, chartPuzzle } from './tablica.js';
 
-/** Samo soglasniki brez R: iz njih ni mogoče sestaviti besede, torej tudi žaljive ne. */
-const LETTERS = 'BCDFGHJKLMNPSTVZ';
-const WHEEL = 10, STEPS = 144;                             // črk na kolescu, časov na uri (12 ur po 5 minut)
+const STEPS = 144;                                        // časov na uri (12 ur po 5 minut)
 /** Živali: ključ risbe → ime v tožilniku. */
 const ANIMALS = {
   macka: 'mačko', riba: 'ribo', metulj: 'metulja', polz: 'polža', zelva: 'želvo', zajec: 'zajca',
@@ -12,7 +11,6 @@ const ANIMALS = {
 const PLACES = ['zgoraj levo', 'zgoraj desno', 'spodaj'];
 
 export const clockText = t => `${Math.floor(t / 12) || 12}:${String((t % 12) * 5).padStart(2, '0')}`;
-const rowCode = (row, nums) => [1, 2, 3, 4].map(n => row[nums.indexOf(n)]).join('');
 const apart = (a, b, n) => { const d = Math.abs(a - b) % n; return Math.min(d, n - d); };
 /** Čas je dobro berljiv, kadar se kazalca ne prekrivata. */
 const readable = t => apart(t * 2.5, (t % 12) * 30, 360) >= 25;
@@ -22,14 +20,7 @@ function vary(seed) {
   const pick = (from, n) => shuffle(r, [...from]).slice(0, n);
 
   // 1. predal: tablica za vid
-  const wheel = pick(LETTERS, WHEEL);
-  let rows, nums, codes;
-  do {
-    rows = Array.from({ length: 5 }, () => pick(wheel, 4));
-    nums = rows.map(() => shuffle(r, [1, 2, 3, 4]));
-    codes = rows.map((row, i) => rowCode(row, nums[i]));
-  } while (new Set(codes).size < 5 || new Set(rows.map(x => x.join(''))).size < 5 || codes.some((c, i) => c === rows[i].join('')));
-  const hotRow = rint(r, 5);
+  const chart = chartData(r);
 
   // 2. ura: tri mesta, na mestu `now` visi današnja, žica vodi k enemu od drugih dveh
   const now = rint(r, 3), wire = (now + 1 + rint(r, 2)) % 3, times = [];
@@ -45,13 +36,8 @@ function vary(seed) {
   const hot = keys.slice(0, 5).sort((a, b) => a - b), bell = keys[rint(r, 5)];
   const pics = shuffle(r, keys.map(k => animals[k]));
 
-  return { chart: { wheel, rows, nums, hotRow }, clock: { now, wire, times, stopped }, safe: { animals, hot, bell, pics } };
+  return { chart, clock: { now, wire, times, stopped }, safe: { animals, hot, bell, pics } };
 }
-
-const word = (v, { chart }) => v.map(i => chart.wheel[i]).join('');
-const code = ({ chart }, i) => rowCode(chart.rows[i], chart.nums[i]);
-/** Iste črke v poljubnem vrstnem redu (v vrstici se črka ne ponovi). */
-const sameLetters = (w, row) => new Set(w).size === 4 && row.every(ch => w.includes(ch));
 
 export default {
   id: 'preizkus', name: 'Preizkusna soba', v: 1, seed: 'optik-1', test: true,
@@ -59,20 +45,7 @@ export default {
   vary,
   items: [{ id: 'rocica', name: 'Ročica', icon: '🔧' }, { id: 'kljuc', name: 'Ključ', icon: '🗝️' }],
   puzzles: [
-    {
-      id: 'predal', name: 'Predal', needs: [], uses: ['toplota', 'uv'], lock: { type: 'wheels', n: 4, m: WHEEL }, gives: ['rocica'],
-      clues: [
-        { id: 'sledi', lenses: ['toplota'], from: 'start', ok: (v, d) => sameLetters(word(v, d), d.chart.rows[d.chart.hotRow]) },
-        { id: 'stevilke', lenses: ['uv'], from: 'start', ok: (v, d) => { const w = word(v, d); return d.chart.rows.some((_, i) => code(d, i) === w); } },
-        { id: 'vrstica', lenses: ['toplota', 'uv'], from: 'start', ok: (v, d) => word(v, d) === code(d, d.chart.hotRow) },
-        { id: 'tablica', lenses: [], from: 'start', ok: (v, d) => { const w = word(v, d); return d.chart.rows.some(row => sameLetters(w, row)); } },
-      ],
-      hints: d => [
-        'Črke za predal so na tablici za preverjanje vida. Oglej si jo skozi več stekel.',
-        'Toplota pokaže, katere vrstice se je nekdo dotikal. UV pokaže, po kakšnem vrstnem redu bereš njene črke.',
-        `Kolesca nastavi na ${[...code(d, d.chart.hotRow)].join(' – ')} in potegni predal.`,
-      ],
-    },
+    chartPuzzle({ id: 'predal', name: 'Predal', needs: [], gives: ['rocica'] }),
     {
       id: 'ura', name: 'Ura', needs: ['rocica'], uses: ['rentgen', 'preteklost'], lock: { type: 'wheels', n: 1, m: STEPS },
       start: d => [d.clock.stopped],

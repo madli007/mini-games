@@ -4115,3 +4115,11 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Preverjeno: 24 testov igre, testi registra, naslovnic in tem. Brskalnik: preizkusna soba do konca z dotikom (375×812) in s tipkovnico in miško (1280×800), vzorčna z miško in tipkovnico, osvežitev
   sredi uganke, premor, namigi, beležka, `?gost=1`, `?offline=1`, pokvarjen zapis, trk dveh naprav, pomnilnik po sedmih menjavah sob. Dotik in tipke so bili sproženi s skripto.
 - Ni preverjeno: pravi telefon, sličice na sekundo, zvok na posluh, prava Supabase z dvema napravama, celotni testi vseh iger (`shared/` ni spremenjen).
+
+## Optikova hiša: sobi Trgovina in Delavnica (serija optikova-hisa, faza 03, 22. 12. 2026)
+
+- Prvi sobi kampanje, začetni zaslon s prerezom hiše, začetek zgodbe; igra ostane `"soon"`. Preizkusni sobi sta dosegljivi samo prek `?soba=`. Naslednja je faza 04, prej naj nekdo sobi odigra.
+- Preverjeno: testi (rezultat spodaj). Chrome brez okna, samo s posnetkov: Trgovina z dotikom (375×812, seme 41), Delavnica z miško (1280×800, seme 57); prazen profil → konec 2. sobe z dotikom;
+  osvežitev sredi vseh šestih ugank; sivinski pogled, zmanjšano gibanje, pomoč po 20 s, pomnilnik ob menjavi sob. Konzola brez napak. Popravki in meritve: dnevnik v `prompts/optikova-hisa/NACRT.md`.
+- Testi: 36 testov igre, vsi testi vseh iger 950/950 (259 s).
+- Ni preverjeno: pravi telefon, zvok na posluh, prava Supabase, igralec brez predznanja.

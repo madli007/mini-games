@@ -5,7 +5,7 @@ import { cyl, disc, glow, lam } from '../kit.js';
 import { box } from '../stage.js';
 
 /** Vrednost na krogu z m legami, ki se zapelje po krajši poti; drag = zamik pod prstom. */
-function spinner(m, rate, eps) {
+export function spinner(m, rate, eps) {
   let v = 0, to = 0;
   return {
     drag: 0, get v() { return v; },
@@ -14,9 +14,24 @@ function spinner(m, rate, eps) {
   };
 }
 
-/** Kolesca z znaki v okencu. labels: znaki enega kolesca (ali seznam za vsako posebej); parent: prednja ploskev, na sredini okenca. */
-export function drums(K, id, spot, parent, labels, { gap = 0.185, y = 0, pull = null } = {}) {
-  const n = K.room.puzzles.find(p => p.id === id).lock.n, { solid, reg, decal, ring, grab, M, tex, glyphs } = K;
+/** Puščici nad in pod izbirnikom (ali levo in desno); d = odmik od sredine. */
+export function arrows(K, parent, x, y, d, z, side = false) {
+  const map = K.arrowMap ||= K.glyphs(64, 64, c => { c.beginPath(); c.moveTo(32, 14); c.lineTo(56, 46); c.lineTo(8, 46); c.fill(); });
+  for (const s of [1, -1]) K.decal(parent, 0.075, 0.055, map, { oko: [0.95, 0.75, 0.42], preteklost: [1, 0.8, 0.5], toplota: 0.27, uv: [0.09, 0.05, 0.28], rentgen: [0.12, 0.32, 0.2] }, side ? [x + s * d, y, z] : [x, y + s * d, z]).rotation.z = side ? -s * Math.PI / 2 : s < 0 ? Math.PI : 0;
+}
+/** Tipkovnica za ključavnico z n deli: levo in desno izbira, gor in dol premik; order = vrstni red delov na zaslonu, place(i) = lega okvirja. */
+export function picker(K, id, n, frame, place, order = null, up = 1) {
+  let at = -1;
+  return {
+    key(dx, dy, enter) { if (enter || K.state.solved.includes(id)) return false; at = at < 0 ? 0 : (at + dx + n) % n; const i = order ? order[at] : at; if (dy) K.act({ t: 'set', id, i, d: dy * up }); frame.visible = true; frame.position.set(...place(i)); return true; },
+    blur() { at = -1; frame.visible = false; },
+  };
+}
+
+/** count: kolesca s številkami, pri katerih gor pomeni naprej.
+    Kolesca z znaki v okencu. labels: znaki enega kolesca (ali seznam za vsako posebej); parent: prednja ploskev, na sredini okenca. */
+export function drums(K, id, spot, parent, labels, { gap = 0.185, y = 0, pull = null, count = false } = {}) {
+  const dir = count ? -1 : 1, n = K.room.puzzles.find(p => p.id === id).lock.n, { solid, reg, ring, grab, M, tex } = K;
   const R = 0.115, W = 0.14, TILT = 0.2, x = i => (i - (n - 1) / 2) * gap, wide = n * gap + 0.04;
   for (const s of [1, -1]) solid(parent, box(wide, 0.05, 0.05), M.brass, { x: null, temp: 0.1, at: [0, y + 0.022 + s * 0.081, 0.056], cast: false });        // okence: vidna je samo izbrana črka
   for (const s of [1, -1]) solid(parent, box(0.02, 0.112, 0.05), M.brass, { x: null, temp: 0.1, at: [s * (wide / 2 - 0.01), y + 0.022, 0.056], cast: false, lines: false });
@@ -30,36 +45,33 @@ export function drums(K, id, spot, parent, labels, { gap = 0.185, y = 0, pull = 
     if (!strips.has(key)) {
       const N = list.length, map = tex(128, 128 * N, (c, w) => {
         c.fillStyle = '#fff'; c.font = 'bold 104px Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-        list.forEach((ch, i) => { for (const k of [1 - i / N, -i / N]) c.fillText(ch, w / 2, k * 128 * N + 6); });
+        list.forEach((ch, i) => { for (const k of count ? [i / N, 1 + i / N] : [1 - i / N, -i / N]) c.fillText(ch, w / 2, k * 128 * N + 6); });
       }, true), ink = (C, c, side = THREE.DoubleSide) => K.keep(new C({ map, transparent: true, depthWrite: false, color: c, side })), day = ink(THREE.MeshLambertMaterial, '#2a1a12');
       strips.set(key, { oko: day, preteklost: day, toplota: ink(THREE.MeshBasicMaterial, new THREE.Color(0.06, 0, 0)), uv: ink(THREE.MeshBasicMaterial, new THREE.Color(0.05, 0.03, 0.16)), rentgen: ink(THREE.MeshBasicMaterial, new THREE.Color(0.25, 0.6, 0.4), THREE.BackSide) });
     }
     return strips.get(key);
   };
-  const arrow = glyphs(64, 64, c => { c.beginPath(); c.moveTo(32, 14); c.lineTo(56, 46); c.lineTo(8, 46); c.fill(); });
   const wheels = Array.from({ length: n }, (_, i) => {
     const list = Array.isArray(labels[0]) ? labels[i] : [...labels], g = K.group(parent, [x(i), y, -0.042]), spin = spinner(list.length, 0.022, 0.004);
     solid(g, cyl(R, W, 40).rotateZ(Math.PI / 2), M.ivory, { x: 'soft', temp: 0.2, lines: false });
     const ink = reg(new THREE.Mesh(arc), stripOf(list)); ink.renderOrder = 3; g.add(ink);
-    for (const s of [1, -1]) { const a = decal(parent, 0.075, 0.055, arrow, { oko: [0.95, 0.75, 0.42], preteklost: [1, 0.8, 0.5], toplota: 0.27, uv: [0.09, 0.05, 0.28], rentgen: [0.12, 0.32, 0.2] }, [x(i), y + 0.022 + s * 0.15, 0.036]); if (s < 0) a.rotation.z = Math.PI; }
+    arrows(K, parent, x(i), y + 0.022, 0.15, 0.036);
     let done = 0;
     grab(spot, parent, [x(i), y, 0.06], [0.18, 0.4, 0.06], {
       when: () => !K.state.solved.includes(id),
       down() { done = 0; },
-      drag(e) { const v = e.dy / Math.max(24, e.px * 0.055), k = Math.round(v); if (k !== done) { K.act({ t: 'set', id, i, d: k - done }); done = k; } spin.drag = v - k; },
-      up(e, tap) { spin.drag = 0; if (tap) K.act({ t: 'set', id, i, d: e.local.y > 0.045 ? -1 : 1 }); },
+      drag(e) { const v = dir * e.dy / Math.max(24, e.px * 0.055), k = Math.round(v); if (k !== done) { K.act({ t: 'set', id, i, d: k - done }); done = k; } spin.drag = v - k; },
+      up(e, tap) { spin.drag = 0; if (tap) K.act({ t: 'set', id, i, d: e.local.y > 0.045 ? -dir : dir }); },
     });
     return { g, spin, N: list.length };
   });
   for (const px of pull || []) grab(spot, parent, [px, y, 0.07], [0.09, 0.3, 0.06], { when: () => !K.state.solved.includes(id), up: (e, tap) => tap && K.act({ t: 'try', id }) });
-  const box2 = ring(parent, 0.165, 0.24, [0, y, 0.09]);
-  let at = -1;
+  const pick = picker(K, id, n, ring(parent, 0.165, 0.24, [0, y, 0.09]), i => [x(i), y, 0.09], null, dir);
   return K.locks[id] = {
     sync(v, now) { v.forEach((k, i) => wheels[i].spin.aim(k, now)); },
-    step(dt, calm) { let ch = false; for (const w of wheels) if (w.spin.step(dt, calm)) { w.g.rotation.x = w.spin.v * Math.PI * 2 / w.N - TILT; ch = true; } return ch; },
-    first() { for (const w of wheels) w.g.rotation.x = w.spin.v * Math.PI * 2 / w.N - TILT; },
-    key(dx, dy, enter) { if (enter) return false; at = at < 0 ? 0 : (at + dx + n) % n; if (dy) K.act({ t: 'set', id, i: at, d: dy }); box2.visible = true; box2.position.x = x(at); return true; },
-    blur() { at = -1; box2.visible = false; },
+    step(dt, calm) { let ch = false; for (const w of wheels) if (w.spin.step(dt, calm)) { w.g.rotation.x = dir * w.spin.v * Math.PI * 2 / w.N - TILT; ch = true; } return ch; },
+    first() { for (const w of wheels) w.g.rotation.x = dir * w.spin.v * Math.PI * 2 / w.N - TILT; },
+    ...pick,
     sound: ['wheel', i => ({ gain: 0.8, rate: 0.9 + i * 0.06 })],
   };
 }

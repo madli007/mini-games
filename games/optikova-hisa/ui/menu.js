@@ -6,9 +6,24 @@ import { hintCount, starsFor } from '../engine/room.js';
 export const mmss = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 export const starsHTML = n => `<span class="oh-stars" role="img" aria-label="Zvezdice: ${n} od 3">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></span>`;
 
+/* Prerez hiše: notranjost sob poglavja 1 in streha; zaklenjene sobe so v temi (CSS). */
+const INSIDE = {
+  trgovina: '<path d="M20 58h62v28H20zM12 53h78v6H12z" fill="#7a4b2c"/><rect x="106" y="18" width="34" height="46" fill="#e4ddc8"/><path d="M112 27h22M114 36h18M116 45h14M118 54h10" stroke="#2a1a12" stroke-width="4"/><circle cx="52" cy="41" r="9" fill="#e0432a" stroke="#c79a45" stroke-width="3"/><path d="M52 50v4" stroke="#c79a45" stroke-width="3"/>',
+  delavnica: '<path d="M14 60h70v6H14zM20 66h6v22h-6zM72 66h6v22h-6z" fill="#6b5138"/><circle cx="48" cy="44" r="13" fill="#b9b4aa"/><circle cx="48" cy="44" r="4" fill="#c79a45"/><path d="M96 30h52v5H96z" fill="#8a5a36"/><path d="M102 14h12v16h-12zM121 19h20v11h-20z" fill="#69757b"/><circle cx="122" cy="62" r="15" fill="none" stroke="#c79a45" stroke-width="6" stroke-dasharray="6 4"/>',
+  otroska: '<path d="M16 60h58v18H16zM16 44h6v44h-6zM68 54h6v34h-6z" fill="#6b4a5a"/><path d="M98 86c10-14 34-14 44 0M106 78V58h22v20" fill="none" stroke="#8a5a36" stroke-width="5"/><circle cx="96" cy="26" r="9" fill="#8d2f2a"/>',
+  jedilnica: '<path d="M24 56h112v7H24zM36 63h6v25h-6zM118 63h6v25h-6z" fill="#7a4b2c"/><path d="M80 0v18M62 26a18 10 0 0 1 36 0z" stroke="#c79a45" stroke-width="3" fill="#c79a45"/><path d="M44 50h14M73 50h14M102 50h14" stroke="#e4ddc8" stroke-width="4"/>',
+};
+const ROOF = '<div class="oh-roof"><svg viewBox="0 0 320 96" aria-hidden="true"><path d="M246 40V8h22v50z" fill="#4a2f22"/><path d="M160 4 316 94H4z" fill="#1a1310" stroke="#6d4327" stroke-width="7" stroke-linejoin="round"/><circle cx="160" cy="56" r="13" fill="#0c0908" stroke="#57442f" stroke-width="4"/><path d="M147 56h26M160 43v26" stroke="#57442f" stroke-width="3"/></svg><small>Podstrešje · zaklenjeno</small></div>';
+
 /** o: { progress, run (soba v teku ali null), test (id preizkusne sobe iz naslova), settings: { muted, calm } } */
 export function drawMenu(el, { progress, run, test, settings }) {
-  const extra = Object.values(ROOMS).filter(r => r.test && (r.id === test || r.id === run?.room || !CAMPAIGN.some(c => ROOMS[c.id])));
+  const extra = Object.values(ROOMS).filter(r => r.test && (r.id === test || r.id === run?.room));
+  /** Soba v prerezu hiše. */
+  const cell = ({ id, name }, i) => {
+    const best = progress.rooms[id], can = unlocked(id, progress.rooms), now = run?.room === id;
+    return `<button class="oh-cell ${can ? 'open' : ''} ${now ? 'now' : ''}" data-room="${id}" style="grid-area:${id}" ${can ? '' : 'disabled'}><svg viewBox="0 0 160 92" aria-hidden="true">${INSIDE[id]}</svg><b>${i + 1}. ${ui.esc(name)}</b>
+      ${best ? starsHTML(best.stars) : `<small>${now ? 'V teku' : can ? 'Vstopi' : ROOMS[id] ? '🔒 Zaklenjena' : '🔒 V pripravi'}</small>`}</button>`;
+  };
   const row = ({ id, name }, i) => {
     const best = progress.rooms[id], can = unlocked(id, progress.rooms), why = ROOMS[id] ? 'Zaklenjena' : 'V pripravi';
     return `<li><button class="oh-room" data-room="${id}" ${can ? '' : 'disabled'}><span class="oh-n">${i === null ? '•' : i + 1}</span><b>${ui.esc(name)}</b>
@@ -18,7 +33,8 @@ export function drawMenu(el, { progress, run, test, settings }) {
     <section class="mg-card mg-card--glow mg-cover oh-hero"><div><h1 class="mg-title">Optikova hiša</h1>
       <p>Stari optik Vid je izginil in za sabo zaklenil hišo. Ostala so štiri stekla in vsako pokaže isto sobo drugače.</p></div>
       ${run ? `<button class="mg-btn mg-btn--primary mg-btn--big" data-do="resume">Nadaljuj: ${ui.esc(ROOMS[run.room].name)} · ${mmss(run.ms)}</button>` : ''}</section>
-    <section class="mg-card"><h2>Sobe</h2><ul class="oh-rooms">${CAMPAIGN.map(row).join('')}${extra.map(r => row(r, null)).join('')}</ul></section>
+    <section class="oh-house" aria-label="Prerez hiše">${ROOF}${CAMPAIGN.map(cell).join('')}<div class="oh-cellar"><svg viewBox="0 0 320 46" aria-hidden="true"><path d="M14 0h40v9h-9v9h-9v9h-9v9H14z" fill="#2a211b"/><path d="M110 46V24a14 14 0 0 1 28 0v22zM180 46V24a14 14 0 0 1 28 0v22zM250 46V24a14 14 0 0 1 28 0v22z" fill="#0a0706"/></svg><small>Klet · zaklenjeno</small></div></section>
+    ${extra.length ? `<section class="mg-card"><h2>Preizkusne sobe</h2><ul class="oh-rooms">${extra.map(r => row(r, null)).join('')}</ul></section>` : ''}
     <section class="mg-card"><h2>Kako se igra</h2><ul class="oh-rules">
       <li>Sobo vrtiš s potegom, z dvema prstoma jo približaš. Dotik predmeta ga pokaže od blizu.</li>
       <li>Vsako steklo pokaže nekaj, česar druga ne. Večina ugank potrebuje vsaj dve.</li>

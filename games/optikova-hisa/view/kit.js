@@ -128,6 +128,8 @@ export function createKit(room, palette = {}) {
     const W = Math.round(w * 800), H = Math.round(h * 800);
     return decal(parent, w, h, glyphs(W, H, c => { c.font = `bold ${size}px Georgia, serif`; lines.forEach((t, i) => c.fillText(t, W / 2, H / 2 + (i - (lines.length - 1) / 2) * size * 1.25, W - 24)); }), look, [at[0], at[1], at[2] + 0.012]);
   };
+  /** Kratka oznaka (številka, črka), vidna skozi vse leče; ink = barva s prostim očesom. */
+  const label = (parent, text, size, at, ink = [0.03, 0.024, 0.02]) => decal(parent, size * Math.max(1, text.length * 0.62), size, glyphs(Math.round(96 * Math.max(1, text.length * 0.62)), 96, (c => { c.font = 'bold 78px Georgia, serif'; c.fillText(text, 48 * Math.max(1, text.length * 0.62), 52); })), { oko: ink, preteklost: ink, toplota: 0.3, uv: [0.1, 0.06, 0.3], rentgen: [0.2, 0.5, 0.32] }, at);
   /** Vhodna vrata s kljuko; vrne { door (vrti y), lever (vrti z), at: [x, y] kljuke v vratih }. */
   function door(wall, x, { w = 0.94, h = 2.08 } = {}) {
     const street = tex(128, 256, (c, a, b) => { const g = c.createLinearGradient(0, 0, 0, b); g.addColorStop(0, '#1b2744'); g.addColorStop(0.6, '#4b5f86'); g.addColorStop(1, '#222b3d'); c.fillStyle = g; c.fillRect(0, 0, a, b); const r = c.createRadialGradient(80, 80, 2, 80, 80, 60); r.addColorStop(0, '#fff3c4'); r.addColorStop(1, 'rgba(255,220,140,0)'); c.fillStyle = r; c.fillRect(0, 0, a, b); });
@@ -204,6 +206,19 @@ export function createKit(room, palette = {}) {
     solid(g, box(0.045, 0.018, 0.012), M.brass, { ...o, at: [0.024, -0.1, 0] }); solid(g, box(0.034, 0.016, 0.012), M.brass, { ...o, at: [0.019, -0.07, 0] });
     return g;
   }
+  /** Steklo leče v medeninastem obroču, obrnjeno v smer z. */
+  function lensGlass(parent, at, color, { r = 0.1, glow: e = '#000', opacity = 1, era = 'both' } = {}) {
+    const g = group(parent, at), o = { era, lines: false };
+    solid(g, new THREE.TorusGeometry(r, r * 0.13, 10, 36), M.brass, { ...o, x: 'solid', temp: 0.13 });
+    solid(g, disc(r * 0.95, 0.012, 36), lam(color, { emissive: e, transparent: opacity < 1, opacity }), { ...o, x: 'soft', temp: 0.12 });
+    return g;
+  }
+  /** Vrtljiva kljuka z rozeto (kot v door), kot samostojen predmet. */
+  function handle(parent) {
+    const g = group(parent), o = { x: 'bone', temp: 0.13, lines: false };
+    solid(g, disc(0.024, 0.07, 14), M.brass, { ...o, at: [0.09, 0, -0.03] }); solid(g, box(0.2, 0.036, 0.026), M.brass, { ...o, at: [0, 0, 0] });
+    return g;
+  }
   /** Žica ali cev v rentgenu skozi točke. */
   function pipe(parent, pts, r, kind = 'wire') {
     for (let i = 1; i < pts.length; i++) {
@@ -218,5 +233,5 @@ export function createKit(room, palette = {}) {
     o.position.copy(A).lerp(B, 0.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), B.sub(A).normalize());
     return o;
   }
-  return Object.assign(S, { THREE, P, M, tex, glyphs, wood, halo, round, blank, print, noise, group, shell, rug, lamp, picture, sign, door, windowAt, counter, drawer, cabinet, glasses, crank, doorKey, pipe, limb });
+  return Object.assign(S, { THREE, P, M, tex, glyphs, wood, halo, round, blank, print, noise, group, shell, rug, lamp, picture, sign, door, windowAt, counter, drawer, cabinet, glasses, crank, doorKey, label, lensGlass, handle, pipe, limb });
 }

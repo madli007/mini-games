@@ -1,5 +1,5 @@
 /* OPTIKOVA HIŠA — sound.js: Kenney Interface in Impact Sounds (CC0), ostalo sinteza WebAudio; sinteza je tudi rezerva. */
-const FILES = { lens: ['steklo1', 'steklo2'], wheel: ['kolesce'], key: ['tipka'], bell: ['zvonec'], wood: ['les'], metal: ['kovina'], step: ['korak1', 'korak2'] };
+const FILES = { lens: ['steklo1', 'steklo2'], wheel: ['kolesce'], key: ['tipka'], bell: ['zvonec'], wood: ['les'], metal: ['kovina'], step: ['korak1', 'korak2'], drawer: ['predalcek'], glass: ['steklo3'], power: ['stikalo'], heavy: ['kovina2'] };
 let ctx = null, master = null, muted = false, noiseBuf = null;
 const buf = {};
 
@@ -53,6 +53,12 @@ const SYNTH = {
   wood: () => tone(150, 0.14, { type: 'triangle', gain: 0.3, to: 70 }),
   metal: () => [420, 633].forEach(f => tone(f, 0.25, { type: 'triangle', gain: 0.12 })),
   step: () => tone(90, 0.12, { gain: 0.3, to: 50 }),
+  drawer: () => noise(0.16, { from: 500, to: 260, gain: 0.4 }),
+  glass: () => { tone(1700, 0.2, { gain: 0.07 }); tone(2600, 0.14, { gain: 0.04 }); },
+  power: () => { noise(0.05, { from: 1800, to: 600, gain: 0.4, attack: 0.002 }); tone(120, 0.12, { gain: 0.2, to: 70 }); },
+  heavy: () => [180, 271].forEach(f => tone(f, 0.4, { type: 'triangle', gain: 0.16 })),
+  hum: () => [50, 100, 150].forEach((f, i) => tone(f, 1.8, { type: 'sawtooth', gain: 0.05 / (i + 1), to: f * 1.15 })),
+  grind: () => { noise(2, { from: 2600, to: 3800, gain: 0.22, attack: 0.3 }); tone(96, 2, { type: 'sawtooth', gain: 0.05, to: 150 }); },
   tick: r => noise(0.025, { from: 3600 * r, to: 2400 * r, gain: 0.3, attack: 0.002 }),
   slide: () => noise(0.8, { from: 240, to: 520, gain: 0.5, attack: 0.15 }),
   take: () => { tone(880, 0.12, { gain: 0.08 }); tone(1320, 0.2, { gain: 0.08, at: 0.07 }); },
