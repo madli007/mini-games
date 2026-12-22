@@ -1,7 +1,7 @@
 # Optikova hiša — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **9/12**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
-> Odločitev B: **nadaljuj**. Sklop 3 (faze 06–09, sobe 5–12) je izveden, kampanja ima vseh 12 sob in dva konca. Prompti sklopa 4 (faze 10–12) so napisani; naslednja je faza [10](10-peta-leca.md). ⚠️ Prompti 03, 04 in 06–11 vsebujejo rešitve ali pravila ugank, 09 in 10 tudi konce.
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **10/12**. Prototip: `prototypes/optikova-hisa/`, igra na splošnem motorju: `games/optikova-hisa/`. Odločitev A: **nadaljuj**.
+> Odločitev B: **nadaljuj**. Sklop 3 (faze 06–09, sobe 5–12) je izveden, kampanja ima vseh 12 sob in dva konca. Prompti sklopa 4 (faze 10–12) so napisani, faza 10 je izvedena; naslednja je faza [11](11-premesane-dnevna.md). ⚠️ Prompti 03, 04 in 06–11 vsebujejo rešitve ali pravila ugank, 09 in 10 tudi konce.
 >
 > Izvor: točka N28 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -173,7 +173,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 08 | [Trgovina 1974 in Zimski vrt](08-trgovina-1974-zimski-vrt.md) | sobi 9 in 10, rumena leča kaže prihodnost, posledice | 07 | sobi solo in v co-opu, sobe 1–8 nespremenjene | ✅ | `4c431ba` |
 | 09 | [Observatorij in zadnja soba](09-observatorij-zadnja-soba.md) | sobi 11 in 12, žarek, izbira konca | 08 | kampanja od začetka do konca z dvema koncema | ✅ | `a9aa4b2` |
 | **Sklop 4: peta leča, ponovno igranje in objava** | | | | | | |
-| 10 | [peta leča](10-peta-leca.md) | obisk rešene sobe, 8 drobcev, skriti konec | 09 | vsi trije konci dosegljivi, sobe 1–8 v običajni igri nespremenjene | ⬜ | |
+| 10 | [peta leča](10-peta-leca.md) | obisk rešene sobe, 8 drobcev, skriti konec | 09 | vsi trije konci dosegljivi, sobe 1–8 v običajni igri nespremenjene | ✅ | `COMMIT10` |
 | 11 | [premešane in dnevna](11-premesane-dnevna.md) | premešane sobe (tudi v družbi), 6 kratkih sob na podstrešju, dnevni poskus | 10 | 200 semen na sobo rešljivih, dnevna enaka za vse, rezultati kampanje nedotaknjeni | ⬜ | |
 | 12 | [objava](12-objava.md) | slepi preizkus, grafika, zvok, dosežki, lestvica, naloge, trgovina, `"live"` | 11 | pogoj objave (spodaj) | ⬜ | |
 
@@ -354,3 +354,11 @@ Uporabnik odigra sobo in izbere **nadaljuj**, **popravi** (največ 2 kroga) ali 
   - **Preverjeno z izračunom pred pisanjem** (začasna skripta, ni v repoju, 200 semen): osem drobcev in dvanajst dnevnih ugank ima natanko eno rešitev, brez vsake potrebne leče ostanejo vsaj 3 možnosti. Poti na zemljevidu so tri, ker bi pri eni sami brez preteklosti ostali le dve možnosti. Tehtnica ima teže 1–20, ker pri manjših večkrat obstaja druga trojica z isto vsoto.
   - **Premešane sobe:** `vary` vseh 12 sob je bil izračunan na 2.000 semenih na sobo: vse različno, najdlje 6 ms, med 100 rešenimi nobena brez poti. Berljivosti naključnih semen na zaslonu še nihče ni pregledal.
   - **Najdeno v kodi:** `solved()` zapiše zvezdice kampanje za katerokoli seme (popravi 11); `restoreState` in `checkProgress` neznana polja zavržeta (upoštevata 10 in 11); `hub.dailySeed()` ne upošteva `?datum=`, `hub.today()` pa ga v offline načinu; naslovne slike igre še ni.
+- **22. 12. 2026, faza 10 (peta leča):**
+  - Obisk rešene sobe, osem drobcev, peta leča in skriti konec so narejeni po promptu, sam in v družbi. Kako deluje, je v `games/optikova-hisa/README.md`, »Obisk in drobci«. Pravila drobcev so v `rooms/shards.js`, postavitev v `view/shards.js`; podatki sob 1–8 in njihov `v` so nespremenjeni.
+  - **Odstopanja:** pogoj pete leče je v motorju splošen (`needs: 'glass'` pri izbiri), ni vezan na id sobe; dejanje `glass` potrdi host kot vsa druga, zato ga igralec, ki jo vstavi, vidi šele po potrditvi. V vitrini Jedilnice so kosi vidni samo z rentgenom, zavesa jih skriva v vseh drugih steklih. Slika v peti leči se osvežuje samo, ko jo igralec gleda od blizu (največ 10-krat na sekundo), sicer se izriše enkrat.
+  - **Meritve:** 163 testov igre v 8,4 s (meja 13 s), vsi testi 1077/1077 (257 s). 200 semen na drobec: vedno natanko ena rešitev, brez vsakega potrebnega stekla ostane vsaj toliko možnosti, kot pravi tabela v promptu. Pogledi vseh sob v običajni igri pred spremembo in po njej (soba in vsa mesta od blizu, vsa stekla, začetek in konec sobe): 640 primerjav, razlika 0. Najmanjša izbira na telefonu 375 px: 45 px (Jedilnica), drugod vsaj 56 px. Obiski istih sob se ne nabirajo v pomnilniku (geometrije enake).
+  - **Popravljeno med preverjanjem:** v igralčevem kadru zadnjega prizora sta osebi zakrivali steklo; drobec se je dvignil za predmetom namesto pred njim; slika v peti leči je bila presvetla.
+  - **Preverjeno v brskalniku:** vseh osem drobcev pobranih s kliki po posnetkih (štirje na 375×812, štirje na 1280×800; v večino mest je pogled odprla konzola, v Trgovini miška), napačni dotiki in premor, trije namigi, osvežitev strani med obiskom, solo soba v teku nespremenjena, izhod iz obiska v vseh osmih sobah, vstavitev in tretji konec, preskok, »Manj gibanja«. Dva igralca v dveh zavihkih: drugi igralec vstavi lečo, prvi (brez drobcev) vidi izbiro, isti konec se zapiše obema, drobci ne. Konzola čista.
+  - **Ni preverjeno:** pravi telefon in dotik (kliki so bili miška pri velikosti telefona), zvok na posluh, prava Supabase in drobci na drugi napravi (združevanje pokrivajo testi), sličice na sekundo (okno brskalnika je risalo le 2 na sekundo; zato je tudi trajanje prizora, približno 19 s, izračunano), TV kot host v brskalniku (pokrivajo ga testi) in igralec, ki ugank ne pozna.
+  - **Najdeno:** ob menjavi Vinske kleti z drugo sobo ostane ena tekstura več na krog. Enako je v različici pred to fazo, zato je tu nismo spreminjali; smiselno za 12.

@@ -35,6 +35,7 @@ export function createCrew({ n, me, spotName, era, choice }) {
     if (e.t === 'take') say(`${N}: v rokah je ${itemOf(room, e.item).name.toLowerCase()}.`);
     if (e.t === 'use') say(`${N}: ${itemOf(room, e.item).name.toLowerCase()} je na svojem mestu.`);
     if (e.t === 'solved') say(`${N}: ${of(e.id)} – odprto!`);
+    if (e.t === 'glass') say(`${N}: peta leča je v okvirju.`);
     if (e.t === 'pause') say(`${of(e.id)}: trije napačni poskusi, kratek premor.`);
     if (e.t === 'hint') say(`${N}: odprt je namig ${e.level ?? ''}/${HINTS} (${of(e.id)}). Prebereš ga pod 💡.`);
   }

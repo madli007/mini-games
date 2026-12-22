@@ -1,8 +1,8 @@
-/* OPTIKOVA HIŠA — rooms/soba12.js: postavitev 12. sobe, ki je zunaj časa (zahodna polovica leto 1974, vzhodna danes): maketa hiše, plošča z dlanjo, prazen okvir, Vidova miza za zaveso in prizora obeh koncev. */
+/* OPTIKOVA HIŠA — rooms/soba12.js: postavitev 12. sobe, ki je zunaj časa (zahodna polovica leto 1974, vzhodna danes): maketa hiše, plošča z dlanjo, prazen okvir (s peto lečo), Vidova miza za zaveso in prizori koncev. */
 import * as THREE from 'three';
 import { WALL, box, createKit, cyl, disc, glow, lam } from '../kit.js';
 import { drawDoors, drawGlyph, drawPipes, drawRoom } from '../house.js';
-import { LENS, thermal } from '../lenses.js';
+import { FIFTH, LENS, thermal } from '../lenses.js';
 import { fingerprint, hand, TIPS } from '../prints.js';
 import { createProps } from '../props.js';
 import { glassStand } from '../shop.js';
@@ -78,6 +78,10 @@ export function build(room, data) {
   const F = group(W, [-1.6, 1.32, 0]), GAP = 0.35, cx = i => (i - 1.5) * GAP, velvet = lam('#2a1d33');
   solid(F, box(1.5, 1.84, 0.03), M.panel, { x: 'soft', temp: 0.1, at: [0, 0.14, 0.016] }).userData.mats.oko = M.panelPast;
   const empty = group(F, [0, 0.8, 0.05]); solid(empty, new THREE.TorusGeometry(0.19, 0.03, 12, 56), gold, { x: 'solid', temp: 0.13 }); solid(empty, disc(0.175, 0.01, 48), M.black, { ...flat, x: 'soft', temp: 0.08, at: [0, 0, -0.012] });
+  /* peta leča v okvirju: slika sobe skozi vsa štiri stekla hkrati (view/lenses.js); kamera gleda iz okvirja v sobo */
+  const five = group(F, [0, 0.8, 0.062]), pane = new THREE.Mesh(new THREE.CircleGeometry(0.172, 56), FIFTH); K.reg(pane, { oko: FIFTH, preteklost: FIFTH, uv: FIFTH, rentgen: FIFTH, toplota: thermal(0.34) }); five.add(pane); solid(five, new THREE.TorusGeometry(0.168, 0.009, 8, 56), M.steel, { ...plain, x: 'solid', temp: 0.2 }); five.visible = false;
+  const eye = new THREE.PerspectiveCamera(74, 1, 0.12, 30); eye.position.set(-HALF + 0.1, 2.05, 1.6); eye.lookAt(0.1, 0.95, -0.75); eye.updateMatrixWorld();
+  K.fifth = { mesh: pane, cam: eye, on: false, fresh: false, live: false };
   const ownKey = group(F, [0.36, 0.76, 0.06]); solid(ownKey, disc(0.05, 0.02, 24), gold, { ...plain, x: 'solid', temp: 0.13 }); solid(ownKey, box(0.012, 0.04, 0.024), M.black, { ...flat, x: 'bone', at: [0, 0, 0.002] }); const usedKey = small(group(ownKey, [0, 0, 0.09])); usedKey.rotation.x = -Math.PI / 2 + 0.35; usedKey.scale.setScalar(0.9);
   item('kljuc', { at: loose, used: usedKey, spot: 'maketa' });
   const NAMES = { toplota: 'toplota', uv: 'UV', rentgen: 'rentgen', preteklost: 'preteklost' }, dial = [];
@@ -116,11 +120,11 @@ export function build(room, data) {
 
   spot('maketa', 'Maketa hiše', H, [0, 1.15, 0.05], [1.4, 2.2, 0.5], { lock: 'maketa', view: { at: [0, 1.2, 0.1], w: 1.4, h: 1.94, clip: 0.7 }, solved: { at: [0, 0.3, 0.3], w: 1.0, h: 0.9, dir: [0, 0.75, 1], clip: 1 }, text: { try: 'Zapri hišo', wrong: 'Nekje se hiša ne sklene.', incomplete: 'Nekaj sob je še praznih.', done: 'V maketi so vse sobe, razen te.' } });
   spot('dlan', 'Plošča z dlanjo', plate, [0, 0.2, 0.02], [1.24, 1.94, 0.14], { lock: 'dlan', view: { at: [0, 0.19, 0], w: 1.26, h: 1.98, clip: 0.7 }, text: { wrong: 'Plošča te ne prepozna.', done: 'Plošča te je prepoznala.' } });
-  spot('okvir', 'Prazen okvir', F, [0, 0.14, 0.08], [1.5, 1.84, 0.2], { lock: 'okvir', wall: W, view: { at: [0, 0.2, 0.05], w: 1.44, h: 1.76, clip: 0.7 }, text: { closed: 'Okvir brez stekla. Pokriva ga plošča z obrisom dlani.', use: 'Obrni ključ', missing: 'V ključavnici ob okvirju ni ključa.', try: 'Potisni okvir', wrong: 'Okvir ostane prazen.', done: 'Okvir je na svojem mestu.' } });
+  spot('okvir', 'Prazen okvir', F, [0, 0.14, 0.08], [1.5, 1.84, 0.2], { lock: 'okvir', wall: W, view: { at: [0, 0.2, 0.05], w: 1.44, h: 1.76, clip: 0.7 }, text: { closed: 'Okvir brez stekla. Pokriva ga plošča z obrisom dlani.', use: 'Obrni ključ', missing: 'V ključavnici ob okvirju ni ključa.', try: 'Potisni okvir', wrong: 'Okvir ostane prazen.', done: s => (s.glass ? 'V okvirju je peta leča.' : 'Okvir je na svojem mestu.') } });
   spot('miza', s => (s.solved.includes('okvir') ? 'Vidova miza' : 'Zavesa'), nook, [0.05, 1.0, 0.1], [1.4, 2.0, 1.1], { lock: 'izhod', view: { at: [0.02, 1.02, 0.1], w: 1.42, h: 1.34, dir: [0.12, 0.3, 1], clip: 1.1 }, text: { closed: 'Zavesa se ne premakne.' } });
 
-  const scenes = endings(K);
-  K.refresh = s => { desk.visible = s.solved.includes('okvir'); };
+  const scenes = endings(K, { F, five, nook, vid });
+  K.refresh = s => { desk.visible = s.solved.includes('okvir'); if (s.glass && !K.fifth.on) { five.visible = K.fifth.on = K.fifth.fresh = true; } };
   return Object.assign(K, {
     size: HALF / 2.3,
     poses: {
@@ -131,11 +135,13 @@ export function build(room, data) {
     },
     shake: { maketa: H, dlan: plate, okvir: empty },
     leave: o => scenes(o, red),
+    /** Peta leča se vstavi: privije se v obroč. */
+    inserted(anim) { K.fifth.fresh = true; anim(900, k => { const e = 1 - (1 - k) ** 3; five.scale.setScalar(0.05 + 0.95 * e); five.rotation.z = (1 - e) * 2.4; five.position.z = 0.062 + 0.25 * (1 - e); }); },
   });
 }
 
-/** Prizora ob koncu stojita daleč od sobe; vidna sta šele, ko ju pokaže kamera. */
-function endings(K) {
+/** Prizori ob koncu stojijo daleč od sobe; vidni so šele, ko jih pokaže kamera. here: okvir, peta leča, kotiček in sedeči Vid v sobi. */
+function endings(K, here) {
   const { scene, solid, decal, group, glyphs, M, halo, tex, THREE: T } = K, o = { lines: false, cast: false }, e = (c, k = 0.35) => lam(c, { emissive: c, emissiveIntensity: k });
   const both = (g, at, ry, extra) => { const p = K.person(g, at, ry, { era: 'both', ...extra }); p.g.traverse(m => { if (m.userData.mats?.toplota) m.userData.mats.toplota = thermal(0.74); if (m.userData.mats?.oko?.emissive) { const c = m.material = m.userData.mats.oko = m.userData.mats.oko.clone(); c.emissive.copy(c.color); c.emissiveIntensity = 0.3; } }); return p; };
 
@@ -165,12 +171,51 @@ function endings(K) {
   const flap = group(B, [0.5, 0.98, 0.2]); solid(flap, box(0.5, 0.05, 0.6), e('#c08a52', 0.3), { ...o, at: [0.25, 0, 0] }); flap.rotation.z = 1.45;                                                            // dvižna deska pulta
   const plaque = group(B, [1.25, 1.62, -1.24]); solid(plaque, box(0.56, 0.24, 0.02), e('#f2ead6', 0.45), { ...o, at: [0, 0, 0] }); ['Odprto', 'Zaprto'].forEach((t, i) => { const m = decal(plaque, 0.54, 0.22, glyphs(540, 220, c => { c.font = 'bold 130px Georgia, serif'; c.fillText(t, 270, 118); }), { oko: i ? [0.4, 0.05, 0.03] : [0.03, 0.2, 0.06], toplota: 0.2 }, [0, 0, i ? -0.013 : 0.013]); if (i) m.rotation.y = Math.PI; });
   both(B, [-0.35, 0, -0.42], 0.1, { coat: '#857b68', hair: '#dedad0', lean: 0.1, arms: [{ e: [-0.3, 0.24, 0.1], h: [-0.18, 0.2, 0.42] }, { e: [0.3, 0.24, 0.1], h: [0.2, 0.2, 0.42] }] });
-  A.visible = B.visible = guest.g.visible = false;
 
-  return async function play({ end, lens, look, wait, anim, sound, calm }, red) {
+  /* peta leča: za okvirjem so vrata, za njimi jutranja ulica. Notranjost je na strani +z, ulica na strani −z. */
+  const D = group(scene, [-12, 0, -30]), VID = { coat: '#857b68', hair: '#dedad0' }, YOU = { coat: '#4a5a6a', legs: '#2c3038', hair: '#3a2c22' }, wallD = e('#a8764e', 0.3), stoneD = lam('#fff', { map: brick, emissive: '#fff', emissiveMap: brick, emissiveIntensity: 0.5 });
+  const town = tex(1024, 512, c => { const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#8fc3ea'); g.addColorStop(0.55, '#fde7bd'); g.addColorStop(1, '#fff3d8'); c.fillStyle = g; c.fillRect(0, 0, 1024, 512); const s = c.createRadialGradient(560, 270, 6, 560, 270, 150); s.addColorStop(0, 'rgba(255,250,225,1)'); s.addColorStop(1, 'rgba(255,236,190,0)'); c.fillStyle = s; c.fillRect(0, 0, 1024, 512);
+    for (let i = 0; i < 9; i++) { const x = i * 120 - 30, h = i === 4 ? 150 : 165 + (i * 67) % 90, y = 512 - h; c.fillStyle = ['#c98f6a', '#d9b27c', '#a9b39a', '#cf9f8c'][i % 4]; c.fillRect(x, y, 112, h); c.fillStyle = '#8d5540'; c.beginPath(); c.moveTo(x - 8, y); c.lineTo(x + 56, y - 46); c.lineTo(x + 120, y); c.fill(); c.fillStyle = '#fff0c4'; for (let k = 0; k < 6; k++) c.fillRect(x + 16 + (k % 3) * 32, y + 26 + Math.floor(k / 3) * 58, 18, 30); } });
+  for (const [w, h, x, y] of [[3, 3.6, -1.97, 1.8], [3, 3.6, 1.97, 1.8], [0.94, 1.52, 0, 2.84]]) { solid(D, box(w, h, 0.1), wallD, { ...o, at: [x, y, -0.05] }); solid(D, box(w, h, 0.1), stoneD, { ...o, at: [x, y, -0.15] }); }
+  solid(D, box(7, 0.1, 4.5), e('#8a5a38', 0.25), { ...o, at: [0, -0.05, 2.25] }); solid(D, box(24, 0.1, 9), e('#b8aa92', 0.35), { ...o, temp: 0.1, at: [0, -0.05, -4.5] }); solid(D, box(24, 9, 0.05), new T.MeshBasicMaterial({ map: town }), { ...o, x: null, temp: 0.05, at: [0, 3.0, -9] });
+  for (const [w, h, x, y] of [[0.09, 2.16, -0.51, 1.08], [0.09, 2.16, 0.51, 1.08], [1.11, 0.09, 0, 2.13]]) solid(D, box(w, h, 0.28), M.dark, { ...o, at: [x, y, -0.1] });
+  const hingeD = group(D, [-0.465, 0, -0.04]), dD = e('#6f8a6a', 0.3); solid(hingeD, box(0.92, 2.06, 0.05), dD, { ...o, at: [0.465, 1.04, 0] }); for (const [y, h] of [[1.5, 0.8], [0.5, 0.66]]) solid(hingeD, box(0.68, h, 0.07), e('#87a47e', 0.35), { ...o, at: [0.465, y, 0] }); solid(hingeD, box(0.16, 0.034, 0.16), M.brass, { ...o, at: [0.8, 1.03, 0] });
+  const glare = [[0.94, 0.02, 0, 2.075], [0.94, 0.02, 0, 0.01], [0.014, 2.06, 0.466, 1.04]].map(([w, h, x, y]) => solid(D, box(w, h, 0.01), glow(3, 2.5, 1.6), { ...o, temp: 0.2, at: [x, y, -0.01] }));
+  const bellD = group(D, [0.2, 2.3, 0.14]); solid(bellD, new T.SphereGeometry(0.07, 20, 12, 0, 7, 0, 1.6), M.brass, o); solid(bellD, cyl(0.074, 0.012, 24), M.brass, o);
+  const pair = [both(D, [-0.3, 0, 1.35], Math.PI, VID), both(D, [0.36, 0, 1.95], Math.PI, YOU)];
+  const sole = glyphs(64, 160, c => { c.beginPath(); c.ellipse(32, 52, 23, 44, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(32, 128, 17, 22, 0, 0, 7); c.fill(); }, 6), track = group(D);
+  for (const side of [-1, 1]) for (let i = 0; i < 9; i++) { const z = -0.45 - i * 0.36, x = side * (0.2 + 0.035 * i) + (i % 2 ? 0.075 : -0.075), t = 0.5 + i * 0.045; decal(track, 0.24, 0.42, halo, { toplota: t * 0.6 }, [x, 0.004, z]).rotation.x = -Math.PI / 2; decal(track, 0.115, 0.29, sole, { toplota: t }, [x, 0.006, z]).rotation.x = -Math.PI / 2; }
+  /* prazna stena z odprtino v obroču leče: kar se vidi skoznjo, so vrata za njo */
+  const veil = group(D, [0, 1.35, 1.3]), hole = new T.Shape(); hole.moveTo(-9, -9); hole.lineTo(9, -9); hole.lineTo(9, 9); hole.lineTo(-9, 9); hole.closePath(); { const h = new T.Path(); h.absarc(0, 0, 0.3, 0, Math.PI * 2, true); hole.holes.push(h); }
+  const cloth = solid(veil, new T.ShapeGeometry(hole, 64), new T.MeshBasicMaterial({ color: new T.Color(0.2, 0.1, 0.05) }), { ...o, x: null }), hoop = group(veil, [0, 0, 0.01]); solid(hoop, new T.TorusGeometry(0.31, 0.026, 14, 72), M.brass, o); cloth.renderOrder = 1;
+  for (const s of [-1, 1]) { const q = group(hoop, [s * 0.33, -0.05, 0.02]); solid(q, new T.SphereGeometry(0.06, 16, 12), e('#b07a52', 0.3), o).scale.set(0.8, 1.2, 0.8); K.limb(q, [0, -0.04, 0.02], [s * 0.12, -0.7, 0.1], 0.065, e('#857b68', 0.3), 'both'); }
+  /* Vid v sobi vstane in seže po leči */
+  const warm3 = p => { p.g.traverse(m => { if (m.userData.mats?.toplota) m.userData.mats.toplota = thermal(0.78); }); p.g.visible = false; return p.g; };
+  const up = warm3(K.person(here.nook, [0, 0, -0.42], 0, { era: 'both', ...VID })), taker = warm3(K.person(here.F, [0.1, -1.32, 0.62], Math.PI - 0.12, { era: 'both', ...VID, arms: [{ e: [-0.3, 0.75, 0.2], h: [-0.08, 1.02, 0.42] }, { e: [0.3, 0.75, 0.2], h: [0.2, 1.02, 0.42] }] }));
+  A.visible = B.visible = D.visible = guest.g.visible = false;
+
+  /** Skriti konec: tretja pot, ki je krog ni imel. */
+  async function openDoor({ lens, look, wait, anim, sound, calm }) {
+    const at = (g, id, p, v) => K.viewOf(id, g, p, v), { F, five, vid } = here;
+    await wait(500); vid.g.visible = false; up.visible = true; sound('wood', { gain: 0.5 }); await anim(1000, k => { up.position.y = -0.33 * (1 - k); up.position.z = -0.42 - 0.12 * k; }); await wait(700);
+    up.visible = false; taker.visible = true; look(at(F, 'peta', [0.05, 0.32, 0.25], { w: 1.9, h: 2.1, dir: [0.75, 0.12, 1], clip: 1.3 }), 1); await wait(1100);
+    sound('whole', { gain: 0.8 }); await anim(1100, k => { five.position.set(0, 0.8 - 0.1 * k, 0.062 + 0.2 * k); five.rotation.x = 0.25 * k; }); await wait(700);
+    D.visible = true; pair.forEach(p => { p.g.visible = false; }); look(at(D, 'stena', [0, 1.35, 1.3], { w: 1.5, h: 1.6, clip: 0.8 }), 1); taker.visible = false; K.fifth.on = five.visible = false; veil.position.set(-0.5, 1.0, 1.3);
+    await anim(1500, k => { veil.position.x = -0.5 * (1 - k); veil.position.y = 1.0 + 0.35 * k; }); await wait(800);
+    sound('lens', { gain: 0.5 }); await anim(1500, k => { veil.scale.setScalar(1 + 7 * k * k); }); veil.visible = false; pair.forEach(p => { p.g.visible = true; });
+    look(at(D, 'vrata', [0, 1.2, 0.6], { w: 2.5, h: 2.6, dir: [0.05, 0.08, 1], clip: 2.2 }), calm ? 1 : 900); await wait(900);
+    sound('metal', { gain: 0.6 }); sound('bell', { gain: 0.7 }); for (const g of glare) g.visible = false, g.userData.off = true; await anim(1100, k => { hingeD.rotation.y = 1.75 * k; }); await wait(500);
+    const n = calm ? 1 : 6; for (let i = 0; i < n; i++) { sound('step', { gain: 0.5 }); await anim(370, k => { const t = (i + k) / n; pair.forEach((p, j) => { const z = (j ? 1.95 : 1.35) - 4.3 * t, s = j ? 1 : -1, w = Math.min(1, Math.abs(z) / 0.9); p.g.position.set(s * (z > 0 ? 0.04 + 0.28 * w : 0.04 + 0.3 * w), Math.abs(Math.sin((t * n + j * 0.5) * Math.PI)) * 0.02, z); }); }); }
+    await wait(400); pair.forEach(p => { p.g.visible = false; });
+    look(at(D, 'sledi', [0, 0.72, -1.5], { w: 2.3, h: 2.9, dir: [0, 0.62, -1], clip: 3 }), 1); await wait(1000); lens('toplota'); await wait(3000); lens('oko'); await wait(600);
+  }
+
+  return async function play(p, red) {
+    const { end, lens, look, wait, anim, sound, calm } = p;
     const at = (g, id, p, v) => K.viewOf(id, g, p, v);
     lens('oko');
-    if (end === 'nadaljuj') {
+    if (end === 'odpri') await openDoor(p);
+    else if (end === 'nadaljuj') {
       await wait(900); A.visible = true; sound('take'); await anim(500, k => { red.scale.setScalar(1 - k * 0.98); }); red.visible = false;
       look(at(A, 'steklo', [-1.3, 1.32, -0.6], { w: 1.1, h: 1.1, clip: 1.2 }), 1); await wait(2300);
       look(at(A, 'ulica', [-0.35, 1.35, 0], { w: 3.3, h: 3.1, dir: [0.1, 0.06, 1], clip: 2.4 })); await wait(1100);

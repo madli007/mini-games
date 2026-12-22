@@ -109,7 +109,7 @@ export function createCoop(o) {
       onStep: e => { if (view === T) onStep(T, e, settings, back); },
       onPoint: p => { if (view === T && T.ready) o.player().ring(p.at, crew.color(p.by), p.by === me() ? 'Ti' : crew.name(p.by)); if (view === T && T.ready && p.by !== me()) crew.feed(`${crew.name(p.by)} kaže: ${spotName(p.spot) || 'soba'}`, 4000, p.by); },
     });
-    crew = createCrew({ n: () => n, me: me(), spotName, era: () => ROOMS[n.base?.room]?.era, choice: id => choiceOf(ROOMS[n.base.room], id) });
+    crew = createCrew({ n: () => n, me: me(), spotName, era: () => ROOMS[n.base?.room]?.era, choice: id => choiceOf(ROOMS[n.base.room], id, n.state) });
     window.__skupaj = () => n;                             // za preizkus v konzoli
     if (n.base) load(T, settings, back);
     n.tick();

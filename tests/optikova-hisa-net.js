@@ -157,6 +157,23 @@ export function optikovaHisaNetTests(test, { eq, ok }) {
     const W = last(4); vote(W, 'u1', 'prekini'); vote(W, 'u2', 'nadaljuj'); W.run(W.calm); W.drop('u0'); W.wait(40000); ok(!W.n('u1').base.done); eq(sorted(W.n('u3').votes), { u1: 'prekini', u2: 'nadaljuj' });
     vote(W, 'u2', 'prekini'); vote(W, 'u3', 'prekini'); ok(W.run(() => W.list().every(x => x.base.end === 'prekini'), 20000));
   });
+  T('peta leča — vstavi jo eden, izbiro vidijo vsi, isti konec za vse; tudi s TV in slabim omrežjem', () => {
+    for (const n of [2, 3, 4]) for (const opt of [{}, { tv: true }, { loss: 0.15, dup: 0.15, lag: [30, 200] }]) {
+      const W = last(n, opt), all = Array.from({ length: n }, (_, i) => `u${i}`), name = `${n}/${JSON.stringify(opt)}`;
+      vote(W, 'u0', 'odpri'); W.wait(1500); ok(W.list().every(x => !x.base.done && !Object.keys(x.votes).length), name + ' brez leče izbire ni');
+      vote(W, 'u0', 'prekini'); W.n('u1').act({ t: 'glass' }); ok(W.run(() => W.calm() && W.list().every(x => x.base.glass), 20000), name + ' vsi jo vidijo');
+      W.n('u0').act({ t: 'glass' }); W.wait(1000); for (const x of W.nodes.values()) eq(x.hist.filter(e => e.t === 'glass').length, 1, `${name}: ${x.u} enkrat`);
+      all.forEach(u => vote(W, u, 'odpri')); ok(W.run(() => W.list().every(x => x.base.done), 30000), name + ' konec'); eq(ends(W), W.list().map(() => 'odpri')); ok(W.run(W.calm, 20000));
+    }
+  });
+  T('peta leča — host odide takoj po vstavljanju: leča ostane, ostali končajo; prezgodnja leča ne velja', () => {
+    for (const quiet of [false, true]) for (const by of ['u0', 'u1']) {
+      const W = last(3); W.n(by).act({ t: 'glass' }); W.run(() => W.n('u1').base.glass && W.n('u2').base.glass, 5000); W.drop('u0', quiet); W.wait(30000); ok(W.list().every(x => x.base.glass), `${by}/${quiet}`);
+      W.add('u0'); W.run(W.calm, 20000); ok(W.n('u0').base.glass, 'vrnjeni jo vidi'); for (const u of ['u0', 'u1', 'u2']) vote(W, u, 'odpri');
+      ok(W.run(() => W.list().every(x => x.base.done), 60000), `${by}/${quiet} konec`); eq(ends(W), Array(3).fill('odpri'));
+    }
+    const W = world({ room: 'soba12', people: 2 }); W.run(W.ready); W.n('u1').act({ t: 'glass' }); W.wait(2000); ok(W.list().every(x => !x.base.glass && !x.state.glass));
+  });
   T('hkratna zasuka istega kolesca se seštejeta, lasten premik je viden takoj', () => {
     const W = world({ people: 3, lag: [100, 100] }), at = u => W.n(u).state.values.tablica[0];
     W.run(W.ready); W.run(() => { for (const n of W.nodes.values()) if (W.n('u0').base.solved.includes('omara')) return true; else play(W, n); return false; }); W.run(W.calm);

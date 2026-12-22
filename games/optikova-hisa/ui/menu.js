@@ -1,6 +1,7 @@
 /* OPTIKOVA HIŠA — menu.js: začetni zaslon (nadaljuj, sobe, pravila, nastavitve) in okno ob koncu sobe. */
 import { ui } from '../../../shared/hub.js';
 import { CAMPAIGN, ROOMS, unlocked } from '../rooms/index.js';
+import { SHARDS, countShards, isWhole } from '../rooms/shards.js';
 import { choiceOf, hintCount, starsFor } from '../engine/room.js';
 
 export const mmss = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
@@ -34,11 +35,20 @@ export function totals(rooms) {
   return { rooms: got.length, ms: sum('ms'), hints: sum('hints'), stars: sum('stars') };
 }
 
+/** Kartica »Prazen okvir«: drobci po hiši in vrnitev v rešene sobe. Pokaže se šele po prvem koncu. */
+function frameCard({ rooms, shards }) {
+  const n = countShards(shards), whole = isWhole(shards);
+  const row = ({ id, line }) => `<li class="${shards.includes(id) ? 'got' : ''}"><span><b>${ui.esc(ROOMS[id].name)}</b><q>${ui.esc(line)}</q></span>${shards.includes(id) ? '<i role="img" aria-label="Drobec je pri tebi">✓</i>' : ''}<button class="mg-btn" data-visit="${id}" ${rooms[id] ? '' : 'disabled'} aria-label="Obišči: ${ui.esc(ROOMS[id].name)}">Obišči</button></li>`;
+  return `<section class="mg-card oh-frame"><h2>Prazen okvir <small>${n} od ${SHARDS.length}</small></h2><p>${whole ? 'Peta leča je cela. Okvir čaka.' : 'V okvirju v zadnji sobi še vedno manjka steklo. Drobci so ostali po hiši.'}</p>
+    ${whole ? '<button class="mg-btn mg-btn--primary" data-do="last">Odpri zadnjo izbiro</button>' : ''}<ul>${SHARDS.map(row).join('')}</ul></section>`;
+}
+
 /** o: { progress, run (soba v teku ali null), test (id preizkusne sobe iz naslova), settings: { muted, calm } } */
 export function drawMenu(el, { progress, run, test, settings, guest = false }) {
   const extra = Object.values(ROOMS).filter(r => r.test && (r.id === test || r.id === run?.room));
   const back = CAMPAIGN.some(({ id }, i) => i >= TODAY && (unlocked(id, progress.rooms) || run?.room === id));      // po 2. poglavju
   const last = CAMPAIGN.some(({ id }) => ROOMS[id]?.exit.choice && progress.rooms[id]);
+  const frame = progress.ends.length ? frameCard(progress) : '';
   /** Soba v prerezu hiše. */
   const cell = ({ id, name }, i) => {
     const best = progress.rooms[id], can = unlocked(id, progress.rooms), now = run?.room === id;
@@ -56,6 +66,7 @@ export function drawMenu(el, { progress, run, test, settings, guest = false }) {
       ${run ? `<button class="mg-btn mg-btn--primary mg-btn--big" data-do="resume">Nadaljuj: ${ui.esc(ROOMS[run.room].name)} · ${mmss(run.ms)}</button>` : ''}</section>
     ${back ? `<section class="oh-house oh-1974" aria-label="Prerez hiše leta 1974">${ROOF74}${CAMPAIGN.map((r, i) => (i < TODAY ? '' : cell(r, i))).join('')}</section>` : ''}
     ${last ? `<section class="mg-card"><h2>Zadnja izbira</h2><p>Vrni se za Vidovo mizo in izberi drugače. Soba ostane rešena.</p><button class="mg-btn" data-do="last">Odpri zadnjo izbiro</button></section>` : ''}
+    ${frame}
     <section class="oh-house" aria-label="Prerez hiše">${ROOF}${CAMPAIGN.slice(0, TODAY).map(cell).join('')}<div class="oh-ground"><small>Klet · z jedilnim dvigalom</small></div></section>
     ${extra.length ? `<section class="mg-card"><h2>Preizkusne sobe</h2><ul class="oh-rooms">${extra.map(r => row(r, null)).join('')}</ul></section>` : ''}
     <section class="mg-card oh-coop"><h2>Skupaj, 2–4 igralci</h2><p>Vsak na svoji napravi, stekla so razdeljena: kar vidiš ti, drugi ne vidijo. Povejte si, kaj je v sobi.</p>
@@ -75,15 +86,15 @@ export function drawMenu(el, { progress, run, test, settings, guest = false }) {
       <label class="mg-check"><input type="checkbox" data-set="calm" ${settings.calm ? 'checked' : ''}> Manj gibanja</label></section>`;
 }
 
-/** Konec sobe; vrne 'next' | 'again' | 'shuffle' | 'last' | null (na začetek). all = rešene sobe kampanje za povzetek ob koncu, replay = ponovljena zadnja izbira. */
-export function finishModal(room, state, ms, next, { coop = false, all = {}, replay = false } = {}) {
-  const n = hintCount(state), end = choiceOf(room, state.end);
+/** Konec sobe; vrne 'next' | 'again' | 'shuffle' | 'last' | null (na začetek). all = rešene sobe kampanje za povzetek ob koncu, replay = ponovljena zadnja izbira, shards = pobrani drobci. */
+export function finishModal(room, state, ms, next, { coop = false, all = {}, replay = false, shards = 0 } = {}) {
+  const n = hintCount(state), end = choiceOf(room, state.end, state);
   if (end) {
     const t = totals(all), dl = list => `<dl>${list.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
     return ui.modal({
       title: end.name, dismissible: false,
       html: `<div class="oh-end"><p class="oh-sign" aria-hidden="true">${end.icon}</p><p>${ui.esc(end.text)}</p>${replay ? '' : `${starsHTML(starsFor(n))}${dl([['Čas te sobe', mmss(ms)], ['Namigi', n]])}`}
-        ${t.rooms ? `<h3>Kampanja</h3>${dl([['Rešene sobe', `${t.rooms} od ${CAMPAIGN.length}`], ['Čas', mmss(t.ms)], ['Namigi', t.hints], ['Zvezdice', `${t.stars} od ${3 * CAMPAIGN.length}`]])}` : ''}</div>`,
+        ${t.rooms ? `<h3>Kampanja</h3>${dl([['Rešene sobe', `${t.rooms} od ${CAMPAIGN.length}`], ['Čas', mmss(t.ms)], ['Namigi', t.hints], ['Zvezdice', `${t.stars} od ${3 * CAMPAIGN.length}`], ...(shards ? [['Drobci', `${shards} od ${SHARDS.length}`]] : [])])}` : ''}</div>`,
       actions: coop ? [{ label: 'Naprej', value: null, kind: 'primary' }] : [{ label: 'Zadnja izbira', value: 'last' }, { label: 'Na začetek', value: null, kind: 'primary' }],
     });
   }

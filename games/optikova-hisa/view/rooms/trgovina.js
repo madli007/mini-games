@@ -96,6 +96,7 @@ export function build(room, data) {
   spot('predal', 'Predal', counter, [0, 0.66, 0.34], [0.96, 0.5, 0.12], { lock: 'tablica', view: { at: [0, 0.68, 0.38], w: 0.96, h: 0.78, dir: [0, 0.3, 1], clip: 0.8 }, solved: { at: [0, 0.7, 0.5], w: 0.96, h: 0.85, dir: [0, 2.8, 1], clip: 1 }, text: { closed: 'Kolesca so zaskočena.', try: 'Potegni predal', wrong: 'Predal se ne da.' } });
 
   return Object.assign(K, {
+    visit: { at: vt },
     poses: {
       omara: { ms: 900, f(k) { arm.rotation.x = -0.6 + 1.2 * Math.min(1, k * 3); hinge.rotation.y = -1.9 * Math.max(0, (k - 0.3) / 0.7); }, sound: ['heavy', 'wood'], say: 'Odtisi so še topli. Hiša naj bi bila prazna.', sayAt: 1500 },
       tablica: { ms: 750, f(k) { drawer.position.z = 0.3 + 0.36 * k; }, sound: ['wood', 'slide'] },

@@ -21,6 +21,12 @@ export function createHud(h, onNotes) {
   $('acts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) h.button(JSON.parse(b.dataset.a)); });
   $('bBack').onclick = h.back; $('bPin').onclick = h.pin; $('bNotes').onclick = () => notes.toggle(); $('bHint').onclick = h.hint; $('bSound').onclick = h.sound; $('bQuit').onclick = h.quit;
 
+  /** Okno z že odprtimi namigi; vrne true, če igralec hoče naslednjega. */
+  function ladder(name, list, n, rule) {
+    const more = n < HINTS ? [{ label: n === HINTS - 1 ? 'Pokaži rešitev' : `Pokaži ${n + 1}. namig`, value: true, kind: 'primary' }] : [];
+    return ui.modal({ title: `Namig: ${name}`, html: n ? `<ol class="oh-hints">${list.slice(0, n).map(t => `<li>${ui.esc(t)}</li>`).join('')}</ol>` : `<p>Namigi so trije: kam poglej, kako je povezano in rešitev.${rule}</p>`, actions: [{ label: 'Zapri', value: false }, ...more] });
+  }
+
   return {
     notes,
     say(text, ms = 3200) { $('say').textContent = text; $('say').classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => $('say').classList.remove('on'), ms); },
@@ -72,14 +78,14 @@ export function createHud(h, onNotes) {
       let id = ids[0];
       if (ids.length > 1) id = await ui.modal({ title: 'Namig', html: '<p>Za kaj potrebuješ namig?</p>', actions: ids.map(i => ({ label: `${nameOf(room, i)}${get().hints[i] ? ` (${get().hints[i]}/${HINTS})` : ''}`, value: i, kind: 'primary' })) });
       while (id) {
-        const s = get(), n = s.hints[id], list = hintsFor(room, s, id).slice(0, n);
-        const more = n < HINTS ? [{ label: n === HINTS - 1 ? 'Pokaži rešitev' : `Pokaži ${n + 1}. namig`, value: true, kind: 'primary' }] : [];
-        const go = await ui.modal({ title: `Namig: ${nameOf(room, id)}`, html: n ? `<ol class="oh-hints">${list.map(t => `<li>${ui.esc(t)}</li>`).join('')}</ol>` : '<p>Namigi so trije: kam poglej, kako je povezano in rešitev. Tri zvezdice dobiš brez namigov, dve z največ dvema.</p>', actions: [{ label: 'Zapri', value: false }, ...more] });
-        if (!go) return;
+        const s = get();
+        if (!await ladder(nameOf(room, id), hintsFor(room, s, id), s.hints[id], ' Tri zvezdice dobiš brez namigov, dve z največ dvema.')) return;
         await ask(id);
         if (!open(room, get()).includes(id)) return;
       }
     },
+    /** Namigi za drobec ob obisku: get() → { hints, found }, ask() odpre naslednjega. Na zvezdice ne vplivajo. */
+    async shardHints(name, list, get, ask) { while (await ladder(name, list, get().hints, ' Na zvezdice ne vplivajo.')) ask(); },
   };
 }
 let acts = '';

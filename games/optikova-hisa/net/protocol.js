@@ -23,11 +23,12 @@ export function between(a, b) {
     if (at !== 'leca' && at !== 'inv' && at !== 'mesto') out.push({ t: 'use', item, on: at });
   }
   for (const id of b.solved) if (!a.solved.includes(id)) out.push({ t: 'solved', id });
+  if (b.glass && !a.glass) out.push({ t: 'glass' });
   if (b.done && !a.done) out.push({ t: 'end' });
   return out;
 }
 /** Novo stanje je za starim (nič rešenega ali vzetega ni izginilo). */
-const ahead = (a, b) => a.solved.every(id => b.solved.includes(id)) && Object.keys(a.items).every(i => a.items[i] === 'mesto' || b.items[i] !== 'mesto') && !(a.done && !b.done);
+const ahead = (a, b) => a.solved.every(id => b.solved.includes(id)) && Object.keys(a.items).every(i => a.items[i] === 'mesto' || b.items[i] !== 'mesto') && !(a.glass && !b.glass) && !(a.done && !b.done);
 
 /**
  * uid = jaz, gid = igra; rooms = register sob; hostId() in present() → host sobe in prisotni; send(vrsta, vsebina) vsem.
@@ -83,7 +84,7 @@ export function createNode({ uid, gid, rooms, hostId, present, send, make, onSte
       g.holders = swap(g.holders, o.by, o.to, o.give, o.want);
       return [{ t: 'swap', to: o.by, give: o.want, want: o.give }];
     }
-    if (a.t === 'exit' && !g.state.done && isOpen(room(), g.state, EXIT) && choiceOf(room(), a.choice)) {
+    if (a.t === 'exit' && !g.state.done && isOpen(room(), g.state, EXIT) && choiceOf(room(), a.choice, g.state)) {
       if (g.votes[by] === a.choice) return [];
       g.votes = { ...g.votes, [by]: a.choice };
       return [{ t: 'vote', choice: a.choice }, ...agree()];

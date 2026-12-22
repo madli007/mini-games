@@ -4160,3 +4160,8 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Sobi 11 in 12 sta igralni sam in v skupini; kampanja ima vseh 12 sob in dva konca. Novo: svetlobna miza z živim žarkom, vrtljiva karta, maketa hiše, izbira konca, »Zadnja izbira« brez ponovnega reševanja, povzetek kampanje. V skupini morajo vsi prisotni izbrati isto. Igra ostaja `"soon"`.
 - Preverjeno: 158 testov igre v 7,1 s, vsi testi 1072/1072 (269 s); cela kampanja na praznem profilu (sobe 1–10 bot, 11 in 12 z miško), oba konca, osvežitev tik pred izbiro, 3 igralci v obeh sobah do konca, zmanjšano gibanje, menjave sob brez rasti pomnilnika.
 - Ni preverjeno: pravi telefon, celotni sobi z dotikom, zvok na posluh, prava Supabase, igra z ljudmi. Podrobnosti: dnevnik v `prompts/optikova-hisa/NACRT.md`. Naslednje: nekdo naj odigra vsaj 2. poglavje, nato prompti sklopa 4 (faze 10–12).
+## Optikova hiša: obisk rešenih sob in peta leča (serija optikova-hisa, faza 10, 22. 12. 2026)
+
+- Po prvem koncu se igralec lahko vrne v sobe 1–8 z vsemi stekli in dvojnim držalom. Drobci se zapišejo v `progress.shards` (tudi v `game_saves`); obisk ne spremeni zvezdic, časa ali sobe v teku. Sobe 1–8 so v običajni igri nespremenjene. Igra ostaja `"soon"`.
+- Preverjeno: 163 testov igre v 8,4 s, vsi testi 1077/1077 (257 s); 640 pogledov pred spremembo in po njej brez razlike; cela pot sam (telefonska in namizna velikost) in v dveh zavihkih; »Manj gibanja«, osvežitev, konzola čista.
+- Ni preverjeno: pravi telefon, zvok na posluh, prava Supabase, igra z ljudmi. Podrobnosti: dnevnik v `prompts/optikova-hisa/NACRT.md`. Naslednje: faza 11.

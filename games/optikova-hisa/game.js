@@ -3,10 +3,11 @@
    ?room=KODA  skupna soba · ?zamik=120&izguba=5  umetna zakasnitev (ms) in izguba (%) v skupni sobi */
 import { hub, ui } from '../../shared/hub.js';
 import * as storage from '../../shared/storage.js';
-import { hintCount, makeState, restoreState, starsFor } from './engine/room.js';
+import { LENSES, hintCount, makeState, restoreState, starsFor } from './engine/room.js';
 import { beforeExit } from './engine/solver.js';
 import { ROOMS, nextRoom, unlocked } from './rooms/index.js';
-import { EMPTY, checkProgress, checkRun, progressKey, roomKey, startCloud, withEnd, withResult } from './cloud.js';
+import { SHARDS, countShards, dataOf, isWhole, shardOf, startSearch } from './rooms/shards.js';
+import { EMPTY, checkProgress, checkRun, progressKey, roomKey, startCloud, withEnd, withResult, withShard } from './cloud.js';
 import { createHud } from './ui/hud.js';
 import { drawMenu, finishModal } from './ui/menu.js';
 import { loadNotes, saveNotes } from './ui/notes.js';
@@ -19,7 +20,9 @@ import * as sound from './view/sound.js';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), SET = 'optikova-hisa:nastavitve';
 const test = ROOMS[q.get('soba')]?.test ? q.get('soba') : null, reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const settings = { muted: false, calm: reduced.matches, ...storage.load(SET, {}) };
-let player = null, cloud = null, replay = false, rev = 0, gone = false, pins = 0, saveT = 0;
+/** 'igra' | 'izbira' (ponovljena zadnja izbira) | 'obisk' (rešena soba z drobcem). Zadnja dva ne shranita sobe, časa in zvezdic. */
+let mode = 'igra';
+let player = null, cloud = null, rev = 0, gone = false, pins = 0, saveT = 0;
 
 /* ---------- shranjevanje ---------- */
 const uid = () => hub.userId || 'jaz';
@@ -67,6 +70,7 @@ $('menu').addEventListener('click', async e => {
   if (!b) return;
   if (b.dataset.do === 'resume') return void resume();
   if (b.dataset.do === 'last') return void lastChoice();
+  if (b.dataset.visit) return void visit(b.dataset.visit);
   if (b.dataset.do === 'create') { b.disabled = true; await coop.create(); b.disabled = false; return; }
   const id = b.dataset.room, run = running();
   if (!id || !unlocked(id, progress().rooms)) return;
@@ -93,13 +97,17 @@ function ensure() {
       }
       if (!player.state.done) { write(); cloud?.flush(); menu(); } },
     sound() { settings.muted = !settings.muted; apply(); storage.save(SET, settings); sound.unlock(); },
-    notes(list) { if (replay) return; pins = list.length; saveNotes(notesKey(), coop.on ? coop.gid : gameId(player.state), list); save(false); },
+    notes(list) { if (mode !== 'igra') return; pins = list.length; saveNotes(notesKey(), coop.on ? coop.gid : gameId(player.state), list); save(false); },
+    home: menu,
+    /** Drobec se zapiše takoj. */
+    shard(id) { const p = withShard(progress(), id); storage.save(progressKey(uid()), p); cloud?.flush(); return { count: countShards(p.shards), all: SHARDS.length }; },
+    fifth: () => isWhole(progress().shards),
     /** Rešitev se zapiše takoj, še preden se predvajajo vrata. */
     solved() {
       const s = player.state, n = hintCount(s);
       clearTimeout(saveT); saveT = 0; gone = true;
       const keep = p => storage.save(progressKey(uid()), s.end ? withEnd(p, s.end) : p);
-      if (replay) return void keep(progress());                       // ponovljena izbira: samo konec, zvezdice in soba v teku ostanejo
+      if (mode === 'izbira') return void keep(progress());                       // ponovljena izbira: samo konec, zvezdice in soba v teku ostanejo
       if (coop.on) {                                                 // solo soba v teku ostane, kot je
         coop.finished(s.room);
         if (coop.seated) keep(withResult(progress(), s.room, { stars: starsFor(n), hints: n, ms: player.elapsed() }));
@@ -110,8 +118,8 @@ function ensure() {
       saveNotes(uid(), '', []);
     },
     async done() {
-      if (coop.on) { const gid = coop.gid, id = player.room.id; await finishModal(player.room, player.state, player.elapsed(), null, { coop: true, all: coop.seated ? progress().rooms : {} }); coop.after(gid, id); return; }
-      const { room, state } = player, next = nextRoom(room.id), a = await finishModal(room, state, player.elapsed(), next, { all: progress().rooms, replay });
+      if (coop.on) { const gid = coop.gid, id = player.room.id; await finishModal(player.room, player.state, player.elapsed(), null, { coop: true, all: coop.seated ? progress().rooms : {}, shards: coop.seated ? countShards(progress().shards) : 0 }); coop.after(gid, id); return; }
+      const { room, state } = player, next = nextRoom(room.id), a = await finishModal(room, state, player.elapsed(), next, { all: progress().rooms, replay: mode === 'izbira', shards: countShards(progress().shards) });
       if (a === 'last') return void lastChoice();
       if (a === 'next') begin(next); else if (a === 'again') begin(room.id, state.seed); else if (a === 'shuffle') begin(room.id, String(Math.floor(Math.random() * 1e6))); else menu();
     },
@@ -119,17 +127,17 @@ function ensure() {
   apply();
   if (q.get('meri')) meter();
 }
-/** state je stanje ali funkcija, ki ga vrne tik pred začetkom (co-op se med nalaganjem premika naprej). */
-async function openRoom(id, state, ms, net = null) {
-  replay = false;
+/** state je stanje ali funkcija, ki ga vrne tik pred začetkom (co-op se med nalaganjem premika naprej); tour = obisk { room, shard, data, s, tint }. */
+async function openRoom(id, state, ms, net = null, tour = null) {
+  mode = tour ? 'obisk' : 'igra';
   $('load').hidden = false; $('load').textContent = 'Odpiram sobo …';
   try {
     const { build } = await import(`./view/rooms/${id}.js`);
     ensure(); show('play'); $('load').hidden = false;
     await new Promise(r => setTimeout(r, 30));                       // napis se izriše, preden gradnja sobe zasede nit
     if (net && !coop.on) return false;                                // igralec je medtem zapustil sobo
-    player.start(ROOMS[id], build, typeof state === 'function' ? state() : state, ms, net);
-    gone = !!net;
+    player.start(tour?.room || ROOMS[id], build, typeof state === 'function' ? state() : state, ms, net, tour);
+    gone = !!net || !!tour;
     $('load').hidden = true;
     return true;
   } catch (e) {
@@ -148,8 +156,17 @@ async function begin(id, seed = q.get('seme') || ROOMS[id].seed) {
 async function lastChoice() {
   const id = Object.keys(progress().rooms).find(k => ROOMS[k]?.exit.choice);
   if (!id || !await openRoom(id, beforeExit(ROOMS[id], ROOMS[id].seed), 0)) return;
-  gone = replay = true; pins = 0;
-  player.hud.notes.set([]); player.enter(ROOMS[id].exit.at);
+  gone = true; mode = 'izbira'; pins = 0;
+  player.hud.notes.set([]); player.enter(isWhole(progress().shards) ? ROOMS[id].exit.needs[0] : ROOMS[id].exit.at);
+}
+const PAIRS = LENSES.flatMap((a, i) => LENSES.slice(i + 1).map(b => [a, b]));
+/** Obisk rešene sobe z vsemi štirimi stekli in dvojnim držalom, potem ko je igralec že videl kateri od koncev. Shrani se samo drobec. */
+async function visit(id) {
+  const shard = shardOf(id), p = progress();
+  if (!shard || !p.rooms[id] || !p.ends.length) return;
+  const room = { ...ROOMS[id], lenses: [...LENSES], pairs: PAIRS };
+  if (!await openRoom(id, () => beforeExit(room, room.seed), 0, null, { room, shard, data: dataOf(shard), s: startSearch(p.shards.includes(id)), tint: SHARDS.indexOf(shard) % 4 })) return;
+  pins = 0; player.hud.notes.set([]);
 }
 async function resume() {
   const run = running();

@@ -38,12 +38,14 @@ export const XRAY = { wall: xray(0.012, 0.02), soft: xray(0.02, 0.10), solid: xr
 export const uvLine = new THREE.LineBasicMaterial({ color: new THREE.Color(0.075, 0.04, 0.24) });
 export const xLine = new THREE.LineBasicMaterial({ color: new THREE.Color(0.07, 0.2, 0.13), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
 
+/** Slika v peti leči (12. soba skozi vsa štiri stekla hkrati); teksturo ji da createLenses. */
+export const FIFTH = new THREE.MeshBasicMaterial();
 /** Materiali, skupni vsem sobam: ob menjavi sobe jih ne sproščamo. */
-const SHARED = new Set([uvFace, uvLine, xLine, ...Object.values(XRAY)]);
+const SHARED = new Set([FIFTH, uvFace, uvLine, xLine, ...Object.values(XRAY)]);
 export const isShared = m => SHARED.has(m) || [...heatCache.values()].includes(m);
 
 /* ---------- končna slika ---------- */
-const FRAG = `
+const LOOK = `
 precision highp float;
 uniform sampler2D tA, tB, tC; uniform int mA, mB, mC; uniform float p, dir, time, soft, fade; uniform vec2 res; uniform float dpr;
 varying vec2 vUv;
@@ -92,7 +94,8 @@ vec3 look(int m, sampler2D t, vec2 uv){
     o = c*(1.-.42*smoothstep(.35,.85,r));
   } else o = gam(aces(textureLod(t, uv, 0.).rgb*1.05))*(1.-.38*smoothstep(.35,.85,r));
   return o;
-}
+}`;
+const FRAG = `${LOOK}
 /* Nova slika: ena leča ali dve zloženi. Toplota je vedno prva: vroče ostane barvno čez drugo sliko, hladno jo le malo zatemni. */
 vec3 now(vec2 uv){
   vec3 a = look(mB, tB, uv);
@@ -121,6 +124,15 @@ void main(){
   c = c*(.86+.14*k) + sheen*vec3(.93,.98,1.);
   gl_FragColor = vec4(c,1.);
 }`;
+/** Peta leča: štiri slike hkrati. Kar je vroče, ostane barvno; ostale se seštejejo kot svetloba. Izhod je linearen, ker gre še skozi končni senčilnik. */
+const FRAG5 = `${LOOK}
+uniform sampler2D tD;
+void main(){
+  vec2 uv = (vUv-.5)*.98+.5; vec3 h = look(1, tA, uv), u = look(2, tB, uv), x = look(3, tC, uv), c = look(4, tD, uv);
+  u = max(u-.12,0.)*vec3(.95,.7,1.15); x = max(x-.24,0.)*vec3(.55,1.,.85); c = 1.-(1.-c*.68)*(1.-min(u,1.))*(1.-min(x,1.)); float k = smoothstep(.45,.95,h.r); c = mix(c + h*vec3(.1,.05,.12), h*.85 + c*.2, k);
+  float r = length(vUv-.5)*2.; c += vec3(.10,.09,.12)*smoothstep(.72,1.,r);
+  gl_FragColor = vec4(pow(clamp(c,0.,1.), vec3(2.2)), 1.);
+}`;
 const CLEAR = { oko: [0.014, 0.011, 0.012], toplota: [0.0, 0, 0], uv: [0.0012, 0.0006, 0.004], rentgen: [0, 0, 0], preteklost: [0.05, 0.032, 0.014] };
 const RATE = { oko: 0, toplota: 50, uv: 0, rentgen: 0, preteklost: 83 };       // ms med osvežitvami teksture
 
@@ -139,6 +151,26 @@ export function createLenses(canvas, camera) {
   quad.frustumCulled = false;
   const post = new THREE.Scene(), flat = new THREE.Camera();
   post.add(quad);
+  /* peta leča: štirje majhni izrisi in njihova mešanica; tarče dobi šele prva soba, ki jo pokaže */
+  const PX = 320; let five = null, t5 = -1e9;
+  const uni = o => Object.fromEntries(Object.entries(o).map(([k, value]) => [k, { value }]));
+  function makeFive() {
+    const small = () => new THREE.WebGLRenderTarget(PX, PX, { type: THREE.HalfFloatType }), t = [small(), small(), small(), small()], out = small();
+    const w = uni({ tA: t[0].texture, tB: t[1].texture, tC: t[2].texture, tD: t[3].texture, mA: 0, mB: 0, mC: 0, p: 1, dir: 1, time: 0, soft: 0, fade: 0, res: new THREE.Vector2(PX, PX), dpr: 1 });
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: w, fragmentShader: FRAG5, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy,0.,1.); }', depthTest: false, depthWrite: false })), s = new THREE.Scene();
+    q.frustumCulled = false; s.add(q); FIFTH.map = out.texture; FIFTH.needsUpdate = true;
+    return { t, out, w, s };
+  }
+  /** Osveži sliko v peti leči, če je v prizoru: največ 10-krat na sekundo in samo, ko jo igralec gleda od blizu (live), sicer enkrat. Vrne, ali jo je. */
+  function fifth(now) {
+    const f = stage.fifth; if (!f?.on || !(f.fresh || (!calm && f.live && now - t5 >= 100))) return false;
+    five ||= makeFive(); t5 = now; f.fresh = false; five.w.time.value = calm ? 0 : (now / 1000) % 1000;
+    f.mesh.visible = false; const cut = stage.walls.map(w => w.g.visible); stage.cutWalls(f.cam.position);
+    MODES.slice(1).forEach((m, i) => { stage.look(m); f.mesh.visible = false; paint(m, five.t[i], f.cam); });
+    stage.walls.forEach((w, i) => { w.g.visible = cut[i]; });
+    renderer.setRenderTarget(five.out); renderer.render(five.s, flat);
+    return true;
+  }
   let mode = 'oko', old = 'oko', t0 = -1e9, last = 0, calm = false;
   let frozen = false;                                              // v A je končana slika prejšnjega para
   const DUR = 290, SETTLE = 240, rate = m => Math.min(...split(m).map(x => RATE[x] || Infinity));
@@ -154,9 +186,12 @@ export function createLenses(canvas, camera) {
   }
   function world(m, target, pair = null) {
     stage.look(m, pair);
+    paint(m, target, camera);
+  }
+  function paint(m, target, cam) {
     renderer.setRenderTarget(target);
     renderer.setClearColor(new THREE.Color().setRGB(...CLEAR[m === stage.THEN ? 'preteklost' : m === stage.NOW ? 'oko' : m]), 1);
-    renderer.render(stage.scene, camera);
+    renderer.render(stage.scene, cam);
   }
   return {
     renderer,
@@ -185,6 +220,7 @@ export function createLenses(canvas, camera) {
     /** dirty: prizor se je spremenil. Vrne, ali je bilo kaj izrisano. */
     frame(now, dirty) {
       if (!stage) return false;
+      if (fifth(now)) dirty = true;
       const dt = now - t0, moving = dt < DUR + SETTLE;
       if (!dirty && !moving && !(!calm && now - last >= rate(mode))) return false;
       last = now;

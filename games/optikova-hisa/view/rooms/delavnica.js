@@ -107,9 +107,9 @@ export function build(room, data) {
   const low = group(S, [-0.85, 0, 0.2]);
   for (const y of [0.42, 1.0, 1.58]) solid(low, box(1.4, 0.035, 0.36), M.wood, { temp: 0.11, at: [0, y, 0] });
   for (const x of [-0.7, 0.7]) solid(low, box(0.035, 1.62, 0.36), M.dark, { at: [x, 0.81, 0] });
-  P.skull(low, [-0.42, 1.02, 0]); P.cat(low, [0.3, 1.02, 0]);
-  for (const [x, y, w, h, c] of [[0.1, 1.6, 0.3, 0.2, '#8b6a45'], [-0.45, 1.6, 0.24, 0.3, '#5d6a52'], [-0.35, 0.44, 0.4, 0.3, '#8b6a45'], [0.35, 0.44, 0.34, 0.24, '#6a5a72']]) solid(low, box(w, h, 0.26), lam(c), { temp: 0.09, at: [x, y + h / 2, 0] });
-  for (const [x, l] of [[0.42, 0.05], [0.5, 0.07], [0.57, 0.045]]) solid(low, new THREE.TorusGeometry(l, 0.012, 8, 20), M.brass, { x: 'bone', temp: 0.1, lines: false, at: [x, 1.6 + l, 0.02 + l] });
+  const junk = group(low); P.skull(junk, [-0.42, 1.02, 0]); P.cat(junk, [0.3, 1.02, 0]);
+  for (const [x, y, w, h, c] of [[0.1, 1.6, 0.3, 0.2, '#8b6a45'], [-0.45, 1.6, 0.24, 0.3, '#5d6a52'], [-0.35, 0.44, 0.4, 0.3, '#8b6a45'], [0.35, 0.44, 0.34, 0.24, '#6a5a72']]) solid(y > 1 ? junk : low, box(w, h, 0.26), lam(c), { temp: 0.09, at: [x, y + h / 2, 0] });
+  for (const [x, l] of [[0.42, 0.05], [0.5, 0.07], [0.57, 0.045]]) solid(junk, new THREE.TorusGeometry(l, 0.012, 8, 20), M.brass, { x: 'bone', temp: 0.1, lines: false, at: [x, 1.6 + l, 0.02 + l] });
   P.man([0.0, 0, 1.12], 0.05, { lean: 0.32 });
   { const o = { era: 'past', lines: false }; solid(table, box(0.34, 0.24, 0.2), M.brass, { ...o, at: [0.55, 0.99, -0.18] }); for (const [x, y, z, r] of [[-0.3, 1.2, 0.1, 0.5], [0.2, 1.32, 0.0, -0.8], [-0.08, 1.46, -0.14, 1.3]]) solid(table, box(0.14, 0.002, 0.19), M.white, { ...o, at: [x, y, z] }).rotation.set(r, r * 2, 0.4); }
 
@@ -123,6 +123,7 @@ export function build(room, data) {
   const scenePast = K.viewOf('prizor', table, [0, 1.12, 0.2], { w: 1.9, h: 1.9, dir: [0.75, 0.22, 1], clip: 2 });
 
   return Object.assign(K, {
+    visit: { at: low, clear: [junk] },
     poses: {
       zobniki: { ms: 900, f(k) { hinge.rotation.y = -1.95 * k; lift(k); }, sound: ['metal', 'wood'], say: lifted, sayAt: 1600 },
       elektrika: { ms: 1000, f(k) { bulb.visible = k > 0.15 && (k > 0.45 || k < 0.3); lift(k); }, look: 'brus', sound: ['power', 'hum'], say: lifted, sayAt: 2600 },

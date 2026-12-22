@@ -153,7 +153,7 @@ export function build(room, data) {
   for (const x of [-0.98, 0.98]) { solid(cot, box(0.05, x < 0 ? 0.72 : 1.0, 0.92), M.furniture, { ...old, at: [x, x < 0 ? 0.36 : 0.5, 0] }); }
   solid(cot, box(1.92, 0.12, 0.88), M.furniture, { ...old, at: [0, 0.3, 0] }); solid(cot, box(1.88, 0.18, 0.84), M.cloth, { past: lam('#d8e6e2'), x: 'soft', temp: 0.12, at: [0, 0.44, 0] }); solid(cot, box(1.3, 0.05, 0.87), lam('#8f8c86'), { past: lam('#c9503a'), x: null, temp: 0.12, lines: false, at: [-0.28, 0.545, 0] }); solid(cot, box(0.42, 0.1, 0.6), M.white, { x: null, temp: 0.12, lines: false, at: [0.7, 0.57, 0] });
   P.cat(cot, [-0.45, 0.58, 0.05]); K.windowAt(W, -1.3, 1.62); P.web(N, -2.25, 2.4, 0.6); P.mouse(S, -0.6);
-  decal(W, 1.5, 0.8, glyphs(900, 480, c => { for (let i = 0; i < 26; i++) { const x = 40 + (i * 337) % 820, y = 36 + (i * 197) % 410; drawSymbol(c, 'zvezda', x, y, 26 + (i * 13) % 34); } drawSymbol(c, 'luna', 720, 120, 120); }, 8), { uv: [0.34, 0.36, 0.95], preteklost: [0.95, 0.85, 0.45] }, [0.45, 1.75, 0.012]);         // zvezde nad posteljo, ki svetijo v temi
+  const sky = group(W); decal(sky, 1.5, 0.8, glyphs(900, 480, c => { for (let i = 0; i < 26; i++) { const x = 40 + (i * 337) % 820, y = 36 + (i * 197) % 410; drawSymbol(c, 'zvezda', x, y, 26 + (i * 13) % 34); } drawSymbol(c, 'luna', 720, 120, 120); }, 8), { uv: [0.34, 0.36, 0.95], preteklost: [0.95, 0.85, 0.45] }, [0.45, 1.75, 0.012]);         // zvezde nad posteljo, ki svetijo v temi
   const wardrobe = group(S, [1.15, 0, 0.3]);
   solid(wardrobe, box(1.1, 1.95, 0.54), M.furniture, { ...old, at: [0, 0.98, 0] }); for (const s of [-1, 1]) { solid(wardrobe, box(0.5, 1.7, 0.02), M.panel, { past: M.panelPast, temp: 0.11, at: [s * 0.26, 1.02, 0.28] }); solid(wardrobe, disc(0.02, 0.03, 12), M.brass, { x: 'solid', temp: 0.13, lines: false, at: [s * 0.05, 1.0, 0.3] }); }
   { const g = group(wardrobe, [0.02, 0.98, 0.1]); K.inner(g, new THREE.SphereGeometry(0.1, 18, 14), 'solid', [0, 0.56, 0]); K.inner(g, cyl(0.012, 0.62, 8), 'bone', [0, 0.16, 0]); for (let k = 0; k < 5; k++) K.inner(g, new THREE.TorusGeometry(0.15 - k * 0.012, 0.009, 6, 20, Math.PI * 1.5).rotateX(Math.PI / 2), 'solid', [0, 0.36 - k * 0.06, 0]);        // okostje iz učilnice, obešeno med plašče
@@ -182,6 +182,7 @@ export function build(room, data) {
 
   const LAP = 0.64, HIT = 0.9;                                                                                             // deleži vožnje: krog, odcep, udarec
   return Object.assign(K, {
+    visit: { clear: [sky] },
     poses: {
       igrace: { ms: 800, f(k) { drawer.position.z = 0.18 + 0.33 * k; }, sound: ['wood', 'slide'] },
       merilo: { ms: 800, f(k) { lid.rotation.x = -1.75 * k; }, sound: ['metal', 'wood'] },

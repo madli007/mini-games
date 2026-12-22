@@ -1,6 +1,6 @@
 # Optikova hiša 10 — peta leča: osem drobcev in skriti konec
 
-> **Stanje:** ⬜ pripravljeno 22. 12. 2026. ⚠️ Ta datoteka vsebuje **mesta drobcev in skriti konec**. Kdor želi igrati brez predznanja, naj je ne bere.
+> **Stanje:** ✅ izvedeno 22. 12. 2026, commit `COMMIT10`. Odstopanja in meritve: dnevnik v [`NACRT.md`](NACRT.md). ⚠️ Ta datoteka vsebuje **mesta drobcev in skriti konec**. Kdor želi igrati brez predznanja, naj je ne bere.
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/optikova-hisa/NACRT.md in v celoti izvedi prompts/optikova-hisa/10-peta-leca.md.«**

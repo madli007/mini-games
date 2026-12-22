@@ -32,8 +32,12 @@ export const isKept = item => !!(item.lens || item.pair);
 export const canPair = (room, s) => !!room.pairs && !room.items.some(i => i.pair && s.items[i.id] === 'mesto');
 /** Leče, brez katerih igralec vrednosti ključavnice sploh ne vidi (lock.sees). Niso namig in rešitve ne zožijo, uganka pa jih rabi. */
 export const seesOf = p => p.lock.sees || [];
-/** Izbira konca (room.exit.choice) z danim id ali null; soba brez izbire se konča kot vedno. */
-export const choiceOf = (room, id) => room.exit.choice?.find(c => c.id === id) || null;
+/** Izbire konca (room.exit.choice), ki v tem stanju obstajajo. Izbira s pogojem (needs: 'glass') pride šele s peto lečo v okvirju; prej je, kot da je ni. */
+export const choicesOf = (room, s) => (room.exit.choice || []).filter(c => !c.needs || s[c.needs] === true);
+/** Izbira konca z danim id ali null; soba brez izbire se konča kot vedno. */
+export const choiceOf = (room, id, s) => choicesOf(room, s).find(c => c.id === id) || null;
+/** Soba, v katero gre peta leča. */
+export const takesGlass = room => !!room.exit.choice?.some(c => c.needs === 'glass');
 /** Leče, ki jih igralec prinese s seboj (ostale najde v sobi kot predmete). */
 export const ownLenses = room => room.lenses.filter(l => !room.items.some(i => i.lens === l));
 
@@ -48,7 +52,7 @@ export function checkRoom(room) {
   if (bad.length) return bad;
   say(!room.exit.through || room.lenses.includes(room.exit.through), `izhod skozi ${room.exit.through}`);
   const ends = room.exit.choice;
-  say(!ends || (ends.length > 1 && new Set(ends.map(c => c.id)).size === ends.length && ends.every(c => c.id && c.label)), 'izbira konca');
+  say(!ends || (ends.filter(c => !c.needs).length > 1 && ends.every(c => !c.needs || c.needs === 'glass') && new Set(ends.map(c => c.id)).size === ends.length && ends.every(c => c.id && c.label)), 'izbira konca');
   const holder = room.items.find(i => i.pair);
   for (const p of room.puzzles) {
     const prev = before(room, p.id);
@@ -81,7 +85,7 @@ export function makeState(room, seed) {
   return {
     v: V, rv: room.v || 1, room: room.id, seed, data, values, solved: [], done: false,
     items: Object.fromEntries(room.items.map(i => [i.id, 'mesto'])),                       // mesto → inv → uganka ali izhod
-    lenses: ownLenses(room), fails: zero(0), until: zero(0), hints: { ...zero(0), [EXIT]: 0 }, ...(room.exit.choice ? { end: null } : {}),
+    lenses: ownLenses(room), fails: zero(0), until: zero(0), hints: { ...zero(0), [EXIT]: 0 }, ...(room.exit.choice ? { end: null } : {}), ...(takesGlass(room) ? { glass: false } : {}),
   };
 }
 
@@ -164,6 +168,11 @@ const DO = {
     if (!isOpen(room, s, id) || s.hints[id] >= HINTS || (level !== undefined && level !== s.hints[id] + 1)) return;
     ev.push({ t: 'hint', id, level: ++s.hints[id] });
   },
+  /** Peta leča v okvir: ko je pot do izhoda rešena. Ali jo igralec ima, ve njegova naprava (drobci so v napredku). */
+  glass(room, s, a, ev) {
+    if (!takesGlass(room) || s.glass || !reached(room, s, EXIT)) return;
+    s.glass = true; ev.push({ t: 'glass' });
+  },
   /** V sobi z izbiro konca rabi še { choice }; brez veljavne se soba ne konča (»choose«). */
   exit(room, s, a, ev) {
     if (s.done) return;
@@ -171,7 +180,7 @@ const DO = {
     const item = missing(room, s, EXIT);
     if (item) { ev.push({ t: 'missing', id: EXIT, item }); return; }
     if (room.exit.choice) {
-      if (!choiceOf(room, a.choice)) { ev.push({ t: 'choose' }); return; }
+      if (!choiceOf(room, a.choice, s)) { ev.push({ t: 'choose' }); return; }
       s.end = a.choice;
     }
     s.done = true; ev.push({ t: 'end' });
@@ -204,8 +213,9 @@ export function restoreState(room, raw) {
     s.items = Object.fromEntries(room.items.map(i => [i.id, raw.items[i.id]]));
     if (s.solved.some(id => missing(room, s, id))) return null;
     s.lenses = room.lenses.filter(l => ownLenses(room).includes(l) || room.items.some(i => i.lens === l && s.items[i.id] === 'leca'));
+    if (takesGlass(room)) { s.glass = raw.glass === true; if (s.glass && !reached(room, s, EXIT)) return null; }      // starejši zapis polja nima
     s.done = raw.done === true;
-    if (room.exit.choice) { if (s.done ? !choiceOf(room, raw.end) : raw.end !== null) return null; s.end = raw.end; }
+    if (room.exit.choice) { if (s.done ? !choiceOf(room, raw.end, s) : raw.end !== null) return null; s.end = raw.end; }
     return clone(s);
   } catch { return null; }
 }

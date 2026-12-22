@@ -116,9 +116,9 @@ export function build(room, data) {
 
   /* ---------- vzdušje ---------- */
   P.stove(N, 1.95); K.windowAt(W, -1.35, 1.62); P.mouse(W, 2.2); P.web(N, -2.66, 2.4, 0.6); P.paws([2.2, 1.9], [-1.9, 2.1]);
-  const vt = K.cabinet(E, [1.1, 0, 0.27]);
-  [1.02, 1.42].forEach((y, r) => { for (let i = 0; i < 6; i++) { const g = group(vt, [(i - 2.5) * 0.155, y, 0]); if ((i + r) % 2) { solid(g, cyl(0.03, 0.1, 18, 0.05), china, { x: 'soft', temp: 0.12, lines: false, at: [0, 0.05, 0] }); } else solid(g, disc(0.088, 0.014, 32), china, { x: 'soft', temp: 0.12, lines: false, at: [0, 0.1, -0.12] }).rotation.x = -0.2; } });
-  P.skull(vt, [0.2, 0.66, 0]);
+  const vt = K.cabinet(E, [1.1, 0, 0.27]), dishes = group(vt);
+  [1.02, 1.42].forEach((y, r) => { for (let i = 0; i < 6; i++) { const g = group(dishes, [(i - 2.5) * 0.155, y, 0]); if ((i + r) % 2) { solid(g, cyl(0.03, 0.1, 18, 0.05), china, { x: 'soft', temp: 0.12, lines: false, at: [0, 0.05, 0] }); } else solid(g, disc(0.088, 0.014, 32), china, { x: 'soft', temp: 0.12, lines: false, at: [0, 0.1, -0.12] }).rotation.x = -0.2; } });
+  P.skull(dishes, [0.2, 0.66, 0]);
   { const c = group(scene, [0, 0, 0.35]), o = { era: 'past', lines: false };                                                // leta 1974: sveče in vino na mizi, ujeto med točenjem
     for (const x of [-0.5, 0.5]) { solid(c, cyl(0.05, 0.02, 20), gold, { ...o, at: [x, TOP + 0.02, 0] }); solid(c, cyl(0.014, 0.2, 12), cream, { ...o, at: [x, TOP + 0.12, 0] }); solid(c, new THREE.ConeGeometry(0.014, 0.05, 10), glow(5, 3, 1), { ...o, cast: false, at: [x, TOP + 0.25, 0] }); }
     const g = group(c, [0.05, TOP + 0.3, 0.02]); g.rotation.z = 1.9; solid(g, cyl(0.038, 0.18, 18), M.green, o); solid(g, cyl(0.014, 0.1, 12), M.green, { ...o, at: [0, 0.13, 0] }); solid(c, cyl(0.006, 0.2, 8), lam('#8d1f2a'), { ...o, at: [-0.11, TOP + 0.14, 0.02] }); solid(c, cyl(0.02, 0.06, 18, 0.035), M.glass, { ...o, cast: false, at: [-0.11, TOP + 0.07, 0.02] }); }
@@ -134,6 +134,7 @@ export function build(room, data) {
   const inside = K.viewOf('kabina', lift, [0, LY - 0.04, 0.06], { w: 0.98, h: 1.12, clip: 0.8 });
 
   return Object.assign(K, {
+    visit: { at: vt, clear: [dishes] },
     size: HALF / 2.3,
     refresh(s) { sixth.visible = s.solved.includes('miza'); },
     poses: {

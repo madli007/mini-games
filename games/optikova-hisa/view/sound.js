@@ -1,5 +1,5 @@
 /* OPTIKOVA HIŠA — sound.js: Kenney Interface Sounds, Impact Sounds in Music Jingles (CC0), ostalo sinteza WebAudio; sinteza je tudi rezerva. */
-const FILES = { lens: ['steklo1', 'steklo2'], wheel: ['kolesce'], key: ['tipka'], bell: ['zvonec'], wood: ['les'], metal: ['kovina'], step: ['korak1', 'korak2'], drawer: ['predalcek'], glass: ['steklo3'], power: ['stikalo'], heavy: ['kovina2'], plate: ['kroznik1', 'kroznik2'], thud: ['zagozda'], cage: ['dvigalo'], chapter: ['poglavje'], point: ['poglej'], swap: ['menjava'], clip: ['spona'], brick: ['opeka'], valve: ['ventil'], pipe: ['cev'], enlarger: ['povecevalnik'], cup: ['kozarec1', 'kozarec2'], barrel: ['sod'], knob: ['gumb'], projector: ['projektor'], rail: ['nosilec'], chapter2: ['poglavje2'], peg: ['zatic'], soil: ['zemlja'], hatch: ['loputa'], mirror: ['zrcalo'], dome: ['kupola'], block: ['soba'], palm: ['dlan'], endLoop: ['konec1'], endBreak: ['konec2'] };
+const FILES = { lens: ['steklo1', 'steklo2'], wheel: ['kolesce'], key: ['tipka'], bell: ['zvonec'], wood: ['les'], metal: ['kovina'], step: ['korak1', 'korak2'], drawer: ['predalcek'], glass: ['steklo3'], power: ['stikalo'], heavy: ['kovina2'], plate: ['kroznik1', 'kroznik2'], thud: ['zagozda'], cage: ['dvigalo'], chapter: ['poglavje'], point: ['poglej'], swap: ['menjava'], clip: ['spona'], brick: ['opeka'], valve: ['ventil'], pipe: ['cev'], enlarger: ['povecevalnik'], cup: ['kozarec1', 'kozarec2'], barrel: ['sod'], knob: ['gumb'], projector: ['projektor'], rail: ['nosilec'], chapter2: ['poglavje2'], peg: ['zatic'], soil: ['zemlja'], hatch: ['loputa'], mirror: ['zrcalo'], dome: ['kupola'], block: ['soba'], palm: ['dlan'], endLoop: ['konec1'], endBreak: ['konec2'], endOpen: ['konec3'], shard: ['drobec1', 'drobec2'], whole: ['drobec3'] };
 let ctx = null, master = null, muted = false, noiseBuf = null;
 const buf = {};
 
@@ -109,6 +109,9 @@ const SYNTH = {
   palm: () => tone(120, 0.12, { gain: 0.3, to: 70 }),
   endLoop: () => [392, 330, 262, 392, 330, 262].forEach((f, i) => tone(f, 1.4, { gain: 0.08, at: i * 0.26 })),
   endBreak: () => [262, 330, 392, 523, 659, 784].forEach((f, i) => tone(f, 1.5, { gain: 0.08, at: i * 0.2 })),
+  endOpen: () => [330, 415, 494, 659, 554, 831, 988].forEach((f, i) => tone(f, 1.6, { gain: 0.08, at: i * 0.21 })),
+  shard: () => { tone(1880, 0.3, { gain: 0.08 }); tone(2790, 0.4, { gain: 0.05, at: 0.05 }); },
+  whole: () => [1320, 1760, 2217, 2637].forEach((f, i) => tone(f, 0.9, { gain: 0.06, at: i * 0.07 })),
   end: () => [392, 523, 659, 784].forEach((f, i) => tone(f, 0.9, { gain: 0.08, at: i * 0.16 })),
 };
 

@@ -114,7 +114,9 @@ export default {
     choice: [
       { id: 'prekini', label: 'Vzemi steklo s seboj', short: 'vzemi steklo', icon: '☀️', name: 'Krog je prekinjen', sound: 'endBreak', text: 'Steklo je pri tebi. V trgovini ni več toplih sledi, ker jih ni imel kdo pustiti.' },
       { id: 'nadaljuj', label: 'Pusti steklo na pultu', short: 'pusti steklo', icon: '🔴', name: 'Krog se nadaljuje', sound: 'endLoop', text: 'Steklo čaka na pultu. Nekdo bo pritisnil kljuko in jo našel še toplo.' },
+      { id: 'odpri', label: 'Daj peto lečo Vidu', short: 'daj lečo Vidu', icon: '🗝️', name: 'Vrata, ki jih ni na načrtu', sound: 'endOpen', needs: 'glass', text: 'Vrata so bila ves čas za okvirjem. Zunaj je jutro. Dva para toplih stopinj vodita stran od hiše.' },
     ],
-    hints: () => ['Zavesa je odgrnjena. Za mizo sedi Vid.', 'Na mizi je rdeče steklo. Preberi listek ob njem.', 'Nobena izbira ni napačna. Izberi eno, drugo lahko pogledaš pozneje.'],
+    hints: (d, s) => ['Zavesa je odgrnjena. Za mizo sedi Vid.', ...(s.glass ? ['Steklo na mizi lahko gre s tabo ali ostane. V okvirju pa je zdaj še peta leča.', 'Izbire so tri in nobena ni napačna. Izberi eno, drugi dve lahko pogledaš pozneje.']
+      : ['Na mizi je rdeče steklo. Preberi listek ob njem.', 'Nobena izbira ni napačna. Izberi eno, drugo lahko pogledaš pozneje.'])],
   },
 };
