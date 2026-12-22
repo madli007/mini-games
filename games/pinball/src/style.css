@@ -305,3 +305,9 @@ body.touch .touch-hint.show { display: flex; }
 .help-note { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.05); font-size: 15px; }
 .rules { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
 .rules b { color: var(--gold); }
+
+/* ---------------- telefon v ležečem položaju (body.low, app.js layout()) ---------------- */
+body.low #cab { padding: 6px; border-radius: 14px; }
+body.low #backbox { position: absolute; right: calc(100% + 12px); top: 6px; margin: 0; }
+body.low .card { max-height: calc(100vh - 16px); padding: 14px 18px; }
+body.low .overlay { padding: 8px; }

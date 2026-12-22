@@ -238,3 +238,21 @@ body.uu-tv .uu-pin .mg-avatar { transform: scale(1.4); }
   .uu-pin, .uu-reveal { transition: none; }
   .uu-float { animation-duration: .9s; }
 }
+
+/* telefon v ležečem položaju: ura levo, odstopanje in STOP desno; glava je med igro skrita (izhod: »Prekini«) */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.uu-body:not(.uu-tv):has(#play:not(.mg-hidden)) .mg-header { display: none; }
+  body.uu-body:not(.uu-tv):has(#play:not(.mg-hidden)) .uu { padding-block: 8px; }
+  body:not(.uu-tv) .uu-play { height: calc(100dvh - 16px); min-height: 0; }
+  body:not(.uu-tv) .uu-layout.has-side .uu-side { display: none; }
+  body:not(.uu-tv) .uu-field {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); gap: 4px 16px;
+    grid-template-areas: "info reveal" "dial strip" "dial react" "dial stop"; justify-items: center;
+  }
+  body:not(.uu-tv) .uu-info { grid-area: info; } body:not(.uu-tv) .uu-reveal { grid-area: reveal; }
+  body:not(.uu-tv) .uu-dialwrap { grid-area: dial; min-height: 0; height: auto; align-self: stretch; } body:not(.uu-tv) .uu-strip { grid-area: strip; }
+  body:not(.uu-tv) .uu-react { grid-area: react; }
+  body:not(.uu-tv) .uu-stop { grid-area: stop; margin: 0 0 8px; min-height: 60px; font-size: 36px; }
+  body:not(.uu-tv) .uu-stop.is-next, body:not(.uu-tv) .uu-stop.is-off { font-size: 24px; }
+  .uu-hint { display: none; }
+}

@@ -168,7 +168,9 @@ export function startApp(table, view = {}, opts = {}) {
   function layout() {
     const vw = window.innerWidth, vh = window.innerHeight;
     const wide = vw >= 1020 && vw / vh > 1.15;
+    const low = !wide && vw > vh && vh <= 500;   // telefon v ležečem položaju: miza čez vso višino, zaslon točk levo od nje
     document.body.classList.toggle('wide', wide);
+    document.body.classList.toggle('low', low);
     const pad = vw <= 520 ? 10 + 8 : 16 + 16;  // ohišje + rob
     const sideW = wide ? Math.min(300, Math.max(240, (vw - 560) / 2 - 30)) : 0;
     document.querySelectorAll('.side').forEach(s => { s.style.width = sideW + 'px'; });
@@ -177,9 +179,9 @@ export function startApp(table, view = {}, opts = {}) {
     const extra = 12 + 8 + 12;                 // robovi backboxa
     const availH = vh - pad - extra;
     let tw = Math.min(availW, availH / (H / W + dmdK));
-    tw = Math.max(200, Math.floor(tw));
-    glass.layout(wide, availH - tw * (H / W + dmdK), tw);
-    $('backbox').style.width = tw + 'px';
+    tw = low ? Math.floor(Math.min(vw * 0.5, (vh - 24) * W / H)) : Math.max(200, Math.floor(tw));   // 24 = rob strani in ohišja
+    glass.layout(wide, low ? 0 : availH - tw * (H / W + dmdK), tw);
+    $('backbox').style.width = (low ? Math.floor(Math.min(300, (vw - tw) / 2 - 64)) : tw) + 'px';
     $('pf').style.width = tw + 'px';
     $('pf').style.height = Math.round(tw * H / W) + 'px';
     renderer.resize(tw, Math.round(tw * H / W));

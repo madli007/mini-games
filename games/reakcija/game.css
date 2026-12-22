@@ -73,3 +73,14 @@
 .rk-times span { font-size: 14px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: rgba(255, 255, 255, .06); }
 .rk-times span.bad { color: var(--mg-orange); }
 .rk-times span.best { color: var(--mg-green); }
+
+/* telefon v ležečem položaju: polje čez ves zaslon, rezultati sobe desno; glava je med igro skrita (izhod: »Prekini«) */
+@media (orientation: landscape) and (max-height: 500px) {
+  body:has(#play:not(.mg-hidden)) .mg-header { display: none; }
+  body:has(#play:not(.mg-hidden)) .rk { padding-block: 8px; }
+  #play { gap: 8px; }
+  .rk-zone { min-height: calc(100dvh - 68px); }
+  #play:has(#mpScores:not(.mg-hidden)) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 34%); }
+  #play:has(#mpScores:not(.mg-hidden)) .rk-bar { grid-column: 1 / -1; }
+  #mpScores { max-height: calc(100dvh - 68px); overflow-y: auto; padding: 10px; }
+}

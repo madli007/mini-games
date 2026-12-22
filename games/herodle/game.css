@@ -122,7 +122,7 @@ body.hd-body {
 .hd-sugg__none { padding: 10px; color: #7d7695; }
 /* telefon z odprto tipkovnico: polje pritrjeno nad tipkovnico, predlogi navzgor */
 .hd-search.kb { position: fixed; left: 0; right: 0; bottom: var(--kb, 0); z-index: 60; padding: 8px 10px; background: rgba(11, 7, 22, .96); }
-.hd-search.kb .hd-sugg { top: auto; bottom: calc(100% + 4px); left: 10px; right: 10px; max-height: 40vh; }
+.hd-search.kb .hd-sugg { top: auto; bottom: calc(100% + 4px); left: 10px; right: 10px; max-height: min(40vh, 100vh - var(--kb, 0px) - 84px); }
 
 .hd-comment { min-height: 26px; margin: 12px 2px 6px; font: 400 20px/1.15 var(--hd-title); letter-spacing: .04em; color: var(--mg-yellow); }
 
@@ -854,4 +854,17 @@ body.hd-body {
   .hdx-story { padding: 12px; }
   .hdx-story__t { font-size: 26px; }
   .hdx-emb--lg { width: 58px; height: 58px; font-size: 32px; }
+}
+
+/* telefon v ležečem položaju: nižja glava igre, da sta iskanje in ugibanja prej vidna */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hd-body .mg-header { position: static; }
+  .hd-top { margin: 0 0 6px; gap: 4px; }
+  .hd-ibtn { width: 38px; height: 38px; font-size: 17px; border-width: 2px; }
+  .hd-tgroup__h, .hd-tabs__lvl { display: none; }
+  .hd-tabs, .hd-tgroup__row { gap: 4px 5px; }
+  .hd-tab { font-size: 15px; padding: 8px 7px 6px; border-width: 2px; box-shadow: 2px 2px 0 var(--hd-ink); letter-spacing: .02em; }
+  .hd-pools { margin-bottom: 6px; } .hd-pool { padding: 8px 6px; font-size: 14px; }
+  .hd-status { margin-bottom: 6px; } .hd-status__no { font-size: 22px; }
+  .hd-search__input { padding: 8px 0; } .hd-search__go { padding: 8px 14px 6px; }
 }

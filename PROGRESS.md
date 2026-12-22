@@ -4018,3 +4018,12 @@ Prompt: `prompts/19-krogla-dirka.md`. Igra: `games/dirka/` (pravila, protokol in
 - Ni preverjeno: pravi telefon, spletni dvoboj (emoti, časovnik), paketki v ležečem položaju. »Krmilnik«, TV in 2 proti 2 so ostali enaki.
 - **»Bot govori na glas« na telefonu:** možnost se je skrila, če naprava ni javila slovenskega glasu; Androidov zapis `sl_SI` ni bil prepoznan (`isSl` v `sound.js`).
   Zdaj je možnost vedno vidna; brez glasu je siva z navodilom, ob poznem seznamu glasov (`voiceschanged`) se odklene.
+
+## Pregled iger na telefonu v ležečem položaju (od 22. 12. 2026)
+
+Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med igro skrita, izhod je »Prekini«.
+
+- **Oba pinballa:** miza čez vso višino, zaslon točk levo od nje (`body.low`, `layout()` v `engine/app.js`). Prej sta bila odrezana flipperja in rezultat.
+- **Zaporedje:** stanje levo, ploščice desno. **Ustavi uro:** ura levo, STOP desno; `fitPlay()` je vsiljeval 420 px. **Reakcija:** polje čez zaslon.
+- **Herodle:** nižja glava in zavihki v eni vrsti, iskanje vidno brez drsenja; predlogi nad tipkovnico ne sežejo čez rob.
+- V redu brez sprememb: Gneča, Minigolf, Dirka, Skoki, Alu obramba.

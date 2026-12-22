@@ -61,7 +61,8 @@ function fitPlay() {
   const el = document.getElementById('play');
   if (el.classList.contains('mg-hidden')) return;
   const top = el.getBoundingClientRect().top + window.scrollY;
-  el.style.height = Math.max(420, window.innerHeight - top - 12) + 'px';
+  const low = matchMedia('(orientation: landscape) and (max-height: 500px)').matches;   // telefon v ležečem položaju (konec game.css)
+  el.style.height = Math.max(low ? 250 : 420, window.innerHeight - top - 12) + 'px';
 }
 window.addEventListener('resize', fitPlay);
 

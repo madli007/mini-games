@@ -212,3 +212,19 @@
 @keyframes zp-pulse-rm { 50% { filter: brightness(1.6); } }
 @keyframes zp-hint-rm { 50% { filter: brightness(2); } }
 @keyframes zp-say-rm { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+
+/* telefon v ležečem položaju: stanje levo, ploščice desno čez vso višino; glava je med igro skrita (izhod: »Prekini«) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .zp-body:not(.zp-tv):has(#play:not(.mg-hidden)) .mg-header { display: none; }
+  .zp-body:not(.zp-tv):has(#play:not(.mg-hidden)) .zp { padding-block: 8px; }
+  .zp-body:not(.zp-tv) #play { gap: 8px; --zp-free: calc(100dvh - 68px); }
+  .zp-body:not(.zp-tv) #play:has(.zp-players:not(.mg-hidden)) { --zp-free: calc(100dvh - 146px); }
+  .zp-body:not(.zp-tv) #play .zp-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr repeat(3, auto) 1fr; gap: 8px 16px; justify-items: center; }
+  .zp-body:not(.zp-tv) #play .zp-main > * { grid-column: 1; }
+  .zp-body:not(.zp-tv) #play .zp-hud { grid-row: 2; } .zp-body:not(.zp-tv) #play .zp-bars { grid-row: 3; }
+  .zp-body:not(.zp-tv) #play .zp-status { grid-row: 4; } .zp-body:not(.zp-tv) #play .zp-endbar { grid-row: 5; align-self: start; }
+  .zp-body:not(.zp-tv) #play .zp-stage { grid-column: 2; grid-row: 1 / -1; min-width: 0; width: max(190px, min(var(--zp-free), 56vw)); }
+  .zp-body:not(.zp-tv) #play .zp-stage:has(.zp-board--6) { width: max(250px, min(var(--zp-free) * 1.5, 56vw)); }
+  .zp-body:not(.zp-tv) .zp-board { gap: 10px; padding: 10px; border-radius: 22px; }
+  .zp-body:not(.zp-tv) .zp-count__n { font-size: 52px; }
+}
