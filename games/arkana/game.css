@@ -805,6 +805,9 @@ body.ak-induel { padding-bottom: 0; }
 .ak-card.is-attacker { filter: drop-shadow(0 0 .6em #39ff88) drop-shadow(0 0 .2em #fff); }
 .ak-duel.is-targeting [data-side="0"] .ak-card:not(.is-attacker), .ak-duel.is-targeting [data-hand="0"] { opacity: .55; }
 .ak-tbadge { position: absolute; left: 50%; bottom: -4px; transform: translate(-50%, 50%); z-index: 6; pointer-events: none; white-space: nowrap; font: 800 11px/1.2 var(--mg-font); padding: 2px 6px; border-radius: 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
+.ak-tbadge small { display: block; font: 700 .85em/1.2 var(--mg-font); text-align: center; }
+/* ležeča karta (obramba) ne sega do dna reže: napoved stoji na njej, ne pri napadalcu pod njo */
+.ak-tbadge.is-def { bottom: auto; top: 50%; transform: translate(-50%, -50%); }
 .ak-bar .ak-tbadge { bottom: auto; top: 50%; left: auto; right: 90px; transform: translateY(-50%); font-size: 13px; }
 .ak-tbadge--good { background: #39d97a; color: #04210f; }
 .ak-tbadge--bad { background: #ff4f6a; color: #fff; }
@@ -824,7 +827,9 @@ body.ak-induel { padding-bottom: 0; }
   .ak-prompt.is-hint { font-size: 12.5px; }
   .ak-duel--fit .ak-prompt { min-height: 40px; padding: 4px 8px; }
   .ak-duel--fit .ak-bar { padding: 4px 8px 7px; }
-  .ak-tbadge { font-size: 9.5px; padding: 1px 4px; }
+  .ak-tbadge { font-size: 9.5px; padding: 1px 2px; }
+  .ak-duel .ak-tbadge:has(small) { white-space: normal; width: max-content; max-width: 100%; box-sizing: border-box; text-align: center; }
+  .ak-tbadge small { white-space: nowrap; font-size: 8px; }
 }
 .ak-duel--fit .ak-controls { flex-wrap: nowrap; }
 @media (max-width: 520px) {

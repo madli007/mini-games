@@ -4181,3 +4181,7 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 ## Optikova hiša: objava (23. 12. 2026)
 
 - Igra je `"live"`: slike v commitu, držala v trgovini na pravi Supabase, preizkus z dvema testnima profiloma uspešen, naloge od 24. 12. 2026. Vsi testi: 1115 od 1116; padlo je le pravilo adventnega koledarja, igra je dodana med igre brez svojega dne (pravilo z 18. 12. 2026), sklop nato uspešen. Ni preverjeno: igra z ljudmi, pravi telefon, zvok na posluh.
+
+## Arkana: jasnejši boj in Zveza (veja arkana-jasnost-boja, 23. 12. 2026)
+
+- Prijavi »Coprnica z metlo ni naredila 500« in »−200 pri napadu na medveda« sta po pravilih pravilni (ni druge Coprnice; Straža: tarča je bil Hrast z OBR 1900). Popravljen je prikaz: dogodek `noeffect` (napis in dnevnik), stanje Zveze ob karti, napoved napada z izračunom na sami tarči.

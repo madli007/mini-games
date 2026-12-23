@@ -42,7 +42,7 @@ Učinki so podatki (JSON), ne koda. Karta ima `effects: [učinek, …]`; motor (
 ## Zveza (2. komplet)
 
 Pogoj `condition: { zveza: 'Coprnica' }` drži, če ima lastnik učinka na polju **še eno** odkrito bitje tega rodu (vir učinka
-ne šteje; v 2v2 soigralčeva bitja ne štejejo). Dela pri vseh sprožilcih, tudi pri `aura` (okrepitev izgine, ko zveze ni več):
+ne šteje; v 2v2 soigralčeva bitja ne štejejo). Če ob sprožitvi ne drži, motor javi dogodek `noeffect` (dnevnik in napis ob karti). Dela pri vseh sprožilcih, tudi pri `aura` (okrepitev izgine, ko zveze ni več):
 
 ```js
 { trigger: 'onSummon', action: 'draw', target: 'self', amount: 1, condition: { zveza: 'Coprnica' } }

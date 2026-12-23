@@ -43,6 +43,13 @@ export function arkanaSet2Tests(test, { eq, ok }) {
     eq(play(['medved-s-sneznika']), 0, 'drug rod');
     eq(play(['zeliscarka']), 1, 'druga Coprnica');
     eq(play([{ id: 'zeliscarka', pos: 'def', down: true }]), 0, 'obrnjena ne šteje');
+    const broom = field => {
+      const { s, u } = scene({ ...MAIN, p0: { hand: ['coprnica-z-metlo'], field }, p1: {} });
+      const r = act(s, legalActions(s, 0).find(x => x.type === 'summon' && x.uid === u['p0:hand:0'] && x.pos === 'atk'));
+      return [s.players[1].vit - r.state.players[1].vit, r.events.filter(e => e.t === 'noeffect').map(e => e.zveza)];
+    };
+    eq(broom(['torklja']), [500, []], 'metla z zvezo');
+    eq(broom([]), [0, ['Coprnica']], 'brez zveze igra pove razlog');
     const a = scene({ ...MAIN, p0: { field: ['kacji-pastir', 'kresnicka'] } }), b = scene({ ...MAIN, p0: { field: ['kacji-pastir'] }, p1: { field: ['kresnicka'] } });
     eq(stats(a.s, a.u['p0:field:0']).atk, CARD['kacji-pastir'].atk + 400, 'trajni učinek');
     eq(stats(b.s, b.u['p0:field:0']).atk, CARD['kacji-pastir'].atk, 'nasprotnikovo bitje ne šteje');
