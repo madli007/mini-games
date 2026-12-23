@@ -35,6 +35,7 @@ Popravki obstoječih iger in portala (pregled 21. 12. 2026): **[`POPRAVKI.md`](P
 | 72. Kamnito kolo (C64 slog) | ✅ 1. del (`4dd3b93`), 2. del (`fe8bd82`) | `games/kolo/` (prompt 60), prompt 61 |
 | 77. Arkana (zbirateljska igra s kartami, paketki, trgovanje) | ✅ | `games/arkana/` (72–77 ✅) |
 | 83. Nočna straža (taktika s kartami, samo za enega igralca) | 🟡 prototip (`73f75f5`), čaka odločitev | [`prompts/nocna-straza/NACRT.md`](prompts/nocna-straza/NACRT.md) (velika serija), `prototypes/nocna-straza/` |
+| 5 in 59. Aluminijada (N29, prej Topovi na terenu) | 📝 | [načrt](prompts/aluminijada/NACRT.md), 16 faz, na vrsti je 01 |
 | Vse ostale točke | ⬜ | — |
 
 ## Osnova: hub repo
@@ -79,9 +80,7 @@ Zahtevnost: ★ = lahko v enem promptu, ★★ = en prompt z multiplayerjem, ★
    - Lahko igraš proti AI ali 1v1 online. Ker igralca pošiljata samo ukaze »pošlji enoto X«, se igra lepo sinhronizira.
 4. ⬜ **Obramba gradu** ★
    - Stickmani napadajo, ti jih z miško vlečeš in mečeš, med valovi pa nadgrajuješ zidove in strelce. Ima skupno lestvico.
-5. ⬜ **Topovi na terenu (Worms-like, do 10 igralcev)** ★★
-   - Igralci so na vrsti po potezah, teren je uničljiv, nastaviš kot in moč strela, po vmesnih krogih kupuješ orožja.
-   - Ker je potezna, je odlična za Supabase in brez težav prenese 10 igralcev.
+5. 📝 **Topovi na terenu** → združeno s točko 59 v **Aluminijada (N29)**, [`PREDLOGI-VELIKE-IGRE.md`](PREDLOGI-VELIKE-IGRE.md)
 6. ✅ **Motorist (fizikalni trial)** ★★★ — 1., 2. in 3. del ✅ (dirka v živo do 10, sezona, oprema v trgovini), turnirji ✅, naključne proge ✅ (`games/motorist/`) — prompti [`32-motorist`](prompts/32-motorist.md), [`33-motorist-urejevalnik`](prompts/33-motorist-urejevalnik.md), [`34-motorist-dirka`](prompts/34-motorist-dirka.md), [`54-motorist-turnirji`](prompts/54-motorist-turnirji.md), [`55-motorist-nakljucne-proge`](prompts/55-motorist-nakljucne-proge.md)
    - **Žanr:** motoristični trial s strani: plin, zavora in nagibanje telesa po progi z ovirami (skakalnice,
      hlodi, zaboji, gugalnice, stopnice, strmine). Ime, proge in videz so naši, ne kopija nobene obstoječe igre.
@@ -568,16 +567,7 @@ arhitekturo brez sprememb v `shared/`: ena mapa `games/<id>/`, čista logika v `
     - **Opomba:** tematika aluminijaste tovarne je v redu; za Impolovo ime in logotip v javni igri je bolje dobiti
       dovoljenje (pinball ga že uporablja v `assets/logos/impol.png`). Ne podvaja točke 4 (Obramba gradu je metanje
       stickmanov z miško, tu gre za mrežo in postavljanje strojev).
-59. ⬜ **Topovi na terenu (v stilu Worms)** ★★–★★★ — razširitev točke 5 (`topovi` v `games.json`)
-    - **Teren:** uničljiv, kot bitna maska na canvasu (eksplozija izreže krog), voda na dnu, veter na krog.
-    - **Ekipe** po 2–4 enote, potezno do 10 igralcev; na vrsti premikanje, skok, ciljanje (kot in moč), strel.
-    - **Orožja:** bazuka, granata s časovnikom, kasetna granata, letalski napad, dinamit, vrv, teleport, baseball kij;
-      med krogi nakup orožij.
-    - **Multiplayer:** `room.setState` / `room.pushMove`. Ključno: **deterministična simulacija strela** (fiksen
-      korak), pošlje se samo vnos (kot, moč, orožje, časovnik), vsi odjemalci izračunajo isti izid. Plus **hot-seat**
-      na eni napravi in boti za solo.
-    - **Tveganje:** veliko orožij in AI botov → 2 prompta (1: teren, fizika, osnovna orožja, potezni multiplayer;
-      2: več orožij, boti, trgovina, predmeti v hubu).
+59. 📝 **Topovi na terenu (v stilu Worms)** ★★★ → združeno s točko 5 v **Aluminijada (N29, Impol × Alcad)**, 16 faz: [`PREDLOGI-VELIKE-IGRE.md`](PREDLOGI-VELIKE-IGRE.md)
 60. 🟡 **Jamar (platformer v stilu Prehistorika)** ★★★ — 1. in 2. del narejena (13 nivojev, 5 šefov, 2. krog, dnevni nivo, ghosti), ostane 87 (urejevalnik in dirka v živo); prompti [`85-jamar`](prompts/85-jamar.md),
     [`86-jamar-svetova`](prompts/86-jamar-svetova.md), [`87-jamar-urejevalnik-dirka`](prompts/87-jamar-urejevalnik-dirka.md)
     - **Igra:** platformer s strani. Jamski človek s kijem nabira hrano (točke), premaga dinozavre in živali, na koncu
@@ -588,7 +578,7 @@ arhitekturo brez sprememb v `shared/`: ena mapa `games/<id>/`, čista logika v `
       več nivojev potreben urejevalnik → 2–3 prompti (1: gibanje, sovražniki, 6 nivojev, ghost; 2: urejevalnik,
       še nivoji, šefi; 3: dirka v živo).
 
-**Vrstni red teh štirih:** Rudar → Alu obramba → Topovi → Jamar.
+**Vrstni red teh štirih:** Rudar → Alu obramba → Topovi (zdaj N29) → Jamar.
 
 > Jamar (60) se žanrsko prekriva s Kresnikom (61). Razmejitev v promptih 85–87: Jamar je **arkadni** 16-bitni
 > platformer (točke, čas, kvota hrane, kij, življenja, piksli 320×200, FM zvok), Kresnik poslikan platformer z
@@ -1193,7 +1183,7 @@ Hub, Ladjice, Krogla, Rušilec, Zaporedje, Herodle (1–3) in Dirka frnikol (1. 
    Frnikol, Herodle (nadgradnja Skupin, sezone), Krogla dirka in okolica, Minigolf, Skoki, Božični pinball.
 2. **Majhne igre ★** (16–34), ko je malo porabe: npr. Stolp, Tarče, Kača.
 3. **Party igre** (11–13) za večjo družbo: Kdo je izdajalec, Kviz.
-4. **Večje nove igre:** Rudar (57) → Alu obramba (58) → Topovi (59) → Bomba arena (7) → Plemena (1).
+4. **Večje nove igre:** Rudar (57) → Alu obramba (58) → Aluminijada (N29, prej Topovi 59) → Bomba arena (7) → Plemena (1).
    Nove ideje (14. 12. 2026): Župan (81) → Obramba prelaza (82) → Spust v brezno (79) → Cesta čez prelaz (80).
    **Velik projekt (17. 12. 2026):** Nočna straža (83), 18 faz, prototip narejen (`prototypes/nocna-straza/`), čaka uporabnikova odločitev.
    **Veliki projekti (18. 12. 2026):** Zimske igre (88) → Liga prijateljev (84) → Arkana: 2. leto (89); ostali v razdelku

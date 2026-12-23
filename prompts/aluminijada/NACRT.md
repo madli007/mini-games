@@ -1,0 +1,258 @@
+# Aluminijada — načrt serije
+
+> **Stanje:** načrt napisan 23. 12. 2026, narejeno **0/16**. Prompti za sklop 1 (faze 01–04) so napisani, **na vrsti je 01**.
+>
+> Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
+> Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
+
+## Igra v treh stavkih
+
+Letne igre med obrati Impola in Alcadom: ekipe malih kovinarjev se po potezah obstreljujejo z vsem, kar najdejo v tovarni. Teren je
+uničljiv, veter nagaja, kdor pade v vodo, je izločen. Zadnja ekipa na nogah odnese pokal.
+
+- **id / mapa:** `aluminijada` → `games/aluminijada/`
+- **Igralci:** 1–10 (boti, na eni napravi, vsak na svoji, TV s telefoni) · **Oznake:** `party`, `strategija`
+- **Tekma:** cilj 10–15 minut za 2–4 igralce, največ 20 za 10 (izmeri simulator v fazi 04)
+
+## Sprejete odločitve
+
+| # | Odločitev | Kdo | Zakaj |
+|---|---|---|---|
+| O1 | **Klasična igra te zvrsti**, brez posebnih novih mehanik (brez topljenja in ulivanja terena, brez sočasne poteze) | uporabnik | |
+| O2 | Od posebnosti ostaneta orožji **Ctrl+Z** in **Varnostna kopija** | uporabnik | |
+| O3 | Tema je **Impol in Alcad s pravimi imeni**; dovoljenje za imena in logotipe velja tudi za to igro | uporabnik | |
+| O4 | Ime **Aluminijada** | uporabnik | |
+| O5 | Kampanja, multiplayer, boti, naključna in pripravljena ozemlja, 30 orožij, videz visoke kakovosti | uporabnik | |
+| O6 | **Brez prototipa** | načrt | zvrst je znana in brez novosti; faza 01 je že igralna, zato se občutek preveri v pravi igri |
+| O7 | V igri z drugimi imajo **vsi enaka orožja**; kampanja in trgovina dasta samo videz | načrt | pošteno; zato tudi ni nakupa orožij med krogi |
+| O8 | **Naprava igralca na potezi vodi potezo** in pošilja vnose, ostale jih predvajajo | načrt | gibanje in namerjanje sta brez zakasnitve |
+| O9 | Teren se ne pošilja: vsaka naprava ga sestavi iz **karte in seznama posegov** | načrt | majhen posnetek za vrnitev, prenos hosta in Ctrl+Z |
+| O10 | **Objava po fazi 08**, vsebina (orožja 13–30, kampanja, karte) sledi v živi igri | načrt | s prijatelji se igra prej, ne šele na koncu |
+| O11 | Ekipe so na vrsti krožno (A, B, C, A …). Močna orožja se vsem odprejo šele v 2. ali 3. krogu, ekipa, ki začne, v prvi potezi nima VPN. A-B-B-A iz predloga samo, če simulator pokaže prednost začetnika | načrt | dve potezi istega igralca zapored sta zoprni |
+
+## Pravila
+
+### Tekma
+- **Ekipe:** 2–10, vsaka je en obrat. Kovinarjev na ekipo privzeto: 2 igralca → 4, 3–4 → 3, 5–10 → 2 (nastavljivo 1–4, skupaj največ 20).
+- **Zdravje:** 100 (nastavljivo 50 / 100 / 150). Zmaga zadnja ekipa z živim kovinarjem; če zadnji izginejo hkrati, je izenačeno.
+- **Zavezništva:** ekipi si lahko delita zmago. Lastni in zavezniški zadetki štejejo.
+- **Vrstni red** ekip se izžreba. Kovinarji v ekipi se menjajo po stalnem vrstnem redu. **Krog** = vsaka živa ekipa je bila enkrat na potezi.
+- **Veter** −10 … +10, nov ob vsaki potezi, vpliva samo na orožja z oznako `wind`.
+
+### Poteza (stopnje v motorju)
+
+| Stopnja | Trajanje | Kaj |
+|---|---|---|
+| `priprava` | 2 s | kamera na kovinarja, ime, veter |
+| `poteza` | 45 s (nad 6 igralcev 20 s) | hoja, skok, vrv, izbira, namerjanje; ura se ob strelu ustavi |
+| `umik` | 4 s (orožje lahko določi drugače, malica 5 s) | po strelu se še premakneš, streljati ne moreš |
+| `umiritev` | dokler se kaj premika, največ 12 s | izstrelki, padci, predmeti |
+| `obracun` | ~2 s | odštejejo se točke, izločeni odidejo »na malico« |
+| `dogodek` | ~1,5 s | zaboj ali dvig vode, če je na vrsti |
+
+- Poteza se konča tudi, če kovinar na potezi dobi škodo, pade v vodo ali izgubi zavest pri padcu. Vrv, padalo in Ctrl+Z je ne končajo.
+- **Padec:** prvih 60 enot brez škode, nato 1 točka na 3 enote, največ 40. Pri vrvi in padalu se višina šteje od trenutka, ko ju spusti.
+- **Zaboj:** možnost 35 % po potezi (od 2. kroga): orožje, malica (+25 zdravja, čez 100 ne) ali pripomočki. Na karti so največ 3.
+- **Predmeti:** mine (sprožijo se ob bližini, 3 s) in sodi (zadeti eksplodirajo). Število določi karta.
+- **Konec šihta:** po 12. krogu se voda po vsaki potezi dvigne za 12 enot.
+
+### Snovi terena
+
+| Koda | Snov | Lastnost |
+|---|---|---|
+| 0 | zrak | |
+| 1 | tla | uničljiva |
+| 2 | kovina | uničljiva, krater je za tretjino manjši |
+| 3 | jeklo | neuničljivo |
+| 4 | led | uničljiv, drseč |
+
+Barva in tekstura sta stvar karte (»izgled«), ne snovi. Pod spodnjim robom je voda ali, na nekaterih kartah, talina (enako smrtonosna).
+
+### Eksplozija
+`škoda = dmg × (1 − razdalja / reach)`, zaokroženo; razdalja se meri do najbližje točke kovinarja, do 6 enot je polna. Odriv kaže od
+središča in rahlo navzgor. Krater ima polmer `crater`, ki je manjši od `reach`.
+
+## Orožja
+
+Podatki so v `data/weapons.js`, **vsako orožje je ena vrstica podatkov** in ena od nekaj vrst obnašanja; novo orožje naj praviloma ne doda nove
+kode v `step`. Številke so izhodišče; po fazi 04 jih spreminja samo simulator.
+
+| Orožje | id | Vrsta | Škoda | Krater / doseg | Zaloga | Od kroga | Faza |
+|---|---|---|---|---|---|---|---|
+| Kovičnik (raketa, veter) | `kovicnik` | izstrelek | 45 | 28 / 50 | ∞ | 1 | 01 |
+| Sodček (granata, 1–5 s) | `sodcek` | izstrelek | 45 | 28 / 50 | ∞ | 1 | 01 |
+| Žebljalnik (dva strela) | `zebljalnik` | žarek | 2 × 20 | 5 / — | ∞ | 1 | 01 |
+| Kovaško kladivo (Stampal) | `kladivo` | bližina | 25 | — / 22 | ∞ | 1 | 01 |
+| Žerjavna kljuka (vrv) | `kljuka` | gibanje | — | — | 4 | 1 | 01 |
+| Rondela (Rondal, odbije se do 3×) | `rondela` | izstrelek | 35 | 18 / 34 | ∞ | 1 | 03 |
+| Ostružki (FinAl, 5 drobcev) | `ostruzki` | izstrelek | 5 × 13 | 12 / 26 | 2 | 2 | 03 |
+| Pozabljena malica (dinamit, 5 s) | `malica` | odloženo | 70 | 45 / 75 | 1 | 3 | 03 |
+| Kolut (FT, kotali se) | `kolut` | izstrelek | 15–55 | 24 / 44 | 2 | 2 | 03 |
+| Nosilec (most ali zid) | `nosilec` | gradnja | — | — | 3 | 1 | 03 |
+| Hrošč (Alcad, leze po stenah) | `hrosc` | plazilec | 40 | 24 / 45 | 2 | 2 | 03 |
+| VPN (Alcad, teleport) | `vpn` | tarča | — | — | 1 | 1 | 03 |
+| Termit (rov navzdol) | `termit` | izstrelek | 30 | rov 14 | 2 | 1 | 09 |
+| Livarski lonec (LLT, vroče kapljice z neba) | `lonec` | tarča | do 45 | 8 / 14 | 1 | 3 | 09 |
+| Stiskalnica (PCP, profil odrine) | `stiskalnica` | bližina | 25 | — | 2 | 1 | 09 |
+| Varilni gorilnik (rov naprej) | `gorilnik` | kopanje | 15 | rov 14 | 3 | 1 | 09 |
+| Gasilni aparat (Servis, odrine) | `gasilnik` | bližina | 5 | — | 2 | 1 | 09 |
+| Folija (naslednji udarec polovičen) | `folija` | stanje | — | — | 2 | 1 | 09 |
+| Dostava iz oblaka (Alcloud, 5 paketov) | `dostava` | tarča | 5 × 15 | 16 / 32 | 1 | 3 | 09 |
+| Požarni zid (Alcad, ustavi izstrelke) | `zid` | gradnja | — | — | 2 | 1 | 09 |
+| Ctrl+Z (Alcad, vrne tla izpred zadnje poteze) | `ctrlz` | tarča | — | polmer 60 | 1 | 2 | 09 |
+| Padalo | `padalo` | gibanje | — | — | 2 | 1 | 09 |
+| Viličar (voziš ga 10 s) | `vilicar` | vozilo | 50 | 30 / 52 | zaboj | — | 10 |
+| Dron (Alcad, voziš ga po zraku) | `dron` | vozilo | 45 | 26 / 46 | 1 | 3 | 10 |
+| Virus (Alcad, 8 točk na krog do malice) | `virus` | izstrelek | 8 / krog | — | 1 | 2 | 10 |
+| Posodobitev sistema (Alcad, tarča eno potezo ne hodi) | `posodobitev` | izstrelek | 10 | — | 1 | 2 | 10 |
+| Varnostna kopija (Alcad, enkrat se vrne s 40) | `kopija` | stanje | — | — | 1 | 1 | 10 |
+| DROP TABLE (Alcad, navpičen pas tal izgine) | `droptable` | tarča | padec | pas 30 | zaboj | — | 10 |
+| Mainframe (Alcad, omara trikrat prebije tla) | `mainframe` | tarča | 60 | 34 / 56 | zaboj | — | 10 |
+| Kava iz avtomata (dva strela po 60 %) | `kava` | stanje | — | — | 1 | 2 | 10 |
+
+- **Ctrl+Z:** na izbranem krogu so tla spet taka kot pred zadnjo potezo. Kovinar, ki bi ostal v tleh, se dvigne na najbližje prosto mesto;
+  če ga v 40 enotah ni, orožja ni mogoče uporabiti. Poteze ne konča.
+- **Varnostna kopija:** kovinar se shrani na mestu, kjer stoji (oznako vidijo vsi). Ko je izločen, se po obračunu tja vrne s 40 točkami.
+  Če tam ni več prostora, pade na prva tla pod oznako; če je pod oznako voda, kopija propade.
+
+**Cilji ravnovesja** (`tools/aluminijada-sim.mjs`, enako dobri boti): nobeno orožje nima več kot 15 % vseh izločitev (osnovna največ 25 %);
+vsako napadalno orožje bot izbere vsaj v 2 % potez, ko ga ima; prva ekipa zmaga v 47–53 % tekem dveh; tekma dveh ekip traja 8–14 krogov.
+
+## Obrati (ekipe)
+
+Vsa imena so v **`data/obrati.js`** (kratko ime, polno ime, barva, znak na čeladi, imena kovinarjev). Vrstni red: LLT, PCP, FT, Stampal SB, Rondal,
+FinAl, Servis, Seval, TLM, Alcad. Barva ni nikoli edini znak: čelada ima tudi simbol. Dejstva o podjetjih so v `../pinball/PREDLOGI-FIRME.md`
+(zunaj repoja); logotip Impola je v `games/pinball/assets/logos/impol.png`, za Alcad je samo besedilo, dokler ga uporabnik ne da.
+- Podjetja so ekipe, prizorišča in orožja, **nikoli krivec ali tarča posmeha**. Brez resničnih oseb, imena kovinarjev so vzdevki.
+- Brez krvi. Izločen kovinar se usede, pomaha in ga odpeljejo »na malico«.
+- Videz, imena in zvoki so naši: brez črvov, brez ovc in brez prepoznavnih orožij ali vzklikov iz iger Worms.
+- AI slikam logotipov in imen podjetij ne naročamo (`CLAUDE.md`); logotip se doda iz datoteke.
+
+## Arhitektura
+
+```
+games/aluminijada/
+  engine/    čista logika brez DOM, ure in Math.random: state, step, terrain, unit, rope, shots, turn, trig, rng, hash; pozneje bots, generate
+  data/      weapons, obrati, balance (vse številke fizike in pravil), maps/
+  view/      prikaz: kamera, teren, kovinar, učinki, HUD, zvok; motorja ne spreminja, bere stanje in dogodke
+  play/      potek: lokalna tekma, vnos, posnetek poteze; pozneje net/ (sobe)
+  game.js    meni in vstop
+tests/aluminijada.js · tools/aluminijada-sim.mjs (od faze 04)
+```
+
+### Ponovljivost (najpomembnejše pravilo)
+- `step(state, input) → events`, 60 korakov na sekundo. Isti začetek in isti vnosi dajo na vsaki napravi isto stanje.
+- V `engine/` so dovoljeni `+ − × ÷`, `Math.sqrt`, `floor`, `round`, `abs`, `min`, `max`, `imul`. **Prepovedani** so `sin`, `cos`, `tan`, `atan2`, `pow`,
+  `**`, `exp`, `log`, `hypot`, `Math.random`, `Date` in `performance`, ker se med brskalniki lahko razlikujejo. Test to preveri v izvorni kodi.
+- Koti so cela števila **0–1023** (polni krog), sinus in kosinus prideta iz tabele, zaokrožene na 1/65536. Smer iz vektorja (za prikaz) računa samo `view/`.
+- Naključje: `rng` s stanjem v navadnem številu (vzorec `games/alu-obramba/rng.js`).
+- Stanje je čist JSON, razen maske terena. Vrstni red obdelave je vrstni red v seznamih, nikoli vrstni red ključev iz omrežja.
+
+### Teren
+- Maska `Uint8Array`, 1 celica = 1 enota. Velikosti sveta: **S 1200, M 1600, L 2400** × 720. Kovinar je širok 12 in visok 22 enot.
+- Teren se spreminja **samo s posegi**: `krog`, `rov`, `pravokotnik` (nosilec), `pas`, `vrni`. Vsak se zapiše v `state.ops` z oznako poteze.
+  `build(karta, ops)` na drugi napravi da bajtno enako masko. Za `vrni` (Ctrl+Z) motor hrani masko izpred zadnje poteze.
+- Prikaz dobi seznam spremenjenih pravokotnikov in osveži samo te dele.
+
+### Vnos in posnetek poteze
+- Vnos koraka: maska tipk (levo, desno, skok, gor, dol) in neobvezen ukaz: `orozje`, `cas` (vžigalnik), `meri { a, p }`, `ogenj { a, p }`,
+  `tarca { x, y }`, `zamenjaj smer`. Kot in moč (0–100) sta del ukaza, zato tipkovnica in dotik dasta isto.
+- Poteza je zaporedje vnosov (stisnjeno: maska × število korakov, ukazi posebej). Isti zapis uporabijo ponovitev zadetka, boti, testi in mreža.
+
+### Mreža (faza 05; zasnova velja že zdaj)
+- **Vodja poteze** je naprava igralca na potezi: simulira takoj in ~10× na sekundo pošlje pakete vnosov. Ostali jih predvajajo približno 300 ms za njim.
+- Ob koncu poteze vsi primerjajo **hash** stanja in terena. Kdor se razlikuje, zahteva posnetek (stanje in `ops`, po kosih).
+- **Host** vodi vrstni red, bote in rok poteze. Če vodja izgine ali prekorači rok za 5 s, host potezo prevzame od zadnjega prejetega koraka z
+  novo epoho; poznejši paketi stare epohe ne veljajo. Prenos hosta: nov host nadaljuje iz svojega stanja.
+- Vzorci: paketi, luknje, epoha in posnetek v `games/alu-obramba/net.js` in `session.js`; ura v skritem zavihku, slabo omrežje za preizkus in
+  različica sobe v `games/vrazja-gostilna/net/`. Omejitev je 20 sporočil na sekundo na napravo.
+
+### Prikaz (od faze 02)
+- Three.js **0.160.0** z importmapom kot druge igre, pravokotna kamera. Fizika je 2D, globina pride iz ozadja, svetlobe in robov terena.
+- Teren riše senčilnik iz maske: gladek rob, plast ob robu, tekstura snovi, svetloba eksplozij. Ostati mora oster pri vsaki povečavi.
+- Telefon: **ležeče je glavni položaj** (`shared/landscape-mode.js` se vklopi sam); pokonci igra deluje, svet je zgoraj, gumbi spodaj.
+- Kakovost Nizka / Srednja / Visoka s samodejnim znižanjem (vzorec `games/gneca/render.js`). `prefers-reduced-motion`: brez tresenja in počasnih ponovitev.
+
+### Upravljanje
+
+| Dejanje | Tipkovnica in miška | Telefon |
+|---|---|---|
+| Hoja, skok | ← → ali A D, Enter ali W | gumbi levo spodaj |
+| Namerjanje | ↑ ↓ ali premik miške | poteg kjerkoli desno: smer je smer strela, dolžina je moč |
+| Strel | drži preslednico (moč raste) in spusti, ali miška: poteg in klik | poteg **ne** ustreli; po njem gumb »Ogenj«, vmes ± za fino nastavitev |
+| Orožje | Q ali desni klik, 1–9 | gumb z orožjem → omarica |
+| Pogled | kolesce, vlečenje z desno | dva prsta |
+
+Pred strelom je vidnih prvih ~20 % poti brez vetra. Cele poti igra ne pokaže nikoli.
+
+### Hub
+Napredek (kampanja, statistika) prek `shared/progress.js` v `game_saves`. Dokler je igra `"soon"`, ne kliče `reportGame`, XP, dosežkov in lestvic (faza 08).
+
+## Faze
+
+Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se popravijo po vsakem sklopu.
+
+| # | Faza | Cilj | Predpogoj | Na koncu mora delovati | Stanje | Commit |
+|---|---|---|---|---|---|---|
+| **Sklop 1: jedro** | | | | | | |
+| 01 | [motor in prva tekma](01-motor.md) | teren, gibanje, vrv, veter, 4 orožja, poteze | — | tekma v dvoje na eni napravi, tudi na telefonu; ponovljivost v testih | ⬜ | |
+| 02 | [prikaz](02-prikaz.md) | senčilnik terena, animiran kovinar, kamera, učinki, zvok | 01 | pravi videz, 60 FPS na namizju | ⬜ | |
+| 03 | [pravila in 12 orožij](03-pravila.md) | zaboji, mine, dvig vode, 7 novih orožij, nastavitve, 2–10 ekip | 02 | cela tekma od menija do podelitve | ⬜ | |
+| 04 | [boti in simulator](04-boti.md) | štiri težavnosti, ravnovesje s številkami | 03 | **solo proti botom** | ⬜ | |
+| | **Odločitev A** | nadaljuj / popravi: gibanje, vrv, namerjanje, tempo | 04 | | | |
+| **Sklop 2: v družbi in objava** | | | | | | |
+| 05 | sobe | vsak na svoji napravi, boti na praznih mestih, prenos hosta, vrnitev | A | tekma v 3 zavihkih, odhod vodje in hosta sredi poteze | ⬜ | |
+| 06 | generator ozemelj | 6 vrst iz semena, preverjanje poštenosti, deljenje semena | 04 | 200 semen na vrsto brez zavrnjene karte pri igralcu | ⬜ | |
+| 07 | TV in do 10 igralcev | svet na TV-ju, telefon kot upravljalnik, zavezništva, pogled med čakanjem | 05 | TV in 3 telefoni | ⬜ | |
+| 08 | **objava** | nagrade huba, dosežki, naloge, uvod, naslovna slika, telefon | 06, 07 | pogoj objave (spodaj) | ⬜ | |
+| **Sklop 3: orožja in karte** | | | | | | |
+| 09 | orožja 13–22 | 10 novih, med njimi Dostava, Požarni zid in Ctrl+Z | 08 | cilji ravnovesja | ⬜ | |
+| 10 | orožja 23–30 | vozila, stanja, zaboji; veliko ravnovesje | 09 | vseh 30 | ⬜ | |
+| 11 | pripravljene karte 1–6 | Livarna, Stiskalnica, Valjarna (trakovi), Kovačija, Skladišče rondel, Alcad; AI ozadja z rezervo | 08 | 6 kart, tudi v sobi | ⬜ | |
+| **Sklop 4: kampanja** | | | | | | |
+| 12 | kampanja 1–2 | okvir misij (cilji, skripte, zvezdice), 12 misij, 2 šefa | 10, 11 | napredek v `game_saves` | ⬜ | |
+| 13 | kampanja 3–5 | 18 misij, 3 šefi, rjavci, konec | 12 | cela kampanja | ⬜ | |
+| **Sklop 5: dokončanje** | | | | | | |
+| 14 | karte 7–12 in urejevalnik | Sevojno, Šibenik, New York, Razvoj, Menza, Pohorje; risanje in objava kart (`hub.publishLevel`, lasten SQL) | 11 | karta od risanja do tekme v sobi | ⬜ | |
+| 15 | dnevni izziv in trgovina | pet strelov na dan, lestvica, naloge z enim strelom, čelade in pokali | 10 | dnevna karta enaka za vse | ⬜ | |
+| 16 | zaključek | glasba, zadnje ravnovesje, zmogljivost, dostopnost | 13–15 | brez napak in zastojev | ⬜ | |
+
+**Objava (faza 08):** cela tekma za 2–10 igralcev od začetka do konca, 12 orožij, naključna ozemlja, boti, sobe, TV in telefoni, prenos hosta,
+offline, telefon ležeče in pokonci, konzola brez napak, **uporabnik potrdi**. Po objavi ima soba različico (`VERSION`), ki jo poveča vsaka
+faza, ki spremeni motor, orožja ali karte; napravi z različno različico ne igrata skupaj.
+
+**Kampanja (smer):** Prvi šiht (učenje) → Livarna → Po svetu (Sevojno, Šibenik, New York) → Izpad v Alcadu → Velika rja. Igre med obrati
+prekinejo **rjavci** iz Alu obrambe. Misije niso samo boji: en strel, reševanje, obramba, dirka na vrvi.
+
+## Odločitev A (po fazi 04)
+
+| Odločitev | Kdaj |
+|---|---|
+| **Nadaljuj** | po izgubljeni tekmi proti botu sam začneš novo |
+| **Popravi** (največ 2 kroga) | igra je zabavna, moti pa gibanje, vrv, namerjanje na telefonu ali tempo |
+
+Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in ali je svet prevelik. Če odgovorov ni, veljajo številke simulatorja.
+
+## Tveganja
+
+| Tveganje | Preveri v fazi |
+|---|---|
+| Hoja, skok in vrv niso prijetni; namerjanje na telefonu ni natančno | 01, A |
+| Naprave se razidejo | 01 (testi), 05 (hash ob vsaki potezi), 05 na telefonu in namizju |
+| Senčilnik in učinki so prepočasni na telefonu | 02 |
+| Predolgo čakanje pri 7–10 igralcih | 03 (ocena), 07; rezerva: 15 s in 1 kovinar |
+| Bot je preveč natančen ali neumen | 04 |
+| Naključna karta ujame ali preveč pomaga eni ekipi | 06 |
+| Trideset orožij je preveč | 10; kar ne doseže ciljev, odpade |
+| Odhod vodje poteze sredi leta izstrelka | 05 |
+
+## Za vsako fazo
+
+- Med delom samo testi te igre v enem procesu: `node tests/run-node.mjs aluminijada 2>&1 | grep -v '^✔'`. Nikoli vzporedno. Simulator privzeto največ 100 tekem.
+- Zemljevid modulov (`node tools/module-map.mjs aluminijada`), `PROGRESS.md`, tabela in dnevnik tukaj, kazalo v `prompts/README.md`, oznaka pri N29.
+- Kar ni bilo preizkušeno (pravi telefon, ljudje, prava Supabase), zapiši izrecno.
+
+## Dnevnik sprememb
+
+- **Načrt (23. 12. 2026):** glede na predlog N29 so spremenjeni objava (po fazi 08 namesto na koncu), vrstni red ekip (krožno namesto A-B-B-A) in
+  posnetek terena (seznam posegov namesto stisnjene maske).

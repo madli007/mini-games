@@ -1,9 +1,9 @@
 # Predlogi za velike igre: ideje izven okvirjev (19. 12. 2026)
 
 Ideje za igre po ~15–20 promptov (faz). Vsaka ima eno mehaniko, ki nosi celo igro. Ločeno od
-[`PREDLOGI-IGER.md`](PREDLOGI-IGER.md); oznake so **N1–N28**, da se ne mešajo s tamkajšnjimi številkami.
+[`PREDLOGI-IGER.md`](PREDLOGI-IGER.md); oznake so **N1–N29**, da se ne mešajo s tamkajšnjimi številkami.
 
-Vse so ⬜ samo ideje. Število faz je okvirno; pred prvim promptom naredi načrt serije.
+Oznaka ⬜ pomeni samo idejo. Število faz je okvirno; pred prvim promptom naredi načrt serije.
 
 ## Pregled
 
@@ -37,6 +37,7 @@ Vse so ⬜ samo ideje. Število faz je okvirno; pred prvim promptom naredi načr
 | N26 | Zadnja nadgradnja | pustolovščina skozi dobe video iger | 1-bitni 2D → 3D | samo 1 | ~18 |
 | N27 | Bajeslovka | RPG z zbiranjem bitij | 2D, pikselna | 1 | ~20+ |
 | N28 | Optikova hiša | escape room, miselna igra | 3D soba kot maketa | 1, co-op 2–4 | 9 |
+| N29 | Aluminijada (Impol × Alcad) | potezna topniška bitka z uničljivim terenom | 2D, s strani, z globino | 1–10, boti | 16 |
 
 ## Za enega in s prijatelji (N1–N9)
 
@@ -300,6 +301,131 @@ tretjo dimenzijo.**
   8 premešane in dnevna soba; 9 grafika in objava.
 - **Tveganje:** nejasne uganke. Logično rešljivost preveri reševalnik, razumljivost pa samo človek, ki sobe ne pozna.
 
+## Potezna topniška bitka (N29)
+
+### N29. 📝 Aluminijada (Impol × Alcad)
+> Združuje točki 5 in 59 iz [`PREDLOGI-IGER.md`](PREDLOGI-IGER.md) (»Topovi na terenu«, zvrst iger Worms). Uporabnikova ideja, 23. 12. 2026.
+> Odločitvi uporabnika (23. 12. 2026): **klasična igra te zvrsti** brez posebnih novih mehanik (od posebnosti
+> ostaneta le orožji Ctrl+Z in Varnostna kopija); **dovoljenje za imena in
+> logotipe velja** tudi tukaj. Ime je potrjeno.
+> **Velja načrt [`prompts/aluminijada/NACRT.md`](prompts/aluminijada/NACRT.md)**, kjer se razlikuje od spodnjega opisa.
+> V `games.json` je še stari vnos `topovi` (»Kmalu«); ob prvi fazi ga zamenja `aluminijada`.
+
+**Letne igre med obrati: ekipe malih kovinarjev se po potezah obstreljujejo z vsem, kar najdejo v tovarni.** Teren je
+uničljiv, veter nagaja, kdor pade v vodo, je izločen. Zadnja ekipa na nogah odnese pokal.
+
+- **Poteza:** 45 sekund (nad 6 igralcev 20), premik, skok ali vrv, izbira orožja, kot in moč, strel, nekaj sekund za umik.
+- **Teren:** navadna tla se kopljejo, jeklo je neuničljivo, spodaj je voda (v livarni talina).
+- **Zaboji** z orožjem in malico (+25 točk zdravja) padajo med krogi, med tlemi so mine in sodi.
+- **Izločen kovinar** gre s primerno pripombo »na malico«. Brez krvi in brez resničnih oseb.
+
+#### Orožja (cilj 30, po fazah 4 → 12 → 22 → 30)
+
+Vsak kovinar ima 100 točk zdravja. Številke so **izhodišče za simulator**, ne končno ravnovesje.
+
+| Skupina | Orožje | Učinek | Škoda | Zaloga |
+|---|---|---|---|---|
+| Osnovna | Kovičnik | raketa, veter jo zanaša | 45 | ∞ |
+| | Sodček | granata s časovnikom 1–5 s | 45 | ∞ |
+| | Rondela (Rondal) | leti ravno in se do 3× odbije | 35 | ∞ |
+| | Žebljalnik | dva natančna strela | 2 × 20 | ∞ |
+| | Kovaško kladivo (Stampal) | udarec od blizu, močan odriv | 25 | ∞ |
+| Impol | Ostružki (FinAl) | granata se razleti na 5 drobcev | 5 × 13 | 2 |
+| | Pozabljena malica | odložen dinamit, 5 s za umik | 70 | 1 |
+| | Kolut (FT) | kotali se po klancu, hitrejši udari močneje | 15–55 | 2 |
+| | Livarski lonec (LLT) | z neba se vlije vroča kovina, tla nekaj časa žgejo | do 45 | 1 |
+| | Termit | pregori navpičen rov, opeče ob strani | 30 | 2 |
+| | Stiskalnica (PCP) | iztisne profil, ki vse odrine | 25 | 2 |
+| | Varilni gorilnik | koplje rov naprej, opeče od blizu | 15 | 3 |
+| | Gasilni aparat (Servis) | odrine brez večje škode, pogasi ogenj | 5 | 2 |
+| | Folija | zavije kovinarja, naslednji udarec prepolovi | — | 2 |
+| | Nosilec | postavi most ali zid | — | 3 |
+| | Viličar | 10 s ga voziš, nato raznese tovor | 50 | zaboj |
+| Alcad | Hrošč | mina, ki leze po tleh in stenah do najbližjega | 40 | 2 |
+| | Virus | tarča izgubi 8 točk na krog, dokler ne pobere malice | 8 / krog | 1 |
+| | Posodobitev sistema | »Ne ugašajte«: tarča eno potezo ne hodi | 10 | 1 |
+| | Požarni zid | do tvoje naslednje poteze ustavi izstrelke | — | 2 |
+| | Ctrl+Z | tla na izbranem območju so spet taka kot pred zadnjo potezo; poteze ne konča | — | 1 |
+| | Varnostna kopija | shrani kovinarja na tem mestu; če je pozneje izločen, se tja enkrat vrne s 40 točkami | — | 1 |
+| | Dostava iz oblaka | 5 paketov z neba, streha te zaščiti | 5 × 15 | 1, od 3. kroga |
+| | Dron | vodiš ga med ovirami do tarče | 45 | 1, od 3. kroga |
+| | DROP TABLE | izbriše navpičen pas tal, škodo naredi samo padec | padec | zaboj |
+| | Mainframe | omara pade z neba in trikrat prebije tla | 60 | zaboj |
+| Gibanje | Žerjavna kljuka | vrv za nihanje, poteze ne konča | — | 4 |
+| | Padalo | varen pristanek, veter ga nosi | — | 2 |
+| | VPN | kovinar se prijavi z druge lokacije | — | 1 |
+| | Kava iz avtomata | dva strela v potezi, vsak s 60 % škode | — | 1 |
+
+**Ravnovesje**
+- Dva do trije dobri zadetki izločijo kovinarja. Ena poteza brez pomoči terena naredi največ okoli 75 točk škode.
+- Vsako močno orožje ima odgovor: streha proti dostavi, folija proti eksploziji, nosilec proti kolutu,
+  mina ali izkopana tla na označenem mestu proti varnostni kopiji.
+- **V igri z drugimi imajo vsi enaka orožja.** Kampanja in trgovina jih ne izboljšata; nakupi so samo videz. Zato tudi ni
+  nakupa orožij med krogi iz stare točke 5.
+- Ekipe so na vrsti krožno, močna orožja se odprejo v 2. ali 3. krogu. Po 12 krogih se začne dvigovati voda, da se tekma konča.
+- **Simulator** (`tools/aluminijada-sim.mjs`, vzorec `tools/vrazja-gostilna-sim.mjs`) igra na stotine tekem botov. Cilj: nobeno orožje
+  nima več kot 15 % zmagovitih potez, vsako izbere vsaj 2 % potez, prva ekipa zmaga v 47–53 % tekem.
+
+#### Ozemlja
+- **Naključna** iz semena, 6 vrst: otoki, rov, hala, skladišče, dolina, stolpi. Generator zmeša obliko tal s kosi tovarne
+  (nosilci, žerjavi, koluti). Preverjanje: dovolj mest za vse ekipe, nihče ni zaprt, boti pokažejo, da nobena stran nima
+  prednosti; slaba karta se zavrže. Seme lahko deliš s prijateljem.
+- **Pripravljena**, 12 kart, vsaka z eno posebnostjo:
+
+| Karta | Posebnost |
+|---|---|
+| Livarna (LLT) | spodaj je talina namesto vode |
+| Stiskalnica (PCP) | dolgi profili kot police v več nadstropjih |
+| Valjarna (FT) | tekoči trakovi premikajo kovinarje in granate |
+| Kovačija (Stampal) | jekleno kladivo na sredini, boj levo in desno od njega |
+| Skladišče rondel (Rondal) | visoki stolpi, ki jih je lahko spodkopati |
+| Razvoj (R in R) | zaprti laboratoriji, veliko odbojev |
+| Sevojno | dve hali, povezani z ozkim mostom |
+| Šibenik | pristanišče: žerjavi, zabojniki in veliko vode |
+| New York | ladja z naročilom med stolpnicami |
+| Alcad, strežniška soba | ozki hodniki med omarami, zato boj od blizu |
+| Menza | mize, kotli in veliko zabojev z malico |
+| Pohorje v snegu | drseča tla |
+
+- **Urejevalnik:** rišeš tla, postaviš predmete, objaviš prijateljem (obstoječi vzorec `hub.publishLevel`).
+
+#### Načini
+- **Kampanja za enega** (5 poglavij, 30 misij): boji, naloge z enim strelom, reševanje, obramba, dirka na vrvi in 5 šefov.
+  Igre med obrati prekinejo **rjavci** (znani iz Alu obrambe). Poglavja: Prvi šiht → Livarna → Po svetu (Sevojno, Šibenik,
+  New York) → Izpad v Alcadu → Velika rja.
+- **Proti botom:** štiri težavnosti in različni značaji (napadalen, previden, zbiralec zabojev).
+- **S prijatelji, 2–10:** ekipe po 1–4 kovinarje, vsi proti vsem ali v zavezništvih, prazna mesta vodijo boti. Na eni napravi,
+  vsak na svoji ali TV s telefoni. Pri 7–10 igralcih ima vsak največ 2 kovinarja, da čakanje ni predolgo.
+- **Dnevni izziv:** ena karta in pet strelov, za vse enako, lestvica.
+
+#### Kako bi zgledala
+- Fizika je 2D, prikaz pa bogatejši: teren riše senčilnik (`three@0.160.0`, ista verzija kot druge igre), zato je oster pri vsaki
+  povečavi. Brušen aluminij, svetloba eksplozij na okolici, dim, iskre, globina v ozadju.
+- Ozadja hal in deli kovinarjev iz Codexa (kot Alu obramba: `render/walk.js` in `rigs.js` razrežeta sliko na gibljive dele), z
+  rezervo iz kode. Ekipe imajo barvo in čelado svojega obrata.
+- Kamera sledi izstrelku, zadnji zadetek se ponovi počasneje. Na telefonu ležeče, namerjanje s potegom.
+- Kenney: **Impact Sounds**, **Particle Pack**, **Interface Sounds**, **Music Jingles** (vsi že preneseni). Novi zipi niso potrebni.
+
+#### Tehnika
+- **Ponovljiva simulacija** (cela števila, tabele namesto `Math.sin`, 60 korakov na sekundo). **Pošiljajo se samo vnosi** igralca na
+  potezi, po vsaki potezi vsi primerjajo izid. Vzorec potrjenih korakov, preverjanja in posnetka stanja je v
+  `games/alu-obramba/net.js`; teren se ne pošilja, ampak se sestavi iz karte in seznama posegov.
+- Host lahko odide sredi poteze, igralec lahko osveži stran. Napredek prek `shared/progress.js` v `game_saves`.
+- Bot preizkusi nekaj sto strelov v isti simulaciji in izbere najboljšega; težavnost je velikost napake.
+
+#### Faze
+Načrt serije s 16 fazami je v [`prompts/aluminijada/NACRT.md`](prompts/aluminijada/NACRT.md). Igra je igralna v dvoje po 1. fazi, proti botom po 4., s
+prijatelji vsak na svoji napravi po 5.; **objava je po 8. fazi**, nato sledijo ostala orožja, karte, kampanja in urejevalnik.
+Skupaj okoli 20 promptov, s popravki 22–25.
+
+#### Tveganja
+- **Občutek:** gibanje, vrv in namerjanje na telefonu morajo biti dobri že v 1. fazi, sicer jih vsebina ne reši.
+- **Razhajanje med napravami:** vsaka poteza se preveri s primerjavo stanja; razlika se popravi s posnetkom hosta.
+- **Trideset orožij je lahko preveč.** Vsako mora v simulatorju dokazati svoje mesto, sicer odpade.
+- **Imena podjetij:** vsa v eni datoteki. Podjetja so prizorišča in orožja, nikoli krivec ali tarča posmeha.
+- **Zvrst je prosta, videz ni:** brez črvov ter brez prepoznavnih orožij in zvokov iz iger Worms.
+- **Podvajanje:** z Alu obrambo si igra deli tovarno in rjavce, ne pa načina igranja.
+
 ## Priporočila
 
 - **Za ta hub:** Zaprto po polnoči (N1) → Dvojina (N2, najbolj izvirna in med tehnično varnejšimi) → Velikan (N5,
@@ -309,6 +435,6 @@ tretjo dimenzijo.**
 - **Še pet norih:** Kralj je mrtev (N20, najbolj smešen), Obrazec za konec sveta (N24, najlažje izvedljiv), Žep (N21,
   najbolj izvirna mehanika).
 - **Uporabnikove ideje:** Vražja gostilna (N25, glavni krog igralen že po 2. fazi, najbolje se ujema s hubom) → Zadnja
-  nadgradnja (N26) → Bajeslovka (N27).
+  nadgradnja (N26) → Bajeslovka (N27). Za družbo in tovarniško temo: Aluminijada (N29).
 - **Najprej prototip:** pri N2, N3, N8, N12, N15, N17 in N20 naj prvi prompt naredi samo majhen prototip mehanike (kot
   `prototypes/hrckov-pohod`). Če ni zabavna v petih minutah, je ne reši niti 15 faz vsebine.
