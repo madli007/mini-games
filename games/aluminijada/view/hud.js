@@ -35,7 +35,7 @@ export class Hud {
       const ids = s.teams.map(t => t.obrat + t.ime + t.stran).join();
       if (el.childElementCount !== teams.length || this.ids !== ids) {
         this.ids = ids; el.classList.toggle('is-many', teams.length > 4); el.classList.toggle('is-most', teams.length > 6);
-        el.innerHTML = teams.map(([id, hp]) => { const o = OBRAT[s.teams[id].obrat]; return `<div class="al-team" style="--c:${o.barva}"><b>${ekipna ? znakStrani(s.teams[id].stran) : ''}${o.znak}&#xFE0E; <s>${esc(s.teams[id].ime || o.ime)}</s></b><span class="al-team__bar">${hp.map(() => '<i><u></u></i>').join('')}</span><span class="al-team__n"></span></div>`; }).join('');
+        el.innerHTML = teams.map(([id, hp]) => { const o = OBRAT[s.teams[id].obrat]; return `<div class="al-team" style="--c:${o.barva}"><b>${ekipna ? znakStrani(s.teams[id].stran) : ''}${o.znak}&#xFE0E; <s>${esc(s.teams[id].ime || o.ime)}</s>${this.boti?.[id] ? '<em title="Bot">🤖</em>' : ''}</b><span class="al-team__bar">${hp.map(() => '<i><u></u></i>').join('')}</span><span class="al-team__n"></span></div>`; }).join('');
       }
       teams.forEach(([, hp, on], i) => {
         const e = el.children[i], sum = hp.reduce((a, b) => a + b, 0), mine = s.units.filter(v => v.team === teams[i][0]);

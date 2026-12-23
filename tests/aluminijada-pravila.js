@@ -14,7 +14,7 @@ import { DRUGO, SKUPINE, WEAPON, WEAPONS, ZABOJI } from '../games/aluminijada/da
 import { OBRATI } from '../games/aluminijada/data/obrati.js';
 import { B } from '../games/aluminijada/data/balance.js';
 import { MAPS } from '../games/aluminijada/data/maps/index.js';
-import { createZapis, vnosi, zapisi } from '../games/aluminijada/play/zapis.js';
+import { createZapis, vnosi, zapisi } from '../games/aluminijada/engine/zapis.js';
 import { oceni, POSTAVITVE, privzeto, veljavne } from '../games/aluminijada/play/nastavitve.js';
 import { Komentator, KOMENTARJI } from '../games/aluminijada/play/komentarji.js';
 import { lestvica, nagrade } from '../games/aluminijada/play/podelitev.js';
@@ -237,10 +237,10 @@ export function aluminijadaPravilaTests(test, { eq, ok }) {
       const s = createGame(MAPS[cfg.map], { seed: 1, ...cfg, teams: cfg.teams.map(t => ({ ...t, imena: [] })) }); ok(s.units.length <= 20, `${p.id} ${n}: ${s.units.length}`);
     }
     const bad = veljavne({ ekipe: [{ obrat: 'nic' }, null, { obrat: 'llt', ime: 'x'.repeat(99) }, { obrat: 'llt' }], units: 99, hp: -1, tTurn: 'a', map: '??', postavitev: 7, zaboji: 5, voda: 'x' }); ok(bad.ekipe.length >= 2 && bad.ekipe.every(t => t.ime.length <= 14)); createGame(MAPS[bad.tekma().map], { seed: 1, ...bad.tekma() });
-    eq([2, 3, 4, 5, 10].map(n => privzeto(n).units), [4, 3, 3, 2, 2]); eq([2, 6, 7, 10].map(n => privzeto(n).tTurn), [45, 45, 20, 20]);
+    eq([2, 3, 4, 5, 10].map(n => privzeto(n).units), [3, 2, 2, 2, 2]); eq([2, 3, 4, 6, 10].map(n => privzeto(n).tTurn), [45, 45, 30, 20, 20]);
   });
   T('ocena trajanja iz trajanj stopenj', () => {
-    const out = []; for (const n of [2, 4, 6, 10]) { const p = privzeto(n), h = privzeto(n, true); out.push(`${n}: ${oceni({ ekip: n, ...p }).min.toFixed(0)} min (hitra ${oceni({ ekip: n, ...h }).min.toFixed(0)})`); ok(oceni({ ekip: n, ...h }).min <= (n <= 4 ? 15 : 20), 'hitra ' + n); }
+    const out = []; for (const n of [2, 4, 6, 10]) { const p = privzeto(n), h = privzeto(n, true); out.push(`${n}: ${oceni({ ekip: n, ...p }).min.toFixed(0)} min (hitra ${oceni({ ekip: n, ...h }).min.toFixed(0)})`); ok(oceni({ ekip: n, ...p }).min <= (n <= 4 ? 15 : 20), 'privzeto ' + n); ok(oceni({ ekip: n, ...h }).min < oceni({ ekip: n, ...p }).min, 'hitra ' + n); }
     return out.join(', ');
   });
   T('komentarji: iz semena, brez ponavljanja in brez imen podjetij', () => {

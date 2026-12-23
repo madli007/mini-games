@@ -11,7 +11,7 @@ ui.header({ title: 'Aluminijada' });
 
 const saved = S.load('aluminijada:nastavitve', {}) || {};
 // starejši zapis (faza 02) je imel samo dva obrata: a in b
-const set = { tekma: saved.tekma || (saved.a ? { ekipe: [{ obrat: saved.a }, { obrat: saved.b }] } : null), vadba: saved.vadba || null, zvok: saved.zvok !== false, kakovost: KAKOVOST[saved.kakovost] ? saved.kakovost : 'samo' };
+const set = { solo: saved.solo || null, tekma: saved.tekma || (saved.a ? { ekipe: [{ obrat: saved.a }, { obrat: saved.b }] } : null), vadba: saved.vadba || null, zvok: saved.zvok !== false, kakovost: KAKOVOST[saved.kakovost] ? saved.kakovost : 'samo' };
 const shrani = () => S.save('aluminijada:nastavitve', set);
 let game = null, zadnja = null;
 

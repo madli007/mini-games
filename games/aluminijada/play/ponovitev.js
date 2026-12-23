@@ -1,7 +1,7 @@
 /* ALUMINIJADA — ponovitev.js: počasna ponovitev zadnjega zadetka iz posnetka stanja in zapisa vnosov poteze (motor jo odigra znova, tekme ne spreminja). */
 import { clone } from '../engine/state.js';
 import { step } from '../engine/step.js';
-import { vnosi } from './zapis.js';
+import { vnosi } from '../engine/zapis.js';
 
 const PRED = 130, PO = 105, NAJ = 280;
 

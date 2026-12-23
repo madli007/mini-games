@@ -79,6 +79,7 @@ export function step(s, input) {
   const k = (input?.m | 0) & 31, press = k & ~s.keys, u = activeUnit(s);
   s.keys = k; s.t++;
   if (input?.c && s.stage === 'poteza' && alive(u)) command(s, u, input.c, ev);
+  else if (input?.c?.k === 'konec' && s.stage === 'umik') endTurn(s, ev);      // umik je mogoče končati prej
   const moves = s.stage === 'poteza' || s.stage === 'umik';
   for (const q of s.units) {
     if (q.m === 'ven') continue;

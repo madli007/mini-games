@@ -23,6 +23,7 @@ tools/alu-obramba-tune.mjs                Alu obramba: avtopilot čez nivoje in 
 tools/jamar-levels.mjs                    Jamar: preverjanje nivojev in skriptne rešitve (po spremembi nivoja ali balance.js: --solve --par, --check, --daily 300); jamar-build.mjs in jamar-build2.mjs gradita nivoje, jamar-chunks.mjs kose dnevnega nivoja, jamar-round2.mjs sovražnike 2. kroga
 tools/vrazja-gostilna-sim.mjs             Vražja gostilna: ravnovesje partij z boti in ocena trajanja (po spremembi pravil, nagrad ali botov)
 tools/vrazja-gostilna-ping.mjs            Vražja gostilna: prednost hosta v skupni mini igri pri 80 in 150 ms
+tools/aluminijada-sim.mjs                 Aluminijada: tekme botov — ravnovesje orožij, prednost začetnika, trajanje (po spremembi orožij, pravil, kart ali botov; --orozja, --zadetki)
 tools/optikova-hisa-delitev.mjs           Optikova hiša: delitev leč po sobah za 2–4 igralce (po novi sobi ali spremembi ugank)
 tools/shop-sql.mjs                        SQL blok kataloga za schema.sql
 tools/module-map.mjs                      zemljevid modulov v games/<id>/README.md (»Varčno s kontekstom«)

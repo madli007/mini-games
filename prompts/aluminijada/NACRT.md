@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** načrt napisan 23. 12. 2026, narejeno **3/16**. Prompti za sklop 1 (faze 01–04) so napisani, **na vrsti je 04**.
+> **Stanje:** načrt napisan 23. 12. 2026, narejeno **4/16**. Sklop 1 je končan, **na vrsti je Odločitev A** (uporabnik), nato »napiši sklop 2 (faze 05–08)«.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -12,7 +12,7 @@ uničljiv, veter nagaja, kdor pade v vodo, je izločen. Zadnja ekipa na nogah od
 
 - **id / mapa:** `aluminijada` → `games/aluminijada/`
 - **Igralci:** 1–10 (boti, na eni napravi, vsak na svoji, TV s telefoni) · **Oznake:** `party`, `strategija`
-- **Tekma:** cilj 10–15 minut za 2–4 igralce, največ 20 za 10 (izmeri simulator v fazi 04)
+- **Tekma:** cilj 10–15 minut za 2–4 igralce, največ 20 za 10. Izmerjeno v fazi 04: v povprečju 11 min za 2–4 ekipe in 19,5 min za 10 (dnevnik)
 
 ## Sprejete odločitve
 
@@ -29,12 +29,12 @@ uničljiv, veter nagaja, kdor pade v vodo, je izločen. Zadnja ekipa na nogah od
 | O9 | Teren se ne pošilja: vsaka naprava ga sestavi iz **karte in seznama posegov** | načrt | majhen posnetek za vrnitev, prenos hosta in Ctrl+Z |
 | O10 | **Objava po fazi 08**, vsebina (orožja 13–30, kampanja, karte) sledi v živi igri | načrt | s prijatelji se igra prej, ne šele na koncu |
 | O12 | **Ekipna igra** (strani) je del jedra: na eni napravi od faze 03, z boti od 04, v sobah od 05 | uporabnik | |
-| O11 | Ekipe so na vrsti krožno (A, B, C, A …). Močna orožja se vsem odprejo šele v 2. ali 3. krogu, ekipa, ki začne, v prvi potezi nima VPN. A-B-B-A iz predloga samo, če simulator pokaže prednost začetnika | načrt | dve potezi istega igralca zapored sta zoprni |
+| O11 | Ekipe so na vrsti krožno (A, B, C, A …). Močna orožja se vsem odprejo šele v 2. ali 3. krogu, ekipa, ki začne, v prvi potezi nima VPN. A-B-B-A iz predloga samo, če simulator pokaže prednost začetnika. **Faza 04: ostane krožno**, prednosti ni (50 : 50 v 300 tekmah) | načrt | dve potezi istega igralca zapored sta zoprni |
 
 ## Pravila
 
 ### Tekma
-- **Ekipe:** 2–10, vsaka je en obrat. Kovinarjev na ekipo privzeto: 2 igralca → 4, 3–4 → 3, 5–10 → 2 (nastavljivo 1–4, skupaj največ 20).
+- **Ekipe:** 2–10, vsaka je en obrat. Kovinarjev na ekipo privzeto: 2 ekipi → 3, 3–10 → 2 (nastavljivo 1–4, skupaj največ 20).
 - **Zdravje:** 100 (nastavljivo 50 / 100 / 150). Zmaga zadnja ekipa z živim kovinarjem; če zadnji izginejo hkrati, je izenačeno.
 - **Ekipna igra (strani):** vsak igralec vodi svoj obrat in svoje kovinarje, več obratov pa je lahko na isti **strani** in si deli zmago. Postavitve:
   vsi proti vsem, 2 proti 2, 3 proti 3, 4 proti 4, 5 proti 5, 2 proti 2 proti 2 in **skupaj proti botom**. Prazna mesta na strani vodijo boti.
@@ -50,8 +50,8 @@ uničljiv, veter nagaja, kdor pade v vodo, je izločen. Zadnja ekipa na nogah od
 | Stopnja | Trajanje | Kaj |
 |---|---|---|
 | `priprava` | 2 s | kamera na kovinarja, ime, veter |
-| `poteza` | 45 s (nad 6 igralcev 20 s) | hoja, skok, vrv, izbira, namerjanje; ura se ob strelu ustavi |
-| `umik` | 4 s (orožje lahko določi drugače, malica 5 s) | po strelu se še premakneš, streljati ne moreš |
+| `poteza` | 45 s (4 ljudje 30 s, 5–10 ljudi 20 s) | hoja, skok, vrv, izbira, namerjanje; ura se ob strelu ustavi |
+| `umik` | 4 s (orožje lahko določi drugače, malica 5 s; ukaz `konec` ga konča prej, uporabljajo ga boti) | po strelu se še premakneš, streljati ne moreš |
 | `umiritev` | dokler se kaj premika, največ 12 s | izstrelki, padci, predmeti |
 | `obracun` | ~2 s | odštejejo se točke, izločeni odidejo »na malico« |
 | `dogodek` | ~1,5 s | zaboj ali dvig vode, če je na vrsti |
@@ -60,7 +60,7 @@ uničljiv, veter nagaja, kdor pade v vodo, je izločen. Zadnja ekipa na nogah od
 - **Padec:** prvih 60 enot brez škode, nato 1 točka na 3 enote, največ 40. Pri vrvi in padalu se višina šteje od trenutka, ko ju spusti.
 - **Zaboj:** možnost 35 % po potezi (od 2. kroga): orožje, malica (+25 zdravja, čez 100 ne) ali pripomočki. Na karti so največ 3.
 - **Predmeti:** mine (sprožijo se ob bližini, 3 s) in sodi (zadeti eksplodirajo). Število določi karta.
-- **Konec šihta:** po 12. krogu se voda po vsaki potezi dvigne za 12 enot.
+- **Konec šihta:** po 12. krogu (5–6 ljudi po 8., 7–10 po 3.) se voda po vsaki potezi dvigne za 12 enot.
 
 ### Snovi terena
 
@@ -87,15 +87,15 @@ kode v `step`. Številke so izhodišče; po fazi 04 jih spreminja samo simulator
 |---|---|---|---|---|---|---|---|
 | Kovičnik (raketa, veter) | `kovicnik` | izstrelek | 45 | 28 / 50 | ∞ | 1 | 01 |
 | Sodček (granata, 1–5 s) | `sodcek` | izstrelek | 45 | 28 / 50 | ∞ | 1 | 01 |
-| Žebljalnik (dva strela) | `zebljalnik` | žarek | 2 × 20 | 5 / — | ∞ | 1 | 01 |
-| Kovaško kladivo (Stampal) | `kladivo` | bližina | 25 | — / 22 | ∞ | 1 | 01 |
+| Žebljalnik (dva strela) | `zebljalnik` | žarek | 2 × 24 | 5 / — | ∞ | 1 | 01 |
+| Kovaško kladivo (Stampal) | `kladivo` | bližina | 32 | — / 22 | ∞ | 1 | 01 |
 | Žerjavna kljuka (vrv) | `kljuka` | gibanje | — | — | 4 | 1 | 01 |
-| Rondela (Rondal, odbije se do 3×) | `rondela` | izstrelek | 35 | 18 / 34 | ∞ | 1 | 03 |
-| Ostružki (FinAl, 5 drobcev) | `ostruzki` | izstrelek | 5 × 13 | 12 / 26 | 2 | 2 | 03 |
-| Pozabljena malica (dinamit, 5 s) | `malica` | odloženo | 70 | 45 / 75 | 1 | 3 | 03 |
-| Kolut (FT, kotali se) | `kolut` | izstrelek | 15–55 | 24 / 44 | 2 | 2 | 03 |
+| Rondela (Rondal, odbije se do 3×) | `rondela` | izstrelek | 40 | 18 / 38 | ∞ | 1 | 03 |
+| Ostružki (FinAl, 5 drobcev) | `ostruzki` | izstrelek | 5 × 18 | 12 / 30 | 2 | 2 | 03 |
+| Pozabljena malica (dinamit, 5 s) | `malica` | odloženo | 65 | 45 / 72 | 1 | 3 | 03 |
+| Kolut (FT, kotali se) | `kolut` | izstrelek | 15–48 | 24 / 42 | 2 | 2 | 03 |
 | Nosilec (most ali zid) | `nosilec` | gradnja | — | — | 3 | 1 | 03 |
-| Hrošč (Alcad, leze po stenah) | `hrosc` | plazilec | 40 | 24 / 45 | 2 | 2 | 03 |
+| Hrošč (Alcad, leze po stenah) | `hrosc` | plazilec | 48 | 24 / 48 | 2 | 2 | 03 |
 | VPN (Alcad, teleport) | `vpn` | tarča | — | — | 1 | 1 | 03 |
 | Termit (rov navzdol) | `termit` | izstrelek | 30 | rov 14 | 2 | 1 | 09 |
 | Livarski lonec (LLT, vroče kapljice z neba) | `lonec` | tarča | do 45 | 8 / 14 | 1 | 3 | 09 |
@@ -138,7 +138,7 @@ FinAl, Servis, Seval, TLM, Alcad. Barva ni nikoli edini znak: čelada ima tudi s
 
 ```
 games/aluminijada/
-  engine/    čista logika brez DOM, ure in Math.random: state, step, terrain, unit, rope, shots, turn, trig, rng, hash; pozneje bots, generate
+  engine/    čista logika brez DOM, ure in Math.random: state, step, terrain, unit, rope, shots, turn, trig, rng, hash, zapis, pot, bots; pozneje generate
   data/      weapons, obrati, balance (vse številke fizike in pravil), maps/
   view/      prikaz: kamera, teren, kovinar, učinki, HUD, zvok; motorja ne spreminja, bere stanje in dogodke
   play/      potek: lokalna tekma, vnos, posnetek poteze; pozneje net/ (sobe)
@@ -204,7 +204,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 01 | [motor in prva tekma](01-motor.md) | teren, gibanje, vrv, veter, 4 orožja, poteze | — | tekma v dvoje na eni napravi, tudi na telefonu; ponovljivost v testih | ✅ | `9b999bc` |
 | 02 | [prikaz](02-prikaz.md) | senčilnik terena, animiran kovinar, kamera, učinki, zvok | 01 | pravi videz, 60 FPS na namizju | ✅ | `836a14f` |
 | 03 | [pravila in 12 orožij](03-pravila.md) | zaboji, mine, dvig vode, 7 novih orožij, nastavitve, 2–10 ekip | 02 | cela tekma od menija do podelitve | ✅ | `cd1e60d` |
-| 04 | [boti in simulator](04-boti.md) | štiri težavnosti, ravnovesje s številkami | 03 | **solo proti botom** | ⬜ | |
+| 04 | [boti in simulator](04-boti.md) | štiri težavnosti, ravnovesje s številkami | 03 | **solo proti botom** | ✅ | `HASH04` |
 | | **Odločitev A** | nadaljuj / popravi: gibanje, vrv, namerjanje, tempo | 04 | | | |
 | **Sklop 2: v družbi in objava** | | | | | | |
 | 05 | sobe | vsak na svoji napravi, boti na praznih mestih, izbira strani v lobbyju, prenos hosta, vrnitev | A | tekma v 3 zavihkih, odhod vodje in hosta sredi poteze | ⬜ | |
@@ -238,6 +238,17 @@ prekinejo **rjavci** iz Alu obrambe. Misije niso samo boji: en strel, reševanje
 | **Popravi** (največ 2 kroga) | igra je zabavna, moti pa gibanje, vrv, namerjanje na telefonu ali tempo |
 
 Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in ali je svet prevelik. Če odgovorov ni, veljajo številke simulatorja.
+
+**Kaj simulator že ve (faza 04) in česa ne:**
+
+| Vprašanje | Simulator | Mora povedati človek |
+|---|---|---|
+| Najboljše orožje | po škodi na uporabo Malica (~77), Kladivo (~70, a le od blizu) in Hrošč (~60); največ izločitev Kovičnik (17–20 %) | katero je zabavno |
+| Odveč | nobeno; najredkejše je Kladivo (3 % potez, na Stolpih 1,2 %) | katerega nikoli ne vzameš |
+| 45 s na potezo | ne ve, ocena računa 60 % časa | ali si imel čas ali si čakal |
+| Velikost sveta | na veliki karti (L) z 2 ekipama 63 % potez brez škode, na M 45 % | ali se predolgo iščete |
+| Voda | polovica izločitev je padec v vodo (na M in L 48–55 %, na Stolpih 71 %) | ali je to smešno ali krivično; če krivično, se zniža odriv |
+| Boti | zadenejo 28 / 46 / 68 / 84 % mirnih tarč | katera težavnost je izenačena s tabo |
 
 ## Tveganja
 
@@ -305,3 +316,39 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
   - Past pri preizkušanju: v skritem podoknu brskalnik sličice zaduši na ~1 na sekundo in ob pospešeni zanki obvisi; podokno mora biti vidno.
   - **Ni preverjeno:** igra z ljudmi (ravnotežje novih orožij, trajanje), pravi telefon, Firefox in Safari, zvok na posluh. V brskalniku je bila do podelitve
     odigrana tekma 2 proti 2 s samodejnim igralcem; tekma z 10 ekipami je bila v brskalniku samo začeta, do konca pa odigrana v motorju.
+- **Faza 04 (24. 12. 2026):**
+  - Bot (`engine/bots.js`) potezo načrtuje na kopiji stanja in vrne običajen zapis vnosov; motor zanj nima posebnih poti. `zapis.js` je zato v `engine/`.
+    Napako roke dobi šele končni strel, umik pa izbere po tem, kaj se po strelu res zgodi. Računanje je ~0,1 s na potezo na razvojnem računalniku, po največ 5 ms na sličico.
+  - Vrv uporabljata Mojster in Vodja izmene. Nov ukaz `konec` med umikom skrajša poteze botov; gumba za ljudi še ni.
+  - Meni: zavihek »Proti botom« (1–9 botov, težavnost za vsakega ali vse, vse postavitve), na eni napravi lahko vsako ekipo vodi bot, »Skupaj proti botom« dela. Sam proti
+    botom igraš brez kartice za predajo. Potezo bota pospešiš (2×, tudi s preslednico) ali preskočiš do obračuna.
+  - **Orožja prej → potem:** Žebljalnik 2 × 20 → 2 × 24; Kladivo 25 → 32; Rondela 35 → 40, doseg 34 → 38; Malica 70 → 65, doseg 75 → 72, odriv 340 → 290;
+    Kolut 55 → 48, doseg 44 → 42, odriv 250 → 170; Ostružki in drobec 13 → 18, doseg 26 → 30; Hrošč 40 → 48, doseg 45 → 48, odriv 240 → 260, hitrost 70 → 85.
+    Kovičnik in Sodček sta nespremenjena. Prej (Mojster, 50 tekem na M): Malica 17 % in Kolut 16 % izločitev, Hrošč pa le okoli 2 %.
+    Vmes so se izboljšali tudi boti, zato razlika ni samo posledica številk orožij.
+  - **Tekme (boti Kovinar, privzete nastavitve; »ljudje« je ocena s 60 % časa poteze):**
+
+    | Ekipe, karta | Tekem | Krogi | Minute ljudje (90 % pod) | Sami boti | Zmage po vrstnem redu |
+    |---|---|---|---|---|---|
+    | 2, M (privzeto) | 300 | 9,3 | 11,3 (17,6) | 3,0 | 50 / 50 |
+    | 2, S | 100 | 12,8 | 15,5 (24,7) | 3,7 | 53 / 47 |
+    | 2, L | 100 | 13,4 | 16,1 (25,0) | 3,8 | 55 / 44 |
+    | 3, M | 51 | 7,2 | 10,5 (16,4) | 2,9 | 31 / 41 / 27 |
+    | 4, M | 100 | 8,3 | 10,9 (16,2) | 3,9 | 32 / 20 / 22 / 26 |
+    | 2 proti 2, M | 40 | 8,2 | 11,7 (18,2) | 4,1 | 45 / 55 |
+    | 6, L | 20 | 10,6 | 14,7 (17,9) | 6,6 | premalo tekem |
+    | 10, L | 30 | 9,3 | 19,5 (22,7) | 8,8 | premalo tekem |
+
+  - **Trajanje:** s prejšnjimi privzetki je simulator izmeril 16 min (2 ekipi), 25,6 (4) in 26,5 (10), torej se ocena iz faze 03 potrdi. Novi privzetki: 2 ekipi 3 kovinarji in 45 s;
+    3 ekipe 2 in 45 s; 4 ekipe 2 in 30 s; 5–6 ekip 2, 20 s, voda po 8. krogu; 7–10 ekip 2, 20 s, voda po 3. krogu. Čas in voda sledita številu **ljudi**, ker boti porabijo ~10 s.
+    Povprečje doseže cilj, **najdaljša desetina tekem ga preseže** (na karti M do ~18 min pri 2–4 ekipah, na L do ~23 pri 10). **Dve ekipi na ročno izbranih kartah S in L cilj zgrešita že v povprečju** (15,5 in 16,1 min, najdaljša desetina 25 min); samodejna karta za dve ekipi je M. Če ljudje zadevajo slabše od Kovinarja, bo daljše.
+    »Krajša tekma« je zdaj še približno pol krajša od privzetih.
+  - **Prednost začetnika:** prvi teki so kazali 56–59 % zmag, a so vsi uporabljali ista začetna mesta. Simulator zdaj vsako postavitev odigra z vsako stranjo kot prvo in prednost
+    izgine. Poskusno pravilo »polovična škoda v prvi potezi« je zato odstranjeno. Tek na karti S je bil izmerjen še z njim (vpliva samo na prvo potezo).
+  - **Cilji ravnovesja:** nobeno posebno orožje nima čez 15 % izločitev, osnovna največ 24 %. Kladivo je na S izbrano v 1,2 % potez (cilj 2 %), drugje 2,4–3,7 %.
+    Povprečje krogov pri 3 ekipah (7,2) je pod 8, cilj 8–14 pa velja za dve ekipi. Pri 2 ekipah na L je začetnik na 55 % v 100 tekmah, kar je v okviru naključja.
+  - Zadetki Kovičnika proti mirni tarči na srednji razdalji (200 strelov): Vajenec 28 %, Kovinar 46 %, Mojster 68 %, Vodja izmene 84 %. Vodja premaga Vajenca v 40 od 40 tekem.
+  - Zlati odtis je nov (`3865122020`) zaradi številk orožij. Testi igre 57/57 (celotni testi repoja niso bili pognani, po navodilu samo ta igra).
+  - Brskalnik (samodejni igralec na mestu človeka): tekme z 1, 3 in 9 boti do konca, 9 botov tudi skupaj proti eni ekipi; med razmišljanjem nobene sličice nad 50 ms (najdaljša 17 ms).
+    Poteza s pravimi tipkami je preizkušena v 2 proti 2.
+  - **Ni preverjeno:** ali se boti zdijo človeški in ali so težavnosti prave (človek), dejansko trajanje z ljudmi, pravi telefon (hitrost računanja), Firefox, zvok na posluh.

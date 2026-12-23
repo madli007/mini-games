@@ -197,3 +197,15 @@ body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
 }
 .al-podelitev > .mg-row:last-child { position: sticky; bottom: -14px; margin: 0 -16px -14px; padding: 6px 16px 10px; background: linear-gradient(transparent, var(--mg-panel) 35%); }
 @media (max-height: 420px) { .al-podelitev { width: min(640px, 100%); padding: 6px 16px 10px; } .al-podelitev h2 { font-size: 23px; margin: 0; } .al-podelitev .al-stat { margin: 0 0 5px; font-size: 14px; } .al-podelitev .al-stat td { padding: 0 4px; } .al-nagrade { margin-bottom: 4px; gap: 4px; } .al-nagrade li { padding: 2px 8px; } .al-podelitev > .mg-row:last-child { bottom: -10px; margin-bottom: -10px; padding-top: 4px; } .al-podelitev .mg-btn { min-height: 40px; padding-block: 6px; } }
+/* boti */
+.al-botbar { position: absolute; z-index: 4; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 14px; background: var(--pl); box-shadow: var(--rob); font: 700 15px/1.15 var(--mg-font); color: #fff; max-width: calc(100vw - 16px); }
+.al-botbar.mg-hidden { display: none; }
+.al-botbar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.al-botbar button { flex: none; min-height: 44px; min-width: 48px; padding: 0 14px; border: 0; border-radius: 10px; background: #1d2438; color: #fff; font: inherit; cursor: pointer; touch-action: manipulation; }
+.al-botbar button[aria-pressed="true"] { background: #ffcb3a; color: #1a1408; }
+.al-play.is-bot .al-pad, .al-play.is-replay .al-botbar { display: none; }
+.al-team b em { font-style: normal; font-size: .85em; }
+.al-nasp { margin-top: var(--mg-s3); }
+.al-nasp small { display: block; margin-top: 6px; }
+.al-ekipe select.al-bot { flex: 1; min-width: 0; min-height: 42px; border-radius: 10px; border: 2px solid var(--mg-line); background: #14183a; color: var(--mg-text); font: 700 16px var(--mg-font); padding: 0 6px; }
+@media (max-width: 480px) { .al-ekipe.is-polna li { flex-wrap: wrap; } .al-ekipe.is-polna .al-ekipa__o { flex: 1 1 146px; } .al-ekipe.is-polna :is(.mg-input, select.al-bot) { order: 5; flex: 1 0 100%; } }

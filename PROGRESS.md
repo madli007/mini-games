@@ -4230,3 +4230,10 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Preverjeno v brskalniku: tekma 2 : 2 do podelitve (812×375, samodejni igralec, zdravje 50 in en kovinar na ekipo), začetek z 10 ekipami na 812×375, 375×812 in 1280×800, vadba z novimi orožji, omarica in meni brez vodoravnega pomikanja, konzola brez napak.
 - Ocena trajanja za 4 ekipe in več presega cilj (24–27 min); v meniju je »Krajša tekma« (13–17 min), odločitev o privzetkih čaka na simulator v fazi 04.
 - Ni preverjeno: igra z ljudmi, pravi telefon, drugi brskalniki, zvok na posluh. Naslednje: faza 04 (boti).
+
+## Aluminijada: boti in simulator ravnovesja (serija aluminijada, faza 04, 24. 12. 2026)
+
+- Igra proti 1–9 botom: štiri težavnosti (Vajenec, Kovinar, Mojster, Vodja izmene), trije značaji, vse postavitve strani in »Skupaj proti botom«; na eni napravi lahko prosta mesta vodijo boti. Potezo bota pospešiš ali preskočiš. Igra je še `"soon"`.
+- Nov `tools/aluminijada-sim.mjs`: ravnovesje orožij, vrstni red in trajanje. Po njegovih meritvah so popravljene številke sedmih orožij in privzete nastavitve: v povprečju 11 min za 2–4 ekipe (prej 16–26) in 19,5 min za 10 ekip (prej 26,5). Najdaljša desetina tekem cilj še preseže.
+- Testi igre 57/57 (celotni testi repoja niso bili pognani, po navodilu samo ta igra). V brskalniku tekme z 1, 3 in 9 boti do konca, brez zastojev nad 50 ms med razmišljanjem, konzola brez napak.
+- Ni preverjeno: igra z ljudmi, pravi telefon, drugi brskalniki, zvok. Naslednje: Odločitev A (uporabnik), nato sklop 2.

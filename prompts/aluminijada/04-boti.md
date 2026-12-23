@@ -1,6 +1,6 @@
 # Aluminijada 04 — boti in simulator ravnovesja
 
-> **Stanje:** ⬜ čaka (predpogoj: 03).
+> **Stanje:** ✅ narejeno 24. 12. 2026 (`HASH04`). Kaj je drugače in kaj ni preverjeno: dnevnik v [`NACRT.md`](NACRT.md), »Faza 04«.
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/04-boti.md.«**

@@ -11,7 +11,7 @@ import { WEAPON, WEAPONS } from '../games/aluminijada/data/weapons.js';
 import { OBRATI } from '../games/aluminijada/data/obrati.js';
 import { B, B0 } from '../games/aluminijada/data/balance.js';
 import { MAPS } from '../games/aluminijada/data/maps/index.js';
-import { createZapis, vnosi, zapisi } from '../games/aluminijada/play/zapis.js';
+import { createZapis, vnosi, zapisi } from '../games/aluminijada/engine/zapis.js';
 import { Ponovitev, odlocilni } from '../games/aluminijada/play/ponovitev.js';
 import { Polje } from '../games/aluminijada/view/polje.js';
 import { Reziser } from '../games/aluminijada/view/reziser.js';
@@ -20,8 +20,8 @@ import { Ucinki } from '../games/aluminijada/view/ucinki.js';
 import { korak, poza, spomin } from '../games/aluminijada/view/gib.js';
 import { Merilnik, Samodejna } from '../games/aluminijada/view/kakovost.js';
 
-const ENGINE = ['trig', 'rng', 'hash', 'terrain', 'unit', 'rope', 'items', 'spots', 'target', 'shots', 'turn', 'state', 'step'];
-const GOLDEN = 1076800099;
+const ENGINE = ['trig', 'rng', 'hash', 'terrain', 'unit', 'rope', 'items', 'spots', 'target', 'shots', 'turn', 'state', 'step', 'zapis', 'pot', 'bots'];
+const GOLDEN = 3865122020;
 const TEAMS = [{ obrat: 'llt', imena: ['A', 'B', 'C', 'D'] }, { obrat: 'pcp', imena: ['E', 'F', 'G', 'H'] }];
 const game = (seed, o = {}) => createGame(MAPS.m1, { seed, teams: TEAMS, ...o });
 /** Preizkusna karta: ravna tla na y = 500 (ali svoje oblike). */
@@ -252,11 +252,11 @@ export function aluminijadaTests(test, { eq, ok }) {
   T('žebljalnik ima dva strela v isti potezi, kladivo odbije v smeri namerjanja', () => {
     const s = solo(flat()), u = me(s), v = s.units.find(q => q !== u); put(s, u, 500, 480); put(s, v, 560, 480);
     step(s, { c: { k: 'orozje', id: 'zebljalnik' } }); step(s, { c: { k: 'ogenj', a: 0 } });
-    eq(s.stage, 'poteza'); eq(v.dmg, 20); step(s, { c: { k: 'orozje', id: 'kovicnik' } }); eq(s.teams[u.team].w, 'zebljalnik', 'med streloma ni menjave');
-    put(s, v, 560, 480); step(s, { c: { k: 'ogenj', a: 0 } }); eq(s.stage, 'umik'); eq(v.dmg, 40);
+    eq(s.stage, 'poteza'); eq(v.dmg, WEAPON.zebljalnik.dmg); step(s, { c: { k: 'orozje', id: 'kovicnik' } }); eq(s.teams[u.team].w, 'zebljalnik', 'med streloma ni menjave');
+    put(s, v, 560, 480); step(s, { c: { k: 'ogenj', a: 0 } }); eq(s.stage, 'umik'); eq(v.dmg, 2 * WEAPON.zebljalnik.dmg);
     const k = solo(flat()), a = me(k), b = k.units.find(q => q !== a); put(k, a, 500, 480); put(k, b, 516, 480);
-    step(k, { c: { k: 'orozje', id: 'kladivo' } }); step(k, { c: { k: 'ogenj', a: 100 } }); eq(b.dmg, 25); ok(b.vx > 150 && b.vy < -100);
-    const x = b.x; toTurn(k); ok(b.x - x > 100, 'odletel ' + (b.x - x)); eq(b.hp, 75);
+    step(k, { c: { k: 'orozje', id: 'kladivo' } }); step(k, { c: { k: 'ogenj', a: 100 } }); eq(b.dmg, WEAPON.kladivo.dmg); ok(b.vx > 150 && b.vy < -100);
+    const x = b.x; toTurn(k); ok(b.x - x > 100, 'odletel ' + (b.x - x)); eq(b.hp, 100 - WEAPON.kladivo.dmg);
   });
 
   /* ---------- tekma ---------- */
