@@ -1,6 +1,7 @@
 /* VRAŽJA GOSTILNA — game.js: meni, potek solo partije (človek in 1–7 botov), vstop v sobo, vaja mini iger, pravila in konec.
    ?seed=…  ista partija · ?mini=zdravje|pivo|pladenj|vrc|klop|misi  samo ena mini igra (&stran=0|1: v kateri ekipi sem; misi 1 = mačka) · ?krogi=2  krajša partija · ?igralcev=8  velikost mize
    ?zamik=120&izguba=5  umetna zakasnitev (ms v eno smer) in izguba (%) v sobi in v vaji · ?soba=1&mini=…  v sobi vedno ista mini igra
+   ?nagrade=1  oddaja v hub, tudi dokler igra ni »live« (preizkus objave)
    ?sedez=3  človek na sedežu 3 (0–7) · ?boti=1  igra sama, hitro (samodejni preizkus) */
 import { hub, ui } from '../../shared/hub.js';
 import * as storage from '../../shared/storage.js';
@@ -13,13 +14,18 @@ import { LOGIC } from './engine/minis.js';
 import { ANNOUNCE, HELLO, THINK } from './engine/tempo.js';
 import { choose, choosing, wireChoices } from './view/choose.js';
 import { createPlayer } from './view/play.js';
-import { devilSVG } from './view/devil.js';
+import { devilHTML } from './view/devil.js';
 import * as sound from './view/sound.js';
 import { COLORS, esc, keepAwake } from './view/util.js';
 import { GAMES, miniNote, runMini } from './mini/frame.js';
 import { badNet } from './net/clock.js';
 import { createOnline } from './net/table.js';
 import { mouseButtons } from './view/tv.js';
+import * as music from './view/music.js';
+import { closeIntro, intro, soundPanel, statsCard } from './view/info.js';
+import { itemHTML, wirePictures } from './art/pictures.js';
+import { checkStats, createRewards, statKey } from './rewards.js';
+import { cloudSync, merge } from '../../shared/progress.js';
 
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const num = (k, d, lo, hi) => { const v = parseInt(q.get(k), 10); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
@@ -29,6 +35,10 @@ const rounds = q.has('krogi') ? num('krogi', ROUNDS, 1, 12) : undefined;      //
 /** Ocena minut za enega človeka z boti (tools/vrazja-gostilna-sim.mjs). */
 const MINUTES = { 2: 8, 3: 9, 4: 10, 5: 11, 6: 11, 7: 11, 8: 11 };
 let size = num('igralcev', storage.load(SIZE, 4), MIN_PLAYERS, MAX_PLAYERS), fast = storage.load(FAST, false) === true;
+/** Nagrade: igra oddaja šele, ko je v registru "live" (zadnje znano stanje velja tudi brez povezave). */
+const LIVE = 'vrazja-gostilna:objavljena';
+let isLive = storage.load(LIVE, false) === true, have = new Set();
+const rewards = createRewards({ hub, store: storage, live: () => isLive || q.get('nagrade') === '1' });
 let game = null;                                           // { abort, view } odprte partije ali vaje
 
 /* ------------------------------------------------------------ miza */
@@ -47,6 +57,7 @@ const settings = () => { $('bSpeed').textContent = fast ? '▶▶' : '▶'; $('b
 /* ------------------------------------------------------------ partija */
 /** Zažene partijo ali vajo; izhod (Quit) se tiho konča v meniju. */
 async function session(run) {
+  closeIntro();
   game?.abort.abort();
   const own = game = { abort: new AbortController(), view: null };
   sound.unlock();
@@ -55,7 +66,9 @@ async function session(run) {
 }
 const play = () => session(async own => {
   const signal = own.abort.signal, { me, list } = seats(size);
-  let s = createGame({ seed: q.get('seed') || newSeed(), players: list, rounds });
+  let s = createGame({ seed: q.get('seed') || newSeed(), players: list, rounds }), xp = 0;
+  const key = `solo:${Date.now().toString(36)}${newSeed()}`;
+  signal.addEventListener('abort', () => music.play(null), { once: true });
   const v = own.view = createPlayer({ roster: list, me, signal, fast: AUTO });
   v.setBase(fast ? 0.5 : 1);
   window.__gostilna = () => ({ s, me });                   // za preizkus v konzoli
@@ -65,6 +78,7 @@ const play = () => session(async own => {
   v.say(prompt(s, 'start'), 'laugh');
   await v.sleep(HELLO);
   while (s.phase !== 'end') {
+    music.follow(s);
     let a;
     if (s.phase === 'mini') {
       v.calm(); v.hud(-1);
@@ -72,7 +86,7 @@ const play = () => session(async own => {
       v.say(prompt(s, 'mini'), 'laugh');
       $('acts').innerHTML = '';
       await v.sleep(ANNOUNCE);
-      a = { type: 'mini', places: (await runMini(s.minis[s.round - 1], { players: list, me, seed: miniSeed(s), sides: s.sides, note, speed: SPEED, signal, onQuit: quit })).places };
+      a = { type: 'mini', places: (await runMini(s.minis[s.round - 1], { players: list, me, seed: miniSeed(s), sides: s.sides, note, speed: SPEED, signal, onQuit: quit, onResult: m => rewards.mini(m, me) })).places };
     } else if (s.phase === 'rule') a = { type: 'next' };
     else if (current(s) === me) { v.calm(); v.hud(me); a = await choose(s, me, { say: v.say, signal }); } else {
       const id = current(s);
@@ -84,21 +98,24 @@ const play = () => session(async own => {
     }
     const r = act(s, a);
     s = r.state;
+    if (s.phase === 'end') xp = rewards.note({ key, state: s, seat: me, people: 1 });
     if (a.type === 'mini') $('acts').innerHTML = '<p class="wait">Vrag deli nagrade …</p>';
     for (const e of r.events) await v.show(e);
     v.sync(s);
   }
-  finish(s, me, list, v);
+  finish(s, me, list, v, { xp });
 });
-function finish(s, me, list, v, room = false) {
+function finish(s, me, list, v, { room = false, xp = 0 } = {}) {
+  music.play(null);
+  rewards.pay().then(readAch);
   v.hud(-1);
   $('acts').innerHTML = '';
   const pl = standings(s), order = list.map((_, i) => i).sort((a, b) => pl[a] - pl[b]), won = pl[me] === 1;
   sound.play(won ? 'zmaga' : 'les');
   if (!won) sound.laugh();
-  $('over').innerHTML = `<div class="card"><div class="hero">${devilSVG(won ? 'angry' : 'laugh')}</div><h2>${won ? 'Vrata so odprta!' : me < 0 ? 'Konec večera' : 'Pomivaš posodo.'}</h2>
+  $('over').innerHTML = `<div class="card"><div class="hero">${devilHTML(won ? 'beaten' : 'laugh')}</div><h2>${won ? 'Vrata so odprta!' : me < 0 ? 'Konec večera' : 'Pomivaš posodo.'}</h2>
     <p>${won ? 'Imaš največ ključev in greš domov. Vrag si te je zapomnil.' : `Domov gre ${esc(list[order[0]].name)}.${me < 0 ? '' : ' Tebe čaka kup umazanih vrčkov.'}`}</p>
-    <ul class="rank">${order.map(i => `<li class="${i === me ? 'me' : ''}" style="--c:${COLORS[i]}"><b>${pl[i]}.</b><span>${ui.who(list[i].who, 'sm', { title: false, link: false })}</span><span>🗝${s.players[i].keys} 🪙${s.players[i].coins}</span></li>`).join('')}</ul>
+    <ul class="rank">${order.map(i => `<li class="${i === me ? 'me' : ''}" style="--c:${COLORS[i]}"><b>${pl[i]}.</b><span>${ui.who(list[i].who, 'sm', { title: false, link: false })}</span><span>🗝${s.players[i].keys} 🪙${s.players[i].coins}</span></li>`).join('')}</ul>${xp ? `<p class="xp">⭐ +${xp} XP</p>` : ''}
     <button class="btn main" data-a="${room ? 'again' : 'play'}">Še ena runda</button><button class="btn" data-a="${room ? 'leave' : 'menu'}">${room ? 'Zapusti sobo' : 'Meni'}</button></div>`;
   show('over');
   $('over').scrollTop = 0;
@@ -123,13 +140,15 @@ const practice = id => session(async own => {
 });
 
 /* ------------------------------------------------------------ meni in pravila */
-const table = (title, list, more = () => '') => `<h3>${title}</h3><table class="vg-table"><tbody>${list.map(o => `<tr><td>${o.icon}</td><td><b>${o.name}</b>${more(o)}<br>${o.text}</td></tr>`).join('')}</tbody></table>`;
-const RULES_HTML = `<ul class="vg-rules"><li>Zmaga, kdor ima po koncu (krogov: ${rounds || `${ROUNDS}, pri 7 in 8 igralcih ${roundsFor(8)}`}) <b>največ ključev</b>. Ob enakem številu odločijo cekini.</li><li>Ključ kupiš, ko prideš do njega ali greš mimo. Stane ${KEY_PRICE} cekinov, nato se preseli.</li><li>Pred metom lahko plačaš še eno kocko.</li><li>Po vsakem krogu je mini igra: vsak zase, v ekipah ali vsi proti vodilnemu. <b>Zadnji v njej spremeni ploščo:</b> most, sod ali ključ.</li><li>Od 2. kroga vrag vsakič postavi novo pravilo.</li><li>Pri pultu (⌂) lahko kupiš en predmet, tudi če greš samo mimo. Na voljo so trije, vsak krog drugi. Imaš lahko največ ${MAX_ITEMS}, na začetku poteze uporabiš enega.</li><li>Polja: +3 in −3 cekini, ? vragova ponudba, ⚔ dvoboj, 🍺 naslednji met +3, ⌂ pult +3 vsakič mimo.</li><li>Na koncu vrag podeli še dva ključa: ${Object.values(AWARDS).map(a => `${a.icon} <b>${a.name}</b> (${a.text})`).join(' in ')}. Ob izenačenju ga dobi revnejši.</li></ul>
-  ${table('Predmeti pri pultu', Object.values(ITEMS), i => ` · ${i.price} 🪙`)}${table('Vragova pravila', Object.values(RULES))}${table('Vragove stave', Object.values(BETS))}`;
-const help = () => ui.modal({ title: 'Pravila', html: RULES_HTML, actions: [{ label: 'V redu', value: true, kind: 'primary' }] });
+const table = (title, list, more = () => '', icon = o => o.icon) => `<h3>${title}</h3><table class="vg-table"><tbody>${list.map(o => `<tr><td>${icon(o)}</td><td><b>${o.name}</b>${more(o)}<br>${o.text}</td></tr>`).join('')}</tbody></table>`;
+const rulesHTML = () => `<ul class="vg-rules"><li>Zmaga, kdor ima po koncu (krogov: ${rounds || `${ROUNDS}, pri 7 in 8 igralcih ${roundsFor(8)}`}) <b>največ ključev</b>. Ob enakem številu odločijo cekini.</li><li>Ključ kupiš, ko prideš do njega ali greš mimo. Stane ${KEY_PRICE} cekinov, nato se preseli.</li><li>Pred metom lahko plačaš še eno kocko.</li><li>Po vsakem krogu je mini igra: vsak zase, v ekipah ali vsi proti vodilnemu. <b>Zadnji v njej spremeni ploščo:</b> most, sod ali ključ.</li><li>Od 2. kroga vrag vsakič postavi novo pravilo.</li><li>Pri pultu (⌂) lahko kupiš en predmet, tudi če greš samo mimo. Na voljo so trije, vsak krog drugi. Imaš lahko največ ${MAX_ITEMS}, na začetku poteze uporabiš enega.</li><li>Polja: +3 in −3 cekini, ? vragova ponudba, ⚔ dvoboj, 🍺 naslednji met +3, ⌂ pult +3 vsakič mimo.</li><li>Na koncu vrag podeli še dva ključa: ${Object.values(AWARDS).map(a => `${a.icon} <b>${a.name}</b> (${a.text})`).join(' in ')}. Ob izenačenju ga dobi revnejši.</li></ul>
+  ${table('Predmeti pri pultu', Object.entries(ITEMS).map(([id, i]) => ({ id, ...i })), i => ` · ${i.price} 🪙`, i => itemHTML(i.id, i))}${table('Vragova pravila', Object.values(RULES))}${table('Vragove stave', Object.values(BETS))}`;
+const help = () => ui.modal({ title: 'Pravila', html: rulesHTML(), actions: [{ label: 'V redu', value: true, kind: 'primary' }] });
 function menu() {
+  music.play(null);
+  rewards.pay().then(readAch);
   $('menu').innerHTML = `
-    <div class="mg-card mg-card--glow mg-cover vg-hero"><div class="mg-cover__icon">${devilSVG('laugh')}</div><div><h1 class="mg-title">Vražja gostilna</h1>
+    <div class="mg-card mg-card--glow mg-cover vg-hero"><div class="mg-cover__icon">${devilHTML('laugh')}</div><div><h1 class="mg-title">Vražja gostilna</h1>
       <p>Vrag je zaklenil vrata. Zberi največ ključev, preden zapre pipo. Kdor je v mini igri zadnji, spremeni ploščo.</p></div></div>
     ${hub.device ? '' : `<div class="mg-card mg-stack">
       <h2 class="mg-title">Solo</h2>
@@ -141,10 +160,20 @@ function menu() {
       <button class="btn main" data-a="create">Ustvari sobo</button>
       <form class="row" id="join"><input class="mg-input mg-input--code" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="KODA" aria-label="Koda sobe"><button class="btn">Pridruži se</button></form></div>
     ${hub.device ? '' : `<div class="mg-card mg-stack"><h2 class="mg-title">Vaja mini iger</h2><div class="row">${Object.values(GAMES).map(g => `<button class="btn" data-a="mini" data-id="${g.id}">${g.title}</button>`).join('')}</div></div>`}
-    <button class="btn" data-a="help">Pravila</button>`;
+    ${hub.device || hub.guest ? '' : '<div id="stats"></div>'}
+    <div class="row"><button class="btn" data-a="help">Pravila</button><button class="btn" data-a="intro">Kako se igra</button><button class="btn" data-a="sound">Zvok</button></div>`;
+  drawStats();
   if ($('sizeT')) sizeText();
   show('menu');
 }
+const drawStats = () => { if ($('stats')) $('stats').innerHTML = statsCard(rewards.stats(), have); };
+/** Odklenjeni dosežki za kartico v meniju. */
+async function readAch() {
+  if (hub.device || hub.guest) return;
+  try { have = new Set((await hub.getAchievements()).map(a => a.key)); } catch { /* brez povezave ostanejo zadnji znani */ }
+  if (!$('menu').hidden && !$('stats')?.querySelector('details')?.open) drawStats();
+}
+const openSound = () => soundPanel({ pad: document.body.classList.contains('vg-pad'), done: settings });
 function sizeText() {
   $('sizeT').textContent = `Ti in ${size === 2 ? 'en računalniški gost' : size === 3 ? 'dva računalniška gosta' : size <= 5 ? `${['trije', 'štirje'][size - 4]} računalniški gostje` : `${size - 1} računalniških gostov`}, približno ${MINUTES[size]} minut.`;
   $('menu').querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === size)));
@@ -159,14 +188,23 @@ document.addEventListener('click', e => {
   if (b.dataset.a === 'again') { game?.abort.abort(); online.again(); }
   if (b.dataset.a === 'leave') { game?.abort.abort(); online.leave(); menu(); }
   if (b.dataset.a === 'help') help();
+  if (b.dataset.a === 'intro') intro({ force: true });
+  if (b.dataset.a === 'sound') openSound();
   if (b.dataset.a === 'mini') practice(b.dataset.id);
 });
 
-const online = createOnline({ session, show, finish, menu: () => { game?.abort.abort(); menu(); }, quit, onScreen: () => settings(), query: { seed: q.get('seed'), rounds, mini: only, bad } });
+const online = createOnline({ session, show, finish, rewards, intro, menu: () => { game?.abort.abort(); menu(); }, quit, onScreen: () => settings(), query: { seed: q.get('seed'), rounds, mini: only, bad } });
 document.addEventListener('submit', e => { if (e.target.id !== 'join') return; e.preventDefault(); const code = $('code').value.trim(); if (code) online.join(code); });
 
 /* ------------------------------------------------------------ zagon */
 await hub.init({ gameId: 'vrazja-gostilna' });
+wirePictures();
+if (!hub.device && !hub.guest) {
+  const cloud = cloudSync(hub, { slot: 'statistika', rules: [{ name: 'statistika', key: statKey, check: checkStats, merge: merge.maxBy }], onRemote: () => drawStats() });
+  await cloud.ready;
+}
+/** Objavo prebere v ozadju, da zagon ne čaka. */
+hub.games().then(l => { isLive = l.some(g => g.id === 'vrazja-gostilna' && g.status === 'live'); storage.save(LIVE, isLive); return rewards.pay(); }).then(readAch).catch(() => {});
 ui.header({ title: 'Vražja gostilna' });
 const busy = () => !$('mini').hidden || !$('over').hidden || !!document.querySelector('.mg-modal-back');
 wireChoices(busy);
@@ -177,7 +215,7 @@ addEventListener('keydown', e => { if (e.key === ' ' && !e.repeat && game?.view 
 $('bQuit').addEventListener('click', quit);
 $('bHelp').addEventListener('click', help);
 $('bSpeed').addEventListener('click', () => { fast = !fast; storage.save(FAST, fast); game?.view?.setBase(fast ? 0.5 : 1); settings(); });
-$('bSound').addEventListener('click', () => { sound.unlock(); sound.toggle(); settings(); });
+$('bSound').addEventListener('click', () => { sound.unlock(); openSound(); });
 const peek = on => { document.body.classList.toggle('vg-peek', on); $('bPeek').textContent = on ? 'Skrij ploščo' : 'Pokaži ploščo'; };
 $('bPeek').addEventListener('click', () => { const on = !document.body.classList.contains('vg-peek'); storage.save(PEEK, on); peek(on); });
 peek(storage.load(PEEK, false) === true);
@@ -190,3 +228,4 @@ menu();
 if (hub.roomFromUrl()) online.join(hub.roomFromUrl());
 else if (only && q.get('soba') !== '1') practice(only);
 else if (AUTO) play();
+else if (!hub.device) intro();

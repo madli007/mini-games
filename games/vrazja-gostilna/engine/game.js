@@ -6,7 +6,7 @@ import { BETS, DOUBLE, GUESS, ITEMS, LOAN, MAX_ITEMS, OFFER, PAWN, SELF, SLOW, S
 import { SILENT, pick } from './lines.js';
 import { payouts, pickSides, soloOf } from './sides.js';
 
-export const ROUNDS = 7, KEY_PRICE = 10, START_COINS = 8, PASS = 3, FIELD = 3;
+export const ROUNDS = 7, SHORT_GAME = 4, KEY_PRICE = 10, START_COINS = 8, PASS = 3, FIELD = 3;
 /** Privzeto število krogov: pri veliki mizi eden manj, da partija ne traja predolgo. */
 export const roundsFor = n => (n >= 7 ? ROUNDS - 1 : ROUNDS);
 export const MIN_PLAYERS = 2, MAX_PLAYERS = 8;
@@ -64,8 +64,9 @@ export function createGame({ seed = '1', players = [], rounds = roundsFor(player
   return {
     seed: String(seed), n: 0, rounds, awards, round: 1, phase: 'roll', turn: 0,
     order: r.shuffle(players.map((_, i) => i)),
-    // items = predmeti, wet = mokra krpa čaka na met, guess = napoved zmagovalca mini igre, lost = zaporedni porazi, no = zavrnjene stave
-    players: players.map((p, id) => ({ id, name: p.name, bot: p.bot || null, pos: 0, coins: START_COINS, keys: 0, debt: 0, bet: false, boost: 0, wins: 0, walked: 0, items: [], wet: false, guess: null, lost: 0, no: 0 })),
+    // items = predmeti, wet = mokra krpa čaka na met, guess = napoved zmagovalca mini igre, lost = zaporedni porazi, no = zavrnjene stave;
+    // za nagrade huba (rewards.js): tops = krogi, v katerih je dobil mini igro (−krog: kot množica proti enemu), buys = krogi, v katerih je kupil ključ, loan = je kdaj vzel posojilo
+    players: players.map((p, id) => ({ id, name: p.name, bot: p.bot || null, pos: 0, coins: START_COINS, keys: 0, debt: 0, bet: false, boost: 0, wins: 0, walked: 0, items: [], wet: false, guess: null, lost: 0, no: 0, tops: [], buys: [], loan: false })),
     chest: r.pick([5, 6, 7, 12]), bridge: 0, barrel: null, barrelTill: 0,
     rule: null, rules: r.shuffle(Object.keys(RULES)).slice(0, Math.max(1, rounds - 1)), minis: minis.slice(0, rounds), sides: null, steps: 0, power: null, places: null,
     // offers = ponujene stave, used = predmet v tej potezi že uporabljen, fix = nabita kocka, said = števci zbadljivk (lines.js)
@@ -189,7 +190,7 @@ export function act(state, a) {
       if (p.coins >= price(s)) {
         const was = leader();
         pay(p, -price(s), 'kljuc');
-        p.keys++;
+        p.keys++; p.buys.push(s.round);
         ev.push({ type: 'key', player: p.id, keys: p.keys, l: pick(s, was >= 0 && was !== p.id && leader() === p.id ? 'vodstvo' : 'key') });
         newChest();
       } else ev.push({ type: 'poor', player: p.id, missing: price(s) - p.coins, l: pick(s, 'poor') });
@@ -286,7 +287,7 @@ export function act(state, a) {
       s.offers = null;
       if (a.offer === 'dvojno') { const won = roll(s, 2) === 1; say(won ? 'won' : 'lost', { won }); pay(p, won ? DOUBLE : -DOUBLE, 'stava'); }
       if (a.offer === 'nase') { say(); pay(p, -SELF.stake, 'vlozek'); p.bet = true; }
-      if (a.offer === 'posojilo') { say('loan'); pay(p, LOAN.get, 'posojilo'); p.debt = LOAN.pay; }
+      if (a.offer === 'posojilo') { say('loan'); pay(p, LOAN.get, 'posojilo'); p.debt = LOAN.pay; p.loan = true; }
       if (a.offer === 'napoved') { say('guess', { target: a.target }); pay(p, -GUESS.stake, 'vlozek'); p.guess = a.target; }
       if (a.offer === 'zastava') { p.keys--; say('pawn', { keys: p.keys }); pay(p, PAWN, 'zastava'); }
       if (a.offer === 'slepi') { const list = s.players.filter(q => q.pos !== p.pos); say('blind'); swap(p, list[roll(s, list.length)], 'slepi'); }
@@ -311,7 +312,8 @@ export function act(state, a) {
       const prize = payouts(prizes(s), s.places, s.sides), solo = soloOf(s.sides), worst = Math.max(...s.places);
       for (const q of s.players) {
         pay(q, prize[q.id], 'mini');
-        if (s.places[q.id] === 1 && (solo < 0 || q.id === solo)) q.wins++;       // zmaga množice nad enim ne šteje za Kralja mize
+        const crowd = solo >= 0 && q.id !== solo;              // zmaga množice nad enim ne šteje za Kralja mize
+        if (s.places[q.id] === 1) { q.tops.push(crowd ? -s.round : s.round); if (!crowd) q.wins++; }
         q.lost = worst > 1 && s.places[q.id] === worst ? q.lost + 1 : 0;
       }
       for (const q of s.players) {

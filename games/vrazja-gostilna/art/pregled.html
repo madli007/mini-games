@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="sl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vražja gostilna — pregled slik</title>
+<style>body{margin:0;padding:20px;background:#2c170c;color:#f8e9cd;font:600 16px system-ui}h2{margin:18px 0 8px}.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(var(--w,220px),1fr))}figure{margin:0;background:#0004;border-radius:12px;padding:8px;text-align:center}img{width:100%;display:block}.s{width:var(--s,80px);margin:6px auto 0}</style>
+<body><script type="module">
+import { OZADJA, PREDMETI, VRAG } from './opisi.js';
+import { picUrl } from './pictures.js';
+for (const [set, list, w, s] of [['vrag', VRAG, 220, 80], ['predmeti', PREDMETI, 150, 40], ['ozadja', OZADJA, 420, 0]]) document.body.insertAdjacentHTML('beforeend', `<h2>${set}</h2><div class="g" style="--w:${w}px;--s:${s}px">${list.map(i => { const u = picUrl(set, i.id); return `<figure>${u ? `<img src="${u}" alt="">${s ? `<img class="s" src="${u}" alt="">` : ''}` : '—'}<figcaption>${i.name}</figcaption></figure>`; }).join('')}</div>`);
+</script></body></html>

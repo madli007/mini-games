@@ -11,6 +11,7 @@ import { choose, distances } from '../view/choose.js';
 import { createPlayer } from '../view/play.js';
 import { hidePicks, showPicks } from '../view/board.js';
 import { setQuiet } from '../view/sound.js';
+import * as music from '../view/music.js';
 import { podium, turnText } from '../view/tv.js';
 import { COLORS, Quit, esc, wait } from '../view/util.js';
 import { miniNote, showMini } from '../mini/frame.js';
@@ -27,11 +28,12 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 
 /**
  * session(run) zažene edino odprto partijo, show(zaslon), finish(...) pokaže konec, menu() se vrne na začetek, quit() vpraša za izhod.
+ * rewards = nagrade (rewards.js), intro() = razlaga ob prvem obisku.
  * onScreen(vloga) ob spremembi zaslona ('tv' | 'krmilnik' | 'oboje').
  * query = { seed, rounds, mini, bad: { lag, loss } } za preizkus.
  */
-export function createOnline({ session, show, finish, menu, quit, onScreen = () => {}, query = {} }) {
-  let room = null, node = null, lobby = null, wire = null, timer = null, offs = [], view = null, endAt = 0, screen = 'oboje', tvAt = -1e9;
+export function createOnline({ session, show, finish, rewards, intro, menu, quit, onScreen = () => {}, query = {} }) {
+  let room = null, node = null, lobby = null, wire = null, timer = null, offs = [], view = null, endAt = 0, screen = 'oboje', tvAt = -1e9, xp = 0;
 
   /* ------------------------------------------------------------ soba */
   const fail = async e => {
@@ -93,7 +95,8 @@ export function createOnline({ session, show, finish, menu, quit, onScreen = () 
     timer?.stop();
     offs.forEach(f => f());
     lobby?.destroy();
-    room = node = lobby = view = wire = timer = null; offs = []; tvAt = -1e9;
+    room = node = lobby = view = wire = timer = null; offs = []; tvAt = -1e9; xp = 0;
+    music.play(null);
     look();
     $('clock').hidden = true;
   }
@@ -103,6 +106,9 @@ export function createOnline({ session, show, finish, menu, quit, onScreen = () 
     node?.tick();
     timer?.set(node?.lead && node.mini.busy ? 33 : 250);       // skupno mini igro računam pogosteje
     clock();
+    music.follow(screen === 'tv' && !lobby ? node?.state : null);
+    // zapis takoj ob koncu (preživi osvežitev), izplačilo šele, ko igralec izid vidi
+    if (node?.state?.phase === 'end' && node.seat >= 0) xp ||= rewards.note({ key: node.gid, state: node.state, seat: node.seat, people: node.roster.filter(([id, away], i) => id && (i === node.seat || !away)).length });
     // po koncu je soba spet lobby, da lahko pridejo novi in se začne nova runda
     if (node?.state?.phase === 'end' && room.isHost && room.status === 'playing') { endAt ||= Date.now(); if (Date.now() - endAt > 3000) { endAt = Infinity; room.setStatus('lobby').catch(() => { endAt = 0; }); } }
   }
@@ -135,13 +141,13 @@ export function createOnline({ session, show, finish, menu, quit, onScreen = () 
       if (room === r) { look(); if (!on) r.setReady(false).catch(() => {}); }
     });
     lobby.el.append(side);
-    if (!hub.tvView()) room.setReady(ready).catch(() => {});
+    if (!hub.tvView()) { room.setReady(ready).catch(() => {}); intro(); }
   }
 
   /* ------------------------------------------------------------ miza */
   function open(settings, back) {
     lobby?.destroy();
-    lobby = null; endAt = 0;
+    lobby = null; endAt = xp = 0;
     const key = `vrazja-gostilna:soba:${room.code}`, old = back ? storage.load(key, null, 'session') : null;
     const T = view = { queue: [], wake: null, onEmote: () => {}, mini: new Set(), moments: (back && hub.tvView() && storage.load(`${key}:trenutki`, null, 'session')?.[settings.gid]) || [], prev: null }, r = room, out = wire;
     node = createNode({
@@ -234,7 +240,7 @@ export function createOnline({ session, show, finish, menu, quit, onScreen = () 
           $('acts').innerHTML = '';
           v.say(quip(s, 'mini'), 'laugh');
           await wait(Math.min(ANNOUNCE, Math.max(0, -n.mini.since)), ac.signal);
-          await showMini(n.mini, { watch: f => { T.mini.add(f); return () => T.mini.delete(f); }, players: list, note: miniNote(s, me), signal: ac.signal, onQuit: quit, screen: () => screen, delay });
+          await showMini(n.mini, { watch: f => { T.mini.add(f); return () => T.mini.delete(f); }, players: list, note: miniNote(s, me), signal: ac.signal, onQuit: quit, screen: () => screen, delay, onResult: m => rewards.mini(m, me) });
           return;                                            // naslednji korak pošlje host
         }
         document.body.classList.add('vg-turn');              // krmilnik med mojo potezo kaže samo izbiro
@@ -274,7 +280,7 @@ export function createOnline({ session, show, finish, menu, quit, onScreen = () 
       run = null; $('clock').hidden = true;
       if (screen === 'tv') { v.hud(-1); podium(s, list, T.moments, show, signal).then(() => { own.abort.abort(); if (room === r0) showLobby(); }).catch(e => { if (!e.quit) console.error(e); }); continue; }
       if (screen === 'krmilnik') { v.hud(-1); $('acts').innerHTML = '<p class="wait">Vrag razglaša na TV-ju. Poglej gor!</p>'; await wait(podiumTime(list.length), signal); }
-      finish(s, me, list, v, true);
+      finish(s, me, list, v, { room: true, xp });
     }
   }
 

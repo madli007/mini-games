@@ -678,8 +678,18 @@
     "players": { "min": 1, "max": 8 },
     "mode": "realtime",
     "tags": ["party", "druzabna"],
-    "status": "soon",
-    "color": "#c8321f"
+    "status": "live",
+    "color": "#c8321f",
+    "quests": [
+      { "id": "play", "tier": "e", "text": "Odigraj partijo Vražje gostilne", "event": "play:vrazja-gostilna", "target": 1, "from": "2026-12-24" },
+      { "id": "mini-1", "tier": "e", "text": "V partiji Vražje gostilne dobi mini igro", "event": "vrazja-gostilna:mini", "target": 1, "from": "2026-12-24" },
+      { "id": "kljuc-3", "tier": "m", "text": "Kupi 3 ključe v Vražji gostilni", "event": "vrazja-gostilna:kljuc", "target": 3, "from": "2026-12-24" },
+      { "id": "mini-5", "tier": "m", "text": "V partijah Vražje gostilne dobi 5 mini iger", "event": "vrazja-gostilna:mini", "target": 5, "from": "2026-12-24" },
+      { "id": "zmaga", "tier": "h", "text": "Zmagaj partijo Vražje gostilne", "event": "vrazja-gostilna:zmaga", "target": 1, "from": "2026-12-24" },
+      { "id": "score-4", "tier": "h", "text": "Končaj partijo Vražje gostilne z vsaj 4 ključi", "event": "score:vrazja-gostilna", "target": 1, "cmp": "gte", "goal": 4, "from": "2026-12-24" },
+      { "id": "w-play-4", "tier": "w", "text": "Odigraj 4 partije Vražje gostilne ta teden", "event": "play:vrazja-gostilna", "target": 4, "from": "2026-12-24" },
+      { "id": "w-mini-12", "tier": "w", "text": "V partijah Vražje gostilne ta teden dobi 12 mini iger", "event": "vrazja-gostilna:mini", "target": 12, "from": "2026-12-24" }
+    ]
   },
   {
     "id": "optikova-hisa",

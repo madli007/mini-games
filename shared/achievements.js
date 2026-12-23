@@ -250,6 +250,18 @@ export const ACHIEVEMENTS = [
     ['peta-leca', 'Cel krog stekla', '💠', 'Sestavi, kar je razbito.', 'skrito', H],
     ['vse-poti', 'Vse poti', '🗝️', 'Poglej, kam vse vodi zadnja soba.', 'skrito', H],
   ]),
+  ...T('vrazja-gostilna', [
+    ['prvi-kljuc', 'Prvi ključ', '🗝️', 'Končaj partijo, v kateri si kupil ključ.', 'napredek'],
+    ['prva-zmaga', 'Vrata so odprta', '🚪', 'Zmagaj partijo.', 'napredek'],
+    ['vse-mini', 'Mojster vseh vrčkov', '🍻', 'Vsaj enkrat dobi vsako mini igro (v končanih partijah).', 'napredek'],
+    ['dva-kljuca', 'Šop ključev', '🔑', 'V enem krogu kupi dva ključa.', 'mojstrstvo'],
+    ['macka', 'Prazna klet', '🐱', 'V »Mački v kleti« kot mačka polovi vse miši.', 'mojstrstvo'],
+    ['sam-vrc', 'Sam svoj vrč', '🍺', 'V eni igri »Grabi vrč!« petkrat izberi vrč, ki ga ni nihče drug.', 'mojstrstvo'],
+    ['zmaga-druzba', 'Drugi pomivajo', '🧽', 'Zmagaj partijo, v kateri je za mizo še vsaj en človek.', 'druzba'],
+    ['polna-miza', 'Polna miza', '🪑', 'Zmagaj partijo z osmimi za mizo.', 'druzba'],
+    ['drobni-tisk', 'Drobni tisk', '📜', 'Zmagaj, ne da bi kupil en sam ključ: dovolj sta vragovi nagradi.', 'skrito', H],
+    ['dolznik', 'Dolžnik gre domov', '💸', 'Zmagaj partijo, v kateri si vzel vragovo posojilo.', 'skrito', H],
+  ]),
   ...T('svetisce', [
     ['pot', 'Na poti', '🥾', 'Končaj prvo preizkušnjo.', 'napredek'],
     ['vrata', 'Pred vrati', '🗿', 'Končaj vseh 7 preizkušenj.', 'napredek'],

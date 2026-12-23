@@ -2,7 +2,7 @@
 import { CALLS, EARLY, FAKE_MS, LATE, REAL, WINDOW, callsOf } from '../engine/skill.js';
 import { LOGIC } from '../engine/minis.js';
 import { LIVE } from '../engine/tempo.js';
-import { devilSVG } from '../view/devil.js';
+import { devilHTML } from '../view/devil.js';
 import { esc } from '../view/util.js';
 import { headHTML, scoresHTML } from './frame.js';
 
@@ -15,7 +15,7 @@ export default {
     const { box, players, me, seed, sound, signal } = ctx, { sum } = ctx, calls = callsOf(seed), clean = LOGIC.zdravje.clean;
     box.innerHTML = `<div class="stage">${headHTML('Na zdravje!')}${scoresHTML(players, sum, me)}<div class="toast" tabindex="0" role="button" aria-label="Trči"><div class="hero"></div><div class="shout"></div></div></div>`;
     const pad = box.querySelector('.toast'), hero = box.querySelector('.hero'), shout = box.querySelector('.shout');
-    const face = (mood, text, cls = '') => { hero.innerHTML = devilSVG(mood); shout.textContent = text; shout.className = 'shout ' + cls; };
+    const face = (mood, text, cls = '') => { hero.innerHTML = devilHTML(mood); shout.textContent = text; shout.className = 'shout ' + cls; };
     let live = false, real = 0, mine = null;               // real = trenutek pravega vzklika, mine = moj čas
     const tap = at => {
       if (!live || mine != null) return;

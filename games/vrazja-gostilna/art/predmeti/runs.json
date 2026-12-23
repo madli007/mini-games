@@ -1,0 +1,29 @@
+[
+  {
+    "t": "2026-12-23 08:12",
+    "asked": [
+      "kocka",
+      "krpa",
+      "menjava",
+      "sod",
+      "zep",
+      "cesen"
+    ],
+    "done": [
+      "kocka",
+      "krpa",
+      "menjava",
+      "sod",
+      "zep",
+      "cesen"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 6,
+    "usage": {
+      "h5": 12,
+      "week": 15,
+      "reset": "2026-12-23T13:00:24.000Z"
+    }
+  }
+]

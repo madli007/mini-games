@@ -4191,3 +4191,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 ## Arkana: jasnejši boj in Zveza (veja arkana-jasnost-boja, 23. 12. 2026)
 
 - Prijavi »Coprnica z metlo ni naredila 500« in »−200 pri napadu na medveda« sta po pravilih pravilni (ni druge Coprnice; Straža: tarča je bil Hrast z OBR 1900). Popravljen je prikaz: dogodek `noeffect` (napis in dnevnik), stanje Zveze ob karti, napoved napada z izračunom na sami tarči.
+
+## Vražja gostilna: grafika, zvok in objava (serija vrazja-gostilna, faza 08, 23. 12. 2026)
+
+- Igra je `"live"`: 14 slik in naslovna (Codex, rezerva SVG in emoji), sintetizirana glasba, nagrade huba, 10 dosežkov, 8 nalog od 24. 12. 2026, statistika v `game_saves`, uvod v 4 korakih.
+- Preverjeno: vsi testi 1151/1151; v brskalniku solo 2, 4 in 8, soba s TV-jem in dvema telefonoma, odhod TV-ja kot hosta, osvežitev, igra brez slik. Prava Supabase: soba s TV-jem do konca, TV kot host odšel sredi partije in se vrnil kot zaslon, telefona končala hkrati; vsak ima natanko en zapis partije, XP, kovancev, dosežkov in statistike (tudi po osvežitvi), TV nobenega. Preizkusni računi so izbrisani.
+- Znano: offline z več zavihki istega brskalnika lahko ob istočasnem koncu izgubi en zapis nagrade (lokalni adapter huba). Ni preverjeno: igra z ljudmi, pravi telefon in TV, glasba na posluh. Naslednje: napiši sklop 4.

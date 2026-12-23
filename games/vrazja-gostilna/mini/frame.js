@@ -13,7 +13,7 @@ import { freeSides } from '../engine/auto.js';
 import { members, payouts, sidePlaces } from '../engine/sides.js';
 import { createMini } from '../net/mini.js';
 import { slow, ticker } from '../net/clock.js';
-import { devilSVG } from '../view/devil.js';
+import { devilHTML } from '../view/devil.js';
 import { COLORS, Quit, click, esc, loop, wait } from '../view/util.js';
 import * as sound from '../view/sound.js';
 import zdravje from './zdravje.js';
@@ -54,9 +54,9 @@ function child(parent) {
 /**
  * Prikazuje mini igro (mini = createMini), dokler je sodnik ne zapre; v solo načinu (next = napis gumba) počaka na gumb in vrne mesta.
  * screen() → glej ctx.screen; delay() → ocena zamika na TV-ju.
- * watch(fn) → odjava: klic ob vsaki spremembi stanja. speed > 1 = samodejni preizkus. onQuit: klic ob ✕ (igra se prekine šele s signalom).
+ * onResult(m) ob izidu (nagrade; v vaji ga ni). watch(fn) → odjava: klic ob vsaki spremembi stanja. speed > 1 = samodejni preizkus. onQuit: klic ob ✕ (igra se prekine šele s signalom).
  */
-export async function showMini(mini, { watch, players, note = '', next = null, speed = 1, signal, onQuit, screen = () => 'oboje', delay = () => 0 }) {
+export async function showMini(mini, { watch, players, note = '', next = null, speed = 1, signal, onQuit, screen = () => 'oboje', delay = () => 0, onResult = () => {} }) {
   const box = document.getElementById('mini'), own = child(signal), subs = new Set(), off = watch(() => subs.forEach(f => f()));
   const list = players.map((p, i) => ({ name: p.name, color: COLORS[i] })), me = mini.seat;
   const until = (ok, sig) => new Promise((res, rej) => {
@@ -71,7 +71,8 @@ export async function showMini(mini, { watch, players, note = '', next = null, s
 
   async function intro(g, m, sig) {
     const T = m.sides && g.teams, role = T && me >= 0 ? T[m.sides[me]].role || `Ti si v ekipi <b>${T[m.sides[me]].icon} ${T[m.sides[me]].name}</b>.` : '';
-    box.innerHTML = `<div class="card"><button class="ic x" data-quit aria-label="Zapusti mini igro">✕</button><div class="hero">${devilSVG('laugh')}</div><h2>${g.title}</h2><p>${typeof g.how === 'function' ? g.how(list.length) : g.how}</p>${T ? sidesHTML(T, m.sides, list, me) : ''}${role ? `<p class="role">${role}</p>` : ''}${screen() === 'krmilnik' && g.pad ? `<p class="wait">${g.pad}</p>` : ''}${note ? `<p><b>${note}</b></p>` : ''}${me >= 0 ? `<button class="btn main" data-go>${next ? 'Začni' : 'Pripravljen'}</button>` : ''}<p class="wait" data-w role="status"></p></div>`;
+    box.innerHTML = `<div class="card"><button class="ic x" data-quit aria-label="Zapusti mini igro">✕</button><div class="hero">${devilHTML('laugh')}</div><h2>${g.title}</h2><p>${typeof g.how === 'function' ? g.how(list.length) : g.how}</p>${T ? sidesHTML(T, m.sides, list, me) : ''}${role ? `<p class="role">${role}</p>` : ''}${screen() === 'krmilnik' && g.pad ? `<p class="wait">${g.pad}</p>` : ''}${note ? `<p><b>${note}</b></p>` : ''}${me >= 0 ? `<button class="btn main" data-go>${next ? 'Začni' : 'Pripravljen'}</button>` : ''}<p class="wait" data-w role="status"></p></div>`;
+    if (T) sound.sides();
     const go = box.querySelector('[data-go]'), w = box.querySelector('[data-w]');
     const paint = () => { const left = Math.max(0, Math.ceil((LIVE.ready - mini.since) / 1000)), l = mini.waiting.filter(i => i !== me); w.innerHTML = next ? '' : `${mini.ok || me < 0 ? l.length ? `Čakamo: <b>${names(l)}</b> · ` : '' : ''}Začetek najkasneje čez ${Math.min(left, LIVE.ready / 1000)} s`; };
     go?.focus({ preventScroll: true });
@@ -107,6 +108,7 @@ export async function showMini(mini, { watch, players, note = '', next = null, s
   }
   async function places(g, m, sig) {
     const won = m.sides && g.teams ? [0, 1].filter(v => members(m.sides, v).some(i => m.places[i] === 1)) : [], head = won.length === 1 ? `${g.teams[won[0]].icon} ${g.teams[won[0]].win}` : won.length ? 'Izenačeno!' : g.title;
+    onResult(m);
     sound.play(m.places[me] === 1 ? 'zmaga' : 'cin', 0.5);
     box.innerHTML = `<div class="card"><h2>${head}</h2>${rankHTML(list, m, me, g.show, g.teams)}${next ? `<button class="btn main" data-go>${next}</button>` : ''}</div>`;
     if (!next) { await until(() => false, sig); return; }
@@ -117,6 +119,7 @@ export async function showMini(mini, { watch, players, note = '', next = null, s
   }
   try {
     while (mini.m) {
+      box.dataset.igra = mini.m.id;
       const m = mini.m, { mid, stage } = m, st = child(own.signal), show = { uvod: intro, igra: game, izid: places }[stage](GAMES[m.id], m, st.signal);
       show.catch(() => {});
       try { if (await Promise.race([show, until(() => mini.m?.mid !== mid || mini.m.stage !== stage, own.signal)])) return m.places; } finally { st.off(); }
@@ -138,7 +141,7 @@ async function count(box, pause, left = LIVE.delay) {
  * Mini igra na tej napravi proti botom; vrne { places }. players: [{ name, bot }], me = sedež človeka (−1 = sami boti).
  * bad = { lag, loss }: sodnik je na navidezni drugi napravi, da se preizkusi občutek v sobi.
  */
-export async function runMini(id, { players, me = -1, seed, note, sides = freeSides(id, seed, players.length), next = 'Nazaj na ploščo', speed = 1, bad = null, signal, onQuit }) {
+export async function runMini(id, { players, me = -1, seed, note, sides = freeSides(id, seed, players.length), next = 'Nazaj na ploščo', speed = 1, bad = null, signal, onQuit, onResult }) {
   const t0 = performance.now(), now = () => (performance.now() - t0) * speed, subs = new Set(), tell = () => subs.forEach(f => f());
   const skills = () => players.map(p => (p.bot || NEUTRAL).skill), humans = () => (me >= 0 ? [me] : []);
   const make = (lead, seat, send, onChange) => createMini({ now, send, lead: () => lead, seat: () => seat, skills, humans, onChange });
@@ -151,5 +154,5 @@ export async function runMini(id, { players, me = -1, seed, note, sides = freeSi
   host.open({ at: 0, id, seed, sides, since: 0 });
   if (bad) mini.take(JSON.parse(JSON.stringify(host.wire())));
   const ticks = ticker(() => { host.tick(); if (bad) mini.tick(); }, 33);
-  try { return { places: await showMini(mini, { watch: f => { subs.add(f); return () => subs.delete(f); }, players, note, next, speed, signal, onQuit }) }; } finally { ticks.stop(); }
+  try { return { places: await showMini(mini, { watch: f => { subs.add(f); return () => subs.delete(f); }, players, note, next, speed, signal, onQuit, onResult }) }; } finally { ticks.stop(); }
 }

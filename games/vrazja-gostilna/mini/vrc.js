@@ -53,7 +53,7 @@ export default {
       points.forEach((p, j) => { sum[j] += all[j] == null ? 0 : p; box.querySelector(`[data-v="${j}"]`).textContent = sum[j]; chip(j).classList.remove('chose'); });
       const my = me >= 0 && ctx.human(me) ? all[me] : null, best = points.indexOf(Math.max(...points));
       tell.textContent = my == null ? (spilt ? 'Polito! Vrag se smeji.' : `Največ dobi ${players[best].name}: +${points[best]}`) : !my ? 'Brez izbire ni pijače.' : points[me] > my * grabTimes(i) ? `Izpiješ oba! +${points[me]}` : points[me] ? `Samo tvoj! +${points[me]}` : all.filter(v => v === my).length > 1 ? 'Polito! Nihče ne dobi nič.' : 'Nasprotnik je vzel enega manj in izpil oba!';
-      if (spilt) { sound.play('les', 0.8, 0.8); sound.laugh(); } else sound.play('cin', 0.7);
+      if (spilt) { sound.play('les', 0.8, 0.8); sound.laugh(); } else { sound.play('cin', 0.7); sound.tone(660, 0.12, { at: 0.1 }); sound.tone(880, 0.18, { at: 0.22 }); }
       if (my != null) { if (points[me]) sound.own.play('cekini', 0.6, 1.1); else navigator.vibrate?.(90); }
       await ctx.wait(GRAB_REVEAL);
     }

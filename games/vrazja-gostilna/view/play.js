@@ -4,9 +4,10 @@ import { AWARDS, RULES, ahead } from '../engine/game.js';
 import { BETS, ITEMS, LOAN } from '../engine/items.js';
 import { quote } from '../engine/lines.js';
 import { duration } from '../engine/tempo.js';
+import { itemHTML } from '../art/pictures.js';
 import { ui } from '../../../shared/hub.js';
 import * as B from './board.js';
-import { devilSVG } from './devil.js';
+import { devilHTML } from './devil.js';
 import * as sound from './sound.js';
 import { COLORS, coin, esc, wait } from './util.js';
 
@@ -31,12 +32,12 @@ export function createPlayer({ roster, me, signal, fast = false }) {
   const calm = () => { boost = false; };
 
   /* --- vrag in gostje --- */
-  function say(html, m = 'sly') { $('say').innerHTML = `<span>${html}</span>`; if (m !== mood) { mood = m; $('devil').innerHTML = devilSVG(m); } }
+  function say(html, m = 'sly') { $('say').innerHTML = `<span>${html}</span>`; if (m !== mood) { mood = m; $('devil').innerHTML = devilHTML(m); } }
   /** Moje stanje na telefonu, ki je krmilnik. */
   function own() {
     const p = v.players[me], el = $('mineV');
     if (!p) { el.innerHTML = ''; return; }
-    const d = ahead(v, p.pos), extra = [status(p, true), ...p.items.map(k => `${ITEMS[k].icon} ${ITEMS[k].name}`)].filter(Boolean).join(' · ');
+    const d = ahead(v, p.pos), extra = [status(p, true), ...p.items.map(k => `${itemHTML(k, ITEMS[k])} ${ITEMS[k].name}`)].filter(Boolean).join(' · ');
     el.style.setProperty('--c', COLORS[me]);
     el.innerHTML = `<span>🗝<b>${p.keys}</b><small>${p.keys === 1 ? 'ključ' : 'ključi'}</small></span><span>🪙<b>${p.coins}</b><small>cekini</small></span><span>👣<b>${Number.isFinite(d) ? d : '—'}</b><small>do ključa</small></span>${extra ? `<em>${extra}</em>` : ''}`;
   }
@@ -72,7 +73,7 @@ export function createPlayer({ roster, me, signal, fast = false }) {
     const p = v.players[e.player], you = e.player === me && me >= 0, n = p ? name(e.player) : '', T = duration(e);
     switch (e.type) {
       case 'round': v.round = e.round; calm(); if (e.l) { hud(-1); say(`<b>${quote(e.l)}</b>`, 'laugh'); } break;
-      case 'rule': { const r = RULES[e.rule]; v.rule = e.rule; sound.laugh(); hud(-1); B.drawLinks(v); say(`<b>Novo pravilo: ${r.name}.</b> ${r.text}`, 'laugh'); break; }
+      case 'rule': { const r = RULES[e.rule]; v.rule = e.rule; sound.rule(); hud(-1); B.drawLinks(v); say(`<b>Novo pravilo: ${r.name}.</b> ${r.text}`, 'laugh'); break; }
       case 'dice':
         hud(e.player);
         sound.play(e.dice.length > 1 ? 'kocka2' : 'kocka1');
@@ -97,18 +98,18 @@ export function createPlayer({ roster, me, signal, fast = false }) {
         const it = ITEMS[e.item];
         if (!it) break;
         p.items.push(e.item); hud(); bump(e.player); B.fly(0, p.pos, it.icon, 800 * Math.max(0.15, pace())); sound.play('cekini', 0.4);
-        say(`<b>${n} kupi: ${it.icon} ${it.name}.</b> ${quote(e.l)}`);
+        say(`<b>${n} kupi: ${itemHTML(e.item, it)} ${it.name}.</b> ${quote(e.l)}`);
         break;
       }
       case 'item': {
         const it = ITEMS[e.item], q = ['krpa', 'menjava', 'zep'].includes(e.item) ? v.players[e.target] : null;
-        p.items.splice(p.items.indexOf(e.item), 1); hud(); bump(e.player); sound.play('les', 0.5, 1.4);
+        p.items.splice(p.items.indexOf(e.item), 1); hud(); bump(e.player); sound.item(e.item);
         if (q) B.fly(p.pos, q.pos, it.icon, 900 * Math.max(0.15, pace())); else B.pop(p.pos, it.icon, true);
-        say(`<b>${n}: ${it.icon} ${it.name}${q ? ` → ${name(q.id)}` : e.item === 'kocka' ? `, pokaže ${e.target}` : ''}.</b> ${quote(e.l)}`, 'laugh');
+        say(`<b>${n}: ${itemHTML(e.item, it)} ${it.name}${q ? ` → ${name(q.id)}` : e.item === 'kocka' ? `, pokaže ${e.target}` : ''}.</b> ${quote(e.l)}`, 'laugh');
         break;
       }
       case 'wet': p.wet = true; hud(); bump(e.player); break;
-      case 'block': p.items.splice(p.items.indexOf('cesen'), 1); hud(); bump(e.player); B.pop(p.pos, '🧄', true); sound.play('trk'); say(`<b>${n} ima česen, ${name(e.by)} ne opravi nič.</b> ${quote(e.l)}`, 'angry'); break;
+      case 'block': p.items.splice(p.items.indexOf('cesen'), 1); hud(); bump(e.player); B.pop(p.pos, '🧄', true); sound.play('trk'); sound.item('cesen'); say(`<b>${n} ima česen, ${name(e.by)} ne opravi nič.</b> ${quote(e.l)}`, 'angry'); break;
       case 'key': p.keys = e.keys; hud(); bump(e.player); sound.play('kljuc', 0.7); B.pop(p.pos, '🗝', true); say(`<b>${n}: nov ključ!</b> ${quote(e.l)}`, 'angry'); break;
       case 'poor': say(`<b>${n}, manjka ${coin(e.missing)}.</b> ${quote(e.l)}`, 'laugh'); break;
       case 'chest': v.chest = e.to; sound.tone(500, 0.5, { to: 900 }); B.placeKey(e.to); say(e.why === 'nov' ? 'Ključ je zdaj drugje. Kar iščite.' : e.why === 'bezi' ? '<b>Ključ beži!</b> Zdaj je najdlje od vseh.' : `<b>${you ? 'Ključ gre drugam!' : n + ' prestavi ključ!'}</b> ${quote(e.l)}`, e.why === 'nov' ? 'sly' : 'laugh'); break;
@@ -152,7 +153,7 @@ export function createPlayer({ roster, me, signal, fast = false }) {
         say(`<b>${a.icon} ${a.name}: ${n} dobi ključ!</b> (${a.text}: ${e.value}) ${quote(e.l)}`, 'laugh');
         break;
       }
-      case 'end': hud(-1); say(quote(e.l)); break;
+      case 'end': hud(-1); say(quote(e.l), 'beaten'); break;
     }
     await sleep(T);
   }

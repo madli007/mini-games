@@ -75,8 +75,8 @@ export default {
       w = next; me = ctx.playing ? w.figs[seat] : null;
       for (const e of w.events) {
         const own = e.id === seat, s = own ? sound.own : sound;
-        if (e.type === 'ujet') { s.play('trk', 0.8, 0.7); s.tone(900, 0.25, { to: 300, gain: 0.12 }); pops.push({ x: e.x, y: e.y, l: 1, t: 'Hop!', c: '#ff9a7a' }); if (own) navigator.vibrate?.(140); }
-        if (e.type === 'sir') s.play('korak', 0.5, 1.4);
+        if (e.type === 'ujet') { s.play('trk', 0.8, 0.7); s.tone(620, 0.3, { type: 'sawtooth', gain: 0.05, to: 340 }); s.tone(900, 0.25, { to: 300, gain: 0.12 }); pops.push({ x: e.x, y: e.y, l: 1, t: 'Hop!', c: '#ff9a7a' }); if (own) navigator.vibrate?.(140); }
+        if (e.type === 'sir') { s.play('korak', 0.5, 1.4); s.tone(1500, 0.07, { to: 1900, gain: 0.05 }); }
         if (e.type === 'odnesen') { s.play('cekini', 0.6, 1.2); pops.push({ x: e.x * 0.9, y: e.y * 0.9, l: 1, t: '+1', c: '#ffe27a' }); if (own) navigator.vibrate?.(40); }
       }
       for (let i = pops.length - 1; i >= 0; i--) { pops[i].l -= dt * 1.2; if (pops[i].l <= 0) pops.splice(i, 1); }

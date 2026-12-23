@@ -221,5 +221,22 @@
       "week": 12,
       "reset": "2026-12-23T03:44:37.000Z"
     }
+  },
+  {
+    "t": "2026-12-23 08:18",
+    "asked": [
+      "vrazja-gostilna"
+    ],
+    "done": [
+      "vrazja-gostilna"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 1,
+    "usage": {
+      "h5": 17,
+      "week": 16,
+      "reset": "2026-12-23T13:00:24.000Z"
+    }
   }
 ]

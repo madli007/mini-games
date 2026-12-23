@@ -1,7 +1,7 @@
 # Vražja gostilna — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **7/17**. Igra: `games/vrazja-gostilna/` (solo z boti, sobe, TV in telefoni, »kmalu«); prototip (faza 01): `prototypes/vrazja-gostilna/`.
-> **Odločitvi A in B: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je narejen, prompti za sklop 3 (06–08) so napisani; 06 in 07 sta narejena, **na vrsti je 08**.
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **8/17**. Igra: `games/vrazja-gostilna/` (solo z boti, sobe, TV in telefoni, v živo); prototip (faza 01): `prototypes/vrazja-gostilna/`.
+> **Odločitvi A in B: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je narejen, prompti za sklop 3 (06–08) so napisani; vsi so narejeni, igra je **objavljena**. Naslednji korak: napiši prompte za sklop 4 (09–13).
 >
 > Izvor: N25 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md) (uporabnikova ideja). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -84,7 +84,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | **Sklop 3: objava** | | | | | | |
 | 06 | [mini igre 4–6](06-mini-igre.md) | Grabi vrč (blef), Potegni klop (ekipi), Mačka v kleti (eden proti vsem) | B | 6 mini iger | ✅ | `71a9079` |
 | 07 | [gostilničar in vrag](07-gostilnicar.md) | trgovina s predmeti, več pravil in stav, več zbadljivk | 06 | 6 predmetov, 12 pravil, 6 stav | ✅ | `7f1bef6` |
-| 08 | [grafika in **objava**](08-objava.md) | AI grafika z rezervo, zvok, hub (kovanci, XP, dosežki, naslovna slika) | 07 | pogoj objave (spodaj) | ⬜ | |
+| 08 | [grafika in **objava**](08-objava.md) | AI grafika z rezervo, zvok, hub (kovanci, XP, dosežki, naslovna slika) | 07 | pogoj objave (spodaj) | ✅ | `HASH08` |
 | **Sklop 4: širitev** | | | | | | |
 | 09 | mini igre 7–9 | tri nove | 08 | 9 mini iger | ⬜ | |
 | 10 | mini igre 10–12 | tri nove, brez ponavljanja v partiji | 09 | 12 mini iger | ⬜ | |
@@ -190,6 +190,16 @@ odgovore, če pridejo, upošteva naslednja faza.
   vragovih menjav (stoli, slepi stol) pa ne. Zbadljivke (127) izbere motor iz semena in jih nosi v dogodku, zato so na vseh napravah enake.
 - **07, telefon:** pas gostov z ikonami predmetov je pri 8 igralcih razširil zaslon čez rob, izbire pa so segle pod njega. Pravilo je zdaj v svoji vrstici, plošča se umakne izbiram.
 - **07, za 08:** največji `korak` 3,0 kB. Preizkus z ljudmi, pravim telefonom in pravo Supabase še manjka.
+
+- **08, slike:** 14 slik (vrag 5, predmeti 6, ozadja 3; 586 KB) in naslovna; brez njih igra ostane pri SVG in emoji. Ozadja so zatemnjena v CSS, da sta plošča in besedilo berljiva.
+- **08, nagrade:** kratka partija da polovico XP, partija z manj kot 4 krogi nič. Oznaka oddane partije je v `localStorage` po uporabniku (načrt je predvidel `sessionStorage`), ker mora preživeti tudi zaprtje zavihka.
+  Polja `tops`, `buys` in `loan` so v stanju partije, zato dosežke pravilno izračuna tudi igralec, ki se je vrnil po osvežitvi.
+- **08, dosežki:** predlagani »trije ključi v enem krogu« se v 750 partijah z boti ni zgodil niti enkrat, zato je dosežek »dva ključa v enem krogu« (1,7–2,5 %). Skrita: Drobni tisk (0,1–0,4 %) in Dolžnik (1,4–6,6 %).
+- **08, podelitev:** najboljših trenutkov pri dveh igralcih ni v ~10 % partij (pri 4 in 8 v 0–5 %); vrstni red je takrat na sredini.
+- **08, preizkus v brskalniku (offline):** solo 2, 4 in 8 (telefon pokončno in ležeče, namizje), soba s TV-jem in dvema telefonoma do konca, osvežitev telefona, zaprt TV kot host, igra brez slik. Vsaka naprava nagrado odda enkrat; v sobi se je en zapis zaradi omejitve spodaj izgubil.
+  Brskalnik zavihek v ozadju po ~5 minutah zamrzne: sedež prevzame bot, ob vrnitvi ga igralec takoj dobi nazaj.
+- **08, prava Supabase (dva profila in TV):** soba s TV-jem do konca, TV kot host odšel sredi partije in se vrnil kot zaslon, telefona končala hkrati; vsak ima natanko en zapis partije, XP, kovancev, dosežkov in statistike (tudi po osvežitvi), TV nobenega. Preizkusni računi so izbrisani.
+- **08, znana omejitev huba (ne te igre):** če v offline načinu dva zavihka istega brskalnika končata v isti milisekundi, lahko lokalni adapter en zapis nagrade izgubi (branje in pisanje brez ključavnice). Supabase tega nima.
 
 - **Priprava sklopa 3 (22. 12. 2026):** `net/mini.js` je za skupne igre še vezan na pladenj (`mugs`, `fall`), to odpravi 06. Zbadljivke izbira vsaka naprava sama, zato se
   TV in telefon razlikujeta; to odpravi 07. Trajanje pri 8 igralcih je že 17 min, zato trgovina ustavi le tistega, ki lahko kaj kupi. Pri eden proti vsem je sam

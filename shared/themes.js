@@ -27,6 +27,7 @@ export const THEMES = {
   minigolf3d: ['#8df06a', '#2f9a45'],
   'alu-obramba': ['#ffb35c', '#4a7fb0'],
   'optikova-hisa': ['#e2b25a', '#8a4f22'],
+  'vrazja-gostilna': ['#ff9a5c', '#8a2a1a'],
 };
 
 const ART_DIR = new URL('../games/hub/art/img/', import.meta.url).href;

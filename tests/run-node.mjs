@@ -6,6 +6,8 @@ import { readFile } from 'node:fs/promises';
 import { runAll } from './tests.js';
 import { planckNode } from './planck-node.mjs';
 import { marks } from '../games/optikova-hisa/rewards.js';
+import { marks as gostilnaMarks } from '../games/vrazja-gostilna/rewards.js';
+import { createGame as createGostilna } from '../games/vrazja-gostilna/engine/game.js';
 
 /* Dolge simulacije (čez ~3 s), ki jih --hitro izpusti. Nov dolg test dodaj sem (izpis »Najdaljši« na koncu pomaga). */
 const SLOW = [
@@ -121,6 +123,8 @@ for (const m of (await readFile(new URL('games/herodle/collection.js', root), 'u
 // Optikova hiša: dosežki iz napredka (rewards.js → marks) in iz tabele korakov (['unlock', '…'])
 for (const key of Object.keys(marks({ rooms: {}, mixed: {}, shards: [], ends: [] }, { last: {} }))) codeAch.push({ game: 'optikova-hisa', key, file: 'games/optikova-hisa/rewards.js' });
 for (const m of (await readFile(new URL('games/optikova-hisa/rewards.js', root), 'utf8')).matchAll(/\['unlock', '([a-z0-9_-]+)'\]/g)) codeAch.push({ game: 'optikova-hisa', key: m[1], file: 'games/optikova-hisa/rewards.js' });
+// Vražja gostilna: dosežki iz končnega stanja (rewards.js → marks)
+for (const key of Object.keys(gostilnaMarks(createGostilna({ players: [{ name: 'A' }, { name: 'B' }] }), 0, 1))) codeAch.push({ game: 'vrazja-gostilna', key, file: 'games/vrazja-gostilna/rewards.js' });
 for (const c of kroglaCups.cups || []) if (c.ach) codeAch.push({ game: 'krogla', key: c.ach, file: 'games/krogla/levels/cups.json' });
 
 const t0 = Date.now();

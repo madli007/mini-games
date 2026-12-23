@@ -3,6 +3,7 @@ import { KINDS, marks } from '../engine/marks.js';
 import { DUEL, EXTRA, act, ahead, legal, price, standings, toKey } from '../engine/game.js';
 import { BETS, ITEMS } from '../engine/items.js';
 import { again, prompt } from '../engine/lines.js';
+import { itemHTML } from '../art/pictures.js';
 import * as B from './board.js';
 import * as sound from './sound.js';
 import { Quit, coin, esc, plural } from './util.js';
@@ -61,17 +62,17 @@ export async function choose(s, me, { say, signal }) {
       const next = `${p.boost ? ' (+3)' : ''}${p.wet ? ' (−3)' : ''}`;
       const v = await q([
         ...list.filter(a => a.type === 'roll').map(a => ({ value: a, main: !a.extra, html: a.extra ? `Dodaj kocko<small>plačaš ${coin(EXTRA)}</small>` : `Vrzi kocko${next}` })),
-        ...p.items.map(k => { const can = list.some(a => a.item === k); return { value: { pick: k }, off: !can, cls: 'item', html: `${ITEMS[k].icon} ${ITEMS[k].name}<small>${k === 'cesen' ? 'deluje sam' : s.used ? 'en predmet na potezo' : can ? 'uporabi' : 'zdaj ni cilja'}</small>` }; }),
+        ...p.items.map(k => { const can = list.some(a => a.item === k); return { value: { pick: k }, off: !can, cls: 'item', html: `${itemHTML(k, ITEMS[k])} ${ITEMS[k].name}<small>${k === 'cesen' ? 'deluje sam' : s.used ? 'en predmet na potezo' : can ? 'uporabi' : 'zdaj ni cilja'}</small>` }; }),
       ]);
       if (!v.pick) return v;
-      say(`${hint(`${ITEMS[v.pick].icon} ${ITEMS[v.pick].name}:`)} ${ITEMS[v.pick].short}.`, 'laugh');
+      say(`${hint(`${itemHTML(v.pick, ITEMS[v.pick])} ${ITEMS[v.pick].name}:`)} ${ITEMS[v.pick].short}.`, 'laugh');
       const a = await q([...targets(s, v.pick, list.filter(o => o.item === v.pick)), { ...BACK, cls: v.pick === 'kocka' || v.pick === 'sod' ? 'b4' : s.players.length > 5 ? 'man' : '' }]);
       if (a) return a;
     }
   }
   if (s.phase === 'shop') {
     say(`${again(s, 'shop')} ${hint(`Imaš ${coin(p.coins)}.${s.round === s.rounds ? ' Zadnji krog: nove poteze ne bo več.' : ''}`)}`);
-    return q(list.map(a => ({ value: a, cls: 'item', html: a.item === 'ne' ? 'Nič, hvala' : `${ITEMS[a.item].icon} ${ITEMS[a.item].name} · 🪙${ITEMS[a.item].price}<small>${ITEMS[a.item].short}</small>` })));
+    return q(list.map(a => ({ value: a, cls: 'item', html: a.item === 'ne' ? 'Nič, hvala' : `${itemHTML(a.item, ITEMS[a.item])} ${ITEMS[a.item].name} <span class="nb">· 🪙${ITEMS[a.item].price}</span><small>${ITEMS[a.item].short}</small>` })));
   }
   if (s.phase === 'fork') {
     say(`Razcep! Ostane ti še ${plural(s.steps, 'korak', 'koraka', 'koraki', 'korakov')}. Kam?`);

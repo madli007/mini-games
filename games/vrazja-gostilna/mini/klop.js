@@ -71,7 +71,7 @@ export default {
       place();
       const a = Math.round(points[sides.indexOf(0)]), b = Math.round(points[sides.indexOf(1)]), mine = seat && all[me] != null && ctx.human(me) ? ` · ti ${Math.round(all[me])}` : '';
       tell.textContent = `${a === b ? 'Izenačen poteg' : a > b ? '◀ Levi močneje' : 'Desni močneje ▶'}: ${a} : ${b}${mine}`;
-      sound.play('les', 0.6, 0.9);
+      sound.play('les', 0.6, 0.9); sound.tone(120, 0.45, { type: 'sawtooth', gain: 0.07, to: 85 });
       await ctx.wait(LIVE.reveal);
     }
   },
