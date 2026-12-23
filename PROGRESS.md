@@ -4187,3 +4187,7 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Pri pultu se kupi eden od treh predmetov (skupaj 6), vrag ima 12 pravil, 6 stav in 127 zbadljivk, ki so na vseh napravah enake. Pri 7 in 8 igralcih je privzetih 6 krogov. Igra ostaja `"soon"`.
 - Preverjeno: 100 testov igre v 12 s, vsi testi 1142/1142 (260 s); simulacija 500 partij pri 2, 4, 6 in 8; v brskalniku solo (telefon pokončno in ležeče, namizje), TV s 3 telefoni do konca, nakup vseh predmetov, odhod hosta in osvežitev telefona med nakupom. Izbire so brez pomikanja tudi pri 8 igralcih.
 - Ni doseženo: menjav vodstva pri 4 igralcih 0,87 (cilj 1,0). Ni preverjeno: igra z ljudmi, pravi telefon in TV, prava Supabase. Podrobnosti: dnevnik v `prompts/vrazja-gostilna/NACRT.md`. Naslednje: faza 08.
+
+## Arkana: jasnejši boj in Zveza (veja arkana-jasnost-boja, 23. 12. 2026)
+
+- Prijavi »Coprnica z metlo ni naredila 500« in »−200 pri napadu na medveda« sta po pravilih pravilni (ni druge Coprnice; Straža: tarča je bil Hrast z OBR 1900). Popravljen je prikaz: dogodek `noeffect` (napis in dnevnik), stanje Zveze ob karti, napoved napada z izračunom na sami tarči.

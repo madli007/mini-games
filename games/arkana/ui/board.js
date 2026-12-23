@@ -379,6 +379,12 @@ export class DuelView {
     if (slot?.stun) extra.push('Ne more napadati.');
     if (L?.zone === 'spells' && L.p === this.me && slot?.down && slot.turn >= s.turn && !hidden) extra.push('Aktivirati jo je mogoče šele od naslednje poteze.');
     if (!hidden && d.type === 'bitje' && d.level >= 5) extra.push(`Raven ${d.level}: za priklic moraš darovati svoja bitja s skupno ravnjo vsaj ${d.level}.`);
+    // Zveza: ali pogoj ta hip drži (na mojih kartah v roki in na polju)
+    const rod = !hidden && L?.p === this.me && (L.zone === 'hand' || L.zone === 'field') && (d.effects || []).find(f => f.condition?.zveza && (L.zone === 'hand' || f.trigger !== 'onSummon'))?.condition.zveza;
+    if (rod) {
+      const mate = s.players[this.me].field.find(x => x && !x.down && x.uid !== uid && defOf(s, x.uid).rod === rod);
+      extra.push(mate ? `✔ Zveza zdaj velja: na polju je ${nameOf(s, mate.uid)}.` : `✖ Zveza zdaj ne velja: na polju nimaš drugega odkritega bitja rodu ${rod}, zato učinka ne bo.`);
+    }
     const card = hidden ? backHTML({ size: 'l', back: L ? this.cos(L.p, 'back') : '' }) : cardHTML(d, { size: 'l', atk: st?.atk, def: st?.def });
     const side = `${hidden ? '<p class="mg-muted">Obrnjena karta. Kaj je, izveš, ko se razkrije.</p>' : `<p class="mg-small mg-muted" style="margin:0">${esc(typeLine(d))} · ${RARITY_NAME[d.rarity]}${d.level ? ` · raven ${d.level}` : ''}</p>`}
         ${hidden ? '' : `<div class="ak-peek__text">${textOf(d).lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`}
@@ -650,8 +656,9 @@ export class DuelView {
       el?.classList.add('is-target');
       if (el && t.badge) {
         const b = document.createElement('span');
-        b.className = 'ak-tbadge ak-tbadge--' + t.badge.cls;
+        b.className = `ak-tbadge ak-tbadge--${t.badge.cls}${t.badge.def ? ' is-def' : ''}`;
         b.textContent = t.badge.txt;
+        if (t.badge.sub) { const i = document.createElement('small'); i.textContent = t.badge.sub; b.appendChild(i); }
         (el.classList.contains('ak-card') ? el.parentElement : el).appendChild(b);
       }
       const seat = el?.closest('[data-seat]')?.dataset.seat;
@@ -759,12 +766,19 @@ export class DuelView {
         const field = s.players[q].field.filter(Boolean);
         return field.length && list.filter(a => a.tp === q).length < field.length;
       });
-      if (guarded) note = `Straža: najprej moraš napasti ${list.filter(a => a.target !== 'direct').map(a => nameOf(s, a.target)).join(' ali ')}.`;
+      if (guarded) note = `Straža: najprej moraš napasti ${list.filter(a => a.target !== 'direct').map(a => `${nameOf(s, a.target)} (${this.shield(a.target).txt})`).join(' ali ')}. Drugih bitij zdaj ne moreš napasti.`;
       else if (list.every(a => a.target === 'direct')) note = 'Nasprotnik nima bitij — napadeš neposredno njegovo vitalnost.';
     }
-    this.targeting = { label, note, from: attack ? list[0].uid : null, options: list.map(a => ({ key: a.target === 'direct' ? 'direct:' + this.D(a.tp) : a.target, action: a, badge: attack ? this.predict(a) : null })) };
+    this.targeting = { label, note, from: attack ? list[0].uid : null, options: list.map(a => ({ key: a.target === 'direct' ? 'direct:' + this.D(a.tp) : a.target, action: a, badge: attack ? this.badgeOf(a) : null })) };
     this.hideFloat();
     this.render();
+  }
+
+  /** Vrednost, proti kateri se meri napad na bitje: NAP v napadu, OBR v obrambi. */
+  shield(uid) {
+    const s = this.view, L = locate(s, uid), T = stats(s, uid);
+    const def = s.players[L.p].field[L.i].pos === 'def';
+    return { def, txt: def ? `OBR ${T.def}` : `NAP ${T.atk}` };
   }
 
   /** Napoved izida napada (pred morebitnimi zankami in učinki). */
@@ -788,6 +802,14 @@ export class DuelView {
       if (A < T.def) return { txt: `−${T.def - A} tebi`, cls: 'bad' };
       return { txt: 'brez učinka', cls: 'mid' };
     } catch { return null; }
+  }
+
+  /** Napoved z izračunom: »−200 tebi« in pod njo »1700 : OBR 1900«. */
+  badgeOf(a) {
+    const b = this.predict(a);
+    if (!b || a.target === 'direct' || defOf(this.view, a.target, 'creature').unknown) return b;
+    const sh = this.shield(a.target);
+    return { ...b, def: sh.def, sub: `${stats(this.view, a.uid).atk} : ${sh.txt}` };
   }
 
   async preview(uid) {
@@ -1138,6 +1160,7 @@ export class DuelView {
         if (c && t) this.float(c, t, (e.atk || e.def) < 0 ? 'dmg' : 'heal');
       }
       if (e.t === 'negate') this.banner('Preklicano!');
+      if (e.t === 'noeffect') this.float(R.querySelector(`[data-uid="${e.uid}"]`), e.zveza ? `Brez zveze (${e.zveza})` : 'Pogoj ni izpolnjen', 'info');
       if (e.t === 'wake') { const c = R.querySelector(`[data-uid="${e.uid}"]`); if (c) { G?.pulse(c, elOf(e.uid), { k, quick, up: true }); c.classList.add('ak-anim-wake'); setTimeout(() => c.classList.remove('ak-anim-wake'), 900); } SND.play('buff'); }
       if (e.t === 'rule') { this.root.querySelector('[data-rulebar]')?.classList.add('ak-anim-flash'); setTimeout(() => this.root.querySelector('[data-rulebar]')?.classList.remove('ak-anim-flash'), 700); }
       if (e.t === 'turn' && e.turn > 1) { this.banner(this.tv ? `Na potezi: ${this.nm(e.p)}` : e.p === this.me ? 'Tvoja poteza' : this.quad ? `${this.ally(e.p) ? '🤝 ' : ''}${this.nm(e.p)}` : 'Poteza nasprotnika'); this.showSeat(e.p); }
@@ -1265,6 +1288,7 @@ export class DuelView {
       case 'discard': this.addLog(`${who(e.p)}: odvržena karta ${n(e.uid)}.`); break;
       case 'mill': this.addLog(`Iz decka v Pozabo: ${n(e.uid)}.`); break;
       case 'search': this.addLog(`${who(e.p)}: karta iz decka v roko.`); break;
+      case 'noeffect': this.addLog(`${n(e.uid)}: brez učinka — ${e.zveza ? `na polju ni še enega odkritega bitja rodu ${e.zveza}` : 'pogoj ni izpolnjen'}.`, 'hl'); break;
       case 'wake': this.addLog(`Prebujenje: ${n(e.uid)}.`, 'hl'); break;
       case 'rule': this.addLog(`Pravilo pokrajine: ${{ damage: 'škoda', heal: 'zdravljenje', draw: 'dodatna karta' }[e.action] || e.action} (${who(e.p)}).`, 'hl'); break;
       case 'lose': this.addLog(e.reason === 'deck' ? `${who(e.p)}: prazen deck!` : e.reason === 'concede' ? `${who(e.p)}: predaja.` : `${who(e.p)}: vitalnost 0.`, 'hl'); break;

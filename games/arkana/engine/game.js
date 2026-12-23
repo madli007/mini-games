@@ -497,7 +497,11 @@ function conditionOk(s, p, c, ctx) {
 /** Izvedi en učinek. src = { uid, p } (lastnik učinka). */
 function runEffect(s, src, f, ctx, ev) {
   if (s.winner != null) return;
-  if (f.condition && !conditionOk(s, src.p, f.condition, { ...ctx, src: src.uid })) return;
+  if (f.condition && !conditionOk(s, src.p, f.condition, { ...ctx, src: src.uid })) {
+    // igralec mora videti, zakaj se ni zgodilo nič (učinki ob začetku/koncu poteze bi se ponavljali, zato molčijo)
+    if (f.trigger !== 'onTurnStart' && f.trigger !== 'onTurnEnd') ev.push({ t: 'noeffect', uid: src.uid, p: src.p, zveza: f.condition.zveza || null });
+    return;
+  }
   const who = f.target === 'self' ? src.p : oppOf(s, src.p);
   ev.push({ t: 'effect', uid: src.uid, p: src.p, action: f.action });
   switch (f.action) {
