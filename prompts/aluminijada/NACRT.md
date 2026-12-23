@@ -202,7 +202,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 |---|---|---|---|---|---|---|
 | **Sklop 1: jedro** | | | | | | |
 | 01 | [motor in prva tekma](01-motor.md) | teren, gibanje, vrv, veter, 4 orožja, poteze | — | tekma v dvoje na eni napravi, tudi na telefonu; ponovljivost v testih | ✅ | `9b999bc` |
-| 02 | [prikaz](02-prikaz.md) | senčilnik terena, animiran kovinar, kamera, učinki, zvok | 01 | pravi videz, 60 FPS na namizju | ✅ | `COMMIT` |
+| 02 | [prikaz](02-prikaz.md) | senčilnik terena, animiran kovinar, kamera, učinki, zvok | 01 | pravi videz, 60 FPS na namizju | ✅ | `836a14f` |
 | 03 | [pravila in 12 orožij](03-pravila.md) | zaboji, mine, dvig vode, 7 novih orožij, nastavitve, 2–10 ekip | 02 | cela tekma od menija do podelitve | ⬜ | |
 | 04 | [boti in simulator](04-boti.md) | štiri težavnosti, ravnovesje s številkami | 03 | **solo proti botom** | ⬜ | |
 | | **Odločitev A** | nadaljuj / popravi: gibanje, vrv, namerjanje, tempo | 04 | | | |
