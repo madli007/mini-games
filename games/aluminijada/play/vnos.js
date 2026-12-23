@@ -5,6 +5,8 @@ import { LEVO, DESNO, SKOK, GOR, DOL } from '../engine/unit.js';
 
 const KEYS = { ArrowLeft: LEVO, KeyA: LEVO, ArrowRight: DESNO, KeyD: DESNO, Enter: SKOK, NumpadEnter: SKOK, KeyW: SKOK, ArrowUp: GOR, ArrowDown: DOL };
 const CHARGE = 100 / 80;        // moč na korak: polna v 1,3 s
+/** Hitrost ↑ ↓ (enot kota na korak): premor po prvem pritisku, začetek, pospešek, največ. Tipke so hitre, gumba ▲ ▼ na telefonu sta za fino nastavitev. */
+const TURN = { tipke: { wait: 6, from: 2, acc: 0.15, max: 7 }, dotik: { wait: 14, from: 0.3, acc: 0.05, max: 4.5 } };
 const norm = a => ((a % 1024) + 1024) % 1024;
 
 export class Vnos {
@@ -140,7 +142,8 @@ export class Vnos {
       const d = (m & GOR ? 1 : 0) - (m & DOL ? 1 : 0);
       if (d) {
         // prvi pritisk premakne za eno enoto (0,35°), držanje pospešuje
-        this.frac += this.hold === 0 ? 1 : this.hold < 14 ? 0 : Math.min(4.5, 0.3 + (this.hold - 14) * 0.05); this.hold++;
+        const v = this.src === 'dotik' ? TURN.dotik : TURN.tipke;
+        this.frac += this.hold === 0 ? 1 : this.hold < v.wait ? 0 : Math.min(v.max, v.from + (this.hold - v.wait) * v.acc); this.hold++;
         const n = Math.floor(this.frac); this.frac -= n;
         if (n) {
           const now = this.now, right = u.dir > 0;
