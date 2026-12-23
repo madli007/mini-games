@@ -50,7 +50,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 |---|---|---|---|---|
 | Arkana za družbo | 3/5 ([načrt](arkana-druzba/NACRT.md)) | 104 ✅ → 99 ✅ → 100 ✅ → 103 ✅ → 101 draft (101 in 102 neodvisna) | TV, turnirski večer, draft, zgodbe kart, glasba (prompti 99–103) | veliko |
 | Nočna straža | 1/18 ([načrt](nocna-straza/NACRT.md)) | **čaka odločitev A** (uporabnik): nadaljuj / popravi / opusti | prototip je v `prototypes/nocna-straza/`; po »nadaljuj« je naslednji korak »napiši sklop 2 (faze 02–06)« | — |
-| Vražja gostilna | 8/17 ([načrt](vrazja-gostilna/NACRT.md)) | naslednji korak: »napiši sklop 4 (faze 09–13)« | igra je v živo; sledijo nove mini igre, druga plošča Klet, liki s kozmetiko in boti z značajem | — |
+| Vražja gostilna | 8/17 ([načrt](vrazja-gostilna/NACRT.md)) | [09 · mini igre 7–9](vrazja-gostilna/09-mini-igre.md), nato po vrsti 10–13 | igra je v živo; 09 doda preverjanje različice v sobi in tri mini igre (spomin, štetje, ciljanje), sledijo še tri, plošča Klet, gostje s kozmetiko in boti z značajem | srednje |
 
 ## Vsi prompti
 
@@ -161,7 +161,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 103 | [arkana-zvok](arkana-druzba/05-zvok.md) | Arkana: glasba po elementih (CC0 ali proceduralna), stopnjevanje, vzkliki botov, manjkajoči zvoki dogodkov | 11/11 | ✅ | `e94c417` | 77 ✅ (99 ✅) |
 | 104 | [gost](104-gost.md) | Hub: način gost (igranje brez vzdevka, lokalni adapter, brez baze) in TV naprava (`?tv=1` brez računa, profil `kind = 'naprava'` brez XP/lestvic, sedeži brez naprav), poenoten TV v 10 igrah | — | ✅ | `1c71e89` | 01 ✅ |
 | — | [nocna-straza](nocna-straza/NACRT.md) | Nočna straža: taktika s kartami in porivanjem za enega igralca; prototip, prvo poglavje, nato baza (velika serija, faza 01 narejena, čaka odločitev A) | 1/18 | 🟡 | `73f75f5` | 01 ✅ |
-| — | [vrazja-gostilna](vrazja-gostilna/NACRT.md) | Vražja gostilna: namizna igra z mini igrami za 2–8, vrag spreminja pravila, zadnji spremeni ploščo (velika serija, faze 01–08 narejene, objavljena; sklop 4 še ni napisan) | 8/17 | 🟡 | `7f1bef6`, `c7d6cc7` | 08 ✅ |
+| — | [vrazja-gostilna](vrazja-gostilna/NACRT.md) | Vražja gostilna: namizna igra z mini igrami za 2–8, vrag spreminja pravila, zadnji spremeni ploščo (velika serija, faze 01–08 narejene, objavljena; prompti 09–13 napisani) | 8/17 | 🟡 | `7f1bef6`, `c7d6cc7` | 08 ✅ |
 | — | [optikova-hisa](optikova-hisa/NACRT.md) | Optikova hiša: escape room s štirimi lečami za 1–4, kampanja 12 sob, premešane sobe in dnevna soba (velika serija, objavljena) | 12/12 | ✅ | `d03dfcf`, `12d44a7`, `cc7187b`, `451282b`, `f82474d`, `05c8285`, `3df8c94`, `4c431ba`, `a9aa4b2`, `b5d4745`, `08e387f`, `db4c379`, `325a12a` | — |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 

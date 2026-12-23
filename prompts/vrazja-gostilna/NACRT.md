@@ -1,7 +1,7 @@
 # Vražja gostilna — načrt serije
 
 > **Stanje:** načrt napisan 22. 12. 2026, narejeno **8/17**. Igra: `games/vrazja-gostilna/` (solo z boti, sobe, TV in telefoni, v živo); prototip (faza 01): `prototypes/vrazja-gostilna/`.
-> **Odločitvi A in B: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je narejen, prompti za sklop 3 (06–08) so napisani; vsi so narejeni, igra je **objavljena**. Naslednji korak: napiši prompte za sklop 4 (09–13).
+> **Odločitvi A in B: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je narejen, sklop 3 (06–08) je narejen, igra je **objavljena**. Prompti za sklop 4 (09–13) so napisani, **na vrsti je 09**.
 >
 > Izvor: N25 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md) (uporabnikova ideja). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -86,11 +86,11 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 07 | [gostilničar in vrag](07-gostilnicar.md) | trgovina s predmeti, več pravil in stav, več zbadljivk | 06 | 6 predmetov, 12 pravil, 6 stav | ✅ | `7f1bef6` |
 | 08 | [grafika in **objava**](08-objava.md) | AI grafika z rezervo, zvok, hub (kovanci, XP, dosežki, naslovna slika) | 07 | pogoj objave (spodaj) | ✅ | `c7d6cc7` |
 | **Sklop 4: širitev** | | | | | | |
-| 09 | mini igre 7–9 | tri nove | 08 | 9 mini iger | ⬜ | |
-| 10 | mini igre 10–12 | tri nove, brez ponavljanja v partiji | 09 | 12 mini iger | ⬜ | |
-| 11 | druga plošča: Klet | nova oblika in ena nova mehanika plošče | 08 | izbira plošče | ⬜ | |
-| 12 | gostje | izbira lika, videz, kozmetika v trgovini | 08 | 8 likov | ⬜ | |
-| 13 | boti z značajem | težavnosti in boti za vse mini igre | 10 | ravnovesje s simulacijo | ⬜ | |
+| 09 | [mini igre 7–9](09-mini-igre.md) | različica igre v sobi; Naročilo (spomin), Kdo je še notri (štetje), Cekin na tarčo (ciljanje) | 08 | 9 mini iger, pri dveh igralcih 7 | ⬜ | |
+| 10 | [mini igre 10–12](10-mini-igre.md) | Še eno rundo (tveganje), Zamašek v gol (ekipi), Kotaljenje sodov (eden proti vsem); raznolik izbor | 09 | 12 mini iger, v partiji brez ponavljanja | ⬜ | |
+| 11 | [druga plošča: Klet](11-klet.md) | plošča kot podatek; osmica, po kateri hodi vrag in polni mošnjo | 08 (najbolje po 10) | izbira plošče, Gostilna nespremenjena | ⬜ | |
+| 12 | [gostje](12-gostje.md) | izbira gosta, portreti, vrčki in kocke v trgovini | 08 (najbolje po 11) | 8 gostov, 12 predmetov | ⬜ | |
+| 13 | [boti z značajem](13-boti.md) | tri težavnosti, značaj v mini igrah, ravnovesje celote | 10, 11 (gostje iz 12, če so) | ravnovesje s simulacijo | ⬜ | |
 | **Sklop 5: dokončanje** | | | | | | |
 | 14 | mini igre 13–16 | štiri nove | 10 | 16 mini iger | ⬜ | |
 | 15 | tretja plošča: Podstrešje | nova oblika in mehanika | 11 | tri plošče | ⬜ | |
@@ -99,6 +99,14 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 
 **Objava (faza 08):** cela partija 2–8 igralcev od začetka do konca, 6 mini iger, TV in telefoni, prenos hosta, solo z boti in
 offline, konzola brez napak, uporabnik potrdi. Do takrat `"soon"` in brez oddajanja v hub.
+
+## Po objavi (velja za faze 09–17)
+
+- **Igra je v živo.** Vsak push jo takoj spremeni vsem, zato mora biti `main` po vsaki fazi igralen. Push samo na uporabnikovo željo; nedokončano fazo pusti brez commita ali na veji.
+- **Različica:** naprave v isti sobi imajo lahko različno staro kodo. Od faze 09 je v nastavitvah sobe in v `koraku` `VERSION`; poveča jo vsaka faza, ki doda mini igro, ploščo ali polje v stanju. Različni napravi ne igrata skupaj.
+- **Napredek igralcev ostane:** ključev statistike v `game_saves` in ključev dosežkov ne preimenuj. Dosežek naj z novo vsebino ne postane težji.
+- **Prava baza** (vrstice v `shop_items`, preizkus s profili) samo po dovoljenju uporabnika. Testne račune nato izbriši po id-ju in preveri, da ni ostankov.
+- Faze 09–13 posegajo v iste datoteke (`engine/game.js`, `engine/minis.js`, `net/`), zato tečejo **ena za drugo**, ne vzporedno. Priporočen vrstni red je po številkah.
 
 ## Odločitev po prototipu
 
@@ -200,6 +208,13 @@ odgovore, če pridejo, upošteva naslednja faza.
   Brskalnik zavihek v ozadju po ~5 minutah zamrzne: sedež prevzame bot, ob vrnitvi ga igralec takoj dobi nazaj.
 - **08, prava Supabase (dva profila in TV):** soba s TV-jem do konca, TV kot host odšel sredi partije in se vrnil kot zaslon, telefona končala hkrati; vsak ima natanko en zapis partije, XP, kovancev, dosežkov in statistike (tudi po osvežitvi), TV nobenega. Preizkusni računi so izbrisani.
 - **08, znana omejitev huba (ne te igre):** če v offline načinu dva zavihka istega brskalnika končata v isti milisekundi, lahko lokalni adapter en zapis nagrade izgubi (branje in pisanje brez ključavnice). Supabase tega nima.
+
+- **Priprava sklopa 4 (23. 12. 2026):** pregled kode pred pisanjem je pokazal štiri stvari, ki jih načrt ni predvidel. (1) Sporočila v sobi ne nosijo različice igre; po objavi je to tveganje, odpravi ga 09.
+  (2) Pri dveh igralcih so dovoljene samo 4 mini igre za 7 krogov, zato so vse tri iz 09 primerne za dva. (3) Dosežek `vse-mini` bi se z vsako novo mini igro oddaljil; v 09 postane »šest različnih«.
+  (4) Plošča je vpisana v pet modulov, zato je prvi del 11 preureditev z dokazom, da se Gostilna ni spremenila. Izbira gosta uporabi `equipped`, ker soba nima lastnih podatkov igralca.
+- **Priprava sklopa 4, odločitve:** nova mehanika Kleti je vrag, ki lovi najbogatejšega, ker je vrag glavna posebnost igre (O3) in ker menjav vodstva pri 4 še vedno manjka (0,87; cilj 1,0). Gostje in kozmetika so samo videz.
+  Sklop ima pet faz namesto priporočenih 3–4, ker so 11–13 že pregledane v kodi; če faza 09 ali 10 kaj spremeni, najprej popravi naslednji prompt.
+- **Izhodišče za sklop 4 (300 partij z boti, 2 / 4 / 8 igralcev):** menjav vodstva 0,53 / 0,91 / 1,10, izenačenih po ključih 16 / 28 / 40 %, trajanje, če so vsi ljudje, 9,7 / 12,8 / 16,6 min.
 
 - **Priprava sklopa 3 (22. 12. 2026):** `net/mini.js` je za skupne igre še vezan na pladenj (`mugs`, `fall`), to odpravi 06. Zbadljivke izbira vsaka naprava sama, zato se
   TV in telefon razlikujeta; to odpravi 07. Trajanje pri 8 igralcih je že 17 min, zato trgovina ustavi le tistega, ki lahko kaj kupi. Pri eden proti vsem je sam
