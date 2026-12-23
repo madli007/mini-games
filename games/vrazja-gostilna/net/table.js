@@ -1,7 +1,8 @@
 /* VRAŽJA GOSTILNA — net/table.js: igra v sobi: lobby, vloga zaslona (TV, krmilnik, oboje), miza na tej napravi (vrsta korakov, izbire, čakanje, vzkliki, ura) in vrnitev po osvežitvi. Pravila mreže so v net/protocol.js. */
 import { hub, ui } from '../../../shared/hub.js';
 import * as storage from '../../../shared/storage.js';
-import { MAX_PLAYERS, MIN_PLAYERS, ROUNDS, current } from '../engine/game.js';
+import { MAX_PLAYERS, MIN_PLAYERS, ROUNDS, current, roundsFor } from '../engine/game.js';
+import { prompt as quip } from '../engine/lines.js';
 import { GUESTS } from '../engine/bots.js';
 import { marks as boardMarks } from '../engine/marks.js';
 import { momentsOf } from '../engine/moments.js';
@@ -9,7 +10,6 @@ import { ANNOUNCE, HELLO, ROOM, TV_PACE, podiumTime } from '../engine/tempo.js';
 import { choose, distances } from '../view/choose.js';
 import { createPlayer } from '../view/play.js';
 import { hidePicks, showPicks } from '../view/board.js';
-import { line } from '../view/devil.js';
 import { setQuiet } from '../view/sound.js';
 import { podium, turnText } from '../view/tv.js';
 import { COLORS, Quit, esc, wait } from '../view/util.js';
@@ -19,8 +19,8 @@ import { EMOTES, createNode } from './protocol.js';
 import { screenOf, seatList, tvDelay } from './roles.js';
 
 const $ = id => document.getElementById(id);
-/** Kratka partija ima 4 kroge. */
-const LENGTHS = { kratka: 4, obicajna: ROUNDS }, SIZE = 'vrazja-gostilna:soba-miza', LONG = 'vrazja-gostilna:soba-dolzina';
+/** Kratka partija ima 4 kroge, običajna je odvisna od velikosti mize (roundsFor). */
+const SHORT = 4, SIZE = 'vrazja-gostilna:soba-miza', LONG = 'vrazja-gostilna:soba-dolzina';
 /** Toliko časa po izginotju TV-ja (npr. osvežitev) telefon še ostane krmilnik. */
 const TV_GRACE = 3000;
 const newId = () => Math.random().toString(36).slice(2, 10);
@@ -117,7 +117,7 @@ export function createOnline({ session, show, finish, menu, quit, onScreen = () 
       settingsForm(el) {
         const size = storage.load(SIZE, 4), len = storage.load(LONG, 'obicajna');
         el.innerHTML = `<div class="mg-field"><label class="mg-label" for="lSize">Mest za mizo (prazna dobijo računalniški gostje)</label><select class="mg-select" id="lSize">${Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => i + MIN_PLAYERS).map(n => `<option ${n === size ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-          <div class="mg-field"><label class="mg-label" for="lLen">Dolžina partije</label><select class="mg-select" id="lLen"><option value="kratka">Kratka (krogov: ${LENGTHS.kratka})</option><option value="obicajna" ${len === 'kratka' ? '' : 'selected'}>Običajna (krogov: ${LENGTHS.obicajna})</option></select></div>`;
+          <div class="mg-field"><label class="mg-label" for="lLen">Dolžina partije</label><select class="mg-select" id="lLen"><option value="kratka">Kratka (krogov: ${SHORT})</option><option value="obicajna" ${len === 'kratka' ? '' : 'selected'}>Običajna (krogov: ${ROUNDS}, pri 7 in 8 igralcih ${roundsFor(8)})</option></select></div>`;
         return () => {
           const v = { size: +el.querySelector('#lSize').value, length: el.querySelector('#lLen').value };
           storage.save(SIZE, v.size); storage.save(LONG, v.length);
@@ -147,7 +147,7 @@ export function createOnline({ session, show, finish, menu, quit, onScreen = () 
     node = createNode({
       uid: hub.userId, gid: settings.gid, back, saved: old?.gid === settings.gid ? old.g : null,
       hostId: () => r.hostId, present: () => r.players.map(p => p.id), send: (t, p) => out.send(t, p),
-      make: () => ({ seats: seatList(r.seatPlayers(), settings.size), seed: settings.seed || settings.gid, rounds: query.rounds || LENGTHS[settings.length] || ROUNDS, mini: query.mini }),
+      make: () => ({ seats: seatList(r.seatPlayers(), settings.size), seed: settings.seed || settings.gid, rounds: query.rounds || (settings.length === 'kratka' ? SHORT : undefined), mini: query.mini }),
       save: g => storage.save(key, { gid: settings.gid, g }, 'session'),
       onStep: e => {
         if (screen === 'tv' && T.prev && e.events.length && !e.jump) { const m = momentsOf(T.prev, e.events); if (m.length) { T.moments.push(...m); storage.save(`${key}:trenutki`, { [settings.gid]: T.moments }, 'session'); } }
@@ -190,7 +190,7 @@ export function createOnline({ session, show, finish, menu, quit, onScreen = () 
     function waiting() {
       const s = n.state;
       if (!s || s.phase === 'end') return;
-      const tv = screen === 'tv', text = tv && !['mini', 'rule'].includes(s.phase) ? turnText(s, list[current(s)].name) : s.phase === 'mini' ? 'Takoj bo mini igra …' : s.phase === 'rule' ? 'Vrag si izmišljuje pravilo …' : current(s) === me ? 'Potrjujem izbiro …' : `Na potezi: <b>${esc(list[current(s)].name)}</b>`;
+      const tv = screen === 'tv', text = tv && !['mini', 'rule'].includes(s.phase) ? turnText(s, list[current(s)].name) : s.phase === 'mini' ? 'Takoj bo mini igra …' : s.phase === 'rule' ? 'Vrag si izmišljuje pravilo …' : current(s) === me ? 'Potrjujem izbiro …' : s.phase === 'shop' ? `Pri pultu: <b>${esc(list[current(s)].name)}</b>` : `Na potezi: <b>${esc(list[current(s)].name)}</b>`;
       const html = `<p class="wait">${text}<small>Do ključa: ${distances(s, me)}</small></p>`;
       const box = $('acts').querySelector('.waitbox');
       if (box) { if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; } return; }
@@ -232,7 +232,7 @@ export function createOnline({ session, show, finish, menu, quit, onScreen = () 
         }
         if (m === 'mini') {
           $('acts').innerHTML = '';
-          v.say('Dovolj sprehajanja. Mini igra!', 'laugh');
+          v.say(quip(s, 'mini'), 'laugh');
           await wait(Math.min(ANNOUNCE, Math.max(0, -n.mini.since)), ac.signal);
           await showMini(n.mini, { watch: f => { T.mini.add(f); return () => T.mini.delete(f); }, players: list, note: miniNote(s, me), signal: ac.signal, onQuit: quit, screen: () => screen, delay });
           return;                                            // naslednji korak pošlje host
@@ -257,7 +257,7 @@ export function createOnline({ session, show, finish, menu, quit, onScreen = () 
         if (!v || e.jump || steps() > 2) {
           const first = !v && !back;
           fresh(e.state); marks();
-          v.say(first ? line('start') : 'Kje smo ostali?', 'laugh');
+          v.say(first ? quip(e.state, 'start') : 'Kje smo ostali?', 'laugh');
           if (first) await wait(HELLO, signal);
           continue;
         }

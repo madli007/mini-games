@@ -2,6 +2,7 @@
 import { ui } from '../../../shared/hub.js';
 import { KINDS, marks } from '../engine/marks.js';
 import { standings } from '../engine/game.js';
+import { ITEMS, shopOf } from '../engine/items.js';
 import { best } from '../engine/moments.js';
 import { PODIUM } from '../engine/tempo.js';
 import { devilSVG } from './devil.js';
@@ -13,6 +14,8 @@ export function turnText(s, name) {
   const who = `<b>${esc(name)}</b>`, m = marks(s);
   if (s.phase === 'fork') return `${who} izbira pot: <b>${m.map(o => o.mark).join(' ali ')}</b>`;
   if (s.phase === 'power') return `${who} spreminja ploščo<span class="legend">${Object.entries(KINDS).map(([k, t]) => [t, m.filter(o => o.kind === k).map(o => o.mark).join(' ')]).filter(o => o[1]).map(([t, l]) => `<span>${t} <b>${l}</b></span>`).join('')}</span>`;
+  if (s.phase === 'shop') return `${who} izbira pri pultu<span class="legend">${shopOf(s).map(k => `<span>${ITEMS[k].icon} ${ITEMS[k].name} <b>${ITEMS[k].price}</b></span>`).join('')}</span>`;
+  if (s.phase === 'roll' && m.length) return `Na potezi: ${who}<span class="legend"><span>${ITEMS.sod.icon} sod lahko zapre <b>${m.map(o => o.mark).join(' ')}</b></span></span>`;
   return s.phase === 'bet' ? `${who} premišljuje o ponudbi` : s.phase === 'duel' ? `${who} izbira nasprotnika` : `Na potezi: ${who}`;
 }
 

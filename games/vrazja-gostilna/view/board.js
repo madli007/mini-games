@@ -1,5 +1,6 @@
 /* VRAŽJA GOSTILNA — view/board.js: plošča v SVG (miza, sveče, poti s smerjo, klet, most, sod, ključ, vrčki do 8 gostov) in animacije na njej. */
 import { BRIDGES, NODES, edges } from '../engine/board.js';
+import { fieldCoins } from '../engine/game.js';
 import { COLORS, esc, letter } from './util.js';
 
 const $ = id => document.getElementById(id);
@@ -42,7 +43,7 @@ export function drawBoard(s) {
   <circle cx="64" cy="67" r="4.500" fill="none" stroke="#b98a4c" stroke-width=".9" opacity=".35"/>
   <text x="37" y="40.500" style="font:italic 700 5px Georgia,serif" fill="#8c1d10" opacity=".8">Vražja gostilna</text>
   <g><path d="M80 40q3 6-1 13-10 3-20 7-14 4-25 7-9-1-7-10 2-7 11-8 9-3 17-5 12-5 25-4z" fill="url(#ck)" stroke="#5f5470" stroke-width="1"/><g clip-path="url(#cc)" fill="#4d4460" opacity=".55">${brick}</g><path d="M80 40q3 6-1 13-10 3-20 7-14 4-25 7-9-1-7-10 2-7 11-8 9-3 17-5 12-5 25-4z" fill="none" stroke="#120d18" stroke-width="1.600" opacity=".5"/><text x="65" y="46" style="font:italic 700 3.400px Georgia,serif" fill="#cbb8e6" transform="rotate(-14 65 46)">klet</text></g>
-  <g id="edges"></g>${NODES.map((n, i) => `<g class="node${CELLAR.includes(i) ? ' deep' : ''}"><circle cx="${n.x + 0.4}" cy="${n.y + 1.1}" r="5.200" fill="#0005"/><circle class="t t-${n.t}" cx="${n.x}" cy="${n.y}" r="5"/><path d="M${n.x - 3.4} ${n.y - 2.2}a4.100 4.100 0 0 1 6.800 0" fill="none" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".45"/><text x="${n.x}" y="${n.y + 0.2}" ${n.t === 'pult' ? 'style="font-size:8px"' : ''} fill="${n.t === 'pult' || n.t === 'pivo' ? '#2a160c' : '#fff'}">${SIGN[n.t]}</text></g>`).join('')}
+  <g id="edges"></g>${NODES.map((n, i) => `<g class="node${CELLAR.includes(i) ? ' deep' : ''}"><circle cx="${n.x + 0.4}" cy="${n.y + 1.1}" r="5.200" fill="#0005"/><circle id="nd${i}" class="t t-${n.t}" cx="${n.x}" cy="${n.y}" r="5"/><path d="M${n.x - 3.4} ${n.y - 2.2}a4.100 4.100 0 0 1 6.800 0" fill="none" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".45"/><text id="sg${i}" x="${n.x}" y="${n.y + 0.2}" ${n.t === 'pult' ? 'style="font-size:8px"' : ''} fill="${n.t === 'pult' || n.t === 'pivo' ? '#2a160c' : '#fff'}">${SIGN[n.t]}</text></g>`).join('')}
   ${candle(7.5, 11, 0)}${candle(94, 85, -0.7)}<rect x=".5" y="-4.500" width="99" height="93.500" rx="5" fill="url(#vg)" pointer-events="none"/>
   <g id="barrel"></g><g id="pieces">${s.players.map(p => `<g class="piece" id="pc${p.id}"><g><circle class="ring" r="5.600"/>${mugSVG(COLORS[p.id], letter(p.name))}</g></g>`).join('')}</g>
   <g id="key"><g>${KEY}</g></g><g id="picks"></g><g id="pops"></g>`;
@@ -52,6 +53,12 @@ export function drawLinks(s) {
   const b = BRIDGES[s.bridge], all = edges(s), back = s.rule === 'rikverc', deep = e => CELLAR.includes(e[0]) && CELLAR.includes(e[1]);
   $('edges').innerHTML = all.filter(e => e !== b).map(e => line(e, 'road') + line(e, 'path' + (deep(e) ? ' deep' : ''))).join('') + bridge(b) + `<g class="${back ? 'back' : ''}">${all.map(e => arrows(e, back)).join('')}</g>`;
   $('barrel').innerHTML = s.barrel ? barrel(s.barrel) : '';
+  NODES.forEach((n, i) => {                                // Obrnjena gostilna: polja pokažejo, kar res prinesejo
+    const d = fieldCoins(s, n.t);
+    if (!d) return;
+    $('sg' + i).textContent = d > 0 ? SIGN.plus : SIGN.minus;
+    $('nd' + i).setAttribute('class', `t t-${d > 0 ? 'plus' : 'minus'}`);
+  });
 }
 
 /* ------------------------------------------------------------ vrčki in ključ */
@@ -94,6 +101,15 @@ export function pop(n, text, good) {
   t.setAttribute('class', 'pop'); t.setAttribute('x', Math.max(12, Math.min(88, NODES[n].x))); t.setAttribute('y', Math.max(14, NODES[n].y - 7)); t.setAttribute('fill', good ? '#2f7d22' : '#c8321f'); t.textContent = text;
   $('pops').append(t);
   setTimeout(() => t.remove(), 1100);
+}
+/** Predmet (znak) poleti s polja na polje: nakup, uporaba proti drugemu. */
+export function fly(from, to, icon, ms = 700) {
+  const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'), a = NODES[from], b = NODES[to], up = Math.min(a.y, b.y) - 14;
+  t.setAttribute('class', 'fly'); t.textContent = icon;
+  $('pops').append(t);
+  const at = (x, y, k) => `translate(${f(x)}px, ${f(y)}px) scale(${k})`;
+  t.animate([{ transform: at(a.x, a.y - 7, 0.5) }, { transform: at((a.x + b.x) / 2, Math.max(4, up), 1.5) }, { transform: at(b.x, b.y - 7, 1) }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
+  setTimeout(() => t.remove(), ms + 250);
 }
 /** Tapljive oznake A, B, C na poljih (številka) ali poteh ([od, do]); brez onPick so samo za gledanje (TV). */
 export function showPicks(list, onPick = () => {}) {

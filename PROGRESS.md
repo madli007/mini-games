@@ -4181,3 +4181,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 ## Optikova hiša: objava (23. 12. 2026)
 
 - Igra je `"live"`: slike v commitu, držala v trgovini na pravi Supabase, preizkus z dvema testnima profiloma uspešen, naloge od 24. 12. 2026. Vsi testi: 1115 od 1116; padlo je le pravilo adventnega koledarja, igra je dodana med igre brez svojega dne (pravilo z 18. 12. 2026), sklop nato uspešen. Ni preverjeno: igra z ljudmi, pravi telefon, zvok na posluh.
+
+## Vražja gostilna: gostilničar, 12 pravil in 6 stav (serija vrazja-gostilna, faza 07, 23. 12. 2026)
+
+- Pri pultu se kupi eden od treh predmetov (skupaj 6), vrag ima 12 pravil, 6 stav in 127 zbadljivk, ki so na vseh napravah enake. Pri 7 in 8 igralcih je privzetih 6 krogov. Igra ostaja `"soon"`.
+- Preverjeno: 100 testov igre v 12 s, vsi testi 1142/1142 (260 s); simulacija 500 partij pri 2, 4, 6 in 8; v brskalniku solo (telefon pokončno in ležeče, namizje), TV s 3 telefoni do konca, nakup vseh predmetov, odhod hosta in osvežitev telefona med nakupom. Izbire so brez pomikanja tudi pri 8 igralcih.
+- Ni doseženo: menjav vodstva pri 4 igralcih 0,87 (cilj 1,0). Ni preverjeno: igra z ljudmi, pravi telefon in TV, prava Supabase. Podrobnosti: dnevnik v `prompts/vrazja-gostilna/NACRT.md`. Naslednje: faza 08.

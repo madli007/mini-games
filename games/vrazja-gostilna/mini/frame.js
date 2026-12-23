@@ -30,6 +30,8 @@ export const scoresHTML = (players, vals, me) => `<div class="scores">${players.
 export const headHTML = title => `<header><span>${title}</span><span data-n></span><button class="ic" data-quit aria-label="Zapusti mini igro">✕</button></header>`;
 /** Kaj prinese mini igra, ki je na vrsti v stanju s; me = moj sedež ali −1. */
 export function miniNote(s, me) {
+  const guess = s.players[me]?.guess;
+  if (guess != null) return `Tvoja napoved: zmaga ${s.players[guess].name}.${s.players[me].bet ? ' Velja tudi stava nase.' : ''}`;
   if (s.players[me]?.bet) return 'Tvoja stava nase velja: zmagaj!';
   const pay = prizes(s), T = GAMES[s.minis[s.round - 1]].teams, last = s.round < s.rounds, twice = s.rule === 'dvojno' ? 'Vrag časti, nagrade so dvojne' : 'Nagrade';
   if (!s.sides || !T) return `${twice}: ${pay.join(', ')} cekinov.${last ? ' Zadnji spremeni ploščo.' : ''}`;

@@ -1,8 +1,9 @@
 /* VRAŽJA GOSTILNA — view/choose.js: izbira igralca na potezi (gumbi, oznake na plošči, tipke 1–9 in presledek) za vse faze pravil. */
 import { KINDS, marks } from '../engine/marks.js';
-import { DOUBLE, DUEL, EXTRA, LOAN, SELF, act, ahead, legal, price, standings, toKey } from '../engine/game.js';
+import { DUEL, EXTRA, act, ahead, legal, price, standings, toKey } from '../engine/game.js';
+import { BETS, ITEMS } from '../engine/items.js';
+import { again, prompt } from '../engine/lines.js';
 import * as B from './board.js';
-import { line } from './devil.js';
 import * as sound from './sound.js';
 import { Quit, coin, esc, plural } from './util.js';
 
@@ -12,16 +13,16 @@ const far = n => (Number.isFinite(n) ? n : '—');
 let pending = null;
 export const choosing = () => !!pending;
 
-/** options: [{ html, main, at, mark, value }] → izbrana vrednost. */
+/** options: [{ html, main, off (onemogočen), cls ('b4' = štirje v vrsti, 'man' = gost pri veliki mizi, 'item' = predmet), at, mark, value }] → izbrana vrednost. */
 export function ask(options, signal) {
   return new Promise((res, rej) => {
     const close = () => { pending = null; B.hidePicks(); $('acts').innerHTML = ''; signal.removeEventListener('abort', off); };
     const off = () => { close(); rej(new Quit()); };
-    const pick = i => { if (!options[i] || pending !== pick) return; close(); sound.unlock(); sound.own.tone(520, 0.06); res(options[i].value); };
+    const pick = i => { if (!options[i] || options[i].off || pending !== pick) return; close(); sound.unlock(); sound.own.tone(520, 0.06); res(options[i].value); };
     if (signal.aborted) { rej(new Quit()); return; }
     signal.addEventListener('abort', off, { once: true });
     pending = pick;
-    $('acts').innerHTML = options.map((o, i) => `<button class="btn${o.main ? ' main' : ''}" data-i="${i}">${o.html}</button>`).join('');
+    $('acts').innerHTML = options.map((o, i) => `<button class="btn${o.main ? ' main' : ''}${o.cls ? ' ' + o.cls : ''}" data-i="${i}"${o.off ? ' disabled' : ''}>${o.html}</button>`).join('');
     const marks = options.map((o, i) => ({ ...o, i })).filter(o => o.at != null);
     if (marks.length) B.showPicks(marks, k => pick(marks[k].i));
   });
@@ -41,37 +42,65 @@ export function distances(s, me) {
   return show.map(i => `${i === me ? 'ti' : esc(s.players[i].name)} ${far(ahead(s, s.players[i].pos))}`).join(' · ');
 }
 
+/** Seznam gostov kot gumbi; pri večji mizi štirje v vrsti. */
+const people = (s, list) => list.map(a => ({ value: a, cls: list.length > 4 ? 'man' : '', html: `<span>${esc(s.players[a.target].name)}</span><small>🗝${s.players[a.target].keys} 🪙${s.players[a.target].coins}${s.players[a.target].items.includes('cesen') ? ' 🧄' : ''}</small>` }));
+const BACK = { value: null, html: '← Nazaj' };
+/** Cilj predmeta: vrednost kocke, pot za sod ali gost. */
+function targets(s, item, list) {
+  if (item === 'kocka') return list.map(a => ({ value: a, cls: 'b4', html: `<b>${a.target}</b>` }));
+  if (item === 'sod') return marks(s).map(({ a, at, mark }) => ({ value: a, at, mark, cls: 'b4', html: `Pot ${mark}` }));
+  return people(s, list);
+}
 /** Vpraša igralca na sedežu me in vrne veljavno akcijo iz legal(s). */
 export async function choose(s, me, { say, signal }) {
-  const list = legal(s), p = s.players[me], q = options => ask(options, signal);
+  const list = legal(s), p = s.players[me], q = options => ask(options, signal), hint = t => `<b>${t}</b>`;
   if (s.phase === 'roll') {
-    const d = ahead(s, p.pos);
-    say(`${line('roll')} <b>${Number.isFinite(d) ? `Do ključa: ${d}, cena: ${coin(price(s))}.` : 'Ključ je zdaj nedosegljiv.'}</b>`);
-    return q(list.map(a => ({ value: a, main: !a.extra, html: a.extra ? `Dodaj kocko<small>plačaš ${coin(EXTRA)}</small>` : `Vrzi kocko${p.boost ? ' (+3)' : ''}` })));
+    const d = ahead(s, p.pos), quip = s.fix ? `Nabita kocka bo pokazala ${s.fix}.` : s.used ? 'Predmet je uporabljen. Zdaj pa vrzi.' : prompt(s, 'roll');
+    for (;;) {
+      say(`${quip} ${hint(Number.isFinite(d) ? `Do ključa: ${d}, cena: ${price(s)} 🪙` : 'Ključ je zdaj nedosegljiv.')}`);
+      const next = `${p.boost ? ' (+3)' : ''}${p.wet ? ' (−3)' : ''}`;
+      const v = await q([
+        ...list.filter(a => a.type === 'roll').map(a => ({ value: a, main: !a.extra, html: a.extra ? `Dodaj kocko<small>plačaš ${coin(EXTRA)}</small>` : `Vrzi kocko${next}` })),
+        ...p.items.map(k => { const can = list.some(a => a.item === k); return { value: { pick: k }, off: !can, cls: 'item', html: `${ITEMS[k].icon} ${ITEMS[k].name}<small>${k === 'cesen' ? 'deluje sam' : s.used ? 'en predmet na potezo' : can ? 'uporabi' : 'zdaj ni cilja'}</small>` }; }),
+      ]);
+      if (!v.pick) return v;
+      say(`${hint(`${ITEMS[v.pick].icon} ${ITEMS[v.pick].name}:`)} ${ITEMS[v.pick].short}.`, 'laugh');
+      const a = await q([...targets(s, v.pick, list.filter(o => o.item === v.pick)), { ...BACK, cls: v.pick === 'kocka' || v.pick === 'sod' ? 'b4' : s.players.length > 5 ? 'man' : '' }]);
+      if (a) return a;
+    }
+  }
+  if (s.phase === 'shop') {
+    say(`${again(s, 'shop')} ${hint(`Imaš ${coin(p.coins)}.${s.round === s.rounds ? ' Zadnji krog: nove poteze ne bo več.' : ''}`)}`);
+    return q(list.map(a => ({ value: a, cls: 'item', html: a.item === 'ne' ? 'Nič, hvala' : `${ITEMS[a.item].icon} ${ITEMS[a.item].name} · 🪙${ITEMS[a.item].price}<small>${ITEMS[a.item].short}</small>` })));
   }
   if (s.phase === 'fork') {
     say(`Razcep! Ostane ti še ${plural(s.steps, 'korak', 'koraka', 'koraki', 'korakov')}. Kam?`);
     return q(marks(s).map(({ a, at, mark }) => ({ value: a, at, mark, html: `Pot ${mark}<small>${steps(toKey(s, a.to))}</small>` })));
   }
   if (s.phase === 'bet') {
-    say('Psst. Imam ponudbo, ki je ne moreš … no, lahko jo zavrneš.', 'laugh');
-    const T = { dvojno: `Dvojno ali nič<small>50 %: +${DOUBLE} ali −${DOUBLE}</small>`, nase: `Stavi nase<small>plačaš ${SELF.stake}; če dobiš mini igro, +${SELF.win}</small>`, posojilo: `Posojilo<small>+${LOAN.get} zdaj, −${LOAN.pay} na koncu ali ob ključ</small>`, ne: 'Ne, hvala' };
-    return q(list.map(a => ({ value: a, html: T[a.offer] })));
+    for (;;) {
+      say(again(s, 'bet'), 'laugh');
+      const v = await q([...s.offers.map(k => ({ value: k, cls: 'item', html: `${BETS[k].icon} ${BETS[k].name}<small>${BETS[k].text}</small>` })), { value: 'ne', html: 'Ne, hvala' }]);
+      if (v !== 'napoved') return list.find(a => a.offer === v);
+      say('Kdo bo dobil naslednjo mini igro?', 'laugh');
+      const a = await q([...people(s, list.filter(o => o.offer === v)), { ...BACK, cls: s.players.length > 5 ? 'man' : '' }]);
+      if (a) return a;
+    }
   }
   if (s.phase === 'duel') {
     say(`Dvoboj s kockami za ${coin(DUEL)}. Koga izzoveš?`, 'laugh');
-    return q(list.map(a => ({ value: a, html: `${esc(s.players[a.target].name)}<small>🗝${s.players[a.target].keys} · 🪙${s.players[a.target].coins}</small>` })));
+    return q(people(s, list));
   }
   if (s.phase === 'power') {
     const T = { most: 'Prestavi most<small>spremeni bližnjico</small>', sod: 'Zapri pot<small>sod stoji en krog</small>', kljuc: 'Prestavi ključ<small>na eno od ponujenih polj</small>' };
     for (;;) {
-      say(`<b>Zadnje mesto je tvoje</b>, ${line('power')}`, 'laugh');
+      say(`<b>Zadnje mesto je tvoje</b>, ${prompt(s, 'power')}`, 'laugh');
       const kind = await q(Object.keys(KINDS).map(k => ({ value: k, html: T[k] })));
       say(kind === 'kljuc' ? 'Kam naj gre ključ?' : kind === 'sod' ? 'Katero pot zaprem?' : 'Kam naj gre most?');
       const v = await q([...marks(s).filter(o => o.kind === kind).map(({ a, at, mark }) => {
         const next = act(s, a).state; next.rule = null;          // nove razdalje, kot da bi že veljalo
         return { value: a, at, mark, html: `${mark}<small>do ključa: ${distances(next, me)}</small>` };
-      }), { value: null, html: '← Nazaj' }]);
+      }), BACK]);
       if (v) return v;
     }
   }

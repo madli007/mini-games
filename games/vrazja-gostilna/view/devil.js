@@ -1,4 +1,4 @@
-/* VRAŽJA GOSTILNA — view/devil.js: narisan vrag (SVG z izrazi) in njegove zbadljivke. */
+/* VRAŽJA GOSTILNA — view/devil.js: narisan vrag (SVG z izrazi). Njegove zbadljivke so v engine/lines.js. */
 const MOUTH = {
   sly: '<path d="M44 84q18 10 36-6" fill="none" stroke="#2a0905" stroke-width="4" stroke-linecap="round"/>',
   laugh: '<path d="M40 78h42q-3 24-21 24T40 78z" fill="#2a0905"/><path d="M44 79h34l-4 6H48z" fill="#fff"/>',
@@ -16,22 +16,3 @@ export function devilSVG(mood = 'sly') {
   <path d="M61 58q-9 14 0 14t5-4" fill="none" stroke="#8c1d10" stroke-width="3" stroke-linecap="round"/><path d="M60 75q-14-6-24 3-6 1-8-3 14-10 32-3zM62 75q14-6 24 3 6 1 8-3-14-10-32-3z" fill="#2a0905"/>
   ${MOUTH[mood] || MOUTH.sly}<path d="M53 106h16l-8 18z" fill="#2a0905"/></svg>`;
 }
-const LINES = {
-  start: ['Dobrodošli! Vrata so zaklenjena. Pijača je na račun … vaš račun.'],
-  roll: ['Vrzi, vrzi. Kocka je poštena. Skoraj.', 'No, bo kaj? Meni se nikamor ne mudi. Večnost imam.', 'Tvoja poteza. Jaz samo gledam in si zapisujem.'],
-  plus: ['Trije cekini. Ne razvadi se.', 'Drobiž pod mizo! Čigav je bil, ne sprašuj.'],
-  minus: ['Razbit kozarec. Trije cekini, prosim.', 'To gre na tvoj račun.'],
-  pivo: ['Na zdravje! Naslednji met +3. Koraki bodo daljši, ne pa ravnejši.'],
-  key: ['Ključ?! Prav. Ampak naslednjega skrijem bolje.', 'En ključ. Vrata imajo več ključavnic, kot misliš.', 'Pff. Ta je bil najbolj zarjavel.'],
-  poor: ['Ključ si lahko ogledaš. Za nakup pa rabiš cekine.', 'Tako blizu, pa tako prazen mošnjiček!'],
-  six: ['Šestica! Pet cekinov zame. Pravila so pravila.'],
-  won: ['Prekleto. Dvakrat. To se ti ne bo ponovilo.', 'Začetniška sreča.'],
-  lost: ['Hvala za prispevek!', 'Hiša vedno zmaga. Hiša sem jaz.'],
-  loan: ['Podpiši tukaj. In tukaj. Drobnega tiska ne beri.'],
-  no: ['Previdnost. Dolgočasno, ampak pametno.', 'Prav. Vprašam še enkrat, po naslednjem pivu.'],
-  power: ['zato imaš pri meni posebno pravico: prestavi nekaj na plošči.'],
-  done: ['Tako. Zdaj pa je bolj zabavno.', 'Kdor zadnji pride, plošče ureja!'],
-  award: ['Red mora biti. Tudi v peklu.', 'Tega nisem hotel povedati prej.', 'Drobni tisk, zadnja stran.'],
-  end: ['Pipa je zaprta. Obračun!'],
-};
-export const line = k => LINES[k][Math.floor(Math.random() * LINES[k].length)];

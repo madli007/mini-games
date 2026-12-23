@@ -1,6 +1,6 @@
 // Testi: Vražja gostilna, mreža — protokol mize na navideznem omrežju (zakasnitev, izguba, podvojitev, odhod in vrnitev hosta), brez brskalnika.
 import { rng } from '../shared/util.js';
-import { act, current } from '../games/vrazja-gostilna/engine/game.js';
+import { act, current, legal } from '../games/vrazja-gostilna/engine/game.js';
 import { choose as botChoice, guests } from '../games/vrazja-gostilna/engine/bots.js';
 import { ROOM } from '../games/vrazja-gostilna/engine/tempo.js';
 import { createNode } from '../games/vrazja-gostilna/net/protocol.js';
@@ -100,19 +100,20 @@ export function vrazjaGostilnaNetTests(test, { eq, ok }) {
     ok(took >= 95, 'prevzemov ' + took);
     return `${took} prevzemov`;
   });
-  T('host odide na razcepu, pri stavi in med izbiro zadnjega; nepotrjena izbira se pošlje novemu', () => {
-    for (const phase of ['fork', 'bet', 'power']) {
+  T('host odide na razcepu, pri stavi, pri pultu, pred metom s predmetom in med izbiro zadnjega; nepotrjena izbira se pošlje novemu', () => {
+    for (const phase of ['fork', 'bet', 'shop', 'roll', 'power']) {
+      const here = s => s?.phase === phase && (phase !== 'roll' || legal(s).some(a => a.type === 'item'));
       let found = false;
       for (let i = 0; i < 40 && !found; i++) {
         const W = world({ seed: phase + i, rounds: 3 }), u2 = W.nodes.get('u2').node;
-        if (!W.run(() => u2.state?.phase === phase && turn(W, 'u2') || W.ended()) || u2.state.phase !== phase) continue;
+        if (!W.run(() => here(u2.state) && turn(W, 'u2') || W.ended()) || !here(u2.state)) continue;
         found = true;
         const before = u2.seq, s = u2.state;
         W.block = (type, from) => type === 'akcija' && from === 'u2' && W.host === 'u0';      // stari host izbire nikoli ne dobi
-        const a = botChoice(s, u2.seat, rng('a'));
+        const a = phase === 'roll' ? legal(s).find(x => x.type === 'item') : phase === 'shop' ? legal(s)[0] : botChoice(s, u2.seat, rng('a'));
         u2.choose(a);
         W.drop('u0');
-        W.run(() => u2.state.phase !== phase || u2.seq > before + 3, 90000);
+        W.run(() => u2.state.phase !== phase || u2.seq > before + 3 || (phase === 'roll' && u2.state.used), 90000);
         const h = W.nodes.get('u1').hist.find(e => e.events.length && e.at > W.t - 90000 && JSON.stringify(e.state) === JSON.stringify(act(s, a).state)); ok(h, phase + ': izbira se ni izvedla');
         ok(W.run(W.ended) && W.run(W.equal, 10000), phase + ': konec');
       }
@@ -182,6 +183,18 @@ export function vrazjaGostilnaNetTests(test, { eq, ok }) {
     const rolls = h.hist.filter(e => e.events[0]?.type === 'dice'), places = h.hist.find(e => e.events[0]?.type === 'places');
     eq(rolls.length, 2); ok(rolls[0].at >= ROOM.turn && rolls.every(e => e.events[0].dice.length === 1));
     eq(places.state.places, [1, 1], 'brez točk imata oba 0:');
+  });
+  T('pri pultu po 20 s velja »nič, hvala«', () => {
+    for (let i = 0; i < 40; i++) {
+      const W = world({ seed: 'pult' + i, people: 1, size: 2, rounds: 3, humans: false }), n = W.nodes.get('u0');
+      W.run(() => n.node.state?.phase === 'shop' && turn(W, 'u0') || W.ended());
+      if (n.node.state.phase !== 'shop') continue;
+      const seq = n.node.seq, coins = n.node.state.players[0].coins, t0 = n.node.activeAt;
+      ok(W.run(() => n.node.seq > seq, 30000)); const e = n.hist.at(-1);
+      eq(e.events[0], { type: 'buy', player: 0, item: 'ne' }); ok(e.at - t0 >= ROOM.turn); eq(coins >= 4, true);
+      return;
+    }
+    ok(false, 'nihče ni prišel do pulta');
   });
   T('vsak vzklik največ enkrat na 3 s', () => {
     const got = [], W = world({ seed: 'vz' }); W.drop('u2'); W.add('u2', { onEmote: (i, e) => got.push([i, e]) });

@@ -1,7 +1,7 @@
 # Vražja gostilna — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **6/17**. Igra: `games/vrazja-gostilna/` (solo z boti, sobe, TV in telefoni, »kmalu«); prototip (faza 01): `prototypes/vrazja-gostilna/`.
-> **Odločitvi A in B: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je narejen, prompti za sklop 3 (06–08) so napisani; 06 je narejen, **na vrsti je 07**.
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **7/17**. Igra: `games/vrazja-gostilna/` (solo z boti, sobe, TV in telefoni, »kmalu«); prototip (faza 01): `prototypes/vrazja-gostilna/`.
+> **Odločitvi A in B: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je narejen, prompti za sklop 3 (06–08) so napisani; 06 in 07 sta narejena, **na vrsti je 08**.
 >
 > Izvor: N25 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md) (uporabnikova ideja). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -14,7 +14,7 @@ pravilo, ponuja sumljive stave in vse skupaj zbadljivo komentira.
 
 - **id / mapa:** `vrazja-gostilna` → `games/vrazja-gostilna/` (prototip: `prototypes/vrazja-gostilna/`)
 - **Igralci:** 2–8 (TV in telefoni ali vsak na svoji napravi), prazna mesta vodijo boti; tudi 1 z boti
-- **Partija:** 7 krogov, približno 11 minut s 4 igralci, 17 z 8 (ocena iz `tempo.js`)
+- **Partija:** 7 krogov (pri 7 in 8 igralcih 6), približno 13 minut s 4 igralci, 17 z 8 (ocena iz `tempo.js`, če so vsi ljudje)
 
 ## Sprejete odločitve
 
@@ -39,10 +39,12 @@ pravilo, ponuja sumljive stave in vse skupaj zbadljivo komentira.
   (kocki, 5 cekinov), 🍺 naslednji met +3, ⌂ pult (+3 vsakič mimo).
 - **Moč zadnjega** (razen po zadnjem krogu): most v drugo lego / sod zapre eno pot na razcepu do konca naslednjega kroga / ključ na
   eno od dveh ponujenih polj. Izenačenje na zadnjem mestu dobi revnejši.
-- **Vragove stave:** dvojno ali nič (±5), stava nase (plačaš 3, zmaga v mini igri +10), posojilo (+8 zdaj, −12 na koncu; kdor
-  ne more plačati, izgubi ključ), ali zavrneš.
-- **Vragova pravila** (od 2. kroga, brez ponavljanja): dvojna kocka, rikverc, prekleta šestica, razprodaja, žeparji, zamenjava
-  stolov, dvojne nagrade.
+- **Gostilničar pri pultu:** kdor pride na ⌂ ali gre mimo, lahko kupi en predmet od treh (vsak krog drugi, za vse enaki). Največ 2 predmeta; igra ga ne ustavi, če
+  si ne more privoščiti nobenega. Pred metom uporabi največ enega. Nabita kocka 6, mokra krpa 4, zamenjava vrčkov 8, rezervni sod 5, žeparska rokavica 6, česen 4 (deluje sam).
+- **Vragove stave** (ponudi tri od šestih, vedno lahko zavrneš): dvojno ali nič (±5), stava nase (plačaš 3, zmaga v mini igri +10), posojilo (+8 zdaj, −12 na koncu; kdor
+  ne more plačati, izgubi ključ), napoved (plačaš 3, zmaga izbranega +8; ne pri dveh), zastavljalnica (ključ za 13 cekinov), slepi stol (menjava z naključnim).
+- **Vragova pravila** (12, od 2. kroga, brez ponavljanja): dvojna kocka, rikverc, prekleta šestica, razprodaja, žeparji, zamenjava
+  stolov, dvojne nagrade, gneča, davek na bogastvo, obrnjena gostilna, kratke noge, ključ beži.
 - **Konec:** obračun dolgov, nato vrag podeli dva ključa: *Kralj mize* (največ dobljenih mini iger) in *Zlati podplat* (najdaljša pot); ob
   izenačenju ga dobi revnejši. Zmaga največ ključev, nato cekini.
 
@@ -81,7 +83,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | | **Odločitev B** | preizkus s prijatelji: tempo, čakanje, število krogov | 05 | | ✅ nadaljuj | |
 | **Sklop 3: objava** | | | | | | |
 | 06 | [mini igre 4–6](06-mini-igre.md) | Grabi vrč (blef), Potegni klop (ekipi), Mačka v kleti (eden proti vsem) | B | 6 mini iger | ✅ | `71a9079` |
-| 07 | [gostilničar in vrag](07-gostilnicar.md) | trgovina s predmeti, več pravil in stav, več zbadljivk | 06 | 6 predmetov, 12 pravil, 6 stav | ⬜ | |
+| 07 | [gostilničar in vrag](07-gostilnicar.md) | trgovina s predmeti, več pravil in stav, več zbadljivk | 06 | 6 predmetov, 12 pravil, 6 stav | ✅ | |
 | 08 | [grafika in **objava**](08-objava.md) | AI grafika z rezervo, zvok, hub (kovanci, XP, dosežki, naslovna slika) | 07 | pogoj objave (spodaj) | ⬜ | |
 | **Sklop 4: širitev** | | | | | | |
 | 09 | mini igre 7–9 | tri nove | 08 | 9 mini iger | ⬜ | |
@@ -176,6 +178,18 @@ odgovore, če pridejo, upošteva naslednja faza.
   25, 35, 38 %. Trajanje, če so vsi ljudje: 4 → 11,6, 6 → 14,5, 8 → **17,5 min** (cilj ≤ 18), zato za trgovino v 07 ostane pol minute.
 - **06:** poraz se še vedno ne splača: vedno prvi zmaga pri 2, 4 in 8 igralcih v 86, 81 in 67 % partij, vedno zadnji v 13, 2 in 1 %.
 - **06:** odgovorov na vprašanja odločitve B (tempo, čakanje) uporabnik še ni sporočil, zato časi niso spremenjeni.
+
+- **07, simulacija (500 partij; v oklepaju prej):** pri 4 igralcih cekinov na koncu 16,3 (23,9; cilj ≤ 18 ✓), izenačenih po ključih 29 % (25; cilj ≤ 30 ✓), **menjav vodstva 0,87 (0,95; cilj ≥ 1,0 ni dosežen)**.
+  Vzrok: cekini gredo za predmete, zato je ključev na partijo manj (9,3 → 7,8). Spreminjanje cen, pravil in botov ga premakne le med 0,81 in 0,90, zato so cene ostale iz prompta. Pri 2, 6 in 8 je menjav 0,52, 1,13 in 1,10.
+  Če bo z ljudmi premalo preobratov, je naslednji poskus cenejši ključ ali 8. krog pri 4, ne cene predmetov.
+- **07, predmeti pri 4 (delež nakupov; cilj 5–40 %):** kocka 19, krpa 20, menjava 22, sod 7, rokavica 17, česen 14 %; pri vseh velikostih 7–26 %. Kupci zmagajo v 24–34 % (pošteno 25), porabljenih je 94–100 %, česen se sproži v 20 %.
+  Izjema: pri dveh se porabi le 65 % zamenjav. Stave zavrnejo v 45 %, zastavljalnico vzamejo v ~1 %.
+- **07, 6 krogov za 7–8 igralcev:** s 7 krogi bi partija z 8 ljudmi trajala 19,5 min, s 6 traja 16,7 (cilj ≤ 18). Pri 4 traja 12,8 min.
+- **07:** poraz se še vedno ne splača: vedno prvi zmaga pri 2, 4 in 8 v 92, 87 in 84 %, vedno zadnji v 6, 1 in 0 %.
+- **07, odločitve:** napovedi pri dveh ni, ker bi se splačalo izgubiti mini igro. V ekipah lahko napoved nasprotnika še malo nagradi poraz; za zdaj je to sprejeto. Česen ustavi tudi pravilo Žeparji,
+  vragovih menjav (stoli, slepi stol) pa ne. Zbadljivke (127) izbere motor iz semena in jih nosi v dogodku, zato so na vseh napravah enake.
+- **07, telefon:** pas gostov z ikonami predmetov je pri 8 igralcih razširil zaslon čez rob, izbire pa so segle pod njega. Pravilo je zdaj v svoji vrstici, plošča se umakne izbiram.
+- **07, za 08:** največji `korak` 3,0 kB. Preizkus z ljudmi, pravim telefonom in pravo Supabase še manjka.
 
 - **Priprava sklopa 3 (22. 12. 2026):** `net/mini.js` je za skupne igre še vezan na pladenj (`mugs`, `fall`), to odpravi 06. Zbadljivke izbira vsaka naprava sama, zato se
   TV in telefon razlikujeta; to odpravi 07. Trajanje pri 8 igralcih je že 17 min, zato trgovina ustavi le tistega, ki lahko kaj kupi. Pri eden proti vsem je sam

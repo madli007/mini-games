@@ -28,6 +28,7 @@ export function vrazjaGostilnaTvTests(test, { eq, ok }) {
     let max = 0, seen = 0;
     for (let i = 0; i < 40; i++) play(i, 2 + i % 7, s => {
       const m = marks(s);
+      if (s.phase === 'roll') { eq(m.map(o => o.a), legal(s).filter(a => a.item === 'sod')); eq(new Set(m.map(o => o.mark)).size, m.length); return; }
       if (s.phase !== 'fork' && s.phase !== 'power') { eq(m, []); return; }
       seen++; max = Math.max(max, m.length);
       eq(m.map(o => o.a), legal(s)); ok(m.every(o => o.mark && o.at != null), 'manjka črka ali mesto'); eq(new Set(m.map(o => o.mark)).size, m.length); eq(new Set(m.map(o => String(o.at))).size, m.length, 'dve črki na istem mestu:');

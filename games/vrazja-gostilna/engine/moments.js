@@ -1,5 +1,6 @@
 /* VRAŽJA GOSTILNA — engine/moments.js: najboljši trenutki partije iz dogodkov, za podelitev na TV-ju. Brez DOM. */
 import { ahead, standings } from './game.js';
+import { PAWN } from './items.js';
 
 const count = (n, one, two, few, many) => `${n} ${n === 1 ? one : n === 2 ? two : n < 5 ? few : many}`;
 /** Trenutki enega koraka: [{ kind, w (teža), round, player, icon, text }]; prev = stanje pred korakom. */
@@ -12,6 +13,11 @@ export function momentsOf(prev, events) {
     if (e.type === 'round') s.round = e.round;
     if (e.type === 'step') p.pos = e.to;
     if (e.type === 'coins') p.coins = e.coins;
+    if (e.type === 'swap') { const a = s.players[e.a], b = s.players[e.b]; [a.pos, b.pos] = [b.pos, a.pos]; }
+    if (e.type === 'rule') s.rule = e.rule;
+    if (e.type === 'bet' && e.keys != null) { p.keys = e.keys; add('zastava', 5, e.player, '🗝', `${name(e.player)}: ključ v zastavljalnico za ${PAWN} cekinov`); }
+    if (e.type === 'block') add('cesen', 6.5, e.player, '🧄', `${name(e.player)}: česen odbije napad (${name(e.by)})`);
+    if (e.type === 'guess' && e.won) add('napoved', 6, e.player, '🔮', `${name(e.player)}: pravilna napoved zmagovalca (${name(e.target)})`);
     if (e.type === 'dice' && e.total >= 12) add('met', 3 + e.total / 100, e.player, '🎲', `${name(e.player)}: ${e.total} korakov z enim metom`);
     if (e.type === 'poor' && e.missing <= 2) add('revez', 6 - e.missing, e.player, '🪙', `${name(e.player)}: do ključa ${e.missing === 1 ? 'je zmanjkal 1 cekin' : 'sta zmanjkala 2 cekina'}`);
     if (e.type === 'self' && e.won) add('nase', 8, e.player, '😎', `${name(e.player)}: stava nase in zmaga v mini igri`);

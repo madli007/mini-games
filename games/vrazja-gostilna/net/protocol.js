@@ -15,6 +15,8 @@ import { ANNOUNCE, HELLO, LIVE, ROOM, THINK, total } from '../engine/tempo.js';
 import { createMini } from './mini.js';
 
 export const EMOTES = ['🍻', '😂', '😱', '😈'];
+/** Kaj se zgodi, ko prisotnemu igralcu poteče čas: navaden met, brez nakupa; drugje izbere računalnik. */
+const LATE = { roll: { type: 'roll' }, shop: { type: 'shop', item: 'ne' } };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
@@ -96,7 +98,7 @@ export function createNode({ uid, gid, hostId, present, send, make, onStep = () 
     if (s.phase === 'end' || e < 0) return;
     if (s.phase === 'rule') { step({ type: 'next' }); return; }
     const i = current(s), [id, away] = g.roster[i];
-    if (!id || away) { if (e >= THINK[s.phase]) step(botChoice(s, i, rand)); } else if (e >= ROOM.turn) step(s.phase === 'roll' ? { type: 'roll' } : botChoice(s, i, rand));
+    if (!id || away) { if (e >= THINK[s.phase]) step(botChoice(s, i, rand)); } else if (e >= ROOM.turn) step(LATE[s.phase] || botChoice(s, i, rand));
   }
 
   /* --- vsi --- */

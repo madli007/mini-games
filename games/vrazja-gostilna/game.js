@@ -4,14 +4,16 @@
    ?sedez=3  človek na sedežu 3 (0–7) · ?boti=1  igra sama, hitro (samodejni preizkus) */
 import { hub, ui } from '../../shared/hub.js';
 import * as storage from '../../shared/storage.js';
-import { AWARDS, KEY_PRICE, MAX_PLAYERS, MIN_PLAYERS, ROUNDS, act, createGame, current, standings } from './engine/game.js';
+import { AWARDS, KEY_PRICE, MAX_PLAYERS, MIN_PLAYERS, ROUNDS, RULES, act, createGame, current, roundsFor, standings } from './engine/game.js';
+import { BETS, ITEMS, MAX_ITEMS } from './engine/items.js';
+import { prompt } from './engine/lines.js';
 import { choose as botChoice, guests } from './engine/bots.js';
 import { freeSides, miniSeed } from './engine/auto.js';
 import { LOGIC } from './engine/minis.js';
 import { ANNOUNCE, HELLO, THINK } from './engine/tempo.js';
 import { choose, choosing, wireChoices } from './view/choose.js';
 import { createPlayer } from './view/play.js';
-import { devilSVG, line } from './view/devil.js';
+import { devilSVG } from './view/devil.js';
 import * as sound from './view/sound.js';
 import { COLORS, esc, keepAwake } from './view/util.js';
 import { GAMES, miniNote, runMini } from './mini/frame.js';
@@ -23,9 +25,9 @@ const $ = id => document.getElementById(id), q = new URLSearchParams(location.se
 const num = (k, d, lo, hi) => { const v = parseInt(q.get(k), 10); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
 const AUTO = q.get('boti') === '1', FAST = 'vrazja-gostilna:hitro', PEEK = 'vrazja-gostilna:plosca-na-telefonu', SIZE = 'vrazja-gostilna:miza';
 const SPEED = AUTO ? 12 : 1, bad = badNet(q), only = GAMES[q.get('mini')] ? q.get('mini') : null;
-const rounds = num('krogi', ROUNDS, 1, 12);
+const rounds = q.has('krogi') ? num('krogi', ROUNDS, 1, 12) : undefined;      // sicer po velikosti mize
 /** Ocena minut za enega človeka z boti (tools/vrazja-gostilna-sim.mjs). */
-const MINUTES = { 2: 8, 3: 8, 4: 9, 5: 10, 6: 11, 7: 11, 8: 12 };
+const MINUTES = { 2: 8, 3: 9, 4: 10, 5: 11, 6: 11, 7: 11, 8: 11 };
 let size = num('igralcev', storage.load(SIZE, 4), MIN_PLAYERS, MAX_PLAYERS), fast = storage.load(FAST, false) === true;
 let game = null;                                           // { abort, view } odprte partije ali vaje
 
@@ -60,14 +62,14 @@ const play = () => session(async own => {
   show('app');
   $('acts').innerHTML = '';
   v.reset(s);
-  v.say(line('start'), 'laugh');
+  v.say(prompt(s, 'start'), 'laugh');
   await v.sleep(HELLO);
   while (s.phase !== 'end') {
     let a;
     if (s.phase === 'mini') {
       v.calm(); v.hud(-1);
       const note = miniNote(s, me);
-      v.say('Dovolj sprehajanja. Mini igra!', 'laugh');
+      v.say(prompt(s, 'mini'), 'laugh');
       $('acts').innerHTML = '';
       await v.sleep(ANNOUNCE);
       a = { type: 'mini', places: (await runMini(s.minis[s.round - 1], { players: list, me, seed: miniSeed(s), sides: s.sides, note, speed: SPEED, signal, onQuit: quit })).places };
@@ -121,7 +123,9 @@ const practice = id => session(async own => {
 });
 
 /* ------------------------------------------------------------ meni in pravila */
-const RULES_HTML = `<ul class="vg-rules"><li>Zmaga, kdor ima po koncu (krogov: ${rounds}) <b>največ ključev</b>. Ob enakem številu odločijo cekini.</li><li>Ključ kupiš, ko prideš do njega ali greš mimo. Stane ${KEY_PRICE} cekinov, nato se preseli.</li><li>Pred metom lahko plačaš še eno kocko.</li><li>Po vsakem krogu je mini igra: vsak zase, v ekipah ali vsi proti vodilnemu. <b>Zadnji v njej spremeni ploščo:</b> most, sod ali ključ.</li><li>Od 2. kroga vrag vsakič postavi novo pravilo.</li><li>Polja: +3 in −3 cekini, ? vragova ponudba, ⚔ dvoboj, 🍺 naslednji met +3, ⌂ pult +3 vsakič mimo.</li><li>Na koncu vrag podeli še dva ključa: ${Object.values(AWARDS).map(a => `${a.icon} <b>${a.name}</b> (${a.text})`).join(' in ')}. Ob izenačenju ga dobi revnejši.</li></ul>`;
+const table = (title, list, more = () => '') => `<h3>${title}</h3><table class="vg-table"><tbody>${list.map(o => `<tr><td>${o.icon}</td><td><b>${o.name}</b>${more(o)}<br>${o.text}</td></tr>`).join('')}</tbody></table>`;
+const RULES_HTML = `<ul class="vg-rules"><li>Zmaga, kdor ima po koncu (krogov: ${rounds || `${ROUNDS}, pri 7 in 8 igralcih ${roundsFor(8)}`}) <b>največ ključev</b>. Ob enakem številu odločijo cekini.</li><li>Ključ kupiš, ko prideš do njega ali greš mimo. Stane ${KEY_PRICE} cekinov, nato se preseli.</li><li>Pred metom lahko plačaš še eno kocko.</li><li>Po vsakem krogu je mini igra: vsak zase, v ekipah ali vsi proti vodilnemu. <b>Zadnji v njej spremeni ploščo:</b> most, sod ali ključ.</li><li>Od 2. kroga vrag vsakič postavi novo pravilo.</li><li>Pri pultu (⌂) lahko kupiš en predmet, tudi če greš samo mimo. Na voljo so trije, vsak krog drugi. Imaš lahko največ ${MAX_ITEMS}, na začetku poteze uporabiš enega.</li><li>Polja: +3 in −3 cekini, ? vragova ponudba, ⚔ dvoboj, 🍺 naslednji met +3, ⌂ pult +3 vsakič mimo.</li><li>Na koncu vrag podeli še dva ključa: ${Object.values(AWARDS).map(a => `${a.icon} <b>${a.name}</b> (${a.text})`).join(' in ')}. Ob izenačenju ga dobi revnejši.</li></ul>
+  ${table('Predmeti pri pultu', Object.values(ITEMS), i => ` · ${i.price} 🪙`)}${table('Vragova pravila', Object.values(RULES))}${table('Vragove stave', Object.values(BETS))}`;
 const help = () => ui.modal({ title: 'Pravila', html: RULES_HTML, actions: [{ label: 'V redu', value: true, kind: 'primary' }] });
 function menu() {
   $('menu').innerHTML = `
@@ -158,7 +162,7 @@ document.addEventListener('click', e => {
   if (b.dataset.a === 'mini') practice(b.dataset.id);
 });
 
-const online = createOnline({ session, show, finish, menu: () => { game?.abort.abort(); menu(); }, quit, onScreen: () => settings(), query: { seed: q.get('seed'), rounds: q.has('krogi') ? rounds : 0, mini: only, bad } });
+const online = createOnline({ session, show, finish, menu: () => { game?.abort.abort(); menu(); }, quit, onScreen: () => settings(), query: { seed: q.get('seed'), rounds, mini: only, bad } });
 document.addEventListener('submit', e => { if (e.target.id !== 'join') return; e.preventDefault(); const code = $('code').value.trim(); if (code) online.join(code); });
 
 /* ------------------------------------------------------------ zagon */
