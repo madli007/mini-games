@@ -253,7 +253,7 @@ export const ACHIEVEMENTS = [
   ...T('vrazja-gostilna', [
     ['prvi-kljuc', 'Prvi ključ', '🗝️', 'Končaj partijo, v kateri si kupil ključ.', 'napredek'],
     ['prva-zmaga', 'Vrata so odprta', '🚪', 'Zmagaj partijo.', 'napredek'],
-    ['vse-mini', 'Mojster vseh vrčkov', '🍻', 'Vsaj enkrat dobi vsako mini igro (v končanih partijah).', 'napredek'],
+    ['vse-mini', 'Mojster vrčkov', '🍻', 'Dobi šest različnih mini iger (v končanih partijah).', 'napredek'],
     ['dva-kljuca', 'Šop ključev', '🔑', 'V enem krogu kupi dva ključa.', 'mojstrstvo'],
     ['macka', 'Prazna klet', '🐱', 'V »Mački v kleti« kot mačka polovi vse miši.', 'mojstrstvo'],
     ['sam-vrc', 'Sam svoj vrč', '🍺', 'V eni igri »Grabi vrč!« petkrat izberi vrč, ki ga ni nihče drug.', 'mojstrstvo'],

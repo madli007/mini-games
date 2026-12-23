@@ -1,6 +1,6 @@
 /* VRAŽJA GOSTILNA — engine/minis.js: logika vseh mini iger v eni obliki, ki jo poznajo sodnik (net/mini.js), boti in testi. Brez DOM.
    vse:       { kind, min (najmanj igralcev, privzeto 2), sides ('ekipi' | 'sam', sicer vsak zase) }
-   vzporedna: { rounds, none (rezultat, če ga ni), length(seed, i) ms, reveal (izid kroga v ms, privzeto LIVE.reveal), clean(x, n) → veljaven rezultat ali null,
+   vzporedna: { rounds, none (rezultat, če ga ni), length(seed, i) ms, reveal (izid kroga v ms, privzeto LIVE.reveal), clean(x, n, i) → veljaven rezultat ali null,
                 bot(seed, i, sedež, spretnost, n), points(vsi, seed, i, { sides, gone(j) = izpadel }) }
    skupna:    { DT, create(n, seed, zamik s, strani), step(w, spretnosti (null = človek), naključja), rands, input(w, i, x, y) → true | false | null (še ne more),
                 bodies(w) → liki po sedežih (vsak ima x in y; lastnega nadomesti napoved), ready(lik) → ali lahko dobi nov vnos, alive, remove, done, scores,
@@ -11,12 +11,19 @@ import { DT, aheadTray, createTray, mixTray, packTray, removeMug, shove, stepTra
 import { GRABS, GRAB_MS, GRAB_REVEAL, botGrab, grabPoints, mugsFor } from './vrc.js';
 import { BEATS, PULLS, beatsOf, botPull, pullPoints } from './klop.js';
 import * as misi from './misi.js';
-import { LIVE } from './tempo.js';
+import { FOOD, LENGTHS, ORDERS, TAP, botOrder, orderPoints, sceneTime, typeTime } from './narocilo.js';
+import { COUNT_TIME, DOORS, MOST, botCount, countPoints, visitsOf } from './vrata.js';
+import * as cekin from './cekin.js';
+import { LIVE, sceneEnd, TV_WAIT } from './tempo.js';
 
 /** Hitreje od tega človek ne odreagira: velja kot prezgodaj. */
 export const FASTEST = 80;
 const r3 = v => Math.round(v * 1000) / 1000;
 const number = x => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+
+/** Odgovor po prizoru: [ms, …števila od 0 do top], največ most števil; prehiter ali neveljaven → null. */
+const reply = (x, most, top, limit) => (Array.isArray(x) && x.length >= 1 && x.length <= most + 1 && x.every(Number.isFinite) && x.slice(1).every(v => Number.isInteger(v) && v >= 0 && v <= top)
+  && (x.length === 1 || x[0] >= FASTEST + (x.length - 2) * TAP) ? [Math.min(limit, Math.max(0, Math.round(x[0]))), ...x.slice(1)] : null);
 
 export const LOGIC = {
   zdravje: {
@@ -62,6 +69,25 @@ export const LOGIC = {
     event: e => (e.type === 'skok' ? null : [e.type, e.id, r3(e.x), r3(e.y)]), readEvent: ([type, id, x, y]) => ({ type, id, x, y }),
     alive: (w, i) => w.figs[i].alive, remove: misi.removeFig, done: misi.misiDone, scores: misi.misiScores,
     pack: misi.packMisi, unpack: misi.unpackMisi, mix: misi.mixMisi, ahead: misi.aheadMisi,
+  },
+  narocilo: {
+    kind: 'vzporedna', rounds: ORDERS, none: [0], reveal: 1500,
+    length: (seed, i) => sceneEnd(sceneTime(i), TV_WAIT, true) + typeTime(i),
+    clean: (x, n, i) => reply(x, LENGTHS[i], FOOD.length - 1, typeTime(i)),
+    bot: botOrder, points: orderPoints,
+  },
+  vrata: {
+    kind: 'vzporedna', rounds: DOORS, none: [0],
+    length: (seed, i) => sceneEnd(visitsOf(seed, i).time, TV_WAIT, true) + COUNT_TIME,
+    clean: x => reply(x, 1, MOST, COUNT_TIME),
+    bot: botCount, points: countPoints,
+  },
+  cekin: {
+    kind: 'skupna', DT: cekin.DT, create: cekin.createCekin, step: (w, skills, rands) => { cekin.cekinBots(w, skills, rands); cekin.stepCekin(w); }, rands: cekin.cekinRands,
+    input: cekin.toss, bodies: cekin.now, ready: c => c.cool <= 0,
+    event: e => [e.type, Math.min(9, Math.round(e.power * 4))], readEvent: ([type, p]) => ({ type, power: p / 4 }),
+    alive: (w, i) => cekin.now(w)[i].alive, remove: cekin.removeCoin, done: cekin.cekinDone, scores: cekin.cekinScores,
+    pack: cekin.packCekin, unpack: cekin.unpackCekin, mix: cekin.mixCekin, ahead: cekin.aheadCekin,
   },
 };
 /** Igre, ki jih lahko igra n igralcev. */

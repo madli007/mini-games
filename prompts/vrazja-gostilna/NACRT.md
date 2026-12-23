@@ -1,7 +1,7 @@
 # Vražja gostilna — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **8/17**. Igra: `games/vrazja-gostilna/` (solo z boti, sobe, TV in telefoni, v živo); prototip (faza 01): `prototypes/vrazja-gostilna/`.
-> **Odločitvi A in B: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je narejen, sklop 3 (06–08) je narejen, igra je **objavljena**. Prompti za sklop 4 (09–13) so napisani, **na vrsti je 09**.
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **9/17**. Igra: `games/vrazja-gostilna/` (solo z boti, sobe, TV in telefoni, v živo); prototip (faza 01): `prototypes/vrazja-gostilna/`.
+> **Odločitvi A in B: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je narejen, sklop 3 (06–08) je narejen, igra je **objavljena**. Prompti za sklop 4 (09–13) so napisani, 09 je narejen, **na vrsti je 10**.
 >
 > Izvor: N25 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md) (uporabnikova ideja). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -86,7 +86,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 07 | [gostilničar in vrag](07-gostilnicar.md) | trgovina s predmeti, več pravil in stav, več zbadljivk | 06 | 6 predmetov, 12 pravil, 6 stav | ✅ | `7f1bef6` |
 | 08 | [grafika in **objava**](08-objava.md) | AI grafika z rezervo, zvok, hub (kovanci, XP, dosežki, naslovna slika) | 07 | pogoj objave (spodaj) | ✅ | `c7d6cc7` |
 | **Sklop 4: širitev** | | | | | | |
-| 09 | [mini igre 7–9](09-mini-igre.md) | različica igre v sobi; Naročilo (spomin), Kdo je še notri (štetje), Cekin na tarčo (ciljanje) | 08 | 9 mini iger, pri dveh igralcih 7 | ⬜ | |
+| 09 | [mini igre 7–9](09-mini-igre.md) | različica igre v sobi; Naročilo (spomin), Kdo je še notri (štetje), Cekin na tarčo (ciljanje) | 08 | 9 mini iger, pri dveh igralcih 7 | ✅ | `COMMIT` |
 | 10 | [mini igre 10–12](10-mini-igre.md) | Še eno rundo (tveganje), Zamašek v gol (ekipi), Kotaljenje sodov (eden proti vsem); raznolik izbor | 09 | 12 mini iger, v partiji brez ponavljanja | ⬜ | |
 | 11 | [druga plošča: Klet](11-klet.md) | plošča kot podatek; osmica, po kateri hodi vrag in polni mošnjo | 08 (najbolje po 10) | izbira plošče, Gostilna nespremenjena | ⬜ | |
 | 12 | [gostje](12-gostje.md) | izbira gosta, portreti, vrčki in kocke v trgovini | 08 (najbolje po 11) | 8 gostov, 12 predmetov | ⬜ | |
@@ -215,6 +215,14 @@ odgovore, če pridejo, upošteva naslednja faza.
 - **Priprava sklopa 4, odločitve:** nova mehanika Kleti je vrag, ki lovi najbogatejšega, ker je vrag glavna posebnost igre (O3) in ker menjav vodstva pri 4 še vedno manjka (0,87; cilj 1,0). Gostje in kozmetika so samo videz.
   Sklop ima pet faz namesto priporočenih 3–4, ker so 11–13 že pregledane v kodi; če faza 09 ali 10 kaj spremeni, najprej popravi naslednji prompt.
 - **Izhodišče za sklop 4 (300 partij z boti, 2 / 4 / 8 igralcev):** menjav vodstva 0,53 / 0,91 / 1,10, izenačenih po ključih 16 / 28 / 40 %, trajanje, če so vsi ljudje, 9,7 / 12,8 / 16,6 min.
+
+- **09, različica:** `VERSION` = 9. Naprave s kodo izpred te faze preverjanja ne poznajo in tega ni mogoče popraviti za nazaj: če v sobo pride tak zavihek, ga nova koda prezre, on pa se lahko obnaša po starem, dokler se ne osveži.
+- **09, mini igre (bot 0,8 proti 0,2):** Naročilo 84 %, Kdo je še notri 85 %, Cekin 72 % zmag. Trajanje 25–31, 26–29 in 20 s. Posnetek Cekina je največ 254 B, napaka napovedi največ 0,018 polmera mize.
+- **09, ravnovesje (300 partij z boti, 2 / 4 / 6 / 8 igralcev):** menjav vodstva prej 0,53 / 0,91 / 1,12 / 1,10, zdaj 0,55 / 0,85 / 1,08 / 1,14 (pri 4 s 1500 partijami 0,85 in 0,84, torej enako). Izenačenih po ključih 18 / 30 / 35 / 37 %,
+  trajanje, če so vsi ljudje, 9,7 / 12,8 / 16,2 / 16,8 min. Poraz se še vedno ne splača (`--moc`: vedno prvi 92 / 89 / 82 %, vedno zadnji 6 / 1 / 0 % pri 2 / 4 / 8).
+- **09, velikost:** ob prevzemu sredi Naročila pri 8 igralcih ima `korak` 4,3 kB (navadno pod 4).
+- **09, preizkus v brskalniku (offline, navidezni igralci):** vsaka nova igra solo na 375×812, 812×375 in 1280×720; soba treh, host zaprt sredi igre in osvežen igralec; TV z dvema telefonoma (tudi »S pladnja!«); napačna različica in vrnitev v sobo. Ni preverjeno: ljudje, pravi telefon in TV, prava Supabase.
+- **09, omejitvi huba (ne te igre):** pri hkratnem vstopu dveh zavihkov (offline) lokalni adapter včasih izgubi članstvo enega, ki se po osvežitvi ne more vrniti v začeto igro. Če se partija konča, preden novi host sobo prevzame v bazi, `setStatus` samo opozori in soba v bazi ostane »playing«.
 
 - **Priprava sklopa 3 (22. 12. 2026):** `net/mini.js` je za skupne igre še vezan na pladenj (`mugs`, `fall`), to odpravi 06. Zbadljivke izbira vsaka naprava sama, zato se
   TV in telefon razlikujeta; to odpravi 07. Trajanje pri 8 igralcih je že 17 min, zato trgovina ustavi le tistega, ki lahko kaj kupi. Pri eden proti vsem je sam

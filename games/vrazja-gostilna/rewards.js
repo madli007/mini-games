@@ -1,10 +1,12 @@
 /* VRAŽJA GOSTILNA — rewards.js: nagrade huba (XP, oddaja igre, dogodki nalog, dosežki) in lastna statistika iz končnega stanja partije; vsaka partija natanko enkrat.
    Kličeta ga game.js in net/table.js, nikoli prikaz. TV, gost, vaja in zapuščena partija ne oddajo ničesar; enako igra, dokler v games.json ni "live". */
 import { SHORT_GAME, standings } from './engine/game.js';
-import { LOGIC, minisFor } from './engine/minis.js';
+import { LOGIC } from './engine/minis.js';
 import { GRABS } from './engine/vrc.js';
 
 const GAME = 'vrazja-gostilna', KEEP = 30;
+/** Toliko različnih mini iger je treba dobiti za dosežek vse-mini; število ne raste z novimi igrami. */
+export const MANY = 6;
 export const XP = { game: 40, people: 60, bots: 20 };
 /** Shramba: oddane partije (s koraki, ki še čakajo) in statistika; ključa sta vezana na igralca. */
 export const paidKey = uid => `${GAME}:nagrade:${uid}`, statKey = uid => `${GAME}:statistika:${uid}`;
@@ -12,11 +14,12 @@ const CALLS = ['awardXp', 'reportGame', 'reportEvent', 'unlock'];
 
 export const xpOf = ({ won, people, rounds }) => (XP.game + (won ? (people > 1 ? XP.people : XP.bots) : 0)) / (rounds <= SHORT_GAME ? 2 : 1);
 
-/** Statistika je en sam objekt števil: partije, zmage, ključi in dobljene mini igre (m-<id>). Tuj zapis preveri, neznano zavrže. */
+/** Statistika je en sam objekt števil: partije, zmage, ključi in dobljene mini igre (m-<id>). Tuj zapis preveri, neznano zavrže;
+    mini igre, ki je ta različica še ne pozna, pa ohrani, da je starejša naprava ne izbriše. */
 export function checkStats(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
   const out = {};
-  for (const k of ['partije', 'zmage', 'kljuci', ...Object.keys(LOGIC).map(id => 'm-' + id)]) if (Number.isInteger(v[k]) && v[k] > 0) out[k] = v[k];
+  for (const k of Object.keys(v).slice(0, 60)) if ((['partije', 'zmage', 'kljuci'].includes(k) || /^m-[a-z]{2,12}$/.test(k)) && Number.isInteger(v[k]) && v[k] > 0) out[k] = v[k];
   return out;
 }
 /** Mini igre, ki jih je gost na sedežu dobil (tudi v ekipi ali kot miš). */
@@ -39,7 +42,7 @@ export function marks(s, seat, people, stats = {}) {
   return {
     'prvi-kljuc': p.buys.length > 0, 'prva-zmaga': won, 'zmaga-druzba': won && people > 1, 'polna-miza': won && s.players.length === 8,
     'dva-kljuca': p.buys.some(r => inRound(r) >= 2), macka: p.tops.some(r => r > 0 && s.minis[r - 1] === 'misi'),
-    'vse-mini': minisFor(8).every(id => stats['m-' + id] > 0),
+    'vse-mini': Object.keys(LOGIC).filter(id => stats['m-' + id] > 0).length >= MANY,
     'drobni-tisk': won && !p.buys.length && p.keys > 0, dolznik: won && p.loan,
   };
 }

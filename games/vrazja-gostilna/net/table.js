@@ -6,6 +6,7 @@ import { prompt as quip } from '../engine/lines.js';
 import { GUESTS } from '../engine/bots.js';
 import { marks as boardMarks } from '../engine/marks.js';
 import { momentsOf } from '../engine/moments.js';
+import { VERSION } from '../engine/version.js';
 import { ANNOUNCE, HELLO, ROOM, TV_PACE, podiumTime } from '../engine/tempo.js';
 import { choose, distances } from '../view/choose.js';
 import { createPlayer } from '../view/play.js';
@@ -18,12 +19,16 @@ import { miniNote, showMini } from '../mini/frame.js';
 import { ticker, wrapRoom } from './clock.js';
 import { EMOTES, createNode } from './protocol.js';
 import { screenOf, seatList, tvDelay } from './roles.js';
+import { reloadFresh, updatedHTML } from './update.js';
+import { closeIntro } from '../view/info.js';
 
 const $ = id => document.getElementById(id);
 /** Kratka partija ima 4 kroge, običajna je odvisna od velikosti mize (roundsFor). */
 const SHORT = 4, SIZE = 'vrazja-gostilna:soba-miza', LONG = 'vrazja-gostilna:soba-dolzina';
 /** Toliko časa po izginotju TV-ja (npr. osvežitev) telefon še ostane krmilnik. */
 const TV_GRACE = 3000;
+/** Toliko časa mora biti partija druge različice tiho, da jo host sobe zaključi. */
+const ODD_DEAD = 10000;
 const newId = () => Math.random().toString(36).slice(2, 10);
 
 /**
@@ -33,7 +38,7 @@ const newId = () => Math.random().toString(36).slice(2, 10);
  * query = { seed, rounds, mini, bad: { lag, loss } } za preizkus.
  */
 export function createOnline({ session, show, finish, rewards, intro, menu, quit, onScreen = () => {}, query = {} }) {
-  let room = null, node = null, lobby = null, wire = null, timer = null, offs = [], view = null, endAt = 0, screen = 'oboje', tvAt = -1e9, xp = 0;
+  let room = null, node = null, lobby = null, wire = null, timer = null, offs = [], view = null, endAt = 0, screen = 'oboje', tvAt = -1e9, xp = 0, odd = null, ses = null;
 
   /* ------------------------------------------------------------ soba */
   const fail = async e => {
@@ -81,7 +86,8 @@ export function createOnline({ session, show, finish, rewards, intro, menu, quit
       ...['korak', 'daj', 'akcija', 'grem', 'vzklik', 'mini', 'mi', 'pos'].map(t => wire.on(t, to(t))),
       wire.on('utrip', (p, from) => {
         // začetek se je na poti izgubil: partija teče, jaz pa sem še v lobbyju
-        if (p?.gid && p.gid !== node?.gid && !p.end && from === r.hostId) open({ ...r.settings, gid: p.gid }, true);
+        if (p?.gid && p.gid !== node?.gid && p.gid !== odd?.gid && !p.end && from === r.hostId) open({ ...r.settings, gid: p.gid, v: p.v }, true);
+        if (odd && p?.gid === odd.gid) { odd.heard = Date.now(); odd.end ||= !!p.end; }
         node?.onMessage('utrip', p, from);
       }),
       r.onStart(s => { if (s.gid) open(s, false); }),
@@ -95,14 +101,39 @@ export function createOnline({ session, show, finish, rewards, intro, menu, quit
     timer?.stop();
     offs.forEach(f => f());
     lobby?.destroy();
-    room = node = lobby = view = wire = timer = null; offs = []; tvAt = -1e9; xp = 0;
+    room = node = lobby = view = wire = timer = odd = null; offs = []; tvAt = -1e9; xp = 0;
     music.play(null);
     look();
     $('clock').hidden = true;
   }
+  /**
+   * Partijo vodi naprava z drugo različico igre: te mize ne odprem. Dokler teče, drugim sporočam, da ne igram in ne morem voditi (bot dobi moj stol).
+   */
+  function outdated(gid) {
+    lobby?.destroy(); lobby = node = view = null;
+    closeIntro();
+    ses?.abort.abort(); ses = null;
+    odd = { gid, heard: Date.now(), said: -1e9, end: false };
+    look();
+    $('clock').hidden = true; music.play(null);
+    show('lobby');
+    $('lobby').innerHTML = updatedHTML();
+    const r = room;
+    $('lobby').querySelector('[data-fresh]').addEventListener('click', e => { e.target.disabled = true; e.target.textContent = 'Osvežujem …'; reloadFresh(r.code); });
+    $('lobby').querySelector('[data-out]').addEventListener('click', () => { leave(); menu(); });
+  }
+  /** Ko je tuja partija mimo ali nihče več ne vodi, se soba vrne v lobby. */
+  function oddTick() {
+    const T = Date.now();
+    const quiet = odd.end || T - odd.heard > ODD_DEAD;
+    if (room.status !== 'playing' && quiet) { odd = null; showLobby(); return; }
+    if (T - odd.said >= ROOM.beat) { odd.said = T; wire.send('star', { gid: odd.gid }); }
+    if (room.isHost && !odd.asked && quiet) { odd.asked = true; room.setStatus('lobby').catch(() => { if (odd) odd.asked = false; }); }
+  }
   async function leave() { const r = room; node?.leave(); drop(); await r?.leave(); }
   function tick() {
     look();
+    if (odd) { oddTick(); return; }
     node?.tick();
     timer?.set(node?.lead && node.mini.busy ? 33 : 250);       // skupno mini igro računam pogosteje
     clock();
@@ -127,7 +158,7 @@ export function createOnline({ session, show, finish, rewards, intro, menu, quit
         return () => {
           const v = { size: +el.querySelector('#lSize').value, length: el.querySelector('#lLen').value };
           storage.save(SIZE, v.size); storage.save(LONG, v.length);
-          return { ...v, watch: true, gid: newId(), seed: query.seed || newId() };
+          return { ...v, v: VERSION, watch: true, gid: newId(), seed: query.seed || newId() };
         };
       },
     });
@@ -146,8 +177,9 @@ export function createOnline({ session, show, finish, rewards, intro, menu, quit
 
   /* ------------------------------------------------------------ miza */
   function open(settings, back) {
+    if (settings.v !== VERSION) { outdated(settings.gid); return; }
     lobby?.destroy();
-    lobby = null; endAt = xp = 0;
+    lobby = odd = null; endAt = xp = 0;
     const key = `vrazja-gostilna:soba:${room.code}`, old = back ? storage.load(key, null, 'session') : null;
     const T = view = { queue: [], wake: null, onEmote: () => {}, mini: new Set(), moments: (back && hub.tvView() && storage.load(`${key}:trenutki`, null, 'session')?.[settings.gid]) || [], prev: null }, r = room, out = wire;
     node = createNode({
@@ -160,13 +192,14 @@ export function createOnline({ session, show, finish, rewards, intro, menu, quit
         T.prev = e.state;
         T.queue.push(e); T.wake?.();
       }, onMini: () => { T.mini.forEach(f => f()); }, onEmote: (i, e) => T.onEmote(i, e),
+      onOld: () => setTimeout(() => { if (view === T) outdated(settings.gid); }),
     });
     const n = node;
     T.prev ??= n.state;
     look();
     window.__gostilna = () => ({ s: n.state, me: n.seat, node: n, sent: out.sent, screen, delay: delay() });     // za preizkus v konzoli
     if (n.state) T.queue.push({ state: n.state, events: [], jump: true });
-    session(own => { own.leave = leave; own.online = true; own.tv = screen === 'tv'; return table(own, n, T, back); });
+    session(own => { ses = own; own.leave = leave; own.online = true; own.tv = screen === 'tv'; return table(own, n, T, back); });
     n.tick();
   }
 

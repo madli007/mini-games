@@ -28,10 +28,14 @@ export const PODIUM = { first: 1500, each: 1100, stay: 40000 };
 export const podiumTime = n => PODIUM.first + n * PODIUM.each;
 /** TV predvaja nekoliko počasneje; zaostanek nadoknadi med premisleki. */
 export const TV_PACE = 1.12;
+/** Mini igre s prizorom in odgovorom (»Naročilo!«, »Kdo je še notri?«): premor pred gumbi in največ koliko telefon počaka na zamik TV-ja. */
+export const SCENE_GAP = 250, TV_WAIT = 500;
+/** Kdaj se po začetku kroga odprejo gumbi (ms). Ob TV-ju prizor teče počasneje in telefon počaka še ocenjeni zamik slike. */
+export const sceneEnd = (time, delay = 0, tv = false) => time * (tv ? TV_PACE : 1) + SCENE_GAP + (tv ? Math.min(TV_WAIT, Math.max(0, delay)) : 0);
 
 /* --- ocena (ni za predvajanje): človekov premislek, branje razlage in izida, povprečna dolžina mini igre --- */
 export const HUMAN = { roll: 3000, item: 2500, fork: 4000, shop: 5000, bet: 5000, duel: 4000, power: 9000 };
-export const MINI = { zdravje: 26000, pivo: 17000, pladenj: 22000, vrc: 42000, klop: 26000, misi: 21000 }, INTRO = 8000, RESULT = 5000;
+export const MINI = { zdravje: 26000, pivo: 17000, pladenj: 22000, vrc: 42000, klop: 26000, misi: 21000, narocilo: 31000, vrata: 30000, cekin: 20000 }, INTRO = 8000, RESULT = 5000;
 
 /** Ocena dolžine partije v ms iz dnevnika (engine/auto.js); človekov premislek o predmetu je dodaten; people = koliko sedežev od začetka vodijo ljudje. */
 export function estimate(log, people) {

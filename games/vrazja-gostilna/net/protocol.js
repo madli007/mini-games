@@ -6,12 +6,15 @@
      utrip  { gid, term, h, seq, end }   vodja vsaki 2 s
      mini   { gid, term, h, at, … } · mi, pos { gid, … }   mini igra v živo; opis v net/mini.js
      grem   { gid }            igralec zapušča mizo · vzklik { gid, i }
+     star   { gid }            naprava z drugo različico igre: ne igra in ne more voditi
+   korak in utrip nosita različico v (engine/version.js); koraka z drugo ali brez nje naprava ne sprejme in obmolkne.
    term (mandat) zraste ob vsakem prevzemu: višji mandat vedno velja, zato se uskladita tudi dva, ki hkrati mislita, da vodita. */
 import { act, createGame, current, legal } from '../engine/game.js';
 import { minisFor } from '../engine/minis.js';
 import { NEUTRAL, choose as botChoice } from '../engine/bots.js';
 import { miniSeed } from '../engine/auto.js';
 import { ANNOUNCE, HELLO, LIVE, ROOM, THINK, total } from '../engine/tempo.js';
+import { VERSION } from '../engine/version.js';
 import { createMini } from './mini.js';
 
 export const EMOTES = ['🍻', '😂', '😱', '😈'];
@@ -23,10 +26,11 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
  * uid = jaz, gid = partija; hostId() in present() → kdo je host sobe in kdo je prisoten; send(type, payload) vsem.
  * onStep({ state, events, jump, same }) ob vsakem novem koraku, onMini() ob spremembi mini igre, onEmote(sedež, i).
  * make() → { seats: [{ uid | null, name, bot, who }], seed, rounds, mini? (vedno ista mini igra, za preizkus) } za novo partijo; back = vrnitev (najprej vprašaj druge), saved/save = shramba zavihka.
+ * version = različica te naprave, onOld() enkrat, ko vodja partije uporablja drugo.
  */
-export function createNode({ uid, gid, hostId, present, send, make, onStep = () => {}, onMini = () => {}, onEmote = () => {}, now = Date.now, rand = Math.random, back = false, saved = null, save = () => {} }) {
-  let g = saved, lead = false, pending = null, sentAt = 0, askedAt = -1e9, beatAt = -1e9, heardAt = now(), replyAt = -1e9;
-  const born = now(), missing = new Map(), gone = new Map(), emoted = new Map();
+export function createNode({ uid, gid, hostId, present, send, make, onStep = () => {}, onMini = () => {}, onEmote = () => {}, now = Date.now, rand = Math.random, back = false, saved = null, save = () => {}, version = VERSION, onOld = () => {} }) {
+  let g = saved?.v === version && saved.state ? saved : null, old = false, lead = false, pending = null, sentAt = 0, askedAt = -1e9, beatAt = -1e9, heardAt = now(), replyAt = -1e9;
+  const born = now(), missing = new Map(), gone = new Map(), emoted = new Map(), odd = new Map();
 
   const rank = p => (!g ? 1 : p.term - g.term || (p.h > g.h ? 1 : p.h < g.h ? -1 : 0));
   const mini = createMini({
@@ -38,12 +42,14 @@ export function createNode({ uid, gid, hostId, present, send, make, onStep = () 
     away: i => { const id = g.roster[i][0]; return id !== uid && (gone.has(id) || now() - (missing.get(id) ?? now()) >= LIVE.out); },
     finish: places => step({ type: 'mini', places }),
   });
+  /** Host sobe; če ima drugo različico igre, vodi prvi od ostalih prisotnih. */
+  const chief = () => { const h = hostId(), ok = id => !(now() - odd.get(id) < ROOM.beat * 3); return ok(h) ? h : [...new Set([...present(), uid])].filter(ok).sort()[0]; };
   const seatOf = id => (g ? g.roster.findIndex(r => r[0] === id) : -1);
-  const wire = (events, full) => ({ gid, term: g.term, h: g.h, seq: g.seq, at: g.at, t: now() - g.activeAt, state: g.state, events, roster: g.roster, ...(mini.m ? { mini: mini.wire() } : {}), ...(full ? { who: g.who } : {}) });
-  const emit = (events, jump, unchanged) => { save(mini.m ? { ...g, mini: mini.wire() } : g); onStep({ state: g.state, events, jump, same: unchanged }); };
+  const wire = (events, full) => ({ gid, v: version, term: g.term, h: g.h, seq: g.seq, at: g.at, t: now() - g.activeAt, state: g.state, events, roster: g.roster, ...(mini.m ? { mini: mini.wire() } : {}), ...(full ? { who: g.who } : {}) });
+  const emit = (events, jump, unchanged) => { save({ ...g, v: version, ...(mini.m ? { mini: mini.wire() } : {}) }); onStep({ state: g.state, events, jump, same: unchanged }); };
   const ask = () => { if (now() - askedAt >= ROOM.resend) { askedAt = now(); send('daj', { gid }); } };
   const reply = () => { if (now() - replyAt >= 300) { replyAt = now(); send('korak', wire([], true)); } };
-  const beat = () => { beatAt = now(); send('utrip', { gid, term: g.term, h: uid, seq: g.seq, end: g.state.phase === 'end' }); };
+  const beat = () => { beatAt = now(); send('utrip', { gid, v: version, term: g.term, h: uid, seq: g.seq, end: g.state.phase === 'end' }); };
 
   /* --- vodja --- */
   function step(a) {
@@ -115,7 +121,11 @@ export function createNode({ uid, gid, hostId, present, send, make, onStep = () 
     emit(p.events, !next && !unchanged, unchanged);
   }
   function onMessage(type, p, from) {
-    if (!p || p.gid !== gid) return;
+    if (!p || p.gid !== gid || old) return;
+    if ((type === 'korak' || type === 'utrip') && p.v !== version) {
+      if (from !== uid && from === p.h && !lead && rank(p) >= 0) { old = true; mini.close(); onOld(); }
+      return;
+    }
     if (type === 'korak') {
       if (from !== p.h && now() - askedAt > 3000 && p.h !== uid) return;        // kopijo od drugega sprejmem le na svojo prošnjo ali če sem izgubil spomin
       if (from === uid) return;
@@ -138,9 +148,10 @@ export function createNode({ uid, gid, hostId, present, send, make, onStep = () 
       if (from !== uid && !lead && from === g?.h) { heardAt = now(); mini.absorb(p); return; }
     } else if (type === 'mi') {
       if (lead && from !== uid) mini.receive(seatOf(from), p);
-    } else if (type === 'daj') { if (from !== uid) { gone.delete(from); if (g && (lead || from === g.h || from === hostId())) reply(); } }
+    } else if (type === 'daj') { if (from !== uid) { gone.delete(from); odd.delete(from); if (g && (lead || from === g.h || from === chief())) reply(); } }
     else if (type === 'akcija') { if (lead && from !== uid) receive(p, from); }
     else if (type === 'grem') gone.set(from, now());
+    else if (type === 'star') { if (from !== uid) { odd.set(from, now()); gone.set(from, now()); } }
     else if (type === 'vzklik') {
       const i = seatOf(from);
       if (i < 0 || !EMOTES[p.i] || now() - (emoted.get(from) ?? -1e9) < ROOM.emote * 0.8) return;
@@ -151,13 +162,14 @@ export function createNode({ uid, gid, hostId, present, send, make, onStep = () 
   }
   /** Kliči približno 4-krat na sekundo. */
   function tick() {
+    if (old) return;
     const here = new Set(present()), T = now();
     here.add(uid);
     for (const id of g ? [...g.roster.map(r => r[0]).filter(Boolean), g.h] : []) {
       if (here.has(id)) { missing.delete(id); if (T - gone.get(id) > 3000) gone.delete(id); } else if (!missing.has(id)) missing.set(id, T);
     }
     if (lead) { roster(); advance(); if (T - beatAt >= ROOM.beat) beat(); return; }
-    const settled = !back || T - born >= ROOM.settle, host = hostId() === uid;
+    const settled = !back || T - born >= ROOM.settle, host = chief() === uid;
     if (!settled && T - askedAt >= 700) { askedAt = T; send('daj', { gid }); }
     if (!g) { if (host && settled) start(); else if (settled) ask(); return; }
     const lost = g.h === uid ? settled : gone.has(g.h) || T - (missing.get(g.h) ?? T) >= ROOM.host;
@@ -168,6 +180,7 @@ export function createNode({ uid, gid, hostId, present, send, make, onStep = () 
   }
   /** Moja izbira; pošilja se, dokler je korak ne potrdi. */
   function choose(a) {
+    if (old) return;
     pending = { seq: g.at, a };
     if (lead) receive(pending, uid); else { sentAt = now(); send('akcija', { gid, ...pending }); }
   }
@@ -179,7 +192,7 @@ export function createNode({ uid, gid, hostId, present, send, make, onStep = () 
     /** Pošlje vzklik; false, če je od prejšnjega premalo časa. */
     emote(i) { if (now() - mine < ROOM.emote) return false; mine = now(); send('vzklik', { gid, i }); return true; },
     get state() { return g?.state || null; }, get roster() { return g?.roster || []; }, get who() { return g?.who || null; },
-    get seq() { return g?.seq || 0; }, get term() { return g?.term || 0; }, get lead() { return lead; }, get host() { return g?.h || null; }, get seat() { return seatOf(uid); },
+    get seq() { return g?.seq || 0; }, get term() { return g?.term || 0; }, get lead() { return lead; }, get old() { return old; }, get host() { return g?.h || null; }, get seat() { return seatOf(uid); },
     /** Ali je moja izbira že oddana in čaka na potrditev. */
     get sent() { return !!pending; },
     get activeAt() { return g?.activeAt ?? 0; },

@@ -1,5 +1,5 @@
 /* VRAŽJA GOSTILNA — game.js: meni, potek solo partije (človek in 1–7 botov), vstop v sobo, vaja mini iger, pravila in konec.
-   ?seed=…  ista partija · ?mini=zdravje|pivo|pladenj|vrc|klop|misi  samo ena mini igra (&stran=0|1: v kateri ekipi sem; misi 1 = mačka) · ?krogi=2  krajša partija · ?igralcev=8  velikost mize
+   ?seed=…  ista partija · ?mini=zdravje|pivo|pladenj|vrc|klop|misi|narocilo|vrata|cekin  samo ena mini igra (&stran=0|1: v kateri ekipi sem; misi 1 = mačka) · ?krogi=2  krajša partija · ?igralcev=8  velikost mize
    ?zamik=120&izguba=5  umetna zakasnitev (ms v eno smer) in izguba (%) v sobi in v vaji · ?soba=1&mini=…  v sobi vedno ista mini igra
    ?nagrade=1  oddaja v hub, tudi dokler igra ni »live« (preizkus objave)
    ?sedez=3  človek na sedežu 3 (0–7) · ?boti=1  igra sama, hitro (samodejni preizkus) */

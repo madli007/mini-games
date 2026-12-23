@@ -74,7 +74,7 @@ export function createMini({ now, send, lead, seat, skills, humans, here = () =>
     if (p.out) drop(i);
     if (!playing(i)) return;
     if (L().kind === 'vzporedna' && p.r === m.round && !(i in vals)) {
-      const x = L().clean(p.x, skills().length);
+      const x = L().clean(p.x, skills().length, m.round);
       if (x != null) { vals[i] = x; m.got.push(i); bump(false); }
     }
     // hostovi sunki počakajo za povprečno pot drugih, da host nima prednosti

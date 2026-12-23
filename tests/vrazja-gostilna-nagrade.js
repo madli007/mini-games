@@ -71,6 +71,7 @@ export function vrazjaGostilnaNagradeTests(test, { eq, ok }) {
     take({ buys: [], tops: [], loan: false, keys: p.keys + 1 }); ok(got.has('drobni-tisk') && !got.has('prvi-kljuc') && !got.has('macka') && !got.has('dolznik'));
     take({ buys: [2, 3], tops: [-1] }); ok(got.has('prvi-kljuc') && !got.has('dva-kljuca') && !got.has('macka'), 'miš ni mačka');
     take({ buys: [2, 2], tops: [1], loan: true }, 2, Object.fromEntries(Object.keys(LOGIC).map(id => ['m-' + id, 1])));
+    const many = k => marks(s, w, 1, Object.fromEntries(Object.keys(LOGIC).slice(-k).map(id => ['m-' + id, 1])))['vse-mini']; eq([many(5), many(6), many(9)], [false, true, true], 'šest različnih:');
     eq([...got].sort(), all.map(a => a.key).sort()); ok(all.filter(a => a.hidden).length >= 2 && all.length >= 8 && all.length <= 10);
     for (const k of got) ok(achDef(GAME, k), k);
     const m = (res, id = 'vrc') => soleMug({ id, res }, 0), five = Array(5).fill([3, 1, 1]);
@@ -91,7 +92,7 @@ export function vrazjaGostilnaNagradeTests(test, { eq, ok }) {
   T('statistika: sešteva, zavrne tuj zapis, združi dve napravi', () => {
     const s = ended(), a = addStats(null, s, 0), b = addStats(a, s, 0);
     eq([a.partije, b.partije, b.kljuci || 0], [1, 2, 2 * s.players[0].keys]); eq(bestMini({}), null); eq(bestMini({ 'm-vrc': 2, 'm-klop': 5 }), { id: 'klop', n: 5 });
-    eq(checkStats({ partije: 3, zmage: -1, kljuci: 'x', 'm-vrc': 1.5, tuje: 4 }), { partije: 3 }); eq(checkStats([1]), undefined); eq(checkStats('x'), undefined);
+    eq(checkStats({ partije: 3, zmage: -1, kljuci: 'x', 'm-vrc': 1.5, tuje: 4 }), { partije: 3 }); eq(checkStats({ 'm-cekin': 2, 'm-zdravje': 1, 'm-runda': 3, 'm-<b>': 4 }), { 'm-cekin': 2, 'm-zdravje': 1, 'm-runda': 3 }, 'nove in še neznane mini igre ostanejo:'); eq(checkStats([1]), undefined); eq(checkStats('x'), undefined);
     eq(merge.maxBy({ partije: 3, zmage: 1 }, { partije: 2, kljuci: 4 }), { partije: 3, kljuci: 4, zmage: 1 });
   });
   T('vsaka naloga ima dogodek, ki ga igra res pošlje', ctx => {

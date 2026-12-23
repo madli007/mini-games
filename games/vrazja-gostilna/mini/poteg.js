@@ -1,4 +1,4 @@
-/* VRAŽJA GOSTILNA — mini/poteg.js: skupen oder iger na poteg (»S pladnja!«, »Mačka v kleti«): platno, vnos povleci in spusti (ali tipke), puščica in ploščad na telefonu ob TV-ju. */
+/* VRAŽJA GOSTILNA — mini/poteg.js: skupen oder iger na poteg (»S pladnja!«, »Mačka v kleti«, »Cekin na tarčo«): platno, vnos povleci in spusti (ali tipke), puščica in ploščad na telefonu ob TV-ju. */
 import * as storage from '../../../shared/storage.js';
 import { TV_LIMIT } from '../net/roles.js';
 import { letter } from '../view/util.js';
@@ -9,10 +9,11 @@ const D = { ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLef
 /**
  * Postavi oder v ctx.box. zoom = delež manjše stranice za enoto sveta, key = ključ nastavitve »pokaži tudi na telefonu«, show in hide = napisa tega gumba.
  * Vrne { g, info, W, H, S (px na enoto), aim (trenutni poteg ali null), pad() (ali telefon kaže samo ploščad), sync() (vsako sličico: gumb in velikost), arrow(…), drawPad(…) }.
+ * top = HTML pod naslovom (npr. točke).
  */
-export function pullStage(ctx, { title, label, zoom = 0.45, key: SHOW, show, hide }) {
+export function pullStage(ctx, { title, label, zoom = 0.45, key: SHOW, show, hide, top = '' }) {
   const { box, players, me: seat, sound, signal } = ctx;
-  box.innerHTML = `<div class="stage">${headHTML(title)}<canvas aria-label="${label}"></canvas><button class="btn tray" hidden></button></div>`;
+  box.innerHTML = `<div class="stage">${headHTML(title)}${top}<canvas aria-label="${label}"></canvas><button class="btn tray" hidden></button></div>`;
   // krmilnik: samo ploščad za poteg; igra je tudi na telefonu, če slika na TV-ju preveč zamuja ali če igralec tako želi
   const late = ctx.delay() > TV_LIMIT, tray = box.querySelector('.tray'), cv = box.querySelector('canvas'), g = cv.getContext('2d'), keys = new Set();
   let own = storage.load(SHOW, false) === true, drag = null;
@@ -44,8 +45,8 @@ export function pullStage(ctx, { title, label, zoom = 0.45, key: SHOW, show, hid
     const { aim, S } = T, l = Math.hypot(aim.x, aim.y), tx = x + aim.x * S, ty = y + aim.y * S;
     if (l > 0.05) { g.strokeStyle = g.fillStyle = on ? `hsl(${50 - l * 50} 95% 45%)` : '#5558'; g.lineWidth = 7; g.beginPath(); g.moveTo(x, y); g.lineTo(tx, ty); g.stroke(); const a = Math.atan2(aim.y, aim.x); g.beginPath(); g.moveTo(tx + Math.cos(a) * 16, ty + Math.sin(a) * 16); g.lineTo(tx + Math.cos(a + 2.2) * 13, ty + Math.sin(a + 2.2) * 13); g.lineTo(tx + Math.cos(a - 2.2) * 13, ty + Math.sin(a - 2.2) * 13); g.fill(); }
   };
-  /** Ploščad za poteg: moj lik v sredini, obroč se polni do naslednjega poteza (charge 0–1); text = napis pod njim. */
-  T.drawPad = ({ alive, ready, charge, text }) => {
+  /** Ploščad za poteg: moj lik v sredini, obroč se polni do naslednjega poteza (charge 0–1); text = napis pod njim, goal = smer cilja (kot). */
+  T.drawPad = ({ alive, ready, charge, text, goal = null }) => {
     const { W, H, S, aim } = T, r = S * 0.24;
     g.clearRect(0, 0, W, H);
     g.save();
@@ -57,6 +58,7 @@ export function pullStage(ctx, { title, label, zoom = 0.45, key: SHOW, show, hid
     g.fillStyle = players[seat].color; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
     g.fillStyle = '#fff8e6'; g.beginPath(); g.arc(0, 0, r * 0.74, 0, 7); g.fill();
     g.fillStyle = '#2a160c'; g.font = `800 ${r}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(letter(players[seat].name), 0, 2);
+    if (goal != null && alive) { g.font = `${S * 0.2}px system-ui`; g.fillText('🎯', Math.cos(goal) * S * 0.86, Math.sin(goal) * S * 0.86); }
     if (aim && alive) T.arrow(0, 0, ready);
     g.fillStyle = '#f8e9cd'; g.font = '700 18px system-ui'; g.fillText(text ?? (aim ? '' : 'Povleci in spusti'), 0, S * 0.72);
     g.restore();

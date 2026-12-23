@@ -3,10 +3,10 @@
      teams? [{ name, icon, color, win, role? }] po straneh } in ima logiko pod istim id v engine/minis.js. run samo prikazuje in bere vnos.
    ctx = { box, players: [{ name, color }], sides (stran vsakega sedeža ali null), me (sedež ali −1), playing (ali igram; sicer gledam),
      screen ('tv' = skupni zaslon brez vnosa | 'krmilnik' = telefon, igra je na TV-ju | 'oboje'; med igro se lahko spremeni), delay() (ocena zamika na TV-ju, ms), human(i), skills, seed, sound, signal, speed, wait(ms), loop(tick), count() }
-   vzporedna: from, sum (točke dosedanjih krogov), got() (sedeži ljudi, ki so v tem krogu že oddali), round(i, play({ signal, wait, loop }) → rezultat) → { all (null = izpadel), points }
+   vzporedna: from, late (ms, za kolikor sem zamudil začetek kroga from), sum (točke dosedanjih krogov), got() (sedeži ljudi, ki so v tem krogu že oddali), round(i, play({ signal, wait, loop }) → rezultat) → { all (null = izpadel), points }
    skupna:    view() → svet ali null, push(x, y) → ali je sunek uspel */
 import { NEUTRAL } from '../engine/bots.js';
-import { LOGIC, roundPoints, tally } from '../engine/minis.js';
+import { LOGIC, revealOf, roundPoints, tally } from '../engine/minis.js';
 import { LIVE } from '../engine/tempo.js';
 import { prizes } from '../engine/game.js';
 import { freeSides } from '../engine/auto.js';
@@ -22,8 +22,11 @@ import pladenj from './pladenj.js';
 import vrc from './vrc.js';
 import klop from './klop.js';
 import misi from './misi.js';
+import narocilo from './narocilo.js';
+import vrata from './vrata.js';
+import cekin from './cekin.js';
 
-export const GAMES = Object.fromEntries([zdravje, pivo, pladenj, vrc, klop, misi].map(g => [g.id, g]));
+export const GAMES = Object.fromEntries([zdravje, pivo, pladenj, vrc, klop, misi, narocilo, vrata, cekin].map(g => [g.id, g]));
 
 /** Tabela točk nad igro; vrednost sedeža i je v [data-v="i"]. */
 export const scoresHTML = (players, vals, me) => `<div class="scores">${players.map((p, i) => `<div class="${i === me ? 'me' : ''}" style="--c:${p.color}"><span>${esc(p.name)}</span><b data-v="${i}">${vals[i]}</b></div>`).join('')}</div>`;
@@ -84,7 +87,7 @@ export async function showMini(mini, { watch, players, note = '', next = null, s
     const ctx = {
       box, players: list, sides: m.sides, me, seed: m.seed, sound, signal: sig, speed, get playing() { return mini.playing; }, get screen() { return screen(); }, delay, human: i => m.play.includes(i), skills: players.map(p => (p.bot || NEUTRAL).skill),
       wait: ms => wait(ms / speed, sig), loop: tick => loop(sig, tick), count: () => count(box, ms => wait(ms / speed, sig), LIVE.delay - mini.since),
-      from: m.round, sum: L.rounds ? tally(m.id, m.seed, m.res, list.length, m.sides) : null, got: () => mini.m?.got || [],
+      from: m.round, late: Math.max(0, mini.since - (m.round ? revealOf(m.id) : LIVE.delay)), sum: L.rounds ? tally(m.id, m.seed, m.res, list.length, m.sides) : null, got: () => mini.m?.got || [],
       async round(i, play) {
         const st = child(sig), past = () => !mini.m || mini.m.round > i;
         if (!past()) {

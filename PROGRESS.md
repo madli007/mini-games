@@ -4197,3 +4197,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Igra je `"live"`: 14 slik in naslovna (Codex, rezerva SVG in emoji), sintetizirana glasba, nagrade huba, 10 dosežkov, 8 nalog od 24. 12. 2026, statistika v `game_saves`, uvod v 4 korakih.
 - Preverjeno: vsi testi 1151/1151; v brskalniku solo 2, 4 in 8, soba s TV-jem in dvema telefonoma, odhod TV-ja kot hosta, osvežitev, igra brez slik. Prava Supabase: soba s TV-jem do konca, TV kot host odšel sredi partije in se vrnil kot zaslon, telefona končala hkrati; vsak ima natanko en zapis partije, XP, kovancev, dosežkov in statistike (tudi po osvežitvi), TV nobenega. Preizkusni računi so izbrisani.
 - Znano: offline z več zavihki istega brskalnika lahko ob istočasnem koncu izgubi en zapis nagrade (lokalni adapter huba). Ni preverjeno: igra z ljudmi, pravi telefon in TV, glasba na posluh. Naslednje: napiši sklop 4.
+
+## Vražja gostilna: mini igre 7–9 in različica sobe (serija vrazja-gostilna, faza 09, 23. 12. 2026)
+
+- Nove mini igre: »Naročilo!« (spomin), »Kdo je še notri?« (štetje) in »Cekin na tarčo« (ciljanje, skupna miza). Skupaj devet, pri dveh igralcih sedem.
+- Naprava z drugo različico igre partije ne odpre: pokaže »Igra je bila posodobljena« in se po osvežitvi vrne v sobo. Dosežek `vse-mini` je zdaj »šest različnih mini iger«.
+- Preverjeno: vsi testi 1165/1165; simulacija pred in po (ravnovesje enako); v brskalniku offline solo, soba z odhodom hosta in osvežitvijo, TV z dvema telefonoma. Ni preverjeno: igra z ljudmi, pravi telefon in TV, prava Supabase. Naslednje: faza 10.

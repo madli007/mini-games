@@ -1,12 +1,12 @@
 # Vražja gostilna
 
 Namizna igra z mini igrami za 2–8: v sobi vsak na svoji napravi ali s ploščo na TV-ju in telefoni kot upravljalniki, prazna mesta vodijo boti, ali solo z 1–7 boti. Načrt in pravila: [`prompts/vrazja-gostilna/NACRT.md`](../../prompts/vrazja-gostilna/NACRT.md).
-Stanje: v živo (faza 08); sledijo nove mini igre in plošče (faze 09–17).
+Stanje: v živo, devet mini iger (faza 09); sledijo še tri mini igre in plošče (faze 10–17).
 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (40 modulov, 3736 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (49 modulov, 4313 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs vrazja-gostilna`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -14,34 +14,43 @@ Ustvarjeno iz komentarjev na vrhu modulov (40 modulov, 3736 vrstic). Preberi to,
 | `engine/auto.js` | 44 | samodejne mini igre in cela partija z boti (testi, simulacija, preizkus). | `autoWorld`, `autoTray`, `freeSides`, `autoScores`, `miniSeed`, `autoGame` |
 | `engine/board.js` | 51 | plošča kot graf (20 polj, razcepa, premični most, sod), izhodi in razdalje. | `NODES`, `BRIDGES`, `KEY_NODES`, `edges`, `exits`, `barrelSpots` … (+1) |
 | `engine/bots.js` | 92 | računalniški gostje in njihove odločitve na plošči. | `STYLES`, `NEUTRAL`, `GUESTS`, `guests`, `choose` |
+| `engine/cekin.js` | 148 | fizika mini igre »Cekin na tarčo« (trije valovi, vsak zadrsa svoj cekin proti sredini okrogle mize), točke, boti in posnetki. | `DT`, `THROW`, `createCekin`, `now`, `toss`, `stepCekin` … (+11) |
 | `engine/game.js` | 344 | potek partije za 2–8 igralcev kot stroj stanj: act(s, akcija) → { state, events }. Brez DOM in brez ure; stanje je čist JSON. | `ROUNDS`, `roundsFor`, `MIN_PLAYERS`, `PRIZES`, `prizes`, `AWARDS` … (+16) |
 | `engine/items.js` | 27 | podatki o predmetih gostilničarja in vragovih stavah (cene, opisi) ter ponudba kroga. | `MAX_ITEMS`, `ITEMS`, `shopOf`, `LOAN`, `BETS` |
 | `engine/klop.js` | 30 | »Potegni klop!« (ekipi): udarci iz semena, moč potega po točnosti, povprečje ekipe in boti. | `PULLS`, `beatsOf`, `hitPower`, `beatAt`, `pullPower`, `botPull` … (+2) |
 | `engine/lines.js` | 58 | vragove zbadljivke in njihov izbor iz semena (na vseh napravah enak, brez ponavljanja, dokler so še druge). | `LINES`, `SILENT`, `pick`, `quote`, `again`, `prompt` |
 | `engine/marks.js` | 12 | črke izbir na plošči (razcep, moč zadnjega, rezervni sod); iste na telefonu in na TV-ju. | `KINDS`, `marks` |
-| `engine/minis.js` | 75 | logika vseh mini iger v eni obliki, ki jo poznajo sodnik (net/mini.js), boti in testi. | `FASTEST`, `LOGIC`, `minisFor`, `revealOf`, `roundPoints`, `tally` |
+| `engine/minis.js` | 101 | logika vseh mini iger v eni obliki, ki jo poznajo sodnik (net/mini.js), boti in testi. | `FASTEST`, `LOGIC`, `minisFor`, `revealOf`, `roundPoints`, `tally` |
 | `engine/misi.js` | 159 | fizika mini igre »Mačka v kleti« (ena mačka, 2–7 miši, sir, sodi, luknje), boti in posnetki. | `DT`, `RAD`, `CORNERS`, `LEVELS`, `cellar`, `createMisi` … (+13) |
 | `engine/moments.js` | 47 | najboljši trenutki partije iz dogodkov, za podelitev na TV-ju. | `momentsOf`, `best` |
+| `engine/narocilo.js` | 32 | »Naročilo!« (spomin): zaporedja iz semena, točkovanje in boti. | `FOOD`, `LENGTHS`, `ORDERS`, `typeTime`, `TAP`, `ordersOf` … (+5) |
 | `engine/sides.js` | 34 | strani v mini igrah z ekipami ali enim proti vsem: kdo je s kom in koliko dobi vsaka stran. | `members`, `pickSides`, `soloOf`, `sidePlaces`, `payouts` |
 | `engine/skill.js` | 49 | vsebina iz semena, točkovanje in boti za »Na zdravje!« (refleks) in »Toči do črte« (občutek). | `POURS`, `OVER`, `makePour`, `level`, `timeTo`, `pourScore` … (+16) |
-| `engine/tempo.js` | 46 | trajanja vseh dogodkov, premisleka in mini iger (ms) v eni tabeli ter ocena dolžine partije. | `TIMES`, `duration`, `total`, `THINK`, `ANNOUNCE`, `ROOM` … (+7) |
+| `engine/tempo.js` | 50 | trajanja vseh dogodkov, premisleka in mini iger (ms) v eni tabeli ter ocena dolžine partije. | `TIMES`, `duration`, `total`, `THINK`, `ANNOUNCE`, `ROOM` … (+9) |
 | `engine/tray.js` | 110 | fizika mini igre »S pladnja!« za 2–8 vrčkov (drsijo po krčečem se pladnju) in boti. | `DT`, `createTray`, `shove`, `radiusAt`, `stepTray`, `trayDone` … (+9) |
+| `engine/version.js` | 4 | različica igre v sobi. | `VERSION` |
+| `engine/vrata.js` | 37 | »Kdo je še notri?« (štetje): prihodi in odhodi iz semena, točkovanje in boti. | `LEVELS`, `DOORS`, `visitsOf`, `countPoints`, `botCount` |
 | `engine/vrc.js` | 44 | »Grabi vrč!« (blef): vsak na skrivaj izbere vrč, kdor je edini, dobi njegovo vrednost. | `GRABS`, `mugsFor`, `grabTimes`, `grabPoints`, `grabMix`, `botGrab` |
 | `game.js` | 232 | meni, potek solo partije (človek in 1–7 botov), vstop v sobo, vaja mini iger, pravila in konec. | — |
-| `mini/frame.js` | 159 | okvir mini iger: razlaga in »Pripravljen«, igra, mesta; sledi stopnjam iz net/mini.js. | `GAMES`, `scoresHTML`, `headHTML`, `miniNote`, `showMini`, `runMini` |
+| `mini/cekin.js` | 66 | »Cekin na tarčo« — trikrat zadrsaj cekin proti sredini mize; štejejo vsi, ki na koncu ležijo na tarči. | — |
+| `mini/frame.js` | 162 | okvir mini iger: razlaga in »Pripravljen«, igra, mesta; sledi stopnjam iz net/mini.js. | `GAMES`, `scoresHTML`, `headHTML`, `miniNote`, `showMini`, `runMini` |
 | `mini/klop.js` | 79 | »Potegni klop!« — ekipi vlečeta klop; tapni, ko se krog zapre. | — |
 | `mini/misi.js` | 92 | »Mačka v kleti« — ena mačka lovi, miši kradejo sir in ga nosijo v luknji. | — |
+| `mini/narocilo.js` | 66 | »Naročilo!« — zapomni si, kaj omizje naroča, in natipkaj v istem vrstnem redu. | — |
 | `mini/pivo.js` | 75 | »Toči do črte« — drži za točenje, spusti pri črti; čez rob je nič točk. | — |
 | `mini/pladenj.js` | 66 | »S pladnja!« — potegni in spusti, da se vrček zapodi; pladenj se manjša, zadnji zmaga. | — |
-| `mini/poteg.js` | 66 | skupen oder iger na poteg (»S pladnja!«, »Mačka v kleti«): platno, vnos povleci in spusti (ali tipke), puščica in ploščad na telefonu ob TV-ju. | `pullStage` |
+| `mini/poteg.js` | 68 | skupen oder iger na poteg (»S pladnja!«, »Mačka v kleti«, »Cekin na tarčo«): platno, vnos povleci in spusti (ali tipke), puščica in ploščad na … | `pullStage` |
+| `mini/prizor.js` | 29 | skupen potek iger »najprej glej, nato odgovori« (»Naročilo!«, »Kdo je še notri?«): prizor, zamik zaradi TV-ja, rok za odgovor. | `sceneRound` |
+| `mini/vrata.js` | 94 | »Kdo je še notri?« — preštej, koliko gostov je po vseh prihodih in odhodih ostalo v gostilni. | — |
 | `mini/vrc.js` | 62 | »Grabi vrč!« — vsak na skrivaj izbere vrč, vsi se razkrijejo hkrati; enaka izbira se polije. | — |
 | `mini/zdravje.js` | 79 | »Na zdravje!« — tapni samo ob pravem vzkliku, lažni te stane točko. | — |
 | `net/clock.js` | 34 | ura, ki teče tudi v skritem zavihku (Web Worker; brez njega setInterval), in umetna zakasnitev z izgubo za preizkus. | `ticker`, `badNet`, `slow`, `wrapRoom` |
 | `net/mini.js` | 233 | sodnik in udeleženec mini igre na eni napravi: stopnje, vzporedni krogi, skupna simulacija s posnetki, napoved, izpadli in prevzem hosta. | `createMini` |
-| `net/protocol.js` | 197 | miza v sobi (ena naprava): namere, koraki hosta, ura potez, boti na praznih sedežih in prevzem hosta. | `EMOTES`, `createNode` |
+| `net/protocol.js` | 210 | miza v sobi (ena naprava): namere, koraki hosta, ura potez, boti na praznih sedežih in prevzem hosta. | `EMOTES`, `createNode` |
 | `net/roles.js` | 21 | kdo sedi za mizo, kaj kaže zaslon naprave (TV, krmilnik ali oboje) in ocena zamika slike na TV-ju. | `seatList`, `screenOf`, `TV_LIMIT`, `tvDelay` |
-| `net/table.js` | 297 | igra v sobi: lobby, vloga zaslona (TV, krmilnik, oboje), miza na tej napravi (vrsta korakov, izbire, čakanje, vzkliki, ura) in vrnitev po osvežitvi. | `createOnline` |
-| `rewards.js` | 101 | nagrade huba (XP, oddaja igre, dogodki nalog, dosežki) in lastna statistika iz končnega stanja partije; vsaka partija natanko enkrat. | `XP`, `paidKey`, `xpOf`, `checkStats`, `addStats`, `bestMini` … (+4) |
+| `net/table.js` | 330 | igra v sobi: lobby, vloga zaslona (TV, krmilnik, oboje), miza na tej napravi (vrsta korakov, izbire, čakanje, vzkliki, ura) in vrnitev po osvežitvi. | `createOnline` |
+| `net/update.js` | 17 | okno »Igra je bila posodobljena« in osvežitev strani s svežo kodo, ki ohrani sobo. | `updatedHTML`, `reloadFresh` |
+| `rewards.js` | 104 | nagrade huba (XP, oddaja igre, dogodki nalog, dosežki) in lastna statistika iz končnega stanja partije; vsaka partija natanko enkrat. | `MANY`, `XP`, `paidKey`, `xpOf`, `checkStats`, `addStats` … (+5) |
 | `view/board.js` | 122 | plošča v SVG (miza, sveče, poti s smerjo, klet, most, sod, ključ, vrčki do 8 gostov) in animacije na njej. | `mugSVG`, `drawBoard`, `drawLinks`, `slots`, `placeKey`, `hop` … (+8) |
 | `view/choose.js` | 110 | izbira igralca na potezi (gumbi, oznake na plošči, tipke 1–9 in presledek) za vse faze pravil. | `choosing`, `ask`, `wireChoices`, `distances`, `choose` |
 | `view/devil.js` | 25 | vrag z izrazi: AI slika (art/vrag) ali narisan SVG kot rezerva. | `FACE`, `devilHTML`, `devilSVG` |
@@ -52,7 +61,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (40 modulov, 3736 vrstic). Preberi to,
 | `view/tv.js` | 52 | samo za TV: besedilo ob potezi, podelitev od zadnjega do prvega z najboljšimi trenutki, gumbi le ob premiku miške. | `turnText`, `podium`, `mouseButtons` |
 | `view/util.js` | 47 | barve sedežev, slovenske oblike, čakanje, ki ga prekine izhod iz igre, in zanka sličic. | `esc`, `COLORS`, `letter`, `plural`, `coin`, `Quit` … (+4) |
 
-**Testi:** `tests/vrazja-gostilna-igre.js`, `tests/vrazja-gostilna-mini.js`, `tests/vrazja-gostilna-nagrade.js`, `tests/vrazja-gostilna-net.js`, `tests/vrazja-gostilna-pult.js`, `tests/vrazja-gostilna-tv.js`, `tests/vrazja-gostilna.js` (`node tests/run-node.mjs vrazja-gostilna`).
+**Testi:** `tests/vrazja-gostilna-igre.js`, `tests/vrazja-gostilna-igre2.js`, `tests/vrazja-gostilna-mini.js`, `tests/vrazja-gostilna-nagrade.js`, `tests/vrazja-gostilna-net.js`, `tests/vrazja-gostilna-pult.js`, `tests/vrazja-gostilna-tv.js`, `tests/vrazja-gostilna.js` (`node tests/run-node.mjs vrazja-gostilna`).
 **Orodja:** `tools/vrazja-gostilna-ping.mjs`, `tools/vrazja-gostilna-sim.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->
 
@@ -66,7 +75,11 @@ Ustvarjeno iz komentarjev na vrhu modulov (40 modulov, 3736 vrstic). Preberi to,
 ## Kako teče v sobi
 - `net/protocol.js` je ena miza na eni napravi, brez DOM: čas, prisotne in pošiljanje dobi od zunaj, zato jo testi vrtijo na navideznem omrežju. Sporočila so
   opisana na vrhu datoteke. `act` kliče samo host; vsak `korak` nosi celotno stanje (največ 4 kB), zato lahko partijo nadaljuje kdorkoli.
+  Izjema: ob prevzemu sredi »Naročila« pri 8 igralcih nosi še zbrane odgovore in ima ~4,3 kB (test dovoli 4,5).
 - **Mandat (`term`)** zraste ob vsakem prevzemu in višji vedno velja. Tako se podredi tudi host, ki je izgubil povezavo in ne ve, da ga je kdo zamenjal.
+- **Različica (`engine/version.js`):** `VERSION` je v nastavitvah sobe, v `koraku`, utripu in zapisu v `sessionStorage`. Naprava z drugo (ali brez) partije ne odpre in nikoli ne prevzame vodenja:
+  pokaže »Igra je bila posodobljena« (`net/update.js`; gumb prenese svežo kodo in se vrne v isto sobo), s sporočilom `star` pa drugim pove, da njen stol vodi bot.
+  **Povečaj jo ob vsaki novi mini igri, plošči ali polju v stanju.** Koda izpred faze 09 preverjanja ne pozna.
 - Host teče na `setInterval` in čaka po `tempo.js` (`ROOM` = vsi roki), ne po svoji animaciji. Po 20 s izbere namesto igralca, ki ne igra; odsotnemu da po 20 s bota.
 - `net/table.js` predvaja korake iz vrste; kdor zaostane za več kot dva, skoči na zadnje stanje. Zadnji korak je v `sessionStorage`, zato osvežitev preživi tudi host brez drugih ljudi.
 - **Mini igre v živo** (`net/mini.js`, sporočila na vrhu datoteke): *vzporedna* — vsak meri pri sebi, host zbere surove rezultate kroga in izračuna točke, zato zakasnitev ne šteje;
@@ -91,10 +104,11 @@ Ustvarjeno iz komentarjev na vrhu modulov (40 modulov, 3736 vrstic). Preberi to,
 2. **Prikaz** `mini/<id>.js`: `{ id, title, how, show(točke), run(ctx) }`, vpis v `GAMES` v `mini/frame.js`. Opis `ctx` je tam na vrhu. Poslušalci dobijo `ctx.signal`, čakanja `ctx.wait` in `ctx.loop`.
    Upoštevaj **`ctx.screen`** (preveri ga sproti, ker se med igro lahko spremeni): `'tv'` pokaže vse igralce brez vnosa in nikoli znaka, na katerega se je treba hitro odzvati (TV zamuja);
    `'krmilnik'` pokaže samo vnos in lasten lik, odziv igralca gre prek `ctx.sound.own`; `'oboje'` pokaže vse. `ctx.delay()` je ocena zamika na TV-ju, `pad` v opisu igre je namig za telefon.
-3. Vpis v `MINI` (`engine/tempo.js`, ocena trajanja). V izbor partije pride sama iz `LOGIC` (`min` = najmanj igralcev). Omrežja (`net/mini.js`) ni treba dopolniti.
+3. Povečaj `VERSION` (`engine/version.js`) in vpiši igro v `MINI` (`engine/tempo.js`, izmerjeno trajanje). V izbor partije pride sama iz `LOGIC` (`min` = najmanj igralcev). Omrežja (`net/mini.js`) ni treba dopolniti.
 4. **Strani:** `sides: 'ekipi'` ali `'sam'` v `LOGIC` in `teams` (ime, znak, barva, `win`, `role`) v prikazu; kdo je s kom, pove `ctx.sides`. Člani iste strani morajo dobiti enake točke, nagrade nato razdeli motor.
    Stran naj bo vedno vidna z barvo in znakom ali besedo.
-5. Igra na poteg uporabi `mini/poteg.js` (vnos, puščica, ploščad na telefonu).
+5. Igra na poteg uporabi `mini/poteg.js` (vnos, puščica, ploščad na telefonu; `goal` nariše smer cilja). Igra »prizor, nato odgovor« uporabi `sceneRound` (`mini/prizor.js`):
+   prizor gleda telefon na TV-ju, gumbi se odprejo šele, ko ga zagotovo konča tudi TV (`sceneEnd`, `TV_WAIT`).
 
 | Vzporedna | Skupna |
 |---|---|
@@ -133,5 +147,5 @@ Preveri: solo; `?mini=<id>&zamik=120&izguba=5` (vaja, kot da je host drugje); so
 
 ## Preizkus
 Soba: `?offline=1&igralec=1` in v drugem oknu `?offline=1&igralec=2&room=KODA` (dodaj `&krogi=1` hostu za kratko partijo). TV: `?offline=1&tv=1`. V konzoli `__gostilna().node` pove `seq`, `term`, `lead`.
-`?seed=…` ista partija · `?igralcev=8` · `?sedez=3` · `?krogi=2` · `?mini=zdravje|pivo|pladenj|vrc|klop|misi` (vaja; `&stran=0|1` izbere stran, pri `misi` je 1 mačka; s `&soba=1` vedno ta igra v sobi, če je igralcev dovolj) · `?zamik=120&izguba=5` slabo omrežje (ms v eno smer, %) · `?boti=1` igra sama in hitro.
-Testi: `node tests/run-node.mjs vrazja-gostilna` (mreža: `tests/vrazja-gostilna-net.js`, mini igre v živo: `tests/vrazja-gostilna-mini.js`). TV: `tests/vrazja-gostilna-tv.js`. Strani in mini igre 4–6: `tests/vrazja-gostilna-igre.js`. Predmeti, pravila in stave: `tests/vrazja-gostilna-pult.js`. Prednost hosta: `node tools/vrazja-gostilna-ping.mjs`. Ravnovesje: `node tools/vrazja-gostilna-sim.mjs --n 500 --igralcev 2,4,6,8` (`--mini`: mačka in vrči, `--moc`: ali se poraz splača, `--hitro`: naključne mini igre za hitro iskanje nastavitev).
+`?seed=…` ista partija · `?igralcev=8` · `?sedez=3` · `?krogi=2` · `?mini=zdravje|pivo|pladenj|vrc|klop|misi|narocilo|vrata|cekin` (vaja; `&stran=0|1` izbere stran, pri `misi` je 1 mačka; s `&soba=1` vedno ta igra v sobi, če je igralcev dovolj) · `?zamik=120&izguba=5` slabo omrežje (ms v eno smer, %) · `?boti=1` igra sama in hitro.
+Testi: `node tests/run-node.mjs vrazja-gostilna` (mreža: `tests/vrazja-gostilna-net.js`, mini igre v živo: `tests/vrazja-gostilna-mini.js`). TV: `tests/vrazja-gostilna-tv.js`. Strani in mini igre 4–6: `tests/vrazja-gostilna-igre.js`. Mini igre 7–9 in različica: `tests/vrazja-gostilna-igre2.js`. Predmeti, pravila in stave: `tests/vrazja-gostilna-pult.js`. Prednost hosta: `node tools/vrazja-gostilna-ping.mjs`. Ravnovesje: `node tools/vrazja-gostilna-sim.mjs --n 500 --igralcev 2,4,6,8` (`--mini`: mačka in vrči, `--moc`: ali se poraz splača, `--hitro`: naključne mini igre za hitro iskanje nastavitev).

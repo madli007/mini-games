@@ -37,7 +37,7 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   modifikatorjem, prosta igra s semenom, nadgradnje, obrnjena mreža za telefon, co-op Skupna izmena do 4 na mreži do 7 vrst, versus Tovarna proti koroziji 1 na 1 in 2 na 2 na dve zmagi v živo z lockstepom, boti treh težavnosti, TV način in gledalci; urejevalnik pride v promptu 84), **Minigolf 3D**
   (prva igra v **Godotu 4.8**: 9 lukenj iz Kenneyjevih ploščic s fiziko Jolt — mlini, klanci, led, pesek, voda in skakalnica;
   dnevno igrišče s 5 luknjami in dodatkom dneva, izmenično do 4 na enem telefonu, vadba, ghost rekorda), **Vražja gostilna**
-  (namizna igra z mini igrami za 2–8, tudi solo z boti: vrag vsak krog doda pravilo in ponuja stave, zadnji v mini igri spremeni ploščo; 6 mini iger, trgovina s predmeti, plošča na TV-ju in telefoni kot upravljalniki), **Optikova hiša**
+  (namizna igra z mini igrami za 2–8, tudi solo z boti: vrag vsak krog doda pravilo in ponuja stave, zadnji v mini igri spremeni ploščo; 9 mini iger, trgovina s predmeti, plošča na TV-ju in telefoni kot upravljalniki), **Optikova hiša**
   (escape room v 3D maketi: štiri stekla pokažejo isto sobo vsako drugače; kampanja 12 sob v treh poglavjih, premešane sobe, dnevna soba z lestvico, sam ali v družbi 2–4 z razdeljenimi stekli), **Arkana**
   (zbirateljska igra s kartami iz slovenskih pripovedk: 178 kart v dveh kompletih z lastnimi proceduralnimi ilustracijami, bitja, uroki in zanke,
   daritve in odzivni sklad, 8 prednastavljenih deckov, bot Vajenec/Vešč/Mojster, trening, peskovnik za decke, interaktivni vodič;
