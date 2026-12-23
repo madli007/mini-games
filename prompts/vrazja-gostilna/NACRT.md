@@ -87,7 +87,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 08 | [grafika in **objava**](08-objava.md) | AI grafika z rezervo, zvok, hub (kovanci, XP, dosežki, naslovna slika) | 07 | pogoj objave (spodaj) | ✅ | `c7d6cc7` |
 | **Sklop 4: širitev** | | | | | | |
 | 09 | [mini igre 7–9](09-mini-igre.md) | različica igre v sobi; Naročilo (spomin), Kdo je še notri (štetje), Cekin na tarčo (ciljanje) | 08 | 9 mini iger, pri dveh igralcih 7 | ✅ | `1248d5b` |
-| 10 | [mini igre 10–12](10-mini-igre.md) | Še eno rundo (tveganje), Zamašek v gol (ekipi), Kotaljenje sodov (eden proti vsem); raznolik izbor | 09 | 12 mini iger, v partiji brez ponavljanja | ✅ | `COMMIT10` |
+| 10 | [mini igre 10–12](10-mini-igre.md) | Še eno rundo (tveganje), Zamašek v gol (ekipi), Kotaljenje sodov (eden proti vsem); raznolik izbor | 09 | 12 mini iger, v partiji brez ponavljanja | ✅ | `4d83444` |
 | 11 | [druga plošča: Klet](11-klet.md) | plošča kot podatek; osmica, po kateri hodi vrag in polni mošnjo | 08 (najbolje po 10) | izbira plošče, Gostilna nespremenjena | ⬜ | |
 | 12 | [gostje](12-gostje.md) | izbira gosta, portreti, vrčki in kocke v trgovini | 08 (najbolje po 11) | 8 gostov, 12 predmetov | ⬜ | |
 | 13 | [boti z značajem](13-boti.md) | tri težavnosti, značaj v mini igrah, ravnovesje celote | 10, 11 (gostje iz 12, če so) | ravnovesje s simulacijo | ⬜ | |
