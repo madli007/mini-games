@@ -1,6 +1,6 @@
 # Vražja gostilna 09 — mini igre 7–9: spomin, štetje in ciljanje
 
-> **Stanje:** ✅ izvedeno 23. 12. 2026, commit `COMMIT`.
+> **Stanje:** ✅ izvedeno 23. 12. 2026, commit `1248d5b`.
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/vrazja-gostilna/NACRT.md in v celoti izvedi prompts/vrazja-gostilna/09-mini-igre.md.«**
