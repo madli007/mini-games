@@ -35,7 +35,7 @@ export const sceneEnd = (time, delay = 0, tv = false) => time * (tv ? TV_PACE : 
 
 /* --- ocena (ni za predvajanje): človekov premislek, branje razlage in izida, povprečna dolžina mini igre --- */
 export const HUMAN = { roll: 3000, item: 2500, fork: 4000, shop: 5000, bet: 5000, duel: 4000, power: 9000 };
-export const MINI = { zdravje: 26000, pivo: 17000, pladenj: 22000, vrc: 42000, klop: 26000, misi: 21000, narocilo: 31000, vrata: 30000, cekin: 20000 }, INTRO = 8000, RESULT = 5000;
+export const MINI = { zdravje: 26000, pivo: 17000, pladenj: 22000, vrc: 42000, klop: 26000, misi: 21000, narocilo: 31000, vrata: 30000, cekin: 20000, runda: 29000, zamasek: 32000, sodi: 24000 }, INTRO = 8000, RESULT = 5000;
 
 /** Ocena dolžine partije v ms iz dnevnika (engine/auto.js); človekov premislek o predmetu je dodaten; people = koliko sedežev od začetka vodijo ljudje. */
 export function estimate(log, people) {

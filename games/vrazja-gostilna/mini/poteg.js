@@ -1,4 +1,4 @@
-/* VRAŽJA GOSTILNA — mini/poteg.js: skupen oder iger na poteg (»S pladnja!«, »Mačka v kleti«, »Cekin na tarčo«): platno, vnos povleci in spusti (ali tipke), puščica in ploščad na telefonu ob TV-ju. */
+/* VRAŽJA GOSTILNA — mini/poteg.js: skupen oder iger na poteg (»S pladnja!«, »Mačka v kleti«, »Cekin na tarčo«, »Zamašek v gol«, »Kotaljenje sodov«): platno, vnos povleci in spusti (ali tipke), puščica in ploščad na telefonu ob TV-ju. */
 import * as storage from '../../../shared/storage.js';
 import { TV_LIMIT } from '../net/roles.js';
 import { letter } from '../view/util.js';
@@ -7,7 +7,7 @@ import { headHTML } from './frame.js';
 const D = { ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
 
 /**
- * Postavi oder v ctx.box. zoom = delež manjše stranice za enoto sveta, key = ključ nastavitve »pokaži tudi na telefonu«, show in hide = napisa tega gumba.
+ * Postavi oder v ctx.box. zoom = delež manjše stranice za enoto sveta ali [delež širine, delež višine], key = ključ nastavitve »pokaži tudi na telefonu«, show in hide = napisa tega gumba.
  * Vrne { g, info, W, H, S (px na enoto), aim (trenutni poteg ali null), pad() (ali telefon kaže samo ploščad), sync() (vsako sličico: gumb in velikost), arrow(…), drawPad(…) }.
  * top = HTML pod naslovom (npr. točke).
  */
@@ -19,7 +19,7 @@ export function pullStage(ctx, { title, label, zoom = 0.45, key: SHOW, show, hid
   let own = storage.load(SHOW, false) === true, drag = null;
   const T = { g, info: box.querySelector('[data-n]'), W: 0, H: 0, S: 0, aim: null };
   tray.addEventListener('click', () => { own = !own; storage.save(SHOW, own); }, { signal });
-  const size = () => { const d = Math.min(2, devicePixelRatio || 1), r = cv.getBoundingClientRect(); T.W = r.width; T.H = r.height; cv.width = T.W * d; cv.height = T.H * d; g.setTransform(d, 0, 0, d, 0, 0); T.S = Math.min(T.W, T.H) * zoom; };
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1), r = cv.getBoundingClientRect(); T.W = r.width; T.H = r.height; cv.width = T.W * d; cv.height = T.H * d; g.setTransform(d, 0, 0, d, 0, 0); T.S = Array.isArray(zoom) ? Math.min(T.W * zoom[0], T.H * zoom[1]) : Math.min(T.W, T.H) * zoom; };
   size();
   addEventListener('resize', size, { signal });
   const vec = e => { const full = Math.min(130, T.S * 0.9), x = e.clientX - drag.x, y = e.clientY - drag.y, m = Math.max(1, Math.hypot(x, y) / full); return { x: x / m / full, y: y / m / full }; };

@@ -5,7 +5,7 @@
 //   --hitro                mini igre odloči naključje po spretnosti (za nastavljanje cen in botov; končne številke vedno brez tega)
 //   --enaki                vsi boti enaki (pravičnost sedežev)
 //   --moc                  koliko zmaga igralec, ki je v mini igrah vedno prvi, naključen ali vedno zadnji (se poraz splača?)
-//   --mini                 posamezne mini igre: delež zmag mačke, trajanje skupnih iger, stalna izbira pri »Grabi vrč«
+//   --mini                 posamezne mini igre: delež zmag samega (mačka, sodar), strani in manjše ekipe v »Zamašku«, trajanje skupnih iger, stalna izbira pri »Grabi vrč« in stalen čas pri »Še eno rundo?«
 import { placesOf, roundsFor, standings } from '../games/vrazja-gostilna/engine/game.js';
 import { ITEMS } from '../games/vrazja-gostilna/engine/items.js';
 import { GUESTS, NEUTRAL } from '../games/vrazja-gostilna/engine/bots.js';
@@ -13,6 +13,9 @@ import { autoGame, autoTray, autoWorld, freeSides } from '../games/vrazja-gostil
 import { sidePlaces } from '../games/vrazja-gostilna/engine/sides.js';
 import { minisFor } from '../games/vrazja-gostilna/engine/minis.js';
 import { CAT, misiWinner } from '../games/vrazja-gostilna/engine/misi.js';
+import { ROLLER, sodiWinner } from '../games/vrazja-gostilna/engine/sodi.js';
+import { zamasekWinner } from '../games/vrazja-gostilna/engine/zamasek.js';
+import { NIGHTS, botNight, nightPoints } from '../games/vrazja-gostilna/engine/runda.js';
 import { GRABS, botGrab, grabPoints, mugsFor } from '../games/vrazja-gostilna/engine/vrc.js';
 import { estimate } from '../games/vrazja-gostilna/engine/tempo.js';
 
@@ -65,15 +68,19 @@ const list = nums(arg('igralcev', '4')), rounds = has('krogov') ? nums(arg('krog
 if (has('mini')) {
   for (const n of list) {
     console.log(`\n${n} igralcev: ${minisFor(n).join(', ')}`);
-    if (n > 2) {
-      const skills = GUESTS.slice(0, n).map(g => g.bot.skill), t = []; let cat = 0;
-      for (let g = 0; g < N; g++) { const w = autoWorld('misi', 'm' + g, skills, freeSides('misi', 'm' + g, n)); t.push(w.t); if (misiWinner(w) === CAT) cat++; }
+    // strani: delež zmag mačke, sodarja in (pri enakih botih) manjše ekipe, pri sodem številu leve
+    for (const [id, name, won, same] of [['misi', 'mačka', w => misiWinner(w) === CAT], ['sodi', 'sodar', w => sodiWinner(w) === ROLLER], ['zamasek', n % 2 ? 'manjša ekipa' : 'leva ekipa', (w, s) => zamasekWinner(w) === (s.filter(v => !v).length <= n / 2 ? 0 : 1), true]]) {
+      if (!minisFor(n).includes(id)) continue;
+      const skills = GUESTS.slice(0, n).map(g => (same ? 0.5 : g.bot.skill)), t = []; let cat = 0;
+      for (let g = 0; g < N; g++) { const s = freeSides(id, 'm' + g, n), w = autoWorld(id, 'm' + g, skills, s); t.push(w.t); if (won(w, s)) cat++; }
       t.sort((a, b) => a - b);
-      console.log(`  mačka zmaga ${pc(cat / N)} · trajanje: mediana ${t[N >> 1].toFixed(1)} s, 10–90 % ${t[Math.floor(N * 0.1)].toFixed(1)}–${t[Math.floor(N * 0.9)].toFixed(1)} s`);
+      console.log(`  ${id}: ${name} zmaga ${pc(cat / N)} · trajanje: mediana ${t[N >> 1].toFixed(1)} s, 10–90 % ${t[Math.floor(N * 0.1)].toFixed(1)}–${t[Math.floor(N * 0.9)].toFixed(1)} s`);
     }
     // sedež 0 vedno izbere isti vrč, drugi igrajo kot boti; pošten delež je 1 / n
     const wins = Array.from({ length: mugsFor(n) }, (_, v) => { let w = 0; for (let g = 0; g < N; g++) { const sum = Array(n).fill(0); for (let i = 0; i < GRABS; i++) grabPoints(Array.from({ length: n }, (_, j) => (j ? botGrab('v' + g, i, j, 0.5, n) : v + 1)), i).forEach((p, j) => { sum[j] += p; }); const top = Math.max(...sum); if (sum[0] === top) w += 1 / sum.filter(x => x === top).length; } return w / N; });
     console.log(`  stalna izbira vrča 1–${mugsFor(n)}: ${wins.map(pc).join(' ')} zmag (pošten delež ${pc(1 / n)})`);
+    const still = [1500, 2500, 3500, 4500, 5500, 6500, 7500].map(at => { let w = 0; for (let g = 0; g < N; g++) { const sum = Array(n).fill(0); for (let i = 0; i < NIGHTS; i++) nightPoints(sum.map((_, j) => (j ? botNight('r' + g, i, j, 0.5) : at)), 'r' + g, i).forEach((p, j) => { sum[j] += p; }); const top = Math.max(...sum); if (sum[0] === top) w += 1 / sum.filter(x => x === top).length; } return `${at / 1000} s ${pc(w / N)}`; });
+    console.log(`  runda, stalen čas odhoda: ${still.join(' · ')}`);
   }
 } else if (has('moc')) {
   for (const n of list) {

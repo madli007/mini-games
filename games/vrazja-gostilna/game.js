@@ -1,5 +1,5 @@
 /* VRAŽJA GOSTILNA — game.js: meni, potek solo partije (človek in 1–7 botov), vstop v sobo, vaja mini iger, pravila in konec.
-   ?seed=…  ista partija · ?mini=zdravje|pivo|pladenj|vrc|klop|misi|narocilo|vrata|cekin  samo ena mini igra (&stran=0|1: v kateri ekipi sem; misi 1 = mačka) · ?krogi=2  krajša partija · ?igralcev=8  velikost mize
+   ?seed=…  ista partija · ?mini=zdravje|pivo|pladenj|vrc|klop|misi|narocilo|vrata|cekin|runda|zamasek|sodi  samo ena mini igra (&stran=0|1: v kateri ekipi sem; misi 1 = mačka, sodi 1 = kotali) · ?krogi=2  krajša partija · ?igralcev=8  velikost mize
    ?zamik=120&izguba=5  umetna zakasnitev (ms v eno smer) in izguba (%) v sobi in v vaji · ?soba=1&mini=…  v sobi vedno ista mini igra
    ?nagrade=1  oddaja v hub, tudi dokler igra ni »live« (preizkus objave)
    ?sedez=3  človek na sedežu 3 (0–7) · ?boti=1  igra sama, hitro (samodejni preizkus) */
@@ -29,7 +29,7 @@ import { cloudSync, merge } from '../../shared/progress.js';
 
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const num = (k, d, lo, hi) => { const v = parseInt(q.get(k), 10); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
-const AUTO = q.get('boti') === '1', FAST = 'vrazja-gostilna:hitro', PEEK = 'vrazja-gostilna:plosca-na-telefonu', SIZE = 'vrazja-gostilna:miza';
+const AUTO = q.get('boti') === '1', FAST = 'vrazja-gostilna:hitro', PEEK = 'vrazja-gostilna:plosca-na-telefonu', SIZE = 'vrazja-gostilna:miza', PREV = 'vrazja-gostilna:prejsnje-igre';
 const SPEED = AUTO ? 12 : 1, bad = badNet(q), only = GAMES[q.get('mini')] ? q.get('mini') : null;
 const rounds = q.has('krogi') ? num('krogi', ROUNDS, 1, 12) : undefined;      // sicer po velikosti mize
 /** Ocena minut za enega človeka z boti (tools/vrazja-gostilna-sim.mjs). */
@@ -66,7 +66,9 @@ async function session(run) {
 }
 const play = () => session(async own => {
   const signal = own.abort.signal, { me, list } = seats(size);
-  let s = createGame({ seed: q.get('seed') || newSeed(), players: list, rounds }), xp = 0;
+  // ?seed= da vedno isto partijo, zato prejšnjega izbora ne upošteva
+  let s = createGame({ seed: q.get('seed') || newSeed(), players: list, rounds, prev: q.has('seed') ? null : storage.load(PREV, null) }), xp = 0;
+  storage.save(PREV, s.minis);
   const key = `solo:${Date.now().toString(36)}${newSeed()}`;
   signal.addEventListener('abort', () => music.play(null), { once: true });
   const v = own.view = createPlayer({ roster: list, me, signal, fast: AUTO });
@@ -144,6 +146,8 @@ const table = (title, list, more = () => '', icon = o => o.icon) => `<h3>${title
 const rulesHTML = () => `<ul class="vg-rules"><li>Zmaga, kdor ima po koncu (krogov: ${rounds || `${ROUNDS}, pri 7 in 8 igralcih ${roundsFor(8)}`}) <b>največ ključev</b>. Ob enakem številu odločijo cekini.</li><li>Ključ kupiš, ko prideš do njega ali greš mimo. Stane ${KEY_PRICE} cekinov, nato se preseli.</li><li>Pred metom lahko plačaš še eno kocko.</li><li>Po vsakem krogu je mini igra: vsak zase, v ekipah ali vsi proti vodilnemu. <b>Zadnji v njej spremeni ploščo:</b> most, sod ali ključ.</li><li>Od 2. kroga vrag vsakič postavi novo pravilo.</li><li>Pri pultu (⌂) lahko kupiš en predmet, tudi če greš samo mimo. Na voljo so trije, vsak krog drugi. Imaš lahko največ ${MAX_ITEMS}, na začetku poteze uporabiš enega.</li><li>Polja: +3 in −3 cekini, ? vragova ponudba, ⚔ dvoboj, 🍺 naslednji met +3, ⌂ pult +3 vsakič mimo.</li><li>Na koncu vrag podeli še dva ključa: ${Object.values(AWARDS).map(a => `${a.icon} <b>${a.name}</b> (${a.text})`).join(' in ')}. Ob izenačenju ga dobi revnejši.</li></ul>
   ${table('Predmeti pri pultu', Object.entries(ITEMS).map(([id, i]) => ({ id, ...i })), i => ` · ${i.price} 🪙`, i => itemHTML(i.id, i))}${table('Vragova pravila', Object.values(RULES))}${table('Vragove stave', Object.values(BETS))}`;
 const help = () => ui.modal({ title: 'Pravila', html: rulesHTML(), actions: [{ label: 'V redu', value: true, kind: 'primary' }] });
+/** Vaja: vse mini igre po skupinah (vsak zase, ekipi, eden proti vsem). */
+const practiceHTML = () => [[undefined, 'Vsak zase'], ['ekipi', 'Ekipi'], ['sam', 'Eden proti vsem']].map(([kind, title]) => `<h3>${title}</h3><div class="vaja">${Object.values(GAMES).filter(g => LOGIC[g.id].sides === kind).map(g => `<button class="btn" data-a="mini" data-id="${g.id}">${g.title}</button>`).join('')}</div>`).join('');
 function menu() {
   music.play(null);
   rewards.pay().then(readAch);
@@ -159,7 +163,7 @@ function menu() {
     <div class="mg-card mg-stack"><h2 class="mg-title">S prijatelji</h2><p class="mg-muted mg-small">${hub.device ? 'Ta naprava je TV: pokaže mizo, igralci pa se pridružijo s telefoni.' : '2–8 igralcev, vsak na svoji napravi, plošča je lahko tudi na TV-ju. Prazne stole zasedejo računalniški gostje.'} ${hub.guest ? '<b>Gost lahko igra samo solo; za sobo potrebuješ vzdevek.</b>' : 'Vsak igralec potrebuje vzdevek.'}</p>
       <button class="btn main" data-a="create">Ustvari sobo</button>
       <form class="row" id="join"><input class="mg-input mg-input--code" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="KODA" aria-label="Koda sobe"><button class="btn">Pridruži se</button></form></div>
-    ${hub.device ? '' : `<div class="mg-card mg-stack"><h2 class="mg-title">Vaja mini iger</h2><div class="row">${Object.values(GAMES).map(g => `<button class="btn" data-a="mini" data-id="${g.id}">${g.title}</button>`).join('')}</div></div>`}
+    ${hub.device ? '' : `<div class="mg-card mg-stack"><h2 class="mg-title">Vaja mini iger</h2>${practiceHTML()}</div>`}
     ${hub.device || hub.guest ? '' : '<div id="stats"></div>'}
     <div class="row"><button class="btn" data-a="help">Pravila</button><button class="btn" data-a="intro">Kako se igra</button><button class="btn" data-a="sound">Zvok</button></div>`;
   drawStats();

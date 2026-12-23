@@ -14,6 +14,9 @@ import * as misi from './misi.js';
 import { FOOD, LENGTHS, ORDERS, TAP, botOrder, orderPoints, sceneTime, typeTime } from './narocilo.js';
 import { COUNT_TIME, DOORS, MOST, botCount, countPoints, visitsOf } from './vrata.js';
 import * as cekin from './cekin.js';
+import { NIGHTS, SHOW, SHUT, STAYED, botNight, nightOf, nightPoints } from './runda.js';
+import * as zamasek from './zamasek.js';
+import * as sodi from './sodi.js';
 import { LIVE, sceneEnd, TV_WAIT } from './tempo.js';
 
 /** Hitreje od tega človek ne odreagira: velja kot prezgodaj. */
@@ -88,6 +91,26 @@ export const LOGIC = {
     event: e => [e.type, Math.min(9, Math.round(e.power * 4))], readEvent: ([type, p]) => ({ type, power: p / 4 }),
     alive: (w, i) => cekin.now(w)[i].alive, remove: cekin.removeCoin, done: cekin.cekinDone, scores: cekin.cekinScores,
     pack: cekin.packCekin, unpack: cekin.unpackCekin, mix: cekin.mixCekin, ahead: cekin.aheadCekin,
+  },
+  runda: {
+    kind: 'vzporedna', rounds: NIGHTS, none: STAYED, reveal: SHOW,
+    length: (seed, i) => nightOf(seed, i).slam + SHUT,
+    clean: x => (number(x) == null ? null : x < 0 ? STAYED : Math.round(x)),             // prepozen odhod točkovanje šteje kot »ostal«
+    bot: botNight, points: nightPoints,
+  },
+  zamasek: {
+    kind: 'skupna', min: 4, sides: 'ekipi', DT: zamasek.DT, create: zamasek.createZamasek, step: (w, skills, rands) => { zamasek.zamasekBots(w, skills, rands); zamasek.stepZamasek(w); }, rands: zamasek.zamasekRands,
+    input: zamasek.kick, bodies: w => w.mugs, ready: m => m.cool <= 0,
+    event: e => (e.type === 'gol' ? [e.type, e.side] : e.type === 'trk' ? [e.type, Math.min(9, Math.round(e.power * 4))] : null), readEvent: ([type, a]) => (type === 'gol' ? { type, side: a } : { type, power: a / 4 }),
+    alive: (w, i) => w.mugs[i].alive, remove: zamasek.removeKicker, done: zamasek.zamasekDone, scores: zamasek.zamasekScores,
+    pack: zamasek.packZamasek, unpack: zamasek.unpackZamasek, mix: zamasek.mixZamasek, ahead: zamasek.aheadZamasek,
+  },
+  sodi: {
+    kind: 'skupna', min: 3, sides: 'sam', DT: sodi.DT, create: sodi.createSodi, step: (w, skills, rands) => { sodi.sodiBots(w, skills, rands); sodi.stepSodi(w); }, rands: sodi.sodiRands,
+    input: sodi.pull, bodies: w => w.figs, ready: b => b.cool <= 0,
+    event: e => (e.type === 'sod' ? [e.type, e.id] : [e.type, e.id, r3(e.x), r3(e.y)]), readEvent: ([type, id, x, y]) => ({ type, id, x, y }),
+    alive: (w, i) => w.figs[i].alive, remove: sodi.removeSodi, done: sodi.sodiDone, scores: sodi.sodiScores,
+    pack: sodi.packSodi, unpack: sodi.unpackSodi, mix: sodi.mixSodi, ahead: sodi.aheadSodi,
   },
 };
 /** Igre, ki jih lahko igra n igralcev. */

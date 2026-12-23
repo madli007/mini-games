@@ -11,11 +11,23 @@ export function createTray(n, seed, start = 0) {
     mugs: Array.from({ length: n }, (_, i) => { const a = turn + i * 2 * Math.PI / n; return { id: i, x: Math.cos(a) * far, y: Math.sin(a) * far, vx: 0, vy: 0, cool: 0, alive: true, think: 0.5 + rand() * 0.8 }; }),
   };
 }
-/** Sunek: (dx, dy) z dolžino 0–1 = moč. Vrne true, če je bil dovoljen. */
-export function shove(w, id, dx, dy) {
+/** Trk dveh okroglih teles (min = vsota polmerov, ma in mb = masi): razmakne ju in odbije; vrne hitrost trka ali 0. Rabita ga tudi »Zamašek v gol« in »Kotaljenje sodov«. */
+export function bump(a, b, min = R * 2, ma = 1, mb = 1) {
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6;
+  if (d >= min) return 0;
+  const nx = dx / d, ny = dy / d, ka = mb / (ma + mb), kb = ma / (ma + mb), push = min - d;
+  a.x -= nx * push * ka; a.y -= ny * push * ka; b.x += nx * push * kb; b.y += ny * push * kb;
+  const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+  if (rel <= 0) return 0;
+  const imp = rel * (1 + BOUNCE);
+  a.vx -= imp * ka * nx; a.vy -= imp * ka * ny; b.vx += imp * kb * nx; b.vy += imp * kb * ny;
+  return rel;
+}
+/** Sunek: (dx, dy) z dolžino 0–1 = moč, power = množitelj hitrosti. Vrne true, če je bil dovoljen. */
+export function shove(w, id, dx, dy, power = 1) {
   const m = w.mugs[id], l = Math.hypot(dx, dy);
   if (!m.alive || m.cool > 0 || w.t < 0 || l < 0.05) return false;
-  const k = VMAX * Math.min(1, l) / l;
+  const k = VMAX * power * Math.min(1, l) / l;
   m.vx = m.vx * 0.3 + dx * k; m.vy = m.vy * 0.3 + dy * k; m.cool = COOL;
   w.events.push({ type: 'shove', id });
   return true;
@@ -28,15 +40,8 @@ export function stepTray(w, dt = DT, radius = null) {
   const live = w.mugs.filter(m => m.alive), f = Math.exp(-DRAG * dt);
   for (const m of live) { m.x += m.vx * dt; m.y += m.vy * dt; m.vx *= f; m.vy *= f; m.cool = Math.max(0, m.cool - dt); }
   for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
-    const a = live[i], b = live[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6;
-    if (d >= R * 2) continue;
-    const nx = dx / d, ny = dy / d, push = (R * 2 - d) / 2;
-    a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
-    const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
-    if (rel <= 0) continue;
-    const imp = rel * (1 + BOUNCE) / 2;
-    a.vx -= imp * nx; a.vy -= imp * ny; b.vx += imp * nx; b.vy += imp * ny;
-    w.events.push({ type: 'hit', x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, power: rel });
+    const a = live[i], b = live[j], rel = bump(a, b);
+    if (rel > 0) w.events.push({ type: 'hit', x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, power: rel });
   }
   const fell = live.filter(m => Math.hypot(m.x, m.y) > w.radius + R * 0.25);
   for (const m of fell) { m.alive = false; w.events.push({ type: 'fall', id: m.id }); }

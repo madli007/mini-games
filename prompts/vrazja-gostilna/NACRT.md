@@ -1,6 +1,6 @@
 # Vražja gostilna — načrt serije
 
-> **Stanje:** načrt napisan 22. 12. 2026, narejeno **9/17**. Igra: `games/vrazja-gostilna/` (solo z boti, sobe, TV in telefoni, v živo); prototip (faza 01): `prototypes/vrazja-gostilna/`.
+> **Stanje:** načrt napisan 22. 12. 2026, narejeno **10/17**. Igra: `games/vrazja-gostilna/` (solo z boti, sobe, TV in telefoni, v živo); prototip (faza 01): `prototypes/vrazja-gostilna/`.
 > **Odločitvi A in B: nadaljuj** (22. 12. 2026). Sklop 2 (faze 02–05) je narejen, sklop 3 (06–08) je narejen, igra je **objavljena**. Prompti za sklop 4 (09–13) so napisani, 09 je narejen, **na vrsti je 10**.
 >
 > Izvor: N25 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md) (uporabnikova ideja). Kjer se razlikujeta, velja ta načrt.
@@ -87,7 +87,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 08 | [grafika in **objava**](08-objava.md) | AI grafika z rezervo, zvok, hub (kovanci, XP, dosežki, naslovna slika) | 07 | pogoj objave (spodaj) | ✅ | `c7d6cc7` |
 | **Sklop 4: širitev** | | | | | | |
 | 09 | [mini igre 7–9](09-mini-igre.md) | različica igre v sobi; Naročilo (spomin), Kdo je še notri (štetje), Cekin na tarčo (ciljanje) | 08 | 9 mini iger, pri dveh igralcih 7 | ✅ | `1248d5b` |
-| 10 | [mini igre 10–12](10-mini-igre.md) | Še eno rundo (tveganje), Zamašek v gol (ekipi), Kotaljenje sodov (eden proti vsem); raznolik izbor | 09 | 12 mini iger, v partiji brez ponavljanja | ⬜ | |
+| 10 | [mini igre 10–12](10-mini-igre.md) | Še eno rundo (tveganje), Zamašek v gol (ekipi), Kotaljenje sodov (eden proti vsem); raznolik izbor | 09 | 12 mini iger, v partiji brez ponavljanja | ✅ | `COMMIT10` |
 | 11 | [druga plošča: Klet](11-klet.md) | plošča kot podatek; osmica, po kateri hodi vrag in polni mošnjo | 08 (najbolje po 10) | izbira plošče, Gostilna nespremenjena | ⬜ | |
 | 12 | [gostje](12-gostje.md) | izbira gosta, portreti, vrčki in kocke v trgovini | 08 (najbolje po 11) | 8 gostov, 12 predmetov | ⬜ | |
 | 13 | [boti z značajem](13-boti.md) | tri težavnosti, značaj v mini igrah, ravnovesje celote | 10, 11 (gostje iz 12, če so) | ravnovesje s simulacijo | ⬜ | |
@@ -223,6 +223,15 @@ odgovore, če pridejo, upošteva naslednja faza.
 - **09, velikost:** ob prevzemu sredi Naročila pri 8 igralcih ima `korak` 4,3 kB (navadno pod 4).
 - **09, preizkus v brskalniku (offline, navidezni igralci):** vsaka nova igra solo na 375×812, 812×375 in 1280×720; soba treh, host zaprt sredi igre in osvežen igralec; TV z dvema telefonoma (tudi »S pladnja!«); napačna različica in vrnitev v sobo. Ni preverjeno: ljudje, pravi telefon in TV, prava Supabase.
 - **09, omejitvi huba (ne te igre):** pri hkratnem vstopu dveh zavihkov (offline) lokalni adapter včasih izgubi članstvo enega, ki se po osvežitvi ne more vrniti v začeto igro. Če se partija konča, preden novi host sobo prevzame v bazi, `setStatus` samo opozori in soba v bazi ostane »playing«.
+
+- **10, izbor (`engine/izbor.js`):** čista funkcija semena, mize, krogov in prejšnjega izbora (`prev`, zapisan v stanju). Druga partija iste sobe dobi pri 4+ igralcih in 6 krogih samo igre, ki jih v prvi ni bilo; pri 3 vsaj 4, pri 2 vsaj 2 nove. Solo si izbor zapomni na napravi.
+- **10, Še eno rundo?:** če je večina znakov pravih, zmaguje »odidi ob prvem znaku« (65 % proti enemu botu). Zdaj je pravih približno polovica prizorov, lažni so pogostejši. Najboljši stalen čas (2,5 s) zmaga pri 2, 4 in 8 v 50, 20 in 11 % (pošteno 50, 25, 13).
+- **10, Zamašek v gol:** prvi boti so se postavljali za zamašek tako počasi, da je bilo slepo zaletavanje boljše in spretnost ni štela. Zdaj boljša ekipa (0,8 proti 0,2) zmaga v 59–80 %. Manjša ekipa suva močneje (`HELP`): pri 5 in 7 igralcih zmaga v 47 in 51 %, leva stran v 51–52 %. Posnetek 233 B (zvok trka je omejen na enega na 0,15 s, prej 344 B).
+  Prednost hosta (100 iger, ±5 odstotnih točk, pošteno 50 %): ping 80 / 150 ms z izravnavo 0,5: 55 in 48 %, brez nje 57 in 65 %.
+- **10, Kotaljenje sodov:** sodar zmaga pri 3–8 igralcih v 49–57 % (300 iger), mediana 22–25 s. Po prvem zadetku ima le še 20 s, zato prvi izpadli ne čaka dlje. Posnetek 254 B.
+- **10, simulacija (200 partij; 2 / 4 / 6 / 8, v oklepaju pred fazo):** menjav vodstva 0,59 / 0,83 / 1,13 / 1,08 (0,55 / 0,85 / 1,08 / 1,14), izenačenih po ključih 19 / 30 / 37 / 35 %, trajanje, če so vsi ljudje, 9,8 / 12,9 / 16,4 / 16,8 min. Vedno prvi zmaga pri 2 / 4 / 8 v 93 / 91 / 80 %, vedno zadnji v 7 / 1 / 0 %.
+- **10, dosežka:** »Stalni gost« (dvanajst različnih mini iger; število ostane 12) in »Zadnji hip« (v eni igri trikrat oditi v zadnji sekundi; bot ga doseže v ~5 %). `VERSION` = 10.
+- **10, preizkus v brskalniku (offline, skriptni igralci):** vsaka nova igra solo na 375×812, 812×375 in 1280×720; soba štirih in TV s štirimi telefoni, host zaprt sredi vsake igre, enak izid na vseh; druga partija v isti sobi dobi drug izbor. Ni preverjeno: ljudje, pravi telefon in TV, prava Supabase.
 
 - **Priprava sklopa 3 (22. 12. 2026):** `net/mini.js` je za skupne igre še vezan na pladenj (`mugs`, `fall`), to odpravi 06. Zbadljivke izbira vsaka naprava sama, zato se
   TV in telefon razlikujeta; to odpravi 07. Trajanje pri 8 igralcih je že 17 min, zato trgovina ustavi le tistega, ki lahko kaj kupi. Pri eden proti vsem je sam

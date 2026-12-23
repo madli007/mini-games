@@ -25,7 +25,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /**
  * uid = jaz, gid = partija; hostId() in present() → kdo je host sobe in kdo je prisoten; send(type, payload) vsem.
  * onStep({ state, events, jump, same }) ob vsakem novem koraku, onMini() ob spremembi mini igre, onEmote(sedež, i).
- * make() → { seats: [{ uid | null, name, bot, who }], seed, rounds, mini? (vedno ista mini igra, za preizkus) } za novo partijo; back = vrnitev (najprej vprašaj druge), saved/save = shramba zavihka.
+ * make() → { seats: [{ uid | null, name, bot, who }], seed, rounds, prev? (mini igre prejšnje partije), mini? (vedno ista mini igra, za preizkus) } za novo partijo; back = vrnitev (najprej vprašaj druge), saved/save = shramba zavihka.
  * version = različica te naprave, onOld() enkrat, ko vodja partije uporablja drugo.
  */
 export function createNode({ uid, gid, hostId, present, send, make, onStep = () => {}, onMini = () => {}, onEmote = () => {}, now = Date.now, rand = Math.random, back = false, saved = null, save = () => {}, version = VERSION, onOld = () => {} }) {
@@ -61,8 +61,8 @@ export function createNode({ uid, gid, hostId, present, send, make, onStep = () 
     emit(r.events, false, false);
   }
   function start() {
-    const { seats, seed, rounds, mini: only } = make();
-    const state = createGame({ seed, rounds, players: seats.map(p => ({ name: p.name, bot: p.uid ? null : p.bot })) });
+    const { seats, seed, rounds, prev, mini: only } = make();
+    const state = createGame({ seed, rounds, prev, players: seats.map(p => ({ name: p.name, bot: p.uid ? null : p.bot })) });
     if (minisFor(seats.length).includes(only)) state.minis = state.minis.map(() => only);
     g = { term: 1, h: uid, seq: 1, at: 1, state, roster: seats.map(p => [p.uid || null, false]), who: seats.map(p => p.who || null), activeAt: now() + HELLO };
     lead = true;

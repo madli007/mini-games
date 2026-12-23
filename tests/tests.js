@@ -89,6 +89,7 @@ import { vrazjaGostilnaMiniTests } from './vrazja-gostilna-mini.js';
 import { vrazjaGostilnaTvTests } from './vrazja-gostilna-tv.js';
 import { vrazjaGostilnaIgreTests } from './vrazja-gostilna-igre.js';
 import { vrazjaGostilnaIgre2Tests } from './vrazja-gostilna-igre2.js';
+import { vrazjaGostilnaIgre3Tests } from './vrazja-gostilna-igre3.js';
 import { vrazjaGostilnaNagradeTests } from './vrazja-gostilna-nagrade.js';
 import { vrazjaGostilnaPultTests } from './vrazja-gostilna-pult.js';
 import { optikovaHisaTests } from './optikova-hisa.js';
@@ -1763,6 +1764,7 @@ vrazjaGostilnaMiniTests(test, { eq, ok });
 vrazjaGostilnaTvTests(test, { eq, ok });
 vrazjaGostilnaIgreTests(test, { eq, ok });
 vrazjaGostilnaIgre2Tests(test, { eq, ok });
+vrazjaGostilnaIgre3Tests(test, { eq, ok });
 vrazjaGostilnaPultTests(test, { eq, ok });
 vrazjaGostilnaNagradeTests(test, { eq, ok });
 

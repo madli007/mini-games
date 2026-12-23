@@ -193,7 +193,7 @@ export function createMini({ now, send, lead, seat, skills, humans, here = () =>
     for (const [n, ...e] of p.e) if (n > seen) { seen = n; events.push(L().readEvent(e)); }
     if (events.length > 40) events.splice(0, events.length - 40);
   }
-  /** Svet za prikaz ob tem trenutku (null, dokler ni prvega posnetka); events so novi dogodki. */
+  /** Svet za prikaz ob tem trenutku (null, dokler ni prvega posnetka); events so novi dogodki, lead = za koliko s je moj napovedani lik pred ostalo sliko. */
   function view() {
     if (!m || m.stage !== 'igra') return null;
     if (lead() && w) { simulate(); if (!m || !w) return null; }
@@ -201,7 +201,7 @@ export function createMini({ now, send, lead, seat, skills, humans, here = () =>
     if (!buf.length) return null;
     pulse();
     const t = clock() - LIVE.interp / 1000, k = buf.findIndex(s => s.t > t), out = k < 0 ? L().mix(buf.at(-1), null, t) : k === 0 ? L().mix(buf[0], buf[0], t) : L().mix(buf[k - 1], buf[k], t);
-    if (predicted()) { const p = mine(), f = Math.exp(-(now() - slip.at) / 1000 / FADE); Object.assign(L().bodies(out)[seat()], p, { x: p.x + slip.x * f, y: p.y + slip.y * f }); }
+    if (predicted()) { const p = mine(), f = Math.exp(-(now() - slip.at) / 1000 / FADE); Object.assign(L().bodies(out)[seat()], p, { x: p.x + slip.x * f, y: p.y + slip.y * f }); out.lead = clock() + ping() - t; }
     out.events = events.splice(0);
     return out;
   }

@@ -4,7 +4,8 @@ import { GUESTS } from '../games/vrazja-gostilna/engine/bots.js';
 import { ITEMS } from '../games/vrazja-gostilna/engine/items.js';
 import { LOGIC } from '../games/vrazja-gostilna/engine/minis.js';
 import { SHORT_GAME, standings } from '../games/vrazja-gostilna/engine/game.js';
-import { XP, addStats, bestMini, checkStats, createRewards, marks, paidKey, rewardOf, soleMug, statKey, xpOf } from '../games/vrazja-gostilna/rewards.js';
+import { nightOf } from '../games/vrazja-gostilna/engine/runda.js';
+import { DOZEN, XP, addStats, bestMini, checkStats, createRewards, lastMinute, marks, paidKey, rewardOf, soleMug, statKey, xpOf } from '../games/vrazja-gostilna/rewards.js';
 import { FACE } from '../games/vrazja-gostilna/view/devil.js';
 import { PREDMETI, VRAG } from '../games/vrazja-gostilna/art/opisi.js';
 import { picHTML, picUrl } from '../games/vrazja-gostilna/art/pictures.js';
@@ -66,15 +67,17 @@ export function vrazjaGostilnaNagradeTests(test, { eq, ok }) {
     }
   });
   T('dosežki: vsi v katalogu, vsi dosegljivi, vsaj dva skrita', () => {
-    const all = gameAch(GAME, { hidden: true }), s = ended(8), w = winner(s), p = s.players[w], got = new Set(['sam-vrc']), take = (fix, people = 1, stats = {}) => { const c = structuredClone(s); Object.assign(c.players[w], fix); c.minis[0] = 'misi'; for (const [k, yes] of Object.entries(marks(c, w, people, stats))) if (yes) got.add(k); };
-    eq(Object.keys(marks(s, w, 1)).concat('sam-vrc').sort(), all.map(a => a.key).sort());
+    const all = gameAch(GAME, { hidden: true }), s = ended(8), w = winner(s), p = s.players[w], got = new Set(['sam-vrc', 'zadnji-hip']), take = (fix, people = 1, stats = {}) => { const c = structuredClone(s); Object.assign(c.players[w], fix); c.minis[0] = 'misi'; for (const [k, yes] of Object.entries(marks(c, w, people, stats))) if (yes) got.add(k); };
+    eq(Object.keys(marks(s, w, 1)).concat('sam-vrc', 'zadnji-hip').sort(), all.map(a => a.key).sort());
     take({ buys: [], tops: [], loan: false, keys: p.keys + 1 }); ok(got.has('drobni-tisk') && !got.has('prvi-kljuc') && !got.has('macka') && !got.has('dolznik'));
     take({ buys: [2, 3], tops: [-1] }); ok(got.has('prvi-kljuc') && !got.has('dva-kljuca') && !got.has('macka'), 'miš ni mačka');
     take({ buys: [2, 2], tops: [1], loan: true }, 2, Object.fromEntries(Object.keys(LOGIC).map(id => ['m-' + id, 1])));
-    const many = k => marks(s, w, 1, Object.fromEntries(Object.keys(LOGIC).slice(-k).map(id => ['m-' + id, 1])))['vse-mini']; eq([many(5), many(6), many(9)], [false, true, true], 'šest različnih:');
-    eq([...got].sort(), all.map(a => a.key).sort()); ok(all.filter(a => a.hidden).length >= 2 && all.length >= 8 && all.length <= 10);
+    const many = k => marks(s, w, 1, Object.fromEntries(Object.keys(LOGIC).slice(-k).map(id => ['m-' + id, 1]))); eq([5, 6, 11, 12].map(k => [many(k)['vse-mini'], many(k).dvanajst]), [[false, false], [true, false], [true, false], [true, true]], 'šest in dvanajst različnih:'); eq(DOZEN, 12);
+    eq([...got].sort(), all.map(a => a.key).sort()); ok(all.filter(a => a.hidden).length >= 2 && all.length >= 8 && all.length <= 12);
     for (const k of got) ok(achDef(GAME, k), k);
     const m = (res, id = 'vrc') => soleMug({ id, res }, 0), five = Array(5).fill([3, 1, 1]);
+    const hip = (gaps, id = 'runda') => lastMinute({ id, seed: 'h', res: gaps.map((g, i) => [g == null ? -1 : nightOf('h', i).slam - g, 500]) }, 0);
+    eq([hip([1, 1000, 600, null]), hip([200, 1001, 600, null]), hip([0, 300, 300, null]), hip([200, 300, 300]), hip([200, 300, 300, 5], 'pivo')], [true, false, false, false, false], 'zadnja sekunda:');
     eq([m(five), m([...five.slice(1), [1, 1, 2]]), m([...five.slice(1), [0, 1, 2]]), m([...five.slice(1), [null, 1, 2]]), m(five.slice(1)), m(five, 'pivo')], [true, false, false, false, false, false]);
   });
   T('stanje beleži dobljene mini igre, nakupe in posojilo; ujema se z dogodki', () => {
@@ -84,7 +87,7 @@ export function vrazjaGostilnaNagradeTests(test, { eq, ok }) {
       s.players.forEach((p, j) => {
         eq(p.buys.length, log.filter(e => e.type === 'key' && e.player === j).length); eq(p.tops.filter(r => r > 0).length, p.wins);
         eq(p.loan, log.some(e => e.type === 'bet' && e.offer === 'posojilo' && e.player === j)); loans += p.loan; crowd += p.tops.some(r => r < 0);
-        ok(p.tops.every(r => r > 0 || s.minis[-r - 1] === 'misi'));
+        ok(p.tops.every(r => r > 0 || ['misi', 'sodi'].includes(s.minis[-r - 1])));
       });
     }
     ok(loans && crowd, `${loans} ${crowd}`);

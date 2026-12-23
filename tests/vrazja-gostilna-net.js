@@ -10,6 +10,8 @@ import { VMAX, botTray } from '../games/vrazja-gostilna/engine/tray.js';
 import { mugsFor } from '../games/vrazja-gostilna/engine/vrc.js';
 import { botMisi } from '../games/vrazja-gostilna/engine/misi.js';
 import { botCekin } from '../games/vrazja-gostilna/engine/cekin.js';
+import { botZamasek } from '../games/vrazja-gostilna/engine/zamasek.js';
+import { botSodi } from '../games/vrazja-gostilna/engine/sodi.js';
 
 const COSMETICS = { frame: 'okvir-zlata-krona', name: 'ime-mavrica', title: 'naslov-kralj-mize', badge: 'znacka-pivo', bg: 'ozadje-gostilna' };
 
@@ -20,11 +22,12 @@ function human(n, T, r, dt) {
   if (n.mid !== m.mid + m.stage + m.round) { n.mid = m.mid + m.stage + m.round; n.due = T + 200 + r() * 1500; }
   if (m.stage === 'uvod') { if (T >= n.due) M.ready(); return; }
   if (m.stage !== 'igra' || !M.playing) return;
-  if (LOGIC[m.id].kind === 'vzporedna') { if (m.round < LOGIC[m.id].rounds && T >= n.due + 1500) M.submit(m.round, { pivo: () => 0.5 + r() * 0.5, vrc: () => 1 + Math.floor(r() * mugsFor(n.node.state.players.length)), klop: () => 30 + r() * 70, narocilo: () => LOGIC.narocilo.bot(m.seed, m.round, 100 + M.seat, r()), vrata: () => LOGIC.vrata.bot(m.seed, m.round, 100 + M.seat, r()) }[m.id]?.() ?? 200 + r() * 500); return; }
+  if (LOGIC[m.id].kind === 'vzporedna') { if (m.round < LOGIC[m.id].rounds && T >= n.due + 1500) M.submit(m.round, { pivo: () => 0.5 + r() * 0.5, vrc: () => 1 + Math.floor(r() * mugsFor(n.node.state.players.length)), klop: () => 30 + r() * 70, narocilo: () => LOGIC.narocilo.bot(m.seed, m.round, 100 + M.seat, r()), vrata: () => LOGIC.vrata.bot(m.seed, m.round, 100 + M.seat, r()), runda: () => LOGIC.runda.bot(m.seed, m.round, 100 + M.seat, r()) }[m.id]?.() ?? 200 + r() * 500); return; }
   const w = M.view(), me = w && LOGIC[m.id].bodies(w)[M.seat];
   if (!me?.alive || w.t < 0) return;
   me.think = n.think ??= 0.5;
   if (m.id === 'misi') { botMisi(w, M.seat, n.skill ?? 0.5, r, dt / 1000, (_w, _i, x, y) => { n.shoves = (n.shoves || 0) + 1; M.push(x, y); }); n.think = me.think; return; }
+  if (m.id === 'zamasek' || m.id === 'sodi') { (m.id === 'sodi' ? botSodi : botZamasek)(w, M.seat, n.skill ?? 0.5, r, dt / 1000, (_w, _i, x, y) => { n.shoves = (n.shoves || 0) + 1; M.push(x, y); }); n.think = me.think; return; }
   if (m.id === 'cekin') { if (me.cool > 0) { n.think = 0; return; } botCekin(w, M.seat, n.skill ?? 0.5, r, dt / 1000, (_w, _i, x, y) => { n.shoves = (n.shoves || 0) + 1; M.push(x, y); }); n.think = me.think; return; }
   const vx = me.vx, vy = me.vy;
   w.events.length = 0;

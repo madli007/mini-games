@@ -254,6 +254,8 @@ export const ACHIEVEMENTS = [
     ['prvi-kljuc', 'Prvi ključ', '🗝️', 'Končaj partijo, v kateri si kupil ključ.', 'napredek'],
     ['prva-zmaga', 'Vrata so odprta', '🚪', 'Zmagaj partijo.', 'napredek'],
     ['vse-mini', 'Mojster vrčkov', '🍻', 'Dobi šest različnih mini iger (v končanih partijah).', 'napredek'],
+    ['dvanajst', 'Stalni gost', '🎪', 'Dobi dvanajst različnih mini iger (v končanih partijah).', 'mojstrstvo'],
+    ['zadnji-hip', 'Zadnji hip', '🚪', 'V eni igri »Še eno rundo?« trikrat odidi v zadnji sekundi, preden vrag zaloputne vrata.', 'mojstrstvo'],
     ['dva-kljuca', 'Šop ključev', '🔑', 'V enem krogu kupi dva ključa.', 'mojstrstvo'],
     ['macka', 'Prazna klet', '🐱', 'V »Mački v kleti« kot mačka polovi vse miši.', 'mojstrstvo'],
     ['sam-vrc', 'Sam svoj vrč', '🍺', 'V eni igri »Grabi vrč!« petkrat izberi vrč, ki ga ni nihče drug.', 'mojstrstvo'],

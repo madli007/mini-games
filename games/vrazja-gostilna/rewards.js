@@ -3,10 +3,15 @@
 import { SHORT_GAME, standings } from './engine/game.js';
 import { LOGIC } from './engine/minis.js';
 import { GRABS } from './engine/vrc.js';
+import { NIGHTS, lastSeconds } from './engine/runda.js';
 
 const GAME = 'vrazja-gostilna', KEEP = 30;
 /** Toliko različnih mini iger je treba dobiti za dosežek vse-mini; število ne raste z novimi igrami. */
 export const MANY = 6;
+/** Dosežek dvanajst; tudi to število ostane, če pridejo nove igre. */
+export const DOZEN = 12;
+/** »Še eno rundo?«: tolikokrat v eni igri oditi v zadnji sekundi, preden vrag zaloputne vrata. */
+export const NICK = 3;
 export const XP = { game: 40, people: 60, bots: 20 };
 /** Shramba: oddane partije (s koraki, ki še čakajo) in statistika; ključa sta vezana na igralca. */
 export const paidKey = uid => `${GAME}:nagrade:${uid}`, statKey = uid => `${GAME}:statistika:${uid}`;
@@ -38,16 +43,19 @@ export function bestMini(stats) {
 
 /** Dosežki iz končnega stanja; stats = statistika, v kateri je ta partija že upoštevana. */
 export function marks(s, seat, people, stats = {}) {
-  const p = s.players[seat], pl = standings(s), won = pl[seat] === 1, inRound = r => p.buys.filter(b => b === r).length;
+  const p = s.players[seat], pl = standings(s), won = pl[seat] === 1, got = Object.keys(LOGIC).filter(id => stats['m-' + id] > 0).length, inRound = r => p.buys.filter(b => b === r).length;
   return {
     'prvi-kljuc': p.buys.length > 0, 'prva-zmaga': won, 'zmaga-druzba': won && people > 1, 'polna-miza': won && s.players.length === 8,
     'dva-kljuca': p.buys.some(r => inRound(r) >= 2), macka: p.tops.some(r => r > 0 && s.minis[r - 1] === 'misi'),
-    'vse-mini': Object.keys(LOGIC).filter(id => stats['m-' + id] > 0).length >= MANY,
+    'vse-mini': got >= MANY, dvanajst: got >= DOZEN,
     'drobni-tisk': won && !p.buys.length && p.keys > 0, dolznik: won && p.loan,
   };
 }
 /** »Grabi vrč«: v vseh krogih je izbral vrč, ki ga ni nihče drug. m = končana mini igra (net/mini.js). */
 export const soleMug = (m, seat) => m.id === 'vrc' && seat >= 0 && m.res.length === GRABS && m.res.every(all => all[seat] > 0 && all.every((v, i) => i === seat || v !== all[seat]));
+
+/** »Še eno rundo?«: dovoljkrat je odšel tik pred vragom. */
+export const lastMinute = (m, seat) => m.id === 'runda' && seat >= 0 && m.res.length === NIGHTS && lastSeconds(m.seed, m.res, seat) >= NICK;
 
 /**
  * Kaj odda ta naprava za končano partijo; null = nič. people = ljudje za mizo ob koncu (z mano; boti ne štejejo).
@@ -98,6 +106,6 @@ export function createRewards({ hub, store, live }) {
     },
     pay() { line = line.then(drain).catch(e => console.warn('nagrade:', e)); return line; },
     /** Konec mini igre v partiji (ne v vaji). */
-    mini(m, seat) { if (on() && soleMug(m, seat)) line = line.then(() => hub.unlock('sam-vrc')).catch(e => console.warn('nagrade:', e)); return line; },
+    mini(m, seat) { if (!on()) return line; if (soleMug(m, seat)) line = line.then(() => hub.unlock('sam-vrc')).catch(e => console.warn('nagrade:', e)); if (lastMinute(m, seat)) line = line.then(() => hub.unlock('zadnji-hip')).catch(e => console.warn('nagrade:', e)); return line; },
   };
 }

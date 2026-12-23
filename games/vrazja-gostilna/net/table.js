@@ -145,6 +145,8 @@ export function createOnline({ session, show, finish, rewards, intro, menu, quit
   }
 
   /* ------------------------------------------------------------ lobby */
+  /** Mini igre zadnje partije v tej sobi: v naslednji imajo prednost druge. Po osvežitvi so v shrambi zavihka. */
+  const lastMinis = () => (node?.state || storage.load(`vrazja-gostilna:soba:${room.code}`, null, 'session')?.g?.state)?.minis || null;
   function showLobby(ready = false) {
     lobby?.destroy();
     show('lobby');
@@ -158,7 +160,7 @@ export function createOnline({ session, show, finish, rewards, intro, menu, quit
         return () => {
           const v = { size: +el.querySelector('#lSize').value, length: el.querySelector('#lLen').value };
           storage.save(SIZE, v.size); storage.save(LONG, v.length);
-          return { ...v, v: VERSION, watch: true, gid: newId(), seed: query.seed || newId() };
+          return { ...v, v: VERSION, watch: true, gid: newId(), seed: query.seed || newId(), prev: query.seed ? null : lastMinis() };
         };
       },
     });
@@ -185,7 +187,7 @@ export function createOnline({ session, show, finish, rewards, intro, menu, quit
     node = createNode({
       uid: hub.userId, gid: settings.gid, back, saved: old?.gid === settings.gid ? old.g : null,
       hostId: () => r.hostId, present: () => r.players.map(p => p.id), send: (t, p) => out.send(t, p),
-      make: () => ({ seats: seatList(r.seatPlayers(), settings.size), seed: settings.seed || settings.gid, rounds: query.rounds || (settings.length === 'kratka' ? SHORT : undefined), mini: query.mini }),
+      make: () => ({ seats: seatList(r.seatPlayers(), settings.size), seed: settings.seed || settings.gid, rounds: query.rounds || (settings.length === 'kratka' ? SHORT : undefined), prev: settings.prev || null, mini: query.mini }),
       save: g => storage.save(key, { gid: settings.gid, g }, 'session'),
       onStep: e => {
         if (screen === 'tv' && T.prev && e.events.length && !e.jump) { const m = momentsOf(T.prev, e.events); if (m.length) { T.moments.push(...m); storage.save(`${key}:trenutki`, { [settings.gid]: T.moments }, 'session'); } }

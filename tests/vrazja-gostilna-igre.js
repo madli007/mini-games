@@ -60,8 +60,8 @@ export function vrazjaGostilnaIgreTests(test, { eq, ok }) {
     const s = at(4, [0, 1, 0, 1], [], { rule: 'dvojno' }); eq(act(s, { type: 'mini', places: [1, 3, 1, 3] }).state.players.map(p => p.coins - 8), payouts(prizes(s), [1, 3, 1, 3], s.sides));
   });
   T('izbor: v 7 krogih se nobena igra ne ponovi, vsaka dovoljena kdaj pride, premajhna miza nima ekip', () => {
-    const two = ['zdravje', 'pivo', 'pladenj', 'vrc', 'narocilo', 'vrata', 'cekin'];
-    eq(minisFor(2), two); eq(minisFor(3).slice().sort(), [...two, 'misi'].sort()); eq(minisFor(4).length, 9);
+    const two = ['zdravje', 'pivo', 'pladenj', 'vrc', 'narocilo', 'vrata', 'cekin', 'runda'];
+    eq(minisFor(2), two); eq(minisFor(3).slice().sort(), [...two, 'misi', 'sodi'].sort()); eq(minisFor(4).length, 12);
     for (let n = 2; n <= 8; n++) { const seen = new Set(); for (let k = 0; k < 60; k++) { const m = createGame({ seed: 'i' + k, players: people(n), rounds: 7 }).minis; eq(new Set(m).size, 7); m.forEach(id => seen.add(id)); } eq([...seen].sort(), minisFor(n).sort()); }
   });
 

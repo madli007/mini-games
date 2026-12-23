@@ -1,7 +1,8 @@
 /* VRAŽJA GOSTILNA — engine/game.js: potek partije za 2–8 igralcev kot stroj stanj: act(s, akcija) → { state, events }. Brez DOM in brez ure; stanje je čist JSON. */
 import { rng } from '../../../shared/util.js';
 import { BRIDGES, KEY_NODES, NODES, barrelSpots, dist, exits } from './board.js';
-import { LOGIC, minisFor } from './minis.js';
+import { LOGIC } from './minis.js';
+import { pickMinis } from './izbor.js';
 import { BETS, DOUBLE, GUESS, ITEMS, LOAN, MAX_ITEMS, OFFER, PAWN, SELF, SLOW, STEAL, shopOf } from './items.js';
 import { SILENT, pick } from './lines.js';
 import { payouts, pickSides, soloOf } from './sides.js';
@@ -51,16 +52,10 @@ export const ahead = (s, n) => (n === s.chest ? 1 + Math.min(...pathsFrom(s, n).
 /** Cekini, ki jih prinese polje te vrste (Obrnjena gostilna zamenja + in −). */
 export const fieldCoins = (s, t) => (t === 'plus' ? FIELD : t === 'minus' ? -FIELD : 0) * (s.rule === 'obrnjena' ? -1 : 1);
 
-/** players: [{ name, bot }], bot = null (človek) ali { style, skill } (engine/bots.js). Sedež = indeks. */
-export function createGame({ seed = '1', players = [], rounds = roundsFor(players.length), awards = Object.keys(AWARDS) } = {}) {
+/** players: [{ name, bot }], bot = null (človek) ali { style, skill } (engine/bots.js). Sedež = indeks. prev = mini igre prejšnje partije (engine/izbor.js) ali null. */
+export function createGame({ seed = '1', players = [], rounds = roundsFor(players.length), awards = Object.keys(AWARDS), prev = null } = {}) {
   if (players.length < MIN_PLAYERS || players.length > MAX_PLAYERS) throw new Error(`Igralcev mora biti ${MIN_PLAYERS}–${MAX_PLAYERS}`);
   const r = rng(`${seed}:start`);
-  const minis = [], can = minisFor(players.length);          // vsaka dovoljena pride na vrsto, preden se katera ponovi
-  while (minis.length < rounds) {
-    const next = r.shuffle(can);
-    if (next[0] === minis.at(-1)) next.push(next.shift());
-    minis.push(...next);
-  }
   return {
     seed: String(seed), n: 0, rounds, awards, round: 1, phase: 'roll', turn: 0,
     order: r.shuffle(players.map((_, i) => i)),
@@ -68,7 +63,7 @@ export function createGame({ seed = '1', players = [], rounds = roundsFor(player
     // za nagrade huba (rewards.js): tops = krogi, v katerih je dobil mini igro (−krog: kot množica proti enemu), buys = krogi, v katerih je kupil ključ, loan = je kdaj vzel posojilo
     players: players.map((p, id) => ({ id, name: p.name, bot: p.bot || null, pos: 0, coins: START_COINS, keys: 0, debt: 0, bet: false, boost: 0, wins: 0, walked: 0, items: [], wet: false, guess: null, lost: 0, no: 0, tops: [], buys: [], loan: false })),
     chest: r.pick([5, 6, 7, 12]), bridge: 0, barrel: null, barrelTill: 0,
-    rule: null, rules: r.shuffle(Object.keys(RULES)).slice(0, Math.max(1, rounds - 1)), minis: minis.slice(0, rounds), sides: null, steps: 0, power: null, places: null,
+    rule: null, rules: r.shuffle(Object.keys(RULES)).slice(0, Math.max(1, rounds - 1)), minis: pickMinis(seed, players.length, rounds, prev), prev, sides: null, steps: 0, power: null, places: null,
     // offers = ponujene stave, used = predmet v tej potezi že uporabljen, fix = nabita kocka, said = števci zbadljivk (lines.js)
     offers: null, used: false, fix: 0, said: SILENT,
   };

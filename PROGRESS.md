@@ -4203,3 +4203,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Nove mini igre: »Naročilo!« (spomin), »Kdo je še notri?« (štetje) in »Cekin na tarčo« (ciljanje, skupna miza). Skupaj devet, pri dveh igralcih sedem.
 - Naprava z drugo različico igre partije ne odpre: pokaže »Igra je bila posodobljena« in se po osvežitvi vrne v sobo. Dosežek `vse-mini` je zdaj »šest različnih mini iger«.
 - Preverjeno: vsi testi 1165/1165; simulacija pred in po (ravnovesje enako); v brskalniku offline solo, soba z odhodom hosta in osvežitvijo, TV z dvema telefonoma. Ni preverjeno: igra z ljudmi, pravi telefon in TV, prava Supabase. Naslednje: faza 10.
+
+## Vražja gostilna: mini igre 10–12 in raznolik izbor (serija vrazja-gostilna, faza 10, 23. 12. 2026)
+
+- Nove mini igre: »Še eno rundo?« (tveganje), »Zamašek v gol« (ekipi) in »Kotaljenje sodov« (eden proti vsem). Skupaj dvanajst, pri dveh igralcih osem.
+- V partiji se nobena mini igra ne ponovi, igri s stranmi nista zapored, naslednja partija v isti sobi pa najprej uporabi igre, ki jih v prejšnji ni bilo. Vaja v meniju je razdeljena po skupinah. Nova dosežka: »Stalni gost« in »Zadnji hip«.
+- Preverjeno: vsi testi 1180/1180; simulacija pred in po (ravnovesje in trajanje enaka); v brskalniku offline solo v treh velikostih, soba štirih in TV s štirimi telefoni, odhod hosta sredi vsake igre. Ni preverjeno: igra z ljudmi, pravi telefon in TV, prava Supabase. Naslednje: faza 11.

@@ -25,8 +25,11 @@ import misi from './misi.js';
 import narocilo from './narocilo.js';
 import vrata from './vrata.js';
 import cekin from './cekin.js';
+import runda from './runda.js';
+import zamasek from './zamasek.js';
+import sodi from './sodi.js';
 
-export const GAMES = Object.fromEntries([zdravje, pivo, pladenj, vrc, klop, misi, narocilo, vrata, cekin].map(g => [g.id, g]));
+export const GAMES = Object.fromEntries([zdravje, pivo, pladenj, vrc, klop, misi, narocilo, vrata, cekin, runda, zamasek, sodi].map(g => [g.id, g]));
 
 /** Tabela točk nad igro; vrednost sedeža i je v [data-v="i"]. */
 export const scoresHTML = (players, vals, me) => `<div class="scores">${players.map((p, i) => `<div class="${i === me ? 'me' : ''}" style="--c:${p.color}"><span>${esc(p.name)}</span><b data-v="${i}">${vals[i]}</b></div>`).join('')}</div>`;

@@ -1,6 +1,6 @@
 # Vražja gostilna 10 — mini igre 10–12: tveganje, ekipi in eden proti vsem
 
-> **Stanje:** ⬜ pripravljeno 23. 12. 2026.
+> **Stanje:** ✅ izvedeno 23. 12. 2026 (commit `COMMIT10`).
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/vrazja-gostilna/NACRT.md in v celoti izvedi prompts/vrazja-gostilna/10-mini-igre.md.«**
