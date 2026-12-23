@@ -1,6 +1,6 @@
 # Vražja gostilna 07 — gostilničar in vrag: trgovina, 12 pravil, nove stave
 
-> **Stanje:** ✅ narejeno 23. 12. 2026. Cilj »menjav vodstva ≥ 1,0« ni dosežen (0,87), razlog v dnevniku načrta.
+> **Stanje:** ✅ narejeno 23. 12. 2026, commit `7f1bef6`. Cilj »menjav vodstva ≥ 1,0« ni dosežen (0,87), razlog v dnevniku načrta.
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/vrazja-gostilna/NACRT.md in v celoti izvedi prompts/vrazja-gostilna/07-gostilnicar.md.«**

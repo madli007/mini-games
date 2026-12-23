@@ -83,7 +83,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | | **Odločitev B** | preizkus s prijatelji: tempo, čakanje, število krogov | 05 | | ✅ nadaljuj | |
 | **Sklop 3: objava** | | | | | | |
 | 06 | [mini igre 4–6](06-mini-igre.md) | Grabi vrč (blef), Potegni klop (ekipi), Mačka v kleti (eden proti vsem) | B | 6 mini iger | ✅ | `71a9079` |
-| 07 | [gostilničar in vrag](07-gostilnicar.md) | trgovina s predmeti, več pravil in stav, več zbadljivk | 06 | 6 predmetov, 12 pravil, 6 stav | ✅ | |
+| 07 | [gostilničar in vrag](07-gostilnicar.md) | trgovina s predmeti, več pravil in stav, več zbadljivk | 06 | 6 predmetov, 12 pravil, 6 stav | ✅ | `7f1bef6` |
 | 08 | [grafika in **objava**](08-objava.md) | AI grafika z rezervo, zvok, hub (kovanci, XP, dosežki, naslovna slika) | 07 | pogoj objave (spodaj) | ⬜ | |
 | **Sklop 4: širitev** | | | | | | |
 | 09 | mini igre 7–9 | tri nove | 08 | 9 mini iger | ⬜ | |
