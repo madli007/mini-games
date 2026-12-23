@@ -1,6 +1,6 @@
 # Aluminijada 01 — motor in prva tekma
 
-> **Stanje:** ✅ narejeno — commit `COMMIT01` (23. 12. 2026)
+> **Stanje:** ✅ narejeno — commit `9b999bc` (23. 12. 2026)
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/01-motor.md.«**
