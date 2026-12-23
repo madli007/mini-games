@@ -1,10 +1,12 @@
 /* ALUMINIJADA — view.js: prikaz s Three.js — sestavi okolje, teren, kovinarje, učinke in naknadno obdelavo. Vmesnik: draw(state, events, camera, info).
    Stanje samo bere; kar si zapomni (animacija, delci), je njegovo. */
 import * as THREE from 'three';
-import { OBRAT } from '../data/obrati.js';
+import { OBRAT, STRANI } from '../data/obrati.js';
 import { WEAPON } from '../data/weapons.js';
 import { preview } from '../engine/shots.js';
 import { hookPoint } from '../engine/rope.js';
+import { legKot, targetError } from '../engine/target.js';
+import { isTeamGame } from '../engine/turn.js';
 import { BODY_H } from '../engine/unit.js';
 import { build } from '../engine/terrain.js';
 import { KAKOVOST } from './kakovost.js';
@@ -74,7 +76,15 @@ export class View {
         if (e.y > s.water - 30) { this.okolje.pljusk(e.x, 2.4); f.voda(e.x, s.water, 0.8); }
         break;
       }
-      case 'strel': { const v = m(e.u), a = -rad(e.a); if (v) v.sunek = 1; if (e.w === 'kovicnik') { f.ustje(e.x + Math.cos(a) * 15, e.y - 11 + Math.sin(a) * 15, a); f.luc(e.x + Math.cos(a) * 15, e.y - 11 + Math.sin(a) * 15, 130, [2.4, 1.4, 0.6], 0.14); tresi(3); } break; }
+      case 'odlozeno': { const v = m(e.u); if (v) v.sunek = 1; f.prah(e.x, e.y, 4, 26); break; }
+      case 'razlet': f.iskre(e.x, e.y, 26, 260, [2.4, 2.5, 2.8], 0.5); for (let i = 0; i < 12; i++) f.dodaj({ k: 'ostruzek', x: e.x, y: e.y, vx: (Math.random() - 0.5) * 240, vy: -Math.random() * 190, g: 420, s0: 1, s1: 0.6, c0: [0.95, 1, 1.05], lit: 1, zivi: 1.3, rot: i, vr: 9, trk: 0.4 }); f.luc(e.x, e.y, 120, [1.8, 1.9, 2.2], 0.2); tresi(4); break;
+      case 'zgrajeno': { const v = m(e.u), a = -rad(e.a); if (v) v.sunek = 1; for (let i = -3; i < 4; i++) { const x = e.x + Math.cos(a) * i * e.l / 7, y = e.y + Math.sin(a) * i * e.l / 7; f.iskre(x, y, 4, 120, [2.6, 1.9, 0.8], 0.4); } f.luc(e.x, e.y, 130, [1.8, 1.5, 0.8], 0.3); tresi(3); break; }
+      case 'skokvpn': for (const [x, y] of [[e.x0, e.y0], [e.x, e.y]]) { for (let i = 0; i < 22; i++) f.dodaj({ k: 'krogla', x: x + (Math.random() - 0.5) * 16, y: y - Math.random() * 24, vy: -30 - Math.random() * 60, s0: 0.14, s1: 0.03, c0: [0.5, 2.4, 1.2], add: 1, zivi: 0.5 + Math.random() * 0.6 }); f.luc(x, y - 10, 130, [0.6, 2.2, 1.2], 0.4); } this.seen.delete(e.u); nap(e.x, e.y - 40, 'Prijavljen', 'is-cool', 1.4); break;
+      case 'poberi': nap(e.x, e.y - 34, e.v === 'malica' ? (e.n ? '+' + e.n + ' zdravja' : 'Dober tek!') : `+${e.n} ${WEAPON[e.w].name}`, e.v === 'malica' ? 'is-plus' : 'is-warm', 2); f.iskre(e.x, e.y - 6, 12, 110, [2.4, 2, 0.9], 0.5); break;
+      case 'razbit': for (let i = 0; i < 12; i++) f.dodaj({ k: 'drobec', x: e.x, y: e.y - 6, vx: (Math.random() - 0.5) * 220, vy: -Math.random() * 200, g: 420, s0: 1.2, s1: 0.8, c0: [0.72, 0.46, 0.24], lit: 1, zivi: 1.4, rot: i, vr: 10, trk: 0.35 }); break;
+      case 'mina': nap(e.x, e.y - 20, '!', 'is-dmg', 0.9); break;
+      case 'dvig': for (let i = 0; i < 3; i++) this.okolje.pljusk(cam.x + (i - 1) * 160, 0.8); break;
+      case 'strel': { const v = m(e.u), a = -rad(e.a); if (v) v.sunek = 1; if (e.w === 'kolut') tresi(1.5); if (e.w === 'kovicnik') { f.ustje(e.x + Math.cos(a) * 15, e.y - 11 + Math.sin(a) * 15, a); f.luc(e.x + Math.cos(a) * 15, e.y - 11 + Math.sin(a) * 15, 130, [2.4, 1.4, 0.6], 0.14); tresi(3); } break; }
       case 'zarek': { const v = m(e.u); if (v) v.sunek = 1; f.zarek(e.x0, e.y0, e.x, e.y, e.hits.length); if (e.k === 'tla') { f.drobci(e.x, e.y, 10, 150, [this.teren.p.snov(e.x + Math.sign(e.x - e.x0) * 3, e.y + 1) || 1]); this.teren.krater(e.x, e.y, 4); } if (e.k === 'voda') { f.voda(e.x, s.water, 0.1); this.okolje.pljusk(e.x, 0.5); } tresi(2.5); break; }
       case 'zamah': { const v = m(e.u); if (v) v.zamah = 1; if (e.hits.length) { f.crte.push({ v: 'zamah', x: e.x, y: e.y, t: 0, zivi: 0.25 }); f.iskre(e.x, e.y, 18, 230, [2.6, 2.1, 1.1], 0.45, -rad(e.a), 0.8); f.luc(e.x, e.y, 90, [2, 1.6, 0.9], 0.18); tresi(7); } break; }
       case 'odboj': { const k = this.teren.p.snov(e.x, e.y + 5) || this.teren.p.snov(e.x + 4, e.y) || this.teren.p.snov(e.x - 4, e.y); if (k > 1) f.iskre(e.x, e.y, 6, 110, [2.4, 1.6, 0.6], 0.3); else f.prah(e.x, e.y + 3, 3, 26); break; }
@@ -108,14 +118,16 @@ export class View {
 
     const mix = info.mix ?? 1, S = this.S, V = this.V, act = s.active >= 0 ? s.units[s.active] : null, tocke = [], luci = [];
     const pos = (key, x, y) => { const p = info.prev?.get(key); return p ? [p[0] + (x - p[0]) * mix, p[1] + (y - p[1]) * mix] : [x, y]; };
+    this.ekipna = isTeamGame(s);
     S.zacni(); V.zacni(); this.Z.zacni();
     this.dimniki(cam, v); this.veter(s, v, dt);
+    for (const i of s.items) { const [x, y] = pos('i' + i.id, i.x, i.y); this.predmet(i, x, y, luci); }
     for (const u of s.units) if (u !== act) this.enota(s, u, pos, dt, false, info, tocke);
     if (act) this.enota(s, act, pos, dt, true, info, tocke);
-    for (const q of s.shots) { const [x, y] = pos('s' + q.own + q.w, q.x, q.y); this.izstrelek(q, x, y, dt, luci); }
+    for (const q of s.shots) { const [x, y] = pos('s' + q.id, q.x, q.y); this.izstrelek(q, x, y, dt, luci); }
     this.fx.risi(S, v);
     if (act && info.aim?.show) this.namera(s, act, pos(act.id, act.x, act.y), info.aim);
-    if (s.stage === 'konec' && s.winner >= 0 && dt) this.fx.konfeti(cam.x, v.y0, cam.w / 2 / z, hex(OBRAT[s.teams[s.winner].obrat].barva));
+    if (s.stage === 'konec' && s.winner >= 0 && dt) this.fx.konfeti(cam.x, v.y0, cam.w / 2 / z, hex(OBRAT[s.teams.find(t => t.stran === s.winner).obrat].barva));
     if (info.debug) this.debug(s);
     S.konec(); V.konec(); this.Z.konec();
     // luči
@@ -146,13 +158,14 @@ export class View {
     // mehka senca na tleh
     let g = 0; while (g < 46 && !P.snov(x, y + 1 + g)) g += 2;
     if (g < 46) { const k = 1 - g / 46; S.kos('krogla', x, y + g + 0.6, 0, 0.62 * (0.6 + k * 0.4), 0.13, [0, 0, 0, 0.55 * k]); }
+    if (this.ekipna && g < 46) { const c = hex(STRANI[s.teams[u.team].stran].barva); S.kos('obroc', x, y + g + 0.4, 0, 0.86, 0.26, [c[0] * 1.2, c[1] * 1.2, c[2] * 1.2, 1]); S.kos('obroc', x, y + g + 0.4, 0, 0.8, 0.22, [c[0], c[1], c[2], 1]); S.kos('krogla', x, y + g + 0.4, 0, 0.7, 0.16, [c[0], c[1], c[2], 0.6], 0, 0.4); }
     let vrv = null;
     if (u.rope) {
       const r = u.rope.p, n = r.length;
       for (let i = 1; i < n; i++) S.trak('vrv', r[i - 1][0], r[i - 1][1], r[i][0], r[i][1], 1.7);
       vrv = r[n - 1]; const [a, b] = r[0], c = n > 1 ? r[1] : [x, y - 11], q = Math.atan2(b - c[1], a - c[0]); this._konec = [a, b, q];
     }
-    const zmaga = s.stage === 'konec' && s.winner === u.team, orozje = active && (s.stage === 'poteza' || s.stage === 'priprava' || (s.stage === 'umik' && (v.sunek > 0 || v.zamah > 0))) ? s.teams[u.team].w : null;
+    const zmaga = s.stage === 'konec' && s.winner === s.teams[u.team].stran, orozje = active && (s.stage === 'poteza' || s.stage === 'priprava' || (s.stage === 'umik' && (v.sunek > 0 || v.zamah > 0))) ? s.teams[u.team].w : null;
     const p = poza(v, u, { orozje, zmaga }), o = { x, y, dir: u.dir, ekipa, zdravje: v.hp / s.cfg.hp, vrv, blisk: v.zadet > 0.75 ? (v.zadet - 0.75) * 3 : 0 };
     if (vrv) { // vrv do roke, nato lik čez njo
       const dx = vrv[0] - x, dy = vrv[1] - (y - 11), L = Math.hypot(dx, dy) || 1; S.trak('vrv', vrv[0], vrv[1], x + dx / L * 7 + u.dir * 1.5, y - 11 + dy / L * 7, 1.7); const [a, b, q] = this._konec; S.kos('kavelj', a, b, q, 0.7, 0.7);
@@ -173,12 +186,53 @@ export class View {
     } else if (w.kind === 'vrv') {
       const h = hookPoint(s.T, u, u.a), L = h ? h.d : 90; crtice(L, 14, h ? [0.5, 1, 0.65, 0.95] : [1, 0.5, 0.5, 0.75]);
       if (h) V.kos('obroc', h.x, h.y, 0, 0.42 + Math.sin(this.t * 7) * 0.05, 0.42 + Math.sin(this.t * 7) * 0.05, [0.7, 1.6, 0.9, 1]);
-    } else if (w.kind === 'blizina') { const r = w.reach / 2 + 2; V.kos('obroc', x + c * r, cy + q * r, 0, r / 15, r / 15, [1.3, 1.15, 0.8, 0.5]); crtice(w.reach + 8, 16, [1, 1, 1, 0.8]); } else { crtice(96, 18, [1, 1, 1, 0.85]); V.kos('pika', cx + c * 104, cy + q * 104, 0, 1, 1, [1.4, 0.6, 0.4, 1]); }
+    } else if (w.kind === 'gradnja' || w.kind === 'tarca') this.mesto(s, u, w, aim.t);
+    else if (w.kind === 'odlozeno') { const d = u.dir; for (let i = 0; i < 3; i++) V.kos('puscica', x + d * (22 + i * 9), y - 9, -d * Math.PI / 2, 0.62, 0.62, [1, 0.95, 0.6, 0.9 - i * 0.25]); }
+    else if (w.kind === 'blizina') { const r = w.reach / 2 + 2; V.kos('obroc', x + c * r, cy + q * r, 0, r / 15, r / 15, [1.3, 1.15, 0.8, 0.5]); crtice(w.reach + 8, 16, [1, 1, 1, 0.8]); } else { crtice(96, 18, [1, 1, 1, 0.85]); V.kos('pika', cx + c * 104, cy + q * 104, 0, 1, 1, [1.4, 0.6, 0.4, 1]); }
+  }
+
+  /** Predogled mesta za nosilec ali VPN: zeleno gre, rdeče ne. */
+  mesto(s, u, w, t) {
+    if (!t) return;
+    const V = this.V, ok = !targetError(s, u, w, t.x, t.y, t.a), c = ok ? [0.45, 1, 0.6] : [1, 0.38, 0.32], p = 0.75 + Math.sin(this.t * 6) * 0.15;
+    if (w.kind === 'gradnja') {
+      const a = -rad(legKot(t.a)), dx = Math.cos(a) * w.w / 2, dy = Math.sin(a) * w.w / 2; V.trak('poln', t.x - dx, t.y - dy, t.x + dx, t.y + dy, w.h, [...c, 0.62 * p]);
+      for (let i = 0; i < 48; i++) { const b = i * Math.PI / 24 + this.t * 0.05; V.kos('pika', u.x + Math.cos(b) * w.doseg, u.y - 11 + Math.sin(b) * w.doseg, 0, 0.7, 0.7, [1, 1, 1, 0.42]); }
+    } else {
+      V.kos('obroc', t.x, t.y - 11, 0, 1.15 * p + 0.3, 1.15 * p + 0.3, [...c, 1]); V.kos('puscica', t.x, t.y - 34 - p * 4, 0, 0.9, 0.9, [...c, 1]);
+      lik(this.S, poza(spomin(u), { ...u, m: 'tla', vx: 0 }, {}), { x: t.x, y: t.y, dir: u.dir, ekipa: s.teams[u.team].obrat, zdravje: 1, a: 0.6 });
+    }
+  }
+
+  predmet(i, x, y, luci) {
+    const S = this.S;
+    if (i.k === 'zaboj') { if (i.pad) S.kos('padalo', x + Math.sin(this.t * 2 + i.id) * 1.2, y - 23, Math.sin(this.t * 2 + i.id) * 0.06, 1, 1, undefined, 1); S.kos('zaboj_' + i.v, x, y + 0.6, i.pad ? Math.sin(this.t * 2 + i.id) * 0.08 : 0, 0.95, 0.95, undefined, 1); return; }
+    if (i.k === 'sod') { const b = i.t > 0 ? 2.4 : 1; S.kos('sodp', x, y + 0.8, 0, 0.95, 0.95, [b, b, b, 1], 1); return; }
+    S.kos('mina', x, y + 0.8, 0, 0.9, 0.9, undefined, 1);
+    const hitro = i.t > 0, on = hitro ? i.t % (i.t < 60 ? 10 : 20) < (i.t < 60 ? 5 : 8) : (this.t + i.id * 0.7) % 2.4 < 0.12;
+    if (on) { S.kos('krogla', x, y - 4.6, 0, hitro ? 0.55 : 0.3, hitro ? 0.55 : 0.3, [3, 0.5, 0.35], 0, 1); if (hitro) luci.push({ x, y: y - 6, r: 70, k: 0.5, c: [2, 0.4, 0.3] }); }
   }
 
   izstrelek(q, x, y, dt, luci) {
-    const S = this.S, F = this.fx;
-    if (q.w === 'kovicnik') {
+    const S = this.S, F = this.fx, vrt = q.t * 0.2 * Math.sign(q.vx || 1);
+    if (q.w === 'rondela') {
+      S.kos('rondela', x, y, vrt * 1.6, 0.8, 0.8, undefined, 1); if (dt) F.dodaj({ k: 'krogla', x, y, s0: 0.3, s1: 0.05, c0: [0.8, 0.9, 1.1], a: 0.35, add: 1, zivi: 0.22 }); luci.push({ x, y, r: 60, k: 0.3, c: [0.8, 0.9, 1.1] });
+    } else if (q.w === 'ostruzki') { S.kos('doza', x, y, vrt, 0.85, 0.85, undefined, 1); } else if (q.w === 'ostruzek') {
+      S.kos('ostruzek', x, y, vrt * 2, 1.5, 1.5, [1.2, 1.25, 1.3, 1], 1); if (dt) F.iskre(x, y, 1, 40, [2.4, 1.8, 0.9], 0.25);
+    } else if (q.w === 'kolut') {
+      const r = q.kot ? 5.6 : 0, v = Math.abs(q.vx); S.kos('kolut', x, y - r, x / 6, 0.86, 0.86, undefined, 1);
+      if (q.kot && dt && v > 60) { F.iskre(x, y, 1, 70 + v * 0.4, [2.6, 1.6, 0.6], 0.3, q.vx > 0 ? Math.PI * 1.1 : -0.1, 0.4); if (Math.random() < 0.4) F.prah(x, y, 1, 24); }
+    } else if (q.w === 'malica') {
+      S.kos('malica', x, y - 4.4, q.mir ? 0 : vrt * 0.2, 0.92, 0.92, [1, 1, 1, 1], 1); const n = Math.ceil(q.fuse / 60), hit = q.fuse % 60 > 46;
+      if (hit) { S.kos('krogla', x, y - 4, 0, 0.8, 0.8, [3, 0.7, 0.3], 0, 1); luci.push({ x, y: y - 6, r: 100, k: 0.6, c: [2, 0.6, 0.3] }); }
+      if (dt) F.iskre(x + 4, y - 9.4, 1, 46, [3, 1.8, 0.6], 0.25, -Math.PI / 2, 1.2); for (let i = 0; i < n; i++) this.V.kos('pika', x + (i - (n - 1) / 2) * 4.6, y - 17, 0, 0.95, 0.95, n <= 2 ? [1.6, 0.4, 0.3, 1] : [1, 0.9, 0.5, 1]);
+    } else if (q.w === 'hrosc') {
+      // smer hoje in stran tal povesta zasuk: noge so vedno na tleh
+      const a = q.lez ? Math.atan2(q.sy, q.sx) : 0, h = q.lez || q.smer, r = q.lez ? a : 0, c = Math.cos(r), d = Math.sin(r), w = Math.sin(q.t * 0.9) * 0.06, sx = q.lez ? 1 : h, v = this.seen.get('h' + q.id) ?? r;
+      let k = r - v; while (k > Math.PI) k -= Math.PI * 2; while (k < -Math.PI) k += Math.PI * 2; const z = v + k * Math.min(1, dt * 12 || 0); this.seen.set('h' + q.id, z);
+      const C = Math.cos(z + w), D = Math.sin(z + w), o = 3.2; S.del('hrosc', [C * 0.85 * sx, D * 0.85 * sx, -D * 0.85 * (q.lez ? h : 1), C * 0.85 * (q.lez ? h : 1), x + d * o * (q.lez ? h : 0), y - (q.lez ? c * o * h : o)]);
+      if (q.fuse < 120 && q.fuse % 16 < 8) S.kos('krogla', x, y - 3, 0, 0.6, 0.6, [2.4, 0.6, 0.3], 0, 1); luci.push({ x, y, r: 55, k: 0.35, c: [0.7, 1.8, 0.6] });
+    } else if (q.w === 'kovicnik') {
       const a = Math.atan2(q.vy, q.vx), c = Math.cos(a), d = Math.sin(a), bx = x - c * 8, by = y - d * 8;
       if (dt) { F.dodaj({ k: 'dim1', x: bx, y: by, vx: -c * 12, vy: -d * 12 - 6, u: 1.5, s0: 0.13, s1: 0.6, c0: [0.86, 0.84, 0.86], a: 0.6, zivi: 1.1, rot: q.t, veter: 0.7, lit: 1 }); F.iskre(bx, by, 1, 90, [2.6, 1.3, 0.35], 0.25, a + Math.PI, 0.4); }
       const m = 0.9 + 0.25 * Math.sin(q.t * 2.1); S.kos('krogla', bx, by, 0, 0.9, 0.9, [1.3, 0.6, 0.2, 0.8], 0, 1); S.kos('plamen', bx - c * 3, by - d * 3, a, 0.42 * m, 0.17, [3, 1.9, 0.7], 0, 1);

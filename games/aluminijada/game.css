@@ -3,11 +3,6 @@ body.al { --gt: #ff9a4d; }
 .al-menu { display: flex; flex-direction: column; gap: var(--mg-s4); }
 .al-menu .mg-grid--2 { margin-bottom: var(--mg-s3); }
 .al-hero p { margin: 0; font-size: 19px; }
-.al-pick { display: flex; flex-wrap: wrap; gap: 6px; }
-.al-pick button { min-height: 40px; padding: 6px 11px; border-radius: 10px; border: 2px solid var(--mg-line); background: #0b0d22; color: var(--mg-text); font: 700 15px var(--mg-font); cursor: pointer; touch-action: manipulation; }
-.al-pick button span { color: var(--c); }
-.al-pick button[aria-checked='true'] { border-color: var(--c); background: color-mix(in srgb, var(--c) 24%, #0b0d22); }
-.al-pick button:disabled { opacity: .3; cursor: default; }
 .al-help ul { margin: 4px 0 10px; padding-left: 20px; }
 .al-help kbd, .al-item kbd { padding: 0 5px; border: 1px solid var(--mg-line); border-radius: 5px; background: #0b0d22; font: 700 13px var(--mg-font); }
 
@@ -22,7 +17,7 @@ body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
 .al-top { position: absolute; z-index: 3; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); display: flex; align-items: flex-start; gap: 8px; pointer-events: none; }
 .al-top > button { pointer-events: auto; }
 .al-teams { flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0; max-width: 270px; margin-right: auto; }
-.al-team { display: grid; grid-template-columns: minmax(66px, auto) 1fr 32px; align-items: center; gap: 8px; padding: 3px 9px; border-radius: 7px; background: var(--pl); box-shadow: var(--rob); border-left: 5px solid var(--c); font-size: 15px; line-height: 1.3; }
+.al-team { display: grid; grid-template-columns: minmax(66px, 110px) 1fr 32px; align-items: center; gap: 8px; padding: 3px 9px; border-radius: 7px; background: var(--pl); box-shadow: var(--rob); border-left: 5px solid var(--c); font-size: 15px; line-height: 1.3; }
 .al-team b { color: var(--c); white-space: nowrap; text-shadow: 0 1px 0 #000a; }
 .al-team.is-on { box-shadow: var(--rob), 0 0 0 2px var(--c); }
 .al-team.is-out { opacity: .45; }
@@ -90,22 +85,12 @@ body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
   .al-fine .al-key--s { width: 38px; }
   .al-pad__aim { gap: 4px; }
   .al-weapon { width: 56px; height: 58px; } .al-fire { width: 74px; height: 58px; font-size: 17px; }
-  .al-team { grid-template-columns: minmax(50px, auto) 1fr 26px; font-size: 13px; padding: 2px 6px; }
+  .al-team { grid-template-columns: minmax(50px, 100px) 1fr 26px; font-size: 13px; padding: 2px 6px; }
 }
-@media (max-height: 420px) { .al-clock { font-size: 26px; min-width: 46px; } .al-hint { top: 78px; } .al-key { width: 58px; height: 58px; } .al-key--s { width: 44px; height: 40px; } }
+@media (max-height: 420px) { .al-ura small { display: none; } .al-clock { font-size: 26px; min-width: 46px; } .al-hint { top: 78px; } .al-key { width: 58px; height: 58px; } .al-key--s { width: 44px; height: 40px; } }
 
 /* omarica in okna */
 .al-armory, .al-over { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: rgba(6, 8, 22, .55); padding: 12px; }
-.al-armory__box { width: min(560px, 100%); max-height: 100%; overflow: auto; border: 2px solid var(--mg-line); border-radius: 16px; background: linear-gradient(var(--mg-panel-2), var(--mg-panel)); padding: 10px; }
-.al-armory__head { display: flex; align-items: center; justify-content: space-between; font-size: 19px; margin-bottom: 6px; }
-.al-armory__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px; }
-.al-play .al-armory button { touch-action: manipulation; }
-.al-item { display: flex; align-items: center; gap: 10px; text-align: left; min-height: 58px; padding: 6px 10px; border: 2px solid var(--mg-line); border-radius: 12px; background: #0b0d22; color: var(--mg-text); font: 600 16px/1.2 var(--mg-font); cursor: pointer; }
-.al-item.is-on { border-color: var(--mg-yellow); }
-.al-item:disabled { opacity: .4; }
-.al-item__i { font-size: 26px; }
-.al-item__t { flex: 1; } .al-item__t small { display: block; color: var(--mg-dim); font-size: 13px; }
-.al-item__a { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--mg-yellow); font-weight: 700; }
 .al-over--light { z-index: 2; background: rgba(6, 8, 22, .22); place-items: end center; padding-bottom: max(24px, 8vh); }
 .al-play:has(.al-over--light:not(.mg-hidden)) .al-pad { opacity: 0; }
 .al-over:has(table) { background: rgba(6, 8, 22, .3); place-items: end center; padding-bottom: max(12px, 5vh); }        /* konec: zmagovalci ostanejo vidni nad kartico */
@@ -138,7 +123,7 @@ body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
 .al-replay b::before { content: ''; display: inline-block; width: 11px; height: 11px; margin-right: 8px; border-radius: 50%; background: #ff4a3a; animation: al-utrip 1s steps(2) infinite; }
 .al-play.is-replay :is(.al-top, .al-pad, .al-hint) { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .al-tag__m { animation: none; } }
-@media (orientation: portrait) and (max-width: 560px) { .al-top { flex-wrap: wrap; } .al-teams { order: 5; flex: 1 0 100%; max-width: none; flex-direction: row; } .al-team { flex: 1; min-width: 0; grid-template-columns: auto 1fr; } .al-team__bar { grid-row: 2; grid-column: 1 / -1; } .al-team__bar i { height: 7px; } .al-mid { margin-right: auto; } .al-hint { top: 118px; } }
+@media (orientation: portrait) and (max-width: 560px) { .al-top { flex-wrap: wrap; } .al-teams { order: 5; flex: 1 0 100%; max-width: none; flex-direction: row; } .al-team { flex: 1; min-width: 0; grid-template-columns: minmax(0, 1fr) auto; } .al-team__bar { grid-row: 2; grid-column: 1 / -1; } .al-team__bar i { height: 7px; } .al-mid { margin-right: auto; } .al-hint { top: 118px; } }
 /* na širokem zaslonu sta ura in veter na sredini */
 @media (min-width: 700px) { .al-mid { position: absolute; left: 50%; transform: translateX(-50%); } }
 /* nizek zaslon: kartica za predajo je vrstica ob spodnjem robu, da se vidi, kje stojiš */
@@ -149,3 +134,66 @@ body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
   .al-over--light .al-card h2 { font-size: 26px; }
   .al-over--light .al-card .mg-btn { grid-column: 2; grid-row: 1 / span 3; }
 }
+
+/* ---------- meni ---------- */
+.al-zavihki { justify-content: center; }
+.al-post small { opacity: .75; }
+.al-ekipe { list-style: none; margin: var(--mg-s3) 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 345px), 1fr)); gap: 8px; }
+.al-ekipe li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; border-left: 6px solid var(--c); background: #0b0d22; min-width: 0; }
+.al-ekipe .mg-input { flex: 1; min-width: 0; width: auto; min-height: 42px; padding: 6px 10px; }
+.al-ekipe small { color: var(--mg-dim); font-weight: 700; }
+.al-ekipa__o { display: flex; align-items: center; gap: 6px; flex: 0 0 146px; min-width: 0; }
+.al-ekipa__o i { font-style: normal; color: var(--c); width: 18px; text-align: center; }
+.al-ekipa__o select { flex: 1; min-width: 0; min-height: 42px; border-radius: 10px; border: 2px solid var(--mg-line); background: #14183a; color: var(--mg-text); font: 700 16px var(--mg-font); padding: 0 6px; }
+.al-x { flex: none; width: 36px; height: 42px; border: 0; border-radius: 10px; background: transparent; color: var(--mg-dim); font-size: 16px; cursor: pointer; }
+.al-op { margin: var(--mg-s3) 0 0; }
+.al-stran { display: inline-grid; place-items: center; min-width: 1.25em; height: 1.25em; padding: 0 .2em; border-radius: .3em; background: var(--s); color: #10131f; font: 800 .8em/1 var(--mg-font); font-style: normal; text-shadow: none; vertical-align: .08em; margin-right: .3em; }
+.al-stran--b { flex: none; width: 38px; height: 42px; margin: 0; border: 0; border-radius: 10px; font-size: 20px; } button.al-stran--b { cursor: pointer; box-shadow: inset 0 -3px 0 #0004; }
+.al-karte { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: var(--mg-s3); }
+.al-karta { display: flex; flex-direction: column; gap: 3px; padding: 6px 6px 8px; text-align: left; border: 2px solid var(--mg-line); border-radius: 12px; background: #0b0d22; color: var(--mg-text); font: 600 14px/1.25 var(--mg-font); cursor: pointer; }
+.al-karta[aria-pressed='true'] { border-color: var(--gt); box-shadow: 0 0 0 1px var(--gt); }
+.al-karta canvas { width: 100%; height: auto; border-radius: 7px; display: block; } .al-karta i { flex: 1; display: grid; place-items: center; min-height: 56px; font: 34px/1 var(--mg-font); }
+.al-karta b { font-size: 17px; } .al-karta b small { color: var(--gt); } .al-karta span { color: var(--mg-dim); }
+.al-izbire { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--mg-s3); }
+.al-ocena { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: var(--mg-s4) 0 var(--mg-s3); } .al-ocena span { flex: 1 1 220px; } .al-ocena b { font-size: 22px; color: var(--gt); margin-right: 6px; }
+.al-pravila { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.al-sk { margin: 14px 0 6px; font: 700 18px var(--mg-font); color: var(--gt); }
+.al-orozja { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; }
+.al-orozja li { display: flex; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #0b0d22; } .al-orozja i { font: 26px/1.2 var(--mg-font); } .al-orozja b, .al-orozja span, .al-orozja small { display: block; } .al-orozja small { color: var(--mg-dim); }
+
+/* ---------- omarica: 12 ploščic brez pomikanja ---------- */
+.al-armory__box { width: min(560px, 100%); max-height: 100%; overflow: auto; border: 2px solid var(--mg-line); border-radius: 16px; background: linear-gradient(var(--mg-panel-2), var(--mg-panel)); padding: 8px 10px; }
+.al-armory__head { display: flex; align-items: center; gap: 10px; font-size: 19px; } .al-armory__head small { flex: 1; color: var(--mg-dim); font-size: 13px; }
+.al-armory h3 { margin: 6px 0 3px; font: 700 13px/1 var(--mg-font); letter-spacing: .06em; text-transform: uppercase; color: var(--gt); }
+.al-armory__list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.al-play .al-armory button { touch-action: manipulation; }
+.al-item { position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 68px; padding: 4px 2px; border: 2px solid var(--mg-line); border-radius: 11px; background: #0b0d22; color: var(--mg-text); font: 600 13px/1.05 var(--mg-font); cursor: pointer; min-width: 0; }
+.al-item b { font-size: 13px; text-align: center; overflow-wrap: anywhere; } .al-item__i { font-size: 23px; line-height: 27px; }
+.al-item__a { position: absolute; right: 5px; top: 4px; color: var(--mg-yellow); font-weight: 700; } .al-item kbd { position: absolute; left: 3px; top: 3px; font-size: 11px; line-height: 14px; padding: 0 4px; }
+.al-item.is-on { border-color: var(--mg-yellow); background: #1f1f3a; } .al-item.is-off { cursor: default; } .al-item.is-off > :not(.al-item__a) { opacity: .4; } .al-item.is-off .al-item__a { color: #ffb0a4; font-size: 12px; }
+.al-item:is(:hover, :focus-visible) { border-color: #fff; outline: 0; }
+.al-armory__opis { margin: 7px 2px 0; min-height: 38px; font-size: 15px; line-height: 1.25; } .al-armory__opis b { color: var(--mg-yellow); }
+.al-play:not(.is-touch) .al-armory__head small::after { content: ''; } .is-touch .al-item kbd { display: none; }
+@media (max-height: 420px) { .al-armory { padding: 5px; } .al-armory__box { width: min(700px, 100%); padding: 4px 10px; } .al-armory__head .al-ico { height: 32px; } .al-armory h3 { margin: 3px 0 2px; font-size: 12px; } .al-item { min-height: 60px; } .al-armory__opis { margin-top: 4px; min-height: 36px; font-size: 14px; } }
+
+/* ---------- krog, obvestilo, strani, veliko ekip ---------- */
+.al-ura { display: grid; } .al-ura small { font: 700 12px/1.2 var(--mg-font); text-align: center; color: #c9d4ea; white-space: nowrap; padding: 2px 2px 0; } .al-ura small.is-voda { color: #6fd8ff; }
+.al-obv { position: absolute; z-index: 2; left: 50%; top: 92px; transform: translate(-50%, -8px); max-width: min(560px, 92vw); display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 10px; border-radius: 9px; background: linear-gradient(178deg, rgba(74, 84, 112, .93), rgba(26, 31, 48, .94)); box-shadow: var(--rob); font: 600 16px/1.25 var(--mg-font); opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; }
+.al-obv i { font-style: normal; } .al-obv.is-on { opacity: 1; transform: translate(-50%, 0); } .al-hint.is-on ~ .al-obv { margin-top: 38px; }
+.is-replay .al-obv { display: none; }
+.al-team b { overflow: hidden; text-overflow: ellipsis; } .al-team s { text-decoration: none; }
+.al-tag span u { position: absolute; left: 0; top: 0; bottom: 0; z-index: 1; width: 12px; display: grid; place-items: center; background: var(--s); color: #10131f; font: 800 11px/1 var(--mg-font); text-decoration: none; } .al-tag span:has(u) { padding-left: 16px; }
+.al-teams.is-many { display: grid; grid-template-columns: 1fr 1fr; max-width: 330px; gap: 3px 5px; } .is-many .al-team { grid-template-columns: minmax(0, 1fr) auto; font-size: 13px; padding: 1px 6px; gap: 2px 6px; } .is-many .al-team__bar { grid-row: 2; grid-column: 1 / -1; } .is-many .al-team__bar i { height: 5px; }
+@media (max-width: 1000px) { .al-teams.is-many { max-width: 250px; } }
+.al-podelitev { width: min(560px, 100%); padding: 12px 16px 14px; } .al-podelitev h2 { font-size: 30px; }
+.al-stat tr.is-win td { background: #ffffff14; } .al-stat td:nth-child(2) { text-align: left; } .al-stat th:nth-child(2) { text-align: left; } .al-podelitev .al-stat { margin: 4px 0 10px; } .al-podelitev .al-stat td { padding: 2px 4px; }
+.al-nagrade { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 5px; text-align: left; } .al-nagrade li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 9px; background: #0b0d22aa; } .al-nagrade i { font: 20px/1 var(--mg-font); } .al-nagrade span { flex: 1; min-width: 0; } .al-nagrade small { display: block; font-size: 12px; } .al-nagrade em { font-style: normal; color: var(--mg-yellow); font-weight: 700; white-space: nowrap; }
+.al-fly.is-plus { color: #8dff9e; }
+@media (orientation: portrait) and (max-width: 560px) {
+  .al-obv { top: 122px; width: max-content; font-size: 15px; }
+  .al-teams.is-many { max-width: none; grid-template-columns: repeat(5, minmax(0, 1fr)); } .is-many .al-team { border-left-width: 3px; padding: 1px 4px; font-size: 12px; } .is-many .al-team s { display: none; } .is-many .al-team b { font-size: 14px; }
+  .al-play:has(.is-many) .al-obv { top: 160px; } .al-play:has(.is-many) .al-hint { top: 158px; }
+  .al-item b { font-size: 12px; } .al-item { min-height: 72px; }
+}
+.al-podelitev > .mg-row:last-child { position: sticky; bottom: -14px; margin: 0 -16px -14px; padding: 6px 16px 10px; background: linear-gradient(transparent, var(--mg-panel) 35%); }
+@media (max-height: 420px) { .al-podelitev { width: min(640px, 100%); padding: 6px 16px 10px; } .al-podelitev h2 { font-size: 23px; margin: 0; } .al-podelitev .al-stat { margin: 0 0 5px; font-size: 14px; } .al-podelitev .al-stat td { padding: 0 4px; } .al-nagrade { margin-bottom: 4px; gap: 4px; } .al-nagrade li { padding: 2px 8px; } .al-podelitev > .mg-row:last-child { bottom: -10px; margin-bottom: -10px; padding-top: 4px; } .al-podelitev .mg-btn { min-height: 40px; padding-block: 6px; } }

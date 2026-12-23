@@ -1,11 +1,14 @@
 /* ALUMINIJADA — hud.js: ura, veter, zdravje ekip, orožje, omarica, gumbi in okna med igro (DOM nad platnom). */
-import { OBRAT } from '../data/obrati.js';
-import { WEAPON, WEAPONS } from '../data/weapons.js';
-import { activeUnit, canUse } from '../engine/turn.js';
+import { OBRAT, STRANI } from '../data/obrati.js';
+import { SKUPINE, WEAPON, WEAPONS } from '../data/weapons.js';
+import { activeUnit, canUse, isTeamGame } from '../engine/turn.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ammo = n => (n < 0 ? '∞' : n);
+const GUMB = { vrv: 'Kljuka', blizina: 'Udari', gradnja: 'Postavi', tarca: 'Prijava', odlozeno: 'Pusti' };
+/** Oznaka strani: črka v barvi strani. */
+export const znakStrani = i => `<i class="al-stran" style="--s:${STRANI[i].barva}">${STRANI[i].znak}</i>`;
 const set = (el, txt) => { if (el.textContent !== String(txt)) el.textContent = txt; };
 
 export class Hud {
@@ -15,7 +18,7 @@ export class Hud {
     const u = activeUnit(s), t = u && s.teams[u.team], w = t && WEAPON[t.w];
     const tick = Math.max(0, Math.ceil(s.clock / 60)), own = s.stage === 'poteza' || s.stage === 'umik';
     const clock = $('#hudClock');
-    set(clock, own ? tick : '·'); clock.classList.toggle('is-low', s.stage === 'poteza' && tick <= 5); clock.classList.toggle('is-retreat', s.stage === 'umik');
+    set(clock, own ? (s.cfg.vadba && s.stage === 'poteza' ? '∞' : tick) : '·'); clock.classList.toggle('is-low', s.stage === 'poteza' && tick <= 5 && !s.cfg.vadba); clock.classList.toggle('is-retreat', s.stage === 'umik');
     const wind = $('#hudWind');
     if (this.wind !== s.wind) {
       this.wind = s.wind; const n = Math.abs(s.wind);
@@ -23,13 +26,16 @@ export class Hud {
       wind.querySelectorAll('.al-wind__a i').forEach((e, i) => e.classList.toggle('is-on', n > i * 2));
       wind.setAttribute('aria-label', n ? `Veter ${n} v ${s.wind < 0 ? 'levo' : 'desno'}` : 'Brez vetra');
     }
-    const teams = s.teams.map(q => [q.id, s.units.filter(v => v.team === q.id).map(v => (v.m === 'ven' ? 0 : v.hp)), u?.team === q.id ? u.id : -1]);
+    const do_ = s.cfg.voda - s.round, krog = s.cfg.vadba ? 'vadba' : !s.cfg.voda ? s.round + '. krog' : do_ < 0 ? 'voda raste!' : do_ < 3 ? `voda čez ${do_ + 1}` : s.round + '. krog';
+    set($('#hudKrog'), krog); $('#hudKrog').classList.toggle('is-voda', !s.cfg.vadba && !!s.cfg.voda && do_ < 1);
+    const ekipna = isTeamGame(s), teams = (ekipna ? [...s.teams].sort((a, b) => a.stran - b.stran || a.id - b.id) : s.teams).map(q => [q.id, s.units.filter(v => v.team === q.id).map(v => (v.m === 'ven' ? 0 : v.hp)), u?.team === q.id ? u.id : -1]);
     const key = JSON.stringify(teams);
     if (key !== this.key) {
       this.key = key; const el = $('#hudTeams');
-      if (el.childElementCount !== teams.length || this.ids !== s.teams.map(t => t.obrat).join()) {
-        this.ids = s.teams.map(t => t.obrat).join();
-        el.innerHTML = teams.map(([id, hp]) => { const o = OBRAT[s.teams[id].obrat]; return `<div class="al-team" style="--c:${o.barva}"><b>${o.znak}&#xFE0E; ${esc(o.ime)}</b><span class="al-team__bar">${hp.map(() => '<i><u></u></i>').join('')}</span><span class="al-team__n"></span></div>`; }).join('');
+      const ids = s.teams.map(t => t.obrat + t.ime + t.stran).join();
+      if (el.childElementCount !== teams.length || this.ids !== ids) {
+        this.ids = ids; el.classList.toggle('is-many', teams.length > 4); el.classList.toggle('is-most', teams.length > 6);
+        el.innerHTML = teams.map(([id, hp]) => { const o = OBRAT[s.teams[id].obrat]; return `<div class="al-team" style="--c:${o.barva}"><b>${ekipna ? znakStrani(s.teams[id].stran) : ''}${o.znak}&#xFE0E; <s>${esc(s.teams[id].ime || o.ime)}</s></b><span class="al-team__bar">${hp.map(() => '<i><u></u></i>').join('')}</span><span class="al-team__n"></span></div>`; }).join('');
       }
       teams.forEach(([, hp, on], i) => {
         const e = el.children[i], sum = hp.reduce((a, b) => a + b, 0), mine = s.units.filter(v => v.team === teams[i][0]);
@@ -45,27 +51,35 @@ export class Hud {
     if (this.wk !== wk) { this.wk = wk; $('#btnWeapon').innerHTML = `<span class="al-weapon__i">${w.icon}</span><span class="al-weapon__n">${esc(w.name)}</span><span class="al-weapon__a">${w.salvo ? (s.salvo || w.salvo) + '×' : ammo(t.ammo[w.id])}</span>`; }
     const roped = u.m === 'vrv';
     $('#btnFuse').classList.toggle('mg-hidden', !w.fuse); set($('#btnFuse'), `⏱ ${t.fuse} s`);
-    $('#fineP').classList.toggle('mg-hidden', !w.moc);
+    $('#fineP').classList.toggle('mg-hidden', !w.moc); $('#fineA').classList.toggle('mg-hidden', !roped && (w.kind === 'tarca' || w.kind === 'odlozeno'));
     $('#btnFire').disabled = !can || (w.kind !== 'vrv' && u.m !== 'tla');
-    set($('#btnFire'), w.kind === 'vrv' ? 'Kljuka' : w.kind === 'blizina' ? 'Udari' : 'Ogenj');
+    set($('#btnFire'), GUMB[w.kind] || 'Ogenj');
     set($('#kJump'), roped ? 'Spusti' : '⤒'); $('#kJump').classList.toggle('is-rope', roped);
     let e = (u.dir > 0 ? aim.a : 512 - aim.a) & 1023; if (e > 512) e -= 1024;
-    set($('#valA'), roped ? 'vrv' : (e * 360 / 1024).toFixed(1).replace('.', ',') + '°'); const moc = Math.round(aim.p); if (this.moc !== moc) { this.moc = moc; set($('#valP'), moc); $('#fineP').style.setProperty('--p', moc / 100); }
+    if (aim.t && !roped) e = (aim.t.a * 64 + 256) % 512 - 256; set($('#valA'), roped ? 'vrv' : (e * 360 / 1024).toFixed(1).replace('.', ',') + '°'); const moc = Math.round(aim.p); if (this.moc !== moc) { this.moc = moc; set($('#valP'), moc); $('#fineP').style.setProperty('--p', moc / 100); }
     if (this.hintT && performance.now() > this.hintT) { this.hintT = 0; $('#hint').classList.remove('is-on'); }
+  }
+  /** Obvestilo po ozvočenju; pomembnejšega manj pomembno ne prekine. */
+  obvesti({ txt, teza }) {
+    const now = performance.now(); if (now < (this.obvT || 0) && teza < this.obvTeza) return;
+    const e = $('#obvestilo'); e.querySelector('span').textContent = txt; e.classList.remove('is-on'); void e.offsetWidth; e.classList.add('is-on'); this.obvT = now + 3400; this.obvTeza = teza; clearTimeout(this.obvC); this.obvC = setTimeout(() => e.classList.remove('is-on'), 3400 + (teza > 8 ? 1500 : 0));
   }
   hint(txt, ms = 2200) { const h = $('#hint'); h.textContent = txt; h.classList.add('is-on'); this.hintT = performance.now() + ms; }
 
-  /** Omarica: izbira orožja in vžigalnika. */
+  /** Omarica: ploščice v skupinah; opis se pokaže ob prehodu z miško, fokusu ali držanju, tap izbere. */
   armory(s, pick) {
     const el = $('#armory'), u = activeUnit(s);
     if (!el.classList.contains('mg-hidden') || !u) { this.closeArmory(); return; }
-    const t = s.teams[u.team];
-    el.innerHTML = `<div class="al-armory__box"><div class="al-armory__head"><b>Omarica</b><button type="button" class="al-ico" data-x aria-label="Zapri">✕</button></div><div class="al-armory__list">${WEAPONS.map((w, i) => {
-      const ok = canUse(s, t.id, w), why = t.ammo[w.id] === 0 ? 'Zmanjkalo je' : s.round < w.od ? `Od ${w.od}. kroga` : w.opis;
-      return `<button type="button" class="al-item ${t.w === w.id ? 'is-on' : ''}" data-w="${w.id}" ${ok ? '' : 'disabled'}><span class="al-item__i">${w.icon}</span><span class="al-item__t"><b>${esc(w.name)}</b><small>${esc(why)}</small></span><span class="al-item__a">${ammo(t.ammo[w.id])}<kbd>${i + 1}</kbd></span></button>`;
-    }).join('')}</div></div>`;
+    const t = s.teams[u.team], stanje = w => (t.ammo[w.id] === 0 ? 'ni več' : s.round < w.od && !s.cfg.vadba ? w.od + '. krog' : !canUse(s, t.id, w) ? '🔒' : ammo(t.ammo[w.id]));
+    const opis = w => { const m = stanje(w), z = canUse(s, t.id, w) ? '' : t.ammo[w.id] === 0 ? 'Zaloga je porabljena; nov zaboj jo lahko dopolni. ' : w.neprvi && s.round >= w.od ? 'Ekipa, ki začne, ga v prvi potezi nima. ' : `Odpre se v ${m.replace(' krog', ' krogu')}. `; return `<b>${esc(w.name)}</b> ${z}${esc(w.opis)}`; };
+    el.innerHTML = `<div class="al-armory__box"><div class="al-armory__head"><b>Omarica</b><small>drži ali se pomakni čez za opis</small><button type="button" class="al-ico" data-x aria-label="Zapri">✕</button></div>${SKUPINE.map(([k, ime]) => `<h3>${ime}</h3><div class="al-armory__list">${WEAPONS.filter(w => w.sk === k).map(w => { const i = WEAPONS.indexOf(w); return `<button type="button" class="al-item ${t.w === w.id ? 'is-on' : ''} ${canUse(s, t.id, w) ? '' : 'is-off'}" data-w="${w.id}" aria-disabled="${!canUse(s, t.id, w)}" aria-describedby="armOpis"><span class="al-item__i">${w.icon}</span><b>${esc(w.name)}</b><span class="al-item__a">${stanje(w)}</span>${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}</button>`; }).join('')}</div>`).join('')}<p class="al-armory__opis" id="armOpis" aria-live="polite">${opis(WEAPON[t.w])}</p></div>`;
     el.classList.remove('mg-hidden');
-    el.onclick = e => { const b = e.target.closest('[data-w]'); if (b) pick(b.dataset.w); if (b || e.target.closest('[data-x]') || e.target === el) this.closeArmory(); };
+    const show = e => { const b = e.target.closest?.('[data-w]'); if (b) $('#armOpis').innerHTML = opis(WEAPON[b.dataset.w]); return b; };
+    let held = false, timer = 0;
+    el.onpointerover = e => { if (e.pointerType === 'mouse') show(e); }; el.onfocusin = show;
+    el.onpointerdown = e => { held = false; clearTimeout(timer); if (e.pointerType !== 'mouse') timer = setTimeout(() => { held = true; show(e); }, 320); };
+    el.onpointerup = el.onpointercancel = () => clearTimeout(timer); el.oncontextmenu = e => e.preventDefault();
+    el.onclick = e => { if (held) { held = false; return; } const b = e.target.closest('[data-w]'); if (b && b.classList.contains('is-off')) { show(e); return; } if (b) pick(b.dataset.w); if (b || e.target.closest('[data-x]') || e.target === el) this.closeArmory(); };
   }
   closeArmory() { $('#armory').classList.add('mg-hidden'); }
 

@@ -1,6 +1,6 @@
 # Aluminijada 03 — cela tekma in 12 orožij
 
-> **Stanje:** ⬜ čaka (predpogoj: 02).
+> **Stanje:** ✅ narejeno 23. 12. 2026 (`COMMIT`). Kaj je drugače in kaj ni preverjeno: dnevnik v [`NACRT.md`](NACRT.md), »Faza 03«.
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/03-pravila.md.«**

@@ -1,6 +1,6 @@
 /* ALUMINIJADA — zvok.js: zvoki iz dogodkov motorja: vzorci Kenney (sounds/) in sintetizirani poki, izstrelek, voda, vrv; brez vzorca ostane sintetični ton. */
-const VZORCI = ['korak1', 'korak2', 'korak3', 'korak4', 'kovina', 'zemlja', 'kamenje', 'plosca', 'udarec', 'padec', 'zebelj', 'kljuka', 'klik', 'izbira', 'ura', 'poteza', 'zmaga', 'izenaceno'];
-const TON = { korak1: [160, 0.04], korak2: [140, 0.04], korak3: [260, 0.03], korak4: [230, 0.03], kovina: [820, 0.12], zemlja: [110, 0.09], kamenje: [90, 0.2], plosca: [300, 0.25], udarec: [80, 0.18], padec: [100, 0.14], zebelj: [500, 0.1], kljuka: [1200, 0.08], klik: [500, 0.04], izbira: [640, 0.06], ura: [900, 0.05], poteza: [660, 0.18], zmaga: [660, 0.7], izenaceno: [330, 0.7] };
+const VZORCI = ['korak1', 'korak2', 'korak3', 'korak4', 'kovina', 'zemlja', 'kamenje', 'plosca', 'udarec', 'padec', 'zebelj', 'kljuka', 'klik', 'izbira', 'ura', 'poteza', 'zmaga', 'izenaceno', 'rondela', 'les', 'poberi', 'zavrnjeno', 'prijava', 'pisk'];
+const TON = { korak1: [160, 0.04], korak2: [140, 0.04], korak3: [260, 0.03], korak4: [230, 0.03], kovina: [820, 0.12], zemlja: [110, 0.09], kamenje: [90, 0.2], plosca: [300, 0.25], udarec: [80, 0.18], padec: [100, 0.14], zebelj: [500, 0.1], kljuka: [1200, 0.08], klik: [500, 0.04], izbira: [640, 0.06], ura: [900, 0.05], poteza: [660, 0.18], zmaga: [660, 0.7], izenaceno: [330, 0.7], rondela: [1100, 0.2], les: [210, 0.12], poberi: [780, 0.16], zavrnjeno: [190, 0.14], prijava: [600, 0.25], pisk: [980, 0.1] };
 
 export class Zvok {
   constructor(on = true) { this.on = on; this.ctx = null; this.buf = {}; this.last = {}; this.x = 800; this.sir = 800; this.odpri = () => this.unlock(); for (const t of ['pointerdown', 'keydown']) addEventListener(t, this.odpri, { capture: true }); this.unlock(); }
@@ -47,7 +47,19 @@ export class Zvok {
       case 'eksplozija': this.pok(e.r, e.x); break;
       case 'zarek': this.sumenje(0.5, 0.12, 5000, 900, 'lowpass', e.x0); this.play('zebelj', 0.8, 1.1, e.x); break;
       case 'zamah': this.sumenje(0.3, 0.2, 500, 1600, 'bandpass', e.x, 1.2, 0.06); if (e.hits.length) { this.play('plosca', 0.9, 0.9, e.x); this.play('udarec', 0.9, 1, e.x); } break;
-      case 'odboj': this.play(snov(e.x, e.y) > 1 ? 'kovina' : 'zemlja', 0.7, 1, e.x); break;
+      case 'odlozeno': this.play(e.w === 'hrosc' ? 'zebelj' : 'padec', 0.5, e.w === 'hrosc' ? 1.7 : 1.1, e.x); break;
+      case 'razlet': this.sumenje(0.45, 0.25, 7000, 1500, 'highpass', e.x); this.play('rondela', 0.7, 1.5, e.x); break;
+      case 'zgrajeno': this.play('plosca', 0.9, 0.75, e.x); this.play('kovina', 0.7, 0.7, e.x); break;
+      case 'skokvpn': this.play('prijava', 0.8, 1, e.x); break;
+      case 'zavrnjeno': this.play('zavrnjeno', 0.6); break;
+      case 'zaboj': this.sumenje(0.25, 0.7, 300, 900, 'bandpass', e.x, 0.8, 0.2); break;
+      case 'poberi': this.play('poberi', 0.7, 1, e.x); break;
+      case 'razbit': this.play('les', 0.9, 0.9, e.x); break;
+      case 'mina': this.play('pisk', 0.9, 1.4, e.x); break;
+      case 'opozorilo': this.sirena(1); break;
+      case 'konecsihta': this.sirena(3); break;
+      case 'dvig': this.sumenje(0.3, 1.1, 260, 620, 'lowpass', null, 0.6, 0.3); break;
+      case 'odboj': if (e.w === 'rondela' || e.w === 'kolut') { this.play('rondela', 0.8, e.w === 'kolut' ? 0.6 : 1 + (e.n || 0) * 0.12, e.x); break; } this.play(snov(e.x, e.y) > 1 ? 'kovina' : 'zemlja', 0.7, 1, e.x); break;
       case 'skok': this.sumenje(0.13, 0.16, 400, 1100, 'bandpass', s.units[e.u].x, 1.2, 0.03); break;
       case 'pristanek': this.play('padec', 0.35, 1.2, e.x); break;
       case 'udarec': this.play('padec', 0.7, 1, e.x); break;
@@ -62,6 +74,15 @@ export class Zvok {
       default:
     }
   }
+  /** Tovarniška sirena: n zavijanj. */
+  sirena(n) {
+    if (!this.ctx || !this.on || this.ctx.state !== 'running') return;
+    const c = this.ctx, t = c.currentTime, o = c.createOscillator(), f = c.createBiquadFilter(), e = c.createGain(); o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 900; e.gain.setValueAtTime(0.0001, t); o.frequency.setValueAtTime(220, t);
+    for (let i = 0; i < n; i++) { const a = t + i * 1.1; o.frequency.linearRampToValueAtTime(430, a + 0.5); o.frequency.linearRampToValueAtTime(240, a + 1.05); e.gain.linearRampToValueAtTime(0.5, a + 0.2); e.gain.linearRampToValueAtTime(0.02, a + 1.08); }
+    o.connect(f).connect(e).connect(this.izhod(0.35)); o.start(t); o.stop(t + n * 1.1 + 0.05);
+  }
+  /** Pisk sprožene mine in ure pri malici (kliče tekma ob koraku). */
+  odstevaj(s) { for (const i of s.items) if (i.t > 0 && i.k === 'mina' && i.t % (i.t < 60 ? 10 : 20) === 0) this.play('pisk', 0.5, 1.6, i.x); for (const q of s.shots) if (q.w === 'malica' && q.fuse % 60 === 0) this.play('ura', 0.8, q.fuse <= 60 ? 1.4 : 1, q.x); else if (q.w === 'hrosc' && q.lez && q.t % 9 === 0) this.play('zebelj', 0.12, 2.2, q.x); }
   korak(x, snov) { this.play((snov > 1 ? ['korak3', 'korak4'] : ['korak1', 'korak2'])[Math.random() * 2 | 0], 0.28, 1.15, x); }
   destroy() { for (const t of ['pointerdown', 'keydown']) removeEventListener(t, this.odpri, { capture: true }); setTimeout(() => this.ctx?.close().catch(() => {}), 60); }
 }

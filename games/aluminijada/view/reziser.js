@@ -2,6 +2,7 @@
    Stanje samo bere; pot izstrelka napove na kopiji izstrelka. */
 import { activeUnit } from '../engine/turn.js';
 import { flyShot } from '../engine/shots.js';
+import { WEAPON } from '../data/weapons.js';
 
 const vaga = e => 1 + (e.r || 0) / 60 + (e.hits || []).reduce((n, h) => n + h[1], 0);
 
@@ -13,6 +14,8 @@ export class Reziser {
     for (const e of list) {
       let v = 0, t = 1.1, x = e.x, y = e.y;
       if (e.e === 'eksplozija' || e.e === 'zarek' || e.e === 'zamah') { v = vaga(e); if (e.hits.length) { const u = s.units[e.hits.reduce((a, b) => (b[1] > a[1] ? b : a))[0]]; x = (x + u.x) / 2; y = (y + u.y - 11) / 2; } }
+      else if (e.e === 'zaboj') { v = 6; t = 2.4; y += 90; }
+      else if (e.e === 'poberi' || e.e === 'skokvpn') { v = 4; t = 0.8; }
       else if (e.e === 'voda') { v = 60; t = 1.4; }
       else if (e.e === 'izlocen') { v = 80; t = 1.9; }
       else if (e.e === 'skoda') { v = 30 + e.n / 10; t = 1; }
@@ -27,7 +30,7 @@ export class Reziser {
     return { x: p.x, y: p.y };
   }
   gledaj(s, cam, dt) {
-    const u = activeUnit(s), q = s.shots[0], fly = s.units.find(v => v.m === 'leti');
+    const u = activeUnit(s), q = s.stage === 'umik' ? s.shots.find(v => WEAPON[v.w].kind !== 'odlozeno') : s.shots[0], fly = s.units.find(v => v.m === 'leti');
     let auto = 1;
     if (this.fokus && (this.fokus.t -= dt) <= 0) this.fokus = null;
     if (q && !(this.fokus && this.fokus.v > 20)) {
@@ -41,6 +44,7 @@ export class Reziser {
     } else {
       this.cilj = null;
       if (this.fokus && !(fly && this.fokus.t < 0.6)) { auto = 1.12; cam.follow(this.fokus.x, this.fokus.y - 24, 6); }
+      else if (!fly && s.stage === 'umiritev' && s.items.some(i => i.t > 0)) { const i = s.items.find(v => v.t > 0); cam.follow(i.x, i.y - 30, 5); }
       else if (fly) cam.follow(fly.x, fly.y - 20, 7);
       else if (u && s.stage !== 'umiritev') cam.follow(u.x + (u.m === 'vrv' ? u.vx * 0.15 : u.dir * 25), u.y - 40, u.m === 'vrv' ? 7 : 4.5);
       if (s.stage === 'priprava') cam.manual = false;

@@ -24,6 +24,13 @@ export const B = {
   shotMax: 1200,          // korakov, potem izgine
   /* poteza, sekunde */
   tReady: 2, tTurn: 45, tRetreat: 4, tSettleMin: 0.4, tSettleMax: 12, tCount: 2, tCountNone: 0.4,
+  tEvent: 1.2,            // dogodek: zaboj ali dvig vode (konča se, ko zaboj pristane)
   hp: 100,
+  /* zaboji, mine, sodi, konec šihta */
+  crateP: 35, crateFrom: 2, crateMax: 3, crateV: 85, crateHp: 25, crateTouch: 8,
+  mineNear: 20, mineT: 3,
+  waterFrom: 12, waterUp: 12,
+  /* začetna mesta */
+  apart: 60, shore: 40,
 };
 export const B0 = { ...B };

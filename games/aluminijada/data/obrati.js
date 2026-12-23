@@ -1,4 +1,4 @@
-/* ALUMINIJADA — obrati.js: ekipe (kratko in polno ime, barva, znak na čeladi, vzdevki kovinarjev). Vsa imena podjetij so samo tu. */
+/* ALUMINIJADA — obrati.js: ekipe (kratko in polno ime, barva, znak na čeladi, vzdevki kovinarjev). Vsa imena podjetij so samo tu; dodane so oznake strani za ekipno igro. */
 export const OBRATI = [
   { id: 'llt', ime: 'LLT', polno: 'Impol LLT', opis: 'livarna', barva: '#ff7a2f', znak: '▲', imena: ['Žlica', 'Lonček', 'Iskrica', 'Kokila'] },
   { id: 'pcp', ime: 'PCP', polno: 'Impol PCP', opis: 'stiskalnice', barva: '#4aa8ff', znak: '■', imena: ['Profil', 'Matrica', 'Cevko', 'Bat'] },
@@ -11,4 +11,6 @@ export const OBRATI = [
   { id: 'tlm', ime: 'TLM', polno: 'Impol-TLM', opis: 'Šibenik', barva: '#2fc6f0', znak: '▼', imena: ['Bura', 'Galeb', 'Sidro', 'Maestral'] },
   { id: 'alcad', ime: 'Alcad', polno: 'Alcad', opis: 'informatika', barva: '#6fe05a', znak: '#', imena: ['Bajt', 'Piškotek', 'Kurzor', 'Usmernik'] },
 ];
+/** Strani v ekipni igri: črka in barva obroča pod kovinarjem. */
+export const STRANI = [['A', '#46b4ff'], ['B', '#ff5d52'], ['C', '#ffd23f'], ['D', '#6fe05a'], ['E', '#d58bff']].map(([znak, barva]) => ({ znak, barva }));
 export const OBRAT = Object.fromEntries(OBRATI.map(o => [o.id, o]));

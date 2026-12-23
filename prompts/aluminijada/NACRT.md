@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** načrt napisan 23. 12. 2026, narejeno **2/16**. Prompti za sklop 1 (faze 01–04) so napisani, **na vrsti je 03**.
+> **Stanje:** načrt napisan 23. 12. 2026, narejeno **3/16**. Prompti za sklop 1 (faze 01–04) so napisani, **na vrsti je 04**.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -203,7 +203,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | **Sklop 1: jedro** | | | | | | |
 | 01 | [motor in prva tekma](01-motor.md) | teren, gibanje, vrv, veter, 4 orožja, poteze | — | tekma v dvoje na eni napravi, tudi na telefonu; ponovljivost v testih | ✅ | `9b999bc` |
 | 02 | [prikaz](02-prikaz.md) | senčilnik terena, animiran kovinar, kamera, učinki, zvok | 01 | pravi videz, 60 FPS na namizju | ✅ | `836a14f` |
-| 03 | [pravila in 12 orožij](03-pravila.md) | zaboji, mine, dvig vode, 7 novih orožij, nastavitve, 2–10 ekip | 02 | cela tekma od menija do podelitve | ⬜ | |
+| 03 | [pravila in 12 orožij](03-pravila.md) | zaboji, mine, dvig vode, 7 novih orožij, nastavitve, 2–10 ekip | 02 | cela tekma od menija do podelitve | ✅ | `COMMIT` |
 | 04 | [boti in simulator](04-boti.md) | štiri težavnosti, ravnovesje s številkami | 03 | **solo proti botom** | ⬜ | |
 | | **Odločitev A** | nadaljuj / popravi: gibanje, vrv, namerjanje, tempo | 04 | | | |
 | **Sklop 2: v družbi in objava** | | | | | | |
@@ -289,3 +289,19 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
     5,6 ms v Srednji in 17,5 ms v Visoki (prvi zagon), nato spet ~1 ms.
   - **Ni preverjeno:** pravi telefon, šibkejša grafična kartica, dejanskih 60 FPS v oknu (razvojni brskalnik omeji sličice na 30), Firefox in Safari,
     zvok na posluh in občutek pri igri z ljudmi. Zmanjšano gibanje je preizkušeno s podtaknjeno nastavitvijo v strani, ne v sistemu.
+- **Faza 03 (23. 12. 2026):**
+  - Vrstni red: strani se menjajo, znotraj strani se menjajo ekipe, znotraj ekipe kovinarji. Krog se konča, ko je bila na vrsti vsaka živa ekipa; pri neenakih
+    straneh pride manjša stran v krogu večkrat na vrsto in zato dobi več kovinarjev (skupaj na stran približno enako, na karti največ 20).
+  - Orožja zdaj: Kovičnik, Sodček, Žebljalnik, Kovaško kladivo, Žerjavna kljuka, Rondela, Nosilec, Pozabljena malica, Kolut, Ostružki, Hrošč, VPN
+    (tipke 1–9 so prvih devet). Ekipa, ki začne tekmo, v prvi potezi nima VPN. Nosilec se vrti v osmih smereh (po 22,5°).
+  - Karte: `s1` Stolpa, `m1` Dvorišče, `l1` Tovorna postaja; »Samodejno« izbere po številu ekip. Zaboj pristane samo na ravnih tleh, sicer bi drsel v vodo.
+  - Zlati odtis je namerno nov (`1076800099`), ker ima stanje strani, predmete in nova pravila. Faza 04 ga sme spremeniti le z razlogom.
+  - **Trajanje** (ocena, ne meritev: 28 škode na potezo, igralec porabi 60 % časa): privzetki iz načrta dajo 2 ekipi 14 min, 4 ekipe 24, 6 ekip 26, 10 ekip 27.
+    Cilj (15 in 20 min) je od štirih ekip naprej **zgrešen**. Predlog je gumb »Krajša tekma« v meniju: 14, 13, 16 in 17 min
+    (3–4 ekipe: 2 kovinarja in 30 s; 5–6: 2 in 20 s, voda po 8. krogu; 7–10: 2 in 15 s, voda po 3. krogu). Privzetki ostanejo iz načrta;
+    simulator v fazi 04 naj izmeri resnično škodo na potezo, nato se odloči, ali predlog postane privzet.
+  - »Skupaj proti botom« je v meniju viden in izklopljen, vklopi ga faza 04.
+  - Meritve: korak motorja 0,002 ms z 20 kovinarji na karti L; v vidnem oknu na razvojnem računalniku 240 FPS (812×375), izris ~0,8 ms.
+  - Past pri preizkušanju: v skritem podoknu brskalnik sličice zaduši na ~1 na sekundo in ob pospešeni zanki obvisi; podokno mora biti vidno.
+  - **Ni preverjeno:** igra z ljudmi (ravnotežje novih orožij, trajanje), pravi telefon, Firefox in Safari, zvok na posluh. V brskalniku je bila do podelitve
+    odigrana tekma 2 proti 2 s samodejnim igralcem; tekma z 10 ekipami je bila v brskalniku samo začeta, do konca pa odigrana v motorju.

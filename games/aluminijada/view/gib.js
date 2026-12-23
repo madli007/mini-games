@@ -31,7 +31,10 @@ export function korak(v, u, x, y, dt) {
 export function nagib(u) { const a = u.a * TAU / 1024; let e = -(u.dir > 0 ? a : Math.PI - a); while (e > Math.PI) e -= TAU; while (e < -Math.PI) e += TAU; return e; }
 
 /** Kje so roke na orožju (vzdolž cevi, prečno). */
-const PRIJEM = { kovicnik: [[0, 3.4], [5.2, 3]], sodcek: [[5, 1.8], [8, 3.6]], zebljalnik: [[0.8, 3.4], [5.6, 2.6]], kladivo: [[-1.4, 0], [3.4, 0]], kljuka: [[0.4, 1], [4.4, 1.2]] };
+const PRIJEM = { kovicnik: [[0, 3.4], [5.2, 3]], sodcek: [[5, 1.8], [8, 3.6]], zebljalnik: [[0.8, 3.4], [5.6, 2.6]], kladivo: [[-1.4, 0], [3.4, 0]], kljuka: [[0.4, 1], [4.4, 1.2]],
+  rondela: [[4.6, 2.4], [8.4, 3.6]], ostruzki: [[5, 2], [8, 3.6]], malica: [[4.6, 2.6], [8.6, 3.2]], kolut: [[4.4, 3.6], [9, 4.6]], nosilec: [[1, 1.4], [7.4, 1.6]], hrosc: [[5, 2.6], [8, 3]], vpn: [[4.4, 3], [8.4, 3]] };
+/** Orožja, ki jih drži pred seboj in vrže ali odloži: po uporabi izginejo iz rok. */
+const METNO = ['sodcek', 'rondela', 'ostruzki', 'malica', 'kolut', 'hrosc', 'nosilec', 'vpn'], MIRNO = ['malica', 'hrosc', 'nosilec', 'vpn'];
 
 /** Drža kovinarja. o = { orozje: id | null, zmaga: boolean } */
 export function poza(v, u, o = {}) {
@@ -60,11 +63,11 @@ export function poza(v, u, o = {}) {
   if (v.zadet > 0 && u.m === 'tla') { trup -= v.zadet * 0.35; glava -= v.zadet * 0.3; p.izraz = 'au'; }
   // orožje v rokah
   if (o.orozje && u.m !== 'vrv' && u.m !== 'leti' && PRIJEM[o.orozje]) {
-    let e = v.kot, d = -v.sunek * v.sunek * 3.4, lx = 0, ly = -11 + (boky - y0);
+    let e = MIRNO.includes(o.orozje) ? 0.12 : v.kot, d = -v.sunek * v.sunek * 3.4, lx = 0, ly = -11 + (boky - y0);
     if (o.orozje === 'kladivo') { const k = v.zamah; e += k > 0.72 ? -1.9 * (1 - k) / 0.28 : k > 0 ? 0.9 * Math.sin((k / 0.72) * Math.PI) * (k / 0.72) : -0.55; }
-    if (o.orozje === 'sodcek' && v.sunek > 0) d = 0;
+    if (METNO.includes(o.orozje) && v.sunek > 0) d = 0;
     const c = Math.cos(e), s = Math.sin(e); lx += c * d; ly += s * d;
-    p.orozje = { id: o.orozje, x: lx, y: ly, rot: e, obrni: false, skrij: o.orozje === 'sodcek' && v.sunek > 0.05 };
+    p.orozje = { id: o.orozje, x: lx, y: ly, rot: e, obrni: false, skrij: METNO.includes(o.orozje) && v.sunek > 0.05 };
     PRIJEM[o.orozje].forEach(([a, b], i) => { roke[i] = [lx + c * a - s * b, ly + s * a + c * b]; });
     glava += clamp(e, -0.9, 0.7) * 0.42; trup += clamp(e, -0.8, 0.8) * 0.1 - v.sunek * 0.12; p.izraz = p.izraz === 'au' ? 'au' : 'resen';
   } else if (h < 0.3 && u.m === 'tla' && !(v.vesel > 0 || o.zmaga)) {

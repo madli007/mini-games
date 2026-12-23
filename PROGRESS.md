@@ -4222,3 +4222,11 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Motor, pravila in zlati odtis so nespremenjeni. Testi igre 27/27 (štirje novi za prikaz brez WebGL); celotni testi repoja niso bili pognani (po navodilu samo ta igra).
 - Preverjeno v brskalniku: tekme do konca na 1280×800, 812×375 in 375×812 (samodejni igralec, zdravje in mesto zadnjega kovinarja sta bila za hitrejši konec nastavljena ročno), vse tri kakovosti, zmanjšano gibanje, izguba in povrnitev konteksta WebGL, ponovitev in preskok, »Še enkrat«, meni in premor; odtis stanja pred izrisom in po njem je bil v vseh tekmah enak; konzola brez napak.
 - Ni preverjeno: pravi telefon, dejanskih 60 FPS v oknu (razvojni brskalnik omeji na 30; izris traja ~1 ms), drugi brskalniki, zvok na posluh, igra z ljudmi. Naslednje: faza 03.
+
+## Aluminijada: cela tekma, 12 orožij in strani (serija aluminijada, faza 03, 23. 12. 2026)
+
+- Tekma za 2–10 ekip na eni napravi od menija do podelitve: vsi proti vsem, 2 : 2 do 5 : 5, 2 : 2 : 2 ali po meri. Sedem novih orožij (Rondela, Nosilec, Pozabljena malica, Kolut, Ostružki, Hrošč, VPN), zaboji, mine, sodi, dvig vode, dve novi karti, nastavitve z oceno trajanja, vadba, pravila, komentarji in podelitev z nagradami. Igra je še `"soon"`.
+- Testi igre 49/49 (celotni testi repoja niso bili pognani, po navodilu samo ta igra): vsako orožje na ravnem, ob robu, vodi in jeklu, 30 ponovitev z vsemi orožji, 50 naključnih tekem do konca, strani 2 : 2, 2 : 2 : 2 in 3 : 1.
+- Preverjeno v brskalniku: tekma 2 : 2 do podelitve (812×375, samodejni igralec, zdravje 50 in en kovinar na ekipo), začetek z 10 ekipami na 812×375, 375×812 in 1280×800, vadba z novimi orožji, omarica in meni brez vodoravnega pomikanja, konzola brez napak.
+- Ocena trajanja za 4 ekipe in več presega cilj (24–27 min); v meniju je »Krajša tekma« (13–17 min), odločitev o privzetkih čaka na simulator v fazi 04.
+- Ni preverjeno: igra z ljudmi, pravi telefon, drugi brskalniki, zvok na posluh. Naslednje: faza 04 (boti).

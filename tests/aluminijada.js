@@ -20,8 +20,8 @@ import { Ucinki } from '../games/aluminijada/view/ucinki.js';
 import { korak, poza, spomin } from '../games/aluminijada/view/gib.js';
 import { Merilnik, Samodejna } from '../games/aluminijada/view/kakovost.js';
 
-const ENGINE = ['trig', 'rng', 'hash', 'terrain', 'unit', 'rope', 'shots', 'turn', 'state', 'step'];
-const GOLDEN = 982494404;
+const ENGINE = ['trig', 'rng', 'hash', 'terrain', 'unit', 'rope', 'items', 'spots', 'target', 'shots', 'turn', 'state', 'step'];
+const GOLDEN = 1076800099;
 const TEAMS = [{ obrat: 'llt', imena: ['A', 'B', 'C', 'D'] }, { obrat: 'pcp', imena: ['E', 'F', 'G', 'H'] }];
 const game = (seed, o = {}) => createGame(MAPS.m1, { seed, teams: TEAMS, ...o });
 /** Preizkusna karta: ravna tla na y = 500 (ali svoje oblike). */
@@ -42,6 +42,7 @@ function* chaos(seed) {
       else if (q === 1) c = { k: 'ogenj', a: int(r, 0, 1023), p: int(r, 20, 100) };
       else if (q === 2) c = { k: 'meri', a: int(r, 0, 1023), p: int(r, 0, 100) };
       else if (q === 3) c = { k: 'cas', n: int(r, 1, 5) };
+      else if (q === 4) c = { k: 'tarca', x: int(r, 0, 2400), y: int(r, 60, 640), a: int(r, 0, 7) };
       yield { m: m | (int(r, 0, 24) === 0 ? SKOK : 0), c };
     }
   }

@@ -1,5 +1,6 @@
 /* ALUMINIJADA — napisi.js: imena in zdravje nad kovinarji ter leteči napisi (HTML nad platnom: ostri pri vsaki povečavi). */
-import { OBRAT } from '../data/obrati.js';
+import { OBRAT, STRANI } from '../data/obrati.js';
+import { isTeamGame } from '../engine/turn.js';
 
 export class Napisi {
   constructor(el) { this.el = el; el.textContent = ''; this.enote = new Map(); this.lete = []; }
@@ -10,7 +11,8 @@ export class Napisi {
       const o = OBRAT[s.teams[u.team].obrat], e = document.createElement('div');
       e.className = 'al-tag'; e.style.setProperty('--c', o.barva);
       e.innerHTML = '<i class="al-tag__m" aria-hidden="true"></i><b></b><span><i></i><em></em></span>';
-      e.querySelector('b').textContent = u.name; this.el.append(e);
+      e.querySelector('b').textContent = u.name;
+      if (isTeamGame(s)) { const q = STRANI[s.teams[u.team].stran], z = document.createElement('u'); z.textContent = q.znak; z.style.setProperty('--s', q.barva); e.querySelector('span').append(z); } this.el.append(e);
       this.enote.set(u.id, q = { e, hp: e.querySelector('em'), bar: e.querySelector('span i'), n: null, w: 30 + u.name.length * 6.5 });
     }
     return q;

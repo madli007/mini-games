@@ -1,7 +1,7 @@
 /* ALUMINIJADA — m1.js: ročna karta »Dvorišče« (velikost M): dva griča, jama, jeklena polica, most in voda na obeh straneh.
    Zapis karte: W, H, voda (y gladine), oblike po vrsti (poli g:1 = gladka krivulja, krog, prav; m = snov, 0 izreže) in mesta [x, y] za začetek. */
 export default {
-  id: 'm1', ime: 'Dvorišče', W: 1600, H: 720, voda: 676,
+  id: 'm1', ime: 'Dvorišče', vel: 'M', opis: 'Dva griča, jama in most. Za 2–6 ekip.', W: 1600, H: 720, voda: 676, mine: 4, sodi: 3, ekipe: [2, 6],
   oblike: [
     // levi grič
     { k: 'poli', g: 1, m: 1, p: [[92, 760], [98, 620], [130, 545], [190, 492], [250, 438], [310, 388], [360, 372], [410, 388], [460, 428], [520, 466], [580, 484], [648, 488], [660, 540], [655, 640], [662, 760]] },
