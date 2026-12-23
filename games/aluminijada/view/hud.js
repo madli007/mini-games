@@ -17,12 +17,25 @@ export class Hud {
     const clock = $('#hudClock');
     set(clock, own ? tick : '·'); clock.classList.toggle('is-low', s.stage === 'poteza' && tick <= 5); clock.classList.toggle('is-retreat', s.stage === 'umik');
     const wind = $('#hudWind');
-    if (this.wind !== s.wind) { this.wind = s.wind; wind.querySelector('b').textContent = Math.abs(s.wind); wind.querySelector('.al-wind__l i').style.width = Math.max(0, -s.wind) * 10 + '%'; wind.querySelector('.al-wind__r i').style.width = Math.max(0, s.wind) * 10 + '%'; wind.setAttribute('aria-label', `Veter ${Math.abs(s.wind)} ${s.wind < 0 ? 'v levo' : s.wind > 0 ? 'v desno' : ''}`); }
-    const teams = s.teams.map(q => [q.id, s.units.reduce((n, v) => n + (v.team === q.id && v.m !== 'ven' ? v.hp : 0), 0), s.units.filter(v => v.team === q.id && v.m !== 'ven').length, u?.team === q.id]);
+    if (this.wind !== s.wind) {
+      this.wind = s.wind; const n = Math.abs(s.wind);
+      wind.querySelector('b').textContent = n; wind.classList.toggle('is-left', s.wind < 0);
+      wind.querySelectorAll('.al-wind__a i').forEach((e, i) => e.classList.toggle('is-on', n > i * 2));
+      wind.setAttribute('aria-label', n ? `Veter ${n} v ${s.wind < 0 ? 'levo' : 'desno'}` : 'Brez vetra');
+    }
+    const teams = s.teams.map(q => [q.id, s.units.filter(v => v.team === q.id).map(v => (v.m === 'ven' ? 0 : v.hp)), u?.team === q.id ? u.id : -1]);
     const key = JSON.stringify(teams);
     if (key !== this.key) {
-      this.key = key; const max = s.cfg.hp * s.cfg.units;
-      $('#hudTeams').innerHTML = teams.map(([id, hp, n, on]) => { const o = OBRAT[s.teams[id].obrat]; return `<div class="al-team ${on ? 'is-on' : ''} ${n ? '' : 'is-out'}" style="--c:${o.barva}"><b>${o.znak} ${esc(o.ime)}</b><span class="al-team__bar"><i style="width:${Math.min(100, hp / max * 100)}%"></i></span><span class="al-team__n">${hp}</span></div>`; }).join('');
+      this.key = key; const el = $('#hudTeams');
+      if (el.childElementCount !== teams.length || this.ids !== s.teams.map(t => t.obrat).join()) {
+        this.ids = s.teams.map(t => t.obrat).join();
+        el.innerHTML = teams.map(([id, hp]) => { const o = OBRAT[s.teams[id].obrat]; return `<div class="al-team" style="--c:${o.barva}"><b>${o.znak}&#xFE0E; ${esc(o.ime)}</b><span class="al-team__bar">${hp.map(() => '<i><u></u></i>').join('')}</span><span class="al-team__n"></span></div>`; }).join('');
+      }
+      teams.forEach(([, hp, on], i) => {
+        const e = el.children[i], sum = hp.reduce((a, b) => a + b, 0), mine = s.units.filter(v => v.team === teams[i][0]);
+        e.classList.toggle('is-on', on >= 0); e.classList.toggle('is-out', !sum); set(e.lastElementChild, sum);
+        e.querySelectorAll('.al-team__bar i').forEach((b, k) => { b.firstElementChild.style.width = Math.min(100, hp[k] / s.cfg.hp * 100) + '%'; b.classList.toggle('is-on', mine[k].id === on); });
+      });
     }
     const can = active && s.stage === 'poteza';
     $('#pad').classList.toggle('is-off', !active || !own);
@@ -37,7 +50,7 @@ export class Hud {
     set($('#btnFire'), w.kind === 'vrv' ? 'Kljuka' : w.kind === 'blizina' ? 'Udari' : 'Ogenj');
     set($('#kJump'), roped ? 'Spusti' : '⤒'); $('#kJump').classList.toggle('is-rope', roped);
     let e = (u.dir > 0 ? aim.a : 512 - aim.a) & 1023; if (e > 512) e -= 1024;
-    set($('#valA'), roped ? 'vrv' : (e * 360 / 1024).toFixed(1).replace('.', ',') + '°'); set($('#valP'), Math.round(aim.p));
+    set($('#valA'), roped ? 'vrv' : (e * 360 / 1024).toFixed(1).replace('.', ',') + '°'); const moc = Math.round(aim.p); if (this.moc !== moc) { this.moc = moc; set($('#valP'), moc); $('#fineP').style.setProperty('--p', moc / 100); }
     if (this.hintT && performance.now() > this.hintT) { this.hintT = 0; $('#hint').classList.remove('is-on'); }
   }
   hint(txt, ms = 2200) { const h = $('#hint'); h.textContent = txt; h.classList.add('is-on'); this.hintT = performance.now() + ms; }

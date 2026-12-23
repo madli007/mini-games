@@ -3,14 +3,15 @@ import { hub, ui } from '../../shared/hub.js';
 import * as S from '../../shared/storage.js';
 import { OBRATI, OBRAT } from './data/obrati.js';
 import { B, B0 } from './data/balance.js';
-import { Tekma } from './play/tekma.js';
+import { KAKOVOST, VRSTNI } from './view/kakovost.js';
 
 const $ = s => document.querySelector(s), DEBUG = new URLSearchParams(location.search).has('debug');
 await hub.init({ gameId: 'aluminijada' });
 ui.header({ title: 'Aluminijada' });
 
 const saved = S.load('aluminijada:nastavitve', {}) || {};
-const set = { a: OBRAT[saved.a] ? saved.a : 'llt', b: OBRAT[saved.b] ? saved.b : 'pcp', units: [1, 2, 3, 4].includes(saved.units) ? saved.units : 3, tTurn: [30, 45, 60].includes(saved.tTurn) ? saved.tTurn : 45 };
+const set = { a: OBRAT[saved.a] ? saved.a : 'llt', b: OBRAT[saved.b] ? saved.b : 'pcp', units: [1, 2, 3, 4].includes(saved.units) ? saved.units : 3, tTurn: [30, 45, 60].includes(saved.tTurn) ? saved.tTurn : 45, zvok: saved.zvok !== false, kakovost: KAKOVOST[saved.kakovost] ? saved.kakovost : 'samo' };
+const shrani = () => S.save('aluminijada:nastavitve', set);
 if (set.a === set.b) set.b = OBRATI.find(o => o.id !== set.a).id;
 let game = null;
 
@@ -24,6 +25,7 @@ function menu() {
     <section class="mg-card"><h2 class="mg-title">Dva na eni napravi</h2>
       <div class="mg-grid mg-grid--2"><div><span class="mg-label">1. ekipa</span>${team('a')}</div><div><span class="mg-label">2. ekipa</span>${team('b')}</div></div>
       <div class="mg-grid mg-grid--2"><div><span class="mg-label">Kovinarjev na ekipo</span>${opt('units', [1, 2, 3, 4], v => v)}</div><div><span class="mg-label">Čas poteze</span>${opt('tTurn', [30, 45, 60], v => v + ' s')}</div></div>
+      <div><span class="mg-label">Kakovost slike</span>${opt('kakovost', ['samo', ...VRSTNI], v => (v === 'samo' ? 'Samodejno' : KAKOVOST[v].ime))}</div>
       <button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" id="go">Začni tekmo</button></section>
     <section class="mg-card"><h2 class="mg-title">Upravljanje</h2>
       <div class="mg-grid mg-grid--2 al-help"><div><b>Tipkovnica in miška</b><ul><li><kbd>A</kbd> <kbd>D</kbd> ali <kbd>←</kbd> <kbd>→</kbd> hoja</li><li><kbd>Enter</kbd> ali <kbd>W</kbd> skok, dvakrat visok skok</li><li><kbd>↑</kbd> <kbd>↓</kbd> ali miška: namerjanje</li><li>drži <kbd>preslednico</kbd> za moč in spusti</li><li>ali z miško potegni v smer strela, nato klikni</li><li><kbd>Q</kbd> ali desni klik: orožje, <kbd>T</kbd>: vžigalnik</li><li>kolesce in vlečenje z desnim gumbom: pogled</li></ul></div>
@@ -33,13 +35,24 @@ function menu() {
 $('#menu').addEventListener('click', e => {
   const b = e.target.closest('[data-k]'); if (!b) return;
   const { k, v } = b.dataset; set[k] = k === 'units' || k === 'tTurn' ? +v : v;
-  S.save('aluminijada:nastavitve', set); const y = scrollY; menu(); scrollTo(0, y);
+  shrani(); const y = scrollY; menu(); scrollTo(0, y);
 });
 
-function start() {
-  game?.destroy();
+let nalaga = false;
+async function start() {
+  if (nalaga) return;
+  nalaga = true;
+  const go = $('#go'); if (go) { go.disabled = true; go.textContent = 'Pripravljam bojišče …'; }
+  let Tekma;
+  // Three.js pride s CDN šele ob začetku tekme, zato meni dela tudi brez njega
+  try { ({ Tekma } = await import('./play/tekma.js')); } catch (e) { console.error(e); }
+  nalaga = false;
+  if (!Tekma) { ui.toast('Prikaza ni bilo mogoče naložiti. Preveri povezavo in osveži stran.'); if (go) { go.disabled = false; go.textContent = 'Začni tekmo'; } return; }
+  game?.destroy(); game = null;
   document.body.classList.add('al-on'); $('#menu').classList.add('mg-hidden'); $('#play').classList.remove('mg-hidden');
-  game = new Tekma({ map: 'm1', teams: [set.a, set.b], units: set.units, tTurn: set.tTurn, seed: DEBUG ? new URLSearchParams(location.search).get('seme') || 'debug' : crypto.getRandomValues(new Uint32Array(1))[0] }, { exit: menu, again: start }, { debug: DEBUG });
+  try {
+    game = new Tekma({ map: 'm1', teams: [set.a, set.b], units: set.units, tTurn: set.tTurn, seed: DEBUG ? new URLSearchParams(location.search).get('seme') || 'debug' : crypto.getRandomValues(new Uint32Array(1))[0] }, { exit: menu, again: start, nastavi: (k, v) => { set[k] = v; shrani(); } }, { debug: DEBUG, zvok: set.zvok, kakovost: set.kakovost });
+  } catch (e) { console.error(e); menu(); ui.toast('Ta naprava ne podpira prikaza WebGL.'); return; }
   if (DEBUG) { debugPanel(); window.alu = game; }
 }
 

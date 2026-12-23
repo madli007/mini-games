@@ -1,45 +1,47 @@
-/* ALUMINIJADA — lik.js: začasen kovinar iz preprostih oblik (telo, čelada z znakom, noge, orožje v roki). Riše v enotah sveta, (0, 0) = stopala. */
-const TAU = Math.PI * 2;
+/* ALUMINIJADA — lik.js: sestavi kovinarja iz delov (deli.js) po drži (gib.js) in ga doda v sveženj ploščic. */
+import { sklep } from './gib.js';
+
+const mul = (m, a, b, c, d, e, f) => [m[0] * a + m[2] * b, m[1] * a + m[3] * b, m[0] * c + m[2] * d, m[1] * c + m[3] * d, m[0] * e + m[2] * f + m[4], m[1] * e + m[3] * f + m[5]];
+const tr = (m, x, y, r = 0) => { const c = Math.cos(r), s = Math.sin(r); return mul(m, c, s, -s, c, x, y); };
+const tocka = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+
 /**
- * @param {CanvasRenderingContext2D} g
- * @param {{barva:string, znak:string, dir:number, a:number, m:string, faza:number, hodi:boolean, orozje?:string|null, bela?:number, sedi?:boolean}} o  a = kot v radianih navzgor
+ * @param {import('./serija.js').Serija} S sveženj
+ * @param {{x:number, y:number, dir:number, ekipa:string, zdravje:number, vrv?:[number, number]|null, blisk?:number, a?:number}} o  zdravje 0–1, vrv = točka, proti kateri drži
  */
-export function lik(g, o) {
-  const d = o.dir, hop = o.hodi ? Math.abs(Math.sin(o.faza)) * 1.2 : 0;
-  g.save();
-  if (o.m === 'leti') { g.translate(0, -11); g.rotate(o.vrtenje || 0); g.translate(0, 11); }
-  g.lineCap = 'round';
-  // noge
-  g.strokeStyle = '#27324a'; g.lineWidth = 3;
-  const s = o.hodi ? Math.sin(o.faza) * 4 : o.m === 'zrak' || o.m === 'vrv' ? 2.5 : 0;
-  g.beginPath();
-  if (o.sedi) { g.moveTo(-1, -4); g.lineTo(d * 6, -2); g.moveTo(1, -3); g.lineTo(d * 7, -1); }
-  else { g.moveTo(-1.6, -7); g.lineTo(-1.8 - s, -1.4); g.moveTo(1.6, -7); g.lineTo(1.8 + s, o.m === 'zrak' ? -3 : -1.4); }
-  g.stroke();
-  const y = o.sedi ? 3 : -hop;
-  // telo
-  g.fillStyle = o.bela ? '#fff' : '#3f5f93'; g.beginPath(); g.roundRect(-4.6, -14 + y, 9.2, 9, 3); g.fill();
-  g.fillStyle = o.barva; g.fillRect(-4.6, -10.4 + y, 9.2, 1.7);
-  // obraz
-  g.fillStyle = o.bela ? '#fff' : '#f3c9a0'; g.beginPath(); g.arc(d * 0.5, -15.6 + y, 4.5, 0, TAU); g.fill();
-  g.fillStyle = '#1b2033';
-  g.beginPath(); g.arc(d * 2.1, -15.4 + y, 0.8, 0, TAU); g.arc(d * 4, -15.4 + y, 0.7, 0, TAU); g.fill();
-  // čelada
-  g.fillStyle = o.barva; g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 0.6;
-  g.beginPath(); g.arc(0, -16.6 + y, 5.4, Math.PI, 0); g.lineTo(d > 0 ? 7.4 : 5.4, -16.6 + y); g.lineTo(d > 0 ? 5.4 : -7.4, -15.8 + y); g.lineTo(-5.4, -16.6 + y); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle = '#10142a'; g.font = '700 5px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(o.znak, 0, -18.9 + y);
-  // orožje in roka
-  if (o.orozje) {
-    g.save(); g.translate(0, -10.5 + y); g.rotate(-o.a); if (d < 0) g.scale(1, -1);
-    g.fillStyle = '#2b3247'; g.strokeStyle = '#d8e2f0';
-    if (o.orozje === 'kovicnik') { g.fillRect(-4, -2, 15, 4); g.fillStyle = '#ff7a2f'; g.fillRect(9, -2.6, 3, 5.2); }
-    else if (o.orozje === 'zebljalnik') { g.fillRect(0, -1.6, 11, 2.6); g.fillRect(1, 0, 2.6, 4); g.fillStyle = '#ffd23f'; g.fillRect(3, -2.8, 4, 1.4); }
-    else if (o.orozje === 'kladivo') { g.fillStyle = '#8a5a34'; g.fillRect(0, -0.9, 11, 1.8); g.fillStyle = '#aab6c8'; g.fillRect(9, -4, 4.4, 8); }
-    else if (o.orozje === 'kljuka') { g.lineWidth = 1.4; g.beginPath(); g.moveTo(0, 0); g.lineTo(8, 0); g.stroke(); g.beginPath(); g.arc(10, 0, 2.4, 0.4, 4.4); g.stroke(); }
-    else { g.fillStyle = '#c0563a'; g.beginPath(); g.roundRect(5, -3, 5, 6, 1.4); g.fill(); g.fillStyle = '#d8e2f0'; g.fillRect(5, -0.6, 5, 1.2); }
-    g.fillStyle = '#f3c9a0'; g.beginPath(); g.arc(3.4, 0.6, 1.7, 0, TAU); g.fill();
-    g.restore();
+export function lik(S, p, o) {
+  const k = 1 + (o.blisk || 0) * 2.2, c = [k, k, k, o.a ?? 1];
+  let M = [o.dir * p.sx, 0, 0, p.sy, o.x + p.x, o.y + p.y];
+  if (p.rot) { M = tr(M, 0, -11, p.rot * o.dir); M = mul(M, 1, 0, 0, 1, 0, 11); }
+  const kos = (ime, m) => S.del(ime, m, c);
+  const [bx, by] = p.bok, T = tr(M, bx, by, p.trup), R = (i, x, y) => { // trup in glava v skupnem sistemu
+    const s = Math.sin(p.trup), q = Math.cos(p.trup); return [bx + q * x - s * y, by + s * x + q * y]; };
+  const ud = (a, b, l1, l2, s, n1, n2) => { const j = sklep(a[0], a[1], b[0], b[1], l1, l2, s), r2 = Math.atan2(b[1] - j[1], b[0] - j[0]); kos(n1, tr(M, a[0], a[1], Math.atan2(j[1] - a[1], j[0] - a[0]))); kos(n2, tr(M, j[0], j[1], r2)); return [j[0] + Math.cos(r2) * l2, j[1] + Math.sin(r2) * l2]; };
+  const noga = i => { const [x, y, r] = p.noge[i], e = ud(R(i, i ? 1.5 : -1.5, 0.2), [x, y - 1.5], 3, 2.7, -1, 'stegno', 'golen'); kos('cevelj', tr(M, e[0] - 0.4, e[1] + 0.1, r)); };
+  const rama = i => R(i, i ? 2.4 : -2.9, -4.9 + p.dih * 0.5);
+  const roka = (i, cilj) => { const e = ud(rama(i), cilj, 3.1, 2.7, 1, 'nadlaket', 'podlaket'); kos('roka', tr(M, e[0], e[1])); return e; };
+
+  let r1 = p.roke[1];
+  if (!r1) {                                     // na vrvi: sprednja roka sega proti vrvi
+    const q = o.vrv || [o.x, o.y - 40], dx = q[0] - o.x, dy = q[1] - (o.y - 11), L = Math.hypot(dx, dy) || 1, g = Math.sin(-p.rot), h = Math.cos(-p.rot), ux = dx / L * o.dir, uy = dy / L;
+    r1 = [2 + (ux * h - uy * g) * 7.5, -11 + (ux * g + uy * h) * 7.5];
   }
-  g.restore();
+  roka(0, p.roke[0]); noga(0); noga(1);
+  kos('telo:' + o.ekipa, tr(T, 0, -3.6));
+  if (o.zdravje < 0.8) S.del('prah', tr(T, 0, -3.6), [1, 1, 1, Math.min(1, (0.8 - o.zdravje) * 1.7)]);
+  const G = tr(T, 0.4, -9.1 + p.dih * 0.4, p.glava);
+  kos('obraz_' + p.izraz, G);
+  if (o.zdravje < 0.65) S.del('prah', mul(G, 0.85, 0, 0, 0.85, 0.4, 0.6), [1, 1, 1, Math.min(1, (0.7 - o.zdravje) * 2)]);
+  if (o.zdravje < 0.55) kos('obliz', mul(G, 0.62, 0, 0, 0.62, -1.4, 2.1));
+  if (o.zdravje < 0.3) kos('povoj', mul(G, 0.98, 0, 0, 0.9, 0, -1.5));
+  kos('celada:' + o.ekipa, tr(G, -0.1, -1.7, -0.05));
+  let ustje = null;
+  if (p.orozje) {
+    const w = p.orozje, W = tr(M, w.x, w.y, w.rot);
+    if (!w.skrij) kos('o_' + w.id, W);
+    ustje = tocka(W, 14, 0);
+  }
+  const e = roka(1, r1);
+  if (p.sendvic) kos('sendvic', tr(M, e[0] + 1, e[1] - 1.6, -0.15));
+  return { ustje, roka: tocka(M, e[0], e[1]), glava: tocka(G, 0, -9) };
 }

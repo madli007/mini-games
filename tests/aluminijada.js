@@ -12,6 +12,13 @@ import { OBRATI } from '../games/aluminijada/data/obrati.js';
 import { B, B0 } from '../games/aluminijada/data/balance.js';
 import { MAPS } from '../games/aluminijada/data/maps/index.js';
 import { createZapis, vnosi, zapisi } from '../games/aluminijada/play/zapis.js';
+import { Ponovitev, odlocilni } from '../games/aluminijada/play/ponovitev.js';
+import { Polje } from '../games/aluminijada/view/polje.js';
+import { Reziser } from '../games/aluminijada/view/reziser.js';
+import { Camera } from '../games/aluminijada/view/camera.js';
+import { Ucinki } from '../games/aluminijada/view/ucinki.js';
+import { korak, poza, spomin } from '../games/aluminijada/view/gib.js';
+import { Merilnik, Samodejna } from '../games/aluminijada/view/kakovost.js';
 
 const ENGINE = ['trig', 'rng', 'hash', 'terrain', 'unit', 'rope', 'shots', 'turn', 'state', 'step'];
 const GOLDEN = 982494404;
@@ -289,6 +296,49 @@ export function aluminijadaTests(test, { eq, ok }) {
     for (let i = 0; i < 5; i++) { clone(s); hashGame(s); }
     const b = (Date.now() - t0) / 5; ok(a < 0.5, 'korak ' + a); ok(b < 20 * 3, 'odtis ' + b);
     return `korak ${a.toFixed(4)} ms, kopija in odtis ${b.toFixed(1)} ms`;
+  });
+  /* ---------- prikaz (deli brez WebGL) ---------- */
+  T('prikaz: polje terena po luknjah je enako polju, izračunanemu na novo; zamenjaj ga vrne', () => {
+    const s = game('polje'), p = new Polje(s.T), m0 = s.T.m.slice(); s.T.dirty.length = 0;
+    for (const k of p.kosi) k.nov = false;
+    apply(s.T, { k: 'krog', x: 1000, y: 420, r: 28, m: 0 }); apply(s.T, { k: 'krog', x: 512, y: 600, r: 28, m: 0 });
+    p.osvezi(s.T.m, s.T.dirty.splice(0));
+    const nov = p.kosi.filter(k => k.nov).length; ok(nov > 0 && nov < p.kosi.length, 'osveženi samo zadeti kosi: ' + nov);
+    const cel = new Polje(s.T, m0), enako = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 1);      // tekoča vsota se lahko zaokroži za 1/255
+    ok(enako(p.a, cel.a) && enako(p.b, cel.b), 'polji'); ok(p.kosi.every((k, i) => enako(k.a, cel.kosi[i].a) && enako(k.b, cel.kosi[i].b)), 'kosi');
+    ok(p.zamenjaj(m0) > 0); const prej = new Polje({ ...s.T, m: m0 }); ok(enako(p.a, prej.a) && enako(p.b, prej.b), 'nazaj'); eq(p.zamenjaj(m0), 0);
+    return `${nov} od ${p.kosi.length} kosov`;
+  });
+  T('prikaz: kamera, režija, poze in učinki ne spremenijo stanja tekme', () => {
+    const s = game('prikaz'), src = chaos('prikaz'), cam = new Camera(), rez = new Reziser(), fx = new Ucinki(), sp = s.units.map(spomin), p = new Polje(s.T);
+    cam.resize(1280, 800); let n = 0, naj = 0;
+    for (let i = 0; i < 5000 && s.stage !== 'konec'; i++) {
+      const ev = step(s, src.next().value); if (i % 3 && !ev.length) continue;
+      const h = i % 9 === 0 || ev.length ? hashGame(s) : null;
+      rez.dogodki(s, ev); rez.gledaj(s, cam, 1 / 60); cam.update(1 / 60); p.osvezi(s.T.m, s.T.dirty.slice());
+      for (const e of ev) if (e.e === 'eksplozija') for (let k = 0; k < 6; k++) fx.pok(e.x, e.y, 28, [1, 2]);
+      fx.korak(1 / 60, (x, y) => p.snov(x, y) > 0, s.wind); naj = Math.max(naj, fx.d.length);
+      s.units.forEach((u, j) => { korak(sp[j], u, u.x, u.y, 1 / 60); poza(sp[j], u, {}); });
+      if (h !== null) { eq(hashGame(s), h, 'korak ' + i); n++; }
+      s.T.dirty.length = 0;
+    }
+    ok(n > 300); ok(naj > 100 && naj <= fx.max, 'delcev ' + naj); ok(Number.isFinite(cam.x + cam.y + cam.z));
+    return `${n} primerjav, največ ${naj} delcev`;
+  });
+  T('ponovitev: najde odločilni zadetek, odigra isto in tekme ne spremeni', () => {
+    const s = solo(flat()), u = me(s), v = s.units.find(q => q !== u); put(s, u, 400, 480); put(s, v, 460, 480);
+    const start = clone(s), h0 = hashGame(start), z = createZapis(); let hit = -1;
+    for (let i = 0; i < 700 && s.stage !== 'priprava'; i++) { const c = i === 200 ? { m: 0, c: { k: 'ogenj', a: 8, p: 100 } } : { m: 0, c: null }; zapisi(z, c); if (step(s, c).some(e => e.e === 'eksplozija' && e.hits.length)) hit = i; }
+    ok(hit > 200); const h1 = hashGame(s), k = odlocilni(start, z); eq(k.hit, hit); ok(k.od > 0 && k.od < hit && k.do > hit);
+    const p = new Ponovitev(start, z); let pok = 0, n = 0; while (!p.konec && n++ < 2000) pok += p.korak().filter(e => e.e === 'eksplozija').length;
+    eq(pok, 1); ok(n < 400); eq(hashGame(start), h0); eq(hashGame(s), h1);
+    const prazen = createZapis(); for (let i = 0; i < 50; i++) zapisi(prazen, null); ok(new Ponovitev(start, prazen).konec, 'brez zadetka ni ponovitve');
+  });
+  T('kakovost: tri počasne sekunde znižajo stopnjo; omejen zaslon jo vrne', () => {
+    const teci = (q, fps, sek) => { const r = []; for (let i = 0; i < fps * sek; i++) { const k = q.add(1 / fps); if (k) r.push(k); } return r; };
+    const m = new Merilnik(); let n = 0; for (let i = 0; i < 40 * 2; i++) n += m.add(1 / 40); eq(n, 0); m.add(1); for (let i = 0; i < 40 * 2; i++) n += m.add(1 / 40); eq(n, 0, 'zastoj ne šteje');
+    const a = new Samodejna('visoka'); eq(teci(a, 60, 10), []); eq(teci(a, 30, 4), ['srednja']); eq(teci(a, 60, 10), []); eq(a.raven, 'srednja');
+    const b = new Samodejna('visoka'); eq(teci(b, 30, 30), ['srednja', 'visoka']); ok(b.omejeno);
   });
   T('drsniki so v balance.js na izhodišču', () => eq(B, B0));
 }

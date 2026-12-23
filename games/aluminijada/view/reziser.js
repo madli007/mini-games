@@ -1,0 +1,50 @@
+/* ALUMINIJADA — reziser.js: kam gleda kamera — kovinar na potezi, izstrelek skupaj s predvideno tarčo, najpomembnejša eksplozija, izločeni.
+   Stanje samo bere; pot izstrelka napove na kopiji izstrelka. */
+import { activeUnit } from '../engine/turn.js';
+import { flyShot } from '../engine/shots.js';
+
+const vaga = e => 1 + (e.r || 0) / 60 + (e.hits || []).reduce((n, h) => n + h[1], 0);
+
+export class Reziser {
+  constructor() { this.reset(); }
+  reset() { this.fokus = null; this.cilj = null; this.n = 0; this.cakanje = 0; }
+  /** Dogodki koraka: pomembnejši pok prevzame pogled, manjši ga ne. */
+  dogodki(s, list) {
+    for (const e of list) {
+      let v = 0, t = 1.1, x = e.x, y = e.y;
+      if (e.e === 'eksplozija' || e.e === 'zarek' || e.e === 'zamah') { v = vaga(e); if (e.hits.length) { const u = s.units[e.hits.reduce((a, b) => (b[1] > a[1] ? b : a))[0]]; x = (x + u.x) / 2; y = (y + u.y - 11) / 2; } }
+      else if (e.e === 'voda') { v = 60; t = 1.4; }
+      else if (e.e === 'izlocen') { v = 80; t = 1.9; }
+      else if (e.e === 'skoda') { v = 30 + e.n / 10; t = 1; }
+      if (v && (!this.fokus || v >= this.fokus.v)) this.fokus = { x, y, v, t, u: e.e === 'skoda' || e.e === 'izlocen' ? e.u : null };
+      if (e.e === 'poteza') this.reset();
+    }
+  }
+  /** Kje bo izstrelek končal (na kopiji, največ 6 s naprej). */
+  tarca(s, q) {
+    const p = { ...q };
+    for (let i = 0; i < 360; i++) { const r = flyShot(p, s); if (r) return { x: r.x, y: r.y }; }
+    return { x: p.x, y: p.y };
+  }
+  gledaj(s, cam, dt) {
+    const u = activeUnit(s), q = s.shots[0], fly = s.units.find(v => v.m === 'leti');
+    let auto = 1;
+    if (this.fokus && (this.fokus.t -= dt) <= 0) this.fokus = null;
+    if (q && !(this.fokus && this.fokus.v > 20)) {
+      if (!this.cilj || this.n++ % 12 === 0) this.cilj = this.tarca(s, q);
+      const c = this.cilj, w = cam.w / cam.base, h = (cam.h - cam.inset * 2) / cam.base, dx = Math.abs(c.x - q.x), dy = Math.abs(c.y - q.y);
+      auto = Math.max(0.5, Math.min(1, w / (dx + 170), h / (dy + 170)));
+      // če oba ne gresta v kader, ima prednost izstrelek
+      const kx = Math.min(0.5, w * 0.32 / auto / Math.max(1, dx)), ky = Math.min(0.5, h * 0.3 / auto / Math.max(1, dy));
+      cam.follow(q.x + (c.x - q.x) * kx, q.y + (c.y - q.y) * ky, 6);
+      cam.manual = false;
+    } else {
+      this.cilj = null;
+      if (this.fokus && !(fly && this.fokus.t < 0.6)) { auto = 1.12; cam.follow(this.fokus.x, this.fokus.y - 24, 6); }
+      else if (fly) cam.follow(fly.x, fly.y - 20, 7);
+      else if (u && s.stage !== 'umiritev') cam.follow(u.x + (u.m === 'vrv' ? u.vx * 0.15 : u.dir * 25), u.y - 40, u.m === 'vrv' ? 7 : 4.5);
+      if (s.stage === 'priprava') cam.manual = false;
+    }
+    cam.autoGoal = auto;
+  }
+}

@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** načrt napisan 23. 12. 2026, narejeno **1/16**. Prompti za sklop 1 (faze 01–04) so napisani, **na vrsti je 02**.
+> **Stanje:** načrt napisan 23. 12. 2026, narejeno **2/16**. Prompti za sklop 1 (faze 01–04) so napisani, **na vrsti je 03**.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -202,7 +202,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 |---|---|---|---|---|---|---|
 | **Sklop 1: jedro** | | | | | | |
 | 01 | [motor in prva tekma](01-motor.md) | teren, gibanje, vrv, veter, 4 orožja, poteze | — | tekma v dvoje na eni napravi, tudi na telefonu; ponovljivost v testih | ✅ | `9b999bc` |
-| 02 | [prikaz](02-prikaz.md) | senčilnik terena, animiran kovinar, kamera, učinki, zvok | 01 | pravi videz, 60 FPS na namizju | ⬜ | |
+| 02 | [prikaz](02-prikaz.md) | senčilnik terena, animiran kovinar, kamera, učinki, zvok | 01 | pravi videz, 60 FPS na namizju | ✅ | `COMMIT` |
 | 03 | [pravila in 12 orožij](03-pravila.md) | zaboji, mine, dvig vode, 7 novih orožij, nastavitve, 2–10 ekip | 02 | cela tekma od menija do podelitve | ⬜ | |
 | 04 | [boti in simulator](04-boti.md) | štiri težavnosti, ravnovesje s številkami | 03 | **solo proti botom** | ⬜ | |
 | | **Odločitev A** | nadaljuj / popravi: gibanje, vrv, namerjanje, tempo | 04 | | | |
@@ -276,3 +276,16 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
   - Meritve: korak motorja ~0,001 ms, kopija stanja in odtis ~1 ms, izris 0,1 ms. Skriptirani tekmi 3 proti 3: 18 potez s tipkovnico, 27 z dotikom.
   - **Ni preverjeno:** občutek gibanja, vrvi in namerjanja s človekom, pravi telefon, Firefox in Safari (odtis je preverjen samo v V8), FPS v vidnem oknu.
     V razvojnem brskalniku je bilo okno zadušeno.
+- **Faza 02 (23. 12. 2026):**
+  - Motor, `data/` in zlati odtis so nespremenjeni. Prikaz bere stanje, dogodke in `s.T.dirty`; test primerja odtis pred izračuni prikaza in po njih.
+  - Vse sličice (liki, delci, izstrelki, vrv) gredo v en klic iz ene slike z deli, ki jo ob zagonu nariše `deli.js`. Nov obrat potrebuje samo barvo in znak,
+    novo orožje pa svoj del v `deli.js` in vrstico v `view.js` (izstrelek).
+  - Nizka stopnja ima eno plast ozadja; to je srednja (tovarna z napisom Impol), ker sama daljna deluje prazno.
+  - Samodejno znižanje pod 45 FPS: če nižja stopnja ne pomaga, je omejen zaslon (30 Hz, varčevanje), zato se vrne prejšnja.
+  - Ponovitev zadnjega zadetka traja nekaj sekund pred kartico s koncem; tap ali tipka jo preskoči. Kartica je spodaj, da so zmagovalci vidni.
+  - Izguba konteksta WebGL ustavi uro in motor, po povrnitvi tekma teče naprej iz istega koraka.
+  - Kenney: Impact Sounds, Interface Sounds, Music Jingles (18 datotek, 150 KB). Particle Pack ni potreben (dim in iskre so iz kode).
+  - Meritve (RTX 5080, 1280×800, izris z branjem slike): Visoka ~1,0 ms, Srednja ~0,6 ms, Nizka ~0,5 ms na sličico; sličica s tremi eksplozijami hkrati
+    5,6 ms v Srednji in 17,5 ms v Visoki (prvi zagon), nato spet ~1 ms.
+  - **Ni preverjeno:** pravi telefon, šibkejša grafična kartica, dejanskih 60 FPS v oknu (razvojni brskalnik omeji sličice na 30), Firefox in Safari,
+    zvok na posluh in občutek pri igri z ljudmi. Zmanjšano gibanje je preizkušeno s podtaknjeno nastavitvijo v strani, ne v sistemu.

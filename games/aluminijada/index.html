@@ -12,19 +12,28 @@
 <link rel="stylesheet" href="../../shared/ui.css">
 <link rel="stylesheet" href="../../shared/cosmetics.css">
 <link rel="stylesheet" href="game.css">
+<!-- Three.js: ista pripeta verzija kot v drugih igrah -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
 </head>
 <body class="mg al">
   <main class="mg-container al-menu" id="menu"><div class="mg-empty"><span class="mg-spin"></span> Nalagam …</div></main>
 
   <section class="al-play mg-hidden" id="play" aria-label="Igra">
     <canvas id="cv" aria-label="Bojišče"></canvas>
+    <div class="al-tags" id="tags" aria-hidden="true"></div>
     <div class="al-top" id="hudTop">
       <div class="al-teams" id="hudTeams"></div>
       <div class="al-mid">
         <div class="al-clock" id="hudClock" aria-label="Čas poteze">45</div>
-        <div class="al-wind" id="hudWind" aria-label="Veter"><span class="al-wind__l"><i></i></span><b>0</b><span class="al-wind__r"><i></i></span></div>
+        <div class="al-wind" id="hudWind" aria-label="Veter"><small>Veter</small><span class="al-wind__a" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>0</b></div>
       </div>
       <button class="al-ico" id="btnView" type="button" aria-label="Pogled nazaj na kovinarja" title="Nazaj na kovinarja (C)">🎯</button>
+      <button class="al-ico" id="btnSound" type="button" aria-label="Zvok" title="Zvok">🔊</button>
       <button class="al-ico" id="btnPause" type="button" aria-label="Premor">⏸</button>
     </div>
     <div class="al-hint" id="hint" role="status"></div>
@@ -44,6 +53,7 @@
         </div>
       </div>
     </div>
+    <button class="al-replay mg-hidden" id="replay" type="button"><b>Ponovitev</b><span>Tapni za preskok</span></button>
     <div class="al-armory mg-hidden" id="armory" role="dialog" aria-label="Omarica z orožji"></div>
     <div class="al-over mg-hidden" id="over"></div>
     <div class="al-debug mg-hidden" id="debug"></div>

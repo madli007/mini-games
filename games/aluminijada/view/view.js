@@ -1,223 +1,229 @@
-/* ALUMINIJADA — view.js: začasen prikaz s Canvas 2D (faza 02 ga v celoti zamenja). Vmesnik: draw(state, events, camera, info).
-   Stanja ne spreminja: bere ga in si iz dogodkov naredi svoje učinke (delci, številke škode, pljuski). */
+/* ALUMINIJADA — view.js: prikaz s Three.js — sestavi okolje, teren, kovinarje, učinke in naknadno obdelavo. Vmesnik: draw(state, events, camera, info).
+   Stanje samo bere; kar si zapomni (animacija, delci), je njegovo. */
+import * as THREE from 'three';
 import { OBRAT } from '../data/obrati.js';
 import { WEAPON } from '../data/weapons.js';
 import { preview } from '../engine/shots.js';
 import { hookPoint } from '../engine/rope.js';
 import { BODY_H } from '../engine/unit.js';
+import { build } from '../engine/terrain.js';
+import { KAKOVOST } from './kakovost.js';
+import { sum } from './sum.js';
+import { U, Atlas, Serija } from './serija.js';
 import { Teren } from './teren.js';
+import { Okolje } from './okolje.js';
+import { Ucinki } from './ucinki.js';
+import { Napisi } from './napisi.js';
+import { Naknadno } from './naknadno.js';
+import { spomin, korak, poza, pozaMalica } from './gib.js';
 import { lik } from './lik.js';
 
-const TAU = Math.PI * 2, rad = a => a * TAU / 1024;
-const FONT = "'Rajdhani', system-ui, sans-serif";
-const MALICA = ['Na malico!', 'Grem na kavo.', 'Konec šihta!', 'Kje je sendvič?', 'Drugič bo bolje.'];
+const rad = a => a * Math.PI / 512, hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
+/** Vrhovi dimnikov na platnu srednje plasti (okolje.js). */
+const DIMNIKI = [[120, 140], [178, 190], [1236, 120], [1850, 210]];
+const MALICE = ['Na malico!', 'Grem na kavo.', 'Konec šihta!', 'Kje je sendvič?', 'Drugič bo bolje.'];
 
 export class View {
-  constructor(canvas) { this.c = canvas; this.g = canvas.getContext('2d'); this.reset(); }
-  reset() { this.teren = null; this.fx = []; this.seen = new Map(); this.t = 0; this.clouds = Array.from({ length: 7 }, (_, i) => [i * 290 + 60 * Math.sin(i * 5), -120 + 90 * Math.sin(i * 3), 0.7 + 0.5 * Math.abs(Math.sin(i * 7))]); }
-  resize(w, h, dpr) { this.dpr = dpr; this.c.width = Math.round(w * dpr); this.c.height = Math.round(h * dpr); }
+  /** o: { napisi: element za imena, naKorak(u, snov): stopalo na tleh, naIzgubo(bool): izgubljen kontekst WebGL } */
+  constructor(canvas, o = {}) {
+    this.c = canvas; this.o = o;
+    const gl = this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, depth: false, powerPreference: 'high-performance' });
+    gl.outputColorSpace = THREE.LinearSRGBColorSpace; gl.toneMapping = THREE.NoToneMapping; gl.setClearColor('#20386b', 1);   // barve senčilnikov so že barve zaslona
+    this.scena = new THREE.Scene(); this.kam = new THREE.Camera();
+    const { N, d } = sum(), t = this.sum = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; U.uSum.value = t;
+    this.S = new Serija(3200, 20); this.Z = new Serija(120, 4); this.V = new Serija(160, 40);
+    this.scena.add(this.S.mesh, this.Z.mesh, this.V.mesh);
+    this.fx = new Ucinki(); this.fx.mirno = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.napisi = new Napisi(o.napisi);
+    this.seen = new Map(); this.t = 0; this.w = this.h = 0; this.q = KAKOVOST.srednja;
+    this.lost = e => { e.preventDefault(); this.sprosti(); o.naIzgubo?.(true); }; this.found = () => { this.resize(this.w, this.h, true); o.naIzgubo?.(false); };
+    canvas.addEventListener('webglcontextlost', this.lost); canvas.addEventListener('webglcontextrestored', this.found);
+  }
+  kakovost(k) {
+    const q = this.q = KAKOVOST[k] || KAKOVOST.srednja;
+    this.fx.max = q.delci; this.fx.gost = q.gostota;
+    if (q.post && !this.post) this.post = new Naknadno(this.gl, this.scena, this.kam);
+    this.post?.kakovost(q); this.okolje?.kakovost(q); if (this.teren) this.teren.oktave = q.oktave;
+    if (this.w) this.resize(this.w, this.h, true);
+  }
+  resize(w, h, vsili) {
+    const dpr = Math.min(this.q.dpr, devicePixelRatio || 1);
+    if (!vsili && w === this.w && h === this.h && dpr === this.dpr) return;
+    this.w = w; this.h = h; this.dpr = dpr;
+    this.gl.setPixelRatio(dpr); this.gl.setSize(w, h, false); this.post?.velikost(w, h, dpr);
+  }
+  /** Pripravi teren, atlas in okolje za tekmo. */
+  nalozi(s, cam) {
+    this.teren?.dispose(); this.atlas?.dispose(); this.okolje?.dispose();
+    this.karta = s.karta; this.ekipe = s.teams.map(t => t.obrat).join();
+    this.atlas = new Atlas(s.teams.map(t => t.obrat)); for (const q of [this.S, this.Z, this.V]) q.atlas = this.atlas;
+    this.teren = new Teren(this.scena, s.T, s.ops.length ? build(s.karta).m : undefined, this.q.oktave);
+    this.okolje = new Okolje(this.scena, s.water); this.okolje.kakovost(this.q);
+    cam.world = { W: s.W, H: s.H }; this.pocisti();
+  }
+  /** Pozabi učinke in animacije (skok v čas: ponovitev). */
+  pocisti() { this.fx.pocisti(); this.seen.clear(); this.napisi.pocisti(); }
 
-  add(f) { if (this.fx.length < 400) this.fx.push({ t: 0, ...f }); }
-  spray(x, y, n, col, v, life = 0.8, g = 420) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, q = v * (0.3 + Math.random() * 0.7); this.add({ k: 'delec', x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q - v * 0.4, g, r: 1 + Math.random() * 2.2, col: Array.isArray(col) ? col[i % col.length] : col, life: life * (0.6 + Math.random() * 0.6) }); } }
-
-  events(s, list, cam) {
+  dogodki(s, list, cam) {
+    const f = this.fx, m = id => this.seen.get(id), nap = (...a) => this.napisi.napis(...a);
+    const tresi = v => { cam.shake = Math.max(cam.shake, v); };
     for (const e of list) switch (e.e) {
-      case 'eksplozija':
-        this.add({ k: 'pok', x: e.x, y: e.y, r: e.r, life: 0.45 });
-        this.spray(e.x, e.y, 26, ['#6b4a3a', '#8a6248', '#ffb347', '#52606f'], 210);
-        for (let i = 0; i < 7; i++) this.add({ k: 'dim', x: e.x + (Math.random() - 0.5) * e.r, y: e.y + (Math.random() - 0.5) * e.r, r: e.r * 0.4, life: 1 + Math.random() * 0.6 });
-        cam.shake = Math.max(cam.shake, 14);
+      case 'eksplozija': {
+        const sn = []; for (let i = 0; i < 24; i++) { const a = i * 2.4, d = e.r * Math.sqrt(i / 24), k = this.teren.p.snov(e.x + Math.cos(a) * d, e.y + Math.sin(a) * d); if (k) sn.push(k); }
+        f.pok(e.x, e.y, e.r, sn.length ? sn : [1]); this.teren.krater(Math.round(e.x), Math.round(e.y), e.r); tresi(7 + e.r * 0.32);
+        if (e.y > s.water - 30) { this.okolje.pljusk(e.x, 2.4); f.voda(e.x, s.water, 0.8); }
         break;
-      case 'zarek': this.add({ k: 'zarek', x: e.x0, y: e.y0, x1: e.x, y1: e.y, life: 0.16 }); this.spray(e.x, e.y, 8, ['#ffd23f', '#d8e2f0'], 110, 0.4); break;
-      case 'zamah': this.add({ k: 'zamah', x: e.x, y: e.y, life: 0.25 }); if (e.hits.length) { this.spray(e.x, e.y, 14, ['#fff', '#ffd23f'], 170, 0.4); cam.shake = Math.max(cam.shake, 8); } break;
-      case 'odboj': this.spray(e.x, e.y, 3, '#c9d3e6', 50, 0.3); break;
-      case 'pristanek': this.spray(e.x, e.y, 5, '#a58b72', 45, 0.35); break;
-      case 'udarec': this.spray(e.x, e.y - 6, 6, '#a58b72', 70, 0.4); break;
-      case 'padec': this.spray(e.x, e.y, 10, '#a58b72', 80, 0.5); this.add({ k: 'napis', x: e.x, y: e.y - 40, txt: 'Au!', col: '#ffd9a0', life: 1 }); break;
-      case 'pljusk': this.spray(e.x, s.water, 14, '#bfeaff', 150, 0.7); break;
-      case 'voda': this.spray(e.x, s.water, 34, ['#bfeaff', '#7fd0f5'], 230, 1); this.add({ k: 'napis', x: e.x, y: s.water - 30, txt: 'Čof!', col: '#bfeaff', life: 1.4 }); break;
-      case 'skoda': this.add({ k: 'napis', x: e.x, y: e.y - 44, txt: '−' + e.n, col: '#ff6b6b', big: 1, life: 1.6 }); break;
-      case 'izlocen': this.add({ k: 'napis', x: e.x, y: e.y - 62, txt: MALICA[e.u % MALICA.length], col: '#fff', life: 2 }); break;
-      case 'vrvmimo': this.add({ k: 'mimo', x: e.x, y: e.y, a: rad(e.a), life: 0.2 }); break;
+      }
+      case 'strel': { const v = m(e.u), a = -rad(e.a); if (v) v.sunek = 1; if (e.w === 'kovicnik') { f.ustje(e.x + Math.cos(a) * 15, e.y - 11 + Math.sin(a) * 15, a); f.luc(e.x + Math.cos(a) * 15, e.y - 11 + Math.sin(a) * 15, 130, [2.4, 1.4, 0.6], 0.14); tresi(3); } break; }
+      case 'zarek': { const v = m(e.u); if (v) v.sunek = 1; f.zarek(e.x0, e.y0, e.x, e.y, e.hits.length); if (e.k === 'tla') { f.drobci(e.x, e.y, 10, 150, [this.teren.p.snov(e.x + Math.sign(e.x - e.x0) * 3, e.y + 1) || 1]); this.teren.krater(e.x, e.y, 4); } if (e.k === 'voda') { f.voda(e.x, s.water, 0.1); this.okolje.pljusk(e.x, 0.5); } tresi(2.5); break; }
+      case 'zamah': { const v = m(e.u); if (v) v.zamah = 1; if (e.hits.length) { f.crte.push({ v: 'zamah', x: e.x, y: e.y, t: 0, zivi: 0.25 }); f.iskre(e.x, e.y, 18, 230, [2.6, 2.1, 1.1], 0.45, -rad(e.a), 0.8); f.luc(e.x, e.y, 90, [2, 1.6, 0.9], 0.18); tresi(7); } break; }
+      case 'odboj': { const k = this.teren.p.snov(e.x, e.y + 5) || this.teren.p.snov(e.x + 4, e.y) || this.teren.p.snov(e.x - 4, e.y); if (k > 1) f.iskre(e.x, e.y, 6, 110, [2.4, 1.6, 0.6], 0.3); else f.prah(e.x, e.y + 3, 3, 26); break; }
+      case 'pristanek': f.prah(e.x, e.y, 6, 40); break;
+      case 'udarec': f.prah(e.x, e.y, 6, 60); tresi(2); break;
+      case 'padec': f.prah(e.x, e.y, 14, 80); f.drobci(e.x, e.y, 5, 90, [this.teren.p.snov(e.x, e.y + 2) || 1]); nap(e.x, e.y - 34, 'Au!', 'is-warm', 1); tresi(4); break;
+      case 'skok': { const u = s.units[e.u]; f.prah(u.x, u.y + (e.visok ? 6 : 0), 4, 30); break; }
+      case 'vrv': f.iskre(e.x, e.y, 8, 90, [2.2, 1.7, 0.8], 0.3); break;
+      case 'vrvmimo': { const a = -rad(e.a); f.crte.push({ v: 'vrv', x: e.x, y: e.y, x1: e.x + Math.cos(a) * 260, y1: e.y + Math.sin(a) * 260, t: 0, zivi: 0.3 }); break; }
+      case 'pljusk': f.voda(e.x, s.water, 0.35); this.okolje.pljusk(e.x, 1); break;
+      case 'voda': f.voda(e.x, s.water, 1); this.okolje.pljusk(e.x, 2.2); nap(e.x, s.water - 34, 'Čof!', 'is-cool', 1.5); break;
+      case 'skoda': { nap(e.x, e.y - 40, '−' + e.n, 'is-dmg', 1.7); const v = m(e.u); if (v) v.zadet = 1; const t = s.units[e.u].team, a = s.units[s.active]; if (a && a.team !== t && a.m === 'tla') { const k = m(a.id); if (k) k.vesel = Math.max(k.vesel, 0.7); } break; }
+      case 'izlocen': nap(e.x, e.y - 58, MALICE[e.u % MALICE.length], '', 2.3); break;
       default:
     }
   }
 
   /** info: { dt, mix, prev, aim: { show, p }, debug } — mix je delež do naslednjega koraka, prev položaji pred zadnjim korakom. */
   draw(s, events, cam, info = {}) {
-    const g = this.g, dt = info.dt || 0, W = this.c.width, H = this.c.height;
-    if (!this.teren || this.teren.T !== s.T) { this.teren = new Teren(s.T); cam.world = { W: s.W, H: s.H }; }
-    this.teren.refresh();
+    const dt = info.dt || 0;
+    if (!this.teren || this.karta !== s.karta || this.ekipe !== s.teams.map(t => t.obrat).join()) this.nalozi(s, cam);
     this.t += dt;
-    this.events(s, events, cam);
-    const z = cam.z * this.dpr, ox = W / 2 - cam.x * z + cam.sx * this.dpr, oy = H / 2 - cam.y * z + cam.sy * this.dpr;
-    this.sky(s, cam, W, H, z, ox, oy);
-    g.setTransform(z, 0, 0, z, ox, oy);
-    g.imageSmoothingEnabled = true;
-    g.drawImage(this.teren.c, 0, 0);
-    const mix = info.mix ?? 1;
+    this.dogodki(s, events, cam);
+    this.teren.osvezi(s.T);
+    // pogled
+    const z = cam.z, kx = cam.x - cam.sx / z, ky = cam.y - cam.sy / z, v = { x0: kx - cam.w / 2 / z - 1, y0: ky - cam.h / 2 / z - 1, x1: kx + cam.w / 2 / z + 1, y1: ky + cam.h / 2 / z + 1 };
+    U.uPogled.value.set(kx, ky, 2 * z / cam.w, -2 * z / cam.h); U.uPx.value = 0.75 / (z * this.dpr); U.uCas.value = this.t; U.uVeter.value = s.wind;
+    this.teren.korak(dt, v); this.okolje.korak(dt, cam, v, s.water);
+    const P = this.teren.p;
+    this.fx.korak(dt, (x, y) => P.snov(x, y) > 0, s.wind);
+
+    const mix = info.mix ?? 1, S = this.S, V = this.V, act = s.active >= 0 ? s.units[s.active] : null, tocke = [], luci = [];
     const pos = (key, x, y) => { const p = info.prev?.get(key); return p ? [p[0] + (x - p[0]) * mix, p[1] + (y - p[1]) * mix] : [x, y]; };
-    const act = s.active >= 0 ? s.units[s.active] : null;
-    for (const u of s.units) if (u !== act) this.unit(s, u, pos, dt, false);
-    if (act) this.unit(s, act, pos, dt, true, info);
-    for (const q of s.shots) { const [x, y] = pos('s' + q.own + q.w, q.x, q.y); this.shot(q, x, y, dt); }
-    this.effects(dt);
-    this.water(s, cam);
+    S.zacni(); V.zacni(); this.Z.zacni();
+    this.dimniki(cam, v); this.veter(s, v, dt);
+    for (const u of s.units) if (u !== act) this.enota(s, u, pos, dt, false, info, tocke);
+    if (act) this.enota(s, act, pos, dt, true, info, tocke);
+    for (const q of s.shots) { const [x, y] = pos('s' + q.own + q.w, q.x, q.y); this.izstrelek(q, x, y, dt, luci); }
+    this.fx.risi(S, v);
+    if (act && info.aim?.show) this.namera(s, act, pos(act.id, act.x, act.y), info.aim);
+    if (s.stage === 'konec' && s.winner >= 0 && dt) this.fx.konfeti(cam.x, v.y0, cam.w / 2 / z, hex(OBRAT[s.teams[s.winner].obrat].barva));
     if (info.debug) this.debug(s);
-    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    this.labels(s, cam, pos, act);
-    for (const f of this.fx) if (f.k === 'napis') {
-      const p = cam.toScreen(f.x, f.y - f.t * 22), q = f.t / f.life;
-      g.globalAlpha = Math.min(1, (1 - q) * 3); g.font = `700 ${f.big ? 26 : 17}px ${FONT}`; g.textAlign = 'center';
-      g.lineWidth = 4; g.strokeStyle = 'rgba(8,10,26,.85)'; g.strokeText(f.txt, p.x, p.y); g.fillStyle = f.col; g.fillText(f.txt, p.x, p.y); g.globalAlpha = 1;
-    }
+    S.konec(); V.konec(); this.Z.konec();
+    // luči
+    const L = this.fx.najmocnejse(luci);
+    for (let i = 0; i < 4; i++) { const l = L[i]; if (l) { U.uLuc.value[i].set(l.x, l.y, l.r, 1); U.uLucB.value[i].set(l.c[0] * l.k, l.c[1] * l.k, l.c[2] * l.k); } else { U.uLuc.value[i].set(0, 0, 1, 0); U.uLucB.value[i].set(0, 0, 0); } }
+
+    this.napisi.osvezi(s, cam, tocke, act, s.stage === 'priprava' || s.stage === 'poteza', dt);
+    if (this.gl.getContext().isContextLost()) return;
+    if (this.q.post) this.post.risi(this.fx.val, s.water); else { this.gl.setRenderTarget(null); this.gl.render(this.scena, this.kam); }
   }
 
-  sky(s, cam, W, H, z, ox, oy) {
-    const g = this.g;
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    const q = g.createLinearGradient(0, 0, 0, H);
-    q.addColorStop(0, '#20386b'); q.addColorStop(0.55, '#6c7fb0'); q.addColorStop(1, '#f0a878');
-    g.fillStyle = q; g.fillRect(0, 0, W, H);
-    // oblaki in silhueta tovarne s paralakso
-    const lx = (x, k) => W / 2 + (x - cam.x * k) * z;
-    g.fillStyle = 'rgba(255,255,255,.16)';
-    for (const [x, y, r] of this.clouds) { const px = lx(x + this.t * 4 % 2400, 0.35), py = oy + y * z * 0.8; g.beginPath(); g.ellipse(px, py, 80 * r * z, 18 * r * z, 0, 0, TAU); g.ellipse(px + 40 * z * r, py - 12 * z, 44 * r * z, 18 * r * z, 0, 0, TAU); g.fill(); }
-    g.fillStyle = 'rgba(38,44,84,.62)';
-    const base = H / 2 + (640 - cam.y * 0.8 - 90) * z;
-    for (let i = -1; i < 9; i++) {
-      const x = lx(i * 210, 0.5), h = (150 + 40 * Math.sin(i * 4.1)) * z, w = 170 * z;
-      g.beginPath(); g.moveTo(x, base + 400 * z); g.lineTo(x, base - h);
-      for (let k = 0; k < 4; k++) { g.lineTo(x + w * (k + 1) / 4, base - h - 28 * z); g.lineTo(x + w * (k + 1) / 4, base - h); }
-      g.lineTo(x + w, base + 400 * z); g.fill();
-      if (i % 2) g.fillRect(x + w * 0.2, base - h - 130 * z, 16 * z, 140 * z);
-    }
-    void s; void ox;
-  }
-
-  unit(s, u, pos, dt, active, info) {
-    const g = this.g, team = OBRAT[s.teams[u.team].obrat];
-    let v = this.seen.get(u.id);
-    if (!v) this.seen.set(u.id, v = { faza: 0, x: u.x, y: u.y, rot: 0, out: 0, hit: 0, hodi: 0 });
+  enota(s, u, pos, dt, active, info, tocke) {
+    const S = this.S, ekipa = s.teams[u.team].obrat;
+    let v = this.seen.get(u.id); if (!v) this.seen.set(u.id, v = spomin(u));
     let [x, y] = pos(u.id, u.x, u.y);
-    if (u.m === 'tla' && Math.abs(v.y - y) < 14) y = v.y + (y - v.y) * Math.min(1, dt * 26);     // stopnice terena se zgladijo
-    const dx = x - v.x; v.x = x; v.y = y;
-    v.hodi = u.m === 'tla' && Math.abs(dx) > 0.02 ? 6 : v.hodi - 1;
-    v.faza += Math.abs(dx) * 0.34; v.rot = u.m === 'leti' ? v.rot + u.vx * dt * 0.05 : 0;
+    if (u.m === 'tla' && v.prej === 'tla' && Math.abs(v.y - y) < 14 && dt) y = v.y + (y - v.y) * Math.min(1, dt * 26);     // stopnice terena se zgladijo
     if (u.m === 'ven') {
       v.out += dt;
-      const k = u.out === 'voda' ? 1.2 : 2.6;
-      if (v.out > k) return;
-      g.save(); g.globalAlpha = Math.min(1, (k - v.out) * 1.5); g.translate(x, y + (u.out === 'voda' ? v.out * 26 : 0));
-      lik(g, { barva: team.barva, znak: team.znak, dir: u.dir, a: 0, m: 'tla', faza: 0, hodi: false, sedi: u.out !== 'voda' });
-      if (u.out !== 'voda') { g.font = '9px sans-serif'; g.textAlign = 'center'; g.fillText('🥪', u.dir * 9, -9 - Math.abs(Math.sin(v.out * 5)) * 3); }
-      g.restore();
+      if (u.out === 'voda') { if (v.out < 1.6) { v.zadet = 1; lik(S, { ...poza(v, { ...u, m: 'leti' }), rot: 0.5 * u.dir + Math.sin(v.out * 3) * 0.3 }, { x, y: y + v.out * 24, dir: u.dir, ekipa, zdravje: 0.5 }); v.t += dt; } return; }
+      const p = pozaMalica(v); if (!p) return;
+      if (p.kavelj) { const ky = y + p.y - 25 - (1 - p.kavelj) * 240; S.trak('vrv', x, ky - 700, x, ky - 6, 1.5); S.del('kavelj', [0, 1.1, -1.1, 0, x + 2.2, ky - 7]); }
+      lik(S, p, { x, y, dir: u.dir, ekipa, zdravje: 0.2 });
       return;
     }
     v.out = 0;
+    const stop = korak(v, u, x, y, dt), P = this.teren.p;
+    if (stop) { this.fx.prah(x - u.dir * 2, y, 1, 10); this.o.naKorak?.(u, P.snov(x, y + 2)); }
+    // mehka senca na tleh
+    let g = 0; while (g < 46 && !P.snov(x, y + 1 + g)) g += 2;
+    if (g < 46) { const k = 1 - g / 46; S.kos('krogla', x, y + g + 0.6, 0, 0.62 * (0.6 + k * 0.4), 0.13, [0, 0, 0, 0.55 * k]); }
+    let vrv = null;
     if (u.rope) {
-      g.strokeStyle = '#e8d9a8'; g.lineWidth = 1.5; g.beginPath();
-      u.rope.p.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b)));
-      g.lineTo(x, y - 11); g.stroke();
-      const [a, b] = u.rope.p[0]; g.fillStyle = '#c9d3e6'; g.beginPath(); g.arc(a, b, 2.4, 0, TAU); g.fill();
+      const r = u.rope.p, n = r.length;
+      for (let i = 1; i < n; i++) S.trak('vrv', r[i - 1][0], r[i - 1][1], r[i][0], r[i][1], 1.7);
+      vrv = r[n - 1]; const [a, b] = r[0], c = n > 1 ? r[1] : [x, y - 11], q = Math.atan2(b - c[1], a - c[0]); this._konec = [a, b, q];
     }
-    if (active && info?.aim?.show) this.aim(s, u, x, y, info.aim);
-    g.save(); g.translate(x, y);
-    const w = active && s.stage !== 'umik' ? s.teams[u.team].w : null;
-    lik(g, { barva: team.barva, znak: team.znak, dir: u.dir, a: rad(u.a), m: u.m, faza: v.faza, hodi: v.hodi > 0, orozje: w, vrtenje: v.rot });
-    g.restore();
+    const zmaga = s.stage === 'konec' && s.winner === u.team, orozje = active && (s.stage === 'poteza' || s.stage === 'priprava' || (s.stage === 'umik' && (v.sunek > 0 || v.zamah > 0))) ? s.teams[u.team].w : null;
+    const p = poza(v, u, { orozje, zmaga }), o = { x, y, dir: u.dir, ekipa, zdravje: v.hp / s.cfg.hp, vrv, blisk: v.zadet > 0.75 ? (v.zadet - 0.75) * 3 : 0 };
+    if (vrv) { // vrv do roke, nato lik čez njo
+      const dx = vrv[0] - x, dy = vrv[1] - (y - 11), L = Math.hypot(dx, dy) || 1; S.trak('vrv', vrv[0], vrv[1], x + dx / L * 7 + u.dir * 1.5, y - 11 + dy / L * 7, 1.7); const [a, b, q] = this._konec; S.kos('kavelj', a, b, q, 0.7, 0.7);
+    }
+    lik(S, p, o);
+    tocke.push({ u, x, y: y - BODY_H - 4 + p.y, hp: v.hp });
   }
 
-  aim(s, u, x, y, aim) {
-    const g = this.g, w = WEAPON[s.teams[u.team].w], a = rad(u.a), cx = x, cy = y - 11, c = Math.cos(a), q = -Math.sin(a);
+  namera(s, u, [x, y], aim) {
+    const V = this.V, w = WEAPON[s.teams[u.team].w], a = rad(u.a), cx = x, cy = y - 11, c = Math.cos(a), q = -Math.sin(a), px = 1 / Math.max(0.6, U.uPogled.value.z * this.w / 2);
+    const crtice = (L, od, barva) => { for (let d = od; d < L; d += 7) V.trak('poln', cx + c * d, cy + q * d, cx + c * Math.min(L, d + 3.6), cy + q * Math.min(L, d + 3.6), 1.1, barva); };
     if (w.kind === 'izstrelek') {
       const pts = preview(s, { ...u, x, y }, w, u.a, aim.p);
-      g.fillStyle = '#fff';
-      for (let i = 3; i < pts.length; i += 3) { g.globalAlpha = 0.95 - i / pts.length * 0.6; g.beginPath(); g.arc(pts[i][0], pts[i][1], 1.7 - i / pts.length * 0.7, 0, TAU); g.fill(); }
-      g.globalAlpha = 1;
-      // merilnik moči vzdolž cevi
-      g.lineWidth = 5; g.lineCap = 'butt'; g.strokeStyle = 'rgba(8,10,26,.4)'; g.beginPath(); g.moveTo(cx + c * 18, cy + q * 18); g.lineTo(cx + c * 62, cy + q * 62); g.stroke();
-      g.lineWidth = 3; g.strokeStyle = `hsl(${100 - aim.p} 95% 58%)`; g.beginPath(); g.moveTo(cx + c * 18, cy + q * 18); g.lineTo(cx + c * (18 + aim.p * 0.44), cy + q * (18 + aim.p * 0.44)); g.stroke();
+      for (let i = 3; i < pts.length; i += 2) { const k = i / pts.length, r = (1.05 - k * 0.5) * (0.6 + px * 0.7); V.kos('pika', pts[i][0], pts[i][1], 0, r, r, [1, 1, 1, 0.95 - k * 0.65]); }
+      // merilnik moči: klin vzdolž cevi, od zelene do rdeče
+      const n = 12, m = aim.p / 100 * n;
+      for (let i = 0; i < n; i++) { const d = 19 + i * 3.4, h = 1.5 + i * 0.3, on = i < m, k = i / n, barva = on ? [Math.min(1, k * 2.2) + 0.25, Math.min(1, (1 - k) * 1.9), 0.18, 1] : [0.05, 0.07, 0.15, 0.55]; V.kos('poln', cx + c * d, cy + q * d, -a, 1.25, h, barva); }
     } else if (w.kind === 'vrv') {
-      const h = hookPoint(s.T, u, u.a), L = h ? h.d : 90;
-      g.setLineDash([3, 5]); g.lineWidth = 1.3; g.strokeStyle = h ? '#9dffb0' : 'rgba(255,140,140,.8)'; g.beginPath(); g.moveTo(cx + c * 14, cy + q * 14); g.lineTo(cx + c * L, cy + q * L); g.stroke(); g.setLineDash([]);
-      if (h) { g.beginPath(); g.arc(h.x, h.y, 4, 0, TAU); g.stroke(); }
-    } else {
-      const L = w.kind === 'blizina' ? w.reach + 8 : 90;
-      g.setLineDash([2, 4]); g.lineWidth = 1.4; g.strokeStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.moveTo(cx + c * 14, cy + q * 14); g.lineTo(cx + c * L, cy + q * L); g.stroke(); g.setLineDash([]);
-    }
+      const h = hookPoint(s.T, u, u.a), L = h ? h.d : 90; crtice(L, 14, h ? [0.5, 1, 0.65, 0.95] : [1, 0.5, 0.5, 0.75]);
+      if (h) V.kos('obroc', h.x, h.y, 0, 0.42 + Math.sin(this.t * 7) * 0.05, 0.42 + Math.sin(this.t * 7) * 0.05, [0.7, 1.6, 0.9, 1]);
+    } else if (w.kind === 'blizina') { const r = w.reach / 2 + 2; V.kos('obroc', x + c * r, cy + q * r, 0, r / 15, r / 15, [1.3, 1.15, 0.8, 0.5]); crtice(w.reach + 8, 16, [1, 1, 1, 0.8]); } else { crtice(96, 18, [1, 1, 1, 0.85]); V.kos('pika', cx + c * 104, cy + q * 104, 0, 1, 1, [1.4, 0.6, 0.4, 1]); }
   }
 
-  shot(q, x, y, dt) {
-    const g = this.g;
+  izstrelek(q, x, y, dt, luci) {
+    const S = this.S, F = this.fx;
     if (q.w === 'kovicnik') {
-      const a = Math.atan2(q.vy, q.vx);
-      if (dt) this.add({ k: 'dim', x, y, r: 3, life: 0.5 });
-      g.save(); g.translate(x, y); g.rotate(a);
-      g.fillStyle = '#d8e2f0'; g.fillRect(-6, -2, 10, 4); g.fillStyle = '#ff5a3c'; g.beginPath(); g.moveTo(4, -2.4); g.lineTo(9, 0); g.lineTo(4, 2.4); g.fill();
-      g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(-6, -1.6); g.lineTo(-10 - Math.random() * 4, 0); g.lineTo(-6, 1.6); g.fill(); g.restore();
+      const a = Math.atan2(q.vy, q.vx), c = Math.cos(a), d = Math.sin(a), bx = x - c * 8, by = y - d * 8;
+      if (dt) { F.dodaj({ k: 'dim1', x: bx, y: by, vx: -c * 12, vy: -d * 12 - 6, u: 1.5, s0: 0.13, s1: 0.6, c0: [0.86, 0.84, 0.86], a: 0.6, zivi: 1.1, rot: q.t, veter: 0.7, lit: 1 }); F.iskre(bx, by, 1, 90, [2.6, 1.3, 0.35], 0.25, a + Math.PI, 0.4); }
+      const m = 0.9 + 0.25 * Math.sin(q.t * 2.1); S.kos('krogla', bx, by, 0, 0.9, 0.9, [1.3, 0.6, 0.2, 0.8], 0, 1); S.kos('plamen', bx - c * 3, by - d * 3, a, 0.42 * m, 0.17, [3, 1.9, 0.7], 0, 1);
+      S.kos('raketa', x, y, a, 0.92, 0.92); luci.push({ x: bx, y: by, r: 150, k: 0.75, c: [1.7, 0.95, 0.4] });
     } else {
-      g.save(); g.translate(x, y - 3); g.rotate(q.mir ? 0 : q.t * 0.18 * Math.sign(q.vx || 1));
-      g.fillStyle = q.fuse < 60 && q.fuse % 16 < 8 ? '#fff' : '#c0563a'; g.beginPath(); g.roundRect(-3.4, -4.2, 6.8, 8.4, 1.6); g.fill(); g.fillStyle = '#e8edf5'; g.fillRect(-3.4, -2, 6.8, 1); g.fillRect(-3.4, 1.2, 6.8, 1); g.restore();
-      g.fillStyle = '#fff'; g.strokeStyle = '#0a0c1e'; g.lineWidth = 2; g.font = `700 9px ${FONT}`; g.textAlign = 'center'; const n = String(Math.ceil(q.fuse / 60)); g.strokeText(n, x, y - 11); g.fillText(n, x, y - 11);
+      const f = q.fuse / 60, hit = q.fuse < 60 && q.fuse % 16 < 8 ? 2.2 : 1, r = q.mir ? 0 : q.t * 0.18 * Math.sign(q.vx || 1);
+      S.kos('sod', x, y - 3, r, 0.86, 0.86, [hit, hit, hit, 1], 1);
+      const tx = x + Math.sin(r) * 5, ty = y - 3 - Math.cos(r) * 5; if (dt) F.iskre(tx, ty, 1, 60, [3, 1.8, 0.6], 0.2, -Math.PI / 2, 1.4);
+      S.kos('krogla', tx, ty, 0, 0.32, 0.32, [2.4, 1.3, 0.4], 0, 1); luci.push({ x: tx, y: ty, r: 80, k: 0.5, c: [1.5, 0.9, 0.4] });
+      const n = Math.ceil(f); for (let i = 0; i < n; i++) this.V.kos('pika', x + (i - (n - 1) / 2) * 4.6, y - 15, 0, 0.95, 0.95, n <= 1 ? [1.6, 0.4, 0.3, 1] : [1, 0.9, 0.5, 1]);
     }
   }
-
-  effects(dt) {
-    const g = this.g;
-    this.fx = this.fx.filter(f => (f.t += dt) < f.life);
-    for (const f of this.fx) {
-      const q = f.t / f.life;
-      if (f.k === 'delec') { f.vy += f.g * dt; f.x += f.vx * dt; f.y += f.vy * dt; g.globalAlpha = 1 - q; g.fillStyle = f.col; g.fillRect(f.x - f.r / 2, f.y - f.r / 2, f.r, f.r); }
-      else if (f.k === 'dim') { g.globalAlpha = 0.35 * (1 - q); g.fillStyle = '#dfe3ee'; g.beginPath(); g.arc(f.x, f.y - f.t * 14, f.r * (1 + q), 0, TAU); g.fill(); }
-      else if (f.k === 'pok') {
-        const r = f.r * (0.5 + q * 0.9); g.globalAlpha = 1 - q; const c = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
-        c.addColorStop(0, '#fff6d0'); c.addColorStop(0.45, '#ffb347'); c.addColorStop(1, 'rgba(255,80,30,0)'); g.fillStyle = c; g.beginPath(); g.arc(f.x, f.y, r, 0, TAU); g.fill();
-        g.strokeStyle = '#fff'; g.lineWidth = 1.5 * (1 - q); g.beginPath(); g.arc(f.x, f.y, f.r * (0.6 + q * 1.4), 0, TAU); g.stroke();
-      } else if (f.k === 'zarek') { g.globalAlpha = 1 - q; g.strokeStyle = '#ffe9a0'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(f.x, f.y); g.lineTo(f.x1, f.y1); g.stroke(); }
-      else if (f.k === 'zamah') { g.globalAlpha = 1 - q; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(f.x, f.y, 6 + q * 12, 0, TAU); g.stroke(); }
-      else if (f.k === 'mimo') { g.globalAlpha = 1 - q; g.strokeStyle = '#ff9d9d'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(f.x, f.y); g.lineTo(f.x + Math.cos(f.a) * 260, f.y - Math.sin(f.a) * 260); g.stroke(); }
-      g.globalAlpha = 1;
-    }
-  }
-
-  water(s, cam) {
-    const g = this.g, a = cam.toWorld(-20, 0).x, b = cam.toWorld(cam.w + 20, 0).x, end = cam.toWorld(0, cam.h + 30).y;
-    if (end < s.water - 6) return;
-    for (const [k, col, sp, off] of [[1, 'rgba(60,140,200,.55)', 1.3, -3], [2, 'rgba(24,82,150,.82)', -0.9, 2]]) {
-      g.fillStyle = col; g.beginPath(); g.moveTo(a, end);
-      for (let x = a; x <= b + 8; x += 8) g.lineTo(x, s.water + off + Math.sin(x * 0.035 * k + this.t * sp * 2) * 2.4);
-      g.lineTo(b + 8, end); g.fill();
-    }
-  }
-
-  labels(s, cam, pos, act) {
-    const g = this.g;
-    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    for (const u of s.units) {
-      if (u.m === 'ven') continue;
-      const [x, y] = pos(u.id, u.x, u.y), p = cam.toScreen(x, y - BODY_H - 6), team = OBRAT[s.teams[u.team].obrat];
-      if (p.x < -60 || p.x > cam.w + 60) continue;
-      const big = cam.z > 0.75;
-      g.lineWidth = 3.5; g.strokeStyle = 'rgba(8,10,26,.85)'; g.lineJoin = 'round';
-      g.font = `700 ${big ? 16 : 13}px ${FONT}`; g.strokeText(u.hp, p.x, p.y); g.fillStyle = u.hp <= 30 ? '#ff8f8f' : '#fff'; g.fillText(u.hp, p.x, p.y);
-      if (big) { g.font = `700 13px ${FONT}`; g.strokeText(u.name, p.x, p.y - 15); g.fillStyle = team.barva; g.fillText(u.name, p.x, p.y - 15); }
-      if (u === act && s.stage !== 'umiritev' && s.stage !== 'obracun') {
-        const yy = p.y - (big ? 32 : 18) - Math.abs(Math.sin(this.t * 4)) * 5;
-        g.fillStyle = team.barva; g.beginPath(); g.moveTo(p.x - 7, yy - 9); g.lineTo(p.x + 7, yy - 9); g.lineTo(p.x, yy); g.closePath(); g.stroke(); g.fill();
+  /** Dim iz dimnikov srednje plasti ozadja: čas določi položaj, delcev ni treba hraniti. */
+  dimniki(cam, v) {
+    if (this.q.plasti < 2) return;
+    const { x: f, y: k, z: w, w: h } = this.okolje.plasti[1].material.uniforms.uL.value, m = w / 2048;
+    DIMNIKI.forEach(([px, py], i) => {
+      const y0 = cam.y + (py * m - h - (cam.y - 430) * k) / f, n = Math.ceil((v.x0 - cam.x) * f / w + (cam.x * k - px * m) / w);
+      for (let q = n - 1; ; q++) {
+        const x0 = cam.x + (px * m + q * w - cam.x * k) / f; if (x0 > v.x1 + 60) break;
+        for (let j = 0; j < 8; j++) { const t = (this.t * 0.05 + j / 8 + i * 0.37) % 1; this.Z.kos(j % 2 ? 'dim1' : 'dim2', x0 + (U.uVeter.value * t * 8 + t * 22) / f, y0 - t * 120 / f, t * 2 + j, (0.5 + t * 2.4) / f, (0.4 + t * 1.8) / f, [0.86, 0.66, 0.68, Math.min(1, t * 6) * (1 - t) * 0.5]); }
       }
-    }
+    });
   }
-
+  /** Drobni prah v zraku pokaže smer in moč vetra. */
+  veter(s, v, dt) {
+    this.vx = (this.vx || 0) + s.wind * 11 * dt + 3 * dt;
+    const n = Math.round(46 * this.q.gostota), w = v.x1 - v.x0 + 40, h = v.y1 - v.y0 + 40, m = (a, b) => ((a % b) + b) % b;
+    for (let i = 0; i < n; i++) { const g = 0.6 + (i % 5) * 0.16, x = v.x0 - 20 + m(i * 173.7 + this.vx * g - v.x0, w), y = v.y0 - 20 + m(i * 97.3 + Math.sin(this.t * 0.6 + i) * 9 + this.t * 5 * g - v.y0, h); if (this.teren.p.snov(x, y) || y > s.water) continue; this.S.kos('krogla', x, y, 0, 0.055 + Math.abs(s.wind) * 0.006, 0.05, [1.5, 1.05, 0.6, 0.34], 0, 1); }
+  }
   debug(s) {
-    const g = this.g;
-    g.lineWidth = 0.7;
-    for (const u of s.units) {
-      if (u.m === 'ven') continue;
-      g.strokeStyle = { tla: '#3f8', zrak: '#4df', leti: '#f55', vrv: '#fd3' }[u.m]; g.strokeRect(u.x - 6, u.y - BODY_H, 12, BODY_H);
-      g.beginPath(); g.moveTo(u.x, u.y - 11); g.lineTo(u.x + u.vx * 0.15, u.y - 11 + u.vy * 0.15); g.stroke();
-      if (u.rope) for (const [a, b] of u.rope.p) { g.beginPath(); g.arc(a, b, 3, 0, TAU); g.stroke(); }
-    }
-    for (const q of s.shots) { g.strokeStyle = '#f0f'; g.beginPath(); g.arc(q.x, q.y, 2, 0, TAU); g.stroke(); }
+    const V = this.V, okvir = (x0, y0, x1, y1, c) => { V.trak('poln', x0, y0, x1, y0, 0.6, c); V.trak('poln', x0, y1, x1, y1, 0.6, c); V.trak('poln', x0, y0, x0, y1, 0.6, c); V.trak('poln', x1, y0, x1, y1, 0.6, c); };
+    for (const u of s.units) { if (u.m === 'ven') continue; const c = { tla: [0.2, 1, 0.5], zrak: [0.3, 0.9, 1], leti: [1, 0.3, 0.3], vrv: [1, 0.8, 0.2] }[u.m]; okvir(u.x - 6, u.y - BODY_H, u.x + 6, u.y, c); V.trak('poln', u.x, u.y - 11, u.x + u.vx * 0.15, u.y - 11 + u.vy * 0.15, 0.6, c); }
+    for (const q of s.shots) okvir(q.x - 2, q.y - 2, q.x + 2, q.y + 2, [1, 0, 1]);
+  }
+  info() { return { klici: this.gl.info.render.calls, delci: this.fx.d.length, ploscice: this.S.n, dpr: this.dpr }; }
+  /** Ob izgubi konteksta: Three.js pozabi stare ročaje, ob naslednjem izrisu vse naloži znova. */
+  sprosti() {
+    const tex = v => { if (v?.isTexture) v.dispose(); else if (Array.isArray(v)) v.forEach(tex); };
+    this.scena.traverse(m => { if (!m.isMesh) return; m.geometry.dispose(); m.material.dispose(); for (const u of Object.values(m.material.uniforms || {})) tex(u.value); });
+    this.post?.dispose();
+  }
+  dispose() {
+    this.c.removeEventListener('webglcontextlost', this.lost); this.c.removeEventListener('webglcontextrestored', this.found);
+    this.napisi.pocisti(); for (const q of [this.teren, this.atlas, this.okolje, this.post, this.S, this.Z, this.V, this.sum]) q?.dispose();
+    this.gl.dispose();
   }
 }
