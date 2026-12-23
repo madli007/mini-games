@@ -37,7 +37,6 @@ export const HUB_ART = {
   'rusilec': { f: 'rusilec.webp', v: '8eeda50a' },
   'skoki': { f: 'skoki.webp', v: '7d41b1a2' },
   'svetisce': { f: 'svetisce.webp', v: 'a1956de7' },
-  'topovi': { f: 'topovi.webp', v: '060a8aba' },
   'ustavi-uro': { f: 'ustavi-uro.webp', v: 'ab2224ed' },
   'vrazja-gostilna': { f: 'vrazja-gostilna.webp', v: '336e00e2' },
   'zaporedje': { f: 'zaporedje.webp', v: '06a505b2' },

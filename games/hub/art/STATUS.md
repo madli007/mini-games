@@ -2,9 +2,9 @@
 
 Ustvari: `node tools/art.mjs status hub` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
 
-**39 slik:** ✅ 39 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
+**39 slik:** ✅ 38 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 1 manjka
 
-**Vse slike so narejene.**
+**Naslednji zagon:** `node tools/art.mjs run hub --next 8` → aluminijada
 
 ## Zadnji zagoni
 
@@ -46,6 +46,7 @@ Ustvari: `node tools/art.mjs status hub` (ne urejaj ročno). Potek: CLAUDE.md �
 | `minigolf3d` | Minigolf 3D | ✅ ok |  |
 | `alu-obramba` | Alu obramba | ✅ ok |  |
 | `optikova-hisa` | Optikova hiša | ✅ ok |  |
+| `vrazja-gostilna` | Vražja gostilna | ✅ ok |  |
 
 ## Kmalu (neobvezno)
 
@@ -53,7 +54,7 @@ Ustvari: `node tools/art.mjs status hub` (ne urejaj ročno). Potek: CLAUDE.md �
 |---|---|---|---|
 | `bomba-arena` | Bomba arena | ✅ ok |  |
 | `lane-wars` | Lane wars skozi dobe | ✅ ok |  |
-| `topovi` | Topovi na terenu | ✅ ok |  |
+| `aluminijada` | Aluminijada | ⬜ manjka |  |
 | `pescena-ura` | Peščena ura | ✅ ok |  |
 | `kleti` | Grajske kleti | ✅ ok |  |
 | `plemena` | Plemena | ✅ ok |  |
@@ -65,5 +66,4 @@ Ustvari: `node tools/art.mjs status hub` (ne urejaj ročno). Potek: CLAUDE.md �
 | `risi-ugibaj` | Riši in ugibaj | ✅ ok |  |
 | `kviz` | Kviz | ✅ ok |  |
 | `izdajalec` | Kdo je izdajalec | ✅ ok |  |
-| `vrazja-gostilna` | Vražja gostilna | ✅ ok |  |
 | `retro-arkada` | Retro arkada | ✅ ok |  |

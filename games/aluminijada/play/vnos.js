@@ -1,0 +1,166 @@
+/* ALUMINIJADA — vnos.js: tipkovnica, miška in dotik → isti vnosi za motor { m, c }. Namerjanje: smer potega = smer strela, dolžina = moč. */
+import { WEAPON, WEAPONS } from '../data/weapons.js';
+import { activeUnit } from '../engine/turn.js';
+import { LEVO, DESNO, SKOK, GOR, DOL } from '../engine/unit.js';
+
+const KEYS = { ArrowLeft: LEVO, KeyA: LEVO, ArrowRight: DESNO, KeyD: DESNO, Enter: SKOK, NumpadEnter: SKOK, KeyW: SKOK, ArrowUp: GOR, ArrowDown: DOL };
+const CHARGE = 100 / 80;        // moč na korak: polna v 1,3 s
+const norm = a => ((a % 1024) + 1024) % 1024;
+
+export class Vnos {
+  /** h: { state(), cam, active(): sme igralec igrati, onArmory(), onHint(txt), onLock(bool), onStart(): tipka med predajo } */
+  constructor(canvas, h) {
+    this.c = canvas; this.h = h; this.held = new Map(); this.q = []; this.aim = null; this.charge = null; this.locked = false; this.pw = 0; this.hold = 0; this.frac = 0; this.src = 'tipke';
+    this.ptr = new Map(); this.offs = [];
+    const on = (el, t, f, o) => { el.addEventListener(t, f, o); this.offs.push(() => el.removeEventListener(t, f, o)); };
+    on(window, 'keydown', e => this.key(e, true)); on(window, 'keyup', e => this.key(e, false));
+    on(window, 'blur', () => this.clear());
+    on(canvas, 'pointerdown', e => this.down(e)); on(canvas, 'pointermove', e => this.move(e));
+    on(canvas, 'pointerup', e => this.up(e)); on(canvas, 'pointercancel', e => this.up(e, true));
+    on(canvas, 'contextmenu', e => e.preventDefault());
+    on(canvas, 'wheel', e => { e.preventDefault(); const p = this.at(e); h.cam.zoomAt(Math.exp(-e.deltaY * 0.0012), p.x, p.y); }, { passive: false });
+  }
+  destroy() { this.offs.forEach(f => f()); }
+  clear() { this.held.clear(); this.charge = null; this.pw = 0; this.ptr.clear(); }
+  /** Nova poteza: brez ostankov prejšnje. */
+  reset() { this.clear(); this.q = []; this.aim = null; this.lock(false); }
+  lock(v) { if (this.locked !== v) { this.locked = v; this.h.onLock?.(v); } }
+  at(e) { const r = this.c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  get weapon() { const s = this.h.state(), u = activeUnit(s); return u ? WEAPON[s.teams[u.team].w] : null; }
+  get ready() { return this.h.active() && this.h.state().stage === 'poteza'; }
+  /** Trenutno namerjena vrednost (še neposlana ali iz stanja). */
+  get now() { const s = this.h.state(), u = activeUnit(s); return this.aim || { a: u.a, p: s.teams[u.team].p }; }
+
+  cmd(c) { if (this.ready) this.q.push(c); }
+  fire() {
+    if (!this.ready) return;
+    const u = activeUnit(this.h.state()), w = this.weapon, n = { ...this.now };
+    if (w.kind === 'vrv' && this.src === 'tipke' && u.m !== 'tla') n.a = (Math.abs(u.vx) > 5 ? u.vx > 0 : u.dir > 0) ? 128 : 384;   // na vrvi ↑ ↓ navijata, zato se kljuka vrže pod 45° v smeri gibanja
+    this.aim = null;
+    this.q.push({ k: 'ogenj', ...n });
+  }
+
+  /* ---------- tipkovnica ---------- */
+  key(e, on) {
+    if (e.target.closest?.('input, select, textarea, .mg-modal')) return;
+    const k = KEYS[e.code];
+    if (!this.h.active()) { if (on && !e.repeat && (e.code === 'Space' || e.code === 'Enter') && !e.target.closest?.('button')) { e.preventDefault(); this.h.onStart?.(); } if (!on) this.held.delete(e.code); return; }
+    if (k) { e.preventDefault(); if (on) this.held.set(e.code, k); else this.held.delete(e.code); if (on && (k === GOR || k === DOL)) { this.src = 'tipke'; } if (on && k & (LEVO | DESNO)) this.lock(false); return; }
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (on && e.repeat) return;
+      const w = this.weapon;
+      if (!w?.moc) { if (on) this.fire(); return; }
+      if (on) { if (this.ready && activeUnit(this.h.state()).m === 'tla') this.charge = 0; }
+      else if (this.charge != null) this.shoot();
+      return;
+    }
+    if (!on || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'KeyQ') this.h.onArmory();
+    else if (e.code === 'KeyC') this.h.cam.recenter();
+    else if (e.code === 'KeyT') this.fuse();
+    else if (e.code === 'Escape' && this.locked) this.lock(false);
+    else if (/^Digit[1-9]$/.test(e.code)) { const w = WEAPONS[+e.code[5] - 1]; if (w) this.cmd({ k: 'orozje', id: w.id }); }
+  }
+  fuse(n) { const s = this.h.state(), u = activeUnit(s); if (u && this.weapon?.fuse) this.cmd({ k: 'cas', n: n || s.teams[u.team].fuse % 5 + 1 }); }
+  shoot() { const p = Math.max(1, Math.round(this.charge)); this.charge = null; this.aim = { a: this.now.a, p }; this.fire(); }
+
+  /* ---------- gumbi na zaslonu ---------- */
+  /** Gumb s tipko motorja (hoja, skok, ↑ ↓). */
+  button(el, bit) {
+    const set = on => e => { e.preventDefault(); if (on) { try { el.setPointerCapture(e.pointerId); } catch { /* navidezni kazalec */ } this.held.set(el, bit); this.src = 'dotik'; } else this.held.delete(el); el.classList.toggle('is-down', on); };
+    el.addEventListener('pointerdown', set(true)); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, set(false));
+    el.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  /** Gumb za moč ±. */
+  powerButton(el, d) {
+    const set = on => e => { e.preventDefault(); if (on) try { el.setPointerCapture(e.pointerId); } catch { /* navidezni kazalec */ } this.pw = on ? d : 0; this.pwT = 0; el.classList.toggle('is-down', on); };
+    el.addEventListener('pointerdown', set(true)); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, set(false));
+    el.addEventListener('contextmenu', e => e.preventDefault());
+  }
+
+  /* ---------- miška in dotik na polju ---------- */
+  down(e) {
+    e.preventDefault(); document.activeElement?.blur?.();
+    try { this.c.setPointerCapture(e.pointerId); } catch { /* navidezni kazalec */ }
+    const p = this.at(e), mode = e.button === 2 || e.button === 1 ? 'pogled' : this.ready ? 'meri' : 'pogled';
+    this.src = e.pointerType === 'mouse' ? 'miska' : 'dotik';
+    this.ptr.set(e.pointerId, { ...p, x0: p.x, y0: p.y, mode, btn: e.button, moved: false, old: this.ready ? { ...this.now } : null, was: this.locked });
+    if (this.ptr.size === 2 && e.pointerType !== 'mouse') {        // drugi prst: pogled namesto namerjanja
+      for (const q of this.ptr.values()) { if (q.mode === 'meri' && q.moved && q.old) { this.aim = q.old; this.lock(q.was); } q.mode = 'prsta'; }
+    }
+  }
+  move(e) {
+    const p = this.at(e), q = this.ptr.get(e.pointerId);
+    if (!q) { if (e.pointerType === 'mouse') this.hover(p); return; }
+    const dx = p.x - q.x, dy = p.y - q.y;
+    if (q.mode === 'prsta' && this.ptr.size >= 2) {
+      const [a, b] = [...this.ptr.values()], d0 = Math.hypot(a.x - b.x, a.y - b.y);
+      q.x = p.x; q.y = p.y;
+      const d1 = Math.hypot(a.x - b.x, a.y - b.y);
+      this.h.cam.pan(dx / 2, dy / 2);
+      if (d0 > 20 && d1 > 20) this.h.cam.zoomAt(d1 / d0, (a.x + b.x) / 2, (a.y + b.y) / 2);
+      return;
+    }
+    q.x = p.x; q.y = p.y;
+    const len = Math.hypot(p.x - q.x0, p.y - q.y0);
+    if (!q.moved && len < 10) return;
+    q.moved = true;
+    if (q.mode === 'pogled') { this.h.cam.pan(dx, dy); return; }
+    if (q.mode !== 'meri' || !this.ready) return;
+    const full = Math.max(110, Math.min(this.h.cam.w, this.h.cam.h) * 0.36);
+    this.aim = { a: norm(Math.round(Math.atan2(-(p.y - q.y0), p.x - q.x0) * 512 / Math.PI)), p: Math.max(1, Math.min(100, Math.round((len - 10) / full * 100))) };
+    this.lock(true);
+  }
+  up(e, cancel) {
+    const q = this.ptr.get(e.pointerId);
+    this.ptr.delete(e.pointerId);
+    if (!q || cancel || q.moved || q.mode === 'prsta') return;
+    if (q.btn === 2) { this.h.onArmory(); return; }
+    if (q.mode !== 'meri' || e.pointerType !== 'mouse') return;       // dotik nikoli ne ustreli sam
+    if (!this.weapon.moc || this.locked) this.fire(); else this.h.onHint('Potegni za smer in moč ali drži preslednico');
+  }
+  /** Premik miške brez gumba: kot od kovinarja proti kazalcu. */
+  hover(p) {
+    if (!this.ready || this.locked || this.charge != null) return;
+    const u = activeUnit(this.h.state()), w = this.h.cam.toWorld(p.x, p.y);
+    if (u.m === 'tla' && [...this.held.values()].some(b => b & (LEVO | DESNO))) return;
+    this.src = 'miska';
+    this.aim = { a: norm(Math.round(Math.atan2(u.y - 11 - w.y, w.x - u.x) * 512 / Math.PI)), p: this.now.p };
+  }
+
+  /* ---------- vnos za en korak ---------- */
+  sample() {
+    const s = this.h.state(), u = activeUnit(s);
+    let m = 0;
+    for (const b of this.held.values()) m |= b;
+    if (!u || !this.h.active()) return { m: 0, c: null };
+    if (s.stage !== 'poteza') { this.charge = null; this.aim = null; this.q = []; if (this.locked) this.lock(false); return { m, c: null }; }
+    if (u.m !== 'vrv') {
+      const d = (m & GOR ? 1 : 0) - (m & DOL ? 1 : 0);
+      if (d) {
+        // prvi pritisk premakne za eno enoto (0,35°), držanje pospešuje
+        this.frac += this.hold === 0 ? 1 : this.hold < 14 ? 0 : Math.min(4.5, 0.3 + (this.hold - 14) * 0.05); this.hold++;
+        const n = Math.floor(this.frac); this.frac -= n;
+        if (n) {
+          const now = this.now, right = u.dir > 0;
+          let e = norm(right ? now.a : 512 - now.a); if (e > 512) e -= 1024;
+          e = Math.max(-256, Math.min(256, e + d * n));
+          this.aim = { a: norm(right ? e : 512 - e), p: now.p };
+        }
+      } else { this.hold = 0; this.frac = 0; }
+    }
+    if (this.pw) {
+      const t = this.pwT++;
+      if (t === 0 || (t > 16 && t % (t > 60 ? 1 : 3) === 0)) this.aim = { a: this.now.a, p: Math.max(1, Math.min(100, this.now.p + this.pw)) };
+    }
+    if (this.charge != null) {
+      if (u.m !== 'tla') this.charge = null;
+      else { this.charge = Math.min(100, this.charge + CHARGE); if (s.clock <= 2) this.shoot(); }
+    }
+    let c = null;
+    if (this.q.length) c = this.q.shift();
+    else if (this.aim) { const a = this.aim; this.aim = null; if (a.a !== u.a || a.p !== s.teams[u.team].p) c = { k: 'meri', ...a }; }
+    return { m, c };
+  }
+}

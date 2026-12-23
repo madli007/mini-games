@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a1a">
+<meta name="description" content="Aluminijada — potezna topniška bitka malih kovinarjev iz obratov Impola in Alcada z uničljivim terenom, vetrom in vrvjo.">
+<title>Aluminijada · MINI GAMES</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2320386b'/%3E%3Cpath d='M3 10a5 5 0 0 1 10 0h1v1.5H2V10z' fill='%23ff7a2f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../shared/ui.css">
+<link rel="stylesheet" href="../../shared/cosmetics.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body class="mg al">
+  <main class="mg-container al-menu" id="menu"><div class="mg-empty"><span class="mg-spin"></span> Nalagam …</div></main>
+
+  <section class="al-play mg-hidden" id="play" aria-label="Igra">
+    <canvas id="cv" aria-label="Bojišče"></canvas>
+    <div class="al-top" id="hudTop">
+      <div class="al-teams" id="hudTeams"></div>
+      <div class="al-mid">
+        <div class="al-clock" id="hudClock" aria-label="Čas poteze">45</div>
+        <div class="al-wind" id="hudWind" aria-label="Veter"><span class="al-wind__l"><i></i></span><b>0</b><span class="al-wind__r"><i></i></span></div>
+      </div>
+      <button class="al-ico" id="btnView" type="button" aria-label="Pogled nazaj na kovinarja" title="Nazaj na kovinarja (C)">🎯</button>
+      <button class="al-ico" id="btnPause" type="button" aria-label="Premor">⏸</button>
+    </div>
+    <div class="al-hint" id="hint" role="status"></div>
+    <div class="al-pad" id="pad">
+      <div class="al-pad__move">
+        <button class="al-key" id="kLeft" type="button" aria-label="Levo">◀&#xFE0E;</button>
+        <button class="al-key" id="kRight" type="button" aria-label="Desno">▶&#xFE0E;</button>
+        <button class="al-key al-key--jump" id="kJump" type="button" aria-label="Skok, dvakrat za visok skok">⤒</button>
+      </div>
+      <div class="al-pad__aim">
+        <div class="al-fine" id="fineA"><button class="al-key al-key--s" id="kUp" type="button" aria-label="Kot gor ali krajša vrv">▲&#xFE0E;</button><span id="valA">40°</span><button class="al-key al-key--s" id="kDown" type="button" aria-label="Kot dol ali daljša vrv">▼&#xFE0E;</button></div>
+        <div class="al-fine" id="fineP"><button class="al-key al-key--s" id="kPlus" type="button" aria-label="Več moči">+</button><span id="valP">60</span><button class="al-key al-key--s" id="kMinus" type="button" aria-label="Manj moči">−</button></div>
+        <div class="al-gun">
+          <button class="al-fuse" id="btnFuse" type="button" title="Vžigalnik (T)">⏱ 3 s</button>
+          <button class="al-weapon" id="btnWeapon" type="button" aria-label="Izberi orožje" title="Orožje (Q)"></button>
+          <button class="al-fire" id="btnFire" type="button">Ogenj</button>
+        </div>
+      </div>
+    </div>
+    <div class="al-armory mg-hidden" id="armory" role="dialog" aria-label="Omarica z orožji"></div>
+    <div class="al-over mg-hidden" id="over"></div>
+    <div class="al-debug mg-hidden" id="debug"></div>
+  </section>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

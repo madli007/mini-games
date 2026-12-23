@@ -4209,3 +4209,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Nove mini igre: »Še eno rundo?« (tveganje), »Zamašek v gol« (ekipi) in »Kotaljenje sodov« (eden proti vsem). Skupaj dvanajst, pri dveh igralcih osem.
 - V partiji se nobena mini igra ne ponovi, igri s stranmi nista zapored, naslednja partija v isti sobi pa najprej uporabi igre, ki jih v prejšnji ni bilo. Vaja v meniju je razdeljena po skupinah. Nova dosežka: »Stalni gost« in »Zadnji hip«.
 - Preverjeno: vsi testi 1180/1180; simulacija pred in po (ravnovesje in trajanje enaka); v brskalniku offline solo v treh velikostih, soba štirih in TV s štirimi telefoni, odhod hosta sredi vsake igre. Ni preverjeno: igra z ljudmi, pravi telefon in TV, prava Supabase. Naslednje: faza 11.
+
+## Aluminijada: motor in prva tekma (serija aluminijada, faza 01, 23. 12. 2026)
+
+- Nova igra `games/aluminijada/` (še `"soon"`): ponovljiv motor (uničljiv teren iz posegov, hoja, skok, vrv z ovijanjem, veter, 4 orožja in kljuka, stopnje poteze), karta Dvorišče, tekma dveh obratov na eni napravi, začasen Canvas 2D prikaz, tipkovnica, miška in dotik. Vnos `topovi` je zamenjan z `aluminijada`, stara naslovna slika je odstranjena.
+- Preverjeno: 23 testov igre v 1,1 s ter testi registra, naslovnih slik, nalog in tem (skupaj 40/40); v brskalniku cela tekma 3 proti 3 s tipkovnico (1280×800) in z dotikom (812×375), obe s skriptiranimi pravimi dogodki; pokonci 375×812 namerjanje, vrv, dva prsta in premor; trikrat ista točka s fino nastavitvijo ±; konzola čista. Celotni testi repoja niso bili pognani (po navodilu samo ta igra).
+- Ni preverjeno: igra z ljudmi (občutek gibanja, vrvi, namerjanja), pravi telefon, drugi brskalniki, FPS v vidnem oknu. Naslednje: faza 02.

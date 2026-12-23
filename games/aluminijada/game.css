@@ -1,0 +1,119 @@
+/* ALUMINIJADA — game.css: meni, HUD, gumbi na dotik in okna. */
+body.al { --gt: #ff9a4d; }
+.al-menu { display: flex; flex-direction: column; gap: var(--mg-s4); }
+.al-menu .mg-grid--2 { margin-bottom: var(--mg-s3); }
+.al-hero p { margin: 0; font-size: 19px; }
+.al-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.al-pick button { min-height: 40px; padding: 6px 11px; border-radius: 10px; border: 2px solid var(--mg-line); background: #0b0d22; color: var(--mg-text); font: 700 15px var(--mg-font); cursor: pointer; touch-action: manipulation; }
+.al-pick button span { color: var(--c); }
+.al-pick button[aria-checked='true'] { border-color: var(--c); background: color-mix(in srgb, var(--c) 24%, #0b0d22); }
+.al-pick button:disabled { opacity: .3; cursor: default; }
+.al-help ul { margin: 4px 0 10px; padding-left: 20px; }
+.al-help kbd, .al-item kbd { padding: 0 5px; border: 1px solid var(--mg-line); border-radius: 5px; background: #0b0d22; font: 700 13px var(--mg-font); }
+
+body.al-on { overflow: hidden; position: fixed; inset: 0; overscroll-behavior: none; }
+body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
+.al-play { position: fixed; inset: 0; background: #20386b; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.al-play canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; display: block; }
+.al-play button { touch-action: none; }
+
+/* zgornja vrstica */
+.al-top { position: absolute; z-index: 3; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); display: flex; align-items: flex-start; gap: 8px; pointer-events: none; }
+.al-top > button { pointer-events: auto; }
+.al-teams { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; max-width: 250px; margin-right: auto; }
+.al-team { display: grid; grid-template-columns: minmax(62px, auto) 1fr 30px; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 8px; background: rgba(9, 10, 26, .66); border-left: 4px solid var(--c); font-size: 14px; line-height: 1.3; }
+.al-team b { color: var(--c); white-space: nowrap; }
+.al-team.is-on { background: rgba(9, 10, 26, .9); box-shadow: 0 0 0 1.5px var(--c); }
+.al-team.is-out { opacity: .45; }
+.al-team__bar { height: 8px; border-radius: 9px; background: #0009; overflow: hidden; }
+.al-team__bar i { display: block; height: 100%; background: var(--c); transition: width .5s; }
+.al-team__n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.al-mid { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.al-clock { min-width: 58px; padding: 2px 8px; text-align: center; border-radius: 10px; background: rgba(9, 10, 26, .8); font: 700 30px/1.15 var(--mg-font); font-variant-numeric: tabular-nums; }
+.al-clock.is-low { color: var(--mg-red); }
+.al-clock.is-retreat { color: var(--mg-green); }
+.al-wind { display: flex; align-items: center; gap: 4px; padding: 3px 6px; border-radius: 8px; background: rgba(9, 10, 26, .8); font-size: 13px; line-height: 1; }
+.al-wind b { min-width: 15px; text-align: center; }
+.al-wind span { width: 42px; height: 9px; border-radius: 3px; background: #0009; overflow: hidden; display: flex; }
+.al-wind__l { justify-content: flex-end; }
+.al-wind i { display: block; height: 100%; background: repeating-linear-gradient(115deg, #4de1ff 0 5px, #2a8fc0 5px 8px); }
+.al-wind__l i { background: repeating-linear-gradient(-115deg, #4de1ff 0 5px, #2a8fc0 5px 8px); }
+.al-ico { width: 44px; height: 44px; flex: none; border: 2px solid var(--mg-line); border-radius: 12px; background: rgba(9, 10, 26, .8); color: #fff; font: 18px/1 var(--mg-font); cursor: pointer; }
+.al-hint { position: absolute; z-index: 3; left: 50%; top: 96px; transform: translateX(-50%); padding: 6px 14px; border-radius: 99px; background: rgba(9, 10, 26, .85); font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; text-align: center; max-width: 92vw; }
+.al-hint.is-on { opacity: 1; }
+
+/* gumbi spodaj */
+.al-pad { position: absolute; z-index: 3; left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; pointer-events: none; transition: opacity .2s; }
+.al-pad button { pointer-events: auto; }
+.al-pad.is-off { opacity: .35; }
+.al-pad.is-off button { pointer-events: none; }
+.al-pad.is-retreat .al-pad__aim { visibility: hidden; }
+.al-pad__move { display: flex; gap: 8px; align-items: flex-end; }
+.al-pad__aim { display: flex; gap: 8px; align-items: flex-end; }
+.al-key { width: 62px; height: 62px; border: 2px solid rgba(255, 255, 255, .28); border-radius: 16px; background: rgba(9, 10, 26, .62); color: #fff; font: 700 22px/1 'Rajdhani', 'Segoe UI Symbol', system-ui, sans-serif; cursor: pointer; padding: 0; }
+.al-key.is-down { background: rgba(255, 210, 63, .85); color: #1a1300; }
+.al-key--jump.is-rope { font-size: 15px; background: rgba(57, 255, 136, .8); color: #00230f; }
+.al-key--s { width: 46px; height: 44px; border-radius: 12px; font-size: 18px; }
+.al-fine { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 3px; border-radius: 14px; background: rgba(9, 10, 26, .55); font: 700 15px/1.1 var(--mg-font); font-variant-numeric: tabular-nums; min-width: 54px; }
+.al-gun { display: grid; grid-template-columns: auto auto; gap: 6px; justify-items: stretch; }
+.al-fuse { grid-column: 1 / -1; min-height: 36px; border: 2px solid var(--mg-line); border-radius: 10px; background: rgba(9, 10, 26, .8); color: #fff; font: 700 15px var(--mg-font); cursor: pointer; }
+.al-weapon { position: relative; width: 66px; height: 66px; border: 2px solid var(--mg-cyan); border-radius: 16px; background: rgba(9, 10, 26, .85); color: #fff; cursor: pointer; padding: 0; overflow: hidden; }
+.al-weapon__i { display: block; font-size: 26px; line-height: 34px; }
+.al-weapon__n { display: block; font: 700 11px/1 var(--mg-font); }
+.al-weapon__a { position: absolute; right: 5px; top: 3px; font: 700 13px/1 var(--mg-font); color: var(--mg-yellow); }
+.al-fire { width: 84px; height: 66px; border: 0; border-radius: 16px; background: linear-gradient(#ff7a4d, #d9362a); color: #fff; font: 700 19px var(--mg-font); text-transform: uppercase; box-shadow: 0 4px 0 #7d1a14; cursor: pointer; }
+.al-fire:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d1a14; }
+.al-fire:disabled { filter: grayscale(.8) brightness(.7); }
+/* brez dotika (razred .is-touch doda tekma.js): hoja in fina nastavitev sta na tipkovnici */
+.al-play:not(.is-touch) :is(.al-pad__move, .al-fine .al-key) { display: none; }
+.al-play:not(.is-touch) .al-pad { justify-content: flex-end; }
+.al-play:not(.is-touch) .al-fine { padding: 8px; }
+.al-play:not(.is-touch) .al-fine::before { font-size: 12px; color: var(--mg-dim); }
+.al-play:not(.is-touch) #fineA::before { content: 'kot'; }
+.al-play:not(.is-touch) #fineP::before { content: 'moč'; }
+@media (orientation: portrait) and (max-width: 560px) {
+  .al-pad { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+  .al-pad__move, .al-pad__aim { justify-content: space-between; }
+  .al-pad__move .al-key--jump { margin-left: auto; width: 96px; }
+  .al-fine { flex-direction: row-reverse; min-width: 0; padding: 3px; gap: 2px; }
+  .al-fine span { min-width: 34px; text-align: center; font-size: 14px; }
+  .al-fine .al-key--s { width: 38px; }
+  .al-pad__aim { gap: 4px; }
+  .al-weapon { width: 56px; height: 58px; } .al-fire { width: 74px; height: 58px; font-size: 17px; }
+  .al-team { grid-template-columns: minmax(50px, auto) 1fr 26px; font-size: 13px; padding: 2px 6px; }
+}
+@media (max-height: 420px) { .al-clock { font-size: 24px; min-width: 50px; } .al-hint { top: 78px; } .al-key { width: 58px; height: 58px; } .al-key--s { width: 44px; height: 40px; } }
+
+/* omarica in okna */
+.al-armory, .al-over { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: rgba(6, 8, 22, .55); padding: 12px; }
+.al-armory__box { width: min(560px, 100%); max-height: 100%; overflow: auto; border: 2px solid var(--mg-line); border-radius: 16px; background: linear-gradient(var(--mg-panel-2), var(--mg-panel)); padding: 10px; }
+.al-armory__head { display: flex; align-items: center; justify-content: space-between; font-size: 19px; margin-bottom: 6px; }
+.al-armory__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px; }
+.al-play .al-armory button { touch-action: manipulation; }
+.al-item { display: flex; align-items: center; gap: 10px; text-align: left; min-height: 58px; padding: 6px 10px; border: 2px solid var(--mg-line); border-radius: 12px; background: #0b0d22; color: var(--mg-text); font: 600 16px/1.2 var(--mg-font); cursor: pointer; }
+.al-item.is-on { border-color: var(--mg-yellow); }
+.al-item:disabled { opacity: .4; }
+.al-item__i { font-size: 26px; }
+.al-item__t { flex: 1; } .al-item__t small { display: block; color: var(--mg-dim); font-size: 13px; }
+.al-item__a { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--mg-yellow); font-weight: 700; }
+.al-over--light { z-index: 2; background: rgba(6, 8, 22, .22); place-items: end center; padding-bottom: max(24px, 8vh); }
+.al-play:has(.al-over--light:not(.mg-hidden)) .al-pad { opacity: 0; }
+.al-card { --c: var(--mg-yellow); width: min(430px, 100%); max-height: 100%; overflow: auto; text-align: center; padding: 16px 20px 20px; border-radius: 18px; border: 2px solid var(--c); background: linear-gradient(rgba(28, 32, 80, .96), rgba(17, 20, 50, .96)); box-shadow: var(--mg-shadow); }
+.al-card h2 { margin: 2px 0 6px; font: 700 34px/1.1 var(--mg-font); color: var(--c); }
+.al-card p { margin: 0 0 12px; }
+.al-card small { color: var(--mg-dim); font-size: 15px; text-transform: uppercase; letter-spacing: .08em; }
+.al-stat { width: 100%; margin: 8px 0 16px; border-collapse: collapse; font-size: 16px; }
+.al-stat th { color: var(--mg-dim); font-size: 13px; } .al-stat td, .al-stat th { padding: 4px; } .al-stat td:first-child, .al-stat th:first-child { text-align: left; }
+.al-debug { position: absolute; z-index: 7; left: 8px; top: 110px; width: 190px; font-size: 13px; background: rgba(9, 10, 26, .85); border-radius: 8px; padding: 6px; }
+.al-debug label { display: block; } .al-debug input { width: 100%; } .al-debug output { float: right; }
+@media (prefers-reduced-motion: reduce) { .al-team__bar i, .al-pad { transition: none; } }
+/* na širokem zaslonu sta ura in veter na sredini */
+@media (min-width: 700px) { .al-mid { position: absolute; left: 50%; transform: translateX(-50%); } }
+/* nizek zaslon: kartica za predajo je vrstica ob spodnjem robu, da se vidi, kje stojiš */
+@media (max-height: 420px) {
+  .al-over--light { padding-bottom: 8px; }
+  .al-over--light .al-card { width: min(620px, 100%); display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-items: center; text-align: left; padding: 8px 14px; }
+  .al-over--light .al-card :is(small, h2, p) { grid-column: 1; margin: 0; }
+  .al-over--light .al-card h2 { font-size: 26px; }
+  .al-over--light .al-card .mg-btn { grid-column: 2; grid-row: 1 / span 3; }
+}

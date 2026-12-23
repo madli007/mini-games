@@ -1,6 +1,6 @@
 # Aluminijada 02 — prikaz
 
-> **Stanje:** ⬜ čaka (predpogoj: 01).
+> **Stanje:** ⬜ čaka (predpogoj: 01 ✅).
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/02-prikaz.md.«**

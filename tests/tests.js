@@ -91,6 +91,7 @@ import { vrazjaGostilnaIgreTests } from './vrazja-gostilna-igre.js';
 import { vrazjaGostilnaIgre2Tests } from './vrazja-gostilna-igre2.js';
 import { vrazjaGostilnaIgre3Tests } from './vrazja-gostilna-igre3.js';
 import { vrazjaGostilnaNagradeTests } from './vrazja-gostilna-nagrade.js';
+import { aluminijadaTests } from './aluminijada.js';
 import { vrazjaGostilnaPultTests } from './vrazja-gostilna-pult.js';
 import { optikovaHisaTests } from './optikova-hisa.js';
 import { optikovaHisaNetTests } from './optikova-hisa-net.js';
@@ -1699,6 +1700,9 @@ krogla2Tests(test, { eq, ok });
 skoki4Tests(test, { eq, ok });
 /* ------------------------------------------------------- Gneča (tests/gneca.js) */
 gnecaTests(test, { eq, ok });
+
+/* ------------------------------------------------------- Aluminijada (tests/aluminijada.js) */
+aluminijadaTests(test, { eq, ok });
 
 /* ------------------------------------------------------- Alu obramba (tests/alu-obramba.js) */
 aluObrambaTests(test, { eq, ok });

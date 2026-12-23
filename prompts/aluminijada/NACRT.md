@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** načrt napisan 23. 12. 2026, narejeno **0/16**. Prompti za sklop 1 (faze 01–04) so napisani, **na vrsti je 01**.
+> **Stanje:** načrt napisan 23. 12. 2026, narejeno **1/16**. Prompti za sklop 1 (faze 01–04) so napisani, **na vrsti je 02**.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -195,7 +195,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | # | Faza | Cilj | Predpogoj | Na koncu mora delovati | Stanje | Commit |
 |---|---|---|---|---|---|---|
 | **Sklop 1: jedro** | | | | | | |
-| 01 | [motor in prva tekma](01-motor.md) | teren, gibanje, vrv, veter, 4 orožja, poteze | — | tekma v dvoje na eni napravi, tudi na telefonu; ponovljivost v testih | ⬜ | |
+| 01 | [motor in prva tekma](01-motor.md) | teren, gibanje, vrv, veter, 4 orožja, poteze | — | tekma v dvoje na eni napravi, tudi na telefonu; ponovljivost v testih | ✅ | `COMMIT01` |
 | 02 | [prikaz](02-prikaz.md) | senčilnik terena, animiran kovinar, kamera, učinki, zvok | 01 | pravi videz, 60 FPS na namizju | ⬜ | |
 | 03 | [pravila in 12 orožij](03-pravila.md) | zaboji, mine, dvig vode, 7 novih orožij, nastavitve, 2–10 ekip | 02 | cela tekma od menija do podelitve | ⬜ | |
 | 04 | [boti in simulator](04-boti.md) | štiri težavnosti, ravnovesje s številkami | 03 | **solo proti botom** | ⬜ | |
@@ -256,3 +256,16 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 
 - **Načrt (23. 12. 2026):** glede na predlog N29 so spremenjeni objava (po fazi 08 namesto na koncu), vrstni red ekip (krožno namesto A-B-B-A) in
   posnetek terena (seznam posegov namesto stisnjene maske).
+- **Faza 01 (23. 12. 2026):**
+  - Stanje je JSON, maska (`s.T`) in karta (`s.karta`) sta skriti lastnosti; `attach(stanje, karta)` ju sestavi iz karte in `s.ops`.
+  - `vrni` (Ctrl+Z) ne potrebuje shranjene stare maske: sestavi jo iz karte in posegov pred potezo `od`. Vseh pet posegov že dela in je v testih.
+  - Številke v `balance.js`: skok 44 visoko in 60 daleč, visok skok 89; težnost izstrelkov je enaka kot za kovinarje; domet pri moči 100 in 45° ~900 enot.
+    Zaobljena stopala prestopijo oviro do 9 enot (načrt: 4), klanec se ustavi točno pri 50°.
+  - Pri lastnem skoku se padec šteje od mesta odskoka, ne od vrha, sicer bi visok skok na ravnem vzel zdravje.
+  - Žebljalnik med streloma dovoli hojo, ne pa menjave orožja. Po hitrem pristanku z vrvi kovinar zdrsi in takrat ne more vreči kljuke.
+  - Miška: premik samo namerja; po potegu kot in moč ostaneta, klik ustreli. Orožja brez moči ustreli navaden klik. Na vrvi s tipkovnico gre naslednja kljuka
+    pod 45° v smeri gibanja, ker ↑ ↓ navijata.
+  - Test ima zlati odtis 20 naključnih tekem (`GOLDEN`); faza 02 ga ne sme spremeniti.
+  - Meritve: korak motorja ~0,001 ms, kopija stanja in odtis ~1 ms, izris 0,1 ms. Skriptirani tekmi 3 proti 3: 18 potez s tipkovnico, 27 z dotikom.
+  - **Ni preverjeno:** občutek gibanja, vrvi in namerjanja s človekom, pravi telefon, Firefox in Safari (odtis je preverjen samo v V8), FPS v vidnem oknu.
+    V razvojnem brskalniku je bilo okno zadušeno.

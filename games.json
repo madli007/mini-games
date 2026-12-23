@@ -300,12 +300,12 @@
     "color": "#a78bfa"
   },
   {
-    "id": "topovi",
-    "name": "Topovi na terenu",
-    "description": "Nastavi kot in moč, upoštevaj veter in razstreli teren pod nasprotniki.",
-    "icon": "🎯",
-    "path": "games/topovi/",
-    "players": { "min": 2, "max": 10 },
+    "id": "aluminijada",
+    "name": "Aluminijada",
+    "description": "Potezna bitka obratov Impola in Alcada: pomeri, upoštevaj veter in razstreli tla pod nasprotniki.",
+    "icon": "🚀",
+    "path": "games/aluminijada/",
+    "players": { "min": 1, "max": 10 },
     "mode": "turn",
     "tags": ["party", "strategija"],
     "status": "soon",
