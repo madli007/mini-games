@@ -1,6 +1,6 @@
 # Vražja gostilna 08 — grafika, zvok in objava
 
-> **Stanje:** ✅ izvedeno 23. 12. 2026, commit `HASH08`. Igra je v živo.
+> **Stanje:** ✅ izvedeno 23. 12. 2026, commit `c7d6cc7`. Igra je v živo.
 >
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/vrazja-gostilna/NACRT.md in v celoti izvedi prompts/vrazja-gostilna/08-objava.md.«**
