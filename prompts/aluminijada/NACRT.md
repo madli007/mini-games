@@ -28,6 +28,7 @@ uničljiv, veter nagaja, kdor pade v vodo, je izločen. Zadnja ekipa na nogah od
 | O8 | **Naprava igralca na potezi vodi potezo** in pošilja vnose, ostale jih predvajajo | načrt | gibanje in namerjanje sta brez zakasnitve |
 | O9 | Teren se ne pošilja: vsaka naprava ga sestavi iz **karte in seznama posegov** | načrt | majhen posnetek za vrnitev, prenos hosta in Ctrl+Z |
 | O10 | **Objava po fazi 08**, vsebina (orožja 13–30, kampanja, karte) sledi v živi igri | načrt | s prijatelji se igra prej, ne šele na koncu |
+| O12 | **Ekipna igra** (strani) je del jedra: na eni napravi od faze 03, z boti od 04, v sobah od 05 | uporabnik | |
 | O11 | Ekipe so na vrsti krožno (A, B, C, A …). Močna orožja se vsem odprejo šele v 2. ali 3. krogu, ekipa, ki začne, v prvi potezi nima VPN. A-B-B-A iz predloga samo, če simulator pokaže prednost začetnika | načrt | dve potezi istega igralca zapored sta zoprni |
 
 ## Pravila
@@ -35,7 +36,12 @@ uničljiv, veter nagaja, kdor pade v vodo, je izločen. Zadnja ekipa na nogah od
 ### Tekma
 - **Ekipe:** 2–10, vsaka je en obrat. Kovinarjev na ekipo privzeto: 2 igralca → 4, 3–4 → 3, 5–10 → 2 (nastavljivo 1–4, skupaj največ 20).
 - **Zdravje:** 100 (nastavljivo 50 / 100 / 150). Zmaga zadnja ekipa z živim kovinarjem; če zadnji izginejo hkrati, je izenačeno.
-- **Zavezništva:** ekipi si lahko delita zmago. Lastni in zavezniški zadetki štejejo.
+- **Ekipna igra (strani):** vsak igralec vodi svoj obrat in svoje kovinarje, več obratov pa je lahko na isti **strani** in si deli zmago. Postavitve:
+  vsi proti vsem, 2 proti 2, 3 proti 3, 4 proti 4, 5 proti 5, 2 proti 2 proti 2 in **skupaj proti botom**. Prazna mesta na strani vodijo boti.
+  - Na vrsti so izmenično po straneh (A1, B1, A2, B2 …). Pri neenakih straneh dobi manjša več kovinarjev, da je skupno število enako.
+  - Strel zadene tudi soigralce. Škoda po soigralcu ne šteje v statistiko strelca. Kdor izgubi vse kovinarje, zmaga s stranjo, če ta zmaga.
+  - Stran je vidna povsod: skupni obroč pod kovinarjem in znak strani ob zdravju, barva čelade ostane barva obrata.
+  - Soigralec med čakanjem lahko na karti označi mesto (`room.send`), vidi ga samo njegova stran.
 - **Vrstni red** ekip se izžreba. Kovinarji v ekipi se menjajo po stalnem vrstnem redu. **Krog** = vsaka živa ekipa je bila enkrat na potezi.
 - **Veter** −10 … +10, nov ob vsaki potezi, vpliva samo na orožja z oznako `wind`.
 
@@ -201,9 +207,9 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 04 | [boti in simulator](04-boti.md) | štiri težavnosti, ravnovesje s številkami | 03 | **solo proti botom** | ⬜ | |
 | | **Odločitev A** | nadaljuj / popravi: gibanje, vrv, namerjanje, tempo | 04 | | | |
 | **Sklop 2: v družbi in objava** | | | | | | |
-| 05 | sobe | vsak na svoji napravi, boti na praznih mestih, prenos hosta, vrnitev | A | tekma v 3 zavihkih, odhod vodje in hosta sredi poteze | ⬜ | |
+| 05 | sobe | vsak na svoji napravi, boti na praznih mestih, izbira strani v lobbyju, prenos hosta, vrnitev | A | tekma v 3 zavihkih, odhod vodje in hosta sredi poteze | ⬜ | |
 | 06 | generator ozemelj | 6 vrst iz semena, preverjanje poštenosti, deljenje semena | 04 | 200 semen na vrsto brez zavrnjene karte pri igralcu | ⬜ | |
-| 07 | TV in do 10 igralcev | svet na TV-ju, telefon kot upravljalnik, zavezništva, pogled med čakanjem | 05 | TV in 3 telefoni | ⬜ | |
+| 07 | TV in do 10 igralcev | svet na TV-ju, telefon kot upravljalnik, oznake za soigralce, pogled med čakanjem | 05 | TV in 3 telefoni | ⬜ | |
 | 08 | **objava** | nagrade huba, dosežki, naloge, uvod, naslovna slika, telefon | 06, 07 | pogoj objave (spodaj) | ⬜ | |
 | **Sklop 3: orožja in karte** | | | | | | |
 | 09 | orožja 13–22 | 10 novih, med njimi Dostava, Požarni zid in Ctrl+Z | 08 | cilji ravnovesja | ⬜ | |
@@ -254,6 +260,7 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 
 ## Dnevnik sprememb
 
+- **Ekipna igra (23. 12. 2026, uporabnik):** prej predvidena kot zavezništva šele v fazi 07, zdaj del faz 03 (pravila in meni), 04 (boti) in 05 (sobe).
 - **Načrt (23. 12. 2026):** glede na predlog N29 so spremenjeni objava (po fazi 08 namesto na koncu), vrstni red ekip (krožno namesto A-B-B-A) in
   posnetek terena (seznam posegov namesto stisnjene maske).
 - **Faza 01 (23. 12. 2026):**

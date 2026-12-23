@@ -24,6 +24,7 @@ vrstni red pošteni.
   (vrv samo na težavnosti Mojster in samo za preverjene zamahe).
 - **Težavnosti:** Vajenec, Kovinar, Mojster, Vodja izmene. Razlika je v napaki kota in moči, številu preizkusov, upoštevanju vetra in izbiri orožij, ne v
   zdravju ali škodi. Napaka se zmanjša, če strelja v isto tarčo še enkrat (kot človek, ki se popravlja).
+- **Soigralci:** bot ne strelja tja, kjer bi pričakovano bolj škodil svoji strani kot nasprotnikom; deluje kot soigralec in kot nasprotnik.
 - **Značaj** kot podatek (`napadalen`, `previden`, `zbiralec`), da ga kampanja lahko uporabi.
 - Računanje po kosih, da slika ne zastane (največ ~8 ms na kader), skupaj do 1,5 s. Med tem bot vidno »razmišlja«: gleda, premika cev.
 - Potezo bota lahko pospešiš ×2 ali preskočiš na izid.
@@ -39,7 +40,7 @@ vrstni red pošteni.
 - Številke v tabeli orožij v načrtu po koncu popravi.
 
 ### 4. Igra za enega
-- Meni: »Proti botom« (1–9 nasprotnikov, težavnost za vsakega, obrat, karta); na eni napravi lahko prosta mesta zasedejo boti.
+- Meni: »Proti botom« (1–9 nasprotnikov, težavnost za vsakega, obrat, karta), z izbiro strani, tudi »skupaj proti botom«; na eni napravi lahko prosta mesta zasedejo boti.
 
 ## Ne spada sem
 Sobe (05), generator (06), kampanja in njeni šefi (12), nagrade huba (08).

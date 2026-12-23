@@ -26,7 +26,8 @@ Popolna tekma za 2–10 ekip na eni napravi: nastavitve, zaboji, mine in sodi, k
 - Zaboji (padajo s padalom, poberejo se z dotikom, uniči jih eksplozija), mine, sodi, konec šihta z dvigom vode in opozorilom krog prej.
 - Stolpec »od kroga« velja za vse ekipe. Ekipa, ki začne tekmo, v svoji prvi potezi nima VPN (O11).
 - Nastavitve: ekipe in obrati, imena, kovinarji, zdravje, čas poteze (15 / 20 / 30 / 45 / 60), zaboji, mine, krog dviga vode. Shranijo se lokalno.
-- Zavezništva: oznaka ekipe `zveza`; pravila zmage jo upoštevajo, meni pa jo ponudi šele v fazi 07.
+- **Ekipna igra** po načrtu (»Ekipna igra (strani)«): polje `stran` pri ekipi, zmaga strani, izmenični vrstni red, izravnava števila kovinarjev, oznaka strani v
+  prikazu. Meni ponudi postavitve; podelitev pokaže zmagovalno stran in prispevek vsakega igralca. Oznake na karti pridejo v fazi 07.
 
 ### 3. Karte
 - Še dve ročni karti v istem zapisu: S (dva stolpa, malo prostora) in L (za 6–10 ekip). Meni pokaže predogled iz zapisa karte.
@@ -43,6 +44,7 @@ Boti (04), sobe (05), naključna ozemlja (06), ostala orožja (09, 10), nagrade 
 Zvoki novih orožij iz že prenesenih paketov Impact Sounds in Interface Sounds; brez ustreznega zvoka sinteza. Novi zipi niso potrebni.
 
 ## Preverjanje
+- Strani: testi za 2 proti 2, 2 proti 2 proti 2 in 3 proti 1 (vrstni red, izravnava, zmaga izločenega igralca, hkratni konec); tekma 2 proti 2 v brskalniku.
 - Vsako orožje ima test: učinek na ravnih tleh, na robu karte, ob vodi in proti jeklu; nosilec in VPN zavrneta neveljavno mesto brez izgube zaloge.
 - Ponovljivost s seznamom vseh 12 orožij (30 semen); `build(karta, ops)` enak po celi tekmi; 20 kovinarjev na karti L, korak motorja pod 1 ms.
 - Tekma vedno konča: 50 tekem z naključnimi vnosi se konča najpozneje v krogu, ko voda prekrije karto.
