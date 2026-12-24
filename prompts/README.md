@@ -51,7 +51,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | Arkana za družbo | 3/5 ([načrt](arkana-druzba/NACRT.md)) | 104 ✅ → 99 ✅ → 100 ✅ → 103 ✅ → 101 draft (101 in 102 neodvisna) | TV, turnirski večer, draft, zgodbe kart, glasba (prompti 99–103) | veliko |
 | Nočna straža | 1/18 ([načrt](nocna-straza/NACRT.md)) | **čaka odločitev A** (uporabnik): nadaljuj / popravi / opusti | prototip je v `prototypes/nocna-straza/`; po »nadaljuj« je naslednji korak »napiši sklop 2 (faze 02–06)« | — |
 | Vražja gostilna | 10/17 ([načrt](vrazja-gostilna/NACRT.md)) | [11 · plošča Klet](vrazja-gostilna/11-klet.md), nato po vrsti 12–13 | igra je v živo z dvanajstimi mini igrami; sledijo plošča Klet, gostje s kozmetiko in boti z značajem | srednje |
-| Aluminijada | 7/16 ([načrt](aluminijada/NACRT.md)) | [08 · objava](aluminijada/08-objava.md) je 🟡 in **čaka uporabnika** (prava Supabase, pravi telefon, odločitev za `"live"`); faza 09 po objavi | potezna topniška bitka v temi Impola in Alcada: cela tekma proti 1–9 botom, za 2–10 ekip na eni napravi ali v sobi vsak na svoji napravi že dela, tudi na naključnih ozemljih in s TV-jem, z uvodom in nagradami; sledi objava | veliko |
+| Aluminijada | 7/16 ([načrt](aluminijada/NACRT.md)) | [08 · objava](aluminijada/08-objava.md) je 🟡 in **čaka uporabnika** (pravi telefon, odločitev za `"live"`); faza 09 po objavi | potezna topniška bitka v temi Impola in Alcada: cela tekma proti 1–9 botom, za 2–10 ekip na eni napravi ali v sobi vsak na svoji napravi že dela, tudi na naključnih ozemljih in s TV-jem, z uvodom in nagradami; sledi objava | veliko |
 
 ## Vsi prompti
 

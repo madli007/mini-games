@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** načrt napisan 23. 12. 2026, narejeno **7/16**, faza 08 je 🟡. Sklop 1 je končan, Odločitev A je **nadaljuj** (24. 12. 2026). Od sklopa 2 (05–08) so narejene faze 05–07; **[08 · objava](08-objava.md) čaka uporabnika** (prava Supabase, pravi telefon, odločitev za `"live"`). Preizkus z ljudmi je prestavljen na januar 2027 in objave ne zadržuje.
+> **Stanje:** načrt napisan 23. 12. 2026, narejeno **7/16**, faza 08 je 🟡. Sklop 1 je končan, Odločitev A je **nadaljuj** (24. 12. 2026). Od sklopa 2 (05–08) so narejene faze 05–07; **[08 · objava](08-objava.md) čaka uporabnika** (pravi telefon, odločitev za `"live"`). Preizkus z ljudmi je prestavljen na januar 2027 in objave ne zadržuje.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -276,7 +276,7 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 - **Faza 08 (24. 12. 2026), 🟡 čaka uporabnika:**
   - **Preizkus z ljudmi je prestavljen na januar 2027** (uporabnik prijateljev do novega leta ne vidi). Vprašanja za večer pod fazo 07 ostanejo odprta.
   - **Zgradba:** `play/dnevnik.js` iz korakov in dogodkov motorja beleži lastne poteze (kdo je ustrelil, s čim, izločeni, razdalja), `play/nagrade.js` iz končnega stanja sestavi klice huba in jih po enega odčrta iz lokalne vrste, `play/uvod.js` in `view/uvodbar.js`
-    vodita prvi obisk. Motor, podatki in sporočila so nespremenjeni, `VERSION` ostane 3.
+    vodita prvi obisk. Motor in podatki so nespremenjeni.
   - **Nagrade:** XP 40 za tekmo, +60 za zmago proti strani z vsaj enim človekom, +20 proti botom. Krajša tekma (ocena vsaj desetino pod privzeto) da polovico. Brez lastnega strela tekma ne šteje, tudi če je bil igralec izločen pred svojo prvo potezo.
     Kdor je odšel in ga do konca ni bilo nazaj, ne dobi nič in ne šteje kot igralec. Več ljudi na eni napravi: odigrana tekma brez zmagovalca in brez statistike.
   - **Dosežki (10, dva skrita):** prva-zmaga, v-hladilno, vodja, dva-na-mah, dalec, na-nitki, vsa-orozja, polno-igrisce; skrita sam-v-vodo in vsi-na-malici. **Naloge (8):** vse izvedljive proti botom, `from` 2026-12-25 (ob poznejši objavi popravi datum).
@@ -285,7 +285,10 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
     · TV in telefoni: preverjeno v fazi 07, tu samo s testom, da TV ne odda ničesar ✅ · offline ✅ · telefon ležeče in pokonci: 812×375, 667×375, 375×812, 360×640 v emulaciji ✅, pravi telefon ⬜ · konzola brez napak ✅ · uporabnik potrdi ⬜.
   - **Izmerjeno:** gumbi v štirih velikostih ne prekrijejo kovinarja na potezi (3–5 potez na velikost), omarica in podelitev sta brez vodoravnega drsenja, gumbi podelitve so vedno vidni. Nedosegljiv CDN: meni in pravila delata, okno pove, kaj narediti. Testi 1303/1303 (16 novih).
   - **Opaženo, ni spremenjeno:** kdor nasprotnika porine naravnost v vodo, dobi izločitev, škoda tega strela pa se ne prišteje (motor jo šteje ob obračunu). Zmagovalec ima zato lahko »Škoda 0, Izločil 3«. Popravek bi spremenil motor in `VERSION`.
-  - **Ni preverjeno:** igra ljudi (januar 2027), prava Supabase, pravi telefon in TV, Safari, zvok na napravah, kartica z nalogami na nadzorni plošči v stanju `"live"`.
+  - **Prava Supabase (24. 12. 2026):** dve tekmi z dvema profiloma, TV-jem in dvema botoma. V prvi se host po vrnitvi ni ujel z ostalimi: **Supabase Realtime med prenosom preuredi ključe objektov**, odtis (`hashGame`) pa je odvisen od njihovega vrstnega reda, zato je vsak `posnetek` padel.
+    Offline in navidezno omrežje v testih vrstni red ohranita, zato napake nista pokazala. Popravek: `stanje` v `posnetek` potuje kot besedilo JSON, navidezno omrežje v testih ključe vedno obrne (brez popravka pade 8 testov), `VERSION = 4`.
+    V drugi tekmi (35 potez) je po odhodu hosta vodenje prevzel drugi igralec, prvi se je vrnil na isto potezo in zmagal. XP, kovanci, dosežki in statistika so zapisani enkrat na igralca, tudi po osvežitvi, TV nima ničesar. Testni uporabniki in sobi so izbrisani. **Pravilo za naprej:** kar gre v odtis, potuje kot besedilo.
+  - **Ni preverjeno:** igra ljudi (januar 2027), pravi telefon in TV, Safari, zvok na napravah, kartica z nalogami na nadzorni plošči v stanju `"live"`.
 - **Faza 07 (24. 12. 2026):**
   - **Zgradba:** `net/vloge.js` določi zaslon (`tv`, `krmilnik`, `oboje`) in kdo odloča, `play/cakanje.js` oceni čakanje, `view/razmik.js` razmakne napise. Nova sporočila: `oznaka`, `tempo`, `odmev` (tekma) in `zelja` (lobby). `VERSION = 3`, motor in zlati odtis sta nespremenjena.
   - **Odločitve, ki jih prompt ni določal:** ko je host TV, nastavitve in začetek vodi **prvi igralec na svojem telefonu** (TV nima gumbov); enako odloča o »Preskoči na podelitev«. Ko TV izgine, telefoni po 3 s preidejo v pogled `oboje`; TV se 45 s po podelitvi

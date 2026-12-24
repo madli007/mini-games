@@ -34,6 +34,7 @@ Potezna topniška bitka malih kovinarjev iz obratov Impola in Alcada: uničljiv 
 - **Oznake za soigralce** (🎯, ⚠️, 👣; največ dve na igralca, do konca poteze) so **»na časten način«**: sporočilo pride vsem v sobi, nasprotnikova naprava in TV ga le ne pokažeta. V odtis stanja ne gredo.
 - **Čakanje** (`play/cakanje.js`): ocena do tvoje poteze iz trajanja dosedanjih potez, orožje za naslednjo potezo vnaprej; ko so vsi ljudje izločeni, boti tečejo 2× in tekmo lahko preskočiš na podelitev.
 - **Meritev zamika:** `?debug=1` na TV-ju in telefonih pokaže zamik za vodjo poteze, zalogo in zastoje.
+- **Odtis in Supabase:** Realtime preuredi ključe objektov, `hashGame` pa je odvisen od vrstnega reda, zato stanje v `posnetek` potuje kot besedilo JSON. Test `svet()` v `tests/aluminijada-mreza.js` ključe namenoma obrne.
 - **Različica** (`engine/version.js`): **povečaj `VERSION` ob vsaki spremembi motorja, orožij, kart ali sporočil.** Naprave z različno različico ne igrajo skupaj; igralec dobi okno »Igra je bila posodobljena«.
 - **Preizkus sobe:** `?offline=1&igralec=2` v več zavihkih, slabo omrežje `&zamik=200&izguba=10`, `&debug=1` pokaže `window.alu`. TV je `?offline=1&tv=1`. Brskalnik v skritem oknu ne riše, zato TV preizkušaj v ločenem vidnem oknu.
 - **Ravnovesje in trajanje:** `node tools/aluminijada-sim.mjs` (tekme, `--orozja`, `--zadetki`); po spremembi orožij, pravil, kart ali botov. Privzetki in ocena v `play/nastavitve.js` so umerjeni z njim.
@@ -47,7 +48,7 @@ Potezna topniška bitka malih kovinarjev iz obratov Impola in Alcada: uničljiv 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (70 modulov, 6044 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (70 modulov, 6046 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs aluminijada`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -80,7 +81,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (70 modulov, 6044 vrstic). Preberi to,
 | `engine/zapis.js` | 19 | zapis poteze — vnosi stisnjeni v [tipke, število korakov] in ukazi s korakom; isti za ponovitev, teste, bote in mrežo. | `createZapis`, `zapisi`, `vnosi` |
 | `game.js` | 133 | vstop — meni (play/meni.js), prvi obisk (play/uvod.js), začetek tekme ali vadbe, nagrade (play/nagrade.js). | — |
 | `net/posodobitev.js` | 16 | okno »Igra je bila posodobljena« in osvežitev strani s svežo kodo, ki ohrani sobo. | `oknoHTML`, `osvezi` |
-| `net/protokol.js` | 403 | tekma v sobi na eni napravi. | `CAS`, `VZKLIKI`, `createSeja` |
+| `net/protokol.js` | 405 | tekma v sobi na eni napravi. | `CAS`, `VZKLIKI`, `createSeja` |
 | `net/razpored.js` | 78 | sedeži v lobbyju — kdo je v kateri ekipi in na kateri strani. | `prazen`, `privzeteNast`, `postavitevZa`, `izbiraStrani`, `potrdi`, `uredi` … (+2) |
 | `net/soba.js` | 199 | igra v sobi — vstop s kodo, lobby z izbiro obrata in strani, začetek, tekma na tej napravi, vrnitev po osvežitvi in nova tekma. | `createSoba` |
 | `net/trak.js` | 61 | vnosi ene poteze v sobi — čiščenje ukazov, dodajanje korakov, stisnjeni paketi in sprejem z vrzelmi. | `NAJ_KORAKOV`, `ocisti`, `Trak` |

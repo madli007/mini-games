@@ -28,6 +28,8 @@ function igralec(r) {
     const u = activeUnit(s); return { m: 0, c: int(r, 0, 4) ? { k: 'ogenj', a: int(r, 0, 1023), p: int(r, 40, 100) } : { k: 'tarca', x: Math.round(u.x) + int(r, -60, 60), y: Math.round(u.y) - int(r, 20, 60), a: int(r, 0, 7) } };
   } };
 }
+/** Supabase Realtime med prenosom preuredi ključe objektov, zato jih navidezna mreža vedno obrne: odtis ne sme biti odvisen od vrstnega reda. */
+const premesaj = (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).reverse()) : v);
 /** Navidezna soba: ljudi naprav (u0 je host) in boti do `ekip`. Vsaka pošiljka gre skozi JSON kot v resnici. */
 export function svet({ seme, ljudi = 3, ekip = 3, izguba = 0, dvojno = 0, zamik = [20, 60], o = {}, pravi = false, strani = null, karta = 's1' }) {
   const r = { rng: seedOf('mreza:' + seme) }, W = { t: 0, q: [], n: new Map(), host: 'u0', tu: [], opozorila: [], poslano: {}, bajtov: {}, blok: null, r };
@@ -53,7 +55,7 @@ export function svet({ seme, ljudi = 3, ekip = 3, izguba = 0, dvojno = 0, zamik 
   W.korak = (ms = 50) => {
     W.t += ms;
     const zdaj = W.q.filter(m => m.ob <= W.t).sort((a, b) => a.ob - b.ob); W.q = W.q.filter(m => m.ob > W.t);
-    for (const m of zdaj) W.n.get(m.za)?.seja.onMessage(m.t, JSON.parse(m.m), m.od);
+    for (const m of zdaj) W.n.get(m.za)?.seja.onMessage(m.t, JSON.parse(m.m, premesaj), m.od);
     if (W.menjava && W.t >= W.menjava) { W.menjava = 0; if (!W.tu.includes(W.host)) W.host = W.tu[0]; }
     for (const n of [...W.n.values()]) n.seja.tick();
   };

@@ -4,7 +4,7 @@
      izid     { gid, poteza, epoha, n, odtis }                                     vodja ob koncu poteze: število korakov in odtis
      prevzem  { v, gid, mandat, epoha, poteza, odtis, zapis, vodi, isti, ods }     host: potrjeni začetek poteze (odtis stanja na začetku) in kdo jo nadaljuje
      daj      { gid, poteza?, epoha?, od?, nov? }                                  vrzel (od = prvi manjkajoči korak) ali celo stanje; nov = naprava nima ničesar
-     posnetek { v, gid, mandat, h, epoha, poteza, cilj, vodi, odtis, stanje, zapis, sedezi, ods }   host: začetek poteze in njen dosedanji zapis
+     posnetek { v, gid, mandat, h, epoha, poteza, cilj, vodi, odtis, stanje, zapis, sedezi, ods }   host: začetek poteze (stanje je besedilo JSON) in njen dosedanji zapis
      utrip    { v, gid, mandat, epoha, poteza, korakov, odtis, ods, konec }        host vsaki 2 s
      grem { gid } · vzklik { gid, i } · star { gid }                               odhod, vzklik, druga različica igre
      oznaka   { gid, poteza, i, x, y }                                             oznaka na karti za svojo stran; v motor in odtis ne gre, nasprotnik in TV jo zavržeta
@@ -86,7 +86,7 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
   function posljiPosnetek(sila) {
     const T = now(); if (!sila && T - posnetekOb < 300) return;
     posnetekOb = T; stevec.posnetkov++;
-    poslji('posnetek', { v: version, mandat: g.mandat, h: g.h, epoha: g.epoha, poteza: p.poteza, cilj: g.cilj, vodi: g.vodi, odtis: p.odtis, stanje: p.start, zapis: p.trak.paket(), sedezi: g.sedezi, ods: g.ods });
+    poslji('posnetek', { v: version, mandat: g.mandat, h: g.h, epoha: g.epoha, poteza: p.poteza, cilj: g.cilj, vodi: g.vodi, odtis: p.odtis, stanje: JSON.stringify(p.start), zapis: p.trak.paket(), sedezi: g.sedezi, ods: g.ods });
   }
   const posljiUtrip = () => { utripOb = now(); poslji('utrip', { v: version, mandat: g.mandat, epoha: g.epoha, poteza: p.poteza, korakov: p.trak.n, odtis: p.odtis, ods: g.ods, konec: p.konec }); };
   const zapomni = () => { try { shrani({ v: version, mandat: g.mandat, h: g.h, epoha: g.epoha, poteza: p.poteza, cilj: g.cilj, vodi: g.vodi, odtis: p.odtis, stanje: p.start, zapis: { od: 0, m: [], c: [] }, sedezi: g.sedezi, ods: g.ods }); } catch { /* shramba ni nujna */ } };
@@ -177,8 +177,10 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
 
   /* ---------- sprejem ---------- */
   function sprejmiPosnetek(q, from) {
-    if (!jeKarta(q.stanje?.map) || !Array.isArray(q.sedezi)) return;
-    const start = attach(JSON.parse(JSON.stringify(q.stanje)), karta(q.stanje.map)), trak = Trak.iz(q.zapis), odtis = hashGame(start);
+    // stanje potuje kot besedilo: Supabase Realtime preuredi ključe objektov, odtis pa je odvisen od njihovega vrstnega reda
+    let stanje; try { stanje = JSON.parse(typeof q.stanje === 'string' ? q.stanje : JSON.stringify(q.stanje)); } catch { return; }
+    if (!jeKarta(stanje?.map) || !Array.isArray(q.sedezi)) return;
+    const start = attach(stanje, karta(stanje.map)), trak = Trak.iz(q.zapis), odtis = hashGame(start);
     if (odtis !== q.odtis) { opozori(`Aluminijada: posnetek poteze ${q.poteza} ima drug odtis (${odtis}, prejeto ${q.odtis}).`); return; }
     const mojTrak = g && p && q.epoha === g.epoha && q.poteza === p.poteza && vodim() ? p.trak : null;
     if (from !== uid && q.h !== uid) lead = false;
