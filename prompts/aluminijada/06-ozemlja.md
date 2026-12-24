@@ -1,6 +1,6 @@
 # Aluminijada 06 — generator ozemelj
 
-> **Stanje:** ✅ izvedeno 24. 12. 2026 (commit `COMMIT06`).
+> **Stanje:** ✅ izvedeno 24. 12. 2026 (commit `f45e3ea`).
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/06-ozemlja.md.«**
