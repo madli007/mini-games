@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** narejeno **8/16**, igra je **v živo** od 24. 12. 2026. Sklopa 1 in 2 sta končana, prompti za sklop 3 (09–11) so napisani: [09](09-orozja.md) in [11](11-karte.md) sta na voljo zdaj, [10](10-vozila-stanja.md) čaka 09. Preizkus z ljudmi je januarja 2027.
+> **Stanje:** narejeno **9/16**, igra je **v živo** od 24. 12. 2026. Sklopa 1 in 2 sta končana, iz sklopa 3 je narejena faza [09](09-orozja.md) (22 orožij); na voljo sta [10](10-vozila-stanja.md) in [11](11-karte.md), a ne hkrati. Preizkus z ljudmi je januarja 2027.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -97,11 +97,11 @@ kode v `step`. Številke so izhodišče; po fazi 04 jih spreminja samo simulator
 | Nosilec (most ali zid) | `nosilec` | gradnja | — | — | 3 | 1 | 03 |
 | Hrošč (Alcad, leze po stenah) | `hrosc` | plazilec | 48 | 24 / 48 | 2 | 2 | 03 |
 | VPN (Alcad, teleport) | `vpn` | tarča | — | — | 1 | 1 | 03 |
-| Termit (rov navzdol) | `termit` | izstrelek | 30 | rov 14 | 2 | 1 | 09 |
+| Termit (rov navzdol) | `termit` | izstrelek | 35 | rov 14 | 2 | 1 | 09 |
 | Livarski lonec (LLT, vroče kapljice z neba) | `lonec` | tarča | do 45 | 8 / 14 | 1 | 3 | 09 |
 | Stiskalnica (PCP, profil odrine) | `stiskalnica` | bližina | 25 | — | 2 | 1 | 09 |
-| Varilni gorilnik (rov naprej) | `gorilnik` | kopanje | 15 | rov 14 | 3 | 1 | 09 |
-| Gasilni aparat (Servis, odrine) | `gasilnik` | bližina | 5 | — | 2 | 1 | 09 |
+| Varilni gorilnik (rov naprej) | `gorilnik` | kopanje | 20 | rov 14 | 3 | 1 | 09 |
+| Gasilni aparat (Servis, odrine) | `gasilnik` | bližina | 10 | — | 2 | 1 | 09 |
 | Folija (naslednji udarec polovičen) | `folija` | stanje | — | — | 2 | 1 | 09 |
 | Dostava iz oblaka (Alcloud, 5 paketov) | `dostava` | tarča | 5 × 15 | 16 / 32 | 1 | 3 | 09 |
 | Požarni zid (Alcad, ustavi izstrelke) | `zid` | gradnja | — | — | 2 | 1 | 09 |
@@ -213,7 +213,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 07 | [TV in do 10 igralcev](07-tv.md) | svet na TV-ju, telefon kot krmilnik s svojim pogledom na potezi, oznake za soigralce, pogled med čakanjem | 05 | TV in 3 telefoni | ✅ | `80d63a7` |
 | 08 | [**objava**](08-objava.md) | nagrade huba, dosežki, naloge, uvod, naslovna slika, telefon | 06, 07 | pogoj objave (spodaj) | ✅ | `5d1b609`, `521f2e7` |
 | **Sklop 3: orožja in karte** | | | | | | |
-| 09 | [orožja 13–22](09-orozja.md) | 10 novih, med njimi Dostava, Požarni zid in Ctrl+Z | 08 | cilji ravnovesja | ⬜ | |
+| 09 | [orožja 13–22](09-orozja.md) | 10 novih, med njimi Dostava, Požarni zid in Ctrl+Z | 08 | cilji ravnovesja | ✅ (zgrešeni cilji v dnevniku) | `978cdea` |
 | 10 | [orožja 23–30](10-vozila-stanja.md) | vozila, stanja, zaboji; veliko ravnovesje | 09 | vseh 30 | ⬜ | |
 | 11 | [pripravljene karte 1–6](11-karte.md) | Livarna, Stiskalnica, Valjarna (trakovi), Kovačija, Skladišče rondel, Alcad; AI ozadja z rezervo | 08 | 6 kart, tudi v sobi | ⬜ | |
 | **Sklop 4: kampanja** | | | | | | |
@@ -272,6 +272,46 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 - Kar ni bilo preizkušeno (pravi telefon, ljudje, prava Supabase), zapiši izrecno.
 
 ## Dnevnik sprememb
+
+- **Faza 09 (24. 12. 2026), orožja 13–22:**
+  - **Zgradba:** novi `engine/zid.js`, `zar.js`, `posebna.js` in `dejanje.js` (trajno dejanje `s.dej`, ki ga 10 uporabi za vozili). Kaj orožje potrebuje, piše v podatkih: `cilj` (lega, mesto, nebo, krog), `gumb`, `nadaljuj` (ne konča poteze).
+    `s.zar`, `s.zidovi` in `u.fol` so navaden JSON v stanju. Novih sporočil v sobi ni. `VERSION = 5`, zlati odtis `3388426251`. Varovalo v `tests/aluminijada-orozja.js` potrdi, da se tekme s prvimi 12 orožji odigrajo enako kot prej.
+  - **Odločitve (uporabnik je sprejel predloge):** Folija ne konča poteze; Požarni zid ustavi tudi lastne strele in izstrelek izgine brez eksplozije; Padalo se odpre z gumbom v zraku, ob hitrem padcu pa samo. Po prvem navedenem predlogu:
+    škoda strela, ki porine v vodo, se prišteje strelcu (statistika, naloge); skupine v omarici so Osnovna, Impol, Alcad, Gibanje.
+  - **Prej → potem (trije krogi uglaševanja):** Stiskalnica odriv 300 → 240; Gasilni aparat škoda 5 → 10, odriv 280 → 220; Varilni gorilnik škoda 15 → 20; Termit škoda 30 → 35; paketi in kapljice 0,6 s pred padcem pokažejo senco na tleh. Prvih 12 orožij je nespremenjenih.
+  - **Tekme** (2 ekipi, Kovinar; minute so ocena za ljudi). »Prej« je motor pred fazo:
+
+    | Karta | Tekem prej / zdaj | Krogi | Minute | Izločitve z vodo | Zmage začetnika |
+    |---|---|---|---|---|---|
+    | `m1` | 300 / 300 | 9,0 → **7,9** | 10,8 → 9,5 | 50 → 55 % | 59 → 55 % |
+    | Hala | 60 / 60 | 10,8 → 10,1 | 13,1 → 12,2 | 24 → 26 % | 52 → 58 % |
+    | Stolpi | 60 / 60 | 11,9 → 9,5 | 14,6 → 11,3 | 66 → 64 % | 47 → 62 % |
+    | Griči | 60 / 60 | 8,7 → 8,4 | 10,6 → 10,2 | 29 → 31 % | 55 → 58 % |
+    | Zima | 60 / 60 | 8,9 → 9,0 | 10,7 → 10,9 | 29 → 30 % | 62 → 57 % |
+
+  - **Nova orožja** (izbira = delež potez, ko ga bot ima; izločitve na `m1`; škoda = povprečje v 200 naključnih položajih):
+
+    | Orožje | Izbira `m1` | Hala | Stolpi | Izločitve | Škoda |
+    |---|---|---|---|---|---|
+    | Termit | 2,6 % | 3,5 % | 7,0 % | 2,2 % | 22,1 |
+    | Livarski lonec | 6,1 % | 6,2 % | 6,7 % | 2,6 % | 21,9 |
+    | Stiskalnica | 2,8 % | **0,9 %** | **1,5 %** | 8,0 % | 20,8 |
+    | Varilni gorilnik | 2,0 % | **0,3 %** | 2,8 % | 1,6 % | 8,3 |
+    | Gasilni aparat | **1,6 %** | **0,4 %** | **1,0 %** | 5,1 % | 15,6 |
+    | Dostava iz oblaka | 9,1 % | 8,1 % | 8,8 % | 5,5 % | 25,6 |
+    | Folija | 13 % | 13 % | 9,1 % | — | — |
+    | Požarni zid | 0,8 % | 1,3 % | 2,2 % | — | — |
+    | Ctrl+Z | 1,7 % | 1,2 % | 1,9 % | — | — |
+    | Padalo (Mojster, 100 tekem) | **0,2 %** | — | — | — | — |
+
+  - **Doseženo:** delež izločitev (posebno največ 14 %, osnovno največ 24 %), povprečna škoda novih (največ 25,6), minute, voda na vseh kartah (na `m1` točno na meji 55 %), prednost začetnika na `m1` (55 % v 300 tekmah, 50 % je še v intervalu).
+  - **Ni doseženo (krepko v tabelah), za veliko ravnovesje v fazi 10:** krogi na `m1` 7,9 (cilj 8–14); izbira Gasilnega aparata povsod, Stiskalnice na Hali in Stolpih ter Gorilnika na Hali pod 2 %; Padalo pod 0,5 %. Stiskalnica in Gasilnik sta orožji za rob vode, zato ju bot
+    drugje skoraj ne vzame. Na enega kovinarja sta v `--orozja` pri 85, a stolpec vključuje padec in vodo; neposredna škoda je 25 in 10. V vseh petih tekih začetnik zmaga v 55–62 %: posamezen tek je v okviru naključja, na `m1` je bilo prej enako, smer pa naj faza 10 preveri z več tekmami.
+  - **Čas botov** (isti položaji, Mojster in Vodja): povprečje 96 → 117 ms, 95 % 209 → 260 ms (cilj 200 in 400 ✅). Kosi: 99,9 % 4,5 ms, najdaljši 9,3 ms (prej 5,3), torej cilj 5 ms pri redkih kosih **ni dosežen**.
+  - **Popravljena napaka iz žive igre:** bot na vrvi je lahko ustavil igro (`moveRope` po tem, ko se je vrv že spustila). **Ctrl+Z:** `build` ne sestavlja več maske znova za vsak poseg `vrni`.
+  - **V brskalniku (offline):** vsako od 10 orožij s tipkovnico, miško in dotikom; tekma s 3 boti do podelitve; soba s hostom, igralcem in TV-jem, osvežitev igralca med zidom in med žarom (stanja enaka); »Samo gumbi« pri orožju s tarčo sam pokaže karto;
+    omarica 375×812, 667×375, 812×375 in 1280×720 brez vodoravnega drsenja, ploščice vsaj 61×51; konzola brez napak. Testi 1319/1319 (en dolg test je v skupnem teku padel zaradi zastarelega pričakovanja in po popravku uspel).
+  - **Ni preverjeno:** igra ljudi, pravi telefon in TV, Safari in Firefox, novi zvoki na posluh, prava Supabase (oblika sporočil je enaka).
 
 - **Priprava sklopa 3 (24. 12. 2026):** pregled kode pred pisanjem promptov 09–11; igra ni spremenjena.
   - **Ctrl+Z podvaja čas:** `build` za vsak poseg `vrni` znova zgradi masko z vsemi prejšnjimi. Izmerjeno na `m1` s 40 kraterji: 10 ms brez njega, 62 ms s štirimi, 428 ms s sedmimi. Popravi ga 09, preden pride orožje v igro.

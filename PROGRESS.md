@@ -4281,3 +4281,12 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 ## Aluminijada: prompti za sklop 3 (24. 12. 2026)
 
 - Napisani so prompti 09 (orožja 13–22), 10 (orožja 23–30, vozila, stanja, zaboji, veliko ravnovesje) in 11 (pripravljene karte 1–6 z AI ozadji in rezervo). Igra ni spremenjena; ugotovitve iz pregleda kode so v dnevniku načrta. Naslednje: faza 09 ali 11.
+
+## Aluminijada: orožja 13–22 (serija aluminijada, faza 09, 24. 12. 2026)
+
+- Deset novih orožij: Termit, Livarski lonec, Stiskalnica, Varilni gorilnik, Gasilni aparat, Folija, Dostava iz oblaka, Požarni zid, Ctrl+Z in Padalo. Uporabljajo jih tudi boti. Omarica ima štiri skupine in jo vodiš tudi s puščicami. `VERSION = 5`.
+- Folija, Ctrl+Z in Padalo ne končajo poteze. Strel, ki nasprotnika porine v vodo, zdaj šteje v škodo strelca.
+- Ravnovesje (300 tekem na `m1`): 7,9 kroga, 9,5 min, 55 % izločitev z vodo, nobeno posebno orožje čez 14 % izločitev. Zgrešeno: krogi (cilj 8), boti premalo izbirajo Gasilni aparat, na nekaterih kartah tudi Stiskalnico in Gorilnik, Mojster pa Padalo. Številke so v dnevniku načrta.
+- Popravljena napaka iz žive igre: bot na vrvi je lahko ustavil igro.
+- Testi 1319/1319. V brskalniku vsako orožje s tipkovnico, miško in dotikom, tekma do podelitve, soba s TV-jem in osvežitvijo, telefon v obeh legah.
+- Ni preverjeno: igra ljudi, pravi telefon in TV, Safari, zvok na posluh, prava Supabase. Naslednje: faza 10 ali 11.

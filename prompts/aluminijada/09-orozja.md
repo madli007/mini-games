@@ -1,6 +1,6 @@
 # Aluminijada 09 — orožja 13–22
 
-> **Stanje:** ⬜ čaka. Predpogoj: 08 ✅ (`5d1b609`, `521f2e7`).
+> **Stanje:** ✅ 24. 12. 2026, commit `978cdea`. Izmerjeno, zgrešeni cilji in odločitve: dnevnik v [`NACRT.md`](NACRT.md). Predpogoj: 08 ✅ (`5d1b609`, `521f2e7`).
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/09-orozja.md.«**
