@@ -1,6 +1,6 @@
 # Aluminijada 08 — nagrade, uvod in objava
 
-> **Stanje:** 🟡 koda, testi in preizkusi `?offline=1` so narejeni 24. 12. 2026 (`COMMIT08`). Manjka, kar čaka uporabnika: potrditev naslovne slike, preizkus na pravi Supabase, pravi telefon in odločitev za `"live"`.
+> **Stanje:** 🟡 koda, testi in preizkusi `?offline=1` so narejeni 24. 12. 2026 (`5d1b609`). Manjka, kar čaka uporabnika: potrditev naslovne slike, preizkus na pravi Supabase, pravi telefon in odločitev za `"live"`.
 > Koraki ob objavi so v `games/aluminijada/README.md`, »Objava«. Preizkus z ljudmi je prestavljen na januar 2027.
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
