@@ -94,6 +94,7 @@ import { vrazjaGostilnaNagradeTests } from './vrazja-gostilna-nagrade.js';
 import { aluminijadaTests } from './aluminijada.js';
 import { aluminijadaPravilaTests } from './aluminijada-pravila.js';
 import { aluminijadaBotiTests } from './aluminijada-boti.js';
+import { aluminijadaMrezaTests } from './aluminijada-mreza.js';
 import { vrazjaGostilnaPultTests } from './vrazja-gostilna-pult.js';
 import { optikovaHisaTests } from './optikova-hisa.js';
 import { optikovaHisaNetTests } from './optikova-hisa-net.js';
@@ -1707,6 +1708,7 @@ gnecaTests(test, { eq, ok });
 aluminijadaTests(test, { eq, ok });
 aluminijadaPravilaTests(test, { eq, ok });
 aluminijadaBotiTests(test, { eq, ok });
+aluminijadaMrezaTests(test, { eq, ok });
 
 /* ------------------------------------------------------- Alu obramba (tests/alu-obramba.js) */
 aluObrambaTests(test, { eq, ok });

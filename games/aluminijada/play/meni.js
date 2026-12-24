@@ -4,14 +4,14 @@ import { SKUPINE, WEAPONS } from '../data/weapons.js';
 import { MAPS } from '../data/maps/index.js';
 import { TEZAVNOSTI, TEZAVNOST } from '../data/boti.js';
 import { KAKOVOST, VRSTNI } from '../view/kakovost.js';
-import { IZBIRE, MAX_IME, POSTAVITVE, privzeto, veljavne, zaShrambo } from './nastavitve.js';
+import { IZBIRE, MAX_IME, OPISI, POSTAVITVE, privzeto, veljavne, zaShrambo } from './nastavitve.js';
 import { predogled } from './predogled.js';
 
-const ZAVIHKI = [['solo', 'Proti botom'], ['tekma', 'Na eni napravi'], ['vadba', 'Vadba'], ['pravila', 'Pravila']];
+const ZAVIHKI = [['solo', 'Proti botom'], ['soba', 'V sobi'], ['tekma', 'Na eni napravi'], ['vadba', 'Vadba'], ['pravila', 'Pravila']];
 const cas = m => (m < 1 ? 1 : Math.round(m));
 
 export class Meni {
-  /** o: { esc, set: shranjene nastavitve (objekt), shrani(), tekma(cfg), vadba(cfg) } */
+  /** o: { esc, set: shranjene nastavitve (objekt), shrani(), tekma(cfg), vadba(cfg), ustvariSobo(), vSobo(koda) } */
   constructor(el, o) {
     this.el = el; this.o = o; this.zavihek = 'solo'; this._c = {};
     el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) this.klik(b); });
@@ -38,6 +38,8 @@ export class Meni {
     else if (a === 'hitra') this.spremeni(r => Object.assign(r, privzeto(this.c.aktivne.length, true)));
     else if (a === 'privzeto') this.spremeni(r => Object.assign(r, { units: 0, hp: 100, tTurn: 0, zaboji: 35, mine: 1, voda: 0, map: 'auto' }));
     else if (a === 'kakovost') { this.o.set.kakovost = v; this.o.shrani(); this.risi(); }
+    else if (a === 'ustvari') this.o.ustvariSobo();
+    else if (a === 'vstopi') this.o.vSobo(this.el.querySelector('#koda').value);
     else if (a === 'start') this.o.tekma(this.c.tekma());
     else if (a === 'vadba') { const id = this.o.set.vadba?.map; this.o.vadba({ map: MAPS[id] ? id : 'm1', teams: [{ obrat: this.c.ekipe[0].obrat, ime: '', imena: OBRAT[this.c.ekipe[0].obrat].imena }], units: 1, vadba: true, voda: 0, zaboji: 35 }); }
     else if (a === 'vadbamap') { this.o.set.vadba = { map: v }; this.o.shrani(); this.risi(); }
@@ -46,6 +48,11 @@ export class Meni {
   karte(sel, a, auto) {
     const one = (id, m) => `<button type="button" class="al-karta" aria-pressed="${sel === id}" data-a="${a}" data-k="map" data-v="${id}">${m ? `<canvas width="300" height="135" data-karta="${id}"></canvas><b>${m.ime} <small>${m.vel}</small></b><span>${m.opis}</span>` : `<i aria-hidden="true">🎲</i><b>Samodejno</b><span>Po številu ekip: ${auto}</span>`}</button>`;
     return `<div class="al-karte">${auto ? one('auto') : ''}${Object.values(MAPS).map(m => one(m.id, m)).join('')}</div>`;
+  }
+  soba() {
+    return `<section class="mg-card mg-stack"><h2 class="mg-title">Vsak na svoji napravi</h2><p>2 do 10 igralcev, vsak na svojem telefonu ali računalniku. Prazna mesta vodijo boti. Obrat in stran izbere vsak sam.</p>
+      <button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" data-a="ustvari">Ustvari sobo</button>
+      <form class="mg-row" onsubmit="return false"><input class="mg-input al-koda" id="koda" maxlength="6" placeholder="Koda sobe" aria-label="Koda sobe" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="submit" class="mg-btn mg-btn--cyan" data-a="vstopi">Pridruži se</button></form></section>${this.upravljanje()}`;
   }
   solo() { return this.tekma(true); }
   tekma(solo = false) {
@@ -64,12 +71,7 @@ export class Meni {
       ${c.ekipna ? `<p class="mg-muted al-op">Soigralci si delijo zmago, na vrsti so izmenično po straneh. Strel zadene tudi svoje. Manjša stran dobi več kovinarjev.${c.postavitev === 'skupaj' ? ' Vsi boti so na isti strani proti ' + (solo ? 'tebi' : 'igralcem') + '; za bota kot soigralca izberi 2 proti 2 ali »Po meri«.' : ''}</p>` : ''}</section>
     <section class="mg-card"><h2 class="mg-title">Karta</h2>${this.karte(c.map, 'izb', MAPS[d.map].ime)}</section>
     <section class="mg-card"><h2 class="mg-title">Tekma</h2><div class="al-izbire">
-      ${this.izbira('Kovinarjev na ekipo', 'units', v => v || 'Samodejno')}
-      ${this.izbira('Zdravje', 'hp', v => v)}
-      ${this.izbira('Čas poteze', 'tTurn', v => (v ? v + ' s' : 'Samodejno'))}
-      ${this.izbira('Zaboji', 'zaboji', v => ({ 0: 'Brez', 35: 'Običajno', 70: 'Veliko' }[v]))}
-      ${this.izbira('Mine in sodi', 'mine', v => ['Brez', 'Običajno', 'Veliko'][v])}
-      ${this.izbira('Voda se dviga po krogu', 'voda', v => v || 'Samodejno')}
+      ${Object.keys(OPISI).map(k => this.izbira(OPISI[k].ime, k, OPISI[k].v)).join('')}
       <div><span class="mg-label">Kakovost slike</span><div class="mg-tabs">${['samo', ...VRSTNI].map(v => `<button type="button" class="mg-tab" aria-selected="${this.o.set.kakovost === v}" data-a="kakovost" data-v="${v}">${v === 'samo' ? 'Samodejno' : KAKOVOST[v].ime}</button>`).join('')}</div></div></div>
       <div class="al-ocena"><span><b>~${m} min</b> ${n} ekip${n === 2 ? 'i' : n < 5 ? 'e' : ''} · ${skupaj} ${skupaj === 2 ? 'kovinarja' : skupaj < 5 ? 'kovinarji' : 'kovinarjev'} · ${d.tTurn} s na potezo · voda po ${d.voda}. krogu</span><button type="button" class="mg-btn mg-btn--small" data-a="hitra">Krajša tekma</button><button type="button" class="mg-btn mg-btn--small mg-btn--ghost" data-a="privzeto">Privzeto</button></div>
       <button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" data-a="start" id="go">Začni tekmo</button></section>`;
@@ -80,14 +82,14 @@ export class Meni {
       <button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" data-a="vadba" id="go">Začni vadbo</button></section>${this.upravljanje()}`;
   }
   upravljanje() {
-    return `<section class="mg-card"><h2 class="mg-title">Upravljanje</h2><div class="mg-grid mg-grid--2 al-help"><div><b>Tipkovnica in miška</b><ul><li><kbd>A</kbd> <kbd>D</kbd> ali <kbd>←</kbd> <kbd>→</kbd> hoja</li><li><kbd>Enter</kbd> ali <kbd>W</kbd> skok, dvakrat visok skok</li><li><kbd>↑</kbd> <kbd>↓</kbd> ali miška: namerjanje</li><li>drži <kbd>preslednico</kbd> za moč in spusti</li><li>ali z miško potegni v smer strela, nato klikni</li><li><kbd>Q</kbd> ali desni klik: omarica, <kbd>1</kbd>–<kbd>9</kbd> pogosta orožja, <kbd>T</kbd> vžigalnik</li><li>kolesce in vlečenje z desnim gumbom: pogled</li></ul></div>
+    return `<section class="mg-card"><h2 class="mg-title">Upravljanje</h2><div class="mg-grid mg-grid--2 al-help"><div><b>Tipkovnica in miška</b><ul><li><kbd>A</kbd> <kbd>D</kbd> ali <kbd>←</kbd> <kbd>→</kbd> hoja</li><li><kbd>Enter</kbd> ali <kbd>W</kbd> skok, dvakrat visok skok</li><li><kbd>↑</kbd> <kbd>↓</kbd> ali miška: namerjanje</li><li>drži <kbd>preslednico</kbd> za moč in spusti</li><li>ali z miško potegni v smer strela, nato klikni</li><li><kbd>Q</kbd> ali desni klik: omarica, <kbd>1</kbd>–<kbd>9</kbd> pogosta orožja, <kbd>T</kbd> vžigalnik</li><li><kbd>K</kbd> po strelu: končaj umik</li><li>kolesce in vlečenje z desnim gumbom: pogled</li></ul></div>
       <div><b>Telefon</b><ul><li>gumbi levo: hoja in skok</li><li>potegni po polju: smer in moč strela</li><li>▲ ▼ in + −: fina nastavitev, nato »Ogenj«</li><li>dva prsta: pogled in povečava</li></ul><b>Kljuka (vrv)</b><ul><li>← → niha, ↑ ↓ krajša in daljša, skok spusti</li><li>do 5 pripetij zapored, dokler se ne dotakneš tal</li></ul><b>Nosilec in VPN</b><ul><li>z miško ali prstom izberi mesto: zeleno gre, rdeče ne</li><li>↑ ↓ zavrti nosilec, <kbd>Shift</kbd> in puščice premikajo mesto</li></ul></div></div></section>`;
   }
   pravila() {
     const { esc } = this.o, st = w => [w.salvo ? `${w.salvo} × ${w.dmg}` : w.drobci ? `${w.drobci.n} × ${w.dmg}` : w.dmgMin ? `${w.dmgMin}–${w.dmg}` : w.dmg || '—', w.ammo < 0 ? '∞' : w.ammo, w.od + '. krog'];
     return `<section class="mg-card"><h2 class="mg-title">Pravila</h2><ul class="al-pravila">
       <li><b>Cilj:</b> zadnja ekipa (ali stran) z živim kovinarjem zmaga. Kdor pade v vodo, je takoj izločen.</li>
-      <li><b>Poteza:</b> premakni se, izberi orožje, pomeri in ustreli. Po strelu imaš nekaj sekund za umik. Če med potezo dobiš škodo, je poteze konec.</li>
+      <li><b>Poteza:</b> premakni se, izberi orožje, pomeri in ustreli. Po strelu imaš nekaj sekund za umik; z gumbom »Končaj umik« ga skrajšaš. Če med potezo dobiš škodo, je poteze konec.</li>
       <li><b>Veter</b> je ob vsaki potezi nov in zanaša samo raketo iz kovičnika.</li>
       <li><b>Padec</b> do 60 enot je brez škode, višji boli, največ 40 točk.</li>
       <li><b>Zaboji</b> padajo od 2. kroga: orožje, pripomočki ali malica (+25 zdravja). Pobereš jih z dotikom, eksplozija jih uniči.</li>

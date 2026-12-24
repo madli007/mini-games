@@ -15,6 +15,11 @@ export const POSTAVITVE = [
 ];
 const POST = Object.fromEntries(POSTAVITVE.map(p => [p.id, p]));
 export const IZBIRE = { units: [0, 1, 2, 3, 4], hp: [50, 100, 150], tTurn: [0, 15, 20, 30, 45, 60], zaboji: [0, 35, 70], mine: [0, 1, 2], voda: [0, 3, 4, 6, 8, 12, 16], map: ['auto', ...Object.keys(MAPS)] };
+/** Napisi pravil tekme (meni in lobby). */
+export const OPISI = {
+  units: { ime: 'Kovinarjev na ekipo', v: v => v || 'Samodejno' }, hp: { ime: 'Zdravje', v: v => v }, tTurn: { ime: 'Čas poteze', v: v => (v ? v + ' s' : 'Samodejno') },
+  zaboji: { ime: 'Zaboji', v: v => ({ 0: 'Brez', 35: 'Običajno', 70: 'Veliko' }[v]) }, mine: { ime: 'Mine in sodi', v: v => ['Brez', 'Običajno', 'Veliko'][v] }, voda: { ime: 'Voda se dviga po krogu', v: v => v || 'Samodejno' },
+};
 const PRIV = { postavitev: 'vsi', units: 0, hp: 100, tTurn: 0, zaboji: 35, mine: 1, voda: 0, map: 'auto' };
 export const MAX_IME = 14;
 

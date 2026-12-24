@@ -11,7 +11,7 @@ const TURN = { tipke: { wait: 6, from: 2, acc: 0.15, max: 7 }, dotik: { wait: 14
 const norm = a => ((a % 1024) + 1024) % 1024;
 
 export class Vnos {
-  /** h: { state(), cam, active(): sme igralec igrati, onArmory(), onHint(txt), onLock(bool), onStart(): tipka med predajo } */
+  /** h: { state(), cam, active(): sme igralec igrati, onArmory(), onHint(txt), onLock(bool), onStart(): tipka med predajo, korakMeri: največ en ukaz meri na toliko korakov (soba 3 = 20× na sekundo) } */
   constructor(canvas, h) {
     this.c = canvas; this.h = h; this.held = new Map(); this.q = []; this.aim = null; this.charge = null; this.locked = false; this.pw = 0; this.hold = 0; this.frac = 0; this.src = 'tipke';
     this.ptr = new Map(); this.offs = [];
@@ -26,7 +26,7 @@ export class Vnos {
   destroy() { this.offs.forEach(f => f()); }
   clear() { this.shift = false; this.held.clear(); this.charge = null; this.pw = 0; this.ptr.clear(); }
   /** Nova poteza: brez ostankov prejšnje. */
-  reset() { this.clear(); this.q = []; this.aim = null; this.t = null; this.lock(false); }
+  reset() { this.clear(); this.q = []; this.aim = null; this.t = null; this.konec = false; this.lock(false); }
   lock(v) { if (this.locked !== v) { this.locked = v; this.h.onLock?.(v); } }
   at(e) { const r = this.c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
   get weapon() { const s = this.h.state(), u = activeUnit(s); return u ? WEAPON[s.teams[u.team].w] : null; }
@@ -45,6 +45,8 @@ export class Vnos {
   get now() { const s = this.h.state(), u = activeUnit(s); return this.aim || { a: u.a, p: s.teams[u.team].p }; }
 
   cmd(c) { if (this.ready) this.q.push(c); }
+  /** Med umikom po strelu: poteza se konča takoj. */
+  koncajUmik() { if (this.h.active() && this.h.state().stage === 'umik') this.konec = true; }
   fire() {
     if (!this.ready) return;
     if (this.naMesto) { const { x, y, a } = this.mesto; this.q.push({ k: 'tarca', x, y, a }); return; }
@@ -73,6 +75,7 @@ export class Vnos {
     if (e.code === 'KeyQ') this.h.onArmory();
     else if (e.code === 'KeyC') this.h.cam.recenter();
     else if (e.code === 'KeyT') this.fuse();
+    else if (e.code === 'KeyK') this.koncajUmik();
     else if (e.code === 'Escape' && this.locked) this.lock(false);
     else if (/^Digit[1-9]$/.test(e.code)) { const w = WEAPONS[+e.code[5] - 1]; if (w) this.cmd({ k: 'orozje', id: w.id }); }
   }
@@ -153,7 +156,7 @@ export class Vnos {
     let m = 0;
     for (const b of this.held.values()) m |= b;
     if (!u || !this.h.active()) return { m: 0, c: null };
-    if (s.stage !== 'poteza') { this.charge = null; this.aim = null; this.q = []; if (this.locked) this.lock(false); return { m, c: null }; }
+    if (s.stage !== 'poteza') { this.charge = null; this.aim = null; this.q = []; if (this.locked) this.lock(false); const k = this.konec && s.stage === 'umik'; this.konec = false; return { m, c: k ? { k: 'konec' } : null }; }
     if (this.naMesto && u.m !== 'vrv') {
       const t = this.mesto;
       if (this.shift) {
@@ -182,9 +185,9 @@ export class Vnos {
       if (u.m !== 'tla') this.charge = null;
       else { this.charge = Math.min(100, this.charge + CHARGE); if (s.clock <= 2) this.shoot(); }
     }
-    let c = null;
+    let c = null; this.odMeri = (this.odMeri || 0) + 1;
     if (this.q.length) c = this.q.shift();
-    else if (this.aim) { const a = this.aim; this.aim = null; if (a.a !== u.a || a.p !== s.teams[u.team].p) c = { k: 'meri', ...a }; }
+    else if (this.aim && this.odMeri >= (this.h.korakMeri || 1)) { const a = this.aim; this.aim = null; if (a.a !== u.a || a.p !== s.teams[u.team].p) { c = { k: 'meri', ...a }; this.odMeri = 0; } }
     return { m, c };
   }
 }

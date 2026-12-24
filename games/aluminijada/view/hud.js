@@ -29,17 +29,17 @@ export class Hud {
     const do_ = s.cfg.voda - s.round, krog = s.cfg.vadba ? 'vadba' : !s.cfg.voda ? s.round + '. krog' : do_ < 0 ? 'voda raste!' : do_ < 3 ? `voda čez ${do_ + 1}` : s.round + '. krog';
     set($('#hudKrog'), krog); $('#hudKrog').classList.toggle('is-voda', !s.cfg.vadba && !!s.cfg.voda && do_ < 1);
     const ekipna = isTeamGame(s), teams = (ekipna ? [...s.teams].sort((a, b) => a.stran - b.stran || a.id - b.id) : s.teams).map(q => [q.id, s.units.filter(v => v.team === q.id).map(v => (v.m === 'ven' ? 0 : v.hp)), u?.team === q.id ? u.id : -1]);
-    const key = JSON.stringify(teams);
+    const key = JSON.stringify([teams, this.boti]);
     if (key !== this.key) {
       this.key = key; const el = $('#hudTeams');
-      const ids = s.teams.map(t => t.obrat + t.ime + t.stran).join();
+      const ids = s.teams.map(t => t.obrat + t.ime + t.stran + (this.boti?.[t.id] ? 'b' : '')).join();
       if (el.childElementCount !== teams.length || this.ids !== ids) {
         this.ids = ids; el.classList.toggle('is-many', teams.length > 4); el.classList.toggle('is-most', teams.length > 6);
-        el.innerHTML = teams.map(([id, hp]) => { const o = OBRAT[s.teams[id].obrat]; return `<div class="al-team" style="--c:${o.barva}"><b>${ekipna ? znakStrani(s.teams[id].stran) : ''}${o.znak}&#xFE0E; <s>${esc(s.teams[id].ime || o.ime)}</s>${this.boti?.[id] ? '<em title="Bot">🤖</em>' : ''}</b><span class="al-team__bar">${hp.map(() => '<i><u></u></i>').join('')}</span><span class="al-team__n"></span></div>`; }).join('');
+        el.innerHTML = teams.map(([id, hp]) => { const o = OBRAT[s.teams[id].obrat]; return `<div class="al-team" data-ekipa="${id}" style="--c:${o.barva}"><b>${ekipna ? znakStrani(s.teams[id].stran) : ''}${o.znak}&#xFE0E; <s>${esc(s.teams[id].ime || o.ime)}</s>${this.boti?.[id] ? '<em title="Bot">🤖</em>' : ''}</b><span class="al-team__bar">${hp.map(() => '<i><u></u></i>').join('')}</span><span class="al-team__n"></span></div>`; }).join('');
       }
       teams.forEach(([, hp, on], i) => {
         const e = el.children[i], sum = hp.reduce((a, b) => a + b, 0), mine = s.units.filter(v => v.team === teams[i][0]);
-        e.classList.toggle('is-on', on >= 0); e.classList.toggle('is-out', !sum); set(e.lastElementChild, sum);
+        e.classList.toggle('is-on', on >= 0); e.classList.toggle('is-out', !sum); set(e.querySelector('.al-team__n'), sum);
         e.querySelectorAll('.al-team__bar i').forEach((b, k) => { b.firstElementChild.style.width = Math.min(100, hp[k] / s.cfg.hp * 100) + '%'; b.classList.toggle('is-on', mine[k].id === on); });
       });
     }

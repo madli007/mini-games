@@ -1,9 +1,11 @@
-/* ALUMINIJADA — game.js: vstop — meni (play/meni.js), začetek tekme ali vadbe. URL: ?debug=1 drsniki, trki, preskok poteze; ?offline=1. */
+/* ALUMINIJADA — game.js: vstop — meni (play/meni.js), začetek tekme ali vadbe. URL: ?debug=1 drsniki, trki, preskok poteze; ?offline=1; ?room=KODA; ?zamik=ms&izguba=% slabo omrežje za preizkus sobe. */
 import { hub, ui } from '../../shared/hub.js';
 import * as S from '../../shared/storage.js';
 import { B, B0 } from './data/balance.js';
 import { KAKOVOST } from './view/kakovost.js';
 import { Meni } from './play/meni.js';
+import { createSoba } from './net/soba.js';
+import { slaboOmrezje } from './net/ura.js';
 
 const $ = s => document.querySelector(s), DEBUG = new URLSearchParams(location.search).has('debug');
 await hub.init({ gameId: 'aluminijada' });
@@ -15,10 +17,16 @@ const set = { solo: saved.solo || null, tekma: saved.tekma || (saved.a ? { ekipe
 const shrani = () => S.save('aluminijada:nastavitve', set);
 let game = null, zadnja = null;
 
-const meni = new Meni($('#menu'), { esc: ui.esc, set, shrani, tekma: cfg => start(cfg), vadba: cfg => start(cfg) });
+const meni = new Meni($('#menu'), { esc: ui.esc, set, shrani, tekma: cfg => start(cfg), vadba: cfg => start(cfg), ustvariSobo: () => soba.ustvari(), vSobo: k => soba.pridruzi(k) });
+/** Viden je en sam zaslon: meni, lobby sobe ali igra. */
+function zaslon(k) {
+  document.body.classList.toggle('al-on', k === 'play'); for (const id of ['menu', 'soba', 'play']) $('#' + id).classList.toggle('mg-hidden', id !== k);
+}
+const nastavi = (k, v) => { set[k] = v; shrani(); };
+const soba = createSoba({ el: $('#soba'), zaslon, meni: () => menu(), moznosti: () => ({ zvok: set.zvok, kakovost: set.kakovost, debug: DEBUG, nastavi }), slabo: slaboOmrezje(new URLSearchParams(location.search)) });
 function menu() {
   game?.destroy(); game = null;
-  document.body.classList.remove('al-on'); $('#play').classList.add('mg-hidden'); $('#menu').classList.remove('mg-hidden');
+  zaslon('menu');
   meni.risi();
 }
 
@@ -33,9 +41,9 @@ async function start(cfg) {
   nalaga = false;
   if (!Tekma) { ui.toast('Prikaza ni bilo mogoče naložiti. Preveri povezavo in osveži stran.'); if (go) { go.disabled = false; go.textContent = napis; } return; }
   game?.destroy(); game = null;
-  document.body.classList.add('al-on'); $('#menu').classList.add('mg-hidden'); $('#play').classList.remove('mg-hidden');
+  zaslon('play');
   try {
-    game = new Tekma({ ...cfg, seed: DEBUG ? new URLSearchParams(location.search).get('seme') || 'debug' : crypto.getRandomValues(new Uint32Array(1))[0] }, { exit: menu, again: () => start(zadnja), nastavi: (k, v) => { set[k] = v; shrani(); } }, { debug: DEBUG, zvok: set.zvok, kakovost: set.kakovost });
+    game = new Tekma({ ...cfg, seed: DEBUG ? new URLSearchParams(location.search).get('seme') || 'debug' : crypto.getRandomValues(new Uint32Array(1))[0] }, { exit: menu, again: () => start(zadnja), nastavi }, { debug: DEBUG, zvok: set.zvok, kakovost: set.kakovost });
   } catch (e) { console.error(e); menu(); ui.toast('Tekme ni bilo mogoče začeti. Naprava mora podpirati WebGL.'); return; }
   if (DEBUG) { debugPanel(); window.alu = game; }
 }
@@ -54,3 +62,5 @@ function debugPanel() {
   };
 }
 menu();
+const koda = hub.roomFromUrl();
+if (koda) soba.pridruzi(koda);

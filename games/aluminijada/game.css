@@ -209,3 +209,28 @@ body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
 .al-nasp small { display: block; margin-top: 6px; }
 .al-ekipe select.al-bot { flex: 1; min-width: 0; min-height: 42px; border-radius: 10px; border: 2px solid var(--mg-line); background: #14183a; color: var(--mg-text); font: 700 16px var(--mg-font); padding: 0 6px; }
 @media (max-width: 480px) { .al-ekipe.is-polna li { flex-wrap: wrap; } .al-ekipe.is-polna .al-ekipa__o { flex: 1 1 146px; } .al-ekipe.is-polna :is(.mg-input, select.al-bot) { order: 5; flex: 1 0 100%; } }
+
+/* ---------- soba ---------- */
+.al-umik { position: absolute; z-index: 4; right: max(12px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); min-height: 58px; padding: 0 20px; border: 0; border-radius: 14px; background: linear-gradient(#7dffa8, #22b45c); color: #00230f; font: 700 18px var(--mg-font); box-shadow: 0 3px 0 #0d5a2c, 0 2px 8px #0006; cursor: pointer; }
+.al-umik.mg-hidden { display: none; }
+.al-sobabar { position: absolute; z-index: 4; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 10px; padding: 6px 8px 6px 14px; border-radius: 14px; background: var(--pl); box-shadow: var(--rob); color: #fff; font: 700 15px/1.2 var(--mg-font); width: max-content; max-width: calc(100vw - 16px); }
+.al-sobabar.mg-hidden, .al-play.is-replay .al-sobabar { display: none; }
+#sobaVzkliki { display: flex; gap: 4px; }
+#sobaVzkliki button { width: 46px; height: 44px; border: 0; border-radius: 10px; background: #1d2438; font-size: 21px; cursor: pointer; touch-action: manipulation; } #sobaVzkliki button:disabled { opacity: .35; }
+.al-play.is-soba .al-botbar { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px); }
+.al-play:has(#over:not(.mg-hidden)) :is(.al-sobabar, .al-umik) { display: none; }
+.al-team { position: relative; }
+.al-vzklik { position: absolute; z-index: 5; right: -14px; top: 50%; translate: 0 -50%; font-size: 30px; line-height: 1; animation: al-vzklik 2.6s ease-out forwards; pointer-events: none; }
+@keyframes al-vzklik { 0% { scale: .3; opacity: 0; } 12% { scale: 1.35; opacity: 1; } 22%, 80% { scale: 1; opacity: 1; } 100% { opacity: 0; } }
+.al-sobnast { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--mg-s3); }
+.al-vec { margin-top: var(--mg-s3); } .al-vec summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+.al-razpored { grid-column: 1 / -1; display: flex; flex-direction: column; gap: var(--mg-s2); } .al-razpored .al-ekipe { margin: 0; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.al-razpored li.is-jaz { outline: 2px solid var(--c); }
+.al-mesto { min-width: 0; } .al-mesto b, .al-mesto small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .al-mesto i { font-style: normal; color: var(--c); }
+.al-obrati { display: flex; flex-wrap: wrap; gap: 6px; }
+.al-obrati button { min-height: 44px; padding: 0 12px; border: 2px solid var(--mg-line); border-radius: 11px; background: #0b0d22; color: var(--mg-text); font: 700 15px var(--mg-font); cursor: pointer; touch-action: manipulation; }
+.al-obrati i { font-style: normal; color: var(--c); } .al-obrati button[aria-pressed='true'] { border-color: var(--c); background: color-mix(in srgb, var(--c) 26%, #0b0d22); } .al-obrati button:disabled { opacity: .35; cursor: default; }
+.al-izbstran { color: var(--c); }
+.al-koda { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: .15em; }
+@media (prefers-reduced-motion: reduce) { .al-vzklik { animation: none; } }
+@media (orientation: portrait) and (max-width: 560px) { .is-soba .al-teams:not(.is-many) { display: grid; grid-template-columns: 1fr 1fr; } .is-soba .al-teams:not(.is-many) .al-team { grid-template-columns: minmax(0, 1fr) 44px 26px; } .is-soba .al-teams:not(.is-many) .al-team__bar { grid-row: auto; grid-column: auto; } }

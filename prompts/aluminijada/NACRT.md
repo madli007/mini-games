@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** načrt napisan 23. 12. 2026, narejeno **4/16**. Sklop 1 je končan, Odločitev A je **nadaljuj** (24. 12. 2026). Prompti za sklop 2 (05–08) so napisani, **na vrsti je [05 · sobe](05-sobe.md)**.
+> **Stanje:** načrt napisan 23. 12. 2026, narejeno **5/16**. Sklop 1 je končan, Odločitev A je **nadaljuj** (24. 12. 2026). Od sklopa 2 (05–08) je narejena faza 05, **na vrsti je [06 · ozemlja](06-ozemlja.md) ali [07 · TV](07-tv.md)** (neodvisni).
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -208,7 +208,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 04 | [boti in simulator](04-boti.md) | štiri težavnosti, ravnovesje s številkami | 03 | **solo proti botom** | ✅ | `a24a51b` |
 | | **Odločitev A** | nadaljuj / popravi: gibanje, vrv, namerjanje, tempo | 04 | | ✅ nadaljuj | |
 | **Sklop 2: v družbi in objava** | | | | | | |
-| 05 | [sobe](05-sobe.md) | vsak na svoji napravi, boti na praznih mestih, izbira strani v lobbyju, prenos hosta, vrnitev | A | tekma v 3 zavihkih, odhod vodje in hosta sredi poteze | ⬜ | |
+| 05 | [sobe](05-sobe.md) | vsak na svoji napravi, boti na praznih mestih, izbira strani v lobbyju, prenos hosta, vrnitev | A | tekma v 3 zavihkih, odhod vodje in hosta sredi poteze | ✅ | `@@@` |
 | 06 | [generator ozemelj](06-ozemlja.md) | 6 vrst iz semena (griči, otoki, jama, stolpi, hala, zima), preverjanje poštenosti, deljenje semena | 04 | 200 semen na vrsto brez zavrnjene karte pri igralcu | ⬜ | |
 | 07 | [TV in do 10 igralcev](07-tv.md) | svet na TV-ju, telefon kot krmilnik s svojim pogledom na potezi, oznake za soigralce, pogled med čakanjem | 05 | TV in 3 telefoni | ⬜ | |
 | 08 | [**objava**](08-objava.md) | nagrade huba, dosežki, naloge, uvod, naslovna slika, telefon | 06, 07 | pogoj objave (spodaj) | ⬜ | |
@@ -360,3 +360,16 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
   - Brskalnik (samodejni igralec na mestu človeka): tekme z 1, 3 in 9 boti do konca, 9 botov tudi skupaj proti eni ekipi; med razmišljanjem nobene sličice nad 50 ms (najdaljša 17 ms).
     Poteza s pravimi tipkami je preizkušena v 2 proti 2.
   - **Ni preverjeno:** ali se boti zdijo človeški in ali so težavnosti prave (človek), dejansko trajanje z ljudmi, pravi telefon (hitrost računanja), Firefox, zvok na posluh.
+- **Faza 05 (24. 12. 2026):**
+  - **Zgradba:** `Tekma` riše in bere stanje, potek pa vodi `play/potek.js` (ena naprava) ali seja iz `net/protokol.js` (soba); viri vnosa so v `play/viri.js`. Motor je nespremenjen, zlati odtis je isti.
+    Različica je `VERSION = 1` v `engine/version.js`: poveča jo vsaka faza, ki spremeni motor, orožja, karte ali sporočila.
+  - **Odločitve, ki jih načrt ni določal:** epoha je en sam naraščajoč števec za celo tekmo (ne za vsako potezo posebej); pri enakem mandatu dveh hostov velja manjši uid; če host molči 8 s, ga
+    prevzame naslednji prisotni, vsak nadaljnji 3 s pozneje; paket ponovi zadnjih 12 korakov; ukaze čisti samo `ocisti` v `net/trak.js`. Kdor pride med tekmo, gleda in dobi sedež v naslednji.
+    Vodja poteze, ki med svojo potezo osveži stran, jo dobi nazaj, če se vrne pred prevzemom (4–5 s); sicer jo dokonča bot in igralec dobi naslednjo.
+  - **Meritve:** vodja poteze pošlje največ 11,2 sporočila in 2,7 kB na sekundo (cilj 12 in 3 kB). Navidezno omrežje: 3 naprave, 50–400 ms, 10 % izgube, podvojena in premešana sporočila,
+    30 tekem z odhodom vodje, hosta ali obeh na naključnem koraku (skupaj 211 prevzemov): v vseh isti odtis in nobenega opozorila o razliki.
+  - **Odtis med brskalniki:** tri tekme botov z 2, 3 in 4 ekipami na treh kartah dajo v Firefoxu 150 in v V8 (Node) enak odtis po vsaki potezi.
+  - **V brskalniku** (3 zavihki, offline): vstop s kodo in s povezavo, 2 proti 2 (trije ljudje in bot) do podelitve in druga tekma v isti sobi. Odhod vodje sredi poteze: bot prevzame po 4 s. Odhod hosta in vodje med
+    letom izstrelka: »Čakam na povezavo …« po 2 s, nov host po 5,5 s, let se konča povsod enako. Vrnitev po več kot 30 s in osvežitev sredi svoje poteze delujeta. Tekmo je namesto ljudi igral samodejni igralec.
+  - **Past pri preizkušanju:** zavihek v ozadju ne dobi niti prve sličice, zato je do prve vidne slike prazen; tekma (ura v delavcu) medtem teče.
+  - **Ni preverjeno:** pravi telefon, Safari, prava Supabase (zakasnitev, omejitev sporočil, presence), igra ljudi na več napravah, FPS v sobi, zvok in vibriranje ob »Na vrsti si«.

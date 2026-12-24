@@ -4241,3 +4241,11 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 ## Aluminijada: prompti za sklop 2 (24. 12. 2026)
 
 - Odločitev A: nadaljuj (uporabnik). Napisani so prompti 05 (sobe), 06 (generator ozemelj), 07 (TV in do 10 igralcev) in 08 (objava); načrt je popravljen po pregledu kode. Igra ni spremenjena. Naslednje: faza 05.
+
+## Aluminijada: sobe (serija aluminijada, faza 05, 24. 12. 2026)
+
+- V sobi vsak igra na svoji napravi, prazna mesta vodijo boti; obrat in stran izbere vsak sam v lobbyju. Tekma preživi odhod igralca na potezi, odhod hosta (tudi med letom izstrelka) in osvežitev strani. Igra je še `"soon"`.
+- `Tekma` je ločena od poteka in virov vnosa, protokol (`net/protokol.js`) je čista logika z različico `engine/version.js`. Nov gumb »Končaj umik« deluje tudi na eni napravi. Motor in zlati odtis sta nespremenjena.
+- Vodja poteze pošlje največ 11,2 sporočila in 2,7 kB na sekundo. 30 tekem v navideznem omrežju z odhodi ima povsod isti odtis; Firefox in V8 dasta enak odtis.
+- Testi 1260/1260 (od tega 80 te igre). V brskalniku: tekma v 3 zavihkih z odhodi, vrnitvijo in drugo tekmo, tekma proti botu in tekma na eni napravi do podelitve.
+- Ni preverjeno: pravi telefon, Safari, prava Supabase, igra ljudi na več napravah, FPS v sobi, zvok. Naslednje: faza 06 (ozemlja) ali 07 (TV).
