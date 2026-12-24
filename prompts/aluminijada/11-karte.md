@@ -1,6 +1,6 @@
 # Aluminijada 11 — pripravljene karte 1–6
 
-> **Stanje:** 🟡 karte so narejene z videzom iz kode (24. 12. 2026, `COMMIT`); manjkajo ozadja: prvi dve (`livarna`, `alcad`) čakata uporabnikovo potrditev, nato še štiri. Predpogoj: 08 ✅ (`5d1b609`, `521f2e7`). Meritve in zgrešeni cilji so v dnevniku načrta.
+> **Stanje:** 🟡 karte so narejene z videzom iz kode (24. 12. 2026, `4f5b442`); manjkajo ozadja: prvi dve (`livarna`, `alcad`) čakata uporabnikovo potrditev, nato še štiri. Predpogoj: 08 ✅ (`5d1b609`, `521f2e7`). Meritve in zgrešeni cilji so v dnevniku načrta.
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/11-karte.md.«**

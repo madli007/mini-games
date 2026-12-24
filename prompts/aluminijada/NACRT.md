@@ -215,7 +215,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | **Sklop 3: orožja in karte** | | | | | | |
 | 09 | [orožja 13–22](09-orozja.md) | 10 novih, med njimi Dostava, Požarni zid in Ctrl+Z | 08 | cilji ravnovesja | ✅ (zgrešeni cilji v dnevniku) | `978cdea` |
 | 10 | [orožja 23–30](10-vozila-stanja.md) | vozila, stanja, zaboji; veliko ravnovesje | 09 | vseh 30 | ✅ (zgrešeni cilji v dnevniku) | `4945cd0` |
-| 11 | [pripravljene karte 1–6](11-karte.md) | Livarna, Stiskalnica, Valjarna (trakovi), Kovačija, Skladišče rondel, Alcad; AI ozadja z rezervo | 08 | 6 kart, tudi v sobi | 🟡 karte ✅, manjkajo potrjena ozadja | `COMMIT` |
+| 11 | [pripravljene karte 1–6](11-karte.md) | Livarna, Stiskalnica, Valjarna (trakovi), Kovačija, Skladišče rondel, Alcad; AI ozadja z rezervo | 08 | 6 kart, tudi v sobi | 🟡 karte ✅, manjkajo potrjena ozadja | `4f5b442` |
 | **Sklop 4: kampanja** | | | | | | |
 | 12 | kampanja 1–2 | okvir misij (cilji, skripte, zvezdice), 12 misij, 2 šefa | 10, 11 | napredek v `game_saves` | ⬜ | |
 | 13 | kampanja 3–5 | 18 misij, 3 šefi, rjavci, konec | 12 | cela kampanja | ⬜ | |
