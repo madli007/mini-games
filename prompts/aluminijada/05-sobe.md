@@ -1,6 +1,6 @@
 # Aluminijada 05 — sobe: vsak na svoji napravi
 
-> **Stanje:** ✅ izvedeno 24. 12. 2026 (commit `@@@`).
+> **Stanje:** ✅ izvedeno 24. 12. 2026 (commit `c171cef`).
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/05-sobe.md.«**
