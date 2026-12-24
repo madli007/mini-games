@@ -211,7 +211,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 05 | [sobe](05-sobe.md) | vsak na svoji napravi, boti na praznih mestih, izbira strani v lobbyju, prenos hosta, vrnitev | A | tekma v 3 zavihkih, odhod vodje in hosta sredi poteze | ✅ | `c171cef` |
 | 06 | [generator ozemelj](06-ozemlja.md) | 6 vrst iz semena (griči, otoki, jama, stolpi, hala, zima), preverjanje poštenosti, deljenje semena | 04 | 200 semen na vrsto brez zavrnjene karte pri igralcu | ✅ | `f45e3ea` |
 | 07 | [TV in do 10 igralcev](07-tv.md) | svet na TV-ju, telefon kot krmilnik s svojim pogledom na potezi, oznake za soigralce, pogled med čakanjem | 05 | TV in 3 telefoni | ✅ | `80d63a7` |
-| 08 | [**objava**](08-objava.md) | nagrade huba, dosežki, naloge, uvod, naslovna slika, telefon | 06, 07 | pogoj objave (spodaj) | 🟡 | `5d1b609` |
+| 08 | [**objava**](08-objava.md) | nagrade huba, dosežki, naloge, uvod, naslovna slika, telefon | 06, 07 | pogoj objave (spodaj) | ✅ | `5d1b609`, `COMMITLIVE` |
 | **Sklop 3: orožja in karte** | | | | | | |
 | 09 | orožja 13–22 | 10 novih, med njimi Dostava, Požarni zid in Ctrl+Z | 08 | cilji ravnovesja | ⬜ | |
 | 10 | orožja 23–30 | vozila, stanja, zaboji; veliko ravnovesje | 09 | vseh 30 | ⬜ | |
@@ -432,3 +432,4 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
   - **V brskalniku:** vse vrste v igri z boti, otoki do podelitve, »Isto ozemlje« in »Novo ozemlje«, koda v meniju, premoru in na podelitvi; soba v 2 zavihkih z enako masko, tudi po osvežitvi gosta s kraterji; 375×812 (meni) in 812×375 (igra), konzola brez napak.
   - **Ni preverjeno:** igra ljudi na teh ozemljih, pravi telefon, Safari, soba s staro in novo različico, odtis ozemlja v Firefoxu.
 - **Po preizkusu na telefonu (24. 12. 2026):** uporabnik je moč s potegom in gumboma + in − zavrnil: na dotik je zdaj držanje »Ogenj«, poteg je samo smer. Gumb »Končaj umik« je bil odveč in je odstranjen, umik se izteče sam (tipka K ostane). Drugih pripomb ni bilo; za `"live"` še ni izrecne potrditve.
+- **Objava (24. 12. 2026):** uporabnik je po preizkusu na telefonu potrdil `"live"`. Držanja »Ogenj« po popravku na pravem telefonu še ni potrdil. Ostaja nepreverjeno: Safari, pravi TV, igra ljudi (januar 2027). Naslednje: prompti za sklop 3 (faze 09–11).

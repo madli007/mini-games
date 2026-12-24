@@ -308,7 +308,7 @@
     "players": { "min": 1, "max": 10 },
     "mode": "turn",
     "tags": ["party", "strategija"],
-    "status": "soon",
+    "status": "live",
     "color": "#ff8a1f",
     "quests": [
       { "id": "play", "tier": "e", "text": "Odigraj tekmo Aluminijade", "event": "play:aluminijada", "target": 1, "from": "2026-12-25" },

@@ -1,7 +1,7 @@
 # Aluminijada 08 — nagrade, uvod in objava
 
-> **Stanje:** 🟡 koda, testi in preizkusi `?offline=1` so narejeni 24. 12. 2026 (`5d1b609`). Naslovna slika je potrjena (`c8321a0`). Preizkus na pravi Supabase je narejen, najdena napaka popravljena. Manjka: pravi telefon in odločitev za `"live"`.
-> Koraki ob objavi so v `games/aluminijada/README.md`, »Objava«. Preizkus z ljudmi je prestavljen na januar 2027.
+> **Stanje:** ✅ narejeno 24. 12. 2026 (`5d1b609`, objava `COMMITLIVE`). Naslovna slika potrjena, preizkus na pravi Supabase in na uporabnikovem telefonu narejen, uporabnik je objavo potrdil.
+> Preizkus z ljudmi je prestavljen na januar 2027.
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/08-objava.md.«**

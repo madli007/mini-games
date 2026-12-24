@@ -1,7 +1,7 @@
 # Aluminijada
 
 Potezna topniška bitka malih kovinarjev iz obratov Impola in Alcada: uničljiv teren, veter, vrv, voda. Načrt serije in pravila:
-[`prompts/aluminijada/NACRT.md`](../../prompts/aluminijada/NACRT.md). Igra je še `"soon"`, zato v hub ne pošlje ničesar (»Objava« spodaj).
+[`prompts/aluminijada/NACRT.md`](../../prompts/aluminijada/NACRT.md). Igra je od 24. 12. 2026 `"live"`.
 
 **Stanje (faza 08):** uvod za prvi obisk, nagrade, dosežki in statistika; cela tekma proti 1–9 botom ali za 2–10 ekip na eni napravi (vsi proti vsem, po straneh, skupaj proti botom; prazna mesta lahko vodijo boti) ali v sobi vsak na svoji napravi, tudi s TV-jem kot skupnim zaslonom, 12 orožij, zaboji, mine, sodi, dvig vode, tri karte
 (Stolpa S, Dvorišče M, Tovorna postaja L) in naključna ozemlja šestih vrst, nastavitve, vadba in podelitev. Prikaz je Three.js 0.160.0 (import map v `index.html`), brez slik: vse je narisano v kodi, le napis Impol je datoteka.
@@ -41,7 +41,7 @@ Potezna topniška bitka malih kovinarjev iz obratov Impola in Alcada: uničljiv 
 - **Nagrade** (`play/nagrade.js`, dnevnik potez `play/dnevnik.js`): `zapisi()` ob koncu tekme shrani klice huba pod ključem tekme, `placaj()` jih odda ob podelitvi (ali po 9 s, ali ob naslednjem zagonu); vsak klic se odčrta pred izvedbo, zato se ne ponovi.
   Hub kliče samo ta modul. TV, gledalec, vadba, uvod in tekma brez lastnega strela ne oddajo ničesar. Preizkus pred objavo: `?offline=1&nagrade=1` (**brez `offline=1` piše v pravo bazo**).
 - **Prvi obisk** (`play/uvod.js`, okvir `view/uvodbar.js`): štirje koraki na karti M s stalnim semenom (sprememba karte ali motorja ga lahko pokvari, varuje test). Nov korak = vrstica v `KORAKI`, pogoj v `po()` in besedilo za dotik in tipkovnico.
-- **Objava:** v `games.json` `"soon"` → `"live"` in `from` nalog ≥ dan objave; vnos v `games/hub/art/art.config.js` iz SOON v LIVE; naslovna slika potrjena in commitana (vir je v `CREDITS.md`); posodobi `README.md` (seznam iger) in ta odstavek; vsi testi.
+- **Objava:** v živo od 24. 12. 2026; nagrade oddaja samo, dokler je v `games.json` `"live"` (zadnje znano stanje hrani lokalno).
 - Testi: `node tests/run-node.mjs aluminijada` (z `--hitro` brez dolgih testov botov in mreže); mreža je v `tests/aluminijada-mreza.js`, TV in čakanje v `tests/aluminijada-tv.js`, ozemlja v `tests/aluminijada-ozemlja.js`, nagrade in uvod v `tests/aluminijada-nagrade.js`.
 - Simulator na naključnih ozemljih: `--karta o:grici:m` (vsaka postavitev novo seme).
 
