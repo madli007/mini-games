@@ -28,10 +28,19 @@ function igralec(r) {
     const u = activeUnit(s); return { m: 0, c: int(r, 0, 4) ? { k: 'ogenj', a: int(r, 0, 1023), p: int(r, 40, 100) } : { k: 'tarca', x: Math.round(u.x) + int(r, -60, 60), y: Math.round(u.y) - int(r, 20, 60), a: int(r, 0, 7) } };
   } };
 }
+/** Igralec za preizkus orožja: do kroga krog poteze hitro konča, nato uporabi orožje id; dron vodi gor in v stran, po kavi še dvakrat ustreli. */
+function preizkusnik(r, id, krog) {
+  let n = 0, t = -1;
+  return { vrsta: 'clovek', korak(s) {
+    if (s.turn !== t) { t = s.turn; n = 0; } if (s.stage !== 'poteza') return s.stage === 'umik' ? { m: 0, c: { k: 'konec' } } : null; n++;
+    if (s.dej) return { m: (n >> 5) & 1 ? GOR | DESNO : GOR, c: n > 330 ? { k: 'ogenj' } : null }; if (s.caka || n % 25) return { m: 0, c: null }; const w = s.teams[activeUnit(s).team].w, k = n / 25;
+    if (s.round < krog || k > 14) return { m: 0, c: { k: 'konec' } }; if (k === 1) return { m: 0, c: { k: 'orozje', id } }; if (s.kava === 2 && w === id) return { m: 0, c: { k: 'orozje', id: 'kovicnik' } }; return { m: 0, c: { k: 'ogenj', a: int(r, 180, 330), p: int(r, 60, 100) } };
+  } };
+}
 /** Supabase Realtime med prenosom preuredi ključe objektov, zato jih navidezna mreža vedno obrne: odtis ne sme biti odvisen od vrstnega reda. */
 const premesaj = (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).reverse()) : v);
 /** Navidezna soba: ljudi naprav (u0 je host) in boti do `ekip`. Vsaka pošiljka gre skozi JSON kot v resnici. */
-export function svet({ seme, ljudi = 3, ekip = 3, izguba = 0, dvojno = 0, zamik = [20, 60], o = {}, pravi = false, strani = null, karta = 's1' }) {
+export function svet({ seme, ljudi = 3, ekip = 3, izguba = 0, dvojno = 0, zamik = [20, 60], o = {}, pravi = false, strani = null, karta = 's1', clovek = igralec }) {
   const r = { rng: seedOf('mreza:' + seme) }, W = { t: 0, q: [], n: new Map(), host: 'u0', tu: [], opozorila: [], poslano: {}, bajtov: {}, blok: null, r };
   const ustvari = () => ({
     cfg: { map: karta, seed: seme, units: 2, hp: 100, tTurn: 15, voda: 3, mine: 1, zaboji: 70, ...o, teams: Array.from({ length: ekip }, (_, i) => ({ obrat: OBRATI[i].id, ime: '', stran: strani ? strani[i] : i, imena: OBRATI[i].imena })) },
@@ -40,7 +49,7 @@ export function svet({ seme, ljudi = 3, ekip = 3, izguba = 0, dvojno = 0, zamik 
   W.dodaj = (u, opt = {}) => {
     const n = { u, shr: null, konec: 0, star: 0, vzk: [], skoki: 0, koraki: 0 };
     n.seja = createSeja({
-      uid: u, gid: 'g', hostId: () => W.host, present: () => W.tu, now: () => W.t, ura: () => W.t, ustvari, clovek: igralec(r),
+      uid: u, gid: 'g', hostId: () => W.host, present: () => W.tu, now: () => W.t, ura: () => W.t, ustvari, clovek: clovek(r),
       bot: (s, q) => (pravi ? new Bot(s, q.bot, {}) : { ...igralec(r), vrsta: 'bot', misli() {} }), shrani: g => { n.shr = JSON.stringify(g); }, naKonec: () => { n.konec++; }, naStar: () => { n.star++; }, opozori: t => W.opozorila.push(`${u}: ${t}`),
       send: (t, q) => {
         const m = JSON.stringify(q); W.poslano[u] = (W.poslano[u] || 0) + 1; W.bajtov[u] = (W.bajtov[u] || 0) + m.length + 90; W.naPoslano?.(u, t, q, m.length);
@@ -139,6 +148,14 @@ export function aluminijadaMrezaTests(test, { eq, ok }) {
     const W = svet({ seme: 'pred', ljudi: 3, ekip: 3 }); ok(vodi(W, 'u1')); W.blok = (t, od, za) => od === 'u1' && za === 'u0'; for (let i = 0; i < 12; i++) W.korak();
     ok(W.n.get('u2').seja.korakov > W.n.get('u0').seja.korakov, 'u2 ima več'); W.odide('u1'); W.blok = null; const t = W.t, n = W.n.get('u2');
     n.skoki = 0; ok(W.teci(() => W.n.get('u0').seja.vir.vrsta === 'bot' || W.n.get('u0').seja.poteza > n.seja.poteza, 8000), 'bot: ' + W.opis()); ok(W.t - t <= 6000, 'v 6 s'); W.teci(() => n.skoki > 0, 1000); ok(n.skoki > 0, 'vrnitev'); konec(W);
+  });
+  for (const [ime, id, krog, je] of [['vožnjo drona', 'dron', 3, s => s.dej?.v && s.dej.n > 60], ['dvojnim strelom po kavi', 'kava', 2, s => s.kava === 1 && s.caka]]) T(`odhod in osvežitev vodje med ${ime}: vsi končajo enako, promet ostane pod mejo`, () => {
+    for (const kako of ['tiho', 'slovo', 'osvezitev', 'host']) {
+      const W = svet({ seme: id + kako, ljudi: 3, ekip: 3, o: { zaboji: 0, voda: 6 }, clovek: r => preizkusnik(r, id, krog) }), okno = {}; let k = null, naj = 0, najB = 0; W.naPoslano = (u, t, q, b) => { const o = okno[u + Math.floor(W.t / 5000)] ||= [0, 0]; o[0]++; o[1] += b + 90; naj = Math.max(naj, o[0] / 5); najB = Math.max(najB, o[1] / 5); };
+      ok(W.teci(() => (k = (kako === 'host' ? ['u0'] : ['u1', 'u2']).find(u => { const n = W.n.get(u).seja; return n.vir.vrsta === 'clovek' && je(n.s); }))), `${kako}: ${ime} se ni začela`);
+      const n = W.n.get(k), t = n.seja.poteza, shr = JSON.parse(n.shr); W.odide(k, kako !== 'slovo'); if (kako === 'osvezitev') { for (let i = 0; i < 20; i++) W.korak(); W.dodaj(k, { nazaj: true, shranjeno: shr }); }
+      ok(W.teci(() => W.seje().every(q => q.poteza > t), 60000), `${kako}: poteza se izteče: ${W.opis()}`); konec(W, kako); ok(naj < 12 && najB < 4000, `${naj} sporočil, ${najB} B na sekundo`);
+    }
   });
   T('odhod hosta: med tujo potezo se ta nadaljuje, vodja nič ne izgubi', () => {
     const W = svet({ seme: 'host', ljudi: 3, ekip: 3 }); ok(vodi(W, 'u2')); const n = W.n.get('u2'); n.skoki = 0; W.odide('u0');

@@ -20,11 +20,21 @@ export const KOMENTARJI = {
   ctrlz: ['Sprememba je razveljavljena.', 'Obnovljeno iz zgodovine.', 'Kot da se ni nič zgodilo.'],
   zid: ['Promet je blokiran.', 'Pravilo požarnega zidu je dodano.', 'Prehod samo z dovoljenjem.'],
   folija: ['Zavito za transport.', 'Sveže ostane dlje.', 'Embalaža je del izdelka.'],
+  virus: ['Prosimo, ne odpirajte priponk.', 'Umijte si roke. In tipkovnico.', 'Bolniška je v pripravi.', 'Malica pomaga. Preverjeno.'],
+  posodobitev: ['Še 1 % in bo.', 'Ne ugašajte kovinarja.', 'Posodobitev ob najboljšem času.', 'Preostali čas: neznan.'],
+  kopija: ['Shranjeno. Dvakrat.', 'Kopija je na varnem.', 'Dober kovinar ima rezervo.'],
+  obnovljen: ['Obnovljen iz varnostne kopije.', 'Nazaj na delu, kot da ni bilo nič.', 'Zato delamo kopije.'],
+  propadla: ['Kopije nihče ni preizkusil.', 'Mesto shranjevanja ne obstaja več.', 'Kopija je bila na istem disku.'],
+  kava: ['Dvojna, brez sladkorja.', 'Avtomat danes celo vrača drobiž.', 'Tempo se dviguje.'],
+  droptable: ['Kdo je to pognal na produkciji?', 'Tabele tla ni več.', 'Brez pogoja WHERE. Pogumno.'],
+  mainframe: ['Dostava strojne opreme, z viška.', 'Omara gre v klet.', 'Stari strežnik ima še težo.'],
+  vilicar: ['Pozor, notranji transport.', 'Izpit za viličar je v omarici.', 'Vozite počasi. Prosimo.'],
+  dron: ['Zračni prostor nad halo je odprt.', 'Inventura z zraka.', 'Prosimo, ne mahajte dronu.'],
   neba: ['Pazite na glave, dostava.', 'Pošiljka je v obdelavi. Še malo.', 'Dvignite pogled, prosimo.'],
   opozorilo: ['Še en krog, potem se šiht konča in voda začne naraščati.'],
   konecsihta: ['Konec šihta! Voda narašča po vsaki potezi.'],
 };
-const TEZA = { opozorilo: 9, konecsihta: 9, zacetek: 8, soigralec: 7, sebi: 6, dvojni: 6, voda: 5, izlocen: 4, velik: 4, sod: 3, padec: 3, mina: 3, vpn: 2, nosilec: 2, ctrlz: 2, zid: 2, folija: 2, neba: 3, zaboj: 2, mimo: 1 };
+const TEZA = { opozorilo: 9, konecsihta: 9, zacetek: 8, soigralec: 7, sebi: 6, dvojni: 6, voda: 5, izlocen: 4, velik: 4, sod: 3, padec: 3, mina: 3, vpn: 2, nosilec: 2, ctrlz: 2, zid: 2, folija: 2, neba: 3, zaboj: 2, mimo: 1, virus: 5, posodobitev: 4, kopija: 2, obnovljen: 6, propadla: 6, kava: 2, droptable: 7, mainframe: 5, vilicar: 3, dron: 3 };
 
 export class Komentator {
   constructor(seme) { this.r = { rng: seedOf('komentar' + seme) }; this.vrece = {}; this.zadnji = {}; this.odstrel = false; }
@@ -39,8 +49,11 @@ export class Komentator {
     const a = s.units[s.active], stran = u => s.teams[s.units[u].team].stran, skode = ev.filter(e => e.e === 'skoda');
     for (const e of ev) switch (e.e) {
       case 'strel': case 'odlozeno': case 'zarek': case 'zamah': this.odstrel = true; if (e.hits?.length) this.zadel = true; break;
-      case 'uporaba': if (WEAPON[e.w].cilj === 'nebo') { this.odstrel = true; kand('neba'); } else if (KOMENTARJI[e.w]) kand(e.w); break;
-      case 'zadetek': this.zadel = true; break;
+      case 'uporaba': if (KOMENTARJI[e.w] && !WEAPON[e.w].nadaljuj) { if (WEAPON[e.w].kind !== 'stanje') this.odstrel = true; kand(e.w); } else if (WEAPON[e.w].cilj === 'nebo') { this.odstrel = true; kand('neba'); } else if (KOMENTARJI[e.w]) kand(e.w); break;
+      case 'zadetek': this.zadel = true; if (e.w === 'posodobitev') kand('posodobitev'); break;
+      case 'okuzba': if (e.kdo.length) { this.zadel = true; kand('virus'); } break;
+      case 'izbris': this.zadel = true; break;
+      case 'obnovljen': case 'propadla': kand(e.e); break;
       case 'eksplozija': if (e.hits.length) this.zadel = true; if (e.w === 'sod') kand('sod'); break;
       case 'poteza': if (s.turn === 1) kand('zacetek'); this.odstrel = this.zadel = false; break;
       case 'voda': this.zadel = true; kand('voda'); break;

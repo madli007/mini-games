@@ -113,14 +113,14 @@ export function aluminijadaOrozjaTests(test, { eq, ok }) {
   });
 
   /* ---------- Gorilnik ---------- */
-  T('Gorilnik: rov do 160 v zemlji in kovini, jeklo ga ustavi, ura stoji, ogenj ga konča', () => {
+  T('Gorilnik: rov do 192 v zemlji in kovini, jeklo ga ustavi, ura stoji, ogenj ga konča', () => {
     const hrib = m => flat([{ k: 'prav', m, x: 320, y: 300, w: 500, h: 200 }]);
     for (const m of [TLA, KOVINA]) {
       const s = nova(hrib(m)), u = me(s); put(s, u, 300); daj(s, 'gorilnik'); step(s, { c: { k: 'ogenj', a: 0 } }); const ura = s.clock; ok(s.dej && s.stage === 'poteza'); let n = 0; while (s.dej && n++ < 400) step(s, { m: LEVO });
-      eq(ura - s.clock > 0 && s.stage === 'poteza', false); ok(Math.abs(u.x - 460) < 6, 'pot ' + u.x); eq(s.stage, 'umik'); ok(s.ops.length <= 10, s.ops.length + ' posegov'); ok(free(s.T, u.x, u.y)); pravilna(s, hrib(m));
+      eq(ura - s.clock > 0 && s.stage === 'poteza', false); ok(Math.abs(u.x - 492) < 6, 'pot ' + u.x); eq(s.stage, 'umik'); ok(s.ops.length <= 10, s.ops.length + ' posegov'); ok(free(s.T, u.x, u.y)); pravilna(s, hrib(m));
     }
     const j = nova(hrib(JEKLO)), u = me(j); put(j, u, 300); daj(j, 'gorilnik'); step(j, { c: { k: 'ogenj', a: 0 } }); for (let i = 0; i < 100 && j.dej; i++) step(j, null); ok(!j.dej && u.x < 320, 'jeklo ' + u.x);
-    const p = nova(hrib(TLA)), w = me(p); put(p, w, 300); daj(p, 'gorilnik'); step(p, { c: { k: 'ogenj', a: 0 } }); for (let i = 0; i < 60; i++) step(p, null); step(p, { c: { k: 'ogenj' } }); eq([p.dej, p.stage], [null, 'umik']); ok(w.x < 345);
+    const p = nova(hrib(TLA)), w = me(p); put(p, w, 300); daj(p, 'gorilnik'); step(p, { c: { k: 'ogenj', a: 0 } }); for (let i = 0; i < 60; i++) step(p, null); step(p, { c: { k: 'ogenj' } }); eq([p.dej, p.stage], [null, 'umik']); ok(w.x < 352);
     const e = nova(flat()), a = me(e), v = e.units.find(q => q !== a); put(e, a, 300); put(e, v, 340); daj(e, 'gorilnik'); step(e, { c: { k: 'ogenj', a: 0 } }); const ev = teci(e); eq(ima(ev, 'zadetek').length, 1, 'zadene enkrat'); ok(v.hp <= 85 && v.x > 345);
     const r = uporabi('gorilnik', flat(), 1185, 300, { a: 0 }); eq(r.poraba, 1, 'rob karte');
   });

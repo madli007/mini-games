@@ -4,6 +4,11 @@ import { isTeamGame } from '../engine/turn.js';
 import { imeEkipe } from '../play/podelitev.js';
 import { razmakni } from './razmik.js';
 
+/** Znaki stanja ob zdravju, po pomembnosti; vidna sta največ dva. polno = tudi besedilo. */
+export function znakiStanja(u) {
+  const z = []; if (u.vir) z.push(['🦠', '−8 na krog']); if (u.pos) z.push(['⏳', u.pos === 2 ? 'Ne ugašajte …' : 'Posodobitev čaka']); if (u.fol) z.push(['🛡\uFE0E', '']); if (u.kop) z.push(['💾', '']);
+  return z.slice(0, 2);
+}
 export class Napisi {
   constructor(el) { this.el = el; el.textContent = ''; this.enote = new Map(); this.lete = []; this.ozn = new Map(); this.zid = new Map(); this.tv = false; }
   napis(x, y, txt, vrsta = '', zivi = 1.5) { if (this.lete.length > 24) return; const e = document.createElement('div'); e.className = 'al-fly ' + vrsta; e.textContent = txt; this.el.append(e); this.lete.push({ e, x, y, t: 0, zivi }); }
@@ -12,10 +17,10 @@ export class Napisi {
     if (!q) {
       const o = OBRAT[s.teams[u.team].obrat], e = document.createElement('div');
       e.className = 'al-tag'; e.style.setProperty('--c', o.barva);
-      e.innerHTML = '<s aria-hidden="true"></s><i class="al-tag__m" aria-hidden="true"></i><b></b><span><i></i><em></em></span>';
+      e.innerHTML = '<s aria-hidden="true"></s><i class="al-tag__m" aria-hidden="true"></i><b></b><div class="al-tag__v"><span><i></i><em></em></span><q></q></div>';
       e.querySelector('b').textContent = u.name;
       if (isTeamGame(s)) { const q = STRANI[s.teams[u.team].stran], z = document.createElement('u'); z.textContent = q.znak; z.style.setProperty('--s', q.barva); e.querySelector('span').append(z); } this.el.append(e);
-      this.enote.set(u.id, q = { e, hp: e.querySelector('em'), bar: e.querySelector('span i'), crta: e.querySelector('s'), n: null, m: '', w: 0, h: 0, i: 0 });
+      this.enote.set(u.id, q = { e, hp: e.querySelector('em'), bar: e.querySelector('span i'), crta: e.querySelector('s'), z: e.querySelector('q'), zn: '', n: null, m: '', w: 0, h: 0, i: 0 });
     }
     return q;
   }
@@ -27,7 +32,7 @@ export class Napisi {
     this.el.classList.toggle('is-far', majhno); this.el.classList.toggle('is-gneca', gneca);
     const videz = `${majhno}${gneca}${this.tv}${this.tv ? cam.h : ''}`;
     for (const r of red) {
-      const q = r.q = this.enota(s, r.p.u), m = videz + (r.p.u === act) + (r.p.u.fol || 0); q.e.classList.toggle('is-fol', !!r.p.u.fol); q.e.classList.toggle('is-act', r.p.u === act && puscica); q.e.classList.toggle('is-ime', r.p.u === act);
+      const q = r.q = this.enota(s, r.p.u), polno = r.p.u === act || (this.tv && !gneca), zn = znakiStanja(r.p.u).map(([i, t]) => i + (polno && t ? ' ' + t : '')).join('  '), m = videz + (r.p.u === act) + zn; if (q.zn !== zn) { q.zn = zn; q.z.textContent = zn; } q.e.classList.toggle('is-fol', !!r.p.u.fol); q.e.classList.toggle('is-act', r.p.u === act && puscica); q.e.classList.toggle('is-ime', r.p.u === act);
       if (q.m !== m) { q.m = m; q.w = q.e.offsetWidth + 6; q.h = q.e.offsetHeight + 3; }
     }
     const mesta = razmakni(red.map(({ k, q }) => ({ x: k.x, y: k.y - 4, w: q.w, h: q.h, prej: q.i })), cam.w, 4);

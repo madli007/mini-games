@@ -81,3 +81,4 @@
 .al-tvlobby .al-ozemlje__o b { font-size: 1.05em; } .al-tvlobby .al-ozemlje__o span { font-size: .9em; } .al-tvlobby .mg-lobby > .mg-card:first-child .mg-muted { font-size: max(18px, 2.2vh); }
 @media (max-width: 480px) { .al-play.is-soba .al-botbar { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 104px); } .al-play.is-soba .al-botbar span { white-space: normal; font-size: 14px; } }
 @media (max-height: 420px) { .is-gumbi.is-touch:not(.is-svet) .al-ploscad { inset: 74px 306px 10px 286px; } .is-gumbi.is-touch .al-ploscad span { bottom: 4px; font-size: 13px; } }
+.is-tv .al-tag q { font-size: calc(var(--e) * .95); } .is-tv .al-clock.is-voz { font-size: calc(var(--e) * 4); }

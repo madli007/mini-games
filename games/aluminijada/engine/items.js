@@ -59,7 +59,7 @@ function move(s, i) {
 function collect(s, u, i, ev) {
   const t = s.teams[u.team], e = { e: 'poberi', u: u.id, v: i.v, x: i.x, y: i.y };
   i.off = 1;
-  if (i.v === 'malica') { const n = Math.max(0, Math.min(B.crateHp, s.cfg.hp - u.hp)); u.hp += n; e.n = n; }
+  if (i.v === 'malica') { const n = Math.max(0, Math.min(B.crateHp, s.cfg.hp - u.hp)); u.hp += n; e.n = n; if (u.vir) { u.vir = null; e.zdrav = 1; } }
   else { if (t.ammo[i.w] >= 0) t.ammo[i.w] += i.n; e.w = i.w; e.n = i.n; }
   t.st.zab++;
   ev.push(e);

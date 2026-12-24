@@ -92,6 +92,7 @@ function burn(q, env) {
  */
 export function flyShot(q, env) {
   if (q.cak > 0) { q.cak--; return null; }              // paket še čaka na nebu
+  if (WEAPON[q.w].pas) { let y = 0; while (y < env.water && !at(env.T, q.x, y)) y++; return { k: 'pas', x: q.x, y }; }      // DROP TABLE se ne premika
   let x = q.x, y = q.y; const nov = !q.t && !q.out, r = q.gori ? burn(q, env) : premakni(q, env);
   if (!env.zidovi?.length) return r;
   if (nov) { const u = env.units.find(v => v.id === q.own); if (u) { x = u.x; y = u.y - MID; } }      // zid med kovinarjem in ustjem cevi
@@ -100,6 +101,7 @@ export function flyShot(q, env) {
   q.x = z.x; q.y = z.y;
   return { k: 'zid', x: z.x, y: z.y };
 }
+const NIKOGAR = [];
 function premakni(q, env) {
   const w = WEAPON[q.w], T = env.T;
   q.t++;
@@ -117,19 +119,23 @@ function premakni(q, env) {
     q.vy += B.g * DT;
     if (w.wind) q.vx += env.wind * B.windA * DT;
     const dx = q.vx * DT, dy = q.vy * DT, n = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dy * dy) / 2));
+    // ob poti tega koraka mora kdo sploh biti; prazen seznam prihrani večino računanja botov
+    const x0 = Math.min(q.x, q.x + dx) - 40, x1 = Math.max(q.x, q.x + dx) + 40, y0 = Math.min(q.y, q.y + dy) - 40, y1 = Math.max(q.y, q.y + dy) + 40, ob = v => v.x > x0 && v.x < x1 && v.y > y0 && v.y < y1;
+    let enote = NIKOGAR, stvari = NIKOGAR;
+    for (const u of env.units) if (u.m !== 'ven' && (ob(u) || (u.id === q.own && !q.out))) { if (enote === NIKOGAR) enote = []; enote.push(u); }
+    if (w.impact && env.items) for (const v of env.items) if (v.k !== 'mina' && ob(v)) { if (stvari === NIKOGAR) stvari = []; stvari.push(v); }
     for (let i = 0; i < n; i++) {
       const nx = q.x + dx / n, ny = q.y + dy / n;
       if (ny > env.water) { q.x = nx; q.y = env.water; return { k: 'voda', x: nx, y: env.water }; }
       if (nx < -600 || nx > T.W + 600) return { k: 'ven', x: nx, y: ny };
       let unit = null;
-      for (const u of env.units) {
-        if (u.m === 'ven') continue;
+      if (!(ny < q.mimo)) for (const u of enote) {              // mimo = do te višine omara ne zadene nikogar znova
         const now = inside(u, nx, ny);
         if (u.id === q.own && !q.out) { if (bodyDist(u, nx, ny) > 5) q.out = 1; continue; }
         if (now) { unit = u; break; }
       }
       if (unit && w.impact) return { k: 'enota', x: nx, y: ny, u: unit.id };
-      if (w.impact && env.items) { const i = env.items.find(v => v.k !== 'mina' && inItem(v, nx, ny)); if (i) return { k: 'predmet', x: nx, y: ny, i: i.id }; }
+      if (stvari.length && !(ny < q.mimo)) { const i = stvari.find(v => inItem(v, nx, ny)); if (i) return { k: 'predmet', x: nx, y: ny, i: i.id }; }
       if (unit && !w.bliz && !inside(unit, q.x, q.y)) {               // odboj od kovinarja
         if (q.x <= unit.x - HALF || q.x >= unit.x + HALF) q.vx *= -0.35; else q.vy *= -0.35;
         q.hop++;
@@ -175,29 +181,43 @@ export function push(s, u, vx, vy) {
 
 /** Škoda orožja: pri kolutu raste s hitrostjo. */
 export const damageOf = (w, q) => (w.dmgMin ? Math.round(w.dmgMin + (w.dmg - w.dmgMin) * Math.min(1, speedOf(q) / w.polna)) : w.dmg);
-/** Eksplozija: škoda in odriv po razdalji, nato krater. */
-export function explode(s, x, y, w, ev, dmg = w.dmg) {
+/** Eksplozija: škoda in odriv po razdalji, nato krater. dobil = { enota: škoda } prejšnjih pokov iste uporabe: šteje samo največja. */
+export function explode(s, x, y, w, ev, dmg = w.dmg, dobil = null) {
   const hits = [];
   for (const u of s.units) {
     if (u.m === 'ven') continue;
     const d = bodyDist(u, x, y);
     if (d >= w.reach) continue;
-    const f = 1 - d / w.reach, n = d <= 6 ? dmg : Math.round(dmg * f);
+    const f = 1 - d / w.reach; let n = d <= 6 ? dmg : Math.round(dmg * f);
+    if (dobil) { const prej = dobil[u.id] || 0; dobil[u.id] = Math.max(prej, n); n = Math.max(0, n - prej); }
     let dx = u.x - x, dy = u.y - MID - y;
     const L = Math.sqrt(dx * dx + dy * dy);
     if (L < 1) { dx = 0; dy = -1; } else { dx /= L; dy /= L; }
     const v = w.odriv * Math.max(0.35, d <= 6 ? 1 : f);
     push(s, u, dx * v, dy * v - v * 0.4);
-    if (n > 0) { u.dmg += n; hits.push([u.id, n]); }
+    if (n > 0) { u.dmg += n; hits.push([u.id, n]); if (w.posodobi) u.pos = 1; }
   }
+  if (s.dej?.v && bodyDist(s.dej.v, x, y) < w.reach) s.dej.poci = 1;      // vozilo raznese tuj pok
   for (const i of s.items) {
     const d = itemDist(i, x, y);
     if (d >= w.reach) continue;
     hitItem(s, i, ev);
     if (i.k === 'mina') { const dx = i.x - x, dy = i.y - 6 - y, L = Math.sqrt(dx * dx + dy * dy) || 1, v = w.odriv * 0.8 * (1 - d / w.reach); i.vx += dx / L * v; i.vy += dy / L * v - v * 0.5; i.mir = 0; }
   }
-  ev.push({ e: 'eksplozija', x, y, r: w.crater, w: w.id, hits });
-  dig(s, { k: 'krog', x: Math.round(x), y: Math.round(y), r: w.crater });
+  ev.push({ e: w.crater ? 'eksplozija' : 'zadetek', x, y, r: w.crater, w: w.id, hits });
+  if (w.crater) dig(s, { k: 'krog', x: Math.round(x), y: Math.round(y), r: w.crater });
+}
+/** Virus: okuži vse v dosegu; kdor je že okužen, ostane pri prvem. */
+export function okuzi(s, x, y, w, ek, ev) {
+  const kdo = [];
+  for (const u of s.units) if (u.m !== 'ven' && !u.vir && bodyDist(u, x, y) <= w.okuzi) { u.vir = { ek, n: w.dmg }; kdo.push(u.id); }
+  ev.push({ e: 'okuzba', x, y, w: w.id, r: w.okuzi, kdo });
+}
+/** Omara (Mainframe) se je dotaknila: poči, prebije tla in pade naprej, največ w.prebija-krat; jeklo jo ustavi. */
+export function prebij(s, r, q, w, ev) {
+  const jeklo = r.k === 'tla' && [-4, 0, 4].some(i => [1, 2, 3, 4].some(j => at(s.T, r.x + i, r.y + j) === JEKLO));
+  explode(s, r.x, r.y, w, ev, w.dmg, q.z);
+  if (--q.n > 0 && !jeklo) s.shots.push({ ...q, x: r.x, y: r.y, vx: 0, vy: 220, t: 1, mimo: r.y + 24 });
 }
 /** Poseg v teren z oznako poteze. */
 export function dig(s, op) { const o = { k: op.k, t: s.turn, ...op }; apply(s.T, o, s.karta, s.ops, o.k === 'vrni' ? prejsnja(s) : null); s.ops.push(o); }

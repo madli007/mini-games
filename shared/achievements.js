@@ -272,6 +272,7 @@ export const ACHIEVEMENTS = [
     ['dalec', 'Dostava na dom', '📦', 'Zadeni nasprotnika z več kot 900 enot vodoravne razdalje.', 'mojstrstvo'],
     ['na-nitki', 'Zadnji v izmeni', '🩹', 'Zmagaj z enim samim živim kovinarjem, ki ima manj kot 10 točk zdravja.', 'mojstrstvo'],
     ['vsa-orozja', 'Cela omarica', '🧰', 'Izloči nasprotnika z vsakim od devetih napadalnih orožij.', 'mojstrstvo'],
+    ['polna-omarica', 'Polna omarica', '🗄️', 'Izloči nasprotnika s 15 različnimi orožji.', 'mojstrstvo'],
     ['polno-igrisce', 'Vseh deset obratov', '🏟️', 'Zmagaj tekmo z desetimi ekipami.', 'druzba'],
     ['sam-v-vodo', 'Varstvo pri delu', '🛟', 'V svoji potezi pristani v vodi.', 'skrito', H],
     ['vsi-na-malici', 'Vsi na malici', '🥪', 'Končaj tekmo, v kateri ne ostane nihče.', 'skrito', H],

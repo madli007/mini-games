@@ -116,13 +116,22 @@ export function aluminijadaNagradeTests(test, { eq, ok }) {
   T('dosežki: vsak pogoj da in ne, vsi ključi so v katalogu, vsaj dva sta skrita', () => {
     const s = koncana(), je = (k, z = s, o = {}) => dosezki(z, 0, { bot: [null, null], d: D(), stat: {}, ...o })[k], kljuci = Object.keys(dosezki(s, 0, { d: D() }));
     eq(kljuci.sort(), gameAch(IGRA, { hidden: true }).map(a => a.key).sort()); for (const k of kljuci) ok(achDef(k, IGRA) || gameAch(IGRA, { hidden: true }).some(a => a.key === k), k);
-    ok(gameAch(IGRA, { hidden: true }).length - gameAch(IGRA).length >= 2 && kljuci.length >= 8 && kljuci.length <= 10);
+    ok(gameAch(IGRA, { hidden: true }).length - gameAch(IGRA).length >= 2 && kljuci.length >= 8 && kljuci.length <= 12);
     ok(je('prva-zmaga') && !je('prva-zmaga', { ...s, winner: 1 })); ok(je('vodja', s, { bot: [null, { t: 'vodja' }] }) && !je('vodja', s, { bot: [null, BOT] }) && !je('vodja', { ...s, winner: 1 }, { bot: [null, { t: 'vodja' }] }));
     ok(je('dva-na-mah', s, { d: D({ hkrati: 2 }) }) && !je('dva-na-mah', s, { d: D({ hkrati: 1 }) })); ok(je('v-hladilno', s, { d: D({ kladivoVoda: true }) }) && !je('v-hladilno'));
     ok(je('dalec', s, { d: D({ dalec: DALEC + 1 }) }) && !je('dalec', s, { d: D({ dalec: DALEC }) })); ok(je('sam-v-vodo', s, { d: D({ sam: true }) }) && !je('sam-v-vodo')); ok(je('vsi-na-malici', { ...s, winner: -1 }) && !je('vsi-na-malici'));
     const nit = koncana(); nit.units.filter(u => u.team === 0).forEach((u, i) => { if (i) u.m = 'ven'; else u.hp = 9; }); ok(je('na-nitki', nit)); nit.units[0].hp = 10; ok(!je('na-nitki', nit)); ok(!je('na-nitki'));
     ok(je('polno-igrisce', koncana(10)) && !je('polno-igrisce', koncana(9)));
     const vse = Object.fromEntries(NAPADALNA.map(w => ['o-' + w, 1])); ok(je('vsa-orozja', s, { stat: vse })); delete vse['o-hrosc']; ok(!je('vsa-orozja', s, { stat: vse })); ok(NAPADALNA.every(w => WEAPON[w].dmg) && WEAPONS.slice(0, 12).filter(w => w.dmg).length === NAPADALNA.length);
+    const om = n => Object.fromEntries(WEAPONS.filter(w => w.dmg).slice(0, n).map(w => ['o-' + w.id, 1])); ok(je('polna-omarica', s, { stat: om(15) }) && !je('polna-omarica', s, { stat: om(14) }) && !je('polna-omarica', s, { stat: { 'o-kovicnik': 40 } }));
+  });
+  T('dnevnik faze 10: virus, dve orožji po kavi in kopija, ki se vrne ali propade, štejejo pravemu orožju', () => {
+    const s = createGame(karta('m1'), { seed: 'dn10', teams: ['llt', 'pcp'].map(obrat => ({ obrat, imena: ['A', 'B', 'C'] })), units: 3 }), d = new Dnevnik(0), jaz = s.units.find(u => u.team === 0), on = s.units.filter(u => u.team === 1), po = (turn, a, ...ev) => { if (turn !== s.turn) { s.turn = turn; s.active = a.id; d.korak(s, [{ e: 'poteza' }], false); } d.korak(s, ev, true); };
+    s.active = jaz.id; s.turn = 1; d.zacni(s, 0);
+    po(1, jaz, { e: 'uporaba', u: jaz.id, w: 'kava', x: 0, y: 0 }, { e: 'strel', u: jaz.id, w: 'virus' }); po(1, jaz, { e: 'strel', u: jaz.id, w: 'kladivo' }, { e: 'zamah', w: 'kladivo', hits: [[on[0].id, 20]] }); po(1, jaz, { e: 'strel', u: jaz.id, w: 'kovicnik' }, { e: 'voda', u: on[0].id });
+    po(2, on[1], { e: 'izlocen', u: on[1].id, ek: 0, w: 'virus' }); eq(d.povzetek().izlocil, { kladivo: 1, virus: 1 }); ok(d.povzetek().kladivoVoda);
+    const dolg = d.povzetek().dalec; po(3, jaz, { e: 'uporaba', u: jaz.id, w: 'vilicar', x: 0, y: 0 }, { e: 'eksplozija', w: 'vilicar', hits: [[on[2].id, 50]] }, { e: 'izlocen', u: on[2].id, kop: 1 }); eq(d.povzetek().izlocil, { kladivo: 1, virus: 1 }, 'kopija še čaka'); eq(d.povzetek().dalec, dolg, 'vozilo ni dolg strel');
+    po(4, on[2], { e: 'propadla', u: on[2].id, ek: 0, w: null, voda: 0 }); eq(d.povzetek().izlocil, { kladivo: 1, virus: 1, vilicar: 1 }); eq(povzemi(JSON.parse(JSON.stringify(Object.values(d.poteze)))).izlocil, d.povzetek().izlocil, 'shranjen dnevnik');
   });
   T('statistika: prišteje tekmo, zavrne pokvarjeno, združi dve napravi', () => {
     const s = koncana(); s.teams[0].st = { ...s.teams[0].st, out: 2, naj: 70 }; const a = dodajStat({ tekme: 1, naj: 90, 'r-kladivo': 1 }, s, 0, D({ izlocil: { kovicnik: 2 } }));

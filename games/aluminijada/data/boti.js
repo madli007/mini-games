@@ -3,7 +3,7 @@
    muha = naključje pri izbiri · znanje = delež posebnih orožij, na katera se spomni · vrv = sme uporabiti kljuko · popravek = delež napake, ki ostane pri ponovnem strelu v isto tarčo */
 export const TEZAVNOSTI = [
   { id: 'vajenec', ime: 'Vajenec', opis: 'Pogosto zgreši in pozabi na veter.', kot: 16, moc: 0.17, veter: 0, mest: 2, iskanje: 0.5, izbor: 4, poskusi: 1, muha: 0.7, znanje: 0.35, vrv: false, popravek: 0.75 },
-  { id: 'kovinar', ime: 'Kovinar', opis: 'Soliden nasprotnik.', kot: 9, moc: 0.095, veter: 0.6, mest: 4, iskanje: 0.7, izbor: 6, poskusi: 2, muha: 0.4, znanje: 0.7, vrv: false, popravek: 0.65 },
+  { id: 'kovinar', ime: 'Kovinar', opis: 'Soliden nasprotnik.', kot: 9, moc: 0.095, veter: 0.6, mest: 4, iskanje: 0.7, izbor: 6, poskusi: 2, muha: 0.4, znanje: 0.7, vrv: false, padalo: true, popravek: 0.65 },
   { id: 'mojster', ime: 'Mojster', opis: 'Dobro meri, bere veter in uporablja vrv.', kot: 5, moc: 0.055, veter: 0.9, mest: 6, iskanje: 0.85, izbor: 8, poskusi: 3, muha: 0.2, znanje: 1, vrv: true, popravek: 0.6 },
   { id: 'vodja', ime: 'Vodja izmene', opis: 'Redko zgreši.', kot: 2.6, moc: 0.03, veter: 1, mest: 8, iskanje: 1, izbor: 9, poskusi: 3, muha: 0.1, znanje: 1, vrv: true, popravek: 0.55 },
 ];

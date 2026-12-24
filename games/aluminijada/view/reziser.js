@@ -4,7 +4,7 @@ import { activeUnit } from '../engine/turn.js';
 import { flyShot } from '../engine/shots.js';
 import { WEAPON, WEAPONS } from '../data/weapons.js';
 
-const NEBO = new Set(WEAPONS.filter(w => w.nebo).map(w => w.nebo.w));
+const NEBO = new Set([...WEAPONS.filter(w => w.nebo).map(w => w.nebo.w), 'droptable', 'mainframe']);
 
 const vaga = e => 1 + (e.r || 0) / 60 + (e.hits || []).reduce((n, h) => n + h[1], 0);
 
@@ -23,6 +23,9 @@ export class Reziser {
       else if (e.e === 'poberi' || e.e === 'skokvpn') { v = 4; t = 0.8; }
       else if (e.e === 'voda') { v = 60; t = 1.4; }
       else if (e.e === 'izlocen') { v = 80; t = 1.9; }
+      else if (e.e === 'obnovljen' || e.e === 'propadla') { v = 85; t = 1.7; y = Math.min(y, s.water); }
+      else if (e.e === 'okuzba') { v = 20 + e.kdo.length * 10; t = 1.5; }
+      else if (e.e === 'izbris') { v = 34; t = 1.3; y += 60; }
       else if (e.e === 'skoda') { v = 30 + e.n / 10; t = 1; }
       if (v && (!this.fokus || v >= this.fokus.v)) this.fokus = { x, y, v, t, u: e.e === 'skoda' || e.e === 'izlocen' ? e.u : null };
       if (e.e === 'poteza') this.reset();
@@ -38,6 +41,7 @@ export class Reziser {
     const u = activeUnit(s), q = s.stage === 'umik' ? s.shots.find(v => WEAPON[v.w].kind !== 'odlozeno') : s.shots[0], fly = s.units.find(v => v.m === 'leti');
     let auto = 1;
     if (this.fokus && (this.fokus.t -= dt) <= 0) this.fokus = null;
+    if (s.dej?.v) { const v = s.dej.v; this.fokus = this.cilj = null; if (!this.prosto) cam.manual = false; cam.follow(v.x + v.vx * 0.62, v.y - 26 + v.vy * 0.3, 7); cam.autoGoal = this.tv ? 0.95 : 1; return; }      // vozilo ima pred seboj prostor
     if (q && !(this.fokus && this.fokus.v > 20)) {
       if (!this.cilj || this.n++ % 12 === 0) this.cilj = this.tarca(s, q);
       const c = this.cilj, w = cam.w / cam.base, h = (cam.h - cam.inset * 2) / cam.base, dx = Math.abs(c.x - q.x), dy = Math.abs(c.y - q.y);

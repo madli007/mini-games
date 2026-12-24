@@ -84,7 +84,7 @@ void main(){ vec4 t = texture2D(uTex, vT); if(t.a < .003) discard; vec3 c = t.rg
   /** Ploščica s središčem x, y, merilom sx, sy in zasukom r. */
   kos(ime, x, y, r, sx, sy, c, lit = 0, add = 0) { const a = Math.cos(r), b = Math.sin(r); this.del(ime, [a * sx, b * sx, -b * sy, a * sy, x, y], c, lit, add); }
   /** Trak od a do b širine w (enot). */
-  trak(ime, ax, ay, bx, by, w, c, lit = 0, add = 0) { const s = this.at.s[ime], L = Math.hypot(bx - ax, by - ay); if (L > 0.01) this.kos(ime, (ax + bx) / 2, (ay + by) / 2, Math.atan2(by - ay, bx - ax), L / s[4], w / s[5], c, lit, add); }
+  trak(ime, ax, ay, bx, by, w, c, lit = 0, add = 0) { const s = this.at.s[ime], L = Math.hypot(bx - ax, by - ay); if (s && L > 0.01) this.kos(ime, (ax + bx) / 2, (ay + by) / 2, Math.atan2(by - ay, bx - ax), L / s[4], w / s[5], c, lit, add); }
   konec() { this.g.instanceCount = this.n; this.b.clearUpdateRanges(); if (this.n) { this.b.addUpdateRange(0, this.n * F); this.b.needsUpdate = true; } }
   dispose() { this.g.dispose(); this.mat.dispose(); }
 }

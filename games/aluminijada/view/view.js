@@ -21,6 +21,7 @@ import { Napisi } from './napisi.js';
 import { Naknadno } from './naknadno.js';
 import { spomin, korak, poza, pozaMalica } from './gib.js';
 import { lik } from './lik.js';
+import * as F10 from './vozila.js';
 
 const rad = a => a * Math.PI / 512, hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
 /** Vrhovi dimnikov na platnu srednje plasti (okolje.js). */
@@ -73,7 +74,7 @@ export class View {
   dogodki(s, list, cam) {
     const f = this.fx, m = id => this.seen.get(id), nap = (...a) => this.napisi.napis(...a);
     const tresi = v => { cam.shake = Math.max(cam.shake, v); };
-    for (const e of list) switch (e.e) {
+    for (const e of list) if (!F10.dogodek(this, s, e, nap, tresi)) switch (e.e) {
       case 'eksplozija': {
         const sn = []; for (let i = 0; i < 24; i++) { const a = i * 2.4, d = e.r * Math.sqrt(i / 24), k = this.teren.p.snov(e.x + Math.cos(a) * d, e.y + Math.sin(a) * d); if (k) sn.push(k); }
         f.pok(e.x, e.y, e.r, sn.length ? sn : [1]); this.teren.krater(Math.round(e.x), Math.round(e.y), e.r); tresi(7 + e.r * 0.32);
@@ -84,7 +85,7 @@ export class View {
       case 'razlet': f.iskre(e.x, e.y, 26, 260, [2.4, 2.5, 2.8], 0.5); for (let i = 0; i < 12; i++) f.dodaj({ k: 'ostruzek', x: e.x, y: e.y, vx: (Math.random() - 0.5) * 240, vy: -Math.random() * 190, g: 420, s0: 1, s1: 0.6, c0: [0.95, 1, 1.05], lit: 1, zivi: 1.3, rot: i, vr: 9, trk: 0.4 }); f.luc(e.x, e.y, 120, [1.8, 1.9, 2.2], 0.2); tresi(4); break;
       case 'zgrajeno': { const v = m(e.u), a = -rad(e.a); if (v) v.sunek = 1; for (let i = -3; i < 4; i++) { const x = e.x + Math.cos(a) * i * e.l / 7, y = e.y + Math.sin(a) * i * e.l / 7; f.iskre(x, y, 4, 120, [2.6, 1.9, 0.8], 0.4); } f.luc(e.x, e.y, 130, [1.8, 1.5, 0.8], 0.3); tresi(3); break; }
       case 'skokvpn': for (const [x, y] of [[e.x0, e.y0], [e.x, e.y]]) { for (let i = 0; i < 22; i++) f.dodaj({ k: 'krogla', x: x + (Math.random() - 0.5) * 16, y: y - Math.random() * 24, vy: -30 - Math.random() * 60, s0: 0.14, s1: 0.03, c0: [0.5, 2.4, 1.2], add: 1, zivi: 0.5 + Math.random() * 0.6 }); f.luc(x, y - 10, 130, [0.6, 2.2, 1.2], 0.4); } this.seen.delete(e.u); nap(e.x, e.y - 40, 'Prijavljen', 'is-cool', 1.4); break;
-      case 'poberi': nap(e.x, e.y - 34, e.v === 'malica' ? (e.n ? '+' + e.n + ' zdravja' : 'Dober tek!') : `+${e.n} ${WEAPON[e.w].name}`, e.v === 'malica' ? 'is-plus' : 'is-warm', 2); f.iskre(e.x, e.y - 6, 12, 110, [2.4, 2, 0.9], 0.5); break;
+      case 'poberi': if (WEAPON[e.w]?.zaboj) { nap(e.x, e.y - 40, `Redko orožje: ${WEAPON[e.w].name}!`, 'is-redko', 3); f.crte.push({ v: 'val', x: e.x, y: e.y - 8, r: 6, r1: 60, c: [2.4, 1.8, 0.6], t: 0, zivi: 0.8 }); f.iskre(e.x, e.y - 6, 40, 200, [3, 2.3, 0.8], 0.9); f.luc(e.x, e.y - 8, 190, [2.6, 2, 0.8], 0.8); break; } if (e.zdrav) nap(e.x, e.y - 54, 'Virus ozdravljen', 'is-plus', 2.2); nap(e.x, e.y - 34, e.v === 'malica' ? (e.n ? '+' + e.n + ' zdravja' : 'Dober tek!') : `+${e.n} ${WEAPON[e.w].name}`, e.v === 'malica' ? 'is-plus' : 'is-warm', 2); f.iskre(e.x, e.y - 6, 12, 110, [2.4, 2, 0.9], 0.5); break;
       case 'razbit': for (let i = 0; i < 12; i++) f.dodaj({ k: 'drobec', x: e.x, y: e.y - 6, vx: (Math.random() - 0.5) * 220, vy: -Math.random() * 200, g: 420, s0: 1.2, s1: 0.8, c0: [0.72, 0.46, 0.24], lit: 1, zivi: 1.4, rot: i, vr: 10, trk: 0.35 }); break;
       case 'mina': nap(e.x, e.y - 20, '!', 'is-dmg', 0.9); break;
       case 'dvig': for (let i = 0; i < 3; i++) this.okolje.pljusk(cam.x + (i - 1) * 160, 0.8); break;
@@ -95,7 +96,7 @@ export class View {
         if (e.w === 'gasilnik') { const u = s.units[e.u]; if (v) v.sunek = 1; for (let i = 0; i < 46; i++) { const b = a + (Math.random() - 0.5) * 1.1, q = 90 + Math.random() * 230; f.dodaj({ k: i % 2 ? 'dim1' : 'dim2', x: u.x + Math.cos(a) * 14, y: u.y - 11 + Math.sin(a) * 14, vx: Math.cos(b) * q, vy: Math.sin(b) * q, u: 3.2, s0: 0.2, s1: 0.9 + Math.random() * 0.9, c0: [1, 1.04, 1.08], a: 0.75, zivi: 0.7 + Math.random() * 0.8, rot: i, veter: 0.6, lit: 1 }); } if (e.zar) nap(u.x, u.y - 46, 'Pogašeno', 'is-cool', 1.4); tresi(3); break; } if (e.hits.length) { f.crte.push({ v: 'zamah', x: e.x, y: e.y, t: 0, zivi: 0.25 }); f.iskre(e.x, e.y, 18, 230, [2.6, 2.1, 1.1], 0.45, -rad(e.a), 0.8); f.luc(e.x, e.y, 90, [2, 1.6, 0.9], 0.18); tresi(7); } break; }
       case 'uporaba': this.uporaba(s, e, nap); break;
       case 'vname': f.iskre(e.x, e.y, 30, 240, [3, 1.8, 0.5], 0.6); f.luc(e.x, e.y, 150, [2.8, 1.6, 0.5], 0.4); tresi(4); break;
-      case 'zadetek': f.iskre(e.x, e.y, 14, 190, [3, 1.6, 0.5], 0.5); f.luc(e.x, e.y, 90, [2.4, 1.3, 0.5], 0.2); tresi(3); break;
+      case 'zadetek': if (e.w === 'posodobitev') { f.crte.push({ v: 'val', x: e.x, y: e.y, r: 5, r1: 34, c: [0.5, 1, 2.4], t: 0, zivi: 0.5 }); f.iskre(e.x, e.y, 20, 150, [0.8, 1.4, 3], 0.5); f.luc(e.x, e.y, 110, [0.6, 1.1, 2.4], 0.3); for (const [id] of e.hits) nap(s.units[id].x, s.units[id].y - 44, 'Posodabljanje …', 'is-cool', 2); tresi(2); break; } f.iskre(e.x, e.y, 14, 190, [3, 1.6, 0.5], 0.5); f.luc(e.x, e.y, 90, [2.4, 1.3, 0.5], 0.2); tresi(3); break;
       case 'zidzadet': f.crte.push({ v: 'val', x: e.x, y: e.y, r: 3, r1: 26, c: [0.9, 1.7, 2.6], t: 0, zivi: 0.45 }); f.iskre(e.x, e.y, 22, 170, [0.9, 1.8, 2.8], 0.5); f.luc(e.x, e.y, 110, [0.8, 1.6, 2.6], 0.3); nap(e.x, e.y - 22, 'Blokirano', 'is-cool', 1.3); break;
       case 'strgana': for (let i = 0; i < 16; i++) f.dodaj({ k: 'ostruzek', x: e.x, y: e.y - 11, vx: (Math.random() - 0.5) * 200, vy: -Math.random() * 170, g: 300, s0: 1.1, s1: 0.7, c0: [1.1, 1.2, 1.3], lit: 1, zivi: 1.2, rot: i, vr: 11, trk: 0.3 }); nap(e.x, e.y - 62, 'Folija: pol škode', 'is-cool', 1.7); break;
       case 'odboj': { const k = this.teren.p.snov(e.x, e.y + 5) || this.teren.p.snov(e.x + 4, e.y) || this.teren.p.snov(e.x - 4, e.y); if (k > 1) f.iskre(e.x, e.y, 6, 110, [2.4, 1.6, 0.6], 0.3); else f.prah(e.x, e.y + 3, 3, 26); break; }
@@ -116,7 +117,7 @@ export class View {
   /** Dogodek uporaba: orožja 13–22, ki niso strel ali zamah. */
   uporaba(s, e, nap) {
     const f = this.fx, v = this.seen.get(e.u), u = s.units[e.u]; if (v && e.w !== 'padalo') v.sunek = 1;
-    if (e.w === 'ctrlz') {
+    if (F10.uporaba(this, s, e, nap)) { if (v && e.w !== 'kopija' && e.w !== 'kava') v.sunek = 0; } else if (e.w === 'ctrlz') {
       f.crte.push({ v: 'val', x: e.x, y: e.y, r: e.r, r1: 6, c: [0.8, 1, 2.6], t: 0, zivi: 0.7 }, { v: 'val', x: e.x, y: e.y, r: e.r * 1.25, r1: e.r, c: [0.9, 1.2, 2.4], t: 0, zivi: 1 });
       // tla se sestavijo nazaj: drobci priletijo z roba kroga na svoje mesto
       for (let i = 0; i < 90; i++) { const a = i * 2.4, d = e.r * Math.sqrt(i / 90), x = e.x + Math.cos(a) * d, y = e.y + Math.sin(a) * d, k = this.teren.p.snov(x, y), t = 0.45 + Math.random() * 0.5; if (!k) continue; const x0 = e.x + Math.cos(a) * (d + 46), y0 = e.y + Math.sin(a) * (d + 46) - 20; f.dodaj({ k: 'drobec', x: x0, y: y0, vx: (x - x0) / t, vy: (y - y0) / t, s0: 1.4, s1: 1.2, c0: k === 1 ? [0.6, 0.42, 0.28] : [0.85, 0.9, 1], lit: 1, zivi: t, rot: i, vr: 6 }); }
@@ -170,11 +171,11 @@ export class View {
     S.zacni(); V.zacni(); this.Z.zacni();
     this.dimniki(cam, v); this.veter(s, v, dt);
     for (const i of s.items) { const [x, y] = pos('i' + i.id, i.x, i.y); this.predmet(i, x, y, luci); }
-    s.zar.forEach((q, i) => this.zar(q, dt, i, luci)); for (const q of s.zidovi) this.zid(q, s);
+    s.zar.forEach((q, i) => this.zar(q, dt, i, luci)); for (const q of s.zidovi) this.zid(q, s); for (const u of s.units) if (u.kop) F10.kopija(this, s, u);
     for (const u of s.units) if (u !== act) this.enota(s, u, pos, dt, false, info, tocke);
     if (act) this.enota(s, act, pos, dt, true, info, tocke);
-    for (const q of s.shots) { const [x, y] = pos('s' + q.id, q.x, q.y); if (q.cak != null) this.pristanisce(q, x, v); if (!(q.cak > 0)) this.izstrelek(q, x, y, dt, luci); }
-    if (s.dej && act) this.dejanje(s, act, pos(act.id, act.x, act.y), dt, luci);
+    for (const q of s.shots) { const [x, y] = pos('s' + q.id, q.x, q.y); if (WEAPON[q.w].pas || q.w === 'mainframe') { if (q.cak > 0) F10.pas(this, s, q, v); } else if (q.cak != null) this.pristanisce(q, x, v); if (!(q.cak > 0)) this.izstrelek(q, x, y, dt, luci); }
+    if (s.dej?.v) F10.vozilo(this, s, ...pos('voz', s.dej.v.x, s.dej.v.y), dt, luci); else if (s.dej && act) this.dejanje(s, act, pos(act.id, act.x, act.y), dt, luci);
     this.fx.risi(S, v);
     if (act && info.aim?.show) this.namera(s, act, pos(act.id, act.x, act.y), info.aim);
     if (s.stage === 'konec' && s.winner >= 0 && dt) this.fx.konfeti(cam.x, v.y0, cam.w / 2 / z, hex(OBRAT[s.teams.find(t => t.stran === s.winner).obrat].barva));
@@ -229,7 +230,7 @@ export class View {
     if (vrv) { // vrv do roke, nato lik čez njo
       const dx = vrv[0] - x, dy = vrv[1] - (y - 11), L = Math.hypot(dx, dy) || 1; S.trak('vrv', vrv[0], vrv[1], x + dx / L * 7 + u.dir * 1.5, y - 11 + dy / L * 7, 1.7); const [a, b, q] = this._konec; S.kos('kavelj', a, b, q, 0.7, 0.7);
     }
-    lik(S, p, o);
+    lik(S, p, o); if (u.vir || u.pos) F10.znaki(this, u, x, y + p.y, dt);
     if (u.fol) { const k = 0.75 + 0.25 * Math.sin(this.t * 3 + u.id); S.kos('obroc', x, y - 11 + p.y, 0, 0.72, 0.95, [1.1, 1.25, 1.5, 0.85]); S.kos('krogla', x, y - 11 + p.y, 0, 1.05, 1.35, [0.55, 0.75, 1.1, 0.5 * k], 0, 0.8); S.kos('iskra', x - 6 + ((this.t * 14 + u.id * 5) % 14), y - 18 + p.y, -1, 0.4, 0.5, [2.4, 2.6, 3, k], 0, 1); }
     tocke.push({ u, x, y: y - BODY_H - (u.m === 'pada' ? 22 : 4) + p.y, hp: v.hp });
   }
@@ -252,6 +253,7 @@ export class View {
     else if (w.kind === 'dejanje') { const b = rad(omeji(u.a, w.rov.kot)), k = Math.cos(b), l = -Math.sin(b), R = w.rov.r; for (const e of [-R, R]) for (let d = 16; d < w.rov.v * w.rov.t; d += 8) V.trak('poln', cx + k * d - l * e, cy + l * d + k * e, cx + k * (d + 4) - l * e, cy + l * (d + 4) + k * e, 1, [1, 0.75, 0.35, 0.8 - d / 300]); V.kos('puscica', cx + k * 34, cy + l * 34, -b - Math.PI / 2, 0.8, 0.8, [1, 0.75, 0.35, 0.95]); }
     else if (w.kind === 'stanje') { const r = 1.05 + Math.sin(this.t * 5) * 0.08; V.kos('obroc', x, y - 11, 0, r, r * 1.2, [0.9, 1.1, 1.4, 0.9]); }
     else if (w.kind === 'padalo') { if (u.m === 'zrak') V.kos('puscica', x, y - 44, Math.PI, 0.9, 0.9, [1, 0.8, 0.4, 1]); }
+    else if (w.kind === 'vozilo') { const d = u.dir; if (w.voz.leti) V.kos('puscica', x, y - 52 - Math.sin(this.t * 5) * 2, Math.PI, 0.95, 0.95, [0.5, 1, 1.4, 1]); else for (let i = 0; i < 3; i++) V.kos('puscica', x + d * (24 + i * 9), y - 9, -d * Math.PI / 2, 0.7, 0.7, [1, 0.85, 0.35, 0.95 - i * 0.25]); }
     else if (w.kind === 'odlozeno') { const d = u.dir; for (let i = 0; i < 3; i++) V.kos('puscica', x + d * (22 + i * 9), y - 9, -d * Math.PI / 2, 0.62, 0.62, [1, 0.95, 0.6, 0.9 - i * 0.25]); }
     else if (w.kind === 'blizina') { const r = w.reach / 2 + 2; V.kos('obroc', x + c * r, cy + q * r, 0, r / 15, r / 15, [1.3, 1.15, 0.8, 0.5]); crtice(w.reach + 8, 16, [1, 1, 1, 0.8]); } else { crtice(96, 18, [1, 1, 1, 0.85]); V.kos('pika', cx + c * 104, cy + q * 104, 0, 1, 1, [1.4, 0.6, 0.4, 1]); }
   }
@@ -260,6 +262,7 @@ export class View {
   mesto(s, u, w, t) {
     if (!t) return;
     const V = this.V, ok = !targetError(s, u, w, t.x, t.y, t.a), c = ok ? [0.45, 1, 0.6] : [1, 0.38, 0.32], p = 0.75 + Math.sin(this.t * 6) * 0.15;
+    if (w.cilj === 'nebo' && !w.nebo) { const v = U.uPogled.value, sir = 1 / Math.abs(v.w), vrh = v.y - sir; F10.namera(this, s, w, t.x, { y0: vrh, y1: v.y + sir }, c); V.kos('puscica', t.x, vrh + 34 / this.merilo + p * 6, 0, 1.3, 1.3, [...c, 1]); return; }
     if (w.cilj === 'nebo') {
       const v = U.uPogled.value, vrh = v.y - 1 / Math.abs(v.w), r = (w.nebo.n - 1) / 2 * w.nebo.raz + 10;
       for (const k of [-r, r]) for (let j = 0; j < 60; j++) { const y = vrh + j * 14; if (y > s.water || this.teren.p.snov(t.x + k, y)) break; V.trak('poln', t.x + k, y, t.x + k, y + 7, 1, [...c, 0.55]); }
@@ -287,6 +290,7 @@ export class View {
 
   izstrelek(q, x, y, dt, luci) {
     const S = this.S, F = this.fx, vrt = q.t * 0.2 * Math.sign(q.vx || 1);
+    if (F10.izstrelek(this, q, x, y, vrt, dt, luci)) return;
     if (q.w === 'rondela') {
       S.kos('rondela', x, y, vrt * 1.6, 0.8, 0.8, undefined, 1); if (dt) F.dodaj({ k: 'krogla', x, y, s0: 0.3, s1: 0.05, c0: [0.8, 0.9, 1.1], a: 0.35, add: 1, zivi: 0.22 }); luci.push({ x, y, r: 60, k: 0.3, c: [0.8, 0.9, 1.1] });
     } else if (q.w === 'termit') {

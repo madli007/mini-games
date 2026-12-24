@@ -17,28 +17,36 @@ export class Dnevnik {
     const u = s.active < 0 ? null : s.units[s.active]; this.p = null;
     if (!u || (this.ekipa >= 0 && u.team !== this.ekipa)) return;
     const q = this.poteze[s.turn] || {}; this.u = u.id; this.stran = s.teams[u.team].stran;
-    this.p = this.poteze[s.turn] = { strel: q.strel ? 1 : 0, moj: q.moj ? 1 : 0, ek: u.team, w: null, r: [], poz: q.poz || [], x: 0, out: [], d: 0, sam: 0, pozno: 0 };
+    this.zad = {}; this.p = this.poteze[s.turn] = { strel: q.strel ? 1 : 0, moj: q.moj ? 1 : 0, ek: u.team, w: null, r: [], poz: q.poz || [], x: 0, out: [], d: 0, sam: 0, pozno: 0 };
   }
   /** Po vsakem koraku motorja; moj = vnos tega koraka je dal človek na tej napravi. */
   korak(s, ev, moj) {
     const p = this.p; if (p && moj) p.moj = 1;
     for (const e of ev) {
       // škoda iz prejšnje poteze: izločitev dobi tista poteza, ne trenutna
-      if (e.e === 'izlocen' && e.ek != null && e.ek !== p?.ek) { this.pozno(s, e); continue; }
+      if (e.e === 'izlocen' && e.ek != null && !(e.ek === p?.ek && p.r.includes(e.w))) { if (!e.kop) this.pozno(s, e); continue; }
+      if (e.e === 'propadla') { this.propadla(s, e); continue; }                  // kovinar s kopijo šteje šele, ko se ne vrne
       if (e.e === 'poteza' || e.e === 'konec') { if (p) this.shrani(this.poteze); if (e.e === 'poteza') this.odpri(s); else this.p = null; return; }
       if (!p) continue;
       if (e.e === 'dvig' || e.e === 'zaboj') p.pozno = 1;                       // po obračunu ni več moja zasluga
-      else if (STRELI.includes(e.e) && e.u === this.u) { if (!p.r.includes(e.w)) p.r.push(e.w); if (!(e.e === 'uporaba' && WEAPON[e.w].nadaljuj)) { p.w = e.w; p.x = s.units[e.u].x; } if (moj) { p.strel = 1; this.shrani(this.poteze); } }
+      else if (STRELI.includes(e.e) && e.u === this.u) { if (!p.r.includes(e.w)) p.r.push(e.w); if (!(e.e === 'uporaba' && WEAPON[e.w].nadaljuj)) { if (p.w && p.w !== e.w) for (const q of [...p.out, ...(p.cak || [])]) q[2] ||= p.w; p.w = e.w; p.x = s.units[e.u].x; } if (moj) { p.strel = 1; this.shrani(this.poteze); } }
       if (p.pozno) continue;
-      if ((e.e === 'voda' || e.e === 'izlocen') && s.teams[s.units[e.u].team].stran !== this.stran) p.out.push([e.u, e.e === 'voda' ? 1 : 0]);
+      if (e.hits) { const w = p.r.find(q => jeOd(q, e.w)); if (w) for (const [u] of e.hits) this.zad[u] = w; }      // po kavi sta v potezi dve orožji
+      if ((e.e === 'voda' || e.e === 'izlocen') && s.teams[s.units[e.u].team].stran !== this.stran) { const w = e.w || this.zad[e.u], q = [e.u, e.e === 'voda' ? 1 : 0]; if (w && w !== p.w) q.push(w); (e.kop ? (p.cak ||= []) : p.out).push(q); }
       if (e.e === 'voda' && e.u === this.u) p.sam = 1;
-      if (e.hits && p.w && jeOd(p.w, e.w)) for (const [u] of e.hits) if (s.teams[s.units[u].team].stran !== this.stran) p.d = Math.max(p.d, Math.round(Math.abs(s.units[u].x - p.x)));
+      if (e.hits && p.w && jeOd(p.w, e.w) && !WEAPON[p.w].voz && !WEAPON[p.w].zaboj) for (const [u] of e.hits) if (s.teams[s.units[u].team].stran !== this.stran) p.d = Math.max(p.d, Math.round(Math.abs(s.units[u].x - p.x)));
     }
   }
-  pozno(s, e) {
+  pozno(s, e, tudi = 0) {
     if ((this.ekipa >= 0 && e.ek !== this.ekipa) || s.teams[s.units[e.u].team].stran === s.teams[e.ek].stran) return;
-    const k = Object.keys(this.poteze).map(Number).sort((a, b) => b - a).find(n => n < s.turn && this.poteze[n].ek === e.ek && this.poteze[n].r?.includes(e.w)); if (k == null) return;
-    const q = this.poteze[k]; if (!q.poz.includes(e.u)) { q.poz.push(e.u); this.shrani(this.poteze); }
+    const k = Object.keys(this.poteze).map(Number).sort((a, b) => b - a).find(n => n < s.turn + tudi && this.poteze[n].ek === e.ek && this.poteze[n].r?.includes(e.w)); if (k == null) return;
+    const q = this.poteze[k]; this.dodajPozno(q, e.u, e.w);
+  }
+  dodajPozno(q, u, w) { if (q.poz.some(x => (Array.isArray(x) ? x[0] : x) === u)) return; q.poz.push(w && w !== q.w ? [u, w] : u); this.shrani(this.poteze); }
+  /** Kopija propade pozneje kot izločitev: šteje potezi in orožju, ki sta kovinarja izločila. */
+  propadla(s, e) {
+    if (e.w) { this.pozno(s, e, 1); return; }
+    for (const k of Object.keys(this.poteze).map(Number).sort((a, b) => b - a)) { const q = this.poteze[k], c = q.cak?.find(x => x[0] === e.u); if (c) { q.cak = q.cak.filter(x => x !== c); this.dodajPozno(q, e.u, c[2] || q.w); return; } }
   }
   povzetek() { return povzemi(Object.values(this.poteze)); }
 }
@@ -52,8 +60,8 @@ export function povzemi(poteze) {
     r.strelov++;
     for (const w of p.r || [p.w]) if (w && Object.hasOwn(WEAPON, w)) r.raba[w] = (r.raba[w] || 0) + 1;
     if (!p.w || !Object.hasOwn(WEAPON, p.w)) continue;
-    const out = p.out.length + (p.poz?.length || 0); if (out) r.izlocil[p.w] = (r.izlocil[p.w] || 0) + out;
-    r.hkrati = Math.max(r.hkrati, p.out.length); r.dalec = Math.max(r.dalec, p.d); if (p.w === 'kladivo' && p.out.some(q => q[1])) r.kladivoVoda = true;
+    for (const w of [...p.out.map(q => q[2] || p.w), ...(p.poz || []).map(x => (Array.isArray(x) ? x[1] : p.w))]) if (Object.hasOwn(WEAPON, w)) r.izlocil[w] = (r.izlocil[w] || 0) + 1;
+    r.hkrati = Math.max(r.hkrati, p.out.length); r.dalec = Math.max(r.dalec, p.d); if (p.out.some(q => q[1] && (q[2] || p.w) === 'kladivo')) r.kladivoVoda = true;
   }
   return r;
 }

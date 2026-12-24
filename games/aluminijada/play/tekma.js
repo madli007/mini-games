@@ -52,7 +52,7 @@ export class Tekma {
     $('#play').addEventListener('pointerdown', e => { if (e.pointerType === 'touch') touch(); }, { ...o, capture: true });
     addEventListener('resize', () => this.resize(), o);
     addEventListener('keydown', e => { if (e.code === 'Escape' && !this.zaprto && !document.querySelector('.mg-modal')) { if (!$('#armory').classList.contains('mg-hidden')) this.hud.closeArmory(); else if (this.paused) this.resume(); else if (this.waiting || !this.vnos.locked) this.pause(); } }, { ...o, capture: true });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { this.vnos.clear(); } this.last = 0; }, o);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { this.vnos.clear(); this.zvok.motor(null); } this.last = 0; }, o);
     this.resize();
     this.igra = false; this.freeze = 0; this.acc = 0; this.last = 0;
     if (soba) { this.bar = new SobaBar(soba, this.traj); $('#play').classList.add('is-soba'); }
@@ -229,7 +229,7 @@ export class Tekma {
 
   /* ---------- zanka ---------- */
   /** Položaji pred korakom, za gladek izris med koraki. */
-  zapomni(s) { this.prev.clear(); for (const u of s.units) this.prev.set(u.id, [u.x, u.y]); for (const q of s.shots) this.prev.set('s' + q.id, [q.x, q.y]); for (const i of s.items) this.prev.set('i' + i.id, [i.x, i.y]); }
+  zapomni(s) { this.prev.clear(); for (const u of s.units) this.prev.set(u.id, [u.x, u.y]); for (const q of s.shots) this.prev.set('s' + q.id, [q.x, q.y]); for (const i of s.items) this.prev.set('i' + i.id, [i.x, i.y]); if (s.dej?.v) this.prev.set('voz', [s.dej.v.x, s.dej.v.y]); }
   /** Dogodki za prikaz: režiser, zvok, zamrznjen kader. */
   pokazi(s, ev) {
     if (!ev.length) return;
@@ -249,7 +249,7 @@ export class Tekma {
     if (skrito || this.dead) return;
     if (tiho) this.rez.dogodki(s, ev); else { this.pokazi(s, ev); this.zvok.odstevaj(s); }
     if (!s.cfg.vadba) { const o = this.kom.dogodki(s, ev); if (o) this.hud.obvesti(o); }
-    if (s.stage === 'poteza' && !s.cfg.vadba && !tiho) { const n = Math.ceil(s.clock / 60); if (n <= 5 && n !== this.tik) { if (this.potek.vir.vrsta === 'clovek') this.zvok.opozori('ura', 0.7, n === 1 ? 1.3 : 1); else this.zvok.play('ura', this.potek.vir.vrsta === 'omrezje' && this.zaslon !== 'tv' ? 0.3 : 0.7, n === 1 ? 1.3 : 1); } this.tik = n; }
+    if (s.stage === 'poteza' && !s.cfg.vadba && !tiho) { const n = Math.ceil((s.dej?.v ? s.dej.t : s.clock) / 60); if (n <= (s.dej?.v ? 3 : 5) && n !== this.tik) { if (this.potek.vir.vrsta === 'clovek') this.zvok.opozori('ura', 0.7, n === 1 ? 1.3 : 1); else this.zvok.play('ura', this.potek.vir.vrsta === 'omrezje' && this.zaslon !== 'tv' ? 0.3 : 0.7, n === 1 ? 1.3 : 1); } this.tik = n; }
     this.ev.push(...ev);
   }
   frame(now) {
@@ -259,6 +259,7 @@ export class Tekma {
     this.last = now;
     const p = this.pon, playing = !this.waiting && !this.paused && !this.izguba;
     this.igra = playing;
+    this.zvok.motor(p ? p.s : this.s, playing);
     let vdt = this.paused || this.izguba ? 0 : dt;
     if (this.soba) {                                                            // tekma v sobi ne čaka na sliko
       this.potek.naprej();

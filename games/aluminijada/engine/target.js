@@ -4,7 +4,7 @@ import { KOVINA, at, eachInCircle, prejsnja } from './terrain.js';
 import { cos, sin } from './trig.js';
 import { dig } from './shots.js';
 import { free, toAir, BODY_H, MID } from './unit.js';
-import { zNeba } from './posebna.js';
+import { odZgoraj, zNeba } from './posebna.js';
 
 /** Kot nosilca za lego 0–7. */
 export const legKot = a => (a & 7) * 64;
@@ -45,7 +45,7 @@ export function useTarget(s, u, w, { x, y, a }, ev) {
   a = Number.isInteger(a) ? a & 7 : 0;
   const err = targetError(s, u, w, x, y, a);
   if (err) { ev.push({ e: 'zavrnjeno', u: u.id, w: w.id, x, y, err }); return false; }
-  if (w.cilj === 'nebo') zNeba(s, u, w, x, ev);
+  if (w.cilj === 'nebo') (w.nebo ? zNeba : odZgoraj)(s, u, w, x, ev);
   else if (w.cilj === 'krog') {
     const { dvig } = razveljavi(s, w, x, y); dig(s, { k: 'vrni', x, y, r: w.r, od: s.turn - 1 });
     for (const [q, n] of dvig) { q.y -= n; if (q.mir) q.mir = 0; }

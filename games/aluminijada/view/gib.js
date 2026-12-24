@@ -33,9 +33,10 @@ export function nagib(u) { const a = u.a * TAU / 1024; let e = -(u.dir > 0 ? a :
 /** Kje so roke na orožju (vzdolž cevi, prečno). */
 const PRIJEM = { kovicnik: [[0, 3.4], [5.2, 3]], sodcek: [[5, 1.8], [8, 3.6]], zebljalnik: [[0.8, 3.4], [5.6, 2.6]], kladivo: [[-1.4, 0], [3.4, 0]], kljuka: [[0.4, 1], [4.4, 1.2]],
   rondela: [[4.6, 2.4], [8.4, 3.6]], ostruzki: [[5, 2], [8, 3.6]], malica: [[4.6, 2.6], [8.6, 3.2]], kolut: [[4.4, 3.6], [9, 4.6]], nosilec: [[1, 1.4], [7.4, 1.6]], hrosc: [[5, 2.6], [8, 3]], vpn: [[4.4, 3], [8.4, 3]],
-  termit: [[5, 2], [8, 3.6]], lonec: [[4.4, 3], [8.4, 3]], stiskalnica: [[0, 3.4], [5.4, 3.2]], gorilnik: [[-0.6, 2.6], [4, 2]], gasilnik: [[1, 3.4], [6.4, 1.4]], folija: [[4.6, 2.4], [8.4, 3]], dostava: [[4.4, 3], [8.4, 3]], zid: [[4.4, 3], [8.4, 3]], ctrlz: [[4.4, 3], [8.4, 3]], padalo: [[4.6, 2.6], [8.4, 3]] };
+  termit: [[5, 2], [8, 3.6]], lonec: [[4.4, 3], [8.4, 3]], stiskalnica: [[0, 3.4], [5.4, 3.2]], gorilnik: [[-0.6, 2.6], [4, 2]], gasilnik: [[1, 3.4], [6.4, 1.4]], folija: [[4.6, 2.4], [8.4, 3]], dostava: [[4.4, 3], [8.4, 3]], zid: [[4.4, 3], [8.4, 3]], ctrlz: [[4.4, 3], [8.4, 3]], padalo: [[4.6, 2.6], [8.4, 3]],
+  virus: [[5, 2.4], [8.6, 3.4]], posodobitev: [[4.6, 3], [8.6, 3.4]], kopija: [[4.6, 3], [8.6, 3.4]], kava: [[5.6, 2], [8, 3.4]], droptable: [[4.4, 3], [8.4, 3]], mainframe: [[4.4, 3], [8.4, 3]], vilicar: [[4, 3], [9.4, 3]], dron: [[4, 3], [9.4, 3]] };
 /** Orožja, ki jih drži pred seboj in vrže ali odloži: po uporabi izginejo iz rok. */
-const METNO = ['sodcek', 'rondela', 'ostruzki', 'malica', 'kolut', 'hrosc', 'nosilec', 'vpn', 'termit', 'folija', 'padalo'], MIRNO = ['malica', 'hrosc', 'nosilec', 'vpn', 'lonec', 'folija', 'dostava', 'zid', 'ctrlz', 'padalo'];
+const METNO = ['sodcek', 'rondela', 'ostruzki', 'malica', 'kolut', 'hrosc', 'nosilec', 'vpn', 'termit', 'folija', 'padalo', 'virus', 'posodobitev'], MIRNO = ['malica', 'hrosc', 'nosilec', 'vpn', 'lonec', 'folija', 'dostava', 'zid', 'ctrlz', 'padalo', 'kopija', 'kava', 'droptable', 'mainframe', 'vilicar', 'dron'];
 
 /** Drža kovinarja. o = { orozje: id | null, zmaga: boolean } */
 export function poza(v, u, o = {}) {

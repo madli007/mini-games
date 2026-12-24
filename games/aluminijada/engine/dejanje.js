@@ -1,6 +1,6 @@
-/* ALUMINIJADA — dejanje.js: trajno dejanje na potezi — orožje, ki po sprožitvi teče samo (Gorilnik, pozneje vozila). Ura poteze stoji, tipke dobi dejanje in ne kovinar,
+/* ALUMINIJADA — dejanje.js: trajno dejanje na potezi — orožje, ki po sprožitvi teče samo (Gorilnik; vozili sta v engine/vozila.js). Ura poteze stoji, tipke dobi dejanje in ne kovinar,
    ukaz ogenj ali konec ga konča, nato sledi umik. Stanje: s.dej = { k: orožje, t: še toliko korakov, … }. Novo dejanje = vrstica v DEJANJA. */
-import { WEAPON } from '../data/weapons.js';
+import { orozje } from '../data/weapons.js';
 import { cos, sin } from './trig.js';
 import { at } from './terrain.js';
 import { free, grounded, toAir, MID } from './unit.js';
@@ -34,10 +34,10 @@ const DEJANJA = {
   },
 };
 
-export function zacniDejanje(s, u, w, ev) { s.dej = { k: w.id, ...DEJANJA[w.id].zacni(s, u, w) }; ev.push({ e: 'uporaba', u: u.id, w: w.id, x: u.x, y: u.y, a: u.a }); }
+export function zacniDejanje(s, u, w, ev) { s.dej = { k: w.id, ...DEJANJA[w.id].zacni(s, u, w), ...(s.kava ? { sib: 1 } : {}) }; ev.push({ e: 'uporaba', u: u.id, w: w.id, x: u.x, y: u.y, a: u.a }); }
 /** Konec dejanja: kovinar je spet navaden, začne se umik. */
 export function koncajDejanje(s, u, ev) {
-  const w = WEAPON[s.dej.k]; s.dej = null;
+  const w = orozje(s.dej, s.dej.k); s.dej = null;
   if (u.m === 'tla') { u.y = Math.floor(u.y + 0.5); if (!free(s.T, u.x, u.y)) { let n = 0; while (n++ < 6 && !free(s.T, u.x, u.y)) u.y--; } if (!grounded(s.T, u)) { toAir(u, 'zrak'); u.vx = u.vy = 0; } }
   ev.push({ e: 'dejanjekonec', u: u.id, w: w.id, x: u.x, y: u.y });
   afterFire(s, w);
@@ -46,5 +46,5 @@ export function koncajDejanje(s, u, ev) {
 export function korakDejanja(s, u, k, press, ev) {
   const d = s.dej;
   if (u.m !== 'tla' || u.dmg > 0) { s.dej = null; return; }                       // škoda ali odriv ga prekine, potezo konča turn.js
-  if (d.t-- <= 0 || DEJANJA[d.k].korak(s, u, d, WEAPON[d.k], ev, k, press)) koncajDejanje(s, u, ev);
+  if (d.t-- <= 0 || DEJANJA[d.k].korak(s, u, d, orozje(d, d.k), ev, k, press)) koncajDejanje(s, u, ev);
 }

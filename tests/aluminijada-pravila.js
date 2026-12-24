@@ -59,11 +59,11 @@ export function aluminijadaPravilaTests(test, { eq, ok }) {
   };
 
   /* ---------- podatki ---------- */
-  T('podatki orožij: 22 orožij, skupine, vrste obnašanja, zaboji', () => {
-    eq(WEAPONS.length, 22); eq(new Set([...WEAPONS, ...DRUGO].map(w => w.id)).size, 27);
-    const kind = ['izstrelek', 'odlozeno', 'zarek', 'blizina', 'vrv', 'gradnja', 'tarca', 'dejanje', 'stanje', 'padalo'];
-    for (const w of WEAPONS) { ok(kind.includes(w.kind), w.id); ok(SKUPINE.some(([k]) => k === w.sk), w.id + ' skupina'); ok(w.opis && w.name && w.icon && w.ammo !== 0 && w.od >= 1, w.id); ok(!w.crater || w.crater < (w.reach || 99), w.id + ' krater < doseg'); }
-    for (const list of Object.values(ZABOJI)) for (const [id, n] of list) ok(WEAPON[id].ammo > 0 && n > 0, id);
+  T('podatki orožij: 30 orožij, skupine, vrste obnašanja, zaboji', () => {
+    eq(WEAPONS.length, 30); eq(new Set([...WEAPONS, ...DRUGO].map(w => w.id)).size, 35);
+    const kind = ['izstrelek', 'odlozeno', 'zarek', 'blizina', 'vrv', 'gradnja', 'tarca', 'dejanje', 'stanje', 'padalo', 'vozilo'];
+    for (const w of WEAPONS) { ok(kind.includes(w.kind), w.id); ok(SKUPINE.some(([k]) => k === w.sk), w.id + ' skupina'); ok(w.opis && w.name && w.icon && (w.ammo !== 0 || w.zaboj) && w.od >= 1, w.id); ok(!w.crater || w.crater < (w.reach || 99), w.id + ' krater < doseg'); }
+    for (const list of Object.values(ZABOJI)) for (const [id, n] of list) ok((WEAPON[id].ammo > 0 || WEAPON[id].zaboj) && n > 0, id);
   });
 
   /* ---------- orožja: ravna tla, rob karte, ob vodi, proti jeklu ---------- */
@@ -195,10 +195,10 @@ export function aluminijadaPravilaTests(test, { eq, ok }) {
   });
 
   /* ---------- ponovljivost, trajanje, hitrost ---------- */
-  T('30 semen z vsemi 22 orožji: ponovitev zapisa da isti odtis, build(karta, ops) isto masko', () => {
+  T('30 semen z vsemi 30 orožji: ponovitev zapisa da isti odtis, build(karta, ops) isto masko', () => {
     const used = {}, seen = {}; let all = 0x811c9dc5;
     for (let q = 0; q < 30; q++) {
-      const map = MAPS[['s1', 'm1', 'l1'][q % 3]], strani = q % 2 ? [0, 1, 0, 1] : undefined, mk = () => { const s = createGame(map, { seed: 'k' + q, teams: teams(4, strani), units: 2, tTurn: 8, zaboji: 60, voda: 4 }); for (const t of s.teams) for (const w of WEAPONS) if (t.ammo[w.id] > 0) t.ammo[w.id] = 9; s.round = 3; return s; };
+      const map = MAPS[['s1', 'm1', 'l1'][q % 3]], strani = q % 2 ? [0, 1, 0, 1] : undefined, mk = () => { const s = createGame(map, { seed: 'k' + q, teams: teams(4, strani), units: 2, tTurn: 8, zaboji: 60, voda: 4 }); for (const t of s.teams) for (const w of WEAPONS) if (t.ammo[w.id] >= 0) t.ammo[w.id] = 9; s.round = 3; return s; };
       const s = mk(), z = createZapis(), src = chaos('k' + q, map.W);
       for (let i = 0; i < 9000 && s.stage !== 'konec'; i++) {
         const v = src.next(s).value; zapisi(z, v);

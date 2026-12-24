@@ -76,6 +76,19 @@ export function aluminijadaBotiTests(test, { eq, ok }) {
     }
     ok(strelov >= 90, 'streljali samo ' + strelov); ok(zaSvoje <= 5, 'bolj škodili svojim: ' + zaSvoje);
   });
+  T('orožja faze 10: bot jih zna uporabiti v položaju, kjer pomagajo, in poteza je veljavna', () => {
+    const map = { id: 'x', W: 1200, H: 720, voda: 700, oblike: [{ k: 'prav', m: 1, x: 0, y: 500, w: 1200, h: 220 }], mesta: [[200, 400], [900, 400], [400, 400], [700, 400], [1000, 400], [100, 400]] }, raba = [];
+    const polozaj = (id, x, tuji, o = {}) => {
+      const s = createGame(o.map || map, { seed: 'u' + id + (o.k || ''), teams: ekipe(2), units: 2, zaboji: 0, mine: 0, voda: 0 }); for (let i = 0; i < 900 && s.stage !== 'poteza'; i++) step(s, null); s.round = 5; s.wind = 0; s.items = []; if (id === 'kopija') s.units[s.active].hp = 20;
+      const a = s.units[s.active], moji = s.units.filter(u => u.team === a.team && u !== a), oni = s.units.filter(u => u.team !== a.team), daj = (u, q) => { u.x = q; u.y = 500; u.m = 'tla'; u.vx = u.vy = 0; }; daj(a, x); daj(moji[0], o.moj ?? 60); oni.forEach((u, i) => daj(u, tuji[i]));
+      const z = s.teams[a.team].ammo; for (const k in z) z[k] = 0; z[id] = 1; if (id === 'kava') z.kovicnik = -1; o.pred?.(s, a, oni); return { s, a, oni };
+    };
+    for (const [id, x, tuji] of [['virus', 300, [600, 615]], ['posodobitev', 300, [600, 700]], ['dron', 300, [560, 700]], ['vilicar', 300, [560, 700]], ['mainframe', 200, [700, 715]], ['droptable', 200, [700, 900]], ['kava', 300, [560, 700]], ['kopija', 300, [560, 700]]]) {
+      let s, a, ev, r; for (let k = 0; k < (id === 'kava' ? 6 : 1) && !r?.opis.kava; k++) { ({ s, a } = polozaj(id, x, tuji, { k })); ev = []; r = odigrajPotezo(s, { t: 'mojster', z: 'napadalen' }, {}, e => { ev.push(...e); }); }      // kavo popije le v delu primernih položajev
+      ok(id === 'kava' ? r.opis.kava : r.opis.w === id, `${id}: izbral ${r.opis.w}`); ok(!ev.some(e => e.e === 'zavrnjeno'), id + ' zavrnjeno'); ok(a.m !== 'ven' && ev.some(e => (e.e === 'uporaba' || e.e === 'strel') && e.w === id), id + ' uporaba'); raba.push(id);
+    }
+    return raba.join(', ');
+  });
   T('Mojster premaga Vajenca v vsaj 80 % od 40 tekem', () => {
     let zmag = 0;
     for (let g = 0; g < 40; g++) {

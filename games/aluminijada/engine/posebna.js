@@ -1,4 +1,4 @@
-/* ALUMINIJADA — posebna.js: izvedba orožij, ki niso navaden pok: Termit (rov navzdol), pošiljke z neba, Stiskalnica (profil), Gasilnik (oblak), Folija in Padalo. */
+/* ALUMINIJADA — posebna.js: izvedba orožij, ki niso navaden pok: Termit (rov navzdol), pošiljke z neba, Stiskalnica (profil), Gasilnik (oblak), stanja kovinarja (Folija, Kava, Varnostna kopija) in Padalo. */
 import { cos, sin } from './trig.js';
 import { at, ray, JEKLO } from './terrain.js';
 import { bodyDist, dig, push, spawn } from './shots.js';
@@ -29,8 +29,14 @@ export function zge(s, q, w, ev) {
 /* ---------- z neba ---------- */
 export function zNeba(s, u, w, x, ev) {
   const d = w.nebo, y = -20;
-  for (let i = 0; i < d.n; i++) { const k = u.dir > 0 ? i : d.n - 1 - i; spawn(s, { w: d.w, x: x + (k - (d.n - 1) / 2) * d.raz, y, vx: 0, vy: d.v, t: 0, fuse: -1, own: u.id, out: 1, mir: 0, hop: 0, cak: d.prej + i * d.cak }); }
+  for (let i = 0; i < d.n; i++) { const k = u.dir > 0 ? i : d.n - 1 - i; spawn(s, { w: d.w, x: x + (k - (d.n - 1) / 2) * d.raz, y, vx: 0, vy: d.v, t: 0, fuse: -1, own: u.id, out: 1, mir: 0, hop: 0, cak: d.prej + i * d.cak, ...(s.kava ? { sib: 1 } : {}) }); }
   ev.push({ e: 'uporaba', u: u.id, w: w.id, x, y, l: d.n * d.raz });
+}
+
+/** DROP TABLE in Mainframe: ena pošiljka naravnost nad x; med čakanjem jo prikaz vnaprej označi. */
+export function odZgoraj(s, u, w, x, ev) {
+  spawn(s, { w: w.id, x, y: -20, vx: 0, vy: 240, t: 0, fuse: -1, own: u.id, out: 1, mir: 0, hop: 0, cak: 54, ...(w.prebija ? { n: w.prebija, z: {} } : {}), ...(s.kava ? { sib: 1 } : {}) });
+  ev.push({ e: 'uporaba', u: u.id, w: w.id, x, y: -20, l: w.pas || 24 });
 }
 
 /* ---------- odrivi od blizu ---------- */
@@ -64,6 +70,11 @@ export function pogasi(s, u, w, a, ev) {
 }
 
 /* ---------- stanja kovinarja ---------- */
-/** Folija: ena naenkrat; vrne razlog zavrnitve ali ''. */
-export function zavij(s, u, w, ev) { if (u.fol) return 'folijo že imaš'; u.fol = 1; ev.push({ e: 'uporaba', u: u.id, w: w.id, x: u.x, y: u.y }); return ''; }
+const uporabil = (u, w, ev) => { ev.push({ e: 'uporaba', u: u.id, w: w.id, x: u.x, y: u.y }); return ''; };
+/** Orožja vrste stanje; vrnejo razlog zavrnitve ali ''. Kopija velja za zadnje shranjeno mesto. */
+export const STANJA = {
+  folija: (s, u, w, ev) => { if (u.fol) return 'folijo že imaš'; u.fol = 1; return uporabil(u, w, ev); },
+  kava: (s, u, w, ev) => { if (s.kava) return 'kavo si že popil'; s.kava = 2; return uporabil(u, w, ev); },
+  kopija: (s, u, w, ev) => { u.kop = [u.x, u.y]; return uporabil(u, w, ev); },
+};
 export function odpri(s, u, w, ev) { u.m = 'pada'; u.skok = 0; u.j = 0; ev.push({ e: 'uporaba', u: u.id, w: w.id, x: u.x, y: u.y }); }

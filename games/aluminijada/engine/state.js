@@ -38,11 +38,11 @@ export function unitCounts(strani, units) {
  */
 export function createGame(map, { seed = 1, teams, units = 3, hp = B.hp, tTurn = B.tTurn, zaboji = B.crateP, mine = 1, voda = B.waterFrom, vadba = false }) {
   const s = {
-    v: 3, map: map.id, t: 0, rng: seedOf(seed), cfg: { hp, tTurn, units, zaboji, voda, vadba },
+    v: 4, map: map.id, t: 0, rng: seedOf(seed), cfg: { hp, tTurn, units, zaboji, voda, vadba },
     W: map.W, H: map.H, water: map.voda, wind: 0,
     turn: 0, round: 1, stage: 'priprava', clock: 0, strani: [], krog: [], cur: -1, active: -1, salvo: 0, keys: 0, winner: null,
     nid: 1, dvig: 0, dog: 0, tdmg: 0, rek: null,
-    teams: [], units: [], shots: [], items: [], ops: [], zar: [], zidovi: [], dej: null,
+    teams: [], units: [], shots: [], items: [], ops: [], zar: [], zidovi: [], dej: null, kava: 0, caka: 0, okuz: 0,
   };
   attach(s, map);
   const strani = teams.map((t, i) => t.stran ?? i), counts = unitCounts(strani, units), total = counts.reduce((a, b) => a + b, 0);
@@ -56,7 +56,7 @@ export function createGame(map, { seed = 1, teams, units = 3, hp = B.hp, tTurn =
     if (n >= counts[t.id]) continue;
     const [x, y] = spot.get(t.id + '/' + n);
     const dir = x < s.W / 2 ? 1 : -1;
-    s.units.push({ id: s.units.length, team: t.id, n, name: unitName(teams[t.id].imena, n), x, y, vx: 0, vy: 0, dir, a: dir > 0 ? 114 : 398, hp, dmg: 0, m: 'tla', from: y, j: 0, skok: 0, climb: 0, turn: 0, hooks: 0, rope: null, px: 0, py: 0, lx: null, out: null, fol: 0 });
+    s.units.push({ id: s.units.length, team: t.id, n, name: unitName(teams[t.id].imena, n), x, y, vx: 0, vy: 0, dir, a: dir > 0 ? 114 : 398, hp, dmg: 0, m: 'tla', from: y, j: 0, skok: 0, climb: 0, turn: 0, hooks: 0, rope: null, px: 0, py: 0, lx: null, out: null, fol: 0, vir: null, pos: 0, kop: null, krivec: null });
   }
   const at = s.units.map(u => [u.x, u.y]), nm = Math.round((map.mine || 0) * mine), list = itemSpots(s, s.T, map, nm + Math.round((map.sodi || 0) * mine), at);
   list.forEach(([x, y], i) => addItem(s, i < nm ? 'mina' : 'sod', x, y, { mir: 1 }));

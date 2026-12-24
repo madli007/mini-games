@@ -26,10 +26,13 @@ function skok(o, u, m, drugi) {
 }
 
 /** Hoja v smer d (1 ali −1), največ naj korakov. Vrne { keys, tocke: [{ n, x, y, u, zaboji }] }; ustavi se pred nevarnostjo. */
-export function hoja(o, u0, d, naj) {
+export function hoja(o, u0, d, naj) { const g = hodi(o, u0, d, naj); for (;;) { const r = g.next(); if (r.done) return r.value; } }
+/** Ista hoja po kosih (za bote). */
+export function* hodi(o, u0, d, naj) {
   const m = d > 0 ? DESNO : LEVO, keys = [], tocke = [], pobral = new Set();
   let u = { ...u0 };
-  while (keys.length < naj) {
+  for (let kos = 0; keys.length < naj;) {
+    if (++kos % 3 === 0) yield;
     let nov = null, q = { ...u };
     const obrat = q.dir !== d, k = [];
     let ok = true;
@@ -46,7 +49,7 @@ export function hoja(o, u0, d, naj) {
     if (!nov || keys.length + nov[1].length > naj) break;
     u = nov[0]; keys.push(...nov[1]);
     for (const z of o.zaboji) if (bodyDist(u, z.x, z.y - 6) <= B.crateTouch) pobral.add(z.id);
-    const t = { n: keys.length, x: u.x, y: u.y, u: { ...u, vx: 0 }, zaboji: pobral.size };
+    const t = { n: keys.length, x: u.x, y: u.y, u: { ...u, vx: 0 }, zaboji: pobral.size, malic: o.zaboji.some(z => z.v === 'malica' && pobral.has(z.id)) ? 1 : 0 };
     if (at(o.T, u.x, u.y + 1) === LED) { const w = { ...u }; let vredu = true; for (let i = 0; i < 90 && vredu; i++) vredu = korak(o, w, 0, 0) && varno(o, w); if (!vredu) continue; t.x = w.x; t.y = w.y; t.u = w; }
     tocke.push(t);
   }
@@ -76,7 +79,7 @@ export function* zamahi(o, u0) {
 /** Skoki s padalom: do roba, čezenj in s krmiljenjem do varnega pristanka. Vsak je { keys, n, x, y, u, pad: 1 } ali null. */
 export function* spadalom(o, u0, naj) {
   for (const d of [1, -1]) {
-    const p = hoja(o, u0, d, naj), t = p.tocke[p.tocke.length - 1], m = d > 0 ? DESNO : LEVO; yield null;
+    const p = yield* hodi(o, u0, d, naj), t = p.tocke[p.tocke.length - 1], m = d > 0 ? DESNO : LEVO; yield null;
     // odskok z zadnjega varnega mesta: naravnost čez rob ali s skokom
     for (const skoci of [0, 1]) for (const smer of [m, 0, d > 0 ? LEVO : DESNO]) {
       const u = { ...(t ? t.u : u0), hooks: 0 }, keys = [...p.keys.slice(0, t ? t.n : 0), { m: 0, c: { k: 'orozje', id: 'padalo' } }], y0 = u.y; let ok = true, n = 0;

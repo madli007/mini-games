@@ -67,6 +67,10 @@ const POJASNILA = {
   zid: d => (d ? 'Požarni zid: s prstom izberi mesto, ▲︎ ▼︎ ga zavrti, nato »Postavi«. Do tvoje naslednje poteze ustavi vse strele, tudi tvoje.' : 'Požarni zid: z miško izberi mesto, ↑ ↓ ga zavrti, klik ga postavi. Do tvoje naslednje poteze ustavi vse strele, tudi tvoje.'),
   padalo: d => (d ? 'Padalo: skoči z roba in v zraku pritisni »Odpri«. ◀︎ ▶︎ te krmilita, skok ga odpne. Poteze ne konča.' : 'Padalo: skoči z roba in v zraku pritisni preslednico. ← → te krmilita, Enter ga odpne. Poteze ne konča.'),
   gorilnik: d => (d ? 'Gorilnik: nameri in pritisni »Vari«. Do 4 sekunde koplješ rov in greš z njim, »Ustavi« ga konča prej.' : 'Gorilnik: nameri in pritisni preslednico. Do 4 sekunde koplješ rov in greš z njim, še en pritisk ga konča prej.'),
+  vilicar: d => (d ? 'Viličar: pritisni »Vozi«. ◀︎ ▶︎ ga peljeta, ⤒ skoči, »Raznesi« sproži tovor. Voziš 10 s, ti ostaneš na mestu.' : 'Viličar: preslednica ga zažene, ← → ga peljeta, Enter skoči, še ena preslednica sproži tovor. Voziš 10 s, ti ostaneš na mestu.'),
+  dron: d => (d ? 'Dron: pritisni »Vzleti«. Vodiš ga s ◀︎ ▶︎ ▲︎ ▼︎ ali s potegom prsta po polju, »Raznesi« ga sproži. Letiš 8 s, dotik ga raznese.' : 'Dron: preslednica ga dvigne, vodiš ga s puščicami ali z držanjem miške, še ena preslednica ali klik ga sproži. Letiš 8 s, dotik ga raznese.'),
+  kopija: d => `Varnostna kopija: ${d ? 'pritisni »Shrani«' : 'pritisni preslednico'}. Ko bo ta kovinar izločen, se enkrat vrne sem s 40 točkami. To je tvoj strel v tej potezi.`,
+  kava: d => `Kava: ${d ? 'pritisni »Popij«' : 'pritisni preslednico'}, nato ustreliš dvakrat, vsakič s 60 % škode. Med streloma lahko zamenjaš orožje in se premakneš, ura pa teče naprej.`,
   folija: d => `Folija: ${d ? 'pritisni »Zavij«' : 'pritisni preslednico'}. Naslednja škoda bo polovična, nato se strga. Poteze ne konča, zato lahko še ustreliš.`,
 };
 export const ZA_POJASNILO = Object.keys(POJASNILA);

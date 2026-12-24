@@ -45,7 +45,7 @@ export function privzeto(n, hitra = false) {
 }
 
 /** Izmerjeno s simulatorjem (tools/aluminijada-sim.mjs, boti Kovinar): škoda na potezo z zgrešenimi streli, sekunde poteze zunaj namerjanja in sekunde cele poteze bota. */
-const SKODA = 28, OKOLI = 5.2, BOT = 10;
+const SKODA = 26, OKOLI = 5.2, BOT = 10;
 /** Ocena trajanja: človek porabi 60 % časa, cel umik in 1 s za predajo naprave; zadnja ekipa ostane s polovico zdravja, dvig vode konča tekmo v ~18 potezah. */
 export function oceni({ ekip, boti = 0, units, skupno = ekip * units, hp = 100, tTurn = 45, voda = 12 }) {
   const potez = Math.min(skupno * hp * (1 - 0.5 / ekip) / SKODA, voda ? voda * ekip + 18 : Infinity);

@@ -21,7 +21,7 @@ import { korak, poza, spomin } from '../games/aluminijada/view/gib.js';
 import { Merilnik, Samodejna } from '../games/aluminijada/view/kakovost.js';
 
 const ENGINE = ['trig', 'rng', 'hash', 'terrain', 'unit', 'rope', 'items', 'spots', 'zid', 'zar', 'posebna', 'dejanje', 'target', 'shots', 'turn', 'state', 'step', 'zapis', 'pot', 'bots', 'ozemlja'];
-const GOLDEN = 3388426251;
+const GOLDEN = 4293688104;
 const TEAMS = [{ obrat: 'llt', imena: ['A', 'B', 'C', 'D'] }, { obrat: 'pcp', imena: ['E', 'F', 'G', 'H'] }];
 const game = (seed, o = {}) => createGame(MAPS.m1, { seed, teams: TEAMS, ...o });
 /** Preizkusna karta: ravna tla na y = 500 (ali svoje oblike). */

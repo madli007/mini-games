@@ -40,6 +40,7 @@ function hurtFall(u, ev) {
   return true;
 }
 
+/** Kovinar in viličar (engine/vozila.js); vozilo ima svojo hitrost hod in skok skv. */
 function onGround(s, u, k, press, ev) {
   const T = s.T;
   if (free(T, u.x, u.y + 1)) { toAir(u, 'zrak'); u.vx = 0; u.vy = 0; return; }
@@ -49,11 +50,12 @@ function onGround(s, u, k, press, ev) {
   if (press & SKOK) {
     u.m = 'zrak'; u.from = u.y; u.j = 0; u.skok = 1; u.climb = 0;
     u.vy = -B.jumpV; u.vx = u.dir * B.jumpVx;
+    if (u.hod) { u.vy = -u.skv; u.vx = want ? u.dir * u.hod : 0; u.skok = 2; }
     ev.push({ e: 'skok', u: u.id });
     return;
   }
   if (u.turn > 0) { u.turn--; if (want) want = 0; }
-  u.vx += (want * B.walk - u.vx) * (ice ? B.iceGrip : 1);
+  u.vx += (want * (u.hod || B.walk) - u.vx) * (ice ? B.iceGrip : 1);
   if (Math.abs(u.vx) < 0.5) { u.vx = 0; return; }
   let left = Math.abs(u.vx) * DT;
   const d = u.vx > 0 ? 1 : -1;
@@ -168,6 +170,10 @@ export function unstick(T, u) { let n = 0; while (n < 80 && !free(T, u.x, u.y)) 
 
 /** En korak brez vrvi; k = držane tipke, press = na novo pritisnjene. */
 export function moveUnit(s, u, k, press, ev) {
+  if (u.pos === 2) {                                   // posodobitev sistema: obrne se, premakne pa ne
+    const want = (k & DESNO ? 1 : 0) - (k & LEVO ? 1 : 0); if (u.m === 'tla' && want && want !== u.dir) { u.dir = want; u.a = (512 - u.a) & 1023; }
+    k = press = 0;
+  }
   if (u.m === 'tla') onGround(s, u, k, press, ev);
   else if (u.m === 'zrak') inAir(s, u, k, press, ev);
   else if (u.m === 'leti') knocked(s, u, ev);

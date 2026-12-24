@@ -104,10 +104,13 @@ const OPS = {
 export function apply(T, op, map, ops = [], prej = null) {
   T.dirty.push(clampBox(T, ...OPS[op.k](T, op, map, ops, prej)));
 }
+/** Maske kart brez posegov: risanje oblik je najdražji del, zato ga vsaka karta plača enkrat. */
+const osnove = new WeakMap();
 /** Maska iz karte in seznama posegov, urejenega po potezah. En prehod: maske, na katere se sklicuje »vrni«, si zapomni sproti. */
 export function build(map, ops = []) {
   const T = blank(map.W, map.H), od = [...new Set(ops.filter(o => o.k === 'vrni').map(o => o.od))].sort((a, b) => a - b), prej = new Map();
-  for (const o of map.oblike) drawShape(T, o);
+  const osnova = osnove.get(map.oblike);
+  if (osnova?.length === T.m.length) T.m.set(osnova); else { for (const o of map.oblike) drawShape(T, o); osnove.set(map.oblike, T.m.slice()); }
   for (const o of ops) {
     while (od.length && o.t >= od[0]) prej.set(od.shift(), T.m.slice());
     apply(T, o, map, ops, prej.get(o.od));

@@ -103,7 +103,7 @@ export class Meni {
       <div><b>Telefon</b><ul><li>gumbi levo: hoja in skok</li><li>potegni po polju: smer strela, ▲ ▼ jo fino nastavita</li><li>drži »Ogenj« za moč in spusti</li><li>dva prsta: pogled in povečava</li></ul><b>Kljuka (vrv)</b><ul><li>← → niha, ↑ ↓ krajša in daljša, skok spusti</li><li>do 5 pripetij zapored, dokler se ne dotakneš tal</li></ul><b>Orožja z mestom na karti</b><ul><li>z miško ali prstom izberi mesto: zeleno gre, rdeče ne</li><li>↑ ↓ zavrti nosilec in požarni zid, <kbd>Shift</kbd> in puščice premikajo mesto</li></ul><b>Omarica</b><ul><li>po njej se premikaš s puščicami, <kbd>Enter</kbd> izbere</li></ul></div></div></section>`;
   }
   pravila() {
-    const { esc } = this.o, st = w => [w.salvo ? `${w.salvo} × ${w.dmg}` : w.drobci || w.nebo ? `${(w.drobci || w.nebo).n} × ${w.dmg}` : w.dmgMin ? `${w.dmgMin}–${w.dmg}` : w.dmg || 'brez', w.ammo < 0 ? '∞' : w.ammo, w.od + '. krog'];
+    const { esc } = this.o, st = w => [w.salvo ? `${w.salvo} × ${w.dmg}` : w.drobci || w.nebo ? `${(w.drobci || w.nebo).n} × ${w.dmg}` : w.dmgMin ? `${w.dmgMin}–${w.dmg}` : w.okuzi ? `${w.dmg} na krog` : w.dmg || 'brez', w.zaboj ? 'samo iz zaboja' : w.ammo < 0 ? '∞' : w.ammo, w.od + '. krog'];
     return `<section class="mg-card"><h2 class="mg-title">Pravila</h2><ul class="al-pravila">
       <li><b>Cilj:</b> zadnja ekipa (ali stran) z živim kovinarjem zmaga. Kdor pade v vodo, je takoj izločen.</li>
       <li><b>Poteza:</b> premakni se, izberi orožje, pomeri in ustreli. Po strelu imaš nekaj sekund za umik. Če med potezo dobiš škodo, je poteze konec.</li>
@@ -115,9 +115,14 @@ export class Meni {
       <li><b>Konec šihta:</b> po izbranem krogu (običajno 12.) se voda dvigne po vsaki potezi.</li>
       <li><b>Strani:</b> soigralci zmagajo skupaj, tudi če je kdo že izločen. Škoda soigralcu ne šteje v tvojo statistiko.</li>
       <li><b>Žar</b> Livarskega lonca opeče vsakogar, ki ob obračunu stoji na njem (8 točk). Po dveh obračunih ugasne.</li>
-      <li><b>Poteze ne končajo</b> Kljuka, Folija, Ctrl+Z in Padalo: po njih lahko še ustreliš.</li>
+      <li><b>Poteze ne končajo</b> Kljuka, Folija, Ctrl+Z, Padalo in Kava: po njih lahko še ustreliš.</li>
+      <li><b>Redka orožja</b> (DROP TABLE, Mainframe, Viličar) dobiš samo iz zabojev z orožjem.</li>
+      <li><b>Virus 🦠</b> vzame 8 točk ob koncu vsakega kroga in lahko izloči. Ozdravi ga zaboj z malico.</li>
+      <li><b>Posodobitev ⏳:</b> zadeti v svoji naslednji potezi ne more hoditi, skakati ali voziti, strelja pa lahko.</li>
+      <li><b>Kopija 💾:</b> kovinar se po izločitvi enkrat vrne na shranjeno mesto s 40 točkami, če so tam še tla.</li>
+      <li><b>Vozili:</b> kovinar med vožnjo ostane na mestu. Če je zadet, izgubi nadzor nad vozilom.</li>
       <li><b>Prva poteza:</b> ekipa, ki začne tekmo, v njej še nima VPN.</li></ul><button type="button" class="mg-btn mg-btn--small al-uvodgumb" data-a="uvod">Ponovi uvod</button></section>
-      <section class="mg-card"><h2 class="mg-title">Orožja</h2>${SKUPINE.map(([k, ime]) => `<h3 class="al-sk">${ime}</h3><ul class="al-orozja">${WEAPONS.filter(w => w.sk === k).map(w => { const [a, b, c] = st(w); return `<li><i aria-hidden="true">${w.icon}</i><div><b>${esc(w.name)}</b><span>${esc(w.opis)}</span><small>škoda ${a} · zaloga ${b} · ${w.od > 1 ? 'od ' + c.replace(' krog', ' kroga') : 'od začetka'}</small></div></li>`; }).join('')}</ul>`).join('')}</section>${this.upravljanje()}`;
+      <section class="mg-card"><h2 class="mg-title">Orožja</h2>${SKUPINE.map(([k, ime]) => `<h3 class="al-sk">${ime}</h3><ul class="al-orozja">${WEAPONS.filter(w => w.sk === k).map(w => { const [a, b, c] = st(w); return `<li><i aria-hidden="true">${w.icon}</i><div><b>${esc(w.name)}</b><span>${esc(w.opis)}</span><small>škoda ${a} · zaloga ${b} · ${w.zaboj ? 'redko' : w.od > 1 ? 'od ' + c.replace(' krog', ' kroga') : 'od začetka'}</small></div></li>`; }).join('')}</ul>`).join('')}</section>${this.upravljanje()}`;
   }
   risi() {
     const y = scrollY, f = document.activeElement?.dataset;

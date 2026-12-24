@@ -9,6 +9,9 @@ const CHARGE = 100 / 80;        // moč na korak: polna v 1,3 s
 const DOTIK_NAJMANJ = 8;        // krajši pritisk na »Ogenj« (~0,1 s) je dotik po pomoti
 /** Hitrost ↑ ↓ (enot kota na korak): premor po prvem pritisku, začetek, pospešek, največ. Tipke so hitre, gumba ▲ ▼ na telefonu sta za fino nastavitev. */
 const TURN = { tipke: { wait: 6, from: 2, acc: 0.15, max: 7 }, dotik: { wait: 14, from: 0.3, acc: 0.05, max: 4.5 } };
+/** Miška ali prst vodi dron v osem smeri; krajši pritisk miške je razstrelitev. */
+const KLIK = 180, SMERI = [DESNO, DESNO | DOL, DOL, DOL | LEVO, LEVO, LEVO | GOR, GOR, GOR | DESNO];
+export const smerLeta = (dx, dy, mrtvo = 12) => (Math.hypot(dx, dy) < mrtvo ? 0 : SMERI[Math.round(Math.atan2(dy, dx) * 4 / Math.PI) & 7]);
 const norm = a => ((a % 1024) + 1024) % 1024;
 
 export class Vnos {
@@ -41,6 +44,14 @@ export class Vnos {
     return this.t;
   }
   naTocko(p, gor = 0) { const m = this.mesto, w = this.h.cam.toWorld(p.x, p.y - gor); if (m) { m.x = Math.round(w.x); m.y = Math.round(w.y); } }
+  /** Vozilo, ki ga igralec ravno vodi: podatki orožja ali null. */
+  get vozi() { const s = this.h.state(); return this.h.active() && s.dej?.v ? WEAPON[s.dej.k].voz : null; }
+  /** Smer drona iz pritisnjene miške (proti kazalcu) ali potega prsta (od začetka potega). */
+  get letSmer() {
+    const v = this.vozi; if (!v?.leti) return 0;
+    for (const q of this.ptr.values()) if (q.mode === 'let') { if (!q.miska) return smerLeta(q.x - q.x0, q.y - q.y0, 16); if (!q.moved && performance.now() - q.ob < KLIK) return 0; const d = this.h.state().dej.v, p = this.h.cam.toScreen(d.x, d.y); return smerLeta(q.x - p.x, q.y - p.y, 14); }
+    return 0;
+  }
   get ready() { return this.h.active() && this.h.state().stage === 'poteza'; }
   /** Trenutno namerjena vrednost (še neposlana ali iz stanja). */
   get now() { const s = this.h.state(), u = activeUnit(s); return this.aim || { a: u.a, p: s.teams[u.team].p }; }
@@ -50,6 +61,7 @@ export class Vnos {
   koncajUmik() { if (this.h.active() && this.h.state().stage === 'umik') this.konec = true; }
   fire() {
     if (!this.ready) return;
+    if (this.h.state().caka) { this.h.onHint('Drugi strel bo, ko se vse umiri'); return; }
     if (this.naMesto) { const { x, y, a } = this.mesto; this.q.push({ k: 'tarca', x, y, a }); return; }
     const u = activeUnit(this.h.state()), w = this.weapon, n = { ...this.now };
     if (w.kind === 'vrv' && this.src === 'tipke' && u.m !== 'tla') n.a = (Math.abs(u.vx) > 5 ? u.vx > 0 : u.dir > 0) ? 128 : 384;   // na vrvi ↑ ↓ navijata, zato se kljuka vrže pod 45° v smeri gibanja
@@ -60,7 +72,7 @@ export class Vnos {
   /* ---------- tipkovnica ---------- */
   key(e, on) {
     if (e.target.closest?.('input, select, textarea, .mg-modal')) return;
-    const k = KEYS[e.code]; this.shift = e.shiftKey;
+    const k = KEYS[e.code] || (e.code === 'KeyS' && this.vozi?.leti ? DOL : 0); this.shift = e.shiftKey; if (!on) this.held.delete(e.code);
     if (!this.h.active()) { if (on && !e.repeat && (e.code === 'Space' || e.code === 'Enter') && !e.target.closest?.('button')) { e.preventDefault(); this.h.onStart?.(); } if (!on) this.held.delete(e.code); return; }
     if (k) { e.preventDefault(); if (on) this.held.set(e.code, k); else this.held.delete(e.code); if (on && (k === GOR || k === DOL)) { this.src = 'tipke'; if (!e.repeat && !e.shiftKey && this.naMesto && this.ready && activeUnit(this.h.state()).m !== 'vrv') { const t = this.mesto; t.a = (t.a + (k === GOR ? 9 : 7)) & 7; this.hold = 1; } } if (on && k & (LEVO | DESNO)) this.lock(false); return; }
     if (e.code === 'Space') {
@@ -114,10 +126,10 @@ export class Vnos {
   down(e) {
     e.preventDefault(); document.activeElement?.blur?.();
     try { this.c.setPointerCapture(e.pointerId); } catch { /* navidezni kazalec */ }
-    const p = this.at(e), mode = e.button === 2 || e.button === 1 ? 'pogled' : this.ready ? (this.naMesto ? 'mesto' : 'meri') : 'pogled';
+    const p = this.at(e), miska = e.pointerType === 'mouse', mode = e.button === 2 || e.button === 1 ? 'pogled' : this.vozi ? (this.vozi.leti ? 'let' : miska ? 'poci' : 'nic') : this.ready ? (this.naMesto ? 'mesto' : 'meri') : 'pogled';
     if (mode === 'mesto') this.naTocko(p, e.pointerType === 'mouse' ? 0 : 46);       // pod prstom se mesto ne vidi
     this.src = e.pointerType === 'mouse' ? 'miska' : 'dotik';
-    this.ptr.set(e.pointerId, { ...p, x0: p.x, y0: p.y, mode, btn: e.button, moved: false, old: this.ready ? { ...this.now } : null, was: this.locked });
+    this.ptr.set(e.pointerId, { ...p, miska, ob: performance.now(), x0: p.x, y0: p.y, mode, btn: e.button, moved: false, old: this.ready ? { ...this.now } : null, was: this.locked });
     clearTimeout(this.drzi);
     if (mode === 'pogled' && e.pointerType !== 'mouse' && this.ptr.size === 1) this.drzi = setTimeout(() => { const q = this.ptr.get(e.pointerId); if (q && !q.moved && q.mode === 'pogled') { q.moved = true; this.h.onMesto?.(q.x, q.y); } }, 420);
     if (this.ptr.size === 2 && e.pointerType !== 'mouse') {        // drugi prst: pogled namesto namerjanja
@@ -141,6 +153,7 @@ export class Vnos {
     if (!q.moved && len < 10) return;
     q.moved = true;
     if (q.mode === 'pogled') { this.h.cam.pan(dx, dy); return; }
+    if (q.mode === 'let' && !q.miska) { const L = Math.hypot(p.x - q.x0, p.y - q.y0); if (L > 60) { q.x0 = p.x - (p.x - q.x0) * 60 / L; q.y0 = p.y - (p.y - q.y0) * 60 / L; } return; }      // središče potega sledi prstu, zato je obrat hiter
     if (q.mode === 'mesto') { if (this.ready) this.naTocko(p, e.pointerType === 'mouse' ? 0 : 46); return; }
     if (q.mode !== 'meri' || !this.ready) return;
     const full = Math.max(110, Math.min(this.h.cam.w, this.h.cam.h) * 0.36);
@@ -152,6 +165,7 @@ export class Vnos {
     this.ptr.delete(e.pointerId);
     if (q && !cancel && q.mode === 'mesto') { if (e.pointerType === 'mouse' && this.naMesto) this.fire(); return; }
     if (!q || cancel || q.moved || q.mode === 'prsta') return;
+    if (q.miska && q.btn === 0 && (q.mode === 'poci' || (q.mode === 'let' && performance.now() - q.ob < KLIK))) { if (this.vozi) this.fire(); return; }
     if (q.btn === 2) { this.h.onArmory(); return; }
     if (q.mode === 'pogled' && e.pointerType === 'mouse' && q.btn === 0) this.h.onMesto?.(q.x, q.y);
     if (q.mode !== 'meri' || e.pointerType !== 'mouse') return;       // dotik nikoli ne ustreli sam
@@ -173,6 +187,7 @@ export class Vnos {
     let m = 0;
     for (const b of this.held.values()) m |= b;
     if (!u || !this.h.active()) return { m: 0, c: null };
+    m |= this.letSmer;
     if (s.stage !== 'poteza') { this.charge = null; this.aim = null; this.q = []; if (this.locked) this.lock(false); const k = this.konec && s.stage === 'umik'; this.konec = false; return { m, c: k ? { k: 'konec' } : null }; }
     if (s.dej) { this.aim = null; this.charge = null; this.hold = 0; }                       // med trajnim dejanjem se ne meri
     else if (this.naMesto && u.m !== 'vrv') {

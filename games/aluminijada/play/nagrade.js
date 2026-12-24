@@ -8,6 +8,8 @@ const IGRA = 'aluminijada', NAJ = 30;
 export const XP = { tekma: 40, ljudje: 60, boti: 20 };
 /** Dosežek vsa-orozja: s temi devetimi je treba izločiti nasprotnika. Seznam ne raste z novimi orožji. */
 export const NAPADALNA = ['kovicnik', 'sodcek', 'zebljalnik', 'kladivo', 'rondela', 'malica', 'kolut', 'ostruzki', 'hrosc'];
+/** Dosežek polna-omarica: toliko različnih orožij, tudi redkih in poznejših. */
+export const OMARICA = 15;
 /** Dosežek dalec: vodoravna razdalja zadetka. */
 export const DALEC = 900;
 /** Oddane tekme (s koraki, ki še čakajo), statistika in dnevnik potez tekoče tekme; ključi so vezani na igralca. */
@@ -51,6 +53,7 @@ export function dosezki(s, jaz, { bot = [], d, stat = {} }) {
     'na-nitki': zmaga && zivi.length === 1 && zivi[0].team === jaz && zivi[0].hp < 10,
     dalec: d.dalec > DALEC,
     'vsa-orozja': NAPADALNA.every(w => stat['o-' + w] > 0),
+    'polna-omarica': WEAPONS.filter(w => stat['o-' + w.id] > 0).length >= OMARICA,
     'polno-igrisce': zmaga && s.teams.length === 10,
     'sam-v-vodo': d.sam,
     'vsi-na-malici': s.winner < 0,
