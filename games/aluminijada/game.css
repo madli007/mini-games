@@ -190,8 +190,8 @@ body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
   .al-play:has(.is-many) .al-obv { top: 160px; } .al-play:has(.is-many) .al-hint { top: 158px; }
   .al-item b { font-size: 12px; } .al-item { min-height: 72px; }
 }
-.al-podelitev > .mg-row:last-child { position: sticky; bottom: -14px; margin: 0 -16px -14px; padding: 6px 16px 10px; background: linear-gradient(transparent, var(--mg-panel) 35%); }
-@media (max-height: 420px) { .al-podelitev { width: min(640px, 100%); padding: 6px 16px 10px; } .al-podelitev h2 { font-size: 23px; margin: 0; } .al-podelitev .al-stat { margin: 0 0 5px; font-size: 14px; } .al-podelitev .al-stat td { padding: 0 4px; } .al-nagrade { margin-bottom: 4px; gap: 4px; } .al-nagrade li { padding: 2px 8px; } .al-podelitev > .mg-row:last-child { bottom: -10px; margin-bottom: -10px; padding-top: 4px; } .al-podelitev .mg-btn { min-height: 40px; padding-block: 6px; } }
+.al-podelitev > .mg-row { position: sticky; bottom: -14px; margin: 0 -16px -14px; padding: 6px 16px 10px; background: linear-gradient(transparent, var(--mg-panel) 35%); }
+@media (max-height: 420px) { .al-podelitev { width: min(640px, 100%); padding: 6px 16px 10px; } .al-podelitev h2 { font-size: 23px; margin: 0; } .al-podelitev .al-stat { margin: 0 0 5px; font-size: 14px; } .al-podelitev .al-stat td { padding: 0 4px; } .al-nagrade { margin-bottom: 4px; gap: 4px; } .al-nagrade li { padding: 2px 8px; } .al-podelitev > .mg-row { bottom: -10px; margin-bottom: -10px; padding-top: 4px; } .al-podelitev .mg-btn { min-height: 40px; padding-block: 6px; } }
 /* boti */
 .al-botbar { position: absolute; z-index: 4; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 14px; background: var(--pl); box-shadow: var(--rob); font: 700 15px/1.15 var(--mg-font); color: #fff; max-width: calc(100vw - 16px); }
 .al-botbar.mg-hidden { display: none; }
@@ -234,3 +234,20 @@ body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
 .al-koda { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: .15em; }
 @media (prefers-reduced-motion: reduce) { .al-vzklik { animation: none; } }
 @media (orientation: portrait) and (max-width: 560px) { .is-soba .al-teams:not(.is-many) { display: grid; grid-template-columns: 1fr 1fr; } .is-soba .al-teams:not(.is-many) .al-team { grid-template-columns: minmax(0, 1fr) 44px 26px; } .is-soba .al-teams:not(.is-many) .al-team__bar { grid-row: auto; grid-column: auto; } }
+
+/* ---------- prvi obisk, pojasnila, nagrade, moji rezultati ---------- */
+.al-uvod { position: absolute; z-index: 4; left: 50%; top: calc(max(8px, env(safe-area-inset-top)) + 84px); transform: translateX(-50%); width: min(520px, calc(100vw - 20px)); display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; border-radius: 12px; border: 2px solid var(--gt); background: rgba(12, 15, 38, .94); font: 600 16px/1.25 var(--mg-font); pointer-events: none; }
+.al-uvod.mg-hidden, .al-play.is-replay .al-uvod { display: none; }
+.al-uvod b { color: var(--gt); font-size: 18px; } .al-uvod span { flex: 1; min-width: 0; }
+.al-uvod button { flex: none; min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #2b334b; color: #fff; font: 700 15px var(--mg-font); cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+.al-play:has(.al-uvod:not(.mg-hidden)) :is(.al-hint, .al-obv) { margin-top: 84px; }
+@media (orientation: portrait) and (max-width: 560px) { .al-uvod { top: calc(max(8px, env(safe-area-inset-top)) + 112px); font-size: 15px; } }
+@media (max-height: 420px) { .al-uvod { top: calc(max(8px, env(safe-area-inset-top)) + 58px); font-size: 14px; padding-block: 4px; width: min(470px, calc(100vw - 20px)); } }
+.al-card:focus { outline: 0; } .al-card > .mg-btn + .mg-btn { margin-left: 12px; }
+.al-card .al-xp { margin: 0 0 8px; color: var(--mg-yellow); font-weight: 700; font-size: 20px; }
+.al-glas { display: flex; align-items: center; gap: 12px; min-height: 44px; } .al-glas input { flex: 1; min-width: 0; min-height: 44px; accent-color: var(--gt); } .al-glas output { min-width: 48px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.al-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; } .al-list li { display: flex; align-items: center; gap: 10px; } .al-list kbd { flex: 0 0 96px; padding: 3px 6px; text-align: center; border: 1px solid var(--mg-line); border-radius: 7px; background: #0b0d22; font: 700 15px var(--mg-font); }
+.al-uvodgumb { margin-top: var(--mg-s3); }
+.al-menu .al-moje { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); text-align: center; } .al-menu .al-moje div:last-child { grid-column: 1 / -1; }
+.al-orozja li.is-da { box-shadow: inset 0 0 0 2px var(--gt); }
+.al-play .al-podelitev > .mg-row:not(:last-child) { margin-bottom: 0; }

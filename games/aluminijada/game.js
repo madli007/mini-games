@@ -1,6 +1,8 @@
-/* ALUMINIJADA — game.js: vstop — meni (play/meni.js), začetek tekme ali vadbe. URL: ?debug=1 drsniki, trki, preskok poteze; ?offline=1; ?room=KODA; ?zamik=ms&izguba=% slabo omrežje za preizkus sobe. */
+/* ALUMINIJADA — game.js: vstop — meni (play/meni.js), prvi obisk (play/uvod.js), začetek tekme ali vadbe, nagrade (play/nagrade.js). V hub ne pošlje ničesar, dokler igra v games.json ni "live".
+   URL: ?debug=1 drsniki, trki, preskok poteze; ?nagrade=1 oddaja nagrad še pred objavo (preizkus z ?offline=1); ?offline=1; ?room=KODA; ?zamik=ms&izguba=% slabo omrežje za preizkus sobe. */
 import { hub, ui } from '../../shared/hub.js';
 import * as S from '../../shared/storage.js';
+import { cloudSync, merge } from '../../shared/progress.js';
 import { B, B0 } from './data/balance.js';
 import { KAKOVOST } from './view/kakovost.js';
 import { Meni } from './play/meni.js';
@@ -9,18 +11,40 @@ import { izberiKarto } from './play/nastavitve.js';
 import { beri, oznaka } from './data/maps/index.js';
 import { createSoba } from './net/soba.js';
 import { slaboOmrezje } from './net/ura.js';
+import { Dnevnik } from './play/dnevnik.js';
+import { createNagrade, kljucDnevnika, kljucStat, kljucUvoda, preveriStat } from './play/nagrade.js';
+import { besedilo, KORAKI, pojasnilo, prvaTekma, Uvod, uvodnaTekma } from './play/uvod.js';
 
-const $ = s => document.querySelector(s), DEBUG = new URLSearchParams(location.search).has('debug');
+const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search), DEBUG = Q.has('debug'), OBJAVA = 'aluminijada:objavljena';
+const dotik = () => $('#play').classList.contains('is-touch') || matchMedia('(pointer: coarse)').matches;
 await hub.init({ gameId: 'aluminijada' });
 ui.header({ title: 'Aluminijada' });
 
 const saved = S.load('aluminijada:nastavitve', {}) || {};
 // starejši zapis (faza 02) je imel samo dva obrata: a in b
-const set = { solo: saved.solo || null, tekma: saved.tekma || (saved.a ? { ekipe: [{ obrat: saved.a }, { obrat: saved.b }] } : null), vadba: saved.vadba || null, zvok: saved.zvok !== false, zvokKrm: ['opozorila', 'vse', 'nic'].includes(saved.zvokKrm) ? saved.zvokKrm : 'opozorila', gumbi: saved.gumbi === true, kakovost: KAKOVOST[saved.kakovost] ? saved.kakovost : 'samo' };
+const set = { solo: saved.solo || null, tekma: saved.tekma || (saved.a ? { ekipe: [{ obrat: saved.a }, { obrat: saved.b }] } : null), vadba: saved.vadba || null, zvok: saved.zvok !== false, zvokKrm: ['opozorila', 'vse', 'nic'].includes(saved.zvokKrm) ? saved.zvokKrm : 'opozorila', gumbi: saved.gumbi === true, kakovost: KAKOVOST[saved.kakovost] ? saved.kakovost : 'samo', glasnost: saved.glasnost >= 0 && saved.glasnost <= 100 ? Math.round(saved.glasnost) : 75, videna: Array.isArray(saved.videna) ? saved.videna : [] };
 const shrani = () => S.save('aluminijada:nastavitve', set);
-let game = null, zadnja = null, izbira = 'auto';
+let game = null, zadnja = null, izbira = 'auto', dosezeni = new Set(), dotaknjen = false;
 
-const meni = new Meni($('#menu'), { esc: ui.esc, set, shrani, tekma: (cfg, k) => { izbira = k; start(cfg); }, vadba: (cfg, k) => { izbira = k; start(cfg); }, obvesti: t => ui.toast(t), ustvariSobo: () => soba.ustvari(), vSobo: k => soba.pridruzi(k), gost: hub.guest, naprava: hub.device, vloga: v => hub.switchRole(v) });
+/* ---------- nagrade in napredek ---------- */
+let objavljena = S.load(OBJAVA, false) === true;
+const nagrade = createNagrade({ hub, shramba: S, objavljena: () => objavljena || Q.get('nagrade') === '1' });
+/** Zapiše končano tekmo; če podelitve nihče ne odpre (skrit zavihek), jo odda čez nekaj sekund sam. */
+const oddaj = o => { const xp = nagrade.zapisi(o); if (xp) setTimeout(placaj, 9000); return xp; };
+const placaj = () => nagrade.placaj().then(beriDosezke);
+async function beriDosezke() {
+  if (!nagrade.sme() || hub.guest) return;
+  try { dosezeni = new Set((await hub.getAchievements()).map(a => a.key)); } catch { /* brez povezave ostanejo zadnji znani */ }
+  if (!$('#menu').classList.contains('mg-hidden') && meni.zavihek === 'moje') meni.risi();
+}
+const uvodViden = () => S.load(kljucUvoda(hub.userId), false) === true, oznaciUvod = () => S.save(kljucUvoda(hub.userId), true);
+const pojasniOrozje = id => { const t = pojasnilo(id, set.videna, dotik()); if (t) { set.videna = [...set.videna, id].slice(-20); shrani(); } return t; };
+async function brezPrikaza() {
+  const sveze = await ui.modal({ title: 'Bojišča ni bilo mogoče naložiti', html: '<p>Prikaz se naloži z interneta (cdn.jsdelivr.net), zdaj pa ni dosegljiv. Preveri povezavo ali blokiranje oglasov, nato osveži stran. Meni in pravila delujejo tudi brez njega.</p>', actions: [{ label: 'Osveži stran', value: true, kind: 'primary' }, { label: 'Nazaj', value: false }] });
+  if (sveze) location.reload();
+}
+
+const meni = new Meni($('#menu'), { esc: ui.esc, set, shrani, tekma: (cfg, k) => { izbira = k; start(cfg); }, vadba: (cfg, k) => { izbira = k; start(cfg); }, obvesti: t => ui.toast(t), ustvariSobo: () => soba.ustvari(), vSobo: k => soba.pridruzi(k), gost: hub.guest, naprava: hub.device, vloga: v => hub.switchRole(v), uvod: () => uvod(), stat: () => nagrade.stat(), dosezeni: () => dosezeni, objavljena: () => nagrade.sme() });
 /** Viden je en sam zaslon: meni, lobby sobe ali igra. */
 function zaslon(k) {
   document.body.classList.toggle('al-on', k === 'play'); for (const id of ['menu', 'soba', 'play']) $('#' + id).classList.toggle('mg-hidden', id !== k);
@@ -28,11 +52,11 @@ function zaslon(k) {
 // na TV-ju se gumbi lobbyja pokažejo ob premiku miške
 if (hub.tvView()) { let t = 0; addEventListener('pointermove', e => { if (!e.movementX && !e.movementY) return; document.body.classList.add('al-mis'); clearTimeout(t); t = setTimeout(() => document.body.classList.remove('al-mis'), 6000); }); }
 const nastavi = (k, v) => { set[k] = v; shrani(); };
-const soba = createSoba({ el: $('#soba'), zaslon, meni: () => menu(), moznosti: () => ({ zvok: set.zvok, zvokKrm: set.zvokKrm, gumbi: set.gumbi, kakovost: set.kakovost, debug: DEBUG, nastavi }), slabo: slaboOmrezje(new URLSearchParams(location.search)) });
+const soba = createSoba({ el: $('#soba'), zaslon, meni: () => menu(), moznosti: () => ({ zvok: set.zvok, zvokKrm: set.zvokKrm, gumbi: set.gumbi, kakovost: set.kakovost, glasnost: set.glasnost, debug: DEBUG, nastavi, pojasnilo: pojasniOrozje }), brezPrikaza, nagrade: { kljuc: () => kljucDnevnika(hub.userId), oddaj, placaj }, list: { treba: () => !uvodViden() && !S.load('aluminijada:nastavitve', null), videl: oznaciUvod }, slabo: slaboOmrezje(Q) });
 function menu() {
   game?.destroy(); game = null;
   zaslon('menu');
-  meni.risi();
+  meni.risi(); placaj();
 }
 
 /** Ponovitev tekme: isto ozemlje ali novo iste izbire. */
@@ -42,21 +66,45 @@ function znova(novo) {
   return start({ ...zadnja, map: oznaka(beri(izberiKarto(r.map, r.seme, 2, 1)).vrsta, beri(zadnja.map).vel, r.seme) });
 }
 let nalaga = false;
-async function start(cfg) {
-  if (nalaga) return;
-  nalaga = true; zadnja = cfg;
+async function start(cfg, on = {}) {
+  if (nalaga) return false;
+  nalaga = true; dotaknjen = true; if (!cfg.uvod) zadnja = cfg;
   const go = $('#go'), napis = go?.textContent; if (go) { go.disabled = true; go.textContent = 'Pripravljam bojišče …'; }
   let Tekma;
   // Three.js pride s CDN šele ob začetku tekme, zato meni dela tudi brez njega
   try { ({ Tekma } = await import('./play/tekma.js')); } catch (e) { console.error(e); }
   nalaga = false;
-  if (!Tekma) { ui.toast('Prikaza ni bilo mogoče naložiti. Preveri povezavo in osveži stran.'); if (go) { go.disabled = false; go.textContent = napis; } return; }
+  if (!Tekma) { if (go) { go.disabled = false; go.textContent = napis; } brezPrikaza(); return false; }
   game?.destroy(); game = null;
   zaslon('play');
   try {
-    game = new Tekma({ ...cfg, seed: DEBUG ? new URLSearchParams(location.search).get('seme') || 'debug' : crypto.getRandomValues(new Uint32Array(1))[0] }, { exit: menu, again: znova, nastavi }, { debug: DEBUG, zvok: set.zvok, kakovost: set.kakovost });
-  } catch (e) { console.error(e); menu(); ui.toast('Tekme ni bilo mogoče začeti. Naprava mora podpirati WebGL.'); return; }
+    game = new Tekma({ ...cfg, seed: cfg.uvod ? cfg.seed : DEBUG ? Q.get('seme') || 'debug' : crypto.getRandomValues(new Uint32Array(1))[0] }, { exit: menu, again: znova, nastavi, pojasnilo: pojasniOrozje, ...belezi(cfg), ...on }, { debug: DEBUG, zvok: set.zvok, kakovost: set.kakovost, glasnost: set.glasnost });
+  } catch (e) { console.error(e); menu(); ui.toast('Tekme ni bilo mogoče začeti. Naprava mora podpirati WebGL.'); return false; }
   if (DEBUG) { debugPanel(); window.alu = game; }
+  return true;
+}
+/** Dnevnik in oddaja tekme na eni napravi; vadba in uvod ne štejeta. */
+function belezi(cfg) {
+  if (cfg.vadba) return {};
+  const ljudje = cfg.teams.flatMap((t, i) => (t.bot ? [] : [i])), jaz = ljudje.length === 1 ? ljudje[0] : -1, dnevnik = new Dnevnik(jaz), kljuc = 'e-' + Math.random().toString(36).slice(2, 12); let xp = 0;
+  return { dnevnik, izid: s => { xp = oddaj({ kljuc, s, jaz, tu: cfg.teams.map(t => !t.bot), bot: cfg.teams.map(t => t.bot || null), d: dnevnik.povzetek() }); }, nagrada: () => { placaj(); return xp; } };
+}
+
+/* ---------- prvi obisk ---------- */
+async function uvod() {
+  const obrat = (set.solo?.ekipe?.[0] || set.tekma?.ekipe?.[0])?.obrat || 'llt';
+  let u = null, cas = 0;
+  const konec = () => { clearTimeout(cas); oznaciUvod(); menu(); };
+  const kaj = s => game.uvod.pokazi(`${u.i + 1}/${KORAKI.length}`, besedilo(u, s, dotik()), { napis: 'Preskoči', ob: konec });
+  const okno = padel => { if (!game || game.dead) return; game.ustavi(padel
+    ? '<div class="al-card"><h2>Ups!</h2><p>Tvoj kovinar je izločen. V tekmi se to zgodi tudi najboljšim.</p><div class="mg-row" style="justify-content:center"><button type="button" class="mg-btn mg-btn--primary" data-do="znova">Še enkrat</button><button type="button" class="mg-btn mg-btn--ghost" data-do="meni">Preskoči</button></div></div>'
+    : '<div class="al-card"><small>Uvod končan</small><h2>To je vse!</h2><p>Zdaj pa zares: tekma proti enemu Vajencu, najlažjemu botu. Ostala orožja najdeš v omarici, pravila v meniju.</p><div class="mg-row" style="justify-content:center"><button type="button" class="mg-btn mg-btn--primary" data-do="tekma">Tekma proti Vajencu</button><button type="button" class="mg-btn mg-btn--ghost" data-do="meni">Meni</button></div></div>',
+  { znova: () => uvod(), meni: konec, tekma: () => { oznaciUvod(); const c = prvaTekma(crypto.getRandomValues(new Uint32Array(1))[0].toString(36).slice(0, 6)); if (!set.solo) { set.solo = { v: 5, postavitev: 'vsi', seme: c.seme, ekipe: [{}, { bot: 'vajenec' }] }; shrani(); meni._c = {}; } izbira = 'auto'; start(c.tekma()); } }); };
+  const da = await start(uvodnaTekma(obrat), {
+    kartica: { mali: 'Prvič tukaj?', naslov: 'Štirje kratki koraki', opis: 'Premik, namerjanje, veter in umik. Tarča ne strelja nazaj.', drugi: '<button type="button" class="mg-btn mg-btn--ghost" data-do="meni">Preskoči</button>', on: { meni: konec } },
+    po: (s, ev) => { if (!u || cas) return; if (u.po(s, ev) || ev.some(e => e.e === 'poteza')) { if (u.padel || u.konec) { cas = setTimeout(() => okno(u.padel), u.padel ? 1500 : 2200); if (u.konec) game.uvod.pokazi('✓', 'Odlično, umik je uspel.', { napis: 'Naprej', ob: () => { clearTimeout(cas); okno(false); } }); } else kaj(s); } },
+  });
+  if (da) { u = new Uvod(game.s); kaj(game.s); }
 }
 
 /** ?debug=1: drsniki za fiziko (spremenijo B v živo), preskok poteze. */
@@ -72,6 +120,13 @@ function debugPanel() {
     if (a === 'copy') console.log(JSON.stringify(Object.fromEntries(Object.entries(B).filter(([k, v]) => v !== B0[k]))));
   };
 }
+const prvic = !uvodViden() && !S.load('aluminijada:nastavitve', null) && !hub.device && !hub.tvView();
+addEventListener('pointerdown', () => { dotaknjen = true; }, { once: true, capture: true });
 menu();
 const koda = hub.roomFromUrl();
 if (koda) soba.pridruzi(koda);
+/** Objavo prebere v ozadju, da zagon ne čaka. Napredek gre v hub šele po objavi. */
+hub.games().then(async l => {
+  objavljena = l.some(g => g.id === 'aluminijada' && g.status === 'live'); S.save(OBJAVA, objavljena);
+  if (nagrade.sme() && !hub.guest) await cloudSync(hub, { slot: 'napredek', rules: [{ name: 'statistika', key: kljucStat, check: preveriStat, merge: merge.maxBy }, { name: 'uvod', key: kljucUvoda, check: v => (v === true ? true : undefined), merge: merge.or }], onRemote: () => { if (!dotaknjen && meni.zavihek === 'moje') meni.risi(); } }).ready;
+}).catch(e => console.warn('games.json:', e)).then(() => { placaj(); if (prvic && !koda && !dotaknjen && !uvodViden()) uvod(); });

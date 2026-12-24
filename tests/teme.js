@@ -7,12 +7,13 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 const mix = (a, b, k) => a.map((v, i) => v * k + b[i] * (1 - k));   // kot color-mix(in srgb, a k, b)
 
 export function temeTests(test, { eq, ok }) {
-  test('teme: vsaka tema je objavljena igra in ima naslovno sliko', async ctx => {
+  test('teme: vsaka tema je igra iz games.json, objavljena ima naslovno sliko', async ctx => {
     if (!ctx?.games) return 'preskočeno (brez games.json)';
     const art = await loadArt();
-    const live = new Set(ctx.games.filter(g => g.status === 'live').map(g => g.id));
+    const live = new Set(ctx.games.filter(g => g.status === 'live').map(g => g.id)), vse = new Set(ctx.games.map(g => g.id));
     for (const id of Object.keys(THEMES)) {
-      ok(live.has(id), id + ' je v games.json');
+      ok(vse.has(id), id + ' je v games.json');
+      if (!live.has(id)) continue;                                      // igra v pripravi ima temo lahko prej kot sliko
       ok(artUrl(art, id).includes(`/games/hub/art/img/${id}.webp?v=`), id + ' ima sliko');
     }
     eq(artUrl(art, 'ni-igre'), '');

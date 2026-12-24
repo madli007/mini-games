@@ -303,13 +303,13 @@ tretjo dimenzijo.**
 
 ## Potezna topniška bitka (N29)
 
-### N29. 🟡 Aluminijada (Impol × Alcad) — faze 01–07 narejene (7/16; prompt 08 napisan)
+### N29. 🟡 Aluminijada (Impol × Alcad) — faze 01–07 narejene (7/16), objava (08) čaka uporabnika
 > Združuje točki 5 in 59 iz [`PREDLOGI-IGER.md`](PREDLOGI-IGER.md) (»Topovi na terenu«, zvrst iger Worms). Uporabnikova ideja, 23. 12. 2026.
 > Odločitvi uporabnika (23. 12. 2026): **klasična igra te zvrsti** brez posebnih novih mehanik (od posebnosti
 > ostaneta le orožji Ctrl+Z in Varnostna kopija); **dovoljenje za imena in
 > logotipe velja** tudi tukaj. Ime je potrjeno.
 > **Velja načrt [`prompts/aluminijada/NACRT.md`](prompts/aluminijada/NACRT.md)**, kjer se razlikuje od spodnjega opisa.
-> Igra je v `games/aluminijada/` (v `games.json` še »Kmalu«): po fazi 07 cela tekma proti 1–9 botom, za 2–10 ekip na eni napravi ali v sobi vsak na svoji (tudi s TV-jem kot skupnim zaslonom), z 12 orožji, zaboji, stranmi in naključnimi ozemlji šestih vrst.
+> Igra je v `games/aluminijada/` (v `games.json` še »Kmalu«, do potrditve uporabnika): uvod, nagrade, dosežki in cela tekma proti 1–9 botom, za 2–10 ekip na eni napravi ali v sobi vsak na svoji (tudi s TV-jem kot skupnim zaslonom), z 12 orožji, zaboji, stranmi in naključnimi ozemlji šestih vrst.
 
 **Letne igre med obrati: ekipe malih kovinarjev se po potezah obstreljujejo z vsem, kar najdejo v tovarni.** Teren je
 uničljiv, veter nagaja, kdor pade v vodo, je izločen. Zadnja ekipa na nogah odnese pokal.

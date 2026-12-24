@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** načrt napisan 23. 12. 2026, narejeno **7/16**. Sklop 1 je končan, Odločitev A je **nadaljuj** (24. 12. 2026). Od sklopa 2 (05–08) so narejene faze 05–07, **na vrsti je [08 · objava](08-objava.md)**; prej uporabnik preizkusi igro z ljudmi (TV in telefoni).
+> **Stanje:** načrt napisan 23. 12. 2026, narejeno **7/16**, faza 08 je 🟡. Sklop 1 je končan, Odločitev A je **nadaljuj** (24. 12. 2026). Od sklopa 2 (05–08) so narejene faze 05–07; **[08 · objava](08-objava.md) čaka uporabnika** (naslovna slika, prava Supabase, pravi telefon, odločitev za `"live"`). Preizkus z ljudmi je prestavljen na januar 2027 in objave ne zadržuje.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -211,7 +211,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 05 | [sobe](05-sobe.md) | vsak na svoji napravi, boti na praznih mestih, izbira strani v lobbyju, prenos hosta, vrnitev | A | tekma v 3 zavihkih, odhod vodje in hosta sredi poteze | ✅ | `c171cef` |
 | 06 | [generator ozemelj](06-ozemlja.md) | 6 vrst iz semena (griči, otoki, jama, stolpi, hala, zima), preverjanje poštenosti, deljenje semena | 04 | 200 semen na vrsto brez zavrnjene karte pri igralcu | ✅ | `f45e3ea` |
 | 07 | [TV in do 10 igralcev](07-tv.md) | svet na TV-ju, telefon kot krmilnik s svojim pogledom na potezi, oznake za soigralce, pogled med čakanjem | 05 | TV in 3 telefoni | ✅ | `80d63a7` |
-| 08 | [**objava**](08-objava.md) | nagrade huba, dosežki, naloge, uvod, naslovna slika, telefon | 06, 07 | pogoj objave (spodaj) | ⬜ | |
+| 08 | [**objava**](08-objava.md) | nagrade huba, dosežki, naloge, uvod, naslovna slika, telefon | 06, 07 | pogoj objave (spodaj) | 🟡 | `COMMIT08` |
 | **Sklop 3: orožja in karte** | | | | | | |
 | 09 | orožja 13–22 | 10 novih, med njimi Dostava, Požarni zid in Ctrl+Z | 08 | cilji ravnovesja | ⬜ | |
 | 10 | orožja 23–30 | vozila, stanja, zaboji; veliko ravnovesje | 09 | vseh 30 | ⬜ | |
@@ -273,6 +273,19 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 
 ## Dnevnik sprememb
 
+- **Faza 08 (24. 12. 2026), 🟡 čaka uporabnika:**
+  - **Preizkus z ljudmi je prestavljen na januar 2027** (uporabnik prijateljev do novega leta ne vidi). Vprašanja za večer pod fazo 07 ostanejo odprta.
+  - **Zgradba:** `play/dnevnik.js` iz korakov in dogodkov motorja beleži lastne poteze (kdo je ustrelil, s čim, izločeni, razdalja), `play/nagrade.js` iz končnega stanja sestavi klice huba in jih po enega odčrta iz lokalne vrste, `play/uvod.js` in `view/uvodbar.js`
+    vodita prvi obisk. Motor, podatki in sporočila so nespremenjeni, `VERSION` ostane 3.
+  - **Nagrade:** XP 40 za tekmo, +60 za zmago proti strani z vsaj enim človekom, +20 proti botom. Krajša tekma (ocena vsaj desetino pod privzeto) da polovico. Brez lastnega strela tekma ne šteje, tudi če je bil igralec izločen pred svojo prvo potezo.
+    Kdor je odšel in ga do konca ni bilo nazaj, ne dobi nič in ne šteje kot igralec. Več ljudi na eni napravi: odigrana tekma brez zmagovalca in brez statistike.
+  - **Dosežki (10, dva skrita):** prva-zmaga, v-hladilno, vodja, dva-na-mah, dalec, na-nitki, vsa-orozja, polno-igrisce; skrita sam-v-vodo in vsi-na-malici. **Naloge (8):** vse izvedljive proti botom, `from` 2026-12-25 (ob poznejši objavi popravi datum).
+  - **Uvod:** karta M s stalnim semenom, mirna tarča na ~250 enot, veter 5. Korak se zaključi z dejanjem; kdor ustreli prej, preskoči naprej. Kdor pride prek povezave sobe, dobi en list z gumbi. Prvi izbor kljuke, nosilca in VPN pokaže kratko pojasnilo.
+  - **Pogoj objave, točka po točki:** cela tekma za 2–10: testi in v brskalniku 2, 3 in 10 ekip do podelitve ✅ · 12 orožij, naključna ozemlja, boti: testi iz faz 03–06, nespremenjen motor ✅ · sobe in prenos hosta: soba treh do nagrade, osvežitev gosta, odhod hosta sredi tekme ✅
+    · TV in telefoni: preverjeno v fazi 07, tu samo s testom, da TV ne odda ničesar ✅ · offline ✅ · telefon ležeče in pokonci: 812×375, 667×375, 375×812, 360×640 v emulaciji ✅, pravi telefon ⬜ · konzola brez napak ✅ · uporabnik potrdi ⬜.
+  - **Izmerjeno:** gumbi v štirih velikostih ne prekrijejo kovinarja na potezi (3–5 potez na velikost), omarica in podelitev sta brez vodoravnega drsenja, gumbi podelitve so vedno vidni. Nedosegljiv CDN: meni in pravila delata, okno pove, kaj narediti. Testi 1303/1303 (16 novih).
+  - **Opaženo, ni spremenjeno:** kdor nasprotnika porine naravnost v vodo, dobi izločitev, škoda tega strela pa se ne prišteje (motor jo šteje ob obračunu). Zmagovalec ima zato lahko »Škoda 0, Izločil 3«. Popravek bi spremenil motor in `VERSION`.
+  - **Ni preverjeno:** igra ljudi (januar 2027), prava Supabase, pravi telefon in TV, Safari, zvok na napravah, kartica z nalogami na nadzorni plošči v stanju `"live"`.
 - **Faza 07 (24. 12. 2026):**
   - **Zgradba:** `net/vloge.js` določi zaslon (`tv`, `krmilnik`, `oboje`) in kdo odloča, `play/cakanje.js` oceni čakanje, `view/razmik.js` razmakne napise. Nova sporočila: `oznaka`, `tempo`, `odmev` (tekma) in `zelja` (lobby). `VERSION = 3`, motor in zlati odtis sta nespremenjena.
   - **Odločitve, ki jih prompt ni določal:** ko je host TV, nastavitve in začetek vodi **prvi igralec na svojem telefonu** (TV nima gumbov); enako odloča o »Preskoči na podelitev«. Ko TV izgine, telefoni po 3 s preidejo v pogled `oboje`; TV se 45 s po podelitvi

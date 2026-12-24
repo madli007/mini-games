@@ -4266,3 +4266,11 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Zamik strel → TV na istem računalniku v povprečju 162 ms (cilj pod 250); v slabem navideznem omrežju 314 ms. 10 igralcev in TV: soba največ 15,6 sporočila/s. Ocena tekme desetih je v povprečju ~19 min.
 - Testi 1287/1287 (11 novih). V brskalniku TV in 3 telefoni do podelitve, odhodi TV-ja, 10 ekip na TV-ju, konzola brez napak.
 - Ni preverjeno: domače omrežje in prava Supabase, pravi telefoni in TV, Safari, zvok, igra ljudi. Naslednje: večer s prijatelji, nato faza 08 (objava).
+
+## Aluminijada: nagrade, uvod in priprava objave (serija aluminijada, faza 08, 24. 12. 2026)
+
+- Prvi obisk pokaže štiri kratke korake v pravi igri (premik, namerjanje, veter, umik), ločeno za dotik in tipkovnico; »Preskoči« je vedno na voljo, »Ponovi uvod« je v Pravilih. Kdor pride prek povezave sobe, dobi en list z gumbi.
+- Nagrade huba enkrat na igralca in tekmo (tudi po osvežitvi in menjavi hosta), 10 dosežkov (2 skrita), 8 nalog, zavihek »Moji rezultati«. Dokler je igra `"soon"`, v hub ne pošlje ničesar.
+- Tema igre in naslovna kartica, drsnik za glasnost, okna s fokusom in imenom za bralnike, jasno sporočilo ob nedosegljivem CDN-ju.
+- Testi 1303/1303 (16 novih). V brskalniku uvod z dotikom in tipkovnico, tekme do nagrade, soba treh z osvežitvijo in odhodom hosta, štiri velikosti telefona, konzola brez napak.
+- Čaka uporabnika: potrditev naslovne slike (ni commitana), prava Supabase, pravi telefon, odločitev za `"live"`. Ni preverjeno: igra ljudi (prestavljeno na januar 2027), Safari, zvok na napravah.

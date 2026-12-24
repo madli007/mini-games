@@ -10,6 +10,13 @@ export const NIC = { vrsta: 'nic', korak: () => null };
 /** Človek: sample() vrne vnos za en korak (play/vnos.js). */
 export const clovek = sample => ({ vrsta: 'clovek', korak: sample });
 
+/** Mirna tarča v uvodu: svojo potezo takoj konča, potek jo preskoči. */
+export class Mirna {
+  constructor() { this.vrsta = 'mirna'; this.preskok = true; this.v = true; }
+  misli() {}
+  korak(s) { return s.stage === 'poteza' ? { m: 0, c: { k: 'konec' } } : null; }
+}
+
 export class Bot {
   /** s = stanje na začetku poteze ali sredi nje (prevzem); bot = { t, z }; spomin = navaden objekt ekipe. */
   constructor(s, bot, spomin) {

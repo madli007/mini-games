@@ -28,6 +28,8 @@ export function izbirnikHTML(izbira, id) {
     <form class="al-kodavrsta" onsubmit="return false"><label class="mg-label" for="kodaKarte">Koda ozemlja</label><input class="mg-input" id="kodaKarte" value="${nakljucna(id) ? id : ''}" placeholder="prilepi kodo" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button type="submit" class="mg-btn mg-btn--small" data-a="koda">Uporabi</button>${nakljucna(id) ? '<button type="button" class="mg-btn mg-btn--small mg-btn--ghost" data-a="kopiraj">Kopiraj</button>' : ''}</form>`;
 }
+/** Drsnik glasnosti za meni in premor. */
+export const glasnostHTML = n => `<div><label class="mg-label" for="glasnost">Glasnost</label><div class="al-glas"><input type="range" id="glasnost" data-glasnost min="0" max="100" step="5" value="${n}"><output for="glasnost">${n} %</output></div></div>`;
 /** Vrstica s kodo za premor in podelitev. */
 export const kodaHTML = id => (nakljucna(id) ? `<p class="al-kodakarte"><span>${esc(karta(id).ime)} <code>${id}</code></span><button type="button" class="mg-btn mg-btn--small mg-btn--ghost" data-do="koda">Kopiraj</button></p>` : '');
 export async function kopiraj(id) {

@@ -89,6 +89,8 @@ export class Hud {
   over(html, on, { light = false } = {}) {
     const el = $('#over');
     el.innerHTML = html; el.classList.remove('mg-hidden'); el.classList.toggle('al-over--light', light);
+    // fokus na okno, ne na gumb: držana preslednica ob koncu ne sme začeti nove tekme
+    const k = el.firstElementChild; if (k) { k.tabIndex = -1; k.setAttribute('role', 'dialog'); k.setAttribute('aria-label', k.querySelector('h2')?.textContent || 'Okno'); k.focus({ preventScroll: true }); }
     el.onclick = e => { const b = e.target.closest('[data-do]'); if (b) on[b.dataset.do]?.(); else if (light && on.start) on.start(); };
     return el;
   }

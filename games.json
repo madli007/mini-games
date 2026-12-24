@@ -309,7 +309,17 @@
     "mode": "turn",
     "tags": ["party", "strategija"],
     "status": "soon",
-    "color": "#ff8a1f"
+    "color": "#ff8a1f",
+    "quests": [
+      { "id": "play", "tier": "e", "text": "Odigraj tekmo Aluminijade", "event": "play:aluminijada", "target": 1, "from": "2026-12-25" },
+      { "id": "izlocen-1", "tier": "e", "text": "V Aluminijadi izloči nasprotnika", "event": "aluminijada:izlocen", "target": 1, "from": "2026-12-25" },
+      { "id": "izlocen-5", "tier": "m", "text": "V Aluminijadi izloči 5 nasprotnikov", "event": "aluminijada:izlocen", "target": 5, "from": "2026-12-25" },
+      { "id": "poteza-60", "tier": "m", "text": "V eni potezi Aluminijade naredi vsaj 60 škode", "event": "aluminijada:poteza", "target": 1, "cmp": "gte", "goal": 60, "from": "2026-12-25" },
+      { "id": "zmaga", "tier": "h", "text": "Zmagaj tekmo Aluminijade", "event": "aluminijada:zmaga", "target": 1, "from": "2026-12-25" },
+      { "id": "score-3", "tier": "h", "text": "V eni tekmi Aluminijade izloči vsaj 3 nasprotnike", "event": "score:aluminijada", "target": 1, "cmp": "gte", "goal": 3, "from": "2026-12-25" },
+      { "id": "w-play-5", "tier": "w", "text": "Odigraj 5 tekem Aluminijade ta teden", "event": "play:aluminijada", "target": 5, "from": "2026-12-25" },
+      { "id": "w-izlocen-15", "tier": "w", "text": "V Aluminijadi ta teden izloči 15 nasprotnikov", "event": "aluminijada:izlocen", "target": 15, "from": "2026-12-25" }
+    ]
   },
   {
     "id": "svetisce",

@@ -1,0 +1,112 @@
+/* ALUMINIJADA — nagrade.js: nagrade huba (XP, oddaja igre, dogodki nalog, dosežki) in lastna statistika iz končane tekme; vsaka tekma natanko enkrat.
+   Kliče ga game.js (ena naprava) in prek njega net/soba.js, nikoli prikaz. TV, gledalec, vadba in zapuščena tekma ne oddajo ničesar; enako igra, dokler v games.json ni "live". */
+import { WEAPONS } from '../data/weapons.js';
+import { OBRAT, OBRATI } from '../data/obrati.js';
+import { oceni, veljavne } from './nastavitve.js';
+
+const IGRA = 'aluminijada', NAJ = 30;
+export const XP = { tekma: 40, ljudje: 60, boti: 20 };
+/** Dosežek vsa-orozja: s temi devetimi je treba izločiti nasprotnika. Seznam ne raste z novimi orožji. */
+export const NAPADALNA = ['kovicnik', 'sodcek', 'zebljalnik', 'kladivo', 'rondela', 'malica', 'kolut', 'ostruzki', 'hrosc'];
+/** Dosežek dalec: vodoravna razdalja zadetka. */
+export const DALEC = 900;
+/** Oddane tekme (s koraki, ki še čakajo), statistika in dnevnik potez tekoče tekme; ključi so vezani na igralca. */
+export const kljucOddaje = uid => `${IGRA}:nagrade:${uid}`, kljucStat = uid => `${IGRA}:statistika:${uid}`, kljucUvoda = uid => `${IGRA}:uvod:${uid}`, kljucDnevnika = uid => `${IGRA}:dnevnik:${uid}`;
+const KLICI = ['awardXp', 'reportGame', 'reportEvent', 'unlock'];
+
+/** Je tekma vsaj za desetino krajša od privzete za iste ekipe (»Krajša tekma« ali ročno enako)? bot[i] = mesto od začetka vodi bot. */
+export function jeKratka(s, bot) {
+  const strani = new Set(s.teams.map(t => t.stran)).size, n = s.teams.length, c = veljavne({ v: 5, postavitev: strani === n ? 'vsi' : 'meri', ekipe: s.teams.map((t, i) => ({ obrat: OBRAT[t.obrat] ? t.obrat : OBRATI[i].id, stran: t.stran, bot: bot[i] ? 'kovinar' : '' })) });
+  return oceni({ ekip: n, boti: c.boti, units: s.cfg.units, skupno: s.units.length, hp: s.cfg.hp, tTurn: s.cfg.tTurn, voda: s.cfg.voda }).min < 0.9 * c.ocena.min;
+}
+export const xpZa = ({ zmaga, protiLjudem, kratka }) => (XP.tekma + (zmaga ? (protiLjudem ? XP.ljudje : XP.boti) : 0)) / (kratka ? 2 : 1);
+
+/* ---------- statistika ---------- */
+/** En sam objekt števil: tekme, zmage, izloceni, naj (največ škode v potezi), r-<orožje> uporab, o-<orožje> izločenih. Neveljavno zavrže, neznana orožja ohrani (starejša naprava jih ne izbriše). */
+export function preveriStat(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+  const out = {};
+  for (const k of Object.keys(v).slice(0, 90)) if ((['tekme', 'zmage', 'izloceni', 'naj'].includes(k) || /^[ro]-[a-z]{2,14}$/.test(k)) && Number.isInteger(v[k]) && v[k] > 0) out[k] = v[k];
+  return out;
+}
+export function dodajStat(stara, s, jaz, d) {
+  const t = s.teams[jaz], out = { ...(preveriStat(stara) || {}) }, plus = (k, n) => { if (n > 0) out[k] = (out[k] || 0) + n; };
+  plus('tekme', 1); plus('zmage', s.winner === t.stran ? 1 : 0); plus('izloceni', t.st.out); if (t.st.naj > (out.naj || 0)) out.naj = t.st.naj;
+  for (const [w, n] of Object.entries(d.raba)) plus('r-' + w, n);
+  for (const [w, n] of Object.entries(d.izlocil)) plus('o-' + w, n);
+  return out;
+}
+/** Najpogosteje uporabljeno orožje: { w, n } ali null. */
+export function najljubse(stat) { const l = WEAPONS.map(w => ({ w, n: stat?.['r-' + w.id] || 0 })).sort((a, b) => b.n - a.n)[0]; return l.n ? l : null; }
+
+/* ---------- dosežki ---------- */
+/** bot[i] = bot, ki je bil na mestu od začetka, sicer null; d = povzetek dnevnika; stat = statistika, v kateri je ta tekma že upoštevana. */
+export function dosezki(s, jaz, { bot = [], d, stat = {} }) {
+  const t = s.teams[jaz], zmaga = s.winner === t.stran, zivi = s.units.filter(u => u.m !== 'ven' && s.teams[u.team].stran === t.stran);
+  return {
+    'prva-zmaga': zmaga,
+    vodja: zmaga && s.teams.some((q, i) => q.stran !== t.stran && bot[i]?.t === 'vodja'),
+    'dva-na-mah': d.hkrati >= 2,
+    'v-hladilno': d.kladivoVoda,
+    'na-nitki': zmaga && zivi.length === 1 && zivi[0].team === jaz && zivi[0].hp < 10,
+    dalec: d.dalec > DALEC,
+    'vsa-orozja': NAPADALNA.every(w => stat['o-' + w] > 0),
+    'polno-igrisce': zmaga && s.teams.length === 10,
+    'sam-v-vodo': d.sam,
+    'vsi-na-malici': s.winner < 0,
+  };
+}
+
+/**
+ * Kaj odda ta naprava za končano tekmo; null = nič. s = končno stanje, d = povzetek dnevnika (play/dnevnik.js).
+ * jaz = moja ekipa ali −1 (več ljudi na eni napravi: igra ne ve, čigav je profil); tu[i] = ekipo ob koncu vodi človek; bot[i] = bot, ki je bil na mestu od začetka, sicer null.
+ * Vrne korake [ime klica huba, …argumenti]; vsak se izvede enkrat.
+ */
+export function nagradaZa({ s, jaz, tu, bot, d, stat = {} }) {
+  const ljudi = tu.filter(Boolean).length;
+  if (s.stage !== 'konec' || s.cfg.vadba || !ljudi || !d?.strelov) return null;
+  const kratka = jeKratka(s, bot);
+  if (jaz < 0) return ljudi < 2 ? null : [['awardXp', xpZa({ zmaga: false, kratka }), 'tekma'], ['reportGame', { won: false, players: ljudi }]];
+  if (!tu[jaz]) return null;                                              // ob koncu je zame igral bot
+  const t = s.teams[jaz], zmaga = s.winner === t.stran, protiLjudem = s.teams.some((q, i) => q.stran !== t.stran && tu[i]);
+  const out = [['awardXp', xpZa({ zmaga, protiLjudem, kratka }), zmaga ? 'zmaga' : 'tekma'], ['reportGame', { won: zmaga, players: ljudi, score: t.st.out }]];
+  if (t.st.out) out.push(['reportEvent', `${IGRA}:izlocen`, 1, { times: t.st.out }]);
+  if (t.st.naj) out.push(['reportEvent', `${IGRA}:poteza`, t.st.naj]);
+  if (zmaga) out.push(['reportEvent', `${IGRA}:zmaga`]);
+  for (const [k, da] of Object.entries(dosezki(s, jaz, { bot, d, stat }))) if (da) out.push(['unlock', k]);
+  return out;
+}
+
+/**
+ * Oddaja. zapisi() korake takoj shrani (preživijo osvežitev), placaj() jih pokliče, ko igralec izid že vidi. Vsak se odčrta tik pred klicem, zato se nobeden ne ponovi.
+ * shramba = shared/storage.js · objavljena() → ali igra že oddaja v hub
+ */
+export function createNagrade({ hub, shramba, objavljena }) {
+  const uid = () => hub.userId, sme = () => !!uid() && objavljena() && !hub.device;
+  const beri = () => { const v = shramba.load(kljucOddaje(uid()), null); return Array.isArray(v) ? v.filter(x => x && typeof x.k === 'string' && Array.isArray(x.t)) : []; };
+  const pisi = v => shramba.save(kljucOddaje(uid()), v.slice(-NAJ));
+  let vrsta = Promise.resolve();
+  async function izprazni() {
+    while (sme()) {
+      const vse = beri(), q = vse.find(x => x.t.length);
+      if (!q) return;
+      const [ime, ...arg] = q.t.shift();
+      pisi(vse);
+      if (KLICI.includes(ime)) try { await hub[ime](...arg); } catch (e) { console.warn(`${ime}:`, e); }
+    }
+  }
+  return {
+    sme, stat: () => preveriStat(shramba.load(kljucStat(uid()), null)) || {},
+    /** Zapiše končano tekmo pod njenim ključem; vrne XP zanjo ali 0, če je že zapisana ali ne šteje. */
+    zapisi({ kljuc, s, jaz, tu, bot, d }) {
+      if (!sme() || beri().some(x => x.k === kljuc)) return 0;
+      const stat = jaz >= 0 && s.stage === 'konec' ? dodajStat(shramba.load(kljucStat(uid()), null), s, jaz, d) : null, t = nagradaZa({ s, jaz, tu, bot, d, stat: stat || {} });
+      if (!t) return 0;
+      const xp = t[0][1];
+      pisi([...beri(), { k: kljuc, t }]);
+      if (stat) shramba.save(kljucStat(uid()), stat);
+      return xp;
+    },
+    placaj() { vrsta = vrsta.then(izprazni).catch(e => console.warn('nagrade:', e)); return vrsta; },
+  };
+}

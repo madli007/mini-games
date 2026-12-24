@@ -4,18 +4,20 @@ import { SKUPINE, WEAPONS } from '../data/weapons.js';
 import { TEZAVNOSTI, TEZAVNOST } from '../data/boti.js';
 import { KAKOVOST, VRSTNI } from '../view/kakovost.js';
 import { izberiKarto, IZBIRE, jeIzbiraKarte, jeSeme, MAX_IME, novoSeme, OPISI, POSTAVITVE, privzeto, veljavne, zaShrambo } from './nastavitve.js';
-import { drugo, izbirnikHTML, kodaIz, kopiraj, narisiPredoglede } from './karta.js';
+import { drugo, glasnostHTML, izbirnikHTML, kodaIz, kopiraj, narisiPredoglede } from './karta.js';
+import { najljubse } from './nagrade.js';
+import { gameAch } from '../../../shared/achievements.js';
 
-const ZAVIHKI = [['solo', 'Proti botom'], ['soba', 'V sobi'], ['tekma', 'Na eni napravi'], ['vadba', 'Vadba'], ['pravila', 'Pravila']];
+const ZAVIHKI = [['solo', 'Proti botom'], ['soba', 'V sobi'], ['tekma', 'Na eni napravi'], ['vadba', 'Vadba'], ['moje', 'Moji rezultati'], ['pravila', 'Pravila']];
 const cas = m => (m < 1 ? 1 : Math.round(m));
 
 export class Meni {
-  /** o: { esc, set: shranjene nastavitve (objekt), shrani(), tekma(cfg), vadba(cfg), ustvariSobo(), vSobo(koda), gost, naprava, vloga(v) = preklop v profil ali TV, obvesti(besedilo) }; tekma in vadba dobita še izbiro karte */
+  /** o: { esc, set: shranjene nastavitve (objekt), shrani(), tekma(cfg), vadba(cfg), ustvariSobo(), vSobo(koda), gost, naprava, vloga(v) = preklop v profil ali TV, obvesti(besedilo), uvod(), stat() → statistika, dosezeni() → Set ključev, objavljena() }; tekma in vadba dobita še izbiro karte */
   constructor(el, o) {
     this.el = el; this.o = o; this.zavihek = o.naprava ? 'soba' : 'solo'; this._c = {};
     el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (b.type === 'submit') e.preventDefault(); this.klik(b); });
     el.addEventListener('change', e => { const t = e.target; if (t.dataset.obrat != null) this.obrat(+t.dataset.obrat, t.value); if (t.dataset.bot != null) this.spremeni(r => { r.ekipe[+t.dataset.bot].bot = t.value; }); });
-    el.addEventListener('input', e => { const t = e.target; if (t.dataset.ime != null) { this.c.ekipe[+t.dataset.ime].ime = t.value.slice(0, MAX_IME); this.zapisi(); } });
+    el.addEventListener('input', e => { const t = e.target; if (t.dataset.glasnost != null) { this.o.set.glasnost = +t.value; t.nextElementSibling.textContent = t.value + ' %'; this.o.shrani(); } if (t.dataset.ime != null) { this.c.ekipe[+t.dataset.ime].ime = t.value.slice(0, MAX_IME); this.zapisi(); } });
   }
   get kljuc() { return this.zavihek === 'solo' ? 'solo' : 'tekma'; }
   get c() { const k = this.kljuc; return this._c[k] || (this._c[k] = veljavne({ ...this.o.set[k], seme: jeSeme(this.o.set[k]?.seme) ? this.o.set[k].seme : novoSeme() }, k === 'solo')); }
@@ -47,6 +49,7 @@ export class Meni {
     else if (a === 'hitra') this.spremeni(r => Object.assign(r, privzeto(this.c.aktivne.length, true)));
     else if (a === 'privzeto') this.spremeni(r => Object.assign(r, { units: 0, hp: 100, tTurn: 0, zaboji: 35, mine: 1, voda: 0 }));
     else if (a === 'kakovost') { this.o.set.kakovost = v; this.o.shrani(); this.risi(); }
+    else if (a === 'uvod') this.o.uvod();
     else if (a === 'ustvari') this.o.ustvariSobo();
     else if (a === 'vloga') this.o.vloga(v || null);
     else if (a === 'vstopi') this.o.vSobo(this.el.querySelector('#koda').value);
@@ -79,13 +82,21 @@ export class Meni {
     <section class="mg-card"><h2 class="mg-title">Karta</h2>${izbirnikHTML(c.map, d.map)}</section>
     <section class="mg-card"><h2 class="mg-title">Tekma</h2><div class="al-izbire">
       ${Object.keys(OPISI).map(k => this.izbira(OPISI[k].ime, k, OPISI[k].v)).join('')}
-      <div><span class="mg-label">Kakovost slike</span><div class="mg-tabs">${['samo', ...VRSTNI].map(v => `<button type="button" class="mg-tab" aria-selected="${this.o.set.kakovost === v}" data-a="kakovost" data-v="${v}">${v === 'samo' ? 'Samodejno' : KAKOVOST[v].ime}</button>`).join('')}</div></div></div>
+      <div><span class="mg-label">Kakovost slike</span><div class="mg-tabs">${['samo', ...VRSTNI].map(v => `<button type="button" class="mg-tab" aria-selected="${this.o.set.kakovost === v}" data-a="kakovost" data-v="${v}">${v === 'samo' ? 'Samodejno' : KAKOVOST[v].ime}</button>`).join('')}</div></div>${glasnostHTML(this.o.set.glasnost)}</div>
       <div class="al-ocena"><span><b>~${m} min</b> ${n} ekip${n === 2 ? 'i' : n < 5 ? 'e' : ''} · ${skupaj} ${skupaj === 2 ? 'kovinarja' : skupaj < 5 ? 'kovinarji' : 'kovinarjev'} · ${d.tTurn} s na potezo · voda po ${d.voda}. krogu</span><button type="button" class="mg-btn mg-btn--small" data-a="hitra">Krajša tekma</button><button type="button" class="mg-btn mg-btn--small mg-btn--ghost" data-a="privzeto">Privzeto</button></div>
       <button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" data-a="start" id="go">Začni tekmo</button></section>`;
   }
   vadba() {
     return `<section class="mg-card"><h2 class="mg-title">Vadba</h2><p>En sam kovinar, vseh 12 orožij brez omejitve in brez ure. Preizkusi hojo, vrv, veter in mesto za nosilec.</p>${izbirnikHTML(this.v.map, this.idKarte)}
       <button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" data-a="vadba" id="go">Začni vadbo</button></section>${this.upravljanje()}`;
+  }
+  /** Statistika tekem, v katerih na tej napravi igra en sam človek, in dosežki. */
+  moje() {
+    const s = this.o.stat(), w = najljubse(s), imam = this.o.dosezeni(), vsi = gameAch('aluminijada', { hidden: true }), c = (v, t) => `<div><dt>${t}</dt><dd>${v}</dd></div>`;
+    return `<section class="mg-card"><h2 class="mg-title">Moji rezultati</h2>${this.o.objavljena() ? '' : '<p class="al-opomba">Igra še ni objavljena, zato se rezultati, XP in dosežki še ne beležijo.</p>'}
+      <dl class="al-moje">${c(s.tekme || 0, 'Tekem')}${c(s.zmage || 0, 'Zmag')}${c(s.izloceni || 0, 'Izločenih')}${c(s.naj || 0, 'Najboljša poteza')}${c(w ? `<span aria-hidden="true">${w.w.icon}</span> ${w.w.name}` : '—', w ? `Najljubše orožje (${w.n}×)` : 'Najljubše orožje')}</dl>
+      <p class="mg-muted al-op">Štejejo tekme proti botom in v sobi. Ko vas več igra na eni napravi, igra ne ve, čigav je profil, zato dobite samo XP za odigrano tekmo.</p></section>
+      <section class="mg-card"><h2 class="mg-title">Dosežki: ${vsi.filter(a => imam.has(a.key)).length} od ${vsi.length}</h2><ul class="al-orozja">${vsi.map(a => { const da = imam.has(a.key), skrit = a.hidden && !da; return `<li class="${da ? 'is-da' : ''}"><i aria-hidden="true">${skrit ? '❔' : a.icon}</i><div><b>${skrit ? 'Skrit dosežek' : a.title}${da ? ' ✔' : ''}</b><span>${skrit ? 'Odkrij ga med igro.' : a.desc}</span></div></li>`; }).join('')}</ul></section>`;
   }
   upravljanje() {
     return `<section class="mg-card"><h2 class="mg-title">Upravljanje</h2><div class="mg-grid mg-grid--2 al-help"><div><b>Tipkovnica in miška</b><ul><li><kbd>A</kbd> <kbd>D</kbd> ali <kbd>←</kbd> <kbd>→</kbd> hoja</li><li><kbd>Enter</kbd> ali <kbd>W</kbd> skok, dvakrat visok skok</li><li><kbd>↑</kbd> <kbd>↓</kbd> ali miška: namerjanje</li><li>drži <kbd>preslednico</kbd> za moč in spusti</li><li>ali z miško potegni v smer strela, nato klikni</li><li><kbd>Q</kbd> ali desni klik: omarica, <kbd>1</kbd>–<kbd>9</kbd> pogosta orožja, <kbd>T</kbd> vžigalnik</li><li><kbd>K</kbd> po strelu: končaj umik</li><li>kolesce in vlečenje z desnim gumbom: pogled</li></ul></div>
@@ -103,12 +114,12 @@ export class Meni {
       <li><b>Tla:</b> zemlja se koplje, kovina ima manjši krater, jeklo je neuničljivo.</li>
       <li><b>Konec šihta:</b> po izbranem krogu (običajno 12.) se voda dvigne po vsaki potezi.</li>
       <li><b>Strani:</b> soigralci zmagajo skupaj, tudi če je kdo že izločen. Škoda soigralcu ne šteje v tvojo statistiko.</li>
-      <li><b>Prva poteza:</b> ekipa, ki začne tekmo, v njej še nima VPN.</li></ul></section>
+      <li><b>Prva poteza:</b> ekipa, ki začne tekmo, v njej še nima VPN.</li></ul><button type="button" class="mg-btn mg-btn--small al-uvodgumb" data-a="uvod">Ponovi uvod</button></section>
       <section class="mg-card"><h2 class="mg-title">Orožja</h2>${SKUPINE.map(([k, ime]) => `<h3 class="al-sk">${ime}</h3><ul class="al-orozja">${WEAPONS.filter(w => w.sk === k).map(w => { const [a, b, c] = st(w); return `<li><i aria-hidden="true">${w.icon}</i><div><b>${esc(w.name)}</b><span>${esc(w.opis)}</span><small>škoda ${a} · zaloga ${b} · ${w.od > 1 ? 'od ' + c.replace(' krog', ' kroga') : 'od začetka'}</small></div></li>`; }).join('')}</ul>`).join('')}</section>${this.upravljanje()}`;
   }
   risi() {
     const y = scrollY, f = document.activeElement?.dataset;
-    this.el.innerHTML = `<section class="mg-card mg-card--glow al-hero"><h1 class="mg-title">Aluminijada</h1><p>Letne igre med obrati. Pomeri, upoštevaj veter in razstreli tla pod nasprotniki.</p></section>
+    this.el.innerHTML = `<section class="mg-card mg-card--glow mg-cover al-hero"><div class="mg-cover__icon" aria-hidden="true">🚀</div><h1 class="mg-title">Aluminijada</h1><p>Letne igre med obrati. Pomeri, upoštevaj veter in razstreli tla pod nasprotniki.</p></section>
       <div class="mg-tabs al-zavihki" role="tablist">${ZAVIHKI.map(([id, ime]) => `<button type="button" class="mg-tab" role="tab" aria-selected="${this.zavihek === id}" data-a="zavihek" data-v="${id}">${ime}</button>`).join('')}</div>${this[this.zavihek]()}`;
     narisiPredoglede(this.el);
     scrollTo(0, y);

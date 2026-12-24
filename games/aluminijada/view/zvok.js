@@ -4,20 +4,22 @@ const TON = { korak1: [160, 0.04], korak2: [140, 0.04], korak3: [260, 0.03], kor
 
 export class Zvok {
   /** nacin: 'vse' | 'opozorila' (samo opozori(): na vrsti si, zadnje sekunde) | 'nic' */
-  constructor(on = true) { this.set(on); this.ctx = null; this.buf = {}; this.last = {}; this.x = 800; this.sir = 800; this.odpri = () => this.unlock(); for (const t of ['pointerdown', 'keydown']) addEventListener(t, this.odpri, { capture: true }); this.unlock(); }
+  constructor(on = true, glasnost = 75) { this.moc = glasnost / 100; this.set(on); this.ctx = null; this.buf = {}; this.last = {}; this.x = 800; this.sir = 800; this.odpri = () => this.unlock(); for (const t of ['pointerdown', 'keydown']) addEventListener(t, this.odpri, { capture: true }); this.unlock(); }
   /** Brskalnik zvok dovoli šele po dejanju igralca. */
   unlock() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return; }
     if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     try {
       const c = this.ctx = new AudioContext();
-      this.out = c.createGain(); this.out.gain.value = this.nacin === 'nic' ? 0 : 0.75;
+      this.out = c.createGain(); this.out.gain.value = this.nacin === 'nic' ? 0 : this.moc;
       const k = c.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 5; this.out.connect(k).connect(c.destination);
       const b = this.sum = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       for (const n of VZORCI) fetch(new URL(`../sounds/${n}.ogg`, import.meta.url)).then(r => (r.ok ? r.arrayBuffer() : Promise.reject())).then(a => c.decodeAudioData(a)).then(q => { this.buf[n] = q; }).catch(() => {});
     } catch { this.ctx = null; }
   }
-  set(on) { const n = on === true ? 'vse' : on || 'nic'; this.nacin = n; this.on = n === 'vse'; if (this.ctx) this.out.gain.setTargetAtTime(n === 'nic' ? 0 : 0.75, this.ctx.currentTime, 0.03); }
+  set(on) { const n = on === true ? 'vse' : on || 'nic'; this.nacin = n; this.on = n === 'vse'; if (this.ctx) this.out.gain.setTargetAtTime(n === 'nic' ? 0 : this.moc, this.ctx.currentTime, 0.03); }
+  /** Skupna glasnost 0–100. */
+  glasno(n) { this.moc = n / 100; if (this.ctx && this.nacin !== 'nic') this.out.gain.setTargetAtTime(this.moc, this.ctx.currentTime, 0.03); }
   /** Izhod z glasnostjo in lego glede na kamero. */
   izhod(v, x) { const c = this.ctx, g = c.createGain(); g.gain.value = v; if (x == null) { g.connect(this.out); return g; } const p = c.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, (x - this.x) / this.sir)); g.connect(p).connect(this.out); return g; }
   /** Zvok, ki ga ima tudi telefon ob TV-ju. */

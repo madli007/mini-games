@@ -264,6 +264,18 @@ export const ACHIEVEMENTS = [
     ['drobni-tisk', 'Drobni tisk', '📜', 'Zmagaj, ne da bi kupil en sam ključ: dovolj sta vragovi nagradi.', 'skrito', H],
     ['dolznik', 'Dolžnik gre domov', '💸', 'Zmagaj partijo, v kateri si vzel vragovo posojilo.', 'skrito', H],
   ]),
+  ...T('aluminijada', [
+    ['prva-zmaga', 'Prvo zlato obrata', '🥇', 'Zmagaj tekmo.', 'napredek'],
+    ['v-hladilno', 'V hladilno vodo', '🔨', 'S kladivom porini nasprotnika v vodo.', 'napredek'],
+    ['vodja', 'Vodja na dopustu', '📋', 'Zmagaj proti botu s težavnostjo Vodja izmene.', 'mojstrstvo'],
+    ['dva-na-mah', 'Dva na en mah', '💥', 'V eni potezi izloči dva nasprotnika.', 'mojstrstvo'],
+    ['dalec', 'Dostava na dom', '📦', 'Zadeni nasprotnika z več kot 900 enot vodoravne razdalje.', 'mojstrstvo'],
+    ['na-nitki', 'Zadnji v izmeni', '🩹', 'Zmagaj z enim samim živim kovinarjem, ki ima manj kot 10 točk zdravja.', 'mojstrstvo'],
+    ['vsa-orozja', 'Cela omarica', '🧰', 'Izloči nasprotnika z vsakim od devetih napadalnih orožij.', 'mojstrstvo'],
+    ['polno-igrisce', 'Vseh deset obratov', '🏟️', 'Zmagaj tekmo z desetimi ekipami.', 'druzba'],
+    ['sam-v-vodo', 'Varstvo pri delu', '🛟', 'V svoji potezi pristani v vodi.', 'skrito', H],
+    ['vsi-na-malici', 'Vsi na malici', '🥪', 'Končaj tekmo, v kateri ne ostane nihče.', 'skrito', H],
+  ]),
   ...T('svetisce', [
     ['pot', 'Na poti', '🥾', 'Končaj prvo preizkušnjo.', 'napredek'],
     ['vrata', 'Pred vrati', '🗿', 'Končaj vseh 7 preizkušenj.', 'napredek'],

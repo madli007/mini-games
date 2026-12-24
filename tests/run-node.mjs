@@ -127,6 +127,9 @@ for (const m of (await readFile(new URL('games/optikova-hisa/rewards.js', root),
 for (const key of Object.keys(gostilnaMarks(createGostilna({ players: [{ name: 'A' }, { name: 'B' }] }), 0, 1))) codeAch.push({ game: 'vrazja-gostilna', key, file: 'games/vrazja-gostilna/rewards.js' });
 for (const c of kroglaCups.cups || []) if (c.ach) codeAch.push({ game: 'krogla', key: c.ach, file: 'games/krogla/levels/cups.json' });
 
+// Aluminijada: dosežki iz končnega stanja (play/nagrade.js → dosezki)
+for (const m of /export function dosezki[\s\S]*?\n}/.exec(await readFile(new URL('games/aluminijada/play/nagrade.js', root), 'utf8'))[0].matchAll(/^    '?([a-z-]+)'?: /gm)) codeAch.push({ game: 'aluminijada', key: m[1], file: 'games/aluminijada/play/nagrade.js' });
+
 const t0 = Date.now();
 const { fails, passed } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, dirkaTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, aluCoop, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql, jamarLevels, jamarChunks, jamarSql, jamarSeeds: 42, jamarBots: 6 }, { pick, onTime: (name, ms) => times.push([ms, name]) });
 console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
