@@ -1,6 +1,6 @@
 # Aluminijada 08 — nagrade, uvod in objava
 
-> **Stanje:** ✅ narejeno 24. 12. 2026 (`5d1b609`, objava `COMMITLIVE`). Naslovna slika potrjena, preizkus na pravi Supabase in na uporabnikovem telefonu narejen, uporabnik je objavo potrdil.
+> **Stanje:** ✅ narejeno 24. 12. 2026 (`5d1b609`, objava `521f2e7`). Naslovna slika potrjena, preizkus na pravi Supabase in na uporabnikovem telefonu narejen, uporabnik je objavo potrdil.
 > Preizkus z ljudmi je prestavljen na januar 2027.
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
