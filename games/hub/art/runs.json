@@ -238,5 +238,22 @@
       "week": 16,
       "reset": "2026-12-23T13:00:24.000Z"
     }
+  },
+  {
+    "t": "2026-12-24 17:27",
+    "asked": [
+      "aluminijada"
+    ],
+    "done": [
+      "aluminijada"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 2,
+    "usage": {
+      "h5": 3,
+      "week": 16,
+      "reset": "2026-12-24T18:43:42.000Z"
+    }
   }
 ]
