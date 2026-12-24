@@ -5,13 +5,14 @@ import { at, LED } from './terrain.js';
 import { moveUnit, LEVO, DESNO, SKOK, GOR } from './unit.js';
 import { attach, moveRope, release } from './rope.js';
 import { bodyDist } from './shots.js';
+import { pelji } from './trakovi.js';
 
 const V = m => ({ m, c: null });
-/** Okolje za varnost poti. */
-export const okolje = s => ({ T: s.T, wind: s.wind, W: s.W, voda: s.water, mine: s.items.filter(i => i.k === 'mina').map(i => [i.x, i.y - 3]), zaboji: s.items.filter(i => i.k === 'zaboj') });
+/** Okolje za varnost poti. trak: 1 = tekoči trakovi med hojo tečejo (umik po strelu). */
+export const okolje = s => ({ T: s.T, trakovi: s.karta?.trakovi || null, trak: s.trak ? 1 : 0, wind: s.wind, W: s.W, voda: s.water, mine: s.items.filter(i => i.k === 'mina').map(i => [i.x, i.y - 3]), zaboji: s.items.filter(i => i.k === 'zaboj') });
 const varno = (o, u) => u.y < o.voda - 9 && u.x > 10 && u.x < o.W - 10 && !o.mine.some(([x, y]) => bodyDist(u, x, y) < B.mineNear + 3);
 /** Premik kopije; vrne false ob škodi. */
-function korak(o, u, m, press) { const ev = []; moveUnit(o, u, m, press, ev); return !ev.some(e => e.e === 'padec'); }
+function korak(o, u, m, press) { const ev = []; if (o.trak && o.trakovi) pelji(o.T, o.trakovi, u); moveUnit(o, u, m, press, ev); return !ev.some(e => e.e === 'padec'); }
 /** Do pristanka; vrne seznam tipk ali null, če to ni varno. */
 function pristani(o, u, m, keys, naj = 170) {
   for (let i = 0; i < naj && u.m !== 'tla'; i++) { if (!korak(o, u, m, 0) || u.y > o.voda - 9) return null; keys.push(V(m)); }
@@ -38,7 +39,7 @@ export function* hodi(o, u0, d, naj) {
     let ok = true;
     for (let i = 0; i < (obrat ? 14 : 8) && ok; i++) { ok = korak(o, q, m, 0) && q.y < o.voda - 9; k.push(V(m)); }
     if (ok && q.m !== 'tla') ok = !!pristani(o, q, m, k);
-    if (ok && (q.x - u.x) * d >= 4 && varno(o, q)) nov = [q, k];
+    if (ok && (q.x - u.x) * d >= (o.trak && o.trakovi ? 2.5 : 4) && varno(o, q)) nov = [q, k];
     if (!nov) for (const drugi of [0, 9, 3, 15]) {
       q = { ...u };
       const zac = [];

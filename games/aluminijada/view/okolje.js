@@ -1,6 +1,8 @@
 /* ALUMINIJADA — okolje.js: nebo, tri plasti tovarne s paralakso (risane v kodi, napis Impol iz datoteke) in voda z valovi ter krogi pljuskov. */
 import * as THREE from 'three';
 import { U, LUCI, material, plosca } from './serija.js';
+import { PROSTORI } from './prostori.js';
+import { naloziOzadje } from './ozadja.js';
 
 const VISINA = 512;
 /** Platno, ki se vodoravno ponovi: risar dobi g in širino; kar gre čez desni rob, se nariše tudi levo. */
@@ -79,7 +81,7 @@ const PLAST = `uniform sampler2D uTex; uniform vec4 uPogled, uKam, uL, uMegla, u
 void main(){ vec2 l = (vW - uPogled.xy) * uL.x + vec2(uKam.x, uKam.y - 430.) * uL.y; vec2 t = vec2(l.x / uL.z, (l.y + uL.w) / (uL.z * .25) );
   if(t.y < 0.) discard; vec4 c = texture2D(uTex, vec2(t.x, min(t.y, .995))); if(c.a < .004) discard;
   vec3 a = vec3(0.); for(int i=0;i<4;i++){ float k = max(0., 1. - length(vW - uLuc[i].xy) / (uLuc[i].z * 1.4)); a += uLucB[i] * k * k; } c.rgb = mix(c.rgb, uMegla.rgb * c.a, uMegla.a) * uIzgled + c.rgb * a * .35; gl_FragColor = c * uMoc; }`;
-const VODA = `uniform vec4 uPogled, uPljusk[4]; uniform sampler2D uSum; uniform float uCas, uPx, uGladina, uZadaj; varying vec2 vW; ${LUCI}
+const VODA = `uniform vec4 uPogled, uPljusk[4]; uniform sampler2D uSum; uniform float uCas, uPx, uGladina, uZadaj, uTalina; varying vec2 vW; ${LUCI}
 float val(float x){ float h = sin(x * .031 + uCas * 1.7) * 1.7 + sin(x * .073 - uCas * 2.3) * .9
 #if VALOV > 2
  + sin(x * .011 + uCas * .8) * 1.6 + sin(x * .19 + uCas * 3.1) * .32
@@ -89,8 +91,14 @@ void main(){ float x = vW.x + uZadaj * 37., y = vW.y - uGladina + uZadaj * 5., h
   float n = texture2D(uSum, vec2(vW.x / 330. + uCas * .013, vW.y / 90. - uCas * .02)).r, n2 = texture2D(uSum, vec2(vW.x / 140. - uCas * .02, vW.y / 34.)).r;
   vec3 c = mix(vec3(.24,.56,.70), vec3(.045,.13,.30), smoothstep(0., 70., d)); c += vec3(1.,.62,.36) * smoothstep(.60,.80,n * .5 + n2 * .5) * exp(-d * .055) * .55; c += vec3(.25,.5,.6) * smoothstep(.62,.9,n) * .16;
   float p = smoothstep(2.6 + n2 * 2.4, .4, d); c = mix(c, vec3(.90,.97,1.), p * .85); c += luci(vec2(vW.x, uGladina), vec3(0.,0.,1.)) * exp(-d * .03) * (.12 + n2 * .35);
+  if(uTalina > .5){ // talina: svetla žila pod temno skorjo, ki se počasi premika
+    float sk = texture2D(uSum, vec2(vW.x / 210. + uCas * .006, y / 60. + uCas * .008)).r * .6 + n2 * .4, z = smoothstep(.62, .36, sk); c = mix(vec3(.42,.07,.02), vec3(1.25,.42,.05), z); c = mix(c, vec3(1.9,1.15,.32), pow(z, 3.) * .8 + smoothstep(7., 0., d) * .75); c *= mix(1., .62, smoothstep(10., 80., d)); al *= 1.; if(uZadaj > .5) c = mix(c, vec3(.55,.16,.08), .5); gl_FragColor = vec4(c * al, al); return; }
   if(uZadaj > .5) c = mix(c, vec3(.45,.42,.55), .45);
   float a = al * mix(uZadaj > .5 ? .85 : .70, .97, smoothstep(0., 60., d)); gl_FragColor = vec4(c * a, a); }`;
+
+/** Žar nad talino: topla svetloba, ki pojema z višino. */
+const ZAR = `uniform float uGladina, uCas; varying vec2 vW;
+void main(){ float h = (uGladina - vW.y) / 150.; float k = exp(-h * 3.2) * (.9 + .1 * sin(uCas * 1.7 + vW.x * .02)) * smoothstep(1., .7, h); gl_FragColor = vec4(vec3(1., .36, .08) * k * .55, 0.); }`;
 
 /** Zemlja nad jamo: strop se nadaljuje čez rob sveta. */
 const NADSTROP = `uniform sampler2D uSum; varying vec2 vW;
@@ -98,23 +106,27 @@ void main(){ vec4 a = texture2D(uSum, vW / 260.), b = texture2D(uSum, vW / 71. +
   gl_FragColor = vec4(c * mix(1., .35, smoothstep(0., 420., -vW.y)), 1.); }`;
 
 export class Okolje {
-  /** izgled = odtenek ozadja [r, g, b] iz karte */
-  constructor(scena, gladina, izgled = [1, 1, 1], strop = false) {
+  /** o: videz iz karte — izgled = odtenek ozadja [r, g, b], strop = zemlja nad svetom, talina, prostor = id iz prostori.js, slike = false pusti klasično ozadje */
+  constructor(scena, gladina, { izgled = [1, 1, 1], strop = false, talina = false, prostor = '', slike = true } = {}) {
+    const P = PROSTORI[prostor], plast1 = P ? P.daljna : daljna, plast2 = P ? P.srednja : srednja; this.prostor = P ? prostor : ''; if (P) izgled = izgled.map(c => (c + 1) / 2);   // hale so že obarvane
     this.uKam = { value: new THREE.Vector4(800, 400, 1.6, 0) }; this.scena = scena; this.gladina = { value: gladina }; this.pljuski = Array.from({ length: 4 }, () => new THREE.Vector4());
     const skupno = { uIzgled: { value: new THREE.Vector3(...izgled) }, uPogled: U.uPogled, uKam: this.uKam, uLuc: U.uLuc, uLucB: U.uLucB };
     this.nebo = plosca(material({ uniforms: { ...skupno, uSum: U.uSum, uCas: U.uCas, uVeter: U.uVeter }, fragmentShader: NEBO }), 0);
     const tex = c => { const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.flipY = false; t.premultiplyAlpha = true; t.anisotropy = 2; return t; };
     // [platno, paralaksa, širina ene ponovitve, koliko nad izhodiščem je zgornji rob]
-    this.plasti = [[trak(2048, daljna), 0.16, 1500, 330, [0.55, 0.4, 0.5, 0.25], 1], [trak(2048, (g, w, r) => srednja(g, w, r, null)), 0.34, 1620, 312, [0.5, 0.36, 0.48, 0.34], 1], [trak(2048, bliznja), 0.62, 2300, 420, [0.2, 0.2, 0.36, 0.3], 0.5]].map(([c, k, w, h, m, a], i) => plosca(material({ uniforms: { ...skupno, uTex: { value: tex(c) }, uL: { value: new THREE.Vector4(1, k, w, h) }, uMegla: { value: new THREE.Vector4(...m) }, uMoc: { value: a } }, fragmentShader: PLAST }), 1 + i * 2));
-    const voda = (zadaj, red) => plosca(material({ defines: { VALOV: 4 }, uniforms: { uPogled: U.uPogled, uSum: U.uSum, uCas: U.uCas, uPx: U.uPx, uLuc: U.uLuc, uLucB: U.uLucB, uPljusk: { value: this.pljuski }, uGladina: this.gladina, uZadaj: { value: zadaj } }, fragmentShader: VODA }), red);
+    this.plasti = [[trak(2048, plast1), 0.16, 1500, 330, P ? [0.5, 0.42, 0.5, 0.12] : [0.55, 0.4, 0.5, 0.25], 1], [trak(2048, (g, w, r) => plast2(g, w, r, null)), 0.34, 1620, 312, P ? [0.4, 0.34, 0.44, 0.16] : [0.5, 0.36, 0.48, 0.34], 1], [trak(2048, bliznja), 0.62, 2300, 420, [0.2, 0.2, 0.36, 0.3], 0.5]].map(([c, k, w, h, m, a], i) => plosca(material({ uniforms: { ...skupno, uTex: { value: tex(c) }, uL: { value: new THREE.Vector4(1, k, w, h) }, uMegla: { value: new THREE.Vector4(...m) }, uMoc: { value: a } }, fragmentShader: PLAST }), 1 + i * 2));
+    const voda = (zadaj, red) => plosca(material({ defines: { VALOV: 4 }, uniforms: { uPogled: U.uPogled, uSum: U.uSum, uCas: U.uCas, uPx: U.uPx, uLuc: U.uLuc, uLucB: U.uLucB, uPljusk: { value: this.pljuski }, uGladina: this.gladina, uZadaj: { value: zadaj }, uTalina: { value: talina ? 1 : 0 } }, fragmentShader: VODA }), red);
     this.vodi = [voda(1, 8), voda(0, 30)];
     this.strop = strop ? plosca(material({ uniforms: { uPogled: U.uPogled, uSum: U.uSum }, fragmentShader: NADSTROP }), 9) : null;
-    this.vse = [this.nebo, ...this.plasti, ...this.vodi, ...(strop ? [this.strop] : [])];
+    this.zar = talina ? plosca(material({ uniforms: { uPogled: U.uPogled, uCas: U.uCas, uGladina: this.gladina }, fragmentShader: ZAR }), 9) : null;
+    this.vse = [this.nebo, ...this.plasti, ...this.vodi, ...(strop ? [this.strop] : []), ...(talina ? [this.zar] : [])];
     scena.add(...this.vse);
     // pravi logotip Impola; brez datoteke ostane napis
-    const im = new Image(); im.onload = () => { if (this.mrtvo) return; const m = this.plasti[1].material, t = tex(trak(2048, (g, w, r) => srednja(g, w, r, im))); m.uniforms.uTex.value.dispose(); m.uniforms.uTex.value = t; }; im.src = new URL('../../pinball/assets/logos/impol.png', import.meta.url).href;
+    const im = new Image(); im.onload = () => { if (this.mrtvo) return; const m = this.plasti[1].material, t = tex(trak(2048, (g, w, r) => plast2(g, w, r, im))); m.uniforms.uTex.value.dispose(); m.uniforms.uTex.value = t; }; im.src = new URL('../../pinball/assets/logos/impol.png', import.meta.url).href;
+    // slika prizorišča se zlije čez nebo ter daljno in srednjo plast; do takrat (in ob napaki) ostane rezerva
+    this.preklici = slike && P ? naloziOzadje(prostor, this.uKam, p => { this.slika = p; this.vse.push(p); scena.add(p); p.visible = true; if (this.q) this.kakovost(this.q); }) : null;
   }
-  kakovost(q) { this.plasti.forEach((p, i) => { p.visible = q.plasti === 1 ? i === 1 : i < q.plasti; });        /* ena sama plast je srednja: tovarna z napisom */ for (const v of this.vodi) { if (v.material.defines.VALOV !== q.valov) { v.material.defines.VALOV = q.valov; v.material.needsUpdate = true; } } }
+  kakovost(q) { this.q = q; const cela = this.slika?.material.uniforms.uMoc.value >= 1; this.nebo.visible = !cela; this.plasti.forEach((p, i) => { p.visible = i < 2 && cela ? false : q.plasti === 1 ? i === 1 || (i === 0 && !!this.prostor) : i < q.plasti; });        /* ena sama plast je srednja: tovarna z napisom */ for (const v of this.vodi) { if (v.material.defines.VALOV !== q.valov) { v.material.defines.VALOV = q.valov; v.material.needsUpdate = true; } } }
   pljusk(x, moc) { const p = this.pljuski.reduce((a, b) => ((b.y || 99) > (a.y || 99) ? b : a)); p.set(x, 0.001, moc, 0); }
   korak(dt, cam, v, gladina) {
     this.uKam.value.set(cam.x, cam.y, cam.w / cam.h, 0); this.gladina.value = gladina;
@@ -123,8 +135,10 @@ export class Okolje {
     // ozadje se pri povečavi poveča manj kot teren
     this.plasti.forEach((p, i) => { p.material.uniforms.uL.value.x = Math.pow(cam.z / 1.6, 0.5 - i * 0.13) * (cam.h > cam.w ? 1.15 : 1); p.postavi(v.x0, v.y0, v.x1, v.y1); });
     if (this.strop) { this.strop.visible = v.y0 < 3; if (this.strop.visible) this.strop.postavi(v.x0, v.y0, v.x1, 3); }
+    if (this.slika) { const u = this.slika.material.uniforms; u.uMer.value = Math.pow(cam.z / 1.6, 0.4) * (cam.h > cam.w ? 1.1 : 1); this.slika.postavi(v.x0, v.y0, v.x1, v.y1); if (u.uMoc.value < 1) { u.uMoc.value = Math.min(1, u.uMoc.value + Math.max(dt, 0.016) * 2.5); if (u.uMoc.value >= 1) this.kakovost(this.q); } }
+    if (this.zar) { this.zar.visible = v.y1 > gladina - 150; if (this.zar.visible) this.zar.postavi(v.x0, gladina - 150, v.x1, gladina + 4); }
     const vidna = v.y1 > gladina - 14;
     for (const w of this.vodi) { w.visible = vidna; if (vidna) w.postavi(v.x0, gladina - 14, v.x1, Math.max(v.y1, gladina)); }
   }
-  dispose() { this.mrtvo = true; for (const m of this.vse) { m.removeFromParent(); m.material.uniforms.uTex?.value?.dispose(); m.material.dispose(); m.geometry.dispose(); } }
+  dispose() { this.mrtvo = true; this.preklici?.(); for (const m of this.vse) { m.removeFromParent(); m.material.uniforms.uTex?.value?.dispose(); m.material.dispose(); m.geometry.dispose(); } }
 }

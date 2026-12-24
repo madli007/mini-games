@@ -202,13 +202,14 @@ function prostihKotov(T, x, y) {
 /** Kako daleč se da priti peš v obe smeri. */
 function sprehod(T, voda, x, y) { const o = { T, W: T.W, voda, mine: [], zaboji: [] }; let n = 0; for (const d of [1, -1]) { const p = hoja(o, kovinar(x, y), d, 110).tocke; if (p.length) n = Math.max(n, Math.abs(p[p.length - 1].x - x)); } return n; }
 const CEL = 10;
-/** Zrak, dosegljiv z roba sveta ali z neba (mreža po 10 enot): votlina brez vhoda ni v njem. */
-function odprto(T) {
+/** Zrak, dosegljiv z roba sveta ali z neba (mreža po 10 enot): votlina brez vhoda ni v njem. od = mesto v zaprti stavbi, iz katerega se prav tako širi. */
+function odprto(T, od = null) {
   const w = Math.floor(T.W / CEL), h = Math.floor(T.H / CEL), z = new Uint8Array(w * h), q = [];
   const prost = (i, j) => { for (let b = 1; b < CEL; b += 4) for (let a = 1; a < CEL; a += 4) if (T.m[(j * CEL + b) * T.W + i * CEL + a]) return false; return true; };
   const dodaj = (i, j) => { if (i < 0 || j < 0 || i >= w || j >= h || z[j * w + i] || !prost(i, j)) return; z[j * w + i] = 1; q.push(i, j); };
   for (let i = 0; i < w; i++) dodaj(i, 0);
   for (let j = 0; j < h; j++) { dodaj(0, j); dodaj(w - 1, j); }
+  if (od) dodaj(Math.floor(od[0] / CEL), Math.floor((od[1] - 12) / CEL));
   while (q.length) { const j = q.pop(), i = q.pop(); dodaj(i + 1, j); dodaj(i - 1, j); dodaj(i, j + 1); dodaj(i, j - 1); }
   return (x, y) => { const i = Math.floor(x / CEL), j = Math.floor((y - 12) / CEL); return !!z[j * w + i] || !!z[(j - 1) * w + i]; };
 }
@@ -227,12 +228,12 @@ function izberiMesta(map, T, r, naj) {
 }
 
 /** Zakaj karta ni primerna; prazen seznam = v redu. Deluje tudi za ročne karte (naj = največ kovinarjev). */
-export function preveri(map, { naj = 20, polno = [0.2, 0.7], T = build(map) } = {}) {
-  const e = [], W = T.W, odp = odprto(T); let trdno = 0, jeklo = 0;
+export function preveri(map, { naj = 20, polno = [0.2, 0.7], jeklo: najJekla = 0.15, T = build(map) } = {}) {
+  const e = [], W = T.W, odp = odprto(T, map.nadstropja ? map.mesta[0] : null); let trdno = 0, jeklo = 0;
   for (let i = 0, n = W * map.voda; i < n; i++) if (T.m[i]) { trdno++; if (T.m[i] === JEKLO) jeklo++; }
   const delez = trdno / (W * map.voda);
   if (delez < polno[0] || delez > polno[1]) e.push(`zapolnjeno ${Math.round(delez * 100)} %`);
-  if (jeklo > trdno * 0.15) e.push(`jekla ${Math.round(jeklo / trdno * 100)} %`);
+  if (jeklo > trdno * najJekla) e.push(`jekla ${Math.round(jeklo / trdno * 100)} %`);
   if (map.mesta.length < naj) e.push(`mest ${map.mesta.length}/${naj}`);
   const po = [0, 0, 0];
   map.mesta.forEach(([x, y], i) => {

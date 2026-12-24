@@ -49,6 +49,7 @@ export class Meni {
     else if (a === 'hitra') this.spremeni(r => Object.assign(r, privzeto(this.c.aktivne.length, true)));
     else if (a === 'privzeto') this.spremeni(r => Object.assign(r, { units: 0, hp: 100, tTurn: 0, zaboji: 35, mine: 1, voda: 0 }));
     else if (a === 'kakovost') { this.o.set.kakovost = v; this.o.shrani(); this.risi(); }
+    else if (a === 'ozadja') { this.o.set.ozadja = v; this.o.shrani(); this.risi(); }
     else if (a === 'uvod') this.o.uvod();
     else if (a === 'ustvari') this.o.ustvariSobo();
     else if (a === 'vloga') this.o.vloga(v || null);
@@ -79,9 +80,10 @@ export class Meni {
       <ul class="al-ekipe ${solo && !c.ekipna ? '' : 'is-polna'}">${c.aktivne.map(vrsta).join('')}</ul>
       ${prosta && n < 10 && !solo ? '<button type="button" class="mg-btn mg-btn--small" data-a="dodaj">+ Dodaj ekipo</button>' : ''}
       ${c.ekipna ? `<p class="mg-muted al-op">Soigralci si delijo zmago, na vrsti so izmenično po straneh. Strel zadene tudi svoje. Manjša stran dobi več kovinarjev.${c.postavitev === 'skupaj' ? ' Vsi boti so na isti strani proti ' + (solo ? 'tebi' : 'igralcem') + '; za bota kot soigralca izberi 2 proti 2 ali »Po meri«.' : ''}</p>` : ''}</section>
-    <section class="mg-card"><h2 class="mg-title">Karta</h2>${izbirnikHTML(c.map, d.map)}</section>
+    <section class="mg-card"><h2 class="mg-title">Karta</h2>${izbirnikHTML(c.map, d.map, n)}</section>
     <section class="mg-card"><h2 class="mg-title">Tekma</h2><div class="al-izbire">
       ${Object.keys(OPISI).map(k => this.izbira(OPISI[k].ime, k, OPISI[k].v)).join('')}
+      <div><span class="mg-label">Ozadja</span><div class="mg-tabs">${[['slike', 'Slike'], ['klasicna', 'Klasična']].map(([v, t]) => `<button type="button" class="mg-tab" aria-selected="${this.o.set.ozadja === v}" data-a="ozadja" data-v="${v}">${t}</button>`).join('')}</div></div>
       <div><span class="mg-label">Kakovost slike</span><div class="mg-tabs">${['samo', ...VRSTNI].map(v => `<button type="button" class="mg-tab" aria-selected="${this.o.set.kakovost === v}" data-a="kakovost" data-v="${v}">${v === 'samo' ? 'Samodejno' : KAKOVOST[v].ime}</button>`).join('')}</div></div>${glasnostHTML(this.o.set.glasnost)}</div>
       <div class="al-ocena"><span><b>~${m} min</b> ${n} ekip${n === 2 ? 'i' : n < 5 ? 'e' : ''} · ${skupaj} ${skupaj === 2 ? 'kovinarja' : skupaj < 5 ? 'kovinarji' : 'kovinarjev'} · ${d.tTurn} s na potezo · voda po ${d.voda}. krogu</span><button type="button" class="mg-btn mg-btn--small" data-a="hitra">Krajša tekma</button><button type="button" class="mg-btn mg-btn--small mg-btn--ghost" data-a="privzeto">Privzeto</button></div>
       <button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" data-a="start" id="go">Začni tekmo</button></section>`;
@@ -105,13 +107,14 @@ export class Meni {
   pravila() {
     const { esc } = this.o, st = w => [w.salvo ? `${w.salvo} × ${w.dmg}` : w.drobci || w.nebo ? `${(w.drobci || w.nebo).n} × ${w.dmg}` : w.dmgMin ? `${w.dmgMin}–${w.dmg}` : w.okuzi ? `${w.dmg} na krog` : w.dmg || 'brez', w.zaboj ? 'samo iz zaboja' : w.ammo < 0 ? '∞' : w.ammo, w.od + '. krog'];
     return `<section class="mg-card"><h2 class="mg-title">Pravila</h2><ul class="al-pravila">
-      <li><b>Cilj:</b> zadnja ekipa (ali stran) z živim kovinarjem zmaga. Kdor pade v vodo, je takoj izločen.</li>
+      <li><b>Cilj:</b> zadnja ekipa (ali stran) z živim kovinarjem zmaga. Kdor pade v vodo ali talino, je takoj izločen.</li>
       <li><b>Poteza:</b> premakni se, izberi orožje, pomeri in ustreli. Po strelu imaš nekaj sekund za umik. Če med potezo dobiš škodo, je poteze konec.</li>
       <li><b>Veter</b> je ob vsaki potezi nov in zanaša samo raketo iz kovičnika.</li>
       <li><b>Padec</b> do 60 enot je brez škode, višji boli, največ 40 točk.</li>
       <li><b>Zaboji</b> padajo od 2. kroga: orožje, pripomočki ali malica (+25 zdravja). Pobereš jih z dotikom, eksplozija jih uniči.</li>
       <li><b>Mina</b> se sproži, ko se približaš, in poči po 3 s. <b>Sod</b> poči, ko ga kaj zadene.</li>
       <li><b>Tla:</b> zemlja se koplje, kovina ima manjši krater, jeklo je neuničljivo.</li>
+      <li><b>Prizorišča:</b> šest obratov, vsak s svojo posebnostjo. V Livarni je namesto vode talina. V Valjarni po vsakem strelu za 4 s stečejo trakovi in odpeljejo vse, kar je na njih, v smeri puščic. V Strežniški sobi pošiljke z neba zadenejo strop.</li>
       <li><b>Konec šihta:</b> po izbranem krogu (običajno 12.) se voda dvigne po vsaki potezi.</li>
       <li><b>Strani:</b> soigralci zmagajo skupaj, tudi če je kdo že izločen. Škoda soigralcu ne šteje v tvojo statistiko.</li>
       <li><b>Žar</b> Livarskega lonca opeče vsakogar, ki ob obračunu stoji na njem (8 točk). Po dveh obračunih ugasne.</li>

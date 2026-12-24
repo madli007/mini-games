@@ -22,6 +22,7 @@ import { Naknadno } from './naknadno.js';
 import { spomin, korak, poza, pozaMalica } from './gib.js';
 import { lik } from './lik.js';
 import * as F10 from './vozila.js';
+import { trakovi } from './trakovi.js';
 
 const rad = a => a * Math.PI / 512, hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
 /** Vrhovi dimnikov na platnu srednje plasti (okolje.js). */
@@ -64,8 +65,8 @@ export class View {
     this.teren?.dispose(); this.atlas?.dispose(); this.okolje?.dispose();
     this.karta = s.karta; this.ekipe = s.teams.map(t => t.obrat).join();
     this.atlas = new Atlas(s.teams.map(t => t.obrat)); for (const q of [this.S, this.Z, this.V]) q.atlas = this.atlas;
-    this.teren = new Teren(this.scena, s.T, s.ops.length ? build(s.karta).m : undefined, this.q.oktave, s.karta.sneg);
-    this.okolje = new Okolje(this.scena, s.water, s.karta.izgled, s.karta.vrsta === 'jama'); this.okolje.kakovost(this.q);
+    this.teren = new Teren(this.scena, s.T, s.ops.length ? build(s.karta).m : undefined, this.q.oktave, s.karta);
+    this.okolje = new Okolje(this.scena, s.water, { ...s.karta, strop: !!s.karta.strop || s.karta.vrsta === 'jama', slike: this.o.slike !== false, talina: this.talina = this.fx.talina = s.karta.tekocina === 'talina' }); this.okolje.kakovost(this.q);
     cam.world = { W: s.W, H: s.H }; this.pocisti();
   }
   /** Pozabi učinke in animacije (skok v čas: ponovitev). */
@@ -107,7 +108,7 @@ export class View {
       case 'vrv': f.iskre(e.x, e.y, 8, 90, [2.2, 1.7, 0.8], 0.3); break;
       case 'vrvmimo': { const a = -rad(e.a); f.crte.push({ v: 'vrv', x: e.x, y: e.y, x1: e.x + Math.cos(a) * 260, y1: e.y + Math.sin(a) * 260, t: 0, zivi: 0.3 }); break; }
       case 'pljusk': f.voda(e.x, s.water, 0.35); this.okolje.pljusk(e.x, 1); break;
-      case 'voda': f.voda(e.x, s.water, 1); this.okolje.pljusk(e.x, 2.2); nap(e.x, s.water - 34, 'Čof!', 'is-cool', 1.5); break;
+      case 'voda': f.voda(e.x, s.water, 1); this.okolje.pljusk(e.x, 2.2); nap(e.x, s.water - 34, this.talina ? 'Tsss!' : 'Čof!', this.talina ? 'is-warm' : 'is-cool', 1.5); break;
       case 'skoda': { nap(e.x, e.y - 40, '−' + e.n, 'is-dmg', 1.7); const v = m(e.u); if (v) v.zadet = 1; const t = s.units[e.u].team, a = s.units[s.active]; if (a && a.team !== t && a.m === 'tla') { const k = m(a.id); if (k) k.vesel = Math.max(k.vesel, 0.7); } break; }
       case 'izlocen': nap(e.x, e.y - 58, MALICE[e.u % MALICE.length], '', 2.3); break;
       default:
@@ -170,6 +171,7 @@ export class View {
     this.ekipna = isTeamGame(s);
     S.zacni(); V.zacni(); this.Z.zacni();
     this.dimniki(cam, v); this.veter(s, v, dt);
+    if (s.karta.trakovi) trakovi(this, s, v, luci);
     for (const i of s.items) { const [x, y] = pos('i' + i.id, i.x, i.y); this.predmet(i, x, y, luci); }
     s.zar.forEach((q, i) => this.zar(q, dt, i, luci)); for (const q of s.zidovi) this.zid(q, s); for (const u of s.units) if (u.kop) F10.kopija(this, s, u);
     for (const u of s.units) if (u !== act) this.enota(s, u, pos, dt, false, info, tocke);
@@ -187,7 +189,7 @@ export class View {
 
     this.napisi.zidovi(s, cam); this.napisi.osvezi(s, cam, tocke, act, s.stage === 'priprava' || s.stage === 'poteza', dt);
     if (this.gl.getContext().isContextLost()) return;
-    if (this.q.post) this.post.risi(this.fx.val, s.water); else { this.gl.setRenderTarget(null); this.gl.render(this.scena, this.kam); }
+    if (this.q.post) this.post.risi(this.fx.val, s.water, !this.talina); else { this.gl.setRenderTarget(null); this.gl.render(this.scena, this.kam); }
   }
 
   /** Gorilnik: plamen pred kovinarjem. */
@@ -330,7 +332,7 @@ export class View {
   }
   /** Dim iz dimnikov srednje plasti ozadja: čas določi položaj, delcev ni treba hraniti. */
   dimniki(cam, v) {
-    if (this.q.plasti < 2) return;
+    if (this.q.plasti < 2 || this.okolje.prostor) return;
     const { x: f, y: k, z: w, w: h } = this.okolje.plasti[1].material.uniforms.uL.value, m = w / 2048;
     DIMNIKI.forEach(([px, py], i) => {
       const y0 = cam.y + (py * m - h - (cam.y - 430) * k) / f, n = Math.ceil((v.x0 - cam.x) * f / w + (cam.x * k - px * m) / w);

@@ -7,7 +7,7 @@ import { beri, karta } from '../data/maps/index.js';
 import { VERSION } from '../engine/version.js';
 import { Bot, clovek } from '../play/viri.js';
 import { IZBIRE, jeIzbiraKarte, novoSeme, OPISI, POSTAVITVE } from '../play/nastavitve.js';
-import { drugo, IZBIRE_KART, kodaIz, kopiraj, narisiPredoglede, predogledHTML } from '../play/karta.js';
+import { drugo, SKUPINE_KART, spremenljiva, kodaIz, kopiraj, narisiPredoglede, predogledHTML } from '../play/karta.js';
 import { createSeja } from './protokol.js';
 import { potrdi, prazen, premesaj, privzeteNast, sedezi, uredi } from './razpored.js';
 import { poslusaj, ura } from './ura.js';
@@ -118,7 +118,7 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null, nagrade, 
     obrazec(vodEl.querySelector('div')); vodEl.lastChild.onclick = e => { e.target.disabled = true; setTimeout(() => { e.target.disabled = false; }, 2500); room.send('zelja', { a: 'zacni' }); };
     plosca.before(vodEl);
   }
-  const kartniSeznam = () => [...IZBIRE_KART, ...(beri(nast.map) ? [[nast.map, `Koda: ${karta(nast.map).ime}`]] : [])].map(([v, t]) => `<option value="${v}" ${nast.map === v ? 'selected' : ''}>${t}</option>`).join('');
+  const kartniSeznam = () => [...SKUPINE_KART, ...(beri(nast.map) ? [['', [[nast.map, `Koda: ${karta(nast.map).ime}`]]]] : [])].map(([skupina, l]) => { const o = l.map(([v, t]) => `<option value="${v}" ${nast.map === v ? 'selected' : ''}>${t}</option>`).join(''); return skupina ? `<optgroup label="${skupina}">${o}</optgroup>` : o; }).join('');
   function narisi() {
     if (!lobby || !plosca) return;
     vodja(); el.classList.toggle('al-krmlobby', !hub.tvView() && room.players.some(p => p.device));
@@ -130,7 +130,7 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null, nagrade, 
       ${jaz ? `<span class="mg-label">Tvoj obrat</span><div class="al-obrati">${OBRATI.map(o => `<button type="button" style="--c:${o.barva}" data-obrat="${o.id}" aria-pressed="${jaz.obrat === o.id}" ${ljudi.has(o.id) && jaz.obrat !== o.id ? 'disabled' : ''}><i aria-hidden="true">${o.znak}&#xFE0E;</i> ${esc(o.ime)}</button>`).join('')}</div>
       ${strani.length ? `<span class="mg-label">Tvoja stran</span><div class="al-obrati">${strani.map(i => `<button type="button" class="al-izbstran" style="--c:${STRANI[i].barva}" data-stran="${i}" aria-pressed="${jaz.stran === i}" ${poln(i) ? 'disabled' : ''}>Stran ${STRANI[i].znak}</button>`).join('')}${smem() && igralci.length > 1 ? '<button type="button" data-mesaj>🔀 Premešaj strani</button>' : ''}</div>` : ''}` : hub.tvView() ? `<p class="al-tvkdo">${!igralci.length ? 'Skeniraj kodo s telefonom ali vpiši kodo sobe.' : `Tekmo začne ${esc(ime(vodilni()))} na svoji napravi.`}</p>` : '<p class="mg-muted">Gledaš. Če želiš igrati, pritisni »Igram«.</p>'}
       ${p.id !== nast.postavitev ? `<p class="mg-muted">V izbrano postavitev ne gredo vsi, zato bo tekma: ${p.ime} (mest: ${n}).</p>` : ''}
-      <h2 class="mg-title" style="margin:0">Karta</h2>${predogledHTML(c.dejansko.map, smem() && !hub.tvView())}${beri(c.dejansko.map) && !hub.tvView() ? `<p class="al-kodakarte"><span><code>${c.dejansko.map}</code></span><button type="button" class="mg-btn mg-btn--small mg-btn--ghost" data-a="kopiraj" data-v="${c.dejansko.map}">Kopiraj kodo</button></p>` : ''}`;
+      <h2 class="mg-title" style="margin:0">Karta</h2>${predogledHTML(c.dejansko.map, smem() && !hub.tvView(), { izbira: nast.map, ekip: c.aktivne.length })}${beri(c.dejansko.map) && !hub.tvView() ? `<p class="al-kodakarte"><span><code>${c.dejansko.map}</code></span><button type="button" class="mg-btn mg-btn--small mg-btn--ghost" data-a="kopiraj" data-v="${c.dejansko.map}">Kopiraj kodo</button></p>` : ''}`;
     if (plosca.dataset.h === html) return;
     plosca.dataset.h = html; plosca.innerHTML = html; narisiPredoglede(plosca);
     if (f.obrat || f.stran) plosca.querySelector(f.obrat ? `[data-obrat="${f.obrat}"]` : `[data-stran="${f.stran}"]`)?.focus({ preventScroll: true });
@@ -172,7 +172,7 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null, nagrade, 
   function pokaziTekmo() {
     const m = moznosti(); zaslon('play');
     try {
-      tekma = new Tekma({ seed: seja.gid, map: seja.s.map, teams: seja.sedezi }, { exit: zapusti, lobi: pokaziLobby, again: nova, nastavi: m.nastavi, pojasnilo: m.pojasnilo, nagrada: () => { nagrade.placaj(); return xp; }, konec: host, tvNapis: () => `Novo tekmo začne ${ime(vodilni())} · koda sobe ${room.code}` }, { debug: m.debug, zvok: m.zvok, zvokKrm: m.zvokKrm, gumbi: m.gumbi, kakovost: m.kakovost, glasnost: m.glasnost, soba: seja, zaslon: vloga() });
+      tekma = new Tekma({ seed: seja.gid, map: seja.s.map, teams: seja.sedezi }, { exit: zapusti, lobi: pokaziLobby, again: nova, menja: () => spremenljiva(nast?.map), nastavi: m.nastavi, pojasnilo: m.pojasnilo, nagrada: () => { nagrade.placaj(); return xp; }, konec: host, tvNapis: () => `Novo tekmo začne ${ime(vodilni())} · koda sobe ${room.code}` }, { debug: m.debug, zvok: m.zvok, zvokKrm: m.zvokKrm, gumbi: m.gumbi, kakovost: m.kakovost, ozadja: m.ozadja, glasnost: m.glasnost, soba: seja, zaslon: vloga() });
       if (m.debug) window.alu = tekma;
     } catch (e) { console.error(e); ui.toast('Tekme ni bilo mogoče prikazati. Naprava mora podpirati WebGL.'); zapusti(); }
   }

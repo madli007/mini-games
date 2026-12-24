@@ -28,7 +28,7 @@ export class Tekma {
   /** cfg: podatki za createGame in { map: id, vadba? } (play/nastavitve.js); on: { exit(), again(novo: drugo ozemlje), nastavi(ključ, vrednost) }; o: { debug, zvok, kakovost: 'samo' | id, soba, zaslon: 'tv' | 'krmilnik' | 'oboje' (net/vloge.js), zvokKrm: zvok telefona ob TV-ju, gumbi: brez sveta }
       on.dnevnik (play/dnevnik.js), on.izid(s) ob koncu tekme na eni napravi, on.nagrada() → XP za podelitev, on.po(s, dogodki), on.pojasnilo(orožje) → besedilo ob prvi izbiri, on.kartica → okno pred začetkom vadbe
       soba = seja (net/protokol.js) za igro, kjer je vsak na svoji napravi; on.again() je takrat undefined pri tistih, ki niso host */
-  constructor(cfg, on, { debug = false, zvok = true, kakovost = 'samo', soba = null, zaslon = 'oboje', zvokKrm = 'opozorila', gumbi = false, glasnost = 75 } = {}) {
+  constructor(cfg, on, { debug = false, zvok = true, kakovost = 'samo', soba = null, zaslon = 'oboje', zvokKrm = 'opozorila', gumbi = false, glasnost = 75, ozadja = 'slike' } = {}) {
     this.cfg = cfg; this.on = on; this.debug = debug; this.soba = soba; this.ev = []; this.prev = new Map(); this.waiting = false; this.zaslon = 'oboje'; this.zvokKrm = zvokKrm; this.gumbi = gumbi; this.vnaprej = null; this.traj = new Trajanja();
     this.clovek = clovek(() => this.vnos.sample());
     const na = { dnevnik: on.dnevnik || null, clovek: this.clovek, stoj: () => this.waiting, pred: s => this.zapomni(s), po: (s, ev, tiho) => this.po(s, ev, tiho), zamenjan: () => this.zamenjan(), vodja: () => this.vodja(), vzklik: (i, e) => this.bar?.vzklik(i, e), oznaka: o => this.oznaka(o) };
@@ -37,7 +37,7 @@ export class Tekma {
     this.cam = new Camera(); this.hud = new Hud(); this.rez = new Reziser(); this.zvok = new Zvok(zvok, glasnost); this.glasnost = glasnost; this.uvod = new UvodBar(); samodejna ||= new Samodejna(); this.meri = samodejna;
     // novo platno na tekmo: kontekst WebGL prejšnje se sprosti
     const star = $('#cv'), cv = star.cloneNode(false); star.replaceWith(cv);
-    this.view = new View(cv, { napisi: $('#tags'), naKorak: (u, snov) => { if (this.igra) this.zvok.korak(u.x, snov); }, naIzgubo: v => { this.izguba = v; this.last = 0; this.vnos.clear(); this.hud.hint(v ? 'Obnavljam sliko …' : 'Slika je nazaj', v ? 60000 : 1200); } });
+    this.view = new View(cv, { slike: ozadja !== 'klasicna', napisi: $('#tags'), naKorak: (u, snov) => { if (this.igra) this.zvok.korak(u.x, snov); }, naIzgubo: v => { this.izguba = v; this.last = 0; this.vnos.clear(); this.hud.hint(v ? 'Obnavljam sliko …' : 'Slika je nazaj', v ? 60000 : 1200); } });
     this.kakovost(kakovost);
     this.vnos = new Vnos(cv, { state: () => this.s, cam: this.cam, active: () => !this.waiting && this.potek.vir.vrsta === 'clovek' && !this.paused && !this.dead && !this.pon && !this.izguba, onArmory: () => this.armory(), onHint: t => this.hud.hint(t), onStart: () => { if (this.pon) this.koncajPon(); else if (this.waiting) this.begin(); else if (this.smeHitro && !this.paused) this.pospesi(); }, onMesto: (x, y) => this.meniOznak(x, y), korakMeri: soba ? 3 : 1 });
     this.ac = new AbortController();
@@ -202,7 +202,7 @@ export class Tekma {
   finish() {
     if (this.dead || this.zaprto) return;
     const prvic = !this.koncano; this.koncano = true; $('#botbar').classList.add('mg-hidden'); this.zapriOznake(); this.hud.closeArmory(); this.uvod.skrij(); const n = this.on.nagrada?.() || 0, xp = n ? `<p class="al-xp">+${n} XP</p>` : '';
-    const s = this.s, w = s.winner, isto = nakljucna(s.map), again = { again: () => this.on.again(true), isto: () => this.on.again(false), koda: () => kopiraj(s.map), exit: () => this.on.exit(), lobi: () => this.on.lobi() };
+    const s = this.s, w = s.winner, isto = nakljucna(s.map) || !!this.on.menja?.(), again = { again: () => this.on.again(true), isto: () => this.on.again(false), koda: () => kopiraj(s.map), exit: () => this.on.exit(), lobi: () => this.on.lobi() };
     const gumba = this.soba ? `<div class="mg-row" style="justify-content:center"><button type="button" class="mg-btn mg-btn--primary" data-do="again" data-host>Še ena tekma</button>${isto ? '<button type="button" class="mg-btn mg-hidden" data-do="isto" data-samohost>Isto ozemlje</button>' : ''}<button type="button" class="mg-btn" data-do="lobi">V lobby</button><button type="button" class="mg-btn mg-btn--ghost" data-do="exit">Zapusti</button></div>` : `<div class="mg-row" style="justify-content:center">${isto ? '<button type="button" class="mg-btn mg-btn--primary" data-do="again">Novo ozemlje</button><button type="button" class="mg-btn" data-do="isto">Isto ozemlje</button>' : '<button type="button" class="mg-btn mg-btn--primary" data-do="again">Še enkrat</button>'}<button type="button" class="mg-btn mg-btn--ghost" data-do="exit">Meni</button></div>`;
     const jaz = this.soba ? s.teams[this.soba.sedez] : this.ljudi === 1 && this.boti.length > 1 ? s.teams[this.boti.indexOf(null)] : null, poraz = jaz && w !== jaz.stran;
     if (prvic) this.zvok.play(w >= 0 && !poraz ? 'zmaga' : 'izenaceno', 0.8);
@@ -249,6 +249,8 @@ export class Tekma {
     if (skrito || this.dead) return;
     if (tiho) this.rez.dogodki(s, ev); else { this.pokazi(s, ev); this.zvok.odstevaj(s); }
     if (!s.cfg.vadba) { const o = this.kom.dogodki(s, ev); if (o) this.hud.obvesti(o); }
+    // prizorišče se predstavi enkrat, ob začetku tekme
+    if (!tiho && !this.predstavljeno) { this.predstavljeno = true; if (s.turn === 1 && s.karta.posebnost) this.hud.obvesti({ txt: `${s.karta.ime}: ${s.karta.posebnost}`, teza: 9 }); }
     if (s.stage === 'poteza' && !s.cfg.vadba && !tiho) { const n = Math.ceil((s.dej?.v ? s.dej.t : s.clock) / 60); if (n <= (s.dej?.v ? 3 : 5) && n !== this.tik) { if (this.potek.vir.vrsta === 'clovek') this.zvok.opozori('ura', 0.7, n === 1 ? 1.3 : 1); else this.zvok.play('ura', this.potek.vir.vrsta === 'omrezje' && this.zaslon !== 'tv' ? 0.3 : 0.7, n === 1 ? 1.3 : 1); } this.tik = n; }
     this.ev.push(...ev);
   }

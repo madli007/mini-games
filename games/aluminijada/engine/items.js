@@ -14,13 +14,18 @@ export function itemDist(i, x, y) { const dx = Math.max(Math.abs(x - i.x) - 5, 0
 export function addItem(s, k, x, y, o = {}) { const i = { id: s.nid++, k, x, y, vx: 0, vy: 0, mir: 0, pad: 0, t: -1, ...o }; s.items.push(i); return i; }
 
 const pick = (s, list, w) => { let n = int(s, 1, list.reduce((a, q) => a + q[w], 0)); for (const q of list) if ((n -= q[w]) <= 0) return q; return list[0]; };
+/** Vsa tla v stolpcu x od zgoraj navzdol: [spodnji rob stropa ali 0, vrh tal]. */
+function etaze(T, x) { const out = []; let y = 0; for (;;) { while (y < T.H && at(T, x, y)) y++; const nad = y; while (y < T.H && !at(T, x, y)) y++; if (y >= T.H) return out; out.push([nad, y]); } }
 /** Nov zaboj s padalom nad naključnimi tlemi; vrne false, če ni primernega mesta. */
 export function dropCrate(s, ev) {
   for (let q = 0; q < 24; q++) {
     const x = int(s, 40, s.W - 40);
     // v jami se tla iščejo pod stropom
-    const strop = v => { let y = 0; while (y < s.H && at(s.T, v, y)) y++; return y; }, top = v => { let y = strop(v); while (y < s.H && !at(s.T, v, y)) y++; return y; }, y = top(x), nad = strop(x);
-    if ((nad && y - nad < 50) || Math.abs(top(x - 9) - y) > 9 || Math.abs(top(x + 9) - y) > 9 || y < 30 || y > s.water - 30 || s.items.some(i => Math.abs(i.x - x) < 30) || s.units.some(u => u.m !== 'ven' && Math.abs(u.x - x) < 26)) continue;
+    const strop = v => { let y = 0; while (y < s.H && at(s.T, v, y)) y++; return y; }, top = v => { let y = strop(v); while (y < s.H && !at(s.T, v, y)) y++; return y; }, izb = s.karta?.nadstropja ? etaze(s.T, x) : null;
+    if (izb && !izb.length) continue;
+    // na karti z nadstropji je etaža naključna, drugje so to prva tla pod nebom ali stropom
+    const [nad, y] = izb ? izb[int(s, 0, izb.length - 1)] : [strop(x), top(x)], ravno = v => (izb ? etaze(s.T, v).some(q => Math.abs(q[1] - y) <= 9) : Math.abs(top(v) - y) <= 9);
+    if ((nad && y - nad < 50) || !ravno(x - 9) || !ravno(x + 9) || y < 30 || y > s.water - 30 || s.items.some(i => Math.abs(i.x - x) < 30 && !(izb && Math.abs(i.y - y) > 40)) || s.units.some(u => u.m !== 'ven' && Math.abs(u.x - x) < 26 && !(izb && Math.abs(u.y - y) > 40))) continue;
     const v = pick(s, VRSTE_ZABOJEV, 1)[0], c = ZABOJI[v] ? pick(s, ZABOJI[v], 2) : null;
     const i = addItem(s, 'zaboj', x, Math.max(nad ? nad + 16 : -10, y - 130), { pad: 1, v, ...(c ? { w: c[0], n: c[1] } : {}) });
     ev.push({ e: 'zaboj', i: i.id, x, y: i.y, v });

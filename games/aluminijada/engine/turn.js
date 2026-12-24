@@ -7,6 +7,7 @@ import { release } from './rope.js';
 import { dropCrate, itemsCalm } from './items.js';
 import { opeci } from './zar.js';
 import { free } from './unit.js';
+import { pozeni } from './trakovi.js';
 
 export const secs = n => Math.round(n * 60);
 export const alive = u => u.m !== 'ven';
@@ -52,7 +53,7 @@ export function startTurn(s, ev) {
   ev.push({ e: 'poteza', team: t.id, u: s.active, wind: s.wind });
 }
 
-const calm = s => !s.shots.length && s.units.every(u => u.m === 'tla' || u.m === 'ven') && itemsCalm(s);
+const calm = s => !s.shots.length && s.units.every(u => u.m === 'tla' || u.m === 'ven') && itemsCalm(s) && !s.trak;
 
 function settle(s, ev) {
   const u = activeUnit(s);
@@ -64,7 +65,7 @@ function settle(s, ev) {
 export function afterFire(s, w) {
   s.salvo = 0;
   if (s.kava > 1 && s.stage === 'poteza') { s.kava = 1; s.caka = 1; const t = s.teams[activeUnit(s).team]; if (!canUse(s, t.id, WEAPON[t.w])) t.w = 'kovicnik'; return; }
-  s.kava = s.caka = 0; stage(s, 'umik', w.umik ?? B.tRetreat);
+  s.kava = s.caka = 0; pozeni(s); stage(s, 'umik', w.umik ?? B.tRetreat);
 }
 
 /** Izločitev šteje ekipi, ki jo je povzročila, samo če je izločila nasprotnika. */

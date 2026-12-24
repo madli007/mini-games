@@ -4299,3 +4299,11 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Zgrešeno: DROP TABLE prinese 64 % zmag (cilj do 62, odloči uporabnik); Stiskalnico, Gasilni aparat in Gorilnik boti na večini kart izberejo pod 2 %; začetnik dobi 54 % tekem; Mojster in Vodja izmene razmišljata dlje od cilja. Tabela je v dnevniku načrta.
 - Testi 1340/1340. Soba v 3 zavihkih z osvežitvijo sredi vožnje, TV z 10 ekipami, telefon v obeh legah.
 - Ni preverjeno: pravi telefon in TV, igra ljudi, Safari, zvok na posluh, prava Supabase. Naslednje: faza 11.
+
+## Aluminijada: šest prizorišč (serija aluminijada, faza 11, 24. 12. 2026)
+
+- Nove karte: Livarna (talina namesto vode), Stiskalnica, Valjarna (tekoči trakovi stečejo za 4 s po strelu), Kovačija, Skladišče rondel in Strežniška soba (Alcad, strop in dve etaži). Vsaka ima svojo halo v ozadju, narisano v kodi. `VERSION = 7`.
+- Izbirnik karte s predogledi v treh skupinah, v meniju in sobi; »Samodejno« izbere prizorišče v približno tretjini tekem. Stare karte in kode ozemelj so nespremenjene.
+- Simulator: Kovačija in Alcad v ciljih. Zgrešeno: krogi v Valjarni (13,7) in Skladišču (14,7, cilj do 13), poteze brez škode v Stiskalnici (51 %, cilj do 50), majhna prednost začetnika v Livarni (58 % v 220 tekmah). Tabela je v dnevniku načrta.
+- Testi 1350/1350. V brskalniku vse karte, dve do podelitve, soba z osvežitvijo in odhodom hosta med tekom trakov, TV, telefon v obeh legah.
+- Čaka: AI ozadja (prvi dve potrdi uporabnik). Ni preverjeno: pravi telefon in TV, Safari, igra ljudi, zvok na posluh, prava Supabase.

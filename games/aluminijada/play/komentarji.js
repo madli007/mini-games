@@ -33,8 +33,11 @@ export const KOMENTARJI = {
   neba: ['Pazite na glave, dostava.', 'Pošiljka je v obdelavi. Še malo.', 'Dvignite pogled, prosimo.'],
   opozorilo: ['Še en krog, potem se šiht konča in voda začne naraščati.'],
   konecsihta: ['Konec šihta! Voda narašča po vsaki potezi.'],
+  talina: ['Temperatura ustreza tehnologiji.', 'Zlitina ima novo sestavino.', 'Prosimo, rokavice so obvezne.', 'Taljenje poteka po načrtu.', 'Obleka je bila ognjevarna. Do danes.'],
+  opozoriloTalina: ['Še en krog, potem se šiht konča in talina začne naraščati.'],
+  konecsihtaTalina: ['Konec šihta! Talina narašča po vsaki potezi.'],
 };
-const TEZA = { opozorilo: 9, konecsihta: 9, zacetek: 8, soigralec: 7, sebi: 6, dvojni: 6, voda: 5, izlocen: 4, velik: 4, sod: 3, padec: 3, mina: 3, vpn: 2, nosilec: 2, ctrlz: 2, zid: 2, folija: 2, neba: 3, zaboj: 2, mimo: 1, virus: 5, posodobitev: 4, kopija: 2, obnovljen: 6, propadla: 6, kava: 2, droptable: 7, mainframe: 5, vilicar: 3, dron: 3 };
+const TEZA = { talina: 5, opozoriloTalina: 9, konecsihtaTalina: 9, opozorilo: 9, konecsihta: 9, zacetek: 8, soigralec: 7, sebi: 6, dvojni: 6, voda: 5, izlocen: 4, velik: 4, sod: 3, padec: 3, mina: 3, vpn: 2, nosilec: 2, ctrlz: 2, zid: 2, folija: 2, neba: 3, zaboj: 2, mimo: 1, virus: 5, posodobitev: 4, kopija: 2, obnovljen: 6, propadla: 6, kava: 2, droptable: 7, mainframe: 5, vilicar: 3, dron: 3 };
 
 export class Komentator {
   constructor(seme) { this.r = { rng: seedOf('komentar' + seme) }; this.vrece = {}; this.zadnji = {}; this.odstrel = false; }
@@ -56,14 +59,14 @@ export class Komentator {
       case 'obnovljen': case 'propadla': kand(e.e); break;
       case 'eksplozija': if (e.hits.length) this.zadel = true; if (e.w === 'sod') kand('sod'); break;
       case 'poteza': if (s.turn === 1) kand('zacetek'); this.odstrel = this.zadel = false; break;
-      case 'voda': this.zadel = true; kand('voda'); break;
+      case 'voda': this.zadel = true; kand(s.karta?.tekocina === 'talina' ? 'talina' : 'voda'); break;
       case 'padec': if (e.n >= 15) kand('padec'); break;
       case 'mina': kand('mina'); break;
       case 'zaboj': if (int(this.r, 0, 1)) kand('zaboj'); break;
       case 'skokvpn': kand('vpn'); break;
       case 'zgrajeno': if (int(this.r, 0, 1)) kand('nosilec'); break;
       case 'izlocen': kand('izlocen'); break;
-      case 'opozorilo': case 'konecsihta': kand(e.e); break;
+      case 'opozorilo': case 'konecsihta': kand(e.e + (s.karta?.tekocina === 'talina' ? 'Talina' : '')); break;
       default:
     }
     if (a && skode.length) {

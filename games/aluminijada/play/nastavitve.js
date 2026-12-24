@@ -1,7 +1,7 @@
 /* ALUMINIJADA — nastavitve.js: nastavitve tekme (ekipe, strani, kovinarji, čas, zaboji, mine, voda, karta), privzetki po številu ekip in ocena trajanja. */
 import { OBRATI, OBRAT } from '../data/obrati.js';
 import { B } from '../data/balance.js';
-import { beri, jeKarta, MAPS, oznaka } from '../data/maps/index.js';
+import { beri, jeKarta, MAPS, oznaka, primerna, PRIZORISCA } from '../data/maps/index.js';
 import { VELIKOSTI, VRSTA, VRSTE } from '../engine/ozemlja.js';
 import { seedOf } from '../engine/rng.js';
 import { MAX_UNITS, unitCounts } from '../engine/state.js';
@@ -33,6 +33,8 @@ export const novoSeme = () => Array.from({ length: 6 }, () => 'abcdefghijkmnpqrs
 /** Oznaka karte za tekmo: velikost po številu ekip; ozemlje, na katero vsi kovinarji ne gredo, dobi večjo velikost. */
 export function izberiKarto(izbira, seme, ekip, kovinarjev) {
   if (Object.hasOwn(MAPS, izbira)) return izbira;
+  // samodejno: približno tretjina tekem je na prizorišču, primernem za toliko ekip
+  if (izbira === 'auto') { const h = seedOf('prizorisce/' + seme), p = PRIZORISCA.filter(m => primerna(m, ekip)); if (p.length && h % 3 === 0) return p[Math.floor(h / 3) % p.length].id; }
   const q = beri(izbira) || { vrsta: izbira === 'auto' ? VRSTE[seedOf('vrsta/' + seme) % VRSTE.length].id : izbira.slice(2), vel: ekip >= 5 ? 'l' : 'm', seme };
   while (q.vel !== 'l' && kovinarjev > VELIKOSTI[q.vel].naj) q.vel = q.vel === 's' ? 'm' : 'l';
   return oznaka(q.vrsta, q.vel, q.seme);

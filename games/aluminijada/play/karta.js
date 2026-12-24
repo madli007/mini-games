@@ -1,30 +1,39 @@
 /* ALUMINIJADA — karta.js: izbira karte (samodejno, vrsta ozemlja, ročna karta ali koda), novo seme, HTML izbirnika s predogledom in koda karte za kopiranje. Skupno za meni, sobo, premor in podelitev. */
 import { ui } from '../../../shared/hub.js';
 import { VRSTE } from '../engine/ozemlja.js';
-import { beri, karta, jeKarta, MAPS } from '../data/maps/index.js';
+import { beri, karta, jeKarta, MAPS, primerna } from '../data/maps/index.js';
 import { novoSeme } from './nastavitve.js';
 import { predogled } from './predogled.js';
 
 const { esc } = ui;
-/** Izbire karte za seznam: [vrednost, napis]. */
-export const IZBIRE_KART = [['auto', 'Samodejno'], ...VRSTE.map(v => ['o:' + v.id, v.ime]), ...Object.values(MAPS).map(m => [m.id, `${m.ime} (${m.vel})`])];
+/** Izbire karte v treh skupinah: [skupina, [[vrednost, napis]]]. */
+export const SKUPINE_KART = [['', [['auto', 'Samodejno']]], ['Prizorišča', Object.values(MAPS).map(m => [m.id, `${m.ime} (${m.vel}, ${ekipe(m)})`])], ['Naključna ozemlja', VRSTE.map(v => ['o:' + v.id, v.ime])]];
+function ekipe(m) { return `${m.ekipe[0]}–${m.ekipe[1]} ${m.ekipe[1] < 5 ? 'ekipe' : 'ekip'}`; }
+/** Opozorilo, ko je ročna karta premajhna ali prevelika za število ekip. */
+export function opozoriloKarte(id, ekip) { const m = karta(id); return !ekip || nakljucna(id) || primerna(m, ekip) ? '' : `Karta je ${ekip > m.ekipe[1] ? 'majhna' : 'velika'} za ${ekip} ${ekip < 5 ? 'ekipe' : 'ekip'} (priporočeno ${ekipe(m)}). Igraš jo lahko vseeno.`; }
 /** Prilepljena koda: presledki in velike črke ne motijo; neveljavna vrne null. */
 export function kodaIz(t) { const q = String(t ?? '').trim().toLowerCase(); return q.length < 40 && jeKarta(q) ? q : null; }
 /** Drugo ozemlje iste izbire; prilepljena koda se spremeni v svojo vrsto. r = { map, seme } */
 export function drugo(r) { r.seme = novoSeme(); const q = beri(r.map); if (q) r.map = 'o:' + q.vrsta; return r; }
 export const nakljucna = id => !!beri(id);
+/** Izbira, pri kateri je vsaka nova tekma lahko drugje. */
+export const spremenljiva = izbira => izbira === 'auto' || nakljucna(izbira) || String(izbira).startsWith('o:');
 
 /** Predogled karte z imenom, kodo in gumbi; platno nariše narisiPredoglede. */
-export function predogledHTML(id, gumb = true) {
-  const m = karta(id), o = nakljucna(id);
+export function predogledHTML(id, gumb = true, { izbira = id, ekip = 0 } = {}) {
+  const m = karta(id), o = spremenljiva(izbira), op = opozoriloKarte(id, ekip);
   return `<div class="al-ozemlje"><canvas width="640" height="288" data-karta="${id}" role="img" aria-label="Predogled karte ${esc(m.ime)}"></canvas>
-    <div class="al-ozemlje__o"><div><b>${esc(m.ime)} <small>${m.vel}</small></b><span>${esc(m.opis)}</span></div>${o && gumb ? '<button type="button" class="mg-btn mg-btn--cyan" data-a="drugo">🎲 Drugo ozemlje</button>' : ''}</div></div>`;
+    <div class="al-ozemlje__o"><div><b>${esc(m.ime)} <small>${m.vel}</small></b><span>${m.posebnost ? `<em class="al-posebnost">${esc(m.posebnost)}.</em> ` : ''}${esc(m.opis)}</span></div>${o && gumb ? '<button type="button" class="mg-btn mg-btn--cyan" data-a="drugo">🎲 Drugo ozemlje</button>' : ''}${op ? `<p class="al-kartaop">⚠️ ${op}</p>` : ''}</div></div>`;
 }
 export function narisiPredoglede(el) { for (const c of el.querySelectorAll('canvas[data-karta]')) predogled(c, karta(c.dataset.karta)); }
-/** Cel izbirnik za meni: predogled, vrste in koda. izbira = shranjena vrednost, id = karta, ki se bo igrala. */
-export function izbirnikHTML(izbira, id) {
+/** Cel izbirnik za meni: predogled, vrste in koda. izbira = shranjena vrednost, id = karta, ki se bo igrala, ekip = za opozorilo o velikosti. */
+export function izbirnikHTML(izbira, id, ekip = 0) {
   const fiksna = nakljucna(izbira);
-  return `${predogledHTML(id)}<div class="mg-tabs al-vrste">${IZBIRE_KART.map(([v, t]) => `<button type="button" class="mg-tab" aria-selected="${izbira === v || (fiksna && v === 'o:' + beri(izbira).vrsta)}" data-a="karta" data-v="${v}">${t}</button>`).join('')}</div>
+  const zavihek = ([v, t]) => `<button type="button" class="mg-tab" aria-selected="${izbira === v || (fiksna && v === 'o:' + beri(izbira).vrsta)}" data-a="karta" data-v="${v}">${t}</button>`;
+  return `${predogledHTML(id, true, { izbira, ekip })}
+    <div class="mg-tabs al-vrste">${zavihek(['auto', '🎲 Samodejno'])}<small class="mg-muted">naključno ozemlje, včasih prizorišče</small></div>
+    <h3 class="al-kartnaslov">Prizorišča</h3><div class="al-prizorisca">${Object.values(MAPS).map(m => `<button type="button" class="al-prizorisce ${ekip && !primerna(m, ekip) ? 'is-tesna' : ''}" aria-pressed="${izbira === m.id}" data-a="karta" data-v="${m.id}"><canvas width="200" height="90" data-karta="${m.id}" aria-hidden="true"></canvas><b>${esc(m.ime)}</b><span>${esc(m.posebnost || m.opis.split('.')[0])}</span><small>${m.vel} · ${ekipe(m)}</small></button>`).join('')}</div>
+    <h3 class="al-kartnaslov">Naključna ozemlja</h3><div class="mg-tabs al-vrste">${VRSTE.map(v => zavihek(['o:' + v.id, v.ime])).join('')}</div>
     <form class="al-kodavrsta" onsubmit="return false"><label class="mg-label" for="kodaKarte">Koda ozemlja</label><input class="mg-input" id="kodaKarte" value="${nakljucna(id) ? id : ''}" placeholder="prilepi kodo" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button type="submit" class="mg-btn mg-btn--small" data-a="koda">Uporabi</button>${nakljucna(id) ? '<button type="button" class="mg-btn mg-btn--small mg-btn--ghost" data-a="kopiraj">Kopiraj</button>' : ''}</form>`;
 }

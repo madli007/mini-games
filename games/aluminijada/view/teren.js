@@ -4,7 +4,7 @@ import { Polje, KOS, KP, ROB, GLOB } from './polje.js';
 import { U, LUCI, material, plosca } from './serija.js';
 
 const FRAG = `
-uniform sampler2D uA, uB, uSum; uniform vec2 uKos; uniform vec4 uPogled, uZar[8]; uniform float uPx, uCas, uSneg; varying vec2 vW;
+uniform sampler2D uA, uB, uSum; uniform vec2 uKos; uniform vec4 uPogled, uZar[8]; uniform float uPx, uCas, uSneg; uniform vec4 uTla; varying vec2 vW;
 ${LUCI}
 vec4 vz(sampler2D t, vec2 p){ return texture2D(t, p / ${KP}.); }
 #if OKTAVE > 1
@@ -18,7 +18,7 @@ vec4 cub(sampler2D t, vec2 p){ // B-zlepek iz štirih bilinearnih vzorcev: rob n
 float krog(vec2 p, float r){ return smoothstep(r + uPx, r - uPx, length(p)); }
 void main(){
   vec2 p = vW - uKos + ${ROB}.;
-  vec4 a = cub(uA, p); float d = a.g * ${GLOB}.;
+  vec4 a = cub(uA, p); a.b *= uTla.a; float d = a.g * ${GLOB}.;
   // senca za robom: teren ima debelino
   float s = vz(uA, p - vec2(4., 6.)).r;
   float bil = texture2D(uSum, vec2(vW.x / 23., .37)).a * .5 + texture2D(uSum, vec2(vW.x / 61., .11)).r * .8 - .25;
@@ -45,6 +45,7 @@ void main(){
   vec4 nk = texture2D(uSum, vW / 300. + .13); float kam = smoothstep(.02, -.03, nk.b - .12 - .17 * n2.r) * smoothstep(.56, .68, n1.r + (n2.r - .5) * .25); c = mix(c, vec3(.60, .53, .47) * (.72 + n3.r * .4), kam * .8); n.xy += kam * vec2(.0, -.55);
   c *= mix(1., .64, smoothstep(3., 22., d)); c *= 1. - .35 * smoothstep(420., 720., vW.y);
   n.xy += (vec2(n2.r, n3.r) - .5) * .55;
+  c *= uTla.rgb;
   // ožganost svežega roba
   c = mix(c, vec3(.17, .115, .105) * (.7 + n3.r * .7), a.a * .72);
   // trava
@@ -91,13 +92,14 @@ void main(){
 }`;
 
 export class Teren {
-  constructor(scena, T, prvotna, oktave, sneg = 0) {
+  /** sneg in tla { barva, trava } sta videz iz zapisa karte */
+  constructor(scena, T, prvotna, oktave, { sneg = 0, tla = { barva: [1, 1, 1], trava: 1 } } = {}) {
     this.T = T; this.p = new Polje(T, prvotna); this.kosi = []; this.zar = Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0));
     T.dirty.length = 0;
     const tex = d => { const t = new THREE.DataTexture(d, KP, KP, THREE.RGBAFormat, THREE.UnsignedByteType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
     for (const k of this.p.kosi) {
       const a = tex(k.a), b = tex(k.b), x = k.i * KOS, y = k.j * KOS;
-      const m = material({ defines: { OKTAVE: oktave }, uniforms: { uA: { value: a }, uB: { value: b }, uKos: { value: new THREE.Vector2(x, y) }, uZar: { value: this.zar }, uSneg: { value: sneg }, uSum: U.uSum, uPogled: U.uPogled, uPx: U.uPx, uCas: U.uCas, uLuc: U.uLuc, uLucB: U.uLucB }, fragmentShader: FRAG });
+      const m = material({ defines: { OKTAVE: oktave }, uniforms: { uA: { value: a }, uB: { value: b }, uKos: { value: new THREE.Vector2(x, y) }, uZar: { value: this.zar }, uSneg: { value: sneg }, uTla: { value: new THREE.Vector4(...tla.barva, tla.trava) }, uSum: U.uSum, uPogled: U.uPogled, uPx: U.uPx, uCas: U.uCas, uLuc: U.uLuc, uLucB: U.uLucB }, fragmentShader: FRAG });
       const mesh = plosca(m, 10).postavi(x, y, Math.min(T.W, x + KOS), Math.min(T.H, y + KOS));
       scena.add(mesh); k.nov = false; this.kosi.push({ k, a, b, m, mesh, x, y });
     }

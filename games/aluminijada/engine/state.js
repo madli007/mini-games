@@ -44,6 +44,7 @@ export function createGame(map, { seed = 1, teams, units = 3, hp = B.hp, tTurn =
     nid: 1, dvig: 0, dog: 0, tdmg: 0, rek: null,
     teams: [], units: [], shots: [], items: [], ops: [], zar: [], zidovi: [], dej: null, kava: 0, caka: 0, okuz: 0,
   };
+  if (map.trakovi) s.trak = 0;
   attach(s, map);
   const strani = teams.map((t, i) => t.stran ?? i), counts = unitCounts(strani, units), total = counts.reduce((a, b) => a + b, 0);
   const spots = unitSpots(s, s.T, map, total);

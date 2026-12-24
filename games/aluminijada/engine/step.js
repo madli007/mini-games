@@ -11,6 +11,7 @@ import { iztisni, odpri, pogasi, STANJA, vname, zge } from './posebna.js';
 import { korakVozila, ukazVozila, zacniVoznjo } from './vozila.js';
 import { koncajDejanje, korakDejanja, zacniDejanje } from './dejanje.js';
 import { zazari } from './zar.js';
+import { korakTrakov } from './trakovi.js';
 import { int } from './rng.js';
 import { B } from '../data/balance.js';
 import { cos, facesRight, sin } from './trig.js';
@@ -98,6 +99,7 @@ export function step(s, input) {
   s.keys = k; s.t++;
   if (input?.c && s.stage === 'poteza' && alive(u)) command(s, u, input.c, ev);
   else if (input?.c?.k === 'konec' && s.stage === 'umik') endTurn(s, ev);      // umik je mogoče končati prej
+  korakTrakov(s, ev);
   const moves = s.stage === 'poteza' || s.stage === 'umik', vozi = !!s.dej?.v;
   for (const q of s.units) {
     if (q.m === 'ven') continue;

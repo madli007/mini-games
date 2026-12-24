@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** narejeno **9/16**, igra je **v živo** od 24. 12. 2026. Sklopa 1 in 2 sta končana, iz sklopa 3 je narejena faza [09](09-orozja.md) (22 orožij); na voljo sta [10](10-vozila-stanja.md) in [11](11-karte.md), a ne hkrati. Preizkus z ljudmi je januarja 2027.
+> **Stanje:** narejeno **10/16**, igra je **v živo** od 24. 12. 2026. Sklopa 1 in 2 sta končana, iz sklopa 3 sta narejeni fazi [09](09-orozja.md) in [10](10-vozila-stanja.md) (30 orožij); faza [11](11-karte.md) ima vseh šest kart v igri, čaka še AI ozadja (🟡). Preizkus z ljudmi je januarja 2027.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -215,7 +215,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | **Sklop 3: orožja in karte** | | | | | | |
 | 09 | [orožja 13–22](09-orozja.md) | 10 novih, med njimi Dostava, Požarni zid in Ctrl+Z | 08 | cilji ravnovesja | ✅ (zgrešeni cilji v dnevniku) | `978cdea` |
 | 10 | [orožja 23–30](10-vozila-stanja.md) | vozila, stanja, zaboji; veliko ravnovesje | 09 | vseh 30 | ✅ (zgrešeni cilji v dnevniku) | `4945cd0` |
-| 11 | [pripravljene karte 1–6](11-karte.md) | Livarna, Stiskalnica, Valjarna (trakovi), Kovačija, Skladišče rondel, Alcad; AI ozadja z rezervo | 08 | 6 kart, tudi v sobi | ⬜ | |
+| 11 | [pripravljene karte 1–6](11-karte.md) | Livarna, Stiskalnica, Valjarna (trakovi), Kovačija, Skladišče rondel, Alcad; AI ozadja z rezervo | 08 | 6 kart, tudi v sobi | 🟡 karte ✅, manjkajo potrjena ozadja | `COMMIT` |
 | **Sklop 4: kampanja** | | | | | | |
 | 12 | kampanja 1–2 | okvir misij (cilji, skripte, zvezdice), 12 misij, 2 šefa | 10, 11 | napredek v `game_saves` | ⬜ | |
 | 13 | kampanja 3–5 | 18 misij, 3 šefi, rjavci, konec | 12 | cela kampanja | ⬜ | |
@@ -273,6 +273,32 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 
 ## Dnevnik sprememb
 
+- **Faza 11 (24. 12. 2026), pripravljene karte 1–6 (videz iz kode; AI ozadja še čakajo potrditev):**
+  - **Odločitve uporabnika:** trakovi tečejo 4 s po strelu; v Kovačiji so ekipe premešane na obeh straneh kladiva; spodkopani stolpi iz rondel ostanejo v zraku; »Samodejno« izbere prizorišče v približno tretjini tekem (samo, če je primerno za število ekip); ozadja najprej dve, nato ostala. **DROP TABLE ostane, kot je** (samo iz zabojev); januarja uporabnik vpraša prijatelje.
+  - **Karte:** `data/maps/{livarna,stiskalnica,valjarna,kovacija,skladisce,alcad}.js`. Livarna ima talino namesto vode (ista pravila, svoj videz, zvok in obvestila), Valjarna šest trakov, Alcad strop in dve etaži z zaboji v obeh.
+  - **Trakovi** (`engine/trakovi.js`): 240 korakov po 0,5 enote (120 enot). Peljejo kovinarje na tleh, mirujoče izstrelke, zaboje, mine in sode; ob steni obstanejo, čez rob padejo. Umiritev počaka nanje, boti jih pri izbiri mesta upoštevajo. Stanje `s.trak` obstaja samo na kartah s trakovi, zato so stari zlati odtisi enaki. `VERSION = 7`.
+  - **Izbirnik:** tri skupine (samodejno, prizorišča s predogledom, naključna ozemlja) v meniju in sobi, opozorilo ob neprimernem številu ekip, ob začetku se karta predstavi. Nastavitev »Ozadja: Slike / Klasična«.
+  - **Popravljeno med delom:** na kakovosti »Nizka« je hala ostala brez stene; kovinar je na koncu traku obvisel na robu; karte so bile sprva predolge, zato so začetna mesta nižje in bližje sredini.
+  - **Simulator** (Kovinar, privzete nastavitve; 60 tekem z 2 ekipama, 6 ekip: 20 tekem v Valjarni in 40 v Skladišču; ❌ = zgrešen cilj):
+
+    | Karta (ekipe) | krogi | cilj | poteze brez škode | cilj | voda ali talina | cilj | ljudje, min | začetnik | ista stran |
+    |---|---|---|---|---|---|---|---|---|---|
+    | Livarna (2) | 12,8 | 8–14 | 49 % | do 50 | 54 % | 35–60 | 15,3 | 67 % ¹ | 40 % |
+    | Stiskalnica (2) | 13,7 | 8–14 | 51 % ❌ | do 50 | 55 % | 30–55 | 16,3 ❌ | 53 % | 53 % |
+    | Kovačija (2) | 9,2 | 8–14 | 33 % | do 50 | 30 % | 20–45 | 11,2 | 53 % | 53 % |
+    | Alcad (2) | 12,6 | 7–13 | 38 % | do 45 | 14 % | do 20 | 15,1 | 58 % | 70 % |
+    | Valjarna (6) | 13,7 ❌ | 7–13 | 41 % | do 60 | 39 % | 25–50 | 18,9 | — | — |
+    | Skladišče rondel (6) | 14,7 ❌ | 7–13 | 45 % | do 60 | 40 % | 30–60 | 20,4 | — | — |
+    | Valjarna (2) | 15,3 | — | 55 % | — | 41 % | — | 19,5 | 40 % | 37 % |
+    | Skladišče rondel (2) | 18,5 | — | 60 % | — | 50 % | — | 22,5 | 50 % | 53 % |
+
+    ¹ V dodatnih 120 tekmah z drugim semenom 57 % (znotraj 95-% intervala 41–59 %), ista stran 52 %, vse drugo enako (12,8 kroga, 50 %, 53 %). V vseh 220 tekmah skupaj ~58 %: majhna prednost začetnika ostaja, na drugih kartah je bila v fazi 10 54 %. Cilj torej v Livarni **ni zanesljivo dosežen**.
+  - **Trajanje:** 4 ekipe na M: Livarna 15,2, Stiskalnica 14,3, Kovačija 11,6 min (cilj do 15; Livarna malo čez). 10 ekip na L: Valjarna 17,9, Skladišče 17,7 min (cilj do 20 ✅). Z 2 ekipama sta Livarna (15,3) in Stiskalnica (16,3) malo čez 15 min, L karti pa sta za dva počasni (19,5 in 22,5), zato je priporočenih 4–10 ekip.
+  - **Orožja:** na nobeni karti nobeno nima več kot 30 % izločitev; največ Kovičnik v Livarni 22 %, Žebljalnik v Alcadu 20 %, Kolut v Stiskalnici in Pozabljena malica v Kovačiji 19 %.
+  - **Boti:** samoizločitev je 0,2–1,3 % potez (največ v Valjarni s 6 ekipami). V Alcadu je kovinar tri svoje poteze zapored brez škode in brez premika obstal 2-krat v 1100 potezah (`m1` 4-krat v 614, Valjarna 14-krat v 684, najdaljši niz 5), torej v hodnikih ne obtiči; v Valjarni je to pogostejše.
+  - **Testi:** 1350/1350, 11 novih ali spremenjenih (`tests/aluminijada-karte.js`): preverjanje kart, zlati odtisi vseh devetih, 50 semen, trakovi (120 ± 2, stena, rob, brez strela, posnetek sredi teka), zaboji v obeh etažah Alcada, delež prizorišč.
+  - **V brskalniku:** vseh šest kart, Valjarna in Livarna do podelitve, soba v 2 zavihkih z osvežitvijo gosta in odhodom hosta med tekom trakov, TV 1280×720, 375×812 in 812×375, zmanjšano gibanje (posnemano), konzola brez napak. Izris na »Srednja«: m1 8,9, Livarna 8,5, Valjarna 9,0 ms.
+  - **Ni preverjeno:** pravi telefon in TV, Safari, prava Supabase, zvoki na posluh, igra ljudi.
 - **Faza 10 (24. 12. 2026), orožja 23–30 in veliko ravnovesje:**
   - **Zgradba:** novi `engine/vozila.js` (viličar in dron kot dejanje `s.dej` s telesom v `s.dej.v`), `engine/bots-vozila.js` in `view/vozila.js`. Stanja so navaden JSON: `u.vir`, `u.pos`, `u.kop`, `s.kava`. Novih sporočil v sobi ni. `VERSION = 6`, zlati odtis `4293688104`;
     odtis tekem s prvimi 12 orožji je nespremenjen.

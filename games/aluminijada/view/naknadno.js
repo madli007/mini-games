@@ -29,12 +29,12 @@ export class Naknadno {
     this.konec = new ShaderPass(new THREE.ShaderMaterial(KONEC)); this.c.addPass(this.konec);      // z ShaderMaterial ostanejo uniformi skupni
   }
   velikost(w, h, dpr) { this.c.setPixelRatio(dpr); this.c.setSize(w, h); this.bloom.setSize(w * dpr / 2, h * dpr / 2); }
-  kakovost(q) { this.bloom.enabled = q.bloom; this.konec.uniforms.uOdsev.value = q.odsev ? 1 : 0; }
+  kakovost(q) { this.bloom.enabled = q.bloom; this.odsev = q.odsev; }
   /** valovi iz učinkov: polmer raste, moč pada. */
-  risi(valovi, gladina) {
+  risi(valovi, gladina, odsev = true) {
     const u = this.konec.uniforms.uVal.value;
     for (let i = 0; i < 3; i++) { const v = valovi[valovi.length - 1 - i]; if (v) { const q = v.t / 0.55; u[i].set(v.x, v.y, v.r * (0.6 + 4.6 * q), 7 * (1 - q) * (1 - q) * Math.min(1.4, v.r / 28)); } else u[i].w = 0; }
-    this.konec.uniforms.uGladina.value = gladina;
+    this.konec.uniforms.uGladina.value = gladina; this.konec.uniforms.uOdsev.value = this.odsev && odsev ? 1 : 0;
     this.c.render();
   }
   dispose() { this.bloom.dispose(); this.konec.dispose(); this.c.dispose(); }

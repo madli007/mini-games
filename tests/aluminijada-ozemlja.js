@@ -1,7 +1,7 @@
 /* Testi za Aluminijado: naključna ozemlja (engine/ozemlja.js) — preverjanje, ponovljivost, led, zaboji pod stropom, izbira karte in koda. */
 import { build, at, LED, TLA } from '../games/aluminijada/engine/terrain.js';
 import { beri, oznaka, ozemlje, preveri, varna, VELIKOSTI, VRSTA, VRSTE } from '../games/aluminijada/engine/ozemlja.js';
-import { jeKarta, karta, MAPS } from '../games/aluminijada/data/maps/index.js';
+import { jeKarta, karta, MAPS, PRIZORISCA } from '../games/aluminijada/data/maps/index.js';
 import { createGame } from '../games/aluminijada/engine/state.js';
 import { step } from '../games/aluminijada/engine/step.js';
 import { dropCrate } from '../games/aluminijada/engine/items.js';
@@ -81,7 +81,8 @@ export function aluminijadaOzemljaTests(test, { eq, ok }) {
   });
   T('izbira karte: samodejno, vrsta, koda, stare nastavitve', () => {
     for (let i = 0; i < 40; i++) ok(jeKarta(izberiKarto('auto', 's' + i, 2, 6)));
-    eq(new Set(Array.from({ length: 60 }, (_, i) => beri(izberiKarto('auto', 's' + i, 2, 6)).vrsta)).size, VRSTE.length, 'samodejno pride do vseh vrst');
+    const samo = n => Array.from({ length: 300 }, (_, i) => izberiKarto('auto', 's' + i, n, 6)), dve = samo(2), roc = dve.filter(id => !beri(id)); eq(new Set(dve.filter(beri).map(id => beri(id).vrsta)).size, VRSTE.length, 'samodejno pride do vseh vrst'); ok(roc.length > 75 && roc.length < 130, 'tretjina prizorišč: ' + roc.length);
+    for (const n of [2, 5, 8]) { const p = new Set(samo(n).filter(id => !beri(id))), prave = PRIZORISCA.filter(m => n >= m.ekipe[0] && n <= m.ekipe[1]).map(m => m.id); eq([...p].sort(), prave.sort(), n + ' ekip'); }
     eq(izberiKarto('o:jama', 'abc', 2, 6), 'o:jama:m:abc'); eq(izberiKarto('o:jama', 'abc', 5, 10), 'o:jama:l:abc'); eq(izberiKarto('m1', 'abc', 9, 18), 'm1');
     eq(izberiKarto('o:zima:s:x1', 'abc', 2, 6), 'o:zima:s:x1'); eq(izberiKarto('o:zima:s:x1', 'abc', 6, 12), 'o:zima:m:x1'); eq(izberiKarto('o:zima:s:x1', 'abc', 10, 20), 'o:zima:l:x1');
     eq(veljavne({ map: 'l1' }).dejansko.map, 'l1', 'stara izbira'); for (const map of ['o:nic', 'o:constructor', 'constructor', 5, null, {}, ['auto']]) eq(veljavne({ map }).map, 'auto', String(map));

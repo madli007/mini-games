@@ -93,6 +93,7 @@ export class Zvok {
       case 'mina': this.play('pisk', 0.9, 1.4, e.x); break;
       case 'opozorilo': this.sirena(1); break;
       case 'konecsihta': this.sirena(3); break;
+      case 'trak': this.play('kljuka', 0.5, 0.6); this.sumenje(0.2, 4, 150, 190, 'bandpass', null, 3, 0.35); this.sumenje(0.07, 4, 1300, 1500, 'bandpass', null, 5, 0.4); break;
       case 'dvig': this.sumenje(0.3, 1.1, 260, 620, 'lowpass', null, 0.6, 0.3); break;
       case 'odboj': if (e.w === 'rondela' || e.w === 'kolut') { this.play('rondela', 0.8, e.w === 'kolut' ? 0.6 : 1 + (e.n || 0) * 0.12, e.x); break; } this.play(snov(e.x, e.y) > 1 ? 'kovina' : 'zemlja', 0.7, 1, e.x); break;
       case 'skok': this.sumenje(0.13, 0.16, 400, 1100, 'bandpass', s.units[e.u].x, 1.2, 0.03); break;
@@ -102,8 +103,8 @@ export class Zvok {
       case 'vrv': this.play('kljuka', 0.8, 1, e.x); this.sumenje(0.16, 0.14, 1200, 2600, 'bandpass', e.x, 2, 0.01); break;
       case 'vrvmimo': this.sumenje(0.2, 0.25, 1500, 500, 'bandpass', e.x, 1.6, 0.02); break;
       case 'spust': this.play('kljuka', 0.35, 1.35, s.units[e.u].x); break;
-      case 'pljusk': this.sumenje(0.35, 0.5, 2400, 500, 'bandpass', e.x, 0.6, 0.01); break;
-      case 'voda': this.sumenje(0.7, 0.9, 2000, 300, 'bandpass', e.x, 0.5, 0.012); this.bas(0.3, 160, 60, 0.3, e.x); break;
+      case 'pljusk': if (s.karta.tekocina === 'talina') { this.sumenje(0.4, 0.8, 6500, 1800, 'highpass', e.x, 0.6, 0.01); break; } this.sumenje(0.35, 0.5, 2400, 500, 'bandpass', e.x, 0.6, 0.01); break;
+      case 'voda': if (s.karta.tekocina === 'talina') { this.sumenje(0.7, 1.6, 7000, 1500, 'highpass', e.x, 0.6, 0.012); this.bas(0.35, 120, 45, 0.5, e.x); break; } this.sumenje(0.7, 0.9, 2000, 300, 'bandpass', e.x, 0.5, 0.012); this.bas(0.3, 160, 60, 0.3, e.x); break;
       case 'orozje': this.play('izbira', 0.5); break;
       case 'poteza': this.play('poteza', 0.45); break;
       default:

@@ -2,8 +2,19 @@
 import s1 from './s1.js';
 import m1 from './m1.js';
 import l1 from './l1.js';
+import livarna from './livarna.js';
+import stiskalnica from './stiskalnica.js';
+import valjarna from './valjarna.js';
+import kovacija from './kovacija.js';
+import skladisce from './skladisce.js';
+import alcad from './alcad.js';
 import { beri, oznaka, ozemlje } from '../../engine/ozemlja.js';
-export const MAPS = { s1, m1, l1 };
+/** Vrstni red je vrstni red v izbirniku; prve tri so iz faz 01–03. */
+export const MAPS = { s1, m1, l1, livarna, stiskalnica, valjarna, kovacija, skladisce, alcad };
+/** Karta ima za vsako velikost največ toliko ekip; izven razpona se vseeno igra. */
+export const primerna = (m, ekip) => ekip >= m.ekipe[0] && ekip <= m.ekipe[1];
+/** Prizorišča iz obratov (faza 11): vsako ima svojo posebnost in ozadje. */
+export const PRIZORISCA = [livarna, stiskalnica, valjarna, kovacija, skladisce, alcad];
 const shramba = new Map(), NAJ = 16;
 /** Ali je oznaka karte veljavna (brez izdelave). */
 export const jeKarta = id => typeof id === 'string' && (Object.hasOwn(MAPS, id) || !!beri(id));

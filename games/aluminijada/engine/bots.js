@@ -340,7 +340,7 @@ class Mislec {
   }
   /** Možni umiki po strelu s tega mesta. */
   * umiki(c, q) {
-    const u = q.units[this.u.id], o = okolje(q), naj = Math.round((c.w.umik ?? B.tRetreat) * S0) - 8, out = [];
+    const u = q.units[this.u.id], o = { ...okolje(q), trak: 1 }, naj = Math.round((c.w.umik ?? B.tRetreat) * S0) - 8, out = [];
     for (const d of [1, -1]) { const p = yield* hodi(o, u, d, naj); for (const k of [0.5, 1]) { const T = p.tocke.filter(v => v.n <= naj * k).pop(); if (T && !out.some(v => v.length === T.n && v.d === d)) { const a = p.keys.slice(0, T.n); a.d = d; out.push(a); } } }
     return out.length ? [...out, null] : [null];
   }
