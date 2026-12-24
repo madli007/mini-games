@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** načrt napisan 23. 12. 2026, narejeno **7/16**, faza 08 je 🟡. Sklop 1 je končan, Odločitev A je **nadaljuj** (24. 12. 2026). Od sklopa 2 (05–08) so narejene faze 05–07; **[08 · objava](08-objava.md) čaka uporabnika** (naslovna slika, prava Supabase, pravi telefon, odločitev za `"live"`). Preizkus z ljudmi je prestavljen na januar 2027 in objave ne zadržuje.
+> **Stanje:** načrt napisan 23. 12. 2026, narejeno **7/16**, faza 08 je 🟡. Sklop 1 je končan, Odločitev A je **nadaljuj** (24. 12. 2026). Od sklopa 2 (05–08) so narejene faze 05–07; **[08 · objava](08-objava.md) čaka uporabnika** (prava Supabase, pravi telefon, odločitev za `"live"`). Preizkus z ljudmi je prestavljen na januar 2027 in objave ne zadržuje.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).

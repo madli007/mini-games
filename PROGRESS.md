@@ -4273,4 +4273,4 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Nagrade huba enkrat na igralca in tekmo (tudi po osvežitvi in menjavi hosta), 10 dosežkov (2 skrita), 8 nalog, zavihek »Moji rezultati«. Dokler je igra `"soon"`, v hub ne pošlje ničesar.
 - Tema igre in naslovna kartica, drsnik za glasnost, okna s fokusom in imenom za bralnike, jasno sporočilo ob nedosegljivem CDN-ju.
 - Testi 1303/1303 (16 novih). V brskalniku uvod z dotikom in tipkovnico, tekme do nagrade, soba treh z osvežitvijo in odhodom hosta, štiri velikosti telefona, konzola brez napak.
-- Čaka uporabnika: potrditev naslovne slike (ni commitana), prava Supabase, pravi telefon, odločitev za `"live"`. Ni preverjeno: igra ljudi (prestavljeno na januar 2027), Safari, zvok na napravah.
+- Čaka uporabnika: prava Supabase, pravi telefon, odločitev za `"live"`. Ni preverjeno: igra ljudi (prestavljeno na januar 2027), Safari, zvok na napravah.
