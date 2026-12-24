@@ -1,6 +1,6 @@
 # Aluminijada 10 — orožja 23–30, vozila, stanja in veliko ravnovesje
 
-> **Stanje:** ⬜ čaka. Predpogoj: 09 ✅ (`978cdea`). Ravnovesje podeduje zgrešene cilje faze 09 (dnevnik v načrtu).
+> **Stanje:** ✅ 24. 12. 2026, commit `4945cd0`. Izmerjeno, zgrešeni cilji in odločitve: dnevnik v [`NACRT.md`](NACRT.md). Predpogoj: 09 ✅ (`978cdea`).
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/10-vozila-stanja.md.«**

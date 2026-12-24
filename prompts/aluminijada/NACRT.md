@@ -99,21 +99,21 @@ kode v `step`. Številke so izhodišče; po fazi 04 jih spreminja samo simulator
 | VPN (Alcad, teleport) | `vpn` | tarča | — | — | 1 | 1 | 03 |
 | Termit (rov navzdol) | `termit` | izstrelek | 35 | rov 14 | 2 | 1 | 09 |
 | Livarski lonec (LLT, vroče kapljice z neba) | `lonec` | tarča | do 45 | 8 / 14 | 1 | 3 | 09 |
-| Stiskalnica (PCP, profil odrine) | `stiskalnica` | bližina | 25 | — | 2 | 1 | 09 |
-| Varilni gorilnik (rov naprej) | `gorilnik` | kopanje | 20 | rov 14 | 3 | 1 | 09 |
-| Gasilni aparat (Servis, odrine) | `gasilnik` | bližina | 10 | — | 2 | 1 | 09 |
+| Stiskalnica (PCP, profil odrine) | `stiskalnica` | bližina | 25 | — | 3 | 1 | 09 |
+| Varilni gorilnik (rov naprej) | `gorilnik` | kopanje | 30 | rov 14 | 4 | 1 | 09 |
+| Gasilni aparat (Servis, odrine) | `gasilnik` | bližina | 12 | — | 3 | 1 | 09 |
 | Folija (naslednji udarec polovičen) | `folija` | stanje | — | — | 2 | 1 | 09 |
 | Dostava iz oblaka (Alcloud, 5 paketov) | `dostava` | tarča | 5 × 15 | 16 / 32 | 1 | 3 | 09 |
 | Požarni zid (Alcad, ustavi izstrelke) | `zid` | gradnja | — | — | 2 | 1 | 09 |
 | Ctrl+Z (Alcad, vrne tla izpred zadnje poteze) | `ctrlz` | tarča | — | polmer 60 | 1 | 2 | 09 |
 | Padalo | `padalo` | gibanje | — | — | 2 | 1 | 09 |
-| Viličar (voziš ga 10 s) | `vilicar` | vozilo | 50 | 30 / 52 | zaboj | — | 10 |
+| Viličar (voziš ga 10 s) | `vilicar` | vozilo | 60 | 32 / 56 | zaboj | 1 | 10 |
 | Dron (Alcad, voziš ga po zraku) | `dron` | vozilo | 45 | 26 / 46 | 1 | 3 | 10 |
 | Virus (Alcad, 8 točk na krog do malice) | `virus` | izstrelek | 8 / krog | — | 1 | 2 | 10 |
-| Posodobitev sistema (Alcad, tarča eno potezo ne hodi) | `posodobitev` | izstrelek | 10 | — | 1 | 2 | 10 |
+| Posodobitev sistema (Alcad, tarča eno potezo ne hodi) | `posodobitev` | izstrelek | 16 | — / 32 | 1 | 2 | 10 |
 | Varnostna kopija (Alcad, enkrat se vrne s 40) | `kopija` | stanje | — | — | 1 | 1 | 10 |
-| DROP TABLE (Alcad, navpičen pas tal izgine) | `droptable` | tarča | padec | pas 30 | zaboj | — | 10 |
-| Mainframe (Alcad, omara trikrat prebije tla) | `mainframe` | tarča | 60 | 34 / 56 | zaboj | — | 10 |
+| DROP TABLE (Alcad, navpičen pas tal izgine) | `droptable` | tarča | padec | pas 22 | zaboj | 4 | 10 |
+| Mainframe (Alcad, omara trikrat prebije tla) | `mainframe` | tarča | 60 | 34 / 56 | zaboj | 1 | 10 |
 | Kava iz avtomata (dva strela po 60 %) | `kava` | stanje | — | — | 1 | 2 | 10 |
 
 - **Ctrl+Z:** na izbranem krogu so tla spet taka kot pred zadnjo potezo. Kovinar, ki bi ostal v tleh, se dvigne na najbližje prosto mesto;
@@ -214,7 +214,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 08 | [**objava**](08-objava.md) | nagrade huba, dosežki, naloge, uvod, naslovna slika, telefon | 06, 07 | pogoj objave (spodaj) | ✅ | `5d1b609`, `521f2e7` |
 | **Sklop 3: orožja in karte** | | | | | | |
 | 09 | [orožja 13–22](09-orozja.md) | 10 novih, med njimi Dostava, Požarni zid in Ctrl+Z | 08 | cilji ravnovesja | ✅ (zgrešeni cilji v dnevniku) | `978cdea` |
-| 10 | [orožja 23–30](10-vozila-stanja.md) | vozila, stanja, zaboji; veliko ravnovesje | 09 | vseh 30 | ⬜ | |
+| 10 | [orožja 23–30](10-vozila-stanja.md) | vozila, stanja, zaboji; veliko ravnovesje | 09 | vseh 30 | ✅ (zgrešeni cilji v dnevniku) | `4945cd0` |
 | 11 | [pripravljene karte 1–6](11-karte.md) | Livarna, Stiskalnica, Valjarna (trakovi), Kovačija, Skladišče rondel, Alcad; AI ozadja z rezervo | 08 | 6 kart, tudi v sobi | ⬜ | |
 | **Sklop 4: kampanja** | | | | | | |
 | 12 | kampanja 1–2 | okvir misij (cilji, skripte, zvezdice), 12 misij, 2 šefa | 10, 11 | napredek v `game_saves` | ⬜ | |
@@ -272,6 +272,87 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 - Kar ni bilo preizkušeno (pravi telefon, ljudje, prava Supabase), zapiši izrecno.
 
 ## Dnevnik sprememb
+
+- **Faza 10 (24. 12. 2026), orožja 23–30 in veliko ravnovesje:**
+  - **Zgradba:** novi `engine/vozila.js` (viličar in dron kot dejanje `s.dej` s telesom v `s.dej.v`), `engine/bots-vozila.js` in `view/vozila.js`. Stanja so navaden JSON: `u.vir`, `u.pos`, `u.kop`, `s.kava`. Novih sporočil v sobi ni. `VERSION = 6`, zlati odtis `4293688104`;
+    odtis tekem s prvimi 12 orožji je nespremenjen.
+  - **Odločitve (uporabnik je sprejel predloge):** virus lahko izloči; viličar se vozi na daljinca, kovinar ostane na mestu; izločitev kovinarja z Varnostno kopijo strelcu ne šteje, dokler ni dokončna; nov dosežek »Polna omarica« (15 različnih orožij), »Cela omarica« ostane; o orožjih, ki ciljev ne dosežejo, odloči uporabnik.
+  - **Krogi uglaševanja** (vsak po 304 tekme na `m1`, 64 z redkimi orožji, 200 z enim dodatnim):
+
+    | Krog | Prej → potem | Razlog |
+    |---|---|---|
+    | 1 | DROP TABLE pas 30 → 22; Viličar škoda 50 → 60, krater 30 → 32, doseg 52 → 56, odriv 270 → 300, hitrost 110 → 125; Gorilnik škoda 20 → 26; Gasilni aparat škoda 10 → 12, doseg 70 → 82; Posodobitev škoda 10 → 16, doseg 28 → 32. Boti: Kovinar uporablja Padalo, Posodobitev je vrednejša | dodaten DROP TABLE dobi 69 % tekem; viličar 4 % in Padalo 0,1 % izbire |
+    | 2 | DROP TABLE pas 22 → 18; Viličar skok 190 → 230; Gorilnik škoda 26 → 30; Gasilni aparat doseg 82 → 92. Boti: Posodobitev še vrednejša, viličar tudi z drugega najboljšega mesta | DROP TABLE 66 %, viličar 6 % |
+    | 3 | DROP TABLE pas 18 → 22 in šele od 3. kroga; Gorilnik hitrost 40 → 48; Gasilni aparat odriv 220 → 260 | ožji pas ni pomagal (72 %), zato raje poznejši krog |
+    | 4 | DROP TABLE od 4. kroga; Gorilnik zaloga 3 → 4; Gasilni aparat in Stiskalnica zaloga 2 → 3 | DROP TABLE 64 %; orožja ob vodi redko dobijo priložnost |
+
+  - **Tekme po uglaševanju** (2 ekipi, Kovinar; minute so ocena za ljudi):
+
+    | Karta | Tekem | Krogi | Minute | Brez škode | Voda | Osnovna skupaj | Zmage začetnika |
+    |---|---|---|---|---|---|---|---|
+    | `m1` | 1200 | 10,0 (prej 7,9) | 12,1 | 43 % | 53 % | 38 % | 53 % |
+    | Griči | 600 | 9,7 | 11,7 | 37 % | 30 % | 41 % | 54 % |
+    | Hala | 600 | 11,5 | 14,0 | 42 % | 28 % | 42 % | 54 % |
+    | Zima | 600 | 10,6 | 12,9 | 40 % | 31 % | 42 % | 54 % |
+    | Stolpi | 600 | 13,2 | 15,9 | 52 % | 64 % | 43 % | 54 % |
+    | `l1` | 60 | 13,4 | 16,2 | 50 % | 58 % | 43 % | 48 % |
+    | `s1` | 60 | 12,1 | 14,7 | 50 % | 72 % | 43 % | 50 % |
+    | Otoki | 60 | 9,5 | 11,5 | 38 % | 50 % | 37 % | 58 % |
+    | Jama | 60 | 11,7 | 13,9 | 50 % | 40 % | 48 % | 57 % |
+
+    4 ekipe (100 tekem) 12,5 min, 10 ekip (30 tekem) 18,3 min. Vodja izmene premaga Vajenca v 98 %, Kovinar Vajenca v 75 %, Mojster Kovinarja v 67 % (po 60 tekem), Vodja Mojstra v 57 % (240 tekem; v prvih 60 50 %).
+  - **Vseh 30 orožij.** Karte kažejo izbiro, ko ga bot ima (krepko = pod ciljem: napadalno 2 %, podporno 0,5 %); izločitve in škoda na potezo na `m1`; zadnji stolpec je delež zmag ekipe z enim kosom več (200 tekem, napaka ±7 točk, cilj do 62 %):
+
+    | Orožje | `m1` | Griči | Hala | Zima | Stolpi | Izločitve | Škoda | En kos več |
+    |---|---|---|---|---|---|---|---|---|
+    | Kovičnik | 18 % | 20 % | 20 % | 19 % | 17 % | 11 % | 18,6 | — |
+    | Sodček | 13 % | 11 % | 11 % | 11 % | 12 % | 8,5 % | 21,6 | — |
+    | Žebljalnik | 5,7 % | 11 % | 9,1 % | 10 % | 3,7 % | 6,5 % | 37,8 | — |
+    | Kovaško kladivo | 2,5 % | 2,7 % | 2,2 % | 2,4 % | **1,8 %** | 8,3 % | 59,9 | — |
+    | Žerjavna kljuka | — | — | — | — | — | — | — | 48 % |
+    | Rondela | 8,7 % | 7,1 % | 7,3 % | 7,7 % | 9,5 % | 4,1 % | 12,9 | — |
+    | Nosilec | 1,8 % | 1,2 % | 1,1 % | 1,4 % | 2,5 % | 0 % | — | 48 % |
+    | Pozabljena malica | 5,6 % | 11 % | 7,8 % | 9,2 % | **1,7 %** | 10 % | 69,8 | 50 % |
+    | Kolut | 5,7 % | 5,1 % | 5 % | 5,6 % | 4,1 % | 8,3 % | 45,1 | 48 % |
+    | Ostružki | 5,5 % | 7,2 % | 7,5 % | 7 % | 5,1 % | 2,8 % | 23,5 | 51 % |
+    | Hrošč | 3,6 % | 3,1 % | 3,4 % | 3,4 % | 5,6 % | 8 % | 58,3 | 47 % |
+    | VPN | 4,9 % | 3,5 % | 4,5 % | 3,7 % | 7,8 % | 0 % | — | 45 % |
+    | Termit | 2,3 % | 2,7 % | 3,8 % | 2,6 % | 5,6 % | 1,4 % | 15,9 | 46 % |
+    | Livarski lonec | 5,5 % | 4,4 % | 4,4 % | 3,7 % | 6,2 % | 2,3 % | 23,4 | 50 % |
+    | Stiskalnica | 2,1 % | **1,4 %** | **1,1 %** | **1,5 %** | **0,8 %** | 7,8 % | 76,9 | 47 % |
+    | Varilni gorilnik | **1,9 %** | **1,5 %** | **1 %** | **1,4 %** | 2,6 % | 2,7 % | 24,9 | 48 % |
+    | Gasilni aparat | 2 % | **1,2 %** | **0,7 %** | **1 %** | **0,7 %** | 7,2 % | 81,4 | 48 % |
+    | Folija | 14 % | 16 % | 15 % | 17 % | 12 % | 0 % | — | 50 % |
+    | Dostava iz oblaka | 6,6 % | 4,8 % | 4,6 % | 4,7 % | 6,8 % | 3,8 % | 30,9 | 49 % |
+    | Požarni zid | 3,7 % | 3 % | 3,7 % | 3,5 % | 5 % | 0 % | — | 48 % |
+    | Ctrl+Z | 2,3 % | 1,2 % | 1,2 % | 1,3 % | 2 % | 0 % | — | 48 % |
+    | Padalo | 1,8 % | 1,2 % | 2,4 % | 1,3 % | 3 % | 0 % | — | 47 % |
+    | Virus | 2,7 % | 2,6 % | 3,1 % | 2,9 % | 2,4 % | 0,1 % | 0,8 | 46 % |
+    | Posodobitev sistema | 2,2 % | 2,8 % | 3,2 % | 2,9 % | 3 % | 0,3 % | 4,5 | 49 % |
+    | Varnostna kopija | 7,2 % | 5,7 % | 6,4 % | 6,9 % | 10 % | 0 % | — | 55 % |
+    | Kava iz avtomata | 17 % | 21 % | 22 % | 19 % | 15 % | 0 % | — | 51 % |
+    | DROP TABLE | 32 % ¹ | — | — | — | — | 0,3 % | 49 | **66 %** |
+    | Mainframe | 38 % ¹ | — | — | — | — | 0,2 % | 54,2 | 57 % |
+    | Viličar | 11 % ¹ | — | — | — | — | 0 % | 30,8 | 55 % |
+    | Dron | 15 % | 13 % | 17 % | 14 % | 16 % | 6,5 % | 41,5 | 50 % |
+
+    ¹ Merjeno v 120 tekmah na `m1`, kjer imata obe ekipi po en kos (`--daj`). Žerjavno kljuko uporabljata samo Mojster in Vodja izmene. Škoda šteje tudi padec v vodo.
+  - **Doseženo:** krogi na `m1`; izločitve (posebno največ 10 %, osnovno 11 % na `m1`); poteze brez škode; voda na kartah s ciljem; trajanje na `m1` (Stolpi 15,9 in `l1` 16,2 min so malo čez 15); izbira redkih; prednost Mainframa in viličarja; težavnosti; Padalo povsod nad 0,5 %.
+  - **Ni doseženo:**
+    - **DROP TABLE:** ekipa z njim dobi 62 % in 66 % v dveh merjenjih po 200 tekem, skupaj 64 % (cilj do 62). Po štirih krogih ostaja v igri samo iz zabojev; **odloči uporabnik**.
+    - **Stiskalnica, Gasilni aparat, Gorilnik:** izbira na skoraj vseh kartah razen `m1` pod 2 % (0,7–1,9 %). Ko jih bot uporabi, naredijo v povprečju 77, 81 in 25 škode, zato so močni ob vodi in redki drugje; dodaten kos ne daje prednosti (47–48 %).
+    - Pod 2 % so v manjših tekih še Kovaško kladivo (`l1`, `s1`, Otoki, Stolpi), Malica (`s1`, Stolpi), Posodobitev (`l1`) ter v Jami Termit, Lonec in Virus. Malica ima v Jami 16 % izločitev (60 tekem, cilj 15).
+    - **Prednost začetnika je majhna, a resnična:** v 3600 tekmah na petih kartah 54 % (±1,6 točke). Prejšnjih 55–62 % je bilo večinoma naključje. A-B-B-A ni uveden (odločitev O11).
+    - **Čas botov:** Kovinar povprečno 124 ms (95 % 178), Mojster 260 (510), Vodja 354 ms (588); cilj 250 in 500 je dosežen samo pri Kovinarju. Kosi nad 5 ms so do 4 na 10.000 in se pri treh ponovitvah istega položaja ne ponovijo (najdaljši 2,8 ms), torej jih povzroča okolje, ne bot.
+  - **Ocena trajanja:** `SKODA` 28 → 26 (umerjeno na 2, 4 in 10 ekip); `OKOLI`, `BOT` in krogi dviga vode ostanejo.
+  - **Preverjeno v brskalniku (offline):** vseh 8 orožij s tipkovnico, dron z miško in dotikom, viličar z gumbi na dotik; TV 1280×720 z 10 ekipami in več stanji; omarica 375×812, 667×375 in 812×375 brez vodoravnega drsenja; soba v 3 zavihkih, kjer sta se gledalec in host, ki je vozil, po osvežitvi vrnila v isto vožnjo; konzola brez napak. Testi 1340/1340.
+  - **Ni preverjeno:** pravi telefon in TV, igra ljudi, Safari in Firefox, zvoki na posluh (tudi ustavitev zanke motorja), prava Supabase; nova orožja razen drona z miško in vsa razen vozil z dotikom.
+  - **Vprašanja za preizkus z ljudmi januarja 2027:**
+    1. Je vožnja viličarja in drona na telefonu prijetna in ali 10 oziroma 8 sekund zadošča?
+    2. Je virus zabaven ali zoprn in ali igralci razumejo, da ga malica ozdravi?
+    3. Se DROP TABLE zdi kot sreča iz zaboja ali kot krivica?
+    4. Je pri Varnostni kopiji jasno, kdo se bo vrnil, kam in zakaj izločitev še ne šteje?
+    5. Je omarica s 30 orožji na telefonu še pregledna in katerih orožij nihče ne uporabi?
 
 - **Faza 09 (24. 12. 2026), orožja 13–22:**
   - **Zgradba:** novi `engine/zid.js`, `zar.js`, `posebna.js` in `dejanje.js` (trajno dejanje `s.dej`, ki ga 10 uporabi za vozili). Kaj orožje potrebuje, piše v podatkih: `cilj` (lega, mesto, nebo, krog), `gumb`, `nadaljuj` (ne konča poteze).

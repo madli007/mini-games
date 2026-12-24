@@ -4290,3 +4290,12 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Popravljena napaka iz žive igre: bot na vrvi je lahko ustavil igro.
 - Testi 1319/1319. V brskalniku vsako orožje s tipkovnico, miško in dotikom, tekma do podelitve, soba s TV-jem in osvežitvijo, telefon v obeh legah.
 - Ni preverjeno: igra ljudi, pravi telefon in TV, Safari, zvok na posluh, prava Supabase. Naslednje: faza 10 ali 11.
+
+## Aluminijada: orožja 23–30 in veliko ravnovesje (serija aluminijada, faza 10, 24. 12. 2026)
+
+- Omarica ima 30 orožij: viličar in dron na daljinca, Virus, Posodobitev sistema, Varnostna kopija, Kava iz avtomata, DROP TABLE in Mainframe. Viličar, DROP TABLE in Mainframe pridejo samo iz zabojev. Nov dosežek »Polna omarica«.
+- Boti uporabljajo vseh 30 orožij in prevzeto vožnjo končajo. `VERSION` je 6.
+- Veliko ravnovesje v štirih krogih: na `m1` 10,0 kroga in 12,1 min (1200 tekem), nobeno posebno orožje čez 10 % izločitev. Simulator ima novi stikali `--daj` in `--eni`.
+- Zgrešeno: DROP TABLE prinese 64 % zmag (cilj do 62, odloči uporabnik); Stiskalnico, Gasilni aparat in Gorilnik boti na večini kart izberejo pod 2 %; začetnik dobi 54 % tekem; Mojster in Vodja izmene razmišljata dlje od cilja. Tabela je v dnevniku načrta.
+- Testi 1340/1340. Soba v 3 zavihkih z osvežitvijo sredi vožnje, TV z 10 ekipami, telefon v obeh legah.
+- Ni preverjeno: pravi telefon in TV, igra ljudi, Safari, zvok na posluh, prava Supabase. Naslednje: faza 11.
