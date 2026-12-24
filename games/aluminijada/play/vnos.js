@@ -1,5 +1,5 @@
 /* ALUMINIJADA — vnos.js: tipkovnica, miška in dotik → isti vnosi za motor { m, c }. Namerjanje: smer potega = smer strela; z miško je dolžina moč, na dotik moč določi držanje gumba »Ogenj«.
-   Orožji z mestom (nosilec, VPN): miška ali prst izbere točko, ↑ ↓ zavrti nosilec, Shift in puščice premikajo točko. */
+   Orožja z mestom (polje cilj): miška ali prst izbere točko, ↑ ↓ zavrti nosilec in zid, Shift in puščice premikajo točko. */
 import { WEAPON, WEAPONS } from '../data/weapons.js';
 import { activeUnit } from '../engine/turn.js';
 import { LEVO, DESNO, SKOK, GOR, DOL } from '../engine/unit.js';
@@ -32,12 +32,12 @@ export class Vnos {
   at(e) { const r = this.c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
   get weapon() { const s = this.h.state(), u = activeUnit(s); return u ? WEAPON[s.teams[u.team].w] : null; }
   /** Orožje z mestom na karti? */
-  get naMesto() { const k = this.weapon?.kind; return k === 'gradnja' || k === 'tarca'; }
+  get naMesto() { return !!this.weapon?.cilj; }
   /** Izbrano mesto { x, y, a } ali predlog pred kovinarjem; null, če ga orožje ne potrebuje. */
   get mesto() {
     if (!this.naMesto) { this.t = null; return null; }
     const u = activeUnit(this.h.state()), w = this.weapon;
-    if (!this.t || this.t.w !== w.id || this.t.u !== u.id) this.t = { w: w.id, u: u.id, x: Math.round(u.x + u.dir * (w.kind === 'gradnja' ? 62 : 110)), y: Math.round(u.y - (w.kind === 'gradnja' ? 20 : 60)), a: 0 };
+    if (!this.t || this.t.w !== w.id || this.t.u !== u.id) this.t = { w: w.id, u: u.id, x: Math.round(u.x + u.dir * { lega: 62, krog: 50 }[w.cilj] || u.x + u.dir * 110), y: Math.round(u.y - (w.cilj === 'lega' ? 20 : w.cilj === 'krog' ? 0 : 60)), a: w.zid ? 4 : 0 };
     return this.t;
   }
   naTocko(p, gor = 0) { const m = this.mesto, w = this.h.cam.toWorld(p.x, p.y - gor); if (m) { m.x = Math.round(w.x); m.y = Math.round(w.y); } }
@@ -159,7 +159,7 @@ export class Vnos {
   }
   /** Premik miške brez gumba: kot od kovinarja proti kazalcu. */
   hover(p) {
-    if (!this.ready || this.locked || this.charge != null) return;
+    if (!this.ready || this.locked || this.charge != null || this.h.state().dej) return;
     if (this.naMesto) { this.src = 'miska'; this.naTocko(p); return; }
     const u = activeUnit(this.h.state()), w = this.h.cam.toWorld(p.x, p.y);
     if (u.m === 'tla' && [...this.held.values()].some(b => b & (LEVO | DESNO))) return;
@@ -174,7 +174,8 @@ export class Vnos {
     for (const b of this.held.values()) m |= b;
     if (!u || !this.h.active()) return { m: 0, c: null };
     if (s.stage !== 'poteza') { this.charge = null; this.aim = null; this.q = []; if (this.locked) this.lock(false); const k = this.konec && s.stage === 'umik'; this.konec = false; return { m, c: k ? { k: 'konec' } : null }; }
-    if (this.naMesto && u.m !== 'vrv') {
+    if (s.dej) { this.aim = null; this.charge = null; this.hold = 0; }                       // med trajnim dejanjem se ne meri
+    else if (this.naMesto && u.m !== 'vrv') {
       const t = this.mesto;
       if (this.shift) {
         t.x += ((m & DESNO ? 1 : 0) - (m & LEVO ? 1 : 0)) * 3; t.y += ((m & DOL ? 1 : 0) - (m & GOR ? 1 : 0)) * 3; m &= ~(LEVO | DESNO | GOR | DOL);

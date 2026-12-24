@@ -7,7 +7,6 @@ import { zaNaprej } from '../play/cakanje.js';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ammo = n => (n < 0 ? '∞' : n);
-const GUMB = { vrv: 'Kljuka', blizina: 'Udari', gradnja: 'Postavi', tarca: 'Prijava', odlozeno: 'Pusti' };
 /** Oznaka strani: črka v barvi strani. */
 export const znakStrani = i => `<i class="al-stran" style="--s:${STRANI[i].barva}">${STRANI[i].znak}</i>`;
 const set = (el, txt) => { if (el.textContent !== String(txt)) el.textContent = txt; };
@@ -52,11 +51,11 @@ export class Hud {
     if (this.wk !== wk) { this.wk = wk; $('#btnWeapon').innerHTML = `<span class="al-weapon__i">${w.icon}</span><span class="al-weapon__n">${esc(w.name)}</span><span class="al-weapon__a">${w.salvo ? (s.salvo || w.salvo) + '×' : ammo(t.ammo[w.id])}</span>`; }
     const roped = u.m === 'vrv';
     $('#btnFuse').classList.toggle('mg-hidden', !w.fuse); set($('#btnFuse'), `⏱ ${t.fuse} s`);
-    $('#fineP').classList.toggle('mg-hidden', !w.moc); $('#fineA').classList.toggle('mg-hidden', !roped && (w.kind === 'tarca' || w.kind === 'odlozeno'));
-    $('#btnFire').disabled = !can || (w.kind !== 'vrv' && u.m !== 'tla');
-    set($('#btnFire'), GUMB[w.kind] || 'Ogenj');
-    set($('#kJump'), roped ? 'Spusti' : '⤒'); $('#kJump').classList.toggle('is-rope', roped);
-    let e = (u.dir > 0 ? aim.a : 512 - aim.a) & 1023; if (e > 512) e -= 1024;
+    $('#fineP').classList.toggle('mg-hidden', !w.moc); $('#fineA').classList.toggle('mg-hidden', !roped && ((w.cilj && w.cilj !== 'lega') || ['odlozeno', 'stanje', 'padalo'].includes(w.kind)));
+    $('#btnFire').disabled = !can || (w.kind === 'padalo' ? u.m === 'pada' : w.kind !== 'vrv' && u.m !== 'tla');
+    const napis = s.dej ? 'Ustavi' : w.gumb || 'Ogenj'; set($('#btnFire'), napis); $('#btnFire').classList.toggle('is-dolg', napis.length > 7);
+    set($('#kJump'), roped ? 'Spusti' : u.m === 'pada' ? 'Odpni' : '⤒'); $('#kJump').classList.toggle('is-rope', roped || u.m === 'pada');
+    let e = (u.dir > 0 ? aim.a : 512 - aim.a) & 1023; if (e > 512) e -= 1024; if (w.rov) e = Math.max(-w.rov.kot, Math.min(w.rov.kot, e));
     if (aim.t && !roped) e = (aim.t.a * 64 + 256) % 512 - 256; set($('#valA'), roped ? 'vrv' : (e * 360 / 1024).toFixed(1).replace('.', ',') + '°'); const moc = Math.round(aim.p); if (this.moc !== moc) { this.moc = moc; set($('#valP'), moc); $('#fineP').style.setProperty('--p', moc / 100); }
     if (this.hintT && performance.now() > this.hintT) { this.hintT = 0; $('#hint').classList.remove('is-on'); }
   }
@@ -82,8 +81,22 @@ export class Hud {
     el.onpointerdown = e => { held = false; clearTimeout(timer); if (e.pointerType !== 'mouse') timer = setTimeout(() => { held = true; show(e); }, 320); };
     el.onpointerup = el.onpointercancel = () => clearTimeout(timer); el.oncontextmenu = e => e.preventDefault();
     el.onclick = e => { if (held) { held = false; return; } const b = e.target.closest('[data-w]'); if (b && b.classList.contains('is-off')) { show(e); return; } if (b) pick(b.dataset.w); if (b || e.target.closest('[data-x]') || e.target === el) this.closeArmory(); };
+    // tipkovnica: puščice po ploščicah, Enter ali preslednica izbere; do kovinarja med tem ne prideta
+    const vse = [...el.querySelectorAll('.al-item')]; (el.querySelector('.al-item.is-on') || vse[0]).focus({ preventScroll: true });
+    el.onkeydown = e => {
+      const k = e.code, i = vse.indexOf(document.activeElement); if (!/^(Arrow|Enter|NumpadEnter|Space)/.test(k)) return;
+      e.stopPropagation(); e.preventDefault();
+      if (!k.startsWith('Arrow')) { if (!e.repeat) document.activeElement.click?.(); return; }
+      let j = i < 0 ? 0 : k === 'ArrowRight' ? Math.min(vse.length - 1, i + 1) : k === 'ArrowLeft' ? Math.max(0, i - 1) : i;
+      if (i >= 0 && (k === 'ArrowUp' || k === 'ArrowDown')) {
+        const r = vse[i].getBoundingClientRect(), d = k === 'ArrowDown' ? 1 : -1; let naj = 1e9;
+        vse.forEach((b, n) => { const q = b.getBoundingClientRect(), dy = (q.top - r.top) * d; if (dy > 8 && dy * 4 + Math.abs(q.left - r.left) < naj) { naj = dy * 4 + Math.abs(q.left - r.left); j = n; } });
+      }
+      vse[j].focus(); show({ target: vse[j] }); vse[j].scrollIntoView({ block: 'nearest' });
+    };
+    el.onkeyup = e => { if (e.code === 'Space') { e.preventDefault(); e.stopPropagation(); } };
   }
-  closeArmory() { $('#armory').classList.add('mg-hidden'); }
+  closeArmory() { const e = $('#armory'); if (e.contains(document.activeElement)) document.activeElement.blur(); e.classList.add('mg-hidden'); }
 
   /** Okno čez igro; vrne element, gumbi imajo data-do. */
   over(html, on, { light = false } = {}) {

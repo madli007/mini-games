@@ -131,7 +131,7 @@ export function aluminijadaMrezaTests(test, { eq, ok }) {
   });
   T('odhod vodje med letom izstrelka: vsi končajo enako, strel se izteče', () => {
     for (const tiho of [true, false]) {
-      const W = svet({ seme: 'let' + tiho, ljudi: 3, ekip: 3 }); let k = null; ok(W.teci(() => (k = ['u1', 'u2'].find(u => W.n.get(u).seja.vir.vrsta === 'clovek' && W.n.get(u).seja.s.shots.length > 0))), 'strel');
+      const W = svet({ seme: 'let9' + tiho, ljudi: 3, ekip: 3 }); let k = null; ok(W.teci(() => (k = ['u1', 'u2'].find(u => W.n.get(u).seja.vir.vrsta === 'clovek' && W.n.get(u).seja.s.shots.length > 0))), 'strel');
       const t = W.n.get(k).seja.poteza; W.odide(k, tiho); ok(W.teci(() => W.seje().every(n => n.poteza > t), 40000), 'poteza se izteče: ' + W.opis()); konec(W, String(tiho));
     }
   });

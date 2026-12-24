@@ -19,6 +19,10 @@ export const B = {
   knockBounce: 0.35, knockSlide: 0.93, knockHit: 0.78, knockStop: 38, skid: 110,
   /* vrv */
   ropeMax: 260, ropeMin: 14, ropeReel: 120, ropeSwing: 300, ropeDamp: 0.9985, ropeV: 420, ropeBounce: 0.45, ropeHooks: 5,
+  /* padalo: hitrost padanja, veter (enot/s na točko), krmiljenje, hitrost padca, pri kateri se v roki odpre samo */
+  chuteV: 75, chuteWind: 6, chuteSteer: 40, chuteAuto: 260,
+  /* žar na tleh: škoda na obračun in doseg */
+  emberDmg: 8, emberR: 12,
   /* izstrelki */
   windA: 11,              // pospešek na točko vetra
   shotMax: 1200,          // korakov, potem izgine

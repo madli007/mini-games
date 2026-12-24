@@ -2,7 +2,9 @@
    Stanje samo bere; pot izstrelka napove na kopiji izstrelka. */
 import { activeUnit } from '../engine/turn.js';
 import { flyShot } from '../engine/shots.js';
-import { WEAPON } from '../data/weapons.js';
+import { WEAPON, WEAPONS } from '../data/weapons.js';
+
+const NEBO = new Set(WEAPONS.filter(w => w.nebo).map(w => w.nebo.w));
 
 const vaga = e => 1 + (e.r || 0) / 60 + (e.hits || []).reduce((n, h) => n + h[1], 0);
 
@@ -14,7 +16,9 @@ export class Reziser {
   dogodki(s, list) {
     for (const e of list) {
       let v = 0, t = 1.1, x = e.x, y = e.y;
-      if (e.e === 'eksplozija' || e.e === 'zarek' || e.e === 'zamah') { v = vaga(e); if (e.hits.length) { const u = s.units[e.hits.reduce((a, b) => (b[1] > a[1] ? b : a))[0]]; x = (x + u.x) / 2; y = (y + u.y - 11) / 2; } }
+      if (e.e === 'eksplozija' || e.e === 'zarek' || e.e === 'zamah' || e.e === 'zadetek') { v = vaga(e); if (e.hits.length) { const u = s.units[e.hits.reduce((a, b) => (b[1] > a[1] ? b : a))[0]]; x = (x + u.x) / 2; y = (y + u.y - 11) / 2; } }
+      else if (e.e === 'uporaba' && WEAPON[e.w].cilj && WEAPON[e.w].cilj !== 'nebo') { v = 8; t = 1.6; }
+      else if (e.e === 'zidzadet') { v = 10; t = 1.1; }
       else if (e.e === 'zaboj') { v = 6; t = 2.4; y += 90; }
       else if (e.e === 'poberi' || e.e === 'skokvpn') { v = 4; t = 0.8; }
       else if (e.e === 'voda') { v = 60; t = 1.4; }
@@ -41,6 +45,7 @@ export class Reziser {
       // če oba ne gresta v kader, ima prednost izstrelek
       const kx = Math.min(0.5, w * 0.32 / auto / Math.max(1, dx)), ky = Math.min(0.5, h * 0.3 / auto / Math.max(1, dy));
       cam.follow(q.x + (c.x - q.x) * kx, q.y + (c.y - q.y) * ky, 6);
+      if (NEBO.has(q.w)) { let a = q.x, b = q.x; for (const z of s.shots) { a = Math.min(a, z.x); b = Math.max(b, z.x); } auto = 0.9; cam.follow((a + b) / 2, c.y - 90, 6); }      // pošiljke z neba: pogled na kraj, kamor padejo
       if (!this.prosto) cam.manual = false;
     } else {
       this.cilj = null;

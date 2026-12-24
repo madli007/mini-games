@@ -1,6 +1,6 @@
 /* ALUMINIJADA — zvok.js: zvoki iz dogodkov motorja: vzorci Kenney (sounds/) in sintetizirani poki, izstrelek, voda, vrv; brez vzorca ostane sintetični ton. */
-const VZORCI = ['korak1', 'korak2', 'korak3', 'korak4', 'kovina', 'zemlja', 'kamenje', 'plosca', 'udarec', 'padec', 'zebelj', 'kljuka', 'klik', 'izbira', 'ura', 'poteza', 'zmaga', 'izenaceno', 'rondela', 'les', 'poberi', 'zavrnjeno', 'prijava', 'pisk'];
-const TON = { korak1: [160, 0.04], korak2: [140, 0.04], korak3: [260, 0.03], korak4: [230, 0.03], kovina: [820, 0.12], zemlja: [110, 0.09], kamenje: [90, 0.2], plosca: [300, 0.25], udarec: [80, 0.18], padec: [100, 0.14], zebelj: [500, 0.1], kljuka: [1200, 0.08], klik: [500, 0.04], izbira: [640, 0.06], ura: [900, 0.05], poteza: [660, 0.18], zmaga: [660, 0.7], izenaceno: [330, 0.7], rondela: [1100, 0.2], les: [210, 0.12], poberi: [780, 0.16], zavrnjeno: [190, 0.14], prijava: [600, 0.25], pisk: [980, 0.1] };
+const VZORCI = ['korak1', 'korak2', 'korak3', 'korak4', 'kovina', 'zemlja', 'kamenje', 'plosca', 'udarec', 'padec', 'zebelj', 'kljuka', 'klik', 'izbira', 'ura', 'poteza', 'zmaga', 'izenaceno', 'rondela', 'les', 'poberi', 'zavrnjeno', 'prijava', 'pisk', 'polje', 'blago', 'lonec', 'profil', 'nazaj'];
+const TON = { korak1: [160, 0.04], korak2: [140, 0.04], korak3: [260, 0.03], korak4: [230, 0.03], kovina: [820, 0.12], zemlja: [110, 0.09], kamenje: [90, 0.2], plosca: [300, 0.25], udarec: [80, 0.18], padec: [100, 0.14], zebelj: [500, 0.1], kljuka: [1200, 0.08], klik: [500, 0.04], izbira: [640, 0.06], ura: [900, 0.05], poteza: [660, 0.18], zmaga: [660, 0.7], izenaceno: [330, 0.7], rondela: [1100, 0.2], les: [210, 0.12], poberi: [780, 0.16], zavrnjeno: [190, 0.14], prijava: [600, 0.25], pisk: [980, 0.1], polje: [260, 0.5], blago: [180, 0.12], lonec: [420, 0.3], profil: [130, 0.25], nazaj: [740, 0.3] };
 
 export class Zvok {
   /** nacin: 'vse' | 'opozorila' (samo opozori(): na vrsti si, zadnje sekunde) | 'nic' */
@@ -51,9 +51,18 @@ export class Zvok {
       case 'strel': if (e.w === 'kovicnik') { this.sumenje(0.55, 0.55, 900, 3200, 'bandpass', e.x, 0.8, 0.02); this.bas(0.4, 210, 70, 0.16, e.x); } else { this.sumenje(0.22, 0.22, 500, 1500, 'bandpass', e.x, 1, 0.05); } break;
       case 'eksplozija': this.pok(e.r, e.x); break;
       case 'zarek': this.sumenje(0.5, 0.12, 5000, 900, 'lowpass', e.x0); this.play('zebelj', 0.8, 1.1, e.x); break;
-      case 'zamah': this.sumenje(0.3, 0.2, 500, 1600, 'bandpass', e.x, 1.2, 0.06); if (e.hits.length) { this.play('plosca', 0.9, 0.9, e.x); this.play('udarec', 0.9, 1, e.x); } break;
+      case 'zamah':
+        if (e.w === 'stiskalnica') { this.play('profil', 1, 0.9, e.x); this.bas(0.5, 130, 50, 0.22, e.x); if (e.hits.length) this.play('udarec', 0.9, 1, e.x); break; }
+        if (e.w === 'gasilnik') { this.sumenje(0.6, 0.8, 5200, 1500, 'bandpass', e.x, 0.5, 0.03); break; }
+        this.sumenje(0.3, 0.2, 500, 1600, 'bandpass', e.x, 1.2, 0.06); if (e.hits.length) { this.play('plosca', 0.9, 0.9, e.x); this.play('udarec', 0.9, 1, e.x); } break;
       case 'odlozeno': this.play(e.w === 'hrosc' ? 'zebelj' : 'padec', 0.5, e.w === 'hrosc' ? 1.7 : 1.1, e.x); break;
       case 'razlet': this.sumenje(0.45, 0.25, 7000, 1500, 'highpass', e.x); this.play('rondela', 0.7, 1.5, e.x); break;
+      case 'uporaba': this.uporaba(e); break;
+      case 'vname': this.sumenje(0.5, 1.6, 3800, 700, 'bandpass', e.x, 0.6, 0.05); this.bas(0.4, 160, 60, 0.3, e.x); break;
+      case 'zadetek': this.play('udarec', 0.7, 1.1, e.x); break;
+      case 'zidzadet': this.play('polje', 0.9, 1.5, e.x); break;
+      case 'strgana': this.play('blago', 0.9, 1.3, e.x); this.sumenje(0.25, 0.2, 7000, 3000, 'highpass', e.x); break;
+      case 'odpeto': this.play('blago', 0.6, 1.2, s.units[e.u].x); break;
       case 'zgrajeno': this.play('plosca', 0.9, 0.75, e.x); this.play('kovina', 0.7, 0.7, e.x); break;
       case 'skokvpn': this.play('prijava', 0.8, 1, e.x); break;
       case 'zavrnjeno': this.play('zavrnjeno', 0.6); break;
@@ -79,6 +88,14 @@ export class Zvok {
       default:
     }
   }
+  uporaba(e) {
+    if (e.w === 'zid') this.play('polje', 0.9, 1, e.x);
+    else if (e.w === 'ctrlz') { this.play('nazaj', 0.9, 1, e.x); this.sumenje(0.3, 0.6, 500, 3200, 'bandpass', e.x, 1, 0.3); }
+    else if (e.w === 'folija' || e.w === 'padalo') this.play('blago', 0.9, e.w === 'folija' ? 1.15 : 0.8, e.x);
+    else if (e.w === 'lonec') this.play('lonec', 0.9, 0.85);
+    else if (e.w === 'dostava') this.play('prijava', 0.7, 1.3);
+    else if (e.w === 'gorilnik') this.sumenje(0.4, 0.5, 700, 3000, 'bandpass', e.x, 0.8, 0.08);
+  }
   /** Tovarniška sirena: n zavijanj. */
   sirena(n) {
     if (!this.ctx || !this.on || this.ctx.state !== 'running') return;
@@ -87,7 +104,7 @@ export class Zvok {
     o.connect(f).connect(e).connect(this.izhod(0.35)); o.start(t); o.stop(t + n * 1.1 + 0.05);
   }
   /** Pisk sprožene mine in ure pri malici (kliče tekma ob koraku). */
-  odstevaj(s) { for (const i of s.items) if (i.t > 0 && i.k === 'mina' && i.t % (i.t < 60 ? 10 : 20) === 0) this.play('pisk', 0.5, 1.6, i.x); for (const q of s.shots) if (q.w === 'malica' && q.fuse % 60 === 0) this.play('ura', 0.8, q.fuse <= 60 ? 1.4 : 1, q.x); else if (q.w === 'hrosc' && q.lez && q.t % 9 === 0) this.play('zebelj', 0.12, 2.2, q.x); }
+  odstevaj(s) { if (s.dej && s.t % 12 === 0) this.sumenje(0.3, 0.3, 2600, 2100, 'bandpass', s.units[s.active].x, 0.7, 0.05); for (const i of s.items) if (i.t > 0 && i.k === 'mina' && i.t % (i.t < 60 ? 10 : 20) === 0) this.play('pisk', 0.5, 1.6, i.x); for (const q of s.shots) if (q.w === 'malica' && q.fuse % 60 === 0) this.play('ura', 0.8, q.fuse <= 60 ? 1.4 : 1, q.x); else if (q.w === 'hrosc' && q.lez && q.t % 9 === 0) this.play('zebelj', 0.12, 2.2, q.x); }
   korak(x, snov) { this.play((snov > 1 ? ['korak3', 'korak4'] : ['korak1', 'korak2'])[Math.random() * 2 | 0], 0.28, 1.15, x); }
   destroy() { for (const t of ['pointerdown', 'keydown']) removeEventListener(t, this.odpri, { capture: true }); setTimeout(() => this.ctx?.close().catch(() => {}), 60); }
 }

@@ -32,9 +32,10 @@ export function nagib(u) { const a = u.a * TAU / 1024; let e = -(u.dir > 0 ? a :
 
 /** Kje so roke na orožju (vzdolž cevi, prečno). */
 const PRIJEM = { kovicnik: [[0, 3.4], [5.2, 3]], sodcek: [[5, 1.8], [8, 3.6]], zebljalnik: [[0.8, 3.4], [5.6, 2.6]], kladivo: [[-1.4, 0], [3.4, 0]], kljuka: [[0.4, 1], [4.4, 1.2]],
-  rondela: [[4.6, 2.4], [8.4, 3.6]], ostruzki: [[5, 2], [8, 3.6]], malica: [[4.6, 2.6], [8.6, 3.2]], kolut: [[4.4, 3.6], [9, 4.6]], nosilec: [[1, 1.4], [7.4, 1.6]], hrosc: [[5, 2.6], [8, 3]], vpn: [[4.4, 3], [8.4, 3]] };
+  rondela: [[4.6, 2.4], [8.4, 3.6]], ostruzki: [[5, 2], [8, 3.6]], malica: [[4.6, 2.6], [8.6, 3.2]], kolut: [[4.4, 3.6], [9, 4.6]], nosilec: [[1, 1.4], [7.4, 1.6]], hrosc: [[5, 2.6], [8, 3]], vpn: [[4.4, 3], [8.4, 3]],
+  termit: [[5, 2], [8, 3.6]], lonec: [[4.4, 3], [8.4, 3]], stiskalnica: [[0, 3.4], [5.4, 3.2]], gorilnik: [[-0.6, 2.6], [4, 2]], gasilnik: [[1, 3.4], [6.4, 1.4]], folija: [[4.6, 2.4], [8.4, 3]], dostava: [[4.4, 3], [8.4, 3]], zid: [[4.4, 3], [8.4, 3]], ctrlz: [[4.4, 3], [8.4, 3]], padalo: [[4.6, 2.6], [8.4, 3]] };
 /** Orožja, ki jih drži pred seboj in vrže ali odloži: po uporabi izginejo iz rok. */
-const METNO = ['sodcek', 'rondela', 'ostruzki', 'malica', 'kolut', 'hrosc', 'nosilec', 'vpn'], MIRNO = ['malica', 'hrosc', 'nosilec', 'vpn'];
+const METNO = ['sodcek', 'rondela', 'ostruzki', 'malica', 'kolut', 'hrosc', 'nosilec', 'vpn', 'termit', 'folija', 'padalo'], MIRNO = ['malica', 'hrosc', 'nosilec', 'vpn', 'lonec', 'folija', 'dostava', 'zid', 'ctrlz', 'padalo'];
 
 /** Drža kovinarja. o = { orozje: id | null, zmaga: boolean } */
 export function poza(v, u, o = {}) {
@@ -47,7 +48,7 @@ export function poza(v, u, o = {}) {
     boky += Math.abs(Math.sin(f)) * -0.8 * h; trup = 0.1 * h; glava = Math.sin(f * 2) * 0.05 * h;
   }
   const y0 = boky;
-  if (u.m === 'zrak') {
+  if (u.m === 'zrak' || u.m === 'pada') {
     const gor = v.dy < 0 ? 1 : 0, k = clamp(v.dy / 200, -1, 1);
     noge[0] = [-2.8, -2.2 - gor, 0.5]; noge[1] = [2.6, -1 - gor * 2, -0.2 - gor * 0.3]; trup = gor ? 0.12 : -0.05;
     roke[0] = [-5.6, -10.6 - k * 3]; roke[1] = [5.6, -11 - k * 3]; glava = -k * 0.15;
@@ -62,7 +63,7 @@ export function poza(v, u, o = {}) {
   if (v.stisk > 0) { const k = Math.sin(v.stisk * Math.PI) * v.stisk; p.sy = 1 - 0.2 * k; p.sx = 1 + 0.14 * k; }
   if (v.zadet > 0 && u.m === 'tla') { trup -= v.zadet * 0.35; glava -= v.zadet * 0.3; p.izraz = 'au'; }
   // orožje v rokah
-  if (o.orozje && u.m !== 'vrv' && u.m !== 'leti' && PRIJEM[o.orozje]) {
+  if (o.orozje && u.m !== 'vrv' && u.m !== 'leti' && u.m !== 'pada' && PRIJEM[o.orozje]) {
     let e = MIRNO.includes(o.orozje) ? 0.12 : v.kot, d = -v.sunek * v.sunek * 3.4, lx = 0, ly = -11 + (boky - y0);
     if (o.orozje === 'kladivo') { const k = v.zamah; e += k > 0.72 ? -1.9 * (1 - k) / 0.28 : k > 0 ? 0.9 * Math.sin((k / 0.72) * Math.PI) * (k / 0.72) : -0.55; }
     if (METNO.includes(o.orozje) && v.sunek > 0) d = 0;

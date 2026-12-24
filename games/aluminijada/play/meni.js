@@ -87,7 +87,7 @@ export class Meni {
       <button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" data-a="start" id="go">Začni tekmo</button></section>`;
   }
   vadba() {
-    return `<section class="mg-card"><h2 class="mg-title">Vadba</h2><p>En sam kovinar, vseh 12 orožij brez omejitve in brez ure. Preizkusi hojo, vrv, veter in mesto za nosilec.</p>${izbirnikHTML(this.v.map, this.idKarte)}
+    return `<section class="mg-card"><h2 class="mg-title">Vadba</h2><p>En sam kovinar, vsa orožja brez omejitve in brez ure. Preizkusi hojo, vrv, veter in orožja, ki potrebujejo mesto na karti.</p>${izbirnikHTML(this.v.map, this.idKarte)}
       <button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" data-a="vadba" id="go">Začni vadbo</button></section>${this.upravljanje()}`;
   }
   /** Statistika tekem, v katerih na tej napravi igra en sam človek, in dosežki. */
@@ -100,10 +100,10 @@ export class Meni {
   }
   upravljanje() {
     return `<section class="mg-card"><h2 class="mg-title">Upravljanje</h2><div class="mg-grid mg-grid--2 al-help"><div><b>Tipkovnica in miška</b><ul><li><kbd>A</kbd> <kbd>D</kbd> ali <kbd>←</kbd> <kbd>→</kbd> hoja</li><li><kbd>Enter</kbd> ali <kbd>W</kbd> skok, dvakrat visok skok</li><li><kbd>↑</kbd> <kbd>↓</kbd> ali miška: namerjanje</li><li>drži <kbd>preslednico</kbd> za moč in spusti</li><li>ali z miško potegni v smer strela, nato klikni</li><li><kbd>Q</kbd> ali desni klik: omarica, <kbd>1</kbd>–<kbd>9</kbd> pogosta orožja, <kbd>T</kbd> vžigalnik</li><li><kbd>K</kbd> po strelu: končaj umik</li><li>kolesce in vlečenje z desnim gumbom: pogled</li></ul></div>
-      <div><b>Telefon</b><ul><li>gumbi levo: hoja in skok</li><li>potegni po polju: smer strela, ▲ ▼ jo fino nastavita</li><li>drži »Ogenj« za moč in spusti</li><li>dva prsta: pogled in povečava</li></ul><b>Kljuka (vrv)</b><ul><li>← → niha, ↑ ↓ krajša in daljša, skok spusti</li><li>do 5 pripetij zapored, dokler se ne dotakneš tal</li></ul><b>Nosilec in VPN</b><ul><li>z miško ali prstom izberi mesto: zeleno gre, rdeče ne</li><li>↑ ↓ zavrti nosilec, <kbd>Shift</kbd> in puščice premikajo mesto</li></ul></div></div></section>`;
+      <div><b>Telefon</b><ul><li>gumbi levo: hoja in skok</li><li>potegni po polju: smer strela, ▲ ▼ jo fino nastavita</li><li>drži »Ogenj« za moč in spusti</li><li>dva prsta: pogled in povečava</li></ul><b>Kljuka (vrv)</b><ul><li>← → niha, ↑ ↓ krajša in daljša, skok spusti</li><li>do 5 pripetij zapored, dokler se ne dotakneš tal</li></ul><b>Orožja z mestom na karti</b><ul><li>z miško ali prstom izberi mesto: zeleno gre, rdeče ne</li><li>↑ ↓ zavrti nosilec in požarni zid, <kbd>Shift</kbd> in puščice premikajo mesto</li></ul><b>Omarica</b><ul><li>po njej se premikaš s puščicami, <kbd>Enter</kbd> izbere</li></ul></div></div></section>`;
   }
   pravila() {
-    const { esc } = this.o, st = w => [w.salvo ? `${w.salvo} × ${w.dmg}` : w.drobci ? `${w.drobci.n} × ${w.dmg}` : w.dmgMin ? `${w.dmgMin}–${w.dmg}` : w.dmg || '—', w.ammo < 0 ? '∞' : w.ammo, w.od + '. krog'];
+    const { esc } = this.o, st = w => [w.salvo ? `${w.salvo} × ${w.dmg}` : w.drobci || w.nebo ? `${(w.drobci || w.nebo).n} × ${w.dmg}` : w.dmgMin ? `${w.dmgMin}–${w.dmg}` : w.dmg || 'brez', w.ammo < 0 ? '∞' : w.ammo, w.od + '. krog'];
     return `<section class="mg-card"><h2 class="mg-title">Pravila</h2><ul class="al-pravila">
       <li><b>Cilj:</b> zadnja ekipa (ali stran) z živim kovinarjem zmaga. Kdor pade v vodo, je takoj izločen.</li>
       <li><b>Poteza:</b> premakni se, izberi orožje, pomeri in ustreli. Po strelu imaš nekaj sekund za umik. Če med potezo dobiš škodo, je poteze konec.</li>
@@ -114,6 +114,8 @@ export class Meni {
       <li><b>Tla:</b> zemlja se koplje, kovina ima manjši krater, jeklo je neuničljivo.</li>
       <li><b>Konec šihta:</b> po izbranem krogu (običajno 12.) se voda dvigne po vsaki potezi.</li>
       <li><b>Strani:</b> soigralci zmagajo skupaj, tudi če je kdo že izločen. Škoda soigralcu ne šteje v tvojo statistiko.</li>
+      <li><b>Žar</b> Livarskega lonca opeče vsakogar, ki ob obračunu stoji na njem (8 točk). Po dveh obračunih ugasne.</li>
+      <li><b>Poteze ne končajo</b> Kljuka, Folija, Ctrl+Z in Padalo: po njih lahko še ustreliš.</li>
       <li><b>Prva poteza:</b> ekipa, ki začne tekmo, v njej še nima VPN.</li></ul><button type="button" class="mg-btn mg-btn--small al-uvodgumb" data-a="uvod">Ponovi uvod</button></section>
       <section class="mg-card"><h2 class="mg-title">Orožja</h2>${SKUPINE.map(([k, ime]) => `<h3 class="al-sk">${ime}</h3><ul class="al-orozja">${WEAPONS.filter(w => w.sk === k).map(w => { const [a, b, c] = st(w); return `<li><i aria-hidden="true">${w.icon}</i><div><b>${esc(w.name)}</b><span>${esc(w.opis)}</span><small>škoda ${a} · zaloga ${b} · ${w.od > 1 ? 'od ' + c.replace(' krog', ' kroga') : 'od začetka'}</small></div></li>`; }).join('')}</ul>`).join('')}</section>${this.upravljanje()}`;
   }

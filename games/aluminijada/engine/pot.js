@@ -1,4 +1,4 @@
-/* ALUMINIJADA — pot.js: kam lahko pride kovinar — hoja s skoki in zamahi z vrvjo, preizkušeni na kopiji kovinarja z istim gibanjem kot v igri.
+/* ALUMINIJADA — pot.js: kam lahko pride kovinar — hoja s skoki, zamahi z vrvjo in skoki s padalom, preizkušeni na kopiji kovinarja z istim gibanjem kot v igri.
    Pot je seznam vnosov { m, c } in točke, kjer se da varno ustaviti. */
 import { B } from '../data/balance.js';
 import { at, LED } from './terrain.js';
@@ -8,10 +8,10 @@ import { bodyDist } from './shots.js';
 
 const V = m => ({ m, c: null });
 /** Okolje za varnost poti. */
-export const okolje = s => ({ T: s.T, W: s.W, voda: s.water, mine: s.items.filter(i => i.k === 'mina').map(i => [i.x, i.y - 3]), zaboji: s.items.filter(i => i.k === 'zaboj') });
+export const okolje = s => ({ T: s.T, wind: s.wind, W: s.W, voda: s.water, mine: s.items.filter(i => i.k === 'mina').map(i => [i.x, i.y - 3]), zaboji: s.items.filter(i => i.k === 'zaboj') });
 const varno = (o, u) => u.y < o.voda - 9 && u.x > 10 && u.x < o.W - 10 && !o.mine.some(([x, y]) => bodyDist(u, x, y) < B.mineNear + 3);
 /** Premik kopije; vrne false ob škodi. */
-function korak(o, u, m, press) { const ev = []; moveUnit({ T: o.T }, u, m, press, ev); return !ev.some(e => e.e === 'padec'); }
+function korak(o, u, m, press) { const ev = []; moveUnit(o, u, m, press, ev); return !ev.some(e => e.e === 'padec'); }
 /** Do pristanka; vrne seznam tipk ali null, če to ni varno. */
 function pristani(o, u, m, keys, naj = 170) {
   for (let i = 0; i < naj && u.m !== 'tla'; i++) { if (!korak(o, u, m, 0) || u.y > o.voda - 9) return null; keys.push(V(m)); }
@@ -63,12 +63,29 @@ export function* zamahi(o, u0) {
     let ok = true;
     const giblji = k => { moveRope(env, u, k, 0, []); ok = ok && u.m === 'vrv' && u.y < o.voda - 14; keys.push(V(k)); };
     // prvi korak vrvi gre v istem vnosu kot met kljuke
-    moveRope(env, u, 0, 0, []);
+    moveRope(env, u, 0, 0, []); ok = u.m === 'vrv';      // ob tleh se vrv lahko spusti že v prvem koraku
     for (let i = 0; i < gor && ok; i++) giblji(m | GOR);
     for (let i = 0; i < niha && ok; i++) giblji(m);
     if (!ok) { yield null; continue; }
     release(u, []); keys.push(V(SKOK));
     if (pristani(o, u, m, keys, 240) && varno(o, u) && Math.abs(u.x - u0.x) + Math.abs(u.y - u0.y) > 40) yield { keys, n: keys.length, x: u.x, y: u.y, u: { ...u }, zaboji: 0, vrv: 1 };
     else yield null;
+  }
+}
+
+/** Skoki s padalom: do roba, čezenj in s krmiljenjem do varnega pristanka. Vsak je { keys, n, x, y, u, pad: 1 } ali null. */
+export function* spadalom(o, u0, naj) {
+  for (const d of [1, -1]) {
+    const p = hoja(o, u0, d, naj), t = p.tocke[p.tocke.length - 1], m = d > 0 ? DESNO : LEVO; yield null;
+    // odskok z zadnjega varnega mesta: naravnost čez rob ali s skokom
+    for (const skoci of [0, 1]) for (const smer of [m, 0, d > 0 ? LEVO : DESNO]) {
+      const u = { ...(t ? t.u : u0), hooks: 0 }, keys = [...p.keys.slice(0, t ? t.n : 0), { m: 0, c: { k: 'orozje', id: 'padalo' } }], y0 = u.y; let ok = true, n = 0;
+      korak(o, u, 0, 0);
+      while (ok && n++ < 45 && !(u.m === 'zrak' && u.vy > 60)) { const s = skoci && n === 1 ? SKOK : 0; ok = korak(o, u, m | s, s); keys.push(V(m | s)); }
+      if (!ok || u.m !== 'zrak' || u.y > o.voda - 40) continue;
+      u.m = 'pada'; u.skok = 0; u.j = 0; korak(o, u, smer, 0); keys.push({ m: smer, c: { k: 'ogenj' } });
+      if (pristani(o, u, smer, keys, 420) && varno(o, u) && u.y - y0 > 60) yield { keys, n: keys.length, x: u.x, y: u.y, u: { ...u }, zaboji: 0, pad: 1 };
+      else yield null;
+    }
   }
 }

@@ -44,7 +44,7 @@ export const zaNaprej = (s, ekipa, w) => (s.teams[ekipa]?.ammo[w.id] ?? 0) !== 0
 /** Ukaz za vnaprej izbrano orožje ob začetku poteze; null, če ga ni več, še ni odprto ali je že v roki. */
 export function ukazVnaprej(s, ekipa, id) {
   const u = activeUnit(s);
-  if (!id || !Object.hasOwn(WEAPON, id) || !u || u.team !== ekipa || s.stage !== 'poteza' || s.salvo || u.m === 'vrv') return null;
+  if (!id || !Object.hasOwn(WEAPON, id) || !u || u.team !== ekipa || s.stage !== 'poteza' || s.salvo || s.dej || u.m === 'vrv') return null;
   return s.teams[ekipa].w !== id && canUse(s, ekipa, WEAPON[id]) ? { k: 'orozje', id } : null;
 }
 /** Ali so vsi prisotni ljudje izločeni in igrajo samo še boti? sedezi = [{ uid }], ods = odsotni po sedežih. */

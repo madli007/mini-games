@@ -32,13 +32,13 @@ const run = (s, n, stop) => { const ev = []; for (let i = 0; i < n; i++) { const
 const has = (ev, k) => ev.filter(e => e.e === k);
 /** Naključni vnosi, tudi za orožja z mestom; blizu kovinarja, da nosilec včasih uspe. */
 function* chaos(seed, W = 2400) {
-  const r = { rng: seedOf(seed) };
+  const r = { rng: seedOf(seed) }; let s = null;
   for (;;) {
     const m = [0, LEVO, DESNO, LEVO, DESNO, LEVO | GOR, DESNO | GOR, DESNO | DOL][int(r, 0, 7)], n = int(r, 4, 50);
     for (let i = 0; i < n; i++) {
       const q = int(r, 0, 99);
-      const c = q < 2 ? { k: 'orozje', id: WEAPONS[int(r, 0, WEAPONS.length - 1)].id } : q === 2 ? { k: 'ogenj', a: int(r, 0, 1023), p: int(r, 20, 100) } : q === 3 ? { k: 'cas', n: int(r, 1, 5) } : q < 6 ? { k: 'tarca', x: int(r, 0, W), y: int(r, 60, 640), a: int(r, 0, 7) } : null;
-      yield { m: m | (int(r, 0, 24) === 0 ? SKOK : 0), c };
+      const c = q < 2 ? { k: 'orozje', id: WEAPONS[int(r, 0, WEAPONS.length - 1)].id } : q === 2 ? { k: 'ogenj', a: int(r, 0, 1023), p: int(r, 20, 100) } : q === 3 ? { k: 'cas', n: int(r, 1, 5) } : q < 6 ? s?.ops?.length && int(r, 0, 3) === 0 ? { k: 'tarca', x: Math.round(s.ops.at(-1).x), y: Math.round(s.ops.at(-1).y), a: 0 } : s?.active >= 0 && int(r, 0, 1) ? { k: 'tarca', x: Math.round(me(s).x) + int(r, -120, 120), y: Math.max(5, Math.round(me(s).y) - int(r, 0, 120)), a: int(r, 0, 7) } : { k: 'tarca', x: int(r, 0, W), y: int(r, 60, 640), a: int(r, 0, 7) } : null;
+      s = yield { m: m | (int(r, 0, 24) === 0 ? SKOK : 0), c };
     }
   }
 }
@@ -59,9 +59,9 @@ export function aluminijadaPravilaTests(test, { eq, ok }) {
   };
 
   /* ---------- podatki ---------- */
-  T('podatki orožij: 12 orožij, skupine, vrste obnašanja, zaboji', () => {
-    eq(WEAPONS.length, 12); eq(new Set([...WEAPONS, ...DRUGO].map(w => w.id)).size, 15);
-    const kind = ['izstrelek', 'odlozeno', 'zarek', 'blizina', 'vrv', 'gradnja', 'tarca'];
+  T('podatki orožij: 22 orožij, skupine, vrste obnašanja, zaboji', () => {
+    eq(WEAPONS.length, 22); eq(new Set([...WEAPONS, ...DRUGO].map(w => w.id)).size, 27);
+    const kind = ['izstrelek', 'odlozeno', 'zarek', 'blizina', 'vrv', 'gradnja', 'tarca', 'dejanje', 'stanje', 'padalo'];
     for (const w of WEAPONS) { ok(kind.includes(w.kind), w.id); ok(SKUPINE.some(([k]) => k === w.sk), w.id + ' skupina'); ok(w.opis && w.name && w.icon && w.ammo !== 0 && w.od >= 1, w.id); ok(!w.crater || w.crater < (w.reach || 99), w.id + ' krater < doseg'); }
     for (const list of Object.values(ZABOJI)) for (const [id, n] of list) ok(WEAPON[id].ammo > 0 && n > 0, id);
   });
@@ -195,14 +195,14 @@ export function aluminijadaPravilaTests(test, { eq, ok }) {
   });
 
   /* ---------- ponovljivost, trajanje, hitrost ---------- */
-  T('30 semen z vsemi 12 orožji: ponovitev zapisa da isti odtis, build(karta, ops) isto masko', () => {
+  T('30 semen z vsemi 22 orožji: ponovitev zapisa da isti odtis, build(karta, ops) isto masko', () => {
     const used = {}, seen = {}; let all = 0x811c9dc5;
     for (let q = 0; q < 30; q++) {
       const map = MAPS[['s1', 'm1', 'l1'][q % 3]], strani = q % 2 ? [0, 1, 0, 1] : undefined, mk = () => { const s = createGame(map, { seed: 'k' + q, teams: teams(4, strani), units: 2, tTurn: 8, zaboji: 60, voda: 4 }); for (const t of s.teams) for (const w of WEAPONS) if (t.ammo[w.id] > 0) t.ammo[w.id] = 9; s.round = 3; return s; };
       const s = mk(), z = createZapis(), src = chaos('k' + q, map.W);
       for (let i = 0; i < 9000 && s.stage !== 'konec'; i++) {
-        const v = src.next().value; zapisi(z, v);
-        for (const e of step(s, v)) { seen[e.e] = (seen[e.e] || 0) + 1; if (['strel', 'odlozeno', 'zarek', 'zamah', 'zgrajeno', 'skokvpn', 'vrv'].includes(e.e)) used[e.w || 'kljuka'] = (used[e.w || 'kljuka'] || 0) + 1; }
+        const v = src.next(s).value; zapisi(z, v);
+        for (const e of step(s, v)) { seen[e.e] = (seen[e.e] || 0) + 1; if (['uporaba', 'strel', 'odlozeno', 'zarek', 'zamah', 'zgrajeno', 'skokvpn', 'vrv'].includes(e.e)) used[e.w || 'kljuka'] = (used[e.w || 'kljuka'] || 0) + 1; }
         for (const u of s.units) if (u.m !== 'ven' && !free(s.T, u.x, u.y)) throw new Error(`seme ${q}, korak ${s.t}: ${u.m} v tleh na ${u.x}, ${u.y}`);
       }
       const h = hashGame(s), r = mk(); for (const v of vnosi(JSON.parse(JSON.stringify(z)))) step(r, v);

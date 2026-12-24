@@ -278,10 +278,10 @@ export class Tekma {
     if (s.stage !== 'konec') this.rez.gledaj(s, this.cam, vdt);
     this.cam.update(vdt || (this.paused ? 0 : dt));
     this.zvok.x = this.cam.x; this.zvok.sir = this.cam.w / this.cam.z;
-    const aim = s.active >= 0 ? (this.pon || this.potek.vir.vrsta === 'omrezje' ? { a: s.units[s.active].a, p: s.teams[s.units[s.active].team].p } : { ...this.vnos.now, t: this.bot ? this.bot.mesto : this.vnos.mesto }) : { a: 0, p: 0 };
+    const aim = s.active >= 0 ? (this.pon || this.potek.vir.vrsta === 'omrezje' ? { a: s.units[s.active].a, p: s.teams[s.units[s.active].team].p } : { ...this.vnos.now, t: this.bot ? this.bot.mesto(s.teams[s.units[s.active].team].w) : this.vnos.mesto }) : { a: 0, p: 0 };
     if (this.vnos.charge != null) aim.p = this.vnos.charge;
     const slep = this.brezSveta; if (slep !== this.slep) { this.slep = slep; $('#play').classList.toggle('is-svet', !slep); if (!slep) { this.view.pocisti(); this.rez.reset(); this.cam.recenter(); } }
-    if (slep) this.ploscad(s, aim, playing); else this.view.draw(s, ev, this.cam, { dt: vdt, mix: this.waiting ? 1 : this.pon ? Math.min(1, this.acc / STEP) : this.potek.mix, prev: this.prev, aim: { show: playing && !this.pon && !this.bot?.preskok && s.stage === 'poteza' && activeUnit(s).m !== 'vrv', p: aim.p, t: aim.t }, debug: this.debug });
+    if (slep) this.ploscad(s, aim, playing); else this.view.draw(s, ev, this.cam, { dt: vdt, mix: this.waiting ? 1 : this.pon ? Math.min(1, this.acc / STEP) : this.potek.mix, prev: this.prev, aim: { show: playing && !this.pon && !this.bot?.preskok && s.stage === 'poteza' && activeUnit(s).m !== 'vrv' && !s.dej, p: aim.p, t: aim.t }, debug: this.debug });
     const jaz = playing && !this.pon && this.potek.vir.vrsta === 'clovek';
     this.hud.update(s, aim, { active: jaz });
     if (this.soba) { this.bar.sproti(s); if (!slep) this.view.napisi.oznake(this.pon ? [] : this.soba.oznake.map(o => ({ ...o, ...OZNAKE[o.i], kdo: imeEkipe(s.teams[o.sedez]) })), this.cam); if (this.debug) this.izmeri(now); }

@@ -20,15 +20,18 @@ export class Mirna {
 export class Bot {
   /** s = stanje na začetku poteze ali sredi nje (prevzem); bot = { t, z }; spomin = navaden objekt ekipe. */
   constructor(s, bot, spomin) {
-    this.vrsta = 'bot'; this.bot = bot; this.spomin = spomin; this.v = null; this.g = null; this.k = 0; this.preskok = false; this.mesto = null; this.tezavnost = botOf(bot).t.ime;
+    this.vrsta = 'bot'; this.bot = bot; this.spomin = spomin; this.v = null; this.g = null; this.k = 0; this.preskok = false; this.mesta = {}; this.tezavnost = botOf(bot).t.ime;
+    this.w0 = s.active < 0 ? null : s.teams[activeUnit(s).team].w;
     if (s.stage === 'priprava') this.g = mislec(s, bot, spomin);
   }
   get misliSe() { return !!this.g && !this.v; }
+  /** Mesto, ki ga bo bot izbral za orožje v roki (za predogled). */
+  mesto(w) { return this.mesta[w] || null; }
   /** Nadaljuje razmišljanje, največ toliko ms. */
   misli(ms) {
     if (!this.misliSe) return;
     const t0 = ura();
-    do { const r = this.g.next(); if (r.done) { const { zapis } = r.value, c = zapis.c.find(q => q[1].k === 'tarca')?.[1]; this.v = vnosi(zapis); if (c) this.mesto = { ...c, w: r.value.opis.w }; return; } } while (ura() - t0 < ms);
+    do { const r = this.g.next(); if (r.done) { const { zapis } = r.value; let w = this.w0; for (const [, c] of zapis.c) if (c.k === 'orozje') w = c.id; else if (c.k === 'tarca') this.mesta[w] = c; this.v = vnosi(zapis); return; } } while (ura() - t0 < ms);
   }
   /** Vnos za en korak: zapis poteze, do takrat pa vidno razmišljanje (cev niha). */
   korak(s) {
@@ -37,7 +40,7 @@ export class Bot {
     if (s.stage !== 'poteza') return null;
     const u = activeUnit(s);
     if (!this.g) {                                     // prevzem sredi poteze: najprej na tla, šele nato načrt
-      if (s.salvo) return { m: 0, c: { k: 'konec' } };
+      if (s.salvo || s.dej) return { m: 0, c: { k: 'konec' } };
       if (u.m === 'vrv') return { m: this.k++ % 2 ? SKOK : 0, c: null };
       if (u.m !== 'tla') return null;
       this.g = mislec(s, this.bot, this.spomin); this.g.next(); this.k = 0;

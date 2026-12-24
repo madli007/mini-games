@@ -44,7 +44,7 @@ function fillPoly(T, pts, m) {
   }
 }
 /** Celice v krogu: f(indeks, kvadrat razdalje). */
-function eachInCircle(T, x, y, r, f) {
+export function eachInCircle(T, x, y, r, f) {
   const [x0, y0, x1, y1] = clampBox(T, x - r, y - r, x + r, y + r), rr = r * r;
   for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) {
     const dx = i + 0.5 - x, dy = j + 0.5 - y, d = dx * dx + dy * dy;
@@ -59,22 +59,22 @@ function drawShape(T, o) {
   else throw new Error('Neznana oblika karte: ' + o.k);
 }
 
-/* ---------- posegi: { k, t: poteza, … } ---------- */
+/* ---------- posegi: { k, t: poteza, … }; p: 1 = polni premer tudi v kovini ---------- */
 
-function cut(T, i, d, r) {
+function cut(T, i, d, r, p) {
   const m = T.m[i];
   if (!m || m === JEKLO) return;
-  if (m === KOVINA && d > r * r * 4 / 9) return;          // v kovini je krater za tretjino manjši
+  if (m === KOVINA && !p && d > r * r * 4 / 9) return;          // v kovini je krater za tretjino manjši
   T.m[i] = ZRAK;
 }
 const OPS = {
-  krog(T, o) { eachInCircle(T, o.x, o.y, o.r, (i, d) => cut(T, i, d, o.r)); return [o.x - o.r, o.y - o.r, o.x + o.r, o.y + o.r]; },
+  krog(T, o) { eachInCircle(T, o.x, o.y, o.r, (i, d) => cut(T, i, d, o.r, o.p)); return [o.x - o.r, o.y - o.r, o.x + o.r, o.y + o.r]; },
   rov(T, o) {
     const { x, y, x2, y2, r } = o, dx = x2 - x, dy = y2 - y, L = dx * dx + dy * dy || 1;
     const box = [Math.min(x, x2) - r, Math.min(y, y2) - r, Math.max(x, x2) + r, Math.max(y, y2) + r], [x0, y0, x1, y1] = clampBox(T, ...box);
     for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) {
       const px = i + 0.5 - x, py = j + 0.5 - y, q = Math.max(0, Math.min(1, (px * dx + py * dy) / L)), ex = px - q * dx, ey = py - q * dy, d = ex * ex + ey * ey;
-      if (d <= r * r) cut(T, j * T.W + i, d, r);
+      if (d <= r * r) cut(T, j * T.W + i, d, r, o.p);
     }
     return box;
   },
@@ -93,25 +93,35 @@ const OPS = {
     for (let j = 0; j < T.H; j++) for (let i = x0; i < x1; i++) cut(T, j * T.W + i, 0, 1);
     return [x0, 0, x1, T.H];
   },
-  /** Ctrl+Z: v krogu so tla spet taka kot pred potezo o.od. Prejšnja maska se sestavi iz karte in starejših posegov. */
-  vrni(T, o, map, ops) {
-    const old = build(map, ops.filter(q => q.t < o.od));
-    eachInCircle(T, o.x, o.y, o.r, i => { T.m[i] = old.m[i]; });
+  /** Ctrl+Z: v krogu so tla spet taka kot pred potezo o.od. Prejšnjo masko da klicatelj, sicer se sestavi iz karte in starejših posegov. */
+  vrni(T, o, map, ops, prej) {
+    const old = prej || build(map, ops.filter(q => q.t < o.od)).m;
+    eachInCircle(T, o.x, o.y, o.r, i => { T.m[i] = old[i]; });
     return [o.x - o.r, o.y - o.r, o.x + o.r, o.y + o.r];
   },
 };
-/** Izvede poseg na maski; ops so posegi pred njim (rabi jih samo »vrni«). */
-export function apply(T, op, map, ops = []) {
-  T.dirty.push(clampBox(T, ...OPS[op.k](T, op, map, ops)));
+/** Izvede poseg na maski; ops so posegi pred njim, prej maska izpred poteze op.od (oboje rabi samo »vrni«). */
+export function apply(T, op, map, ops = [], prej = null) {
+  T.dirty.push(clampBox(T, ...OPS[op.k](T, op, map, ops, prej)));
 }
-/** Maska iz karte in seznama posegov. */
+/** Maska iz karte in seznama posegov, urejenega po potezah. En prehod: maske, na katere se sklicuje »vrni«, si zapomni sproti. */
 export function build(map, ops = []) {
-  const T = blank(map.W, map.H);
+  const T = blank(map.W, map.H), od = [...new Set(ops.filter(o => o.k === 'vrni').map(o => o.od))].sort((a, b) => a - b), prej = new Map();
   for (const o of map.oblike) drawShape(T, o);
-  ops.forEach((o, i) => apply(T, o, map, ops.slice(0, i)));
+  for (const o of ops) {
+    while (od.length && o.t >= od[0]) prej.set(od.shift(), T.m.slice());
+    apply(T, o, map, ops, prej.get(o.od));
+  }
   T.dirty = [];
   return T;
 }
+/** Maska izpred prejšnje poteze (za Ctrl+Z). Sestavi se ob prvem vprašanju v potezi in ostane skrita lastnost stanja, zato v posnetek in odtis ne gre. */
+export function prejsnja(s) {
+  if (s.prej?.t !== s.turn) skrij(s, 'prej', { t: s.turn, m: build(s.karta, s.ops.filter(o => o.t < s.turn - 1)).m });
+  return s.prej.m;
+}
+/** Lastnost stanja, ki je JSON ne vidi. */
+export function skrij(s, ime, value) { Object.defineProperty(s, ime, { value, enumerable: false, writable: true, configurable: true }); }
 
 /* ---------- poizvedbe ---------- */
 

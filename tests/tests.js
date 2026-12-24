@@ -98,6 +98,7 @@ import { aluminijadaMrezaTests } from './aluminijada-mreza.js';
 import { aluminijadaTvTests } from './aluminijada-tv.js';
 import { aluminijadaOzemljaTests } from './aluminijada-ozemlja.js';
 import { aluminijadaNagradeTests } from './aluminijada-nagrade.js';
+import { aluminijadaOrozjaTests } from './aluminijada-orozja.js';
 import { vrazjaGostilnaPultTests } from './vrazja-gostilna-pult.js';
 import { optikovaHisaTests } from './optikova-hisa.js';
 import { optikovaHisaNetTests } from './optikova-hisa-net.js';
@@ -1715,6 +1716,7 @@ aluminijadaTvTests(test, { eq, ok });
 aluminijadaMrezaTests(test, { eq, ok });
 aluminijadaOzemljaTests(test, { eq, ok });
 aluminijadaNagradeTests(test, { eq, ok });
+aluminijadaOrozjaTests(test, { eq, ok });
 
 /* ------------------------------------------------------- Alu obramba (tests/alu-obramba.js) */
 aluObrambaTests(test, { eq, ok });

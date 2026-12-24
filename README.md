@@ -39,7 +39,7 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   dnevno igrišče s 5 luknjami in dodatkom dneva, izmenično do 4 na enem telefonu, vadba, ghost rekorda), **Vražja gostilna**
   (namizna igra z mini igrami za 2–8, tudi solo z boti: vrag vsak krog doda pravilo in ponuja stave, zadnji v mini igri spremeni ploščo; 12 mini iger, trgovina s predmeti, plošča na TV-ju in telefoni kot upravljalniki), **Optikova hiša**
   (escape room v 3D maketi: štiri stekla pokažejo isto sobo vsako drugače; kampanja 12 sob v treh poglavjih, premešane sobe, dnevna soba z lestvico, sam ali v družbi 2–4 z razdeljenimi stekli), **Aluminijada**
-  (potezna topniška bitka obratov Impola in Alcada z uničljivim terenom: 12 orožij, naključna ozemlja šestih vrst s kodo, proti 1–9 botom, za 2–10 ekip na eni napravi ali v sobi vsak na svoji, TV pogled), **Arkana**
+  (potezna topniška bitka obratov Impola in Alcada z uničljivim terenom: 22 orožij, naključna ozemlja šestih vrst s kodo, proti 1–9 botom, za 2–10 ekip na eni napravi ali v sobi vsak na svoji, TV pogled), **Arkana**
   (zbirateljska igra s kartami iz slovenskih pripovedk: 178 kart v dveh kompletih z lastnimi proceduralnimi ilustracijami, bitja, uroki in zanke,
   daritve in odzivni sklad, 8 prednastavljenih deckov, bot Vajenec/Vešč/Mojster, trening, peskovnik za decke, interaktivni vodič;
   zbirka na strežniku z iskrami ✦, paketki z obredom odpiranja in javnimi verjetnostmi, holo redkosti, album in prah;

@@ -1,5 +1,5 @@
 /* ALUMINIJADA — unit.js: gibanje kovinarja — hoja po klancu, skoki, padec s škodo in odriv ob eksploziji.
-   u.x, u.y sta sredina stopal; telo je kapsula 12 × 22. Stanja u.m: tla, zrak (skok ali padec), leti (odriv), vrv, ven. */
+   u.x, u.y sta sredina stopal; telo je kapsula 12 × 22. Stanja u.m: tla, zrak (skok ali padec), leti (odriv), vrv, pada (odprto padalo), ven. */
 import { B } from '../data/balance.js';
 import { at, normal, LED } from './terrain.js';
 
@@ -148,6 +148,21 @@ function knocked(s, u, ev) {
   u.px = u.x; u.py = u.y;
 }
 
+/** Pod padalom: stalna hitrost, veter in ← →; skok ga odpne, pristanek je brez škode. */
+function underChute(s, u, k, press, ev) {
+  const T = s.T, want = (k & DESNO ? 1 : 0) - (k & LEVO ? 1 : 0);
+  if (press & SKOK) { toAir(u, 'zrak'); ev.push({ e: 'odpeto', u: u.id }); return; }
+  if (want && want !== u.dir) { u.dir = want; u.a = (512 - u.a) & 1023; }
+  u.vx = s.wind * B.chuteWind + want * B.chuteSteer; u.vy = B.chuteV;
+  const dx = u.vx * DT, dy = u.vy * DT, n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy))));
+  for (let i = 0; i < n; i++) {
+    if (free(T, u.x + dx / n, u.y)) u.x += dx / n;
+    if (free(T, u.x, u.y + dy / n)) { u.y += dy / n; continue; }
+    land(u); ev.push({ e: 'pristanek', u: u.id, x: u.x, y: u.y });
+    return;
+  }
+}
+
 /** Trden predmet je nastal v telesu (nosilec): dvigni ga na prosto. */
 export function unstick(T, u) { let n = 0; while (n < 80 && !free(T, u.x, u.y)) { u.y--; n++; } }
 
@@ -156,4 +171,5 @@ export function moveUnit(s, u, k, press, ev) {
   if (u.m === 'tla') onGround(s, u, k, press, ev);
   else if (u.m === 'zrak') inAir(s, u, k, press, ev);
   else if (u.m === 'leti') knocked(s, u, ev);
+  else if (u.m === 'pada') underChute(s, u, k, press, ev);
 }

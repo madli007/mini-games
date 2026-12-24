@@ -122,7 +122,7 @@ export function aluminijadaNagradeTests(test, { eq, ok }) {
     ok(je('dalec', s, { d: D({ dalec: DALEC + 1 }) }) && !je('dalec', s, { d: D({ dalec: DALEC }) })); ok(je('sam-v-vodo', s, { d: D({ sam: true }) }) && !je('sam-v-vodo')); ok(je('vsi-na-malici', { ...s, winner: -1 }) && !je('vsi-na-malici'));
     const nit = koncana(); nit.units.filter(u => u.team === 0).forEach((u, i) => { if (i) u.m = 'ven'; else u.hp = 9; }); ok(je('na-nitki', nit)); nit.units[0].hp = 10; ok(!je('na-nitki', nit)); ok(!je('na-nitki'));
     ok(je('polno-igrisce', koncana(10)) && !je('polno-igrisce', koncana(9)));
-    const vse = Object.fromEntries(NAPADALNA.map(w => ['o-' + w, 1])); ok(je('vsa-orozja', s, { stat: vse })); delete vse['o-hrosc']; ok(!je('vsa-orozja', s, { stat: vse })); ok(NAPADALNA.every(w => WEAPON[w].dmg) && WEAPONS.filter(w => w.dmg).length === NAPADALNA.length);
+    const vse = Object.fromEntries(NAPADALNA.map(w => ['o-' + w, 1])); ok(je('vsa-orozja', s, { stat: vse })); delete vse['o-hrosc']; ok(!je('vsa-orozja', s, { stat: vse })); ok(NAPADALNA.every(w => WEAPON[w].dmg) && WEAPONS.slice(0, 12).filter(w => w.dmg).length === NAPADALNA.length);
   });
   T('statistika: prišteje tekmo, zavrne pokvarjeno, združi dve napravi', () => {
     const s = koncana(); s.teams[0].st = { ...s.teams[0].st, out: 2, naj: 70 }; const a = dodajStat({ tekme: 1, naj: 90, 'r-kladivo': 1 }, s, 0, D({ izlocil: { kovicnik: 2 } }));

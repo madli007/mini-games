@@ -1,5 +1,6 @@
 /* ALUMINIJADA — uvod.js: prvi obisk — štirje koraki v pravi igri (premik, namerjanje, veter, umik), besedila za dotik in tipkovnico, list z gumbi in kratka pojasnila orožij. Čista logika, okvir nariše view/uvodbar.js. */
 import { veljavne } from './nastavitve.js';
+import { WEAPON } from '../data/weapons.js';
 
 export const KORAKI = ['premik', 'meri', 'veter', 'umik'];
 /** Vadba z mirno tarčo. Seme je izbrano tako, da igralec začne na desnem griču, tarča je ~250 enot levo za vrhom, veter pa je 5 (tests/aluminijada-nagrade.js). */
@@ -10,7 +11,7 @@ export const uvodnaTekma = obrat => ({
 /** Prva prava tekma: ti proti enemu Vajencu. */
 export const prvaTekma = seme => veljavne({ v: 5, postavitev: 'vsi', seme, ekipe: [{}, { bot: 'vajenec' }] }, true);
 
-const STRELI = ['strel', 'zarek', 'zamah', 'odlozeno'], MIRNO = 40;
+const STRELI = ['strel', 'zarek', 'zamah', 'odlozeno'], MIRNO = 40, jeStrel = e => STRELI.includes(e.e) || (e.e === 'uporaba' && !WEAPON[e.w].nadaljuj);
 /** Po vsakem koraku motorja pokliči po(s, dogodki); i je trenutni korak, konec ko so vsi narejeni, padel ko je igralčev kovinar izločen. */
 export class Uvod {
   constructor(s) { this.i = 0; this.znova = false; this.padel = false; this.zacni(s); }
@@ -23,7 +24,7 @@ export class Uvod {
     if (this.konec || this.padel) return false;
     const u = s.units[0], t = s.units[1], moja = s.active === 0, k = this.korak;
     if (u.m === 'ven') { this.padel = true; return true; }
-    const strel = moja && ev.some(e => STRELI.includes(e.e) && e.u === 0);
+    const strel = moja && ev.some(e => jeStrel(e) && e.u === 0);
     if (strel && k !== 'umik') { this.i = 3; this.znova = false; this.zacni(s); return true; }          // kdor že zna, preskoči naprej
     if (k === 'premik') { if (moja && s.stage !== 'umiritev' && u.m !== 'leti' && Math.abs(u.x - this.x) >= 14) { this.naprej(s); return true; } return false; }
     if (k === 'meri' && moja && s.stage === 'poteza') {
@@ -62,6 +63,11 @@ const POJASNILA = {
   kljuka: d => (d ? 'Kljuka: nameri navzgor in pritisni »Kljuka«. Na vrvi ◀︎ ▶︎ nihaš, ▲︎ ▼︎ jo krajšaš in daljšaš, »Spusti« te odvrže. Poteze ne konča.' : 'Kljuka: nameri navzgor in pritisni preslednico. Na vrvi ← → nihaš, ↑ ↓ jo krajšaš in daljšaš, Enter te spusti. Poteze ne konča.'),
   nosilec: d => (d ? 'Nosilec: s prstom izberi mesto (zeleno gre, rdeče ne), ▲︎ ▼︎ ga zavrti, nato »Postavi«. To je tvoj strel v tej potezi.' : 'Nosilec: z miško izberi mesto (zeleno gre, rdeče ne), ↑ ↓ ga zavrti, klik ga postavi. To je tvoj strel v tej potezi.'),
   vpn: d => (d ? 'VPN: s prstom izberi prosto mesto na karti, nato »Prijava«. Prestaviš se tja in poteza se konča.' : 'VPN: klikni prosto mesto na karti. Prestaviš se tja in poteza se konča.'),
+  ctrlz: d => (d ? 'Ctrl+Z: s prstom izberi krog, nato »Razveljavi«. Tla v krogu bodo spet taka kot pred prejšnjo potezo. Poteze ne konča.' : 'Ctrl+Z: klikni krog na karti. Tla v njem bodo spet taka kot pred prejšnjo potezo. Poteze ne konča.'),
+  zid: d => (d ? 'Požarni zid: s prstom izberi mesto, ▲︎ ▼︎ ga zavrti, nato »Postavi«. Do tvoje naslednje poteze ustavi vse strele, tudi tvoje.' : 'Požarni zid: z miško izberi mesto, ↑ ↓ ga zavrti, klik ga postavi. Do tvoje naslednje poteze ustavi vse strele, tudi tvoje.'),
+  padalo: d => (d ? 'Padalo: skoči z roba in v zraku pritisni »Odpri«. ◀︎ ▶︎ te krmilita, skok ga odpne. Poteze ne konča.' : 'Padalo: skoči z roba in v zraku pritisni preslednico. ← → te krmilita, Enter ga odpne. Poteze ne konča.'),
+  gorilnik: d => (d ? 'Gorilnik: nameri in pritisni »Vari«. Do 4 sekunde koplješ rov in greš z njim, »Ustavi« ga konča prej.' : 'Gorilnik: nameri in pritisni preslednico. Do 4 sekunde koplješ rov in greš z njim, še en pritisk ga konča prej.'),
+  folija: d => `Folija: ${d ? 'pritisni »Zavij«' : 'pritisni preslednico'}. Naslednja škoda bo polovična, nato se strga. Poteze ne konča, zato lahko še ustreliš.`,
 };
 export const ZA_POJASNILO = Object.keys(POJASNILA);
 /** Besedilo ali '', če orožje pojasnila nima ali je že bilo pokazano (videna = seznam id-jev). */

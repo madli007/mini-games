@@ -2,7 +2,7 @@
    Stanje je čist JSON. Maska terena (s.T) in karta (s.karta) sta skriti lastnosti: v posnetek ne gresta, attach ju sestavi znova. */
 import { B } from '../data/balance.js';
 import { WEAPONS } from '../data/weapons.js';
-import { build } from './terrain.js';
+import { build, skrij } from './terrain.js';
 import { addItem } from './items.js';
 import { itemSpots, unitSpots } from './spots.js';
 import { seedOf, shuffle } from './rng.js';
@@ -10,13 +10,14 @@ import { startTurn } from './turn.js';
 
 /** Stanju doda masko in karto. T podaj samo, če je maska že sestavljena. */
 export function attach(s, map, T = build(map, s.ops)) {
-  Object.defineProperty(s, 'T', { value: T, enumerable: false, writable: true, configurable: true });
-  Object.defineProperty(s, 'karta', { value: map, enumerable: false, writable: true, configurable: true });
+  skrij(s, 'T', T); skrij(s, 'karta', map);
   return s;
 }
 /** Neodvisna kopija (boti, ponovitev); teren kopira, ne gradi. */
 export function clone(s) {
-  return attach(JSON.parse(JSON.stringify(s)), s.karta, { W: s.T.W, H: s.T.H, m: s.T.m.slice(), dirty: [] });
+  const q = attach(JSON.parse(JSON.stringify(s)), s.karta, { W: s.T.W, H: s.T.H, m: s.T.m.slice(), dirty: [] });
+  if (s.prej) skrij(q, 'prej', s.prej);                // maska za Ctrl+Z se ne spreminja, zato je skupna
+  return q;
 }
 
 const unitName = (imena, n) => (imena?.length ? imena[n % imena.length] + (n >= imena.length ? ' ' + 'I'.repeat(Math.floor(n / imena.length) + 1) : '') : 'Kovinar ' + (n + 1));
@@ -37,11 +38,11 @@ export function unitCounts(strani, units) {
  */
 export function createGame(map, { seed = 1, teams, units = 3, hp = B.hp, tTurn = B.tTurn, zaboji = B.crateP, mine = 1, voda = B.waterFrom, vadba = false }) {
   const s = {
-    v: 2, map: map.id, t: 0, rng: seedOf(seed), cfg: { hp, tTurn, units, zaboji, voda, vadba },
+    v: 3, map: map.id, t: 0, rng: seedOf(seed), cfg: { hp, tTurn, units, zaboji, voda, vadba },
     W: map.W, H: map.H, water: map.voda, wind: 0,
     turn: 0, round: 1, stage: 'priprava', clock: 0, strani: [], krog: [], cur: -1, active: -1, salvo: 0, keys: 0, winner: null,
     nid: 1, dvig: 0, dog: 0, tdmg: 0, rek: null,
-    teams: [], units: [], shots: [], items: [], ops: [],
+    teams: [], units: [], shots: [], items: [], ops: [], zar: [], zidovi: [], dej: null,
   };
   attach(s, map);
   const strani = teams.map((t, i) => t.stran ?? i), counts = unitCounts(strani, units), total = counts.reduce((a, b) => a + b, 0);
@@ -55,7 +56,7 @@ export function createGame(map, { seed = 1, teams, units = 3, hp = B.hp, tTurn =
     if (n >= counts[t.id]) continue;
     const [x, y] = spot.get(t.id + '/' + n);
     const dir = x < s.W / 2 ? 1 : -1;
-    s.units.push({ id: s.units.length, team: t.id, n, name: unitName(teams[t.id].imena, n), x, y, vx: 0, vy: 0, dir, a: dir > 0 ? 114 : 398, hp, dmg: 0, m: 'tla', from: y, j: 0, skok: 0, climb: 0, turn: 0, hooks: 0, rope: null, px: 0, py: 0, lx: null, out: null });
+    s.units.push({ id: s.units.length, team: t.id, n, name: unitName(teams[t.id].imena, n), x, y, vx: 0, vy: 0, dir, a: dir > 0 ? 114 : 398, hp, dmg: 0, m: 'tla', from: y, j: 0, skok: 0, climb: 0, turn: 0, hooks: 0, rope: null, px: 0, py: 0, lx: null, out: null, fol: 0 });
   }
   const at = s.units.map(u => [u.x, u.y]), nm = Math.round((map.mine || 0) * mine), list = itemSpots(s, s.T, map, nm + Math.round((map.sodi || 0) * mine), at);
   list.forEach(([x, y], i) => addItem(s, i < nm ? 'mina' : 'sod', x, y, { mir: 1 }));

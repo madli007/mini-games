@@ -10,7 +10,7 @@ export function odlocilni(start, zapis) {
   const s = clone(start); let i = 0, hit = -1, end = -1;
   for (const v of vnosi(zapis)) {
     for (const e of step(s, v)) {
-      if ((e.e === 'eksplozija' || e.e === 'zarek' || e.e === 'zamah') && e.hits.length) { hit = i; end = i + PO; }
+      if ((e.e === 'eksplozija' || e.e === 'zarek' || e.e === 'zamah' || e.e === 'zadetek') && e.hits.length) { hit = i; end = i + PO; }
       else if (e.e === 'voda' || e.e === 'padec') { if (hit < 0 || i - hit > NAJ) hit = i; end = Math.max(end, i + 70); }
     }
     i++;

@@ -159,7 +159,7 @@ body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
 /* ---------- omarica: 12 ploščic brez pomikanja ---------- */
 .al-armory__box { width: min(560px, 100%); max-height: 100%; overflow: auto; border: 2px solid var(--mg-line); border-radius: 16px; background: linear-gradient(var(--mg-panel-2), var(--mg-panel)); padding: 8px 10px; }
 .al-armory__head { display: flex; align-items: center; gap: 10px; font-size: 19px; } .al-armory__head small { flex: 1; color: var(--mg-dim); font-size: 13px; }
-.al-armory h3 { margin: 6px 0 3px; font: 700 13px/1 var(--mg-font); letter-spacing: .06em; text-transform: uppercase; color: var(--gt); }
+.al-play .al-armory h3 { margin: 9px 0 4px; font: 700 13px/1 var(--mg-font); letter-spacing: .06em; text-transform: uppercase; color: var(--gt); }
 .al-armory__list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
 .al-play .al-armory button { touch-action: manipulation; }
 .al-item { position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 68px; padding: 4px 2px; border: 2px solid var(--mg-line); border-radius: 11px; background: #0b0d22; color: var(--mg-text); font: 600 13px/1.05 var(--mg-font); cursor: pointer; min-width: 0; }
@@ -249,3 +249,16 @@ body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
 .al-menu .al-moje { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); text-align: center; } .al-menu .al-moje div:last-child { grid-column: 1 / -1; }
 .al-orozja li.is-da { box-shadow: inset 0 0 0 2px var(--gt); }
 .al-play .al-podelitev > .mg-row:not(:last-child) { margin-bottom: 0; }
+/* ---------- omarica z 22 orožji: na nizkem zaslonu ploščice v 9 stolpcih, brez pomikanja ---------- */
+@media (max-height: 420px) {
+  .al-armory__box { width: min(720px, 100%); } .al-armory__list { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
+  .al-item { min-height: 50px; padding: 2px 1px; border-radius: 9px; } .al-item b { font-size: 11px; line-height: 1; } .al-item__i { font-size: 17px; line-height: 20px; } .al-item__a { right: 3px; top: 2px; font-size: 12px; } .al-item.is-off .al-item__a { font-size: 10px; }
+  .al-play .al-armory h3 { margin: 5px 0 2px; font-size: 11px; } .al-armory__opis { min-height: 32px; font-size: 13px; line-height: 1.2; margin-top: 2px; }
+}
+@media (max-width: 400px) { .al-item { padding-inline: 0; } .al-item b { font-size: 11.5px; letter-spacing: -.02em; } }
+@media (orientation: portrait) and (max-height: 700px) { .al-item { min-height: 60px; } }
+.al-fire.is-dolg { font-size: 14px; letter-spacing: 0; text-transform: none; }
+/* Folija ob zdravju in napis ob Požarnem zidu */
+.al-tag.is-fol span { box-shadow: 0 0 0 1.5px #eaf3ff, 0 0 7px 1px #9fd0ff; } .al-tag.is-fol span::after { content: '🛡\FE0E'; position: absolute; right: 1px; top: 0; font-size: .8em; line-height: 15px; color: #eaf3ff; } .al-tag.is-fol span { padding-right: 15px; }
+.al-zidnapis { position: absolute; left: 0; top: 0; z-index: 1; padding: 2px 7px; border-radius: 6px; background: #0a0f20d9; border-bottom: 2px solid var(--c); color: #fff; font: 700 13px/1.15 var(--mg-font); white-space: nowrap; will-change: transform; }
+.is-tv .al-zidnapis { font-size: calc(var(--e) * .85); }

@@ -70,7 +70,7 @@ export function aluminijadaBotiTests(test, { eq, ok }) {
       const sebe = ev.findIndex(e => e.e === 'voda' && e.u === a.id), udarec = ev.findIndex(e => e.hits?.some(h => h[0] === a.id));
       ok(sebe < 0 || (udarec >= 0 && udarec < sebe), `p${g}: sprehod v vodo`);
       ok(!ev.some(e => e.e === 'zavrnjeno') && !potekla, `p${g}: zavrnjeno mesto ali potekel čas`);
-      ok(r.opis.w === null || (ev.some(e => ['strel', 'zarek', 'zamah', 'odlozeno', 'zgrajeno', 'skokvpn'].includes(e.e)) && WEAPON[r.opis.w]), `p${g}: ${r.opis.w} ni ustrelil`);
+      ok(r.opis.w === null || (ev.some(e => ['strel', 'zarek', 'zamah', 'odlozeno', 'zgrajeno', 'skokvpn'].includes(e.e) || (e.e === 'uporaba' && e.w === r.opis.w)) && WEAPON[r.opis.w]), `p${g}: ${r.opis.w} ni ustrelil`);
       if (r.opis.w) strelov++;
       let svoji = 0, tuji = 0; s.units.forEach((u, i) => { const n = Math.max(0, hp[i] - u.hp); if (sideOf(s, u) === sideOf(s, a)) svoji += n; else tuji += n; }); if (svoji > tuji) zaSvoje++;
     }

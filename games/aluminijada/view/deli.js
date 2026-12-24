@@ -87,6 +87,34 @@ const OROZJA = {
     g.strokeStyle = '#7dffb0'; g.lineWidth = 0.5; g.beginPath(); g.arc(8.1, -0.6, 2.3, 0, TAU); g.moveTo(5.8, -0.6); g.lineTo(10.4, -0.6); g.stroke(); g.beginPath(); g.ellipse(8.1, -0.6, 1, 2.3, 0, 0, TAU); g.stroke();
   }],
 };
+/** Tablica z barvnim zaslonom in znakom: orožja Alcada, ki jih sproži z zaslonom. */
+const tablica = (barva, znak) => [[2, -6, 14, 6], g => { lik(g, '#22304f', box(3.4, -4.6, 9.4, 8.2, 1.3)); g.fillStyle = barva; g.fillRect(4.3, -3.7, 7.6, 6.2); g.fillStyle = g.strokeStyle = '#fff'; g.lineWidth = 0.7; g.lineCap = g.lineJoin = 'round'; g.translate(8.1, -0.6); znak(g); }];
+Object.assign(OROZJA, {
+  termit: [[2, -6, 14, 7], g => { g.translate(8, 0); termit(g); }],
+  lonec: tablica('#a8431a', g => { g.beginPath(); g.moveTo(0, -2.4); g.quadraticCurveTo(2.4, 0.6, 0, 2); g.quadraticCurveTo(-2.4, 0.6, 0, -2.4); g.fill(); }),
+  dostava: tablica('#2b6cb8', g => { g.strokeRect(-1.8, -1.6, 3.6, 3.4); g.beginPath(); g.moveTo(0, -1.6); g.lineTo(0, 0); g.stroke(); }),
+  zid: tablica('#8a2f63', g => { g.beginPath(); g.moveTo(0, -2.4); g.lineTo(2.1, -1.5); g.quadraticCurveTo(2, 1.2, 0, 2.2); g.quadraticCurveTo(-2, 1.2, -2.1, -1.5); g.closePath(); g.stroke(); }),
+  ctrlz: tablica('#3b3f9a', g => { g.beginPath(); g.arc(0.3, 0.3, 1.9, -2.6, 1.9); g.stroke(); g.beginPath(); g.moveTo(-2.7, -1.9); g.lineTo(-1.5, 0.2); g.lineTo(-0.4, -1.9); g.closePath(); g.fill(); }),
+  stiskalnica: [[-9, -7, 17, 7], g => {
+    lik(g, '#39445e', box(-1.2, 2, 2.4, 3.6, 0.7)); lik(g, lin(g, 0, -4.6, 0, 4.6, '#ffd66a', '#f0a51e', '#94600a'), box(-8, -4.2, 14, 8.4, 1.4)); lik(g, jeklo(g), box(6, -2.4, 6.4, 4.8, 0.5)); lik(g, lin(g, 0, -5, 0, 5, '#eaf0f8', '#98a6bd', '#56627a'), box(12, -5, 3.4, 10, 0.8));
+    g.fillStyle = '#22304f'; for (let x = -6; x < 5; x += 3.4) { g.beginPath(); g.moveTo(x, 3.4); g.lineTo(x + 1.5, 3.4); g.lineTo(x + 3, -3.4); g.lineTo(x + 1.5, -3.4); g.fill(); }
+  }],
+  gorilnik: [[-5, -5, 17, 7], g => {
+    lik(g, lin(g, -3, 0, 2, 0, '#7fc0ff', '#2f7fd0', '#17477f'), box(-3.6, -2.6, 5.2, 8, 2)); lik(g, '#39445e', box(1.2, -1.4, 5, 2.8, 0.7)); lik(g, lin(g, 0, -1.2, 0, 1.2, '#ffd9a0', '#c98d3a', '#7a4e16'), box(6, -1, 7.4, 2, 0.6)); lik(g, '#59657d', box(13, -1.5, 2, 3, 0.5));
+  }],
+  gasilnik: [[-5, -7, 17, 7], g => {
+    lik(g, lin(g, -3.4, 0, 3.4, 0, '#ff8a7a', '#e0321f', '#7d1409'), box(-3.4, -3.6, 6.8, 9.6, 2.4)); g.fillStyle = '#fff'; g.fillRect(-2.6, 0, 5.2, 2.6); lik(g, '#2a344c', box(-1.6, -5.4, 3.6, 2, 0.6));
+    g.strokeStyle = INK; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(1.6, -4.4); g.quadraticCurveTo(6, -4.6, 9, -0.6); g.stroke(); lik(g, '#2a344c', p => { p.moveTo(9, -1.6); p.lineTo(15, -3); p.lineTo(15, 3); p.lineTo(9, 0.8); p.closePath(); });
+  }],
+  folija: [[1, -7, 15, 7], g => { g.translate(8, 0); lik(g, lin(g, 0, -4, 0, 4, '#ffffff', '#c3d0e2', '#f4f8ff', '#8796ae'), box(-5.6, -3.4, 11.2, 6.8, 1)); lik(g, '#b98a55', p => p.ellipse(5.6, 0, 1.3, 3.2, 0, 0, TAU)); lik(g, '#e9f1fb', p => { p.moveTo(-5, 3.2); p.lineTo(3, 3.2); p.lineTo(1.6, 6); p.lineTo(-4.4, 5.4); p.closePath(); }, 0.4); }],
+  padalo: [[1, -7, 15, 7], g => { g.translate(8, 0); lik(g, lin(g, -5, 0, 5, 0, '#ffb27a', '#ff8a3f', '#b8461a'), box(-4.8, -4.8, 9.6, 9.6, 2.6)); g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(-4.6, -1, 9.2, 1.8); lik(g, '#ffcb3a', krog(0, 0, 1.4), 0.5); }],
+});
+/** Termit: pločevinka s sveto žareče rdečim jedrom. */
+function termit(g) { lik(g, lin(g, -3.6, 0, 3.6, 0, '#8896b0', '#4a566f', '#242c40'), box(-3.5, -4.4, 7, 8.8, 1)); g.fillStyle = lin(g, 0, -2, 0, 3, '#fff2b0', '#ff9a2a', '#d8351a'); g.beginPath(); g.roundRect(-2.4, -2, 4.8, 4.8, 1); g.fill(); g.fillStyle = '#ffcb3a'; g.fillRect(-3.3, -3.7, 6.6, 0.8); lik(g, '#ff7a2f', box(-1, -5.5, 2, 1.3, 0.4), 0.45); }
+/** Paket Dostave: karton z modrim trakom. */
+function paket(g) { lik(g, lin(g, -6, -6, 6, 6, '#e8bd85', '#c58f52', '#8a5c2c'), box(-6, -5.6, 12, 11.2, 0.9)); g.fillStyle = '#3f86d8'; g.fillRect(-1.2, -5.3, 2.4, 10.6); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(2.2, 1.4, 2.8, 2.6); }
+/** Vroča kapljica, pada navzdol. */
+function kaplja(g) { g.fillStyle = rad(g, 0, 1, 5, [0, '#fffbe0'], [0.45, '#ffc23a'], [1, '#ff5a12']); g.beginPath(); g.moveTo(0, -6); g.quadraticCurveTo(3.6, 0, 2.6, 2.2); g.arc(0, 2, 2.7, 0, Math.PI); g.quadraticCurveTo(-3.6, 0, 0, -6); g.fill(); }
 /** Rondela: brušen kolobar brez luknje. */
 function rondela(g) {
   lik(g, rad(g, -1.2, -1.4, 6, [0, '#ffffff'], [0.4, '#d5dfec'], [1, '#7f8ca4']), krog(0, 0, 4.6)); g.strokeStyle = 'rgba(70,84,110,.45)'; g.lineWidth = 0.3; for (let r = 1.2; r < 4.2; r += 0.9) { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); }
@@ -172,6 +200,7 @@ export const SKUPNI = {
   povoj: [[-6, -2, 6, 2], g => { lik(g, '#f4f1e6', p => { p.moveTo(-4.9, -0.9); p.quadraticCurveTo(0, 0.9, 4.9, -0.9); p.lineTo(4.7, 0.8); p.quadraticCurveTo(0, 2, -4.7, 0.8); p.closePath(); }, 0.4); g.fillStyle = '#d9d2bd'; g.fillRect(-2.6, 0, 0.35, 1.2); g.fillRect(1.6, 0, 0.35, 1.2); }],
   prah: [[-5.5, -5.5, 5.5, 5.5], g => { let s = 91; const q = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 26; i++) { const x = (q() - 0.5) * 8, y = (q() - 0.5) * 8, r = 0.5 + q() * 1.5; if (x * x + y * y > 15) continue; g.fillStyle = rad(g, x, y, r, [0, 'rgba(52,38,32,.55)'], [1, 'rgba(52,38,32,0)']); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } }],
   sendvic: [[-4, -3.4, 4, 3], sendvic],
+  termit: [[-5, -7, 5, 5.5], termit], paket: [[-7, -7, 7, 7], paket], kaplja: [[-4, -7, 4, 6], kaplja],
   ...PREDMETI, rondela: [[-5.5, -5.5, 5.5, 5.5], rondela], doza: [[-5, -7, 5, 5.5], doza], malica: [[-6, -8, 6, 6], malica], kolut: [[-7.5, -7.5, 7.5, 7.5], kolut], hrosc: [[-6, -6, 7.5, 5], hrosc],
   ...Object.fromEntries(Object.entries(OROZJA).map(([k, v]) => ['o_' + k, v])),
   raketa: [[-9, -5, 9, 5], g => {

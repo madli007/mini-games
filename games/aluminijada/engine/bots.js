@@ -7,13 +7,16 @@ import { botOf } from '../data/boti.js';
 import { clone } from './state.js';
 import { step } from './step.js';
 import { activeUnit, alive, canUse, sideOf } from './turn.js';
-import { cos, sin, mirror } from './trig.js';
+import { cos, sin } from './trig.js';
 import { next, seedOf } from './rng.js';
 import { bodyDist, damageOf, drop, flyShot, launch, traceRay } from './shots.js';
-import { at } from './terrain.js';
+import { at, ray, JEKLO } from './terrain.js';
 import { targetError } from './target.js';
+import { dolzinaProfila, naProfilu, vOblaku } from './posebna.js';
+import { omeji } from './dejanje.js';
+import { naZaru } from './zar.js';
 import { surfaces } from './spots.js';
-import { hoja, okolje, zamahi } from './pot.js';
+import { hoja, okolje, spadalom, zamahi } from './pot.js';
 import { createZapis, vnosi, zapisi } from './zapis.js';
 import { MID } from './unit.js';
 
@@ -22,6 +25,11 @@ const S0 = 60;
 const zvon = r => (next(r) + next(r) + next(r) + next(r) - 2) * 1.73;
 /** Kot od točke do točke brez atan2: med 1024 koti izbere najbližjega. */
 export function kotProti(dx, dy) { let a = 0, best = -Infinity; for (let i = 0; i < 1024; i++) { const v = cos(i) * dx - sin(i) * dy; if (v > best) { best = v; a = i; } } return a; }
+
+/** Lega (0–7), pri kateri zid ali nosilec stoji pravokotno na smer. */
+const pravokotno = a => Math.round(((a + 256) & 511) / 64) & 7;
+/** Prva trdna točka pod nebom v stolpcu x. */
+const strop = (s, x) => { let y = 0; while (y < s.water && !at(s.T, x, y)) y += 2; return y; };
 
 /** Dopolni stanje do začetka stopnje »poteza« (kopija). */
 function doPoteze(s) { const q = clone(s); for (let i = 0; i < 400 && q.stage === 'priprava'; i++) step(q, null); return q; }
@@ -32,8 +40,8 @@ function robovi(s, u) {
 }
 
 class Mislec {
-  constructor(s, bot, spomin) {
-    this.s = s; this.u = activeUnit(s); this.team = s.teams[this.u.team]; this.spomin = spomin; Object.assign(this, botOf(bot));
+  constructor(s, bot, spomin, prej = []) {
+    this.s = s; this.prej = prej; this.u = activeUnit(s); this.team = s.teams[this.u.team]; this.spomin = spomin; Object.assign(this, botOf(bot));
     this.r = { rng: seedOf(`${s.rng}/${s.turn}/${this.u.id}/${this.t.id}`) };
     this.wind = Math.round(s.wind * this.t.veter);
     this.my = sideOf(s, this.u); this.sovr = s.units.filter(q => alive(q) && sideOf(s, q) !== this.my); this.svoji = s.units.filter(q => alive(q) && sideOf(s, q) === this.my && q !== this.u);
@@ -44,7 +52,7 @@ class Mislec {
     this.nevarno = s.cfg.voda && s.round >= s.cfg.voda - 1;
   }
   /** Okolje leta s kovinarjem na drugem mestu. */
-  env(m) { const me = { ...this.u, ...m.u, x: m.x, y: m.y, m: 'tla' }; return { T: this.s.T, water: this.s.water, wind: this.wind, items: this.s.items, me, units: this.s.units.filter(alive).map(q => (q === this.u ? me : q)) }; }
+  env(m) { const me = { ...this.u, ...m.u, x: m.x, y: m.y, m: 'tla' }; return { T: this.s.T, water: this.s.water, wind: this.wind, items: this.s.items, zidovi: this.s.zidovi, me, units: this.s.units.filter(alive).map(q => (q === this.u ? me : q)) }; }
   /** Približna vrednost poka (brez motorja): škoda, izločitev, rob vode, lastna in soigralčeva škoda, bližina kot sled za iskanje. */
   pok(env, x, y, w, dmg = w.dmg) {
     let v = 0, near = 1e9;
@@ -53,9 +61,21 @@ class Mislec {
       const d = bodyDist(q, x, y), tuj = sideOf(this.s, q) !== this.my;
       if (tuj && d < near) near = d;
       if (d >= reach) continue;
-      const n = d <= 6 ? moc : moc * (1 - d / reach), h = Math.min(n, q.hp);
+      const n = (d <= 6 ? moc : moc * (1 - d / reach)) * (q.fol ? 0.5 : 1), h = Math.min(n, q.hp);
       if (tuj) { const r = this.rob.get(q.id), b = r[q.x >= x ? 1 : 0]; v += h * this.z.skoda + (n >= q.hp ? 28 : 0) + (b ? b * 34 * (1 - d / reach) : 0); }
       else v -= h * (q === env.me ? this.z.jaz : 1.4) + (n >= q.hp ? 70 : 0);
+    }
+    return v - Math.min(near, 900) * 0.02;
+  }
+  /** Termit: škoda ob rovu in bonus, če rov odpre vodo pod nasprotnikom. */
+  rovDol(env, x, y, w) {
+    let v = 0, near = 1e9, dno = -1;
+    for (const q of env.units) {
+      const tuj = sideOf(this.s, q) !== this.my, d = bodyDist(q, x, Math.max(y, Math.min(q.y, y + w.vrta.g))); if (tuj && d < near) near = d;
+      if (d > w.reach) continue;
+      if (dno < 0) { dno = y; while (dno < y + w.vrta.g && at(env.T, x, dno) !== JEKLO) dno += 4; }
+      const n = Math.min(w.dmg * (q.fol ? 0.5 : 1), q.hp), voda = dno >= env.water && Math.abs(q.x - x) < 14 ? 45 : 0;
+      if (tuj) v += n * this.z.skoda + (n >= q.hp ? 28 : 0) + voda; else v -= n * (q === env.me ? this.z.jaz : 1.4) + (n >= q.hp || voda ? 70 : 0);
     }
     return v - Math.min(near, 900) * 0.02;
   }
@@ -67,7 +87,7 @@ class Mislec {
       return best;
     }
     const q = launch(env.T, w, env.me, a, p, 3);
-    for (let i = 0; i < 620; i++) { const r = flyShot(q, env); if (!r) continue; return { v: r.k === 'voda' || r.k === 'ven' ? -60 : this.pok(env, r.x, r.y, w, damageOf(w, q)) }; }
+    for (let i = 0; i < 620; i++) { const r = flyShot(q, env); if (!r) continue; return { v: r.k === 'voda' || r.k === 'ven' || r.k === 'zid' ? -60 : w.vrta ? this.rovDol(env, r.x, r.y, w) : this.pok(env, r.x, r.y, w, damageOf(w, q)) }; }
     return { v: -60 };
   }
   /** Mreža in izboljšava za orožje z nastavljivo močjo; vrne najboljše različne strele. */
@@ -96,25 +116,51 @@ class Mislec {
     if (w.kind === 'odlozeno') { 
       for (const d of [1, -1]) {
         let v = -99; const jaz = { ...me, dir: d }, q = drop(env.T, w, jaz);
-        if (w.leze) for (let i = 0; i < w.zivi * S0 + 5; i++) { const r = flyShot(q, env); if (r) { v = r.k === 'voda' || r.k === 'ven' ? -99 : this.pok(env, r.x, r.y, w); break; } }
+        if (w.leze) for (let i = 0; i < w.zivi * S0 + 5; i++) { const r = flyShot(q, env); if (r) { v = r.k === 'voda' || r.k === 'ven' || r.k === 'zid' ? -99 : this.pok(env, r.x, r.y, w); break; } }
         else v = this.pok({ units: env.units.filter(u => u !== me) }, q.x, q.y + 6, w);
         out.push({ m, w, a: d > 0 ? 0 : 512, p: 60, v }); yield;
       }
       return out;
     }
+    if (w.cilj === 'nebo') {                           // nad nasprotnika ali med dva blizu skupaj; streha ga varuje
+      const sir = w.nebo.n * w.nebo.raz, xs = this.sovr.map(q => Math.round(q.x)); for (const p of this.sovr) for (const q of this.sovr) if (p.id < q.id && Math.abs(p.x - q.x) < sir) xs.push(Math.round((p.x + q.x) / 2));
+      for (const x of xs.slice(0, 24)) { if (x < 8 || x > this.s.W - 8) continue; out.push({ m, w, x, y: Math.max(4, Math.min(strop(this.s, x), this.s.water - 6)), a: 0, p: 60, v: this.izNeba(env, w, x) }); yield; }
+      return out.sort((a, b) => b.v - a.v).slice(0, 3);
+    }
+    if (w.oblak) { const z = naZaru(this.s, me); if (z) out.push({ m, w, a: me.dir > 0 ? 0 : 512, p: 60, v: 14 }); }      // stoji na žaru
     for (const q of this.sovr) {
+      if (w.profil || w.oblak || w.kind === 'dejanje') {
+        const naj = w.profil ? w.profil.l : w.oblak ? w.oblak.l : 150, dx = q.x - me.x; if (Math.abs(dx) + Math.abs(q.y - me.y) > naj * 1.5) continue;
+        const k = kotProti(dx, q.y - me.y), smeri = w.kind === 'dejanje' ? [omeji(k, w.rov.kot)] : [k, (k + (dx >= 0 ? 60 : -60)) & 1023];
+        for (const a of smeri) {
+          const zadene = w.profil ? naProfilu(me, q, w, a, dolzinaProfila(env.T, me, w, a)) : w.oblak ? vOblaku(env.T, me, w, a, q.x, q.y - MID) : Math.abs((me.y - q.y) * cos(a) - Math.abs(dx) * sin(a)) < 22;
+          if (zadene) out.push({ m, w, a, p: 60, v: Math.min(w.dmg, q.hp) + this.rob.get(q.id)[dx >= 0 ? 0 : 1] * 50 * w.odriv / 300 + (w.dmg >= q.hp ? 28 : 0) });
+        }
+        yield; continue;
+      }
       if (w.kind === 'blizina') {
         if (bodyDist(q, me.x, me.y - MID) > w.reach + 4) continue;
         const a0 = q.x >= me.x ? 0 : 512;
         for (const d of [0, 60, 120]) { const a = a0 ? 512 - d : d, r = w.reach / 2 + 2; if (bodyDist(q, me.x + cos(a) * r, me.y - MID - sin(a) * r) <= r) out.push({ m, w, a, p: 60, v: Math.min(w.dmg, q.hp) + this.rob.get(q.id)[a0 ? 0 : 1] * 50 + (w.dmg >= q.hp ? 28 : 0) }); }
       } else if (w.kind === 'zarek') {
         const dx = q.x - me.x, dy = q.y - me.y; if (dx * dx + dy * dy > w.range * w.range) continue;
-        const a = kotProti(dx, dy), h = traceRay({ T: env.T, units: env.units, items: env.items, water: env.water }, me, w, a);
+        const a = kotProti(dx, dy), h = traceRay({ T: env.T, units: env.units, items: env.items, zidovi: env.zidovi, water: env.water }, me, w, a);
         if (h.k === 'enota' && h.u === q.id) { const n = w.dmg * w.salvo, L = Math.sqrt(dx * dx + dy * dy); out.push({ m, w, a, p: 60, tarca: q.id, v: (Math.min(n, q.hp) + (n >= q.hp ? 28 : 0)) * Math.min(1, 1.15 - L / 900) }); }
       }
       yield;
     }
     return out;
+  }
+  /** Približna škoda pošiljke z neba s središčem x. */
+  izNeba(env, w, x) {
+    const k = WEAPON[w.nebo.w], dobil = new Map();
+    for (let i = 0; i < w.nebo.n; i++) {
+      const X = x + (i - (w.nebo.n - 1) / 2) * w.nebo.raz; let y = strop(this.s, X); if (y >= this.s.water) continue;
+      for (const q of env.units) if (Math.abs(q.x - X) < 6 && q.y - 22 < y) y = q.y - 22;
+      for (const q of env.units) { const d = bodyDist(q, X, y); if (d < k.reach) dobil.set(q, (dobil.get(q) || 0) + (d <= 6 ? k.dmg : k.dmg * (1 - d / k.reach))); }
+    }
+    let v = 0; for (const [q, n0] of dobil) { const n = Math.min(q.hp, n0 * (q.fol ? 0.5 : 1)); v += sideOf(this.s, q) !== this.my ? n * this.z.skoda + (n >= q.hp ? 28 : 0) : -n * (q === env.me ? this.z.jaz : 1.4) - (n >= q.hp ? 70 : 0); }
+    return v;
   }
   /** Vrednost končnega stanja glede na začetno z očmi bota. */
   izid(q) {
@@ -122,6 +168,7 @@ class Mislec {
     for (const u of q.units) {
       const old = s.units[u.id]; if (!alive(old)) continue;
       const hp = alive(u) ? Math.max(0, u.hp - u.dmg) : 0, n = old.hp - hp, ven = hp <= 0;
+      if (!ven && q.zar.length && naZaru(q, u)) v += sideOf(s, u) !== this.my ? 4 : -6;      // naslednji obračun ga še opeče
       if (sideOf(s, u) !== this.my) v += n * this.z.skoda + (ven ? 32 : 0);
       else if (u.id === this.u.id) v -= n > 0 ? n * this.z.jaz + (ven ? 90 : 0) : n * 0.6;
       else v -= n * 1.4 + (ven ? 60 : 0);
@@ -145,12 +192,13 @@ class Mislec {
   sprozi(q, c, a, p, daj, umik, hitro) {
     const w = c.w, u = q.units[this.u.id], t = q.turn, moja = () => q.turn === t && alive(u), K = (m, k) => daj({ m, c: k || null });
     if (t !== this.s.turn || q.stage !== 'poteza') return;
-    if (this.team.w !== w.id || c.m.vrv) K(0, { k: 'orozje', id: w.id });
+    if (q.teams[this.team.id].w !== w.id) K(0, { k: 'orozje', id: w.id });
     if (w.fuse) K(0, { k: 'cas', n: c.fuse });
-    if (w.kind === 'tarca' || w.kind === 'gradnja') { if (!hitro) for (let i = 0; i < 40; i++) K(0); K(0, { k: 'tarca', x: c.x, y: c.y, a: c.lega || 0 }); }
+    if (w.cilj) { if (!hitro) for (let i = 0; i < 40; i++) K(0); K(0, { k: 'tarca', x: c.x, y: c.y, a: c.lega || 0 }); }
     else {
       if (!hitro) this.nameri(q, u, a, w.moc ? p : null, K);
       K(0, { k: 'ogenj', a, p });
+      for (let i = 0, z = 0; i < 260 && q.dej && moja(); i++) { if (c.doZadetka && q.dej.z.length && ++z > 5) K(0, { k: 'ogenj' }); else K(0); }      // gorilnik teče sam; po zadetku ga ustavi
       if (q.salvo) {                                   // drugi strel: počakaj, da se tarča umiri, in pomeri znova
         for (let i = 0; i < 200 && moja() && q.stage === 'poteza' && (i < 24 || q.units.some(v => v.m === 'leti' || v.m === 'zrak')); i++) K(0);
         const T = q.units[c.tarca]; let b = a;
@@ -183,7 +231,8 @@ class Mislec {
   roka(c, f) {
     const na = zvon(this.r) * this.t.kot * f, np = zvon(this.r) * this.t.moc * f;
     const ravno = c.w.kind === 'zarek' ? 0.55 : 1;
-    if (c.w.kind === 'blizina' || c.w.kind === 'odlozeno') return { a: c.a, p: c.p, nap: 0 };
+    if (c.w.cilj === 'nebo') return { a: 0, p: c.p, nap: 0, x: Math.max(8, Math.min(this.s.W - 8, c.x + Math.round(na * 1.6))) };
+    if (['blizina', 'odlozeno', 'dejanje'].includes(c.w.kind)) return { a: c.a, p: c.p, nap: 0 };
     return { a: (c.a + Math.round(na * ravno)) & 1023, p: Math.max(5, Math.min(100, Math.round(c.p * (1 + np)))), nap: Math.round(na * ravno) };
   }
 
@@ -201,8 +250,10 @@ class Mislec {
       }
     }
     if (t.vrv && this.orozja.includes(WEAPON.kljuka) && s.clock > 900 && u.m === 'tla' && (this.nevarno || next(r) < 0.45)) for (const q of zamahi(this.o, u)) { yield; if (q && !mesta.some(v => Math.abs(v.x - q.x) + Math.abs(v.y - q.y) < 40)) mesta.push(q); }
+    const padalo = WEAPON.padalo;
+    if (t.vrv && this.orozja.includes(padalo) && u.m === 'tla' && (this.nevarno || next(r) < 0.6)) for (const q of spadalom(this.o, u, cas + 60)) { yield; if (q && !mesta.some(v => Math.abs(v.x - q.x) + Math.abs(v.y - q.y) < 40)) mesta.push(q); }
     const najblizji = m => { let d = 1e9; for (const q of this.sovr) d = Math.min(d, Math.abs(q.x - m.x) + Math.abs(q.y - m.y)); return d; };
-    for (const m of mesta) m.v = m.zaboji * z.zaboj - m.n * 0.012 - Math.min(900, najblizji(m)) * z.blizu - (m.vrv ? 3 : 0) + (this.nevarno ? Math.min(420, s.water - m.y) * 0.08 : 0) + (m.blizu ? 16 : 0);
+    for (const m of mesta) m.v = m.zaboji * z.zaboj - m.n * 0.012 - Math.min(900, najblizji(m)) * z.blizu - (m.vrv || m.pad ? 3 : 0) - (s.zar.length && naZaru(s, m.u) ? 8 : 0) + (this.nevarno ? Math.min(420, s.water - m.y) * 0.08 : 0) + (m.blizu ? 16 : 0);
     // malo mest po vrednosti, nekaj po razpršenosti
     const izb = [zacetek], ost = mesta.slice(1).sort((a, b) => b.v - a.v);
     while (izb.length < t.mest && ost.length) { const i = izb.length % 2 ? 0 : Math.floor(next(r) * ost.length); izb.push(ost.splice(i, 1)[0]); }
@@ -216,7 +267,7 @@ class Mislec {
       if (!this.samo) kand.push(...m.top);
       for (const w of this.orozja) {
         if (w.moc) { if (w.id === 'kovicnik' && m !== dobra[0] && !this.samo) continue; kand.push(...(yield* this.isci(m, w, (m === dobra[0] ? 1 : 0.75) * t.iskanje, 2))); }
-        else if (w.dmg) kand.push(...(yield* this.posebni(m, w)));
+        else if (w.dmg && (w.cilj !== 'nebo' || m === dobra[0])) for (const c of yield* this.posebni(m, w)) { if (w.kind === 'dejanje') c.doZadetka = 1; kand.push(c); }
       }
     }
     const cena = w => (w.ammo > 0 ? Math.max(1, 7 - s.round * 0.4) / Math.max(1, this.team.ammo[w.id]) : 0);
@@ -224,18 +275,18 @@ class Mislec {
     kand.sort((a, b) => b.g - a.g);
     const naj = [], st = {};
     for (const c of kand) { if (naj.length >= t.izbor) break; const k = c.w.id; if ((st[k] = (st[k] || 0) + 1) <= 2 && c.v > -30) naj.push(c); }
-    for (const w of this.orozja) if (w.ammo > 0 && w.dmg && !st[w.id]) { const c = kand.find(q => q.w === w && q.v > 12); if (c) naj.push(c); }      // vsako posebno orožje dobi priložnost
+    for (const w of this.orozja) if (w.ammo > 0 && w.dmg && !st[w.id]) { const c = kand.find(q => q.w === w && q.v > (w.oblak || w.profil || w.kind === 'dejanje' ? 4 : 12)); if (c) naj.push(c); }      // vsako posebno orožje dobi priložnost
     /* 4. najboljše preizkusi v motorju, z verjetno napako roke */
     for (const c of naj) {
       c.z = this.priprava(c.m); yield;
       if (!c.z) { c.val = -999; continue; }
       let v = 0; const zad = {}, umik = c.w.kind === 'odlozeno' ? this.umiki(c, c.z) : [null]; if (umik.length > 1) yield;
-      const ponovi = c.w.kind === 'blizina' || c.w.kind === 'odlozeno' ? 1 : t.poskusi;
+      const ponovi = ['blizina', 'odlozeno', 'dejanje'].includes(c.w.kind) ? 1 : t.poskusi;
       let naju = null;
       for (const um of umik) {
         let sum = 0;
         for (let i = 0; i < ponovi; i++) {
-          const h = this.roka(c, i ? 0.9 : ponovi > 1 ? 0.45 : 0), q = this.poskus(c.z, { ...c, nap: h.nap }, h.a, h.p, um, this.wind); yield;
+          const h = this.roka(c, i ? 0.9 : ponovi > 1 ? 0.45 : 0), q = this.poskus(c.z, { ...c, nap: h.nap, x: h.x ?? c.x }, h.a, h.p, um, this.wind); yield;
           sum += this.izid(q) / ponovi;
           for (const e of this.sovr) { const n = e.hp - (alive(q.units[e.id]) ? q.units[e.id].hp - q.units[e.id].dmg : 0); if (n > 0) zad[e.id] = (zad[e.id] || 0) + n; }
         }
@@ -248,6 +299,8 @@ class Mislec {
     let c = naj.find(q => q.cisto > 3) || null;
     /* 5. brez dobrega strela: prestavitev z VPN, zaklon z nosilcem, približevanje ali kopanje proti nasprotniku */
     if (!this.samo && (!c || (this.nevarno && s.water - c.m.y < 60 && c.cisto < 35))) c = (yield* this.brezStrela(mesta, najblizji)) || c || naj.find(q => q.cisto > -1) || null;
+    else if (!this.samo && c && c.cisto < 14) { const z = this.zaklon() || (c.cisto < 13 ? yield* this.rov(c.m, najblizji) : null); if (z) c = z; }
+    if (c && !this.samo) c.folija = yield* this.zavijem(c);
     return yield* this.posnemi(c, mesta, najblizji);
   }
   /** Stanje v motorju, ko kovinar pride na mesto (null, če se je na poti kaj zgodilo). */
@@ -264,6 +317,29 @@ class Mislec {
     for (const d of [1, -1]) { const p = hoja(o, u, d, naj); for (const k of [0.5, 1]) { const T = p.tocke.filter(v => v.n <= naj * k).pop(); if (T && !out.some(v => v.length === T.n && v.d === d)) { const a = p.keys.slice(0, T.n); a.d = d; out.push(a); } } }
     return out.length ? [...out, null] : [null];
   }
+  /** Požarni zid med ranjenim kovinarjem in najbližjim nasprotnikom, ali null. */
+  zaklon() {
+    const { s, u } = this, w = WEAPON.zid; if (!this.orozja.includes(w) || !this.sovr.length || u.hp >= 65 || next(this.r) > (this.z.blizu > 0 ? 0.3 : 0.85)) return null;
+    const d = q => Math.abs(q.x - u.x) + Math.abs(q.y - u.y), e = this.sovr.reduce((a, b) => (d(b) < d(a) ? b : a)), a = kotProti(e.x - u.x, e.y - u.y - 40);      // streli priletijo malo od zgoraj
+    for (const r of [44, 34, 60]) { const c = { m: { n: 0, keys: [], x: u.x, y: u.y, u: { ...u }, zaboji: 0 }, w, x: Math.round(u.x + cos(a) * r), y: Math.round(u.y - MID - sin(a) * r), lega: pravokotno(a), a: 0, p: 60 }; if (!targetError(s, u, w, c.x, c.y, c.lega)) return c; }
+    return null;
+  }
+  /** Ali se pred strelom zavije v folijo: ranjen ali na očeh vsaj dveh nasprotnikov. */
+  * zavijem(c) {
+    const { s, u } = this; if (!this.orozja.includes(WEAPON.folija) || u.fol || c.w.cilj === 'mesto') return 0;
+    let vidi = 0; const me = { ...u, x: c.m.x, y: c.m.y };
+    if (u.hp >= 60) for (const q of this.sovr) { if (!ray(s.T, me.x, me.y - MID, q.x, q.y - MID, 0)) vidi++; yield; }
+    return (u.hp < 60 || vidi >= 2) && next(this.r) < (this.z.jaz > 2 ? 0.8 : 0.45) ? 1 : 0;
+  }
+  /** Rov proti nasprotniku, kadar je zaprt med stene: v motorju mora priti vsaj 60 enot bliže in brez škode. */
+  * rov(m, najblizji) {
+    const { s, u } = this, w = WEAPON.gorilnik; if (!this.orozja.includes(w) || this.nevarno) return null;
+    const d = q => Math.abs(q.x - m.x) + Math.abs(q.y - m.y), e = this.sovr.reduce((a, b) => (d(b) < d(a) ? b : a)), a = omeji(kotProti(e.x - m.x, e.y - m.y), w.rov.kot);
+    if (d(e) < 90 || !ray(s.T, m.x, m.y - MID, m.x + cos(a) * 50, m.y - MID - sin(a) * 50, 0)) return null;
+    const z = this.priprava(m); yield; if (!z) return null;
+    const c = { m, w, a, p: 60 }, q = this.poskus(z, c, a, 60, null, this.wind); yield;
+    return this.izid(q) >= -2 && najblizji(q.units[u.id]) < najblizji(m) - 60 ? c : null;
+  }
   * brezStrela(mesta, najblizji) {
     const { s, u } = this, vpn = WEAPON.vpn, nos = WEAPON.nosilec, out = [];
     if (this.orozja.includes(vpn) && (this.nevarno || najblizji(u) > 420 || this.t.vrv)) {
@@ -276,6 +352,8 @@ class Mislec {
       }
       if (best) out.push(best);
     }
+    if (!out.length) { const z = this.zaklon(); if (z) out.push(z); }
+    if (!out.length) { const m = mesta.filter(v => !v.vrv && !v.pad).reduce((a, b) => (najblizji(b) < najblizji(a) ? b : a)), c = yield* this.rov(m, najblizji); if (c) out.push(c); }
     if (!out.length && this.orozja.includes(nos) && !this.nevarno && (this.z.jaz > 2 || u.hp < s.cfg.hp * 0.5)) {
       const e = this.sovr.reduce((a, b) => (najblizji(a) || 0, Math.abs(b.x - u.x) < Math.abs(a.x - u.x) ? b : a)), d = e.x >= u.x ? 1 : -1;
       for (const [dx, dy] of [[34, 30], [44, 36], [26, 40]]) { const c = { m: mesta[0], w: nos, x: Math.round(u.x + d * dx), y: Math.round(u.y - dy), lega: 4 }; if (!targetError(s, u, nos, c.x, c.y, 4)) { out.push(c); break; } }
@@ -285,14 +363,15 @@ class Mislec {
   /** Napaka, umik in zapis celotne poteze iz pravega stanja. */
   * posnemi(c, mesta, najblizji) {
     const { s } = this, z = createZapis(), q = clone(s), daj = v => { zapisi(z, v); step(q, v); };
+    for (const v of this.prej) zapisi(z, v);
     if (!c) {                                          // nič pametnega: približaj se in končaj
-      const m = mesta.filter(v => !v.vrv).reduce((a, b) => (najblizji(b) + (this.nevarno ? b.y : 0) < najblizji(a) + (this.nevarno ? a.y : 0) ? b : a));
+      const m = mesta.filter(v => !v.vrv && !v.pad).reduce((a, b) => (najblizji(b) + (this.nevarno ? b.y : 0) < najblizji(a) + (this.nevarno ? a.y : 0) ? b : a));
       for (let i = 0; i < m.n; i++) daj(m.keys[i]);
       if (q.stage === 'poteza') daj({ m: 0, c: { k: 'konec' } });
       return { zapis: z, opis: { w: null, x: m.x, y: m.y } };
     }
     const { f, n } = this.napaka(c, c.tarca2), h = c.w.dmg ? this.roka(c, f) : { a: 0, p: 60, nap: 0 };
-    c.nap = h.nap;
+    c.nap = h.nap; if (h.x != null) c.x = h.x;
     const pred = clone(s); for (let i = 0; i < c.m.n; i++) step(pred, c.m.keys[i]);
     yield;
     /* umik izbere po tem, kaj se po strelu res zgodi (človek to vidi) */
@@ -305,18 +384,40 @@ class Mislec {
     }
     for (let i = 0; i < c.m.n; i++) daj(c.m.keys[i]);
     if (c.m.n) for (let i = 0; i < 10; i++) daj(null);
+    if (c.folija && q.stage === 'poteza' && q.units[this.u.id].m === 'tla') { daj({ m: 0, c: { k: 'orozje', id: 'folija' } }); for (let i = 0; i < 12; i++) daj(null); daj({ m: 0, c: { k: 'ogenj' } }); for (let i = 0; i < 16; i++) daj(null); }
     this.sprozi(q, c, h.a, h.p, daj, umik, false);
     if (this.spomin) this.spomin[this.u.id] = { tarca: c.tarca2, w: c.w.id, x: Math.round(c.m.x), n };
-    return { zapis: z, opis: { w: c.w.id, x: c.m.x, y: c.m.y, a: h.a, p: h.p, tarca: c.tarca2, vrednost: c.val, vrv: !!c.m.vrv } };
+    return { zapis: z, opis: { w: c.w.id, x: c.m.x, y: c.m.y, a: h.a, p: h.p, tarca: c.tarca2, vrednost: c.val, vrv: !!c.m.vrv, pad: !!c.m.pad } };
   }
   poskusPravi(pred, c, h, um) { const q = clone(pred); this.sprozi(q, c, h.a, h.p, k => step(q, k), um, true); return q; }
+}
+
+/* ---------- Ctrl+Z: pred vsem drugim, ker poteze ne konča ---------- */
+/** Kako varno stoji stran my (nasprotniki štejejo obratno). */
+function varnost(s, my) {
+  let v = 0;
+  for (const u of s.units) { if (!alive(u)) continue; const r = robovi(s, u), h = s.water - u.y, n = -(r[0] + r[1]) * 12 - (h < 60 ? (60 - h) * 0.5 : 0) + Math.min(h, 420) * 0.12; v += sideOf(s, u) === my ? n : -n * 0.6; }
+  return v;
+}
+/** Vnosi, ki razveljavijo prejšnjo potezo, če to bolj pomaga svojim kot nasprotnikom; sicer null. */
+function* razveljavi(s, bot) {
+  const u = activeUnit(s), w = WEAPON.ctrlz; if (bot?.samo || u?.m !== 'tla' || !canUse(s, u.team, w)) return null;
+  const { t } = botOf(bot), r = { rng: seedOf(`z${s.rng}/${s.turn}`) }; if (next(r) > t.znanje) return null;
+  const my = sideOf(s, u), mesta = [], prej = varnost(s, my); let best = null;
+  for (const o of s.ops) if (o.t === s.turn - 1 && o.k !== 'vrni') { const x = Math.round(((o.x2 ?? o.x) + o.x) / 2), y = Math.round(Math.max(5, Math.min(s.H, ((o.y2 ?? o.y) + o.y) / 2))); if (!mesta.some(q => Math.abs(q[0] - x) + Math.abs(q[1] - y) < 24)) mesta.push([x, y, o.k]); }
+  for (const [x, y, k] of mesta.slice(0, 5)) {
+    yield; if (targetError(s, u, w, x, y)) continue;
+    const vnosi = [{ m: 0, c: { k: 'orozje', id: w.id } }, ...Array(34).fill(null), { m: 0, c: { k: 'tarca', x, y, a: 0 } }, ...Array(30).fill(null)], q = clone(s); for (const v of vnosi) step(q, v); yield;
+    const v = varnost(q, my) - prej + (k === 'pravokotnik' ? 6 : 0); if (q.stage === 'poteza' && v > 4 && (!best || v > best.v)) best = { v, q, vnosi };
+  }
+  return best;
 }
 
 /**
  * Bot razmišlja po kosih. s = stanje na začetku poteze (se ne spremeni), bot = { t: težavnost, z: značaj }, spomin = navaden objekt ekipe med potezami.
  * Vrne { zapis, opis }; prvi vnos zapisa velja za prvi korak stopnje »poteza«.
  */
-export function* mislec(s, bot, spomin = null) { const q = doPoteze(s); yield; return yield* new Mislec(q, bot, spomin).misli(); }
+export function* mislec(s, bot, spomin = null) { const q = doPoteze(s); yield; const z = yield* razveljavi(q, bot); return yield* new Mislec(z ? z.q : q, bot, spomin, z?.vnosi).misli(); }
 /** Ista poteza brez premorov (testi, simulator). */
 export function potezaBota(s, bot, spomin) { const g = mislec(s, bot, spomin); for (;;) { const r = g.next(); if (r.done) return r.value; } }
 /** Odigra celo potezo bota v motorju do začetka naslednje; na(dogodki, stanje) po vsakem koraku. Vrne { opis, zapis }. */

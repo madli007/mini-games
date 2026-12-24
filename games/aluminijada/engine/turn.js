@@ -5,6 +5,7 @@ import { WEAPON } from '../data/weapons.js';
 import { int } from './rng.js';
 import { release } from './rope.js';
 import { dropCrate, itemsCalm } from './items.js';
+import { opeci } from './zar.js';
 
 export const secs = n => Math.round(n * 60);
 export const alive = u => u.m !== 'ven';
@@ -40,7 +41,8 @@ export function startTurn(s, ev) {
   s.active = mine[t.next % mine.length].id;
   t.next = (t.next + 1) % mine.length;
   s.wind = int(s, -10, 10);
-  s.salvo = 0;
+  s.salvo = 0; s.dej = null;
+  if (s.zidovi.length) s.zidovi = s.zidovi.filter(z => z.ek !== t.id && teamAlive(s, z.ek));      // Požarni zid stoji do naslednje poteze svoje ekipe
   if (s.cfg.vadba) s.units[s.active].hp = s.cfg.hp;
   if (!canUse(s, t.id, WEAPON[t.w])) t.w = 'kovicnik';
   stage(s, 'priprava', B.tReady);
@@ -52,28 +54,38 @@ const calm = s => !s.shots.length && s.units.every(u => u.m === 'tla' || u.m ===
 function settle(s, ev) {
   const u = activeUnit(s);
   if (u?.m === 'vrv') release(u, ev);
-  s.salvo = 0;
+  s.salvo = 0; s.dej = null;
   stage(s, 'umiritev', B.tSettleMax);
 }
 /** Strel je oddan: ura potez se ustavi, začne se umik. */
 export function afterFire(s, w) { s.salvo = 0; stage(s, 'umik', w.umik ?? B.tRetreat); }
 
-/** Izločitev šteje strelcu samo, če je izločil nasprotnika. */
-export function scoreOut(s, u) { const a = activeUnit(s); if (a && sideOf(s, a) !== sideOf(s, u)) s.teams[a.team].st.out++; }
+/** Izločitev šteje ekipi, ki jo je povzročila (privzeto ekipa na potezi), samo če je izločila nasprotnika. */
+export function scoreOut(s, u, ek = activeUnit(s)?.team) { if (ek != null && s.teams[ek].stran !== sideOf(s, u)) s.teams[ek].st.out++; }
+/** Škoda gre v statistiko ekipe, ki jo je povzročila; po soigralcih ne šteje. */
+function pripisi(s, u, n, ek) {
+  const t = s.teams[ek]; if (!t || !n) return;
+  if (sideOf(s, u) !== t.stran) { t.st.dmg += n; if (activeUnit(s)?.team === ek) s.tdmg += n; } else if (u.team === ek) t.st.self += n;
+}
+/** Kdor pade v vodo, pred obračunom izgine: škoda strela, ki ga je porinil, se prišteje tu. */
+export function utopljen(s, u) { if (u.dmg > 0) pripisi(s, u, Math.min(u.hp, u.fol ? Math.round(u.dmg / 2) : u.dmg), activeUnit(s)?.team); }
 
 function count(s, ev) {
-  const a = activeUnit(s), me = a && s.teams[a.team];
+  const a = activeUnit(s), me = a && s.teams[a.team], opekline = s.dog ? new Map() : opeci(s);      // žar škoduje enkrat na potezo
   let any = false;
   for (const u of s.units) {
     if (u.lx != null) { const d = Math.round(Math.abs(u.x - u.lx)); u.lx = null; if (d > (s.rek?.d || 0)) s.rek = { u: u.id, d }; }
-    if (!u.dmg) continue;
+    const z = opekline.get(u.id);
+    if (!u.dmg && !z) continue;
     if (!alive(u)) { u.dmg = 0; continue; }
     any = true;
-    const n = Math.min(u.hp, u.dmg);
-    if (me) { if (sideOf(s, u) !== me.stran) { me.st.dmg += n; s.tdmg += n; } else if (u.team === me.id) me.st.self += n; }
+    let d = u.dmg, p = z ? z.n : 0;                                   // škoda te poteze in škoda, ki jo je zakrivila morda druga ekipa
+    if (u.fol) { const v = Math.round((d + p) / 2); d = Math.min(v, Math.round(d / 2)); p = v - d; u.fol = 0; ev.push({ e: 'strgana', u: u.id, x: u.x, y: u.y }); }
+    const n1 = Math.min(u.hp, d), n2 = Math.min(u.hp - n1, p), n = n1 + n2;
+    pripisi(s, u, n1, me?.id); if (z) pripisi(s, u, n2, z.ek);
     u.hp -= n; ev.push({ e: 'skoda', u: u.id, n, x: u.x, y: u.y });
     u.dmg = 0;
-    if (u.hp <= 0) { u.m = 'ven'; u.out = 'malica'; u.vx = u.vy = 0; scoreOut(s, u); ev.push({ e: 'izlocen', u: u.id, x: u.x, y: u.y }); }
+    if (u.hp <= 0) { u.m = 'ven'; u.out = 'malica'; u.vx = u.vy = 0; const k = n2 > 0 ? z : null; scoreOut(s, u, k?.ek); ev.push({ e: 'izlocen', u: u.id, x: u.x, y: u.y, ...(k ? { ek: k.ek, w: k.w } : {}) }); }
   }
   if (me && s.tdmg > me.st.naj) me.st.naj = s.tdmg;
   stage(s, 'obracun', any ? B.tCount : B.tCountNone);
@@ -101,7 +113,7 @@ function event(s, ev) {
 
 /** Konec koraka: ura in prehodi med stopnjami. */
 export function stepTurn(s, ev) {
-  if (!(s.cfg.vadba && s.stage === 'poteza')) s.clock--;
+  if (s.stage !== 'poteza' || !(s.cfg.vadba || s.dej)) s.clock--;
   const u = activeUnit(s);
   switch (s.stage) {
     case 'priprava': if (s.clock <= 0) stage(s, 'poteza', s.cfg.tTurn); break;

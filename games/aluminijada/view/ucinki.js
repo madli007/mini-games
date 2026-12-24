@@ -73,6 +73,8 @@ export class Ucinki {
       if (e.v === 'zarek') { S.trak('iskra', e.x, e.y, e.x1, e.y1, 9 * (1 - q), [2.2, 1.7, 0.8, 1 - q], 0, 1); S.trak('poln', e.x, e.y, e.x1, e.y1, 1.3 * (1 - q), [2.6, 2.3, 1.7, 1 - q], 0, 1); }
       else if (e.v === 'obroc') { const r = mix(e.r, e.r1, 1 - (1 - q) ** 2) / 16; S.kos('obroc', e.x, e.y, 0, r, r, [1.3, 1.1, 0.85, (1 - q) * 0.32], 0, 1); }
       else if (e.v === 'zamah') { const r = mix(7, 17, q) / 16; S.kos('obroc', e.x, e.y, 0, r, r, [1.7, 1.6, 1.3, 1 - q], 0, 1); }
+      else if (e.v === 'profil') { const k = Math.min(1, q * 5) * Math.min(1, (1 - q) * 3.4), x = mix(e.x, e.x1, k), y = mix(e.y, e.y1, k); S.trak('poln', e.x, e.y, x, y, 11.5, [0.08, 0.09, 0.15, 1]); S.trak('poln', e.x, e.y, x, y, 10, [0.72, 0.78, 0.88, 1], 1); S.trak('poln', e.x, e.y, x, y, 3.4, [0.5, 0.56, 0.68, 1], 1); }
+      else if (e.v === 'val') { const r = mix(e.r, e.r1, q) / 16; S.kos('obroc', e.x, e.y, 0, r, r, [...e.c, 1 - q], 0, 1); }
       else if (e.v === 'vrv') S.trak('vrv', e.x, e.y, mix(e.x, e.x1, Math.min(1, q * 2.5)), mix(e.y, e.y1, Math.min(1, q * 2.5)), 1.7, [1, 0.8, 0.8, 1 - q]);
     }
   }

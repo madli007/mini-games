@@ -1,8 +1,9 @@
-/* ALUMINIJADA — shots.js: pot izstrelka (ista funkcija za igro, napoved in bote; tudi odboji, kotaljenje in plazenje), žarek, udarec od blizu in eksplozija. */
+/* ALUMINIJADA — shots.js: pot izstrelka (ista funkcija za igro, napoved in bote; tudi odboji, kotaljenje in plazenje), žarek, udarec od blizu in eksplozija. Požarni zid ustavi vsako gibanje na enem mestu (flyShot) in žarek (traceRay). */
 import { B } from '../data/balance.js';
 import { WEAPON } from '../data/weapons.js';
 import { cos, sin } from './trig.js';
-import { apply, at, normal, ray, KOVINA, JEKLO } from './terrain.js';
+import { apply, at, normal, prejsnja, ray, KOVINA, JEKLO } from './terrain.js';
+import { prestrezi, vZidu } from './zid.js';
 import { hitItem, inItem, itemDist } from './items.js';
 import { toAir, BODY_H, BODY_W, MID } from './unit.js';
 
@@ -80,11 +81,26 @@ function crawl(q, env, w) {
   return null;
 }
 
+/** Termit v rovu: gori navzdol do q.do. */
+function burn(q, env) {
+  q.t++; q.y = Math.max(q.y, Math.min(q.do, q.y + WEAPON[q.w].vrta.v * DT));
+  return q.y >= env.water ? { k: 'voda', x: q.x, y: env.water } : q.y >= q.do && q.t >= 20 ? { k: 'dogorel', x: q.x, y: q.y } : null;
+}
 /**
- * En korak izstrelka. Spremeni samo q; okolje env = { T, units, items?, water, wind } (stanje igre ustreza).
- * Vrne null ali { k: 'tla' | 'enota' | 'predmet' | 'cas' | 'voda' | 'ven', x, y, u }.
+ * En korak izstrelka. Spremeni samo q; okolje env = { T, units, items?, zidovi?, water, wind } (stanje igre ustreza).
+ * Vrne null ali { k: 'tla' | 'enota' | 'predmet' | 'cas' | 'voda' | 'zid' | 'dogorel' | 'ven', x, y, u }.
  */
 export function flyShot(q, env) {
+  if (q.cak > 0) { q.cak--; return null; }              // paket še čaka na nebu
+  let x = q.x, y = q.y; const nov = !q.t && !q.out, r = q.gori ? burn(q, env) : premakni(q, env);
+  if (!env.zidovi?.length) return r;
+  if (nov) { const u = env.units.find(v => v.id === q.own); if (u) { x = u.x; y = u.y - MID; } }      // zid med kovinarjem in ustjem cevi
+  const z = prestrezi(env.zidovi, x, y, r ? r.x : q.x, r ? r.y : q.y);
+  if (!z) return r;
+  q.x = z.x; q.y = z.y;
+  return { k: 'zid', x: z.x, y: z.y };
+}
+function premakni(q, env) {
   const w = WEAPON[q.w], T = env.T;
   q.t++;
   if (q.mir && !at(T, q.x, q.y + 2) && !at(T, q.x, q.y + 3)) q.mir = 0;
@@ -144,12 +160,13 @@ export function flyShot(q, env) {
 
 /** Prvih steps korakov poti brez vetra (napoved pred strelom): [[x, y], …]. */
 export function preview(s, u, w, a, p, steps = 22) {
-  const env = { T: s.T, units: s.units, water: s.water, wind: 0 }, q = launch(s.T, w, u, a, p, 5), out = [];
+  const env = { T: s.T, units: s.units, zidovi: s.zidovi, water: s.water, wind: 0 }, q = launch(s.T, w, u, a, p, 5), out = [];
   for (let i = 0; i < steps; i++) { if (flyShot(q, env)) break; out.push([q.x, q.y]); }
   return out;
 }
 
-function push(s, u, vx, vy) {
+/** Odriv kovinarja z začetno hitrostjo. */
+export function push(s, u, vx, vy) {
   u.rope = null;
   if (u.lx == null) u.lx = u.x;            // začetek leta za »najdaljši let«
   toAir(u, 'leti');
@@ -183,7 +200,7 @@ export function explode(s, x, y, w, ev, dmg = w.dmg) {
   dig(s, { k: 'krog', x: Math.round(x), y: Math.round(y), r: w.crater });
 }
 /** Poseg v teren z oznako poteze. */
-export function dig(s, op) { const o = { k: op.k, t: s.turn, ...op }; apply(s.T, o, s.karta, s.ops); s.ops.push(o); }
+export function dig(s, op) { const o = { k: op.k, t: s.turn, ...op }; apply(s.T, o, s.karta, s.ops, o.k === 'vrni' ? prejsnja(s) : null); s.ops.push(o); }
 
 /** Raven strel: do prvega kovinarja ali tal. */
 export function traceRay(s, u, w, a) {
@@ -192,6 +209,7 @@ export function traceRay(s, u, w, a) {
   for (let i = 1; i <= w.range; i++) {
     const nx = cx + c * i, ny = cy - q * i;
     if (ny > s.water) return { k: 'voda', x: nx, y: ny };
+    if (s.zidovi?.length && vZidu(s.zidovi, nx, ny)) return { k: 'zid', x: nx, y: ny };
     for (const t of s.units) if (t.id !== u.id && t.m !== 'ven' && inside(t, nx, ny)) return { k: 'enota', x: nx, y: ny, u: t.id };
     if (s.items) for (const t of s.items) if (inItem(t, nx, ny, 5)) return { k: 'predmet', x: nx, y: ny, i: t.id };
     if (at(s.T, nx, ny)) return { k: 'tla', x, y };
