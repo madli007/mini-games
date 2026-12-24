@@ -75,7 +75,7 @@ body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
 .al-play:not(.is-touch) .al-fine { padding: 8px; min-width: 74px; }
 .al-play:not(.is-touch) .al-fine::before { font-size: 12px; color: var(--mg-dim); }
 .al-play:not(.is-touch) #fineA::before { content: 'kot'; }
-.al-play:not(.is-touch) #fineP::before { content: 'moč'; }
+#fineP::before { content: 'moč'; font-size: 12px; color: var(--mg-dim); }
 @media (orientation: portrait) and (max-width: 560px) {
   .al-pad { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
   .al-pad__move, .al-pad__aim { justify-content: space-between; }
@@ -206,14 +206,12 @@ body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
 @media (max-width: 480px) { .al-ekipe.is-polna li { flex-wrap: wrap; } .al-ekipe.is-polna .al-ekipa__o { flex: 1 1 146px; } .al-ekipe.is-polna :is(.mg-input, select.al-bot) { order: 5; flex: 1 0 100%; } }
 
 /* ---------- soba ---------- */
-.al-umik { position: absolute; z-index: 4; right: max(12px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); min-height: 58px; padding: 0 20px; border: 0; border-radius: 14px; background: linear-gradient(#7dffa8, #22b45c); color: #00230f; font: 700 18px var(--mg-font); box-shadow: 0 3px 0 #0d5a2c, 0 2px 8px #0006; cursor: pointer; }
-.al-umik.mg-hidden { display: none; }
 .al-sobabar { position: absolute; z-index: 4; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 10px; padding: 6px 8px 6px 14px; border-radius: 14px; background: var(--pl); box-shadow: var(--rob); color: #fff; font: 700 15px/1.2 var(--mg-font); width: max-content; max-width: calc(100vw - 16px); }
 .al-sobabar.mg-hidden, .al-play.is-replay .al-sobabar { display: none; }
 #sobaVzkliki { display: flex; gap: 4px; }
 #sobaVzkliki button { width: 46px; height: 44px; border: 0; border-radius: 10px; background: #1d2438; font-size: 21px; cursor: pointer; touch-action: manipulation; } #sobaVzkliki button:disabled { opacity: .35; }
 .al-play.is-soba .al-botbar { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px); }
-.al-play:has(#over:not(.mg-hidden)) :is(.al-sobabar, .al-umik) { display: none; }
+.al-play:has(#over:not(.mg-hidden)) .al-sobabar { display: none; }
 .al-team { position: relative; }
 .al-vzklik { position: absolute; z-index: 5; right: -14px; top: 50%; translate: 0 -50%; font-size: 30px; line-height: 1; animation: al-vzklik 2.6s ease-out forwards; pointer-events: none; }
 @keyframes al-vzklik { 0% { scale: .3; opacity: 0; } 12% { scale: 1.35; opacity: 1; } 22%, 80% { scale: 1; opacity: 1; } 100% { opacity: 0; } }

@@ -1,4 +1,4 @@
-/* ALUMINIJADA — vnos.js: tipkovnica, miška in dotik → isti vnosi za motor { m, c }. Namerjanje: smer potega = smer strela, dolžina = moč.
+/* ALUMINIJADA — vnos.js: tipkovnica, miška in dotik → isti vnosi za motor { m, c }. Namerjanje: smer potega = smer strela; z miško je dolžina moč, na dotik moč določi držanje gumba »Ogenj«.
    Orožji z mestom (nosilec, VPN): miška ali prst izbere točko, ↑ ↓ zavrti nosilec, Shift in puščice premikajo točko. */
 import { WEAPON, WEAPONS } from '../data/weapons.js';
 import { activeUnit } from '../engine/turn.js';
@@ -6,6 +6,7 @@ import { LEVO, DESNO, SKOK, GOR, DOL } from '../engine/unit.js';
 
 const KEYS = { ArrowLeft: LEVO, KeyA: LEVO, ArrowRight: DESNO, KeyD: DESNO, Enter: SKOK, NumpadEnter: SKOK, KeyW: SKOK, ArrowUp: GOR, ArrowDown: DOL };
 const CHARGE = 100 / 80;        // moč na korak: polna v 1,3 s
+const DOTIK_NAJMANJ = 8;        // krajši pritisk na »Ogenj« (~0,1 s) je dotik po pomoti
 /** Hitrost ↑ ↓ (enot kota na korak): premor po prvem pritisku, začetek, pospešek, največ. Tipke so hitre, gumba ▲ ▼ na telefonu sta za fino nastavitev. */
 const TURN = { tipke: { wait: 6, from: 2, acc: 0.15, max: 7 }, dotik: { wait: 14, from: 0.3, acc: 0.05, max: 4.5 } };
 const norm = a => ((a % 1024) + 1024) % 1024;
@@ -13,7 +14,7 @@ const norm = a => ((a % 1024) + 1024) % 1024;
 export class Vnos {
   /** h: { state(), cam, active(): sme igralec igrati, onArmory(), onHint(txt), onLock(bool), onStart(): tipka med predajo, onMesto(x, y): klik ali držanje prsta na karti med čakanjem, korakMeri: največ en ukaz meri na toliko korakov (soba 3 = 20× na sekundo) } */
   constructor(canvas, h) {
-    this.c = canvas; this.h = h; this.held = new Map(); this.q = []; this.aim = null; this.charge = null; this.locked = false; this.pw = 0; this.hold = 0; this.frac = 0; this.src = 'tipke';
+    this.c = canvas; this.h = h; this.held = new Map(); this.q = []; this.aim = null; this.charge = null; this.locked = false; this.hold = 0; this.frac = 0; this.src = 'tipke';
     this.ptr = new Map(); this.offs = [];
     const on = (el, t, f, o) => { el.addEventListener(t, f, o); this.offs.push(() => el.removeEventListener(t, f, o)); };
     on(window, 'keydown', e => this.key(e, true)); on(window, 'keyup', e => this.key(e, false));
@@ -24,7 +25,7 @@ export class Vnos {
     on(canvas, 'wheel', e => { e.preventDefault(); const p = this.at(e); h.cam.zoomAt(Math.exp(-e.deltaY * 0.0012), p.x, p.y); }, { passive: false });
   }
   destroy() { this.offs.forEach(f => f()); }
-  clear() { clearTimeout(this.drzi); this.shift = false; this.held.clear(); this.charge = null; this.pw = 0; this.ptr.clear(); }
+  clear() { clearTimeout(this.drzi); this.shift = false; this.held.clear(); this.charge = null; this.ptr.clear(); }
   /** Nova poteza: brez ostankov prejšnje. */
   reset() { this.clear(); this.q = []; this.aim = null; this.t = null; this.konec = false; this.lock(false); }
   lock(v) { if (this.locked !== v) { this.locked = v; this.h.onLock?.(v); } }
@@ -89,11 +90,24 @@ export class Vnos {
     el.addEventListener('pointerdown', set(true)); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, set(false));
     el.addEventListener('contextmenu', e => e.preventDefault());
   }
-  /** Gumb za moč ±. */
-  powerButton(el, d) {
-    const set = on => e => { e.preventDefault(); if (on) try { el.setPointerCapture(e.pointerId); } catch { /* navidezni kazalec */ } this.pw = on ? d : 0; this.pwT = 0; el.classList.toggle('is-down', on); };
-    el.addEventListener('pointerdown', set(true)); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, set(false));
+  /** Gumb »Ogenj«. Na dotik: orožje z močjo se polni, dokler gumb držiš, in ustreli, ko ga spustiš; miška ga samo klikne (moč je iz potega). dotik() = zaslon na dotik. */
+  fireButton(el, dotik) {
+    let drzan = false;
+    el.addEventListener('pointerdown', e => {
+      drzan = false;
+      if (e.button || !this.weapon?.moc || !(e.pointerType !== 'mouse' || dotik())) return;
+      e.preventDefault(); drzan = true;
+      if (!this.ready || activeUnit(this.h.state()).m !== 'tla') return;
+      try { el.setPointerCapture(e.pointerId); } catch { /* navidezni kazalec */ }
+      this.src = 'dotik'; this.charge = 0;
+    });
+    el.addEventListener('pointerup', () => {
+      if (!drzan || this.charge == null) return;
+      if (this.charge < DOTIK_NAJMANJ) { this.charge = null; this.h.onHint('Drži »Ogenj« za moč in spusti'); } else this.shoot();       // hiter dotik ne ustreli pred lastne noge
+    });
+    el.addEventListener('pointercancel', () => { if (drzan) this.charge = null; });
     el.addEventListener('contextmenu', e => e.preventDefault());
+    el.addEventListener('click', () => { if (drzan) { drzan = false; return; } if (this.src !== 'miska') this.src = 'dotik'; this.fire(); });
   }
 
   /* ---------- miška in dotik na polju ---------- */
@@ -130,7 +144,7 @@ export class Vnos {
     if (q.mode === 'mesto') { if (this.ready) this.naTocko(p, e.pointerType === 'mouse' ? 0 : 46); return; }
     if (q.mode !== 'meri' || !this.ready) return;
     const full = Math.max(110, Math.min(this.h.cam.w, this.h.cam.h) * 0.36);
-    this.aim = { a: norm(Math.round(Math.atan2(-(p.y - q.y0), p.x - q.x0) * 512 / Math.PI)), p: Math.max(1, Math.min(100, Math.round((len - 10) / full * 100))) };
+    this.aim = { a: norm(Math.round(Math.atan2(-(p.y - q.y0), p.x - q.x0) * 512 / Math.PI)), p: e.pointerType === 'mouse' ? Math.max(1, Math.min(100, Math.round((len - 10) / full * 100))) : this.now.p };
     this.lock(true);
   }
   up(e, cancel) {
@@ -179,10 +193,6 @@ export class Vnos {
           this.aim = { a: norm(right ? e : 512 - e), p: now.p };
         }
       } else { this.hold = 0; this.frac = 0; }
-    }
-    if (this.pw) {
-      const t = this.pwT++;
-      if (t === 0 || (t > 16 && t % (t > 60 ? 1 : 3) === 0)) this.aim = { a: this.now.a, p: Math.max(1, Math.min(100, this.now.p + this.pw)) };
     }
     if (this.charge != null) {
       if (u.m !== 'tla') this.charge = null;

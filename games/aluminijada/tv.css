@@ -3,7 +3,7 @@
 /* ---------- TV: tekma; --e je velikost, ki je pri 1280 × 720 enaka 24 px ---------- */
 .al-play.is-tv { --e: max(24px, min(3.34vh, 1.9vw)); cursor: none; }
 .al-play.is-tv canvas { cursor: none; } .al-play.is-tv.is-mis, .al-play.is-tv.is-mis canvas { cursor: default; }
-.is-tv :is(.al-pad, .al-umik, .al-sobabar, .al-botbar) { display: none; }
+.is-tv :is(.al-pad, .al-sobabar, .al-botbar) { display: none; }
 .is-tv .al-top > button { opacity: 0; pointer-events: none; transition: opacity .2s; } .is-tv.is-mis .al-top > button:not(#btnView) { opacity: 1; pointer-events: auto; }
 .is-tv .al-top > button { position: absolute; right: 0; top: calc(100vh - 70px); } .is-tv #btnSound { right: 52px; }
 .is-tv .al-teams, .is-tv .al-teams.is-many { max-width: none; width: 100%; flex: 1; margin: 0; display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--vrst, 2), auto); grid-template-columns: minmax(0, 23.5vw) minmax(0, 23.5vw); justify-content: space-between; gap: 5px; }

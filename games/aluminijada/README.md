@@ -48,7 +48,7 @@ Potezna topniška bitka malih kovinarjev iz obratov Impola in Alcada: uničljiv 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (70 modulov, 6046 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (70 modulov, 6056 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs aluminijada`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -101,7 +101,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (70 modulov, 6046 vrstic). Preberi to,
 | `play/tekma.js` | 301 | prikaz tekme ali vadbe — izris, zvok, premor, predaja naprave, obvestila, ponovitev zadnjega zadetka in podelitev. | `Tekma` |
 | `play/uvod.js` | 72 | prvi obisk — štirje koraki v pravi igri (premik, namerjanje, veter, umik), besedila za dotik in tipkovnico, list z gumbi in kratka pojasnila orožij. | `KORAKI`, `uvodnaTekma`, `prvaTekma`, `Uvod`, `besedilo`, `ZA_POJASNILO` … (+2) |
 | `play/viri.js` | 50 | viri vnosa za potezo — človek na tej napravi ali bot; oba vrneta en vnos { m, c } na korak. | `NIC`, `clovek`, `Mirna`, `Bot` |
-| `play/vnos.js` | 197 | tipkovnica, miška in dotik → isti vnosi za motor { m, c }. Namerjanje: smer potega = smer strela, dolžina = moč. | `Vnos` |
+| `play/vnos.js` | 207 | tipkovnica, miška in dotik → isti vnosi za motor { m, c }. Namerjanje: smer potega = smer strela; z miško je dolžina moč, na dotik moč določi … | `Vnos` |
 | `play/vrsta.js` | 22 | katere ekipe so naslednje na vrsti in čez koliko potez je izbrana; vrstni red odigra pravi motor na majhni kopiji, zato se z njim vedno ujema. | `naslednje`, `doVrste`, `doPoteze` |
 | `view/camera.js` | 46 | pogled na svet — mirno sledenje, samodejna in ročna povečava, ročni premik, tresenje. | `Camera` |
 | `view/deli.js` | 198 | risbe delov kovinarja, orožij in učinkov (platno 2D, brez gibanja); AI slike lahko pozneje zamenjajo posamezen del. | `ton`, `SKUPNI`, `EKIPNI` |

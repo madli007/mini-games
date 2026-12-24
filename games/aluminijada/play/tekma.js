@@ -43,9 +43,9 @@ export class Tekma {
     this.ac = new AbortController();
     const o = { signal: this.ac.signal }, click = (id, f) => $(id).addEventListener('click', f, o);
     this.wire();
-    click('#btnWeapon', () => this.armory()); click('#btnFire', () => { if (this.vnos.src !== 'miska') this.vnos.src = 'dotik'; this.vnos.fire(); });
+    click('#btnWeapon', () => this.armory());
     click('#btnFuse', () => this.vnos.fuse()); click('#btnView', () => { this.rez.prosto = false; this.cam.recenter(); this.cam.zoom = 1; }); click('#btnPause', () => this.pause());
-    click('#btnSound', () => this.nastaviZvok(this.zaslon === 'krmilnik' ? { opozorila: 'vse', vse: 'nic', nic: 'opozorila' }[this.zvokKrm] : !this.zvokOn)); click('#btnNaprej', () => this.armory()); click('#btnGumbi', () => this.nastaviGumbi(!this.gumbi)); click('#replay', () => this.koncajPon()); click('#btnHitro', () => this.pospesi()); click('#btnPreskoci', () => { if (!this.smeHitro) return; if (this.soba) this.soba.tempo(this.soba.samoBoti ? -1 : 0); else this.bot.preskok = true; }); click('#btnUmik', () => this.vnos.koncajUmik()); $('#btnHitro').setAttribute('aria-pressed', false); this.hud.boti = this.boti.map(b => !!b); this.zvokOn = zvok; this.nastaviZvok(zvok, true);
+    click('#btnSound', () => this.nastaviZvok(this.zaslon === 'krmilnik' ? { opozorila: 'vse', vse: 'nic', nic: 'opozorila' }[this.zvokKrm] : !this.zvokOn)); click('#btnNaprej', () => this.armory()); click('#btnGumbi', () => this.nastaviGumbi(!this.gumbi)); click('#replay', () => this.koncajPon()); click('#btnHitro', () => this.pospesi()); click('#btnPreskoci', () => { if (!this.smeHitro) return; if (this.soba) this.soba.tempo(this.soba.samoBoti ? -1 : 0); else this.bot.preskok = true; }); $('#btnHitro').setAttribute('aria-pressed', false); this.hud.boti = this.boti.map(b => !!b); this.zvokOn = zvok; this.nastaviZvok(zvok, true);
     $('#play').addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#btnFire, #btnWeapon')) this.zvok.play('klik', 0.4); }, o);
     const touch = () => { if ($('#play').classList.contains('is-touch')) return; $('#play').classList.add('is-touch'); this.resize(); };
     if (matchMedia('(pointer: coarse)').matches) touch();
@@ -97,7 +97,7 @@ export class Tekma {
   wire() {
     const fresh = id => { const a = $(id), b = a.cloneNode(true); a.replaceWith(b); return b; };
     for (const [id, bit] of [['#kLeft', LEVO], ['#kRight', DESNO], ['#kJump', SKOK], ['#kUp', GOR], ['#kDown', DOL]]) this.vnos.button(fresh(id), bit);
-    this.vnos.powerButton(fresh('#kPlus'), 1); this.vnos.powerButton(fresh('#kMinus'), -1);
+    this.vnos.fireButton(fresh('#btnFire'), () => $('#play').classList.contains('is-touch'));
   }
   resize() {
     const c = $('#cv'), r = c.getBoundingClientRect();
@@ -283,7 +283,7 @@ export class Tekma {
     const slep = this.brezSveta; if (slep !== this.slep) { this.slep = slep; $('#play').classList.toggle('is-svet', !slep); if (!slep) { this.view.pocisti(); this.rez.reset(); this.cam.recenter(); } }
     if (slep) this.ploscad(s, aim, playing); else this.view.draw(s, ev, this.cam, { dt: vdt, mix: this.waiting ? 1 : this.pon ? Math.min(1, this.acc / STEP) : this.potek.mix, prev: this.prev, aim: { show: playing && !this.pon && !this.bot?.preskok && s.stage === 'poteza' && activeUnit(s).m !== 'vrv', p: aim.p, t: aim.t }, debug: this.debug });
     const jaz = playing && !this.pon && this.potek.vir.vrsta === 'clovek';
-    this.hud.update(s, aim, { active: jaz }); $('#btnUmik').classList.toggle('mg-hidden', !(jaz && s.stage === 'umik' && !this.waiting));
+    this.hud.update(s, aim, { active: jaz });
     if (this.soba) { this.bar.sproti(s); if (!slep) this.view.napisi.oznake(this.pon ? [] : this.soba.oznake.map(o => ({ ...o, ...OZNAKE[o.i], kdo: imeEkipe(s.teams[o.sedez]) })), this.cam); if (this.debug) this.izmeri(now); }
     if (this.izbira === 'samo' && !document.hidden && !slep) { const k = samodejna.add(dt); if (k) this.view.kakovost(this.raven = k); }
   }

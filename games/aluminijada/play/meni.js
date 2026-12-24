@@ -100,13 +100,13 @@ export class Meni {
   }
   upravljanje() {
     return `<section class="mg-card"><h2 class="mg-title">Upravljanje</h2><div class="mg-grid mg-grid--2 al-help"><div><b>Tipkovnica in miška</b><ul><li><kbd>A</kbd> <kbd>D</kbd> ali <kbd>←</kbd> <kbd>→</kbd> hoja</li><li><kbd>Enter</kbd> ali <kbd>W</kbd> skok, dvakrat visok skok</li><li><kbd>↑</kbd> <kbd>↓</kbd> ali miška: namerjanje</li><li>drži <kbd>preslednico</kbd> za moč in spusti</li><li>ali z miško potegni v smer strela, nato klikni</li><li><kbd>Q</kbd> ali desni klik: omarica, <kbd>1</kbd>–<kbd>9</kbd> pogosta orožja, <kbd>T</kbd> vžigalnik</li><li><kbd>K</kbd> po strelu: končaj umik</li><li>kolesce in vlečenje z desnim gumbom: pogled</li></ul></div>
-      <div><b>Telefon</b><ul><li>gumbi levo: hoja in skok</li><li>potegni po polju: smer in moč strela</li><li>▲ ▼ in + −: fina nastavitev, nato »Ogenj«</li><li>dva prsta: pogled in povečava</li></ul><b>Kljuka (vrv)</b><ul><li>← → niha, ↑ ↓ krajša in daljša, skok spusti</li><li>do 5 pripetij zapored, dokler se ne dotakneš tal</li></ul><b>Nosilec in VPN</b><ul><li>z miško ali prstom izberi mesto: zeleno gre, rdeče ne</li><li>↑ ↓ zavrti nosilec, <kbd>Shift</kbd> in puščice premikajo mesto</li></ul></div></div></section>`;
+      <div><b>Telefon</b><ul><li>gumbi levo: hoja in skok</li><li>potegni po polju: smer strela, ▲ ▼ jo fino nastavita</li><li>drži »Ogenj« za moč in spusti</li><li>dva prsta: pogled in povečava</li></ul><b>Kljuka (vrv)</b><ul><li>← → niha, ↑ ↓ krajša in daljša, skok spusti</li><li>do 5 pripetij zapored, dokler se ne dotakneš tal</li></ul><b>Nosilec in VPN</b><ul><li>z miško ali prstom izberi mesto: zeleno gre, rdeče ne</li><li>↑ ↓ zavrti nosilec, <kbd>Shift</kbd> in puščice premikajo mesto</li></ul></div></div></section>`;
   }
   pravila() {
     const { esc } = this.o, st = w => [w.salvo ? `${w.salvo} × ${w.dmg}` : w.drobci ? `${w.drobci.n} × ${w.dmg}` : w.dmgMin ? `${w.dmgMin}–${w.dmg}` : w.dmg || '—', w.ammo < 0 ? '∞' : w.ammo, w.od + '. krog'];
     return `<section class="mg-card"><h2 class="mg-title">Pravila</h2><ul class="al-pravila">
       <li><b>Cilj:</b> zadnja ekipa (ali stran) z živim kovinarjem zmaga. Kdor pade v vodo, je takoj izločen.</li>
-      <li><b>Poteza:</b> premakni se, izberi orožje, pomeri in ustreli. Po strelu imaš nekaj sekund za umik; z gumbom »Končaj umik« ga skrajšaš. Če med potezo dobiš škodo, je poteze konec.</li>
+      <li><b>Poteza:</b> premakni se, izberi orožje, pomeri in ustreli. Po strelu imaš nekaj sekund za umik. Če med potezo dobiš škodo, je poteze konec.</li>
       <li><b>Veter</b> je ob vsaki potezi nov in zanaša samo raketo iz kovičnika.</li>
       <li><b>Padec</b> do 60 enot je brez škode, višji boli, največ 40 točk.</li>
       <li><b>Zaboji</b> padajo od 2. kroga: orožje, pripomočki ali malica (+25 zdravja). Pobereš jih z dotikom, eksplozija jih uniči.</li>

@@ -17,6 +17,7 @@ import { karta, MAPS } from '../games/aluminijada/data/maps/index.js';
 import { createZapis, vnosi, zapisi } from '../games/aluminijada/engine/zapis.js';
 import { oceni, POSTAVITVE, privzeto, veljavne } from '../games/aluminijada/play/nastavitve.js';
 import { Komentator, KOMENTARJI } from '../games/aluminijada/play/komentarji.js';
+import { Vnos } from '../games/aluminijada/play/vnos.js';
 import { lestvica, nagrade } from '../games/aluminijada/play/podelitev.js';
 
 const team = (i, stran) => ({ obrat: OBRATI[i].id, imena: OBRATI[i].imena, ...(stran == null ? {} : { stran }) });
@@ -246,5 +247,18 @@ export function aluminijadaPravilaTests(test, { eq, ok }) {
   T('komentarji: iz semena, brez ponavljanja in brez imen podjetij', () => {
     const a = new Komentator('q'), b = new Komentator('q'), k = Object.keys(KOMENTARJI); eq(Array.from({ length: 30 }, () => a.izberi(k[0])), Array.from({ length: 30 }, () => b.izberi(k[0])));
     for (const [id, list] of Object.entries(KOMENTARJI)) { const c = new Komentator(1), seen = new Set(list.map(() => c.izberi(id))); eq(seen.size, list.length, id); for (const t of list) ok(!OBRATI.some(o => new RegExp(`\\b${o.ime}\\b`, 'i').test(t)) && !/impol/i.test(t), t); }
+  });
+  T('telefon: moč iz držanja »Ogenj«, poteg da samo smer, hiter dotik in prekinitev ne ustrelita; miška strelja s klikom', () => {
+    const imel = 'window' in globalThis; if (!imel) globalThis.window = new EventTarget();
+    try {
+      const s = solo(flat()), el = new EventTarget(), cv = Object.assign(new EventTarget(), { getBoundingClientRect: () => ({ left: 0, top: 0 }), setPointerCapture() {} }), namigi = [];
+      const v = new Vnos(cv, { state: () => s, cam: { w: 800, h: 400 }, active: () => true, onHint: t => namigi.push(t) }); v.fireButton(el, () => false);
+      const po = (t, na, o = {}) => na.dispatchEvent(Object.assign(new Event(t, { cancelable: true }), { pointerId: 1, pointerType: 'touch', button: 0, clientX: 0, clientY: 0, ...o }));
+      const drzi = (n, konec = 'pointerup', o) => { po('pointerdown', el, o); const c = []; for (let i = 0; i < n; i++) { const q = v.sample().c; if (q?.k === 'meri') step(s, { c: q }); c.push(q); } po(konec, el, o); if (konec === 'pointerup') el.dispatchEvent(new Event('click')); for (let i = 0; i < 5; i++) c.push(v.sample().c); return c.filter(q => q?.k === 'ogenj'); };
+      eq(drzi(3), []); eq(namigi.length, 1); eq(drzi(40, 'pointercancel'), []);
+      const p0 = v.now.p; v.ptr.set(1, { x: 100, y: 200, x0: 100, y0: 200, mode: 'meri' }); v.move({ pointerId: 1, pointerType: 'touch', clientX: 100, clientY: 60 }); eq([v.now.a, v.now.p], [256, p0]); v.ptr.clear();
+      const a = drzi(40); eq(a.length, 1); eq([a[0].a, a[0].p], [256, 50]); eq(drzi(200).map(q => q.p), [100]);
+      v.aim = { a: 128, p: 33 }; eq(drzi(20, 'pointerup', { pointerType: 'mouse' }).map(q => q.p), [33]); v.destroy();
+    } finally { if (!imel) delete globalThis.window; }
   });
 }

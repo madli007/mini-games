@@ -50,8 +50,8 @@ export function besedilo(u, s, dotik) {
   };
   switch (u.korak) {
     case 'premik': return dotik ? 'Premakni se z gumboma ◀︎ ▶︎ levo spodaj. Gumb ⤒ je skok.' : 'Premakni se s tipkama ← → ali A D. Skočiš z Enter.';
-    case 'meri': return dotik ? 'Nameri v tarčo: potegni s prstom po zaslonu proti njej in malo navzgor. Daljši poteg je močnejši strel.' : 'Nameri v tarčo: premakni miško ali uporabi ↑ ↓. Cev naj gleda proti njej in malo navzgor.';
-    case 'veter': return `${veter()} ${dotik ? 'Pritisni »Ogenj«, nato se hitro premakni.' : 'Drži preslednico za moč in spusti, nato se hitro premakni.'}`;
+    case 'meri': return dotik ? 'Nameri v tarčo: potegni s prstom po zaslonu proti njej in malo navzgor.' : 'Nameri v tarčo: premakni miško ali uporabi ↑ ↓. Cev naj gleda proti njej in malo navzgor.';
+    case 'veter': return `${veter()} ${dotik ? 'Drži »Ogenj« za moč in spusti, nato se hitro premakni.' : 'Drži preslednico za moč in spusti, nato se hitro premakni.'}`;
     case 'umik': return u.znova ? `Zdaj še umik: ustreli in se takoj po strelu premakni z ${dotik ? 'gumboma ◀︎ ▶︎' : 'tipkama ← →'}.` : `Umakni se! Po strelu imaš nekaj sekund za premik (${dotik ? '◀︎ ▶︎' : '← →'}).`;
     default: return '';
   }
@@ -68,4 +68,4 @@ export const ZA_POJASNILO = Object.keys(POJASNILA);
 export const pojasnilo = (id, videna, dotik) => (Object.hasOwn(POJASNILA, id) && !videna.includes(id) ? POJASNILA[id](dotik) : '');
 
 /** List z gumbi za tistega, ki pride v sobo prek povezave in uvoda še ni videl. */
-export const listHTML = dotik => `<h2 class="mg-title">Kako igraš</h2><ul class="al-list">${(dotik ? [['◀︎ ▶︎', 'hoja'], ['⤒', 'skok, dvakrat visok skok'], ['👆', 'potegni po zaslonu: smer in moč strela'], ['Ogenj', 'strel, nato se hitro umakni'], ['🚀', 'gumb z orožjem odpre omarico']] : [['← →', 'hoja (tudi A D)'], ['Enter', 'skok, dvakrat visok skok'], ['miška, ↑ ↓', 'namerjanje'], ['preslednica', 'drži za moč in spusti, nato se umakni'], ['Q', 'omarica z orožji']]).map(([a, b]) => `<li><kbd>${a}</kbd><span>${b}</span></li>`).join('')}</ul><p class="mg-muted">Kdor pade v vodo, je izločen. Zmaga zadnja ekipa z živim kovinarjem.</p><button type="button" class="mg-btn mg-btn--primary" data-razumem>Razumem</button>`;
+export const listHTML = dotik => `<h2 class="mg-title">Kako igraš</h2><ul class="al-list">${(dotik ? [['◀︎ ▶︎', 'hoja'], ['⤒', 'skok, dvakrat visok skok'], ['👆', 'potegni po zaslonu: smer strela'], ['Ogenj', 'drži za moč in spusti, nato se umakni'], ['🚀', 'gumb z orožjem odpre omarico']] : [['← →', 'hoja (tudi A D)'], ['Enter', 'skok, dvakrat visok skok'], ['miška, ↑ ↓', 'namerjanje'], ['preslednica', 'drži za moč in spusti, nato se umakni'], ['Q', 'omarica z orožji']]).map(([a, b]) => `<li><kbd>${a}</kbd><span>${b}</span></li>`).join('')}</ul><p class="mg-muted">Kdor pade v vodo, je izločen. Zmaga zadnja ekipa z živim kovinarjem.</p><button type="button" class="mg-btn mg-btn--primary" data-razumem>Razumem</button>`;
