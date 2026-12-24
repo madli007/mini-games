@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** narejeno **10/16**, igra je **v živo** od 24. 12. 2026. Sklopa 1 in 2 sta končana, iz sklopa 3 sta narejeni fazi [09](09-orozja.md) in [10](10-vozila-stanja.md) (30 orožij); faza [11](11-karte.md) ima vseh šest kart v igri, čaka še AI ozadja (🟡). Preizkus z ljudmi je januarja 2027.
+> **Stanje:** narejeno **11/16**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in šest prizorišč z ozadji ([11](11-karte.md)). Naslednji korak je »napiši prompte za sklop 4 (kampanja, fazi 12 in 13)«. Preizkus z ljudmi je januarja 2027.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -215,7 +215,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | **Sklop 3: orožja in karte** | | | | | | |
 | 09 | [orožja 13–22](09-orozja.md) | 10 novih, med njimi Dostava, Požarni zid in Ctrl+Z | 08 | cilji ravnovesja | ✅ (zgrešeni cilji v dnevniku) | `978cdea` |
 | 10 | [orožja 23–30](10-vozila-stanja.md) | vozila, stanja, zaboji; veliko ravnovesje | 09 | vseh 30 | ✅ (zgrešeni cilji v dnevniku) | `4945cd0` |
-| 11 | [pripravljene karte 1–6](11-karte.md) | Livarna, Stiskalnica, Valjarna (trakovi), Kovačija, Skladišče rondel, Alcad; AI ozadja z rezervo | 08 | 6 kart, tudi v sobi | 🟡 karte ✅, manjkajo potrjena ozadja | `4f5b442` |
+| 11 | [pripravljene karte 1–6](11-karte.md) | Livarna, Stiskalnica, Valjarna (trakovi), Kovačija, Skladišče rondel, Alcad; AI ozadja z rezervo | 08 | 6 kart, tudi v sobi | ✅ (zgrešeni cilji v dnevniku) | `4f5b442`, `c28696f` |
 | **Sklop 4: kampanja** | | | | | | |
 | 12 | kampanja 1–2 | okvir misij (cilji, skripte, zvezdice), 12 misij, 2 šefa | 10, 11 | napredek v `game_saves` | ⬜ | |
 | 13 | kampanja 3–5 | 18 misij, 3 šefi, rjavci, konec | 12 | cela kampanja | ⬜ | |
@@ -273,9 +273,10 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 
 ## Dnevnik sprememb
 
-- **Faza 11 (24. 12. 2026), pripravljene karte 1–6 (videz iz kode; AI ozadja še čakajo potrditev):**
+- **Faza 11 (24. 12. 2026), pripravljene karte 1–6:**
   - **Odločitve uporabnika:** trakovi tečejo 4 s po strelu; v Kovačiji so ekipe premešane na obeh straneh kladiva; spodkopani stolpi iz rondel ostanejo v zraku; »Samodejno« izbere prizorišče v približno tretjini tekem (samo, če je primerno za število ekip); ozadja najprej dve, nato ostala. **DROP TABLE ostane, kot je** (samo iz zabojev); januarja uporabnik vpraša prijatelje.
   - **Karte:** `data/maps/{livarna,stiskalnica,valjarna,kovacija,skladisce,alcad}.js`. Livarna ima talino namesto vode (ista pravila, svoj videz, zvok in obvestila), Valjarna šest trakov, Alcad strop in dve etaži z zaboji v obeh.
+  - **AI ozadja:** vseh šest je uporabnik potrdil 24. 12. 2026 (skupaj 0,58 MB). Prvi poskusi Livarne, Alcada in Stiskalnice so bili zavrnjeni (napisi, fotografska perspektiva, presvetlo); pomagal je opis »čelni pogled, brez napisov, temno«. Valjarna in Skladišče sta v igri dodatno potemnjena (`SVETLOST` v `view/ozadja.js`), ker so bili svetli zvitki videti kot police. Blokirana slika pusti halo iz kode.
   - **Trakovi** (`engine/trakovi.js`): 240 korakov po 0,5 enote (120 enot). Peljejo kovinarje na tleh, mirujoče izstrelke, zaboje, mine in sode; ob steni obstanejo, čez rob padejo. Umiritev počaka nanje, boti jih pri izbiri mesta upoštevajo. Stanje `s.trak` obstaja samo na kartah s trakovi, zato so stari zlati odtisi enaki. `VERSION = 7`.
   - **Izbirnik:** tri skupine (samodejno, prizorišča s predogledom, naključna ozemlja) v meniju in sobi, opozorilo ob neprimernem številu ekip, ob začetku se karta predstavi. Nastavitev »Ozadja: Slike / Klasična«.
   - **Popravljeno med delom:** na kakovosti »Nizka« je hala ostala brez stene; kovinar je na koncu traku obvisel na robu; karte so bile sprva predolge, zato so začetna mesta nižje in bližje sredini.

@@ -4306,4 +4306,4 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Izbirnik karte s predogledi v treh skupinah, v meniju in sobi; »Samodejno« izbere prizorišče v približno tretjini tekem. Stare karte in kode ozemelj so nespremenjene.
 - Simulator: Kovačija in Alcad v ciljih. Zgrešeno: krogi v Valjarni (13,7) in Skladišču (14,7, cilj do 13), poteze brez škode v Stiskalnici (51 %, cilj do 50), majhna prednost začetnika v Livarni (58 % v 220 tekmah). Tabela je v dnevniku načrta.
 - Testi 1350/1350. V brskalniku vse karte, dve do podelitve, soba z osvežitvijo in odhodom hosta med tekom trakov, TV, telefon v obeh legah.
-- Čaka: AI ozadja (prvi dve potrdi uporabnik). Ni preverjeno: pravi telefon in TV, Safari, igra ljudi, zvok na posluh, prava Supabase.
+- AI ozadja za vseh šest kart (Codex, 0,58 MB) je uporabnik potrdil; brez slike ostane hala iz kode. Ni preverjeno: pravi telefon in TV, Safari, igra ljudi, zvok na posluh, prava Supabase.

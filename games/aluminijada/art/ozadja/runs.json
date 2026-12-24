@@ -36,5 +36,45 @@
       "week": 17,
       "reset": "2026-12-25T01:08:43.000Z"
     }
+  },
+  {
+    "t": "2026-12-24 22:12",
+    "asked": [
+      "stiskalnica",
+      "valjarna",
+      "kovacija",
+      "skladisce"
+    ],
+    "done": [
+      "stiskalnica",
+      "valjarna",
+      "kovacija",
+      "skladisce"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 8,
+    "usage": {
+      "h5": 6,
+      "week": 17,
+      "reset": "2026-12-25T01:08:43.000Z"
+    }
+  },
+  {
+    "t": "2026-12-24 22:15",
+    "asked": [
+      "stiskalnica"
+    ],
+    "done": [
+      "stiskalnica"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 3,
+    "usage": {
+      "h5": 10,
+      "week": 18,
+      "reset": "2026-12-25T01:08:43.000Z"
+    }
   }
 ]
