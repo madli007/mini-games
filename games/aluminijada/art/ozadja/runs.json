@@ -1,0 +1,40 @@
+[
+  {
+    "t": "2026-12-24 21:51",
+    "asked": [
+      "livarna",
+      "alcad"
+    ],
+    "done": [
+      "livarna",
+      "alcad"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 6,
+    "usage": {
+      "h5": 3,
+      "week": 17,
+      "reset": "2026-12-25T01:08:43.000Z"
+    }
+  },
+  {
+    "t": "2026-12-24 21:55",
+    "asked": [
+      "livarna",
+      "alcad"
+    ],
+    "done": [
+      "livarna",
+      "alcad"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 4,
+    "usage": {
+      "h5": 6,
+      "week": 17,
+      "reset": "2026-12-25T01:08:43.000Z"
+    }
+  }
+]

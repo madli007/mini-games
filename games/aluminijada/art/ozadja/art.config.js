@@ -1,14 +1,14 @@
 /* Aluminijada — ozadja šestih prizorišč za tools/art.mjs (node tools/art.mjs … aluminijada/ozadja).
    Prikaz: view/ozadja.js · rezerva iz kode: view/prostori.js. Id = id karte (data/maps). */
-const STYLE = 'Wide painted 2D game background, calm and slightly blurred, soft painterly shading, muted mid-dark tones, low contrast, warm rim light, flat side view, no foreground objects, lower third simple and dark.';
-const AVOID = 'No text, letters, numbers, logos, people, characters, weapons or frame.';
+const STYLE = 'Hand-painted digital illustration for a 2D side-scrolling game background, visible soft brush strokes, simplified stylised shapes, clearly a painting and not a photograph or 3D render. Strict flat side elevation: the far wall is parallel to the picture plane, no vanishing point, no corridor, no perspective floor. Calm, slightly blurred, muted mid-dark tones, low contrast, gentle rim light, no foreground objects, lower third simple and dark, left and right edges quiet.';
+const AVOID = 'No text, letters, numbers, labels, signs, plates, screens, logos, people, characters, weapons or frame; every machine surface is plain and unmarked. Not photorealistic.';
 const OZADJA = [
-  ['livarna', 'Livarna', 'Interior of an aluminium foundry at night, tall holding furnaces with a soft orange glow, casting pits, overhead crane beams, drifting heat haze.'],
-  ['alcad', 'Strežniška soba', 'Server room corridor seen from the side, rows of dark server cabinets with tiny green and cyan lights, overhead cable trays, cold air mist near the floor.'],
-  ['stiskalnica', 'Stiskalnica', 'Long aluminium extrusion hall in cool blue light, a huge horizontal extrusion press in the distance, racks of long silver aluminium profiles, skylights.'],
-  ['valjarna', 'Valjarna', 'Cold-rolling mill hall, giant rollers and large shiny coils of aluminium strip in rows, pale daylight through high windows.'],
-  ['kovacija', 'Kovačija', 'Dark forge shop, silhouettes of tall drop-forging presses, glowing billets far away, a few sparks, brick walls.'],
-  ['skladisce', 'Skladišče rondel', 'High-bay warehouse, endless neat stacks of round flat aluminium discs on pallets, violet evening light, thin dust in the light beams.'],
+  ['livarna', 'Livarna', 'Interior wall of an aluminium foundry at night: a row of three tall plain cylindrical furnaces with a soft orange glow at their openings, an overhead crane beam with a hanging ladle, dark roof trusses, drifting heat haze.'],
+  ['alcad', 'Strežniška soba', 'One long straight row of dark server cabinets seen frontally, tiny blurred green and cyan lights, overhead cable trays running horizontally, cold blue air mist near the floor.'],
+  ['stiskalnica', 'Stiskalnica', 'Aluminium extrusion hall in cool blue light seen frontally: one huge plain horizontal extrusion press along the far wall, racks with long silver aluminium profiles beside it, a band of high windows above.'],
+  ['valjarna', 'Valjarna', 'Cold-rolling mill hall in muted grey-green tones seen frontally: two large plain rolling stands with stacked rollers, a row of big aluminium coils along the far wall, dim pale daylight through high windows.'],
+  ['kovacija', 'Kovačija', 'Dark forge shop seen frontally: silhouettes of three tall plain drop-forging presses against a dark brick wall, small dim glowing billets on the anvils, a few sparks, deep red-brown shadows.'],
+  ['skladisce', 'Skladišče rondel', 'High-bay warehouse seen frontally: tall plain racks along the far wall filled with neat stacks of round flat aluminium discs on pallets, violet evening light, thin dust in soft light beams.'],
 ];
 
 export default {
