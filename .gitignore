@@ -7,6 +7,9 @@ Thumbs.db
 .claude/settings.local.json
 *.zip
 
+# Preneseni paketi s kenney.nl (v repo gredo samo uporabljene datoteke)
+/kenney/
+
 # Godot
 godot/**/.godot/
 godot/**/build/
