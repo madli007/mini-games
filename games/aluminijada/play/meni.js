@@ -1,26 +1,31 @@
 /* ALUMINIJADA — meni.js: meni igre — proti botom ali na eni napravi (postavitev strani, ekipe, karta, pravila tekme, ocena trajanja), vadba in pravila z orožji. */
 import { OBRATI, OBRAT, STRANI } from '../data/obrati.js';
 import { SKUPINE, WEAPONS } from '../data/weapons.js';
-import { MAPS } from '../data/maps/index.js';
 import { TEZAVNOSTI, TEZAVNOST } from '../data/boti.js';
 import { KAKOVOST, VRSTNI } from '../view/kakovost.js';
-import { IZBIRE, MAX_IME, OPISI, POSTAVITVE, privzeto, veljavne, zaShrambo } from './nastavitve.js';
-import { predogled } from './predogled.js';
+import { izberiKarto, IZBIRE, jeIzbiraKarte, jeSeme, MAX_IME, novoSeme, OPISI, POSTAVITVE, privzeto, veljavne, zaShrambo } from './nastavitve.js';
+import { drugo, izbirnikHTML, kodaIz, kopiraj, narisiPredoglede } from './karta.js';
 
 const ZAVIHKI = [['solo', 'Proti botom'], ['soba', 'V sobi'], ['tekma', 'Na eni napravi'], ['vadba', 'Vadba'], ['pravila', 'Pravila']];
 const cas = m => (m < 1 ? 1 : Math.round(m));
 
 export class Meni {
-  /** o: { esc, set: shranjene nastavitve (objekt), shrani(), tekma(cfg), vadba(cfg), ustvariSobo(), vSobo(koda) } */
+  /** o: { esc, set: shranjene nastavitve (objekt), shrani(), tekma(cfg), vadba(cfg), ustvariSobo(), vSobo(koda), obvesti(besedilo) }; tekma in vadba dobita še izbiro karte */
   constructor(el, o) {
     this.el = el; this.o = o; this.zavihek = 'solo'; this._c = {};
-    el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) this.klik(b); });
+    el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (b.type === 'submit') e.preventDefault(); this.klik(b); });
     el.addEventListener('change', e => { const t = e.target; if (t.dataset.obrat != null) this.obrat(+t.dataset.obrat, t.value); if (t.dataset.bot != null) this.spremeni(r => { r.ekipe[+t.dataset.bot].bot = t.value; }); });
     el.addEventListener('input', e => { const t = e.target; if (t.dataset.ime != null) { this.c.ekipe[+t.dataset.ime].ime = t.value.slice(0, MAX_IME); this.zapisi(); } });
   }
   get kljuc() { return this.zavihek === 'solo' ? 'solo' : 'tekma'; }
-  get c() { const k = this.kljuc; return this._c[k] || (this._c[k] = veljavne(this.o.set[k], k === 'solo')); }
+  get c() { const k = this.kljuc; return this._c[k] || (this._c[k] = veljavne({ ...this.o.set[k], seme: jeSeme(this.o.set[k]?.seme) ? this.o.set[k].seme : novoSeme() }, k === 'solo')); }
   zapisi() { this.o.set[this.kljuc] = zaShrambo(this.c); this.o.shrani(); }
+  /** Izbira karte za vadbo: { map, seme }. */
+  get v() { const v = this.o.set.vadba; if (!jeIzbiraKarte(v?.map) || !jeSeme(v.seme)) this.o.set.vadba = { map: jeIzbiraKarte(v?.map) ? v.map : 'auto', seme: novoSeme() }; return this.o.set.vadba; }
+  get idKarte() { return this.zavihek === 'vadba' ? izberiKarto(this.v.map, this.v.seme, 2, 1) : this.c.dejansko.map; }
+  spremeniKarto(f) { if (this.zavihek === 'vadba') { f(this.v); this.o.shrani(); this.risi(); } else this.spremeni(f); }
+  /** Odigrano ozemlje se ne ponovi samo od sebe: meni po tekmi pokaže novo. */
+  novoOzemlje() { const c = this.c; c.seme = novoSeme(); this._c[this.kljuc] = veljavne(zaShrambo(c), this.kljuc === 'solo'); this.zapisi(); }
   /** Sprememba nastavitev: preveri, shrani in nariši. */
   spremeni(f) { const r = zaShrambo(this.c); f(r); this._c[this.kljuc] = veljavne(r, this.kljuc === 'solo'); this.zapisi(); this.risi(); }
   obrat(i, id) { this.spremeni(r => { const j = r.ekipe.findIndex(t => t.obrat === id); if (j >= 0) r.ekipe[j].obrat = r.ekipe[i].obrat; r.ekipe[i].obrat = id; }); }
@@ -28,7 +33,11 @@ export class Meni {
     const { a, v, k } = b.dataset;
     if (a === 'zavihek') { this.zavihek = v; this.risi(); scrollTo(0, 0); }
     else if (a === 'post') this.spremeni(r => { r.postavitev = v; });
-    else if (a === 'izb') this.spremeni(r => { r[k] = k === 'map' ? v : +v; });
+    else if (a === 'izb') this.spremeni(r => { r[k] = +v; });
+    else if (a === 'karta') this.spremeniKarto(r => { r.map = v; });
+    else if (a === 'drugo') this.spremeniKarto(drugo);
+    else if (a === 'koda') { const id = kodaIz(this.el.querySelector('#kodaKarte').value); if (id) this.spremeniKarto(r => { r.map = id; }); else this.o.obvesti('Te kode ne poznam. Primer: o:grici:m:k7f2q9'); }
+    else if (a === 'kopiraj') kopiraj(this.idKarte);
     else if (a === 'nasprot') this.spremeni(r => { r.ekipe.length = Math.min(r.ekipe.length, +v + 1); while (r.ekipe.length < +v + 1) r.ekipe.push({ bot: r.ekipe.at(-1).bot }); });
     else if (a === 'vsibot') this.spremeni(r => { for (const t of r.ekipe) if (t.bot) t.bot = v; });
     else if (a === 'bot') this.spremeni(r => { r.ekipe[+v].bot = r.ekipe[+v].bot ? '' : 'kovinar'; });
@@ -36,19 +45,14 @@ export class Meni {
     else if (a === 'brisi') this.spremeni(r => { r.ekipe.splice(+v, 1); });
     else if (a === 'stran') this.spremeni(r => { r.ekipe[+v].stran = (r.ekipe[+v].stran + 1) % 5; });
     else if (a === 'hitra') this.spremeni(r => Object.assign(r, privzeto(this.c.aktivne.length, true)));
-    else if (a === 'privzeto') this.spremeni(r => Object.assign(r, { units: 0, hp: 100, tTurn: 0, zaboji: 35, mine: 1, voda: 0, map: 'auto' }));
+    else if (a === 'privzeto') this.spremeni(r => Object.assign(r, { units: 0, hp: 100, tTurn: 0, zaboji: 35, mine: 1, voda: 0 }));
     else if (a === 'kakovost') { this.o.set.kakovost = v; this.o.shrani(); this.risi(); }
     else if (a === 'ustvari') this.o.ustvariSobo();
     else if (a === 'vstopi') this.o.vSobo(this.el.querySelector('#koda').value);
-    else if (a === 'start') this.o.tekma(this.c.tekma());
-    else if (a === 'vadba') { const id = this.o.set.vadba?.map; this.o.vadba({ map: MAPS[id] ? id : 'm1', teams: [{ obrat: this.c.ekipe[0].obrat, ime: '', imena: OBRAT[this.c.ekipe[0].obrat].imena }], units: 1, vadba: true, voda: 0, zaboji: 35 }); }
-    else if (a === 'vadbamap') { this.o.set.vadba = { map: v }; this.o.shrani(); this.risi(); }
+    else if (a === 'start') { const cfg = this.c.tekma(); this.o.tekma(cfg, this.c.map); this.novoOzemlje(); }
+    else if (a === 'vadba') this.o.vadba({ map: this.idKarte, teams: [{ obrat: this.c.ekipe[0].obrat, ime: '', imena: OBRAT[this.c.ekipe[0].obrat].imena }], units: 1, vadba: true, voda: 0, zaboji: 35 }, this.v.map);
   }
   izbira(naslov, k, f) { const c = this.c; return `<div><span class="mg-label">${naslov}</span><div class="mg-tabs">${IZBIRE[k].map(v => `<button type="button" class="mg-tab" aria-selected="${c[k] === v}" data-a="izb" data-k="${k}" data-v="${v}">${f(v)}</button>`).join('')}</div></div>`; }
-  karte(sel, a, auto) {
-    const one = (id, m) => `<button type="button" class="al-karta" aria-pressed="${sel === id}" data-a="${a}" data-k="map" data-v="${id}">${m ? `<canvas width="300" height="135" data-karta="${id}"></canvas><b>${m.ime} <small>${m.vel}</small></b><span>${m.opis}</span>` : `<i aria-hidden="true">🎲</i><b>Samodejno</b><span>Po številu ekip: ${auto}</span>`}</button>`;
-    return `<div class="al-karte">${auto ? one('auto') : ''}${Object.values(MAPS).map(m => one(m.id, m)).join('')}</div>`;
-  }
   soba() {
     return `<section class="mg-card mg-stack"><h2 class="mg-title">Vsak na svoji napravi</h2><p>2 do 10 igralcev, vsak na svojem telefonu ali računalniku. Prazna mesta vodijo boti. Obrat in stran izbere vsak sam.</p>
       <button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" data-a="ustvari">Ustvari sobo</button>
@@ -69,7 +73,7 @@ export class Meni {
       <ul class="al-ekipe ${solo && !c.ekipna ? '' : 'is-polna'}">${c.aktivne.map(vrsta).join('')}</ul>
       ${prosta && n < 10 && !solo ? '<button type="button" class="mg-btn mg-btn--small" data-a="dodaj">+ Dodaj ekipo</button>' : ''}
       ${c.ekipna ? `<p class="mg-muted al-op">Soigralci si delijo zmago, na vrsti so izmenično po straneh. Strel zadene tudi svoje. Manjša stran dobi več kovinarjev.${c.postavitev === 'skupaj' ? ' Vsi boti so na isti strani proti ' + (solo ? 'tebi' : 'igralcem') + '; za bota kot soigralca izberi 2 proti 2 ali »Po meri«.' : ''}</p>` : ''}</section>
-    <section class="mg-card"><h2 class="mg-title">Karta</h2>${this.karte(c.map, 'izb', MAPS[d.map].ime)}</section>
+    <section class="mg-card"><h2 class="mg-title">Karta</h2>${izbirnikHTML(c.map, d.map)}</section>
     <section class="mg-card"><h2 class="mg-title">Tekma</h2><div class="al-izbire">
       ${Object.keys(OPISI).map(k => this.izbira(OPISI[k].ime, k, OPISI[k].v)).join('')}
       <div><span class="mg-label">Kakovost slike</span><div class="mg-tabs">${['samo', ...VRSTNI].map(v => `<button type="button" class="mg-tab" aria-selected="${this.o.set.kakovost === v}" data-a="kakovost" data-v="${v}">${v === 'samo' ? 'Samodejno' : KAKOVOST[v].ime}</button>`).join('')}</div></div></div>
@@ -77,8 +81,7 @@ export class Meni {
       <button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" data-a="start" id="go">Začni tekmo</button></section>`;
   }
   vadba() {
-    const id = MAPS[this.o.set.vadba?.map] ? this.o.set.vadba.map : 'm1';
-    return `<section class="mg-card"><h2 class="mg-title">Vadba</h2><p>En sam kovinar, vseh 12 orožij brez omejitve in brez ure. Preizkusi hojo, vrv, veter in mesto za nosilec.</p>${this.karte(id, 'vadbamap')}
+    return `<section class="mg-card"><h2 class="mg-title">Vadba</h2><p>En sam kovinar, vseh 12 orožij brez omejitve in brez ure. Preizkusi hojo, vrv, veter in mesto za nosilec.</p>${izbirnikHTML(this.v.map, this.idKarte)}
       <button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" data-a="vadba" id="go">Začni vadbo</button></section>${this.upravljanje()}`;
   }
   upravljanje() {
@@ -104,7 +107,7 @@ export class Meni {
     const y = scrollY, f = document.activeElement?.dataset;
     this.el.innerHTML = `<section class="mg-card mg-card--glow al-hero"><h1 class="mg-title">Aluminijada</h1><p>Letne igre med obrati. Pomeri, upoštevaj veter in razstreli tla pod nasprotniki.</p></section>
       <div class="mg-tabs al-zavihki" role="tablist">${ZAVIHKI.map(([id, ime]) => `<button type="button" class="mg-tab" role="tab" aria-selected="${this.zavihek === id}" data-a="zavihek" data-v="${id}">${ime}</button>`).join('')}</div>${this[this.zavihek]()}`;
-    for (const c of this.el.querySelectorAll('canvas[data-karta]')) predogled(c, MAPS[c.dataset.karta]);
+    narisiPredoglede(this.el);
     scrollTo(0, y);
     if (f?.a) [...this.el.querySelectorAll(`[data-a="${f.a}"]`)].find(b => b.dataset.v === f.v && b.dataset.k === f.k)?.focus({ preventScroll: true });
   }

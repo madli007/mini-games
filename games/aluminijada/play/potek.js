@@ -1,5 +1,5 @@
 /* ALUMINIJADA — potek.js: potek tekme na eni napravi — motor s fiksnim korakom, vir vnosa poteze (človek ali bot), zapis in posnetek poteze. Brez DOM. Enak vmesnik ima seja v sobi (net/protokol.js). */
-import { MAPS } from '../data/maps/index.js';
+import { karta } from '../data/maps/index.js';
 import { clone, createGame } from '../engine/state.js';
 import { step } from '../engine/step.js';
 import { activeUnit } from '../engine/turn.js';
@@ -14,7 +14,7 @@ const ura = () => performance.now();
 export class Krajevna {
   /** na: { clovek: vir človeka, stoj(): ali čaka na igralca, pred(s): pred korakom, po(s, dogodki, tiho): po koraku } */
   constructor(cfg, na) {
-    this.na = na; this.s = createGame(MAPS[cfg.map], cfg); this.boti = cfg.teams.map(t => t.bot || null); this.spomin = this.boti.map(() => ({})); this.hitro = 1; this.acc = 0; this.zapisi = [];
+    this.na = na; this.s = createGame(karta(cfg.map), cfg); this.boti = cfg.teams.map(t => t.bot || null); this.spomin = this.boti.map(() => ({})); this.hitro = 1; this.acc = 0; this.zapisi = [];
     this.novaPoteza();
   }
   /** Delež naslednjega koraka za gladek izris. */

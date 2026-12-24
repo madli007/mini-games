@@ -10,6 +10,7 @@ import { SobaBar } from '../view/sobabar.js';
 import { Reziser } from '../view/reziser.js';
 import { Zvok } from '../view/zvok.js';
 import { KAKOVOST, Samodejna, VRSTNI } from '../view/kakovost.js';
+import { kodaHTML, kopiraj, nakljucna } from './karta.js';
 import { Ponovitev } from './ponovitev.js';
 import { Vnos } from './vnos.js';
 import { Komentator } from './komentarji.js';
@@ -21,7 +22,7 @@ const $ = s => document.querySelector(s);
 let samodejna = null;      // merjenje se nadaljuje tudi v naslednji tekmi te seje
 
 export class Tekma {
-  /** cfg: podatki za createGame in { map: id, vadba? } (play/nastavitve.js); on: { exit(), again(), nastavi(ključ, vrednost) }; o: { debug, zvok, kakovost: 'samo' | id, soba }
+  /** cfg: podatki za createGame in { map: id, vadba? } (play/nastavitve.js); on: { exit(), again(novo: drugo ozemlje), nastavi(ključ, vrednost) }; o: { debug, zvok, kakovost: 'samo' | id, soba }
       soba = seja (net/protokol.js) za igro, kjer je vsak na svoji napravi; on.again() je takrat undefined pri tistih, ki niso host */
   constructor(cfg, on, { debug = false, zvok = true, kakovost = 'samo', soba = null } = {}) {
     this.cfg = cfg; this.on = on; this.debug = debug; this.soba = soba; this.ev = []; this.prev = new Map(); this.waiting = false;
@@ -112,7 +113,8 @@ export class Tekma {
   pause() {
     if (this.paused || this.pon || this.s.stage === 'konec') return;
     this.paused = true; this.vnos.clear(); this.hud.closeArmory(); if (this.soba) this.zvok.set(false);
-    this.hud.over(`<div class="al-card"><h2>Premor</h2>${this.soba ? '<p>Tekma teče naprej, ustavljena je samo slika na tej napravi.</p>' : ''}<div class="mg-stack"><button type="button" class="mg-btn mg-btn--primary" data-do="go">Nadaljuj</button>${this.s.stage === 'poteza' && this.potek.vir.vrsta === 'clovek' ? '<button type="button" class="mg-btn" data-do="skip">Končaj potezo</button>' : ''}${this.soba ? `<div><span class="mg-label">Zvok</span><div class="mg-tabs al-zv"><button type="button" class="mg-tab" aria-selected="${this.zvokOn}" data-do="zvokDa">Vklopljen</button><button type="button" class="mg-tab" aria-selected="${!this.zvokOn}" data-do="zvokNe">Izklopljen</button></div></div>` : ''}<div><span class="mg-label">Kakovost slike</span><div class="mg-tabs al-kak">${['samo', ...VRSTNI].map(k => `<button type="button" class="mg-tab" aria-selected="${this.izbira === k}" data-do="${k}">${k === 'samo' ? 'Samodejno' : KAKOVOST[k].ime}</button>`).join('')}</div></div><button type="button" class="mg-btn mg-btn--ghost" data-do="exit">${this.soba ? 'Zapusti tekmo' : 'Končaj tekmo'}</button></div></div>`, {
+    this.hud.over(`<div class="al-card"><h2>Premor</h2>${this.soba ? '<p>Tekma teče naprej, ustavljena je samo slika na tej napravi.</p>' : ''}<div class="mg-stack"><button type="button" class="mg-btn mg-btn--primary" data-do="go">Nadaljuj</button>${this.s.stage === 'poteza' && this.potek.vir.vrsta === 'clovek' ? '<button type="button" class="mg-btn" data-do="skip">Končaj potezo</button>' : ''}${this.soba ? `<div><span class="mg-label">Zvok</span><div class="mg-tabs al-zv"><button type="button" class="mg-tab" aria-selected="${this.zvokOn}" data-do="zvokDa">Vklopljen</button><button type="button" class="mg-tab" aria-selected="${!this.zvokOn}" data-do="zvokNe">Izklopljen</button></div></div>` : ''}<div><span class="mg-label">Kakovost slike</span><div class="mg-tabs al-kak">${['samo', ...VRSTNI].map(k => `<button type="button" class="mg-tab" aria-selected="${this.izbira === k}" data-do="${k}">${k === 'samo' ? 'Samodejno' : KAKOVOST[k].ime}</button>`).join('')}</div></div><button type="button" class="mg-btn mg-btn--ghost" data-do="exit">${this.soba ? 'Zapusti tekmo' : 'Končaj tekmo'}</button></div>${kodaHTML(this.s.map)}</div>`, {
+      koda: () => kopiraj(this.s.map),
       ...Object.fromEntries(['samo', ...VRSTNI].map(k => [k, () => { this.kakovost(k); this.on.nastavi?.('kakovost', k); for (const b of document.querySelectorAll('.al-kak button')) b.setAttribute('aria-selected', b.dataset.do === k); }])),
       ...Object.fromEntries([['zvokDa', true], ['zvokNe', false]].map(([k, v]) => [k, () => { this.nastaviZvok(v); this.zvok.set(false); for (const b of document.querySelectorAll('.al-zv button')) b.setAttribute('aria-selected', (b.dataset.do === 'zvokDa') === v); }])),
       go: () => this.resume(), skip: () => { this.resume(); this.vnos.cmd({ k: 'konec' }); }, exit: () => this.on.exit() });
@@ -148,8 +150,8 @@ export class Tekma {
   finish() {
     if (this.dead) return;
     $('#botbar').classList.add('mg-hidden');
-    const s = this.s, w = s.winner, again = { again: () => this.on.again(), exit: () => this.on.exit(), lobi: () => this.on.lobi() };
-    const gumba = this.soba ? `<div class="mg-row" style="justify-content:center"><button type="button" class="mg-btn mg-btn--primary" data-do="again" data-host>Še ena tekma</button><button type="button" class="mg-btn" data-do="lobi">V lobby</button><button type="button" class="mg-btn mg-btn--ghost" data-do="exit">Zapusti</button></div>` : '<div class="mg-row" style="justify-content:center"><button type="button" class="mg-btn mg-btn--primary" data-do="again">Še enkrat</button><button type="button" class="mg-btn mg-btn--ghost" data-do="exit">Meni</button></div>';
+    const s = this.s, w = s.winner, isto = nakljucna(s.map), again = { again: () => this.on.again(true), isto: () => this.on.again(false), koda: () => kopiraj(s.map), exit: () => this.on.exit(), lobi: () => this.on.lobi() };
+    const gumba = this.soba ? `<div class="mg-row" style="justify-content:center"><button type="button" class="mg-btn mg-btn--primary" data-do="again" data-host>Še ena tekma</button>${isto ? '<button type="button" class="mg-btn mg-hidden" data-do="isto" data-samohost>Isto ozemlje</button>' : ''}<button type="button" class="mg-btn" data-do="lobi">V lobby</button><button type="button" class="mg-btn mg-btn--ghost" data-do="exit">Zapusti</button></div>` : `<div class="mg-row" style="justify-content:center">${isto ? '<button type="button" class="mg-btn mg-btn--primary" data-do="again">Novo ozemlje</button><button type="button" class="mg-btn" data-do="isto">Isto ozemlje</button>' : '<button type="button" class="mg-btn mg-btn--primary" data-do="again">Še enkrat</button>'}<button type="button" class="mg-btn mg-btn--ghost" data-do="exit">Meni</button></div>`;
     const jaz = this.soba ? s.teams[this.soba.sedez] : this.ljudi === 1 && this.boti.length > 1 ? s.teams[this.boti.indexOf(null)] : null, poraz = jaz && w !== jaz.stran;
     this.zvok.play(w >= 0 && !poraz ? 'zmaga' : 'izenaceno', 0.8);
     if (s.cfg.vadba) { this.hud.over(`<div class="al-card"><h2>Konec vadbe</h2><p>Kovinar je odšel na malico.</p>${gumba}</div>`, again); return; }
@@ -159,7 +161,7 @@ export class Tekma {
     this.hud.over(`<div class="al-card al-podelitev" style="--c:${ekipna && w >= 0 ? STRANI[w].barva : o?.barva || '#fff'}"><small>${jaz && w >= 0 ? (poraz ? 'Tokrat ni šlo · ' : 'Zmagal si · ') : ''}${s.round}. krog · ${s.turn}. poteza</small><h2>${naslov}</h2>
       <table class="al-stat"><tr><th></th><th>Ekipa</th><th>Škoda</th><th>Izločil</th><th>Ostali</th></tr>${list.map(q => q.ekipe.map((t, i) => `<tr class="${q.stran === w ? 'is-win' : ''}"><td>${i ? '' : (q.mesto === 1 && w >= 0 ? '🏆' : q.mesto + '.') + (ekipna ? ' ' + znakStrani(q.stran) : '')}</td><td>${ime(t)}</td><td>${t.st.dmg}</td><td>${t.st.out}</td><td>${s.units.filter(u => u.team === t.id && u.m !== 'ven').length}</td></tr>`).join('')).join('')}</table>
       <ul class="al-nagrade">${nagrade(s).map(n => `<li><i aria-hidden="true">${n.ikona}</i><span><small>${n.naslov}</small><b>${esc(n.kdo)}</b></span><em>${n.vrednost}</em></li>`).join('')}</ul>
-      ${gumba}</div>`, again);
+      ${gumba}${kodaHTML(s.map)}</div>`, again);
     this.on.konec?.();
   }
   destroy() { this.dead = true; cancelAnimationFrame(this.raf); clearTimeout(this.endT); $('#replay').classList.add('mg-hidden'); $('#play').classList.remove('is-replay', 'is-bot', 'is-soba'); this.bar?.destroy(); $('#botbar').classList.add('mg-hidden'); this.ac.abort(); this.vnos.destroy(); this.hud.closeOver(); this.hud.closeArmory(); this.zvok.destroy(); this.view.dispose(); }

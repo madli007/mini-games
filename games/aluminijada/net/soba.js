@@ -3,10 +3,11 @@ import { hub, ui } from '../../../shared/hub.js';
 import * as S from '../../../shared/storage.js';
 import { OBRATI, OBRAT, STRANI } from '../data/obrati.js';
 import { TEZAVNOSTI, TEZAVNOST } from '../data/boti.js';
-import { MAPS } from '../data/maps/index.js';
+import { beri, karta } from '../data/maps/index.js';
 import { VERSION } from '../engine/version.js';
 import { Bot, clovek } from '../play/viri.js';
-import { IZBIRE, OPISI, POSTAVITVE } from '../play/nastavitve.js';
+import { IZBIRE, jeIzbiraKarte, novoSeme, OPISI, POSTAVITVE } from '../play/nastavitve.js';
+import { drugo, IZBIRE_KART, kodaIz, kopiraj, narisiPredoglede, predogledHTML } from '../play/karta.js';
 import { createSeja } from './protokol.js';
 import { potrdi, prazen, premesaj, privzeteNast, sedezi, uredi } from './razpored.js';
 import { poslusaj, ura } from './ura.js';
@@ -17,7 +18,7 @@ const novId = () => Math.random().toString(36).slice(2, 10), $ = s => document.q
 
 /** o: { el: element lobbyja, zaslon('menu' | 'soba' | 'play'), meni(): nazaj v meni, moznosti() → { zvok, kakovost, debug, nastavi }, slabo: { zamik, izguba } | null } */
 export function createSoba({ el, zaslon, meni, moznosti, slabo = null }) {
-  let room = null, seja = null, tekma = null, Tekma = null, nalaganje = null, lobby = null, plosca = null, offs = [], tik = null, r = prazen(), nast = null, sam = false, konecOb = 0, zacetaOb = 0, neuspeh = false;
+  let room = null, seja = null, tekma = null, Tekma = null, nalaganje = null, lobby = null, plosca = null, offs = [], tik = null, r = prazen(), nast = null, sam = false, konecOb = 0, zacetaOb = 0, neuspeh = false, isto = null, igrano = '';
   const napaka = async e => {
     if (e.code === 'guest') return;                                    // hub je že pokazal svoje okno
     const t = { room_full: 'Soba je polna.', room_started: 'Igra v tej sobi se je že začela.', room_not_found: 'Soba s to kodo ne obstaja.' }[e.code] || e.message;
@@ -41,7 +42,7 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null }) {
   const nalozi = () => (nalaganje ||= import('../play/tekma.js').then(m => { Tekma = m.Tekma; }, e => { console.error(e); nalaganje = null; neuspeh = true; }));
 
   function vstopi(q) {
-    pocisti(); room = q; r = prazen(); nast = { ...privzeteNast(), ...S.load(NAST, null) }; nalozi();
+    pocisti(); room = q; r = prazen(); nast = { ...privzeteNast(), ...S.load(NAST, null), seme: novoSeme() }; if (!jeIzbiraKarte(nast.map)) nast.map = 'auto'; isto = null; nalozi();
     if (hub.tvView() && !hub.device) q.setWatching(true).catch(() => {});
     offs = [
       ...SPOROCILA.map(t => poslusaj(q, slabo, t, (p, od) => {
@@ -73,12 +74,13 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null }) {
   const razposlji = () => { room.send('razpored', { r, nast }); narisi(); };
   function pokaziLobby() {
     lobby?.destroy(); zapriTekmo(); if (seja?.star) seja = null;
-    zaslon('soba');
+    zaslon('soba'); if (room.isHost && nast.seme === igrano) nast.seme = novoSeme();            // odigrano ozemlje se ne ponovi samo od sebe
     if (sam) { sam = false; room.setWatching(false).catch(() => {}); }
     lobby = ui.lobby(el, room, { minPlayers: 1, maxSeats: NAJ, watch: true, title: 'Aluminijada', onLeave: () => { pocisti(); sam = false; meni(); }, settingsForm: obrazec });
     plosca = document.createElement('section'); plosca.className = 'mg-card al-razpored';
     plosca.addEventListener('click', e => {
-      const b = e.target.closest('[data-obrat], [data-stran], [data-mesaj]'); if (!b || b.disabled) return;
+      const b = e.target.closest('[data-obrat], [data-stran], [data-mesaj], [data-a]'); if (!b || b.disabled) return;
+      if (b.dataset.a) { if (b.dataset.a === 'kopiraj') kopiraj(b.dataset.v); else if (room.isHost) { drugo(nast); novaIzbira(); } return; }
       if (b.dataset.mesaj != null) { r = premesaj(r, room.seatPlayers(), nast); razposlji(); return; }
       izberi(b.dataset.obrat ? { obrat: b.dataset.obrat } : { stran: +b.dataset.stran });
     });
@@ -86,6 +88,9 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null }) {
     if (room.isHost) razposlji(); else { narisi(); room.send('izbira', {}); }
   }
   const izberi = q => { if (room.isHost) { r = potrdi(r, hub.userId, q, room.seatPlayers(), nast); razposlji(); } else room.send('izbira', q); };
+  /** Host je spremenil karto: shrani, pokaži vsem in uskladi polja obrazca. */
+  function novaIzbira() { S.save(NAST, nast); const e = el.querySelector('[data-n="map"]'); if (e) e.innerHTML = kartniSeznam(); razposlji(); }
+  const kartniSeznam = () => [...IZBIRE_KART, ...(beri(nast.map) ? [[nast.map, `Koda: ${karta(nast.map).ime}`]] : [])].map(([v, t]) => `<option value="${v}" ${nast.map === v ? 'selected' : ''}>${t}</option>`).join('');
   function narisi() {
     if (!lobby || !plosca) return;
     const igralci = room.seatPlayers(), { p, n, strani, mesta, c } = uredi(r, igralci, nast), jaz = mesta.find(m => m.uid === hub.userId), ljudi = new Set(mesta.filter(m => m.uid).map(m => m.obrat));
@@ -95,20 +100,24 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null }) {
       <ul class="al-ekipe">${vrsta.map(m => { const o = OBRAT[m.obrat]; return `<li style="--c:${o.barva}" class="${m.uid === hub.userId ? 'is-jaz' : ''}">${c.ekipna || p.id === 'meri' ? znak(m.stran) : ''}<span class="al-mesto"><b><i aria-hidden="true">${o.znak}&#xFE0E;</i> ${esc(o.ime)}</b><small>${m.uid ? esc(m.ime) + (m.uid === hub.userId ? ' (ti)' : '') : `🤖 ${TEZAVNOST[m.bot]?.ime || 'Bot'}`}</small></span></li>`; }).join('')}</ul>
       ${jaz ? `<span class="mg-label">Tvoj obrat</span><div class="al-obrati">${OBRATI.map(o => `<button type="button" style="--c:${o.barva}" data-obrat="${o.id}" aria-pressed="${jaz.obrat === o.id}" ${ljudi.has(o.id) && jaz.obrat !== o.id ? 'disabled' : ''}><i aria-hidden="true">${o.znak}&#xFE0E;</i> ${esc(o.ime)}</button>`).join('')}</div>
       ${strani.length ? `<span class="mg-label">Tvoja stran</span><div class="al-obrati">${strani.map(i => `<button type="button" class="al-izbstran" style="--c:${STRANI[i].barva}" data-stran="${i}" aria-pressed="${jaz.stran === i}" ${poln(i) ? 'disabled' : ''}>Stran ${STRANI[i].znak}</button>`).join('')}${room.isHost && igralci.length > 1 ? '<button type="button" data-mesaj>🔀 Premešaj strani</button>' : ''}</div>` : ''}` : '<p class="mg-muted">Gledaš. Če želiš igrati, pritisni »Igram«.</p>'}
-      ${p.id !== nast.postavitev ? `<p class="mg-muted">V izbrano postavitev ne gredo vsi, zato bo tekma: ${p.ime} (mest: ${n}).</p>` : ''}`;
+      ${p.id !== nast.postavitev ? `<p class="mg-muted">V izbrano postavitev ne gredo vsi, zato bo tekma: ${p.ime} (mest: ${n}).</p>` : ''}
+      <h2 class="mg-title" style="margin:0">Karta</h2>${predogledHTML(c.dejansko.map, room.isHost)}${beri(c.dejansko.map) ? `<p class="al-kodakarte"><span><code>${c.dejansko.map}</code></span><button type="button" class="mg-btn mg-btn--small mg-btn--ghost" data-a="kopiraj" data-v="${c.dejansko.map}">Kopiraj kodo</button></p>` : ''}`;
     if (plosca.dataset.h === html) return;
-    plosca.dataset.h = html; plosca.innerHTML = html;
+    plosca.dataset.h = html; plosca.innerHTML = html; narisiPredoglede(plosca);
     if (f.obrat || f.stran) plosca.querySelector(f.obrat ? `[data-obrat="${f.obrat}"]` : `[data-stran="${f.stran}"]`)?.focus({ preventScroll: true });
   }
   /** Nastavitve hosta; vrednosti in preverjanje so v play/nastavitve.js. */
   function obrazec(box) {
-    const izb = (k, ime, list) => `<label class="mg-field"><span class="mg-label">${ime}</span><select class="mg-select" data-n="${k}">${list.map(([v, t]) => `<option value="${v}" ${String(nast[k] ?? (k === 'map' ? 'auto' : '')) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
-    const priv = { units: 0, hp: 100, tTurn: 0, zaboji: 35, mine: 1, voda: 0 }; for (const k of Object.keys(priv)) nast[k] ??= priv[k]; nast.map ??= 'auto';
-    box.innerHTML = `<div class="al-sobnast">${izb('postavitev', 'Postavitev', POSTAVITVE.map(p => [p.id, p.ime]))}<div data-mest>${izb('mest', 'Mest (prazna vodijo boti)', [2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => [v, v]))}</div>${izb('tez', 'Težavnost botov', TEZAVNOSTI.map(t => [t.id, t.ime]))}${izb('map', 'Karta', IZBIRE.map.map(v => [v, v === 'auto' ? 'Samodejno' : `${MAPS[v].ime} (${MAPS[v].vel})`]))}</div>
+    const izb = (k, ime, list) => `<label class="mg-field"><span class="mg-label">${ime}</span><select class="mg-select" data-n="${k}">${list.map(([v, t]) => `<option value="${v}" ${String(nast[k] ?? '') === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+    const priv = { units: 0, hp: 100, tTurn: 0, zaboji: 35, mine: 1, voda: 0 }; for (const k of Object.keys(priv)) nast[k] ??= priv[k];
+    box.innerHTML = `<div class="al-sobnast">${izb('postavitev', 'Postavitev', POSTAVITVE.map(p => [p.id, p.ime]))}<div data-mest>${izb('mest', 'Mest (prazna vodijo boti)', [2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => [v, v]))}</div>${izb('tez', 'Težavnost botov', TEZAVNOSTI.map(t => [t.id, t.ime]))}<label class="mg-field"><span class="mg-label">Karta</span><select class="mg-select" data-n="map">${kartniSeznam()}</select></label>
+      <label class="mg-field"><span class="mg-label">Koda ozemlja</span><input class="mg-input" data-koda placeholder="prilepi kodo" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
       <details class="al-vec"><summary>Pravila tekme</summary><div class="al-sobnast">${Object.keys(priv).map(k => izb(k, OPISI[k].ime, IZBIRE[k].map(v => [v, OPISI[k].v(v)]))).join('')}</div></details>`;
     const mest = () => { box.querySelector('[data-mest]').hidden = !!POSTAVITVE.find(p => p.id === nast.postavitev)?.n; };
     mest();
-    box.onchange = e => { const k = e.target.dataset.n; if (!k) return; nast[k] = ['postavitev', 'tez', 'map'].includes(k) ? e.target.value : +e.target.value; S.save(NAST, nast); mest(); r = potrdi(r, '', null, room.seatPlayers(), nast); razposlji(); };
+    box.onchange = e => {
+      if (e.target.dataset.koda != null) { const id = kodaIz(e.target.value); if (id) { nast.map = id; e.target.value = ''; novaIzbira(); } else if (e.target.value.trim()) ui.toast('Te kode ne poznam. Primer: o:grici:m:k7f2q9'); return; }
+      const k = e.target.dataset.n; if (!k) return; nast[k] = ['postavitev', 'tez', 'map'].includes(k) ? e.target.value : +e.target.value; S.save(NAST, nast); mest(); r = potrdi(r, '', null, room.seatPlayers(), nast); razposlji(); };
     return nastavitveSobe;
   }
   const nastavitveSobe = () => ({ v: VERSION, gid: novId(), watch: true });
@@ -122,7 +131,7 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null }) {
     el.innerHTML = '<div class="mg-empty"><span class="mg-spin"></span> Pripravljam bojišče …</div>'; zaslon('soba');
     seja = createSeja({
       uid: hub.userId, gid, nazaj, shranjeno: staro?.gid === gid ? staro.g : null, hostId: () => q.hostId, present: () => q.players.map(p => p.id), send: (t, p) => q.send(t, p),
-      ustvari: () => sedezi(r, q.seatPlayers(), nast, novId()), clovek: clovek(() => (tekma && !tekma.dead ? tekma.vnos.sample() : null)), bot: (s, m, i) => new Bot(s, m.bot, spomin[i] ||= {}),
+      ustvari: () => { const v = sedezi(r, q.seatPlayers(), isto ? { ...nast, map: isto } : nast, novId()); isto = null; igrano = nast.seme; return v; }, clovek: clovek(() => (tekma && !tekma.dead ? tekma.vnos.sample() : null)), bot: (s, m, i) => new Bot(s, m.bot, spomin[i] ||= {}),
       pripravljen: () => !!tekma || Date.now() - zacetaOb > 8000, shrani: g => S.save(kljuc, { gid, g }, 'session'), naStar: () => setTimeout(() => { if (seja?.gid === gid) zastarela(); }), naKonec: () => { konecOb = Date.now(); if (sam) { sam = false; q.setWatching(false).catch(() => {}); } },
     });
     if (settings.v != null && settings.v !== VERSION) { seja.onMessage('utrip', { gid, v: settings.v, mandat: 1e9 }, q.hostId === hub.userId ? '' : q.hostId); return; }
@@ -136,8 +145,8 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null }) {
     } catch (e) { console.error(e); ui.toast('Tekme ni bilo mogoče prikazati. Naprava mora podpirati WebGL.'); zapusti(); }
   }
   /** Novo tekmo začne host; drugi čakajo ali gredo v lobby. */
-  const nova = () => { if (room?.isHost) room.start(nastavitveSobe()).catch(e => ui.toast(e.message)); };
-  const host = () => { const b = $('#over [data-host]'); if (b && room) { b.disabled = !room.isHost; const t = room.isHost ? 'Še ena tekma' : 'Čakam, da host začne novo'; if (b.textContent !== t) b.textContent = t; } };
+  const nova = novo => { if (!room?.isHost) return; if (novo) drugo(nast); isto = novo ? null : seja?.s?.map || null; room.start(nastavitveSobe()).catch(e => ui.toast(e.message)); };
+  const host = () => { const b = $('#over [data-host]'); if (b && room) { b.disabled = !room.isHost; const t = room.isHost ? 'Še ena tekma' : 'Čakam, da host začne novo'; if (b.textContent !== t) b.textContent = t; $('#over [data-samohost]')?.classList.toggle('mg-hidden', !room.isHost); } };
   function zastarela() {
     zapriTekmo(); el.innerHTML = oknoHTML(); zaslon('soba');
     el.querySelector('[data-s="svez"]').onclick = e => { e.target.disabled = true; e.target.textContent = 'Osvežujem …'; osvezi(room.code); };

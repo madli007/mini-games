@@ -1,7 +1,9 @@
 /* ALUMINIJADA — nastavitve.js: nastavitve tekme (ekipe, strani, kovinarji, čas, zaboji, mine, voda, karta), privzetki po številu ekip in ocena trajanja. */
 import { OBRATI, OBRAT } from '../data/obrati.js';
 import { B } from '../data/balance.js';
-import { MAPS, mapFor } from '../data/maps/index.js';
+import { beri, jeKarta, MAPS, oznaka } from '../data/maps/index.js';
+import { VELIKOSTI, VRSTA, VRSTE } from '../engine/ozemlja.js';
+import { seedOf } from '../engine/rng.js';
 import { MAX_UNITS, unitCounts } from '../engine/state.js';
 import { TEZAVNOST, ZNACAJI } from '../data/boti.js';
 
@@ -14,14 +16,27 @@ export const POSTAVITVE = [
   { id: 'meri', ime: 'Po meri', stran: null },
 ];
 const POST = Object.fromEntries(POSTAVITVE.map(p => [p.id, p]));
-export const IZBIRE = { units: [0, 1, 2, 3, 4], hp: [50, 100, 150], tTurn: [0, 15, 20, 30, 45, 60], zaboji: [0, 35, 70], mine: [0, 1, 2], voda: [0, 3, 4, 6, 8, 12, 16], map: ['auto', ...Object.keys(MAPS)] };
+export const IZBIRE = { units: [0, 1, 2, 3, 4], hp: [50, 100, 150], tTurn: [0, 15, 20, 30, 45, 60], zaboji: [0, 35, 70], mine: [0, 1, 2], voda: [0, 3, 4, 6, 8, 12, 16] };
 /** Napisi pravil tekme (meni in lobby). */
 export const OPISI = {
   units: { ime: 'Kovinarjev na ekipo', v: v => v || 'Samodejno' }, hp: { ime: 'Zdravje', v: v => v }, tTurn: { ime: 'Čas poteze', v: v => (v ? v + ' s' : 'Samodejno') },
   zaboji: { ime: 'Zaboji', v: v => ({ 0: 'Brez', 35: 'Običajno', 70: 'Veliko' }[v]) }, mine: { ime: 'Mine in sodi', v: v => ['Brez', 'Običajno', 'Veliko'][v] }, voda: { ime: 'Voda se dviga po krogu', v: v => v || 'Samodejno' },
 };
-const PRIV = { postavitev: 'vsi', units: 0, hp: 100, tTurn: 0, zaboji: 35, mine: 1, voda: 0, map: 'auto' };
+const PRIV = { postavitev: 'vsi', units: 0, hp: 100, tTurn: 0, zaboji: 35, mine: 1, voda: 0 };
 export const MAX_IME = 14;
+
+/* ---------- karta ---------- */
+/** Izbira je 'auto', vrsta »o:grici«, ročna karta ali celotna koda ozemlja; seme določi ozemlje pri prvih dveh. */
+export const jeIzbiraKarte = v => v === 'auto' || jeKarta(v) || (typeof v === 'string' && v.startsWith('o:') && Object.hasOwn(VRSTA, v.slice(2)));
+export const jeSeme = v => typeof v === 'string' && /^[a-z0-9]{1,10}$/.test(v);
+export const novoSeme = () => Array.from({ length: 6 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join('');
+/** Oznaka karte za tekmo: velikost po številu ekip; ozemlje, na katero vsi kovinarji ne gredo, dobi večjo velikost. */
+export function izberiKarto(izbira, seme, ekip, kovinarjev) {
+  if (Object.hasOwn(MAPS, izbira)) return izbira;
+  const q = beri(izbira) || { vrsta: izbira === 'auto' ? VRSTE[seedOf('vrsta/' + seme) % VRSTE.length].id : izbira.slice(2), vel: ekip >= 5 ? 'l' : 'm', seme };
+  while (q.vel !== 'l' && kovinarjev > VELIKOSTI[q.vel].naj) q.vel = q.vel === 's' ? 'm' : 'l';
+  return oznaka(q.vrsta, q.vel, q.seme);
+}
 
 /** Privzeto po številu ekip, umerjeno s simulatorjem na cilj 15 min (2–4 ekipe) in 20 min (10 ekip); hitra = približno pol krajša tekma. */
 export function privzeto(n, hitra = false) {
@@ -42,6 +57,7 @@ export function oceni({ ekip, boti = 0, units, skupno = ekip * units, hp = 100, 
 export function veljavne(raw, solo = false) {
   const r = raw && typeof raw === 'object' ? raw : {}, c = {};
   for (const k of Object.keys(PRIV)) c[k] = k === 'postavitev' ? (typeof r[k] === 'string' && POST[r[k]] ? r[k] : PRIV[k]) : IZBIRE[k].includes(r[k]) ? r[k] : PRIV[k];
+  c.map = jeIzbiraKarte(r.map) ? r.map : 'auto'; c.seme = jeSeme(r.seme) ? r.seme : 'impol';
   if (!r.v && c.voda === B.waterFrom) c.voda = 0;          // zapis iz faze 03 še ni poznal samodejne vode, 12 je bila privzeta
   const used = new Set(), list = Array.isArray(r.ekipe) ? r.ekipe.slice(0, 10) : [];
   const prost = () => OBRATI.find(o => !used.has(o.id) && !list.some(t => t?.obrat === o.id)) || OBRATI.find(o => !used.has(o.id));
@@ -65,11 +81,12 @@ export function veljavne(raw, solo = false) {
   // boti igrajo hitro, zato čas in voda sledita številu ljudi
   c.boti = c.aktivne.filter(t => t.bot).length;
   const poLjudeh = privzeto(Math.max(2, n - c.boti));
-  c.dejansko = { units, tTurn: c.tTurn || poLjudeh.tTurn, voda: c.voda || poLjudeh.voda, map: c.map === 'auto' ? mapFor(n) : c.map, stevilo: unitCounts(strani, units) };
-  c.ocena = oceni({ ekip: n, boti: c.boti, units, skupno: c.dejansko.stevilo.reduce((a, b) => a + b, 0), hp: c.hp, tTurn: c.dejansko.tTurn, voda: c.dejansko.voda });
+  c.dejansko = { units, tTurn: c.tTurn || poLjudeh.tTurn, voda: c.voda || poLjudeh.voda, stevilo: unitCounts(strani, units) };
+  const vseh = c.dejansko.stevilo.reduce((a, b) => a + b, 0); c.dejansko.map = izberiKarto(c.map, c.seme, n, vseh);
+  c.ocena = oceni({ ekip: n, boti: c.boti, units, skupno: vseh, hp: c.hp, tTurn: c.dejansko.tTurn, voda: c.dejansko.voda });
   /** Podatki za createGame (brez semena). */
   c.tekma = () => ({ map: c.dejansko.map, teams: c.aktivne.map((t, i) => ({ obrat: t.obrat, ime: t.ime.trim(), stran: strani[i], imena: OBRAT[t.obrat].imena, bot: t.bot ? { t: t.bot, z: Object.keys(ZNACAJI)[i % 3] } : null })), units, hp: c.hp, tTurn: c.dejansko.tTurn, zaboji: c.zaboji, mine: c.mine, voda: c.dejansko.voda });
   return c;
 }
 /** Samo vrednosti, ki se shranijo. */
-export const zaShrambo = c => ({ v: 4, ...Object.fromEntries([...Object.keys(PRIV), 'ekipe'].map(k => [k, c[k]])) });
+export const zaShrambo = c => ({ v: 5, ...Object.fromEntries([...Object.keys(PRIV), 'map', 'seme', 'ekipe'].map(k => [k, c[k]])) });

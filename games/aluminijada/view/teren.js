@@ -4,7 +4,7 @@ import { Polje, KOS, KP, ROB, GLOB } from './polje.js';
 import { U, LUCI, material, plosca } from './serija.js';
 
 const FRAG = `
-uniform sampler2D uA, uB, uSum; uniform vec2 uKos; uniform vec4 uPogled, uZar[8]; uniform float uPx, uCas; varying vec2 vW;
+uniform sampler2D uA, uB, uSum; uniform vec2 uKos; uniform vec4 uPogled, uZar[8]; uniform float uPx, uCas, uSneg; varying vec2 vW;
 ${LUCI}
 vec4 vz(sampler2D t, vec2 p){ return texture2D(t, p / ${KP}.); }
 #if OKTAVE > 1
@@ -50,6 +50,7 @@ void main(){
   // trava
   float tr = smoothstep(.34, .42, a.b - (n3.a * .22 + n2.r * .30) * .9 + .12) * step(.02, a.b) * (1. - a.a * .8);
   vec3 trava = mix(vec3(.16, .36, .13), vec3(.50, .74, .24), clamp(a.b * 1.15 - .25 + (n3.r - .5) * .7, 0., 1.));
+  trava = mix(trava, mix(vec3(.62, .72, .88), vec3(.97, .99, 1.), clamp(a.b * 1.2 - .2 + (n3.r - .5) * .3, 0., 1.)), uSneg);
   c = mix(c, trava, tr); n = mix(n, vec3(ven.x * .4, -.75, 1.), tr * .6);
   // brušena kovina: usmerjen odsev potuje s kamero
   if(kov + jek > .001){
@@ -90,13 +91,13 @@ void main(){
 }`;
 
 export class Teren {
-  constructor(scena, T, prvotna, oktave) {
+  constructor(scena, T, prvotna, oktave, sneg = 0) {
     this.T = T; this.p = new Polje(T, prvotna); this.kosi = []; this.zar = Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0));
     T.dirty.length = 0;
     const tex = d => { const t = new THREE.DataTexture(d, KP, KP, THREE.RGBAFormat, THREE.UnsignedByteType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
     for (const k of this.p.kosi) {
       const a = tex(k.a), b = tex(k.b), x = k.i * KOS, y = k.j * KOS;
-      const m = material({ defines: { OKTAVE: oktave }, uniforms: { uA: { value: a }, uB: { value: b }, uKos: { value: new THREE.Vector2(x, y) }, uZar: { value: this.zar }, uSum: U.uSum, uPogled: U.uPogled, uPx: U.uPx, uCas: U.uCas, uLuc: U.uLuc, uLucB: U.uLucB }, fragmentShader: FRAG });
+      const m = material({ defines: { OKTAVE: oktave }, uniforms: { uA: { value: a }, uB: { value: b }, uKos: { value: new THREE.Vector2(x, y) }, uZar: { value: this.zar }, uSneg: { value: sneg }, uSum: U.uSum, uPogled: U.uPogled, uPx: U.uPx, uCas: U.uCas, uLuc: U.uLuc, uLucB: U.uLucB }, fragmentShader: FRAG });
       const mesh = plosca(m, 10).postavi(x, y, Math.min(T.W, x + KOS), Math.min(T.H, y + KOS));
       scena.add(mesh); k.nov = false; this.kosi.push({ k, a, b, m, mesh, x, y });
     }

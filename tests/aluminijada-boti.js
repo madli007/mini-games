@@ -6,7 +6,7 @@ import { kotProti, mislec, odigrajPotezo, potezaBota } from '../games/aluminijad
 import { sideOf } from '../games/aluminijada/engine/turn.js';
 import { cos, sin } from '../games/aluminijada/engine/trig.js';
 import { hoja, okolje } from '../games/aluminijada/engine/pot.js';
-import { MAPS } from '../games/aluminijada/data/maps/index.js';
+import { karta, MAPS } from '../games/aluminijada/data/maps/index.js';
 import { OBRATI } from '../games/aluminijada/data/obrati.js';
 import { WEAPON } from '../games/aluminijada/data/weapons.js';
 import { botOf, TEZAVNOSTI, ZNACAJI } from '../games/aluminijada/data/boti.js';
@@ -52,7 +52,7 @@ export function aluminijadaBotiTests(test, { eq, ok }) {
       const c = veljavne({ postavitev: p, ekipe: Array.from({ length: n + 1 }, () => ({ bot: 'mojster' })) }, true), cfg = c.tekma();
       eq(cfg.teams.length, n + 1); eq(cfg.teams.filter(t => t.bot).length, n); eq(cfg.teams[0].bot, null); ok(c.dejansko.stevilo.reduce((a, b) => a + b, 0) <= 20, 'preveč');
       if (p === 'skupaj') { eq(c.strani, [0, ...Array(n).fill(1)]); const moc = [0, 1].map(q => c.dejansko.stevilo.filter((_, i) => c.strani[i] === q).reduce((a, b) => a + b, 0)); eq(moc[0], moc[1]); }
-      createGame(MAPS[cfg.map], { seed: 1, ...cfg });
+      createGame(karta(cfg.map), { seed: 1, ...cfg });
     }
     const brez = veljavne({ postavitev: 'skupaj', ekipe: [{}, {}, {}] }); eq(brez.boti, 1); eq(new Set(brez.strani).size, 2);
     const sami = veljavne({ postavitev: 'skupaj', ekipe: [{ bot: 'vajenec' }, { bot: 'vajenec' }] }); eq(sami.aktivne[0].bot, '');

@@ -209,7 +209,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | | **Odločitev A** | nadaljuj / popravi: gibanje, vrv, namerjanje, tempo | 04 | | ✅ nadaljuj | |
 | **Sklop 2: v družbi in objava** | | | | | | |
 | 05 | [sobe](05-sobe.md) | vsak na svoji napravi, boti na praznih mestih, izbira strani v lobbyju, prenos hosta, vrnitev | A | tekma v 3 zavihkih, odhod vodje in hosta sredi poteze | ✅ | `c171cef` |
-| 06 | [generator ozemelj](06-ozemlja.md) | 6 vrst iz semena (griči, otoki, jama, stolpi, hala, zima), preverjanje poštenosti, deljenje semena | 04 | 200 semen na vrsto brez zavrnjene karte pri igralcu | ⬜ | |
+| 06 | [generator ozemelj](06-ozemlja.md) | 6 vrst iz semena (griči, otoki, jama, stolpi, hala, zima), preverjanje poštenosti, deljenje semena | 04 | 200 semen na vrsto brez zavrnjene karte pri igralcu | ✅ | `COMMIT06` |
 | 07 | [TV in do 10 igralcev](07-tv.md) | svet na TV-ju, telefon kot krmilnik s svojim pogledom na potezi, oznake za soigralce, pogled med čakanjem | 05 | TV in 3 telefoni | ⬜ | |
 | 08 | [**objava**](08-objava.md) | nagrade huba, dosežki, naloge, uvod, naslovna slika, telefon | 06, 07 | pogoj objave (spodaj) | ⬜ | |
 | **Sklop 3: orožja in karte** | | | | | | |
@@ -373,3 +373,30 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
     letom izstrelka: »Čakam na povezavo …« po 2 s, nov host po 5,5 s, let se konča povsod enako. Vrnitev po več kot 30 s in osvežitev sredi svoje poteze delujeta. Tekmo je namesto ljudi igral samodejni igralec.
   - **Past pri preizkušanju:** zavihek v ozadju ne dobi niti prve sličice, zato je do prve vidne slike prazen; tekma (ura v delavcu) medtem teče.
   - **Ni preverjeno:** pravi telefon, Safari, prava Supabase (zakasnitev, omejitev sporočil, presence), igra ljudi na več napravah, FPS v sobi, zvok in vibriranje ob »Na vrsti si«.
+- **Faza 06 (24. 12. 2026):**
+  - **Zgradba:** `engine/ozemlja.js` sestavi karto iz obstoječih oblik (nova oblika v `terrain.js` ni bila potrebna), izbere začetna mesta in jo preveri. `karta(id)` in `jeKarta(id)` v `data/maps/index.js` poznata
+    ročne karte in kode `o:<vrsta>:<s|m|l>:<seme>`; zadnjih 16 ozemelj ostane v spominu. Izbira karte (`play/karta.js`, `izberiKarto` v `play/nastavitve.js`) je »Samodejno«, vrsta, ročna karta ali koda. `VERSION = 2`.
+  - **Odločitve, ki jih načrt ni določal:** velikost je M do 4 ekip in L od 5 naprej (S samo prek kode); če na ozemlje iz kode vsi kovinarji ne gredo, dobi isto seme večjo velikost. Vsaka nova tekma dobi novo ozemlje,
+    na podelitvi je »Isto ozemlje«. Zima ima vedno vsaj dva ledena klanca in belo »travo«. Nad jamo je do roba slike zemlja.
+  - **Meja zapolnjenosti** je po vrstah: griči in zima 25–60 %, otoki, stolpi in hala 20–55 %, jama 30–68 % (spodnja meja 25 % je bila za otoke in halo previsoka).
+  - **Popravek motorja:** zaboji so tla iskali z vrha sveta in v jami ne bi nikoli padli; zdaj iščejo pod stropom. Na ročnih kartah se nič ne spremeni (isti zlati odtis). Led deluje: počasen zagon, drsenje, skok, boti.
+  - **Zanesljivost:** 200 semen na vrsto (1200 kart) prestane preverjanje brez varne oblike. Prvi poskus uspe pri jami in stolpih skoraj vedno, pri hali v ~98 %, pri gričih, otokih in zimi v 80–88 %; najslabše je bil
+    potreben sedmi poskus. Izdelava s preverjanjem traja v povprečju 25–45 ms, najdlje ~170 ms (cilj 150 ms redko preseže karta z več poskusi), zato je ni treba deliti na kose.
+  - **Simulator (Kovinar, 2 ekipi po 3, M, po 40 tekem; v oklepaju 4 ekipe, po 12 tekem):**
+
+    | Karta | krogov | poteze brez škode | izločitve z vodo | ljudje, min |
+    |---|---|---|---|---|
+    | Dvorišče (M, ročna) | 8,9 (8,4) | 43 % (43 %) | 49 % (51 %) | 10,7 (11,0) |
+    | Tovorna postaja (L, ročna) | 14,9 | 64 % | 56 % | 18,0 |
+    | Griči | 8,3 (7,8) | 35 % (27 %) | 27 % (14 %) | 10,1 (11,0) |
+    | Otoki | 8,6 (7,7) | 42 % (32 %) | 52 % (29 %) | 10,4 (10,6) |
+    | Jama | 9,4 (7,2) | 43 % (26 %) | 36 % (25 %) | 11,2 (9,7) |
+    | Stolpi | 11,9 (11,2) | 58 % (56 %) | 68 % (72 %) | 14,5 (15,4) |
+    | Hala | 10,9 (7,7) | 44 % (27 %) | 20 % (20 %) | 13,3 (10,4) |
+    | Zima | 10,5 (8,4) | 45 % (31 %) | 30 % (15 %) | 12,6 (11,7) |
+
+    Krogi in poteze brez škode so med ročnima M in L ali malo pod M, zato oblik po simulatorju nismo spreminjali. **Odstopa delež vode:** stolpi 68–72 % (kdor pade s stolpa, pristane v vodi), hala, griči in zima pa precej manj kot ročne karte.
+    Meritev Zime je izpred zadnjega popravka, ki je zagotovil vsaj dva ledena klanca.
+  - **Začetno mesto tekme ne odloči:** ista stran dobi obe tekmi iste postavitve v 25–60 % parov (po 20 parov, dve semeni na vrsto; čista sreča 50 %). Kdor začne, zmaga pri teh vrstah v 40–68 % (skupaj 57 %, ročna M v istem merjenju 49 %).
+  - **V brskalniku:** vse vrste v igri z boti, otoki do podelitve, »Isto ozemlje« in »Novo ozemlje«, koda v meniju, premoru in na podelitvi; soba v 2 zavihkih z enako masko, tudi po osvežitvi gosta s kraterji; 375×812 (meni) in 812×375 (igra), konzola brez napak.
+  - **Ni preverjeno:** igra ljudi na teh ozemljih, pravi telefon, Safari, soba s staro in novo različico, odtis ozemlja v Firefoxu.

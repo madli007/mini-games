@@ -4,7 +4,7 @@ import { Trak, ocisti } from '../games/aluminijada/net/trak.js';
 import { potrdi, prazen, sedezi, uredi } from '../games/aluminijada/net/razpored.js';
 import { doPoteze } from '../games/aluminijada/play/vrsta.js';
 import { Bot } from '../games/aluminijada/play/viri.js';
-import { MAPS } from '../games/aluminijada/data/maps/index.js';
+import { karta, MAPS } from '../games/aluminijada/data/maps/index.js';
 import { OBRATI } from '../games/aluminijada/data/obrati.js';
 import { WEAPONS } from '../games/aluminijada/data/weapons.js';
 import { clone, createGame } from '../games/aluminijada/engine/state.js';
@@ -115,7 +115,7 @@ export function aluminijadaMrezaTests(test, { eq, ok }) {
     for (let n = 1; n <= 10; n++) for (const postavitev of ['vsi', '2v2', '3v3', '4v4', '5v5', '2v2v2', 'skupaj', 'meri', 'x']) for (const mest of [2, 4, 10, NaN]) {
       const L = Array.from({ length: n }, (_, i) => ({ id: 'i' + i, nickname: 'N' + i })), nast = { postavitev, mest }; let r = prazen(); L.forEach((p, i) => { r = potrdi(r, p.id, { stran: i % 3, obrat: OBRATI[(i * 3) % 10].id }, L, nast); });
       const q = sedezi(JSON.parse(JSON.stringify(r)), L, nast, 1), op = `${n} ${postavitev} ${mest}`; eq(q.sedezi.filter(m => m.uid).length, n, op); ok(new Set(q.sedezi.map(m => m.stran)).size > 1, op + ' strani');
-      eq(q.sedezi.map(m => m.obrat), q.cfg.teams.map(t => t.obrat), op); ok(q.sedezi.every(m => m.bot?.t), op); if (mest === 2 && n % 4 === 1) createGame(MAPS[q.cfg.map], q.cfg);
+      eq(q.sedezi.map(m => m.obrat), q.cfg.teams.map(t => t.obrat), op); ok(q.sedezi.every(m => m.bot?.t), op); if (mest === 2 && n % 4 === 1) createGame(karta(q.cfg.map), q.cfg);
     }
   });
 

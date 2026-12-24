@@ -13,7 +13,7 @@ import { int, seedOf } from '../games/aluminijada/engine/rng.js';
 import { DRUGO, SKUPINE, WEAPON, WEAPONS, ZABOJI } from '../games/aluminijada/data/weapons.js';
 import { OBRATI } from '../games/aluminijada/data/obrati.js';
 import { B } from '../games/aluminijada/data/balance.js';
-import { MAPS } from '../games/aluminijada/data/maps/index.js';
+import { karta, MAPS } from '../games/aluminijada/data/maps/index.js';
 import { createZapis, vnosi, zapisi } from '../games/aluminijada/engine/zapis.js';
 import { oceni, POSTAVITVE, privzeto, veljavne } from '../games/aluminijada/play/nastavitve.js';
 import { Komentator, KOMENTARJI } from '../games/aluminijada/play/komentarji.js';
@@ -234,9 +234,9 @@ export function aluminijadaPravilaTests(test, { eq, ok }) {
     for (const p of POSTAVITVE) for (let n = 2; n <= 10; n++) {
       const c = veljavne({ postavitev: p.id, ekipe: OBRATI.slice(0, n).map(o => ({ obrat: o.id, ime: '' })), units: 4 }), cfg = c.tekma();
       ok(cfg.teams.length >= 2 && cfg.teams.length <= 10, p.id); ok(new Set(cfg.teams.map(t => t.stran)).size >= 2, p.id + ' ' + n); eq(new Set(cfg.teams.map(t => t.obrat)).size, cfg.teams.length);
-      const s = createGame(MAPS[cfg.map], { seed: 1, ...cfg, teams: cfg.teams.map(t => ({ ...t, imena: [] })) }); ok(s.units.length <= 20, `${p.id} ${n}: ${s.units.length}`);
+      const s = createGame(karta(cfg.map), { seed: 1, ...cfg, teams: cfg.teams.map(t => ({ ...t, imena: [] })) }); ok(s.units.length <= 20, `${p.id} ${n}: ${s.units.length}`);
     }
-    const bad = veljavne({ ekipe: [{ obrat: 'nic' }, null, { obrat: 'llt', ime: 'x'.repeat(99) }, { obrat: 'llt' }], units: 99, hp: -1, tTurn: 'a', map: '??', postavitev: 7, zaboji: 5, voda: 'x' }); ok(bad.ekipe.length >= 2 && bad.ekipe.every(t => t.ime.length <= 14)); createGame(MAPS[bad.tekma().map], { seed: 1, ...bad.tekma() });
+    const bad = veljavne({ ekipe: [{ obrat: 'nic' }, null, { obrat: 'llt', ime: 'x'.repeat(99) }, { obrat: 'llt' }], units: 99, hp: -1, tTurn: 'a', map: '??', postavitev: 7, zaboji: 5, voda: 'x' }); ok(bad.ekipe.length >= 2 && bad.ekipe.every(t => t.ime.length <= 14)); createGame(karta(bad.tekma().map), { seed: 1, ...bad.tekma() });
     eq([2, 3, 4, 5, 10].map(n => privzeto(n).units), [3, 2, 2, 2, 2]); eq([2, 3, 4, 6, 10].map(n => privzeto(n).tTurn), [45, 45, 30, 20, 20]);
   });
   T('ocena trajanja iz trajanj stopenj', () => {

@@ -8,7 +8,7 @@
      utrip    { v, gid, mandat, epoha, poteza, korakov, odtis, ods, konec }        host vsaki 2 s
      grem { gid } · vzklik { gid, i } · star { gid }                               odhod, vzklik, druga različica igre
    Epoha je en sam števec za celo tekmo: vsak prevzem jo poveča, paketi z drugo epoho ne veljajo. Mandat zraste ob menjavi hosta; višji vedno velja, pri enakem host z manjšim id. */
-import { MAPS } from '../data/maps/index.js';
+import { jeKarta, karta } from '../data/maps/index.js';
 import { attach, clone, createGame } from '../engine/state.js';
 import { step } from '../engine/step.js';
 import { activeUnit } from '../engine/turn.js';
@@ -124,7 +124,7 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
   function zacni() {
     const { cfg, sedezi } = ustvari();
     g = { mandat: 1, h: uid, epoha: 0, cilj: -1, vodi: null, sedezi, ods: sedezi.map(() => false) };
-    s = createGame(MAPS[cfg.map], cfg); p = novaPoteza(clone(s), hashGame(s)); lead = true; pravica = kljuc(); glas = slisan = now();
+    s = createGame(karta(cfg.map), cfg); p = novaPoteza(clone(s), hashGame(s)); lead = true; pravica = kljuc(); glas = slisan = now();
     poslji('zacetek', { v: version, mandat: 1, cfg, sedezi }); utripOb = now(); zapomni(); na?.zamenjan(s);
   }
   /** Razglasi, kdo nadaljuje potezo od prejetih korakov; isti = dosedanji vodja, ki ima celoten zapis. */
@@ -163,8 +163,8 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
 
   /* ---------- sprejem ---------- */
   function sprejmiPosnetek(q, from) {
-    const karta = MAPS[q.stanje?.map]; if (!karta || !Array.isArray(q.sedezi)) return;
-    const start = attach(JSON.parse(JSON.stringify(q.stanje)), karta), trak = Trak.iz(q.zapis), odtis = hashGame(start);
+    if (!jeKarta(q.stanje?.map) || !Array.isArray(q.sedezi)) return;
+    const start = attach(JSON.parse(JSON.stringify(q.stanje)), karta(q.stanje.map)), trak = Trak.iz(q.zapis), odtis = hashGame(start);
     if (odtis !== q.odtis) { opozori(`Aluminijada: posnetek poteze ${q.poteza} ima drug odtis (${odtis}, prejeto ${q.odtis}).`); return; }
     const mojTrak = g && p && q.epoha === g.epoha && q.poteza === p.poteza && vodim() ? p.trak : null;
     if (from !== uid && q.h !== uid) lead = false;
@@ -254,9 +254,9 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
     }
     switch (t) {
       case 'zacetek':
-        if (g || !MAPS[q.cfg?.map]) return;
+        if (g || !jeKarta(q.cfg?.map)) return;
         g = { mandat: q.mandat, h: from, epoha: 0, cilj: -1, vodi: null, sedezi: q.sedezi, ods: q.sedezi.map(() => false) };
-        s = createGame(MAPS[q.cfg.map], q.cfg); p = novaPoteza(clone(s), hashGame(s)); pravica = kljuc(); glas = slisan = now(); zapomni(); na?.zamenjan(s);
+        s = createGame(karta(q.cfg.map), q.cfg); p = novaPoteza(clone(s), hashGame(s)); pravica = kljuc(); glas = slisan = now(); zapomni(); na?.zamenjan(s);
         for (const [a, b, c] of kasneje.splice(0)) sprejmi(a, b, c);
         break;
       case 'posnetek': naPosnetek(q, from); break;

@@ -65,7 +65,7 @@ function bliznja(g, w) {
   g.lineWidth = 16; g.beginPath(); g.moveTo(1120, VISINA); g.lineTo(1120, 400); g.quadraticCurveTo(1120, 376, 1146, 376); g.lineTo(1420, 376); g.stroke(); g.fillRect(1236, 356, 14, 40); g.fillRect(1330, 356, 14, 40); g.filter = 'none'; void w;
 }
 
-const NEBO = `uniform vec4 uPogled, uLuc[4]; uniform vec3 uLucB[4]; uniform sampler2D uSum; uniform float uCas, uVeter; uniform vec4 uKam; varying vec2 vW;
+const NEBO = `uniform vec4 uPogled, uLuc[4]; uniform vec3 uLucB[4]; uniform sampler2D uSum; uniform float uCas, uVeter; uniform vec4 uKam; uniform vec3 uIzgled; varying vec2 vW;
 void main(){ vec2 s = (vW - uPogled.xy) * uPogled.zw; float y = .5 - s.y * .5 + (uKam.y - 420.) * .00035, r = uKam.z;
   vec3 c = mix(vec3(.12,.17,.38), vec3(.40,.40,.66), smoothstep(-.05,.40,y)); c = mix(c, vec3(.93,.56,.48), smoothstep(.28,.66,y)); c = mix(c, vec3(.98,.70,.50), smoothstep(.52,.70,y)); c = mix(c, vec3(.66,.44,.50), smoothstep(.68,.95,y));
   vec2 so = vec2((s.x - .34 + (uKam.x - 800.) * .00016) * r, y - .70); float d = length(so * vec2(.5, 1.)); c += vec3(1.,.62,.32) * exp(-d * 5.) * .42 * smoothstep(.98,.70,y);
@@ -74,11 +74,11 @@ void main(){ vec2 s = (vW - uPogled.xy) * uPogled.zw; float y = .5 - s.y * .5 + 
   float m = smoothstep(.5,.78,o) * smoothstep(1.,.45,y); c = mix(c, mix(vec3(.36,.31,.52), vec3(1.,.70,.55), clamp((o - o2) * 5. + .45 + y * .3, 0., 1.)), m * .75);
   float z = texture2D(uSum, q * vec2(2.2,2.6)).a; c += step(.9965, z) * smoothstep(.34,.0,y) * .5 * (1. - m);
   for(int i=0;i<4;i++){ float k = max(0., 1. - length(vW - uLuc[i].xy) / (uLuc[i].z * 1.8)); c += uLucB[i] * k * k * .10; }
-  gl_FragColor = vec4(c, 1.); }`;
-const PLAST = `uniform sampler2D uTex; uniform vec4 uPogled, uKam, uL, uMegla, uLuc[4]; uniform float uMoc; uniform vec3 uLucB[4]; varying vec2 vW;
+  gl_FragColor = vec4(c * uIzgled, 1.); }`;
+const PLAST = `uniform sampler2D uTex; uniform vec4 uPogled, uKam, uL, uMegla, uLuc[4]; uniform float uMoc; uniform vec3 uLucB[4], uIzgled; varying vec2 vW;
 void main(){ vec2 l = (vW - uPogled.xy) * uL.x + vec2(uKam.x, uKam.y - 430.) * uL.y; vec2 t = vec2(l.x / uL.z, (l.y + uL.w) / (uL.z * .25) );
   if(t.y < 0.) discard; vec4 c = texture2D(uTex, vec2(t.x, min(t.y, .995))); if(c.a < .004) discard;
-  vec3 a = vec3(0.); for(int i=0;i<4;i++){ float k = max(0., 1. - length(vW - uLuc[i].xy) / (uLuc[i].z * 1.4)); a += uLucB[i] * k * k; } c.rgb = mix(c.rgb, uMegla.rgb * c.a, uMegla.a) + c.rgb * a * .35; gl_FragColor = c * uMoc; }`;
+  vec3 a = vec3(0.); for(int i=0;i<4;i++){ float k = max(0., 1. - length(vW - uLuc[i].xy) / (uLuc[i].z * 1.4)); a += uLucB[i] * k * k; } c.rgb = mix(c.rgb, uMegla.rgb * c.a, uMegla.a) * uIzgled + c.rgb * a * .35; gl_FragColor = c * uMoc; }`;
 const VODA = `uniform vec4 uPogled, uPljusk[4]; uniform sampler2D uSum; uniform float uCas, uPx, uGladina, uZadaj; varying vec2 vW; ${LUCI}
 float val(float x){ float h = sin(x * .031 + uCas * 1.7) * 1.7 + sin(x * .073 - uCas * 2.3) * .9
 #if VALOV > 2
@@ -92,17 +92,24 @@ void main(){ float x = vW.x + uZadaj * 37., y = vW.y - uGladina + uZadaj * 5., h
   if(uZadaj > .5) c = mix(c, vec3(.45,.42,.55), .45);
   float a = al * mix(uZadaj > .5 ? .85 : .70, .97, smoothstep(0., 60., d)); gl_FragColor = vec4(c * a, a); }`;
 
+/** Zemlja nad jamo: strop se nadaljuje čez rob sveta. */
+const NADSTROP = `uniform sampler2D uSum; varying vec2 vW;
+void main(){ vec4 a = texture2D(uSum, vW / 260.), b = texture2D(uSum, vW / 71. + .31); vec3 c = mix(vec3(.225, .125, .085), vec3(.15, .085, .066), a.r) * (.8 + .4 * b.r);
+  gl_FragColor = vec4(c * mix(1., .35, smoothstep(0., 420., -vW.y)), 1.); }`;
+
 export class Okolje {
-  constructor(scena, gladina) {
+  /** izgled = odtenek ozadja [r, g, b] iz karte */
+  constructor(scena, gladina, izgled = [1, 1, 1], strop = false) {
     this.uKam = { value: new THREE.Vector4(800, 400, 1.6, 0) }; this.scena = scena; this.gladina = { value: gladina }; this.pljuski = Array.from({ length: 4 }, () => new THREE.Vector4());
-    const skupno = { uPogled: U.uPogled, uKam: this.uKam, uLuc: U.uLuc, uLucB: U.uLucB };
+    const skupno = { uIzgled: { value: new THREE.Vector3(...izgled) }, uPogled: U.uPogled, uKam: this.uKam, uLuc: U.uLuc, uLucB: U.uLucB };
     this.nebo = plosca(material({ uniforms: { ...skupno, uSum: U.uSum, uCas: U.uCas, uVeter: U.uVeter }, fragmentShader: NEBO }), 0);
     const tex = c => { const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.flipY = false; t.premultiplyAlpha = true; t.anisotropy = 2; return t; };
     // [platno, paralaksa, širina ene ponovitve, koliko nad izhodiščem je zgornji rob]
     this.plasti = [[trak(2048, daljna), 0.16, 1500, 330, [0.55, 0.4, 0.5, 0.25], 1], [trak(2048, (g, w, r) => srednja(g, w, r, null)), 0.34, 1620, 312, [0.5, 0.36, 0.48, 0.34], 1], [trak(2048, bliznja), 0.62, 2300, 420, [0.2, 0.2, 0.36, 0.3], 0.5]].map(([c, k, w, h, m, a], i) => plosca(material({ uniforms: { ...skupno, uTex: { value: tex(c) }, uL: { value: new THREE.Vector4(1, k, w, h) }, uMegla: { value: new THREE.Vector4(...m) }, uMoc: { value: a } }, fragmentShader: PLAST }), 1 + i * 2));
     const voda = (zadaj, red) => plosca(material({ defines: { VALOV: 4 }, uniforms: { uPogled: U.uPogled, uSum: U.uSum, uCas: U.uCas, uPx: U.uPx, uLuc: U.uLuc, uLucB: U.uLucB, uPljusk: { value: this.pljuski }, uGladina: this.gladina, uZadaj: { value: zadaj } }, fragmentShader: VODA }), red);
     this.vodi = [voda(1, 8), voda(0, 30)];
-    this.vse = [this.nebo, ...this.plasti, ...this.vodi];
+    this.strop = strop ? plosca(material({ uniforms: { uPogled: U.uPogled, uSum: U.uSum }, fragmentShader: NADSTROP }), 9) : null;
+    this.vse = [this.nebo, ...this.plasti, ...this.vodi, ...(strop ? [this.strop] : [])];
     scena.add(...this.vse);
     // pravi logotip Impola; brez datoteke ostane napis
     const im = new Image(); im.onload = () => { if (this.mrtvo) return; const m = this.plasti[1].material, t = tex(trak(2048, (g, w, r) => srednja(g, w, r, im))); m.uniforms.uTex.value.dispose(); m.uniforms.uTex.value = t; }; im.src = new URL('../../pinball/assets/logos/impol.png', import.meta.url).href;
@@ -115,6 +122,7 @@ export class Okolje {
     this.nebo.postavi(v.x0, v.y0, v.x1, v.y1);
     // ozadje se pri povečavi poveča manj kot teren
     this.plasti.forEach((p, i) => { p.material.uniforms.uL.value.x = Math.pow(cam.z / 1.6, 0.5 - i * 0.13) * (cam.h > cam.w ? 1.15 : 1); p.postavi(v.x0, v.y0, v.x1, v.y1); });
+    if (this.strop) { this.strop.visible = v.y0 < 3; if (this.strop.visible) this.strop.postavi(v.x0, v.y0, v.x1, 3); }
     const vidna = v.y1 > gladina - 14;
     for (const w of this.vodi) { w.visible = vidna; if (vidna) w.postavi(v.x0, gladina - 14, v.x1, Math.max(v.y1, gladina)); }
   }

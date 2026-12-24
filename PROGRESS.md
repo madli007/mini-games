@@ -4249,3 +4249,12 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Vodja poteze pošlje največ 11,2 sporočila in 2,7 kB na sekundo. 30 tekem v navideznem omrežju z odhodi ima povsod isti odtis; Firefox in V8 dasta enak odtis.
 - Testi 1260/1260 (od tega 80 te igre). V brskalniku: tekma v 3 zavihkih z odhodi, vrnitvijo in drugo tekmo, tekma proti botu in tekma na eni napravi do podelitve.
 - Ni preverjeno: pravi telefon, Safari, prava Supabase, igra ljudi na več napravah, FPS v sobi, zvok. Naslednje: faza 06 (ozemlja) ali 07 (TV).
+
+## Aluminijada: generator ozemelj (serija aluminijada, faza 06, 24. 12. 2026)
+
+- Vsaka tekma je lahko na novem ozemlju: griči, otoki, jama, stolpi, hala ali zima (led), v treh velikostih. Kodo ozemlja kopiraš in prilepiš; meni in lobby pokažeta predogled, »Drugo ozemlje« naredi novo, po tekmi izbereš isto ali novo. Igra je še `"soon"`.
+- Isto seme da na vseh napravah isto masko; karta se pred uporabo preveri (mesta, voda, zaprte votline, strelni koti). 1200 preizkušenih kart brez rezervne oblike, izdelava v povprečju 25–45 ms. `VERSION = 2`.
+- Zaboji zdaj padajo tudi pod strop jame. Ročne karte in zlati odtis motorja sta nespremenjena.
+- Simulator: trajanje in poteze brez škode so blizu ročnih kart; stolpi imajo več izločitev z vodo (68 %), griči, hala in zima manj.
+- Testi 1276/1276 (od tega 16 novih). V brskalniku vse vrste, ena tekma do podelitve, soba v 2 zavihkih z istim ozemljem, telefon ležeče in pokonci.
+- Ni preverjeno: igra ljudi, pravi telefon, Safari, odtis ozemlja v Firefoxu. Naslednje: faza 07 (TV).

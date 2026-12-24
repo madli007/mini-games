@@ -4,6 +4,9 @@ import * as S from '../../shared/storage.js';
 import { B, B0 } from './data/balance.js';
 import { KAKOVOST } from './view/kakovost.js';
 import { Meni } from './play/meni.js';
+import { drugo, nakljucna } from './play/karta.js';
+import { izberiKarto } from './play/nastavitve.js';
+import { beri, oznaka } from './data/maps/index.js';
 import { createSoba } from './net/soba.js';
 import { slaboOmrezje } from './net/ura.js';
 
@@ -15,9 +18,9 @@ const saved = S.load('aluminijada:nastavitve', {}) || {};
 // starejši zapis (faza 02) je imel samo dva obrata: a in b
 const set = { solo: saved.solo || null, tekma: saved.tekma || (saved.a ? { ekipe: [{ obrat: saved.a }, { obrat: saved.b }] } : null), vadba: saved.vadba || null, zvok: saved.zvok !== false, kakovost: KAKOVOST[saved.kakovost] ? saved.kakovost : 'samo' };
 const shrani = () => S.save('aluminijada:nastavitve', set);
-let game = null, zadnja = null;
+let game = null, zadnja = null, izbira = 'auto';
 
-const meni = new Meni($('#menu'), { esc: ui.esc, set, shrani, tekma: cfg => start(cfg), vadba: cfg => start(cfg), ustvariSobo: () => soba.ustvari(), vSobo: k => soba.pridruzi(k) });
+const meni = new Meni($('#menu'), { esc: ui.esc, set, shrani, tekma: (cfg, k) => { izbira = k; start(cfg); }, vadba: (cfg, k) => { izbira = k; start(cfg); }, obvesti: t => ui.toast(t), ustvariSobo: () => soba.ustvari(), vSobo: k => soba.pridruzi(k) });
 /** Viden je en sam zaslon: meni, lobby sobe ali igra. */
 function zaslon(k) {
   document.body.classList.toggle('al-on', k === 'play'); for (const id of ['menu', 'soba', 'play']) $('#' + id).classList.toggle('mg-hidden', id !== k);
@@ -30,6 +33,12 @@ function menu() {
   meni.risi();
 }
 
+/** Ponovitev tekme: isto ozemlje ali novo iste izbire. */
+function znova(novo) {
+  if (!novo || !nakljucna(zadnja.map)) return start(zadnja);
+  const r = drugo({ map: izbira }); izbira = r.map;
+  return start({ ...zadnja, map: oznaka(beri(izberiKarto(r.map, r.seme, 2, 1)).vrsta, beri(zadnja.map).vel, r.seme) });
+}
 let nalaga = false;
 async function start(cfg) {
   if (nalaga) return;
@@ -43,7 +52,7 @@ async function start(cfg) {
   game?.destroy(); game = null;
   zaslon('play');
   try {
-    game = new Tekma({ ...cfg, seed: DEBUG ? new URLSearchParams(location.search).get('seme') || 'debug' : crypto.getRandomValues(new Uint32Array(1))[0] }, { exit: menu, again: () => start(zadnja), nastavi }, { debug: DEBUG, zvok: set.zvok, kakovost: set.kakovost });
+    game = new Tekma({ ...cfg, seed: DEBUG ? new URLSearchParams(location.search).get('seme') || 'debug' : crypto.getRandomValues(new Uint32Array(1))[0] }, { exit: menu, again: znova, nastavi }, { debug: DEBUG, zvok: set.zvok, kakovost: set.kakovost });
   } catch (e) { console.error(e); menu(); ui.toast('Tekme ni bilo mogoče začeti. Naprava mora podpirati WebGL.'); return; }
   if (DEBUG) { debugPanel(); window.alu = game; }
 }

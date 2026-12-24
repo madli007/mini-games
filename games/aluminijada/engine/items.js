@@ -18,10 +18,11 @@ const pick = (s, list, w) => { let n = int(s, 1, list.reduce((a, q) => a + q[w],
 export function dropCrate(s, ev) {
   for (let q = 0; q < 24; q++) {
     const x = int(s, 40, s.W - 40);
-    const top = v => { let y = 0; while (y < s.H && !at(s.T, v, y)) y++; return y; }, y = top(x);
-    if (Math.abs(top(x - 9) - y) > 9 || Math.abs(top(x + 9) - y) > 9 || y < 30 || y > s.water - 30 || s.items.some(i => Math.abs(i.x - x) < 30) || s.units.some(u => u.m !== 'ven' && Math.abs(u.x - x) < 26)) continue;
+    // v jami se tla iščejo pod stropom
+    const strop = v => { let y = 0; while (y < s.H && at(s.T, v, y)) y++; return y; }, top = v => { let y = strop(v); while (y < s.H && !at(s.T, v, y)) y++; return y; }, y = top(x), nad = strop(x);
+    if ((nad && y - nad < 50) || Math.abs(top(x - 9) - y) > 9 || Math.abs(top(x + 9) - y) > 9 || y < 30 || y > s.water - 30 || s.items.some(i => Math.abs(i.x - x) < 30) || s.units.some(u => u.m !== 'ven' && Math.abs(u.x - x) < 26)) continue;
     const v = pick(s, VRSTE_ZABOJEV, 1)[0], c = ZABOJI[v] ? pick(s, ZABOJI[v], 2) : null;
-    const i = addItem(s, 'zaboj', x, Math.max(-10, y - 130), { pad: 1, v, ...(c ? { w: c[0], n: c[1] } : {}) });
+    const i = addItem(s, 'zaboj', x, Math.max(nad ? nad + 16 : -10, y - 130), { pad: 1, v, ...(c ? { w: c[0], n: c[1] } : {}) });
     ev.push({ e: 'zaboj', i: i.id, x, y: i.y, v });
     return true;
   }

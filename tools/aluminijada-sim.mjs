@@ -1,5 +1,6 @@
 // Aluminijada: tekme botov — ravnovesje orožij, prednost začetnika in trajanje. Poženi po spremembi orožij, pravil, kart ali botov (en proces, dolge teke v ozadju).
 //   node tools/aluminijada-sim.mjs --n 100 --ekip 2 --tezavnost kovinar --karta m1     tekme; brez --karta izbere igra
+//       --karta o:grici:m   naključna ozemlja: vsaka postavitev novo seme; o:grici:m:k7f2q9 vedno isto
 //       --strani 0,1,0,1   stran vsake ekipe      --units 3  --seme x  --cas 30  --voda 12  --hp 100   namesto privzetih
 //       --tezavnost vajenec,mojster   ekipe po vrsti (krožno); izpiše tudi delež zmag po težavnosti
 //   node tools/aluminijada-sim.mjs --orozja --n 200          vsako orožje posebej v naključnih položajih (povprečna in najboljša škoda, delež brez učinka)
@@ -10,7 +11,7 @@ import { step } from '../games/aluminijada/engine/step.js';
 import { odigrajPotezo } from '../games/aluminijada/engine/bots.js';
 import { sideOf, startTurn } from '../games/aluminijada/engine/turn.js';
 import { surfaces } from '../games/aluminijada/engine/spots.js';
-import { MAPS, mapFor } from '../games/aluminijada/data/maps/index.js';
+import { karta as poOznaki, MAPS, mapFor } from '../games/aluminijada/data/maps/index.js';
 import { OBRATI } from '../games/aluminijada/data/obrati.js';
 import { WEAPON, WEAPONS } from '../games/aluminijada/data/weapons.js';
 import { TEZAVNOSTI, ZNACAJI } from '../games/aluminijada/data/boti.js';
@@ -29,9 +30,10 @@ function tekme() {
   const n = +arg('ekip', 2), p = privzeto(n), karta = arg('karta', mapFor(n)), strani = arg('strani') ? arg('strani').split(',').map(Number) : null;
   const o = { units: +arg('units', p.units), tTurn: +arg('cas', p.tTurn), voda: +arg('voda', p.voda), hp: +arg('hp', p.hp) }, tez = arg('tezavnost', 'kovinar').split(',');
   const T = { krogi: [], poteze: [], zmage: {}, tez: {}, izenaceno: 0, skoda: 0, brez: 0, cas: {}, out: 0, voda: 0, padec: 0, sam: 0, bot: 0, ljudje: [], prvi: 0 }, W = Object.fromEntries(WEAPONS.map(w => [w.id, { n: 0, ima: 0, d: 0, naj: 0, out: 0, self: 0, nic: 0, voda: 0 }]));
+  let par = [], pari = 0, iste = 0;
   const orBrez = { n: 0 }, S = strani ? new Set(strani).size : n;
   for (let g = 0; g < N; g++) {
-    const s = createGame(MAPS[karta], { seed: arg('seme', 'sim') + Math.floor(g / S), teams: ekipe(n, strani), ...o }); zavrti(s, g % S);
+    const s = createGame(poOznaki(/^o:[a-z]+:[sml]$/.test(karta) ? `${karta}:${arg('seme', 'sim')}${Math.floor(g / S)}` : karta), { seed: arg('seme', 'sim') + Math.floor(g / S), teams: ekipe(n, strani), ...o }); zavrti(s, g % S);
     const red = s.strani.map(q => q.id), spomin = s.teams.map(() => ({})), t = i => tez[(i + g * (tez.length > 1)) % tez.length];
     let korakov = 0;
     while (s.stage !== 'konec' && s.turn < 600) {
@@ -44,6 +46,7 @@ function tekme() {
       korakov += (umik.je ? B.tRetreat * 60 : 0) + o.tTurn * 0.6 * 60 + 60;
     }
     T.krogi.push(s.round); T.poteze.push(s.turn); T.bot += s.t / 3600 / N; T.ljudje.push(korakov / 3600);
+    if (g % S === 0) par = []; par.push(s.winner); if (S > 1 && par.length === S) { pari++; if (par[0] >= 0 && par.every(q => q === par[0])) iste++; }
     if (s.winner < 0) T.izenaceno++; else { const m = red.indexOf(s.winner); T.zmage[m] = (T.zmage[m] || 0) + 1; for (const q of s.teams) if (q.stran === s.winner) { const k = t(q.id); T.tez[k] = (T.tez[k] || 0) + 1; } }
   }
   const po = l => l.reduce((a, b) => a + b, 0) / l.length, q = (l, x) => [...l].sort((a, b) => a - b)[Math.min(l.length - 1, Math.floor(l.length * x))], P = T.poteze.reduce((a, b) => a + b, 0);
@@ -51,6 +54,7 @@ function tekme() {
   console.log(`  krogi ${f1(po(T.krogi))} (10–90 %: ${q(T.krogi, 0.1)}–${q(T.krogi, 0.9)}) · poteze ${f1(po(T.poteze))} · minute: ljudje ${f1(po(T.ljudje))} (90 %: ${f1(q(T.ljudje, 0.9))}), sami boti ${f1(T.bot)}`);
   console.log(`  škoda na potezo ${f1(T.skoda / P)} · poteze brez škode ${pc(T.brez / P)} · izločitve z vodo ${pc(T.voda / Math.max(1, T.out))} · samoizločitve ${pc(T.sam / P)} potez · škoda padcev na potezo ${f1(T.padec / P)}`);
   console.log(`  zmage po vrstnem redu: ${Array.from({ length: S }, (_, i) => pc((T.zmage[i] || 0) / N)).join(' · ')} (pošteno ${pc(1 / S)}) · izenačeno ${pc(T.izenaceno / N)}`);
+  if (pari) console.log(`  ista stran dobi vse tekme postavitve, ne glede na to, kdo začne: ${pc(iste / pari)} od ${pari} (samo sreča: ${pc(S ** (1 - S))})`);
   if (tez.length > 1) console.log('  zmage po težavnosti: ' + tez.map(k => `${k} ${pc((T.tez[k] || 0) / N)}`).join(' · '));
   tabela(['orožje', 'izbrano', 'ko ga ima', 'škoda', 'največ', 'izločitve', 'od teh voda', 'sebi', 'brez škode'], [...Object.entries(W).map(([id, w]) => [WEAPON[id].name, w]), ['(brez strela)', orBrez]].filter(r => r[1].n).map(([ime, w]) => [ime, pc(w.n / P), w.ima ? pc(w.n / w.ima) : '—', f1((w.d || 0) / w.n), w.naj || 0, pc((w.out || 0) / Math.max(1, T.out)), pc((w.voda || 0) / Math.max(1, w.out || 0)), f1((w.self || 0) / w.n), pc((w.nic || 0) / w.n)]));
 }

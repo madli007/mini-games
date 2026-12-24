@@ -20,7 +20,7 @@ import { Ucinki } from '../games/aluminijada/view/ucinki.js';
 import { korak, poza, spomin } from '../games/aluminijada/view/gib.js';
 import { Merilnik, Samodejna } from '../games/aluminijada/view/kakovost.js';
 
-const ENGINE = ['trig', 'rng', 'hash', 'terrain', 'unit', 'rope', 'items', 'spots', 'target', 'shots', 'turn', 'state', 'step', 'zapis', 'pot', 'bots'];
+const ENGINE = ['trig', 'rng', 'hash', 'terrain', 'unit', 'rope', 'items', 'spots', 'target', 'shots', 'turn', 'state', 'step', 'zapis', 'pot', 'bots', 'ozemlja'];
 const GOLDEN = 3865122020;
 const TEAMS = [{ obrat: 'llt', imena: ['A', 'B', 'C', 'D'] }, { obrat: 'pcp', imena: ['E', 'F', 'G', 'H'] }];
 const game = (seed, o = {}) => createGame(MAPS.m1, { seed, teams: TEAMS, ...o });

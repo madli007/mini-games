@@ -59,8 +59,8 @@ export class View {
     this.teren?.dispose(); this.atlas?.dispose(); this.okolje?.dispose();
     this.karta = s.karta; this.ekipe = s.teams.map(t => t.obrat).join();
     this.atlas = new Atlas(s.teams.map(t => t.obrat)); for (const q of [this.S, this.Z, this.V]) q.atlas = this.atlas;
-    this.teren = new Teren(this.scena, s.T, s.ops.length ? build(s.karta).m : undefined, this.q.oktave);
-    this.okolje = new Okolje(this.scena, s.water); this.okolje.kakovost(this.q);
+    this.teren = new Teren(this.scena, s.T, s.ops.length ? build(s.karta).m : undefined, this.q.oktave, s.karta.sneg);
+    this.okolje = new Okolje(this.scena, s.water, s.karta.izgled, s.karta.vrsta === 'jama'); this.okolje.kakovost(this.q);
     cam.world = { W: s.W, H: s.H }; this.pocisti();
   }
   /** Pozabi učinke in animacije (skok v čas: ponovitev). */
