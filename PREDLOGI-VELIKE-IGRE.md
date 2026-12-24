@@ -310,6 +310,7 @@ tretjo dimenzijo.**
 > logotipe velja** tudi tukaj. Ime je potrjeno.
 > **Velja načrt [`prompts/aluminijada/NACRT.md`](prompts/aluminijada/NACRT.md)**, kjer se razlikuje od spodnjega opisa.
 > Igra je v `games/aluminijada/` (v živo od 24. 12. 2026): uvod, nagrade, dosežki in cela tekma proti 1–9 botom, za 2–10 ekip na eni napravi ali v sobi vsak na svoji (tudi s TV-jem kot skupnim zaslonom), z 12 orožji, zaboji, stranmi in naključnimi ozemlji šestih vrst.
+> 📝 Napisani so prompti za sklop 3: [09 · orožja 13–22](prompts/aluminijada/09-orozja.md) in [11 · karte 1–6](prompts/aluminijada/11-karte.md) (na voljo zdaj) ter [10 · orožja 23–30](prompts/aluminijada/10-vozila-stanja.md) (čaka 09).
 
 **Letne igre med obrati: ekipe malih kovinarjev se po potezah obstreljujejo z vsem, kar najdejo v tovarni.** Teren je
 uničljiv, veter nagaja, kdor pade v vodo, je izločen. Zadnja ekipa na nogah odnese pokal.

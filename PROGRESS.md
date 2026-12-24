@@ -4277,3 +4277,7 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Čaka uporabnika: pravi telefon, odločitev za `"live"`. Ni preverjeno: igra ljudi (prestavljeno na januar 2027), Safari, zvok na napravah.
 - **Popravek po preizkusu na pravem telefonu (uporabnik):** na dotik moč določa držanje gumba »Ogenj« (polna po ~1,3 s, spust ustreli, dotik pod ~0,1 s pokaže samo namig), poteg po polju da samo smer, gumba + in − sta odstranjena. Miška in tipkovnica delata kot prej. Gumb »Končaj umik« je odstranjen (tipka K ostane). Testi 1304/1304.
 - **Objavljeno (`"live"`) 24. 12. 2026** po potrditvi uporabnika: igra je na nadzorni plošči, nagrade, dosežki in naloge so vklopljeni (naloge od 25. 12.).
+
+## Aluminijada: prompti za sklop 3 (24. 12. 2026)
+
+- Napisani so prompti 09 (orožja 13–22), 10 (orožja 23–30, vozila, stanja, zaboji, veliko ravnovesje) in 11 (pripravljene karte 1–6 z AI ozadji in rezervo). Igra ni spremenjena; ugotovitve iz pregleda kode so v dnevniku načrta. Naslednje: faza 09 ali 11.

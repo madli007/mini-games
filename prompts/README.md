@@ -51,7 +51,8 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | Arkana za družbo | 3/5 ([načrt](arkana-druzba/NACRT.md)) | 104 ✅ → 99 ✅ → 100 ✅ → 103 ✅ → 101 draft (101 in 102 neodvisna) | TV, turnirski večer, draft, zgodbe kart, glasba (prompti 99–103) | veliko |
 | Nočna straža | 1/18 ([načrt](nocna-straza/NACRT.md)) | **čaka odločitev A** (uporabnik): nadaljuj / popravi / opusti | prototip je v `prototypes/nocna-straza/`; po »nadaljuj« je naslednji korak »napiši sklop 2 (faze 02–06)« | — |
 | Vražja gostilna | 10/17 ([načrt](vrazja-gostilna/NACRT.md)) | [11 · plošča Klet](vrazja-gostilna/11-klet.md), nato po vrsti 12–13 | igra je v živo z dvanajstimi mini igrami; sledijo plošča Klet, gostje s kozmetiko in boti z značajem | srednje |
-| Aluminijada | 8/16 ([načrt](aluminijada/NACRT.md)) | 01–08 ✅, igra je v živo; naslednji korak je »napiši prompte za sklop 3 (faze 09–11)« | potezna topniška bitka v temi Impola in Alcada: cela tekma proti 1–9 botom, za 2–10 ekip na eni napravi ali v sobi vsak na svoji napravi že dela, tudi na naključnih ozemljih in s TV-jem, z uvodom in nagradami; sledijo nova orožja in pripravljene karte | veliko |
+| Aluminijada | 8/16 ([načrt](aluminijada/NACRT.md)) | [09 · orožja 13–22](aluminijada/09-orozja.md) (08 ✅), nato 10 · orožja 23–30 (čaka 09) | igra je v živo z 12 orožji; sledi 10 novih, med njimi Dostava iz oblaka, Požarni zid in Ctrl+Z, z boti in merjenim ravnovesjem | veliko |
+| | | [11 · pripravljene karte 1–6](aluminijada/11-karte.md) (08 ✅, neodvisen od 09 in 10, a ne hkrati) | Livarna s talino, Stiskalnica, Valjarna s trakovi, Kovačija, Skladišče rondel, Alcad; AI ozadja z rezervo | veliko |
 
 ## Vsi prompti
 
@@ -164,7 +165,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | — | [nocna-straza](nocna-straza/NACRT.md) | Nočna straža: taktika s kartami in porivanjem za enega igralca; prototip, prvo poglavje, nato baza (velika serija, faza 01 narejena, čaka odločitev A) | 1/18 | 🟡 | `73f75f5` | 01 ✅ |
 | — | [vrazja-gostilna](vrazja-gostilna/NACRT.md) | Vražja gostilna: namizna igra z mini igrami za 2–8, vrag spreminja pravila, zadnji spremeni ploščo (velika serija, faze 01–10 narejene, objavljena; prompti 11–13 napisani) | 10/17 | 🟡 | `7f1bef6`, `c7d6cc7`, `1248d5b`, `4d83444` | 10 ✅ |
 | — | [optikova-hisa](optikova-hisa/NACRT.md) | Optikova hiša: escape room s štirimi lečami za 1–4, kampanja 12 sob, premešane sobe in dnevna soba (velika serija, objavljena) | 12/12 | ✅ | `d03dfcf`, `12d44a7`, `cc7187b`, `451282b`, `f82474d`, `05c8285`, `3df8c94`, `4c431ba`, `a9aa4b2`, `b5d4745`, `08e387f`, `db4c379`, `325a12a` | — |
-| — | [aluminijada](aluminijada/NACRT.md) | Aluminijada: potezna topniška bitka z uničljivim terenom za 1–10, 30 orožij, boti, sobe, kampanja, urejevalnik (velika serija; faze 01–08 narejene, igra je v živo; prompti 09–11 še niso napisani) | 8/16 | 🟡 | `9b999bc`, `836a14f`, `cd1e60d`, `a24a51b`, `c171cef`, `f45e3ea`, `80d63a7`, `5d1b609`, `521f2e7` | 08 ✅ |
+| — | [aluminijada](aluminijada/NACRT.md) | Aluminijada: potezna topniška bitka z uničljivim terenom za 1–10, 30 orožij, boti, sobe, kampanja, urejevalnik (velika serija; faze 01–08 narejene, igra je v živo; prompti 09–11 napisani, 10 čaka 09) | 8/16 | 🟡 | `9b999bc`, `836a14f`, `cd1e60d`, `a24a51b`, `c171cef`, `f45e3ea`, `80d63a7`, `5d1b609`, `521f2e7` | 08 ✅ |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
 **Naslednja prosta številka: 105.**

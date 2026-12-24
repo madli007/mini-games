@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** načrt napisan 23. 12. 2026, narejeno **7/16**, faza 08 je 🟡. Sklop 1 je končan, Odločitev A je **nadaljuj** (24. 12. 2026). Od sklopa 2 (05–08) so narejene faze 05–07; **[08 · objava](08-objava.md) čaka uporabnika** (pravi telefon, odločitev za `"live"`). Preizkus z ljudmi je prestavljen na januar 2027 in objave ne zadržuje.
+> **Stanje:** narejeno **8/16**, igra je **v živo** od 24. 12. 2026. Sklopa 1 in 2 sta končana, prompti za sklop 3 (09–11) so napisani: [09](09-orozja.md) in [11](11-karte.md) sta na voljo zdaj, [10](10-vozila-stanja.md) čaka 09. Preizkus z ljudmi je januarja 2027.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -185,8 +185,8 @@ tests/aluminijada.js · tools/aluminijada-sim.mjs (od faze 04)
 | Dejanje | Tipkovnica in miška | Telefon |
 |---|---|---|
 | Hoja, skok | ← → ali A D, Enter ali W | gumbi levo spodaj |
-| Namerjanje | ↑ ↓ ali premik miške | poteg kjerkoli desno: smer je smer strela, dolžina je moč |
-| Strel | drži preslednico (moč raste) in spusti, ali miška: poteg in klik | poteg **ne** ustreli; po njem gumb »Ogenj«, vmes ± za fino nastavitev |
+| Namerjanje | ↑ ↓ ali premik miške | poteg kjerkoli po polju: samo smer strela |
+| Strel | drži preslednico (moč raste) in spusti, ali miška: poteg in klik | drži gumb »Ogenj« (moč raste, polna po ~1,3 s) in spusti; orožja brez moči ustreli tap |
 | Orožje | Q ali desni klik, 1–9 | gumb z orožjem → omarica |
 | Pogled | kolesce, vlečenje z desno | dva prsta |
 
@@ -213,9 +213,9 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 07 | [TV in do 10 igralcev](07-tv.md) | svet na TV-ju, telefon kot krmilnik s svojim pogledom na potezi, oznake za soigralce, pogled med čakanjem | 05 | TV in 3 telefoni | ✅ | `80d63a7` |
 | 08 | [**objava**](08-objava.md) | nagrade huba, dosežki, naloge, uvod, naslovna slika, telefon | 06, 07 | pogoj objave (spodaj) | ✅ | `5d1b609`, `521f2e7` |
 | **Sklop 3: orožja in karte** | | | | | | |
-| 09 | orožja 13–22 | 10 novih, med njimi Dostava, Požarni zid in Ctrl+Z | 08 | cilji ravnovesja | ⬜ | |
-| 10 | orožja 23–30 | vozila, stanja, zaboji; veliko ravnovesje | 09 | vseh 30 | ⬜ | |
-| 11 | pripravljene karte 1–6 | Livarna, Stiskalnica, Valjarna (trakovi), Kovačija, Skladišče rondel, Alcad; AI ozadja z rezervo | 08 | 6 kart, tudi v sobi | ⬜ | |
+| 09 | [orožja 13–22](09-orozja.md) | 10 novih, med njimi Dostava, Požarni zid in Ctrl+Z | 08 | cilji ravnovesja | ⬜ | |
+| 10 | [orožja 23–30](10-vozila-stanja.md) | vozila, stanja, zaboji; veliko ravnovesje | 09 | vseh 30 | ⬜ | |
+| 11 | [pripravljene karte 1–6](11-karte.md) | Livarna, Stiskalnica, Valjarna (trakovi), Kovačija, Skladišče rondel, Alcad; AI ozadja z rezervo | 08 | 6 kart, tudi v sobi | ⬜ | |
 | **Sklop 4: kampanja** | | | | | | |
 | 12 | kampanja 1–2 | okvir misij (cilji, skripte, zvezdice), 12 misij, 2 šefa | 10, 11 | napredek v `game_saves` | ⬜ | |
 | 13 | kampanja 3–5 | 18 misij, 3 šefi, rjavci, konec | 12 | cela kampanja | ⬜ | |
@@ -272,6 +272,15 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 - Kar ni bilo preizkušeno (pravi telefon, ljudje, prava Supabase), zapiši izrecno.
 
 ## Dnevnik sprememb
+
+- **Priprava sklopa 3 (24. 12. 2026):** pregled kode pred pisanjem promptov 09–11; igra ni spremenjena.
+  - **Ctrl+Z podvaja čas:** `build` za vsak poseg `vrni` znova zgradi masko z vsemi prejšnjimi. Izmerjeno na `m1` s 40 kraterji: 10 ms brez njega, 62 ms s štirimi, 428 ms s sedmimi. Popravi ga 09, preden pride orožje v igro.
+  - **Dosežek »Cela omarica«** zahteva devet orožij iz stalnega seznama `NAPADALNA`, ne dvanajstih. Seznam ostane, 10 predlaga nov dosežek za 15 različnih orožij.
+  - **Orožje s tarčo pomeni v kodi zdaj samo VPN** (preverjanje mesta, predogled, gumb) in vsako orožje razen kljuke konča potezo. 09 to prestavi v podatke in doda splošno trajno dejanje, ki ga 10 uporabi za vozili.
+  - **Merilo za prednost začetnika** v promptih je »50 % znotraj 95-% intervala«: pri 300 tekmah je napaka ±6 točk, zato meje 47–53 % ni mogoče potrditi. Nov tek 40 tekem na `m1` (2 ekipi, Kovinar): 8,9 kroga, 10,7 min,
+    29,5 škode na potezo, 43 % potez brez škode, 49 % izločitev z vodo; zmage po vrstnem redu 68 : 30, kar je pri 20 postavitvah lahko naključje (300 tekem v fazi 04: 50 : 50). Preveri ga 09.
+  - **Teren ne pade:** spodkopan stolp ostane v zraku, zato ima Skladišče rondel tanke plasti namesto rušenja. Novi mehaniki kart sta samo talina (enaka vodi) in trakovi (tečejo 4 s po strelu).
+  - 09 in 11 sta neodvisni, a naj ne tečeta hkrati v isti mapi, ker obe spreminjata motor in `VERSION`. Odprte odločitve za uporabnika so na koncu vsakega prompta; brez odgovora velja predlog.
 
 - **Faza 08 (24. 12. 2026), 🟡 čaka uporabnika:**
   - **Preizkus z ljudmi je prestavljen na januar 2027** (uporabnik prijateljev do novega leta ne vidi). Vprašanja za večer pod fazo 07 ostanejo odprta.
