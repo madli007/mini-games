@@ -4237,3 +4237,7 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Nov `tools/aluminijada-sim.mjs`: ravnovesje orožij, vrstni red in trajanje. Po njegovih meritvah so popravljene številke sedmih orožij in privzete nastavitve: v povprečju 11 min za 2–4 ekipe (prej 16–26) in 19,5 min za 10 ekip (prej 26,5). Najdaljša desetina tekem cilj še preseže.
 - Testi igre 57/57 (celotni testi repoja niso bili pognani, po navodilu samo ta igra). V brskalniku tekme z 1, 3 in 9 boti do konca, brez zastojev nad 50 ms med razmišljanjem, konzola brez napak.
 - Ni preverjeno: igra z ljudmi, pravi telefon, drugi brskalniki, zvok. Naslednje: Odločitev A (uporabnik), nato sklop 2.
+
+## Aluminijada: prompti za sklop 2 (24. 12. 2026)
+
+- Odločitev A: nadaljuj (uporabnik). Napisani so prompti 05 (sobe), 06 (generator ozemelj), 07 (TV in do 10 igralcev) in 08 (objava); načrt je popravljen po pregledu kode. Igra ni spremenjena. Naslednje: faza 05.

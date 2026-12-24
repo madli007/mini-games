@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** načrt napisan 23. 12. 2026, narejeno **4/16**. Sklop 1 je končan, **na vrsti je Odločitev A** (uporabnik), nato »napiši sklop 2 (faze 05–08)«.
+> **Stanje:** načrt napisan 23. 12. 2026, narejeno **4/16**. Sklop 1 je končan, Odločitev A je **nadaljuj** (24. 12. 2026). Prompti za sklop 2 (05–08) so napisani, **na vrsti je [05 · sobe](05-sobe.md)**.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -167,9 +167,10 @@ tests/aluminijada.js · tools/aluminijada-sim.mjs (od faze 04)
 
 ### Mreža (faza 05; zasnova velja že zdaj)
 - **Vodja poteze** je naprava igralca na potezi: simulira takoj in ~10× na sekundo pošlje pakete vnosov. Ostali jih predvajajo približno 300 ms za njim.
-- Ob koncu poteze vsi primerjajo **hash** stanja in terena. Kdor se razlikuje, zahteva posnetek (stanje in `ops`, po kosih).
+- Ob koncu poteze vsi primerjajo **hash** stanja in terena. Kdor se razlikuje, zahteva posnetek (stanje z `ops`; izmerjeno 4,7 kB pri 2 in 13,5 kB pri 10 ekipah, zato v enem kosu).
+- **Različica:** `engine/version.js` (`VERSION`) od faze 05. Poveča jo vsaka faza, ki spremeni motor, orožja, karte ali sporočila; napravi z različno različico ne igrata skupaj.
 - **Host** vodi vrstni red, bote in rok poteze. Če vodja izgine ali prekorači rok za 5 s, host potezo prevzame od zadnjega prejetega koraka z
-  novo epoho; poznejši paketi stare epohe ne veljajo. Prenos hosta: nov host nadaljuje iz svojega stanja.
+  novo epoho; poznejši paketi stare epohe ne veljajo. Kdor je odigral več, potezo ponovi od njenega začetka. Prenos hosta: nov host nadaljuje iz svojega stanja z višjim mandatom.
 - Vzorci: paketi, luknje, epoha in posnetek v `games/alu-obramba/net.js` in `session.js`; ura v skritem zavihku, slabo omrežje za preizkus in
   različica sobe v `games/vrazja-gostilna/net/`. Omejitev je 20 sporočil na sekundo na napravo.
 
@@ -205,12 +206,12 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 02 | [prikaz](02-prikaz.md) | senčilnik terena, animiran kovinar, kamera, učinki, zvok | 01 | pravi videz, 60 FPS na namizju | ✅ | `836a14f` |
 | 03 | [pravila in 12 orožij](03-pravila.md) | zaboji, mine, dvig vode, 7 novih orožij, nastavitve, 2–10 ekip | 02 | cela tekma od menija do podelitve | ✅ | `cd1e60d` |
 | 04 | [boti in simulator](04-boti.md) | štiri težavnosti, ravnovesje s številkami | 03 | **solo proti botom** | ✅ | `a24a51b` |
-| | **Odločitev A** | nadaljuj / popravi: gibanje, vrv, namerjanje, tempo | 04 | | | |
+| | **Odločitev A** | nadaljuj / popravi: gibanje, vrv, namerjanje, tempo | 04 | | ✅ nadaljuj | |
 | **Sklop 2: v družbi in objava** | | | | | | |
-| 05 | sobe | vsak na svoji napravi, boti na praznih mestih, izbira strani v lobbyju, prenos hosta, vrnitev | A | tekma v 3 zavihkih, odhod vodje in hosta sredi poteze | ⬜ | |
-| 06 | generator ozemelj | 6 vrst iz semena, preverjanje poštenosti, deljenje semena | 04 | 200 semen na vrsto brez zavrnjene karte pri igralcu | ⬜ | |
-| 07 | TV in do 10 igralcev | svet na TV-ju, telefon kot upravljalnik, oznake za soigralce, pogled med čakanjem | 05 | TV in 3 telefoni | ⬜ | |
-| 08 | **objava** | nagrade huba, dosežki, naloge, uvod, naslovna slika, telefon | 06, 07 | pogoj objave (spodaj) | ⬜ | |
+| 05 | [sobe](05-sobe.md) | vsak na svoji napravi, boti na praznih mestih, izbira strani v lobbyju, prenos hosta, vrnitev | A | tekma v 3 zavihkih, odhod vodje in hosta sredi poteze | ⬜ | |
+| 06 | [generator ozemelj](06-ozemlja.md) | 6 vrst iz semena (griči, otoki, jama, stolpi, hala, zima), preverjanje poštenosti, deljenje semena | 04 | 200 semen na vrsto brez zavrnjene karte pri igralcu | ⬜ | |
+| 07 | [TV in do 10 igralcev](07-tv.md) | svet na TV-ju, telefon kot krmilnik s svojim pogledom na potezi, oznake za soigralce, pogled med čakanjem | 05 | TV in 3 telefoni | ⬜ | |
+| 08 | [**objava**](08-objava.md) | nagrade huba, dosežki, naloge, uvod, naslovna slika, telefon | 06, 07 | pogoj objave (spodaj) | ⬜ | |
 | **Sklop 3: orožja in karte** | | | | | | |
 | 09 | orožja 13–22 | 10 novih, med njimi Dostava, Požarni zid in Ctrl+Z | 08 | cilji ravnovesja | ⬜ | |
 | 10 | orožja 23–30 | vozila, stanja, zaboji; veliko ravnovesje | 09 | vseh 30 | ⬜ | |
@@ -224,13 +225,14 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 16 | zaključek | glasba, zadnje ravnovesje, zmogljivost, dostopnost | 13–15 | brez napak in zastojev | ⬜ | |
 
 **Objava (faza 08):** cela tekma za 2–10 igralcev od začetka do konca, 12 orožij, naključna ozemlja, boti, sobe, TV in telefoni, prenos hosta,
-offline, telefon ležeče in pokonci, konzola brez napak, **uporabnik potrdi**. Po objavi ima soba različico (`VERSION`), ki jo poveča vsaka
-faza, ki spremeni motor, orožja ali karte; napravi z različno različico ne igrata skupaj.
+offline, telefon ležeče in pokonci, konzola brez napak, **uporabnik potrdi**.
 
 **Kampanja (smer):** Prvi šiht (učenje) → Livarna → Po svetu (Sevojno, Šibenik, New York) → Izpad v Alcadu → Velika rja. Igre med obrati
 prekinejo **rjavci** iz Alu obrambe. Misije niso samo boji: en strel, reševanje, obramba, dirka na vrvi.
 
 ## Odločitev A (po fazi 04)
+
+> **Nadaljuj** (uporabnik, 24. 12. 2026): »dober občutek je«. O orožjih, 45 s na potezo, velikosti sveta, vodi in težavnosti botov ni bilo pripomb, zato veljajo številke simulatorja.
 
 | Odločitev | Kdaj |
 |---|---|
@@ -270,6 +272,12 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 - Kar ni bilo preizkušeno (pravi telefon, ljudje, prava Supabase), zapiši izrecno.
 
 ## Dnevnik sprememb
+
+- **Priprava sklopa 2 (24. 12. 2026):** pregled kode pred pisanjem je spremenil štiri stvari. (1) Različica igre v sobi pride že v 05 in ne po objavi, ker je Vražji gostilni manjkala.
+  (2) Posnetek stanja ni po kosih: največje izmerjeno stanje je 13,5 kB (55 potez, 10 ekip), zapis poteze bota 1,1 kB, odtis 3–9 ms, sestava maske ~21 ms (razvojni računalnik).
+  (3) Namerjanje zapiše `meri` do 60× na sekundo, zato ga vodja v sobi redči na 20. (4) Telefon ob TV-ju na potezi vseeno pokaže svet: slika na TV-ju je za njim ~300 ms, kar je preveč za vrv.
+  `Tekma` združuje vnos, bote, predajo in izris, zato se 05 začne s preureditvijo brez spremembe igre. Led je v motorju, a ga še nobena karta ne uporablja; preveri ga 06. Naslovna slika manjka, doda jo 08.
+  05 in 06 sta neodvisni; 07 potrebuje 05, 08 pa obe.
 
 - **Ekipna igra (23. 12. 2026, uporabnik):** prej predvidena kot zavezništva šele v fazi 07, zdaj del faz 03 (pravila in meni), 04 (boti) in 05 (sobe).
 - **Načrt (23. 12. 2026):** glede na predlog N29 so spremenjeni objava (po fazi 08 namesto na koncu), vrstni red ekip (krožno namesto A-B-B-A) in
