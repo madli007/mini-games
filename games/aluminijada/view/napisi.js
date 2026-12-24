@@ -1,37 +1,41 @@
 /* ALUMINIJADA — napisi.js: imena in zdravje nad kovinarji ter leteči napisi (HTML nad platnom: ostri pri vsaki povečavi). */
 import { OBRAT, STRANI } from '../data/obrati.js';
 import { isTeamGame } from '../engine/turn.js';
+import { razmakni } from './razmik.js';
 
 export class Napisi {
-  constructor(el) { this.el = el; el.textContent = ''; this.enote = new Map(); this.lete = []; }
+  constructor(el) { this.el = el; el.textContent = ''; this.enote = new Map(); this.lete = []; this.ozn = new Map(); this.tv = false; }
   napis(x, y, txt, vrsta = '', zivi = 1.5) { if (this.lete.length > 24) return; const e = document.createElement('div'); e.className = 'al-fly ' + vrsta; e.textContent = txt; this.el.append(e); this.lete.push({ e, x, y, t: 0, zivi }); }
   enota(s, u) {
     let q = this.enote.get(u.id);
     if (!q) {
       const o = OBRAT[s.teams[u.team].obrat], e = document.createElement('div');
       e.className = 'al-tag'; e.style.setProperty('--c', o.barva);
-      e.innerHTML = '<i class="al-tag__m" aria-hidden="true"></i><b></b><span><i></i><em></em></span>';
+      e.innerHTML = '<s aria-hidden="true"></s><i class="al-tag__m" aria-hidden="true"></i><b></b><span><i></i><em></em></span>';
       e.querySelector('b').textContent = u.name;
       if (isTeamGame(s)) { const q = STRANI[s.teams[u.team].stran], z = document.createElement('u'); z.textContent = q.znak; z.style.setProperty('--s', q.barva); e.querySelector('span').append(z); } this.el.append(e);
-      this.enote.set(u.id, q = { e, hp: e.querySelector('em'), bar: e.querySelector('span i'), n: null, w: 30 + u.name.length * 6.5 });
+      this.enote.set(u.id, q = { e, hp: e.querySelector('em'), bar: e.querySelector('span i'), crta: e.querySelector('s'), n: null, m: '', w: 0, h: 0, i: 0 });
     }
     return q;
   }
   /** tocke: [{ u, x, y, hp }] v svetu (vrh čelade); act = enota na potezi, puscica = ali jo kaže puščica. */
   osvezi(s, cam, tocke, act, puscica, dt) {
-    const majhno = cam.z < 0.85, vis = majhno ? 26 : 34, dane = [];
-    this.el.classList.toggle('is-far', majhno);
-    const seen = new Set();
-    for (const p of [...tocke].sort((a, b) => (b.u === act) - (a.u === act) || b.y - a.y)) {
-      const q = this.enota(s, p.u), n = Math.round(p.hp), k = cam.toScreen(p.x, p.y);
-      seen.add(p.u.id);
-      let y = k.y - 4;
-      // napisi se ne prekrivajo: višji se umakne navzgor
-      for (let i = 0; i < 6; i++) { const b = dane.find(d => Math.abs(d.x - k.x) < (d.w + q.w) / 2 && Math.abs(d.y - y) < vis); if (!b) break; y = b.y - vis; }
-      dane.push({ x: k.x, y, w: q.w });
+    const majhno = !this.tv && cam.z < 0.85, seen = new Set(), red = [...tocke].sort((a, b) => (b.u === act) - (a.u === act) || b.y - a.y || a.u.id - b.u.id).map(p => ({ p, k: cam.toScreen(p.x, p.y) }));
+    // v gneči imajo imena samo še kovinar na potezi in tisti, ki jih ima ob sebi malo; drugi pokažejo zdravje in barvo
+    const vidnih = red.filter(({ k }) => k.x > 0 && k.x < cam.w && k.y > 0 && k.y < cam.h).length, gneca = vidnih * (this.tv ? 150 : majhno ? 74 : 92) > cam.w * 1.7;
+    this.el.classList.toggle('is-far', majhno); this.el.classList.toggle('is-gneca', gneca);
+    const videz = `${majhno}${gneca}${this.tv}${this.tv ? cam.h : ''}`;
+    for (const r of red) {
+      const q = r.q = this.enota(s, r.p.u), m = videz + (r.p.u === act); q.e.classList.toggle('is-act', r.p.u === act && puscica); q.e.classList.toggle('is-ime', r.p.u === act);
+      if (q.m !== m) { q.m = m; q.w = q.e.offsetWidth + 6; q.h = q.e.offsetHeight + 3; }
+    }
+    const mesta = razmakni(red.map(({ k, q }) => ({ x: k.x, y: k.y - 4, w: q.w, h: q.h, prej: q.i })), cam.w, 4);
+    for (const [j, { p, k, q }] of red.entries()) {
+      const n = Math.round(p.hp), { x, y } = mesta[j]; q.i = mesta[j].i; seen.add(p.u.id);
+      // odmaknjen napis ima črto do svojega kovinarja
+      const dx = k.x - x, dy = k.y - y, L = Math.hypot(dx, dy), crta = L > 16; q.crta.style.display = crta ? 'block' : 'none'; if (crta) { q.crta.style.height = (L - 2).toFixed(0) + 'px'; q.crta.style.rotate = (-Math.atan2(dx, dy)).toFixed(2) + 'rad'; }
       if (q.n !== n) { q.n = n; q.hp.textContent = n; q.bar.style.width = Math.min(100, n / s.cfg.hp * 100) + '%'; q.e.classList.toggle('is-low', n <= 30); }
-      q.e.style.transform = `translate(${k.x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
-      q.e.classList.toggle('is-act', p.u === act && puscica);
+      q.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
       q.e.style.visibility = 'visible';
     }
     for (const [id, q] of this.enote) if (!seen.has(id)) q.e.style.visibility = 'hidden';
@@ -44,5 +48,15 @@ export class Napisi {
       return true;
     });
   }
-  pocisti() { this.el.textContent = ''; this.enote.clear(); this.lete = []; }
+  /** Oznake soigralcev: [{ sedez, i, x, y, ikona, ime, kdo }]; zunaj kadra se držijo roba zaslona. */
+  oznake(list, cam) {
+    const zdaj = new Set();
+    for (const o of list) {
+      const id = `${o.sedez}/${o.t}`; zdaj.add(id); let e = this.ozn.get(id);
+      if (!e) { e = document.createElement('div'); e.className = 'al-ozn'; e.innerHTML = '<i></i><b></b>'; e.firstChild.textContent = o.ikona; e.lastChild.textContent = `${o.kdo}: ${o.ime}`; this.el.append(e); this.ozn.set(id, e); }
+      const k = cam.toScreen(o.x, o.y), x = Math.max(56, Math.min(cam.w - 56, k.x)), y = Math.max(96, Math.min(cam.h - 90, k.y)); e.classList.toggle('is-rob', x !== k.x || y !== k.y); e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
+    }
+    for (const [id, e] of this.ozn) if (!zdaj.has(id)) { e.remove(); this.ozn.delete(id); }
+  }
+  pocisti() { this.el.textContent = ''; this.enote.clear(); this.ozn.clear(); this.lete = []; }
 }

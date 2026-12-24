@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** načrt napisan 23. 12. 2026, narejeno **5/16**. Sklop 1 je končan, Odločitev A je **nadaljuj** (24. 12. 2026). Od sklopa 2 (05–08) je narejena faza 05, **na vrsti je [06 · ozemlja](06-ozemlja.md) ali [07 · TV](07-tv.md)** (neodvisni).
+> **Stanje:** načrt napisan 23. 12. 2026, narejeno **7/16**. Sklop 1 je končan, Odločitev A je **nadaljuj** (24. 12. 2026). Od sklopa 2 (05–08) so narejene faze 05–07, **na vrsti je [08 · objava](08-objava.md)**; prej uporabnik preizkusi igro z ljudmi (TV in telefoni).
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -210,7 +210,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | **Sklop 2: v družbi in objava** | | | | | | |
 | 05 | [sobe](05-sobe.md) | vsak na svoji napravi, boti na praznih mestih, izbira strani v lobbyju, prenos hosta, vrnitev | A | tekma v 3 zavihkih, odhod vodje in hosta sredi poteze | ✅ | `c171cef` |
 | 06 | [generator ozemelj](06-ozemlja.md) | 6 vrst iz semena (griči, otoki, jama, stolpi, hala, zima), preverjanje poštenosti, deljenje semena | 04 | 200 semen na vrsto brez zavrnjene karte pri igralcu | ✅ | `f45e3ea` |
-| 07 | [TV in do 10 igralcev](07-tv.md) | svet na TV-ju, telefon kot krmilnik s svojim pogledom na potezi, oznake za soigralce, pogled med čakanjem | 05 | TV in 3 telefoni | ⬜ | |
+| 07 | [TV in do 10 igralcev](07-tv.md) | svet na TV-ju, telefon kot krmilnik s svojim pogledom na potezi, oznake za soigralce, pogled med čakanjem | 05 | TV in 3 telefoni | ✅ | `@@@` |
 | 08 | [**objava**](08-objava.md) | nagrade huba, dosežki, naloge, uvod, naslovna slika, telefon | 06, 07 | pogoj objave (spodaj) | ⬜ | |
 | **Sklop 3: orožja in karte** | | | | | | |
 | 09 | orožja 13–22 | 10 novih, med njimi Dostava, Požarni zid in Ctrl+Z | 08 | cilji ravnovesja | ⬜ | |
@@ -272,6 +272,21 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 - Kar ni bilo preizkušeno (pravi telefon, ljudje, prava Supabase), zapiši izrecno.
 
 ## Dnevnik sprememb
+
+- **Faza 07 (24. 12. 2026):**
+  - **Zgradba:** `net/vloge.js` določi zaslon (`tv`, `krmilnik`, `oboje`) in kdo odloča, `play/cakanje.js` oceni čakanje, `view/razmik.js` razmakne napise. Nova sporočila: `oznaka`, `tempo`, `odmev` (tekma) in `zelja` (lobby). `VERSION = 3`, motor in zlati odtis sta nespremenjena.
+  - **Odločitve, ki jih prompt ni določal:** ko je host TV, nastavitve in začetek vodi **prvi igralec na svojem telefonu** (TV nima gumbov); enako odloča o »Preskoči na podelitev«. Ko TV izgine, telefoni po 3 s preidejo v pogled `oboje`; TV se 45 s po podelitvi
+    sam vrne na kodo sobe. Oznako postaviš s klikom ali pol sekunde držanja prsta. Telefon v sobi s TV-jem v lobbyju najprej pokaže začetek in ekipe, šele nato kodo.
+  - **Zamik strel → TV:** TV predvaja z 9 koraki zaloge namesto 18. V štirih oknih Chroma na istem računalniku 158–166 ms (povprečje 162 ms, 8 strelov, brez zastojev); telefoni drugih 318–401 ms. V navideznem omrežju s 15–45 ms
+    povprečje 147 ms, s 40–160 ms in 3 % izgube pa 314 ms (95 % 450 ms, 7 zastojev v testu): na slabem omrežju cilj 250 ms **ni dosežen**, zaloga se podaljša sama. Ob močno obremenjenem računalniku je bil en strel pri 414 ms. Meritev pokaže `?debug=1`.
+  - **Promet, 10 igralcev in TV (navidezno omrežje, 54 potez, 17,4 min, povsod enak odtis):** naprava največ 13,2 sporočila/s, soba povprečno 11,2 in največ 15,6 sporočila/s (2,9 kB/s).
+  - **Trajanje (simulator, ljudje, 2 kovinarja, 20 s, povprečje po kartah):** 10 ekip 17,7–19,9 min (skupaj ~18,8), 8 ekip 15,2–16,7, 6 ekip 13,1–18,4 (najdlje stolpi). Povprečje je pod 20 min, zato rezerva »15 s in 1 kovinar« **ni uvedena**.
+    To so boti z oceno časa za ljudi; pravo čakanje pokaže šele večer.
+  - **Popravek iz faze 05:** ob koncu tekme med svojo potezo je igralec dobil lažno sporočilo »Povezava je zastala«.
+  - **Preverjeno v brskalniku (offline, Chrome brez okna, vsaka naprava svoj aktiven zaslon):** TV kot host in 3 telefoni, 2 proti 2 z botom do ponovitve in podelitve, nova tekma s telefona; odhod TV-ja (hosta) sredi poteze in sredi leta, vrnitev TV-ja, osvežitev vseh štirih; tekma brez TV-ja; samo boti in preskok (0,4 s);
+    oznake (nasprotnik in TV jih ne dobita), orožje vnaprej, »Samo gumbi« z dotiki; proti botom, ena naprava, vadba, gost; TV 1280×720 in 1920×1080 z 10 ekipami, telefon 375×812 in 812×375; konzola brez napak. Testi 1287/1287.
+  - **Ni preverjeno:** domače omrežje in prava Supabase, pravi telefoni in TV, Safari, zvok na posluh, vibriranje, igra ljudi (dolžina čakanja, berljivost s kavča).
+  - **Vprašanja za večer s prijatelji (odgovori sem pred fazo 08):** Je čakanje predolgo? Je na TV-ju vse berljivo? Je kdo uporabil »Samo gumbi« in oznake?
 
 - **Priprava sklopa 2 (24. 12. 2026):** pregled kode pred pisanjem je spremenil štiri stvari. (1) Različica igre v sobi pride že v 05 in ne po objavi, ker je Vražji gostilni manjkala.
   (2) Posnetek stanja ni po kosih: največje izmerjeno stanje je 13,5 kB (55 potez, 10 ekip), zapis poteze bota 1,1 kB, odtis 3–9 ms, sestava maske ~21 ms (razvojni računalnik).

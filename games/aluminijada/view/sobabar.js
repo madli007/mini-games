@@ -1,36 +1,49 @@
-/* ALUMINIJADA — sobabar.js: vrstica v sobi med čakanjem — kdo igra, čez koliko potez si na vrsti in štirje hitri vzkliki; vzklik se pokaže ob ekipi v zgornji vrstici. */
+/* ALUMINIJADA — sobabar.js: vrstica v sobi med čakanjem — kdo igra, kdaj si na vrsti, orožje za naslednjo potezo in hitri vzkliki; na TV-ju kdo je na vrsti in kdo naslednji. Vzklik se pokaže ob ekipi v zgornji vrstici. */
 import { OBRAT } from '../data/obrati.js';
-import { activeUnit } from '../engine/turn.js';
-import { doPoteze } from '../play/vrsta.js';
+import { WEAPON } from '../data/weapons.js';
+import { activeUnit, teamAlive } from '../engine/turn.js';
+import { cakanjeNapis } from '../play/cakanje.js';
+import { naslednje } from '../play/vrsta.js';
 
-const $ = s => document.querySelector(s);
-const potez = n => (n === 1 ? 'naslednji si na vrsti' : `na vrsti si čez ${n} ${n === 2 ? 'potezi' : n < 5 ? 'poteze' : 'potez'}`);
+const $ = s => document.querySelector(s), set = (e, t) => { if (e.textContent !== t) e.textContent = t; };
 
 export class SobaBar {
-  /** soba: { sedez, boti, vzkliki, vzklik(i) → ali je bil poslan, tiho: ali vodje poteze ni slišati } */
-  constructor(soba) {
-    this.soba = soba; this.do = 0; this.ac = new AbortController();
+  /** soba: { sedez, boti, vzkliki, vzklik(i) → ali je bil poslan, tiho: ali vodje poteze ni slišati }; trajanja = play/cakanje.js */
+  constructor(soba, trajanja) {
+    this.soba = soba; this.traj = trajanja; this.do = 0; this.tv = false; this.vnaprej = null; this.ac = new AbortController();
     const el = $('#sobaVzkliki'); el.innerHTML = soba.sedez < 0 ? '' : soba.vzkliki.map((e, i) => `<button type="button" data-v="${i}" aria-label="Vzklik ${e}">${e}</button>`).join('');
     el.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b && soba.vzklik(+b.dataset.v)) { this.do = performance.now() + 3000; this.gumbi(true); } }, { signal: this.ac.signal });
     this.gumbi(false);
   }
   gumbi(off) { this.off = off; for (const b of document.querySelectorAll('#sobaVzkliki button')) b.disabled = off; }
-  /** Ob novi potezi ali prevzemu. */
+  ime(s, i) { const t = s.teams[i], o = OBRAT[t.obrat]; return `${o.znak}\uFE0E ${t.ime || o.ime}${this.soba.boti[i] ? ' 🤖' : ''}`; }
+  /** Ob novi potezi, prevzemu ali menjavi zaslona. */
   osvezi(s) {
-    const u = activeUnit(s), e = $('#sobabar'), moja = u && this.soba.vir.vrsta === 'clovek';
-    e.classList.toggle('mg-hidden', !u || moja); if (!u || moja) return;
-    const t = s.teams[u.team], n = u.team === this.soba.sedez ? -1 : doPoteze(s, this.soba.sedez), kdo = `${OBRAT[t.obrat].znak}\uFE0E ${t.ime || OBRAT[t.obrat].ime}${this.soba.boti[u.team] ? ' 🤖' : ''}`;
-    this.napis = `Igra ${kdo}${n > 0 ? ' · ' + potez(n) : this.soba.sedez < 0 ? ' · gledaš' : ''}`; this.sproti(s);
+    const u = activeUnit(s), moja = u && this.soba.vir.vrsta === 'clovek', jaz = this.soba.sedez;
+    $('#tvbar').classList.toggle('mg-hidden', !this.tv || !u); $('#sobabar').classList.toggle('mg-hidden', this.tv || !u || moja); this.s = null; if (!u) return;
+    if (this.tv) {
+      const n = naslednje(s, 2).filter((t, i, a) => t !== a[i - 1]); $('#tvbar').style.setProperty('--c', OBRAT[s.teams[u.team].obrat].barva);
+      set($('#tvKdo'), `${this.ime(s, u.team)} · ${u.name}`); set($('#tvNato'), n.length ? 'Nato: ' + n.map(t => this.ime(s, t)).join(', ') : ''); return;
+    }
+    if (moja) return;
+    this.igra = `Igra ${this.ime(s, u.team)}`; this.ziv = jaz >= 0 && teamAlive(s, jaz); this.naprejOb = 0; this.izbrano(this.vnaprej); $('#btnNaprej').classList.toggle('mg-hidden', !this.ziv);
+    this.sproti(s);
   }
-  /** Vsako sličico: odštevanje do naslednjega vzklika in opozorilo, da se čaka na povezavo. */
-  sproti() {
-    if (this.off && performance.now() > this.do) this.gumbi(false);
-    const t = this.soba.tiho ? 'Čakam na povezavo …' : this.napis, e = $('#sobaKdo'); if (t && e.textContent !== t) e.textContent = t;
+  /** Orožje, izbrano za naslednjo potezo. */
+  izbrano(id) { this.vnaprej = id; const w = WEAPON[id], b = $('#btnNaprej'); set(b, w ? `${w.icon} ${w.name}` : '🧰 Orožje'); b.classList.toggle('is-on', !!w); b.setAttribute('aria-label', w ? `Za naslednjo potezo: ${w.name}. Zamenjaj` : 'Izberi orožje za naslednjo potezo'); }
+  /** Vsako sličico: odštevanje do naslednjega vzklika, ocena čakanja in opozorilo, da se čaka na povezavo. */
+  sproti(s) {
+    const T = performance.now(); if (this.off && T > this.do) this.gumbi(false);
+    if (this.tv) { const t = this.soba.tiho ? 'Čakam na povezavo …' : ''; if (t !== this.cakam) { this.cakam = t; $('#tvbar').classList.toggle('is-tiho', !!t); } return; }
+    if (s && s.stage !== 'konec' && T > (this.naprejOb || 0) && this.igra) {
+      this.naprejOb = T + 2000; const cas = this.ziv ? cakanjeNapis(this.traj.do(s, this.soba.sedez, this.soba.boti)) : this.soba.sedez < 0 ? 'gledaš' : 'izločen si, tekma teče naprej'; this.napis = this.igra + (cas ? ' · ' + cas : '');
+    }
+    const t = this.soba.tiho ? 'Čakam na povezavo …' : this.napis; if (t) set($('#sobaKdo'), t);
   }
   vzklik(ekipa, i) {
     const e = document.querySelectorAll('#hudTeams .al-team'), v = [...e].find(q => +q.dataset.ekipa === ekipa); if (!v) return;
     v.querySelector('.al-vzklik')?.remove();
     const q = document.createElement('span'); q.className = 'al-vzklik'; q.textContent = this.soba.vzkliki[i]; v.append(q); setTimeout(() => q.remove(), 2600);
   }
-  destroy() { this.ac.abort(); $('#sobabar').classList.add('mg-hidden'); $('#sobaVzkliki').innerHTML = ''; }
+  destroy() { this.ac.abort(); $('#sobabar').classList.add('mg-hidden'); $('#tvbar').classList.add('mg-hidden'); $('#sobaVzkliki').innerHTML = ''; }
 }

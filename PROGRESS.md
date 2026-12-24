@@ -4258,3 +4258,11 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Simulator: trajanje in poteze brez škode so blizu ročnih kart; stolpi imajo več izločitev z vodo (68 %), griči, hala in zima manj.
 - Testi 1276/1276 (od tega 16 novih). V brskalniku vse vrste, ena tekma do podelitve, soba v 2 zavihkih z istim ozemljem, telefon ležeče in pokonci.
 - Ni preverjeno: igra ljudi, pravi telefon, Safari, odtis ozemlja v Firefoxu. Naslednje: faza 07 (TV).
+
+## Aluminijada: TV, telefoni in do 10 igralcev (serija aluminijada, faza 07, 24. 12. 2026)
+
+- TV ali prenosnik kaže bojišče, vsak igra s svojim telefonom (tudi način »Samo gumbi«). TV lahko ustvari sobo in kadarkoli odide ali se vrne; tekmo takrat začne prvi igralec s telefona. Brez TV-ja vse deluje kot prej. Igra je še `"soon"`.
+- Med čakanjem: ocena časa do poteze, orožje vnaprej, vzkliki in oznake za soigralce (»na časten način«). Ko so vsi ljudje izločeni, boti tečejo 2×, do podelitve lahko tudi preskočiš. `VERSION = 3`, motor je nespremenjen.
+- Zamik strel → TV na istem računalniku v povprečju 162 ms (cilj pod 250); v slabem navideznem omrežju 314 ms. 10 igralcev in TV: soba največ 15,6 sporočila/s. Ocena tekme desetih je v povprečju ~19 min.
+- Testi 1287/1287 (11 novih). V brskalniku TV in 3 telefoni do podelitve, odhodi TV-ja, 10 ekip na TV-ju, konzola brez napak.
+- Ni preverjeno: domače omrežje in prava Supabase, pravi telefoni in TV, Safari, zvok, igra ljudi. Naslednje: večer s prijatelji, nato faza 08 (objava).

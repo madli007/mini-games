@@ -16,17 +16,19 @@ ui.header({ title: 'Aluminijada' });
 
 const saved = S.load('aluminijada:nastavitve', {}) || {};
 // starejši zapis (faza 02) je imel samo dva obrata: a in b
-const set = { solo: saved.solo || null, tekma: saved.tekma || (saved.a ? { ekipe: [{ obrat: saved.a }, { obrat: saved.b }] } : null), vadba: saved.vadba || null, zvok: saved.zvok !== false, kakovost: KAKOVOST[saved.kakovost] ? saved.kakovost : 'samo' };
+const set = { solo: saved.solo || null, tekma: saved.tekma || (saved.a ? { ekipe: [{ obrat: saved.a }, { obrat: saved.b }] } : null), vadba: saved.vadba || null, zvok: saved.zvok !== false, zvokKrm: ['opozorila', 'vse', 'nic'].includes(saved.zvokKrm) ? saved.zvokKrm : 'opozorila', gumbi: saved.gumbi === true, kakovost: KAKOVOST[saved.kakovost] ? saved.kakovost : 'samo' };
 const shrani = () => S.save('aluminijada:nastavitve', set);
 let game = null, zadnja = null, izbira = 'auto';
 
-const meni = new Meni($('#menu'), { esc: ui.esc, set, shrani, tekma: (cfg, k) => { izbira = k; start(cfg); }, vadba: (cfg, k) => { izbira = k; start(cfg); }, obvesti: t => ui.toast(t), ustvariSobo: () => soba.ustvari(), vSobo: k => soba.pridruzi(k) });
+const meni = new Meni($('#menu'), { esc: ui.esc, set, shrani, tekma: (cfg, k) => { izbira = k; start(cfg); }, vadba: (cfg, k) => { izbira = k; start(cfg); }, obvesti: t => ui.toast(t), ustvariSobo: () => soba.ustvari(), vSobo: k => soba.pridruzi(k), gost: hub.guest, naprava: hub.device, vloga: v => hub.switchRole(v) });
 /** Viden je en sam zaslon: meni, lobby sobe ali igra. */
 function zaslon(k) {
   document.body.classList.toggle('al-on', k === 'play'); for (const id of ['menu', 'soba', 'play']) $('#' + id).classList.toggle('mg-hidden', id !== k);
 }
+// na TV-ju se gumbi lobbyja pokažejo ob premiku miške
+if (hub.tvView()) { let t = 0; addEventListener('pointermove', e => { if (!e.movementX && !e.movementY) return; document.body.classList.add('al-mis'); clearTimeout(t); t = setTimeout(() => document.body.classList.remove('al-mis'), 6000); }); }
 const nastavi = (k, v) => { set[k] = v; shrani(); };
-const soba = createSoba({ el: $('#soba'), zaslon, meni: () => menu(), moznosti: () => ({ zvok: set.zvok, kakovost: set.kakovost, debug: DEBUG, nastavi }), slabo: slaboOmrezje(new URLSearchParams(location.search)) });
+const soba = createSoba({ el: $('#soba'), zaslon, meni: () => menu(), moznosti: () => ({ zvok: set.zvok, zvokKrm: set.zvokKrm, gumbi: set.gumbi, kakovost: set.kakovost, debug: DEBUG, nastavi }), slabo: slaboOmrezje(new URLSearchParams(location.search)) });
 function menu() {
   game?.destroy(); game = null;
   zaslon('menu');

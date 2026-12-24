@@ -5,6 +5,8 @@ import { TEZAVNOST } from '../data/boti.js';
 import { MAX_IME, POSTAVITVE, veljavne } from '../play/nastavitve.js';
 
 const NAJ = 10;
+/** TV in gledalci nimajo sedeža, tudi če jih kdo poda (sicer room.seatPlayers()). */
+const brezTV = l => l.filter(p => !p.device && !p.watching);
 export const prazen = () => ({ izbire: [] });
 /** Nastavitve hosta za sobo: privzete vrednosti; pravila tekme (kovinarji, čas …) preveri play/nastavitve.js. */
 export const privzeteNast = () => ({ postavitev: 'vsi', mest: 4, tez: 'kovinar' });
@@ -27,7 +29,8 @@ export function izbiraStrani(p, n) {
 const prostorStrani = (p, n, stran) => (p.n ? Array.from({ length: n }, (_, i) => p.stran(i)).filter(q => q === stran).length : NAJ);
 
 /** Host potrdi izbiro igralca; kar je že zasedel kdo drug, ostane njemu. Vrne nov razpored. */
-export function potrdi(r, uid, izbira, igralci, nast) {
+export function potrdi(r, uid, izbira, vsi, nast) {
+  const igralci = brezTV(vsi);
   const m = beri(r), tu = new Set(igralci.map(q => q.id)); for (const id of m.keys()) if (!tu.has(id)) m.delete(id);
   if (!tu.has(uid) || !izbira) return { izbire: [...m] };
   const { p, n } = postavitevZa(nast, igralci.length), moja = { ...m.get(uid) }, drugi = [...m].filter(([id]) => id !== uid).map(q => q[1]);
@@ -38,7 +41,7 @@ export function potrdi(r, uid, izbira, igralci, nast) {
 
 /** Končna mesta: [{ uid | null, ime, obrat, stran, bot: '' | težavnost }] in uporabljena postavitev. */
 export function uredi(r, igralci, nast) {
-  const ljudje = igralci.slice(0, NAJ), m = beri(r), { p, n } = postavitevZa(nast, ljudje.length), mesta = Array(n).fill(null), strani = izbiraStrani(p, n);
+  const ljudje = brezTV(igralci).slice(0, NAJ), m = beri(r), { p, n } = postavitevZa(nast, ljudje.length), mesta = Array(n).fill(null), strani = izbiraStrani(p, n);
   const vrsta = [...m.keys()].map(id => ljudje.find(q => q.id === id)).filter(Boolean).concat(ljudje.filter(q => !m.has(q.id)));
   const zeli = q => { const v = m.get(q.id)?.stran; return strani.includes(v) ? v : null; };
   const daj = (q, i) => { mesta[i] = { uid: q.id, ime: String(q.nickname || '').slice(0, MAX_IME), stran: zeli(q) ?? i % 2 }; };

@@ -95,6 +95,7 @@ import { aluminijadaTests } from './aluminijada.js';
 import { aluminijadaPravilaTests } from './aluminijada-pravila.js';
 import { aluminijadaBotiTests } from './aluminijada-boti.js';
 import { aluminijadaMrezaTests } from './aluminijada-mreza.js';
+import { aluminijadaTvTests } from './aluminijada-tv.js';
 import { aluminijadaOzemljaTests } from './aluminijada-ozemlja.js';
 import { vrazjaGostilnaPultTests } from './vrazja-gostilna-pult.js';
 import { optikovaHisaTests } from './optikova-hisa.js';
@@ -1709,6 +1710,7 @@ gnecaTests(test, { eq, ok });
 aluminijadaTests(test, { eq, ok });
 aluminijadaPravilaTests(test, { eq, ok });
 aluminijadaBotiTests(test, { eq, ok });
+aluminijadaTvTests(test, { eq, ok });
 aluminijadaMrezaTests(test, { eq, ok });
 aluminijadaOzemljaTests(test, { eq, ok });
 

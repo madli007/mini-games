@@ -7,6 +7,10 @@
      posnetek { v, gid, mandat, h, epoha, poteza, cilj, vodi, odtis, stanje, zapis, sedezi, ods }   host: začetek poteze in njen dosedanji zapis
      utrip    { v, gid, mandat, epoha, poteza, korakov, odtis, ods, konec }        host vsaki 2 s
      grem { gid } · vzklik { gid, i } · star { gid }                               odhod, vzklik, druga različica igre
+     oznaka   { gid, poteza, i, x, y }                                             oznaka na karti za svojo stran; v motor in odtis ne gre, nasprotnik in TV jo zavržeta
+     tempo    { gid, h }                                                           želja hostu: 1 ali 2 = hitrost botov, 0 = preskoči potezo bota, -1 = preskoči na podelitev
+     odmev    { gid, t, za? }                                                      merjenje omrežja do vodje poteze (samo ?debug=1)
+   Paket `vnos` ima h, kadar hitrost ni 1 (2 = pospešeno, 0 = preskok: poteza pride v enem kosu).
    Epoha je en sam števec za celo tekmo: vsak prevzem jo poveča, paketi z drugo epoho ne veljajo. Mandat zraste ob menjavi hosta; višji vedno velja, pri enakem host z manjšim id. */
 import { jeKarta, karta } from '../data/maps/index.js';
 import { attach, clone, createGame } from '../engine/state.js';
@@ -15,12 +19,14 @@ import { activeUnit } from '../engine/turn.js';
 import { hashGame } from '../engine/hash.js';
 import { VERSION } from '../engine/version.js';
 import { NIC } from '../play/viri.js';
+import { samoBoti } from '../play/cakanje.js';
 import { Trak } from './trak.js';
+import { dodajOznako, OZNAKE, vidiOznako, ZAMIK } from './vloge.js';
 
 /** Časi v ms, koraki v 1/60 s. */
 export const CAS = {
-  paket: 100, utrip: 2000, tisina: 5000, prvic: 12000, odsoten: 20000, host: 5000, hostTiho: 8000, umiri: 1500, prosnja: 600, zastoj: 700, vzklik: 3000,
-  zamik: 18, skok: 180, ponovi: 12, pospesek: 1.25, naDt: 250,
+  paket: 100, utrip: 2000, tisina: 5000, prvic: 12000, odsoten: 20000, host: 5000, hostTiho: 8000, umiri: 1500, prosnja: 600, zastoj: 700, vzklik: 3000, oznaka: 400, preskok: 150,
+  zamik: ZAMIK.oboje, skok: 180, ponovi: 12, pospesek: 1.25, naDt: 250,
 };
 export const VZKLIKI = ['👏', '😂', '😱', '🔥'];
 const KORAK = 1000 / 60, OMREZJE = { vrsta: 'omrezje', korak: () => null };
@@ -29,12 +35,14 @@ const KORAK = 1000 / 60, OMREZJE = { vrsta: 'omrezje', korak: () => null };
  * uid = jaz, gid = tekma; hostId() in present() → host sobe in prisotni (po vrsti prihoda); send(vrsta, vsebina) vsem.
  * ustvari() → { cfg: podatki za createGame, sedezi: [{ uid | null, ime, obrat, stran, bot: { t, z } }] } za novo tekmo.
  * clovek = vir vnosa človeka te naprave, bot(stanje, sedež, i) → vir bota (play/viri.js); pripravljen() = prikaz je naložen.
+ * zamik() → koliko korakov za vodjo predvaja ta naprava (net/vloge.js, ZAMIK); odloca() → kdo sme pospešiti bote (host ali, če je ta TV, prvi igralec).
  * nazaj = vrnitev po osvežitvi (najprej vprašaj druge), shranjeno / shrani = shramba zavihka; naStar() enkrat, ko tekma teče z drugo različico; opozori(besedilo) ob razliki v odtisu.
  */
-export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, bot, pripravljen = () => true, now = Date.now, ura = () => performance.now(), nazaj = false, shranjeno = null, shrani = () => {}, version = VERSION, naStar = () => {}, naKonec = () => {}, opozori = t => console.warn(t) }) {
+export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, bot, pripravljen = () => true, now = Date.now, ura = () => performance.now(), zamik = () => CAS.zamik, odloca = () => null, nazaj = false, shranjeno = null, shrani = () => {}, version = VERSION, naStar = () => {}, naKonec = () => {}, opozori = t => console.warn(t) }) {
   let g = null, s = null, p = null, prej = null, na = null, lead = false, star = false, vir = null, virZa = '', pravica = '', kasneje = [];
   let acc = 0, polni = true, poslano = 0, poslanoOb = -1e9, zadnji = now(), glas = now(), slisan = now(), utripOb = -1e9, prosilOb = -1e9, prosilVse = -1e9, posnetekOb = -1e9, vzklikOb = -1e9, starOb = -1e9, hitro = 1, zeKonec = false;
-  const rojen = now(), manjka = new Map(), odsli = new Map(), drugi = new Map(), vzkliki = new Map(), stevec = { poslano: 0, bajtov: 0, razlik: 0, prevzemov: 0, posnetkov: 0 };
+  let tuja = 1, dodatek = 0, zastalo = false, doKonca = false, potezaOb = -1e9, oznake = [], oznakaOb = -1e9, merim = null, vrh = 0, medpomnilnik = null, rtt = null;
+  const rojen = now(), manjka = new Map(), odsli = new Map(), drugi = new Map(), vzkliki = new Map(), stevec = { poslano: 0, bajtov: 0, razlik: 0, prevzemov: 0, posnetkov: 0, zastojev: 0 };
   const poslji = (t, q) => { stevec.poslano++; stevec.zadnji = t; send(t, { gid, ...q }); };
 
   /* ---------- kdo vodi ---------- */
@@ -57,6 +65,10 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
     const h = hostId(); return h && !slab(h) ? h : [...new Set([...present(), uid])].find(id => !slab(id));
   };
 
+  const ljudi = () => g.sedezi.filter(q => q.uid).length, vsiVen = () => !!g && samoBoti(s, g.sedezi, g.ods);
+  /** Hitrost bota, ki ga vodi ta naprava; 0 = preskok cele poteze. */
+  const hitrost = v => (v?.vrsta !== 'bot' ? 1 : v.preskok ? 0 : vsiVen() ? 2 : hitro);
+
   /* ---------- pošiljanje ---------- */
   const prosi = (q = null) => {
     const T = now(); if (T - (q ? prosilOb : prosilVse) < CAS.prosnja) return;
@@ -66,8 +78,8 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
   /** Na vrsti sem, a nimam svojega zapisa poteze (vrnitev po osvežitvi): host mi mora potezo znova razglasiti. */
   const brezZapisa = () => !!p && !p.konec && !lead && g.h !== uid && vodja() === uid && !vodim();
   function posljiVnos(od = Math.max(0, poslano - CAS.ponovi)) {
-    poslanoOb = now(); poslano = p.trak.n;
-    poslji('vnos', { poteza: p.poteza, epoha: g.epoha, ...p.trak.paket(od) });
+    const h = hitrost(vir); poslanoOb = now(); poslano = p.trak.n;
+    poslji('vnos', { poteza: p.poteza, epoha: g.epoha, ...p.trak.paket(od), ...(h !== 1 ? { h } : {}) });
   }
   const posljiIzid = q => poslji('izid', { poteza: q.poteza, epoha: q.epoha, n: q.trak.n, odtis: q.koncni });
   function posljiPosnetek(sila) {
@@ -94,7 +106,8 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
     if (sem) { posljiVnos(); posljiIzid(p); }
     vir = null; virZa = '';
     if (konec) { p.konec = true; primerjaj(p); zapomni(); if (!zeKonec) { zeKonec = true; naKonec(s); } return; }
-    prej = p; p = novaPoteza(clone(s), h);
+    prej = p; p = novaPoteza(clone(s), h); potezaOb = now(); merim = null;
+    oznake = oznake.filter(o => o.poteza >= p.poteza); if (!zastalo) dodatek = Math.max(0, dodatek - 1); zastalo = false;
     poslano = 0; polni = true; glas = now(); pravica = kljuc();
     primerjaj(prej); zapomni();
     const q = kasneje; kasneje = []; for (const [t, v, od] of q) if (v.poteza >= p.poteza) sprejmi(t, v, od);
@@ -207,7 +220,7 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
     if (q.epoha < g.epoha) return;
     if (q.poteza === p.poteza && !p.konec) {
       if (from !== vodja() || vodim()) return;
-      const n = p.trak.sprejmi(q);
+      const n = p.trak.sprejmi(q); tuja = q.h === 2 || q.h === 0 ? q.h : 1; if (n > 0) vrh = p.trak.n - p.n; if (n > 0 && !merim) merim = { n: p.trak.n, t: now() };
       if (n === 'vrzel') prosi({ poteza: p.poteza, epoha: g.epoha, od: p.trak.n }); else if (n > 0) glas = now();
     } else if (q.poteza > p.poteza && (q.poteza === p.poteza + 1 || lead) && kasneje.length < 120) kasneje.push(['vnos', q, from]);
     else if (q.poteza > p.poteza) prosi();
@@ -242,6 +255,19 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
     if (q.epoha > g.epoha || q.poteza > p.poteza + 1 || (q.konec && !p.konec && q.poteza > p.poteza)) prosi();
     else if (q.epoha === g.epoha && q.poteza === p.poteza && q.odtis !== p.odtis) razlika(p.poteza - 1, p.odtis, q.odtis);
   }
+  function naTempo(q, from) {
+    if (!lead || p.konec || (from !== uid && from !== g.h && from !== odloca())) return;
+    if (q.h === -1) { if (vsiVen()) doKonca = true; return; }
+    if (ljudi() !== 1) return;
+    if (q.h === 0) { if (vodim() && vir?.vrsta === 'bot') vir.preskok = true; } else if (q.h === 1 || q.h === 2) { hitro = q.h; na?.vodja(); }
+  }
+  function naOznako(q, from) {
+    const i = g.sedezi.findIndex(k => k.uid === from), T = now();
+    if (!vidiOznako(g.sedezi, mojSedez(), i) || !OZNAKE[q.i] || !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isInteger(q.poteza) || q.poteza < p.poteza || q.poteza > p.poteza + 1 || p.konec) return;
+    if (q.poteza === p.poteza && activeUnit(s)?.team === i) return;                                   // kdor je na potezi, oznak ne pošilja
+    const o = { sedez: i, i: q.i, x: Math.max(-200, Math.min(s.W + 200, q.x)), y: Math.max(-600, Math.min(s.H + 60, q.y)), poteza: q.poteza, t: T };
+    oznake = dodajOznako(oznake, o); na?.oznaka?.(o);
+  }
   /** Tuje sporočilo iz starejše ali novejše igre: te tekme ne igram. */
   function razlicica(q, from) {
     if (star || lead || from === uid || (g && !visji(q.mandat, from) && !isti(q.mandat, from))) return;
@@ -272,6 +298,9 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
         if (i < 0 || !VZKLIKI[q.i] || now() - (vzkliki.get(from) ?? -1e9) < CAS.vzklik * 0.8) return;
         vzkliki.set(from, now()); na?.vzklik(i, q.i);
       } break;
+      case 'oznaka': if (g) naOznako(q, from); break;
+      case 'tempo': if (g) naTempo(q, from); break;
+      case 'odmev': if (q.za === uid) rtt = rtt == null ? now() - q.t : rtt + (now() - q.t - rtt) * 0.3; else if (!q.za && g && vodim()) poslji('odmev', { t: q.t, za: from }); break;
       default:
     }
   }
@@ -294,25 +323,29 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
     while (p === q && !p.konec && p.n < p.trak.n) odigraj(p.trak.n - p.n > 60);        // po prevzemu najprej to, kar je že znano
     if (p !== q || p.konec || !pripravljen()) return;
     const en = () => { p.trak.dodaj(v.korak(s)); odigraj(!!v.preskok); };
-    if (v.preskok) { const t0 = ura(); v.misli(11); while (v.v && p === q && !p.konec && ura() - t0 < 11) { en(); if (s.stage === 'obracun') { v.preskok = false; break; } } acc = 0; } else {
+    if (doKonca && v.vrsta === 'bot') { if (now() - potezaOb < CAS.preskok) return; v.preskok = true; }      // premor med potezami omeji število sporočil
+    if (v.preskok) { const t0 = ura(), naj = doKonca ? 24 : 11; v.misli(naj); while (v.v && p === q && !p.konec && ura() - t0 < naj) { en(); if (!doKonca && s.stage === 'obracun') { v.preskok = false; break; } } acc = 0; if (doKonca) { if (p !== q || p.konec) na?.zamenjan(s); return; } } else {
       if (v.vrsta === 'bot') v.misli(8);
-      acc += Math.min(dt, CAS.naDt) * (v.vrsta === 'bot' ? hitro : 1);
+      acc += Math.min(dt, CAS.naDt) * hitrost(v);
       while (acc >= KORAK && p === q && !p.konec && !v.preskok) { acc -= KORAK; en(); }
     }
-    if (p === q && !p.konec && now() - poslanoOb >= CAS.paket && p.trak.n > poslano) posljiVnos();
+    if (p === q && !p.konec && now() - poslanoOb >= CAS.paket - 8 && p.trak.n > poslano) posljiVnos();
   }
   function sledi(dt) {
-    const q = p; let z = p.trak.n - p.n;
+    const q = p, h = tuja || 1, Z = Math.min(ZAMIK.naj, zamik() + dodatek) * h; let z = p.trak.n - p.n;
     const celo = () => q.izid && q.trak.n >= q.izid.n;
-    if (z > CAS.skok) { while (p === q && !p.konec && p.trak.n - p.n > CAS.zamik) odigraj(true, true); if (p === q) na?.zamenjan(s); else { na?.zamenjan(s); return; } z = p.trak.n - p.n; }
-    if (polni && (z >= CAS.zamik || (z && (celo() || now() - glas > 400)))) polni = false;
+    if (z > CAS.skok * h || (!tuja && z && celo())) { const cilj = tuja ? Z : 0; while (p === q && !p.konec && p.trak.n - p.n > cilj) odigraj(true, true); na?.zamenjan(s); if (p !== q || p.konec) return; z = p.trak.n - p.n; }
+    if (polni && (z >= Z || (z && (celo() || now() - glas > 400)))) polni = false;
     if (!polni) {
-      acc += Math.min(dt, CAS.naDt) * (z > CAS.zamik + 6 ? Math.min(CAS.pospesek, 1 + (z - CAS.zamik) / 120) : 1);
+      // kratek medpomnilnik (TV) meri zalogo ob prihodu paketa, ker ta niha za cel paket; daljši dohiteva šele ob večjem zaostanku
+      const hitreje = Z < CAS.zamik ? (vrh > Z + 1 ? 1 + (vrh - Z) / 40 : 1) : z > Z + 6 * h ? 1 + (z - Z) / 120 : 1;
+      acc += Math.min(dt, CAS.naDt) * h * Math.min(CAS.pospesek, hitreje);
       while (acc >= KORAK && p === q && !p.konec && p.n < p.trak.n) { acc -= KORAK; odigraj(false); }
       if (p !== q || p.konec) return;
-      if (p.n >= p.trak.n) { polni = true; acc = 0; }
+      if (merim && p.n >= merim.n) { const d = now() - merim.t; medpomnilnik = medpomnilnik == null ? d : medpomnilnik + (d - medpomnilnik) * 0.1; merim = null; }
+      if (p.n >= p.trak.n) { polni = true; acc = 0; if (!celo()) { zastalo = true; stevec.zastojev++; dodatek = Math.min(ZAMIK.naj - ZAMIK.tv, dodatek + ZAMIK.dodaj); } }
     }
-    if (p.n >= p.trak.n && now() - glas > CAS.zastoj && vodja() !== uid) prosi({ poteza: p.poteza, epoha: g.epoha, od: p.trak.n });
+    if (p.n >= p.trak.n && now() - glas > (tuja ? CAS.zastoj : 4000) && vodja() !== uid) prosi({ poteza: p.poteza, epoha: g.epoha, od: p.trak.n });
   }
   function tick() {
     const T = now(), dt = T - zadnji; zadnji = T;
@@ -339,16 +372,28 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
     zapusti() { poslji('grem', {}); },
     /** false, če je od prejšnjega premalo časa. */
     vzklik(i) { const T = now(); if (T - vzklikOb < CAS.vzklik || mojSedez() < 0) return false; vzklikOb = T; poslji('vzklik', { i }); na?.vzklik(mojSedez(), i); return true; },
+    /** Oznaka na karti za soigralce med čakanjem; false, če je ni mogoče poslati. */
+    oznaci(i, x, y) {
+      const m = mojSedez(), T = now(); if (!g || m < 0 || p.konec || !OZNAKE[i] || activeUnit(s)?.team === m || T - oznakaOb < CAS.oznaka) return false;
+      const q = { poteza: p.poteza, i, x: Math.round(x), y: Math.round(y) }; oznakaOb = T; poslji('oznaka', q); naOznako(q, uid); return true;
+    },
+    get oznake() { return oznake.filter(o => o.poteza === p.poteza); },
+    /** 1 ali 2 = hitrost botov, 0 = preskoči potezo bota, -1 = preskoči na podelitev; odloči host. */
+    tempo(h) { if (!g) return; if (lead) naTempo({ h }, uid); else poslji('tempo', { h }); },
+    /** Sme ta naprava pospeševati bote? Samo, če igra en sam človek; ko igrajo samo še boti, tudi v družbi. */
+    get odloca() { return !!g && (lead ? odloca() === uid || odloca() == null : odloca() === uid); }, get samoBoti() { return vsiVen(); }, get preskakuje() { return doKonca || tuja === 0; },
+    /** Zamik predvajanja (ms): medpomnilnik in pol poti do vodje; za meritev v domačem omrežju. */
+    meri() { if (g && !vodim()) poslji('odmev', { t: now() }); }, get zamik() { return { medpomnilnik: medpomnilnik && Math.round(medpomnilnik), pot: rtt == null ? null : Math.round(rtt / 2), korakov: Math.min(ZAMIK.naj, zamik() + dodatek), zastojev: stevec.zastojev }; },
     get s() { return s; }, get posnetek() { return p.start; }, get zapis() { return p.trak.zapis(); }, get mix() { return Math.min(1, acc / KORAK); },
     /** Kdo vodi potezo na tej napravi: človek, bot, omrežje ali nihče. */
     get vir() { return !p || p.konec ? NIC : vodim() ? izberiVir() : OMREZJE; },
-    get hitro() { return hitro; }, set hitro(v) { hitro = v; },
+    get hitro() { return lead ? hitro : tuja || 1; }, set hitro(v) { hitro = v; },
     get lead() { return lead; }, get host() { return g?.h; }, get mandat() { return g?.mandat || 0; }, get epoha() { return g?.epoha || 0; }, get poteza() { return p?.poteza || 0; }, get korakov() { return p?.trak.n || 0; }, get odigranih() { return p?.n || 0; },
     get vodja() { return p && !p.konec ? vodja() : null; }, get star() { return star; }, get konec() { return !!p?.konec; }, get odtis() { return s ? hashGame(s) : ''; },
     get sedezi() { return g?.sedezi || []; }, get sedez() { return mojSedez(); }, get ljudi() { return g ? g.sedezi.filter(q => q.uid).length : 0; },
     /** Po sedežih: bot, ki zdaj igra namesto igralca ali na praznem mestu, sicer null. */
     get boti() { return g ? g.sedezi.map((q, i) => (!q.uid || g.ods[i] || (p && !p.konec && g.cilj === p.poteza && g.vodi !== q.uid && activeUnit(s)?.team === i) ? q.bot || { t: 'kovinar' } : null)) : []; },
     /** Vodje poteze ali hosta že nekaj časa ni slišati. */
-    get tiho() { return !!p && !p.konec && !vodim() && p.n >= p.trak.n && now() - glas > 2000; },
+    get tiho() { return !!p && tuja !== 0 && !p.konec && !vodim() && p.n >= p.trak.n && now() - glas > 2000; },
   };
 }

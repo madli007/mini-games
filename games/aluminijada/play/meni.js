@@ -10,9 +10,9 @@ const ZAVIHKI = [['solo', 'Proti botom'], ['soba', 'V sobi'], ['tekma', 'Na eni 
 const cas = m => (m < 1 ? 1 : Math.round(m));
 
 export class Meni {
-  /** o: { esc, set: shranjene nastavitve (objekt), shrani(), tekma(cfg), vadba(cfg), ustvariSobo(), vSobo(koda), obvesti(besedilo) }; tekma in vadba dobita še izbiro karte */
+  /** o: { esc, set: shranjene nastavitve (objekt), shrani(), tekma(cfg), vadba(cfg), ustvariSobo(), vSobo(koda), gost, naprava, vloga(v) = preklop v profil ali TV, obvesti(besedilo) }; tekma in vadba dobita še izbiro karte */
   constructor(el, o) {
-    this.el = el; this.o = o; this.zavihek = 'solo'; this._c = {};
+    this.el = el; this.o = o; this.zavihek = o.naprava ? 'soba' : 'solo'; this._c = {};
     el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (b.type === 'submit') e.preventDefault(); this.klik(b); });
     el.addEventListener('change', e => { const t = e.target; if (t.dataset.obrat != null) this.obrat(+t.dataset.obrat, t.value); if (t.dataset.bot != null) this.spremeni(r => { r.ekipe[+t.dataset.bot].bot = t.value; }); });
     el.addEventListener('input', e => { const t = e.target; if (t.dataset.ime != null) { this.c.ekipe[+t.dataset.ime].ime = t.value.slice(0, MAX_IME); this.zapisi(); } });
@@ -48,15 +48,18 @@ export class Meni {
     else if (a === 'privzeto') this.spremeni(r => Object.assign(r, { units: 0, hp: 100, tTurn: 0, zaboji: 35, mine: 1, voda: 0 }));
     else if (a === 'kakovost') { this.o.set.kakovost = v; this.o.shrani(); this.risi(); }
     else if (a === 'ustvari') this.o.ustvariSobo();
+    else if (a === 'vloga') this.o.vloga(v || null);
     else if (a === 'vstopi') this.o.vSobo(this.el.querySelector('#koda').value);
     else if (a === 'start') { const cfg = this.c.tekma(); this.o.tekma(cfg, this.c.map); this.novoOzemlje(); }
     else if (a === 'vadba') this.o.vadba({ map: this.idKarte, teams: [{ obrat: this.c.ekipe[0].obrat, ime: '', imena: OBRAT[this.c.ekipe[0].obrat].imena }], units: 1, vadba: true, voda: 0, zaboji: 35 }, this.v.map);
   }
   izbira(naslov, k, f) { const c = this.c; return `<div><span class="mg-label">${naslov}</span><div class="mg-tabs">${IZBIRE[k].map(v => `<button type="button" class="mg-tab" aria-selected="${c[k] === v}" data-a="izb" data-k="${k}" data-v="${v}">${f(v)}</button>`).join('')}</div></div>`; }
   soba() {
-    return `<section class="mg-card mg-stack"><h2 class="mg-title">Vsak na svoji napravi</h2><p>2 do 10 igralcev, vsak na svojem telefonu ali računalniku. Prazna mesta vodijo boti. Obrat in stran izbere vsak sam.</p>
-      <button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" data-a="ustvari">Ustvari sobo</button>
-      <form class="mg-row" onsubmit="return false"><input class="mg-input al-koda" id="koda" maxlength="6" placeholder="Koda sobe" aria-label="Koda sobe" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="submit" class="mg-btn mg-btn--cyan" data-a="vstopi">Pridruži se</button></form></section>${this.upravljanje()}`;
+    const { gost, naprava } = this.o;
+    return `<section class="mg-card mg-stack"><h2 class="mg-title">Vsak na svoji napravi</h2><p>2 do 10 igralcev, vsak na svojem telefonu ali računalniku. Prazna mesta vodijo boti. Obrat in stran izbere vsak sam.</p>${gost ? '<p class="al-opomba">Kot gost v sobo ne moreš. Izberi vzdevek ali to napravo uporabi kot skupni zaslon.</p><button type="button" class="mg-btn mg-btn--cyan mg-btn--block" data-a="vloga" data-v="">Izberi vzdevek</button>' : ''}
+      <button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" data-a="ustvari" ${gost ? 'disabled' : ''}>Ustvari sobo</button>
+      <form class="mg-row" onsubmit="return false"><input class="mg-input al-koda" id="koda" maxlength="6" placeholder="Koda sobe" aria-label="Koda sobe" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="submit" class="mg-btn mg-btn--cyan" data-a="vstopi" ${gost ? 'disabled' : ''}>Pridruži se</button></form></section>
+      <section class="mg-card mg-stack"><h2 class="mg-title">📺 Bojišče na TV-ju</h2>${naprava ? '<p>Ta naprava je skupni zaslon in ne zaseda sedeža. Ustvari sobo ali vpiši kodo; igralci se pridružijo s telefoni.</p><button type="button" class="mg-btn mg-btn--small mg-btn--ghost" data-a="vloga" data-v="">Igram na tej napravi</button>' : '<p>Prenosnik ali TV kaže bojišče, vsak igra s svojim telefonom. Na napravi ob TV-ju odpri to stran in pritisni spodnji gumb.</p><button type="button" class="mg-btn mg-btn--block" data-a="vloga" data-v="naprava">Ta naprava je samo zaslon</button>'}</section>${this.upravljanje()}`;
   }
   solo() { return this.tekma(true); }
   tekma(solo = false) {

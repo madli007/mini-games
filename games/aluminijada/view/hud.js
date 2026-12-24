@@ -2,6 +2,7 @@
 import { OBRAT, STRANI } from '../data/obrati.js';
 import { SKUPINE, WEAPON, WEAPONS } from '../data/weapons.js';
 import { activeUnit, canUse, isTeamGame } from '../engine/turn.js';
+import { zaNaprej } from '../play/cakanje.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -35,7 +36,7 @@ export class Hud {
       const ids = s.teams.map(t => t.obrat + t.ime + t.stran + (this.boti?.[t.id] ? 'b' : '')).join();
       if (el.childElementCount !== teams.length || this.ids !== ids) {
         this.ids = ids; el.classList.toggle('is-many', teams.length > 4); el.classList.toggle('is-most', teams.length > 6);
-        el.innerHTML = teams.map(([id, hp]) => { const o = OBRAT[s.teams[id].obrat]; return `<div class="al-team" data-ekipa="${id}" style="--c:${o.barva}"><b>${ekipna ? znakStrani(s.teams[id].stran) : ''}${o.znak}&#xFE0E; <s>${esc(s.teams[id].ime || o.ime)}</s>${this.boti?.[id] ? '<em title="Bot">🤖</em>' : ''}</b><span class="al-team__bar">${hp.map(() => '<i><u></u></i>').join('')}</span><span class="al-team__n"></span></div>`; }).join('');
+        el.style.setProperty('--vrst', Math.ceil(teams.length / 2)); el.innerHTML = teams.map(([id, hp]) => { const o = OBRAT[s.teams[id].obrat]; return `<div class="al-team" data-ekipa="${id}" style="--c:${o.barva}"><b>${ekipna ? znakStrani(s.teams[id].stran) : ''}${o.znak}&#xFE0E; <s>${esc(s.teams[id].ime || o.ime)}</s>${this.boti?.[id] ? '<em title="Bot">🤖</em>' : ''}</b><span class="al-team__bar">${hp.map(() => '<i><u></u></i>').join('')}</span><span class="al-team__n"></span></div>`; }).join('');
       }
       teams.forEach(([, hp, on], i) => {
         const e = el.children[i], sum = hp.reduce((a, b) => a + b, 0), mine = s.units.filter(v => v.team === teams[i][0]);
@@ -67,12 +68,13 @@ export class Hud {
   hint(txt, ms = 2200) { const h = $('#hint'); h.textContent = txt; h.classList.add('is-on'); this.hintT = performance.now() + ms; }
 
   /** Omarica: ploščice v skupinah; opis se pokaže ob prehodu z miško, fokusu ali držanju, tap izbere. */
-  armory(s, pick) {
+  armory(s, pick, cakam = null) {
+    // cakam = { ekipa, id }: igralec med čakanjem gleda opise in izbere orožje za svojo naslednjo potezo
     const el = $('#armory'), u = activeUnit(s);
     if (!el.classList.contains('mg-hidden') || !u) { this.closeArmory(); return; }
-    const t = s.teams[u.team], stanje = w => (t.ammo[w.id] === 0 ? 'ni več' : s.round < w.od && !s.cfg.vadba ? w.od + '. krog' : !canUse(s, t.id, w) ? '🔒' : ammo(t.ammo[w.id]));
-    const opis = w => { const m = stanje(w), z = canUse(s, t.id, w) ? '' : t.ammo[w.id] === 0 ? 'Zaloga je porabljena; nov zaboj jo lahko dopolni. ' : w.neprvi && s.round >= w.od ? 'Ekipa, ki začne, ga v prvi potezi nima. ' : `Odpre se v ${m.replace(' krog', ' krogu')}. `; return `<b>${esc(w.name)}</b> ${z}${esc(w.opis)}`; };
-    el.innerHTML = `<div class="al-armory__box"><div class="al-armory__head"><b>Omarica</b><small>drži ali se pomakni čez za opis</small><button type="button" class="al-ico" data-x aria-label="Zapri">✕</button></div>${SKUPINE.map(([k, ime]) => `<h3>${ime}</h3><div class="al-armory__list">${WEAPONS.filter(w => w.sk === k).map(w => { const i = WEAPONS.indexOf(w); return `<button type="button" class="al-item ${t.w === w.id ? 'is-on' : ''} ${canUse(s, t.id, w) ? '' : 'is-off'}" data-w="${w.id}" aria-disabled="${!canUse(s, t.id, w)}" aria-describedby="armOpis"><span class="al-item__i">${w.icon}</span><b>${esc(w.name)}</b><span class="al-item__a">${stanje(w)}</span>${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}</button>`; }).join('')}</div>`).join('')}<p class="al-armory__opis" id="armOpis" aria-live="polite">${opis(WEAPON[t.w])}</p></div>`;
+    const t = s.teams[cakam ? cakam.ekipa : u.team], sme = w => (cakam ? zaNaprej(s, t.id, w) : canUse(s, t.id, w)), roka = cakam ? cakam.id : t.w, stanje = w => (t.ammo[w.id] === 0 ? 'ni več' : s.round < w.od && !s.cfg.vadba ? w.od + '. krog' : !sme(w) ? '🔒' : ammo(t.ammo[w.id]));
+    const opis = w => { const m = stanje(w), z = sme(w) && s.round >= w.od ? '' : t.ammo[w.id] === 0 ? 'Zaloga je porabljena; nov zaboj jo lahko dopolni. ' : w.neprvi && s.round >= w.od ? 'Ekipa, ki začne, ga v prvi potezi nima. ' : `Odpre se v ${m.replace(' krog', ' krogu')}. `; return `<b>${esc(w.name)}</b> ${z}${esc(w.opis)}`; };
+    el.innerHTML = `<div class="al-armory__box"><div class="al-armory__head"><b>${cakam ? 'Za naslednjo potezo' : 'Omarica'}</b><small>drži ali se pomakni čez za opis</small><button type="button" class="al-ico" data-x aria-label="Zapri">✕</button></div>${SKUPINE.map(([k, ime]) => `<h3>${ime}</h3><div class="al-armory__list">${WEAPONS.filter(w => w.sk === k).map(w => { const i = WEAPONS.indexOf(w); return `<button type="button" class="al-item ${roka === w.id ? 'is-on' : ''} ${sme(w) ? '' : 'is-off'}" data-w="${w.id}" aria-disabled="${!sme(w)}" aria-describedby="armOpis"><span class="al-item__i">${w.icon}</span><b>${esc(w.name)}</b><span class="al-item__a">${stanje(w)}</span>${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}</button>`; }).join('')}</div>`).join('')}<p class="al-armory__opis" id="armOpis" aria-live="polite">${opis(WEAPON[roka || t.w])}</p></div>`;
     el.classList.remove('mg-hidden');
     const show = e => { const b = e.target.closest?.('[data-w]'); if (b) $('#armOpis').innerHTML = opis(WEAPON[b.dataset.w]); return b; };
     let held = false, timer = 0;

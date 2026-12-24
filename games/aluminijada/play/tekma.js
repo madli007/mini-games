@@ -17,17 +17,19 @@ import { Komentator } from './komentarji.js';
 import { imeEkipe, lestvica, nagrade } from './podelitev.js';
 import { clovek } from './viri.js';
 import { Krajevna, STEP } from './potek.js';
+import { Trajanja, ukazVnaprej } from './cakanje.js';
+import { OZNAKE } from '../net/vloge.js';
 
 const $ = s => document.querySelector(s);
 let samodejna = null;      // merjenje se nadaljuje tudi v naslednji tekmi te seje
 
 export class Tekma {
-  /** cfg: podatki za createGame in { map: id, vadba? } (play/nastavitve.js); on: { exit(), again(novo: drugo ozemlje), nastavi(ključ, vrednost) }; o: { debug, zvok, kakovost: 'samo' | id, soba }
+  /** cfg: podatki za createGame in { map: id, vadba? } (play/nastavitve.js); on: { exit(), again(novo: drugo ozemlje), nastavi(ključ, vrednost) }; o: { debug, zvok, kakovost: 'samo' | id, soba, zaslon: 'tv' | 'krmilnik' | 'oboje' (net/vloge.js), zvokKrm: zvok telefona ob TV-ju, gumbi: brez sveta }
       soba = seja (net/protokol.js) za igro, kjer je vsak na svoji napravi; on.again() je takrat undefined pri tistih, ki niso host */
-  constructor(cfg, on, { debug = false, zvok = true, kakovost = 'samo', soba = null } = {}) {
-    this.cfg = cfg; this.on = on; this.debug = debug; this.soba = soba; this.ev = []; this.prev = new Map(); this.waiting = false;
+  constructor(cfg, on, { debug = false, zvok = true, kakovost = 'samo', soba = null, zaslon = 'oboje', zvokKrm = 'opozorila', gumbi = false } = {}) {
+    this.cfg = cfg; this.on = on; this.debug = debug; this.soba = soba; this.ev = []; this.prev = new Map(); this.waiting = false; this.zaslon = 'oboje'; this.zvokKrm = zvokKrm; this.gumbi = gumbi; this.vnaprej = null; this.traj = new Trajanja();
     this.clovek = clovek(() => this.vnos.sample());
-    const na = { clovek: this.clovek, stoj: () => this.waiting, pred: s => this.zapomni(s), po: (s, ev, tiho) => this.po(s, ev, tiho), zamenjan: () => this.zamenjan(), vodja: () => this.vodja(), vzklik: (i, e) => this.bar?.vzklik(i, e) };
+    const na = { clovek: this.clovek, stoj: () => this.waiting, pred: s => this.zapomni(s), po: (s, ev, tiho) => this.po(s, ev, tiho), zamenjan: () => this.zamenjan(), vodja: () => this.vodja(), vzklik: (i, e) => this.bar?.vzklik(i, e), oznaka: o => this.oznaka(o) };
     this.potek = soba || new Krajevna(cfg, na); this.kom = new Komentator(cfg.seed);
     this.boti = soba ? soba.boti : this.potek.boti; this.ljudi = soba ? soba.ljudi : this.boti.filter(b => !b).length;
     this.cam = new Camera(); this.hud = new Hud(); this.rez = new Reziser(); this.zvok = new Zvok(zvok); samodejna ||= new Samodejna(); this.meri = samodejna;
@@ -35,13 +37,13 @@ export class Tekma {
     const star = $('#cv'), cv = star.cloneNode(false); star.replaceWith(cv);
     this.view = new View(cv, { napisi: $('#tags'), naKorak: (u, snov) => { if (this.igra) this.zvok.korak(u.x, snov); }, naIzgubo: v => { this.izguba = v; this.last = 0; this.vnos.clear(); this.hud.hint(v ? 'Obnavljam sliko …' : 'Slika je nazaj', v ? 60000 : 1200); } });
     this.kakovost(kakovost);
-    this.vnos = new Vnos(cv, { state: () => this.s, cam: this.cam, active: () => !this.waiting && this.potek.vir.vrsta === 'clovek' && !this.paused && !this.dead && !this.pon && !this.izguba, onArmory: () => this.armory(), onHint: t => this.hud.hint(t), onStart: () => { if (this.pon) this.koncajPon(); else if (this.waiting) this.begin(); else if (this.smeHitro && !this.paused) this.pospesi(); }, korakMeri: soba ? 3 : 1 });
+    this.vnos = new Vnos(cv, { state: () => this.s, cam: this.cam, active: () => !this.waiting && this.potek.vir.vrsta === 'clovek' && !this.paused && !this.dead && !this.pon && !this.izguba, onArmory: () => this.armory(), onHint: t => this.hud.hint(t), onStart: () => { if (this.pon) this.koncajPon(); else if (this.waiting) this.begin(); else if (this.smeHitro && !this.paused) this.pospesi(); }, onMesto: (x, y) => this.meniOznak(x, y), korakMeri: soba ? 3 : 1 });
     this.ac = new AbortController();
     const o = { signal: this.ac.signal }, click = (id, f) => $(id).addEventListener('click', f, o);
     this.wire();
     click('#btnWeapon', () => this.armory()); click('#btnFire', () => { if (this.vnos.src !== 'miska') this.vnos.src = 'dotik'; this.vnos.fire(); });
-    click('#btnFuse', () => this.vnos.fuse()); click('#btnView', () => { this.cam.recenter(); this.cam.zoom = 1; }); click('#btnPause', () => this.pause());
-    click('#btnSound', () => this.nastaviZvok(!this.zvok.on)); click('#replay', () => this.koncajPon()); click('#btnHitro', () => this.pospesi()); click('#btnPreskoci', () => { if (this.smeHitro) this.bot.preskok = true; }); click('#btnUmik', () => this.vnos.koncajUmik()); this.pospesi(1); this.hud.boti = this.boti.map(b => !!b); this.zvokOn = zvok; this.nastaviZvok(zvok, true);
+    click('#btnFuse', () => this.vnos.fuse()); click('#btnView', () => { this.rez.prosto = false; this.cam.recenter(); this.cam.zoom = 1; }); click('#btnPause', () => this.pause());
+    click('#btnSound', () => this.nastaviZvok(this.zaslon === 'krmilnik' ? { opozorila: 'vse', vse: 'nic', nic: 'opozorila' }[this.zvokKrm] : !this.zvokOn)); click('#btnNaprej', () => this.armory()); click('#btnGumbi', () => this.nastaviGumbi(!this.gumbi)); click('#replay', () => this.koncajPon()); click('#btnHitro', () => this.pospesi()); click('#btnPreskoci', () => { if (!this.smeHitro) return; if (this.soba) this.soba.tempo(this.soba.samoBoti ? -1 : 0); else this.bot.preskok = true; }); click('#btnUmik', () => this.vnos.koncajUmik()); $('#btnHitro').setAttribute('aria-pressed', false); this.hud.boti = this.boti.map(b => !!b); this.zvokOn = zvok; this.nastaviZvok(zvok, true);
     $('#play').addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#btnFire, #btnWeapon')) this.zvok.play('klik', 0.4); }, o);
     const touch = () => { if ($('#play').classList.contains('is-touch')) return; $('#play').classList.add('is-touch'); this.resize(); };
     if (matchMedia('(pointer: coarse)').matches) touch();
@@ -51,7 +53,10 @@ export class Tekma {
     document.addEventListener('visibilitychange', () => { if (document.hidden) { this.vnos.clear(); } this.last = 0; }, o);
     this.resize();
     this.igra = false; this.freeze = 0; this.acc = 0; this.last = 0;
-    if (soba) { this.bar = new SobaBar(soba); $('#play').classList.add('is-soba'); }
+    if (soba) { this.bar = new SobaBar(soba, this.traj); $('#play').classList.add('is-soba'); }
+    this.traj.poteza(this.s, this.vodiBot); this.nastaviZaslon(zaslon);
+    $('#play').addEventListener('pointerdown', e => { if (!e.target.closest('#oznMeni')) this.zapriOznake(); }, { ...o, capture: true });
+    $('#play').addEventListener('pointermove', e => { if (this.zaslon !== 'tv' || (!e.movementX && !e.movementY)) return; $('#play').classList.add('is-mis'); clearTimeout(this.misT); this.misT = setTimeout(() => $('#play').classList.remove('is-mis'), 2500); }, o);
     const u = activeUnit(this.s); this.cam.x = u.x; this.cam.y = u.y - 40;
     this.handover();
     if (soba) soba.prikazi(na);
@@ -60,8 +65,32 @@ export class Tekma {
   get s() { return this.potek.s; }
   /** Vir vnosa, če je na potezi bot te naprave. */
   get bot() { const v = this.potek.vir; return v.vrsta === 'bot' ? v : null; }
-  /** Bota pospešiš na eni napravi, v sobi samo, če si edini človek. */
-  get smeHitro() { return !!this.bot && (!this.soba || this.ljudi === 1); }
+  /** Vodi trenutno potezo bot, na katerikoli napravi? */
+  get vodiBot() { const u = activeUnit(this.s); return !!u && !!(this.soba ? this.soba.boti : this.boti)[u.team]; }
+  /** Bote pospešiš na eni napravi; v sobi samo, če si edini človek ali če so vsi ljudje že izločeni in odločaš ti. */
+  get smeHitro() { return this.soba ? this.zaslon !== 'tv' && this.soba.odloca && this.vodiBot && (this.ljudi === 1 || this.soba.samoBoti) : !!this.bot; }
+  /** Zaslon naprave se zamenja sredi igre (TV pride ali odide); poteza teče naprej. */
+  nastaviZaslon(z) {
+    if (z === this.zaslon) return; const tv = z === 'tv'; this.zaslon = z;
+    $('#play').classList.toggle('is-tv', tv); $('#play').classList.toggle('is-krmilnik', z === 'krmilnik'); this.rez.tv = this.view.napisi.tv = tv; this.rez.prosto = false; this.cam.sirina(tv ? 0.76 : 1);
+    if (this.bar) this.bar.tv = tv; if (tv) this.zapriOznake();
+    this.nastaviZvok(z === 'krmilnik' ? this.zvokKrm : this.zvokOn, true); this.nastaviGumbi(this.gumbi, true); this.resize(); this.vodja();
+    if (tv && navigator.userActivation && !navigator.userActivation.hasBeenActive) this.hud.hint('Klikni ali pritisni tipko za zvok', 5000);
+    if (this.koncano) this.finish();
+  }
+  /** »Samo gumbi«: telefon ob TV-ju ne riše sveta, samo ploščad za namerjanje in večje gumbe. Pri orožju z mestom na karti se svet pokaže. */
+  nastaviGumbi(on, tiho) { this.gumbi = on; $('#btnGumbi').setAttribute('aria-pressed', on); $('#play').classList.toggle('is-gumbi', on && this.zaslon === 'krmilnik'); this.zapriOznake(); if (!tiho) { this.on.nastavi?.('gumbi', on); this.hud.hint(on ? 'Samo gumbi: glej TV' : 'Svet je spet na telefonu', 1800); this.resize(); } }
+  get brezSveta() { return this.gumbi && this.zaslon === 'krmilnik' && !(this.potek.vir.vrsta === 'clovek' && this.s.stage === 'poteza' && this.vnos.naMesto); }
+
+  /* ---------- oznake za soigralce ---------- */
+  oznaka(o) { if (o.sedez === this.soba.sedez) return; const t = this.s.teams[o.sedez]; this.hud.hint(`${imeEkipe(t)}: ${OZNAKE[o.i].ime.toLowerCase()} ${OZNAKE[o.i].ikona}`, 2600); }
+  meniOznak(x, y) {
+    const s = this.s, m = this.soba?.sedez ?? -1; if (m < 0 || this.zaslon === 'tv' || this.brezSveta || this.pon || this.paused || s.stage === 'konec' || activeUnit(s)?.team === m || !s.teams.some(t => t.id !== m && t.stran === s.teams[m].stran)) return;
+    const w = this.cam.toWorld(x, y), e = $('#oznMeni'); e.innerHTML = OZNAKE.map((o, i) => `<button type="button" role="menuitem" data-i="${i}"><i aria-hidden="true">${o.ikona}</i>${o.ime}</button>`).join(''); e.classList.remove('mg-hidden');
+    const b = e.offsetWidth / 2 + 6, h = e.offsetHeight; e.style.left = Math.max(b, Math.min(this.cam.w - b, x)) + 'px'; e.style.top = (y - h - 26 > 60 ? y - h - 26 : y + 26) + 'px';
+    e.onclick = q => { const g = q.target.closest('[data-i]'); if (g) { this.soba.oznaci(+g.dataset.i, w.x, w.y); this.zapriOznake(); } }; clearTimeout(this.oznT); this.oznT = setTimeout(() => this.zapriOznake(), 6000);
+  }
+  zapriOznake() { clearTimeout(this.oznT); $('#oznMeni').classList.add('mg-hidden'); }
   /** Gumbi za hojo in namerjanje so skupni vsem tekmam: element se zamenja s kopijo brez starih poslušalcev. */
   wire() {
     const fresh = id => { const a = $(id), b = a.cloneNode(true); a.replaceWith(b); return b; };
@@ -76,12 +105,25 @@ export class Tekma {
   }
   /** 'samo' izbere po napravi in se ob počasnem izrisu zniža. */
   kakovost(k) { this.izbira = k; this.raven = KAKOVOST[k] ? k : samodejna.raven; this.view.kakovost(this.raven); samodejna.m.reset(); }
-  nastaviZvok(on, tiho) { this.zvokOn = on; this.zvok.set(on); const b = $('#btnSound'); b.textContent = on ? '🔊' : '🔇'; b.setAttribute('aria-label', on ? 'Izklopi zvok' : 'Vklopi zvok'); b.setAttribute('aria-pressed', on); if (!tiho) this.on.nastavi?.('zvok', on); }
-  armory() { if (!this.waiting && !this.paused && this.s.stage === 'poteza') this.hud.armory(this.s, id => this.vnos.cmd({ k: 'orozje', id })); }
+  /** Telefon ob TV-ju ima svojo nastavitev: 'opozorila' (na vrsti si, zadnje sekunde) → 'vse' → 'nic'. Drugje da ali ne. */
+  nastaviZvok(on, tiho) {
+    const krm = this.zaslon === 'krmilnik', n = on === true ? 'vse' : on || 'nic', b = $('#btnSound'), napis = { vse: 'Zvok je vklopljen', opozorila: 'Samo opozorila, zvok igra TV', nic: 'Zvok je izklopljen' }[n]; if (krm) this.zvokKrm = n; else this.zvokOn = !!on;
+    this.zvok.set(n); b.textContent = { vse: '🔊', opozorila: '🔔', nic: '🔇' }[n]; b.setAttribute('aria-label', napis + ', zamenjaj'); b.title = napis;
+    if (!tiho) { this.on.nastavi?.(krm ? 'zvokKrm' : 'zvok', krm ? n : !!on); if (krm) this.hud.hint(napis, 1600); }
+  }
+  armory() {
+    const s = this.s, m = this.soba?.sedez ?? -1;
+    if (m >= 0 && this.zaslon !== 'tv' && !this.paused && !this.pon && s.stage !== 'konec' && activeUnit(s)?.team !== m && s.units.some(u => u.team === m && u.m !== 'ven')) { this.hud.armory(s, id => { this.vnaprej = this.vnaprej === id ? null : id; this.bar.izbrano(this.vnaprej); }, { ekipa: m, id: this.vnaprej }); return; }
+    this.mojaOmarica();
+  }
+  mojaOmarica() { if (!this.waiting && !this.paused && this.s.stage === 'poteza') this.hud.armory(this.s, id => this.vnos.cmd({ k: 'orozje', id })); }
 
   /* ---------- predaja, premor, konec ---------- */
   handover() {
-    this.waiting = true; this.vnos.reset(); this.hud.closeArmory(); this.cam.recenter(); this.cam.zoom = 1; this.rez.reset();
+    this.waiting = true; this.vnos.reset(); this.zapriOznake();
+    // ob TV-ju si igralec med čakanjem lahko sam ogleduje karto; pogled dobi nazaj ob svoji potezi
+    const moja = !this.soba || this.potek.vir.vrsta === 'clovek'; this.rez.prosto = !moja && this.zaslon === 'krmilnik' && this.cam.manual; if (moja) this.hud.closeArmory();
+    if (!this.rez.prosto) { this.cam.recenter(); this.cam.zoom = 1; } this.rez.reset();
     this.vodja();
     if (this.soba || this.bot || (this.s.cfg.vadba && this.s.turn > 1)) this.waiting = false;
     // en sam človek: naprave ni treba predajati
@@ -93,17 +135,17 @@ export class Tekma {
   /** Kdo vodi potezo: vrstica bota ali sobe in gumbi (tudi po prevzemu sredi poteze). */
   vodja() {
     const u = activeUnit(this.s), b = this.bot, sme = this.smeHitro;
-    $('#botbar').classList.toggle('mg-hidden', !sme); $('#play').classList.toggle('is-bot', this.soba ? this.potek.vir.vrsta !== 'clovek' : !!b);
-    this.imeBota = b && u ? `${OBRAT[this.s.teams[u.team].obrat].ime} · ${b.tezavnost}` : ''; this.napisBota();
+    const izven = !!this.soba?.samoBoti; $('#botbar').classList.toggle('mg-hidden', !sme && !(izven && this.zaslon !== 'tv')); $('#btnHitro').classList.toggle('mg-hidden', izven); $('#btnPreskoci').classList.toggle('mg-hidden', izven && !sme); $('#btnPreskoci').textContent = izven ? 'Preskoči na podelitev' : 'Preskoči'; $('#play').classList.toggle('is-bot', this.soba ? this.potek.vir.vrsta !== 'clovek' : !!b);
+    this.imeBota = !u ? '' : izven ? 'Igrajo samo še boti, 2×' : `${OBRAT[this.s.teams[u.team].obrat].ime}${b ? ' · ' + b.tezavnost : ''}`; this.napisBota();
     if (!this.soba) return;
     this.hud.boti = this.soba.boti.map(q => !!q);
     const kljuc = this.potek.vir.vrsta === 'clovek' && this.s.stage !== 'konec' ? `${this.s.turn}` : '';
-    if (this.mojaPrej && !kljuc && this.mojaPrej === String(this.s.turn)) { this.vnos.reset(); this.hud.closeArmory(); this.hud.hint('Povezava je zastala, tvojo potezo nadaljuje bot', 3200); }
-    else if (kljuc && kljuc !== this.mojaPrej) { this.vnos.reset(); this.hud.hint(`Na vrsti si: ${u.name}`, 2600); this.zvok.play('prijava', 1); try { if (navigator.userActivation?.hasBeenActive ?? true) navigator.vibrate?.([90, 60, 90]); } catch { /* brez vibriranja */ } }
+    if (this.mojaPrej && !kljuc && this.s.stage !== 'konec' && this.mojaPrej === String(this.s.turn)) { this.vnos.reset(); this.hud.closeArmory(); this.hud.hint('Povezava je zastala, tvojo potezo nadaljuje bot', 3200); }
+    else if (kljuc && kljuc !== this.mojaPrej) { this.vnos.reset(); this.hud.hint(`Na vrsti si: ${u.name}`, 2600); this.zvok.opozori('prijava', 1); try { if (navigator.userActivation?.hasBeenActive ?? true) navigator.vibrate?.([90, 60, 90]); } catch { /* brez vibriranja */ } }
     this.mojaPrej = kljuc; this.bar.osvezi(this.s);
   }
   napisBota() { const t = this.imeBota + (this.bot?.misliSe ? ' razmišlja' : ''), e = $('#botIme'); if (e.textContent !== t) e.textContent = t; }
-  pospesi(n = this.potek.hitro === 2 ? 1 : 2) { this.potek.hitro = n; $('#btnHitro').setAttribute('aria-pressed', n === 2); }
+  pospesi(n = $('#btnHitro').getAttribute('aria-pressed') === 'true' ? 1 : 2) { if (this.soba) this.soba.tempo(n); else this.potek.hitro = n; $('#btnHitro').setAttribute('aria-pressed', n === 2); }
   card() {
     const s = this.s, u = activeUnit(s), t = s.teams[u.team], o = OBRAT[t.obrat];
     if (s.cfg.vadba) { this.hud.over(`<div class="al-card" style="--c:${o.barva}"><small>Vadba</small><h2>Sam na karti</h2><p>Vsa orožja, brez ure in brez dviga vode.</p><button type="button" class="mg-btn mg-btn--primary mg-btn--big" data-do="start">Začni</button></div>`, { start: () => this.begin() }, { light: true }); return; }
@@ -129,13 +171,14 @@ export class Tekma {
   zamenjan() {
     this.prev.clear(); this.ev = []; this.freeze = 0; this.view.pocisti(); this.rez.reset(); this.cam.recenter();
     if (this.pon) { this.pon = null; $('#replay').classList.add('mg-hidden'); $('#play').classList.remove('is-replay'); }
-    clearTimeout(this.endT); if (!this.paused) this.hud.closeOver();
+    clearTimeout(this.endT); if (!this.paused) this.hud.closeOver(); this.koncano = false;
     if (this.s.stage === 'konec') this.endT = setTimeout(() => this.finish(), 300);
     this.vodja();
   }
   /** Po zadnjem zadetku: počasna ponovitev iz zapisa, nato razglasitev. Pri omejenem gibanju je ni. */
   ponovi() {
     if (this.dead || this.paused) return;
+    if (this.zaslon === 'krmilnik') { this.finish(); return; }          // ponovitev je na TV-ju, telefon pokaže svoj izid
     const p = this.cam.calm || this.s.cfg.vadba ? null : new Ponovitev(this.potek.posnetek, this.potek.zapis);
     if (!p || p.konec) { this.finish(); return; }
     this.pon = p; this.acc = 0; this.prev.clear(); this.view.pocisti(); this.rez.reset(); this.cam.recenter(); this.cam.zoom = 1;
@@ -149,22 +192,31 @@ export class Tekma {
   }
   finish() {
     if (this.dead) return;
-    $('#botbar').classList.add('mg-hidden');
+    const prvic = !this.koncano; this.koncano = true; $('#botbar').classList.add('mg-hidden'); this.zapriOznake(); this.hud.closeArmory();
     const s = this.s, w = s.winner, isto = nakljucna(s.map), again = { again: () => this.on.again(true), isto: () => this.on.again(false), koda: () => kopiraj(s.map), exit: () => this.on.exit(), lobi: () => this.on.lobi() };
     const gumba = this.soba ? `<div class="mg-row" style="justify-content:center"><button type="button" class="mg-btn mg-btn--primary" data-do="again" data-host>Še ena tekma</button>${isto ? '<button type="button" class="mg-btn mg-hidden" data-do="isto" data-samohost>Isto ozemlje</button>' : ''}<button type="button" class="mg-btn" data-do="lobi">V lobby</button><button type="button" class="mg-btn mg-btn--ghost" data-do="exit">Zapusti</button></div>` : `<div class="mg-row" style="justify-content:center">${isto ? '<button type="button" class="mg-btn mg-btn--primary" data-do="again">Novo ozemlje</button><button type="button" class="mg-btn" data-do="isto">Isto ozemlje</button>' : '<button type="button" class="mg-btn mg-btn--primary" data-do="again">Še enkrat</button>'}<button type="button" class="mg-btn mg-btn--ghost" data-do="exit">Meni</button></div>`;
     const jaz = this.soba ? s.teams[this.soba.sedez] : this.ljudi === 1 && this.boti.length > 1 ? s.teams[this.boti.indexOf(null)] : null, poraz = jaz && w !== jaz.stran;
-    this.zvok.play(w >= 0 && !poraz ? 'zmaga' : 'izenaceno', 0.8);
+    if (prvic) this.zvok.play(w >= 0 && !poraz ? 'zmaga' : 'izenaceno', 0.8);
     if (s.cfg.vadba) { this.hud.over(`<div class="al-card"><h2>Konec vadbe</h2><p>Kovinar je odšel na malico.</p>${gumba}</div>`, again); return; }
     const zmag = s.units.find(u => s.teams[u.team].stran === w && u.m !== 'ven'); if (zmag) { this.cam.follow(zmag.x, zmag.y - 60, 3); this.cam.recenter(); }
+    if (jaz && this.zaslon === 'krmilnik') { this.hud.over(this.mojIzid(jaz, gumba), again); this.on.konec?.(); return; }
     const ekipna = isTeamGame(s), list = lestvica(s), prva = list[0], o = w >= 0 ? OBRAT[prva.ekipe[0].obrat] : null, ime = t => `<span style="color:${OBRAT[t.obrat].barva}" aria-hidden="true">${OBRAT[t.obrat].znak}</span> ${esc(imeEkipe(t))}`;
     const naslov = w < 0 ? 'Izenačeno!' : ekipna ? `${znakStrani(w)} Stran ${STRANI[w].znak} zmaga!` : `<span aria-hidden="true">${o.znak}</span> ${esc(imeEkipe(prva.ekipe[0]))} zmaga!`;
     this.hud.over(`<div class="al-card al-podelitev" style="--c:${ekipna && w >= 0 ? STRANI[w].barva : o?.barva || '#fff'}"><small>${jaz && w >= 0 ? (poraz ? 'Tokrat ni šlo · ' : 'Zmagal si · ') : ''}${s.round}. krog · ${s.turn}. poteza</small><h2>${naslov}</h2>
       <table class="al-stat"><tr><th></th><th>Ekipa</th><th>Škoda</th><th>Izločil</th><th>Ostali</th></tr>${list.map(q => q.ekipe.map((t, i) => `<tr class="${q.stran === w ? 'is-win' : ''}"><td>${i ? '' : (q.mesto === 1 && w >= 0 ? '🏆' : q.mesto + '.') + (ekipna ? ' ' + znakStrani(q.stran) : '')}</td><td>${ime(t)}</td><td>${t.st.dmg}</td><td>${t.st.out}</td><td>${s.units.filter(u => u.team === t.id && u.m !== 'ven').length}</td></tr>`).join('')).join('')}</table>
       <ul class="al-nagrade">${nagrade(s).map(n => `<li><i aria-hidden="true">${n.ikona}</i><span><small>${n.naslov}</small><b>${esc(n.kdo)}</b></span><em>${n.vrednost}</em></li>`).join('')}</ul>
-      ${gumba}${kodaHTML(s.map)}</div>`, again);
+      ${this.zaslon === 'tv' ? `<p class="al-tvnova">${esc(this.on.tvNapis?.() || '')}</p>` : gumba + kodaHTML(s.map)}</div>`, again);
     this.on.konec?.();
   }
-  destroy() { this.dead = true; cancelAnimationFrame(this.raf); clearTimeout(this.endT); $('#replay').classList.add('mg-hidden'); $('#play').classList.remove('is-replay', 'is-bot', 'is-soba'); this.bar?.destroy(); $('#botbar').classList.add('mg-hidden'); this.ac.abort(); this.vnos.destroy(); this.hud.closeOver(); this.hud.closeArmory(); this.zvok.destroy(); this.view.dispose(); }
+  /** Telefon ob TV-ju: samo svoj izid, lestvica je na TV-ju. */
+  mojIzid(t, gumba) {
+    const s = this.s, w = s.winner, o = OBRAT[t.obrat], q = lestvica(s).find(x => x.stran === t.stran), moje = nagrade(s).filter(n => n.ekipa === t.id);
+    return `<div class="al-card al-podelitev al-mojizid" style="--c:${o.barva}"><small>${s.round}. krog · ${s.turn}. poteza</small><h2>${w < 0 ? 'Izenačeno!' : w === t.stran ? '🏆 Zmaga!' : `${q.mesto}. mesto`}</h2>
+      <p><span aria-hidden="true">${o.znak}</span> ${esc(imeEkipe(t))}${isTeamGame(s) ? ` · stran ${STRANI[t.stran].znak}` : ''}</p>
+      <dl class="al-moje"><div><dt>Škoda</dt><dd>${t.st.dmg}</dd></div><div><dt>Izločil</dt><dd>${t.st.out}</dd></div><div><dt>V eni potezi</dt><dd>${t.st.naj}</dd></div></dl>
+      ${moje.length ? `<ul class="al-nagrade">${moje.map(n => `<li><i aria-hidden="true">${n.ikona}</i><span><b>${n.naslov}</b></span><em>${n.vrednost}</em></li>`).join('')}</ul>` : ''}${gumba}</div>`;
+  }
+  destroy() { this.dead = true; clearTimeout(this.misT); this.zapriOznake(); $('#play').classList.remove('is-tv', 'is-krmilnik', 'is-gumbi', 'is-svet', 'is-mis'); cancelAnimationFrame(this.raf); clearTimeout(this.endT); $('#replay').classList.add('mg-hidden'); $('#play').classList.remove('is-replay', 'is-bot', 'is-soba'); this.bar?.destroy(); $('#botbar').classList.add('mg-hidden'); this.ac.abort(); this.vnos.destroy(); this.hud.closeOver(); this.hud.closeArmory(); this.zvok.destroy(); this.view.dispose(); }
 
   /* ---------- zanka ---------- */
   /** Položaji pred korakom, za gladek izris med koraki. */
@@ -180,13 +232,13 @@ export class Tekma {
     const skrito = !!this.soba && (document.hidden || this.paused);        // v sobi tekma teče tudi brez slike
     for (const e of ev) {
       if (e.e === 'zavrnjeno' && !(this.soba && this.potek.vir.vrsta === 'omrezje')) this.hud.hint('Tu ne gre: ' + e.err, 1600);
-      if (e.e === 'poteza') this.handover();
+      if (e.e === 'poteza') { this.traj.poteza(s, this.vodiBot); this.handover(); }
       if (e.e === 'konec') { this.vodja(); this.endT = setTimeout(() => this.ponovi(), 1100); }
     }
     if (skrito) return;
     if (tiho) this.rez.dogodki(s, ev); else { this.pokazi(s, ev); this.zvok.odstevaj(s); }
     if (!s.cfg.vadba) { const o = this.kom.dogodki(s, ev); if (o) this.hud.obvesti(o); }
-    if (s.stage === 'poteza' && !s.cfg.vadba && !tiho) { const n = Math.ceil(s.clock / 60); if (n <= 5 && n !== this.tik) this.zvok.play('ura', this.potek.vir.vrsta === 'omrezje' ? 0.3 : 0.7, n === 1 ? 1.3 : 1); this.tik = n; }
+    if (s.stage === 'poteza' && !s.cfg.vadba && !tiho) { const n = Math.ceil(s.clock / 60); if (n <= 5 && n !== this.tik) { if (this.potek.vir.vrsta === 'clovek') this.zvok.opozori('ura', 0.7, n === 1 ? 1.3 : 1); else this.zvok.play('ura', this.potek.vir.vrsta === 'omrezje' && this.zaslon !== 'tv' ? 0.3 : 0.7, n === 1 ? 1.3 : 1); } this.tik = n; }
     this.ev.push(...ev);
   }
   frame(now) {
@@ -211,15 +263,27 @@ export class Tekma {
     } else if (playing && !this.soba) this.potek.naprej(dt);
     const ev = this.ev; this.ev = []; this.napisBota();
     const s = this.pon ? this.pon.s : this.s;
+    if (this.vnaprej && playing && this.potek.vir.vrsta === 'clovek' && s.stage === 'poteza') { const c = ukazVnaprej(s, this.soba.sedez, this.vnaprej); this.vnaprej = null; this.bar.izbrano(null); if (c) this.vnos.cmd(c); }
     if (s.stage !== 'konec') this.rez.gledaj(s, this.cam, vdt);
     this.cam.update(vdt || (this.paused ? 0 : dt));
     this.zvok.x = this.cam.x; this.zvok.sir = this.cam.w / this.cam.z;
     const aim = s.active >= 0 ? (this.pon || this.potek.vir.vrsta === 'omrezje' ? { a: s.units[s.active].a, p: s.teams[s.units[s.active].team].p } : { ...this.vnos.now, t: this.bot ? this.bot.mesto : this.vnos.mesto }) : { a: 0, p: 0 };
     if (this.vnos.charge != null) aim.p = this.vnos.charge;
-    this.view.draw(s, ev, this.cam, { dt: vdt, mix: this.waiting ? 1 : this.pon ? Math.min(1, this.acc / STEP) : this.potek.mix, prev: this.prev, aim: { show: playing && !this.pon && !this.bot?.preskok && s.stage === 'poteza' && activeUnit(s).m !== 'vrv', p: aim.p, t: aim.t }, debug: this.debug });
+    const slep = this.brezSveta; if (slep !== this.slep) { this.slep = slep; $('#play').classList.toggle('is-svet', !slep); if (!slep) { this.view.pocisti(); this.rez.reset(); this.cam.recenter(); } }
+    if (slep) this.ploscad(s, aim, playing); else this.view.draw(s, ev, this.cam, { dt: vdt, mix: this.waiting ? 1 : this.pon ? Math.min(1, this.acc / STEP) : this.potek.mix, prev: this.prev, aim: { show: playing && !this.pon && !this.bot?.preskok && s.stage === 'poteza' && activeUnit(s).m !== 'vrv', p: aim.p, t: aim.t }, debug: this.debug });
     const jaz = playing && !this.pon && this.potek.vir.vrsta === 'clovek';
     this.hud.update(s, aim, { active: jaz }); $('#btnUmik').classList.toggle('mg-hidden', !(jaz && s.stage === 'umik' && !this.waiting));
-    this.bar?.sproti(s);
-    if (this.izbira === 'samo' && !document.hidden) { const k = samodejna.add(dt); if (k) this.view.kakovost(this.raven = k); }
+    if (this.soba) { this.bar.sproti(s); if (!slep) this.view.napisi.oznake(this.pon ? [] : this.soba.oznake.map(o => ({ ...o, ...OZNAKE[o.i], kdo: imeEkipe(s.teams[o.sedez]) })), this.cam); if (this.debug) this.izmeri(now); }
+    if (this.izbira === 'samo' && !document.hidden && !slep) { const k = samodejna.add(dt); if (k) this.view.kakovost(this.raven = k); }
+  }
+  /** Ploščad »Samo gumbi«: kazalec kaže smer, dolžina moč. */
+  ploscad(s, aim, playing) {
+    const u = activeUnit(s), moja = playing && this.potek.vir.vrsta === 'clovek' && s.stage === 'poteza', e = $('#ploscad'); e.classList.toggle('is-on', moja); if (!moja || !u) return;
+    e.style.setProperty('--kot', `${(-aim.a * 360 / 1024).toFixed(1)}deg`); e.style.setProperty('--moc', (aim.p / 100).toFixed(2));
+  }
+  /** ?debug=1: zamik slike za vodjo poteze (medpomnilnik + pol poti po omrežju). */
+  izmeri(now) {
+    if (now < (this.meriOb || 0)) return; this.meriOb = now + 3000; this.soba.meri();
+    const z = this.soba.zamik, e = $('#debug'); e.classList.remove('mg-hidden'); e.textContent = z.medpomnilnik == null ? 'Zamik: še ni meritve' : `Zamik za vodjo ~${z.medpomnilnik + (z.pot || 0)} ms (predvajanje ${z.medpomnilnik}, omrežje ${z.pot ?? '?'}) · zastojev ${z.zastojev}`;
   }
 }

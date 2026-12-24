@@ -11,7 +11,7 @@ const TURN = { tipke: { wait: 6, from: 2, acc: 0.15, max: 7 }, dotik: { wait: 14
 const norm = a => ((a % 1024) + 1024) % 1024;
 
 export class Vnos {
-  /** h: { state(), cam, active(): sme igralec igrati, onArmory(), onHint(txt), onLock(bool), onStart(): tipka med predajo, korakMeri: največ en ukaz meri na toliko korakov (soba 3 = 20× na sekundo) } */
+  /** h: { state(), cam, active(): sme igralec igrati, onArmory(), onHint(txt), onLock(bool), onStart(): tipka med predajo, onMesto(x, y): klik ali držanje prsta na karti med čakanjem, korakMeri: največ en ukaz meri na toliko korakov (soba 3 = 20× na sekundo) } */
   constructor(canvas, h) {
     this.c = canvas; this.h = h; this.held = new Map(); this.q = []; this.aim = null; this.charge = null; this.locked = false; this.pw = 0; this.hold = 0; this.frac = 0; this.src = 'tipke';
     this.ptr = new Map(); this.offs = [];
@@ -24,7 +24,7 @@ export class Vnos {
     on(canvas, 'wheel', e => { e.preventDefault(); const p = this.at(e); h.cam.zoomAt(Math.exp(-e.deltaY * 0.0012), p.x, p.y); }, { passive: false });
   }
   destroy() { this.offs.forEach(f => f()); }
-  clear() { this.shift = false; this.held.clear(); this.charge = null; this.pw = 0; this.ptr.clear(); }
+  clear() { clearTimeout(this.drzi); this.shift = false; this.held.clear(); this.charge = null; this.pw = 0; this.ptr.clear(); }
   /** Nova poteza: brez ostankov prejšnje. */
   reset() { this.clear(); this.q = []; this.aim = null; this.t = null; this.konec = false; this.lock(false); }
   lock(v) { if (this.locked !== v) { this.locked = v; this.h.onLock?.(v); } }
@@ -104,6 +104,8 @@ export class Vnos {
     if (mode === 'mesto') this.naTocko(p, e.pointerType === 'mouse' ? 0 : 46);       // pod prstom se mesto ne vidi
     this.src = e.pointerType === 'mouse' ? 'miska' : 'dotik';
     this.ptr.set(e.pointerId, { ...p, x0: p.x, y0: p.y, mode, btn: e.button, moved: false, old: this.ready ? { ...this.now } : null, was: this.locked });
+    clearTimeout(this.drzi);
+    if (mode === 'pogled' && e.pointerType !== 'mouse' && this.ptr.size === 1) this.drzi = setTimeout(() => { const q = this.ptr.get(e.pointerId); if (q && !q.moved && q.mode === 'pogled') { q.moved = true; this.h.onMesto?.(q.x, q.y); } }, 420);
     if (this.ptr.size === 2 && e.pointerType !== 'mouse') {        // drugi prst: pogled namesto namerjanja
       for (const q of this.ptr.values()) { if (q.mode === 'meri' && q.moved && q.old) { this.aim = q.old; this.lock(q.was); } q.mode = 'prsta'; }
     }
@@ -137,6 +139,7 @@ export class Vnos {
     if (q && !cancel && q.mode === 'mesto') { if (e.pointerType === 'mouse' && this.naMesto) this.fire(); return; }
     if (!q || cancel || q.moved || q.mode === 'prsta') return;
     if (q.btn === 2) { this.h.onArmory(); return; }
+    if (q.mode === 'pogled' && e.pointerType === 'mouse' && q.btn === 0) this.h.onMesto?.(q.x, q.y);
     if (q.mode !== 'meri' || e.pointerType !== 'mouse') return;       // dotik nikoli ne ustreli sam
     if (!this.weapon.moc || this.locked) this.fire(); else this.h.onHint('Potegni za smer in moč ali drži preslednico');
   }

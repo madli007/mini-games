@@ -3,22 +3,25 @@ const VZORCI = ['korak1', 'korak2', 'korak3', 'korak4', 'kovina', 'zemlja', 'kam
 const TON = { korak1: [160, 0.04], korak2: [140, 0.04], korak3: [260, 0.03], korak4: [230, 0.03], kovina: [820, 0.12], zemlja: [110, 0.09], kamenje: [90, 0.2], plosca: [300, 0.25], udarec: [80, 0.18], padec: [100, 0.14], zebelj: [500, 0.1], kljuka: [1200, 0.08], klik: [500, 0.04], izbira: [640, 0.06], ura: [900, 0.05], poteza: [660, 0.18], zmaga: [660, 0.7], izenaceno: [330, 0.7], rondela: [1100, 0.2], les: [210, 0.12], poberi: [780, 0.16], zavrnjeno: [190, 0.14], prijava: [600, 0.25], pisk: [980, 0.1] };
 
 export class Zvok {
-  constructor(on = true) { this.on = on; this.ctx = null; this.buf = {}; this.last = {}; this.x = 800; this.sir = 800; this.odpri = () => this.unlock(); for (const t of ['pointerdown', 'keydown']) addEventListener(t, this.odpri, { capture: true }); this.unlock(); }
+  /** nacin: 'vse' | 'opozorila' (samo opozori(): na vrsti si, zadnje sekunde) | 'nic' */
+  constructor(on = true) { this.set(on); this.ctx = null; this.buf = {}; this.last = {}; this.x = 800; this.sir = 800; this.odpri = () => this.unlock(); for (const t of ['pointerdown', 'keydown']) addEventListener(t, this.odpri, { capture: true }); this.unlock(); }
   /** Brskalnik zvok dovoli šele po dejanju igralca. */
   unlock() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return; }
     if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     try {
       const c = this.ctx = new AudioContext();
-      this.out = c.createGain(); this.out.gain.value = this.on ? 0.75 : 0;
+      this.out = c.createGain(); this.out.gain.value = this.nacin === 'nic' ? 0 : 0.75;
       const k = c.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 5; this.out.connect(k).connect(c.destination);
       const b = this.sum = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       for (const n of VZORCI) fetch(new URL(`../sounds/${n}.ogg`, import.meta.url)).then(r => (r.ok ? r.arrayBuffer() : Promise.reject())).then(a => c.decodeAudioData(a)).then(q => { this.buf[n] = q; }).catch(() => {});
     } catch { this.ctx = null; }
   }
-  set(on) { this.on = on; if (this.ctx) this.out.gain.setTargetAtTime(on ? 0.75 : 0, this.ctx.currentTime, 0.03); }
+  set(on) { const n = on === true ? 'vse' : on || 'nic'; this.nacin = n; this.on = n === 'vse'; if (this.ctx) this.out.gain.setTargetAtTime(n === 'nic' ? 0 : 0.75, this.ctx.currentTime, 0.03); }
   /** Izhod z glasnostjo in lego glede na kamero. */
   izhod(v, x) { const c = this.ctx, g = c.createGain(); g.gain.value = v; if (x == null) { g.connect(this.out); return g; } const p = c.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, (x - this.x) / this.sir)); g.connect(p).connect(this.out); return g; }
+  /** Zvok, ki ga ima tudi telefon ob TV-ju. */
+  opozori(n, v = 1, rate = 1) { if (this.nacin === 'nic') return; const on = this.on; this.on = true; this.play(n, v, rate); this.on = on; }
   play(n, v = 1, rate = 1, x) {
     if (!this.ctx || !this.on || this.ctx.state !== 'running') return;
     const t = this.ctx.currentTime; if (t - (this.last[n] ?? -1) < 0.045) return; this.last[n] = t;

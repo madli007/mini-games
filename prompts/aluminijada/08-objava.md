@@ -1,6 +1,6 @@
 # Aluminijada 08 — nagrade, uvod in objava
 
-> **Stanje:** ⬜ pripravljeno 24. 12. 2026.
+> **Stanje:** ⬜ pripravljeno 24. 12. 2026, predpogoja 06 in 07 sta ✅. Pred začetkom v dnevnik `NACRT.md` zapiši odgovore z večera s prijatelji.
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/08-objava.md.«**

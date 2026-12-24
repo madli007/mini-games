@@ -7,7 +7,8 @@ import { WEAPON } from '../data/weapons.js';
 const vaga = e => 1 + (e.r || 0) / 60 + (e.hits || []).reduce((n, h) => n + h[1], 0);
 
 export class Reziser {
-  constructor() { this.reset(); }
+  /** tv = širši prizor in pregled karte ob začetku poteze; prosto = igralec si med čakanjem sam ogleduje karto. */
+  constructor() { this.tv = false; this.prosto = false; this.reset(); }
   reset() { this.fokus = null; this.cilj = null; this.n = 0; this.cakanje = 0; }
   /** Dogodki koraka: pomembnejši pok prevzame pogled, manjši ga ne. */
   dogodki(s, list) {
@@ -40,15 +41,16 @@ export class Reziser {
       // če oba ne gresta v kader, ima prednost izstrelek
       const kx = Math.min(0.5, w * 0.32 / auto / Math.max(1, dx)), ky = Math.min(0.5, h * 0.3 / auto / Math.max(1, dy));
       cam.follow(q.x + (c.x - q.x) * kx, q.y + (c.y - q.y) * ky, 6);
-      cam.manual = false;
+      if (!this.prosto) cam.manual = false;
     } else {
       this.cilj = null;
       if (this.fokus && !(fly && this.fokus.t < 0.6)) { auto = 1.12; cam.follow(this.fokus.x, this.fokus.y - 24, 6); }
       else if (!fly && s.stage === 'umiritev' && s.items.some(i => i.t > 0)) { const i = s.items.find(v => v.t > 0); cam.follow(i.x, i.y - 30, 5); }
       else if (fly) cam.follow(fly.x, fly.y - 20, 7);
       else if (u && s.stage !== 'umiritev') cam.follow(u.x + (u.m === 'vrv' ? u.vx * 0.15 : u.dir * 25), u.y - 40, u.m === 'vrv' ? 7 : 4.5);
-      if (s.stage === 'priprava') cam.manual = false;
+      if (s.stage === 'priprava' && !this.prosto) cam.manual = false;
     }
+    if (this.tv && !q) auto = this.fokus ? 1 : s.stage === 'priprava' || s.stage === 'dogodek' ? 0.68 : s.stage === 'poteza' ? 0.9 : 0.85;
     cam.autoGoal = auto;
   }
 }

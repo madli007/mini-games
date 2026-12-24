@@ -11,14 +11,20 @@ import { drugo, IZBIRE_KART, kodaIz, kopiraj, narisiPredoglede, predogledHTML } 
 import { createSeja } from './protokol.js';
 import { potrdi, prazen, premesaj, privzeteNast, sedezi, uredi } from './razpored.js';
 import { poslusaj, ura } from './ura.js';
+import { odloca, zaslon as vlogaZaslona, ZAMIK } from './vloge.js';
 import { oknoHTML, osvezi } from './posodobitev.js';
 
-const NAST = 'aluminijada:soba-nast', NAJ = 10, SPOROCILA = ['zacetek', 'vnos', 'izid', 'prevzem', 'daj', 'posnetek', 'utrip', 'grem', 'vzklik', 'star'];
+const NAST = 'aluminijada:soba-nast', NAJ = 10, SPOROCILA = ['zacetek', 'vnos', 'izid', 'prevzem', 'daj', 'posnetek', 'utrip', 'grem', 'vzklik', 'star', 'oznaka', 'tempo', 'odmev'], TV_ODHOD = 3000, TV_LOBBY = 45000;
 const novId = () => Math.random().toString(36).slice(2, 10), $ = s => document.querySelector(s), { esc } = ui;
 
-/** o: { el: element lobbyja, zaslon('menu' | 'soba' | 'play'), meni(): nazaj v meni, moznosti() → { zvok, kakovost, debug, nastavi }, slabo: { zamik, izguba } | null } */
+/** o: { el: element lobbyja, zaslon('menu' | 'soba' | 'play'), meni(): nazaj v meni, moznosti() → { zvok, zvokKrm, gumbi, kakovost, debug, nastavi }, slabo: { zamik, izguba } | null } */
 export function createSoba({ el, zaslon, meni, moznosti, slabo = null }) {
-  let room = null, seja = null, tekma = null, Tekma = null, nalaganje = null, lobby = null, plosca = null, offs = [], tik = null, r = prazen(), nast = null, sam = false, konecOb = 0, zacetaOb = 0, neuspeh = false, isto = null, igrano = '';
+  let room = null, seja = null, tekma = null, Tekma = null, nalaganje = null, lobby = null, plosca = null, offs = [], tik = null, r = prazen(), nast = null, sam = false, konecOb = 0, zacetaOb = 0, neuspeh = false, isto = null, igrano = '', tvOb = -1e9, lobbyOb = 0, vodEl = null;
+  /** TV je v sobi, dokler ga vidimo, in še trenutek po odhodu (kratka prekinitev ne zamenja pogleda). */
+  const vloga = () => { const T = Date.now(); if (room?.players.some(p => p.device)) tvOb = T; return vlogaZaslona({ tv: hub.tvView(), tvTu: T - tvOb < TV_ODHOD, sedez: seja ? seja.sedez >= 0 : true }); };
+  /** Kdo začne tekmo in izbira nastavitve: host ali, če je ta TV, prvi igralec na svojem telefonu. */
+  const vodilni = () => (room ? odloca(room.hostId, room.seatPlayers()) : null), smem = () => !!room && (room.isHost || vodilni() === hub.userId);
+  const ime = id => room?.players.find(p => p.id === id)?.nickname || 'host';
   const napaka = async e => {
     if (e.code === 'guest') return;                                    // hub je že pokazal svoje okno
     const t = { room_full: 'Soba je polna.', room_started: 'Igra v tej sobi se je že začela.', room_not_found: 'Soba s to kodo ne obstaja.' }[e.code] || e.message;
@@ -52,10 +58,17 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null }) {
       })),
       q.on('izbira', (p, od) => { if (!q.isHost || !p) return; r = potrdi(r, od, p, q.seatPlayers(), nast); razposlji(); }),
       q.on('razpored', (p, od) => { if (od !== q.hostId || od === hub.userId || !p?.r) return; r = p.r; nast = { ...privzeteNast(), ...p.nast }; narisi(); }),
+      q.on('zelja', (p, od) => {                                         // host je TV: odloča prvi igralec s telefona
+        if (!q.isHost || !p || od !== vodilni()) return;
+        if (p.a === 'nast' && p.nast && lobby) { nast = { ...nast, ...p.nast }; if (!jeIzbiraKarte(nast.map)) nast.map = 'auto'; novaIzbira(); }
+        else if (p.a === 'mesaj' && lobby) { r = premesaj(r, q.seatPlayers(), nast); razposlji(); }
+        else if (p.a === 'zacni' && lobby) q.start(nastavitveSobe()).catch(e => ui.toast(e.message));
+        else if (p.a === 'nova' && konecOb) nova(!!p.novo);
+      }),
       q.onStart(s => { if (s.gid) odpri(s, false); }),
       q.on('status', st => { if (st === 'lobby' && seja?.star) pokaziLobby(); }),
       q.on('hostChanged', ({ hostId }) => {
-        if (hostId === hub.userId) { if (lobby) { r = potrdi(r, '', null, q.seatPlayers(), nast); razposlji(); } else ui.toast('Host je odšel, tekmo vodiš ti.', { icon: '👑' }); } else if (lobby) q.send('izbira', {});
+        if (hostId === hub.userId) { if (lobby) { r = potrdi(r, '', null, q.seatPlayers(), nast); razposlji(); } else if (!hub.tvView()) ui.toast('Host je odšel, tekmo vodiš ti.', { icon: '👑' }); } else if (lobby) q.send('izbira', {});
       }),
       q.onPlayers(() => { if (!lobby) return; if (q.isHost) razposlji(); else narisi(); }),
       q.on('kicked', () => { pocisti(); ui.toast('Host te je odstranil iz sobe.', { icon: '🚪' }); meni(); }),
@@ -66,7 +79,7 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null }) {
   function zapriTekmo() { tekma?.destroy(); tekma = null; }
   function pocisti() {
     tik?.stop(); offs.forEach(f => f()); lobby?.destroy(); zapriTekmo(); seja?.odklopi();
-    room = seja = lobby = plosca = tik = null; offs = []; konecOb = 0;
+    room = seja = lobby = plosca = vodEl = tik = null; tvOb = -1e9; el.classList.remove('al-tvlobby', 'al-krmlobby'); offs = []; konecOb = 0;
   }
   async function zapusti() { const q = room; seja?.zapusti(); pocisti(); sam = false; meni(); await q?.leave(); }
 
@@ -76,32 +89,44 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null }) {
     lobby?.destroy(); zapriTekmo(); if (seja?.star) seja = null;
     zaslon('soba'); if (room.isHost && nast.seme === igrano) nast.seme = novoSeme();            // odigrano ozemlje se ne ponovi samo od sebe
     if (sam) { sam = false; room.setWatching(false).catch(() => {}); }
-    lobby = ui.lobby(el, room, { minPlayers: 1, maxSeats: NAJ, watch: true, title: 'Aluminijada', onLeave: () => { pocisti(); sam = false; meni(); }, settingsForm: obrazec });
+    lobby = ui.lobby(el, room, { minPlayers: 1, maxSeats: NAJ, watch: true, tvDevice: true, title: 'Aluminijada', onLeave: () => { pocisti(); sam = false; meni(); }, settingsForm: obrazec });
+    el.classList.toggle('al-tvlobby', hub.tvView()); vodEl = null;
     plosca = document.createElement('section'); plosca.className = 'mg-card al-razpored';
     plosca.addEventListener('click', e => {
       const b = e.target.closest('[data-obrat], [data-stran], [data-mesaj], [data-a]'); if (!b || b.disabled) return;
-      if (b.dataset.a) { if (b.dataset.a === 'kopiraj') kopiraj(b.dataset.v); else if (room.isHost) { drugo(nast); novaIzbira(); } return; }
-      if (b.dataset.mesaj != null) { r = premesaj(r, room.seatPlayers(), nast); razposlji(); return; }
+      if (b.dataset.a) { if (b.dataset.a === 'kopiraj') kopiraj(b.dataset.v); else if (smem()) { drugo(nast); novaIzbira(); } return; }
+      if (b.dataset.mesaj != null) { if (!room.isHost) { room.send('zelja', { a: 'mesaj' }); return; } r = premesaj(r, room.seatPlayers(), nast); razposlji(); return; }
       izberi(b.dataset.obrat ? { obrat: b.dataset.obrat } : { stran: +b.dataset.stran });
     });
     lobby.el.append(plosca);
     if (room.isHost) razposlji(); else { narisi(); room.send('izbira', {}); }
   }
   const izberi = q => { if (room.isHost) { r = potrdi(r, hub.userId, q, room.seatPlayers(), nast); razposlji(); } else room.send('izbira', q); };
-  /** Host je spremenil karto: shrani, pokaži vsem in uskladi polja obrazca. */
-  function novaIzbira() { S.save(NAST, nast); const e = el.querySelector('[data-n="map"]'); if (e) e.innerHTML = kartniSeznam(); razposlji(); }
+  /** Nove nastavitve: host jih razpošlje, prvi igralec ob TV-ju pa jih pošlje hostu. */
+  function uveljavi() { S.save(NAST, nast); if (room.isHost) { r = potrdi(r, '', null, room.seatPlayers(), nast); razposlji(); } else { room.send('zelja', { a: 'nast', nast }); narisi(); } }
+  /** Sprememba karte uskladi še polja obrazca. */
+  function novaIzbira() { const e = el.querySelector('[data-n="map"]'); if (e) e.innerHTML = kartniSeznam(); uveljavi(); }
+  /** Host je TV: prvi igralec dobi nastavitve in gumb za začetek na telefon. */
+  function vodja() {
+    const treba = smem() && !room.isHost; if (treba === !!vodEl) return;
+    if (!treba) { vodEl.remove(); vodEl = null; return; }
+    vodEl = document.createElement('section'); vodEl.className = 'mg-card mg-stack al-vodi'; vodEl.innerHTML = '<h2 class="mg-title" style="margin:0">Tekmo začneš ti</h2><p class="mg-muted">TV je samo zaslon, zato nastavitve in začetek vodi prvi igralec.</p><div></div><button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block">Začni tekmo</button>';
+    obrazec(vodEl.querySelector('div')); vodEl.lastChild.onclick = e => { e.target.disabled = true; setTimeout(() => { e.target.disabled = false; }, 2500); room.send('zelja', { a: 'zacni' }); };
+    plosca.before(vodEl);
+  }
   const kartniSeznam = () => [...IZBIRE_KART, ...(beri(nast.map) ? [[nast.map, `Koda: ${karta(nast.map).ime}`]] : [])].map(([v, t]) => `<option value="${v}" ${nast.map === v ? 'selected' : ''}>${t}</option>`).join('');
   function narisi() {
     if (!lobby || !plosca) return;
+    vodja(); el.classList.toggle('al-krmlobby', !hub.tvView() && room.players.some(p => p.device));
     const igralci = room.seatPlayers(), { p, n, strani, mesta, c } = uredi(r, igralci, nast), jaz = mesta.find(m => m.uid === hub.userId), ljudi = new Set(mesta.filter(m => m.uid).map(m => m.obrat));
     const znak = i => `<i class="al-stran al-stran--b" style="--s:${STRANI[i].barva}">${STRANI[i].znak}</i>`, vrsta = c.ekipna || p.id === 'meri' ? [...mesta].sort((a, b) => a.stran - b.stran) : mesta;
     const poln = i => p.n && mesta.filter(m => m.uid && m.stran === i && m.uid !== hub.userId).length >= mesta.filter(m => m.stran === i).length;
     const f = document.activeElement?.dataset || {}, html = `<div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Ekipe</h2><span class="mg-badge">${p.ime} · ~${Math.max(1, Math.round(c.ocena.min))} min</span></div>
       <ul class="al-ekipe">${vrsta.map(m => { const o = OBRAT[m.obrat]; return `<li style="--c:${o.barva}" class="${m.uid === hub.userId ? 'is-jaz' : ''}">${c.ekipna || p.id === 'meri' ? znak(m.stran) : ''}<span class="al-mesto"><b><i aria-hidden="true">${o.znak}&#xFE0E;</i> ${esc(o.ime)}</b><small>${m.uid ? esc(m.ime) + (m.uid === hub.userId ? ' (ti)' : '') : `🤖 ${TEZAVNOST[m.bot]?.ime || 'Bot'}`}</small></span></li>`; }).join('')}</ul>
       ${jaz ? `<span class="mg-label">Tvoj obrat</span><div class="al-obrati">${OBRATI.map(o => `<button type="button" style="--c:${o.barva}" data-obrat="${o.id}" aria-pressed="${jaz.obrat === o.id}" ${ljudi.has(o.id) && jaz.obrat !== o.id ? 'disabled' : ''}><i aria-hidden="true">${o.znak}&#xFE0E;</i> ${esc(o.ime)}</button>`).join('')}</div>
-      ${strani.length ? `<span class="mg-label">Tvoja stran</span><div class="al-obrati">${strani.map(i => `<button type="button" class="al-izbstran" style="--c:${STRANI[i].barva}" data-stran="${i}" aria-pressed="${jaz.stran === i}" ${poln(i) ? 'disabled' : ''}>Stran ${STRANI[i].znak}</button>`).join('')}${room.isHost && igralci.length > 1 ? '<button type="button" data-mesaj>🔀 Premešaj strani</button>' : ''}</div>` : ''}` : '<p class="mg-muted">Gledaš. Če želiš igrati, pritisni »Igram«.</p>'}
+      ${strani.length ? `<span class="mg-label">Tvoja stran</span><div class="al-obrati">${strani.map(i => `<button type="button" class="al-izbstran" style="--c:${STRANI[i].barva}" data-stran="${i}" aria-pressed="${jaz.stran === i}" ${poln(i) ? 'disabled' : ''}>Stran ${STRANI[i].znak}</button>`).join('')}${smem() && igralci.length > 1 ? '<button type="button" data-mesaj>🔀 Premešaj strani</button>' : ''}</div>` : ''}` : hub.tvView() ? `<p class="al-tvkdo">${!igralci.length ? 'Skeniraj kodo s telefonom ali vpiši kodo sobe.' : `Tekmo začne ${esc(ime(vodilni()))} na svoji napravi.`}</p>` : '<p class="mg-muted">Gledaš. Če želiš igrati, pritisni »Igram«.</p>'}
       ${p.id !== nast.postavitev ? `<p class="mg-muted">V izbrano postavitev ne gredo vsi, zato bo tekma: ${p.ime} (mest: ${n}).</p>` : ''}
-      <h2 class="mg-title" style="margin:0">Karta</h2>${predogledHTML(c.dejansko.map, room.isHost)}${beri(c.dejansko.map) ? `<p class="al-kodakarte"><span><code>${c.dejansko.map}</code></span><button type="button" class="mg-btn mg-btn--small mg-btn--ghost" data-a="kopiraj" data-v="${c.dejansko.map}">Kopiraj kodo</button></p>` : ''}`;
+      <h2 class="mg-title" style="margin:0">Karta</h2>${predogledHTML(c.dejansko.map, smem() && !hub.tvView())}${beri(c.dejansko.map) && !hub.tvView() ? `<p class="al-kodakarte"><span><code>${c.dejansko.map}</code></span><button type="button" class="mg-btn mg-btn--small mg-btn--ghost" data-a="kopiraj" data-v="${c.dejansko.map}">Kopiraj kodo</button></p>` : ''}`;
     if (plosca.dataset.h === html) return;
     plosca.dataset.h = html; plosca.innerHTML = html; narisiPredoglede(plosca);
     if (f.obrat || f.stran) plosca.querySelector(f.obrat ? `[data-obrat="${f.obrat}"]` : `[data-stran="${f.stran}"]`)?.focus({ preventScroll: true });
@@ -117,7 +142,7 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null }) {
     mest();
     box.onchange = e => {
       if (e.target.dataset.koda != null) { const id = kodaIz(e.target.value); if (id) { nast.map = id; e.target.value = ''; novaIzbira(); } else if (e.target.value.trim()) ui.toast('Te kode ne poznam. Primer: o:grici:m:k7f2q9'); return; }
-      const k = e.target.dataset.n; if (!k) return; nast[k] = ['postavitev', 'tez', 'map'].includes(k) ? e.target.value : +e.target.value; S.save(NAST, nast); mest(); r = potrdi(r, '', null, room.seatPlayers(), nast); razposlji(); };
+      const k = e.target.dataset.n; if (!k) return; nast[k] = ['postavitev', 'tez', 'map'].includes(k) ? e.target.value : +e.target.value; mest(); uveljavi(); };
     return nastavitveSobe;
   }
   const nastavitveSobe = () => ({ v: VERSION, gid: novId(), watch: true });
@@ -131,8 +156,8 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null }) {
     el.innerHTML = '<div class="mg-empty"><span class="mg-spin"></span> Pripravljam bojišče …</div>'; zaslon('soba');
     seja = createSeja({
       uid: hub.userId, gid, nazaj, shranjeno: staro?.gid === gid ? staro.g : null, hostId: () => q.hostId, present: () => q.players.map(p => p.id), send: (t, p) => q.send(t, p),
-      ustvari: () => { const v = sedezi(r, q.seatPlayers(), isto ? { ...nast, map: isto } : nast, novId()); isto = null; igrano = nast.seme; return v; }, clovek: clovek(() => (tekma && !tekma.dead ? tekma.vnos.sample() : null)), bot: (s, m, i) => new Bot(s, m.bot, spomin[i] ||= {}),
-      pripravljen: () => !!tekma || Date.now() - zacetaOb > 8000, shrani: g => S.save(kljuc, { gid, g }, 'session'), naStar: () => setTimeout(() => { if (seja?.gid === gid) zastarela(); }), naKonec: () => { konecOb = Date.now(); if (sam) { sam = false; q.setWatching(false).catch(() => {}); } },
+      ustvari: () => { const v = sedezi(r, q.seatPlayers(), isto ? { ...nast, map: isto } : nast, novId()); isto = null; igrano = nast.seme; return v; }, clovek: clovek(() => (tekma && !tekma.dead ? tekma.vnos.sample() : null)), bot: (s, m, i) => new Bot(s, m.bot, spomin[i] ||= {}), zamik: () => ZAMIK[vloga()], odloca: vodilni,
+      pripravljen: () => !!tekma || Date.now() - zacetaOb > 8000, shrani: g => S.save(kljuc, { gid, g }, 'session'), naStar: () => setTimeout(() => { if (seja?.gid === gid) zastarela(); }), naKonec: () => { konecOb = lobbyOb = Date.now(); if (sam) { sam = false; q.setWatching(false).catch(() => {}); } },
     });
     if (settings.v != null && settings.v !== VERSION) { seja.onMessage('utrip', { gid, v: settings.v, mandat: 1e9 }, q.hostId === hub.userId ? '' : q.hostId); return; }
     korak();
@@ -140,13 +165,13 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null }) {
   function pokaziTekmo() {
     const m = moznosti(); zaslon('play');
     try {
-      tekma = new Tekma({ seed: seja.gid, map: seja.s.map, teams: seja.sedezi }, { exit: zapusti, lobi: pokaziLobby, again: nova, nastavi: m.nastavi, konec: host }, { debug: m.debug, zvok: m.zvok, kakovost: m.kakovost, soba: seja });
+      tekma = new Tekma({ seed: seja.gid, map: seja.s.map, teams: seja.sedezi }, { exit: zapusti, lobi: pokaziLobby, again: nova, nastavi: m.nastavi, konec: host, tvNapis: () => `Novo tekmo začne ${ime(vodilni())} · koda sobe ${room.code}` }, { debug: m.debug, zvok: m.zvok, zvokKrm: m.zvokKrm, gumbi: m.gumbi, kakovost: m.kakovost, soba: seja, zaslon: vloga() });
       if (m.debug) window.alu = tekma;
     } catch (e) { console.error(e); ui.toast('Tekme ni bilo mogoče prikazati. Naprava mora podpirati WebGL.'); zapusti(); }
   }
-  /** Novo tekmo začne host; drugi čakajo ali gredo v lobby. */
-  const nova = novo => { if (!room?.isHost) return; if (novo) drugo(nast); isto = novo ? null : seja?.s?.map || null; room.start(nastavitveSobe()).catch(e => ui.toast(e.message)); };
-  const host = () => { const b = $('#over [data-host]'); if (b && room) { b.disabled = !room.isHost; const t = room.isHost ? 'Še ena tekma' : 'Čakam, da host začne novo'; if (b.textContent !== t) b.textContent = t; $('#over [data-samohost]')?.classList.toggle('mg-hidden', !room.isHost); } };
+  /** Novo tekmo začne host (ob TV-ju prvi igralec); drugi čakajo ali gredo v lobby. */
+  const nova = novo => { if (!room) return; if (!room.isHost) { if (smem()) room.send('zelja', { a: 'nova', novo }); return; } if (novo) drugo(nast); isto = novo ? null : seja?.s?.map || null; room.start(nastavitveSobe()).catch(e => ui.toast(e.message)); };
+  const host = () => { const b = $('#over [data-host]'); if (b && room) { b.disabled = !smem(); const t = smem() ? 'Še ena tekma' : `Novo začne ${ime(vodilni())}`; if (b.textContent !== t) b.textContent = t; $('#over [data-samohost]')?.classList.toggle('mg-hidden', !smem()); } };
   function zastarela() {
     zapriTekmo(); el.innerHTML = oknoHTML(); zaslon('soba');
     el.querySelector('[data-s="svez"]').onclick = e => { e.target.disabled = true; e.target.textContent = 'Osvežujem …'; osvezi(room.code); };
@@ -156,7 +181,9 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null }) {
     if (!seja || !room) return;
     seja.tick();
     if (!lobby && !tekma && !seja.star && seja.s) { if (Tekma) pokaziTekmo(); else if (neuspeh) { neuspeh = false; ui.toast('Prikaza ni bilo mogoče naložiti. Preveri povezavo in osveži stran.'); zapusti(); return; } }
+    if (tekma) { const v = vloga(); if (v !== tekma.zaslon) tekma.nastaviZaslon(v); }
     if (konecOb && tekma) host();
+    if (hub.tvView() && tekma && konecOb && Date.now() - lobbyOb > TV_LOBBY && room.status === 'lobby') { pokaziLobby(); return; }          // TV po podelitvi sam pokaže kodo sobe
     // po koncu je soba spet lobby, da lahko pridejo novi in se začne nova tekma
     if (konecOb && room.isHost && room.status === 'playing' && Date.now() - konecOb > 3000) { konecOb = Date.now() + 1e9; room.setStatus('lobby').catch(() => { konecOb = Date.now(); }); }
   }

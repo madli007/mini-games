@@ -1,0 +1,83 @@
+/* ALUMINIJADA — tv.css: TV pogled (lobby in tekma), telefon kot krmilnik, »Samo gumbi«, oznake soigralcev in čakanje. */
+
+/* ---------- TV: tekma; --e je velikost, ki je pri 1280 × 720 enaka 24 px ---------- */
+.al-play.is-tv { --e: max(24px, min(3.34vh, 1.9vw)); cursor: none; }
+.al-play.is-tv canvas { cursor: none; } .al-play.is-tv.is-mis, .al-play.is-tv.is-mis canvas { cursor: default; }
+.is-tv :is(.al-pad, .al-umik, .al-sobabar, .al-botbar) { display: none; }
+.is-tv .al-top > button { opacity: 0; pointer-events: none; transition: opacity .2s; } .is-tv.is-mis .al-top > button:not(#btnView) { opacity: 1; pointer-events: auto; }
+.is-tv .al-top > button { position: absolute; right: 0; top: calc(100vh - 70px); } .is-tv #btnSound { right: 52px; }
+.is-tv .al-teams, .is-tv .al-teams.is-many { max-width: none; width: 100%; flex: 1; margin: 0; display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--vrst, 2), auto); grid-template-columns: minmax(0, 23.5vw) minmax(0, 23.5vw); justify-content: space-between; gap: 5px; }
+.is-tv .al-team, .is-tv .is-many .al-team { grid-template-columns: minmax(0, 1fr) 21% calc(var(--e) * 1.75); font-size: var(--e); line-height: 1.12; padding: 2px 8px; gap: 8px; border-left-width: 7px; }
+.is-tv .is-many .al-team { grid-template-columns: minmax(0, 1fr) 15% calc(var(--e) * 1.75); }
+.is-tv .al-team__bar, .is-tv .is-many .al-team__bar { grid-row: auto; grid-column: auto; } .is-tv .al-team__bar i, .is-tv .is-many .al-team__bar i { height: calc(var(--e) * .55); }
+.is-tv .al-team s { display: inline; }
+.is-tv .al-mid { padding: 7px; } .is-tv .al-clock { font-size: calc(var(--e) * 2.5); min-width: calc(var(--e) * 3.4); } .is-tv .al-ura small { font-size: var(--e); }
+.is-tv .al-wind { padding: 4px 12px; column-gap: 10px; } .is-tv .al-wind small { font-size: var(--e); letter-spacing: .03em; } .is-tv .al-wind b { font-size: calc(var(--e) * 1.6); min-width: 1.3em; } .is-tv .al-wind__a i { width: calc(var(--e) * .62); height: var(--e); }
+.is-tv .al-tag { font-size: var(--e); } .is-tv .al-tag span { height: calc(var(--e) * 1.12); min-width: calc(var(--e) * 2.5); border-radius: 6px; } .is-tv .al-tag em { font-size: var(--e); line-height: calc(var(--e) * 1.12); }
+.is-tv .al-tag span u { width: calc(var(--e) * .85); font-size: calc(var(--e) * .8); } .is-tv .al-tag span:has(u) { padding-left: calc(var(--e) * 1.05); }
+.is-tv .al-tag__m { border-width: 13px; border-top-width: 18px; border-bottom-width: 0; }
+.is-tv .al-fly { font-size: calc(var(--e) * 1.25); -webkit-text-stroke-width: 6px; } .is-tv .al-fly.is-dmg { font-size: calc(var(--e) * 2); }
+.is-tv :is(.al-hint, .al-obv) { font-size: calc(var(--e) * 1.05); top: auto; bottom: calc(var(--e) * 3.6); padding: 8px 20px; max-width: 80vw; } .is-tv .al-hint.is-on ~ .al-obv { margin: 0 0 calc(var(--e) * 2.2); }
+.is-tv .al-vzklik { right: auto; left: calc(100% + 10px); font-size: calc(var(--e) * 2); } .is-tv .al-team:nth-child(n + 2):is(.al-team) .al-vzklik { left: 100%; }
+.al-tvbar { position: absolute; z-index: 4; left: 50%; bottom: max(14px, 2vh); transform: translateX(-50%); display: flex; align-items: baseline; gap: .6em; max-width: 94vw; padding: .3em .9em; border-radius: 12px; border-left: 8px solid var(--c, #fff); background: var(--pl); box-shadow: var(--rob); color: #fff; font: 700 var(--e, 24px)/1.25 var(--mg-font); white-space: nowrap; }
+.al-tvbar.mg-hidden { display: none; } .al-tvbar b { font-size: 1.25em; color: var(--c); overflow: hidden; text-overflow: ellipsis; } .al-tvbar small { font-size: 1em; opacity: .75; } .al-tvbar span { opacity: .85; overflow: hidden; text-overflow: ellipsis; }
+.al-tvbar.is-tiho::after { content: 'Čakam na povezavo …'; color: #ffcb3a; }
+.is-replay .al-tvbar, .is-tv:has(#over:not(.mg-hidden)) :is(.al-tvbar, .al-top) { display: none; }
+.is-tv .al-replay { font-size: calc(var(--e) * 1.4); } .is-tv .al-replay span { display: none; }
+.is-tv .al-over:has(table) { padding-bottom: 3vh; }
+.is-tv .al-podelitev { width: min(1150px, 92vw); font-size: var(--e); padding: 1.6vh 2vw; } .is-tv .al-podelitev h2 { font-size: calc(var(--e) * 1.9); } .is-tv .al-podelitev small { font-size: calc(var(--e) * .85); }
+.is-tv .al-podelitev .al-stat { font-size: var(--e); } .is-tv .al-stat th { font-size: calc(var(--e) * .8); } .is-tv .al-podelitev .al-stat td { padding: 0 8px; line-height: 1.2; }
+.is-tv .al-podelitev:has(tr:nth-child(8)) { display: grid; grid-template-columns: 3fr 2fr; column-gap: 24px; } .is-tv .al-podelitev:has(tr:nth-child(8)) > :is(small, h2, .al-tvnova) { grid-column: 1 / -1; } .is-tv .al-podelitev:has(tr:nth-child(8)) .al-nagrade { grid-template-columns: 1fr; align-content: start; }
+.is-tv .al-nagrade { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); margin-bottom: 1vh; } .is-tv .al-nagrade i { font-size: calc(var(--e) * 1.3); } .is-tv .al-nagrade small { font-size: calc(var(--e) * .75); }
+.al-tvnova { margin: 0 !important; color: var(--mg-dim); }
+.is-tv .al-debug { top: auto; bottom: 90px; width: auto; font-size: 18px; }
+
+/* razmaknjeni napisi: črta do kovinarja; v gneči imena samo na potezi */
+.al-tag s { position: absolute; left: calc(50% - 1px); top: 100%; width: 2px; background: color-mix(in srgb, var(--c) 70%, #060916); transform-origin: 50% 0; display: none; opacity: .8; text-decoration: none; }
+.al-tags.is-gneca .al-tag:not(.is-ime) b { display: none; }
+
+/* ---------- TV: lobby ---------- */
+.mg-container.al-tvlobby { max-width: none; padding: 1.5vh 2vw; }
+.al-tvlobby .mg-lobby { display: grid; grid-template-columns: minmax(330px, 30vw) minmax(0, 1fr); gap: 1.5vw; align-items: start; }
+.al-tvlobby .mg-lobby > .mg-card:nth-child(2) { grid-column: 1; grid-row: 2; } .al-tvlobby .al-razpored { grid-column: 2; grid-row: 1 / span 3; font-size: max(20px, 2.8vh); }
+.al-tvlobby .mg-lobby__code { font-size: max(48px, 5.4vw); line-height: 1.1; letter-spacing: .04em; white-space: nowrap; } .al-tvlobby .mg-lobby__share { flex-direction: column; align-items: center; } .al-tvlobby .mg-lobby__share .mg-stack { text-align: center; flex: none; max-width: 100%; } .al-tvlobby .mg-qr { width: min(26vw, 34vh); height: min(26vw, 34vh); }
+.al-tvlobby .mg-lobby__share :is(.mg-copy, .mg-muted:first-child), .al-tvlobby .mg-lobby > .mg-card:nth-child(2) { display: none; } body.al-mis .al-tvlobby .mg-lobby > .mg-card:nth-child(2) { display: flex; }
+.al-tvlobby .al-ekipe { grid-template-columns: repeat(auto-fill, minmax(max(220px, 15vw), 1fr)) !important; } .al-tvlobby .al-mesto b { font-size: 1.15em; } .al-tvlobby .al-mesto small { font-size: 1em; color: var(--mg-text); }
+.al-tvlobby .al-ozemlje { max-width: min(100%, 78vh); } .al-tvkdo { margin: 0; font-weight: 700; font-size: 1.2em; color: var(--gt); } .al-tvlobby .mg-badge { font-size: .85em; }
+@media (min-width: 900px) { body:has(.al-tvlobby:not(.mg-hidden)) .mg-header { display: none; } }
+
+/* ---------- telefon ob TV-ju ---------- */
+.al-ico--gumbi { display: none; } .is-krmilnik .al-ico--gumbi { display: block; } .al-ico--gumbi[aria-pressed='true'] { background: #ffcb3a; }
+.al-ploscad { display: none; }
+.is-gumbi:not(.is-svet) canvas { opacity: 0; } .is-gumbi:not(.is-svet) .al-tags { display: none; } .is-gumbi:not(.is-svet) #btnView { display: none; }
+.is-gumbi:not(.is-svet) { background: linear-gradient(#1c2338, #0f1424); }
+.is-gumbi:not(.is-svet) .al-ploscad { position: absolute; inset: 104px 12px 190px; display: grid; place-items: center; border: 2px dashed #ffffff30; border-radius: 22px; background: radial-gradient(circle at 50% 50%, #2b3554, #161c30 70%); opacity: .4; pointer-events: none; }
+.al-ploscad.is-on { opacity: 1 !important; border-color: #ffcb3a !important; }
+.al-ploscad i { position: absolute; width: min(56vmin, 78%); aspect-ratio: 1; max-height: 88%; border-radius: 50%; border: 3px solid #ffffff2e; } .al-ploscad u { position: absolute; left: 50%; top: 50%; height: 10px; margin-top: -5px; width: calc(min(28vmin, 39%) * var(--moc, .5)); min-width: 14px; border-radius: 5px; background: linear-gradient(90deg, #37b24d, #f2c230 60%, #e8402a); transform-origin: 0 50%; rotate: var(--kot, 0deg); }
+.al-ploscad span { position: absolute; bottom: 8px; padding: 0 10px; color: #c9d4ea; font: 600 15px/1.2 var(--mg-font); text-align: center; }
+.is-gumbi .al-key { width: 76px; height: 76px; } .is-gumbi .al-key--s { width: 56px; height: 54px; } .is-gumbi .al-weapon { width: 78px; height: 78px; } .is-gumbi .al-fire { width: 108px; height: 78px; font-size: 22px; }
+.al-mojizid h2 { font-size: 40px !important; } .al-moje { display: flex; justify-content: center; gap: 10px; margin: 0 0 12px; } .al-moje div { flex: 1; padding: 6px; border-radius: 10px; background: #0b0d22aa; } .al-moje dt { font-size: 14px; color: var(--mg-dim); } .al-moje dd { margin: 0; font: 700 26px/1.1 var(--mg-font); }
+@media (orientation: portrait) and (max-width: 560px) {
+  .is-gumbi .al-pad__aim { flex-wrap: wrap; } .is-gumbi .al-fine { flex: 1; justify-content: space-between; } .is-gumbi .al-fine .al-key--s { width: 58px; } .is-gumbi .al-gun { flex: 1 0 100%; grid-template-columns: auto 1fr; } .is-gumbi .al-fire { width: 100%; }
+  .is-gumbi:not(.is-svet) .al-ploscad { inset: 170px 12px 330px; }
+}
+@media (max-height: 420px) { .is-gumbi:not(.is-svet) .al-ploscad { inset: 74px 25% 10px 30%; } .is-gumbi:not(.is-touch):not(.is-svet) .al-ploscad { inset: 74px 40% 10px 20%; } .is-gumbi .al-key { width: 66px; height: 66px; } .is-gumbi .al-key--s { width: 46px; height: 44px; } .is-gumbi .al-weapon, .is-gumbi .al-fire { height: 66px; } .is-gumbi .al-fire { width: 92px; } .is-gumbi .al-weapon { width: 66px; } .al-mojizid h2 { font-size: 28px !important; } }
+
+/* ---------- čakanje in oznake ---------- */
+.al-naprej { min-height: 44px; padding: 0 12px; border: 2px solid transparent; border-radius: 10px; background: #1d2438; color: #fff; font: 700 15px var(--mg-font); cursor: pointer; touch-action: manipulation; } .al-naprej.is-on { border-color: #ffcb3a; }
+#sobaKdo { text-align: center; }
+.al-ozn { position: absolute; left: 0; top: 0; z-index: 3; display: grid; justify-items: center; font: 700 14px/1.1 var(--mg-font); color: #fff; white-space: nowrap; will-change: transform; }
+.al-ozn i { font: 30px/1 var(--mg-font); font-style: normal; filter: drop-shadow(0 0 2px #000) drop-shadow(0 2px 3px #000); animation: al-skok .5s ease-in-out infinite alternate; } .al-ozn b { padding: 2px 7px; border-radius: 6px; background: #0a0f20e0; } .al-ozn.is-rob { opacity: .8; }
+.al-oznmeni { position: absolute; z-index: 5; transform: translateX(-50%); display: flex; gap: 5px; padding: 6px; border-radius: 14px; background: var(--pl); box-shadow: var(--rob); } .al-oznmeni.mg-hidden { display: none; }
+.al-oznmeni button { min-width: 76px; min-height: 58px; padding: 4px 8px; border: 0; border-radius: 10px; background: #1d2438; color: #fff; font: 700 14px/1.1 var(--mg-font); cursor: pointer; } .al-oznmeni i { display: block; font: 22px/1.2 var(--mg-font); font-style: normal; }
+.al-opomba { padding: 8px 12px; border-left: 5px solid var(--gt); border-radius: 8px; background: #0b0d22; }
+@media (prefers-reduced-motion: reduce) { .al-ozn i { animation: none; } }
+@media (max-width: 480px) { .al-sobabar { width: calc(100vw - 16px); } #sobaKdo { flex: 1 0 100%; } .al-naprej { max-width: 142px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+@media (orientation: portrait) and (max-width: 560px) { .is-krmilnik .al-top { gap: 5px; } .is-krmilnik .al-top > .al-ico { width: 38px; } .is-krmilnik.is-soba .al-debug { top: 240px; } }
+.is-gumbi .al-fine span { align-self: center; }
+/* Telefon v sobi s TV-jem: kodo kaže TV, zato so na telefonu najprej začetek in ekipe. */
+@media (max-width: 819px) { .al-krmlobby .mg-lobby > .al-vodi { order: -2; } .al-krmlobby .mg-lobby > .al-razpored { order: -1; } }
+.al-tvlobby:has(.al-ekipe li:nth-child(7)) .al-ozemlje { max-width: min(100%, 60vh); }
+.al-tvlobby .al-ozemlje__o b { font-size: 1.05em; } .al-tvlobby .al-ozemlje__o span { font-size: .9em; } .al-tvlobby .mg-lobby > .mg-card:first-child .mg-muted { font-size: max(18px, 2.2vh); }
+@media (max-width: 480px) { .al-play.is-soba .al-botbar { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 104px); } .al-play.is-soba .al-botbar span { white-space: normal; font-size: 14px; } }
+@media (max-height: 420px) { .is-gumbi.is-touch:not(.is-svet) .al-ploscad { inset: 74px 306px 10px 286px; } .is-gumbi.is-touch .al-ploscad span { bottom: 4px; font-size: 13px; } }

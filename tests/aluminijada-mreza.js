@@ -29,11 +29,11 @@ function igralec(r) {
   } };
 }
 /** Navidezna soba: ljudi naprav (u0 je host) in boti do `ekip`. Vsaka pošiljka gre skozi JSON kot v resnici. */
-export function svet({ seme, ljudi = 3, ekip = 3, izguba = 0, dvojno = 0, zamik = [20, 60], o = {}, pravi = false }) {
+export function svet({ seme, ljudi = 3, ekip = 3, izguba = 0, dvojno = 0, zamik = [20, 60], o = {}, pravi = false, strani = null, karta = 's1' }) {
   const r = { rng: seedOf('mreza:' + seme) }, W = { t: 0, q: [], n: new Map(), host: 'u0', tu: [], opozorila: [], poslano: {}, bajtov: {}, blok: null, r };
   const ustvari = () => ({
-    cfg: { map: 's1', seed: seme, units: 2, hp: 100, tTurn: 15, voda: 3, mine: 1, zaboji: 70, ...o, teams: Array.from({ length: ekip }, (_, i) => ({ obrat: OBRATI[i].id, ime: '', stran: i, imena: OBRATI[i].imena })) },
-    sedezi: Array.from({ length: ekip }, (_, i) => ({ uid: i < ljudi ? 'u' + i : null, ime: 'I' + i, obrat: OBRATI[i].id, stran: i, bot: { t: 'kovinar', z: 'previden' } })),
+    cfg: { map: karta, seed: seme, units: 2, hp: 100, tTurn: 15, voda: 3, mine: 1, zaboji: 70, ...o, teams: Array.from({ length: ekip }, (_, i) => ({ obrat: OBRATI[i].id, ime: '', stran: strani ? strani[i] : i, imena: OBRATI[i].imena })) },
+    sedezi: Array.from({ length: ekip }, (_, i) => ({ uid: i < ljudi ? 'u' + i : null, ime: 'I' + i, obrat: OBRATI[i].id, stran: strani ? strani[i] : i, bot: { t: 'kovinar', z: 'previden' } })),
   });
   W.dodaj = (u, opt = {}) => {
     const n = { u, shr: null, konec: 0, star: 0, vzk: [], skoki: 0, koraki: 0 };
