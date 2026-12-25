@@ -4333,4 +4333,4 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Šest novih prizorišč: Sevojno, Šibenik, New York, Razvoj (jeklene celice), Menza (tri malice na pultih) in Pohorje (ledena smučišča, 4–10 ekip). Skupaj dvanajst. Vsako ima ozadje iz kode; misije v Sevojnu, Šibeniku in New Yorku nimajo več tovarne v ozadju. `VERSION = 10`.
 - Kampanja je nespremenjena: 34 posnetih rešitev in boji 3-1, 3-4, 3-6 dajo enak izid kot prej.
 - Zgrešeno: New York (prednost začetnika 64 %, 15,8 min), Razvoj (izločitve z vodo 47 %, 16,9 min), bot v Razvoju prevečkrat obstane (4,4 % potez). Tabela je v dnevniku načrta.
-- Čaka na uporabnika: potrditev AI ozadja Pohorje (Šibenik je potrjen v risanem slogu), nato se narišejo še štiri; katera karta mu ni všeč. Ni preverjeno: igra človeka, pravi telefon, Safari, prava Supabase. Naslednje: 14b.
+- Čaka na uporabnika: potrditev AI ozadij Sevojno, New York, Razvoj in Menza (Šibenik in Pohorje sta potrjena v risanem slogu); katera karta mu ni všeč. Ni preverjeno: igra človeka, pravi telefon, Safari, prava Supabase. Naslednje: 14b.

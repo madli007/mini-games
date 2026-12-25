@@ -2,9 +2,9 @@
 
 Ustvari: `node tools/art.mjs status aluminijada/ozadja` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
 
-**12 slik:** ✅ 7 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 5 manjka
+**12 slik:** ✅ 8 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 4 manjka
 
-**Naslednji zagon:** `node tools/art.mjs run aluminijada/ozadja --next 8` → pohorje, sevojno, newyork, razvoj, menza
+**Naslednji zagon:** `node tools/art.mjs run aluminijada/ozadja --next 8` → sevojno, newyork, razvoj, menza
 
 ## Zadnji zagoni
 
@@ -29,7 +29,7 @@ Ustvari: `node tools/art.mjs status aluminijada/ozadja` (ne urejaj ročno). Pote
 | `kovacija` | Kovačija | ✅ ok |  |
 | `skladisce` | Skladišče rondel | ✅ ok |  |
 | `sibenik` | Šibenik | ✅ ok | risan slog, v igri potrjeno |
-| `pohorje` | Pohorje | ⬜ manjka | Slog je pravi, a slika je preveč prazna: dodaj več plasti gričev, gondole na žičnici, kočo in gost smrekov gozd; elementi naj bodo manjši. |
+| `pohorje` | Pohorje | ✅ ok | risan slog, v igri potrjeno |
 | `sevojno` | Sevojno | ⬜ manjka |  |
 | `newyork` | New York | ⬜ manjka |  |
 | `razvoj` | Razvoj | ⬜ manjka |  |
