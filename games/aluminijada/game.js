@@ -21,6 +21,7 @@ import { Skupnost, naloziIzbrane } from './play/skupnost.js';
 import { createSoba } from './net/soba.js';
 import { slaboOmrezje } from './net/ura.js';
 import { Dnevnik } from './play/dnevnik.js';
+import { glasba, PRIVZETO } from './view/glasba.js';
 import { createNagrade, kljucDnevnika, kljucStat, kljucUvoda, nagradaDnevnega, nagradaNaloge, preveriStat } from './play/nagrade.js';
 import { besedilo, KORAKI, pojasnilo, prvaTekma, Uvod, uvodnaTekma } from './play/uvod.js';
 
@@ -32,7 +33,7 @@ naloziIzbrane();
 
 const saved = S.load('aluminijada:nastavitve', {}) || {};
 // starejši zapis (faza 02) je imel samo dva obrata: a in b
-const set = { solo: saved.solo || null, tekma: saved.tekma || (saved.a ? { ekipe: [{ obrat: saved.a }, { obrat: saved.b }] } : null), vadba: saved.vadba || null, zvok: saved.zvok !== false, zvokKrm: ['opozorila', 'vse', 'nic'].includes(saved.zvokKrm) ? saved.zvokKrm : 'opozorila', gumbi: saved.gumbi === true, kakovost: KAKOVOST[saved.kakovost] ? saved.kakovost : 'samo', ozadja: saved.ozadja === 'klasicna' ? 'klasicna' : 'slike', glasnost: saved.glasnost >= 0 && saved.glasnost <= 100 ? Math.round(saved.glasnost) : 75, videna: Array.isArray(saved.videna) ? saved.videna : [], veliki: saved.veliki === true, dva: saved.dva === true };
+const set = { solo: saved.solo || null, tekma: saved.tekma || (saved.a ? { ekipe: [{ obrat: saved.a }, { obrat: saved.b }] } : null), vadba: saved.vadba || null, zvok: saved.zvok !== false, zvokKrm: ['opozorila', 'vse', 'nic'].includes(saved.zvokKrm) ? saved.zvokKrm : 'opozorila', gumbi: saved.gumbi === true, kakovost: KAKOVOST[saved.kakovost] ? saved.kakovost : 'samo', ozadja: saved.ozadja === 'klasicna' ? 'klasicna' : 'slike', glasnost: saved.glasnost >= 0 && saved.glasnost <= 100 ? Math.round(saved.glasnost) : 75, videna: Array.isArray(saved.videna) ? saved.videna : [], glasba: saved.glasba >= 0 && saved.glasba <= 100 ? Math.round(saved.glasba) : PRIVZETO, veliki: saved.veliki === true, dva: saved.dva === true };
 const shrani = () => S.save('aluminijada:nastavitve', set);
 let game = null, zadnja = null, izbira = 'auto', dosezeni = new Set(), dotaknjen = false;
 
@@ -72,18 +73,19 @@ const izzivi = hub.device || hub.tvView() ? null : new Izzivi(new Dnevni({
 }));
 function osveziKampanjo() { if (!$('#menu').classList.contains('mg-hidden') && ['kampanja', 'solo'].includes(meni.zavihek)) meni.risi(); }
 const skupnost = hub.device || hub.tvView() ? null : new Skupnost();
-const meni = new Meni($('#menu'), { skupnost, esc: ui.esc, set, shrani, tekma: (cfg, k) => { izbira = k; start(cfg); }, vadba: (cfg, k) => { izbira = k; start(cfg); }, kampanja, izzivi, uvodViden, obvesti: t => ui.toast(t), ustvariSobo: () => soba.ustvari(), vSobo: k => soba.pridruzi(k), gost: hub.guest, oprema: hub.guest || hub.device ? null : hub.link('shop.html') + '#igre:aluminijada', naprava: hub.device, vloga: v => hub.switchRole(v), uvod: () => uvod(), stat: () => nagrade.stat(), dosezeni: () => dosezeni, objavljena: () => nagrade.sme() });
+const meni = new Meni($('#menu'), { skupnost, godba: () => godba(), esc: ui.esc, set, shrani, tekma: (cfg, k) => { izbira = k; start(cfg); }, vadba: (cfg, k) => { izbira = k; start(cfg); }, kampanja, izzivi, uvodViden, obvesti: t => ui.toast(t), ustvariSobo: () => soba.ustvari(), vSobo: k => soba.pridruzi(k), gost: hub.guest, oprema: hub.guest || hub.device ? null : hub.link('shop.html') + '#igre:aluminijada', naprava: hub.device, vloga: v => hub.switchRole(v), uvod: () => uvod(), stat: () => nagrade.stat(), dosezeni: () => dosezeni, objavljena: () => nagrade.sme() });
 /** Viden je en sam zaslon: meni, lobby sobe ali igra. */
 function zaslon(k) {
   document.body.classList.toggle('al-on', k === 'play'); for (const id of ['menu', 'soba', 'play']) $('#' + id).classList.toggle('mg-hidden', id !== k);
 }
 // na TV-ju se gumbi lobbyja pokažejo ob premiku miške
 if (hub.tvView()) { let t = 0; addEventListener('pointermove', e => { if (!e.movementX && !e.movementY) return; document.body.classList.add('al-mis'); clearTimeout(t); t = setTimeout(() => document.body.classList.remove('al-mis'), 6000); }); }
+const godba = () => glasba.nastavi({ zvok: set.zvok, glasnost: set.glasnost, glasba: set.glasba, premor: false });
 const nastavi = (k, v) => { set[k] = v; shrani(); };
-const soba = createSoba({ el: $('#soba'), zaslon, meni: () => menu(), moznosti: () => ({ zvok: set.zvok, zvokKrm: set.zvokKrm, gumbi: set.gumbi, kakovost: set.kakovost, ozadja: set.ozadja, glasnost: set.glasnost, veliki: set.veliki, dva: set.dva, debug: DEBUG, nastavi, pojasnilo: pojasniOrozje }), brezPrikaza, skupnost, nagrade: { kljuc: () => kljucDnevnika(hub.userId), oddaj, placaj }, list: { treba: () => !uvodViden() && !S.load('aluminijada:nastavitve', null), videl: oznaciUvod }, slabo: slaboOmrezje(Q) });
+const soba = createSoba({ el: $('#soba'), zaslon, meni: () => menu(), moznosti: () => ({ zvok: set.zvok, zvokKrm: set.zvokKrm, gumbi: set.gumbi, kakovost: set.kakovost, ozadja: set.ozadja, glasnost: set.glasnost, glasba: set.glasba, veliki: set.veliki, dva: set.dva, debug: DEBUG, nastavi, pojasnilo: pojasniOrozje }), brezPrikaza, skupnost, nagrade: { kljuc: () => kljucDnevnika(hub.userId), oddaj, placaj }, list: { treba: () => !uvodViden() && !S.load('aluminijada:nastavitve', null), videl: oznaciUvod }, slabo: slaboOmrezje(Q) });
 function menu() {
   const izIgre = !!game; game?.destroy(); game = null;
-  zaslon('menu');
+  zaslon('menu'); godba(); glasba.scena('meni');
   meni.risi(); placaj(); if (izIgre) $('#go')?.focus({ preventScroll: true });
 }
 
@@ -109,7 +111,7 @@ async function start(cfg, on = {}) {
   game?.destroy(); game = null;
   zaslon('play');
   try {
-    game = new Tekma({ ...cfg, seed: cfg.uvod || cfg.misija ? cfg.seed : DEBUG ? Q.get('seme') || 'debug' : crypto.getRandomValues(new Uint32Array(1))[0] }, { exit: menu, again: znova, menja: () => !cfg.uvod && spremenljiva(izbira), nastavi, pojasnilo: pojasniOrozje, oprema: () => mojaOprema(cfg), ...belezi(cfg), ...on }, { debug: DEBUG, zvok: set.zvok, kakovost: set.kakovost, ozadja: set.ozadja, glasnost: set.glasnost, veliki: set.veliki, dva: set.dva });
+    game = new Tekma({ ...cfg, seed: cfg.uvod || cfg.misija ? cfg.seed : DEBUG ? Q.get('seme') || 'debug' : crypto.getRandomValues(new Uint32Array(1))[0] }, { exit: menu, again: znova, menja: () => !cfg.uvod && spremenljiva(izbira), nastavi, pojasnilo: pojasniOrozje, oprema: () => mojaOprema(cfg), ...belezi(cfg), ...on }, { debug: DEBUG, zvok: set.zvok, kakovost: set.kakovost, ozadja: set.ozadja, glasnost: set.glasnost, glasba: set.glasba, veliki: set.veliki, dva: set.dva });
   } catch (e) { console.error(e); menu(); ui.toast('Tekme ni bilo mogoče začeti. Naprava mora podpirati WebGL.'); return false; }
   if (DEBUG) { debugPanel(); window.alu = game; }
   return true;

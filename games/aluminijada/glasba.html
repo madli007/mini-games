@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aluminijada · poslušanje glasbe</title>
+<style>
+body { margin: 0; padding: 20px 16px 40px; background: #0e1228; color: #eef2ff; font: 18px/1.4 system-ui, sans-serif; }
+main { max-width: 640px; margin: 0 auto; display: grid; gap: 14px; }
+h1 { margin: 0; font-size: 26px; } p { margin: 0; color: #b9c3e6; }
+button { min-height: 52px; padding: 0 18px; border: 2px solid #3a4680; border-radius: 12px; background: #1b2350; color: #fff; font: 700 17px system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid #4de1ff; outline-offset: 2px; } button.on { background: #ffcb3a; border-color: #ffcb3a; color: #1a1408; }
+.vrsta { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 10px 14px 10px 10px; border-radius: 14px; background: #161c40; }
+.vrsta b, .vrsta small { display: block; } .vrsta small { color: #b9c3e6; } .vrsta button { min-width: 64px; } .gumbi { display: flex; flex-wrap: wrap; gap: 10px; }
+label { display: grid; grid-template-columns: auto 1fr 56px; gap: 12px; align-items: center; } input { width: 100%; height: 34px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Glasba Aluminijade</h1>
+  <p>Šest skladb iz kode. »Napeto« doda plast, ki se v igri vklopi ob dvigu vode ali zadnjem kovinarju. Začetna glasnost je enaka kot v igri.</p>
+  <div class="gumbi"><button id="vse">▶ Vse zapored</button><button id="nap" aria-pressed="false">Napeto</button><button id="pok">💥 Pok za primerjavo</button></div>
+  <label>Glasba <input type="range" id="gl" min="0" max="100" step="5" value="40"><output id="glo">40 %</output></label>
+  <div id="seznam" style="display:grid;gap:10px"></div>
+</main>
+<script type="module">
+import { compose, SKLADBE, VRSTNI_RED } from './data/skladbe.js';
+import { RATE, sestavi } from './view/sinteza.js';
+const $ = s => document.querySelector(s), posnetki = new Map(); let ctx, izhod, igra = null, napeto = false, vse = false, cas = 0, poskus = 0;
+$('#seznam').innerHTML = VRSTNI_RED.map((id, i) => `<div class="vrsta"><button data-id="${id}" aria-label="Predvajaj ${SKLADBE[id].ime}">▶</button><span><b>${i + 1}. ${SKLADBE[id].ime}</b><small>${SKLADBE[id].kje}</small></span><small data-cas="${id}">${Math.round(compose(id).trajanje)} s</small></div>`).join('');
+const glasnost = () => 0.75 * $('#gl').value / 100;
+function odpri() { if (!ctx) { ctx = new AudioContext(); izhod = ctx.createGain(); izhod.gain.value = glasnost(); izhod.connect(ctx.destination); } ctx.resume(); }
+async function posnetek(id, del) { const k = id + del; if (!posnetki.has(k)) { const s = compose(id), r = await sestavi(s[del], s.trajanje, s.odmev, { rms: del === 'osnova' ? 0.06 : 0.034 }), b = ctx.createBuffer(1, r.d.length, RATE); b.copyToChannel(r.d, 0); posnetki.set(k, b); } return posnetki.get(k); }
+const vir = (b, od, v) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.loop = true; g.gain.value = v; s.connect(g).connect(izhod); s.start(0, od); return { s, g }; };
+function ustavi() { poskus++; clearTimeout(cas); if (igra) { for (const v of [igra.a, igra.b]) v.s.stop(); igra = null; } for (const b of document.querySelectorAll('[data-id]')) { b.textContent = '▶'; b.classList.remove('on'); } }
+async function predvajaj(id) {
+  odpri(); ustavi(); const p = poskus, a = await posnetek(id, 'osnova'), b = await posnetek(id, 'napetost'); if (p !== poskus) return;
+  igra = { id, a: vir(a, 0, 1), b: vir(b, 0, napeto ? 1 : 0) }; const e = $(`[data-id="${id}"]`); e.textContent = '⏸'; e.classList.add('on');
+  if (vse) cas = setTimeout(() => { const n = VRSTNI_RED[VRSTNI_RED.indexOf(id) + 1]; if (n) predvajaj(n); else konec(); }, a.duration * 1000);
+}
+function konec() { ustavi(); vse = false; $('#vse').textContent = '▶ Vse zapored'; $('#vse').classList.remove('on'); }
+$('#seznam').onclick = e => { const b = e.target.closest('[data-id]'); if (!b) return; const isti = igra?.id === b.dataset.id; konec(); if (!isti) predvajaj(b.dataset.id); };
+$('#vse').onclick = () => { if (vse) { konec(); return; } vse = true; $('#vse').textContent = '⏸ Ustavi'; $('#vse').classList.add('on'); predvajaj(VRSTNI_RED[0]); };
+$('#nap').onclick = () => { napeto = !napeto; $('#nap').classList.toggle('on', napeto); $('#nap').setAttribute('aria-pressed', napeto); if (igra) igra.b.g.gain.setTargetAtTime(napeto ? 1 : 0, ctx.currentTime, 0.4); };
+$('#gl').oninput = () => { $('#glo').textContent = $('#gl').value + ' %'; if (izhod) izhod.gain.value = glasnost(); };
+/** Srednji pok, kot ga naredi raketa (view/zvok.js, pok). */
+$('#pok').onclick = () => {
+  odpri(); const t = ctx.currentTime, m = ctx.createGain(), k = ctx.createDynamicsCompressor(); m.gain.value = 0.75; k.threshold.value = -14; k.ratio.value = 5; m.connect(k).connect(ctx.destination);
+  const b = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), e = ctx.createGain(), v = ctx.createGain(); s.buffer = b; s.loop = true; f.frequency.setValueAtTime(1900, t); f.frequency.exponentialRampToValueAtTime(70, t + 0.9); e.gain.setValueAtTime(1, t); e.gain.exponentialRampToValueAtTime(0.0008, t + 0.9); v.gain.value = 0.85; s.connect(f).connect(e).connect(v).connect(m); s.start(t); s.stop(t + 1);
+  const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(34, t + 0.6); g.gain.setValueAtTime(0.95, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.6); o.connect(g).connect(m); o.start(t); o.stop(t + 0.7);
+};
+</script>
+</body>
+</html>

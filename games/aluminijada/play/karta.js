@@ -47,7 +47,7 @@ export function izbirnikHTML(izbira, id, ekip = 0, igralcev = false) {
       <button type="submit" class="mg-btn mg-btn--small" data-a="koda">Uporabi</button>${nakljucna(id) ? '<button type="button" class="mg-btn mg-btn--small mg-btn--ghost" data-a="kopiraj">Kopiraj</button>' : ''}</form>`;
 }
 /** Drsnik glasnosti za meni in premor. */
-export const glasnostHTML = n => `<div><label class="mg-label" for="glasnost">Glasnost</label><div class="al-glas"><input type="range" id="glasnost" data-glasnost min="0" max="100" step="5" value="${n}"><output for="glasnost">${n} %</output></div></div>`;
+export const glasnostHTML = (n, g) => `<div><label class="mg-label" for="glasnost">Glasnost</label><div class="al-glas"><input type="range" id="glasnost" data-glasnost min="0" max="100" step="5" value="${n}"><output for="glasnost">${n} %</output></div></div><div><label class="mg-label" for="glasba">Glasba</label><div class="al-glas"><input type="range" id="glasba" data-glasba min="0" max="100" step="5" value="${g}"><output for="glasba">${g} %</output></div></div>`;
 /** Nastavitvi dostopnosti za meni (atribut a) in premor (atribut do): vrednost gumba je ključ-0 ali ključ-1. */
 export const dostopnostHTML = ({ veliki, dva }, atr = 'a') => [['veliki', 'Napisi v igri', 'Običajni', 'Večji', veliki], ['dva', 'Ogenj in vožnja', 'Drži in spusti', 'Z dvema dotikoma', dva]].map(([k, ime, ne, da, v]) => `<div><span class="mg-label">${ime}</span><div class="mg-tabs">${[ne, da].map((t, i) => `<button type="button" class="mg-tab" aria-selected="${!!v === !!i}" data-${atr}="${k}-${i}">${t}</button>`).join('')}</div></div>`).join('');
 /** Vrstica s kodo za premor in podelitev. */

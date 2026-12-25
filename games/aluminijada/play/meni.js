@@ -17,7 +17,7 @@ export class Meni {
     this.el = el; this.o = o; this.zavihek = o.naprava ? 'soba' : 'solo'; this._c = {};
     el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (b.type === 'submit') e.preventDefault(); this.klik(b); });
     el.addEventListener('change', e => { const t = e.target; if (t.dataset.kampobrat != null) this.o.kampanja.zamenjajObrat(t.value); if (t.dataset.obrat != null) this.obrat(+t.dataset.obrat, t.value); if (t.dataset.bot != null) this.spremeni(r => { r.ekipe[+t.dataset.bot].bot = t.value; }); });
-    el.addEventListener('input', e => { const t = e.target; if (t.dataset.glasnost != null) { this.o.set.glasnost = +t.value; t.nextElementSibling.textContent = t.value + ' %'; this.o.shrani(); } if (t.dataset.ime != null) { this.c.ekipe[+t.dataset.ime].ime = t.value.slice(0, MAX_IME); this.zapisi(); } });
+    el.addEventListener('input', e => { const t = e.target; if (t.dataset.glasnost != null) { this.o.set.glasnost = +t.value; t.nextElementSibling.textContent = t.value + ' %'; this.o.shrani(); this.o.godba?.(); } if (t.dataset.glasba != null) { this.o.set.glasba = +t.value; t.nextElementSibling.textContent = t.value + ' %'; this.o.shrani(); this.o.godba?.(); } if (t.dataset.ime != null) { this.c.ekipe[+t.dataset.ime].ime = t.value.slice(0, MAX_IME); this.zapisi(); } });
   }
   get kljuc() { return this.zavihek === 'solo' ? 'solo' : 'tekma'; }
   get c() { const k = this.kljuc; return this._c[k] || (this._c[k] = veljavne({ ...this.o.set[k], seme: jeSeme(this.o.set[k]?.seme) ? this.o.set[k].seme : novoSeme() }, k === 'solo')); }
@@ -91,7 +91,7 @@ export class Meni {
     <section class="mg-card"><h2 class="mg-title">Tekma</h2><div class="al-izbire">
       ${Object.keys(OPISI).map(k => this.izbira(OPISI[k].ime, k, OPISI[k].v)).join('')}
       <div><span class="mg-label">Ozadja</span><div class="mg-tabs">${[['slike', 'Slike'], ['klasicna', 'Klasična']].map(([v, t]) => `<button type="button" class="mg-tab" aria-selected="${this.o.set.ozadja === v}" data-a="ozadja" data-v="${v}">${t}</button>`).join('')}</div></div>
-      <div><span class="mg-label">Kakovost slike</span><div class="mg-tabs">${['samo', ...VRSTNI].map(v => `<button type="button" class="mg-tab" aria-selected="${this.o.set.kakovost === v}" data-a="kakovost" data-v="${v}">${v === 'samo' ? 'Samodejno' : KAKOVOST[v].ime}</button>`).join('')}</div></div>${glasnostHTML(this.o.set.glasnost)}${dostopnostHTML(this.o.set)}</div>
+      <div><span class="mg-label">Kakovost slike</span><div class="mg-tabs">${['samo', ...VRSTNI].map(v => `<button type="button" class="mg-tab" aria-selected="${this.o.set.kakovost === v}" data-a="kakovost" data-v="${v}">${v === 'samo' ? 'Samodejno' : KAKOVOST[v].ime}</button>`).join('')}</div></div>${glasnostHTML(this.o.set.glasnost, this.o.set.glasba)}${dostopnostHTML(this.o.set)}</div>
       <div class="al-ocena"><span><b>~${m} min</b> ${n} ekip${n === 2 ? 'i' : n < 5 ? 'e' : ''} · ${skupaj} ${skupaj === 2 ? 'kovinarja' : skupaj < 5 ? 'kovinarji' : 'kovinarjev'} · ${d.tTurn} s na potezo · voda po ${d.voda}. krogu</span><button type="button" class="mg-btn mg-btn--small" data-a="hitra">Krajša tekma</button><button type="button" class="mg-btn mg-btn--small mg-btn--ghost" data-a="privzeto">Privzeto</button></div>
       <button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" data-a="start" id="go">Začni tekmo</button></section>`;
   }

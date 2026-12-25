@@ -15,6 +15,7 @@ import { createSeja } from './protokol.js';
 import { potrdi, prazen, premesaj, privzeteNast, sedezi, uredi } from './razpored.js';
 import { poslusaj, ura } from './ura.js';
 import { Dnevnik } from '../play/dnevnik.js';
+import { glasba } from '../view/glasba.js';
 import { listHTML } from '../play/uvod.js';
 import { odloca, zaslon as vlogaZaslona, ZAMIK } from './vloge.js';
 import { oknoHTML, osvezi } from './posodobitev.js';
@@ -100,6 +101,7 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null, nagrade, 
   }
   function zapriTekmo() { tekma?.destroy(); tekma = null; }
   function pocisti() {
+    glasba.nastavi({ krmilnik: false });
     tik?.stop(); offs.forEach(f => f()); lobby?.destroy(); zapriTekmo(); seja?.odklopi(); register.pripni('izbira', null); register.pripni('tekma', null); karte = null;
     room = seja = lobby = plosca = vodEl = tik = null; tvOb = -1e9; el.classList.remove('al-tvlobby', 'al-krmlobby'); offs = []; konecOb = 0;
   }
@@ -108,7 +110,7 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null, nagrade, 
   /* ---------- lobby ---------- */
   const razposlji = () => { uskladiKarto(); room.send('razpored', { r, nast }); narisi(); };
   function pokaziLobby() {
-    lobby?.destroy(); zapriTekmo(); if (seja?.star) seja = null;
+    lobby?.destroy(); zapriTekmo(); glasba.scena('meni'); if (seja?.star) seja = null;
     zaslon('soba'); if (room.isHost && nast.seme === igrano) nast.seme = novoSeme();            // odigrano ozemlje se ne ponovi samo od sebe
     if (sam) { sam = false; room.setWatching(false).catch(() => {}); }
     lobby = ui.lobby(el, room, { minPlayers: 1, maxSeats: NAJ, watch: true, tvDevice: true, title: 'Aluminijada', onLeave: () => { pocisti(); sam = false; meni(); }, settingsForm: obrazec });
@@ -200,7 +202,7 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null, nagrade, 
     // karta tekoče tekme ostane na tej napravi do konca, da jo ima tudi po osvežitvi
     if (jeOznakaLastne(id)) { avtorVSobi(id); register.pripni('tekma', id); S.save(kljucKarte(), { z: register.zapis(id), m: register.meta(id) }, 'session'); } else register.pripni('tekma', null);
     try {
-      tekma = new Tekma({ seed: seja.gid, map: seja.s.map, teams: seja.sedezi }, { exit: zapusti, lobi: pokaziLobby, again: nova, menja: () => spremenljiva(nast?.map), nastavi: m.nastavi, pojasnilo: m.pojasnilo, nagrada: () => { nagrade.placaj(); return xp; }, konec: host, oprema: () => { const q = room?.seatPlayers() || []; return seja.sedezi.map((x, i) => (seja.boti[i] ? null : opremaOd(q.find(p => p.id === x.uid)?.equipped))); }, tvNapis: () => `Novo tekmo začne ${ime(vodilni())} · koda sobe ${room.code}` }, { debug: m.debug, zvok: m.zvok, zvokKrm: m.zvokKrm, gumbi: m.gumbi, kakovost: m.kakovost, ozadja: m.ozadja, glasnost: m.glasnost, veliki: m.veliki, dva: m.dva, soba: seja, zaslon: vloga() });
+      tekma = new Tekma({ seed: seja.gid, map: seja.s.map, teams: seja.sedezi }, { exit: zapusti, lobi: pokaziLobby, again: nova, menja: () => spremenljiva(nast?.map), nastavi: m.nastavi, pojasnilo: m.pojasnilo, nagrada: () => { nagrade.placaj(); return xp; }, konec: host, oprema: () => { const q = room?.seatPlayers() || []; return seja.sedezi.map((x, i) => (seja.boti[i] ? null : opremaOd(q.find(p => p.id === x.uid)?.equipped))); }, tvNapis: () => `Novo tekmo začne ${ime(vodilni())} · koda sobe ${room.code}` }, { debug: m.debug, zvok: m.zvok, zvokKrm: m.zvokKrm, gumbi: m.gumbi, kakovost: m.kakovost, ozadja: m.ozadja, glasnost: m.glasnost, glasba: m.glasba, veliki: m.veliki, dva: m.dva, soba: seja, zaslon: vloga() });
       if (m.debug) window.alu = tekma;
     } catch (e) { console.error(e); ui.toast('Tekme ni bilo mogoče prikazati. Naprava mora podpirati WebGL.'); zapusti(); }
   }
@@ -217,6 +219,7 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null, nagrade, 
     seja.tick();
     if (seja.cakaKarto && !tekma && !lobby) { const e = el.querySelector('.mg-empty'), t = 'Karta igralca prihaja …'; if (e && !e.textContent.includes(t)) e.lastChild.textContent = ' ' + t; }
     if (!lobby && !tekma && !seja.star && seja.s) { if (Tekma) pokaziTekmo(); else if (neuspeh) { neuspeh = false; brezPrikaza(); zapusti(); return; } }
+    { const q = !hub.tvView() && room.players.some(p => p.device); if (q !== glasba.o.krmilnik) glasba.nastavi({ krmilnik: q }); }   // ob TV-ju glasbo predvaja samo TV
     if (tekma) { const v = vloga(); if (v !== tekma.zaslon) tekma.nastaviZaslon(v); }
     if (konecOb && tekma) host();
     if (hub.tvView() && tekma && konecOb && Date.now() - lobbyOb > TV_LOBBY && room.status === 'lobby') { pokaziLobby(); return; }          // TV po podelitvi sam pokaže kodo sobe

@@ -3,7 +3,7 @@
 Potezna topniška bitka malih kovinarjev iz obratov Impola in Alcada: uničljiv teren, veter, vrv, voda. Načrt serije in pravila:
 [`prompts/aluminijada/NACRT.md`](../../prompts/aluminijada/NACRT.md). Igra je od 24. 12. 2026 `"live"`.
 
-**Stanje (faza 16, delno):** popravljena kampanja in ravnovesje, hitrejši boti, dostopnost (večji napisi, ogenj z dvema dotikoma, tipkovnica, bralnik zaslona); čakajo glasba, preizkus na pravih napravah in večer s prijatelji. Dnevni izziv petih strelov z lestvico, 12 nalog z enim strelom, čelade in pokali; urejevalnik kart in karte igralcev; dvanajst prizorišč; cela kampanja (pet poglavij, 30 misij, pet šefov, konec zgodbe); uvod za prvi obisk, nagrade, dosežki in statistika; cela tekma proti 1–9 botom ali za 2–10 ekip na eni napravi (vsi proti vsem, po straneh, skupaj proti botom; prazna mesta lahko vodijo boti) ali v sobi vsak na svoji napravi, tudi s TV-jem kot skupnim zaslonom, 30 orožij (tri redka samo iz zabojev), zaboji, mine, sodi, dvig vode, tri karte
+**Stanje (faza 16, delno):** popravljena kampanja in ravnovesje, hitrejši boti, dostopnost (večji napisi, ogenj z dvema dotikoma, tipkovnica, bralnik zaslona); glasba iz kode (na poskušnji, čaka uporabnikovo potrditev); čakajo še preizkus na pravih napravah in večer s prijatelji. Dnevni izziv petih strelov z lestvico, 12 nalog z enim strelom, čelade in pokali; urejevalnik kart in karte igralcev; dvanajst prizorišč; cela kampanja (pet poglavij, 30 misij, pet šefov, konec zgodbe); uvod za prvi obisk, nagrade, dosežki in statistika; cela tekma proti 1–9 botom ali za 2–10 ekip na eni napravi (vsi proti vsem, po straneh, skupaj proti botom; prazna mesta lahko vodijo boti) ali v sobi vsak na svoji napravi, tudi s TV-jem kot skupnim zaslonom, 30 orožij (tri redka samo iz zabojev), zaboji, mine, sodi, dvig vode, tri karte
 (Stolpa S, Dvorišče M, Tovorna postaja L) in naključna ozemlja šestih vrst, nastavitve, vadba in podelitev. Prikaz je Three.js 0.160.0 (import map v `index.html`), brez slik: vse je narisano v kodi, le napis Impol je datoteka.
 
 - **Motor** (`engine/`) je ponovljiv: `step(s, { m: tipke, c: ukaz }) → dogodki`, 60 korakov na sekundo, brez `Math.sin`, `Math.random` in ure.
@@ -31,6 +31,7 @@ Potezna topniška bitka malih kovinarjev iz obratov Impola in Alcada: uničljiv 
 - **Kakovost** (`view/kakovost.js`): Nizka, Srednja, Visoka, privzeto samodejno. Če nižja stopnja ne pomaga (zaslon je omejen na 30 sličic), se vrne prejšnja.
 - **Ponovitev** (`play/ponovitev.js`) z motorjem znova odigra zapis poteze iz posnetka; tekme se ne dotakne. Pri `prefers-reduced-motion` je ni, prav tako ne tresenja.
 - **Zvok** (`view/zvok.js`): Kenney iz `sounds/`, streli in poki sintetizirani; brez datotek ostane sinteza.
+- **Glasba** (`data/skladbe.js` zapis not, `view/sinteza.js` izris, `view/glasba.js` predvajalnik): šest podlag s plastjo napetosti, nastavitev `glasba` 0–100 (privzeto 40). V sobi s TV-jem igra samo TV. Vse skladbe zapored: `glasba.html`.
 - **Boti** (`engine/bots.js`, poti v `engine/pot.js`, težavnosti in značaji v `data/boti.js`): `mislec(stanje, { t, z }, spomin)` je generator po kratkih kosih in vrne
   `{ zapis, opis }`; zapis se predvaja od prvega koraka stopnje »poteza«. `potezaBota` naredi isto naenkrat, `odigrajPotezo` pa potezo še odigra. Stanja ne spremeni,
   naključje je iz `s.rng` in številke poteze. `spomin` (navaden objekt ekipe) hrani zadnjo tarčo za popravek napake. `teams[i].bot` v nastavitvah motor prezre.
@@ -152,6 +153,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (138 modulov, 11609 vrstic). Preberi t
 | `data/maps/videz.js` | 18 | videzi za karte igralcev — dvanajst prizorišč in dvorišče; iz karte prizorišča vzame samo ozadje, odtenek in tla. | `VIDEZI` |
 | `data/naloge.js` | 34 | dvanajst nalog z enim strelom — karte (oznaka n:<številka>) in zapisi v obliki misije (n-1 … n-12). | `NALOGE`, `naloga`, `KARTE_NALOG` |
 | `data/obrati.js` | 29 | ekipe (kratko in polno ime, barva, znak na čeladi, vzdevki kovinarjev). | `OBRATI`, `STRANI`, `POSEBNE`, `OBRAT`, `jeObrat` |
+| `data/skladbe.js` | 96 | zapis šestih skladb (melodija, akordi, bas, tolkala) in plasti napetosti; compose(id) iz njega naredi seznam not. | `SKLADBE`, `VRSTNI_RED`, `midi`, `akord`, `akordi`, `melodija` … (+2) |
 | `data/weapons.js` | 68 | orožja kot podatki; vrsta (kind) pove, katero obnašanje jih izvede (engine/step.js). | `SKUPINE`, `WEAPONS`, `DRUGO`, `jeOd`, `WEAPON`, `KAVA` … (+3) |
 | `editor/delavec.js` | 6 | Web Worker za naloge urejevalnika (naloge.js), da risanje ne zastane. | — |
 | `editor/model.js` | 132 | urejanje zapisa karte — dodaj, premakni, izbriši, zrcali, začetna mesta, iskanje oblike pod kazalcem in zgodovina korakov. | `sirina`, `Zgodovina`, `okvir`, `tocke`, `poenostavi`, `pravokotnik` … (+17) |
@@ -227,6 +229,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (138 modulov, 11609 vrstic). Preberi t
 | `view/enote.js` | 98 | videz posebnih enot kampanje (tarča, peč, roboti, Zajemalka, ujeti sodelavec, mojster Jože) ter oznake izhoda, stikal in posebnih zabojev; rjavci … | `MISIJSKI`, `napisIzlocen`, `jeRobot`, `visina`, `posebna`, `dopolni` … (+2) |
 | `view/fokus.js` | 23 | okno čez igro in tipkovnica — tabulatorka ostane v oknu, ob zaprtju se fokus vrne na gumb, ki ga je odprl. | `Fokus` |
 | `view/gib.js` | 100 | gibanje kovinarja — iz stanja enote izračuna držo (stopala, roki, glava, orožje); ničesar ne riše in stanja ne spreminja. | `KORAK`, `spomin`, `korak`, `nagib`, `poza`, `MALICA` … (+2) |
+| `view/glasba.js` | 84 | predvajalnik glasbe. | `PRIVZETO`, `jakost`, `skladbaZa`, `jeRja`, `jeNapeto`, `Glasba` … (+1) |
 | `view/hud.js` | 123 | ura, veter, zdravje ekip, orožje, omarica, gumbi in okna med igro (DOM nad platnom). | `znakStrani`, `Hud`, `esc` |
 | `view/kakovost.js` | 51 | stopnje kakovosti prikaza, privzeta po napravi in samodejno znižanje pod 45 FPS. | `KAKOVOST`, `VRSTNI`, `zaznaj`, `Merilnik`, `Samodejna` |
 | `view/lik.js` | 50 | sestavi kovinarja iz delov (deli.js) po drži (gib.js) in ga doda v sveženj ploščic. | `lik` |
@@ -243,6 +246,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (138 modulov, 11609 vrstic). Preberi t
 | `view/reziser.js` | 75 | kam gleda kamera — kovinar na potezi, izstrelek skupaj s predvideno tarčo, najpomembnejša eksplozija, izločeni. | `Reziser` |
 | `view/rjavci.js` | 123 | risbe rjavcev, šefov 3.–5. poglavja in predmetov, ki jih varuješ (deli za atlas, platno 2D), ter njihova animacija. | `RJAVCI`, `vrstaRisbe`, `visinaRjavca`, `rjavecNarisi` |
 | `view/serija.js` | 92 | skupni uniformi pogleda in luči, atlas delov ter sveženj ploščic (en izris za like, izstrelke in delce). | `U`, `VERT`, `LUCI`, `material`, `plosca`, `Atlas` … (+1) |
+| `view/sinteza.js` | 59 | note skladbe → posnetek (Float32Array) v čistem JS. | `RATE`, `ton`, `sestavi` |
 | `view/sobabar.js` | 50 | vrstica v sobi med čakanjem — kdo igra, kdaj si na vrsti, orožje za naslednjo potezo in hitri vzkliki; na TV-ju kdo je na vrsti in kdo naslednji. | `SobaBar` |
 | `view/sum.js` | 32 | ponovljiva tekstura šuma 512 × 512 iz kode (R oblaki, G ščetkane črte, B celice, A drobno zrno). | `sum` |
 | `view/tema.js` | 20 | zatemnitev misije v temi (pravila.tema): temna plast z mehkimi krogi svetlobe okoli enot, izstrelkov in luči. | `Tema` |
@@ -255,6 +259,6 @@ Ustvarjeno iz komentarjev na vrhu modulov (138 modulov, 11609 vrstic). Preberi t
 | `view/zgodba.js` | 85 | diapozitivi zgodbe čez cel zaslon, podelitev pokala s konfeti in zaključni napisi kampanje. | `moz`, `prizor`, `diapozitivi`, `pokal`, `podelitev`, `pokaziKonec` |
 | `view/zvok.js` | 154 | zvoki iz dogodkov motorja: vzorci Kenney (sounds/) in sintetizirani poki, izstrelek, voda, vrv; brez vzorca ostane sintetični ton. | `PRVI`, `Zvok` |
 
-**Testi:** `tests/aluminijada-boti.js`, `tests/aluminijada-dostopnost.js`, `tests/aluminijada-izzivi.js`, `tests/aluminijada-kampanja.js`, `tests/aluminijada-kampanja2.js`, `tests/aluminijada-karte.js`, `tests/aluminijada-mreza.js`, `tests/aluminijada-nagrade.js`, `tests/aluminijada-orozja.js`, `tests/aluminijada-ozemlja.js`, `tests/aluminijada-pravila.js`, `tests/aluminijada-tv.js`, `tests/aluminijada-urejevalnik.js`, `tests/aluminijada-vozila.js`, `tests/aluminijada.js` (`node tests/run-node.mjs aluminijada`).
+**Testi:** `tests/aluminijada-boti.js`, `tests/aluminijada-dostopnost.js`, `tests/aluminijada-glasba.js`, `tests/aluminijada-izzivi.js`, `tests/aluminijada-kampanja.js`, `tests/aluminijada-kampanja2.js`, `tests/aluminijada-karte.js`, `tests/aluminijada-mreza.js`, `tests/aluminijada-nagrade.js`, `tests/aluminijada-orozja.js`, `tests/aluminijada-ozemlja.js`, `tests/aluminijada-pravila.js`, `tests/aluminijada-tv.js`, `tests/aluminijada-urejevalnik.js`, `tests/aluminijada-vozila.js`, `tests/aluminijada.js` (`node tests/run-node.mjs aluminijada`).
 **Orodja:** `tools/aluminijada-dnevni.mjs`, `tools/aluminijada-kampanja.mjs`, `tools/aluminijada-sim.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->
