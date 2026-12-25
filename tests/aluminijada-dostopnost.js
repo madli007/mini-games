@@ -14,7 +14,7 @@ const nova = (o = {}) => { const s = createGame(ravna, { seed: 1, teams: [0, 1].
 
 /** Vnos z navideznim gumbom in tipkovnico. */
 function naprava(s, dva, f) {
-  const imel = 'window' in globalThis, staro = globalThis.window; if (!imel) globalThis.window = new EventTarget();
+  const imel = 'window' in globalThis; if (!imel) globalThis.window = new EventTarget();
   try {
     const gumb = () => Object.assign(new EventTarget(), { setPointerCapture() {}, classList: { toggle() {}, add() {}, remove() {} } }), ogenj = gumb(), levo = gumb(), desno = gumb(), gor = gumb();
     const v = new Vnos(Object.assign(new EventTarget(), { getBoundingClientRect: () => ({ left: 0, top: 0 }), setPointerCapture() {} }), { state: () => s, cam: { w: 800, h: 400 }, active: () => true, onHint() {}, onArmory() {} });
@@ -23,7 +23,7 @@ function naprava(s, dva, f) {
     const dotik = el => { po(el, 'pointerdown'); po(el, 'pointerup'); }, tipka = (code, on) => v.key({ code, target: {}, preventDefault() {}, repeat: false }, on);
     const teci = n => Array.from({ length: n }, () => JSON.stringify(v.sample()));
     f({ v, ogenj, levo, desno, gor, po, dotik, tipka, teci }); v.destroy();
-  } finally { if (!imel) delete globalThis.window; else globalThis.window = staro; }
+  } finally { if (!imel) delete globalThis.window; }
 }
 
 export function aluminijadaDostopnostTests(test, { eq, ok }) {

@@ -172,7 +172,6 @@ function underChute(s, u, k, press, ev) {
 }
 
 /** Trden predmet je nastal v telesu (nosilec): dvigni ga na prosto. */
-export function unstick(T, u) { let n = 0; while (n < 80 && !free(T, u.x, u.y)) { u.y--; n++; } }
 
 /** En korak brez vrvi; k = držane tipke, press = na novo pritisnjene. */
 export function moveUnit(s, u, k, press, ev) {

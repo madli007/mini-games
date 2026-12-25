@@ -1,5 +1,5 @@
 /* ALUMINIJADA — kampanja.js: zavihek Kampanja (poglavja, kartica misije, izbira svojega obrata) in potek misije — pogovor, igra, izid, ponovitev, namig po treh neuspehih. */
-import { POGLAVJA, MISIJE, misija, nadaljuj, naslednja, nastavitveMisije, odprta, opravljena, poglavje, vseZvezde, zvezdic } from '../data/kampanja/index.js';
+import { POGLAVJA, misija, nadaljuj, naslednja, nastavitveMisije, odprta, opravljena, poglavje, vseZvezde, zvezdic } from '../data/kampanja/index.js';
 import { cilji, GOVORCI, pogojBesedilo, potez, razlog, VRSTE } from '../data/kampanja/besedila.js';
 import { PRED_MISIJO } from '../data/kampanja/zgodba.js';
 import { OBRAT, OBRATI } from '../data/obrati.js';

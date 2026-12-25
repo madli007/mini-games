@@ -268,5 +268,3 @@ export function varna(q) {
   for (let k = 0; k < 40; k++) { const { map, napake } = poskus(q, 'varna', k); zadnja = map; if (!napake.length) break; }
   zadnja.poskus = -1; return zadnja;
 }
-/** Samo za meritve: napake posameznih poskusov. */
-export const napakePoskusa = (q, k) => poskus(q, q.seme, k).napake;
