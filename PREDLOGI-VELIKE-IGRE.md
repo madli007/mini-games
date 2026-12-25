@@ -304,7 +304,7 @@ tretjo dimenzijo.**
 
 ## Potezna topniška bitka (N29)
 
-### N29. 🟡 Aluminijada (Impol × Alcad) — v živo, faze 01–15 narejene (16/17)
+### N29. 🟡 Aluminijada (Impol × Alcad) — v živo, faze 01–15 narejene, 16 delno (16/17)
 > Združuje točki 5 in 59 iz [`PREDLOGI-IGER.md`](PREDLOGI-IGER.md) (»Topovi na terenu«, zvrst iger Worms). Uporabnikova ideja, 23. 12. 2026.
 > Odločitvi uporabnika (23. 12. 2026): **klasična igra te zvrsti** brez posebnih novih mehanik (od posebnosti
 > ostaneta le orožji Ctrl+Z in Varnostna kopija); **dovoljenje za imena in

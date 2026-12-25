@@ -1,6 +1,8 @@
 # Aluminijada 16 — popravki kampanje, glasba in zaključek serije
 
-> **Stanje:** ⬜ čaka. Predpogoji: 13 ✅ (`32cb8d0`), [14a](14a-karte-7-12.md) ✅ (`d8e6a4e`), [14b](14b-urejevalnik.md) ✅ (`0330d08`, `2cf01e1`), [15](15-dnevni-trgovina.md) ✅ (`1c852b4`; trgovina je tudi na bazi), **uporabnikov preizkus kampanje** ⬜ in **večer s prijatelji** (januar 2027) ⬜.
+> **Stanje:** 🟡 delno (25. 12. 2026). Narejeno: razdelki 1, 2 (kar ne čaka večera), 4 in 5 (`fe8194f`, `d43beb6`, `92188ab`, `30e66b5`), meritve so v dnevniku [`NACRT.md`](NACRT.md). Glasba (3) je napisana in čaka uporabnikovo potrditev, zato ni v repoju. **Odprto:** potrditev glasbe, iPhone, Android in TV, prava Supabase, opombe na misije 2-1 do 5-6, večer s prijatelji (januar 2027) z odločitvijo o DROP TABLE.
+>
+> Predpogoji: 13 ✅ (`32cb8d0`), [14a](14a-karte-7-12.md) ✅ (`d8e6a4e`), [14b](14b-urejevalnik.md) ✅ (`0330d08`, `2cf01e1`), [15](15-dnevni-trgovina.md) ✅ (`1c852b4`; trgovina je tudi na bazi), **uporabnikov preizkus kampanje** ⬜ in **večer s prijatelji** (januar 2027) ⬜.
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/16-zakljucek.md.«**

@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** narejeno **16/17**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in dvanajst prizorišč ([11](11-karte.md), [14a](14a-karte-7-12.md)). Kampanja je cela: pet poglavij s 30 misijami ([12](12-kampanja-1-2.md), [13](13-kampanja-3-5.md)). Prompti za sklop 5 so napisani; urejevalnik in karte igralcev ([14b](14b-urejevalnik.md)) so narejeni, tudi na bazi; dnevni izziv, naloge in trgovina ([15](15-dnevni-trgovina.md)) so narejeni, tudi na bazi; naslednja je faza 16. Preizkus z ljudmi je januarja 2027.
+> **Stanje:** narejeno **16/17**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in dvanajst prizorišč ([11](11-karte.md), [14a](14a-karte-7-12.md)). Kampanja je cela: pet poglavij s 30 misijami ([12](12-kampanja-1-2.md), [13](13-kampanja-3-5.md)). Prompti za sklop 5 so napisani; urejevalnik in karte igralcev ([14b](14b-urejevalnik.md)) so narejeni, tudi na bazi; dnevni izziv, naloge in trgovina ([15](15-dnevni-trgovina.md)) so narejeni, tudi na bazi; faza 16 je v delu: kampanja, ravnovesje, zmogljivost in dostopnost so narejeni; odprti so potrditev glasbe, prave naprave, prava Supabase in večer s prijatelji januarja 2027.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -232,7 +232,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 14a | [pripravljene karte 7–12](14a-karte-7-12.md) | Sevojno, Šibenik, New York (osnova iz misij faze 13), Razvoj, Menza, Pohorje; nova ozadja z rezervo, tudi v misijah | 11, 13 | 12 prizorišč v izbirniku, posnete rešitve kampanje nespremenjene | ✅ (AI slike potrjene, zgrešeni cilji v dnevniku) | `d8e6a4e` |
 | 14b | [urejevalnik in karte skupnosti](14b-urejevalnik.md) | risanje, preverjanje, osnutki, objava (`hub.publishLevel`, lasten SQL), prenos karte v sobi | 14a | karta od risanja do tekme v sobi | ✅ | `0330d08`, `2cf01e1` |
 | 15 | [dnevni izziv in trgovina](15-dnevni-trgovina.md) | pet strelov na dan, lestvica, 12 nalog z enim strelom, čelade in pokali | 10, 13 | dnevni izziv enak za vse, en poskus tudi po osvežitvi | ✅ | `1c852b4` |
-| 16 | [popravki kampanje in zaključek](16-zakljucek.md) | kampanja po uporabnikovem preizkusu, zadnje ravnovesje, glasba, zmogljivost, dostopnost | 14a, 14b, 15, preizkus kampanje in večer s prijatelji (razdelek 1: samo opombe o kampanji) | brez napak in zastojev | ⬜ | |
+| 16 | [popravki kampanje in zaključek](16-zakljucek.md) | kampanja po uporabnikovem preizkusu, zadnje ravnovesje, glasba, zmogljivost, dostopnost | 14a, 14b, 15, preizkus kampanje in večer s prijatelji (razdelek 1: samo opombe o kampanji) | brez napak in zastojev | 🟡 | `fe8194f`, `d43beb6`, `92188ab`, `30e66b5`; odprto: glasba, naprave, Supabase, večer |
 
 **Objava (faza 08):** cela tekma za 2–10 igralcev od začetka do konca, 12 orožij, naključna ozemlja, boti, sobe, TV in telefoni, prenos hosta,
 offline, telefon ležeče in pokonci, konzola brez napak, **uporabnik potrdi**.
@@ -291,6 +291,71 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 
 ## Dnevnik sprememb
 
+- **Faza 16: zaključek — prvi del (25. 12. 2026)**, `fe8194f`, `d43beb6`, `92188ab`, `30e66b5`, `45a87cd`. `VERSION = 13` (potisni zvečer: posnetkov dnevnega izziva istega dne po tem ni več mogoče pogledati). **Serija še ni končana:** odprto je na koncu tega vnosa.
+  - **Kampanja, ciljane misije** (100 tekem na polje; Kovinar / Vajenec / Mojster):
+
+    | Misija | Prej: uspeh · minute | Potem: uspeh · minute | Sprememba |
+    |---|---|---|---|
+    | 3-1 | 96 / 69 / 100 % · 6,9 / 9,4 / 5,0 | 98 / 81 / 100 % · 5,6 / 8,3 / 4,2 | nasprotniki 50 zdravja, voda po 6. krogu |
+    | 3-6 | 80 / 61 / 96 % · 9,9 / 12,8 / 7,6 | 88 / 76 / 99 % · 7,7 / 9,8 / 5,6 | Delovodja 130 zdravja |
+    | 4-6 | 97 / 81 / 97 % · 8,8 / 10,6 / 7,0 | 84 / 63 / 95 % · 6,2 / 8,2 / 5,1 | velikan 200 zdravja, bot Kovinar, en sodček manj; zvezdica »največ 1 izgubljen«: 2 / 0 / 3 % → 54 / 13 / 60 % |
+    | 5-1 | 66 / 33 / 83 % · 9,7 / 10,3 / 9,3 | 72 / 38 / 80 % · 8,0 / 8,5 / 7,6 | šest rjavcev s po 20 zdravja |
+    | 5-6 | zvezdica brez izgub 11 % | 35 / 27 / 57 % | zvezdica »največ 1 izgubljen« |
+    | 2-6 | Vajenec 37 % · 11,2 | 48 % · 10,4 | šef 185 zdravja |
+
+    Brez igralca zavezniki zmagajo v 0–8 %. Oznake misij, vrstni red zvezdic in napredek so nespremenjeni. **Malo nad ciljem ostanejo pri Vajencu:** 3-1 in 5-1 (8,3 in 8,5 min, cilj 8) ter 2-6 (10,4, cilj 10).
+  - **Končna meritev vseh bojnih misij** (isti commit motorja, 100 tekem na polje); nadomesti tabelo iz faze 13:
+
+| Misija | Kovinar | Vajenec | Mojster | ★★★ (vse tri) pri Mojstru | Minut (Kovinar / Vajenec / Mojster) |
+    |---|---|---|---|---|---|
+    | 1-5 | 91 % | 53 % | 93 % | 46 % | 3,2 / 4,5 / 3,1 |
+    | 1-6 | 89 % | 71 % | 92 % | 55 % | 3,9 / 4,6 / 3,4 |
+    | 2-1 | 85 % | 47 % | 89 % | 54 % | 6,2 / 7,8 / 4,5 |
+    | 2-5 | 93 % | 96 % | 99 % | 57 % | 3,3 / 3,5 / 3,1 |
+    | 2-6 | 83 % | 48 % | 98 % | 55 % | 7,2 / 10,4 / 4,6 |
+    | 3-1 | 98 % | 81 % | 100 % | 86 % | 5,6 / 8,3 / 4,2 |
+    | 3-4 | 70 % | 56 % | 83 % | 51 % | 4,3 / 4,5 / 4,2 |
+    | 3-6 | 88 % | 76 % | 99 % | 72 % | 7,7 / 9,8 / 5,6 |
+    | 4-3 | 99 % | 98 % | 87 % | 80 % | 3,0 / 3,2 / 2,8 |
+    | 4-6 | 84 % | 63 % | 95 % | 60 % | 6,2 / 8,2 / 5,1 |
+    | 5-1 | 72 % | 38 % | 80 % | 89 % | 8,0 / 8,5 / 7,6 |
+    | 5-4 | 79 % | 59 % | 94 % | 30 % | 4,1 / 4,2 / 3,9 |
+    | 5-6 | 62 % | 44 % | 79 % | 57 % | 7,3 / 8,5 / 6,6 |
+
+    `--resitve`: vse nebojne misije in naloge držijo za ★ in ★★★. Okno 3-3, četrta tarča, ostane −4/+3 moči (cilj ±4).
+  - **Ravnovesje:** samo voda krog ali več prej na petih počasnih kartah (Livarna po 9., Stiskalnica, Razvoj po 6., New York po 8., Menza po 10. krogu). Orožja so nespremenjena.
+  - **Končni simulator** (Kovinar, 2 ekipi, 60 tekem na karto; Menza 4 ekipe; nihanje zmag ±13 odstotnih točk):
+
+    | Karta | Minute | Krogov | Izločitve z vodo | Zmage po vrsti |
+    |---|---|---|---|---|
+    | Dvorišče (M) | 11,2 | 9,4 | 61 % | 54 / 46 (300 tekem; 11,8 min) |
+    | Stolpa (S) | 15,3 | 12,7 | 69 % | 48 / 52 |
+    | Tovorna postaja (L) | 18,0 | 15,0 | 55 % | 61 / 39 (200 tekem; 16,6 min) |
+    | Livarna | 14,4 | 11,7 | 61 % | 45 / 55 |
+    | Stiskalnica | 14,4 | 11,9 | 54 % | 53 / 47 |
+    | Valjarna | 18,1 | 14,4 | 43 % | 50 / 48 |
+    | Kovačija | 12,0 | 10,0 | 38 % | 58 / 42 |
+    | Skladišče | 21,8 | 17,9 | 52 % | 43 / 55 |
+    | Alcad | 14,5 | 12,0 | 14 % | 52 / 48 |
+    | Sevojno | 13,2 | 10,5 | 42 % | 58 / 40 |
+    | Šibenik | 11,2 | 9,2 | 51 % | 45 / 55 |
+    | New York | 14,0 | 11,5 | 50 % | 55 / 43 |
+    | Razvoj | 14,8 | 12,1 | 49 % | 50 / 50 |
+    | Pohorje | 17,0 | 13,9 | 49 % | 43 / 57 |
+    | Menza (4 ekipe) | 13,6 | 10,4 | 25 % | 28 / 30 / 13 / 28 |
+    | Griči · Hala · Otoki | 11,3 · 15,2 · 11,3 | 9,3 · 12,6 · 9,4 | 32 · 29 · 55 % | 53 · 58 · 52 % za prvega |
+    | Jama · Stolpi · Zima | 13,4 · 15,7 · 12,5 | 11,2 · 13,1 · 10,3 | 40 · 71 · 32 % | 57 · 60 · 40 % za prvega |
+
+    Valjarna, Skladišče, Pohorje in Tovorna postaja so karte za 4–10 ekip; z dvema trajajo dlje od cilja 15 min, izbirnik jih za dve ekipi označi kot tesne ali prevelike. **Zgrešeno:** New York (začetnik 57 % na več tekmah, cilj 55), Razvoj (izločitve z vodo okoli 50 %, cilj 40).
+  - **Brez podatkov, ostane kot je** (odloči večer s prijatelji): DROP TABLE, čas poteze, viličar, dron, virus, omarica, orožja z izbiro pod 2 %, pravilo A-B-B-A.
+  - **Zmogljivost, prej → potem:** razmišljanje botov v 95 % do: Kovinar 291 → 263 ms, Mojster 585 → 485 (cilj 500), Vodja 592 → 503 (cilj 600), najdaljši kos 5,9 ms. Tekma z 10 ekipami na L, Srednja, 1280×720: 95 % sličic pod 7,4 ms (cilj 16,7). Nizka, 812×375, procesor ×4 počasnejši: 89 FPS, najdaljša sličica 83 ms.
+    Meni → prva poteza ~0,5 s (topel predpomnilnik). Prva tekma prenese 2293 KB (prej 2425; lokalni strežnik brez stiskanja), največje: three.js 197 KB, `cosmetics.js` 60, `hub.js` 54. 30 tekem zapored brez puščanja pomnilnika; izguba konteksta WebGL preživeta. Vse na razvojnem računalniku z vgrajeno grafiko Intel v Chromu brez okna.
+    Podatki misij (~15 KB stisnjeno) se še naložijo z menijem; odlog bi zahteval predelavo menija za majhen dobiček.
+  - **Dostopnost:** »Večji napisi«, »Ogenj z dvema dotikoma« (tudi za viličar in dron), cela tekma od menija do podelitve samo s tipkovnico, okna vračajo fokus, bralnik zaslona dobi en stavek na potezo. Znak ekipe ostane viden tudi v gneči, prepovedano mesto ima križec, mina utripa največ 3-krat na sekundo. Pregledano s simulacijo treh vrst barvne slepote; kontrast besedila vsaj 4,5 : 1.
+    Popravljena napaka: oznaka strani je v oddaljenem pogledu prekrila prvo števko zdravja. Okna `ui.modal` (skupni hub) fokusa ne vračajo; huba ta faza ne spreminja.
+  - **Glasba:** šest skladb s plastjo napetosti je napisanih in povezanih z igro, **ni pa v repoju**, dokler jih uporabnik ne posluša in potrdi. Izmerjeno: 48–65 s, izris ene ~0,1 s (cilj 1,5), kosi do ~10 ms, 13 dB tišje od srednjega poka, stik zanke brez skoka, brez dolgih not, ki se tepejo z akordom.
+  - **V brskalniku** (`?offline=1`, Chrome brez okna): devet misij (vsako poglavje in vse spremenjene) in tri velikosti zaslona, dnevni izziv do izida, ena naprava do podelitve, vadba, karta iz urejevalnika v tekmi proti botu, soba računalnik + telefon + TV z odhodom hosta in osvežitvijo telefona (stanji enaki), konzola brez napak. Testi: 1456 od 1457 v enem polnem zagonu (z glasbo); edini neuspeh je bila meja 150 ms pri sestavi največje karte ob polno obremenjenem procesorju, sam test trikrat zapored 63–70 ms. V brskalniku `tests.html` brez drugih neuspehov, dolga simulacija Patrulje ni bila počakana do konca.
+  - **Odprto (serija ni končana):** potrditev glasbe na posluh; iPhone s Safarijem, Android in TV; prava Supabase (napredek na dveh napravah, soba z menjavo hosta, objava karte, dnevni izziv, nakup, `get_advisors`) — čaka uporabnikovo dovoljenje; opombe človeka na misije 2-1 do 5-6; večer s prijatelji januarja 2027 in odločitev o DROP TABLE; push.
 - **Faza 15: dnevni izziv, naloge z enim strelom in trgovina (25. 12. 2026)**, `1c852b4`. `VERSION = 12`. **Baza je posodobljena** (migracija `aluminijada_trgovina` 25. 12. 2026, po uporabnikovi potrditvi): dodanih 21 predmetov trgovine, ostalih 135 je nespremenjenih, baza se ujema s katalogom.
   - **Dnevni izziv:** 400 dni od 25. 12. 2026, 2000 tarč, nobena brez okna ±6 kota in ±4 moči. Točke (40 dni): sredina okna 857, Mojster 806 (cilj 600–850), naključno 120 (cilj pod 150).
   - **Krog bližine je 50 enot, ne 120:** pri 120 je naključno streljanje dobilo preveč točk.

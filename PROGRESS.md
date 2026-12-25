@@ -4357,3 +4357,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 - Prvih šest ozadij (Livarna, Stiskalnica, Valjarna, Kovačija, Skladišče, Alcad) je narisanih na novo v istem ploskem risanem slogu kot karte 7–12 in potrjenih (`d1264a0`). Vseh 12 prizorišč ima zdaj enoten slog, svetlost v igri ureja `SVETLOST` v `view/ozadja.js`.
 - Ni preverjeno: pravi telefon.
+
+## Aluminijada: zaključek, prvi del (serija aluminijada, faza 16, 25. 12. 2026)
+
+- **Kampanja** (`fe8194f`): krajši šefi 2-6, 3-6 in 4-6 ter misiji 3-1 in 5-1; zvezdica »brez izgub« je pri 4-6 in 5-6 »največ 1 izgubljen«. **Ravnovesje** (`d43beb6`, `VERSION = 13`): voda se na petih počasnih kartah dvigne prej. **Zmogljivost** (`92188ab`): boti razmišljajo 10–17 % hitreje z enakimi izidi, zvoki se naložijo po potrebi. **Dostopnost** (`30e66b5`): večji napisi, ogenj z dvema dotikoma, tipkovnica, bralnik zaslona.
+- Meritve prej → potem, končne tabele in zgrešeni cilji: dnevnik v `prompts/aluminijada/NACRT.md`. Testi: 1456 od 1457 v enem polnem zagonu (z glasbo); edini neuspeh je bila meja 150 ms pri sestavi največje karte ob polno obremenjenem procesorju, sam test trikrat zapored 63–70 ms. V brskalniku `tests.html` brez drugih neuspehov, dolga simulacija Patrulje ni bila počakana do konca.
+- **Serija ni končana.** Čakajo: potrditev glasbe na posluh (šest skladb je napisanih, niso v repoju), iPhone, Android in TV, prava Supabase, večer s prijatelji januarja 2027 (DROP TABLE), push zvečer.

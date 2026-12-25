@@ -3,7 +3,7 @@
 Potezna topniška bitka malih kovinarjev iz obratov Impola in Alcada: uničljiv teren, veter, vrv, voda. Načrt serije in pravila:
 [`prompts/aluminijada/NACRT.md`](../../prompts/aluminijada/NACRT.md). Igra je od 24. 12. 2026 `"live"`.
 
-**Stanje (faza 15):** dnevni izziv petih strelov z lestvico, 12 nalog z enim strelom, čelade in pokali; urejevalnik kart in karte igralcev; dvanajst prizorišč; cela kampanja (pet poglavij, 30 misij, pet šefov, konec zgodbe); uvod za prvi obisk, nagrade, dosežki in statistika; cela tekma proti 1–9 botom ali za 2–10 ekip na eni napravi (vsi proti vsem, po straneh, skupaj proti botom; prazna mesta lahko vodijo boti) ali v sobi vsak na svoji napravi, tudi s TV-jem kot skupnim zaslonom, 30 orožij (tri redka samo iz zabojev), zaboji, mine, sodi, dvig vode, tri karte
+**Stanje (faza 16, delno):** popravljena kampanja in ravnovesje, hitrejši boti, dostopnost (večji napisi, ogenj z dvema dotikoma, tipkovnica, bralnik zaslona); čakajo glasba, preizkus na pravih napravah in večer s prijatelji. Dnevni izziv petih strelov z lestvico, 12 nalog z enim strelom, čelade in pokali; urejevalnik kart in karte igralcev; dvanajst prizorišč; cela kampanja (pet poglavij, 30 misij, pet šefov, konec zgodbe); uvod za prvi obisk, nagrade, dosežki in statistika; cela tekma proti 1–9 botom ali za 2–10 ekip na eni napravi (vsi proti vsem, po straneh, skupaj proti botom; prazna mesta lahko vodijo boti) ali v sobi vsak na svoji napravi, tudi s TV-jem kot skupnim zaslonom, 30 orožij (tri redka samo iz zabojev), zaboji, mine, sodi, dvig vode, tri karte
 (Stolpa S, Dvorišče M, Tovorna postaja L) in naključna ozemlja šestih vrst, nastavitve, vadba in podelitev. Prikaz je Three.js 0.160.0 (import map v `index.html`), brez slik: vse je narisano v kodi, le napis Impol je datoteka.
 
 - **Motor** (`engine/`) je ponovljiv: `step(s, { m: tipke, c: ukaz }) → dogodki`, 60 korakov na sekundo, brez `Math.sin`, `Math.random` in ure.
@@ -48,6 +48,8 @@ Potezna topniška bitka malih kovinarjev iz obratov Impola in Alcada: uničljiv 
 - **Ravnovesje in trajanje:** `node tools/aluminijada-sim.mjs` (tekme, `--orozja`, `--zadetki`, `--daj id:n` za začetno zalogo, `--procesov k` za vzporeden tek); po spremembi orožij, pravil, kart ali botov. Privzetki in ocena v `play/nastavitve.js` so umerjeni z njim.
 - **Nagrade** (`play/nagrade.js`, dnevnik potez `play/dnevnik.js`): `zapisi()` ob koncu tekme shrani klice huba pod ključem tekme, `placaj()` jih odda ob podelitvi (ali po 9 s, ali ob naslednjem zagonu); vsak klic se odčrta pred izvedbo, zato se ne ponovi.
   Hub kliče samo ta modul. TV, gledalec, vadba, uvod in tekma brez lastnega strela ne oddajo ničesar. Preizkus pred objavo: `?offline=1&nagrade=1` (**brez `offline=1` piše v pravo bazo**).
+- **Dvig vode po karti:** `vodaPo` v zapisu karte (Livarna, Stiskalnica, Razvoj, New York, Menza) velja, dokler igralec vode ne nastavi sam (`vodaKarte` v `play/nastavitve.js`).
+- **Dostopnost:** nastavitvi `veliki` (razred `is-veliki`) in `dva` (`Vnos.dva`: prvi pritisk polni, drugi ustreli; smer vozila se zapne). Okna: `view/fokus.js` drži tabulatorko v oknu in vrne fokus. `view/bralnik.js` pove eno sporočilo na potezo v `#bralnik` (`aria-live`); novo obvestilo naj ne govori med letom.
 - **Prvi obisk** (`play/uvod.js`, okvir `view/uvodbar.js`): štirje koraki na karti M s stalnim semenom (sprememba karte ali motorja ga lahko pokvari, varuje test). Nov korak = vrstica v `KORAKI`, pogoj v `po()` in besedilo za dotik in tipkovnico.
 - **Objava:** v živo od 24. 12. 2026; nagrade oddaja samo, dokler je v `games.json` `"live"` (zadnje znano stanje hrani lokalno).
 - Testi: `node tests/run-node.mjs aluminijada` (z `--hitro` brez dolgih testov botov in mreže); mreža je v `tests/aluminijada-mreza.js`, TV in čakanje v `tests/aluminijada-tv.js`, ozemlja v `tests/aluminijada-ozemlja.js`, nagrade in uvod v `tests/aluminijada-nagrade.js`.
@@ -112,7 +114,7 @@ Prehodnost dokazuje `node tools/aluminijada-kampanja.mjs`:
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (133 modulov, 11257 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (138 modulov, 11609 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs aluminijada`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -168,12 +170,12 @@ Ustvarjeno iz komentarjev na vrhu modulov (133 modulov, 11257 vrstic). Preberi t
 | `engine/items.js` | 93 | predmeti na karti — zaboji (padalo, pobiranje), mine (bližina, 3 s) in sodi; padanje in odziv na zadetek. | `VIS`, `inItem`, `itemDist`, `addItem`, `dropCrate`, `hitItem` … (+2) |
 | `engine/lastna.js` | 171 | karta igralca — kratek zapis, preverjanje tujega vnosa, oznaka u:<odtis>, pretvorba v zapis karte za motor in nazaj. | `RAZLICICA`, `MEJE`, `KOVINARJEV`, `PRAZNA`, `cistoIme`, `jeOznakaLastne` … (+8) |
 | `engine/misija.js` | 189 | okvir misij kampanje — postavitev iz podatkov (tudi vrste enot, zavezniki in okrepitve), cilji, pogoja za zvezdici, skripte med potezami, razlogi … | `prostoMesto`, `postaviMisijo`, `napredek`, `pogoj`, `izidMisije`, `sproziSkripte` … (+4) |
-| `engine/ozemlja.js` | 273 | naključna ozemlja iz semena (šest vrst, tri velikosti), izbira začetnih mest in preverjanje karte. | `VRSTE`, `VRSTA`, `VELIKOSTI`, `oznaka`, `beri`, `izberiMesta` … (+5) |
+| `engine/ozemlja.js` | 271 | naključna ozemlja iz semena (šest vrst, tri velikosti), izbira začetnih mest in preverjanje karte. | `VRSTE`, `VRSTA`, `VELIKOSTI`, `oznaka`, `beri`, `izberiMesta` … (+4) |
 | `engine/posebna.js` | 81 | izvedba orožij, ki niso navaden pok: Termit (rov navzdol), pošiljke z neba, Stiskalnica (profil), Gasilnik (oblak), stanja kovinarja (Folija, … | `vname`, `zge`, `zNeba`, `odZgoraj`, `dolzinaProfila`, `naProfilu` … (+5) |
 | `engine/pot.js` | 96 | kam lahko pride kovinar — hoja s skoki, zamahi z vrvjo in skoki s padalom, preizkušeni na kopiji kovinarja z istim gibanjem kot v igri. | `okolje`, `hoja`, `hodi`, `zamahi`, `spadalom` |
 | `engine/rng.js` | 24 | naključje s stanjem v navadnem številu (mulberry32), da je stanje tekme čist JSON. | `seedOf`, `next`, `int`, `shuffle` |
 | `engine/rope.js` | 90 | žerjavna kljuka — pripetje, nihanje, navijanje, ovijanje okoli vogalov in spust s hitrostjo. | `hookPoint`, `attach`, `release`, `moveRope` |
-| `engine/shots.js` | 265 | pot izstrelka (ista funkcija za igro, napoved in bote; tudi odboji, kotaljenje in plazenje), žarek, udarec od blizu in eksplozija. | `bodyDist`, `launch`, `drop`, `spawn`, `flyShot`, `preview` … (+9) |
+| `engine/shots.js` | 272 | pot izstrelka (ista funkcija za igro, napoved in bote; tudi odboji, kotaljenje in plazenje), žarek, udarec od blizu in eksplozija. | `bodyDist`, `launch`, `drop`, `spawn`, `flyShot`, `preview` … (+9) |
 | `engine/spots.js` | 49 | začetna mesta kovinarjev, min in sodov — mesta iz karte, po potrebi dopolnjena s tlemi, ki jih najde sam. | `surfaces`, `landed`, `unitSpots`, `itemSpots` |
 | `engine/state.js` | 73 | začetek tekme, posnetek stanja in nadaljevanje iz njega. | `attach`, `clone`, `MAX_UNITS`, `unitCounts`, `createGame` |
 | `engine/step.js` | 147 | en korak igre (1/60 s): vnos { m: tipke, c: ukaz } → dogodki. | `step` |
@@ -182,18 +184,18 @@ Ustvarjeno iz komentarjev na vrhu modulov (133 modulov, 11257 vrstic). Preberi t
 | `engine/trakovi.js` | 33 | tekoči trakovi (Valjarna) — po strelu stečejo za natanko 4 s in peljejo kovinarje na tleh, mirujoče izstrelke, zaboje, mine in sode. | `TEK`, `pozeni`, `podNogami`, `pelji`, `korakTrakov` |
 | `engine/trig.js` | 19 | sinus in kosinus iz tabele za kote 0–1023 (polni krog; 0 = desno, 256 = gor). | `SIN`, `sin`, `cos`, `mirror`, `facesRight` |
 | `engine/turn.js` | 196 | potek tekme — stopnje poteze (priprava, poteza, umik, umiritev, obracun, dogodek, konec), vrstni red po straneh, veter, zaboji, dvig vode, … | `secs`, `alive`, `teamAlive`, `activeUnit`, `sideOf`, `sidesAlive` … (+10) |
-| `engine/unit.js` | 188 | gibanje kovinarja — hoja po klancu, skoki, padec s škodo in odriv ob eksploziji. | `LEVO`, `BODY_W`, `nedotakljiv`, `free`, `novaEnota`, `najHp` … (+5) |
+| `engine/unit.js` | 187 | gibanje kovinarja — hoja po klancu, skoki, padec s škodo in odriv ob eksploziji. | `LEVO`, `BODY_W`, `nedotakljiv`, `free`, `novaEnota`, `najHp` … (+4) |
 | `engine/version.js` | 3 | različica igre za sobe. | `VERSION` |
 | `engine/vozila.js` | 87 | vozili, ki ju igralec vodi (Viličar po tleh, Dron po zraku) — gibanje iz maske tipk, trki, mine, zid in razstrelitev. | `ZAMIK_POKA`, `novoVozilo`, `sredina`, `voziKorak`, `zacniVoznjo`, `ukazVozila` … (+1) |
 | `engine/zapis.js` | 19 | zapis poteze — vnosi stisnjeni v [tipke, število korakov] in ukazi s korakom; isti za ponovitev, teste, bote in mrežo. | `createZapis`, `zapisi`, `vnosi` |
 | `engine/zar.js` | 25 | žar na tleh (Livarski lonec) — nastane ob zadetku kapljice, škoduje ob obračunu in ugasne; pogasi ga gasilnik. | `zazari`, `naZaru`, `opeci` |
 | `engine/zid.js` | 22 | Požarni zid — pregrada v zraku, ki ustavi izstrelke in žarke obeh strani; ni teren. | `vZidu`, `prestrezi` |
-| `game.js` | 174 | vstop — meni (play/meni.js), prvi obisk (play/uvod.js), začetek tekme ali vadbe, nagrade (play/nagrade.js). | — |
+| `game.js` | 176 | vstop — meni (play/meni.js), prvi obisk (play/uvod.js), začetek tekme ali vadbe, nagrade (play/nagrade.js). | — |
 | `net/karte.js` | 57 | pošiljanje kart igralcev po sobi. | `CAS_KARTE`, `createKarte` |
 | `net/posodobitev.js` | 16 | okno »Igra je bila posodobljena« in osvežitev strani s svežo kodo, ki ohrani sobo. | `oknoHTML`, `osvezi` |
 | `net/protokol.js` | 421 | tekma v sobi na eni napravi. | `CAS`, `VZKLIKI`, `createSeja` |
 | `net/razpored.js` | 78 | sedeži v lobbyju — kdo je v kateri ekipi in na kateri strani. | `prazen`, `privzeteNast`, `postavitevZa`, `izbiraStrani`, `potrdi`, `uredi` … (+2) |
-| `net/soba.js` | 228 | igra v sobi — vstop s kodo, lobby z izbiro obrata in strani, začetek, tekma na tej napravi, vrnitev po osvežitvi in nova tekma. | `createSoba` |
+| `net/soba.js` | 231 | igra v sobi — vstop s kodo, lobby z izbiro obrata in strani, začetek, tekma na tej napravi, vrnitev po osvežitvi in nova tekma. | `createSoba` |
 | `net/trak.js` | 61 | vnosi ene poteze v sobi — čiščenje ukazov, dodajanje korakov, stisnjeni paketi in sprejem z vrzelmi. | `NAJ_KORAKOV`, `ocisti`, `Trak` |
 | `net/ura.js` | 20 | ura, ki teče tudi v skritem zavihku (Web Worker; brez njega setInterval), in slabo omrežje za preizkus (?zamik=ms&izguba=%). | `ura`, `slaboOmrezje`, `poslusaj` |
 | `net/vloge.js` | 22 | kaj kaže zaslon naprave (TV, krmilnik ali oboje), kdo odloča, kadar je host TV, medpomnilnik predvajanja in oznake za soigralce. | `zaslon`, `odloca`, `ZAMIK`, `OZNAKE`, `NAJ_OZNAK`, `dodajOznako` … (+1) |
@@ -202,33 +204,35 @@ Ustvarjeno iz komentarjev na vrhu modulov (133 modulov, 11257 vrstic). Preberi t
 | `play/dnevnik.js` | 68 | dnevnik lastnih potez za nagrade in dosežke — kdo je ustrelil, s čim in kaj je s tem naredil; iz korakov in dogodkov motorja, stanja ne spreminja. | `Dnevnik`, `povzemi` |
 | `play/izzivi.js` | 8 | zavihek Izzivi v meniju — zgoraj dnevni izziv (play/dnevni.js), spodaj naloge z enim strelom (play/naloge.js). | `Izzivi` |
 | `play/kampanja.js` | 104 | zavihek Kampanja (poglavja, kartica misije, izbira svojega obrata) in potek misije — pogovor, igra, izid, ponovitev, namig po treh neuspehih. | `zvezdeHTML`, `Kampanja` |
-| `play/karta.js` | 56 | izbira karte (samodejno, vrsta ozemlja, ročna karta ali koda), novo seme, HTML izbirnika s predogledom in koda karte za kopiranje. | `SKUPINE_KART`, `opozoriloKarte`, `kodaIz`, `drugo`, `avtorKarte`, `nakljucna` … (+7) |
+| `play/karta.js` | 58 | izbira karte (samodejno, vrsta ozemlja, ročna karta ali koda), novo seme, HTML izbirnika s predogledom in koda karte za kopiranje. | `SKUPINE_KART`, `opozoriloKarte`, `kodaIz`, `drugo`, `avtorKarte`, `nakljucna` … (+8) |
 | `play/komentarji.js` | 81 | kratka obvestila po ozvočenju tovarne ob dogodkih; izbor je iz semena, brez ponavljanja. | `KOMENTARJI`, `Komentator` |
-| `play/meni.js` | 146 | meni igre — proti botom ali na eni napravi (postavitev strani, ekipe, karta, pravila tekme, ocena trajanja), vadba in pravila z orožji. | `Meni` |
+| `play/meni.js` | 147 | meni igre — proti botom ali na eni napravi (postavitev strani, ekipe, karta, pravila tekme, ocena trajanja), vadba in pravila z orožji. | `Meni` |
 | `play/nagrade.js` | 157 | nagrade huba (XP, oddaja igre, dogodki nalog, dosežki) in lastna statistika iz končane tekme; vsaka tekma natanko enkrat. | `XP`, `NAPADALNA`, `OMARICA`, `DALEC`, `kljucOddaje`, `jeKratka` … (+13) |
 | `play/naloge.js` | 80 | dvanajst nalog z enim strelom v zavihku Izzivi — napredek (svoj oblačni zapis, slot 'izzivi'), seznam, kartica, takojšnja ponovitev in izid. | `SLOT`, `preveriNaloge`, `zdruziNaloge`, `vpisiNalogo`, `vseNaloge`, `Naloge` |
 | `play/napredek.js` | 48 | napredek v kampanji — oblika zapisa, preverjanje, združevanje dveh naprav in vpis izida; shrani se v svoj oblačni zapis (slot 'kampanja'). | `SLOT`, `prazen`, `preveriKampanjo`, `zdruziKampanji`, `vpisi`, `Napredek` |
-| `play/nastavitve.js` | 96 | nastavitve tekme (ekipe, strani, kovinarji, čas, zaboji, mine, voda, karta), privzetki po številu ekip in ocena trajanja. | `POSTAVITVE`, `IZBIRE`, `OPISI`, `MAX_IME`, `jeIzbiraKarte`, `jeSeme` … (+6) |
+| `play/nastavitve.js` | 99 | nastavitve tekme (ekipe, strani, kovinarji, čas, zaboji, mine, voda, karta), privzetki po številu ekip in ocena trajanja. | `POSTAVITVE`, `IZBIRE`, `OPISI`, `MAX_IME`, `jeIzbiraKarte`, `jeSeme` … (+7) |
 | `play/podelitev.js` | 23 | lestvica strani in nagrade tekme iz statistike motorja (čista logika). | `imeEkipe`, `lestvica`, `nagrade` |
 | `play/ponovitev.js` | 38 | počasna ponovitev zadnjega zadetka iz posnetka stanja in zapisa vnosov poteze (motor jo odigra znova, tekme ne spreminja). | `odlocilni`, `Ponovitev` |
 | `play/potek.js` | 50 | potek tekme na eni napravi — motor s fiksnim korakom, vir vnosa poteze (človek ali bot), zapis in posnetek poteze. | `STEP`, `Krajevna` |
 | `play/predogled.js` | 23 | slika karte za meni, narisana iz zapisa karte (platno 2D). | `vSpominu`, `predogled` |
 | `play/skupnost.js` | 98 | karte igralcev v izbirniku — moji osnutki in objave, objavljene karte drugih (novo, največ igrane), predogledi po vidnosti, umik objave. | `zapomniIzbrano`, `naloziIzbrane`, `Skupnost` |
-| `play/tekma.js` | 316 | prikaz tekme ali vadbe — izris, zvok, premor, predaja naprave, obvestila, ponovitev zadnjega zadetka in podelitev. | `Tekma` |
+| `play/tekma.js` | 325 | prikaz tekme ali vadbe — izris, zvok, premor, predaja naprave, obvestila, ponovitev zadnjega zadetka in podelitev. | `Tekma` |
 | `play/uvod.js` | 82 | prvi obisk — štirje koraki v pravi igri (premik, namerjanje, veter, umik), besedila za dotik in tipkovnico, list z gumbi in kratka pojasnila orožij. | `KORAKI`, `uvodnaTekma`, `prvaTekma`, `Uvod`, `besedilo`, `ZA_POJASNILO` … (+2) |
 | `play/viri.js` | 53 | viri vnosa za potezo — človek na tej napravi ali bot; oba vrneta en vnos { m, c } na korak. | `NIC`, `clovek`, `Mirna`, `Bot` |
-| `play/vnos.js` | 224 | tipkovnica, miška in dotik → isti vnosi za motor { m, c }. Namerjanje: smer potega = smer strela; z miško je dolžina moč, na dotik moč določi … | `smerLeta`, `Vnos` |
+| `play/vnos.js` | 244 | tipkovnica, miška in dotik → isti vnosi za motor { m, c }. Namerjanje: smer potega = smer strela; z miško je dolžina moč, na dotik moč določi … | `smerLeta`, `Vnos` |
 | `play/vrsta.js` | 22 | katere ekipe so naslednje na vrsti in čez koliko potez je izbrana; vrstni red odigra pravi motor na majhni kopiji, zato se z njim vedno ujema. | `naslednje`, `doVrste`, `doPoteze` |
+| `view/bralnik.js` | 36 | besedila za bralnik zaslona (aria-live) — izid strela in kdo je na vrsti v enem stavku ob menjavi poteze, na koncu zmagovalec. | `vetrovno`, `Bralnik` |
 | `view/camera.js` | 46 | pogled na svet — mirno sledenje, samodejna in ročna povečava, ročni premik, tresenje. | `Camera` |
 | `view/deli.js` | 261 | risbe delov kovinarja, orožij in učinkov (platno 2D, brez gibanja); AI slike lahko pozneje zamenjajo posamezen del. | `ton`, `SKUPNI`, `EKIPNI` |
 | `view/enote.js` | 98 | videz posebnih enot kampanje (tarča, peč, roboti, Zajemalka, ujeti sodelavec, mojster Jože) ter oznake izhoda, stikal in posebnih zabojev; rjavci … | `MISIJSKI`, `napisIzlocen`, `jeRobot`, `visina`, `posebna`, `dopolni` … (+2) |
+| `view/fokus.js` | 23 | okno čez igro in tipkovnica — tabulatorka ostane v oknu, ob zaprtju se fokus vrne na gumb, ki ga je odprl. | `Fokus` |
 | `view/gib.js` | 100 | gibanje kovinarja — iz stanja enote izračuna držo (stopala, roki, glava, orožje); ničesar ne riše in stanja ne spreminja. | `KORAK`, `spomin`, `korak`, `nagib`, `poza`, `MALICA` … (+2) |
-| `view/hud.js` | 117 | ura, veter, zdravje ekip, orožje, omarica, gumbi in okna med igro (DOM nad platnom). | `znakStrani`, `Hud`, `esc` |
+| `view/hud.js` | 123 | ura, veter, zdravje ekip, orožje, omarica, gumbi in okna med igro (DOM nad platnom). | `znakStrani`, `Hud`, `esc` |
 | `view/kakovost.js` | 51 | stopnje kakovosti prikaza, privzeta po napravi in samodejno znižanje pod 45 FPS. | `KAKOVOST`, `VRSTNI`, `zaznaj`, `Merilnik`, `Samodejna` |
 | `view/lik.js` | 50 | sestavi kovinarja iz delov (deli.js) po drži (gib.js) in ga doda v sveženj ploščic. | `lik` |
 | `view/misijabar.js` | 57 | vrstica cilja med misijo (števec, preostale poteze, na dotik pogoja za zvezdici) in puščice ob robu zaslona za cilje zunaj kadra. | `kazala`, `MisijaBar` |
 | `view/naknadno.js` | 42 | naknadna obdelava — sij (bloom), odsev v vodi, popačenje udarnega vala in vinjeta. | `Naknadno` |
-| `view/napisi.js` | 80 | imena in zdravje nad kovinarji ter leteči napisi (HTML nad platnom: ostri pri vsaki povečavi). | `znakiStanja`, `Napisi` |
+| `view/napisi.js` | 81 | imena in zdravje nad kovinarji ter leteči napisi (HTML nad platnom: ostri pri vsaki povečavi). | `znakiStanja`, `Napisi` |
 | `view/okolje.js` | 145 | nebo, tri plasti tovarne s paralakso (risane v kodi, napis Impol iz datoteke) in voda z valovi ter krogi pljuskov. | `Okolje` |
 | `view/oprema.js` | 86 | dodatki na čeladi in pokali iz trgovine (samo videz) — risbe delov za atlas, izbira iz opreme profila in predogled za trgovino. | `CELADE`, `POKALI`, `opremaOd`, `deliOpreme`, `narisi`, `kapaNaPlatno` … (+2) |
 | `view/ozadja.js` | 30 | slika ozadja prizorišča (art/ozadja) z zrcaljenim ponavljanjem in paralakso; dokler se ne naloži ali ob napaki ostane rezerva iz kode. | `imaSliko`, `naloziOzadje` |
@@ -246,11 +250,11 @@ Ustvarjeno iz komentarjev na vrhu modulov (133 modulov, 11257 vrstic). Preberi t
 | `view/trakovi.js` | 19 | izris tekočih trakov — valji, vedno vidne puščice smeri in lučki; med tekom (s.trak) se guma in valji premikajo. | `trakovi` |
 | `view/ucinki.js` | 83 | delci s skupno mejo, luči (najmočnejše štiri), žarki, udarni valovi; vse nastane iz dogodkov motorja, stanja ne spreminja. | `Ucinki` |
 | `view/uvodbar.js` | 16 | okvir pod zgornjo vrstico za korake uvoda in kratka pojasnila orožij. | `UvodBar` |
-| `view/view.js` | 397 | prikaz s Three.js — sestavi okolje, teren, kovinarje, učinke in naknadno obdelavo. | `View` |
+| `view/view.js` | 398 | prikaz s Three.js — sestavi okolje, teren, kovinarje, učinke in naknadno obdelavo. | `View` |
 | `view/vozila.js` | 80 | prikaz orožij faze 10 — viličar in dron med vožnjo, virus, posodobitev, omara, pas izbrisa ter znaki okužbe, posodobitve in kopije na kovinarjih. | `vozilo`, `izstrelek`, `pas`, `namera`, `znaki`, `kopija` … (+2) |
 | `view/zgodba.js` | 85 | diapozitivi zgodbe čez cel zaslon, podelitev pokala s konfeti in zaključni napisi kampanje. | `moz`, `prizor`, `diapozitivi`, `pokal`, `podelitev`, `pokaziKonec` |
-| `view/zvok.js` | 152 | zvoki iz dogodkov motorja: vzorci Kenney (sounds/) in sintetizirani poki, izstrelek, voda, vrv; brez vzorca ostane sintetični ton. | `Zvok` |
+| `view/zvok.js` | 154 | zvoki iz dogodkov motorja: vzorci Kenney (sounds/) in sintetizirani poki, izstrelek, voda, vrv; brez vzorca ostane sintetični ton. | `PRVI`, `Zvok` |
 
-**Testi:** `tests/aluminijada-boti.js`, `tests/aluminijada-izzivi.js`, `tests/aluminijada-kampanja.js`, `tests/aluminijada-kampanja2.js`, `tests/aluminijada-karte.js`, `tests/aluminijada-mreza.js`, `tests/aluminijada-nagrade.js`, `tests/aluminijada-orozja.js`, `tests/aluminijada-ozemlja.js`, `tests/aluminijada-pravila.js`, `tests/aluminijada-tv.js`, `tests/aluminijada-urejevalnik.js`, `tests/aluminijada-vozila.js`, `tests/aluminijada.js` (`node tests/run-node.mjs aluminijada`).
+**Testi:** `tests/aluminijada-boti.js`, `tests/aluminijada-dostopnost.js`, `tests/aluminijada-izzivi.js`, `tests/aluminijada-kampanja.js`, `tests/aluminijada-kampanja2.js`, `tests/aluminijada-karte.js`, `tests/aluminijada-mreza.js`, `tests/aluminijada-nagrade.js`, `tests/aluminijada-orozja.js`, `tests/aluminijada-ozemlja.js`, `tests/aluminijada-pravila.js`, `tests/aluminijada-tv.js`, `tests/aluminijada-urejevalnik.js`, `tests/aluminijada-vozila.js`, `tests/aluminijada.js` (`node tests/run-node.mjs aluminijada`).
 **Orodja:** `tools/aluminijada-dnevni.mjs`, `tools/aluminijada-kampanja.mjs`, `tools/aluminijada-sim.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->
