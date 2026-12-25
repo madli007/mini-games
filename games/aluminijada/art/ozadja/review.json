@@ -14,6 +14,18 @@
     "v": "dc4fddd5",
     "t": "2026-12-24"
   },
+  "pohorje": {
+    "s": "popravi",
+    "v": "d6b18d10",
+    "note": "Slog je pravi, a slika je preveč prazna: dodaj več plasti gričev, gondole na žičnici, kočo in gost smrekov gozd; elementi naj bodo manjši.",
+    "t": "2026-12-25"
+  },
+  "sibenik": {
+    "s": "ok",
+    "v": "e519e55e",
+    "note": "risan slog, v igri potrjeno",
+    "t": "2026-12-25"
+  },
   "skladisce": {
     "s": "ok",
     "v": "ec53a90f",
