@@ -1139,17 +1139,19 @@ Grafično impresivne ideje (sence, svetloba, odsevi, sledenje žarkom) so v loč
 
 ### Razno: orodja in razvoj (25. 12. 2026)
 
-94. ⬜ **Krajši testi brez gretja in dashboard napredka** ★★ (orodja, ni igra; začne se šele na uporabnikovo željo)
+94. ⬜ **Krajši testi brez gretja** ★★ (orodja, ni igra; začne se šele na uporabnikovo željo)
     - **Zakaj:** polni zagon je 25. 12. 2026 trajal čez 10 minut (1457 testov, deloma ob drugih meritvah), računalnik pa se
       greje. **Nič vzporedno:** testi, simulacije in meritve tečejo eno za drugo, en proces naenkrat.
-    - **Krajši testi (najprej):** možnost, ki požene samo teste iger, spremenjenih v gitu (sprememba v `shared/` požene
+    - **Kaj:** možnost, ki požene samo teste iger, spremenjenih v gitu (sprememba v `shared/` požene
       vse), nizka prioriteta procesa in hitrejša koda najdaljših testov z enakimi izidi: »jamar 2: dnevni nivo« ~120 s,
       »alu 2: generator ugank« ~85 s, »aluminijada boti: Mojster« ~56 s, »gneca: dnevni nivo« ~47 s. Obseg preverjanja se
       ne zmanjša brez potrditve. Orodja `tools/` s simulacijami naj privzeto tečejo na enem procesu.
-    - **Dashboard napredka:** lokalna stran, ki v živo kaže, kaj teče: testi (koliko od koliko, trenutni, neuspeli, preostali
+
+95. ⬜ **Dashboard napredka in pregled assetov** ★★ (orodja, ni igra; ločena naloga od 94, začne se šele na uporabnikovo željo)
+    - **Napredek:** lokalna stran, ki v živo kaže, kaj teče: testi (koliko od koliko, trenutni, neuspeli, preostali
       čas), Godot izvoz, AI slike (kateri asseti se rišejo, poraba), simulacije in QA. Orodja pišejo stanje v mapo v
       `.gitignore`, stran ga bere prek lokalnega strežnika; brez nje orodja delajo kot prej. Najprej skica in potrditev.
-    - **Pregled assetov po igrah (v istem dashboardu):** izbereš igro in vidiš vse njene slike (mreža, povečava, prozorno
+    - **Pregled assetov po igrah:** izbereš igro in vidiš vse njene slike (mreža, povečava, prozorno
       ozadje, velikost datoteke, stanje pregleda iz `art/review.json`), predvajaš vse zvoke in glasbo (tudi tiste, ki
       nastanejo v kodi, npr. glasba Aluminijade), po možnosti obrneš 3D modele. Pri vsakem: ime, pot, velikost, vir iz
       `CREDITS.md`, oznaka neuporabljenih in manjkajočih; iskanje in filter po vrsti. Izhodišči: `games/hub/art/pregled.html`
