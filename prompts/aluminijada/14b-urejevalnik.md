@@ -1,6 +1,6 @@
 # Aluminijada 14b — urejevalnik in karte skupnosti
 
-> **Stanje:** ⬜ čaka. Predpogoj: [14a](14a-karte-7-12.md) ⬜ (izbirnik in videz dvanajstih prizorišč).
+> **Stanje:** ⬜ čaka, odklenjeno. Predpogoj: [14a](14a-karte-7-12.md) ✅ (`d8e6a4e`) (izbirnik in videz dvanajstih prizorišč).
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/14b-urejevalnik.md.«**

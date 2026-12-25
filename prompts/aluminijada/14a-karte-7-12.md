@@ -1,6 +1,6 @@
 # Aluminijada 14a — pripravljene karte 7–12
 
-> **Stanje:** ⬜ čaka. Predpogoja: [11](11-karte.md) ✅ (`4f5b442`, `c28696f`) in [13](13-kampanja-3-5.md) ✅ (`32cb8d0`).
+> **Stanje:** ✅ narejeno (`d8e6a4e`), zgrešeni cilji in meritve so v dnevniku načrta. AI ozadji Šibenik in Pohorje čakata na uporabnikovo potrditev, ostala štiri se naročijo po njej; do takrat igra kaže rezervo iz kode. Predpogoja: [11](11-karte.md) ✅ (`4f5b442`, `c28696f`) in [13](13-kampanja-3-5.md) ✅ (`32cb8d0`).
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/14a-karte-7-12.md.«**

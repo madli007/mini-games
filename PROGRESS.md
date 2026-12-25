@@ -4327,3 +4327,10 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Napisani so prompti 14a (karte 7–12), 14b (urejevalnik in karte skupnosti), 15 (dnevni izziv, naloge z enim strelom, čelade in pokali) in 16 (popravki kampanje, ravnovesje, glasba, zmogljivost, dostopnost, zaključek). Igra, SQL in baza niso spremenjeni.
 - Faza 14 je razdeljena, zato ima serija 17 promptov. Uporabnik je izbral en poskus dnevnega izziva na dan, večino predmetov za kovance in glasbo iz kode.
 - Naslednje: 14a. Popravki kampanje (razdelek 1 v 16) se lahko izvedejo prej, ko uporabnik vpiše opombe.
+
+## Aluminijada: karte 7–12 (serija aluminijada, faza 14a, 25. 12. 2026)
+
+- Šest novih prizorišč: Sevojno, Šibenik, New York, Razvoj (jeklene celice), Menza (tri malice na pultih) in Pohorje (ledena smučišča, 4–10 ekip). Skupaj dvanajst. Vsako ima ozadje iz kode; misije v Sevojnu, Šibeniku in New Yorku nimajo več tovarne v ozadju. `VERSION = 10`.
+- Kampanja je nespremenjena: 34 posnetih rešitev in boji 3-1, 3-4, 3-6 dajo enak izid kot prej.
+- Zgrešeno: New York (prednost začetnika 64 %, 15,8 min), Razvoj (izločitve z vodo 47 %, 16,9 min), bot v Razvoju prevečkrat obstane (4,4 % potez). Tabela je v dnevniku načrta.
+- Čaka na uporabnika: potrditev AI ozadij Šibenik in Pohorje, nato se narišejo še štiri; katera karta mu ni všeč. Ni preverjeno: igra človeka, pravi telefon, Safari, prava Supabase. Naslednje: 14b.

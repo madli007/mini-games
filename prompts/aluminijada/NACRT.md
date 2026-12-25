@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** narejeno **13/17**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in šest prizorišč z ozadji ([11](11-karte.md)). Kampanja je cela: pet poglavij s 30 misijami ([12](12-kampanja-1-2.md), [13](13-kampanja-3-5.md)). Prompti za sklop 5 so napisani; naslednja je faza [14a](14a-karte-7-12.md). Preizkus z ljudmi je januarja 2027.
+> **Stanje:** narejeno **14/17**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in dvanajst prizorišč ([11](11-karte.md), [14a](14a-karte-7-12.md)). Kampanja je cela: pet poglavij s 30 misijami ([12](12-kampanja-1-2.md), [13](13-kampanja-3-5.md)). Prompti za sklop 5 so napisani; naslednja je faza [14b](14b-urejevalnik.md), slike novih ozadij čakajo na uporabnika. Preizkus z ljudmi je januarja 2027.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -229,7 +229,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 12 | [kampanja 1–2](12-kampanja-1-2.md) | okvir misij (cilji, skripte, zvezdice), 12 misij, od tega 2 šefa | 10, 11 | napredek v `game_saves` | ✅ (zgrešeni cilji v dnevniku) | `64af594`, `4a07f07` |
 | 13 | [kampanja 3–5](13-kampanja-3-5.md) | 18 misij, od tega 3 šefi, rjavci, konec | 12 | cela kampanja | ✅ (zgrešeni cilji v dnevniku) | `32cb8d0` |
 | **Sklop 5: dokončanje** | | | | | | |
-| 14a | [pripravljene karte 7–12](14a-karte-7-12.md) | Sevojno, Šibenik, New York (osnova iz misij faze 13), Razvoj, Menza, Pohorje; nova ozadja z rezervo, tudi v misijah | 11, 13 | 12 prizorišč v izbirniku, posnete rešitve kampanje nespremenjene | ⬜ | |
+| 14a | [pripravljene karte 7–12](14a-karte-7-12.md) | Sevojno, Šibenik, New York (osnova iz misij faze 13), Razvoj, Menza, Pohorje; nova ozadja z rezervo, tudi v misijah | 11, 13 | 12 prizorišč v izbirniku, posnete rešitve kampanje nespremenjene | ✅ (AI slike čakajo na potrditev, zgrešeni cilji v dnevniku) | `d8e6a4e` |
 | 14b | [urejevalnik in karte skupnosti](14b-urejevalnik.md) | risanje, preverjanje, osnutki, objava (`hub.publishLevel`, lasten SQL), prenos karte v sobi | 14a | karta od risanja do tekme v sobi | ⬜ | |
 | 15 | [dnevni izziv in trgovina](15-dnevni-trgovina.md) | pet strelov na dan, lestvica, 12 nalog z enim strelom, čelade in pokali | 10, 13 | dnevni izziv enak za vse, en poskus tudi po osvežitvi | ⬜ | |
 | 16 | [popravki kampanje in zaključek](16-zakljucek.md) | kampanja po uporabnikovem preizkusu, zadnje ravnovesje, glasba, zmogljivost, dostopnost | 14a, 14b, 15, preizkus kampanje in večer s prijatelji (razdelek 1: samo opombe o kampanji) | brez napak in zastojev | ⬜ | |
@@ -291,6 +291,32 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 
 ## Dnevnik sprememb
 
+- **Faza 14a: karte 7–12 (25. 12. 2026)**, `d8e6a4e`. Sevojno, Šibenik, New York, Razvoj, Menza in Pohorje v izbirniku, vsaka z rezervnim ozadjem iz kode; skupaj dvanajst prizorišč in 15 ročnih kart. `VERSION = 10`.
+  - **Kampanja se ni premaknila:** vseh 34 posnetih rešitev da enak izpis kot prej, boji 3-1, 3-4 in 3-6 (100 tekem na težavnost) so enaki do zadnje številke, maske kart `k:` varuje test. Misije 3-1 do 3-6 so dobile samo nova ozadja, tudi `k:burja`.
+  - **New York ima svojo obliko:** z obliko iz misije so tekme trajale 16 krogov in 19 min. V prizorišču so ulice poplavljene, sobe pod strehami zazidane in najvišjih opor ni; karta misije ostane. Sevojno ima dve mesti več, Šibenik je enak karti misije.
+  - **`zacetni`** na zapisu karte (Menza: tri malice) postavi `createGame` brez naključja; mine in sodi se jim izognejo.
+  - **Led:** motor led zazna samo pri naklonu pod približno 0,5. Na bolj strmem stojijo stopala z robom na tleh in kovinar ne drsi. Smučišča na Pohorju so zato položnejša, kot jih je opisal prompt; motor je ostal nedotaknjen. To velja tudi za urejevalnik (14b).
+  - **Meritve** (Kovinar, privzete nastavitve; 60 tekem, New York 120, Pohorje s 6 in 10 ekipami 20; krepko = zunaj cilja):
+
+    | Karta (ekip) | Krogi | Brez škode | Izločitve z vodo | Minut | Začetnik |
+    |---|---|---|---|---|---|
+    | Sevojno (2) | 10,5 | 43 % | 42 % | 13,2 | 58 % |
+    | Šibenik (2) | 9,2 | 38 % | 51 % | 11,2 | 45 % |
+    | New York (2) | 13,0 | 48 % | 42 % | **15,8** | **64 %** |
+    | Razvoj (2) | 13,9 | 50 % | **47 %** | **16,9** | 57 % |
+    | Menza (2) | 11,5 | 37 % | 22 % | 14,0 | 58 % |
+    | Pohorje (2) | 13,9 | 53 % | 49 % | 17,0 | 43 % |
+    | Pohorje (6) | 12,3 | 36 % | 44 % | 16,4 | – |
+    | Pohorje (10) | 9,8 | – | – | 19,1 | – |
+
+    S 4 ekipami (20 tekem): Sevojno 12,6, Šibenik 9,9, **New York 16,2**, Razvoj 13,1, **Menza 15,3** min. Najmočnejše orožje nikjer ne preseže 19 % izločitev.
+  - **Zgrešeno po treh krogih popravkov:** Razvoj ima preveč izločitev z vodo (47 %, cilj 40) in traja 16,9 min; New York 15,8 min in **prednost začetnika 64 %** (120 tekem, prej 63 % v 60), to je največ od vseh kart; Menza s 4 ekipami 15,3 min. Bot tri ali več potez zapored ne naredi škode in ostane na mestu v Razvoju v 4,4 % in v Menzi v 2,3 % potez (cilj 2 %; `m1` 1,5 %, Kovačija 1,9 %).
+  - **New York z 10 ekipami** (priporočenih je do 6) nima prostora za mine in sode; tekma teče brez njih. Test to zdaj dopušča samo nad priporočenim številom ekip.
+  - **Izbirnik:** predogledi se rišejo, ko pridejo v bližino zaslona; na telefonu sta dva stolpca.
+  - **V brskalniku** (`?offline=1`): poteze z boti na vseh šestih, Menza in Pohorje do konca, misije 3-1, 3-3, 3-4 in 3-6, soba v 2 zavihkih z osvežitvijo gosta (enako stanje in malice), TV 1280×720 s telefonom, 375×812, 812×375, blokirane slike (rezerva), zmanjšano gibanje (podtaknjen `matchMedia`). Izris na Srednji je največ 2 % počasnejši od `m1` (7,2–7,4 ms).
+  - **AI slike:** Šibenik in Pohorje sta narisana in čakata na uporabnikovo potrditev; Sevojno, New York, Razvoj in Menza se naročijo po njej (`node tools/art.mjs run aluminijada/ozadja --ids sevojno,newyork,razvoj,menza`). Do takrat je povsod rezerva.
+  - **Testi:** 1398/1398 (v 16 vzporednih delih), pet novih v `tests/aluminijada-karte.js`.
+  - **Ni preverjeno:** igra človeka na novih kartah, pravi telefon, Safari, prava Supabase.
 - **Priprava sklopa 5 (25. 12. 2026):** pregled kode pred pisanjem promptov 14a–16; igra ni spremenjena.
   - **Odločitve uporabnika:** O18–O20. Opomb o kampanji še ni, zato ima 16 prazno tabelo zanje; razdelek 1 se lahko izvede sam, ko pridejo.
   - **Oznaka karte je v odtisu** (`s.map`), zato bi preimenovanje `k:sevojno` podrlo posnete rešitve. 14a naredi prizorišča kot ločene zapise, karte misij ostanejo. Videz karte ni v stanju, zato se ozadje lahko popravi za oboje; brez svojega ozadja je tudi `k:burja` (3-3).

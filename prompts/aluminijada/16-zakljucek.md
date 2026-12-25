@@ -1,6 +1,6 @@
 # Aluminijada 16 — popravki kampanje, glasba in zaključek serije
 
-> **Stanje:** ⬜ čaka. Predpogoji: 13 ✅ (`32cb8d0`), [14a](14a-karte-7-12.md) ⬜, [14b](14b-urejevalnik.md) ⬜, [15](15-dnevni-trgovina.md) ⬜, **uporabnikov preizkus kampanje** ⬜ in **večer s prijatelji** (januar 2027) ⬜.
+> **Stanje:** ⬜ čaka. Predpogoji: 13 ✅ (`32cb8d0`), [14a](14a-karte-7-12.md) ✅ (`d8e6a4e`), [14b](14b-urejevalnik.md) ⬜, [15](15-dnevni-trgovina.md) ⬜, **uporabnikov preizkus kampanje** ⬜ in **večer s prijatelji** (januar 2027) ⬜.
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/16-zakljucek.md.«**
@@ -59,7 +59,7 @@ Po odgovorih z večera, največ trije krogi, vsak s simulatorjem (`m1` 300 tekem
 | Livarna in Stiskalnica z 2 ekipama | 15,3 in 16,3 min (cilj 15) | voda ali talina krog prej na teh dveh kartah; oblike ne spreminjaj |
 | Prednost začetnika | 54 % povsod, Livarna okoli 58 % | najprej 400 tekem v Livarni; če ostane nad 55 %, premakni mesta. Pravilo A-B-B-A samo z uporabnikovo potrditvijo (O11) |
 | Stiskalnica, Gasilni aparat, Gorilnik (orožja) | izbira pod 2 % na večini kart | če jih ljudje uporabljajo, pusti; sicer predlagaj uporabniku |
-| Karte iz 14a | zgrešeni cilji v dnevniku | popravi, kar motijo ljudje |
+| Karte iz 14a | zgrešeni cilji v dnevniku; najprej New York (začetnik 64 %) in Razvoj (voda 47 %, 17 min) | popravi, kar motijo ljudje |
 | Čas poteze, viličar, dron, virus, omarica | vprašanja 1–5 v dnevniku faze 10 | samo po odgovorih |
 
 Vsaka sprememba orožja ali motorja spremeni tudi kampanjo, naloge in dnevni izziv: po njej `--resitve` in `--boji` za vse bojne misije ter test dnevnih izzivov. Zato gre ravnovesje **pred** zadnjo meritvijo kampanje. `VERSION` povečaj enkrat na commit.
