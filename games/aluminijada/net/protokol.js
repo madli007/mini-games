@@ -9,10 +9,12 @@
      grem { gid } · vzklik { gid, i } · star { gid }                               odhod, vzklik, druga različica igre
      oznaka   { gid, poteza, i, x, y }                                             oznaka na karti za svojo stran; v motor in odtis ne gre, nasprotnik in TV jo zavržeta
      tempo    { gid, h }                                                           želja hostu: 1 ali 2 = hitrost botov, 0 = preskoči potezo bota, -1 = preskoči na podelitev
+     karta, dajkarto                                                               karta igralca po oznaki (net/karte.js); zacetek in posnetek nosita samo oznako
      odmev    { gid, t, za? }                                                      merjenje omrežja do vodje poteze (samo ?debug=1)
    Paket `vnos` ima h, kadar hitrost ni 1 (2 = pospešeno, 0 = preskok: poteza pride v enem kosu).
    Epoha je en sam števec za celo tekmo: vsak prevzem jo poveča, paketi z drugo epoho ne veljajo. Mandat zraste ob menjavi hosta; višji vedno velja, pri enakem host z manjšim id. */
-import { jeKarta, karta } from '../data/maps/index.js';
+import { jeKarta, karta, register } from '../data/maps/index.js';
+import { jeOznakaLastne } from '../engine/lastna.js';
 import { attach, clone, createGame } from '../engine/state.js';
 import { step } from '../engine/step.js';
 import { activeUnit } from '../engine/turn.js';
@@ -37,11 +39,14 @@ const KORAK = 1000 / 60, OMREZJE = { vrsta: 'omrezje', korak: () => null };
  * clovek = vir vnosa človeka te naprave, bot(stanje, sedež, i) → vir bota (play/viri.js); pripravljen() = prikaz je naložen.
  * zamik() → koliko korakov za vodjo predvaja ta naprava (net/vloge.js, ZAMIK); odloca() → kdo sme pospešiti bote (host ali, če je ta TV, prvi igralec).
  * dnevnik = play/dnevnik.js: dobi vsak korak, tudi ponovno odigran, in ali ga je dal človek te naprave.
+ * karte = net/karte.js ali nič: karto igralca, ki je ta naprava nima, zahteva od drugih in začne, ko pride.
  * nazaj = vrnitev po osvežitvi (najprej vprašaj druge), shranjeno / shrani = shramba zavihka; naStar() enkrat, ko tekma teče z drugo različico; opozori(besedilo) ob razliki v odtisu.
  */
-export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, bot, pripravljen = () => true, now = Date.now, ura = () => performance.now(), zamik = () => CAS.zamik, odloca = () => null, nazaj = false, shranjeno = null, shrani = () => {}, version = VERSION, naStar = () => {}, naKonec = () => {}, dnevnik = null, opozori = t => console.warn(t) }) {
+export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, bot, pripravljen = () => true, now = Date.now, ura = () => performance.now(), zamik = () => CAS.zamik, odloca = () => null, nazaj = false, shranjeno = null, shrani = () => {}, version = VERSION, naStar = () => {}, naKonec = () => {}, dnevnik = null, karte = null, opozori = t => console.warn(t) }) {
   let g = null, s = null, p = null, prej = null, na = null, lead = false, star = false, vir = null, virZa = '', pravica = '', kasneje = [];
   let acc = 0, polni = true, poslano = 0, poslanoOb = -1e9, zadnji = now(), glas = now(), slisan = now(), utripOb = -1e9, prosilOb = -1e9, prosilVse = -1e9, posnetekOb = -1e9, vzklikOb = -1e9, starOb = -1e9, hitro = 1, zeKonec = false, ziv = false;
+  let cakamKarto = null;                                             // { id, t, q, from }: začetek ali posnetek na karti, ki je še ni tu
+  const mapa = id => (jeOznakaLastne(id) ? (karte || register).karta(id) : jeKarta(id) ? karta(id) : null);
   let tuja = 1, dodatek = 0, zastalo = false, doKonca = false, potezaOb = -1e9, oznake = [], oznakaOb = -1e9, merim = null, vrh = 0, medpomnilnik = null, rtt = null;
   const rojen = now(), manjka = new Map(), odsli = new Map(), drugi = new Map(), vzkliki = new Map(), stevec = { poslano: 0, bajtov: 0, razlik: 0, prevzemov: 0, posnetkov: 0, zastojev: 0 };
   const poslji = (t, q) => { stevec.poslano++; stevec.zadnji = t; send(t, { gid, ...q }); };
@@ -138,7 +143,7 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
   function zacni() {
     const { cfg, sedezi } = ustvari();
     g = { mandat: 1, h: uid, epoha: 0, cilj: -1, vodi: null, sedezi, ods: sedezi.map(() => false) };
-    s = createGame(karta(cfg.map), cfg); p = novaPoteza(clone(s), hashGame(s)); lead = true; pravica = kljuc(); glas = slisan = now(); dnevnik?.zacni(s, mojSedez());
+    s = createGame(mapa(cfg.map), cfg); p = novaPoteza(clone(s), hashGame(s)); lead = true; cakamKarto = null; pravica = kljuc(); glas = slisan = now(); dnevnik?.zacni(s, mojSedez());
     poslji('zacetek', { v: version, mandat: 1, cfg, sedezi }); utripOb = now(); zapomni(); na?.zamenjan(s);
   }
   /** Razglasi, kdo nadaljuje potezo od prejetih korakov; isti = dosedanji vodja, ki ima celoten zapis. */
@@ -179,8 +184,8 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
   function sprejmiPosnetek(q, from) {
     // stanje potuje kot besedilo: Supabase Realtime preuredi ključe objektov, odtis pa je odvisen od njihovega vrstnega reda
     let stanje; try { stanje = JSON.parse(typeof q.stanje === 'string' ? q.stanje : JSON.stringify(q.stanje)); } catch { return; }
-    if (!jeKarta(stanje?.map) || !Array.isArray(q.sedezi)) return;
-    const start = attach(stanje, karta(stanje.map)), trak = Trak.iz(q.zapis), odtis = hashGame(start);
+    const map = mapa(stanje?.map); if (!map || !Array.isArray(q.sedezi)) return;
+    const start = attach(stanje, map), trak = Trak.iz(q.zapis), odtis = hashGame(start);
     if (odtis !== q.odtis) { opozori(`Aluminijada: posnetek poteze ${q.poteza} ima drug odtis (${odtis}, prejeto ${q.odtis}).`); return; }
     const mojTrak = g && p && q.epoha === g.epoha && q.poteza === p.poteza && vodim() ? p.trak : null;
     if (from !== uid && q.h !== uid) lead = false;
@@ -276,16 +281,23 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
     if (star || lead || from === uid || (g && !visji(q.mandat, from) && !isti(q.mandat, from))) return;
     star = true; naStar();
   }
+  /** Oznaka karte v sporočilu, če je to karta igralca, ki je ta naprava še nima; sicer null. */
+  function manjkaKarta(t, q) {
+    if (g || !karte || (t !== 'zacetek' && t !== 'posnetek')) return null;
+    let id = q.cfg?.map; if (t === 'posnetek') try { id = JSON.parse(q.stanje).map; } catch { return null; }
+    return jeOznakaLastne(id) && !karte.ima(id) ? id : null;
+  }
   function sprejmi(t, q, from) {
     if (t === 'zacetek' || t === 'prevzem' || t === 'posnetek' || t === 'utrip') {
       if (q.v !== version) { razlicica(q, t === 'posnetek' ? q.h : from); return; }
       if (!Number.isInteger(q.mandat)) return;
+      const id = manjkaKarta(t, q); if (id) { if (cakamKarto?.id !== id || t === 'posnetek' || cakamKarto.t === 'zacetek') cakamKarto = { id, t, q, from }; karte.zahtevaj(id); return; }
     }
     switch (t) {
       case 'zacetek':
-        if (g || !jeKarta(q.cfg?.map)) return;
+        if (g || !mapa(q.cfg?.map) || !Array.isArray(q.sedezi)) return;
         g = { mandat: q.mandat, h: from, epoha: 0, cilj: -1, vodi: null, sedezi: q.sedezi, ods: q.sedezi.map(() => false) };
-        s = createGame(karta(q.cfg.map), q.cfg); p = novaPoteza(clone(s), hashGame(s)); pravica = kljuc(); glas = slisan = now(); zapomni(); dnevnik?.zacni(s, mojSedez()); na?.zamenjan(s);
+        s = createGame(mapa(q.cfg.map), q.cfg); p = novaPoteza(clone(s), hashGame(s)); pravica = kljuc(); glas = slisan = now(); zapomni(); dnevnik?.zacni(s, mojSedez()); na?.zamenjan(s);
         for (const [a, b, c] of kasneje.splice(0)) sprejmi(a, b, c);
         break;
       case 'posnetek': naPosnetek(q, from); break;
@@ -358,6 +370,10 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
     for (const id of g ? new Set([...g.sedezi.map(q => q.uid).filter(Boolean), g.h]) : []) if (tu.has(id)) { manjka.delete(id); if (T - (odsli.get(id) ?? T) > 3000 && !drugi.has(id)) odsli.delete(id); } else if (!manjka.has(id)) manjka.set(id, T);
     for (const [id, t] of drugi) if (T - t > CAS.utrip * 3) drugi.delete(id);
     const mirno = !nazaj || T - rojen >= CAS.umiri;
+    if (cakamKarto && !g) {                                            // karta je prišla: nadaljuj, kjer je sporočilo obstalo; če je nima nihče več, lahko host začne znova
+      const k = cakamKarto; if (karte.ima(k.id)) { cakamKarto = null; prosilVse = k.t === 'posnetek' ? now() : prosilVse; onMessage(k.t, k.q, k.from); } else if (!(karte.obupal(k.id) && glavni() === uid)) return;
+      if (g && k.t === 'zacetek') prosi();                             // medtem je tekma tekla: potrdi, da je začetek še pravi
+    }
     if (!g) { if (mirno && glavni() === uid) zacni(); else if (nazaj || T - rojen > 250) prosi(); if (!g) return; } else if ((nazaj && !mirno && !lead) || brezZapisa()) prosi();
     if (lead) nadzor();
     else if (mirno && glavni() === uid && (g.h === uid || odsli.has(g.h) || T - (manjka.get(g.h) ?? T) >= CAS.host || T - slisan >= CAS.hostTiho) || mirno && nadomestek()) postaniHost();
@@ -369,7 +385,7 @@ export function createSeja({ uid, gid, hostId, present, send, ustvari, clovek, b
     try { sprejmiPosnetek(shranjeno, uid); lead = false; pravica = ''; } catch (e) { opozori(`Aluminijada: shranjene tekme ni mogoče nadaljevati (${e.message}).`); g = s = p = null; }
   }
   return {
-    gid, onMessage, tick, naprej: tick, vzkliki: VZKLIKI, stevec,
+    gid, onMessage, tick, naprej: tick, get cakaKarto() { return cakamKarto?.id || null; }, vzkliki: VZKLIKI, stevec,
     /** Prikaz (Tekma) se priklopi, ko je naložen: { pred, po, zamenjan, vodja, vzklik }. */
     prikazi(h) { na = h; }, odklopi() { na = null; },
     zapusti() { poslji('grem', {}); },

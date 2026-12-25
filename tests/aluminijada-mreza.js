@@ -1,4 +1,6 @@
 // Testi: Aluminijada, mreža — protokol tekme na navideznem omrežju z umetno uro (zakasnitev, izguba, podvojena in zamenjana sporočila, odhodi, vrnitve, dva hosta), brez brskalnika.
+import { createRegister } from '../games/aluminijada/engine/lastna.js';
+import { createKarte } from '../games/aluminijada/net/karte.js';
 import { createSeja, CAS, VZKLIKI } from '../games/aluminijada/net/protokol.js';
 import { Trak, ocisti } from '../games/aluminijada/net/trak.js';
 import { potrdi, prazen, sedezi, uredi } from '../games/aluminijada/net/razpored.js';
@@ -40,33 +42,38 @@ function preizkusnik(r, id, krog) {
 /** Supabase Realtime med prenosom preuredi ključe objektov, zato jih navidezna mreža vedno obrne: odtis ne sme biti odvisen od vrstnega reda. */
 const premesaj = (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).reverse()) : v);
 /** Navidezna soba: ljudi naprav (u0 je host) in boti do `ekip`. Vsaka pošiljka gre skozi JSON kot v resnici. */
-export function svet({ seme, ljudi = 3, ekip = 3, izguba = 0, dvojno = 0, zamik = [20, 60], o = {}, pravi = false, strani = null, karta = 's1', clovek = igralec }) {
+export function svet({ seme, ljudi = 3, ekip = 3, izguba = 0, dvojno = 0, zamik = [20, 60], o = {}, pravi = false, strani = null, karta = 's1', clovek = igralec, lastna = null }) {
   const r = { rng: seedOf('mreza:' + seme) }, W = { t: 0, q: [], n: new Map(), host: 'u0', tu: [], opozorila: [], poslano: {}, bajtov: {}, blok: null, r };
-  const ustvari = () => ({
-    cfg: { map: karta, seed: seme, units: 2, hp: 100, tTurn: 15, voda: 3, mine: 1, zaboji: 70, ...o, teams: Array.from({ length: ekip }, (_, i) => ({ obrat: OBRATI[i].id, ime: '', stran: strani ? strani[i] : i, imena: OBRATI[i].imena })) },
+  const ustvari = u => ({
+    cfg: { map: lastna ? (W.n.get(u).reg.ima(W.lastna) ? W.lastna : 's1') : karta, seed: seme, units: 2, hp: 100, tTurn: 15, voda: 3, mine: 1, zaboji: 70, ...o, teams: Array.from({ length: ekip }, (_, i) => ({ obrat: OBRATI[i].id, ime: '', stran: strani ? strani[i] : i, imena: OBRATI[i].imena })) },
     sedezi: Array.from({ length: ekip }, (_, i) => ({ uid: i < ljudi ? 'u' + i : null, ime: 'I' + i, obrat: OBRATI[i].id, stran: strani ? strani[i] : i, bot: { t: 'kovinar', z: 'previden' } })),
   });
   W.dodaj = (u, opt = {}) => {
-    const n = { u, shr: null, konec: 0, star: 0, vzk: [], skoki: 0, koraki: 0 };
+    // vsaka naprava ima svoj register kart; karto igralca na začetku pozna samo host
+    const n = { u, shr: null, konec: 0, star: 0, vzk: [], skoki: 0, koraki: 0, reg: createRegister(), zavrnjeno: [], prisla: null }, send = (t, q) => W.poslji(u, t, q);
+    if (lastna && !W.lastna) W.lastna = n.reg.dodaj(lastna).karta.id;
+    n.karte = createKarte({ register: n.reg, poslji: send, uid: u, hostId: () => W.host, present: () => W.tu, now: () => W.t, prisla: () => { n.prisla = W.t; }, zavrnjena: b => n.zavrnjeno.push(b) });
+    W.n.set(u, n);
     n.seja = createSeja({
-      uid: u, gid: 'g', hostId: () => W.host, present: () => W.tu, now: () => W.t, ura: () => W.t, ustvari, clovek: clovek(r),
+      uid: u, gid: 'g', hostId: () => W.host, present: () => W.tu, now: () => W.t, ura: () => W.t, ustvari: () => ustvari(u), karte: n.karte, clovek: clovek(r),
       bot: (s, q) => (pravi ? new Bot(s, q.bot, {}) : { ...igralec(r), vrsta: 'bot', misli() {} }), shrani: g => { n.shr = JSON.stringify(g); }, naKonec: () => { n.konec++; }, naStar: () => { n.star++; }, opozori: t => W.opozorila.push(`${u}: ${t}`),
-      send: (t, q) => {
-        const m = JSON.stringify(q); W.poslano[u] = (W.poslano[u] || 0) + 1; W.bajtov[u] = (W.bajtov[u] || 0) + m.length + 90; W.naPoslano?.(u, t, q, m.length);
-        for (const za of W.n.keys()) for (let k = next(r) < dvojno ? 2 : 1; k > 0; k--) if (za !== u && next(r) >= izguba && !W.blok?.(t, u, za)) W.q.push({ ob: W.t + zamik[0] + next(r) * (zamik[1] - zamik[0]), za, t, m, od: u });
-      }, ...opt,
+      send, ...opt,
     });
     n.seja.prikazi({ pred() {}, po() { n.koraki++; }, zamenjan() { n.skoki++; }, vodja() {}, vzklik: (i, e) => n.vzk.push([i, e]) });
     W.n.set(u, n); if (!W.tu.includes(u)) W.tu.push(u); return n;
+  };
+  W.poslji = (u, t, q) => {
+    const m = JSON.stringify(q); W.poslano[u] = (W.poslano[u] || 0) + 1; W.bajtov[u] = (W.bajtov[u] || 0) + m.length + 90; W.naPoslano?.(u, t, q, m.length);
+    for (const za of W.n.keys()) for (let k = next(r) < dvojno ? 2 : 1; k > 0; k--) if (za !== u && next(r) >= izguba && !W.blok?.(t, u, za)) W.q.push({ ob: W.t + zamik[0] + next(r) * (zamik[1] - zamik[0]), za, t, m, od: u });
   };
   /** Naprava izgine: tiho (izguba povezave) ali se poslovi. */
   W.odide = (u, tiho = true) => { if (!tiho) W.n.get(u).seja.zapusti(); W.n.delete(u); W.tu = W.tu.filter(x => x !== u); if (W.host === u) W.menjava = W.t + (tiho ? 5000 : 50); };
   W.korak = (ms = 50) => {
     W.t += ms;
     const zdaj = W.q.filter(m => m.ob <= W.t).sort((a, b) => a.ob - b.ob); W.q = W.q.filter(m => m.ob > W.t);
-    for (const m of zdaj) W.n.get(m.za)?.seja.onMessage(m.t, JSON.parse(m.m, premesaj), m.od);
+    for (const m of zdaj) { const n = W.n.get(m.za), q = JSON.parse(m.m, premesaj); if (m.t === 'karta' || m.t === 'dajkarto') n?.karte.onMessage(m.t, q, m.od); else n?.seja.onMessage(m.t, q, m.od); }
     if (W.menjava && W.t >= W.menjava) { W.menjava = 0; if (!W.tu.includes(W.host)) W.host = W.tu[0]; }
-    for (const n of [...W.n.values()]) n.seja.tick();
+    for (const n of [...W.n.values()]) { n.karte.tick(); n.seja.tick(); }
   };
   W.teci = (stop, naj = 20 * 60 * 1000) => { const k = W.t + naj; while (!stop() && W.t < k) W.korak(); return stop(); };
   W.seje = () => [...W.n.values()].map(n => n.seja);

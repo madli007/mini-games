@@ -213,13 +213,15 @@ function odprto(T, od = null) {
   while (q.length) { const j = q.pop(), i = q.pop(); dodaj(i + 1, j); dodaj(i - 1, j); dodaj(i, j + 1); dodaj(i, j - 1); }
   return (x, y) => { const i = Math.floor(x / CEL), j = Math.floor((y - 12) / CEL); return !!z[j * w + i] || !!z[(j - 1) * w + i]; };
 }
-const dobroMesto = (T, voda, x, y, odp) => at(T, x, y + 1) !== LED && odp(x, y) && prostihKotov(T, x, y) >= 3 && sprehod(T, voda, x, y) >= 40;
+/** Zakaj mesto ni primerno: 'led', 'zaprto' (votlina brez izhoda), 'tesno' (ni kam streljati), 'hoja' (ni se kam premakniti) ali null. */
+const slabost = (T, voda, x, y, odp) => (at(T, x, y + 1) === LED ? 'led' : !odp(x, y) ? 'zaprto' : prostihKotov(T, x, y) < 3 ? 'tesno' : sprehod(T, voda, x, y) < 40 ? 'hoja' : null);
+const dobroMesto = (...q) => !slabost(...q);
 const dalec = (l, x, y) => l.every(([a, b]) => (a - x) * (a - x) + (b - y) * (b - y) >= B.apart * B.apart);
 const tretjina = (W, x) => Math.min(2, Math.floor(x * 3 / W));
 
-/** Začetna mesta: gosto pobrana primerna tla, razmaknjena vsaj B.apart, nato naključen izbor, enakomeren po tretjinah karte. */
-function izberiMesta(map, T, r, naj) {
-  const odp = odprto(T), vsa = [], tla = surfaces(T, map), zac = int(r, 0, 3);
+/** Začetna mesta: gosto pobrana primerna tla, razmaknjena vsaj B.apart, nato naključen izbor, enakomeren po tretjinah karte. od = mesto v zaprti stavbi (glej odprto). */
+export function izberiMesta(map, T, r, naj, od = null) {
+  const odp = odprto(T, od), vsa = [], tla = surfaces(T, map), zac = int(r, 0, 3);
   for (let i = zac; i < tla.length + zac; i++) { const [x, y] = tla[i % tla.length]; if (y >= 80 && dalec(vsa, x, y) && dobroMesto(T, map.voda, x, y, odp)) vsa.push([x, y]); }
   const po = [[], [], []], out = []; for (const p of shuffle(r, vsa)) po[tretjina(map.W, p[0])].push(p);
   for (let k = 0; out.length < Math.min(naj + 8, vsa.length); k = (k + 1) % 3) if (po[k].length) out.push(po[k].pop());
@@ -227,25 +229,28 @@ function izberiMesta(map, T, r, naj) {
   for (;;) { const n = [0, 0, 0]; for (const [x] of out) n[tretjina(map.W, x)]++; const k = n.indexOf(Math.max(...n)); if (n[k] * 2 <= out.length || out.length <= naj) return out; let i = out.length - 1; while (tretjina(map.W, out[i][0]) !== k) i--; out.splice(i, 1); }
 }
 
-/** Zakaj karta ni primerna; prazen seznam = v redu. Deluje tudi za ročne karte (naj = največ kovinarjev). */
-export function preveri(map, { naj = 20, polno = [0.2, 0.7], jeklo: najJekla = 0.15, T = build(map) } = {}) {
+/** Kaj je na karti narobe: [{ k: vrsta, x, y, … }]; prazen seznam = v redu. Besedila za igralca so v engine/lastna.js. */
+export function pregled(map, { naj = 20, polno = [0.2, 0.7], jeklo: najJekla = 0.15, T = build(map) } = {}) {
   const e = [], W = T.W, odp = odprto(T, map.nadstropja ? map.mesta[0] : null); let trdno = 0, jeklo = 0;
   for (let i = 0, n = W * map.voda; i < n; i++) if (T.m[i]) { trdno++; if (T.m[i] === JEKLO) jeklo++; }
   const delez = trdno / (W * map.voda);
-  if (delez < polno[0] || delez > polno[1]) e.push(`zapolnjeno ${Math.round(delez * 100)} %`);
-  if (jeklo > trdno * najJekla) e.push(`jekla ${Math.round(jeklo / trdno * 100)} %`);
-  if (map.mesta.length < naj) e.push(`mest ${map.mesta.length}/${naj}`);
+  if (delez < polno[0] || delez > polno[1]) e.push({ k: 'polno', delez, malo: delez < polno[0] });
+  if (jeklo > trdno * najJekla) e.push({ k: 'jeklo', delez: jeklo / trdno });
+  if (map.mesta.length < naj) e.push({ k: 'premalo', n: map.mesta.length, naj });
   const po = [0, 0, 0];
   map.mesta.forEach(([x, y], i) => {
     po[tretjina(W, x)]++;
-    if (!dalec(map.mesta.slice(0, i), x, y)) e.push(`mesti preblizu pri ${x}`);
-    if (y > map.voda - B.shore) e.push(`mesto ob vodi pri ${x}`);
-    if (y < 80) e.push(`mesto previsoko pri ${x}`);
-    if (!dobroMesto(T, map.voda, x, y, odp)) e.push(`slabo mesto pri ${x}, ${y}`);
+    if (!dalec(map.mesta.slice(0, i), x, y)) e.push({ k: 'blizu', i, x, y });
+    if (y > map.voda - B.shore) e.push({ k: 'voda', i, x, y });
+    if (y < 80) e.push({ k: 'visoko', i, x, y });
+    const zakaj = slabost(T, map.voda, x, y, odp); if (zakaj) e.push({ k: 'slabo', zakaj, i, x, y });
   });
-  if (Math.max(...po) > map.mesta.length / 2) e.push(`neenakomerna mesta ${po.join('/')}`);
+  if (Math.max(...po) > map.mesta.length / 2) e.push({ k: 'neenako', po });
   return e;
 }
+const NAPAKA = { polno: q => `zapolnjeno ${Math.round(q.delez * 100)} %`, jeklo: q => `jekla ${Math.round(q.delez * 100)} %`, premalo: q => `mest ${q.n}/${q.naj}`, blizu: q => `mesti preblizu pri ${q.x}`, voda: q => `mesto ob vodi pri ${q.x}`, visoko: q => `mesto previsoko pri ${q.x}`, slabo: q => `slabo mesto pri ${q.x}, ${q.y}`, neenako: q => `neenakomerna mesta ${q.po.join('/')}` };
+/** Isto kot kratki tehnični nizi (generator, testi); prazen seznam = v redu. Deluje tudi za ročne karte (naj = največ kovinarjev). */
+export const preveri = (map, o) => pregled(map, o).map(q => NAPAKA[q.k](q));
 
 function poskus(q, seme, k) {
   const v = VELIKOSTI[q.vel], vr = VRSTA[q.vrsta], r = { rng: seedOf(`${q.vrsta}/${q.vel}/${seme}/${k}`) };

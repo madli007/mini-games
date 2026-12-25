@@ -16,7 +16,7 @@ export function at(T, x, y) {
 /* ---------- oblike karte: { k: 'poli' | 'krog' | 'prav', m: snov, … }; m = 0 izreže luknjo ---------- */
 
 /** Zaprta krivulja skozi točke (Catmull-Rom) kot mnogokotnik. */
-function smooth(p, n = 8) {
+export function smooth(p, n = 8) {
   const out = [], L = p.length;
   for (let i = 0; i < L; i++) {
     const a = p[(i + L - 1) % L], b = p[i], c = p[(i + 1) % L], d = p[(i + 2) % L];

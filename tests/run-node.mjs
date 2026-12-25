@@ -130,7 +130,7 @@ for (const c of kroglaCups.cups || []) if (c.ach) codeAch.push({ game: 'krogla',
 // Aluminijada: dosežki iz končnega stanja (play/nagrade.js → dosezki)
 for (const m of /export function dosezki[\s\S]*?\n}/.exec(await readFile(new URL('games/aluminijada/play/nagrade.js', root), 'utf8'))[0].matchAll(/^    '?([a-z-]+)'?: /gm)) codeAch.push({ game: 'aluminijada', key: m[1], file: 'games/aluminijada/play/nagrade.js' });
 const aluNagrade = await import('../games/aluminijada/play/nagrade.js');
-for (const key of [...Object.values(aluNagrade.DOSEZKI_KAMPANJE), aluNagrade.VSE_ZVEZDICE]) codeAch.push({ game: 'aluminijada', key, file: 'games/aluminijada/play/nagrade.js' });
+for (const key of [...Object.values(aluNagrade.DOSEZKI_KAMPANJE), aluNagrade.VSE_ZVEZDICE, 'domaci-teren']) codeAch.push({ game: 'aluminijada', key, file: 'games/aluminijada/play/nagrade.js' });
 
 const t0 = Date.now();
 const { fails, passed } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, dirkaTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, aluCoop, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql, jamarLevels, jamarChunks, jamarSql, jamarSeeds: 42, jamarBots: 6 }, { pick, onTime: (name, ms) => times.push([ms, name]) });

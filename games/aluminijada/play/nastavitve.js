@@ -5,6 +5,7 @@ import { beri, jeKarta, MAPS, oznaka, primerna, PRIZORISCA } from '../data/maps/
 import { VELIKOSTI, VRSTA, VRSTE } from '../engine/ozemlja.js';
 import { seedOf } from '../engine/rng.js';
 import { MAX_UNITS, unitCounts } from '../engine/state.js';
+import { jeOznakaLastne } from '../engine/lastna.js';
 import { TEZAVNOST, ZNACAJI } from '../data/boti.js';
 
 /** Postavitve strani: n = točno število ekip (brez n poljubno), stran(i, ekipa) = stran i-te ekipe. */
@@ -32,7 +33,7 @@ export const jeSeme = v => typeof v === 'string' && /^[a-z0-9]{1,10}$/.test(v);
 export const novoSeme = () => Array.from({ length: 6 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join('');
 /** Oznaka karte za tekmo: velikost po številu ekip; ozemlje, na katero vsi kovinarji ne gredo, dobi večjo velikost. */
 export function izberiKarto(izbira, seme, ekip, kovinarjev) {
-  if (Object.hasOwn(MAPS, izbira)) return izbira;
+  if (Object.hasOwn(MAPS, izbira) || jeOznakaLastne(izbira)) return izbira;
   // samodejno: približno tretjina tekem je na prizorišču, primernem za toliko ekip
   if (izbira === 'auto') { const h = seedOf('prizorisce/' + seme), p = PRIZORISCA.filter(m => primerna(m, ekip)); if (p.length && h % 3 === 0) return p[Math.floor(h / 3) % p.length].id; }
   const q = beri(izbira) || { vrsta: izbira === 'auto' ? VRSTE[seedOf('vrsta/' + seme) % VRSTE.length].id : izbira.slice(2), vel: ekip >= 5 ? 'l' : 'm', seme };

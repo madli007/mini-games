@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a1a">
+<meta name="description" content="Urejevalnik kart za Aluminijado: nariši teren, preizkusi karto in jo objavi za prijatelje.">
+<title>Urejevalnik kart · Aluminijada · MINI GAMES</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2320386b'/%3E%3Cpath d='M3 10a5 5 0 0 1 10 0h1v1.5H2V10z' fill='%23ff7a2f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../shared/ui.css">
+<link rel="stylesheet" href="../../shared/cosmetics.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body class="mg ed">
+  <header class="ed-glava">
+    <a class="ed-g" id="nazaj" href="index.html" aria-label="Nazaj v igro" title="Nazaj v igro">←</a>
+    <label class="ed-ime"><input id="ime" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Ime karte"><small id="shranjeno" role="status"></small></label>
+    <button class="ed-g" type="button" data-a="razveljavi" aria-label="Razveljavi" title="Razveljavi (Ctrl+Z)">↶</button>
+    <button class="ed-g" type="button" data-a="uveljavi" aria-label="Uveljavi" title="Uveljavi (Ctrl+Y)">↷</button>
+    <button class="ed-g ed-g--t" type="button" data-a="karte" aria-label="Moje karte" title="Moje karte">📁<span>Karte</span></button>
+    <button class="ed-g ed-g--t ed-g--p" type="button" data-a="preizkusi" aria-label="Preizkusi">▶<span>Preizkusi</span></button>
+    <button class="ed-g ed-g--t ed-g--o" type="button" data-a="objavi" aria-label="Objavi">🌍<span>Objavi</span></button>
+  </header>
+  <main class="ed-sredina">
+    <div class="ed-platno"><canvas id="platno" aria-label="Platno karte"></canvas>
+      <div class="ed-pogled"><button class="ed-g" type="button" data-a="plus" aria-label="Povečaj">＋</button><button class="ed-g" type="button" data-a="minus" aria-label="Pomanjšaj">－</button><button class="ed-g" type="button" data-a="vsa" aria-label="Cela karta" title="Cela karta (9)">⛶</button></div>
+    </div>
+    <aside class="ed-plosca" id="plosca" aria-label="Lastnosti in napake"></aside>
+  </main>
+  <footer class="ed-dno">
+    <div class="ed-stanje"><button type="button" class="ed-napake" data-a="napake" id="napake" aria-live="polite">Preverjam …</button><button type="button" class="ed-lastnosti" data-a="lastnosti">⚙ Lastnosti</button></div>
+    <div class="ed-orodja" id="orodja" role="toolbar" aria-label="Orodja"></div>
+    <div class="ed-moznosti" id="moznosti"></div>
+  </footer>
+  <script type="module" src="editor/urejevalnik.js"></script>
+</body>
+</html>

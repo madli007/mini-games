@@ -1,5 +1,5 @@
 /* ALUMINIJADA — game.js: vstop — meni (play/meni.js), prvi obisk (play/uvod.js), začetek tekme ali vadbe, nagrade (play/nagrade.js). V hub ne pošlje ničesar, dokler igra v games.json ni "live".
-   URL: ?debug=1 drsniki, trki, preskok poteze; ?debug=1&misija=2-3 odpre misijo brez zapisa napredka; ?nagrade=1 oddaja nagrad še pred objavo (preizkus z ?offline=1); ?offline=1; ?room=KODA; ?zamik=ms&izguba=% slabo omrežje za preizkus sobe. */
+   URL: ?debug=1 drsniki, trki, preskok poteze; ?debug=1&misija=2-3 odpre misijo brez zapisa napredka; ?nagrade=1 oddaja nagrad še pred objavo (preizkus z ?offline=1); ?offline=1; ?preizkus=1 karta iz urejevalnika; ?room=KODA; ?zamik=ms&izguba=% slabo omrežje za preizkus sobe. */
 import { hub, ui } from '../../shared/hub.js';
 import * as S from '../../shared/storage.js';
 import { cloudSync, merge } from '../../shared/progress.js';
@@ -9,9 +9,11 @@ import { Meni } from './play/meni.js';
 import { Kampanja } from './play/kampanja.js';
 import { Napredek } from './play/napredek.js';
 import { drugo, nakljucna, spremenljiva } from './play/karta.js';
-import { izberiKarto } from './play/nastavitve.js';
+import { izberiKarto, veljavne } from './play/nastavitve.js';
 import { unitCounts } from './engine/state.js';
-import { beri, oznaka } from './data/maps/index.js';
+import { beri, dodajLastno, oznaka, register } from './data/maps/index.js';
+import { jeOznakaLastne } from './engine/lastna.js';
+import { Skupnost, naloziIzbrane } from './play/skupnost.js';
 import { createSoba } from './net/soba.js';
 import { slaboOmrezje } from './net/ura.js';
 import { Dnevnik } from './play/dnevnik.js';
@@ -22,6 +24,7 @@ const $ = s => document.querySelector(s), Q = new URLSearchParams(location.searc
 const dotik = () => $('#play').classList.contains('is-touch') || matchMedia('(pointer: coarse)').matches;
 await hub.init({ gameId: 'aluminijada' });
 ui.header({ title: 'Aluminijada' });
+naloziIzbrane();
 
 const saved = S.load('aluminijada:nastavitve', {}) || {};
 // starejši zapis (faza 02) je imel samo dva obrata: a in b
@@ -31,7 +34,7 @@ let game = null, zadnja = null, izbira = 'auto', dosezeni = new Set(), dotaknjen
 
 /* ---------- nagrade in napredek ---------- */
 let objavljena = S.load(OBJAVA, false) === true;
-const nagrade = createNagrade({ hub, shramba: S, objavljena: () => objavljena || Q.get('nagrade') === '1' });
+const nagrade = createNagrade({ hub, shramba: S, objavljena: () => objavljena || Q.get('nagrade') === '1', lastna: id => { if (!jeOznakaLastne(id)) return null; const m = register.meta(id); return { objava: m.objava || null, moja: !!m.avtor && m.avtor === hub.userId }; } });
 /** Zapiše končano tekmo; če podelitve nihče ne odpre (skrit zavihek), jo odda čez nekaj sekund sam. */
 const oddaj = o => { const xp = nagrade.zapisi(o); if (xp) setTimeout(placaj, 9000); return xp; };
 const placaj = () => nagrade.placaj().then(beriDosezke);
@@ -54,7 +57,8 @@ const kampanja = hub.device || hub.tvView() ? null : new Kampanja({
   oddaj: o => nagrade.zapisiMisijo('k-' + Math.random().toString(36).slice(2, 12), o), placaj,
 });
 function osveziKampanjo() { if (!$('#menu').classList.contains('mg-hidden') && ['kampanja', 'solo'].includes(meni.zavihek)) meni.risi(); }
-const meni = new Meni($('#menu'), { esc: ui.esc, set, shrani, tekma: (cfg, k) => { izbira = k; start(cfg); }, vadba: (cfg, k) => { izbira = k; start(cfg); }, kampanja, uvodViden, obvesti: t => ui.toast(t), ustvariSobo: () => soba.ustvari(), vSobo: k => soba.pridruzi(k), gost: hub.guest, naprava: hub.device, vloga: v => hub.switchRole(v), uvod: () => uvod(), stat: () => nagrade.stat(), dosezeni: () => dosezeni, objavljena: () => nagrade.sme() });
+const skupnost = hub.device || hub.tvView() ? null : new Skupnost();
+const meni = new Meni($('#menu'), { skupnost, esc: ui.esc, set, shrani, tekma: (cfg, k) => { izbira = k; start(cfg); }, vadba: (cfg, k) => { izbira = k; start(cfg); }, kampanja, uvodViden, obvesti: t => ui.toast(t), ustvariSobo: () => soba.ustvari(), vSobo: k => soba.pridruzi(k), gost: hub.guest, naprava: hub.device, vloga: v => hub.switchRole(v), uvod: () => uvod(), stat: () => nagrade.stat(), dosezeni: () => dosezeni, objavljena: () => nagrade.sme() });
 /** Viden je en sam zaslon: meni, lobby sobe ali igra. */
 function zaslon(k) {
   document.body.classList.toggle('al-on', k === 'play'); for (const id of ['menu', 'soba', 'play']) $('#' + id).classList.toggle('mg-hidden', id !== k);
@@ -62,7 +66,7 @@ function zaslon(k) {
 // na TV-ju se gumbi lobbyja pokažejo ob premiku miške
 if (hub.tvView()) { let t = 0; addEventListener('pointermove', e => { if (!e.movementX && !e.movementY) return; document.body.classList.add('al-mis'); clearTimeout(t); t = setTimeout(() => document.body.classList.remove('al-mis'), 6000); }); }
 const nastavi = (k, v) => { set[k] = v; shrani(); };
-const soba = createSoba({ el: $('#soba'), zaslon, meni: () => menu(), moznosti: () => ({ zvok: set.zvok, zvokKrm: set.zvokKrm, gumbi: set.gumbi, kakovost: set.kakovost, ozadja: set.ozadja, glasnost: set.glasnost, debug: DEBUG, nastavi, pojasnilo: pojasniOrozje }), brezPrikaza, nagrade: { kljuc: () => kljucDnevnika(hub.userId), oddaj, placaj }, list: { treba: () => !uvodViden() && !S.load('aluminijada:nastavitve', null), videl: oznaciUvod }, slabo: slaboOmrezje(Q) });
+const soba = createSoba({ el: $('#soba'), zaslon, meni: () => menu(), moznosti: () => ({ zvok: set.zvok, zvokKrm: set.zvokKrm, gumbi: set.gumbi, kakovost: set.kakovost, ozadja: set.ozadja, glasnost: set.glasnost, debug: DEBUG, nastavi, pojasnilo: pojasniOrozje }), brezPrikaza, skupnost, nagrade: { kljuc: () => kljucDnevnika(hub.userId), oddaj, placaj }, list: { treba: () => !uvodViden() && !S.load('aluminijada:nastavitve', null), videl: oznaciUvod }, slabo: slaboOmrezje(Q) });
 function menu() {
   game?.destroy(); game = null;
   zaslon('menu');
@@ -79,7 +83,7 @@ function znova(novo) {
 let nalaga = false;
 async function start(cfg, on = {}) {
   if (nalaga) return false;
-  nalaga = true; dotaknjen = true; if (!cfg.uvod && !cfg.misija) zadnja = cfg;
+  nalaga = true; dotaknjen = true; if (!cfg.uvod && !cfg.misija && !cfg.preizkus) zadnja = cfg;
   const go = $('#go'), napis = go?.textContent; if (go) { go.disabled = true; go.textContent = 'Pripravljam bojišče …'; }
   let Tekma;
   // Three.js pride s CDN šele ob začetku tekme, zato meni dela tudi brez njega
@@ -96,9 +100,18 @@ async function start(cfg, on = {}) {
 }
 /** Dnevnik in oddaja tekme na eni napravi; vadba in uvod ne štejeta. */
 function belezi(cfg) {
-  if (cfg.vadba || cfg.misija) return {};
+  if (cfg.vadba || cfg.misija || cfg.preizkus) return {};
   const ljudje = cfg.teams.flatMap((t, i) => (t.bot ? [] : [i])), jaz = ljudje.length === 1 ? ljudje[0] : -1, dnevnik = new Dnevnik(jaz), kljuc = 'e-' + Math.random().toString(36).slice(2, 12); let xp = 0;
   return { dnevnik, izid: s => { xp = oddaj({ kljuc, s, jaz, tu: cfg.teams.map(t => !t.bot), bot: cfg.teams.map(t => t.bot || null), d: dnevnik.povzetek() }); }, nagrada: () => { placaj(); return xp; } };
+}
+
+/* ---------- preizkus karte iz urejevalnika: brez nagrad, statistike in dnevnika ---------- */
+async function preizkus() {
+  const p = S.load('aluminijada:preizkus', null, 'session'), r = p ? dodajLastno(p.zapis) : null, nazaj = () => { const u = hub.link('games/aluminijada/editor.html'); location.href = `${u}${u.includes('?') ? '&' : '?'}osnutek=${encodeURIComponent(p?.n || '')}`; };
+  if (!r?.karta) { ui.toast('Karte za preizkus ni. Odpri jo v urejevalniku.'); return; }
+  const id = r.karta.id, c = veljavne({ v: 5, postavitev: 'vsi', map: id, seme: 'impol', ekipe: [{ obrat: set.solo?.ekipe?.[0]?.obrat }, { bot: 'kovinar' }] }, true), cfg = p.nacin === 'vadba' ? { map: id, teams: [c.tekma().teams[0]], units: 1, vadba: true, voda: 0, zaboji: 35 } : c.tekma();
+  izbira = id; const on = { exit: nazaj, izhod: 'Nazaj v urejevalnik', menja: () => false, kartica: { mali: 'Preizkus', naslov: ui.esc(r.karta.ime), opis: 'Vsa orožja, brez ure in brez dviga vode.', drugi: '' } };
+  on.again = () => start({ ...cfg, preizkus: true }, on); if (!await start({ ...cfg, preizkus: true }, on)) $('#menu').insertAdjacentHTML('afterbegin', `<p class="al-opomba"><a class="mg-btn" href="${ui.esc(hub.link('games/aluminijada/editor.html'))}">Nazaj v urejevalnik</a></p>`);
 }
 
 /* ---------- prvi obisk ---------- */
@@ -131,12 +144,12 @@ function debugPanel() {
     if (a === 'copy') console.log(JSON.stringify(Object.fromEntries(Object.entries(B).filter(([k, v]) => v !== B0[k]))));
   };
 }
-const prvic = !uvodViden() && !S.load('aluminijada:nastavitve', null) && !hub.device && !hub.tvView();
+const prvic = !uvodViden() && !S.load('aluminijada:nastavitve', null) && !hub.device && !hub.tvView() && !Q.has('preizkus');
 addEventListener('pointerdown', () => { dotaknjen = true; }, { once: true, capture: true });
 menu();
 const koda = hub.roomFromUrl(), poskus = DEBUG && Q.get('misija');
 if (poskus) kampanja?.zacni(poskus, { poskusno: true });
-if (koda) soba.pridruzi(koda);
+if (koda) soba.pridruzi(koda); else if (Q.has('preizkus')) preizkus();
 /** Objavo prebere v ozadju, da zagon ne čaka. Napredek gre v hub šele po objavi. */
 hub.games().then(async l => {
   objavljena = l.some(g => g.id === 'aluminijada' && g.status === 'live'); S.save(OBJAVA, objavljena);

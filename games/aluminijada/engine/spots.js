@@ -35,6 +35,8 @@ export const landed = (T, map) => map.mesta.map(([x, y]) => { while (y < T.H && 
 export function unitSpots(s, T, map, n) {
   const out = [], zac = (map.zacetni || []).map(q => [q.x, q.y]);       // nihče ne začne na zaboju s karte
   for (const list of [landed(T, map), surfaces(T, map)]) for (const p of shuffle(s, list)) { if (out.length < n && far(out, p[0], p[1], B.apart) && far(zac, p[0], p[1], 34)) out.push(p); }
+  // karta igralca lahko dobi več ekip, kot je bila narisana zanje: namesto napake stojijo bliže skupaj
+  if (map.lastna) for (const d of [40, 24, 13, 0]) { const vsa = [...landed(T, map), ...surfaces(T, map)]; for (let k = 0; out.length < n && k < (d ? 1 : n); k++) for (const p of shuffle(s, vsa)) if (out.length < n && far(out, p[0], p[1], d)) out.push(p); }
   if (out.length < n) throw new Error(`Karta ${map.id} ima mesta samo za ${out.length} kovinarjev`);
   return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 }

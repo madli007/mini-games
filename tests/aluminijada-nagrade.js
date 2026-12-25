@@ -32,6 +32,12 @@ function koncana(n = 2, o = {}, strani = null, ljudi = n) {
 export function aluminijadaNagradeTests(test, { eq, ok }) {
   const T = (name, f) => test('aluminijada nagrade: ' + name, f), U = (name, f) => test('aluminijada uvod: ' + name, f);
 
+  T('karte igralcev: osnutek brez dosežkov, objavljena šteje igranje, domači teren', () => {
+    const s = koncana(4, {}, null, 1), bot = [null, null, BOT, BOT], k = (lastna, tu = [true, true, false, false]) => nagradaZa({ s, jaz: 0, tu, bot, d: D(), lastna }), ima = (l, ime) => l.filter(c => c[0] === ime).map(c => c[1]);
+    const navadna = k(null), osnutek = k({ objava: null, moja: true }), tuja = k({ objava: 'id-1', moja: false }), moja = k({ objava: 'id-1', moja: true });
+    ok(ima(navadna, 'unlock').length > 0); eq(ima(osnutek, 'unlock'), []); eq(osnutek[0], navadna[0]); eq(ima(osnutek, 'reportGame'), ima(navadna, 'reportGame')); eq(ima(osnutek, 'levelPlayed'), []);
+    eq(ima(tuja, 'levelPlayed'), ['id-1']); eq(ima(tuja, 'unlock'), ima(navadna, 'unlock')); eq(ima(moja, 'unlock'), [...ima(navadna, 'unlock'), 'domaci-teren']); ok(!ima(k({ objava: 'id-1', moja: true }, [true, false, false, false]), 'unlock').includes('domaci-teren'), 'sam proti botom');
+  });
   T('tabela načinov: boti niso igralci, »Krajša tekma« polovico, več ljudi na eni napravi brez zmagovalca', () => {
     const s = koncana(4, {}, null, 1), sam = [true, false, false, false], bot = [null, BOT, BOT, BOT], of = (o, ime) => nagradaZa({ s, jaz: 0, tu: sam, bot, d: D(), ...o })?.find(c => c[0] === ime)?.[1];
     s.teams[0].st.out = 4;
@@ -115,7 +121,7 @@ export function aluminijadaNagradeTests(test, { eq, ok }) {
   });
   T('dosežki: vsak pogoj da in ne, vsi ključi so v katalogu, vsaj dva sta skrita', () => {
     const s = koncana(), je = (k, z = s, o = {}) => dosezki(z, 0, { bot: [null, null], d: D(), stat: {}, ...o })[k], kljuci = Object.keys(dosezki(s, 0, { d: D() }));   // dosežka kampanje odklene misija, ne tekma
-    eq([...kljuci, ...Object.values(DOSEZKI_KAMPANJE), VSE_ZVEZDICE].sort(), gameAch(IGRA, { hidden: true }).map(a => a.key).sort()); for (const k of kljuci) ok(achDef(k, IGRA) || gameAch(IGRA, { hidden: true }).some(a => a.key === k), k);
+    eq([...kljuci, ...Object.values(DOSEZKI_KAMPANJE), VSE_ZVEZDICE, 'arhitekt', 'domaci-teren'].sort(), gameAch(IGRA, { hidden: true }).map(a => a.key).sort()); for (const k of kljuci) ok(achDef(k, IGRA) || gameAch(IGRA, { hidden: true }).some(a => a.key === k), k);
     ok(gameAch(IGRA, { hidden: true }).length - gameAch(IGRA).length >= 2 && kljuci.length >= 8 && kljuci.length <= 12);
     ok(je('prva-zmaga') && !je('prva-zmaga', { ...s, winner: 1 })); ok(je('vodja', s, { bot: [null, { t: 'vodja' }] }) && !je('vodja', s, { bot: [null, BOT] }) && !je('vodja', { ...s, winner: 1 }, { bot: [null, { t: 'vodja' }] }));
     ok(je('dva-na-mah', s, { d: D({ hkrati: 2 }) }) && !je('dva-na-mah', s, { d: D({ hkrati: 1 }) })); ok(je('v-hladilno', s, { d: D({ kladivoVoda: true }) }) && !je('v-hladilno'));
