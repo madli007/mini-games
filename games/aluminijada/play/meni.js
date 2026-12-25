@@ -121,7 +121,7 @@ export class Meni {
       <li><b>Mina</b> se sproži, ko se približaš, in poči po 3 s. <b>Sod</b> poči, ko ga kaj zadene.</li>
       <li><b>Tla:</b> zemlja se koplje, kovina ima manjši krater, jeklo je neuničljivo.</li>
       <li><b>Prizorišča:</b> dvanajst krajev, vsak s svojo posebnostjo. V Livarni je namesto vode talina. V Valjarni in Sevojnu po vsakem strelu za 4 s stečejo trakovi in odpeljejo vse, kar je na njih, v smeri puščic. V Strežniški sobi in Menzi pošiljke z neba zadenejo strop. Jeklene celice v Razvoju se ne razstrelijo, v Menzi že na začetku čakajo tri malice, na ledu na Pohorju pa ti drsi.</li>
-      <li><b>Konec šihta:</b> po izbranem krogu (običajno 12.) se voda dvigne po vsaki potezi.</li>
+      <li><b>Konec šihta:</b> po izbranem krogu (običajno 12., na nekaterih prizoriščih prej) se voda dvigne po vsaki potezi.</li>
       <li><b>Strani:</b> soigralci zmagajo skupaj, tudi če je kdo že izločen. Škoda soigralcu ne šteje v tvojo statistiko.</li>
       <li><b>Žar</b> Livarskega lonca opeče vsakogar, ki ob obračunu stoji na njem (8 točk). Po dveh obračunih ugasne.</li>
       <li><b>Poteze ne končajo</b> Kljuka, Folija, Ctrl+Z, Padalo in Kava: po njih lahko še ustreliš.</li>

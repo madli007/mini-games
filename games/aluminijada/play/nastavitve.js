@@ -47,6 +47,9 @@ export function privzeto(n, hitra = false) {
   return { units: n <= 2 ? 3 : 2, tTurn: n <= 3 ? B.tTurn : n <= 4 ? 30 : 20, hp: 100, voda: n <= 4 ? B.waterFrom : n <= 6 ? 8 : 3 };
 }
 
+/** Samodejni krog dviga vode: počasna prizorišča imajo svojega (vodaPo v data/maps), sicer velja privzeti po številu ekip. */
+export const vodaKarte = (map, voda) => Math.min(voda, MAPS[map]?.vodaPo ?? voda);
+
 /** Izmerjeno s simulatorjem (tools/aluminijada-sim.mjs, boti Kovinar): škoda na potezo z zgrešenimi streli, sekunde poteze zunaj namerjanja in sekunde cele poteze bota. */
 const SKODA = 26, OKOLI = 5.2, BOT = 10;
 /** Ocena trajanja: človek porabi 60 % časa, cel umik in 1 s za predajo naprave; zadnja ekipa ostane s polovico zdravja, dvig vode konča tekmo v ~18 potezah. */
@@ -84,8 +87,8 @@ export function veljavne(raw, solo = false) {
   // boti igrajo hitro, zato čas in voda sledita številu ljudi
   c.boti = c.aktivne.filter(t => t.bot).length;
   const poLjudeh = privzeto(Math.max(2, n - c.boti));
-  c.dejansko = { units, tTurn: c.tTurn || poLjudeh.tTurn, voda: c.voda || poLjudeh.voda, stevilo: unitCounts(strani, units) };
-  const vseh = c.dejansko.stevilo.reduce((a, b) => a + b, 0); c.dejansko.map = izberiKarto(c.map, c.seme, n, vseh);
+  c.dejansko = { units, tTurn: c.tTurn || poLjudeh.tTurn, stevilo: unitCounts(strani, units) };
+  const vseh = c.dejansko.stevilo.reduce((a, b) => a + b, 0); c.dejansko.map = izberiKarto(c.map, c.seme, n, vseh); c.dejansko.voda = c.voda || vodaKarte(c.dejansko.map, poLjudeh.voda);
   c.ocena = oceni({ ekip: n, boti: c.boti, units, skupno: vseh, hp: c.hp, tTurn: c.dejansko.tTurn, voda: c.dejansko.voda });
   /** Podatki za createGame (brez semena). */
   c.tekma = () => ({ map: c.dejansko.map, teams: c.aktivne.map((t, i) => ({ obrat: t.obrat, ime: t.ime.trim(), stran: strani[i], imena: OBRAT[t.obrat].imena, bot: t.bot ? { t: t.bot, z: Object.keys(ZNACAJI)[i % 3] } : null })), units, hp: c.hp, tTurn: c.dejansko.tTurn, zaboji: c.zaboji, mine: c.mine, voda: c.dejansko.voda });

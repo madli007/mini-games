@@ -3,7 +3,7 @@ const p = (m, x, y, w, h) => ({ k: 'prav', m, x, y, w, h }), TL = 500, KU = 372;
 /** Miza s klopema: plošča, nogi in nizki klopi, ki ju kovinar prestopi. */
 const miza = x => [p(2, x, TL - 33, 88, 7), p(2, x + 10, TL - 26, 6, 26), p(2, x + 72, TL - 26, 6, 26), p(2, x - 24, TL - 8, 18, 8), p(2, x + 94, TL - 8, 18, 8)];
 export default {
-  id: 'menza', ime: 'Menza', vel: 'S', opis: 'Jedilnica in kuhinja nad kletjo. Za 2–4 ekipe.', posebnost: 'Na pultih čakajo tri malice', W: 1200, H: 720, voda: 632, mine: 3, sodi: 2, ekipe: [2, 4],
+  id: 'menza', ime: 'Menza', vel: 'S', opis: 'Jedilnica in kuhinja nad kletjo. Za 2–4 ekipe.', posebnost: 'Na pultih čakajo tri malice', W: 1200, H: 720, voda: 632, vodaPo: 10, mine: 3, sodi: 2, ekipe: [2, 4],
   strop: 1, nadstropja: 1, izgled: [1.08, 0.94, 0.78], tla: { barva: [1.06, 0.9, 0.74], trava: 0 }, prostor: 'menza', meje: { polno: [0.4, 0.75], jeklo: 0.15 },
   zacetni: [{ k: 'zaboj', v: 'malica', x: 112, y: 463 }, { k: 'zaboj', v: 'malica', x: 884, y: 463 }, { k: 'zaboj', v: 'malica', x: 900, y: 339 }],
   oblike: [

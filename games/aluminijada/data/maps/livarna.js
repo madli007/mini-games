@@ -1,7 +1,7 @@
 /* ALUMINIJADA — livarna.js: prizorišče »Livarna« (LLT, velikost M): talina namesto vode, dve ploščadi s pečema, otok s kokilami in jeklena žerjavna proga čez sredino. */
 const p = (m, x, y, w, h) => ({ k: 'prav', m, x, y, w, h });
 export default {
-  id: 'livarna', ime: 'Livarna', vel: 'M', opis: 'Peči, kokile in žerjavna proga. Za 2–6 ekip.', posebnost: 'Spodaj je talina, ne voda', W: 1600, H: 720, voda: 676, mine: 2, sodi: 5, ekipe: [2, 6],
+  id: 'livarna', ime: 'Livarna', vel: 'M', opis: 'Peči, kokile in žerjavna proga. Za 2–6 ekip.', posebnost: 'Spodaj je talina, ne voda', W: 1600, H: 720, voda: 676, vodaPo: 9, mine: 2, sodi: 5, ekipe: [2, 6],
   tekocina: 'talina', izgled: [1.05, 0.72, 0.66], tla: { barva: [0.92, 0.8, 0.74], trava: 0 }, prostor: 'livarna', meje: { polno: [0.2, 0.55], jeklo: 0.15 },
   oblike: [
     // leva in desna ploščad iz livarskega peska

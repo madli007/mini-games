@@ -4,7 +4,7 @@ const p = (m, x, y, w, h) => ({ k: 'prav', m, x, y, w, h });
 const profil = (x, y, w) => [p(2, x, y, w, 10), p(1, x + 26, y + 10, 36, 9), p(1, x + w - 62, y + 10, 36, 9)];
 const kup = (x, y, w = 40, h = 14) => p(1, x, y - h, w, h);
 export default {
-  id: 'stiskalnica', ime: 'Stiskalnica', vel: 'M', opis: 'Skladovnica dolgih profilov. Za 2–6 ekip.', posebnost: 'Štiri nadstropja profilov', W: 1600, H: 720, voda: 676, mine: 3, sodi: 3, ekipe: [2, 6],
+  id: 'stiskalnica', ime: 'Stiskalnica', vel: 'M', opis: 'Skladovnica dolgih profilov. Za 2–6 ekip.', posebnost: 'Štiri nadstropja profilov', W: 1600, H: 720, voda: 676, vodaPo: 6, mine: 3, sodi: 3, ekipe: [2, 6],
   izgled: [0.62, 0.8, 1.08], tla: { barva: [0.72, 0.84, 1], trava: 0 }, prostor: 'stiskalnica', meje: { polno: [0.14, 0.5], jeklo: 0.15 },
   oblike: [
     // temelji z jaškoma

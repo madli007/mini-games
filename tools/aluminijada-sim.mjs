@@ -21,7 +21,7 @@ import { OBRATI } from '../games/aluminijada/data/obrati.js';
 import { jeOd, WEAPON, WEAPONS } from '../games/aluminijada/data/weapons.js';
 import { TEZAVNOSTI, ZNACAJI } from '../games/aluminijada/data/boti.js';
 import { B } from '../games/aluminijada/data/balance.js';
-import { privzeto } from '../games/aluminijada/play/nastavitve.js';
+import { privzeto, vodaKarte } from '../games/aluminijada/play/nastavitve.js';
 
 try { setPriority(10); } catch { /* brez pravice ostane običajna prioriteta */ }   // dolgi teki ne smejo ovirati drugega dela
 const arg = (k, d) => { const i = process.argv.lastIndexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; }, has = k => process.argv.includes('--' + k);
@@ -43,7 +43,7 @@ async function razdeli(korak) {
 function zavrti(s, k) { if (!k) return; s.strani.push(...s.strani.splice(0, k)); s.cur = -1; s.turn = 0; s.krog = []; for (const q of s.strani) q.i = 0; for (const t of s.teams) t.next = 0; startTurn(s, []); }
 async function tekme() {
   const n = +arg('ekip', 2), p = privzeto(n), karta = arg('karta', mapFor(n)), strani = arg('strani') ? arg('strani').split(',').map(Number) : null;
-  const o = { units: +arg('units', p.units), tTurn: +arg('cas', p.tTurn), voda: +arg('voda', p.voda), hp: +arg('hp', p.hp) }, tez = arg('tezavnost', 'kovinar').split(',');
+  const o = { units: +arg('units', p.units), tTurn: +arg('cas', p.tTurn), voda: +arg('voda', vodaKarte(karta, p.voda)), hp: +arg('hp', p.hp) }, tez = arg('tezavnost', 'kovinar').split(',');
   const T = { krogi: [], poteze: [], zmage: {}, tez: {}, izenaceno: 0, skoda: 0, brez: 0, cas: {}, out: 0, voda: 0, padec: 0, sam: 0, bot: 0, ljudje: [], prvi: 0, vzrok: { skoda: 0, padec: 0, voda: 0, virus: 0 }, eni: 0, vrnjeni: 0 }, W = Object.fromEntries(WEAPONS.map(w => [w.id, { n: 0, ima: 0, d: 0, naj: 0, out: 0, self: 0, nic: 0, voda: 0, nk: 0 }]));
   const S = strani ? new Set(strani).size : n, od = +arg('delez', 0); let par = [], pari = 0, iste = 0, orBrez = { n: 0 };
   if (!POSAMIC && +arg('procesov', 1) > 1) { const r = await razdeli(S); Object.assign(T, r.T); Object.assign(W, r.W); ({ orBrez, pari, iste } = r); }

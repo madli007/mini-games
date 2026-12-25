@@ -7,7 +7,7 @@ const celica = (x, y, w, h, { L, R, Z }) => [
   ...(L ? [p(0, x, y - 64, D, 64)] : []), ...(R ? [p(0, x + w - D, y - 64, D, 64)] : []), ...(Z != null ? [p(0, x + Z, y - h - D, 90, D)] : []),
 ];
 export default {
-  id: 'razvoj', ime: 'Razvoj', vel: 'M', opis: 'Preskusni poligon z jeklenimi celicami. Za 2–6 ekip.', posebnost: 'Jeklene celice odbijajo strele', W: 1600, H: 720, voda: 676, mine: 4, sodi: 3, ekipe: [2, 6],
+  id: 'razvoj', ime: 'Razvoj', vel: 'M', opis: 'Preskusni poligon z jeklenimi celicami. Za 2–6 ekip.', posebnost: 'Jeklene celice odbijajo strele', W: 1600, H: 720, voda: 676, vodaPo: 6, mine: 4, sodi: 3, ekipe: [2, 6],
   izgled: [0.82, 1.06, 1.08], tla: { barva: [0.72, 0.9, 0.92], trava: 0 }, prostor: 'razvoj', meje: { polno: [0.15, 0.5], jeklo: 0.25 },
   oblike: [
     // ploščadi segata do roba sveta (z nizkim nasipom): voda je v ozkih jarkih med njimi in za robom
