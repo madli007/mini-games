@@ -2,15 +2,15 @@
 const OSNOVNA = { kovicnik: -1, sodcek: -1, zebljalnik: -1, kladivo: -1, rondela: -1 }, ZAV = { zebljalnik: -1, kladivo: -1 };
 export default [
   {
-    id: '5-1', ime: 'Vsi obrati skupaj', vrsta: 'boj', karta: 'skladisce', seme: 'k51', opis: 'Trije obrati na isti strani proti sedmim rjavcem. To še ni bilo.',
-    namig: 'Stolpi stojijo na tankih nogah: en dober strel jih spodnese skupaj z rjavcem na vrhu. Od desetega kroga se dviga voda, zato pojdi pravočasno više.',
+    id: '5-1', ime: 'Vsi obrati skupaj', vrsta: 'boj', karta: 'skladisce', seme: 'k51', opis: 'Trije obrati na isti strani proti šestim rjavcem. To še ni bilo.',
+    namig: 'Stolpi stojijo na tankih nogah: en dober strel jih spodnese skupaj z rjavcem na vrhu. Od osmega kroga se dviga voda, zato pojdi pravočasno više.',
     jaz: { enote: [{ x: 830, y: 547 }, { x: 914, y: 547 }, { x: 1000, y: 547 }], zaloga: { ...OSNOVNA, kolut: 3, ostruzki: 3, dron: 2, folija: 1 } },
     drugi: [
       { obrat: 'zveza', stran: 0, bot: { t: 'vajenec', z: 'previden' }, zaloga: ZAV, enote: [{ x: 580, y: 565, hp: 50, obrat: 'pcp', ime: 'Avtogen' }, { x: 516, y: 565, hp: 50, obrat: 'ft', ime: 'Rezka' }] },
-      { obrat: 'rja', stran: 1, bot: { t: 'vajenec', z: 'napadalen', zna: 1 }, zaloga: { sodcek: -1, kladivo: -1, rondela: -1, zebljalnik: -1 }, enote: [{ x: 1042, y: 469, vr: 'mali' }, { x: 1202, y: 379, hp: 30, vr: 'rjavec' }, { x: 1314, y: 547, hp: 30, vr: 'rjavec' }, { x: 1362, y: 469, vr: 'mali' }, { x: 1410, y: 391, hp: 30, vr: 'celada' }, { x: 1458, y: 547, vr: 'mali' }, { x: 1120, y: 547, vr: 'mali' }] },
+      { obrat: 'rja', stran: 1, bot: { t: 'vajenec', z: 'napadalen', zna: 1 }, zaloga: { sodcek: -1, kladivo: -1, rondela: -1, zebljalnik: -1 }, enote: [{ x: 1042, y: 469, vr: 'mali' }, { x: 1202, y: 379, hp: 20, vr: 'rjavec' }, { x: 1314, y: 547, hp: 20, vr: 'rjavec' }, { x: 1362, y: 469, vr: 'mali' }, { x: 1410, y: 391, hp: 20, vr: 'celada' }, { x: 1458, y: 547, vr: 'mali' }] },
     ],
-    pravila: { cas: 36, veter: [-4, 4], voda: 10 },
-    cilj: [{ k: 'izloci', txt: 'Izloči vseh sedem rjavcev' }], zvezdici: [{ k: 'izgub', n: 1 }, { k: 'sam', n: 4, txt: 'Tvoja ekipa sama izloči vsaj 4' }],
+    pravila: { cas: 32, veter: [-4, 4], voda: 8 },
+    cilj: [{ k: 'izloci', txt: 'Izloči vseh šest rjavcev' }], zvezdici: [{ k: 'izgub', n: 1 }, { k: 'sam', n: 4, txt: 'Tvoja ekipa sama izloči vsaj 4' }],
     pogovor: {
       prej: [['oksid', 'Dobro, priznam! Rjavce sem naredil jaz. Vsi obrati so dobili vabilo na Aluminijado, jaz pa ne.'], ['joze', 'Zakaj nisi rekel?'], ['oksid', 'Jezen sem bil. Zdaj me rjavci ne poslušajo več, za dvoranskimi vrati pa raste nekaj velikega.'], ['jaz', 'Pokličem še druge obrate. Danes ni nasprotnikov.']],
       potem: [['joze', 'Trije obrati, ena stran. Tega ni bilo, odkar smo skupaj iskali ključe skladišča.'], ['oksid', 'V regalnem stolpu so še štirje. In dva soda, ki ju … nisem pospravil.']],
@@ -92,7 +92,7 @@ export default [
       { obrat: 'rja', stran: 1, bot: { t: 'vajenec', z: 'napadalen', zna: 1 }, zaloga: { kolut: -1, mainframe: 0, lonec: 1, vilicar: 0, kopija: 0, sodcek: 0 }, enote: [{ x: 1180, y: 509, vr: 'kolos', oz: 'kolos', or: ['kolut', 'mainframe', 'lonec'] }] },
     ],
     pravila: { cas: 45, veter: [-4, 4] },
-    cilj: [{ k: 'izloci', kdo: 'kolos', kr: 'Kolos' }, { k: 'izloci', kdo: 'oksid', kr: 'Oksid' }], zvezdici: [{ k: 'brez-izgub' }, { k: 'krog', n: 12 }],
+    cilj: [{ k: 'izloci', kdo: 'kolos', kr: 'Kolos' }, { k: 'izloci', kdo: 'oksid', kr: 'Oksid' }], zvezdici: [{ k: 'izgub', n: 1 }, { k: 'krog', n: 12 }],
     skripte: [
       { ko: { krog: 3 }, vsak: 3, naredi: [{ k: 'zaloga', ekipa: 2, w: 'mainframe', n: 1 }, { k: 'napis', txt: 'Kolos dviga Mainframe!' }] },
       { ko: { izlocen: 'kolos' }, naredi: [{ k: 'zaloga', ekipa: 2, w: 'vilicar', n: 3 }, { k: 'zaloga', ekipa: 2, w: 'kopija', n: 1 }, { k: 'zaloga', ekipa: 2, w: 'sodcek', n: 9 }, { k: 'okrepitev', ekipa: 2, enote: [{ x: 1260, y: 509, vr: 'oksid', oz: 'oksid', or: ['vilicar', 'kopija', 'sodcek'] }] }, { k: 'napis', txt: 'Kolos je razpadel. Oksid ima še viličar!' }] },

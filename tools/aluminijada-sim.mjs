@@ -9,6 +9,7 @@
 //   node tools/aluminijada-sim.mjs --zadetki --n 200         delež zadetkov s kovičnikom proti mirni tarči na srednji razdalji po težavnostih
 // Minute »ljudje« so ocena: izmerjene stopnje poteze, človek pa za potezo porabi 60 % časa, celo sekunde umika in 1 s za predajo naprave.
 import { execFile } from 'node:child_process';
+import { setPriority } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createGame } from '../games/aluminijada/engine/state.js';
 import { step } from '../games/aluminijada/engine/step.js';
@@ -22,6 +23,7 @@ import { TEZAVNOSTI, ZNACAJI } from '../games/aluminijada/data/boti.js';
 import { B } from '../games/aluminijada/data/balance.js';
 import { privzeto } from '../games/aluminijada/play/nastavitve.js';
 
+try { setPriority(10); } catch { /* brez pravice ostane običajna prioriteta */ }   // dolgi teki ne smejo ovirati drugega dela
 const arg = (k, d) => { const i = process.argv.lastIndexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; }, has = k => process.argv.includes('--' + k);
 const N = +arg('n', 100), pc = v => (v * 100).toFixed(v < 0.0995 ? 1 : 0).replace('.', ',') + ' %', f1 = v => v.toFixed(1).replace('.', ','), t0 = Date.now();
 const tabela = (head, rows) => { const w = head.map((h, i) => Math.max(h.length, ...rows.map(r => String(r[i]).length))); for (const r of [head, ...rows]) console.log('  ' + r.map((c, i) => (i ? String(c).padStart(w[i]) : String(c).padEnd(w[i]))).join('  ')); };
@@ -32,7 +34,7 @@ for (const [id, k] of [...DAJ, ...ENI]) if (!WEAPON[id] || !Number.isInteger(+k)
 function zdruzi(a, b) { for (const [k, v] of Object.entries(b)) a[k] = a[k] == null ? v : Array.isArray(v) ? [...a[k], ...v] : typeof v === 'object' ? zdruzi(a[k], v) : k === 'naj' ? Math.max(a[k], v) : a[k] + v; return a; }
 /** Razdeli delo na procese; vsak dobi svoj del n (večkratnik korak) in vrne JSON. */
 async function razdeli(korak) {
-  const k = Math.max(1, Math.min(16, +arg('procesov', 1))), del = Math.ceil(N / k / korak) * korak, sir = [];
+  const k = Math.max(1, Math.min(24, +arg('procesov', 1))), del = Math.ceil(N / k / korak) * korak, sir = [];
   for (let i = 0, od = 0; od < N; i++, od += del) sir.push(new Promise((da, ne) => execFile(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2), '--n', String(Math.min(del, N - od)), '--delez', String(od)], { maxBuffer: 1 << 28 }, (e, out) => (e ? ne(e) : da(JSON.parse(out))))));
   return (await Promise.all(sir)).reduce(zdruzi);
 }

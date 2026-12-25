@@ -72,7 +72,7 @@ export default [
     id: '2-6', ime: 'Šef: Zajemalka', vrsta: 'sef', karta: 'k:zajemalka', seme: 'k26', opis: 'Največji livarski robot zliva talino vsevprek. Ustavi ga.',
     namig: 'Ne stoj dolgo na istem mestu, žareča tla pečejo še dva obračuna. Padec v talino mu vzame 80 točk. Pod 110 se talina začne dvigati, zato pojdi višje.',
     jaz: { enote: [{ x: 120, y: 420 }, { x: 340, y: 500 }, { x: 640, y: 530 }], zaloga: { ...OSNOVNA, kolut: 2, ostruzki: 2, folija: 2, kljuka: 3 } },
-    drugi: [{ obrat: 'roboti', stran: 1, bot: { t: 'vajenec', z: 'napadalen', zna: 1 }, zaloga: { kovicnik: -1, kladivo: -1, lonec: 1 }, enote: [{ ime: 'Zajemalka', x: 1150, y: 490, hp: 220, vr: 'sef', oz: 'sef' }] }],
+    drugi: [{ obrat: 'roboti', stran: 1, bot: { t: 'vajenec', z: 'napadalen', zna: 1 }, zaloga: { kovicnik: -1, kladivo: -1, lonec: 1 }, enote: [{ ime: 'Zajemalka', x: 1150, y: 490, hp: 185, vr: 'sef', oz: 'sef' }] }],
     pravila: { cas: 45, veter: [-4, 4] },
     cilj: [{ k: 'izloci' }], zvezdici: [{ k: 'brez-izgub' }, { k: 'krog', n: 9 }],
     skripte: [

@@ -1,6 +1,6 @@
 # Aluminijada 16 — popravki kampanje, glasba in zaključek serije
 
-> **Stanje:** ⬜ čaka. Predpogoji: 13 ✅ (`32cb8d0`), [14a](14a-karte-7-12.md) ✅ (`d8e6a4e`), [14b](14b-urejevalnik.md) ✅ (`0330d08`, `2cf01e1`), [15](15-dnevni-trgovina.md) ⬜, **uporabnikov preizkus kampanje** ⬜ in **večer s prijatelji** (januar 2027) ⬜.
+> **Stanje:** ⬜ čaka. Predpogoji: 13 ✅ (`32cb8d0`), [14a](14a-karte-7-12.md) ✅ (`d8e6a4e`), [14b](14b-urejevalnik.md) ✅ (`0330d08`, `2cf01e1`), [15](15-dnevni-trgovina.md) ✅ (`1c852b4`; trgovina je tudi na bazi), **uporabnikov preizkus kampanje** ⬜ in **večer s prijatelji** (januar 2027) ⬜.
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/16-zakljucek.md.«**
@@ -40,7 +40,7 @@ Manjše, popravi le, če zadošča ena številka: 2-6 pri Vajencu 11,2 min; 3-3 
 
 | Misija | Kaj je povedal uporabnik | Kaj se spremeni | Izmerjeno prej → potem |
 |---|---|---|---|
-| _(še ni opomb)_ | | | |
+| cela kampanja, 1-6 | »drugače pa kampanje je ok. ravno prvega bossa premagal« (25. 12. 2026) | nič: potrditev, ne pritožba | – |
 
 Vprašaj predvsem, česar bot ne ve: kje je obtičal, katere naloge ni razumel (3-4, 4-2, 4-5, 5-6), kaj je bilo dolgočasno, je bila zgodba predolga in kako dolgo je trajala cela kampanja.
 

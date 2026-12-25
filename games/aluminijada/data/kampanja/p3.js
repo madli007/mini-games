@@ -5,8 +5,8 @@ export default [
     id: '3-1', ime: 'Domači trak', vrsta: 'boj', karta: 'k:sevojno', seme: 'k31', opis: 'Sevojno: tri proti tri v valjarni, kjer se tla po vsakem strelu premaknejo.',
     namig: 'Po vsakem strelu trakovi tečejo štiri sekunde. Poglej, kam peljejo: nasprotnika lahko pripeljejo k tebi, tebe pa čez rob.',
     jaz: { enote: [{ x: 354, y: 547 }, { x: 562, y: 546 }, { x: 640, y: 523 }], zaloga: { ...OSNOVNA, kolut: 2, kljuka: 3, folija: 1 } },
-    drugi: [{ obrat: 'seval', stran: 1, bot: { t: 'vajenec', z: 'napadalen' }, zaloga: { ...OSNOVNA, kolut: 2 }, enote: [{ x: 800, y: 469, hp: 65 }, { x: 940, y: 529, hp: 65 }, { x: 1090, y: 555, hp: 65 }] }],
-    pravila: { cas: 45, veter: [-5, 5], voda: 7 },
+    drugi: [{ obrat: 'seval', stran: 1, bot: { t: 'vajenec', z: 'napadalen' }, zaloga: { ...OSNOVNA, kolut: 2 }, enote: [{ x: 800, y: 469, hp: 50 }, { x: 940, y: 529, hp: 50 }, { x: 1090, y: 555, hp: 50 }] }],
+    pravila: { cas: 45, veter: [-5, 5], voda: 6 },
     cilj: [{ k: 'izloci' }], zvezdici: [{ k: 'izgub', n: 1 }, { k: 'krog', n: 8 }],
     pogovor: {
       prej: [['joze', 'Prvo gostovanje v tujini! V Sevojnu valjajo pločevino, zato vse teče. Tudi tla.'], ['nasprotnik', 'Dobrodošli! Pri nas se po strelu ne beži. Pri nas te odpelje.'], ['jaz', 'Upam, da v pravo smer.']],
@@ -74,7 +74,7 @@ export default [
     namig: 'Mali rjavci udarijo samo od blizu, zato jih ustavi, preden pridejo do tebe. Ko pade Delovodja, se razbežijo tudi oni.',
     jaz: { enote: [{ x: 466, y: 391 }, { x: 720, y: 451 }, { x: 800, y: 451 }], zaloga: { ...OSNOVNA, malica: 1, kolut: 2, ostruzki: 2, folija: 2, dron: 1, kljuka: 3 } },
     drugi: [
-      { obrat: 'rja', stran: 1, bot: { t: 'vajenec', z: 'napadalen', zna: 1 }, zaloga: { sodcek: -1, rondela: -1, kladivo: -1 }, enote: [{ x: 1122, y: 379, vr: 'delovodja', oz: 'sef' }] },
+      { obrat: 'rja', stran: 1, bot: { t: 'vajenec', z: 'napadalen', zna: 1 }, zaloga: { sodcek: -1, rondela: -1, kladivo: -1 }, enote: [{ x: 1122, y: 379, hp: 130, vr: 'delovodja', oz: 'sef' }] },
       { obrat: 'rja', stran: 1, bot: { t: 'kovinar', z: 'napadalen', zna: 1 }, zaloga: { kladivo: -1 }, enote: [{ x: 1186, y: 379, vr: 'mali' }] },
     ],
     pravila: { cas: 45, veter: [-4, 4], voda: 7 },

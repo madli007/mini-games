@@ -87,6 +87,12 @@ export function aluminijadaKampanja2Tests(test, { eq, ok }) {
     const star = { v: 1, obrat: 'ft', m: Object.fromEntries(MISIJE.slice(0, 12).map(q => [q.id, { z: 7, n: 2, p: 3 }])), vid: MISIJE.slice(0, 12).map(q => q.id) }, a = preveriKampanjo(star); eq(a, star); eq([vseZvezde(a.m).ima, opravljena(a.m)], [36, false]);
     const cel = { v: 1, obrat: 'stampal', m: Object.fromEntries(MISIJE.map(q => [q.id, { z: 7, n: 999, p: 99 }])), vid: MISIJE.map(q => q.id) }; eq(preveriKampanjo(cel), cel); ok(JSON.stringify(cel).length < 4000, 'velikost ' + JSON.stringify(cel).length); eq([vseZvezde(cel.m), opravljena(cel.m)], [{ ima: 90, vseh: 90 }, true]); eq(vseZvezde(prazen().m).ima, 0);
   });
+  T('faza 16: popravljene misije (šibkejši šefi, blažji zvezdici), star zapis z vsemi zvezdicami velja naprej', () => {
+    eq(['2-6', '3-6', '4-6'].map(id => misija(id).drugi.flatMap(t => t.enote).find(e => e.oz === 'sef').hp), [185, 130, 200]);
+    for (const id of ['4-6', '5-6']) { eq(misija(id).zvezdici[0], { k: 'izgub', n: 1 }); const c = nastavitveMisije(misija(id)), s = createGame(karta(c.map), c); s.misija.st.izg = 1; ok(pogoj(s, misija(id).zvezdici[0])); s.misija.st.izg = 2; ok(!pogoj(s, misija(id).zvezdici[0])); }
+    const m = misija('5-1'), rj = m.drugi.find(t => t.obrat === 'rja').enote.length; eq(rj, 6); ok(/šestim/.test(m.opis) && /šest /.test(m.cilj[0].txt)); eq(m.pravila.voda, 8); ok(/Od osmega kroga/.test(m.namig));
+    const star = { v: 1, obrat: 'ft', m: Object.fromEntries(MISIJE.map(q => [q.id, { z: 7, n: 2, p: 3 }])), vid: MISIJE.map(q => q.id) }; eq(preveriKampanjo(star), star); eq(vseZvezde(preveriKampanjo(star).m), { ima: 90, vseh: 90 });
+  });
   T('nagrade: zadnji šef da 100 več, devetdeset zvezdic se odda enkrat, tudi po združitvi naprav', async () => {
     const d = misija('5-6'), k = nagradaMisije({ d, uspeh: true, potez: 9, prva: true, novih: 3, vse: true }); eq(k[0][1], 145); eq(k.slice(2), [['unlock', 'velika-rja'], ['unlock', VSE_ZVEZDICE]]); eq(nagradaMisije({ d, uspeh: true, potez: 9 }).length, 3); eq(nagradaMisije({ d: misija('4-6'), uspeh: true, potez: 9, prva: true, novih: 3 })[0][1], 105);
     const v = {}, klici = [], hub = { userId: 'u', unlock: async q => { klici.push(q); } }, N = createNagrade({ hub, shramba: { load: (q, p) => v[q] ?? p, save: (q, x) => { v[q] = JSON.parse(JSON.stringify(x)); } }, objavljena: () => true }); N.vseZvezdice(); N.vseZvezdice(); await N.placaj(); eq(klici, [VSE_ZVEZDICE]);

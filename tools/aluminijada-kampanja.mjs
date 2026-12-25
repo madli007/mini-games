@@ -7,6 +7,7 @@
    … --okno               strelske misije: za koliko se smeta spremeniti kot in moč, da strel še uspe */
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execFile } from 'node:child_process';
+import { setPriority } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { MISIJE, misija, nastavitveMisije } from '../games/aluminijada/data/kampanja/index.js';
 import { NALOGE, naloga } from '../games/aluminijada/data/naloge.js';
@@ -22,6 +23,8 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k), v = process.ar
 const DOM = new URL('../tests/aluminijada-misije/', import.meta.url), pc = v => Math.round(v * 100) + ' %', f1 = v => v.toFixed(1).replace('.', ',');
 const BOJNE = ['boj', 'sef', 'obramba'], izbrane = (k, d) => (arg(k) ? arg(k).split(',') : d);
 
+try { setPriority(10); } catch { /* brez pravice ostane običajna prioriteta */ }   // dolgi teki ne smejo ovirati drugega dela
+
 /* ---------- boji ---------- */
 /** Ena misija, ki jo namesto igralca igra bot; vrne { z, izid, krog, potez, min, caka }. */
 function odigraj(d, t, seme) {
@@ -31,7 +34,7 @@ function odigraj(d, t, seme) {
   return { z: s.misija.z, izid: s.misija.izid, krog: s.round, potez: s.misija.st.potez, min: (clovek + bot) / 3600, caka: bot / 60 / Math.max(1, cakanj) };
 }
 async function boji() {
-  const n = +arg('n', 100), tez = (arg('tezavnost') || 'kovinar,vajenec,mojster').split(','), ids = izbrane('misija', MISIJE.filter(m => BOJNE.includes(m.vrsta)).map(m => m.id)), seme = arg('seme', 's') || 's', pr = Math.max(1, Math.min(12, +arg('procesov', 4)));
+  const n = +arg('n', 100), tez = (arg('tezavnost') || 'kovinar,vajenec,mojster').split(','), ids = izbrane('misija', MISIJE.filter(m => BOJNE.includes(m.vrsta)).map(m => m.id)), seme = arg('seme', 's') || 's', pr = Math.max(1, Math.min(24, +arg('procesov', 4)));
   if (has('kos')) { const [id, t, od, do_] = arg('kos').split(','); const out = []; for (let i = +od; i < +do_; i++) out.push(odigraj(misija(id), t, `${seme}/${id}/${i}`)); process.stdout.write(JSON.stringify(out)); return; }
   const delo = ids.flatMap(id => tez.flatMap(t => Array.from({ length: Math.ceil(n / 10) }, (_, i) => [id, t, i * 10, Math.min(n, i * 10 + 10)]))), R = {};
   const kos = d => new Promise((da, ne) => execFile(process.execPath, [fileURLToPath(import.meta.url), '--boji', '--seme', seme, '--kos', d.join(',')], { maxBuffer: 1 << 26 }, (e, o) => (e ? ne(e) : da(JSON.parse(o)))));

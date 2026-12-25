@@ -75,17 +75,17 @@ export default [
   },
   {
     id: '4-6', zmaga: 'Sistem spet dela!', ime: 'Šef: Oksidni velikan', vrsta: 'sef', karta: 'alcad', seme: 'k46', opis: 'Velikan sedi na strežnikih in ne misli vstati. Alcad ti stoji ob strani.',
-    namig: 'Velikan hodi počasi, od blizu pa je Kladivo hudo, zato drži razdaljo. Pod polovico zdravja z njega odpadejo trije mali rjavci. Malica v zaboju ozdravi virus.',
+    namig: 'Velikan hodi počasi, od blizu pa je Kladivo hudo, zato drži razdaljo in se skrij pred sodčki. Ko je ranjen, z njega odpadejo trije mali rjavci. Malica v zaboju ozdravi virus.',
     jaz: { enote: [{ x: 130, y: 499 }, { x: 258, y: 499 }, { x: 466, y: 391 }], zaloga: { ...OSNOVNA, kolut: 2, folija: 2, malica: 1, hrosc: 2, dron: 2, kljuka: 2 } },
     drugi: [
       { obrat: 'alcad', stran: 0, bot: { t: 'vajenec', z: 'previden' }, zaloga: { zebljalnik: -1, kladivo: -1 }, enote: [{ x: 90, y: 391, hp: 80 }] },
-      { obrat: 'rja', stran: 1, bot: { t: 'vajenec', z: 'napadalen', zna: 1 }, zaloga: { kladivo: -1, virus: 1, hrosc: 2 }, enote: [{ x: 860, y: 499, hp: 280, vr: 'velikan', oz: 'sef' }] },
+      { obrat: 'rja', stran: 1, bot: { t: 'kovinar', z: 'napadalen', zna: 1 }, zaloga: { kladivo: -1, sodcek: -1, virus: 1, hrosc: 2 }, enote: [{ x: 860, y: 499, hp: 200, vr: 'velikan', oz: 'sef' }] },
     ],
     predmeti: [{ k: 'zaboj', x: 370, y: 499, v: 'malica' }],
     pravila: { cas: 45, veter: [0, 0], voda: 9 },
-    cilj: [{ k: 'izloci', kdo: 'sef' }], zvezdici: [{ k: 'brez-izgub' }, { k: 'krog', n: 10 }],
+    cilj: [{ k: 'izloci', kdo: 'sef' }], zvezdici: [{ k: 'izgub', n: 1 }, { k: 'krog', n: 10 }],
     skripte: [
-      { ko: { zdravje: { kdo: 'sef', pod: 140 } }, naredi: [{ k: 'okrepitev', ekipa: 2, enote: [{ x: 706, y: 499, vr: 'mali' }, { x: 875, y: 391, vr: 'mali' }, { x: 1026, y: 499, vr: 'mali' }] }, { k: 'napis', txt: 'Z velikana so odpadli trije mali rjavci!' }] },
+      { ko: { zdravje: { kdo: 'sef', pod: 120 } }, naredi: [{ k: 'okrepitev', ekipa: 2, enote: [{ x: 706, y: 499, vr: 'mali' }, { x: 875, y: 391, vr: 'mali' }, { x: 1026, y: 499, vr: 'mali' }] }, { k: 'napis', txt: 'Z velikana so odpadli trije mali rjavci!' }] },
       { ko: { krog: 4 }, vsak: 3, naredi: [{ k: 'zaloga', ekipa: 2, w: 'hrosc', n: 1 }, { k: 'zaloga', ekipa: 2, w: 'virus', n: 1 }] },
     ],
     pogovor: {
