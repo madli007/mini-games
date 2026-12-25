@@ -1,4 +1,4 @@
-/* ALUMINIJADA — kampanja/mesta.js: karte treh mest iz 3. poglavja (Sevojno, Šibenik, New York), velikost M, v istem zapisu kot data/maps. Imajo mesta za žreb in meje za preveri; v izbirnik jih doda šele faza 14. */
+/* ALUMINIJADA — kampanja/mesta.js: karte treh mest iz 3. poglavja (Sevojno, Šibenik, New York), velikost M, v istem zapisu kot data/maps. Imajo mesta za žreb in meje za preveri. Oblik ne spreminjaj: posnete rešitve misij so vezane nanje; prizorišča v izbirniku (data/maps/sevojno.js …) so ločeni zapisi. */
 const p = (m, x, y, w, h) => ({ k: 'prav', m, x, y, w, h }), l = (m, ...t) => ({ k: 'poli', m, p: t }), g = (m, ...t) => ({ k: 'poli', g: 1, m, p: t });
 const zvitek = (x, tla, r) => [{ k: 'krog', m: 2, x, y: tla - r + 3, r }, { k: 'krog', m: 0, x, y: tla - r + 3, r: Math.round(r * 0.26) }];
 
@@ -9,7 +9,7 @@ const trakovi = [
 ];
 export const sevojno = {
   id: 'k:sevojno', ime: 'Sevojno', vel: 'M', opis: 'Seval: valjarna s petimi trakovi. Za 2–6 ekip.', posebnost: 'Trakovi stečejo po strelu', W: 1600, H: 720, voda: 676, mine: 4, sodi: 3, ekipe: [2, 6],
-  izgled: [1.08, 0.9, 0.82], tla: { barva: [0.9, 0.8, 0.74], trava: 0 }, prostor: 'valjarna', meje: { polno: [0.15, 0.5], jeklo: 0.15 }, trakovi,
+  izgled: [1.08, 0.9, 0.82], tla: { barva: [0.9, 0.8, 0.74], trava: 0 }, prostor: 'sevojno', meje: { polno: [0.15, 0.5], jeklo: 0.15 }, trakovi,
   oblike: [
     l(1, [60, 760], [66, 600], [84, 548], [560, 548], [600, 524], [690, 524], [706, 600], [710, 760]),
     l(1, [890, 760], [894, 600], [910, 530], [990, 530], [1030, 556], [1500, 556], [1520, 600], [1526, 760]),
@@ -27,7 +27,7 @@ export const sevojno = {
 export const coln = (x, y, w = 92) => [l(2, [x - w / 2, y], [x + w / 2, y], [x + w / 2 - 14, y + 22], [x - w / 2 + 14, y + 22]), p(3, x - 3, y + 22, 6, 200)];
 export const sibenik = {
   id: 'k:sibenik', ime: 'Šibenik', vel: 'M', opis: 'TLM: pomol, čolni in morje. Za 2–6 ekip.', posebnost: 'Morje na obeh straneh pomola', W: 1600, H: 720, voda: 632, mine: 4, sodi: 3, ekipe: [2, 6],
-  izgled: [0.86, 1.06, 1.18], tla: { barva: [1.04, 1, 0.9], trava: 1 }, meje: { polno: [0.12, 0.5], jeklo: 0.15 },
+  izgled: [0.86, 1.06, 1.18], tla: { barva: [1.04, 1, 0.9], trava: 1 }, prostor: 'sibenik', meje: { polno: [0.12, 0.5], jeklo: 0.15 },
   oblike: [
     // stopničasto mesto in trdnjavica
     l(1, [-20, 760], [-20, 330], [118, 330], [122, 392], [226, 392], [230, 452], [352, 452], [356, 512], [486, 512], [506, 560], [520, 760]),
@@ -52,7 +52,7 @@ const stavba = (x, y, w, o = 1) => [p(1, x, y, w, 760 - y), p(2, x - 4, y, w + 8
 const ulica = (x0, x1, streha) => { const o = [p(1, x0 - 4, 640, x1 - x0 + 8, 120)]; for (let y = 578, i = 0; y > streha + 40; y -= 62, i++) o.push(i % 2 ? p(2, x1 - 38, y, 42, 8) : p(2, x0 - 4, y, 42, 8)); return o; };
 export const newyork = {
   id: 'k:newyork', ime: 'New York', vel: 'M', opis: 'Strehe z vodnimi stolpi. Za 2–6 ekip.', posebnost: 'Globoke ulice med strehami', W: 1600, H: 720, voda: 676, mine: 3, sodi: 3, ekipe: [2, 6],
-  izgled: [1.02, 0.86, 1.1], tla: { barva: [0.98, 0.72, 0.64], trava: 0 }, meje: { polno: [0.2, 0.6], jeklo: 0.15 },
+  izgled: [1.02, 0.86, 1.1], tla: { barva: [0.98, 0.72, 0.64], trava: 0 }, prostor: 'newyork', meje: { polno: [0.2, 0.6], jeklo: 0.15 },
   oblike: [
     ...stavba(40, 440, 250), ...stavba(380, 392, 220), ...stavba(700, 452, 210), ...stavba(1010, 380, 210), ...stavba(1310, 432, 250),
     ...stolp(92, 440), ...stolp(550, 392), ...stolp(1062, 380), ...stolp(1500, 432),

@@ -63,8 +63,9 @@ export function createGame(map, { seed = 1, teams, units = 3, hp = B.hp, tTurn =
     const dir = x < s.W / 2 ? 1 : -1;
     s.units.push(novaEnota({ id: s.units.length, team: t.id, n, name: unitName(teams[t.id].imena, n), x, y, dir, hp }));
   }
-  const at = s.units.map(u => [u.x, u.y]), nm = Math.round((map.mine || 0) * mine), list = itemSpots(s, s.T, map, nm + Math.round((map.sodi || 0) * mine), at);
+  const at = s.units.map(u => [u.x, u.y]), nm = Math.round((map.mine || 0) * mine), list = itemSpots(s, s.T, map, nm + Math.round((map.sodi || 0) * mine), [...at, ...(map.zacetni || []).map(q => [q.x, q.y])]);
   list.forEach(([x, y], i) => addItem(s, i < nm ? 'mina' : 'sod', x, y, { mir: 1 }));
+  for (const { k, x, y, ...o } of map.zacetni || []) addItem(s, k, x, y, { mir: 1, ...o });       // predmeti s karte (Menza): brez naključja, zato karte brez polja ostanejo iste
   s.strani = shuffle(s, [...new Set(strani)]).map(id => ({ id, i: 0, ekipe: shuffle(s, s.teams.filter(t => t.stran === id).map(t => t.id)) }));
   startTurn(s, []);
   return s;

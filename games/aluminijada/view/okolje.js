@@ -108,10 +108,10 @@ void main(){ vec4 a = texture2D(uSum, vW / 260.), b = texture2D(uSum, vW / 71. +
 export class Okolje {
   /** o: videz iz karte — izgled = odtenek ozadja [r, g, b], strop = zemlja nad svetom, talina, prostor = id iz prostori.js, slike = false pusti klasično ozadje */
   constructor(scena, gladina, { izgled = [1, 1, 1], strop = false, talina = false, prostor = '', slike = true } = {}) {
-    const P = PROSTORI[prostor], plast1 = P ? P.daljna : daljna, plast2 = P ? P.srednja : srednja; this.prostor = P ? prostor : ''; if (P) izgled = izgled.map(c => (c + 1) / 2);   // hale so že obarvane
+    const P = PROSTORI[prostor], plast1 = P ? P.daljna : daljna, plast2 = P ? P.srednja : srednja; this.prostor = P ? prostor : ''; this.brez = !!P?.brez; if (P) izgled = izgled.map(c => (c + 1) / 2);   // hale so že obarvane
     this.uKam = { value: new THREE.Vector4(800, 400, 1.6, 0) }; this.scena = scena; this.gladina = { value: gladina }; this.pljuski = Array.from({ length: 4 }, () => new THREE.Vector4());
     const skupno = { uIzgled: { value: new THREE.Vector3(...izgled) }, uPogled: U.uPogled, uKam: this.uKam, uLuc: U.uLuc, uLucB: U.uLucB };
-    this.nebo = plosca(material({ uniforms: { ...skupno, uSum: U.uSum, uCas: U.uCas, uVeter: U.uVeter }, fragmentShader: NEBO }), 0);
+    this.nebo = plosca(material({ uniforms: { ...skupno, ...(P?.nebo ? { uIzgled: { value: new THREE.Vector3(...P.nebo) } } : {}), uSum: U.uSum, uCas: U.uCas, uVeter: U.uVeter }, fragmentShader: NEBO }), 0);
     const tex = c => { const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.flipY = false; t.premultiplyAlpha = true; t.anisotropy = 2; return t; };
     // [platno, paralaksa, širina ene ponovitve, koliko nad izhodiščem je zgornji rob]
     this.plasti = [[trak(2048, plast1), 0.16, 1500, 330, P ? [0.5, 0.42, 0.5, 0.12] : [0.55, 0.4, 0.5, 0.25], 1], [trak(2048, (g, w, r) => plast2(g, w, r, null)), 0.34, 1620, 312, P ? [0.4, 0.34, 0.44, 0.16] : [0.5, 0.36, 0.48, 0.34], 1], [trak(2048, bliznja), 0.62, 2300, 420, [0.2, 0.2, 0.36, 0.3], 0.5]].map(([c, k, w, h, m, a], i) => plosca(material({ uniforms: { ...skupno, uTex: { value: tex(c) }, uL: { value: new THREE.Vector4(1, k, w, h) }, uMegla: { value: new THREE.Vector4(...m) }, uMoc: { value: a } }, fragmentShader: PLAST }), 1 + i * 2));
@@ -126,7 +126,7 @@ export class Okolje {
     // slika prizorišča se zlije čez nebo ter daljno in srednjo plast; do takrat (in ob napaki) ostane rezerva
     this.preklici = slike && P ? naloziOzadje(prostor, this.uKam, p => { this.slika = p; this.vse.push(p); scena.add(p); p.visible = true; if (this.q) this.kakovost(this.q); }) : null;
   }
-  kakovost(q) { this.q = q; const cela = this.slika?.material.uniforms.uMoc.value >= 1; this.nebo.visible = !cela; this.plasti.forEach((p, i) => { p.visible = i < 2 && cela ? false : q.plasti === 1 ? i === 1 || (i === 0 && !!this.prostor) : i < q.plasti; });        /* ena sama plast je srednja: tovarna z napisom */ for (const v of this.vodi) { if (v.material.defines.VALOV !== q.valov) { v.material.defines.VALOV = q.valov; v.material.needsUpdate = true; } } }
+  kakovost(q) { this.q = q; const cela = this.slika?.material.uniforms.uMoc.value >= 1; this.nebo.visible = !cela; this.plasti.forEach((p, i) => { p.visible = (i < 2 && cela) || (i === 2 && this.brez) ? false : q.plasti === 1 ? i === 1 || (i === 0 && !!this.prostor) : i < q.plasti; });        /* ena sama plast je srednja: tovarna z napisom */ for (const v of this.vodi) { if (v.material.defines.VALOV !== q.valov) { v.material.defines.VALOV = q.valov; v.material.needsUpdate = true; } } }
   pljusk(x, moc) { const p = this.pljuski.reduce((a, b) => ((b.y || 99) > (a.y || 99) ? b : a)); p.set(x, 0.001, moc, 0); }
   korak(dt, cam, v, gladina) {
     this.uKam.value.set(cam.x, cam.y, cam.w / cam.h, 0); this.gladina.value = gladina;

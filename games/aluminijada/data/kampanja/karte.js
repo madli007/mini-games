@@ -69,7 +69,7 @@ export const KARTE = Object.fromEntries([
   K('burja', 'Burja', 1340, [
     l(1, [-20, 760], [-20, 350], [60, 350], [70, 400], [110, 440], [290, 440], [300, 500], [310, 760]), p(2, 290, 440, 50, 12), p(3, 316, 452, 10, 260), p(1, 0, 300, 24, 50), p(1, 34, 316, 14, 34),
     ...coln(530, 592, 96), ...coln(700, 566, 92), ...coln(930, 586, 84), ...coln(1180, 556, 104),
-  ], { voda: 632, izgled: [0.8, 1, 1.2], tla: { barva: [1.04, 1, 0.9], trava: 1 } }),
+  ], { voda: 632, prostor: 'sibenik', izgled: [0.8, 1, 1.2], tla: { barva: [1.04, 1, 0.9], trava: 1 } }),
   // 4-1: strežniška soba s stopnicama v vsakem prehodu, da se v zgornji hodnik pride brez kljuke
   { ...alcad, id: 'k:tema', ime: 'Strežniška soba v temi', oblike: [...alcad.oblike, ...[262, 590, 904].flatMap(x => [p(2, x - 2, 464, 24, 8), p(2, x + 34, 428, 24, 8)])], mesta: [] },
   // 4-2: hodnik s kovinskima vratoma in dvema mostovoma čez hladilni bazen

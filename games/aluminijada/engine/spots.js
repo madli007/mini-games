@@ -33,8 +33,8 @@ export const landed = (T, map) => map.mesta.map(([x, y]) => { while (y < T.H && 
 
 /** Izbere n mest, med seboj oddaljenih vsaj B.apart; urejena so od leve proti desni. */
 export function unitSpots(s, T, map, n) {
-  const out = [];
-  for (const list of [landed(T, map), surfaces(T, map)]) for (const p of shuffle(s, list)) { if (out.length < n && far(out, p[0], p[1], B.apart)) out.push(p); }
+  const out = [], zac = (map.zacetni || []).map(q => [q.x, q.y]);       // nihče ne začne na zaboju s karte
+  for (const list of [landed(T, map), surfaces(T, map)]) for (const p of shuffle(s, list)) { if (out.length < n && far(out, p[0], p[1], B.apart) && far(zac, p[0], p[1], 34)) out.push(p); }
   if (out.length < n) throw new Error(`Karta ${map.id} ima mesta samo za ${out.length} kovinarjev`);
   return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 }

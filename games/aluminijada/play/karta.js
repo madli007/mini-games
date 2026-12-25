@@ -3,7 +3,7 @@ import { ui } from '../../../shared/hub.js';
 import { VRSTE } from '../engine/ozemlja.js';
 import { beri, karta, jeKarta, MAPS, primerna } from '../data/maps/index.js';
 import { novoSeme } from './nastavitve.js';
-import { predogled } from './predogled.js';
+import { predogled, vSpominu } from './predogled.js';
 
 const { esc } = ui;
 /** Izbire karte v treh skupinah: [skupina, [[vrednost, napis]]]. */
@@ -25,7 +25,13 @@ export function predogledHTML(id, gumb = true, { izbira = id, ekip = 0 } = {}) {
   return `<div class="al-ozemlje"><canvas width="640" height="288" data-karta="${id}" role="img" aria-label="Predogled karte ${esc(m.ime)}"></canvas>
     <div class="al-ozemlje__o"><div><b>${esc(m.ime)} <small>${m.vel}</small></b><span>${m.posebnost ? `<em class="al-posebnost">${esc(m.posebnost)}.</em> ` : ''}${esc(m.opis)}</span></div>${o && gumb ? '<button type="button" class="mg-btn mg-btn--cyan" data-a="drugo">🎲 Drugo ozemlje</button>' : ''}${op ? `<p class="al-kartaop">⚠️ ${op}</p>` : ''}</div></div>`;
 }
-export function narisiPredoglede(el) { for (const c of el.querySelectorAll('canvas[data-karta]')) predogled(c, karta(c.dataset.karta)); }
+const narisi = c => predogled(c, karta(c.dataset.karta));
+let opazovalec = null;
+/** Majhni predogledi v izbirniku se prvič narišejo šele, ko pridejo v bližino zaslona: petnajst kart naenkrat bi zadržalo odprtje menija. */
+export function narisiPredoglede(el) {
+  if (!opazovalec && 'IntersectionObserver' in globalThis) opazovalec = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { opazovalec.unobserve(e.target); narisi(e.target); } }, { rootMargin: '160px' });
+  for (const c of el.querySelectorAll('canvas[data-karta]')) if (!opazovalec || c.width > 300 || vSpominu(karta(c.dataset.karta), c.width)) narisi(c); else opazovalec.observe(c);
+}
 /** Cel izbirnik za meni: predogled, vrste in koda. izbira = shranjena vrednost, id = karta, ki se bo igrala, ekip = za opozorilo o velikosti. */
 export function izbirnikHTML(izbira, id, ekip = 0) {
   const fiksna = nakljucna(izbira);

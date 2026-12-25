@@ -186,8 +186,8 @@ export function aluminijadaPravilaTests(test, { eq, ok }) {
         const n = q % 3 ? 20 : 8, p = unitSpots({ rng: seedOf(map.id + q) }, M, map, n);
         for (let i = 0; i < n; i++) { ok(free(M, p[i][0], p[i][1]) && !free(M, p[i][0], p[i][1] + 1), 'stoji'); ok(p[i][1] < map.voda - 35, 'nad vodo'); for (let j = 0; j < i; j++) ok(Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1]) >= 60, 'razmik'); }
       }
-      const s = createGame(map, { seed: 9, teams: teams(10), units: 2 }); eq(s.units.length, 20); ok(s.items.length >= 3 && s.items.length <= map.mine + map.sodi, 'predmetov ' + s.items.length); eq(createGame(map, { seed: 9, teams: teams(3), units: 2 }).items.length, map.mine + map.sodi);
-      for (const i of s.items) for (const u of s.units) ok(Math.hypot(i.x - u.x, i.y - u.y) > 50, 'predmet ob kovinarju');
+      const s = createGame(map, { seed: 9, teams: teams(10), units: 2 }); eq(s.units.length, 20); ok((s.items.length >= 3 || (map.ekipe?.[1] ?? 10) < 10) && s.items.length <= map.mine + map.sodi + (map.zacetni?.length || 0), 'predmetov ' + s.items.length); eq(createGame(map, { seed: 9, teams: teams(3), units: 2 }).items.length, map.mine + map.sodi + (map.zacetni?.length || 0));
+      for (const i of s.items) for (const u of s.units) ok(Math.hypot(i.x - u.x, i.y - u.y) > (i.k === 'zaboj' ? 30 : 50), 'predmet ob kovinarju');
       const two = createGame(map, { seed: 2, teams: teams(2), units: 4 }), order = [...two.units].sort((a, b) => a.x - b.x).map(u => u.team); for (let i = 0; i < 8; i += 2) ok(order[i] !== order[i + 1], 'premešane');
       out.push(`${map.id} ${surfaces(M, map).length}`);
     }
