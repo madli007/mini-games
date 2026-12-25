@@ -1,12 +1,14 @@
 /* ALUMINIJADA — turn.js: potek tekme — stopnje poteze (priprava, poteza, umik, umiritev, obracun, dogodek, konec), vrstni red po straneh, veter,
    zaboji, dvig vode, statistika in zmagovalna stran. */
 import { B } from '../data/balance.js';
-import { WEAPON } from '../data/weapons.js';
+import { WEAPON, WEAPONS } from '../data/weapons.js';
+import { ENOTE } from '../data/kampanja/enote.js';
 import { int } from './rng.js';
 import { release } from './rope.js';
 import { dropCrate, itemsCalm } from './items.js';
 import { opeci } from './zar.js';
-import { free } from './unit.js';
+import { free, najHp } from './unit.js';
+import { izidMisije, izlocen, prostoMesto, sproziSkripte } from './misija.js';
 import { pozeni } from './trakovi.js';
 
 export const secs = n => Math.round(n * 60);
@@ -17,15 +19,19 @@ export const sideOf = (s, u) => s.teams[u.team].stran;
 /** Žive strani (id). */
 export const sidesAlive = s => s.strani.filter(q => q.ekipe.some(t => teamAlive(s, t))).map(q => q.id);
 /** Je na kateri strani več ekip? */
-export const isTeamGame = s => s.strani.some(q => q.ekipe.length > 1);
+export const isTeamGame = s => s.strani.some(q => q.ekipe.filter(t => !s.teams[t].miruje).length > 1);
+/** Ekipa, ki še pride na potezo; mirujoče (tarče, ujeti, stroji v kampanji) nikoli. */
+export const igra = (s, t) => !t.miruje && teamAlive(s, t.id);
 /** Ima ekipa orožje in ali je v tem krogu že odprto? Ekipa, ki začne, v prvi potezi nima VPN. */
-export const canUse = (s, t, w) => !!w && (s.teams[t].ammo[w.id] ?? 0) !== 0 && (s.cfg.vadba || (s.round >= w.od && !(w.neprvi && s.turn === 1)));
+export const canUse = (s, t, w) => !!w && (s.teams[t].ammo[w.id] ?? 0) !== 0 && (s.cfg.vadba || !!s.misija || (s.round >= w.od && !(w.neprvi && s.turn === 1)));
+/** Orožje, ki ga ekipa dobi v roko, ko njenega ni več: Kovičnik, v kampanji pa prvo, ki ga ima, ali nič (null). */
+export function privzetoOrozje(s, t) { return !s.misija || t.ammo.kovicnik !== 0 ? 'kovicnik' : WEAPONS.find(w => t.ammo[w.id] !== 0)?.id ?? null; }
 
 function stage(s, name, sec) { s.stage = name; s.clock = secs(sec); }
 
 /** Naslednja poteza: strani se izmenjujejo (A1, B1, A2, B2 …), krog se konča, ko je bila vsaka živa ekipa vsaj enkrat na vrsti. */
 export function startTurn(s, ev) {
-  const live = s.teams.filter(t => teamAlive(s, t.id)).map(t => t.id);
+  const live = s.teams.filter(t => igra(s, t)).map(t => t.id);
   if (live.every(t => s.krog.includes(t))) {
     s.round++; s.krog = [];
     if (s.cfg.voda && s.round === s.cfg.voda) ev.push({ e: 'opozorilo' });
@@ -42,13 +48,13 @@ export function startTurn(s, ev) {
   while (!alive(mine[t.next % mine.length])) t.next++;
   s.active = mine[t.next % mine.length].id;
   t.next = (t.next + 1) % mine.length;
-  s.wind = int(s, -10, 10);
+  s.wind = s.misija ? int(s, s.misija.veter[0], s.misija.veter[1]) : int(s, -10, 10);
   s.salvo = 0; s.dej = null; s.kava = s.caka = 0;
   for (const u of s.units) if (u.pos === 2) u.pos = 0;                          // posodobitev velja eno potezo zadetega kovinarja
   if (s.units[s.active].pos) s.units[s.active].pos = 2;
   if (s.zidovi.length) s.zidovi = s.zidovi.filter(z => z.ek !== t.id && teamAlive(s, z.ek));      // Požarni zid stoji do naslednje poteze svoje ekipe
   if (s.cfg.vadba) s.units[s.active].hp = s.cfg.hp;
-  if (!canUse(s, t.id, WEAPON[t.w])) t.w = 'kovicnik';
+  if (!canUse(s, t.id, WEAPON[t.w])) t.w = privzetoOrozje(s, t);
   stage(s, 'priprava', B.tReady);
   ev.push({ e: 'poteza', team: t.id, u: s.active, wind: s.wind });
 }
@@ -64,12 +70,12 @@ function settle(s, ev) {
 /** Strel je oddan: ura potez se ustavi, začne se umik. Po prvem strelu s kavo poteza teče naprej, drugi počaka, da se vse umiri. */
 export function afterFire(s, w) {
   s.salvo = 0;
-  if (s.kava > 1 && s.stage === 'poteza') { s.kava = 1; s.caka = 1; const t = s.teams[activeUnit(s).team]; if (!canUse(s, t.id, WEAPON[t.w])) t.w = 'kovicnik'; return; }
+  if (s.kava > 1 && s.stage === 'poteza') { s.kava = 1; s.caka = 1; const t = s.teams[activeUnit(s).team]; if (!canUse(s, t.id, WEAPON[t.w])) t.w = privzetoOrozje(s, t); return; }
   s.kava = s.caka = 0; pozeni(s); stage(s, 'umik', w.umik ?? B.tRetreat);
 }
 
 /** Izločitev šteje ekipi, ki jo je povzročila, samo če je izločila nasprotnika. */
-function scoreOut(s, u, ek) { if (ek != null && s.teams[ek].stran !== sideOf(s, u)) s.teams[ek].st.out++; }
+function scoreOut(s, u, ek, voda) { if (s.misija) izlocen(s, u, voda); if (ek != null && s.teams[ek].stran !== sideOf(s, u)) s.teams[ek].st.out++; }
 /** Škoda gre v statistiko ekipe, ki jo je povzročila; po soigralcih ne šteje. stara = iz prejšnjih potez, v največ na potezo ne gre. */
 function pripisi(s, u, n, ek, stara) {
   const t = s.teams[ek]; if (!t || !n) return;
@@ -81,9 +87,12 @@ export function izloci(s, u, kako, ev, vzrok = null) {
   const ek = vzrok ? vzrok.ek : activeUnit(s)?.team ?? null;
   // kdor pade v vodo, pred obračunom izgine: škoda strela, ki ga je porinil, se prišteje tu
   if (kako === 'voda' && u.dmg > 0) pripisi(s, u, Math.min(u.hp, u.fol ? Math.round(u.dmg / 2) : u.dmg), activeUnit(s)?.team);
+  // šefa v kampanji tekočina ne izloči: vzame mu nekaj zdravja, po obračunu pa ga vrne na začetno mesto
+  const vzame = kako === 'voda' && s.misija ? ENOTE[u.vr]?.tekocina : 0;
+  if (vzame) { const ostane = u.hp - u.dmg - vzame; if (ostane > 0) { u.hpv = ostane; u.kop = u.dom; } }
   u.m = 'ven'; u.out = kako; u.hp = u.dmg = 0; u.rope = null; if (kako !== 'voda') u.vx = u.vy = 0; u.fol = u.pos = 0; u.vir = null;
-  if (u.kop) u.krivec = { ek, w: vzrok?.w ?? null, voda: kako === 'voda' ? 1 : 0 }; else scoreOut(s, u, ek);
-  const o = { ...(vzrok ? { ek, w: vzrok.w } : {}), ...(u.kop ? { kop: 1 } : {}) };
+  if (u.kop) u.krivec = { ek, w: vzrok?.w ?? null, voda: kako === 'voda' ? 1 : 0 }; else scoreOut(s, u, ek, kako === 'voda');
+  const o = { ...(vzrok ? { ek, w: vzrok.w } : {}), ...(u.kop ? { kop: 1 } : {}), ...(u.hpv ? { vzame } : {}) };
   ev.push(kako === 'voda' ? { e: 'voda', u: u.id, x: u.x, y: s.water, ...o } : { e: 'izlocen', u: u.id, x: u.x, y: u.y, ...o });
 }
 /** Kam se vrne kopija z oznako (x, y): na prva prosta tla pri njej ali pod njo; null, če je spodaj samo voda. */
@@ -92,10 +101,10 @@ export function mestoKopije(s, x, y) { for (let j = Math.floor(y) - 6; j < s.wat
 function vrniKopije(s, ev) {
   for (const u of s.units) {
     if (u.m !== 'ven' || !u.kop) continue;
-    const [x, y] = u.kop, z = u.krivec || { ek: null, w: null, voda: 0 }, j = mestoKopije(s, x, y); u.kop = u.krivec = null;
-    if (j == null) { scoreOut(s, u, z.ek); ev.push({ e: 'propadla', u: u.id, x, y, ek: z.ek, w: z.w, voda: z.voda }); continue; }
-    Object.assign(u, { x, y: j, px: x, py: j, from: j, m: 'tla', out: null, hp: Math.min(s.cfg.hp, WEAPON.kopija.vrne), dmg: 0, j: 0, skok: 0, climb: 0, hooks: 0, lx: null });
-    ev.push({ e: 'obnovljen', u: u.id, x, y: j });
+    const [x, y] = u.kop, z = u.krivec || { ek: null, w: null, voda: 0 }, [X, j] = u.hpv ? prostoMesto(s, x, y) || [x, null] : [x, mestoKopije(s, x, y)], hp = u.hpv ?? Math.min(najHp(s, u), WEAPON.kopija.vrne); delete u.hpv; u.kop = u.krivec = null;
+    if (j == null) { scoreOut(s, u, z.ek, z.voda); ev.push({ e: 'propadla', u: u.id, x, y, ek: z.ek, w: z.w, voda: z.voda }); continue; }
+    Object.assign(u, { x: X, y: j, px: X, py: j, from: j, m: 'tla', out: null, hp, dmg: 0, j: 0, skok: 0, climb: 0, hooks: 0, lx: null });
+    ev.push({ e: 'obnovljen', u: u.id, x: X, y: j });
   }
 }
 /** Virus: škoda ob koncu kroga po enotah. */
@@ -126,6 +135,11 @@ function count(s, ev) {
 function over(s, ev) {
   vrniKopije(s, ev);
   for (const t of s.teams) if (t.padla == null && !teamAlive(s, t.id)) t.padla = s.turn;
+  if (s.misija) {
+    const r = izidMisije(s); if (!r) return false;
+    s.stage = 'konec'; s.clock = 0; s.active = -1; s.winner = r.zmaga; ev.push({ e: 'konec', winner: r.zmaga, izid: r.izid, z: r.z });
+    return true;
+  }
   const left = sidesAlive(s);
   if (left.length > (s.cfg.vadba ? 0 : 1)) return false;
   s.stage = 'konec'; s.clock = 0; s.active = -1; s.winner = left.length ? left[0] : -1;
@@ -135,13 +149,14 @@ function over(s, ev) {
 /** Po obračunu: dvig vode (konec šihta), morebiten zaboj in po zadnji potezi kroga virus, sicer takoj naslednja poteza. */
 function event(s, ev) {
   s.dvig = s.cfg.voda && s.round > s.cfg.voda ? B.waterUp : 0;
+  const skripta = s.misija ? sproziSkripte(s, ev) : false;
   if (s.dvig) ev.push({ e: 'dvig', n: s.dvig });
   const crate = s.cfg.zaboji && s.round >= B.crateFrom && s.items.filter(i => i.k === 'zaboj').length < B.crateMax && int(s, 1, 100) <= s.cfg.zaboji && dropCrate(s, ev);
-  const zivi = s.teams.filter(t => teamAlive(s, t.id));
+  const zivi = s.teams.filter(t => igra(s, t));
   s.okuz = zivi.every(t => s.krog.includes(t.id)) && s.units.some(u => alive(u) && u.vir) ? 1 : 0;
-  if (!s.dvig && !crate && !s.okuz) return false;
+  if (!s.dvig && !crate && !s.okuz && !skripta) return false;
   s.dog = 1;
-  stage(s, 'dogodek', s.dvig || crate ? B.tEvent : 0.3);
+  stage(s, 'dogodek', s.dvig || crate || skripta ? B.tEvent : 0.3);
   return true;
 }
 

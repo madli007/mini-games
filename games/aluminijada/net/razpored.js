@@ -1,6 +1,6 @@
 /* ALUMINIJADA — razpored.js: sedeži v lobbyju — kdo je v kateri ekipi in na kateri strani. Izbiro igralca potrdi host, ob sporu velja prva; prazna mesta dobijo boti. Čista logika.
    Razpored je { izbire: [[uid, { obrat?, stran? }] …] } po vrsti potrditve; vse drugo se vsakič izračuna iz njega, prisotnih igralcev in nastavitev. */
-import { OBRATI, OBRAT } from '../data/obrati.js';
+import { OBRATI, jeObrat } from '../data/obrati.js';
 import { TEZAVNOST } from '../data/boti.js';
 import { MAX_IME, POSTAVITVE, veljavne } from '../play/nastavitve.js';
 
@@ -34,7 +34,7 @@ export function potrdi(r, uid, izbira, vsi, nast) {
   const m = beri(r), tu = new Set(igralci.map(q => q.id)); for (const id of m.keys()) if (!tu.has(id)) m.delete(id);
   if (!tu.has(uid) || !izbira) return { izbire: [...m] };
   const { p, n } = postavitevZa(nast, igralci.length), moja = { ...m.get(uid) }, drugi = [...m].filter(([id]) => id !== uid).map(q => q[1]);
-  if (Object.hasOwn(OBRAT, izbira.obrat) && !drugi.some(q => q.obrat === izbira.obrat)) moja.obrat = izbira.obrat;
+  if (jeObrat(izbira.obrat) && !drugi.some(q => q.obrat === izbira.obrat)) moja.obrat = izbira.obrat;
   if (izbiraStrani(p, n).includes(izbira.stran) && drugi.filter(q => q.stran === izbira.stran).length < prostorStrani(p, n, izbira.stran)) moja.stran = izbira.stran;
   m.set(uid, moja); return { izbire: [...m] };
 }
@@ -47,7 +47,7 @@ export function uredi(r, igralci, nast) {
   const daj = (q, i) => { mesta[i] = { uid: q.id, ime: String(q.nickname || '').slice(0, MAX_IME), stran: zeli(q) ?? i % 2 }; };
   const cakajo = vrsta.filter(q => { if (!p.n || zeli(q) == null) return true; const i = mesta.findIndex((v, k) => !v && p.stran(k) === zeli(q)); if (i < 0) return true; daj(q, i); return false; });
   for (const q of cakajo) daj(q, mesta.indexOf(null));
-  const zasedeni = new Set(); for (const v of mesta) { const o = v && m.get(v.uid)?.obrat; if (Object.hasOwn(OBRAT, o || '') && !zasedeni.has(o)) { v.obrat = o; zasedeni.add(o); } }
+  const zasedeni = new Set(); for (const v of mesta) { const o = v && m.get(v.uid)?.obrat; if (jeObrat(o) && !zasedeni.has(o)) { v.obrat = o; zasedeni.add(o); } }
   const prost = () => { const o = OBRATI.find(q => !zasedeni.has(q.id)).id; zasedeni.add(o); return o; };
   const stevilo = [0, 0, 0, 0, 0]; for (const v of mesta) if (v) stevilo[v.stran]++;
   const bot = Object.hasOwn(TEZAVNOST, nast?.tez || '') ? nast.tez : 'kovinar';

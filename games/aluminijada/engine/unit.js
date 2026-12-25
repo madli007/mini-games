@@ -22,6 +22,10 @@ export function free(T, x, y) {
   }
   return true;
 }
+/** Nov kovinar na mestu (x, y). Vrstni red polj je del odtisa tekme, zato ga ne spreminjaj. */
+export const novaEnota = ({ id, team, n, name, x, y, dir, hp }) => ({ id, team, n, name, x, y, vx: 0, vy: 0, dir, a: dir > 0 ? 114 : 398, hp, dmg: 0, m: 'tla', from: y, j: 0, skok: 0, climb: 0, turn: 0, hooks: 0, rope: null, px: 0, py: 0, lx: null, out: null, fol: 0, vir: null, pos: 0, kop: null, krivec: null });
+/** Največje zdravje enote; svoje ima samo v kampanji (u.hpm). */
+export const najHp = (s, u) => u.hpm ?? s.cfg.hp;
 export const grounded = (T, u) => !free(T, u.x, u.y + 1);
 
 /** Kovinar brez opore ali ob odrivu; višina padca se šteje od from. */

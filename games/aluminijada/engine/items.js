@@ -4,6 +4,8 @@ import { B } from '../data/balance.js';
 import { VRSTE_ZABOJEV, WEAPON, ZABOJI } from '../data/weapons.js';
 import { at, normal } from './terrain.js';
 import { int } from './rng.js';
+import { najHp } from './unit.js';
+import { smePobrati, vrniZaboj } from './misija.js';
 
 const DT = 1 / 60;
 export const VIS = 12;                 // višina predmeta
@@ -36,6 +38,7 @@ export function dropCrate(s, ev) {
 
 /** Zadetek z orožjem ali eksplozijo: sod poči, mina se sproži, zaboj se uniči. */
 export function hitItem(s, i, ev) {
+  if (i.cilj) return;                                    // posebnega zaboja misije se ne da uničiti
   if (i.k === 'sod') { if (i.t < 0) i.t = 5; }
   else if (i.k === 'mina') { if (i.t < 0) { i.t = Math.round(B.mineT * 60); ev.push({ e: 'mina', i: i.id, x: i.x, y: i.y }); } }
   else if (!i.off) { i.off = 1; ev.push({ e: 'razbit', x: i.x, y: i.y, v: i.v }); }
@@ -64,7 +67,8 @@ function move(s, i) {
 function collect(s, u, i, ev) {
   const t = s.teams[u.team], e = { e: 'poberi', u: u.id, v: i.v, x: i.x, y: i.y };
   i.off = 1;
-  if (i.v === 'malica') { const n = Math.max(0, Math.min(B.crateHp, s.cfg.hp - u.hp)); u.hp += n; e.n = n; if (u.vir) { u.vir = null; e.zdrav = 1; } }
+  if (i.cilj) { s.misija.st.pob++; ev.push(e); return; }
+  if (i.v === 'malica') { const n = Math.max(0, Math.min(B.crateHp, najHp(s, u) - u.hp)); u.hp += n; e.n = n; if (u.vir) { u.vir = null; e.zdrav = 1; } }
   else { if (t.ammo[i.w] >= 0) t.ammo[i.w] += i.n; e.w = i.w; e.n = i.n; }
   t.st.zab++;
   ev.push(e);
@@ -75,9 +79,10 @@ export function stepItems(s, dist, ev) {
   for (const i of s.items) {
     if (i.off) continue;
     move(s, i);
+    if (i.cilj && (i.y > s.water + 5 || i.x < -300 || i.x > s.W + 300)) { vrniZaboj(s, i, ev); continue; }
     if (i.y > s.water + 5) { i.off = 1; ev.push({ e: 'pljusk', w: i.k, x: i.x, y: s.water }); continue; }
     if (i.x < -300 || i.x > s.W + 300) { i.off = 1; continue; }
-    if (i.k === 'zaboj') { const u = s.units.find(q => q.m !== 'ven' && dist(q, i.x, i.y - 6) <= B.crateTouch); if (u) collect(s, u, i, ev); }
+    if (i.k === 'zaboj') { const u = s.units.find(q => q.m !== 'ven' && (!s.misija || smePobrati(s, q, i)) && dist(q, i.x, i.y - 6) <= B.crateTouch); if (u) collect(s, u, i, ev); }
     else if (i.k === 'mina' && i.t < 0 && s.units.some(q => q.m !== 'ven' && dist(q, i.x, i.y - 3) < B.mineNear)) hitItem(s, i, ev);
     if (i.t > 0 && --i.t === 0) { i.off = 1; boom.push([i.x, i.y - 4, WEAPON[i.k]]); }
   }

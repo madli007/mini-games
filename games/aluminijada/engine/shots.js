@@ -5,6 +5,7 @@ import { cos, sin } from './trig.js';
 import { apply, at, normal, prejsnja, ray, KOVINA, JEKLO } from './terrain.js';
 import { prestrezi, vZidu } from './zid.js';
 import { hitItem, inItem, itemDist } from './items.js';
+import { delezOdriva } from '../data/kampanja/enote.js';
 import { toAir, BODY_H, BODY_W, MID } from './unit.js';
 
 const DT = 1 / 60, HALF = BODY_W / 2;
@@ -173,6 +174,7 @@ export function preview(s, u, w, a, p, steps = 22) {
 
 /** Odriv kovinarja z začetno hitrostjo. */
 export function push(s, u, vx, vy) {
+  if (u.vr) { const f = delezOdriva(u); if (!f) return; vx *= f; vy *= f; }      // stroji in šefi v kampanji
   u.rope = null;
   if (u.lx == null) u.lx = u.x;            // začetek leta za »najdaljši let«
   toAir(u, 'leti');

@@ -39,7 +39,7 @@ export function omara(b, env, w, x) {
     if ([-4, 0, 4].some(j => at(env.T, x + j, y + 3) === JEKLO)) break;
     y += w.crater;
   }
-  let v = 0; for (const [q, n0] of dobil) { const n = Math.min(q.hp, n0 * (q.fol ? 0.5 : 1)); v += tuj(b, q) ? n * b.z.skoda + (n >= q.hp ? 28 : 0) + b.rob.get(q.id)[q.x >= x ? 1 : 0] * 20 : -n * (q === env.me ? b.z.jaz : 1.4) - (n >= q.hp ? 70 : 0); }
+  let v = 0; for (const [q, n0] of dobil) { const n = Math.min(q.hp, n0 * (q.fol ? 0.5 : 1)); v += tuj(b, q) ? n * b.z.skoda + (n >= q.hp ? 28 : 0) + (b.rob.get(q.id) || [0, 0])[q.x >= x ? 1 : 0] * 20 : -n * (q === env.me ? b.z.jaz : 1.4) - (n >= q.hp ? 70 : 0); }
   return v;
 }
 

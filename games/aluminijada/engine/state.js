@@ -6,7 +6,9 @@ import { build, skrij } from './terrain.js';
 import { addItem } from './items.js';
 import { itemSpots, unitSpots } from './spots.js';
 import { seedOf, shuffle } from './rng.js';
-import { startTurn } from './turn.js';
+import { privzetoOrozje, startTurn } from './turn.js';
+import { novaEnota } from './unit.js';
+import { postaviMisijo } from './misija.js';
 
 /** Stanju doda masko in karto. T podaj samo, če je maska že sestavljena. */
 export function attach(s, map, T = build(map, s.ops)) {
@@ -34,9 +36,10 @@ export function unitCounts(strani, units) {
 /**
  * @param {object} map karta iz data/maps
  * @param {{seed?:string|number, teams:{obrat:string, imena:string[], ime?:string, stran?:number}[], units?:number, hp?:number, tTurn?:number,
- *   zaboji?:number, mine?:number, voda?:number, vadba?:boolean}} o  zaboji = možnost v %, mine = večkratnik števila min in sodov s karte, voda = krog, po katerem se dviga (0 nikoli)
+ *   zaboji?:number, mine?:number, voda?:number, vadba?:boolean, misija?:object}} o  zaboji = možnost v %, mine = večkratnik števila min in sodov s karte, voda = krog, po katerem se dviga (0 nikoli),
+ *   misija = zapis iz data/kampanja: enote, zaloga in predmeti so natanko iz njega (teams[0] je igralec, ostali po vrsti misija.drugi)
  */
-export function createGame(map, { seed = 1, teams, units = 3, hp = B.hp, tTurn = B.tTurn, zaboji = B.crateP, mine = 1, voda = B.waterFrom, vadba = false }) {
+export function createGame(map, { seed = 1, teams, units = 3, hp = B.hp, tTurn = B.tTurn, zaboji = B.crateP, mine = 1, voda = B.waterFrom, vadba = false, misija = null }) {
   const s = {
     v: 4, map: map.id, t: 0, rng: seedOf(seed), cfg: { hp, tTurn, units, zaboji, voda, vadba },
     W: map.W, H: map.H, water: map.voda, wind: 0,
@@ -46,9 +49,10 @@ export function createGame(map, { seed = 1, teams, units = 3, hp = B.hp, tTurn =
   };
   if (map.trakovi) s.trak = 0;
   attach(s, map);
-  const strani = teams.map((t, i) => t.stran ?? i), counts = unitCounts(strani, units), total = counts.reduce((a, b) => a + b, 0);
-  const spots = unitSpots(s, s.T, map, total);
-  teams.forEach((t, i) => s.teams.push({ id: i, obrat: t.obrat, ime: t.ime || '', stran: strani[i], padla: null, st: { dmg: 0, naj: 0, out: 0, self: 0, zab: 0 }, next: 0, w: WEAPONS[0].id, fuse: 3, p: 60, ammo: Object.fromEntries(WEAPONS.map(w => [w.id, vadba ? -1 : w.ammo])) }));
+  const strani = teams.map((t, i) => t.stran ?? i), zapis = misija && [misija.jaz, ...(misija.drugi || [])];
+  teams.forEach((t, i) => s.teams.push({ id: i, obrat: t.obrat, ime: t.ime || '', stran: strani[i], padla: null, st: { dmg: 0, naj: 0, out: 0, self: 0, zab: 0 }, next: 0, w: WEAPONS[0].id, fuse: 3, p: 60, ammo: Object.fromEntries(WEAPONS.map(w => [w.id, zapis ? zapis[i].zaloga?.[w.id] ?? 0 : vadba ? -1 : w.ammo])), ...(zapis?.[i].miruje ? { miruje: 1 } : {}) }));
+  if (misija) { postaviMisijo(s, misija, teams); for (const t of s.teams) t.w = privzetoOrozje(s, t); startTurn(s, []); s.misija.st.potez = 1; return s; }
+  const counts = unitCounts(strani, units), spots = unitSpots(s, s.T, map, counts.reduce((a, b) => a + b, 0));
   // ekipe so premešane po karti: vsak odsek mest od leve proti desni dobi po enega kovinarja vsake ekipe
   const who = [];
   for (let n = 0; n < Math.max(...counts); n++) who.push(...shuffle(s, s.teams.filter(t => counts[t.id] > n).map(t => [t.id, n])));
@@ -57,7 +61,7 @@ export function createGame(map, { seed = 1, teams, units = 3, hp = B.hp, tTurn =
     if (n >= counts[t.id]) continue;
     const [x, y] = spot.get(t.id + '/' + n);
     const dir = x < s.W / 2 ? 1 : -1;
-    s.units.push({ id: s.units.length, team: t.id, n, name: unitName(teams[t.id].imena, n), x, y, vx: 0, vy: 0, dir, a: dir > 0 ? 114 : 398, hp, dmg: 0, m: 'tla', from: y, j: 0, skok: 0, climb: 0, turn: 0, hooks: 0, rope: null, px: 0, py: 0, lx: null, out: null, fol: 0, vir: null, pos: 0, kop: null, krivec: null });
+    s.units.push(novaEnota({ id: s.units.length, team: t.id, n, name: unitName(teams[t.id].imena, n), x, y, dir, hp }));
   }
   const at = s.units.map(u => [u.x, u.y]), nm = Math.round((map.mine || 0) * mine), list = itemSpots(s, s.T, map, nm + Math.round((map.sodi || 0) * mine), at);
   list.forEach(([x, y], i) => addItem(s, i < nm ? 'mina' : 'sod', x, y, { mir: 1 }));

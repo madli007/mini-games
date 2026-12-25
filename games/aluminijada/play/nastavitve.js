@@ -1,5 +1,5 @@
 /* ALUMINIJADA — nastavitve.js: nastavitve tekme (ekipe, strani, kovinarji, čas, zaboji, mine, voda, karta), privzetki po številu ekip in ocena trajanja. */
-import { OBRATI, OBRAT } from '../data/obrati.js';
+import { OBRATI, OBRAT, jeObrat } from '../data/obrati.js';
 import { B } from '../data/balance.js';
 import { beri, jeKarta, MAPS, oznaka, primerna, PRIZORISCA } from '../data/maps/index.js';
 import { VELIKOSTI, VRSTA, VRSTE } from '../engine/ozemlja.js';
@@ -65,7 +65,7 @@ export function veljavne(raw, solo = false) {
   const prost = () => OBRATI.find(o => !used.has(o.id) && !list.some(t => t?.obrat === o.id)) || OBRATI.find(o => !used.has(o.id));
   const bot = t => (typeof t?.bot === 'string' && Object.hasOwn(TEZAVNOST, t.bot) ? t.bot : '');
   c.ekipe = list.map((t, i) => {
-    const obrat = OBRAT[t?.obrat] && !used.has(t.obrat) ? t.obrat : prost().id; used.add(obrat);
+    const obrat = jeObrat(t?.obrat) && !used.has(t.obrat) ? t.obrat : prost().id; used.add(obrat);
     return { obrat, bot: solo ? (i ? bot(t) || 'kovinar' : '') : bot(t), ime: String(t?.ime ?? '').slice(0, MAX_IME), stran: Number.isInteger(t?.stran) && t.stran >= 0 && t.stran < 5 ? t.stran : i % 2 };
   });
   const p = POST[c.postavitev], min = p.n || 2;

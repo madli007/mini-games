@@ -1,11 +1,12 @@
 /* ALUMINIJADA — step.js: en korak igre (1/60 s): vnos { m: tipke, c: ukaz } → dogodki. Edina vstopna točka, ki spreminja stanje.
    Ukazi: orozje { id }, cas { n }, meri { a, p }, ogenj { a, p }, tarca { x, y, a: lega }, smer, konec. */
 import { WEAPON, WEAPONS, orozje } from '../data/weapons.js';
-import { alive, activeUnit, afterFire, canUse, endTurn, izloci, stepTurn } from './turn.js';
+import { alive, activeUnit, afterFire, canUse, endTurn, izloci, privzetoOrozje, stepTurn } from './turn.js';
 import { moveUnit } from './unit.js';
 import { attach as attachRope, moveRope } from './rope.js';
 import { bodyDist, damageOf, dig, drop, explode, fireMelee, fireRay, flyShot, launch, okuzi, prebij, spawn } from './shots.js';
 import { stepItems } from './items.js';
+import { korakMisije } from './misija.js';
 import { useTarget } from './target.js';
 import { iztisni, odpri, pogasi, STANJA, vname, zge } from './posebna.js';
 import { korakVozila, ukazVozila, zacniVoznjo } from './vozila.js';
@@ -27,8 +28,8 @@ function aim(s, u, t, c) {
 /** Strel po kavi je šibkejši. */
 const sib = (s, q) => { if (s.kava) q.sib = 1; return q; };
 const vzemi = (t, w) => { if (t.ammo[w.id] > 0) t.ammo[w.id]--; };
-/** Po uporabi, ki ne konča poteze: prazno orožje zamenja Kovičnik. */
-const vRoko = (s, t) => { if (!canUse(s, t.id, WEAPON[t.w])) t.w = 'kovicnik'; };
+/** Po uporabi, ki ne konča poteze: prazno orožje zamenja Kovičnik (v kampanji prvo, ki ga ekipa ima). */
+const vRoko = (s, t) => { if (!canUse(s, t.id, WEAPON[t.w])) t.w = privzetoOrozje(s, t); };
 
 function fire(s, u, t, ev) {
   const w = orozje({ sib: s.kava }, t.w), ne = err => ev.push({ e: 'zavrnjeno', u: u.id, w: w.id, x: u.x, y: u.y, err });
@@ -60,7 +61,7 @@ function fire(s, u, t, ev) {
 
 function place(s, u, t, c, ev) {
   const w = WEAPON[t.w];
-  if (!w.cilj || u.m !== 'tla' || (s.caka && !w.nadaljuj) || !canUse(s, t.id, w) || !useTarget(s, u, w, c, ev)) return;
+  if (!w?.cilj || u.m !== 'tla' || (s.caka && !w.nadaljuj) || !canUse(s, t.id, w) || !useTarget(s, u, w, c, ev)) return;
   vzemi(t, w);
   if (w.nadaljuj) vRoko(s, t); else afterFire(s, w);
 }
@@ -138,5 +139,6 @@ export function step(s, input) {
   }
   for (const [x, y, w] of stepItems(s, bodyDist, ev)) explode(s, x, y, w, ev);
   stepTurn(s, ev);
+  if (s.misija && korakMisije(s, ev)) endTurn(s, ev);
   return ev;
 }

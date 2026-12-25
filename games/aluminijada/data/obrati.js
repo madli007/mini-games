@@ -13,4 +13,13 @@ export const OBRATI = [
 ];
 /** Strani v ekipni igri: črka in barva obroča pod kovinarjem. */
 export const STRANI = [['A', '#46b4ff'], ['B', '#ff5d52'], ['C', '#ffd23f'], ['D', '#6fe05a'], ['E', '#d58bff']].map(([znak, barva]) => ({ znak, barva }));
-export const OBRAT = Object.fromEntries(OBRATI.map(o => [o.id, o]));
+/** Posebne ekipe kampanje: pozna jih samo iskalnik OBRAT, v izbirnik in v sobo ne pridejo. */
+export const POSEBNE = [
+  { id: 'joze', ime: 'Mojster Jože', polno: 'Mojster Jože', opis: 'vodja usposabljanja', barva: '#3f74c8', znak: 'J', imena: ['Jože'] },
+  { id: 'tarce', ime: 'Tarče', polno: 'Tarče', opis: 'strelišče', barva: '#e8663c', znak: '◎', imena: ['Tarča'] },
+  { id: 'stroji', ime: 'Stroji', polno: 'Stroji', opis: 'oprema', barva: '#9fb3c8', znak: '⚙', imena: ['Peč'] },
+  { id: 'roboti', ime: 'Roboti', polno: 'Podivjani roboti', opis: 'rja v krmilniku', barva: '#c4703a', znak: '✖', imena: ['R-01', 'R-02', 'R-03', 'R-04', 'R-05'] },
+];
+export const OBRAT = Object.fromEntries([...OBRATI, ...POSEBNE].map(o => [o.id, o]));
+/** Ali je oznaka obrat, ki ga igralec lahko izbere? */
+export const jeObrat = id => typeof id === 'string' && OBRATI.some(o => o.id === id);
