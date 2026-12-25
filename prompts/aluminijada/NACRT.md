@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** narejeno **16/17**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in dvanajst prizorišč ([11](11-karte.md), [14a](14a-karte-7-12.md)). Kampanja je cela: pet poglavij s 30 misijami ([12](12-kampanja-1-2.md), [13](13-kampanja-3-5.md)). Prompti za sklop 5 so napisani; urejevalnik in karte igralcev ([14b](14b-urejevalnik.md)) so narejeni, tudi na bazi; dnevni izziv, naloge in trgovina ([15](15-dnevni-trgovina.md)) so narejeni, **SQL za trgovino pa še ni na bazi** (čaka potrditev, pred pushem); naslednja je faza 16. Preizkus z ljudmi je januarja 2027.
+> **Stanje:** narejeno **16/17**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in dvanajst prizorišč ([11](11-karte.md), [14a](14a-karte-7-12.md)). Kampanja je cela: pet poglavij s 30 misijami ([12](12-kampanja-1-2.md), [13](13-kampanja-3-5.md)). Prompti za sklop 5 so napisani; urejevalnik in karte igralcev ([14b](14b-urejevalnik.md)) so narejeni, tudi na bazi; dnevni izziv, naloge in trgovina ([15](15-dnevni-trgovina.md)) so narejeni, tudi na bazi; naslednja je faza 16. Preizkus z ljudmi je januarja 2027.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -291,7 +291,7 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 
 ## Dnevnik sprememb
 
-- **Faza 15: dnevni izziv, naloge z enim strelom in trgovina (25. 12. 2026)**, `1c852b4`. `VERSION = 12`. **Baza še NI posodobljena:** 21 predmetov trgovine (blok `GAME_ITEMS` v `supabase/schema.sql`) čaka na uporabnikovo potrditev; SQL mora na bazo pred pushem.
+- **Faza 15: dnevni izziv, naloge z enim strelom in trgovina (25. 12. 2026)**, `1c852b4`. `VERSION = 12`. **Baza je posodobljena** (migracija `aluminijada_trgovina` 25. 12. 2026, po uporabnikovi potrditvi): dodanih 21 predmetov trgovine, ostalih 135 je nespremenjenih, baza se ujema s katalogom.
   - **Dnevni izziv:** 400 dni od 25. 12. 2026, 2000 tarč, nobena brez okna ±6 kota in ±4 moči. Točke (40 dni): sredina okna 857, Mojster 806 (cilj 600–850), naključno 120 (cilj pod 150).
   - **Krog bližine je 50 enot, ne 120:** pri 120 je naključno streljanje dobilo preveč točk.
   - **Strelišče** je novo polje misije (`pravila.strelisce`); brez njega je stanje enako kot prej, zato so vse posnete rešitve kampanje in zlati odtisi nespremenjeni.

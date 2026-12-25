@@ -4346,7 +4346,7 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 ## Aluminijada: dnevni izziv, naloge in trgovina (serija aluminijada, faza 15, 25. 12. 2026)
 
-- **Baza še NI posodobljena:** 21 predmetov trgovine (blok `GAME_ITEMS` v `supabase/schema.sql`) čaka na uporabnikovo potrditev; SQL mora na bazo pred pushem. Ostale tabele, tudi `public.scores`, niso vključene. Branje baze: vseh 135 obstoječih predmetov iger je enakih katalogu, `aluminijada-…` predmetov še ni, zato SQL samo doda 21 vrstic.
+- **Baza je posodobljena** (migracija `aluminijada_trgovina` 25. 12. 2026, po uporabnikovi potrditvi): dodanih 21 predmetov trgovine, ostalih 135 je nespremenjenih, baza se ujema s katalogom. Ostale tabele, tudi `public.scores`, niso vključene.
 - Zavihek Izzivi: dnevni izziv (5 strelov, 5 tarč, en poskus na dan, lestvica Danes in Teden, ogled strelov drugih, vadba po oddaji) in 12 nalog z enim strelom.
 - 12 dodatkov za čelado in 9 pokalov (14 za kovance, 7 z dosežki), narisani v kodi; vidijo se v tekmi, sobi, na TV-ju, na lestvici tekme in na podelitvi. Trije dosežki, nalogi za dnevni izziv od 27. 12. `VERSION = 12`.
 - Preverjeno: 400 dni zapored brez nerešljive tarče (2000 tarč, okno ±6 kota in ±4 moči); Mojster povprečno 806 točk (cilj 600–850), naključno streljanje 120 (cilj pod 150). Krog bližine je zato 50 enot namesto predlaganih 120.
