@@ -35,7 +35,7 @@ Popravki obstoječih iger in portala (pregled 21. 12. 2026): **[`POPRAVKI.md`](P
 | 72. Kamnito kolo (C64 slog) | ✅ 1. del (`4dd3b93`), 2. del (`fe8bd82`) | `games/kolo/` (prompt 60), prompt 61 |
 | 77. Arkana (zbirateljska igra s kartami, paketki, trgovanje) | ✅ | `games/arkana/` (72–77 ✅) |
 | 83. Nočna straža (taktika s kartami, samo za enega igralca) | 🟡 prototip (`73f75f5`), čaka odločitev | [`prompts/nocna-straza/NACRT.md`](prompts/nocna-straza/NACRT.md) (velika serija), `prototypes/nocna-straza/` |
-| 5 in 59. Aluminijada (N29, prej Topovi na terenu) | 🟡 v živo, faze 01–12 | `games/aluminijada/`, [načrt](prompts/aluminijada/NACRT.md), 12/16 (30 orožij, šest prizorišč, kampanja 1–2); sledi kampanja 3–5 (prompt 13) |
+| 5 in 59. Aluminijada (N29, prej Topovi na terenu) | 🟡 v živo, faze 01–13 | `games/aluminijada/`, [načrt](prompts/aluminijada/NACRT.md), 13/16 (30 orožij, šest prizorišč, cela kampanja s 30 misijami); sledijo prompti za sklop 5 (faze 14–16) |
 | Vse ostale točke | ⬜ | — |
 
 ## Osnova: hub repo

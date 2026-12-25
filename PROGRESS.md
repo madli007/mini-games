@@ -4314,3 +4314,10 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Motor zna cilje, pogoje in skripte misij (`VERSION = 8`); navadne tekme so nespremenjene. Napredek je v svojem oblačnem slotu, gost ga ima lokalno.
 - Novo orodje `tools/aluminijada-kampanja.mjs` dokazuje prehodnost: posnete rešitve za ★ in ★★★ ter boji z boti. Zgrešeno: šef 2-6 pri Vajencu traja 11 min (cilj 10), nekaj oken strela je za enoto preozkih. Tabela je v dnevniku načrta.
 - Testi 1378/1378. Ni preverjeno: dotik pri vseh vrstah misij (preverjen v 1-1 in 1-2), pravi telefon, Safari, zvok na posluh, prava Supabase. Naslednje: uporabnikov preizkus misij 1-1 do 1-6, nato faza 13.
+
+## Aluminijada: kampanja 3–5 (serija aluminijada, faza 13, 25. 12. 2026)
+
+- Poglavja Po svetu, Izpad v Alcadu in Velika rja: 18 misij, šefi Delovodja korozije, Oksidni velikan in Rjasti kolos z Mojstrom Oksidom. Rjavci kot nasprotniki, misija v temi, stikala, reševanje okuženih, podelitev pokala in zahvale. Kampanja ima zdaj 30 misij in 90 zvezdic.
+- Novi dosežki: Prek luže, Sistem spet dela, Velika rja, Devetdeset zvezdic. `VERSION = 9`, dosedanji napredek ostane.
+- Prehodnost vsake misije je dokazana s posneto rešitvijo ali s 100 tekmami botov. Zgrešeno: 4-6 je prelahek (Kovinar 97 %), nekaj bojev je daljših od cilja. Tabela je v dnevniku načrta.
+- Osem slik zgodbe (Codex) čaka na potrditev uporabnika in še ni v repoju; igra do takrat kaže prizore iz kode. Ni preverjeno: igra človeka, cele misije z dotikom, pravi telefon, Safari, zvok na posluh, prava Supabase. Naslednje: prompti za sklop 5 (faze 14–16).

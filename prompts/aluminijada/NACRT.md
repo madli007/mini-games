@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** narejeno **12/16**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in šest prizorišč z ozadji ([11](11-karte.md)). Kampanja ima prvi dve poglavji z 12 misijami ([12](12-kampanja-1-2.md)). Naslednji korak je izvedba faze [13](13-kampanja-3-5.md). Preizkus z ljudmi je januarja 2027.
+> **Stanje:** narejeno **13/16**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in šest prizorišč z ozadji ([11](11-karte.md)). Kampanja je cela: pet poglavij s 30 misijami ([12](12-kampanja-1-2.md), [13](13-kampanja-3-5.md)). Naslednji korak: napiši prompte za sklop 5 (faze 14–16). Preizkus z ljudmi je januarja 2027.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -222,7 +222,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 11 | [pripravljene karte 1–6](11-karte.md) | Livarna, Stiskalnica, Valjarna (trakovi), Kovačija, Skladišče rondel, Alcad; AI ozadja z rezervo | 08 | 6 kart, tudi v sobi | ✅ (zgrešeni cilji v dnevniku) | `4f5b442`, `c28696f` |
 | **Sklop 4: kampanja** | | | | | | |
 | 12 | [kampanja 1–2](12-kampanja-1-2.md) | okvir misij (cilji, skripte, zvezdice), 12 misij, od tega 2 šefa | 10, 11 | napredek v `game_saves` | ✅ (zgrešeni cilji v dnevniku) | `64af594`, `4a07f07` |
-| 13 | [kampanja 3–5](13-kampanja-3-5.md) | 18 misij, od tega 3 šefi, rjavci, konec | 12 | cela kampanja | ⬜ | |
+| 13 | [kampanja 3–5](13-kampanja-3-5.md) | 18 misij, od tega 3 šefi, rjavci, konec | 12 | cela kampanja | ✅ (zgrešeni cilji v dnevniku) | `32cb8d0` |
 | **Sklop 5: dokončanje** | | | | | | |
 | 14 | karte 7–12 in urejevalnik | Sevojno, Šibenik, New York (osnova iz misij faze 13), Razvoj, Menza, Pohorje; risanje in objava kart (`hub.publishLevel`, lasten SQL) | 11 | karta od risanja do tekme v sobi | ⬜ | |
 | 15 | dnevni izziv in trgovina | pet strelov na dan, lestvica, naloge z enim strelom, čelade in pokali | 10 | dnevna karta enaka za vse | ⬜ | |
@@ -628,3 +628,33 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
   - **Popravljeno med preverjanjem:** atlas sličic je bil pri misijah poln in je zadnje dele izpustil; platno se zdaj po potrebi podaljša. Pri 2-2 je tretji sod v jami, zato ★★★ uspe pri 62 od 290 uspešnih strelov (prej 6 od 285).
   - **V brskalniku** (`?offline=1`): vseh 12 misij od kartice do izida (nebojne s posnetimi rešitvami, boji z botom na mestu igralca), namig po treh neuspehih, osvežitev sredi misije, gost, premor, dva zavihka istega igralca, 1-2 v celoti z dotikom (★★★), zmanjšano gibanje za učinke v igri, navadna tekma in soba v 2 zavihkih, 375×812, 812×375 in 1280×720.
   - **Ni preverjeno:** dotik pri ostalih vrstah misij, zmanjšano gibanje pri animaciji zvezdic, pravi telefon, Safari, zvok na posluh, prava Supabase, ali so misije ljudem razumljive.
+- **Faza 13: kampanja 3–5 (25. 12. 2026)**, `32cb8d0`. Še 18 misij s tremi šefi, rjavci, Mojster Oksid in konec zgodbe; skupaj 30 misij in 90 zvezdic. `VERSION = 9`; zapis napredka iz faze 12 ostane veljaven. Uporabnikovih pripomb na misije 1-1 do 1-6 do izvedbe ni bilo.
+  - **Vseh 30 misij.** Nebojne: posneta rešitev za ★ / ★★★ v potezah, dva zagona data isti odtis. Boji: 100 tekem na polje, igralčevo ekipo vodi bot; »sami« pove, kolikokrat zmagajo zavezniki, če igralec nič ne naredi. Minute so ocena za en poskus (Kovinar / Vajenec).
+
+    | Misija | Potez ★ / ★★★ | Kovinar | Vajenec | Mojster | Sami | Minut |
+    |---|---|---|---|---|---|---|
+    | 1-1 · 1-2 · 1-3 · 1-4 | 2/1 · 4/3 · 5/3 · 3/1 | | | | | |
+    | 1-5 Prva tekma | | 94 % | 58 % | 96 % | | 3,4 / 4,0 |
+    | 1-6 Šef: Izpit | | 86 % | 67 % | 95 % | | 3,9 / 4,6 |
+    | 2-1 Vroča tla | | 85 % | 47 % | 89 % | | 6,2 / 7,8 |
+    | 2-2 · 2-3 · 2-4 | 1/1 · 7/3 · 5/4 | | | | | |
+    | 2-5 Varuj peč | | 93 % | 96 % | 99 % | | 3,3 / 3,5 |
+    | 2-6 Šef: Zajemalka | | 77 % | 37 % | 95 % | | 8,3 / 11,2 |
+    | 3-1 Domači trak | | 96 % | 69 % | 100 % | 1 % | 6,9 / 9,4 |
+    | 3-2 · 3-3 · 3-5 | 5/3 · 5/4 · 4/1 | | | | | |
+    | 3-4 Nekaj iz morja | | 70 % | 56 % | 83 % | 18 % | 4,3 / 4,5 |
+    | 3-6 Šef: Delovodja korozije | | 80 % | 61 % | 96 % | 0 % | 9,9 / 12,8 |
+    | 4-1 · 4-2 · 4-4 · 4-5 | 7/3 · 5/3 · 4/3 · 5/3 | | | | | |
+    | 4-3 Požarni zid | | 99 % | 98 % | 87 % | 13 % | 3,0 / 3,2 |
+    | 4-6 Šef: Oksidni velikan | | 97 % | 81 % | 97 % | 0 % | 8,8 / 10,6 |
+    | 5-1 Vsi obrati skupaj | | 66 % | 33 % | 83 % | 0 % | 9,7 / 10,3 |
+    | 5-2 · 5-3 · 5-5 | 1/1 · 6/11 · 6/6 | | | | | |
+    | 5-4 Obramba pokala | | 79 % | 59 % | 94 % | 4 % | 4,1 / 4,2 |
+    | 5-6 Šef: Rjasti kolos in Oksid | | 62 % | 44 % | 79 % | 0 % | 7,3 / 8,5 |
+
+    Vrstice poglavij 1 in 2 so iz faze 12 in niso ponovno merjene; posnete rešitve držijo tudi z `VERSION = 9`.
+  - **Zgrešeno:** 4-6 je pri Kovinarju prelahek (97 %, cilj do 85) in pri Vajencu predolg (10,6 min, cilj 10); 3-6 pri Vajencu 12,8 min; 3-1 (Vajenec 9,4) in 5-1 (9,7 / 10,3) čez 8 min. »Brez izgubljenega kovinarja« je pri 4-6 (2–3 %) in 5-6 (11 %) za bota skoraj nedosegljiv, zato je teh dveh zvezdic malo. Okno strela 3-3: četrta tarča −4/+3 moči (cilj ±4). Trajanje cele kampanje (cilj 2,5–4 h) je le ocena: en poskus vseh 13 bojev traja okoli 80 min.
+  - **Odstopanja od prompta:** 4-1 ima svojo karto `k:tema` (Alcad s tremi stopnicami, sicer zgornja etaža ni bila dosegljiva); pri 5-5 zadnji ujeti šteje na koncu zadnje poteze; velikan ima 280 zdravja in krajšo hojo; tretji val pri 3-4 je en rjavec manj.
+  - **Slike zgodbe:** osem slik (Codex, 1,1 MB) je narejenih, a še **čakajo na potrditev uporabnika** in niso v repoju; do takrat igra kaže prizore iz kode. `uvod-1` je bila naročena trikrat (napis na tovarni, manjkajoči čevlji), `uvod-4` dvakrat (napis na znački).
+  - **V brskalniku** (`?offline=1`): vseh 18 misij od kartice do izida (nebojne s posnetimi rešitvami, boji z botom na mestu igralca), konec, podelitev in napisi; pri 3-6, 4-6 in 5-6 po dve potezi z navideznim dotikom (hoja, smer, držanje »Ogenj«); tema 4-1 pri nizki kakovosti in na telefonu; manjkajoče slike pokažejo rezervo; zmanjšano gibanje (podelitev brez konfetov, blažja tema); soba v 2 zavihkih z enakim stanjem po petih potezah; 375×812, 812×375 in 1280×720. Izris 5-1 na Srednji: rjavci niso počasnejši od kovinarjev (razlika v okviru šuma, okoli 6,5 ms).
+  - **Ni preverjeno:** igra človeka (težavnost, razumljivost, trajanje), cele misije z dotikom, pravi telefon, Safari, zvok na posluh, prava Supabase. V ozadju Šibenika in New Yorka je še tovarna s tablo Impola; prizorišči naredi faza 14.
