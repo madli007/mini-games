@@ -1137,6 +1137,19 @@ Grafično impresivne ideje (sence, svetloba, odsevi, sledenje žarkom) so v loč
     - **Razdelitev:** 1–2 umerjanje in skupen koordinatni sistem, testna žogica čez vse zaslone; 3–4 prva mini-igra
       (Fliper ali Labirint) in lobby; 5–6 še dve mini-igri, točke, nagrade v hubu; 7–8 ostale mini-igre, urejevalnik postavitve.
 
+### Razno: orodja in razvoj (25. 12. 2026)
+
+94. ⬜ **Krajši testi brez gretja in dashboard napredka** ★★ (orodja, ni igra; začne se šele na uporabnikovo željo)
+    - **Zakaj:** polni zagon je 25. 12. 2026 trajal čez 10 minut (1457 testov, deloma ob drugih meritvah), računalnik pa se
+      greje. **Nič vzporedno:** testi, simulacije in meritve tečejo eno za drugo, en proces naenkrat.
+    - **Krajši testi (najprej):** možnost, ki požene samo teste iger, spremenjenih v gitu (sprememba v `shared/` požene
+      vse), nizka prioriteta procesa in hitrejša koda najdaljših testov z enakimi izidi: »jamar 2: dnevni nivo« ~120 s,
+      »alu 2: generator ugank« ~85 s, »aluminijada boti: Mojster« ~56 s, »gneca: dnevni nivo« ~47 s. Obseg preverjanja se
+      ne zmanjša brez potrditve. Orodja `tools/` s simulacijami naj privzeto tečejo na enem procesu.
+    - **Dashboard napredka:** lokalna stran, ki v živo kaže, kaj teče: testi (koliko od koliko, trenutni, neuspeli, preostali
+      čas), Godot izvoz, AI slike (kateri asseti se rišejo, poraba), simulacije in QA. Orodja pišejo stanje v mapo v
+      `.gitignore`, stran ga bere prek lokalnega strežnika; brez nje orodja delajo kot prej. Najprej skica in potrditev.
+
 ### Asseti s Kenney.nl (za preizkus, 2. 12. 2026)
 
 [Kenney](https://kenney.nl/assets) ima 3D pakete pod **CC0** (brez obvezne navedbe; vir vseeno v `CREDITS.md`),
