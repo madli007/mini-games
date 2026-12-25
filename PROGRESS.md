@@ -4337,8 +4337,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 ## Aluminijada: urejevalnik in karte igralcev (serija aluminijada, faza 14b, 25. 12. 2026)
 
-- **Baza ni posodobljena.** `supabase/games/aluminijada.sql` je pripravljen (2 tabeli, 2 RPC, RLS), a ni bil pognan nikjer. Čaka na uporabnikovo izrecno potrditev. **Vrstni red: migracija → advisors → preizkus pravic z dvema testnima profiloma → šele nato push.**
+- **Baza je posodobljena** (migracija `aluminijada_karte_igralcev` 25. 12. 2026, po uporabnikovi potrditvi): 2 tabeli, 2 RPC, RLS. Pravice preizkušene z začasnimi profili v razveljavljeni transakciji, ostankov ni. Obstoječe tabele niso spremenjene.
+- **Popravek v `shared/adapters/supabase.js`** (`2cf01e1`): seznam kart skupnosti je na pravi bazi vračal PGRST201 (dvoumna povezava do `profiles`), tudi v Krogli in Motoristu. Odpravljeno za vse tri; v živo velja po pushu.
 - Nova stran `games/aluminijada/editor.html`: čopič, liki, radirka, trak, začetna mesta, zrcaljenje, preverjanje v živo, do 20 osnutkov v `game_saves` (`karta-<n>`), datoteka JSON, preizkus v vadbi ali proti botu, objava po tekmi botov.
 - V izbirniku kart je skupina »Karte igralcev« (moje, novo, največ igrane). V sobi karto pošlje host, na zahtevo pa vsak, ki jo ima. Dosežka Arhitekt in Domači teren. `VERSION = 11`.
-- Preverjeno z `?offline=1`: risanje z miško in z navideznim dotikom, soba treh zavihkov (osvežitev gosta, odhod hosta), TV kot host, objava, posodobitev, umik, nedosegljiva skupnost, ime z `<img onerror>`; 375×812, 812×375, 1280×720. Vseh 1422 testov uspešnih, rešitve kampanje enake.
-- Ni preverjeno: prava Supabase, pravi telefon in tablica, Safari, posnemanje ×4 počasnejšega procesorja (izračunano ~26 ms). Uporabnik naj eno karto nariše s prstom. Naslednje: potrditev SQL, nato 15.
+- Preverjeno z `?offline=1`: risanje z miško in z navideznim dotikom, soba treh zavihkov (osvežitev gosta, odhod hosta), TV kot host, objava, posodobitev, umik, nedosegljiva skupnost, ime z `<img onerror>`; 375×812, 812×375, 1280×720. Vsi testi (1423) uspešni, rešitve kampanje enake.
+- Ni preverjeno: prijavljen igralec v brskalniku na pravi Supabase, pravi telefon in tablica, Safari, posnemanje ×4 počasnejšega procesorja (izračunano ~26 ms). Uporabnik naj eno karto nariše s prstom. Naslednje: 15.

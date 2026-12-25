@@ -3,7 +3,7 @@
 Potezna topniška bitka malih kovinarjev iz obratov Impola in Alcada: uničljiv teren, veter, vrv, voda. Načrt serije in pravila:
 [`prompts/aluminijada/NACRT.md`](../../prompts/aluminijada/NACRT.md). Igra je od 24. 12. 2026 `"live"`.
 
-**Stanje (faza 14b):** urejevalnik kart in karte igralcev (tabeli na bazi še čakata na zagon `supabase/games/aluminijada.sql`); dvanajst prizorišč; cela kampanja (pet poglavij, 30 misij, pet šefov, konec zgodbe); uvod za prvi obisk, nagrade, dosežki in statistika; cela tekma proti 1–9 botom ali za 2–10 ekip na eni napravi (vsi proti vsem, po straneh, skupaj proti botom; prazna mesta lahko vodijo boti) ali v sobi vsak na svoji napravi, tudi s TV-jem kot skupnim zaslonom, 30 orožij (tri redka samo iz zabojev), zaboji, mine, sodi, dvig vode, tri karte
+**Stanje (faza 14b):** urejevalnik kart in karte igralcev; dvanajst prizorišč; cela kampanja (pet poglavij, 30 misij, pet šefov, konec zgodbe); uvod za prvi obisk, nagrade, dosežki in statistika; cela tekma proti 1–9 botom ali za 2–10 ekip na eni napravi (vsi proti vsem, po straneh, skupaj proti botom; prazna mesta lahko vodijo boti) ali v sobi vsak na svoji napravi, tudi s TV-jem kot skupnim zaslonom, 30 orožij (tri redka samo iz zabojev), zaboji, mine, sodi, dvig vode, tri karte
 (Stolpa S, Dvorišče M, Tovorna postaja L) in naključna ozemlja šestih vrst, nastavitve, vadba in podelitev. Prikaz je Three.js 0.160.0 (import map v `index.html`), brez slik: vse je narisano v kodi, le napis Impol je datoteka.
 
 - **Motor** (`engine/`) je ponovljiv: `step(s, { m: tipke, c: ukaz }) → dogodki`, 60 korakov na sekundo, brez `Math.sin`, `Math.random` in ure.

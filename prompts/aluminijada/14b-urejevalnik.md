@@ -1,6 +1,6 @@
 # Aluminijada 14b — urejevalnik in karte skupnosti
 
-> **Stanje:** 🟡 koda narejena (`0330d08`), **baza še ni posodobljena**: `supabase/games/aluminijada.sql` čaka na uporabnikovo potrditev. Po njej: migracija prek MCP, `get_advisors`, preizkus pravic z dvema profiloma, nato ✅. Do takrat kode ne pushaj. Meritve in odstopanja so v dnevniku načrta. Predpogoj: [14a](14a-karte-7-12.md) ✅ (`d8e6a4e`) (izbirnik in videz dvanajstih prizorišč).
+> **Stanje:** ✅ narejeno (`0330d08`, `2cf01e1`), baza je posodobljena (migracija `aluminijada_karte_igralcev` 25. 12. 2026). Meritve, odstopanja in kar ni preverjeno je v dnevniku načrta.
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/14b-urejevalnik.md.«**
