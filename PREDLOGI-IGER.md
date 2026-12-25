@@ -1149,6 +1149,11 @@ Grafično impresivne ideje (sence, svetloba, odsevi, sledenje žarkom) so v loč
     - **Dashboard napredka:** lokalna stran, ki v živo kaže, kaj teče: testi (koliko od koliko, trenutni, neuspeli, preostali
       čas), Godot izvoz, AI slike (kateri asseti se rišejo, poraba), simulacije in QA. Orodja pišejo stanje v mapo v
       `.gitignore`, stran ga bere prek lokalnega strežnika; brez nje orodja delajo kot prej. Najprej skica in potrditev.
+    - **Pregled assetov po igrah (v istem dashboardu):** izbereš igro in vidiš vse njene slike (mreža, povečava, prozorno
+      ozadje, velikost datoteke, stanje pregleda iz `art/review.json`), predvajaš vse zvoke in glasbo (tudi tiste, ki
+      nastanejo v kodi, npr. glasba Aluminijade), po možnosti obrneš 3D modele. Pri vsakem: ime, pot, velikost, vir iz
+      `CREDITS.md`, oznaka neuporabljenih in manjkajočih; iskanje in filter po vrsti. Izhodišči: `games/hub/art/pregled.html`
+      in `games/aluminijada/glasba.html`.
 
 ### Asseti s Kenney.nl (za preizkus, 2. 12. 2026)
 
