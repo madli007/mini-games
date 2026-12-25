@@ -2,7 +2,7 @@
    Ukazi: orozje { id }, cas { n }, meri { a, p }, ogenj { a, p }, tarca { x, y, a: lega }, smer, konec. */
 import { WEAPON, WEAPONS, orozje } from '../data/weapons.js';
 import { alive, activeUnit, afterFire, canUse, endTurn, izloci, privzetoOrozje, stepTurn } from './turn.js';
-import { moveUnit } from './unit.js';
+import { DESNO, LEVO, moveUnit } from './unit.js';
 import { attach as attachRope, moveRope } from './rope.js';
 import { bodyDist, damageOf, dig, drop, explode, fireMelee, fireRay, flyShot, launch, okuzi, prebij, spawn } from './shots.js';
 import { stepItems } from './items.js';
@@ -20,7 +20,7 @@ import { cos, facesRight, sin } from './trig.js';
 function aim(s, u, t, c) {
   if (Number.isInteger(c.a)) {
     u.a = c.a & 1023;
-    if (u.a !== 256 && u.a !== 768) u.dir = facesRight(u.a) ? 1 : -1;
+    if (u.a !== 256 && u.a !== 768) u.dir = facesRight(u.a) ? 1 : -1; else if (s.misija?.str) u.dir = 1;      // na strelišču je strel odvisen samo od kota in moči
   }
   if (Number.isInteger(c.p)) t.p = Math.max(0, Math.min(100, c.p));
 }
@@ -77,7 +77,7 @@ function burst(s, r, q, w, ev) {
 }
 
 function command(s, u, c, ev) {
-  const t = s.teams[u.team];
+  const t = s.teams[u.team], str = s.misija?.str; if (str && (c.k === 'konec' || (c.k === 'cas' && str.cas))) return;
   if (s.dej?.v) { ukazVozila(s, u, c, ev); return; }
   if (s.dej) { if (c.k === 'ogenj' || c.k === 'konec') koncajDejanje(s, u, ev); return; }
   switch (c.k) {
@@ -96,8 +96,10 @@ function command(s, u, c, ev) {
 export function step(s, input) {
   const ev = [];
   if (s.stage === 'konec') return ev;
-  const k = (input?.m | 0) & 31, press = k & ~s.keys, u = activeUnit(s);
+  const k = s.misija?.str ? 0 : (input?.m | 0) & 31, press = k & ~s.keys, u = activeUnit(s);
   s.keys = k; s.t++;
+  // strelišče: ← → samo obrneta kovinarja
+  if (s.misija?.str && s.stage === 'poteza' && alive(u) && (((input?.m & LEVO) && u.dir > 0) || ((input?.m & DESNO) && u.dir < 0))) { u.dir = -u.dir; u.a = (512 - u.a) & 1023; }
   if (input?.c && s.stage === 'poteza' && alive(u)) command(s, u, input.c, ev);
   else if (input?.c?.k === 'konec' && s.stage === 'umik') endTurn(s, ev);      // umik je mogoče končati prej
   korakTrakov(s, ev);

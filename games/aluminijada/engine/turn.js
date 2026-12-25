@@ -50,14 +50,16 @@ export function startTurn(s, ev) {
   while (!alive(mine[t.next % mine.length])) t.next++;
   s.active = mine[t.next % mine.length].id;
   t.next = (t.next + 1) % mine.length;
-  s.wind = s.misija ? int(s, s.misija.veter[0], s.misija.veter[1]) : int(s, -10, 10);
+  const str = s.misija?.str;
+  s.wind = str ? str.veter[(s.turn - 1) % str.veter.length] : s.misija ? int(s, s.misija.veter[0], s.misija.veter[1]) : int(s, -10, 10);
   s.salvo = 0; s.dej = null; s.kava = s.caka = 0;
   for (const u of s.units) if (u.pos === 2) u.pos = 0;                          // posodobitev velja eno potezo zadetega kovinarja
   if (s.units[s.active].pos) s.units[s.active].pos = 2;
   if (s.zidovi.length) s.zidovi = s.zidovi.filter(z => z.ek !== t.id && teamAlive(s, z.ek));      // Požarni zid stoji do naslednje poteze svoje ekipe
   if (s.cfg.vadba) s.units[s.active].hp = s.cfg.hp;
+  if (str?.cas) t.fuse = str.cas[(s.turn - 1) % str.cas.length];
   if (!canUse(s, t.id, WEAPON[t.w])) t.w = privzetoOrozje(s, t);
-  stage(s, 'priprava', B.tReady);
+  stage(s, 'priprava', str && s.misija.naj === 1 ? 0.4 : B.tReady);      // naloga z enim strelom: ponovitev je v manj kot sekundi
   ev.push({ e: 'poteza', team: t.id, u: s.active, wind: s.wind });
 }
 
@@ -73,7 +75,7 @@ function settle(s, ev) {
 export function afterFire(s, w) {
   s.salvo = 0;
   if (s.kava > 1 && s.stage === 'poteza') { s.kava = 1; s.caka = 1; const t = s.teams[activeUnit(s).team]; if (!canUse(s, t.id, WEAPON[t.w])) t.w = privzetoOrozje(s, t); return; }
-  s.kava = s.caka = 0; pozeni(s); stage(s, 'umik', w.umik ?? B.tRetreat);
+  s.kava = s.caka = 0; pozeni(s); stage(s, 'umik', s.misija?.str ? 0.2 : w.umik ?? B.tRetreat);
 }
 
 /** Izločitev šteje ekipi, ki jo je povzročila, samo če je izločila nasprotnika. */
@@ -164,7 +166,7 @@ function event(s, ev) {
 
 /** Konec koraka: ura in prehodi med stopnjami. */
 export function stepTurn(s, ev) {
-  if (s.stage !== 'poteza' || !(s.cfg.vadba || s.dej)) s.clock--;
+  if (s.stage !== 'poteza' || !(s.cfg.vadba || s.dej || s.misija?.str)) s.clock--;
   const u = activeUnit(s);
   switch (s.stage) {
     case 'priprava': if (s.clock <= 0) stage(s, 'poteza', s.cfg.tTurn); break;

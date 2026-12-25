@@ -66,8 +66,25 @@ function previewHtml(it, big = false) {
   }
 }
 
+let aluTece = false;
+/** Kovinarja ali pokal nariše igra sama (games/aluminijada/view/oprema.js); gibljiva predmeta se vrtita, dokler sta na strani. */
+async function oziviAluminijado() {
+  if (aluTece) return; aluTece = true;
+  const mirno = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try {
+    const { predogled } = await import('./games/aluminijada/view/oprema.js');
+    for (let t = performance.now(); ;) {
+      const vsi = [...document.querySelectorAll('canvas[data-alu]')], novi = vsi.filter(c => !c.dataset.ok || (!mirno && K.item(c.dataset.alu)?.anim));
+      for (const c of novi) { predogled(c, K.item(c.dataset.alu), null, c.dataset.ok ? (performance.now() - t) / 1000 : 0); c.dataset.ok = 1; }
+      if (!vsi.length || !vsi.some(c => !mirno && K.item(c.dataset.alu)?.anim)) break;
+      await new Promise(r => setTimeout(r, 60));
+    }
+  } catch (e) { console.warn('predogled Aluminijade:', e); } finally { aluTece = false; }
+}
+
 /** Predogled predmeta za igro: skakalec z mojo opremo in tem predmetom (Smučarski skoki). */
 function gamePreview(it, big = false) {
+  if (it.game === 'aluminijada') { oziviAluminijado(); return `<div class="shop-pv shop-pv--game" role="img" aria-label="Predogled: ${esc(it.name)}"><canvas data-alu="${esc(it.id)}" width="${big ? 440 : 300}" height="${big ? 264 : 180}" style="width:${big ? 220 : 150}px;height:${big ? 132 : 90}px" aria-hidden="true"></canvas></div>`; }
   if (it.game !== 'skoki') {
     // splošen predogled: value.swatch (CSS ozadje) in value.icon (npr. teme in razkritja Herodla)
     const v = it.value || {};
@@ -337,8 +354,10 @@ async function main() {
     document.getElementById('mkProfile').onclick = () => hub.switchRole(null);
     return;
   }
-  const h = location.hash.slice(1);
+  // #igre:aluminijada odpre zavihek »Za igre« s filtrom na igro
+  const [h, igra] = location.hash.slice(1).split(':');
   if (TABS.includes(h)) tab = h;
+  if (h === 'igre' && GAMES.includes(igra)) gameF = igra;
   await reload();
   if (!hub.profile) ui.profileModal({ required: true }).then(reload);
 

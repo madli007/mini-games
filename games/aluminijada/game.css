@@ -328,3 +328,20 @@ body:has(> .al-zgodba) { overflow: hidden; } .al-zgodba > canvas, .al-zgodba > i
 .al-zgodba > canvas.is-skrit { visibility: hidden; }
 .al-zgodba__g, .al-napisi__g { position: relative; z-index: 2; display: flex; justify-content: center; padding: 10px 16px max(12px, env(safe-area-inset-bottom)); background: #0c0f2c; }
 @media (max-height: 420px) { .al-zgodba__t { padding: 9px 14px; margin-bottom: 8px; } .al-zgodba__t h2 { font-size: 21px; } .al-zgodba__t p { font-size: 15px; margin-bottom: 4px; } } @media (prefers-reduced-motion: reduce) { .al-zgodba > img { animation: none; } }
+/* ---------- izzivi: dnevni izziv in naloge ---------- */
+.al-dnevni h2 small { font: 700 17px var(--mg-font); color: var(--mg-yellow); } .al-dnevni p b { white-space: nowrap; }
+.al-streli { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.al-streli li { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 8px 3px; border-radius: 12px; border: 2px solid var(--mg-line); background: #0b0d22; text-align: center; } .al-streli li.is-da { border-color: var(--gt); }
+.al-streli i { font-style: normal; font-size: 24px; line-height: 1.1; } .al-streli b { font-size: 15px; } .al-streli small { color: var(--mg-dim); font-size: 13px; } .al-streli em { font-style: normal; font-weight: 700; color: var(--mg-yellow); }
+.al-tocke b { font-size: 34px; color: var(--mg-yellow); } .al-znaki { font-size: 28px; letter-spacing: 4px; margin: 0 0 6px; }
+.al-play.is-strelisce .al-pad__move { display: none; } .al-play.is-strelisce .al-pad { justify-content: flex-end; }
+@media (max-width: 480px) { .al-streli { gap: 4px; } .al-streli b, .al-streli small { font-size: 12px; } }
+@media (max-height: 420px) { .al-izid .al-streli li { padding: 3px; } .al-izid .al-streli i { font-size: 17px; } .al-znaki { font-size: 20px; } }
+/* naloge z enim strelom: ponovitev med igro in puščica nad označeno tarčo */
+.al-mis:has(.al-mis__p) { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; } .al-mis:has(.al-mis__p) .al-mis__v { order: 9; flex-basis: 100%; margin-top: 0; }
+.al-mis > .al-mis__p { color: var(--mg-yellow); border-color: var(--mg-yellow); }
+.al-kaz.is-tu { width: 26px; height: 30px; background: none; border: 0; box-shadow: none; } .al-kaz.is-tu i { inset: 0; justify-content: center; font-size: 24px; text-shadow: 0 0 6px #000, 0 0 2px #000; }
+.al-naloge .al-pot { row-gap: 10px; } .al-naloge .al-pot li:nth-child(6n + 1)::before { display: none; }
+@media (max-width: 560px) { .al-naloge .al-pot { grid-template-columns: repeat(4, 1fr); } .al-naloge .al-pot li:nth-child(6n + 1)::before { display: block; } .al-naloge .al-pot li:nth-child(4n + 1)::before { display: none; } }
+/* oprema iz trgovine */
+.al-play .al-card canvas.al-pokalcek { position: static; display: inline-block; width: 22px; height: 22px; vertical-align: -5px; margin-left: 6px; } .al-oprema { margin-top: 8px; }

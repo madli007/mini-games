@@ -30,7 +30,7 @@ export class Kampanja {
   /** Opravljena kampanja: pokal z znakom obrata in ponoven ogled konca. */
   konecHTML(m) { const z = vseZvezde(m); return `<section class="mg-card al-kkonec"><canvas width="192" height="192" data-pokal="${this.obrat}" aria-hidden="true"></canvas><div><h2 class="mg-title">Pokal je vaš!</h2><p class="mg-muted">Kampanja je opravljena. Zvezdice: ${z.ima} od ${z.vseh}.${z.ima < z.vseh ? '' : ' Popolna izmena!'}</p><button type="button" class="mg-btn" data-a="kampkonec">Podelitev in napisi</button></div></section>`; }
   /** Po izrisu menija: platna, ki jih HTML ne zna. */
-  async poIzrisu(el) { const c = el.querySelector('canvas[data-pokal]'); if (c) try { (await import('../view/zgodba.js')).pokal(c, c.dataset.pokal); } catch { c.remove(); } }
+  async poIzrisu(el) { const c = el.querySelector('canvas[data-pokal]'); if (c) try { (await import('../view/zgodba.js')).pokal(c, c.dataset.pokal, this.o.pokal?.()); } catch { c.remove(); } }
   poglavje(p, m, d) {
     const zv = p.misije.reduce((a, q) => a + zvezdic(m[q.id]?.z || 0), 0);
     return `<section class="mg-card al-pogl" style="--pot:${p.barva}"><h2 class="mg-title"><span aria-hidden="true">${p.ikona}</span> ${p.id}. ${p.ime} <small>${zv}/${p.misije.length * 3} ★</small></h2><p class="mg-muted">${p.opis}</p>
@@ -55,7 +55,7 @@ export class Kampanja {
   /** Diapozitivi, podelitev in napisi; tudi iz zavihka. */
   async konec(zvok) {
     if (this.zgodba) return; this.zgodba = true; const m = this.o.napredek.m, z = vseZvezde(m);
-    try { await (await import('../view/zgodba.js')).pokaziKonec({ slike: this.o.slike(), obrat: this.obrat, zvok, zvezd: z.ima, vseh: z.vseh, poglavja: POGLAVJA.map(p => ({ ime: p.ime, misije: p.misije.map(q => ({ id: q.id, ime: q.ime, zvezde: zvezdeHTML(m[q.id]?.z || 0) })) })) }); } catch (e) { console.warn('zgodba:', e); } finally { this.zgodba = false; }
+    try { await (await import('../view/zgodba.js')).pokaziKonec({ slike: this.o.slike(), obrat: this.obrat, pokalKljuc: this.o.pokal?.(), zvok, zvezd: z.ima, vseh: z.vseh, poglavja: POGLAVJA.map(p => ({ ime: p.ime, misije: p.misije.map(q => ({ id: q.id, ime: q.ime, zvezde: zvezdeHTML(m[q.id]?.z || 0) })) })) }); } catch (e) { console.warn('zgodba:', e); } finally { this.zgodba = false; }
   }
   zamenjajObrat(id) { this.o.napredek.obrat(id); this.o.risi(); }
 

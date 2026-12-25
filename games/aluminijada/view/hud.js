@@ -19,7 +19,7 @@ export class Hud {
     const u = activeUnit(s), t = u && s.teams[u.team], w = t && WEAPON[t.w];
     const tick = Math.max(0, Math.ceil(s.clock / 60)), own = s.stage === 'poteza' || s.stage === 'umik';
     const clock = $('#hudClock'), voz = s.dej?.v ? s.dej : null, vtik = voz ? Math.max(0, Math.ceil(voz.t / 60)) : 0;      // med vožnjo ura kaže čas vozila
-    set(clock, voz ? vtik : own ? (s.cfg.vadba && s.stage === 'poteza' ? '∞' : tick) : '·'); clock.classList.toggle('is-voz', !!voz); clock.classList.toggle('is-low', voz ? vtik <= 3 : s.stage === 'poteza' && tick <= 5 && !s.cfg.vadba); clock.classList.toggle('is-retreat', s.stage === 'umik');
+    set(clock, voz ? vtik : own ? ((s.cfg.vadba || s.misija?.str) && s.stage === 'poteza' ? '∞' : tick) : '·'); clock.classList.toggle('is-voz', !!voz); clock.classList.toggle('is-low', voz ? vtik <= 3 : s.stage === 'poteza' && tick <= 5 && !s.cfg.vadba && !s.misija?.str); clock.classList.toggle('is-retreat', s.stage === 'umik');
     const wind = $('#hudWind');
     if (this.wind !== s.wind) {
       this.wind = s.wind; const n = Math.abs(s.wind);
@@ -27,7 +27,7 @@ export class Hud {
       wind.querySelectorAll('.al-wind__a i').forEach((e, i) => e.classList.toggle('is-on', n > i * 2));
       wind.setAttribute('aria-label', n ? `Veter ${n} v ${s.wind < 0 ? 'levo' : 'desno'}` : 'Brez vetra');
     }
-    const do_ = s.cfg.voda - s.round, tek = s.karta.tekocina === 'talina' ? 'talina' : 'voda', krog = s.cfg.vadba ? 'vadba' : !s.cfg.voda ? s.round + '. krog' : do_ < 0 ? tek + ' raste!' : do_ < 3 ? `${tek} čez ${do_ + 1}` : s.round + '. krog';
+    const do_ = s.cfg.voda - s.round, tek = s.karta.tekocina === 'talina' ? 'talina' : 'voda', krog = s.misija?.str ? 'brez ure' : s.cfg.vadba ? 'vadba' : !s.cfg.voda ? s.round + '. krog' : do_ < 0 ? tek + ' raste!' : do_ < 3 ? `${tek} čez ${do_ + 1}` : s.round + '. krog';
     set($('#hudKrog'), krog); $('#hudKrog').classList.toggle('is-voda', !s.cfg.vadba && !!s.cfg.voda && do_ < 1);
     const ekipna = isTeamGame(s), teams = (ekipna ? [...s.teams].sort((a, b) => a.stran - b.stran || a.id - b.id) : s.teams).map(q => [q.id, s.units.filter(v => v.team === q.id).map(v => (v.m === 'ven' ? 0 : v.hp)), u?.team === q.id ? u.id : -1]);
     const key = JSON.stringify([teams, this.boti]);
@@ -51,7 +51,7 @@ export class Hud {
     const wk = w.id + t.ammo[w.id] + s.salvo;
     if (this.wk !== wk) { this.wk = wk; $('#btnWeapon').innerHTML = `<span class="al-weapon__i">${w.icon}</span><span class="al-weapon__n">${esc(w.name)}</span><span class="al-weapon__a">${w.salvo ? (s.salvo || w.salvo) + '×' : ammo(t.ammo[w.id])}</span>`; }
     const roped = u.m === 'vrv';
-    $('#btnFuse').classList.toggle('mg-hidden', !w.fuse); set($('#btnFuse'), `⏱ ${t.fuse} s`);
+    $('#btnFuse').classList.toggle('mg-hidden', !w.fuse); $('#btnFuse').disabled = !!s.misija?.str?.cas; set($('#btnFuse'), `⏱ ${t.fuse} s`);
     const leti = !!voz && !!w.voz?.leti; $('#pad').classList.toggle('is-let', leti); $('#pad').classList.toggle('is-voz', !!voz);
     $('#fineP').classList.toggle('mg-hidden', !w.moc); $('#fineA').classList.toggle('mg-hidden', !roped && !leti && ((w.cilj && w.cilj !== 'lega') || ['odlozeno', 'stanje', 'padalo', 'vozilo'].includes(w.kind)));
     $('#btnFire').disabled = !can || !!s.caka || (voz ? !!voz.brez : w.kind === 'padalo' ? u.m === 'pada' : w.kind !== 'vrv' && u.m !== 'tla');

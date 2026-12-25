@@ -1,5 +1,6 @@
 /* ALUMINIJADA — misija.js: okvir misij kampanje — postavitev iz podatkov (tudi vrste enot, zavezniki in okrepitve), cilji, pogoja za zvezdici, skripte med potezami, razlogi za neuspeh in posebni zaboji.
    Vse je v s.misija (čist JSON), ki v navadni tekmi ne obstaja. Igralec vodi ekipo 0. Potek kliče turn.js (skripte, izid) in step.js (korakMisije).
+   Strelišče (dnevni izziv in naloge enega strela): pravila.strelisce = { veter: [po strelih], cas?: [vžigalnik po strelih] } → s.misija.str; brez hoje, ure in škode igralcu. Navadne misije polja nimajo.
    s.misija = { id, cilj, zvezdici, skripte, naj: največ potez ali 0, veter: [od, do], oz: { oznaka: enota }, skr: krog zadnje sprožitve po skriptah, pot: doseženih območij po ciljih,
      st: { potez, cas, pad, sodi, pob, izg, zab, sk, tek, res, skp }, konec: null | 'uspeh' | 'skripta', izid: null | 'uspeh' | razlog, z: biti zvezdic }. */
 import { ENOTE } from '../data/kampanja/enote.js';
@@ -39,7 +40,7 @@ function dodajEnoto(s, team, e, imena) {
 export function postaviMisijo(s, d, teams) {
   const p = d.pravila || {};
   s.misija = {
-    id: d.id, cilj: d.cilj, zvezdici: d.zvezdici, skripte: d.skripte || [], naj: p.najPotez || 0, ...(p.tema ? { tema: 1 } : {}), veter: p.veter || [0, 0], oz: {}, skr: (d.skripte || []).map(() => 0), pot: d.cilj.map(() => 0),
+    id: d.id, cilj: d.cilj, zvezdici: d.zvezdici, skripte: d.skripte || [], naj: p.najPotez || 0, ...(p.tema ? { tema: 1 } : {}), ...(p.strelisce ? { str: p.strelisce } : {}), veter: p.veter || [0, 0], oz: {}, skr: (d.skripte || []).map(() => 0), pot: d.cilj.map(() => 0),
     st: { potez: 0, cas: 0, pad: 0, sodi: 0, pob: 0, izg: 0, zab: 0, sk: 0, tek: 0, res: 0, skp: 0 }, konec: null, izid: null, z: 0,
   };
   [d.jaz, ...(d.drugi || [])].forEach((e, i) => { for (const u of e.enote) dodajEnoto(s, i, u, teams[i].imena); });
@@ -136,6 +137,8 @@ const DEJANJA = {
   zaboj: (s, n, ev) => { const i = addItem(s, 'zaboj', n.x, Math.max(-10, n.y - 130), { pad: 1, v: n.v, ...(n.w ? { w: n.w, n: n.n || 1 } : {}) }); ev.push({ e: 'zaboj', i: i.id, x: i.x, y: i.y, v: i.v }); },
   zaloga: (s, n) => { const a = s.teams[n.ekipa || 0].ammo; if (a[n.w] >= 0) a[n.w] += n.n; },
   okrepitev: (s, n, ev) => { for (const q of n.enote) { if (n.naj && s.units.filter(u => u.team === n.ekipa && u.vr === q.vr && alive(u)).length >= n.naj) continue; const e = { ...q, x: prostX(s, q.x) }, u = dodajEnoto(s, n.ekipa, e, n.imena); s.teams[n.ekipa].padla = null; ev.push({ e: 'prihod', u: u.id, x: u.x, y: u.y }); } },
+  /** Enota tiho odide (tarča dnevnega izziva, ki je čas že potekel): ne šteje kot izločena. */
+  umakni: (s, n, ev) => { const u = enota(s, n.kdo); if (u && alive(u)) { u.m = 'ven'; u.out = 'umik'; u.hp = u.dmg = u.vx = u.vy = 0; ev.push({ e: 'umaknjen', u: u.id, x: u.x, y: u.y }); } },
   gladina: (s, n) => { s.dvig += n.n; },
   veter: (s, n) => { s.misija.veter = [n.od, n.do]; },
   /** Rjavci med potezama podrejo most ali steno: krog { x, y, r } ali pas { x, w }. Oznako poteze da dig, zato ga Ctrl+Z v naslednji potezi vrne. */

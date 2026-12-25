@@ -1,6 +1,7 @@
 /* ALUMINIJADA — zgodba.js: diapozitivi zgodbe čez cel zaslon, podelitev pokala s konfeti in zaključni napisi kampanje. Prizor nariše koda; AI slika (art/zgodba), če je, zamenja samo ozadje. Naloži se le slika, ki je na vrsti. */
 import { EKIPNI, SKUPNI } from './deli.js';
 import { MISIJSKI } from './enote.js';
+import { pokalNaPlatno } from './oprema.js';
 import { OBRAT } from '../data/obrati.js';
 import { DIAPOZITIVI, KONEC, NAPISI } from '../data/kampanja/zgodba.js';
 import { ZGODBA_ART } from '../art/zgodba/img/index.js';
@@ -57,18 +58,19 @@ export function diapozitivi(ids, { slike = true, obrat = 'llt', zvok } = {}) {
     el.onclick = e => { if (e.target.closest('[data-preskoci]')) konec(); else naprej(); }; naprej(); el.querySelector('[data-naprej]').focus({ preventScroll: true });
   });
 }
-/** Pokal z znakom obrata na platnu (tudi v zavihku Kampanja). */
-export function pokal(cv, obrat) {
+/** Pokal z znakom obrata na platnu (tudi v zavihku Kampanja); kljuc = pokal, ki ga igralec nosi iz trgovine. */
+export function pokal(cv, obrat, kljuc) {
+  if (kljuc && pokalNaPlatno(cv, kljuc, { obrat })) return;
   const g = cv.getContext('2d'), n = cv.width, o = OBRAT[obrat]; g.clearRect(0, 0, n, n); g.save(); g.scale(n / 40, n / 40); del(g, MISIJSKI.pokal, 20, 38); g.fillStyle = '#e9bd45'; g.beginPath(); g.arc(20, 14.6, 5.2, 0, TAU); g.fill(); g.fillStyle = o.barva; g.strokeStyle = '#141829'; g.lineWidth = 0.7; g.beginPath(); g.arc(20, 14.8, 4.6, 0, TAU); g.fill(); g.stroke();
   g.font = '800 6px "Segoe UI Symbol", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#141829'; g.fillText(o.znak + '\uFE0E', 20, 15); g.restore();
 }
 /** Podelitev in zaključni napisi. poglavja = [{ ime, misije: [{ id, ime, zvezde: html }] }], zvezd = vseh osvojenih, vseh = vseh možnih */
-export function podelitev({ obrat, poglavja, zvezd, vseh, zvok }) {
+export function podelitev({ obrat, pokalKljuc, poglavja, zvezd, vseh, zvok }) {
   return new Promise(res => {
     const o = OBRAT[obrat], w = okno(`<canvas class="al-konf" aria-hidden="true"></canvas><div class="al-napisi" tabindex="0"><canvas class="al-napisi__p" width="360" height="360" aria-hidden="true"></canvas><p class="al-napisi__k">Pokal Aluminijade dvigne</p><h2 style="--c:${o.barva}">${esc(o.ime)}</h2><p>Skupaj z vsemi drugimi obrati. In z Rjavci.</p><p class="al-napisi__z">★ ${zvezd}/${vseh}</p>
       ${poglavja.map(p => `<h3>${esc(p.ime)}</h3><ul>${p.misije.map(m => `<li><span>${m.id} ${esc(m.ime)}</span>${m.zvezde}</li>`).join('')}</ul>`).join('')}<h3>Zahvale</h3><dl>${NAPISI.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl><p>Hvala za igranje! Naslednja izmena se začne ob šestih.</p></div><div class="al-napisi__g"><button type="button" class="mg-btn mg-btn--primary" data-zapri>Konec šihta</button></div>`,
     e => { if (e.code === 'Escape') { konec(); return true; } return false; }, 'Podelitev in zaključni napisi'), { el } = w, konf = el.querySelector('.al-konf'); let raf = 0;
-    pokal(el.querySelector('.al-napisi__p'), obrat); zvok?.('zmaga');
+    pokal(el.querySelector('.al-napisi__p'), obrat, pokalKljuc); zvok?.('zmaga');
     const konec = () => { cancelAnimationFrame(raf); w.zapri(); res(); };
     if (!mirno()) {
       const g = konf.getContext('2d'), barve = [o.barva, '#ffd23f', '#7fe0ff', '#ff8a7a', '#7dffb0'], k = Array.from({ length: 90 }, (_, i) => ({ x: Math.random(), y: -Math.random() * 1.2, v: 0.1 + Math.random() * 0.14, r: Math.random() * TAU, c: barve[i % barve.length], s: 5 + Math.random() * 6 })); let t0 = performance.now(), cas = 0;

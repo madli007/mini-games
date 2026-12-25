@@ -14,7 +14,9 @@ export const OMARICA = 15;
 export const DALEC = 900;
 /** Oddane tekme (s koraki, ki še čakajo), statistika in dnevnik potez tekoče tekme; ključi so vezani na igralca. */
 export const kljucOddaje = uid => `${IGRA}:nagrade:${uid}`, kljucStat = uid => `${IGRA}:statistika:${uid}`, kljucUvoda = uid => `${IGRA}:uvod:${uid}`, kljucDnevnika = uid => `${IGRA}:dnevnik:${uid}`;
-const KLICI = ['awardXp', 'reportGame', 'reportEvent', 'unlock', 'levelPlayed'];
+const KLICI = ['awardXp', 'reportGame', 'reportEvent', 'unlock', 'levelPlayed', 'submitScore'];
+/** Tolikokrat poskusi oddati rezultat na lestvico, če povezave ni; vmes počaka na naslednji obisk menija. */
+const POSKUSOV = 12;
 
 /** Je tekma vsaj za desetino krajša od privzete za iste ekipe (»Krajša tekma« ali ročno enako)? bot[i] = mesto od začetka vodi bot. */
 export function jeKratka(s, bot) {
@@ -97,6 +99,18 @@ export function nagradaMisije({ d, uspeh, potez, prva = false, novih = 0, vse = 
   return [['awardXp', xp, 'misija ' + d.id], ['reportGame', { won: true, players: 1 }], ...(dosezek ? [['unlock', dosezek]] : []), ...(vse ? [['unlock', VSE_ZVEZDICE]] : [])];
 }
 
+/* ---------- izzivi ---------- */
+export const XP_DNEVNI = 40, XP_NALOGA = 15, XP_ZVEZDICA = 5;
+/** Oddan dnevni izziv: seme lestvice je natanko dan (hub.dailySeed()), ker ga tako bere nadzorna plošča. Točk v reportGame ni: naloga score-3 šteje izločene nasprotnike. vse = podrtih vseh pet tarč, niz = dni zapored. */
+export function nagradaDnevnega({ dan, tock, v, strel, vse = false, niz = 1 }) {
+  return [['submitScore', tock, { seed: dan, meta: { v, strel } }], ['awardXp', XP_DNEVNI, 'dnevni izziv'], ['reportGame', { won: true, players: 1, daily: true }], ...(vse ? [['unlock', 'pet-od-petih']] : []), ...(niz >= 7 ? [['unlock', 'teden-v-hali']] : [])];
+}
+/** Rešena naloga z enim strelom; danes = prva rešitev te naloge danes. Brez novega ni nič. */
+export function nagradaNaloge({ id, prva = false, novih = 0, danes = false, vse = false }) {
+  const xp = (prva ? XP_NALOGA : 0) + XP_ZVEZDICA * (novih - (prva ? 1 : 0));
+  return [...(xp > 0 ? [['awardXp', xp, 'naloga ' + id]] : []), ...(danes ? [['reportGame', { won: true, players: 1 }]] : []), ...(vse ? [['unlock', 'ena-in-konec']] : [])];
+}
+
 /**
  * Oddaja. zapisi() korake takoj shrani (preživijo osvežitev), placaj() jih pokliče, ko igralec izid že vidi. Vsak se odčrta tik pred klicem, zato se nobeden ne ponovi.
  * shramba = shared/storage.js · lastna(oznaka) → { objava, moja } za karto igralca, sicer null · objavljena() → ali igra že oddaja v hub
@@ -107,12 +121,13 @@ export function createNagrade({ hub, shramba, objavljena, lastna = () => null })
   const pisi = v => shramba.save(kljucOddaje(uid()), v.slice(-NAJ));
   let vrsta = Promise.resolve();
   async function izprazni() {
+    const cakajo = new Set();                                                // rezultati, ki jih zdaj ni bilo mogoče oddati
     while (sme()) {
-      const vse = beri(), q = vse.find(x => x.t.length);
+      const vse = beri(), q = vse.find(x => x.t.length && !cakajo.has(x.k));
       if (!q) return;
-      const [ime, ...arg] = q.t.shift();
+      const korak = q.t.shift(), [ime, ...arg] = korak;
       pisi(vse);
-      if (KLICI.includes(ime)) try { await hub[ime](...arg); } catch (e) { console.warn(`${ime}:`, e); }
+      if (KLICI.includes(ime)) try { const r = await hub[ime](...arg); if (ime === 'submitScore' && !r) { const l = beri(), x = l.find(y => y.k === q.k); if (x && (x.n = (x.n || 0) + 1) < POSKUSOV) x.t.unshift(korak); pisi(l); cakajo.add(q.k); } } catch (e) { console.warn(`${ime}:`, e); }
     }
   }
   return {
@@ -132,6 +147,8 @@ export function createNagrade({ hub, shramba, objavljena, lastna = () => null })
       const t = nagradaMisije(o); if (!t || !sme() || beri().some(x => x.k === kljuc)) return 0;
       pisi([...beri(), { k: kljuc, t }]); return t[0][0] === 'awardXp' ? t[0][1] : 0;
     },
+    /** Že pripravljeni koraki (dnevni izziv, naloge) pod svojim ključem; vrne XP ali 0. */
+    zapisiKorake(kljuc, t) { if (!t?.length || !sme() || beri().some(x => x.k === kljuc)) return 0; pisi([...beri(), { k: kljuc, t }]); return t.find(x => x[0] === 'awardXp')?.[1] || 0; },
     /** Vse zvezdice so lahko skupaj šele, ko se združita dve napravi: dosežek se odda enkrat na napravo (hub ga podeli največ enkrat). */
     vseZvezdice() { const k = 'vse-zvezdice'; if (!sme() || shramba.load(`${kljucOddaje(uid())}:${k}`, false)) return; shramba.save(`${kljucOddaje(uid())}:${k}`, true); pisi([...beri(), { k, t: [['unlock', VSE_ZVEZDICE]] }]); this.placaj(); },
     placaj() { vrsta = vrsta.then(izprazni).catch(e => console.warn('nagrade:', e)); return vrsta; },

@@ -8,11 +8,11 @@ import { drugo, glasnostHTML, izbirnikHTML, kodaIz, kopiraj, narisiPredoglede } 
 import { najljubse } from './nagrade.js';
 import { gameAch } from '../../../shared/achievements.js';
 
-const ZAVIHKI = [['solo', 'Proti botom'], ['kampanja', 'Kampanja'], ['soba', 'V sobi'], ['tekma', 'Na eni napravi'], ['vadba', 'Vadba'], ['moje', 'Moji rezultati'], ['pravila', 'Pravila']];
+const ZAVIHKI = [['solo', 'Proti botom'], ['kampanja', 'Kampanja'], ['izzivi', 'Izzivi'], ['soba', 'V sobi'], ['tekma', 'Na eni napravi'], ['vadba', 'Vadba'], ['moje', 'Moji rezultati'], ['pravila', 'Pravila']];
 const cas = m => (m < 1 ? 1 : Math.round(m));
 
 export class Meni {
-  /** o: { esc, set: shranjene nastavitve (objekt), shrani(), tekma(cfg), vadba(cfg), ustvariSobo(), vSobo(koda), gost, naprava, vloga(v) = preklop v profil ali TV, obvesti(besedilo), uvod(), stat() → statistika, dosezeni() → Set ključev, objavljena(), skupnost: play/skupnost.js ali nič }; tekma in vadba dobita še izbiro karte */
+  /** o: { esc, set: shranjene nastavitve (objekt), shrani(), tekma(cfg), vadba(cfg), ustvariSobo(), vSobo(koda), gost, naprava, vloga(v) = preklop v profil ali TV, obvesti(besedilo), uvod(), stat() → statistika, dosezeni() → Set ključev, objavljena(), oprema: povezava v trgovino ali nič, skupnost: play/skupnost.js ali nič }; tekma in vadba dobita še izbiro karte */
   constructor(el, o) {
     this.el = el; this.o = o; this.zavihek = o.naprava ? 'soba' : 'solo'; this._c = {};
     el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (b.type === 'submit') e.preventDefault(); this.klik(b); });
@@ -34,7 +34,7 @@ export class Meni {
   klik(b) {
     const { a, v, k } = b.dataset;
     if (b.closest('[data-skupnost]')) return;                          // svoj del ureja play/skupnost.js
-    if (this.o.kampanja?.klik(a, v)) return;
+    if (this.o.kampanja?.klik(a, v) || this.o.izzivi?.klik(a, v)) return;
     if (a === 'zavihek') { this.zavihek = v; this.risi(); scrollTo(0, 0); }
     else if (a === 'post') this.spremeni(r => { r.postavitev = v; });
     else if (a === 'izb') this.spremeni(r => { r[k] = +v; });
@@ -69,6 +69,7 @@ export class Meni {
   }
   solo() { return this.predlog() + this.tekma(true); }
   kampanja() { return this.o.kampanja.html(); }
+  izzivi() { return this.o.izzivi.html(); }
   /** Predlog kampanje nad igro proti botom, dokler je kaj odprtega. */
   predlog() { const p = this.o.kampanja?.predlog; return p && this.o.uvodViden() ? `<section class="mg-card al-predlog"><span><b>${p.zacetek ? 'Novo: kampanja' : 'Nadaljuj v kampanji'}</b><small>${p.id} ${this.o.esc(p.ime)}</small></span><button type="button" class="mg-btn mg-btn--small mg-btn--cyan" data-a="zavihek" data-v="kampanja">Kampanja</button></section>` : ''; }
   tekma(solo = false) {
@@ -134,10 +135,10 @@ export class Meni {
   }
   risi() {
     const y = scrollY, f = document.activeElement?.dataset;
-    this.el.innerHTML = `<section class="mg-card mg-card--glow mg-cover al-hero"><div class="mg-cover__icon" aria-hidden="true">🚀</div><h1 class="mg-title">Aluminijada</h1><p>Letne igre med obrati. Pomeri, upoštevaj veter in razstreli tla pod nasprotniki.</p></section>
-      <div class="mg-tabs al-zavihki" role="tablist">${ZAVIHKI.filter(([id]) => id !== 'kampanja' || this.o.kampanja).map(([id, ime]) => `<button type="button" class="mg-tab" role="tab" aria-selected="${this.zavihek === id}" data-a="zavihek" data-v="${id}">${ime}</button>`).join('')}</div>${this[this.zavihek]()}`;
+    this.el.innerHTML = `<section class="mg-card mg-card--glow mg-cover al-hero"><div class="mg-cover__icon" aria-hidden="true">🚀</div><h1 class="mg-title">Aluminijada</h1><p>Letne igre med obrati. Pomeri, upoštevaj veter in razstreli tla pod nasprotniki.</p>${this.o.oprema ? `<a class="mg-btn mg-btn--small mg-btn--ghost al-oprema" href="${this.o.oprema}" title="Dodatki na čeladi in pokali v trgovini">👕 Oprema</a>` : ''}</section>
+      <div class="mg-tabs al-zavihki" role="tablist">${ZAVIHKI.filter(([id]) => !['kampanja', 'izzivi'].includes(id) || this.o[id]).map(([id, ime]) => `<button type="button" class="mg-tab" role="tab" aria-selected="${this.zavihek === id}" data-a="zavihek" data-v="${id}">${ime}</button>`).join('')}</div>${this[this.zavihek]()}`;
     const sk = this.el.querySelector('[data-skupnost]'); if (sk) this.o.skupnost.vstavi(sk, { izbrana: this.zavihek === 'vadba' ? this.v.map : this.c.map, izberi: id => this.spremeniKarto(r => { r.map = id; }) });
-    narisiPredoglede(this.el); if (this.zavihek === 'kampanja') this.o.kampanja?.poIzrisu(this.el);
+    narisiPredoglede(this.el); if (['kampanja', 'izzivi'].includes(this.zavihek)) this.o[this.zavihek]?.poIzrisu(this.el);
     scrollTo(0, y);
     if (f?.a) [...this.el.querySelectorAll(`[data-a="${f.a}"]`)].find(b => b.dataset.v === f.v && b.dataset.k === f.k)?.focus({ preventScroll: true });
   }

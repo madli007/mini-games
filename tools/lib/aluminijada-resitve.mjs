@@ -1,5 +1,6 @@
 /* ALUMINIJADA — rešitve misij brez boja: kratka navodila (hodi do x, ustreli, zaniha), iz katerih orodje posname vnose. Strele poišče samo, z istim motorjem kot igra. */
 import { misija, nastavitveMisije } from '../../games/aluminijada/data/kampanja/index.js';
+import { naloga } from '../../games/aluminijada/data/naloge.js';
 import { karta } from '../../games/aluminijada/data/maps/index.js';
 import { clone, createGame } from '../../games/aluminijada/engine/state.js';
 import { step } from '../../games/aluminijada/engine/step.js';
@@ -9,8 +10,10 @@ import { potezaBota } from '../../games/aluminijada/engine/bots.js';
 import { hoja, okolje, zamahi } from '../../games/aluminijada/engine/pot.js';
 import { DESNO, DOL, GOR, LEVO, SKOK } from '../../games/aluminijada/engine/unit.js';
 
+import { najdiStrel, ODDANE, ukazi } from './aluminijada-naloge.mjs';
+
 export class Resevalec {
-  constructor(id) { const c = nastavitveMisije(misija(id)); this.s = createGame(karta(c.map), c); this.zapis = createZapis(); this.boti = c.teams.map(t => t.bot); this.spomin = c.teams.map(() => ({})); this.naPotezo(); }
+  constructor(id) { const c = nastavitveMisije(misija(id) || naloga(id)); this.s = createGame(karta(c.map), c); this.zapis = createZapis(); this.boti = c.teams.map(t => t.bot); this.spomin = c.teams.map(() => ({})); this.naPotezo(); }
   get u() { return activeUnit(this.s); }
   daj(v) { if (this.s.stage === 'konec') return; zapisi(this.zapis, v); const u = this.u; if (u) this.zadnji = { x: u.x, y: u.y }; step(this.s, v); }
   /** Do naslednje igralčeve poteze; vmes odigra poteze botov, tako da so tudi te v posnetku. */
@@ -111,6 +114,10 @@ RESITVE['2-2'] = {
   1: g => g.isci('kolut', s => (s.misija.z & 1) && s.misija.z < 7, { a: [-60, 240], p: [10, 100] }),
   3: g => g.isci('kolut', s => s.misija.z === 7, { a: [-60, 240], p: [20, 100], da: 5, dp: 2 }),
 };
+for (const id of ODDANE) {
+  const resi = k => g => { const q = najdiStrel(g.s, id, k); if (!q) throw new Error('strela z oknom ni'); for (const c of ukazi(id, q)) { for (let i = 0; i < 1500 && g.s.stage !== 'poteza' && g.s.stage !== 'konec'; i++) g.daj(null); g.daj({ m: 0, c }); } };
+  RESITVE[id] = { 1: resi(1), 3: resi(3) };
+}
 /** Okno strela pri strelskih misijah: za vsak strel iz rešitve za ★★★. */
 export function oknoStrela() {
   for (const id of ['1-2', '1-3', '2-2', '3-3']) {

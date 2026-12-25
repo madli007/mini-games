@@ -182,11 +182,11 @@ export const CATALOG = [
    ===================================================================== */
 
 /** Sloti po igrah (vrstni red = podzavihki v trgovini). */
-export const GAME_SLOTS = { skoki: ['suit', 'helmet', 'skis', 'flag'], herodle: ['theme', 'reveal'], patrulja: ['plane', 'trail', 'loop'], kolo: ['wheel', 'outfit', 'trail'], motorist: ['bike', 'helmet', 'suit', 'trail'], jamar: ['outfit', 'club', 'trail'], arkana: ['back', 'mat', 'sleeve'], 'optikova-hisa': ['drzalo'] };
-export const GAME_NAMES = { skoki: 'Smučarski skoki', herodle: 'Herodle', patrulja: 'Letalska patrulja', kolo: 'Kamnito kolo', motorist: 'Motorist', jamar: 'Jamar', arkana: 'Arkana', 'optikova-hisa': 'Optikova hiša' };
-export const GAME_ICONS = { skoki: '🎿', herodle: '🦸', patrulja: '✈️', kolo: '🪨', motorist: '🏍️', jamar: '🍖', arkana: '🌙', 'optikova-hisa': '🔎' };
-export const GAME_SLOT_LABEL = { suit: 'Dresi', helmet: 'Čelade', skis: 'Smuči', flag: 'Zastavice', theme: 'Teme', reveal: 'Razkritja', plane: 'Letala', trail: 'Sledi', loop: 'Salti', wheel: 'Kolesa', outfit: 'Krzna', bike: 'Motorji', club: 'Kiji', back: 'Hrbtišča', mat: 'Podlage', sleeve: 'Ovitki', drzalo: 'Držala' };
-export const GAME_SLOT_ONE = { suit: 'dres', helmet: 'čelada', skis: 'smuči', flag: 'zastavica', theme: 'tema', reveal: 'razkritje', plane: 'letalo', trail: 'sled', loop: 'salto', wheel: 'kolo', outfit: 'krzno', bike: 'motor', club: 'kij', back: 'hrbtišče', mat: 'podlaga', sleeve: 'ovitek', drzalo: 'držalo' };
+export const GAME_SLOTS = { skoki: ['suit', 'helmet', 'skis', 'flag'], herodle: ['theme', 'reveal'], patrulja: ['plane', 'trail', 'loop'], kolo: ['wheel', 'outfit', 'trail'], motorist: ['bike', 'helmet', 'suit', 'trail'], jamar: ['outfit', 'club', 'trail'], arkana: ['back', 'mat', 'sleeve'], 'optikova-hisa': ['drzalo'], aluminijada: ['helmet', 'trophy'] };
+export const GAME_NAMES = { skoki: 'Smučarski skoki', herodle: 'Herodle', patrulja: 'Letalska patrulja', kolo: 'Kamnito kolo', motorist: 'Motorist', jamar: 'Jamar', arkana: 'Arkana', 'optikova-hisa': 'Optikova hiša', aluminijada: 'Aluminijada' };
+export const GAME_ICONS = { skoki: '🎿', herodle: '🦸', patrulja: '✈️', kolo: '🪨', motorist: '🏍️', jamar: '🍖', arkana: '🌙', 'optikova-hisa': '🔎', aluminijada: '🚀' };
+export const GAME_SLOT_LABEL = { suit: 'Dresi', helmet: 'Čelade', skis: 'Smuči', flag: 'Zastavice', theme: 'Teme', reveal: 'Razkritja', plane: 'Letala', trail: 'Sledi', loop: 'Salti', wheel: 'Kolesa', outfit: 'Krzna', bike: 'Motorji', club: 'Kiji', back: 'Hrbtišča', mat: 'Podlage', sleeve: 'Ovitki', drzalo: 'Držala', trophy: 'Pokali' };
+export const GAME_SLOT_ONE = { suit: 'dres', helmet: 'čelada', skis: 'smuči', flag: 'zastavica', theme: 'tema', reveal: 'razkritje', plane: 'letalo', trail: 'sled', loop: 'salto', wheel: 'kolo', outfit: 'krzno', bike: 'motor', club: 'kij', back: 'hrbtišče', mat: 'podlaga', sleeve: 'ovitek', drzalo: 'držalo', trophy: 'pokal' };
 
 const sk = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `skoki-${slot}-${key}`, kind: 'game', game: 'skoki', slot, name, desc, rarity, price, unlock, value });
 const ACH = a => ({ achievement: 'skoki:' + a });
@@ -198,6 +198,8 @@ const KL_ACH = a => ({ achievement: 'kolo:' + a });
 const mo = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `motorist-${slot}-${key}`, kind: 'game', game: 'motorist', slot, name, desc, rarity, price, unlock, value });
 const MO_ACH = a => ({ achievement: 'motorist:' + a });
 const ja = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `jamar-${slot}-${key}`, kind: 'game', game: 'jamar', slot, name, desc, rarity, price, unlock, value });
+const al = (slot, key, name, desc, rarity, price, unlock, icon, anim) => ({ id: `aluminijada-${slot}-${key}`, kind: 'game', game: 'aluminijada', slot, name, desc, rarity, price, unlock, value: { key, icon }, ...(anim ? { anim } : {}) });
+const AL_ACH = a => ({ achievement: 'aluminijada:' + a });
 const JA_ACH = a => ({ achievement: 'jamar:' + a });
 /** Arkana: value.key izbere risbo hrbtišča (ui/card.js BACKS) oz. razred podlage/ovitka (.ak-mat--key, .ak-sl--key v game.css).
     currency 'iskre': plača se samo z iskrami ✦ iz Arkane (strežnik), nikoli v dnevni ponudbi. */
@@ -372,6 +374,28 @@ export const GAME_ITEMS = [
   oh('baker', 'Bakreno držalo', 'Topel baker z zeleno patino na robu.', R, 280, null, '🪙', '#c46a3c', '#f2a878', '#2f6f5e'),
   oh('emajl', 'Emajlirano držalo', 'Kobaltno moder emajl z zlatim robom.', E, 600, null, '💙', '#2f55b8', '#e8c869', '#172a66'),
   oh('vajenec', 'Vajenčevo držalo', 'Dosežek: rešenih vseh 12 sob.', E, 0, { achievement: 'optikova-hisa:kampanja' }, '🏅', '#e8dcc0', '#fffaf0', '#c79a45'),
+  // Aluminijada — dodatek na čeladi in pokal: { key, icon }, risbe v games/aluminijada/view/oprema.js (samo videz; barva in znak obrata ostaneta)
+  al('helmet', 'nausniki', 'Naušniki', 'V hali je glasno. Tudi brez raket.', C, 60, null, '🎧'),
+  al('helmet', 'svetilka', 'Naglavna svetilka', 'Za nočno izmeno in temne rove.', C, 80, null, '🔦'),
+  al('helmet', 'svincnik', 'Svinčnik za ušesom', 'Mojster brez svinčnika ni mojster.', C, 100, null, '✏️'),
+  al('helmet', 'ocala', 'Zaščitna očala', 'Na čeladi, kjer najbolj pomagajo.', C, 120, null, '🥽'),
+  al('helmet', 'maska', 'Varilska maska', 'Dvignjena, da vidiš, kam meriš.', R, 250, null, '👨‍🏭'),
+  al('helmet', 'zimska', 'Zimska kapa', 'Pletena, s cofom, čez čelado.', R, 280, null, '🧶'),
+  al('helmet', 'propeler', 'Propeler', 'Vrti se. Letiš zaradi njega ne.', R, 320, null, '🚁', true),
+  al('helmet', 'kuharska', 'Kuharska kapa', 'Danes se kuha talina.', E, 700, null, '👨‍🍳'),
+  al('helmet', 'trnek', 'Trnek z malico', 'Dosežek: končaj 1. poglavje kampanje. Sendvič, ki ga nikoli ne ujameš.', C, 0, AL_ACH('prvi-siht'), '🎣'),
+  al('helmet', 'talina', 'Lonček taline', 'Dosežek: končaj 2. poglavje kampanje. Previdno, vroče.', R, 0, AL_ACH('ogenj-v-peci'), '🫕'),
+  al('helmet', 'antena', 'Antena', 'Dosežek: končaj 4. poglavje kampanje. Signal je odličen.', R, 0, AL_ACH('sistem-spet-dela'), '📡'),
+  al('helmet', 'venec', 'Lovorov venec', 'Dosežek: končaj celo kampanjo.', E, 0, AL_ACH('velika-rja'), '🌿'),
+  al('trophy', 'skodelica', 'Kositrna skodelica', 'Za drugo mesto in za prvo kavo.', C, 60, null, '☕'),
+  al('trophy', 'matica', 'Zlata matica', 'Drži skupaj cel obrat.', C, 120, null, '🔩'),
+  al('trophy', 'ingot', 'Kristalni ingot', 'Najčistejša šarža leta.', R, 280, null, '🧊'),
+  al('trophy', 'kovicnik', 'Zlati kovičnik', 'Ne strelja več, samo še sveti.', R, 320, null, '🏅'),
+  al('trophy', 'lonec', 'Zlati livarski lonec', 'Poln do roba in še topel.', E, 700, null, '⚱️'),
+  al('trophy', 'rondela', 'Vrteča se rondela', 'Odbija poglede, ne raket.', E, 900, null, '💿', true),
+  al('trophy', 'vabilo', 'Vabilo Mojstra Oksida', 'Dosežek: končaj celo kampanjo. Zapečateno z rjo.', R, 0, AL_ACH('velika-rja'), '💌'),
+  al('trophy', 'zvezdni', 'Zvezdni pokal', 'Dosežek: osvoji vse zvezdice v kampanji.', L, 0, AL_ACH('devetdeset-zvezdic'), '🌟'),
+  al('trophy', 'puscice', 'Pet puščic', 'Dosežek: v dnevnem izzivu podri vseh pet tarč.', R, 0, AL_ACH('pet-od-petih'), '🎯'),
 ];
 /* eslint-enable max-len */
 

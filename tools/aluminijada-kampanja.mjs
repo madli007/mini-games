@@ -3,12 +3,13 @@
         igralčevo ekipo vodi bot: uspeh, zvezdice, krogi, trajanje za človeka in čakanje na bote
         --tezavnost sami: igralec vsako potezo takoj konča — koliko opravijo zavezniki brez njega
    … --resitve            predvaja posnete rešitve iz tests/aluminijada-misije/ (dvakrat, isti odtis) in pove, katera ne drži več
-   … --posnemi [1-1,…]    znova posname rešitve po navodilih v tools/lib/aluminijada-resitve.mjs (po spremembi motorja, kart ali misij)
+   … --posnemi [1-1,…]    znova posname rešitve po navodilih v tools/lib/aluminijada-resitve.mjs (po spremembi motorja, kart ali misij; naloge n-1 … n-12 imajo zahtevano okno strela)
    … --okno               strelske misije: za koliko se smeta spremeniti kot in moč, da strel še uspe */
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { MISIJE, misija, nastavitveMisije } from '../games/aluminijada/data/kampanja/index.js';
+import { NALOGE, naloga } from '../games/aluminijada/data/naloge.js';
 import { karta } from '../games/aluminijada/data/maps/index.js';
 import { createGame } from '../games/aluminijada/engine/state.js';
 import { odigrajPotezo } from '../games/aluminijada/engine/bots.js';
@@ -46,10 +47,10 @@ async function boji() {
 /* ---------- rešitve ---------- */
 const pot = (id, k) => new URL(`${id}-${k}.json`, DOM);
 /** Predvaja posnetek; vrne { z, odtis, konec }. */
-export function predvajaj(r) { const c = nastavitveMisije(misija(r.misija)), s = createGame(karta(c.map), c); for (const v of vnosi(r.zapis)) step(s, v); for (let i = 0; i < 3000 && s.stage !== 'konec'; i++) step(s, null); return { z: s.misija.z, odtis: hashGame(s), konec: s.stage === 'konec', potez: s.misija.st.potez }; }
+export function predvajaj(r) { const c = nastavitveMisije(misija(r.misija) || naloga(r.misija)), s = createGame(karta(c.map), c); for (const v of vnosi(r.zapis)) step(s, v); for (let i = 0; i < 3000 && s.stage !== 'konec'; i++) step(s, null); return { z: s.misija.z, odtis: hashGame(s), konec: s.stage === 'konec', potez: s.misija.st.potez }; }
 function resitve() {
   let napak = 0;
-  for (const m of MISIJE.filter(q => !BOJNE.includes(q.vrsta))) for (const k of [1, 3]) {
+  for (const m of [...MISIJE.filter(q => !BOJNE.includes(q.vrsta)), ...NALOGE]) for (const k of [1, 3]) {
     if (!existsSync(pot(m.id, k))) { console.log(`✘ ${m.id} za ${k === 1 ? '★' : '★★★'}: ni posnetka`); napak++; continue; }
     const r = JSON.parse(readFileSync(pot(m.id, k), 'utf8')), a = predvajaj(r), b = predvajaj(r), ok = a.konec && a.odtis === b.odtis && a.odtis === r.odtis && (k === 1 ? a.z & 1 : a.z === 7);
     console.log(`${ok ? '✔' : '✘'} ${m.id} za ${k === 1 ? '★  ' : '★★★'}: z ${a.z}, ${a.potez} potez${a.odtis === r.odtis ? '' : ', odtis je drugačen (posnemi znova)'}`); if (!ok) napak++;

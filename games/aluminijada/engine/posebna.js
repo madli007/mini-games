@@ -3,7 +3,7 @@ import { cos, sin } from './trig.js';
 import { at, ray, JEKLO } from './terrain.js';
 import { bodyDist, dig, push, spawn } from './shots.js';
 import { hitItem, itemDist } from './items.js';
-import { MID } from './unit.js';
+import { MID, nedotakljiv } from './unit.js';
 
 /* ---------- Termit ---------- */
 /** Izstrelek se je dotaknil: vname se in gori navzdol do globine, jekla ali vode. */
@@ -19,7 +19,7 @@ export function zge(s, q, w, ev) {
   if (q.kop <= q.y && (q.kop < q.do || !q.kopal)) { const y2 = Math.min(q.kop + kos, q.do); dig(s, { k: 'rov', x: q.x, y: q.kop, x2: q.x, y2, r: R, p: 1 }); q.kop = y2 + (y2 === q.do ? 1 : 0); q.kopal = 1; }
   const hits = [];
   for (const u of s.units) {
-    if (u.m === 'ven' || q.z.includes(u.id) || bodyDist(u, q.x, q.y) > w.reach) continue;
+    if (u.m === 'ven' || nedotakljiv(s, u) || q.z.includes(u.id) || bodyDist(u, q.x, q.y) > w.reach) continue;
     q.z.push(u.id); u.dmg += w.dmg; hits.push([u.id, w.dmg]); push(s, u, u.x >= q.x ? w.odriv : -w.odriv, -w.odriv);
   }
   for (const i of s.items) if (itemDist(i, q.x, q.y) <= R) hitItem(s, i, ev);

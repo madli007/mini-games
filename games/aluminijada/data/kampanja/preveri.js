@@ -7,8 +7,9 @@ import { at, build } from '../../engine/terrain.js';
 import { free } from '../../engine/unit.js';
 
 const CILJI = ['izloci', 'poberi', 'pridi', 'resi', 'varuj', 'prezivi', 'zgoraj'], POGOJI = ['brez-izgub', 'izgub', 'potez', 'krog', 'cas', 'brez-padca', 'tekocina', 'zdravje', 'zaboji', 'izlocen', 'izloceni', 'sodi', 'brez-skode', 'reseni', 'zgoraj', 'sam'];
-const S_STEVILOM = ['izgub', 'potez', 'krog', 'cas', 'tekocina', 'zdravje', 'zaboji', 'sodi', 'reseni', 'zgoraj', 'sam'], KO = ['krog', 'izlocen', 'izlocenih', 'resenih', 'zdravje', 'cilj'], DEJANJA = ['napis', 'zaboj', 'zaloga', 'okrepitev', 'gladina', 'veter', 'poseg', 'konec'];
+const S_STEVILOM = ['izgub', 'potez', 'krog', 'cas', 'tekocina', 'zdravje', 'zaboji', 'sodi', 'reseni', 'zgoraj', 'sam'], KO = ['krog', 'izlocen', 'izlocenih', 'resenih', 'zdravje', 'cilj'], DEJANJA = ['napis', 'zaboj', 'zaloga', 'okrepitev', 'gladina', 'veter', 'poseg', 'konec', 'umakni'];
 
+/** Naloge z enim strelom (n-1) in dnevni izziv (d:2026-12-25) nimajo pogovora. */
 export function preveriMisijo(d, map) {
   const n = [], ne = (da, t) => { if (!da) n.push(`${d?.id}: ${t}`); };
   if (!map) return [`${d?.id}: karte ${d?.karta} ni`];
@@ -18,8 +19,8 @@ export function preveriMisijo(d, map) {
     ne(!e.vr || Object.hasOwn(ENOTE, e.vr), `neznana enota ${e.vr} (${kje})`); ne(!e.obrat || Object.hasOwn(OBRAT, e.obrat), `neznan obrat ${e.obrat} (${kje})`); for (const w of e.or || []) orozje(w, kje); if (!(e.x > 5 && e.x < map.W - 5 && e.y > 0)) { ne(0, `enota izven karte (${kje})`); return; }
     ne(free(T, e.x, e.y), `enota v tleh pri ${e.x}, ${e.y} (${kje})`); let y = e.y; while (y < map.H && free(T, e.x, y + 1)) y++; ne(y - e.y <= 40, `enota visi v zraku pri ${e.x}, ${e.y} (${kje})`); ne(y < map.voda - 9, `enota v tekočini pri ${e.x} (${kje})`);
   };
-  ne(/^\d-\d$/.test(d.id), 'neveljavna oznaka'); for (const k of ['ime', 'vrsta', 'seme', 'opis', 'namig']) ne(typeof d[k] === 'string' && d[k], 'manjka ' + k);
-  ne(d.pogovor?.prej?.length >= 2 && d.pogovor.prej.length <= 5 && d.pogovor.potem?.length >= 2 && d.pogovor.potem.length <= 5, 'pogovor mora imeti 2–5 vrstic');
+  const izziv = /^(n-\d{1,2}|d:\d{4}-\d{2}-\d{2})$/.test(d.id); ne(izziv || /^\d-\d$/.test(d.id), 'neveljavna oznaka'); if (izziv) ne(d.pravila?.strelisce?.veter?.length === d.pravila.najPotez, 'veter mora biti za vsak strel'); for (const k of ['ime', 'vrsta', 'seme', 'opis', 'namig']) ne(typeof d[k] === 'string' && d[k], 'manjka ' + k);
+  if (!izziv) ne(d.pogovor?.prej?.length >= 2 && d.pogovor.prej.length <= 5 && d.pogovor.potem?.length >= 2 && d.pogovor.potem.length <= 5, 'pogovor mora imeti 2–5 vrstic');
   ekipe.forEach((t, i) => {
     const kje = i ? t.obrat : 'jaz'; ne(t.enote.length > 0 || okrepitve.some(a => a.ekipa === i), 'ekipa brez enot: ' + kje); for (const e of [t, ...okrepitve.filter(a => a.ekipa === i)].flatMap(q => q.enote)) { const or = e.or || ENOTE[e.vr]?.orozja; ne(!or || or.some(w => t.zaloga?.[w] != null), `enota ${e.vr || 'kovinar'} nima nobenega svojega orožja (${kje})`); } for (const w of Object.keys(t.zaloga || {})) orozje(w, kje); for (const e of t.enote) enota(e, kje);
     if (!i) return; ne(Object.hasOwn(OBRAT, t.obrat), 'neznan obrat ' + t.obrat); ne(t.miruje || (Object.hasOwn(TEZAVNOST, t.bot?.t || '') && Object.hasOwn(ZNACAJI, t.bot.z || '')), 'ekipa brez bota: ' + kje); if (t.bot?.cilj) ne(oznake.has(t.bot.cilj), 'bot kaže na neznano enoto');

@@ -39,6 +39,12 @@ export class Reziser {
     for (let i = 0; i < 360; i++) { const r = flyShot(p, s); if (r) return { x: r.x, y: r.y }; }
     return { x: p.x, y: p.y };
   }
+  /** Strelišče: strelec in tarče v istem kadru; če ne gre, je strelec ob robu na nasprotni strani. Vrne povečavo. */
+  strelisce(s, u, cam) {
+    let a = u.x, b = u.x, c = u.y, d = u.y; for (const v of s.units) if (v.vr === 'tarca' && v.m !== 'ven') { a = Math.min(a, v.x); b = Math.max(b, v.x); c = Math.min(c, v.y); d = Math.max(d, v.y); }
+    const w = cam.w / cam.base, h = (cam.h - cam.inset * 2) / cam.base, auto = Math.max(0.56, Math.min(1, w / (b - a + 150), h / (d - c + 190))), pol = w / 2 / auto - 60, m = (a + b) / 2;
+    cam.follow(Math.max(u.x - pol, Math.min(u.x + pol, m)), (c + d) / 2 - 30, 4.5); return auto;
+  }
   gledaj(s, cam, dt) {
     const u = activeUnit(s), q = s.stage === 'umik' ? s.shots.find(v => WEAPON[v.w].kind !== 'odlozeno') : s.shots[0], fly = s.units.find(v => v.m === 'leti');
     let auto = 1;
@@ -58,6 +64,7 @@ export class Reziser {
       if (this.fokus && !(fly && this.fokus.t < 0.6)) { auto = 1.12; cam.follow(this.fokus.x, this.fokus.y - 24, 6); }
       else if (!fly && s.stage === 'umiritev' && s.items.some(i => i.t > 0)) { const i = s.items.find(v => v.t > 0); cam.follow(i.x, i.y - 30, 5); }
       else if (fly) cam.follow(fly.x, fly.y - 20, 7);
+      else if (u && s.misija?.str && s.stage !== 'umiritev') auto = this.strelisce(s, u, cam);
       else if (u && s.stage !== 'umiritev') cam.follow(u.x + (u.m === 'vrv' ? u.vx * 0.15 : u.dir * 25), u.y - 40, u.m === 'vrv' ? 7 : 4.5);
       if (s.stage === 'priprava' && !this.prosto) cam.manual = false;
     }

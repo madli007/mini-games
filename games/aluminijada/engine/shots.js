@@ -6,7 +6,7 @@ import { apply, at, normal, prejsnja, ray, KOVINA, JEKLO } from './terrain.js';
 import { prestrezi, vZidu } from './zid.js';
 import { hitItem, inItem, itemDist } from './items.js';
 import { delezOdriva } from '../data/kampanja/enote.js';
-import { toAir, BODY_H, BODY_W, MID } from './unit.js';
+import { nedotakljiv, toAir, BODY_H, BODY_W, MID } from './unit.js';
 
 const DT = 1 / 60, HALF = BODY_W / 2;
 /** Razdalja od točke do najbližje točke kovinarja. */
@@ -187,7 +187,7 @@ export const damageOf = (w, q) => (w.dmgMin ? Math.round(w.dmgMin + (w.dmg - w.d
 export function explode(s, x, y, w, ev, dmg = w.dmg, dobil = null) {
   const hits = [];
   for (const u of s.units) {
-    if (u.m === 'ven') continue;
+    if (u.m === 'ven' || nedotakljiv(s, u)) continue;
     const d = bodyDist(u, x, y);
     if (d >= w.reach) continue;
     const f = 1 - d / w.reach; let n = d <= 6 ? dmg : Math.round(dmg * f);

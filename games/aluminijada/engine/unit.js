@@ -5,6 +5,8 @@ import { at, normal, LED } from './terrain.js';
 
 export const LEVO = 1, DESNO = 2, SKOK = 4, GOR = 8, DOL = 16;
 export const BODY_W = 12, BODY_H = 22, MID = 11;
+/** Na strelišču (misija.js) igralca nič ne poškoduje in ne premakne: vsak strel gre z istega mesta. */
+export const nedotakljiv = (s, u) => !!s.misija?.str && u.team === 0;
 const DT = 1 / 60;
 /** Polovična širina telesa po vrsticah od stopal navzgor (zaobljeno spodaj in zgoraj). */
 const HW = [2, 3, 4, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5, 5, 4, 3];

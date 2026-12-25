@@ -2,6 +2,7 @@
 import { hub, ui } from '../../../shared/hub.js';
 import * as S from '../../../shared/storage.js';
 import { OBRATI, OBRAT, STRANI } from '../data/obrati.js';
+import { opremaOd } from '../view/oprema.js';
 import { TEZAVNOSTI, TEZAVNOST } from '../data/boti.js';
 import { beri, dodajLastno, karta, register } from '../data/maps/index.js';
 import { jeOznakaLastne } from '../engine/lastna.js';
@@ -199,7 +200,7 @@ export function createSoba({ el, zaslon, meni, moznosti, slabo = null, nagrade, 
     // karta tekoče tekme ostane na tej napravi do konca, da jo ima tudi po osvežitvi
     if (jeOznakaLastne(id)) { avtorVSobi(id); register.pripni('tekma', id); S.save(kljucKarte(), { z: register.zapis(id), m: register.meta(id) }, 'session'); } else register.pripni('tekma', null);
     try {
-      tekma = new Tekma({ seed: seja.gid, map: seja.s.map, teams: seja.sedezi }, { exit: zapusti, lobi: pokaziLobby, again: nova, menja: () => spremenljiva(nast?.map), nastavi: m.nastavi, pojasnilo: m.pojasnilo, nagrada: () => { nagrade.placaj(); return xp; }, konec: host, tvNapis: () => `Novo tekmo začne ${ime(vodilni())} · koda sobe ${room.code}` }, { debug: m.debug, zvok: m.zvok, zvokKrm: m.zvokKrm, gumbi: m.gumbi, kakovost: m.kakovost, ozadja: m.ozadja, glasnost: m.glasnost, soba: seja, zaslon: vloga() });
+      tekma = new Tekma({ seed: seja.gid, map: seja.s.map, teams: seja.sedezi }, { exit: zapusti, lobi: pokaziLobby, again: nova, menja: () => spremenljiva(nast?.map), nastavi: m.nastavi, pojasnilo: m.pojasnilo, nagrada: () => { nagrade.placaj(); return xp; }, konec: host, oprema: () => { const q = room?.seatPlayers() || []; return seja.sedezi.map((x, i) => (seja.boti[i] ? null : opremaOd(q.find(p => p.id === x.uid)?.equipped))); }, tvNapis: () => `Novo tekmo začne ${ime(vodilni())} · koda sobe ${room.code}` }, { debug: m.debug, zvok: m.zvok, zvokKrm: m.zvokKrm, gumbi: m.gumbi, kakovost: m.kakovost, ozadja: m.ozadja, glasnost: m.glasnost, soba: seja, zaslon: vloga() });
       if (m.debug) window.alu = tekma;
     } catch (e) { console.error(e); ui.toast('Tekme ni bilo mogoče prikazati. Naprava mora podpirati WebGL.'); zapusti(); }
   }

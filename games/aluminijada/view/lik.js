@@ -1,5 +1,6 @@
 /* ALUMINIJADA — lik.js: sestavi kovinarja iz delov (deli.js) po drži (gib.js) in ga doda v sveženj ploščic. */
 import { sklep } from './gib.js';
+import { narisi } from './oprema.js';
 
 const mul = (m, a, b, c, d, e, f) => [m[0] * a + m[2] * b, m[1] * a + m[3] * b, m[0] * c + m[2] * d, m[1] * c + m[3] * d, m[0] * e + m[2] * f + m[4], m[1] * e + m[3] * f + m[5]];
 const tr = (m, x, y, r = 0) => { const c = Math.cos(r), s = Math.sin(r); return mul(m, c, s, -s, c, x, y); };
@@ -7,7 +8,7 @@ const tocka = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[
 
 /**
  * @param {import('./serija.js').Serija} S sveženj
- * @param {{x:number, y:number, dir:number, ekipa:string, zdravje:number, vrv?:[number, number]|null, blisk?:number, a?:number, obraz?:string}} o  zdravje 0–1, vrv = točka, proti kateri drži
+ * @param {{x:number, y:number, dir:number, ekipa:string, zdravje:number, vrv?:[number, number]|null, blisk?:number, a?:number, obraz?:string, kapa?:string|null, cas?:number}} o  zdravje 0–1, vrv = točka, proti kateri drži, kapa = dodatek na čeladi (oprema.js)
  */
 export function lik(S, p, o) {
   const k = 1 + (o.blisk || 0) * 2.2, c = [k, k, k, o.a ?? 1];
@@ -35,7 +36,7 @@ export function lik(S, p, o) {
   if (o.zdravje < 0.65) S.del('prah', mul(G, 0.85, 0, 0, 0.85, 0.4, 0.6), [1, 1, 1, Math.min(1, (0.7 - o.zdravje) * 2)]);
   if (o.zdravje < 0.55) kos('obliz', mul(G, 0.62, 0, 0, 0.62, -1.4, 2.1));
   if (o.zdravje < 0.3) kos('povoj', mul(G, 0.98, 0, 0, 0.9, 0, -1.5));
-  kos('celada:' + o.ekipa, tr(G, -0.1, -1.7, -0.05));
+  const C = tr(G, -0.1, -1.7, -0.05); kos('celada:' + o.ekipa, C); if (o.kapa) narisi(S, 'kapa', o.kapa, C, c, o.cas);
   let ustje = null;
   if (p.orozje) {
     const w = p.orozje, W = tr(M, w.x, w.y, w.rot);
