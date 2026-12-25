@@ -3,7 +3,7 @@
 Potezna topniška bitka malih kovinarjev iz obratov Impola in Alcada: uničljiv teren, veter, vrv, voda. Načrt serije in pravila:
 [`prompts/aluminijada/NACRT.md`](../../prompts/aluminijada/NACRT.md). Igra je od 24. 12. 2026 `"live"`.
 
-**Stanje (faza 14a):** dvanajst prizorišč; cela kampanja (pet poglavij, 30 misij, pet šefov, konec zgodbe); uvod za prvi obisk, nagrade, dosežki in statistika; cela tekma proti 1–9 botom ali za 2–10 ekip na eni napravi (vsi proti vsem, po straneh, skupaj proti botom; prazna mesta lahko vodijo boti) ali v sobi vsak na svoji napravi, tudi s TV-jem kot skupnim zaslonom, 30 orožij (tri redka samo iz zabojev), zaboji, mine, sodi, dvig vode, tri karte
+**Stanje (faza 14b):** urejevalnik kart in karte igralcev (tabeli na bazi še čakata na zagon `supabase/games/aluminijada.sql`); dvanajst prizorišč; cela kampanja (pet poglavij, 30 misij, pet šefov, konec zgodbe); uvod za prvi obisk, nagrade, dosežki in statistika; cela tekma proti 1–9 botom ali za 2–10 ekip na eni napravi (vsi proti vsem, po straneh, skupaj proti botom; prazna mesta lahko vodijo boti) ali v sobi vsak na svoji napravi, tudi s TV-jem kot skupnim zaslonom, 30 orožij (tri redka samo iz zabojev), zaboji, mine, sodi, dvig vode, tri karte
 (Stolpa S, Dvorišče M, Tovorna postaja L) in naključna ozemlja šestih vrst, nastavitve, vadba in podelitev. Prikaz je Three.js 0.160.0 (import map v `index.html`), brez slik: vse je narisano v kodi, le napis Impol je datoteka.
 
 - **Motor** (`engine/`) je ponovljiv: `step(s, { m: tipke, c: ukaz }) → dogodki`, 60 korakov na sekundo, brez `Math.sin`, `Math.random` in ure.
@@ -88,6 +88,18 @@ Prehodnost dokazuje `node tools/aluminijada-kampanja.mjs`:
 | `--okno` | strelske misije: za koliko se smeta spremeniti kot in moč, da strel še uspe |
 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
+## Karte igralcev
+
+**Navodilo.** V izbirniku kart pod »Karte igralcev« pritisni »Nariši karto«. En prst ali levi gumb riše, dva prsta ali desni gumb premikata pogled, kolesce povečava. Tipke 1–8 izberejo orodje, 9 pokaže celo karto, Ctrl+Z in Ctrl+Y razveljavita in uveljavita, Delete izbriše izbrano. Spodnja vrstica pove, kaj karti še manjka; dotik napake pokaže mesto.
+»Predlagaj mesta« postavi začetna mesta, »Zrcali« prepiše levo polovico na desno. »Preizkusi« odpre karto v vadbi ali proti botu (brez nagrad), »Objavi« pa jo po tekmi dveh botov pokaže drugim. V sobi karto izbere host, drugi jo dobijo samodejno.
+
+**Zapis** (`engine/lastna.js`): `{ v: 1, map, size: [W / 20, 36], ime, vel, voda, talina, strop, videz, mine, sodi, trakovi: [[x, y, w, smer]], mesta: [[x, y]] }`. Oblike so seznami: `['p', snov, x, y, w, h]`, `['k', snov, x, y, r]`, `['m', snov, gladko, x1, y1, …]`, `['c', snov, r, x1, y1, …]` (čopič); snov 0 izreže. Meje so v `MEJE`.
+- **Tuj vnos:** karta iz baze, sobe ali datoteke gre vedno skozi `preveriZapis()` (register: `dodajLastno`). Ime in vzdevek sta samo besedilo (`esc`, `textContent`).
+- **Oznaka** `u:<8 hex>` je odtis vsebine brez imena. `jeKarta('u:…')` velja le, če je karta v registru te naprave. Sprememba pretvorbe v `izZapisa` spremeni že objavljene karte: povečaj `VERSION` in zapis `v`.
+- **Soba** (`net/karte.js`): `karta` nosi zapis kot besedilo JSON, `dajkarto` ga zahteva; odgovori host, sicer naslednji, ki ga ima. Karta tekoče tekme je do konca v `sessionStorage`.
+- **Osnutki** (`editor/osnutki.js`): `game_saves`, slot `karta-<n>`; ob sporu dveh naprav ostaneta oba. Karta brez objave ne da dosežkov.
+- Preizkus: `editor.html?offline=1&debug=1` pokaže `window.ured`. Testi: `node tests/run-node.mjs "aluminijada karte igralcev"` in `"aluminijada mreza karte"`.
+
 ## Zemljevid modulov
 
 Ustvarjeno iz komentarjev na vrhu modulov (127 modulov, 10681 vrstic). Preberi to, nato samo module, ki jih spreminjaš

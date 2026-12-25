@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** narejeno **14/17**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in dvanajst prizorišč ([11](11-karte.md), [14a](14a-karte-7-12.md)). Kampanja je cela: pet poglavij s 30 misijami ([12](12-kampanja-1-2.md), [13](13-kampanja-3-5.md)). Prompti za sklop 5 so napisani; naslednja je faza [14b](14b-urejevalnik.md), slike novih ozadij čakajo na uporabnika. Preizkus z ljudmi je januarja 2027.
+> **Stanje:** narejeno **14/17**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in dvanajst prizorišč ([11](11-karte.md), [14a](14a-karte-7-12.md)). Kampanja je cela: pet poglavij s 30 misijami ([12](12-kampanja-1-2.md), [13](13-kampanja-3-5.md)). Prompti za sklop 5 so napisani; koda faze [14b](14b-urejevalnik.md) je narejena, SQL na bazi pa čaka na uporabnikovo potrditev; naslednja je faza 15. Preizkus z ljudmi je januarja 2027.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -230,7 +230,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 13 | [kampanja 3–5](13-kampanja-3-5.md) | 18 misij, od tega 3 šefi, rjavci, konec | 12 | cela kampanja | ✅ (zgrešeni cilji v dnevniku) | `32cb8d0` |
 | **Sklop 5: dokončanje** | | | | | | |
 | 14a | [pripravljene karte 7–12](14a-karte-7-12.md) | Sevojno, Šibenik, New York (osnova iz misij faze 13), Razvoj, Menza, Pohorje; nova ozadja z rezervo, tudi v misijah | 11, 13 | 12 prizorišč v izbirniku, posnete rešitve kampanje nespremenjene | ✅ (AI slike potrjene, zgrešeni cilji v dnevniku) | `d8e6a4e` |
-| 14b | [urejevalnik in karte skupnosti](14b-urejevalnik.md) | risanje, preverjanje, osnutki, objava (`hub.publishLevel`, lasten SQL), prenos karte v sobi | 14a | karta od risanja do tekme v sobi | ⬜ | |
+| 14b | [urejevalnik in karte skupnosti](14b-urejevalnik.md) | risanje, preverjanje, osnutki, objava (`hub.publishLevel`, lasten SQL), prenos karte v sobi | 14a | karta od risanja do tekme v sobi | 🟡 (koda ✅, baza čaka na potrditev) | `0330d08` |
 | 15 | [dnevni izziv in trgovina](15-dnevni-trgovina.md) | pet strelov na dan, lestvica, 12 nalog z enim strelom, čelade in pokali | 10, 13 | dnevni izziv enak za vse, en poskus tudi po osvežitvi | ⬜ | |
 | 16 | [popravki kampanje in zaključek](16-zakljucek.md) | kampanja po uporabnikovem preizkusu, zadnje ravnovesje, glasba, zmogljivost, dostopnost | 14a, 14b, 15, preizkus kampanje in večer s prijatelji (razdelek 1: samo opombe o kampanji) | brez napak in zastojev | ⬜ | |
 
@@ -290,6 +290,16 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 - Kar ni bilo preizkušeno (pravi telefon, ljudje, prava Supabase), zapiši izrecno.
 
 ## Dnevnik sprememb
+
+- **Faza 14b: urejevalnik in karte igralcev (25. 12. 2026)**, `0330d08`. Igralec nariše karto z miško ali prstom, jo preizkusi, objavi in jo igra v sobi. `VERSION = 11`. **Baza še ni posodobljena:** `supabase/games/aluminijada.sql` ni bil pognan nikjer, čaka na uporabnikovo potrditev. Do takrat »Novo« in »Največ igrane« pokažeta, da skupnost ni dosegljiva; osnutki, preizkus in soba delujejo.
+  - **Nespremenjeno:** posnete rešitve kampanje dajo enak izpis kot prej, zlati odtisi so enaki; vseh 1422 testov je uspešnih.
+  - **Meritve:** največja možna karta (200 oblik, 1500 točk) ima 20.826 znakov in se sestavi v 61 ms. Pokvarjen zapis je zavrnjen v povprečno 0,3 ms. Karta 15 kB pri 200–260 ms zamika in 10 % izgube: začetek po 0,85 s, najdlje 1,8 s (cilj 3 s). Izris 200 oblik z rastrom do 6,5 ms, torej pri ×4 približno 26 ms (izračunano, ne posnemano).
+  - **Pogoj za objavo ima tri poskuse** tekme botov: ena sama se zatakne po naključju (1 od 20 kart). Zadošča, da se konča ena.
+  - **Meja v bazi je 32.000 bajtov, ne 24.000:** `jsonb::text` za vsako vejico doda presledek in bi zavrnil tudi veljavne karte. Igra sama dovoli 24.000 znakov.
+  - **Razpored mest:** če je karta igralca pretesna za izbrano število kovinarjev, se razmik zmanjša (40, 24, 13, 0); drugje pravilo ostane.
+  - **Posebnosti ročnih kart se ne prenesejo** (začetni predmeti ipd.); Sevojno se zaradi traku čez jašek ne da prepisati popolnoma enako.
+  - **Ni preverjeno:** prava Supabase (objava, seznam, pravice, soba), pravi telefon in tablica, Safari, posnemanje ×4 počasnejšega procesorja, zvok na posluh, tekma človeka na svoji karti do konca (do konca tečejo le testi z boti).
+  - **Dnevni izziv (15)** mora svojo karto izbrati sam: `Samodejno` kart igralcev ne izbira.
 
 - **Faza 14a: karte 7–12 (25. 12. 2026)**, `d8e6a4e`. Sevojno, Šibenik, New York, Razvoj, Menza in Pohorje v izbirniku, vsaka z rezervnim ozadjem iz kode; skupaj dvanajst prizorišč in 15 ročnih kart. `VERSION = 10`.
   - **Kampanja se ni premaknila:** vseh 34 posnetih rešitev da enak izpis kot prej, boji 3-1, 3-4 in 3-6 (100 tekem na težavnost) so enaki do zadnje številke, maske kart `k:` varuje test. Misije 3-1 do 3-6 so dobile samo nova ozadja, tudi `k:burja`.

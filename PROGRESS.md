@@ -4334,3 +4334,11 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Kampanja je nespremenjena: 34 posnetih rešitev in boji 3-1, 3-4, 3-6 dajo enak izid kot prej.
 - Zgrešeno: New York (prednost začetnika 64 %, 15,8 min), Razvoj (izločitve z vodo 47 %, 16,9 min), bot v Razvoju prevečkrat obstane (4,4 % potez). Tabela je v dnevniku načrta.
 - Čaka na uporabnika: katera karta mu ni všeč. AI ozadja vseh šestih novih prizorišč so potrjena (risan slog). Ni preverjeno: igra človeka, pravi telefon, Safari, prava Supabase. Naslednje: 14b.
+
+## Aluminijada: urejevalnik in karte igralcev (serija aluminijada, faza 14b, 25. 12. 2026)
+
+- **Baza ni posodobljena.** `supabase/games/aluminijada.sql` je pripravljen (2 tabeli, 2 RPC, RLS), a ni bil pognan nikjer. Čaka na uporabnikovo izrecno potrditev. **Vrstni red: migracija → advisors → preizkus pravic z dvema testnima profiloma → šele nato push.**
+- Nova stran `games/aluminijada/editor.html`: čopič, liki, radirka, trak, začetna mesta, zrcaljenje, preverjanje v živo, do 20 osnutkov v `game_saves` (`karta-<n>`), datoteka JSON, preizkus v vadbi ali proti botu, objava po tekmi botov.
+- V izbirniku kart je skupina »Karte igralcev« (moje, novo, največ igrane). V sobi karto pošlje host, na zahtevo pa vsak, ki jo ima. Dosežka Arhitekt in Domači teren. `VERSION = 11`.
+- Preverjeno z `?offline=1`: risanje z miško in z navideznim dotikom, soba treh zavihkov (osvežitev gosta, odhod hosta), TV kot host, objava, posodobitev, umik, nedosegljiva skupnost, ime z `<img onerror>`; 375×812, 812×375, 1280×720. Vseh 1422 testov uspešnih, rešitve kampanje enake.
+- Ni preverjeno: prava Supabase, pravi telefon in tablica, Safari, posnemanje ×4 počasnejšega procesorja (izračunano ~26 ms). Uporabnik naj eno karto nariše s prstom. Naslednje: potrditev SQL, nato 15.

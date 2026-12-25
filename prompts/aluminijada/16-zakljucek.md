@@ -1,6 +1,6 @@
 # Aluminijada 16 — popravki kampanje, glasba in zaključek serije
 
-> **Stanje:** ⬜ čaka. Predpogoji: 13 ✅ (`32cb8d0`), [14a](14a-karte-7-12.md) ✅ (`d8e6a4e`), [14b](14b-urejevalnik.md) ⬜, [15](15-dnevni-trgovina.md) ⬜, **uporabnikov preizkus kampanje** ⬜ in **večer s prijatelji** (januar 2027) ⬜.
+> **Stanje:** ⬜ čaka. Predpogoji: 13 ✅ (`32cb8d0`), [14a](14a-karte-7-12.md) ✅ (`d8e6a4e`), [14b](14b-urejevalnik.md) 🟡 (koda ✅, baza čaka), [15](15-dnevni-trgovina.md) ⬜, **uporabnikov preizkus kampanje** ⬜ in **večer s prijatelji** (januar 2027) ⬜.
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/16-zakljucek.md.«**
