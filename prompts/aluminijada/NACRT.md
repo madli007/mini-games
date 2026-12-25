@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** narejeno **11/16**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in šest prizorišč z ozadji ([11](11-karte.md)). Naslednji korak je »napiši prompte za sklop 4 (kampanja, fazi 12 in 13)«. Preizkus z ljudmi je januarja 2027.
+> **Stanje:** narejeno **11/16**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in šest prizorišč z ozadji ([11](11-karte.md)). Prompta za sklop 4 sta napisana ([12](12-kampanja-1-2.md), [13](13-kampanja-3-5.md)), kampanja še ni začeta. Naslednji korak je izvedba faze 12. Preizkus z ljudmi je januarja 2027.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -30,6 +30,10 @@ uničljiv, veter nagaja, kdor pade v vodo, je izločen. Zadnja ekipa na nogah od
 | O10 | **Objava po fazi 08**, vsebina (orožja 13–30, kampanja, karte) sledi v živi igri | načrt | s prijatelji se igra prej, ne šele na koncu |
 | O12 | **Ekipna igra** (strani) je del jedra: na eni napravi od faze 03, z boti od 04, v sobah od 05 | uporabnik | |
 | O11 | Ekipe so na vrsti krožno (A, B, C, A …). Močna orožja se vsem odprejo šele v 2. ali 3. krogu, ekipa, ki začne, v prvi potezi nima VPN. A-B-B-A iz predloga samo, če simulator pokaže prednost začetnika. **Faza 04: ostane krožno**, prednosti ni (50 : 50 v 300 tekmah) | načrt | dve potezi istega igralca zapored sta zoprni |
+| O13 | **Zgodba:** za rjavci stoji **Mojster Oksid** iz Alu obrambe; najprej nagaja iz ozadja, v Alcadu povzroči izpad, na koncu je zadnji šef. Obrati se združijo in Aluminijada se dokonča | uporabnik (25. 12. 2026) | podjetja niso nikoli krivec |
+| O14 | **Ena zvezdica odpre naslednjo misijo, preskoka ni.** Prehodnost vsake misije zato dokaže orodje (posneta rešitev ali delež uspehov bota) | uporabnik (25. 12. 2026) | vsak pride do konca, izziv sta druga in tretja zvezdica |
+| O15 | Igralec v kampanji vodi **svoj izbrani obrat**; AI slike zgodbe pridejo šele v fazi 13, z rezervo iz kode | uporabnik (25. 12. 2026) | |
+| O16 | Kampanja je za enega igralca, 30 misij, **šef je šesta misija** poglavja. Napredek ima svoj slot `kampanja` v `game_saves`, misije ne štejejo v statistiko in dosežke tekem | načrt | starejša odprta stran bi v skupnem slotu neznano ime izbrisala |
 
 ## Pravila
 
@@ -217,18 +221,25 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 10 | [orožja 23–30](10-vozila-stanja.md) | vozila, stanja, zaboji; veliko ravnovesje | 09 | vseh 30 | ✅ (zgrešeni cilji v dnevniku) | `4945cd0` |
 | 11 | [pripravljene karte 1–6](11-karte.md) | Livarna, Stiskalnica, Valjarna (trakovi), Kovačija, Skladišče rondel, Alcad; AI ozadja z rezervo | 08 | 6 kart, tudi v sobi | ✅ (zgrešeni cilji v dnevniku) | `4f5b442`, `c28696f` |
 | **Sklop 4: kampanja** | | | | | | |
-| 12 | kampanja 1–2 | okvir misij (cilji, skripte, zvezdice), 12 misij, 2 šefa | 10, 11 | napredek v `game_saves` | ⬜ | |
-| 13 | kampanja 3–5 | 18 misij, 3 šefi, rjavci, konec | 12 | cela kampanja | ⬜ | |
+| 12 | [kampanja 1–2](12-kampanja-1-2.md) | okvir misij (cilji, skripte, zvezdice), 12 misij, od tega 2 šefa | 10, 11 | napredek v `game_saves` | ⬜ | |
+| 13 | [kampanja 3–5](13-kampanja-3-5.md) | 18 misij, od tega 3 šefi, rjavci, konec | 12 | cela kampanja | ⬜ | |
 | **Sklop 5: dokončanje** | | | | | | |
-| 14 | karte 7–12 in urejevalnik | Sevojno, Šibenik, New York, Razvoj, Menza, Pohorje; risanje in objava kart (`hub.publishLevel`, lasten SQL) | 11 | karta od risanja do tekme v sobi | ⬜ | |
+| 14 | karte 7–12 in urejevalnik | Sevojno, Šibenik, New York (osnova iz misij faze 13), Razvoj, Menza, Pohorje; risanje in objava kart (`hub.publishLevel`, lasten SQL) | 11 | karta od risanja do tekme v sobi | ⬜ | |
 | 15 | dnevni izziv in trgovina | pet strelov na dan, lestvica, naloge z enim strelom, čelade in pokali | 10 | dnevna karta enaka za vse | ⬜ | |
 | 16 | zaključek | glasba, zadnje ravnovesje, zmogljivost, dostopnost | 13–15 | brez napak in zastojev | ⬜ | |
 
 **Objava (faza 08):** cela tekma za 2–10 igralcev od začetka do konca, 12 orožij, naključna ozemlja, boti, sobe, TV in telefoni, prenos hosta,
 offline, telefon ležeče in pokonci, konzola brez napak, **uporabnik potrdi**.
 
-**Kampanja (smer):** Prvi šiht (učenje) → Livarna → Po svetu (Sevojno, Šibenik, New York) → Izpad v Alcadu → Velika rja. Igre med obrati
-prekinejo **rjavci** iz Alu obrambe. Misije niso samo boji: en strel, reševanje, obramba, dirka na vrvi.
+**Kampanja:** pet poglavij po šest misij, šesta je šef. Igre med obrati prekinejo **rjavci** iz Alu obrambe. Misije niso samo boji: en strel, zbiranje, reševanje, obramba, dirka na vrvi.
+
+| # | Poglavje | Šef | Faza |
+|---|---|---|---|
+| 1 | Prvi šiht (učenje) | mojster Jože na viličarju | 12 |
+| 2 | Livarna | robot Zajemalka | 12 |
+| 3 | Po svetu (Sevojno, Šibenik, New York) | Delovodja korozije | 13 |
+| 4 | Izpad v Alcadu | Oksidni velikan | 13 |
+| 5 | Velika rja | Rjasti kolos in Mojster Oksid | 13 |
 
 ## Odločitev A (po fazi 04)
 
@@ -262,6 +273,7 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 | Predolgo čakanje pri 7–10 igralcih | 03 (ocena), 07; rezerva: 15 s in 1 kovinar |
 | Bot je preveč natančen ali neumen | 04 |
 | Naključna karta ujame ali preveč pomaga eni ekipi | 06 |
+| Misija brez preskoka ustavi igralca | 12 in 13: posneta rešitev, delež uspehov bota, igra človeka |
 | Trideset orožij je preveč | 10; kar ne doseže ciljev, odpade |
 | Odhod vodje poteze sredi leta izstrelka | 05 |
 
@@ -272,6 +284,15 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 - Kar ni bilo preizkušeno (pravi telefon, ljudje, prava Supabase), zapiši izrecno.
 
 ## Dnevnik sprememb
+
+- **Priprava sklopa 4 (25. 12. 2026):** pregled kode pred pisanjem promptov 12 in 13; igra ni spremenjena.
+  - **Odločitve uporabnika:** O13–O15. Pri odklepanju je izrecno izbral različico brez preskoka.
+  - **Zgodba:** Oksid je metlo dobil že na koncu Alu obrambe, zato je predlog, da ga na Aluminijado niso povabili in na koncu dobi še vabilo.
+  - **Kovičnik je v kodi samoumeven:** `vRoko`, `startTurn` in `afterFire` ga zapišejo kot rezervo, bot ga izbere brez preverjanja zaloge. Misije z omejeno zalogo bi zato odpovedale; popravi 12.
+  - **Največje zdravje** je povsod `s.cfg.hp` (pet mest), zato šef z več točkami potrebuje svoje polje.
+  - **Izbiro obrata** soba in nastavitve preverita z iskalnikom `OBRAT`; ko pridejo vanj posebne ekipe, morata preveriti `OBRATI`.
+  - **Napredek:** `mergeBags` zavrže neznana imena, zato dobi kampanja svoj slot.
+  - **Vrstni red:** kampanja potrebuje Sevojno, Šibenik in New York že v 13, karte pa so v 14. 13 naredi karte za misije, 14 jih dopolni v prizorišča.
 
 - **Faza 11 (24. 12. 2026), pripravljene karte 1–6:**
   - **Odločitve uporabnika:** trakovi tečejo 4 s po strelu; v Kovačiji so ekipe premešane na obeh straneh kladiva; spodkopani stolpi iz rondel ostanejo v zraku; »Samodejno« izbere prizorišče v približno tretjini tekem (samo, če je primerno za število ekip); ozadja najprej dve, nato ostala. **DROP TABLE ostane, kot je** (samo iz zabojev); januarja uporabnik vpraša prijatelje.
