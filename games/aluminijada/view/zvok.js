@@ -2,13 +2,14 @@
 import { WEAPONS } from '../data/weapons.js';
 import { ENOTE } from '../data/kampanja/enote.js';
 
-const VZORCI = ['rjavec', 'rjavelik', 'kolospade', 'sluz', 'stikalo', 'korak1', 'korak2', 'korak3', 'korak4', 'kovina', 'zemlja', 'kamenje', 'plosca', 'udarec', 'padec', 'zebelj', 'kljuka', 'klik', 'izbira', 'ura', 'poteza', 'zmaga', 'izenaceno', 'rondela', 'les', 'poberi', 'zavrnjeno', 'prijava', 'pisk', 'polje', 'blago', 'lonec', 'profil', 'nazaj', 'motor', 'propeler', 'racunalnik', 'virus', 'izbris', 'shrani', 'redko', 'uspeh', 'neuspeh', 'sefpada', 'zvezdica', 'vrstica', 'odklep'];
+/** Vrstni red prenosa: zvoki prvega kroga, nato ostali; zvoki kampanje samo v misijah in izzivih. Dokler vzorca ni, zaigra ton iz TON. */
+export const PRVI = ['korak1', 'korak2', 'korak3', 'korak4', 'kovina', 'zemlja', 'kamenje', 'plosca', 'udarec', 'padec', 'zebelj', 'kljuka', 'klik', 'izbira', 'ura', 'poteza', 'zavrnjeno', 'prijava', 'poberi', 'rondela'], POZNI = ['zmaga', 'izenaceno', 'les', 'pisk', 'polje', 'blago', 'lonec', 'profil', 'nazaj', 'motor', 'propeler', 'racunalnik', 'virus', 'izbris', 'shrani', 'redko'], KAMPANJA = ['rjavec', 'rjavelik', 'kolospade', 'sluz', 'stikalo', 'uspeh', 'neuspeh', 'sefpada', 'zvezdica', 'vrstica', 'odklep'];
 const REDKA = new Set(WEAPONS.filter(w => w.zaboj).map(w => w.id));
 const TON = { rjavec: [420, 0.08], rjavelik: [170, 0.2], kolospade: [60, 0.9], sluz: [130, 0.15], stikalo: [900, 0.06], uspeh: [660, 0.7], neuspeh: [220, 0.7], sefpada: [780, 0.9], zvezdica: [1200, 0.18], vrstica: [520, 0.05], odklep: [880, 0.25], korak1: [160, 0.04], korak2: [140, 0.04], korak3: [260, 0.03], korak4: [230, 0.03], kovina: [820, 0.12], zemlja: [110, 0.09], kamenje: [90, 0.2], plosca: [300, 0.25], udarec: [80, 0.18], padec: [100, 0.14], zebelj: [500, 0.1], kljuka: [1200, 0.08], klik: [500, 0.04], izbira: [640, 0.06], ura: [900, 0.05], poteza: [660, 0.18], zmaga: [660, 0.7], izenaceno: [330, 0.7], rondela: [1100, 0.2], les: [210, 0.12], poberi: [780, 0.16], zavrnjeno: [190, 0.14], prijava: [600, 0.25], pisk: [980, 0.1], polje: [260, 0.5], blago: [180, 0.12], lonec: [420, 0.3], profil: [130, 0.25], nazaj: [740, 0.3], motor: [70, 0.2], propeler: [150, 0.2], racunalnik: [880, 0.4], virus: [320, 0.2], izbris: [240, 0.3], shrani: [700, 0.2], redko: [920, 0.5] };
 
 export class Zvok {
   /** nacin: 'vse' | 'opozorila' (samo opozori(): na vrsti si, zadnje sekunde) | 'nic' */
-  constructor(on = true, glasnost = 75) { this.moc = glasnost / 100; this.set(on); this.ctx = null; this.buf = {}; this.last = {}; this.x = 800; this.sir = 800; this.odpri = () => this.unlock(); for (const t of ['pointerdown', 'keydown']) addEventListener(t, this.odpri, { capture: true }); this.unlock(); }
+  constructor(on = true, glasnost = 75, misija = false) { this.svezenj = [PRVI, misija ? [...KAMPANJA, ...POZNI] : POZNI]; this.moc = glasnost / 100; this.set(on); this.ctx = null; this.buf = {}; this.last = {}; this.x = 800; this.sir = 800; this.odpri = () => this.unlock(); for (const t of ['pointerdown', 'keydown']) addEventListener(t, this.odpri, { capture: true }); this.unlock(); }
   /** Brskalnik zvok dovoli šele po dejanju igralca. */
   unlock() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return; }
@@ -18,7 +19,8 @@ export class Zvok {
       this.out = c.createGain(); this.out.gain.value = this.nacin === 'nic' ? 0 : this.moc;
       const k = c.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 5; this.out.connect(k).connect(c.destination);
       const b = this.sum = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      for (const n of VZORCI) fetch(new URL(`../sounds/${n}.ogg`, import.meta.url)).then(r => (r.ok ? r.arrayBuffer() : Promise.reject())).then(a => c.decodeAudioData(a)).then(q => { this.buf[n] = q; }).catch(() => {});
+      const nalozi = n => fetch(new URL(`../sounds/${n}.ogg`, import.meta.url)).then(r => (r.ok ? r.arrayBuffer() : Promise.reject())).then(a => c.decodeAudioData(a)).then(q => { this.buf[n] = q; }).catch(() => {});
+      const [prvi, drugi] = this.svezenj; Promise.all(prvi.map(nalozi)).then(() => { if (this.ctx === c && c.state !== 'closed') drugi.forEach(nalozi); });
     } catch { this.ctx = null; }
   }
   set(on) { const n = on === true ? 'vse' : on || 'nic'; this.nacin = n; this.on = n === 'vse'; if (this.ctx) this.out.gain.setTargetAtTime(n === 'nic' ? 0 : this.moc, this.ctx.currentTime, 0.03); }

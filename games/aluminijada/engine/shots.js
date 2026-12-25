@@ -125,8 +125,15 @@ function premakni(q, env) {
     let enote = NIKOGAR, stvari = NIKOGAR;
     for (const u of env.units) if (u.m !== 'ven' && (ob(u) || (u.id === q.own && !q.out))) { if (enote === NIKOGAR) enote = []; enote.push(u); }
     if (w.impact && env.items) for (const v of env.items) if (v.k !== 'mina' && ob(v)) { if (stvari === NIKOGAR) stvari = []; stvari.push(v); }
-    for (let i = 0; i < n; i++) {
-      const nx = q.x + dx / n, ny = q.y + dy / n;
+    const kx = dx / n, ky = dy / n; let i = 0;
+    // prazen zrak brez kovinarjev in predmetov: isti koraki brez drugih preverjanj (večina računanja botov); ob oviri nadaljuje polna zanka
+    if (enote === NIKOGAR && stvari === NIKOGAR) {
+      const { m, W, H } = T, vode = env.water; let x = q.x, y = q.y;
+      for (; i < n; i++) { const nx = x + kx, ny = y + ky; if (ny > vode || nx < -600 || nx > W + 600 || (nx >= 0 && nx < W && ny >= 0 && ny < H && m[(ny | 0) * W + (nx | 0)])) break; x = nx; y = ny; }
+      q.x = x; q.y = y;
+    }
+    for (; i < n; i++) {
+      const nx = q.x + kx, ny = q.y + ky;
       if (ny > env.water) { q.x = nx; q.y = env.water; return { k: 'voda', x: nx, y: env.water }; }
       if (nx < -600 || nx > T.W + 600) return { k: 'ven', x: nx, y: ny };
       let unit = null;

@@ -38,7 +38,7 @@ export class Tekma {
     const na = { dnevnik: on.dnevnik || null, zacetek: on.zacetek, vir: on.vir, clovek: this.clovek, stoj: () => this.waiting, pred: s => this.zapomni(s), po: (s, ev, tiho) => this.po(s, ev, tiho), zamenjan: () => this.zamenjan(), vodja: () => this.vodja(), vzklik: (i, e) => this.bar?.vzklik(i, e), oznaka: o => this.oznaka(o) };
     this.potek = soba || new Krajevna(cfg, na); this.kom = new Komentator(cfg.seed);
     this.boti = soba ? soba.boti : this.potek.boti; this.ljudi = soba ? soba.ljudi : this.boti.filter(b => !b).length;
-    this.cam = new Camera(); this.hud = new Hud(); this.rez = new Reziser(); this.zvok = new Zvok(zvok, glasnost); this.glasnost = glasnost; this.uvod = new UvodBar(); samodejna ||= new Samodejna(); this.meri = samodejna;
+    this.cam = new Camera(); this.hud = new Hud(); this.rez = new Reziser(); this.zvok = new Zvok(zvok, glasnost, !!on.misija); this.glasnost = glasnost; this.uvod = new UvodBar(); samodejna ||= new Samodejna(); this.meri = samodejna;
     // novo platno na tekmo: kontekst WebGL prejšnje se sprosti
     const star = $('#cv'), cv = star.cloneNode(false); star.replaceWith(cv);
     this.view = new View(cv, { slike: ozadja !== 'klasicna', napisi: $('#tags'), naKorak: (u, snov) => { if (this.igra) this.zvok.korak(u.x, snov); }, naIzgubo: v => { this.izguba = v; this.last = 0; this.vnos.clear(); this.hud.hint(v ? 'Obnavljam sliko …' : 'Slika je nazaj', v ? 60000 : 1200); } });
