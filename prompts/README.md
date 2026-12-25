@@ -5,7 +5,7 @@ Vsak prompt se izvede v **novi seji** (delovna mapa `D:\Git\Brainstorm\mini-game
 
 **Stanje:** ✅ narejeno · 🟡 delno · ⬜ čaka. Isto stanje je zapisano tudi na vrhu vsakega prompta.
 Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅ 🟡 📝 ⬜ pri vsaki točki).
-Ideje za velike igre (večinoma 15–20 promptov, N1–N29) so v [`../PREDLOGI-VELIKE-IGRE.md`](../PREDLOGI-VELIKE-IGRE.md).
+Ideje za velike igre (večinoma 15–20 promptov, N1–N30) so v [`../PREDLOGI-VELIKE-IGRE.md`](../PREDLOGI-VELIKE-IGRE.md).
 Grafično impresivni demi (sence, svetloba, odsevi, sledenje žarkom) so v [`../TECH-DEMOS.md`](../TECH-DEMOS.md).
 
 ## Kaj lahko poženem zdaj (predpogoji izpolnjeni)
@@ -183,7 +183,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 
 ## Velike serije (približno 8 ali več faz)
 
-Velja za nove velike igre in razširitve, npr. predloge N1–N29 iz [`../PREDLOGI-VELIKE-IGRE.md`](../PREDLOGI-VELIKE-IGRE.md)
+Velja za nove velike igre in razširitve, npr. predloge N1–N30 iz [`../PREDLOGI-VELIKE-IGRE.md`](../PREDLOGI-VELIKE-IGRE.md)
 in velike projekte iz `PREDLOGI-IGER.md`. Manjše igre (1–4 prompti) ostanejo pri obliki `NN-<ime>.md`. Obstoječih
 promptov ne premikaj v mape.
 

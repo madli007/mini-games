@@ -1,7 +1,7 @@
 # Predlogi za velike igre: ideje izven okvirjev (19. 12. 2026)
 
 Ideje za igre po ~15–20 promptov (faz). Vsaka ima eno mehaniko, ki nosi celo igro. Ločeno od
-[`PREDLOGI-IGER.md`](PREDLOGI-IGER.md); oznake so **N1–N29**, da se ne mešajo s tamkajšnjimi številkami.
+[`PREDLOGI-IGER.md`](PREDLOGI-IGER.md); oznake so **N1–N30**, da se ne mešajo s tamkajšnjimi številkami.
 
 Oznaka ⬜ pomeni samo idejo. Število faz je okvirno; pred prvim promptom naredi načrt serije.
 
@@ -38,6 +38,7 @@ Oznaka ⬜ pomeni samo idejo. Število faz je okvirno; pred prvim promptom nared
 | N27 | Bajeslovka | RPG z zbiranjem bitij | 2D, pikselna | 1 | ~20+ |
 | N28 | Optikova hiša | escape room, miselna igra | 3D soba kot maketa | 1, co-op 2–4 | 9 |
 | N29 | Aluminijada (Impol × Alcad) | potezna topniška bitka z uničljivim terenom | 2D, s strani, z globino | 1–10, boti | 16 |
+| N30 | Nočna izmena | preiskovanje z ugankami, srhljivo vzdušje | 3D, prva oseba, svetilka | 1, co-op 2 | ~12 |
 
 ## Za enega in s prijatelji (N1–N9)
 
@@ -426,6 +427,26 @@ Skupaj okoli 20 promptov, s popravki 22–25.
 - **Imena podjetij:** vsa v eni datoteki. Podjetja so prizorišča in orožja, nikoli krivec ali tarča posmeha.
 - **Zvrst je prosta, videz ni:** brez črvov ter brez prepoznavnih orožij in zvokov iz iger Worms.
 - **Podvajanje:** z Alu obrambo si igra deli tovarno in rjavce, ne pa načina igranja.
+
+## Svetilka in sledi (N30)
+
+### N30. ⬜ Nočna izmena
+**Prva noč nočnega čuvaja v tovarni. Prejšnji je pred devetimi dnevi »dal odpoved« in nihče ga od takrat ni videl.**
+Uporabnikova ideja (25. 12. 2026): hodiš s svetilko, zbiraš sledi in rešuješ uganke. Srhljivo vzdušje, poudarek na ugankah.
+- **Izhodišče:** igralna različica v ločenem projektu `ziva-bistrica` (mapa `igra/`): 3D tovarna ponoči, svetilka z baterijo,
+  8 sledi, beležnica s povezovanjem sledi v pare, 4 osumljenci, zasledovalec, dva konca. Zgodba, zvok in trki so v ločenih modulih.
+- **Mehanika:** svetilka in baterija omejujeta raziskovanje, sledi iz beležnice pa so ključi do ugank. Na koncu pokličeš
+  policijo in imenuješ krivca; brez dovolj povezanih dokazov ne gre.
+- **Prave uganke (zdaj jih ni):** omarica z elektriko, tehtnica, šifre iz dokumentov, radijske frekvence, varnostne kamere.
+- **Vzdušje namesto lova:** luč, ki ugasne za tabo; vrata, ki so bila prej zaprta. Zasledovalec je izbirna težavnost.
+- **Prostor:** namesto celega mesta vratarnica, dve hali, pisarne in klet. Tovarna, osebe in dogodki so izmišljeni:
+  resničnih podatkov o stavbah in imen podjetij v igri ni (zgodba govori o umoru in kraji). Zato je manjši tudi prenos (zdaj 7,5 MB).
+- **Prijatelji:** co-op za dva: eden hodi s svetilko, drugi v vratarnici gleda kamere in načrt ter ga vodi.
+- **Razdelitev (okvirno):** 1 prototip: ena hala, svetilka, dve uganki, telefon; 2–3 prostor, gibanje in motor ugank;
+  4–7 zgodba, uganke in konca; 8 zasledovalec in težavnost; 9–10 co-op; 11–12 zvok, grafika in objava.
+- **Podobne ideje:** Zaprto po polnoči (N1) ima prav tako nočnega čuvaja, zato naredi samo eno od njiju. Od Optikove hiše (N28)
+  se loči po prosti hoji in preiskovanju.
+- **Tveganje:** nejasne uganke, zmogljivost 3D teme in senc na telefonu, hoja iz prve osebe z dotikom.
 
 ## Priporočila
 

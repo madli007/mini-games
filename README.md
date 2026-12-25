@@ -204,7 +204,7 @@ prompts/TEMPLATE-igra.md                  predloga prompta za novo igro
 CLAUDE.md                                 pravila repoja za AI agente
 PROGRESS.md                               dnevnik dela
 PREDLOGI-IGER.md                          ideje za igre in njihovo stanje (✅ 🟡 📝 ⬜)
-PREDLOGI-VELIKE-IGRE.md                   ideje za velike igre (večinoma 15–20 promptov, N1–N29)
+PREDLOGI-VELIKE-IGRE.md                   ideje za velike igre (večinoma 15–20 promptov, N1–N30)
 TECH-DEMOS.md                             grafično impresivni demi (sence, svetloba, odsevi, sledenje žarkom)
 ```
 
