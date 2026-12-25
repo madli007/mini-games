@@ -14,10 +14,34 @@
     "v": "dc4fddd5",
     "t": "2026-12-24"
   },
+  "menza": {
+    "s": "ok",
+    "v": "ce1a4413",
+    "note": "Potrjeno 25. 12. 2026 (risan slog)",
+    "t": "2026-12-25"
+  },
+  "newyork": {
+    "s": "ok",
+    "v": "d60830a0",
+    "note": "Potrjeno 25. 12. 2026 (risan slog)",
+    "t": "2026-12-25"
+  },
   "pohorje": {
     "s": "ok",
     "v": "b262fbdc",
     "note": "risan slog, v igri potrjeno",
+    "t": "2026-12-25"
+  },
+  "razvoj": {
+    "s": "ok",
+    "v": "c58464df",
+    "note": "Potrjeno 25. 12. 2026 (risan slog)",
+    "t": "2026-12-25"
+  },
+  "sevojno": {
+    "s": "ok",
+    "v": "0290568c",
+    "note": "Potrjeno 25. 12. 2026 (risan slog)",
     "t": "2026-12-25"
   },
   "sibenik": {
