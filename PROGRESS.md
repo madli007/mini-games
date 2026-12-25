@@ -4343,3 +4343,8 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - V izbirniku kart je skupina »Karte igralcev« (moje, novo, največ igrane). V sobi karto pošlje host, na zahtevo pa vsak, ki jo ima. Dosežka Arhitekt in Domači teren. `VERSION = 11`.
 - Preverjeno z `?offline=1`: risanje z miško in z navideznim dotikom, soba treh zavihkov (osvežitev gosta, odhod hosta), TV kot host, objava, posodobitev, umik, nedosegljiva skupnost, ime z `<img onerror>`; 375×812, 812×375, 1280×720. Vsi testi (1423) uspešni, rešitve kampanje enake.
 - Ni preverjeno: prijavljen igralec v brskalniku na pravi Supabase, pravi telefon in tablica, Safari, posnemanje ×4 počasnejšega procesorja (izračunano ~26 ms). Uporabnik naj eno karto nariše s prstom. Naslednje: 15.
+
+## Aluminijada: vsa ozadja v risanem slogu (25. 12. 2026)
+
+- Prvih šest ozadij (Livarna, Stiskalnica, Valjarna, Kovačija, Skladišče, Alcad) je narisanih na novo v istem ploskem risanem slogu kot karte 7–12 in potrjenih (`d1264a0`). Vseh 12 prizorišč ima zdaj enoten slog, svetlost v igri ureja `SVETLOST` v `view/ozadja.js`.
+- Ni preverjeno: pravi telefon.
