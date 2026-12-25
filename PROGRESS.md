@@ -4344,6 +4344,15 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Preverjeno z `?offline=1`: risanje z miško in z navideznim dotikom, soba treh zavihkov (osvežitev gosta, odhod hosta), TV kot host, objava, posodobitev, umik, nedosegljiva skupnost, ime z `<img onerror>`; 375×812, 812×375, 1280×720. Vsi testi (1423) uspešni, rešitve kampanje enake.
 - Ni preverjeno: prijavljen igralec v brskalniku na pravi Supabase, pravi telefon in tablica, Safari, posnemanje ×4 počasnejšega procesorja (izračunano ~26 ms). Uporabnik naj eno karto nariše s prstom. Naslednje: 15.
 
+## Aluminijada: dnevni izziv, naloge in trgovina (serija aluminijada, faza 15, 25. 12. 2026)
+
+- **Baza še NI posodobljena:** 21 predmetov trgovine (blok `GAME_ITEMS` v `supabase/schema.sql`) čaka na uporabnikovo potrditev; SQL mora na bazo pred pushem. Ostale tabele, tudi `public.scores`, niso vključene. Branje baze: vseh 135 obstoječih predmetov iger je enakih katalogu, `aluminijada-…` predmetov še ni, zato SQL samo doda 21 vrstic.
+- Zavihek Izzivi: dnevni izziv (5 strelov, 5 tarč, en poskus na dan, lestvica Danes in Teden, ogled strelov drugih, vadba po oddaji) in 12 nalog z enim strelom.
+- 12 dodatkov za čelado in 9 pokalov (14 za kovance, 7 z dosežki), narisani v kodi; vidijo se v tekmi, sobi, na TV-ju, na lestvici tekme in na podelitvi. Trije dosežki, nalogi za dnevni izziv od 27. 12. `VERSION = 12`.
+- Preverjeno: 400 dni zapored brez nerešljive tarče (2000 tarč, okno ±6 kota in ±4 moči); Mojster povprečno 806 točk (cilj 600–850), naključno streljanje 120 (cilj pod 150). Krog bližine je zato 50 enot namesto predlaganih 120.
+- Rešitve kampanje in zlati odtisi so nespremenjeni.
+- Ni preverjeno: oddaja in nakup na pravi Supabase, druga naprava istega igralca v živo, pravi telefon, Safari, `prefers-reduced-motion` v brskalniku (samo v kodi). Uporabnik naj izziv odigra tri dni in pove, ali je prelahek. Naslednje: 16.
+
 ## Aluminijada: vsa ozadja v risanem slogu (25. 12. 2026)
 
 - Prvih šest ozadij (Livarna, Stiskalnica, Valjarna, Kovačija, Skladišče, Alcad) je narisanih na novo v istem ploskem risanem slogu kot karte 7–12 in potrjenih (`d1264a0`). Vseh 12 prizorišč ima zdaj enoten slog, svetlost v igri ureja `SVETLOST` v `view/ozadja.js`.

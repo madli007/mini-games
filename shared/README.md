@@ -295,7 +295,7 @@ hub.onAdvent(() => refresh());
 Predmeti, ki se vidijo **v sami igri** (samo videz — fizika enaka za vse). V `cosmetics.js` so v `GAME_ITEMS`
 (`{ id, kind: 'game', game, slot, name, desc, rarity, price, unlock, value }`), sloti po igrah v `GAME_SLOTS`
 (`{ skoki: ['suit', 'helmet', 'skis', 'flag'], herodle: ['theme', 'reveal'] }`). Opremljeni so v `equipped.games.<igra>.<slot>` (zato so v presence,
-lestvicah, ghostih …). Nova igra (npr. Krogla) doda vnos v `GAME_SLOTS` in predmete — hub in trgovina ostaneta nespremenjena.
+lestvicah, ghostih …). Nova igra (npr. Krogla) doda vnos v `GAME_SLOTS` in predmete — hub in trgovina ostaneta nespremenjena. Povezava `shop.html#igre:<igra>` odpre trgovino samo s predmeti te igre (Aluminijada: predogled riše `games/aluminijada/view/oprema.js`).
 ```js
 await hub.equip('skoki.suit', 'skoki-suit-neon');       // slot '<igra>.<slot>'; null sname · napake: invalid, not_owned
 hub.gameItem('skoki', 'suit');                          // moj opremljen predmet ({ value: { suit, suit2 } … }) ali null

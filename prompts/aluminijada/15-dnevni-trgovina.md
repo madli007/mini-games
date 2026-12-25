@@ -1,6 +1,6 @@
 # Aluminijada 15 — dnevni izziv, naloge z enim strelom in trgovina
 
-> **Stanje:** ⬜ čaka. Predpogoj: [10](10-vozila-stanja.md) ✅ (`4945cd0`); naloge uporabljajo okvir misij iz [12](12-kampanja-1-2.md) ✅ in [13](13-kampanja-3-5.md) ✅. Od 14a in 14b ni odvisen.
+> **Stanje:** ✅ narejeno 25. 12. 2026 (`1c852b4`). **Baza še NI posodobljena:** 21 predmetov trgovine (blok `GAME_ITEMS` v `supabase/schema.sql`) čaka na uporabnikovo potrditev; SQL mora na bazo pred pushem. Predpogoj: [10](10-vozila-stanja.md) ✅ (`4945cd0`); naloge uporabljajo okvir misij iz [12](12-kampanja-1-2.md) ✅ in [13](13-kampanja-3-5.md) ✅. Od 14a in 14b ni odvisen.
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/15-dnevni-trgovina.md.«**

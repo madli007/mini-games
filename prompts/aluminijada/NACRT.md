@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** narejeno **15/17**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in dvanajst prizorišč ([11](11-karte.md), [14a](14a-karte-7-12.md)). Kampanja je cela: pet poglavij s 30 misijami ([12](12-kampanja-1-2.md), [13](13-kampanja-3-5.md)). Prompti za sklop 5 so napisani; urejevalnik in karte igralcev ([14b](14b-urejevalnik.md)) so narejeni, tudi na bazi; naslednja je faza 15. Preizkus z ljudmi je januarja 2027.
+> **Stanje:** narejeno **16/17**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in dvanajst prizorišč ([11](11-karte.md), [14a](14a-karte-7-12.md)). Kampanja je cela: pet poglavij s 30 misijami ([12](12-kampanja-1-2.md), [13](13-kampanja-3-5.md)). Prompti za sklop 5 so napisani; urejevalnik in karte igralcev ([14b](14b-urejevalnik.md)) so narejeni, tudi na bazi; dnevni izziv, naloge in trgovina ([15](15-dnevni-trgovina.md)) so narejeni, **SQL za trgovino pa še ni na bazi** (čaka potrditev, pred pushem); naslednja je faza 16. Preizkus z ljudmi je januarja 2027.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -231,7 +231,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | **Sklop 5: dokončanje** | | | | | | |
 | 14a | [pripravljene karte 7–12](14a-karte-7-12.md) | Sevojno, Šibenik, New York (osnova iz misij faze 13), Razvoj, Menza, Pohorje; nova ozadja z rezervo, tudi v misijah | 11, 13 | 12 prizorišč v izbirniku, posnete rešitve kampanje nespremenjene | ✅ (AI slike potrjene, zgrešeni cilji v dnevniku) | `d8e6a4e` |
 | 14b | [urejevalnik in karte skupnosti](14b-urejevalnik.md) | risanje, preverjanje, osnutki, objava (`hub.publishLevel`, lasten SQL), prenos karte v sobi | 14a | karta od risanja do tekme v sobi | ✅ | `0330d08`, `2cf01e1` |
-| 15 | [dnevni izziv in trgovina](15-dnevni-trgovina.md) | pet strelov na dan, lestvica, 12 nalog z enim strelom, čelade in pokali | 10, 13 | dnevni izziv enak za vse, en poskus tudi po osvežitvi | ⬜ | |
+| 15 | [dnevni izziv in trgovina](15-dnevni-trgovina.md) | pet strelov na dan, lestvica, 12 nalog z enim strelom, čelade in pokali | 10, 13 | dnevni izziv enak za vse, en poskus tudi po osvežitvi | ✅ | `1c852b4` |
 | 16 | [popravki kampanje in zaključek](16-zakljucek.md) | kampanja po uporabnikovem preizkusu, zadnje ravnovesje, glasba, zmogljivost, dostopnost | 14a, 14b, 15, preizkus kampanje in večer s prijatelji (razdelek 1: samo opombe o kampanji) | brez napak in zastojev | ⬜ | |
 
 **Objava (faza 08):** cela tekma za 2–10 igralcev od začetka do konca, 12 orožij, naključna ozemlja, boti, sobe, TV in telefoni, prenos hosta,
@@ -290,6 +290,15 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 - Kar ni bilo preizkušeno (pravi telefon, ljudje, prava Supabase), zapiši izrecno.
 
 ## Dnevnik sprememb
+
+- **Faza 15: dnevni izziv, naloge z enim strelom in trgovina (25. 12. 2026)**, `1c852b4`. `VERSION = 12`. **Baza še NI posodobljena:** 21 predmetov trgovine (blok `GAME_ITEMS` v `supabase/schema.sql`) čaka na uporabnikovo potrditev; SQL mora na bazo pred pushem.
+  - **Dnevni izziv:** 400 dni od 25. 12. 2026, 2000 tarč, nobena brez okna ±6 kota in ±4 moči. Točke (40 dni): sredina okna 857, Mojster 806 (cilj 600–850), naključno 120 (cilj pod 150).
+  - **Krog bližine je 50 enot, ne 120:** pri 120 je naključno streljanje dobilo preveč točk.
+  - **Strelišče** je novo polje misije (`pravila.strelisce`); brez njega je stanje enako kot prej, zato so vse posnete rešitve kampanje in zlati odtisi nespremenjeni.
+  - **Naloge:** vseh 12 ima posneti rešitvi za ★ in ★★★ (okno ±6/±4 in ±2/±2) in je bilo odigranih tudi v brskalniku. Pri nalogah je priprava poteze 0,4 s namesto 2 s, zato »Ponovi« traja 0,9 s.
+  - **Oprema** ne gre v stanje, nastavitve ali odtis; v sobi jo vsaka naprava prebere iz profila igralca na sedežu.
+  - **Trgovina, samo branje baze:** 135 obstoječih predmetov iger je enakih katalogu (enak odtis), novih 21 ne zadene nobenega, `public.scores` ni vključena.
+  - **Ni preverjeno:** oddaja rezultata, nadaljevanje na drugi napravi in nakup na pravi Supabase, pravi telefon, Safari, `prefers-reduced-motion` v brskalniku. Uporabnik naj izziv odigra tri dni in pove, ali je prelahek.
 
 - **Faza 14b: urejevalnik in karte igralcev (25. 12. 2026)**, `0330d08`. Igralec nariše karto z miško ali prstom, jo preizkusi, objavi in jo igra v sobi. `VERSION = 11`. **Baza je posodobljena** (migracija `aluminijada_karte_igralcev` 25. 12. 2026, uporabnik je SQL potrdil).
   - **Pravice preizkušene na pravi bazi** z začasnimi profili v razveljavljeni transakciji: objava, posodobitev, zamenjava, meja 20, neveljavni zapisi, tuja karta, števec igranj, neposredno pisanje, TV naprava, brez profila, anon. Ostankov ni. Opozorila: za novi tabeli samo običajno »Anonymous Access Policies« (kot pri vseh igrah) in dva še neuporabljena indeksa.

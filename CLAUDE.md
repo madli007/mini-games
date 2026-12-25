@@ -24,7 +24,8 @@ tools/jamar-levels.mjs                    Jamar: preverjanje nivojev in skriptne
 tools/vrazja-gostilna-sim.mjs             Vražja gostilna: ravnovesje partij z boti in ocena trajanja (po spremembi pravil, nagrad ali botov)
 tools/vrazja-gostilna-ping.mjs            Vražja gostilna: prednost hosta v skupni mini igri pri 80 in 150 ms
 tools/aluminijada-sim.mjs                 Aluminijada: tekme botov — ravnovesje orožij, prednost začetnika, trajanje (po spremembi orožij, pravil, kart ali botov; --orozja, --zadetki, --daj in --eni za redka orožja)
-tools/aluminijada-kampanja.mjs            Aluminijada: prehodnost misij kampanje (po spremembi motorja, orožij, kart, botov ali misij: --resitve, --boji; --posnemi znova posname rešitve, --okno širina strela)
+tools/aluminijada-kampanja.mjs            Aluminijada: prehodnost misij kampanje (po spremembi motorja, orožij, kart, botov ali misij: --resitve, --boji; --posnemi znova posname rešitve, --okno širina strela); velja tudi za naloge z enim strelom (n-1 … n-12)
+tools/aluminijada-dnevni.mjs              Aluminijada: rešljivost dnevnih izzivov in točke (po spremembi motorja, orožij ali generatorja: --dni 50 --od DATUM, --tocke)
 tools/optikova-hisa-delitev.mjs           Optikova hiša: delitev leč po sobah za 2–4 igralce (po novi sobi ali spremembi ugank)
 tools/shop-sql.mjs                        SQL blok kataloga za schema.sql
 tools/module-map.mjs                      zemljevid modulov v games/<id>/README.md (»Varčno s kontekstom«)
