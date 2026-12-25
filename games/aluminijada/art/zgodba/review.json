@@ -1,0 +1,50 @@
+{
+  "konec-1": {
+    "s": "ok",
+    "v": "555c50d5",
+    "note": "brez napisov, slog enoten",
+    "t": "2026-12-25"
+  },
+  "konec-2": {
+    "s": "ok",
+    "v": "b1c67d40",
+    "note": "brez napisov, slog enoten",
+    "t": "2026-12-25"
+  },
+  "oksid": {
+    "s": "ok",
+    "v": "fdae2aa0",
+    "note": "slog enoten, spodnja tretjina prosta za besedilo",
+    "t": "2026-12-25"
+  },
+  "uvod-1": {
+    "s": "ok",
+    "v": "1c3d3c38",
+    "note": "brez napisov, celi postavi",
+    "t": "2026-12-25"
+  },
+  "uvod-2": {
+    "s": "ok",
+    "v": "73b04290",
+    "note": "slog enoten, spodnja tretjina prosta za besedilo",
+    "t": "2026-12-25"
+  },
+  "uvod-3": {
+    "s": "ok",
+    "v": "904d0a8a",
+    "note": "brez napisov, slog enoten",
+    "t": "2026-12-25"
+  },
+  "uvod-4": {
+    "s": "ok",
+    "v": "d2b95f3c",
+    "note": "brez napisov",
+    "t": "2026-12-25"
+  },
+  "uvod-5": {
+    "s": "ok",
+    "v": "e62f25bc",
+    "note": "brez napisov, slog enoten",
+    "t": "2026-12-25"
+  }
+}

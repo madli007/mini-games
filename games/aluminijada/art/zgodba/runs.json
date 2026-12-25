@@ -1,0 +1,84 @@
+[
+  {
+    "t": "2026-12-25 11:06",
+    "asked": [
+      "uvod-2",
+      "oksid"
+    ],
+    "done": [
+      "uvod-2",
+      "oksid"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 5,
+    "usage": {
+      "h5": 1,
+      "week": 18,
+      "reset": "2026-12-25T16:01:32.000Z"
+    }
+  },
+  {
+    "t": "2026-12-25 11:14",
+    "asked": [
+      "uvod-1",
+      "uvod-3",
+      "uvod-4",
+      "uvod-5",
+      "konec-1",
+      "konec-2"
+    ],
+    "done": [
+      "uvod-1",
+      "uvod-3",
+      "uvod-4",
+      "uvod-5",
+      "konec-1",
+      "konec-2"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 7,
+    "usage": {
+      "h5": 4,
+      "week": 18,
+      "reset": "2026-12-25T16:01:32.000Z"
+    }
+  },
+  {
+    "t": "2026-12-25 11:20",
+    "asked": [
+      "uvod-1",
+      "uvod-4"
+    ],
+    "done": [
+      "uvod-1",
+      "uvod-4"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 5,
+    "usage": {
+      "h5": 11,
+      "week": 19,
+      "reset": "2026-12-25T16:01:32.000Z"
+    }
+  },
+  {
+    "t": "2026-12-25 11:27",
+    "asked": [
+      "uvod-1"
+    ],
+    "done": [
+      "uvod-1"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 3,
+    "usage": {
+      "h5": 14,
+      "week": 20,
+      "reset": "2026-12-25T16:01:32.000Z"
+    }
+  }
+]
