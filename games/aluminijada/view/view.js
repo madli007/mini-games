@@ -216,7 +216,7 @@ export class View {
 
   /** Gorilnik: plamen pred kovinarjem. */
   dejanje(s, u, [x, y], dt, luci) {
-    const a = -rad(s.dej.a), c = Math.cos(a), d = Math.sin(a), fx = x + c * 17, fy = y - 11 + d * 17, m = 0.9 + 0.3 * Math.sin(this.t * 40);
+    const a = -rad(s.dej.a), c = Math.cos(a), d = Math.sin(a), fx = x + c * 17, fy = y - 11 + d * 17, m = 1 + 0.12 * Math.sin(this.t * 17);
     this.S.kos('krogla', fx, fy, 0, 1.1 * m, 1.1 * m, [2.4, 1.3, 0.5, 0.9], 0, 1); this.S.kos('plamen', fx + c * 4, fy + d * 4, a, 0.75 * m, 0.34, [1.2, 2.2, 3.4], 0, 1);
     if (dt) { this.fx.iskre(fx + c * 8, fy + d * 8, 3, 190, [3, 1.9, 0.7], 0.45, a + Math.PI, 1); if (Math.random() < 0.3) this.fx.dim(fx, fy, 8, 1, [0.6, 0.6, 0.64], 0.5); }
     luci.push({ x: fx, y: fy, r: 170, k: 0.9 * m, c: [2, 1.5, 0.9] });
@@ -288,9 +288,10 @@ export class View {
     else if (w.kind === 'blizina') { const r = w.reach / 2 + 2; V.kos('obroc', x + c * r, cy + q * r, 0, r / 15, r / 15, [1.3, 1.15, 0.8, 0.5]); crtice(w.reach + 8, 16, [1, 1, 1, 0.8]); } else { crtice(96, 18, [1, 1, 1, 0.85]); V.kos('pika', cx + c * 104, cy + q * 104, 0, 1, 1, [1.4, 0.6, 0.4, 1]); }
   }
 
-  /** Predogled mesta za orožja s ciljem: zeleno gre, rdeče ne. */
+  /** Predogled mesta za orožja s ciljem: zeleno gre, rdeče s križcem ne. */
   mesto(s, u, w, t) {
     if (!t) return;
+    if (targetError(s, u, w, t.x, t.y, t.a)) { const y = w.cilj === 'nebo' ? U.uPogled.value.y : t.y - (w.cilj === 'lega' || w.cilj === 'krog' ? 0 : 11); for (const k of [-1, 1]) for (const [d, c] of [[4.6, [0.05, 0.05, 0.1, 0.9]], [2.4, [1, 1, 1, 1]]]) this.V.trak('poln', t.x - 9, y - 9 * k, t.x + 9, y + 9 * k, d, c); }      // križec: barva ni edini znak
     const V = this.V, ok = !targetError(s, u, w, t.x, t.y, t.a), c = ok ? [0.45, 1, 0.6] : [1, 0.38, 0.32], p = 0.75 + Math.sin(this.t * 6) * 0.15;
     if (w.cilj === 'nebo' && !w.nebo) { const v = U.uPogled.value, sir = 1 / Math.abs(v.w), vrh = v.y - sir; F10.namera(this, s, w, t.x, { y0: vrh, y1: v.y + sir }, c); V.kos('puscica', t.x, vrh + 34 / this.merilo + p * 6, 0, 1.3, 1.3, [...c, 1]); return; }
     if (w.cilj === 'nebo') {
@@ -314,7 +315,7 @@ export class View {
     if (i.k === 'zaboj') { if (i.pad) S.kos('padalo', x + Math.sin(this.t * 2 + i.id) * 1.2, y - 23, Math.sin(this.t * 2 + i.id) * 0.06, 1, 1, undefined, 1); S.kos('zaboj_' + (i.v === 'cilj' ? 'orozje' : i.v), x, y + 0.6, i.pad ? Math.sin(this.t * 2 + i.id) * 0.08 : 0, 0.95, 0.95, undefined, 1); return; }
     if (i.k === 'sod') { const b = i.t > 0 ? 2.4 : 1; S.kos('sodp', x, y + 0.8, 0, 0.95, 0.95, [b, b, b, 1], 1); return; }
     S.kos('mina', x, y + 0.8, 0, 0.9, 0.9, undefined, 1);
-    const hitro = i.t > 0, on = hitro ? i.t % (i.t < 60 ? 10 : 20) < (i.t < 60 ? 5 : 8) : (this.t + i.id * 0.7) % 2.4 < 0.12;
+    const hitro = i.t > 0, on = hitro ? i.t % 20 < (i.t < 60 ? 11 : 7) : (this.t + i.id * 0.7) % 2.4 < 0.12;
     if (on) { S.kos('krogla', x, y - 4.6, 0, hitro ? 0.55 : 0.3, hitro ? 0.55 : 0.3, [3, 0.5, 0.35], 0, 1); if (hitro) luci.push({ x, y: y - 6, r: 70, k: 0.5, c: [2, 0.4, 0.3] }); }
   }
 
@@ -324,7 +325,7 @@ export class View {
     if (q.w === 'rondela') {
       S.kos('rondela', x, y, vrt * 1.6, 0.8, 0.8, undefined, 1); if (dt) F.dodaj({ k: 'krogla', x, y, s0: 0.3, s1: 0.05, c0: [0.8, 0.9, 1.1], a: 0.35, add: 1, zivi: 0.22 }); luci.push({ x, y, r: 60, k: 0.3, c: [0.8, 0.9, 1.1] });
     } else if (q.w === 'termit') {
-      if (q.gori) { const m = 0.9 + 0.3 * Math.sin(q.t * 1.7); S.kos('krogla', x, y, 0, 2 * m, 2 * m, [2.6, 1.3, 0.35, 0.9], 0, 1); S.kos('plamen', x, y + 3, Math.PI / 2, 0.9 * m, 0.5, [3, 2.4, 1.3], 0, 1); if (dt) { F.iskre(x, y, 4, 260, [3, 2, 0.7], 0.6, -Math.PI / 2, 0.5); if (q.t % 4 === 0) F.dim(x, y - 8, 10, 1, [0.6, 0.55, 0.55], 0.6); } luci.push({ x, y, r: 190, k: 1, c: [2.6, 1.5, 0.6] }); }
+      if (q.gori) { const m = 1 + 0.18 * Math.sin(q.t * 0.29); S.kos('krogla', x, y, 0, 2 * m, 2 * m, [2.6, 1.3, 0.35, 0.9], 0, 1); S.kos('plamen', x, y + 3, Math.PI / 2, 0.9 * m, 0.5, [3, 2.4, 1.3], 0, 1); if (dt) { F.iskre(x, y, 4, 260, [3, 2, 0.7], 0.6, -Math.PI / 2, 0.5); if (q.t % 4 === 0) F.dim(x, y - 8, 10, 1, [0.6, 0.55, 0.55], 0.6); } luci.push({ x, y, r: 190, k: 1, c: [2.6, 1.5, 0.6] }); }
       else { S.kos('termit', x, y - 1, vrt, 0.9, 0.9, undefined, 1); if (dt) F.iskre(x, y - 4, 1, 60, [3, 1.8, 0.6], 0.25); luci.push({ x, y, r: 80, k: 0.5, c: [1.8, 0.9, 0.4] }); }
     } else if (q.w === 'kaplja') {
       S.kos('krogla', x, y, 0, 0.9, 1.2, [2.4, 1, 0.25, 0.7], 0, 1); S.kos('kaplja', x, y, 0, 1, 1.15, [1.4, 1.3, 1.1, 1]); if (dt && Math.random() < 0.5) F.iskre(x, y - 5, 1, 40, [3, 1.5, 0.4], 0.35, -Math.PI / 2, 0.4); luci.push({ x, y, r: 70, k: 0.5, c: [2, 0.9, 0.3] });

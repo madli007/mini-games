@@ -34,7 +34,7 @@
 
 /* razmaknjeni napisi: črta do kovinarja; v gneči imena samo na potezi */
 .al-tag s { position: absolute; left: calc(50% - 1px); top: 100%; width: 2px; background: color-mix(in srgb, var(--c) 70%, #060916); transform-origin: 50% 0; display: none; opacity: .8; text-decoration: none; }
-.al-tags.is-gneca .al-tag:not(.is-ime) b { display: none; }
+.al-tags.is-gneca .al-tag:not(.is-ime) .al-tag__i { display: none; } .al-tags.is-gneca .al-tag:not(.is-ime) .al-tag__o { margin: 0; }
 
 /* ---------- TV: lobby ---------- */
 .mg-container.al-tvlobby { max-width: none; padding: 1.5vh 2vw; }
@@ -82,3 +82,17 @@
 @media (max-width: 480px) { .al-play.is-soba .al-botbar { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 104px); } .al-play.is-soba .al-botbar span { white-space: normal; font-size: 14px; } }
 @media (max-height: 420px) { .is-gumbi.is-touch:not(.is-svet) .al-ploscad { inset: 74px 306px 10px 286px; } .is-gumbi.is-touch .al-ploscad span { bottom: 4px; font-size: 13px; } }
 .is-tv .al-tag q { font-size: calc(var(--e) * .95); } .is-tv .al-clock.is-voz { font-size: calc(var(--e) * 4); }
+
+/* ---------- nastavitev »Večji napisi« (približno 130 %); TV ima svojo velikost ---------- */
+.is-veliki:not(.is-tv) .al-tag { font-size: 18px; } .is-veliki:not(.is-tv) .al-tag span { height: 20px; min-width: 47px; } .is-veliki:not(.is-tv) .al-tag em { font-size: 18px; line-height: 20px; }
+.is-veliki:not(.is-tv) .al-tag span u { width: 16px; font-size: 14px; } .is-veliki:not(.is-tv) .al-tag span:has(u) { padding-left: 21px; } .is-veliki .al-tag q { font-size: 17px; }
+.is-veliki:not(.is-tv) .is-far .al-tag { font-size: 16px; } .is-veliki:not(.is-tv) .is-far .al-tag span { height: 17px; min-width: 37px; } .is-veliki:not(.is-tv) .is-far .al-tag span:has(u) { padding-left: 19px; } .is-veliki:not(.is-tv) .is-far .al-tag em { font-size: 16px; line-height: 17px; }
+.is-veliki:not(.is-tv) .al-fly { font-size: 25px; } .is-veliki:not(.is-tv) .al-fly.is-dmg { font-size: 42px; }
+.is-veliki:not(.is-tv) :is(.al-hint, .al-obv) { font-size: 20px; } .is-veliki:not(.is-tv) .al-hint.is-on ~ .al-obv { margin-top: 48px; }
+.is-veliki:not(.is-tv) .al-teams { max-width: 350px; } .is-veliki:not(.is-tv) .al-team { font-size: 19px; grid-template-columns: minmax(84px, 142px) 1fr 42px; }
+.is-veliki:not(.is-tv) .al-teams.is-many { max-width: 400px; } .is-veliki:not(.is-tv) .is-many .al-team { font-size: 17px; grid-template-columns: minmax(0, 1fr) auto; }
+.is-veliki:not(.is-tv) .al-clock { font-size: 44px; min-width: 74px; } .is-veliki:not(.is-tv) .al-ura small { font-size: 16px; }
+.is-veliki:not(.is-tv) .al-wind small { font-size: 14px; } .is-veliki:not(.is-tv) .al-wind b { font-size: 27px; min-width: 26px; } .is-veliki:not(.is-tv) .al-wind__a i { width: 11px; height: 18px; }
+.is-veliki .al-fine { font-size: 18px; } .is-veliki .al-weapon__a { font-size: 17px; } .is-veliki:not(.is-tv) .al-mis button b { font-size: 1.2em; }
+@media (max-height: 420px) { .is-veliki:not(.is-tv) .al-clock { font-size: 34px; min-width: 60px; } .is-veliki:not(.is-tv) .al-teams.is-many { max-width: 300px; gap: 2px 4px; } .is-veliki:not(.is-tv) .is-many .al-team { font-size: 16px; line-height: 1.15; } }
+@media (orientation: portrait) and (max-width: 560px) { .is-veliki:not(.is-tv) .al-teams, .is-veliki:not(.is-tv) .al-teams.is-many { max-width: none; } .is-veliki:not(.is-tv) .al-team { grid-template-columns: minmax(0, 1fr) auto; font-size: 17px; } .is-veliki .al-fine span { font-size: 17px; } }

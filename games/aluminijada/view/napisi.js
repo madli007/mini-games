@@ -11,7 +11,7 @@ export function znakiStanja(u) {
   return z.slice(0, 2);
 }
 export class Napisi {
-  constructor(el) { this.el = el; el.textContent = ''; this.enote = new Map(); this.lete = []; this.ozn = new Map(); this.zid = new Map(); this.tv = false; }
+  constructor(el) { this.el = el; this.veliki = false; el.textContent = ''; this.enote = new Map(); this.lete = []; this.ozn = new Map(); this.zid = new Map(); this.tv = false; }
   napis(x, y, txt, vrsta = '', zivi = 1.5) { if (this.lete.length > 24) return; const e = document.createElement('div'); e.className = 'al-fly ' + vrsta; e.textContent = txt; this.el.append(e); this.lete.push({ e, x, y, t: 0, zivi }); }
   enota(s, u) {
     let q = this.enote.get(u.id);
@@ -19,7 +19,8 @@ export class Napisi {
       const o = OBRAT[u.ob || s.teams[u.team].obrat], e = document.createElement('div');
       e.className = 'al-tag'; e.style.setProperty('--c', o.barva);
       e.innerHTML = '<s aria-hidden="true"></s><i class="al-tag__m" aria-hidden="true"></i><b></b><div class="al-tag__v"><span><i></i><em></em></span><q></q></div>';
-      e.querySelector('b').textContent = u.name;
+      // znak obrata stoji ob imenu in ostane tudi v gneči: barva ni edini znak ekipe
+      e.querySelector('b').innerHTML = '<small class="al-tag__o"></small><small class="al-tag__i"></small>'; e.querySelector('.al-tag__o').textContent = o.znak + '\uFE0E'; e.querySelector('.al-tag__i').textContent = u.name;
       if (isTeamGame(s)) { const q = STRANI[s.teams[u.team].stran], z = document.createElement('u'); z.textContent = q.znak; z.style.setProperty('--s', q.barva); e.querySelector('span').append(z); } this.el.append(e);
       this.enote.set(u.id, q = { e, hp: e.querySelector('em'), bar: e.querySelector('span i'), crta: e.querySelector('s'), z: e.querySelector('q'), zn: '', n: null, m: '', w: 0, h: 0, i: 0 });
     }
@@ -29,9 +30,9 @@ export class Napisi {
   osvezi(s, cam, tocke, act, puscica, dt) {
     const majhno = !this.tv && cam.z < 0.85, seen = new Set(), red = [...tocke].sort((a, b) => (b.u === act) - (a.u === act) || b.y - a.y || a.u.id - b.u.id).map(p => ({ p, k: cam.toScreen(p.x, p.y) }));
     // v gneči imajo imena samo še kovinar na potezi in tisti, ki jih ima ob sebi malo; drugi pokažejo zdravje in barvo
-    const vidnih = red.filter(({ k }) => k.x > 0 && k.x < cam.w && k.y > 0 && k.y < cam.h).length, gneca = vidnih * (this.tv ? 150 : majhno ? 74 : 92) > cam.w * 1.7;
+    const vidnih = red.filter(({ k }) => k.x > 0 && k.x < cam.w && k.y > 0 && k.y < cam.h).length, gneca = vidnih * (this.tv ? 150 : (majhno ? 74 : 92) * (this.veliki ? 1.3 : 1)) > cam.w * 1.7;
     this.el.classList.toggle('is-far', majhno); this.el.classList.toggle('is-gneca', gneca);
-    const videz = `${majhno}${gneca}${this.tv}${this.tv ? cam.h : ''}`;
+    const videz = `${majhno}${gneca}${this.veliki}${this.tv}${this.tv ? cam.h : ''}`;
     for (const r of red) {
       const q = r.q = this.enota(s, r.p.u), polno = r.p.u === act || (this.tv && !gneca), zn = znakiStanja(r.p.u).map(([i, t]) => i + (polno && t ? ' ' + t : '')).join('  '), m = videz + (r.p.u === act) + zn; if (q.zn !== zn) { q.zn = zn; q.z.textContent = zn; } q.e.classList.toggle('is-fol', !!r.p.u.fol); q.e.classList.toggle('is-act', r.p.u === act && puscica); q.e.classList.toggle('is-ime', r.p.u === act);
       if (q.m !== m) { q.m = m; q.w = q.e.offsetWidth + 6; q.h = q.e.offsetHeight + 3; }

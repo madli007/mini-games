@@ -43,7 +43,7 @@ export class Uvod {
 }
 
 /** Besedilo koraka; dotik = telefon, s = stanje (veter in smer tarče). */
-export function besedilo(u, s, dotik) {
+export function besedilo(u, s, dotik, dva = false) {
   const veter = () => {
     const n = Math.abs(s.wind); if (!n) return 'Vetra zdaj ni, zato raketa leti brez zanašanja.';
     const proti = (s.units[1].x > s.units[0].x) === (s.wind > 0);
@@ -52,7 +52,7 @@ export function besedilo(u, s, dotik) {
   switch (u.korak) {
     case 'premik': return dotik ? 'Premakni se z gumboma ◀︎ ▶︎ levo spodaj. Gumb ⤒ je skok.' : 'Premakni se s tipkama ← → ali A D. Skočiš z Enter.';
     case 'meri': return dotik ? 'Nameri v tarčo: potegni s prstom po zaslonu proti njej in malo navzgor.' : 'Nameri v tarčo: premakni miško ali uporabi ↑ ↓. Cev naj gleda proti njej in malo navzgor.';
-    case 'veter': return `${veter()} ${dotik ? 'Drži »Ogenj« za moč in spusti, nato se hitro premakni.' : 'Drži preslednico za moč in spusti, nato se hitro premakni.'}`;
+    case 'veter': return `${veter()} ${dva ? (dotik ? 'Pritisni »Ogenj«, počakaj na moč in pritisni še enkrat, nato se hitro premakni.' : 'Pritisni preslednico, počakaj na moč in jo pritisni še enkrat, nato se hitro premakni.') : dotik ? 'Drži »Ogenj« za moč in spusti, nato se hitro premakni.' : 'Drži preslednico za moč in spusti, nato se hitro premakni.'}`;
     case 'umik': return u.znova ? `Zdaj še umik: ustreli in se takoj po strelu premakni z ${dotik ? 'gumboma ◀︎ ▶︎' : 'tipkama ← →'}.` : `Umakni se! Po strelu imaš nekaj sekund za premik (${dotik ? '◀︎ ▶︎' : '← →'}).`;
     default: return '';
   }

@@ -4,7 +4,7 @@ import { SKUPINE, WEAPONS } from '../data/weapons.js';
 import { TEZAVNOSTI, TEZAVNOST } from '../data/boti.js';
 import { KAKOVOST, VRSTNI } from '../view/kakovost.js';
 import { izberiKarto, IZBIRE, jeIzbiraKarte, jeSeme, MAX_IME, novoSeme, OPISI, POSTAVITVE, privzeto, veljavne, zaShrambo } from './nastavitve.js';
-import { drugo, glasnostHTML, izbirnikHTML, kodaIz, kopiraj, narisiPredoglede } from './karta.js';
+import { dostopnostHTML, drugo, glasnostHTML, izbirnikHTML, kodaIz, kopiraj, narisiPredoglede } from './karta.js';
 import { najljubse } from './nagrade.js';
 import { gameAch } from '../../../shared/achievements.js';
 
@@ -52,6 +52,7 @@ export class Meni {
     else if (a === 'privzeto') this.spremeni(r => Object.assign(r, { units: 0, hp: 100, tTurn: 0, zaboji: 35, mine: 1, voda: 0 }));
     else if (a === 'kakovost') { this.o.set.kakovost = v; this.o.shrani(); this.risi(); }
     else if (a === 'ozadja') { this.o.set.ozadja = v; this.o.shrani(); this.risi(); }
+    else if (/^(veliki|dva)-[01]$/.test(a)) { const [i, n] = a.split('-'); this.o.set[i] = n === '1'; this.o.shrani(); this.risi(); }
     else if (a === 'uvod') this.o.uvod();
     else if (a === 'ustvari') this.o.ustvariSobo();
     else if (a === 'vloga') this.o.vloga(v || null);
@@ -90,7 +91,7 @@ export class Meni {
     <section class="mg-card"><h2 class="mg-title">Tekma</h2><div class="al-izbire">
       ${Object.keys(OPISI).map(k => this.izbira(OPISI[k].ime, k, OPISI[k].v)).join('')}
       <div><span class="mg-label">Ozadja</span><div class="mg-tabs">${[['slike', 'Slike'], ['klasicna', 'Klasična']].map(([v, t]) => `<button type="button" class="mg-tab" aria-selected="${this.o.set.ozadja === v}" data-a="ozadja" data-v="${v}">${t}</button>`).join('')}</div></div>
-      <div><span class="mg-label">Kakovost slike</span><div class="mg-tabs">${['samo', ...VRSTNI].map(v => `<button type="button" class="mg-tab" aria-selected="${this.o.set.kakovost === v}" data-a="kakovost" data-v="${v}">${v === 'samo' ? 'Samodejno' : KAKOVOST[v].ime}</button>`).join('')}</div></div>${glasnostHTML(this.o.set.glasnost)}</div>
+      <div><span class="mg-label">Kakovost slike</span><div class="mg-tabs">${['samo', ...VRSTNI].map(v => `<button type="button" class="mg-tab" aria-selected="${this.o.set.kakovost === v}" data-a="kakovost" data-v="${v}">${v === 'samo' ? 'Samodejno' : KAKOVOST[v].ime}</button>`).join('')}</div></div>${glasnostHTML(this.o.set.glasnost)}${dostopnostHTML(this.o.set)}</div>
       <div class="al-ocena"><span><b>~${m} min</b> ${n} ekip${n === 2 ? 'i' : n < 5 ? 'e' : ''} · ${skupaj} ${skupaj === 2 ? 'kovinarja' : skupaj < 5 ? 'kovinarji' : 'kovinarjev'} · ${d.tTurn} s na potezo · voda po ${d.voda}. krogu</span><button type="button" class="mg-btn mg-btn--small" data-a="hitra">Krajša tekma</button><button type="button" class="mg-btn mg-btn--small mg-btn--ghost" data-a="privzeto">Privzeto</button></div>
       <button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" data-a="start" id="go">Začni tekmo</button></section>`;
   }
@@ -107,8 +108,8 @@ export class Meni {
       <section class="mg-card"><h2 class="mg-title">Dosežki: ${vsi.filter(a => imam.has(a.key)).length} od ${vsi.length}</h2><ul class="al-orozja">${vsi.map(a => { const da = imam.has(a.key), skrit = a.hidden && !da; return `<li class="${da ? 'is-da' : ''}"><i aria-hidden="true">${skrit ? '❔' : a.icon}</i><div><b>${skrit ? 'Skrit dosežek' : a.title}${da ? ' ✔' : ''}</b><span>${skrit ? 'Odkrij ga med igro.' : a.desc}</span></div></li>`; }).join('')}</ul></section>`;
   }
   upravljanje() {
-    return `<section class="mg-card"><h2 class="mg-title">Upravljanje</h2><div class="mg-grid mg-grid--2 al-help"><div><b>Tipkovnica in miška</b><ul><li><kbd>A</kbd> <kbd>D</kbd> ali <kbd>←</kbd> <kbd>→</kbd> hoja</li><li><kbd>Enter</kbd> ali <kbd>W</kbd> skok, dvakrat visok skok</li><li><kbd>↑</kbd> <kbd>↓</kbd> ali miška: namerjanje</li><li>drži <kbd>preslednico</kbd> za moč in spusti</li><li>ali z miško potegni v smer strela, nato klikni</li><li><kbd>Q</kbd> ali desni klik: omarica, <kbd>1</kbd>–<kbd>9</kbd> pogosta orožja, <kbd>T</kbd> vžigalnik</li><li><kbd>K</kbd> po strelu: končaj umik</li><li>kolesce in vlečenje z desnim gumbom: pogled</li></ul></div>
-      <div><b>Telefon</b><ul><li>gumbi levo: hoja in skok</li><li>potegni po polju: smer strela, ▲ ▼ jo fino nastavita</li><li>drži »Ogenj« za moč in spusti</li><li>dva prsta: pogled in povečava</li></ul><b>Kljuka (vrv)</b><ul><li>← → niha, ↑ ↓ krajša in daljša, skok spusti</li><li>do 5 pripetij zapored, dokler se ne dotakneš tal</li></ul><b>Orožja z mestom na karti</b><ul><li>z miško ali prstom izberi mesto: zeleno gre, rdeče ne</li><li>↑ ↓ zavrti nosilec in požarni zid, <kbd>Shift</kbd> in puščice premikajo mesto</li></ul><b>Omarica</b><ul><li>po njej se premikaš s puščicami, <kbd>Enter</kbd> izbere</li></ul></div></div></section>`;
+    return `<section class="mg-card"><h2 class="mg-title">Upravljanje</h2><div class="mg-grid mg-grid--2 al-help"><div><b>Tipkovnica in miška</b><ul><li><kbd>A</kbd> <kbd>D</kbd> ali <kbd>←</kbd> <kbd>→</kbd> hoja</li><li><kbd>Enter</kbd> ali <kbd>W</kbd> skok, dvakrat visok skok</li><li><kbd>↑</kbd> <kbd>↓</kbd> ali miška: namerjanje</li><li>drži <kbd>preslednico</kbd> za moč in spusti</li><li>ali z miško potegni v smer strela, nato klikni</li><li><kbd>Q</kbd> ali desni klik: omarica, <kbd>1</kbd>–<kbd>9</kbd> pogosta orožja, <kbd>T</kbd> vžigalnik</li><li><kbd>K</kbd> po strelu: končaj umik</li><li><kbd>Tab</kbd> gumbi na zaslonu, <kbd>Esc</kbd> premor ali zapri okno</li><li>kolesce in vlečenje z desnim gumbom: pogled</li></ul></div>
+      <div><b>Telefon</b><ul><li>gumbi levo: hoja in skok</li><li>potegni po polju: smer strela, ▲ ▼ jo fino nastavita</li><li>drži »Ogenj« za moč in spusti</li><li>dva prsta: pogled in povečava</li></ul><b>Kljuka (vrv)</b><ul><li>← → niha, ↑ ↓ krajša in daljša, skok spusti</li><li>do 5 pripetij zapored, dokler se ne dotakneš tal</li></ul><b>Orožja z mestom na karti</b><ul><li>z miško ali prstom izberi mesto: zeleno gre, rdeče s križcem ne</li><li>↑ ↓ zavrti nosilec in požarni zid, <kbd>Shift</kbd> in puščice premikajo mesto</li></ul><b>Omarica</b><ul><li>po njej se premikaš s puščicami, <kbd>Enter</kbd> izbere</li></ul></div></div>${this.zavihek === 'soba' || this.zavihek === 'vadba' || this.zavihek === 'pravila' ? `<div class="al-izbire">${dostopnostHTML(this.o.set)}</div>` : ''}<p class="mg-muted al-op">Ogenj z dvema dotikoma: prvi pritisk začne nabirati moč, drugi ustreli. Viličar in dron takrat peljeta naprej, dokler smeri ne pritisneš še enkrat.</p></section>`;
   }
   pravila() {
     const { esc } = this.o, st = w => [w.salvo ? `${w.salvo} × ${w.dmg}` : w.drobci || w.nebo ? `${(w.drobci || w.nebo).n} × ${w.dmg}` : w.dmgMin ? `${w.dmgMin}–${w.dmg}` : w.okuzi ? `${w.dmg} na krog` : w.dmg || 'brez', w.zaboj ? 'samo iz zaboja' : w.ammo < 0 ? '∞' : w.ammo, w.od + '. krog'];

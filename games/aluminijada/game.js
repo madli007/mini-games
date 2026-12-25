@@ -32,7 +32,7 @@ naloziIzbrane();
 
 const saved = S.load('aluminijada:nastavitve', {}) || {};
 // starejši zapis (faza 02) je imel samo dva obrata: a in b
-const set = { solo: saved.solo || null, tekma: saved.tekma || (saved.a ? { ekipe: [{ obrat: saved.a }, { obrat: saved.b }] } : null), vadba: saved.vadba || null, zvok: saved.zvok !== false, zvokKrm: ['opozorila', 'vse', 'nic'].includes(saved.zvokKrm) ? saved.zvokKrm : 'opozorila', gumbi: saved.gumbi === true, kakovost: KAKOVOST[saved.kakovost] ? saved.kakovost : 'samo', ozadja: saved.ozadja === 'klasicna' ? 'klasicna' : 'slike', glasnost: saved.glasnost >= 0 && saved.glasnost <= 100 ? Math.round(saved.glasnost) : 75, videna: Array.isArray(saved.videna) ? saved.videna : [] };
+const set = { solo: saved.solo || null, tekma: saved.tekma || (saved.a ? { ekipe: [{ obrat: saved.a }, { obrat: saved.b }] } : null), vadba: saved.vadba || null, zvok: saved.zvok !== false, zvokKrm: ['opozorila', 'vse', 'nic'].includes(saved.zvokKrm) ? saved.zvokKrm : 'opozorila', gumbi: saved.gumbi === true, kakovost: KAKOVOST[saved.kakovost] ? saved.kakovost : 'samo', ozadja: saved.ozadja === 'klasicna' ? 'klasicna' : 'slike', glasnost: saved.glasnost >= 0 && saved.glasnost <= 100 ? Math.round(saved.glasnost) : 75, videna: Array.isArray(saved.videna) ? saved.videna : [], veliki: saved.veliki === true, dva: saved.dva === true };
 const shrani = () => S.save('aluminijada:nastavitve', set);
 let game = null, zadnja = null, izbira = 'auto', dosezeni = new Set(), dotaknjen = false;
 
@@ -80,11 +80,11 @@ function zaslon(k) {
 // na TV-ju se gumbi lobbyja pokažejo ob premiku miške
 if (hub.tvView()) { let t = 0; addEventListener('pointermove', e => { if (!e.movementX && !e.movementY) return; document.body.classList.add('al-mis'); clearTimeout(t); t = setTimeout(() => document.body.classList.remove('al-mis'), 6000); }); }
 const nastavi = (k, v) => { set[k] = v; shrani(); };
-const soba = createSoba({ el: $('#soba'), zaslon, meni: () => menu(), moznosti: () => ({ zvok: set.zvok, zvokKrm: set.zvokKrm, gumbi: set.gumbi, kakovost: set.kakovost, ozadja: set.ozadja, glasnost: set.glasnost, debug: DEBUG, nastavi, pojasnilo: pojasniOrozje }), brezPrikaza, skupnost, nagrade: { kljuc: () => kljucDnevnika(hub.userId), oddaj, placaj }, list: { treba: () => !uvodViden() && !S.load('aluminijada:nastavitve', null), videl: oznaciUvod }, slabo: slaboOmrezje(Q) });
+const soba = createSoba({ el: $('#soba'), zaslon, meni: () => menu(), moznosti: () => ({ zvok: set.zvok, zvokKrm: set.zvokKrm, gumbi: set.gumbi, kakovost: set.kakovost, ozadja: set.ozadja, glasnost: set.glasnost, veliki: set.veliki, dva: set.dva, debug: DEBUG, nastavi, pojasnilo: pojasniOrozje }), brezPrikaza, skupnost, nagrade: { kljuc: () => kljucDnevnika(hub.userId), oddaj, placaj }, list: { treba: () => !uvodViden() && !S.load('aluminijada:nastavitve', null), videl: oznaciUvod }, slabo: slaboOmrezje(Q) });
 function menu() {
-  game?.destroy(); game = null;
+  const izIgre = !!game; game?.destroy(); game = null;
   zaslon('menu');
-  meni.risi(); placaj();
+  meni.risi(); placaj(); if (izIgre) $('#go')?.focus({ preventScroll: true });
 }
 
 /** Ponovitev tekme: isto ozemlje ali novo iste izbire. */
@@ -109,7 +109,7 @@ async function start(cfg, on = {}) {
   game?.destroy(); game = null;
   zaslon('play');
   try {
-    game = new Tekma({ ...cfg, seed: cfg.uvod || cfg.misija ? cfg.seed : DEBUG ? Q.get('seme') || 'debug' : crypto.getRandomValues(new Uint32Array(1))[0] }, { exit: menu, again: znova, menja: () => !cfg.uvod && spremenljiva(izbira), nastavi, pojasnilo: pojasniOrozje, oprema: () => mojaOprema(cfg), ...belezi(cfg), ...on }, { debug: DEBUG, zvok: set.zvok, kakovost: set.kakovost, ozadja: set.ozadja, glasnost: set.glasnost });
+    game = new Tekma({ ...cfg, seed: cfg.uvod || cfg.misija ? cfg.seed : DEBUG ? Q.get('seme') || 'debug' : crypto.getRandomValues(new Uint32Array(1))[0] }, { exit: menu, again: znova, menja: () => !cfg.uvod && spremenljiva(izbira), nastavi, pojasnilo: pojasniOrozje, oprema: () => mojaOprema(cfg), ...belezi(cfg), ...on }, { debug: DEBUG, zvok: set.zvok, kakovost: set.kakovost, ozadja: set.ozadja, glasnost: set.glasnost, veliki: set.veliki, dva: set.dva });
   } catch (e) { console.error(e); menu(); ui.toast('Tekme ni bilo mogoče začeti. Naprava mora podpirati WebGL.'); return false; }
   if (DEBUG) { debugPanel(); window.alu = game; }
   return true;
@@ -135,7 +135,7 @@ async function uvod() {
   const obrat = (set.solo?.ekipe?.[0] || set.tekma?.ekipe?.[0])?.obrat || 'llt';
   let u = null, cas = 0;
   const konec = () => { clearTimeout(cas); oznaciUvod(); menu(); };
-  const kaj = s => game.uvod.pokazi(`${u.i + 1}/${KORAKI.length}`, besedilo(u, s, dotik()), { napis: 'Preskoči', ob: konec });
+  const kaj = s => game.uvod.pokazi(`${u.i + 1}/${KORAKI.length}`, besedilo(u, s, dotik(), set.dva), { napis: 'Preskoči', ob: konec });
   const okno = padel => { if (!game || game.dead) return; game.ustavi(padel
     ? '<div class="al-card"><h2>Ups!</h2><p>Tvoj kovinar je izločen. V tekmi se to zgodi tudi najboljšim.</p><div class="mg-row" style="justify-content:center"><button type="button" class="mg-btn mg-btn--primary" data-do="znova">Še enkrat</button><button type="button" class="mg-btn mg-btn--ghost" data-do="meni">Preskoči</button></div></div>'
     : '<div class="al-card"><small>Uvod končan</small><h2>To je vse!</h2><p>Zdaj pa zares: tekma proti enemu Vajencu, najlažjemu botu. Ostala orožja najdeš v omarici, pravila v meniju.</p><div class="mg-row" style="justify-content:center"><button type="button" class="mg-btn mg-btn--primary" data-do="tekma">Tekma proti Vajencu</button>' + (kampanja ? '<button type="button" class="mg-btn" data-do="kampanja">Kampanja</button>' : '') + '<button type="button" class="mg-btn mg-btn--ghost" data-do="meni">Meni</button></div></div>',

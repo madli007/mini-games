@@ -2,6 +2,7 @@
 body.al { --gt: #ff9a4d; }
 .al-menu { display: flex; flex-direction: column; gap: var(--mg-s4); }
 .al-menu .mg-grid--2 { margin-bottom: var(--mg-s3); }
+.al-menu .mg-empty { color: var(--mg-dim); }
 .al-hero p { margin: 0; font-size: 19px; }
 .al-help ul { margin: 4px 0 10px; padding-left: 20px; }
 .al-help kbd, .al-item kbd { padding: 0 5px; border: 1px solid var(--mg-line); border-radius: 5px; background: #0b0d22; font: 700 13px var(--mg-font); }
@@ -17,8 +18,8 @@ body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
 .al-top { position: absolute; z-index: 3; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); display: flex; align-items: flex-start; gap: 8px; pointer-events: none; }
 .al-top > button { pointer-events: auto; }
 .al-teams { flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0; max-width: 270px; margin-right: auto; }
-.al-team { display: grid; grid-template-columns: minmax(66px, 110px) 1fr 32px; align-items: center; gap: 8px; padding: 3px 9px; border-radius: 7px; background: var(--pl); box-shadow: var(--rob); border-left: 5px solid var(--c); font-size: 15px; line-height: 1.3; }
-.al-team b { color: var(--c); white-space: nowrap; text-shadow: 0 1px 0 #000a; }
+.al-team { display: grid; grid-template-columns: minmax(66px, 110px) 1fr 32px; align-items: center; gap: 8px; padding: 3px 9px; border-radius: 7px; background: linear-gradient(178deg, rgba(50,58,82,.95), rgba(26,31,48,.96)); box-shadow: var(--rob); border-left: 5px solid var(--c); font-size: 15px; line-height: 1.3; }
+.al-team b { color: color-mix(in srgb, var(--c) 58%, #fff); white-space: nowrap; text-shadow: 0 1px 0 #000a; }
 .al-team.is-on { box-shadow: var(--rob), 0 0 0 2px var(--c); }
 .al-team.is-out { opacity: .45; }
 .al-team__bar { display: flex; gap: 3px; }
@@ -103,18 +104,21 @@ body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
 .al-debug { position: absolute; z-index: 7; left: 8px; top: 110px; width: 190px; font-size: 13px; background: rgba(9, 10, 26, .85); border-radius: 8px; padding: 6px; }
 .al-debug label { display: block; } .al-debug input { width: 100%; } .al-debug output { float: right; }
 @media (prefers-reduced-motion: reduce) { .al-team__bar u, .al-pad { transition: none; } .al-clock.is-low { animation: none; } }
+/* besedila za bralnik zaslona */
+.al-bralnik { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* imena, zdravje in leteči napisi nad platnom */
 .al-tags { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; contain: strict; }
 .al-tag { position: absolute; left: 0; top: 0; visibility: hidden; will-change: transform; display: grid; justify-items: center; gap: 1px; font: 700 14px/1 var(--mg-font); white-space: nowrap; }
-.al-tag b { color: color-mix(in srgb, var(--c) 78%, #fff); text-shadow: 0 0 3px #060916, 0 1px 2px #060916, 0 0 2px #060916, 0 0 5px #060916; }
+.al-tag b { color: color-mix(in srgb, var(--c) 64%, #fff); text-shadow: 0 0 3px #060916, 0 1px 2px #060916, 0 0 2px #060916, 0 0 5px #060916; }
 .al-tag span { position: relative; min-width: 36px; height: 15px; padding: 0 5px; border-radius: 4px; overflow: hidden; background: #0a0f20; box-shadow: 0 0 0 1.5px #060916; text-align: center; }
 .al-tag span i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(color-mix(in srgb, var(--c) 82%, #000), color-mix(in srgb, var(--c) 50%, #000)); }
+.al-tag small { font-size: 1em; } .al-tag__o { margin-right: .3em; }
 .al-tag em { position: relative; font-style: normal; font-size: 14px; line-height: 15px; color: #fff; text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 3px #000; font-variant-numeric: tabular-nums; }
 .al-tag.is-low span { box-shadow: 0 0 0 1.5px #ff5a4a; }
 .al-tag__m { width: 0; height: 0; border: 8px solid transparent; border-top: 11px solid var(--c); border-bottom: 0; margin-bottom: 3px; filter: drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px #000); display: none; animation: al-skok .5s ease-in-out infinite alternate; }
 .al-tag.is-act { z-index: 1; } .al-tag.is-act .al-tag__m { display: block; }
 @keyframes al-skok { to { translate: 0 -6px; } }
-.al-tags.is-far .al-tag { font-size: 12px; } .al-tags.is-far .al-tag span { min-width: 28px; height: 13px; padding: 0 3px; } .al-tags.is-far .al-tag em { font-size: 12px; line-height: 13px; }
+.al-tags.is-far .al-tag { font-size: 12px; } .al-tags.is-far .al-tag span { min-width: 28px; height: 13px; padding: 0 3px; } .al-tags.is-far .al-tag span:has(u) { padding-left: 15px; } .al-tags.is-far .al-tag em { font-size: 12px; line-height: 13px; }
 .al-fly { position: absolute; left: 0; top: 0; z-index: 2; will-change: transform; white-space: nowrap; font: 700 19px/1 var(--mg-font); color: #fff; -webkit-text-stroke: 4px #0a0e20; paint-order: stroke fill; }
 .al-fly.is-dmg { font-size: 32px; color: #ff6a55; } .al-fly.is-warm { color: #ffd9a0; } .al-fly.is-cool { color: #bfeaff; }
 /* ponovitev zadnjega zadetka */
@@ -223,7 +227,7 @@ body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
 .al-prizorisca { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 8px; margin: 8px 0 var(--mg-s3); } @media (max-width: 480px) { .al-prizorisca { grid-template-columns: 1fr 1fr; } }       /* petnajst kart v enem stolpcu bi bilo na telefonu predolgo */
 .al-prizorisce { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 0 0 8px; border: 2px solid var(--mg-line); border-radius: 10px; overflow: hidden; background: #0b0d22; color: inherit; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
 .al-prizorisce canvas { display: block; width: 100%; aspect-ratio: 20 / 9; object-fit: cover; object-position: 50% 100%; margin-bottom: 5px; } .al-prizorisce :is(b, span, small) { padding: 0 9px; line-height: 1.25; } .al-prizorisce b { font-size: 15px; } .al-prizorisce span { font-size: 13px; } .al-prizorisce small { margin-top: auto; padding-top: 3px; font-size: 12px; color: var(--gt); }
-.al-prizorisce[aria-pressed='true'] { border-color: var(--mg-accent); box-shadow: 0 0 0 2px var(--mg-accent); } .al-prizorisce.is-tesna:not([aria-pressed='true']) { opacity: .62; }
+.al-prizorisce[aria-pressed='true'] { border-color: var(--mg-accent); box-shadow: 0 0 0 2px var(--mg-accent); } .al-prizorisce.is-tesna:not([aria-pressed='true']) { opacity: .76; }
 .al-posebnost { font-style: normal; font-weight: 700; color: var(--mg-accent); } .al-kartaop { flex-basis: 100%; margin: 0; font-size: 14px; color: #ffd27a; }
 /* karte igralcev v izbirniku (play/skupnost.js) */
 .al-kartica { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .al-kartica .al-prizorisce { flex: 1; width: 100%; } .al-kartica b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .al-kartica__g { display: flex; gap: 4px; } .al-kartica__g .mg-btn { flex: 1; min-width: 0; min-height: 44px; padding: 0 6px; }
