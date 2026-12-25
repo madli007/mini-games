@@ -1,9 +1,9 @@
 /* ALUMINIJADA — zvok.js: zvoki iz dogodkov motorja: vzorci Kenney (sounds/) in sintetizirani poki, izstrelek, voda, vrv; brez vzorca ostane sintetični ton. */
 import { WEAPONS } from '../data/weapons.js';
 
-const VZORCI = ['korak1', 'korak2', 'korak3', 'korak4', 'kovina', 'zemlja', 'kamenje', 'plosca', 'udarec', 'padec', 'zebelj', 'kljuka', 'klik', 'izbira', 'ura', 'poteza', 'zmaga', 'izenaceno', 'rondela', 'les', 'poberi', 'zavrnjeno', 'prijava', 'pisk', 'polje', 'blago', 'lonec', 'profil', 'nazaj', 'motor', 'propeler', 'racunalnik', 'virus', 'izbris', 'shrani', 'redko'];
+const VZORCI = ['korak1', 'korak2', 'korak3', 'korak4', 'kovina', 'zemlja', 'kamenje', 'plosca', 'udarec', 'padec', 'zebelj', 'kljuka', 'klik', 'izbira', 'ura', 'poteza', 'zmaga', 'izenaceno', 'rondela', 'les', 'poberi', 'zavrnjeno', 'prijava', 'pisk', 'polje', 'blago', 'lonec', 'profil', 'nazaj', 'motor', 'propeler', 'racunalnik', 'virus', 'izbris', 'shrani', 'redko', 'uspeh', 'neuspeh', 'sefpada', 'zvezdica', 'vrstica', 'odklep'];
 const REDKA = new Set(WEAPONS.filter(w => w.zaboj).map(w => w.id));
-const TON = { korak1: [160, 0.04], korak2: [140, 0.04], korak3: [260, 0.03], korak4: [230, 0.03], kovina: [820, 0.12], zemlja: [110, 0.09], kamenje: [90, 0.2], plosca: [300, 0.25], udarec: [80, 0.18], padec: [100, 0.14], zebelj: [500, 0.1], kljuka: [1200, 0.08], klik: [500, 0.04], izbira: [640, 0.06], ura: [900, 0.05], poteza: [660, 0.18], zmaga: [660, 0.7], izenaceno: [330, 0.7], rondela: [1100, 0.2], les: [210, 0.12], poberi: [780, 0.16], zavrnjeno: [190, 0.14], prijava: [600, 0.25], pisk: [980, 0.1], polje: [260, 0.5], blago: [180, 0.12], lonec: [420, 0.3], profil: [130, 0.25], nazaj: [740, 0.3], motor: [70, 0.2], propeler: [150, 0.2], racunalnik: [880, 0.4], virus: [320, 0.2], izbris: [240, 0.3], shrani: [700, 0.2], redko: [920, 0.5] };
+const TON = { uspeh: [660, 0.7], neuspeh: [220, 0.7], sefpada: [780, 0.9], zvezdica: [1200, 0.18], vrstica: [520, 0.05], odklep: [880, 0.25], korak1: [160, 0.04], korak2: [140, 0.04], korak3: [260, 0.03], korak4: [230, 0.03], kovina: [820, 0.12], zemlja: [110, 0.09], kamenje: [90, 0.2], plosca: [300, 0.25], udarec: [80, 0.18], padec: [100, 0.14], zebelj: [500, 0.1], kljuka: [1200, 0.08], klik: [500, 0.04], izbira: [640, 0.06], ura: [900, 0.05], poteza: [660, 0.18], zmaga: [660, 0.7], izenaceno: [330, 0.7], rondela: [1100, 0.2], les: [210, 0.12], poberi: [780, 0.16], zavrnjeno: [190, 0.14], prijava: [600, 0.25], pisk: [980, 0.1], polje: [260, 0.5], blago: [180, 0.12], lonec: [420, 0.3], profil: [130, 0.25], nazaj: [740, 0.3], motor: [70, 0.2], propeler: [150, 0.2], racunalnik: [880, 0.4], virus: [320, 0.2], izbris: [240, 0.3], shrani: [700, 0.2], redko: [920, 0.5] };
 
 export class Zvok {
   /** nacin: 'vse' | 'opozorila' (samo opozori(): na vrsti si, zadnje sekunde) | 'nic' */
@@ -89,6 +89,11 @@ export class Zvok {
       case 'zavrnjeno': this.play('zavrnjeno', 0.6); break;
       case 'zaboj': this.sumenje(0.25, 0.7, 300, 900, 'bandpass', e.x, 0.8, 0.2); break;
       case 'poberi': if (REDKA.has(e.w)) this.play('redko', 1, 1, e.x); this.play('poberi', 0.7, 1, e.x); break;
+      case 'resen': case 'dosezeno': this.play('redko', 0.8, 1.1, e.x); break;
+      case 'vrnjen': this.play('prijava', 0.6, 0.9, e.x); break;
+      case 'izgubljen': this.play('zavrnjeno', 0.8, 0.8); break;
+      case 'prihod': this.play('kovina', 0.8, 0.7, e.x); break;
+      case 'napis': this.play('prijava', 0.6, 1.1); break;
       case 'razbit': this.play('les', 0.9, 0.9, e.x); break;
       case 'mina': this.play('pisk', 0.9, 1.4, e.x); break;
       case 'opozorilo': this.sirena(1); break;

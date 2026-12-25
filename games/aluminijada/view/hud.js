@@ -2,6 +2,7 @@
 import { OBRAT, STRANI } from '../data/obrati.js';
 import { SKUPINE, WEAPON, WEAPONS } from '../data/weapons.js';
 import { activeUnit, canUse, isTeamGame } from '../engine/turn.js';
+import { najHp } from '../engine/unit.js';
 import { zaNaprej } from '../play/cakanje.js';
 
 const $ = s => document.querySelector(s);
@@ -40,13 +41,13 @@ export class Hud {
       teams.forEach(([, hp, on], i) => {
         const e = el.children[i], sum = hp.reduce((a, b) => a + b, 0), mine = s.units.filter(v => v.team === teams[i][0]);
         e.classList.toggle('is-on', on >= 0); e.classList.toggle('is-out', !sum); set(e.querySelector('.al-team__n'), sum);
-        e.querySelectorAll('.al-team__bar i').forEach((b, k) => { b.firstElementChild.style.width = Math.min(100, hp[k] / s.cfg.hp * 100) + '%'; b.classList.toggle('is-on', mine[k].id === on); });
+        e.querySelectorAll('.al-team__bar i').forEach((b, k) => { b.firstElementChild.style.width = Math.min(100, hp[k] / najHp(s, mine[k]) * 100) + '%'; b.classList.toggle('is-on', mine[k].id === on); });
       });
     }
     const can = active && s.stage === 'poteza';
     $('#pad').classList.toggle('is-off', !active || !own);
     $('#pad').classList.toggle('is-retreat', s.stage === 'umik');
-    if (!w) return;
+    $('#pad').classList.toggle('is-brez', !w && !!s.misija); if (!w) { if (this.hintT && performance.now() > this.hintT) { this.hintT = 0; $('#hint').classList.remove('is-on'); } if (u) set($('#kJump'), '⤒'); return; }
     const wk = w.id + t.ammo[w.id] + s.salvo;
     if (this.wk !== wk) { this.wk = wk; $('#btnWeapon').innerHTML = `<span class="al-weapon__i">${w.icon}</span><span class="al-weapon__n">${esc(w.name)}</span><span class="al-weapon__a">${w.salvo ? (s.salvo || w.salvo) + '×' : ammo(t.ammo[w.id])}</span>`; }
     const roped = u.m === 'vrv';
@@ -72,9 +73,10 @@ export class Hud {
     // cakam = { ekipa, id }: igralec med čakanjem gleda opise in izbere orožje za svojo naslednjo potezo
     const el = $('#armory'), u = activeUnit(s);
     if (!el.classList.contains('mg-hidden') || !u) { this.closeArmory(); return; }
-    const t = s.teams[cakam ? cakam.ekipa : u.team], sme = w => (cakam ? zaNaprej(s, t.id, w) : canUse(s, t.id, w)), roka = cakam ? cakam.id : t.w, stanje = w => (t.ammo[w.id] === 0 ? (w.zaboj ? 'samo iz zaboja' : 'ni več') : s.round < w.od && !s.cfg.vadba ? w.od + '. krog' : !sme(w) ? '🔒' : ammo(t.ammo[w.id]));
-    const opis = w => { const m = stanje(w), z = sme(w) && s.round >= w.od ? '' : t.ammo[w.id] === 0 && w.zaboj ? 'Dobiš ga samo iz zaboja. ' : t.ammo[w.id] === 0 ? 'Zaloga je porabljena; nov zaboj jo lahko dopolni. ' : w.neprvi && s.round >= w.od ? 'Ekipa, ki začne, ga v prvi potezi nima. ' : `Odpre se v ${m.replace(' krog', ' krogu')}. `, strop = w.cilj === 'nebo' && s.karta.strop ? 'Nad tabo je strop: pošiljka zadene njega. ' : ''; return `<b>${esc(w.name)}</b> ${z}${strop ? `<em>${strop}</em>` : ''}${esc(w.opis)}`; };
-    el.innerHTML = `<div class="al-armory__box"><div class="al-armory__head"><b>${cakam ? 'Za naslednjo potezo' : 'Omarica'}</b><small>drži ali se pomakni čez za opis</small><button type="button" class="al-ico" data-x aria-label="Zapri">✕</button></div>${SKUPINE.map(([k, ime]) => `<h3>${ime}</h3><div class="al-armory__list">${WEAPONS.filter(w => w.sk === k).map(w => { const i = WEAPONS.indexOf(w); return `<button type="button" class="al-item ${w.zaboj && t.ammo[w.id] === 0 ? 'is-zaboj ' : / krog$/.test(stanje(w)) ? 'is-krog ' : ''}${roka === w.id ? 'is-on' : ''} ${sme(w) ? '' : 'is-off'}" data-w="${w.id}" aria-disabled="${!sme(w)}" aria-describedby="armOpis"><span class="al-item__i">${w.icon}</span><b>${esc(w.name)}</b><span class="al-item__a">${stanje(w)}</span>${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}</button>`; }).join('')}</div>`).join('')}<p class="al-armory__opis" id="armOpis" aria-live="polite">${opis(WEAPON[roka || t.w])}</p></div>`;
+    const t = s.teams[cakam ? cakam.ekipa : u.team], sme = w => (cakam ? zaNaprej(s, t.id, w) : canUse(s, t.id, w)), roka = cakam ? cakam.id : t.w, stanje = w => (t.ammo[w.id] === 0 ? (w.zaboj ? 'samo iz zaboja' : 'ni več') : s.round < w.od && !s.cfg.vadba && !s.misija ? w.od + '. krog' : !sme(w) ? '🔒' : ammo(t.ammo[w.id]));
+    const ima = w => !s.misija || t.ammo[w.id] !== 0 || t.w === w.id; if (!WEAPONS.some(ima)) { this.hint('V tej misiji nimaš orožij.'); return; }      // misija pokaže samo svojo zalogo
+    const opis = w => { const m = stanje(w), z = sme(w) && (s.round >= w.od || s.misija) ? '' : t.ammo[w.id] === 0 && w.zaboj ? 'Dobiš ga samo iz zaboja. ' : t.ammo[w.id] === 0 ? 'Zaloga je porabljena; nov zaboj jo lahko dopolni. ' : w.neprvi && s.round >= w.od ? 'Ekipa, ki začne, ga v prvi potezi nima. ' : `Odpre se v ${m.replace(' krog', ' krogu')}. `, strop = w.cilj === 'nebo' && s.karta.strop ? 'Nad tabo je strop: pošiljka zadene njega. ' : ''; return `<b>${esc(w.name)}</b> ${z}${strop ? `<em>${strop}</em>` : ''}${esc(w.opis)}`; };
+    el.innerHTML = `<div class="al-armory__box"><div class="al-armory__head"><b>${cakam ? 'Za naslednjo potezo' : 'Omarica'}</b><small>drži ali se pomakni čez za opis</small><button type="button" class="al-ico" data-x aria-label="Zapri">✕</button></div>${SKUPINE.filter(([k]) => WEAPONS.some(w => w.sk === k && ima(w))).map(([k, ime]) => `<h3>${ime}</h3><div class="al-armory__list">${WEAPONS.filter(w => w.sk === k && ima(w)).map(w => { const i = WEAPONS.indexOf(w); return `<button type="button" class="al-item ${w.zaboj && t.ammo[w.id] === 0 ? 'is-zaboj ' : / krog$/.test(stanje(w)) ? 'is-krog ' : ''}${roka === w.id ? 'is-on' : ''} ${sme(w) ? '' : 'is-off'}" data-w="${w.id}" aria-disabled="${!sme(w)}" aria-describedby="armOpis"><span class="al-item__i">${w.icon}</span><b>${esc(w.name)}</b><span class="al-item__a">${stanje(w)}</span>${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}</button>`; }).join('')}</div>`).join('')}<p class="al-armory__opis" id="armOpis" aria-live="polite">${opis(WEAPON[roka || t.w] || WEAPONS.find(ima))}</p></div>`;
     el.classList.remove('mg-hidden');
     const show = e => { const b = e.target.closest?.('[data-w]'); if (b) $('#armOpis').innerHTML = opis(WEAPON[b.dataset.w]); return b; };
     let held = false, timer = 0;

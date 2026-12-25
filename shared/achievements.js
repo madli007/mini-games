@@ -267,6 +267,8 @@ export const ACHIEVEMENTS = [
   ...T('aluminijada', [
     ['prva-zmaga', 'Prvo zlato obrata', '🥇', 'Zmagaj tekmo.', 'napredek'],
     ['v-hladilno', 'V hladilno vodo', '🔨', 'S kladivom porini nasprotnika v vodo.', 'napredek'],
+    ['prvi-siht', 'Prvi šiht', '🪖', 'Končaj 1. poglavje kampanje.', 'napredek'],
+    ['ogenj-v-peci', 'Ogenj v peči', '🔥', 'Končaj 2. poglavje kampanje.', 'napredek'],
     ['vodja', 'Vodja na dopustu', '📋', 'Zmagaj proti botu s težavnostjo Vodja izmene.', 'mojstrstvo'],
     ['dva-na-mah', 'Dva na en mah', '💥', 'V eni potezi izloči dva nasprotnika.', 'mojstrstvo'],
     ['dalec', 'Dostava na dom', '📦', 'Zadeni nasprotnika z več kot 900 enot vodoravne razdalje.', 'mojstrstvo'],

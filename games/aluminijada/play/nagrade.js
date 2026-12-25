@@ -80,6 +80,18 @@ export function nagradaZa({ s, jaz, tu, bot, d, stat = {} }) {
   return out;
 }
 
+/** Dosežka kampanje: zadnja misija poglavja → ključ. */
+export const DOSEZKI_KAMPANJE = { '1-6': 'prvi-siht', '2-6': 'ogenj-v-peci' };
+/**
+ * Koraki za misijo kampanje: XP samo ob uspehu, brez točk, dogodkov, statistike in dosežkov tekem (orožja in nasprotniki so prirejeni). Neuspeh šteje kot odigrana igra šele od 3 potez naprej.
+ * d = zapis misije; prva = prvič opravljena; novih = novih zvezdic.
+ */
+export function nagradaMisije({ d, uspeh, potez, prva = false, novih = 0 }) {
+  if (!uspeh) return potez >= 3 ? [['reportGame', { won: false, players: 1 }]] : null;
+  const xp = 15 + (prva ? (d.vrsta === 'sef' ? 60 : 25) : 0) + 10 * novih, dosezek = DOSEZKI_KAMPANJE[d.id];
+  return [['awardXp', xp, 'misija ' + d.id], ['reportGame', { won: true, players: 1 }], ...(dosezek ? [['unlock', dosezek]] : [])];
+}
+
 /**
  * Oddaja. zapisi() korake takoj shrani (preživijo osvežitev), placaj() jih pokliče, ko igralec izid že vidi. Vsak se odčrta tik pred klicem, zato se nobeden ne ponovi.
  * shramba = shared/storage.js · objavljena() → ali igra že oddaja v hub
@@ -109,6 +121,11 @@ export function createNagrade({ hub, shramba, objavljena }) {
       pisi([...beri(), { k: kljuc, t }]);
       if (stat) shramba.save(kljucStat(uid()), stat);
       return xp;
+    },
+    /** Zapiše končano misijo pod njenim ključem; vrne XP zanjo ali 0. */
+    zapisiMisijo(kljuc, o) {
+      const t = nagradaMisije(o); if (!t || !sme() || beri().some(x => x.k === kljuc)) return 0;
+      pisi([...beri(), { k: kljuc, t }]); return t[0][0] === 'awardXp' ? t[0][1] : 0;
     },
     placaj() { vrsta = vrsta.then(izprazni).catch(e => console.warn('nagrade:', e)); return vrsta; },
   };

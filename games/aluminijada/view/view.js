@@ -9,7 +9,7 @@ import { legKot, targetError } from '../engine/target.js';
 import { dolzinaProfila } from '../engine/posebna.js';
 import { omeji } from '../engine/dejanje.js';
 import { isTeamGame } from '../engine/turn.js';
-import { BODY_H } from '../engine/unit.js';
+import { BODY_H, najHp } from '../engine/unit.js';
 import { build } from '../engine/terrain.js';
 import { KAKOVOST } from './kakovost.js';
 import { sum } from './sum.js';
@@ -22,6 +22,7 @@ import { Naknadno } from './naknadno.js';
 import { spomin, korak, poza, pozaMalica } from './gib.js';
 import { lik } from './lik.js';
 import * as F10 from './vozila.js';
+import * as E from './enote.js';
 import { trakovi } from './trakovi.js';
 
 const rad = a => a * Math.PI / 512, hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
@@ -64,7 +65,7 @@ export class View {
   nalozi(s, cam) {
     this.teren?.dispose(); this.atlas?.dispose(); this.okolje?.dispose();
     this.karta = s.karta; this.ekipe = s.teams.map(t => t.obrat).join();
-    this.atlas = new Atlas(s.teams.map(t => t.obrat)); for (const q of [this.S, this.Z, this.V]) q.atlas = this.atlas;
+    this.atlas = new Atlas(s.teams.map(t => t.obrat), s.misija ? E.MISIJSKI : {}); for (const q of [this.S, this.Z, this.V]) q.atlas = this.atlas;
     this.teren = new Teren(this.scena, s.T, s.ops.length ? build(s.karta).m : undefined, this.q.oktave, s.karta);
     this.okolje = new Okolje(this.scena, s.water, { ...s.karta, strop: !!s.karta.strop || s.karta.vrsta === 'jama', slike: this.o.slike !== false, talina: this.talina = this.fx.talina = s.karta.tekocina === 'talina' }); this.okolje.kakovost(this.q);
     cam.world = { W: s.W, H: s.H }; this.pocisti();
@@ -86,7 +87,7 @@ export class View {
       case 'razlet': f.iskre(e.x, e.y, 26, 260, [2.4, 2.5, 2.8], 0.5); for (let i = 0; i < 12; i++) f.dodaj({ k: 'ostruzek', x: e.x, y: e.y, vx: (Math.random() - 0.5) * 240, vy: -Math.random() * 190, g: 420, s0: 1, s1: 0.6, c0: [0.95, 1, 1.05], lit: 1, zivi: 1.3, rot: i, vr: 9, trk: 0.4 }); f.luc(e.x, e.y, 120, [1.8, 1.9, 2.2], 0.2); tresi(4); break;
       case 'zgrajeno': { const v = m(e.u), a = -rad(e.a); if (v) v.sunek = 1; for (let i = -3; i < 4; i++) { const x = e.x + Math.cos(a) * i * e.l / 7, y = e.y + Math.sin(a) * i * e.l / 7; f.iskre(x, y, 4, 120, [2.6, 1.9, 0.8], 0.4); } f.luc(e.x, e.y, 130, [1.8, 1.5, 0.8], 0.3); tresi(3); break; }
       case 'skokvpn': for (const [x, y] of [[e.x0, e.y0], [e.x, e.y]]) { for (let i = 0; i < 22; i++) f.dodaj({ k: 'krogla', x: x + (Math.random() - 0.5) * 16, y: y - Math.random() * 24, vy: -30 - Math.random() * 60, s0: 0.14, s1: 0.03, c0: [0.5, 2.4, 1.2], add: 1, zivi: 0.5 + Math.random() * 0.6 }); f.luc(x, y - 10, 130, [0.6, 2.2, 1.2], 0.4); } this.seen.delete(e.u); nap(e.x, e.y - 40, 'Prijavljen', 'is-cool', 1.4); break;
-      case 'poberi': if (WEAPON[e.w]?.zaboj) { nap(e.x, e.y - 40, `Redko orožje: ${WEAPON[e.w].name}!`, 'is-redko', 3); f.crte.push({ v: 'val', x: e.x, y: e.y - 8, r: 6, r1: 60, c: [2.4, 1.8, 0.6], t: 0, zivi: 0.8 }); f.iskre(e.x, e.y - 6, 40, 200, [3, 2.3, 0.8], 0.9); f.luc(e.x, e.y - 8, 190, [2.6, 2, 0.8], 0.8); break; } if (e.zdrav) nap(e.x, e.y - 54, 'Virus ozdravljen', 'is-plus', 2.2); nap(e.x, e.y - 34, e.v === 'malica' ? (e.n ? '+' + e.n + ' zdravja' : 'Dober tek!') : `+${e.n} ${WEAPON[e.w].name}`, e.v === 'malica' ? 'is-plus' : 'is-warm', 2); f.iskre(e.x, e.y - 6, 12, 110, [2.4, 2, 0.9], 0.5); break;
+      case 'poberi': if (e.v === 'cilj') { nap(e.x, e.y - 34, 'Pobrano!', 'is-plus', 1.8); f.crte.push({ v: 'val', x: e.x, y: e.y - 8, r: 6, r1: 46, c: [2.4, 1.9, 0.6], t: 0, zivi: 0.6 }); f.iskre(e.x, e.y - 6, 26, 160, [2.8, 2.2, 0.8], 0.7); break; } if (WEAPON[e.w]?.zaboj) { nap(e.x, e.y - 40, `Redko orožje: ${WEAPON[e.w].name}!`, 'is-redko', 3); f.crte.push({ v: 'val', x: e.x, y: e.y - 8, r: 6, r1: 60, c: [2.4, 1.8, 0.6], t: 0, zivi: 0.8 }); f.iskre(e.x, e.y - 6, 40, 200, [3, 2.3, 0.8], 0.9); f.luc(e.x, e.y - 8, 190, [2.6, 2, 0.8], 0.8); break; } if (e.zdrav) nap(e.x, e.y - 54, 'Virus ozdravljen', 'is-plus', 2.2); nap(e.x, e.y - 34, e.v === 'malica' ? (e.n ? '+' + e.n + ' zdravja' : 'Dober tek!') : `+${e.n} ${WEAPON[e.w].name}`, e.v === 'malica' ? 'is-plus' : 'is-warm', 2); f.iskre(e.x, e.y - 6, 12, 110, [2.4, 2, 0.9], 0.5); break;
       case 'razbit': for (let i = 0; i < 12; i++) f.dodaj({ k: 'drobec', x: e.x, y: e.y - 6, vx: (Math.random() - 0.5) * 220, vy: -Math.random() * 200, g: 420, s0: 1.2, s1: 0.8, c0: [0.72, 0.46, 0.24], lit: 1, zivi: 1.4, rot: i, vr: 10, trk: 0.35 }); break;
       case 'mina': nap(e.x, e.y - 20, '!', 'is-dmg', 0.9); break;
       case 'dvig': for (let i = 0; i < 3; i++) this.okolje.pljusk(cam.x + (i - 1) * 160, 0.8); break;
@@ -108,9 +109,14 @@ export class View {
       case 'vrv': f.iskre(e.x, e.y, 8, 90, [2.2, 1.7, 0.8], 0.3); break;
       case 'vrvmimo': { const a = -rad(e.a); f.crte.push({ v: 'vrv', x: e.x, y: e.y, x1: e.x + Math.cos(a) * 260, y1: e.y + Math.sin(a) * 260, t: 0, zivi: 0.3 }); break; }
       case 'pljusk': f.voda(e.x, s.water, 0.35); this.okolje.pljusk(e.x, 1); break;
-      case 'voda': f.voda(e.x, s.water, 1); this.okolje.pljusk(e.x, 2.2); nap(e.x, s.water - 34, this.talina ? 'Tsss!' : 'Čof!', this.talina ? 'is-warm' : 'is-cool', 1.5); break;
+      case 'voda': f.voda(e.x, s.water, 1); this.okolje.pljusk(e.x, 2.2); nap(e.x, s.water - 34, this.talina ? 'Tsss!' : 'Čof!', this.talina ? 'is-warm' : 'is-cool', 1.5); if (e.vzame) nap(e.x, s.water - 60, '−' + e.vzame, 'is-dmg', 1.8); break;
+      case 'resen': nap(e.x, e.y - 40, 'Hvala!', 'is-plus', 2.2); f.iskre(e.x, e.y - 10, 24, 150, [1, 2.4, 1.3], 0.7); f.luc(e.x, e.y - 10, 130, [0.7, 2, 1], 0.5); break;
+      case 'dosezeno': f.crte.push({ v: 'val', x: e.x, y: e.y - 10, r: 8, r1: 60, c: [0.7, 2.2, 1.1], t: 0, zivi: 0.7 }); f.luc(e.x, e.y - 10, 150, [0.7, 2, 1], 0.6); break;
+      case 'prihod': f.prah(e.x, e.y, 10, 60); f.crte.push({ v: 'val', x: e.x, y: e.y - 10, r: 6, r1: 44, c: [2.4, 1, 0.4], t: 0, zivi: 0.6 }); nap(e.x, e.y - 44, 'Okrepitev', 'is-warm', 2); break;
+      case 'vrnjen': f.crte.push({ v: 'val', x: e.x, y: e.y - 8, r: 5, r1: 34, c: [2.2, 1.8, 0.6], t: 0, zivi: 0.7 }); nap(e.x, e.y - 30, 'Nazaj na polici', 'is-cool', 1.8); break;
+      case 'izgubljen': nap(e.x, e.y - 30, 'Izgubljeno', 'is-dmg', 2); break;
       case 'skoda': { nap(e.x, e.y - 40, '−' + e.n, 'is-dmg', 1.7); const v = m(e.u); if (v) v.zadet = 1; const t = s.units[e.u].team, a = s.units[s.active]; if (a && a.team !== t && a.m === 'tla') { const k = m(a.id); if (k) k.vesel = Math.max(k.vesel, 0.7); } break; }
-      case 'izlocen': nap(e.x, e.y - 58, MALICE[e.u % MALICE.length], '', 2.3); break;
+      case 'izlocen': nap(e.x, e.y - 58, E.napisIzlocen(s.units[e.u]) || MALICE[e.u % MALICE.length], '', 2.3); break;
       default:
     }
   }
@@ -166,7 +172,7 @@ export class View {
     const P = this.teren.p;
     this.fx.korak(dt, (x, y) => P.snov(x, y) > 0, s.wind);
 
-    this.merilo = z; const mix = info.mix ?? 1, S = this.S, V = this.V, act = s.active >= 0 ? s.units[s.active] : null, tocke = [], luci = [];
+    this.merilo = z; const mix = info.mix ?? 1, S = this.S, V = this.V, act = s.active >= 0 ? s.units[s.active] : null, tocke = [], luci = this.luci = [];
     const pos = (key, x, y) => { const p = info.prev?.get(key); return p ? [p[0] + (x - p[0]) * mix, p[1] + (y - p[1]) * mix] : [x, y]; };
     this.ekipna = isTeamGame(s);
     S.zacni(); V.zacni(); this.Z.zacni();
@@ -178,7 +184,7 @@ export class View {
     if (act) this.enota(s, act, pos, dt, true, info, tocke);
     for (const q of s.shots) { const [x, y] = pos('s' + q.id, q.x, q.y); if (WEAPON[q.w].pas || q.w === 'mainframe') { if (q.cak > 0) F10.pas(this, s, q, v); } else if (q.cak != null) this.pristanisce(q, x, v); if (!(q.cak > 0)) this.izstrelek(q, x, y, dt, luci); }
     if (s.dej?.v) F10.vozilo(this, s, ...pos('voz', s.dej.v.x, s.dej.v.y), dt, luci); else if (s.dej && act) this.dejanje(s, act, pos(act.id, act.x, act.y), dt, luci);
-    this.fx.risi(S, v);
+    this.fx.risi(S, v); if (s.misija) E.oznake(this, s, luci);
     if (act && info.aim?.show) this.namera(s, act, pos(act.id, act.x, act.y), info.aim);
     if (s.stage === 'konec' && s.winner >= 0 && dt) this.fx.konfeti(cam.x, v.y0, cam.w / 2 / z, hex(OBRAT[s.teams.find(t => t.stran === s.winner).obrat].barva));
     if (info.debug) this.debug(s);
@@ -206,6 +212,7 @@ export class View {
     let [x, y] = pos(u.id, u.x, u.y);
     if (u.m === 'tla' && v.prej === 'tla' && Math.abs(v.y - y) < 14 && dt) y = v.y + (y - v.y) * Math.min(1, dt * 26);     // stopnice terena se zgladijo
     if (u.m === 'ven') {
+      if (u.vr && E.posebna(this, s, u, v, x, u.out === 'voda' ? y + v.out * 24 : y, dt, null, this.luci)) return;
       v.out += dt;
       if (u.out === 'voda') { if (v.out < 1.6) { v.zadet = 1; lik(S, { ...poza(v, { ...u, m: 'leti' }), rot: 0.5 * u.dir + Math.sin(v.out * 3) * 0.3 }, { x, y: y + v.out * 24, dir: u.dir, ekipa, zdravje: 0.5 }); v.t += dt; } return; }
       const p = pozaMalica(v); if (!p) return;
@@ -228,16 +235,20 @@ export class View {
     }
     if (u.m === 'pada') S.kos('padalo', x + Math.sin(this.t * 2.4) * 1.4, y - 34, Math.sin(this.t * 2.4) * 0.07 + (u.vx || 0) * 0.002, 1.35, 1.35, undefined, 1);
     const zmaga = s.stage === 'konec' && s.winner === s.teams[u.team].stran, orozje = active && (s.stage === 'poteza' || s.stage === 'priprava' || (s.stage === 'umik' && (v.sunek > 0 || v.zamah > 0))) ? s.teams[u.team].w : null;
-    const p = poza(v, u, { orozje, zmaga }), o = { x, y, dir: u.dir, ekipa, zdravje: v.hp / s.cfg.hp, vrv, blisk: v.zadet > 0.75 ? (v.zadet - 0.75) * 3 : 0 };
+    if (u.vr && E.posebna(this, s, u, v, x, y, dt, orozje, this.luci)) { if (u.vir || u.pos) F10.znaki(this, u, x, y, dt); tocke.push({ u, x, y: y - BODY_H - 4 - E.visina(s, u), hp: v.hp }); return; }
+    if (u.vr) E.vozniPark(this, s, u, x, y);
+    const p = poza(v, u, { orozje, zmaga: zmaga || (u.vr === 'ujet' && Math.sin(this.t * 0.8 + u.id) > 0) }), o = { x, y, dir: u.dir, ekipa, zdravje: v.hp / najHp(s, u), vrv, blisk: v.zadet > 0.75 ? (v.zadet - 0.75) * 3 : 0 };
     if (vrv) { // vrv do roke, nato lik čez njo
       const dx = vrv[0] - x, dy = vrv[1] - (y - 11), L = Math.hypot(dx, dy) || 1; S.trak('vrv', vrv[0], vrv[1], x + dx / L * 7 + u.dir * 1.5, y - 11 + dy / L * 7, 1.7); const [a, b, q] = this._konec; S.kos('kavelj', a, b, q, 0.7, 0.7);
     }
+    if (u.vr) E.dopolni(s, u, p, o);
     lik(S, p, o); if (u.vir || u.pos) F10.znaki(this, u, x, y + p.y, dt);
     if (u.fol) { const k = 0.75 + 0.25 * Math.sin(this.t * 3 + u.id); S.kos('obroc', x, y - 11 + p.y, 0, 0.72, 0.95, [1.1, 1.25, 1.5, 0.85]); S.kos('krogla', x, y - 11 + p.y, 0, 1.05, 1.35, [0.55, 0.75, 1.1, 0.5 * k], 0, 0.8); S.kos('iskra', x - 6 + ((this.t * 14 + u.id * 5) % 14), y - 18 + p.y, -1, 0.4, 0.5, [2.4, 2.6, 3, k], 0, 1); }
-    tocke.push({ u, x, y: y - BODY_H - (u.m === 'pada' ? 22 : 4) + p.y, hp: v.hp });
+    tocke.push({ u, x, y: y - BODY_H - (u.m === 'pada' ? 22 : 4) - (u.vr ? E.visina(s, u) : 0) + p.y, hp: v.hp });
   }
 
   namera(s, u, [x, y], aim) {
+    if (!s.teams[u.team].w) return;                                  // misija brez orožij
     const V = this.V, w = WEAPON[s.teams[u.team].w], a = rad(u.a), cx = x, cy = y - 11, c = Math.cos(a), q = -Math.sin(a), px = 1 / Math.max(0.6, U.uPogled.value.z * this.w / 2);
     const crtice = (L, od, barva) => { for (let d = od; d < L; d += 7) V.trak('poln', cx + c * d, cy + q * d, cx + c * Math.min(L, d + 3.6), cy + q * Math.min(L, d + 3.6), 1.1, barva); };
     if (w.kind === 'izstrelek') {
@@ -283,7 +294,7 @@ export class View {
 
   predmet(i, x, y, luci) {
     const S = this.S;
-    if (i.k === 'zaboj') { if (i.pad) S.kos('padalo', x + Math.sin(this.t * 2 + i.id) * 1.2, y - 23, Math.sin(this.t * 2 + i.id) * 0.06, 1, 1, undefined, 1); S.kos('zaboj_' + i.v, x, y + 0.6, i.pad ? Math.sin(this.t * 2 + i.id) * 0.08 : 0, 0.95, 0.95, undefined, 1); return; }
+    if (i.k === 'zaboj') { if (i.pad) S.kos('padalo', x + Math.sin(this.t * 2 + i.id) * 1.2, y - 23, Math.sin(this.t * 2 + i.id) * 0.06, 1, 1, undefined, 1); S.kos('zaboj_' + (i.v === 'cilj' ? 'orozje' : i.v), x, y + 0.6, i.pad ? Math.sin(this.t * 2 + i.id) * 0.08 : 0, 0.95, 0.95, undefined, 1); return; }
     if (i.k === 'sod') { const b = i.t > 0 ? 2.4 : 1; S.kos('sodp', x, y + 0.8, 0, 0.95, 0.95, [b, b, b, 1], 1); return; }
     S.kos('mina', x, y + 0.8, 0, 0.9, 0.9, undefined, 1);
     const hitro = i.t > 0, on = hitro ? i.t % (i.t < 60 ? 10 : 20) < (i.t < 60 ? 5 : 8) : (this.t + i.id * 0.7) % 2.4 < 0.12;

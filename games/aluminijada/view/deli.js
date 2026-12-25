@@ -40,8 +40,14 @@ function celada(g, o) {
   // znak obrata: temna silhueta s svetlo obrobo, brez kroga (ta je bil videti kot oko)
   g.font = '800 4.6px "Segoe UI Symbol", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 1.1; g.strokeStyle = 'rgba(255,255,255,.9)'; g.strokeText(o.znak + '\uFE0E', 0.5, -2.7); g.fillStyle = '#141829'; g.fillText(o.znak + '\uFE0E', 0.5, -2.7);
 }
+/** Moder delovni plašč mojstra Jožeta z žepom in svinčnikom. */
+function plasc(g) {
+  lik(g, lin(g, -5, 0, 5, 0, '#6f9fe8', '#3f74c8', '#234a8c'), p => { p.moveTo(-3.8, -4.9); p.lineTo(3.8, -4.9); p.quadraticCurveTo(5.2, 0, 5.3, 5.4); p.lineTo(-5.3, 5.4); p.quadraticCurveTo(-5.2, 0, -3.8, -4.9); });
+  g.fillStyle = '#f3f5fa'; g.beginPath(); g.moveTo(0.2, -4.7); g.lineTo(3.4, -4.7); g.lineTo(1.9, -1.4); g.fill(); g.strokeStyle = '#1b2f5c'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(1.9, -1.4); g.lineTo(2, 5.2); g.stroke();
+  g.fillStyle = '#2f5ba6'; g.fillRect(-3.4, -1.6, 3, 2.6); g.fillStyle = '#ffd23f'; g.fillRect(-2.6, -3, 0.6, 2.2); g.fillStyle = '#f3f5fa'; for (const y of [0.6, 2.6]) { g.beginPath(); g.arc(1.2, y, 0.35, 0, TAU); g.fill(); }
+}
 function telo(g, o) {
-  const c = o.barva;
+  const c = o.barva; if (o.id === 'joze') { plasc(g); return; }
   lik(g, lin(g, -5, 0, 5, 0, '#56729f', '#3d5787', '#263a62'), box(-4.6, -4.8, 9.2, 9.4, 3.2));
   g.save(); g.beginPath(); g.roundRect(-4.3, -4.5, 8.6, 8.8, 3); g.clip();
   g.fillStyle = lin(g, -5, 0, 5, 0, ton(c, 0.3), c, ton(c, -0.35)); g.fillRect(-5, -4.8, 10, 6.6);    // odsevni jopič

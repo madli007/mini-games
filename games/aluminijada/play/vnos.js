@@ -63,7 +63,7 @@ export class Vnos {
     if (!this.ready) return;
     if (this.h.state().caka) { this.h.onHint('Drugi strel bo, ko se vse umiri'); return; }
     if (this.naMesto) { const { x, y, a } = this.mesto; this.q.push({ k: 'tarca', x, y, a }); return; }
-    const u = activeUnit(this.h.state()), w = this.weapon, n = { ...this.now };
+    const u = activeUnit(this.h.state()), w = this.weapon, n = { ...this.now }; if (!w) return;                 // misija brez orožij
     if (w.kind === 'vrv' && this.src === 'tipke' && u.m !== 'tla') n.a = (Math.abs(u.vx) > 5 ? u.vx > 0 : u.dir > 0) ? 128 : 384;   // na vrvi ↑ ↓ navijata, zato se kljuka vrže pod 45° v smeri gibanja
     this.aim = null;
     this.q.push({ k: 'ogenj', ...n });
@@ -169,6 +169,7 @@ export class Vnos {
     if (q.btn === 2) { this.h.onArmory(); return; }
     if (q.mode === 'pogled' && e.pointerType === 'mouse' && q.btn === 0) this.h.onMesto?.(q.x, q.y);
     if (q.mode !== 'meri' || e.pointerType !== 'mouse') return;       // dotik nikoli ne ustreli sam
+    if (!this.weapon) return;
     if (!this.weapon.moc || this.locked) this.fire(); else this.h.onHint('Potegni za smer in moč ali drži preslednico');
   }
   /** Premik miške brez gumba: kot od kovinarja proti kazalcu. */

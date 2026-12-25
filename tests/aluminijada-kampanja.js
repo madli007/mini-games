@@ -16,6 +16,9 @@ import { hashGame } from '../games/aluminijada/engine/hash.js';
 import { vnosi } from '../games/aluminijada/engine/zapis.js';
 import { veljavne } from '../games/aluminijada/play/nastavitve.js';
 import { potrdi, uredi } from '../games/aluminijada/net/razpored.js';
+import { Napredek, kljucKampanje, preveriKampanjo, vpisi, zdruziKampanji } from '../games/aluminijada/play/napredek.js';
+import { createNagrade, nagradaMisije } from '../games/aluminijada/play/nagrade.js';
+import { ACHIEVEMENTS } from '../shared/achievements.js';
 
 const RAVNO = { id: 'k:test', W: 800, H: 720, voda: 676, tekocina: 'talina', mine: 0, sodi: 0, mesta: [], oblike: [{ k: 'prav', m: 1, x: 0, y: 500, w: 500, h: 220 }] };
 const O = { kovicnik: -1, sodcek: -1 };
@@ -148,6 +151,33 @@ export function aluminijadaKampanjaTests(test, { eq, ok }) {
   });
   T('igralčev obrat zamenja nasprotnikovega', () => {
     eq(nastavitveMisije(misija('1-5'), { obrat: 'pcp' }).teams.map(t => t.obrat), ['pcp', 'llt']); eq(nastavitveMisije(misija('1-5'), { obrat: 'llt' }).teams.map(t => t.obrat), ['llt', 'pcp']);
+  });
+  T('napredek: vpis izida, najboljši izid in nove zvezdice', () => {
+    let r = vpisi(null, '1-1', { uspeh: false, z: 6, potez: 3 }); eq(r.zapis.m['1-1'], { z: 0, n: 1 }); eq([r.prva, r.novih], [false, 0]);
+    r = vpisi(r.zapis, '1-1', { uspeh: true, z: 5, potez: 3 }); eq(r.zapis.m['1-1'], { z: 5, n: 2, p: 3 }); eq([r.prva, r.novih, r.prej], [true, 2, 0]);
+    r = vpisi(r.zapis, '1-1', { uspeh: true, z: 3, potez: 5 }); eq(r.zapis.m['1-1'], { z: 7, n: 3, p: 3 }); eq([r.prva, r.novih, r.prej], [false, 1, 5]);
+    r = vpisi(r.zapis, '1-1', { uspeh: false, z: 0, potez: 1 }); eq(r.zapis.m['1-1'], { z: 7, n: 4, p: 3 });
+  });
+  T('napredek: pokvarjen zapis in neznana misija', () => {
+    for (const x of [null, 5, 'x', []]) eq(preveriKampanjo(x), undefined);
+    eq(preveriKampanjo({ m: 'x', vid: 3, obrat: 'joze' }), { v: 1, obrat: null, m: {}, vid: [] });
+    eq(preveriKampanjo({ obrat: 'ft', m: { '1-1': { z: 99, n: 2 }, '1-2': { z: 6, n: 1 }, '1-3': { z: 7, n: 0, p: -1 }, x: { z: 1, n: 1 }, '9-1': { z: 1, n: 1 }, '1-4': null }, vid: ['1-1', '1-1', 7] }), { v: 1, obrat: 'ft', m: { '1-1': { z: 0, n: 2 }, '1-2': { z: 0, n: 1 }, '1-3': { z: 7, n: 1 }, '9-1': { z: 1, n: 1 } }, vid: ['1-1'] });
+  });
+  T('napredek: združevanje dveh naprav v obe smeri ohrani vse', () => {
+    const a = { v: 1, obrat: 'ft', m: { '1-1': { z: 3, n: 4, p: 5 }, '1-2': { z: 1, n: 1, p: 2 } }, vid: ['1-1'] }, b = { v: 1, obrat: 'pcp', m: { '1-1': { z: 5, n: 2, p: 3 }, '1-3': { z: 0, n: 2 } }, vid: ['1-2'] }, x = zdruziKampanji(a, b), y = zdruziKampanji(b, a);
+    eq(x.m, { '1-1': { z: 7, n: 4, p: 3 }, '1-2': { z: 1, n: 1, p: 2 }, '1-3': { z: 0, n: 2 } }); const po = m => Object.entries(m).sort(([p], [q]) => (p < q ? -1 : 1)); eq(po(y.m), po(x.m)); eq(x.vid, ['1-1', '1-2']); eq([x.obrat, y.obrat], ['ft', 'pcp']); eq(zdruziKampanji(x, x), x); eq(zdruziKampanji(a, null).m, a.m);
+  });
+  T('napredek: gost ima samo lokalni zapis, igralec svoj oblačni slot', async () => {
+    const v = {}, shramba = { load: (k, d) => v[k] ?? d, save: (k, x) => { v[k] = x; } }; let slot = null; const cloudSync = (h, o) => { slot = o.slot; return { ready: Promise.resolve() }; };
+    const g = new Napredek({ hub: { userId: 'g', guest: true }, shramba, cloudSync }); await g.ready; eq(slot, null); g.izid('1-1', { uspeh: true, z: 1, potez: 1 }); eq(v[kljucKampanje('g')].m['1-1'].z, 1);
+    const n = new Napredek({ hub: { userId: 'u' }, shramba, cloudSync }); await n.ready; eq(slot, 'kampanja'); ok(n.nalozen); eq(n.m, {});
+  });
+  T('nagrada misije: zneski, neuspeh in natanko ena oddaja', async () => {
+    const d = misija('1-1'), sef = misija('1-6'); eq(nagradaMisije({ d, uspeh: true, potez: 2, prva: true, novih: 3 })[0], ['awardXp', 70, 'misija 1-1']); eq(nagradaMisije({ d, uspeh: true, potez: 2 })[0][1], 15); eq(nagradaMisije({ d: sef, uspeh: true, potez: 5, prva: true, novih: 3 }).map(x => x[0]), ['awardXp', 'reportGame', 'unlock']);
+    eq(nagradaMisije({ d, uspeh: false, potez: 2 }), null); eq(nagradaMisije({ d, uspeh: false, potez: 3 }), [['reportGame', { won: false, players: 1 }]]);
+    for (const id of ['1-6', '2-6']) ok(ACHIEVEMENTS.some(a => a.key.endsWith(nagradaMisije({ d: misija(id), uspeh: true, potez: 5 })[2][1])), id);
+    const v = {}, klici = [], k = i => async (...a) => { klici.push([i, ...a]); }, hub = { userId: 'u', awardXp: k('awardXp'), reportGame: k('reportGame'), unlock: k('unlock') }, N = createNagrade({ hub, shramba: { load: (q, p) => v[q] ?? p, save: (q, x) => { v[q] = JSON.parse(JSON.stringify(x)); } }, objavljena: () => true });
+    const o = { d: sef, uspeh: true, potez: 5, prva: true, novih: 1 }; eq([N.zapisiMisijo('k-1', o), N.zapisiMisijo('k-1', o)], [85, 0]); await N.placaj(); await N.placaj(); eq(klici.map(x => x[0]), ['awardXp', 'reportGame', 'unlock']); eq(N.stat(), {});
   });
   T('posnete rešitve vseh misij brez boja še držijo (★ in ★★★)', async () => {
     const beri = typeof process !== 'undefined' && process.versions?.node ? async f => (await import('node:fs/promises')).readFile(new URL(f, import.meta.url), 'utf8') : async f => (await fetch(new URL(f, import.meta.url))).text();

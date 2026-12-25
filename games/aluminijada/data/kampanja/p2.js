@@ -15,10 +15,10 @@ export default [
   },
   {
     id: '2-2', ime: 'En strel', vrsta: 'uganka', karta: 'k:veriga', seme: 'k22', opis: 'En sam Kolut, trije sodi in tri tarče. Izbereš lahko samo enkrat.',
-    namig: 'Kolut se po nagibu kotali sam. Prva tarča stoji tik ob sodu, sodi pa prižgejo drug drugega. Za vse tri sode mora Kolut pasti v jamo med njimi.',
+    namig: 'Kolut se po nagibu kotali sam. Prva tarča stoji tik ob sodu, sodi pa prižgejo drug drugega. Tretji sod čaka v jami, zato mora Kolut pasti blizu nje.',
     jaz: { enote: [{ x: 120, y: 330, smer: 1 }], zaloga: { kolut: 1 } },
-    drugi: [{ obrat: 'tarce', stran: 1, miruje: 1, enote: [{ x: 442, y: 570, vr: 'tarca', oz: 't1' }, { x: 496, y: 522, vr: 'tarca', oz: 't2' }, { x: 543, y: 570, vr: 'tarca', oz: 't3' }, { x: 573, y: 594, hp: 20, vr: 'tarca', oz: 'skrita' }] }],
-    predmeti: [{ k: 'sod', x: 470, y: 579 }, { k: 'sod', x: 522, y: 579 }, { k: 'sod', x: 612, y: 579 }],
+    drugi: [{ obrat: 'tarce', stran: 1, miruje: 1, enote: [{ x: 442, y: 570, vr: 'tarca', oz: 't1' }, { x: 496, y: 522, vr: 'tarca', oz: 't2' }, { x: 543, y: 570, vr: 'tarca', oz: 't3' }, { x: 566, y: 590, hp: 20, vr: 'tarca', oz: 'skrita' }] }],
+    predmeti: [{ k: 'sod', x: 470, y: 579 }, { k: 'sod', x: 522, y: 579 }, { k: 'sod', x: 584, y: 599 }],
     pravila: { cas: 60, veter: [0, 0], najPotez: 1 },
     cilj: [{ k: 'izloci', kdo: 't1' }, { k: 'izloci', kdo: 't2' }, { k: 'izloci', kdo: 't3' }], zvezdici: [{ k: 'sodi', n: 3 }, { k: 'izlocen', kdo: 'skrita', txt: 'Pade tudi skrita četrta tarča' }],
     pogovor: {

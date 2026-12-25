@@ -1,6 +1,7 @@
 /* ALUMINIJADA — napisi.js: imena in zdravje nad kovinarji ter leteči napisi (HTML nad platnom: ostri pri vsaki povečavi). */
 import { OBRAT, STRANI } from '../data/obrati.js';
 import { isTeamGame } from '../engine/turn.js';
+import { najHp } from '../engine/unit.js';
 import { imeEkipe } from '../play/podelitev.js';
 import { razmakni } from './razmik.js';
 
@@ -40,7 +41,7 @@ export class Napisi {
       const n = Math.round(p.hp), { x, y } = mesta[j]; q.i = mesta[j].i; seen.add(p.u.id);
       // odmaknjen napis ima črto do svojega kovinarja
       const dx = k.x - x, dy = k.y - y, L = Math.hypot(dx, dy), crta = L > 16; q.crta.style.display = crta ? 'block' : 'none'; if (crta) { q.crta.style.height = (L - 2).toFixed(0) + 'px'; q.crta.style.rotate = (-Math.atan2(dx, dy)).toFixed(2) + 'rad'; }
-      if (q.n !== n) { q.n = n; q.hp.textContent = n; q.bar.style.width = Math.min(100, n / s.cfg.hp * 100) + '%'; q.e.classList.toggle('is-low', n <= 30); }
+      if (q.n !== n) { q.n = n; q.hp.textContent = n; q.bar.style.width = Math.min(100, n / najHp(s, p.u) * 100) + '%'; q.e.classList.toggle('is-low', n <= 30 * najHp(s, p.u) / s.cfg.hp); }
       q.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
       q.e.style.visibility = 'visible';
     }

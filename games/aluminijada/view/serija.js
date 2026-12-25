@@ -27,23 +27,24 @@ export function plosca(mat, red) {
 /* ---------- atlas ---------- */
 const GOST = 14;
 export class Atlas {
-  /** ekipe = id-ji obratov v tekmi. */
-  constructor(ekipe) {
-    const N = this.N = 2048, c = document.createElement('canvas'); c.width = c.height = N;
-    const g = c.getContext('2d');
-    this.s = {};
-    const list = Object.entries(SKUPNI).map(([k, v]) => [k, ...v]);
+  /** ekipe = id-ji obratov v tekmi, dodatni = deli samo za to tekmo (view/enote.js). */
+  constructor(ekipe, dodatni = {}) {
+    const list = Object.entries({ ...SKUPNI, ...dodatni }).map(([k, v]) => [k, ...v]);
     for (const id of new Set(ekipe)) for (const [k, v] of Object.entries(EKIPNI)) list.push([k + ':' + id, v[0], q => v[1](q, OBRAT[id])]);
     list.sort((a, b) => (b[1][3] - b[1][1]) * (b[3] || GOST) - (a[1][3] - a[1][1]) * (a[3] || GOST));
-    let x = 4, y = 4, h = 0;
+    // najprej razpored, da je platno visoko 2048 ali več le, ko delov ni mogoče spraviti vanj
+    const N = this.N = 2048, mesta = []; let x = 4, y = 4, h = 0;
     for (const [ime, [x0, y0, x1, y1], f, q = GOST] of list) {
       const w = Math.ceil((x1 - x0) * q), v = Math.ceil((y1 - y0) * q);
       if (x + w + 8 > N) { x = 4; y += h + 8; h = 0; }
-      if (y + v > N) { console.warn('Atlas je poln:', ime); break; }
+      if (y + v > 4096) { console.warn('Atlas je poln:', ime); break; }
+      mesta.push([ime, x0, y0, x1, y1, f, q, x, y, w, v]); x += w + 8; h = Math.max(h, v);
+    }
+    const V = Math.max(N, Math.min(4096, Math.ceil((y + h + 4) / 256) * 256)), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = N; c.height = V; this.s = {};
+    for (const [ime, x0, y0, x1, y1, f, q, x, y, w, v] of mesta) {
       g.save(); g.beginPath(); g.rect(x, y, w, v); g.clip(); g.translate(x - x0 * q, y - y0 * q); g.scale(q, q); f(g); g.restore();
       const e = ime === 'poln' || ime === 'vrv' ? 2 : 0;
-      this.s[ime] = [(x + e) / N, (y + e) / N, (x + w - e) / N, (y + v - e) / N, x1 - x0, y1 - y0, (x0 + x1) / 2, (y0 + y1) / 2];
-      x += w + 8; h = Math.max(h, v);
+      this.s[ime] = [(x + e) / N, (y + e) / V, (x + w - e) / N, (y + v - e) / V, x1 - x0, y1 - y0, (x0 + x1) / 2, (y0 + y1) / 2];
     }
     const t = this.tex = new THREE.CanvasTexture(c);
     t.flipY = false; t.premultiplyAlpha = true; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;

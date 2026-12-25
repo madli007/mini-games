@@ -8,7 +8,7 @@ import { drugo, glasnostHTML, izbirnikHTML, kodaIz, kopiraj, narisiPredoglede } 
 import { najljubse } from './nagrade.js';
 import { gameAch } from '../../../shared/achievements.js';
 
-const ZAVIHKI = [['solo', 'Proti botom'], ['soba', 'V sobi'], ['tekma', 'Na eni napravi'], ['vadba', 'Vadba'], ['moje', 'Moji rezultati'], ['pravila', 'Pravila']];
+const ZAVIHKI = [['solo', 'Proti botom'], ['kampanja', 'Kampanja'], ['soba', 'V sobi'], ['tekma', 'Na eni napravi'], ['vadba', 'Vadba'], ['moje', 'Moji rezultati'], ['pravila', 'Pravila']];
 const cas = m => (m < 1 ? 1 : Math.round(m));
 
 export class Meni {
@@ -16,7 +16,7 @@ export class Meni {
   constructor(el, o) {
     this.el = el; this.o = o; this.zavihek = o.naprava ? 'soba' : 'solo'; this._c = {};
     el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (b.type === 'submit') e.preventDefault(); this.klik(b); });
-    el.addEventListener('change', e => { const t = e.target; if (t.dataset.obrat != null) this.obrat(+t.dataset.obrat, t.value); if (t.dataset.bot != null) this.spremeni(r => { r.ekipe[+t.dataset.bot].bot = t.value; }); });
+    el.addEventListener('change', e => { const t = e.target; if (t.dataset.kampobrat != null) this.o.kampanja.zamenjajObrat(t.value); if (t.dataset.obrat != null) this.obrat(+t.dataset.obrat, t.value); if (t.dataset.bot != null) this.spremeni(r => { r.ekipe[+t.dataset.bot].bot = t.value; }); });
     el.addEventListener('input', e => { const t = e.target; if (t.dataset.glasnost != null) { this.o.set.glasnost = +t.value; t.nextElementSibling.textContent = t.value + ' %'; this.o.shrani(); } if (t.dataset.ime != null) { this.c.ekipe[+t.dataset.ime].ime = t.value.slice(0, MAX_IME); this.zapisi(); } });
   }
   get kljuc() { return this.zavihek === 'solo' ? 'solo' : 'tekma'; }
@@ -33,6 +33,7 @@ export class Meni {
   obrat(i, id) { this.spremeni(r => { const j = r.ekipe.findIndex(t => t.obrat === id); if (j >= 0) r.ekipe[j].obrat = r.ekipe[i].obrat; r.ekipe[i].obrat = id; }); }
   klik(b) {
     const { a, v, k } = b.dataset;
+    if (this.o.kampanja?.klik(a, v)) return;
     if (a === 'zavihek') { this.zavihek = v; this.risi(); scrollTo(0, 0); }
     else if (a === 'post') this.spremeni(r => { r.postavitev = v; });
     else if (a === 'izb') this.spremeni(r => { r[k] = +v; });
@@ -65,7 +66,10 @@ export class Meni {
       <form class="mg-row" onsubmit="return false"><input class="mg-input al-koda" id="koda" maxlength="6" placeholder="Koda sobe" aria-label="Koda sobe" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="submit" class="mg-btn mg-btn--cyan" data-a="vstopi" ${gost ? 'disabled' : ''}>Pridruži se</button></form></section>
       <section class="mg-card mg-stack"><h2 class="mg-title">📺 Bojišče na TV-ju</h2>${naprava ? '<p>Ta naprava je skupni zaslon in ne zaseda sedeža. Ustvari sobo ali vpiši kodo; igralci se pridružijo s telefoni.</p><button type="button" class="mg-btn mg-btn--small mg-btn--ghost" data-a="vloga" data-v="">Igram na tej napravi</button>' : '<p>Prenosnik ali TV kaže bojišče, vsak igra s svojim telefonom. Na napravi ob TV-ju odpri to stran in pritisni spodnji gumb.</p><button type="button" class="mg-btn mg-btn--block" data-a="vloga" data-v="naprava">Ta naprava je samo zaslon</button>'}</section>${this.upravljanje()}`;
   }
-  solo() { return this.tekma(true); }
+  solo() { return this.predlog() + this.tekma(true); }
+  kampanja() { return this.o.kampanja.html(); }
+  /** Predlog kampanje nad igro proti botom, dokler je kaj odprtega. */
+  predlog() { const p = this.o.kampanja?.predlog; return p && this.o.uvodViden() ? `<section class="mg-card al-predlog"><span><b>${p.zacetek ? 'Novo: kampanja' : 'Nadaljuj v kampanji'}</b><small>${p.id} ${this.o.esc(p.ime)}</small></span><button type="button" class="mg-btn mg-btn--small mg-btn--cyan" data-a="zavihek" data-v="kampanja">Kampanja</button></section>` : ''; }
   tekma(solo = false) {
     const c = this.c, { esc } = this.o, d = c.dejansko, n = c.aktivne.length, vsi = POSTAVITVE.find(p => p.id === c.postavitev), prosta = !vsi.n, skupaj = d.stevilo.reduce((a, b) => a + b, 0), m = cas(c.ocena.min), neenako = new Set(d.stevilo).size > 1;
     const vrsta = (t, i) => { const o = OBRAT[t.obrat], q = STRANI[c.strani[i]]; return `<li style="--c:${o.barva}">${c.ekipna || !vsi.stran ? `<${vsi.stran ? 'span' : `button type="button" data-a="stran" data-v="${i}" aria-label="Stran ${q.znak}, zamenjaj"`} class="al-stran al-stran--b" style="--s:${q.barva}">${q.znak}</${vsi.stran ? 'span' : 'button'}>` : ''}
@@ -130,7 +134,7 @@ export class Meni {
   risi() {
     const y = scrollY, f = document.activeElement?.dataset;
     this.el.innerHTML = `<section class="mg-card mg-card--glow mg-cover al-hero"><div class="mg-cover__icon" aria-hidden="true">🚀</div><h1 class="mg-title">Aluminijada</h1><p>Letne igre med obrati. Pomeri, upoštevaj veter in razstreli tla pod nasprotniki.</p></section>
-      <div class="mg-tabs al-zavihki" role="tablist">${ZAVIHKI.map(([id, ime]) => `<button type="button" class="mg-tab" role="tab" aria-selected="${this.zavihek === id}" data-a="zavihek" data-v="${id}">${ime}</button>`).join('')}</div>${this[this.zavihek]()}`;
+      <div class="mg-tabs al-zavihki" role="tablist">${ZAVIHKI.filter(([id]) => id !== 'kampanja' || this.o.kampanja).map(([id, ime]) => `<button type="button" class="mg-tab" role="tab" aria-selected="${this.zavihek === id}" data-a="zavihek" data-v="${id}">${ime}</button>`).join('')}</div>${this[this.zavihek]()}`;
     narisiPredoglede(this.el);
     scrollTo(0, y);
     if (f?.a) [...this.el.querySelectorAll(`[data-a="${f.a}"]`)].find(b => b.dataset.v === f.v && b.dataset.k === f.k)?.focus({ preventScroll: true });

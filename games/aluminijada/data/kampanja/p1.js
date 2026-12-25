@@ -55,7 +55,7 @@ export default [
     jaz: { enote: [{ x: 262, y: 420 }, { x: 560, y: 470 }], zaloga: OSNOVNA },
     drugi: [{ obrat: 'pcp', stran: 1, bot: { t: 'vajenec', z: 'napadalen' }, zaloga: OSNOVNA, enote: [{ x: 905, y: 470, hp: 85 }, { x: 1200, y: 300, hp: 85 }] }],
     pravila: { cas: 45, veter: [-6, 6] },
-    cilj: [{ k: 'izloci' }], zvezdici: [{ k: 'brez-izgub' }, { k: 'krog', n: 7 }],
+    cilj: [{ k: 'izloci' }], zvezdici: [{ k: 'brez-izgub' }, { k: 'krog', n: 4 }],
     pogovor: {
       prej: [['joze', 'Aluminijada je blizu in potrebujemo ekipo. Danes igraš proti pravi ekipi, zraven dobiš še pomočnika.'], ['nasprotnik', 'Samo prijateljsko! Po tekmi kava, plača pa, kdor izgubi.'], ['jaz', 'Potem pa računam na kavo.']],
       potem: [['nasprotnik', 'Lepo ste nas. Kava je moja, sladkor je vaš.'], ['joze', 'Pet orožij si preizkusil in nobenega izgubil. Pripravi se na izpit.']],
@@ -65,9 +65,9 @@ export default [
     id: '1-6', ime: 'Šef: Izpit', vrsta: 'sef', karta: 'k:izpit', seme: 'k16', opis: 'Izpit pri mojstru Jožetu. Vsak tretji krog pripelje viličar.',
     namig: 'Viličarju zapri pot z Nosilcem ali se umakni na oder. Jožeta skoraj nič ne premakne, zato raje ciljaj natančno kot na rob.',
     jaz: { enote: [{ x: 90, y: 490 }, { x: 430, y: 538 }], zaloga: { ...OSNOVNA, malica: 1, nosilec: 3 } },
-    drugi: [{ obrat: 'joze', stran: 1, bot: { t: 'vajenec', z: 'napadalen', zna: 1 }, zaloga: { sodcek: -1, zebljalnik: -1, kladivo: -1 }, enote: [{ x: 1090, y: 530, hp: 150, vr: 'sef', oz: 'joze' }] }],
+    drugi: [{ obrat: 'joze', stran: 1, bot: { t: 'vajenec', z: 'napadalen', zna: 1 }, zaloga: { sodcek: -1, zebljalnik: -1, kladivo: -1 }, enote: [{ x: 1090, y: 530, hp: 170, vr: 'sef', oz: 'joze' }] }],
     pravila: { cas: 45, veter: [-4, 4] },
-    cilj: [{ k: 'izloci' }], zvezdici: [{ k: 'brez-izgub' }, { k: 'krog', n: 6 }],
+    cilj: [{ k: 'izloci' }], zvezdici: [{ k: 'brez-izgub' }, { k: 'krog', n: 5 }],
     skripte: [{ ko: { krog: 3 }, vsak: 3, naredi: [{ k: 'zaloga', ekipa: 1, w: 'vilicar', n: 1 }, { k: 'napis', txt: 'Jože je prižgal viličar!' }] }],
     pogovor: {
       prej: [['joze', 'Izpit je preprost: premagati moraš mene. In mojega viličarja.'], ['jaz', 'Viličar je na izpitu?'], ['joze', 'Viličar je izpit. Vsak tretji krog pripelje, zato ne stoj na cesti.']],

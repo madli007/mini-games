@@ -7,7 +7,7 @@ const tocka = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[
 
 /**
  * @param {import('./serija.js').Serija} S sveženj
- * @param {{x:number, y:number, dir:number, ekipa:string, zdravje:number, vrv?:[number, number]|null, blisk?:number, a?:number}} o  zdravje 0–1, vrv = točka, proti kateri drži
+ * @param {{x:number, y:number, dir:number, ekipa:string, zdravje:number, vrv?:[number, number]|null, blisk?:number, a?:number, obraz?:string}} o  zdravje 0–1, vrv = točka, proti kateri drži
  */
 export function lik(S, p, o) {
   const k = 1 + (o.blisk || 0) * 2.2, c = [k, k, k, o.a ?? 1];
@@ -31,6 +31,7 @@ export function lik(S, p, o) {
   if (o.zdravje < 0.8) S.del('prah', tr(T, 0, -3.6), [1, 1, 1, Math.min(1, (0.8 - o.zdravje) * 1.7)]);
   const G = tr(T, 0.4, -9.1 + p.dih * 0.4, p.glava);
   kos('obraz_' + p.izraz, G);
+  if (o.obraz) kos(o.obraz, G);
   if (o.zdravje < 0.65) S.del('prah', mul(G, 0.85, 0, 0, 0.85, 0.4, 0.6), [1, 1, 1, Math.min(1, (0.7 - o.zdravje) * 2)]);
   if (o.zdravje < 0.55) kos('obliz', mul(G, 0.62, 0, 0, 0.62, -1.4, 2.1));
   if (o.zdravje < 0.3) kos('povoj', mul(G, 0.98, 0, 0, 0.9, 0, -1.5));
