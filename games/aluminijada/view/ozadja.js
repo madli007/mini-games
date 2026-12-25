@@ -5,8 +5,8 @@ import { OZADJA } from '../art/ozadja/img/index.js';
 
 /** Širina slike v enotah sveta in paralaksa: ozadje se premika počasneje kot teren. */
 const SIRINA = 1500, PAR = 0.22;
-/** Svetlost slike v igri (privzeto 0.82); v Valjarni in Skladišču so v ozadju svetli zvitki, ki ne smejo biti videti kot police; Šibenik in New York imata svetlo večerno nebo, Menza pa veliko drobnih predmetov za ploščadmi, v Razvoju sta mizi sivi kot ploščadi. */
-const SVETLOST = { valjarna: 0.58, skladisce: 0.5, sibenik: 0.6, menza: 0.6, newyork: 0.7, razvoj: 0.65 };
+/** Svetlost slike v igri (privzeto 0.82). Potemnjene so slike s svetlimi robovi, ki ne smejo biti videti kot ploščadi ali teren: valji in profili v Stiskalnici, zvitki v Valjarni, police v Skladišču, ingoti v Livarni, kladiva v Kovačiji; Šibenik in New York imata svetlo večerno nebo, Menza pa veliko drobnih predmetov za ploščadmi, v Razvoju sta mizi sivi kot ploščadi. */
+const SVETLOST = { livarna: 0.75, stiskalnica: 0.58, valjarna: 0.66, kovacija: 0.7, skladisce: 0.58, sibenik: 0.6, menza: 0.6, newyork: 0.7, razvoj: 0.65 };
 const SLIKA = `uniform sampler2D uTex; uniform vec4 uPogled, uKam, uLuc[4]; uniform vec3 uLucB[4]; uniform float uMer, uMoc, uSvet; varying vec2 vW;
 void main(){ vec2 l = (vW - uPogled.xy) * uMer + vec2(uKam.x - 800., (uKam.y - 430.) * .6) * ${PAR}; vec2 t = vec2(l.x / ${SIRINA}. + .5, clamp(l.y / ${SIRINA}. * 1.7778 + .5, .002, .998));
   t.x = 1. - abs(mod(t.x, 2.) - 1.); vec3 c = texture2D(uTex, t).rgb;
