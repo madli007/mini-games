@@ -1,18 +1,21 @@
 {
   "alcad": {
     "s": "ok",
-    "v": "7ec01191",
-    "t": "2026-12-24"
+    "v": "9190141a",
+    "note": "Potrjeno 25. 12. 2026 (risan slog)",
+    "t": "2026-12-25"
   },
   "kovacija": {
     "s": "ok",
-    "v": "169c88c0",
-    "t": "2026-12-24"
+    "v": "ad564b9c",
+    "note": "Potrjeno 25. 12. 2026 (risan slog)",
+    "t": "2026-12-25"
   },
   "livarna": {
     "s": "ok",
-    "v": "dc4fddd5",
-    "t": "2026-12-24"
+    "v": "7051611d",
+    "note": "Potrjeno 25. 12. 2026 (risan slog)",
+    "t": "2026-12-25"
   },
   "menza": {
     "s": "ok",
@@ -52,17 +55,20 @@
   },
   "skladisce": {
     "s": "ok",
-    "v": "ec53a90f",
-    "t": "2026-12-24"
+    "v": "47985432",
+    "note": "Potrjeno 25. 12. 2026 (risan slog)",
+    "t": "2026-12-25"
   },
   "stiskalnica": {
     "s": "ok",
-    "v": "709446e0",
-    "t": "2026-12-24"
+    "v": "80e7b4ce",
+    "note": "Potrjeno 25. 12. 2026 (risan slog)",
+    "t": "2026-12-25"
   },
   "valjarna": {
     "s": "ok",
-    "v": "c3fcb978",
-    "t": "2026-12-24"
+    "v": "c199fc00",
+    "note": "Potrjeno 25. 12. 2026 (risan slog)",
+    "t": "2026-12-25"
   }
 }
