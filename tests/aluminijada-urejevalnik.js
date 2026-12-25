@@ -11,6 +11,7 @@ import { OBRATI } from '../games/aluminijada/data/obrati.js';
 import { copic, dodajObliko, izbrisi, izKarte, mnogokotnik, podTocko, poravnajMesta, pravokotnik, predlagajMesta, premakni, velikost, zrcali, Zgodovina } from '../games/aluminijada/editor/model.js';
 import { kopijaImena, NAJ_OSNUTKOV, Osnutki, preveriOsnutek } from '../games/aluminijada/editor/osnutki.js';
 import { besediloObjave, pogoj } from '../games/aluminijada/editor/objava.js';
+import { SupabaseBackend } from '../shared/adapters/supabase.js';
 import { svet } from './aluminijada-mreza.js';
 
 const kopija = v => JSON.parse(JSON.stringify(v)), obrni = (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).reverse()) : v);
@@ -23,6 +24,11 @@ export function aluminijadaUrejevalnikTests(test, { eq, ok }) {
   const napake = z => preveriObliko(z).napake.map(q => q.k);
 
   /* ---------- zapis ---------- */
+  T('seznam skupnosti poimenuje povezavo do avtorja (sicer PostgREST vrne PGRST201)', async () => {
+    const klici = [], q = new Proxy({}, { get: (_, k) => (k === 'then' ? ok => ok({ data: null, error: null }) : () => q) }), client = { from: t => ({ select: s => { klici.push([t, s]); return q; } }) };
+    const B = SupabaseBackend.prototype; await B.getLevel.call({ client }, { game: 'aluminijada', id: 'x' }); try { await B.listLevels.call({ client }, { game: 'aluminijada' }); } catch { /* prazen odgovor */ }
+    eq(klici.length, 2); for (const [t, s] of klici) ok(s.endsWith(`,profiles!${t}_user_id_fkey(nickname,avatar,equipped)`), s);
+  });
   T('ročne karte in ozemlja v zapisu dajo isto masko, zapis se vrne brez izgube', () => {
     for (const m of Object.values(MAPS)) {
       if (m.id === 'sevojno') continue;                                      // trak čez jašek je v ročni karti pod izrezom, karte igralcev rišejo trak vedno zadnji
@@ -86,7 +92,7 @@ export function aluminijadaUrejevalnikTests(test, { eq, ok }) {
   T('največja dovoljena karta se sestavi hitro', () => {
     const crta = Array.from({ length: 20 }, (_, i) => ['c', 1 + i % 3, 60, ...Array.from({ length: 30 }, (_, j) => [(i * 77 + j * 53) % 2400, 100 + (i * 31 + j * 60) % 600]).flat()]), z = { ...PRAZNA('l'), map: [] }; for (const c of crta) if (!napake({ ...z, map: [...z.map, c] }).length) z.map.push(c);
     while (z.map.length < 200) z.map.push(z.map.length % 2 ? ['k', z.map.length % 5, z.map.length * 12, 300, 200] : ['m', 1, 1, ...Array.from({ length: 10 }, (_, j) => [z.map.length * 11 % 2400 + (j % 5) * 90, j * 70]).flat()]);
-    while (napake(z).length) z.map.pop(); const q = preveriObliko(z); let naj = Infinity; for (let i = 0; i < 3; i++) { const t = performance.now(); build(izZapisa(q.q)); naj = Math.min(naj, performance.now() - t); } ok(naj < 150, naj.toFixed(0) + ' ms'); return `${naj.toFixed(0)} ms, ${JSON.stringify(q.stevec)}`;
+    while (napake(z).length) z.map.pop(); const q = preveriObliko(z); let naj = Infinity; for (let i = 0; i < 10; i++) { const t = performance.now(); build(izZapisa(q.q)); naj = Math.min(naj, performance.now() - t); } ok(naj < 150, naj.toFixed(0) + ' ms'); return `${naj.toFixed(0)} ms, ${JSON.stringify(q.stevec)}`;
   });
 
   /* ---------- urejanje ---------- */

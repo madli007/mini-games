@@ -77,6 +77,8 @@ export const ARKANA_RPC = ['state', 'starter', 'open_pack', 'reward', 'dismantle
   'market', 'market_list', 'market_cancel', 'market_buy', 'trade_state', 'trade_offer', 'trade_accept', 'trade_decline', 'trade_cancel', 'mail_seen', 'traders'];
 
 /** Vrstica objavljene proge (profil avtorja splošči kot pri ghostih). */
+// Avtor karte: povezava mora biti poimenovana, ker <igra>_custom_plays (level_id, user_id) naredi še eno pot do profiles (PGRST201).
+const avtorKarte = t => `profiles!${t}_user_id_fkey(nickname,avatar,equipped)`;
 function levelRow(r) {
   return {
     id: r.id, user_id: r.user_id, name: r.name, hash: r.hash, dev_ms: r.dev_ms, width: r.width, depth: r.depth, plays: r.plays, created_at: r.created_at,
@@ -462,7 +464,7 @@ export class SupabaseBackend {
 
   async listLevels({ game, sort = 'new', limit = 50, userId = null, extra = [] }) {
     const t = game.replace(/-/g, '_') + '_custom_levels';
-    let q = this.client.from(t).select(['id,user_id,name,hash,dev_ms,width,depth,plays,created_at', ...extra, 'profiles(nickname,avatar,equipped)'].join(','));
+    let q = this.client.from(t).select(['id,user_id,name,hash,dev_ms,width,depth,plays,created_at', ...extra, avtorKarte(t)].join(','));
     if (userId) q = q.eq('user_id', userId);
     if (sort === 'likes') q = q.order('likes', { ascending: false });
     q = sort === 'popular' ? q.order('plays', { ascending: false }).order('created_at', { ascending: false }) : q.order('created_at', { ascending: false });
@@ -471,7 +473,7 @@ export class SupabaseBackend {
 
   async getLevel({ game, id }) {
     const t = game.replace(/-/g, '_') + '_custom_levels';
-    const r = check(await this.client.from(t).select('id,user_id,name,hash,data,dev_ms,width,depth,plays,created_at,profiles(nickname,avatar,equipped)').eq('id', id).maybeSingle());
+    const r = check(await this.client.from(t).select('id,user_id,name,hash,data,dev_ms,width,depth,plays,created_at,' + avtorKarte(t)).eq('id', id).maybeSingle());
     return r ? { ...levelRow(r), data: r.data } : null;
   }
 
