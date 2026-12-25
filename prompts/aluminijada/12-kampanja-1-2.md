@@ -1,6 +1,6 @@
 # Aluminijada 12 — kampanja 1–2: okvir misij, Prvi šiht in Livarna
 
-> **Stanje:** ⬜ ni začeto. Predpogoja: 10 ✅ (`4945cd0`) in 11 ✅ (`4f5b442`, `c28696f`). Odklene [13](13-kampanja-3-5.md).
+> **Stanje:** ✅ `64af594`, `4a07f07` (25. 12. 2026; meritve in zgrešeni cilji so v dnevniku načrta). Predpogoja: 10 ✅ (`4945cd0`) in 11 ✅ (`4f5b442`, `c28696f`). Odklene [13](13-kampanja-3-5.md).
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/12-kampanja-1-2.md.«**

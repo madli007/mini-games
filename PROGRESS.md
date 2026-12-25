@@ -4307,3 +4307,10 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Simulator: Kovačija in Alcad v ciljih. Zgrešeno: krogi v Valjarni (13,7) in Skladišču (14,7, cilj do 13), poteze brez škode v Stiskalnici (51 %, cilj do 50), majhna prednost začetnika v Livarni (58 % v 220 tekmah). Tabela je v dnevniku načrta.
 - Testi 1350/1350. V brskalniku vse karte, dve do podelitve, soba z osvežitvijo in odhodom hosta med tekom trakov, TV, telefon v obeh legah.
 - AI ozadja za vseh šest kart (Codex, 0,58 MB) je uporabnik potrdil; brez slike ostane hala iz kode. Ni preverjeno: pravi telefon in TV, Safari, igra ljudi, zvok na posluh, prava Supabase.
+
+## Aluminijada: kampanja 1–2 (serija aluminijada, faza 12, 25. 12. 2026)
+
+- Zavihek Kampanja: poglavji Prvi šiht in Livarna, 12 misij (hoja, streljanje, kljuka, uganka, zbiranje, reševanje, obramba, boji) in šefa mojster Jože ter Zajemalka. Ena zvezdica odpre naslednjo misijo, preskoka ni.
+- Motor zna cilje, pogoje in skripte misij (`VERSION = 8`); navadne tekme so nespremenjene. Napredek je v svojem oblačnem slotu, gost ga ima lokalno.
+- Novo orodje `tools/aluminijada-kampanja.mjs` dokazuje prehodnost: posnete rešitve za ★ in ★★★ ter boji z boti. Zgrešeno: šef 2-6 pri Vajencu traja 11 min (cilj 10), nekaj oken strela je za enoto preozkih. Tabela je v dnevniku načrta.
+- Testi 1378/1378. Ni preverjeno: dotik pri vseh vrstah misij (preverjen v 1-1 in 1-2), pravi telefon, Safari, zvok na posluh, prava Supabase. Naslednje: uporabnikov preizkus misij 1-1 do 1-6, nato faza 13.

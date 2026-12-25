@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** narejeno **11/16**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in šest prizorišč z ozadji ([11](11-karte.md)). Prompta za sklop 4 sta napisana ([12](12-kampanja-1-2.md), [13](13-kampanja-3-5.md)), kampanja še ni začeta. Naslednji korak je izvedba faze 12. Preizkus z ljudmi je januarja 2027.
+> **Stanje:** narejeno **12/16**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in šest prizorišč z ozadji ([11](11-karte.md)). Kampanja ima prvi dve poglavji z 12 misijami ([12](12-kampanja-1-2.md)). Naslednji korak je izvedba faze [13](13-kampanja-3-5.md). Preizkus z ljudmi je januarja 2027.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -221,7 +221,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 10 | [orožja 23–30](10-vozila-stanja.md) | vozila, stanja, zaboji; veliko ravnovesje | 09 | vseh 30 | ✅ (zgrešeni cilji v dnevniku) | `4945cd0` |
 | 11 | [pripravljene karte 1–6](11-karte.md) | Livarna, Stiskalnica, Valjarna (trakovi), Kovačija, Skladišče rondel, Alcad; AI ozadja z rezervo | 08 | 6 kart, tudi v sobi | ✅ (zgrešeni cilji v dnevniku) | `4f5b442`, `c28696f` |
 | **Sklop 4: kampanja** | | | | | | |
-| 12 | [kampanja 1–2](12-kampanja-1-2.md) | okvir misij (cilji, skripte, zvezdice), 12 misij, od tega 2 šefa | 10, 11 | napredek v `game_saves` | ⬜ | |
+| 12 | [kampanja 1–2](12-kampanja-1-2.md) | okvir misij (cilji, skripte, zvezdice), 12 misij, od tega 2 šefa | 10, 11 | napredek v `game_saves` | ✅ (zgrešeni cilji v dnevniku) | `64af594`, `4a07f07` |
 | 13 | [kampanja 3–5](13-kampanja-3-5.md) | 18 misij, od tega 3 šefi, rjavci, konec | 12 | cela kampanja | ⬜ | |
 | **Sklop 5: dokončanje** | | | | | | |
 | 14 | karte 7–12 in urejevalnik | Sevojno, Šibenik, New York (osnova iz misij faze 13), Razvoj, Menza, Pohorje; risanje in objava kart (`hub.publishLevel`, lasten SQL) | 11 | karta od risanja do tekme v sobi | ⬜ | |
@@ -611,3 +611,20 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
   - **Ni preverjeno:** igra ljudi na teh ozemljih, pravi telefon, Safari, soba s staro in novo različico, odtis ozemlja v Firefoxu.
 - **Po preizkusu na telefonu (24. 12. 2026):** uporabnik je moč s potegom in gumboma + in − zavrnil: na dotik je zdaj držanje »Ogenj«, poteg je samo smer. Gumb »Končaj umik« je bil odveč in je odstranjen, umik se izteče sam (tipka K ostane). Drugih pripomb ni bilo; za `"live"` še ni izrecne potrditve.
 - **Objava (24. 12. 2026):** uporabnik je po preizkusu na telefonu potrdil `"live"`. Držanja »Ogenj« po popravku na pravem telefonu še ni potrdil. Ostaja nepreverjeno: Safari, pravi TV, igra ljudi (januar 2027). Naslednje: prompti za sklop 3 (faze 09–11).
+- **Faza 12: kampanja 1–2 (25. 12. 2026)**, `64af594`, `4a07f07`. Okvir misij, 12 misij z 2 šefoma, napredek v slotu `kampanja`, nagrade in dosežka Prvi šiht ter Ogenj v peči. `VERSION = 8`; zlati odtisi navadnih tekem so nespremenjeni.
+  - **Nebojne misije:** vse imajo posneto rešitev za ★ in ★★★, dva zagona data isti odtis. Potez za ★ / ★★★: 1-1 2/1, 1-2 4/3, 1-3 5/3, 1-4 3/1, 2-2 1/1, 2-3 7/3, 2-4 5/4.
+  - **Boji** (100 tekem na vrstico, igralčevo ekipo vodi bot; 1-5 in 1-6 po zaostritvi z drugim semenom):
+
+    | Misija | Kovinar | Vajenec | Mojster | ★★★ pri Mojstru | Minut (Kovinar / Vajenec) |
+    |---|---|---|---|---|---|
+    | 1-5 Prva tekma | 94 % | 58 % | 96 % | 58 % | 3,4 / 4,0 |
+    | 1-6 Šef: Izpit | 86 % | 67 % | 95 % | 54 % | 3,9 / 4,6 |
+    | 2-1 Vroča tla | 85 % | 47 % | 89 % | 54 % | 6,2 / 7,8 |
+    | 2-5 Varuj peč | 93 % | 96 % | 99 % | 56 % | 3,3 / 3,5 |
+    | 2-6 Šef: Zajemalka | 77 % | 37 % | 95 % | 53 % | 8,3 / 11,2 |
+
+    Čakanje na bote je v povprečju 7–9 s.
+  - **Zgrešeno:** 2-6 pri Vajencu traja 11,2 min (cilj 10); 1-6 pri Kovinarju 86 % (cilj do 85, v okviru napake). Okno strela: 1-2 tretja tarča −6/+5 moči (cilj ±6), 1-3 druga tarča ±3 moči (cilj ±4), rondela −6/+5 kota. Pri 2-2 je okno za ★ široko, za ★★★ ozko (v okolici izbrane rešitve −9/+2 kota, −4/+1 moči).
+  - **Popravljeno med preverjanjem:** atlas sličic je bil pri misijah poln in je zadnje dele izpustil; platno se zdaj po potrebi podaljša. Pri 2-2 je tretji sod v jami, zato ★★★ uspe pri 62 od 290 uspešnih strelov (prej 6 od 285).
+  - **V brskalniku** (`?offline=1`): vseh 12 misij od kartice do izida (nebojne s posnetimi rešitvami, boji z botom na mestu igralca), namig po treh neuspehih, osvežitev sredi misije, gost, premor, dva zavihka istega igralca, 1-2 v celoti z dotikom (★★★), zmanjšano gibanje za učinke v igri, navadna tekma in soba v 2 zavihkih, 375×812, 812×375 in 1280×720.
+  - **Ni preverjeno:** dotik pri ostalih vrstah misij, zmanjšano gibanje pri animaciji zvezdic, pravi telefon, Safari, zvok na posluh, prava Supabase, ali so misije ljudem razumljive.

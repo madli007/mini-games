@@ -1,6 +1,6 @@
 # Aluminijada 13 — kampanja 3–5: Po svetu, Izpad v Alcadu, Velika rja
 
-> **Stanje:** ⬜ čaka na [12](12-kampanja-1-2.md) ⬜.
+> **Stanje:** ⬜ ni začeto. Predpogoj: [12](12-kampanja-1-2.md) ✅ (`64af594`, `4a07f07`).
 >
 > Uporaba: v novi seji (delovna mapa je koren repoja) napiši
 > **»Preberi prompts/aluminijada/NACRT.md in v celoti izvedi prompts/aluminijada/13-kampanja-3-5.md.«**
