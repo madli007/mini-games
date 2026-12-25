@@ -1,5 +1,5 @@
 // Testi: Aluminijada, objava — nagrade huba (kaj odda končana tekma, natanko enkrat), dnevnik potez, dosežki, naloge, statistika in koraki uvoda.
-import { DALEC, DOSEZKI_KAMPANJE, NAPADALNA, XP, createNagrade, dodajStat, dosezki, jeKratka, kljucOddaje, kljucStat, nagradaZa, najljubse, preveriStat, xpZa } from '../games/aluminijada/play/nagrade.js';
+import { DALEC, DOSEZKI_KAMPANJE, VSE_ZVEZDICE, NAPADALNA, XP, createNagrade, dodajStat, dosezki, jeKratka, kljucOddaje, kljucStat, nagradaZa, najljubse, preveriStat, xpZa } from '../games/aluminijada/play/nagrade.js';
 import { Dnevnik, povzemi } from '../games/aluminijada/play/dnevnik.js';
 import { besedilo, KORAKI, listHTML, pojasnilo, prvaTekma, Uvod, uvodnaTekma, ZA_POJASNILO } from '../games/aluminijada/play/uvod.js';
 import { Krajevna } from '../games/aluminijada/play/potek.js';
@@ -115,7 +115,7 @@ export function aluminijadaNagradeTests(test, { eq, ok }) {
   });
   T('dosežki: vsak pogoj da in ne, vsi ključi so v katalogu, vsaj dva sta skrita', () => {
     const s = koncana(), je = (k, z = s, o = {}) => dosezki(z, 0, { bot: [null, null], d: D(), stat: {}, ...o })[k], kljuci = Object.keys(dosezki(s, 0, { d: D() }));   // dosežka kampanje odklene misija, ne tekma
-    eq([...kljuci, ...Object.values(DOSEZKI_KAMPANJE)].sort(), gameAch(IGRA, { hidden: true }).map(a => a.key).sort()); for (const k of kljuci) ok(achDef(k, IGRA) || gameAch(IGRA, { hidden: true }).some(a => a.key === k), k);
+    eq([...kljuci, ...Object.values(DOSEZKI_KAMPANJE), VSE_ZVEZDICE].sort(), gameAch(IGRA, { hidden: true }).map(a => a.key).sort()); for (const k of kljuci) ok(achDef(k, IGRA) || gameAch(IGRA, { hidden: true }).some(a => a.key === k), k);
     ok(gameAch(IGRA, { hidden: true }).length - gameAch(IGRA).length >= 2 && kljuci.length >= 8 && kljuci.length <= 12);
     ok(je('prva-zmaga') && !je('prva-zmaga', { ...s, winner: 1 })); ok(je('vodja', s, { bot: [null, { t: 'vodja' }] }) && !je('vodja', s, { bot: [null, BOT] }) && !je('vodja', { ...s, winner: 1 }, { bot: [null, { t: 'vodja' }] }));
     ok(je('dva-na-mah', s, { d: D({ hkrati: 2 }) }) && !je('dva-na-mah', s, { d: D({ hkrati: 1 }) })); ok(je('v-hladilno', s, { d: D({ kladivoVoda: true }) }) && !je('v-hladilno'));

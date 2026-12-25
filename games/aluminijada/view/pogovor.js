@@ -4,9 +4,13 @@ import { MISIJSKI } from './enote.js';
 import { OBRAT } from '../data/obrati.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-/** Doprsni portret; kdo = 'joze' | 'livar' | drugo, obrat = barva čelade in jopiča. */
+/** Govorci, ki jih nariše lik iz rjavci.js: [del, povečava, x, y tal]. */
+const LIKI = { sef: ['delovodja', 0.86, 10, 27.5], velikan: ['velikan', 0.62, 9.6, 33], oksid: ['oksid', 0.78, 9.6, 34.5] };
+/** Doprsni portret; kdo = 'joze' | 'livar' | 'sef' | 'velikan' | 'oksid' | drugo, obrat = barva čelade in jopiča. */
 export function portret(cv, kdo, obrat, izraz = 'miren') {
-  const n = cv.width, g = cv.getContext('2d'), o = OBRAT[obrat], k = n / 21; g.clearRect(0, 0, n, n); g.save(); g.scale(k, k); g.translate(10, 19.6);
+  const n = cv.width, g = cv.getContext('2d'), o = OBRAT[obrat], k = n / 21; g.clearRect(0, 0, n, n); g.save(); g.scale(k, k);
+  if (LIKI[kdo]) { const [ime, m, x, y] = LIKI[kdo]; g.translate(x, y); g.scale(m, m); MISIJSKI[ime][1](g); g.restore(); return; }
+  g.translate(10, 19.6);
   const del = (d, x, y, r = 0) => { g.save(); g.translate(x, y); g.rotate(r); d[1](g, o); g.restore(); };
   g.save(); g.scale(1.25, 1.25); del(EKIPNI.telo, 0, 1); g.restore();
   del(SKUPNI['obraz_' + izraz], 0.4, -8.2);

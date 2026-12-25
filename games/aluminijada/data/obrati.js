@@ -19,6 +19,9 @@ export const POSEBNE = [
   { id: 'tarce', ime: 'Tarče', polno: 'Tarče', opis: 'strelišče', barva: '#e0567a', znak: '◎', imena: ['Tarča'] },
   { id: 'stroji', ime: 'Stroji', polno: 'Stroji', opis: 'oprema', barva: '#9fb3c8', znak: '⚙', imena: ['Peč'] },
   { id: 'roboti', ime: 'Roboti', polno: 'Podivjani roboti', opis: 'rja v krmilniku', barva: '#a9b832', znak: '✖', imena: ['R-01', 'R-02', 'R-03', 'R-04', 'R-05'] },
+  { id: 'rja', ime: 'Rjavci', polno: 'Rjavci', opis: 'rja z nogami', barva: '#d0702f', znak: '✹', imena: ['Žebelj', 'Tečaj', 'Zakovica', 'Vzmetka', 'Ključ', 'Pločevinka', 'Zapah'] },
+  { id: 'oksid', ime: 'Mojster Oksid', polno: 'Mojster Oksid', opis: 'nepovabljen', barva: '#7fae5e', znak: '⚗', imena: ['Oksid'] },
+  { id: 'zveza', ime: 'Prijatelji', polno: 'Združeni obrati', opis: 'vsi skupaj', barva: '#f2c94c', znak: '✦', imena: ['Prijatelj'] },
 ];
 export const OBRAT = Object.fromEntries([...OBRATI, ...POSEBNE].map(o => [o.id, o]));
 /** Ali je oznaka obrat, ki ga igralec lahko izbere? */

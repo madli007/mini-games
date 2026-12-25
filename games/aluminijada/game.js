@@ -48,8 +48,9 @@ async function brezPrikaza() {
 }
 
 const kampanja = hub.device || hub.tvView() ? null : new Kampanja({
-  napredek: new Napredek({ hub, shramba: S, cloudSync, spremenjen: () => osveziKampanjo() }), gost: hub.guest, ime: () => hub.profile?.nickname || '', privzetObrat: () => set.solo?.ekipe?.[0]?.obrat || 'llt',
+  napredek: new Napredek({ hub, shramba: S, cloudSync, spremenjen: () => { kampanja?.osvezeno(); osveziKampanjo(); } }), gost: hub.guest, ime: () => hub.profile?.nickname || '', privzetObrat: () => set.solo?.ekipe?.[0]?.obrat || 'llt',
   start: (cfg, on) => start(cfg, on), igra: () => game, meni: kam => { if (kam) meni.zavihek = 'kampanja'; menu(); if (kam) $('#kartica')?.scrollIntoView({ block: 'center' }); }, risi: () => osveziKampanjo(),
+  slike: () => set.ozadja !== 'klasicna', vseZvezdice: () => nagrade.vseZvezdice(),
   oddaj: o => nagrade.zapisiMisijo('k-' + Math.random().toString(36).slice(2, 12), o), placaj,
 });
 function osveziKampanjo() { if (!$('#menu').classList.contains('mg-hidden') && ['kampanja', 'solo'].includes(meni.zavihek)) meni.risi(); }

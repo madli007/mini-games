@@ -34,8 +34,8 @@ const ven = (s, i, kako = 'malica') => izloci(s, s.units[i], kako, []);
 export function aluminijadaKampanjaTests(test, { eq, ok }) {
   const T = (ime, f) => test('aluminijada kampanja: ' + ime, f);
 
-  T('vseh 12 misij ima veljaven zapis, besedila in svojo oznako', () => {
-    eq(MISIJE.map(m => m.id), ['1-1', '1-2', '1-3', '1-4', '1-5', '1-6', '2-1', '2-2', '2-3', '2-4', '2-5', '2-6']); eq(POGLAVJA.map(p => p.misije[5].vrsta), ['sef', 'sef']);
+  T('vseh 30 misij ima veljaven zapis, besedila in svojo oznako', () => {
+    eq(MISIJE.map(m => m.id), [1, 2, 3, 4, 5].flatMap(p => [1, 2, 3, 4, 5, 6].map(m => `${p}-${m}`))); eq(POGLAVJA.map(p => p.misije[5].vrsta), Array(5).fill('sef'));
     for (const m of MISIJE) {
       eq(preveriMisijo(m, karta(m.karta)), []); ok(cilji(m) && m.zvezdici.every(q => pogojBesedilo(m, q)), m.id + ' ima besedila');
       const s = createGame(karta(m.karta), nastavitveMisije(m)), e = [m.jaz, ...(m.drugi || [])].flatMap(t => t.enote); eq(s.units.map(u => Math.round(u.x)), e.map(q => q.x)); eq(s.units[s.active].team, 0); ok(s.units.every((u, i) => u.y >= e[i].y - 6 && u.y - e[i].y <= 40), m.id + ': enote stojijo na mestih');
@@ -147,7 +147,7 @@ export function aluminijadaKampanjaTests(test, { eq, ok }) {
     }
   });
   T('odklepanje: ena zvezdica odpre naslednjo, šef odpre poglavje', () => {
-    ok(odprta('1-1', {}) && !odprta('1-2', {})); ok(odprta('1-2', { '1-1': { z: 1 } })); ok(!odprta('1-2', { '1-1': { z: 0 } })); ok(!odprta('2-1', { '1-5': { z: 7 } }) && odprta('2-1', { '1-6': { z: 1 } })); eq(nadaljuj({ '1-1': { z: 1 } }).id, '1-2'); eq(naslednja('1-6').id, '2-1'); eq(naslednja('2-6'), null); ok(!odprta('7-7', {}));
+    ok(odprta('1-1', {}) && !odprta('1-2', {})); ok(odprta('1-2', { '1-1': { z: 1 } })); ok(!odprta('1-2', { '1-1': { z: 0 } })); ok(!odprta('2-1', { '1-5': { z: 7 } }) && odprta('2-1', { '1-6': { z: 1 } })); eq(nadaljuj({ '1-1': { z: 1 } }).id, '1-2'); eq(naslednja('1-6').id, '2-1'); eq(naslednja('2-6').id, '3-1'); ok(odprta('3-1', { '2-6': { z: 1 } }) && !odprta('3-2', { '2-6': { z: 7 } })); eq(naslednja('5-6'), null); ok(!odprta('7-7', {}));
   });
   T('igralčev obrat zamenja nasprotnikovega', () => {
     eq(nastavitveMisije(misija('1-5'), { obrat: 'pcp' }).teams.map(t => t.obrat), ['pcp', 'llt']); eq(nastavitveMisije(misija('1-5'), { obrat: 'llt' }).teams.map(t => t.obrat), ['llt', 'pcp']);
@@ -175,7 +175,7 @@ export function aluminijadaKampanjaTests(test, { eq, ok }) {
   T('nagrada misije: zneski, neuspeh in natanko ena oddaja', async () => {
     const d = misija('1-1'), sef = misija('1-6'); eq(nagradaMisije({ d, uspeh: true, potez: 2, prva: true, novih: 3 })[0], ['awardXp', 70, 'misija 1-1']); eq(nagradaMisije({ d, uspeh: true, potez: 2 })[0][1], 15); eq(nagradaMisije({ d: sef, uspeh: true, potez: 5, prva: true, novih: 3 }).map(x => x[0]), ['awardXp', 'reportGame', 'unlock']);
     eq(nagradaMisije({ d, uspeh: false, potez: 2 }), null); eq(nagradaMisije({ d, uspeh: false, potez: 3 }), [['reportGame', { won: false, players: 1 }]]);
-    for (const id of ['1-6', '2-6']) ok(ACHIEVEMENTS.some(a => a.key.endsWith(nagradaMisije({ d: misija(id), uspeh: true, potez: 5 })[2][1])), id);
+    for (const id of ['1-6', '2-6', '3-6', '4-6', '5-6']) ok(ACHIEVEMENTS.some(a => a.key.endsWith(nagradaMisije({ d: misija(id), uspeh: true, potez: 5 })[2][1])), id);
     const v = {}, klici = [], k = i => async (...a) => { klici.push([i, ...a]); }, hub = { userId: 'u', awardXp: k('awardXp'), reportGame: k('reportGame'), unlock: k('unlock') }, N = createNagrade({ hub, shramba: { load: (q, p) => v[q] ?? p, save: (q, x) => { v[q] = JSON.parse(JSON.stringify(x)); } }, objavljena: () => true });
     const o = { d: sef, uspeh: true, potez: 5, prva: true, novih: 1 }; eq([N.zapisiMisijo('k-1', o), N.zapisiMisijo('k-1', o)], [85, 0]); await N.placaj(); await N.placaj(); eq(klici.map(x => x[0]), ['awardXp', 'reportGame', 'unlock']); eq(N.stat(), {});
   });

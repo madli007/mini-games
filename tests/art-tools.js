@@ -28,6 +28,7 @@ import { chapterPic, endIds, endPic } from '../games/optikova-hisa/art/pictures.
 import { ROOMS as OPTIKA_ROOMS } from '../games/optikova-hisa/rooms/index.js';
 import gostilnaVrag from '../games/vrazja-gostilna/art/vrag/art.config.js';
 import aluminijadaOzadja from '../games/aluminijada/art/ozadja/art.config.js';
+import aluminijadaZgodba from '../games/aluminijada/art/zgodba/art.config.js';
 import gostilnaOzadja from '../games/vrazja-gostilna/art/ozadja/art.config.js';
 import gostilnaPredmeti from '../games/vrazja-gostilna/art/predmeti/art.config.js';
 import kzVisoki from '../games/kazino/art/visoki/art.config.js';
@@ -39,7 +40,7 @@ const CONFIGS = { arkana: arkanaArt, hub: hubArt, pinball: pinballArt, 'arkana/p
   'arkana/boti': botiArt, 'arkana/mize': mizeArt, 'arkana/ikone': ikoneArt,
   'kazino/simboli': kzSimboli, 'kazino/visoki': kzVisoki, 'kazino/ozadja': kzOzadja,
   'alu-obramba/enote': aluEnote, 'alu-obramba/hale': aluHale, 'alu-obramba/sef': aluSef, 'alu-obramba/zgodba': aluZgodba, 'optikova-hisa': optikaArt,
-  'aluminijada/ozadja': aluminijadaOzadja,
+  'aluminijada/ozadja': aluminijadaOzadja, 'aluminijada/zgodba': aluminijadaZgodba,
   'vrazja-gostilna/vrag': gostilnaVrag, 'vrazja-gostilna/ozadja': gostilnaOzadja, 'vrazja-gostilna/predmeti': gostilnaPredmeti };
 const OPTIKA_ENDS = endIds();
 

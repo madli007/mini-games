@@ -1,7 +1,10 @@
 /* ALUMINIJADA — kampanja/karte.js: karte samo za misije (oznaka k:<ime>), v istem zapisu kot data/maps/m1.js. Vrne jih karta(), izbirnik in soba jih ne poznata.
    Mest za žreb nimajo: enote in predmete postavi misija. Snov: 1 zemlja, 2 kovina, 3 jeklo, 0 izreže. */
+import alcad from '../maps/alcad.js';
+import { coln, newyork, sevojno, sibenik } from './mesta.js';
 const p = (m, x, y, w, h) => ({ k: 'prav', m, x, y, w, h }), g = (m, ...t) => ({ k: 'poli', g: 1, m, p: t }), l = (m, ...t) => ({ k: 'poli', m, p: t });
 const LIVARNA = { tekocina: 'talina', izgled: [1.05, 0.72, 0.66], tla: { barva: [0.92, 0.8, 0.74], trava: 0 }, prostor: 'livarna' };
+const ALCAD = { voda: 640, strop: 1, prostor: 'alcad', izgled: [0.4, 0.62, 0.78], tla: { barva: [0.56, 0.68, 0.86], trava: 0 } };
 const K = (id, ime, W, oblike, o = {}) => ({ id: 'k:' + id, ime, vel: 'S', opis: '', W, H: 720, voda: 676, mine: 0, sodi: 0, ekipe: [1, 1], mesta: [], oblike, ...o });
 
 export const KARTE = Object.fromEntries([
@@ -60,4 +63,52 @@ export const KARTE = Object.fromEntries([
     l(1, [1000, 780], [1010, 520], [1180, 500], [1240, 430], [1460, 430], [1460, 780]),
     p(2, 440, 470, 100, 10), p(2, 900, 470, 100, 10), p(2, 660, 390, 120, 10), p(3, 300, 230, 840, 12),
   ], LIVARNA),
+  // 3. poglavje: prave karte treh mest
+  sevojno, sibenik, newyork,
+  // 3-3: pomol in štirje čolni, vsak dlje
+  K('burja', 'Burja', 1340, [
+    l(1, [-20, 760], [-20, 350], [60, 350], [70, 400], [110, 440], [290, 440], [300, 500], [310, 760]), p(2, 290, 440, 50, 12), p(3, 316, 452, 10, 260), p(1, 0, 300, 24, 50), p(1, 34, 316, 14, 34),
+    ...coln(530, 592, 96), ...coln(700, 566, 92), ...coln(930, 586, 84), ...coln(1180, 556, 104),
+  ], { voda: 632, izgled: [0.8, 1, 1.2], tla: { barva: [1.04, 1, 0.9], trava: 1 } }),
+  // 4-1: strežniška soba s stopnicama v vsakem prehodu, da se v zgornji hodnik pride brez kljuke
+  { ...alcad, id: 'k:tema', ime: 'Strežniška soba v temi', oblike: [...alcad.oblike, ...[262, 590, 904].flatMap(x => [p(2, x - 2, 464, 24, 8), p(2, x + 34, 428, 24, 8)])], mesta: [] },
+  // 4-2: hodnik s kovinskima vratoma in dvema mostovoma čez hladilni bazen
+  K('mostova', 'Hladilni hodnik', 1500, [
+    p(1, -20, 0, 1540, 760), p(0, 60, 370, 1380, 150), p(0, 560, 500, 120, 220), p(0, 900, 500, 120, 220),
+    p(2, 60, 520, 1380, 8), p(0, 560, 520, 120, 8), p(0, 900, 520, 120, 8), p(2, 556, 512, 128, 8), p(2, 896, 512, 128, 8),
+    p(2, 430, 370, 14, 150), p(2, 800, 370, 14, 150), p(2, 200, 484, 44, 36), p(2, 300, 474, 40, 46), p(2, 1120, 480, 44, 40), p(3, 610, 600, 16, 160), p(3, 950, 600, 16, 160),
+  ], ALCAD),
+  // 4-4: trije ovinkasti jaški iz ene komore
+  K('jaski', 'Prezračevalni jaški', 900, [
+    p(1, -20, 0, 940, 760), p(0, 60, 440, 200, 80), p(0, 260, 440, 500, 60), p(0, 460, 230, 60, 220), p(0, 460, 230, 190, 60), p(0, 700, 490, 60, 150),
+    p(0, 130, 230, 60, 220), p(0, 130, 230, 270, 60), p(1, 396, 262, 10, 28), p(0, 406, 252, 34, 38), p(0, 392, 230, 12, 32),
+    p(3, 274, 300, 160, 12), p(3, 540, 306, 14, 120), p(3, 560, 520, 120, 12), p(2, 60, 520, 200, 8),
+  ], { ...ALCAD, voda: 690 }),
+  // 4-5: dolg hodnik z ovirami in zgornjo galerijo
+  K('izmena', 'Okužena izmena', 1700, [
+    p(1, -20, 0, 1740, 760), p(0, 60, 300, 1580, 220), p(2, 60, 520, 1580, 8), p(2, 420, 476, 40, 44), p(2, 560, 476, 40, 44), p(2, 1240, 474, 40, 46), p(2, 1400, 480, 40, 40),
+    p(2, 940, 478, 50, 42), p(2, 1000, 436, 50, 84), p(2, 1060, 394, 130, 10), p(3, 1120, 404, 10, 116), p(2, 1196, 436, 44, 84), p(3, 300, 290, 1100, 10),
+  ], ALCAD),
+  // 5-2: stolp s štirimi nadstropji
+  K('stolpnica', 'Regalni stolp', 1200, [
+    p(1, -20, 570, 1240, 200), p(1, 60, 420, 150, 150), p(2, 440, 300, 330, 10), p(2, 440, 390, 330, 10), p(2, 440, 480, 330, 10), p(3, 430, 300, 10, 270), p(3, 770, 300, 10, 270),
+    p(2, 860, 520, 90, 50), p(2, 980, 480, 90, 90),
+  ], { prostor: 'skladisce', izgled: [0.8, 0.64, 1.02], tla: { barva: [0.8, 0.74, 0.92], trava: 0 } }),
+  // 5-3: jašek dvigala, police izmenično levo in desno
+  K('jasek', 'Jašek dvigala', 760, [
+    p(1, -20, 0, 100, 760), p(1, 680, 0, 100, 760), p(1, 80, 640, 600, 120),
+    ...Array.from({ length: 8 }, (_, i) => (i % 2 ? p(2, 80, 582 - i * 60, 330, 9) : p(2, 350, 582 - i * 60, 330, 9))), ...Array.from({ length: 8 }, (_, i) => p(2, i % 2 ? 440 : 280, 612 - i * 60, 40, 8)),
+    p(3, 80, 102, 190, 10), p(2, 290, 132, 46, 8),
+  ], { prostor: 'kovacija', izgled: [0.86, 0.5, 0.46], tla: { barva: [0.82, 0.6, 0.55], trava: 0 } }),
+  // 5-5: štiri celice na različnih višinah, med njimi dvorišče
+  K('celice', 'Rjasta trdnjava', 1500, [
+    p(1, -20, 540, 1540, 230), p(1, 420, 500, 180, 40), p(1, 900, 490, 200, 50),
+    p(2, 250, 440, 120, 10), p(2, 640, 420, 150, 10), p(2, 1130, 430, 130, 10), p(2, 440, 340, 130, 10), p(2, 900, 340, 140, 10),
+    p(2, 640, 376, 10, 44), p(2, 780, 376, 10, 44), p(0, 940, 524, 110, 40), p(3, 930, 564, 130, 8), p(2, 1360, 496, 10, 44), p(1, 1420, 400, 100, 140),
+  ], { prostor: 'skladisce', izgled: [0.92, 0.58, 0.5], tla: { barva: [0.86, 0.6, 0.5], trava: 0 } }),
+  // 5-6: dvorišče pred dvorano, brez stropa
+  K('dvorisce', 'Dvorišče pokala', 1500, [
+    l(1, [-20, 780], [-20, 460], [180, 460], [240, 520], [480, 520], [520, 490], [640, 490], [690, 530], [1010, 530], [1080, 510], [1280, 510], [1330, 470], [1520, 470], [1520, 780]),
+    p(2, 280, 420, 110, 10), p(2, 560, 390, 110, 10), p(2, 800, 430, 120, 10), p(2, 1130, 400, 110, 10), p(3, 720, 500, 70, 30), p(0, 330, 580, 180, 44), p(0, 820, 590, 200, 44),
+  ], { izgled: [1.05, 0.8, 0.72], tla: { barva: [0.92, 0.78, 0.7], trava: 0 } }),
 ].map(k => [k.id, k]));

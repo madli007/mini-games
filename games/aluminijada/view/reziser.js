@@ -25,6 +25,8 @@ export class Reziser {
       else if (e.e === 'izlocen') { v = 80; t = 1.9; }
       else if (e.e === 'obnovljen' || e.e === 'propadla') { v = 85; t = 1.7; y = Math.min(y, s.water); }
       else if (e.e === 'okuzba') { v = 20 + e.kdo.length * 10; t = 1.5; }
+      else if (e.e === 'poseg') { v = 40; t = 1.6; }
+      else if (e.e === 'prihod') { v = 25; t = 1.5; }
       else if (e.e === 'izbris') { v = 34; t = 1.3; y += 60; }
       else if (e.e === 'skoda') { v = 30 + e.n / 10; t = 1; }
       if (v && (!this.fokus || v >= this.fokus.v)) this.fokus = { x, y, v, t, u: e.e === 'skoda' || e.e === 'izlocen' ? e.u : null };

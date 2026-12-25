@@ -135,7 +135,7 @@ export class Meni {
     const y = scrollY, f = document.activeElement?.dataset;
     this.el.innerHTML = `<section class="mg-card mg-card--glow mg-cover al-hero"><div class="mg-cover__icon" aria-hidden="true">🚀</div><h1 class="mg-title">Aluminijada</h1><p>Letne igre med obrati. Pomeri, upoštevaj veter in razstreli tla pod nasprotniki.</p></section>
       <div class="mg-tabs al-zavihki" role="tablist">${ZAVIHKI.filter(([id]) => id !== 'kampanja' || this.o.kampanja).map(([id, ime]) => `<button type="button" class="mg-tab" role="tab" aria-selected="${this.zavihek === id}" data-a="zavihek" data-v="${id}">${ime}</button>`).join('')}</div>${this[this.zavihek]()}`;
-    narisiPredoglede(this.el);
+    narisiPredoglede(this.el); if (this.zavihek === 'kampanja') this.o.kampanja?.poIzrisu(this.el);
     scrollTo(0, y);
     if (f?.a) [...this.el.querySelectorAll(`[data-a="${f.a}"]`)].find(b => b.dataset.v === f.v && b.dataset.k === f.k)?.focus({ preventScroll: true });
   }

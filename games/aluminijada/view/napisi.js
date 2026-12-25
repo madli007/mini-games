@@ -16,7 +16,7 @@ export class Napisi {
   enota(s, u) {
     let q = this.enote.get(u.id);
     if (!q) {
-      const o = OBRAT[s.teams[u.team].obrat], e = document.createElement('div');
+      const o = OBRAT[u.ob || s.teams[u.team].obrat], e = document.createElement('div');
       e.className = 'al-tag'; e.style.setProperty('--c', o.barva);
       e.innerHTML = '<s aria-hidden="true"></s><i class="al-tag__m" aria-hidden="true"></i><b></b><div class="al-tag__v"><span><i></i><em></em></span><q></q></div>';
       e.querySelector('b').textContent = u.name;

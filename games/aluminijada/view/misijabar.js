@@ -1,17 +1,19 @@
 /* ALUMINIJADA — misijabar.js: vrstica cilja med misijo (števec, preostale poteze, na dotik pogoja za zvezdici) in puščice ob robu zaslona za cilje zunaj kadra. Stanje samo bere. */
 import { cilji, kratko, pogojBesedilo, potez } from '../data/kampanja/besedila.js';
+import { ENOTE } from '../data/kampanja/enote.js';
 import { napredek, pogoj } from '../engine/misija.js';
 
-const $ = s => document.querySelector(s), ZNAK = { zaboj: '📦', izhod: '🚪', stroj: '🛡️', ujet: '🆘', enota: '🎯' };
+const $ = s => document.querySelector(s), ZNAK = { zaboj: '📦', izhod: '🚪', stroj: '🛡️', ujet: '🆘', enota: '🎯', gnezdo: '🟤', stikalo: '⚡' };
 /** Cilji, ki jih je vredno pokazati ob robu: [{ k, x, y }]. */
 export function kazala(s) {
   const m = s.misija, out = [];
   m.cilj.forEach((c, i) => {
     if (c.k === 'poberi') for (const q of s.items) if (q.cilj && !q.off) out.push({ k: 'zaboj', x: q.x, y: q.y - 8 });
-    if (c.k === 'pridi' && c.mesta[m.pot[i]]) { const o = c.mesta[m.pot[i]]; out.push({ k: 'izhod', x: o.x + o.w / 2, y: o.y + o.h / 2 }); }
+    if (c.k === 'pridi' && c.mesta[m.pot[i]]) { const o = c.mesta[m.pot[i]]; out.push({ k: c.stikala ? 'stikalo' : 'izhod', x: o.x + o.w / 2, y: o.y + o.h / 2 }); }
+    if (c.k === 'zgoraj') out.push({ k: 'izhod', x: c.x + c.w / 2, y: c.y + c.h / 2 });
     if (c.k === 'resi') for (const u of s.units) if (u.vr === 'ujet' && u.m !== 'ven') out.push({ k: 'ujet', x: u.x, y: u.y - 14 });
     if (c.k === 'varuj') { const u = s.units[m.oz[c.kdo]]; if (u.m !== 'ven') out.push({ k: 'stroj', x: u.x, y: u.y - 14 }); }
-    if (c.k === 'izloci') for (const u of s.units) if ((u.vr === 'tarca' || u.vr === 'sef') && u.m !== 'ven' && (!c.kdo || m.oz[c.kdo] === u.id)) out.push({ k: 'enota', x: u.x, y: u.y - 14 });
+    if (c.k === 'izloci') for (const u of s.units) if ((u.vr === 'tarca' || u.vr === 'gnezdo' || ENOTE[u.vr]?.sef) && u.m !== 'ven' && (!c.kdo || m.oz[c.kdo] === u.id)) out.push({ k: u.vr === 'gnezdo' ? 'gnezdo' : 'enota', x: u.x, y: u.y - 14 });
   });
   return out;
 }

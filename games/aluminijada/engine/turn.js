@@ -22,10 +22,12 @@ export const sidesAlive = s => s.strani.filter(q => q.ekipe.some(t => teamAlive(
 export const isTeamGame = s => s.strani.some(q => q.ekipe.filter(t => !s.teams[t].miruje).length > 1);
 /** Ekipa, ki še pride na potezo; mirujoče (tarče, ujeti, stroji v kampanji) nikoli. */
 export const igra = (s, t) => !t.miruje && teamAlive(s, t.id);
+/** Enota na potezi ima v misiji lahko svoj seznam orožij (u.or); zaloga ostane last ekipe. */
+function nePozna(s, t, w) { const u = activeUnit(s); return !!u?.or && u.team === t && !u.or.includes(w.id); }
 /** Ima ekipa orožje in ali je v tem krogu že odprto? Ekipa, ki začne, v prvi potezi nima VPN. */
-export const canUse = (s, t, w) => !!w && (s.teams[t].ammo[w.id] ?? 0) !== 0 && (s.cfg.vadba || !!s.misija || (s.round >= w.od && !(w.neprvi && s.turn === 1)));
+export const canUse = (s, t, w) => !!w && !(s.misija && nePozna(s, t, w)) && (s.teams[t].ammo[w.id] ?? 0) !== 0 && (s.cfg.vadba || !!s.misija || (s.round >= w.od && !(w.neprvi && s.turn === 1)));
 /** Orožje, ki ga ekipa dobi v roko, ko njenega ni več: Kovičnik, v kampanji pa prvo, ki ga ima, ali nič (null). */
-export function privzetoOrozje(s, t) { return !s.misija || t.ammo.kovicnik !== 0 ? 'kovicnik' : WEAPONS.find(w => t.ammo[w.id] !== 0)?.id ?? null; }
+export function privzetoOrozje(s, t) { const u = s.misija && activeUnit(s); if (u?.or && u.team === t.id) return u.or.find(w => t.ammo[w] !== 0) ?? null; return !s.misija || t.ammo.kovicnik !== 0 ? 'kovicnik' : WEAPONS.find(w => t.ammo[w.id] !== 0)?.id ?? null; }
 
 function stage(s, name, sec) { s.stage = name; s.clock = secs(sec); }
 
@@ -87,9 +89,9 @@ export function izloci(s, u, kako, ev, vzrok = null) {
   const ek = vzrok ? vzrok.ek : activeUnit(s)?.team ?? null;
   // kdor pade v vodo, pred obračunom izgine: škoda strela, ki ga je porinil, se prišteje tu
   if (kako === 'voda' && u.dmg > 0) pripisi(s, u, Math.min(u.hp, u.fol ? Math.round(u.dmg / 2) : u.dmg), activeUnit(s)?.team);
-  // šefa v kampanji tekočina ne izloči: vzame mu nekaj zdravja, po obračunu pa ga vrne na začetno mesto
-  const vzame = kako === 'voda' && s.misija ? ENOTE[u.vr]?.tekocina : 0;
-  if (vzame) { const ostane = u.hp - u.dmg - vzame; if (ostane > 0) { u.hpv = ostane; u.kop = u.dom; } }
+  // šefa in plavalca v kampanji tekočina ne izloči: šefu vzame nekaj zdravja, po obračunu pa se vrneta na začetno mesto
+  const vzame = kako === 'voda' && s.misija ? ENOTE[u.vr]?.tekocina : null;
+  if (vzame != null) { const ostane = u.hp - u.dmg - vzame; if (ostane > 0) { u.hpv = ostane; u.kop = u.dom; } }
   u.m = 'ven'; u.out = kako; u.hp = u.dmg = 0; u.rope = null; if (kako !== 'voda') u.vx = u.vy = 0; u.fol = u.pos = 0; u.vir = null;
   if (u.kop) u.krivec = { ek, w: vzrok?.w ?? null, voda: kako === 'voda' ? 1 : 0 }; else scoreOut(s, u, ek, kako === 'voda');
   const o = { ...(vzrok ? { ek, w: vzrok.w } : {}), ...(u.kop ? { kop: 1 } : {}), ...(u.hpv ? { vzame } : {}) };

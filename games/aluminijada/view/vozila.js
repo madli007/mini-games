@@ -49,7 +49,7 @@ export function znaki(v, u, x, y, dt) {
 }
 /** Oznaka shranjenega mesta: obris kovinarja v barvi ekipe in znak diskete. */
 export function kopija(v, s, u) {
-  const [x, y] = u.kop, ekipa = s.teams[u.team].obrat, b = hex(OBRAT[ekipa].barva), p = 0.75 + 0.25 * Math.sin(v.t * 2.4 + u.id);
+  const [x, y] = u.kop, ekipa = u.ob || s.teams[u.team].obrat, b = hex(OBRAT[ekipa].barva), p = 0.75 + 0.25 * Math.sin(v.t * 2.4 + u.id);
   lik(v.S, poza(spomin({ ...u, m: 'tla' }), { ...u, m: 'tla', vx: 0, vy: 0 }, {}), { x, y, dir: 1, ekipa, zdravje: 1, a: 0.32 });
   v.S.kos('obroc', x, y - 11, 0, 0.74, 0.98, [b[0] * 1.3, b[1] * 1.3, b[2] * 1.3, p]); v.S.kos('kopija', x, y - 31 + Math.sin(v.t * 2 + u.id) * 1.2, 0, 0.72, 0.72, undefined);
 }

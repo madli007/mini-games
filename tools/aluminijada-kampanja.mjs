@@ -1,6 +1,7 @@
 /* ALUMINIJADA — prehodnost misij kampanje (preskoka ni, zato mora biti vsaka misija dokazano rešljiva).
    node tools/aluminijada-kampanja.mjs --boji [--n 100] [--misija 1-5,2-1] [--tezavnost kovinar,vajenec,mojster] [--seme x] [--procesov 4]
         igralčevo ekipo vodi bot: uspeh, zvezdice, krogi, trajanje za človeka in čakanje na bote
+        --tezavnost sami: igralec vsako potezo takoj konča — koliko opravijo zavezniki brez njega
    … --resitve            predvaja posnete rešitve iz tests/aluminijada-misije/ (dvakrat, isti odtis) in pove, katera ne drži več
    … --posnemi [1-1,…]    znova posname rešitve po navodilih v tools/lib/aluminijada-resitve.mjs (po spremembi motorja, kart ali misij)
    … --okno               strelske misije: za koliko se smeta spremeniti kot in moč, da strel še uspe */
@@ -25,11 +26,11 @@ const BOJNE = ['boj', 'sef', 'obramba'], izbrane = (k, d) => (arg(k) ? arg(k).sp
 function odigraj(d, t, seme) {
   const c = nastavitveMisije(d), s = createGame(karta(c.map), { ...c, seed: seme }), boti = c.teams.map((q, i) => (i ? q.bot : { t, z: 'napadalen' })), spomin = c.teams.map(() => ({}));
   let clovek = 0, bot = 0, cakanj = 0;
-  while (s.stage !== 'konec' && s.turn < 160) { const e = s.units[s.active].team, t0 = s.t; odigrajPotezo(s, boti[e], spomin[e]); if (e) bot += s.t - t0; else { clovek += (c.tTurn * 0.6 + 6) * 60; cakanj++; } }
+  while (s.stage !== 'konec' && s.turn < 160) { const e = s.units[s.active].team, t0 = s.t; if (!e && t === 'sami') { const p = s.turn; step(s, { m: 0, c: { k: 'konec' } }); for (let i = 0; i < 6000 && s.stage !== 'konec' && (s.turn === p || s.stage !== 'poteza'); i++) step(s, null); } else odigrajPotezo(s, boti[e], spomin[e]); if (e) bot += s.t - t0; else { clovek += (c.tTurn * 0.6 + 6) * 60; cakanj++; } }
   return { z: s.misija.z, izid: s.misija.izid, krog: s.round, potez: s.misija.st.potez, min: (clovek + bot) / 3600, caka: bot / 60 / Math.max(1, cakanj) };
 }
 async function boji() {
-  const n = +arg('n', 100), tez = (arg('tezavnost') || 'kovinar,vajenec,mojster').split(','), ids = izbrane('misija', MISIJE.filter(m => BOJNE.includes(m.vrsta)).map(m => m.id)), seme = arg('seme', 's') || 's', pr = Math.max(1, Math.min(6, +arg('procesov', 4)));
+  const n = +arg('n', 100), tez = (arg('tezavnost') || 'kovinar,vajenec,mojster').split(','), ids = izbrane('misija', MISIJE.filter(m => BOJNE.includes(m.vrsta)).map(m => m.id)), seme = arg('seme', 's') || 's', pr = Math.max(1, Math.min(12, +arg('procesov', 4)));
   if (has('kos')) { const [id, t, od, do_] = arg('kos').split(','); const out = []; for (let i = +od; i < +do_; i++) out.push(odigraj(misija(id), t, `${seme}/${id}/${i}`)); process.stdout.write(JSON.stringify(out)); return; }
   const delo = ids.flatMap(id => tez.flatMap(t => Array.from({ length: Math.ceil(n / 10) }, (_, i) => [id, t, i * 10, Math.min(n, i * 10 + 10)]))), R = {};
   const kos = d => new Promise((da, ne) => execFile(process.execPath, [fileURLToPath(import.meta.url), '--boji', '--seme', seme, '--kos', d.join(',')], { maxBuffer: 1 << 26 }, (e, o) => (e ? ne(e) : da(JSON.parse(o)))));

@@ -23,6 +23,7 @@ import { spomin, korak, poza, pozaMalica } from './gib.js';
 import { lik } from './lik.js';
 import * as F10 from './vozila.js';
 import * as E from './enote.js';
+import { Tema } from './tema.js';
 import { trakovi } from './trakovi.js';
 
 const rad = a => a * Math.PI / 512, hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
@@ -30,6 +31,8 @@ const rad = a => a * Math.PI / 512, hex = c => [1, 3, 5].map(i => parseInt(c.sli
 const DIMNIKI = [[120, 140], [178, 190], [1236, 120], [1850, 210]];
 /** Globlje od tega se tal za senco ne išče. */
 const U_DNO = 720;
+/** Obrati, ki jih mora poznati atlas: ekipe in posamezni kovinarji drugih obratov (kampanja), tudi tisti iz okrepitev. */
+const obrati = s => [...s.teams.map(t => t.obrat), ...s.units.map(u => u.ob), ...(s.misija?.skripte || []).flatMap(q => q.naredi).flatMap(n => (n.enote || []).map(e => e.obrat))].filter(Boolean);
 const MALICE = ['Na malico!', 'Grem na kavo.', 'Konec šihta!', 'Kje je sendvič?', 'Drugič bo bolje.'];
 
 export class View {
@@ -64,8 +67,8 @@ export class View {
   /** Pripravi teren, atlas in okolje za tekmo. */
   nalozi(s, cam) {
     this.teren?.dispose(); this.atlas?.dispose(); this.okolje?.dispose();
-    this.karta = s.karta; this.ekipe = s.teams.map(t => t.obrat).join();
-    this.atlas = new Atlas(s.teams.map(t => t.obrat), s.misija ? E.MISIJSKI : {}); for (const q of [this.S, this.Z, this.V]) q.atlas = this.atlas;
+    this.karta = s.karta; this.ekipe = obrati(s).join();
+    this.atlas = new Atlas(obrati(s), s.misija ? E.MISIJSKI : {}); for (const q of [this.S, this.Z, this.V]) q.atlas = this.atlas;
     this.teren = new Teren(this.scena, s.T, s.ops.length ? build(s.karta).m : undefined, this.q.oktave, s.karta);
     this.okolje = new Okolje(this.scena, s.water, { ...s.karta, strop: !!s.karta.strop || s.karta.vrsta === 'jama', slike: this.o.slike !== false, talina: this.talina = this.fx.talina = s.karta.tekocina === 'talina' }); this.okolje.kakovost(this.q);
     cam.world = { W: s.W, H: s.H }; this.pocisti();
@@ -110,6 +113,7 @@ export class View {
       case 'vrvmimo': { const a = -rad(e.a); f.crte.push({ v: 'vrv', x: e.x, y: e.y, x1: e.x + Math.cos(a) * 260, y1: e.y + Math.sin(a) * 260, t: 0, zivi: 0.3 }); break; }
       case 'pljusk': f.voda(e.x, s.water, 0.35); this.okolje.pljusk(e.x, 1); break;
       case 'voda': f.voda(e.x, s.water, 1); this.okolje.pljusk(e.x, 2.2); nap(e.x, s.water - 34, this.talina ? 'Tsss!' : 'Čof!', this.talina ? 'is-warm' : 'is-cool', 1.5); if (e.vzame) nap(e.x, s.water - 60, '−' + e.vzame, 'is-dmg', 1.8); break;
+      case 'poseg': { const sn = [this.teren.p.snov(e.x - e.r * 0.5, e.y) || 1, this.teren.p.snov(e.x, e.y) || 2]; f.drobci(e.x, e.y, 22, 170, sn); f.dim(e.x, e.y, e.r, 10, [0.6, 0.5, 0.46], 0.7); f.iskre(e.x, e.y, 16, 170, [2.4, 1.5, 0.5], 0.5); tresi(8); break; }
       case 'resen': nap(e.x, e.y - 40, 'Hvala!', 'is-plus', 2.2); f.iskre(e.x, e.y - 10, 24, 150, [1, 2.4, 1.3], 0.7); f.luc(e.x, e.y - 10, 130, [0.7, 2, 1], 0.5); break;
       case 'dosezeno': f.crte.push({ v: 'val', x: e.x, y: e.y - 10, r: 8, r1: 60, c: [0.7, 2.2, 1.1], t: 0, zivi: 0.7 }); f.luc(e.x, e.y - 10, 150, [0.7, 2, 1], 0.6); break;
       case 'prihod': f.prah(e.x, e.y, 10, 60); f.crte.push({ v: 'val', x: e.x, y: e.y - 10, r: 6, r1: 44, c: [2.4, 1, 0.4], t: 0, zivi: 0.6 }); nap(e.x, e.y - 44, 'Okrepitev', 'is-warm', 2); break;
@@ -161,7 +165,7 @@ export class View {
   /** info: { dt, mix, prev, aim: { show, p }, debug } — mix je delež do naslednjega koraka, prev položaji pred zadnjim korakom. */
   draw(s, events, cam, info = {}) {
     const dt = info.dt || 0;
-    if (!this.teren || this.karta !== s.karta || this.ekipe !== s.teams.map(t => t.obrat).join()) this.nalozi(s, cam);
+    if (!this.teren || this.karta !== s.karta || this.ekipe !== obrati(s).join()) this.nalozi(s, cam);
     this.t += dt;
     this.dogodki(s, events, cam);
     this.teren.osvezi(s.T);
@@ -189,6 +193,7 @@ export class View {
     if (s.stage === 'konec' && s.winner >= 0 && dt) this.fx.konfeti(cam.x, v.y0, cam.w / 2 / z, hex(OBRAT[s.teams.find(t => t.stran === s.winner).obrat].barva));
     if (info.debug) this.debug(s);
     S.konec(); V.konec(); this.Z.konec();
+    if (s.misija?.tema || this.tema) this.zatemni(s, v, tocke, luci);
     // luči
     const L = this.fx.najmocnejse(luci);
     for (let i = 0; i < 4; i++) { const l = L[i]; if (l) { U.uLuc.value[i].set(l.x, l.y, l.r, 1); U.uLucB.value[i].set(l.c[0] * l.k, l.c[1] * l.k, l.c[2] * l.k); } else { U.uLuc.value[i].set(0, 0, 1, 0); U.uLucB.value[i].set(0, 0, 0); } }
@@ -196,6 +201,13 @@ export class View {
     this.napisi.zidovi(s, cam); this.napisi.osvezi(s, cam, tocke, act, s.stage === 'priprava' || s.stage === 'poteza', dt);
     if (this.gl.getContext().isContextLost()) return;
     if (this.q.post) this.post.risi(this.fx.val, s.water, !this.talina); else { this.gl.setRenderTarget(null); this.gl.render(this.scena, this.kam); }
+  }
+
+  /** Misija v temi: svetloba okoli enot, izstrelkov in luči. */
+  zatemni(s, v, tocke, luci) {
+    if (!s.misija?.tema || s.stage === 'konec') { this.tema?.dispose(); this.tema = null; return; }
+    this.tema ||= new Tema(this.scena); const act = s.active;
+    this.tema.risi(v, [...s.shots.filter(q => !(q.cak > 0)).map(q => ({ x: q.x, y: q.y, r: 90 })), ...tocke.map(({ u, x }) => ({ x, y: u.y - 12, r: u.id === act ? 175 : u.team ? 85 : 130, k: u.id === act ? 1 : 0.85 })), ...luci.filter(l => l.tema || l.r > 60).map(l => ({ x: l.x, y: l.y, r: l.tema || l.r * 0.9, k: Math.min(1, 0.4 + l.k * 0.6) }))], !this.q.post || this.fx.mirno);
   }
 
   /** Gorilnik: plamen pred kovinarjem. */
@@ -207,7 +219,7 @@ export class View {
   }
 
   enota(s, u, pos, dt, active, info, tocke) {
-    const S = this.S, ekipa = s.teams[u.team].obrat;
+    const S = this.S, ekipa = u.ob || s.teams[u.team].obrat;
     let v = this.seen.get(u.id); if (!v) this.seen.set(u.id, v = spomin(u));
     let [x, y] = pos(u.id, u.x, u.y);
     if (u.m === 'tla' && v.prej === 'tla' && Math.abs(v.y - y) < 14 && dt) y = v.y + (y - v.y) * Math.min(1, dt * 26);     // stopnice terena se zgladijo
@@ -288,7 +300,7 @@ export class View {
       for (let i = 0; i < 48; i++) { const b = i * Math.PI / 24 + this.t * 0.05; V.kos('pika', u.x + Math.cos(b) * w.doseg, u.y - 11 + Math.sin(b) * w.doseg, 0, 0.7, 0.7, [1, 1, 1, 0.42]); }
     } else {
       V.kos('obroc', t.x, t.y - 11, 0, 1.15 * p + 0.3, 1.15 * p + 0.3, [...c, 1]); V.kos('puscica', t.x, t.y - 34 - p * 4, 0, 0.9, 0.9, [...c, 1]);
-      lik(this.S, poza(spomin(u), { ...u, m: 'tla', vx: 0 }, {}), { x: t.x, y: t.y, dir: u.dir, ekipa: s.teams[u.team].obrat, zdravje: 1, a: 0.6 });
+      lik(this.S, poza(spomin(u), { ...u, m: 'tla', vx: 0 }, {}), { x: t.x, y: t.y, dir: u.dir, ekipa: u.ob || s.teams[u.team].obrat, zdravje: 1, a: 0.6 });
     }
   }
 

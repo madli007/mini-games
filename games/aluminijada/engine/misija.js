@@ -1,10 +1,11 @@
-/* ALUMINIJADA — misija.js: okvir misij kampanje — postavitev iz podatkov, cilji, pogoja za zvezdici, skripte med potezami, razlogi za neuspeh in posebni zaboji.
+/* ALUMINIJADA — misija.js: okvir misij kampanje — postavitev iz podatkov (tudi vrste enot, zavezniki in okrepitve), cilji, pogoja za zvezdici, skripte med potezami, razlogi za neuspeh in posebni zaboji.
    Vse je v s.misija (čist JSON), ki v navadni tekmi ne obstaja. Igralec vodi ekipo 0. Potek kliče turn.js (skripte, izid) in step.js (korakMisije).
    s.misija = { id, cilj, zvezdici, skripte, naj: največ potez ali 0, veter: [od, do], oz: { oznaka: enota }, skr: krog zadnje sprožitve po skriptah, pot: doseženih območij po ciljih,
      st: { potez, cas, pad, sodi, pob, izg, zab, sk, tek, res, skp }, konec: null | 'uspeh' | 'skripta', izid: null | 'uspeh' | razlog, z: biti zvezdic }. */
 import { ENOTE } from '../data/kampanja/enote.js';
 import { addItem } from './items.js';
-import { free, novaEnota } from './unit.js';
+import { dig } from './shots.js';
+import { free, najHp, novaEnota } from './unit.js';
 
 const alive = u => u.m !== 'ven', JAZ = 0;
 const stran = (s, u) => s.teams[u.team].stran, moja = s => s.teams[JAZ].stran;
@@ -23,10 +24,14 @@ export function prostoMesto(s, x, y) {
 }
 function dodajEnoto(s, team, e, imena) {
   const [x, y] = prostoMesto(s, e.x, e.y) || [e.x, e.y], n = s.units.filter(u => u.team === team).length, v = e.vr || 'kovinar', hp = e.hp ?? ENOTE[v].hp;
-  const u = novaEnota({ id: s.units.length, team, n, name: e.ime || imena?.[n % imena.length] || ENOTE[v].ime, x, y, dir: e.smer || (x < s.W / 2 ? 1 : -1), hp });
+  const u = novaEnota({ id: s.units.length, team, n, name: e.ime || (ENOTE[v].sef && v !== 'sef' && ENOTE[v].ime) || imena?.[n % imena.length] || ENOTE[v].ime, x, y, dir: e.smer || (x < s.W / 2 ? 1 : -1), hp });
   if (v !== 'kovinar') u.vr = v;
   if (hp !== s.cfg.hp) u.hpm = hp;
-  if (ENOTE[v].tekocina) u.dom = [x, y];
+  if (ENOTE[v].tekocina != null) u.dom = [x, y];
+  const or = e.or || ENOTE[v].orozja; if (or) u.or = or;                       // samo ta orožja iz zaloge ekipe
+  if (e.fol || ENOTE[v].folija) u.fol = 1;
+  if (e.vir) u.vir = { ek: null, n: e.vir };                                    // okužen že na začetku; škoda ne šteje nobeni ekipi
+  if (e.obrat) u.ob = e.obrat;                                                 // kovinar drugega obrata v isti ekipi (samo videz)
   s.units.push(u); if (e.oz) s.misija.oz[e.oz] = u.id;
   return u;
 }
@@ -34,7 +39,7 @@ function dodajEnoto(s, team, e, imena) {
 export function postaviMisijo(s, d, teams) {
   const p = d.pravila || {};
   s.misija = {
-    id: d.id, cilj: d.cilj, zvezdici: d.zvezdici, skripte: d.skripte || [], naj: p.najPotez || 0, veter: p.veter || [0, 0], oz: {}, skr: (d.skripte || []).map(() => 0), pot: d.cilj.map(() => 0),
+    id: d.id, cilj: d.cilj, zvezdici: d.zvezdici, skripte: d.skripte || [], naj: p.najPotez || 0, ...(p.tema ? { tema: 1 } : {}), veter: p.veter || [0, 0], oz: {}, skr: (d.skripte || []).map(() => 0), pot: d.cilj.map(() => 0),
     st: { potez: 0, cas: 0, pad: 0, sodi: 0, pob: 0, izg: 0, zab: 0, sk: 0, tek: 0, res: 0, skp: 0 }, konec: null, izid: null, z: 0,
   };
   [d.jaz, ...(d.drugi || [])].forEach((e, i) => { for (const u of e.enote) dodajEnoto(s, i, u, teams[i].imena); });
@@ -52,20 +57,24 @@ const nasprotniki = s => s.units.filter(u => stran(s, u) !== moja(s) && ziva(u))
 /** Še neprožene okrepitve, vezane na krog: misija »izloči vse« jih počaka. */
 const prihajajo = s => s.misija.skripte.some((q, i) => !s.misija.skr[i] && q.ko.krog && q.naredi.some(n => n.k === 'okrepitev'));
 const vsiZunaj = s => !nasprotniki(s).length && !prihajajo(s);
+const ujeti = s => s.units.filter(u => u.vr === 'ujet' && alive(u)).length;
+/** Igralčevi kovinarji, ki so že na cilju (cilj zgoraj) in jih ni več na karti. */
+const zgoraj = s => s.units.filter(u => u.team === JAZ && u.out === 'resen').length, naKarti = s => s.units.some(u => u.team === JAZ && ziva(u));
 const ujetih = s => s.units.filter(u => u.vr === 'ujet').length;
 /** Napredek cilja: { ima, treba }. */
 export function napredek(s, i) {
   const m = s.misija, c = m.cilj[i];
   switch (c.k) {
-    case 'izloci': { if (c.kdo) return { ima: ziva(enota(s, c.kdo)) ? 0 : 1, treba: 1 }; const n = s.units.filter(u => stran(s, u) !== moja(s)).length, z = nasprotniki(s).length; return { ima: n - z, treba: n + (z || !prihajajo(s) ? 0 : 1) }; }
+    case 'izloci': { if (c.kdo) return { ima: m.oz[c.kdo] == null || ziva(enota(s, c.kdo)) ? 0 : 1, treba: 1 }; const n = s.units.filter(u => stran(s, u) !== moja(s)).length, z = nasprotniki(s).length; return { ima: n - z, treba: n + (z || !prihajajo(s) ? 0 : 1) }; }
     case 'poberi': return { ima: m.st.pob, treba: c.n };
     case 'pridi': return { ima: m.pot[i], treba: c.mesta.length };
     case 'resi': return { ima: m.st.res, treba: c.n || ujetih(s) };
+    case 'zgoraj': return { ima: zgoraj(s), treba: c.n || 1 };
     case 'varuj': case 'prezivi': return { ima: vsiZunaj(s) ? c.n : Math.min(c.n, celih(s)), treba: c.n };
     default: return { ima: 0, treba: 1 };
   }
 }
-const dosezen = (s, i) => { const c = s.misija.cilj[i], q = napredek(s, i); return q.ima >= q.treba && (c.k !== 'varuj' || ziva(enota(s, c.kdo))) && (c.k !== 'prezivi' || s.units.some(u => u.team === JAZ && alive(u))); };
+const dosezen = (s, i) => { const c = s.misija.cilj[i], q = napredek(s, i); return q.ima >= q.treba && (c.k !== 'varuj' || ziva(enota(s, c.kdo))) && (!c.vsi || !ujeti(s) || (s.misija.naj > 0 && s.misija.st.potez >= s.misija.naj && s.stage !== 'poteza')) && (c.k !== 'zgoraj' || !naKarti(s)) && (c.k !== 'prezivi' || s.units.some(u => u.team === JAZ && alive(u))); };
 const uspeh = s => s.misija.konec === 'uspeh' || s.misija.cilj.every((_, i) => dosezen(s, i));
 /** Razlog neuspeha ali null: 'ekipa' | 'varovan' | 'ujet' | 'zaboj' | 'poteze' | 'skripta'. */
 function neuspeh(s) {
@@ -73,11 +82,12 @@ function neuspeh(s) {
   if (m.konec) return m.konec;
   if (!s.units.some(u => u.team === JAZ && alive(u))) return 'ekipa';
   if (m.cilj.some(c => c.k === 'varuj' && !ziva(enota(s, c.kdo)))) return 'varovan';
-  if (m.cilj.some(c => c.k === 'resi') && s.units.some(u => u.vr === 'ujet' && u.m === 'ven' && u.out !== 'resen')) return 'ujet';
+  if (m.cilj.some((c, i) => c.k === 'resi' && m.st.res + ujeti(s) < napredek(s, i).treba)) return 'ujet';
   if (m.st.zab && m.cilj.some(c => c.k === 'poberi' && m.st.pob + s.items.filter(i => i.cilj).length < c.n)) return 'zaboj';
   if (m.naj && m.st.potez >= m.naj) return 'poteze';
   return null;
 }
+const m_ima = (s, oz) => s.misija.oz[oz] != null;
 /** Je pogoj za zvezdico (trenutno) izpolnjen? */
 export function pogoj(s, q) {
   const { st } = s.misija;
@@ -91,9 +101,12 @@ export function pogoj(s, q) {
     case 'tekocina': return st.tek >= q.n;
     case 'zdravje': return (enota(s, q.kdo)?.hp || 0) >= q.n;
     case 'zaboji': return st.pob >= q.n;
-    case 'izlocen': return !ziva(enota(s, q.kdo));
+    case 'izlocen': return m_ima(s, q.kdo) && !ziva(enota(s, q.kdo));
     case 'izloceni': return vsiZunaj(s);
     case 'sodi': return st.sodi >= q.n;
+    case 'reseni': { const l = s.units.filter(u => u.vr === 'ujet' && u.out === 'resen'); return l.length >= q.n && l.every(u => u.hp >= (q.hp || 0)); }
+    case 'zgoraj': return zgoraj(s) >= q.n && (!q.zdravi || s.units.every(u => u.team !== JAZ || u.hp >= najHp(s, u)));
+    case 'sam': return s.teams[JAZ].st.out >= q.n;
     case 'brez-skode': return !st.skp;
     default: return false;
   }
@@ -112,16 +125,21 @@ function izpolnjen(s, ko, krog) {
   if (ko.krog) return krog >= ko.krog;
   if (ko.izlocenih) return m.st.sk >= ko.izlocenih;
   if (ko.resenih) return m.st.res >= ko.resenih;
+  if (ko.izlocen) return m_ima(s, ko.izlocen) && !ziva(enota(s, ko.izlocen));
   if (ko.zdravje) { const u = enota(s, ko.zdravje.kdo); return !ziva(u) || u.hp < ko.zdravje.pod; }
   return ko.cilj != null && dosezen(s, ko.cilj);
 }
+/** Okrepitev ne pride v kovinarja, ki že stoji tam. */
+function prostX(s, x) { for (const d of [0, 18, -18, 36, -36, 54, -54]) if (x + d > 20 && x + d < s.W - 20 && !s.units.some(u => alive(u) && Math.abs(u.x - x - d) < 15)) return x + d; return x; }
 const DEJANJA = {
-  napis: (s, n, ev) => { ev.push({ e: 'napis', txt: n.txt }); },
+  napis: (s, n, ev) => { ev.push({ e: 'napis', txt: n.txt, ...(n.zv ? { zv: n.zv } : {}) }); },
   zaboj: (s, n, ev) => { const i = addItem(s, 'zaboj', n.x, Math.max(-10, n.y - 130), { pad: 1, v: n.v, ...(n.w ? { w: n.w, n: n.n || 1 } : {}) }); ev.push({ e: 'zaboj', i: i.id, x: i.x, y: i.y, v: i.v }); },
   zaloga: (s, n) => { const a = s.teams[n.ekipa || 0].ammo; if (a[n.w] >= 0) a[n.w] += n.n; },
-  okrepitev: (s, n, ev) => { for (const e of n.enote) { const u = dodajEnoto(s, n.ekipa, e, n.imena); s.teams[n.ekipa].padla = null; ev.push({ e: 'prihod', u: u.id, x: u.x, y: u.y }); } },
+  okrepitev: (s, n, ev) => { for (const q of n.enote) { if (n.naj && s.units.filter(u => u.team === n.ekipa && u.vr === q.vr && alive(u)).length >= n.naj) continue; const e = { ...q, x: prostX(s, q.x) }, u = dodajEnoto(s, n.ekipa, e, n.imena); s.teams[n.ekipa].padla = null; ev.push({ e: 'prihod', u: u.id, x: u.x, y: u.y }); } },
   gladina: (s, n) => { s.dvig += n.n; },
   veter: (s, n) => { s.misija.veter = [n.od, n.do]; },
+  /** Rjavci med potezama podrejo most ali steno: krog { x, y, r } ali pas { x, w }. Oznako poteze da dig, zato ga Ctrl+Z v naslednji potezi vrne. */
+  poseg: (s, n, ev) => { for (const { k = 'krog', ...o } of n.kje) { dig(s, { k, ...o }); ev.push({ e: 'poseg', x: o.x, y: o.y ?? s.water, r: o.r || o.w / 2 }); } for (const i of s.items) i.mir = 0; },
   konec: (s, n) => { s.misija.konec = n.uspeh ? 'uspeh' : 'skripta'; },
 };
 /** Med potezama sproži skripte po vrsti; krog = tisti, ki se bo začel ali še traja. Vrne, ali se je kaj zgodilo. */
@@ -161,5 +179,7 @@ export function korakMisije(s, ev) {
   if (!alive(a)) return false;
   for (const u of s.units) if (u.vr === 'ujet' && alive(u) && Math.abs(u.x - a.x) < 16 && Math.abs(u.y - a.y) < 20) { u.m = 'ven'; u.out = 'resen'; u.dmg = 0; st.res++; ev.push({ e: 'resen', u: u.id, x: u.x, y: u.y }); }
   m.cilj.forEach((c, i) => { if (c.k === 'pridi' && m.pot[i] < c.mesta.length && vObmocju(a, c.mesta[m.pot[i]])) { m.pot[i]++; ev.push({ e: 'dosezeno', i: m.pot[i], x: a.x, y: a.y }); } });
+  // cilj zgoraj: kovinar, ki pride v območje, gre z dvigalom naprej in ga na karti ni več; poteza se konča
+  if (m.cilj.some(c => c.k === 'zgoraj' && !s.dej && !a.dmg && vObmocju(a, c))) { a.m = 'ven'; a.out = 'resen'; ev.push({ e: 'dosezeno', i: zgoraj(s), x: a.x, y: a.y }); return true; }
   return !s.dej && !a.dmg && uspeh(s);
 }

@@ -96,8 +96,8 @@ export const BOSS = [['kolos', 'Rjasti kolos', 'An enormous goofy rusty robot as
   .map(([id, name, desc]) => ({ id, name, group: 'Šef', prompt: `${STYLE}\n${desc}\nOne single game sprite, whole subject visible, filling the square, taller than wide. Transparent background.\n${AVOID}`, draft: false }));
 
 const SLIDE = 'Wide 16:9 storybook illustration, one clear scene, warm humorous mood, strong readable shapes.';
-const JOZE = 'the factory foreman (elderly, grey moustache, round glasses, plain blue work coat)';
-const OKSID = 'the goofy villain (thin rust-brown gentleman made of rust flakes, dark-green worn coat, tall crooked hat made of a rusty pipe, curly wire moustache)';
+export const JOZE = 'the factory foreman (elderly, grey moustache, round glasses, plain blue work coat)';
+export const OKSID = 'the goofy villain (thin rust-brown gentleman made of rust flakes, dark-green worn coat, tall crooked hat made of a rusty pipe, curly wire moustache)';
 /** Diapozitivi konca kampanje (art/zgodba). */
 export const STORY = [
   ['konec-1', 'Kolos se sesede', `${SLIDE} On a factory roof at sunset a giant rusty robot falls apart into a harmless heap of gears, springs and pipes in a cloud of orange dust; small goofy rust creatures run away in all directions.`],

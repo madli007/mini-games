@@ -80,16 +80,19 @@ export function nagradaZa({ s, jaz, tu, bot, d, stat = {} }) {
   return out;
 }
 
-/** Dosežka kampanje: zadnja misija poglavja → ključ. */
-export const DOSEZKI_KAMPANJE = { '1-6': 'prvi-siht', '2-6': 'ogenj-v-peci' };
+/** Dosežki kampanje: zadnja misija poglavja → ključ. */
+export const DOSEZKI_KAMPANJE = { '1-6': 'prvi-siht', '2-6': 'ogenj-v-peci', '3-6': 'prek-luze', '4-6': 'sistem-spet-dela', '5-6': 'velika-rja' };
+/** Zadnja misija (vrhunec) da ob prvi zmagi več. */
+const XP_SEF = 60, XP_KONEC = 100, ZADNJA = '5-6';
+export const VSE_ZVEZDICE = 'devetdeset-zvezdic';
 /**
  * Koraki za misijo kampanje: XP samo ob uspehu, brez točk, dogodkov, statistike in dosežkov tekem (orožja in nasprotniki so prirejeni). Neuspeh šteje kot odigrana igra šele od 3 potez naprej.
- * d = zapis misije; prva = prvič opravljena; novih = novih zvezdic.
+ * d = zapis misije; prva = prvič opravljena; novih = novih zvezdic; vse = zdaj so osvojene vse zvezdice kampanje.
  */
-export function nagradaMisije({ d, uspeh, potez, prva = false, novih = 0 }) {
+export function nagradaMisije({ d, uspeh, potez, prva = false, novih = 0, vse = false }) {
   if (!uspeh) return potez >= 3 ? [['reportGame', { won: false, players: 1 }]] : null;
-  const xp = 15 + (prva ? (d.vrsta === 'sef' ? 60 : 25) : 0) + 10 * novih, dosezek = DOSEZKI_KAMPANJE[d.id];
-  return [['awardXp', xp, 'misija ' + d.id], ['reportGame', { won: true, players: 1 }], ...(dosezek ? [['unlock', dosezek]] : [])];
+  const xp = 15 + (prva ? (d.id === ZADNJA ? XP_KONEC : d.vrsta === 'sef' ? XP_SEF : 25) : 0) + 10 * novih, dosezek = DOSEZKI_KAMPANJE[d.id];
+  return [['awardXp', xp, 'misija ' + d.id], ['reportGame', { won: true, players: 1 }], ...(dosezek ? [['unlock', dosezek]] : []), ...(vse ? [['unlock', VSE_ZVEZDICE]] : [])];
 }
 
 /**
@@ -127,6 +130,8 @@ export function createNagrade({ hub, shramba, objavljena }) {
       const t = nagradaMisije(o); if (!t || !sme() || beri().some(x => x.k === kljuc)) return 0;
       pisi([...beri(), { k: kljuc, t }]); return t[0][0] === 'awardXp' ? t[0][1] : 0;
     },
+    /** Vse zvezdice so lahko skupaj šele, ko se združita dve napravi: dosežek se odda enkrat na napravo (hub ga podeli največ enkrat). */
+    vseZvezdice() { const k = 'vse-zvezdice'; if (!sme() || shramba.load(`${kljucOddaje(uid())}:${k}`, false)) return; shramba.save(`${kljucOddaje(uid())}:${k}`, true); pisi([...beri(), { k, t: [['unlock', VSE_ZVEZDICE]] }]); this.placaj(); },
     placaj() { vrsta = vrsta.then(izprazni).catch(e => console.warn('nagrade:', e)); return vrsta; },
   };
 }

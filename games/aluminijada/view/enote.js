@@ -1,5 +1,7 @@
-/* ALUMINIJADA — enote.js: videz posebnih enot kampanje (tarča, peč, roboti, Zajemalka, ujeti sodelavec, mojster Jože) ter oznake izhoda in posebnih zabojev. Izhodišče je na tleh, telo za trke ostane 12 × 22. */
+/* ALUMINIJADA — enote.js: videz posebnih enot kampanje (tarča, peč, roboti, Zajemalka, ujeti sodelavec, mojster Jože) ter oznake izhoda, stikal in posebnih zabojev; rjavci in šefi 3.–5. poglavja so v rjavci.js. Izhodišče je na tleh, telo za trke ostane 12 × 22. */
 import { nagib } from './gib.js';
+import { RJAVCI, rjavecNarisi, visinaRjavca, vrstaRisbe } from './rjavci.js';
+import { ENOTE } from '../data/kampanja/enote.js';
 
 const TAU = Math.PI * 2, INK = '#141829';
 const kos = (g, fill, path, w = 0.75) => { g.beginPath(); path(g); g.fillStyle = fill; g.fill(); if (w) { g.lineWidth = w; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(); } };
@@ -45,17 +47,19 @@ function brki(g) {
   g.fillStyle = '#c3cad8'; g.beginPath(); g.ellipse(-3.6, -1.6, 0.9, 1.7, 0.2, 0, TAU); g.fill();
 }
 /** Deli za atlas; naložijo se samo v misiji. */
-export const MISIJSKI = { tarca: [[-10, -24, 10, 1], tarca], pec: [[-13, -37, 13, 1], pec], robot: [[-8, -27, 8, 1], robot], zajemalka: [[-12, -30, 12, 1], zajemalka], zlica: [[-3, -6, 22, 6], zlica], brki: [[-6, -4, 7, 5], brki] };
+export const MISIJSKI = { tarca: [[-10, -24, 10, 1], tarca], pec: [[-13, -37, 13, 1], pec], robot: [[-8, -27, 8, 1], robot], zajemalka: [[-12, -30, 12, 1], zajemalka], zlica: [[-3, -6, 22, 6], zlica], brki: [[-6, -4, 7, 5], brki], ...RJAVCI };
 
-const IZHOD = { tarca: 'Zadeta!', robot: 'Bzzt …', stroj: 'Ugasnila je.', ujet: 'Na malico!' };
+const IZHOD = { tarca: 'Zadeta!', robot: 'Bzzt …', stroj: 'Ugasnila je.', ujet: 'Na malico!', gnezdo: 'Gnezdo je uničeno!', streznik: 'Sistem je padel …', pokal: 'Joj, pokal!', oksid: 'Moj klobuk!' };
+const V_RJO = ['Kupček rje!', 'Predam se!', 'Pa saj grem!', 'Rjasto je bilo lepo.'];
 /** Napis ob izločitvi posebne enote; '' = običajni. */
-export const napisIzlocen = u => (u.vr === 'sef' ? '' : IZHOD[u.vr] || '');
+export const napisIzlocen = u => (u.vr === 'sef' ? '' : u.name === 'Dvigalo' ? 'Dvigalo se je ustavilo.' : IZHOD[u.vr] || (ENOTE[u.vr]?.rja ? V_RJO[u.id % V_RJO.length] : ''));
 export const jeRobot = (s, u) => u.vr === 'robot' || (u.vr === 'sef' && s.teams[u.team].obrat === 'roboti');
 /** Višina nad telesom, da se ime in zdravje ne prekrivata z likom. */
-export const visina = (s, u) => (u.vr === 'stroj' ? 15 : u.vr === 'tarca' ? 2 : u.vr === 'sef' ? 9 : 0);
+export const visina = (s, u) => (vrstaRisbe(u) ? visinaRjavca(u) : u.vr === 'stroj' ? 15 : u.vr === 'tarca' ? 2 : u.vr === 'sef' ? 9 : 0);
 
 /** Nariše posebno enoto; false = naj jo nariše običajna pot (kovinar, ujeti, Jože). v = spomin animacije. */
 export function posebna(P, s, u, v, x, y, dt, orozje, luci) {
+  const risba = vrstaRisbe(u); if (risba) { rjavecNarisi(P, s, u, risba, v, x, y, dt, orozje, luci); return true; }
   const S = P.S, r = jeRobot(s, u); if (!r && u.vr !== 'tarca' && u.vr !== 'stroj') return false;
   const ven = u.m === 'ven'; if (ven) { v.out += dt; if (v.out > 1.6) return true; }
   const a = ven ? Math.max(0, 1 - v.out / 1.6) : 1, b = 1 + (v.zadet > 0.75 ? (v.zadet - 0.75) * 6 : 0), c = [b * a, b * a, b * a, a], pad = ven ? Math.min(1.5, v.out * 3) * -u.dir : (v.zadet || 0) * Math.sin(P.t * 40) * 0.05;
@@ -83,7 +87,8 @@ export function vozniPark(P, s, u, x, y) { if (u.vr !== 'sef' || s.teams[u.team]
 export function oznake(P, s, luci) {
   const V = P.V, t = P.t, m = s.misija;
   m.cilj.forEach((c, i) => {
-    const o = c.k === 'pridi' && c.mesta[m.pot[i]]; if (!o || s.stage === 'konec') return;
+    const o = c.k === 'zgoraj' ? c : c.k === 'pridi' && c.mesta[m.pot[i]]; if (!o || s.stage === 'konec') return;
+    if (c.stikala) c.mesta.forEach((q, j) => { const on = j < m.pot[i], X = q.x + q.w / 2, Y = Math.min(q.y + q.h, 720) - 26, b = on ? [0.4, 2.2, 0.9] : j === m.pot[i] ? [2.4, 1.6, 0.4] : [1.4, 0.3, 0.25]; P.S.kos('stikalo', X, Y, 0, 1.25, 1.25, undefined, 1); V.trak('poln', X, Y - 3, X, Y + (on ? -9 : 4), 2, [...b, 1]); V.kos('krogla', X, Y - 3, 0, 0.5, 0.5, [...b, 0.9], 0, 1); luci.push({ x: X, y: Y, r: on ? 210 : 90, k: 0.7, c: b, tema: on ? 250 : 80 }); });
     const p = 0.6 + 0.25 * Math.sin(t * 3), x = o.x + o.w / 2, dno = Math.min(o.y + o.h, 720); V.trak('poln', x, o.y, x, dno, o.w, [0.25, 0.95, 0.5, 0.13 * p]);
     for (const e of [o.x, o.x + o.w]) for (let y = o.y; y < dno; y += 12) V.trak('poln', e, y, e, Math.min(dno, y + 7), 1.6, [0.45, 1.3, 0.7, p]);
     for (let k = 0; k < 3; k++) V.kos('puscica', x, o.y + 16 + k * 12 + (t * 14 % 12), 0, 1.4, 1.2, [0.5, 1.5, 0.8, 0.95 - k * 0.25]); luci.push({ x, y: dno - 20, r: 130, k: 0.5 * p, c: [0.4, 1.6, 0.8] });
