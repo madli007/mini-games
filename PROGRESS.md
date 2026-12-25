@@ -4321,3 +4321,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Novi dosežki: Prek luže, Sistem spet dela, Velika rja, Devetdeset zvezdic. `VERSION = 9`, dosedanji napredek ostane.
 - Prehodnost vsake misije je dokazana s posneto rešitvijo ali s 100 tekmami botov. Zgrešeno: 4-6 je prelahek (Kovinar 97 %), nekaj bojev je daljših od cilja. Tabela je v dnevniku načrta.
 - Osem slik zgodbe (Codex) je uporabnik potrdil 25. 12. 2026; brez slik ostanejo prizori iz kode. Ni preverjeno: igra človeka, cele misije z dotikom, pravi telefon, Safari, zvok na posluh, prava Supabase. Naslednje: prompti za sklop 5 (faze 14–16).
+
+## Aluminijada: prompti za sklop 5 (25. 12. 2026)
+
+- Napisani so prompti 14a (karte 7–12), 14b (urejevalnik in karte skupnosti), 15 (dnevni izziv, naloge z enim strelom, čelade in pokali) in 16 (popravki kampanje, ravnovesje, glasba, zmogljivost, dostopnost, zaključek). Igra, SQL in baza niso spremenjeni.
+- Faza 14 je razdeljena, zato ima serija 17 promptov. Uporabnik je izbral en poskus dnevnega izziva na dan, večino predmetov za kovance in glasbo iz kode.
+- Naslednje: 14a. Popravki kampanje (razdelek 1 v 16) se lahko izvedejo prej, ko uporabnik vpiše opombe.

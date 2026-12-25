@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** narejeno **13/16**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in šest prizorišč z ozadji ([11](11-karte.md)). Kampanja je cela: pet poglavij s 30 misijami ([12](12-kampanja-1-2.md), [13](13-kampanja-3-5.md)). Naslednji korak: napiši prompte za sklop 5 (faze 14–16). Preizkus z ljudmi je januarja 2027.
+> **Stanje:** narejeno **13/17**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in šest prizorišč z ozadji ([11](11-karte.md)). Kampanja je cela: pet poglavij s 30 misijami ([12](12-kampanja-1-2.md), [13](13-kampanja-3-5.md)). Prompti za sklop 5 so napisani; naslednja je faza [14a](14a-karte-7-12.md). Preizkus z ljudmi je januarja 2027.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -34,6 +34,11 @@ uničljiv, veter nagaja, kdor pade v vodo, je izločen. Zadnja ekipa na nogah od
 | O14 | **Ena zvezdica odpre naslednjo misijo, preskoka ni.** Prehodnost vsake misije zato dokaže orodje (posneta rešitev ali delež uspehov bota) | uporabnik (25. 12. 2026) | vsak pride do konca, izziv sta druga in tretja zvezdica |
 | O15 | Igralec v kampanji vodi **svoj izbrani obrat**; AI slike zgodbe pridejo šele v fazi 13, z rezervo iz kode | uporabnik (25. 12. 2026) | |
 | O16 | Kampanja je za enega igralca, 30 misij, **šef je šesta misija** poglavja. Napredek ima svoj slot `kampanja` v `game_saves`, misije ne štejejo v statistiko in dosežke tekem | načrt | starejša odprta stran bi v skupnem slotu neznano ime izbrisala |
+| O17 | **Faza 14 je razdeljena** na 14a (karte 7–12) in 14b (urejevalnik in objava), zato ima serija 17 promptov; številki 15 in 16 ostaneta | načrt | karte so delo z obliko, simulatorjem in slikami, urejevalnik pa tuj vnos, nova sporočila v sobi in SQL na živi bazi; skupaj ne gre v eno sejo |
+| O18 | **Dnevni izziv ima en poskus na dan** (pet strelov), vadba po oddaji je prosta | uporabnik (25. 12. 2026) | lestvica primerja prvi poskus vseh |
+| O19 | **Čelade in pokali so večinoma za kovance**, približno tretjina z dosežki; samo videz | uporabnik (25. 12. 2026) | enako kot pri Skokih in Motoristu |
+| O20 | **Glasba nastane iz not v kodi**, po vzoru Arkane | uporabnik (25. 12. 2026) | brez datotek in licenc, napetost se lahko doda med tekmo |
+| O21 | Karte igralcev so **samo za tekme**, brez misij, ocen in odobritve; v sobo jih pošlje naprava, ki jih ima | načrt | gost v bazi ne išče, zato delajo tudi osnutki in igra brez povezave |
 
 ## Pravila
 
@@ -224,9 +229,10 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 12 | [kampanja 1–2](12-kampanja-1-2.md) | okvir misij (cilji, skripte, zvezdice), 12 misij, od tega 2 šefa | 10, 11 | napredek v `game_saves` | ✅ (zgrešeni cilji v dnevniku) | `64af594`, `4a07f07` |
 | 13 | [kampanja 3–5](13-kampanja-3-5.md) | 18 misij, od tega 3 šefi, rjavci, konec | 12 | cela kampanja | ✅ (zgrešeni cilji v dnevniku) | `32cb8d0` |
 | **Sklop 5: dokončanje** | | | | | | |
-| 14 | karte 7–12 in urejevalnik | Sevojno, Šibenik, New York (osnova iz misij faze 13), Razvoj, Menza, Pohorje; risanje in objava kart (`hub.publishLevel`, lasten SQL) | 11 | karta od risanja do tekme v sobi | ⬜ | |
-| 15 | dnevni izziv in trgovina | pet strelov na dan, lestvica, naloge z enim strelom, čelade in pokali | 10 | dnevna karta enaka za vse | ⬜ | |
-| 16 | zaključek | glasba, zadnje ravnovesje, zmogljivost, dostopnost | 13–15 | brez napak in zastojev | ⬜ | |
+| 14a | [pripravljene karte 7–12](14a-karte-7-12.md) | Sevojno, Šibenik, New York (osnova iz misij faze 13), Razvoj, Menza, Pohorje; nova ozadja z rezervo, tudi v misijah | 11, 13 | 12 prizorišč v izbirniku, posnete rešitve kampanje nespremenjene | ⬜ | |
+| 14b | [urejevalnik in karte skupnosti](14b-urejevalnik.md) | risanje, preverjanje, osnutki, objava (`hub.publishLevel`, lasten SQL), prenos karte v sobi | 14a | karta od risanja do tekme v sobi | ⬜ | |
+| 15 | [dnevni izziv in trgovina](15-dnevni-trgovina.md) | pet strelov na dan, lestvica, 12 nalog z enim strelom, čelade in pokali | 10, 13 | dnevni izziv enak za vse, en poskus tudi po osvežitvi | ⬜ | |
+| 16 | [popravki kampanje in zaključek](16-zakljucek.md) | kampanja po uporabnikovem preizkusu, zadnje ravnovesje, glasba, zmogljivost, dostopnost | 14a, 14b, 15, preizkus kampanje in večer s prijatelji (razdelek 1: samo opombe o kampanji) | brez napak in zastojev | ⬜ | |
 
 **Objava (faza 08):** cela tekma za 2–10 igralcev od začetka do konca, 12 orožij, naključna ozemlja, boti, sobe, TV in telefoni, prenos hosta,
 offline, telefon ležeče in pokonci, konzola brez napak, **uporabnik potrdi**.
@@ -284,6 +290,15 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 - Kar ni bilo preizkušeno (pravi telefon, ljudje, prava Supabase), zapiši izrecno.
 
 ## Dnevnik sprememb
+
+- **Priprava sklopa 5 (25. 12. 2026):** pregled kode pred pisanjem promptov 14a–16; igra ni spremenjena.
+  - **Odločitve uporabnika:** O18–O20. Opomb o kampanji še ni, zato ima 16 prazno tabelo zanje; razdelek 1 se lahko izvede sam, ko pridejo.
+  - **Oznaka karte je v odtisu** (`s.map`), zato bi preimenovanje `k:sevojno` podrlo posnete rešitve. 14a naredi prizorišča kot ločene zapise, karte misij ostanejo. Videz karte ni v stanju, zato se ozadje lahko popravi za oboje; brez svojega ozadja je tudi `k:burja` (3-3).
+  - **Objava brez spremembe huba:** offline adapter in RPC po vzoru Krogle zahtevata `map` (seznam) in `size` (do 120 × 160). Svet v celicah po 20 enot (60, 80 ali 120 × 36) gre v te meje.
+  - **`jsonb` in Realtime preuredita ključe,** zato so oblike v zapisu karte seznami, oznaka karte pa odtis kanoničnega zapisa.
+  - **Soba pozna karto samo po oznaki** (`jeKarta` zavrne neznano), zato 14b doda pošiljanje karte.
+  - **Nadzorna plošča** bere dnevno lestvico s semenom natanko `hub.dailySeed()`; naloga `score-3` posluša `score:aluminijada`, zato dnevni izziv v `reportGame` ne sme podati točk.
+  - **Vrstni red:** 14a → 14b → 15 → 16. 15 od 14 ni odvisna, a naj ne tečeta hkrati v isti mapi (`VERSION`, meni, nagrade).
 
 - **Priprava sklopa 4 (25. 12. 2026):** pregled kode pred pisanjem promptov 12 in 13; igra ni spremenjena.
   - **Odločitve uporabnika:** O13–O15. Pri odklepanju je izrecno izbral različico brez preskoka.
