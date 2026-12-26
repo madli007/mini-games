@@ -9,6 +9,7 @@ import { createAi, PERSONAS, LEVELS } from './ai.js';
 import { createView } from './render.js';
 import { createBar } from './ui-bar.js';
 import { sign, icon } from './sprites.js';
+import { PAVZA, NAPREJ, zvok } from './znaki.js';
 import { createAudio } from './audio.js';
 import { createMoments, nameOf } from './moments.js';
 import { createHints } from './hints.js';
@@ -42,12 +43,16 @@ function order(c) {
 const playing = () => st && !st.over && !$('over').classList.contains('on') && !document.querySelector('.mg-modal');
 function pause(on = !paused, text = 'Pavza') {
   if (!playing()) return;
-  paused = on; $('pause').textContent = on ? '▶' : '⏸';
+  paused = on; pauseIcon();
   if (on) say(text, true); else $('msg').classList.remove('on');
 }
 const bar = createBar({ order, keys: playing, pause: () => pause() });
 const hints = createHints({ el: $('hint'), mark: bar.mark, finished() { set.hints = false; store(); } });
-const labels = () => { $('speed').textContent = '×' + set.speed; $('sound').textContent = set.muted ? '🔇' : '🔊'; };
+function pauseIcon() { $('pause').innerHTML = paused ? NAPREJ : PAVZA; $('pause').setAttribute('aria-label', paused ? 'Nadaljuj' : 'Pavza'); }
+const labels = () => {
+  $('speed').textContent = '×' + set.speed; $('speed').setAttribute('aria-label', `Hitrost igre ×${set.speed}`);
+  $('sound').innerHTML = zvok(!set.muted); $('sound').setAttribute('aria-label', set.muted ? 'Vklopi zvok' : 'Izklopi zvok');
+};
 $('pause').onclick = () => pause();
 $('speed').onclick = () => { set.speed = set.speed === 1 ? 2 : set.speed === 2 && DEBUG ? 4 : 1; labels(); store(); };
 $('sound').onclick = () => { set.muted = audio.muted = !set.muted; labels(); store(); };
@@ -85,7 +90,7 @@ function start(day = null) {
   daily = day ? { ...dailyOf(day), at: DEBUG ? 0 : tries.begin(day), score: 0 } : null;
   if (daily?.at) cloud?.flush();
   st = createState(daily ? daily.opts : { seed }); ai = daily ? createAi(1, daily.persona, daily.level, daily.seed) : createAi(1, set.persona, set.level, seed);
-  pending = []; acc = 0; tally = createTally(); paused = false; $('pause').textContent = '⏸'; $('msg').classList.remove('on');
+  pending = []; acc = 0; tally = createTally(); paused = false; pauseIcon(); $('msg').classList.remove('on');
   $('foeName').textContent = daily ? `${PERSONAS[daily.persona].name} · dnevni` : `${PERSONAS[set.persona].name} · ${LEVELS[set.level].name.toLowerCase()}`;
   view.reset(); moments.reset(); bar.reset(); screen(false); bar.update(st); hints.start(set.hints);
   if (daily) { say(`${daily.mod.icon} ${daily.mod.name}: ${daily.mod.text}`, true); setTimeout(() => { if (run === round && !paused) $('msg').classList.remove('on'); }, 4500); }

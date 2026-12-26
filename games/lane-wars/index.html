@@ -9,15 +9,17 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='13' font-size='13'%3E%F0%9F%8F%B9%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../../shared/ui.css">
 <link rel="stylesheet" href="../../shared/cosmetics.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="game.css">
 </head>
 <body class="mg lw-body">
 <header id="top" class="lw">
-  <div class="base me"><b>Ti</b><i><u id="hp0"></u></i><span id="hpt0"></span></div>
-  <div id="clock">0:00</div>
-  <div class="base foe"><b id="foeName">Nasprotnik</b><i><u id="hp1"></u></i><span id="hpt1"></span></div>
+  <div class="base me"><span class="emblem" id="em0"></span><div class="hp" id="hpb0" role="img"><s></s><u></u><span id="hpt0"></span></div><b>Ti</b></div>
+  <div id="clock"></div>
+  <div class="base foe"><span class="emblem" id="em1"></span><div class="hp" id="hpb1" role="img"><s></s><u></u><span id="hpt1"></span></div><b id="foeName">Nasprotnik</b></div>
+  <div id="tools"><button id="pause" aria-label="Pavza"></button><button id="speed" aria-label="Hitrost igre">×1</button><button id="sound" aria-label="Zvok"></button></div>
   <div id="foeArmy"></div>
-  <div id="tools"><button id="speed" aria-label="Hitrost igre">×1</button><button id="sound" aria-label="Zvok">🔊</button><button id="pause" aria-label="Pavza">⏸</button></div>
 </header>
 <main id="field" class="lw">
   <canvas id="cv" aria-label="Bojišče"></canvas>
@@ -30,7 +32,8 @@
   <div id="debug"></div>
 </main>
 <footer id="bar" class="lw">
-  <div id="res"><span id="gold"></span><span id="queue"></span><span id="xp"></span></div>
+  <div id="xp" role="img"></div>
+  <div id="res"><div id="gold"></div><div id="queue" role="group" aria-label="Vrsta izdelave"></div></div>
   <div id="units"></div>
   <div id="acts"><button id="t0"></button><button id="t1"></button><button id="t2"></button><button id="forge" aria-label="Kovačnica in rudnik"></button><button id="evolve"></button><button id="special"></button></div>
 </footer>

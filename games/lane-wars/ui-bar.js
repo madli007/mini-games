@@ -3,12 +3,16 @@ import { RULES, UNITS, TRAITS, ERAS, BEATS, BEATEN_BY, G, TPS } from './balance.
 import { unitOf, towerOf, specialOf, ruleOf, incomeOf } from './mods.js';
 import { pressure } from './sim.js';
 import { check, specialWait, mineLate } from './commands.js';
-import { sign, icon } from './sprites.js';
+import { sign, icon, isVehicle, imaSlike } from './sprites.js';
+import { OZADJA_IMAGES } from './art/ozadja/img/index.js';
+import { KOVANEC, IZKUSNJE, KRONA, scit } from './znaki.js';
 import { clock } from './stats.js';
 
 const $ = (id) => document.getElementById(id);
 const html = (el, s) => { if (el._h !== s) { el._h = s; el.innerHTML = s; } };
 const cls = (el, name, on) => el.classList.toggle(name, !!on);
+const prop = (el, k, v) => { if (el['_' + k] !== v) { el['_' + k] = v; el.style.setProperty(k, v); } };
+const label = (el, s) => { if (el._label !== s) { el._label = s; el.setAttribute('aria-label', s); } };
 const CLASS = { pehota: 'pehota', strelec: 'strelec', oklep: 'oklep' };
 const BEATS_WHO = { pehota: 'pehoto', strelec: 'strelca', oklep: 'oklep' };
 const ABOUT = {
@@ -21,7 +25,7 @@ const LONG = 420;                                    // ms za dolg pritisk
 
 /** order(ukaz) pošlje ukaz moje strani; keys() pove, ali tipke zdaj veljajo; pause() preklopi pavzo. */
 export function createBar({ order, keys, pause, side = 0 }) {
-  let st = null, era = -1, slot = -1, press = 0, held = false;
+  let st = null, lastGold = 0, era = -1, slot = -1, press = 0, held = false;
   const me = () => st.sides[side];
   const unitAt = (n) => order({ t: 'train', u: ERAS[me().era].units[n] });
 
@@ -81,41 +85,55 @@ export function createBar({ order, keys, pause, side = 0 }) {
   });
 
   /** Kratek razlog, zakaj enote ni mogoče poslati. */
-  const short = (why, cost, gold) => (why === 'Premalo zlata' ? `še 🪙 ${Math.ceil(cost - gold)}` : why === 'Vrsta je polna' ? 'vrsta polna' : why === 'Igra je končana' ? '' : why.startsWith('Največ') ? 'steza polna' : why);
+  const short = (why, cost, gold) => (why === 'Premalo zlata' ? `še ${KOVANEC}${Math.ceil(cost - gold)}` : why === 'Vrsta je polna' ? 'vrsta polna' : why === 'Igra je končana' ? '' : why.startsWith('Največ') ? 'steza polna' : why);
 
   for (const i of [0, 1, 2]) $('t' + i).setAttribute('aria-label', `Mesto za stolp ${i + 1}`);
 
   function update(state) {
     st = state;
     const s = me(), foe = st.sides[1 - side], E = ERAS[s.era], gold = Math.floor(s.gold / G), xp = Math.floor(s.xp / G), hard = pressure(st.t);
-    [s, foe].forEach((x, i) => { $('hp' + i).style.width = 100 * x.base / x.maxBase + '%'; html($('hpt' + i), `${x.base} HP · ${ERAS[x.era].name}`); cls($('hp' + i).parentNode, 'low', x.base * 4 < x.maxBase); });
+    [s, foe].forEach((x, i) => {
+      const b = $('hpb' + i); prop(b, '--v', Math.max(0, x.base / x.maxBase).toFixed(3)); cls(b, 'low', x.base * 4 < x.maxBase);
+      html($('hpt' + i), `${x.base}`); html($('em' + i), scit(x.era, i)); label(b, `${i ? 'Nasprotnikova' : 'Tvoja'} baza: ${x.base} od ${x.maxBase} HP, ${ERAS[x.era].name}`);
+    });
     const soon = RULES.pressureAt - st.t;
-    html($('clock'), clock(st.t) + (hard ? `<small>zaostritev ${hard}${st.t > RULES.end - 1800 ? ' · konec 10:00' : ''}</small>` : soon < 600 ? `<small>zaostritev čez ${Math.ceil(soon / TPS)} s</small>` : '')); cls($('clock'), 'hot', hard);
+    html($('clock'), `<b>${clock(st.t)}</b>` + (hard ? `<small>zaostritev ${hard}${st.t > RULES.end - 1800 ? '<br>konec 10:00' : ''}</small>` : soon < 600 ? `<small>zaostritev čez ${Math.ceil(soon / TPS)} s</small>` : '')); cls($('clock'), 'hot', hard);
     const n = { pehota: 0, strelec: 0, oklep: 0 }; for (const u of foe.units) n[UNITS[u.u].cls]++;
-    html($('foeArmy'), '<b>Njegovi:</b> ' + Object.entries(n).map(([k, v]) => `<span class="${v ? '' : 'none'}">${sign(k, '#ff8a75')}${v}</span>`).join(''));
-    html($('gold'), `🪙 ${gold}<small>+${incomeOf(s, st.t)}/s</small>`); html($('xp'), `✨ ${E.next ? `${xp}<small>/ ${E.next}</small>` : xp}`);
-    const q = s.queue.map((x, i) => { const d = unitOf(s, x.u); return `<button data-n="${i}" aria-label="Prekliči: ${d.name}"><img src="${icon('unit', x.u)}" alt="">${i ? '' : `<em style="width:${Math.round(20 * (1 - x.left / d.build)) * 5}%"></em>`}</button>`; }).join('');
-    html($('queue'), q || '<small>vrsta je prazna</small>');
-    if (era !== s.era) { era = s.era; pick(-1); $('units')._h = null; }
-    {
-      html($('units'), E.units.map((u, i) => { const d = unitOf(s, u), tr = Object.keys(d.traits || {}).map((t) => TRAITS[t]).join(' '); return `<button data-n="${i}" class="${d.elite ? 'elite' : ''}" aria-label="${d.name}, ${CLASS[d.cls]}, ${d.cost} zlata"><span class="pic"><img src="${icon('unit', u)}" alt="">${sign(d.cls, d.elite ? '#ffd45e' : '#dff1ff')}</span><b>${d.name}</b><strong>🪙 ${d.cost}</strong><small class="ok">${tr ? `${tr}<span class="x"> · ×1,5</span>` : '×1,5'} ${sign(BEATS[d.cls], '#b9c1d0')}</small><small class="why"></small></button>`; }).join(''));
-    }
-    [...$('units').children].forEach((b, i) => { const why = check(st, { t: 'train', side, u: E.units[i] }); cls(b, 'no', why); html(b.lastChild, why ? short(why, unitOf(s, E.units[i]).cost, s.gold / G) : ''); });
+    html($('foeArmy'), Object.entries(n).map(([k, v]) => `<span class="${v ? '' : 'none'}">${sign(k, '#fff')}${v}</span>`).join(''));
+    if (!$('gold').firstChild) $('gold').innerHTML = `${KOVANEC}<b></b><small></small>`;
+    const [coin, sum, rate] = $('gold').children; html(sum, `${gold}`); html(rate, `+${incomeOf(s, st.t)}/s`);
+    if (gold - lastGold > 2) { coin.classList.remove('pop'); void coin.getBoundingClientRect(); coin.classList.add('pop'); } lastGold = gold;   // nagrada za uboj, ne redni dohodek
+    html($('xp'), `<i></i>${IZKUSNJE}<span>${E.next ? `${xp} / ${E.next}` : 'zadnja doba'}</span>`); prop($('xp'), '--v', E.next ? Math.min(1, xp / E.next).toFixed(2) : '1'); cls($('xp'), 'full', E.next && xp >= E.next);
+    label($('xp'), E.next ? `Izkušnje: ${xp} od ${E.next} do nove dobe` : 'Zadnja doba');
+    html($('queue'), Array.from({ length: RULES.queue }, (_, i) => { const x = s.queue[i], d = x && unitOf(s, x.u); return x ? `<button data-n="${i}" class="c-${d.cls}" aria-label="Prekliči: ${d.name}"><img class="${d.elite || isVehicle(x.u) ? 'cel' : ''}" src="${icon('unit', x.u)}" alt=""></button>` : '<span></span>'; }).join(''));
+    if (s.queue[0]) prop($('queue'), '--p', Math.round(20 * (1 - s.queue[0].left / unitOf(s, s.queue[0].u).build)) * 5 + '%');
+    if (era !== s.era) { era = s.era; $('bar').dataset.doba = era; pick(-1); $('units')._h = null; }
+    const oz = imaSlike() && OZADJA_IMAGES[`doba${era + 1}-daljava`]; prop($('units'), '--slika', oz ? `url("${new URL(`art/ozadja/img/${oz.f}?v=${oz.v}`, import.meta.url).href}")` : 'none');   // portreti stojijo pred naslikanim ozadjem dobe
+    html($('units'), E.units.map((u, i) => {
+      const d = unitOf(s, u), tr = Object.keys(d.traits || {}).map((t) => TRAITS[t]).join(' ');
+      return `<button data-n="${i}" class="c-${d.cls} ${d.elite ? 'elite' : ''}" aria-label="${d.name}, ${CLASS[d.cls]}${d.elite ? ', elita' : ''}, ${d.cost} zlata"><span class="bg"><img class="${d.elite || isVehicle(u) ? 'cel' : ''}" src="${icon('unit', u)}" alt=""><i></i></span><span class="cls">${sign(d.cls, '#fff')}</span>${d.elite ? KRONA : ''}`
+        + `<span class="txt"><b>${d.name}</b><small class="ok">${tr ? `<span class="x">${tr} · </span>` : ''}×1,5 ${sign(BEATS[d.cls], '#fff')}</small><small class="why"></small></span><strong>${KOVANEC}${d.cost}</strong></button>`;
+    }).join(''));
+    [...$('units').children].forEach((b, i) => {
+      const cost = unitOf(s, E.units[i]).cost, why = check(st, { t: 'train', side, u: E.units[i] }), poor = s.gold < cost * G;
+      if (b._poor && !poor) { b.classList.remove('shine'); void b.offsetWidth; b.classList.add('shine'); } b._poor = poor;
+      cls(b, 'no', why); cls(b, 'poor', poor); prop(b.firstChild, '--v', Math.min(1, Math.floor(20 * s.gold / (cost * G)) / 20)); html(b.querySelector('.why'), why ? short(why, cost, s.gold / G) : '');
+    });
     const cheap = Math.min(...E.towers.map((k) => towerOf(s, k).cost));
     for (const i of [0, 1, 2]) {
       const b = $('t' + i), w = s.towers[i], open = i < s.slots;
-      html(b, !open ? `<span>🔒</span><small>🪙 ${ruleOf(s, 'slotCost')[i]}</small>` : w ? `<img src="${icon('tower', w.k)}" alt=""><small>${towerOf(s, w.k).name}</small>` : `<span>＋ Stolp</span><small>🪙 ${cheap}+</small>`);
+      html(b, !open ? `<span>🔒</span><small>${KOVANEC}${ruleOf(s, 'slotCost')[i]}</small>` : w ? `<img src="${icon('tower', w.k)}" alt=""><small>${towerOf(s, w.k).name}</small>` : `<span>＋ Stolp</span><small>${KOVANEC}${cheap}+</small>`);
       cls(b, 'no', i > s.slots || (!open && check(st, { t: 'buySlot', side })) || (open && !w && gold < cheap)); cls(b, 'sel', slot === i);
     }
     if (slot >= 0) drawPick();
     const lv = Object.values(s.smith).reduce((a, b) => a + b, 0), maxed = lv >= 3 * ruleOf(s, 'smithCost').length && (s.mine >= ruleOf(s, 'mineCost').length || mineLate(st, side));
     html($('forge'), `<span>🔨</span><small>${lv || s.mine ? `${lv ? `⚔${lv}` : ''} ${s.mine ? `⛏${s.mine}` : ''}` : 'naložbe'}</small>`); cls($('forge'), 'no', maxed || ![...SMITH.map((c) => ({ t: 'smith', cls: c })), { t: 'mine' }].some((c) => !check(st, { ...c, side }))); cls($('forge'), 'sel', slot === FORGE);
     const fill = (v) => `<em style="width:${Math.max(0, Math.min(20, Math.floor(20 * v))) * 5}%"></em>`, wait = Math.ceil(specialWait(st, side) / TPS);
-    html($('evolve'), E.next ? `${fill(xp / E.next)}<span><span class="em">⏫ </span>Nova doba</span><small>${xp >= E.next ? 'pripravljena' : `še ✨ ${E.next - xp}`}</small>` : '<span>Zadnja doba</span><small>vse odprto</small>');
+    html($('evolve'), E.next ? `${fill(xp / E.next)}<span><span class="em">⏫ </span>Nova doba</span><small>${xp >= E.next ? 'pripravljena' : `še ${E.next - xp} ${IZKUSNJE}`}</small>` : '<span>Zadnja doba</span><small>vse odprto</small>');
     html($('special'), `${fill(1 - wait * TPS / ruleOf(s, 'specialCd'))}<span><span class="em">☄️ </span>${specialOf(s, E.special).name}</span><small>${wait > 0 ? `čez ${wait} s` : 'pripravljeno'}</small>`);
     for (const t of ['evolve', 'special']) { const no = check(st, { t, side }); cls($(t), 'no', no); cls($(t), 'go', !no); }
   }
   /** Osvetli gumb iz namiga: ['u', n] = enota, ['t0'] = gumb po id-ju, null = nobeden. */
   function mark(m) { document.querySelectorAll('.lw .mark').forEach((b) => b.classList.remove('mark')); if (m) (m[0] === 'u' ? $('units').children[m[1]] : $(m[0]))?.classList.add('mark'); }
-  return { update, mark, reset() { era = -1; pick(-1); info(null); held = false; } };
+  return { update, mark, reset() { era = -1; lastGold = 1e9; pick(-1); info(null); held = false; } };
 }
