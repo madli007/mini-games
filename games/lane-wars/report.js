@@ -6,10 +6,15 @@ const XP = { lahko: 1, srednje: 1.5, tezko: 2 };
 
 /** Povzetek za hub. tally = createTally strani 0; daily = { day, score, counts } ali null. Čista funkcija. */
 export function reportOf(st, tally, level, daily = null, startEra = 0) {
-  const me = st.sides[0], won = st.winner === 0, ach = [], add = (key, yes) => { if (yes) ach.push(key); };
-  add('prva-zmaga', won); add('vesolje', startEra === 0 && me.era === 4); add('tezko', won && level === 'tezko');
-  add('brez-stolpov', won && !tally.built); add('zgodnja-doba', won && startEra === 0 && me.era <= 1); add('nedotaknjen', won && me.base * 10 >= me.maxBase * 9);
-  add('kovac', won && Object.values(me.smith).some((n) => n >= 3)); add('prodano', won && tally.built > 0 && me.towers.every((w) => !w));
+  const me = st.sides[0], won = st.winner === 0, ach = [];
+  if (won) ach.push('prva-zmaga');
+  if (startEra === 0 && me.era === 4) ach.push('vesolje');
+  if (won && level === 'tezko') ach.push('tezko');
+  if (won && !tally.built) ach.push('brez-stolpov');
+  if (won && startEra === 0 && me.era <= 1) ach.push('zgodnja-doba');
+  if (won && me.base * 10 >= me.maxBase * 9) ach.push('nedotaknjen');
+  if (won && Object.values(me.smith).some((n) => n >= 3)) ach.push('kovac');
+  if (won && tally.built > 0 && me.towers.every((w) => !w)) ach.push('prodano');
   return {
     game: { won, players: 1, score: daily?.counts ? daily.score : null, daily: !!daily?.counts }, xp: 20 + (won ? 40 * XP[level] : 0),
     submit: daily?.counts ? { score: daily.score, seed: daily.day, meta: { won, doba: me.era + 1 } } : null, ach,

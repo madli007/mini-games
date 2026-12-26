@@ -429,4 +429,5 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
   - **Nasvet ob porazu** (`advice` v `stats.js`): po partiji uporabnika (Napadalec · srednje, poraz 3:04, 26 od 30 enot pehota, 19 jih podrli strelci) zaslon pove, kateri razred je podrl največ enot in kaj poslati proti njemu.
   - **Popravljeno:** zaslon ob koncu je kazal vse XP igralca namesto XP te partije.
   - **Preverjeno** v `?offline=1`: kartica na nadzorni plošči, poraz na namizju in 375×812, dnevni izziv z oddajo (+20 XP, lestvica, porabljen poskus), konzola čista. **Ni preverjeno:** oddaja v pravo bazo.
+  - **Testi:** v celotnem zagonu 1505 od 1508; tri uskladitve ob objavi (naslovna slika, adventni koledar, zapis dosežkov) so popravljene in prizadeti testi uspejo, celoten zagon po popravku ni bil ponovljen.
   - Uporabnik želi sodobnejši vmesnik (zgornji gumbi, zdravje baz, izbira enot): nova faza 04d.
