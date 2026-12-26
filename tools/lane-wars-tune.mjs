@@ -1,0 +1,99 @@
+// Lane wars: ravnovesje — boti proti botom v enem procesu (matrika osebnosti in težavnosti, enovrstne vojske, trikotnik, trajanje, moč enot).
+//   node tools/lane-wars-tune.mjs            poln zagon (~1 min)
+//   node tools/lane-wars-tune.mjs --hitro    manj partij (~20 s)
+//   --samo matrika,tezavnost,vojska,trikotnik,enote   samo izbrani sklopi · --seme 1 · --n 1.5 (faktor števila partij)
+import { RULES as R, UNITS, TOWERS, ERAS, sec } from '../games/lane-wars/balance.js';
+import { createState, step, spawn } from '../games/lane-wars/sim.js';
+import { createAi, playMatch, value, PERSONAS, LEVELS } from '../games/lane-wars/ai.js';
+
+const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf('--' + k); return i < 0 ? d : args[i + 1]; };
+const fast = args.includes('--hitro'), SEED = +arg('seme', 1), Q = +arg('n', 1) * (fast ? 0.3 : 1), only = arg('samo', '').split(',').filter(Boolean);
+const on = (k) => !only.length || only.includes(k), t0 = Date.now();
+const pct = (x, n) => (n ? Math.round(100 * x / n) : 0), mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const sorted = (a) => [...a].sort((x, y) => x - y), q = (a, p) => sorted(a)[Math.min(a.length - 1, Math.floor(a.length * p))] ?? 0;
+const row = (good, name, val, goal) => console.log(`${good ? '✅' : '❌'} ${name}: ${val}  [cilj ${goal}]`);
+const types = Object.keys(PERSONAS), levels = Object.keys(LEVELS);
+let games = 0, steps = 0, simMs = 0;
+const match = (a, b, each) => { const t = performance.now(), st = playMatch(a, b, each); simMs += performance.now() - t; games++; steps += st.t; return st; };
+/** Delež zmag A (neodločeno = pol), strani izmenično. mk(stran, seme, i) → AI. */
+function rate(mkA, mkB, n) {
+  let w = 0; n = Math.max(6, Math.round(n));
+  for (let i = 0; i < n; i++) {
+    const s = i % 2, a = mkA(s, SEED * 1000 + i * 7 + 1, i), b = mkB(1 - s, SEED * 1000 + i * 7 + 2, i), r = match(s ? b : a, s ? a : b).winner;
+    w += r < 0 ? 0.5 : r === s ? 1 : 0;
+  }
+  return pct(w, n);
+}
+// Vodstvo: delež baze (1 % = 10 zlata), vrednost vojske, stolpov in dobe.
+const lead = (st) => { const v = st.sides.map((s) => 1000 * s.base / s.maxBase + value(s.units) + s.towers.reduce((n, w) => n + (w ? TOWERS[w.k].cost : 0), 0) + s.era * 400); return Math.sign(v[0] - v[1]); };
+console.log(`Lane wars — ravnovesje, seme ${SEED}, faktor ${Q.toFixed(2)}`);
+
+if (on('vojska')) {
+  const mix = ['oklep', 'pehota', 'strelec'], orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map((o) => o.map((x) => mix[x]));
+  // Stalen vrstni red je ena sama partija, zato izmenično vseh šest vrstnih redov.
+  const comp = (o, era) => (s, k, i) => createAi(s, 'napadalec', 'tezko', k, { only: o || orders[(i >> 1) % 6], noTowers: true, noEvolve: !era });
+  for (const era of [0, 1]) {
+    const m = mix.map((c) => [c, rate(comp(null, era), comp([c], era), 60 * Q)]);
+    row(m.every((x) => x[1] >= 65), `Mešana proti enovrstni (${era ? 'vse dobe' : '1. doba'})`, m.map((x) => x.join(' ')).join(' · '), '≥ 65');
+    const a = mix.map((c) => [c, rate((s, k) => createAi(s, 'napadalec', 'tezko', k, { noTowers: true, noEvolve: !era }), comp([c], era), 60 * Q)]);
+    row(a.every((x) => x[1] >= 65), `Prilagodljivi AI proti enovrstni (${era ? 'vse dobe' : '1. doba'})`, a.map((x) => x.join(' ')).join(' · '), '≥ 65');
+  }
+  const w = rate((s, k) => createAi(s, 'zbiralec', 'tezko', k, { noTowers: true }), (s, k) => createAi(s, 'napadalec', 'tezko', k, { noTowers: true }), 200 * Q);
+  row(w >= 35 && w <= 65, 'Varčevanje za skupino proti sprotnemu pošiljanju (brez stolpov)', `${w} %`, '35–65');
+}
+
+if (on('trikotnik')) {
+  /** Spopad: isto zlato, vojski korakata druga proti drugi. */
+  const duel = (ua, ub, gold, k) => {
+    const st = createState();
+    [ua, ub].forEach((u, i) => { for (let n = Math.min(R.cap, Math.max(1, Math.round(gold / UNITS[u].cost))), j = 0; j < n; j++) spawn(st, i, u, 4000 - j * 350 - (k * 53 + i * 19) % 90); });
+    while (st.sides[0].units.length && st.sides[1].units.length && st.t < sec(240)) step(st);
+    return st.sides[0].units.length ? 1 : 0;
+  };
+  ERAS.forEach((E, e) => {
+    const of = (c) => E.units.find((u) => UNITS[u].cls === c && !UNITS[u].elite), out = [];
+    for (const [a, b] of [['pehota', 'oklep'], ['oklep', 'strelec'], ['strelec', 'pehota']]) {
+      let w = 0, n = 0;
+      for (let gm = 6; gm <= 15; gm++) for (let k = 0; k < 4; k++) { w += duel(of(a), of(b), gm * UNITS[E.units[0]].cost * 2, k); n++; }
+      out.push([`${a}>${b}`, pct(w, n)]);
+    }
+    row(out.every((x) => x[1] >= 60), `Trikotnik, doba ${e + 1}`, out.map((x) => x.join(' ')).join(' · '), '≥ 60');
+  });
+}
+
+if (on('matrika')) {
+  for (const lv of fast ? ['tezko'] : levels) {
+    const dur = [], eras = [], evo = [[], [], [], []], wins = {}; let fell = 0, n = 0, led = 0, ledN = 0;
+    for (const a of types) for (const b of types) for (let i = 0; i < Math.max(4, Math.round(40 * Q)); i++) {
+      let snap = 0;
+      const st = match(createAi(0, a, lv, SEED * 1000 + i * 5 + 1), createAi(1, b, lv, SEED * 1000 + i * 5 + 3), (x) => { if (x.t === sec(180)) snap = lead(x); });
+      n++; dur.push(st.t / 20); if (st.reason === 'baza') fell++;
+      if (snap && st.winner >= 0) { ledN++; if ((snap > 0 ? 0 : 1) === st.winner) led++; }
+      for (const s of st.sides) { eras.push(s.era + 1); s.stats.evolveAt.forEach((t, k) => evo[k].push(t / 20)); }
+      if (a !== b) { const k = [a, b].sort(), w = wins[k.join(':')] ||= [0, 0]; w[1]++; w[0] += st.winner < 0 ? 0.5 : [a, b][st.winner] === k[0] ? 1 : 0; }
+    }
+    const med = q(dur, 0.5), avg = eras.reduce((x, y) => x + y, 0) / eras.length, lp = pct(led, ledN), duo = Object.entries(wins).map(([k, w]) => [k, pct(...w)]);
+    console.log(`— ${LEVELS[lv].name} (${n} partij)`);
+    row(fell / n >= 0.9, 'Baza pade pred 10:00', `${pct(fell, n)} %`, '≥ 90');
+    row(med >= 300 && med <= 480, 'Srednje trajanje', `${mmss(med)} (10–90 %: ${mmss(q(dur, 0.1))}–${mmss(q(dur, 0.9))})`, '5–8 min');
+    row(lp >= 55 && lp <= 75, 'Kdor vodi pri 3:00, zmaga', `${lp} %`, '55–75');
+    row(duo.every((x) => x[1] >= 30 && x[1] <= 70), 'Osebnosti med seboj', duo.map((x) => x.join(' ')).join(' · '), '30–70');
+    row(avg >= 4, 'Dosežena doba v povprečju', `${avg.toFixed(1)}; nova doba ob ${evo.map((e) => mmss(q(e, 0.5))).join(', ')}`, '≥ 4');
+  }
+}
+
+if (on('tezavnost')) {
+  for (const [a, b] of [['srednje', 'lahko'], ['tezko', 'srednje']]) {
+    const by = types.map((t) => [t, rate((s, k) => createAi(s, t, a, k), (s, k, i) => createAi(s, types[(i >> 1) % 3], b, k), 100 * Q)]);
+    const all = Math.round(by.reduce((n, x) => n + x[1], 0) / 3);
+    row(all >= 70 && all <= 90, `${LEVELS[a].name} proti ${LEVELS[b].name}`, `${all} % (${by.map((x) => x.join(' ')).join(' · ')})`, '70–90');
+  }
+}
+
+if (on('enote')) {
+  // Težko brez ene enote proti Težko z vsemi: čez 50 % pomeni, da enota škodi tistemu, ki jo kupuje.
+  const out = [];
+  for (const u in UNITS) out.push([u, rate((s, k, i) => createAi(s, types[(i >> 1) % 3], 'tezko', k, { ban: [u] }), (s, k, i) => createAi(s, types[(i >> 1) % 3], 'tezko', k), 200 * Q)]);
+  row(out.every((x) => x[1] <= 53), 'Zmage Težko brez enote', out.map((x) => x.join(' ')).join(' · '), '≤ 53');
+}
+if (games) console.log(`${games} partij, ${(simMs / games).toFixed(1)} ms na partijo (${(1000 * simMs / steps).toFixed(1)} µs na korak), skupaj ${((Date.now() - t0) / 1000).toFixed(0)} s`);
