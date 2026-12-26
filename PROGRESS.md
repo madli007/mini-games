@@ -4390,7 +4390,7 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 - `node tools/orodjarna.mjs` → `http://localhost:8125/` (samo ta računalnik, samo branje). Po igrah: slike s povečavo, promptom in stanjem pregleda, zvoki, glasba iz kode (11 iger), vrtljivi 3D modeli; pri vsakem pot, velikost in vir iz `CREDITS.md`; iskanje ter filtri za pregled, neuporabljene in manjkajoče. Popis se naredi sproti ob odprtju, z gumbom ali ob vrnitvi na stran.
 - Stanje: 403 slike, 186 zvokov, 31 modelov; nobena datoteka ni videti neuporabljena, nobena ne manjka. Zaznava išče imena v kodi, zato je oznaka »neuporabljeno?« le namig. Brez vira v `CREDITS.md`: `impol.png` (pinball), ikoni v `shared/icons/`, `colormap.png` (Minigolf 3D).
-- Izmerjeno: 80 od 81 različic skladb odda zvok. **Najdena napaka:** »Džungla« v Kamnitem kolesu (`games/kolo/audio.js`, `leadPw: 0.3`) ne igra, ker `shared/retro/sid.js` pozna le širine 0.125, 0.25 in 0.5; ni popravljeno.
+- Izmerjeno: 80 od 81 različic skladb odda zvok. **Najdena napaka:** »Džungla« v Kamnitem kolesu (`games/kolo/audio.js`, `leadPw: 0.3`) ne igra, ker `shared/retro/sid.js` je poznal le širine 0.125, 0.25 in 0.5. Napaka je ob začetku takega odseka prekinila tudi korak igre (izgubljeni dogodki tega koraka). **Popravljeno isti dan:** sintetizator izračuna val za poljubno širino.
 - Ni zajeto: sintetizirani učinki iz kode, asseti v `prototypes/`, napredek v živo (drugi del točke 95).
 
 ## Orodjarna: napredek v živo (točka 95, drugi del, 26. 12. 2026)

@@ -13,6 +13,14 @@ const N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 /** 'A4', 'C#5' → MIDI */
 export const nm = s => 12 * (+s[s.length - 1] + 1) + N[s[0]] + (s[1] === '#' ? 1 : 0);
 
+/** Pulzni val s poljubno širino d (0–1); vsaka širina se izračuna enkrat. */
+function pulse(d) {
+  if (pulses[d]) return pulses[d];
+  const n = 48, re = new Float32Array(n), im = new Float32Array(n);
+  for (let k = 1; k < n; k++) re[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * d);
+  return (pulses[d] = ac.createPeriodicWave(re, im));
+}
+
 function ensure() {
   if (ac) return ac;
   const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
@@ -23,11 +31,7 @@ function ensure() {
   const lp = ac.createBiquadFilter();
   lp.type = 'lowpass'; lp.frequency.value = 5200; lp.Q.value = 0.8;
   master.connect(lp); lp.connect(ac.destination);
-  for (const d of [0.125, 0.25, 0.5]) {
-    const n = 48, re = new Float32Array(n), im = new Float32Array(n);
-    for (let k = 1; k < n; k++) re[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * d);
-    pulses[d] = ac.createPeriodicWave(re, im);
-  }
+  for (const d of [0.125, 0.25, 0.5]) pulse(d);
   // šum: vzorec in drža (kot SID-ov pseudonaključni generator)
   noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
   const ch = noiseBuf.getChannelData(0);
@@ -78,7 +82,7 @@ export function note(o) {
     src = a.createOscillator();
     if (o.wave === 'tri') src.type = 'triangle';
     else if (o.wave === 'saw') src.type = 'sawtooth';
-    else src.setPeriodicWave(pulses[o.pw ?? 0.25]);
+    else src.setPeriodicWave(pulse(o.pw ?? 0.25));
     src.frequency.setValueAtTime(f, t0);
     if (o.to) src.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t0 + dur);
   }

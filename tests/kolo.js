@@ -61,6 +61,19 @@ const evOf = (evs, t) => evs.filter(e => e.t === t);
  * @param {(name:string, fn:Function)=>void} test
  */
 export function koloTests(test, { eq, ok }) {
+  test('kolo: sintetizator SID zna vsako širino pulza (Džungla: 0.3)', async () => {
+    const g = globalThis, prej = g.window, prejAC = prej?.AudioContext, valovi = [];
+    const param = () => new Proxy({}, { get: () => () => {}, set: () => true });
+    const node = () => ({ gain: param(), frequency: param(), Q: param(), connect() {}, start() {}, stop() {}, setPeriodicWave(w) { if (!w) throw new TypeError('ni vala'); valovi.push(w); } });
+    class AC { state = 'running'; currentTime = 0; sampleRate = 100; createGain = node; createBiquadFilter = node; createOscillator = node; createPeriodicWave = re => ({ re }); createBuffer = () => ({ getChannelData: () => new Float32Array(100) }); }
+    try {
+      if (prej) prej.AudioContext = AC; else g.window = { AudioContext: AC };
+      const SID = await import('../shared/retro/sid.js?pulz');   // svoja kopija modula, da ponarejen zvok ne ostane
+      for (const pw of [0.125, 0.25, 0.3, 0.3]) SID.note({ wave: 'pulse', pw, n: 69, at: 0, dur: 0.1, a: 0.01, d: 0.01, s: 0.5, r: 0.01, vol: 0.1 });
+    } finally { if (prej) prej.AudioContext = prejAC; else delete g.window; }
+    eq(valovi.length, 4);
+    ok(valovi[2] === valovi[3] && valovi[2] !== valovi[1], 'vsaka širina ima svoj val, izračunan enkrat');
+  });
   const seeds = ctx => ctx?.koloSeeds || 10;
 
   /* ---------------------------------------------------------- fizika */
