@@ -1,7 +1,7 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **6/13**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b) in ravnovesje (04c) sta narejena. **Na vrsti je [04d · prenova vmesnika](04d-vmesnik.md)**, nato sklop 3.
-> Napisani so prompti za faze 01–04, 04b, 04c (izvedeni) in 04d. Prompti za 05–10 se pišejo po sklopih, ko je prejšnji sklop izveden.
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **7/13**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b), ravnovesje (04c) in vmesnik (04d) so narejeni. **Na vrsti je sklop 3** (najprej potrdi obseg in napiši prompte).
+> Napisani so prompti za faze 01–04, 04b, 04c in 04d (vsi izvedeni). Prompti za 05–10 se pišejo po sklopih, ko je prejšnji sklop izveden.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -114,7 +114,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | | **⏸ Odločitev C** | sredi 04b: slog in gib na štirih likih | 04b, 1. del | | ✅ potrjena 26. 12. 2026 | |
 | 04c | [ravnovesje in preverjanje pred objavo](04c-ravnovesje.md) | zgrešeni cilji iz 04, pozne elite, pripombe uporabnika | 04b | cilji držijo ali so utemeljeno spremenjeni | ✅ | `fa488cf`, `eaf4e09` |
 | | **Odločitev B** | objava; obseg faz 05–10 potrdi pred sklopom 3 | 04c | | ✅ objavi | |
-| 04d | [prenova vmesnika med igro](04d-vmesnik.md) | vrh z zdravjem baz, gumbi, karte enot v slogu igre | B | uporabnik potrdi videz, nič odrezano | ⬜ | |
+| 04d | [prenova vmesnika med igro](04d-vmesnik.md) | vrh z zdravjem baz, gumbi, karte enot v slogu igre | B | uporabnik potrdi videz, nič odrezano | ✅ | `3d3f27e`, `57ae6d6` |
 | **Sklop 3: vsebina** | | | | | | |
 | 05 | steze | zemljevidi z 2–3 stezami, zastava, AI na več stezah | B | 4 zemljevidi, ena steza nespremenjena | ⬜ | |
 | 06 | ljudstva | 3 ljudstva, 15 unikatnih enot, matrika AI proti AI | 05 | vsak par 45–55 % | ⬜ | |
@@ -431,3 +431,10 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
   - **Preverjeno** v `?offline=1`: kartica na nadzorni plošči, poraz na namizju in 375×812, dnevni izziv z oddajo (+20 XP, lestvica, porabljen poskus), konzola čista. **Ni preverjeno:** oddaja v pravo bazo.
   - **Testi:** v celotnem zagonu 1505 od 1508; tri uskladitve ob objavi (naslovna slika, adventni koledar, zapis dosežkov) so popravljene in prizadeti testi uspejo, celoten zagon po popravku ni bil ponovljen.
   - Uporabnik želi sodobnejši vmesnik (zgornji gumbi, zdravje baz, izbira enot): nova faza 04d.
+- **26. 12. 2026 — faza 04d (prenova vmesnika)**, commita `3d3f27e` in `57ae6d6`.
+  - **Slog:** prvi predlog (žive karte, okrogli gumbi) je uporabnik zavrnil: »da ne zgleda kot mobile game, daj bolj profi grafiko«. Potrjena smer: temna kovina z odtenkom dobe, tanek medeninast rob, umirjene barve, Barlow Condensed (Google Fonts, s sistemsko rezervo). **Tega sloga se držijo tudi naslednje faze.**
+  - **Vrh** stoji na nebu (steza ima več prostora): grba z znakom dobe, vrstici zdravja s sledjo škode, ura, sklop gumbov, nasprotnikova sestava. **Karte** so portreti pred naslikanim ozadjem dobe; zastor se umika z zlatom. Vrsta ima pet mest s sličicami.
+  - **Dejanja:** stolpi in naložbe manjši, nova doba in posebni napad velika. Isti slog imajo kartice, namigi, pasice, meni in konec igre. Ikone so v novem `znaki.js`; emojijev v vmesniku ni več (ostajajo avatarji in rezervna ikona menija).
+  - **Odstopanji od prompta:** lik ne gleda čez rob karte; na telefonu karta ne kaže lastnosti enote (je v podatkih na dolg pritisk).
+  - **Preverjeno** v brezglavem Edgu: 375×812, 812×375, 1280×800, vseh pet dob brez odrezanih besedil; vse tipke razen številk v oknu naložb, dotik, preklic, dolg pritisk, razlog zavrnitve; vsi gumbi imajo ime; klasična grafika; konzola čista. 2×20 enot pri 4× počasnejšem procesorju: 158 sličic na sekundo. Hash `cd640501`, testi igre 43 od 43.
+  - **Ni doseženo:** mesta v vrsti izdelave so na ležečem telefonu 38×44 px (prej 32×34). **Ni preverjeno:** pravi telefon, `prefers-reduced-motion` v brskalniku.

@@ -1,6 +1,6 @@
 # Lane wars 04d — prenova vmesnika med igro
 
-> **Stanje:** ⬜ čaka — lahko takoj (04c ✅)
+> **Stanje:** ✅ izvedeno 26. 12. 2026 (`3d3f27e`, `57ae6d6`); dnevnik v [NACRT.md](NACRT.md)
 >
 > **Priporočen effort:** `medium`
 

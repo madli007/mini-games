@@ -4437,3 +4437,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - `games.json` (`"live"`, 5 nalog), `shared/achievements.js` (8 dosežkov), `report.js` (`LIVE = true`), glavni `README.md`.
 - Ob porazu igra pove, kateri razred je podrl največ enot in kaj poslati proti njemu. Popravljen prikaz XP na zaslonu ob koncu.
 - Oddaja preverjena samo offline. Naslednje: faza 04d, prenova vmesnika.
+
+## Lane wars: prenova vmesnika (faza 04d, 26. 12. 2026)
+
+- Nov videz vrha, kart enot, dejanj, kartic, menija in konca igre: temna kovina, medeninast rob, portreti pred ozadjem dobe, lastne ikone SVG (`znaki.js`).
+- Simulacija nespremenjena (hash `cd640501`), testi igre 43 od 43; vseh testov repoja po želji uporabnika nismo pognali.
+- Na ležečem telefonu so mesta v vrsti izdelave 38×44 px. Naslednje: obseg in prompti sklopa 3.
