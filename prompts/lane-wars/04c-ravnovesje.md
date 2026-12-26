@@ -1,6 +1,6 @@
 # Lane wars 04c — ravnovesje in preverjanje pred objavo
 
-> **Stanje:** ⬜ čaka na 04b
+> **Stanje:** ✅ narejeno 26. 12. 2026 (`fa488cf`, `eaf4e09`); rezultati in zgrešeni cilji v dnevniku [NACRT.md](NACRT.md)
 >
 > **Priporočen effort:** `medium`
 

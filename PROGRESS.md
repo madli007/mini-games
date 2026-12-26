@@ -4424,3 +4424,10 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - `games/lane-wars/` (`1e36754`, `a7ebed2`, `4bd8c13`, `139c2cb`, `df62308`, `2252b3d`, `fec488d`): 20 enot iz delov, ozadja, baze, stolpi in ikone gumbov iz AI slik (50 slik, 3002 KB), klasična grafika na izbiro in kot rezerva. Simulacija nespremenjena (hash `39e771c9`), igra ostane `"soon"`.
 - Vsi testi repoja 1504 od 1504. 161–229 sličic na sekundo pri 2×20 enotah in 4× upočasnjenem procesorju.
 - Pomanjkljivosti in podrobnosti: dnevnik v `prompts/lane-wars/NACRT.md`. Naslednje: faza 04c, ni začeta.
+
+## Lane wars: ravnovesje in preverjanje pred objavo (serija lane-wars, faza 04c, 26. 12. 2026)
+
+- `games/lane-wars/` (`fa488cf`, `eaf4e09`): dohodek raste z dobo, trdnejši strelci, AI si zapomni nasprotnikove enote, cenejše in hitrejše elite; cela besedila na gumbih na telefonu, manj prekrivanja ob topu in tanku. Hash `cd640501`, igra ostane `"soon"`.
+- Nov merilnik `tools/lib/lane-wars-igralec.mjs` (sklop `igralec` v `tools/lane-wars-tune.mjs`): smiseln igralec s samo pehoto je prej premagal Težko v 99 %, zdaj v 34 %.
+- Še zgrešeno: top in tank sta redko dosegljiva, oklep + strelec proti Srednje 94 %, naložbe na Težko 70 %. Vsi testi repoja 1507 od 1507 (42 testov igre).
+- Tabela in podrobnosti: dnevnik v `prompts/lane-wars/NACRT.md`. Naslednje: odločitev uporabnika o objavi.

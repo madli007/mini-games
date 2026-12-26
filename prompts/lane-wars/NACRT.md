@@ -1,7 +1,7 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **4/12**. Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni, `"soon"`); prototip ostane v `prototypes/lane-wars/`. **Na vrsti je [04b · osnovna grafika in animacije](04b-grafika.md)**, nato objava.
-> Napisani so prompti za faze 01–04 in 04b. Prompti za 05–10 se pišejo po sklopih, ko je prejšnji sklop izveden.
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **6/12**. Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni, `"soon"`); prototip ostane v `prototypes/lane-wars/`. Grafika (04b) in ravnovesje (04c) sta narejena. **Na vrsti je odločitev B (objava)**, uporabnik.
+> Napisani so prompti za faze 01–04, 04b in 04c (vsi izvedeni). Prompti za 05–10 se pišejo po sklopih, ko je prejšnji sklop izveden.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -45,12 +45,12 @@ sprožiš posebni napad in z izkušnjami odpiraš nove dobe. Od kamene dobe do v
 - Največ 20 živih enot na stran. Enota višje dobe naredi +10 % škode na razliko dobe.
 
 ### Zlato, izkušnje in dobe
-- **Zlato:** stalen dohodek in 10 % cene ubite enote. Višja nagrada je v simulacijah podaljšala igre.
+- **Zlato:** dohodek 8 / 9 / 10 / 12 / 14 na sekundo po dobah (sicer dražje enote izpraznijo stezo) in 10 % cene ubite enote. Višja nagrada je v simulacijah podaljšala igre.
 - **Izkušnje (XP v igri):** za uboje, škodo bazi, nekaj malega s časom in 20 % vrednosti **lastne izgubljene** enote, da ima zaostajajoči pot nazaj.
 - **Poraba XP:** samo za novo dobo. **Posebni napad** je brezplačen, polni se 60 s in na začetku igre še ni pripravljen.
 - **Nova doba** zamenja celotno ponudbo enot in stolpov z novo, dražjo. Stare enote na stezi, v vrsti in postavljeni stolpi ostanejo. Baza dobi +200 / 300 / 400 / 500 HP.
 - **Vrsta proizvodnje:** do 5 enot, izdeluje se ena naenkrat; preklic vrne polno ceno.
-- **Kovačnica:** tri stopnje za vsak razred, +8 % HP in škode, 80 / 120 / 170 zlata; velja takoj tudi za enote na stezi in ostane v novi dobi.
+- **Kovačnica:** tri stopnje za vsak razred, +8 % HP in škode, 100 / 150 / 210 zlata; velja takoj tudi za enote na stezi in ostane v novi dobi.
 - **Rudnik:** tri stopnje po +1 zlata na sekundo, vsaka 90 zlata. Ob zaostritvi (5:00) se izčrpa; ko se nakup do takrat ne bi več povrnil, ga igra zavrne.
 - **Stolpi:** stojijo na bazi, 3 mesta (prvo odprto, drugi dve za zlato), doseg največ 3000 od svoje baze, prodaja vrne 50 %.
 
@@ -112,7 +112,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | 04 | [ekonomija in dnevni izziv](04-ekonomija-objava.md) | kovačnica, rudnik, dnevni izziv, hub pripravljen | 03 | pogoj objave razen grafike | ✅ | `5a951d4`, `5d05d5c` in zaključni popravki |
 | 04b | [osnovna grafika in animacije](04b-grafika.md) | AI slike likov, ozadij, baz in stolpov; tekoči gibi iz delov, z rezervo | 04 | vseh 5 dob v novi grafiki, klasična na izbiro | ✅ | `1e36754`, `a7ebed2`, `4bd8c13`, `139c2cb`, `df62308`, `2252b3d`, `fec488d` |
 | | **⏸ Odločitev C** | sredi 04b: slog in gib na štirih likih | 04b, 1. del | | ✅ potrjena 26. 12. 2026 | |
-| 04c | [ravnovesje in preverjanje pred objavo](04c-ravnovesje.md) | zgrešeni cilji iz 04, pozne elite, pripombe uporabnika | 04b | cilji držijo ali so utemeljeno spremenjeni | ⬜ | |
+| 04c | [ravnovesje in preverjanje pred objavo](04c-ravnovesje.md) | zgrešeni cilji iz 04, pozne elite, pripombe uporabnika | 04b | cilji držijo ali so utemeljeno spremenjeni | ✅ | `fa488cf`, `eaf4e09` |
 | | **⏸ Odločitev B** | objava; potrdi obseg faz 05–10 | 04c | | | |
 | **Sklop 3: vsebina** | | | | | | |
 | 05 | steze | zemljevidi z 2–3 stezami, zastava, AI na več stezah | B | 4 zemljevidi, ena steza nespremenjena | ⬜ | |
@@ -388,3 +388,38 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
   - **Testi:** Vsi testi repoja 1504 od 1504.
   - **Še ni dobro:** v gneči pri topu in tanku se pehota še malo prekriva; ko sta strani v različnih dobah, stojijo skupaj liki iz različnih dob (tako je tudi v pravilih); gibi so pregledani po zaporednih sličicah, v živo v vidnem oknu jih še ni ocenil nihče; pravi telefon ni preizkušen.
   - **Naslednje:** 04c (ravnovesje in preverjanje), šele nato objava.
+
+- **26. 12. 2026 — faza 04c, ravnovesje in preverjanje pred objavo** (`fa488cf` ravnovesje, `eaf4e09` vmesnik). Trije krogi uglaševanja. Igra ostane `"soon"`, `LIVE = false`.
+  - **Sama pehota je res prevladovala, a tega prejšnje meritve niso pokazale.** Nov »smiseln igralec« (`tools/lib/lane-wars-igralec.mjs`: nova doba takoj, posebni napad na skupino, dva stolpa, rudnik, kovačnica, obramba) je s pehoto
+    v skupinah po štiri premagal Težko v 99 % in smiselno mešano vojsko v 85–100 %. Slepo ponavljanje pehote proti Težko pri tem zmaga v 0 %. To pojasni uporabnikove zmage s pehoto po fazi 02.
+  - **Pozne elite niso bile predrage, steza je bila prazna.** Enote se do 5. dobe podražijo za dvakrat, dohodek pa je ostal 8, zato je bilo na stezi povprečno 0,7 enote na stran. Niti 35 % nižja cena ni pomagala, ker nihče ni mogel varčevati.
+  - **Spremembe:** dohodek po dobah 8 / 9 / 10 / 12 / 14; pehota se izdeluje 3 s (prej 2,5) in ima 5 % manj HP, droid udari 92 (prej 87); strelci +10 % HP in +4 % škode; oklep okoli 5 % dražji, grenadir 485 HP (prej 500); elita se izdeluje 5 s (prej 8) in stane
+    210 / 220 / 265 / 300 / 340; kovačnica 100 / 150 / 210. AI si zapomni, kaj je nasprotnik pošiljal zadnjih 30 s (prej je ob prazni stezi pozabil), Težko močneje odgovarja na sestavo, Lahko se malo hitreje odziva.
+  - **Cilji** (seme 1, faktor 0,8–1; proti pehoti in vzorci ponovljeni s semenom 2, enaka slika):
+
+    | Cilj | Meja | Prej | Zdaj | |
+    |---|---|---|---|---|
+    | Srednje proti Lahko · Težko proti Srednje | 70–90 % | 93 · 79 | 88 · 85 | ✅ |
+    | Stolpar proti zbiralcu, Težko (ostali pari vseh težavnosti) | 30–70 % | 16 | 41 (41–63) | ✅ |
+    | Trajanje (Lahko · Srednje · Težko) | 5–8 min | 5:57 · 6:33 · 6:48 | 5:51 · 6:43 · 6:47 | ✅ |
+    | Kdor vodi pri 3:00, zmaga | 55–75 % | 66 · 57 · 52 | 70 · 58 · 58 | ✅ |
+    | Trikotnik, vseh pet dob | ≥ 60 % | 60–100 | 63–100 | ✅ |
+    | **Novo:** smiselna mešana vojska proti smiselni pehoti (posamič · v skupinah) | ≥ 60 % | 100 · 0–15 | 99 · 96 | ✅ |
+    | **Novo:** smiselna pehota v skupinah proti Težko | ≤ 50 % | 99 | 34 | ✅ |
+    | Dnevni izziv, 200 dni | 60–95 %, vsak dan rešljiv | 77 % | 75 %, vsi rešljivi | ✅ |
+    | Težko brez ene enote | ≤ 53 % | ostrostrelec 58, grenadir 54 | ostrostrelec 48; kijaš 56, ostalo ≤ 54 | šum ± 3,5 |
+    | Igralec z elito ene dobe proti sebi brez nje | 45–65 %, ≥ 0,5 × na partijo | ni bilo merjeno | mamut 44 (0,9 ×), vitez 58 (0,4 ×), top 48 (0), tank 56 (0,1 ×), mech 55 (0,5 ×) | ❌ top, tank |
+    | Ponavljanje istega proti Težko | ≤ 50 % | ≤ 33 | oklep + strelec 52 (s kovačnico tudi 52), elita + strelec 50, sama elita 0 | na meji |
+    | Ponavljanje istega proti Srednje | ≤ 75 % | ≤ 69 | **oklep + strelec 94**, elita + strelec 73 | ❌ |
+    | Z naložbami proti brez (Lahko · Srednje · Težko) | 50–65 % | 48 · 61 · 62 | 51 · 61 · **70** | ❌ Težko |
+    | Najprej poln rudnik proti zgodnjemu napadu | ≤ 55 % | ≤ 15 | 33 · 51 · **71 (stolpar)** | ❌ stolpar |
+
+  - **Spremenjena cilja:** »stalna mešanica proti sami pehoti, vse dobe« (43 %, prej 10) ni več cilj, ker takšne vojske ne pošilja ne igralec ne AI; nadomeščata ga novi vrstici s smiselnim igralcem. Proti Srednje pehota nima več zgornje meje
+    (v skupinah zmaga v 99 %, mešana v 92 %): Srednje premaga vsak igralec, ki smiselno varčuje in kupuje stolpe.
+  - **Zgrešeno in zakaj ostane:** top in tank igralec še vedno redko privarčuje, Težko jih kupi 0,03–0,04 × na partijo (vitez 0,2 ×, mech dovolj za meritev). Še nižja cena je takoj vrnila past iz faze 02: pri 200 / 200 / 245 / 290 je elita + strelec premagala Težko v 86–90 %.
+    Oklep + strelec proti Srednje je smiselna taktika in dober prvi recept za začetnika; če bo uporabniku prelahko, okrepi Srednje, ne slabi enot.
+  - **Vmesnik:** pri 375 px so vsa besedila na gumbih cela v vseh petih dobah (izmerjeno); pehota se ob topu in tanku ne riše več čez cev (samo izris).
+  - **Preverjeno:** zmaga proti Zbiralcu na Srednje v 6:06 (skript, enote prek gumbov, ostali ukazi neposredno), prej dva poraza preprostejših skriptov (7:16 in 6:43); konzola brez napak; posnetki 375×812, 812×375, 1280×800. Brezglavi Edge, 2×20 enot z elito, brez upočasnitve procesorja:
+    okoli 150 sličic na sekundo v vseh treh velikostih, posamezen zastoj do 112 ms. Vsi testi repoja 1507 od 1507 (42 testov igre).
+  - **Ni preverjeno:** sličice v vidnem oknu (okno aplikacije je bilo med meritvijo skrito), shranjevanje dnevnega poskusa v pravo bazo (čaka uporabnikovo dovoljenje), pravi telefon, zvok na posluh, občutek novega tempa.
+  - Hash vzorčne partije: `cd640501`. **Naslednje:** uporabnik preizkusi, nato odločitev B in objava po koncu [04](04-ekonomija-objava.md).
