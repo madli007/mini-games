@@ -2,8 +2,6 @@
 
 > **Stanje:** ⬜ čaka na 03
 >
-> **Pozor (26. 12. 2026):** po predelavi prototipa velja ena kolona s pogledom od strani, **brez** Naprej / Drži in brez skupnih izkušenj (O4–O6, O8 v [`NACRT.md`](NACRT.md)). Omembe treh vrst, ukaza Drži in porabe izkušenj za sposobnost spodaj ne veljajo; popravi jih pred izvedbo.
->
 > **Priporočen effort:** `medium` — vzorci za dnevni izziv in hub že obstajajo, ravnovesje preveri orodje iz 02.
 
 **Najprej preberi [`NACRT.md`](NACRT.md)** (»Enaki pogoji«, »Hub: pravila za vse faze«, »Pogoj objave«) in zemljevid modulov v `games/lane-wars/README.md`.
@@ -21,13 +19,13 @@ Dodatna odločitev »vojska zdaj ali naložba za pozneje«, dnevni izziv kot raz
 - AI uporablja oboje: osebnost določa, koliko vlaga, Težko pa izbere razred, ki nasprotniku škodi.
 
 ### Dnevni izziv
-- `hub.dailySeed()` določi osebnost AI, začetno dobo in **en** modifikator iz `mods.js` (vsaj 8, npr. dvojna nagrada za uboje, dražji stolpi, brez Drži). Vsi imajo iste pogoje.
+- `hub.dailySeed()` določi osebnost AI, začetno dobo in **en** modifikator iz `mods.js` (vsaj 8, npr. dvojna nagrada za uboje, dražji stolpi, počasnejši posebni napad). Vsi imajo iste pogoje.
 - Šteje prvi poskus; porabi se ob začetku in se shrani online (`cloud.js`, vzorec `games/alu-obramba/cloud.js`). Naslednji so vadba.
 - Točke v `daily.js`: zmaga, preostali HP baze, hitrost; ob porazu škoda bazi in dosežena doba. Vsaka zmaga prinese več kot vsak poraz.
 
 ### Hub (vklopi se šele ob objavi)
 - `hub.reportGame`, `hub.awardXp` (20 za odigrano, +40 za zmago ×1/×1,5/×2 po težavnosti), `hub.submitScore` za dnevni izziv.
-- Dosežki (6–8): `prva-zmaga`, `vesolje`, `tezko`, `brez-stolpov`, `zgodnja-doba` (zmaga v prvih dveh dobah), `nedotaknjen` (≥ 90 % HP), `kovac`, `en-val` (baza pade z enim napadom po ukazu Drži).
+- Dosežki (6–8): `prva-zmaga`, `vesolje`, `tezko`, `brez-stolpov`, `zgodnja-doba` (zmaga v prvih dveh dobah), `nedotaknjen` (≥ 90 % HP), `kovac`, `prodano` (zmagaj, potem ko si prodal vse stolpe).
 - Naloge v `games.json`: odigraj igro, premagaj 50 enot, doseži Vesolje, tri zmage na teden. Način štetja je v načrtu.
 
 **Ne spada zraven:** drevo in trajne nadgradnje (08), steze (05), ljudstva (06). Brez gumbov »kmalu«.

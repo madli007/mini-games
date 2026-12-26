@@ -1,6 +1,6 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **1/10**. Prototip je v `prototypes/lane-wars/`; po 1. krogu popravkov je predelan po vzoru Age of War; **na vrsti je odločitev A** (uporabnik), šele nato 02.
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **1/10**. Prototip je v `prototypes/lane-wars/`; po 1. krogu popravkov je predelan po vzoru Age of War. **Odločitev A: nadaljuj** (26. 12. 2026). **Na vrsti je [02 · motor](02-motor.md)**.
 > Napisani so prompti za faze 01–04. Prompti za 05–10 se pišejo po sklopih, ko je prejšnji sklop izveden.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
@@ -65,7 +65,7 @@ Pravila so splošni mehanizmi v simulaciji (`traits` v `balance.js`), ne posebna
 dobe, ne vse. Vsaka doba ima dva stolpa: hiter in šibek ter počasen z območjem.
 
 ### Konec igre in zaostritev
-- Igra se konča, ko baza (1000 HP) pade ali ko je izpolnjen cilj misije.
+- Igra se konča, ko baza (500 HP, +200 z vsako dobo) pade ali ko je izpolnjen cilj misije.
 - **Zaostritev od 5:00:** vsakih 30 s stolpi izgubijo 20 % škode, škoda enot bazam zraste za 60 %. **Dohodka ne zvišuj**, ker več zlata zastoj podaljša.
 - **Pri 10:00** zmaga stran z večjim deležem HP baze; pri izenačenju tista z več narejene škode bazi, sicer je neodločeno.
 
@@ -100,7 +100,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 |---|---|---|---|---|---|---|
 | **Sklop 1: prototip** | | | | | | |
 | 01 | [prototip](01-prototip.md) | boj z dvema dobama (po predelavi: ena kolona, pogled od strani) | — | cela partija proti AI na telefonu in namizju | ✅ | `8375847`, `9e34c2c` |
-| | **⏸ Odločitev A** | nadaljuj / popravi / opusti | 01 | | | |
+| | **Odločitev A** | nadaljuj / popravi / opusti | 01 | | ✅ nadaljuj | |
 | **Sklop 2: igra proti AI** | | | | | | |
 | 02 | [motor](02-motor.md) | prava simulacija, 5 dob, 3 težavnosti AI, orodje za ravnovesje | A = nadaljuj | cela partija čez 5 dob s preprosto grafiko, `"soon"` | ⬜ | |
 | 03 | [videz in občutek](03-videz.md) | izris dob, animacije, zvok, vmesnik, namigi | 02 | igra je videti in zveni dokončana, še `"soon"` | ⬜ | |
@@ -158,7 +158,7 @@ cilji ravnovesja iz 02 držijo tudi s kovačnico in rudnikom, uporabnik potrdi. 
 | **Opusti** | vedno pošiljaš isto in čakaš |
 
 Ob odločitvi povej še: ali si varčeval za skupino ali stolpe, ali je partija prekratka ali predolga in katera enota je odveč.
-**Odločitev in razlog:** _(še ni)_
+**Odločitev in razlog:** **nadaljuj** (uporabnik, 26. 12. 2026: »vse je ok«), po predelavi prototipa po vzoru Age of War. O trajanju in odvečnih enotah ni povedal nič, zato to določi simulacija v 02.
 
 ## Enaki pogoji
 - **Dnevni izziv, dvoboj in liga:** brez drevesa. Kovačnica, rudnik in vsa ljudstva so vsem na voljo.
@@ -267,4 +267,4 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
   - Pri 5 % zlata za uboj bi tudi tipi AI ostali v mejah (56 / 63 / 67), a bi ubijanje skoraj nič ne prineslo; zato je ostalo 10 %.
   - **Preverjeno:** testi, hash in zrcalni izid; brskalnik 375×812, 812×375 in 1280×800, konzola brez napak. Cela partija prek gumbov (klikal jih je skript, zmaga proti Napadalcu v 1:37);
     druga doba, prodaja stolpa in vlečenje kamere posebej. **Ni preverjeno:** pravi telefon, zvok na posluh, sličice na sekundo, zabavnost.
-  - Prompta 02 in 03 imata na vrhu opombo o spremembah; pred izvedbo ju je treba uskladiti.
+  - Po odločitvi A so prompti 02, 03 in 04 usklajeni z eno kolono, brez Naprej / Drži in z brezplačnim posebnim napadom.
