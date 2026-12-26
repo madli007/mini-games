@@ -52,6 +52,15 @@ function zdajHtml(o, zdaj) {
     <div class="now-h num"><span class="zdaj">${o.zdaj ? `${o.vrsta === 'slike' ? 'Na vrsti' : 'Zdaj'}: ${esc(o.zdaj)}${o.zdajOd && zdaj - o.zdajOd > 2000 && o.vrsta !== 'slike' ? ` (${trajanje(zdaj - o.zdajOd)})` : ''}` : ''}</span><span>${ostaneBesedilo(preostane(o, zdaj))}</span></div>
     ${slike}${napake(o.napake)}</div>`;
 }
+/** Kaj Claude dela: [naslov, čas, pojasnilo]. */
+export function deloBesedilo(s, zdaj) {
+  if (!s.tece) return [`Claude: ${s.projekt}`, `končal ob ${kdaj(s.t, zdaj)}`, 'čaka nate ali na opravilo v ozadju'];
+  const korak = s.vseh ? `Korak ${Math.min(s.vseh, s.n + 1)} od ${s.vseh}${s.korak ? `: ${s.korak}` : ''}` : 'brez seznama korakov';
+  return [`Claude dela: ${s.projekt}`, `že ${trajanje(zdaj - s.od)}`, s.vprasanje ? 'čaka na tvoj odgovor' : zdaj - s.t > 120000 ? `${korak} (zadnji znak ob ${kdaj(s.t, zdaj)})` : korak];
+}
+function deloHtml(l, zdaj) {
+  return l.map(s => { const [a, b, c] = deloBesedilo(s, zdaj); return `<div class="box delo"><div class="now-h"><strong>${esc(a)}</strong><span class="dim num">${b}</span></div>${s.tece && s.vseh ? crta(Math.round(100 * s.n / s.vseh)) : ''}<div class="zdaj${s.tece ? '' : ' dim'}">${esc(c)}</div></div>`; }).join('');
+}
 function porabaHtml(u, zdaj) {
   if (!u) return '<p class="dim">Še ni podatka. Zapiše se ob zagonu AI slik.</p>';
   const r = p => (p >= 90 ? 'bad' : p >= 75 ? 'warn' : ''), mimo = Date.parse(u.reset) < zdaj;
@@ -60,7 +69,7 @@ function porabaHtml(u, zdaj) {
 }
 /* Glavna številka so novi žetoni (vhod, zapis v predpomnilnik, izhod); branje iz predpomnilnika je veliko, a ceneje, zato posebej. */
 function claudeHtml(c, zdaj) {
-  if (c === undefined) return '<p>Orodjarna še teče s staro kodo. Zapri njeno okno in jo znova zaženi (orodjarna.cmd).</p>';
+  if (c === undefined || (c && !c.delo)) return '<p>Orodjarna še teče s staro kodo. Zapri njeno okno in jo znova zaženi (orodjarna.cmd).</p>';
   if (!c) return '<p class="dim">Berem dnevnike Claude Code …</p>';
   if (!c.dni7.novi && !c.dni7.izhod) return '<p class="dim">V zadnjih 7 dneh ni zapisov Claude Code na tem računalniku.</p>';
   const okno = (n, v) => `<tr><td>${n}</td><td class="num"><b>${zetoni(v.novi + v.izhod)}</b></td><td class="num dim">${zetoni(v.pred)}</td></tr>`;
@@ -93,7 +102,8 @@ async function osvezi(el) {
     const d = await r.json();
     if (!vklopljeno) return;
     tecejo = d.opravila.filter(o => o.tece);
-    vstavi(el.zdaj, tecejo.map(o => zdajHtml(o, d.zdaj)).join('') || '<div class="box"><div class="now-h"><strong>Nič ne teče</strong></div><p class="dim">Ko poženeš teste, AI slike, Godot izvoz ali simulacijo, se napredek pokaže tukaj.</p></div>');
+    const seje = d.claude?.delo || [], dela = seje.find(s => s.tece);
+    vstavi(el.zdaj, tecejo.map(o => zdajHtml(o, d.zdaj)).join('') + deloHtml(seje, d.zdaj) || '<div class="box"><div class="now-h"><strong>Nič ne teče</strong></div><p class="dim">Ko poženeš teste, AI slike, Godot izvoz ali simulacijo ali ko Claude dela, se napredek pokaže tukaj.</p></div>');
     vstavi(el.poraba, porabaHtml(d.poraba, d.zdaj));
     const odprto = el.claude.querySelector('[data-seje]')?.open;
     vstavi(el.claude, claudeHtml(d.claude, d.zdaj));
@@ -101,7 +111,7 @@ async function osvezi(el) {
     vstavi(el.zagoni, d.opravila.filter(o => !o.tece).map(o => vrstica(o, d.zdaj)).join('') || '<tr><td colspan="4" class="dim">Še ni zagonov.</td></tr>');
     el.stanje.textContent = '';
     const p = tecejo[0] && odstotek(tecejo[0], d.zdaj);
-    document.title = tecejo[0] ? `${p == null ? '' : p + ' % · '}${tecejo[0].ime}` : 'Orodjarna';
+    document.title = tecejo[0] ? `${p == null ? '' : p + ' % · '}${tecejo[0].ime}` : dela ? `Claude dela · ${dela.projekt}` : 'Orodjarna';
   } catch (e) { if (vklopljeno) el.stanje.textContent = `Napredka ni mogoče prebrati: ${e.message === 'Failed to fetch' ? 'strežnik ne teče (node tools/orodjarna.mjs)' : e.message}`; }
-  if (vklopljeno) { clearTimeout(ura); ura = setTimeout(() => osvezi(el), tecejo.length ? 1000 : 2500); }
+  if (vklopljeno) { clearTimeout(ura); ura = setTimeout(() => osvezi(el), tecejo.length ? 1000 : 2000); }
 }

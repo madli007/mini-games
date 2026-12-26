@@ -39,9 +39,10 @@ async function poraba() {
   }
   return zadnja;
 }
-let porabaZdaj = null, porabaCas = 0, claude = null;
+let porabaZdaj = null, porabaCas = 0, claude = null, claudeCas = 0;
 async function napredek() {
-  if (Date.now() - porabaCas > 15000) { porabaCas = Date.now(); osveziClaude().then(p => { claude = p; }, () => {}); porabaZdaj = await poraba().catch(() => porabaZdaj); }
+  if (Date.now() - porabaCas > 15000) { porabaCas = Date.now(); porabaZdaj = await poraba().catch(() => porabaZdaj); }
+  if (Date.now() - claudeCas > 4000) { claudeCas = Date.now(); osveziClaude().then(p => { claude = p; }, () => {}); }
   return JSON.stringify({ zdaj: Date.now(), poraba: porabaZdaj, claude, opravila: zagoni().map(o => ({ ...o, tece: tece(o) })) });
 }
 

@@ -4,8 +4,8 @@
    ===================================================================== */
 import { igra, vir, omenjena, navedene, seznamZvokov } from '../tools/orodjarna/popis.mjs';
 import { GLASBA } from '../tools/orodjarna/skladbe.js';
-import { dodaj, koren, povzetek, projekt, vnos } from '../tools/orodjarna/claude.mjs';
-import { izid, kdaj, odstotek, ostaneBesedilo, preostane, trajanje, zetoni } from '../tools/orodjarna/napredek.js';
+import { delo, dodaj, dogodek, koren, poDogodku, povzetek, projekt, vnos } from '../tools/orodjarna/claude.mjs';
+import { deloBesedilo, izid, kdaj, odstotek, ostaneBesedilo, preostane, trajanje, zetoni } from '../tools/orodjarna/napredek.js';
 
 const CREDITS = `| Vir | Avtor | Licenca | Uporaba |
 |---|---|---|---|
@@ -61,6 +61,21 @@ export function orodjarnaTests(test, { eq, ok }) {
     eq([koren('C:\\D\\mini-games\\games\\kolo', 'C--D-mini-games'), koren('C:\\X', 'C--D')], ['C:\\D\\mini-games', 'C:\\X']);
     eq([projekt('/home/a/b/'), projekt('')], ['b', 'neznano']);
     eq([950, 12345, 999900, 3400000, 25000000].map(zetoni), ['950', '12 tisoč', '1,0 mio', '3,4 mio', '25 mio']);
+  });
+  test('orodjarna: kaj Claude dela — koraki, konec, sporočilo med delom, brez ukazov in datotek', () => {
+    const T = +new Date(2026, 5, 10, 12), l = (s, type, content, x = {}) => JSON.stringify({ type, timestamp: new Date(T + s * 1000).toISOString(), cwd: 'C:/D/igre', ...x, message: { content, stop_reason: x.stop || 'tool_use' } });
+    const orodje = (s, name, input) => l(s, 'assistant', [{ type: 'tool_use', name, input }]), plan = 'mcp__ccd_turn__update_plan';
+    let s = null; const daj = (...v) => { for (const x of v) { const d = dogodek(x); if (d) s = poDogodku(s, d); } return delo([s], T + 100000)[0]; };
+    let p = daj(l(0, 'user', 'skrivnost'), orodje(5, plan, { items: [{ content: 'Prvi', status: 'in_progress' }, { content: 'Drugi', status: 'pending' }] }), orodje(9, 'Bash', { command: 'tajni-ukaz' }));
+    eq([p.projekt, p.n, p.vseh, p.korak, p.tece], ['igre', 0, 2, 'Prvi', true]);
+    ok(!/skrivnost|tajni/.test(JSON.stringify(s)), 'besedila in ukazov ne hrani');
+    p = daj(orodje(20, plan, { advance: true }), l(25, 'user', 'še to'), l(26, 'user', [{ type: 'tool_result', content: 'x' }]));
+    eq([p.n, p.korak, p.od], [1, 'Drugi', T]); eq(deloBesedilo(p, T + 65000), ['Claude dela: igre', 'že 1:05', 'Korak 2 od 2: Drugi']);
+    p = daj(l(40, 'assistant', [{ type: 'text', text: 'Konec' }], { stop: 'end_turn' })); eq([p.tece, deloBesedilo(p, T + 65000)[2]], [false, 'čaka nate ali na opravilo v ozadju']);
+    p = daj(l(50, 'user', 'novo')); eq([p.tece, p.od, p.vseh], [true, T + 50000, 0]);
+    p = daj(orodje(55, 'AskUserQuestion', {})); eq(deloBesedilo(p, T + 60000)[2], 'čaka na tvoj odgovor');
+    p = daj(l(60, 'user', [{ type: 'text', text: '[Request interrupted by user]' }])); eq(p.tece, false);
+    eq(delo([s], T + 9e6), []);
   });
   test('orodjarna: glasba iz kode — vsaka igra ima skladbe z enoličnimi id-ji', async () => {
     for (const [g, x] of Object.entries(GLASBA)) {
