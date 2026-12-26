@@ -3,5 +3,7 @@
    Brez vnosa (ali ob napaki nalaganja) igra pokaže svojo rezervno grafiko. */
 export const STOLPI_IMAGES = {
   'kamnomet': { f: 'kamnomet.webp', v: '841497c9' },
+  'katapult': { f: 'katapult.webp', v: '5bf859e5' },
   'skalomet': { f: 'skalomet.webp', v: '811ba8eb' },
+  'strelnica': { f: 'strelnica.webp', v: 'a96d360e' },
 };

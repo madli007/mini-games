@@ -17,5 +17,24 @@
       "week": 2,
       "reset": "2026-12-26T21:55:48.000Z"
     }
+  },
+  {
+    "t": "2026-12-26 17:06",
+    "asked": [
+      "strelnica",
+      "katapult"
+    ],
+    "done": [
+      "strelnica",
+      "katapult"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 2,
+    "usage": {
+      "h5": 17,
+      "week": 4,
+      "reset": "2026-12-26T21:55:48.000Z"
+    }
   }
 ]

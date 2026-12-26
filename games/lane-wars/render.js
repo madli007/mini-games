@@ -203,7 +203,7 @@ export function createView(cv, { calm = false, slike = () => true } = {}) {
   function razmakni(s, i, foe, dt) {
     const pot = [...s.units].sort((a, b) => b.x - a.x), elita = (u) => u && UNITS[u.u].elite && risan(u.u), blizu = foe && pot.length && len - foe.x - pot[0].x < 1400; let dod = blizu && elita(foe) ? 14 : 0;
     pot.forEach((u, n) => {
-      if (n && (elita(u) || elita(pot[n - 1])) && pot[n - 1].x - u.x < 900) dod = Math.min(44, dod + (elita(pot[n - 1]) ? 14 : 18));
+      if (n && (elita(u) || elita(pot[n - 1])) && pot[n - 1].x - u.x < 900) dod = Math.min(50, dod + (elita(pot[n - 1]) ? 20 : 18));
       const id = key(i, u.id), cilj = (UNITS[u.u].elite ? 18 : 7) + dod * Math.min(1, u.x / 1500), z = odmiki.get(id) ?? cilj;
       odmiki.set(id, z + Math.max(-dt * 0.03, Math.min(dt * 0.03, cilj - z)));
     });

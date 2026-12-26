@@ -36,5 +36,51 @@
       "week": 1,
       "reset": "2026-12-26T14:57:56.000Z"
     }
+  },
+  {
+    "t": "2026-12-26 17:02",
+    "asked": [
+      "mecevalec",
+      "lokostrelec",
+      "scitonosa",
+      "vitez"
+    ],
+    "done": [
+      "mecevalec",
+      "lokostrelec",
+      "scitonosa",
+      "vitez"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 7,
+    "usage": {
+      "h5": 10,
+      "week": 3,
+      "reset": "2026-12-26T21:55:49.000Z"
+    }
+  },
+  {
+    "t": "2026-12-26 17:07",
+    "asked": [
+      "sabljac",
+      "musketir",
+      "grenadir",
+      "top"
+    ],
+    "done": [
+      "sabljac",
+      "musketir",
+      "grenadir",
+      "top"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 4,
+    "usage": {
+      "h5": 17,
+      "week": 4,
+      "reset": "2026-12-26T21:55:48.000Z"
+    }
   }
 ]
