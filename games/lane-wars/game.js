@@ -12,7 +12,7 @@ import { sign, icon } from './sprites.js';
 import { createAudio } from './audio.js';
 import { createMoments, nameOf } from './moments.js';
 import { createHints } from './hints.js';
-import { createTally, clock } from './stats.js';
+import { createTally, clock, advice } from './stats.js';
 import { dailyOf, dailyScore } from './daily.js';
 import { createTries, startCloud } from './cloud.js';
 import { reportOf, send, LIVE } from './report.js';
@@ -91,10 +91,12 @@ function start(day = null) {
   if (daily) { say(`${daily.mod.icon} ${daily.mod.name}: ${daily.mod.text}`, true); setTimeout(() => { if (run === round && !paused) $('msg').classList.remove('on'); }, 4500); }
 }
 /** Takoj ob koncu: vpiše dnevni poskus in odda partijo (oddaja je do objave izklopljena). */
+let earned = 0;   // XP te partije za zaslon ob koncu (profile.xp je seštevek vseh)
 function settle() {
   let counts = false;
   if (daily) { daily.score = dailyScore(st); counts = daily.counted = !!tries?.finish(daily.day, daily.at, daily.score); if (counts) cloud?.flush(); }
-  if (!DEBUG) send(hub, reportOf(st, tally, daily ? daily.level : set.level, daily && { day: daily.day, score: daily.score, counts }, daily?.era || 0));
+  earned = 0;
+  if (!DEBUG) { const r = reportOf(st, tally, daily ? daily.level : set.level, daily && { day: daily.day, score: daily.score, counts }, daily?.era || 0); earned = r.xp; send(hub, r); }
 }
 const points = (n) => `${n.toLocaleString('sl')} točk`;
 function drawDaily() {
@@ -123,11 +125,12 @@ async function finish() {
   const row = (n, x, y) => `<tr><td>${n}</td><td>${x}</td><td>${y}</td></tr>`;
   const invested = (s) => `${Object.values(s.smith).reduce((x, y) => x + y, 0)} · ${s.mine}`;
   moments.finale(w);
-  const mine = { id: 'jaz', nickname: 'Ti', ...hub.profile, scoreText: `${a.kills} ${a.kills === 1 ? 'uboj' : 'ubojev'}` }, his = { id: 'ai', nickname: ai2, avatar: { emoji: '🤖', color: '#7f1b15' }, scoreText: `${b.kills} ${b.kills === 1 ? 'uboj' : 'ubojev'}` };
+  const mine = { id: 'jaz', nickname: 'Ti', ...hub.profile, xp: earned, scoreText: `${a.kills} ${a.kills === 1 ? 'uboj' : 'ubojev'}` }, his = { id: 'ai', nickname: ai2, avatar: { emoji: '🤖', color: '#7f1b15' }, scoreText: `${b.kills} ${b.kills === 1 ? 'uboj' : 'ubojev'}` };
   const v = await ui.results(w === 1 ? [his, mine] : [mine, his], {
     title: `${w === 0 ? 'Zmaga!' : w === 1 ? 'Poraz' : 'Neodločeno'} · ${clock(st.t)}`, exit: 'Drug nasprotnik',
     extraHtml: `<p class="mg-center">${st.reason === 'cas' ? 'Čas je potekel, odloča delež baze.' : w === 0 ? 'Nasprotnikova baza je padla.' : 'Tvoja baza je padla.'}</p>
       ${daily ? `<p class="mg-center"><b>${daily.mod.icon} ${points(daily.score)}</b> · ${daily.counted ? 'današnji poskus, ki šteje' : 'vadba, ne šteje'}</p>` : ''}
+      ${w === 1 ? `<p class="lw-tip"><b>💡 Za naslednjič</b>${advice(tally, me)}</p>` : ''}
       ${best ? `<div class="lw-best"><img src="${icon('unit', best.u)}" alt=""><span>Najkoristnejša enota<b>${nameOf(best.u)}</b>poslanih ${tally.sent[best.u] || 0}, vrednost zadetkov ${best.worth}</span></div>` : ''}
       <table class="lw-end"><tr><th></th><th>Ti</th><th>On</th></tr>${row('Doba', ERAS[me.era].name, ERAS[foe.era].name)}${row('Uboji', a.kills, b.kills)}${row('Škoda bazi', a.baseDmg, b.baseDmg)}${row('Porabljeno zlato', a.spent, b.spent)}${row('Kovačnica · rudnik', invested(me), invested(foe))}${row('Posebni napadi', a.specials, b.specials)}</table>
       <p><b>Poslal si:</b> ${list(tally.sent)}</p><p><b>Tvoje enote so padle zaradi:</b> ${list(tally.causes)}</p>`,

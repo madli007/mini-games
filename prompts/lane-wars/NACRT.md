@@ -1,7 +1,7 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **6/12**. Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni, `"soon"`); prototip ostane v `prototypes/lane-wars/`. Grafika (04b) in ravnovesje (04c) sta narejena. **Na vrsti je odločitev B (objava)**, uporabnik.
-> Napisani so prompti za faze 01–04, 04b in 04c (vsi izvedeni). Prompti za 05–10 se pišejo po sklopih, ko je prejšnji sklop izveden.
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **6/13**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b) in ravnovesje (04c) sta narejena. **Na vrsti je [04d · prenova vmesnika](04d-vmesnik.md)**, nato sklop 3.
+> Napisani so prompti za faze 01–04, 04b, 04c (izvedeni) in 04d. Prompti za 05–10 se pišejo po sklopih, ko je prejšnji sklop izveden.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -113,7 +113,8 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | 04b | [osnovna grafika in animacije](04b-grafika.md) | AI slike likov, ozadij, baz in stolpov; tekoči gibi iz delov, z rezervo | 04 | vseh 5 dob v novi grafiki, klasična na izbiro | ✅ | `1e36754`, `a7ebed2`, `4bd8c13`, `139c2cb`, `df62308`, `2252b3d`, `fec488d` |
 | | **⏸ Odločitev C** | sredi 04b: slog in gib na štirih likih | 04b, 1. del | | ✅ potrjena 26. 12. 2026 | |
 | 04c | [ravnovesje in preverjanje pred objavo](04c-ravnovesje.md) | zgrešeni cilji iz 04, pozne elite, pripombe uporabnika | 04b | cilji držijo ali so utemeljeno spremenjeni | ✅ | `fa488cf`, `eaf4e09` |
-| | **⏸ Odločitev B** | objava; potrdi obseg faz 05–10 | 04c | | | |
+| | **Odločitev B** | objava; obseg faz 05–10 potrdi pred sklopom 3 | 04c | | ✅ objavi | |
+| 04d | [prenova vmesnika med igro](04d-vmesnik.md) | vrh z zdravjem baz, gumbi, karte enot v slogu igre | B | uporabnik potrdi videz, nič odrezano | ⬜ | |
 | **Sklop 3: vsebina** | | | | | | |
 | 05 | steze | zemljevidi z 2–3 stezami, zastava, AI na več stezah | B | 4 zemljevidi, ena steza nespremenjena | ⬜ | |
 | 06 | ljudstva | 3 ljudstva, 15 unikatnih enot, matrika AI proti AI | 05 | vsak par 45–55 % | ⬜ | |
@@ -138,6 +139,7 @@ To je ocena, ne meritev; če je bil prenizek ali previsok, zapiši v dnevnik.
 | 04 ekonomija in dnevni izziv | `medium` | kovačnica in rudnik · dnevni izziv · hub |
 | 04b grafika in animacije | `medium` | poskus s štirimi liki · po ena doba · ikone |
 | 04c ravnovesje | `medium` | po vsakem krogu uglaševanja |
+| 04d vmesnik | `medium` | vrh in karte enot (uporabnik potrdi) · ostalo |
 | 05 steze | `medium` | simulacija · AI · izris |
 | 06 ljudstva | `medium` | po enem ljudstvu, nato matrika |
 | 07 kampanja | `medium`, dodajanje bitk po vzorcu `low` | po enem poglavju |
@@ -423,3 +425,8 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
     okoli 150 sličic na sekundo v vseh treh velikostih, posamezen zastoj do 112 ms. Vsi testi repoja 1507 od 1507 (42 testov igre).
   - **Ni preverjeno:** sličice v vidnem oknu (okno aplikacije je bilo med meritvijo skrito), shranjevanje dnevnega poskusa v pravo bazo (čaka uporabnikovo dovoljenje), pravi telefon, zvok na posluh, občutek novega tempa.
   - Hash vzorčne partije: `cd640501`. **Naslednje:** uporabnik preizkusi, nato odločitev B in objava po koncu [04](04-ekonomija-objava.md).
+- **26. 12. 2026 — objava (odločitev B)**, uporabnik: »objavi ono zaj ja«. `LIVE = true`, `"live"`, 8 dosežkov v katalogu, 5 nalog (od 27. 12. 2026), oznaka `daily`. Potrditve obsega faz 05–10 še ni.
+  - **Nasvet ob porazu** (`advice` v `stats.js`): po partiji uporabnika (Napadalec · srednje, poraz 3:04, 26 od 30 enot pehota, 19 jih podrli strelci) zaslon pove, kateri razred je podrl največ enot in kaj poslati proti njemu.
+  - **Popravljeno:** zaslon ob koncu je kazal vse XP igralca namesto XP te partije.
+  - **Preverjeno** v `?offline=1`: kartica na nadzorni plošči, poraz na namizju in 375×812, dnevni izziv z oddajo (+20 XP, lestvica, porabljen poskus), konzola čista. **Ni preverjeno:** oddaja v pravo bazo.
+  - Uporabnik želi sodobnejši vmesnik (zgornji gumbi, zdravje baz, izbira enot): nova faza 04d.

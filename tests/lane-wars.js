@@ -7,10 +7,11 @@ import { check, mineLate } from '../games/lane-wars/commands.js';
 import { human } from '../tools/lib/lane-wars-igralec.mjs';
 import { SIDE_RULES, unitOf, incomeOf } from '../games/lane-wars/mods.js';
 import { createAi, playMatch, specialHits, PERSONAS, LEVELS } from '../games/lane-wars/ai.js';
-import { createTally, power, clock } from '../games/lane-wars/stats.js';
+import { createTally, power, clock, advice } from '../games/lane-wars/stats.js';
 import { DAILY_MODS, dailyOf, dailyScore, newTry, checkTry, mergeTry } from '../games/lane-wars/daily.js';
 import { createTries, CLOUD_RULES } from '../games/lane-wars/cloud.js';
-import { reportOf, send, LIVE, ACH, QUESTS } from '../games/lane-wars/report.js';
+import { gameAch } from '../shared/achievements.js';
+import { reportOf, send, LIVE } from '../games/lane-wars/report.js';
 import { mergeBags } from '../shared/progress.js';
 import { HINTS } from '../games/lane-wars/hints.js';
 import { STYLE } from '../games/lane-wars/fx.js';
@@ -265,7 +266,7 @@ export function laneWarsTests(test, { eq, ok }) {
     eq(mergeBags(CLOUD_RULES, { ['daily:' + day]: b }, { ['daily:' + day]: a })['daily:' + day], a); eq(checkTry({ at: 0 }), undefined); eq(checkTry('x'), undefined); eq(checkTry({ at: 1, done: true, score: 1e9 }).score, 2000);
   });
 
-  test('lane-wars: oddaja v hub je pripravljena in do objave izklopljena', async (ctx) => {
+  test('lane-wars: oddaja v hub, dosežki in naloge', async (ctx) => {
     eq(LIVE, ctx.games.find((g) => g.id === 'lane-wars').status === 'live', 'LIVE in games.json se morata ujemati');
     const st = createState(), tally = createTally(); st.winner = 0; st.over = true; st.sides[0].stats.kills = 150;
     let r = reportOf(st, tally, 'tezko'); eq(r.xp, 100); eq(reportOf(st, tally, 'srednje').xp, 80); eq(reportOf(st, tally, 'lahko').xp, 60); eq(r.submit, null);
@@ -274,10 +275,11 @@ export function laneWarsTests(test, { eq, ok }) {
     eq(reportOf(st, tally, 'lahko').ach.join(), 'prva-zmaga,vesolje,kovac,prodano'); ok(!reportOf(st, tally, 'lahko', null, 2).ach.includes('vesolje'), 'začetek v poznejši dobi');
     st.sides[0].towers[0] = { k: 'kamnomet', cd: 0 }; ok(!reportOf(st, tally, 'lahko').ach.includes('prodano'));
     st.winner = 1; r = reportOf(st, tally, 'tezko', { day: 'd', score: 700, counts: true }); eq(r.xp, 20); eq(r.submit.score, 700); eq(r.ach.join(), 'vesolje'); eq(reportOf(st, tally, 'tezko', { day: 'd', score: 700, counts: false }).submit, null);
-    for (const [k] of ACH) ok(/^[a-z0-9_-]+$/.test(k), k); eq(ACH.length, 8);
-    for (const q of QUESTS) ok(q.event === 'play:lane-wars' || ['lane-wars:kills', 'lane-wars:doba', 'lane-wars:zmaga'].includes(q.event), q.id);
+    const ach = gameAch('lane-wars').map((a) => a.key); eq(ach.length, 8); for (const k of ['prva-zmaga', 'vesolje', 'tezko', 'brez-stolpov', 'zgodnja-doba', 'nedotaknjen', 'kovac', 'prodano']) ok(ach.includes(k), k);
+    const quests = ctx.games.find((g) => g.id === 'lane-wars').quests; eq(quests.length, 5);
+    for (const q of quests) ok(['play:lane-wars', 'daily:lane-wars', 'lane-wars:kills', 'lane-wars:doba', 'lane-wars:zmaga'].includes(q.event), q.id);
     const calls = [], hub = new Proxy({}, { get: (_, k) => async () => { calls.push(k); } });
-    eq(await send(hub, r), LIVE); if (!LIVE) eq(calls.length, 0); await send(hub, r, true); eq(calls.join(), 'submitScore,reportGame,reportEvent,reportEvent,awardXp,unlock');
+    eq(await send(hub, r, false), false); eq(calls.length, 0); await send(hub, r, true); eq(calls.join(), 'submitScore,reportGame,reportEvent,reportEvent,awardXp,unlock');
   });
 
   test('lane-wars: dve stezi v stanju', () => {
@@ -385,6 +387,16 @@ export function laneWarsTests(test, { eq, ok }) {
     ok(t.best().worth > 0 && UNITS[t.best().u] && t.worth[t.best().u] === Math.max(...Object.values(t.worth)));
     eq(createTally().best(), null); eq(clock(sec(65)), '1:05');
     const m = createState(); eq(power(m.sides[0]), 0); spawn(m, 0, 'zelvar').hp /= 2; eq(power(m.sides[0]), UNITS.zelvar.cost / 2);
+  });
+
+  test('lane-wars: nasvet ob porazu pove protiukrep, ki ga je manjkalo', () => {
+    const s = { era: 1, mine: 0, smith: { pehota: 0, strelec: 0, oklep: 0 } }, t = (sent, causes, built = 0) => advice({ sent, causes, built }, s);
+    // resnična partija uporabnika: 26 od 30 enot je bila pehota, podrli so jo strelci
+    eq(t({ kijas: 22, mecevalec: 4, pracar: 2, lokostrelec: 2 }, { pracar: 16, kijas: 6, lokostrelec: 3, scitonosa: 3, zelvar: 1, creda: 1 }), 'Največ tvojih enot (19 od 30) so podrli strelci. Proti njim pošlji oklep: ' + ERAS[1].units.filter((u) => UNITS[u].cls === 'oklep').map((u) => UNITS[u].name.toLowerCase()).join(' ali ') + '.');
+    ok(t({ zelvar: 20 }, { kijas: 15 }).includes('je podrla pehota. Proti njej pošlji strelce')); ok(t({ pracar: 20 }, { zelvar: 15 }).includes('je podrl oklep. Proti njemu pošlji pehoto'));
+    ok(t({ kijas: 2 }, { pracar: 2 }).startsWith('Poslal si malo')); ok(t({ zelvar: 20 }, { pracar: 15 }).includes('skoraj samo oklep'));
+    const mix = { zelvar: 8, pracar: 6, kijas: 6 }, even = { pracar: 5, kijas: 5, kamnomet: 8 }; ok(t(mix, even).includes('brez stolpa')); ok(t(mix, even, 1).includes('Nisi vlagal'));
+    ok(advice({ sent: mix, causes: even, built: 1 }, { ...s, mine: 1 }).startsWith('Bilo je tesno')); ok(advice(createTally(), s).length > 20);
   });
 
   test('lane-wars: namigi pridejo ob pravem trenutku in kažejo na pravi gumb', () => {

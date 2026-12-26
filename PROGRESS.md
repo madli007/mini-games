@@ -4431,3 +4431,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Nov merilnik `tools/lib/lane-wars-igralec.mjs` (sklop `igralec` v `tools/lane-wars-tune.mjs`): smiseln igralec s samo pehoto je prej premagal Težko v 99 %, zdaj v 34 %.
 - Še zgrešeno: top in tank sta redko dosegljiva, oklep + strelec proti Srednje 94 %, naložbe na Težko 70 %. Vsi testi repoja 1507 od 1507 (42 testov igre).
 - Tabela in podrobnosti: dnevnik v `prompts/lane-wars/NACRT.md`. Naslednje: odločitev uporabnika o objavi.
+
+## Lane wars: objava in nasvet ob porazu (serija lane-wars, odločitev B, 26. 12. 2026)
+
+- `games.json` (`"live"`, 5 nalog), `shared/achievements.js` (8 dosežkov), `report.js` (`LIVE = true`), glavni `README.md`.
+- Ob porazu igra pove, kateri razred je podrl največ enot in kaj poslati proti njemu. Popravljen prikaz XP na zaslonu ob koncu.
+- Oddaja preverjena samo offline. Naslednje: faza 04d, prenova vmesnika.

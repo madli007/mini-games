@@ -87,6 +87,7 @@ svg.s{width:18px;height:18px;vertical-align:middle}small svg.s{width:12px;height
 @media (max-width:720px){.mg-has-art #card .mg-cover{padding-top:min(34vw,150px)}.mg-has-art #card .mg-cover::before{height:min(42vw,180px)}}
 /* konec igre */
 .lw-end{width:100%;border-collapse:collapse;margin-top:8px}.lw-end td,.lw-end th{padding:3px 6px;text-align:right;border-bottom:1px solid #ffffff22}.lw-end td:first-child,.lw-end th:first-child{text-align:left}
+.lw-tip{background:#ffd45e1f;border-left:4px solid #ffd45e;border-radius:8px;padding:8px 12px;margin:8px 0}.lw-tip b{display:block;color:#ffd45e}
 .lw-best{display:flex;gap:12px;align-items:center;background:#ffffff12;border-radius:12px;padding:8px 12px;margin:8px 0}.lw-best img{max-height:54px;max-width:80px}.lw-best b{display:block;font-size:17px;color:#ffd45e}
 #debug{position:absolute;right:6px;top:6px;display:none;gap:4px;font-size:11px;max-width:min(330px,70%);flex-wrap:wrap;justify-content:flex-end;z-index:4}
 #debug.on{display:flex}#debug button{min-height:32px;min-width:40px;padding:2px 8px}#debug pre{margin:0;background:#000b;padding:4px 6px;border-radius:5px;white-space:pre-wrap;flex-basis:100%;font-size:10px;pointer-events:none}

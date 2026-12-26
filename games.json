@@ -290,14 +290,23 @@
   {
     "id": "lane-wars",
     "name": "Lane wars skozi dobe",
-    "description": "Pošiljaj enote po stezi in napreduj od kamene dobe do vesolja.",
+    "description": "Pošiljaj enote po stezi, podri nasprotnikovo bazo in napreduj od kamene dobe do vesolja.",
     "icon": "🏹",
     "path": "games/lane-wars/",
-    "players": { "min": 1, "max": 2 },
-    "mode": "realtime",
-    "tags": ["strategija"],
-    "status": "soon",
-    "color": "#a78bfa"
+    "players": { "min": 1, "max": 1 },
+    "mode": "single",
+    "tags": ["strategija", "daily"],
+    "status": "live",
+    "scoreOrder": "desc",
+    "scoreUnit": "točk",
+    "color": "#a78bfa",
+    "quests": [
+      { "id": "play", "tier": "e", "text": "Odigraj partijo Lane wars", "event": "play:lane-wars", "target": 1, "from": "2026-12-27" },
+      { "id": "enote-50", "tier": "m", "text": "V Lane wars premagaj 50 enot", "event": "lane-wars:kills", "target": 50, "from": "2026-12-27" },
+      { "id": "vesolje", "tier": "m", "text": "V Lane wars doseži vesoljsko dobo", "event": "lane-wars:doba", "target": 1, "cmp": "gte", "goal": 5, "from": "2026-12-27" },
+      { "id": "w-zmage-3", "tier": "w", "text": "Ta teden trikrat zmagaj v Lane wars", "event": "lane-wars:zmaga", "target": 3, "from": "2026-12-27" },
+      { "id": "dnevni", "tier": "e", "text": "Odigraj dnevni izziv Lane wars", "event": "daily:lane-wars", "target": 1, "from": "2026-12-27" }
+    ]
   },
   {
     "id": "aluminijada",

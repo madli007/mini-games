@@ -1,24 +1,8 @@
-// LANE WARS — report.js: kaj partija pošlje v hub (XP, kovanci, lestvica, dogodki nalog, dosežki). Do objave je izklopljeno (LIVE = false).
-/* Ob objavi (faza 04, »Objava«, korak 2): LIVE = true, "status": "live" v games.json, ACH v shared/achievements.js in QUESTS v games.json. Test pazi, da se LIVE in stanje ujemata. */
-export const LIVE = false;
+// LANE WARS — report.js: kaj partija pošlje v hub (XP, kovanci, lestvica, dogodki nalog, dosežki). Dosežki so v shared/achievements.js, naloge v games.json.
+// LIVE se mora ujemati s stanjem igre v games.json (test).
+export const LIVE = true;
 
 const XP = { lahko: 1, srednje: 1.5, tezko: 2 };
-export const ACH = [
-  ['prva-zmaga', 'Prva baza pade', '🏹', 'Premagaj AI.', 'napredek'],
-  ['vesolje', 'Od kija do laserja', '🚀', 'V eni partiji pridi od kamene dobe do vesolja.', 'napredek'],
-  ['tezko', 'Trd nasprotnik', '💪', 'Premagaj AI na težavnosti Težko.', 'mojstrstvo'],
-  ['brez-stolpov', 'Napad je obramba', '⚔️', 'Zmagaj brez postavljenega stolpa.', 'mojstrstvo'],
-  ['zgodnja-doba', 'Napredek je precenjen', '🦴', 'Začni v kameni dobi in zmagaj, preden prideš čez srednji vek.', 'mojstrstvo'],
-  ['nedotaknjen', 'Niti praske', '🏰', 'Zmagaj z vsaj 90 % HP baze.', 'mojstrstvo'],
-  ['kovac', 'Mojster kovač', '🔨', 'Zmagaj z enim razredom na najvišji stopnji kovačnice.', 'mojstrstvo'],
-  ['prodano', 'Vse na prodaj', '🪙', 'Postavi stolp, prodaj vse stolpe in zmagaj.', 'mojstrstvo'],
-];
-export const QUESTS = [
-  { id: 'play', tier: 'e', text: 'Odigraj partijo Lane wars', event: 'play:lane-wars', target: 1 },
-  { id: 'enote-50', tier: 'm', text: 'V Lane wars premagaj 50 enot', event: 'lane-wars:kills', target: 50 },
-  { id: 'vesolje', tier: 'm', text: 'V Lane wars doseži vesoljsko dobo', event: 'lane-wars:doba', target: 1, cmp: 'gte', goal: 5 },
-  { id: 'w-zmage-3', tier: 'w', text: 'Ta teden trikrat zmagaj v Lane wars', event: 'lane-wars:zmaga', target: 3 },
-];
 
 /** Povzetek za hub. tally = createTally strani 0; daily = { day, score, counts } ali null. Čista funkcija. */
 export function reportOf(st, tally, level, daily = null, startEra = 0) {
@@ -39,6 +23,6 @@ export async function send(hub, r, live = LIVE) {
   await hub.reportGame(r.game);
   for (const [name, value, times] of r.events) await hub.reportEvent(name, value, { times });
   await hub.awardXp(r.xp, 'lane-wars');
-  for (const key of r.ach) { const a = ACH.find((x) => x[0] === key); await hub.unlock(key, { title: a[1], icon: a[2] }); }
+  for (const key of r.ach) await hub.unlock(key);
   return true;
 }

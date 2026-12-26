@@ -264,6 +264,16 @@ export const ACHIEVEMENTS = [
     ['drobni-tisk', 'Drobni tisk', '📜', 'Zmagaj, ne da bi kupil en sam ključ: dovolj sta vragovi nagradi.', 'skrito', H],
     ['dolznik', 'Dolžnik gre domov', '💸', 'Zmagaj partijo, v kateri si vzel vragovo posojilo.', 'skrito', H],
   ]),
+  ...T('lane-wars', [
+    ['prva-zmaga', 'Prva baza pade', '🏹', 'Premagaj AI.', 'napredek'],
+    ['vesolje', 'Od kija do laserja', '🚀', 'V eni partiji pridi od kamene dobe do vesolja.', 'napredek'],
+    ['tezko', 'Trd nasprotnik', '💪', 'Premagaj AI na težavnosti Težko.', 'mojstrstvo'],
+    ['brez-stolpov', 'Napad je obramba', '⚔️', 'Zmagaj brez postavljenega stolpa.', 'mojstrstvo'],
+    ['zgodnja-doba', 'Napredek je precenjen', '🦴', 'Začni v kameni dobi in zmagaj, preden prideš čez srednji vek.', 'mojstrstvo'],
+    ['nedotaknjen', 'Niti praske', '🏰', 'Zmagaj z vsaj 90 % HP baze.', 'mojstrstvo'],
+    ['kovac', 'Mojster kovač', '🔨', 'Zmagaj z enim razredom na najvišji stopnji kovačnice.', 'mojstrstvo'],
+    ['prodano', 'Vse na prodaj', '🪙', 'Postavi stolp, prodaj vse stolpe in zmagaj.', 'mojstrstvo'],
+  ]),
   ...T('aluminijada', [
     ['prva-zmaga', 'Prvo zlato obrata', '🥇', 'Zmagaj tekmo.', 'napredek'],
     ['v-hladilno', 'V hladilno vodo', '🔨', 'S kladivom porini nasprotnika v vodo.', 'napredek'],
