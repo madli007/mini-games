@@ -18,7 +18,7 @@ export function createView(cv, { calm = false } = {}) {
     const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     if (r.width < 10 || r.height < 10) return;
     W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); c.setTransform(d, 0, 0, d, 0, 0);
-    k = Math.max(0.72, Math.min(W < 700 ? 1.3 : 1.65, H / 330)); pad = 108 * k + 10; WW = Math.max(W, W < 700 ? 1700 : 1500);
+    k = Math.max(0.72, Math.min(W < 700 ? 1.18 : 1.65, H / 330)); pad = 108 * k + 10; WW = Math.max(W, 1500);
     gy = Math.round(Math.min(H - MAP_H - 30, H * 0.5 + 115 * k)); fx.scale = k; sp.setScale(k * d); scene.resize({ W, WW, gy, H, k, scale: Math.min(1.5, d) }); clamp();
   }
   const clamp = () => { cam = Math.max(0, Math.min(WW - W, cam)); };
@@ -144,7 +144,7 @@ export function createView(cv, { calm = false } = {}) {
     if (u.sh > 0) { c.globalAlpha = 0.15 + 0.45 * u.sh / d.traits.polje; c.strokeStyle = '#8ff3ff'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, d.elite ? -38 : -22, d.elite ? 46 : 27, d.elite ? 48 : 32, 0, 0, 7); c.stroke(); c.globalAlpha = 1; }
     if (d.traits?.kritje && u.still) for (const [a, b] of [[14, 0], [24, 0], [19, -8]]) { round(a - 6, b - 8, 13, 9, 4, INK); round(a - 5, b - 7, 11, 7, 3, '#b7a676'); }
     c.restore();
-    const top = y - (d.elite ? (u.u === 'mech' ? 100 : 92) : 58) * k, w = d.elite ? 44 : 26, q = Math.max(0, u.hp / d.hp);
+    const top = y - (d.elite ? (u.u === 'mech' ? 100 : 92) : 58) * k, w = d.elite ? 44 : 26, q = Math.min(1, Math.max(0, u.hp / d.hp));
     if (q < 1 || d.elite) { box(x - w / 2 - 1.5, top - 1.5, w + 3, 7, INK); box(x - w / 2, top, w * q, 4, q > 0.5 ? '#7bea86' : q > 0.25 ? '#ffd45e' : '#ff6b5e'); }
     badge(d.cls, x, top - 9, d.elite ? 5.5 : 4, i);
   }

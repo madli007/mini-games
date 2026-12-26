@@ -67,12 +67,12 @@ export function createBar({ order, keys, pause, side = 0 }) {
   });
 
   /** Kratek razlog, zakaj enote ni mogoče poslati. */
-  const short = (why, cost, gold) => (why === 'Premalo zlata' ? `še 🪙 ${Math.ceil(cost - gold)}` : why === 'Vrsta je polna' ? 'vrsta polna' : why);
+  const short = (why, cost, gold) => (why === 'Premalo zlata' ? `še 🪙 ${Math.ceil(cost - gold)}` : why === 'Vrsta je polna' ? 'vrsta polna' : why.startsWith('Največ') ? 'steza polna' : why);
 
   function update(state) {
     st = state;
     const s = me(), foe = st.sides[1 - side], E = ERAS[s.era], gold = Math.floor(s.gold / G), xp = Math.floor(s.xp / G), hard = pressure(st.t);
-    [s, foe].forEach((x, i) => { $('hp' + i).style.width = 100 * x.base / x.maxBase + '%'; html($('hpt' + i), `${x.base} / ${x.maxBase} · ${ERAS[x.era].name}`); cls($('hp' + i).parentNode, 'low', x.base * 4 < x.maxBase); });
+    [s, foe].forEach((x, i) => { $('hp' + i).style.width = 100 * x.base / x.maxBase + '%'; html($('hpt' + i), `${x.base} HP · ${ERAS[x.era].name}`); cls($('hp' + i).parentNode, 'low', x.base * 4 < x.maxBase); });
     const soon = R.pressureAt - st.t;
     html($('clock'), clock(st.t) + (hard ? `<small>zaostritev ${hard}${st.t > R.end - 1800 ? ' · konec 10:00' : ''}</small>` : soon < 600 ? `<small>zaostritev čez ${Math.ceil(soon / TPS)} s</small>` : '')); cls($('clock'), 'hot', hard);
     const n = { pehota: 0, strelec: 0, oklep: 0 }; for (const u of foe.units) n[UNITS[u.u].cls]++;
@@ -88,13 +88,13 @@ export function createBar({ order, keys, pause, side = 0 }) {
     const cheap = Math.min(...E.towers.map((k) => towerOf(s, k).cost));
     for (const i of [0, 1, 2]) {
       const b = $('t' + i), w = s.towers[i], open = i < s.slots;
-      html(b, !open ? `<span>🔒 Mesto ${i + 1}</span><small>🪙 ${R.slotCost[i]}</small>` : w ? `<img src="${icon('tower', w.k)}" alt=""><small>${towerOf(s, w.k).name}</small>` : `<span>＋ Stolp</span><small>od 🪙 ${cheap}</small>`);
+      html(b, !open ? `<span>🔒 Mesto ${i + 1}</span><small>🪙 ${R.slotCost[i]}</small>` : w ? `<img src="${icon('tower', w.k)}" alt=""><small>${towerOf(s, w.k).name}</small>` : `<span>＋ Stolp</span><small>🪙 ${cheap}+</small>`);
       cls(b, 'no', i > s.slots || (!open && check(st, { t: 'buySlot', side })) || (open && !w && gold < cheap)); cls(b, 'sel', slot === i);
     }
     if (slot >= 0) drawPick();
     const fill = (v) => `<em style="width:${Math.max(0, Math.min(20, Math.floor(20 * v))) * 5}%"></em>`, wait = Math.ceil(specialWait(st, side) / TPS);
-    html($('evolve'), E.next ? `${fill(xp / E.next)}<span>⏫ Nova doba</span><small>${xp >= E.next ? 'pripravljena' : `še ✨ ${E.next - xp}`}</small>` : '<span>Zadnja doba</span><small>odprto je vse</small>');
-    html($('special'), `${fill(1 - wait * TPS / ruleOf(s, 'specialCd'))}<span>☄️ ${specialOf(s, E.special).name}</span><small>${wait > 0 ? `čez ${wait} s` : 'pripravljeno'}</small>`);
+    html($('evolve'), E.next ? `${fill(xp / E.next)}<span><span class="em">⏫ </span>Nova doba</span><small>${xp >= E.next ? 'pripravljena' : `še ✨ ${E.next - xp}`}</small>` : '<span>Zadnja doba</span><small>odprto je vse</small>');
+    html($('special'), `${fill(1 - wait * TPS / ruleOf(s, 'specialCd'))}<span><span class="em">☄️ </span>${specialOf(s, E.special).name}</span><small>${wait > 0 ? `čez ${wait} s` : 'pripravljeno'}</small>`);
     for (const t of ['evolve', 'special']) { const no = check(st, { t, side }); cls($(t), 'no', no); cls($(t), 'go', !no); }
   }
   /** Osvetli gumb iz namiga: ['u', n] = enota, ['t0'] = gumb po id-ju, null = nobeden. */
