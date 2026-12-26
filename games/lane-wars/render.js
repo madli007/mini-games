@@ -4,7 +4,7 @@ import { unitOf, towerOf } from './mods.js';
 import { createSprites, createPen, isVehicle, COLORS, SIDES, FRAMES, INK } from './sprites.js';
 import { createScene } from './scene.js';
 import { createFx, STYLE } from './fx.js';
-import { createLutke, narisi } from './lutke.js';
+import { createLutke, narisi, poljeZa } from './lutke.js';
 import { createGibalec } from './gibalec.js';
 import { NAPAD, KLASIK, doUdarca, zamah } from './gibi.js';
 import { LIKI } from './art/liki.js';
@@ -18,8 +18,9 @@ const MAP_H = 34, MS = 1000 / TPS;                    // višina zemljevidka, ms
 export function createView(cv, { calm = false, slike = () => true } = {}) {
   const c = cv.getContext('2d'), sp = createSprites(), scene = createScene({ slike }), lutke = createLutke(SIDES), fx = createFx({ calm }), { box, line, ball, oval, round, poly } = createPen({ c });
   const prev = new Map(), seen = new Map(), lunge = new Map(), flash = new Map(), izstrel = new Map();   // ključ enote → prejšnji x · { x, y, u, side } · korak udarca · čas zadetka · korak udarca, za katerega je izstrelek že v zraku
-  const gib = createGibalec((u, side, key, drza) => sp.risba(key && `${u}${side}${key}`, (key?.startsWith('padec') && LIKI[u].poljeP) || LIKI[u].polje, (q) => narisi(q, LIKI[u], lutke.deli(u, side), drza())), { calm });
+  const gib = createGibalec((u, side, key, drza) => sp.risba(key && `${u}${side}${key}`, poljeZa(LIKI[u], key), (q) => narisi(q, LIKI[u], lutke.deli(u, side), drza())), { calm });
   const risan = (u) => slike() && lutke.ima(u), nalozeno = new Set();
+  let vrsta = [];                                       // še nepripravljene sličice
   let W = 0, H = 0, WW = 0, gy = 0, k = 1, pad = 150, cam = 0, follow = true, drag = null, len = R.length;
   let shake = 0, shakeT = 0, stop = 0, lastStop = 0, hurt = [-1e9, -1e9], fallen = null, lastPuff = 0, cur = null;
 
@@ -28,8 +29,10 @@ export function createView(cv, { calm = false, slike = () => true } = {}) {
     if (r.width < 10 || r.height < 10) return;
     W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); c.setTransform(d, 0, 0, d, 0, 0);
     k = Math.max(0.72, Math.min(W < 700 ? 1.18 : 1.65, H / 330)); pad = 108 * k + 10; WW = Math.max(W, 1500);
-    gy = Math.round(Math.min(H - MAP_H - 30, H * 0.5 + 115 * k)); fx.scale = k; sp.setScale(k * d); scene.resize({ W, WW, gy, H, k, scale: Math.min(1.5, d) }); clamp();
+    gy = Math.round(Math.min(H - MAP_H - 30, H * 0.5 + 115 * k)); fx.scale = k; sp.setScale(k * d); vrsta = []; for (const e of nalozeno) ogrej(e); scene.resize({ W, WW, gy, H, k, scale: Math.min(1.5, d) }); clamp();
   }
+  /** Sličice likov dobe pripravi vnaprej, po malem na okvir, da prvi boj ne zastane. */
+  function ogrej(era) { for (const side of [0, 1]) for (const u of ERAS[era].units) if (risan(u)) vrsta.push(...gib.ogrej(u, side, UNITS[u].speed / len * (WW - 2 * pad) / k * TPS)); }
   const clamp = () => { cam = Math.max(0, Math.min(WW - W, cam)); };
   new ResizeObserver(resize).observe(cv); resize();
 
@@ -57,7 +60,7 @@ export function createView(cv, { calm = false, slike = () => true } = {}) {
   const hold = (now, ms) => { if (!calm && now - lastStop > 900) { stop = now + ms; lastStop = now; } };
 
   /** Pred korakom simulacije: položaji za gladek prehod med koraki. */
-  function before(st) { cur = st; for (const s of st.sides) if (slike() && !nalozeno.has(s.era)) { nalozeno.add(s.era); lutke.pripravi(ERAS[s.era].units); lutke.pripraviBazo(s.era); }
+  function before(st) { cur = st; for (const s of st.sides) if (slike() && !nalozeno.has(s.era)) { nalozeno.add(s.era); lutke.pripravi(ERAS[s.era].units).then((n) => { if (n) ogrej(s.era); }); lutke.pripraviBazo(s.era); }
     prev.clear(); st.sides.forEach((s, i) => s.units.forEach((u) => prev.set(key(i, u.id), u.x))); }
 
   function events(evs, now) {
@@ -164,8 +167,8 @@ export function createView(cv, { calm = false, slike = () => true } = {}) {
     fx.shot(now, [x + dir * ox * k, y + oy * k], to, STYLE[u.u], -tau / rate);
   }
   function unit(u, i, s, f, now, foe, foeX, rate) {
-    const d = unitOf(s, u.u), id = key(i, u.id), x0 = prev.get(id) ?? u.x, x = posOf(i, x0 + (u.x - x0) * f), y = gy + 5 * k + row(u.id), moving = u.x !== x0 && !cur.over;
-    const T = cur.t - 1 + f, n = cur.over ? Infinity : doUdarca(d, u, len, foe, x0, foeX), cez = n - f, nov = risan(u.u);
+    const d = unitOf(s, u.u), id = key(i, u.id), x0 = prev.get(id) ?? u.x, nov = risan(u.u), x = posOf(i, x0 + (u.x - x0) * f) - (nov ? (i ? -1 : 1) * (d.elite ? 18 : 7) * k : 0), y = gy + 5 * k + row(u.id), moving = u.x !== x0 && !cur.over;
+    const T = cur.t - 1 + f, n = cur.over ? Infinity : doUdarca(d, u, len, foe, x0, foeX), cez = n - f;                                 // risani liki so širši, zato stojijo malo za svojo točko, da se borca ne prekrivata
     seen.set(id, { x, y, u: u.u, side: i });
     let e; const tau = nov ? gib.casNapada(id, u.u, T, cez) : casKlasik(id, T, cez);
     if (nov) {
@@ -207,6 +210,7 @@ export function createView(cv, { calm = false, slike = () => true } = {}) {
     for (const x of st.fx) if (SPECIALS[x.k].kind !== 'cona') special(x, now);
     fx.draw(c, now, gy, false); c.restore();
     map(st);
+    for (const t0 = performance.now(); vrsta.length && performance.now() - t0 < 2;) vrsta.shift()();
     if (seen.size > 300) { const live = new Set(st.sides.flatMap((s, i) => s.units.map((u) => key(i, u.id)))); for (const id of seen.keys()) if (!live.has(id)) { seen.delete(id); lunge.delete(id); flash.delete(id); izstrel.delete(id); } gib.pocisti(live); }
   }
 

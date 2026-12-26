@@ -49,7 +49,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 |---|---|---|---|---|
 | Arkana za družbo | 3/5 ([načrt](arkana-druzba/NACRT.md)) | 104 ✅ → 99 ✅ → 100 ✅ → 103 ✅ → 101 draft (101 in 102 neodvisna) | TV, turnirski večer, draft, zgodbe kart, glasba (prompti 99–103) | veliko |
 | Nočna straža | 1/18 ([načrt](nocna-straza/NACRT.md)) | **čaka odločitev A** (uporabnik): nadaljuj / popravi / opusti | prototip je v `prototypes/nocna-straza/`; po »nadaljuj« je naslednji korak »napiši sklop 2 (faze 02–06)« | — |
-| Lane wars skozi dobe | 4/12 ([načrt](lane-wars/NACRT.md)) | [04b · osnovna grafika in animacije](lane-wars/04b-grafika.md) (04 ✅) | AI slike likov, ozadij, baz in stolpov ter tekoči gibi, nato objava; igra proti AI čez pet dob s kovačnico, rudnikom in dnevnim izzivom teče v `games/lane-wars/` (`"soon"`); napisani so prompti 01–04b (do objave), sledijo steze, ljudstva, kampanja, drevo, dvoboj 1v1, grafika | srednje |
+| Lane wars skozi dobe | 4/12 ([načrt](lane-wars/NACRT.md)) | [04b · osnovna grafika in animacije](lane-wars/04b-grafika.md) (04 ✅; 1. del narejen, čaka odločitev C uporabnika) | AI slike likov, ozadij, baz in stolpov ter tekoči gibi, nato objava; igra proti AI čez pet dob s kovačnico, rudnikom in dnevnim izzivom teče v `games/lane-wars/` (`"soon"`); napisani so prompti 01–04b (do objave), sledijo steze, ljudstva, kampanja, drevo, dvoboj 1v1, grafika | srednje |
 | Vražja gostilna | 10/17 ([načrt](vrazja-gostilna/NACRT.md)) | [11 · plošča Klet](vrazja-gostilna/11-klet.md), nato po vrsti 12–13 | igra je v živo z dvanajstimi mini igrami; sledijo plošča Klet, gostje s kozmetiko in boti z značajem | srednje |
 
 ## Vsi prompti

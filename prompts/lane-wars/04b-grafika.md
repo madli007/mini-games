@@ -1,6 +1,6 @@
 # Lane wars 04b — osnovna grafika in animacije
 
-> **Stanje:** ⬜ čaka — lahko takoj (04 ✅)
+> **Stanje:** 🟡 1. del (poskus s kameno dobo) narejen v kodi, **čaka odločitev C**; slike so samo lokalno in še niso commitane
 >
 > **Priporočen effort:** `medium`; samo za ogrodje animacij (poskus) `high`, če se gib po dveh poskusih še vedno ne poveže.
 

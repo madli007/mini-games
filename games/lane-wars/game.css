@@ -96,3 +96,4 @@ svg.s{width:18px;height:18px;vertical-align:middle}small svg.s{width:12px;height
 #field:has(#hint.on) #banner{top:34%}
 .lw-body .mg-modal__actions{position:sticky;bottom:calc(-1 * var(--mg-s5));margin:10px calc(-1 * var(--mg-s5)) calc(-1 * var(--mg-s5));padding:10px var(--mg-s5) 14px;background:#15183af5;border-top:1px solid #ffffff22}
 @media (max-height:520px){.lw-body .mg-podium{min-height:0;margin:0}.lw-body .mg-podium__block{height:26px!important;padding:0}}
+#card select{min-height:44px;padding:0 10px;border-radius:8px;border:1px solid #56607a;background:#2a2f3b;color:inherit;font:inherit}

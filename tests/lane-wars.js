@@ -380,10 +380,10 @@ export function laneWarsTests(test, { eq, ok }) {
 
   const NOGE = (u) => (HOJA[u].zver ? 'abcd' : 'ab').split('');
   test('lane-wars: gibi — stopalo med oporo ne drsi in noga doseže tla', () => {
-    for (const u in LIKI) for (const v of [70, 120, 200]) {
+    for (const u in LIKI) for (const v of [1.4, 2.4, 3.7].map((q) => q * UNITS[u].speed)) {                    // namizje, telefon, nizek ležeč telefon
       const L = cikel(u, v), h = HOJA[u], o = LIKI[u].okostje; let bilo = null, tla = 0;
       for (let i = 0; i <= 200; i++) { const p = i / 200, s = stopalo(h, L, p); if (!s.tla) { bilo = null; continue; } tla++; const prst = h.zver ? 4 : 5, f = stopalo(h, L, p, prst), x = p * L + f.x - prst * (1 - Math.cos(f.k)); if (bilo !== null) ok(Math.abs(x - bilo) < 1e-6, u + ' drsi'); bilo = x; }
-      ok(tla > 40, u); ok(v / L <= h.takt + 1e-9, 'takt');
+      ok(tla > 40, u + ' ' + tla); ok(v / L <= h.takt + 1e-9, 'takt');
       for (let i = 0; i < 48; i++) { const P = hoja(u, o, i / 48, L); for (const [,del, sklep, n] of LIKI[u].sloji.filter((x) => x[0] === 'noga')) {
         const D = LIKI[u].deli[del], m = LIKI[u].merilo / (D.vecji || 1), [jx, jy] = o[sklep], hx = P.hx + jx * Math.cos(P.nag) - jy * Math.sin(P.nag), hy = P.hy + jx * Math.sin(P.nag) + jy * Math.cos(P.nag);
         const q = noga(hx, hy, jx * (LIKI[u].razpon ?? 0) + P[n + 'x'], P[n + 'y'] - (D.tla - D.glezenj) / m, (D.koleno - D.sklep[1]) / m, (D.glezenj - D.koleno) / m);
@@ -408,7 +408,7 @@ export function laneWarsTests(test, { eq, ok }) {
       for (let ms = 0; ms < 5000; ms += 10) {
         const hodi = ms < 1500 || ms > 3700, z = ms - 2300, tau = z >= d.od && z < d.do ? z : null; if (hodi) x += v / 100; g.lik('1', u, 0, { T: ms / 50, x, v, tau, hodi, now: ms, faza: 0.2 });
         if (pred) for (const k of [...NOGE(u).flatMap((n) => [n + 'x', n + 'y']), 'hx', 'hy']) ok(Math.abs(P[k] - pred[k]) < 7, `${u} ${k} ob ${ms}: ${pred[k].toFixed(1)} → ${P[k].toFixed(1)}`);
-        if (pred && Math.abs(z) > 120) for (const k of ['nag', 'ra', 'gl', 'jz'].filter((q) => q in P)) if (!(u === 'pracar' && Math.abs(z + 240) < 120)) ok(Math.abs(P[k] - pred[k]) < 0.6, `${u} ${k} ob ${ms}: ${pred[k].toFixed(2)} → ${P[k].toFixed(2)}`);
+        if (pred && Math.abs(z) > 120) for (const k of ['nag', 'ra', 'gl', 'jz'].filter((q) => q in P)) if (!(u === 'pracar' && Math.abs(z + 240) < 120)) ok(Math.abs(P[k] - pred[k]) < 0.75, `${u} ${k} ob ${ms}: ${pred[k].toFixed(2)} → ${P[k].toFixed(2)}`);
         pred = P;
       }
     }

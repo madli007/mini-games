@@ -4411,3 +4411,10 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - `games/lane-wars/` (`5a951d4`, `5d05d5c` in zaključni popravki): kovačnica in rudnik (gumb 🔨, tipke Z / X / C / M, AI vlaga po osebnosti), dnevni izziv z desetimi modifikatorji (`daily.js`, poskusi prek `cloud.js`), pripravljena in izklopljena oddaja v hub (`report.js`). Igra ostane `"soon"`.
 - Osem novih testov (35 skupaj), orodje ima nova sklopa `nalozbe` in `dnevni`. Vsi testi repoja 1499 od 1500: padla je časovna meritev karte Aluminijade, ponovljena sama uspe.
 - Zgrešeni cilji (tabela v dnevniku v `prompts/lane-wars/NACRT.md`): pozne elite AI še vedno skoraj ne kupi, Srednje proti Lahko 95 %, stolpar proti zbiralcu na Težko 23 %, sama pehota proti stalni mešanici čez vse dobe. Naslednje: faza 04b, ni začeta.
+
+## Lane wars: poskus z naslikanimi liki in gibi (serija lane-wars, faza 04b, 1. del, 26. 12. 2026)
+
+- `games/lane-wars/` (`1e36754` in zaključni popravki): liki kamene dobe iz delov (`gibi.js`, `gibalec.js`, `lutke.js`, `art/liki.js`), naslikano ozadje in baza, nastavitev »Grafika: slike / klasična«, stran za ogled `art/pregled.html`. Simulacija nespremenjena (hash `39e771c9`), igra ostane `"soon"`.
+- Slike niso commitane, dokler jih uporabnik ne potrdi (odločitev C); brez njih igra riše klasično.
+- Štirje novi testi (39 skupaj). Vsi testi repoja 1503 od 1504: padla je časovna meritev karte Aluminijade (356 ms pod obremenitvijo), ponovljena sama uspe.
+- Meritve, poraba in pomanjkljivosti: dnevnik v `prompts/lane-wars/NACRT.md`.

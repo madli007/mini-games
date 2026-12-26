@@ -160,7 +160,7 @@ export function createSprites() {
   function render(key, [x, y, w, h], paint, max = 9, rob = 1.7) {
     let e = key && cache.get(key);
     if (e) return e;
-    if (cache.size > 640) cache = new Map();                       // stare dobe sproti odpadejo
+    if (cache.size > 760) for (const k of [...cache.keys()].slice(0, 200)) cache.delete(k);                       // stare dobe sproti odpadejo
     const full = scale; scale = Math.min(scale, max);
     const W = Math.ceil(w * scale), H = Math.ceil(h * scale), mk = () => { const q = document.createElement('canvas'); q.width = W; q.height = H; return q; };
     if (!tmp || tmp.width < W || tmp.height < H) { tmp = document.createElement('canvas'); tmp.width = Math.max(W, tmp?.width || 0); tmp.height = Math.max(H, tmp?.height || 0); }
@@ -184,7 +184,7 @@ export function createSprites() {
   return {
     unit,
     /** Poljubna risba z obrobo (liki iz delov): risba(c) riše v enotah lika. */
-    risba: (key, box, risba) => render(key, box, () => risba(t.c), 2.4, 0.9),
+    risba: (key, box, risba) => render(key, box, () => risba(t.c), 2, 0.9),
     base: (era, side) => render(`baza${era}${side}`, build.BASE_BOX, () => build.base(era, SIDES[side])),
     tower: (k, side, kick) => render(`stolp${k}${side}${kick}`, build.TOWER_BOX, () => build.tower(k, kick, SIDES[side])),
     setScale(s) { if (s !== scale) { scale = s; cache = new Map(); } },

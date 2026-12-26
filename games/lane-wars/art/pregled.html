@@ -11,20 +11,20 @@ canvas{display:block;width:100%;border-radius:8px;background:#d9c795}p{margin:4p
 import { LIKI } from './liki.js';
 import { zacasniList } from './zacasni.js';
 import { createSprites, SIDES, FRAMES } from '../sprites.js';
-import { createLutke, narisi } from '../lutke.js';
+import { createLutke, narisi, poljeZa } from '../lutke.js';
 import { createGibalec } from '../gibalec.js';
 import { NAPAD, PADEC, zamah } from '../gibi.js';
 import { UNITS, RULES } from '../balance.js';
 
-const Q = new URLSearchParams(location.search), IMENA = ['kijas', 'pracar', 'zelvar', 'mamut'].filter((u) => LIKI[u]);
+const Q = new URLSearchParams(location.search), IMENA = ['kijas', 'pracar', 'zelvar', 'mamut'].filter((u) => LIKI[u] && (!Q.get('lik') || Q.get('lik') === u));
 const GIBI = { mir: 'Mirovanje', hoja: 'Hoja', napad: 'Napad', prehod: 'Hoja → napad', zadetek: 'Zadetek', padec: 'Padec' };
 const st = { hitrost: +(Q.get('hitrost') || 1), stran: +(Q.get('stran') || 0), velikost: Q.get('velikost') || 'velika', deli: Q.get('deli') || 'slike', okostje: Q.get('okostje') === '1' };
 const pravi = createLutke(SIDES), zac = createLutke(SIDES); for (const u of IMENA) zac.nastavi(u, zacasniList(LIKI[u]));
 await pravi.pripravi(IMENA);
 document.getElementById('s').textContent = `Slike: ${IMENA.filter((u) => pravi.ima(u)).map((u) => UNITS[u].name).join(', ') || 'jih ni, prikazani so začasni deli'}.`;
 const lutke = (u) => (st.deli === 'slike' && pravi.ima(u) ? pravi : zac), sprites = createSprites();
-let c, cas = 0, zadnji = 0;
-const slika = (u, side, key, drza) => sprites.risba(key && `${st.deli}${u}${side}${key}`, (key?.startsWith('padec') && LIKI[u].poljeP) || LIKI[u].polje, (c) => narisi(c, LIKI[u], lutke(u).deli(u, side), drza()));
+let c, zamrznjen = null, cas = 0, zadnji = 0;
+const slika = (u, side, key, drza) => sprites.risba(key && `${st.deli}${u}${side}${key}`, poljeZa(LIKI[u], key), (c) => narisi(c, LIKI[u], lutke(u).deli(u, side), drza()));
 const g = createGibalec(slika);
 const opcije = [['hitrost', 1, 'Normalno'], ['hitrost', 0.25, 'Četrtinska'], ['hitrost', 0, 'Ustavljeno'], ['stran', 0, 'Moja stran'], ['stran', 1, 'Nasprotnik'], ['velikost', 'velika', 'Velika'], ['velikost', 'telefon', 'Kot na telefonu'], ['deli', 'slike', 'Slike'], ['deli', 'zacasni', 'Začasni deli'], ['deli', 'klasicna', 'Klasična grafika']];
 for (const [k, v, n] of opcije) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { st[k] = v; stisk(); }; b.dataset.k = k; b.dataset.v = v; document.getElementById('o').append(b); }
@@ -33,7 +33,7 @@ const platna = IMENA.map((u) => { const h = document.createElement('h2'), cv = d
 
 /** Nariše en lik in gib ob času t (ms simulacije). */
 function eden(u, gib, t, x, y, k) {
-  const id = u + gib + st.stran, a = NAPAD[u], d = UNITS[u], v = d.speed / RULES.length * 1264 / 1.08 * 20, dir = st.stran ? -1 : 1, T = t / 50;
+  const id = u + gib + st.stran + (zamrznjen ? t : ''), a = NAPAD[u], d = UNITS[u], v = d.speed / RULES.length * 1264 / 1.08 * 20, dir = st.stran ? -1 : 1, T = t / 50;
   let e, dx = 0, rot = 0, blisk = false, alfa = 1, spust = 0;
   if (st.deli === 'klasicna') { const n = (t + 600) % (d.cd * 50) - 600, z = zamah(n); e = gib === 'hoja' ? sprites.unit(u, st.stran, 'hoja', Math.floor(t / 70) % FRAMES.hoja) : sprites.unit(u, st.stran, gib === 'napad' ? 'napad' : 'mir', gib === 'napad' ? Math.min(FRAMES.napad - 1, Math.round((1 - z) * 4)) : 0); }
   else {
@@ -61,7 +61,7 @@ function risi(t, trak) {
   });
 }
 /** Za pregled sličic: window.trak('hoja', od, korak, n) zamrzne gib ob zaporednih časih. */
-let zamrznjen = null; window.trak = (gib, od = 0, korak = 40, n = 12) => { zamrznjen = gib ? { gib, casi: Array.from({ length: n }, (_, i) => od + i * korak) } : null; risi(cas, zamrznjen); };
+window.trak = (gib, od = 0, korak = 40, n = 12) => { g.pocisti(); zamrznjen = gib ? { gib, casi: Array.from({ length: n }, (_, i) => od + i * korak) } : null; risi(cas, zamrznjen); };
 function okvir(now) { cas += Math.min(100, now - zadnji) * st.hitrost; zadnji = now; if (!zamrznjen) risi(cas); requestAnimationFrame(okvir); }
 requestAnimationFrame((t) => { zadnji = t; okvir(t); }); risi(0);
 </script></body></html>

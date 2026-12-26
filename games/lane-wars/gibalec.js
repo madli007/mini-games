@@ -2,7 +2,7 @@
 import { LIKI } from './art/liki.js';
 import { NAPAD, PADEC, cikel, hoja, mirovanje, napad, padec, zmes } from './gibi.js';
 
-const MS = 50, FAZ = 24, DIHA = 12, KORAK = 33, PREHOD = 110, UMIR = 2600;       // ms na korak simulacije, sličic hoje, dihanja, ms na sličico napada, prehod, dolžina diha
+const MS = 50, FAZ = 24, DIHA = 12, KORAK = 40, PREHOD = 110, UMIR = 2600;       // ms na korak simulacije, sličic hoje, dihanja, ms na sličico napada, prehod, dolžina diha
 const proti = (v, cilj, d) => (v < cilj ? Math.min(cilj, v + d) : Math.max(cilj, v - d));
 
 /** slika(u, stran, ključ ali null, drža) vrne sličico; brez ključa jo nariše sproti (prehodi in mešani gibi). */
@@ -31,6 +31,12 @@ export function createGibalec(slika, { calm = false } = {}) {
     },
     padec(u, side, t) { const j = Math.floor(Math.min(t, 900) / KORAK); return slika(u, side, 'padec:' + j, () => padec(u, LIKI[u].okostje, j * KORAK)); },
     trajanjePadca: PADEC,
+    /** Seznam opravil, ki vnaprej pripravijo sličice hoje, mirovanja in napada (igra jih opravi po nekaj na okvir). */
+    ogrej(u, side, v) {
+      const o = LIKI[u].okostje, L = Math.round(cikel(u, v)), a = NAPAD[u], n = (k) => Array.from({ length: k }, (_, i) => i);
+      return [...n(FAZ).map((i) => () => slika(u, side, `hoja${L}:${i}`, () => hoja(u, o, i / FAZ, L))), ...n(calm ? 1 : DIHA).map((i) => () => slika(u, side, 'mir:' + i, () => mirovanje(u, o, i / DIHA))),
+        ...n(Math.round((a.do - a.od) / KORAK)).map((i) => i + Math.round(a.od / KORAK)).map((j) => () => slika(u, side, 'napad:' + j, () => napad(u, o, j * KORAK)))];
+    },
     pocisti(ziv) { for (const id of stanja.keys()) if (!ziv?.has(id)) stanja.delete(id); },
   };
 }

@@ -68,19 +68,22 @@ export function narisi(c, L, D, P) {
       const H = [P.hx + jx * Math.cos(P.nag) - jy * Math.sin(P.nag), P.hy + jx * Math.sin(P.nag) + jy * Math.cos(P.nag)], n = noga(H[0], H[1], jx * (L.razpon ?? 0) + P[p + 'x'], P[p + 'y'] - s.pete, s.l1, s.l2);
       const cl = (i, x, y, k) => { c.save(); c.translate(x, y); c.rotate(k); put(s.cleni[i]); c.restore(); };
       cl(2, n.ax, n.ay, P[p + 'k']); cl(1, n.kx, n.ky, Math.atan2(n.ay - n.ky, n.ax - n.kx) - Math.PI / 2); cl(0, H[0], H[1], Math.atan2(n.ky - H[1], n.kx - H[0]) - Math.PI / 2);
-    } else if (vrsta === 'ud') { naTelo(); c.translate(jx, jy); c.rotate(P[p]); put(s); }
+    } else if (vrsta === 'ud') { naTelo(); c.translate(jx + (P[p + 'x'] || 0), jy); c.rotate(P[p]); put(s); }
     else if (vrsta === 'scit') { naTelo(); c.translate(jx + P.sx, jy + P.sy); c.rotate(P.sk); put(s); }
     else if (vrsta === 'jezdec') { naTelo(); c.translate(jx + P.jx, jy + P.jy); c.rotate(P.jz); put(s); }
     else if (vrsta === 'kopje') { naTelo(); c.translate(o.sedlo[0] + P.jx, o.sedlo[1] + P.jy); c.rotate(P.jz); c.translate(jx, jy); c.rotate(P.kr); c.translate(P.kx, 0); put(s); }
     else if (vrsta === 'praca') { // vrvici in kamen sta tanka, zato ju riše koda
       naTelo(); c.translate(jx, jy); c.rotate(P.ra); c.translate(o.dlan, 0); c.rotate(P.pr - P.ra - P.nag); c.lineCap = 'round';
-      for (const [w, col] of [[2.6, '#15171d'], [1.2, '#d9b27c']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(7, -2.2, 14, 0); c.moveTo(0, 0); c.quadraticCurveTo(7, 2.2, 14, 0); c.stroke(); }
-      for (const [r, col] of P.kamen > 0.5 ? [[4.4, '#15171d'], [3.4, '#b4bac4']] : [[2.4, '#15171d'], [1.5, '#8f5f36']]) { c.fillStyle = col; c.beginPath(); c.arc(14, 0, r, 0, 7); c.fill(); }
+      for (const [w, col] of [[2.6, '#15171d'], [1.2, '#d9b27c']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(5.5, -2, 11, 0); c.moveTo(0, 0); c.quadraticCurveTo(5.5, 2, 11, 0); c.stroke(); }
+      for (const [r, col] of P.kamen > 0.5 ? [[3.8, '#15171d'], [2.9, '#b4bac4']] : [[2.4, '#15171d'], [1.5, '#8f5f36']]) { c.fillStyle = col; c.beginPath(); c.arc(11, 0, r, 0, 7); c.fill(); }
     }
     c.restore();
   }
   c.restore();
 }
+
+/** Polje sličice po gibu: hoja in mirovanje sta ožja, padec širši (manj pomnilnika). */
+export const poljeZa = (L, key) => (!key ? L.polje : /^(hoja|zalet|mir)/.test(key) ? L.poljeH : key.startsWith('padec') ? L.poljeP : L.polje);
 
 /** Zbirka naloženih likov: dokler slike ni (ali je ne bo), `ima` vrne false in igra riše klasično. sides = barve strani. */
 export function createLutke(sides, slike = LIKI_IMAGES) {
