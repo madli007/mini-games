@@ -1,9 +1,10 @@
 // Lane wars: ravnovesje — boti proti botom v enem procesu (matrika osebnosti in težavnosti, enovrstne vojske, trikotnik, trajanje, moč enot).
 //   node tools/lane-wars-tune.mjs            poln zagon (~1 min)
 //   node tools/lane-wars-tune.mjs --hitro    manj partij (~20 s)
-//   --samo matrika,tezavnost,vojska,trikotnik,enote   samo izbrani sklopi · --seme 1 · --n 1.5 (faktor števila partij)
+//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,enote,hash   samo izbrani sklopi (hash = samo spodnja vrstica) · --seme 1 · --n 1.5 (faktor števila partij)
 import { RULES as R, UNITS, TOWERS, ERAS, sec } from '../games/lane-wars/balance.js';
-import { createState, step, spawn } from '../games/lane-wars/sim.js';
+import { createState, step, spawn, hashState } from '../games/lane-wars/sim.js';
+import { check } from '../games/lane-wars/commands.js';
 import { createAi, playMatch, value, PERSONAS, LEVELS } from '../games/lane-wars/ai.js';
 
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf('--' + k); return i < 0 ? d : args[i + 1]; };
@@ -90,6 +91,24 @@ if (on('tezavnost')) {
   }
 }
 
+if (on('vzorci')) {
+  /* »Igralec«, ki ves čas ponavlja isti vrstni red enot (0 pehota, 1 strelec, 2 oklep, 3 elita): nova doba takoj, napad pri dveh enotah, brez stolpov.
+     Ujame prevladujočo taktiko, ki je AI-ji med seboj ne pokažejo (najdeno v fazi 02: sama elita je premagala Težko v 100 %). */
+  const bot = (side, seq) => { let n = 0; return { think(st) {
+    const out = [], E = ERAS[st.sides[side].era];
+    if (!check(st, { t: 'evolve', side })) return [{ t: 'evolve', side }];
+    if (st.sides[1 - side].units.length > 1 && !check(st, { t: 'special', side })) out.push({ t: 'special', side });
+    const c = { t: 'train', side, u: E.units[seq[n % seq.length]] };
+    if (!check(st, c)) { out.push(c); n++; }
+    return out;
+  } }; };
+  const S = { pehota: [0], strelec: [1], oklep: [2], elita: [3], 'elita+strelec': [3, 1], 'oklep+strelec': [2, 1], 'oklep+2 strelca': [2, 1, 1], 'pehota+strelec': [0, 1], 'vse po vrsti': [2, 1, 0, 3] };
+  for (const [lv, max] of [['srednje', 75], ['tezko', 50]]) {
+    const r = Object.entries(S).map(([k, seq]) => [k, rate((s) => bot(s, seq), (s, k2, i) => createAi(s, types[(i >> 1) % 3], lv, k2), 60 * Q)]);
+    row(r.every((x) => x[1] <= max), `Ponavljanje istega proti ${LEVELS[lv].name}`, r.map((x) => x.join(' ')).join(' · '), '≤ ' + max);
+  }
+}
+
 if (on('enote')) {
   // Težko brez ene enote proti Težko z vsemi: čez 50 % pomeni, da enota škodi tistemu, ki jo kupuje.
   const out = [];
@@ -97,3 +116,5 @@ if (on('enote')) {
   row(out.every((x) => x[1] <= 53), 'Zmage Težko brez enote', out.map((x) => x.join(' ')).join(' · '), '≤ 53');
 }
 if (games) console.log(`${games} partij, ${(simMs / games).toFixed(1)} ms na partijo (${(1000 * simMs / steps).toFixed(1)} µs na korak), skupaj ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+// Vzorčna partija: hash se spremeni, če se spremeni simulacija, številka ali AI (faze samo z videzom ga morajo ohraniti).
+console.log('hash vzorčne partije: ' + hashState(playMatch(createAi(0, 'napadalec', 'tezko', 1), createAi(1, 'zbiralec', 'tezko', 2))));

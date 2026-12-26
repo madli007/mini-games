@@ -81,7 +81,7 @@ export function laneWarsTests(test, { eq, ok }) {
 
   test('lane-wars: Zalet', () => {
     const first = (x) => { const s = createState(); spawn(s, 0, 'mamut', x); spawn(s, 1, 'kijas', 4000).hp = 9999; return run(s, sec(20)).find((e) => e.e === 'hit' && e.side === 1).dmg; };
-    eq(first(0), 90); eq(first(5000), 45);
+    eq(first(0), 2 * UNITS.mamut.dmg); eq(first(5000), UNITS.mamut.dmg);
   });
 
   test('lane-wars: Ščit prestreže del strela in podaljša življenje kolone', () => {
@@ -163,7 +163,7 @@ export function laneWarsTests(test, { eq, ok }) {
     const st = createState({ mods: [[{ target: 'pehota', stat: 'hp', mul: 150 }, { target: 'pravila', stat: 'income', add: 2 }, { target: 'kamnomet', stat: 'dmg', add: 3 }, { target: 'doba:1', stat: 'cost', mul: 90 }, { target: 'scitonosa', stat: 'traits.scit', add: 10 }]] });
     eq(spawn(st, 0, 'kijas').hp, 129); eq(spawn(st, 1, 'kijas').hp, 86); eq(spawn(st, 0, 'pracar').hp, 60);
     const g = st.sides.map((s) => s.gold); step(st); eq(st.sides[0].gold - g[0], 10); eq(st.sides[1].gold - g[1], 8);
-    eq(st.sides[0].def.w.kamnomet.dmg, 10); eq(st.sides[0].def.u.vitez.cost, 256); eq(st.sides[0].def.u.scitonosa.traits.scit, 60);
+    eq(st.sides[0].def.w.kamnomet.dmg, 10); eq(st.sides[0].def.u.vitez.cost, Math.floor(UNITS.vitez.cost * 0.9)); eq(st.sides[0].def.u.scitonosa.traits.scit, 60);
     eq(UNITS.kijas.hp, 86); eq(UNITS.scitonosa.traits.scit, 50);
     let err = ''; try { createState({ mods: [[{ target: 'ni', stat: 'hp', mul: 2 }]] }); } catch (e) { err = e.message; } ok(err.includes('ni.hp'));
   });
@@ -214,5 +214,15 @@ export function laneWarsTests(test, { eq, ok }) {
     const st = createState(), a = createAi(0, 'napadalec', 'tezko', 1); st.t = R.specialCd; spawn(st, 1, 'kijas', 3000);
     const asks = () => { for (let i = 0; i < 40; i++) { if (a.think(st).some((c) => c.t === 'special')) return true; st.t++; } return false; };
     ok(!asks(), 'ena enota ni dovolj'); spawn(st, 1, 'pracar', 2650); eq(specialHits(st, 0), 2); ok(asks());
+  });
+
+  test('lane-wars: samo pošiljanje elite ne premaga Težko', () => {
+    let w = 0; const T = Object.keys(PERSONAS);
+    for (let i = 0; i < 12; i++) {
+      const st = createState(), side = i % 2, a = createAi(1 - side, T[i % 3], 'tezko', i * 7 + 2);
+      while (!st.over) { const E = ERAS[st.sides[side].era]; step(st, [{ t: 'evolve', side }, { t: 'train', side, u: E.units[3] }, ...a.think(st)]); }
+      if (st.winner === side) w++;
+    }
+    ok(w <= 4, `${w}/12`);
   });
 }
