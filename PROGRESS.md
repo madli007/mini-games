@@ -4375,3 +4375,11 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Zgrešeni trije cilji: zbiranje valov je premočno (86 %), baza pade pred 10:00 le v 76 % iger, prilagodljivi AI proti sami pehoti 53 %. Tabela, številke in odstopanja: dnevnik v `prompts/lane-wars/NACRT.md`.
 - Naslednje: **odločitev A** (uporabnik). Faza 02 ni začeta.
 - **1. krog popravkov** (`9e34c2c`): po želji uporabnika čim bližje Age of War — ena kolona, pogled od strani s kamero, brez Naprej / Drži, izkušnje samo za dobo, brezplačen posebni napad, stolpi na bazi. Baza pade v 100 % iger, srednje trajanje 5:40; zgrešena cilja: varčevanje 68 %, stolpar proti zbiralcu 79 %.
+
+## Lane wars: motor, pet dob in AI (serija lane-wars, faza 02, 26. 12. 2026)
+
+- `games/lane-wars/` (`8800797` – `6a3734e`): deterministična simulacija, 20 enot, 10 stolpov, 5 posebnih napadov, pravila Zalet, Ščit, Eksplozija, Kritje in Polje, AI (3 osebnosti × 3 težavnosti), preprost izris, `?debug=1`. V `games.json` ostane `"soon"`, v hub ne oddaja.
+- `tests/lane-wars.js` (22 testov) in `tools/lane-wars-tune.mjs` (~1 min, en proces).
+- Najdeno in popravljeno: sama elita je premagala Težko v 100 % partij; elita je zdaj 20 % dražja in 20 % šibkejša (2 %).
+- Zgrešeni cilji (tabela v dnevniku v `prompts/lane-wars/NACRT.md`): sama pehota proti stalni mešanici čez vse dobe, oklep + strelec proti Srednje (93 %), elita + strelec proti Težko (55 %), Srednje proti Lahko (92 %), tri enote tik nad mejo, Lahko ima krajše partije.
+- Ni preverjeno: pravi telefon, ležeče, tipkovnica v brskalniku, zvok, sličice na sekundo. Naslednje: faza 03 (videz in zvok), ni začeta.

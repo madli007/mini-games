@@ -1,6 +1,6 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **1/10**. Prototip je v `prototypes/lane-wars/`; po 1. krogu popravkov je predelan po vzoru Age of War. **Odločitev A: nadaljuj** (26. 12. 2026). **Na vrsti je [02 · motor](02-motor.md)**.
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **2/10**. Igra proti AI čez pet dob je v `games/lane-wars/` (preprosta grafika, `"soon"`); prototip ostane v `prototypes/lane-wars/`. **Na vrsti je [03 · videz](03-videz.md)**.
 > Napisani so prompti za faze 01–04. Prompti za 05–10 se pišejo po sklopih, ko je prejšnji sklop izveden.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
@@ -37,7 +37,7 @@ sprožiš posebni napad in z izkušnjami odpiraš nove dobe. Od kamene dobe do v
 
 ### Steza in boj
 - Steza ima položaje 0–10000 in **eno kolono** na stran. Enote se ne prehitevajo, razmik je 350; spredaj se bije prva.
-- Vsaka enota koraka do stika z nasprotnikom (300) in napade **najbližjega nasprotnika v dosegu**; če ga ni, bazo. Izjeme določajo lastnosti enot (npr. ostrostrelec).
+- Vsaka enota koraka do stika z nasprotnikom (300) in napade **najbližjega nasprotnika v dosegu**; če ga ni, bazo. Izjeme določajo lastnosti enot (ostrostrelec meri najprej na strelce v dosegu).
 - **Strelec** strelja med hojo in čez enoto pred sabo; doseg 700 pokrije eno enoto pred njim. Če strelci prevladajo, najprej zmanjšaj doseg, šele nato škodo.
 - **Razredi:** pehota premaga oklep, oklep premaga strelca, strelec premaga pehoto. Izhodišče je škoda ×1,5.
   Množitelj sam ni dovolj: trikotnik se preverja s simulacijo pri **enako porabljenem zlatu**.
@@ -47,7 +47,7 @@ sprožiš posebni napad in z izkušnjami odpiraš nove dobe. Od kamene dobe do v
 - **Zlato:** stalen dohodek in 10 % cene ubite enote. Višja nagrada je v simulacijah podaljšala igre.
 - **Izkušnje (XP v igri):** za uboje, škodo bazi, nekaj malega s časom in 20 % vrednosti **lastne izgubljene** enote, da ima zaostajajoči pot nazaj.
 - **Poraba XP:** samo za novo dobo. **Posebni napad** je brezplačen, polni se 60 s in na začetku igre še ni pripravljen.
-- **Nova doba** zamenja celotno ponudbo enot in stolpov z novo, dražjo. Stare enote na stezi, v vrsti in postavljeni stolpi ostanejo. Baza dobi +HP.
+- **Nova doba** zamenja celotno ponudbo enot in stolpov z novo, dražjo. Stare enote na stezi, v vrsti in postavljeni stolpi ostanejo. Baza dobi +200 / 300 / 400 / 500 HP.
 - **Vrsta proizvodnje:** do 5 enot, izdeluje se ena naenkrat; preklic vrne polno ceno.
 - **Stolpi:** stojijo na bazi, 3 mesta (prvo odprto, drugi dve za zlato), doseg največ 3000 od svoje baze, prodaja vrne 50 %.
 
@@ -56,7 +56,7 @@ sprožiš posebni napad in z izkušnjami odpiraš nove dobe. Od kamene dobe do v
 | Doba | Pehota · strelec · oklep · **elitna** | Novo pravilo | Sposobnost |
 |---|---|---|---|
 | Kamena | kijaš · pračar · želvar · **mamutji jezdec** | **Zalet:** po dovolj dolgem teku je prvi udarec dvojen | čreda zdrvi po stezi |
-| Srednji vek | mečevalec · lokostrelec · ščitonoša · **oklepni vitez** | **Ščit:** nosilec prestreže del strelov na enote za sabo | vrelo olje pred lastno bazo |
+| Srednji vek | mečevalec · lokostrelec · ščitonoša · **oklepni vitez** | **Ščit:** nosilec prestreže del strelov na enote ob sebi (do 500, tudi pred sabo) | vrelo olje pred lastno bazo |
 | Smodnik | sabljač · mušketir · grenadir · **poljski top** | **Eksplozija:** škoda na območju kaznuje gnečo | topovska salva, trije udarci |
 | Moderna | pešak · ostrostrelec · oklepno vozilo · **tank** | **Kritje:** enota, ki stoji, dobi manj škode od strelcev | topniški napad z dimom |
 | Vesolje | droid · laserski strelec · plazma ščitnik · **mech** | **Polje:** ščit se obnovi, če enota 3 s ni zadeta | orbitalni žarek drsi po stezi |
@@ -65,7 +65,7 @@ Pravila so splošni mehanizmi v simulaciji (`traits` v `balance.js`), ne posebna
 dobe, ne vse. Vsaka doba ima dva stolpa: hiter in šibek ter počasen z območjem.
 
 ### Konec igre in zaostritev
-- Igra se konča, ko baza (500 HP, +200 z vsako dobo) pade ali ko je izpolnjen cilj misije.
+- Igra se konča, ko baza (500 HP, z dobami do 1900) pade ali ko je izpolnjen cilj misije.
 - **Zaostritev od 5:00:** vsakih 30 s stolpi izgubijo 20 % škode, škoda enot bazam zraste za 60 %. **Dohodka ne zvišuj**, ker več zlata zastoj podaljša.
 - **Pri 10:00** zmaga stran z večjim deležem HP baze; pri izenačenju tista z več narejene škode bazi, sicer je neodločeno.
 
@@ -102,7 +102,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | 01 | [prototip](01-prototip.md) | boj z dvema dobama (po predelavi: ena kolona, pogled od strani) | — | cela partija proti AI na telefonu in namizju | ✅ | `8375847`, `9e34c2c` |
 | | **Odločitev A** | nadaljuj / popravi / opusti | 01 | | ✅ nadaljuj | |
 | **Sklop 2: igra proti AI** | | | | | | |
-| 02 | [motor](02-motor.md) | prava simulacija, 5 dob, 3 težavnosti AI, orodje za ravnovesje | A = nadaljuj | cela partija čez 5 dob s preprosto grafiko, `"soon"` | ⬜ | |
+| 02 | [motor](02-motor.md) | prava simulacija, 5 dob, 3 težavnosti AI, orodje za ravnovesje | A = nadaljuj | cela partija čez 5 dob s preprosto grafiko, `"soon"` | ✅ | `8800797` – `6a3734e` |
 | 03 | [videz in občutek](03-videz.md) | izris dob, animacije, zvok, vmesnik, namigi | 02 | igra je videti in zveni dokončana, še `"soon"` | ⬜ | |
 | 04 | [ekonomija, dnevni izziv in objava](04-ekonomija-objava.md) | kovačnica, rudnik, dnevni izziv, hub | 03 | pogoj objave (spodaj) | ⬜ | |
 | | **⏸ Odločitev B** | objava; potrdi obseg faz 05–10 | 04 | | | |
@@ -268,3 +268,36 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
   - **Preverjeno:** testi, hash in zrcalni izid; brskalnik 375×812, 812×375 in 1280×800, konzola brez napak. Cela partija prek gumbov (klikal jih je skript, zmaga proti Napadalcu v 1:37);
     druga doba, prodaja stolpa in vlečenje kamere posebej. **Ni preverjeno:** pravi telefon, zvok na posluh, sličice na sekundo, zabavnost.
   - Po odločitvi A so prompti 02, 03 in 04 usklajeni z eno kolono, brez Naprej / Drži in z brezplačnim posebnim napadom.
+- **26. 12. 2026 — faza 02, motor** (`8800797` simulacija, `8e242e0` AI, `a9a71a5` orodje, `6a3734e` vmesnik). Cela partija čez pet dob proti AI, 3 težavnosti × 3 osebnosti. Vir številk je `games/lane-wars/balance.js`.
+  - **Najpomembnejša najdba:** ponavljanje **same elite** je s številkami iz prototipa premagalo tudi Težko v **100 %** partij (vzorec 18–30), v dobri minuti. Matrika AI tega ni pokazala, ker AI-ji tako ne igrajo;
+    opaženo je bilo šele v brskalniku. Popravek: elita vseh dob stane 20 % več in ima 20 % manj HP in škode (mamut 265 zlata, 336 HP, 36 škode; vitez 340 / 560 / 61). Zdaj proti Težko zmaga v 2 %.
+    **To je edina sprememba enot prvih dveh dob**; uporabnik naj pove, ali mamut še deluje dovolj močno. Orodje ima za to nov sklop `vzorci`, testi varovalo.
+  - **Cilji** (`node tools/lane-wars-tune.mjs`, seme 1, 7680 partij, 69 s; trije krogi uglaševanja in dodaten popravek elite):
+
+    | Cilj | Meja | Izmerjeno | |
+    |---|---|---|---|
+    | Mešana vojska (šest stalnih vrstnih redov) proti enovrstni, 1. doba | ≥ 65 % | 100 / 100 / 100 | ✅ |
+    | Enako čez vse dobe | ≥ 65 % | oklep 68, **pehota 10**, strelec 100 | ❌ |
+    | Prilagodljivi AI proti enovrstni, 1. doba in vse dobe | ≥ 65 % | 100 / 100 / 100 in 95 / 98 / 100 | ✅ |
+    | Trikotnik, vseh pet dob | ≥ 60 % | 60–100 (najnižje sabljač proti grenadirju 60) | ✅ |
+    | Baza pade pred 10:00 | ≥ 90 % | 100 % na vseh težavnostih | ✅ |
+    | Srednje trajanje (Lahko · Srednje · Težko) | 5–8 min | **4:57** · 5:18 · 5:34 | Lahko ❌ |
+    | Kdor vodi pri 3:00, zmaga | 55–75 % | 65 · 62 · 64 | ✅ |
+    | Varčevanje za skupino proti sprotnemu pošiljanju | 35–65 % | 38 % | ✅ |
+    | Osebnosti (napadalec : zbiralec · napadalec : stolpar · stolpar : zbiralec) | 30–70 % | Lahko 63 · **75** · 43, Srednje 38 · 58 · 44, Težko 66 · 39 · 56 | Lahko ❌ |
+    | Srednje proti Lahko, Težko proti Srednje | 70–90 % | **92**, 85 | prvi ❌ |
+    | Dosežena doba v povprečju (Lahko · Srednje · Težko) | ≥ 4 | **3,2** · 4,2 · 4,6 | Lahko ❌ |
+    | Vsaka enota se izplača (zmage Težko brez nje) | ≤ 53 % | 17 enot v meji; **ostrostrelec 56, droid 56, laserski strelec 55** (200 partij, šum ± 3,5) | ❌ |
+    | Novo: ponavljanje istega vrstnega reda proti Srednje | ≤ 75 % | **oklep + strelec 93, oklep + 2 strelca 83**, ostalo ≤ 73 | ❌ |
+    | Novo: isto proti Težko | ≤ 50 % | **elita + strelec 55**, ostalo ≤ 42 | ❌ |
+
+    Čas ene partije v Node: 8,6 ms (1,5 µs na korak). Nova doba pride pri 2:14, 3:20, 4:15 in 5:05 (Težko).
+  - **Pomen zgrešenih:** sama pehota čez vse dobe premaga vojsko, ki se ne prilagaja, prilagodljivemu AI pa ne. Srednje premaga preprosto »oklep spredaj, strelec zadaj«, kar je tudi smiselna taktika človeka.
+    Ob kovačnici in rudniku (04) meritev ponovi.
+  - **Druge izbire:** izkušnje s časom rastejo po dobah (2, 10, 13, 16 na sekundo), pragovi 1100 / 1100 / 1100 / 1200; dohodek je ves čas 8. Vsaka doba ima dva stolpa (hiter, območni), zato mesto za stolp odpre izbiro;
+    prodaja je v istem oknu (prej dva pritiska). Kritje zmanjša škodo strelcev stoječi enoti za 25 % (pešak, oklepno vozilo). Poljski top je elitni strelec, ostala elita je oklep.
+    Skrit zavihek: igra nadoknadi do 10 s, nato počaka na pavzi.
+  - **Preverjeno:** 22 testov igre; vsi testi repoja 1478 od 1479 (padla je časovna meritev karte Aluminijade, 194 ms; ponovljena sama uspe, 57 ms). Brskalnik 375×812 in 1280×800; cela partija do 5. dobe v 6:38
+    (igral jo je skript prek gumbov pri ×4, poraz proti Težko); čisto nalaganje brez napak v konzoli. Okno brskalnika je bilo skrito, zato je sličice poganjal časovnik.
+    **Ni preverjeno:** pravi telefon, ležeče, dotik s prstom, zvok na posluh, sličice na sekundo, tipkovnica v brskalniku, zabavnost poznih dob.
+  - Hash vzorčne partije: `2bbc7579` (`node tools/lane-wars-tune.mjs --samo hash`); faza 03 ga ne sme spremeniti.

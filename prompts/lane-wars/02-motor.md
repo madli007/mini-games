@@ -1,6 +1,6 @@
 # Lane wars 02 — motor, pet dob in AI
 
-> **Stanje:** ⬜ čaka — lahko takoj (01 ✅, odločitev A = nadaljuj)
+> **Stanje:** ✅ narejeno 26. 12. 2026 (`8800797` – `6a3734e`); rezultati in zgrešeni cilji so v dnevniku v [`NACRT.md`](NACRT.md)
 >
 > **Priporočen effort:** `high` za simulacijo in teste, nato `medium` za AI, vmesnik in orodje. Edina faza do objave, kjer se `high` splača.
 

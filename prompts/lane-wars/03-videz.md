@@ -1,10 +1,11 @@
 # Lane wars 03 — videz, zvok in vmesnik
 
-> **Stanje:** ⬜ čaka na 02
+> **Stanje:** ⬜ čaka — lahko takoj (02 ✅)
 >
 > **Priporočen effort:** `medium` — veliko dela, malo negotovih odločitev.
 
-**Najprej preberi [`NACRT.md`](NACRT.md)** in zemljevid modulov v `games/lane-wars/README.md`. Simulacije v tej fazi ne spreminjaj; posneta igra iz 02 mora dati isti hash.
+**Najprej preberi [`NACRT.md`](NACRT.md)** in zemljevid modulov v `games/lane-wars/README.md`. Simulacije v tej fazi ne spreminjaj; `node tools/lane-wars-tune.mjs --samo hash` mora še vedno izpisati `2bbc7579` (če uporabnik prej naroči spremembo številk, vzemi nov hash na začetku).
+Iz 02 že obstajajo preprosti liki vseh 20 enot, 10 stolpov in 5 baz (`sprites.js`), učinki posebnih napadov (`render.js`) in izbira stolpa (`ui-bar.js`).
 
 ## Cilj
 
@@ -32,7 +33,7 @@ Igra je videti in zveni dokončana, boj pa je berljiv tudi na telefonu: igralec 
 
 ## Preverjanje
 
-- Testi igre; isti hash kot pred fazo. Posnetki vsake dobe pri 375×812, 812×375 in 1280×800, tudi z 2×20 enotami.
+- Testi igre; isti hash kot pred fazo. Iz 02 ostaja nepreverjeno: ležeče 812×375, tipkovnica v brskalniku, zvok na posluh, sličice na sekundo v vidnem oknu. Posnetki vsake dobe pri 375×812, 812×375 in 1280×800, tudi z 2×20 enotami.
 - Sličice na sekundo pri 2×20 enotah z učinki: cilj je 60 na namizju in vsaj 40 pri štirikrat upočasnjenem procesorju (orodja brskalnika); izmerjeno zapiši.
 - Test berljivosti: na posnetku telefona brez besedila ločiš tri razrede in obe strani, tudi v sivinah.
 - Partija do konca samo z dotikom in ena samo s tipkovnico; konzola brez napak.
