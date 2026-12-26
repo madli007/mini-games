@@ -1,0 +1,40 @@
+[
+  {
+    "t": "2026-12-26 14:28",
+    "asked": [
+      "kijas"
+    ],
+    "done": [
+      "kijas"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 2,
+    "usage": {
+      "h5": 2,
+      "week": 0,
+      "reset": "2026-12-26T14:57:56.000Z"
+    }
+  },
+  {
+    "t": "2026-12-26 14:42",
+    "asked": [
+      "pracar",
+      "zelvar",
+      "mamut"
+    ],
+    "done": [
+      "pracar",
+      "zelvar",
+      "mamut"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 7,
+    "usage": {
+      "h5": 9,
+      "week": 1,
+      "reset": "2026-12-26T14:57:56.000Z"
+    }
+  }
+]

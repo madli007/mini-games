@@ -1,0 +1,19 @@
+[
+  {
+    "t": "2026-12-26 14:36",
+    "asked": [
+      "doba1-baza"
+    ],
+    "done": [
+      "doba1-baza"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 3,
+    "usage": {
+      "h5": 5,
+      "week": 1,
+      "reset": "2026-12-26T14:57:56.000Z"
+    }
+  }
+]
