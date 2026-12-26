@@ -4,6 +4,7 @@
 import { RULES as R, UNITS, TOWERS, SPECIALS, ERAS, G, sec } from '../games/lane-wars/balance.js';
 import { createState, step, spawn, hashState, unitDamage, pressure } from '../games/lane-wars/sim.js';
 import { check } from '../games/lane-wars/commands.js';
+import { createAi, playMatch, specialHits, PERSONAS, LEVELS } from '../games/lane-wars/ai.js';
 
 const run = (st, n, cmds = () => []) => { const ev = []; for (let i = 0; i < n && !st.over; i++) ev.push(...step(st, cmds(st))); return ev; };
 const rich = (opts) => { const st = createState(opts); for (const s of st.sides) { s.gold = 50000 * G; s.xp = 50000 * G; } return st; };
@@ -58,7 +59,7 @@ export function laneWarsTests(test, { eq, ok }) {
     run(st, sec(3)); eq(st.sides[0].units.length, 1); eq(st.sides[1].units.length, 0);
     const r = rich(); step(r, [{ t: 'train', side: 0, u: 'kijas' }, { t: 'tower', side: 0, slot: 0, k: 'kamnomet' }, { t: 'evolve', side: 0 }]);
     const s = r.sides[0];
-    eq(s.era, 1); eq(s.base, R.baseHp + R.evolveHp); eq(s.queue[0].u, 'kijas'); eq(s.towers[0].k, 'kamnomet'); eq(s.stats.evolveAt.length, 1);
+    eq(s.era, 1); eq(s.base, R.baseHp + R.evolveHp[0]); eq(s.queue[0].u, 'kijas'); eq(s.towers[0].k, 'kamnomet'); eq(s.stats.evolveAt.length, 1);
     eq(check(r, { t: 'train', side: 0, u: 'kijas' }), 'Enota ni iz te dobe'); eq(check(r, { t: 'train', side: 0, u: 'mecevalec' }), '');
   });
 
@@ -94,7 +95,7 @@ export function laneWarsTests(test, { eq, ok }) {
 
   test('lane-wars: Eksplozija zadene sosede tarče', () => {
     const s = createState(); spawn(s, 0, 'grenadir', 5000); for (let i = 0; i < 4; i++) spawn(s, 1, 'sabljac', 4700 - 350 * i);
-    eq(step(s).filter((e) => e.e === 'hit' && e.side === 1).map((e) => `${e.id}:${e.dmg}`).sort().join(), '1:40,2:20,3:20');
+    eq(step(s).filter((e) => e.e === 'hit' && e.side === 1).map((e) => `${e.id}:${e.dmg}`).sort().join(), '1:30,2:15,3:15');
   });
 
   test('lane-wars: Kritje velja samo za stoječo enoto in samo proti strelcem', () => {
@@ -190,5 +191,28 @@ export function laneWarsTests(test, { eq, ok }) {
       ok(q.over); eq(q.t, p.t); eq(q.winner, p.winner < 0 ? -1 : 1 - p.winner);
       eq(JSON.stringify(q.sides[1]), JSON.stringify(p.sides[0])); eq(JSON.stringify(q.sides[0]), JSON.stringify(p.sides[1]));
     }
+  });
+
+  test('lane-wars: AI odigra celo partijo z vsako osebnostjo in težavnostjo, samo z veljavnimi ukazi', () => {
+    const run2 = (p, l, k) => { const st = createState(), a = createAi(0, p, l, k), b = createAi(1, 'napadalec', l, k + 1);
+      while (!st.over) { const c = a.think(st); for (const x of c) eq(check(st, x), '', JSON.stringify(x)); step(st, [...c, ...b.think(st)]); } return st; };
+    for (const p in PERSONAS) for (const l in LEVELS) { const st = run2(p, l, 3); ok(st.sides[0].stats.spent > 300, p + l); eq(hashState(st), hashState(run2(p, l, 3)), 'isto seme, ista partija'); }
+  });
+
+  test('lane-wars: AI ne vidi nasprotnikovega zlata, izkušenj in vrste', () => {
+    for (const p in PERSONAS) {
+      const a = createAi(0, p, 'tezko', 9), b = createAi(0, p, 'tezko', 9), foe = createAi(1, 'zbiralec', 'srednje', 4), st = createState();
+      while (!st.over) { const spy = JSON.parse(JSON.stringify(st)); Object.assign(spy.sides[1], { gold: 1e7, xp: 1e7, queue: [{ u: 'kijas', lane: 0, left: 9 }], specialAt: 0, stats: {} });
+        const c = a.think(st); eq(JSON.stringify(b.think(spy)), JSON.stringify(c)); step(st, [...c, ...foe.think(st)]); }
+    }
+  });
+
+  test('lane-wars: težja stopnja premaga lažjo, Težko sproži posebni napad na skupino', () => {
+    const T = Object.keys(PERSONAS);
+    for (const [hi, lo] of [['srednje', 'lahko'], ['tezko', 'srednje']]) { let w = 0; const n = 60;
+      for (let i = 0; i < n; i++) { const s = i % 2, A = createAi(s, T[i % 3], hi, i * 7 + 1), B = createAi(1 - s, T[(i >> 1) % 3], lo, i * 7 + 2); if (playMatch(s ? B : A, s ? A : B).winner === s) w++; } ok(w >= n * 0.6, `${hi}: ${w}/${n}`); }
+    const st = createState(), a = createAi(0, 'napadalec', 'tezko', 1); st.t = R.specialCd; spawn(st, 1, 'kijas', 3000);
+    const asks = () => { for (let i = 0; i < 40; i++) { if (a.think(st).some((c) => c.t === 'special')) return true; st.t++; } return false; };
+    ok(!asks(), 'ena enota ni dovolj'); spawn(st, 1, 'pracar', 2650); eq(specialHits(st, 0), 2); ok(asks());
   });
 }

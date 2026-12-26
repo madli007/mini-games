@@ -8,9 +8,10 @@ export const RULES = {
   length: 10000, gap: 350, contact: 300, cap: 20, queue: 5,
   startGold: 150, income: 8,        // na sekundo
   killGold: 10,                     // % cene ubite enote
-  baseHp: 500, evolveHp: 200,
+  baseHp: 500,
+  evolveHp: [200, 300, 400, 500],   // dodatek bazi ob 2., 3., 4. in 5. dobi
   classMul: 150, eraBonus: 10,      // %
-  xpTime: [2, 6, 8, 10, 0],         // na sekundo, po dobi: poznejše dobe pridejo hitreje
+  xpTime: [2, 10, 13, 16, 0],         // na sekundo, po dobi: poznejše dobe pridejo hitreje
   xpKill: 40, xpLoss: 35,           // % cene enote
   xpBase: 50,                       // % škode bazi
   specialCd: sec(60),               // posebni napad je brezplačen, omejuje ga čas
@@ -47,7 +48,7 @@ export const UNITS = {
   vitez: { name: 'Oklepni vitez', era: 1, ...X, cost: 285, hp: 700, dmg: 76, traits: { zalet: 1500 } },
   sabljac: { name: 'Sabljač', era: 2, ...P, cost: 80, hp: 230, dmg: 38 },
   musketir: { name: 'Mušketir', era: 2, ...S, cost: 100, hp: 160, dmg: 56 },
-  grenadir: { name: 'Grenadir', era: 2, ...O, cost: 160, hp: 520, dmg: 40, traits: { eksplozija: 800 } },
+  grenadir: { name: 'Grenadir', era: 2, ...O, cost: 160, hp: 500, dmg: 30, traits: { eksplozija: 800 } },
   top: { name: 'Poljski top', era: 2, ...X, cls: 'strelec', cost: 350, hp: 800, dmg: 130, cd: 40, range: 1000, speed: 44, traits: { eksplozija: 800 } },
   pesak: { name: 'Pešak', era: 3, ...P, cost: 95, hp: 350, dmg: 58, traits: { kritje: 25 } },
   ostrostrelec: { name: 'Ostrostrelec', era: 3, ...S, cost: 120, hp: 245, dmg: 85, range: 1050, traits: { ostro: 1 } },
@@ -65,12 +66,12 @@ export const TOWERS = {
   skalomet: { name: 'Skalomet', era: 0, cost: 110, dmg: 19, cd: 60, range: 3000, area: 800 },
   strelnica: { name: 'Strelni stolp', era: 1, cost: 110, dmg: 11, cd: 20, range: 3000 },
   katapult: { name: 'Katapult', era: 1, cost: 150, dmg: 31, cd: 60, range: 3000, area: 800 },
-  musketni: { name: 'Mušketni stolp', era: 2, cost: 140, dmg: 17, cd: 20, range: 3000 },
-  moznar: { name: 'Možnar', era: 2, cost: 190, dmg: 48, cd: 60, range: 3000, area: 800 },
-  strojnica: { name: 'Strojnica', era: 3, cost: 170, dmg: 13, cd: 10, range: 3000 },
-  havbica: { name: 'Havbica', era: 3, cost: 230, dmg: 73, cd: 60, range: 3000, area: 800 },
-  laserski: { name: 'Laserski stolp', era: 4, cost: 200, dmg: 20, cd: 10, range: 3000 },
-  ionski: { name: 'Ionski top', era: 4, cost: 270, dmg: 112, cd: 60, range: 3000, area: 800 },
+  musketni: { name: 'Mušketni stolp', era: 2, cost: 140, dmg: 23, cd: 20, range: 3000 },
+  moznar: { name: 'Možnar', era: 2, cost: 190, dmg: 64, cd: 60, range: 3000, area: 800 },
+  strojnica: { name: 'Strojnica', era: 3, cost: 170, dmg: 18, cd: 10, range: 3000 },
+  havbica: { name: 'Havbica', era: 3, cost: 230, dmg: 100, cd: 60, range: 3000, area: 800 },
+  laserski: { name: 'Laserski stolp', era: 4, cost: 200, dmg: 28, cd: 10, range: 3000 },
+  ionski: { name: 'Ionski top', era: 4, cost: 270, dmg: 155, cd: 60, range: 3000, area: 800 },
 };
 
 /* kind: val = gre čez stezo in vsako enoto zadene enkrat · cona = pred lastno bazo · salva = udarci na čelo nasprotnika ·
@@ -85,8 +86,8 @@ export const SPECIALS = {
 
 export const ERAS = [
   { name: 'Kamena doba', units: ['kijas', 'pracar', 'zelvar', 'mamut'], towers: ['kamnomet', 'skalomet'], special: 'creda', next: 1100 },
-  { name: 'Srednji vek', units: ['mecevalec', 'lokostrelec', 'scitonosa', 'vitez'], towers: ['strelnica', 'katapult'], special: 'olje', next: 1200 },
-  { name: 'Doba smodnika', units: ['sabljac', 'musketir', 'grenadir', 'top'], towers: ['musketni', 'moznar'], special: 'salva', next: 1300 },
-  { name: 'Moderna doba', units: ['pesak', 'ostrostrelec', 'vozilo', 'tank'], towers: ['strojnica', 'havbica'], special: 'topnistvo', next: 1400 },
+  { name: 'Srednji vek', units: ['mecevalec', 'lokostrelec', 'scitonosa', 'vitez'], towers: ['strelnica', 'katapult'], special: 'olje', next: 1100 },
+  { name: 'Doba smodnika', units: ['sabljac', 'musketir', 'grenadir', 'top'], towers: ['musketni', 'moznar'], special: 'salva', next: 1100 },
+  { name: 'Moderna doba', units: ['pesak', 'ostrostrelec', 'vozilo', 'tank'], towers: ['strojnica', 'havbica'], special: 'topnistvo', next: 1200 },
   { name: 'Vesoljska doba', units: ['droid', 'laser', 'plazma', 'mech'], towers: ['laserski', 'ionski'], special: 'zarek', next: 0 },
 ];

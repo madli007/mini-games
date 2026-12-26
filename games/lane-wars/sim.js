@@ -50,7 +50,7 @@ function apply(st, c, ev) {
   } else if (c.t === 'buySlot') {
     pay(R.slotCost[s.slots]); s.slots++;
   } else if (c.t === 'evolve') {
-    const hp = ruleOf(s, 'evolveHp');
+    const hp = R.evolveHp[s.era];
     s.xp -= era.next * G; s.era++; s.base += hp; s.maxBase += hp; s.stats.evolveAt.push(st.t);
     ev.push({ e: 'evolve', side: c.side, era: s.era });
   } else if (c.t === 'special') {
