@@ -31,6 +31,6 @@ Naredi vrh in karte enot v pravi igri, pošlji posnetka za telefon in namizje te
 ## Preverjanje
 - 375×812, 812×375, 1280×800: nič odrezano, gumbi vsaj 44 px, steza ne dobi manj prostora kot zdaj.
 - Vse tipke, dotik, dolg pritisk, `aria` oznake in razlogi za zavrnitev delujejo; razredi in strani ločljivi tudi brez barv; `prefers-reduced-motion`.
-- Vmesnik ne osvežuje DOM-a vsako sličico; vsaj 40 sličic na sekundo pri 2×20 enotah in 4× upočasnjenem procesorju. Klasična grafika še deluje, konzola čista, testi igre in enkrat vsi testi repoja.
+- Vmesnik ne osvežuje DOM-a vsako sličico; vsaj 40 sličic na sekundo pri 2×20 enotah in 4× upočasnjenem procesorju. Klasična grafika še deluje, konzola čista, testi igre. **Vseh testov repoja ne poganjaj** (uporabnik): samo `node tests/run-node.mjs lane-wars` in `art`, če spremeniš slike; ob spremembi v `shared/` še testi tega, na kar vpliva.
 
 Dnevnik, stanja, `PROGRESS.md`, commit brez pusha.
