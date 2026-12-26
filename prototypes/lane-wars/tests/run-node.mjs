@@ -26,34 +26,36 @@ if (!process.argv.includes('--sim')) {
   run(st, sec(3)); ok(st.sides[0].units.length === 1 && st.sides[1].units.length === 0, 'enota je izdelana');
 
   st = createState(); for (let i = 0; i < 5; i++) spawn(st, 0, 'kijas');
-  ok(st.sides[0].units.map((a) => a.row).join('') === '01201', 'nova enota gre v najbolj prazno vrsto');
-  run(st, 60); const r0 = st.sides[0].units.filter((a) => a.row === 0);
-  ok(Math.abs(r0[0].x - r0[1].x) >= R.gap, 'razmik v vrsti');
-
-  st = createState(); st.sides[0].stance = 'drzi'; spawn(st, 0, 'kijas'); spawn(st, 0, 'kijas', 3100);
-  run(st, sec(8)); const xs = st.sides[0].units.map((a) => a.x);
-  ok(xs[1] === R.rally && xs[0] > 6000, 'Drži ustavi na zbirališču, enote mimo njega gredo naprej', xs.join());
-  step(st, [{ t: 'stance', side: 0, mode: 'naprej' }]);
-  ok(check(st, { t: 'stance', side: 0, mode: 'drzi' }) !== '', 'med menjavama ukaza mine 3 s');
+  run(st, 200); const c = st.sides[0].units.map((a) => a.x);
+  ok(c.length === 5 && c.every((x, i) => !i || c[i - 1] - x >= R.gap), 'ena kolona z razmikom', c.join());
+  st = createState(); spawn(st, 0, 'kijas', 5000); spawn(st, 0, 'pracar', 4650); spawn(st, 0, 'kijas', 4300); spawn(st, 1, 'zelvar', 4700);
+  const who = new Set(run(st, 20).filter((e) => e.e === 'attack' && e.side === 0).map((e) => e.id));
+  ok(who.has(1) && who.has(2) && !who.has(3), 'spredaj se bije prva enota, strelec strelja čez njo', [...who].join());
 
   ok(unitDamage('kijas', 'zelvar') === 21 && unitDamage('kijas', 'pracar') === 14 && unitDamage('mecevalec', 'kijas') === 26, 'razredi in bonus dobe');
 
-  const first = (x) => { const s = createState(); spawn(s, 0, 'mamut', x); spawn(s, 1, 'kijas', R.length - 6000); s.sides[1].units[0].hp = 9999; s.sides[1].stance = 'drzi';
+  const first = (x) => { const s = createState(); spawn(s, 0, 'mamut', x); spawn(s, 1, 'kijas', R.length - 6000); s.sides[1].units[0].hp = 9999;
     return run(s, sec(20)).find((e) => e.e === 'hit' && e.side === 1); };
   ok(first(0).dmg === 90 && first(5000).dmg === 45, 'Zalet: dvojen prvi udarec le po dolgem teku');
 
-  const shot = (gap) => { const s = createState(); spawn(s, 0, 'lokostrelec', 7000, 0); spawn(s, 1, 'mecevalec', 2300, 1); spawn(s, 1, 'scitonosa', 2300 - gap, 0);
+  const shot = (gap) => { const s = createState(); spawn(s, 0, 'lokostrelec', 7000); spawn(s, 1, 'mecevalec', 2300); spawn(s, 1, 'scitonosa', 2300 - gap);
     return step(s).filter((e) => e.e === 'hit' && e.side === 1).map((e) => `${e.id}${e.shield ? 's' : ''}`).sort().join(' '); };
   ok(shot(300) === '1 2s' && shot(900) === '1', 'Ščit prestreže del strela na soborca ob sebi', `${shot(300)} | ${shot(900)}`);
   st = rich(); step(st, [{ t: 'evolve', side: 0 }]);
   ok(st.sides[0].era === 1 && st.sides[0].base === R.baseHp + R.evolveHp && st.sides[0].xp < 5000 * G && check(st, { t: 'evolve', side: 0 }) === 'Zadnja doba', 'nova doba');
-  st = rich(); for (let i = 0; i < 6; i++) spawn(st, 1, 'pracar', 5000 - i * 100).hp = 40;
+  st = rich(); ok(check(st, { t: 'special', side: 0 }) !== '', 'posebni napad na začetku še ni pripravljen');
+  st.t = R.specialCd; const xp0 = st.sides[0].xp; for (let i = 0; i < 6; i++) spawn(st, 1, 'pracar', 5000 - i * 350).hp = 40;
   step(st, [{ t: 'special', side: 0 }]); run(st, sec(6)); ok(st.sides[1].units.length === 0, 'čreda pomete pračarje');
-  ok(check(st, { t: 'special', side: 0 }) === 'Sposobnost se še polni', 'odmor sposobnosti');
-  st = rich(); step(st, [{ t: 'tower', side: 0, slot: 0 }]); spawn(st, 1, 'kijas', 7000); run(st, sec(2));
+  ok(st.sides[0].xp > xp0, 'posebni napad je brezplačen');
+  ok(check(st, { t: 'special', side: 0 }) !== '', 'odmor posebnega napada');
+  st = rich(); step(st, [{ t: 'tower', side: 0, slot: 0 }]); spawn(st, 1, 'kijas', 7000); run(st, sec(1));
   ok(st.sides[1].units[0].hp < UNITS.kijas.hp && st.sides[0].base === R.baseHp, 'stolp strelja na enoto v dosegu');
+  st = rich(); const g0 = st.sides[0].gold;
+  ok(check(st, { t: 'tower', side: 0, slot: 1 }) === 'Mesto še ni odprto', 'drugo mesto je treba dokupiti');
+  step(st, [{ t: 'buySlot', side: 0 }, { t: 'tower', side: 0, slot: 1 }, { t: 'sell', side: 0, slot: 1 }]);
+  ok(st.sides[0].gold === g0 + (R.income - R.slotCost[1] - TOWERS.kamnomet.cost / 2) * G - R.income * (G - 1), 'dokup mesta in prodaja za polovico', st.sides[0].gold - g0);
   ok(pressure(sec(299)) === 0 && pressure(sec(300)) === 1 && pressure(sec(330)) === 2, 'zaostritev po 30 s');
-  st = createState(); st.sides[1].base = 900; run(st, R.end); ok(st.over && st.reason === 'cas' && st.winner === 0, 'konec pri 10:00 po deležu baze');
+  st = createState(); st.sides[1].base = 400; run(st, R.end); ok(st.over && st.reason === 'cas' && st.winner === 0, 'konec pri 10:00 po deležu baze');
 
   // Determinizem, kopija sredi igre in zamenjava strani.
   const play = (n, copyAt) => { let s = createState(); const a = createAi(0, 'zbiralec', 3), c = createAi(1, 'stolpar', 4);
@@ -79,8 +81,8 @@ if (!process.argv.includes('--sim')) {
 
   /** Spopad: isto zlato, vojski korakata druga proti drugi. */
   const duel = (ua, ub, gold, k) => { const st = createState(); st.sides[0].gold = st.sides[1].gold = -1e9;
-    [ua, ub].forEach((u, i) => { for (let n = Math.min(R.cap, Math.round(gold / UNITS[u].cost)), j = 0; j < n; j++) spawn(st, i, u, 3000 - Math.floor(j / 3) * 350 + (j * 37 + k * 53 + i * 19) % 90); });
-    while (st.sides[0].units.length && st.sides[1].units.length && st.t < sec(120)) step(st);
+    [ua, ub].forEach((u, i) => { for (let n = Math.min(R.cap, Math.round(gold / UNITS[u].cost)), j = 0; j < n; j++) spawn(st, i, u, 4000 - j * 350 - (k * 53 + i * 19) % 90); });
+    while (st.sides[0].units.length && st.sides[1].units.length && st.t < sec(240)) step(st);
     return st.sides[0].units.length ? 1 : 0; };
   for (const e of [0, 1]) {
     const of = (c) => ERAS[e].units.find((u) => UNITS[u].cls === c); const out = [];
@@ -101,11 +103,11 @@ if (!process.argv.includes('--sim')) {
   row('Baza pade pred 10:00', `${pct(fell, n)} %`, '≥ 90', fell / n >= 0.9);
   row('Srednje trajanje', `${mmss(med(dur))} (10–90 %: ${mmss([...dur].sort((x, y) => x - y)[Math.floor(n * 0.1)])}–${mmss([...dur].sort((x, y) => x - y)[Math.floor(n * 0.9)])})`, '5–8 min', med(dur) >= 300 && med(dur) <= 480);
   row('Kdor vodi pri 3:00, zmaga', `${pct(led, ledN)} %`, '55–75', led / ledN >= 0.55 && led / ledN <= 0.75);
-  const xp = types.map((t) => [t, rate((s, k) => createAi(s, t, k, { xp: 'doba' }), (s, k) => createAi(s, t, k, { xp: 'sposobnost' }))]), xm = xp.reduce((x, y) => x + y[1], 0) / 3;
-  row('»Najprej doba« proti »najprej sposobnost«', `${Math.round(xm)} % (${xp.map((x) => x.join(' ')).join(', ')})`, '40–60', xm >= 40 && xm <= 60);
-  const wave = rate((s, k) => createAi(s, 'zbiralec', k), (s, k) => createAi(s, 'napadalec', k), 2 * N);
-  row('Zbiranje valov proti nenehnemu napadu', `${wave} %`, '45–65', wave >= 45 && wave <= 65);
+  const wave = rate((s, k) => createAi(s, 'zbiralec', k, { noTowers: true }), (s, k) => createAi(s, 'napadalec', k, { noTowers: true }), 2 * N);
+  row('Varčevanje za skupino proti sprotnemu pošiljanju (brez stolpov)', `${wave} %`, '35–65', wave >= 35 && wave <= 65);
+  const duo = Object.entries(wins).map(([k, w]) => [k, pct(...w)]);
+  row('Vsak tip AI proti drugemu', duo.map(([k, w]) => `${k} ${w}`).join(' · '), '30–70', duo.every((x) => x[1] >= 30 && x[1] <= 70));
   for (const r of rows) console.log(`${r[0]} ${r[1]}: ${r[2]}  [cilj ${r[3]}]`);
-  console.log(`   pari: ${Object.entries(wins).map(([k, w]) => `${k} ${pct(...w)} %`).join(' · ')}; nova doba srednje ${mmss(med(evo))}; ${n} partij, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  console.log(`   nova doba srednje ${mmss(med(evo))}; ${n} partij, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }
 process.exitCode = bad ? 1 : 0;

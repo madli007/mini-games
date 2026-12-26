@@ -4,23 +4,18 @@ import { RULES as R, UNITS, TOWERS, SPECIALS, ERAS, BEATS, SHIELD_REACH, TPS, G 
 
 const newSide = () => ({
   base: R.baseHp, maxBase: R.baseHp, gold: R.startGold * G, xp: 0, era: 0, faction: null,
-  stance: 'naprej', stanceAt: -R.stanceCd, specialAt: -R.specialCd,
-  queue: [], towers: Array(R.slots).fill(null), units: [], nid: 1,
-  stats: { baseDmg: 0, kills: 0, lost: 0, spent: 0, specials: 0, evolveAt: 0, holds: 0 },
+  specialAt: 0,
+  queue: [], slots: 1, towers: R.slotCost.map(() => null), units: [], nid: 1,
+  stats: { baseDmg: 0, kills: 0, lost: 0, spent: 0, specials: 0, evolveAt: 0 },
 });
 
 export function createState(opts = {}) {
   return { t: 0, seed: opts.seed || 1, over: false, winner: null, reason: '', sides: [newSide(), newSide()], fx: [] };
 }
 
-export function spawn(st, side, u, x = 0, row = -1) {
+export function spawn(st, side, u, x = 0) {
   const s = st.sides[side];
-  if (row < 0) {
-    const n = Array(R.rows).fill(0);
-    for (const a of s.units) n[a.row]++;
-    row = n.indexOf(Math.min(...n));
-  }
-  const unit = { id: s.nid++, u, lane: 0, row, x, hp: UNITS[u].hp, cd: 0, run: 0 };
+  const unit = { id: s.nid++, u, lane: 0, x, hp: UNITS[u].hp, cd: 0, run: 0 };
   s.units.push(unit);
   return unit;
 }
@@ -37,20 +32,19 @@ export function check(st, c) {
       return s.gold < UNITS[c.u].cost * G ? 'Premalo zlata' : '';
     case 'cancel': return s.queue[c.slot] ? '' : 'Mesto v vrsti je prazno';
     case 'tower': {
-      if (!(c.slot >= 0 && c.slot < R.slots)) return 'Ni takega mesta';
-      if (s.towers[c.slot]?.k === era.tower) return 'Mesto je zasedeno';
+      if (!(c.slot >= 0 && c.slot < s.slots)) return 'Mesto še ni odprto';
+      if (s.towers[c.slot]) return 'Mesto je zasedeno';
       return s.gold < TOWERS[era.tower].cost * G ? 'Premalo zlata' : '';
     }
+    case 'sell': return s.towers[c.slot] ? '' : 'Tu ni stolpa';
+    case 'buySlot':
+      if (s.slots >= R.slotCost.length) return 'Vsa mesta so odprta';
+      return s.gold < R.slotCost[s.slots] * G ? 'Premalo zlata' : '';
     case 'evolve':
       if (!era.next) return 'Zadnja doba';
       return s.xp < era.next * G ? 'Premalo izkušenj' : '';
     case 'special':
-      if (st.t - s.specialAt < R.specialCd) return 'Sposobnost se še polni';
-      return s.xp < era.specialXp * G ? 'Premalo izkušenj' : '';
-    case 'stance':
-      if (c.mode !== 'naprej' && c.mode !== 'drzi') return 'Neznan ukaz';
-      if (c.mode === s.stance) return 'Že velja';
-      return st.t - s.stanceAt < R.stanceCd ? 'Počakaj trenutek' : '';
+      return st.t - s.specialAt < R.specialCd ? 'Posebni napad se še polni' : '';
     default: return 'Neznan ukaz';
   }
 }
@@ -68,27 +62,29 @@ function apply(st, c, ev) {
     s.gold -= TOWERS[era.tower].cost * G; s.stats.spent += TOWERS[era.tower].cost;
     s.towers[c.slot] = { k: era.tower, cd: 0 };
     ev.push({ e: 'tower', side: c.side, slot: c.slot });
+  } else if (c.t === 'sell') {
+    s.gold += Math.floor(TOWERS[s.towers[c.slot].k].cost * R.sell * G / 100);
+    s.towers[c.slot] = null;
+  } else if (c.t === 'buySlot') {
+    s.gold -= R.slotCost[s.slots] * G; s.stats.spent += R.slotCost[s.slots]; s.slots++;
   } else if (c.t === 'evolve') {
     s.xp -= era.next * G; s.era++; s.base += R.evolveHp; s.maxBase += R.evolveHp; s.stats.evolveAt = st.t;
     ev.push({ e: 'evolve', side: c.side });
   } else if (c.t === 'special') {
-    s.xp -= era.specialXp * G; s.specialAt = st.t; s.stats.specials++;
+    s.specialAt = st.t; s.stats.specials++;
     st.fx.push({ k: era.special, side: c.side, x: 0, left: SPECIALS[era.special].ticks || 0, hit: [] });
     ev.push({ e: 'special', side: c.side, k: era.special });
-  } else if (c.t === 'stance') {
-    s.stance = c.mode; s.stanceAt = st.t;
-    if (c.mode === 'drzi') s.stats.holds++;
   }
 }
 
 /** Stopnja zaostritve: 0 pred 5:00, nato +1 vsakih 30 s. */
 export const pressure = (t) => (t < R.pressureAt ? 0 : 1 + Math.floor((t - R.pressureAt) / R.pressureEvery));
 
-/** Najbližji nasprotnik: tisti, ki je prišel najdlje; pri enaki razdalji najprej ista vrsta, nato starejši. */
-function nearest(units, row) {
+/** Najbližji nasprotnik: tisti, ki je prišel najdlje; pri enaki razdalji starejši. */
+function nearest(units) {
   let best = null;
   for (const b of units) {
-    if (!best || b.x > best.x || (b.x === best.x && b.row === row && best.row !== row)) best = b;
+    if (!best || b.x > best.x) best = b;
   }
   return best;
 }
@@ -124,10 +120,11 @@ export function step(st, commands = []) {
     const s = st.sides[i], foe = st.sides[1 - i];
     for (const a of s.units) {
       if (a.cd > 0) a.cd--;
-      const d = UNITS[a.u], b = nearest(foe.units, a.row);
+      const d = UNITS[a.u], b = nearest(foe.units);
+      // Vsi hodijo do stika; strelec med hojo že strelja.
+      if (R.length - a.x - (b ? b.x : 0) <= R.contact) engaged[i].add(a.id);
       const onUnit = b && R.length - a.x - b.x <= d.range;
       if (!onUnit && R.length - a.x > d.range) continue;
-      engaged[i].add(a.id);
       if (a.cd > 0) continue;
       a.cd = d.cd;
       const charge = d.traits?.zalet && a.run >= d.traits.zalet;
@@ -153,7 +150,7 @@ export function step(st, commands = []) {
     s.towers.forEach((w, slot) => {
       if (!w) return;
       if (w.cd > 0) w.cd--;
-      const d = TOWERS[w.k], b = nearest(foe.units, 0);
+      const d = TOWERS[w.k], b = nearest(foe.units);
       if (w.cd > 0 || !b || R.length - b.x > d.range) return;
       w.cd = d.cd;
       const dmg = Math.floor(d.dmg * Math.max(0, 100 - press * R.pressureTower) / 100);
@@ -194,20 +191,20 @@ export function step(st, commands = []) {
     s.units = s.units.filter((a) => a.hp > 0);
   }
 
-  // Premik: od sprednje enote nazaj, enota pred njo v isti vrsti jo ovira.
+  // Premik: od sprednje enote nazaj, enota pred njo jo ovira.
   for (let i = 0; i < 2; i++) {
-    const s = st.sides[i], front = Array(R.rows).fill(Infinity);
+    const s = st.sides[i];
+    let front = Infinity;
     s.units.sort((a, b) => b.x - a.x || a.id - b.id);
     for (const a of s.units) {
       let to = a.x;
       if (!engaged[i].has(a.id)) {
         to = a.x + UNITS[a.u].speed;
-        if (s.stance === 'drzi' && a.x <= R.rally) to = Math.min(to, R.rally);
-        to = Math.max(a.x, Math.min(to, front[a.row] - R.gap));
+        to = Math.max(a.x, Math.min(to, front - R.gap));
         if (to === a.x) a.run = 0; else a.run += to - a.x;
       }
       a.x = to;
-      front[a.row] = to;
+      front = to;
     }
   }
   finish(st, ev);
