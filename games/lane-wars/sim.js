@@ -1,0 +1,277 @@
+// LANE WARS — sim.js: čista deterministična simulacija (createState, step, hashState): 20 korakov na sekundo, cela števila, stanje je JSON.
+// Položaj enote `x` je razdalja od LASTNE baze, zato sta strani povsem enakovredni.
+import { RULES as R, ERAS, BEATS, TPS, G } from './balance.js';
+import { resolveMods, unitOf, towerOf, specialOf, ruleOf } from './mods.js';
+import { check } from './commands.js';
+
+function newSide(mods, faction) {
+  const s = { def: resolveMods(mods), faction, nid: 1 };
+  const hp = ruleOf(s, 'baseHp');
+  return Object.assign(s, {
+    base: hp, maxBase: hp, gold: ruleOf(s, 'startGold') * G, xp: 0, era: 0, specialAt: 0,
+    queue: [], slots: 1, towers: R.slotCost.map(() => null), units: [],
+    stats: { baseDmg: 0, kills: 0, lost: 0, spent: 0, specials: 0, evolveAt: [] },
+  });
+}
+
+/** opts: { seed, lanes: [{ len }], goals: [{ t }], mods: [spremembe strani 0, strani 1], factions } */
+export function createState(opts = {}) {
+  return {
+    t: 0, seed: opts.seed || 1, over: false, winner: null, reason: '',
+    lanes: (opts.lanes || [{ len: R.length }]).map((l) => ({ ...l })), goals: (opts.goals || [{ t: 'baza' }]).map((g) => ({ ...g })),
+    sides: [0, 1].map((i) => newSide(opts.mods?.[i], opts.factions?.[i] ?? null)), fx: [],
+  };
+}
+
+/** Postavi enoto na stezo (proizvodnja, testi, pozneje misije). */
+export function spawn(st, side, u, x = 0, lane = 0) {
+  const s = st.sides[side], d = unitOf(s, u);
+  const a = { id: s.nid++, u, lane, x, hp: d.hp, cd: 0, run: 0, still: 0 };
+  if (d.traits?.polje) { a.sh = d.traits.polje; a.hitAt = 0; }
+  s.units.push(a);
+  return a;
+}
+
+function apply(st, c, ev) {
+  if (check(st, c)) return;
+  const s = st.sides[c.side], era = ERAS[s.era];
+  const pay = (n) => { s.gold -= n * G; s.stats.spent += n; };
+  if (c.t === 'train') {
+    const d = unitOf(s, c.u);
+    pay(d.cost); s.queue.push({ u: c.u, lane: c.lane || 0, left: d.build });
+  } else if (c.t === 'cancel') {
+    pay(-unitOf(s, s.queue.splice(c.slot, 1)[0].u).cost);
+  } else if (c.t === 'tower') {
+    pay(towerOf(s, c.k).cost); s.towers[c.slot] = { k: c.k, cd: 0 };
+    ev.push({ e: 'tower', side: c.side, slot: c.slot });
+  } else if (c.t === 'sell') {
+    s.gold += Math.floor(towerOf(s, s.towers[c.slot].k).cost * R.sell * G / 100); s.towers[c.slot] = null;
+    ev.push({ e: 'sell', side: c.side, slot: c.slot });
+  } else if (c.t === 'buySlot') {
+    pay(R.slotCost[s.slots]); s.slots++;
+  } else if (c.t === 'evolve') {
+    const hp = ruleOf(s, 'evolveHp');
+    s.xp -= era.next * G; s.era++; s.base += hp; s.maxBase += hp; s.stats.evolveAt.push(st.t);
+    ev.push({ e: 'evolve', side: c.side, era: s.era });
+  } else if (c.t === 'special') {
+    const lane = c.lane || 0, d = specialOf(s, era.special), len = st.lanes[lane].len;
+    s.specialAt = st.t; s.stats.specials++;
+    const f = { k: era.special, side: c.side, lane, x: 0, left: d.ticks || 0 };
+    if (d.kind === 'val') f.hit = [];
+    if (d.kind === 'dim') { const b = front(st.sides[1 - c.side].units, lane); f.x = b ? len - b.x : len >> 1; }
+    st.fx.push(f);
+    ev.push({ e: 'special', side: c.side, k: era.special, x: f.x });
+  }
+}
+
+/** Stopnja zaostritve: 0 pred 5:00, nato +1 vsakih 30 s. */
+export const pressure = (t) => (t < R.pressureAt ? 0 : 1 + Math.floor((t - R.pressureAt) / R.pressureEvery));
+
+/** Čelo kolone na stezi: enota, ki je prišla najdlje (pri enaki razdalji starejša). */
+export function front(units, lane = 0) {
+  let best = null;
+  for (const b of units) if (b.lane === lane && b.hp > 0 && (!best || b.x > best.x)) best = b;
+  return best;
+}
+
+/** Škoda enega udarca z razredom in bonusom dobe; a, b sta zapisa iz unitOf. */
+export function unitDamage(a, b) {
+  let d = a.dmg;
+  if (BEATS[a.cls] === b.cls) d = Math.floor(d * R.classMul / 100);
+  if (a.era > b.era) d = Math.floor(d * (100 + R.eraBonus * (a.era - b.era)) / 100);
+  return d;
+}
+
+/** Ali enoto pokriva dim nasprotnikovega topništva? */
+function smoked(st, side, a) {
+  for (const f of st.fx) {
+    if (f.side === side || f.lane !== a.lane) continue;
+    const d = specialOf(st.sides[f.side], f.k);
+    if (d.kind === 'dim' && Math.abs(st.lanes[a.lane].len - a.x - f.x) <= d.r) return true;
+  }
+  return false;
+}
+
+/** En korak (1/20 s). Vrne dogodke za prikaz; na stanje ne vplivajo. */
+export function step(st, commands = []) {
+  const ev = [];
+  if (st.over) return ev;
+  for (const c of commands) apply(st, c, ev);
+  st.t++;
+  const press = pressure(st.t);
+
+  for (let i = 0; i < 2; i++) {
+    const s = st.sides[i];
+    s.gold += Math.floor(ruleOf(s, 'income') * G / TPS);
+    s.xp += Math.floor(R.xpTime[s.era] * G / TPS);
+    const q = s.queue[0];
+    if (q && --q.left <= 0) { s.queue.shift(); const n = spawn(st, i, q.u, 0, q.lane); ev.push({ e: 'spawn', side: i, id: n.id, u: n.u }); }
+  }
+
+  // Napadi: vsi cilji iz istega posnetka, škoda se uveljavi hkrati.
+  const hits = [], baseHit = [0, 0], engaged = [new Set(), new Set()];      // hits: { side: zadeta stran, unit, dmg, by, … }
+  const fronts = st.sides.map((s) => st.lanes.map((_, l) => front(s.units, l)));
+  const splash = (i, b, r, dmg, by) => {
+    for (const o of st.sides[i].units) if (o !== b && o.lane === b.lane && Math.abs(o.x - b.x) <= r) hits.push({ side: i, unit: o, dmg: Math.floor(dmg * R.splash / 100), by, splash: true });
+  };
+  for (let i = 0; i < 2; i++) {
+    const s = st.sides[i], j = 1 - i, foe = st.sides[j];
+    for (const a of s.units) {
+      if (a.cd > 0) a.cd--;
+      const d = unitOf(s, a.u), len = st.lanes[a.lane].len;
+      let b = fronts[j][a.lane];
+      // Vsi hodijo do stika; strelec med hojo že strelja.
+      if (len - a.x - (b ? b.x : 0) <= R.contact) engaged[i].add(a.id);
+      if (a.cd > 0) continue;
+      if (d.traits?.ostro) {
+        let t = null;
+        for (const o of foe.units) if (o.lane === a.lane && len - a.x - o.x <= d.range && unitOf(foe, o.u).cls === 'strelec' && (!t || o.x > t.x)) t = o;
+        b = t || b;
+      }
+      const onUnit = b && len - a.x - b.x <= d.range;
+      if (!onUnit && len - a.x > d.range) continue;
+      const ranged = d.cls === 'strelec';
+      if (ranged && smoked(st, i, a)) continue;
+      a.cd = d.cd;
+      const charge = !!d.traits?.zalet && a.run >= d.traits.zalet;
+      a.run = 0;
+      if (onUnit) {
+        const bd = unitOf(foe, b.u), strong = BEATS[d.cls] === bd.cls;
+        let dmg = unitDamage(d, bd) * (charge ? 2 : 1);
+        ev.push({ e: 'attack', side: i, id: a.id, to: b.id, ranged, charge });
+        if (d.traits?.eksplozija) { splash(j, b, d.traits.eksplozija, dmg, a.u); ev.push({ e: 'boom', side: i, lane: a.lane, x: len - b.x, r: d.traits.eksplozija }); }
+        let cover = false;
+        if (ranged) {
+          if (bd.traits?.kritje && b.still) { cover = true; dmg = Math.floor(dmg * (100 - bd.traits.kritje) / 100); }
+          const sh = foe.units.find((k) => k !== b && k.lane === b.lane && unitOf(foe, k.u).traits?.scit && Math.abs(k.x - b.x) <= R.shieldReach);
+          if (sh) {
+            const part = Math.floor(dmg * unitOf(foe, sh.u).traits.scit / 100);
+            dmg -= part;
+            hits.push({ side: j, unit: sh, dmg: part, by: a.u, shield: true });
+          }
+        }
+        hits.push({ side: j, unit: b, dmg, by: a.u, strong, charge, cover });
+      } else {
+        baseHit[j] += Math.floor(d.dmg * (charge ? 2 : 1) * (100 + press * R.pressureBase) / 100);
+        ev.push({ e: 'attack', side: i, id: a.id, to: 0, ranged, charge });
+      }
+    }
+    // Stolpi streljajo na enoto, ki je najbližje bazi (na katerikoli stezi).
+    let b = null, dist = Infinity;
+    fronts[j].forEach((o, l) => { if (o && st.lanes[l].len - o.x < dist) { b = o; dist = st.lanes[l].len - o.x; } });
+    s.towers.forEach((w, slot) => {
+      if (!w) return;
+      if (w.cd > 0) w.cd--;
+      const d = towerOf(s, w.k);
+      if (w.cd > 0 || !b || dist > d.range) return;
+      w.cd = d.cd;
+      const dmg = Math.floor(d.dmg * Math.max(0, 100 - press * R.pressureTower) / 100);
+      if (dmg <= 0) return;
+      hits.push({ side: j, unit: b, dmg, by: w.k });
+      if (d.area) { splash(j, b, d.area, dmg, w.k); ev.push({ e: 'boom', side: i, lane: b.lane, x: dist, r: d.area }); }
+      ev.push({ e: 'shot', side: i, slot, to: b.id });
+    });
+  }
+  st.fx = st.fx.filter((f) => runSpecial(st, f, hits, ev));
+
+  for (const h of hits) hurt(st, h, ev);
+  for (let i = 0; i < 2; i++) {
+    const s = st.sides[i], foe = st.sides[1 - i];
+    if (baseHit[i]) {
+      s.base -= baseHit[i]; foe.stats.baseDmg += baseHit[i];
+      foe.xp += Math.floor(baseHit[i] * R.xpBase * G / 100);
+      ev.push({ e: 'base', side: i, dmg: baseHit[i] });
+    }
+    s.units = s.units.filter((a) => a.hp > 0);
+    for (const a of s.units) {
+      if (a.sh === undefined || st.t - a.hitAt < R.fieldWait) continue;
+      const max = unitOf(s, a.u).traits.polje;
+      if (a.sh < max) a.sh = Math.min(max, a.sh + Math.ceil(max / R.fieldFill));
+    }
+  }
+  move(st, engaged);
+  finish(st, ev);
+  return ev;
+}
+
+/** En korak posebnega napada; vrne false, ko je končan. `f.x` je razdalja od baze napadalca. */
+function runSpecial(st, f, hits, ev) {
+  const j = 1 - f.side, d = specialOf(st.sides[f.side], f.k), len = st.lanes[f.lane].len;
+  const foes = st.sides[j].units.filter((b) => b.lane === f.lane);
+  const hit = (b) => hits.push({ side: j, unit: b, dmg: d.dmg, by: f.k });
+  if (d.kind === 'val') {
+    f.x += d.speed;
+    for (const b of foes) if (len - b.x <= f.x && !f.hit.includes(b.id)) { f.hit.push(b.id); hit(b); }
+    return f.x < len;
+  }
+  if (d.kind === 'zarek') {
+    f.x += d.speed; f.left++;
+    if (f.left % d.every === 0) for (const b of foes) if (Math.abs(len - b.x - f.x) <= d.r) hit(b);
+    return f.x < len;
+  }
+  if (--f.left % d.every === 0) {
+    if (d.kind === 'salva') { const b = front(foes, f.lane); f.x = b ? len - b.x : f.x || len >> 1; }
+    if (d.kind !== 'cona') ev.push({ e: 'boom', side: f.side, lane: f.lane, x: f.x, r: d.r, big: true });
+    for (const b of foes) if (d.kind === 'cona' ? len - b.x <= d.reach : Math.abs(len - b.x - f.x) <= d.r) hit(b);
+  }
+  return f.left > 0;
+}
+
+function hurt(st, h, ev) {
+  const a = h.unit, was = a.hp;
+  let dmg = h.dmg, field = 0;
+  if (a.sh !== undefined) { a.hitAt = st.t; field = Math.min(a.sh, dmg); a.sh -= field; dmg -= field; }
+  a.hp -= dmg;
+  ev.push({ e: 'hit', side: h.side, id: a.id, dmg: h.dmg, strong: !!h.strong, charge: !!h.charge, shield: !!h.shield, cover: !!h.cover, field: field > 0, splash: !!h.splash });
+  if (was <= 0 || a.hp > 0) return;
+  const own = st.sides[h.side], foe = st.sides[1 - h.side], cost = unitOf(own, a.u).cost;
+  foe.gold += Math.floor(cost * ruleOf(foe, 'killGold') * G / 100);
+  foe.xp += Math.floor(cost * ruleOf(foe, 'xpKill') * G / 100);
+  own.xp += Math.floor(cost * ruleOf(own, 'xpLoss') * G / 100);
+  foe.stats.kills++; own.stats.lost++;
+  ev.push({ e: 'death', side: h.side, id: a.id, u: a.u, by: h.by, strong: !!h.strong, charge: !!h.charge });
+}
+
+/** Premik: na vsaki stezi od sprednje enote nazaj, enota pred njo jo ovira. */
+function move(st, engaged) {
+  for (let i = 0; i < 2; i++) {
+    const s = st.sides[i], ahead = st.lanes.map(() => Infinity);
+    s.units.sort((a, b) => b.x - a.x || a.id - b.id);
+    for (const a of s.units) {
+      const from = a.x;
+      if (!engaged[i].has(a.id)) a.x = Math.max(from, Math.min(from + unitOf(s, a.u).speed, ahead[a.lane] - R.gap));
+      a.still = a.x === from ? 1 : 0;
+      if (!engaged[i].has(a.id)) a.run = a.still ? 0 : a.run + a.x - from;
+      ahead[a.lane] = a.x;
+    }
+  }
+}
+
+// Cilji: vsak vrne zmagovalca (0, 1, -1 = neodločeno) ali null, če še ni izpolnjen. Faza 07 doda svoje.
+const GOALS = {
+  baza: ({ sides: [a, b] }) => (a.base > 0 && b.base > 0 ? null : a.base > 0 ? 0 : b.base > 0 ? 1 : -1),
+};
+
+function finish(st, ev) {
+  const [a, b] = st.sides;
+  for (const g of st.goals) {
+    const w = GOALS[g.t](st, g);
+    if (w === null) continue;
+    st.over = true; st.reason = g.t; st.winner = w;
+    break;
+  }
+  if (!st.over && st.t >= R.end) {
+    const d = a.base * b.maxBase - b.base * a.maxBase || a.stats.baseDmg - b.stats.baseDmg;
+    st.over = true; st.reason = 'cas'; st.winner = d > 0 ? 0 : d < 0 ? 1 : -1;
+  }
+  if (!st.over) return;
+  a.base = Math.max(0, a.base); b.base = Math.max(0, b.base);
+  ev.push({ e: 'over', winner: st.winner });
+}
+
+export function hashState(st) {
+  const s = JSON.stringify(st);
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h >>> 0).toString(16);
+}
