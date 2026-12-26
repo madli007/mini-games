@@ -1,6 +1,6 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **0/10**. **Na vrsti je [01 · prototip](01-prototip.md)**, za njim **odločitev A** (uporabnik).
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **1/10**. Prototip je v `prototypes/lane-wars/`; **na vrsti je odločitev A** (uporabnik), šele nato 02.
 > Napisani so prompti za faze 01–04. Prompti za 05–10 se pišejo po sklopih, ko je prejšnji sklop izveden.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
@@ -106,7 +106,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | # | Faza | Cilj | Predpogoj | Na koncu mora delovati | Stanje | Commit |
 |---|---|---|---|---|---|---|
 | **Sklop 1: prototip** | | | | | | |
-| 01 | [prototip](01-prototip.md) | boj, Naprej / Drži in skupne izkušnje z dvema dobama | — | cela partija proti AI na telefonu in namizju | ⬜ | |
+| 01 | [prototip](01-prototip.md) | boj, Naprej / Drži in skupne izkušnje z dvema dobama | — | cela partija proti AI na telefonu in namizju | ✅ | `8375847` |
 | | **⏸ Odločitev A** | nadaljuj / popravi / opusti | 01 | | | |
 | **Sklop 2: igra proti AI** | | | | | | |
 | 02 | [motor](02-motor.md) | prava simulacija, 5 dob, 3 težavnosti AI, orodje za ravnovesje | A = nadaljuj | cela partija čez 5 dob s preprosto grafiko, `"soon"` | ⬜ | |
@@ -221,3 +221,38 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
   - Razlog za O4, O8 in zaostritev je groba simulacija pravil iz 26 z **izmišljenimi številkami enot** in preprostimi boti. Pri strelcih z dolgim dosegom in polno močjo je oklep
     proti njim izgubil vse igre pri ×1,25 in pri ×1,75; pri kratkem dosegu je večinoma zmagal. Naključna bota sta v 98–100 % iger s stolpi ostala brez zmagovalca v 10 minutah.
     To kaže tveganja, ne ravnovesja. Pravila treh vrst, Naprej / Drži, skupnih izkušenj in zaostritve **še niso preizkušena**.
+- **26. 12. 2026 — faza 01, prototip** (`8375847`, `prototypes/lane-wars/`). Igra se do konca, tri vrste AI, dve dobi. Čaka odločitev A.
+  - **Uglašene številke** (veljajo namesto izhodišč zgoraj; vir je `balance.js`):
+
+    | Enota | Cena | Izdelava | HP | Škoda / udarec (odmor) | Doseg | Hitrost / s |
+    |---|---|---|---|---|---|---|
+    | kijaš · mečevalec | 50 · 65 | 2,5 s | 90 · 153 | 14 · 24 (1 s) | 300 | 760 |
+    | pračar · lokostrelec | 60 · 80 | 3 s | 60 · 100 | 15 · 25 (1,5 s) | 1000 | 700 |
+    | želvar · ščitonoša | 100 · 130 | 4 s | 200 · 337 | 17 · 29 (1,25 s) | 300 | 580 |
+    | mamutji jezdec · oklepni vitez | 220 · 285 | 8 s | 420 · 700 | 45 · 76 (1,5 s) | 350 | 640 |
+
+    Stolpa 80 / 110 zlata, 5 / 8 škode na sekundo, doseg 3000. Nova doba 800 XP (+200 HP bazi), čreda 320 XP in 40 škode, olje 450 XP. XP: 2 na sekundo, 40 % cene uboja,
+    35 % cene lastne izgube, 50 % škode bazi. Uboj vrne 25 % zlata. Zbirališče 3000 (prej 2500). Zaostritev na 30 s: stolpi −20 %, škoda bazam +60 %.
+  - **Cilji** (`--sim`, polni zagon, ~6 s; trije krogi uglaševanja, nato samo še ta meritev):
+
+    | Cilj | Meja | Izmerjeno | |
+    |---|---|---|---|
+    | Mešana vojska (stalen vrstni red) proti enovrstni | ≥ 65 % | oklep 100, pehota 70, strelec 100 | ✅ |
+    | Prilagodljivi AI proti enovrstni | ≥ 65 % | oklep 100, **pehota 53**, strelec 100 | ❌ |
+    | Trikotnik, 1. in 2. doba | ≥ 60 % | 98 / 100 / 98 in 80 / 100 / 98 | ✅ |
+    | Baza pade pred 10:00 | ≥ 90 % | **76 %** | ❌ |
+    | Srednje trajanje | 5–8 min | 7:04, a zelo razpršeno (10–90 %: 1:34–10:00) | ✅ |
+    | Kdor vodi pri 3:00, zmaga | 55–75 % | 64 % | ✅ |
+    | »Najprej doba« proti »najprej sposobnost« | ≤ 60 % | 54 % v povprečju, po tipih AI pa 78 / 45 / 38 | ✅ povprečje |
+    | Zbiranje valov proti nenehnemu napadu | 45–65 % | **86 %** | ❌ |
+
+    Nova doba pride srednje pri 1:42 (želeno okoli 2:30).
+  - **Kaj to pomeni za 02:** zbiranje vala je skoraj vedno boljše od pošiljanja sproti (v vseh 13 preizkušenih naborih številk 81–100 %), ker posamič prihajajoče enote umirajo ena za drugo.
+    Same številke tega niso popravile. Partije so dvojne: ali prvi izgubljeni spopad odloči v dveh minutah ali pa se zavleče do 10:00.
+  - **Odstopanja od pravil:** Ščit varuje soborce do 500 od nosilca v vseh vrstah, ne »za sabo«: ker vsi streljajo na sprednjo enoto, zapisano pravilo ne bi nikoli delovalo (popravi v 02).
+    Zbirališče je na meji dosega stolpov, ne znotraj njega. Mesto s starim stolpom se lahko nadomesti z novim po polni ceni, ker prodaje ni.
+    »Kdo vodi« pri 3:00 je ocena iz deleža baze, vrednosti vojske, stolpov in dobe.
+  - **Preverjeno:** testi pravil, isti hash po 5000 korakih s kopijo stanja, zrcalni izid ob zamenjavi strani; v brskalniku 375×812 in 1280×800, konzola brez napak, cela partija prek gumbov
+    (klikal jih je skript, izgubil proti Zbiralcu v 2:09), nekaj klikov in tipk ročno.
+  - **Ni preverjeno:** ali je igra zabavna (nihče je še ni igral zares), pravi telefon, zvok na posluh, sličice na sekundo (okno je bilo v ozadju, zato je sličice poganjal časovnik).
+  - Effort `medium` je zadoščal.

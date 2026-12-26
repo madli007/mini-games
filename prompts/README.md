@@ -49,7 +49,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 |---|---|---|---|---|
 | Arkana za družbo | 3/5 ([načrt](arkana-druzba/NACRT.md)) | 104 ✅ → 99 ✅ → 100 ✅ → 103 ✅ → 101 draft (101 in 102 neodvisna) | TV, turnirski večer, draft, zgodbe kart, glasba (prompti 99–103) | veliko |
 | Nočna straža | 1/18 ([načrt](nocna-straza/NACRT.md)) | **čaka odločitev A** (uporabnik): nadaljuj / popravi / opusti | prototip je v `prototypes/nocna-straza/`; po »nadaljuj« je naslednji korak »napiši sklop 2 (faze 02–06)« | — |
-| Lane wars skozi dobe | 0/10 ([načrt](lane-wars/NACRT.md)) | [01 · prototip](lane-wars/01-prototip.md), nato odločitev A | prototip boja z dvema dobama; napisani so prompti 01–04 (do objave), sledijo steze, ljudstva, kampanja, drevo, dvoboj 1v1, grafika | srednje |
+| Lane wars skozi dobe | 1/10 ([načrt](lane-wars/NACRT.md)) | **čaka odločitev A** (uporabnik): nadaljuj / popravi / opusti | prototip je v `prototypes/lane-wars/`; po »nadaljuj« je na vrsti [02 · motor](lane-wars/02-motor.md); napisani so prompti 01–04 (do objave), sledijo steze, ljudstva, kampanja, drevo, dvoboj 1v1, grafika | srednje |
 | Vražja gostilna | 10/17 ([načrt](vrazja-gostilna/NACRT.md)) | [11 · plošča Klet](vrazja-gostilna/11-klet.md), nato po vrsti 12–13 | igra je v živo z dvanajstimi mini igrami; sledijo plošča Klet, gostje s kozmetiko in boti z značajem | srednje |
 
 ## Vsi prompti
@@ -164,7 +164,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | — | [vrazja-gostilna](vrazja-gostilna/NACRT.md) | Vražja gostilna: namizna igra z mini igrami za 2–8, vrag spreminja pravila, zadnji spremeni ploščo (velika serija, faze 01–10 narejene, objavljena; prompti 11–13 napisani) | 10/17 | 🟡 | `7f1bef6`, `c7d6cc7`, `1248d5b`, `4d83444` | 10 ✅ |
 | — | [optikova-hisa](optikova-hisa/NACRT.md) | Optikova hiša: escape room s štirimi lečami za 1–4, kampanja 12 sob, premešane sobe in dnevna soba (velika serija, objavljena) | 12/12 | ✅ | `d03dfcf`, `12d44a7`, `cc7187b`, `451282b`, `f82474d`, `05c8285`, `3df8c94`, `4c431ba`, `a9aa4b2`, `b5d4745`, `08e387f`, `db4c379`, `325a12a` | — |
 | — | [aluminijada](aluminijada/NACRT.md) | Aluminijada: potezna topniška bitka z uničljivim terenom za 1–10, 30 orožij, boti, sobe, kampanja, urejevalnik (velika serija; končana, v živo s 30 orožji, dvanajstimi prizorišči, celo kampanjo s 30 misijami in glasbo) | 17/17 | ✅ | `9b999bc`, `836a14f`, `cd1e60d`, `a24a51b`, `c171cef`, `f45e3ea`, `80d63a7`, `5d1b609`, `521f2e7`, `978cdea`, `4945cd0`, `4f5b442`, `c28696f`, `64af594`, `4a07f07`, `32cb8d0`, `d8e6a4e`, `0330d08`, `2cf01e1`, `1c852b4`, `fe8194f`, `d43beb6`, `92188ab`, `30e66b5`, `4c643f9` | — |
-| — | [lane-wars](lane-wars/NACRT.md) | Lane wars skozi dobe: pošiljanje enot po stezi čez 5 dob, Naprej / Drži, proti AI in 1v1 (velika serija; prompti 01–04 napisani, nadomešča 26 in 92–97, brez 2v2) | 0/10 | ⬜ | | — |
+| — | [lane-wars](lane-wars/NACRT.md) | Lane wars skozi dobe: pošiljanje enot po stezi čez 5 dob, Naprej / Drži, proti AI in 1v1 (velika serija; prompti 01–04 napisani, nadomešča 26 in 92–97, brez 2v2) | 1/10 | 🟡 | `8375847` (01) | — |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
 **Naslednja prosta številka: 105.**

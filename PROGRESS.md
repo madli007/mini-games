@@ -4368,3 +4368,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 - Uporabnik je z igro zadovoljen in je serijo zaključil (17/17). Glasba ostane, DROP TABLE ostane, kot je. Spremenjeni so samo dokumenti.
 - Ni bilo preverjeno: iPhone s Safarijem, Android in TV, prava Supabase (dve napravi, menjava hosta, objava karte, dnevni izziv, nakup), večer s prijatelji. To ni več pogoj; najdene napake gredo v `POPRAVKI.md`.
+
+## Lane wars: prototip boja (serija lane-wars, faza 01, 26. 12. 2026)
+
+- `prototypes/lane-wars/` (`8375847`): ena steza s tremi vrstami, dve dobi, Naprej / Drži, skupne izkušnje, trije AI, testi in `--sim`. Ni v `games.json` in ne oddaja v hub.
+- Zgrešeni trije cilji: zbiranje valov je premočno (86 %), baza pade pred 10:00 le v 76 % iger, prilagodljivi AI proti sami pehoti 53 %. Tabela, številke in odstopanja: dnevnik v `prompts/lane-wars/NACRT.md`.
+- Naslednje: **odločitev A** (uporabnik). Faza 02 ni začeta.
