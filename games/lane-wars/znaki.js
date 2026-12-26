@@ -20,3 +20,19 @@ const DOBE = [
   '<circle cx="20" cy="21" r="6.5" fill="#fff"/><path d="M10 26c-3 4 6 2 13-3s10-10 6-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>',
 ];
 export const scit = (era, side) => svg('40 44', `<path d="M4 5c6 1 11 0 16-3 5 3 10 4 16 3v17c0 9-7 15-16 20C11 37 4 31 4 22z" fill="${['#3f86c4', '#b5372a'][side]}" ${line} stroke-width="3.6"/><path d="M4 5c6 1 11 0 16-3 5 3 10 4 16 3v17c0 9-7 15-16 20C11 37 4 31 4 22z" fill="none" stroke="#c9ab6c" stroke-width="1.4"/><path d="M7.5 9c5 .5 9-.5 12.5-2.5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>${DOBE[era]}`, 'scit');
+export const znakDobe = (era) => `<svg class="zn doba" viewBox="6 8 28 26" aria-hidden="true">${DOBE[era]}</svg>`;
+
+const crta = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
+export const KLJUCAVNICA = svg('24 24', `<path d="M5 11h14v10H5z" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" ${crta} stroke-width="2.4"/>`);
+export const STOLP = svg('24 24', `<path d="M4 21V9h2.5v2h2V9H12v2h2V9h2.5v12h-4v-4.5h-4V21z" fill="currentColor" transform="translate(-1 0)"/><path d="M19 2.5v7M15.5 6h7" ${crta} stroke-width="2.4"/>`);
+export const KLADIVO = svg('24 24', `<path d="M4 3.5h13l3.5 2.5v3.5H4z" fill="currentColor"/><path d="M11 11v10" ${crta} stroke-width="3.4"/>`);
+export const KRAMP = svg('24 24', `<path d="M3 9C7 3 17 3 21 9c-5-2.5-13-2.5-18 0z" fill="currentColor"/><path d="M12 7v14" ${crta} stroke-width="3"/>`);
+export const ZAPRI = svg('24 24', `<path d="M6 6l12 12M18 6L6 18" ${crta} stroke-width="2.6"/>`);
+/** Znaki posebnih napadov: mamut, kaplja olja, topovske krogle, eksplozija, žarek. */
+export const POSEBNI = {
+  creda: svg('24 24', `<path d="M2 20v-7c0-4 3-7 7-7h4c1-2 3-3 5-2 3 1 4 4 4 7v5h-2.5v-4H18v2c-1 1-2 1.5-3 1.5V20h-3v-4H8v4z" fill="currentColor"/><path d="M17 14c0 4 2 5 4.5 4.5" ${crta} stroke-width="1.7"/>`),
+  olje: svg('24 24', '<path d="M12 2c4.5 5 6.5 8.5 6.5 12.5a6.5 6.5 0 0 1-13 0C5.5 10.5 7.5 7 12 2z" fill="currentColor"/>'),
+  salva: svg('24 24', `<circle cx="17.5" cy="6.5" r="4" fill="currentColor"/><circle cx="9" cy="12.5" r="3.5" fill="currentColor"/><circle cx="17.5" cy="18.5" r="3.5" fill="currentColor"/><path d="M2 6.5h8M2 12.5h1M3 18.5h8" ${crta} stroke-width="2"/>`),
+  topnistvo: svg('24 24', '<path d="M12 1l2.3 5.7L20 4l-2.7 5.7L23 12l-5.7 2.3L20 20l-5.7-2.7L12 23l-2.3-5.7L4 20l2.7-5.7L1 12l5.7-2.3L4 4l5.7 2.7z" fill="currentColor"/>'),
+  zarek: svg('24 24', `<path d="M8 2h8v3.5H8zM10.5 7h3l3.5 11H7z" fill="currentColor"/><path d="M3 3.7h3M18 3.7h3M4 21.5h16" ${crta} stroke-width="2"/>`),
+};

@@ -93,7 +93,7 @@ function start(day = null) {
   pending = []; acc = 0; tally = createTally(); paused = false; pauseIcon(); $('msg').classList.remove('on');
   $('foeName').textContent = daily ? `${PERSONAS[daily.persona].name} · dnevni` : `${PERSONAS[set.persona].name} · ${LEVELS[set.level].name.toLowerCase()}`;
   view.reset(); moments.reset(); bar.reset(); screen(false); bar.update(st); hints.start(set.hints);
-  if (daily) { say(`${daily.mod.icon} ${daily.mod.name}: ${daily.mod.text}`, true); setTimeout(() => { if (run === round && !paused) $('msg').classList.remove('on'); }, 4500); }
+  if (daily) { say(`${daily.mod.name}: ${daily.mod.text}`, true); setTimeout(() => { if (run === round && !paused) $('msg').classList.remove('on'); }, 4500); }
 }
 /** Takoj ob koncu: vpiše dnevni poskus in odda partijo (oddaja je do objave izklopljena). */
 let earned = 0;   // XP te partije za zaslon ob koncu (profile.xp je seštevek vseh)
@@ -108,7 +108,7 @@ function drawDaily() {
   const el = $('daily'); if (!el) return;
   if (!tries) { el.innerHTML = '<h2>Dnevni izziv</h2><p class="hint">Nalagam …</p>'; return; }
   const day = hub.dailySeed(), d = dailyOf(day), t = tries.get(day);
-  el.innerHTML = `<h2>Dnevni izziv</h2><p><b>${d.mod.icon} ${d.mod.name}.</b> ${d.mod.text} Velja za oba.</p><p class="hint">${PERSONAS[d.persona].name} · ${LEVELS[d.level].name.toLowerCase()} · začetek: ${ERAS[d.era].name.toLowerCase()}. ${!t ? 'Šteje samo prvi poskus, porabi se ob začetku.' : t.done ? `Današnji poskus: <b>${points(t.score)}</b>.` : 'Današnji poskus je porabljen, ni bil dokončan.'}</p>
+  el.innerHTML = `<h2>Dnevni izziv</h2><p><b>${d.mod.name}.</b> ${d.mod.text} Velja za oba.</p><p class="hint">${PERSONAS[d.persona].name} · ${LEVELS[d.level].name.toLowerCase()} · začetek: ${ERAS[d.era].name.toLowerCase()}. ${!t ? 'Šteje samo prvi poskus, porabi se ob začetku.' : t.done ? `Današnji poskus: <b>${points(t.score)}</b>.` : 'Današnji poskus je porabljen, ni bil dokončan.'}</p>
     <button class="go" data-daily="${day}">${t ? 'Vadi današnji izziv' : 'Začni dnevni izziv'}</button><div id="board"></div>`;
   if (LIVE) ui.leaderboard($('board'), { tabs: [{ label: 'Danes', seed: day }], title: '', limit: 5, format: points });
 }
@@ -134,8 +134,8 @@ async function finish() {
   const v = await ui.results(w === 1 ? [his, mine] : [mine, his], {
     title: `${w === 0 ? 'Zmaga!' : w === 1 ? 'Poraz' : 'Neodločeno'} · ${clock(st.t)}`, exit: 'Drug nasprotnik',
     extraHtml: `<p class="mg-center">${st.reason === 'cas' ? 'Čas je potekel, odloča delež baze.' : w === 0 ? 'Nasprotnikova baza je padla.' : 'Tvoja baza je padla.'}</p>
-      ${daily ? `<p class="mg-center"><b>${daily.mod.icon} ${points(daily.score)}</b> · ${daily.counted ? 'današnji poskus, ki šteje' : 'vadba, ne šteje'}</p>` : ''}
-      ${w === 1 ? `<p class="lw-tip"><b>💡 Za naslednjič</b>${advice(tally, me)}</p>` : ''}
+      ${daily ? `<p class="mg-center"><b>${points(daily.score)}</b> · ${daily.counted ? 'današnji poskus, ki šteje' : 'vadba, ne šteje'}</p>` : ''}
+      ${w === 1 ? `<p class="lw-tip"><b>Za naslednjič</b>${advice(tally, me)}</p>` : ''}
       ${best ? `<div class="lw-best"><img src="${icon('unit', best.u)}" alt=""><span>Najkoristnejša enota<b>${nameOf(best.u)}</b>poslanih ${tally.sent[best.u] || 0}, vrednost zadetkov ${best.worth}</span></div>` : ''}
       <table class="lw-end"><tr><th></th><th>Ti</th><th>On</th></tr>${row('Doba', ERAS[me.era].name, ERAS[foe.era].name)}${row('Uboji', a.kills, b.kills)}${row('Škoda bazi', a.baseDmg, b.baseDmg)}${row('Porabljeno zlato', a.spent, b.spent)}${row('Kovačnica · rudnik', invested(me), invested(foe))}${row('Posebni napadi', a.specials, b.specials)}</table>
       <p><b>Poslal si:</b> ${list(tally.sent)}</p><p><b>Tvoje enote so padle zaradi:</b> ${list(tally.causes)}</p>`,
