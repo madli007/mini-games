@@ -1,19 +1,25 @@
-// LANE WARS — render.js: pogled od strani (moja baza levo) s kamero po stezi, zemljevidkom in učinki dogodkov simulacije.
+// LANE WARS — render.js: pogled od strani (moja baza levo): kamera po stezi, izris stanja, stresljaj, zaustavitev ob velikem udarcu in zemljevidek z močjo vojsk.
 import { RULES as R, UNITS, SPECIALS } from './balance.js';
-import { createSprites, COLORS } from './sprites.js';
+import { unitOf, towerOf } from './mods.js';
+import { createSprites, createPen, isVehicle, COLORS, FRAMES, INK } from './sprites.js';
+import { createScene } from './scene.js';
+import { createFx, STYLE } from './fx.js';
+import { power } from './stats.js';
 
-const PAD = 150, MIN_WORLD = 1400, MAP_H = 26, DARK = '#20242c';
-const SKY = [['#5f87b8', '#dfc9a0'], ['#6a93c4', '#d9dfc6'], ['#7f8fae', '#e6c6a2'], ['#6f7f8c', '#c9c3ae'], ['#1b1f45', '#6a4a86']];
+const MAP_H = 34, SWING = 260;                        // višina zemljevidka, trajanje zamaha v ms
 
-export function createView(cv) {
-  const c = cv.getContext('2d'), sp = createSprites(c), { box, line, ball, figure, mini } = sp;
-  const prev = new Map(), last = new Map(), lunge = new Map(), flash = new Map();
-  let W = 0, H = 0, WW = 0, gy = 0, k = 1, cam = 0, follow = true, parts = [], shake = [-999, -999], drag = null, len = R.length;
+export function createView(cv, { calm = false } = {}) {
+  const c = cv.getContext('2d'), sp = createSprites(), scene = createScene(), fx = createFx({ calm }), { box, line, ball, oval, round } = createPen({ c });
+  const prev = new Map(), seen = new Map(), lunge = new Map(), flash = new Map();       // ključ enote → prejšnji x · { x, y, u, side } · čas zamaha · čas zadetka
+  let W = 0, H = 0, WW = 0, gy = 0, k = 1, pad = 150, cam = 0, follow = true, drag = null, len = R.length;
+  let shake = 0, shakeT = 0, stop = 0, lastStop = 0, hurt = [-1e9, -1e9], fallen = null, lastPuff = 0, cur = null;
 
   function resize() {
     const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
-    W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0);
-    WW = Math.max(W, MIN_WORLD); k = Math.max(0.75, Math.min(1.5, H / 330)); gy = Math.min(H - MAP_H - 26, H * 0.5 + 110 * k); clamp();
+    if (r.width < 10 || r.height < 10) return;
+    W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); c.setTransform(d, 0, 0, d, 0, 0);
+    k = Math.max(0.72, Math.min(W < 700 ? 1.3 : 1.65, H / 330)); pad = 108 * k + 10; WW = Math.max(W, W < 700 ? 1700 : 1500);
+    gy = Math.round(Math.min(H - MAP_H - 30, H * 0.5 + 115 * k)); fx.scale = k; sp.setScale(k * d); scene.resize({ W, WW, gy, H, k, scale: Math.min(1.5, d) }); clamp();
   }
   const clamp = () => { cam = Math.max(0, Math.min(WW - W, cam)); };
   new ResizeObserver(resize).observe(cv); resize();
@@ -21,7 +27,7 @@ export function createView(cv) {
   // Kamera: vlečenje ali dotik zemljevidka; dvojni dotik spet sledi boju.
   cv.addEventListener('pointerdown', (e) => {
     if (WW <= W) return;
-    const r = cv.getBoundingClientRect(), y = e.clientY - r.top, map = y > H - MAP_H - 14;
+    const r = cv.getBoundingClientRect(), map = e.clientY - r.top > H - MAP_H - 10;
     drag = { x: e.clientX, cam, map }; try { cv.setPointerCapture(e.pointerId); } catch { /* brez zajema */ }
     if (map) { follow = false; cam = (e.clientX - r.left) / W * WW - W / 2; clamp(); }
   });
@@ -34,103 +40,150 @@ export function createView(cv) {
   for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, () => { drag = null; });
   cv.addEventListener('dblclick', () => { follow = true; });
 
-
-  const px = (p) => PAD + (WW - 2 * PAD) * p / len;                             // steza → svet
-  const posOf = (side, x) => px(side ? len - x : x);
+  const px = (p) => pad + (WW - 2 * pad) * p / len, posOf = (side, x) => px(side ? len - x : x), wide = (r) => px(r) - px(0);   // steza → svet
   const key = (side, id) => side + ':' + id;
-  const towerAt = (side, slot) => [side ? WW - 62 : 62, gy - (62 + slot * 40) * k];
+  const row = (id) => (id % 3 - 1) * 5 * k;                                     // rahel zamik v globino, da se kolona vidi po enotah
+  const towerAt = (side, slot) => [side ? WW - 66 * k : 66 * k, gy - (62 + slot * 40) * k];
+  const quake = (now, a) => { if (!calm) { shake = Math.max(shake * Math.max(0, 1 - (now - shakeT) / 320), a); shakeT = now; } };
+  const hold = (now, ms) => { if (!calm && now - lastStop > 900) { stop = now + ms; lastStop = now; } };
 
   /** Pred korakom simulacije: položaji za gladek prehod med koraki. */
-  function before(st) { prev.clear(); st.sides.forEach((s, i) => s.units.forEach((u) => prev.set(key(i, u.id), u.x))); }
+  function before(st) { cur = st; prev.clear(); st.sides.forEach((s, i) => s.units.forEach((u) => prev.set(key(i, u.id), u.x))); }
 
   function events(evs, now) {
     for (const e of evs) {
-      const id = key(e.side, e.id), p = last.get(id);
-      if (e.e === 'attack') {
+      const id = key(e.side, e.id), p = seen.get(id), dir = e.side ? -1 : 1;
+      if (e.e === 'attack' && p) {
         lunge.set(id, now);
-        const to = e.to ? last.get(key(1 - e.side, e.to)) : [e.side ? 90 : WW - 90, gy - 40 * k];
-        if (e.ranged && p && to) parts.push({ k: 'shot', a: p, b: to, t: now, d: 260, col: '#fff2c9', arc: 26 * k });
+        const t = e.to ? seen.get(key(1 - e.side, e.to)) : null, big = UNITS[p.u].elite;
+        const to = t ? [t.x, t.y - (UNITS[t.u].elite ? 34 : 22) * k] : [e.side ? 84 * k : WW - 84 * k, gy - 40 * k], style = STYLE[p.u];
+        if (style) fx.shot(now, [p.x + dir * (big ? 46 : 26) * k, p.y - (big ? 44 : 27) * k], to, style); else fx.slash(now, to[0] - dir * 8 * k, to[1], dir);
+        if (e.charge) { quake(now, 4); hold(now, 60); fx.ring(now, to[0], p.y, 60 * k, '#ffb03a', 420); }
       } else if (e.e === 'shot') {
-        const to = last.get(key(1 - e.side, e.to));
-        if (to) parts.push({ k: 'shot', a: towerAt(e.side, e.slot), b: to, t: now, d: 240, col: '#ffe08a', arc: 10 });
-      } else if (e.e === 'boom') parts.push({ k: 'boom', a: [posOf(e.side, e.x), gy - 14 * k], r: (px(e.r) - px(0)) * (e.big ? 1 : 0.7), t: now, d: e.big ? 520 : 320, big: e.big });
+        const t = seen.get(key(1 - e.side, e.to)), a = towerAt(e.side, e.slot); if (t) fx.shot(now, [a[0] + dir * 24 * k, a[1] - 8 * k], [t.x, t.y - 22 * k], STYLE[cur?.sides[e.side].towers[e.slot]?.k] || 'kamen');
+      } else if (e.e === 'boom') { fx.boom(now, posOf(e.side, e.x), gy - 14 * k, wide(e.r) * (e.big ? 0.95 : 0.6), e.big); if (e.big) { quake(now, 6); hold(now, 45); } }
       else if (e.e === 'hit' && p) {
-        flash.set(id, now);
-        if (e.splash && Math.random() < 0.5) continue;                            // manj številk v gneči
-        const [s, col] = e.charge ? [' ZALET', '#ff9d3a'] : e.field ? [' polje', '#8ff3ff'] : e.cover ? [' kritje', '#c8d69a'] : e.strong ? ['!', '#ffe14d'] : e.shield ? [' ščit', '#8fe0ff'] : ['', '#ffffffd0'];
-        parts.push({ k: 'txt', a: [p[0] + (Math.random() - 0.5) * 18, p[1] - 34 * k], t: now, d: 800, s: e.dmg + s, col, f: e.strong || e.charge ? 'bold 15px' : '12px' });
-      } else if (e.e === 'death' && p) parts.push({ k: 'dead', a: p, u: e.u, side: e.side, t: now, d: 700 });
-      else if (e.e === 'base') { shake[e.side] = now; parts.push({ k: 'txt', a: [(e.side ? WW - 70 : 70) + (Math.random() - 0.5) * 50, gy - 60 * k], t: now, d: 900, s: '−' + e.dmg, col: '#ff9d3a', f: 'bold 16px' }); }
+        flash.set(id, now); const y = p.y - (UNITS[p.u].elite ? 66 : 42) * k;
+        if (e.splash) continue;
+        if (e.strong || e.charge) fx.spark(now, p.x, y + 16 * k, '#ffe14d', 6); else if (e.field || e.shield) fx.spark(now, p.x, y + 16 * k, '#8ff3ff', 4);
+        const [s, col, size] = e.charge ? [' zalet', '#ffb03a', 17] : e.strong ? ['!', '#ffe14d', 16] : e.field ? [' polje', '#9ff5ff', 12] : e.shield ? [' ščit', '#a9e4ff', 12] : e.cover ? [' kritje', '#dbe8b0', 12] : ['', '#fff', 12];
+        fx.text(now, p.x + (Math.random() - 0.5) * 16, y, e.dmg + s, col, size);
+      } else if (e.e === 'death' && p) {
+        const big = UNITS[e.u].elite, car = isVehicle(e.u); fx.fall(now, p.x, p.y, sp.unit(e.u, e.side, 'mir', 0), e.side, car); fx.dust(now, p.x, p.y, big ? 8 : 3);
+        if (car || big) { fx.boom(now, p.x, p.y - 18 * k, 34 * k, big); if (big) { quake(now, 5); hold(now, 70); } }
+      } else if (e.e === 'base') {
+        if (now - hurt[e.side] > 250) quake(now, 2.5); hurt[e.side] = now; const x = e.side ? WW - 84 * k : 84 * k;
+        fx.text(now, x + (Math.random() - 0.5) * 50, gy - 70 * k, '−' + e.dmg, '#ffb03a', 17); fx.spark(now, x, gy - 36 * k, '#d8c8ae', 5);
+      } else if (e.e === 'evolve') { const x = e.side ? WW - 45 * k : 45 * k; fx.pillar(now, x, 110 * k, e.side ? '#ff9a80' : '#8fd0ff'); fx.ring(now, x, gy, 230 * k, '#ffe28a', 900); quake(now, 5); }
+      else if (e.e === 'tower') { const [x, y] = towerAt(e.side, e.slot); fx.dust(now, x, y + 8 * k, 6); }
+      else if (e.e === 'special') quake(now, 4);
+      else if (e.e === 'over') { fallen = { t: now, side: e.winner === 0 ? 1 : e.winner === 1 ? 0 : -1, next: 0 }; quake(now, 8); follow = true; }
     }
-    if (parts.length > 160) parts = parts.slice(-160);
   }
 
+  /** Poškodovana baza se kadi in gori; ob koncu se sesede. */
   function base(s, i, now) {
-    const j = now - shake[i] < 200 ? Math.sin(now) * 3 : 0;
-    c.save(); c.translate(i ? WW : 0, gy); c.scale(i ? -k : k, k); c.translate(j, 0); sp.base(s.era, COLORS[i]); c.restore();
-    for (let n = 0; n < s.slots; n++) { const [x, y] = towerAt(i, n); c.save(); c.translate(x, y); c.scale(i ? -k : k, k); sp.tower(s.towers[n]); c.restore(); }
+    const q = s.base / s.maxBase, gone = fallen && fallen.side === i && s.base <= 0 ? Math.min(1, (now - fallen.t) / 1700) : 0, x = i ? WW : 0, dir = i ? -1 : 1;
+    const j = !calm && now - hurt[i] < 180 ? Math.sin(now / 9) * 2.5 : 0;
+    c.save(); if (gone) { c.beginPath(); c.rect(-50, -50, WW + 100, gy + 50 + 4 * k); c.clip(); }
+    c.translate(x + j, gy + gone * 130 * k); c.scale(dir * k, k); if (gone) c.rotate(-0.12 * gone); put(sp.base(s.era, i));
+    line(-8, -176, -8, -206, 3, INK); c.fillStyle = COLORS[i]; c.beginPath(); c.moveTo(-8, -206); const wv = calm ? 0 : Math.sin(now / 260) * 3; c.quadraticCurveTo(10, -206 + wv, 26, -199 - wv); c.quadraticCurveTo(10, -192 + wv, -8, -190); c.fill(); c.strokeStyle = INK; c.lineWidth = 1.5; c.stroke();
+    if (q < 0.66) crack(36, -92, 1); if (q < 0.33) { crack(4, -132, -1); crack(74, -64, 1); }
+    c.restore();
+    if (gone >= 1) return;
+    for (let n = 0; n < s.slots; n++) {
+      const [tx, ty] = towerAt(i, n), w = s.towers[n], d = w && towerOf(s, w.k); c.save(); c.translate(tx, ty + gone * 170 * k); if (gone) c.globalAlpha = 1 - gone; c.scale(dir * k, k);
+      put(sp.tower(w ? w.k : 'prazno', i, w && w.cd > d.cd * 0.7 ? 1 : 0)); c.restore();
+    }
+  }
+  function crack(x, y, d) { line(x, y, x + 9 * d, y + 13, 3, '#1d1a18'); line(x + 9 * d, y + 13, x + 2 * d, y + 25, 3, '#1d1a18'); line(x + 2 * d, y + 25, x + 13 * d, y + 41, 2, '#1d1a18'); }
+  const put = (e) => c.drawImage(e.img, e.x, e.y, e.w, e.h);
+
+  function puffs(st, now) {
+    if (now - lastPuff < (calm ? 500 : 130)) return;
+    lastPuff = now;
+    st.sides.forEach((s, i) => {
+      const q = s.base / s.maxBase, x = (a) => (i ? WW - a * k : a * k);
+      if (fallen && fallen.side === i && now - fallen.t < 1800) { for (let n = 0; n < 2; n++) fx.boom(now, x(10 + Math.random() * 80), gy - Math.random() * 120 * k, 40 * k, n === 0); quake(now, 5); return; }
+      if (q < 0.6) fx.smoke(now, x(20 + Math.random() * 14), gy - 150 * k, 7 * k); if (q < 0.25) { fx.flame(now, x(46 + Math.random() * 30), gy - 92 * k, 7 * k); fx.flame(now, x(10 + Math.random() * 20), gy - 120 * k, 8 * k); }
+    });
   }
 
   /** Posebni napad: območje ali val, dokler traja. */
   function special(f, now) {
-    const d = SPECIALS[f.k], x = posOf(f.side, f.x);
-    if (d.kind === 'cona') { const a = posOf(f.side, 0), b = posOf(f.side, d.reach); for (let q = 0; q < 26; q++) ball(Math.min(a, b) + Math.abs(b - a) * ((q * 0.137) % 1), gy - ((now / 7 + q * 53) % 40) * k * 0.7, 5 * k, q % 2 ? '#ff7a1ecc' : '#ffc23ecc'); }
-    else if (d.kind === 'val') { c.font = `${26 * k}px system-ui`; c.textAlign = 'center'; for (let q = 0; q < 7; q++) { const p = f.x - q * 230; if (p > 0) { c.save(); c.translate(posOf(f.side, p), gy - Math.abs(Math.sin(now / 80 + q)) * 8); c.scale(f.side ? 1 : -1, 1); c.fillText('🐗', 0, 0); c.restore(); } } }
-    else if (d.kind === 'dim') { const r = px(d.r) - px(0); for (let q = 0; q < 18; q++) ball(x - r + 2 * r * ((q * 0.171) % 1), gy - (12 + (q * 37) % 46) * k + Math.sin(now / 400 + q) * 4, (13 + q % 4 * 3) * k, '#c9ced655'); }
-    else if (d.kind === 'zarek') { const r = px(d.r) - px(0); box(x - r, 0, 2 * r, gy, '#8ff3ff33'); box(x - r * 0.35, 0, r * 0.7, gy, '#ffffffaa'); ball(x, gy, r * 0.8, '#8ff3ff88'); }
+    const d = SPECIALS[f.k], x = posOf(f.side, f.x), dir = f.side ? -1 : 1;
+    if (d.kind === 'cona') {
+      const a = posOf(f.side, 0), w = wide(d.reach) * dir; box(Math.min(a, a + w), gy - 2, Math.abs(w), 9 * k, '#3a1d0c'); box(Math.min(a, a + w), gy - 1, Math.abs(w), 4 * k, '#ff9d2e');
+      for (let q = 0; q < 34; q++) { const z = (now / 620 + q * 0.37) % 1; ball(a + w * ((q * 0.137) % 1), gy + 4 - z * 46 * k, (8 - 6 * z) * k, z < 0.35 ? '#ffe28aee' : z < 0.7 ? '#ff9d2ecc' : '#d9481bb0'); }
+    } else if (d.kind === 'val') {
+      for (let q = 0; q < 8; q++) { const p = f.x - q * 190; if (p < 0) continue; const y = gy + ((q * 7) % 3 - 1) * 6 * k; c.save(); c.translate(posOf(f.side, p), y - Math.abs(Math.sin(now / 90 + q)) * 7 * k); c.scale(dir * k * 1.15, k * 1.15); put(sp.unit('zver', f.side, 'hoja', (Math.floor(now / 45) + q * 3) % FRAMES.hoja)); c.restore(); if (Math.random() < 0.25) fx.dust(now, posOf(f.side, p), y, 1); }
+    } else if (d.kind === 'dim' || d.kind === 'salva') {
+      const r = wide(d.r), n = f.left % d.every; if (d.kind === 'dim') for (let q = 0; q < 20; q++) oval(x - r + 2 * r * ((q * 0.171) % 1), gy - (10 + (q * 37) % 44) * k + Math.sin(now / 400 + q) * 4, (20 + q % 4 * 4) * k, (13 + q % 4 * 3) * k, '#dfe2dd4d');
+      if (n < 7) for (const o of d.kind === 'dim' ? [-0.6, 0.1, 0.7] : [0]) { const y = gy - n * 34 * k; line(x + o * r - dir * 26 * k, y - 62 * k, x + o * r, y, 5 * k, '#ffd06a80'); ball(x + o * r, y, 7 * k, INK); ball(x + o * r, y, 5 * k, '#ff8a2a'); }
+    } else if (d.kind === 'zarek') {
+      const r = wide(d.r), g = c.createLinearGradient(x - r, 0, x + r, 0); g.addColorStop(0, '#8ff3ff00'); g.addColorStop(0.3, '#8ff3ff90'); g.addColorStop(0.5, '#ffffff'); g.addColorStop(0.7, '#8ff3ff90'); g.addColorStop(1, '#8ff3ff00');
+      c.fillStyle = g; c.fillRect(x - r, 0, 2 * r, gy + 4); oval(x, gy + 2, r * 1.2, 11 * k, '#ffffffc0'); if (Math.random() < 0.6) fx.spark(now, x, gy, '#c8fbff', 2);
+    }
+  }
+
+  /** Znak razreda nad enoto: moj je poln in svetel, nasprotnikov temen z obrobo (loči se tudi brez barv). */
+  function badge(cls, x, y, r, side) {
+    c.beginPath(); if (cls === 'pehota') c.arc(x, y, r, 0, 7); else if (cls === 'oklep') c.rect(x - r, y - r, 2 * r, 2 * r); else { c.moveTo(x, y - r * 1.3); c.lineTo(x + r * 1.3, y + r); c.lineTo(x - r * 1.3, y + r); c.closePath(); }
+    c.lineJoin = 'round'; c.lineWidth = 3.5; c.strokeStyle = side ? '#ff7a66' : INK; c.stroke(); c.fillStyle = side ? '#3b0d0a' : '#dff1ff'; c.fill();
+  }
+
+  function unit(u, i, s, f, now) {
+    const d = unitOf(s, u.u), id = key(i, u.id), x0 = prev.get(id) ?? u.x, x = posOf(i, x0 + (u.x - x0) * f), y = gy + 5 * k + row(u.id), moving = u.x !== x0, l = now - (lunge.get(id) ?? -1e9);
+    seen.set(id, { x, y, u: u.u, side: i });
+    const e = l < SWING ? sp.unit(u.u, i, 'napad', Math.min(FRAMES.napad - 1, Math.floor(l / SWING * FRAMES.napad))) : moving ? sp.unit(u.u, i, 'hoja', Math.floor(now / (d.elite ? 95 : 70) + u.id * 3) % FRAMES.hoja) : sp.unit(u.u, i, 'mir', 0);
+    const charge = d.traits?.zalet && u.run >= d.traits.zalet, bob = moving ? Math.abs(Math.sin(now / 140 + u.id)) * 2 : Math.sin(now / 500 + u.id) * 0.6;
+    oval(x, y, (d.elite ? 34 : 17) * k, 4.5 * k, '#0000004d');
+    if (charge) { for (const o of [-46, -30, -14]) line(x - (i ? -44 : 44) * k, y + o * k, x - (i ? -72 : 72) * k, y + o * k, 3, '#ffb03a'); if (Math.random() < 0.12) fx.dust(now, x, y, 1); }
+    c.save(); c.translate(x + (l < 110 ? (i ? -4 : 4) * k : 0), y - bob); c.scale(i ? -k : k, k); put(e);
+    if (now - (flash.get(id) ?? -1e9) < 80) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.7; put(e); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
+    if (u.sh > 0) { c.globalAlpha = 0.15 + 0.45 * u.sh / d.traits.polje; c.strokeStyle = '#8ff3ff'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, d.elite ? -38 : -22, d.elite ? 46 : 27, d.elite ? 48 : 32, 0, 0, 7); c.stroke(); c.globalAlpha = 1; }
+    if (d.traits?.kritje && u.still) for (const [a, b] of [[14, 0], [24, 0], [19, -8]]) { round(a - 6, b - 8, 13, 9, 4, INK); round(a - 5, b - 7, 11, 7, 3, '#b7a676'); }
+    c.restore();
+    const top = y - (d.elite ? (u.u === 'mech' ? 100 : 92) : 58) * k, w = d.elite ? 44 : 26, q = Math.max(0, u.hp / d.hp);
+    if (q < 1 || d.elite) { box(x - w / 2 - 1.5, top - 1.5, w + 3, 7, INK); box(x - w / 2, top, w * q, 4, q > 0.5 ? '#7bea86' : q > 0.25 ? '#ffd45e' : '#ff6b5e'); }
+    badge(d.cls, x, top - 9, d.elite ? 5.5 : 4, i);
   }
 
   function draw(st, f, now) {
+    if (!W) return;
     len = st.lanes[0].len;
-    const [A, B] = st.sides, fa = Math.max(0, ...A.units.map((u) => u.x)), fb = len - Math.max(0, ...B.units.map((u) => u.x));
+    const [A, B] = st.sides, far = (s) => s.units.reduce((n, u) => Math.max(n, u.x), 0), xa = px(far(A)), xb = px(len - far(B));
     if (follow && WW > W) { // Boj na sredino; ko sta čeli daleč narazen, gleda na moje čelo (ali na napadalca pred mojo bazo).
-      const mine = A.units.length ? px(fa) + W * 0.2 : B.units.length ? px(fb) : 0;
-      const goal = (A.units.length && B.units.length && px(fb) - px(fa) < W * 0.7 ? (px(fa) + px(fb)) / 2 : mine) - W / 2; cam += (goal - cam) * 0.06; clamp(); }
-    const pal = SKY[Math.max(A.era, B.era)], sky = c.createLinearGradient(0, 0, 0, gy); sky.addColorStop(0, pal[0]); sky.addColorStop(1, pal[1]); c.fillStyle = sky; c.fillRect(0, 0, W, H);
-    for (const [q, h, col] of [[0.25, 105, '#8a94a8'], [0.5, 60, '#6f8a6a']]) { c.fillStyle = col; c.beginPath(); c.moveTo(0, gy); for (let x = 0; x <= W + 12; x += 12) { const v = x + cam * q; c.lineTo(x, gy - k * h * (0.55 + 0.25 * Math.sin(v / 90) + 0.2 * Math.sin(v / 37 + 2))); } c.lineTo(W, gy); c.fill(); }
-    c.save(); c.translate(-cam, 0);
-    box(0, gy, WW, H - gy, '#5b4a33'); box(0, gy, WW, 7, '#6d8a45');
-    for (let x = 30; x < WW; x += 74) box(x, gy + 16 + (x * 7) % 22, 12, 3, '#0002');
+      const mine = A.units.length ? xa + W * 0.2 : B.units.length ? xb : 0;
+      const goal = fallen ? (fallen.side === 0 ? 0 : WW) : (A.units.length && B.units.length && xb - xa < W * 0.7 ? (xa + xb) / 2 : mine) - W / 2;
+      cam += (goal - cam) * (fallen ? 0.12 : 0.06); clamp();
+    }
+    scene.draw(c, Math.max(A.era, B.era), cam, now);
+    const q = Math.max(0, 1 - (now - shakeT) / 320), a = shake * q; if (!q) shake = 0;
+    c.save(); c.translate(-cam + Math.sin(now / 17) * a, Math.cos(now / 13) * a * 0.7);
+    st.sides.forEach((s, i) => base(s, i, now)); puffs(st, now);
     for (const x of st.fx) if (SPECIALS[x.k].kind === 'cona') special(x, now);
-    st.sides.forEach((s, i) => base(s, i, now));
-    const seen = new Set();
-    st.sides.forEach((s, i) => {
-      for (const u of [...s.units].reverse()) {
-        const d = s.def.u[u.u] || UNITS[u.u], id = key(i, u.id), x0 = prev.get(id) ?? u.x, x = posOf(i, x0 + (u.x - x0) * f), moving = u.x !== x0;
-        seen.add(id); last.set(id, [x, gy - 24 * k]);
-        const l = now - (lunge.get(id) || -999), swing = l < 220 ? Math.sin(l / 220 * Math.PI) : 0;
-        c.save(); c.translate(x, gy + 3); c.scale(i ? -k : k, k);
-        if (d.traits?.zalet && u.run >= d.traits.zalet) for (const o of [-34, -24, -14]) line(-30, o, -46, o, 2, '#ff9d3a');
-        c.globalAlpha = now - (flash.get(id) || -999) < 70 ? 0.55 : 1;
-        figure(u.u, COLORS[i], moving ? Math.sin(now / 70 + u.id) : 0.7, swing);
-        if (d.traits?.scit || u.sh > 0) { c.strokeStyle = '#8fe0ff'; c.lineWidth = 2; c.beginPath(); if (u.sh > 0) c.ellipse(0, d.elite ? -32 : -21, d.elite ? 34 : 24, d.elite ? 38 : 28, 0, 0, 7); else c.arc(2, -20, 25, -1.1, 1.1); c.stroke(); }
-        if (d.traits?.kritje && u.still) for (const o of [10, 17, 24]) box(o - 3, -6, 9, 6, '#a89a70');
-        c.restore();
-        const top = gy - (d.elite ? 82 : 52) * k, w = (d.elite ? 40 : 24), q = Math.max(0, u.hp / d.hp);
-        box(x - w / 2, top, w, 5, '#000a'); box(x - w / 2, top, w * q, 5, q > 0.5 ? '#6fe07a' : q > 0.25 ? '#ffd45e' : '#ff6b5e');
-        if (u.sh > 0) box(x - w / 2, top - 3, w * u.sh / d.traits.polje, 3, '#8ff3ff');
-        mini(d.cls, x, top - 10, 5, COLORS[i]);
-      }
-    });
+    fx.draw(c, now, gy, true);
+    st.sides.forEach((s, i) => { for (let n = s.units.length - 1; n >= 0; n--) unit(s.units[n], i, s, f, now); });
     for (const x of st.fx) if (SPECIALS[x.k].kind !== 'cona') special(x, now);
-    parts = parts.filter((p) => now - p.t < p.d);
-    for (const p of parts) {
-      const q = (now - p.t) / p.d;
-      if (p.k === 'shot') { const x = p.a[0] + (p.b[0] - p.a[0]) * q, y = p.a[1] + (p.b[1] - p.a[1]) * q - Math.sin(q * Math.PI) * p.arc; ball(x, y, 4.5, DARK); ball(x, y, 3.3, p.col); continue; }
-      c.globalAlpha = 1 - q * q;
-      if (p.k === 'boom') { c.globalAlpha *= 0.5; ball(p.a[0], p.a[1], Math.min(p.r, 70 * k) * (0.3 + 0.7 * q), p.big ? '#ff7a1e' : '#ffc23e'); }
-      else if (p.k === 'txt') { c.textAlign = 'center'; c.font = p.f + ' system-ui'; c.lineWidth = 3; c.strokeStyle = '#000b'; c.strokeText(p.s, p.a[0], p.a[1] - 26 * q); c.fillStyle = p.col; c.fillText(p.s, p.a[0], p.a[1] - 26 * q); }
-      else { c.save(); c.translate(p.a[0], gy + 3); c.scale(p.side ? -k : k, k); c.rotate(-1.5 * q); figure(p.u, COLORS[p.side], 0.7, 0); c.restore(); }
-      c.globalAlpha = 1;
-    }
-    c.restore();
-    if (WW > W) {                                                                  // zemljevidek cele steze
-      const y = H - MAP_H - 4, m = (x) => 6 + x / WW * (W - 12);
-      box(4, y, W - 8, MAP_H, '#10141cd0'); box(m(cam), y + 1, W / WW * (W - 12), MAP_H - 2, '#ffffff26');
-      box(m(0), y + 5, 8, 16, COLORS[0]); box(m(WW) - 8, y + 5, 8, 16, COLORS[1]);
-      st.sides.forEach((s, i) => { for (const u of s.units) mini(UNITS[u.u].cls, m(posOf(i, u.x)), y + 13, UNITS[u.u].elite ? 5 : 3.5, COLORS[i]); });
-    }
-    if (last.size > 400) for (const id of last.keys()) if (!seen.has(id)) { last.delete(id); lunge.delete(id); flash.delete(id); }
+    fx.draw(c, now, gy, false); c.restore();
+    map(st);
+    if (seen.size > 300) { const live = new Set(st.sides.flatMap((s, i) => s.units.map((u) => key(i, u.id)))); for (const id of seen.keys()) if (!live.has(id)) { seen.delete(id); lunge.delete(id); flash.delete(id); } }
   }
-  return { before, events, draw, reset() { parts = []; last.clear(); prev.clear(); lunge.clear(); flash.clear(); cam = 0; follow = true; shake = [-999, -999]; } };
+
+  /** Zemljevidek cele steze, nad njim tehtnica moči obeh vojsk (cena živih enot glede na preostali HP). */
+  function map(st) {
+    const y = H - MAP_H - 3, w = W - 12, m = (x) => 14 + x / WW * (W - 28), [a, b] = st.sides.map(power), q = a + b ? a / (a + b) : 0.5;
+    round(4, y, W - 8, MAP_H, 7, '#10131be0'); if (WW > W) round(m(cam), y + 9, W / WW * (W - 28), MAP_H - 11, 4, '#ffffff2e');
+    box(8, y + 3, w - 4, 5, '#3a4050'); if (a + b) { box(8, y + 3, (w - 4) * q, 5, '#8fd0ff'); box(8 + (w - 4) * q, y + 3, (w - 4) * (1 - q), 5, '#c4382a'); box(7 + (w - 4) * q, y + 1, 2.5, 9, '#fff'); }
+    line(m(0) + 6, y + 28, m(WW) - 6, y + 28, 2, '#5a6275'); round(m(0) - 5, y + 14, 9, 15, 2, '#8fd0ff'); round(m(WW) - 4, y + 14, 9, 15, 2, COLORS[1]);
+    st.sides.forEach((s, i) => { for (const u of s.units) badge(UNITS[u.u].cls, m(posOf(i, u.x)), y + 20, UNITS[u.u].elite ? 4.5 : 2.8, i); });
+  }
+
+  return {
+    before, events, draw,
+    /** Kratka zaustavitev ob velikem udarcu: do kdaj naj igra počaka (ms). */
+    holdUntil: () => stop,
+    reset() { fx.clear(); for (const m of [prev, seen, lunge, flash]) m.clear(); cam = 0; follow = true; shake = 0; stop = 0; fallen = null; hurt = [-1e9, -1e9]; scene.reset(); },
+  };
 }
