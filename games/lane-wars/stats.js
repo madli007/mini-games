@@ -1,6 +1,6 @@
 // LANE WARS — stats.js: števci partije iz dogodkov simulacije (čista logika): moč vojske, najkoristnejša enota, vzroki izgub.
-import { RULES as R, UNITS, TPS } from './balance.js';
-import { unitOf } from './mods.js';
+import { UNITS, TPS } from './balance.js';
+import { unitOf, ruleOf } from './mods.js';
 import { pressure } from './sim.js';
 
 export const clock = (t) => `${Math.floor(t / TPS / 60)}:${String(Math.floor(t / TPS) % 60).padStart(2, '0')}`;
@@ -20,7 +20,7 @@ export function createTally(side = 0) {
         else if (e.e === 'death' && e.side === side) plus(causes, e.by, 1);
         else if (e.e === 'death' && UNITS[e.by]) plus(worth, e.by, unitOf(st.sides[e.side], e.u).cost);
         else if (e.e === 'attack' && e.side === side && !e.to && types.has(e.id)) {
-          const u = types.get(e.id); plus(worth, u, Math.floor(unitOf(st.sides[side], u).dmg * (e.charge ? 2 : 1) * (100 + pressure(st.t) * R.pressureBase) / 100));
+          const u = types.get(e.id); plus(worth, u, Math.floor(unitOf(st.sides[side], u).dmg * (e.charge ? 2 : 1) * (100 + pressure(st.t) * ruleOf(st.sides[side], 'pressureBase')) / 100));
         }
       }
     },

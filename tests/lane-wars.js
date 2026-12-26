@@ -3,7 +3,8 @@
    ===================================================================== */
 import { RULES as R, UNITS, TOWERS, SPECIALS, ERAS, G, sec } from '../games/lane-wars/balance.js';
 import { createState, step, spawn, hashState, unitDamage, pressure } from '../games/lane-wars/sim.js';
-import { check } from '../games/lane-wars/commands.js';
+import { check, mineLate } from '../games/lane-wars/commands.js';
+import { SIDE_RULES, unitOf, incomeOf } from '../games/lane-wars/mods.js';
 import { createAi, playMatch, specialHits, PERSONAS, LEVELS } from '../games/lane-wars/ai.js';
 import { createTally, power, clock } from '../games/lane-wars/stats.js';
 import { HINTS } from '../games/lane-wars/hints.js';
@@ -169,6 +170,64 @@ export function laneWarsTests(test, { eq, ok }) {
     eq(st.sides[0].def.w.kamnomet.dmg, 10); eq(st.sides[0].def.u.vitez.cost, Math.floor(UNITS.vitez.cost * 0.9)); eq(st.sides[0].def.u.scitonosa.traits.scit, 60);
     eq(UNITS.kijas.hp, 86); eq(UNITS.scitonosa.traits.scit, 50);
     let err = ''; try { createState({ mods: [[{ target: 'ni', stat: 'hp', mul: 2 }]] }); } catch (e) { err = e.message; } ok(err.includes('ni.hp'));
+  });
+
+  test('lane-wars: kovačnica — cena, učinek, meje, velja tudi v novi dobi', () => {
+    const st = rich(), s = st.sides[0]; spawn(st, 0, 'kijas').hp = 50; spawn(st, 0, 'zelvar');
+    eq(check(st, { t: 'smith', side: 0, cls: 'x' }), 'Neznan razred'); eq(check(st, { t: 'smith', side: 0, cls: 'constructor' }), 'Neznan razred'); eq(check(st, { t: 'smith', side: 0 }), 'Neznan razred');
+    const g = s.gold, ev = step(st, [{ t: 'smith', side: 0, cls: 'pehota' }]);
+    eq(s.gold, g - R.smithCost[0] * G + R.income); ok(ev.some((e) => e.e === 'smith' && e.cls === 'pehota' && e.n === 1));
+    const up = (v, n) => Math.floor(v * (100 + n * R.smithGain) / 100);
+    eq(unitOf(s, 'kijas').hp, up(86, 1)); eq(unitOf(s, 'kijas').dmg, up(14, 1)); eq(s.units.find((u) => u.u === 'kijas').hp, 50 + up(86, 1) - 86, 'enota na stezi je takoj trdnejša');
+    eq(s.units.find((u) => u.u === 'zelvar').hp, 200); eq(unitOf(s, 'zelvar').hp, 200); eq(unitOf(st.sides[1], 'kijas').hp, 86); eq(UNITS.kijas.hp, 86);
+    step(st, [{ t: 'smith', side: 0, cls: 'pehota' }, { t: 'smith', side: 0, cls: 'pehota' }, { t: 'smith', side: 0, cls: 'pehota' }]);
+    eq(s.smith.pehota, 3); eq(check(st, { t: 'smith', side: 0, cls: 'pehota' }), 'Najvišja stopnja'); eq(s.stats.spent, R.smithCost.reduce((a, b) => a + b, 0));
+    evolve(st, 0, 4); eq(unitOf(s, 'droid').hp, up(520, 3)); eq(spawn(st, 0, 'droid').hp, up(520, 3));
+    s.gold = 0; eq(check(st, { t: 'smith', side: 0, cls: 'oklep' }), 'Premalo zlata');
+    const m = rich({ mods: [[{ target: 'kijas', stat: 'hp', mul: 200 }]] }); step(m, [{ t: 'smith', side: 0, cls: 'pehota' }]); eq(unitOf(m.sides[0], 'kijas').hp, up(172, 1), 'kovačnica ohrani prejšnje spremembe');
+  });
+
+  test('lane-wars: rudnik — dohodek, povračilo, konec ob zaostritvi', () => {
+    const st = rich(), s = st.sides[0]; step(st, [{ t: 'mine', side: 0 }]); eq(s.mine, 1); let g = s.gold; step(st); eq(s.gold - g, R.income + R.mineGain);
+    step(st, [{ t: 'mine', side: 0 }, { t: 'mine', side: 0 }, { t: 'mine', side: 0 }]); eq(s.mine, 3); eq(check(st, { t: 'mine', side: 0 }), 'Najvišja stopnja'); eq(incomeOf(s, 0), R.income + 3 * R.mineGain);
+    st.t = R.mineUntil; g = s.gold; step(st); eq(s.gold - g, R.income, 'po 5:00 ne izplačuje več');
+    for (const c of R.mineCost) ok(c / R.mineGain >= 80 && c / R.mineGain <= 110, 'povrne se v približno 90 s');
+    // Zadnji dovoljeni nakup se natanko povrne, korak pozneje je zavrnjen.
+    const e = createState(), f = createState(), at = R.mineUntil - sec(R.mineCost[0] / R.mineGain); e.t = f.t = at; ok(!mineLate(e, 0)); step(e, [{ t: 'mine', side: 0 }]); step(f);
+    while (e.t < R.mineUntil) { step(e); step(f); } ok(Math.abs(e.sides[0].gold - f.sides[0].gold) <= R.mineGain * 2, `${e.sides[0].gold - f.sides[0].gold}`);
+    const l = rich(); l.t = at + 1; eq(check(l, { t: 'mine', side: 0 }), 'Rudnik se do 5:00 ne bi povrnil'); l.sides[0].gold = 0; l.t = 0; eq(check(l, { t: 'mine', side: 0 }), 'Premalo zlata');
+  });
+
+  // Vsi ukazi, tudi prodaja in naložbe; da vsako pravilo pride na vrsto.
+  const busy = (seed) => { const n = noise(seed); let q = seed; const r = (k) => { q = (Math.imul(q, 1664525) + 1013904223) >>> 0; return (q >>> 16) % k; };
+    return (st) => [...n(st), ...(st.t % 200 ? [] : [0, 1].flatMap((side) => Array.from({ length: 5 }, () => ({ t: 'train', side, u: ERAS[st.sides[side].era].units[r(3)] })))), ...(st.t % 40 ? [] : [0, 1].map((side) => [{ t: 'sell', side, slot: r(3) }, { t: 'mine', side }, { t: 'smith', side, cls: ['pehota', 'strelec', 'oklep'][r(3)] }, { t: 'tower', side, slot: 0, k: ERAS[st.sides[side].era].towers[r(2)] }][r(4)]))]; };
+  const playMod = (mods, flip, era = 0, t0 = 0, behind = false) => { const st = createState({ era, mods: flip ? [[], mods] : [mods] }), n = busy(5); st.t = t0;
+    if (!era) st.sides[flip !== behind ? 1 : 0].era = 1;                      // spremenjena stran je dobo naprej (bonus dobe) ali zadaj (da njeni stolpi streljajo)
+    for (const s of st.sides) { s.gold += 20000 * G; s.base += 4000; s.maxBase += 4000; }
+    while (!st.over && st.t < sec(540)) step(st, n(flip ? { t: st.t, sides: [st.sides[1], st.sides[0]] } : st).map((c) => ({ ...c, side: flip ? 1 - c.side : c.side })));
+    return st; };
+  const bare = (s) => JSON.stringify({ ...s, def: 0, mods: 0 });
+
+  test('lane-wars: vsako dovoljeno pravilo res deluje in samo za svojo stran, ostala se zavrnejo', () => {
+    const plain = [[0, 0], [4, 0], [0, sec(300), true], [0, sec(300)]].map((e) => playMod([], false, ...e).sides.map(bare).join());
+    const refill = (mods) => { const st = createState({ mods }); return [0, 1].map((i) => { const p = spawn(st, i, 'plazma'); p.sh = 0; st.t = R.fieldWait; step(st); return p.sh; }).join(); };
+    eq(refill([]), '15,15'); eq(refill([[{ target: 'pravila', stat: 'fieldFill', mul: 50 }]]), '30,15'); eq(refill([[], [{ target: 'pravila', stat: 'fieldFill', mul: 50 }]]), '15,30');
+    for (const stat of SIDE_RULES.filter((x) => x !== 'fieldFill')) {
+      const m = [{ target: 'pravila', stat, mul: stat === 'cap' ? 20 : 40 }], kind = stat.startsWith('field') ? 1 : stat === 'pressureTower' ? 2 : stat === 'pressureBase' ? 3 : 0, from = [[0, 0], [4, 0], [0, sec(300), true], [0, sec(300)]][kind], a = playMod(m, false, ...from), b = playMod(m, true, ...from);    // Polje ima šele zadnja doba, zaostritev je po 5:00
+      ok(a.sides.map(bare).join() !== plain[kind], `${stat} ne naredi ničesar`);
+      eq(bare(b.sides[1]), bare(a.sides[0]), stat); eq(bare(b.sides[0]), bare(a.sides[1]), stat);
+    }
+    const bad = (m) => { try { createState({ mods: [[m]] }); return ''; } catch (e) { return e.message; } };
+    for (const stat in R) if (!SIDE_RULES.includes(stat)) ok(bad({ target: 'pravila', stat, mul: 50 }).includes(stat), stat);
+    for (const [target, stat] of [['pravila', 'ni'], ['kijas', 'era'], ['enote', 'traits.ni'], ['kijas', 'traits.scit'], ['kamnomet', 'area'], ['stolpi', 'hp'], ['napadi', 'cost']]) ok(bad({ target, stat, mul: 50 }), target + '.' + stat);
+  });
+
+  test('lane-wars: AI vlaga po osebnosti, Težko kuje razred proti nasprotnikovi vojski', () => {
+    const inv = (s) => s.mine + Object.values(s.smith).reduce((a, b) => a + b, 0);
+    for (const p in PERSONAS) { const st = playMatch(createAi(0, p, 'tezko', 3), createAi(1, p, 'tezko', 4, { noInvest: true })); ok(inv(st.sides[0]) >= 2, p); eq(inv(st.sides[1]), 0); }
+    const picks = (foe) => { const st = createState(), a = createAi(0, 'zbiralec', 'tezko', 5, { style: { mine: [], smith: [0], towers: [] }, noTowers: true }); st.sides[0].gold = 500 * G; for (let i = 0; i < 3; i++) spawn(st, 1, foe, i * 400);
+      for (const u of ['kijas', 'pracar', 'zelvar', 'zelvar']) spawn(st, 0, u); a.next = 0; return a.think(st).find((c) => c.t === 'smith')?.cls; };
+    eq(picks('zelvar'), 'pehota'); eq(picks('kijas'), 'strelec'); eq(picks('pracar'), 'oklep');
   });
 
   test('lane-wars: dve stezi v stanju', () => {

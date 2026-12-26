@@ -1,23 +1,24 @@
 // LANE WARS — ai.js: AI kot generator ukazov; osebnost (napadalec, zbiralec, stolpar) je ločena od težavnosti (lahko, srednje, tezko).
 // AI vidi isto kot igralec: enote, bazo, stolpe in dobo nasprotnika, ne pa njegovega zlata, izkušenj ali vrste.
-import { RULES as R, UNITS, ERAS, BEATS, BEATEN_BY, G, sec } from './balance.js';
-import { unitOf, towerOf, specialOf } from './mods.js';
+import { UNITS, ERAS, BEATS, BEATEN_BY, G, sec } from './balance.js';
+import { unitOf, towerOf, specialOf, ruleOf } from './mods.js';
 import { createState, step, front, pressure } from './sim.js';
-import { check } from './commands.js';
+import { check, mineLate } from './commands.js';
 
-// wave = delež skupin, za katere najprej varčuje; towers = kdaj želi 1., 2. in 3. stolp
+// wave = delež skupin, za katere najprej varčuje; towers = kdaj želi 1., 2. in 3. stolp · mine, smith = kdaj želi naslednjo stopnjo rudnika oziroma kovačnice
 export const PERSONAS = {
-  napadalec: { name: 'Napadalec', desc: 'Pošilja brez prestanka, stolp le v stiski.', wave: 0, group: 6, towers: [] },
-  zbiralec: { name: 'Zbiralec', desc: 'Varčuje in pošlje celo skupino.', wave: 1, group: 4, towers: [sec(80)] },
-  stolpar: { name: 'Stolpar', desc: 'Najprej stolpi, nato vojska.', wave: 0, group: 6, towers: [sec(15), sec(240)] },
+  napadalec: { name: 'Napadalec', desc: 'Pošilja brez prestanka, stolp le v stiski.', wave: 0, group: 6, towers: [], mine: [sec(70)], smith: [sec(130), sec(200), sec(270)] },
+  zbiralec: { name: 'Zbiralec', desc: 'Varčuje in pošlje celo skupino.', wave: 1, group: 4, towers: [sec(80)], mine: [sec(90)], smith: [sec(230), sec(300)] },
+  stolpar: { name: 'Stolpar', desc: 'Najprej stolpi, nato vojska.', wave: 0, group: 6, towers: [sec(15), sec(240)], mine: [sec(90)], smith: [sec(200), sec(270)] },
 };
 /* every = premor med odločitvami, evolve = zamuda pri novi dobi, slip = delež slabih izbir, counter = koliko upošteva sestavo nasprotnika,
-   mix = koliko pazi na mešano vojsko, noise = naključje pri izbiri, wave = dodatek/faktor varčevanja, hits = koliko enot mora zadeti posebni napad. */
+   mix = koliko pazi na mešano vojsko, noise = naključje pri izbiri, wave = dodatek/faktor varčevanja, hits = koliko enot mora zadeti posebni napad,
+   invest = zamuda pri naložbah. */
 const WANT = { pehota: 0.34, strelec: 0.36, oklep: 0.3 };
 export const LEVELS = {
-  lahko: { name: 'Lahko', desc: 'Počasen odziv, občasno slaba izbira.', every: [35, 45], evolve: sec(10), slip: 0.3, counter: 0, mix: 0.4, noise: 1, wave: [0, 0.6], towerLate: sec(40), hits: 1, want: WANT, elite: 0, wall: 0, bank: 0 },
-  srednje: { name: 'Srednje', desc: 'Meša vojsko in včasih varčuje.', every: [20, 20], evolve: sec(4), slip: 0.1, counter: 0.35, mix: 0.8, noise: 0.7, wave: [0.15, 0.8], towerLate: sec(10), hits: 2, want: WANT, elite: 0, wall: 0, bank: 0 },
-  tezko: { name: 'Težko', desc: 'Bere tvojo vojsko in čaka na pravi trenutek.', every: [8, 8], evolve: 0, slip: 0, counter: 0.8, mix: 0.9, noise: 0.2, wave: [0, 0.7], towerLate: 0, hits: 2, want: { pehota: 0.15, strelec: 0.35, oklep: 0.5 }, elite: 0.4, wall: 0, bank: 12 },
+  lahko: { name: 'Lahko', desc: 'Počasen odziv, občasno slaba izbira.', every: [35, 45], evolve: sec(10), slip: 0.3, counter: 0, mix: 0.4, noise: 1, wave: [0, 0.6], towerLate: sec(40), invest: sec(40), hits: 1, want: WANT, elite: 0, wall: 0, bank: 0 },
+  srednje: { name: 'Srednje', desc: 'Meša vojsko in včasih varčuje.', every: [20, 20], evolve: sec(4), slip: 0.1, counter: 0.35, mix: 0.8, noise: 0.7, wave: [0.15, 0.8], towerLate: sec(10), invest: sec(15), hits: 2, want: WANT, elite: 0, wall: 0, bank: 0 },
+  tezko: { name: 'Težko', desc: 'Bere tvojo vojsko in čaka na pravi trenutek.', every: [8, 8], evolve: 0, slip: 0, counter: 0.8, mix: 0.9, noise: 0.2, wave: [0, 0.7], towerLate: 0, invest: 0, hits: 2, want: { pehota: 0.15, strelec: 0.35, oklep: 0.5 }, elite: 0.4, wall: 0, bank: 12 },
 };
 
 function rng(seed) {
@@ -41,7 +42,7 @@ export function specialHits(st, side, lane = 0) {
   return b ? foes.filter((o) => b.x - o.x <= d.r).length : 0;
 }
 
-/** opts (za meritve): { only: [razredi po vrsti], ban: [id enot], noTowers, noEvolve, noSpecial, tune: { … } prepiše vrednosti težavnosti } */
+/** opts (za meritve): { only: [razredi po vrsti], ban: [id enot], noTowers, noEvolve, noSpecial, noInvest, style: { … } prepiše osebnost, tune: { … } prepiše vrednosti težavnosti } */
 export function createAi(side, persona, level, seed, opts = {}) {
   const rnd = rng(seed * 2 + side + 1), P = { ...PERSONAS[persona], ...opts.style }, L = { ...LEVELS[level], ...opts.tune };
   const chance = P.wave ? L.wave[1] : L.wave[0];
@@ -79,6 +80,22 @@ export function createAi(side, persona, level, seed, opts = {}) {
     return !threat;                                              // za stolp varčuje le, ko baza ni ogrožena
   }
 
+  /** Kovačnica in rudnik: ob svojem času varčuje zanju, če nasprotnik na stezi ni močnejši. Vrne true, če gre zlato zdaj v naložbo. */
+  function invest(st, me, foe, threat, tryDo) {
+    if (threat || value(foe.units) > 1.25 * value([...me.units, ...me.queue])) return false;
+    if (st.t >= P.mine[me.mine] + L.invest && !mineLate(st, side)) { tryDo({ t: 'mine' }); return true; }
+    const n = Object.values(me.smith).reduce((a, b) => a + b, 0), max = ruleOf(me, 'smithCost').length;
+    if (!(st.t >= P.smith[n] + L.invest)) return false;
+    const theirs = shares(foe.units), mine = shares(me.units);
+    let best = null, top = -99;
+    for (const cls in BEATS) {                                  // razred, ki ga sam uporablja in ki nasprotniku škodi
+      const v = me.smith[cls] >= max ? -99 : L.want[cls] + 0.5 * mine[cls] + L.counter * (theirs[BEATS[cls]] - theirs[BEATEN_BY[cls]]);
+      if (v > top) { top = v; best = cls; }
+    }
+    if (!best) return false;
+    tryDo({ t: 'smith', cls: best }); return true;
+  }
+
   ai.think = (st) => {
     if (st.t < ai.next || st.over) return [];
     ai.next = st.t + L.every[0] + Math.floor(rnd() * L.every[1]);
@@ -97,6 +114,7 @@ export function createAi(side, persona, level, seed, opts = {}) {
       if (level === 'lahko' ? n >= 1 && rnd() < 0.2 : n >= L.hits || (level === 'tezko' && n >= 2 && (low || danger))) tryDo({ t: 'special' });
     }
     if (!opts.noTowers && pressure(st.t) < 3 && towers(st, me, era, danger, threat, near, tryDo)) return out;
+    if (!opts.noInvest && invest(st, me, foe, threat, tryDo)) return out;
 
     // Skupina: zbere zlato za več enot, nato ga porabi do konca; v nevarnosti pošlje takoj.
     const unit = unitOf(me, era.units[0]).cost, broke = me.gold < unit * 1.2 * G;
@@ -106,7 +124,7 @@ export function createAi(side, persona, level, seed, opts = {}) {
     // Za elito varčuje dlje (8 s ne zadošča), pred ogroženo bazo pa nobene enote ne čaka.
     const elite = ai.plan && UNITS[ai.plan].elite, drop = ai.plan && !opts.only && threat && check(st, { t: 'train', side, u: ai.plan });
     if (!ai.plan || drop || !era.units.includes(ai.plan) || st.t - ai.planAt > sec(elite ? 40 : 8)) { ai.plan = pick(st, threat); ai.planAt = st.t; }
-    if (L.bank && !threat && era.next && !opts.noEvolve && (era.next * G - me.xp) < L.bank * R.xpTime[me.era] * G) return out;   // tik pred novo dobo hrani zlato za boljše enote
+    if (L.bank && !threat && era.next && !opts.noEvolve && (era.next * G - me.xp) < L.bank * ruleOf(me, 'xpTime')[me.era] * G) return out;   // tik pred novo dobo hrani zlato za boljše enote
     if (tryDo({ t: 'train', u: ai.plan })) { ai.plan = null; ai.n++; ai.sent = true; }
     return out;
   };

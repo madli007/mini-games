@@ -26,6 +26,8 @@ export function createMoments({ banner, field, feed }, audio) {
     feed.append(d); while (feed.children.length > 3) feed.firstChild.remove();
   }
 
+  function tell(side, text, strong) { const d = document.createElement('div'), b = document.createElement('b'); d.className = side ? 'theirs' : 'mine'; b.textContent = strong; d.append(text + ' ', b); feed.append(d); while (feed.children.length > 3) feed.firstChild.remove(); }
+
   return {
     react(evs, st) {
       const len = st.lanes[0].len, panOf = (side, x) => ((side ? len - x : x) / len - 0.5) * 1.3;
@@ -40,6 +42,7 @@ export function createMoments({ banner, field, feed }, audio) {
         else if (e.e === 'death') { audio.play('padec', pan); note(e); who.delete(e.side + ':' + e.id); }
         else if (e.e === 'spawn' && UNITS[e.u].elite) { audio.play('elita', e.side ? 0.5 : -0.5, UNITS[e.u].era); show(nameOf(e.u), e.side ? 'nasprotnik je poslal elito' : 'tvoja elita je na stezi', e.side, 2); }
         else if (e.e === 'tower' && !e.side) audio.play('stolp');
+        else if (e.e === 'smith' || e.e === 'mine') { if (!e.side) audio.play('stolp'); tell(e.side, `${e.side ? 'njegov' : 'tvoj'}${e.e === 'mine' ? ' rudnik' : 'a kovačnica: ' + e.cls}`, `stopnja ${e.n}`); }
         else if (e.e === 'sell' && !e.side) audio.play('prodaja');
         else if (e.e === 'evolve') { audio.play('doba', 0, e.era); show(ERAS[e.era].name, e.side ? 'nasprotnik je v novi dobi' : 'nove enote in stolpa, trdnejša baza', e.side, 4, 2400); }
         else if (e.e === 'special') { audio.play(SPECIAL_SOUND[e.k]); show(nameOf(e.k) + '!', (e.side ? 'nasprotnik: ' : '') + SPECIAL_HINT[e.k], e.side, 3); }

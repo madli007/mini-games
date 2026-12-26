@@ -9,7 +9,7 @@ import { power } from './stats.js';
 const MAP_H = 34, SWING = 260;                        // višina zemljevidka, trajanje zamaha v ms
 
 export function createView(cv, { calm = false } = {}) {
-  const c = cv.getContext('2d'), sp = createSprites(), scene = createScene(), fx = createFx({ calm }), { box, line, ball, oval, round } = createPen({ c });
+  const c = cv.getContext('2d'), sp = createSprites(), scene = createScene(), fx = createFx({ calm }), { box, line, ball, oval, round, poly } = createPen({ c });
   const prev = new Map(), seen = new Map(), lunge = new Map(), flash = new Map();       // ključ enote → prejšnji x · { x, y, u, side } · čas zamaha · čas zadetka
   let W = 0, H = 0, WW = 0, gy = 0, k = 1, pad = 150, cam = 0, follow = true, drag = null, len = R.length;
   let shake = 0, shakeT = 0, stop = 0, lastStop = 0, hurt = [-1e9, -1e9], fallen = null, lastPuff = 0, cur = null;
@@ -96,6 +96,15 @@ export function createView(cv, { calm = false } = {}) {
       put(sp.tower(w ? w.k : 'prazno', i, w && w.cd > d.cd * 0.7 ? 1 : 0)); c.restore();
     }
   }
+  /** Kovačnica in rudnik pred bazo: vsaka stopnja doda piko (nakovalo s kladivom, voziček z rudo). */
+  function works(s, i, now) {
+    const lv = s.smith.pehota + s.smith.strelec + s.smith.oklep; if (!lv && !s.mine) return;
+    c.save(); c.translate(i ? WW : 0, gy + 21 * k); c.scale((i ? -1 : 1) * k, k);
+    const dots = (x, n) => { for (let q = 0; q < n; q++) ball(x + (q % 5) * 6, 6 + (q > 4 ? 6 : 0), 2.3, '#ffd45e'); };
+    if (lv) { const up = calm ? 0 : Math.max(0, Math.sin(now / 260)) * 7; box(14, -8, 12, 8, INK); poly([6, -16, 34, -16, 28, -8, 12, -8], '#5d6573'); line(20, -20 - up, 34, -26 - up, 3, '#8f5f36'); box(15, -25 - up, 9, 7, '#b4bac4'); dots(8, lv); }
+    if (s.mine) { poly([50, -14, 80, -14, 75, -2, 55, -2], '#6a4426'); ball(58, -16, 5, '#ffd45e'); ball(66, -18, 6, '#e0a92e'); ball(73, -16, 4.5, '#ffd45e'); ball(59, 0, 3.5, INK); ball(71, 0, 3.5, INK); dots(58, s.mine); }
+    c.restore();
+  }
   function crack(x, y, d) { line(x, y, x + 9 * d, y + 13, 3, '#1d1a18'); line(x + 9 * d, y + 13, x + 2 * d, y + 25, 3, '#1d1a18'); line(x + 2 * d, y + 25, x + 13 * d, y + 41, 2, '#1d1a18'); }
   const put = (e) => c.drawImage(e.img, e.x, e.y, e.w, e.h);
 
@@ -161,7 +170,7 @@ export function createView(cv, { calm = false } = {}) {
     scene.draw(c, Math.max(A.era, B.era), cam, now);
     const q = Math.max(0, 1 - (now - shakeT) / 320), a = shake * q; if (!q) shake = 0;
     c.save(); c.translate(-cam + Math.sin(now / 17) * a, Math.cos(now / 13) * a * 0.7);
-    st.sides.forEach((s, i) => base(s, i, now)); puffs(st, now);
+    st.sides.forEach((s, i) => { base(s, i, now); works(s, i, now); }); puffs(st, now);
     for (const x of st.fx) if (SPECIALS[x.k].kind === 'cona') special(x, now);
     fx.draw(c, now, gy, true);
     st.sides.forEach((s, i) => { for (let n = s.units.length - 1; n >= 0; n--) unit(s.units[n], i, s, f, now); });

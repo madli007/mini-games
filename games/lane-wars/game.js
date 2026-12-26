@@ -91,19 +91,20 @@ function menu() {
     <p>${sign('pehota')} pehota premaga ${sign('oklep')} oklep, ta ${sign('strelec')} strelca, strelec pa pehoto.</p></div>
     <div class="set"><h2>Težavnost</h2>${opts(LEVELS, 'level')}<h2>Nasprotnik</h2>${opts(PERSONAS, 'persona')}<button class="go" data-go="1">Začni</button>
     <label><input type="checkbox" id="hints" ${set.hints ? 'checked' : ''}> Pokaži namige v naslednji partiji</label>
-    <p class="hint">Stezo premikaš z vlečenjem, dvojni dotik spet sledi boju. Dolg pritisk ali desni klik na enoto pokaže podatke. Tipke: 1–4 enote, Q W E stolpi, R nova doba, preslednica posebni napad, P pavza.</p></div>`;
+    <p class="hint">Stezo premikaš z vlečenjem, dvojni dotik spet sledi boju. Dolg pritisk ali desni klik na enoto pokaže podatke. Tipke: 1–4 enote, Q W E stolpi, Z X C kovačnica, M rudnik, R nova doba, preslednica posebni napad, P pavza.</p></div>`;
   screen('menu'); $('card').querySelector('.go').focus({ preventScroll: true });
 }
 async function finish() {
   const [me, foe] = st.sides, a = me.stats, b = foe.stats, w = st.winner, best = tally.best(), ai2 = $('foeName').textContent;
   const row = (n, x, y) => `<tr><td>${n}</td><td>${x}</td><td>${y}</td></tr>`;
+  const invested = (s) => `${Object.values(s.smith).reduce((x, y) => x + y, 0)} · ${s.mine}`;
   moments.finale(w);
   const mine = { id: 'jaz', nickname: 'Ti', ...hub.profile, scoreText: `${a.kills} ${a.kills === 1 ? 'uboj' : 'ubojev'}` }, his = { id: 'ai', nickname: ai2, avatar: { emoji: '🤖', color: '#7f1b15' }, scoreText: `${b.kills} ${b.kills === 1 ? 'uboj' : 'ubojev'}` };
   const v = await ui.results(w === 1 ? [his, mine] : [mine, his], {
     title: `${w === 0 ? 'Zmaga!' : w === 1 ? 'Poraz' : 'Neodločeno'} · ${clock(st.t)}`, exit: 'Drug nasprotnik',
     extraHtml: `<p class="mg-center">${st.reason === 'cas' ? 'Čas je potekel, odloča delež baze.' : w === 0 ? 'Nasprotnikova baza je padla.' : 'Tvoja baza je padla.'}</p>
       ${best ? `<div class="lw-best"><img src="${icon('unit', best.u)}" alt=""><span>Najkoristnejša enota<b>${nameOf(best.u)}</b>poslanih ${tally.sent[best.u] || 0}, vrednost zadetkov ${best.worth}</span></div>` : ''}
-      <table class="lw-end"><tr><th></th><th>Ti</th><th>On</th></tr>${row('Doba', ERAS[me.era].name, ERAS[foe.era].name)}${row('Uboji', a.kills, b.kills)}${row('Škoda bazi', a.baseDmg, b.baseDmg)}${row('Porabljeno zlato', a.spent, b.spent)}${row('Posebni napadi', a.specials, b.specials)}</table>
+      <table class="lw-end"><tr><th></th><th>Ti</th><th>On</th></tr>${row('Doba', ERAS[me.era].name, ERAS[foe.era].name)}${row('Uboji', a.kills, b.kills)}${row('Škoda bazi', a.baseDmg, b.baseDmg)}${row('Porabljeno zlato', a.spent, b.spent)}${row('Kovačnica · rudnik', invested(me), invested(foe))}${row('Posebni napadi', a.specials, b.specials)}</table>
       <p><b>Poslal si:</b> ${list(tally.sent)}</p><p><b>Tvoje enote so padle zaradi:</b> ${list(tally.causes)}</p>`,
   });
   if (v === 'again') start(); else if (v === 'exit') menu();

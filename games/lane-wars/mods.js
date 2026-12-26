@@ -1,16 +1,22 @@
 // LANE WARS — mods.js: spremembe pravil { target, stat, mul | add } za eno stran, razrešene ob createState in shranjene v stanju.
-import { RULES, UNITS, TOWERS, SPECIALS } from './balance.js';
+import { RULES, UNITS, TOWERS, SPECIALS, TRAITS } from './balance.js';
 
 /* target: id enote, stolpa ali posebnega napada · 'enote' | 'stolpi' | 'napadi' · razred ('pehota' …) · 'doba:2' (enote dobe) · 'pravila' (RULES).
    mul je v odstotkih (110 = +10 %), add se prišteje po množenju. Lastnost enote: stat 'traits.scit'. */
 const hits = (target, id, d, group) => target === id || target === group || (group === 'enote' && (target === d.cls || target === 'doba:' + d.era));
 
+// Kaj simulacija res bere za vsako stran posebej. Vse drugo (dolžina steze, razmik, čas zaostritve in konca …) velja za obe in se tu zavrne.
+export const SIDE_RULES = ['cap', 'queue', 'startGold', 'income', 'killGold', 'baseHp', 'evolveHp', 'classMul', 'eraBonus', 'xpTime', 'xpKill', 'xpLoss', 'xpBase', 'specialCd', 'slotCost', 'sell',
+  'shieldReach', 'splash', 'fieldWait', 'fieldFill', 'pressureTower', 'pressureBase', 'smithGain', 'smithCost', 'mineGain', 'mineCost', 'mineUntil'];
+const STATS = { u: ['cost', 'hp', 'dmg', 'cd', 'build', 'range', 'speed', ...Object.keys(TRAITS).map((t) => 'traits.' + t)], w: ['cost', 'dmg', 'cd', 'range', 'area'], x: ['dmg', 'speed', 'r', 'reach', 'every', 'ticks'] };
+const calc = (v, m) => Math.max(0, Math.floor(v * (m.mul ?? 100) / 100) + (m.add || 0));
+
 function change(obj, stat, m) {
   const path = stat.split('.'), key = path.pop();
   let o = obj;
   for (const p of path) o = o[p] = { ...o[p] };
-  if (typeof o[key] !== 'number' && !path.length) return false;
-  o[key] = Math.max(0, Math.floor((o[key] || 0) * (m.mul ?? 100) / 100) + (m.add || 0));
+  if (typeof o[key] !== 'number' && !(path.length && m.add)) return false;       // lastnost, ki je enota nima, se lahko samo doda
+  o[key] = Math.max(key === 'every' ? 1 : 0, calc(o[key] || 0, m));
   return true;
 }
 
@@ -20,8 +26,9 @@ export function resolveMods(mods = []) {
   for (const m of mods) {
     let used = false;
     if (m.target === 'pravila') {
-      if (typeof RULES[m.stat] === 'number') { const o = { [m.stat]: def.r[m.stat] ?? RULES[m.stat] }; change(o, m.stat, m); def.r[m.stat] = o[m.stat]; used = true; }
+      if (SIDE_RULES.includes(m.stat)) { const v = def.r[m.stat] ?? RULES[m.stat]; def.r[m.stat] = Array.isArray(v) ? v.map((x) => calc(x, m)) : calc(v, m); used = true; }
     } else for (const [k, table, group] of [['u', UNITS, 'enote'], ['w', TOWERS, 'stolpi'], ['x', SPECIALS, 'napadi']]) {
+      if (!STATS[k].includes(m.stat)) continue;
       for (const id in table) {
         if (!hits(m.target, id, table[id], group)) continue;
         const o = { ...(def[k][id] || table[id]) };
@@ -38,3 +45,11 @@ export const unitOf = (s, id) => s.def.u[id] || UNITS[id];
 export const towerOf = (s, id) => s.def.w[id] || TOWERS[id];
 export const specialOf = (s, id) => s.def.x[id] || SPECIALS[id];
 export const ruleOf = (s, key) => s.def.r[key] ?? RULES[key];
+/** Dohodek na sekundo: osnova in rudnik, ki se ob zaostritvi izčrpa. */
+export const incomeOf = (s, t = 0) => ruleOf(s, 'income') + (t < ruleOf(s, 'mineUntil') ? ruleOf(s, 'mineGain') * s.mine : 0);
+
+/** Številke strani z upoštevano kovačnico (s.mods ostanejo, kot so bile ob začetku). */
+export function smithed(s) {
+  const mul = (n) => 100 + n * ruleOf(s, 'smithGain');
+  return resolveMods([...s.mods, ...Object.entries(s.smith).filter((x) => x[1]).flatMap(([target, n]) => ['hp', 'dmg'].map((stat) => ({ target, stat, mul: mul(n) })))]);
+}

@@ -1,25 +1,25 @@
 // LANE WARS — sim.js: čista deterministična simulacija (createState, step, hashState): 20 korakov na sekundo, cela števila, stanje je JSON.
 // Položaj enote `x` je razdalja od LASTNE baze, zato sta strani povsem enakovredni.
 import { RULES as R, ERAS, BEATS, TPS, G } from './balance.js';
-import { resolveMods, unitOf, towerOf, specialOf, ruleOf } from './mods.js';
+import { resolveMods, smithed, incomeOf, unitOf, towerOf, specialOf, ruleOf } from './mods.js';
 import { check } from './commands.js';
 
-function newSide(mods, faction) {
-  const s = { def: resolveMods(mods), faction, nid: 1 };
-  const hp = ruleOf(s, 'baseHp');
+function newSide(mods = [], faction, era) {
+  const s = { def: resolveMods(mods), mods, faction, nid: 1 };
+  const hp = ruleOf(s, 'evolveHp').slice(0, era).reduce((a, b) => a + b, ruleOf(s, 'baseHp'));
   return Object.assign(s, {
-    base: hp, maxBase: hp, gold: ruleOf(s, 'startGold') * G, xp: 0, era: 0, specialAt: 0,
-    queue: [], slots: 1, towers: R.slotCost.map(() => null), units: [],
+    base: hp, maxBase: hp, gold: ruleOf(s, 'startGold') * G, xp: 0, era, specialAt: 0, smith: { pehota: 0, strelec: 0, oklep: 0 }, mine: 0,
+    queue: [], slots: 1, towers: ruleOf(s, 'slotCost').map(() => null), units: [],
     stats: { baseDmg: 0, kills: 0, lost: 0, spent: 0, specials: 0, evolveAt: [] },
   });
 }
 
-/** opts: { seed, lanes: [{ len }], goals: [{ t }], mods: [spremembe strani 0, strani 1], factions } */
+/** opts: { seed, lanes: [{ len }], goals: [{ t }], mods: [spremembe strani 0, strani 1], factions, era: začetna doba (0–4) } */
 export function createState(opts = {}) {
   return {
     t: 0, seed: opts.seed || 1, over: false, winner: null, reason: '',
     lanes: (opts.lanes || [{ len: R.length }]).map((l) => ({ ...l })), goals: (opts.goals || [{ t: 'baza' }]).map((g) => ({ ...g })),
-    sides: [0, 1].map((i) => newSide(opts.mods?.[i], opts.factions?.[i] ?? null)), fx: [],
+    sides: [0, 1].map((i) => newSide(opts.mods?.[i], opts.factions?.[i] ?? null, opts.era || 0)), fx: [],
   };
 }
 
@@ -45,12 +45,21 @@ function apply(st, c, ev) {
     pay(towerOf(s, c.k).cost); s.towers[c.slot] = { k: c.k, cd: 0 };
     ev.push({ e: 'tower', side: c.side, slot: c.slot });
   } else if (c.t === 'sell') {
-    s.gold += Math.floor(towerOf(s, s.towers[c.slot].k).cost * R.sell * G / 100); s.towers[c.slot] = null;
+    s.gold += Math.floor(towerOf(s, s.towers[c.slot].k).cost * ruleOf(s, 'sell') * G / 100); s.towers[c.slot] = null;
     ev.push({ e: 'sell', side: c.side, slot: c.slot });
   } else if (c.t === 'buySlot') {
-    pay(R.slotCost[s.slots]); s.slots++;
+    pay(ruleOf(s, 'slotCost')[s.slots]); s.slots++;
+  } else if (c.t === 'smith') {
+    pay(ruleOf(s, 'smithCost')[s.smith[c.cls]++]);
+    const was = s.units.map((a) => unitOf(s, a.u).hp);
+    s.def = smithed(s);
+    s.units.forEach((a, i) => { a.hp += unitOf(s, a.u).hp - was[i]; });          // tudi enote na stezi so takoj trdnejše
+    ev.push({ e: 'smith', side: c.side, cls: c.cls, n: s.smith[c.cls] });
+  } else if (c.t === 'mine') {
+    pay(ruleOf(s, 'mineCost')[s.mine++]);
+    ev.push({ e: 'mine', side: c.side, n: s.mine });
   } else if (c.t === 'evolve') {
-    const hp = R.evolveHp[s.era];
+    const hp = ruleOf(s, 'evolveHp')[s.era];
     s.xp -= era.next * G; s.era++; s.base += hp; s.maxBase += hp; s.stats.evolveAt.push(st.t);
     ev.push({ e: 'evolve', side: c.side, era: s.era });
   } else if (c.t === 'special') {
@@ -74,11 +83,12 @@ export function front(units, lane = 0) {
   return best;
 }
 
-/** Škoda enega udarca z razredom in bonusom dobe; a, b sta zapisa iz unitOf. */
-export function unitDamage(a, b) {
+/** Škoda enega udarca z razredom in bonusom dobe; a, b sta zapisa iz unitOf, s je stran napadalca. */
+export function unitDamage(a, b, s) {
+  const rule = s ? (k) => ruleOf(s, k) : (k) => R[k];
   let d = a.dmg;
-  if (BEATS[a.cls] === b.cls) d = Math.floor(d * R.classMul / 100);
-  if (a.era > b.era) d = Math.floor(d * (100 + R.eraBonus * (a.era - b.era)) / 100);
+  if (BEATS[a.cls] === b.cls) d = Math.floor(d * rule('classMul') / 100);
+  if (a.era > b.era) d = Math.floor(d * (100 + rule('eraBonus') * (a.era - b.era)) / 100);
   return d;
 }
 
@@ -102,8 +112,8 @@ export function step(st, commands = []) {
 
   for (let i = 0; i < 2; i++) {
     const s = st.sides[i];
-    s.gold += Math.floor(ruleOf(s, 'income') * G / TPS);
-    s.xp += Math.floor(R.xpTime[s.era] * G / TPS);
+    s.gold += Math.floor(incomeOf(s, st.t) * G / TPS);
+    s.xp += Math.floor(ruleOf(s, 'xpTime')[s.era] * G / TPS);
     const q = s.queue[0];
     if (q && --q.left <= 0) { s.queue.shift(); const n = spawn(st, i, q.u, 0, q.lane); ev.push({ e: 'spawn', side: i, id: n.id, u: n.u }); }
   }
@@ -112,7 +122,7 @@ export function step(st, commands = []) {
   const hits = [], baseHit = [0, 0], engaged = [new Set(), new Set()];      // hits: { side: zadeta stran, unit, dmg, by, … }
   const fronts = st.sides.map((s) => st.lanes.map((_, l) => front(s.units, l)));
   const splash = (i, b, r, dmg, by) => {
-    for (const o of st.sides[i].units) if (o !== b && o.lane === b.lane && Math.abs(o.x - b.x) <= r) hits.push({ side: i, unit: o, dmg: Math.floor(dmg * R.splash / 100), by, splash: true });
+    for (const o of st.sides[i].units) if (o !== b && o.lane === b.lane && Math.abs(o.x - b.x) <= r) hits.push({ side: i, unit: o, dmg: Math.floor(dmg * ruleOf(st.sides[1 - i], 'splash') / 100), by, splash: true });
   };
   for (let i = 0; i < 2; i++) {
     const s = st.sides[i], j = 1 - i, foe = st.sides[j];
@@ -137,13 +147,13 @@ export function step(st, commands = []) {
       a.run = 0;
       if (onUnit) {
         const bd = unitOf(foe, b.u), strong = BEATS[d.cls] === bd.cls;
-        let dmg = unitDamage(d, bd) * (charge ? 2 : 1);
+        let dmg = unitDamage(d, bd, s) * (charge ? 2 : 1);
         ev.push({ e: 'attack', side: i, id: a.id, to: b.id, ranged, charge });
         if (d.traits?.eksplozija) { splash(j, b, d.traits.eksplozija, dmg, a.u); ev.push({ e: 'boom', side: i, lane: a.lane, x: len - b.x, r: d.traits.eksplozija }); }
         let cover = false;
         if (ranged) {
           if (bd.traits?.kritje && b.still) { cover = true; dmg = Math.floor(dmg * (100 - bd.traits.kritje) / 100); }
-          const sh = foe.units.find((k) => k !== b && k.lane === b.lane && unitOf(foe, k.u).traits?.scit && Math.abs(k.x - b.x) <= R.shieldReach);
+          const sh = foe.units.find((k) => k !== b && k.lane === b.lane && unitOf(foe, k.u).traits?.scit && Math.abs(k.x - b.x) <= ruleOf(foe, 'shieldReach'));
           if (sh) {
             const part = Math.floor(dmg * unitOf(foe, sh.u).traits.scit / 100);
             dmg -= part;
@@ -152,7 +162,7 @@ export function step(st, commands = []) {
         }
         hits.push({ side: j, unit: b, dmg, by: a.u, strong, charge, cover });
       } else {
-        baseHit[j] += Math.floor(d.dmg * (charge ? 2 : 1) * (100 + press * R.pressureBase) / 100);
+        baseHit[j] += Math.floor(d.dmg * (charge ? 2 : 1) * (100 + press * ruleOf(s, 'pressureBase')) / 100);
         ev.push({ e: 'attack', side: i, id: a.id, to: 0, ranged, charge });
       }
     }
@@ -165,7 +175,7 @@ export function step(st, commands = []) {
       const d = towerOf(s, w.k);
       if (w.cd > 0 || !b || dist > d.range) return;
       w.cd = d.cd;
-      const dmg = Math.floor(d.dmg * Math.max(0, 100 - press * R.pressureTower) / 100);
+      const dmg = Math.floor(d.dmg * Math.max(0, 100 - press * ruleOf(s, 'pressureTower')) / 100);
       if (dmg <= 0) return;
       hits.push({ side: j, unit: b, dmg, by: w.k });
       if (d.area) { splash(j, b, d.area, dmg, w.k); ev.push({ e: 'boom', side: i, lane: b.lane, x: dist, r: d.area }); }
@@ -179,14 +189,14 @@ export function step(st, commands = []) {
     const s = st.sides[i], foe = st.sides[1 - i];
     if (baseHit[i]) {
       s.base -= baseHit[i]; foe.stats.baseDmg += baseHit[i];
-      foe.xp += Math.floor(baseHit[i] * R.xpBase * G / 100);
+      foe.xp += Math.floor(baseHit[i] * ruleOf(foe, 'xpBase') * G / 100);
       ev.push({ e: 'base', side: i, dmg: baseHit[i] });
     }
     s.units = s.units.filter((a) => a.hp > 0);
     for (const a of s.units) {
-      if (a.sh === undefined || st.t - a.hitAt < R.fieldWait) continue;
+      if (a.sh === undefined || st.t - a.hitAt < ruleOf(s, 'fieldWait')) continue;
       const max = unitOf(s, a.u).traits.polje;
-      if (a.sh < max) a.sh = Math.min(max, a.sh + Math.ceil(max / R.fieldFill));
+      if (a.sh < max) a.sh = Math.min(max, a.sh + Math.ceil(max / ruleOf(s, 'fieldFill')));
     }
   }
   move(st, engaged);

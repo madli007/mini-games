@@ -1,7 +1,7 @@
 // Lane wars: ravnovesje — boti proti botom v enem procesu (matrika osebnosti in težavnosti, enovrstne vojske, trikotnik, trajanje, moč enot).
 //   node tools/lane-wars-tune.mjs            poln zagon (~1 min)
 //   node tools/lane-wars-tune.mjs --hitro    manj partij (~20 s)
-//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,enote,hash   samo izbrani sklopi (hash = samo spodnja vrstica) · --seme 1 · --n 1.5 (faktor števila partij)
+//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,enote,nalozbe,hash   samo izbrani sklopi (hash = samo spodnja vrstica) · --seme 1 · --n 1.5 (faktor števila partij)
 import { RULES as R, UNITS, TOWERS, ERAS, sec } from '../games/lane-wars/balance.js';
 import { createState, step, spawn, hashState } from '../games/lane-wars/sim.js';
 import { check } from '../games/lane-wars/commands.js';
@@ -34,8 +34,8 @@ console.log(`Lane wars — ravnovesje, seme ${SEED}, faktor ${Q.toFixed(2)}`);
 
 if (on('vojska')) {
   const mix = ['oklep', 'pehota', 'strelec'], orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map((o) => o.map((x) => mix[x]));
-  // Stalen vrstni red je ena sama partija, zato izmenično vseh šest vrstnih redov.
-  const comp = (o, era) => (s, k, i) => createAi(s, 'napadalec', 'tezko', k, { only: o || orders[(i >> 1) % 6], noTowers: true, noEvolve: !era });
+  // Brez naložb (kovačnica v enem razredu je v vzorcih). Stalen vrstni red je ena sama partija, zato izmenično vseh šest vrstnih redov.
+  const comp = (o, era) => (s, k, i) => createAi(s, 'napadalec', 'tezko', k, { only: o || orders[(i >> 1) % 6], noTowers: true, noEvolve: !era, noInvest: true });
   for (const era of [0, 1]) {
     const m = mix.map((c) => [c, rate(comp(null, era), comp([c], era), 60 * Q)]);
     row(m.every((x) => x[1] >= 65), `Mešana proti enovrstni (${era ? 'vse dobe' : '1. doba'})`, m.map((x) => x.join(' ')).join(' · '), '≥ 65');
@@ -97,8 +97,12 @@ if (on('tezavnost')) {
 if (on('vzorci')) {
   /* »Igralec«, ki ves čas ponavlja isti vrstni red enot (0 pehota, 1 strelec, 2 oklep, 3 elita): nova doba takoj, napad pri dveh enotah, brez stolpov.
      Ujame prevladujočo taktiko, ki je AI-ji med seboj ne pokažejo (najdeno v fazi 02: sama elita je premagala Težko v 100 %). */
-  const bot = (side, seq) => { let n = 0; return { think(st) {
-    const out = [], E = ERAS[st.sides[side].era];
+  // smith: razredi, v katere vlaga (najprej rudnik do 2:00, nato kovačnica od 1:30 naprej), če nasprotnik ni pred bazo.
+  const bot = (side, seq, smith) => { let n = 0; return { think(st) {
+    const out = [], E = ERAS[st.sides[side].era], safe = !st.sides[1 - side].units.some((u) => u.x > 6500);
+    if (smith && safe) for (const c of [st.t < sec(120) && { t: 'mine', side }, st.t > sec(90) && smith.map((cls) => ({ t: 'smith', side, cls })).find((x) => st.sides[side].smith[x.cls] < 3)]) {
+      if (!c) continue; const why = check(st, c); if (!why) return [c]; if (why === 'Premalo zlata' && st.sides[side].units.length > 2) return [];
+    }
     if (!check(st, { t: 'evolve', side })) return [{ t: 'evolve', side }];
     if (st.sides[1 - side].units.length > 1 && !check(st, { t: 'special', side })) out.push({ t: 'special', side });
     const c = { t: 'train', side, u: E.units[seq[n % seq.length]] };
@@ -107,9 +111,24 @@ if (on('vzorci')) {
   } }; };
   const S = { pehota: [0], strelec: [1], oklep: [2], elita: [3], 'elita+strelec': [3, 1], 'oklep+strelec': [2, 1], 'oklep+2 strelca': [2, 1, 1], 'pehota+strelec': [0, 1], 'vse po vrsti': [2, 1, 0, 3] };
   for (const [lv, max] of [['srednje', 75], ['tezko', 50]]) {
-    const r = Object.entries(S).map(([k, seq]) => [k, rate((s) => bot(s, seq), (s, k2, i) => createAi(s, types[(i >> 1) % 3], lv, k2), 60 * Q)]);
+    const smart = { 'pehota+kov.': [[0], ['pehota']], 'oklep+kov.': [[2], ['oklep']], 'elita+kov.': [[3], ['oklep']], 'oklep+strelec+kov.': [[2, 1], ['oklep', 'strelec']] };
+    const r = [...Object.entries(S).map(([k, seq]) => [k, [seq]]), ...Object.entries(smart)].map(([k, a]) => [k, rate((s) => bot(s, ...a), (s, k2, i) => createAi(s, types[(i >> 1) % 3], lv, k2), 60 * Q)]);
     row(r.every((x) => x[1] <= max), `Ponavljanje istega proti ${LEVELS[lv].name}`, r.map((x) => x.join(' ')).join(' · '), '≤ ' + max);
   }
+}
+
+if (on('nalozbe')) {
+  const buys = {};
+  for (const lv of levels) {
+    const by = types.map((p) => [p, rate((s, k) => createAi(s, p, lv, k), (s, k) => createAi(s, p, lv, k, { noInvest: true }), 120 * Q)]), all = Math.round(by.reduce((n, x) => n + x[1], 0) / 3);
+    row(all >= 50 && all <= 65, `Z naložbami proti brez, ${LEVELS[lv].name}`, `${all} % (${by.map((x) => x.join(' ')).join(' · ')})`, '50–65');
+  }
+  const only = (kind) => rate((s, k, i) => createAi(s, types[(i >> 1) % 3], 'tezko', k, { style: kind === 'mine' ? { smith: [] } : { mine: [] } }), (s, k, i) => createAi(s, types[(i >> 1) % 3], 'tezko', k, { noInvest: true }), 120 * Q);
+  console.log(`   samo rudnik ${only('mine')} % · samo kovačnica ${only('smith')} %`);
+  const first = types.map((p) => [p, rate((s, k) => createAi(s, p, 'tezko', k, { style: { mine: [0, 0, 0] } }), (s, k) => createAi(s, 'napadalec', 'tezko', k, { noInvest: true }), 120 * Q)]);
+  row(first.every((x) => x[1] <= 55), 'Najprej poln rudnik proti zgodnjemu napadu', first.map((x) => x.join(' ')).join(' · '), '≤ 55');
+  for (const p of types) { const st = match(createAi(0, p, 'tezko', SEED), createAi(1, p, 'tezko', SEED + 1)); buys[p] = `rudnik ${st.sides[0].mine}, kovačnica ${Object.values(st.sides[0].smith).join('/')}`; }
+  console.log('   primer:', JSON.stringify(buys));
 }
 
 if (on('enote')) {

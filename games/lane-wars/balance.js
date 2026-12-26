@@ -22,6 +22,9 @@ export const RULES = {
   fieldWait: sec(3), fieldFill: 20, // Polje: po 3 s brez zadetka se v 20 korakih obnovi
   pressureAt: sec(300), pressureEvery: sec(30), pressureTower: 20, pressureBase: 60,
   end: sec(600),
+  smithGain: 8, smithCost: [80, 120, 170],    // Kovačnica: % HP in škode razreda na stopnjo, velja tudi v poznejših dobah
+  mineGain: 1, mineCost: [90, 90, 90],        // Rudnik: zlata na sekundo na stopnjo; povrne se v približno 90 s
+  mineUntil: sec(300),                        // ob zaostritvi se izčrpa; naložbe, ki se do takrat ne bi povrnila, ni več mogoče kupiti
 };
 
 export const BEATS = { pehota: 'oklep', oklep: 'strelec', strelec: 'pehota' };
@@ -45,19 +48,19 @@ export const UNITS = {
   mecevalec: { name: 'Mečevalec', era: 1, ...P, cost: 65, hp: 145, dmg: 24 },
   lokostrelec: { name: 'Lokostrelec', era: 1, ...S, cost: 80, hp: 100, dmg: 35 },
   scitonosa: { name: 'Ščitonoša', era: 1, ...O, cost: 130, hp: 337, dmg: 29, traits: { scit: 50 } },
-  vitez: { name: 'Oklepni vitez', era: 1, ...X, cost: 255, hp: 423, dmg: 46, traits: { zalet: 1500 } },
+  vitez: { name: 'Oklepni vitez', era: 1, ...X, cost: 215, hp: 423, dmg: 46, traits: { zalet: 1500 } },
   sabljac: { name: 'Sabljač', era: 2, ...P, cost: 80, hp: 230, dmg: 38 },
   musketir: { name: 'Mušketir', era: 2, ...S, cost: 100, hp: 160, dmg: 56 },
   grenadir: { name: 'Grenadir', era: 2, ...O, cost: 160, hp: 500, dmg: 30, traits: { eksplozija: 800 } },
-  top: { name: 'Poljski top', era: 2, ...X, cls: 'strelec', cost: 315, hp: 483, dmg: 79, cd: 40, range: 1000, speed: 44, traits: { eksplozija: 800 } },
+  top: { name: 'Poljski top', era: 2, ...X, cls: 'strelec', cost: 265, hp: 483, dmg: 79, cd: 40, range: 1000, speed: 44, traits: { eksplozija: 800 } },
   pesak: { name: 'Pešak', era: 3, ...P, cost: 95, hp: 350, dmg: 58, traits: { kritje: 25 } },
   ostrostrelec: { name: 'Ostrostrelec', era: 3, ...S, cost: 120, hp: 245, dmg: 85, range: 1050, traits: { ostro: 1 } },
   vozilo: { name: 'Oklepno vozilo', era: 3, ...O, cost: 190, hp: 800, dmg: 70, traits: { kritje: 25 } },
-  tank: { name: 'Tank', era: 3, ...X, cost: 380, hp: 997, dmg: 100, traits: { eksplozija: 800 } },
+  tank: { name: 'Tank', era: 3, ...X, cost: 320, hp: 997, dmg: 100, traits: { eksplozija: 800 } },
   droid: { name: 'Droid', era: 4, ...P, cost: 110, hp: 520, dmg: 87 },
-  laser: { name: 'Laserski strelec', era: 4, ...S, cost: 140, hp: 365, dmg: 127 },
+  laser: { name: 'Laserski strelec', era: 4, ...S, cost: 125, hp: 365, dmg: 127 },
   plazma: { name: 'Plazma ščitnik', era: 4, ...O, cost: 220, hp: 950, dmg: 104, traits: { polje: 300 } },
-  mech: { name: 'Mech', era: 4, ...X, cost: 435, hp: 1208, dmg: 166, traits: { polje: 360 } },
+  mech: { name: 'Mech', era: 4, ...X, cost: 370, hp: 1208, dmg: 166, traits: { polje: 360 } },
 };
 
 // Prvi stolp dobe je hiter in šibek, drugi počasen z območjem (area = polmer).
