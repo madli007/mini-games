@@ -16,6 +16,7 @@ export function pobarvaj(cv, side) {
   const c = cv.getContext('2d'), im = c.getImageData(0, 0, cv.width, cv.height), d = im.data, A = hex(side.dark), B = hex(side.main);
   for (let i = 0; i < d.length; i += 4) {
     const v = Math.max(d[i], d[i + 2]), m = Math.min(d[i], d[i + 2]) - d[i + 1];
+    if (d[i + 3] < 36) d[i + 3] = 0;                       // skoraj prosojne pike okoli delov bi obroba ojačala
     if (!d[i + 3] || m < 26) continue;
     const w = Math.min(1, m / (0.8 * v)), q = Math.max(0, Math.min(1, (v - 170) / 70)), t = Math.min(1, v / 150), g = d[i + 1];
     for (let k = 0; k < 3; k++) d[i + k] = (A[k] + (B[k] - A[k]) * q) * t * w + g * (1 - w);
@@ -30,7 +31,7 @@ export function razrezi(list, L, side) {
   const q = R / L.merilo, deli = {};
   for (const [ime, a] of Object.entries(L.deli)) {
     const [x, y, w, h] = a.izrez, k = q * (a.vecji || 1);
-    let src = platno(w, h); src.getContext('2d').drawImage(list, x, y, w, h, 0, 0, w, h);
+    let src = platno(w, h); src.getContext('2d').drawImage(list, x, y, w, h, 0, 0, w, h); if (a.odrezi) src.getContext('2d').clearRect(a.odrezi[0] - x, a.odrezi[1] - y, a.odrezi[2], a.odrezi[3]);
     if (side) pobarvaj(src, side);
     const cv = platno(w * k, h * k), c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(src, 0, 0, cv.width, cv.height);
     const s = { cv, x: (x - a.sklep[0]) * k / R, y: (y - a.sklep[1]) * k / R, w: w * k / R, h: h * k / R };

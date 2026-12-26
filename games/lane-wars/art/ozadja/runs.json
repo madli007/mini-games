@@ -61,5 +61,26 @@
       "week": 5,
       "reset": "2026-12-26T21:55:49.000Z"
     }
+  },
+  {
+    "t": "2026-12-26 17:17",
+    "asked": [
+      "doba4-daljava",
+      "doba4-blizina",
+      "doba4-tla"
+    ],
+    "done": [
+      "doba4-daljava",
+      "doba4-blizina",
+      "doba4-tla"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 2,
+    "usage": {
+      "h5": 36,
+      "week": 7,
+      "reset": "2026-12-26T21:55:48.000Z"
+    }
   }
 ]

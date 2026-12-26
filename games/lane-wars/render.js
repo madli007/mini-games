@@ -40,6 +40,8 @@ export function createView(cv, { calm = false, slike = () => true } = {}) {
     const { units, towers } = ERAS[era]; lutke.pripraviBazo(era); for (const t of towers) stolp(t);
     lutke.pripravi(units).then((n) => { if (n) ogrej(era); for (const u of units) if (lutke.ima(u)) vrsta.push(() => naslikajIkono('unit', u, 0, LIKI[u].polje, (q) => narisi(q, LIKI[u], lutke.deli(u, 0), mirovanje(u, LIKI[u].okostje, 0)))); });
   }
+  /** Slike naslednje dobe prenese prej, da se ob prehodu ne pokaže klasična grafika. */
+  function vnaprej(era) { if (!slike()) return; const { units, towers } = ERAS[era]; scene.pripravi(era); lutke.pripravi(units); lutke.pripraviBazo(era); for (const t of towers) stolp(t); }
   const stolp = (t) => lutke.pripraviStolp(t).then((n) => { if (n) vrsta.push(() => naslikajIkono('tower', t, 0, POLJE_STOLPA, (q) => { q.save(); q.beginPath(); q.rect(-24, -46, 80, 88); q.clip(); narisiStolp(q, STOLPI[t], lutke.stolp(t, 0), stolpGib(STOLPI[t], STRELJA)); q.restore(); })); });
   const clamp = () => { cam = Math.max(0, Math.min(WW - W, cam)); };
   new ResizeObserver(resize).observe(cv); resize();
@@ -68,7 +70,7 @@ export function createView(cv, { calm = false, slike = () => true } = {}) {
   const hold = (now, ms) => { if (!calm && now - lastStop > 900) { stop = now + ms; lastStop = now; } };
 
   /** Pred korakom simulacije: položaji za gladek prehod med koraki. */
-  function before(st) { cur = st; for (const s of st.sides) if (slike() && !nalozeno.has(s.era)) { nalozeno.add(s.era); nalozi(s.era); for (const w of s.towers) if (w) stolp(w.k); }
+  function before(st) { cur = st; for (const s of st.sides) if (slike() && !nalozeno.has(s.era)) { nalozeno.add(s.era); nalozi(s.era); for (const w of s.towers) if (w) stolp(w.k); if (ERAS[s.era + 1]) setTimeout(() => vnaprej(s.era + 1), 6000); }
     ikoneIzSlik(slike());
     prev.clear(); st.sides.forEach((s, i) => s.units.forEach((u) => prev.set(key(i, u.id), u.x))); }
 
@@ -201,7 +203,7 @@ export function createView(cv, { calm = false, slike = () => true } = {}) {
 
   /** Odmiki nazaj po vrsti od čela: elita (naslikana) potrebuje prostor pred nasprotnikom in za seboj. Samo za prikaz. */
   function razmakni(s, i, foe, dt) {
-    const pot = [...s.units].sort((a, b) => b.x - a.x), sirok = (u) => (!risan(u.u) ? 0 : UNITS[u.u].elite ? 20 : isVehicle(u.u) ? 9 : 0), blizu = foe && pot.length && len - foe.x - pot[0].x < 1400; let dod = blizu ? sirok(foe) * 0.7 : 0;
+    const pot = [...s.units].sort((a, b) => b.x - a.x), sirok = (u) => (!risan(u.u) ? 0 : UNITS[u.u].elite ? 20 : isVehicle(u.u) ? 9 : 0), blizu = foe && pot.length && len - foe.x - pot[0].x < 1400; let dod = blizu ? sirok(foe) : 0;
     pot.forEach((u, n) => {
       if (n && pot[n - 1].x - u.x < 900) dod = Math.min(66, dod + Math.max(sirok(u), sirok(pot[n - 1]) * 1.4));
       const id = key(i, u.id), cilj = (UNITS[u.u].elite ? 18 : 7) + dod * Math.min(1, u.x / 1500), z = odmiki.get(id) ?? cilj;

@@ -49,5 +49,22 @@
       "week": 6,
       "reset": "2026-12-26T21:55:48.000Z"
     }
+  },
+  {
+    "t": "2026-12-26 17:20",
+    "asked": [
+      "doba4-baza"
+    ],
+    "done": [
+      "doba4-baza"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 3,
+    "usage": {
+      "h5": 38,
+      "week": 8,
+      "reset": "2026-12-26T21:55:48.000Z"
+    }
   }
 ]

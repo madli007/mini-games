@@ -7,4 +7,6 @@ export const STOLPI = {
   katapult: { merilo: 7.8, tip: 'rocica', os: [0, -5], deli: { polica: { izrez: [40, 424, 688, 305], sklep: [581, 459] }, orozje: { izrez: [92, 114, 583, 156], sklep: [131, 218], vecji: 0.55, brez: [594, 156, 66, 42] } } },
   moznar: { merilo: 7.8, tip: 'cev', kot: -0.95, sunek: 5, os: [0, -4], deli: { polica: { izrez: [40, 341, 688, 366], sklep: [554, 395], brez: [488, 558, 200, 120, true] }, orozje: { izrez: [252, 61, 392, 234], sklep: [370, 180], vecji: 0.68 } } },
   musketni: { merilo: 7.8, tip: 'cev', kot: 0.1, sunek: 3, os: [0, -5], deli: { polica: { izrez: [40, 336, 688, 333], sklep: [595, 369], brez: [540, 538, 150, 120, true] }, orozje: { izrez: [283, 98, 420, 175], sklep: [430, 190], vecji: 0.72 } } },
+  strojnica: { merilo: 7.8, tip: 'cev', kot: 0.1, sunek: 2.5, os: [0, -5], deli: { polica: { izrez: [43, 422, 682, 308], sklep: [592, 455] }, orozje: { izrez: [116, 93, 536, 198], sklep: [325, 215], vecji: 0.62 } } },
+  havbica: { merilo: 7.8, tip: 'cev', kot: -0.5, sunek: 6, os: [0, -6], deli: { polica: { izrez: [45, 423, 677, 306], sklep: [582, 462] }, orozje: { izrez: [66, 97, 636, 190], sklep: [262, 205], vecji: 0.66 } } },
 };

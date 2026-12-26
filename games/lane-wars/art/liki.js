@@ -1,6 +1,7 @@
 // LANE WARS — art/liki.js: deli in sklepi likov, ki jih riše lutke.js; izrezi so v točkah slike z deli, okostje pa v enotah lika.
 // merilo = točk slike na enoto lika. deli: izrez [x, y, š, v], sklep [x, y]; noga ima še koleno, gleženj in tla (y v sliki).
 // okostje: kolk = višina kolka, sklepi udov so glede na kolk pri pokončnem telesu; ra, rb = mirna kota sprednje in zadnje roke.
+// odrezi = pravokotnik sosednjega dela, ki sega v izrez.
 // polje, poljeH, poljeP = okvir sličice [x, y, š, v] za napad, hojo in padec.
 // sloji (od zadaj naprej): [vrsta, del, sklep v okostju, predpona drže, temneje]; vrsta: telo · noga · ud · praca.
 export const LIKI = {
@@ -198,5 +199,53 @@ export const LIKI = {
       kolo: { izrez: [63, 638, 222, 233], sklep: [173, 754], vecji: 0.36 },
     },
     sloji: [['gosenica', null, null, 'tank'], ['kolo', 'kolo', 'kolo1'], ['kolo', 'kolo', 'kolo2'], ['kolo', 'kolo', 'kolo3'], ['kolo', 'kolo', 'kolo4'], ['kolo', 'kolo', 'kolo5'], ['cev', 'cev', 'cev'], ['kupola', 'kupola', 'kupola'], ['telo', 'telo']],
+  },
+
+  // ---- vesoljska doba ----
+  droid: {
+    merilo: 14, polje: [-54, -80, 106, 88], poljeH: [-28, -64, 78, 72], poljeP: [-84, -70, 128, 82],
+    okostje: { kolk: 19, ra: 0.7, rb: 0, rama: [-3.6, -11.6], rama2: [2.6, -11.6], kolkA: [-1, 0], kolkB: [1.6, 0] },
+    deli: {
+      telo: { izrez: [164, 58, 263, 476], sklep: [292, 500] },
+      roka: { izrez: [546, 59, 328, 379], sklep: [593, 376] },
+      roka2: { izrez: [132, 568, 159, 374], sklep: [193, 618], vecji: 0.9 },
+      nogaA: { izrez: [434, 548, 147, 415], sklep: [483, 603], koleno: 727, glezenj: 893, tla: 955, debelo: 76, vecji: 0.76 },
+      nogaB: { izrez: [702, 548, 147, 415], sklep: [751, 603], koleno: 727, glezenj: 893, tla: 955, debelo: 76, vecji: 0.76 },
+    },
+    sloji: [['ud', 'roka2', 'rama2', 'rb'], ['noga', 'nogaB', 'kolkB', 'b'], ['noga', 'nogaA', 'kolkA', 'a'], ['telo', 'telo'], ['ud', 'roka', 'rama', 'ra']],
+  },
+  laser: {
+    merilo: 19.5, polje: [-32, -64, 78, 72], poljeH: [-28, -62, 74, 70], poljeP: [-40, -66, 114, 80], izmet: [32, -34],
+    okostje: { kolk: 18.7, ra: 0.42, rb: 0, rama: [-0.4, -14], ustje: 30, zar: 0.6, kolkA: [-1.4, 0], kolkB: [1.6, 0] },
+    deli: {
+      telo: { izrez: [58, 143, 315, 727], sklep: [215, 795] },
+      roka: { izrez: [407, 237, 560, 215], sklep: [452, 325], vecji: 1.15 },
+      nogaA: { izrez: [466, 500, 142, 408], sklep: [515, 550], koleno: 675, glezenj: 838, tla: 900, debelo: 78, vecji: 1.04 },
+      nogaB: { izrez: [740, 500, 142, 409], sklep: [789, 550], koleno: 675, glezenj: 838, tla: 900, debelo: 78, vecji: 1.04 },
+    },
+    sloji: [['noga', 'nogaB', 'kolkB', 'b'], ['noga', 'nogaA', 'kolkA', 'a'], ['telo', 'telo'], ['ud', 'roka', 'rama', 'ra'], ['zar', null, 'rama', 'ra']],
+  },
+  plazma: {
+    merilo: 15.2, polje: [-50, -78, 106, 86], poljeH: [-34, -62, 74, 70], poljeP: [-34, -68, 116, 82],
+    okostje: { kolk: 17.6, ra: 0, rb: 0.75, rama: [-5.5, -11.5], scit: [15, -5.5], kolkA: [-2.8, 0], kolkB: [3.4, 0] },
+    deli: {
+      telo: { izrez: [117, 47, 413, 523], sklep: [345, 530] },
+      scit: { izrez: [614, 49, 322, 539], sklep: [775, 318], vecji: 0.8 },
+      roka: { izrez: [76, 632, 407, 320], sklep: [135, 828], vecji: 0.95 },
+      nogaA: { izrez: [535, 631, 175, 327], sklep: [605, 695], koleno: 790, glezenj: 880, tla: 950, debelo: 112, vecji: 1.05 },
+      nogaB: { izrez: [772, 630, 176, 328], sklep: [840, 695], koleno: 790, glezenj: 880, tla: 950, debelo: 112, vecji: 1.05 },
+    },
+    sloji: [['noga', 'nogaB', 'kolkB', 'b'], ['noga', 'nogaA', 'kolkA', 'a'], ['telo', 'telo'], ['scit', 'scit', 'scit'], ['ud', 'roka', 'rama', 'rb']],
+  },
+  mech: {
+    merilo: 8.1, polje: [-46, -106, 108, 114], poljeH: [-46, -102, 104, 110], poljeP: [-50, -106, 126, 116], izmet: [35, -65],
+    okostje: { kolk: 54.3, ra: 0.3, rb: 0, rama: [-5, -9.5], ustje: 36, zar: 1.4, kolkA: [-2, 0], kolkB: [4, 0] },
+    deli: {
+      telo: { izrez: [47, 73, 451, 375], sklep: [260, 405], odrezi: [349, 411, 160, 60] },
+      roka: { izrez: [545, 165, 431, 177], sklep: [613, 262], vecji: 0.85 },
+      nogaA: { izrez: [320, 415, 245, 517], sklep: [413, 483], odrezi: [318, 413, 29, 34], koleno: 670, glezenj: 862, tla: 923, debelo: 104 },
+      nogaB: { izrez: [626, 415, 256, 517], sklep: [711, 483], koleno: 670, glezenj: 862, tla: 923, debelo: 104 },
+    },
+    sloji: [['noga', 'nogaB', 'kolkB', 'b'], ['noga', 'nogaA', 'kolkA', 'a'], ['telo', 'telo'], ['ud', 'roka', 'rama', 'ra'], ['zar', null, 'rama', 'ra']],
   },
 };

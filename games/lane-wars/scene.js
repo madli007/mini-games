@@ -105,6 +105,8 @@ export function createScene({ slike = () => false } = {}) {
   }
   return {
     /** Po spremembi nastavitve grafike. */
+    /** Vnaprej naloži slike dobe, da ob prehodu ni klasičnega ozadja. */
+    pripravi(era) { if (slike()) nalaga(era); },
     osvezi() { if (cur) cur = make(cur.era); old = null; },
     resize(g) { geo = g; if (cur) cur = make(cur.era); old = null; },
     draw(c, era, cam, now) {

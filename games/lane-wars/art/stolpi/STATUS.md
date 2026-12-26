@@ -2,14 +2,15 @@
 
 Ustvari: `node tools/art.mjs status lane-wars/stolpi` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
 
-**10 slik:** ✅ 6 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 4 manjka
+**10 slik:** ✅ 8 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 2 manjka
 
-**Naslednji zagon:** `node tools/art.mjs run lane-wars/stolpi --next 8` → strojnica, havbica, laserski, ionski
+**Naslednji zagon:** `node tools/art.mjs run lane-wars/stolpi --next 8` → laserski, ionski
 
 ## Zadnji zagoni
 
 | Čas | Zahtevano | Narejeno | Izid | Poraba Codexa po zagonu |
 |---|---:|---:|---|---|
+| 2026-12-26 17:22 | 2 | 2 | vse narejeno | 5 h: 40 % · teden: 8 % · ponastavitev 22:55 |
 | 2026-12-26 17:15 | 2 | 2 | vse narejeno | 5 h: 34 % · teden: 7 % · ponastavitev 22:55 |
 | 2026-12-26 17:06 | 2 | 2 | vse narejeno | 5 h: 17 % · teden: 4 % · ponastavitev 22:55 |
 | 2026-12-26 16:58 | 2 | 2 | vse narejeno | 5 h: 4 % · teden: 2 % · ponastavitev 22:55 |
@@ -39,8 +40,8 @@ Ustvari: `node tools/art.mjs status lane-wars/stolpi` (ne urejaj ročno). Potek:
 
 | id | ime | stanje | opomba |
 |---|---|---|---|
-| `strojnica` | Strojnica | ⬜ manjka |  |
-| `havbica` | Havbica | ⬜ manjka |  |
+| `strojnica` | Strojnica | ✅ ok |  |
+| `havbica` | Havbica | ✅ ok |  |
 
 ## Vesoljska doba
 

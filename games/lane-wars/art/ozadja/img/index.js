@@ -11,4 +11,7 @@ export const OZADJA_IMAGES = {
   'doba3-blizina': { f: 'doba3-blizina.webp', v: '5ef3f10b' },
   'doba3-daljava': { f: 'doba3-daljava.webp', v: 'e0412e8e' },
   'doba3-tla': { f: 'doba3-tla.webp', v: '09aa4840' },
+  'doba4-blizina': { f: 'doba4-blizina.webp', v: '553d725a' },
+  'doba4-daljava': { f: 'doba4-daljava.webp', v: 'ce016616' },
+  'doba4-tla': { f: 'doba4-tla.webp', v: 'a63e848f' },
 };

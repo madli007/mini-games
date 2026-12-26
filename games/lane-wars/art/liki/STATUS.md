@@ -2,7 +2,7 @@
 
 Ustvari: `node tools/art.mjs status lane-wars/liki` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
 
-**20 slik:** ✅ 12 ok · 👀 8 za pregled · 🔁 0 popravi · ⬜ 0 manjka
+**20 slik:** ✅ 16 ok · 👀 4 za pregled · 🔁 0 popravi · ⬜ 0 manjka
 
 **Vse slike so narejene.**
 
@@ -48,10 +48,10 @@ Ustvari: `node tools/art.mjs status lane-wars/liki` (ne urejaj ročno). Potek: C
 
 | id | ime | stanje | opomba |
 |---|---|---|---|
-| `pesak` | Pešak | 👀 za pregled |  |
-| `ostrostrelec` | Ostrostrelec | 👀 za pregled |  |
-| `vozilo` | Oklepno vozilo | 👀 za pregled |  |
-| `tank` | Tank | 👀 za pregled |  |
+| `pesak` | Pešak | ✅ ok |  |
+| `ostrostrelec` | Ostrostrelec | ✅ ok |  |
+| `vozilo` | Oklepno vozilo | ✅ ok |  |
+| `tank` | Tank | ✅ ok |  |
 
 ## Vesoljska doba
 
