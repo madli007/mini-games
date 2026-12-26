@@ -2,6 +2,8 @@
 
 > **Stanje:** ⬜ čaka na 03
 >
+> **Pozor (26. 12. 2026):** po predelavi prototipa velja ena kolona s pogledom od strani, **brez** Naprej / Drži in brez skupnih izkušenj (O4–O6, O8 v [`NACRT.md`](NACRT.md)). Omembe treh vrst, ukaza Drži in porabe izkušenj za sposobnost spodaj ne veljajo; popravi jih pred izvedbo.
+>
 > **Priporočen effort:** `medium` — vzorci za dnevni izziv in hub že obstajajo, ravnovesje preveri orodje iz 02.
 
 **Najprej preberi [`NACRT.md`](NACRT.md)** (»Enaki pogoji«, »Hub: pravila za vse faze«, »Pogoj objave«) in zemljevid modulov v `games/lane-wars/README.md`.

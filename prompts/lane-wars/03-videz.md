@@ -2,6 +2,8 @@
 
 > **Stanje:** ⬜ čaka na 02
 >
+> **Pozor (26. 12. 2026):** po predelavi prototipa velja ena kolona s pogledom od strani, **brez** Naprej / Drži in brez skupnih izkušenj (O4–O6, O8 v [`NACRT.md`](NACRT.md)). Omembe treh vrst, ukaza Drži in porabe izkušenj za sposobnost spodaj ne veljajo; popravi jih pred izvedbo.
+>
 > **Priporočen effort:** `medium` — veliko dela, malo negotovih odločitev.
 
 **Najprej preberi [`NACRT.md`](NACRT.md)** in zemljevid modulov v `games/lane-wars/README.md`. Simulacije v tej fazi ne spreminjaj; posneta igra iz 02 mora dati isti hash.

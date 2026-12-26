@@ -2,6 +2,8 @@
 
 > **Stanje:** ⬜ čaka na 01 in **odločitev A = nadaljuj**
 >
+> **Pozor (26. 12. 2026):** po predelavi prototipa velja ena kolona s pogledom od strani, **brez** Naprej / Drži in brez skupnih izkušenj (O4–O6, O8 v [`NACRT.md`](NACRT.md)). Omembe treh vrst, ukaza Drži in porabe izkušenj za sposobnost spodaj ne veljajo; popravi jih pred izvedbo.
+>
 > **Priporočen effort:** `high` za simulacijo in teste, nato `medium` za AI, vmesnik in orodje. Edina faza do objave, kjer se `high` splača.
 
 **Najprej preberi [`NACRT.md`](NACRT.md)** (pravila, arhitektura, dnevnik faze 01 in uporabnikove opombe ob odločitvi A). Če odločitve ni, se ustavi in vprašaj.

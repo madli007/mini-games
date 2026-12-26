@@ -4374,3 +4374,4 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - `prototypes/lane-wars/` (`8375847`): ena steza s tremi vrstami, dve dobi, Naprej / Drži, skupne izkušnje, trije AI, testi in `--sim`. Ni v `games.json` in ne oddaja v hub.
 - Zgrešeni trije cilji: zbiranje valov je premočno (86 %), baza pade pred 10:00 le v 76 % iger, prilagodljivi AI proti sami pehoti 53 %. Tabela, številke in odstopanja: dnevnik v `prompts/lane-wars/NACRT.md`.
 - Naslednje: **odločitev A** (uporabnik). Faza 02 ni začeta.
+- **1. krog popravkov** (`9e34c2c`): po želji uporabnika čim bližje Age of War — ena kolona, pogled od strani s kamero, brez Naprej / Drži, izkušnje samo za dobo, brezplačen posebni napad, stolpi na bazi. Baza pade v 100 % iger, srednje trajanje 5:40; zgrešena cilja: varčevanje 68 %, stolpar proti zbiralcu 79 %.

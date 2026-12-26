@@ -1,6 +1,6 @@
 # Lane wars 01 — prototip boja
 
-> **Stanje:** ✅ narejeno (`8375847`, 26. 12. 2026) — trije cilji ravnovesja zgrešeni, rezultati so v dnevniku [`NACRT.md`](NACRT.md); čaka odločitev A
+> **Stanje:** ✅ narejeno (`8375847`, 26. 12. 2026) — nato predelano po vzoru Age of War (`9e34c2c`): tri vrste, Naprej / Drži in skupne izkušnje spodaj ne veljajo več; rezultati so v dnevniku [`NACRT.md`](NACRT.md); čaka odločitev A
 >
 > **Priporočen effort:** `medium` — majhen obseg; številke uglašuje simulacija, ne razmislek.
 

@@ -1,6 +1,6 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **1/10**. Prototip je v `prototypes/lane-wars/`; **na vrsti je odločitev A** (uporabnik), šele nato 02.
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **1/10**. Prototip je v `prototypes/lane-wars/`; po 1. krogu popravkov je predelan po vzoru Age of War; **na vrsti je odločitev A** (uporabnik), šele nato 02.
 > Napisani so prompti za faze 01–04. Prompti za 05–10 se pišejo po sklopih, ko je prejšnji sklop izveden.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
@@ -8,13 +8,13 @@
 
 ## Igra v treh stavkih
 
-Dve bazi stojita na koncih steze, igralca pošiljata enote, ki same korakajo in se bijejo. Zbiraš vojsko, izbereš trenutek za napad
-in se odločaš, ali boš izkušnje porabil za novo dobo ali za posebno sposobnost. Od kamene dobe do vesolja, v 5–8 minutah.
+Dve bazi stojita na koncih steze, igralca pošiljata enote, ki same korakajo in se bijejo. Izbiraš enote in stolpe, varčuješ za pravi trenutek,
+sprožiš posebni napad in z izkušnjami odpiraš nove dobe. Od kamene dobe do vesolja, v 5–8 minutah.
 
 - **id / mapa:** `lane-wars` → `games/lane-wars/` (prototip: `prototypes/lane-wars/`)
 - **Igralci:** 1 proti AI, od faze 09 tudi 1v1 online. **2v2 ne bo** (odločitev uporabnika).
 - **Partija:** 5–8 minut, trda meja 10 minut.
-- **Ime, enote, ljudstva, grafika, zvok in sposobnosti so naši.** Ne posnemamo nobene obstoječe igre (imena, videz, napisi, vrstni red enot, zvoki, zemljevidi).
+- **Ime, enote, ljudstva, grafika, zvok in sposobnosti so naši.** Način igranja se zgleduje po Age of War (želja uporabnika), ne povzemamo pa njegove vsebine (imena, videz, napisi, vrstni red enot, zvoki, zemljevidi).
 
 ## Sprejete odločitve
 
@@ -23,11 +23,11 @@ in se odločaš, ali boš izkušnje porabil za novo dobo ali za posebno sposobno
 | O1 | Najprej prototip, nato odločitev uporabnika | načrt | tehnika ni vprašljiva, vprašljivo je, ali je boj zabaven |
 | O2 | **Brez 2v2** in brez priprave nanj (ni ekip in skupne baze) | uporabnik | enostavnejša simulacija, AI in omrežje |
 | O3 | Partija 5–8 min namesto 8–15 | načrt | telefon, ponavljanje, dnevni izziv |
-| O4 | Boj poteka v **treh vrstah**, ne v eni koloni | načrt | v eni koloni se bije samo prva enota, strelci za njo pa vsi hkrati |
-| O5 | Ukaz **Naprej / Drži** je v jedru igre | načrt | izbira trenutka za napad je odločitev med bojem |
-| O6 | Izkušnje so **skupne** za novo dobo in posebno sposobnost | načrt | sicer napredovanje ni odločitev |
+| O4 | Boj poteka v **eni koloni**, pogled je **od strani** (prej tri vrste) | uporabnik | čim bližje Age of War; strelci streljajo izza prve enote |
+| O5 | **Brez ukaza Naprej / Drži**, enote vedno napadajo | uporabnik | v prototipu je bilo zbiranje vala skoraj vedno najboljše |
+| O6 | Izkušnje so **samo za novo dobo**, posebni napad je brezplačen s čakanjem | uporabnik | čim bližje Age of War |
 | O7 | Vsaka doba prinese **eno novo pravilo** | načrt | sicer so dobe samo večje številke |
-| O8 | Stolpov se **ne da poškodovati** in ne dosežejo sredine steze | načrt | preprosto pravilo, manj zastojev |
+| O8 | Stolpi stojijo **na bazi**, ne dajo se poškodovati; mesta se dokupijo, stolp se lahko proda | uporabnik, načrt | preprosto pravilo, manj zastojev |
 | O9 | Steze in ljudstva pridejo **pred kampanjo** | načrt | vsaka od teh faz spremeni ravnovesje, bitke uglasimo enkrat |
 | O10 | Brez goljufanja: AI uporablja iste ukaze in vidi isto kot igralec | načrt | težavnost je hitrost in kakovost odločitev |
 
@@ -36,27 +36,20 @@ in se odločaš, ali boš izkušnje porabil za novo dobo ali za posebno sposobno
 Številke so izhodišče. Prototip jih uglasi in izmerjene vrednosti zapiše v dnevnik; od takrat veljajo tiste.
 
 ### Steza in boj
-- Steza ima položaje 0–10000 in **tri vrste** (`row` 0–2). Nova enota gre v vrsto, kjer je na njeni strani najmanj enot (pri izenačenju po vrsti 0, 1, 2).
-  Enote se ovirajo samo v svoji vrsti, zato se spredaj hkrati bijejo do tri na stran. Vrste so tudi globina v izrisu.
-- Enota napade **najbližjega nasprotnika v dosegu v kateri koli vrsti**; če ga ni, bazo. Izjeme določajo lastnosti enot (npr. ostrostrelec).
-- **Strelec** strelja čez svoje, doseg pa pokrije največ dve enoti pred njim v isti vrsti. Če strelci prevladajo, najprej zmanjšaj doseg, šele nato škodo.
+- Steza ima položaje 0–10000 in **eno kolono** na stran. Enote se ne prehitevajo, razmik je 350; spredaj se bije prva.
+- Vsaka enota koraka do stika z nasprotnikom (300) in napade **najbližjega nasprotnika v dosegu**; če ga ni, bazo. Izjeme določajo lastnosti enot (npr. ostrostrelec).
+- **Strelec** strelja med hojo in čez enoto pred sabo; doseg 700 pokrije eno enoto pred njim. Če strelci prevladajo, najprej zmanjšaj doseg, šele nato škodo.
 - **Razredi:** pehota premaga oklep, oklep premaga strelca, strelec premaga pehoto. Izhodišče je škoda ×1,5.
   Množitelj sam ni dovolj: trikotnik se preverja s simulacijo pri **enako porabljenem zlatu**.
 - Največ 20 živih enot na stran. Enota višje dobe naredi +10 % škode na razliko dobe.
 
-### Naprej / Drži
-- **Naprej:** enote korakajo proti nasprotnikovi bazi. **Drži:** enote, ki še niso mimo zbirališča (2500 od svoje baze), se tam ustavijo in čakajo.
-  Enote, ki so že mimo, nadaljujejo; umika ni. Med menjavama mine vsaj 3 s. Od faze 05 velja ukaz za vsako stezo posebej.
-- Držanje ne sme biti zmagovalna strategija: stolpi segajo malo čez zbirališče, zaostritev (spodaj) pa kaznuje čakanje.
-
 ### Zlato, izkušnje in dobe
-- **Zlato:** stalen dohodek in 25–30 % cene ubite enote. Višja nagrada je v poskusni simulaciji podaljšala igre.
+- **Zlato:** stalen dohodek in 10 % cene ubite enote. Višja nagrada je v simulacijah podaljšala igre.
 - **Izkušnje (XP v igri):** za uboje, škodo bazi, nekaj malega s časom in 20 % vrednosti **lastne izgubljene** enote, da ima zaostajajoči pot nazaj.
-- **Poraba XP je skupna:** nova doba ali posebna sposobnost. Sposobnost stane približno 40 % praga naslednje dobe in ima odmor vsaj 30 s.
-  V zadnji dobi gre XP samo še za sposobnost.
+- **Poraba XP:** samo za novo dobo. **Posebni napad** je brezplačen, polni se 60 s in na začetku igre še ni pripravljen.
 - **Nova doba** zamenja celotno ponudbo enot in stolpov z novo, dražjo. Stare enote na stezi, v vrsti in postavljeni stolpi ostanejo. Baza dobi +HP.
 - **Vrsta proizvodnje:** do 5 enot, izdeluje se ena naenkrat; preklic vrne polno ceno.
-- **Stolpi:** 3 mesta (2 odklenjeni, tretje za zlato), doseg največ 3000 od svoje baze, prodaja vrne 50 %.
+- **Stolpi:** stojijo na bazi, 3 mesta (prvo odprto, drugi dve za zlato), doseg največ 3000 od svoje baze, prodaja vrne 50 %.
 
 ### Dobe
 
@@ -65,7 +58,7 @@ in se odločaš, ali boš izkušnje porabil za novo dobo ali za posebno sposobno
 | Kamena | kijaš · pračar · želvar · **mamutji jezdec** | **Zalet:** po dovolj dolgem teku je prvi udarec dvojen | čreda zdrvi po stezi |
 | Srednji vek | mečevalec · lokostrelec · ščitonoša · **oklepni vitez** | **Ščit:** nosilec prestreže del strelov na enote za sabo | vrelo olje pred lastno bazo |
 | Smodnik | sabljač · mušketir · grenadir · **poljski top** | **Eksplozija:** škoda na območju kaznuje gnečo | topovska salva, trije udarci |
-| Moderna | pešak · ostrostrelec · oklepno vozilo · **tank** | **Kritje:** enote pri ukazu Drži dobijo manj škode od strelcev | topniški napad z dimom |
+| Moderna | pešak · ostrostrelec · oklepno vozilo · **tank** | **Kritje:** enota, ki stoji, dobi manj škode od strelcev | topniški napad z dimom |
 | Vesolje | droid · laserski strelec · plazma ščitnik · **mech** | **Polje:** ščit se obnovi, če enota 3 s ni zadeta | orbitalni žarek drsi po stezi |
 
 Pravila so splošni mehanizmi v simulaciji (`traits` v `balance.js`), ne posebna koda za posamezno enoto. Novo pravilo nosita ena ali dve enoti
@@ -73,7 +66,7 @@ dobe, ne vse. Vsaka doba ima dva stolpa: hiter in šibek ter počasen z območje
 
 ### Konec igre in zaostritev
 - Igra se konča, ko baza (1000 HP) pade ali ko je izpolnjen cilj misije.
-- **Zaostritev od 5:00:** vsakih 30 s stolpi izgubijo 10 % škode, škoda enot bazam zraste za 20 %. **Dohodka ne zvišuj**, ker več zlata zastoj podaljša.
+- **Zaostritev od 5:00:** vsakih 30 s stolpi izgubijo 20 % škode, škoda enot bazam zraste za 60 %. **Dohodka ne zvišuj**, ker več zlata zastoj podaljša.
 - **Pri 10:00** zmaga stran z večjim deležem HP baze; pri izenačenju tista z več narejene škode bazi, sicer je neodločeno.
 
 ## Arhitektura
@@ -94,7 +87,7 @@ dobe, ne vse. Vsaka doba ima dva stolpa: hiter in šibek ter počasen z območje
 
 - **Determinizem:** 20 korakov na sekundo, celoštevilska aritmetika, naključje samo iz semena v stanju. Stanje je čist JSON. Simulacija med igro ne bere ničesar zunaj stanja.
 - **Ukazi** `{ t, side, … }`: `train(unitId, lane)`, `cancel(slot)`, `tower(slot, towerId)`, `sell(slot)`, `buySlot`, `evolve`, `special(lane)`,
-  `stance(lane, mode)`; faza 04 doda `smith(cls)` in `mine`. Vrstni red v koraku je vrstni red seznama; nobena stran nima prednosti (test z zamenjavo strani).
+  faza 04 doda `smith(cls)` in `mine`. Vrstni red v koraku je vrstni red seznama; nobena stran nima prednosti (test z zamenjavo strani).
 - **Pripravljeno že v 02, brez vmesnika:** `st.sides[0|1]` (vsaka ima svojo bazo), `st.lanes[]` z eno stezo in `unit.lane`, `side.faction = null`, `goals`
   s privzetim `[{ t: 'baza' }]`, `mods`. Simulacija nikjer ne predpostavlja, da je stran 0 človek.
 - **Referenca:** `games/alu-obramba/` (`sim.js`, `balance.js`, `cloud.js`, `net.js`, `mp.js`, `versus.js`, `session.js`).
@@ -106,7 +99,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | # | Faza | Cilj | Predpogoj | Na koncu mora delovati | Stanje | Commit |
 |---|---|---|---|---|---|---|
 | **Sklop 1: prototip** | | | | | | |
-| 01 | [prototip](01-prototip.md) | boj, Naprej / Drži in skupne izkušnje z dvema dobama | — | cela partija proti AI na telefonu in namizju | ✅ | `8375847` |
+| 01 | [prototip](01-prototip.md) | boj z dvema dobama (po predelavi: ena kolona, pogled od strani) | — | cela partija proti AI na telefonu in namizju | ✅ | `8375847`, `9e34c2c` |
 | | **⏸ Odločitev A** | nadaljuj / popravi / opusti | 01 | | | |
 | **Sklop 2: igra proti AI** | | | | | | |
 | 02 | [motor](02-motor.md) | prava simulacija, 5 dob, 3 težavnosti AI, orodje za ravnovesje | A = nadaljuj | cela partija čez 5 dob s preprosto grafiko, `"soon"` | ⬜ | |
@@ -156,7 +149,7 @@ cilji ravnovesja iz 02 držijo tudi s kovačnico in rudnikom, uporabnik potrdi. 
 
 ## Odločitev A (po prototipu)
 
-**Vprašanje:** ali je zanimivo izbirati, **kaj** poslati, **kdaj** napasti in **za kaj** porabiti izkušnje?
+**Vprašanje:** ali je zanimivo izbirati, **kaj** poslati, **kdaj** varčevati ali napasti in **kdaj** sprožiti posebni napad?
 
 | Odločitev | Kdaj |
 |---|---|
@@ -164,7 +157,7 @@ cilji ravnovesja iz 02 držijo tudi s kovačnico in rudnikom, uporabnik potrdi. 
 | **Popravi** (največ 2 kroga) | zamisel je dobra, motijo pa tempo, zastoji, nepreglednost ali ena prevladujoča enota |
 | **Opusti** | vedno pošiljaš isto in čakaš |
 
-Ob odločitvi povej še: ali si Drži res uporabljal, ali je partija prekratka ali predolga in katera enota je odveč.
+Ob odločitvi povej še: ali si varčeval za skupino ali stolpe, ali je partija prekratka ali predolga in katera enota je odveč.
 **Odločitev in razlog:** _(še ni)_
 
 ## Enaki pogoji
@@ -187,9 +180,8 @@ Ob odločitvi povej še: ali si Drži res uporabljal, ali je partija prekratka a
 |---|---|---|
 | Pošiljaš vedno isto | 01, 02 | mešana vojska mora premagati enovrstno; najprej doseg in število vrst, nato množitelj |
 | Zastoj na sredini ali pred bazo | 01, 02, 04 | delež iger do 10:00; nagrada za uboj, stolpi, zaostritev |
-| Drži je vedno ali nikoli prav | 01 | bot z valovi proti botu, ki samo napada |
-| Nova doba je vedno prva izbira | 01, 02 | bot »doba« proti botu »sposobnost« |
-| Tri vrste na telefonu niso pregledne | 01, 05 | posnetki 375×812; rezerva: manj živih enot |
+| Varčevanje za skupino je vedno prav | 01, 02 | bot, ki varčuje, proti botu, ki pošilja sproti |
+| Steza je širša od telefona | 01, 03 | kamera sledi boju, zemljevidek pokaže celo stezo |
 | Številni sistemi podrejo ravnovesje | 04–08 | isto orodje in isti cilji po vsaki fazi |
 | Razhajanje simulacije | 02, 09 | isti hash po 5000 korakih, kopija stanja sredi igre |
 | Zmogljivost telefona | 03, 05 | ≥ 40 sličic pri 2×20 enotah |
@@ -202,7 +194,7 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
 
 | Faza | Staro gradivo | Popravi |
 |---|---|---|
-| 05 | [96](../96-lane-wars-steze.md) | ne čaka na dvoboj; brez priprave na 4 strani; `stance` po stezah |
+| 05 | [96](../96-lane-wars-steze.md) | ne čaka na dvoboj; brez priprave na 4 strani |
 | 06 | [94](../94-lane-wars-ljudstva.md) | ščit in zalet sta že pravili dob, unikatne enote potrebujejo druge posebnosti; `reportEvent` z ljudstvom kot vrednostjo ne deluje |
 | 07 | [92](../92-lane-wars-kampanja.md) | cilj »stolpi ne smejo pasti« odpade (O8), ostane karavana; bitke 3–7 min; najprej poglavje 1, nato ostala |
 | 08 | [93, del B](../93-lane-wars-nadgradnje.md) | del A je v fazi 04 |
@@ -256,3 +248,23 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
     (klikal jih je skript, izgubil proti Zbiralcu v 2:09), nekaj klikov in tipk ročno.
   - **Ni preverjeno:** ali je igra zabavna (nihče je še ni igral zares), pravi telefon, zvok na posluh, sličice na sekundo (okno je bilo v ozadju, zato je sličice poganjal časovnik).
   - Effort `medium` je zadoščal.
+- **26. 12. 2026 — faza 01, 1. krog popravkov** (`9e34c2c`): uporabnik želi igro čim bližje Age of War. Primerjava je bila narejena po spominu, brez pregleda izvirnika.
+  Spremenjene odločitve O4, O5, O6 in O8; pravila zgoraj so že popravljena, **številke prejšnjega vnosa ne veljajo več** (vir je `balance.js`).
+  - **Glavne številke:** baza 500 HP (+200 z dobo), nova doba 1100 XP, uboj vrne 10 % zlata, strelci doseg 700, mesti za stolp 100 in 200, stolpa 80 / 110, posebni napad na 60 s, čreda 40 škode.
+
+    | Cilj | Meja | Izmerjeno | |
+    |---|---|---|---|
+    | Mešana vojska (stalen vrstni red) proti enovrstni | ≥ 65 % | oklep 84, pehota 100, strelec 100 | ✅ |
+    | Prilagodljivi AI proti enovrstni | ≥ 65 % | 100 / 100 / 100 | ✅ |
+    | Trikotnik, 1. in 2. doba | ≥ 60 % | 100 / 100 / 100 in 60 / 100 / 100 (pehota proti ščitonoši je na meji) | ✅ |
+    | Baza pade pred 10:00 | ≥ 90 % | 100 % | ✅ |
+    | Srednje trajanje | 5–8 min | 5:40 (10–90 %: 3:49–7:27) | ✅ |
+    | Kdor vodi pri 3:00, zmaga | 55–75 % | 60 % | ✅ |
+    | Varčevanje za skupino proti sprotnemu pošiljanju (brez stolpov) | 35–65 % | **68 %** | ❌ |
+    | Vsak tip AI proti drugemu | 30–70 % | napadalec : zbiralec 42, napadalec : stolpar 56, **stolpar : zbiralec 79** | ❌ |
+
+    Zadnja cilja sta nova: nadomeščata »doba proti sposobnosti« in »valovi proti napadu«, ki brez skupnih izkušenj in Drži nimata pomena. Nova doba pride srednje pri 2:19.
+  - Pri 5 % zlata za uboj bi tudi tipi AI ostali v mejah (56 / 63 / 67), a bi ubijanje skoraj nič ne prineslo; zato je ostalo 10 %.
+  - **Preverjeno:** testi, hash in zrcalni izid; brskalnik 375×812, 812×375 in 1280×800, konzola brez napak. Cela partija prek gumbov (klikal jih je skript, zmaga proti Napadalcu v 1:37);
+    druga doba, prodaja stolpa in vlečenje kamere posebej. **Ni preverjeno:** pravi telefon, zvok na posluh, sličice na sekundo, zabavnost.
+  - Prompta 02 in 03 imata na vrhu opombo o spremembah; pred izvedbo ju je treba uskladiti.
