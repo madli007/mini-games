@@ -1,31 +1,41 @@
 # Lane wars skozi dobe
 
 Pošiljaj enote po stezi, postavi stolpe na bazo in z izkušnjami odpiraj nove dobe, od kamene dobe do vesolja. Zdaj: en igralec proti AI
-(3 težavnosti × 3 osebnosti), preprosta grafika. Igra je `"soon"`, v hub še ne oddaja in je dosegljiva samo prek naslova `games/lane-wars/`.
+(3 težavnosti × 3 osebnosti) z izrisom petih dob, učinki, zvokom in namigi. Igra je `"soon"`, v hub še ne oddaja in je dosegljiva samo prek naslova `games/lane-wars/`.
 Pravila, odločitve in dnevnik ravnovesja: [`prompts/lane-wars/NACRT.md`](../../prompts/lane-wars/NACRT.md).
 
 - **Naslov:** `?ai=napadalec|zbiralec|stolpar&tezavnost=lahko|srednje|tezko` začne takoj; `?debug=1` doda ×4, zlato, takojšnjo dobo, polnjenje napada in izpis stanja.
 - **Simulacija** (`sim.js`) je deterministična: 20 korakov na sekundo, cela števila, stanje je čist JSON. `x` enote je razdalja od lastne baze. Stanje menja samo `step(st, ukazi)`;
   vrnjeni dogodki so le za prikaz. Pripravljeno brez vmesnika: več stez (`lanes`), cilji (`goals`), ljudstvo (`faction`), spremembe pravil (`mods`).
+- **Izris:** vse risbe gredo skozi `sprites.js` (`createSprites().unit/base/tower` vrne sličico, `icon` sliko za gumb); faza 10 lahko tam risbo zamenja s sliko. Učinki, pasice in zvoki berejo samo dogodke simulacije,
+  stanja ne spreminjajo. Moja stran je svetla s polnimi znaki, nasprotnikova temna z obrobljenimi, zato se ločita tudi v sivinah. `prefers-reduced-motion` izklopi stresljaj in zaustavitev ter zmanjša število delcev.
+- **Namigi** (`hints.js`): največ pet v prvi partiji; opravljeni ali preskočeni se izklopijo (lokalna nastavitev), v meniju jih igralec vklopi znova.
 - **Po spremembi številk, enot ali AI:** `node tests/run-node.mjs lane-wars` in `node tools/lane-wars-tune.mjs` (~1 min; `--hitro` ~20 s).
 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (9 modulov, 1054 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (16 modulov, 1653 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs lane-wars`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
 |---|---|---|---|
 | `ai.js` | 121 | AI kot generator ukazov; osebnost (napadalec, zbiralec, stolpar) je ločena od težavnosti (lahko, srednje, tezko). | `PERSONAS`, `LEVELS`, `value`, `specialHits`, `createAi`, `playMatch` |
+| `audio.js` | 81 | zvoki iz WebAudio sinteze po orožjih in dobah, s skupno glasnostjo, omejitvijo hkratnih glasov in utišanjem (glasba pride v fazi 10). | `createAudio` |
 | `balance.js` | 94 | vse številke pravil, enot, stolpov, posebnih napadov in dob ter lastnosti enot (traits). | `TPS`, `G`, `sec`, `RULES`, `BEATS`, `BEATEN_BY` … (+5) |
+| `buildings.js` | 58 | risbe baz petih dob in desetih stolpov; kliče jih samo sprites.js, ki jim doda obrobo in predpomnilnik. | `createBuildings` |
 | `commands.js` | 37 | preverjanje ukazov igralca, AI ali omrežja; vrne '' ali razlog zavrnitve v slovenščini. | `specialWait`, `check` |
-| `game.js` | 158 | vstop (hub, meni, izbira težavnosti in osebnosti), zanka s pavzo in ×1/×2, kratki zvoki, konec igre. | — |
+| `fx.js` | 76 | vizualni učinki na stezi (izstrelki po orožjih, eksplozije, dim, iskre, prah, številke, padci); samo prikaz, naključje je tu dovoljeno. | `STYLE`, `createFx` |
+| `game.js` | 140 | vstop (hub, meni, izbira težavnosti in osebnosti), zanka s pavzo in ×1/×2, konec igre z rezultati. | — |
+| `hints.js` | 40 | največ pet kratkih namigov ob pravem trenutku prve partije (enota, protiukrep, stolp, nova doba, posebni napad); poln vodič pride v fazi 10. | `HINTS`, `createHints` |
 | `mods.js` | 41 | spremembe pravil { target, stat, mul / add } za eno stran, razrešene ob createState in shranjene v stanju. | `resolveMods`, `unitOf`, `towerOf`, `specialOf`, `ruleOf` |
-| `render.js` | 137 | pogled od strani (moja baza levo) s kamero po stezi, zemljevidkom in učinki dogodkov simulacije. | `createView` |
+| `moments.js` | 57 | trenutki, ki morajo izstopati (nova doba, posebni napad, elita, ogrožena baza, zaostritev, konec): pasica, utrip roba in zvoki dogodkov. | `nameOf`, `createMoments` |
+| `render.js` | 190 | pogled od strani (moja baza levo): kamera po stezi, izris stanja, stresljaj, zaustavitev ob velikem udarcu in zemljevidek z močjo vojsk. | `createView` |
+| `scene.js` | 99 | ozadja petih dob v plasteh s paralakso (nebo, daljava, bližina, tla), vnaprej narisana ob menjavi dobe ali velikosti. | `PALETTE`, `createScene` |
 | `sim.js` | 278 | čista deterministična simulacija (createState, step, hashState): 20 korakov na sekundo, cela števila, stanje je JSON. | `createState`, `spawn`, `pressure`, `front`, `unitDamage`, `step` … (+1) |
-| `sprites.js` | 111 | proceduralni liki enot, baz in stolpov petih dob (Canvas 2D, preprosta grafika faze 02) ter znaki razredov. | `COLORS`, `sign`, `createSprites` |
-| `ui-bar.js` | 77 | gumbi enot, vrste, stolpov, nove dobe in posebnega napada, izbira stolpa ter zgornja vrstica in bližnjice na tipkovnici. | `clock`, `createBar` |
+| `sprites.js` | 205 | proceduralni liki 20 enot, zveri in znaki razredov, z obrobo v predpomnilniku sličic; edina pot do videza enot, baz in stolpov. | `SIDES`, `COLORS`, `INK`, `sign`, `FRAMES`, `createPen` … (+3) |
+| `stats.js` | 31 | števci partije iz dogodkov simulacije (čista logika): moč vojske, najkoristnejša enota, vzroki izgub. | `clock`, `power`, `createTally` |
+| `ui-bar.js` | 105 | vmesnik med igro: zgornja vrstica, zlato in izkušnje, gumbi enot z razlogom, vrsta, stolpi, nova doba, posebni napad, podatki o enoti in tipkovnica. | `createBar` |
 
 **Testi:** `tests/lane-wars.js` (`node tests/run-node.mjs lane-wars`).
 **Orodja:** `tools/lane-wars-tune.mjs`.

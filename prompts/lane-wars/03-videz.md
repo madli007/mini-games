@@ -1,6 +1,6 @@
 # Lane wars 03 — videz, zvok in vmesnik
 
-> **Stanje:** ⬜ čaka — lahko takoj (02 ✅)
+> **Stanje:** ✅ narejeno 26. 12. 2026 (`c12afaf`, `ed48dfc` in zaključni popravki); meritve in kaj ni preverjeno: dnevnik v [`NACRT.md`](NACRT.md)
 >
 > **Priporočen effort:** `medium` — veliko dela, malo negotovih odločitev.
 

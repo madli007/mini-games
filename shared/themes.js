@@ -26,6 +26,7 @@ export const THEMES = {
   kazino: ['#ffc531', '#b3261e'],
   minigolf3d: ['#8df06a', '#2f9a45'],
   'alu-obramba': ['#ffb35c', '#4a7fb0'],
+  'lane-wars': ['#ffc24d', '#3f7f8f'],
   'optikova-hisa': ['#e2b25a', '#8a4f22'],
   'vrazja-gostilna': ['#ff9a5c', '#8a2a1a'],
   aluminijada: ['#ff9a4d', '#3f66b0'],

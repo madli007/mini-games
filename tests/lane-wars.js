@@ -5,6 +5,9 @@ import { RULES as R, UNITS, TOWERS, SPECIALS, ERAS, G, sec } from '../games/lane
 import { createState, step, spawn, hashState, unitDamage, pressure } from '../games/lane-wars/sim.js';
 import { check } from '../games/lane-wars/commands.js';
 import { createAi, playMatch, specialHits, PERSONAS, LEVELS } from '../games/lane-wars/ai.js';
+import { createTally, power, clock } from '../games/lane-wars/stats.js';
+import { HINTS } from '../games/lane-wars/hints.js';
+import { STYLE } from '../games/lane-wars/fx.js';
 
 const run = (st, n, cmds = () => []) => { const ev = []; for (let i = 0; i < n && !st.over; i++) ev.push(...step(st, cmds(st))); return ev; };
 const rich = (opts) => { const st = createState(opts); for (const s of st.sides) { s.gold = 50000 * G; s.xp = 50000 * G; } return st; };
@@ -246,5 +249,29 @@ export function laneWarsTests(test, { eq, ok }) {
       let n = 0; while (!st.sides[0].queue.length && !st.sides[0].units.length && n < 200) { step(st, a.think(st)); n++; }
       ok(n < (l === 'lahko' ? 200 : 60), `${p} ${l}: ${n} korakov`);
     }
+  });
+
+  test('lane-wars: števci partije se ujemajo s simulacijo in je ne spremenijo', () => {
+    const st = rich({ seed: 9 }), twin = rich({ seed: 9 }), t = createTally(0), a = noise(9), b = noise(9);
+    for (let i = 0; i < 5000 && !st.over; i++) { t.add(step(st, a(st)), st); step(twin, b(twin)); }
+    eq(hashState(st), hashState(twin)); const sum = (o) => Object.values(o).reduce((x, y) => x + y, 0), me = st.sides[0];
+    eq(sum(t.sent), me.nid - 1); eq(sum(t.causes), me.stats.lost);
+    ok(t.best().worth > 0 && UNITS[t.best().u] && t.worth[t.best().u] === Math.max(...Object.values(t.worth)));
+    eq(createTally().best(), null); eq(clock(sec(65)), '1:05');
+    const m = createState(); eq(power(m.sides[0]), 0); spawn(m, 0, 'zelvar').hp /= 2; eq(power(m.sides[0]), UNITS.zelvar.cost / 2);
+  });
+
+  test('lane-wars: namigi pridejo ob pravem trenutku in kažejo na pravi gumb', () => {
+    const by = Object.fromEntries(HINTS.map((h) => [h.id, h])), st = createState(); ok(HINTS.length <= 5); ok(!HINTS.some((h) => h.when(st)), 'na začetku ni namiga');
+    st.t = 101; ok(by.enota.when(st) && !by.protiukrep.when(st));
+    for (const [u, want] of [['kijas', 'strelec'], ['pracar', 'oklep'], ['zelvar', 'pehota']]) { st.sides[1].units = []; spawn(st, 1, u, 100); ok(by.protiukrep.when(st)); eq(UNITS[ERAS[0].units[by.protiukrep.mark(st)[1]]].cls, want); ok(!/undefined/.test(by.protiukrep.text(st))); }
+    st.sides[1].units[0].x = 6000; ok(by.stolp.when(st)); st.sides[0].towers[0] = { k: 'kamnomet', cd: 0 }; ok(!by.stolp.when(st) && by.stolp.done(st));
+    ok(!by.doba.when(st)); st.sides[0].xp = ERAS[0].next * G; ok(by.doba.when(st)); st.sides[0].era = 4; ok(!by.doba.when(st), 'v zadnji dobi ni namiga');
+    ok(!by.napad.when(st)); st.t = R.specialCd; ok(!by.napad.when(st)); spawn(st, 1, 'kijas', 0); ok(by.napad.when(st));
+  });
+
+  test('lane-wars: vsak strelec in stolp ima videz izstrelka', () => {
+    for (const u in UNITS) if (UNITS[u].cls === 'strelec') ok(STYLE[u], u);
+    for (const w in TOWERS) ok(STYLE[w], w); for (const k in STYLE) ok(UNITS[k] || TOWERS[k], k);
   });
 }

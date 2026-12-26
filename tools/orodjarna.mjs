@@ -1,5 +1,6 @@
 // ORODJARNA — orodjarna.mjs: lokalni strežnik za napredek orodij v živo in pregled assetov (slike, zvoki, glasba iz kode, 3D modeli) po igrah.
 //   node tools/orodjarna.mjs          → http://localhost:8125/   (druga vrata: --vrata 8130)
+//   orodjarna.cmd (v korenu)          isto z dvoklikom; --odpri odpre stran v brskalniku, tudi če Orodjarna že teče
 // Streže datoteke repoja samo temu računalniku (127.0.0.1) in samo za branje; popis naredi sproti (tools/orodjarna/popis.mjs).
 import http from 'node:http';
 import { createReadStream } from 'node:fs';
@@ -43,6 +44,13 @@ async function napredek() {
   return JSON.stringify({ zdaj: Date.now(), poraba: porabaZdaj, opravila: zagoni().map(o => ({ ...o, tece: tece(o) })) });
 }
 
+/** Stran v privzetem brskalniku; če ne uspe, naslov ostane izpisan. */
+function odpri() {
+  const url = `http://localhost:${port}/`;
+  const [p, a] = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : [process.platform === 'darwin' ? 'open' : 'xdg-open', [url]];
+  execFile(p, a, { windowsHide: true }, () => {});
+}
+
 http.createServer(async (req, res) => {
   const send = (code, body, type = 'text/plain; charset=utf-8', h = {}) => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', ...h }); res.end(body); };
   try {
@@ -63,7 +71,14 @@ http.createServer(async (req, res) => {
   } catch (e) {
     if (res.headersSent) res.destroy(); else if (e.code === 'ENOENT') send(404, 'Ni najdeno.'); else send(500, e.message);
   }
-}).on('error', e => {
+}).on('error', async e => {
+  if (e.code === 'EADDRINUSE' && process.argv.includes('--odpri') && await fetch(`http://localhost:${port}/api/napredek`).then(r => r.ok, () => false)) {
+    console.log('Orodjarna že teče, odpiram stran.');
+    return odpri();
+  }
   console.error(e.code === 'EADDRINUSE' ? `Vrata ${port} so zasedena: Orodjarna morda že teče (http://localhost:${port}/), sicer dodaj --vrata <številka>.` : e.message);
   process.exitCode = 1;
-}).listen(port, '127.0.0.1', () => console.log(`Orodjarna: http://localhost:${port}/   (Ctrl+C za konec)`));
+}).listen(port, '127.0.0.1', () => {
+  console.log(`Orodjarna: http://localhost:${port}/   (Ctrl+C za konec)`);
+  if (process.argv.includes('--odpri')) odpri();
+});

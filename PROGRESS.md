@@ -4399,3 +4399,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Preostali čas: testi iz trajanj posameznih testov, slike iz povprečja narejenih, ostalo iz zadnjega uspešnega enakega zagona. Prvi zagon ga zato nima. Simulacije kažejo zadnjo izpisano vrstico, ne deleža.
 - Preizkušeno: pravi Godot izvoz (v začasno mapo) in neuspel izvoz, Lane wars `--hitro`, testi (uspešni, brez zadetkov, prekinjeni), telefon 375 × 812. AI slike le s ponarejenim Codexom v kopiji, ne s pravim zagonom.
 - Godot uvoz na tem računalniku spremeni konce vrstic v `.import` datotekah (vsebina enaka); po preizkusu povrnjeno.
+
+## Lane wars: videz, zvok in vmesnik (serija lane-wars, faza 03, 26. 12. 2026)
+
+- `games/lane-wars/` (`c12afaf`, `ed48dfc` in zaključni popravki): izris petih dob, učinki, pasice, zvoki iz sinteze, vmesnik s sličicami in razlogi, podatki o enoti, namigi, konec z `ui.results`, tema v `shared/themes.js`. Simulacija nespremenjena (hash `640c2ece`), ostane `"soon"` in ne oddaja v hub.
+- Trije novi testi (27 skupaj). Vsi testi repoja 1484 od 1484.
+- Meritve in posnetki: dnevnik v `prompts/lane-wars/NACRT.md`. Ni preverjeno: zvok na posluh in pravi telefon. Naslednje: faza 04, ni začeta.
