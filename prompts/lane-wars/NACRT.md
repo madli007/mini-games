@@ -110,8 +110,8 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | 02 | [motor](02-motor.md) | prava simulacija, 5 dob, 3 težavnosti AI, orodje za ravnovesje | A = nadaljuj | cela partija čez 5 dob s preprosto grafiko, `"soon"` | ✅ | `8800797` – `6a3734e` |
 | 03 | [videz in občutek](03-videz.md) | izris dob, animacije, zvok, vmesnik, namigi | 02 | igra je videti in zveni dokončana, še `"soon"` | ✅ | `c12afaf`, `ed48dfc` in zaključni popravki |
 | 04 | [ekonomija in dnevni izziv](04-ekonomija-objava.md) | kovačnica, rudnik, dnevni izziv, hub pripravljen | 03 | pogoj objave razen grafike | ✅ | `5a951d4`, `5d05d5c` in zaključni popravki |
-| 04b | [osnovna grafika in animacije](04b-grafika.md) | AI slike likov, ozadij, baz in stolpov; tekoči gibi iz delov, z rezervo | 04 | vseh 5 dob v novi grafiki, klasična na izbiro | 🟡 poskus narejen, čaka odločitev C | `1e36754` in zaključni popravki |
-| | **⏸ Odločitev C** | sredi 04b: slog in gib na štirih likih | 04b, 1. del | | | |
+| 04b | [osnovna grafika in animacije](04b-grafika.md) | AI slike likov, ozadij, baz in stolpov; tekoči gibi iz delov, z rezervo | 04 | vseh 5 dob v novi grafiki, klasična na izbiro | ✅ | `1e36754`, `a7ebed2`, `4bd8c13`, `139c2cb`, `df62308`, `2252b3d`, `fec488d` |
+| | **⏸ Odločitev C** | sredi 04b: slog in gib na štirih likih | 04b, 1. del | | ✅ potrjena 26. 12. 2026 | |
 | 04c | [ravnovesje in preverjanje pred objavo](04c-ravnovesje.md) | zgrešeni cilji iz 04, pozne elite, pripombe uporabnika | 04b | cilji držijo ali so utemeljeno spremenjeni | ⬜ | |
 | | **⏸ Odločitev B** | objava; potrdi obseg faz 05–10 | 04c | | | |
 | **Sklop 3: vsebina** | | | | | | |
@@ -371,7 +371,7 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
   - **Preverjeno:** 35 testov igre; vsi testi repoja 1499 od 1500 (padla je časovna meritev karte Aluminijade, 192 ms; ponovljena sama uspe, 135 ms). Brskalnik v `?offline=1`: 375×812, 812×375, 1280×800; cel dnevni izziv (igral ga je skript prek gumbov, poraz s 438 točkami, vpisan kot poskus, ki šteje), porabljen poskus po osvežitvi, nakupi s klikom in tipkami Z / X / C / M; konzola brez napak, tudi na nadzorni plošči.
   - **Ni preverjeno:** shranjevanje dnevnega poskusa v pravo bazo, zmaga v brskalniku, pravi telefon, sličice na sekundo (okno je bilo skrito, zanko je poganjal časovnik), ali so naložbe zabavne.
   - Hash vzorčne partije: `39e771c9`; faza 04b ga ne sme spremeniti.
-- **26. 12. 2026 — faza 04b, 1. del: poskus z deli** (`1e36754` in zaključni popravki). Simulacija nedotaknjena, hash `39e771c9`. **Odločitev C čaka na uporabnika.**
+- **26. 12. 2026 — faza 04b, 1. del: poskus z deli** (`1e36754` in zaključni popravki). Simulacija nedotaknjena, hash `39e771c9`. Odločitev C: potrjena isti dan.
   - **Deli iz AI slik se sestavijo.** Codex nariše en list 1024×1024 z ločenimi deli lika (telo brez udov, roka z orožjem, druga roka, nogi); izrezi in sklepi so v `art/liki.js`. Nogo koda sama razreže na stegno, golen in stopalo. Barva strani je na sliki živa magenta, ki jo `lutke.js` prebarva.
   - **Gibi** (`gibi.js`, čista logika): faza hoje sledi prevoženi poti, zato stopalo ne drsi; hitrejši lik dela daljše korake. Udarec je ob času 0, priprava se začne prej po napovedi iz stanja (`doUdarca`); pračarjev kamen odleti 240 ms prej in prileti ob zadetku. Prehode meša `gibalec.js`. Tudi klasični liki imajo zdaj vrh zamaha ob zadetku.
   - **Slike:** 4 liki, 3 plasti ozadja, baza; skupaj 601 KB (meja dobe 1,2 MB). Niso commitane: manifesti v repoju so prazni, zato commitana igra riše klasično. Po potrditvi commitaj `art/*/img`, `STATUS.md`, `runs.json`, `review.json` in dodaj vir v `CREDITS.md`.
@@ -379,3 +379,12 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
   - **Izmerjeno** (brezglavi Edge, 2×20 enot, procesor 4× upočasnjen, slike / klasična): 1280×800 46 / 57, 375×812 55 / 73, 812×375 47 / 53 sličic na sekundo. Upočasnjen je samo procesor, ne grafični čip; meritev med krogi niha za okoli 10.
   - **Še ni dobro:** sličice na gumbih in stolpi so še klasični; ob stiku z mamutom se pehota malo prekriva; tretji stolp pred naslikano bazo skoraj visi v zraku; med dobama se sloga mešata, dokler druge dobe niso narisane. Gibov v vidnem oknu v živo nisem ocenjeval, pregledani so po zaporednih sličicah.
   - **Naslednje:** po »potrjena« commit slik in 2. del (ostale štiri dobe, stolpi, ikone); po »popravi« največ dva kroga; po »ostane zdajšnja« ostanejo novi gibi v kodi, manifesti prazni.
+- **26. 12. 2026 — faza 04b, 2. del: vseh pet dob** (`1e36754`, `a7ebed2`, `4bd8c13`, `139c2cb`, `df62308`, `2252b3d`, `fec488d`). Odločitev C: potrjena. Simulacija nedotaknjena, hash `39e771c9`.
+  - **Narejeno:** 20 enot, 5 ozadij po tri plasti, 5 baz, 10 stolpov z nosilci, ikone gumbov iz istih slik. Nastavitev »Grafika« preklopi na klasično; ta je tudi rezerva, če se slika ne naloži.
+  - **Gibi po tipih** (`TIP` v `gibi.js`): sekač, prača, ščit, jezdec, lok, puška, met, top, vozilo, mech. Kolesa in gosenice se vrtijo po prevoženi poti, top in tank suneta nazaj, mech med pripravo nabira žar.
+  - **Prekrivanje pehote z elitami** je popravljeno samo v izrisu (`razmakni` v `render.js`). Slike naslednje dobe se naložijo vnaprej (`vnaprej`).
+  - **Izmerjeno** (brezglavi Edge, 2×20 enot, procesor 4× upočasnjen, vse dobe, tri velikosti): 161–229 sličic na sekundo. V 1. delu je bilo 46–55; takrat je bil računalnik verjetno obremenjen, zato tisti in ti rezultati niso primerljivi. Upočasnitev je preverjena s kontrolno zanko (34 → 149 ms).
+  - **Velikost slik:** skupaj 3002 KB (meja 6 MB). **Poraba Codexa** ob koncu: 47 % peturnega okna, 9 % tedna.
+  - **Testi:** Vsi testi repoja 1504 od 1504.
+  - **Še ni dobro:** v gneči pri topu in tanku se pehota še malo prekriva; ko sta strani v različnih dobah, stojijo skupaj liki iz različnih dob (tako je tudi v pravilih); gibi so pregledani po zaporednih sličicah, v živo v vidnem oknu jih še ni ocenil nihče; pravi telefon ni preizkušen.
+  - **Naslednje:** 04c (ravnovesje in preverjanje), šele nato objava.

@@ -4418,3 +4418,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Slike niso commitane, dokler jih uporabnik ne potrdi (odločitev C); brez njih igra riše klasično.
 - Štirje novi testi (39 skupaj). Vsi testi repoja 1503 od 1504: padla je časovna meritev karte Aluminijade (356 ms pod obremenitvijo), ponovljena sama uspe.
 - Meritve, poraba in pomanjkljivosti: dnevnik v `prompts/lane-wars/NACRT.md`.
+
+## Lane wars: naslikana grafika in gibi vseh petih dob (serija lane-wars, faza 04b, 26. 12. 2026)
+
+- `games/lane-wars/` (`1e36754`, `a7ebed2`, `4bd8c13`, `139c2cb`, `df62308`, `2252b3d`, `fec488d`): 20 enot iz delov, ozadja, baze, stolpi in ikone gumbov iz AI slik (50 slik, 3002 KB), klasična grafika na izbiro in kot rezerva. Simulacija nespremenjena (hash `39e771c9`), igra ostane `"soon"`.
+- Vsi testi repoja 1504 od 1504. 161–229 sličic na sekundo pri 2×20 enotah in 4× upočasnjenem procesorju.
+- Pomanjkljivosti in podrobnosti: dnevnik v `prompts/lane-wars/NACRT.md`. Naslednje: faza 04c, ni začeta.

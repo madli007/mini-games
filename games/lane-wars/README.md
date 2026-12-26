@@ -7,8 +7,10 @@ Pravila, odločitve in dnevnik ravnovesja: [`prompts/lane-wars/NACRT.md`](../../
 - **Naslov:** `?ai=napadalec|zbiralec|stolpar&tezavnost=lahko|srednje|tezko` začne takoj; `?debug=1` doda ×4, zlato, takojšnjo dobo, polnjenje napada in izpis stanja.
 - **Simulacija** (`sim.js`) je deterministična: 20 korakov na sekundo, cela števila, stanje je čist JSON. `x` enote je razdalja od lastne baze. Stanje menja samo `step(st, ukazi)`;
   vrnjeni dogodki so le za prikaz. Pripravljeno brez vmesnika: več stez (`lanes`), cilji (`goals`), ljudstvo (`faction`), spremembe pravil (`mods`).
-- **Izris:** vse risbe gredo skozi `sprites.js` (`createSprites().unit/base/tower` vrne sličico, `icon` sliko za gumb); faza 10 lahko tam risbo zamenja s sliko. Učinki, pasice in zvoki berejo samo dogodke simulacije,
+- **Izris:** vse risbe gredo skozi `sprites.js` (`createSprites().unit/base/tower` vrne sličico, `icon` sliko za gumb); to je klasična grafika in rezerva, kadar slike ni. Učinki, pasice in zvoki berejo samo dogodke simulacije,
   stanja ne spreminjajo. Moja stran je svetla s polnimi znaki, nasprotnikova temna z obrobljenimi, zato se ločita tudi v sivinah. `prefers-reduced-motion` izklopi stresljaj in zaustavitev ter zmanjša število delcev.
+- **Naslikani liki** (`art/`): Codex nariše list z deli, izrezi in sklepi so v `art/liki.js` (stolpi: `art/stolpi.js`), opisi za risanje v `art/opisi.js`. Gib določa tip enote (`TIP` v `gibi.js`: sekač, puška, lok, met, ščit, jezdec, top, vozilo, mech), ne posamezna enota.
+  Nova enota: opis, slika, vnos v `LIKI`, tip in vrstica v `HOJA` ter `NAPAD`; nato pregled v `art/pregled.html?doba=1…5` (`?lik=<id>`, v konzoli `trak('hoja', 0, 60, 12)` pokaže zaporedne sličice). Ikone gumbov nastanejo iz istih delov. Nastavitev »Grafika« preklopi na klasično.
 - **Naložbe:** kovačnica (`smith`) spremeni `s.def` prek `smithed()`, zato vsi berejo številke z `unitOf`; rudnik (`mine`) velja do 5:00. **Spremembe pravil** za eno stran: samo pravila iz `SIDE_RULES` v `mods.js`, v simulaciji jih beri z `ruleOf(s, …)`, ne iz `RULES`.
 - **Dnevni izziv:** `dailyOf(dan)` določi vse pogoje, `createTries` (`cloud.js`) porabi poskus ob začetku. `?debug=1` poskusa ne porabi in v hub ne oddaja.
 - **Namigi** (`hints.js`): največ pet v prvi partiji; opravljeni ali preskočeni se izklopijo (lokalna nastavitev), v meniju jih igralec vklopi znova.
@@ -17,7 +19,7 @@ Pravila, odločitve in dnevnik ravnovesja: [`prompts/lane-wars/NACRT.md`](../../
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (22 modulov, 2230 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (22 modulov, 2358 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs lane-wars`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -32,16 +34,16 @@ Ustvarjeno iz komentarjev na vrhu modulov (22 modulov, 2230 vrstic). Preberi to,
 | `fx.js` | 80 | vizualni učinki na stezi (izstrelki po orožjih, eksplozije, dim, iskre, prah, številke, padci); samo prikaz, naključje je tu dovoljeno. | `STYLE`, `createFx` |
 | `game.js` | 170 | vstop (hub, meni, izbira težavnosti in osebnosti), zanka s pavzo in ×1/×2, konec igre z rezultati. | — |
 | `gibalec.js` | 43 | izbira giba za vsako enoto (hoja po prevoženi poti, mirovanje, napad po napovedi udarca, padec) in mehki prehodi med njimi. | `createGibalec` |
-| `gibi.js` | 117 | gibi likov iz delov kot čista logika (hoja brez drsenja, mirovanje, napad z udarcem ob času 0, padec) in napoved udarca iz stanja simulacije. | `kljuci`, `zmes`, `noga`, `HOJA`, `cikel`, `stopalo` … (+9) |
+| `gibi.js` | 175 | gibi likov iz delov kot čista logika (hoja brez drsenja, mirovanje, napad z udarcem ob času 0, padec) in napoved udarca iz stanja simulacije. | `kljuci`, `zmes`, `kolk`, `noga`, `TIP`, `HOJA` … (+13) |
 | `hints.js` | 40 | največ pet kratkih namigov ob pravem trenutku prve partije (enota, protiukrep, stolp, nova doba, posebni napad); poln vodič pride v fazi 10. | `HINTS`, `createHints` |
-| `lutke.js` | 113 | liki iz delov — naloži sliko z deli (art/), pobarva stran, razreže nogo na tri člene in nariše držo iz gibi.js. | `pobarvaj`, `nalozi`, `razrezi`, `narisi`, `poljeZa`, `createLutke` |
+| `lutke.js` | 148 | liki iz delov — naloži sliko z deli (art/), pobarva stran, razreže nogo na tri člene in nariše držo iz gibi.js. | `pobarvaj`, `nalozi`, `razrezi`, `narisi`, `POLJE_STOLPA`, `narisiStolp` … (+2) |
 | `mods.js` | 56 | spremembe pravil { target, stat, mul / add } za eno stran, razrešene ob createState in shranjene v stanju. | `SIDE_RULES`, `resolveMods`, `unitOf`, `towerOf`, `specialOf`, `ruleOf` … (+2) |
 | `moments.js` | 60 | trenutki, ki morajo izstopati (nova doba, posebni napad, elita, ogrožena baza, zaostritev, konec): pasica, utrip roba in zvoki dogodkov. | `nameOf`, `createMoments` |
-| `render.js` | 235 | pogled od strani (moja baza levo): kamera po stezi, izris stanja, stresljaj, zaustavitev ob velikem udarcu in zemljevidek z močjo vojsk. | `createView` |
+| `render.js` | 259 | pogled od strani (moja baza levo): kamera po stezi, izris stanja, stresljaj, zaustavitev ob velikem udarcu in zemljevidek z močjo vojsk. | `createView` |
 | `report.js` | 45 | kaj partija pošlje v hub (XP, kovanci, lestvica, dogodki nalog, dosežki). | `LIVE`, `ACH`, `QUESTS`, `reportOf`, `send` |
-| `scene.js` | 118 | ozadja petih dob v plasteh s paralakso (nebo, daljava, bližina, tla), vnaprej narisana ob menjavi dobe ali velikosti. | `PALETTE`, `createScene` |
+| `scene.js` | 120 | ozadja petih dob v plasteh s paralakso (nebo, daljava, bližina, tla), vnaprej narisana ob menjavi dobe ali velikosti. | `PALETTE`, `createScene` |
 | `sim.js` | 288 | čista deterministična simulacija (createState, step, hashState): 20 korakov na sekundo, cela števila, stanje je JSON. | `createState`, `spawn`, `pressure`, `front`, `unitDamage`, `step` … (+1) |
-| `sprites.js` | 210 | proceduralni liki 20 enot, zveri in znaki razredov, z obrobo v predpomnilniku sličic; edina pot do videza enot, baz in stolpov. | `SIDES`, `COLORS`, `INK`, `sign`, `FRAMES`, `createPen` … (+3) |
+| `sprites.js` | 219 | proceduralni liki 20 enot, zveri in znaki razredov, z obrobo v predpomnilniku sličic; edina pot do videza enot, baz in stolpov. | `SIDES`, `COLORS`, `INK`, `sign`, `FRAMES`, `createPen` … (+5) |
 | `stats.js` | 35 | števci partije iz dogodkov simulacije (čista logika): moč vojske, najkoristnejša enota, vzroki izgub. | `clock`, `power`, `createTally` |
 | `ui-bar.js` | 122 | vmesnik med igro: zgornja vrstica, zlato in izkušnje, gumbi enot z razlogom, vrsta, stolpi, kovačnica in rudnik, nova doba, posebni napad, podatki … | `createBar` |
 

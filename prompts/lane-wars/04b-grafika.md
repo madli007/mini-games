@@ -1,6 +1,6 @@
 # Lane wars 04b — osnovna grafika in animacije
 
-> **Stanje:** 🟡 1. del ✅ (odločitev C = potrjena, 26. 12. 2026), 2. del v teku
+> **Stanje:** ✅ 26. 12. 2026 (odločitev C = potrjena; `1e36754`, `a7ebed2`, `4bd8c13`, `139c2cb`, `df62308`, `2252b3d`, `fec488d`)
 >
 > **Priporočen effort:** `medium`; samo za ogrodje animacij (poskus) `high`, če se gib po dveh poskusih še vedno ne poveže.
 
