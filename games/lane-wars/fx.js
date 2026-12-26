@@ -26,8 +26,9 @@ export function createFx({ calm = false } = {}) {
     flame(now, x, y, r) { dot(now, x, y, r, Math.random() < 0.5 ? '#ff8a2a' : '#ffd04a', 420, { vx: rand(-8, 8), vy: rand(-60, -30), grow: 0.2, a: 0.9 }); },
     spark(now, x, y, col, n = 5) { if (calm) n = 2; for (let i = 0; i < n; i++) dot(now, x, y, rand(1.6, 3) * k, col, rand(180, 340), { vx: rand(-130, 130) * k, vy: rand(-150, 20) * k, g: 420 * k, grow: 0.3 }); },
     slash(now, x, y, dir) { add({ k: 'slash', x, y, dir, t: now, d: 150 }); },
-    shot(now, a, b, style) {
-      const [d, arc] = SHOT[style]; add({ k: 'shot', a, b, s: style, t: now, d, arc: arc * k });
+    /** trajanje: kadar mora izstrelek prileteti ob točno določenem času. */
+    shot(now, a, b, style, trajanje) {
+      const [d0, arc] = SHOT[style], d = trajanje ?? d0; add({ k: 'shot', a, b, s: style, t: now, d, arc: arc * k });
       if (style === 'krogla' || style === 'bomba') { for (let i = 0; i < (calm ? 1 : 3); i++) api.smoke(now, a[0] + Math.sign(b[0] - a[0]) * rand(4, 14) * k, a[1], rand(3, 6) * k, '#e6e2da', 600); }
       if (style !== 'kamen' && style !== 'skala' && style !== 'puscica' && style !== 'granata') add({ k: 'muzzle', x: a[0], y: a[1], col: style === 'zarek' ? '#8ff3ff' : '#ffd65a', t: now, d: 90 });
     },
@@ -38,6 +39,8 @@ export function createFx({ calm = false } = {}) {
     },
     text(now, x, y, s, col, size = 13) { if (size < 14 && list.reduce((n, p) => n + (p.k === 'txt'), 0) > 12) return; add({ k: 'txt', x, y, s, col, f: `${size > 13 ? 'bold ' : '600 '}${Math.round(size * Math.min(1.25, k))}px system-ui`, t: now, d: 850 }); },
     fall(now, x, y, img, side, vehicle) { add({ k: 'fall', x, y, img, side, vehicle, t: now, d: vehicle ? 900 : 750 }); },
+    /** Padec lika iz delov: slika(ms) vrne sličico, zadnjih 350 ms izgine. */
+    padec(now, x, y, slika, side, d) { add({ k: 'padec', x, y, slika, side, t: now, d }); },
     pillar(now, x, w, col) { add({ k: 'pillar', x, w, col, t: now, d: 1300 }); },
     ring(now, x, y, r, col, d = 700) { add({ k: 'ring', x, y, r, col, t: now, d }); },
 
@@ -46,7 +49,7 @@ export function createFx({ calm = false } = {}) {
       t.c = c;
       if (back) list = list.filter((p) => now - p.t < p.d);
       for (const p of list) {
-        if ((p.k === 'fall' || p.k === 'pillar') !== back) continue;
+        if ((p.k === 'fall' || p.k === 'padec' || p.k === 'pillar') !== back) continue;
         const q = Math.min(1, Math.max(0, (now - p.t) / p.d)), s = q * p.d / 1000;
         if (p.k === 'dot') { c.globalAlpha = p.a * (1 - q * q); ball(p.x + p.vx * s, Math.min(gy + 8 * k, p.y + p.vy * s + p.g * s * s / 2), Math.max(0.4, p.r * (1 + (p.grow - 1) * q)), p.col); }
         else if (p.k === 'shot') shot(p, q);
@@ -56,6 +59,7 @@ export function createFx({ calm = false } = {}) {
         else if (p.k === 'ring') { c.globalAlpha = 1 - q; c.strokeStyle = p.col; c.lineWidth = 6 * k * (1 - q) + 1; c.beginPath(); c.ellipse(p.x, p.y, p.r * q, p.r * q * 0.4, 0, 0, 7); c.stroke(); }
         else if (p.k === 'pillar') { c.globalAlpha = (1 - q) * 0.75; const g = c.createLinearGradient(p.x - p.w, 0, p.x + p.w, 0); g.addColorStop(0, p.col + '00'); g.addColorStop(0.5, '#fffbe0'); g.addColorStop(1, p.col + '00'); c.fillStyle = g; c.fillRect(p.x - p.w, 0, p.w * 2, gy); }
         else if (p.k === 'txt') { c.globalAlpha = 1 - q * q * q; c.textAlign = 'center'; c.font = p.f; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = INK; const y = p.y - 30 * k * Math.sqrt(q); c.strokeText(p.s, p.x, y); c.fillStyle = p.col; c.fillText(p.s, p.x, y); }
+        else if (p.k === 'padec') { const e = p.slika(now - p.t); c.save(); c.globalAlpha = Math.min(1, (1 - q) * p.d / 350); c.translate(p.x, p.y); c.scale(p.side ? -k : k, k); c.drawImage(e.img, e.x, e.y, e.w, e.h); c.restore(); }
         else if (p.k === 'fall') { c.save(); c.globalAlpha = q < 0.6 ? 1 : (1 - q) / 0.4; c.translate(p.x, p.y); c.scale(p.side ? -k : k, k); if (p.vehicle) c.translate(0, 8 * q); else { c.translate(-10 * q, -14 * Math.sin(Math.min(1, q * 2) * Math.PI)); c.rotate(-1.5 * Math.min(1, q * 1.9)); } const e = p.img; c.drawImage(e.img, e.x, e.y, e.w, e.h); c.restore(); }
         c.globalAlpha = 1;
       }

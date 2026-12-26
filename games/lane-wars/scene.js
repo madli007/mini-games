@@ -1,5 +1,7 @@
 // LANE WARS — scene.js: ozadja petih dob v plasteh s paralakso (nebo, daljava, bližina, tla), vnaprej narisana ob menjavi dobe ali velikosti.
 import { createPen } from './sprites.js';
+import { OZADJA_IMAGES } from './art/ozadja/img/index.js';
+import { nalozi } from './lutke.js';
 
 /* Ozadje je svetlo in bledo, da temno obrobljene enote ostanejo čitljive. sky = [zgoraj, obzorje], near = barva bližine, far = barva daljave. */
 export const PALETTE = [
@@ -12,7 +14,9 @@ export const PALETTE = [
 
 const rnd = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
-export function createScene() {
+/** slike() = ali naj se namesto risanih plasti uporabijo naslikane (kadar za dobo obstajajo). */
+export function createScene({ slike = () => false } = {}) {
+  const naslikane = new Map();                        // doba → { daljava, blizina, tla } ali null, dokler se nalaga
   const t = { c: null }, { box, line, ball, oval, poly, arc } = createPen(t);
   let cur = null, old = null, since = -1e9, geo = null;
 
@@ -72,7 +76,20 @@ export function createScene() {
     if (era < 3) for (let x = 3; x < w; x += 13 + r() * 30) { line(x, 1, x - 3, -5 * k, 2, p.edge); line(x + 3, 1, x + 6, -6 * k, 2, p.edge); }
   }
 
+  function nalaga(era) {
+    if (naslikane.has(era)) return; naslikane.set(era, null);
+    const url = (n) => { const id = `doba${era + 1}-${n}`, a = Object.hasOwn(OZADJA_IMAGES, id) && OZADJA_IMAGES[id]; return a ? new URL(`art/ozadja/img/${a.f}?v=${a.v}`, import.meta.url).href : ''; }, vse = ['daljava', 'blizina', 'tla'];
+    if (vse.every(url)) Promise.all(vse.map((n) => nalozi(url(n)))).then((l) => { naslikane.set(era, Object.fromEntries(vse.map((n, i) => [n, l[i]]))); if (cur?.era === era && geo) cur = make(era); }, () => { /* ostane risano ozadje */ });
+  }
+  /** Naslikane plasti: ista mreža plasti kot pri risanih, nebo in daljava sta ena slika. */
+  function naslikana(era, S) {
+    const { W, WW, gy, H, k, scale } = geo, sir = (q) => W + Math.max(0, WW - W) * q, w1 = sir(0.25), pas = Math.min(gy, 190 * k);
+    const cover = (im, w, h, dno) => { const m = Math.max(w / im.width, h / im.height), a = im.width * m, b = im.height * m; t.c.imageSmoothingQuality = 'high'; t.c.drawImage(im, (w - a) / 2, dno ? h - b : (h - b) / 2, a, b); };
+    return { era, slike: true, far: layer(w1, gy, scale, (w, h) => cover(S.daljava, w, h, true)),
+      near: layer(sir(0.55), pas, scale, (w, h) => { t.c.drawImage(S.blizina, 0, 0, w, h); }), ground: layer(WW, H - gy + 8 * k, scale, (w, h) => { t.c.drawImage(S.tla, 0, 0, w, h); }) };
+  }
   function make(era) {
+    if (slike()) { nalaga(era); const S = naslikane.get(era); if (S) return naslikana(era, S); }
     const { W, WW, gy, H, k, scale } = geo, top = Math.min(gy, 280 * k), p = PALETTE[era];
     const wide = (q) => W + Math.max(0, WW - W) * q;
     return {
@@ -84,9 +101,11 @@ export function createScene() {
   }
   function paint(c, s, cam) {
     const { gy, k } = geo, put = (l, x, y) => c.drawImage(l.cv, x, y, l.w, l.h);
-    put(s.sky, 0, 0); put(s.far, -cam * 0.25, gy - s.far.h + 1); put(s.near, -cam * 0.55, gy - s.near.h + 1); put(s.ground, -cam, gy - 8 * k);
+    if (s.sky) put(s.sky, 0, 0); put(s.far, -cam * 0.25, gy - s.far.h + 1); put(s.near, -cam * 0.55, gy - s.near.h + 1); put(s.ground, -cam, gy - 8 * k);
   }
   return {
+    /** Po spremembi nastavitve grafike. */
+    osvezi() { if (cur) cur = make(cur.era); old = null; },
     resize(g) { geo = g; if (cur) cur = make(cur.era); old = null; },
     draw(c, era, cam, now) {
       if (!cur || cur.era !== era) { old = cur; cur = make(era); since = now; }

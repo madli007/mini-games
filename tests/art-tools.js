@@ -19,6 +19,9 @@ import kzSimboli from '../games/kazino/art/simboli/art.config.js';
 import pinballArt from '../games/pinball/art/art.config.js';
 import { PINBALL_ART } from '../games/pinball/art/img/index.js';
 import { artUrl as pinballArtUrl, stripHeight } from '../games/pinball/src/engine/backglass.js';
+import lwLiki from '../games/lane-wars/art/liki/art.config.js';
+import lwOzadja from '../games/lane-wars/art/ozadja/art.config.js';
+import lwZgradbe from '../games/lane-wars/art/zgradbe/art.config.js';
 import aluEnote from '../games/alu-obramba/art/enote/art.config.js';
 import aluHale from '../games/alu-obramba/art/hale/art.config.js';
 import aluSef from '../games/alu-obramba/art/sef/art.config.js';
@@ -36,7 +39,7 @@ import kzOzadja from '../games/kazino/art/ozadja/art.config.js';
 import { CONFIG as ZLATOROG } from '../games/kazino/machines/zlatorog.js';
 
 /** Konfiguracije iger z AI grafiko (nova igra: dodaj sem). */
-const CONFIGS = { arkana: arkanaArt, hub: hubArt, pinball: pinballArt, 'arkana/portreti': portretiArt, 'arkana/pokrajine': pokrajineArt,
+const CONFIGS = { 'lane-wars/liki': lwLiki, 'lane-wars/ozadja': lwOzadja, 'lane-wars/zgradbe': lwZgradbe, arkana: arkanaArt, hub: hubArt, pinball: pinballArt, 'arkana/portreti': portretiArt, 'arkana/pokrajine': pokrajineArt,
   'arkana/boti': botiArt, 'arkana/mize': mizeArt, 'arkana/ikone': ikoneArt,
   'kazino/simboli': kzSimboli, 'kazino/visoki': kzVisoki, 'kazino/ozadja': kzOzadja,
   'alu-obramba/enote': aluEnote, 'alu-obramba/hale': aluHale, 'alu-obramba/sef': aluSef, 'alu-obramba/zgodba': aluZgodba, 'optikova-hisa': optikaArt,

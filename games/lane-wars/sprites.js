@@ -150,25 +150,28 @@ function createFigures(pen) {
 const VEHICLE = new Set(['vozilo', 'tank', 'top']);
 export const isVehicle = (u) => VEHICLE.has(u);
 
-/** Zbirka sličic pri danem merilu (px na enoto lika). `image` vrne { img, x, y, w, h } v enotah lika; faza 10 lahko tu zamenja risbo s sliko. */
+/** Zbirka sličic pri danem merilu (px na enoto lika); vsaka je { img, x, y, w, h } v enotah lika. */
 export function createSprites() {
   const t = { c: null }, pen = createPen(t); pen.ctx = () => t.c;
   const figure = createFigures(pen), build = createBuildings(pen, t);
-  let cache = new Map(), scale = 1, tmp = null;
+  let cache = new Map(), scale = 1, tmp = null, live = null;
 
-  function render(key, [x, y, w, h], paint) {
-    let e = cache.get(key);
+  /** Brez ključa nariše v skupno platno, ki velja samo do naslednjega klica. */
+  function render(key, [x, y, w, h], paint, max = 9, rob = 1.7) {
+    let e = key && cache.get(key);
     if (e) return e;
-    if (cache.size > 420) cache = new Map();                       // stare dobe sproti odpadejo
+    if (cache.size > 640) cache = new Map();                       // stare dobe sproti odpadejo
+    const full = scale; scale = Math.min(scale, max);
     const W = Math.ceil(w * scale), H = Math.ceil(h * scale), mk = () => { const q = document.createElement('canvas'); q.width = W; q.height = H; return q; };
     if (!tmp || tmp.width < W || tmp.height < H) { tmp = document.createElement('canvas'); tmp.width = Math.max(W, tmp?.width || 0); tmp.height = Math.max(H, tmp?.height || 0); }
-    const g = tmp.getContext('2d'), out = mk(), o = out.getContext('2d');
+    if (!key && (!live || live.width !== W || live.height !== H)) live = mk();
+    const g = tmp.getContext('2d'), out = key ? mk() : live, o = out.getContext('2d'); if (!key) o.clearRect(0, 0, W, H);
     const pass = () => { g.setTransform(scale, 0, 0, scale, -x * scale, -y * scale); t.c = g; paint(); g.setTransform(1, 0, 0, 1, 0, 0); };
     const wipe = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, tmp.width, tmp.height); };
     wipe(); pass(); g.globalCompositeOperation = 'source-in'; g.fillStyle = INK; g.fillRect(0, 0, W, H);          // silhueta → obroba
-    const r = Math.max(1, 1.7 * scale); for (let i = 0; i < 8; i++) o.drawImage(tmp, 0, 0, W, H, r * Math.cos(i * 0.785), r * Math.sin(i * 0.785), W, H);
+    const r = Math.max(1, rob * scale); for (let i = 0; i < 8; i++) o.drawImage(tmp, 0, 0, W, H, r * Math.cos(i * 0.785), r * Math.sin(i * 0.785), W, H);
     wipe(); pass(); o.drawImage(tmp, 0, 0, W, H, 0, 0, W, H); t.c = null;
-    cache.set(key, e = { img: out, x, y, w, h });
+    e = { img: out, x, y, w, h }; if (key) cache.set(key, e); scale = full;
     return e;
   }
   const BOX = { small: [-34, -66, 88, 72], big: [-60, -104, 126, 112] };
@@ -180,6 +183,8 @@ export function createSprites() {
   }
   return {
     unit,
+    /** Poljubna risba z obrobo (liki iz delov): risba(c) riše v enotah lika. */
+    risba: (key, box, risba) => render(key, box, () => risba(t.c), 2.4, 0.9),
     base: (era, side) => render(`baza${era}${side}`, build.BASE_BOX, () => build.base(era, SIDES[side])),
     tower: (k, side, kick) => render(`stolp${k}${side}${kick}`, build.TOWER_BOX, () => build.tower(k, kick, SIDES[side])),
     setScale(s) { if (s !== scale) { scale = s; cache = new Map(); } },

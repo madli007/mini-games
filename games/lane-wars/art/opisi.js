@@ -1,0 +1,51 @@
+// LANE WARS — art/opisi.js: skupni slog in prompti za AI slike (liki po delih, ozadja, zgradbe); vir za vse tri art.config.js.
+
+export const STYLE = 'Hand-painted cartoon art for a side-view 2D game: clean bold shapes readable at a very small size, even dark ink outline (#15171d) around every shape, soft two-tone cel shading with light from the upper left, warm natural colours, original design.';
+export const AVOID = 'No text, no letters, no logo, no watermark, no signature, no frame, no border, no ground shadow, no background scenery, no photorealism, no gradient backdrop.';
+/** Barva strani: vse, kar je na sliki živo magenta, igra prebarva v barvo strani (slike.js). */
+const TEAM = 'Everything described as TEAM CLOTH must be painted in pure vivid magenta (#ff00ff for the lit side, #b000b0 for the shaded side); magenta must not appear anywhere else. If you need a chroma key for the transparent background, use pure green, never magenta.';
+const SHEET = 'PARTS SHEET for a cut-out puppet animation (paper-doll rig), NOT a finished pose: each listed part is a separate, complete, isolated piece floating on a fully transparent background, with clear empty space (at least 40 px) between the pieces and to the image edges; pieces never touch or overlap. Strict side view, facing right, no perspective. All pieces belong to the same character and share the same scale, so they fit together when assembled. Where a piece connects to another, it ends in a smooth rounded closed end, slightly longer than needed, so that joints overlap. Draw exactly the listed pieces, each exactly once, nothing else.';
+
+const sheet = (who, parts) => `${STYLE}\n\n${SHEET}\n\nCharacter: ${who}\n\nPieces and their place on the square sheet:\n${parts.map((p, i) => `${i + 1}. ${p}`).join('\n')}\n\n${TEAM}\n\n${AVOID}`;
+const LEG = (place, what) => `${place}: ${what}, perfectly straight and vertical, rounded thigh end at the top, foot flat at the bottom with toes pointing right.`;
+
+export const LIKI = [
+  { id: 'kijas', name: 'Kijaš', group: 'Kamena doba', prompt: sheet(
+    'a lean, slightly comical stone age club fighter with a big head (about one third of his height), wild brown hair, short beard, determined eyebrows, bare feet, a one-shoulder tunic.',
+    ['TOP LEFT, largest piece: head and torso together, side view facing right, NO arms and NO legs at all; the one-shoulder tunic reaching to the hips is TEAM CLOTH with a brown fur belt; the hip end is closed and rounded; the shoulder area is plain with no arm stump.',
+      'TOP RIGHT: the front arm holding a weapon: a bare muscular arm stretched out perfectly horizontal, rounded shoulder end on the left, fist on the right; the fist grips a thick knobbly wooden club that points straight up, perpendicular to the arm, about one and a half times as long as the arm, with a few bone spikes at its thick upper end.',
+      'BOTTOM LEFT: the other arm, bare, slightly bent at the elbow, hanging down, rounded shoulder end at the top, closed fist at the bottom.',
+      LEG('BOTTOM CENTRE', 'the front leg, bare, muscular'), LEG('BOTTOM RIGHT', 'the rear leg, bare, same size and shape, slightly darker skin')]) },
+  { id: 'pracar', name: 'Pračar', group: 'Kamena doba', prompt: sheet(
+    'a slender stone age slinger with a big head (about one third of the height), black hair tied up with a bone, a headband, a long triangular poncho-like cape that widens towards the bottom, bare feet.',
+    ['TOP LEFT, largest piece: head and torso together, side view facing right, NO arms and NO legs at all; the wide triangular cape from the neck to the hips is TEAM CLOTH with a zigzag fur trim at the lower edge, and the headband is TEAM CLOTH; the shoulder area is plain with no arm stump; a small leather pouch of stones on the belt.',
+      'TOP RIGHT: the front arm, bare and slim, stretched out perfectly horizontal, rounded shoulder end on the left, closed fist on the right, a leather wrist band; no weapon.',
+      'BOTTOM LEFT: the other arm, bare and slim, slightly bent at the elbow, hanging down, rounded shoulder end at the top, open hand at the bottom.',
+      LEG('BOTTOM CENTRE', 'the front leg, bare, slim'), LEG('BOTTOM RIGHT', 'the rear leg, bare, same size and shape, slightly darker skin')]) },
+  { id: 'zelvar', name: 'Želvar', group: 'Kamena doba', prompt: sheet(
+    'a broad, stocky, heavy stone age guard with a big head, thick beard, a helmet made of a small turtle shell, wide body armour made of brown and ochre turtle shell plates.',
+    ['TOP LEFT, largest piece: head with the shell helmet and the wide boxy torso together, side view facing right, NO arms and NO legs at all; shell plate armour with a broad TEAM CLOTH sash across the chest and a short TEAM CLOTH loincloth; the hip end is closed; the shoulder area is plain with no arm stump.',
+      'TOP RIGHT: a very large tall oval shield made of a single brown-ochre turtle shell seen almost from the front, as tall as the torso piece, with a horizontal TEAM CLOTH band tied across the middle; no arm, no hand.',
+      'BOTTOM LEFT: an arm with a weapon: a thick bare arm stretched out perfectly horizontal, rounded shoulder end on the left, fist on the right; the fist grips a short stone axe that points straight up, perpendicular to the arm, with the stone blade facing right.',
+      LEG('BOTTOM CENTRE', 'the front leg, short, thick, with a fur boot'), LEG('BOTTOM RIGHT', 'the rear leg, short, thick, with a fur boot, same size and shape, slightly darker')]) },
+  { id: 'mamut', name: 'Mamutji jezdec', group: 'Kamena doba', prompt: sheet(
+    'a massive shaggy brown woolly mammoth ridden by a stone age spearman.',
+    ['TOP LEFT, largest piece: the mammoth body only: shaggy barrel body with a high shoulder hump and a short tail on the left, side view facing right, NO head, NO legs and NO rider; a large TEAM CLOTH saddle blanket with a fur trim over its back; the neck end on the right and the belly are closed and rounded.',
+      'TOP RIGHT: the mammoth head only, side view facing right, with small ear, eye, a tuft of hair on top, one big cream tusk curving forward and up, and a hanging trunk with its tip curled slightly forward; the neck end on the left is rounded and shaggy.',
+      'BOTTOM LEFT: one front leg of the mammoth, perfectly straight and vertical, thick shaggy column, rounded upper end, big flat foot with toenails at the bottom.',
+      'BOTTOM, second from the left: one hind leg of the mammoth, perfectly straight and vertical, thick shaggy column, rounded upper end, big flat foot with toenails at the bottom.',
+      'BOTTOM, third from the left: the rider: a small stone age man with a big head and a bone helmet, side view facing right, seated with one bent leg hanging down, TEAM CLOTH tunic, NO arms.',
+      'BOTTOM RIGHT: the rider\'s bare arm stretched out horizontally to the right, rounded shoulder end on the left, the fist in the middle of a long spear; the spear is perfectly horizontal, with a big stone tip pointing right.']) },
+];
+
+const WIDE = 'Very wide panoramic background layer for a side-scrolling 2D game, seen straight from the side, painted without characters, animals, buildings of any modern kind or text. Pale, slightly hazy and low in contrast, so that dark-outlined characters in front of it stay perfectly readable. The left and right edges end calmly so the layer can be stretched and scrolled. Hand-painted cartoon style with clean bold shapes and soft two-tone shading, light from the upper left, original design.';
+const NOTEXT = 'No text, no letters, no logo, no watermark, no signature, no frame, no border.';
+export const OZADJA = [
+  { id: 'doba1-daljava', name: 'Kamena doba: nebo in daljava', group: 'Kamena doba', prompt: `${WIDE}\n\nStone age far layer filling the whole image, fully opaque: warm late-afternoon sky from soft blue at the top to pale golden near the horizon, a few soft clouds, distant hazy mountain ridges and two broad volcanoes with a thin plume of smoke, in muted pinkish brown. The horizon with low hills lies at about 80 percent of the image height; below it only a plain pale ochre plain. ${NOTEXT}` },
+  { id: 'doba1-blizina', name: 'Kamena doba: bližina', group: 'Kamena doba', alpha: true, prompt: `${WIDE}\n\nStone age near layer on a fully TRANSPARENT background: a continuous gently rolling strip of dry olive-ochre grassland along the whole bottom edge (about a quarter of the image height, touching the left, right and bottom edges), and standing on it, widely spaced with large empty gaps: a megalith of three stones, two groups of tall ferns and prehistoric palms, a few mossy boulders, a rib cage of an ancient animal. Everything above the plants is transparent. If you need a chroma key, use pure magenta. ${NOTEXT}` },
+  { id: 'doba1-tla', name: 'Kamena doba: tla', group: 'Kamena doba', prompt: `Seamless wide ground strip for a side-view 2D game, seen exactly from the side as a cross-section, filling the whole image, fully opaque. The top 15 percent is a flat, perfectly horizontal, trampled dry grass and dust path edge reaching across the whole width; below it packed brown earth with a few embedded pebbles, small bones and roots, getting darker towards the bottom. Calm, low contrast, no large objects. Hand-painted cartoon style with clean bold shapes and soft two-tone shading. ${NOTEXT}` },
+];
+
+export const ZGRADBE = [
+  { id: 'doba1-baza', name: 'Kamena doba: baza', group: 'Kamena doba', prompt: `${STYLE}\n\nOne single building for a side-view 2D strategy game on a fully transparent background: the stone age home base, a steep rocky cave stronghold. Side view facing right, no perspective. The silhouette is tall at the left edge and steps down to the right: a high rock tower along the whole left side (its left side is cut off flat and vertical at the image edge), a lower rock shoulder on the right that slopes down to the ground. In the lower right part a dark cave entrance with a wooden log frame and a big horned animal skull above it. On the tall left part a small wooden ledge, hanging bones, furs and one large hanging hide banner that is TEAM CLOTH, without any symbol. The bottom is one flat horizontal line at the bottom image edge. The building fills the whole image height and width.\n\n${TEAM}\n\n${AVOID}` },
+];

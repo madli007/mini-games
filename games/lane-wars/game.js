@@ -21,10 +21,10 @@ const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.
 const CATCH_UP = 10000;                              // po skritem zavihku nadoknadi največ toliko ms, nato počaka na igralca
 const pickOf = (o, k, d) => (Object.hasOwn(o, k) ? k : d);
 const saved = S.load('lane-wars:nastavitve', {}) || {};
-const set = { level: pickOf(LEVELS, saved.level, 'lahko'), persona: pickOf(PERSONAS, saved.persona, 'zbiralec'), muted: !!saved.muted, speed: saved.speed === 2 ? 2 : 1, hints: saved.hints !== false };
+const set = { level: pickOf(LEVELS, saved.level, 'lahko'), persona: pickOf(PERSONAS, saved.persona, 'zbiralec'), muted: !!saved.muted, speed: saved.speed === 2 ? 2 : 1, grafika: saved.grafika === 'klasicna' ? 'klasicna' : 'slike', hints: saved.hints !== false };
 const store = () => S.save('lane-wars:nastavitve', { ...set, speed: Math.min(2, set.speed) });
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const view = createView($('cv'), { calm }), audio = createAudio(set.muted), moments = createMoments({ banner: $('banner'), field: $('field'), feed: $('feed') }, audio);
+const view = createView($('cv'), { calm, slike: () => set.grafika === 'slike' }), audio = createAudio(set.muted), moments = createMoments({ banner: $('banner'), field: $('field'), feed: $('feed') }, audio);
 let st = null, ai = null, pending = [], paused = true, acc = 0, lastT = 0, tally = createTally(), round = 0;
 let cloud = null, daily = null, tries = null;                      // daily = { …dailyOf, at: začetek poskusa, ki šteje (0 = vadba), score }; tries pride po prijavi v hub
 
@@ -73,7 +73,7 @@ function frame(now) {
     if (st.over) { hints.stop(); settle(); const n = round; setTimeout(() => { if (n === round) finish(); }, calm ? 1200 : 2600); } else if (gone > CATCH_UP) pause(true, 'Igra te je počakala. Nadaljuj z ▶');
     if (DEBUG) debugInfo();
   }
-  view.draw(st, st.over ? 1 : Math.min(1, acc * TPS / 1000), now);
+  view.draw(st, st.over ? 1 : Math.min(1, acc * TPS / 1000), now, set.speed);
 }
 
 // ---------- zasloni ----------
@@ -113,7 +113,8 @@ function menu() {
     <p>Podri nasprotnikovo bazo. Enote korakajo in se bijejo same, ti izbiraš, <b>koga</b> poslati, <b>kdaj</b> varčevati in kdaj sprožiti posebni napad.</p>
     <p>${sign('pehota')} pehota premaga ${sign('oklep')} oklep, ta ${sign('strelec')} strelca, strelec pa pehoto.</p></div>
     <div class="set"><h2>Težavnost</h2>${opts(LEVELS, 'level')}<h2>Nasprotnik</h2>${opts(PERSONAS, 'persona')}<button class="go" data-go="1">Začni</button>
-    <label><input type="checkbox" id="hints" ${set.hints ? 'checked' : ''}> Pokaži namige v naslednji partiji</label><div id="daily"></div>
+    <label><input type="checkbox" id="hints" ${set.hints ? 'checked' : ''}> Pokaži namige v naslednji partiji</label>
+    <label>Grafika: <select id="grafika"><option value="slike">slike</option><option value="klasicna" ${set.grafika === 'klasicna' ? 'selected' : ''}>klasična</option></select></label><div id="daily"></div>
     <p class="hint">Stezo premikaš z vlečenjem, dvojni dotik spet sledi boju. Dolg pritisk ali desni klik na enoto pokaže podatke. Tipke: 1–4 enote, Q W E stolpi, Z X C kovačnica, M rudnik, R nova doba, preslednica posebni napad, P pavza.</p></div>`;
   drawDaily(); screen('menu'); $('card').querySelector('.go').focus({ preventScroll: true });
 }
@@ -139,7 +140,7 @@ $('card').addEventListener('click', (e) => {
   else if (b.dataset.daily) { b.blur(); start(hub.dailySeed()); }
   else for (const k of ['level', 'persona']) if (b.dataset[k]) { set[k] = b.dataset[k]; const y = $('card').scrollTop; menu(); $('card').scrollTop = y; $('card').querySelector(`[data-${k}="${set[k]}"]`).focus({ preventScroll: true }); }
 });
-$('card').addEventListener('change', (e) => { if (e.target.id === 'hints') { set.hints = e.target.checked; store(); } });
+$('card').addEventListener('change', (e) => { if (e.target.id === 'hints') { set.hints = e.target.checked; store(); } else if (e.target.id === 'grafika') { set.grafika = e.target.value; store(); view.osvezi(); } });
 
 // ---------- ?debug=1 ----------
 let info = null;

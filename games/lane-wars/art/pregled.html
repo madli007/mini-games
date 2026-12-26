@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="sl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lane wars · pregled likov in gibov</title>
+<style>
+body{margin:0;background:#1b1e26;color:#eef1f6;font:15px system-ui;padding:12px}h1{font-size:20px;margin:0 0 8px}h2{font-size:15px;margin:14px 0 4px}
+#o{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}button{font:inherit;padding:8px 12px;min-height:44px;border-radius:8px;border:1px solid #566;background:#2a2f3b;color:inherit;touch-action:manipulation}button[aria-pressed=true]{background:#2f74b8;border-color:#8fd0ff}
+canvas{display:block;width:100%;border-radius:8px;background:#d9c795}p{margin:4px 0;color:#b8c0cf}
+</style></head><body>
+<h1>Lane wars: liki kamene dobe</h1><p id="s">Nalagam …</p><div id="o"></div>
+<div id="v"></div>
+<script type="module">
+import { LIKI } from './liki.js';
+import { zacasniList } from './zacasni.js';
+import { createSprites, SIDES, FRAMES } from '../sprites.js';
+import { createLutke, narisi } from '../lutke.js';
+import { createGibalec } from '../gibalec.js';
+import { NAPAD, PADEC, zamah } from '../gibi.js';
+import { UNITS, RULES } from '../balance.js';
+
+const Q = new URLSearchParams(location.search), IMENA = ['kijas', 'pracar', 'zelvar', 'mamut'].filter((u) => LIKI[u]);
+const GIBI = { mir: 'Mirovanje', hoja: 'Hoja', napad: 'Napad', prehod: 'Hoja → napad', zadetek: 'Zadetek', padec: 'Padec' };
+const st = { hitrost: +(Q.get('hitrost') || 1), stran: +(Q.get('stran') || 0), velikost: Q.get('velikost') || 'velika', deli: Q.get('deli') || 'slike', okostje: Q.get('okostje') === '1' };
+const pravi = createLutke(SIDES), zac = createLutke(SIDES); for (const u of IMENA) zac.nastavi(u, zacasniList(LIKI[u]));
+await pravi.pripravi(IMENA);
+document.getElementById('s').textContent = `Slike: ${IMENA.filter((u) => pravi.ima(u)).map((u) => UNITS[u].name).join(', ') || 'jih ni, prikazani so začasni deli'}.`;
+const lutke = (u) => (st.deli === 'slike' && pravi.ima(u) ? pravi : zac), sprites = createSprites();
+let c, cas = 0, zadnji = 0;
+const slika = (u, side, key, drza) => sprites.risba(key && `${st.deli}${u}${side}${key}`, (key?.startsWith('padec') && LIKI[u].poljeP) || LIKI[u].polje, (c) => narisi(c, LIKI[u], lutke(u).deli(u, side), drza()));
+const g = createGibalec(slika);
+const opcije = [['hitrost', 1, 'Normalno'], ['hitrost', 0.25, 'Četrtinska'], ['hitrost', 0, 'Ustavljeno'], ['stran', 0, 'Moja stran'], ['stran', 1, 'Nasprotnik'], ['velikost', 'velika', 'Velika'], ['velikost', 'telefon', 'Kot na telefonu'], ['deli', 'slike', 'Slike'], ['deli', 'zacasni', 'Začasni deli'], ['deli', 'klasicna', 'Klasična grafika']];
+for (const [k, v, n] of opcije) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { st[k] = v; stisk(); }; b.dataset.k = k; b.dataset.v = v; document.getElementById('o').append(b); }
+const stisk = () => { for (const b of document.querySelectorAll('#o button')) b.setAttribute('aria-pressed', String(st[b.dataset.k]) === b.dataset.v); }; stisk();
+const platna = IMENA.map((u) => { const h = document.createElement('h2'), cv = document.createElement('canvas'); h.textContent = UNITS[u].name; document.getElementById('v').append(h, cv); return cv; });
+
+/** Nariše en lik in gib ob času t (ms simulacije). */
+function eden(u, gib, t, x, y, k) {
+  const id = u + gib + st.stran, a = NAPAD[u], d = UNITS[u], v = d.speed / RULES.length * 1264 / 1.08 * 20, dir = st.stran ? -1 : 1, T = t / 50;
+  let e, dx = 0, rot = 0, blisk = false, alfa = 1, spust = 0;
+  if (st.deli === 'klasicna') { const n = (t + 600) % (d.cd * 50) - 600, z = zamah(n); e = gib === 'hoja' ? sprites.unit(u, st.stran, 'hoja', Math.floor(t / 70) % FRAMES.hoja) : sprites.unit(u, st.stran, gib === 'napad' ? 'napad' : 'mir', gib === 'napad' ? Math.min(FRAMES.napad - 1, Math.round((1 - z) * 4)) : 0); }
+  else {
+    const cikl = d.cd * 50, zdaj = ((t - a.od) % cikl) + a.od, o = { T, x: 0, v, tau: null, hodi: false, now: t, faza: 0 };
+    if (gib === 'hoja') { o.hodi = true; o.x = v * t / 1000; }
+    if (gib === 'napad') o.tau = zdaj < a.do ? zdaj : null;
+    if (gib === 'prehod') { const q = t % 4200, z = q - 2000; o.hodi = q < 1500 || q > 3200; o.x = v * (q < 1500 ? q : q > 3200 ? q - 1700 : 1500) / 1000; o.tau = z >= a.od && z < a.do ? z : null; }
+    if (gib === 'padec') { const q = t % (PADEC + 900); if (q >= PADEC) return; alfa = Math.min(1, (PADEC - q) / 350); e = g.padec(u, st.stran, q); }
+    else e = g.lik(id, u, st.stran, o);
+    if (gib === 'zadetek') { const q = t % 900; if (q < 180) { const m = Math.sin(q / 180 * Math.PI); dx = -4 * m; rot = -0.13 * m; blisk = q < 80; } }
+  }
+  c.save(); c.translate(x, y); c.scale(dir * k, k);
+  if (gib === 'hoja') { c.strokeStyle = '#7d5f3c'; c.lineWidth = 1; const w = 20, s = (v * t / 1000) % w; c.beginPath(); for (let i = -2; i < 4; i++) { c.moveTo(i * w - s, 1); c.lineTo(i * w - s, 5); } c.stroke(); }
+  c.fillStyle = '#0003'; c.beginPath(); c.ellipse(0, 0, d.elite ? 34 : 15, 3, 0, 0, 7); c.fill();
+  c.globalAlpha = alfa; c.translate(dx, 0); c.rotate(rot); c.drawImage(e.img, e.x, e.y, e.w, e.h);
+  if (blisk) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.7; c.drawImage(e.img, e.x, e.y, e.w, e.h); }
+  c.restore();
+}
+function risi(t, trak) {
+  const W = document.getElementById('v').clientWidth, d = Math.min(2, devicePixelRatio || 1);
+  IMENA.forEach((u, n) => {
+    const cv = platna[n], elita = UNITS[u].elite, k = st.velikost === 'telefon' ? 1.08 : elita ? 1.9 : 2.6, gibi = Object.keys(GIBI), celica = st.velikost === 'telefon' ? (elita ? 125 : 90) : elita ? 235 : 200, na = Math.max(1, Math.floor(W / celica)), casi = trak && trak.casi, vseh = casi ? casi.length : gibi.length, vrst = Math.ceil(vseh / na), vh = (elita ? 112 : 88) * k + 34;
+    cv.width = W * d; cv.height = vrst * vh * d; cv.style.height = vrst * vh + 'px'; c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); sprites.setScale(k * d);
+    for (let i = 0; i < vseh; i++) { const gib = casi ? trak.gib : gibi[i], x = (i % na + 0.45) * (W / na), y = (Math.floor(i / na) + 1) * vh - 24; c.fillStyle = '#c4ad74'; c.fillRect(i % na * (W / na), y, W / na, 24); eden(u, gib, casi ? casi[i] : t, x, y, k); c.fillStyle = '#332a1c'; c.font = '13px system-ui'; c.textAlign = 'center'; c.fillText(casi ? `${Math.round(casi[i])} ms` : GIBI[gib], x, y + 18); }
+  });
+}
+/** Za pregled sličic: window.trak('hoja', od, korak, n) zamrzne gib ob zaporednih časih. */
+let zamrznjen = null; window.trak = (gib, od = 0, korak = 40, n = 12) => { zamrznjen = gib ? { gib, casi: Array.from({ length: n }, (_, i) => od + i * korak) } : null; risi(cas, zamrznjen); };
+function okvir(now) { cas += Math.min(100, now - zadnji) * st.hitrost; zadnji = now; if (!zamrznjen) risi(cas); requestAnimationFrame(okvir); }
+requestAnimationFrame((t) => { zadnji = t; okvir(t); }); risi(0);
+</script></body></html>

@@ -1,16 +1,25 @@
 // LANE WARS — render.js: pogled od strani (moja baza levo): kamera po stezi, izris stanja, stresljaj, zaustavitev ob velikem udarcu in zemljevidek z močjo vojsk.
 import { RULES as R, UNITS, SPECIALS } from './balance.js';
 import { unitOf, towerOf } from './mods.js';
-import { createSprites, createPen, isVehicle, COLORS, FRAMES, INK } from './sprites.js';
+import { createSprites, createPen, isVehicle, COLORS, SIDES, FRAMES, INK } from './sprites.js';
 import { createScene } from './scene.js';
 import { createFx, STYLE } from './fx.js';
+import { createLutke, narisi } from './lutke.js';
+import { createGibalec } from './gibalec.js';
+import { NAPAD, KLASIK, doUdarca, zamah } from './gibi.js';
+import { LIKI } from './art/liki.js';
+import { ERAS, TPS } from './balance.js';
 import { power } from './stats.js';
+import { front } from './sim.js';
 
-const MAP_H = 34, SWING = 260;                        // višina zemljevidka, trajanje zamaha v ms
+const MAP_H = 34, MS = 1000 / TPS;                    // višina zemljevidka, ms na korak simulacije
 
-export function createView(cv, { calm = false } = {}) {
-  const c = cv.getContext('2d'), sp = createSprites(), scene = createScene(), fx = createFx({ calm }), { box, line, ball, oval, round, poly } = createPen({ c });
-  const prev = new Map(), seen = new Map(), lunge = new Map(), flash = new Map();       // ključ enote → prejšnji x · { x, y, u, side } · čas zamaha · čas zadetka
+/** slike() pove, ali igralec želi risano grafiko; dokler slike lika, baze ali ozadja ni, se riše klasično. */
+export function createView(cv, { calm = false, slike = () => true } = {}) {
+  const c = cv.getContext('2d'), sp = createSprites(), scene = createScene({ slike }), lutke = createLutke(SIDES), fx = createFx({ calm }), { box, line, ball, oval, round, poly } = createPen({ c });
+  const prev = new Map(), seen = new Map(), lunge = new Map(), flash = new Map(), izstrel = new Map();   // ključ enote → prejšnji x · { x, y, u, side } · korak udarca · čas zadetka · korak udarca, za katerega je izstrelek že v zraku
+  const gib = createGibalec((u, side, key, drza) => sp.risba(key && `${u}${side}${key}`, (key?.startsWith('padec') && LIKI[u].poljeP) || LIKI[u].polje, (q) => narisi(q, LIKI[u], lutke.deli(u, side), drza())), { calm });
+  const risan = (u) => slike() && lutke.ima(u), nalozeno = new Set();
   let W = 0, H = 0, WW = 0, gy = 0, k = 1, pad = 150, cam = 0, follow = true, drag = null, len = R.length;
   let shake = 0, shakeT = 0, stop = 0, lastStop = 0, hurt = [-1e9, -1e9], fallen = null, lastPuff = 0, cur = null;
 
@@ -48,16 +57,17 @@ export function createView(cv, { calm = false } = {}) {
   const hold = (now, ms) => { if (!calm && now - lastStop > 900) { stop = now + ms; lastStop = now; } };
 
   /** Pred korakom simulacije: položaji za gladek prehod med koraki. */
-  function before(st) { cur = st; prev.clear(); st.sides.forEach((s, i) => s.units.forEach((u) => prev.set(key(i, u.id), u.x))); }
+  function before(st) { cur = st; for (const s of st.sides) if (slike() && !nalozeno.has(s.era)) { nalozeno.add(s.era); lutke.pripravi(ERAS[s.era].units); lutke.pripraviBazo(s.era); }
+    prev.clear(); st.sides.forEach((s, i) => s.units.forEach((u) => prev.set(key(i, u.id), u.x))); }
 
   function events(evs, now) {
     for (const e of evs) {
       const id = key(e.side, e.id), p = seen.get(id), dir = e.side ? -1 : 1;
       if (e.e === 'attack' && p) {
-        lunge.set(id, now);
+        lunge.set(id, cur.t - 1); if (risan(p.u)) gib.udarec(id, cur.t - 1);
         const t = e.to ? seen.get(key(1 - e.side, e.to)) : null, big = UNITS[p.u].elite;
         const to = t ? [t.x, t.y - (UNITS[t.u].elite ? 34 : 22) * k] : [e.side ? 84 * k : WW - 84 * k, gy - 40 * k], style = STYLE[p.u];
-        if (style) fx.shot(now, [p.x + dir * (big ? 46 : 26) * k, p.y - (big ? 44 : 27) * k], to, style); else fx.slash(now, to[0] - dir * 8 * k, to[1], dir);
+        if (style) { if (izstrel.get(id) !== cur.t) fx.shot(now, [p.x + dir * (big ? 46 : 26) * k, p.y - (big ? 44 : 27) * k], to, style); } else fx.slash(now, to[0] - dir * 8 * k, to[1], dir);
         if (e.charge) { quake(now, 4); hold(now, 60); fx.ring(now, to[0], p.y, 60 * k, '#ffb03a', 420); }
       } else if (e.e === 'shot') {
         const t = seen.get(key(1 - e.side, e.to)), a = towerAt(e.side, e.slot); if (t) fx.shot(now, [a[0] + dir * 24 * k, a[1] - 8 * k], [t.x, t.y - 22 * k], STYLE[cur?.sides[e.side].towers[e.slot]?.k] || 'kamen');
@@ -69,7 +79,7 @@ export function createView(cv, { calm = false } = {}) {
         const [s, col, size] = e.charge ? [' zalet', '#ffb03a', 17] : e.strong ? ['!', '#ffe14d', 16] : e.field ? [' polje', '#9ff5ff', 12] : e.shield ? [' ščit', '#a9e4ff', 12] : e.cover ? [' kritje', '#dbe8b0', 12] : ['', '#fff', 12];
         fx.text(now, p.x + (Math.random() - 0.5) * 16, y, e.dmg + s, col, size);
       } else if (e.e === 'death' && p) {
-        const big = UNITS[e.u].elite, car = isVehicle(e.u); fx.fall(now, p.x, p.y, sp.unit(e.u, e.side, 'mir', 0), e.side, car); fx.dust(now, p.x, p.y, big ? 8 : 3);
+        const big = UNITS[e.u].elite, car = isVehicle(e.u); if (risan(e.u)) fx.padec(now, p.x, p.y, (ms) => gib.padec(e.u, e.side, ms), e.side, gib.trajanjePadca); else fx.fall(now, p.x, p.y, sp.unit(e.u, e.side, 'mir', 0), e.side, car); fx.dust(now, p.x, p.y, big ? 8 : 3);
         if (car || big) { fx.boom(now, p.x, p.y - 18 * k, 34 * k, big); if (big) { quake(now, 5); hold(now, 70); } }
       } else if (e.e === 'base') {
         if (now - hurt[e.side] > 250) quake(now, 2.5); hurt[e.side] = now; const x = e.side ? WW - 84 * k : 84 * k;
@@ -86,7 +96,7 @@ export function createView(cv, { calm = false } = {}) {
     const q = s.base / s.maxBase, gone = fallen && fallen.side === i && s.base <= 0 ? Math.min(1, (now - fallen.t) / 1700) : 0, x = i ? WW : 0, dir = i ? -1 : 1;
     const j = !calm && now - hurt[i] < 180 ? Math.sin(now / 9) * 2.5 : 0;
     c.save(); if (gone) { c.beginPath(); c.rect(-50, -50, WW + 100, gy + 50 + 4 * k); c.clip(); }
-    c.translate(x + j, gy + gone * 130 * k); c.scale(dir * k, k); if (gone) c.rotate(-0.12 * gone); put(sp.base(s.era, i));
+    c.translate(x + j, gy + gone * 130 * k); c.scale(dir * k, k); if (gone) c.rotate(-0.12 * gone); const slika = slike() && lutke.baza(s.era, i); put(slika || sp.base(s.era, i));
     line(-8, -176, -8, -206, 3, INK); c.fillStyle = COLORS[i]; c.beginPath(); c.moveTo(-8, -206); const wv = calm ? 0 : Math.sin(now / 260) * 3; c.quadraticCurveTo(10, -206 + wv, 26, -199 - wv); c.quadraticCurveTo(10, -192 + wv, -8, -190); c.fill(); c.strokeStyle = INK; c.lineWidth = 1.5; c.stroke();
     if (q < 0.66) crack(36, -92, 1); if (q < 0.33) { crack(4, -132, -1); crack(74, -64, 1); }
     c.restore();
@@ -135,20 +145,38 @@ export function createView(cv, { calm = false } = {}) {
     }
   }
 
+  /** Čas zamaha klasičnih likov v ms (0 = udarec) ali null. */
+  const casKlasik = (id, T, cez) => { const od = (T - (lunge.get(id) ?? -1e9)) * MS; return od >= 0 && od < KLASIK.do ? od : -cez * MS >= KLASIK.od ? -cez * MS : null; };
+
   /** Znak razreda nad enoto: moj je poln in svetel, nasprotnikov temen z obrobo (loči se tudi brez barv). */
   function badge(cls, x, y, r, side) {
     c.beginPath(); if (cls === 'pehota') c.arc(x, y, r, 0, 7); else if (cls === 'oklep') c.rect(x - r, y - r, 2 * r, 2 * r); else { c.moveTo(x, y - r * 1.3); c.lineTo(x + r * 1.3, y + r); c.lineTo(x - r * 1.3, y + r); c.closePath(); }
     c.lineJoin = 'round'; c.lineWidth = 3.5; c.strokeStyle = side ? '#ff7a66' : INK; c.stroke(); c.fillStyle = side ? '#3b0d0a' : '#dff1ff'; c.fill();
   }
 
-  function unit(u, i, s, f, now) {
-    const d = unitOf(s, u.u), id = key(i, u.id), x0 = prev.get(id) ?? u.x, x = posOf(i, x0 + (u.x - x0) * f), y = gy + 5 * k + row(u.id), moving = u.x !== x0, l = now - (lunge.get(id) ?? -1e9);
+  /** Izstrelek, ki mora prileteti ob udarcu v simulaciji, zapusti orožje prej. */
+  function izmet(u, id, i, foe, x, y, tau, T, cez, rate, now) {
+    const let_ = NAPAD[u.u].let; if (!let_ || tau === null || tau < -let_ || tau >= 0) return;
+    const korak = Math.round(T + cez) + 1; if (izstrel.get(id) === korak) return;
+    izstrel.set(id, korak);
+    const dir = i ? -1 : 1, [ox, oy] = LIKI[u.u].izmet, b = foe && seen.get(key(1 - i, foe.id)), blizu = foe && len - u.x - foe.x <= unitOf(cur.sides[i], u.u).range;
+    const to = blizu && b ? [b.x, b.y - (UNITS[b.u].elite ? 34 : 22) * k] : [i ? 84 * k : WW - 84 * k, gy - 40 * k];
+    fx.shot(now, [x + dir * ox * k, y + oy * k], to, STYLE[u.u], -tau / rate);
+  }
+  function unit(u, i, s, f, now, foe, foeX, rate) {
+    const d = unitOf(s, u.u), id = key(i, u.id), x0 = prev.get(id) ?? u.x, x = posOf(i, x0 + (u.x - x0) * f), y = gy + 5 * k + row(u.id), moving = u.x !== x0 && !cur.over;
+    const T = cur.t - 1 + f, n = cur.over ? Infinity : doUdarca(d, u, len, foe, x0, foeX), cez = n - f, nov = risan(u.u);
     seen.set(id, { x, y, u: u.u, side: i });
-    const e = l < SWING ? sp.unit(u.u, i, 'napad', Math.min(FRAMES.napad - 1, Math.floor(l / SWING * FRAMES.napad))) : moving ? sp.unit(u.u, i, 'hoja', Math.floor(now / (d.elite ? 95 : 70) + u.id * 3) % FRAMES.hoja) : sp.unit(u.u, i, 'mir', 0);
-    const charge = d.traits?.zalet && u.run >= d.traits.zalet, bob = moving ? Math.abs(Math.sin(now / 140 + u.id)) * 2 : Math.sin(now / 500 + u.id) * 0.6;
+    let e; const tau = nov ? gib.casNapada(id, u.u, T, cez) : casKlasik(id, T, cez);
+    if (nov) {
+      izmet(u, id, i, foe, x, y, tau, T, cez, rate, now);
+      e = gib.lik(id, u.u, i, { T, x: (x0 + (u.x - x0) * f) / len * (WW - 2 * pad) / k, v: d.speed / len * (WW - 2 * pad) / k * TPS, tau, hodi: moving, zalet: !!d.traits?.zalet && u.run >= d.traits.zalet, now, faza: u.id * 0.37 });
+    } else e = tau !== null && zamah(tau) > 0.05 ? sp.unit(u.u, i, 'napad', Math.round((1 - zamah(tau)) * (FRAMES.napad - 2)) + 1) : moving ? sp.unit(u.u, i, 'hoja', Math.floor(now / (d.elite ? 95 : 70) + u.id * 3) % FRAMES.hoja) : sp.unit(u.u, i, 'mir', 0);
+    const charge = d.traits?.zalet && u.run >= d.traits.zalet, bob = nov ? 0 : moving ? Math.abs(Math.sin(now / 140 + u.id)) * 2 : Math.sin(now / 500 + u.id) * 0.6;
     oval(x, y, (d.elite ? 34 : 17) * k, 4.5 * k, '#0000004d');
     if (charge) { for (const o of [-46, -30, -14]) line(x - (i ? -44 : 44) * k, y + o * k, x - (i ? -72 : 72) * k, y + o * k, 3, '#ffb03a'); if (Math.random() < 0.12) fx.dust(now, x, y, 1); }
-    c.save(); c.translate(x + (l < 110 ? (i ? -4 : 4) * k : 0), y - bob); c.scale(i ? -k : k, k); put(e);
+    const q0 = (now - (flash.get(id) ?? -1e9)) / 180, sunek = q0 < 1 && !calm ? Math.sin(q0 * Math.PI) * (d.elite ? 0.4 : 1) : 0;
+    c.save(); c.translate(x + (!nov && tau !== null && tau > -50 && tau < 90 ? (i ? -4 : 4) * k : 0), y - bob); c.scale(i ? -k : k, k); if (sunek) { c.translate(-4 * sunek, 0); c.rotate(-0.12 * sunek); } put(e);
     if (now - (flash.get(id) ?? -1e9) < 80) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.7; put(e); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
     if (u.sh > 0) { c.globalAlpha = 0.15 + 0.45 * u.sh / d.traits.polje; c.strokeStyle = '#8ff3ff'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, d.elite ? -38 : -22, d.elite ? 46 : 27, d.elite ? 48 : 32, 0, 0, 7); c.stroke(); c.globalAlpha = 1; }
     if (d.traits?.kritje && u.still) for (const [a, b] of [[14, 0], [24, 0], [19, -8]]) { round(a - 6, b - 8, 13, 9, 4, INK); round(a - 5, b - 7, 11, 7, 3, '#b7a676'); }
@@ -158,9 +186,10 @@ export function createView(cv, { calm = false } = {}) {
     badge(d.cls, x, top - 9, d.elite ? 5.5 : 4, i);
   }
 
-  function draw(st, f, now) {
+  /** rate = hitrost simulacije (×1, ×2), da izstrelki letijo usklajeno z njo. */
+  function draw(st, f, now, rate = 1) {
     if (!W) return;
-    len = st.lanes[0].len;
+    if (!cur) before(st); cur = st;     len = st.lanes[0].len;
     const [A, B] = st.sides, far = (s) => s.units.reduce((n, u) => Math.max(n, u.x), 0), xa = px(far(A)), xb = px(len - far(B));
     if (follow && WW > W) { // Boj na sredino; ko sta čeli daleč narazen, gleda na moje čelo (ali na napadalca pred mojo bazo).
       const mine = A.units.length ? xa + W * 0.2 : B.units.length ? xb : 0;
@@ -173,11 +202,12 @@ export function createView(cv, { calm = false } = {}) {
     st.sides.forEach((s, i) => { base(s, i, now); works(s, i, now); }); puffs(st, now);
     for (const x of st.fx) if (SPECIALS[x.k].kind === 'cona') special(x, now);
     fx.draw(c, now, gy, true);
-    st.sides.forEach((s, i) => { for (let n = s.units.length - 1; n >= 0; n--) unit(s.units[n], i, s, f, now); });
+    const cela = st.sides.map((s) => front(s.units));
+    st.sides.forEach((s, i) => { for (let n = s.units.length - 1; n >= 0; n--) unit(s.units[n], i, s, f, now, cela[1 - i], cela[1 - i] && prev.get(key(1 - i, cela[1 - i].id)), rate); });
     for (const x of st.fx) if (SPECIALS[x.k].kind !== 'cona') special(x, now);
     fx.draw(c, now, gy, false); c.restore();
     map(st);
-    if (seen.size > 300) { const live = new Set(st.sides.flatMap((s, i) => s.units.map((u) => key(i, u.id)))); for (const id of seen.keys()) if (!live.has(id)) { seen.delete(id); lunge.delete(id); flash.delete(id); } }
+    if (seen.size > 300) { const live = new Set(st.sides.flatMap((s, i) => s.units.map((u) => key(i, u.id)))); for (const id of seen.keys()) if (!live.has(id)) { seen.delete(id); lunge.delete(id); flash.delete(id); izstrel.delete(id); } gib.pocisti(live); }
   }
 
   /** Zemljevidek cele steze, nad njim tehtnica moči obeh vojsk (cena živih enot glede na preostali HP). */
@@ -191,8 +221,10 @@ export function createView(cv, { calm = false } = {}) {
 
   return {
     before, events, draw,
+    /** Igralec je preklopil med slikami in klasično grafiko. */
+    osvezi() { nalozeno.clear(); scene.osvezi(); },
     /** Kratka zaustavitev ob velikem udarcu: do kdaj naj igra počaka (ms). */
     holdUntil: () => stop,
-    reset() { fx.clear(); for (const m of [prev, seen, lunge, flash]) m.clear(); cam = 0; follow = true; shake = 0; stop = 0; fallen = null; hurt = [-1e9, -1e9]; scene.reset(); },
+    reset() { fx.clear(); for (const m of [prev, seen, lunge, flash, izstrel]) m.clear(); gib.pocisti(); cur = null; cam = 0; follow = true; shake = 0; stop = 0; fallen = null; hurt = [-1e9, -1e9]; scene.reset(); },
   };
 }
