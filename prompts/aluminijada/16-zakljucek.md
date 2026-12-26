@@ -1,6 +1,6 @@
 # Aluminijada 16 — popravki kampanje, glasba in zaključek serije
 
-> **Stanje:** 🟡 delno (25. 12. 2026). Narejeno: razdelki 1, 2 (kar ne čaka večera), 4 in 5 (`fe8194f`, `d43beb6`, `92188ab`, `30e66b5`), meritve so v dnevniku [`NACRT.md`](NACRT.md). Glasba (3) je v igri na poskušnji in čaka uporabnikovo potrditev. **Odprto:** potrditev glasbe, iPhone, Android in TV, prava Supabase, opombe na misije 2-1 do 5-6, večer s prijatelji (januar 2027) z odločitvijo o DROP TABLE.
+> **Stanje:** ✅ končano 26. 12. 2026 (`fe8194f`, `d43beb6`, `92188ab`, `30e66b5`, glasba `4c643f9`). Uporabnik je z igro zadovoljen in je serijo zaključil: glasba ostane, DROP TABLE ostane, kot je. Meritve so v dnevniku [`NACRT.md`](NACRT.md). **Ni bilo preverjeno** (ni več pogoj): iPhone s Safarijem, Android in TV, prava Supabase (dve napravi, menjava hosta, objava karte, dnevni izziv, nakup), večer s prijatelji.
 >
 > Predpogoji: 13 ✅ (`32cb8d0`), [14a](14a-karte-7-12.md) ✅ (`d8e6a4e`), [14b](14b-urejevalnik.md) ✅ (`0330d08`, `2cf01e1`), [15](15-dnevni-trgovina.md) ✅ (`1c852b4`; trgovina je tudi na bazi), **uporabnikov preizkus kampanje** ⬜ in **večer s prijatelji** (januar 2027) ⬜.
 >

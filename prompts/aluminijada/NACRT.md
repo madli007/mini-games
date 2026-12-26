@@ -1,6 +1,6 @@
 # Aluminijada — načrt serije
 
-> **Stanje:** narejeno **16/17**, igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in dvanajst prizorišč ([11](11-karte.md), [14a](14a-karte-7-12.md)). Kampanja je cela: pet poglavij s 30 misijami ([12](12-kampanja-1-2.md), [13](13-kampanja-3-5.md)). Prompti za sklop 5 so napisani; urejevalnik in karte igralcev ([14b](14b-urejevalnik.md)) so narejeni, tudi na bazi; dnevni izziv, naloge in trgovina ([15](15-dnevni-trgovina.md)) so narejeni, tudi na bazi; faza 16 je v delu: kampanja, ravnovesje, zmogljivost in dostopnost so narejeni; odprti so potrditev glasbe, prave naprave, prava Supabase in večer s prijatelji januarja 2027.
+> **Stanje:** ✅ **serija končana** (17/17, 26. 12. 2026), igra je **v živo** od 24. 12. 2026. Sklopi 1–3 so končani: 30 orožij ([09](09-orozja.md), [10](10-vozila-stanja.md)) in dvanajst prizorišč ([11](11-karte.md), [14a](14a-karte-7-12.md)). Kampanja je cela: pet poglavij s 30 misijami ([12](12-kampanja-1-2.md), [13](13-kampanja-3-5.md)). Prompti za sklop 5 so napisani; urejevalnik in karte igralcev ([14b](14b-urejevalnik.md)) so narejeni, tudi na bazi; dnevni izziv, naloge in trgovina ([15](15-dnevni-trgovina.md)) so narejeni, tudi na bazi; faza 16 ([16](16-zakljucek.md)) je končana: kampanja, ravnovesje, glasba, zmogljivost in dostopnost.
 >
 > Izvor: točka N29 v [`PREDLOGI-VELIKE-IGRE.md`](../../PREDLOGI-VELIKE-IGRE.md). Kjer se razlikujeta, velja ta načrt.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -232,7 +232,7 @@ Podroben prompt obstaja samo za napisani sklop. Ostale vrstice so smer in se pop
 | 14a | [pripravljene karte 7–12](14a-karte-7-12.md) | Sevojno, Šibenik, New York (osnova iz misij faze 13), Razvoj, Menza, Pohorje; nova ozadja z rezervo, tudi v misijah | 11, 13 | 12 prizorišč v izbirniku, posnete rešitve kampanje nespremenjene | ✅ (AI slike potrjene, zgrešeni cilji v dnevniku) | `d8e6a4e` |
 | 14b | [urejevalnik in karte skupnosti](14b-urejevalnik.md) | risanje, preverjanje, osnutki, objava (`hub.publishLevel`, lasten SQL), prenos karte v sobi | 14a | karta od risanja do tekme v sobi | ✅ | `0330d08`, `2cf01e1` |
 | 15 | [dnevni izziv in trgovina](15-dnevni-trgovina.md) | pet strelov na dan, lestvica, 12 nalog z enim strelom, čelade in pokali | 10, 13 | dnevni izziv enak za vse, en poskus tudi po osvežitvi | ✅ | `1c852b4` |
-| 16 | [popravki kampanje in zaključek](16-zakljucek.md) | kampanja po uporabnikovem preizkusu, zadnje ravnovesje, glasba, zmogljivost, dostopnost | 14a, 14b, 15, preizkus kampanje in večer s prijatelji (razdelek 1: samo opombe o kampanji) | brez napak in zastojev | 🟡 | `fe8194f`, `d43beb6`, `92188ab`, `30e66b5`; odprto: glasba, naprave, Supabase, večer |
+| 16 | [popravki kampanje in zaključek](16-zakljucek.md) | kampanja po uporabnikovem preizkusu, zadnje ravnovesje, glasba, zmogljivost, dostopnost | 14a, 14b, 15, preizkus kampanje in večer s prijatelji (razdelek 1: samo opombe o kampanji) | brez napak in zastojev | ✅ | `fe8194f`, `d43beb6`, `92188ab`, `30e66b5`, `4c643f9` |
 
 **Objava (faza 08):** cela tekma za 2–10 igralcev od začetka do konca, 12 orožij, naključna ozemlja, boti, sobe, TV in telefoni, prenos hosta,
 offline, telefon ležeče in pokonci, konzola brez napak, **uporabnik potrdi**.
@@ -291,7 +291,8 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
 
 ## Dnevnik sprememb
 
-- **Faza 16: zaključek — prvi del (25. 12. 2026)**, `fe8194f`, `d43beb6`, `92188ab`, `30e66b5`, `45a87cd`. `VERSION = 13` (potisni zvečer: posnetkov dnevnega izziva istega dne po tem ni več mogoče pogledati). **Serija še ni končana:** odprto je na koncu tega vnosa.
+- **Serija končana (26. 12. 2026):** uporabnik je z igro zadovoljen in jo je zaključil. Glasba ostane, DROP TABLE in ostale vrednosti brez podatkov ostanejo, kot so. **Ni bilo preverjeno** (ni več pogoj): iPhone s Safarijem, Android in TV, prava Supabase (dve napravi, menjava hosta, objava karte, dnevni izziv, nakup), večer s prijatelji. Kar se pokaže pri igranju, gre v `POPRAVKI.md`.
+- **Faza 16: zaključek — prvi del (25. 12. 2026)**, `fe8194f`, `d43beb6`, `92188ab`, `30e66b5`, `45a87cd`. `VERSION = 13` (potisni zvečer: posnetkov dnevnega izziva istega dne po tem ni več mogoče pogledati). Zaključek serije je v vnosu zgoraj.
   - **Kampanja, ciljane misije** (100 tekem na polje; Kovinar / Vajenec / Mojster):
 
     | Misija | Prej: uspeh · minute | Potem: uspeh · minute | Sprememba |
@@ -355,7 +356,7 @@ Povej tudi: katero orožje je najboljše in katero odveč, ali je 45 s prav in a
     Popravljena napaka: oznaka strani je v oddaljenem pogledu prekrila prvo števko zdravja. Okna `ui.modal` (skupni hub) fokusa ne vračajo; huba ta faza ne spreminja.
   - **Glasba:** šest skladb s plastjo napetosti je povezanih z igro. Uporabnik je 25. 12. 2026 naročil push, da jih preizkusi; **potrditev na posluh še manjka**. Glasba je v svojem commitu, da jo je mogoče umakniti posebej. Izmerjeno: 48–65 s, izris ene ~0,1 s (cilj 1,5), kosi do ~10 ms, 13 dB tišje od srednjega poka, stik zanke brez skoka, brez dolgih not, ki se tepejo z akordom.
   - **V brskalniku** (`?offline=1`, Chrome brez okna): devet misij (vsako poglavje in vse spremenjene) in tri velikosti zaslona, dnevni izziv do izida, ena naprava do podelitve, vadba, karta iz urejevalnika v tekmi proti botu, soba računalnik + telefon + TV z odhodom hosta in osvežitvijo telefona (stanji enaki), konzola brez napak. Testi: 1456 od 1457 v enem polnem zagonu (z glasbo); edini neuspeh je bila meja 150 ms pri sestavi največje karte ob polno obremenjenem procesorju, sam test trikrat zapored 63–70 ms. V brskalniku `tests.html` brez drugih neuspehov, dolga simulacija Patrulje ni bila počakana do konca.
-  - **Odprto (serija ni končana):** potrditev glasbe na posluh; iPhone s Safarijem, Android in TV; prava Supabase (napredek na dveh napravah, soba z menjavo hosta, objava karte, dnevni izziv, nakup, `get_advisors`) — čaka uporabnikovo dovoljenje; opombe človeka na misije 2-1 do 5-6; večer s prijatelji januarja 2027 in odločitev o DROP TABLE; push.
+  - **Ob koncu prvega dela je bilo odprto** (zaprto 26. 12. 2026, vnos zgoraj): potrditev glasbe na posluh; iPhone s Safarijem, Android in TV; prava Supabase (napredek na dveh napravah, soba z menjavo hosta, objava karte, dnevni izziv, nakup, `get_advisors`) — čaka uporabnikovo dovoljenje; opombe človeka na misije 2-1 do 5-6; večer s prijatelji januarja 2027 in odločitev o DROP TABLE; push.
 - **Faza 15: dnevni izziv, naloge z enim strelom in trgovina (25. 12. 2026)**, `1c852b4`. `VERSION = 12`. **Baza je posodobljena** (migracija `aluminijada_trgovina` 25. 12. 2026, po uporabnikovi potrditvi): dodanih 21 predmetov trgovine, ostalih 135 je nespremenjenih, baza se ujema s katalogom.
   - **Dnevni izziv:** 400 dni od 25. 12. 2026, 2000 tarč, nobena brez okna ±6 kota in ±4 moči. Točke (40 dni): sredina okna 857, Mojster 806 (cilj 600–850), naključno 120 (cilj pod 150).
   - **Krog bližine je 50 enot, ne 120:** pri 120 je naključno streljanje dobilo preveč točk.

@@ -304,14 +304,14 @@ tretjo dimenzijo.**
 
 ## Potezna topniška bitka (N29)
 
-### N29. 🟡 Aluminijada (Impol × Alcad) — v živo, faze 01–15 narejene, 16 delno (16/17)
+### N29. ✅ Aluminijada (Impol × Alcad) — v živo, serija končana (17/17)
 > Združuje točki 5 in 59 iz [`PREDLOGI-IGER.md`](PREDLOGI-IGER.md) (»Topovi na terenu«, zvrst iger Worms). Uporabnikova ideja, 23. 12. 2026.
 > Odločitvi uporabnika (23. 12. 2026): **klasična igra te zvrsti** brez posebnih novih mehanik (od posebnosti
 > ostaneta le orožji Ctrl+Z in Varnostna kopija); **dovoljenje za imena in
 > logotipe velja** tudi tukaj. Ime je potrjeno.
 > **Velja načrt [`prompts/aluminijada/NACRT.md`](prompts/aluminijada/NACRT.md)**, kjer se razlikuje od spodnjega opisa.
 > Igra je v `games/aluminijada/` (v živo od 24. 12. 2026): uvod, nagrade, dosežki in cela tekma proti 1–9 botom, za 2–10 ekip na eni napravi ali v sobi vsak na svoji (tudi s TV-jem kot skupnim zaslonom), s 30 orožji (tudi viličar in dron), zaboji, stranmi, šestimi prizorišči iz tovarn (Livarna s talino, Valjarna s trakovi …) in naključnimi ozemlji šestih vrst. Kampanja je cela: pet poglavij, 30 misij, 5 šefov.
-> ✅ [09 · orožja 13–22](prompts/aluminijada/09-orozja.md), ✅ [10 · orožja 23–30](prompts/aluminijada/10-vozila-stanja.md). ✅ [11 · karte 1–6](prompts/aluminijada/11-karte.md). ✅ [12 · kampanja 1–2](prompts/aluminijada/12-kampanja-1-2.md), ✅ [13 · kampanja 3–5](prompts/aluminijada/13-kampanja-3-5.md). Napisani so prompti za sklop 5: ✅ [14a · karte 7–12](prompts/aluminijada/14a-karte-7-12.md), ✅ [14b · urejevalnik](prompts/aluminijada/14b-urejevalnik.md), ✅ [15 · dnevni izziv in trgovina](prompts/aluminijada/15-dnevni-trgovina.md), ⬜ [16 · zaključek](prompts/aluminijada/16-zakljucek.md).
+> ✅ [09 · orožja 13–22](prompts/aluminijada/09-orozja.md), ✅ [10 · orožja 23–30](prompts/aluminijada/10-vozila-stanja.md). ✅ [11 · karte 1–6](prompts/aluminijada/11-karte.md). ✅ [12 · kampanja 1–2](prompts/aluminijada/12-kampanja-1-2.md), ✅ [13 · kampanja 3–5](prompts/aluminijada/13-kampanja-3-5.md). Napisani so prompti za sklop 5: ✅ [14a · karte 7–12](prompts/aluminijada/14a-karte-7-12.md), ✅ [14b · urejevalnik](prompts/aluminijada/14b-urejevalnik.md), ✅ [15 · dnevni izziv in trgovina](prompts/aluminijada/15-dnevni-trgovina.md), ✅ [16 · zaključek](prompts/aluminijada/16-zakljucek.md).
 
 **Letne igre med obrati: ekipe malih kovinarjev se po potezah obstreljujejo z vsem, kar najdejo v tovarni.** Teren je
 uničljiv, veter nagaja, kdor pade v vodo, je izločen. Zadnja ekipa na nogah odnese pokal.
