@@ -1,6 +1,8 @@
 # Lane wars 01 — prototip boja
 
 > **Stanje:** ⬜ čaka — lahko takoj
+>
+> **Priporočen effort:** `medium` — majhen obseg; številke uglašuje simulacija, ne razmislek.
 
 **Najprej preberi [`NACRT.md`](NACRT.md)**, predvsem »Pravila igre« in »Odločitev A«.
 

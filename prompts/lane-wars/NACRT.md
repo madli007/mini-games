@@ -124,6 +124,31 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 
 Faze 05–08 posegajo v iste datoteke, zato tečejo po vrsti. 09 lahko pride pred 07, če je dvoboj bolj zaželen od kampanje; to je del odločitve B.
 
+### Priporočen effort
+
+Uporabnik ima omejeno porabo, zato je privzeto `medium`; `high` je samo tam, kjer se napaka pozneje drago popravlja. `xhigh` in `max` nista predvidena.
+To je ocena, ne meritev; če je bil prenizek ali previsok, zapiši v dnevnik.
+
+| Faza | Effort | Kje lahko varno prekineš (vmesni commit) |
+|---|---|---|
+| 01 prototip | `medium` | simulacija s testi · igralna partija · uglaševanje |
+| 02 motor | `high` za simulacijo, nato `medium` | simulacija s testi · AI · orodje in ravnovesje |
+| 03 videz | `medium` | izris dob · vmesnik · zvok in namigi |
+| 04 ekonomija in objava | `medium` | kovačnica in rudnik · dnevni izziv · hub |
+| 05 steze | `medium` | simulacija · AI · izris |
+| 06 ljudstva | `medium` | po enem ljudstvu, nato matrika |
+| 07 kampanja | `medium`, dodajanje bitk po vzorcu `low` | po enem poglavju |
+| 08 drevo | `low` | pravila · zaslon |
+| 09 dvoboj | `high` za omrežje, nato `medium` | lockstep s testi · soba in lobby · posnetki in liga |
+| 10 grafika, zvok, vodič | `low` | slike · zvok · vodič · kozmetika |
+| pisanje promptov za naslednji sklop | `medium` | |
+
+**Varčevanje s porabo (velja za vse faze):**
+- Vsaka faza v novi seji; beri samo načrt, prompt in module, ki jih spreminjaš.
+- Ko porabe zmanjka, commitaj zadnji zaključen del z zelenimi testi in v dnevnik napiši, kaj je naslednje. Nova seja nadaljuje od tam.
+- Uglašuje simulacija z največ tremi krogi; izpis samo povzetek. Posnetki zaslona na koncu, ne po vsakem popravku.
+- Raven dvigni šele, ko se ista napaka po dveh poskusih vrne, in samo za ta popravek.
+
 **Pogoj objave (konec faze 04):** cela partija od prve do zadnje dobe, 3 težavnosti, dnevni izziv, telefon in namizje, `?offline=1`, konzola brez napak,
 cilji ravnovesja iz 02 držijo tudi s kovačnico in rudnikom, uporabnik potrdi. Do takrat je `"soon"` in **ne oddaja** v hub.
 

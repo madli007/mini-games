@@ -1,6 +1,8 @@
 # Lane wars 03 — videz, zvok in vmesnik
 
 > **Stanje:** ⬜ čaka na 02
+>
+> **Priporočen effort:** `medium` — veliko dela, malo negotovih odločitev.
 
 **Najprej preberi [`NACRT.md`](NACRT.md)** in zemljevid modulov v `games/lane-wars/README.md`. Simulacije v tej fazi ne spreminjaj; posneta igra iz 02 mora dati isti hash.
 

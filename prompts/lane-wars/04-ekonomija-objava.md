@@ -1,6 +1,8 @@
 # Lane wars 04 — kovačnica, rudnik, dnevni izziv in objava
 
 > **Stanje:** ⬜ čaka na 03
+>
+> **Priporočen effort:** `medium` — vzorci za dnevni izziv in hub že obstajajo, ravnovesje preveri orodje iz 02.
 
 **Najprej preberi [`NACRT.md`](NACRT.md)** (»Enaki pogoji«, »Hub: pravila za vse faze«, »Pogoj objave«) in zemljevid modulov v `games/lane-wars/README.md`.
 
