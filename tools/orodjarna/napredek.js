@@ -60,6 +60,7 @@ function porabaHtml(u, zdaj) {
 }
 /* Glavna številka so novi žetoni (vhod, zapis v predpomnilnik, izhod); branje iz predpomnilnika je veliko, a ceneje, zato posebej. */
 function claudeHtml(c, zdaj) {
+  if (c === undefined) return '<p>Orodjarna še teče s staro kodo. Zapri njeno okno in jo znova zaženi (orodjarna.cmd).</p>';
   if (!c) return '<p class="dim">Berem dnevnike Claude Code …</p>';
   if (!c.dni7.novi && !c.dni7.izhod) return '<p class="dim">V zadnjih 7 dneh ni zapisov Claude Code na tem računalniku.</p>';
   const okno = (n, v) => `<tr><td>${n}</td><td class="num"><b>${zetoni(v.novi + v.izhod)}</b></td><td class="num dim">${zetoni(v.pred)}</td></tr>`;
