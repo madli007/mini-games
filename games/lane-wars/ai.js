@@ -15,7 +15,7 @@ export const PERSONAS = {
    mix = koliko pazi na mešano vojsko, noise = naključje pri izbiri, wave = dodatek/faktor varčevanja, hits = koliko enot mora zadeti posebni napad. */
 const WANT = { pehota: 0.34, strelec: 0.36, oklep: 0.3 };
 export const LEVELS = {
-  lahko: { name: 'Lahko', desc: 'Počasen odziv, občasno slaba izbira.', every: [50, 60], evolve: sec(12), slip: 0.35, counter: 0, mix: 0.4, noise: 1, wave: [0, 0.6], towerLate: sec(40), hits: 1, want: WANT, elite: 0, wall: 0, bank: 0 },
+  lahko: { name: 'Lahko', desc: 'Počasen odziv, občasno slaba izbira.', every: [35, 45], evolve: sec(10), slip: 0.3, counter: 0, mix: 0.4, noise: 1, wave: [0, 0.6], towerLate: sec(40), hits: 1, want: WANT, elite: 0, wall: 0, bank: 0 },
   srednje: { name: 'Srednje', desc: 'Meša vojsko in včasih varčuje.', every: [20, 20], evolve: sec(4), slip: 0.1, counter: 0.35, mix: 0.8, noise: 0.7, wave: [0.15, 0.8], towerLate: sec(10), hits: 2, want: WANT, elite: 0, wall: 0, bank: 0 },
   tezko: { name: 'Težko', desc: 'Bere tvojo vojsko in čaka na pravi trenutek.', every: [8, 8], evolve: 0, slip: 0, counter: 0.8, mix: 0.9, noise: 0.2, wave: [0, 0.7], towerLate: 0, hits: 2, want: { pehota: 0.15, strelec: 0.35, oklep: 0.5 }, elite: 0.4, wall: 0, bank: 12 },
 };
@@ -47,10 +47,11 @@ export function createAi(side, persona, level, seed, opts = {}) {
   const chance = P.wave ? L.wave[1] : L.wave[0];
   const ai = { side, persona, level, plan: null, planAt: 0, next: 1 + Math.floor(rnd() * 20), n: 0, spending: rnd() >= chance, evolveAt: 0 };
 
-  function pick(st, danger) {
+  function pick(st, threat) {
     const me = st.sides[side], foe = st.sides[1 - side], era = ERAS[me.era];
     if (opts.only) return era.units.find((u) => UNITS[u].cls === opts.only[ai.n % opts.only.length] && !UNITS[u].elite);
-    const list = opts.ban ? era.units.filter((u) => !opts.ban.includes(u)) : era.units;
+    let list = opts.ban ? era.units.filter((u) => !opts.ban.includes(u)) : era.units;
+    if (threat) { const now = list.filter((u) => me.gold >= unitOf(me, u).cost * G); if (now.length) list = now; }   // v stiski ni časa za varčevanje
     if (rnd() < L.slip) return list[Math.floor(rnd() * list.length)];
     const theirs = shares(foe.units), mine = shares([...me.units, ...me.queue]);
     let best = null, top = -99;
@@ -58,8 +59,7 @@ export function createAi(side, persona, level, seed, opts = {}) {
       const d = UNITS[u];
       let v = L.counter * (theirs[BEATS[d.cls]] - 0.8 * theirs[BEATEN_BY[d.cls]]) + L.mix * (L.want[d.cls] - mine[d.cls]) + rnd() * L.noise;
       if (d.cls === 'strelec' && mine.strelec > 0.5) v -= L.mix * 1.25;          // strelci brez ovire spredaj padejo
-      if (d.elite && danger) v -= 9;                                             // v stiski ni časa za varčevanje
-      else if (d.elite) v += me.units.length >= 3 ? L.elite : -0.6;
+      if (d.elite) v += me.units.length >= 3 ? L.elite : -0.6;
       if (d.cls === 'strelec' && !me.units.some((a) => UNITS[a.u].cls !== 'strelec')) v -= L.wall;
       if (v > top) { top = v; best = u; }
     }
@@ -67,16 +67,16 @@ export function createAi(side, persona, level, seed, opts = {}) {
   }
 
   /** Stolpi: vrne true, če je ta trenutek namenjen stolpu (postavitev ali varčevanje zanj). */
-  function towers(st, me, era, danger, near, tryDo) {
+  function towers(st, me, era, danger, threat, near, tryDo) {
     const have = me.towers.filter(Boolean).length;
     const old = persona === 'stolpar' ? me.towers.findIndex((w) => w && me.era - towerOf(me, w.k).era >= 2) : -1;
     const due = P.towers.length > have ? st.t >= P.towers[have] + L.towerLate : have === 0 && danger;
-    if (!due && (old < 0 || danger)) return false;
+    if (!due && (old < 0 || threat)) return false;
     const area = level === 'lahko' ? rnd() < 0.5 : near.length >= 3 || (have > 0 && me.towers.every((w) => !w || !towerOf(me, w.k).area));
     const k = era.towers[area ? 1 : 0], slot = me.towers.indexOf(null);
     const c = !due ? { t: 'sell', slot: old } : slot >= 0 && slot < me.slots ? { t: 'tower', slot, k } : { t: 'buySlot' };
     if ((c.t !== 'sell' || me.gold >= towerOf(me, k).cost * G) && tryDo(c)) return true;
-    return !danger;
+    return !threat;                                              // za stolp varčuje le, ko baza ni ogrožena
   }
 
   ai.think = (st) => {
@@ -85,7 +85,8 @@ export function createAi(side, persona, level, seed, opts = {}) {
     const me = st.sides[side], foe = st.sides[1 - side], era = ERAS[me.era], out = [];
     const tryDo = (c) => { c.side = side; if (check(st, c)) return false; out.push(c); return true; };
     const near = foe.units.filter((b) => b.x > st.lanes[b.lane].len - 3500);
-    const danger = near.length >= 2 && value(near) > value(me.units);
+    // threat: že ena enota pred bazo brez ustrezne obrambe → takoj pošlji, kar si lahko privoščiš; danger: večji naval (stolp, posebni napad).
+    const threat = near.length > 0 && value(near) > value([...me.units, ...me.queue]), danger = near.length >= 2 && value(near) > value(me.units);
 
     if (!opts.noEvolve && !check(st, { t: 'evolve', side })) {
       ai.evolveAt ||= st.t + L.evolve;
@@ -95,17 +96,17 @@ export function createAi(side, persona, level, seed, opts = {}) {
       const n = specialHits(st, side), low = me.base * 3 < me.maxBase;
       if (level === 'lahko' ? n >= 1 && rnd() < 0.2 : n >= L.hits || (level === 'tezko' && n >= 2 && (low || danger))) tryDo({ t: 'special' });
     }
-    if (!opts.noTowers && pressure(st.t) < 3 && towers(st, me, era, danger, near, tryDo)) return out;
+    if (!opts.noTowers && pressure(st.t) < 3 && towers(st, me, era, danger, threat, near, tryDo)) return out;
 
     // Skupina: zbere zlato za več enot, nato ga porabi do konca; v nevarnosti pošlje takoj.
     const unit = unitOf(me, era.units[0]).cost, broke = me.gold < unit * 1.2 * G;
     if (ai.spending) { if (broke && rnd() < (ai.sent ? chance : 0)) ai.spending = false; if (broke) ai.sent = false; }
-    else if (danger || me.gold >= unit * P.group * G) ai.spending = true;
+    else if (threat || me.gold >= unit * P.group * G) ai.spending = true;
     if (!ai.spending) return out;
-    // Za elito varčuje dlje (8 s ne zadošča), v nevarnosti pa namesto nje takoj pošlje navadno enoto.
-    const elite = ai.plan && UNITS[ai.plan].elite, drop = elite && danger && check(st, { t: 'train', side, u: ai.plan });
-    if (!ai.plan || drop || !era.units.includes(ai.plan) || st.t - ai.planAt > sec(elite ? 40 : 8)) { ai.plan = pick(st, danger); ai.planAt = st.t; }
-    if (L.bank && !danger && era.next && !opts.noEvolve && (era.next * G - me.xp) < L.bank * R.xpTime[me.era] * G) return out;   // tik pred novo dobo hrani zlato za boljše enote
+    // Za elito varčuje dlje (8 s ne zadošča), pred ogroženo bazo pa nobene enote ne čaka.
+    const elite = ai.plan && UNITS[ai.plan].elite, drop = ai.plan && !opts.only && threat && check(st, { t: 'train', side, u: ai.plan });
+    if (!ai.plan || drop || !era.units.includes(ai.plan) || st.t - ai.planAt > sec(elite ? 40 : 8)) { ai.plan = pick(st, threat); ai.planAt = st.t; }
+    if (L.bank && !threat && era.next && !opts.noEvolve && (era.next * G - me.xp) < L.bank * R.xpTime[me.era] * G) return out;   // tik pred novo dobo hrani zlato za boljše enote
     if (tryDo({ t: 'train', u: ai.plan })) { ai.plan = null; ai.n++; ai.sent = true; }
     return out;
   };

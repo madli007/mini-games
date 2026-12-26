@@ -238,4 +238,13 @@ export function laneWarsTests(test, { eq, ok }) {
       ok(n >= 4, `${l}: ${n} v 18 partijah`);
     }
   });
+
+  test('lane-wars: AI brani bazo že pred eno enoto in ne čaka na dražjo', () => {
+    for (const p in PERSONAS) for (const l in LEVELS) for (let k = 1; k <= 10; k++) {
+      const st = createState(), a = createAi(0, p, l, k); st.t = sec(100); st.sides[0].gold = 62 * G; st.sides[0].specialAt = st.t;
+      a.next = st.t; a.spending = false; a.plan = 'mamut'; a.planAt = st.t; spawn(st, 1, 'zelvar', 9700).hp = 1e6; st.sides[0].base = 1e6;
+      let n = 0; while (!st.sides[0].queue.length && !st.sides[0].units.length && n < 200) { step(st, a.think(st)); n++; }
+      ok(n < (l === 'lahko' ? 200 : 60), `${p} ${l}: ${n} korakov`);
+    }
+  });
 }
