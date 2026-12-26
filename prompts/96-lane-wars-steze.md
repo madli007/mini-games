@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Lane wars — več stez in zastava (6. del od 8)
 
-> **Stanje:** ⬜ čaka — predpogoj 95 — 6/8 serije (2v2 je ločen prompt 98)
+> **Stanje:** 🔁 nadomeščeno 26. 12. 2026 — **ne izvajaj**; gradivo za fazo 05 [načrta](lane-wars/NACRT.md). Kjer se razlikujeta, velja načrt (popravki: »Gradivo za poznejše faze«).
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/96-lane-wars-steze.md in ga v celoti izvedi.«**

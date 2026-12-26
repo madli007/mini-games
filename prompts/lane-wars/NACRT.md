@@ -1,137 +1,198 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** 📝 načrt napisan (21. 12. 2026) — 1. del (opcija 1) ima 8 promptov: 26, 92–98; nobeden še ni izveden.
-> 2. del (velika razširitev) je samo smer, brez promptov.
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **0/10**. **Na vrsti je [01 · prototip](01-prototip.md)**, za njim **odločitev A** (uporabnik).
+> Napisani so prompti za faze 01–04. Prompti za 05–10 se pišejo po sklopih, ko je prejšnji sklop izveden.
+>
+> Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
+> Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
 
-Ta dokument velja za vse prompte Lane wars. Vsak prompt serije ga prebere **najprej**, nato **zemljevid modulov** v `games/lane-wars/README.md` in samo tiste module v
-`games/lane-wars/`, ki jih spreminja (`CLAUDE.md`, »Varčno s kontekstom«), ter razdelke »Spoznanja« v svojem promptu. Kjer se koda razlikuje od načrta, velja koda,
-razlika pa gre v **dnevnik sprememb** na dnu.
+## Igra v treh stavkih
 
-Žanr: dve bazi na koncih steze, enote same korakajo in se bijejo, igralec z izkušnjami napreduje skozi dobe.
-**Ime, enote, ljudstva, grafika, zvok in sposobnosti so naši** — ne posnemamo nobene obstoječe igre (imena, videz
-enot, napisi, vrstni red enot, zvoki, zemljevidi).
+Dve bazi stojita na koncih steze, igralca pošiljata enote, ki same korakajo in se bijejo. Zbiraš vojsko, izbereš trenutek za napad
+in se odločaš, ali boš izkušnje porabil za novo dobo ali za posebno sposobnost. Od kamene dobe do vesolja, v 5–8 minutah.
 
----
+- **id / mapa:** `lane-wars` → `games/lane-wars/` (prototip: `prototypes/lane-wars/`)
+- **Igralci:** 1 proti AI, od faze 09 tudi 1v1 online. **2v2 ne bo** (odločitev uporabnika).
+- **Partija:** 5–8 minut, trda meja 10 minut.
+- **Ime, enote, ljudstva, grafika, zvok in sposobnosti so naši.** Ne posnemamo nobene obstoječe igre (imena, videz, napisi, vrstni red enot, zvoki, zemljevidi).
 
-## Cilj serije
+## Sprejete odločitve
 
-**1. del (opcija 1, 8 promptov):** iz preproste igre proti AI zrasti v »napredno« strateško igro: kampanja,
-trajne nadgradnje, ljudstva, dvoboj online, več stez, 2v2, grafika in zvok.
+| # | Odločitev | Kdo | Zakaj |
+|---|---|---|---|
+| O1 | Najprej prototip, nato odločitev uporabnika | načrt | tehnika ni vprašljiva, vprašljivo je, ali je boj zabaven |
+| O2 | **Brez 2v2** in brez priprave nanj (ni ekip in skupne baze) | uporabnik | enostavnejša simulacija, AI in omrežje |
+| O3 | Partija 5–8 min namesto 8–15 | načrt | telefon, ponavljanje, dnevni izziv |
+| O4 | Boj poteka v **treh vrstah**, ne v eni koloni | načrt | v eni koloni se bije samo prva enota, strelci za njo pa vsi hkrati |
+| O5 | Ukaz **Naprej / Drži** je v jedru igre | načrt | izbira trenutka za napad je odločitev med bojem |
+| O6 | Izkušnje so **skupne** za novo dobo in posebno sposobnost | načrt | sicer napredovanje ni odločitev |
+| O7 | Vsaka doba prinese **eno novo pravilo** | načrt | sicer so dobe samo večje številke |
+| O8 | Stolpov se **ne da poškodovati** in ne dosežejo sredine steze | načrt | preprosto pravilo, manj zastojev |
+| O9 | Steze in ljudstva pridejo **pred kampanjo** | načrt | vsaka od teh faz spremeni ravnovesje, bitke uglasimo enkrat |
+| O10 | Brez goljufanja: AI uporablja iste ukaze in vidi isto kot igralec | načrt | težavnost je hitrost in kakovost odločitev |
 
-**Vsak prompt pusti igro dokončano.** Igra je `live` že po 26. Vsak naslednji prompt doda zaokrožen kos.
-Ni gumbov »kmalu«, ni menijev za funkcije iz poznejših promptov. Serijo lahko ustaviš po katerem koli promptu.
+## Pravila igre
 
-## Tabela promptov (1. del)
+Številke so izhodišče. Prototip jih uglasi in izmerjene vrednosti zapiše v dnevnik; od takrat veljajo tiste.
 
-| # | Prompt | Cilj v enem stavku | Predpogoj | Na koncu deluje | Stanje | Commit |
+### Steza in boj
+- Steza ima položaje 0–10000 in **tri vrste** (`row` 0–2). Nova enota gre v vrsto, kjer je na njeni strani najmanj enot (pri izenačenju po vrsti 0, 1, 2).
+  Enote se ovirajo samo v svoji vrsti, zato se spredaj hkrati bijejo do tri na stran. Vrste so tudi globina v izrisu.
+- Enota napade **najbližjega nasprotnika v dosegu v kateri koli vrsti**; če ga ni, bazo. Izjeme določajo lastnosti enot (npr. ostrostrelec).
+- **Strelec** strelja čez svoje, doseg pa pokrije največ dve enoti pred njim v isti vrsti. Če strelci prevladajo, najprej zmanjšaj doseg, šele nato škodo.
+- **Razredi:** pehota premaga oklep, oklep premaga strelca, strelec premaga pehoto. Izhodišče je škoda ×1,5.
+  Množitelj sam ni dovolj: trikotnik se preverja s simulacijo pri **enako porabljenem zlatu**.
+- Največ 20 živih enot na stran. Enota višje dobe naredi +10 % škode na razliko dobe.
+
+### Naprej / Drži
+- **Naprej:** enote korakajo proti nasprotnikovi bazi. **Drži:** enote, ki še niso mimo zbirališča (2500 od svoje baze), se tam ustavijo in čakajo.
+  Enote, ki so že mimo, nadaljujejo; umika ni. Med menjavama mine vsaj 3 s. Od faze 05 velja ukaz za vsako stezo posebej.
+- Držanje ne sme biti zmagovalna strategija: stolpi segajo malo čez zbirališče, zaostritev (spodaj) pa kaznuje čakanje.
+
+### Zlato, izkušnje in dobe
+- **Zlato:** stalen dohodek in 25–30 % cene ubite enote. Višja nagrada je v poskusni simulaciji podaljšala igre.
+- **Izkušnje (XP v igri):** za uboje, škodo bazi, nekaj malega s časom in 20 % vrednosti **lastne izgubljene** enote, da ima zaostajajoči pot nazaj.
+- **Poraba XP je skupna:** nova doba ali posebna sposobnost. Sposobnost stane približno 40 % praga naslednje dobe in ima odmor vsaj 30 s.
+  V zadnji dobi gre XP samo še za sposobnost.
+- **Nova doba** zamenja celotno ponudbo enot in stolpov z novo, dražjo. Stare enote na stezi, v vrsti in postavljeni stolpi ostanejo. Baza dobi +HP.
+- **Vrsta proizvodnje:** do 5 enot, izdeluje se ena naenkrat; preklic vrne polno ceno.
+- **Stolpi:** 3 mesta (2 odklenjeni, tretje za zlato), doseg največ 3000 od svoje baze, prodaja vrne 50 %.
+
+### Dobe
+
+| Doba | Pehota · strelec · oklep · **elitna** | Novo pravilo | Sposobnost |
+|---|---|---|---|
+| Kamena | kijaš · pračar · želvar · **mamutji jezdec** | **Zalet:** po dovolj dolgem teku je prvi udarec dvojen | čreda zdrvi po stezi |
+| Srednji vek | mečevalec · lokostrelec · ščitonoša · **oklepni vitez** | **Ščit:** nosilec prestreže del strelov na enote za sabo | vrelo olje pred lastno bazo |
+| Smodnik | sabljač · mušketir · grenadir · **poljski top** | **Eksplozija:** škoda na območju kaznuje gnečo | topovska salva, trije udarci |
+| Moderna | pešak · ostrostrelec · oklepno vozilo · **tank** | **Kritje:** enote pri ukazu Drži dobijo manj škode od strelcev | topniški napad z dimom |
+| Vesolje | droid · laserski strelec · plazma ščitnik · **mech** | **Polje:** ščit se obnovi, če enota 3 s ni zadeta | orbitalni žarek drsi po stezi |
+
+Pravila so splošni mehanizmi v simulaciji (`traits` v `balance.js`), ne posebna koda za posamezno enoto. Novo pravilo nosita ena ali dve enoti
+dobe, ne vse. Vsaka doba ima dva stolpa: hiter in šibek ter počasen z območjem.
+
+### Konec igre in zaostritev
+- Igra se konča, ko baza (1000 HP) pade ali ko je izpolnjen cilj misije.
+- **Zaostritev od 5:00:** vsakih 30 s stolpi izgubijo 10 % škode, škoda enot bazam zraste za 20 %. **Dohodka ne zvišuj**, ker več zlata zastoj podaljša.
+- **Pri 10:00** zmaga stran z večjim deležem HP baze; pri izenačenju tista z več narejene škode bazi, sicer je neodločeno.
+
+## Arhitektura
+
+| Modul v `games/lane-wars/` | Vloga | Nastane | Razširijo |
+|---|---|---|---|
+| `balance.js` | vse številke in lastnosti enot | 02 | vsi |
+| `sim.js` | čista deterministična simulacija: `createState(opts)`, `step(st, ukazi)`, `hashState(st)` | 02 | 04, 05, 06, 07 |
+| `commands.js` | preverjanje ukazov, vrne `''` ali razlog | 02 | 04, 05 |
+| `mods.js` | spremembe pravil `{ target, stat, mul \| add }` ob `createState`, za vsako stran posebej | 02 | 04, 06, 07, 08 |
+| `ai.js` | AI kot generator ukazov; osebnost ločena od težavnosti | 02 | vsi |
+| `render.js`, `sprites.js`, `ui-bar.js`, `game.js` | izris, gumbi, zanka, vstop | 02 (osnovno) | 03, 10 |
+| `audio.js` | WebAudio sinteza | 03 | 10 |
+| `daily.js`, `cloud.js` | dnevni izziv; napredek online prek `shared/progress.js` | 04 | 05–08 |
+| `campaign.js`, `missions/*.json` | kampanja | 07 | |
+| `tech.js` | drevo | 08 | |
+| `net.js`, `mp.js`, `replay.js` | lockstep in posnetki | 09 | |
+
+- **Determinizem:** 20 korakov na sekundo, celoštevilska aritmetika, naključje samo iz semena v stanju. Stanje je čist JSON. Simulacija med igro ne bere ničesar zunaj stanja.
+- **Ukazi** `{ t, side, … }`: `train(unitId, lane)`, `cancel(slot)`, `tower(slot, towerId)`, `sell(slot)`, `buySlot`, `evolve`, `special(lane)`,
+  `stance(lane, mode)`; faza 04 doda `smith(cls)` in `mine`. Vrstni red v koraku je vrstni red seznama; nobena stran nima prednosti (test z zamenjavo strani).
+- **Pripravljeno že v 02, brez vmesnika:** `st.sides[0|1]` (vsaka ima svojo bazo), `st.lanes[]` z eno stezo in `unit.lane`, `side.faction = null`, `goals`
+  s privzetim `[{ t: 'baza' }]`, `mods`. Simulacija nikjer ne predpostavlja, da je stran 0 človek.
+- **Referenca:** `games/alu-obramba/` (`sim.js`, `balance.js`, `cloud.js`, `net.js`, `mp.js`, `versus.js`, `session.js`).
+
+## Faze
+
+Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popravijo po vsakem sklopu.
+
+| # | Faza | Cilj | Predpogoj | Na koncu mora delovati | Stanje | Commit |
 |---|---|---|---|---|---|---|
-| 1/8 | [26-lane-wars](../26-lane-wars.md) | Deterministična simulacija, 5 dob, enote, stolpi, sposobnosti, AI na 3 težavnostih, dnevni izziv | 01 ✅ | cela igra proti AI in dnevni izziv, `live` | ⬜ | |
-| 2/8 | [92-lane-wars-kampanja](../92-lane-wars-kampanja.md) | Kampanja s 5 poglavji (po dobah), misije z različnimi cilji, zvezdice, AI osebnosti | 26 | 20 bitk + 5 šefov, napredek online | ⬜ | |
-| 3/8 | [93-lane-wars-nadgradnje](../93-lane-wars-nadgradnje.md) | V igri kovačnica in rudnik, zunaj igre tehnološko drevo z valuto Znanje | 92 | globlja ekonomija v vsaki igri, drevo v kampanji in proti AI | ⬜ | |
-| 4/8 | [94-lane-wars-ljudstva](../94-lane-wars-ljudstva.md) | 3 ljudstva z bonusi in unikatnimi enotami, balans z matriko AI proti AI | 26 (92, 93 priporočena) | izbira ljudstva povsod, ljudstva v kampanji | ⬜ | |
-| 5/8 | [95-lane-wars-dvoboj](../95-lane-wars-dvoboj.md) | 1v1 online (lockstep), gledalci, liga tedna, posnetki iger | 26 (94 priporočen) | dvoboj s prijatelji, posnetki | ⬜ | |
-| 6/8 | [96-lane-wars-steze](../96-lane-wars-steze.md) | Zemljevidi z 2–3 stezami, zastava na sredini, AI na več stezah | 95 | strateška izbira steze v vseh načinih | ⬜ | |
-| 7/8 | [97-lane-wars-grafika](../97-lane-wars-grafika.md) | AI grafika z rezervo, Kenney zvoki, vodič, kozmetika v trgovini (neobvezen) | 26 (najbolje zadnji) | lepša igra, vodič za nove igralce | ⬜ | |
-| 8/8 | [98-lane-wars-2v2](../98-lane-wars-2v2.md) | 2v2 online: 4 strani, skupna baza, darilo zlata, boti kot soigralci | 96 | 2v2 s prijatelji ali z boti | ⬜ | |
+| **Sklop 1: prototip** | | | | | | |
+| 01 | [prototip](01-prototip.md) | boj, Naprej / Drži in skupne izkušnje z dvema dobama | — | cela partija proti AI na telefonu in namizju | ⬜ | |
+| | **⏸ Odločitev A** | nadaljuj / popravi / opusti | 01 | | | |
+| **Sklop 2: igra proti AI** | | | | | | |
+| 02 | [motor](02-motor.md) | prava simulacija, 5 dob, 3 težavnosti AI, orodje za ravnovesje | A = nadaljuj | cela partija čez 5 dob s preprosto grafiko, `"soon"` | ⬜ | |
+| 03 | [videz in občutek](03-videz.md) | izris dob, animacije, zvok, vmesnik, namigi | 02 | igra je videti in zveni dokončana, še `"soon"` | ⬜ | |
+| 04 | [ekonomija, dnevni izziv in objava](04-ekonomija-objava.md) | kovačnica, rudnik, dnevni izziv, hub | 03 | pogoj objave (spodaj) | ⬜ | |
+| | **⏸ Odločitev B** | objava; potrdi obseg faz 05–10 | 04 | | | |
+| **Sklop 3: vsebina** | | | | | | |
+| 05 | steze | zemljevidi z 2–3 stezami, zastava, AI na več stezah | B | 4 zemljevidi, ena steza nespremenjena | ⬜ | |
+| 06 | ljudstva | 3 ljudstva, 15 unikatnih enot, matrika AI proti AI | 05 | vsak par 45–55 % | ⬜ | |
+| 07 | kampanja | 5 poglavij, 20 bitk + 5 šefov, zvezdice | 06 | kampanja prehodna, napredek online | ⬜ | |
+| 08 | drevo | Znanje 📜, 3 veje, samo kampanja in igra proti AI | 07 | kampanja zmagljiva tudi brez drevesa | ⬜ | |
+| **Sklop 4: družba in dokončanje** | | | | | | |
+| 09 | dvoboj 1v1 | lockstep, gledalci, posnetki, liga tedna | 06 | dvoboj v dveh oknih, 0 razhajanj | ⬜ | |
+| 10 | grafika, zvok, vodič | AI slike z rezervo, Kenney zvoki, vodič, kozmetika | 07 (najbolje zadnja) | slike in rezerva enako igralni | ⬜ | |
 
-Priporočen vrstni red: 26 → 92 → 93 → 94 → 95 → 96 → 98 → 97 (97 je lahko tudi pred 98). Kjer predpogoj dopušča, je vrstni red lahko drugačen;
-prompt mora preveriti, kaj že obstaja, in se temu prilagoditi.
+Faze 05–08 posegajo v iste datoteke, zato tečejo po vrsti. 09 lahko pride pred 07, če je dvoboj bolj zaželen od kampanje; to je del odločitve B.
 
-**Najbolj vredni, če hočeš krajše:** 92 (kampanja), 93 (nadgradnje), 96 (več stez).
+**Pogoj objave (konec faze 04):** cela partija od prve do zadnje dobe, 3 težavnosti, dnevni izziv, telefon in namizje, `?offline=1`, konzola brez napak,
+cilji ravnovesja iz 02 držijo tudi s kovačnico in rudnikom, uporabnik potrdi. Do takrat je `"soon"` in **ne oddaja** v hub.
 
----
+**Če serijo ustaviš prej:** po 04 je igra cela, največ ji potem dodata 05 in 07.
 
-## Pravila igre (skupna vsem delom)
+## Odločitev A (po prototipu)
 
-Podrobno so v promptu 26. Na kratko:
-- Steza (ali več stez od 96), baza na vsakem koncu (1000 HP + po dobah). Igra se konča, ko baza pade (ali cilj misije v kampanji).
-- **Zlato:** pasivni dohodek + nagrada za uboj. **XP:** za uboje in škodo bazi; z XP napreduješ v naslednjo dobo.
-- **Dobe (5):** Kamena → Srednji vek → Smodnik → Moderna → Vesolje. Vsaka: 3 enote + 1 elitna, 2 stolpa, 1 posebna sposobnost.
-- **Razredi:** `pehota`, `strelec`, `oklep` s protiukrepi ×1,25 (tabela v `balance.js`). Višja doba dobi +10 % na razliko dob.
-- Stolpi: 3 mesta na bazi (2 odklenjeni), prodaja vrne 50 %.
-- Igra traja 8–15 min proti srednjemu AI.
+**Vprašanje:** ali je zanimivo izbirati, **kaj** poslati, **kdaj** napasti in **za kaj** porabiti izkušnje?
 
-## Arhitektura (pripravljena v 26 za vse dele)
+| Odločitev | Kdaj |
+|---|---|
+| **Nadaljuj** | po partiji sam začneš še eno in se spomniš trenutka, ko je tvoja odločitev obrnila igro |
+| **Popravi** (največ 2 kroga) | zamisel je dobra, motijo pa tempo, zastoji, nepreglednost ali ena prevladujoča enota |
+| **Opusti** | vedno pošiljaš isto in čakaš |
 
-Moduli v `games/lane-wars/` (26 jih ustvari, poznejši deli dodajajo):
-
-| Modul | Vloga | Kdo ga razširi |
-|---|---|---|
-| `balance.js` | vse številke: dobe, enote, stolpi, sposobnosti, ekonomija, protiukrepi | vsi |
-| `sim.js` | čista deterministična simulacija, brez DOM-a: `createState(opts)`, `step(st, ukazi)`, `hashState(st)` | vsi |
-| `commands.js` | validacija ukazov (`canTrain`, `canEvolve` …), vrne `''` ali razlog | 93, 94, 96 |
-| `mods.js` | modifikatorji: seznam `{ target, stat, mul \| add }`, uporabljeni ob `createState` | 92, 93, 94 |
-| `ai.js` | AI kot generator ukazov z istimi pravili kot igralec, osebnosti in težavnosti | vsi |
-| `daily.js` | seed → AI, modifikator, točkovanje | 94, 96 |
-| `campaign.js` + `missions/*.json` | kampanja (92) | 93, 94, 96 |
-| `tech.js` | tehnološko drevo (93) | 94 |
-| `net.js`, `mp.js` | lockstep (95) | 96, 98 |
-| `replay.js` | posnetki iz ukazov (95) | |
-| `render.js`, `sprites.js`, `audio.js`, `ui-bar.js`, `game.js` | izris, zvok, gumbi, vstop | vsi, 97 |
-| `cloud.js` | napredek online prek `shared/progress.js` (vzorec `games/skoki/cloud.js`) | 92, 93, 94 |
-
-**Odločitve, ki jih 26 pripravi, da poznejši deli ne zahtevajo predelave** (brez UI za njih, samo oblika podatkov):
-1. **Strani in ekipe:** `st.sides[]` (v 26 dve), vsaka z `team`; baza pripada ekipi (`st.bases[team]`). V 2v2 (98) so strani
-   štiri, ekipi dve. Vsak ukaz nosi `side`.
-2. **Steze:** `st.lanes[]` (v 26 ena), enota ima `lane`. Mesta za stolpe so vezana na stezo. 96 doda več stez.
-3. **Modifikatorji:** vse spremembe pravil (modifikator dneva, misija, tehnološko drevo, ljudstvo) gredo skozi **en**
-   mehanizem `mods`, ki se uporabi ob `createState` za vsako stran posebej. Simulacija med igro ne bere ničesar zunaj stanja.
-4. **Ljudstvo:** `side.faction` (v 26 `null` = osnovni nabor). Enote v `balance.js` imajo `id`, `age`, `class` in neobvezno
-   `faction`. 94 doda ljudstva kot podatke in mode.
-5. **Cilji igre:** `createState({ goals })`, privzeto `[{ t: 'baza' }]`. Simulacija ob vsakem koraku preveri cilje in
-   nastavi `st.result`. 92 doda druge cilje.
-6. **Determinizem:** fiksen korak 20 tickov/s, celoštevilska aritmetika (pozicije v enotah 0–10000 na stezo, HP celo
-   število), naključje samo iz seeda v stanju, brez `Math.random` in brez odvisnosti od FPS. Stanje je čist JSON
-   (posnetek = `JSON.stringify`). To potrebujejo testi, dnevni izziv, posnetki (95) in lockstep (95, 96).
-7. **Ukazi:** `{ t, side, … }`, npr. `train(unitId, lane?)`, `cancel(slot)`, `tower(slot, towerId)`, `sell(slot)`, `buySlot`,
-   `evolve`, `special`. 93 doda `smith(cls)`, `mine`. `step` jih izvede v vrstnem redu seznama.
-
-## Shranjevanje
-- **Online napredek** (pravilo repoja): zvezdice kampanje, Znanje in drevo, odklenjena ljudstva, dnevni poskus → `hub.loadSave` /
-  `hub.writeSave` prek `shared/progress.js`. `localStorage` je samo predpomnilnik. Lokalne so le nastavitve (zvok, hitrost, pogled).
-- Lastne tabele niso potrebne. Če 95 ali 96 res potrebuje svoje (npr. skupni posnetki), gredo v `supabase/games/lane-wars.sql`.
+Ob odločitvi povej še: ali si Drži res uporabljal, ali je partija prekratka ali predolga in katera enota je odveč.
+**Odločitev in razlog:** _(še ni)_
 
 ## Enaki pogoji
-- **Dnevni izziv, dvoboj 1v1, 2v2 in liga:** brez tehnološkega drevesa in brez trajnih nadgradenj. V igri so vsem na voljo
-  kovačnica, rudnik in vsa ljudstva.
-- **Kampanja in igra proti AI:** drevo velja (nastavitev »Brez drevesa« za čisto igro).
-- AI nikoli ne goljufa z zlatom ali informacijami; višja težavnost sme hitreje reagirati in bolje izbirati.
+- **Dnevni izziv, dvoboj in liga:** brez drevesa. Kovačnica, rudnik in vsa ljudstva so vsem na voljo.
+- **Kampanja in igra proti AI:** drevo velja, z nastavitvijo »Brez drevesa«.
 
-## Glavna tveganja in kje se preverijo
+## Shranjevanje
+- Zvezdice, Znanje in drevo, odklenjene enote in dnevni poskus: `hub.loadSave` / `hub.writeSave` prek `shared/progress.js`. Lokalne so samo nastavitve.
+- En zapis v `game_saves` ima največ 60 kB; shranjeni posnetki (09) gredo v svoj zapis (`slot`) in imajo preverjeno velikost.
+- Lastne tabele niso predvidene.
 
-| Tveganje | Kje | Kako |
+## Hub: pravila za vse faze
+- **Ključi dosežkov** samo `a–z`, `0–9`, `_`, `-` (baza druge zavrne), brez šumnikov.
+- **Štetje v nalogah:** en klic `hub.reportEvent` pomeni +1. Uboje pošlji z `{ times: Math.min(100, uboji) }`. Za »doseži dobo« uporabi `"cmp": "gte", "goal": 5` in `"target": 1`.
+- `value` je število; različna ljudstva imajo zato vsako svoje ime dogodka.
+
+## Tveganja
+
+| Tveganje | Preveri v fazi | Ukrep |
 |---|---|---|
-| Igra ni zabavna (»samo spamaš enote«) | 26 | AI proti AI, igra uporabnika; protiukrepi in stolpi morajo šteti |
-| Razhajanje simulacije med odjemalci | 26 (testi), 95 | isti hash po 5000 tickih, kopija stanja sredi igre |
-| Balans pri ljudstvih in drevesu | 93, 94 | matrika AI proti AI, razmerje zmag 45–55 % |
-| Zmogljivost na telefonu (več stez, 4 strani) | 26, 96, 98 | ≥ 40 FPS na telefonu, meritve v `PROGRESS.md` |
-| Preglednost na telefonu pri 2–3 stezah in 4 straneh | 96, 98 | posnetki zaslonov 375×812, steze kot stolpci |
+| Pošiljaš vedno isto | 01, 02 | mešana vojska mora premagati enovrstno; najprej doseg in število vrst, nato množitelj |
+| Zastoj na sredini ali pred bazo | 01, 02, 04 | delež iger do 10:00; nagrada za uboj, stolpi, zaostritev |
+| Drži je vedno ali nikoli prav | 01 | bot z valovi proti botu, ki samo napada |
+| Nova doba je vedno prva izbira | 01, 02 | bot »doba« proti botu »sposobnost« |
+| Tri vrste na telefonu niso pregledne | 01, 05 | posnetki 375×812; rezerva: manj živih enot |
+| Številni sistemi podrejo ravnovesje | 04–08 | isto orodje in isti cilji po vsaki fazi |
+| Razhajanje simulacije | 02, 09 | isti hash po 5000 korakih, kopija stanja sredi igre |
+| Zmogljivost telefona | 03, 05 | ≥ 40 sličic pri 2×20 enotah |
 
----
+Boti ne povedo, ali je igra zabavna. To povesta samo odločitvi A in B. Simulacije poganjaj **v enem procesu**, običajen zagon naj traja do ene minute.
 
-## 2. del: velika razširitev (samo smer, brez promptov)
+## Gradivo za poznejše faze
 
-Če se 1. del izkaže za zabavnega in ga igrate, se serija lahko nadaljuje kot **velika serija** v tej mapi
-(`prompts/lane-wars/01-…`, faze ne porabijo skupnih številk, pravila v `prompts/README.md`, »Velike serije«).
-Prompte piši sproti po 3–4 faze, šele ko je 1. del izveden, in najprej preberi dejansko kodo.
+Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt**. Popravki, ki jih upoštevaj:
 
-| Sklop | Faze (ocena) | Ideje |
+| Faza | Staro gradivo | Popravi |
 |---|---|---|
-| B. Globina | 4–5 | heroji/generali z nivoji in sposobnostmi, ukazi enotam (napad / drži / umik), formacije, ozemlje na stezi |
-| C. Vsebina | 3–4 | 4. ljudstvo, vmesne dobe, dogodki na stezi (vreme, nevtralne pošasti), zemljevidi z različnimi oblikami stez |
-| D. Kampanja 2 | 2–3 | zgodbena kampanja z izbirami, izzivi in mutatorji tedna |
-| E. Tekmovalno | 2–3 | sezone lige, turnirji v sobi, analiza posnetka (graf zlata, časovnica) |
-| F. Polish | 2–3 | animacije in delci, glasba, dostopnost, nastavitve |
-| G. Skupnost | 1–2 | urejevalnik misij, deljenje s kodo, misija tedna |
+| 05 | [96](../96-lane-wars-steze.md) | ne čaka na dvoboj; brez priprave na 4 strani; `stance` po stezah |
+| 06 | [94](../94-lane-wars-ljudstva.md) | ščit in zalet sta že pravili dob, unikatne enote potrebujejo druge posebnosti; `reportEvent` z ljudstvom kot vrednostjo ne deluje |
+| 07 | [92](../92-lane-wars-kampanja.md) | cilj »stolpi ne smejo pasti« odpade (O8), ostane karavana; bitke 3–7 min; najprej poglavje 1, nato ostala |
+| 08 | [93, del B](../93-lane-wars-nadgradnje.md) | del A je v fazi 04 |
+| 09 | [95](../95-lane-wars-dvoboj.md) | Gneča dvoboja nima; vzorec je samo Alu obramba; »padec stolpa« na časovnici odpade |
+| 10 | [97](../97-lane-wars-grafika.md) | zipi so v `kenney/` v korenu repoja (26. 12. 2026 je tam vseh pet naštetih) |
+| — | [26](../26-lane-wars.md) | nadomeščajo ga faze 01–04 |
+| — | [98](../98-lane-wars-2v2.md) | opuščeno, 2v2 ne bo |
 
-Skupaj približno 15–20 faz. Odločitev o 2. delu sprejme uporabnik po 1. delu; zapiši jo spodaj.
-
----
+**Zamisli za pozneje (brez faz):** heroji, formacije, vreme in nevtralne pošasti na stezi, četrto ljudstvo, mutator tedna, turnir v sobi, urejevalnik misij.
 
 ## Dnevnik sprememb
 
-Kaj se je med izvedbo izkazalo drugače, kot piše v načrtu (datum, prompt, sprememba).
-
-- 21. 12. 2026 — načrt napisan. Prompt 26 olajšan: 1v1 online prestavljen v 95.
-- 21. 12. 2026 — prompt 96 razdeljen na 96 (več stez) in 98 (2v2), ker bi en prompt posegel v simulacijo, AI in omrežje
-  hkrati in se med izvedbo večkrat kompaktiral. Dodano pravilo »Varčno s kontekstom« v `CLAUDE.md` (zemljevid modulov v README igre).
+- 21. 12. 2026 — prva različica: prompti 26 in 92–97; dvoboj prestavljen iz 26 v 95, 2v2 ločen v 98.
+- **26. 12. 2026 — načrt predelan** (po pregledu, brez izvedbe). Dodan prototip z odločitvijo, serija prestavljena v to mapo, 2v2 opuščen, steze in ljudstva pred kampanjo,
+  26 razdeljen na faze 02–04, partija skrajšana na 5–8 minut.
+  - Razlog za O4, O8 in zaostritev je groba simulacija pravil iz 26 z **izmišljenimi številkami enot** in preprostimi boti. Pri strelcih z dolgim dosegom in polno močjo je oklep
+    proti njim izgubil vse igre pri ×1,25 in pri ×1,75; pri kratkem dosegu je večinoma zmagal. Naključna bota sta v 98–100 % iger s stolpi ostala brez zmagovalca v 10 minutah.
+    To kaže tveganja, ne ravnovesja. Pravila treh vrst, Naprej / Drži, skupnih izkušenj in zaostritve **še niso preizkušena**.

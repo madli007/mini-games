@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Lane wars — grafika, zvok, vodič in kozmetika (7. del od 8, neobvezen)
 
-> **Stanje:** ⬜ čaka — predpogoj 26 (najbolje zadnji, po 92–96 in 98) — 7/8 serije
+> **Stanje:** 🔁 nadomeščeno 26. 12. 2026 — **ne izvajaj**; gradivo za fazo 10 [načrta](lane-wars/NACRT.md). Kjer se razlikujeta, velja načrt (popravki: »Gradivo za poznejše faze«).
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/97-lane-wars-grafika.md in ga v celoti izvedi.«**

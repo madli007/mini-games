@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Lane wars — dvoboj 1v1 online, liga in posnetki (5. del od 8)
 
-> **Stanje:** ⬜ čaka — predpogoj 26 (94 priporočen) — 5/8 serije
+> **Stanje:** 🔁 nadomeščeno 26. 12. 2026 — **ne izvajaj**; gradivo za fazo 09 [načrta](lane-wars/NACRT.md). Kjer se razlikujeta, velja načrt (popravki: »Gradivo za poznejše faze«).
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/95-lane-wars-dvoboj.md in ga v celoti izvedi.«**

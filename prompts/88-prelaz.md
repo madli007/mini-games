@@ -10,7 +10,7 @@
 > valovi, nadgradnje z vejami, prodaja, klic vala prej) so prosto uporabne. **Ime, svet, enote, sovražniki,
 > zemljevidi, grafika, napisi in zvok so naši**: ne posnemaj imen, likov, videza, zemljevidov, drevesa nadgradenj ali
 > besedil nobene obstoječe igre (Kingdom Rush, Bloons, Defense Grid …).
-> **Ni podvajanje:** Alu obramba (81–84) je mreža z vrstami, Lane wars (26) pošiljanje enot. Tu je pot z mesti za stolpe.
+> **Ni podvajanje:** Alu obramba (81–84) je mreža z vrstami, Lane wars (serija `lane-wars`) pošiljanje enot. Tu je pot z mesti za stolpe.
 > Tema: **gorski prelaz v Alpah**, branimo vas pod prelazom pred **Meglenim rojem** (bitja iz megle, kamna in ledu).
 > Brez krvi: zadeti sovražniki utripnejo, ob smrti razpadejo v meglo, kamenčke ali ledene kosmiče.
 

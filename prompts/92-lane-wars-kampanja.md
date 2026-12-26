@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Lane wars — kampanja (2. del od 8)
 
-> **Stanje:** ⬜ čaka — predpogoj 26 — 2/8 serije
+> **Stanje:** 🔁 nadomeščeno 26. 12. 2026 — **ne izvajaj**; gradivo za fazo 07 [načrta](lane-wars/NACRT.md). Kjer se razlikujeta, velja načrt (popravki: »Gradivo za poznejše faze«).
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/92-lane-wars-kampanja.md in ga v celoti izvedi.«**

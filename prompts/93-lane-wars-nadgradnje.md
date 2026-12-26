@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Lane wars — kovačnica, rudnik in tehnološko drevo (3. del od 8)
 
-> **Stanje:** ⬜ čaka — predpogoj 92 — 3/8 serije
+> **Stanje:** 🔁 nadomeščeno 26. 12. 2026 — **ne izvajaj**; del A je v fazi 04, del B je gradivo za fazo 08 [načrta](lane-wars/NACRT.md). Kjer se razlikujeta, velja načrt (popravki: »Gradivo za poznejše faze«).
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/93-lane-wars-nadgradnje.md in ga v celoti izvedi.«**

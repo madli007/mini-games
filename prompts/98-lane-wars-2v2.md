@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Lane wars — 2v2 online z boti (8. del od 8)
 
-> **Stanje:** ⬜ čaka — predpogoj 96 — 8/8 serije (lahko pred ali po 97)
+> **Stanje:** 🚫 opuščeno 26. 12. 2026 (odločitev uporabnika) — **ne izvajaj**; Lane wars ne bo imel 2v2 ([načrt](lane-wars/NACRT.md)).
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/98-lane-wars-2v2.md in ga v celoti izvedi.«**

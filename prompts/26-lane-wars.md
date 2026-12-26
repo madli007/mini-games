@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Lane wars skozi dobe (nova igra, 1. del od 8)
 
-> **Stanje:** ⬜ čaka — lahko takoj (predpogoj 01 je narejen) — 1/8 serije, sledijo 92–98
+> **Stanje:** 🔁 nadomeščeno 26. 12. 2026 — **ne izvajaj**; nadomeščajo ga faze 01–04 [načrta](lane-wars/NACRT.md). Kjer se razlikujeta, velja načrt (popravki: »Gradivo za poznejše faze«).
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/26-lane-wars.md in ga v celoti izvedi.«**

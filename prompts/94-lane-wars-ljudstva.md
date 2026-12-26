@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Lane wars — ljudstva (4. del od 8)
 
-> **Stanje:** ⬜ čaka — predpogoj 26 (92 in 93 priporočena) — 4/8 serije
+> **Stanje:** 🔁 nadomeščeno 26. 12. 2026 — **ne izvajaj**; gradivo za fazo 06 [načrta](lane-wars/NACRT.md). Kjer se razlikujeta, velja načrt (popravki: »Gradivo za poznejše faze«).
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/94-lane-wars-ljudstva.md in ga v celoti izvedi.«**

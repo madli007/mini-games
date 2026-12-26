@@ -3,7 +3,7 @@
 Vsak prompt se izvede v **novi seji** (delovna mapa `D:\Git\Brainstorm\mini-games`) z:
 **»Preberi prompts/NN-ime.md in ga v celoti izvedi.«**
 
-**Stanje:** ✅ narejeno · 🟡 delno · ⬜ čaka. Isto stanje je zapisano tudi na vrhu vsakega prompta.
+**Stanje:** ✅ narejeno · 🟡 delno · ⬜ čaka · 🔁 nadomeščeno z drugim promptom · 🚫 opuščeno (oboje: ne izvajaj). Isto stanje je zapisano tudi na vrhu vsakega prompta.
 Ideje brez prompta so v [`../PREDLOGI-IGER.md`](../PREDLOGI-IGER.md) (oznake ✅ 🟡 📝 ⬜ pri vsaki točki).
 Ideje za velike igre (večinoma 15–20 promptov, N1–N30) so v [`../PREDLOGI-VELIKE-IGRE.md`](../PREDLOGI-VELIKE-IGRE.md).
 Grafično impresivni demi (sence, svetloba, odsevi, sledenje žarkom) so v [`../TECH-DEMOS.md`](../TECH-DEMOS.md).
@@ -39,7 +39,6 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | Peščena ura | ⬜⬜⬜ 0/3 | [62-pescena-ura](62-pescena-ura.md) | **prvi** (1/3, sledita 63–64) | kinematografski platformer v slogu DOS Prince of Persia | veliko |
 | Grajske kleti | ⬜⬜ 0/2 | [65-kleti](65-kleti.md) | **prvi** (1/2, sledi 66) | raycaster v slogu Wolfenstein 3D, solo Pobeg iz kleti | veliko |
 | Hrčkov minigolf | ⬜ 0/1 | [10-minigolf](10-minigolf.md) | edini | minigolf na motorju Krogle, solo + do 10 (Minigolf 3D v Godotu je ločena igra, ✅ 80) | veliko |
-| Lane wars | ⬜⬜⬜⬜⬜⬜⬜⬜ 0/8 | [26-lane-wars](26-lane-wars.md) | **prvi** (1/8, sledijo 92–98, [načrt](lane-wars/NACRT.md)) | lane wars skozi dobe: simulacija, 5 dob, AI, dnevni izziv | veliko |
 | Tarče | ⬜ 0/1 | [27-tarce](27-tarce.md) | edini | aim trainer | srednje |
 | Obramba prelaza | ⬜⬜ 0/2 | [88-prelaz](88-prelaz.md) | **prvi** (1/2, sledi 89) | klasičen tower defense s potjo v Alpah: 6 stolpov z vejami, kampanja 8 zemljevidov, dnevni zemljevid | veliko |
 | Cesta čez prelaz | ⬜⬜ 0/2 | [90-cesta](90-cesta.md) | **prvi** (1/2, sledi 91) | psevdo-3D arkadna dirka: 6 slovenskih prog, promet, Etapna pot z razcepi, ghost, dnevna proga | veliko |
@@ -50,6 +49,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 |---|---|---|---|---|
 | Arkana za družbo | 3/5 ([načrt](arkana-druzba/NACRT.md)) | 104 ✅ → 99 ✅ → 100 ✅ → 103 ✅ → 101 draft (101 in 102 neodvisna) | TV, turnirski večer, draft, zgodbe kart, glasba (prompti 99–103) | veliko |
 | Nočna straža | 1/18 ([načrt](nocna-straza/NACRT.md)) | **čaka odločitev A** (uporabnik): nadaljuj / popravi / opusti | prototip je v `prototypes/nocna-straza/`; po »nadaljuj« je naslednji korak »napiši sklop 2 (faze 02–06)« | — |
+| Lane wars skozi dobe | 0/10 ([načrt](lane-wars/NACRT.md)) | [01 · prototip](lane-wars/01-prototip.md), nato odločitev A | prototip boja z dvema dobama; napisani so prompti 01–04 (do objave), sledijo steze, ljudstva, kampanja, drevo, dvoboj 1v1, grafika | srednje |
 | Vražja gostilna | 10/17 ([načrt](vrazja-gostilna/NACRT.md)) | [11 · plošča Klet](vrazja-gostilna/11-klet.md), nato po vrsti 12–13 | igra je v živo z dvanajstimi mini igrami; sledijo plošča Klet, gostje s kozmetiko in boti z značajem | srednje |
 
 ## Vsi prompti
@@ -81,7 +81,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 23 | [pinball-bozic-miza](23-pinball-bozic-miza.md) | Božični pinball: miza | 2/4 | ✅ | `47e79b6` | 22 ✅ |
 | 24 | [pinball-bozic-pravila](24-pinball-bozic-pravila.md) | Božični pinball: pravila | 3/4 | ✅ | `8a7efc4` | 23 ✅ |
 | 25 | [pinball-vec-igralcev](25-pinball-vec-igralcev.md) | Pinball za več igralcev (obe mizi) | 4/4 | ⬜ | | 22 ✅ |
-| 26 | [lane-wars](26-lane-wars.md) | Lane wars skozi dobe: deterministična simulacija, 5 dob, enote, stolpi, sposobnosti, AI (3 težavnosti, osebnosti), dnevni izziv, priprava za serijo ([načrt](lane-wars/NACRT.md)) | 1/8 | ⬜ | | 01 ✅ |
+| 26 | [lane-wars](26-lane-wars.md) | Lane wars skozi dobe: deterministična simulacija, 5 dob, enote, stolpi, sposobnosti, AI (3 težavnosti, osebnosti), dnevni izziv, priprava za serijo ([načrt](lane-wars/NACRT.md)) | 1/8 | 🔁 | | serija [lane-wars](lane-wars/NACRT.md) |
 | 27 | [tarce](27-tarce.md) | Tarče (aim trainer) | — | ⬜ | | 01 ✅ |
 | 28 | [ustavi-uro](28-ustavi-uro.md) | Ustavi uro | — | ✅ | `43c338d` | 01 ✅ |
 | 29 | [skoki-prave-skakalnice](29-skoki-prave-skakalnice.md) | Smučarski skoki: prave skakalnice | 2b | ✅ | `1b3a8ba` | 12 ✅ |
@@ -147,13 +147,13 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 89 | [prelaz-dvoboj](89-prelaz-dvoboj.md) | Obramba prelaza: lockstep, co-op 2–4 (skupna srca, svoje zlato), versus 1v1/2v2 s pošiljanjem sovražnikov, boti, TV in gledalci, pokrajina Ledenik (zemljevidi 9–12, Ledeni zmaj), neskončni način, Pohod tedna, kozmetika v trgovini | 2/2 | ⬜ | | 88 |
 | 90 | [cesta](90-cesta.md) | Cesta čez prelaz: psevdo-3D cesta na Canvas 2D (segmenti, klanci, predori, razcepi), arkadna vožnja s fiksnim korakom (ovinki, drsenje, podlage, trki), determinističen promet, 6 prog v JSON, Etapna pot (3 stopnje, odštevanje, 3 cilji), proga na čas z medaljami, ghost (`cesta_ghosts`), dnevna proga iz generatorja, prosta vožnja, avtopilot, nagib/dotik, zapečenje Kenney GLB v atlas, AI ozadja z rezervo, napredek online | 1/2 | ⬜ | | 01 ✅ |
 | 91 | [cesta-kariera-dirka](91-cesta-kariera-dirka.md) | Cesta čez prelaz: kariera (3 avti, 5 nadgradenj, gorivo ⛽, 4 prvenstva, 8 AI tekmecev z osebnostjo, izzivi), dirka v živo do 10 (prosojni avti, serija, prenos hosta, TV pogled, hupa), barve, nalepke, hupe in tablice v trgovini | 2/2 | ⬜ | | 90 |
-| 92 | [lane-wars-kampanja](92-lane-wars-kampanja.md) | Lane wars: kampanja 5 poglavij (4 bitke + šef), cilji misij, zvezdice, AI osebnosti, avtopilot, napredek online | 2/8 | ⬜ | | 26 |
-| 93 | [lane-wars-nadgradnje](93-lane-wars-nadgradnje.md) | Lane wars: kovačnica in rudnik med igro, tehnološko drevo (Znanje 📜, 3 veje) za kampanjo in igro proti AI | 3/8 | ⬜ | | 92 |
-| 94 | [lane-wars-ljudstva](94-lane-wars-ljudstva.md) | Lane wars: 3 ljudstva (Gorjani, Brodarji, Stepnjaki) z bonusi in 15 unikatnimi enotami, matrika AI proti AI | 4/8 | ⬜ | | 26 (92, 93 priporočena) |
-| 95 | [lane-wars-dvoboj](95-lane-wars-dvoboj.md) | Lane wars: dvoboj 1v1 online (lockstep, hash, prenos hosta), gledalci, liga tedna, posnetki iger z deljenjem | 5/8 | ⬜ | | 26 (94 priporočen) |
-| 96 | [lane-wars-steze](96-lane-wars-steze.md) | Lane wars: zemljevidi z 2–3 stezami, zastava na sredini, AI na več stezah, poglavje Razpotja | 6/8 | ⬜ | | 95 |
-| 97 | [lane-wars-grafika](97-lane-wars-grafika.md) | Lane wars: AI grafika z rezervo, Kenney zvoki, vodič in priročnik, kozmetika v trgovini (neobvezen) | 7/8 | ⬜ | | 26 (najbolje zadnji) |
-| 98 | [lane-wars-2v2](98-lane-wars-2v2.md) | Lane wars: 2v2 online (4 strani, skupna baza, darilo zlata, prevzem odsotnega), boti kot soigralci | 8/8 | ⬜ | | 96 |
+| 92 | [lane-wars-kampanja](92-lane-wars-kampanja.md) | Lane wars: kampanja 5 poglavij (4 bitke + šef), cilji misij, zvezdice, AI osebnosti, avtopilot, napredek online | 2/8 | 🔁 | | serija [lane-wars](lane-wars/NACRT.md) |
+| 93 | [lane-wars-nadgradnje](93-lane-wars-nadgradnje.md) | Lane wars: kovačnica in rudnik med igro, tehnološko drevo (Znanje 📜, 3 veje) za kampanjo in igro proti AI | 3/8 | 🔁 | | serija [lane-wars](lane-wars/NACRT.md) |
+| 94 | [lane-wars-ljudstva](94-lane-wars-ljudstva.md) | Lane wars: 3 ljudstva (Gorjani, Brodarji, Stepnjaki) z bonusi in 15 unikatnimi enotami, matrika AI proti AI | 4/8 | 🔁 | | serija [lane-wars](lane-wars/NACRT.md) |
+| 95 | [lane-wars-dvoboj](95-lane-wars-dvoboj.md) | Lane wars: dvoboj 1v1 online (lockstep, hash, prenos hosta), gledalci, liga tedna, posnetki iger z deljenjem | 5/8 | 🔁 | | serija [lane-wars](lane-wars/NACRT.md) |
+| 96 | [lane-wars-steze](96-lane-wars-steze.md) | Lane wars: zemljevidi z 2–3 stezami, zastava na sredini, AI na več stezah, poglavje Razpotja | 6/8 | 🔁 | | serija [lane-wars](lane-wars/NACRT.md) |
+| 97 | [lane-wars-grafika](97-lane-wars-grafika.md) | Lane wars: AI grafika z rezervo, Kenney zvoki, vodič in priročnik, kozmetika v trgovini (neobvezen) | 7/8 | 🔁 | | serija [lane-wars](lane-wars/NACRT.md) |
+| 98 | [lane-wars-2v2](98-lane-wars-2v2.md) | Lane wars: 2v2 online (4 strani, skupna baza, darilo zlata, prevzem odsotnega), boti kot soigralci | 8/8 | 🚫 | | opuščeno |
 | 99 | [arkana-tv](arkana-druzba/01-tv.md) | Arkana: TV način (miza na TV-ju, roke skrite), gledalci s kodo, telefon kot krmilnik, 1v1 in 2v2 ([načrt](arkana-druzba/NACRT.md)) | 7/11 | ✅ | 09a8da6 | 77 ✅, 104 ✅ |
 | 100 | [arkana-vecer](arkana-druzba/02-vecer.md) | Arkana: turnirski večer 3–10 igralcev z lastnimi decki (krožno, švicarski, izločanje), TV semafor, finale, podelitev ([načrt](arkana-druzba/NACRT.md)) | 8/11 | ✅ | 66e8a5a | 99 ✅ |
 | 101 | [arkana-draft](arkana-druzba/03-draft.md) | Arkana: draft »vzemi in podaj« (bot drafter, vadbeni offline, soba 2–8 kot različica sealed brez novih isker) | 9/11 | ⬜ | | 77 ✅ (idealno 99) |
@@ -164,6 +164,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | — | [vrazja-gostilna](vrazja-gostilna/NACRT.md) | Vražja gostilna: namizna igra z mini igrami za 2–8, vrag spreminja pravila, zadnji spremeni ploščo (velika serija, faze 01–10 narejene, objavljena; prompti 11–13 napisani) | 10/17 | 🟡 | `7f1bef6`, `c7d6cc7`, `1248d5b`, `4d83444` | 10 ✅ |
 | — | [optikova-hisa](optikova-hisa/NACRT.md) | Optikova hiša: escape room s štirimi lečami za 1–4, kampanja 12 sob, premešane sobe in dnevna soba (velika serija, objavljena) | 12/12 | ✅ | `d03dfcf`, `12d44a7`, `cc7187b`, `451282b`, `f82474d`, `05c8285`, `3df8c94`, `4c431ba`, `a9aa4b2`, `b5d4745`, `08e387f`, `db4c379`, `325a12a` | — |
 | — | [aluminijada](aluminijada/NACRT.md) | Aluminijada: potezna topniška bitka z uničljivim terenom za 1–10, 30 orožij, boti, sobe, kampanja, urejevalnik (velika serija; končana, v živo s 30 orožji, dvanajstimi prizorišči, celo kampanjo s 30 misijami in glasbo) | 17/17 | ✅ | `9b999bc`, `836a14f`, `cd1e60d`, `a24a51b`, `c171cef`, `f45e3ea`, `80d63a7`, `5d1b609`, `521f2e7`, `978cdea`, `4945cd0`, `4f5b442`, `c28696f`, `64af594`, `4a07f07`, `32cb8d0`, `d8e6a4e`, `0330d08`, `2cf01e1`, `1c852b4`, `fe8194f`, `d43beb6`, `92188ab`, `30e66b5`, `4c643f9` | — |
+| — | [lane-wars](lane-wars/NACRT.md) | Lane wars skozi dobe: pošiljanje enot po stezi čez 5 dob, Naprej / Drži, proti AI in 1v1 (velika serija; prompti 01–04 napisani, nadomešča 26 in 92–97, brez 2v2) | 0/10 | ⬜ | | — |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
 **Naslednja prosta številka: 105.**
