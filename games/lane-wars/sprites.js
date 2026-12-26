@@ -193,14 +193,23 @@ export function createSprites() {
 
 /** Sličica za gumbe (data URL), `kind` je 'unit' ali 'tower'. */
 const icons = new Map(); let iconSp = null;
+const slikane = new Map(); let sSlikami = false;       // ikone iz slik; dokler jih ni ali je izbrana klasična grafika, velja klasična sličica
 export function icon(kind, id, side = 0) {
   const key = kind + id + side;
+  if (sSlikami && slikane.has(key)) return slikane.get(key);
   if (!icons.has(key)) {
     if (!iconSp) { iconSp = createSprites(); iconSp.setScale(1.6); }
     const e = kind === 'unit' ? iconSp.unit(id, side, 'mir', 0) : iconSp.tower(id, side, 0);
     icons.set(key, crop(e.img).toDataURL());
   }
   return icons.get(key);
+}
+export const ikoneIzSlik = (da) => { sSlikami = da; };
+/** Ikono gumba nariše iz istih slik kot lik: risba(c) riše v okvir box v enotah lika. */
+export function naslikajIkono(kind, id, side, box, risba) {
+  const key = kind + id + side; if (slikane.has(key)) return;
+  if (!iconSp) { iconSp = createSprites(); iconSp.setScale(1.6); }
+  slikane.set(key, crop(iconSp.risba(null, box, risba).img).toDataURL());
 }
 function crop(cv) {
   const { width: W, height: H } = cv, d = cv.getContext('2d').getImageData(0, 0, W, H).data; let a = W, b = H, e = 0, f = 0;

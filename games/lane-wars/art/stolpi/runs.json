@@ -1,0 +1,21 @@
+[
+  {
+    "t": "2026-12-26 16:58",
+    "asked": [
+      "kamnomet",
+      "skalomet"
+    ],
+    "done": [
+      "kamnomet",
+      "skalomet"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 3,
+    "usage": {
+      "h5": 4,
+      "week": 2,
+      "reset": "2026-12-26T21:55:48.000Z"
+    }
+  }
+]

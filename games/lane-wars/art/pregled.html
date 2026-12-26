@@ -5,22 +5,24 @@ body{margin:0;background:#1b1e26;color:#eef1f6;font:15px system-ui;padding:12px}
 #o{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}button{font:inherit;padding:8px 12px;min-height:44px;border-radius:8px;border:1px solid #566;background:#2a2f3b;color:inherit;touch-action:manipulation}button[aria-pressed=true]{background:#2f74b8;border-color:#8fd0ff}
 canvas{display:block;width:100%;border-radius:8px;background:#d9c795}p{margin:4px 0;color:#b8c0cf}
 </style></head><body>
-<h1>Lane wars: liki kamene dobe</h1><p id="s">Nalagam …</p><div id="o"></div>
-<div id="v"></div>
+<h1>Lane wars: liki, baza in stolpi</h1><nav id="d"></nav><p id="s">Nalagam …</p><div id="o"></div>
+<canvas id="b"></canvas><div id="v"></div>
 <script type="module">
 import { LIKI } from './liki.js';
 import { zacasniList } from './zacasni.js';
 import { createSprites, SIDES, FRAMES } from '../sprites.js';
-import { createLutke, narisi, poljeZa } from '../lutke.js';
+import { createLutke, narisi, narisiStolp, poljeZa, POLJE_STOLPA } from '../lutke.js';
 import { createGibalec } from '../gibalec.js';
-import { NAPAD, PADEC, zamah } from '../gibi.js';
-import { UNITS, RULES } from '../balance.js';
+import { NAPAD, PADEC, STRELJA, stolpGib, zamah } from '../gibi.js';
+import { ERAS, UNITS, RULES, TOWERS } from '../balance.js';
+import { STOLPI } from './stolpi.js';
 
-const Q = new URLSearchParams(location.search), IMENA = ['kijas', 'pracar', 'zelvar', 'mamut'].filter((u) => LIKI[u] && (!Q.get('lik') || Q.get('lik') === u));
+const Q = new URLSearchParams(location.search), DOBA = Math.max(0, Math.min(4, (+Q.get('doba') || 1) - 1)), IMENA = (UNITS[Q.get('lik')] ? [Q.get('lik')] : ERAS[DOBA].units).filter((u) => LIKI[u] && (!Q.get('lik') || Q.get('lik') === u));
 const GIBI = { mir: 'Mirovanje', hoja: 'Hoja', napad: 'Napad', prehod: 'Hoja → napad', zadetek: 'Zadetek', padec: 'Padec' };
 const st = { hitrost: +(Q.get('hitrost') || 1), stran: +(Q.get('stran') || 0), velikost: Q.get('velikost') || 'velika', deli: Q.get('deli') || 'slike', okostje: Q.get('okostje') === '1' };
 const pravi = createLutke(SIDES), zac = createLutke(SIDES); for (const u of IMENA) zac.nastavi(u, zacasniList(LIKI[u]));
-await pravi.pripravi(IMENA);
+document.getElementById('d').innerHTML = ERAS.map((e, i) => `<a href="?doba=${i + 1}" style="color:#8fd0ff;display:inline-block;padding:10px">${e.name}</a>`).join('');
+await Promise.all([pravi.pripravi(IMENA), pravi.pripraviBazo(DOBA), ...ERAS[DOBA].towers.map((k) => pravi.pripraviStolp(k))]);
 document.getElementById('s').textContent = `Slike: ${IMENA.filter((u) => pravi.ima(u)).map((u) => UNITS[u].name).join(', ') || 'jih ni, prikazani so začasni deli'}.`;
 const lutke = (u) => (st.deli === 'slike' && pravi.ima(u) ? pravi : zac), sprites = createSprites();
 let c, zamrznjen = null, cas = 0, zadnji = 0;
@@ -53,6 +55,7 @@ function eden(u, gib, t, x, y, k) {
   c.restore();
 }
 function risi(t, trak) {
+  if (!trak) baza(t);
   const W = document.getElementById('v').clientWidth, d = Math.min(2, devicePixelRatio || 1);
   IMENA.forEach((u, n) => {
     const cv = platna[n], elita = UNITS[u].elite, k = st.velikost === 'telefon' ? 1.08 : elita ? 1.9 : 2.6, gibi = Object.keys(GIBI), celica = st.velikost === 'telefon' ? (elita ? 125 : 90) : elita ? 235 : 200, na = Math.max(1, Math.floor(W / celica)), casi = trak && trak.casi, vseh = casi ? casi.length : gibi.length, vrst = Math.ceil(vseh / na), vh = (elita ? 112 : 88) * k + 34;
@@ -60,6 +63,14 @@ function risi(t, trak) {
     for (let i = 0; i < vseh; i++) { const gib = casi ? trak.gib : gibi[i], x = (i % na + 0.45) * (W / na), y = (Math.floor(i / na) + 1) * vh - 24; c.fillStyle = '#c4ad74'; c.fillRect(i % na * (W / na), y, W / na, 24); eden(u, gib, casi ? casi[i] : t, x, y, k); c.fillStyle = '#332a1c'; c.font = '13px system-ui'; c.textAlign = 'center'; c.fillText(casi ? `${Math.round(casi[i])} ms` : GIBI[gib], x, y + 18); }
   });
 }
+/** Baza dobe s stolpoma: spodnji in zgornji strelja, sredina je prazna polica. */
+function baza(t) {
+  const cv = document.getElementById('b'), slika = pravi.baza(DOBA, st.stran); if (!slika || Q.get('lik')) { cv.style.display = 'none'; return; }
+  const d = Math.min(2, devicePixelRatio || 1), k = 1.6; cv.width = 260 * k * d; cv.height = 210 * k * d; cv.style.width = 260 * k + 'px'; const c = cv.getContext('2d'); c.scale(k * d, k * d); sprites.setScale(k * d);
+  c.translate(st.stran ? 230 : 30, 200); c.scale(st.stran ? -1 : 1, 1); c.drawImage(slika.img, slika.x, slika.y, slika.w, slika.h);
+  [0, null, 1].forEach((n, i) => { const id = ERAS[DOBA].towers[n ?? 0], D = pravi.stolp(id, st.stran); if (!D) return; const j = n === null ? -1 : Math.round(Math.min(STRELJA, t % (TOWERS[id].cd * 50)) / 30), e = sprites.risba(`stolp${id}${st.stran}:${j}`, POLJE_STOLPA, (q) => narisiStolp(q, STOLPI[id], D, n !== null && stolpGib(STOLPI[id], j * 30))); c.drawImage(e.img, 66 + e.x, -62 - 40 * i + e.y, e.w, e.h); });
+}
+window.baza = baza;
 /** Za pregled sličic: window.trak('hoja', od, korak, n) zamrzne gib ob zaporednih časih. */
 window.trak = (gib, od = 0, korak = 40, n = 12) => { g.pocisti(); zamrznjen = gib ? { gib, casi: Array.from({ length: n }, (_, i) => od + i * korak) } : null; risi(cas, zamrznjen); };
 function okvir(now) { cas += Math.min(100, now - zadnji) * st.hitrost; zadnji = now; if (!zamrznjen) risi(cas); requestAnimationFrame(okvir); }

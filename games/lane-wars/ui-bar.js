@@ -96,8 +96,8 @@ export function createBar({ order, keys, pause, side = 0 }) {
     html($('gold'), `🪙 ${gold}<small>+${incomeOf(s, st.t)}/s</small>`); html($('xp'), `✨ ${E.next ? `${xp}<small>/ ${E.next}</small>` : xp}`);
     const q = s.queue.map((x, i) => { const d = unitOf(s, x.u); return `<button data-n="${i}" aria-label="Prekliči: ${d.name}"><img src="${icon('unit', x.u)}" alt="">${i ? '' : `<em style="width:${Math.round(20 * (1 - x.left / d.build)) * 5}%"></em>`}</button>`; }).join('');
     html($('queue'), q || '<small>vrsta je prazna</small>');
-    if (era !== s.era) {
-      era = s.era; pick(-1);
+    if (era !== s.era) { era = s.era; pick(-1); $('units')._h = null; }
+    {
       html($('units'), E.units.map((u, i) => { const d = unitOf(s, u), tr = Object.keys(d.traits || {}).map((t) => TRAITS[t]).join(' '); return `<button data-n="${i}" class="${d.elite ? 'elite' : ''}" aria-label="${d.name}, ${CLASS[d.cls]}, ${d.cost} zlata"><span class="pic"><img src="${icon('unit', u)}" alt="">${sign(d.cls, d.elite ? '#ffd45e' : '#dff1ff')}</span><b>${d.name}</b><strong>🪙 ${d.cost}</strong><small class="ok">${tr ? `${tr} · ` : ''}×1,5 ${sign(BEATS[d.cls], '#b9c1d0')}</small><small class="why"></small></button>`; }).join(''));
     }
     [...$('units').children].forEach((b, i) => { const why = check(st, { t: 'train', side, u: E.units[i] }); cls(b, 'no', why); html(b.lastChild, why ? short(why, unitOf(s, E.units[i]).cost, s.gold / G) : ''); });

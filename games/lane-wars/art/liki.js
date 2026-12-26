@@ -53,4 +53,54 @@ export const LIKI = {
     },
     sloji: [['noga', 'nogaZ', 'zadajD', 'd', true], ['noga', 'nogaS', 'spredajD', 'b', true], ['noga', 'nogaZ', 'zadaj', 'c'], ['noga', 'nogaS', 'spredaj', 'a'], ['telo', 'telo'], ['ud', 'glava', 'vrat', 'gl'], ['jezdec', 'jezdec', 'sedlo'], ['kopje', 'kopje', 'rama']],
   },
+  // ---- srednji vek ----
+  mecevalec: {
+    merilo: 15.2, polje: [-52, -80, 104, 88], poljeH: [-26, -64, 74, 72], poljeP: [-84, -70, 128, 82],
+    okostje: { kolk: 17.1, ra: 0.7, rb: 0, rama: [-1.6, -13], rama2: [3.2, -13], kolkA: [-1, 0], kolkB: [1.6, 0] },
+    deli: {
+      telo: { izrez: [137, 57, 311, 561], sklep: [280, 585] },
+      roka: { izrez: [532, 80, 351, 407], sklep: [582, 402] },
+      roka2: { izrez: [119, 663, 148, 288], sklep: [202, 706] },
+      nogaA: { izrez: [419, 647, 155, 315], sklep: [480, 697], koleno: 800, glezenj: 905, tla: 955, debelo: 94 },
+      nogaB: { izrez: [711, 646, 153, 316], sklep: [766, 697], koleno: 800, glezenj: 905, tla: 955, debelo: 94 },
+    },
+    sloji: [['ud', 'roka2', 'rama2', 'rb'], ['noga', 'nogaB', 'kolkB', 'b'], ['noga', 'nogaA', 'kolkA', 'a'], ['telo', 'telo'], ['ud', 'roka', 'rama', 'ra']],
+  },
+  lokostrelec: {
+    merilo: 16, polje: [-34, -64, 74, 72], poljeH: [-34, -62, 70, 70], poljeP: [-40, -66, 112, 80], izmet: [20, -31],
+    okostje: { kolk: 19.4, ra: 0.5, rb: 0.2, rama: [0.6, -13], rama2: [-1.6, -17.5], kolkA: [-1.2, 0], kolkB: [1.6, 0], dlan: 15.6, dlan2: [3.6, 4.5], lok: [12.8, -15.8, 15.8], seze: 7 },
+    deli: {
+      telo: { izrez: [105, 46, 369, 565], sklep: [305, 578] },
+      roka: { izrez: [571, 50, 335, 539], sklep: [620, 320] },
+      roka2: { izrez: [143, 704, 227, 146], sklep: [275, 742] },
+      nogaA: { izrez: [518, 610, 129, 363], sklep: [574, 655], koleno: 780, glezenj: 905, tla: 966, debelo: 68 },
+      nogaB: { izrez: [756, 610, 130, 363], sklep: [812, 655], koleno: 780, glezenj: 905, tla: 966, debelo: 68 },
+    },
+    sloji: [['noga', 'nogaB', 'kolkB', 'b'], ['ud', 'roka', 'rama', 'ra'], ['noga', 'nogaA', 'kolkA', 'a'], ['telo', 'telo'], ['tetiva', null], ['ud', 'roka2', 'rama2', 'rb']],
+  },
+  scitonosa: {
+    merilo: 15.2, polje: [-46, -76, 100, 84], poljeH: [-32, -62, 70, 70], poljeP: [-34, -66, 112, 80],
+    okostje: { kolk: 17.5, ra: 0, rb: 0.75, rama: [-5.8, -16], scit: [14, -7], kolkA: [-3, 0], kolkB: [3.4, 0] },
+    deli: {
+      telo: { izrez: [161, 52, 311, 541], sklep: [320, 560] },
+      scit: { izrez: [608, 79, 281, 505], sklep: [751, 330], vecji: 0.85 },
+      roka: { izrez: [71, 622, 355, 327], sklep: [138, 848] },
+      nogaA: { izrez: [512, 617, 169, 347], sklep: [574, 675], koleno: 800, glezenj: 895, tla: 955, debelo: 104, vecji: 0.95 },
+      nogaB: { izrez: [743, 616, 172, 347], sklep: [806, 675], koleno: 800, glezenj: 895, tla: 955, debelo: 104, vecji: 0.95 },
+    },
+    sloji: [['noga', 'nogaB', 'kolkB', 'b'], ['noga', 'nogaA', 'kolkA', 'a'], ['telo', 'telo'], ['scit', 'scit', 'scit'], ['ud', 'roka', 'rama', 'rb']],
+  },
+  vitez: {
+    merilo: 8, razpon: 1, polje: [-56, -100, 146, 108], poljeH: [-50, -100, 122, 108], poljeP: [-54, -94, 146, 108],
+    okostje: { kolk: 30.8, glava: 0.4, kr: -0.5, vrat: [19.5, -9], sedlo: [2, -18.5], rama: [-2.4, -10.5], spredaj: [16, 0], spredajD: [20, 0], zadaj: [-17, 0], zadajD: [-13, 0] },
+    deli: {
+      telo: { izrez: [64, 140, 536, 315], sklep: [380, 365] },
+      glava: { izrez: [630, 94, 329, 366], sklep: [728, 405] },
+      nogaS: { izrez: [59, 575, 98, 350], sklep: [105, 625], koleno: 755, glezenj: 865, tla: 915, debelo: 62, vecji: 0.85 },
+      nogaZ: { izrez: [183, 572, 110, 353], sklep: [238, 625], koleno: 755, glezenj: 865, tla: 915, debelo: 62, vecji: 0.85 },
+      jezdec: { izrez: [297, 510, 219, 414], sklep: [415, 775] },
+      kopje: { izrez: [513, 674, 464, 97], sklep: [546, 712] },
+    },
+    sloji: [['noga', 'nogaZ', 'zadajD', 'd', true], ['noga', 'nogaS', 'spredajD', 'b', true], ['noga', 'nogaZ', 'zadaj', 'c'], ['noga', 'nogaS', 'spredaj', 'a'], ['ud', 'glava', 'vrat', 'gl'], ['telo', 'telo'], ['jezdec', 'jezdec', 'sedlo'], ['kopje', 'kopje', 'rama']],
+  },
 };

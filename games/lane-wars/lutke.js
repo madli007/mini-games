@@ -1,8 +1,10 @@
 // LANE WARS — lutke.js: liki iz delov — naloži sliko z deli (art/), pobarva stran, razreže nogo na tri člene in nariše držo iz gibi.js. Manjkajoča slika = klasični izris.
 import { LIKI } from './art/liki.js';
+import { STOLPI } from './art/stolpi.js';
 import { LIKI_IMAGES } from './art/liki/img/index.js';
+import { STOLPI_IMAGES } from './art/stolpi/img/index.js';
 import { ZGRADBE_IMAGES } from './art/zgradbe/img/index.js';
-import { noga } from './gibi.js';
+import { HOJA, kolk, noga } from './gibi.js';
 
 const BAZA = { x: -26, y: -184, w: 128, h: 188 };         // kam gre slika baze v enotah lika (izhodišče: rob steze pri tleh)
 const R = 6;                                           // delovna ločljivost delov: točk na enoto lika
@@ -37,6 +39,7 @@ export function razrezi(list, L, side) {
       s.l1 = J[1]; s.l2 = J[2] - J[1]; s.pete = (a.tla - a.glezenj) * u;
       s.cleni = [[-99, J[1], 0], [J[1], J[2], J[1]], [J[2], 99, J[2]]].map(([od, do_, o]) => clen(s, od, do_, o, sir));
     }
+    if (a.brez) { const [bx, by, rx, ry] = a.brez, p = platno(cv.width, cv.height), g = p.getContext('2d'); g.drawImage(cv, 0, 0); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.ellipse((bx - x) * k, (by - y) * k, rx * k, ry * k, 0, 0, TAU2); g.fill(); s.prazen = p; }
     deli[ime] = s;
   }
   return deli;
@@ -62,23 +65,47 @@ export function narisi(c, L, D, P) {
   for (const [vrsta, del, sklep, p, temno] of L.sloji) {
     const s = D[del], [jx, jy] = (sklep && o[sklep]) || [0, 0];
     c.save();
-    if (temno) c.filter = 'brightness(0.72)';
+    if (temno || P.tema) c.filter = `brightness(${(temno ? 0.72 : 1) * (1 - 0.6 * (P.tema || 0))})`;
     if (vrsta === 'telo') { naTelo(); put(s); }
     else if (vrsta === 'noga') {
-      const H = [P.hx + jx * Math.cos(P.nag) - jy * Math.sin(P.nag), P.hy + jx * Math.sin(P.nag) + jy * Math.cos(P.nag)], n = noga(H[0], H[1], jx * (L.razpon ?? 0) + P[p + 'x'], P[p + 'y'] - s.pete, s.l1, s.l2);
+      const H = kolk(L, P, [jx, jy]), n = noga(H[0], H[1], jx * (L.razpon ?? 0) + P[p + 'x'], P[p + 'y'] - s.pete, s.l1, s.l2);
       const cl = (i, x, y, k) => { c.save(); c.translate(x, y); c.rotate(k); put(s.cleni[i]); c.restore(); };
       cl(2, n.ax, n.ay, P[p + 'k']); cl(1, n.kx, n.ky, Math.atan2(n.ay - n.ky, n.ax - n.kx) - Math.PI / 2); cl(0, H[0], H[1], Math.atan2(n.ky - H[1], n.kx - H[0]) - Math.PI / 2);
     } else if (vrsta === 'ud') { naTelo(); c.translate(jx + (P[p + 'x'] || 0), jy); c.rotate(P[p]); put(s); }
     else if (vrsta === 'scit') { naTelo(); c.translate(jx + P.sx, jy + P.sy); c.rotate(P.sk); put(s); }
     else if (vrsta === 'jezdec') { naTelo(); c.translate(jx + P.jx, jy + P.jy); c.rotate(P.jz); put(s); }
     else if (vrsta === 'kopje') { naTelo(); c.translate(o.sedlo[0] + P.jx, o.sedlo[1] + P.jy); c.rotate(P.jz); c.translate(jx, jy); c.rotate(P.kr); c.translate(P.kx, 0); put(s); }
-    else if (vrsta === 'praca') { // vrvici in kamen sta tanka, zato ju riše koda
+    else if (vrsta === 'kolo') { c.translate(P.hx + jx, jy); c.rotate(P.kot); put(s); }
+    else if (vrsta === 'cev') { naTelo(); c.translate(jx, jy + (P.ky || 0)); c.rotate(P.kz); c.translate(P.cx, 0); put(s); }
+    else if (vrsta === 'kupola') { naTelo(); c.translate(jx, jy + P.ky); put(s); }
+    else if (vrsta === 'gosenica') { // trak riše koda, da se členi premikajo z vožnjo
+      const [x0, x1, r] = o.trak, k = HOJA[p].r * Math.PI / 6; c.translate(P.hx, 0); c.lineJoin = 'round';
+      const trak = () => { c.beginPath(); c.roundRect(x0, -2 * r, x1 - x0, 2 * r - 1, r); }; trak(); c.fillStyle = '#23262e'; c.fill(); trak(); c.lineWidth = 4.4; c.strokeStyle = '#15171d'; c.stroke(); trak(); c.lineWidth = 2.8; c.strokeStyle = '#6a6f78'; c.setLineDash([k * 0.68, k * 0.32]); c.lineDashOffset = P.kot * HOJA[p].r; c.stroke(); c.setLineDash([]);
+    } else if (vrsta === 'zar') { // žar na ustju pred strelom
+      if (P.zar > 0.02) { naTelo(); c.translate(jx + P.rax, jy); c.rotate(P[p]); for (const [r, col] of [[7, '#8ff3ff66'], [4.6, '#8ff3ff'], [2.6, '#ffffff']]) { c.fillStyle = col; c.beginPath(); c.arc(o.ustje, 0, r * P.zar * (o.zar || 1), 0, 7); c.fill(); } }
+    } else if (vrsta === 'granata') {
+      if (P.kamen > 0.5) { naTelo(); c.translate(jx, jy); c.rotate(P.ra); for (const [x, y, r, col] of [[o.dlan, -4, 5, '#15171d'], [o.dlan, -4, 4, '#3a3f4a'], [o.dlan - 1.3, -5.4, 1.3, '#8d96a5'], [o.dlan + 2.4, -8.6, 1.5, '#ffb03a']]) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } }
+    } else if (vrsta === 'tetiva') { // tetiva in puščica: od koncev loka do dlani druge roke
+      naTelo(); const vrti = (x, y, k, X, Y) => [X + x * Math.cos(k) - y * Math.sin(k), Y + x * Math.sin(k) + y * Math.cos(k)], [rx, ry] = o.rama, [zx, zy] = o.rama2;
+      const [ax, ay] = vrti(o.lok[0], o.lok[1], P.ra, rx, ry), [bx, by] = vrti(o.lok[0], o.lok[2], P.ra, rx, ry), dl = vrti(...o.dlan2, P.rb, zx + P.rbx, zy), sr = [(ax + bx) / 2, (ay + by) / 2], m = [0, 1].map((i) => sr[i] + (dl[i] - sr[i]) * P.nateg);
+      c.lineCap = 'round'; for (const [w, col] of [[1.8, '#15171d'], [0.8, '#f3ead2']]) { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.moveTo(ax, ay); c.lineTo(...m); c.lineTo(bx, by); c.stroke(); }
+      if (P.kamen > 0.5 && P.nateg > 0.5) { const e = vrti(o.dlan + 5, 0, P.ra, rx, ry); for (const [w, col] of [[2.6, '#15171d'], [1.2, '#d9b27c']]) { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.moveTo(...m); c.lineTo(...e); c.stroke(); } c.fillStyle = '#e9eef5'; c.beginPath(); c.arc(e[0], e[1], 1.1, 0, 7); c.fill(); }
+    } else if (vrsta === 'praca') { // vrvici in kamen sta tanka, zato ju riše koda
       naTelo(); c.translate(jx, jy); c.rotate(P.ra); c.translate(o.dlan, 0); c.rotate(P.pr - P.ra - P.nag); c.lineCap = 'round';
       for (const [w, col] of [[2.6, '#15171d'], [1.2, '#d9b27c']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(5.5, -2, 11, 0); c.moveTo(0, 0); c.quadraticCurveTo(5.5, 2, 11, 0); c.stroke(); }
       for (const [r, col] of P.kamen > 0.5 ? [[3.8, '#15171d'], [2.9, '#b4bac4']] : [[2.4, '#15171d'], [1.5, '#8f5f36']]) { c.fillStyle = col; c.beginPath(); c.arc(11, 0, r, 0, 7); c.fill(); }
     }
     c.restore();
   }
+  c.restore();
+}
+
+/** Stolp S iz delov D; brez G (gib orožja iz gibi.js) nariše samo polico za prazno mesto. */
+export const POLJE_STOLPA = [-74, -46, 130, 88];
+export function narisiStolp(c, S, D, G) {
+  const put = (s, cv = s.cv) => c.drawImage(cv, s.x, s.y, s.w, s.h);
+  c.save(); c.translate(...S.os); put(D.polica);
+  if (G) { c.rotate(G.k); c.translate(G.x, 0); if (S.tip === 'rocica') c.scale(1, -1); put(D.orozje, G.kamen ? D.orozje.cv : D.orozje.prazen); }
   c.restore();
 }
 
@@ -94,6 +121,13 @@ export function createLutke(sides, slike = LIKI_IMAGES) {
     async pripraviBazo(era) {
       const id = `doba${era + 1}-baza`; if (!Object.hasOwn(ZGRADBE_IMAGES, id) || baze.has(era)) return;
       try { const im = await nalozi(new URL(`art/zgradbe/img/${id}.webp?v=${ZGRADBE_IMAGES[id].v}`, import.meta.url).href); baze.set(era, sides.map((s) => { const cv = platno(im.width * 0.75, im.height * 0.75), c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(im, 0, 0, cv.width, cv.height); return { img: pobarvaj(cv, s), ...BAZA }; })); } catch { /* ostane klasična */ }
+    },
+    stolp: (k, side) => deli.get('stolp-' + k)?.[side],
+    /** Naloži sliko stolpa; brez nje ostane klasičen. */
+    async pripraviStolp(k) {
+      const id = 'stolp-' + k; if (caka.has(id) || !STOLPI[k] || !Object.hasOwn(STOLPI_IMAGES, k)) return caka.get(id) || false;
+      caka.set(id, nalozi(new URL(`art/stolpi/img/${k}.webp?v=${STOLPI_IMAGES[k].v}`, import.meta.url).href).then((im) => { deli.set(id, sides.map((s) => razrezi(im, STOLPI[k], s))); return true; }, () => false));
+      return caka.get(id);
     },
     ima: (u) => deli.has(u),
     deli: (u, side) => deli.get(u)?.[side],

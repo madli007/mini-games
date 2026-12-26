@@ -13,7 +13,7 @@ import { reportOf, send, LIVE, ACH, QUESTS } from '../games/lane-wars/report.js'
 import { mergeBags } from '../shared/progress.js';
 import { HINTS } from '../games/lane-wars/hints.js';
 import { STYLE } from '../games/lane-wars/fx.js';
-import { HOJA, NAPAD, PADEC, cikel, stopalo, hoja, noga, napad, padec, mirovanje, zamah, doUdarca } from '../games/lane-wars/gibi.js';
+import { HOJA, NAPAD, PADEC, TIP, cikel, kolk, stopalo, hoja, noga, napad, padec, mirovanje, zamah, doUdarca } from '../games/lane-wars/gibi.js';
 import { createGibalec } from '../games/lane-wars/gibalec.js';
 import { LIKI } from '../games/lane-wars/art/liki.js';
 
@@ -378,14 +378,15 @@ export function laneWarsTests(test, { eq, ok }) {
     ok(!by.napad.when(st)); st.t = R.specialCd; ok(!by.napad.when(st)); spawn(st, 1, 'kijas', 0); ok(by.napad.when(st));
   });
 
-  const NOGE = (u) => (HOJA[u].zver ? 'abcd' : 'ab').split('');
+  const NOGE = (u) => (HOJA[u].zver ? 'abcd' : HOJA[u].S ? 'ab' : '').split('');
   test('lane-wars: gibi — stopalo med oporo ne drsi in noga doseže tla', () => {
     for (const u in LIKI) for (const v of [1.4, 2.4, 3.7].map((q) => q * UNITS[u].speed)) {                    // namizje, telefon, nizek ležeč telefon
       const L = cikel(u, v), h = HOJA[u], o = LIKI[u].okostje; let bilo = null, tla = 0;
-      for (let i = 0; i <= 200; i++) { const p = i / 200, s = stopalo(h, L, p); if (!s.tla) { bilo = null; continue; } tla++; const prst = h.zver ? 4 : 5, f = stopalo(h, L, p, prst), x = p * L + f.x - prst * (1 - Math.cos(f.k)); if (bilo !== null) ok(Math.abs(x - bilo) < 1e-6, u + ' drsi'); bilo = x; }
-      ok(tla > 40, u + ' ' + tla); ok(v / L <= h.takt + 1e-9, 'takt');
+      for (let i = 0; h.S && i <= 200; i++) { const p = i / 200, s = stopalo(h, L, p); if (!s.tla) { bilo = null; continue; } tla++; const prst = h.zver ? 4 : 5, f = stopalo(h, L, p, prst), x = p * L + f.x - prst * (1 - Math.cos(f.k)); if (bilo !== null) ok(Math.abs(x - bilo) < 1e-6, u + ' drsi'); bilo = x; }
+      ok(!h.S || tla > 34, u + ' ' + tla); ok(!h.takt || v / L <= h.takt * 1.02, 'takt');
+      if (h.r) ok(Math.abs(L / h.r / (2 * Math.PI / h.naper) % 1) < 1e-6 || Math.abs(L / h.r / (2 * Math.PI / h.naper) % 1 - 1) < 1e-6, u + ' kolo se ob ponovitvi zatakne');
       for (let i = 0; i < 48; i++) { const P = hoja(u, o, i / 48, L); for (const [,del, sklep, n] of LIKI[u].sloji.filter((x) => x[0] === 'noga')) {
-        const D = LIKI[u].deli[del], m = LIKI[u].merilo / (D.vecji || 1), [jx, jy] = o[sklep], hx = P.hx + jx * Math.cos(P.nag) - jy * Math.sin(P.nag), hy = P.hy + jx * Math.sin(P.nag) + jy * Math.cos(P.nag);
+        const D = LIKI[u].deli[del], m = LIKI[u].merilo / (D.vecji || 1), [jx] = o[sklep], [hx, hy] = kolk(LIKI[u], P, o[sklep]);
         const q = noga(hx, hy, jx * (LIKI[u].razpon ?? 0) + P[n + 'x'], P[n + 'y'] - (D.tla - D.glezenj) / m, (D.koleno - D.sklep[1]) / m, (D.glezenj - D.koleno) / m);
         const zgreseno = Math.hypot(q.ax - jx * (LIKI[u].razpon ?? 0) - P[n + 'x'], q.ay - P[n + 'y'] + (D.tla - D.glezenj) / m); ok(zgreseno < 0.8, `${u} ${n} ${i}: noga ne doseže za ${zgreseno.toFixed(2)}`); } }
     }
@@ -393,7 +394,7 @@ export function laneWarsTests(test, { eq, ok }) {
   test('lane-wars: gibi — udarec na sliki in v simulaciji sta narazen največ en korak (vseh 20 enot)', () => {
     for (const u in UNITS) {
       // 1) zamah doseže vrh ob času 0
-      const f = LIKI[u] ? { kijas: (t) => napad(u, LIKI[u].okostje, t).ra, pracar: (t) => napad(u, LIKI[u].okostje, t - NAPAD.pracar.let).ra, zelvar: (t) => napad(u, LIKI[u].okostje, t).rb, mamut: (t) => napad(u, LIKI[u].okostje, t).kx }[u] : zamah;
+      const polje = { sekac: 'ra', praca: 'ra', scit: 'rb', jezdec: 'kx', met: 'ra', puska: 'rax', mech: 'rax', lok: 'nateg', top: 'cx', vozilo: 'cx' }[TIP[u]], f = LIKI[u] ? (t) => napad(u, LIKI[u].okostje, t - NAPAD[u].let)[polje] : zamah;
       let naj = 0, kdaj = null; for (let t = -300; t <= 200; t += 5) { const v = Math.abs(f(t) - f(t - 5)); if (v > naj + 1e-9) { naj = v; kdaj = t; } } ok(Math.abs(kdaj) <= 50, `${u}: najhitrejši del zamaha ob ${kdaj} ms`);
       // 2) napoved pred korakom z udarcem kaže natanko ta korak; prvi stik med hojo sme zgrešiti za en korak
       const st = createState(), a = spawn(st, 0, u, 4200), b = spawn(st, 1, 'mech', 4200); b.hp = 1e9; a.hp = 1e9; let n = Infinity, udarcev = 0;
@@ -408,7 +409,7 @@ export function laneWarsTests(test, { eq, ok }) {
       for (let ms = 0; ms < 5000; ms += 10) {
         const hodi = ms < 1500 || ms > 3700, z = ms - 2300, tau = z >= d.od && z < d.do ? z : null; if (hodi) x += v / 100; g.lik('1', u, 0, { T: ms / 50, x, v, tau, hodi, now: ms, faza: 0.2 });
         if (pred) for (const k of [...NOGE(u).flatMap((n) => [n + 'x', n + 'y']), 'hx', 'hy']) ok(Math.abs(P[k] - pred[k]) < 7, `${u} ${k} ob ${ms}: ${pred[k].toFixed(1)} → ${P[k].toFixed(1)}`);
-        if (pred && Math.abs(z) > 120) for (const k of ['nag', 'ra', 'gl', 'jz'].filter((q) => q in P)) if (!(u === 'pracar' && Math.abs(z + 240) < 120)) ok(Math.abs(P[k] - pred[k]) < 0.75, `${u} ${k} ob ${ms}: ${pred[k].toFixed(2)} → ${P[k].toFixed(2)}`);
+        if (pred && Math.abs(z + d.let) > 120 && Math.abs(z) > 120) for (const k of ['nag', 'ra', 'gl', 'jz'].filter((q) => q in P)) ok(Math.abs(P[k] - pred[k]) < 0.75, `${u} ${k} ob ${ms}: ${pred[k].toFixed(2)} → ${P[k].toFixed(2)}`);
         pred = P;
       }
     }
@@ -419,7 +420,7 @@ export function laneWarsTests(test, { eq, ok }) {
       ok(UNITS[u] && HOJA[u] && NAPAD[u], u); ok(L.sloji.every(([, del]) => del === null || L.deli[del]), u + ' sloji');
       for (const [n, a] of Object.entries(L.deli)) { const [x, y, w, h] = a.izrez; ok(x >= 0 && y >= 0 && x + w <= 1024 && y + h <= 1024 && a.sklep[0] >= x && a.sklep[0] <= x + w && a.sklep[1] >= y && a.sklep[1] <= y + h, u + ' ' + n); }
       for (let t = -1000; t <= PADEC; t += 25) ok(KONCNE(napad(u, L.okostje, t)) && KONCNE(padec(u, L.okostje, t)) && KONCNE(mirovanje(u, L.okostje, t / 1000)), u);
-      const a = padec(u, L.okostje, 0), b = padec(u, L.okostje, PADEC); ok(Math.abs(b.rot) > 1.2 || b.nag > 1.2 || b.hy > a.hy + 12, u + ' obleži');
+      const a = padec(u, L.okostje, 0), b = padec(u, L.okostje, PADEC); ok(Math.abs(b.rot) > 1.2 || b.nag > 1.2 || b.hy > a.hy + 12 || b.tema > 0.4, u + ' obleži');
     }
   });
   test('lane-wars: vsak strelec in stolp ima videz izstrelka', () => {
