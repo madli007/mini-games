@@ -111,9 +111,13 @@ if (on('vzorci')) {
 
 if (on('enote')) {
   // Težko brez ene enote proti Težko z vsemi: čez 50 % pomeni, da enota škodi tistemu, ki jo kupuje.
-  const out = [];
-  for (const u in UNITS) out.push([u, rate((s, k, i) => createAi(s, types[(i >> 1) % 3], 'tezko', k, { ban: [u] }), (s, k, i) => createAi(s, types[(i >> 1) % 3], 'tezko', k), 200 * Q)]);
-  row(out.every((x) => x[1] <= 53), 'Zmage Težko brez enote', out.map((x) => x.join(' ')).join(' · '), '≤ 53');
+  // Enota, ki je AI skoraj ne kupi, se tako ne da izmeriti (rezultat je samo šum), zato je izpisana posebej.
+  const all = Object.keys(UNITS), out = [], bought = {}, before = games;
+  const seen = (a) => ({ think(st) { const c = a.think(st); for (const x of c) if (x.t === 'train') bought[x.u] = (bought[x.u] || 0) + 1; return c; } });
+  for (const u of all) out.push([u, rate((s, k, i) => createAi(s, types[(i >> 1) % 3], 'tezko', k, { ban: [u] }), (s, k, i) => seen(createAi(s, types[(i >> 1) % 3], 'tezko', k)), 200 * Q)]);
+  const per = (u) => (bought[u] || 0) / (games - before), rare = all.filter((u) => per(u) < 0.2), main = out.filter((x) => !rare.includes(x[0]));
+  row(main.every((x) => x[1] <= 53), 'Zmage Težko brez enote', main.map((x) => x.join(' ')).join(' · '), '≤ 53');
+  console.log(`   ni merljivo, ker jih Težko skoraj ne kupi (na partijo): ${rare.map((u) => `${u} ${per(u).toFixed(2)}`).join(' · ') || '—'}`);
 }
 if (games) console.log(`${games} partij, ${(simMs / games).toFixed(1)} ms na partijo (${(1000 * simMs / steps).toFixed(1)} µs na korak), skupaj ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 // Vzorčna partija: hash se spremeni, če se spremeni simulacija, številka ali AI (faze samo z videzom ga morajo ohraniti).

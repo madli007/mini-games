@@ -47,7 +47,7 @@ export function createAi(side, persona, level, seed, opts = {}) {
   const chance = P.wave ? L.wave[1] : L.wave[0];
   const ai = { side, persona, level, plan: null, planAt: 0, next: 1 + Math.floor(rnd() * 20), n: 0, spending: rnd() >= chance, evolveAt: 0 };
 
-  function pick(st) {
+  function pick(st, danger) {
     const me = st.sides[side], foe = st.sides[1 - side], era = ERAS[me.era];
     if (opts.only) return era.units.find((u) => UNITS[u].cls === opts.only[ai.n % opts.only.length] && !UNITS[u].elite);
     const list = opts.ban ? era.units.filter((u) => !opts.ban.includes(u)) : era.units;
@@ -58,7 +58,8 @@ export function createAi(side, persona, level, seed, opts = {}) {
       const d = UNITS[u];
       let v = L.counter * (theirs[BEATS[d.cls]] - 0.8 * theirs[BEATEN_BY[d.cls]]) + L.mix * (L.want[d.cls] - mine[d.cls]) + rnd() * L.noise;
       if (d.cls === 'strelec' && mine.strelec > 0.5) v -= L.mix * 1.25;          // strelci brez ovire spredaj padejo
-      if (d.elite) v += me.units.length >= 3 ? L.elite : -0.6;
+      if (d.elite && danger) v -= 9;                                             // v stiski ni časa za varčevanje
+      else if (d.elite) v += me.units.length >= 3 ? L.elite : -0.6;
       if (d.cls === 'strelec' && !me.units.some((a) => UNITS[a.u].cls !== 'strelec')) v -= L.wall;
       if (v > top) { top = v; best = u; }
     }
@@ -101,7 +102,9 @@ export function createAi(side, persona, level, seed, opts = {}) {
     if (ai.spending) { if (broke && rnd() < (ai.sent ? chance : 0)) ai.spending = false; if (broke) ai.sent = false; }
     else if (danger || me.gold >= unit * P.group * G) ai.spending = true;
     if (!ai.spending) return out;
-    if (!ai.plan || !era.units.includes(ai.plan) || st.t - ai.planAt > sec(8)) { ai.plan = pick(st); ai.planAt = st.t; }
+    // Za elito varčuje dlje (8 s ne zadošča), v nevarnosti pa namesto nje takoj pošlje navadno enoto.
+    const elite = ai.plan && UNITS[ai.plan].elite, drop = elite && danger && check(st, { t: 'train', side, u: ai.plan });
+    if (!ai.plan || drop || !era.units.includes(ai.plan) || st.t - ai.planAt > sec(elite ? 40 : 8)) { ai.plan = pick(st, danger); ai.planAt = st.t; }
     if (L.bank && !danger && era.next && !opts.noEvolve && (era.next * G - me.xp) < L.bank * R.xpTime[me.era] * G) return out;   // tik pred novo dobo hrani zlato za boljše enote
     if (tryDo({ t: 'train', u: ai.plan })) { ai.plan = null; ai.n++; ai.sent = true; }
     return out;

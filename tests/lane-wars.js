@@ -225,4 +225,17 @@ export function laneWarsTests(test, { eq, ok }) {
     }
     ok(w <= 4, `${w}/12`);
   });
+
+  test('lane-wars: AI elito tudi res kupi, ne samo načrtuje', () => {
+    const T = Object.keys(PERSONAS);
+    for (const l in LEVELS) {
+      let n = 0;
+      for (let i = 0; i < 18; i++) {
+        const a = createAi(0, T[i % 3], l, i * 7 + 1), think = a.think;
+        a.think = (st) => { const c = think(st); n += c.filter((x) => x.t === 'train' && UNITS[x.u].elite).length; return c; };
+        playMatch(a, createAi(1, T[(i / 3 | 0) % 3], l, i * 7 + 2));
+      }
+      ok(n >= 4, `${l}: ${n} v 18 partijah`);
+    }
+  });
 }
