@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Pot v svetišče — dvoboj, party do 10, ghosti, nove preizkušnje (2. del)
 
-> **Stanje:** ⬜ čaka — predpogoj 56 ✅ (spoznanja spodaj dopolnjena)
+> **Stanje:** 🚫 opuščeno 26. 12. 2026 (odločitev uporabnika) — ne izvajaj
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/57-svetisce-dvoboj.md in ga v celoti izvedi.«**

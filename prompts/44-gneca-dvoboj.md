@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Gneča — dvoboj 1v1 online, 2v2, Tovarna in Zima, trgovina (2. del)
 
-> **Stanje:** ⬜ čaka — lahko takoj (predpogoj 40 je narejen)
+> **Stanje:** 🚫 opuščeno 26. 12. 2026 (odločitev uporabnika) — ne izvajaj
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/44-gneca-dvoboj.md in ga v celoti izvedi.«**

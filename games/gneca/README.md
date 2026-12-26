@@ -4,7 +4,7 @@ Mobilni »crowd« strelec: spodaj je tvoj **top**, ki strelja majhne tekače. Ti
 se spopadejo s **sovražno hordo** in podrejo **sovražni stolp** na vrhu steze. Kampanja z 20 nivoji v dveh
 sklopih (Puščava, Kanjon s šefom), **delavnica** z nadgradnjami in **dnevni nivo** s fiksnimi nadgradnjami.
 
-- Prompt: [`prompts/40-gneca.md`](../../prompts/40-gneca.md) (1. del). Dvoboj, 2v2, nova sklopa in trgovina: `prompts/44-gneca-dvoboj.md`.
+- Prompt: [`prompts/40-gneca.md`](../../prompts/40-gneca.md) (1. del). 2. del (dvoboj, 2v2, nova sklopa, trgovina; prompt 44) je opuščen.
 - Three.js **0.160.0** (importmap kot Krogla). Nebo in okolje za odseve uvozi iz `../krogla/render/sky.js`.
 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
