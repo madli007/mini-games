@@ -12,11 +12,15 @@ export const power = (s) => s.units.reduce((n, u) => { const d = unitOf(s, u.u);
 export function createTally(side = 0) {
   const sent = {}, causes = {}, worth = {}, types = new Map();
   const plus = (o, k, n) => { o[k] = (o[k] || 0) + n; };
+  let built = 0;
   return {
     sent, causes, worth,
+    /** Koliko stolpov je stran postavila. */
+    get built() { return built; },
     add(evs, st) {
       for (const e of evs) {
         if (e.e === 'spawn' && e.side === side) { plus(sent, e.u, 1); types.set(e.id, e.u); }
+        else if (e.e === 'tower' && e.side === side) built++;
         else if (e.e === 'death' && e.side === side) plus(causes, e.by, 1);
         else if (e.e === 'death' && UNITS[e.by]) plus(worth, e.by, unitOf(st.sides[e.side], e.u).cost);
         else if (e.e === 'attack' && e.side === side && !e.to && types.has(e.id)) {

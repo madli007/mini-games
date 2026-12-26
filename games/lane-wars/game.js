@@ -1,5 +1,5 @@
 // LANE WARS — game.js: vstop (hub, meni, izbira težavnosti in osebnosti), zanka s pavzo in ×1/×2, konec igre z rezultati.
-// Naslov: ?ai=napadalec|zbiralec|stolpar&tezavnost=lahko|srednje|tezko začne takoj · ?debug=1 orodja za preizkušanje. V hub še ne oddaja (faza 04).
+// Naslov: ?ai=napadalec|zbiralec|stolpar&tezavnost=lahko|srednje|tezko začne takoj · ?debug=1 orodja za preizkušanje. Oddaja v hub je do objave izklopljena (report.js).
 import { hub, ui } from '../../shared/hub.js';
 import * as S from '../../shared/storage.js';
 import { ERAS, G, TPS } from './balance.js';
@@ -13,6 +13,9 @@ import { createAudio } from './audio.js';
 import { createMoments, nameOf } from './moments.js';
 import { createHints } from './hints.js';
 import { createTally, clock } from './stats.js';
+import { dailyOf, dailyScore } from './daily.js';
+import { createTries, startCloud } from './cloud.js';
+import { reportOf, send, LIVE } from './report.js';
 
 const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.search), DEBUG = Q.get('debug') === '1';
 const CATCH_UP = 10000;                              // po skritem zavihku nadoknadi največ toliko ms, nato počaka na igralca
@@ -23,6 +26,7 @@ const store = () => S.save('lane-wars:nastavitve', { ...set, speed: Math.min(2, 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const view = createView($('cv'), { calm }), audio = createAudio(set.muted), moments = createMoments({ banner: $('banner'), field: $('field'), feed: $('feed') }, audio);
 let st = null, ai = null, pending = [], paused = true, acc = 0, lastT = 0, tally = createTally(), round = 0;
+let cloud = null, daily = null, tries = null;                      // daily = { …dailyOf, at: začetek poskusa, ki šteje (0 = vadba), score }; tries pride po prijavi v hub
 
 for (const t of ['pointerdown', 'keydown']) addEventListener(t, audio.wake);
 
@@ -66,7 +70,7 @@ function frame(now) {
       if (left < 5) { view.events(evs, now); moments.react(evs, st); }                      // nadoknada zadnje korake pokaže, prejšnjih ne
     }
     bar.update(st); hints.update(st);
-    if (st.over) { hints.stop(); const n = round; setTimeout(() => { if (n === round) finish(); }, calm ? 1200 : 2600); } else if (gone > CATCH_UP) pause(true, 'Igra te je počakala. Nadaljuj z ▶');
+    if (st.over) { hints.stop(); settle(); const n = round; setTimeout(() => { if (n === round) finish(); }, calm ? 1200 : 2600); } else if (gone > CATCH_UP) pause(true, 'Igra te je počakala. Nadaljuj z ▶');
     if (DEBUG) debugInfo();
   }
   view.draw(st, st.over ? 1 : Math.min(1, acc * TPS / 1000), now);
@@ -74,13 +78,32 @@ function frame(now) {
 
 // ---------- zasloni ----------
 const screen = (on) => { $('over').classList.toggle('on', !!on); document.body.classList.toggle('lw-menu', on === 'menu'); };
-function start() {
+/** day: dnevni izziv tega dne; brez njega navadna partija proti izbranemu nasprotniku. */
+function start(day = null) {
   store(); round++;
-  const seed = 1 + Math.floor(Math.random() * 1e6);
-  st = createState({ seed }); ai = createAi(1, set.persona, set.level, seed);
+  const seed = 1 + Math.floor(Math.random() * 1e6), run = round;
+  daily = day ? { ...dailyOf(day), at: DEBUG ? 0 : tries.begin(day), score: 0 } : null;
+  if (daily?.at) cloud?.flush();
+  st = createState(daily ? daily.opts : { seed }); ai = daily ? createAi(1, daily.persona, daily.level, daily.seed) : createAi(1, set.persona, set.level, seed);
   pending = []; acc = 0; tally = createTally(); paused = false; $('pause').textContent = '⏸'; $('msg').classList.remove('on');
-  $('foeName').textContent = `${PERSONAS[set.persona].name} · ${LEVELS[set.level].name.toLowerCase()}`;
+  $('foeName').textContent = daily ? `${PERSONAS[daily.persona].name} · dnevni` : `${PERSONAS[set.persona].name} · ${LEVELS[set.level].name.toLowerCase()}`;
   view.reset(); moments.reset(); bar.reset(); screen(false); bar.update(st); hints.start(set.hints);
+  if (daily) { say(`${daily.mod.icon} ${daily.mod.name}: ${daily.mod.text}`, true); setTimeout(() => { if (run === round && !paused) $('msg').classList.remove('on'); }, 4500); }
+}
+/** Takoj ob koncu: vpiše dnevni poskus in odda partijo (oddaja je do objave izklopljena). */
+function settle() {
+  let counts = false;
+  if (daily) { daily.score = dailyScore(st); counts = daily.counted = !!tries?.finish(daily.day, daily.at, daily.score); if (counts) cloud?.flush(); }
+  if (!DEBUG) send(hub, reportOf(st, tally, daily ? daily.level : set.level, daily && { day: daily.day, score: daily.score, counts }, daily?.era || 0));
+}
+const points = (n) => `${n.toLocaleString('sl')} točk`;
+function drawDaily() {
+  const el = $('daily'); if (!el) return;
+  if (!tries) { el.innerHTML = '<h2>Dnevni izziv</h2><p class="hint">Nalagam …</p>'; return; }
+  const day = hub.dailySeed(), d = dailyOf(day), t = tries.get(day);
+  el.innerHTML = `<h2>Dnevni izziv</h2><p><b>${d.mod.icon} ${d.mod.name}.</b> ${d.mod.text} Velja za oba.</p><p class="hint">${PERSONAS[d.persona].name} · ${LEVELS[d.level].name.toLowerCase()} · začetek: ${ERAS[d.era].name.toLowerCase()}. ${!t ? 'Šteje samo prvi poskus, porabi se ob začetku.' : t.done ? `Današnji poskus: <b>${points(t.score)}</b>.` : 'Današnji poskus je porabljen, ni bil dokončan.'}</p>
+    <button class="go" data-daily="${day}">${t ? 'Vadi današnji izziv' : 'Začni dnevni izziv'}</button><div id="board"></div>`;
+  if (LIVE) ui.leaderboard($('board'), { tabs: [{ label: 'Danes', seed: day }], title: '', limit: 5, format: points });
 }
 const list = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${nameOf(k).toLowerCase()} ${n}`).join(', ') || '—';
 const opts = (o, kind) => `<div class="opts">${Object.entries(o).map(([k, a]) => `<button data-${kind}="${k}" aria-pressed="${set[kind] === k}">${a.name}</button>`).join('')}</div><p class="hint">${o[set[kind]].desc}</p>`;
@@ -90,9 +113,9 @@ function menu() {
     <p>Podri nasprotnikovo bazo. Enote korakajo in se bijejo same, ti izbiraš, <b>koga</b> poslati, <b>kdaj</b> varčevati in kdaj sprožiti posebni napad.</p>
     <p>${sign('pehota')} pehota premaga ${sign('oklep')} oklep, ta ${sign('strelec')} strelca, strelec pa pehoto.</p></div>
     <div class="set"><h2>Težavnost</h2>${opts(LEVELS, 'level')}<h2>Nasprotnik</h2>${opts(PERSONAS, 'persona')}<button class="go" data-go="1">Začni</button>
-    <label><input type="checkbox" id="hints" ${set.hints ? 'checked' : ''}> Pokaži namige v naslednji partiji</label>
+    <label><input type="checkbox" id="hints" ${set.hints ? 'checked' : ''}> Pokaži namige v naslednji partiji</label><div id="daily"></div>
     <p class="hint">Stezo premikaš z vlečenjem, dvojni dotik spet sledi boju. Dolg pritisk ali desni klik na enoto pokaže podatke. Tipke: 1–4 enote, Q W E stolpi, Z X C kovačnica, M rudnik, R nova doba, preslednica posebni napad, P pavza.</p></div>`;
-  screen('menu'); $('card').querySelector('.go').focus({ preventScroll: true });
+  drawDaily(); screen('menu'); $('card').querySelector('.go').focus({ preventScroll: true });
 }
 async function finish() {
   const [me, foe] = st.sides, a = me.stats, b = foe.stats, w = st.winner, best = tally.best(), ai2 = $('foeName').textContent;
@@ -103,15 +126,17 @@ async function finish() {
   const v = await ui.results(w === 1 ? [his, mine] : [mine, his], {
     title: `${w === 0 ? 'Zmaga!' : w === 1 ? 'Poraz' : 'Neodločeno'} · ${clock(st.t)}`, exit: 'Drug nasprotnik',
     extraHtml: `<p class="mg-center">${st.reason === 'cas' ? 'Čas je potekel, odloča delež baze.' : w === 0 ? 'Nasprotnikova baza je padla.' : 'Tvoja baza je padla.'}</p>
+      ${daily ? `<p class="mg-center"><b>${daily.mod.icon} ${points(daily.score)}</b> · ${daily.counted ? 'današnji poskus, ki šteje' : 'vadba, ne šteje'}</p>` : ''}
       ${best ? `<div class="lw-best"><img src="${icon('unit', best.u)}" alt=""><span>Najkoristnejša enota<b>${nameOf(best.u)}</b>poslanih ${tally.sent[best.u] || 0}, vrednost zadetkov ${best.worth}</span></div>` : ''}
       <table class="lw-end"><tr><th></th><th>Ti</th><th>On</th></tr>${row('Doba', ERAS[me.era].name, ERAS[foe.era].name)}${row('Uboji', a.kills, b.kills)}${row('Škoda bazi', a.baseDmg, b.baseDmg)}${row('Porabljeno zlato', a.spent, b.spent)}${row('Kovačnica · rudnik', invested(me), invested(foe))}${row('Posebni napadi', a.specials, b.specials)}</table>
       <p><b>Poslal si:</b> ${list(tally.sent)}</p><p><b>Tvoje enote so padle zaradi:</b> ${list(tally.causes)}</p>`,
   });
-  if (v === 'again') start(); else if (v === 'exit') menu();
+  if (v === 'again') start(daily?.day); else if (v === 'exit') menu();
 }
 $('card').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.go) { b.blur(); start(); }
+  else if (b.dataset.daily) { b.blur(); start(hub.dailySeed()); }
   else for (const k of ['level', 'persona']) if (b.dataset[k]) { set[k] = b.dataset[k]; const y = $('card').scrollTop; menu(); $('card').scrollTop = y; $('card').querySelector(`[data-${k}="${set[k]}"]`).focus({ preventScroll: true }); }
 });
 $('card').addEventListener('change', (e) => { if (e.target.id === 'hints') { set.hints = e.target.checked; store(); } });
@@ -137,4 +162,7 @@ start();
 if (!direct) { paused = true; menu(); }
 requestAnimationFrame((t) => { lastT = t; frame(t); });
 await hub.init({ gameId: 'lane-wars', requireProfile: false });
+cloud = startCloud(hub);
+await cloud.ready;                                   // najprej poskusi z drugih naprav
+tries = createTries(hub.userId); drawDaily();
 ui.header({ title: 'Lane wars', parent: document.body });

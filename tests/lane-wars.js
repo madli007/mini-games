@@ -7,6 +7,10 @@ import { check, mineLate } from '../games/lane-wars/commands.js';
 import { SIDE_RULES, unitOf, incomeOf } from '../games/lane-wars/mods.js';
 import { createAi, playMatch, specialHits, PERSONAS, LEVELS } from '../games/lane-wars/ai.js';
 import { createTally, power, clock } from '../games/lane-wars/stats.js';
+import { DAILY_MODS, dailyOf, dailyScore, newTry, checkTry, mergeTry } from '../games/lane-wars/daily.js';
+import { createTries, CLOUD_RULES } from '../games/lane-wars/cloud.js';
+import { reportOf, send, LIVE, ACH, QUESTS } from '../games/lane-wars/report.js';
+import { mergeBags } from '../shared/progress.js';
 import { HINTS } from '../games/lane-wars/hints.js';
 import { STYLE } from '../games/lane-wars/fx.js';
 
@@ -228,6 +232,48 @@ export function laneWarsTests(test, { eq, ok }) {
     const picks = (foe) => { const st = createState(), a = createAi(0, 'zbiralec', 'tezko', 5, { style: { mine: [], smith: [0], towers: [] }, noTowers: true }); st.sides[0].gold = 500 * G; for (let i = 0; i < 3; i++) spawn(st, 1, foe, i * 400);
       for (const u of ['kijas', 'pracar', 'zelvar', 'zelvar']) spawn(st, 0, u); a.next = 0; return a.think(st).find((c) => c.t === 'smith')?.cls; };
     eq(picks('zelvar'), 'pehota'); eq(picks('kijas'), 'strelec'); eq(picks('pracar'), 'oklep');
+  });
+
+  const DAYS = Array.from({ length: 200 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10));
+  test('lane-wars: dnevni izziv je vsak dan isti za vse in vsak modifikator deluje', () => {
+    ok(DAILY_MODS.length >= 8); eq(new Set(DAILY_MODS.map((m) => m.id)).size, DAILY_MODS.length);
+    eq(JSON.stringify(dailyOf('2027-01-05')), JSON.stringify(dailyOf('2027-01-05')));
+    const all = DAYS.map(dailyOf); for (const [k, n] of [['persona', 3], ['era', 3]]) eq(new Set(all.map((d) => d[k])).size, n, k); eq(new Set(all.map((d) => d.mod.id)).size, DAILY_MODS.length); eq(new Set(all.map((d) => d.seed)).size, 200);
+    const play = (mods) => { const st = playMatch(createAi(0, 'zbiralec', 'tezko', 3), createAi(1, 'napadalec', 'tezko', 4), undefined, createState({ mods: [mods, mods] })); return st.t + st.sides.map(bare).join(); }, plain = play([]);
+    for (const m of DAILY_MODS) ok(play(m.mods) !== plain, m.id + ' ne spremeni partije');
+    const st = createState(all.find((d) => d.era === 2).opts); eq(st.sides.map((s) => s.era).join(), '2,2'); eq(st.sides[0].base, 500 + 200 + 300); eq(JSON.stringify(st.sides[0]), JSON.stringify(st.sides[1]), 'isti pogoji'); ok(st.sides[0].gold >= 2 * 80 * G);
+  });
+
+  test('lane-wars: točke dnevnega izziva — zmaga vedno nad porazom', () => {
+    const end = (winner, f) => { const st = createState(); st.over = true; st.winner = winner; f(st); return dailyScore(st); };
+    const worst = end(0, (s) => { s.sides[0].base = 1; s.t = R.end; }), best = end(1, (s) => { s.sides[1].base = 1; s.sides[1].maxBase = 1900; s.sides[0].era = 4; s.sides[0].base = 0; });
+    ok(worst >= 1000 && best <= 900, `${worst} / ${best}`); ok(end(-1, (s) => { s.sides[1].base = 0; s.sides[0].era = 4; }) <= 900, 'neodločeno'); eq(end(0, (s) => { s.t = sec(30); }), 2000);
+    ok(end(0, (s) => { s.t = sec(200); }) > end(0, (s) => { s.t = sec(300); })); ok(end(1, (s) => { s.sides[1].base = 100; }) > end(1, (s) => { s.sides[1].base = 300; }));
+  });
+
+  test('lane-wars: prvi dnevni poskus se porabi ob začetku in preživi osvežitev', () => {
+    const mem = {}, store = { load: (k, d) => (k in mem ? JSON.parse(mem[k]) : d), save: (k, v) => { mem[k] = JSON.stringify(v); } }, day = '2027-01-05';
+    let t = createTries('u1', store); eq(t.get(day), null); const at = t.begin(day, 1000); eq(at, 1000);
+    t = createTries('u1', store); eq(t.begin(day, 2000), 0, 'po osvežitvi je vadba'); ok(!t.finish(day, 0, 1500), 'vadba ne šteje'); eq(t.get(day).done, false);
+    ok(t.finish(day, at, 1500)); ok(!t.finish(day, at, 1900), 'samo enkrat'); eq(t.get(day).score, 1500); ok(t.get(day).win);
+    ok(createTries('u2', store).begin(day, 5) && t.begin('2027-01-06', 6), 'drug igralec, drug dan');
+    const a = { at: 5, done: true, score: 700, win: false }, b = { at: 9, done: true, score: 1800, win: true }; eq(mergeTry(a, b), a); eq(mergeTry(b, a), a); eq(mergeTry(newTry(5), a), a); eq(mergeTry(a, newTry(5)), a);
+    eq(mergeBags(CLOUD_RULES, { ['daily:' + day]: b }, { ['daily:' + day]: a })['daily:' + day], a); eq(checkTry({ at: 0 }), undefined); eq(checkTry('x'), undefined); eq(checkTry({ at: 1, done: true, score: 1e9 }).score, 2000);
+  });
+
+  test('lane-wars: oddaja v hub je pripravljena in do objave izklopljena', async (ctx) => {
+    eq(LIVE, ctx.games.find((g) => g.id === 'lane-wars').status === 'live', 'LIVE in games.json se morata ujemati');
+    const st = createState(), tally = createTally(); st.winner = 0; st.over = true; st.sides[0].stats.kills = 150;
+    let r = reportOf(st, tally, 'tezko'); eq(r.xp, 100); eq(reportOf(st, tally, 'srednje').xp, 80); eq(reportOf(st, tally, 'lahko').xp, 60); eq(r.submit, null);
+    eq(r.ach.join(), 'prva-zmaga,tezko,brez-stolpov,zgodnja-doba,nedotaknjen'); eq(r.events[0].join(), 'lane-wars:kills,1,100');
+    tally.add([{ e: 'tower', side: 0, slot: 0 }], st); st.sides[0].era = 4; st.sides[0].smith.pehota = 3; st.sides[0].base = 100;
+    eq(reportOf(st, tally, 'lahko').ach.join(), 'prva-zmaga,vesolje,kovac,prodano'); ok(!reportOf(st, tally, 'lahko', null, 2).ach.includes('vesolje'), 'začetek v poznejši dobi');
+    st.sides[0].towers[0] = { k: 'kamnomet', cd: 0 }; ok(!reportOf(st, tally, 'lahko').ach.includes('prodano'));
+    st.winner = 1; r = reportOf(st, tally, 'tezko', { day: 'd', score: 700, counts: true }); eq(r.xp, 20); eq(r.submit.score, 700); eq(r.ach.join(), 'vesolje'); eq(reportOf(st, tally, 'tezko', { day: 'd', score: 700, counts: false }).submit, null);
+    for (const [k] of ACH) ok(/^[a-z0-9_-]+$/.test(k), k); eq(ACH.length, 8);
+    for (const q of QUESTS) ok(q.event === 'play:lane-wars' || ['lane-wars:kills', 'lane-wars:doba', 'lane-wars:zmaga'].includes(q.event), q.id);
+    const calls = [], hub = new Proxy({}, { get: (_, k) => async () => { calls.push(k); } });
+    eq(await send(hub, r), LIVE); if (!LIVE) eq(calls.length, 0); await send(hub, r, true); eq(calls.join(), 'submitScore,reportGame,reportEvent,reportEvent,awardXp,unlock');
   });
 
   test('lane-wars: dve stezi v stanju', () => {

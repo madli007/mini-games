@@ -1,11 +1,12 @@
 // Lane wars: ravnovesje — boti proti botom v enem procesu (matrika osebnosti in težavnosti, enovrstne vojske, trikotnik, trajanje, moč enot).
 //   node tools/lane-wars-tune.mjs            poln zagon (~1 min)
 //   node tools/lane-wars-tune.mjs --hitro    manj partij (~20 s)
-//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,enote,nalozbe,hash   samo izbrani sklopi (hash = samo spodnja vrstica) · --seme 1 · --n 1.5 (faktor števila partij)
+//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,enote,nalozbe,dnevni,hash   samo izbrani sklopi (hash = samo spodnja vrstica) · --seme 1 · --n 1.5 (faktor števila partij)
 import { RULES as R, UNITS, TOWERS, ERAS, sec } from '../games/lane-wars/balance.js';
 import { createState, step, spawn, hashState } from '../games/lane-wars/sim.js';
 import { check } from '../games/lane-wars/commands.js';
 import { createAi, playMatch, value, PERSONAS, LEVELS } from '../games/lane-wars/ai.js';
+import { dailyOf, dailyScore } from '../games/lane-wars/daily.js';
 import { opravilo } from './lib/napredek.mjs';
 
 opravilo('simulacija', 'Lane wars: ravnovesje');   // napredek v Orodjarni
@@ -18,7 +19,7 @@ const sorted = (a) => [...a].sort((x, y) => x - y), q = (a, p) => sorted(a)[Math
 const row = (good, name, val, goal) => console.log(`${good ? '✅' : '❌'} ${name}: ${val}  [cilj ${goal}]`);
 const types = Object.keys(PERSONAS), levels = Object.keys(LEVELS);
 let games = 0, steps = 0, simMs = 0;
-const match = (a, b, each) => { const t = performance.now(), st = playMatch(a, b, each); simMs += performance.now() - t; games++; steps += st.t; return st; };
+const match = (a, b, each, from) => { const t = performance.now(), st = playMatch(a, b, each, from); simMs += performance.now() - t; games++; steps += st.t; return st; };
 /** Delež zmag A (neodločeno = pol), strani izmenično. mk(stran, seme, i) → AI. */
 function rate(mkA, mkB, n) {
   let w = 0; n = Math.max(6, Math.round(n));
@@ -129,6 +130,23 @@ if (on('nalozbe')) {
   row(first.every((x) => x[1] <= 55), 'Najprej poln rudnik proti zgodnjemu napadu', first.map((x) => x.join(' ')).join(' · '), '≤ 55');
   for (const p of types) { const st = match(createAi(0, p, 'tezko', SEED), createAi(1, p, 'tezko', SEED + 1)); buys[p] = `rudnik ${st.sides[0].mine}, kovačnica ${Object.values(st.sides[0].smith).join('/')}`; }
   console.log('   primer:', JSON.stringify(buys));
+}
+
+if (on('dnevni')) {
+  // Težko igra namesto človeka: vsak dan z vsemi tremi osebnostmi; dan brez zmage še z drugimi semeni.
+  const days = Math.round(200 * Math.min(1, Q)), wins = [], hard = [], sc = [[], []], by = {}; const D0 = Date.UTC(2026, 11, 26);
+  const play = (d, p, k) => { const a = createAi(0, p, 'tezko', k), b = createAi(1, d.persona, d.level, d.seed); return match(a, b, undefined, createState(d.opts)); };
+  for (let i = 0; i < days; i++) {
+    const d = dailyOf(new Date(D0 + i * 864e5).toISOString().slice(0, 10)); let w = 0;
+    types.forEach((p, j) => { const st = play(d, p, i * 9 + j + 1), win = st.winner === 0; if (win) w++; sc[win ? 0 : 1].push(dailyScore(st)); });
+    wins.push(w); for (const k of [d.mod.id, 'doba ' + (d.era + 1), d.persona]) { const x = by[k] ||= [0, 0]; x[0] += w; x[1] += 3; }
+    if (!w) { let ok = 0; for (let k = 0; k < 12 && !ok; k++) if (play(d, types[k % 3], 5000 + k).winner === 0) ok = 1; hard.push(`${d.day} ${d.persona}/${d.mod.id}/doba ${d.era + 1}${ok ? '' : ' BREZ ZMAGE'}`); }
+  }
+  const all = pct(wins.reduce((a, b) => a + b, 0), days * 3);
+  row(all >= 60 && all <= 95, `Dnevni izziv (${days} dni), Težko namesto igralca zmaga`, `${all} %`, '60–95');
+  row(!hard.some((x) => x.includes('BREZ')), 'Dan brez poti do zmage', `${hard.filter((x) => x.includes('BREZ')).join(', ') || 'noben'}; brez zmage v prvih treh: ${hard.length}`, 'noben');
+  row(Math.min(...sc[0]) > Math.max(...sc[1]), 'Točke', `zmaga ${Math.min(...sc[0])}–${Math.max(...sc[0])} (srednje ${q(sc[0], 0.5)}), poraz ${Math.min(...sc[1])}–${Math.max(...sc[1])}`, 'zmaga vedno več');
+  console.log('   po delih:', Object.entries(by).map(([k, w]) => `${k} ${pct(...w)}`).join(' · '));
 }
 
 if (on('enote')) {

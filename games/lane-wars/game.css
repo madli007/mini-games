@@ -81,6 +81,7 @@ svg.s{width:18px;height:18px;vertical-align:middle}small svg.s{width:12px;height
 #card .opts button{font-weight:700}#card .opts button[aria-pressed=true]{border-color:#ffd45e;box-shadow:0 0 0 1px #ffd45e;background:#4a4530}
 #card .hint{font-size:13px;color:#b9c1d0;min-height:1.3em}
 #card .go{width:100%;background:linear-gradient(#4c9be0,#2a68a8);border-color:#8fd0ff;font-size:19px;font-weight:800;min-height:54px;margin-top:8px;animation:none;box-shadow:none}
+#daily{border-top:1px solid #3d465a;margin-top:6px;padding-top:4px}#daily .go{background:linear-gradient(#b9772c,#85501a);border-color:#ffc24d;font-size:16px;min-height:50px}
 #card label{display:flex;gap:8px;align-items:center;min-height:44px}#card input{width:20px;height:20px}
 @media (max-width:720px){.mg-has-art #card .mg-cover{padding-top:min(34vw,150px)}.mg-has-art #card .mg-cover::before{height:min(42vw,180px)}}
 /* konec igre */
