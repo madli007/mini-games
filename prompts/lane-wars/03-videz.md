@@ -4,7 +4,7 @@
 >
 > **Priporočen effort:** `medium` — veliko dela, malo negotovih odločitev.
 
-**Najprej preberi [`NACRT.md`](NACRT.md)** in zemljevid modulov v `games/lane-wars/README.md`. Simulacije v tej fazi ne spreminjaj; `node tools/lane-wars-tune.mjs --samo hash` mora še vedno izpisati `2bbc7579` (če uporabnik prej naroči spremembo številk, vzemi nov hash na začetku).
+**Najprej preberi [`NACRT.md`](NACRT.md)** in zemljevid modulov v `games/lane-wars/README.md`. Simulacije v tej fazi ne spreminjaj; `node tools/lane-wars-tune.mjs --samo hash` mora še vedno izpisati `6d37e677` (če uporabnik prej naroči spremembo številk, vzemi nov hash na začetku).
 Iz 02 že obstajajo preprosti liki vseh 20 enot, 10 stolpov in 5 baz (`sprites.js`), učinki posebnih napadov (`render.js`) in izbira stolpa (`ui-bar.js`).
 
 ## Cilj

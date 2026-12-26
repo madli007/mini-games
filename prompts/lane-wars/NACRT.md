@@ -287,7 +287,7 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
     | Osebnosti (napadalec : zbiralec · napadalec : stolpar · stolpar : zbiralec) | 30–70 % | Lahko 63 · **75** · 43, Srednje 38 · 58 · 44, Težko 66 · 39 · 56 | Lahko ❌ |
     | Srednje proti Lahko, Težko proti Srednje | 70–90 % | **92**, 85 | prvi ❌ |
     | Dosežena doba v povprečju (Lahko · Srednje · Težko) | ≥ 4 | **3,2** · 4,2 · 4,6 | Lahko ❌ |
-    | Vsaka enota se izplača (zmage Težko brez nje) | ≤ 53 % | 17 enot v meji; **ostrostrelec 56, droid 56, laserski strelec 55** (200 partij, šum ± 3,5) | ❌ |
+    | Vsaka enota se izplača (zmage Težko brez nje) | ≤ 53 % | **za elito ni veljalo, glej naslednji vnos**; ostalo v meji razen: **ostrostrelec 56, droid 56, laserski strelec 55** (200 partij, šum ± 3,5) | ❌ |
     | Novo: ponavljanje istega vrstnega reda proti Srednje | ≤ 75 % | **oklep + strelec 93, oklep + 2 strelca 83**, ostalo ≤ 73 | ❌ |
     | Novo: isto proti Težko | ≤ 50 % | **elita + strelec 55**, ostalo ≤ 42 | ❌ |
 
@@ -300,4 +300,12 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
   - **Preverjeno:** 22 testov igre; vsi testi repoja 1478 od 1479 (padla je časovna meritev karte Aluminijade, 194 ms; ponovljena sama uspe, 57 ms). Brskalnik 375×812 in 1280×800; cela partija do 5. dobe v 6:38
     (igral jo je skript prek gumbov pri ×4, poraz proti Težko); čisto nalaganje brez napak v konzoli. Okno brskalnika je bilo skrito, zato je sličice poganjal časovnik.
     **Ni preverjeno:** pravi telefon, ležeče, dotik s prstom, zvok na posluh, sličice na sekundo, tipkovnica v brskalniku, zabavnost poznih dob.
-  - Hash vzorčne partije: `2bbc7579` (`node tools/lane-wars-tune.mjs --samo hash`); faza 03 ga ne sme spremeniti.
+  - Hash vzorčne partije: `2bbc7579` (`node tools/lane-wars-tune.mjs --samo hash`); **zamenjan v naslednjem vnosu**.
+- **26. 12. 2026 — faza 02, popravek po prvih partijah uporabnika** (`92c7844`). Uporabnik je dvakrat zmagal, obakrat večinoma s pehoto: Zbiralec · lahko v 4:40, Napadalec · srednje v 5:50 (do 5. dobe). O eliti: »malo predrago je ja, vmes me že oni napada, pa ni cajta«.
+  - **Napaka v prejšnjem vnosu:** AI je elito načrtoval, po 8 s varčevanja pa opustil. Težko je v 90 partijah ni kupil niti enkrat, zato meritev »vsaka enota se izplača« za elito ni veljala. Zdaj varčuje do 40 s, v nevarnosti pa pošlje navadno enoto.
+  - **Manjša elita:** cena, HP in škoda vseh petih × 0,755 (mamut 200 / 254 / 27, vitez 255 / 423 / 46, top 315 / 483 / 79, tank 380 / 997 / 100, mech 435 / 1208 / 166, polje mecha 360). Samo nižja cena ne gre: že pri 250 zlata je elita + strelec premagala Težko v 88 %.
+  - **Meritev** (seme 1, 7680 partij, 63 s). Drži tudi, kar je bilo prej zgrešeno: osebnosti na vseh težavnostih 41–63 %, Srednje proti Lahko 89 %, ponavljanje istega proti Težko ≤ 47 % (elita + strelec 8 %). Težko proti Srednje 85 %, trajanje Srednje 5:16 in Težko 5:23, doba 4,2 in 4,4.
+  - **Še zgrešeno:** sama pehota proti stalni mešanici čez vse dobe (10 %), oklep + strelec proti Srednje 90 % in oklep + 2 strelca 80 % (meja 75), Lahko traja 4:10 in pride do dobe 2,9, Težko brez kijaša 57 % (meja 53).
+    **Ni merljivo:** vitez, top, tank in mech, ker jih Težko skoraj ne kupi (≤ 0,08 na partijo); orodje jih zdaj izpiše posebej. Poznim elitam se posveti v 04, ko rudnik poveča dohodek.
+  - Preverjeno s 23 testi igre in orodjem; vsi testi repoja in brskalnik po tem popravku **niso** bili ponovljeni (spremenjene so samo številke in izbira enot AI).
+  - Hash vzorčne partije: `6d37e677`; faza 03 ga ne sme spremeniti.

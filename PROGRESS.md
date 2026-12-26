@@ -4383,3 +4383,4 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Najdeno in popravljeno: sama elita je premagala Težko v 100 % partij; elita je zdaj 20 % dražja in 20 % šibkejša (2 %).
 - Zgrešeni cilji (tabela v dnevniku v `prompts/lane-wars/NACRT.md`): sama pehota proti stalni mešanici čez vse dobe, oklep + strelec proti Srednje (93 %), elita + strelec proti Težko (55 %), Srednje proti Lahko (92 %), tri enote tik nad mejo, Lahko ima krajše partije.
 - Ni preverjeno: pravi telefon, ležeče, tipkovnica v brskalniku, zvok, sličice na sekundo. Naslednje: faza 03 (videz in zvok), ni začeta.
+- **Popravek po partijah uporabnika** (`92c7844`): elita je manjša (mamut 200 zlata), AI jo zdaj res kupi (prej jo je le načrtoval, zato meritev elite ni veljala). Elita + strelec proti Težko 8 % namesto 55 %. Pozne elite ostajajo redke, znova v fazi 04.

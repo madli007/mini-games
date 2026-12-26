@@ -34,6 +34,8 @@ Dodatna odločitev »vojska zdaj ali naložba za pozneje«, dnevni izziv kot raz
 
 ## Preverjanje
 
+- **Pozne elite** (vitez, top, tank, mech): pred to fazo jih AI skoraj ni kupoval (≤ 0,08 na partijo). Z rudnikom preveri, ali postanejo dosegljive, in jih po potrebi uglasi (`node tools/lane-wars-tune.mjs --samo vzorci,enote`).
+
 - Testi: cene, učinki in meje kovačnice in rudnika, neveljavni ukazi, vsak modifikator, točke (zmaga vedno nad porazom), porabljen poskus po osvežitvi in v `?offline=1`.
 - Vsi cilji ravnovesja iz 02 še držijo. Dodatno: AI z naložbami proti AI brez njih **50–65 %**; »najprej poln rudnik« proti zgodnjemu napadu nima nad 55 %.
 - 200 dnevnih izzivov: Težko na mestu igralca zmaga v 60–95 %; noben dan ni brez poti do zmage. Dan brez zmage preveri z drugimi osebnostmi, šele nato popravi generator.
