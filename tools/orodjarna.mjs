@@ -1,0 +1,45 @@
+// ORODJARNA — orodjarna.mjs: lokalni strežnik za pregled assetov (slike, zvoki, glasba iz kode, 3D modeli) po igrah.
+//   node tools/orodjarna.mjs          → http://localhost:8125/   (druga vrata: --vrata 8130)
+// Streže datoteke repoja samo temu računalniku (127.0.0.1) in samo za branje; popis naredi sproti (tools/orodjarna/popis.mjs).
+import http from 'node:http';
+import { createReadStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url)), i = process.argv.indexOf('--vrata');
+const port = i > 0 ? +process.argv[i + 1] : 8125;
+const TIP = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8',
+  json: 'application/json; charset=utf-8', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', ogg: 'audio/ogg', mp3: 'audio/mpeg',
+  wav: 'audio/wav', glb: 'model/gltf-binary', ttf: 'font/ttf', md: 'text/plain; charset=utf-8' };
+
+/* Popis teče v svojem procesu, da vidi sveže module (art.config.js); hkratne zahteve si ga delijo. */
+let tece = null;
+const popis = () => (tece ||= new Promise((ok, ne) => {
+  execFile(process.execPath, [fileURLToPath(new URL('orodjarna/popis.mjs', import.meta.url)), '--json'], { maxBuffer: 64e6 }, (e, out, err) => (e ? ne(new Error(err || e.message)) : ok(out)));
+}).finally(() => { tece = null; }));
+
+http.createServer(async (req, res) => {
+  const send = (code, body, type = 'text/plain; charset=utf-8', h = {}) => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', ...h }); res.end(body); };
+  try {
+    if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || '')) return send(403, 'Samo localhost.');
+    if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, 'Samo branje.');
+    const p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    if (p === '/') return send(302, '', undefined, { location: '/tools/orodjarna/' });
+    if (p === '/api/asseti') return send(200, await popis(), TIP.json);
+    let f = path.join(root, p);
+    const rel = path.relative(root, f);
+    if (rel.startsWith('..') || path.isAbsolute(rel) || rel.split(path.sep).some(x => x.startsWith('.'))) return send(404, 'Ni najdeno.');
+    let st = await stat(f);
+    if (st.isDirectory()) { if (!p.endsWith('/')) return send(302, '', undefined, { location: p + '/' }); f = path.join(f, 'index.html'); st = await stat(f); }
+    res.writeHead(200, { 'content-type': TIP[path.extname(f).slice(1).toLowerCase()] || 'application/octet-stream', 'content-length': st.size, 'cache-control': 'no-cache' });
+    if (req.method === 'HEAD') return res.end();
+    createReadStream(f).on('error', () => res.destroy()).pipe(res);
+  } catch (e) {
+    if (res.headersSent) res.destroy(); else if (e.code === 'ENOENT') send(404, 'Ni najdeno.'); else send(500, e.message);
+  }
+}).on('error', e => {
+  console.error(e.code === 'EADDRINUSE' ? `Vrata ${port} so zasedena: Orodjarna morda že teče (http://localhost:${port}/), sicer dodaj --vrata <številka>.` : e.message);
+  process.exitCode = 1;
+}).listen(port, '127.0.0.1', () => console.log(`Orodjarna: http://localhost:${port}/   (Ctrl+C za konec)`));

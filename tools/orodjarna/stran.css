@@ -1,0 +1,59 @@
+/* ORODJARNA — stran.css: izgled pregleda assetov (barve in pisave iz shared/ui.css). */
+.o { max-width: 1440px; margin: 0 auto; padding: 16px; font-size: 17px; }
+.o button, .o input { font: inherit; color: inherit; }
+.o button, dialog button { cursor: pointer; touch-action: manipulation; }
+.o :focus-visible, dialog :focus-visible { outline: 2px solid var(--mg-cyan); outline-offset: 2px; }
+.o h1 { font: 700 24px/1 var(--mg-font); margin: 0 !important; }
+.o h2, dialog h2 { font: 700 19px/1.2 var(--mg-font); margin: 0 0 10px; overflow-wrap: anywhere; }
+.o p { margin: 0 0 12px; }
+.dim { color: var(--mg-dim); }
+.er { color: var(--mg-red); } .wa { color: var(--mg-orange); }
+.num { font-variant-numeric: tabular-nums; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--mg-line); }
+.top [data-osvezi] { margin-left: auto; }
+
+.as { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; }
+.side { display: flex; flex-direction: column; gap: 2px; }
+.side button { display: flex; gap: 10px; min-height: 42px; align-items: center; padding: 4px 10px; background: none; border: 0; border-radius: 8px; text-align: left; font-weight: 600; }
+.side button span:last-child { margin-left: auto; color: var(--mg-dim); }
+.side button[aria-pressed=true] { background: var(--mg-panel-2); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 12px; }
+.tools input { flex: 1 1 240px; min-width: 0; min-height: 42px; padding: 4px 12px; background: var(--mg-bg-2); border: 1px solid var(--mg-line); border-radius: 8px; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button { min-height: 40px; padding: 4px 12px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--mg-dim); font-weight: 600; }
+.seg button[aria-pressed=true] { background: var(--mg-panel-2); border-color: var(--mg-line); color: var(--mg-text); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.im { padding: 0; border: 1px solid var(--mg-line); border-radius: 10px; background: var(--mg-panel); overflow: hidden; text-align: left; min-width: 0; }
+.im > :first-child { display: grid; place-items: center; width: 100%; aspect-ratio: 1; object-fit: contain; font-size: 48px; }
+.im div:last-child { padding: 7px 9px; line-height: 1.25; }
+.im b, .so b, .so .dim { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chk { background: repeating-conic-gradient(#30355f 0 25%, #20244a 0 50%) 0 0 / 20px 20px; }
+.so { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 7px 0; border-top: 1px solid var(--mg-line); }
+.so > button:first-child { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--mg-line); background: var(--mg-panel-2); padding: 0; }
+.so > button.on, .so .nap.on { background: var(--mg-cyan); border-color: var(--mg-cyan); color: #06101a; }
+.so .nap { min-height: 40px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--mg-line); background: none; font-weight: 600; }
+.so .dim { font-size: 15px; }
+.gl { margin-bottom: 24px; }
+.mk { padding: 10px 0; border-top: 1px solid var(--mg-line); overflow-wrap: anywhere; }
+
+dialog { width: min(1040px, 94vw); max-height: 92vh; overflow: auto; color: var(--mg-text); background: var(--mg-panel); border: 1px solid var(--mg-line); border-radius: 14px; padding: 18px; font-size: 17px; }
+dialog::backdrop { background: rgba(4, 5, 16, .8); }
+.dl { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; }
+.dl > img { width: 100%; max-height: 74vh; object-fit: contain; border-radius: 8px; }
+.tri { height: min(64vh, 560px); display: grid; place-items: center; border-radius: 8px; background: var(--mg-bg-2); overflow: hidden; }
+.tri canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+dl { margin: 12px 0; } dt { color: var(--mg-dim); font-size: 15px; } dd { margin: 0 0 10px; overflow-wrap: anywhere; }
+dialog details { margin-bottom: 14px; } dialog summary { cursor: pointer; min-height: 32px; }
+dialog select { font: inherit; color: inherit; width: 100%; min-height: 42px; background: var(--mg-bg-2); border: 1px solid var(--mg-line); border-radius: 8px; padding: 4px 8px; }
+.gumbi { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 800px) {
+  .as, .dl { grid-template-columns: minmax(0, 1fr); }
+  .side { flex-direction: row; flex-wrap: wrap; }
+  .side button { border: 1px solid var(--mg-line); }
+  .side button span:nth-child(2) { display: none; }
+  .side button[aria-pressed=true] span:nth-child(2) { display: inline; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dl > img { max-height: 48vh; } .tri { height: 44vh; }
+}

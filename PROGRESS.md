@@ -4385,3 +4385,10 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Ni preverjeno: pravi telefon, ležeče, tipkovnica v brskalniku, zvok, sličice na sekundo. Naslednje: faza 03 (videz in zvok), ni začeta.
 - **Popravek po partijah uporabnika** (`92c7844`): elita je manjša (mamut 200 zlata), AI jo zdaj res kupi (prej jo je le načrtoval, zato meritev elite ni veljala). Elita + strelec proti Težko 8 % namesto 55 %. Pozne elite ostajajo redke, znova v fazi 04.
 - **Obramba AI** (`65bd550`): AI brani bazo že pred eno enoto in takrat ne varčuje. Partije so daljše (Srednje 6:42), ponavljanje istega ne premaga več Srednje. Odprto: peta doba (laserski strelec, plazma ščitnik) in stolpar proti zbiralcu.
+
+## Orodjarna: pregled assetov (točka 95, prvi del, 26. 12. 2026)
+
+- `node tools/orodjarna.mjs` → `http://localhost:8125/` (samo ta računalnik, samo branje). Po igrah: slike s povečavo, promptom in stanjem pregleda, zvoki, glasba iz kode (11 iger), vrtljivi 3D modeli; pri vsakem pot, velikost in vir iz `CREDITS.md`; iskanje ter filtri za pregled, neuporabljene in manjkajoče. Popis se naredi sproti ob odprtju, z gumbom ali ob vrnitvi na stran.
+- Stanje: 403 slike, 186 zvokov, 31 modelov; nobena datoteka ni videti neuporabljena, nobena ne manjka. Zaznava išče imena v kodi, zato je oznaka »neuporabljeno?« le namig. Brez vira v `CREDITS.md`: `impol.png` (pinball), ikoni v `shared/icons/`, `colormap.png` (Minigolf 3D).
+- Izmerjeno: 80 od 81 različic skladb odda zvok. **Najdena napaka:** »Džungla« v Kamnitem kolesu (`games/kolo/audio.js`, `leadPw: 0.3`) ne igra, ker `shared/retro/sid.js` pozna le širine 0.125, 0.25 in 0.5; ni popravljeno.
+- Ni zajeto: sintetizirani učinki iz kode, asseti v `prototypes/`, napredek v živo (drugi del točke 95).

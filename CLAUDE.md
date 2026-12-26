@@ -34,6 +34,7 @@ tools/kazino-sql.mjs, kazino-golden.mjs   konfiguracija avtomatov → SQL, enako
 tools/arkana-sql.mjs, arkana-golden.mjs   karte/paketki Arkane → SQL, enakost žreba JS = SQL; tools/arkana-market-check.sql scenariji tržnice (MCP)
 tools/title-font.mjs                      pisava za Č, Ć, Š, Ž v naslovih → shared/fonts/mg-sumniki.ttf
 tools/art.mjs                             AI grafika iger: seznam, prompti, Codex, manifest, pregled (»Grafika z AI«)
+tools/orodjarna.mjs                       Orodjarna: lokalni pregled slik, zvokov, glasbe iz kode in 3D modelov po igrah (http://localhost:8125/); popis brez strani: tools/orodjarna/popis.mjs; nova igra z glasbo iz kode → vnos v tools/orodjarna/skladbe.js
 PREGLED-GRAFIKE.md                        kje AI slike pomagajo obstoječim igram (prednostni vrstni red)
 POPRAVKI.md                               popravki in izboljšave obstoječih iger in portala (vrstni red, stanje)
 prompts/README.md                         kazalo promptov (stanje, vrstni red, naslednja prosta številka)

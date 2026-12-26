@@ -81,6 +81,7 @@ import { koloTests } from './kolo.js';
 import { jamarTests } from './jamar.js';
 import { jamar2Tests } from './jamar2.js';
 import { laneWarsTests } from './lane-wars.js';
+import { orodjarnaTests } from './orodjarna.js';
 import { arkanaTests } from './arkana.js';
 import { gostTests } from './gost.js';
 import { temeTests } from './teme.js';
@@ -1770,6 +1771,7 @@ jamarTests(test, { eq, ok });
 // Jamar, 2. del (prompts/86)
 jamar2Tests(test, { eq, ok });
 laneWarsTests(test, { eq, ok });
+orodjarnaTests(test, { eq, ok });
 /* ------------------------------------------------------- Kazino (tests/kazino.js) */
 kazinoTests(test, { eq, ok });
 /* ------------------------------------------------------- Minigolf 3D (tests/minigolf3d.js) */

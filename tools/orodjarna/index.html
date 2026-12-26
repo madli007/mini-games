@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Orodjarna · asseti</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>">
+<link rel="stylesheet" href="../../shared/ui.css">
+<link rel="stylesheet" href="stran.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body class="mg">
+<main class="o">
+  <header class="top">
+    <h1>Orodjarna</h1>
+    <span class="dim" data-stanje role="status"></span>
+    <button class="mg-btn mg-btn--ghost mg-btn--small" data-osvezi>Osveži</button>
+  </header>
+  <div class="as">
+    <nav class="side" data-igre aria-label="Igre"></nav>
+    <div>
+      <div class="tools"><div class="seg" data-vrste role="group" aria-label="Vrsta"></div>
+        <input type="search" placeholder="Išči po imenu, poti ali viru" aria-label="Išči po imenu, poti ali viru" data-isci></div>
+      <p class="dim num" data-vsota></p>
+      <div data-seznam></div>
+    </div>
+  </div>
+</main>
+<dialog data-okno aria-label="Podrobnosti"></dialog>
+<script type="module" src="stran.js"></script>
+</body>
+</html>

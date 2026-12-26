@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="sl">
+<head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Orodjarna · predvajalnik glasbe</title></head>
+<body>
+<script type="module">
+  /* Skriti okvir z eno skladbo (?igra=…&id=…&napeto=1). Ko ga stran odstrani, utihne vse. */
+  import { GLASBA } from './skladbe.js';
+  const q = new URLSearchParams(location.search), sporoci = m => parent.postMessage({ orodjarna: true, ...m }, location.origin);
+  try { await GLASBA[q.get('igra')].igraj(q.get('id'), q.get('napeto') === '1'); sporoci({ ok: true }); } catch (e) { console.error(e); sporoci({ napaka: e.message }); }
+</script>
+</body>
+</html>
