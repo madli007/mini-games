@@ -46,7 +46,7 @@ export const towerOf = (s, id) => s.def.w[id] || TOWERS[id];
 export const specialOf = (s, id) => s.def.x[id] || SPECIALS[id];
 export const ruleOf = (s, key) => s.def.r[key] ?? RULES[key];
 /** Dohodek na sekundo: osnova in rudnik, ki se ob zaostritvi izčrpa. */
-export const incomeOf = (s, t = 0) => ruleOf(s, 'income') + (t < ruleOf(s, 'mineUntil') ? ruleOf(s, 'mineGain') * s.mine : 0);
+export const incomeOf = (s, t = 0) => ruleOf(s, 'income')[s.era] + (t < ruleOf(s, 'mineUntil') ? ruleOf(s, 'mineGain') * s.mine : 0);
 
 /** Številke strani z upoštevano kovačnico (s.mods ostanejo, kot so bile ob začetku). */
 export function smithed(s) {

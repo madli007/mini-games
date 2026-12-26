@@ -13,12 +13,12 @@ export const PERSONAS = {
 };
 /* every = premor med odločitvami, evolve = zamuda pri novi dobi, slip = delež slabih izbir, counter = koliko upošteva sestavo nasprotnika,
    mix = koliko pazi na mešano vojsko, noise = naključje pri izbiri, wave = dodatek/faktor varčevanja, hits = koliko enot mora zadeti posebni napad,
-   invest = zamuda pri naložbah. */
+   invest = zamuda pri naložbah, memory = kako dolgo si zapomni nasprotnikove enote, ki jih je videl na stezi (tudi že padle). */
 const WANT = { pehota: 0.34, strelec: 0.36, oklep: 0.3 };
 export const LEVELS = {
-  lahko: { name: 'Lahko', desc: 'Počasen odziv, občasno slaba izbira.', every: [35, 45], evolve: sec(10), slip: 0.3, counter: 0, mix: 0.4, noise: 1, wave: [0, 0.6], towerLate: sec(40), invest: sec(40), hits: 1, want: WANT, elite: 0, wall: 0, bank: 0 },
-  srednje: { name: 'Srednje', desc: 'Meša vojsko in včasih varčuje.', every: [20, 20], evolve: sec(4), slip: 0.1, counter: 0.35, mix: 0.8, noise: 0.7, wave: [0.15, 0.8], towerLate: sec(10), invest: sec(15), hits: 2, want: WANT, elite: 0, wall: 0, bank: 0 },
-  tezko: { name: 'Težko', desc: 'Bere tvojo vojsko in čaka na pravi trenutek.', every: [8, 8], evolve: 0, slip: 0, counter: 0.8, mix: 0.9, noise: 0.2, wave: [0, 0.7], towerLate: 0, invest: 0, hits: 2, want: { pehota: 0.15, strelec: 0.35, oklep: 0.5 }, elite: 0.4, wall: 0, bank: 12 },
+  lahko: { name: 'Lahko', desc: 'Počasen odziv, občasno slaba izbira.', every: [30, 35], evolve: sec(8), slip: 0.22, counter: 0, memory: 0, mix: 0.4, noise: 1, wave: [0, 0.6], towerLate: sec(40), invest: sec(40), hits: 1, want: WANT, elite: 0, wall: 0, bank: 0 },
+  srednje: { name: 'Srednje', desc: 'Meša vojsko in včasih varčuje.', every: [20, 20], evolve: sec(4), slip: 0.1, counter: 0.6, memory: sec(30), mix: 0.6, noise: 0.7, wave: [0.15, 0.8], towerLate: sec(10), invest: sec(15), hits: 2, want: WANT, elite: 0, wall: 0, bank: 0 },
+  tezko: { name: 'Težko', desc: 'Bere tvojo vojsko in čaka na pravi trenutek.', every: [8, 8], evolve: 0, slip: 0, counter: 1.6, memory: sec(30), mix: 0.6, noise: 0.2, wave: [0, 0.7], towerLate: 0, invest: 0, hits: 2, want: { pehota: 0.15, strelec: 0.35, oklep: 0.5 }, elite: 0.5, wall: 0, bank: 12 },
 };
 
 function rng(seed) {
@@ -46,7 +46,7 @@ export function specialHits(st, side, lane = 0) {
 export function createAi(side, persona, level, seed, opts = {}) {
   const rnd = rng(seed * 2 + side + 1), P = { ...PERSONAS[persona], ...opts.style }, L = { ...LEVELS[level], ...opts.tune };
   const chance = P.wave ? L.wave[1] : L.wave[0];
-  const ai = { side, persona, level, plan: null, planAt: 0, next: 1 + Math.floor(rnd() * 20), n: 0, spending: rnd() >= chance, evolveAt: 0 };
+  const ai = { side, persona, level, plan: null, planAt: 0, next: 1 + Math.floor(rnd() * 20), n: 0, spending: rnd() >= chance, evolveAt: 0, seen: [], lastId: 0 };
 
   function pick(st, threat) {
     const me = st.sides[side], foe = st.sides[1 - side], era = ERAS[me.era];
@@ -54,13 +54,13 @@ export function createAi(side, persona, level, seed, opts = {}) {
     let list = opts.ban ? era.units.filter((u) => !opts.ban.includes(u)) : era.units;
     if (threat) { const now = list.filter((u) => me.gold >= unitOf(me, u).cost * G); if (now.length) list = now; }   // v stiski ni časa za varčevanje
     if (rnd() < L.slip) return list[Math.floor(rnd() * list.length)];
-    const theirs = shares(foe.units), mine = shares([...me.units, ...me.queue]);
+    const theirs = shares(ai.seen), mine = shares([...me.units, ...me.queue]);
     let best = null, top = -99;
     for (const u of list) {
       const d = UNITS[u];
       let v = L.counter * (theirs[BEATS[d.cls]] - 0.8 * theirs[BEATEN_BY[d.cls]]) + L.mix * (L.want[d.cls] - mine[d.cls]) + rnd() * L.noise;
       if (d.cls === 'strelec' && mine.strelec > 0.5) v -= L.mix * 1.25;          // strelci brez ovire spredaj padejo
-      if (d.elite) v += me.units.length >= 3 ? L.elite : -0.6;
+      if (d.elite) v += me.units.length >= 2 && value(me.units) >= value(foe.units) ? L.elite : -0.6;     // za elito varčuje ob prednosti
       if (d.cls === 'strelec' && !me.units.some((a) => UNITS[a.u].cls !== 'strelec')) v -= L.wall;
       if (v > top) { top = v; best = u; }
     }
@@ -86,7 +86,7 @@ export function createAi(side, persona, level, seed, opts = {}) {
     if (st.t >= P.mine[me.mine] + L.invest && !mineLate(st, side)) { tryDo({ t: 'mine' }); return true; }
     const n = Object.values(me.smith).reduce((a, b) => a + b, 0), max = ruleOf(me, 'smithCost').length;
     if (!(st.t >= P.smith[n] + L.invest)) return false;
-    const theirs = shares(foe.units), mine = shares(me.units);
+    const theirs = shares(ai.seen), mine = shares(me.units);
     let best = null, top = -99;
     for (const cls in BEATS) {                                  // razred, ki ga sam uporablja in ki nasprotniku škodi
       const v = me.smith[cls] >= max ? -99 : L.want[cls] + 0.5 * mine[cls] + L.counter * (theirs[BEATS[cls]] - theirs[BEATEN_BY[cls]]);
@@ -101,6 +101,10 @@ export function createAi(side, persona, level, seed, opts = {}) {
     ai.next = st.t + L.every[0] + Math.floor(rnd() * L.every[1]);
     const me = st.sides[side], foe = st.sides[1 - side], era = ERAS[me.era], out = [];
     const tryDo = (c) => { c.side = side; if (check(st, c)) return false; out.push(c); return true; };
+    // Spomin: ko je steza za hip prazna, ne pozabi, kaj nasprotnik pošilja.
+    ai.seen = ai.seen.filter((a) => st.t - a.t <= L.memory || foe.units.some((b) => b.id === a.id));
+    for (const b of foe.units) if (b.id > ai.lastId) ai.seen.push({ id: b.id, u: b.u, t: st.t });
+    ai.lastId = Math.max(ai.lastId, ...foe.units.map((b) => b.id));
     const near = foe.units.filter((b) => b.x > st.lanes[b.lane].len - 3500);
     // threat: že ena enota pred bazo brez ustrezne obrambe → takoj pošlji, kar si lahko privoščiš; danger: večji naval (stolp, posebni napad).
     const threat = near.length > 0 && value(near) > value([...me.units, ...me.queue]), danger = near.length >= 2 && value(near) > value(me.units);

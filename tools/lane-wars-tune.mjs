@@ -1,12 +1,13 @@
 // Lane wars: ravnovesje — boti proti botom v enem procesu (matrika osebnosti in težavnosti, enovrstne vojske, trikotnik, trajanje, moč enot).
 //   node tools/lane-wars-tune.mjs            poln zagon (~1 min)
 //   node tools/lane-wars-tune.mjs --hitro    manj partij (~20 s)
-//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,enote,nalozbe,dnevni,hash   samo izbrani sklopi (hash = samo spodnja vrstica) · --seme 1 · --n 1.5 (faktor števila partij)
+//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,igralec,enote,nalozbe,dnevni,hash   samo izbrani sklopi (hash = samo spodnja vrstica) · --seme 1 · --n 1.5 (faktor števila partij)
 import { RULES as R, UNITS, TOWERS, ERAS, sec } from '../games/lane-wars/balance.js';
 import { createState, step, spawn, hashState } from '../games/lane-wars/sim.js';
 import { check } from '../games/lane-wars/commands.js';
 import { createAi, playMatch, value, PERSONAS, LEVELS } from '../games/lane-wars/ai.js';
 import { dailyOf, dailyScore } from '../games/lane-wars/daily.js';
+import { human, bought as elites } from './lib/lane-wars-igralec.mjs';
 import { opravilo } from './lib/napredek.mjs';
 
 opravilo('simulacija', 'Lane wars: ravnovesje');   // napredek v Orodjarni
@@ -39,7 +40,8 @@ if (on('vojska')) {
   const comp = (o, era) => (s, k, i) => createAi(s, 'napadalec', 'tezko', k, { only: o || orders[(i >> 1) % 6], noTowers: true, noEvolve: !era, noInvest: true });
   for (const era of [0, 1]) {
     const m = mix.map((c) => [c, rate(comp(null, era), comp([c], era), 60 * Q)]);
-    row(m.every((x) => x[1] >= 65), `Mešana proti enovrstni (${era ? 'vse dobe' : '1. doba'})`, m.map((x) => x.join(' ')).join(' · '), '≥ 65');
+    // Čez vse dobe pehota ne šteje: vojska s stalnim vrstnim redom ni ne igralec ne AI; pravo vprašanje meri sklop »igralec« (faza 04c).
+    row(m.every((x) => x[1] >= 65 || (era && x[0] === 'pehota')), `Mešana proti enovrstni (${era ? 'vse dobe' : '1. doba'})`, m.map((x) => x.join(' ')).join(' · '), era ? '≥ 65, pehota samo za podatek' : '≥ 65');
     const a = mix.map((c) => [c, rate((s, k) => createAi(s, 'napadalec', 'tezko', k, { noTowers: true, noEvolve: !era }), comp([c], era), 60 * Q)]);
     row(a.every((x) => x[1] >= 65), `Prilagodljivi AI proti enovrstni (${era ? 'vse dobe' : '1. doba'})`, a.map((x) => x.join(' ')).join(' · '), '≥ 65');
   }
@@ -116,6 +118,21 @@ if (on('vzorci')) {
     const r = [...Object.entries(S).map(([k, seq]) => [k, [seq]]), ...Object.entries(smart)].map(([k, a]) => [k, rate((s) => bot(s, ...a), (s, k2, i) => createAi(s, types[(i >> 1) % 3], lv, k2), 60 * Q)]);
     row(r.every((x) => x[1] <= max), `Ponavljanje istega proti ${LEVELS[lv].name}`, r.map((x) => x.join(' ')).join(' · '), '≤ ' + max);
   }
+}
+
+if (on('igralec')) {
+  // Smiseln igralec (tools/lib/lane-wars-igralec.mjs): razlikuje se samo, KAJ pošilja. Ali človek lahko zmaguje samo s pehoto in ali se mu elita splača?
+  const mixed = { what: 'mesano', smith: 'oklep' };
+  const W = { pehota: { what: [0] }, 'pehota v skupinah': { what: [0], group: 4 }, 'pehota 3:1 strelec': { what: [0, 0, 0, 1], group: 3 }, 'pehota 3:1 oklep': { what: [0, 0, 0, 2], group: 3 }, mešano: mixed, 'mešano v skupinah': { what: 'mesano', smith: 'strelec', group: 4 }, 'mešano+elite': { ...mixed, elite: [0, 1, 2, 3, 4] } };
+  for (const [lv, max] of [['srednje', 100], ['tezko', 50]]) {   // Srednje premaga vsak smiseln igralec; pomembno je, da pehota ni boljša od mešane
+    const r = Object.entries(W).map(([k, w]) => [k, rate((s, x) => human(s, x, w), (s, x, i) => createAi(s, types[(i >> 1) % 3], lv, x), 150 * Q)]);
+    row(Math.max(r[0][1], r[1][1]) <= Math.min(max, 10 + Math.max(r[4][1], r[5][1])), `Smiseln igralec proti ${LEVELS[lv].name}`, r.map((x) => x.join(' ')).join(' · '), `sama pehota največ 10 nad mešano, ≤ ${max}`);
+  }
+  const versus = ['pehota', 'pehota v skupinah'].map((k) => [k, rate((s, x) => human(s, x, W['mešano v skupinah']), (s, x) => human(s, x, W[k]), 200 * Q)]);
+  row(versus.every((x) => x[1] >= 60), 'Smiseln mešani igralec proti istemu s samo pehoto', versus.map((x) => x.join(' ')).join(' · '), '≥ 60');
+  // Elita ene dobe (vsaka četrta enota) proti istemu igralcu brez nje.
+  const el = [0, 1, 2, 3, 4].map((e) => { const u = ERAS[e].units[3]; elites[u] = 0; const n = Math.round(200 * Q), w = rate((s, x) => human(s, x, { ...mixed, elite: [e] }), (s, x) => human(s, x, mixed), n); return [u, w, (elites[u] / n).toFixed(1)]; });
+  row(el.every((x) => x[1] >= 45 && x[1] <= 65 && x[2] >= 0.5), 'Igralec z elito ene dobe proti istemu brez nje', el.map((x) => `${x[0]} ${x[1]} (${x[2]}×)`).join(' · '), '45–65, vsaj 0,5× na partijo');
 }
 
 if (on('nalozbe')) {
