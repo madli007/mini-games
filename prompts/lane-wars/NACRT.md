@@ -1,7 +1,7 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **3/10**. Igra proti AI čez pet dob je v `games/lane-wars/` (izris, zvok in namigi narejeni, `"soon"`); prototip ostane v `prototypes/lane-wars/`. **Na vrsti je [04 · ekonomija, dnevni izziv in objava](04-ekonomija-objava.md)**.
-> Napisani so prompti za faze 01–04. Prompti za 05–10 se pišejo po sklopih, ko je prejšnji sklop izveden.
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **3/11**. Igra proti AI čez pet dob je v `games/lane-wars/` (izris, zvok in namigi narejeni, `"soon"`); prototip ostane v `prototypes/lane-wars/`. **Na vrsti je [04 · ekonomija, dnevni izziv in objava](04-ekonomija-objava.md)**.
+> Napisani so prompti za faze 01–04 in 04b. Prompti za 05–10 se pišejo po sklopih, ko je prejšnji sklop izveden.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -30,6 +30,7 @@ sprožiš posebni napad in z izkušnjami odpiraš nove dobe. Od kamene dobe do v
 | O8 | Stolpi stojijo **na bazi**, ne dajo se poškodovati; mesta se dokupijo, stolp se lahko proda | uporabnik, načrt | preprosto pravilo, manj zastojev |
 | O9 | Steze in ljudstva pridejo **pred kampanjo** | načrt | vsaka od teh faz spremeni ravnovesje, bitke uglasimo enkrat |
 | O10 | Brez goljufanja: AI uporablja iste ukaze in vidi isto kot igralec | načrt | težavnost je hitrost in kakovost odločitev |
+| O11 | **Osnovna grafika in animacije pred objavo** (faza 04b); liki so sestavljeni iz delov, ki jih premika koda | uporabnik (kdaj), načrt (kako) | igra naj bo ob objavi videti dobro; AI ne riše zanesljivo zaporednih sličic |
 
 ## Pravila igre
 
@@ -78,8 +79,8 @@ dobe, ne vse. Vsaka doba ima dva stolpa: hiter in šibek ter počasen z območje
 | `commands.js` | preverjanje ukazov, vrne `''` ali razlog | 02 | 04, 05 |
 | `mods.js` | spremembe pravil `{ target, stat, mul \| add }` ob `createState`, za vsako stran posebej | 02 | 04, 06, 07, 08 |
 | `ai.js` | AI kot generator ukazov; osebnost ločena od težavnosti | 02 | vsi |
-| `render.js`, `sprites.js`, `ui-bar.js`, `game.js` | izris, gumbi, zanka, vstop | 02 (osnovno) | 03, 10 |
-| `scene.js`, `buildings.js`, `fx.js` | ozadja, baze in stolpi, učinki | 03 | 10 |
+| `render.js`, `sprites.js`, `ui-bar.js`, `game.js` | izris, gumbi, zanka, vstop | 02 (osnovno) | 03, 04b, 10 |
+| `scene.js`, `buildings.js`, `fx.js` | ozadja, baze in stolpi, učinki | 03 | 04b, 10 |
 | `moments.js`, `hints.js`, `stats.js` | pasice in zvoki dogodkov, namigi, števci partije | 03 | 04, 10 |
 | `audio.js` | WebAudio sinteza | 03 | 10 |
 | `daily.js`, `cloud.js` | dnevni izziv; napredek online prek `shared/progress.js` | 04 | 05–08 |
@@ -106,8 +107,10 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | **Sklop 2: igra proti AI** | | | | | | |
 | 02 | [motor](02-motor.md) | prava simulacija, 5 dob, 3 težavnosti AI, orodje za ravnovesje | A = nadaljuj | cela partija čez 5 dob s preprosto grafiko, `"soon"` | ✅ | `8800797` – `6a3734e` |
 | 03 | [videz in občutek](03-videz.md) | izris dob, animacije, zvok, vmesnik, namigi | 02 | igra je videti in zveni dokončana, še `"soon"` | ✅ | `c12afaf`, `ed48dfc` in zaključni popravki |
-| 04 | [ekonomija, dnevni izziv in objava](04-ekonomija-objava.md) | kovačnica, rudnik, dnevni izziv, hub | 03 | pogoj objave (spodaj) | ⬜ | |
-| | **⏸ Odločitev B** | objava; potrdi obseg faz 05–10 | 04 | | | |
+| 04 | [ekonomija in dnevni izziv](04-ekonomija-objava.md) | kovačnica, rudnik, dnevni izziv, hub pripravljen | 03 | pogoj objave razen grafike | ⬜ | |
+| 04b | [osnovna grafika in animacije](04b-grafika.md) | AI slike likov, ozadij, baz in stolpov; tekoči gibi iz delov, z rezervo | 04 | vseh 5 dob v novi grafiki, klasična na izbiro | ⬜ | |
+| | **⏸ Odločitev C** | sredi 04b: slog in gib na štirih likih | 04b, 1. del | | | |
+| | **⏸ Odločitev B** | objava; potrdi obseg faz 05–10 | 04b | | | |
 | **Sklop 3: vsebina** | | | | | | |
 | 05 | steze | zemljevidi z 2–3 stezami, zastava, AI na več stezah | B | 4 zemljevidi, ena steza nespremenjena | ⬜ | |
 | 06 | ljudstva | 3 ljudstva, 15 unikatnih enot, matrika AI proti AI | 05 | vsak par 45–55 % | ⬜ | |
@@ -115,7 +118,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | 08 | drevo | Znanje 📜, 3 veje, samo kampanja in igra proti AI | 07 | kampanja zmagljiva tudi brez drevesa | ⬜ | |
 | **Sklop 4: družba in dokončanje** | | | | | | |
 | 09 | dvoboj 1v1 | lockstep, gledalci, posnetki, liga tedna | 06 | dvoboj v dveh oknih, 0 razhajanj | ⬜ | |
-| 10 | grafika, zvok, vodič | AI slike z rezervo, Kenney zvoki, vodič, kozmetika | 07 (najbolje zadnja) | slike in rezerva enako igralni | ⬜ | |
+| 10 | zvok, vodič, kozmetika | Kenney zvoki, glasba, vodič, kozmetika; slike za ljudstva in kampanjo, če še manjkajo | 07 (najbolje zadnja) | slike in rezerva enako igralni | ⬜ | |
 
 Faze 05–08 posegajo v iste datoteke, zato tečejo po vrsti. 09 lahko pride pred 07, če je dvoboj bolj zaželen od kampanje; to je del odločitve B.
 
@@ -129,13 +132,14 @@ To je ocena, ne meritev; če je bil prenizek ali previsok, zapiši v dnevnik.
 | 01 prototip | `medium` | simulacija s testi · igralna partija · uglaševanje |
 | 02 motor | `high` za simulacijo, nato `medium` | simulacija s testi · AI · orodje in ravnovesje |
 | 03 videz | `medium` | izris dob · vmesnik · zvok in namigi |
-| 04 ekonomija in objava | `medium` | kovačnica in rudnik · dnevni izziv · hub |
+| 04 ekonomija in dnevni izziv | `medium` | kovačnica in rudnik · dnevni izziv · hub |
+| 04b grafika in animacije | `medium` | poskus s štirimi liki · po ena doba · ikone |
 | 05 steze | `medium` | simulacija · AI · izris |
 | 06 ljudstva | `medium` | po enem ljudstvu, nato matrika |
 | 07 kampanja | `medium`, dodajanje bitk po vzorcu `low` | po enem poglavju |
 | 08 drevo | `low` | pravila · zaslon |
 | 09 dvoboj | `high` za omrežje, nato `medium` | lockstep s testi · soba in lobby · posnetki in liga |
-| 10 grafika, zvok, vodič | `low` | slike · zvok · vodič · kozmetika |
+| 10 zvok, vodič, kozmetika | `low` | zvok · vodič · kozmetika |
 | pisanje promptov za naslednji sklop | `medium` | |
 
 **Varčevanje s porabo (velja za vse faze):**
@@ -144,7 +148,7 @@ To je ocena, ne meritev; če je bil prenizek ali previsok, zapiši v dnevnik.
 - Uglašuje simulacija z največ tremi krogi; izpis samo povzetek. Posnetki zaslona na koncu, ne po vsakem popravku.
 - Raven dvigni šele, ko se ista napaka po dveh poskusih vrne, in samo za ta popravek.
 
-**Pogoj objave (konec faze 04):** cela partija od prve do zadnje dobe, 3 težavnosti, dnevni izziv, telefon in namizje, `?offline=1`, konzola brez napak,
+**Pogoj objave (konec faze 04b):** grafika in gibi potrjeni, cela partija od prve do zadnje dobe, 3 težavnosti, dnevni izziv, telefon in namizje, `?offline=1`, konzola brez napak,
 cilji ravnovesja iz 02 držijo tudi s kovačnico in rudnikom, uporabnik potrdi. Do takrat je `"soon"` in **ne oddaja** v hub.
 
 **Če serijo ustaviš prej:** po 04 je igra cela, največ ji potem dodata 05 in 07.
@@ -186,7 +190,8 @@ Ob odločitvi povej še: ali si varčeval za skupino ali stolpe, ali je partija 
 | Steza je širša od telefona | 01, 03 | kamera sledi boju, zemljevidek pokaže celo stezo |
 | Številni sistemi podrejo ravnovesje | 04–08 | isto orodje in isti cilji po vsaki fazi |
 | Razhajanje simulacije | 02, 09 | isti hash po 5000 korakih, kopija stanja sredi igre |
-| Zmogljivost telefona | 03, 05 | ≥ 40 sličic pri 2×20 enotah |
+| Animacije so toge ali se deli ne ujemajo | 04b, poskus | odločitev C pred ostalimi dobami; rezerva so boljši gibi likov iz kode |
+| Zmogljivost telefona | 03, 04b, 05 | ≥ 40 sličic pri 2×20 enotah |
 
 Boti ne povedo, ali je igra zabavna. To povesta samo odločitvi A in B. Simulacije poganjaj **v enem procesu**, običajen zagon naj traja do ene minute.
 
@@ -201,7 +206,7 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
 | 07 | [92](../92-lane-wars-kampanja.md) | cilj »stolpi ne smejo pasti« odpade (O8), ostane karavana; bitke 3–7 min; najprej poglavje 1, nato ostala |
 | 08 | [93, del B](../93-lane-wars-nadgradnje.md) | del A je v fazi 04 |
 | 09 | [95](../95-lane-wars-dvoboj.md) | Gneča dvoboja nima; vzorec je samo Alu obramba; »padec stolpa« na časovnici odpade |
-| 10 | [97](../97-lane-wars-grafika.md) | zipi so v `kenney/` v korenu repoja (26. 12. 2026 je tam vseh pet naštetih) |
+| 04b, 10 | [97](../97-lane-wars-grafika.md) | tudi enote na stezi so slike (04b); zipi so v `kenney/` v korenu repoja (26. 12. 2026 je tam vseh pet naštetih) |
 | — | [26](../26-lane-wars.md) | nadomeščajo ga faze 01–04 |
 | — | [98](../98-lane-wars-2v2.md) | opuščeno, 2v2 ne bo |
 
@@ -330,3 +335,4 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
     812×375 in 1280×800 z 2×20 enotami, tudi v sivinah; `prefers-reduced-motion`; konzola brez napak. Vsi testi repoja 1484 od 1484 v enem procesu, po zadnjih drobnih popravkih napisov še testi igre 27 od 27.
   - **Ni preverjeno:** zvok na posluh, pravi telefon, cel zaslon ob obratu na napravi, ali uporabniku tempo pasic in stresljaj ustrezata.
   - V vgrajenem brskalniku skrito okno vsako risano stran upočasni na okoli 12 sličic, zato tam zmogljivosti ne meri.
+- **26. 12. 2026 — dodana faza 04b** (uporabnik): osnovna grafika in animacije pridejo takoj za 04 in pred objavo, ne več v fazi 10. Številke poznejših faz ostanejo. Gib iz sestavljenih delov še ni preizkušen, zato je v 04b najprej poskus s štirimi liki in odločitev C.
