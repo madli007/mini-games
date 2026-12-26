@@ -98,7 +98,7 @@ export function createBar({ order, keys, pause, side = 0 }) {
     html($('queue'), q || '<small>vrsta je prazna</small>');
     if (era !== s.era) { era = s.era; pick(-1); $('units')._h = null; }
     {
-      html($('units'), E.units.map((u, i) => { const d = unitOf(s, u), tr = Object.keys(d.traits || {}).map((t) => TRAITS[t]).join(' '); return `<button data-n="${i}" class="${d.elite ? 'elite' : ''}" aria-label="${d.name}, ${CLASS[d.cls]}, ${d.cost} zlata"><span class="pic"><img src="${icon('unit', u)}" alt="">${sign(d.cls, d.elite ? '#ffd45e' : '#dff1ff')}</span><b>${d.name}</b><strong>🪙 ${d.cost}</strong><small class="ok">${tr ? `${tr} · ` : ''}×1,5 ${sign(BEATS[d.cls], '#b9c1d0')}</small><small class="why"></small></button>`; }).join(''));
+      html($('units'), E.units.map((u, i) => { const d = unitOf(s, u), tr = Object.keys(d.traits || {}).map((t) => TRAITS[t]).join(' '); return `<button data-n="${i}" class="${d.elite ? 'elite' : ''}" aria-label="${d.name}, ${CLASS[d.cls]}, ${d.cost} zlata"><span class="pic"><img src="${icon('unit', u)}" alt="">${sign(d.cls, d.elite ? '#ffd45e' : '#dff1ff')}</span><b>${d.name}</b><strong>🪙 ${d.cost}</strong><small class="ok">${tr ? `${tr}<span class="x"> · ×1,5</span>` : '×1,5'} ${sign(BEATS[d.cls], '#b9c1d0')}</small><small class="why"></small></button>`; }).join(''));
     }
     [...$('units').children].forEach((b, i) => { const why = check(st, { t: 'train', side, u: E.units[i] }); cls(b, 'no', why); html(b.lastChild, why ? short(why, unitOf(s, E.units[i]).cost, s.gold / G) : ''); });
     const cheap = Math.min(...E.towers.map((k) => towerOf(s, k).cost));
@@ -111,7 +111,7 @@ export function createBar({ order, keys, pause, side = 0 }) {
     const lv = Object.values(s.smith).reduce((a, b) => a + b, 0), maxed = lv >= 3 * ruleOf(s, 'smithCost').length && (s.mine >= ruleOf(s, 'mineCost').length || mineLate(st, side));
     html($('forge'), `<span>🔨</span><small>${lv || s.mine ? `${lv ? `⚔${lv}` : ''} ${s.mine ? `⛏${s.mine}` : ''}` : 'naložbe'}</small>`); cls($('forge'), 'no', maxed || ![...SMITH.map((c) => ({ t: 'smith', cls: c })), { t: 'mine' }].some((c) => !check(st, { ...c, side }))); cls($('forge'), 'sel', slot === FORGE);
     const fill = (v) => `<em style="width:${Math.max(0, Math.min(20, Math.floor(20 * v))) * 5}%"></em>`, wait = Math.ceil(specialWait(st, side) / TPS);
-    html($('evolve'), E.next ? `${fill(xp / E.next)}<span><span class="em">⏫ </span>Nova doba</span><small>${xp >= E.next ? 'pripravljena' : `še ✨ ${E.next - xp}`}</small>` : '<span>Zadnja doba</span><small>odprto je vse</small>');
+    html($('evolve'), E.next ? `${fill(xp / E.next)}<span><span class="em">⏫ </span>Nova doba</span><small>${xp >= E.next ? 'pripravljena' : `še ✨ ${E.next - xp}`}</small>` : '<span>Zadnja doba</span><small>vse odprto</small>');
     html($('special'), `${fill(1 - wait * TPS / ruleOf(s, 'specialCd'))}<span><span class="em">☄️ </span>${specialOf(s, E.special).name}</span><small>${wait > 0 ? `čez ${wait} s` : 'pripravljeno'}</small>`);
     for (const t of ['evolve', 'special']) { const no = check(st, { t, side }); cls($(t), 'no', no); cls($(t), 'go', !no); }
   }

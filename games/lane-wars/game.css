@@ -58,7 +58,7 @@ body.lw-body{margin:0;min-height:0;display:flex;flex-direction:column;height:100
 #acts{display:grid;grid-template-columns:repeat(3,.85fr) .8fr repeat(2,1.2fr);gap:5px}#forge span{font-size:17px}#t0 span,#t1 span,#t2 span{white-space:nowrap;letter-spacing:-.3px}
 #acts button{min-width:0;min-height:54px;font-size:12px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15}
 #acts button>*{position:relative;max-width:100%}#acts img{max-height:26px;max-width:100%}#acts button small{overflow:hidden;text-overflow:ellipsis}#acts button img+small{overflow:visible;font-size:10px;letter-spacing:-.2px;white-space:normal;display:block;line-height:1.05;text-align:center}
-@media (max-width:480px){#acts .em{display:none}}#acts .sel{border-color:#ffd45e}
+@media (max-width:480px){#acts .em,#units .x{display:none}#units b{letter-spacing:-.3px}#acts button{padding:4px 1px}.base span{font-size:10.5px;letter-spacing:-.3px}}#acts .sel{border-color:#ffd45e}
 #acts button>em{position:absolute;left:0;top:0;bottom:0;background:#8a5fd070;z-index:0}#special>em{background:#d0703a70!important}
 .lw button.no{background:#20252f;border-color:#363e4d;color:#aab2c0}.lw .no img{filter:grayscale(.75) brightness(.75)}.lw .no strong{color:#c9b476}
 .lw button.go{border-color:#ffd45e;box-shadow:0 0 0 1px #ffd45e,0 0 12px #ffd45e80;animation:lw-go 1.1s infinite alternate}@keyframes lw-go{to{box-shadow:0 0 0 1px #ffd45e,0 0 3px #ffd45e40}}

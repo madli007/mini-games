@@ -204,9 +204,9 @@ export function createView(cv, { calm = false, slike = () => true } = {}) {
 
   /** Odmiki nazaj po vrsti od čela: elita (naslikana) potrebuje prostor pred nasprotnikom in za seboj. Samo za prikaz. */
   function razmakni(s, i, foe, dt) {
-    const pot = [...s.units].sort((a, b) => b.x - a.x), sirok = (u) => (!risan(u.u) ? 0 : UNITS[u.u].elite ? 20 : isVehicle(u.u) ? 9 : 0), blizu = foe && pot.length && len - foe.x - pot[0].x < 1400; let dod = blizu ? sirok(foe) : 0;
+    const pot = [...s.units].sort((a, b) => b.x - a.x), sirok = (u) => (!risan(u.u) ? 0 : UNITS[u.u].elite ? (isVehicle(u.u) || u.u === 'top' ? 32 : 22) : isVehicle(u.u) ? 9 : 0), blizu = foe && pot.length && len - foe.x - pot[0].x < 1400; let dod = blizu ? sirok(foe) : 0;
     pot.forEach((u, n) => {
-      if (n && pot[n - 1].x - u.x < 900) dod = Math.min(66, dod + Math.max(sirok(u), sirok(pot[n - 1]) * 1.4));
+      if (n && pot[n - 1].x - u.x < 900) dod = Math.min(120, dod + Math.max(sirok(u), sirok(pot[n - 1]) * 1.4));
       const id = key(i, u.id), cilj = (UNITS[u.u].elite ? 18 : 7) + dod * Math.min(1, u.x / 1500), z = odmiki.get(id) ?? cilj;
       odmiki.set(id, z + Math.max(-dt * 0.03, Math.min(dt * 0.03, cilj - z)));
     });
