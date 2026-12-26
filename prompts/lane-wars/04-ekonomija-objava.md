@@ -34,6 +34,7 @@ Dodatna odločitev »vojska zdaj ali naložba za pozneje«, dnevni izziv kot raz
 
 ## Preverjanje
 
+- **Peta doba:** Težko brez laserskega strelca zmaga v 77 %, brez plazma ščitnika v 64 % (meja 53), torej se jima nakup ne izplača; uglasi ju skupaj z rudnikom.
 - **Pozne elite** (vitez, top, tank, mech): pred to fazo jih AI skoraj ni kupoval (≤ 0,08 na partijo). Z rudnikom preveri, ali postanejo dosegljive, in jih po potrebi uglasi (`node tools/lane-wars-tune.mjs --samo vzorci,enote`).
 
 - Testi: cene, učinki in meje kovačnice in rudnika, neveljavni ukazi, vsak modifikator, točke (zmaga vedno nad porazom), porabljen poskus po osvežitvi in v `?offline=1`.

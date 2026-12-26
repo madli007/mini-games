@@ -12,12 +12,12 @@ Pravila, odločitve in dnevnik ravnovesja: [`prompts/lane-wars/NACRT.md`](../../
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (9 modulov, 1050 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (9 modulov, 1054 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs lane-wars`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
 |---|---|---|---|
-| `ai.js` | 117 | AI kot generator ukazov; osebnost (napadalec, zbiralec, stolpar) je ločena od težavnosti (lahko, srednje, tezko). | `PERSONAS`, `LEVELS`, `value`, `specialHits`, `createAi`, `playMatch` |
+| `ai.js` | 121 | AI kot generator ukazov; osebnost (napadalec, zbiralec, stolpar) je ločena od težavnosti (lahko, srednje, tezko). | `PERSONAS`, `LEVELS`, `value`, `specialHits`, `createAi`, `playMatch` |
 | `balance.js` | 94 | vse številke pravil, enot, stolpov, posebnih napadov in dob ter lastnosti enot (traits). | `TPS`, `G`, `sec`, `RULES`, `BEATS`, `BEATEN_BY` … (+5) |
 | `commands.js` | 37 | preverjanje ukazov igralca, AI ali omrežja; vrne '' ali razlog zavrnitve v slovenščini. | `specialWait`, `check` |
 | `game.js` | 158 | vstop (hub, meni, izbira težavnosti in osebnosti), zanka s pavzo in ×1/×2, kratki zvoki, konec igre. | — |

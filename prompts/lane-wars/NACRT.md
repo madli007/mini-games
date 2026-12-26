@@ -308,4 +308,11 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
   - **Še zgrešeno:** sama pehota proti stalni mešanici čez vse dobe (10 %), oklep + strelec proti Srednje 90 % in oklep + 2 strelca 80 % (meja 75), Lahko traja 4:10 in pride do dobe 2,9, Težko brez kijaša 57 % (meja 53).
     **Ni merljivo:** vitez, top, tank in mech, ker jih Težko skoraj ne kupi (≤ 0,08 na partijo); orodje jih zdaj izpiše posebej. Poznim elitam se posveti v 04, ko rudnik poveča dohodek.
   - Preverjeno s 23 testi igre in orodjem; vsi testi repoja in brskalnik po tem popravku **niso** bili ponovljeni (spremenjene so samo številke in izbira enot AI).
-  - Hash vzorčne partije: `6d37e677`; faza 03 ga ne sme spremeniti.
+  - Hash vzorčne partije: `6d37e677`; **zamenjan v naslednjem vnosu**.
+- **26. 12. 2026 — faza 02, obramba AI** (`65bd550`). Uporabnik je tretjič zmagal (Napadalec · srednje, 4:37, spet večinoma pehota): »na koncu je malo pozabo se branit«.
+  - **Vzrok:** AI je nevarnost prepoznal šele pri dveh enotah pred bazo, pred eno pa je varčeval za dražjo enoto, skupino, stolp ali novo dobo. V 48 od 90 partij na Srednje in 55 na Težko je bila ena stran vsaj 3 s zapored brez obrambe, čeprav je imela zlato.
+  - **Popravek:** že ena enota pred bazo, ki je vredna več od njegove vojske, pomeni »pošlji takoj, kar si lahko privoščiš«. Zdaj 0 od 90 na Srednje in Težko, 2 na Lahko. Lahko se odziva malo hitreje (premor 35–80 korakov namesto 50–110, slaba izbira 30 % namesto 35 %).
+  - **Meritev** (seme 1, 7680 partij): trajanje 5:56 · 6:42 · 7:00, doba 4,3 · 4,9 · 4,9 (Lahko · Srednje · Težko); Težko proti Srednje 77 %; ponavljanje istega proti Srednje ≤ 60 % in proti Težko ≤ 30 % (prej oklep + strelec 90 in 47).
+  - **Še zgrešeno:** sama pehota proti stalni mešanici čez vse dobe (8 %); stolpar proti zbiralcu 26 % na Lahko in 28 % na Težko, napadalec proti stolparju 73 % na Lahko; Srednje proti Lahko 92 %; kdor vodi pri 3:00 na Težko, zmaga v 52 %;
+    Težko brez enote (meja 53): **laserski strelec 77, plazma ščitnik 64**, grenadir 57, lokostrelec, ostrostrelec in vozilo 54. Peta doba je zdaj del skoraj vsake partije, zato jo v 04 uglasi (tudi elite, ki jih AI še ne kupuje).
+  - Preverjeno s 24 testi igre in orodjem; brskalnik in vsi testi repoja niso bili ponovljeni. Hash vzorčne partije: `640c2ece`; faza 03 ga ne sme spremeniti.
