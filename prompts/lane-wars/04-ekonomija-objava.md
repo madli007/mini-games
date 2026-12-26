@@ -1,10 +1,12 @@
 # Lane wars 04 — kovačnica, rudnik, dnevni izziv in objava
 
-> **Stanje:** ⬜ čaka na 03
+> **Stanje:** ⬜ čaka — lahko takoj (03 ✅)
 >
 > **Priporočen effort:** `medium` — vzorci za dnevni izziv in hub že obstajajo, ravnovesje preveri orodje iz 02.
 
 **Najprej preberi [`NACRT.md`](NACRT.md)** (»Enaki pogoji«, »Hub: pravila za vse faze«, »Pogoj objave«) in zemljevid modulov v `games/lane-wars/README.md`.
+
+Iz 03: gumbi so v `ui-bar.js` (kartici `#pick` in `#info` se odpreta nad bojem, enako naj se odpre 🔨), pasice in zvoki dogodkov v `moments.js`, števci partije v `stats.js`, konec igre v `finish()` v `game.js`. Namigov je že pet, šestega ne dodajaj.
 
 ## Cilj
 

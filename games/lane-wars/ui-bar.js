@@ -10,6 +10,7 @@ const $ = (id) => document.getElementById(id);
 const html = (el, s) => { if (el._h !== s) { el._h = s; el.innerHTML = s; } };
 const cls = (el, name, on) => el.classList.toggle(name, !!on);
 const CLASS = { pehota: 'pehota', strelec: 'strelec', oklep: 'oklep' };
+const BEATS_WHO = { pehota: 'pehoto', strelec: 'strelca', oklep: 'oklep' };
 const ABOUT = {
   zalet: () => '<b>Zalet:</b> po dolgem teku je prvi udarec dvojen.', scit: (v) => `<b>Ščit:</b> prestreže ${v} % strelov na enote ob sebi.`, eksplozija: () => '<b>Eksplozija:</b> polovica škode zadene tudi sosede tarče.',
   kritje: (v) => `<b>Kritje:</b> ko stoji, dobi ${v} % manj škode od strelcev.`, polje: (v) => `<b>Polje:</b> ščit ${v} HP se obnovi po 3 s brez zadetka.`, ostro: () => '<b>Ostro oko:</b> najprej meri na strelce.',
@@ -46,7 +47,7 @@ export function createBar({ order, keys, pause, side = 0 }) {
     const d = unitOf(me(), u), tr = Object.entries(d.traits || {}).map(([k, v]) => `<p>${ABOUT[k](v)}</p>`).join('');
     html($('info'), `<button aria-label="Zapri">✕</button><img src="${icon('unit', u)}" alt=""><div><h3>${sign(d.cls)} ${d.name}</h3><p>${d.elite ? 'elita · ' : ''}${CLASS[d.cls]} · 🪙 ${d.cost} · izdelava ${(d.build / TPS).toLocaleString('sl')} s</p>
       <p>HP <b>${d.hp}</b> · udarec <b>${d.dmg}</b> na ${(d.cd / TPS).toLocaleString('sl')} s${d.cls === 'strelec' ? ' · strelja čez enoto pred sabo' : ''}</p>
-      <p>${sign(BEATS[d.cls], '#8df09a')} premaga ${CLASS[BEATS[d.cls]]} (×1,5) · ${sign(BEATEN_BY[d.cls], '#ff9a80')} pazi se: ${CLASS[BEATEN_BY[d.cls]]}</p>${tr}</div>`);
+      <p>${sign(BEATS[d.cls], '#8df09a')} premaga ${BEATS_WHO[BEATS[d.cls]]} (×1,5) · ${sign(BEATEN_BY[d.cls], '#ff9a80')} pazi se: ${CLASS[BEATEN_BY[d.cls]]}</p>${tr}</div>`);
   }
 
   const click = (id, f) => $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && st) f(+b.dataset.n); });
@@ -67,7 +68,7 @@ export function createBar({ order, keys, pause, side = 0 }) {
   });
 
   /** Kratek razlog, zakaj enote ni mogoče poslati. */
-  const short = (why, cost, gold) => (why === 'Premalo zlata' ? `še 🪙 ${Math.ceil(cost - gold)}` : why === 'Vrsta je polna' ? 'vrsta polna' : why.startsWith('Največ') ? 'steza polna' : why);
+  const short = (why, cost, gold) => (why === 'Premalo zlata' ? `še 🪙 ${Math.ceil(cost - gold)}` : why === 'Vrsta je polna' ? 'vrsta polna' : why === 'Igra je končana' ? '' : why.startsWith('Največ') ? 'steza polna' : why);
 
   function update(state) {
     st = state;

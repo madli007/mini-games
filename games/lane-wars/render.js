@@ -92,7 +92,7 @@ export function createView(cv, { calm = false } = {}) {
     c.restore();
     if (gone >= 1) return;
     for (let n = 0; n < s.slots; n++) {
-      const [tx, ty] = towerAt(i, n), w = s.towers[n], d = w && towerOf(s, w.k); c.save(); c.translate(tx, ty + gone * 170 * k); if (gone) c.globalAlpha = 1 - gone; c.scale(dir * k, k);
+      const [tx, ty] = towerAt(i, n), w = s.towers[n], d = w && towerOf(s, w.k); c.save(); c.translate(tx, ty + gone * 40 * k); if (gone) c.globalAlpha = 1 - gone; c.scale(dir * k, k);
       put(sp.tower(w ? w.k : 'prazno', i, w && w.cd > d.cd * 0.7 ? 1 : 0)); c.restore();
     }
   }

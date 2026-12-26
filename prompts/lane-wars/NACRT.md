@@ -1,6 +1,6 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **2/10**. Igra proti AI čez pet dob je v `games/lane-wars/` (preprosta grafika, `"soon"`); prototip ostane v `prototypes/lane-wars/`. **Na vrsti je [03 · videz](03-videz.md)**.
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **3/10**. Igra proti AI čez pet dob je v `games/lane-wars/` (izris, zvok in namigi narejeni, `"soon"`); prototip ostane v `prototypes/lane-wars/`. **Na vrsti je [04 · ekonomija, dnevni izziv in objava](04-ekonomija-objava.md)**.
 > Napisani so prompti za faze 01–04. Prompti za 05–10 se pišejo po sklopih, ko je prejšnji sklop izveden.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
@@ -79,6 +79,8 @@ dobe, ne vse. Vsaka doba ima dva stolpa: hiter in šibek ter počasen z območje
 | `mods.js` | spremembe pravil `{ target, stat, mul \| add }` ob `createState`, za vsako stran posebej | 02 | 04, 06, 07, 08 |
 | `ai.js` | AI kot generator ukazov; osebnost ločena od težavnosti | 02 | vsi |
 | `render.js`, `sprites.js`, `ui-bar.js`, `game.js` | izris, gumbi, zanka, vstop | 02 (osnovno) | 03, 10 |
+| `scene.js`, `buildings.js`, `fx.js` | ozadja, baze in stolpi, učinki | 03 | 10 |
+| `moments.js`, `hints.js`, `stats.js` | pasice in zvoki dogodkov, namigi, števci partije | 03 | 04, 10 |
 | `audio.js` | WebAudio sinteza | 03 | 10 |
 | `daily.js`, `cloud.js` | dnevni izziv; napredek online prek `shared/progress.js` | 04 | 05–08 |
 | `campaign.js`, `missions/*.json` | kampanja | 07 | |
@@ -103,7 +105,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | | **Odločitev A** | nadaljuj / popravi / opusti | 01 | | ✅ nadaljuj | |
 | **Sklop 2: igra proti AI** | | | | | | |
 | 02 | [motor](02-motor.md) | prava simulacija, 5 dob, 3 težavnosti AI, orodje za ravnovesje | A = nadaljuj | cela partija čez 5 dob s preprosto grafiko, `"soon"` | ✅ | `8800797` – `6a3734e` |
-| 03 | [videz in občutek](03-videz.md) | izris dob, animacije, zvok, vmesnik, namigi | 02 | igra je videti in zveni dokončana, še `"soon"` | ⬜ | |
+| 03 | [videz in občutek](03-videz.md) | izris dob, animacije, zvok, vmesnik, namigi | 02 | igra je videti in zveni dokončana, še `"soon"` | ✅ | `c12afaf`, `ed48dfc` in zaključni popravki |
 | 04 | [ekonomija, dnevni izziv in objava](04-ekonomija-objava.md) | kovačnica, rudnik, dnevni izziv, hub | 03 | pogoj objave (spodaj) | ⬜ | |
 | | **⏸ Odločitev B** | objava; potrdi obseg faz 05–10 | 04 | | | |
 | **Sklop 3: vsebina** | | | | | | |
@@ -316,3 +318,15 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
   - **Še zgrešeno:** sama pehota proti stalni mešanici čez vse dobe (8 %); stolpar proti zbiralcu 26 % na Lahko in 28 % na Težko, napadalec proti stolparju 73 % na Lahko; Srednje proti Lahko 92 %; kdor vodi pri 3:00 na Težko, zmaga v 52 %;
     Težko brez enote (meja 53): **laserski strelec 77, plazma ščitnik 64**, grenadir 57, lokostrelec, ostrostrelec in vozilo 54. Peta doba je zdaj del skoraj vsake partije, zato jo v 04 uglasi (tudi elite, ki jih AI še ne kupuje).
   - Preverjeno s 24 testi igre in orodjem; brskalnik in vsi testi repoja niso bili ponovljeni. Hash vzorčne partije: `640c2ece`; faza 03 ga ne sme spremeniti.
+- **26. 12. 2026 — faza 03, videz, zvok in vmesnik** (`c12afaf`, `ed48dfc` in zaključni popravki). Simulacija, številke in AI so nedotaknjeni; hash je še vedno `640c2ece`.
+  - **Izris:** vsaka doba ima svoje nebo, dve plasti s paralakso, tla, bazo in dva stolpa. Razred pove oblika (pehota ozka, strelec trikoten plašč in dolgo orožje, oklep oglat s ščitom, elita velika z zastavo), stran pa
+    svetlost, smer in znak (moj poln in svetel, njegov temen z obrobo). Sličice se narišejo enkrat in shranijo, zato je izris poceni.
+  - **Občutek:** izstrelki po orožjih, eksplozije, prah, padci, razpoke in ogenj na poškodovani bazi, stresljaj, zaustavitev 45–70 ms ob velikem udarcu (največ enkrat na 0,9 s). Pasice za novo dobo, posebni napad, elito, bazo pod četrtino, zaostritev in konec.
+  - **Vmesnik:** gumbi s sličico, ceno in razlogom (»še 🪙 41«, »steza polna«), podatki o enoti na dolg pritisk ali desni klik, zemljevidek s tehtnico moči, pet namigov v prvi partiji, konec z `ui.results` in najkoristnejšo enoto
+    (cena uničenih enot + škoda bazi). Kartici s stolpi in podatki sta zgoraj, da ne prekrijeta boja.
+  - **Izmerjeno** (brezglavi Edge, 2×20 enot z učinki in posebnim napadom, dobe 1, 3 in 5): 1280×800 in 375×812 vsaj 230 sličic na sekundo, enako pri štirikrat upočasnjenem procesorju; najdaljša sličica 48 ms (cilj 60 in 40).
+    Upočasnjen je samo procesor, ne grafični čip, zato to ni meritev telefona. Glasnost zvokov je izmerjena (vrhovi 0,08–0,54), ne poslušana.
+  - **Preverjeno:** partija samo z dotikom (zmaga v 5:34, obe strani v 5. dobi) in ena samo s tipkovnico (2:58), obe je igral skript s pravimi dogodki dotika oziroma tipk pri ×4; »Še enkrat« z enim dotikom oziroma Enter; posnetki vseh dob pri 375×812,
+    812×375 in 1280×800 z 2×20 enotami, tudi v sivinah; `prefers-reduced-motion`; konzola brez napak. Vsi testi repoja 1484 od 1484 v enem procesu, po zadnjih drobnih popravkih napisov še testi igre 27 od 27.
+  - **Ni preverjeno:** zvok na posluh, pravi telefon, cel zaslon ob obratu na napravi, ali uporabniku tempo pasic in stresljaj ustrezata.
+  - V vgrajenem brskalniku skrito okno vsako risano stran upočasni na okoli 12 sličic, zato tam zmogljivosti ne meri.

@@ -55,7 +55,7 @@ body.lw-body{margin:0;min-height:0;display:flex;flex-direction:column;height:100
 #units .why{display:none;color:#ffc27a;font-weight:700}#units .no .why{display:flex}#units .no .ok{display:none}
 #acts{display:grid;grid-template-columns:repeat(3,.85fr) repeat(2,1.2fr);gap:6px}
 #acts button{min-width:0;min-height:54px;font-size:12px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15}
-#acts button>*{position:relative;max-width:100%}#acts img{max-height:26px;max-width:100%}#acts button small{overflow:hidden;text-overflow:ellipsis}#acts img+small{white-space:normal;display:block;line-height:1.05;text-align:center}
+#acts button>*{position:relative;max-width:100%}#acts img{max-height:26px;max-width:100%}#acts button small{overflow:hidden;text-overflow:ellipsis}#acts button img+small{overflow:visible;font-size:10px;letter-spacing:-.2px;white-space:normal;display:block;line-height:1.05;text-align:center}
 @media (max-width:480px){#acts .em{display:none}}#acts .sel{border-color:#ffd45e}
 #acts button>em{position:absolute;left:0;top:0;bottom:0;background:#8a5fd070;z-index:0}#special>em{background:#d0703a70!important}
 .lw button.no{background:#20252f;border-color:#363e4d;color:#aab2c0}.lw .no img{filter:grayscale(.75) brightness(.75)}.lw .no strong{color:#c9b476}
@@ -90,3 +90,6 @@ svg.s{width:18px;height:18px;vertical-align:middle}small svg.s{width:12px;height
 @media (prefers-reduced-motion:reduce){.lw *,.lw *::after,#field::after{animation:none!important;transition:none!important}.lw .mark{outline:4px solid #ffd45e}}
 #card{scrollbar-width:thin;scrollbar-color:#5a6a88 transparent}
 @media (max-height:520px) and (min-width:560px){#over.on{padding:62px 10px 8px}#card{max-width:none;max-height:calc(100dvh - 70px);display:grid;grid-template-columns:4fr 5fr;gap:10px;align-items:start}#over #card .mg-cover{padding:10px 14px;margin:0;min-height:0}#over #card .mg-cover::before{display:none}#card .mg-cover h1.mg-title{font-size:18px}#card .set{padding:6px 12px}#card h2{margin-top:4px}#card .go{min-height:48px;margin-top:2px}#card .hint{margin:2px 0;font-size:12px}#card label{min-height:36px}}
+#field:has(#hint.on) #banner{top:34%}
+.lw-body .mg-modal__actions{position:sticky;bottom:calc(-1 * var(--mg-s5));margin:10px calc(-1 * var(--mg-s5)) calc(-1 * var(--mg-s5));padding:10px var(--mg-s5) 14px;background:#15183af5;border-top:1px solid #ffffff22}
+@media (max-height:520px){.lw-body .mg-podium{min-height:0;margin:0}.lw-body .mg-podium__block{height:26px!important;padding:0}}

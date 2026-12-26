@@ -1,4 +1,5 @@
 // LANE WARS — audio.js: zvoki iz WebAudio sinteze po orožjih in dobah, s skupno glasnostjo, omejitvijo hkratnih glasov in utišanjem (glasba pride v fazi 10).
+const LOUD = 1.7, SMALL = 3.2;                       // skupna glasnost in dodatek kratkim zvokom (izmerjeno: vrhovi 0,1–0,5)
 const VOICES = 14;                                    // hkratnih glasov; pomembni zvoki imajo prednost
 /** Najmanjši razmik istega zvoka v ms, da gneča ne postane šum. */
 const GAP = { udarec: 70, kamen: 80, skala: 120, puscica: 70, krogla: 80, bomba: 120, granata: 120, sled: 60, zarek: 80, boom: 90, padec: 90, baza: 160, mocno: 110 };
@@ -6,14 +7,14 @@ const GAP = { udarec: 70, kamen: 80, skala: 120, puscica: 70, krogla: 80, bomba:
 const CHORD = [[['triangle'], [147, 220, 294, 440]], [['triangle'], [196, 294, 392, 587]], [['sawtooth'], [220, 330, 440, 660]], [['square'], [196, 247, 392, 494]], [['sine'], [262, 392, 523, 988]]];
 
 export function createAudio(muted = false) {
-  let ac = null, out = null, hiss = null, live = 0;
+  let ac = null, out = null, hiss = null, live = 0, amp = 1;
   const last = {};
   function wake() {
     try {
       if (!ac) {
         ac = new (window.AudioContext || window.webkitAudioContext)();
         const comp = ac.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 6;
-        out = ac.createGain(); out.gain.value = 0.75; out.connect(comp).connect(ac.destination);
+        out = ac.createGain(); out.gain.value = LOUD; out.connect(comp).connect(ac.destination);
         hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       }
       if (ac.state === 'suspended') ac.resume();
@@ -21,7 +22,7 @@ export function createAudio(muted = false) {
   }
   function voice(src, dur, vol, delay, pan, mid) {
     const t = ac.currentTime + delay, g = ac.createGain(); live++;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * amp, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
     let n = src; if (mid) n = n.connect(mid); n = n.connect(g);
     if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; n = n.connect(p); }
     n.connect(out); src.start(t); src.stop(t + dur + 0.02); src.onended = () => { live--; g.disconnect(); };
@@ -33,7 +34,7 @@ export function createAudio(muted = false) {
   const SOUND = {
     udarec: (p, era) => { if (era === 0) { tone('triangle', 210, 90, 0.08, 0.16, 0, p); noise('lowpass', 900, 300, 0.05, 0.1, 0, p); } else if (era < 3) { tone('triangle', 1500 + 200 * Math.random(), 1100, 0.09, 0.045, 0, p); noise('bandpass', 3200, 1800, 0.06, 0.1, 0, p, 2); } else { tone('sawtooth', 520, 180, 0.12, 0.06, 0, p); tone('sine', 900, 300, 0.1, 0.05, 0, p); } },
     mocno: (p) => { tone('square', 320, 70, 0.12, 0.09, 0, p); noise('lowpass', 1800, 300, 0.1, 0.16, 0, p); },
-    kamen: (p) => noise('bandpass', 700, 1500, 0.1, 0.09, 0, p, 1.5),
+    kamen: (p) => { noise('bandpass', 700, 1500, 0.12, 0.3, 0, p, 1.2); tone('sine', 420, 260, 0.07, 0.06, 0, p); },
     skala: (p) => { tone('triangle', 150, 70, 0.18, 0.14, 0, p); noise('lowpass', 500, 200, 0.16, 0.12, 0, p); },
     puscica: (p) => { tone('triangle', 420, 190, 0.06, 0.09, 0, p); noise('highpass', 2500, 5200, 0.12, 0.05, 0.02, p); },
     krogla: (p) => { noise('lowpass', 4200, 500, 0.13, 0.22, 0, p); tone('square', 190, 60, 0.07, 0.07, 0, p); },
@@ -66,14 +67,14 @@ export function createAudio(muted = false) {
   return {
     wake,
     get muted() { return muted; },
-    set muted(v) { muted = v; if (out) out.gain.value = v ? 0 : 0.75; },
+    set muted(v) { muted = v; if (out) out.gain.value = v ? 0 : LOUD; },
     get voices() { return live; },
     /** name iz SOUND; pan −1…1; pogosti zvoki (GAP) se v gneči preskočijo. */
     play(name, pan = 0, era = 0) {
       if (muted || !ac || ac.state !== 'running' || !SOUND[name]) return false;
       const now = performance.now(), gap = GAP[name];
       if (gap && (now - (last[name] || -1e9) < gap || live >= VOICES)) return false;
-      last[name] = now; SOUND[name](Math.max(-0.7, Math.min(0.7, pan)), era); return true;
+      last[name] = now; amp = gap || name === 'klik' || name === 'nakup' || name === 'ne' || name === 'alarm' ? SMALL : 1; SOUND[name](Math.max(-0.7, Math.min(0.7, pan)), era); return true;
     },
   };
 }

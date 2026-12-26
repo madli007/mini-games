@@ -4385,3 +4385,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Ni preverjeno: pravi telefon, ležeče, tipkovnica v brskalniku, zvok, sličice na sekundo. Naslednje: faza 03 (videz in zvok), ni začeta.
 - **Popravek po partijah uporabnika** (`92c7844`): elita je manjša (mamut 200 zlata), AI jo zdaj res kupi (prej jo je le načrtoval, zato meritev elite ni veljala). Elita + strelec proti Težko 8 % namesto 55 %. Pozne elite ostajajo redke, znova v fazi 04.
 - **Obramba AI** (`65bd550`): AI brani bazo že pred eno enoto in takrat ne varčuje. Partije so daljše (Srednje 6:42), ponavljanje istega ne premaga več Srednje. Odprto: peta doba (laserski strelec, plazma ščitnik) in stolpar proti zbiralcu.
+
+## Lane wars: videz, zvok in vmesnik (serija lane-wars, faza 03, 26. 12. 2026)
+
+- `games/lane-wars/` (`c12afaf`, `ed48dfc` in zaključni popravki): izris petih dob, učinki, pasice, zvoki iz sinteze, vmesnik s sličicami in razlogi, podatki o enoti, namigi, konec z `ui.results`, tema v `shared/themes.js`. Simulacija nespremenjena (hash `640c2ece`), ostane `"soon"` in ne oddaja v hub.
+- Trije novi testi (27 skupaj). Vsi testi repoja 1484 od 1484.
+- Meritve in posnetki: dnevnik v `prompts/lane-wars/NACRT.md`. Ni preverjeno: zvok na posluh in pravi telefon. Naslednje: faza 04, ni začeta.
