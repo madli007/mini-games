@@ -99,8 +99,8 @@ export function createView(cv, { calm = false } = {}) {
   /** Kovačnica in rudnik pred bazo: vsaka stopnja doda piko (nakovalo s kladivom, voziček z rudo). */
   function works(s, i, now) {
     const lv = s.smith.pehota + s.smith.strelec + s.smith.oklep; if (!lv && !s.mine) return;
-    c.save(); c.translate(i ? WW : 0, gy + 21 * k); c.scale((i ? -1 : 1) * k, k);
-    const dots = (x, n) => { for (let q = 0; q < n; q++) ball(x + (q % 5) * 6, 6 + (q > 4 ? 6 : 0), 2.3, '#ffd45e'); };
+    c.save(); c.translate(i ? WW : 0, gy + 14 * k); c.scale((i ? -1 : 1) * k, k);
+    const dots = (x, n) => { for (let q = 0; q < n; q++) ball(x + (q % 5) * 6, 5 + (q > 4 ? 6 : 0), 2.3, '#ffd45e'); };
     if (lv) { const up = calm ? 0 : Math.max(0, Math.sin(now / 260)) * 7; box(14, -8, 12, 8, INK); poly([6, -16, 34, -16, 28, -8, 12, -8], '#5d6573'); line(20, -20 - up, 34, -26 - up, 3, '#8f5f36'); box(15, -25 - up, 9, 7, '#b4bac4'); dots(8, lv); }
     if (s.mine) { poly([50, -14, 80, -14, 75, -2, 55, -2], '#6a4426'); ball(58, -16, 5, '#ffd45e'); ball(66, -18, 6, '#e0a92e'); ball(73, -16, 4.5, '#ffd45e'); ball(59, 0, 3.5, INK); ball(71, 0, 3.5, INK); dots(58, s.mine); }
     c.restore();

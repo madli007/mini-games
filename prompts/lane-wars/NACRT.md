@@ -1,6 +1,6 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **3/11**. Igra proti AI čez pet dob je v `games/lane-wars/` (izris, zvok in namigi narejeni, `"soon"`); prototip ostane v `prototypes/lane-wars/`. **Na vrsti je [04 · ekonomija, dnevni izziv in objava](04-ekonomija-objava.md)**.
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **4/11**. Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni, `"soon"`); prototip ostane v `prototypes/lane-wars/`. **Na vrsti je [04b · osnovna grafika in animacije](04b-grafika.md)**, nato objava.
 > Napisani so prompti za faze 01–04 in 04b. Prompti za 05–10 se pišejo po sklopih, ko je prejšnji sklop izveden.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
@@ -50,6 +50,8 @@ sprožiš posebni napad in z izkušnjami odpiraš nove dobe. Od kamene dobe do v
 - **Poraba XP:** samo za novo dobo. **Posebni napad** je brezplačen, polni se 60 s in na začetku igre še ni pripravljen.
 - **Nova doba** zamenja celotno ponudbo enot in stolpov z novo, dražjo. Stare enote na stezi, v vrsti in postavljeni stolpi ostanejo. Baza dobi +200 / 300 / 400 / 500 HP.
 - **Vrsta proizvodnje:** do 5 enot, izdeluje se ena naenkrat; preklic vrne polno ceno.
+- **Kovačnica:** tri stopnje za vsak razred, +8 % HP in škode, 80 / 120 / 170 zlata; velja takoj tudi za enote na stezi in ostane v novi dobi.
+- **Rudnik:** tri stopnje po +1 zlata na sekundo, vsaka 90 zlata. Ob zaostritvi (5:00) se izčrpa; ko se nakup do takrat ne bi več povrnil, ga igra zavrne.
 - **Stolpi:** stojijo na bazi, 3 mesta (prvo odprto, drugi dve za zlato), doseg največ 3000 od svoje baze, prodaja vrne 50 %.
 
 ### Dobe
@@ -90,7 +92,7 @@ dobe, ne vse. Vsaka doba ima dva stolpa: hiter in šibek ter počasen z območje
 
 - **Determinizem:** 20 korakov na sekundo, celoštevilska aritmetika, naključje samo iz semena v stanju. Stanje je čist JSON. Simulacija med igro ne bere ničesar zunaj stanja.
 - **Ukazi** `{ t, side, … }`: `train(unitId, lane)`, `cancel(slot)`, `tower(slot, towerId)`, `sell(slot)`, `buySlot`, `evolve`, `special(lane)`,
-  faza 04 doda `smith(cls)` in `mine`. Vrstni red v koraku je vrstni red seznama; nobena stran nima prednosti (test z zamenjavo strani).
+  `smith(cls)` in `mine`. Vrstni red v koraku je vrstni red seznama; nobena stran nima prednosti (test z zamenjavo strani).
 - **Pripravljeno že v 02, brez vmesnika:** `st.sides[0|1]` (vsaka ima svojo bazo), `st.lanes[]` z eno stezo in `unit.lane`, `side.faction = null`, `goals`
   s privzetim `[{ t: 'baza' }]`, `mods`. Simulacija nikjer ne predpostavlja, da je stran 0 človek.
 - **Referenca:** `games/alu-obramba/` (`sim.js`, `balance.js`, `cloud.js`, `net.js`, `mp.js`, `versus.js`, `session.js`).
@@ -107,7 +109,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | **Sklop 2: igra proti AI** | | | | | | |
 | 02 | [motor](02-motor.md) | prava simulacija, 5 dob, 3 težavnosti AI, orodje za ravnovesje | A = nadaljuj | cela partija čez 5 dob s preprosto grafiko, `"soon"` | ✅ | `8800797` – `6a3734e` |
 | 03 | [videz in občutek](03-videz.md) | izris dob, animacije, zvok, vmesnik, namigi | 02 | igra je videti in zveni dokončana, še `"soon"` | ✅ | `c12afaf`, `ed48dfc` in zaključni popravki |
-| 04 | [ekonomija in dnevni izziv](04-ekonomija-objava.md) | kovačnica, rudnik, dnevni izziv, hub pripravljen | 03 | pogoj objave razen grafike | ⬜ | |
+| 04 | [ekonomija in dnevni izziv](04-ekonomija-objava.md) | kovačnica, rudnik, dnevni izziv, hub pripravljen | 03 | pogoj objave razen grafike | ✅ | `5a951d4`, `5d05d5c` in zaključni popravki |
 | 04b | [osnovna grafika in animacije](04b-grafika.md) | AI slike likov, ozadij, baz in stolpov; tekoči gibi iz delov, z rezervo | 04 | vseh 5 dob v novi grafiki, klasična na izbiro | ⬜ | |
 | | **⏸ Odločitev C** | sredi 04b: slog in gib na štirih likih | 04b, 1. del | | | |
 | | **⏸ Odločitev B** | objava; potrdi obseg faz 05–10 | 04b | | | |
@@ -336,3 +338,34 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
   - **Ni preverjeno:** zvok na posluh, pravi telefon, cel zaslon ob obratu na napravi, ali uporabniku tempo pasic in stresljaj ustrezata.
   - V vgrajenem brskalniku skrito okno vsako risano stran upočasni na okoli 12 sličic, zato tam zmogljivosti ne meri.
 - **26. 12. 2026 — dodana faza 04b** (uporabnik): osnovna grafika in animacije pridejo takoj za 04 in pred objavo, ne več v fazi 10. Številke poznejših faz ostanejo. Gib iz sestavljenih delov še ni preizkušen, zato je v 04b najprej poskus s štirimi liki in odločitev C.
+- **26. 12. 2026 — faza 04, kovačnica, rudnik, dnevni izziv in priprava huba** (`5a951d4`, `5d05d5c` in zaključni popravki). Igra ostane `"soon"`, oddaja je izklopljena (`LIVE = false` v `report.js`).
+  - **Rudnik se ob 5:00 izčrpa** (odstopanje od prompta). S trajnim dohodkom je bil premočan: +2 zlata na sekundo je AI z naložbami dal 79 % zmag, +1 pa 87 %; tudi za polovico dražji rudnik ni pomagal, ker v zrcalni partiji že +10 % dohodka odloči skoraj vse.
+  - **Številke zunaj naložb:** pozna elita stane manj (vitez 215, top 265, tank 320, mech 370; prej 255 / 315 / 380 / 435), laserski strelec 125 (prej 140). HP in škoda so nespremenjeni.
+  - **Cilji** (`node tools/lane-wars-tune.mjs`, seme 1, faktor 0,7–0,8; trije krogi in popravek elite):
+
+    | Cilj | Meja | Izmerjeno | |
+    |---|---|---|---|
+    | AI z naložbami proti AI brez njih (Lahko · Srednje · Težko) | 50–65 % | **48** · 61 · 62 | Lahko malo pod |
+    | Najprej poln rudnik proti zgodnjemu napadu | ≤ 55 % | 6 · 15 · 14 | ✅ |
+    | Mešana proti enovrstni, 1. doba · vse dobe (brez naložb) | ≥ 65 % | 100 / 100 / 100 · oklep 69, **pehota 10**, strelec 100 | ❌ kot prej |
+    | Prilagodljivi AI proti enovrstni | ≥ 65 % | 100 povsod | ✅ |
+    | Trikotnik, vseh pet dob | ≥ 60 % | 60–100 | ✅ |
+    | Baza pade pred 10:00 | ≥ 90 % | 100 % | ✅ |
+    | Srednje trajanje (Lahko · Srednje · Težko) | 5–8 min | 5:50 · 6:33 · 6:47 | ✅ |
+    | Kdor vodi pri 3:00, zmaga | 55–75 % | 71 · 55 · **54** | Težko tik pod |
+    | Osebnosti med seboj | 30–70 % | Lahko 42–59, Srednje 36–63, Težko **stolpar proti zbiralcu 23**, ostalo 59 in 67 | ❌ Težko |
+    | Srednje proti Lahko · Težko proti Srednje | 70–90 % | **95** · 77 | prvi ❌ |
+    | Dosežena doba | ≥ 4 | 4,2 · 4,9 · 4,9 | ✅ |
+    | Ponavljanje istega proti Srednje · Težko (tudi s kovačnico v enem razredu) | ≤ 75 · ≤ 50 % | največ 69 · 33 | ✅ |
+    | Težko brez enote | ≤ 53 % | laserski strelec 49 (prej 77), plazma 51 (prej 64); **ostrostrelec 66** (en krog prej 57), grenadir 55 | ❌ |
+    | Dnevni izziv, 200 dni, Težko namesto igralca | 60–95 % | 77 %, noben dan brez poti do zmage | ✅ |
+
+  - **Pozne elite ostajajo nedosegljive za AI:** vitez 0,06 na partijo, top 0,01, tank in mech 0. Tudi trikrat večja želja po eliti tega ne spremeni: AI ima redko dovolj miru, da bi zanje privarčeval. Ali se igralcu splačajo, ni izmerjeno.
+    Možnosti za pozneje: krajša izdelava, še nižja cena ali daljše varčevanje AI ob prednosti.
+  - **Spremembe pravil:** `SIDE_RULES` v `mods.js` našteva pravila, ki delujejo za vsako stran posebej (prej jih je simulacija več tiho prezrla). Skupna pravila (dolžina, razmik, čas zaostritve in konca) in neznane lastnosti javijo napako.
+    Test za vsako dovoljeno pravilo preveri, da spremeni partijo in da velja samo za svojo stran.
+  - **Dnevni izziv:** dan določi osebnost, začetno dobo (1.–3.), seme in enega od desetih modifikatorjev, ki velja za obe strani; nasprotnik je vedno Srednje. Zmaga 1000–2000 točk, brez zmage največ 900. Poskus se porabi ob začetku; pri dveh napravah velja prej začeti.
+  - **Za objavo** (korak 2): `LIVE = true`, stanje v `games.json`, `ACH` v `shared/achievements.js` in `QUESTS` v `games.json` (oba seznama čakata v `report.js`, nalogam dodaj `from`). Dosežki v katalogu še niso, da profil ne kaže nedosegljivih. Test pade, če se `LIVE` in stanje ne ujemata.
+  - **Preverjeno:** 35 testov igre; vsi testi repoja 1499 od 1500 (padla je časovna meritev karte Aluminijade, 192 ms; ponovljena sama uspe, 135 ms). Brskalnik v `?offline=1`: 375×812, 812×375, 1280×800; cel dnevni izziv (igral ga je skript prek gumbov, poraz s 438 točkami, vpisan kot poskus, ki šteje), porabljen poskus po osvežitvi, nakupi s klikom in tipkami Z / X / C / M; konzola brez napak, tudi na nadzorni plošči.
+  - **Ni preverjeno:** shranjevanje dnevnega poskusa v pravo bazo, zmaga v brskalniku, pravi telefon, sličice na sekundo (okno je bilo skrito, zanko je poganjal časovnik), ali so naložbe zabavne.
+  - Hash vzorčne partije: `39e771c9`; faza 04b ga ne sme spremeniti.

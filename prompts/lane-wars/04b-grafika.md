@@ -1,6 +1,6 @@
 # Lane wars 04b — osnovna grafika in animacije
 
-> **Stanje:** ⬜ čaka na 04
+> **Stanje:** ⬜ čaka — lahko takoj (04 ✅)
 >
 > **Priporočen effort:** `medium`; samo za ogrodje animacij (poskus) `high`, če se gib po dveh poskusih še vedno ne poveže.
 

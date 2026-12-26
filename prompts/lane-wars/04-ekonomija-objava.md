@@ -1,6 +1,6 @@
 # Lane wars 04 — kovačnica, rudnik, dnevni izziv in objava
 
-> **Stanje:** ⬜ čaka — lahko takoj (03 ✅)
+> **Stanje:** ✅ narejeno 26. 12. 2026 (`5a951d4`, `5d05d5c` in zaključni popravki); od razdelka »Objava« samo 1. korak, koraka 2 in 3 sledita po [04b](04b-grafika.md). Rudnik se ob 5:00 izčrpa; zgrešeni cilji so v dnevniku v `NACRT.md`
 >
 > **Priporočen effort:** `medium` — vzorci za dnevni izziv in hub že obstajajo, ravnovesje preveri orodje iz 02.
 

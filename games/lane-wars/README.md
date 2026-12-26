@@ -1,7 +1,7 @@
 # Lane wars skozi dobe
 
 Pošiljaj enote po stezi, postavi stolpe na bazo in z izkušnjami odpiraj nove dobe, od kamene dobe do vesolja. Zdaj: en igralec proti AI
-(3 težavnosti × 3 osebnosti) z izrisom petih dob, učinki, zvokom in namigi. Igra je `"soon"`, v hub še ne oddaja in je dosegljiva samo prek naslova `games/lane-wars/`.
+(3 težavnosti × 3 osebnosti) s kovačnico, rudnikom in dnevnim izzivom, izrisom petih dob, učinki, zvokom in namigi. Igra je `"soon"`, v hub še ne oddaja (`LIVE` v `report.js`) in je dosegljiva samo prek naslova `games/lane-wars/`.
 Pravila, odločitve in dnevnik ravnovesja: [`prompts/lane-wars/NACRT.md`](../../prompts/lane-wars/NACRT.md).
 
 - **Naslov:** `?ai=napadalec|zbiralec|stolpar&tezavnost=lahko|srednje|tezko` začne takoj; `?debug=1` doda ×4, zlato, takojšnjo dobo, polnjenje napada in izpis stanja.
@@ -9,13 +9,15 @@ Pravila, odločitve in dnevnik ravnovesja: [`prompts/lane-wars/NACRT.md`](../../
   vrnjeni dogodki so le za prikaz. Pripravljeno brez vmesnika: več stez (`lanes`), cilji (`goals`), ljudstvo (`faction`), spremembe pravil (`mods`).
 - **Izris:** vse risbe gredo skozi `sprites.js` (`createSprites().unit/base/tower` vrne sličico, `icon` sliko za gumb); faza 10 lahko tam risbo zamenja s sliko. Učinki, pasice in zvoki berejo samo dogodke simulacije,
   stanja ne spreminjajo. Moja stran je svetla s polnimi znaki, nasprotnikova temna z obrobljenimi, zato se ločita tudi v sivinah. `prefers-reduced-motion` izklopi stresljaj in zaustavitev ter zmanjša število delcev.
+- **Naložbe:** kovačnica (`smith`) spremeni `s.def` prek `smithed()`, zato vsi berejo številke z `unitOf`; rudnik (`mine`) velja do 5:00. **Spremembe pravil** za eno stran: samo pravila iz `SIDE_RULES` v `mods.js`, v simulaciji jih beri z `ruleOf(s, …)`, ne iz `RULES`.
+- **Dnevni izziv:** `dailyOf(dan)` določi vse pogoje, `createTries` (`cloud.js`) porabi poskus ob začetku. `?debug=1` poskusa ne porabi in v hub ne oddaja.
 - **Namigi** (`hints.js`): največ pet v prvi partiji; opravljeni ali preskočeni se izklopijo (lokalna nastavitev), v meniju jih igralec vklopi znova.
 - **Po spremembi številk, enot ali AI:** `node tests/run-node.mjs lane-wars` in `node tools/lane-wars-tune.mjs` (~1 min; `--hitro` ~20 s).
 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (19 modulov, 1890 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (19 modulov, 1892 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs lane-wars`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -38,7 +40,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (19 modulov, 1890 vrstic). Preberi to,
 | `sim.js` | 288 | čista deterministična simulacija (createState, step, hashState): 20 korakov na sekundo, cela števila, stanje je JSON. | `createState`, `spawn`, `pressure`, `front`, `unitDamage`, `step` … (+1) |
 | `sprites.js` | 205 | proceduralni liki 20 enot, zveri in znaki razredov, z obrobo v predpomnilniku sličic; edina pot do videza enot, baz in stolpov. | `SIDES`, `COLORS`, `INK`, `sign`, `FRAMES`, `createPen` … (+3) |
 | `stats.js` | 35 | števci partije iz dogodkov simulacije (čista logika): moč vojske, najkoristnejša enota, vzroki izgub. | `clock`, `power`, `createTally` |
-| `ui-bar.js` | 120 | vmesnik med igro: zgornja vrstica, zlato in izkušnje, gumbi enot z razlogom, vrsta, stolpi, kovačnica in rudnik, nova doba, posebni napad, podatki … | `createBar` |
+| `ui-bar.js` | 122 | vmesnik med igro: zgornja vrstica, zlato in izkušnje, gumbi enot z razlogom, vrsta, stolpi, kovačnica in rudnik, nova doba, posebni napad, podatki … | `createBar` |
 
 **Testi:** `tests/lane-wars.js` (`node tests/run-node.mjs lane-wars`).
 **Orodja:** `tools/lane-wars-tune.mjs`.

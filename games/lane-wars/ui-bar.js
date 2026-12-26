@@ -41,7 +41,7 @@ export function createBar({ order, keys, pause, side = 0 }) {
   }
   function drawForge() {
     const s = me(), smith = ruleOf(s, 'smithCost'), mine = ruleOf(s, 'mineCost');
-    const one = (n, pic, name, lv, costs, sub, why) => `<button data-n="${n}" class="${why ? 'no' : ''}"><span>${pic} ${name}</span><small class="pips">${pips(lv, costs.length)}</small><strong>${lv < costs.length ? (why && why !== 'Premalo zlata' ? 'prepozno' : `🪙 ${costs[lv]}`) : 'največ'}</strong><small>${sub}</small></button>`;
+    const one = (n, pic, name, lv, costs, sub, why) => `<button data-n="${n}" class="${why ? 'no' : ''}"><span>${pic} ${name}</span><small class="pips">${pips(lv, costs.length)}</small><strong>${lv < costs.length ? (why.startsWith('Rudnik') ? 'prepozno' : `🪙 ${costs[lv]}`) : 'največ'}</strong><small>${sub}</small></button>`;
     html($('pick'), SMITH.map((c, n) => one(n, sign(c), CLASS[c], s.smith[c], smith, `+${ruleOf(s, 'smithGain')} % HP, škoda`, check(st, { t: 'smith', side, cls: c }))).join('')
       + one(3, '⛏️', 'rudnik', s.mine, mine, `+${ruleOf(s, 'mineGain')} 🪙/s do 5:00`, check(st, { t: 'mine', side })) + '<button data-n="9" aria-label="Zapri">✕</button>');
   }
@@ -83,6 +83,8 @@ export function createBar({ order, keys, pause, side = 0 }) {
   /** Kratek razlog, zakaj enote ni mogoče poslati. */
   const short = (why, cost, gold) => (why === 'Premalo zlata' ? `še 🪙 ${Math.ceil(cost - gold)}` : why === 'Vrsta je polna' ? 'vrsta polna' : why === 'Igra je končana' ? '' : why.startsWith('Največ') ? 'steza polna' : why);
 
+  for (const i of [0, 1, 2]) $('t' + i).setAttribute('aria-label', `Mesto za stolp ${i + 1}`);
+
   function update(state) {
     st = state;
     const s = me(), foe = st.sides[1 - side], E = ERAS[s.era], gold = Math.floor(s.gold / G), xp = Math.floor(s.xp / G), hard = pressure(st.t);
@@ -102,7 +104,7 @@ export function createBar({ order, keys, pause, side = 0 }) {
     const cheap = Math.min(...E.towers.map((k) => towerOf(s, k).cost));
     for (const i of [0, 1, 2]) {
       const b = $('t' + i), w = s.towers[i], open = i < s.slots;
-      html(b, !open ? `<span>🔒 Mesto ${i + 1}</span><small>🪙 ${ruleOf(s, 'slotCost')[i]}</small>` : w ? `<img src="${icon('tower', w.k)}" alt=""><small>${towerOf(s, w.k).name}</small>` : `<span>＋ Stolp</span><small>🪙 ${cheap}+</small>`);
+      html(b, !open ? `<span>🔒</span><small>🪙 ${ruleOf(s, 'slotCost')[i]}</small>` : w ? `<img src="${icon('tower', w.k)}" alt=""><small>${towerOf(s, w.k).name}</small>` : `<span>＋ Stolp</span><small>🪙 ${cheap}+</small>`);
       cls(b, 'no', i > s.slots || (!open && check(st, { t: 'buySlot', side })) || (open && !w && gold < cheap)); cls(b, 'sel', slot === i);
     }
     if (slot >= 0) drawPick();

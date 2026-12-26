@@ -4405,3 +4405,9 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - `games/lane-wars/` (`c12afaf`, `ed48dfc` in zaključni popravki): izris petih dob, učinki, pasice, zvoki iz sinteze, vmesnik s sličicami in razlogi, podatki o enoti, namigi, konec z `ui.results`, tema v `shared/themes.js`. Simulacija nespremenjena (hash `640c2ece`), ostane `"soon"` in ne oddaja v hub.
 - Trije novi testi (27 skupaj). Vsi testi repoja 1484 od 1484.
 - Meritve in posnetki: dnevnik v `prompts/lane-wars/NACRT.md`. Ni preverjeno: zvok na posluh in pravi telefon. Naslednje: faza 04, ni začeta.
+
+## Lane wars: kovačnica, rudnik in dnevni izziv (serija lane-wars, faza 04, 26. 12. 2026)
+
+- `games/lane-wars/` (`5a951d4`, `5d05d5c` in zaključni popravki): kovačnica in rudnik (gumb 🔨, tipke Z / X / C / M, AI vlaga po osebnosti), dnevni izziv z desetimi modifikatorji (`daily.js`, poskusi prek `cloud.js`), pripravljena in izklopljena oddaja v hub (`report.js`). Igra ostane `"soon"`.
+- Osem novih testov (35 skupaj), orodje ima nova sklopa `nalozbe` in `dnevni`. Vsi testi repoja 1499 od 1500: padla je časovna meritev karte Aluminijade, ponovljena sama uspe.
+- Zgrešeni cilji (tabela v dnevniku v `prompts/lane-wars/NACRT.md`): pozne elite AI še vedno skoraj ne kupi, Srednje proti Lahko 95 %, stolpar proti zbiralcu na Težko 23 %, sama pehota proti stalni mešanici čez vse dobe. Naslednje: faza 04b, ni začeta.
