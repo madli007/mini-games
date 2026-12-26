@@ -22,6 +22,9 @@ import { existsSync } from 'node:fs';
 import { buildFromSeed, trackSum } from '../games/motorist/daily.js';
 import { PHYS_VERSION, defaults } from '../games/motorist/config.js';
 import { ForkTracker } from '../games/motorist/forks.js';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Motorist: proge');   // napredek v Orodjarni
 
 const ROOT = new URL('../', import.meta.url), OUT = new URL('games/motorist/tracks/', ROOT);
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7);

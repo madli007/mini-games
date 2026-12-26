@@ -14,6 +14,9 @@ import { puzzleCard, puzzleState, maxDamage, checkPuzzle, solutionLine } from '.
 import { PUZZLES } from '../games/arkana/puzzle/puzzles.js';
 import { viewFor, applyAction } from '../games/arkana/engine/game.js';
 import { chooseAction } from '../games/arkana/bot/bot.js';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Arkana: uganke dneva');   // napredek v Orodjarni
 
 const OUT = new URL('../games/arkana/puzzle/puzzles.js', import.meta.url);
 const pool = ALL_CARDS.filter(puzzleCard);

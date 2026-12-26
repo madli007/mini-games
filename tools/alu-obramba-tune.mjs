@@ -15,6 +15,9 @@ import { UNIT_IDS, CAMP_IDS } from '../games/alu-obramba/units.js';
 
 import { CRATES, REVERSE, solveCrates, solveReverse, crateEndless, reverseEndless } from '../games/alu-obramba/puzzles.js';
 import { B } from '../games/alu-obramba/balance.js';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Alu obramba: ravnovesje');   // napredek v Orodjarni
 
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const base = new URL('../games/alu-obramba/levels/', import.meta.url);

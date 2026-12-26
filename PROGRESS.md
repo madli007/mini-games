@@ -4392,3 +4392,10 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Stanje: 403 slike, 186 zvokov, 31 modelov; nobena datoteka ni videti neuporabljena, nobena ne manjka. Zaznava išče imena v kodi, zato je oznaka »neuporabljeno?« le namig. Brez vira v `CREDITS.md`: `impol.png` (pinball), ikoni v `shared/icons/`, `colormap.png` (Minigolf 3D).
 - Izmerjeno: 80 od 81 različic skladb odda zvok. **Najdena napaka:** »Džungla« v Kamnitem kolesu (`games/kolo/audio.js`, `leadPw: 0.3`) ne igra, ker `shared/retro/sid.js` pozna le širine 0.125, 0.25 in 0.5; ni popravljeno.
 - Ni zajeto: sintetizirani učinki iz kode, asseti v `prototypes/`, napredek v živo (drugi del točke 95).
+
+## Orodjarna: napredek v živo (točka 95, drugi del, 26. 12. 2026)
+
+- Zavihek **Napredek**: kaj teče (testi, AI slike s sličicami, koraki Godot izvoza, 18 orodij za simulacije in proge), preostali čas, neuspehi, poraba Codexa ob zadnjem zagonu slik, zadnjih 40 zagonov. Orodja pišejo v `.napredek/` (`tools/lib/napredek.mjs`, ni v gitu); brez Orodjarne delajo kot prej, napaka pri zapisu jih ne ustavi.
+- Preostali čas: testi iz trajanj posameznih testov, slike iz povprečja narejenih, ostalo iz zadnjega uspešnega enakega zagona. Prvi zagon ga zato nima. Simulacije kažejo zadnjo izpisano vrstico, ne deleža.
+- Preizkušeno: pravi Godot izvoz (v začasno mapo) in neuspel izvoz, Lane wars `--hitro`, testi (uspešni, brez zadetkov, prekinjeni), telefon 375 × 812. AI slike le s ponarejenim Codexom v kopiji, ne s pravim zagonom.
+- Godot uvoz na tem računalniku spremeni konce vrstic v `.import` datotekah (vsebina enaka); po preizkusu povrnjeno.

@@ -13,3 +13,6 @@ Thumbs.db
 # Godot
 godot/**/.godot/
 godot/**/build/
+
+# Napredek orodij za Orodjarno (tools/lib/napredek.mjs)
+/.napredek/

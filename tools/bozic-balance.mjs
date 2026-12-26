@@ -4,6 +4,9 @@
 // povprečna vsota točk vsakega načina (cilj: načini primerljivi ±25 %), delež dokončanih.
 import { botGame, botReport } from '../games/pinball/src/engine/bot.js';
 import BOZIC from '../games/bozicni-pinball/table/index.js';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Božični pinball: ravnovesje');   // napredek v Orodjarni
 
 const args = process.argv.slice(2);
 const n = Number(args.find(a => !a.startsWith('--')) || 200);

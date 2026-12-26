@@ -6,6 +6,9 @@ import { balanceRow, meetsTarget, balanceTarget } from '../games/skoki/balance.j
 import { buildHill, validateHill } from '../games/skoki/hill.js';
 import { simulate } from '../games/skoki/physics.js';
 import { createBot } from '../games/skoki/bot.js';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Skoki: uglaševanje');   // napredek v Orodjarni
 
 const root = new URL('../games/skoki/', import.meta.url);
 const P = JSON.parse(await readFile(new URL('physics-params.json', root), 'utf8'));

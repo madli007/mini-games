@@ -17,6 +17,9 @@ import { Track, build, dump } from './lib/track-turtle.mjs';
 import { validateTrack, trackLength } from '../games/frnikole/track.js';
 import { createRace, runRace } from '../games/frnikole/race.js';
 import { rng } from '../shared/util.js';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Dirka frnikol: proge');   // napredek v Orodjarni
 
 const ROOT = new URL('../', import.meta.url);
 const OUT = new URL('games/frnikole/tracks/', ROOT);

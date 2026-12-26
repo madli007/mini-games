@@ -4,6 +4,7 @@
    ===================================================================== */
 import { igra, vir, omenjena, navedene, seznamZvokov } from '../tools/orodjarna/popis.mjs';
 import { GLASBA } from '../tools/orodjarna/skladbe.js';
+import { izid, kdaj, odstotek, ostaneBesedilo, preostane, trajanje } from '../tools/orodjarna/napredek.js';
 
 const CREDITS = `| Vir | Avtor | Licenca | Uporaba |
 |---|---|---|---|
@@ -33,6 +34,19 @@ export function orodjarnaTests(test, { eq, ok }) {
     eq(navedene('index.html', '<link href="shared/icons/i.png"><img src="https://x.si/a/b.png">'), [['shared/icons/i.png']]);
     eq(seznamZvokov('games/x/view/zvok.js', "const FILES = { bell: ['zvonec'], pok: ['pok', 'pok-2'] }; fetch(new URL(`../sounds/${f}.ogg`, import.meta.url))"), ['games/x/sounds/zvonec.ogg', 'games/x/sounds/pok.ogg', 'games/x/sounds/pok-2.ogg']);
     eq(seznamZvokov('games/x/a.js', "const FILES = ['a'];"), []);
+  });
+  test('orodjarna: napredek — preostali čas, odstotek, izid in čas zagona', () => {
+    eq([41000, 725000, 3729000].map(trajanje), ['0:41', '12:05', '1:02:09']);
+    const testi = { vrsta: 'testi', zacetek: 0, n: 5, od: 20, ostane: 60000, zdajOd: 10000 };
+    eq([preostane(testi, 30000), preostane(testi, 900000), odstotek(testi, 30000)], [40000, 0, 25]);
+    const slike = { vrsta: 'slike', zacetek: 1000, n: 2, od: 8, slike: [{ m: 61000 }, { m: 121000 }, {}] };
+    eq(preostane(slike, 121000), 360000, 'povprečje na narejeno sliko');
+    eq([preostane({ zacetek: 0, prej: 90000 }, 30000), preostane({ zacetek: 0 }, 5)], [60000, null]);
+    eq([odstotek({ zacetek: 0, prej: 1000 }, 9000), odstotek({ zacetek: 0 }, 9000)], [95, null]);
+    eq([null, 1000, 30000, 300000].map(ostaneBesedilo), ['preostali čas še ni znan', 'vsak hip', 'še manj kot minuto', 'še približno 5 min']);
+    eq([{ tece: true }, {}, { konec: 1, izid: 'ok' }, { konec: 1, izid: 'napaka', povzetek: 'x' }, { konec: 1, izid: 'ustavljeno' }].map(o => izid(o)[1]), ['teče', 'prekinjeno', 'končano', 'x', 'ustavljeno']);
+    const z = +new Date(2026, 0, 1, 12, 0);
+    eq([+new Date(2026, 0, 1, 9, 5), +new Date(2025, 11, 31, 23, 50), +new Date(2025, 11, 24, 8, 0)].map(t => kdaj(t, z)), ['9:05', 'včeraj 23:50', '24. 12. 8:00']);
   });
   test('orodjarna: glasba iz kode — vsaka igra ima skladbe z enoličnimi id-ji', async () => {
     for (const [g, x] of Object.entries(GLASBA)) {

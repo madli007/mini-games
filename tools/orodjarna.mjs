@@ -1,12 +1,14 @@
-// ORODJARNA — orodjarna.mjs: lokalni strežnik za pregled assetov (slike, zvoki, glasba iz kode, 3D modeli) po igrah.
+// ORODJARNA — orodjarna.mjs: lokalni strežnik za napredek orodij v živo in pregled assetov (slike, zvoki, glasba iz kode, 3D modeli) po igrah.
 //   node tools/orodjarna.mjs          → http://localhost:8125/   (druga vrata: --vrata 8130)
 // Streže datoteke repoja samo temu računalniku (127.0.0.1) in samo za branje; popis naredi sproti (tools/orodjarna/popis.mjs).
 import http from 'node:http';
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { readFile, readdir, stat } from 'node:fs/promises';
+import os from 'node:os';
 import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { zagoni } from './lib/napredek.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)), i = process.argv.indexOf('--vrata');
 const port = i > 0 ? +process.argv[i + 1] : 8125;
@@ -15,10 +17,31 @@ const TIP = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=ut
   wav: 'audio/wav', glb: 'model/gltf-binary', ttf: 'font/ttf', md: 'text/plain; charset=utf-8' };
 
 /* Popis teče v svojem procesu, da vidi sveže module (art.config.js); hkratne zahteve si ga delijo. */
-let tece = null;
-const popis = () => (tece ||= new Promise((ok, ne) => {
+let popisTece = null;
+const popis = () => (popisTece ||= new Promise((ok, ne) => {
   execFile(process.execPath, [fileURLToPath(new URL('orodjarna/popis.mjs', import.meta.url)), '--json'], { maxBuffer: 64e6 }, (e, out, err) => (e ? ne(new Error(err || e.message)) : ok(out)));
-}).finally(() => { tece = null; }));
+}).finally(() => { popisTece = null; }));
+
+/* Zagon brez konca, čigar procesa ni več (Ctrl+C, izklop), je prekinjen. */
+function tece(o) {
+  if (o.konec || o.zacetek < Date.now() - os.uptime() * 1000) return false;
+  try { process.kill(o.pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
+}
+/** Poraba Codexa iz zadnjega zagona AI slik (art/runs.json vseh iger). */
+async function poraba() {
+  let zadnja = null;
+  for (const f of await readdir(path.join(root, 'games'), { recursive: true })) {
+    if (path.basename(f) !== 'runs.json') continue;
+    const l = JSON.parse(await readFile(path.join(root, 'games', f), 'utf8').catch(() => '[]'));
+    for (const r of l) if (r.usage && (!zadnja || r.t > zadnja.t)) zadnja = { t: r.t, ...r.usage };
+  }
+  return zadnja;
+}
+let porabaZdaj = null, porabaCas = 0;
+async function napredek() {
+  if (Date.now() - porabaCas > 15000) { porabaCas = Date.now(); porabaZdaj = await poraba().catch(() => porabaZdaj); }
+  return JSON.stringify({ zdaj: Date.now(), poraba: porabaZdaj, opravila: zagoni().map(o => ({ ...o, tece: tece(o) })) });
+}
 
 http.createServer(async (req, res) => {
   const send = (code, body, type = 'text/plain; charset=utf-8', h = {}) => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', ...h }); res.end(body); };
@@ -28,6 +51,7 @@ http.createServer(async (req, res) => {
     const p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     if (p === '/') return send(302, '', undefined, { location: '/tools/orodjarna/' });
     if (p === '/api/asseti') return send(200, await popis(), TIP.json);
+    if (p === '/api/napredek') return send(200, await napredek(), TIP.json);
     let f = path.join(root, p);
     const rel = path.relative(root, f);
     if (rel.startsWith('..') || path.isAbsolute(rel) || rel.split(path.sep).some(x => x.startsWith('.'))) return send(404, 'Ni najdeno.');

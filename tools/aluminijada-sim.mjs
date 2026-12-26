@@ -22,6 +22,9 @@ import { jeOd, WEAPON, WEAPONS } from '../games/aluminijada/data/weapons.js';
 import { TEZAVNOSTI, ZNACAJI } from '../games/aluminijada/data/boti.js';
 import { B } from '../games/aluminijada/data/balance.js';
 import { privzeto, vodaKarte } from '../games/aluminijada/play/nastavitve.js';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Aluminijada: tekme botov');   // napredek v Orodjarni
 
 try { setPriority(10); } catch { /* brez pravice ostane običajna prioriteta */ }   // dolgi teki ne smejo ovirati drugega dela
 const arg = (k, d) => { const i = process.argv.lastIndexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; }, has = k => process.argv.includes('--' + k);

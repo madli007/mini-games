@@ -1,5 +1,6 @@
-/* ORODJARNA — stran.js: pregled assetov po igrah (slike, zvoki, glasba iz kode, 3D modeli); popis bere z /api/asseti (tools/orodjarna.mjs). */
+/* ORODJARNA — stran.js: zavihka (Napredek je v napredek.js) in pregled assetov po igrah (slike, zvoki, glasba iz kode, 3D modeli); popis bere z /api/asseti (tools/orodjarna.mjs). */
 import { GLASBA } from './skladbe.js';
+import { napredek } from './napredek.js';
 
 const $ = s => document.querySelector(s), KOREN = '../../';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -11,6 +12,7 @@ const VRSTE = [['vse', 'Vse'], ['slika', 'Slike'], ['zvok', 'Zvoki'], ['glasba',
 
 let D = null, surovo = '', skladbe = [], zadnjic = 0, vidni = [];
 const h = new URLSearchParams(location.hash.slice(1));
+let pogled = h.get('pogled') || (h.get('igra') ? 'asseti' : 'napredek');
 const f = { g: h.get('igra') || '*', t: VRSTE.some(v => v[0] === h.get('vrsta')) ? h.get('vrsta') : 'vse', q: '' };
 
 /* ------------------------------------------------------------ podatki */
@@ -135,7 +137,8 @@ okno.onclick = e => { const k = e.target.closest('[data-korak]'); if (k) { const
 okno.onkeydown = e => { if (e.target.tagName !== 'SELECT' && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); korak(e.key === 'ArrowLeft' ? -1 : 1); } };
 
 /* ------------------------------------------------------------ vnos */
-function izberi(k, v) { f[k] = v; history.replaceState(null, '', '#' + new URLSearchParams({ igra: f.g, vrsta: f.t })); izris(); $(`[data-${k}="${CSS.escape(v)}"]`)?.focus(); }
+const naslov = () => history.replaceState(null, '', '#' + new URLSearchParams(pogled === 'asseti' ? { pogled, igra: f.g, vrsta: f.t } : { pogled }));
+function izberi(k, v) { f[k] = v; naslov(); izris(); $(`[data-${k}="${CSS.escape(v)}"]`)?.focus(); }
 $('[data-igre]').onclick = e => { const b = e.target.closest('button'); if (b) izberi('g', b.dataset.g); };
 $('[data-vrste]').onclick = e => { const b = e.target.closest('button'); if (b) izberi('t', b.dataset.t); };
 $('[data-isci]').oninput = e => { f.q = e.target.value; if (D) izris(); };
@@ -147,6 +150,16 @@ $('[data-seznam]').onclick = e => {
   else if (p) pokazi(p.dataset.p);
 };
 /* ob vrnitvi na stran pokaži nove datoteke (npr. sveže slike Codexa) */
-addEventListener('focus', () => { if (D && Date.now() - zadnjic > 5000) osvezi(); });
+addEventListener('focus', () => { if (D && pogled === 'asseti' && Date.now() - zadnjic > 5000) osvezi(); });
 
-osvezi(); naloziSkladbe();
+/* zavihka: popis assetov se prebere šele ob prvem ogledu */
+function odpri(v) {
+  pogled = v === 'asseti' ? v : 'napredek'; naslov();
+  document.querySelectorAll('[data-pogled]').forEach(e => { e.hidden = e.dataset.pogled !== pogled; });
+  document.querySelectorAll('[data-pogledi] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === pogled));
+  $('[data-osvezi]').hidden = pogled !== 'asseti'; $('[data-stanje]').textContent = '';
+  napredek(pogled === 'napredek', { zdaj: $('[data-zdaj]'), poraba: $('[data-poraba]'), zagoni: $('[data-zagoni]'), stanje: $('[data-stanje]') });
+  if (pogled === 'asseti') { if (!skladbe.length) naloziSkladbe(); osvezi(); } else ustavi();
+}
+$('[data-pogledi]').onclick = e => { const v = e.target.dataset.v; if (v && v !== pogled) odpri(v); };
+odpri(pogled);

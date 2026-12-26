@@ -48,15 +48,39 @@ function Invoke-Godot([string[]]$GodotArgs, [string]$Log) {
   return @{ Code = $p.ExitCode; Log = $text }
 }
 
+# Napredek za Orodjarno (.napredek/, enaka oblika kot tools/lib/napredek.mjs). Napaka pri zapisu izvoza ne ustavi.
+$napMapa = if ($env:MG_NAPREDEK_MAPA) { $env:MG_NAPREDEK_MAPA } else { Join-Path $root '.napredek' }
+function Get-Ms { [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }
+$nap = [ordered]@{ id = "$(Get-Ms)-$PID"; pid = $PID; vrsta = 'godot'; ime = "Godot izvoz: $(Split-Path -Leaf $Project)"; args = "$(if ($Solve) { 'solve ' })$(if ($SkipTests) { 'skiptests' })".Trim()
+  zacetek = (Get-Ms); prej = $null; n = 0; od = 2 + [int][bool]$Solve + [int](-not $SkipTests); zdaj = 'iskanje Godota'; zdajOd = (Get-Ms) }
+function Save-Napredek {
+  try {
+    New-Item -ItemType Directory -Force $napMapa | Out-Null
+    [IO.File]::WriteAllText((Join-Path $napMapa "$($nap.id).json"), ($nap | ConvertTo-Json -Depth 4 -Compress), (New-Object Text.UTF8Encoding $false))
+  } catch { }
+}
+function Step-Napredek([string]$Zdaj, [int]$Narejeno) { $nap.n = $Narejeno; $nap.zdaj = $Zdaj; $nap.zdajOd = Get-Ms; Save-Napredek }
+function Stop-Napredek([string]$Izid, [string]$Povzetek) { $nap.konec = Get-Ms; $nap.izid = $Izid; $nap.povzetek = $Povzetek; Save-Napredek }
+try {
+  $nap.prej = Get-ChildItem $napMapa -Filter '*-*.json' -ErrorAction Stop | Sort-Object Name -Descending | ForEach-Object { Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json } |
+    Where-Object { $_.izid -eq 'ok' -and $_.ime -eq $nap.ime -and $_.args -eq $nap.args } | Select-Object -First 1 | ForEach-Object { $_.konec - $_.zacetek }
+} catch { }
+Save-Napredek
+trap { $nap.napake = @("$_"); Stop-Napredek 'napaka' "$_"; break }
+
 $exe = Find-Godot
+$korak = 0
 Write-Host "Godot: $exe"
 
 Write-Host '1) Uvoz virov …'
+Step-Napredek 'uvoz virov' 0
 $r = Invoke-Godot @('--import') 'export-import'
 if ($r.Code -ne 0) { $r.Log | Select-Object -Last 30; throw 'Uvoz ni uspel.' }
+$korak++
 
 if ($Solve) {
   Write-Host '2) Reševanje lukenj (traja nekaj minut) …'
+  Step-Napredek 'reševanje lukenj' $korak
   $idx = Get-Content (Join-Path $proj 'holes\index.json') -Raw -Encoding UTF8 | ConvertFrom-Json
   $procs = @()
   foreach ($h in $idx.holes) {
@@ -79,16 +103,20 @@ if ($Solve) {
   Write-Host '   uradni ghost → games/minigolf3d/dev-ghost.json'
   $r = Invoke-Godot @('--fixed-fps', '120', '--script', 'res://tools/make_ghost.gd') 'export-ghost'
   if ($r.Code -ne 0) { $r.Log | Select-Object -Last 20; throw 'Ghost ni uspel.' }
+  $korak++
 }
 
 if (-not $SkipTests) {
   Write-Host '3) Testi …'
+  Step-Napredek 'testi' $korak
   $r = Invoke-Godot @('--fixed-fps', '120', '--script', 'res://tests/run_tests.gd') 'export-tests'
   $r.Log | Where-Object { $_ -match '^(✔|✘)|uspešnih' } | ForEach-Object { Write-Host "   $_" }
   if ($r.Code -ne 0) { throw "Testi niso uspeli ($($r.Code)). Izvoza ni." }
+  $korak++
 }
 
 Write-Host "4) Izvoz v $Out …"
+Step-Napredek 'izvoz za splet' $korak
 New-Item -ItemType Directory -Force $outDir | Out-Null
 Get-ChildItem $outDir -File | Remove-Item -Force
 $r = Invoke-Godot @('--export-release', 'Web', "`"$(Join-Path $outDir 'index.html')`"") 'export-web'
@@ -101,4 +129,6 @@ foreach ($f in Get-ChildItem $outDir -File) { $files["engine/$($f.Name)"] = $f.L
 $manifest = [ordered]@{ version = 1; built = (Get-Date -Format 'yyyy-MM-ddTHH:mm:ss'); files = $files }
 [IO.File]::WriteAllText((Join-Path $outDir 'manifest.json'), ($manifest | ConvertTo-Json -Depth 4) + "`n", (New-Object Text.UTF8Encoding $false))
 Get-ChildItem $outDir -File | ForEach-Object { Write-Host ("   {0,-28} {1,8:N1} MB" -f $_.Name, ($_.Length / 1MB)) }
+$nap.n = $nap.od
+Stop-Napredek 'ok' 'izvoženo'
 Write-Host 'Končano.'

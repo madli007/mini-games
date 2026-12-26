@@ -289,6 +289,17 @@ export async function cli(argv) {
     console.log(`Codex: ${pick.length} slik → ${pick.map(it => it.id).join(', ')}`);
     if (rest.includes('--dry')) { console.log(`(--dry) Navodilo: ${path.join(tmp, 'prompt.md')}`); return; }
     const t0 = Date.now();
+    /* napredek za Orodjarno: slika je narejena, ko se njena datoteka spremeni po začetku zagona */
+    const { opravilo } = await import('./lib/napredek.mjs');
+    const N = opravilo('slike', `AI slike: ${cfg.title}`, { od: pick.length, n: 0, slike: pick.map(it => ({ id: it.id, ime: it.name })) });
+    const poglej = async () => {
+      const slike = await Promise.all(pick.map(async it => {
+        const f = `${it.id}.${cfg.spec.format}`, st = await fs.stat(new URL(f, imgDir)).catch(() => null);
+        return { id: it.id, ime: it.name, ...(st && st.mtimeMs >= t0 ? { p: cfg.imgPath + f, m: Math.round(st.mtimeMs) } : {}) };
+      }));
+      N.stanje({ slike, n: slike.filter(x => x.p).length, zdaj: slike.find(x => !x.p)?.ime || 'zaključevanje' });
+    };
+    poglej(); const ura = setInterval(poglej, 3000);
     const out = await new Promise((resolve) => {
       const p = spawn('codex', ['exec', '-s', 'workspace-write', '-C', rootDir, '-o', last, '-'], { shell: process.platform === 'win32', stdio: ['pipe', 'pipe', 'pipe'] });
       let log = '';
@@ -298,6 +309,7 @@ export async function cli(argv) {
       p.on('close', code => resolve({ code, log }));
       p.stdin.end(prompt);
     });
+    clearInterval(ura); await poglej();
     const after = (await manifest(true)).images;
     const done = pick.filter(it => after[it.id] && after[it.id].v !== before[it.id]?.v).map(it => it.id);
     const missing = pick.map(it => it.id).filter(id => !done.includes(id));
@@ -317,6 +329,7 @@ export async function cli(argv) {
     const runs = await readJson(runsUrl, []);
     runs.push({ t: new Date().toISOString().slice(0, 16).replace('T', ' '), asked: pick.map(it => it.id), done, missing, result, min: Math.round((Date.now() - t0) / 60000), ...(usage ? { usage } : {}) });
     await writeJson(runsUrl, runs.slice(-50));
+    N.konec(!missing.length ? 'ok' : limit ? 'ustavljeno' : 'napaka', `${result} (${done.length} od ${pick.length})`);
     await manifest();
     await status(after);
     console.log(`\n${result}: ${done.length}/${pick.length}${missing.length ? ' — manjka: ' + missing.join(', ') : ''}`);

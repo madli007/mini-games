@@ -3,6 +3,9 @@
 // Izpiše tabelo po skakalnicah in spretnostih (0,3 / 0,7 / 1,0) v obliki Markdown za games/skoki/README.md.
 import { readFile } from 'node:fs/promises';
 import { balanceTable, balanceMarkdown } from '../games/skoki/balance.js';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Skoki: ravnovesje');   // napredek v Orodjarni
 
 const root = new URL('../games/skoki/', import.meta.url);
 const P = JSON.parse(await readFile(new URL('physics-params.json', root), 'utf8'));

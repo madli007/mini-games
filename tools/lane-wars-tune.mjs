@@ -6,6 +6,9 @@ import { RULES as R, UNITS, TOWERS, ERAS, sec } from '../games/lane-wars/balance
 import { createState, step, spawn, hashState } from '../games/lane-wars/sim.js';
 import { check } from '../games/lane-wars/commands.js';
 import { createAi, playMatch, value, PERSONAS, LEVELS } from '../games/lane-wars/ai.js';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Lane wars: ravnovesje');   // napredek v Orodjarni
 
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf('--' + k); return i < 0 ? d : args[i + 1]; };
 const fast = args.includes('--hitro'), SEED = +arg('seme', 1), Q = +arg('n', 1) * (fast ? 0.3 : 1), only = arg('samo', '').split(',').filter(Boolean);

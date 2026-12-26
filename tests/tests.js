@@ -1815,11 +1815,12 @@ optikovaHisaNetTests(test, { eq, ok });
  * @param {(s:string)=>void} log
  * @param {{games:any[], schema:Object}} ctx
  */
-export async function runAll(log, ctx, { pick = null, onTime = null } = {}) {
+export async function runAll(log, ctx, { pick = null, onTime = null, onStart = null, onFail = null } = {}) {
   S.setPrefix('mg-test:');
   let fails = 0, passed = 0;
   const list = pick ? tests.filter(t => pick(t.name)) : tests;
-  for (const t of list) {
+  for (const [i, t] of list.entries()) {
+    onStart?.(t.name, i, list);
     const t0 = Date.now();
     try {
       const note = await t.fn(ctx);
@@ -1828,6 +1829,7 @@ export async function runAll(log, ctx, { pick = null, onTime = null } = {}) {
     } catch (e) {
       fails++;
       log(`✘ ${t.name}\n    ${e.message}`);
+      onFail?.(t.name, e);
     }
     onTime?.(t.name, Date.now() - t0);
   }

@@ -5,6 +5,9 @@ import { nastavitveMisije } from '../games/aluminijada/data/kampanja/index.js';
 import { dnevni, stevec } from '../games/aluminijada/engine/dnevni.js';
 import { createGame } from '../games/aluminijada/engine/state.js';
 import { doPoteze, najdi, ustreli, zadetki } from './lib/aluminijada-okno.mjs';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Aluminijada: dnevni izzivi');   // napredek v Orodjarni
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; }, je = k => process.argv.includes('--' + k);
 const n = +arg('dni', 400), od = Date.parse(arg('od', new Date().toISOString().slice(0, 10)) + 'T00:00:00Z'), dan = i => new Date(od + i * 864e5).toISOString().slice(0, 10);

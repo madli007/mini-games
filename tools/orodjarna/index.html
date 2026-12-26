@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Orodjarna · asseti</title>
+<title>Orodjarna</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>">
 <link rel="stylesheet" href="../../shared/ui.css">
 <link rel="stylesheet" href="stran.css">
@@ -19,10 +19,19 @@
 <main class="o">
   <header class="top">
     <h1>Orodjarna</h1>
+    <nav class="seg" data-pogledi aria-label="Pogled"><button data-v="napredek">Napredek</button><button data-v="asseti">Asseti</button></nav>
     <span class="dim" data-stanje role="status"></span>
     <button class="mg-btn mg-btn--ghost mg-btn--small" data-osvezi>Osveži</button>
   </header>
-  <div class="as">
+  <section data-pogled="napredek" hidden>
+    <div class="live">
+      <div class="live-l" data-zdaj></div>
+      <div class="box"><h2>Poraba Codexa</h2><div data-poraba></div></div>
+    </div>
+    <div class="box"><h2>Zadnji zagoni</h2>
+      <table><thead><tr><th>Kdaj</th><th>Kaj</th><th>Trajanje</th><th>Izid</th></tr></thead><tbody data-zagoni></tbody></table></div>
+  </section>
+  <section class="as" data-pogled="asseti" hidden>
     <nav class="side" data-igre aria-label="Igre"></nav>
     <div>
       <div class="tools"><div class="seg" data-vrste role="group" aria-label="Vrsta"></div>
@@ -30,7 +39,7 @@
       <p class="dim num" data-vsota></p>
       <div data-seznam></div>
     </div>
-  </div>
+  </section>
 </main>
 <dialog data-okno aria-label="Podrobnosti"></dialog>
 <script type="module" src="stran.js"></script>

@@ -185,7 +185,7 @@ tests/arkana-econ-sim.js                  gospodarstvo zbirke Arkane (node tests
 tools/arkana-sql.mjs, arkana-golden.mjs   karte/paketki Arkane → SQL, enakost žreba JS = SQL
 tools/arkana-puzzles.mjs                  uganke dneva Arkane (izdelava, --check po spremembi kart)
 tools/art.mjs                             AI grafika iger: seznam, prompti, Codex, manifest, pregled
-tools/orodjarna.mjs                       Orodjarna: lokalni pregled slik, zvokov, glasbe iz kode in 3D modelov po igrah (http://localhost:8125/)
+tools/orodjarna.mjs                       Orodjarna (http://localhost:8125/): napredek testov, AI slik, Godota in simulacij v živo ter pregled slik, zvokov, glasbe iz kode in 3D modelov po igrah
 supabase/schema.sql                       shema huba (idempotentna)
 supabase/games/                           SQL posameznih iger (če ga potrebujejo; napredek iger je v skupni game_saves v schema.sql)
 tests/  tests.html                        testi brez build koraka (+ simulacija ekonomije)

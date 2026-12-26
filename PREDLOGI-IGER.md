@@ -1147,8 +1147,8 @@ Grafično impresivne ideje (sence, svetloba, odsevi, sledenje žarkom) so v loč
       »alu 2: generator ugank« ~85 s, »aluminijada boti: Mojster« ~56 s, »gneca: dnevni nivo« ~47 s. Obseg preverjanja se
       ne zmanjša brez potrditve. Orodja `tools/` s simulacijami naj privzeto tečejo na enem procesu.
 
-95. ⬜ **Dashboard napredka in pregled assetov** ★★ (orodja, ni igra; ločena naloga od 94) — **pregled assetov ✅** 26. 12. 2026
-    (`node tools/orodjarna.mjs`), napredek v živo še ⬜
+95. ✅ **Dashboard napredka in pregled assetov** ★★ (orodja, ni igra; ločena naloga od 94) — 26. 12. 2026,
+    `node tools/orodjarna.mjs`
     - **Napredek:** lokalna stran, ki v živo kaže, kaj teče: testi (koliko od koliko, trenutni, neuspeli, preostali
       čas), Godot izvoz, AI slike (kateri asseti se rišejo, poraba), simulacije in QA. Orodja pišejo stanje v mapo v
       `.gitignore`, stran ga bere prek lokalnega strežnika; brez nje orodja delajo kot prej. Najprej skica in potrditev.

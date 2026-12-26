@@ -2,6 +2,9 @@
    pošten delež zmag hosta je na pladnju 25 %, v ekipni igri (zamasek) 50 %. Poženi: node tools/vrazja-gostilna-ping.mjs [število iger] [pladenj|zamasek]  (150 iger: manj kot minuta, napaka ±3,5 odstotne točke) */
 import { LIVE } from '../games/vrazja-gostilna/engine/tempo.js';
 import { world } from '../tests/vrazja-gostilna-net.js';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Vražja gostilna: prednost hosta');   // napredek v Orodjarni
 
 const N = +process.argv[2] || 150, GAME = process.argv[3] || 'pladenj';
 for (const ping of [80, 150]) for (const fair of [0, 0.5, 1]) {

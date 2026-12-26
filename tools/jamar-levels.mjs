@@ -14,6 +14,9 @@ import { fairness } from '../games/jamar/nav.js';
 import { FOOD, EN } from '../games/jamar/balance.js';
 import { solve, toCmd, compileCmd } from '../games/jamar/bot.js';
 import { simInit, simStep, stateHash } from '../games/jamar/sim.js';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Jamar: nivoji');   // napredek v Orodjarni
 
 const DIR = new URL('../games/jamar/levels/', import.meta.url), SOL = new URL('../games/jamar/solutions/', import.meta.url);
 const argv = process.argv.slice(2), flag = f => argv.includes('--' + f), ids = argv.filter(a => !a.startsWith('--'));

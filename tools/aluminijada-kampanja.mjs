@@ -18,6 +18,9 @@ import { step } from '../games/aluminijada/engine/step.js';
 import { vnosi } from '../games/aluminijada/engine/zapis.js';
 import { hashGame } from '../games/aluminijada/engine/hash.js';
 import { RESITVE, Resevalec, oknoStrela } from './lib/aluminijada-resitve.mjs';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Aluminijada: kampanja');   // napredek v Orodjarni
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k), v = process.argv[i + 1]; return i < 0 ? d : v && !v.startsWith('--') ? v : ''; }, has = k => process.argv.includes('--' + k);
 const DOM = new URL('../tests/aluminijada-misije/', import.meta.url), pc = v => Math.round(v * 100) + ' %', f1 = v => v.toFixed(1).replace('.', ',');

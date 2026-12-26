@@ -7,6 +7,9 @@
 // (38 s + 1,3 s × indeks, šef 80 s), prvi trije nivoji pa so nato še olajšani (× 0,65 / 0,8 / 0,9). Popolni avtopilot je tako precej hitrejši in določa le 3★.
 // Meje zvezdic: 2★ = max(človek, 90 % popolnega s pričakovanimi), 3★ = min(97 % največje, 108 % pričakovane).
 import { readFileSync, writeFileSync } from 'node:fs';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Gneča: ravnovesje');   // napredek v Orodjarni
 
 const root = new URL('../games/gneca/', import.meta.url);
 const D = new URL('levels/', root);

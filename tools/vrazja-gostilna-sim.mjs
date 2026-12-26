@@ -18,6 +18,9 @@ import { zamasekWinner } from '../games/vrazja-gostilna/engine/zamasek.js';
 import { NIGHTS, botNight, nightPoints } from '../games/vrazja-gostilna/engine/runda.js';
 import { GRABS, botGrab, grabPoints, mugsFor } from '../games/vrazja-gostilna/engine/vrc.js';
 import { estimate } from '../games/vrazja-gostilna/engine/tempo.js';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Vražja gostilna: ravnovesje');   // napredek v Orodjarni
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const has = k => process.argv.includes('--' + k), nums = v => String(v).split(',').map(Number);

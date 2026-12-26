@@ -3,6 +3,9 @@
 import { TABLES } from '../games/pinball/src/tables/index.js';
 import { botGame, botReport } from '../games/pinball/src/engine/bot.js';
 import { PHYSICS_VERSION } from '../games/pinball/src/engine/config.js';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Pinball: bot');   // napredek v Orodjarni
 
 const args = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const id = args[0] || 'alu', n = Number(args[1] || 100);

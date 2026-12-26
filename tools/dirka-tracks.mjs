@@ -19,6 +19,9 @@ import { validateRaceTrack, geometry, raceWorld, raceLength } from '../games/dir
 import { createRace, stepRace, STEP, RACE } from '../games/dirka/race.js';
 import { botInput } from '../games/dirka/bots.js';
 import { rng } from '../shared/util.js';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Dirka: proge');   // napredek v Orodjarni
 
 const ROOT = new URL('../', import.meta.url);
 const OUT = new URL('games/dirka/tracks/', ROOT);

@@ -4,6 +4,9 @@
 import { TABLES } from '../games/pinball/src/tables/index.js';
 import { shotMap, shotMapMarkdown } from '../games/pinball/src/engine/shots.js';
 import { PHYSICS_VERSION } from '../games/pinball/src/engine/config.js';
+import { opravilo } from './lib/napredek.mjs';
+
+opravilo('simulacija', 'Pinball: merilec strelov');   // napredek v Orodjarni
 
 const args = process.argv.slice(2);
 const id = args.find(a => !a.startsWith('--')) || 'alu';

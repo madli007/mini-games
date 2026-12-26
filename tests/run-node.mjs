@@ -5,6 +5,7 @@
 import { readFile } from 'node:fs/promises';
 import { runAll } from './tests.js';
 import { planckNode } from './planck-node.mjs';
+import { opravilo, casi, shraniCase } from '../tools/lib/napredek.mjs';
 import { marks } from '../games/optikova-hisa/rewards.js';
 import { marks as gostilnaMarks } from '../games/vrazja-gostilna/rewards.js';
 import { createGame as createGostilna } from '../games/vrazja-gostilna/engine/game.js';
@@ -132,12 +133,27 @@ for (const m of /export function dosezki[\s\S]*?\n}/.exec(await readFile(new URL
 const aluNagrade = await import('../games/aluminijada/play/nagrade.js');
 for (const key of [...Object.values(aluNagrade.DOSEZKI_KAMPANJE), aluNagrade.VSE_ZVEZDICE, 'domaci-teren', 'pet-od-petih', 'teden-v-hali', 'ena-in-konec']) codeAch.push({ game: 'aluminijada', key, file: 'games/aluminijada/play/nagrade.js' });
 
+/* Napredek za Orodjarno: preostali čas iz trajanj prejšnjih zagonov. Kratkih testov ne zapisuje vsakega posebej. */
+const N = opravilo('testi', 'Testi: ' + (only.length ? only.join(', ') : fast ? 'hitri' : 'vsi')), CASI = casi();
+let ostane = null, znano = false, zapisano = 0;   // znano: trajanja vsaj 90 % testov, sicer bi bila ocena prenizka
+const onStart = (name, i, list) => {
+  if (ostane == null) { ostane = list.reduce((v, t) => v + (CASI[t.name] || 0), 0); znano = list.filter(t => CASI[t.name] != null).length >= list.length * 0.9; }
+  if (i && Date.now() - zapisano < 250 && CASI[name] < 100) return;
+  N.stanje({ n: i, od: list.length, zdaj: name, ostane: znano ? ostane : null });
+  zapisano = Date.now();
+};
+const onTime = (name, ms) => { times.push([ms, name]); ostane -= CASI[name] || 0; CASI[name] = ms; };
+const onFail = (name, e) => N.napaka(name + '\n' + e.message);
+
 const t0 = Date.now();
-const { fails, passed } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, dirkaTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, aluCoop, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql, jamarLevels, jamarChunks, jamarSql, jamarSeeds: 42, jamarBots: 6 }, { pick, onTime: (name, ms) => times.push([ms, name]) });
+const { fails, passed } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, dirkaTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, aluCoop, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql, jamarLevels, jamarChunks, jamarSql, jamarSeeds: 42, jamarBots: 6 }, { pick, onTime, onStart, onFail });
+shraniCase(CASI);
 console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 const top = times.filter(t => t[0] >= 3000).sort((a, b) => b[0] - a[0]).slice(0, 5);
 if (top.length) console.log('Najdaljši: ' + top.map(([ms, n]) => `${(ms / 1000).toFixed(0)} s ${n.slice(0, 40)}`).join(' · '));
 if (skipped.length) console.log(`Izpuščeno zaradi --hitro: ${skipped.length} dolgih simulacij.`);
 const none = only.filter(a => !hit.has(a));
 if (none.length) console.error(`Za »${none.join('«, »')}« ni nobenega testa.`);
+N.stanje({ n: passed + fails, od: passed + fails, zdaj: '' });
+N.konec(fails || none.length ? 'napaka' : 'ok', fails ? `neuspešnih: ${fails} od ${passed + fails}` : none.length ? `ni testov za: ${none.join(', ')}` : `uspešnih: ${passed}`);
 process.exit(fails || none.length || !(passed + fails) ? 1 : 0);
