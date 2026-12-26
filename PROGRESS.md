@@ -4395,7 +4395,7 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 ## Orodjarna: napredek v živo (točka 95, drugi del, 26. 12. 2026)
 
-- Zavihek **Napredek**: kaj teče (testi, AI slike s sličicami, koraki Godot izvoza, 18 orodij za simulacije in proge), preostali čas, neuspehi, poraba Codexa ob zadnjem zagonu slik, zadnjih 40 zagonov. Orodja pišejo v `.napredek/` (`tools/lib/napredek.mjs`, ni v gitu); brez Orodjarne delajo kot prej, napaka pri zapisu jih ne ustavi.
+- Zavihek **Napredek**: kaj teče (testi, AI slike s sličicami, koraki Godot izvoza, 18 orodij za simulacije in proge), preostali čas, neuspehi, poraba Codexa ob zadnjem zagonu slik, zadnjih 40 zagonov. Poraba Clauda: žetoni iz lokalnih dnevnikov Claude Code (`tools/orodjarna/claude.mjs`; samo številke, brez klicev), odstotkov omejitve paketa v dnevnikih ni. Orodja pišejo v `.napredek/` (`tools/lib/napredek.mjs`, ni v gitu); brez Orodjarne delajo kot prej, napaka pri zapisu jih ne ustavi.
 - Preostali čas: testi iz trajanj posameznih testov, slike iz povprečja narejenih, ostalo iz zadnjega uspešnega enakega zagona. Prvi zagon ga zato nima. Simulacije kažejo zadnjo izpisano vrstico, ne deleža.
 - Preizkušeno: pravi Godot izvoz (v začasno mapo) in neuspel izvoz, Lane wars `--hitro`, testi (uspešni, brez zadetkov, prekinjeni), telefon 375 × 812. AI slike le s ponarejenim Codexom v kopiji, ne s pravim zagonom.
 - Godot uvoz na tem računalniku spremeni konce vrstic v `.import` datotekah (vsebina enaka); po preizkusu povrnjeno.

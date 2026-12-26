@@ -4,7 +4,8 @@
    ===================================================================== */
 import { igra, vir, omenjena, navedene, seznamZvokov } from '../tools/orodjarna/popis.mjs';
 import { GLASBA } from '../tools/orodjarna/skladbe.js';
-import { izid, kdaj, odstotek, ostaneBesedilo, preostane, trajanje } from '../tools/orodjarna/napredek.js';
+import { dodaj, koren, povzetek, projekt, vnos } from '../tools/orodjarna/claude.mjs';
+import { izid, kdaj, odstotek, ostaneBesedilo, preostane, trajanje, zetoni } from '../tools/orodjarna/napredek.js';
 
 const CREDITS = `| Vir | Avtor | Licenca | Uporaba |
 |---|---|---|---|
@@ -47,6 +48,19 @@ export function orodjarnaTests(test, { eq, ok }) {
     eq([{ tece: true }, {}, { konec: 1, izid: 'ok' }, { konec: 1, izid: 'napaka', povzetek: 'x' }, { konec: 1, izid: 'ustavljeno' }].map(o => izid(o)[1]), ['teče', 'prekinjeno', 'končano', 'x', 'ustavljeno']);
     const z = +new Date(2026, 0, 1, 12, 0);
     eq([+new Date(2026, 0, 1, 9, 5), +new Date(2025, 11, 31, 23, 50), +new Date(2025, 11, 24, 8, 0)].map(t => kdaj(t, z)), ['9:05', 'včeraj 23:50', '24. 12. 8:00']);
+  });
+  test('orodjarna: poraba Clauda — vsak odgovor enkrat, okna, projekti, brez besedila pogovora', () => {
+    const zdaj = +new Date(2026, 5, 10, 12), ura = 36e5;
+    const l = (id, h, out, cwd = 'C:\\\\D\\\\igre', seja = 's1') => JSON.stringify({ type: 'assistant', timestamp: new Date(zdaj - h * ura).toISOString(), cwd: cwd.replace(/\\\\/g, '\\'), sessionId: seja, message: { id, content: 'skrivnost', usage: { input_tokens: 10, cache_creation_input_tokens: 90, cache_read_input_tokens: 1000, output_tokens: out } } });
+    const m = new Map();
+    for (const x of [l('a', 1, 5), l('a', 1, 50), l('b', 8, 100), l('c', 30, 200, 'C:/D/igre/.claude/worktrees/x', 's2'), l('d', 200, 999), '{"type":"user","message":{"usage":1}}', '{"usage"', 'x']) { const v = vnos(x); if (v) dodaj(m, v); }
+    ok(!JSON.stringify([...m.values()]).includes('skrivnost'), 'besedila ne hrani');
+    const p = povzetek(m.values(), zdaj), vsota = o => [o.novi, o.izhod, o.pred];
+    eq([p.ur5, p.danes, p.dni7].map(vsota), [[100, 50, 1000], [200, 150, 2000], [300, 350, 3000]]);
+    eq(p.projekti.map(x => x.ime), ['igre']); eq(p.seje.length, 2);
+    eq([koren('C:\\D\\mini-games\\games\\kolo', 'C--D-mini-games'), koren('C:\\X', 'C--D')], ['C:\\D\\mini-games', 'C:\\X']);
+    eq([projekt('/home/a/b/'), projekt('')], ['b', 'neznano']);
+    eq([950, 12345, 999900, 3400000, 25000000].map(zetoni), ['950', '12 tisoč', '1,0 mio', '3,4 mio', '25 mio']);
   });
   test('orodjarna: glasba iz kode — vsaka igra ima skladbe z enoličnimi id-ji', async () => {
     for (const [g, x] of Object.entries(GLASBA)) {

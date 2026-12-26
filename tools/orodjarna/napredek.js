@@ -36,6 +36,9 @@ export function kdaj(ms, zdaj) {
   return dni === 0 ? ura : dni === 1 ? `včeraj ${ura}` : `${a.getDate()}. ${a.getMonth() + 1}. ${ura}`;
 }
 
+/** 950, 12 tisoč, 3,4 mio */
+export function zetoni(n) { return n < 1000 ? String(n) : n < 999500 ? `${Math.round(n / 1000)} tisoč` : `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0).replace('.', ',')} mio`; }
+
 /* ------------------------------------------------------------ izris */
 const crta = (p, r = '') => `<div class="bar ${r}${p == null ? ' neznano' : ''}"><i style="width:${p ?? 30}%"></i></div>`;
 const napake = l => (l?.length ? `<div class="fail"><b class="er">Neuspešno: ${l.length}</b>${l.map(n => `<code>${esc(n)}</code>`).join('')}</div>` : '');
@@ -55,6 +58,17 @@ function porabaHtml(u, zdaj) {
   const del = (n, p, pod) => `<div class="now-h num"><span>${n}</span><b>${p == null ? '–' : p + ' %'}</b></div>${p == null ? '' : crta(p, r(p))}<div class="dim">${pod}</div>`;
   return `${del('5-urno okno', mimo ? 0 : u.h5, mimo ? 'okno se je že ponastavilo' : `ponastavitev ob ${kdaj(Date.parse(u.reset), zdaj)}`)}<br>${del('Teden', u.week, `stanje ob zadnjem zagonu AI slik, ${kdaj(Date.parse(u.t.replace(' ', 'T') + 'Z'), zdaj)}`)}`;
 }
+/* Glavna številka so novi žetoni (vhod, zapis v predpomnilnik, izhod); branje iz predpomnilnika je veliko, a ceneje, zato posebej. */
+function claudeHtml(c, zdaj) {
+  if (!c) return '<p class="dim">Berem dnevnike Claude Code …</p>';
+  if (!c.dni7.novi && !c.dni7.izhod) return '<p class="dim">V zadnjih 7 dneh ni zapisov Claude Code na tem računalniku.</p>';
+  const okno = (n, v) => `<tr><td>${n}</td><td class="num"><b>${zetoni(v.novi + v.izhod)}</b></td><td class="num dim">${zetoni(v.pred)}</td></tr>`;
+  const max = c.projekti[0].novi + c.projekti[0].izhod;
+  return `<table class="cl"><thead><tr><th>Žetoni</th><th>Novi</th><th>Iz predpomnilnika</th></tr></thead><tbody>${okno('Zadnjih 5 ur', c.ur5)}${okno('Danes', c.danes)}${okno('Zadnjih 7 dni', c.dni7)}</tbody></table>
+    <h3>Projekti, 7 dni</h3>${c.projekti.map(p => `<div class="now-h num"><span class="zdaj">${esc(p.ime)}</span><b>${zetoni(p.novi + p.izhod)}</b></div>${crta(Math.round(100 * (p.novi + p.izhod) / max))}`).join('')}
+    <details data-seje><summary>Največje seje, 7 dni</summary>${c.seje.map(s => `<div class="now-h num"><span class="zdaj">${esc(s.projekt)} <span class="dim">${kdaj(s.od, zdaj)}</span></span><b>${zetoni(s.novi + s.izhod)}</b></div>`).join('')}</details>
+    <p class="dim">Samo Claude Code na tem računalniku. Odstotek omejitve paketa vidiš v aplikaciji Claude.</p>`;
+}
 function vrstica(o, zdaj) {
   const [r, b] = izid(o);
   return `<tr><td class="num">${kdaj(o.zacetek, zdaj)}</td><td>${esc(o.ime)}${o.args && o.vrsta === 'simulacija' ? ` <span class="dim">${esc(o.args)}</span>` : ''}${o.napake?.length ? `<details><summary>Kaj ni uspelo</summary>${o.napake.map(n => `<code>${esc(n)}</code>`).join('')}</details>` : ''}</td>
@@ -65,7 +79,7 @@ let ura = 0, vklopljeno = false;
 const zadnje = new Map();
 function vstavi(el, html) { if (zadnje.get(el) !== html) { el.innerHTML = html; zadnje.set(el, html); } }
 
-/** Vklopi ali izklopi osveževanje. el: { zdaj, poraba, zagoni, stanje }. */
+/** Vklopi ali izklopi osveževanje. el: { zdaj, poraba, claude, zagoni, stanje }. */
 export function napredek(on, el) {
   vklopljeno = on; clearTimeout(ura);
   if (on) osvezi(el); else document.title = 'Orodjarna';
@@ -80,6 +94,9 @@ async function osvezi(el) {
     tecejo = d.opravila.filter(o => o.tece);
     vstavi(el.zdaj, tecejo.map(o => zdajHtml(o, d.zdaj)).join('') || '<div class="box"><div class="now-h"><strong>Nič ne teče</strong></div><p class="dim">Ko poženeš teste, AI slike, Godot izvoz ali simulacijo, se napredek pokaže tukaj.</p></div>');
     vstavi(el.poraba, porabaHtml(d.poraba, d.zdaj));
+    const odprto = el.claude.querySelector('[data-seje]')?.open;
+    vstavi(el.claude, claudeHtml(d.claude, d.zdaj));
+    if (odprto) el.claude.querySelector('[data-seje]')?.setAttribute('open', '');
     vstavi(el.zagoni, d.opravila.filter(o => !o.tece).map(o => vrstica(o, d.zdaj)).join('') || '<tr><td colspan="4" class="dim">Še ni zagonov.</td></tr>');
     el.stanje.textContent = '';
     const p = tecejo[0] && odstotek(tecejo[0], d.zdaj);

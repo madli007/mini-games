@@ -84,3 +84,6 @@ dialog select { font: inherit; color: inherit; width: 100%; min-height: 42px; ba
 .o td, .o th { text-align: left; padding: 9px 10px 9px 0; border-top: 1px solid var(--mg-line); vertical-align: top; }
 .o th { color: var(--mg-dim); font-weight: 600; border: 0; }
 @media (max-width: 800px) { .live { grid-template-columns: minmax(0, 1fr); } .o th:nth-child(3), .o td:nth-child(3) { display: none; } }
+.o h3 { font: 700 17px/1.2 var(--mg-font); margin: 16px 0 6px; }
+.o .cl th:nth-child(3), .o .cl td:nth-child(3) { display: table-cell; }
+.o details summary { cursor: pointer; min-height: 32px; } [data-claude] > p { margin: 12px 0 0; font-size: 15px; }

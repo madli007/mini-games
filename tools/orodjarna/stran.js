@@ -158,7 +158,7 @@ function odpri(v) {
   document.querySelectorAll('[data-pogled]').forEach(e => { e.hidden = e.dataset.pogled !== pogled; });
   document.querySelectorAll('[data-pogledi] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === pogled));
   $('[data-osvezi]').hidden = pogled !== 'asseti'; $('[data-stanje]').textContent = '';
-  napredek(pogled === 'napredek', { zdaj: $('[data-zdaj]'), poraba: $('[data-poraba]'), zagoni: $('[data-zagoni]'), stanje: $('[data-stanje]') });
+  napredek(pogled === 'napredek', { zdaj: $('[data-zdaj]'), poraba: $('[data-poraba]'), claude: $('[data-claude]'), zagoni: $('[data-zagoni]'), stanje: $('[data-stanje]') });
   if (pogled === 'asseti') { if (!skladbe.length) naloziSkladbe(); osvezi(); } else ustavi();
 }
 $('[data-pogledi]').onclick = e => { const v = e.target.dataset.v; if (v && v !== pogled) odpri(v); };

@@ -10,6 +10,7 @@ import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zagoni } from './lib/napredek.mjs';
+import { osvezi as osveziClaude } from './orodjarna/claude.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)), i = process.argv.indexOf('--vrata');
 const port = i > 0 ? +process.argv[i + 1] : 8125;
@@ -38,10 +39,10 @@ async function poraba() {
   }
   return zadnja;
 }
-let porabaZdaj = null, porabaCas = 0;
+let porabaZdaj = null, porabaCas = 0, claude = null;
 async function napredek() {
-  if (Date.now() - porabaCas > 15000) { porabaCas = Date.now(); porabaZdaj = await poraba().catch(() => porabaZdaj); }
-  return JSON.stringify({ zdaj: Date.now(), poraba: porabaZdaj, opravila: zagoni().map(o => ({ ...o, tece: tece(o) })) });
+  if (Date.now() - porabaCas > 15000) { porabaCas = Date.now(); osveziClaude().then(p => { claude = p; }, () => {}); porabaZdaj = await poraba().catch(() => porabaZdaj); }
+  return JSON.stringify({ zdaj: Date.now(), poraba: porabaZdaj, claude, opravila: zagoni().map(o => ({ ...o, tece: tece(o) })) });
 }
 
 /** Stran v privzetem brskalniku; če ne uspe, naslov ostane izpisan. */
