@@ -153,4 +153,50 @@ export const LIKI = {
     },
     sloji: [['noga', 'nogaB', 'kolkB', 'b'], ['noga', 'nogaA', 'kolkA', 'a'], ['telo', 'telo'], ['cev', 'cev', 'cev'], ['kolo', 'kolo', 'os'], ['jezdec', 'jezdec', 'sedlo']],
   },
+
+  // ---- moderna doba ----
+  pesak: {
+    merilo: 17, polje: [-34, -64, 76, 72], poljeH: [-28, -62, 70, 70], poljeP: [-84, -70, 128, 82], izmet: [27, -32],
+    okostje: { kolk: 18.6, ra: 0.4, rb: 0, rama: [-2.4, -11], kolkA: [-1.4, 0], kolkB: [1.4, 0] },
+    deli: {
+      telo: { izrez: [59, 58, 342, 621], sklep: [245, 630] },
+      roka: { izrez: [446, 226, 527, 228], sklep: [505, 355] },
+      nogaA: { izrez: [435, 511, 180, 443], sklep: [507, 572], koleno: 702, glezenj: 875, tla: 945, debelo: 100, vecji: 0.85 },
+      nogaB: { izrez: [713, 511, 173, 444], sklep: [775, 572], koleno: 702, glezenj: 875, tla: 945, debelo: 100, vecji: 0.85 },
+    },
+    sloji: [['noga', 'nogaB', 'kolkB', 'b'], ['noga', 'nogaA', 'kolkA', 'a'], ['telo', 'telo'], ['ud', 'roka', 'rama', 'ra']],
+  },
+  vozilo: {
+    merilo: 12.8, polje: [-36, -56, 84, 62], poljeH: [-36, -56, 82, 62], poljeP: [-40, -62, 88, 68], izmet: [38, -38],
+    okostje: { kolk: 14, sunek: 2.5, kolo1: [-15.1, -7.5], kolo2: [1.2, -7.5], kolo3: [17.2, -7.5], kupola: [1, -18.4], cev: [9, -23.6] },
+    deli: {
+      telo: { izrez: [63, 289, 794, 345], sklep: [440, 540] },
+      kupola: { izrez: [662, 83, 301, 194], sklep: [812, 268], vecji: 0.82 },
+      cev: { izrez: [448, 741, 473, 145], sklep: [505, 813], vecji: 0.85 },
+      kolo: { izrez: [78, 675, 285, 285], sklep: [220, 817], vecji: 0.7 },
+    },
+    sloji: [['kolo', 'kolo', 'kolo1'], ['kolo', 'kolo', 'kolo2'], ['kolo', 'kolo', 'kolo3'], ['cev', 'cev', 'cev'], ['kupola', 'kupola', 'kupola'], ['telo', 'telo']],
+  },
+  ostrostrelec: {
+    merilo: 15.2, polje: [-32, -64, 80, 72], poljeH: [-28, -62, 76, 70], poljeP: [-40, -66, 116, 80], izmet: [36, -32],
+    okostje: { kolk: 18.8, ra: 0.38, rb: 0, rama: [-1.2, -11.5], kolkA: [-1.4, 0], kolkB: [1.6, 0] },
+    deli: {
+      telo: { izrez: [59, 122, 302, 551], sklep: [215, 632] },
+      roka: { izrez: [369, 227, 612, 200], sklep: [406, 335], vecji: 0.95 },
+      nogaA: { izrez: [450, 523, 130, 379], sklep: [506, 575], koleno: 712, glezenj: 840, tla: 893, debelo: 72, vecji: 0.9 },
+      nogaB: { izrez: [718, 518, 131, 383], sklep: [770, 575], koleno: 712, glezenj: 840, tla: 893, debelo: 72, vecji: 0.9 },
+    },
+    sloji: [['noga', 'nogaB', 'kolkB', 'b'], ['noga', 'nogaA', 'kolkA', 'a'], ['telo', 'telo'], ['ud', 'roka', 'rama', 'ra']],
+  },
+  tank: {
+    merilo: 6.6, polje: [-58, -82, 124, 88], poljeH: [-50, -80, 116, 86], poljeP: [-58, -94, 126, 100], izmet: [58, -44],
+    okostje: { kolk: 14, sunek: 6, trak: [-39, 39, 7], kolo1: [-29, -7], kolo2: [-14.5, -7], kolo3: [0, -7], kolo4: [14.5, -7], kolo5: [29, -7], kupola: [-3, -21.5], cev: [12, -29.5] },
+    deli: {
+      telo: { izrez: [58, 241, 565, 273], sklep: [340, 465] },
+      kupola: { izrez: [658, 167, 310, 292], sklep: [812, 450], vecji: 0.85 },
+      cev: { izrez: [330, 694, 629, 119], sklep: [380, 755], vecji: 0.5 },
+      kolo: { izrez: [63, 638, 222, 233], sklep: [173, 754], vecji: 0.36 },
+    },
+    sloji: [['gosenica', null, null, 'tank'], ['kolo', 'kolo', 'kolo1'], ['kolo', 'kolo', 'kolo2'], ['kolo', 'kolo', 'kolo3'], ['kolo', 'kolo', 'kolo4'], ['kolo', 'kolo', 'kolo5'], ['cev', 'cev', 'cev'], ['kupola', 'kupola', 'kupola'], ['telo', 'telo']],
+  },
 };

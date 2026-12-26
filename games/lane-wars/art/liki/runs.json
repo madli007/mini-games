@@ -82,5 +82,51 @@
       "week": 4,
       "reset": "2026-12-26T21:55:48.000Z"
     }
+  },
+  {
+    "t": "2026-12-26 17:11",
+    "asked": [
+      "pesak",
+      "ostrostrelec",
+      "vozilo",
+      "tank"
+    ],
+    "done": [
+      "pesak",
+      "ostrostrelec",
+      "vozilo",
+      "tank"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 5,
+    "usage": {
+      "h5": 25,
+      "week": 6,
+      "reset": "2026-12-26T21:55:48.000Z"
+    }
+  },
+  {
+    "t": "2026-12-26 17:15",
+    "asked": [
+      "droid",
+      "laser",
+      "plazma",
+      "mech"
+    ],
+    "done": [
+      "droid",
+      "laser",
+      "plazma",
+      "mech"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 4,
+    "usage": {
+      "h5": 34,
+      "week": 7,
+      "reset": "2026-12-26T21:55:48.000Z"
+    }
   }
 ]

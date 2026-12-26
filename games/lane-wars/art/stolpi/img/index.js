@@ -4,6 +4,8 @@
 export const STOLPI_IMAGES = {
   'kamnomet': { f: 'kamnomet.webp', v: '841497c9' },
   'katapult': { f: 'katapult.webp', v: '5bf859e5' },
+  'moznar': { f: 'moznar.webp', v: '17bd6061' },
+  'musketni': { f: 'musketni.webp', v: '34f82fee' },
   'skalomet': { f: 'skalomet.webp', v: '811ba8eb' },
   'strelnica': { f: 'strelnica.webp', v: 'a96d360e' },
 };

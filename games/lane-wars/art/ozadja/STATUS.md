@@ -2,14 +2,15 @@
 
 Ustvari: `node tools/art.mjs status lane-wars/ozadja` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
 
-**15 slik:** ✅ 6 ok · 👀 2 za pregled · 🔁 0 popravi · ⬜ 7 manjka
+**15 slik:** ✅ 9 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 6 manjka
 
-**Naslednji zagon:** `node tools/art.mjs run lane-wars/ozadja --next 8` → doba3-tla, doba4-daljava, doba4-blizina, doba4-tla, doba5-daljava, doba5-blizina, doba5-tla
+**Naslednji zagon:** `node tools/art.mjs run lane-wars/ozadja --next 8` → doba4-daljava, doba4-blizina, doba4-tla, doba5-daljava, doba5-blizina, doba5-tla
 
 ## Zadnji zagoni
 
 | Čas | Zahtevano | Narejeno | Izid | Poraba Codexa po zagonu |
 |---|---:|---:|---|---|
+| 2026-12-26 17:09 | 3 | 3 | vse narejeno | 5 h: 22 % · teden: 5 % · ponastavitev 22:55 |
 | 2026-12-26 17:01 | 3 | 3 | vse narejeno | 5 h: 8 % · teden: 3 % · ponastavitev 22:55 |
 | 2026-12-26 14:39 | 3 | 3 | vse narejeno | 5 h: 9 % · teden: 1 % · ponastavitev 15:57 |
 
@@ -33,9 +34,9 @@ Ustvari: `node tools/art.mjs status lane-wars/ozadja` (ne urejaj ročno). Potek:
 
 | id | ime | stanje | opomba |
 |---|---|---|---|
-| `doba3-daljava` | Doba smodnika: nebo in daljava | 👀 za pregled |  |
-| `doba3-blizina` | Doba smodnika: bližina | 👀 za pregled |  |
-| `doba3-tla` | Doba smodnika: tla | ⬜ manjka |  |
+| `doba3-daljava` | Doba smodnika: nebo in daljava | ✅ ok |  |
+| `doba3-blizina` | Doba smodnika: bližina | ✅ ok |  |
+| `doba3-tla` | Doba smodnika: tla | ✅ ok |  |
 
 ## Moderna doba
 

@@ -39,7 +39,7 @@ export function razrezi(list, L, side) {
       s.l1 = J[1]; s.l2 = J[2] - J[1]; s.pete = (a.tla - a.glezenj) * u;
       s.cleni = [[-99, J[1], 0], [J[1], J[2], J[1]], [J[2], 99, J[2]]].map(([od, do_, o]) => clen(s, od, do_, o, sir));
     }
-    if (a.brez) { const [bx, by, rx, ry] = a.brez, p = platno(cv.width, cv.height), g = p.getContext('2d'); g.drawImage(cv, 0, 0); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.ellipse((bx - x) * k, (by - y) * k, rx * k, ry * k, 0, 0, TAU2); g.fill(); s.prazen = p; }
+    if (a.brez) { const [bx, by, rx, ry, pravokotno] = a.brez, p = platno(cv.width, cv.height), g = p.getContext('2d'); g.drawImage(cv, 0, 0); g.globalCompositeOperation = 'destination-out'; g.beginPath(); if (pravokotno) g.rect((bx - x) * k, (by - y) * k, rx * k, ry * k); else g.ellipse((bx - x) * k, (by - y) * k, rx * k, ry * k, 0, 0, TAU2); g.fill(); s.prazen = p; }
     deli[ime] = s;
   }
   return deli;
@@ -104,7 +104,7 @@ export function narisi(c, L, D, P) {
 export const POLJE_STOLPA = [-74, -46, 130, 88];
 export function narisiStolp(c, S, D, G) {
   const put = (s, cv = s.cv) => c.drawImage(cv, s.x, s.y, s.w, s.h);
-  c.save(); c.translate(...S.os); put(D.polica);
+  c.save(); c.translate(...S.os); put(D.polica, D.polica.prazen);
   if (G) { c.rotate(G.k); c.translate(G.x, 0); if (S.tip === 'rocica') c.scale(1, -1); put(D.orozje, G.kamen ? D.orozje.cv : D.orozje.prazen); }
   c.restore();
 }

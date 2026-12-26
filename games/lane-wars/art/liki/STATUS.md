@@ -2,14 +2,16 @@
 
 Ustvari: `node tools/art.mjs status lane-wars/liki` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
 
-**20 slik:** ✅ 8 ok · 👀 5 za pregled · 🔁 0 popravi · ⬜ 7 manjka
+**20 slik:** ✅ 12 ok · 👀 8 za pregled · 🔁 0 popravi · ⬜ 0 manjka
 
-**Naslednji zagon:** `node tools/art.mjs run lane-wars/liki --next 8` → ostrostrelec, vozilo, tank, droid, laser, plazma, mech
+**Vse slike so narejene.**
 
 ## Zadnji zagoni
 
 | Čas | Zahtevano | Narejeno | Izid | Poraba Codexa po zagonu |
 |---|---:|---:|---|---|
+| 2026-12-26 17:15 | 4 | 4 | vse narejeno | 5 h: 34 % · teden: 7 % · ponastavitev 22:55 |
+| 2026-12-26 17:11 | 4 | 4 | vse narejeno | 5 h: 25 % · teden: 6 % · ponastavitev 22:55 |
 | 2026-12-26 17:07 | 4 | 4 | vse narejeno | 5 h: 17 % · teden: 4 % · ponastavitev 22:55 |
 | 2026-12-26 17:02 | 4 | 4 | vse narejeno | 5 h: 10 % · teden: 3 % · ponastavitev 22:55 |
 | 2026-12-26 14:42 | 3 | 3 | vse narejeno | 5 h: 9 % · teden: 1 % · ponastavitev 15:57 |
@@ -37,25 +39,25 @@ Ustvari: `node tools/art.mjs status lane-wars/liki` (ne urejaj ročno). Potek: C
 
 | id | ime | stanje | opomba |
 |---|---|---|---|
-| `sabljac` | Sabljač | 👀 za pregled |  |
-| `musketir` | Mušketir | 👀 za pregled |  |
-| `grenadir` | Grenadir | 👀 za pregled |  |
-| `top` | Poljski top | 👀 za pregled |  |
+| `sabljac` | Sabljač | ✅ ok |  |
+| `musketir` | Mušketir | ✅ ok |  |
+| `grenadir` | Grenadir | ✅ ok |  |
+| `top` | Poljski top | ✅ ok |  |
 
 ## Moderna doba
 
 | id | ime | stanje | opomba |
 |---|---|---|---|
 | `pesak` | Pešak | 👀 za pregled |  |
-| `ostrostrelec` | Ostrostrelec | ⬜ manjka |  |
-| `vozilo` | Oklepno vozilo | ⬜ manjka |  |
-| `tank` | Tank | ⬜ manjka |  |
+| `ostrostrelec` | Ostrostrelec | 👀 za pregled |  |
+| `vozilo` | Oklepno vozilo | 👀 za pregled |  |
+| `tank` | Tank | 👀 za pregled |  |
 
 ## Vesoljska doba
 
 | id | ime | stanje | opomba |
 |---|---|---|---|
-| `droid` | Droid | ⬜ manjka |  |
-| `laser` | Laserski strelec | ⬜ manjka |  |
-| `plazma` | Plazma ščitnik | ⬜ manjka |  |
-| `mech` | Mech | ⬜ manjka |  |
+| `droid` | Droid | 👀 za pregled |  |
+| `laser` | Laserski strelec | 👀 za pregled |  |
+| `plazma` | Plazma ščitnik | 👀 za pregled |  |
+| `mech` | Mech | 👀 za pregled |  |
