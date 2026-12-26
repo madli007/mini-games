@@ -2,7 +2,7 @@
 
 Sedem preizkušenj do vrat Svetišča kamnitih mask v slogu domačih računalnikov iz 80. let (C64): 320×200, 16 barv,
 lastna 8×8 pisava, SID zvok. Vsa imena, liki, grafika, glasba in besedila so naši. Prompt: `prompts/56-svetisce.md`
-(2. del, `57-svetisce-dvoboj.md`, je opuščen).
+(nadaljevanje, nove preizkušnje in kozmetika: `57-svetisce-dvoboj.md`).
 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov

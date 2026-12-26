@@ -2,7 +2,7 @@
 
 ## Pregled stanja (posodobljeno 5. 12. 2026)
 
-**Oznake pri točkah:** ✅ narejeno · 🟡 delno narejeno · 📝 prompt napisan, čaka · ⬜ samo ideja · 🚫 opuščeno.
+**Oznake pri točkah:** ✅ narejeno · 🟡 delno narejeno · 📝 prompt napisan, čaka · ⬜ samo ideja.
 Vsi prompti, njihovo stanje in vrstni red: **[`prompts/README.md`](prompts/README.md)**.
 Popravki obstoječih iger in portala (pregled 21. 12. 2026): **[`POPRAVKI.md`](POPRAVKI.md)**.
 
@@ -24,12 +24,12 @@ Popravki obstoječih iger in portala (pregled 21. 12. 2026): **[`POPRAVKI.md`](P
 | 16. Tarče (aim trainer) | 📝 | prompt 27 |
 | 6. Motorist (fizikalni trial) | ✅ 1.–3. del (dirka v živo, sezona, trgovina), turnirji, naključne proge | `games/motorist/` (prompti 32, 33, 34, 54, 55) |
 | 61. Kresnik (klasični 2D platformer) | 📝 | prompti 36–39 |
-| 62. Gneča (top, vrata z množitelji, horde) | ✅ 1. del, 🚫 2. del opuščen (dvoboj, 2v2, Tovarna, Zima, trgovina) | `games/gneca/` (prompt 40) |
+| 62. Gneča (top, vrata z množitelji, horde) | 🟡 1. del ✅, 📝 2. del (Tovarna, Zima, trgovina; brez multiplayerja) | `games/gneca/` (prompt 40), prompt 44 |
 | 18. Ustavi uro | ✅ | `games/ustavi-uro/` (prompt 28) |
 | 64. Adventni koledar (+ dnevnik iger) | ✅ | prompt 49 (`d2d3102`) |
 | 65. Letni povzetek | ✅ | `recap.html` (prompt 50, `965d691`) |
 | 10. Avtomobilčki (RC dirke po stanovanju) | 📝 | prompti 51–53 |
-| 73. Pot v svetišče (C64 slog) | ✅ 1. del, 🚫 2. del opuščen (dvoboj, party, ghosti, nove preizkušnje) | `games/svetisce/` (prompt 56) |
+| 73. Pot v svetišče (C64 slog) | 🟡 1. del ✅, 📝 2. del (4 nove preizkušnje, kozmetika; brez multiplayerja in ghostov) | `games/svetisce/` (prompt 56), prompt 57 |
 | 58. Alu obramba (aluminijasta tovarna) | 🟡 1.–3. del (`475a09e`, `db189d6`, `02134d4`) | `games/alu-obramba/` (prompti 81–83; 84 čaka) |
 | 74. Letalska patrulja (C64 slog, izvedba točke 29) | ✅ 1. in 2. del (`aa3c06c`, `445eb3f`) | `games/patrulja/` (prompta 58, 59) |
 | 72. Kamnito kolo (C64 slog) | ✅ 1. del (`4dd3b93`), 2. del (`fe8bd82`) | `games/kolo/` (prompt 60), prompt 61 |
@@ -622,7 +622,7 @@ arhitekturo brez sprememb v `shared/`: ena mapa `games/<id>/`, čista logika v `
 
 ### Množične igre (top, vrata in horde)
 
-62. ✅ **Gneča (top, vrata z množitelji in horde)** ★★–★★★ — 1. del ✅ [`40-gneca`](prompts/40-gneca.md) (`games/gneca/`), 2. del 🚫 opuščen 26. 12. 2026 ([`44-gneca-dvoboj`](prompts/44-gneca-dvoboj.md))
+62. 🟡 **Gneča (top, vrata z množitelji in horde)** ★★–★★★ — 1. del ✅ [`40-gneca`](prompts/40-gneca.md) (`games/gneca/`), 2. del 📝 [`44-gneca-dvoboj`](prompts/44-gneca-dvoboj.md) (nova sklopa in trgovina; dvoboj in 2v2 opuščena 26. 12. 2026)
     - **Žanr:** mobilni »crowd« strelec. Spodaj je top, ki ga vlečeš levo in desno, in dokler držiš, strelja majhne
       tekače. Ti tečejo naprej po stezi skozi **vrata** (`+5`, `×2`, `×3`, `−10`, `÷2`), ki se lahko premikajo, in se
       zaletijo v **sovražno hordo**, ki prihaja z drugega konca (ena na ena, oba izgineta). Kdor pride do konca, ruši
@@ -765,8 +765,8 @@ originala). Vse tri lepo pašejo k skupnemu CRT filtru (»Retro izgled za ves hu
       telefonu: gumbi Skok, Skloni se, drsnik hitrosti. Nivoji kot JSON zaporedje odsekov → lahek generator.
     - **Razdelitev:** en prompt za 6 odsekov in dnevno progo, drugi za več svetov, šefe in dirko v živo.
 
-73. ✅ **Pot v svetišče (v stilu Aztec Challenge)** ★★ — 1. del ✅ (`games/svetisce/`), 2. del 🚫 opuščen 26. 12. 2026 — prompta [`56-svetisce`](prompts/56-svetisce.md),
-    [`57-svetisce-dvoboj`](prompts/57-svetisce-dvoboj.md) (`svetisce` v `games.json` je `live`)
+73. 🟡 **Pot v svetišče (v stilu Aztec Challenge)** ★★ — 1. del ✅ (`games/svetisce/`) — prompta [`56-svetisce`](prompts/56-svetisce.md),
+    [`57-svetisce-dvoboj`](prompts/57-svetisce-dvoboj.md) (`svetisce` v `games.json` je `live`; 2. del: nove preizkušnje in kozmetika, dvoboj in ghosti opuščeni 26. 12. 2026)
     - **Občutek originala:** zaporedje **sedmih zelo različnih preizkušenj** na enem zaslonu, vsaka s svojo
       mehaniko, ena napaka in začneš preizkušnjo znova (ali izgubiš življenje). Npr.: tek proti svetišču med
       letečimi kopji (skok/sklon ob pravem času), vzpon po stopnicah piramide med valečimi kamni, prehod čez most
