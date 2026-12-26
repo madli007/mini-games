@@ -74,5 +74,24 @@
       "week": 8,
       "reset": "2026-12-26T21:55:48.000Z"
     }
+  },
+  {
+    "t": "2026-12-26 17:29",
+    "asked": [
+      "laserski",
+      "ionski"
+    ],
+    "done": [
+      "laserski",
+      "ionski"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 2,
+    "usage": {
+      "h5": 47,
+      "week": 9,
+      "reset": "2026-12-26T21:55:48.000Z"
+    }
   }
 ]

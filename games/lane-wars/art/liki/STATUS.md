@@ -2,7 +2,7 @@
 
 Ustvari: `node tools/art.mjs status lane-wars/liki` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
 
-**20 slik:** ✅ 16 ok · 👀 4 za pregled · 🔁 0 popravi · ⬜ 0 manjka
+**20 slik:** ✅ 20 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
 
 **Vse slike so narejene.**
 
@@ -57,7 +57,7 @@ Ustvari: `node tools/art.mjs status lane-wars/liki` (ne urejaj ročno). Potek: C
 
 | id | ime | stanje | opomba |
 |---|---|---|---|
-| `droid` | Droid | 👀 za pregled |  |
-| `laser` | Laserski strelec | 👀 za pregled |  |
-| `plazma` | Plazma ščitnik | 👀 za pregled |  |
-| `mech` | Mech | 👀 za pregled |  |
+| `droid` | Droid | ✅ ok |  |
+| `laser` | Laserski strelec | ✅ ok |  |
+| `plazma` | Plazma ščitnik | ✅ ok |  |
+| `mech` | Mech | ✅ ok |  |

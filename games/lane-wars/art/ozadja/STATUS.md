@@ -2,14 +2,15 @@
 
 Ustvari: `node tools/art.mjs status lane-wars/ozadja` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
 
-**15 slik:** ✅ 12 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 3 manjka
+**15 slik:** ✅ 15 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
 
-**Naslednji zagon:** `node tools/art.mjs run lane-wars/ozadja --next 8` → doba5-daljava, doba5-blizina, doba5-tla
+**Vse slike so narejene.**
 
 ## Zadnji zagoni
 
 | Čas | Zahtevano | Narejeno | Izid | Poraba Codexa po zagonu |
 |---|---:|---:|---|---|
+| 2026-12-26 17:23 | 3 | 3 | vse narejeno | 5 h: 42 % · teden: 8 % · ponastavitev 22:55 |
 | 2026-12-26 17:17 | 3 | 3 | vse narejeno | 5 h: 36 % · teden: 7 % · ponastavitev 22:55 |
 | 2026-12-26 17:09 | 3 | 3 | vse narejeno | 5 h: 22 % · teden: 5 % · ponastavitev 22:55 |
 | 2026-12-26 17:01 | 3 | 3 | vse narejeno | 5 h: 8 % · teden: 3 % · ponastavitev 22:55 |
@@ -51,6 +52,6 @@ Ustvari: `node tools/art.mjs status lane-wars/ozadja` (ne urejaj ročno). Potek:
 
 | id | ime | stanje | opomba |
 |---|---|---|---|
-| `doba5-daljava` | Vesoljska doba: nebo in daljava | ⬜ manjka |  |
-| `doba5-blizina` | Vesoljska doba: bližina | ⬜ manjka |  |
-| `doba5-tla` | Vesoljska doba: tla | ⬜ manjka |  |
+| `doba5-daljava` | Vesoljska doba: nebo in daljava | ✅ ok |  |
+| `doba5-blizina` | Vesoljska doba: bližina | ✅ ok |  |
+| `doba5-tla` | Vesoljska doba: tla | ✅ ok |  |

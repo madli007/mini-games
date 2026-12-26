@@ -9,4 +9,6 @@ export const STOLPI = {
   musketni: { merilo: 7.8, tip: 'cev', kot: 0.1, sunek: 3, os: [0, -5], deli: { polica: { izrez: [40, 336, 688, 333], sklep: [595, 369], brez: [540, 538, 150, 120, true] }, orozje: { izrez: [283, 98, 420, 175], sklep: [430, 190], vecji: 0.72 } } },
   strojnica: { merilo: 7.8, tip: 'cev', kot: 0.1, sunek: 2.5, os: [0, -5], deli: { polica: { izrez: [43, 422, 682, 308], sklep: [592, 455] }, orozje: { izrez: [116, 93, 536, 198], sklep: [325, 215], vecji: 0.62 } } },
   havbica: { merilo: 7.8, tip: 'cev', kot: -0.5, sunek: 6, os: [0, -6], deli: { polica: { izrez: [45, 423, 677, 306], sklep: [582, 462] }, orozje: { izrez: [66, 97, 636, 190], sklep: [262, 205], vecji: 0.66 } } },
+  laserski: { merilo: 7.8, tip: 'cev', kot: 0, sunek: 2, os: [0, -8], deli: { polica: { izrez: [44, 402, 680, 300], sklep: [580, 437] }, orozje: { izrez: [167, 113, 433, 140], sklep: [298, 202], vecji: 0.8 } } },
+  ionski: { merilo: 7.8, tip: 'cev', kot: -0.4, sunek: 4, os: [0, -8], deli: { polica: { izrez: [46, 387, 675, 313], sklep: [582, 440] }, orozje: { izrez: [72, 64, 623, 232], sklep: [262, 180], vecji: 0.62 } } },
 };

@@ -41,7 +41,8 @@ export function createView(cv, { calm = false, slike = () => true } = {}) {
     lutke.pripravi(units).then((n) => { if (n) ogrej(era); for (const u of units) if (lutke.ima(u)) vrsta.push(() => naslikajIkono('unit', u, 0, LIKI[u].polje, (q) => narisi(q, LIKI[u], lutke.deli(u, 0), mirovanje(u, LIKI[u].okostje, 0)))); });
   }
   /** Slike naslednje dobe prenese prej, da se ob prehodu ne pokaže klasična grafika. */
-  function vnaprej(era) { if (!slike()) return; const { units, towers } = ERAS[era]; scene.pripravi(era); lutke.pripravi(units); lutke.pripraviBazo(era); for (const t of towers) stolp(t); }
+  function vnaprej(era) { if (!ERAS[era] || !slike()) return;   // doba se je med čakanjem lahko že zamenjala
+    const { units, towers } = ERAS[era]; scene.pripravi(era); lutke.pripravi(units); lutke.pripraviBazo(era); for (const t of towers) stolp(t); }
   const stolp = (t) => lutke.pripraviStolp(t).then((n) => { if (n) vrsta.push(() => naslikajIkono('tower', t, 0, POLJE_STOLPA, (q) => { q.save(); q.beginPath(); q.rect(-24, -46, 80, 88); q.clip(); narisiStolp(q, STOLPI[t], lutke.stolp(t, 0), stolpGib(STOLPI[t], STRELJA)); q.restore(); })); });
   const clamp = () => { cam = Math.max(0, Math.min(WW - W, cam)); };
   new ResizeObserver(resize).observe(cv); resize();

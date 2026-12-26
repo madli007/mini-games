@@ -2,14 +2,15 @@
 
 Ustvari: `node tools/art.mjs status lane-wars/stolpi` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
 
-**10 slik:** ✅ 8 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 2 manjka
+**10 slik:** ✅ 10 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
 
-**Naslednji zagon:** `node tools/art.mjs run lane-wars/stolpi --next 8` → laserski, ionski
+**Vse slike so narejene.**
 
 ## Zadnji zagoni
 
 | Čas | Zahtevano | Narejeno | Izid | Poraba Codexa po zagonu |
 |---|---:|---:|---|---|
+| 2026-12-26 17:29 | 2 | 2 | vse narejeno | 5 h: 47 % · teden: 9 % · ponastavitev 22:55 |
 | 2026-12-26 17:22 | 2 | 2 | vse narejeno | 5 h: 40 % · teden: 8 % · ponastavitev 22:55 |
 | 2026-12-26 17:15 | 2 | 2 | vse narejeno | 5 h: 34 % · teden: 7 % · ponastavitev 22:55 |
 | 2026-12-26 17:06 | 2 | 2 | vse narejeno | 5 h: 17 % · teden: 4 % · ponastavitev 22:55 |
@@ -47,5 +48,5 @@ Ustvari: `node tools/art.mjs status lane-wars/stolpi` (ne urejaj ročno). Potek:
 
 | id | ime | stanje | opomba |
 |---|---|---|---|
-| `laserski` | Laserski stolp | ⬜ manjka |  |
-| `ionski` | Ionski top | ⬜ manjka |  |
+| `laserski` | Laserski stolp | ✅ ok |  |
+| `ionski` | Ionski top | ✅ ok |  |
