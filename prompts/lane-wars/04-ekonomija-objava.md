@@ -44,9 +44,9 @@ Dodatna odločitev »vojska zdaj ali naložba za pozneje«, dnevni izziv kot raz
 - 200 dnevnih izzivov: Težko na mestu igralca zmaga v 60–95 %; noben dan ni brez poti do zmage. Dan brez zmage preveri z drugimi osebnostmi, šele nato popravi generator.
 - V brskalniku proti AI in dnevni izziv; 375×812 in 1280×800; konzola brez napak tudi na nadzorni plošči. Vsi testi repoja **enkrat** pred commitom.
 
-## Objava (odločitev B) — šele po fazi [04b](04b-grafika.md)
+## Objava (odločitev B) — šele po fazah [04b](04b-grafika.md) in [04c](04c-ravnovesje.md)
 
-V fazi 04 naredi samo 1. korak brez vprašanja za objavo; uporabniku povej, da je naslednja 04b. Koraka 2 in 3 sledita po 04b.
+V fazi 04 naredi samo 1. korak brez vprašanja za objavo; uporabniku povej, da je naslednja 04b. Koraka 2 in 3 sledita po 04c.
 
 1. Pripravi vse, a pusti `"soon"` in oddajo v hub izklopljeno. Commit. Uporabniku daj povezavo in vprašaj, ali igro objavi in ali vrstni red faz 05–10 še drži.
 2. **Po potrditvi:** `"live"`, `mode: single`, `players` 1–1, opis, oznake, `scoreOrder`, naloge; vklop oddaje; korenski `README.md`; test sheme. Nov commit, brez pusha.

@@ -1,6 +1,6 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **4/11**. Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni, `"soon"`); prototip ostane v `prototypes/lane-wars/`. **Na vrsti je [04b · osnovna grafika in animacije](04b-grafika.md)**, nato objava.
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **4/12**. Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni, `"soon"`); prototip ostane v `prototypes/lane-wars/`. **Na vrsti je [04b · osnovna grafika in animacije](04b-grafika.md)**, nato objava.
 > Napisani so prompti za faze 01–04 in 04b. Prompti za 05–10 se pišejo po sklopih, ko je prejšnji sklop izveden.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
@@ -112,7 +112,8 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | 04 | [ekonomija in dnevni izziv](04-ekonomija-objava.md) | kovačnica, rudnik, dnevni izziv, hub pripravljen | 03 | pogoj objave razen grafike | ✅ | `5a951d4`, `5d05d5c` in zaključni popravki |
 | 04b | [osnovna grafika in animacije](04b-grafika.md) | AI slike likov, ozadij, baz in stolpov; tekoči gibi iz delov, z rezervo | 04 | vseh 5 dob v novi grafiki, klasična na izbiro | ⬜ | |
 | | **⏸ Odločitev C** | sredi 04b: slog in gib na štirih likih | 04b, 1. del | | | |
-| | **⏸ Odločitev B** | objava; potrdi obseg faz 05–10 | 04b | | | |
+| 04c | [ravnovesje in preverjanje pred objavo](04c-ravnovesje.md) | zgrešeni cilji iz 04, pozne elite, pripombe uporabnika | 04b | cilji držijo ali so utemeljeno spremenjeni | ⬜ | |
+| | **⏸ Odločitev B** | objava; potrdi obseg faz 05–10 | 04c | | | |
 | **Sklop 3: vsebina** | | | | | | |
 | 05 | steze | zemljevidi z 2–3 stezami, zastava, AI na več stezah | B | 4 zemljevidi, ena steza nespremenjena | ⬜ | |
 | 06 | ljudstva | 3 ljudstva, 15 unikatnih enot, matrika AI proti AI | 05 | vsak par 45–55 % | ⬜ | |
@@ -136,6 +137,7 @@ To je ocena, ne meritev; če je bil prenizek ali previsok, zapiši v dnevnik.
 | 03 videz | `medium` | izris dob · vmesnik · zvok in namigi |
 | 04 ekonomija in dnevni izziv | `medium` | kovačnica in rudnik · dnevni izziv · hub |
 | 04b grafika in animacije | `medium` | poskus s štirimi liki · po ena doba · ikone |
+| 04c ravnovesje | `medium` | po vsakem krogu uglaševanja |
 | 05 steze | `medium` | simulacija · AI · izris |
 | 06 ljudstva | `medium` | po enem ljudstvu, nato matrika |
 | 07 kampanja | `medium`, dodajanje bitk po vzorcu `low` | po enem poglavju |
@@ -150,7 +152,7 @@ To je ocena, ne meritev; če je bil prenizek ali previsok, zapiši v dnevnik.
 - Uglašuje simulacija z največ tremi krogi; izpis samo povzetek. Posnetki zaslona na koncu, ne po vsakem popravku.
 - Raven dvigni šele, ko se ista napaka po dveh poskusih vrne, in samo za ta popravek.
 
-**Pogoj objave (konec faze 04b):** grafika in gibi potrjeni, cela partija od prve do zadnje dobe, 3 težavnosti, dnevni izziv, telefon in namizje, `?offline=1`, konzola brez napak,
+**Pogoj objave (konec faze 04c):** ravnovesje pregledano, grafika in gibi potrjeni, cela partija od prve do zadnje dobe, 3 težavnosti, dnevni izziv, telefon in namizje, `?offline=1`, konzola brez napak,
 cilji ravnovesja iz 02 držijo tudi s kovačnico in rudnikom, uporabnik potrdi. Do takrat je `"soon"` in **ne oddaja** v hub.
 
 **Če serijo ustaviš prej:** po 04 je igra cela, največ ji potem dodata 05 in 07.

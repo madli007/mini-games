@@ -58,4 +58,4 @@ Po ena doba naenkrat (commit po vsaki): 4 liki, ozadje v 2–3 plasteh, baza, 2 
 - Posnetki vsake dobe pri 375×812, 812×375 in 1280×800; ločljivost razredov in strani tudi v sivinah. Konzola brez napak.
 
 ## Na koncu
-`CREDITS.md`, `PREGLED-GRAFIKE.md`, zemljevid modulov, dnevnik, stanja, `PROGRESS.md`, commit brez pusha. Slike commitaj šele po uporabnikovi potrditvi. Nato sledi **objava (odločitev B)** po korakih na koncu [04](04-ekonomija-objava.md).
+`CREDITS.md`, `PREGLED-GRAFIKE.md`, zemljevid modulov, dnevnik, stanja, `PROGRESS.md`, commit brez pusha. Slike commitaj šele po uporabnikovi potrditvi. Nato sledi [04c, ravnovesje in preverjanje](04c-ravnovesje.md), šele po njej objava.
