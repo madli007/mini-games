@@ -144,3 +144,5 @@ svg.s{width:18px;height:18px;vertical-align:middle}small svg.s{width:12px;height
 .lw-body .mg-modal__actions{position:sticky;bottom:calc(-1 * var(--mg-s5));margin:10px calc(-1 * var(--mg-s5)) calc(-1 * var(--mg-s5));padding:10px var(--mg-s5) 14px;background:#15171c;border-top:1px solid #ffffff22}
 @media (max-height:520px){.lw-body .mg-podium{min-height:0;margin:0}.lw-body .mg-podium__block{height:26px!important;padding:0}}
 #card select{min-height:44px;padding:0 10px;border-radius:4px;border:1px solid #59605f;background:#1d2027;color:inherit;font:inherit}
+/* več stez: sličica steze na enoti v vrsti izdelave */
+.steze{position:absolute;z-index:1;left:2px;top:2px;width:15px;display:grid;gap:2px;padding:2px;background:#0e1015d9;border-radius:2px}.steze i{height:2px;background:#8f949e}.steze i.on{height:4px;background:#ffd45e}

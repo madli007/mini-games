@@ -17,16 +17,18 @@ import { createTally, clock, advice } from './stats.js';
 import { dailyOf, dailyScore } from './daily.js';
 import { createTries, startCloud } from './cloud.js';
 import { reportOf, send, LIVE } from './report.js';
+import { MAPS, mapOpts, laneName } from './maps.js';
 
 const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.search), DEBUG = Q.get('debug') === '1';
 const CATCH_UP = 10000;                              // po skritem zavihku nadoknadi največ toliko ms, nato počaka na igralca
 const pickOf = (o, k, d) => (Object.hasOwn(o, k) ? k : d);
 const saved = S.load('lane-wars:nastavitve', {}) || {};
-const set = { level: pickOf(LEVELS, saved.level, 'lahko'), persona: pickOf(PERSONAS, saved.persona, 'zbiralec'), muted: !!saved.muted, speed: saved.speed === 2 ? 2 : 1, grafika: saved.grafika === 'klasicna' ? 'klasicna' : 'slike', hints: saved.hints !== false };
+const set = { level: pickOf(LEVELS, saved.level, 'lahko'), persona: pickOf(PERSONAS, saved.persona, 'zbiralec'), muted: !!saved.muted, map: pickOf(MAPS, saved.map, 'ena'), speed: saved.speed === 2 ? 2 : 1, grafika: saved.grafika === 'klasicna' ? 'klasicna' : 'slike', hints: saved.hints !== false };
 const store = () => S.save('lane-wars:nastavitve', { ...set, speed: Math.min(2, set.speed) });
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const view = createView($('cv'), { calm, slike: () => set.grafika === 'slike' }), audio = createAudio(set.muted), moments = createMoments({ banner: $('banner'), field: $('field'), feed: $('feed') }, audio);
+const view = createView($('cv'), { calm, slike: () => set.grafika === 'slike', izberi: (l) => izberi(l) }), audio = createAudio(set.muted), moments = createMoments({ banner: $('banner'), field: $('field'), feed: $('feed') }, audio);
 let st = null, ai = null, pending = [], paused = true, acc = 0, lastT = 0, tally = createTally(), round = 0;
+let lane = 0;                                                      // izbrana steza za nove enote in posebni napad
 let cloud = null, daily = null, tries = null;                      // daily = { …dailyOf, at: začetek poskusa, ki šteje (0 = vadba), score }; tries pride po prijavi v hub
 
 for (const t of ['pointerdown', 'keydown']) addEventListener(t, audio.wake);
@@ -36,9 +38,14 @@ let msgT = 0;
 function say(s, stay = false) { $('msg').textContent = s; $('msg').classList.add('on'); clearTimeout(msgT); if (!stay) msgT = setTimeout(() => $('msg').classList.remove('on'), 1300); }
 function order(c) {
   if (!st || st.over || paused) return;
-  c.side = 0;
+  c.side = 0; if (c.t === 'train' || c.t === 'special') c.lane = lane;
   const why = check(st, c);
   if (why) { say(why); audio.play('ne'); } else { pending.push(c); if (c.t === 'train' || c.t === 'buySlot') audio.play('nakup'); else if (c.t === 'cancel') audio.play('klik'); }
+}
+/** Izbere stezo (dotik, zemljevidek, tipki ↑ in ↓); na eni stezi ne naredi ničesar. */
+function izberi(l) {
+  const n = st?.lanes.length || 1; if (n < 2 || l < 0 || l >= n) return;
+  if (l !== lane) audio.play('klik'); lane = l; view.izbrana(l); $('cv').setAttribute('aria-label', `Bojišče, izbrana ${laneName(n, l)} steza`);
 }
 const playing = () => st && !st.over && !$('over').classList.contains('on') && !document.querySelector('.mg-modal');
 function pause(on = !paused, text = 'Pavza') {
@@ -46,7 +53,7 @@ function pause(on = !paused, text = 'Pavza') {
   paused = on; pauseIcon();
   if (on) say(text, true); else $('msg').classList.remove('on');
 }
-const bar = createBar({ order, keys: playing, pause: () => pause() });
+const bar = createBar({ order, keys: playing, pause: () => pause(), steza: (d) => izberi(lane + d) });
 const hints = createHints({ el: $('hint'), mark: bar.mark, finished() { set.hints = false; store(); } });
 function pauseIcon() { $('pause').innerHTML = paused ? NAPREJ : PAVZA; $('pause').setAttribute('aria-label', paused ? 'Nadaljuj' : 'Pavza'); }
 const labels = () => {
@@ -89,10 +96,10 @@ function start(day = null) {
   const seed = 1 + Math.floor(Math.random() * 1e6), run = round;
   daily = day ? { ...dailyOf(day), at: DEBUG ? 0 : tries.begin(day), score: 0 } : null;
   if (daily?.at) cloud?.flush();
-  st = createState(daily ? daily.opts : { seed }); ai = daily ? createAi(1, daily.persona, daily.level, daily.seed) : createAi(1, set.persona, set.level, seed);
+  st = createState(daily ? daily.opts : mapOpts(set.map, { seed })); ai = daily ? createAi(1, daily.persona, daily.level, daily.seed) : createAi(1, set.persona, set.level, seed);
   pending = []; acc = 0; tally = createTally(); paused = false; pauseIcon(); $('msg').classList.remove('on');
   $('foeName').textContent = daily ? `${PERSONAS[daily.persona].name} · dnevni` : `${PERSONAS[set.persona].name} · ${LEVELS[set.level].name.toLowerCase()}`;
-  view.reset(); moments.reset(); bar.reset(); screen(false); bar.update(st); hints.start(set.hints);
+  view.reset(); lane = 0; izberi(st.lanes.length >> 1); moments.reset(); bar.reset(); screen(false); bar.update(st); hints.start(set.hints);
   if (daily) { say(`${daily.mod.name}: ${daily.mod.text}`, true); setTimeout(() => { if (run === round && !paused) $('msg').classList.remove('on'); }, 4500); }
 }
 /** Takoj ob koncu: vpiše dnevni poskus in odda partijo (oddaja je do objave izklopljena). */
@@ -165,6 +172,7 @@ if (DEBUG) {
 }
 
 // ---------- vstop ----------
+set.map = pickOf(MAPS, Q.get('zemljevid'), set.map);
 const direct = Object.hasOwn(PERSONAS, Q.get('ai') || '');
 if (direct) { set.persona = Q.get('ai'); set.level = pickOf(LEVELS, Q.get('tezavnost'), set.level); }
 start();

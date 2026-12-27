@@ -12,6 +12,7 @@ export const PALETTE = [
   { sky: ['#17123f', '#c79ad8'], far: '#8d79b8', far2: '#7663a3', near: '#6f62a0', near2: '#5a4e88', soil: '#2f2b52', soil2: '#25213f', edge: '#8ea2ff' },
 ];
 
+const INK2 = '#2b2118';
 const rnd = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
 /** slike() = ali naj se namesto risanih plasti uporabijo naslikane (kadar za dobo obstajajo). */
@@ -83,36 +84,51 @@ export function createScene({ slike = () => false } = {}) {
   }
   /** Naslikane plasti: ista mreža plasti kot pri risanih, nebo in daljava sta ena slika. */
   function naslikana(era, S) {
-    const { W, WW, gy, H, k, scale } = geo, sir = (q) => W + Math.max(0, WW - W) * q, w1 = sir(0.25), pas = Math.min(gy, 190 * k);
+    const { W, WW, gy, k, scale } = geo, sir = (q) => W + Math.max(0, WW - W) * q, w1 = sir(0.25), pas = Math.min(gy, 190 * k);
     const cover = (im, w, h, dno) => { const m = Math.max(w / im.width, h / im.height), a = im.width * m, b = im.height * m; t.c.imageSmoothingQuality = 'high'; t.c.drawImage(im, (w - a) / 2, dno ? h - b : (h - b) / 2, a, b); };
     return { era, slike: true, far: layer(w1, gy, scale, (w, h) => cover(S.daljava, w, h, true)),
-      near: layer(sir(0.55), pas, scale, (w, h) => { t.c.drawImage(S.blizina, 0, 0, w, h); }), ground: layer(WW, H - gy + 8 * k, scale, (w, h) => { t.c.drawImage(S.tla, 0, 0, w, h); }) };
+      near: layer(sir(0.55), pas, scale, (w, h) => { t.c.drawImage(S.blizina, 0, 0, w, h); }), ground: layer(WW, globina() + 8 * k, scale, (w, h) => { t.c.drawImage(S.tla, 0, 0, w, h); }),
+      vmes: geo.steze.length > 1 && zivica(era, (w, h) => t.c.drawImage(S.blizina, 0, 0, w, h), sir(0.55)) };
+  }
+  /** Več stez: med stezama je svetla pokrajina dobe s pomanjšano bližino (vsaka druga ponovitev je zrcalna), da se liki ločijo od ozadja. */
+  function zivica(era, risi, w0) {
+    const { WW, visina, k, scale } = geo, h = visina - 30 * k, m = 0.62 * h / Math.min(geo.gy, 190 * k), tw = w0 * m, p = PALETTE[era];
+    return layer(WW, h, scale, () => {
+      hills(WW, h, INK2, 10 * k, h - 13 * k, 70, era); const g = t.c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, p.sky[1]); g.addColorStop(0.55, p.near); g.addColorStop(1, p.near2);
+      t.c.save(); t.c.translate(0, 2.5); hills(WW, h, g, 10 * k, h - 13 * k, 70, era); t.c.restore(); t.c.translate(0, h * 0.38);
+      for (let i = 0; i * tw < WW; i++) { t.c.save(); t.c.translate((i + i % 2) * tw, 0); if (i % 2) t.c.scale(-1, 1); risi(tw, h * 0.62, k * m); t.c.restore(); }
+    });
   }
   function make(era) {
     if (slike()) { nalaga(era); const S = naslikane.get(era); if (S) return naslikana(era, S); }
-    const { W, WW, gy, H, k, scale } = geo, top = Math.min(gy, 280 * k), p = PALETTE[era];
+    const { W, WW, gy, k, scale } = geo, top = Math.min(gy, 280 * k), p = PALETTE[era];
     const wide = (q) => W + Math.max(0, WW - W) * q;
     return {
       era, sky: layer(W, gy, 1, (w, h) => sky(era, w, h, k)),
       far: layer(wide(0.25), top, scale, (w, h) => { FAR[era](w, h, k, p, rnd(era * 13 + 3)); const g = t.c.createLinearGradient(0, 0, 0, h); g.addColorStop(0.45, p.sky[1] + '00'); g.addColorStop(1, p.sky[1] + 'cc'); t.c.globalCompositeOperation = 'source-atop'; t.c.fillStyle = g; t.c.fillRect(0, 0, w, h); }),
       near: layer(wide(0.55), top, scale, (w, h) => NEAR[era](w, h, k, p, rnd(era * 19 + 7))),
-      ground: layer(WW, H - gy + 8 * k, scale, (w, h) => { t.c.translate(0, 8 * k); ground(era, w, h, k); }),
+      ground: layer(WW, globina() + 8 * k, scale, (w, h) => { t.c.translate(0, 8 * k); ground(era, w, h, k); }),
+      vmes: geo.steze.length > 1 && zivica(era, (w, h, kk) => NEAR[era](w, h, kk, p, rnd(era * 19 + 7)), wide(0.55)),
     };
   }
+  /** Globina tal pod stezo: na eni do dna, na več do naslednje steze (spodnja do dna). */
+  const globina = () => Math.max(geo.visina, geo.H - geo.steze[geo.steze.length - 1]);
   function paint(c, s, cam) {
     const { gy, k } = geo, put = (l, x, y) => c.drawImage(l.cv, x, y, l.w, l.h);
-    if (s.sky) put(s.sky, 0, 0); put(s.far, -cam * 0.25, gy - s.far.h + 1); put(s.near, -cam * 0.55, gy - s.near.h + 1); put(s.ground, -cam, gy - 8 * k);
+    if (s.sky) put(s.sky, 0, 0); put(s.far, -cam * 0.25, gy - s.far.h + 1); put(s.near, -cam * 0.55, gy - s.near.h + 1); 
+    geo.steze.forEach((y, i) => { if (i) put(s.vmes, -cam, y - s.vmes.h + 2); put(s.ground, -cam, y - 8 * k); });
   }
   return {
     /** Po spremembi nastavitve grafike. */
     /** Vnaprej naloži slike dobe, da ob prehodu ni klasičnega ozadja. */
     pripravi(era) { if (slike()) nalaga(era); },
     osvezi() { if (cur) cur = make(cur.era); old = null; },
+    /** g: { W, WW, H (vsebine), k, scale, gy: tla zgornje steze, steze: [tla vseh], visina: razmik med njimi } */
     resize(g) { geo = g; if (cur) cur = make(cur.era); old = null; },
-    draw(c, era, cam, now) {
+    draw(c, era, cam, now, camY = 0) {
       if (!cur || cur.era !== era) { old = cur; cur = make(era); since = now; }
-      const q = old ? (now - since) / 1200 : 1;
-      if (q < 1) { paint(c, old, cam); c.globalAlpha = q; paint(c, cur, cam); c.globalAlpha = 1; } else { old = null; paint(c, cur, cam); }
+      const q = old ? (now - since) / 1200 : 1; c.save(); c.translate(0, -camY);
+      if (q < 1) { paint(c, old, cam); c.globalAlpha = q; paint(c, cur, cam); c.globalAlpha = 1; } else { old = null; paint(c, cur, cam); } c.restore();
     },
     reset() { cur = old = null; },
   };

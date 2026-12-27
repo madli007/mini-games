@@ -12,13 +12,15 @@ const rand = (a, b) => a + Math.random() * (b - a);
 
 export function createFx({ calm = false } = {}) {
   const t = { c: null }, { line, ball, oval, at } = createPen(t);
-  let list = [], k = 1;
+  let list = [], k = 1, tla = [1e9];
   const add = (p) => { if (list.length >= MAX && p.k === 'dot') return; list.push(p); };
   /** Delček: vx, vy v px/s, g = težnost, grow = končni faktor velikosti. */
-  const dot = (now, x, y, r, col, d, o = {}) => add({ k: 'dot', x, y, r, col, t: now, d, vx: 0, vy: 0, g: 0, grow: 1, a: 1, ...o });
+  const dot = (now, x, y, r, col, d, o = {}) => add({ gy: tla.find((g) => y <= g + 8 * k) ?? tla[tla.length - 1], k: 'dot', x, y, r, col, t: now, d, vx: 0, vy: 0, g: 0, grow: 1, a: 1, ...o });
 
   const api = {
     set scale(v) { k = v; },
+    /** Višine tal vseh stez od zgoraj navzdol: delček pade na tla svoje steze. */
+    set tla(v) { tla = v; },
     get size() { return list.length; },
     clear() { list = []; },
     dust(now, x, y, n = 3) { if (calm) n = 1; for (let i = 0; i < n; i++) dot(now, x + rand(-10, 10) * k, y, rand(3, 6) * k, '#e8dcc0', 420, { vx: rand(-25, 25), vy: rand(-22, -6), grow: 1.8, a: 0.5 }); },
@@ -51,7 +53,7 @@ export function createFx({ calm = false } = {}) {
       for (const p of list) {
         if ((p.k === 'fall' || p.k === 'padec' || p.k === 'pillar') !== back) continue;
         const q = Math.min(1, Math.max(0, (now - p.t) / p.d)), s = q * p.d / 1000;
-        if (p.k === 'dot') { c.globalAlpha = p.a * (1 - q * q); ball(p.x + p.vx * s, Math.min(gy + 8 * k, p.y + p.vy * s + p.g * s * s / 2), Math.max(0.4, p.r * (1 + (p.grow - 1) * q)), p.col); }
+        if (p.k === 'dot') { c.globalAlpha = p.a * (1 - q * q); ball(p.x + p.vx * s, Math.min(p.gy + 8 * k, p.y + p.vy * s + p.g * s * s / 2), Math.max(0.4, p.r * (1 + (p.grow - 1) * q)), p.col); }
         else if (p.k === 'shot') shot(p, q);
         else if (p.k === 'muzzle') { c.globalAlpha = 1 - q; ball(p.x, p.y, 9 * k * (0.6 + q), p.col); ball(p.x, p.y, 4 * k, '#fff'); }
         else if (p.k === 'slash') { c.globalAlpha = 1 - q; c.strokeStyle = '#fff'; c.lineWidth = 4 * k * (1 - q) + 1; c.lineCap = 'round'; c.beginPath(); const a = p.dir > 0 ? -1.2 : Math.PI + 1.2; c.arc(p.x - p.dir * 14 * k, p.y, 22 * k, a, a + p.dir * (0.5 + 1.7 * q), p.dir < 0); c.stroke(); }

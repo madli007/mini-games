@@ -7,6 +7,7 @@ import { sign, icon, isVehicle, imaSlike } from './sprites.js';
 import { OZADJA_IMAGES } from './art/ozadja/img/index.js';
 import { KOVANEC, IZKUSNJE, KRONA, KLJUCAVNICA, STOLP, KLADIVO, KRAMP, ZAPRI, POSEBNI, scit, znakDobe } from './znaki.js';
 import { clock } from './stats.js';
+import { laneName } from './maps.js';
 
 const $ = (id) => document.getElementById(id);
 const html = (el, s) => { if (el._h !== s) { el._h = s; el.innerHTML = s; } };
@@ -24,8 +25,11 @@ const pips = (n, max) => '<i class="on"></i>'.repeat(n) + '<i></i>'.repeat(max -
 const zapri = `<button data-n="9" class="x" aria-label="Zapri">${ZAPRI}</button>`;
 const LONG = 420;                                    // ms za dolg pritisk
 
-/** order(ukaz) pošlje ukaz moje strani; keys() pove, ali tipke zdaj veljajo; pause() preklopi pavzo. */
-export function createBar({ order, keys, pause, side = 0 }) {
+/** Sličica stez za enoto v vrsti: izbrana črta je debela in svetla. */
+const lanes = (n, l) => `<i class="steze">${Array.from({ length: n }, (_, i) => `<i class="${i === l ? 'on' : ''}"></i>`).join('')}</i>`;
+
+/** steza(±1) izbere stezo više ali niže. order(ukaz) pošlje ukaz moje strani; keys() pove, ali tipke zdaj veljajo; pause() preklopi pavzo. */
+export function createBar({ order, keys, pause, steza = () => {}, side = 0 }) {
   let st = null, lastGold = 0, era = -1, slot = -1, press = 0, held = false;
   const me = () => st.sides[side];
   const unitAt = (n) => order({ t: 'train', u: ERAS[me().era].units[n] });
@@ -84,7 +88,7 @@ export function createBar({ order, keys, pause, side = 0 }) {
   addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !st || !keys()) return;
     const k = e.key.toLowerCase(), n = '1234'.indexOf(k);
-    const map = { q: () => slotAct(0), w: () => slotAct(1), e: () => slotAct(2), z: () => invest(0), x: () => invest(1), c: () => invest(2), m: () => invest(3), f: $('forge').onclick, r: $('evolve').onclick, ' ': $('special').onclick, p: pause, escape: () => pick(-1) };
+    const map = { q: () => slotAct(0), w: () => slotAct(1), e: () => slotAct(2), z: () => invest(0), x: () => invest(1), c: () => invest(2), m: () => invest(3), f: $('forge').onclick, r: $('evolve').onclick, ' ': $('special').onclick, p: pause, arrowup: () => steza(-1), arrowdown: () => steza(1), escape: () => pick(-1) };
     if (k.length === 1 && n >= 0) { e.preventDefault(); if (slot >= 0) choose(n); else unitAt(n); } else if (map[k]) { e.preventDefault(); map[k](); }
   });
 
@@ -107,7 +111,7 @@ export function createBar({ order, keys, pause, side = 0 }) {
     if (gold - lastGold > 2) { coin.classList.remove('pop'); void coin.getBoundingClientRect(); coin.classList.add('pop'); } lastGold = gold;   // nagrada za uboj, ne redni dohodek
     html($('xp'), `<i></i>${IZKUSNJE}<span>${E.next ? `${xp} / ${E.next}` : 'zadnja doba'}</span>`); prop($('xp'), '--v', E.next ? Math.min(1, xp / E.next).toFixed(2) : '1'); cls($('xp'), 'full', E.next && xp >= E.next);
     label($('xp'), E.next ? `Izkušnje: ${xp} od ${E.next} do nove dobe` : 'Zadnja doba');
-    html($('queue'), Array.from({ length: RULES.queue }, (_, i) => { const x = s.queue[i], d = x && unitOf(s, x.u); return x ? `<button data-n="${i}" class="c-${d.cls}" aria-label="Prekliči: ${d.name}"><img class="${d.elite || isVehicle(x.u) ? 'cel' : ''}" src="${icon('unit', x.u)}" alt=""></button>` : '<span></span>'; }).join(''));
+    html($('queue'), Array.from({ length: RULES.queue }, (_, i) => { const x = s.queue[i], d = x && unitOf(s, x.u); return x ? `<button data-n="${i}" class="c-${d.cls}" aria-label="Prekliči: ${d.name}${st.lanes.length > 1 ? `, ${laneName(st.lanes.length, x.lane)} steza` : ''}">${st.lanes.length > 1 ? lanes(st.lanes.length, x.lane) : ''}<img class="${d.elite || isVehicle(x.u) ? 'cel' : ''}" src="${icon('unit', x.u)}" alt=""></button>` : '<span></span>'; }).join(''));
     if (s.queue[0]) prop($('queue'), '--p', Math.round(20 * (1 - s.queue[0].left / unitOf(s, s.queue[0].u).build)) * 5 + '%');
     if (era !== s.era) { era = s.era; $('bar').dataset.doba = era; pick(-1); $('units')._h = null; }
     const oz = imaSlike() && OZADJA_IMAGES[`doba${era + 1}-daljava`]; prop(document.body, '--slika', oz ? `url("${new URL(`art/ozadja/img/${oz.f}?v=${oz.v}`, import.meta.url).href}")` : 'none');   // portreti stojijo pred naslikanim ozadjem dobe
