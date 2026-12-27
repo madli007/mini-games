@@ -1651,7 +1651,8 @@ $$;
 revoke all on function private.cleanup_old_rooms() from public, anon, authenticated;
 
 -- Profili naprav (TV, prompt 104), ki niso v nobeni sobi in jih 30 dni ni nihče odprl (updated_at osveži
--- device_profile ob vsakem zagonu TV-ja). Anonimni auth.users ostanejo (kot pri igralcih brez profila).
+-- device_profile ob vsakem zagonu TV-ja). Anonimni auth.users brez profila
+-- nato počisti private.cleanup_empty_users().
 create or replace function private.cleanup_devices()
 returns int language sql security definer set search_path = '' as $$
   with d as (
@@ -1662,6 +1663,24 @@ returns int language sql security definer set search_path = '' as $$
   select count(*)::int from d;
 $$;
 revoke all on function private.cleanup_devices() from public, anon, authenticated;
+
+-- Prazni anonimni računi: nastanejo ob prvem odprtju strani (branje baze zahteva prijavo). Izbriše samo račune brez
+-- profila (vzdevka) in brez e-pošte, ki 7 dni niso bili aktivni. Vsi podatki iger visijo na profiles, zato napredka ni.
+create or replace function private.cleanup_empty_users()
+returns int language sql security definer set search_path = '' as $$
+  with d as (
+    delete from auth.users u
+     where u.is_anonymous
+       and coalesce(u.email, '') = '' and coalesce(u.email_change, '') = ''
+       and u.created_at < now() - interval '7 days'
+       and coalesce(u.last_sign_in_at, u.created_at) < now() - interval '7 days'
+       and not exists (select 1 from public.profiles p where p.id = u.id)
+       and not exists (select 1 from auth.sessions s where s.user_id = u.id
+                        and greatest(s.created_at, s.updated_at, s.refreshed_at at time zone 'utc') >= now() - interval '7 days')
+    returning 1)
+  select count(*)::int from d;
+$$;
+revoke all on function private.cleanup_empty_users() from public, anon, authenticated;
 
 -- pg_cron (če je na voljo): vsako uro. Sicer: ročno `select private.cleanup_old_rooms();`
 -- (create_room stare sobe počisti tudi sproti).
@@ -1676,6 +1695,8 @@ begin
     perform cron.schedule('mg_cleanup_rooms', '17 * * * *', 'select private.cleanup_old_rooms()');
     -- profili naprav (TV), ki jih 30 dni ni nihče odprl (brez pg_cron: sproti v device_profile)
     perform cron.schedule('mg_cleanup_devices', '43 4 * * *', 'select private.cleanup_devices()');
+    -- prazni anonimni računi brez profila (7 dni neaktivni)
+    perform cron.schedule('mg_cleanup_empty_users', '53 4 * * *', 'select private.cleanup_empty_users()');
   end if;
 end $$;
 
