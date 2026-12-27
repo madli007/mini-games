@@ -532,6 +532,65 @@ async function renderBoard() {
 }
 
 
+/* --------------------------------------------------------------- selitev portala */
+// Začasno: prijava je vezana na naslov strani, zato na novem naslovu do profila pride le, kdor ima povezano e-pošto.
+// Pas vidijo samo igralci z vzdevkom brez potrjene e-pošte (predogled: ?offline=1&selitev=1). Po selitvi odstrani.
+const MOVE_NOTICE = true;
+const movePreview = () => hub.offline && new URLSearchParams(location.search).get('selitev') === '1';
+
+function renderMoveBanner() {
+  const el = $('#moveBanner');
+  const user = hub.backend?.user;
+  const show = MOVE_NOTICE && !!hub.profile && !hub.guest && !hub.device && ((!hub.offline && !user?.email) || movePreview());
+  el.classList.toggle('mg-hidden', !show);
+  if (!show) return;
+  const pending = user?.new_email;
+  el.innerHTML = `<span class="dash-recap__gift" aria-hidden="true">📦</span>
+    <span class="dash-recap__txt"><b>Portal se bo preselil na nov naslov</b>
+    <small>${pending ? `Klikni še povezavo v sporočilu, ki smo ga poslali na ${esc(pending)}.` : 'Poveži e-pošto, da obdržiš vzdevek, XP, kovance in napredek.'}</small></span>
+    <span class="mg-btn mg-btn--primary mg-btn--small">${pending ? 'Pošlji znova' : 'Poveži e-pošto'}</span>`;
+}
+
+function moveModal() {
+  ui.modal({
+    title: 'Selitev portala',
+    html: `<div class="mg-stack">
+      <p style="margin:0">Kmalu se selimo na nov spletni naslov. Tam bo potrebna nova prijava, zato profil zdaj poveži z e-pošto. Brez nje na novem naslovu ne bo dostopen.</p>
+      <div class="mg-field"><label class="mg-label" for="mvEmail">E-pošta</label>
+        <input id="mvEmail" class="mg-input" type="email" autocomplete="email" placeholder="ime@primer.si" value="${esc(hub.backend?.user?.new_email || '')}"></div>
+      <button type="button" class="mg-btn mg-btn--primary mg-btn--block" id="mvSend">Pošlji povezavo za potrditev</button>
+      <div class="mg-small" id="mvMsg" role="status"></div>
+      <p class="mg-small mg-muted" style="margin:0">E-pošto uporabimo samo za prijavo, drugi igralci je ne vidijo.</p></div>`,
+    actions: [{ label: 'Zapri', value: null }],
+    onOpen(box) {
+      const input = box.querySelector('#mvEmail');
+      const btn = box.querySelector('#mvSend');
+      const msg = box.querySelector('#mvMsg');
+      const send = async () => {
+        if (btn.disabled) return;
+        const v = input.value.trim();
+        if (!/^\S+@\S+\.\S+$/.test(v)) { msg.textContent = 'Vpiši veljaven e-poštni naslov.'; input.focus(); return; }
+        if (typeof hub.backend?.linkEmail !== 'function') { msg.textContent = 'Povezava e-pošte deluje samo s povezavo.'; return; }
+        btn.disabled = true;
+        msg.textContent = 'Pošiljam …';
+        try {
+          await hub.backend.linkEmail(v);
+          msg.textContent = 'Poslano. Odpri sporočilo in klikni povezavo, šele potem je profil povezan. Preveri tudi vsiljeno pošto.';
+          renderMoveBanner();
+        } catch (e) {
+          const t = String(e?.cause?.code || '') + ' ' + String(e?.message || '');
+          msg.textContent = /already|exists/i.test(t) ? 'Ta e-pošta je že povezana z drugim profilom.'
+            : /rate|limit|seconds/i.test(t) ? 'Trenutno je poslanih preveč sporočil. Poskusi znova čez eno uro.'
+              : 'Pošiljanje ni uspelo. Poskusi znova.';
+        }
+        btn.disabled = false;
+      };
+      btn.addEventListener('click', send);
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+    },
+  });
+}
+
 /* --------------------------------------------------------------- letni povzetek */
 // Od 26. 12. do 15. 1. pasica »Tvoje leto … je pripravljeno« → recap.html (testno: ?offline=1&datum=2026-12-27).
 function renderRecapBanner() {
@@ -559,7 +618,8 @@ async function main() {
   setupQuests();
   setupAdvent();
   let lastUid = null;
-  hub.onProfile(p => { renderMe(p); if ((p?.id || null) !== lastUid) { lastUid = p?.id || null; loadAch(); renderHero(); renderQuests(); renderAdvent(); renderRecapBanner(); } });
+  $('#moveBanner').addEventListener('click', moveModal);
+  hub.onProfile(p => { renderMe(p); renderMoveBanner(); if ((p?.id || null) !== lastUid) { lastUid = p?.id || null; loadAch(); renderHero(); renderQuests(); renderAdvent(); renderRecapBanner(); } });
   if (!hub.profile) {
     renderMe(null);
     renderHero();

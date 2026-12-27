@@ -396,3 +396,8 @@ a.dash-game:hover .gart__img { transform: scale(1.04); }
   .dash-quest__main { grid-area: main; }
   .dash-quest__state { grid-area: state; }
 }
+
+/* Obvestilo o selitvi (začasno): gumb v videzu pasu letnega povzetka */
+.dash-move { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.dash-move.mg-hidden { display: none; }
+@media (max-width: 480px) { .dash-move { flex-wrap: wrap; } .dash-move .mg-btn { display: inline-flex; justify-content: center; width: 100%; } }
