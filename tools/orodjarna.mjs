@@ -27,7 +27,7 @@ const popis = () => (popisTece ||= new Promise((ok, ne) => {
 /* Zagon brez konca, čigar procesa ni več (Ctrl+C, izklop), je prekinjen. */
 function tece(o) {
   if (o.konec || o.zacetek < Date.now() - os.uptime() * 1000) return false;
-  try { process.kill(o.pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
+  try { process.kill(o.pid, 0); return true; } catch { return false; }   // tudi EPERM: Windows ga vrne za že končan proces, naši zagoni pa so vedno dostopni
 }
 /** Poraba Codexa iz zadnjega zagona AI slik (art/runs.json vseh iger). */
 async function poraba() {
