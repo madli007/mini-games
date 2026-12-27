@@ -14,12 +14,13 @@ function newSide(mods = [], faction, era) {
   });
 }
 
-/** opts: { seed, lanes: [{ len }], goals: [{ t }], mods: [spremembe strani 0, strani 1], factions, era: začetna doba (0–4) } */
+/** opts: { seed, lanes: [{ len }], flag: { lane, gain }, goals: [{ t }], mods: [spremembe strani 0, strani 1], factions, era: začetna doba (0–4) } */
 export function createState(opts = {}) {
   return {
     t: 0, seed: opts.seed || 1, over: false, winner: null, reason: '',
     lanes: (opts.lanes || [{ len: R.length }]).map((l) => ({ ...l })), goals: (opts.goals || [{ t: 'baza' }]).map((g) => ({ ...g })),
     sides: [0, 1].map((i) => newSide(opts.mods?.[i], opts.factions?.[i] ?? null, opts.era || 0)), fx: [],
+    ...(opts.flag && { flag: { ...opts.flag, owner: -1 } }),          // samo na zemljevidih z zastavo, da ostane hash ene steze enak
   };
 }
 
@@ -69,7 +70,7 @@ function apply(st, c, ev) {
     if (d.kind === 'val') f.hit = [];
     if (d.kind === 'dim') { const b = front(st.sides[1 - c.side].units, lane); f.x = b ? len - b.x : len >> 1; }
     st.fx.push(f);
-    ev.push({ e: 'special', side: c.side, k: era.special, x: f.x });
+    ev.push({ e: 'special', side: c.side, k: era.special, lane, x: f.x });
   }
 }
 
@@ -112,10 +113,10 @@ export function step(st, commands = []) {
 
   for (let i = 0; i < 2; i++) {
     const s = st.sides[i];
-    s.gold += Math.floor(incomeOf(s, st.t) * G / TPS);
+    s.gold += Math.floor((incomeOf(s, st.t) + flagIncome(st, i)) * G / TPS);
     s.xp += Math.floor(ruleOf(s, 'xpTime')[s.era] * G / TPS);
     const q = s.queue[0];
-    if (q && --q.left <= 0) { s.queue.shift(); const n = spawn(st, i, q.u, 0, q.lane); ev.push({ e: 'spawn', side: i, id: n.id, u: n.u }); }
+    if (q && --q.left <= 0) { s.queue.shift(); const n = spawn(st, i, q.u, 0, q.lane); ev.push({ e: 'spawn', side: i, id: n.id, u: n.u, lane: n.lane }); }
   }
 
   // Napadi: vsi cilji iz istega posnetka, škoda se uveljavi hkrati.
@@ -200,6 +201,7 @@ export function step(st, commands = []) {
     }
   }
   move(st, engaged);
+  if (st.flag) flag(st, ev);
   finish(st, ev);
   return ev;
 }
@@ -254,6 +256,20 @@ function move(st, engaged) {
       if (!engaged[i].has(a.id)) a.run = a.still ? 0 : a.run + a.x - from;
       ahead[a.lane] = a.x;
     }
+  }
+}
+
+/** Zlato na sekundo, ki ga strani prinaša zastava; ob zaostritvi usahne kot rudnik. */
+export const flagIncome = (st, side) => (st.flag?.owner === side && st.t < R.pressureAt ? st.flag.gain : 0);
+
+/** Zastava na sredini steze: prevzame jo stran, katere enota pride do nje, ko v bližini ni nasprotnikove; ostane ji do naslednjega prevzema. */
+function flag(st, ev) {
+  const f = st.flag, mid = st.lanes[f.lane].len >> 1;
+  const by = (i, r) => st.sides[i].units.some((a) => a.lane === f.lane && Math.abs(a.x - mid) <= r);
+  for (let i = 0; i < 2; i++) {
+    if (f.owner === i || !by(i, R.flagTouch) || by(1 - i, R.flagNear)) continue;
+    f.owner = i; ev.push({ e: 'flag', side: i, lane: f.lane });
+    return;
   }
 }
 

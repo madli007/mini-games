@@ -1,12 +1,13 @@
 // Lane wars: ravnovesje — boti proti botom v enem procesu (matrika osebnosti in težavnosti, enovrstne vojske, trikotnik, trajanje, moč enot).
 //   node tools/lane-wars-tune.mjs            poln zagon (~1 min)
 //   node tools/lane-wars-tune.mjs --hitro    manj partij (~20 s)
-//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,igralec,enote,nalozbe,dnevni,hash   samo izbrani sklopi (hash = samo spodnja vrstica) · --seme 1 · --n 1.5 (faktor števila partij)
+//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,igralec,enote,nalozbe,dnevni,zemljevidi,hash   samo izbrani sklopi (hash = samo spodnja vrstica) · --seme 1 · --n 1.5 (faktor števila partij)
 import { RULES as R, UNITS, TOWERS, ERAS, sec } from '../games/lane-wars/balance.js';
 import { createState, step, spawn, hashState } from '../games/lane-wars/sim.js';
 import { check } from '../games/lane-wars/commands.js';
 import { createAi, playMatch, value, PERSONAS, LEVELS } from '../games/lane-wars/ai.js';
 import { dailyOf, dailyScore } from '../games/lane-wars/daily.js';
+import { MAPS, mapOpts } from '../games/lane-wars/maps.js';
 import { human, bought as elites } from './lib/lane-wars-igralec.mjs';
 import { opravilo } from './lib/napredek.mjs';
 
@@ -22,14 +23,16 @@ const types = Object.keys(PERSONAS), levels = Object.keys(LEVELS);
 let games = 0, steps = 0, simMs = 0;
 const match = (a, b, each, from) => { const t = performance.now(), st = playMatch(a, b, each, from); simMs += performance.now() - t; games++; steps += st.t; return st; };
 /** Delež zmag A (neodločeno = pol), strani izmenično. mk(stran, seme, i) → AI. */
-function rate(mkA, mkB, n) {
+function rate(mkA, mkB, n, from) {
   let w = 0; n = Math.max(6, Math.round(n));
   for (let i = 0; i < n; i++) {
-    const s = i % 2, a = mkA(s, SEED * 1000 + i * 7 + 1, i), b = mkB(1 - s, SEED * 1000 + i * 7 + 2, i), r = match(s ? b : a, s ? a : b).winner;
+    const s = i % 2, a = mkA(s, SEED * 1000 + i * 7 + 1, i), b = mkB(1 - s, SEED * 1000 + i * 7 + 2, i), r = match(s ? b : a, s ? a : b, undefined, from?.(i)).winner;
     w += r < 0 ? 0.5 : r === s ? 1 : 0;
   }
   return pct(w, n);
 }
+/** Števec deležev po stezah. */
+const pctOf = (n) => { let c = Array(n).fill(0); return { add: (l) => c[l]++, take: () => { const all = c.reduce((a, b) => a + b, 0), r = c.map((x) => pct(x, all)); c = Array(n).fill(0); return r; } }; };
 // Vodstvo: delež baze (1 % = 10 zlata), vrednost vojske, stolpov in dobe.
 const lead = (st) => { const v = st.sides.map((s) => 1000 * s.base / s.maxBase + value(s.units) + s.towers.reduce((n, w) => n + (w ? TOWERS[w.k].cost : 0), 0) + s.era * 400); return Math.sign(v[0] - v[1]); };
 console.log(`Lane wars — ravnovesje, seme ${SEED}, faktor ${Q.toFixed(2)}`);
@@ -164,6 +167,38 @@ if (on('dnevni')) {
   row(!hard.some((x) => x.includes('BREZ')), 'Dan brez poti do zmage', `${hard.filter((x) => x.includes('BREZ')).join(', ') || 'noben'}; brez zmage v prvih treh: ${hard.length}`, 'noben');
   row(Math.min(...sc[0]) > Math.max(...sc[1]), 'Točke', `zmaga ${Math.min(...sc[0])}–${Math.max(...sc[0])} (srednje ${q(sc[0], 0.5)}), poraz ${Math.min(...sc[1])}–${Math.max(...sc[1])}`, 'zmaga vedno več');
   console.log('   po delih:', Object.entries(by).map(([k, w]) => `${k} ${pct(...w)}`).join(' · '));
+}
+
+if (on('zemljevidi')) {
+  // Vsak zemljevid z več stezami posebej: ali partija teče, ali zastava ne odloča in ali se izbira steze splača (--zemljevid id = samo eden).
+  for (const id of Object.keys(MAPS).filter((k) => k !== 'ena' && (!arg('zemljevid') || arg('zemljevid') === k))) {
+    const M = MAPS[id], n = M.lanes.length, from = (i) => createState(mapOpts(id, { seed: i + 1 })), share = pctOf(n);
+    console.log(`— ${M.name}: steze ${M.lanes.join(', ')}${M.flag ? `, zastava +${M.flag.gain} na stezi ${M.flag.lane + 1}` : ''}`);
+    for (const lv of ['srednje', 'tezko']) {
+      const dur = [], first = [0, 0], own = [0, 0]; let fell = 0, all = 0, turns = 0, army = 0, ticks = 0;
+      for (const a of types) for (const b of types) for (let i = 0; i < Math.max(4, Math.round(24 * Q)); i++) {
+        let took = -1, last = -1;
+        const st = match(createAi(0, a, lv, SEED * 1000 + i * 5 + 1), createAi(1, b, lv, SEED * 1000 + i * 5 + 3), (x) => {
+          const o = x.flag?.owner ?? -1; if (o >= 0 && took < 0) took = o; if (o !== last) { if (last >= 0) turns++; last = o; }
+          if (o >= 0) own[1]++; ticks++; army += x.sides[0].units.length + x.sides[1].units.length;
+          for (const s of x.sides) for (const u of s.units) if (!u.seen) { Object.defineProperty(u, 'seen', { value: true }); share.add(u.lane); }
+        }, from(i));
+        all++; dur.push(st.t / 20); if (st.reason === 'baza') fell++;
+        if (took >= 0) { first[1]++; first[0] += st.winner < 0 ? 0.5 : st.winner === took ? 1 : 0; }
+      }
+      const med = q(dur, 0.5), sh = share.take();
+      row(fell / all >= 0.9 && med >= 300 && med <= 480, `${LEVELS[lv].name}: baza pade · srednje trajanje`, `${pct(fell, all)} % · ${mmss(med)} (10–90 %: ${mmss(q(dur, 0.1))}–${mmss(q(dur, 0.9))}); enot na stezah na stran ${(army / ticks / 2).toFixed(1)}`, '≥ 90 · 5–8 min');
+      if (M.flag) row(pct(...first) <= 65, `${LEVELS[lv].name}: prvi prevzem zastave zmaga`, `${pct(...first)} % (menjav na partijo ${(turns / all).toFixed(1)}, zastava ima lastnika ${pct(own[1], ticks)} % časa)`, '≤ 65');
+      row(sh.every((x) => x >= (n === 2 ? 20 : 12)), `${LEVELS[lv].name}: delež enot po stezah`, sh.join(' · '), n === 2 ? '≥ 20' : '≥ 12');
+    }
+    const hard = rate((s, k, i) => createAi(s, types[(i >> 1) % 3], 'tezko', k), (s, k, i) => createAi(s, types[(i >> 3) % 3], 'srednje', k), 200 * Q, from);
+    row(hard >= 70 && hard <= 90, 'Težko proti Srednje', `${hard} %`, '70–90');
+    const w = { what: 'mesano', smith: 'oklep' }, pick = M.lanes.map((_, l) => rate((s, k) => human(s, k, w), (s, k) => human(s, k, { ...w, lane: l }), 80 * Q, from));
+    row(pick.every((x) => x >= 60), 'Igralec, ki stezo izbira, proti istemu na eni (po stezah)', pick.join(' · '), '≥ 60');
+    console.log(`   isti igralec proti AI: Srednje ${rate((s, k) => human(s, k, w), (s, k, i) => createAi(s, types[(i >> 1) % 3], 'srednje', k), 100 * Q, from)} · Težko ${rate((s, k) => human(s, k, w), (s, k, i) => createAi(s, types[(i >> 1) % 3], 'tezko', k), 100 * Q, from)}`);
+    const inv = levels.map((lv) => [lv, rate((s, k, i) => createAi(s, types[(i >> 1) % 3], lv, k), (s, k, i) => createAi(s, types[(i >> 1) % 3], lv, k, { noInvest: true }), 150 * Q, from)]);
+    console.log(`   z naložbami proti brez (za fazo 06): ${inv.map((x) => x.join(' ')).join(' · ')}`);
+  }
 }
 
 if (on('enote')) {

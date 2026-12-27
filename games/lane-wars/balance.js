@@ -22,6 +22,7 @@ export const RULES = {
   fieldWait: sec(3), fieldFill: 20, // Polje: po 3 s brez zadetka se v 20 korakih obnovi
   pressureAt: sec(300), pressureEvery: sec(30), pressureTower: 20, pressureBase: 60,
   end: sec(600),
+  flagTouch: 200, flagNear: 700,    // zastava: kako blizu mora priti enota in v katerem polmeru jo nasprotnik še brani
   smithGain: 8, smithCost: [100, 150, 210],    // Kovačnica: % HP in škode razreda na stopnjo, velja tudi v poznejših dobah
   mineGain: 1, mineCost: [90, 90, 90],        // Rudnik: zlata na sekundo na stopnjo; povrne se v približno 90 s
   mineUntil: sec(300),                        // ob zaostritvi se izčrpa; naložbe, ki se do takrat ne bi povrnila, ni več mogoče kupiti

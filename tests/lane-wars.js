@@ -2,11 +2,12 @@
    Testi: Lane wars (prompts/lane-wars/02) — simulacija, ukazi, pravila dob, spremembe pravil, determinizem in simetrija.
    ===================================================================== */
 import { RULES as R, UNITS, TOWERS, SPECIALS, ERAS, G, sec } from '../games/lane-wars/balance.js';
-import { createState, step, spawn, hashState, unitDamage, pressure } from '../games/lane-wars/sim.js';
+import { createState, step, spawn, hashState, unitDamage, pressure, flagIncome } from '../games/lane-wars/sim.js';
 import { check, mineLate } from '../games/lane-wars/commands.js';
 import { human } from '../tools/lib/lane-wars-igralec.mjs';
 import { SIDE_RULES, unitOf, incomeOf } from '../games/lane-wars/mods.js';
-import { createAi, playMatch, specialHits, PERSONAS, LEVELS } from '../games/lane-wars/ai.js';
+import { MAPS, mapOpts } from '../games/lane-wars/maps.js';
+import { createAi, playMatch, specialHits, laneView, chooseLane, PERSONAS, LEVELS } from '../games/lane-wars/ai.js';
 import { createTally, power, clock, advice } from '../games/lane-wars/stats.js';
 import { DAILY_MODS, dailyOf, dailyScore, newTry, checkTry, mergeTry } from '../games/lane-wars/daily.js';
 import { createTries, CLOUD_RULES } from '../games/lane-wars/cloud.js';
@@ -288,6 +289,52 @@ export function laneWarsTests(test, { eq, ok }) {
     const ev = run(st, sec(5)); eq(st.sides[0].units[0].lane, 1); ok(!ev.some((e) => e.e === 'attack'));
     const more = run(st, sec(12)); ok(more.filter((e) => e.e === 'hit').length === 0, 'enoti na različnih stezah se ne vidita');
     ok(st.sides.every((s) => s.base < R.baseHp), 'vsaka pride do svoje baze');
+  });
+
+  const MULTI = Object.keys(MAPS).filter((k) => MAPS[k].lanes.length > 1);
+  test('lane-wars: zemljevidi — podatki, ena steza ostane brez vsake sledi', () => {
+    eq(JSON.stringify(createState(mapOpts('ena', { seed: 3 }))), JSON.stringify(createState({ seed: 3 }))); eq('flag' in createState(), false);
+    for (const id of MULTI) {
+      const M = MAPS[id], st = createState(mapOpts(id, { mods: [[], [{ target: 'pravila', stat: 'startGold', add: 7 }]] })); eq(st.lanes.map((l) => l.len).join(), M.lanes.join());
+      ok(M.name && M.desc); eq(st.sides[1].gold - st.sides[0].gold, 7 * G, 'spremembe partije se dodajo zemljevidu'); eq(!!st.flag, !!M.flag); if (M.flag) ok(M.lanes[M.flag.lane]);
+    }
+  });
+  test('lane-wars: posebni napad in krajša steza delujejo samo na svoji stezi', () => {
+    const st = createState({ lanes: [{ len: 7500 }, { len: 11000 }] }); st.sides[0].specialAt = -1e6;
+    const a = spawn(st, 1, 'zelvar', 1000, 0), b = spawn(st, 1, 'zelvar', 1000, 1);
+    eq(check(st, { t: 'special', side: 0, lane: 2 }), 'Te steze ni'); eq(specialHits(st, 0, 1), 1);
+    const ev = step(st, [{ t: 'special', side: 0, lane: 1 }]); eq(ev.find((e) => e.e === 'special').lane, 1); run(st, sec(6)); ok(b.hp < 200, 'zadeta'); eq(a.hp, 200, 'druga steza cela');
+    const t = createState({ lanes: [{ len: 7500 }, { len: 11000 }] }), at = {}; spawn(t, 0, 'kijas', 0, 0); spawn(t, 0, 'kijas', 0, 1);
+    while (!t.over && !at[2]) for (const e of step(t)) if (e.e === 'attack' && !e.to) at[e.id] ||= t.t;
+    ok(at[1] < at[2] - 50, 'po krajši pride prej');
+  });
+  test('lane-wars: zastavo prevzame enota, ki pride do nje brez nasprotnika v bližini', () => {
+    const flag = { lane: 1, gain: 3 }, mk = () => createState({ lanes: [{ len: 10000 }, { len: 10000 }], flag }), plain = createState({ lanes: [{ len: 10000 }, { len: 10000 }] });
+    let st = mk(); eq(st.flag.owner, -1); spawn(st, 0, 'kijas', 4000, 0); run(st, sec(3)); eq(st.flag.owner, -1, 'napačna steza');
+    st = mk(); const a = spawn(st, 0, 'kijas', 4000, 1); const ev = run(st, sec(3)); eq(ev.filter((e) => e.e === 'flag').length, 1); eq(st.flag.owner, 0); eq(flagIncome(st, 0), 3); eq(flagIncome(st, 1), 0);
+    a.hp = 0; st.sides[0].units = []; run(st, sec(1)); eq(st.flag.owner, 0, 'ostane tudi brez enote');
+    spawn(st, 1, 'kijas', 4500, 1); run(st, sec(2)); eq(st.flag.owner, 1, 'nasprotnik jo prevzame');
+    st = mk(); spawn(st, 0, 'kijas', 4850, 1); spawn(st, 1, 'kijas', 4850, 1); step(st); eq(st.flag.owner, -1, 'med bojem je nihče ne prevzame');
+    st = mk(); st.flag.owner = 0; run(st, sec(10)); run(plain, sec(10)); eq(st.sides[0].gold - plain.sides[0].gold, 30 * G); eq(st.sides[1].gold, plain.sides[1].gold);
+    st.t = R.pressureAt; eq(flagIncome(st, 0), 0, 'ob zaostritvi usahne'); eq(flag.owner, undefined, 'podatki zemljevida ostanejo nedotaknjeni');
+  });
+  test('lane-wars: vsak zemljevid — kopija stanja da isti hash, zamenjava strani zrcalni izid', () => {
+    for (const id of MULTI) for (const seed of [1, 2]) {
+      const mk = () => { const s = createState(mapOpts(id, { seed })); s.sides.forEach((x) => { x.xp = 6000 * G; }); return s; }, n = noise(seed), log = [], p = mk(); let copy = null, took = 0, k = 0;
+      while (!p.over) { const c = n(p).map((x) => (x.t === 'train' || x.t === 'special' ? { ...x, lane: k++ * 7 % 5 % p.lanes.length } : x)); if (p.t === 500) copy = JSON.parse(JSON.stringify(p)); if (copy) step(copy, c); log.push(c); took += step(p, c).filter((e) => e.e === 'flag').length; }
+      ok(copy, 'partija traja dovolj dolgo'); eq(hashState(copy), hashState(p), id); if (p.flag) ok(took > 0, 'zastava je bila prevzeta');
+      const q = mk(); for (const c of log) step(q, c.map((x) => ({ ...x, side: 1 - x.side })));
+      eq(q.t, p.t, id); eq(q.winner, p.winner < 0 ? -1 : 1 - p.winner); eq(JSON.stringify(q.sides[1]), JSON.stringify(p.sides[0])); eq(JSON.stringify(q.sides[0]), JSON.stringify(p.sides[1])); if (p.flag) eq(q.flag.owner, p.flag.owner < 0 ? -1 : 1 - p.flag.owner);
+    }
+  });
+  test('lane-wars: AI na več stezah — brani ogroženo, gre po zastavo, pošilja samo veljavne ukaze po vseh stezah', () => {
+    const st = createState(mapOpts('prelazi')); eq(chooseLane(st, 0, laneView(st, 0)), 1, 'zastava'); st.flag.owner = 0;
+    spawn(st, 1, 'zelvar', 7000, 2); spawn(st, 0, 'kijas', 100, 0); ok(laneView(st, 0)[2].threat); eq(chooseLane(st, 0, laneView(st, 0)), 2, 'obramba'); eq(laneView(st, 0)[0].threat, false);
+    for (const id of MULTI) for (const l in LEVELS) {
+      const s = createState(mapOpts(id)), a = createAi(0, 'zbiralec', l, 5), b = createAi(1, 'napadalec', l, 6), sent = s.lanes.map(() => 0);
+      while (!s.over) { const c = a.think(s); for (const x of c) { eq(check(s, x), '', JSON.stringify(x)); if (x.t === 'train') sent[x.lane]++; } step(s, [...c, ...b.think(s)]); }
+      ok(sent.every((x) => x > 0), `${id} ${l}: ${sent}`);
+    }
   });
 
   test('lane-wars: isti hash po 5000 korakih, tudi s kopijo stanja', () => {
