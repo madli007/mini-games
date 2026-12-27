@@ -48,7 +48,8 @@ Vse je celoštevilsko, škoda se še vedno uveljavi hkrati za obe strani.
 - Ljudstvo ima znak in barvo poudarka na bazi in kartah; barva strani mora ostati prva berljiva.
 
 ### Kje se uporablja
-- **Proti AI:** izbira zase in za nasprotnika, tudi »naključno« in »brez ljudstva«. Privzeto je »brez«, da začetnik ne izbira na slepo; izbor je lokalna nastavitev. Kartica: ime, slog v enem stavku, prednosti in slabost, slike petih enot.
+- **Proti AI:** izbira zase in za nasprotnika, tudi »naključno« in »brez ljudstva«, je pod **»Več možnosti«** (O19): na vrhu menija ostanejo samo težavnost, zemljevid in »Začni«. Privzeto je »brez«, da začetnik ne izbira na slepo; izbor je lokalna nastavitev, od privzetega različna izbira je izpisana ob zaprtem »Več možnosti«.
+  Kartica nasprotnika pred bojem (`meet` v `game.js`) pokaže tudi njegovo ljudstvo, kadar ga ima; ena kartica, ne dve zaporedoma. Kartica: ime, slog v enem stavku, prednosti in slabost, slike petih enot (kartica ljudstva je v »Več možnosti«).
 - **Dnevni izziv:** seme določi ljudstvi obeh strani, enako za vse, od dneva po izvedbi naprej. Starejši dnevi se ne spremenijo.
 - Vse enote so odklenjene povsod; odklepanja s kampanjo ni.
 - AI igra vsa tri z majhnim popravkom želene sestave na ljudstvo, brez posebne kode za enoto.

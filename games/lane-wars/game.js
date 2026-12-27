@@ -1,4 +1,4 @@
-// LANE WARS — game.js: vstop (hub, meni, izbira težavnosti in osebnosti), zanka s pavzo in ×1/×2, konec igre z rezultati.
+// LANE WARS — game.js: vstop (hub, meni, izbira težavnosti in zemljevida, kartica nasprotnika), zanka s pavzo in ×1/×2, konec igre z rezultati.
 // Naslov: ?ai=napadalec|zbiralec|stolpar&tezavnost=lahko|srednje|tezko začne takoj · ?debug=1 orodja za preizkušanje. Oddaja v hub je do objave izklopljena (report.js).
 import { hub, ui } from '../../shared/hub.js';
 import * as S from '../../shared/storage.js';
@@ -22,12 +22,14 @@ import { MAPS, mapOpts, laneName } from './maps.js';
 const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.search), DEBUG = Q.get('debug') === '1';
 const CATCH_UP = 10000;                              // po skritem zavihku nadoknadi največ toliko ms, nato počaka na igralca
 const pickOf = (o, k, d) => (Object.hasOwn(o, k) ? k : d);
+const NAKLJUCNO = 'nakljucno', TIPI = { [NAKLJUCNO]: { name: 'Naključno', desc: 'Kdo te čaka, izveš tik pred bojem.' }, ...PERSONAS };
 const saved = S.load('lane-wars:nastavitve', {}) || {};
-const set = { level: pickOf(LEVELS, saved.level, 'lahko'), persona: pickOf(PERSONAS, saved.persona, 'zbiralec'), muted: !!saved.muted, map: pickOf(MAPS, saved.map, 'ena'), speed: saved.speed === 2 ? 2 : 1, grafika: saved.grafika === 'klasicna' ? 'klasicna' : 'slike', hints: saved.hints !== false, steze: !!saved.steze };      // steze = navodilo za izbiro steze je že videl
+const set = { level: pickOf(LEVELS, saved.level, 'lahko'), tip: pickOf(PERSONAS, saved.tip, NAKLJUCNO), muted: !!saved.muted, map: pickOf(MAPS, saved.map, 'ena'), speed: saved.speed === 2 ? 2 : 1, grafika: saved.grafika === 'klasicna' ? 'klasicna' : 'slike', hints: saved.hints !== false, steze: !!saved.steze };      // steze = navodilo za izbiro steze je že videl
 const store = () => S.save('lane-wars:nastavitve', { ...set, speed: Math.min(2, set.speed) });
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const view = createView($('cv'), { calm, slike: () => set.grafika === 'slike', izberi: (l) => izberi(l) }), audio = createAudio(set.muted), moments = createMoments({ banner: $('banner'), field: $('field'), feed: $('feed') }, audio);
 let st = null, ai = null, pending = [], paused = true, acc = 0, lastT = 0, tally = createTally(), round = 0;
+let rival = null, intro = false, more = false;                     // rival = tip nasprotnika te partije, intro = kartica pred bojem je odprta, more = odprto »Več možnosti«
 let lane = 0;                                                      // izbrana steza za nove enote in posebni napad
 let cloud = null, daily = null, tries = null;                      // daily = { …dailyOf, at: začetek poskusa, ki šteje (0 = vadba), score }; tries pride po prijavi v hub
 
@@ -47,7 +49,7 @@ function izberi(l) {
   const n = st?.lanes.length || 1; if (n < 2 || l < 0 || l >= n) return;
   if (l !== lane) audio.play('klik'); lane = l; view.izbrana(l); $('cv').setAttribute('aria-label', `Bojišče, izbrana ${laneName(n, l)} steza`);
 }
-const playing = () => st && !st.over && !$('over').classList.contains('on') && !document.querySelector('.mg-modal');
+const playing = () => st && !st.over && !intro && !$('over').classList.contains('on') && !document.querySelector('.mg-modal');
 function pause(on = !paused, text = 'Pavza') {
   if (!playing()) return;
   paused = on; pauseIcon();
@@ -90,19 +92,34 @@ function frame(now) {
 
 // ---------- zasloni ----------
 const screen = (on) => { $('over').classList.toggle('on', !!on); document.body.classList.toggle('lw-menu', on === 'menu'); };
-/** day: dnevni izziv tega dne; brez njega navadna partija proti izbranemu nasprotniku. */
-function start(day = null, menuNext = false) {      // menuNext: partija je samo ozadje menija
+/** Kartica pred bojem: kdo je nasprotnik in kako igra. Boj začne gumb ali čas; v skritem zavihku počaka na gumb. */
+function meet(then) {
+  const P = PERSONAS[rival], E = ERAS[st.sides[1].era], run = round, el = $('vs');
+  const img = () => (rival === 'stolpar' ? [icon('tower', E.towers[0], 1)] : (rival === 'napadalec' ? [0] : [0, 1, 2]).map((n) => icon('unit', E.units[n], 1)));
+  el.innerHTML = `<small>Nasprotnik</small><b>${P.name}</b><div>${img().map((s) => `<img src="${s}" alt="">`).join('')}</div><p>${P.desc}</p>${daily ? `<p class="mod"><b>${daily.mod.name}.</b> ${daily.mod.text}</p>` : ''}<button>V boj</button>`;
+  const go = () => { if (!intro || run !== round) return; intro = false; el.classList.remove('on'); paused = false; acc = 0; pauseIcon(); then(); };
+  intro = paused = true; pauseIcon(); el.classList.add('on'); el.querySelector('button').onclick = go; el.querySelector('button').focus({ preventScroll: true });
+  const menjaj = setInterval(() => { if (!intro || run !== round) return clearInterval(menjaj); bar.update(st); img().forEach((s, i) => { const x = el.querySelectorAll('img')[i]; if (x.src !== s) x.src = s; }); }, 250);      // naslikani liki se lahko še nalagajo
+  setTimeout(() => { if (!document.hidden) go(); }, daily ? 7000 : 4500);
+}
+/** day: dnevni izziv tega dne; brez njega navadna partija. Naključni tip se izžreba v meniju, »Še enkrat« (again) ga obdrži. */
+function start(day = null, { ozadje = false, again = false, takoj = false } = {}) {      // ozadje: partija je samo ozadje menija, takoj: brez kartice nasprotnika
   store(); round++;
   const seed = 1 + Math.floor(Math.random() * 1e6), run = round;
   daily = day ? { ...dailyOf(day), at: DEBUG ? 0 : tries.begin(day), score: 0 } : null;
   if (daily?.at) cloud?.flush();
-  st = createState(daily ? daily.opts : mapOpts(set.map, { seed })); ai = daily ? createAi(1, daily.persona, daily.level, daily.seed) : createAi(1, set.persona, set.level, seed);
+  if (daily) rival = daily.persona; else if (set.tip !== NAKLJUCNO) rival = set.tip;
+  else if (!again || !rival) { const drugi = Object.keys(PERSONAS).filter((k) => k !== rival); rival = drugi[Math.floor(Math.random() * drugi.length)]; }
+  st = createState(daily ? daily.opts : mapOpts(set.map, { seed })); ai = daily ? createAi(1, rival, daily.level, daily.seed) : createAi(1, rival, set.level, seed);
   pending = []; acc = 0; tally = createTally(); paused = false; pauseIcon(); $('msg').classList.remove('on');
-  $('foeName').textContent = daily ? `${PERSONAS[daily.persona].name} · dnevni` : `${PERSONAS[set.persona].name} · ${LEVELS[set.level].name.toLowerCase()}`;
+  $('foeName').textContent = `${PERSONAS[rival].name} · ${daily ? 'dnevni' : LEVELS[set.level].name.toLowerCase()}`;
   view.reset(); lane = 0; izberi(st.lanes.length >> 1); moments.reset(); bar.reset(); screen(false); bar.update(st); hints.start(set.hints);
-  const first = st.lanes.length > 1 && !set.steze, text = [daily && `${daily.mod.name}: ${daily.mod.text}`, first && 'Dotakni se steze (ali\u00a0↑\u00a0↓): tja gredo nove enote in posebni napad.'].filter(Boolean);
-  if (first && !menuNext) { set.steze = true; store(); }
-  if (text.length) { say(text.join(' '), true); setTimeout(() => { if (run === round && !paused) $('msg').classList.remove('on'); }, first ? 7000 : 4500); }
+  const first = st.lanes.length > 1 && !set.steze, navodilo = () => {
+    if (!first) return;
+    set.steze = true; store(); say('Dotakni se steze (ali\u00a0↑\u00a0↓): tja gredo nove enote in posebni napad.', true);
+    setTimeout(() => { if (run === round && !paused) $('msg').classList.remove('on'); }, 7000);
+  };
+  if (ozadje) return; if (takoj) navodilo(); else meet(navodilo);
 }
 /** Takoj ob koncu: vpiše dnevni poskus in odda partijo (oddaja je do objave izklopljena). */
 let earned = 0;   // XP te partije za zaslon ob koncu (profile.xp je seštevek vseh)
@@ -128,9 +145,10 @@ function menu() {
   $('card').innerHTML = `<div class="mg-card mg-card--glow mg-cover"><span class="mg-cover__icon">🏹</span><h1 class="mg-title">Lane wars skozi dobe</h1>
     <p>Podri nasprotnikovo bazo. Enote korakajo in se bijejo same, ti izbiraš, <b>koga</b> poslati, <b>kdaj</b> varčevati in kdaj sprožiti posebni napad.</p>
     <p>${sign('pehota')} pehota premaga ${sign('oklep')} oklep, ta ${sign('strelec')} strelca, strelec pa pehoto.</p></div>
-    <div class="set"><h2>Težavnost</h2>${opts(LEVELS, 'level')}<h2>Nasprotnik</h2>${opts(PERSONAS, 'persona')}<h2>Zemljevid</h2>${opts(MAPS, 'map')}<button class="go" data-go="1">Začni</button>
+    <div class="set"><h2>Težavnost</h2>${opts(LEVELS, 'level')}<h2>Zemljevid</h2>${opts(MAPS, 'map')}<button class="go" data-go="1">Začni</button>
+    <details ${more ? 'open' : ''}><summary>Več možnosti${set.tip === NAKLJUCNO ? '' : `<span>nasprotnik: ${PERSONAS[set.tip].name.toLowerCase()}</span>`}</summary><h2>Nasprotnik</h2>${opts(TIPI, 'tip')}
     <label><input type="checkbox" id="hints" ${set.hints ? 'checked' : ''}> Pokaži namige v naslednji partiji</label>
-    <label>Grafika: <select id="grafika"><option value="slike">slike</option><option value="klasicna" ${set.grafika === 'klasicna' ? 'selected' : ''}>klasična</option></select></label><div id="daily"></div>
+    <label>Grafika: <select id="grafika"><option value="slike">slike</option><option value="klasicna" ${set.grafika === 'klasicna' ? 'selected' : ''}>klasična</option></select></label></details><div id="daily"></div>
     <p class="hint">Stezo premikaš z vlečenjem, dvojni dotik spet sledi boju. Dolg pritisk ali desni klik na enoto pokaže podatke. Pri več stezah z dotikom izbereš, kam gredo nove enote. Tipke: 1–4 enote, ↑ ↓ steza, Q W E stolpi, Z X C kovačnica, M rudnik, R nova doba, preslednica posebni napad, P pavza.</p></div>`;
   drawDaily(); screen('menu'); $('card').querySelector('.go').focus({ preventScroll: true });
 }
@@ -149,13 +167,13 @@ async function finish() {
       <table class="lw-end"><tr><th></th><th>Ti</th><th>On</th></tr>${row('Doba', ERAS[me.era].name, ERAS[foe.era].name)}${row('Uboji', a.kills, b.kills)}${row('Škoda bazi', a.baseDmg, b.baseDmg)}${st.flag ? row('Zastava', clock(tally.held[0]), clock(tally.held[1])) : ''}${row('Porabljeno zlato', a.spent, b.spent)}${row('Kovačnica · rudnik', invested(me), invested(foe))}${row('Posebni napadi', a.specials, b.specials)}</table>
       <p><b>Poslal si:</b> ${list(tally.sent)}</p><p><b>Tvoje enote so padle zaradi:</b> ${list(tally.causes)}</p>`,
   });
-  if (v === 'again') start(daily?.day); else if (v === 'exit') menu();
+  if (v === 'again') start(daily?.day, { again: true }); else if (v === 'exit') menu();
 }
 $('card').addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b) return;
+  const b = e.target.closest('button'), s = e.target.closest('summary'); if (s) { more = !s.parentElement.open; return; } if (!b) return;
   if (b.dataset.go) { b.blur(); start(); }
   else if (b.dataset.daily) { b.blur(); start(hub.dailySeed()); }
-  else for (const k of ['level', 'persona', 'map']) if (b.dataset[k]) { set[k] = b.dataset[k]; const y = $('card').scrollTop; menu(); $('card').scrollTop = y; $('card').querySelector(`[data-${k}="${set[k]}"]`).focus({ preventScroll: true }); }
+  else for (const k of ['level', 'tip', 'map']) if (b.dataset[k]) { set[k] = b.dataset[k]; store(); const y = $('card').scrollTop; menu(); $('card').scrollTop = y; $('card').querySelector(`[data-${k}="${set[k]}"]`).focus({ preventScroll: true }); }
 });
 $('card').addEventListener('change', (e) => { if (e.target.id === 'hints') { set.hints = e.target.checked; store(); } else if (e.target.id === 'grafika') { set.grafika = e.target.value; store(); view.osvezi(); } });
 
@@ -176,8 +194,8 @@ if (DEBUG) {
 // ---------- vstop ----------
 set.map = pickOf(MAPS, Q.get('zemljevid'), set.map);
 const direct = Object.hasOwn(PERSONAS, Q.get('ai') || '');
-if (direct) { set.persona = Q.get('ai'); set.level = pickOf(LEVELS, Q.get('tezavnost'), set.level); }
-start(null, !direct);
+if (direct) { set.tip = Q.get('ai'); set.level = pickOf(LEVELS, Q.get('tezavnost'), set.level); }
+start(null, { ozadje: !direct, takoj: true });
 if (!direct) { paused = true; menu(); }
 requestAnimationFrame((t) => { lastT = t; frame(t); });
 await hub.init({ gameId: 'lane-wars', requireProfile: false });

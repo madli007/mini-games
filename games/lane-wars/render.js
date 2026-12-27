@@ -50,12 +50,12 @@ export function createView(cv, { calm = false, slike = () => true, izberi = () =
   /** Slike dobe: liki, baza in stolpa; ko so tu, dobijo tudi gumbi ikone iz istih delov. */
   function nalozi(era) {
     const { units, towers } = ERAS[era]; lutke.pripraviBazo(era); for (const t of towers) stolp(t);
-    lutke.pripravi(units).then((n) => { if (n) ogrej(era); for (const u of units) if (lutke.ima(u)) vrsta.push(() => naslikajIkono('unit', u, 0, LIKI[u].polje, (q) => narisi(q, LIKI[u], lutke.deli(u, 0), mirovanje(u, LIKI[u].okostje, 0)))); });
+    lutke.pripravi(units).then((n) => { if (n) ogrej(era); for (const u of units) if (lutke.ima(u)) for (const s of [0, 1]) vrsta.push(() => naslikajIkono('unit', u, s, LIKI[u].polje, (q) => narisi(q, LIKI[u], lutke.deli(u, s), mirovanje(u, LIKI[u].okostje, 0)))); });
   }
   /** Slike naslednje dobe prenese prej, da se ob prehodu ne pokaže klasična grafika. */
   function vnaprej(era) { if (!ERAS[era] || !slike()) return;   // doba se je med čakanjem lahko že zamenjala
     const { units, towers } = ERAS[era]; scene.pripravi(era); lutke.pripravi(units); lutke.pripraviBazo(era); for (const t of towers) stolp(t); }
-  const stolp = (t) => lutke.pripraviStolp(t).then((n) => { if (n) vrsta.push(() => naslikajIkono('tower', t, 0, POLJE_STOLPA, (q) => { q.save(); q.beginPath(); q.rect(-24, -46, 80, 88); q.clip(); narisiStolp(q, STOLPI[t], lutke.stolp(t, 0), stolpGib(STOLPI[t], STRELJA)); q.restore(); })); });
+  const stolp = (t) => lutke.pripraviStolp(t).then((n) => { if (n) for (const s of [0, 1]) vrsta.push(() => naslikajIkono('tower', t, s, POLJE_STOLPA, (q) => { q.save(); q.beginPath(); q.rect(-24, -46, 80, 88); q.clip(); narisiStolp(q, STOLPI[t], lutke.stolp(t, s), stolpGib(STOLPI[t], STRELJA)); q.restore(); })); });
   const clamp = () => { cam = Math.max(0, Math.min(WW - W, cam)); };
   new ResizeObserver(resize).observe(cv); resize();
 

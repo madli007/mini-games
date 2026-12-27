@@ -38,6 +38,7 @@ sprožiš posebni napad in z izkušnjami odpiraš nove dobe. Od kamene dobe do v
 | O16 | **Ravnovesje in tempo ostaneta, kot sta** (»Dobro je, kot je«, 27. 12. 2026) | uporabnik | odprte točke se rešijo samo, kjer jih nova faza premakne; po 06 so osnovne številke zamrznjene |
 | O17 | Kampanja ima **eno težavnost na bitko** in pomoč »Lažje« (samo prva zvezdica) | načrt | trikrat manj uglaševanja kot tri težavnosti |
 | O18 | **Znanje = število zvezdic**, brez posebne valute in zaslužka proti AI | načrt | nič ponavljanja lahkih partij, manj shranjevanja |
+| O19 | **Meni proti AI:** na vrhu samo težavnost, zemljevid in »Začni«; tip nasprotnika je privzeto naključen in ga pokaže kartica pred bojem; ročna izbira tipa (in v 06 ljudstev) je pod »Več možnosti« | uporabnik, 27. 12. 2026 | pet izbir pred partijo bi bilo za telefon preveč |
 
 ## Pravila igre
 
@@ -492,3 +493,5 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
   - **Zmogljivost** (2×20 enot, procesor 4× upočasnjen): slike 107–165 sličic na sekundo. Klasična je v prvem krogu dala 38–175, v ponovitvi pa 26–198 tudi pri istem prizoru in na eni stezi, torej meritev moti obremenjen računalnik. Čas samega izrisa (mediana) je na treh stezah 1–4 ms, na eni 3–10 ms; za 40 sličic je na voljo 25 ms.
   - **Ni preverjeno:** pravi telefon, oddaja v pravo bazo, ali je izbiranje steze zabavno, `prefers-reduced-motion` v brskalniku.
   - Effort `medium` je zadoščal. **Naslednje:** faza 06.
+- **27. 12. 2026 — poenostavljen meni** (O19, dodatek k fazi 05). Naključni tip se izžreba ob »Začni« in ni nikoli enak prejšnjemu v isti seji; »Še enkrat« obdrži istega nasprotnika, »Drug nasprotnik« vrne v meni. Kartica pred bojem ima sliko, slog in gumb »V boj«, sicer se zapre sama po 4,5 s (dnevni izziv 7 s, ker pokaže tudi pravilo dneva); do takrat ura stoji, v skritem zavihku počaka na gumb.
+  Pod »Več možnosti« so tip, namigi in grafika. Stara shranjena izbira tipa se ne upošteva, da vsi začnejo z naključnim. `?ai=` začne takoj, brez kartice. Preverjeno v 375×812, 812×375 in 1280×800, testi igre 50 od 50, hash `cd640501`; vsi testi repoja niso bili ponovljeni.

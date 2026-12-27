@@ -10,7 +10,7 @@ import { check, mineLate } from './commands.js';
 export const PERSONAS = {
   napadalec: { name: 'Napadalec', desc: 'Pošilja brez prestanka, stolp le v stiski.', wave: 0, group: 6, towers: [], mine: [sec(70)], smith: [sec(130), sec(200), sec(270)] },
   zbiralec: { name: 'Zbiralec', desc: 'Varčuje in pošlje celo skupino.', wave: 1, group: 4, towers: [sec(80)], mine: [sec(90)], smith: [sec(230), sec(300)] },
-  stolpar: { name: 'Stolpar', desc: 'Najprej stolpi, nato vojska.', wave: 0, group: 6, towers: [sec(15), sec(240)], mine: [sec(90)], smith: [sec(200), sec(270)] },
+  stolpar: { name: 'Stolpar', desc: 'Brani se in čaka: najprej stolpi, nato vojska.', wave: 0, group: 6, towers: [sec(15), sec(240)], mine: [sec(90)], smith: [sec(200), sec(270)] },
 };
 /* every = premor med odločitvami, evolve = zamuda pri novi dobi, slip = delež slabih izbir, counter = koliko upošteva sestavo nasprotnika,
    mix = koliko pazi na mešano vojsko, noise = naključje pri izbiri, wave = dodatek/faktor varčevanja, hits = koliko enot mora zadeti posebni napad,

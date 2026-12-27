@@ -4449,4 +4449,5 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - `games/lane-wars/` (`3c9fd57`, `d83df81` in zaključni commit): Dve dolini, Bližnjica in Trije prelazi (`maps.js`), zastava, AI izbira stezo, izris stez ena nad drugo (potrdil uporabnik), izbira z dotikom ali ↑/↓, zemljevid v dnevnem izzivu od 28. 12. 2026, dosežka `dve-fronti` in `zastavonosa`.
 - Ena steza je nespremenjena (hash `cd640501`). Nov sklop `zemljevidi` v `tools/lane-wars-tune.mjs`; vsi cilji držijo, Težko proti Srednje na Treh prelazih je na meji (69–75 %).
 - Testi igre 50 od 50. Vsi testi repoja: 1514 od 1515; padla je le časovna meja sestavljanja največje karte v Aluminijadi (204 ms, meja 150) na obremenjenem računalniku, koda Aluminijade ni spremenjena, posebej pognan test trikrat uspe (81–115 ms).
+- Poenostavljen meni proti AI: težavnost, zemljevid, »Začni«; tip nasprotnika je privzeto naključen, pred bojem ga pokaže kartica, ročna izbira je pod »Več možnosti«.
 - Meritve in kaj ni preverjeno: dnevnik v `prompts/lane-wars/NACRT.md`. Naslednje: faza 06, ljudstva.
