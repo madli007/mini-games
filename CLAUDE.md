@@ -125,6 +125,21 @@ Claude jih naroča, pregleda in vključi. Vzorec: Arkana (`games/arkana/art/`). 
   uporabniku; nadaljuje se z istim `run` po ponastavitvi okna. `art/STATUS.md` je vedno ažuren povzetek za novo sejo.
 - Skupine po ~6–8 slik (en element, ena pokrajina …), da se slog preveri, preden gre poraba za vse.
 
+## Zvok z AI (Codex)
+Učinke, ambient in instrumentalno glasbo zna narediti **Codex CLI** (vgrajeno orodje »Sound«, do 180 s na klic, brez petja). Poraba, preizkušeno
+navodilo za Codex in vrstni red iger: `PREGLED-ZVOKA.md` (ko je igra narejena: ✅ in commit). Skupnega orodja, kot je `tools/art.mjs`, še ni;
+prva igra z AI zvokom ga naredi (seznam, prompti, zagon, obdelava, manifest, poraba), ne skripta samo zase.
+- **Rezervni zvok je obvezen:** sedanji zvok iz kode (WebAudio) ali Kenney ostane in se predvaja, ko datoteke ni ali se ne naloži. Retro igre
+  (C64, pinball) obdržijo zvok iz kode, ker je del sloga.
+- **Naročaj v skupinah** (cel sklop igre v enem zagonu, klici vzporedno): zagon stane ~1 % 5-urnega okna skoraj ne glede na dolžino.
+  Codex nikoli ne izpisuje zvoka kot base64, zvoka ne dela s kodo in piše samo v mapo igre. Ko zmanjka porabe, velja enako kot pri slikah.
+- **Obdelava pred vključitvijo:** obreži tišino na začetku učinkov (izmerjeno 25–256 ms), izenači glasnost, stisni. Surovih WAV
+  (11,5 MB na minuto) **nikoli v repo**; za stiskanje je potreben kodirnik (npr. ffmpeg), pred namestitvijo vprašaj uporabnika.
+- **Zanke** preveri na spoju (skok vzorca, tišina); po potrebi dodaj kratek preliv. Glasba se naloži šele, ko jo igra predvaja, in ima svoje stikalo.
+- Ne naročaj glasbe v slogu znanih izvajalcev ali prepoznavnih skladb.
+- **Claude zvoka ne sliši:** izmeri, kar se da, nato vzorce pošlji uporabniku. Commit šele, ko jih posluša in potrdi. Vir v `CREDITS.md`
+  (OpenAI Sound prek Codexa); pred prvo objavo preveri pogoje uporabe.
+
 ## Supabase in varnost
 - Publishable/anon ključ je javen (`shared/config.js`). **Service role ključa nikoli ne daj v repo.**
 - RLS je vklopljen na vseh tabelah. Pisanje samo v svoje vrstice; sobe ureja host; `room_state`/`moves`

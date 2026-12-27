@@ -242,6 +242,33 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
 | — | [26](../26-lane-wars.md) | nadomeščajo ga faze 01–04 |
 | — | [98](../98-lane-wars-2v2.md) | opuščeno, 2v2 ne bo |
 
+### Zvok za fazo 10 (AI, Codex)
+
+Pravila: `CLAUDE.md`, »Zvok z AI (Codex)«; meritve in navodilo: [`PREGLED-ZVOKA.md`](../../PREGLED-ZVOKA.md). Seznam je izhodišče, prompt faze ga uskladi s kodo.
+Imena učinkov so ključi v `audio.js`: posnetek zamenja istoimenski zvok, sintetizirani ostane rezerva.
+
+**Glasba (6 zank po ~60 s, brez petja), ob novi dobi preliv v naslednjo:**
+
+| Skladba | Smer |
+|---|---|
+| meni | miren junaški motiv: rogovi, harfa, nežna tolkala |
+| kamena doba | kožni bobni, kosti, piščal |
+| srednji vek | vojni bobni, nizka trobila, godala |
+| smodnik | koračnica: mali boben, piščali, trobila |
+| moderna | napeta tolkala, nizka godala, kovinski udarci |
+| vesolje | analogni sintetizatorji, elektronska tolkala |
+
+Zaostritev (od 5:00) ne dobi svoje skladbe; pokaže jo zvok `zaostritev`, po želji hitrejša ali glasnejša glasba.
+
+**Učinki (~27), po pomembnosti:**
+1. **Orožja:** `udarec` (tri različice: les in kamen, kovina, moderno), `mocno`, `kamen`, `skala`, `puscica`, `krogla`, `bomba`, `granata`, `sled`, `zarek`, `mreza`, `harpuna`, `boom`.
+2. **Posebni napadi:** `creda`, `olje`, `salva`, `topnistvo`, `orbita`.
+3. **Dogodki:** `elita`, `doba`, `baza`, `padec`, `zaostritev`, `zrusi`, `zmaga`, `poraz`.
+
+Vmesniški zvoki (`klik`, `nakup`, `ne`, `stolp`, `prodaja`, `alarm`) ostanejo iz kode, ker morajo biti takojšnji in kratki.
+Pogosti zvoki orožij naj bodo kratki in ne predolgo odmevajo; omejitev hkratnih glasov (`GAP`, `VOICES`) ostane.
+Predvidena poraba Codexa: 3–6 % 5-urnega okna. Uporabnik najprej potrdi eno dobo (skladba in njeni učinki), šele nato se naročijo ostale.
+
 **Zamisli za pozneje (brez faz):** heroji, formacije, vreme in nevtralne pošasti na stezi, četrto ljudstvo, mutator tedna, turnir v sobi, urejevalnik misij.
 
 ## Dnevnik sprememb
