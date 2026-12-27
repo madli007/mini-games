@@ -305,6 +305,7 @@
       { "id": "enote-50", "tier": "m", "text": "V Lane wars premagaj 50 enot", "event": "lane-wars:kills", "target": 50, "from": "2026-12-27" },
       { "id": "vesolje", "tier": "m", "text": "V Lane wars doseži vesoljsko dobo", "event": "lane-wars:doba", "target": 1, "cmp": "gte", "goal": 5, "from": "2026-12-27" },
       { "id": "w-zmage-3", "tier": "w", "text": "Ta teden trikrat zmagaj v Lane wars", "event": "lane-wars:zmaga", "target": 3, "from": "2026-12-27" },
+      { "id": "ljudstvo", "tier": "m", "text": "V Lane wars zmagaj s katerim koli ljudstvom", "event": "lane-wars:zmaga-ljudstvo", "target": 1, "from": "2026-12-28" },
       { "id": "dnevni", "tier": "e", "text": "Odigraj dnevni izziv Lane wars", "event": "daily:lane-wars", "target": 1, "from": "2026-12-27" }
     ]
   },

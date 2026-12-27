@@ -2,7 +2,7 @@
 
 Ustvari: `node tools/art.mjs status lane-wars/liki` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
 
-**20 slik:** ✅ 20 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
+**25 slik:** ✅ 25 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
 
 **Vse slike so narejene.**
 
@@ -10,6 +10,7 @@ Ustvari: `node tools/art.mjs status lane-wars/liki` (ne urejaj ročno). Potek: C
 
 | Čas | Zahtevano | Narejeno | Izid | Poraba Codexa po zagonu |
 |---|---:|---:|---|---|
+| 2026-12-27 20:21 | 5 | 5 | vse narejeno | 5 h: 5 % · teden: 1 % · ponastavitev 02:14 |
 | 2026-12-26 17:15 | 4 | 4 | vse narejeno | 5 h: 34 % · teden: 7 % · ponastavitev 22:55 |
 | 2026-12-26 17:11 | 4 | 4 | vse narejeno | 5 h: 25 % · teden: 6 % · ponastavitev 22:55 |
 | 2026-12-26 17:07 | 4 | 4 | vse narejeno | 5 h: 17 % · teden: 4 % · ponastavitev 22:55 |
@@ -61,3 +62,13 @@ Ustvari: `node tools/art.mjs status lane-wars/liki` (ne urejaj ročno). Potek: C
 | `laser` | Laserski strelec | ✅ ok |  |
 | `plazma` | Plazma ščitnik | ✅ ok |  |
 | `mech` | Mech | ✅ ok |  |
+
+## Gorjani
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `jezar` | Ježar | ✅ ok |  |
+| `oven` | Oklepni oven | ✅ ok |  |
+| `rudar` | Rudar | ✅ ok |  |
+| `plug` | Snežni plug | ✅ ok |  |
+| `golem` | Kristalni golem | ✅ ok |  |

@@ -1,7 +1,7 @@
 // LANE WARS — hints.js: največ pet kratkih namigov ob pravem trenutku prve partije (enota, protiukrep, stolp, nova doba, posebni napad); poln vodič pride v fazi 10.
 import { ERAS, UNITS, BEATEN_BY, G } from './balance.js';
 import { specialWait } from './commands.js';
-import { towerOf } from './mods.js';
+import { towerOf, unitsOf } from './mods.js';
 
 const NAME = { pehota: ['pehoto', '●', 'jo'], strelec: ['strelce', '▲', 'jih'], oklep: ['oklep', '■', 'ga'] };
 const away = (st, u) => st.lanes[u.lane].len - u.x;      // koliko poti ima enota še do moje baze
@@ -10,7 +10,7 @@ const threat = (st) => st.sides[1].units.reduce((b, u) => (!b || away(st, u) < a
 /** Vsak namig: kdaj se pokaže, besedilo, kateri gumb osvetli in kdaj je opravljen. Čista logika nad stanjem. */
 export const HINTS = [
   { id: 'enota', when: (st) => st.t > 10, text: () => 'Pošlji prvo enoto. Naprej hodi in se bije sama, plačaš jo z zlatom.', mark: () => ['u', 0], done: (st, b) => b.sent > 0 },
-  { id: 'protiukrep', when: (st) => st.sides[1].units.length > 0 && st.t > 100, text: (st) => { const c = UNITS[threat(st)?.u || 'kijas'].cls, k = BEATEN_BY[c]; return `Nasprotnik pošilja ${NAME[c][0]} ${NAME[c][1]}. Premaga ${NAME[c][2]} ${{ pehota: 'pehota', strelec: 'strelec', oklep: 'oklep' }[k]} ${NAME[k][1]} (škoda ×1,5).`; }, mark: (st) => ['u', ERAS[st.sides[0].era].units.findIndex((u) => UNITS[u].cls === BEATEN_BY[UNITS[threat(st)?.u || 'kijas'].cls])], done: (st, b, at) => b.sent > at.sent },
+  { id: 'protiukrep', when: (st) => st.sides[1].units.length > 0 && st.t > 100, text: (st) => { const c = UNITS[threat(st)?.u || 'kijas'].cls, k = BEATEN_BY[c]; return `Nasprotnik pošilja ${NAME[c][0]} ${NAME[c][1]}. Premaga ${NAME[c][2]} ${{ pehota: 'pehota', strelec: 'strelec', oklep: 'oklep' }[k]} ${NAME[k][1]} (škoda ×1,5).`; }, mark: (st) => ['u', unitsOf(st.sides[0]).findIndex((u) => UNITS[u].cls === BEATEN_BY[UNITS[threat(st)?.u || 'kijas'].cls])], done: (st, b, at) => b.sent > at.sent },
   { id: 'stolp', when: (st) => !st.sides[0].towers[0] && st.sides[0].gold >= towerOf(st.sides[0], ERAS[st.sides[0].era].towers[0]).cost * G && (st.t > 700 || (threat(st) && away(st, threat(st)) < 5000)), text: () => 'Stolp na bazi strelja sam in ga ni mogoče podreti. Prvo mesto je že odprto.', mark: () => ['t0'], done: (st) => !!st.sides[0].towers[0] },
   { id: 'doba', when: (st) => { const n = ERAS[st.sides[0].era].next; return n && st.sides[0].xp >= n * G; }, text: () => 'Dovolj izkušenj za novo dobo: močnejše enote, nova stolpa in trdnejša baza.', mark: () => ['evolve'], done: (st, b, at) => st.sides[0].era > at.era },
   { id: 'napad', when: (st) => specialWait(st, 0) <= 0 && st.sides[1].units.length >= 2, text: () => 'Posebni napad je brezplačen in pripravljen. Sproži ga, ko je na stezi več nasprotnikov.', mark: () => ['special'], done: (st, b, at) => st.sides[0].stats.specials > at.specials },

@@ -248,4 +248,65 @@ export const LIKI = {
     },
     sloji: [['noga', 'nogaB', 'kolkB', 'b'], ['noga', 'nogaA', 'kolkA', 'a'], ['telo', 'telo'], ['ud', 'roka', 'rama', 'ra'], ['zar', null, 'rama', 'ra']],
   },
+  // ---- Gorjani ----
+  jezar: {
+    merilo: 15.2, polje: [-46, -76, 100, 84], poljeH: [-32, -64, 70, 72], poljeP: [-34, -66, 112, 80],
+    okostje: { kolk: 15.8, ra: 0, rb: 0.75, rama: [-6.5, -15], scit: [13, -8], kolkA: [-2.6, 0], kolkB: [3.4, 0] },
+    deli: {
+      telo: { izrez: [44, 44, 448, 610], sklep: [290, 605] },
+      scit: { izrez: [610, 50, 370, 598], sklep: [780, 350], vecji: 0.78 },
+      roka: { izrez: [44, 702, 370, 276], sklep: [105, 885], vecji: 0.95 },
+      nogaA: { izrez: [508, 702, 190, 276], sklep: [595, 760], koleno: 830, glezenj: 900, tla: 968, debelo: 118, vecji: 1.2 },
+      nogaB: { izrez: [798, 702, 184, 276], sklep: [878, 760], koleno: 830, glezenj: 900, tla: 968, debelo: 118, vecji: 1.2 },
+    },
+    sloji: [['noga', 'nogaB', 'kolkB', 'b'], ['noga', 'nogaA', 'kolkA', 'a'], ['telo', 'telo'], ['scit', 'scit', 'scit'], ['ud', 'roka', 'rama', 'rb']],
+  },
+  oven: {
+    merilo: 7.5, razpon: 1, polje: [-56, -104, 146, 112], poljeH: [-50, -104, 122, 112], poljeP: [-54, -98, 146, 112],
+    okostje: { kolk: 30.8, glava: 0, kr: -0.5, vrat: [19.5, -12], sedlo: [0, -25], rama: [-3, -9.5], spredaj: [16, 0], spredajD: [20, 0], zadaj: [-18, 0], zadajD: [-14, 0] },
+    deli: {
+      telo: { izrez: [42, 42, 500, 368], sklep: [335, 315] },
+      glava: { izrez: [664, 46, 314, 360], sklep: [735, 330] },
+      nogaS: { izrez: [44, 632, 106, 316], sklep: [97, 690], koleno: 800, glezenj: 895, tla: 942, debelo: 74, vecji: 0.92 },
+      nogaZ: { izrez: [194, 630, 122, 320], sklep: [255, 690], koleno: 800, glezenj: 895, tla: 942, debelo: 74, vecji: 0.92 },
+      jezdec: { izrez: [366, 600, 186, 382], sklep: [455, 840], vecji: 0.95 },
+      kopje: { izrez: [594, 712, 388, 156], sklep: [640, 775] },
+    },
+    sloji: [['noga', 'nogaZ', 'zadajD', 'd', true], ['noga', 'nogaS', 'spredajD', 'b', true], ['noga', 'nogaZ', 'zadaj', 'c'], ['noga', 'nogaS', 'spredaj', 'a'], ['telo', 'telo'], ['ud', 'glava', 'vrat', 'gl'], ['jezdec', 'jezdec', 'sedlo'], ['kopje', 'kopje', 'rama']],
+  },
+  rudar: {
+    merilo: 15.2, polje: [-54, -80, 112, 88], poljeH: [-34, -66, 80, 74], poljeP: [-76, -70, 144, 84],
+    okostje: { kolk: 17.6, ra: 0.75, rb: 0, rama: [-5, -14], rama2: [5, -13.5], kolkA: [-3, 0], kolkB: [3.2, 0] },
+    deli: {
+      telo: { izrez: [44, 42, 428, 544], sklep: [285, 545] },
+      roka: { izrez: [560, 132, 422, 364], sklep: [625, 390] },
+      roka2: { izrez: [44, 634, 160, 342], sklep: [138, 695] },
+      nogaA: { izrez: [394, 628, 200, 352], sklep: [470, 700], koleno: 815, glezenj: 900, tla: 970, debelo: 128 },
+      nogaB: { izrez: [784, 628, 198, 352], sklep: [858, 700], koleno: 815, glezenj: 900, tla: 970, debelo: 128 },
+    },
+    sloji: [['ud', 'roka2', 'rama2', 'rb'], ['noga', 'nogaB', 'kolkB', 'b'], ['noga', 'nogaA', 'kolkA', 'a'], ['telo', 'telo'], ['ud', 'roka', 'rama', 'ra']],
+  },
+  plug: {
+    merilo: 12.8, polje: [-34, -52, 88, 58], poljeH: [-34, -52, 84, 58], poljeP: [-38, -58, 92, 64], izmet: [22, -34],
+    okostje: { kolk: 11, sunek: 2.5, kolo1: [-12.9, -7], kolo2: [0, -7], kolo3: [13.3, -7], kupola: [-3, -17.2], cev: [3, -21.8] },
+    deli: {
+      telo: { izrez: [52, 238, 862, 370], sklep: [370, 530], odrezi: [676, 100, 290, 200] },
+      kupola: { izrez: [682, 112, 278, 186], sklep: [820, 288], vecji: 0.85 },
+      cev: { izrez: [546, 736, 352, 134], sklep: [600, 805], vecji: 0.8 },
+      kolo: { izrez: [130, 658, 288, 294], sklep: [273, 804], vecji: 0.66 },
+    },
+    sloji: [['kolo', 'kolo', 'kolo1'], ['kolo', 'kolo', 'kolo2'], ['kolo', 'kolo', 'kolo3'], ['cev', 'cev', 'cev'], ['kupola', 'kupola', 'kupola'], ['telo', 'telo']],
+  },
+  golem: {
+    merilo: 15.2, polje: [-50, -80, 106, 88], poljeH: [-36, -64, 78, 72], poljeP: [-36, -68, 118, 82],
+    okostje: { kolk: 17.8, ra: 0, rb: 0.75, rama: [-5.5, -13], scit: [15, -6], kolkA: [-2.8, 0], kolkB: [3.4, 0] },
+    deli: {
+      telo: { izrez: [46, 62, 444, 524], sklep: [290, 540] },
+      scit: { izrez: [686, 44, 294, 560], sklep: [833, 325], vecji: 0.82 },
+      roka: { izrez: [44, 652, 376, 326], sklep: [110, 840], vecji: 0.95 },
+      nogaA: { izrez: [506, 662, 194, 304], sklep: [580, 725], koleno: 815, glezenj: 895, tla: 960, debelo: 114, vecji: 1.12 },
+      nogaB: { izrez: [784, 662, 196, 304], sklep: [848, 725], koleno: 815, glezenj: 895, tla: 960, debelo: 114, vecji: 1.12 },
+    },
+    sloji: [['noga', 'nogaB', 'kolkB', 'b'], ['noga', 'nogaA', 'kolkA', 'a'], ['telo', 'telo'], ['scit', 'scit', 'scit'], ['ud', 'roka', 'rama', 'rb']],
+  },
 };

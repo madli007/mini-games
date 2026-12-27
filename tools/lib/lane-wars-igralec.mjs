@@ -1,5 +1,6 @@
 // LANE WARS — lane-wars-igralec.mjs: smiseln igralec za meritve ravnovesja (stolpi, nova doba, posebni napad, naložbe, obramba, skupine).
 import { UNITS, TOWERS, ERAS, sec } from '../../games/lane-wars/balance.js';
+import { unitsOf } from '../../games/lane-wars/mods.js';
 import { check } from '../../games/lane-wars/commands.js';
 import { value, specialHits, laneView, chooseLane } from '../../games/lane-wars/ai.js';
 
@@ -18,7 +19,7 @@ export const human = (side, seed, { what, group = 1, elite = [], smith = 'pehota
   return { think(st) {
     if (st.t < next) return [];
     next = st.t + 12 + (seed * 7 + st.t) % 13;
-    const me = st.sides[side], foe = st.sides[1 - side], E = ERAS[me.era], out = [], can = (c) => !check(st, { ...c, side }), put = (c) => { out.push({ ...c, side }); return out; };
+    const me = st.sides[side], foe = st.sides[1 - side], E = ERAS[me.era], units = unitsOf(me), out = [], can = (c) => !check(st, { ...c, side }), put = (c) => { out.push({ ...c, side }); return out; };
     const lanes = laneView(st, side), near = lanes.flatMap((v) => v.near), army = value([...me.units, ...me.queue]), threat = lanes.some((v) => v.threat);
     if (lanes.length > 1 && lane === 'izbira' && (threat || st.t - toAt >= sec(8))) { to = chooseLane(st, side, lanes); if (!threat) toAt = st.t; }
     const here = (s) => (lanes.length > 1 ? { units: s.units.filter((a) => a.lane === to), queue: s.queue.filter((a) => a.lane === to) } : s);
@@ -32,13 +33,13 @@ export const human = (side, seed, { what, group = 1, elite = [], smith = 'pehota
       if (!threat) return out;
     } else if (old >= 0 && !threat && me.gold >= TOWERS[k].cost * 20) return put({ t: 'sell', slot: old });
     if (!threat && army >= 0.8 * value(foe.units)) for (const c of [me.mine < 2 && st.t > sec(60) && st.t < sec(150) && { t: 'mine' }, me.smith[smith] < 3 && st.t > sec(120 + 50 * me.smith[smith]) && { t: 'smith', cls: smith }]) if (c) return can(c) ? put(c) : out;
-    const cheap = UNITS[E.units[0]].cost * 20;
+    const cheap = UNITS[units[0]].cost * 20;
     if (go) { if (me.gold < cheap && group > 1) go = false; } else if (threat || me.gold >= group * cheap) go = true;
     if (!go) return out;
-    let u = E.units[what === 'mesano' ? pickMix(here(me), here(foe)) : what[n % what.length]];
-    if (elite.includes(me.era) && !threat && n % 4 === 3 && (since || me.units.length >= 1)) { u = E.units[3]; since ||= st.t; if (st.t - since > sec(40)) { n++; since = 0; } }   // začeto varčevanje prekine samo nevarnost
-    if (threat && !can({ t: 'train', u })) u = E.units.slice(0, 3).find((x) => can({ t: 'train', u: x })) || u;
-    if (can({ t: 'train', u })) { put({ t: 'train', u, lane: to }); n++; since = 0; if (UNITS[u].elite) bought[u] = (bought[u] || 0) + 1; }
+    let u = units[what === 'mesano' ? pickMix(here(me), here(foe)) : what[n % what.length]];
+    if (elite.includes(me.era) && !threat && n % 4 === 3 && (since || me.units.length >= 1)) { u = units[3]; since ||= st.t; if (st.t - since > sec(40)) { n++; since = 0; } }   // začeto varčevanje prekine samo nevarnost
+    if (threat && !can({ t: 'train', u })) u = units.slice(0, 3).find((x) => can({ t: 'train', u: x })) || u;
+    if (can({ t: 'train', u })) { put({ t: 'train', u, lane: to }); n++; since = 0; bought[u] = (bought[u] || 0) + 1; }
     return out;
   } };
 };

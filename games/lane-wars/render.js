@@ -1,6 +1,6 @@
 // LANE WARS — render.js: pogled od strani (moja baza levo): kamera po stezi, izris stanja, stresljaj, zaustavitev ob velikem udarcu in zemljevidek z močjo vojsk.
 import { RULES as R, UNITS, SPECIALS } from './balance.js';
-import { unitOf, towerOf } from './mods.js';
+import { unitOf, unitsOf, towerOf } from './mods.js';
 import { createSprites, createPen, ikoneIzSlik, naslikajIkono, isVehicle, COLORS, SIDES, FRAMES, INK } from './sprites.js';
 import { createScene } from './scene.js';
 import { createFx, STYLE } from './fx.js';
@@ -11,7 +11,7 @@ import { LIKI } from './art/liki.js';
 import { STOLPI } from './art/stolpi.js';
 import { ERAS, TPS } from './balance.js';
 import { power } from './stats.js';
-import { front } from './sim.js';
+import { front, furious, netted } from './sim.js';
 
 const MS = 1000 / TPS;                                // ms na korak simulacije
 const VRH = (W, H) => (H < 330 && W >= 560 ? 56 : W >= 800 ? 70 : 104);      // koliko bojišča zgoraj prekriva vrstica z bazama (--top v game.css)
@@ -22,7 +22,7 @@ export function createView(cv, { calm = false, slike = () => true, izberi = () =
   const odmiki = new Map();                              // ključ enote → prikazni odmik nazaj (enot lika), da se široki liki ne prekrivajo
   const prev = new Map(), seen = new Map(), lunge = new Map(), flash = new Map(), izstrel = new Map();   // ključ enote → prejšnji x · { x, y, u, side } · korak udarca · čas zadetka · korak udarca, za katerega je izstrelek že v zraku
   const gib = createGibalec((u, side, key, drza) => sp.risba(key && `${u}${side}${key}`, poljeZa(LIKI[u], key), (q) => narisi(q, LIKI[u], lutke.deli(u, side), drza())), { calm });
-  const risan = (u) => slike() && lutke.ima(u), nalozeno = new Set();
+  const risan = (u) => slike() && lutke.ima(u), nalozeno = new Map();                  // stran:doba:ljudstvo → { side, units }
   let vrsta = [];                                       // še nepripravljene sličice
   let W = 0, H = 0, WW = 0, gy = 0, k = 1, pad = 150, cam = 0, follow = true, drag = null;
   // Steze od zgoraj navzdol: dolžina v simulaciji in višina tal; gy je višina tal pod bazo. MH = višina zemljevidka, camY = navpični premik, kadar steze ne gredo na zaslon.
@@ -43,18 +43,20 @@ export function createView(cv, { calm = false, slike = () => true, izberi = () =
       const prosto = Math.max(0, dno - y0 - razmik * (n - 1)); maxY = Math.max(0, y0 + razmik * (n - 1) - dno);
       steze.forEach((s, i) => { s.gy = Math.round(y0 + prosto * 0.7 + razmik * i); }); gy = Math.round((steze[0].gy + steze[n - 1].gy) / 2 + (n % 2 ? 0 : 26 * k));
     }
-    pad = 108 * k + 10; camY = Math.min(camY, maxY); fx.tla = steze.map((s) => s.gy); fx.scale = k; sp.setScale(k * d); vrsta = []; for (const e of nalozeno) ogrej(e); scene.resize({ W, WW, gy: steze[0].gy, steze: steze.map((s) => s.gy), visina: razmik, H: H + maxY, k, scale: Math.min(1.5, d) }); clamp();
+    pad = 108 * k + 10; camY = Math.min(camY, maxY); fx.tla = steze.map((s) => s.gy); fx.scale = k; sp.setScale(k * d); vrsta = []; for (const e of nalozeno.values()) ogrej(e); scene.resize({ W, WW, gy: steze[0].gy, steze: steze.map((s) => s.gy), visina: razmik, H: H + maxY, k, scale: Math.min(1.5, d) }); clamp();
   }
   /** Sličice likov dobe pripravi vnaprej, po malem na okvir, da prvi boj ne zastane. */
-  function ogrej(era) { for (const side of [0, 1]) for (const u of ERAS[era].units) if (risan(u)) for (const len of new Set(steze.map((s) => s.len))) vrsta.push(...gib.ogrej(u, side, UNITS[u].speed / len * (WW - 2 * pad) / k * TPS)); }
+  function ogrej({ side, units }) { const speed = (u) => (cur ? unitOf(cur.sides[side], u) : UNITS[u]).speed; for (const u of units) if (risan(u)) for (const len of new Set(steze.map((s) => s.len))) vrsta.push(...gib.ogrej(u, side, speed(u) / len * (WW - 2 * pad) / k * TPS)); }
   /** Slike dobe: liki, baza in stolpa; ko so tu, dobijo tudi gumbi ikone iz istih delov. */
-  function nalozi(era) {
-    const { units, towers } = ERAS[era]; lutke.pripraviBazo(era); for (const t of towers) stolp(t);
-    lutke.pripravi(units).then((n) => { if (n) ogrej(era); for (const u of units) if (lutke.ima(u)) for (const s of [0, 1]) vrsta.push(() => naslikajIkono('unit', u, s, LIKI[u].polje, (q) => narisi(q, LIKI[u], lutke.deli(u, s), mirovanje(u, LIKI[u].okostje, 0)))); });
+  function nalozi(era, e) {
+    lutke.pripraviBazo(era); for (const t of ERAS[era].towers) stolp(t);
+    ikone(e.units).then(() => ogrej(e));
   }
+  /** Naloži like in jim nariše ikone za gumbe in kartice (obe strani). */
+  const ikone = (units) => lutke.pripravi(units).then(() => { for (const u of units) if (lutke.ima(u)) for (const s of [0, 1]) vrsta.push(() => naslikajIkono('unit', u, s, LIKI[u].polje, (q) => narisi(q, LIKI[u], lutke.deli(u, s), mirovanje(u, LIKI[u].okostje, 0)))); });
   /** Slike naslednje dobe prenese prej, da se ob prehodu ne pokaže klasična grafika. */
-  function vnaprej(era) { if (!ERAS[era] || !slike()) return;   // doba se je med čakanjem lahko že zamenjala
-    const { units, towers } = ERAS[era]; scene.pripravi(era); lutke.pripravi(units); lutke.pripraviBazo(era); for (const t of towers) stolp(t); }
+  function vnaprej(era, units) { if (!ERAS[era] || !slike()) return;   // doba se je med čakanjem lahko že zamenjala
+    const { towers } = ERAS[era]; scene.pripravi(era); lutke.pripravi(units); lutke.pripraviBazo(era); for (const t of towers) stolp(t); }
   const stolp = (t) => lutke.pripraviStolp(t).then((n) => { if (n) for (const s of [0, 1]) vrsta.push(() => naslikajIkono('tower', t, s, POLJE_STOLPA, (q) => { q.save(); q.beginPath(); q.rect(-24, -46, 80, 88); q.clip(); narisiStolp(q, STOLPI[t], lutke.stolp(t, s), stolpGib(STOLPI[t], STRELJA)); q.restore(); })); });
   const clamp = () => { cam = Math.max(0, Math.min(WW - W, cam)); };
   new ResizeObserver(resize).observe(cv); resize();
@@ -89,7 +91,10 @@ export function createView(cv, { calm = false, slike = () => true, izberi = () =
   /** Pred korakom simulacije: položaji za gladek prehod med koraki. */
   function before(st) { cur = st;
     if (steze.length !== st.lanes.length || steze.some((s, l) => s.len !== st.lanes[l].len)) { steze = st.lanes.map((l) => ({ len: l.len, gy: 0 })); resize(); }
-    for (const s of st.sides) if (slike() && !nalozeno.has(s.era)) { nalozeno.add(s.era); nalozi(s.era); for (const w of s.towers) if (w) stolp(w.k); if (ERAS[s.era + 1]) setTimeout(() => vnaprej(s.era + 1), 6000); }
+    st.sides.forEach((s, side) => {
+      const key = `${side}:${s.era}:${s.faction || ''}`; if (!slike() || nalozeno.has(key)) return;
+      const e = { side, units: unitsOf(s) }; nalozeno.set(key, e); nalozi(s.era, e); for (const w of s.towers) if (w) stolp(w.k); if (ERAS[s.era + 1]) { const n = s.era + 1, units = unitsOf(s, n); setTimeout(() => vnaprej(n, units), 6000); }
+    });
     ikoneIzSlik(slike());
     prev.clear(); st.sides.forEach((s, i) => s.units.forEach((u) => prev.set(key(i, u.id), u.x))); }
 
@@ -109,9 +114,11 @@ export function createView(cv, { calm = false, slike = () => true, izberi = () =
         flash.set(id, now); const y = p.y - (UNITS[p.u].elite ? 66 : 42) * k;
         if (e.splash) continue;
         if (e.strong || e.charge) fx.spark(now, p.x, y + 16 * k, '#ffe14d', 6); else if (e.field || e.shield) fx.spark(now, p.x, y + 16 * k, '#8ff3ff', 4);
-        const [s, col, size] = e.charge ? [' zalet', '#ffb03a', 17] : e.strong ? ['!', '#ffe14d', 16] : e.field ? [' polje', '#9ff5ff', 12] : e.shield ? [' ščit', '#a9e4ff', 12] : e.cover ? [' kritje', '#dbe8b0', 12] : ['', '#fff', 12];
+        const [s, col, size] = e.charge ? [' zalet', '#ffb03a', 17] : e.strong ? ['!', '#ffe14d', 16] : e.field ? [' polje', '#9ff5ff', 12] : e.shield ? [' ščit', '#a9e4ff', 12] : e.thorns ? [' odboj', '#d9c4ff', 12] : e.pierce ? [' prebod', '#a5f2ea', 12] : e.rage ? [' bes', '#ff9d5c', 14] : e.cover ? [' kritje', '#dbe8b0', 12] : ['', '#fff', 12];
         fx.text(now, p.x + (Math.random() - 0.5) * 16, y, e.dmg + s, col, size);
-      } else if (e.e === 'death' && p) {
+      } else if (e.e === 'heal' && p) { fx.text(now, p.x, p.y - 44 * k, '+' + e.hp, '#8df09a', 12); fx.spark(now, p.x, p.y - 26 * k, '#8df09a', 2); }
+      else if (e.e === 'death' && p) {
+        if (e.loot) fx.text(now, p.x, p.y - 58 * k, `plen +${e.loot}`, '#ffd45e', 15);
         const big = UNITS[e.u].elite, car = isVehicle(e.u); if (risan(e.u)) fx.padec(now, p.x, p.y, (ms) => gib.padec(e.u, e.side, ms), e.side, gib.trajanjePadca); else fx.fall(now, p.x, p.y, sp.unit(e.u, e.side, 'mir', 0), e.side, car); fx.dust(now, p.x, p.y, big ? 8 : 3);
         if (car || big) { fx.boom(now, p.x, p.y - 18 * k, 34 * k, big); if (big) { quake(now, 5); hold(now, 70); } }
       } else if (e.e === 'base') {
@@ -132,6 +139,7 @@ export function createView(cv, { calm = false, slike = () => true, izberi = () =
     c.save(); if (gone) { c.beginPath(); c.rect(-50, -50, WW + 100, gy + 50 + 4 * k); c.clip(); }
     c.translate(x + j, gy + gone * 130 * k); c.scale(dir * k, k); if (gone) c.rotate(-0.12 * gone); const slika = slike() && lutke.baza(s.era, i); put(slika || sp.base(s.era, i));
     line(-8, -176, -8, -206, 3, INK); c.fillStyle = COLORS[i]; c.beginPath(); c.moveTo(-8, -206); const wv = calm ? 0 : Math.sin(now / 260) * 3; c.quadraticCurveTo(10, -206 + wv, 26, -199 - wv); c.quadraticCurveTo(10, -192 + wv, -8, -190); c.fill(); c.strokeStyle = INK; c.lineWidth = 1.5; c.stroke();
+    if (s.faction) { c.save(); c.translate(25, -150); c.scale(dir, 1); put(sp.znak(s.faction)); c.restore(); }      // barva strani ostane na zidu in zastavi
     if (q < 0.66) crack(36, -92, 1); if (q < 0.33) { crack(4, -132, -1); crack(74, -64, 1); }
     c.restore();
     if (gone >= 1) return;
@@ -214,6 +222,8 @@ export function createView(cv, { calm = false, slike = () => true, izberi = () =
     c.save(); c.translate(x + (!nov && tau !== null && tau > -50 && tau < 90 ? (i ? -4 : 4) * k : 0), y - bob); c.scale(i ? -k : k, k); if (sunek) { c.translate(-4 * sunek, 0); c.rotate(-0.12 * sunek); } put(e);
     if (now - (flash.get(id) ?? -1e9) < 80) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.7; put(e); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
     if (u.sh > 0) { c.globalAlpha = 0.15 + 0.45 * u.sh / d.traits.polje; c.strokeStyle = '#8ff3ff'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, d.elite ? -38 : -22, d.elite ? 46 : 27, d.elite ? 48 : 32, 0, 0, 7); c.stroke(); c.globalAlpha = 1; }
+    if (furious(d, u)) for (let n = 0; n < 5; n++) { const z = calm ? 0.4 : (now / 520 + n * 0.23 + u.id * 0.3) % 1; c.globalAlpha = 0.8 * (1 - z); ball((n - 2) * (d.elite ? 13 : 7), -4 - z * (d.elite ? 60 : 40), (d.elite ? 6 : 4) * (1 - z * 0.6), n % 2 ? '#ffb03a' : '#ff5a2a'); c.globalAlpha = 1; }
+    if (netted(u, cur.t)) { const w = d.elite ? 40 : 20, h = d.elite ? 74 : 48; for (const [lw, col] of [[3, '#15171d90'], [1.4, '#f1e3bf']]) for (let n = -2; n <= 2; n++) { line(-w + (n + 2) * w * 0.3, -2, n * w * 0.24 + w * 0.5, -h, lw, col); line(w - (n + 2) * w * 0.3, -2, n * w * 0.24 - w * 0.5, -h, lw, col); } }
     if (d.traits?.kritje && u.still) for (const [a, b] of [[14, 0], [24, 0], [19, -8]]) { round(a - 6, b - 8, 13, 9, 4, INK); round(a - 5, b - 7, 11, 7, 3, '#b7a676'); }
     c.restore();
     const top = y - (d.elite ? (u.u === 'mech' ? 100 : 92) : 58) * k, w = d.elite ? 44 : 26, q = Math.min(1, Math.max(0, u.hp / d.hp));
@@ -223,7 +233,7 @@ export function createView(cv, { calm = false, slike = () => true, izberi = () =
 
   /** Odmiki nazaj po vrsti od čela: elita (naslikana) potrebuje prostor pred nasprotnikom in za seboj. Samo za prikaz. */
   function razmakni(s, i, l, foe, dt) {
-    const { len } = steze[l], pot = s.units.filter((u) => u.lane === l).sort((a, b) => b.x - a.x), sirok = (u) => (!risan(u.u) ? 0 : UNITS[u.u].elite ? (isVehicle(u.u) || u.u === 'top' ? 32 : 22) : isVehicle(u.u) ? 9 : 0), blizu = foe && pot.length && len - foe.x - pot[0].x < 1400; let dod = blizu ? sirok(foe) : 0;
+    const { len } = steze[l], pot = s.units.filter((u) => u.lane === l).sort((a, b) => b.x - a.x), sirok = (u) => (!risan(u.u) ? 0 : UNITS[u.u].elite ? (isVehicle(u.u) ? 32 : 22) : isVehicle(u.u) ? 9 : u.u === 'konjenik' ? 12 : 0), blizu = foe && pot.length && len - foe.x - pot[0].x < 1400; let dod = blizu ? sirok(foe) : 0;
     pot.forEach((u, n) => {
       if (n && pot[n - 1].x - u.x < 900) dod = Math.min(120, dod + Math.max(sirok(u), sirok(pot[n - 1]) * 1.4));
       const id = key(i, u.id), cilj = (UNITS[u.u].elite ? 18 : 7) + dod * Math.min(1, u.x / 1500), z = odmiki.get(id) ?? cilj;
@@ -308,6 +318,8 @@ export function createView(cv, { calm = false, slike = () => true, izberi = () =
 
   return {
     before, events, draw,
+    /** Pripravi ikone enot, ki jih v partiji (še) ni, na primer za kartico ljudstva v meniju. */
+    pripraviIkone(units) { if (slike()) ikone(units); },
     /** Steza, ki jo je izbral igralec; kamera spet sledi boju na njej. */
     izbrana(l) { izbrana = l; follow = true; },
     /** Igralec je preklopil med slikami in klasično grafiko. */

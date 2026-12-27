@@ -4,9 +4,10 @@ import { createPen, INK } from './sprites.js';
 /** Orožje enote ali stolpa → videz izstrelka in zvok. Kar ni našteto, se bije od blizu. */
 export const STYLE = {
   pracar: 'kamen', lokostrelec: 'puscica', musketir: 'krogla', top: 'bomba', grenadir: 'granata', pesak: 'sled', ostrostrelec: 'sled', vozilo: 'sled', tank: 'bomba', laser: 'zarek', mech: 'zarek',
+  plug: 'sled', ribic: 'mreza', harpunar: 'harpuna', ladijski: 'bomba', potapljac: 'mreza', ionar: 'zarek', motorist: 'sled',
   kamnomet: 'kamen', skalomet: 'skala', strelnica: 'puscica', katapult: 'skala', musketni: 'krogla', moznar: 'granata', strojnica: 'sled', havbica: 'bomba', laserski: 'zarek', ionski: 'zarek',
 };
-const SHOT = { kamen: [240, 24], skala: [300, 46], puscica: [240, 20], krogla: [120, 0], bomba: [190, 10], granata: [260, 44], sled: [90, 0], zarek: [170, 0] };   // trajanje, lok
+const SHOT = { kamen: [240, 24], skala: [300, 46], puscica: [240, 20], krogla: [120, 0], bomba: [190, 10], granata: [260, 44], sled: [90, 0], zarek: [170, 0], mreza: [240, 30], harpuna: [160, 4] };   // trajanje, lok
 const MAX = 260;
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -32,7 +33,7 @@ export function createFx({ calm = false } = {}) {
     shot(now, a, b, style, trajanje) {
       const [d0, arc] = SHOT[style], d = trajanje ?? d0; add({ k: 'shot', a, b, s: style, t: now, d, arc: arc * k });
       if (style === 'krogla' || style === 'bomba') { for (let i = 0; i < (calm ? 1 : 3); i++) api.smoke(now, a[0] + Math.sign(b[0] - a[0]) * rand(4, 14) * k, a[1], rand(3, 6) * k, '#e6e2da', 600); }
-      if (style !== 'kamen' && style !== 'skala' && style !== 'puscica' && style !== 'granata') add({ k: 'muzzle', x: a[0], y: a[1], col: style === 'zarek' ? '#8ff3ff' : '#ffd65a', t: now, d: 90 });
+      if (style !== 'kamen' && style !== 'skala' && !['puscica', 'granata', 'mreza', 'harpuna'].includes(style)) add({ k: 'muzzle', x: a[0], y: a[1], col: style === 'zarek' ? '#8ff3ff' : '#ffd65a', t: now, d: 90 });
     },
     boom(now, x, y, r, big) {
       add({ k: 'boom', x, y, r, t: now, d: big ? 460 : 300 });
@@ -74,6 +75,8 @@ export function createFx({ calm = false } = {}) {
     if (p.s === 'zarek') { c.globalAlpha = 1 - q; line(x0, y0, x1, y1, 7 * k * (1 - q) + 1, '#46c9e8'); line(x0, y0, x1, y1, 2.5 * k, '#fff'); c.globalAlpha = 1; return; }
     const [a, b] = P(Math.max(0, q - 0.12));
     if (p.s === 'puscica') { const g = Math.atan2(y - b, x - a); at(x, y, g, () => { line(-14 * k, 0, 6 * k, 0, 4 * k, INK); line(-14 * k, 0, 6 * k, 0, 2 * k, '#f3e6c0'); }); return; }
+    if (p.s === 'harpuna') { const g = Math.atan2(y - b, x - a); at(x, y, g, () => { line(-24 * k, 0, 6 * k, 0, 5.5 * k, INK); line(-24 * k, 0, 4 * k, 0, 3 * k, '#c9ccd2'); line(0, -5 * k, 9 * k, 0, 4 * k, INK); line(0, 5 * k, 9 * k, 0, 4 * k, INK); line(0, -5 * k, 9 * k, 0, 2 * k, '#fff'); line(0, 5 * k, 9 * k, 0, 2 * k, '#fff'); }); return; }
+    if (p.s === 'mreza') { const r = (4 + 9 * q) * k; at(x, y, q * 5, () => { for (const [w, col] of [[3.4, INK], [1.5, '#f1e3bf']]) { for (let n = 0; n < 6; n++) { const e = n * Math.PI / 3; line(0, 0, r * Math.cos(e), r * Math.sin(e), w, col); line(r * 0.75 * Math.cos(e), r * 0.75 * Math.sin(e), r * 0.75 * Math.cos(e + Math.PI / 3), r * 0.75 * Math.sin(e + Math.PI / 3), w, col); } } }); return; }
     if (p.s === 'sled' || p.s === 'krogla') { const [d, e] = P(Math.max(0, q - 0.35)); line(d, e, x, y, 3 * k, '#ffe28a'); ball(x, y, 2.6 * k, '#fff'); return; }
     const r = { kamen: 4, skala: 8, bomba: 6, granata: 5.5 }[p.s] * k; ball(x, y, r + 1.5, INK); ball(x, y, r, p.s === 'kamen' || p.s === 'skala' ? '#c5cad2' : '#3a3f4a'); ball(x - r * 0.3, y - r * 0.3, r * 0.35, '#fff9');
   }

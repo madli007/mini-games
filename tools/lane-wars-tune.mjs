@@ -1,13 +1,15 @@
 // Lane wars: ravnovesje — boti proti botom v enem procesu (matrika osebnosti in težavnosti, enovrstne vojske, trikotnik, trajanje, moč enot).
 //   node tools/lane-wars-tune.mjs            poln zagon (~2 min)
 //   node tools/lane-wars-tune.mjs --hitro    manj partij (~40 s)
-//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,igralec,enote,nalozbe,dnevni,zemljevidi,hash   samo izbrani sklopi (hash = samo spodnja vrstica) · --seme 1 · --n 1.5 (faktor števila partij) · --zemljevid prelazi (sklop zemljevidi samo za enega)
+//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,igralec,enote,nalozbe,dnevni,zemljevidi,ljudstva,hash   samo izbrani sklopi (hash = samo spodnja vrstica; ljudstva še --pari, --enote ali --ponavljanje za en del) · --seme 1 · --n 1.5 (faktor števila partij) · --zemljevid prelazi (sklop zemljevidi samo za enega)
 import { RULES as R, UNITS, TOWERS, ERAS, sec } from '../games/lane-wars/balance.js';
 import { createState, step, spawn, hashState } from '../games/lane-wars/sim.js';
 import { check } from '../games/lane-wars/commands.js';
 import { createAi, playMatch, value, PERSONAS, LEVELS } from '../games/lane-wars/ai.js';
 import { dailyOf, dailyScore } from '../games/lane-wars/daily.js';
 import { MAPS, mapOpts } from '../games/lane-wars/maps.js';
+import { FACTIONS, FACTION_IDS } from '../games/lane-wars/factions.js';
+import { unitsOf } from '../games/lane-wars/mods.js';
 import { human, bought as elites } from './lib/lane-wars-igralec.mjs';
 import { opravilo } from './lib/napredek.mjs';
 
@@ -100,21 +102,22 @@ if (on('tezavnost')) {
   }
 }
 
-if (on('vzorci')) {
   /* »Igralec«, ki ves čas ponavlja isti vrstni red enot (0 pehota, 1 strelec, 2 oklep, 3 elita): nova doba takoj, napad pri dveh enotah, brez stolpov.
      Ujame prevladujočo taktiko, ki je AI-ji med seboj ne pokažejo (najdeno v fazi 02: sama elita je premagala Težko v 100 %). */
   // smith: razredi, v katere vlaga (najprej rudnik do 2:00, nato kovačnica od 1:30 naprej), če nasprotnik ni pred bazo.
-  const bot = (side, seq, smith) => { let n = 0; return { think(st) {
-    const out = [], E = ERAS[st.sides[side].era], safe = !st.sides[1 - side].units.some((u) => u.x > 6500);
+  // own: namesto seq v vsaki dobi enota ljudstva (izmenično z enotami iz seq, če jih je kaj).
+  const bot = (side, seq, smith, own) => { let n = 0; return { think(st) {
+    const out = [], units = unitsOf(st.sides[side]), safe = !st.sides[1 - side].units.some((u) => u.x > 6500);
     if (smith && safe) for (const c of [st.t < sec(120) && { t: 'mine', side }, st.t > sec(90) && smith.map((cls) => ({ t: 'smith', side, cls })).find((x) => st.sides[side].smith[x.cls] < 3)]) {
       if (!c) continue; const why = check(st, c); if (!why) return [c]; if (why === 'Premalo zlata' && st.sides[side].units.length > 2) return [];
     }
     if (!check(st, { t: 'evolve', side })) return [{ t: 'evolve', side }];
     if (st.sides[1 - side].units.length > 1 && !check(st, { t: 'special', side })) out.push({ t: 'special', side });
-    const c = { t: 'train', side, u: E.units[seq[n % seq.length]] };
+    const list = own ? [units.findIndex((u) => UNITS[u].faction), ...seq] : seq, c = { t: 'train', side, u: units[list[n % list.length]] };
     if (!check(st, c)) { out.push(c); n++; }
     return out;
   } }; };
+if (on('vzorci')) {
   const S = { pehota: [0], strelec: [1], oklep: [2], elita: [3], 'elita+strelec': [3, 1], 'oklep+strelec': [2, 1], 'oklep+2 strelca': [2, 1, 1], 'pehota+strelec': [0, 1], 'vse po vrsti': [2, 1, 0, 3] };
   for (const [lv, max] of [['srednje', 75], ['tezko', 50]]) {
     const smart = { 'pehota+kov.': [[0], ['pehota']], 'oklep+kov.': [[2], ['oklep']], 'elita+kov.': [[3], ['oklep']], 'oklep+strelec+kov.': [[2, 1], ['oklep', 'strelec']] };
@@ -201,10 +204,40 @@ if (on('zemljevidi')) {
   }
 }
 
+if (on('ljudstva')) {
+  // Ljudstva med seboj in proti »brez«, na eni stezi in na Treh prelazih; strani in osebnosti se menjajo. Privzeto 414 partij na par (šum ± 2,5 točke), vedno mnogokratnik 18, da se vse kombinacije osebnosti in strani zvrstijo enako pogosto.
+  const n = Math.max(1, Math.round(414 * Q / 18)) * 18, opp = [[0, 1], [0, 2], [1, 2], [0, null], [1, null], [2, null]].map((p) => p.map((i) => (i === null ? null : FACTION_IDS[i]))), nm = (f) => (f ? FACTIONS[f].name : 'brez');
+  const from = (map, a, b) => (i) => createState(mapOpts(map, { seed: i + 1, factions: i % 2 ? [b, a] : [a, b] })), good = (r) => r.every((x) => x[1] >= 45 && x[1] <= 55), show = (r) => r.map((x) => x.join(' ')).join(' · ');
+  const vs = (lv) => [(s, k, i) => createAi(s, types[(i >> 1) % 3], lv, k), (s, k, i) => createAi(s, types[Math.floor(i / 6) % 3], lv, k)], w = { what: 'mesano', smith: 'oklep', elite: [1, 2] };
+  for (const map of args.includes('--enote') || args.includes('--ponavljanje') ? [] : ['ena', 'prelazi']) {
+    if (arg('zemljevid') && arg('zemljevid') !== map) continue;
+    // Meja velja za skupni izid obeh težavnosti (polovica partij na Srednje, polovica na Težko); posamezna težavnost je izpisana za občutek, ker se AI-ja razlikujeta.
+    const lvs = fast ? ['tezko'] : ['srednje', 'tezko'], by = lvs.map((lv) => opp.map(([a, b]) => [`${nm(a)}:${nm(b)}`, rate(...vs(lv), n, from(map, a, b))]));
+    const both = by[0].map(([k], i) => [k, Math.round(by.reduce((x, r) => x + r[i][1], 0) / by.length)]); row(good(both), `${MAPS[map].name}, AI`, show(both), '45–55');
+    lvs.forEach((lv, i) => console.log(`   samo ${LEVELS[lv].name}: ${show(by[i])}`));
+    const r = opp.map(([a, b]) => [`${nm(a)}:${nm(b)}`, rate((s, k) => human(s, k, w), (s, k) => human(s, k, w), n, from(map, a, b))]); row(good(r), `${MAPS[map].name}, smiseln igralec`, show(r), '45–55');
+  }
+  if (!args.includes('--pari') && !args.includes('--ponavljanje')) {
+    // Vsaka svoja enota posebej: isto ljudstvo z njo proti istemu, ki ima na njenem mestu navadno. Partija se začne v dobi enote (zlato kot v dnevnem izzivu), da enota res odloča.
+    const plain = ERAS.map((e) => e.units), bonus = (f) => ({ ...FACTIONS[f], eras: plain });
+    const own = FACTION_IDS.flatMap((f) => { const all = FACTIONS[f].eras; FACTIONS[f + '-navadno'] = bonus(f); const r = FACTIONS[f].own.map((u) => {
+      const e = UNITS[u].era, el = UNITS[u].elite, m = Math.max(6, Math.round(300 * Q)), h = { ...w, elite: el ? [e] : [] }; elites[u] = 0;
+      const gold = [{ target: 'pravila', stat: 'startGold', mul: Math.round(100 * UNITS[plain[e][0]].cost / 50) }], start = (i) => createState({ era: e, mods: [gold, gold], factions: i % 2 ? [f + '-navadno', f] : [f, f + '-navadno'] });
+      FACTIONS[f].eras = plain.map((l) => l.map((x) => (x === UNITS[u].for ? u : x)));
+      const a = rate((s, k) => human(s, k, h), (s, k) => human(s, k, h), m, start), n = elites[u] / m, b = rate(...vs('tezko'), m, start); return [u, a, b, n.toFixed(1)]; }); FACTIONS[f].eras = all; delete FACTIONS[f + '-navadno']; return r; });
+    row(own.every((x) => Math.min(x[1], x[2]) >= 45 && x[3] > 0), 'Svoja enota proti navadni na istem mestu (igralec · AI · kupljena na partijo)', own.map((x) => `${x[0]} ${x[1]}·${x[2]}·${x[3]}×`).join(' | '), '≥ 50 (šum ± 3), kupljena');
+  }
+  if (!args.includes('--pari') && !args.includes('--enote')) {
+    const rep = FACTION_IDS.flatMap((f) => [['sama', []], ['+strelec', [1]], ['+oklep', [2]]].map(([t, seq]) => [`${nm(f)} ${t}`, rate((s) => bot(s, seq, null, true), (s, k, i) => createAi(s, types[(i >> 1) % 3], 'tezko', k), 100 * Q, from('ena', f, null))]));
+    row(rep.every((x) => x[1] <= 50), 'Ponavljanje svoje enote proti Težko', show(rep), '≤ 50');
+    const os = FACTION_IDS.map((f) => [nm(f), rate((s) => bot(s, [2, 1]), (s, k, i) => createAi(s, types[(i >> 1) % 3], 'tezko', k), 200 * Q, from('ena', f, null))]); row(os.every((x) => x[1] <= 55), 'Oklep + strelec ljudstva proti Težko', show(os), '≤ 55 (brez ljudstva 52)');
+  }
+}
+
 if (on('enote')) {
   // Težko brez ene enote proti Težko z vsemi: čez 50 % pomeni, da enota škodi tistemu, ki jo kupuje.
   // Enota, ki je AI skoraj ne kupi, se tako ne da izmeriti (rezultat je samo šum), zato je izpisana posebej.
-  const all = Object.keys(UNITS), out = [], bought = {}, before = games;
+  const all = Object.keys(UNITS).filter((u) => !UNITS[u].faction), out = [], bought = {}, before = games;
   const seen = (a) => ({ think(st) { const c = a.think(st); for (const x of c) if (x.t === 'train') bought[x.u] = (bought[x.u] || 0) + 1; return c; } });
   for (const u of all) out.push([u, rate((s, k, i) => createAi(s, types[(i >> 1) % 3], 'tezko', k, { ban: [u] }), (s, k, i) => seen(createAi(s, types[(i >> 1) % 3], 'tezko', k)), 200 * Q)]);
   const per = (u) => (bought[u] || 0) / (games - before), rare = all.filter((u) => per(u) < 0.2), main = out.filter((x) => !rare.includes(x[0]));

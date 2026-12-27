@@ -2,6 +2,7 @@
 // Razred pove oblika: pehota je ozka in nagnjena naprej, strelec ima trikoten plašč in dolgo orožje, oklep je širok in oglat, elita je velika z zastavo.
 import { UNITS } from './balance.js';
 import { createBuildings } from './buildings.js';
+import { FACTIONS } from './factions.js';
 
 /** Stran 0 je svetla (modra), stran 1 temna (rdeča), da se ločita tudi v sivinah. */
 export const SIDES = [
@@ -140,14 +141,38 @@ function createFigures(pen) {
   };
   const beast = (w) => { legs4(w * 1.8, FUR2, -16, [-15, -9, 8, 13], 6); oval(-2, -22, 21, 13, FUR); oval(6, -28, 14, 12, FUR2); oval(20, -21, 9, 8, FUR2); arc(20, -28, 8, -0.2, 1.4, 3.5, '#fff6dc'); ball(23, -23, 1.5, '#ffb03a'); line(-22, -26, -30, -20 - 5 * w, 3, FUR2); };
 
-  return (u, w, s, t) => {
-    if (u === 'zver') return beast(w);
-    const d = UNITS[u];
-    if (elite[u]) elite[u](w, s, t); else if (armor[u]) armor[u](w, s, t); else (d.cls === 'strelec' ? shooter : infantry)(d.era, w, s, t);
+  // ---- enote ljudstev: risba zamenjane enote, en razločevalni del in znak ljudstva ----
+  const spike = (x, y, a, n, col) => at(x, y, a, () => poly([-3, 0, 0, -n, 3, 0], col)), gem = (x, y, h, col, lit) => { poly([x - 5, y, x - 3, y - h, x + 1, y - h - 5, x + 5, y], col); poly([x - 1, y, x + 1, y - h - 5, x + 5, y], lit); };
+  const extra = {
+    jezar: (s) => { for (let y = -33; y < -4; y += 7) spike(21 + 6 * s, y, 1.57, 9, '#e8dcc0'); for (const x of [-12, -5, 2]) spike(x, -34, -0.5, 9, '#4a3020'); },
+    oven: (s) => { arc(38 + 4 * s, -50, 9, 2.6, 7.6, 6, '#d9c08a'); arc(38 + 4 * s, -50, 3.5, 2.6, 7.6, 3.5, '#9c8250'); },
+    rudar: (s) => { ball(9, -43, 3.6, '#ffe14d'); at(8, -26, -1.1 + 1.6 * s, () => { line(0, 0, 20, 0, 3.5, WOOD); arc(12, 0, 11, -0.9, 0.9, 4, STONE); }); },
+    plug: () => { poly([26, -25, 43, -3, 26, -3], STONE); line(30, -18, 41, -4, 3, '#ffd45e'); },
+    golem: () => { gem(-9, -34, 13, '#7a5cc0', '#c3a6f2'); gem(-1, -44, 9, '#8f70d6', '#e2d2ff'); gem(16, -40, 12, '#7a5cc0', '#c3a6f2'); },
+    ribic: () => { poly([-9, -41, 14, -41, 3, -51], '#d9b46a'); for (let q = 0; q < 4; q++) { line(-17 + q * 5, -28, -14 + q * 5, -9, 1.4, '#f1e3bf'); line(-17, -26 + q * 5, 1, -24 + q * 5, 1.4, '#f1e3bf'); } },
+    harpunar: (s) => { line(8 - 4 * s, -25, 32 - 4 * s, -25, 3, STONE); poly([30 - 4 * s, -31, 42 - 4 * s, -25, 30 - 4 * s, -19], '#e9eef5'); },
+    ladijski: (s) => { for (const x of [-10, 12, 20]) line(x - 9 * s, -36, x - 9 * s, -17, 3.5, '#e6d3a3'); ball(37 - 9 * s, -31, 4, '#4fd6c8'); },
+    potapljac: () => { ball(2, -38, 10, '#c98a3a'); ball(5, -38, 5.5, '#23404a'); ball(6, -40, 1.8, '#dffbff'); },
+    ionar: (s) => { for (const y of [-31, -26, -21]) line(28 - 4 * s, y, 40 - 4 * s, y, 2.4, GLOW); line(28 - 4 * s, -31, 28 - 4 * s, -21, 3, STONE); },
+    lovec: () => { oval(1, -42, 9, 5, '#8d929c'); spike(-4, -43, -0.3, 9, '#6c717c'); spike(4, -44, 0.2, 9, '#6c717c'); oval(9, -41, 5, 3, '#8d929c'); },
+    stepar: () => { ball(1, -76, 8, FUR); line(-34, -30, -44, -14, 7, '#2b1d15'); line(-6, -58, -22, -72, 3, '#f2b632'); },
+    konjenik: () => { line(0, -46, -14, -56, 5, '#f2b632'); line(-14, -56, -20, -46, 4, '#f2b632'); arc(-14, -14, 9, 0.6, 3.4, 4, FUR2); },
+    motorist: (s, w) => { wheel(-14, 9, w); wheel(16, 9, w); round(-12, -19, 28, 7, 3, DARK); line(12, -18, 18, -28, 3, STONE); },
+    kiborg: () => { round(-10, -33, 14, 9, 4, IRON); ball(8, -39, 2.6, '#ff4a3a'); line(-7, -29, 1, -29, 2, '#f2b632'); },
   };
+  /** Znak ljudstva v krogu (tudi na bazi). */
+  const emblem = (id, x, y, r) => { const c = pen.ctx(); ball(x, y, r + 1.5, INK); ball(x, y, r, FACTIONS[id].color); c.save(); c.translate(x - r * 0.72, y - r * 0.72); c.scale(r * 0.072, r * 0.072); c.fillStyle = INK; c.fill(new Path2D(FACTIONS[id].znak)); c.restore(); };
+
+  const base = (u, w, s, t) => {
+    if (u === 'zver') return beast(w);
+    const d = UNITS[u], b = d.for || u;
+    if (elite[b]) elite[b](w, s, t); else if (armor[b]) armor[b](w, s, t); else (d.cls === 'strelec' ? shooter : infantry)(d.era, w, s, t);
+    if (d.for) { extra[u](s, w); emblem(d.faction, d.elite ? -12 : -7, d.elite ? -28 : -19, d.elite ? 7 : 5.5); }
+  };
+  return Object.assign(base, { emblem });
 }
 
-const VEHICLE = new Set(['vozilo', 'tank', 'top']);
+const VEHICLE = new Set(['vozilo', 'tank', 'top', 'plug', 'ladijski', 'motorist']);
 export const isVehicle = (u) => VEHICLE.has(u);
 
 /** Zbirka sličic pri danem merilu (px na enoto lika); vsaka je { img, x, y, w, h } v enotah lika. */
@@ -187,6 +212,8 @@ export function createSprites() {
     risba: (key, box, risba) => render(key, box, () => risba(t.c), 2, 0.9),
     base: (era, side) => render(`baza${era}${side}`, build.BASE_BOX, () => build.base(era, SIDES[side])),
     tower: (k, side, kick) => render(`stolp${k}${side}${kick}`, build.TOWER_BOX, () => build.tower(k, kick, SIDES[side])),
+    /** Ploščica z znakom ljudstva za bazo, središče v (0,0). */
+    znak: (id) => render('znak' + id, [-16, -16, 32, 32], () => figure.emblem(id, 0, 0, 11)),
     setScale(s) { if (s !== scale) { scale = s; cache = new Map(); } },
   };
 }

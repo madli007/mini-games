@@ -20,11 +20,12 @@ export const RULES = {
   shieldReach: 500,                 // Ščit varuje soborce tik ob nosilcu, tudi pred njim (tarča je vedno sprednja enota)
   splash: 50,                       // Eksplozija: % škode sosedom tarče
   fieldWait: sec(3), fieldFill: 20, // Polje: po 3 s brez zadetka se v 20 korakih obnovi
+  repairEvery: sec(1), pierceReach: 800, netSpeed: 50, netRest: 3,   // Popravilo na 1 s · Prebod do tako oddaljenega soborca · Mreža: % hitrosti hoje in vsak tretji korak brez priprave na udarec
   pressureAt: sec(300), pressureEvery: sec(30), pressureTower: 20, pressureBase: 60,
   end: sec(600),
   flagTouch: 200, flagNear: 700,    // zastava: kako blizu mora priti enota in v katerem polmeru jo nasprotnik še brani
   smithGain: 8, smithCost: [100, 150, 210],    // Kovačnica: % HP in škode razreda na stopnjo, velja tudi v poznejših dobah
-  mineGain: 1, mineCost: [90, 90, 90],        // Rudnik: zlata na sekundo na stopnjo; povrne se v približno 90 s
+  mineGain: 1, mineCost: [100, 100, 100],     // Rudnik: zlata na sekundo na stopnjo; povrne se v 100 s (90 je bilo na Težki preveč ugodno, faza 06)
   mineUntil: sec(300),                        // ob zaostritvi se izčrpa; naložbe, ki se do takrat ne bi povrnila, ni več mogoče kupiti
 };
 
@@ -33,8 +34,10 @@ export const BEATEN_BY = { oklep: 'pehota', strelec: 'oklep', pehota: 'strelec' 
 
 /* Lastnosti (traits): zalet = dolžina teka za dvojni prvi udarec · scit = % strela na soborca, ki ga prevzame nosilec ·
    eksplozija = polmer škode okoli tarče · kritje = % manj škode od strelcev, ko enota stoji · polje = obnovljiv ščit (HP) ·
-   ostro = meri najprej na strelce v dosegu. */
-export const TRAITS = { zalet: 'zalet', scit: 'ščit', eksplozija: 'eksplozija', kritje: 'kritje', polje: 'polje', ostro: 'ostro oko' };
+   ostro = meri najprej na strelce v dosegu · odboj = % škode, ki jo vrne napadalcu od blizu · popravilo = HP na sekundo soborcem ob sebi (velja najmočnejše) ·
+   mreza = koliko korakov je zadeti počasnejši · prebod = % škode naslednjemu v koloni · plen = dodatni % cene ubite enote · bes = % več škode pod polovico HP. */
+export const TRAITS = { zalet: 'zalet', scit: 'ščit', eksplozija: 'eksplozija', kritje: 'kritje', polje: 'polje', ostro: 'ostro oko',
+  odboj: 'odboj', popravilo: 'popravilo', mreza: 'mreža', prebod: 'prebod', plen: 'plen', bes: 'bes' };
 
 // dmg = škoda na udarec, cd = korakov med udarci, speed = na korak
 const P = { cls: 'pehota', build: sec(3), cd: 20, range: 300, speed: 57 };
@@ -62,6 +65,23 @@ export const UNITS = {
   laser: { name: 'Laserski strelec', era: 4, ...S, cost: 125, hp: 403, dmg: 132 },
   plazma: { name: 'Plazma ščitnik', era: 4, ...O, cost: 230, hp: 950, dmg: 104, traits: { polje: 300 } },
   mech: { name: 'Mech', era: 4, ...X, cost: 340, hp: 1208, dmg: 166, traits: { polje: 360 } },
+
+  // ---- enote ljudstev (factions.js): faction = kdo jo ima, for = enota, ki jo zamenja (isti razred in vloga, ena posebnost) ----
+  jezar: { name: 'Ježar', faction: 'gorjani', for: 'zelvar', era: 0, ...O, cost: 105, hp: 190, dmg: 14, traits: { odboj: 30 } },
+  oven: { name: 'Oklepni oven', faction: 'gorjani', for: 'vitez', era: 1, ...X, cost: 220, hp: 470, dmg: 48, traits: { odboj: 30 } },
+  rudar: { name: 'Rudar', faction: 'gorjani', for: 'grenadir', era: 2, ...O, cost: 170, hp: 455, dmg: 42, traits: { popravilo: 14 } },
+  plug: { name: 'Snežni plug', faction: 'gorjani', for: 'vozilo', era: 3, ...O, cost: 200, hp: 800, dmg: 68, traits: { odboj: 30 } },
+  golem: { name: 'Kristalni golem', faction: 'gorjani', for: 'plazma', era: 4, ...O, cost: 230, hp: 1230, dmg: 112, traits: { popravilo: 40 } },
+  ribic: { name: 'Ribič', faction: 'brodarji', for: 'pracar', era: 0, ...S, cost: 60, hp: 66, dmg: 20, range: 670, traits: { mreza: 20 } },
+  harpunar: { name: 'Harpunar', faction: 'brodarji', for: 'lokostrelec', era: 1, ...S, cost: 80, hp: 110, dmg: 30, traits: { prebod: 40 } },
+  ladijski: { name: 'Ladijski top', faction: 'brodarji', for: 'top', era: 2, ...X, cls: 'strelec', cost: 265, hp: 483, dmg: 88, cd: 40, range: 1000, speed: 44, traits: { prebod: 60 } },
+  potapljac: { name: 'Potapljač', faction: 'brodarji', for: 'ostrostrelec', era: 3, ...S, cost: 120, hp: 270, dmg: 88, range: 1050, traits: { mreza: 40 } },
+  ionar: { name: 'Ionski harpunar', faction: 'brodarji', for: 'laser', era: 4, ...S, cost: 125, hp: 403, dmg: 122, traits: { prebod: 50 } },
+  lovec: { name: 'Volčji lovec', faction: 'stepnjaki', for: 'kijas', era: 0, ...P, cost: 50, hp: 82, dmg: 14, traits: { plen: 10 } },
+  stepar: { name: 'Stepski jezdec', faction: 'stepnjaki', for: 'vitez', era: 1, ...X, cost: 220, hp: 423, dmg: 47, traits: { bes: 50 } },
+  konjenik: { name: 'Konjenik', faction: 'stepnjaki', for: 'sabljac', era: 2, ...P, cost: 80, hp: 210, dmg: 36, traits: { bes: 40 } },
+  motorist: { name: 'Motorist', faction: 'stepnjaki', for: 'pesak', era: 3, ...P, cost: 95, hp: 335, dmg: 57, traits: { plen: 10 } },
+  kiborg: { name: 'Kiborg jurišnik', faction: 'stepnjaki', for: 'droid', era: 4, ...P, cost: 110, hp: 465, dmg: 82, traits: { bes: 40 } },
 };
 
 // Prvi stolp dobe je hiter in šibek, drugi počasen z območjem (area = polmer).

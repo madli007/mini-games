@@ -2,9 +2,10 @@
 // Na zemljevidih z več stezami izbira še stezo (chooseLane); na eni stezi zato ne porabi nobenega dodatnega naključnega števila.
 // AI vidi isto kot igralec: enote, bazo, stolpe in dobo nasprotnika, ne pa njegovega zlata, izkušenj ali vrste.
 import { UNITS, ERAS, BEATS, BEATEN_BY, G, sec } from './balance.js';
-import { unitOf, towerOf, specialOf, ruleOf } from './mods.js';
+import { unitOf, unitsOf, towerOf, specialOf, ruleOf } from './mods.js';
 import { createState, step, front, pressure } from './sim.js';
 import { check, mineLate } from './commands.js';
+import { FACTIONS } from './factions.js';
 
 // wave = delež skupin, za katere najprej varčuje; towers = kdaj želi 1., 2. in 3. stolp · mine, smith = kdaj želi naslednjo stopnjo rudnika oziroma kovačnice
 export const PERSONAS = {
@@ -57,7 +58,7 @@ export function laneView(st, side) {
 export function chooseLane(st, side, view, jitter = () => 0) {
   const lost = view.filter((v) => v.threat);
   if (lost.length) return lost.reduce((a, b) => (value(b.near) - b.mine > value(a.near) - a.mine ? b : a)).lane;
-  const unit = UNITS[ERAS[st.sides[side].era].units[0]].cost, f = st.flag;
+  const unit = UNITS[unitsOf(st.sides[side])[0]].cost, f = st.flag;
   const score = (v) => (0.5 * Math.min(v.mine, 3 * unit) - v.theirs + Math.max(0, v.theirs - v.mine) * 2 * v.reach) / unit + (f?.lane === v.lane && f.owner !== side && st.t < sec(300) ? 1 : 0) + jitter(v.lane);
   return view.map((v) => [v.lane, score(v)]).reduce((a, b) => (b[1] > a[1] ? b : a))[0];
 }
@@ -69,16 +70,16 @@ export function createAi(side, persona, level, seed, opts = {}) {
   const ai = { side, persona, level, plan: null, planAt: 0, next: 1 + Math.floor(rnd() * 20), n: 0, spending: rnd() >= chance, lane: 0, laneAt: -1e9, evolveAt: 0, seen: [], lastId: 0 };
 
   function pick(st, threat) {
-    const me = st.sides[side], foe = st.sides[1 - side], era = ERAS[me.era], here = (l) => (st.lanes.length > 1 ? l.filter((a) => a.lane === ai.lane) : l);   // sestavo gleda na izbrani stezi
-    if (opts.only) return era.units.find((u) => UNITS[u].cls === opts.only[ai.n % opts.only.length] && !UNITS[u].elite);
-    let list = opts.ban ? era.units.filter((u) => !opts.ban.includes(u)) : era.units;
+    const me = st.sides[side], foe = st.sides[1 - side], units = unitsOf(me), lean = FACTIONS[me.faction]?.want, here = (l) => (st.lanes.length > 1 ? l.filter((a) => a.lane === ai.lane) : l);   // sestavo gleda na izbrani stezi
+    if (opts.only) return units.find((u) => UNITS[u].cls === opts.only[ai.n % opts.only.length] && !UNITS[u].elite);
+    let list = opts.ban ? units.filter((u) => !opts.ban.includes(u)) : units;
     if (threat) { const now = list.filter((u) => me.gold >= unitOf(me, u).cost * G); if (now.length) list = now; }   // v stiski ni časa za varčevanje
     if (rnd() < L.slip) return list[Math.floor(rnd() * list.length)];
     const saw = here(ai.seen), army = here(me.units), theirs = shares(saw.length ? saw : ai.seen), mine = shares(here([...me.units, ...me.queue]));
     let best = null, top = -99;
     for (const u of list) {
       const d = UNITS[u];
-      let v = L.counter * (theirs[BEATS[d.cls]] - 0.8 * theirs[BEATEN_BY[d.cls]]) + L.mix * (L.want[d.cls] - mine[d.cls]) + rnd() * L.noise;
+      let v = L.counter * (theirs[BEATS[d.cls]] - 0.8 * theirs[BEATEN_BY[d.cls]]) + L.mix * (L.want[d.cls] + (lean?.[d.cls] || 0) - mine[d.cls]) + rnd() * L.noise;
       if (d.cls === 'strelec' && mine.strelec > 0.5) v -= L.mix * 1.25;          // strelci brez ovire spredaj padejo
       if (d.elite) v += army.length >= 2 && value(army) >= value(here(foe.units)) ? L.elite : -0.6;     // za elito varčuje ob prednosti
       if (d.cls === 'strelec' && !army.some((a) => UNITS[a.u].cls !== 'strelec')) v -= L.wall;
@@ -147,13 +148,13 @@ export function createAi(side, persona, level, seed, opts = {}) {
     if (!opts.noInvest && invest(st, me, foe, threat, tryDo)) return out;
 
     // Skupina: zbere zlato za več enot, nato ga porabi do konca; v nevarnosti pošlje takoj.
-    const unit = unitOf(me, era.units[0]).cost, broke = me.gold < unit * 1.2 * G;
+    const unit = unitOf(me, unitsOf(me)[0]).cost, broke = me.gold < unit * 1.2 * G;
     if (ai.spending) { if (broke && rnd() < (ai.sent ? chance : 0)) ai.spending = false; if (broke) ai.sent = false; }
     else if (threat || me.gold >= unit * P.group * G) ai.spending = true;
     if (!ai.spending) return out;
     // Za elito varčuje dlje (8 s ne zadošča), pred ogroženo bazo pa nobene enote ne čaka.
     const elite = ai.plan && UNITS[ai.plan].elite, drop = ai.plan && !opts.only && threat && check(st, { t: 'train', side, u: ai.plan, lane: ai.lane });
-    if (!ai.plan || drop || !era.units.includes(ai.plan) || st.t - ai.planAt > sec(elite ? 40 : 8)) { ai.plan = pick(st, threat); ai.planAt = st.t; }
+    if (!ai.plan || drop || !unitsOf(me).includes(ai.plan) || st.t - ai.planAt > sec(elite ? 40 : 8)) { ai.plan = pick(st, threat); ai.planAt = st.t; }
     if (L.bank && !threat && era.next && !opts.noEvolve && (era.next * G - me.xp) < L.bank * ruleOf(me, 'xpTime')[me.era] * G) return out;   // tik pred novo dobo hrani zlato za boljše enote
     if (tryDo({ t: 'train', u: ai.plan, lane: ai.lane })) { ai.plan = null; ai.n++; ai.sent = true; }
     return out;

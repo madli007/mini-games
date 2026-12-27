@@ -1,9 +1,11 @@
 // LANE WARS — mods.js: spremembe pravil { target, stat, mul | add } za eno stran, razrešene ob createState in shranjene v stanju.
-import { RULES, UNITS, TOWERS, SPECIALS, TRAITS } from './balance.js';
+import { RULES, UNITS, TOWERS, SPECIALS, ERAS, TRAITS } from './balance.js';
+import { FACTIONS } from './factions.js';
 
 /* target: id enote, stolpa ali posebnega napada · 'enote' | 'stolpi' | 'napadi' · razred ('pehota' …) · 'doba:2' (enote dobe) · 'pravila' (RULES).
+   Sprememba zamenjane enote velja tudi za enoto ljudstva na njenem mestu; enot drugih ljudstev stran nima in jih v stanju ni.
    mul je v odstotkih (110 = +10 %), add se prišteje po množenju. Lastnost enote: stat 'traits.scit'. */
-const hits = (target, id, d, group) => target === id || target === group || (group === 'enote' && (target === d.cls || target === 'doba:' + d.era));
+const hits = (target, id, d, group) => target === id || (d.for && target === d.for) || target === group || (group === 'enote' && (target === d.cls || target === 'doba:' + d.era));
 
 // Kaj simulacija res bere za vsako stran posebej. Vse drugo (dolžina steze, razmik, čas zaostritve in konca …) velja za obe in se tu zavrne.
 export const SIDE_RULES = ['cap', 'queue', 'startGold', 'income', 'killGold', 'baseHp', 'evolveHp', 'classMul', 'eraBonus', 'xpTime', 'xpKill', 'xpLoss', 'xpBase', 'specialCd', 'slotCost', 'sell',
@@ -21,7 +23,7 @@ function change(obj, stat, m) {
 }
 
 /** Vrne samo spremenjene zapise: { u: { id: enota }, w: { id: stolp }, x: { id: napad }, r: { pravilo: vrednost } }. */
-export function resolveMods(mods = []) {
+export function resolveMods(mods = [], faction = null) {
   const def = { u: {}, w: {}, x: {}, r: {} };
   for (const m of mods) {
     let used = false;
@@ -31,6 +33,7 @@ export function resolveMods(mods = []) {
       if (!STATS[k].includes(m.stat)) continue;
       for (const id in table) {
         if (!hits(m.target, id, table[id], group)) continue;
+        if (table[id].faction && table[id].faction !== faction) { used ||= m.target === id; continue; }
         const o = { ...(def[k][id] || table[id]) };
         if (change(o, m.stat, m)) { def[k][id] = o; used = true; }
       }
@@ -41,6 +44,8 @@ export function resolveMods(mods = []) {
 }
 
 // Pogled na številke ene strani (s = st.sides[i]).
+/** Enote, ki jih stran lahko pošilja v dobi (pehota, strelec, oklep, elita); ljudstvo ima na enem mestu svojo. */
+export const unitsOf = (s, era = s.era) => (s.faction ? FACTIONS[s.faction].eras[era] : ERAS[era].units);
 export const unitOf = (s, id) => s.def.u[id] || UNITS[id];
 export const towerOf = (s, id) => s.def.w[id] || TOWERS[id];
 export const specialOf = (s, id) => s.def.x[id] || SPECIALS[id];
@@ -51,5 +56,5 @@ export const incomeOf = (s, t = 0) => ruleOf(s, 'income')[s.era] + (t < ruleOf(s
 /** Številke strani z upoštevano kovačnico (s.mods ostanejo, kot so bile ob začetku). */
 export function smithed(s) {
   const mul = (n) => 100 + n * ruleOf(s, 'smithGain');
-  return resolveMods([...s.mods, ...Object.entries(s.smith).filter((x) => x[1]).flatMap(([target, n]) => ['hp', 'dmg'].map((stat) => ({ target, stat, mul: mul(n) })))]);
+  return resolveMods([...s.mods, ...Object.entries(s.smith).filter((x) => x[1]).flatMap(([target, n]) => ['hp', 'dmg'].map((stat) => ({ target, stat, mul: mul(n) })))], s.faction);
 }

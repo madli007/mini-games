@@ -29,6 +29,8 @@ export function noga(hx, hy, ax, ay, l1, l2) {
 export const TIP = {
   kijas: 'sekac', pracar: 'praca', zelvar: 'scit', mamut: 'jezdec', mecevalec: 'sekac', lokostrelec: 'lok', scitonosa: 'scit', vitez: 'jezdec', sabljac: 'sekac', musketir: 'puska', grenadir: 'met', top: 'top',
   pesak: 'puska', ostrostrelec: 'puska', vozilo: 'vozilo', tank: 'vozilo', droid: 'sekac', laser: 'puska', plazma: 'scit', mech: 'mech',
+  jezar: 'scit', oven: 'jezdec', rudar: 'sekac', plug: 'vozilo', golem: 'scit', ribic: 'met', harpunar: 'puska', ladijski: 'top', potapljac: 'puska', ionar: 'puska',
+  lovec: 'sekac', stepar: 'jezdec', konjenik: 'jezdec', motorist: 'vozilo', kiborg: 'sekac',
 };
 
 /* Hoja: S = pot stopala na tleh, takt = največ korakov (ciklov) na sekundo, opora = delež cikla na tleh, dvig = višina stopala, nizko = počep, bob = nihanje kolka.
@@ -54,6 +56,21 @@ export const HOJA = {
   laser: { S: 15, takt: 3, opora: 0.44, dvig: 5, nizko: 3.8, bob: 0.8, nag: 0.06, roka: 0.04, zadnja: 0 },
   plazma: { S: 11.5, takt: 3, opora: 0.5, dvig: 3.6, nizko: 4.4, bob: 1.2, nag: 0.05, roka: 0.1, zadnja: 0.12 },
   mech: { S: 29, takt: 1.7, opora: 0.52, dvig: 9, nizko: 5, bob: 1.6, nag: 0.03, roka: 0.05, zadnja: 0, peta: 0.3 },
+  jezar: { S: 11.5, takt: 3, opora: 0.5, dvig: 3.6, nizko: 4.4, bob: 1.2, nag: 0.05, roka: 0.12, zadnja: 0.15 },
+  oven: { S: 19, takt: 2.3, opora: 0.46, dvig: 6, nizko: 3.5, bob: 1.4, nag: 0.04, zver: true },
+  rudar: { S: 12.5, takt: 3, opora: 0.48, dvig: 4, nizko: 4.2, bob: 1.1, nag: 0.08, roka: 0.25, zadnja: 0.4 },
+  plug: { r: 7, naper: 1, pot: 45, bob: 0.35 },
+  golem: { S: 11.5, takt: 3, opora: 0.5, dvig: 3.6, nizko: 4.4, bob: 1.2, nag: 0.05, roka: 0.1, zadnja: 0.12 },
+  ribic: { S: 15, takt: 3, opora: 0.44, dvig: 5, nizko: 3.8, bob: 0.9, nag: 0.08, roka: 0.3, zadnja: 0.5 },
+  harpunar: { S: 15, takt: 3, opora: 0.44, dvig: 5, nizko: 3.8, bob: 0.9, nag: 0.06, roka: 0.05, zadnja: 0 },
+  ladijski: { S: 14, takt: 2.8, opora: 0.5, dvig: 4, nizko: 3.6, bob: 0.7, nag: 0, r: 17, naper: 12 },
+  potapljac: { S: 14.5, takt: 3, opora: 0.45, dvig: 5, nizko: 3.8, bob: 0.8, nag: 0.07, roka: 0.04, zadnja: 0 },
+  ionar: { S: 15, takt: 3, opora: 0.44, dvig: 5, nizko: 3.8, bob: 0.8, nag: 0.06, roka: 0.04, zadnja: 0 },
+  lovec: { S: 17, takt: 3, opora: 0.42, dvig: 6, nizko: 3.4, bob: 1.1, nag: 0.15, roka: 0.4, zadnja: 0.75 },
+  stepar: { S: 24, takt: 2.2, opora: 0.42, dvig: 8, nizko: 4, bob: 1.8, nag: 0.06, zver: true },
+  konjenik: { S: 17, takt: 2.7, opora: 0.42, dvig: 6, nizko: 3, bob: 1.3, nag: 0.05, zver: true },
+  motorist: { r: 8, naper: 1, pot: 50, bob: 0.5 },
+  kiborg: { S: 17, takt: 3, opora: 0.42, dvig: 6, nizko: 3.4, bob: 0.8, nag: 0.12, roka: 0.35, zadnja: 0.7 },
 };
 /** Dolžina cikla pri hitrosti v (enot lika na sekundo): hitrejši lik dela daljše korake, ne hitrejših. */
 export const cikel = (u, v = 0) => {
@@ -108,6 +125,8 @@ export const NAPAD = {
   kijas: SEK, pracar: { od: -900, do: 160, let: 240 }, zelvar: SCIT, mamut: JEZ, mecevalec: SEK, lokostrelec: { od: -960, do: 180, let: 240 }, scitonosa: SCIT, vitez: JEZ,
   sabljac: SEK, musketir: strel(120), grenadir: { od: -800, do: 160, let: 260 }, top: strel(190, 600, 620), pesak: strel(90), ostrostrelec: strel(90, 560), vozilo: strel(90, 200), tank: strel(190, 300, 560),
   droid: SEK, laser: strel(0), plazma: SCIT, mech: strel(0, 560, 520),
+  jezar: SCIT, oven: JEZ, rudar: SEK, plug: strel(90, 200), golem: SCIT, ribic: { od: -800, do: 160, let: 260 }, harpunar: strel(160), ladijski: strel(190, 600, 620), potapljac: strel(200, 520), ionar: strel(0),
+  lovec: SEK, stepar: JEZ, konjenik: JEZ, motorist: strel(90, 200), kiborg: SEK,
 };
 /** Zamah likov iz kode: od 0 (mirno) čez pripravo do 1 (udarec). */
 export const KLASIK = { od: -170, do: 260 };
@@ -119,7 +138,7 @@ export function napad(u, o, t) {
     ra: K([-360, o.ra], [-130, -1.75], [-90, -1.85], [0, 1.0, 'udar'], [70, 1.22], [160, 1.15], [380, o.ra]), rb: K([-360, o.rb], [-120, -0.9], [0, 0.7, 'udar'], [380, o.rb]),
     ax: K([-360, 5], [-150, 4], [-10, 10.5], [140, 10.5], [380, 5]), ay: K([-360, 0], [-170, 0], [-90, -3.5], [0, 0, 'udar'], [170, 0], [270, -1.5], [380, 0]) };
   if (tip === 'puska') return { ...P, ra: S([-420, o.ra], [-190, 0], [0, 0], [35, -0.13, 'udar'], [170, -0.02], [230, 0], [420, o.ra]), rax: S([0, 0], [35, -5], [190, 0]), hx: S([-420, 0], [-190, 1], [0, 1], [45, -2.5], [320, 0]), hy: P.hy + S([-420, 0], [-190, 1.6], [230, 1.6], [420, 0]),
-    nag: S([-420, 0.03], [-190, 0.07], [0, 0.07], [45, -0.09], [300, 0.03]), ax: S([-420, 5], [-190, 8], [230, 8], [420, 5]), bx: S([-420, -5], [-190, -7], [230, -7], [420, -5]), zar: u === 'laser' ? S([-300, 0], [-20, 1], [60, 0]) : 0 };
+    nag: S([-420, 0.03], [-190, 0.07], [0, 0.07], [45, -0.09], [300, 0.03]), ax: S([-420, 5], [-190, 8], [230, 8], [420, 5]), bx: S([-420, -5], [-190, -7], [230, -7], [420, -5]), zar: o.ustje ? S([-300, 0], [-20, 1], [60, 0]) : 0 };
   if (tip === 'lok') return { ...P, ra: S([-720, o.ra], [-500, -0.06], [60, -0.06], [420, o.ra]), rb: S([-720, o.rb], [-500, 0], [60, 0], [420, o.rb]), rbx: S([-720, 0], [-520, o.seze], [-130, 0], [0, 0], [45, -2.5], [420, 0]), nateg: S([-540, 0], [-519, 1], [0, 1], [14, 0]), kamen: t < -240 || t > 120 ? 1 : 0,
     hx: S([-720, 0], [-300, -1.5], [0, -1.5], [60, 0.8], [420, 0]), nag: S([-720, 0.03], [-200, -0.07], [0, -0.07], [60, 0.05], [420, 0.03]), ax: S([-720, 5], [-480, 8], [100, 8], [420, 5]) };
   if (tip === 'met') return { ...P, ra: S([-540, o.ra], [-190, -2.35], [-120, -2.4], [0, -0.75, 'udar'], [90, 0.6], [420, o.ra]), rb: S([-540, o.rb], [-160, -1.3], [0, 0.6, 'udar'], [420, o.rb]), kamen: t < -260 || t > 120 ? 1 : 0, hx: S([-540, 0], [-150, -3], [0, 4, 'udar'], [90, 4.5], [420, 0]), hy: P.hy + S([-540, 0], [-150, 1], [0, 1.6], [420, 0]),

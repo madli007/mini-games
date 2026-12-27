@@ -1,11 +1,12 @@
 // LANE WARS — ui-bar.js: vmesnik med igro: zgornja vrstica, zlato in izkušnje, gumbi enot z razlogom, vrsta, stolpi, kovačnica in rudnik, nova doba, posebni napad, podatki o enoti in tipkovnica.
 import { RULES, UNITS, TRAITS, ERAS, BEATS, BEATEN_BY, G, TPS } from './balance.js';
-import { unitOf, towerOf, specialOf, ruleOf, incomeOf } from './mods.js';
+import { unitOf, unitsOf, towerOf, specialOf, ruleOf, incomeOf } from './mods.js';
+import { FACTIONS } from './factions.js';
 import { pressure } from './sim.js';
 import { check, specialWait, mineLate } from './commands.js';
 import { sign, icon, isVehicle, imaSlike } from './sprites.js';
 import { OZADJA_IMAGES } from './art/ozadja/img/index.js';
-import { KOVANEC, IZKUSNJE, KRONA, KLJUCAVNICA, STOLP, KLADIVO, KRAMP, ZAPRI, POSEBNI, scit, znakDobe } from './znaki.js';
+import { KOVANEC, IZKUSNJE, KRONA, KLJUCAVNICA, STOLP, KLADIVO, KRAMP, ZAPRI, POSEBNI, scit, znakDobe, znakLjudstva } from './znaki.js';
 import { clock } from './stats.js';
 import { laneName } from './maps.js';
 
@@ -19,6 +20,8 @@ const BEATS_WHO = { pehota: 'pehoto', strelec: 'strelca', oklep: 'oklep' };
 const ABOUT = {
   zalet: () => '<b>Zalet:</b> po dolgem teku je prvi udarec dvojen.', scit: (v) => `<b>Ščit:</b> prestreže ${v} % strelov na enote ob sebi.`, eksplozija: () => '<b>Eksplozija:</b> polovica škode zadene tudi sosede tarče.',
   kritje: (v) => `<b>Kritje:</b> ko stoji, dobi ${v} % manj škode od strelcev.`, polje: (v) => `<b>Polje:</b> ščit ${v} HP se obnovi po 3 s brez zadetka.`, ostro: () => '<b>Ostro oko:</b> najprej meri na strelce.',
+  odboj: (v) => `<b>Odboj:</b> napadalcu od blizu vrne ${v} % škode.`, popravilo: (v) => `<b>Popravilo:</b> soborcema ob sebi vsako sekundo vrne ${v} HP.`, mreza: (v) => `<b>Mreža:</b> zadeti je ${(v / TPS).toLocaleString('sl')} s počasnejši, pri hoji in udarcih.`,
+  prebod: (v) => `<b>Prebod:</b> strel zadene še naslednjega v koloni (${v} % škode).`, plen: (v) => `<b>Plen:</b> njen uboj prinese še ${v} % cene nasprotnikove enote.`, bes: (v) => `<b>Bes:</b> pod polovico HP udari ${v} % močneje.`,
 };
 const FORGE = 9, SMITH = ['pehota', 'strelec', 'oklep'];    // FORGE = okno naložb v istem prostoru kot izbira stolpa
 const pips = (n, max) => '<i class="on"></i>'.repeat(n) + '<i></i>'.repeat(max - n);
@@ -32,7 +35,7 @@ const lanes = (n, l) => `<i class="steze">${Array.from({ length: n }, (_, i) => 
 export function createBar({ order, keys, pause, steza = () => {}, side = 0 }) {
   let st = null, lastGold = 0, era = -1, slot = -1, press = 0, held = false;
   const me = () => st.sides[side];
-  const unitAt = (n) => order({ t: 'train', u: ERAS[me().era].units[n] });
+  const unitAt = (n) => order({ t: 'train', u: unitsOf(me())[n] });
 
   /** Mesto za stolp: zaklenjeno → dokup, sicer izbira stolpa ali prodaja. */
   function slotAct(i) {
@@ -69,14 +72,14 @@ export function createBar({ order, keys, pause, steza = () => {}, side = 0 }) {
   function info(u) {
     cls($('info'), 'on', u); if (!u) return;
     const d = unitOf(me(), u), tr = Object.entries(d.traits || {}).map(([k, v]) => `<p>${ABOUT[k](v)}</p>`).join('');
-    html($('info'), `<button aria-label="Zapri">${ZAPRI}</button><span class="port c-${d.cls}"><img src="${icon('unit', u)}" alt=""></span><div><h3>${sign(d.cls)} ${d.name}</h3><p>${d.elite ? 'elita · ' : ''}${CLASS[d.cls]} · ${KOVANEC}${d.cost} · izdelava ${(d.build / TPS).toLocaleString('sl')} s</p>
+    html($('info'), `<button aria-label="Zapri">${ZAPRI}</button><span class="port c-${d.cls}"><img src="${icon('unit', u)}" alt=""></span><div><h3>${sign(d.cls)} ${d.name}</h3><p>${d.faction ? `${znakLjudstva(d.faction)} ${FACTIONS[d.faction].name} · ` : ''}${d.elite ? 'elita · ' : ''}${CLASS[d.cls]} · ${KOVANEC}${d.cost} · izdelava ${(d.build / TPS).toLocaleString('sl')} s</p>
       <p>HP <b>${d.hp}</b> · udarec <b>${d.dmg}</b> na ${(d.cd / TPS).toLocaleString('sl')} s${d.cls === 'strelec' ? ' · strelja čez enoto pred sabo' : ''}</p>
       <p>${sign(BEATS[d.cls], '#8df09a')} premaga ${BEATS_WHO[BEATS[d.cls]]} (×1,5) · ${sign(BEATEN_BY[d.cls], '#ff9a80')} pazi se: ${CLASS[BEATEN_BY[d.cls]]}</p>${tr}</div>`);
   }
 
   const click = (id, f) => $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && st) f(+b.dataset.n); });
   click('units', (n) => { if (held) { held = false; return; } info(null); unitAt(n); }); click('queue', (n) => order({ t: 'cancel', slot: n })); click('pick', choose);
-  const at = (e) => { const b = e.target.closest('#units button'); return b && st ? ERAS[me().era].units[+b.dataset.n] : null; };
+  const at = (e) => { const b = e.target.closest('#units button'); return b && st ? unitsOf(me())[+b.dataset.n] : null; };
   $('units').addEventListener('pointerdown', (e) => { held = false; clearTimeout(press); const u = at(e); if (u && e.button === 0) press = setTimeout(() => { held = true; info(u); }, LONG); });
   for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('units').addEventListener(t, () => clearTimeout(press));
   $('units').addEventListener('contextmenu', (e) => { e.preventDefault(); if (e.pointerType !== 'touch') info(at(e)); });
@@ -97,7 +100,7 @@ export function createBar({ order, keys, pause, steza = () => {}, side = 0 }) {
 
   function update(state) {
     st = state;
-    const s = me(), foe = st.sides[1 - side], E = ERAS[s.era], gold = Math.floor(s.gold / G), xp = Math.floor(s.xp / G), hard = pressure(st.t);
+    const s = me(), foe = st.sides[1 - side], E = ERAS[s.era], units = unitsOf(s), gold = Math.floor(s.gold / G), xp = Math.floor(s.xp / G), hard = pressure(st.t);
     [s, foe].forEach((x, i) => {
       const b = $('hpb' + i); prop(b, '--v', Math.max(0, x.base / x.maxBase).toFixed(3)); cls(b, 'low', x.base * 4 < x.maxBase);
       html($('hpt' + i), `${x.base}`); html($('em' + i), scit(x.era, i)); label(b, `${i ? 'Nasprotnikova' : 'Tvoja'} baza: ${x.base} od ${x.maxBase} HP, ${ERAS[x.era].name}`);
@@ -105,7 +108,7 @@ export function createBar({ order, keys, pause, steza = () => {}, side = 0 }) {
     const soon = RULES.pressureAt - st.t;
     html($('clock'), `<b>${clock(st.t)}</b>` + (hard ? `<small>zaostritev ${hard}${st.t > RULES.end - 1800 ? '<br>konec 10:00' : ''}</small>` : soon < 600 ? `<small>zaostritev čez ${Math.ceil(soon / TPS)} s</small>` : '')); cls($('clock'), 'hot', hard);
     const n = { pehota: 0, strelec: 0, oklep: 0 }; for (const u of foe.units) n[UNITS[u.u].cls]++;
-    html($('foeArmy'), Object.entries(n).map(([k, v]) => `<span class="${v ? '' : 'none'}">${sign(k, '#fff')}${v}</span>`).join(''));
+    html($('foeArmy'), (foe.faction ? `<b class="lj">${znakLjudstva(foe.faction)}${FACTIONS[foe.faction].name}</b>` : '') + Object.entries(n).map(([k, v]) => `<span class="${v ? '' : 'none'}">${sign(k, '#fff')}${v}</span>`).join(''));
     if (!$('gold').firstChild) $('gold').innerHTML = `${KOVANEC}<b></b><small></small>`;
     const [coin, sum, rate] = $('gold').children; html(sum, `${gold}`); html(rate, `+${incomeOf(s, st.t)}/s`);
     if (gold - lastGold > 2) { coin.classList.remove('pop'); void coin.getBoundingClientRect(); coin.classList.add('pop'); } lastGold = gold;   // nagrada za uboj, ne redni dohodek
@@ -115,13 +118,13 @@ export function createBar({ order, keys, pause, steza = () => {}, side = 0 }) {
     if (s.queue[0]) prop($('queue'), '--p', Math.round(20 * (1 - s.queue[0].left / unitOf(s, s.queue[0].u).build)) * 5 + '%');
     if (era !== s.era) { era = s.era; $('bar').dataset.doba = era; pick(-1); $('units')._h = null; }
     const oz = imaSlike() && OZADJA_IMAGES[`doba${era + 1}-daljava`]; prop(document.body, '--slika', oz ? `url("${new URL(`art/ozadja/img/${oz.f}?v=${oz.v}`, import.meta.url).href}")` : 'none');   // portreti stojijo pred naslikanim ozadjem dobe
-    html($('units'), E.units.map((u, i) => {
+    html($('units'), units.map((u, i) => {
       const d = unitOf(s, u), tr = Object.keys(d.traits || {}).map((t) => TRAITS[t]).join(' ');
-      return `<button data-n="${i}" class="c-${d.cls} ${d.elite ? 'elite' : ''}" aria-label="${d.name}, ${CLASS[d.cls]}${d.elite ? ', elita' : ''}, ${d.cost} zlata"><span class="bg"><img class="${d.elite || isVehicle(u) ? 'cel' : ''}" src="${icon('unit', u)}" alt=""><i></i></span><span class="cls">${sign(d.cls, '#fff')}</span>${d.elite ? KRONA : ''}`
+      return `<button data-n="${i}" class="c-${d.cls} ${d.elite ? 'elite' : ''}" aria-label="${d.name}, ${CLASS[d.cls]}${d.elite ? ', elita' : ''}, ${d.cost} zlata"><span class="bg"><img class="${d.elite || isVehicle(u) ? 'cel' : ''}" src="${icon('unit', u)}" alt=""><i></i></span><span class="cls">${sign(d.cls, '#fff')}</span>${d.elite ? KRONA : ''}${d.faction ? znakLjudstva(d.faction) : ''}`
         + `<span class="txt"><b>${d.name}</b><small class="ok">${tr ? `<span class="x">${tr} · </span>` : ''}×1,5 ${sign(BEATS[d.cls], '#fff')}</small><small class="why"></small></span><strong>${KOVANEC}${d.cost}</strong></button>`;
     }).join(''));
     [...$('units').children].forEach((b, i) => {
-      const cost = unitOf(s, E.units[i]).cost, why = check(st, { t: 'train', side, u: E.units[i] }), poor = s.gold < cost * G;
+      const cost = unitOf(s, units[i]).cost, why = check(st, { t: 'train', side, u: units[i] }), poor = s.gold < cost * G;
       if (b._poor && !poor) { b.classList.remove('shine'); void b.offsetWidth; b.classList.add('shine'); } b._poor = poor;
       cls(b, 'no', why); cls(b, 'poor', poor); prop(b.firstChild, '--v', Math.min(1, Math.floor(20 * s.gold / (cost * G)) / 20)); html(b.querySelector('.why'), why ? short(why, cost, s.gold / G) : '');
     });

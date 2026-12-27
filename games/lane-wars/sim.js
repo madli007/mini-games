@@ -3,9 +3,11 @@
 import { RULES as R, ERAS, BEATS, TPS, G } from './balance.js';
 import { resolveMods, smithed, incomeOf, unitOf, towerOf, specialOf, ruleOf } from './mods.js';
 import { check } from './commands.js';
+import { FACTIONS } from './factions.js';
 
 function newSide(mods = [], faction, era) {
-  const s = { def: resolveMods(mods), mods, faction, nid: 1 };
+  if (faction) mods = [...mods, ...FACTIONS[faction].mods];
+  const s = { def: resolveMods(mods, faction), mods, faction, nid: 1 };
   const hp = ruleOf(s, 'evolveHp').slice(0, era).reduce((a, b) => a + b, ruleOf(s, 'baseHp'));
   return Object.assign(s, {
     base: hp, maxBase: hp, gold: ruleOf(s, 'startGold') * G, xp: 0, era, specialAt: 0, smith: { pehota: 0, strelec: 0, oklep: 0 }, mine: 0,
@@ -14,7 +16,7 @@ function newSide(mods = [], faction, era) {
   });
 }
 
-/** opts: { seed, lanes: [{ len }], flag: { lane, gain }, goals: [{ t }], mods: [spremembe strani 0, strani 1], factions, era: začetna doba (0–4) } */
+/** opts: { seed, lanes: [{ len }], flag: { lane, gain }, goals: [{ t }], mods: [spremembe strani 0, strani 1], factions: [ključ iz factions.js ali null, za vsako stran], era: začetna doba (0–4) } */
 export function createState(opts = {}) {
   return {
     t: 0, seed: opts.seed || 1, over: false, winner: null, reason: '',
@@ -93,6 +95,11 @@ export function unitDamage(a, b, s) {
   return d;
 }
 
+/** Bes: ranjena enota (pod polovico HP) udari močneje. */
+export const furious = (d, a) => !!d.traits?.bes && a.hp * 2 < d.hp;
+/** Ali je enota ujeta v mrežo? `mreza` je v stanju enote samo, če jo je kdaj zadela. */
+export const netted = (a, t) => a.mreza > t;
+
 /** Ali enoto pokriva dim nasprotnikovega topništva? */
 function smoked(st, side, a) {
   for (const f of st.fx) {
@@ -128,7 +135,7 @@ export function step(st, commands = []) {
   for (let i = 0; i < 2; i++) {
     const s = st.sides[i], j = 1 - i, foe = st.sides[j];
     for (const a of s.units) {
-      if (a.cd > 0) a.cd--;
+      if (a.cd > 0 && !(st.t % R.netRest === 0 && netted(a, st.t))) a.cd--;
       const d = unitOf(s, a.u), len = st.lanes[a.lane].len;
       let b = fronts[j][a.lane];
       // Vsi hodijo do stika; strelec med hojo že strelja.
@@ -145,10 +152,11 @@ export function step(st, commands = []) {
       if (ranged && smoked(st, i, a)) continue;
       a.cd = d.cd;
       const charge = !!d.traits?.zalet && a.run >= d.traits.zalet;
+      const rage = furious(d, a), hard = (n) => (rage ? Math.floor(n * (100 + d.traits.bes) / 100) : n);
       a.run = 0;
       if (onUnit) {
         const bd = unitOf(foe, b.u), strong = BEATS[d.cls] === bd.cls;
-        let dmg = unitDamage(d, bd, s) * (charge ? 2 : 1);
+        let dmg = hard(unitDamage(d, bd, s) * (charge ? 2 : 1));
         ev.push({ e: 'attack', side: i, id: a.id, to: b.id, ranged, charge });
         if (d.traits?.eksplozija) { splash(j, b, d.traits.eksplozija, dmg, a.u); ev.push({ e: 'boom', side: i, lane: a.lane, x: len - b.x, r: d.traits.eksplozija }); }
         let cover = false;
@@ -161,10 +169,16 @@ export function step(st, commands = []) {
             hits.push({ side: j, unit: sh, dmg: part, by: a.u, shield: true });
           }
         }
-        hits.push({ side: j, unit: b, dmg, by: a.u, strong, charge, cover });
+        hits.push({ side: j, unit: b, dmg, by: a.u, strong, charge, cover, rage, net: d.traits?.mreza });
+        if (d.traits?.prebod) {
+          const o = behind(foe.units, b);
+          if (o) hits.push({ side: j, unit: o, dmg: Math.floor(unitDamage(d, unitOf(foe, o.u), s) * d.traits.prebod / 100), by: a.u, pierce: true });
+        }
+        if (!ranged && bd.traits?.odboj) hits.push({ side: i, unit: a, dmg: Math.floor(dmg * bd.traits.odboj / 100), by: b.u, thorns: true });
       } else {
-        baseHit[j] += Math.floor(d.dmg * (charge ? 2 : 1) * (100 + press * ruleOf(s, 'pressureBase')) / 100);
-        ev.push({ e: 'attack', side: i, id: a.id, to: 0, ranged, charge });
+        const dmg = Math.floor(hard(d.dmg * (charge ? 2 : 1)) * (100 + press * ruleOf(s, 'pressureBase')) / 100);
+        baseHit[j] += dmg;
+        ev.push({ e: 'attack', side: i, id: a.id, to: 0, ranged, charge, dmg });
       }
     }
     // Stolpi streljajo na enoto, ki je najbližje bazi (na katerikoli stezi).
@@ -200,6 +214,7 @@ export function step(st, commands = []) {
       if (a.sh < max) a.sh = Math.min(max, a.sh + Math.ceil(max / ruleOf(s, 'fieldFill')));
     }
   }
+  if (st.t % R.repairEvery === 0) for (let i = 0; i < 2; i++) repair(st, i, ev);
   move(st, engaged);
   if (st.flag) flag(st, ev);
   finish(st, ev);
@@ -229,19 +244,40 @@ function runSpecial(st, f, hits, ev) {
   return f.left > 0;
 }
 
+/** Prebod: naslednji v koloni za tarčo b. */
+function behind(units, b) {
+  let best = null;
+  for (const o of units) if (o !== b && o.lane === b.lane && o.hp > 0 && (o.x < b.x || (o.x === b.x && o.id > b.id)) && b.x - o.x <= R.pierceReach && (!best || o.x > best.x)) best = o;
+  return best;
+}
+
+/** Popravilo: ranjeni soborci ob nosilcu dobijo HP, ne nad polno; več nosilcev se ne sešteva. */
+function repair(st, side, ev) {
+  const s = st.sides[side], by = s.units.filter((a) => unitOf(s, a.u).traits?.popravilo);
+  if (!by.length) return;
+  for (const a of s.units) {
+    const max = unitOf(s, a.u).hp;
+    if (a.hp >= max) continue;
+    const n = by.reduce((m, k) => (k !== a && k.lane === a.lane && Math.abs(k.x - a.x) <= ruleOf(s, 'shieldReach') ? Math.max(m, unitOf(s, k.u).traits.popravilo) : m), 0);
+    if (!n) continue;
+    ev.push({ e: 'heal', side, id: a.id, hp: Math.min(n, max - a.hp) }); a.hp = Math.min(max, a.hp + n);
+  }
+}
+
 function hurt(st, h, ev) {
   const a = h.unit, was = a.hp;
   let dmg = h.dmg, field = 0;
   if (a.sh !== undefined) { a.hitAt = st.t; field = Math.min(a.sh, dmg); a.sh -= field; dmg -= field; }
   a.hp -= dmg;
-  ev.push({ e: 'hit', side: h.side, id: a.id, dmg: h.dmg, strong: !!h.strong, charge: !!h.charge, shield: !!h.shield, cover: !!h.cover, field: field > 0, splash: !!h.splash });
+  if (h.net) a.mreza = st.t + h.net;
+  ev.push({ e: 'hit', side: h.side, id: a.id, dmg: h.dmg, strong: !!h.strong, charge: !!h.charge, shield: !!h.shield, cover: !!h.cover, field: field > 0, splash: !!h.splash, pierce: !!h.pierce, thorns: !!h.thorns, rage: !!h.rage });
   if (was <= 0 || a.hp > 0) return;
-  const own = st.sides[h.side], foe = st.sides[1 - h.side], cost = unitOf(own, a.u).cost;
-  foe.gold += Math.floor(cost * ruleOf(foe, 'killGold') * G / 100);
+  const own = st.sides[h.side], foe = st.sides[1 - h.side], cost = unitOf(own, a.u).cost, loot = unitOf(foe, h.by)?.traits?.plen || 0;
+  foe.gold += Math.floor(cost * (ruleOf(foe, 'killGold') + loot) * G / 100);
   foe.xp += Math.floor(cost * ruleOf(foe, 'xpKill') * G / 100);
   own.xp += Math.floor(cost * ruleOf(own, 'xpLoss') * G / 100);
   foe.stats.kills++; own.stats.lost++;
-  ev.push({ e: 'death', side: h.side, id: a.id, u: a.u, by: h.by, strong: !!h.strong, charge: !!h.charge });
+  ev.push({ e: 'death', side: h.side, id: a.id, u: a.u, by: h.by, strong: !!h.strong, charge: !!h.charge, loot: Math.floor(cost * loot / 100) });
 }
 
 /** Premik: na vsaki stezi od sprednje enote nazaj, enota pred njo jo ovira. */
@@ -250,8 +286,8 @@ function move(st, engaged) {
     const s = st.sides[i], ahead = st.lanes.map(() => Infinity);
     s.units.sort((a, b) => b.x - a.x || a.id - b.id);
     for (const a of s.units) {
-      const from = a.x;
-      if (!engaged[i].has(a.id)) a.x = Math.max(from, Math.min(from + unitOf(s, a.u).speed, ahead[a.lane] - R.gap));
+      const from = a.x, speed = unitOf(s, a.u).speed;
+      if (!engaged[i].has(a.id)) a.x = Math.max(from, Math.min(from + (netted(a, st.t) ? Math.floor(speed * R.netSpeed / 100) : speed), ahead[a.lane] - R.gap));
       a.still = a.x === from ? 1 : 0;
       if (!engaged[i].has(a.id)) a.run = a.still ? 0 : a.run + a.x - from;
       ahead[a.lane] = a.x;

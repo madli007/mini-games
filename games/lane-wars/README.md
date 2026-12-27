@@ -1,22 +1,24 @@
 # Lane wars skozi dobe
 
 Pošiljaj enote po stezi, postavi stolpe na bazo in z izkušnjami odpiraj nove dobe, od kamene dobe do vesolja. Zdaj: en igralec proti AI na štirih zemljevidih (1–3 steze, zastava)
-(3 težavnosti × 3 osebnosti) s kovačnico, rudnikom in dnevnim izzivom, izrisom petih dob, učinki, zvokom in namigi. Igra je `"live"`, v hub oddaja prek `report.js`.
+(3 težavnosti × 3 osebnosti), po želji s tremi ljudstvi (Gorjani, Brodarji, Stepnjaki), s kovačnico, rudnikom in dnevnim izzivom, izrisom petih dob, učinki, zvokom in namigi. Igra je `"live"`, v hub oddaja prek `report.js`.
 Pravila, odločitve in dnevnik ravnovesja: [`prompts/lane-wars/NACRT.md`](../../prompts/lane-wars/NACRT.md).
 
 - **Naslov:** `?ai=napadalec|zbiralec|stolpar&tezavnost=lahko|srednje|tezko` začne takoj; `?debug=1` doda ×4, zlato, takojšnjo dobo, polnjenje napada in izpis stanja.
 - **Simulacija** (`sim.js`) je deterministična: 20 korakov na sekundo, cela števila, stanje je čist JSON. `x` enote je razdalja od lastne baze. Stanje menja samo `step(st, ukazi)`;
-  vrnjeni dogodki so le za prikaz. Pripravljeno brez vmesnika: cilji (`goals`), ljudstvo (`faction`), spremembe pravil (`mods`).
+  vrnjeni dogodki so le za prikaz. Pripravljeno brez vmesnika: cilji (`goals`), spremembe pravil (`mods`).
 - **Zemljevidi** (`maps.js`): `mapOpts(id, opts)` da opts za `createState`; `?zemljevid=ena|dolini|bliznjica|prelazi`. `st.flag` obstaja samo na zemljevidih z zastavo, sicer bi se spremenil hash ene steze. Dolžina je vedno `st.lanes[enota.lane].len`, nikoli `RULES.length`.
   AI in merilni igralec izbirata stezo z `laneView` in `chooseLane` (`ai.js`); na eni stezi AI ne sme porabiti nobenega dodatnega naključnega števila. V izrisu ima vsaka steza svojo višino tal (`steze[l].gy`), `gy` je višina baze.
 - **Izris:** vse risbe gredo skozi `sprites.js` (`createSprites().unit/base/tower` vrne sličico, `icon` sliko za gumb); to je klasična grafika in rezerva, kadar slike ni. Učinki, pasice in zvoki berejo samo dogodke simulacije,
   stanja ne spreminjajo. Moja stran je svetla s polnimi znaki, nasprotnikova temna z obrobljenimi, zato se ločita tudi v sivinah. `prefers-reduced-motion` izklopi stresljaj in zaustavitev ter zmanjša število delcev.
 - **Naslikani liki** (`art/`): Codex nariše list z deli, izrezi in sklepi so v `art/liki.js` (stolpi: `art/stolpi.js`), opisi za risanje v `art/opisi.js`. Gib določa tip enote (`TIP` v `gibi.js`: sekač, puška, lok, met, ščit, jezdec, top, vozilo, mech), ne posamezna enota.
-  Nova enota: opis, slika, vnos v `LIKI`, tip in vrstica v `HOJA` ter `NAPAD`; nato pregled v `art/pregled.html?doba=1…5` (`?lik=<id>`, v konzoli `trak('hoja', 0, 60, 12)` pokaže zaporedne sličice). Ikone gumbov nastanejo iz istih delov. Nastavitev »Grafika« preklopi na klasično.
+  Nova enota: opis, slika, vnos v `LIKI`, tip in vrstica v `HOJA` ter `NAPAD`; nato pregled v `art/pregled.html?doba=1…5` (`?ljudstvo=gorjani`, `?lik=<id>`, v konzoli `trak('hoja', 0, 60, 12)` pokaže zaporedne sličice). Ikone gumbov nastanejo iz istih delov. Nastavitev »Grafika« preklopi na klasično.
 - **Naložbe:** kovačnica (`smith`) spremeni `s.def` prek `smithed()`, zato vsi berejo številke z `unitOf`; rudnik (`mine`) velja do 5:00. **Spremembe pravil** za eno stran: samo pravila iz `SIDE_RULES` v `mods.js`, v simulaciji jih beri z `ruleOf(s, …)`, ne iz `RULES`.
-- **Dnevni izziv:** `dailyOf(dan)` določi vse pogoje (zemljevid od `DAILY_MAPS_FROM` naprej, starejši dnevi ostanejo enaki), `createTries` (`cloud.js`) porabi poskus ob začetku. `?debug=1` poskusa ne porabi in v hub ne oddaja.
+- **Ljudstva** (`factions.js`): bonusi so navadne spremembe pravil (`mods`), svojih pet enot (polji `faction` in `for` v `UNITS`) stoji na mestu zamenjanih. Ponudbo strani vedno beri z `unitsOf(s)` iz `mods.js`, nikoli iz `ERAS[…].units`.
+  Enota drugega ljudstva v `s.def` ne obstaja, zato partija brez ljudstev ostane bit za bitom enaka. Besedila prednosti v `factions.js` morajo ustrezati številkam v `mods`. Vsaka svoja enota ima eno posebnost v `traits`; `STYLE` izstrelka in risba v `sprites.js` (`extra`) sta obvezna tudi, ko ima sliko.
+- **Dnevni izziv:** `dailyOf(dan)` določi vse pogoje (zemljevid od `DAILY_MAPS_FROM`, ljudstvi od `DAILY_FACTIONS_FROM` naprej, starejši dnevi ostanejo enaki), `createTries` (`cloud.js`) porabi poskus ob začetku. `?debug=1` poskusa ne porabi in v hub ne oddaja.
 - **Namigi** (`hints.js`): največ pet v prvi partiji; opravljeni ali preskočeni se izklopijo (lokalna nastavitev), v meniju jih igralec vklopi znova.
-- **Po spremembi številk, enot ali AI:** `node tests/run-node.mjs lane-wars` in `node tools/lane-wars-tune.mjs` (brez možnosti ~2 min; `--hitro` ~40 s; `--samo zemljevidi --zemljevid prelazi` samo en zemljevid).
+- **Po spremembi številk, enot ali AI:** `node tests/run-node.mjs lane-wars` in `node tools/lane-wars-tune.mjs` (brez možnosti ~2 min; `--hitro` ~40 s; `--samo zemljevidi --zemljevid prelazi` samo en zemljevid; `--samo ljudstva --pari|--enote|--ponavljanje` po spremembi ljudstva).
 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov

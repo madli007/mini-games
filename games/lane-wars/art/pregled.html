@@ -16,12 +16,13 @@ import { createGibalec } from '../gibalec.js';
 import { NAPAD, PADEC, STRELJA, stolpGib, zamah } from '../gibi.js';
 import { ERAS, UNITS, RULES, TOWERS } from '../balance.js';
 import { STOLPI } from './stolpi.js';
+import { FACTIONS } from '../factions.js';
 
-const Q = new URLSearchParams(location.search), DOBA = Math.max(0, Math.min(4, (+Q.get('doba') || 1) - 1)), IMENA = (UNITS[Q.get('lik')] ? [Q.get('lik')] : ERAS[DOBA].units).filter((u) => LIKI[u] && (!Q.get('lik') || Q.get('lik') === u));
+const Q = new URLSearchParams(location.search), DOBA = Math.max(0, Math.min(4, (+Q.get('doba') || 1) - 1)), LJ = Object.hasOwn(FACTIONS, Q.get('ljudstvo') || '') ? Q.get('ljudstvo') : null, IMENA = (UNITS[Q.get('lik')] ? [Q.get('lik')] : LJ ? FACTIONS[LJ].own : ERAS[DOBA].units).filter((u) => LIKI[u] && (!Q.get('lik') || Q.get('lik') === u));
 const GIBI = { mir: 'Mirovanje', hoja: 'Hoja', napad: 'Napad', prehod: 'Hoja → napad', zadetek: 'Zadetek', padec: 'Padec' };
 const st = { hitrost: +(Q.get('hitrost') || 1), stran: +(Q.get('stran') || 0), velikost: Q.get('velikost') || 'velika', deli: Q.get('deli') || 'slike', okostje: Q.get('okostje') === '1' };
 const pravi = createLutke(SIDES), zac = createLutke(SIDES); for (const u of IMENA) zac.nastavi(u, zacasniList(LIKI[u]));
-document.getElementById('d').innerHTML = ERAS.map((e, i) => `<a href="?doba=${i + 1}" style="color:#8fd0ff;display:inline-block;padding:10px">${e.name}</a>`).join('');
+document.getElementById('d').innerHTML = ERAS.map((e, i) => `<a href="?doba=${i + 1}" style="color:#8fd0ff;display:inline-block;padding:10px">${e.name}</a>`).join('') + Object.entries(FACTIONS).map(([k, f]) => `<a href="?ljudstvo=${k}" style="color:${f.color};display:inline-block;padding:10px">${f.name}</a>`).join('');
 await Promise.all([pravi.pripravi(IMENA), pravi.pripraviBazo(DOBA), ...ERAS[DOBA].towers.map((k) => pravi.pripraviStolp(k))]);
 document.getElementById('s').textContent = `Slike: ${IMENA.filter((u) => pravi.ima(u)).map((u) => UNITS[u].name).join(', ') || 'jih ni, prikazani so začasni deli'}.`;
 const lutke = (u) => (st.deli === 'slike' && pravi.ima(u) ? pravi : zac), sprites = createSprites();
@@ -65,7 +66,7 @@ function risi(t, trak) {
 }
 /** Baza dobe s stolpoma: spodnji in zgornji strelja, sredina je prazna polica. */
 function baza(t) {
-  const cv = document.getElementById('b'), slika = pravi.baza(DOBA, st.stran); if (!slika || Q.get('lik')) { cv.style.display = 'none'; return; }
+  const cv = document.getElementById('b'), slika = pravi.baza(DOBA, st.stran); if (!slika || LJ || Q.get('lik')) { cv.style.display = 'none'; return; }
   const d = Math.min(2, devicePixelRatio || 1), k = 1.6; cv.width = 260 * k * d; cv.height = 210 * k * d; cv.style.width = 260 * k + 'px'; const c = cv.getContext('2d'); c.scale(k * d, k * d); sprites.setScale(k * d);
   c.translate(st.stran ? 230 : 30, 200); c.scale(st.stran ? -1 : 1, 1); c.drawImage(slika.img, slika.x, slika.y, slika.w, slika.h);
   [0, null, 1].forEach((n, i) => { const id = ERAS[DOBA].towers[n ?? 0], D = pravi.stolp(id, st.stran); if (!D) return; const j = n === null ? -1 : Math.round(Math.min(STRELJA, t % (TOWERS[id].cd * 50)) / 30), e = sprites.risba(`stolp${id}${st.stran}:${j}`, POLJE_STOLPA, (q) => narisiStolp(q, STOLPI[id], D, n !== null && stolpGib(STOLPI[id], j * 30))); c.drawImage(e.img, 66 + e.x, -62 - 40 * i + e.y, e.w, e.h); });

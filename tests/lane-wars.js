@@ -5,11 +5,12 @@ import { RULES as R, UNITS, TOWERS, SPECIALS, ERAS, G, sec } from '../games/lane
 import { createState, step, spawn, hashState, unitDamage, pressure, flagIncome } from '../games/lane-wars/sim.js';
 import { check, mineLate } from '../games/lane-wars/commands.js';
 import { human } from '../tools/lib/lane-wars-igralec.mjs';
-import { SIDE_RULES, unitOf, incomeOf } from '../games/lane-wars/mods.js';
+import { SIDE_RULES, unitOf, unitsOf, towerOf, ruleOf, incomeOf } from '../games/lane-wars/mods.js';
+import { FACTIONS, FACTION_IDS } from '../games/lane-wars/factions.js';
 import { MAPS, mapOpts } from '../games/lane-wars/maps.js';
 import { createAi, playMatch, specialHits, laneView, chooseLane, PERSONAS, LEVELS } from '../games/lane-wars/ai.js';
 import { createTally, power, clock, advice } from '../games/lane-wars/stats.js';
-import { DAILY_MODS, DAILY_MAPS_FROM, dailyOf, dailyScore, newTry, checkTry, mergeTry } from '../games/lane-wars/daily.js';
+import { DAILY_MODS, DAILY_MAPS_FROM, DAILY_FACTIONS_FROM, dailyOf, dailyScore, newTry, checkTry, mergeTry } from '../games/lane-wars/daily.js';
 import { createTries, CLOUD_RULES } from '../games/lane-wars/cloud.js';
 import { gameAch } from '../shared/achievements.js';
 import { reportOf, send, LIVE } from '../games/lane-wars/report.js';
@@ -25,12 +26,12 @@ const rich = (opts) => { const st = createState(opts); for (const s of st.sides)
 const evolve = (st, side, era) => { while (st.sides[side].era < era) step(st, [{ t: 'evolve', side }]); return st; };
 /** Zaporedje ukazov brez AI: psevdonaključno iz semena, tudi neveljavni. */
 const noise = (seed) => { let s = seed; const r = (n) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return (s >>> 8) % n; };
-  return (st) => (st.t % 7 ? [] : [0, 1].map((side) => { const E = ERAS[st.sides[side].era], k = r(12);
+  return (st) => (st.t % 7 ? [] : [0, 1].map((side) => { const E = { ...ERAS[st.sides[side].era], units: unitsOf(st.sides[side]) }, k = r(12);
     return k < 7 ? { t: 'train', side, u: E.units[r(4)] } : k === 7 ? { t: 'tower', side, slot: r(3), k: E.towers[r(2)] } : k === 8 ? { t: 'special', side } : k === 9 ? { t: 'evolve', side } : k === 10 ? { t: 'buySlot', side } : { t: 'cancel', side, slot: r(6) }; })); };
 
 export function laneWarsTests(test, { eq, ok }) {
   test('lane-wars: podatki petih dob', () => {
-    eq(ERAS.length, 5); eq(Object.keys(UNITS).length, 20); eq(Object.keys(TOWERS).length, 10); eq(Object.keys(SPECIALS).length, 5);
+    eq(ERAS.length, 5); eq(Object.values(UNITS).filter((d) => !d.faction).length, 20); eq(Object.keys(UNITS).length, 35); eq(Object.keys(TOWERS).length, 10); eq(Object.keys(SPECIALS).length, 5);
     ERAS.forEach((e, i) => {
       eq(e.units.length, 4); eq(e.towers.length, 2); ok(SPECIALS[e.special]);
       eq(e.units.filter((u) => UNITS[u].elite).length, 1);
@@ -39,6 +40,65 @@ export function laneWarsTests(test, { eq, ok }) {
       ok(!TOWERS[e.towers[0]].area && TOWERS[e.towers[1]].area > 0, 'hiter in območni stolp');
     });
     for (const d of [...Object.values(UNITS), ...Object.values(TOWERS)]) for (const v of Object.values(d)) if (typeof v === 'number') ok(Number.isInteger(v), d.name);
+  });
+
+  const duel = (u, foe, { f = null, dist = 300, extra = () => {} } = {}) => { const st = createState({ factions: [f, null] }), a = spawn(st, 0, u, 5000), b = spawn(st, 1, foe, R.length - 5000 - dist); a.cd = b.cd = 0; extra(st, a, b); return { st, a, b }; };
+  test('lane-wars: ljudstva — v vsaki dobi ena svoja enota istega razreda, dovoljena samo svojemu ljudstvu', () => {
+    eq(FACTION_IDS.join(), 'gorjani,brodarji,stepnjaki');
+    for (const f of FACTION_IDS) {
+      const F = FACTIONS[f]; ok(F.name && F.desc && F.plus.length && F.minus && F.znak && /^#[0-9a-f]{6}$/.test(F.color), f); eq(F.own.length, 5);
+      F.eras.forEach((units, era) => {
+        const own = units.filter((u) => UNITS[u].faction); eq(units.length, 4); eq(own.length, 1); const u = own[0], d = UNITS[u], o = UNITS[d.for];
+        eq(d.faction, f); eq(d.era, era); eq(d.cls, o.cls); eq(!!d.elite, !!o.elite); eq(units.indexOf(u), ERAS[era].units.indexOf(d.for)); eq(Object.keys(d.traits).length, 1, u + ' ima eno posebnost');
+        const st = rich({ era, factions: [f, FACTION_IDS[(FACTION_IDS.indexOf(f) + 1) % 3]] }); eq(check(st, { t: 'train', side: 0, u }), '', u); eq(check(st, { t: 'train', side: 0, u: d.for }), 'Enota ni iz te dobe', d.for);
+        eq(check(st, { t: 'train', side: 1, u }), 'Enota ni iz te dobe'); eq(check(rich({ era }), { t: 'train', side: 0, u }), 'Enota ni iz te dobe', 'brez ljudstva');
+      });
+    }
+  });
+
+  test('lane-wars: ljudstva — vsak bonus res spremeni število in samo za svojo stran', () => {
+    for (const f of FACTION_IDS) for (const m of FACTIONS[f].mods) {
+      const st = createState({ factions: [f, null] }), plain = createState(), [a, b] = st.sides, read = (s) => (m.target === 'pravila' ? ruleOf(s, m.stat) : m.target === 'stolpi' ? towerOf(s, 'kamnomet')[m.stat] : unitOf(s, m.target === 'oklep' ? 'zelvar' : m.target === 'strelec' ? 'ostrostrelec' : 'kijas')[m.stat]);
+      ok(read(a) !== read(plain.sides[0]), `${f} ${m.target} ${m.stat}`); eq(read(b), read(plain.sides[1]), 'druga stran'); if (m.stat === 'baseHp') ok(a.base !== b.base);
+    }
+  });
+
+  test('lane-wars: Odboj vrne del škode samo od blizu', () => {
+    const a = duel('jezar', 'kijas'), hits = step(a.st).filter((e) => e.e === 'hit'), back = hits.find((e) => e.thorns); ok(back); eq(back.id, a.b.id); eq(back.dmg, Math.floor(hits.find((e) => e.side === 0 && !e.thorns).dmg * UNITS.jezar.traits.odboj / 100));
+    ok(!step(duel('jezar', 'pracar').st).some((e) => e.thorns), 'strelcu ne vrne');
+  });
+  test('lane-wars: Popravilo vsako sekundo zdravi soborca ob sebi, ne čez polno in ne sebe', () => {
+    const st = createState({ factions: ['gorjani', null] }), a = spawn(st, 0, 'grenadir', 3000), b = spawn(st, 0, 'rudar', 2650), far = spawn(st, 0, 'sabljac', 1000); const full = a.hp; a.hp -= 100; b.hp -= 100; far.hp -= 100; const me = b.hp, his = far.hp;
+    const ev = run(st, sec(2)); eq(a.hp, full - 100 + 2 * UNITS.rudar.traits.popravilo); eq(b.hp, me, 'sebe ne'); eq(far.hp, his, 'daleč'); ok(ev.some((e) => e.e === 'heal' && e.id === a.id)); a.hp = full - 1; run(st, sec(2)); eq(a.hp, full);
+  });
+  test('lane-wars: Mreža upočasni hojo in udarce, nato popusti', () => {
+    const { st, b } = duel('ribic', 'kijas', { dist: 600, extra: (s, a) => { a.hp = 1e6; } }); b.hp = 1e6; step(st); ok(b.mreza > st.t, 'ujet');
+    const pot = (net) => { const s = createState(), k = spawn(s, 0, 'kijas', 1000); if (net) k.mreza = s.t + net; run(s, 20); return k.x - 1000; }; eq(pot(0), 20 * UNITS.kijas.speed); eq(pot(1000), 20 * Math.floor(UNITS.kijas.speed / 2)); ok(pot(10) > pot(1000) && pot(10) < pot(0));
+    const udarci = (net) => { const x = duel('kijas', 'zelvar'); x.a.hp = x.b.hp = 1e6; if (net) x.a.mreza = 1e6; return run(x.st, sec(20)).filter((e) => e.e === 'attack' && e.id === x.a.id).length; }; ok(udarci(1) < udarci(0) && udarci(1) > udarci(0) / 2);
+  });
+  test('lane-wars: Prebod zadene še naslednjega v koloni, prvega z vso močjo', () => {
+    const { st, b } = duel('harpunar', 'mecevalec', { dist: 500 }), c = spawn(st, 1, 'mecevalec', b.x - 350), d = spawn(st, 1, 'mecevalec', b.x - 700); const ev = step(st).filter((e) => e.e === 'hit' && e.side === 1);
+    eq(ev.map((e) => e.id).sort().join(), [b.id, c.id].join()); const one = ev.find((e) => e.id === b.id), two = ev.find((e) => e.pierce); eq(two.id, c.id); eq(two.dmg, Math.floor(one.dmg * UNITS.harpunar.traits.prebod / 100)); eq(d.hp, UNITS.mecevalec.hp);
+  });
+  test('lane-wars: Plen da zlato samo za svoj uboj', () => {
+    const gold = (u) => { const { st, b } = duel(u, 'zelvar', { f: 'stepnjaki' }); b.hp = 1; const g = st.sides[0].gold, e = step(st).find((x) => x.e === 'death'); return [st.sides[0].gold - g, e.loot || 0]; }, [a, loot] = gold('lovec'), [b, no] = gold('kijas');
+    eq(loot, Math.floor(UNITS.zelvar.cost * UNITS.lovec.traits.plen / 100)); eq(no, 0); eq(a - b, Math.floor(UNITS.zelvar.cost * G * UNITS.lovec.traits.plen / 100));
+  });
+  test('lane-wars: Bes okrepi udarec pod polovico življenja', () => {
+    const dmg = (hp) => { const { st, a } = duel('konjenik', 'zelvar'); a.hp = hp; return step(st).find((e) => e.e === 'hit' && e.side === 1); }, full = UNITS.konjenik.hp, half = dmg(full / 2), low = dmg(full / 2 - 1);
+    ok(!half.rage && low.rage); eq(low.dmg, Math.floor(half.dmg * (100 + UNITS.konjenik.traits.bes) / 100));
+  });
+  test('lane-wars: ljudstva — zrcalni izid in isti hash s kopijo stanja za vse pare', () => {
+    for (const [i, [f, g]] of [['gorjani', 'brodarji'], ['brodarji', 'stepnjaki'], ['stepnjaki', 'gorjani'], ['gorjani', null], ['stepnjaki', 'stepnjaki']].entries()) {
+      const mk = (x) => { const s = createState(mapOpts(i % 2 ? 'prelazi' : 'ena', { seed: 1 + i, factions: x })); s.sides.forEach((o) => { o.xp = 6000 * G; }); return s; }, n = noise(i + 1), log = [], p = mk([f, g]); let copy = null, own = 0;
+      while (!p.over) { const c = n(p); if (p.t === 500) copy = JSON.parse(JSON.stringify(p)); if (copy) step(copy, c); log.push(c); own += step(p, c).filter((e) => e.e === 'spawn' && UNITS[e.u]?.faction).length; }
+      eq(hashState(copy), hashState(p)); const q = mk([g, f]); for (const c of log) step(q, c.map((x) => ({ ...x, side: 1 - x.side })));
+      eq(q.t, p.t); eq(q.winner, p.winner < 0 ? -1 : 1 - p.winner); eq(JSON.stringify(q.sides[1]), JSON.stringify(p.sides[0])); eq(JSON.stringify(q.sides[0]), JSON.stringify(p.sides[1]));
+    }
+  });
+  test('lane-wars: AI z vsakim ljudstvom kupuje njegove enote in pošilja samo veljavne ukaze', () => {
+    for (const f of FACTION_IDS) { const st = createState({ factions: [f, f] }), a = createAi(0, 'zbiralec', 'tezko', 3), b = createAi(1, 'napadalec', 'srednje', 4), seen = new Set();
+      while (!st.over) { const c = [...a.think(st), ...b.think(st)]; for (const x of c) { eq(check(st, x), '', JSON.stringify(x)); if (x.t === 'train') seen.add(x.u); } step(st, c); } ok(FACTIONS[f].own.filter((u) => seen.has(u)).length >= 2, `${f}: ${[...seen]}`); }
   });
 
   test('lane-wars: neveljavni ukazi imajo razlog in ne spremenijo stanja', () => {
@@ -248,12 +308,13 @@ export function laneWarsTests(test, { eq, ok }) {
     const play = (mods) => { const st = playMatch(createAi(0, 'zbiralec', 'tezko', 3), createAi(1, 'napadalec', 'tezko', 4), undefined, createState({ mods: [mods, mods] })); return st.t + st.sides.map(bare).join(); }, plain = play([]);
     for (const m of DAILY_MODS) ok(play(m.mods) !== plain, m.id + ' ne spremeni partije');
     eq(new Set(all.map((d) => d.map)).size, Object.keys(MAPS).length); for (const d of all) eq(createState(d.opts).lanes.length, MAPS[d.map].lanes.length);
-    const st = createState(all.find((d) => d.era === 2 && d.map === 'ena').opts); eq(st.sides.map((s) => s.era).join(), '2,2'); eq(st.sides[0].base, 500 + 200 + 300); eq(JSON.stringify(st.sides[0]), JSON.stringify(st.sides[1]), 'isti pogoji'); ok(st.sides[0].gold >= 2 * 80 * G);
+    for (const i of [0, 1]) eq(new Set(all.map((d) => d.factions[i])).size, 3); ok(all.some((d) => d.factions[0] === d.factions[1]) && all.some((d) => d.factions[0] !== d.factions[1]));
+    const st = createState({ ...all.find((d) => d.era === 2 && d.map === 'ena').opts, factions: undefined }); eq(st.sides.map((s) => s.era).join(), '2,2'); eq(st.sides[0].base, 500 + 200 + 300); eq(JSON.stringify(st.sides[0]), JSON.stringify(st.sides[1]), 'isti pogoji'); ok(st.sides[0].gold >= 2 * 80 * G);
   });
 
   test('lane-wars: dnevni izzivi pred uvedbo zemljevidov ostanejo enaki', () => {
     const d = dailyOf('2026-12-27'); eq(d.map, 'ena'); eq(JSON.stringify(Object.keys(d.opts)), '["seed","era","mods"]'); eq(hashState(createState(d.opts)), '28754155');
-    ok(DAILY_MAPS_FROM > '2026-12-27'); eq(dailyOf('2026-12-26').opts.lanes, undefined);
+    ok(DAILY_MAPS_FROM > '2026-12-27'); eq(dailyOf('2026-12-26').opts.lanes, undefined); ok(DAILY_FACTIONS_FROM > '2026-12-27'); eq(d.factions, null); eq(dailyOf(DAILY_FACTIONS_FROM).opts.factions.length, 2);
   });
   test('lane-wars: točke dnevnega izziva — zmaga vedno nad porazom', () => {
     const end = (winner, f) => { const st = createState(); st.over = true; st.winner = winner; f(st); return dailyScore(st); };
@@ -281,9 +342,10 @@ export function laneWarsTests(test, { eq, ok }) {
     eq(reportOf(st, tally, 'lahko').ach.join(), 'prva-zmaga,vesolje,kovac,prodano'); ok(!reportOf(st, tally, 'lahko', null, 2).ach.includes('vesolje'), 'začetek v poznejši dobi');
     st.sides[0].towers[0] = { k: 'kamnomet', cd: 0 }; ok(!reportOf(st, tally, 'lahko').ach.includes('prodano'));
     st.winner = 1; r = reportOf(st, tally, 'tezko', { day: 'd', score: 700, counts: true }); eq(r.xp, 20); eq(r.submit.score, 700); eq(r.ach.join(), 'vesolje'); eq(reportOf(st, tally, 'tezko', { day: 'd', score: 700, counts: false }).submit, null);
-    const ach = gameAch('lane-wars').map((a) => a.key); eq(ach.length, 10); for (const k of ['prva-zmaga', 'vesolje', 'tezko', 'brez-stolpov', 'zgodnja-doba', 'nedotaknjen', 'kovac', 'prodano', 'dve-fronti', 'zastavonosa']) ok(ach.includes(k), k);
-    const quests = ctx.games.find((g) => g.id === 'lane-wars').quests; eq(quests.length, 5);
-    for (const q of quests) ok(['play:lane-wars', 'daily:lane-wars', 'lane-wars:kills', 'lane-wars:doba', 'lane-wars:zmaga'].includes(q.event), q.id);
+    const ach = gameAch('lane-wars').map((a) => a.key); eq(ach.length, 13); for (const k of ['prva-zmaga', 'vesolje', 'tezko', 'brez-stolpov', 'zgodnja-doba', 'nedotaknjen', 'kovac', 'prodano', 'dve-fronti', 'zastavonosa', ...FACTION_IDS.map((f) => 'zmaga-' + f)]) ok(ach.includes(k), k);
+    const quests = ctx.games.find((g) => g.id === 'lane-wars').quests; eq(quests.length, 6);
+    for (const f of FACTION_IDS) { const s = createState({ factions: [f, null] }); s.winner = 0; s.over = true; const t = createTally(), q = reportOf(s, t, 'srednje'); ok(q.ach.includes('zmaga-' + f)); ok(!reportOf(s, t, 'lahko').ach.includes('zmaga-' + f)); const names = q.events.map((e) => e[0]); ok(names.includes('lane-wars:zmaga-' + f) && names.includes('lane-wars:zmaga-ljudstvo')); s.winner = 1; ok(!reportOf(s, t, 'srednje').events.some((e) => e[0].startsWith('lane-wars:zmaga'))); }
+    for (const q of quests) ok(['play:lane-wars', 'daily:lane-wars', 'lane-wars:kills', 'lane-wars:doba', 'lane-wars:zmaga', 'lane-wars:zmaga-ljudstvo'].includes(q.event), q.id);
     const calls = [], hub = new Proxy({}, { get: (_, k) => async () => { calls.push(k); } });
     eq(await send(hub, r, false), false); eq(calls.length, 0); await send(hub, r, true); eq(calls.join(), 'submitScore,reportGame,reportEvent,reportEvent,awardXp,unlock');
   });
@@ -342,8 +404,8 @@ export function laneWarsTests(test, { eq, ok }) {
     const st = createState(mapOpts('prelazi')); eq(chooseLane(st, 0, laneView(st, 0)), 1, 'zastava'); st.flag.owner = 0;
     spawn(st, 1, 'zelvar', 7000, 2); spawn(st, 0, 'kijas', 100, 0); ok(laneView(st, 0)[2].threat); eq(chooseLane(st, 0, laneView(st, 0)), 2, 'obramba'); eq(laneView(st, 0)[0].threat, false);
     for (const id of MULTI) for (const l in LEVELS) {
-      const s = createState(mapOpts(id)), a = createAi(0, 'zbiralec', l, 5), b = createAi(1, 'napadalec', l, 6), sent = s.lanes.map(() => 0);
-      while (!s.over) { const c = a.think(s); for (const x of c) { eq(check(s, x), '', JSON.stringify(x)); if (x.t === 'train') sent[x.lane]++; } step(s, [...c, ...b.think(s)]); }
+      const sent = MAPS[id].lanes.map(() => 0);                // Lahko v posamezni partiji kako stezo spusti, zato šteje seštevek treh
+      for (const k of [5, 7, 9]) { const s = createState(mapOpts(id)), a = createAi(0, 'zbiralec', l, k), b = createAi(1, 'napadalec', l, k + 1); while (!s.over) { const c = a.think(s); for (const x of c) { eq(check(s, x), '', JSON.stringify(x)); if (x.t === 'train') sent[x.lane]++; } step(s, [...c, ...b.think(s)]); } }
       ok(sent.every((x) => x > 0), `${id} ${l}: ${sent}`);
     }
   });
@@ -479,7 +541,7 @@ export function laneWarsTests(test, { eq, ok }) {
         const zgreseno = Math.hypot(q.ax - jx * (LIKI[u].razpon ?? 0) - P[n + 'x'], q.ay - P[n + 'y'] + (D.tla - D.glezenj) / m); ok(zgreseno < 0.8, `${u} ${n} ${i}: noga ne doseže za ${zgreseno.toFixed(2)}`); } }
     }
   });
-  test('lane-wars: gibi — udarec na sliki in v simulaciji sta narazen največ en korak (vseh 20 enot)', () => {
+  test('lane-wars: gibi — udarec na sliki in v simulaciji sta narazen največ en korak (vseh 35 enot)', () => {
     for (const u in UNITS) {
       // 1) zamah doseže vrh ob času 0
       const polje = { sekac: 'ra', praca: 'ra', scit: 'rb', jezdec: 'kx', met: 'ra', puska: 'rax', mech: 'rax', lok: 'nateg', top: 'cx', vozilo: 'cx' }[TIP[u]], f = LIKI[u] ? (t) => napad(u, LIKI[u].okostje, t - NAPAD[u].let)[polje] : zamah;

@@ -2,7 +2,7 @@
 const LOUD = 1.7, SMALL = 3.2;                       // skupna glasnost in dodatek kratkim zvokom (izmerjeno: vrhovi 0,1–0,5)
 const VOICES = 14;                                    // hkratnih glasov; pomembni zvoki imajo prednost
 /** Najmanjši razmik istega zvoka v ms, da gneča ne postane šum. */
-const GAP = { udarec: 70, kamen: 80, skala: 120, puscica: 70, krogla: 80, bomba: 120, granata: 120, sled: 60, zarek: 80, boom: 90, padec: 90, baza: 160, mocno: 110 };
+const GAP = { udarec: 70, kamen: 80, skala: 120, puscica: 70, krogla: 80, bomba: 120, granata: 120, sled: 60, zarek: 80, mreza: 90, harpuna: 80, boom: 90, padec: 90, baza: 160, mocno: 110 };
 // akord nove dobe: vsaka doba ima svojo barvo in lestvico
 const CHORD = [[['triangle'], [147, 220, 294, 440]], [['triangle'], [196, 294, 392, 587]], [['sawtooth'], [220, 330, 440, 660]], [['square'], [196, 247, 392, 494]], [['sine'], [262, 392, 523, 988]]];
 
@@ -42,6 +42,8 @@ export function createAudio(muted = false) {
     granata: (p) => { tone('sine', 300, 110, 0.14, 0.12, 0, p); noise('lowpass', 900, 300, 0.1, 0.1, 0, p); },
     sled: (p) => { noise('bandpass', 2600, 900, 0.07, 0.16, 0, p, 0.7); tone('square', 240, 90, 0.04, 0.05, 0, p); },
     zarek: (p) => { tone('sawtooth', 1700, 380, 0.13, 0.05, 0, p); tone('sine', 2300, 700, 0.11, 0.05, 0, p); },
+    mreza: (p) => { noise('bandpass', 500, 1300, 0.2, 0.22, 0, p, 0.9); tone('triangle', 260, 180, 0.08, 0.05, 0, p); },
+    harpuna: (p) => { tone('triangle', 300, 110, 0.1, 0.13, 0, p); noise('highpass', 1800, 4200, 0.14, 0.07, 0.01, p); },
     boom: (p) => { tone('sine', 110, 34, 0.35, 0.26, 0, p); noise('lowpass', 1100, 110, 0.35, 0.26, 0, p); },
     padec: (p) => { tone('triangle', 260, 75, 0.17, 0.08, 0, p); noise('lowpass', 600, 180, 0.14, 0.09, 0.06, p); },
     baza: (p) => { tone('square', 92, 44, 0.2, 0.13, 0, p); noise('lowpass', 700, 150, 0.22, 0.2, 0, p); },

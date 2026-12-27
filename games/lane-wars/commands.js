@@ -1,6 +1,6 @@
 // LANE WARS — commands.js: preverjanje ukazov igralca, AI ali omrežja; vrne '' ali razlog zavrnitve v slovenščini.
 import { ERAS, BEATS, G, TPS } from './balance.js';
-import { unitOf, towerOf, ruleOf } from './mods.js';
+import { unitOf, unitsOf, towerOf, ruleOf } from './mods.js';
 
 const at = (list, i) => Number.isInteger(i) && i >= 0 && i < list.length;
 /** Ali je za naslednjo stopnjo rudnika prepozno (do zaostritve ne bi vrnila cene)? */
@@ -15,7 +15,7 @@ export function check(st, c) {
   if (c.lane !== undefined && !at(st.lanes, c.lane)) return 'Te steze ni';
   switch (c.t) {
     case 'train':
-      if (!era.units.includes(c.u)) return 'Enota ni iz te dobe';
+      if (!unitsOf(s).includes(c.u)) return 'Enota ni iz te dobe';
       if (s.queue.length >= ruleOf(s, 'queue')) return 'Vrsta je polna';
       if (s.units.length + s.queue.length >= ruleOf(s, 'cap')) return `Največ ${ruleOf(s, 'cap')} enot`;
       return s.gold < unitOf(s, c.u).cost * G ? 'Premalo zlata' : '';

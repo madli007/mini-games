@@ -275,6 +275,9 @@ export const ACHIEVEMENTS = [
     ['prodano', 'Vse na prodaj', '🪙', 'Postavi stolp, prodaj vse stolpe in zmagaj.', 'mojstrstvo'],
     ['dve-fronti', 'Na vseh frontah', '⛰️', 'Zmagaj na zemljevidu Trije prelazi.', 'mojstrstvo'],
     ['zastavonosa', 'Zastavonoša', '🚩', 'V eni partiji imej zastavo skupaj 3 minute.', 'mojstrstvo'],
+    ['zmaga-gorjani', 'Trdni kot skala', '🐏', 'Zmagaj z Gorjani na težavnosti Srednje ali Težko.', 'napredek'],
+    ['zmaga-brodarji', 'Dober ulov', '⚓', 'Zmagaj z Brodarji na težavnosti Srednje ali Težko.', 'napredek'],
+    ['zmaga-stepnjaki', 'Veter v grivi', '🐎', 'Zmagaj s Stepnjaki na težavnosti Srednje ali Težko.', 'napredek'],
   ]),
   ...T('aluminijada', [
     ['prva-zmaga', 'Prvo zlato obrata', '🥇', 'Zmagaj tekmo.', 'napredek'],

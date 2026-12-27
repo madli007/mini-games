@@ -3,6 +3,7 @@ import { UNITS, TOWERS, SPECIALS, ERAS } from './balance.js';
 import { laneName } from './maps.js';
 import { pressure } from './sim.js';
 import { STYLE } from './fx.js';
+import { FACTIONS } from './factions.js';
 
 export const nameOf = (k) => (UNITS[k] || TOWERS[k] || SPECIALS[k]).name;
 const SPECIAL_SOUND = { creda: 'creda', olje: 'olje', salva: 'salva', topnistvo: 'topnistvo', zarek: 'orbita' };
@@ -41,7 +42,7 @@ export function createMoments({ banner, field, feed }, audio) {
         else if (e.e === 'boom') audio.play('boom', panOf(e.side, e.x, e.lane));
         else if (e.e === 'base') audio.play('baza', e.side ? 0.6 : -0.6);
         else if (e.e === 'death') { audio.play('padec', pan); note(e); who.delete(e.side + ':' + e.id); }
-        else if (e.e === 'spawn' && UNITS[e.u].elite) { audio.play('elita', e.side ? 0.5 : -0.5, UNITS[e.u].era); show(nameOf(e.u), e.side ? 'nasprotnik je poslal elito' + onLane(e.lane) : 'tvoja elita je na stezi', e.side, 2); }
+        else if (e.e === 'spawn' && UNITS[e.u].elite) { audio.play('elita', e.side ? 0.5 : -0.5, UNITS[e.u].era); show(nameOf(e.u), e.side ? (st.sides[1].faction ? FACTIONS[st.sides[1].faction].name + ' pošiljajo elito' : 'nasprotnik je poslal elito') + onLane(e.lane) : 'tvoja elita je na stezi', e.side, 2); }
         else if (e.e === 'tower' && !e.side) audio.play('stolp');
         else if (e.e === 'smith' || e.e === 'mine') { if (!e.side) audio.play('stolp'); tell(e.side, `${e.side ? 'njegov' : 'tvoj'}${e.e === 'mine' ? ' rudnik' : 'a kovačnica: ' + e.cls}`, `stopnja ${e.n}`); }
         else if (e.e === 'flag') { audio.play(e.side ? 'ne' : 'nakup'); tell(1 - e.side, e.side ? 'nasprotnik je prevzel' : 'prevzel si', 'zastavo'); }

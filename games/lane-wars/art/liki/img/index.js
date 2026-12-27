@@ -3,7 +3,9 @@
    Brez vnosa (ali ob napaki nalaganja) igra pokaže svojo rezervno grafiko. */
 export const LIKI_IMAGES = {
   'droid': { f: 'droid.webp', v: '31fe147a' },
+  'golem': { f: 'golem.webp', v: '9d036451' },
   'grenadir': { f: 'grenadir.webp', v: '800436f9' },
+  'jezar': { f: 'jezar.webp', v: '1ee69c9a' },
   'kijas': { f: 'kijas.webp', v: '89fef53c' },
   'laser': { f: 'laser.webp', v: '564025df' },
   'lokostrelec': { f: 'lokostrelec.webp', v: 'e26cca2c' },
@@ -12,9 +14,12 @@ export const LIKI_IMAGES = {
   'mech': { f: 'mech.webp', v: '216805d2' },
   'musketir': { f: 'musketir.webp', v: '6e75a24d' },
   'ostrostrelec': { f: 'ostrostrelec.webp', v: '0bc2fba4' },
+  'oven': { f: 'oven.webp', v: '5aaf8384' },
   'pesak': { f: 'pesak.webp', v: '7e4d923e' },
   'plazma': { f: 'plazma.webp', v: '0cd9313d' },
+  'plug': { f: 'plug.webp', v: '74eea8dc' },
   'pracar': { f: 'pracar.webp', v: '7fb872bc' },
+  'rudar': { f: 'rudar.webp', v: 'ffef04f3' },
   'sabljac': { f: 'sabljac.webp', v: '55fda2aa' },
   'scitonosa': { f: 'scitonosa.webp', v: '8b4217ee' },
   'tank': { f: 'tank.webp', v: '5e40b82a' },
