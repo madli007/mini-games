@@ -63,8 +63,8 @@ export const nextOf = (id) => MISSIONS[MISSIONS.findIndex((m) => m.id === id) + 
 export const current = (progress) => MISSIONS.find((m) => !maskOf(progress, m.id)) || null;
 /** Dosežki po zapisani zmagi. */
 export function achievements(progress) {
-  const won = (list) => list.length > 0 && list.every((m) => maskOf(progress, m.id)), out = [];
-  if (won(MISSIONS.filter((m) => chapterOf(m) === 0))) out.push('poglavje-1');
-  return out;
+  const won = (list) => list.length > 0 && list.every((m) => maskOf(progress, m.id)), ach = [];
+  if (won(MISSIONS.filter((m) => chapterOf(m) === 0))) ach.push('poglavje-1');
+  return ach;
 }
 export { isBoss };

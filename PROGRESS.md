@@ -4465,5 +4465,5 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 - `games/lane-wars/` (`missions.js`, `campaign.js`, `kampanja.js`): zemljevid »Skozi dobe« s petimi bitkami kamene dobe, cilji, valovi, šef, karavana, prepovedi, tri zvezdice in »Lažje« po drugem porazu; napredek v `game_saves`. Nov dosežek `poglavje-1` in tedenski nalogi (od 29. 12. 2026).
 - Osnovne številke in hash `93bf01db` so nespremenjeni. Meritve in kaj ni preverjeno: dnevnik v `prompts/lane-wars/NACRT.md`; orodje `node tools/lane-wars-tune.mjs --samo kampanja`.
-- Vsi testi repoja: 1538 uspešnih, 2 neuspešnih.
+- Vsi testi repoja: 1538 od 1540. En padec je bil v tej fazi (test ni našel mesta, kjer se odklene `poglavje-1`) in je popravljen; drugi je znana časovna meja največje karte v Aluminijadi (191 ms, meja 150).
 - **Čaka potrditev uporabnika**, nato poglavja 2–5.
