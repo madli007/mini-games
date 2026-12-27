@@ -26,6 +26,7 @@
 - **Kenney asseti (CC0; pravilo v `CLAUDE.md` → »Prompti«):** `<ne, ker … | paket + povezava — za kaj — nujno/neobvezno — rešitev brez njega>`;
   zipi v `D:/Git/Brainstorm/kenney/`
 - **Grafika z AI (Codex; pravilo v `CLAUDE.md` → »Grafika z AI«):** `<ne, ker … | katere slike (npr. ozadja prog, portreti, ikone) — mere — rezervna grafika brez njih>`
+- **Zvok z AI (Codex; pravilo v `CLAUDE.md` → »Zvok z AI«):** `<ne, ker … | katere skladbe in učinki — trajanje, ocena velikosti — rezervni zvok iz kode ali Kenney>`
 - **Posebnosti / želje:** `<grafika, zvok, powerupi, nastavitve v lobbyju …>`
 
 ---
