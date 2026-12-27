@@ -1,6 +1,6 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **7/13**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b), ravnovesje (04c) in vmesnik (04d) so narejeni. **Na vrsti je [05 steze](05-steze.md).**
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **8/13**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b), ravnovesje (04c) in vmesnik (04d) in zemljevidi z več stezami (05) so narejeni. **Na vrsti so [06 ljudstva](06-ljudstva.md).**
 > Napisani so prompti za faze 01–04d (izvedeni) in sklop 3 (05–08, uporabnik je 27. 12. 2026 potrdil celoten obseg). Prompta za 09 in 10 se napišeta, ko je sklop 3 izveden.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
@@ -104,7 +104,7 @@ dobe, ne vse. Vsaka doba ima dva stolpa: hiter in šibek ter počasen z območje
   `smith(cls)` in `mine`. Vrstni red v koraku je vrstni red seznama; nobena stran nima prednosti (test z zamenjavo strani).
 - **Pripravljeno že v 02, brez vmesnika:** `st.sides[0|1]` (vsaka ima svojo bazo), `st.lanes[]` z eno stezo in `unit.lane`, `side.faction = null`, `goals`
   s privzetim `[{ t: 'baza' }]`, `mods`. Simulacija nikjer ne predpostavlja, da je stran 0 človek.
-- **Kaj od priprave res deluje** (pregled kode 27. 12. 2026, brez zagona): steze v simulaciji in ukazih delujejo, tudi z različnimi dolžinami; `ai.js`, `render.js`, `moments.js` in `hints.js` poznajo samo prvo. `mods` delujejo in jih kovačnica ohrani.
+- **Kaj od priprave res deluje** (pregled kode 27. 12. 2026, brez zagona): steze delujejo povsod (od faze 05 tudi v AI, izrisu, namigih in pasicah). `mods` delujejo in jih kovačnica ohrani.
   `side.faction` je prazen podatek, ki ga nihče ne bere. `goals` pozna samo `baza`; brez nje se igra ob padcu baze ne konča. `opts.era` velja za obe strani hkrati.
 - **Referenca:** `games/alu-obramba/` (`sim.js`, `balance.js`, `cloud.js`, `net.js`, `mp.js`, `versus.js`, `session.js`).
 
@@ -127,7 +127,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | | **Odločitev B** | objava; obseg faz 05–10 potrdi pred sklopom 3 | 04c | | ✅ objavi | |
 | 04d | [prenova vmesnika med igro](04d-vmesnik.md) | vrh z zdravjem baz, gumbi, karte enot v slogu igre | B | uporabnik potrdi videz, nič odrezano | ✅ | `3d3f27e`, `57ae6d6` |
 | **Sklop 3: vsebina** | | | | | | |
-| 05 | [steze](05-steze.md) | zemljevidi z 2–3 stezami, zastava, AI na več stezah | B | 4 zemljevidi, ena steza nespremenjena | ⬜ | |
+| 05 | [steze](05-steze.md) | zemljevidi z 2–3 stezami, zastava, AI na več stezah | B | 4 zemljevidi, ena steza nespremenjena | ✅ | `3c9fd57`, `d83df81` in zaključni commit |
 | 06 | [ljudstva](06-ljudstva.md) | 3 ljudstva, 15 unikatnih enot s slikami, zaključno ravnovesje | 05 | vsak par 45–55 %, osnovne številke zamrznjene | ⬜ | |
 | 07 | [kampanja](07-kampanja.md) | 5 poglavij, 20 bitk + 5 šefov, zvezdice | 06 | kampanja prehodna, napredek online | ⬜ | |
 | 08 | [drevo](08-drevo.md) | Znanje iz zvezdic, 3 veje, samo kampanja in igra proti AI | 07 | kampanja zmagljiva tudi brez drevesa | ⬜ | |
@@ -192,7 +192,7 @@ Uporabnik je z ravnovesjem in tempom zadovoljen (O16), zato nobena točka ne dob
 | Oklep + strelec proti Srednje | 94 % | **sprejeto**, dober prvi recept za začetnika; ni več cilj, samo podatek. Srednje okrepi šele, če bo uporabniku prelahko |
 | Isto proti Težko | 52 % (meja 50) | 06, zaključno ravnovesje: ne sme zrasti; enako velja za unikatne enote |
 | Poljski top in tank sta redko dosegljiva | 0 in 0,1 × na partijo | 07: bitki, kjer sta res dosegljiva. Cene v 06 ne nižaj, ker je to že vrnilo prevlado elite (86–90 %) |
-| Naložbe na Težko | 70 % (meja 65) | 05 izmeri z zastavo in stezami, **06 odloči in po potrebi popravi**, preden se številke zamrznejo |
+| Naložbe na Težko | 70 % (meja 65) | 05 izmerila: na več stezah 46–62 % (Srednje 68–74 %); **06 odloči in po potrebi popravi**, preden se številke zamrznejo |
 | Najprej poln rudnik, stolpar | 71 % (meja 55) | skupaj z naložbami v 06; 08 rudnika in kovačnice ne sme okrepiti čez svoje meje |
 
 **Zamrznitev:** po 06 fazi 07 in 08 spreminjata samo podatke bitk in vozlišča. Če se pokaže, da je osnovna številka res napačna, jo popravi z razlogom v dnevniku in ponovi meritve bitk.
@@ -468,3 +468,27 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
   - **Najdeno v kodi:** glej »Kaj od priprave res deluje«. Pravilo zastave iz starega prompta (»drži jo, kdor stoji ob njej«) v tej igri ne more delovati, karavana pa bi v eni koloni zaprla stezo svojim; obe pravili sta v promptih zamenjani.
   - **Tri potrditve uporabnika sredi faz:** izris treh stez (05), slike prvega ljudstva (06), prvo poglavje (07).
   - Meje in številke v promptih so izhodišča, niso izmerjene. **Naslednje:** faza 05.
+- **27. 12. 2026 — faza 05, steze in zastava** (`3c9fd57` simulacija in AI, `d83df81` izris, zaključni commit). Izris treh stez je uporabnik potrdil brez popravkov. Ena steza je nespremenjena: hash `cd640501`, enak izid v 162 od 162 partij stare in nove kode.
+  - **Zemljevidi** (`maps.js`): brez sprememb pravil so se partije končale v 1–3 minutah. Zadeva prazne steze: izdelava traja 3 s, preboj do baze pa skoraj enako. Pomagalo je troje: AI na več stezah vidi nevarnost že na 80 % steze, vsak postavi prvi stolp takoj (strelja na vse steze),
+    zemljevid pa da obema stranema +100 začetnega zlata, +400 HP baze in +3 (dve stezi) ali +5 (tri) zlata na sekundo.
+  - **Zastava:** enota mora priti do 200 od nje, nasprotnikove pa ne sme biti v 700. +1 zlata na sekundo do 5:00. Lastnika menja 25–30-krat na partijo, zato je sporočilo samo vrstica ob strani, brez pasice.
+  - **Cilji** (`--samo zemljevidi`, seme 1, faktor 0,7; Srednje · Težko):
+
+    | Cilj | Meja | Dve dolini | Bližnjica | Trije prelazi | |
+    |---|---|---|---|---|---|
+    | Baza pade pred 10:00 | ≥ 90 % | 100 · 100 | 100 · 100 | 100 · 100 | ✅ |
+    | Srednje trajanje | 5–8 min | 6:27 · 6:25 | 6:19 · 6:07 | 6:23 · 6:02 | ✅ |
+    | Težko proti Srednje | 70–90 % | 79 | 79 | **69** (seme 2: 75) | na meji, šum ± 4 |
+    | Prvi prevzem zastave zmaga | ≤ 65 % | — | 48 · 50 | 50 · 41 | ✅ |
+    | Igralec, ki stezo izbira, proti istemu na eni | ≥ 60 % | 100 | 100 | 100 | ✅ |
+    | Najmanjši delež enot na stezi | ≥ 20 / 12 % | 49 · 48 | 45 · 48 | 25 · 28 | ✅ |
+    | Dnevni izziv, 200 dni od 28. 12. | 60–95 %, rešljivi | 74 | 79 | 68 | ✅ skupaj 74 %, vsi rešljivi |
+
+  - **Za fazo 06:** AI z naložbami proti AI brez njih (Lahko · Srednje · Težko): Dve dolini 52 · 74 · 62, Bližnjica 50 · 68 · 59, Trije prelazi 70 · 72 · 46. Smiseln mešani igralec proti Srednje · Težko: 84 · 30, 87 · 43, 83 · 43. Enot na stezah je v povprečju 1,6–1,9 na stran.
+    Desetina partij na Težko se na Dveh dolinah še vedno konča pred 2:00.
+  - **Izris:** ena baza na sredini, obzidje jo poveže s stezami; na ležečem telefonu se polje navpično premakne k izbrani stezi, zgornja je takrat delno za vrstico z bazama. Vrstica zemljevidka je tam visoka 12 px, steze se izbirajo tudi z dotikom bojišča.
+  - **Dnevni izziv:** zemljevid od 28. 12. 2026 (`DAILY_MAPS_FROM`). Dosežka `dve-fronti` in `zastavonosa`, na koncu partije čas z zastavo.
+  - **Preverjeno** v brezglavem Edgu (vnos je pošiljal skript s pravimi dogodki, ×4): cele partije na Treh prelazih z dotikom 375×812 (zmaga, Lahko) in 812×375 (zmaga, Lahko, 5. doba) ter samo s tipkami 1280×800 (poraz, Srednje, 6:48); dnevni izziv na treh stezah z zamaknjeno uro, porabljen poskus po osvežitvi; konzola čista.
+  - **Zmogljivost** (2×20 enot, procesor 4× upočasnjen): slike 107–165 sličic na sekundo. Klasična je v prvem krogu dala 38–175, v ponovitvi pa 26–198 tudi pri istem prizoru in na eni stezi, torej meritev moti obremenjen računalnik. Čas samega izrisa (mediana) je na treh stezah 1–4 ms, na eni 3–10 ms; za 40 sličic je na voljo 25 ms.
+  - **Ni preverjeno:** pravi telefon, oddaja v pravo bazo, ali je izbiranje steze zabavno, `prefers-reduced-motion` v brskalniku.
+  - Effort `medium` je zadoščal. **Naslednje:** faza 06.

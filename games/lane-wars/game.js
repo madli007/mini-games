@@ -23,7 +23,7 @@ const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.
 const CATCH_UP = 10000;                              // po skritem zavihku nadoknadi največ toliko ms, nato počaka na igralca
 const pickOf = (o, k, d) => (Object.hasOwn(o, k) ? k : d);
 const saved = S.load('lane-wars:nastavitve', {}) || {};
-const set = { level: pickOf(LEVELS, saved.level, 'lahko'), persona: pickOf(PERSONAS, saved.persona, 'zbiralec'), muted: !!saved.muted, map: pickOf(MAPS, saved.map, 'ena'), speed: saved.speed === 2 ? 2 : 1, grafika: saved.grafika === 'klasicna' ? 'klasicna' : 'slike', hints: saved.hints !== false };
+const set = { level: pickOf(LEVELS, saved.level, 'lahko'), persona: pickOf(PERSONAS, saved.persona, 'zbiralec'), muted: !!saved.muted, map: pickOf(MAPS, saved.map, 'ena'), speed: saved.speed === 2 ? 2 : 1, grafika: saved.grafika === 'klasicna' ? 'klasicna' : 'slike', hints: saved.hints !== false, steze: !!saved.steze };      // steze = navodilo za izbiro steze je že videl
 const store = () => S.save('lane-wars:nastavitve', { ...set, speed: Math.min(2, set.speed) });
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const view = createView($('cv'), { calm, slike: () => set.grafika === 'slike', izberi: (l) => izberi(l) }), audio = createAudio(set.muted), moments = createMoments({ banner: $('banner'), field: $('field'), feed: $('feed') }, audio);
@@ -91,7 +91,7 @@ function frame(now) {
 // ---------- zasloni ----------
 const screen = (on) => { $('over').classList.toggle('on', !!on); document.body.classList.toggle('lw-menu', on === 'menu'); };
 /** day: dnevni izziv tega dne; brez njega navadna partija proti izbranemu nasprotniku. */
-function start(day = null) {
+function start(day = null, menuNext = false) {      // menuNext: partija je samo ozadje menija
   store(); round++;
   const seed = 1 + Math.floor(Math.random() * 1e6), run = round;
   daily = day ? { ...dailyOf(day), at: DEBUG ? 0 : tries.begin(day), score: 0 } : null;
@@ -100,7 +100,9 @@ function start(day = null) {
   pending = []; acc = 0; tally = createTally(); paused = false; pauseIcon(); $('msg').classList.remove('on');
   $('foeName').textContent = daily ? `${PERSONAS[daily.persona].name} · dnevni` : `${PERSONAS[set.persona].name} · ${LEVELS[set.level].name.toLowerCase()}`;
   view.reset(); lane = 0; izberi(st.lanes.length >> 1); moments.reset(); bar.reset(); screen(false); bar.update(st); hints.start(set.hints);
-  if (daily) { say(`${daily.mod.name}: ${daily.mod.text}`, true); setTimeout(() => { if (run === round && !paused) $('msg').classList.remove('on'); }, 4500); }
+  const first = st.lanes.length > 1 && !set.steze, text = [daily && `${daily.mod.name}: ${daily.mod.text}`, first && 'Dotakni se steze (ali\u00a0↑\u00a0↓): tja gredo nove enote in posebni napad.'].filter(Boolean);
+  if (first && !menuNext) { set.steze = true; store(); }
+  if (text.length) { say(text.join(' '), true); setTimeout(() => { if (run === round && !paused) $('msg').classList.remove('on'); }, first ? 7000 : 4500); }
 }
 /** Takoj ob koncu: vpiše dnevni poskus in odda partijo (oddaja je do objave izklopljena). */
 let earned = 0;   // XP te partije za zaslon ob koncu (profile.xp je seštevek vseh)
@@ -115,21 +117,21 @@ function drawDaily() {
   const el = $('daily'); if (!el) return;
   if (!tries) { el.innerHTML = '<h2>Dnevni izziv</h2><p class="hint">Nalagam …</p>'; return; }
   const day = hub.dailySeed(), d = dailyOf(day), t = tries.get(day);
-  el.innerHTML = `<h2>Dnevni izziv</h2><p><b>${d.mod.name}.</b> ${d.mod.text} Velja za oba.</p><p class="hint">${PERSONAS[d.persona].name} · ${LEVELS[d.level].name.toLowerCase()} · začetek: ${ERAS[d.era].name.toLowerCase()}. ${!t ? 'Šteje samo prvi poskus, porabi se ob začetku.' : t.done ? `Današnji poskus: <b>${points(t.score)}</b>.` : 'Današnji poskus je porabljen, ni bil dokončan.'}</p>
+  el.innerHTML = `<h2>Dnevni izziv</h2><p><b>${d.mod.name}.</b> ${d.mod.text} Velja za oba.</p><p class="hint">${PERSONAS[d.persona].name} · ${LEVELS[d.level].name.toLowerCase()} · začetek: ${ERAS[d.era].name.toLowerCase()} · zemljevid: ${MAPS[d.map].name}. ${!t ? 'Šteje samo prvi poskus, porabi se ob začetku.' : t.done ? `Današnji poskus: <b>${points(t.score)}</b>.` : 'Današnji poskus je porabljen, ni bil dokončan.'}</p>
     <button class="go" data-daily="${day}">${t ? 'Vadi današnji izziv' : 'Začni dnevni izziv'}</button><div id="board"></div>`;
   if (LIVE) ui.leaderboard($('board'), { tabs: [{ label: 'Danes', seed: day }], title: '', limit: 5, format: points });
 }
 const list = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${nameOf(k).toLowerCase()} ${n}`).join(', ') || '—';
-const opts = (o, kind) => `<div class="opts">${Object.entries(o).map(([k, a]) => `<button data-${kind}="${k}" aria-pressed="${set[kind] === k}">${a.name}</button>`).join('')}</div><p class="hint">${o[set[kind]].desc}</p>`;
+const opts = (o, kind) => `<div class="opts" data-n="${Object.keys(o).length}">${Object.entries(o).map(([k, a]) => `<button data-${kind}="${k}" aria-pressed="${set[kind] === k}">${a.name}</button>`).join('')}</div><p class="hint">${o[set[kind]].desc}</p>`;
 function menu() {
-  hints.stop(); paused = true;
+  hints.stop(); paused = true; $('msg').classList.remove('on');
   $('card').innerHTML = `<div class="mg-card mg-card--glow mg-cover"><span class="mg-cover__icon">🏹</span><h1 class="mg-title">Lane wars skozi dobe</h1>
     <p>Podri nasprotnikovo bazo. Enote korakajo in se bijejo same, ti izbiraš, <b>koga</b> poslati, <b>kdaj</b> varčevati in kdaj sprožiti posebni napad.</p>
     <p>${sign('pehota')} pehota premaga ${sign('oklep')} oklep, ta ${sign('strelec')} strelca, strelec pa pehoto.</p></div>
-    <div class="set"><h2>Težavnost</h2>${opts(LEVELS, 'level')}<h2>Nasprotnik</h2>${opts(PERSONAS, 'persona')}<button class="go" data-go="1">Začni</button>
+    <div class="set"><h2>Težavnost</h2>${opts(LEVELS, 'level')}<h2>Nasprotnik</h2>${opts(PERSONAS, 'persona')}<h2>Zemljevid</h2>${opts(MAPS, 'map')}<button class="go" data-go="1">Začni</button>
     <label><input type="checkbox" id="hints" ${set.hints ? 'checked' : ''}> Pokaži namige v naslednji partiji</label>
     <label>Grafika: <select id="grafika"><option value="slike">slike</option><option value="klasicna" ${set.grafika === 'klasicna' ? 'selected' : ''}>klasična</option></select></label><div id="daily"></div>
-    <p class="hint">Stezo premikaš z vlečenjem, dvojni dotik spet sledi boju. Dolg pritisk ali desni klik na enoto pokaže podatke. Tipke: 1–4 enote, Q W E stolpi, Z X C kovačnica, M rudnik, R nova doba, preslednica posebni napad, P pavza.</p></div>`;
+    <p class="hint">Stezo premikaš z vlečenjem, dvojni dotik spet sledi boju. Dolg pritisk ali desni klik na enoto pokaže podatke. Pri več stezah z dotikom izbereš, kam gredo nove enote. Tipke: 1–4 enote, ↑ ↓ steza, Q W E stolpi, Z X C kovačnica, M rudnik, R nova doba, preslednica posebni napad, P pavza.</p></div>`;
   drawDaily(); screen('menu'); $('card').querySelector('.go').focus({ preventScroll: true });
 }
 async function finish() {
@@ -144,7 +146,7 @@ async function finish() {
       ${daily ? `<p class="mg-center"><b>${points(daily.score)}</b> · ${daily.counted ? 'današnji poskus, ki šteje' : 'vadba, ne šteje'}</p>` : ''}
       ${w === 1 ? `<p class="lw-tip"><b>Za naslednjič</b>${advice(tally, me)}</p>` : ''}
       ${best ? `<div class="lw-best"><img src="${icon('unit', best.u)}" alt=""><span>Najkoristnejša enota<b>${nameOf(best.u)}</b>poslanih ${tally.sent[best.u] || 0}, vrednost zadetkov ${best.worth}</span></div>` : ''}
-      <table class="lw-end"><tr><th></th><th>Ti</th><th>On</th></tr>${row('Doba', ERAS[me.era].name, ERAS[foe.era].name)}${row('Uboji', a.kills, b.kills)}${row('Škoda bazi', a.baseDmg, b.baseDmg)}${row('Porabljeno zlato', a.spent, b.spent)}${row('Kovačnica · rudnik', invested(me), invested(foe))}${row('Posebni napadi', a.specials, b.specials)}</table>
+      <table class="lw-end"><tr><th></th><th>Ti</th><th>On</th></tr>${row('Doba', ERAS[me.era].name, ERAS[foe.era].name)}${row('Uboji', a.kills, b.kills)}${row('Škoda bazi', a.baseDmg, b.baseDmg)}${st.flag ? row('Zastava', clock(tally.held[0]), clock(tally.held[1])) : ''}${row('Porabljeno zlato', a.spent, b.spent)}${row('Kovačnica · rudnik', invested(me), invested(foe))}${row('Posebni napadi', a.specials, b.specials)}</table>
       <p><b>Poslal si:</b> ${list(tally.sent)}</p><p><b>Tvoje enote so padle zaradi:</b> ${list(tally.causes)}</p>`,
   });
   if (v === 'again') start(daily?.day); else if (v === 'exit') menu();
@@ -153,7 +155,7 @@ $('card').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.go) { b.blur(); start(); }
   else if (b.dataset.daily) { b.blur(); start(hub.dailySeed()); }
-  else for (const k of ['level', 'persona']) if (b.dataset[k]) { set[k] = b.dataset[k]; const y = $('card').scrollTop; menu(); $('card').scrollTop = y; $('card').querySelector(`[data-${k}="${set[k]}"]`).focus({ preventScroll: true }); }
+  else for (const k of ['level', 'persona', 'map']) if (b.dataset[k]) { set[k] = b.dataset[k]; const y = $('card').scrollTop; menu(); $('card').scrollTop = y; $('card').querySelector(`[data-${k}="${set[k]}"]`).focus({ preventScroll: true }); }
 });
 $('card').addEventListener('change', (e) => { if (e.target.id === 'hints') { set.hints = e.target.checked; store(); } else if (e.target.id === 'grafika') { set.grafika = e.target.value; store(); view.osvezi(); } });
 
@@ -175,7 +177,7 @@ if (DEBUG) {
 set.map = pickOf(MAPS, Q.get('zemljevid'), set.map);
 const direct = Object.hasOwn(PERSONAS, Q.get('ai') || '');
 if (direct) { set.persona = Q.get('ai'); set.level = pickOf(LEVELS, Q.get('tezavnost'), set.level); }
-start();
+start(null, !direct);
 if (!direct) { paused = true; menu(); }
 requestAnimationFrame((t) => { lastT = t; frame(t); });
 await hub.init({ gameId: 'lane-wars', requireProfile: false });

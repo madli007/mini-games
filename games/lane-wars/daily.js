@@ -1,6 +1,7 @@
 // LANE WARS — daily.js: dnevni izziv (čista logika): iz dneva določi nasprotnika, začetno dobo in modifikator, izračuna točke in vodi poskuse.
 import { UNITS, ERAS, RULES, sec } from './balance.js';
 import { PERSONAS } from './ai.js';
+import { MAPS, mapOpts } from './maps.js';
 
 const rule = (stat, mul) => ({ target: 'pravila', stat, mul });
 const elites = Object.keys(UNITS).filter((u) => UNITS[u].elite);
@@ -18,6 +19,8 @@ export const DAILY_MODS = [
   { id: 'ucenje', icon: '✨', name: 'Hitra zgodovina', text: 'Izkušnje s časom rastejo za polovico hitreje.', mods: [rule('xpTime', 150)] },
 ];
 export const DAILY_LEVEL = 'srednje';
+/** Od tega dne naprej dan določi tudi zemljevid; starejši dnevi ostanejo na eni stezi, da se njihov izziv ne spremeni. */
+export const DAILY_MAPS_FROM = '2026-12-28';
 
 /** Zgoščena vrednost niza (FNV-1a s premešanjem), da so sosednji dnevi različni. */
 function hash(s) {
@@ -32,8 +35,8 @@ export function dailyOf(day) {
   const mod = pick('pravilo', DAILY_MODS), persona = pick('nasprotnik', Object.keys(PERSONAS)), era = pick('doba', [0, 0, 1, 2]), seed = 1 + hash(`lane-wars:seme:${day}`) % 999983;
   // V poznejši dobi so enote dražje, zato je tudi začetnega zlata sorazmerno več.
   const start = era ? [rule('startGold', Math.round(100 * UNITS[ERAS[era].units[0]].cost / UNITS[ERAS[0].units[0]].cost))] : [];
-  const mods = [...start, ...mod.mods];
-  return { day, seed, persona, level: DAILY_LEVEL, era, mod, opts: { seed, era, mods: [mods, mods] } };
+  const mods = [...start, ...mod.mods], map = day >= DAILY_MAPS_FROM ? pick('zemljevid', Object.keys(MAPS)) : 'ena';
+  return { day, seed, persona, level: DAILY_LEVEL, era, mod, map, opts: mapOpts(map, { seed, era, mods: [mods, mods] }) };
 }
 
 /** Točke za stran 0. Zmaga: 1000 + do 500 za bazo + do 500 za hitrost; brez zmage do 600 za škodo bazi + 60 na doseženo dobo (največ 900). */

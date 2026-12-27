@@ -9,7 +9,7 @@ import { SIDE_RULES, unitOf, incomeOf } from '../games/lane-wars/mods.js';
 import { MAPS, mapOpts } from '../games/lane-wars/maps.js';
 import { createAi, playMatch, specialHits, laneView, chooseLane, PERSONAS, LEVELS } from '../games/lane-wars/ai.js';
 import { createTally, power, clock, advice } from '../games/lane-wars/stats.js';
-import { DAILY_MODS, dailyOf, dailyScore, newTry, checkTry, mergeTry } from '../games/lane-wars/daily.js';
+import { DAILY_MODS, DAILY_MAPS_FROM, dailyOf, dailyScore, newTry, checkTry, mergeTry } from '../games/lane-wars/daily.js';
 import { createTries, CLOUD_RULES } from '../games/lane-wars/cloud.js';
 import { gameAch } from '../shared/achievements.js';
 import { reportOf, send, LIVE } from '../games/lane-wars/report.js';
@@ -247,9 +247,14 @@ export function laneWarsTests(test, { eq, ok }) {
     const all = DAYS.map(dailyOf); for (const [k, n] of [['persona', 3], ['era', 3]]) eq(new Set(all.map((d) => d[k])).size, n, k); eq(new Set(all.map((d) => d.mod.id)).size, DAILY_MODS.length); eq(new Set(all.map((d) => d.seed)).size, 200);
     const play = (mods) => { const st = playMatch(createAi(0, 'zbiralec', 'tezko', 3), createAi(1, 'napadalec', 'tezko', 4), undefined, createState({ mods: [mods, mods] })); return st.t + st.sides.map(bare).join(); }, plain = play([]);
     for (const m of DAILY_MODS) ok(play(m.mods) !== plain, m.id + ' ne spremeni partije');
-    const st = createState(all.find((d) => d.era === 2).opts); eq(st.sides.map((s) => s.era).join(), '2,2'); eq(st.sides[0].base, 500 + 200 + 300); eq(JSON.stringify(st.sides[0]), JSON.stringify(st.sides[1]), 'isti pogoji'); ok(st.sides[0].gold >= 2 * 80 * G);
+    eq(new Set(all.map((d) => d.map)).size, Object.keys(MAPS).length); for (const d of all) eq(createState(d.opts).lanes.length, MAPS[d.map].lanes.length);
+    const st = createState(all.find((d) => d.era === 2 && d.map === 'ena').opts); eq(st.sides.map((s) => s.era).join(), '2,2'); eq(st.sides[0].base, 500 + 200 + 300); eq(JSON.stringify(st.sides[0]), JSON.stringify(st.sides[1]), 'isti pogoji'); ok(st.sides[0].gold >= 2 * 80 * G);
   });
 
+  test('lane-wars: dnevni izzivi pred uvedbo zemljevidov ostanejo enaki', () => {
+    const d = dailyOf('2026-12-27'); eq(d.map, 'ena'); eq(JSON.stringify(Object.keys(d.opts)), '["seed","era","mods"]'); eq(hashState(createState(d.opts)), '28754155');
+    ok(DAILY_MAPS_FROM > '2026-12-27'); eq(dailyOf('2026-12-26').opts.lanes, undefined);
+  });
   test('lane-wars: točke dnevnega izziva — zmaga vedno nad porazom', () => {
     const end = (winner, f) => { const st = createState(); st.over = true; st.winner = winner; f(st); return dailyScore(st); };
     const worst = end(0, (s) => { s.sides[0].base = 1; s.t = R.end; }), best = end(1, (s) => { s.sides[1].base = 1; s.sides[1].maxBase = 1900; s.sides[0].era = 4; s.sides[0].base = 0; });
@@ -276,7 +281,7 @@ export function laneWarsTests(test, { eq, ok }) {
     eq(reportOf(st, tally, 'lahko').ach.join(), 'prva-zmaga,vesolje,kovac,prodano'); ok(!reportOf(st, tally, 'lahko', null, 2).ach.includes('vesolje'), 'začetek v poznejši dobi');
     st.sides[0].towers[0] = { k: 'kamnomet', cd: 0 }; ok(!reportOf(st, tally, 'lahko').ach.includes('prodano'));
     st.winner = 1; r = reportOf(st, tally, 'tezko', { day: 'd', score: 700, counts: true }); eq(r.xp, 20); eq(r.submit.score, 700); eq(r.ach.join(), 'vesolje'); eq(reportOf(st, tally, 'tezko', { day: 'd', score: 700, counts: false }).submit, null);
-    const ach = gameAch('lane-wars').map((a) => a.key); eq(ach.length, 8); for (const k of ['prva-zmaga', 'vesolje', 'tezko', 'brez-stolpov', 'zgodnja-doba', 'nedotaknjen', 'kovac', 'prodano']) ok(ach.includes(k), k);
+    const ach = gameAch('lane-wars').map((a) => a.key); eq(ach.length, 10); for (const k of ['prva-zmaga', 'vesolje', 'tezko', 'brez-stolpov', 'zgodnja-doba', 'nedotaknjen', 'kovac', 'prodano', 'dve-fronti', 'zastavonosa']) ok(ach.includes(k), k);
     const quests = ctx.games.find((g) => g.id === 'lane-wars').quests; eq(quests.length, 5);
     for (const q of quests) ok(['play:lane-wars', 'daily:lane-wars', 'lane-wars:kills', 'lane-wars:doba', 'lane-wars:zmaga'].includes(q.event), q.id);
     const calls = [], hub = new Proxy({}, { get: (_, k) => async () => { calls.push(k); } });
@@ -291,6 +296,12 @@ export function laneWarsTests(test, { eq, ok }) {
     ok(st.sides.every((s) => s.base < R.baseHp), 'vsaka pride do svoje baze');
   });
 
+  test('lane-wars: dosežka za Tri prelaze in zastavo', () => {
+    const st = createState(mapOpts('prelazi')), tally = createTally(); st.over = true; st.winner = 0; st.flag.owner = 0;
+    for (let i = 0; i < 180 * 20 - 1; i++) tally.add([], st); ok(!reportOf(st, tally, 'lahko').ach.includes('zastavonosa')); st.flag.owner = 1; tally.add([], st); st.flag.owner = 0; tally.add([], st);
+    const a = reportOf(st, tally, 'lahko').ach; ok(a.includes('zastavonosa') && a.includes('dve-fronti')); eq(tally.held.join(), '3600,1');
+    st.winner = 1; eq(reportOf(st, tally, 'lahko').ach.join(), 'zastavonosa'); const two = createState(mapOpts('dolini')); two.winner = 0; ok(!reportOf(two, createTally(), 'lahko').ach.includes('dve-fronti'));
+  });
   const MULTI = Object.keys(MAPS).filter((k) => MAPS[k].lanes.length > 1);
   test('lane-wars: zemljevidi — podatki, ena steza ostane brez vsake sledi', () => {
     eq(JSON.stringify(createState(mapOpts('ena', { seed: 3 }))), JSON.stringify(createState({ seed: 3 }))); eq('flag' in createState(), false);

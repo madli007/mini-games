@@ -1,6 +1,6 @@
 # Lane wars 06 — tri ljudstva
 
-> **Stanje:** ⬜ čaka na [05](05-steze.md) (napisano 27. 12. 2026)
+> **Stanje:** ⬜ pripravljeno za zagon, [05](05-steze.md) je ✅ (napisano 27. 12. 2026)
 >
 > **Priporočen effort:** `medium`
 

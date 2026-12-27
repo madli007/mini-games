@@ -1,7 +1,7 @@
 // Lane wars: ravnovesje — boti proti botom v enem procesu (matrika osebnosti in težavnosti, enovrstne vojske, trikotnik, trajanje, moč enot).
-//   node tools/lane-wars-tune.mjs            poln zagon (~1 min)
-//   node tools/lane-wars-tune.mjs --hitro    manj partij (~20 s)
-//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,igralec,enote,nalozbe,dnevni,zemljevidi,hash   samo izbrani sklopi (hash = samo spodnja vrstica) · --seme 1 · --n 1.5 (faktor števila partij)
+//   node tools/lane-wars-tune.mjs            poln zagon (~2 min)
+//   node tools/lane-wars-tune.mjs --hitro    manj partij (~40 s)
+//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,igralec,enote,nalozbe,dnevni,zemljevidi,hash   samo izbrani sklopi (hash = samo spodnja vrstica) · --seme 1 · --n 1.5 (faktor števila partij) · --zemljevid prelazi (sklop zemljevidi samo za enega)
 import { RULES as R, UNITS, TOWERS, ERAS, sec } from '../games/lane-wars/balance.js';
 import { createState, step, spawn, hashState } from '../games/lane-wars/sim.js';
 import { check } from '../games/lane-wars/commands.js';
@@ -154,12 +154,12 @@ if (on('nalozbe')) {
 
 if (on('dnevni')) {
   // Težko igra namesto človeka: vsak dan z vsemi tremi osebnostmi; dan brez zmage še z drugimi semeni.
-  const days = Math.round(200 * Math.min(1, Q)), wins = [], hard = [], sc = [[], []], by = {}; const D0 = Date.UTC(2026, 11, 26);
+  const days = Math.round(200 * Math.min(1, Q)), wins = [], hard = [], sc = [[], []], by = {}; const D0 = Date.UTC(2026, 11, 28);
   const play = (d, p, k) => { const a = createAi(0, p, 'tezko', k), b = createAi(1, d.persona, d.level, d.seed); return match(a, b, undefined, createState(d.opts)); };
   for (let i = 0; i < days; i++) {
     const d = dailyOf(new Date(D0 + i * 864e5).toISOString().slice(0, 10)); let w = 0;
     types.forEach((p, j) => { const st = play(d, p, i * 9 + j + 1), win = st.winner === 0; if (win) w++; sc[win ? 0 : 1].push(dailyScore(st)); });
-    wins.push(w); for (const k of [d.mod.id, 'doba ' + (d.era + 1), d.persona]) { const x = by[k] ||= [0, 0]; x[0] += w; x[1] += 3; }
+    wins.push(w); for (const k of [d.mod.id, 'doba ' + (d.era + 1), d.persona, d.map]) { const x = by[k] ||= [0, 0]; x[0] += w; x[1] += 3; }
     if (!w) { let ok = 0; for (let k = 0; k < 12 && !ok; k++) if (play(d, types[k % 3], 5000 + k).winner === 0) ok = 1; hard.push(`${d.day} ${d.persona}/${d.mod.id}/doba ${d.era + 1}${ok ? '' : ' BREZ ZMAGE'}`); }
   }
   const all = pct(wins.reduce((a, b) => a + b, 0), days * 3);

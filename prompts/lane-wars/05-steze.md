@@ -1,6 +1,6 @@
 # Lane wars 05 — zemljevidi z več stezami in zastava
 
-> **Stanje:** 🔄 v delu (27. 12. 2026): simulacija, zastava, AI, testi in orodje so narejeni; izris treh stez čaka na potrditev uporabnika, nato meni, dnevni izziv in hub
+> **Stanje:** ✅ izvedeno 27. 12. 2026 (`3c9fd57`, `d83df81` in zaključni commit); meritve in odstopanja v dnevniku v [`NACRT.md`](NACRT.md)
 >
 > **Priporočen effort:** `medium`
 

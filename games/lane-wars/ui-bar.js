@@ -93,7 +93,7 @@ export function createBar({ order, keys, pause, steza = () => {}, side = 0 }) {
   });
 
   /** Kratek razlog, zakaj enote ni mogoče poslati. */
-  const short = (why, cost, gold) => (why === 'Premalo zlata' ? `še ${KOVANEC}${Math.ceil(cost - gold)}` : why === 'Vrsta je polna' ? 'vrsta polna' : why === 'Igra je končana' ? '' : why.startsWith('Največ') ? 'steza polna' : why);
+  const short = (why, cost, gold) => (why === 'Premalo zlata' ? `še ${KOVANEC}${Math.ceil(cost - gold)}` : why === 'Vrsta je polna' ? 'vrsta polna' : why === 'Igra je končana' ? '' : why.startsWith('Največ') ? (st.lanes.length > 1 ? why.slice(7) : 'steza polna') : why);
 
   function update(state) {
     st = state;

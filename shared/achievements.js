@@ -273,6 +273,8 @@ export const ACHIEVEMENTS = [
     ['nedotaknjen', 'Niti praske', '🏰', 'Zmagaj z vsaj 90 % HP baze.', 'mojstrstvo'],
     ['kovac', 'Mojster kovač', '🔨', 'Zmagaj z enim razredom na najvišji stopnji kovačnice.', 'mojstrstvo'],
     ['prodano', 'Vse na prodaj', '🪙', 'Postavi stolp, prodaj vse stolpe in zmagaj.', 'mojstrstvo'],
+    ['dve-fronti', 'Na vseh frontah', '⛰️', 'Zmagaj na zemljevidu Trije prelazi.', 'mojstrstvo'],
+    ['zastavonosa', 'Zastavonoša', '🚩', 'V eni partiji imej zastavo skupaj 3 minute.', 'mojstrstvo'],
   ]),
   ...T('aluminijada', [
     ['prva-zmaga', 'Prvo zlato obrata', '🥇', 'Zmagaj tekmo.', 'napredek'],

@@ -4443,3 +4443,10 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Nov videz vrha, kart enot, dejanj, kartic, menija in konca igre: temna kovina, medeninast rob, portreti pred ozadjem dobe, lastne ikone SVG (`znaki.js`).
 - Simulacija nespremenjena (hash `cd640501`), testi igre 43 od 43; vseh testov repoja po želji uporabnika nismo pognali.
 - Na ležečem telefonu so mesta v vrsti izdelave 38×44 px. Naslednje: obseg in prompti sklopa 3.
+
+## Lane wars: zemljevidi z več stezami in zastava (faza 05, 27. 12. 2026)
+
+- `games/lane-wars/` (`3c9fd57`, `d83df81` in zaključni commit): Dve dolini, Bližnjica in Trije prelazi (`maps.js`), zastava, AI izbira stezo, izris stez ena nad drugo (potrdil uporabnik), izbira z dotikom ali ↑/↓, zemljevid v dnevnem izzivu od 28. 12. 2026, dosežka `dve-fronti` in `zastavonosa`.
+- Ena steza je nespremenjena (hash `cd640501`). Nov sklop `zemljevidi` v `tools/lane-wars-tune.mjs`; vsi cilji držijo, Težko proti Srednje na Treh prelazih je na meji (69–75 %).
+- Testi igre 50 od 50. Vsi testi repoja: 1514 od 1515; padla je le časovna meja sestavljanja največje karte v Aluminijadi (204 ms, meja 150) na obremenjenem računalniku, koda Aluminijade ni spremenjena, posebej pognan test trikrat uspe (81–115 ms).
+- Meritve in kaj ni preverjeno: dnevnik v `prompts/lane-wars/NACRT.md`. Naslednje: faza 06, ljudstva.

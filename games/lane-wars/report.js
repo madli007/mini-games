@@ -1,4 +1,6 @@
 // LANE WARS — report.js: kaj partija pošlje v hub (XP, kovanci, lestvica, dogodki nalog, dosežki). Dosežki so v shared/achievements.js, naloge v games.json.
+import { TPS } from './balance.js';
+
 // LIVE se mora ujemati s stanjem igre v games.json (test).
 export const LIVE = true;
 
@@ -15,6 +17,8 @@ export function reportOf(st, tally, level, daily = null, startEra = 0) {
   if (won && me.base * 10 >= me.maxBase * 9) ach.push('nedotaknjen');
   if (won && Object.values(me.smith).some((n) => n >= 3)) ach.push('kovac');
   if (won && tally.built > 0 && me.towers.every((w) => !w)) ach.push('prodano');
+  if (won && st.lanes.length === 3) ach.push('dve-fronti');
+  if (tally.held[0] >= 180 * TPS) ach.push('zastavonosa');
   return {
     game: { won, players: 1, score: daily?.counts ? daily.score : null, daily: !!daily?.counts }, xp: 20 + (won ? 40 * XP[level] : 0),
     submit: daily?.counts ? { score: daily.score, seed: daily.day, meta: { won, doba: me.era + 1 } } : null, ach,

@@ -28,11 +28,15 @@ export function createTally(side = 0) {
   const sent = {}, causes = {}, worth = {}, types = new Map();
   const plus = (o, k, n) => { o[k] = (o[k] || 0) + n; };
   let built = 0;
+  const held = [0, 0];
   return {
     sent, causes, worth,
     /** Koliko stolpov je stran postavila. */
     get built() { return built; },
+    /** Koliko korakov je bila zastava v lasti vsake strani. */
+    held,
     add(evs, st) {
+      if (st.flag?.owner >= 0) held[st.flag.owner]++;
       for (const e of evs) {
         if (e.e === 'spawn' && e.side === side) { plus(sent, e.u, 1); types.set(e.id, e.u); }
         else if (e.e === 'tower' && e.side === side) built++;

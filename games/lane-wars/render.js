@@ -263,7 +263,7 @@ export function createView(cv, { calm = false, slike = () => true, izberi = () =
       const goal = fallen ? (fallen.side === 0 ? 0 : WW) : (uA.length && uB.length && xb - xa < W * 0.7 ? (xa + xb) / 2 : mine) - W / 2;
       cam += (goal - cam) * (fallen ? 0.12 : 0.06); clamp();
     }
-    if (maxY) camY += (Math.max(0, Math.min(maxY, steze[izbrana].gy + 40 * k - (H - MH) + 10 * k)) - camY) * 0.15; else camY = 0;
+    if (maxY) camY += (maxY * izbrana / (steze.length - 1) - camY) * 0.15; else camY = 0;
     scene.draw(c, Math.max(A.era, B.era), cam, now, camY);
     const q = Math.max(0, 1 - (now - shakeT) / 320), a = shake * q; if (!q) shake = 0;
     c.save(); c.translate(-cam + Math.sin(now / 17) * a, Math.cos(now / 13) * a * 0.7 - camY);
