@@ -2,7 +2,7 @@
 
 Ustvari: `node tools/art.mjs status lane-wars/liki` (ne urejaj ročno). Potek: CLAUDE.md → »Grafika z AI«.
 
-**25 slik:** ✅ 25 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
+**35 slik:** ✅ 35 ok · 👀 0 za pregled · 🔁 0 popravi · ⬜ 0 manjka
 
 **Vse slike so narejene.**
 
@@ -10,13 +10,14 @@ Ustvari: `node tools/art.mjs status lane-wars/liki` (ne urejaj ročno). Potek: C
 
 | Čas | Zahtevano | Narejeno | Izid | Poraba Codexa po zagonu |
 |---|---:|---:|---|---|
+| 2026-12-27 20:53 | 5 | 5 | vse narejeno | 5 h: 16 % · teden: 3 % · ponastavitev 02:14 |
+| 2026-12-27 20:45 | 5 | 5 | vse narejeno | 5 h: 11 % · teden: 2 % · ponastavitev 02:14 |
 | 2026-12-27 20:21 | 5 | 5 | vse narejeno | 5 h: 5 % · teden: 1 % · ponastavitev 02:14 |
 | 2026-12-26 17:15 | 4 | 4 | vse narejeno | 5 h: 34 % · teden: 7 % · ponastavitev 22:55 |
 | 2026-12-26 17:11 | 4 | 4 | vse narejeno | 5 h: 25 % · teden: 6 % · ponastavitev 22:55 |
 | 2026-12-26 17:07 | 4 | 4 | vse narejeno | 5 h: 17 % · teden: 4 % · ponastavitev 22:55 |
 | 2026-12-26 17:02 | 4 | 4 | vse narejeno | 5 h: 10 % · teden: 3 % · ponastavitev 22:55 |
 | 2026-12-26 14:42 | 3 | 3 | vse narejeno | 5 h: 9 % · teden: 1 % · ponastavitev 15:57 |
-| 2026-12-26 14:28 | 1 | 1 | vse narejeno | 5 h: 2 % · teden: 0 % · ponastavitev 15:57 |
 
 ## Kamena doba
 
@@ -72,3 +73,23 @@ Ustvari: `node tools/art.mjs status lane-wars/liki` (ne urejaj ročno). Potek: C
 | `rudar` | Rudar | ✅ ok |  |
 | `plug` | Snežni plug | ✅ ok |  |
 | `golem` | Kristalni golem | ✅ ok |  |
+
+## Brodarji
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `ribic` | Ribič | ✅ ok |  |
+| `harpunar` | Harpunar | ✅ ok |  |
+| `ladijski` | Ladijski top | ✅ ok |  |
+| `potapljac` | Potapljač | ✅ ok |  |
+| `ionar` | Ionar | ✅ ok |  |
+
+## Stepnjaki
+
+| id | ime | stanje | opomba |
+|---|---|---|---|
+| `lovec` | Volčji lovec | ✅ ok |  |
+| `stepar` | Stepski jezdec | ✅ ok |  |
+| `konjenik` | Konjenik | ✅ ok | zadnja noga na sliki je razrezana; liki.js za obe uporabi sprednjo |
+| `motorist` | Motorist | ✅ ok |  |
+| `kiborg` | Kiborg | ✅ ok |  |

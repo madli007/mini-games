@@ -1,6 +1,6 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **8/13**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b), ravnovesje (04c) in vmesnik (04d) in zemljevidi z več stezami (05) so narejeni. **Na vrsti so [06 ljudstva](06-ljudstva.md).**
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **9/13**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b), ravnovesje (04c) vmesnik (04d), zemljevidi z več stezami (05) in ljudstva (06) so narejeni, osnovne številke so zamrznjene. **Na vrsti je [07 kampanja](07-kampanja.md).**
 > Napisani so prompti za faze 01–04d (izvedeni) in sklop 3 (05–08, uporabnik je 27. 12. 2026 potrdil celoten obseg). Prompta za 09 in 10 se napišeta, ko je sklop 3 izveden.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
@@ -129,7 +129,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | 04d | [prenova vmesnika med igro](04d-vmesnik.md) | vrh z zdravjem baz, gumbi, karte enot v slogu igre | B | uporabnik potrdi videz, nič odrezano | ✅ | `3d3f27e`, `57ae6d6` |
 | **Sklop 3: vsebina** | | | | | | |
 | 05 | [steze](05-steze.md) | zemljevidi z 2–3 stezami, zastava, AI na več stezah | B | 4 zemljevidi, ena steza nespremenjena | ✅ | `3c9fd57`, `d83df81` in zaključni commit |
-| 06 | [ljudstva](06-ljudstva.md) | 3 ljudstva, 15 unikatnih enot s slikami, zaključno ravnovesje | 05 | vsak par 45–55 %, osnovne številke zamrznjene | ⬜ | |
+| 06 | [ljudstva](06-ljudstva.md) | 3 ljudstva, 15 unikatnih enot s slikami, zaključno ravnovesje | 05 | vsak par 45–55 %, osnovne številke zamrznjene | ✅ | `20a6d87` in zaključni commit |
 | 07 | [kampanja](07-kampanja.md) | 5 poglavij, 20 bitk + 5 šefov, zvezdice | 06 | kampanja prehodna, napredek online | ⬜ | |
 | 08 | [drevo](08-drevo.md) | Znanje iz zvezdic, 3 veje, samo kampanja in igra proti AI | 07 | kampanja zmagljiva tudi brez drevesa | ⬜ | |
 | **Sklop 4: družba in dokončanje** | | | | | | |
@@ -495,3 +495,24 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
   - Effort `medium` je zadoščal. **Naslednje:** faza 06.
 - **27. 12. 2026 — poenostavljen meni** (O19, dodatek k fazi 05). Naključni tip se izžreba ob »Začni« in ni nikoli enak prejšnjemu v isti seji; »Še enkrat« obdrži istega nasprotnika, »Drug nasprotnik« vrne v meni. Kartica pred bojem ima sliko, slog in gumb »V boj«, sicer se zapre sama po 4,5 s (dnevni izziv 7 s, ker pokaže tudi pravilo dneva); do takrat ura stoji, v skritem zavihku počaka na gumb.
   Pod »Več možnosti« so tip, namigi in grafika. Stara shranjena izbira tipa se ne upošteva, da vsi začnejo z naključnim. `?ai=` začne takoj, brez kartice. Preverjeno v 375×812, 812×375 in 1280×800, testi igre 50 od 50, hash `cd640501`; vsi testi repoja niso bili ponovljeni.
+- **27. 12. 2026 — faza 06, ljudstva in zaključno ravnovesje** (`20a6d87` in zaključni commit). Gorjani, Brodarji in Stepnjaki, 15 svojih enot (ena na dobo), šest posebnosti (odboj, popravilo, mreža, prebod, plen, bes), izbira za obe strani pod »Več možnosti«, znak na bazi in kartah, ljudstvi v dnevnem izzivu od 28. 12. 2026 (`DAILY_FACTIONS_FROM`), trije dosežki in tedenska naloga. Enote ljudstev niso v `s.def` partije brez ljudstev, zato je ta nespremenjena.
+  - **Osnovne številke so zamrznjene.** Nov hash ene steze: **`93bf01db`** (prej `cd640501`). Edini razlog je rudnik: stopnja stane 120 zlata, prej 90.
+  - **Odločitve za odprte točke:**
+    | Točka | Prej | Zdaj | Odločitev |
+    |---|---|---|---|
+    | Naložbe na Težki | 69–70 % (meja 65) | 63 % (Lahko 52, Srednje 58) | rešeno z rudnikom 120 |
+    | Najprej poln rudnik | stolpar 71 % (meja 55) | napadalec 20 · zbiralec 54 · stolpar 24 | rešeno; pri ceni 100 je bil zbiralec še 75–80 %, zato 120 |
+    | Oklep + strelec proti Težko | 52 % | 50 % (elita + strelec 50) | ni zrasla |
+    | Oklep + strelec proti Srednje | 94 % | 93 % | sprejeto kot dober prvi recept |
+    | Poljski top in tank redko dosegljiva | 0 in 0,1 × | tank 0,1 × | ostane za 07, cene niso znižane |
+  - **Pari** (AI Srednje in Težko skupaj, 414 partij na par, šum ± 2,5): ena steza G:B 47 · G:S 46 · B:S 54, proti »brez« 50 · 56 · 51; Trije prelazi 54 · 54 · 45, proti »brez« 55 · 46 · 53. Čez mejo je samo Brodarji proti »brez« na eni stezi (56).
+  - **Smiseln igralec:** ena steza 45–55 v vseh šestih primerih. **Na Treh prelazih cilj ne drži:** G:S 70, B:S 21, B:brez 30. To je ena stalna taktika na obeh straneh; bonusi je v nobeni preizkušeni različici niso premaknili, AI proti AI pa je tam izenačen. V 07 zato na zemljevidih z več stezami ne sklepaj samo po njej.
+  - **Enote:** vseh 15 se kupuje (0,9–17,7 × na partijo), zmage proti navadni na istem mestu 40–55 (igralec) in 45–56 (AI); najslabši je ribič pri igralcu (40). Ponavljanje ene svoje enote proti Težko 0–3 %, s strelcem ali oklepom največ 52 (Gorjani + strelec, meja 50, v šumu).
+  - **Težavnost:** Srednje proti Lahko 87 %, Težko proti Srednje 81 %.
+  - **Več stez:** vsi cilji sklopa `zemljevidi` držijo, Težko proti Srednje 79 · 79 · 70 %. Naložbe na Težki se na Treh prelazih ne izplačajo več (41 %, na Dveh dolinah 51, na Bližnjici 55); to je meja, čez katero rudnika ne draži več.
+  - **Dnevni izziv:** 200 dni od 28. 12. z ljudstvi: 74 % zmag, vsak dan rešljiv (5 dni šele z drugim semenom).
+  - **Zgrešeno in sprejeto:** elita pri igralcu: vitez 40 %, mech 68 % (cilj 45–65), mamut 0,4 × in tank 0,1 × na partijo; Težko brez kijaša 59, brez mečevalca in droida 55, brez grenadirja 54 (meja 53, šum ± 3,5); smiseln igralec proti Srednje z oklepom in pehoto 3 : 1 zmaga v 95 %, mešano 82–87 %. Številk zaradi tega ne spreminjam: popravek ene enote je v fazah 04 in 04c vsakič premaknil druge.
+  - **Slike:** 15 likov (Codex ImageGen, en poskus na sliko), Gorjane je potrdil uporabnik. Na sliki konjenika je zadnja noga razrezana, zato `liki.js` za obe uporabi sprednjo. Vse slike igre skupaj 4,4 MB. Brez slik ostane rezervna risba iz `sprites.js`.
+  - **Preverjeno** v brezglavem Edgu s kliki na karte (×4): cele partije Gorjani 375×812 (zmaga 2:16), Brodarji 812×375 (5:05, 5. doba), Stepnjaki 1280×800 na Treh prelazih (4:11, 5. doba) in Stepnjaki s klasično grafiko (2:09), vse proti Zbiralcu na Lahko; boj z vsako svojo enoto na 1280×800; meni, kartica nasprotnika in dnevni izziv z zamaknjeno uro (Gorjani proti Brodarjem). Konzola čista.
+  - **Ni preverjeno:** pravi telefon, oddaja nalog in dosežkov v pravo bazo, ali so ljudstva zabavna in dovolj različna, ter partija do konca v dnevnem izzivu z ljudstvi.
+  - **Naslednje:** faza 07, kampanja.

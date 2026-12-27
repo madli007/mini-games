@@ -18,7 +18,8 @@ export function reportOf(st, tally, level, daily = null, startEra = 0) {
   if (won && Object.values(me.smith).some((n) => n >= 3)) ach.push('kovac');
   if (won && tally.built > 0 && me.towers.every((w) => !w)) ach.push('prodano');
   if (won && st.lanes.length === 3) ach.push('dve-fronti');
-  if (won && me.faction && level !== 'lahko') ach.push('zmaga-' + me.faction);
+  const lj = won && level !== 'lahko' ? me.faction : '';   // ključi so zapisani v celoti, da jih najde preverjanje kataloga dosežkov
+  if (lj === 'gorjani') ach.push('zmaga-gorjani'); else if (lj === 'brodarji') ach.push('zmaga-brodarji'); else if (lj === 'stepnjaki') ach.push('zmaga-stepnjaki');
   if (tally.held[0] >= 180 * TPS) ach.push('zastavonosa');
   return {
     game: { won, players: 1, score: daily?.counts ? daily.score : null, daily: !!daily?.counts }, xp: 20 + (won ? 40 * XP[level] : 0),

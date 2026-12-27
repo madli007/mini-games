@@ -261,7 +261,7 @@ export function laneWarsTests(test, { eq, ok }) {
     const st = rich(), s = st.sides[0]; step(st, [{ t: 'mine', side: 0 }]); eq(s.mine, 1); let g = s.gold; step(st); eq(s.gold - g, R.income[0] + R.mineGain);
     step(st, [{ t: 'mine', side: 0 }, { t: 'mine', side: 0 }, { t: 'mine', side: 0 }]); eq(s.mine, 3); eq(check(st, { t: 'mine', side: 0 }), 'Najvišja stopnja'); eq(incomeOf(s, 0), R.income[0] + 3 * R.mineGain);
     st.t = R.mineUntil; g = s.gold; step(st); eq(s.gold - g, R.income[0], 'po 5:00 ne izplačuje več');
-    for (const c of R.mineCost) ok(c / R.mineGain >= 80 && c / R.mineGain <= 110, 'povrne se v približno 90 s');
+    for (const c of R.mineCost) ok(c / R.mineGain >= 80 && c / R.mineGain <= 130, 'povrne se v približno dveh minutah');
     // Zadnji dovoljeni nakup se natanko povrne, korak pozneje je zavrnjen.
     const e = createState(), f = createState(), at = R.mineUntil - sec(R.mineCost[0] / R.mineGain); e.t = f.t = at; ok(!mineLate(e, 0)); step(e, [{ t: 'mine', side: 0 }]); step(f);
     while (e.t < R.mineUntil) { step(e); step(f); } ok(Math.abs(e.sides[0].gold - f.sides[0].gold) <= R.mineGain * 2, `${e.sides[0].gold - f.sides[0].gold}`);

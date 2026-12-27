@@ -1,6 +1,6 @@
 # Lane wars 07 — kampanja »Skozi dobe«
 
-> **Stanje:** ⬜ čaka na [06](06-ljudstva.md) (napisano 27. 12. 2026)
+> **Stanje:** ⬜ pripravljeno za zagon, [06](06-ljudstva.md) je ✅ (napisano 27. 12. 2026)
 >
 > **Priporočen effort:** `medium`; dodajanje bitk po vzorcu `low`
 

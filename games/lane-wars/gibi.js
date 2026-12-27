@@ -63,13 +63,13 @@ export const HOJA = {
   golem: { S: 11.5, takt: 3, opora: 0.5, dvig: 3.6, nizko: 4.4, bob: 1.2, nag: 0.05, roka: 0.1, zadnja: 0.12 },
   ribic: { S: 15, takt: 3, opora: 0.44, dvig: 5, nizko: 3.8, bob: 0.9, nag: 0.08, roka: 0.3, zadnja: 0.5 },
   harpunar: { S: 15, takt: 3, opora: 0.44, dvig: 5, nizko: 3.8, bob: 0.9, nag: 0.06, roka: 0.05, zadnja: 0 },
-  ladijski: { S: 14, takt: 2.8, opora: 0.5, dvig: 4, nizko: 3.6, bob: 0.7, nag: 0, r: 17, naper: 12 },
+  ladijski: { S: 14, takt: 2.8, opora: 0.5, dvig: 4, nizko: 3.6, bob: 0.7, nag: 0, r: 8, naper: 2 },
   potapljac: { S: 14.5, takt: 3, opora: 0.45, dvig: 5, nizko: 3.8, bob: 0.8, nag: 0.07, roka: 0.04, zadnja: 0 },
   ionar: { S: 15, takt: 3, opora: 0.44, dvig: 5, nizko: 3.8, bob: 0.8, nag: 0.06, roka: 0.04, zadnja: 0 },
   lovec: { S: 17, takt: 3, opora: 0.42, dvig: 6, nizko: 3.4, bob: 1.1, nag: 0.15, roka: 0.4, zadnja: 0.75 },
   stepar: { S: 24, takt: 2.2, opora: 0.42, dvig: 8, nizko: 4, bob: 1.8, nag: 0.06, zver: true },
   konjenik: { S: 17, takt: 2.7, opora: 0.42, dvig: 6, nizko: 3, bob: 1.3, nag: 0.05, zver: true },
-  motorist: { r: 8, naper: 1, pot: 50, bob: 0.5 },
+  motorist: { r: 9, naper: 1, pot: 50, bob: 0.5 },
   kiborg: { S: 17, takt: 3, opora: 0.42, dvig: 6, nizko: 3.4, bob: 0.8, nag: 0.12, roka: 0.35, zadnja: 0.7 },
 };
 /** Dolžina cikla pri hitrosti v (enot lika na sekundo): hitrejši lik dela daljše korake, ne hitrejših. */

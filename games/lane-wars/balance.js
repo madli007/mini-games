@@ -25,7 +25,7 @@ export const RULES = {
   end: sec(600),
   flagTouch: 200, flagNear: 700,    // zastava: kako blizu mora priti enota in v katerem polmeru jo nasprotnik še brani
   smithGain: 8, smithCost: [100, 150, 210],    // Kovačnica: % HP in škode razreda na stopnjo, velja tudi v poznejših dobah
-  mineGain: 1, mineCost: [100, 100, 100],     // Rudnik: zlata na sekundo na stopnjo; povrne se v 100 s (90 je bilo na Težki preveč ugodno, faza 06)
+  mineGain: 1, mineCost: [120, 120, 120],     // Rudnik: zlata na sekundo na stopnjo; povrne se v 120 s (pri 90 in 100 je bil na Težki najprej poln rudnik preveč ugoden, faza 06)
   mineUntil: sec(300),                        // ob zaostritvi se izčrpa; naložbe, ki se do takrat ne bi povrnila, ni več mogoče kupiti
 };
 
@@ -75,8 +75,8 @@ export const UNITS = {
   ribic: { name: 'Ribič', faction: 'brodarji', for: 'pracar', era: 0, ...S, cost: 60, hp: 66, dmg: 20, range: 670, traits: { mreza: 20 } },
   harpunar: { name: 'Harpunar', faction: 'brodarji', for: 'lokostrelec', era: 1, ...S, cost: 80, hp: 110, dmg: 30, traits: { prebod: 40 } },
   ladijski: { name: 'Ladijski top', faction: 'brodarji', for: 'top', era: 2, ...X, cls: 'strelec', cost: 265, hp: 483, dmg: 88, cd: 40, range: 1000, speed: 44, traits: { prebod: 60 } },
-  potapljac: { name: 'Potapljač', faction: 'brodarji', for: 'ostrostrelec', era: 3, ...S, cost: 120, hp: 270, dmg: 88, range: 1050, traits: { mreza: 40 } },
-  ionar: { name: 'Ionski harpunar', faction: 'brodarji', for: 'laser', era: 4, ...S, cost: 125, hp: 403, dmg: 122, traits: { prebod: 50 } },
+  potapljac: { name: 'Potapljač', faction: 'brodarji', for: 'ostrostrelec', era: 3, ...S, cost: 120, hp: 270, dmg: 85, range: 1050, traits: { mreza: 40 } },
+  ionar: { name: 'Ionski harpunar', faction: 'brodarji', for: 'laser', era: 4, ...S, cost: 125, hp: 403, dmg: 117, traits: { prebod: 50 } },
   lovec: { name: 'Volčji lovec', faction: 'stepnjaki', for: 'kijas', era: 0, ...P, cost: 50, hp: 82, dmg: 14, traits: { plen: 10 } },
   stepar: { name: 'Stepski jezdec', faction: 'stepnjaki', for: 'vitez', era: 1, ...X, cost: 220, hp: 423, dmg: 47, traits: { bes: 50 } },
   konjenik: { name: 'Konjenik', faction: 'stepnjaki', for: 'sabljac', era: 2, ...P, cost: 80, hp: 210, dmg: 36, traits: { bes: 40 } },

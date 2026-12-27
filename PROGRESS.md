@@ -4451,3 +4451,12 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Testi igre 50 od 50. Vsi testi repoja: 1514 od 1515; padla je le časovna meja sestavljanja največje karte v Aluminijadi (204 ms, meja 150) na obremenjenem računalniku, koda Aluminijade ni spremenjena, posebej pognan test trikrat uspe (81–115 ms).
 - Poenostavljen meni proti AI: težavnost, zemljevid, »Začni«; tip nasprotnika je privzeto naključen, pred bojem ga pokaže kartica, ročna izbira je pod »Več možnosti«.
 - Meritve in kaj ni preverjeno: dnevnik v `prompts/lane-wars/NACRT.md`. Naslednje: faza 06, ljudstva.
+
+## Lane wars: ljudstva in zaključno ravnovesje (faza 06, 27. 12. 2026)
+
+- `games/lane-wars/` (`20a6d87` in zaključni commit): Gorjani, Brodarji in Stepnjaki (`factions.js`), 15 svojih enot s slikami (Codex, Gorjane potrdil uporabnik), posebnosti odboj, popravilo, mreža, prebod, plen in bes; izbira za obe strani pod »Več možnosti«, ljudstvi v dnevnem izzivu od 28. 12. 2026, dosežki `zmaga-<ljudstvo>` in tedenska naloga.
+- Osnovne številke so zamrznjene, nov hash ene steze `93bf01db`. Stopnja rudnika stane 120 zlata (prej 90), s tem so naložbe na Težki in »najprej poln rudnik« v mejah.
+- 200 dnevnih izzivov: 74 % zmag bota, vsak dan rešljiv. Nov sklop `ljudstva` v `tools/lane-wars-tune.mjs`.
+- Ne drži: stalna taktika smiselnega igralca na Treh prelazih med ljudstvi ni izenačena (21–70 %); AI proti AI je.
+- Vsi testi repoja: 1522 od 1525. Dva padca sta bila v tej fazi (ključi dosežkov, dolžina nog lovca in stepskega jezdeca) in sta popravljena, testi igre so zdaj 60 od 60; tretji je znana časovna meja sestavljanja največje karte v Aluminijadi (201 ms, meja 150), ki posebej pognana uspe.
+- Meritve in kaj ni preverjeno: dnevnik v `prompts/lane-wars/NACRT.md`. Naslednje: faza 07, kampanja.

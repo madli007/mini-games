@@ -1,6 +1,6 @@
 # Lane wars 06 — tri ljudstva
 
-> **Stanje:** ⬜ pripravljeno za zagon, [05](05-steze.md) je ✅ (napisano 27. 12. 2026)
+> **Stanje:** ✅ narejeno 27. 12. 2026, commit `20a6d87` in zaključni commit (napisano 27. 12. 2026)
 >
 > **Priporočen effort:** `medium`
 

@@ -1,4 +1,4 @@
-// LANE WARS — sprites.js: proceduralni liki 20 enot, zveri in znaki razredov, z obrobo v predpomnilniku sličic; edina pot do videza enot, baz in stolpov.
+// LANE WARS — sprites.js: proceduralni liki 35 enot, zveri in znaki razredov, z obrobo v predpomnilniku sličic; edina pot do videza enot, baz in stolpov.
 // Razred pove oblika: pehota je ozka in nagnjena naprej, strelec ima trikoten plašč in dolgo orožje, oklep je širok in oglat, elita je velika z zastavo.
 import { UNITS } from './balance.js';
 import { createBuildings } from './buildings.js';
