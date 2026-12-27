@@ -10,6 +10,7 @@ export const IZKUSNJE = svg('24 24', `<path d="M12 1.8l3 6.6 7.2.8-5.4 4.9 1.5 7
 export const KRONA = svg('24 18', `<path d="M3 15.5L1.8 4.5l5.7 4L12 1.8l4.5 6.7 5.7-4L21 15.5z" fill="#d8b56a" ${line} stroke-width="2.2"/>`, 'krona');
 /** Znak ljudstva v njegovi barvi. */
 export const znakLjudstva = (id) => `<svg class="zn lj" viewBox="-2 -2 24 24" aria-hidden="true"><path d="${FACTIONS[id].znak}" fill="none" ${line} stroke-width="4"/><path d="${FACTIONS[id].znak}" fill="${FACTIONS[id].color}"/></svg>`;
+export const ZVEZDA = svg('24 24', `<path d="M12 1.8l3 6.6 7.2.8-5.4 4.9 1.5 7.1-6.3-3.6-6.3 3.6 1.5-7.1L1.8 9.2 9 8.4z" fill="currentColor" ${line} stroke-width="2.2"/>`, 'zvezda');
 export const PAVZA = svg('24 24', '<path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z" fill="currentColor"/>');
 export const NAPREJ = svg('24 24', '<path d="M7.5 4l12.5 8-12.5 8z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>');
 export const zvok = (on) => svg('24 24', `<path d="M3 9h4l5.5-4.5v15L7 15H3z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="${on ? 'M15.7 9a4.5 4.5 0 0 1 0 6M18.3 6.3a8.3 8.3 0 0 1 0 11.4' : 'M16 9.5l5 5M21 9.5l-5 5'}" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>`);

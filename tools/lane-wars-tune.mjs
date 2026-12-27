@@ -1,7 +1,7 @@
 // Lane wars: ravnovesje — boti proti botom v enem procesu (matrika osebnosti in težavnosti, enovrstne vojske, trikotnik, trajanje, moč enot).
 //   node tools/lane-wars-tune.mjs            poln zagon (~2 min)
 //   node tools/lane-wars-tune.mjs --hitro    manj partij (~40 s)
-//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,igralec,enote,nalozbe,dnevni,zemljevidi,ljudstva,hash   samo izbrani sklopi (hash = samo spodnja vrstica; ljudstva še --pari, --enote ali --ponavljanje za en del) · --seme 1 · --n 1.5 (faktor števila partij) · --zemljevid prelazi (sklop zemljevidi samo za enega)
+//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,igralec,enote,nalozbe,dnevni,zemljevidi,ljudstva,kampanja,hash   samo izbrani sklopi (hash = samo spodnja vrstica; ljudstva še --pari, --enote ali --ponavljanje za en del) · --seme 1 · --n 1.5 (faktor števila partij) · --zemljevid prelazi (sklop zemljevidi samo za enega) · --bitka 1-3 ali --poglavje 1 (sklop kampanja), --moje gorjani (ljudstvo igralca)
 import { RULES as R, UNITS, TOWERS, ERAS, sec } from '../games/lane-wars/balance.js';
 import { createState, step, spawn, hashState } from '../games/lane-wars/sim.js';
 import { check } from '../games/lane-wars/commands.js';
@@ -10,6 +10,9 @@ import { dailyOf, dailyScore } from '../games/lane-wars/daily.js';
 import { MAPS, mapOpts } from '../games/lane-wars/maps.js';
 import { FACTIONS, FACTION_IDS } from '../games/lane-wars/factions.js';
 import { unitsOf } from '../games/lane-wars/mods.js';
+import { MISSIONS, missionOpts, isBoss } from '../games/lane-wars/missions.js';
+import { starsOf } from '../games/lane-wars/campaign.js';
+import { createTally } from '../games/lane-wars/stats.js';
 import { human, bought as elites } from './lib/lane-wars-igralec.mjs';
 import { opravilo } from './lib/napredek.mjs';
 
@@ -243,6 +246,40 @@ if (on('enote')) {
   const per = (u) => (bought[u] || 0) / (games - before), rare = all.filter((u) => per(u) < 0.2), main = out.filter((x) => !rare.includes(x[0]));
   row(main.every((x) => x[1] <= 53), 'Zmage Težko brez enote', main.map((x) => x.join(' ')).join(' · '), '≤ 53');
   console.log(`   ni merljivo, ker jih Težko skoraj ne kupi (na partijo): ${rare.map((u) => `${u} ${per(u).toFixed(2)}`).join(' · ') || '—'}`);
+}
+if (on('kampanja')) {
+  /* Vsako bitko igra pet načinov, ki predstavljajo igralca: smiselni igralec (posamič, v skupinah z elito) in Težko z vsemi tremi osebnostmi; za primerjavo še ponavljanje enega vrstnega reda.
+     Cilj velja za najboljšega: 60–95 %, pri šefu 45–85 %. Zvezdica mora biti dosežena vsaj enkrat, »Lažje« ne sme biti težje. */
+  const n = Math.max(6, Math.round(24 * Q)), mine = arg('moje', '') || null;
+  const ways = { 'igralec': (k) => human(0, k, { what: 'mesano' }), 'igralec v skupinah': (k) => human(0, k, { what: 'mesano', group: 3, elite: [0, 1, 2, 3, 4], smith: 'oklep' }), ...Object.fromEntries(types.map((t) => ['Težko ' + t, (k) => createAi(0, t, 'tezko', k)])) };
+  const same = { pehota: [0], strelec: [1], oklep: [2], 'oklep+strelec': [2, 1], 'pehota+strelec': [0, 1] }, none = { think: () => [] };
+  const play = (m, me, k, easy) => {
+    const tally = createTally(), st = createState(missionOpts(m, { seed: k, faction: mine, easy })), foe = m.foe.persona ? createAi(1, m.foe.persona, m.foe.level, k, m.foe.ai) : none, t = performance.now();
+    while (!st.over) { const c = [...me.think(st), ...foe.think(st)]; tally.add(step(st, c), st); }
+    simMs += performance.now() - t; games++; steps += st.t; return { st, mask: starsOf(m, st, tally, easy), tally };
+  };
+  for (const m of MISSIONS.filter((x) => (!arg('bitka', '') || x.id === arg('bitka')) && (!arg('poglavje', '') || x.id.startsWith(arg('poglavje') + '-')))) {
+    const got = [0, 0], dur = [], ends = {}, info = { baza: [], izgube: [], uboji: [], elita: [] };
+    const res = Object.entries(ways).map(([name, mk]) => {
+      let w = 0, e = 0, half = 0;                                // half = navadne zmage na istih semenih kot »Lažje«
+      for (let i = 0; i < n; i++) {
+        const k = SEED * 1000 + i * 7 + 1, r = play(m, mk(k), k, false), me = r.st.sides[0];
+        if (r.mask && i < n / 2) half++;
+        if (r.mask) { w++; got.forEach((_, j) => { if (r.mask & 2 << j) got[j]++; }); dur.push(r.st.t / 20); info.baza.push(100 * me.base / me.maxBase); info.izgube.push(me.stats.lost); info.uboji.push(me.stats.kills); info.elita.push(Object.entries(r.tally.sent).reduce((a, [u, x]) => a + (UNITS[u].elite ? x : 0), 0)); }
+        else ends[r.st.reason] = (ends[r.st.reason] || 0) + 1;
+        if (i < n / 2 && play(m, mk(k), k, true).mask) e++;
+      }
+      return [name, pct(w, n), e, half];
+    });
+    const rep = Object.entries(same).map(([name, seq]) => { let w = 0; for (let i = 0; i < n / 2; i++) { const k = SEED * 1000 + i * 7 + 1; if (play(m, bot(0, seq), k, false).mask) w++; } return [name, pct(w, Math.ceil(n / 2))]; });
+    const best = Math.max(...res.map((x) => x[1])), [lo, hi] = isBoss(m) ? [45, 85] : [60, 95], mid = (a) => Math.round(q(a, 0.5)), wins = dur.length;
+    console.log(`— ${m.id} ${m.name} (${m.goal.t})`);
+    row(best >= lo && best <= hi, 'Zmage', res.map((x) => `${x[0]} ${x[1]}`).join(' · '), `najboljši ${lo}–${hi}`);
+    row(res.every((x) => x[2] >= x[3] - 1) && res.reduce((a, x) => a + x[2] - x[3], 0) >= 0, `»Lažje« proti navadni (zmag od ${Math.ceil(n / 2)}, ista semena)`, res.map((x) => `${x[2]}/${x[3]}`).join(' · '), 'vedno lažje');
+    row(!isBoss(m) || rep.every((x) => x[1] <= 50), 'Ponavljanje', rep.map((x) => x.join(' ')).join(' · '), isBoss(m) ? '≤ 50' : 'samo podatek');
+    row(got.every(Boolean), 'Zvezdici', m.stars.map((s, j) => `${s.t} ${pct(got[j], wins)} % zmag`).join(' · '), 'vsaka vsaj enkrat');
+    console.log(`   zmaga: ${mmss(q(dur, 0.5))} (10–90 %: ${mmss(q(dur, 0.1))}–${mmss(q(dur, 0.9))}), baza ${mid(info.baza)} %, izgube ${mid(info.izgube)}, uboji ${mid(info.uboji)}, elita ${mid(info.elita)} · porazi: ${Object.entries(ends).map((x) => x.join(' ')).join(', ') || '—'}`);
+  }
 }
 if (games) console.log(`${games} partij, ${(simMs / games).toFixed(1)} ms na partijo (${(1000 * simMs / steps).toFixed(1)} µs na korak), skupaj ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 // Vzorčna partija: hash se spremeni, če se spremeni simulacija, številka ali AI (faze samo z videzom ga morajo ohraniti).

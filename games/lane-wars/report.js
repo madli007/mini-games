@@ -6,8 +6,18 @@ export const LIVE = true;
 
 const XP = { lahko: 1, srednje: 1.5, tezko: 2 };
 
-/** Povzetek za hub. tally = createTally strani 0; daily = { day, score, counts } ali null. Čista funkcija. */
-export function reportOf(st, tally, level, daily = null, startEra = 0) {
+/** Kampanja: XP in uboji kot proti AI; dosežki igre proti AI se ne odklepajo, ker so pogoji bitk drugačni. all = vse zvezdice bitke po tej igri, ach = dosežki kampanje (campaign.js). */
+function campaignReport(st, level, { mask, all, ach }) {
+  const won = !!mask, me = st.sides[0];
+  return {
+    game: { won, players: 1, score: null, daily: false }, xp: 20 + (won ? 40 * XP[level] : 0), submit: null, ach,
+    events: [['lane-wars:kills', 1, Math.min(100, me.stats.kills)], ...(won ? [['lane-wars:zmaga', 1, 1], ['lane-wars:bitka', 1, 1]] : []), ...(won && all === 7 ? [['lane-wars:tri-zvezdice', 1, 1]] : []), ...(won && me.faction ? [['lane-wars:zmaga-' + me.faction, 1, 1], ['lane-wars:zmaga-ljudstvo', 1, 1]] : [])].filter((e) => e[2] > 0),
+  };
+}
+
+/** Povzetek za hub. tally = createTally strani 0; daily = { day, score, counts } ali null; bitka = { mask, all, ach } v kampanji. Čista funkcija. */
+export function reportOf(st, tally, level, daily = null, startEra = 0, bitka = null) {
+  if (bitka) return campaignReport(st, level, bitka);
   const me = st.sides[0], won = st.winner === 0, ach = [];
   if (won) ach.push('prva-zmaga');
   if (startEra === 0 && me.era === 4) ach.push('vesolje');

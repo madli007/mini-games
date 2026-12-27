@@ -1,10 +1,12 @@
-// LANE WARS — cloud.js: napredek online (shared/progress.js → game_saves, slot »napredek«); zdaj samo dnevni poskusi, faze 07 in 08 dodajo svoje.
+// LANE WARS — cloud.js: napredek online (shared/progress.js → game_saves, slot »napredek«); dnevni poskusi in kampanja, faza 08 doda drevo.
 import * as S from '../../shared/storage.js';
 import { cloudSync } from '../../shared/progress.js';
 import { checkTry, mergeTry, newTry } from './daily.js';
+import { checkProgress, mergeProgress, record } from './campaign.js';
 
 const prefix = (uid) => `lane-wars:daily:${uid || 'anon'}:`;
-export const CLOUD_RULES = [{ name: 'daily:', prefix, re: /^\d{4}-\d{2}-\d{2}$/, check: checkTry, merge: mergeTry, cap: 40 }];
+const campaignKey = (uid) => `lane-wars:kampanja:${uid || 'anon'}`;
+export const CLOUD_RULES = [{ name: 'kampanja', key: campaignKey, check: checkProgress, merge: mergeProgress }, { name: 'daily:', prefix, re: /^\d{4}-\d{2}-\d{2}$/, check: checkTry, merge: mergeTry, cap: 40 }];
 
 /** Dnevni poskusi enega igralca; store je zamenljiv zaradi testov. */
 export function createTries(uid, store = S) {
@@ -17,4 +19,9 @@ export function createTries(uid, store = S) {
     finish(day, at, score) { const t = get(day); if (!at || !t || t.done || t.at !== at) return false; store.save(key(day), checkTry({ at, done: true, score })); return true; },
   };
 }
-export const startCloud = (hub) => cloudSync(hub, { slot: 'napredek', rules: CLOUD_RULES });
+/** Napredek kampanje enega igralca (zapis: campaign.js). */
+export function createCampaign(uid, store = S) {
+  const get = () => checkProgress(store.load(campaignKey(uid), null)) || {};
+  return { get, /** Vpiše bitko in vrne nov napredek. */ record(id, mask, time, easy) { const p = record(get(), id, mask, time, easy); store.save(campaignKey(uid), p); return p; } };
+}
+export const startCloud = (hub, onRemote) => cloudSync(hub, { slot: 'napredek', rules: CLOUD_RULES, onRemote });

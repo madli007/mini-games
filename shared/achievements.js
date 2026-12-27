@@ -278,6 +278,7 @@ export const ACHIEVEMENTS = [
     ['zmaga-gorjani', 'Trdni kot skala', '🐏', 'Zmagaj z Gorjani na težavnosti Srednje ali Težko.', 'napredek'],
     ['zmaga-brodarji', 'Dober ulov', '⚓', 'Zmagaj z Brodarji na težavnosti Srednje ali Težko.', 'napredek'],
     ['zmaga-stepnjaki', 'Veter v grivi', '🐎', 'Zmagaj s Stepnjaki na težavnosti Srednje ali Težko.', 'napredek'],
+    ['poglavje-1', 'Beli mamut je padel', '🦣', 'Dokončaj prvo poglavje kampanje.', 'napredek'],
   ]),
   ...T('aluminijada', [
     ['prva-zmaga', 'Prvo zlato obrata', '🥇', 'Zmagaj tekmo.', 'napredek'],

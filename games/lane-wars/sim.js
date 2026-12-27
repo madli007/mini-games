@@ -1,7 +1,7 @@
 // LANE WARS — sim.js: čista deterministična simulacija (createState, step, hashState): 20 korakov na sekundo, cela števila, stanje je JSON.
 // Položaj enote `x` je razdalja od LASTNE baze, zato sta strani povsem enakovredni.
 import { RULES as R, ERAS, BEATS, TPS, G } from './balance.js';
-import { resolveMods, smithed, incomeOf, unitOf, towerOf, specialOf, ruleOf } from './mods.js';
+import { resolveMods, smithed, incomeOf, unitOf, defOf, towerOf, specialOf, ruleOf } from './mods.js';
 import { check } from './commands.js';
 import { FACTIONS } from './factions.js';
 
@@ -16,20 +16,42 @@ function newSide(mods = [], faction, era) {
   });
 }
 
+/** Šef ali karavana: številke navadne enote u, spremenjene z o (hp in dmg v odstotkih, ostalo naravnost). */
+const posebna = (s, { u, name, hp = 100, dmg = 100, speed, cost, traits }) => {
+  const d = unitOf(s, u);
+  return { ...d, name: name || d.name, hp: Math.floor(d.hp * hp / 100), dmg: Math.floor(d.dmg * dmg / 100), speed: speed ?? d.speed, cost: cost ?? d.cost, elite: true, traits: { ...d.traits, ...traits } };
+};
+
+/* Bitka kampanje (missions.js → missionOpts) lahko doda še: eras: [doba strani 0, 1], maxEra: [ , ], ban: [[…], […]], units: [[{ u, x, lane }], …], towers: [[ključ stolpa …], …],
+   waves: [{ t: korak, side, u, lane, n }], sef / karavana: { t, side, u, lane, hp, dmg, … }. Brez teh polj je stanje enako kot v navadni partiji. */
 /** opts: { seed, lanes: [{ len }], flag: { lane, gain }, goals: [{ t }], mods: [spremembe strani 0, strani 1], factions: [ključ iz factions.js ali null, za vsako stran], era: začetna doba (0–4) } */
 export function createState(opts = {}) {
-  return {
+  const st = {
     t: 0, seed: opts.seed || 1, over: false, winner: null, reason: '',
     lanes: (opts.lanes || [{ len: R.length }]).map((l) => ({ ...l })), goals: (opts.goals || [{ t: 'baza' }]).map((g) => ({ ...g })),
-    sides: [0, 1].map((i) => newSide(opts.mods?.[i], opts.factions?.[i] ?? null, opts.era || 0)), fx: [],
+    sides: [0, 1].map((i) => newSide(opts.mods?.[i], opts.factions?.[i] ?? null, opts.eras?.[i] ?? opts.era ?? 0)), fx: [],
     ...(opts.flag && { flag: { ...opts.flag, owner: -1 } }),          // samo na zemljevidih z zastavo, da ostane hash ene steze enak
+    ...(opts.waves?.length && { waves: opts.waves.map((w) => ({ side: 1, lane: 0, n: 1, ...w })) }),
   };
+  st.sides.forEach((s, i) => {
+    if (opts.maxEra) s.maxEra = opts.maxEra[i];
+    if (opts.ban?.[i]?.length) s.ban = [...opts.ban[i]];
+    (opts.towers?.[i] || []).forEach((k, n) => { s.towers[n] = { k, cd: 0 }; s.slots = Math.max(s.slots, n + 1); });
+    for (const a of opts.units?.[i] || []) spawn(st, i, a.u, a.x || 0, a.lane || 0);
+  });
+  for (const as of ['sef', 'karavana']) {
+    const o = opts[as]; if (!o) continue;
+    const s = st.sides[o.side], d = posebna(s, o);
+    (s.posebne ||= {})[as] = as === 'karavana' ? { ...d, dmg: 0, traits: { voz: 1 } } : d;
+    (st.waves ||= []).push({ t: o.t, side: o.side, lane: o.lane || 0, n: 1, u: o.u, as });
+  }
+  return st;
 }
 
 /** Postavi enoto na stezo (proizvodnja, testi, pozneje misije). */
-export function spawn(st, side, u, x = 0, lane = 0) {
-  const s = st.sides[side], d = unitOf(s, u);
-  const a = { id: s.nid++, u, lane, x, hp: d.hp, cd: 0, run: 0, still: 0 };
+export function spawn(st, side, u, x = 0, lane = 0, as = '') {
+  const s = st.sides[side], a = { id: s.nid++, u, lane, x, hp: 0, cd: 0, run: 0, still: 0, ...(as && { as }) }, d = defOf(s, a);
+  a.hp = d.hp;
   if (d.traits?.polje) { a.sh = d.traits.polje; a.hitAt = 0; }
   s.units.push(a);
   return a;
@@ -54,9 +76,9 @@ function apply(st, c, ev) {
     pay(ruleOf(s, 'slotCost')[s.slots]); s.slots++;
   } else if (c.t === 'smith') {
     pay(ruleOf(s, 'smithCost')[s.smith[c.cls]++]);
-    const was = s.units.map((a) => unitOf(s, a.u).hp);
+    const was = s.units.map((a) => defOf(s, a).hp);
     s.def = smithed(s);
-    s.units.forEach((a, i) => { a.hp += unitOf(s, a.u).hp - was[i]; });          // tudi enote na stezi so takoj trdnejše
+    s.units.forEach((a, i) => { a.hp += defOf(s, a).hp - was[i]; });          // tudi enote na stezi so takoj trdnejše
     ev.push({ e: 'smith', side: c.side, cls: c.cls, n: s.smith[c.cls] });
   } else if (c.t === 'mine') {
     pay(ruleOf(s, 'mineCost')[s.mine++]);
@@ -126,6 +148,8 @@ export function step(st, commands = []) {
     if (q && --q.left <= 0) { s.queue.shift(); const n = spawn(st, i, q.u, 0, q.lane); ev.push({ e: 'spawn', side: i, id: n.id, u: n.u, lane: n.lane }); }
   }
 
+  if (st.waves) valovi(st, ev);
+
   // Napadi: vsi cilji iz istega posnetka, škoda se uveljavi hkrati.
   const hits = [], baseHit = [0, 0], engaged = [new Set(), new Set()];      // hits: { side: zadeta stran, unit, dmg, by, … }
   const fronts = st.sides.map((s) => st.lanes.map((_, l) => front(s.units, l)));
@@ -136,14 +160,14 @@ export function step(st, commands = []) {
     const s = st.sides[i], j = 1 - i, foe = st.sides[j];
     for (const a of s.units) {
       if (a.cd > 0 && !(st.t % R.netRest === 0 && netted(a, st.t))) a.cd--;
-      const d = unitOf(s, a.u), len = st.lanes[a.lane].len;
+      const d = defOf(s, a), len = st.lanes[a.lane].len;
       let b = fronts[j][a.lane];
       // Vsi hodijo do stika; strelec med hojo že strelja.
       if (len - a.x - (b ? b.x : 0) <= R.contact) engaged[i].add(a.id);
-      if (a.cd > 0) continue;
+      if (a.cd > 0 || d.traits?.voz) continue;                 // voz karavane ne napada
       if (d.traits?.ostro) {
         let t = null;
-        for (const o of foe.units) if (o.lane === a.lane && len - a.x - o.x <= d.range && unitOf(foe, o.u).cls === 'strelec' && (!t || o.x > t.x)) t = o;
+        for (const o of foe.units) if (o.lane === a.lane && len - a.x - o.x <= d.range && defOf(foe, o).cls === 'strelec' && (!t || o.x > t.x)) t = o;
         b = t || b;
       }
       const onUnit = b && len - a.x - b.x <= d.range;
@@ -155,16 +179,16 @@ export function step(st, commands = []) {
       const rage = furious(d, a), hard = (n) => (rage ? Math.floor(n * (100 + d.traits.bes) / 100) : n);
       a.run = 0;
       if (onUnit) {
-        const bd = unitOf(foe, b.u), strong = BEATS[d.cls] === bd.cls;
+        const bd = defOf(foe, b), strong = BEATS[d.cls] === bd.cls;
         let dmg = hard(unitDamage(d, bd, s) * (charge ? 2 : 1));
         ev.push({ e: 'attack', side: i, id: a.id, to: b.id, ranged, charge });
         if (d.traits?.eksplozija) { splash(j, b, d.traits.eksplozija, dmg, a.u); ev.push({ e: 'boom', side: i, lane: a.lane, x: len - b.x, r: d.traits.eksplozija }); }
         let cover = false;
         if (ranged) {
           if (bd.traits?.kritje && b.still) { cover = true; dmg = Math.floor(dmg * (100 - bd.traits.kritje) / 100); }
-          const sh = foe.units.find((k) => k !== b && k.lane === b.lane && unitOf(foe, k.u).traits?.scit && Math.abs(k.x - b.x) <= ruleOf(foe, 'shieldReach'));
+          const sh = foe.units.find((k) => k !== b && k.lane === b.lane && defOf(foe, k).traits?.scit && Math.abs(k.x - b.x) <= ruleOf(foe, 'shieldReach'));
           if (sh) {
-            const part = Math.floor(dmg * unitOf(foe, sh.u).traits.scit / 100);
+            const part = Math.floor(dmg * defOf(foe, sh).traits.scit / 100);
             dmg -= part;
             hits.push({ side: j, unit: sh, dmg: part, by: a.u, shield: true });
           }
@@ -172,7 +196,7 @@ export function step(st, commands = []) {
         hits.push({ side: j, unit: b, dmg, by: a.u, strong, charge, cover, rage, net: d.traits?.mreza });
         if (d.traits?.prebod) {
           const o = behind(foe.units, b);
-          if (o) hits.push({ side: j, unit: o, dmg: Math.floor(unitDamage(d, unitOf(foe, o.u), s) * d.traits.prebod / 100), by: a.u, pierce: true });
+          if (o) hits.push({ side: j, unit: o, dmg: Math.floor(unitDamage(d, defOf(foe, o), s) * d.traits.prebod / 100), by: a.u, pierce: true });
         }
         if (!ranged && bd.traits?.odboj) hits.push({ side: i, unit: a, dmg: Math.floor(dmg * bd.traits.odboj / 100), by: b.u, thorns: true });
       } else {
@@ -210,7 +234,7 @@ export function step(st, commands = []) {
     s.units = s.units.filter((a) => a.hp > 0);
     for (const a of s.units) {
       if (a.sh === undefined || st.t - a.hitAt < ruleOf(s, 'fieldWait')) continue;
-      const max = unitOf(s, a.u).traits.polje;
+      const max = defOf(s, a).traits.polje;
       if (a.sh < max) a.sh = Math.min(max, a.sh + Math.ceil(max / ruleOf(s, 'fieldFill')));
     }
   }
@@ -253,12 +277,12 @@ function behind(units, b) {
 
 /** Popravilo: ranjeni soborci ob nosilcu dobijo HP, ne nad polno; več nosilcev se ne sešteva. */
 function repair(st, side, ev) {
-  const s = st.sides[side], by = s.units.filter((a) => unitOf(s, a.u).traits?.popravilo);
+  const s = st.sides[side], by = s.units.filter((a) => defOf(s, a).traits?.popravilo);
   if (!by.length) return;
   for (const a of s.units) {
-    const max = unitOf(s, a.u).hp;
+    const max = defOf(s, a).hp;
     if (a.hp >= max) continue;
-    const n = by.reduce((m, k) => (k !== a && k.lane === a.lane && Math.abs(k.x - a.x) <= ruleOf(s, 'shieldReach') ? Math.max(m, unitOf(s, k.u).traits.popravilo) : m), 0);
+    const n = by.reduce((m, k) => (k !== a && k.lane === a.lane && Math.abs(k.x - a.x) <= ruleOf(s, 'shieldReach') ? Math.max(m, defOf(s, k).traits.popravilo) : m), 0);
     if (!n) continue;
     ev.push({ e: 'heal', side, id: a.id, hp: Math.min(n, max - a.hp) }); a.hp = Math.min(max, a.hp + n);
   }
@@ -272,25 +296,37 @@ function hurt(st, h, ev) {
   if (h.net) a.mreza = st.t + h.net;
   ev.push({ e: 'hit', side: h.side, id: a.id, dmg: h.dmg, strong: !!h.strong, charge: !!h.charge, shield: !!h.shield, cover: !!h.cover, field: field > 0, splash: !!h.splash, pierce: !!h.pierce, thorns: !!h.thorns, rage: !!h.rage });
   if (was <= 0 || a.hp > 0) return;
-  const own = st.sides[h.side], foe = st.sides[1 - h.side], cost = unitOf(own, a.u).cost, loot = unitOf(foe, h.by)?.traits?.plen || 0;
+  const own = st.sides[h.side], foe = st.sides[1 - h.side], cost = defOf(own, a).cost, loot = unitOf(foe, h.by)?.traits?.plen || 0;
   foe.gold += Math.floor(cost * (ruleOf(foe, 'killGold') + loot) * G / 100);
   foe.xp += Math.floor(cost * ruleOf(foe, 'xpKill') * G / 100);
   own.xp += Math.floor(cost * ruleOf(own, 'xpLoss') * G / 100);
   foe.stats.kills++; own.stats.lost++;
-  ev.push({ e: 'death', side: h.side, id: a.id, u: a.u, by: h.by, strong: !!h.strong, charge: !!h.charge, loot: Math.floor(cost * loot / 100) });
+  ev.push({ e: 'death', side: h.side, id: a.id, u: a.u, by: h.by, strong: !!h.strong, charge: !!h.charge, loot: Math.floor(cost * loot / 100), ...(a.as && { as: a.as }) });
 }
 
-/** Premik: na vsaki stezi od sprednje enote nazaj, enota pred njo jo ovira. */
+/** Valovi bitke: enote prihajajo ena za drugo, brezplačno in ne glede na mejo vojske. */
+const RAZMIK_VALA = 8;                                  // korakov med enotama istega vala
+function valovi(st, ev) {
+  for (const w of st.waves) {
+    const d = st.t - w.t, i = d / RAZMIK_VALA;
+    if (d < 0 || !Number.isInteger(i) || i >= w.n) continue;
+    const a = spawn(st, w.side, w.u, 0, w.lane, w.as);
+    ev.push({ e: 'spawn', side: w.side, id: a.id, u: a.u, lane: a.lane, val: true, ...(w.as && { as: w.as }) });
+    if (!i && !w.as) ev.push({ e: 'val', side: w.side, u: w.u, n: w.n, lane: w.lane });
+  }
+}
+
+/** Premik: na vsaki stezi od sprednje enote nazaj, enota pred njo jo ovira. Voz karavane hodi mimo svoje kolone in je ne ovira. */
 function move(st, engaged) {
   for (let i = 0; i < 2; i++) {
     const s = st.sides[i], ahead = st.lanes.map(() => Infinity);
     s.units.sort((a, b) => b.x - a.x || a.id - b.id);
     for (const a of s.units) {
-      const from = a.x, speed = unitOf(s, a.u).speed;
-      if (!engaged[i].has(a.id)) a.x = Math.max(from, Math.min(from + (netted(a, st.t) ? Math.floor(speed * R.netSpeed / 100) : speed), ahead[a.lane] - R.gap));
+      const from = a.x, d = defOf(s, a), speed = d.speed, voz = !!d.traits?.voz;
+      if (!engaged[i].has(a.id)) a.x = Math.max(from, Math.min(from + (netted(a, st.t) ? Math.floor(speed * R.netSpeed / 100) : speed), voz ? Infinity : ahead[a.lane] - R.gap));
       a.still = a.x === from ? 1 : 0;
       if (!engaged[i].has(a.id)) a.run = a.still ? 0 : a.run + a.x - from;
-      ahead[a.lane] = a.x;
+      if (!voz) ahead[a.lane] = a.x;
     }
   }
 }
@@ -309,8 +345,20 @@ function flag(st, ev) {
   }
 }
 
-// Cilji: vsak vrne zmagovalca (0, 1, -1 = neodločeno) ali null, če še ni izpolnjen. Faza 07 doda svoje.
+// Cilji: vsak vrne zmagovalca (0, 1, -1 = neodločeno) ali null, če še ni izpolnjen. V ciljih kampanje (until = korak izteka) je padec moje baze vedno poraz, padec nasprotnikove pa zmaga.
+const padec = ({ sides: [a, b] }) => (a.base <= 0 ? 1 : b.base <= 0 ? 0 : null);
+const zivi = (st, side, as) => st.sides[side].units.find((a) => a.as === as);
+const prisel = (st, as) => st.waves.some((w) => w.as === as && st.t >= w.t);
+const konec = (st, g) => st.t >= (g.until || R.end);
 const GOALS = {
+  prezivi: (st, g) => padec(st) ?? (konec(st, g) ? 0 : null),
+  'pod-casom': (st, g) => padec(st) ?? (konec(st, g) ? 1 : null),
+  ubij: (st, g) => padec(st) ?? (prisel(st, 'sef') && !zivi(st, 1, 'sef') ? 0 : konec(st, g) ? 1 : null),
+  karavana: (st, g) => {
+    const p = padec(st); if (p !== null || !prisel(st, 'karavana')) return p;
+    const v = zivi(st, 0, 'karavana');
+    return !v ? 1 : st.lanes[v.lane].len - v.x <= R.contact ? 0 : konec(st, g) ? 1 : null;
+  },
   baza: ({ sides: [a, b] }) => (a.base > 0 && b.base > 0 ? null : a.base > 0 ? 0 : b.base > 0 ? 1 : -1),
 };
 
@@ -319,7 +367,7 @@ function finish(st, ev) {
   for (const g of st.goals) {
     const w = GOALS[g.t](st, g);
     if (w === null) continue;
-    st.over = true; st.reason = g.t; st.winner = w;
+    st.over = true; st.reason = a.base <= 0 || b.base <= 0 ? 'baza' : g.t; st.winner = w;
     break;
   }
   if (!st.over && st.t >= R.end) {

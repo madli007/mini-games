@@ -1,9 +1,9 @@
 // LANE WARS — ui-bar.js: vmesnik med igro: zgornja vrstica, zlato in izkušnje, gumbi enot z razlogom, vrsta, stolpi, kovačnica in rudnik, nova doba, posebni napad, podatki o enoti in tipkovnica.
 import { RULES, UNITS, TRAITS, ERAS, BEATS, BEATEN_BY, G, TPS } from './balance.js';
-import { unitOf, unitsOf, towerOf, specialOf, ruleOf, incomeOf } from './mods.js';
+import { unitOf, unitsOf, towerOf, specialOf, ruleOf, incomeOf, banned, hasNext } from './mods.js';
 import { FACTIONS } from './factions.js';
 import { pressure } from './sim.js';
-import { check, specialWait, mineLate } from './commands.js';
+import { check, specialWait, mineLate, BAN } from './commands.js';
 import { sign, icon, isVehicle, imaSlike } from './sprites.js';
 import { OZADJA_IMAGES } from './art/ozadja/img/index.js';
 import { KOVANEC, IZKUSNJE, KRONA, KLJUCAVNICA, STOLP, KLADIVO, KRAMP, ZAPRI, POSEBNI, scit, znakDobe, znakLjudstva } from './znaki.js';
@@ -40,6 +40,7 @@ export function createBar({ order, keys, pause, steza = () => {}, side = 0 }) {
   /** Mesto za stolp: zaklenjeno → dokup, sicer izbira stolpa ali prodaja. */
   function slotAct(i) {
     if (!st) return;
+    if (banned(me(), 'stolpi')) return order({ t: 'buySlot' });          // samo pove razlog
     if (i >= me().slots) { pick(-1); order({ t: 'buySlot' }); } else pick(slot === i ? -1 : i);
   }
   function pick(i) { slot = i; cls($('pick'), 'on', i >= 0); info(null); if (i >= 0) drawPick(); }
@@ -85,7 +86,7 @@ export function createBar({ order, keys, pause, steza = () => {}, side = 0 }) {
   $('units').addEventListener('contextmenu', (e) => { e.preventDefault(); if (e.pointerType !== 'touch') info(at(e)); });
   $('info').addEventListener('click', () => info(null)); $('cv').addEventListener('pointerdown', () => { info(null); if (slot >= 0) pick(-1); });
   for (const i of [0, 1, 2]) $('t' + i).onclick = () => slotAct(i);
-  $('forge').onclick = () => { if (st) pick(slot === FORGE ? -1 : FORGE); };
+  $('forge').onclick = () => { if (st && banned(me(), 'nalozbe')) order({ t: 'mine' }); else if (st) pick(slot === FORGE ? -1 : FORGE); };
   $('evolve').onclick = () => order({ t: 'evolve' });
   $('special').onclick = () => order({ t: 'special' });
   addEventListener('keydown', (e) => {
@@ -96,7 +97,7 @@ export function createBar({ order, keys, pause, steza = () => {}, side = 0 }) {
   });
 
   /** Kratek razlog, zakaj enote ni mogoče poslati. */
-  const short = (why, cost, gold) => (why === 'Premalo zlata' ? `še ${KOVANEC}${Math.ceil(cost - gold)}` : why === 'Vrsta je polna' ? 'vrsta polna' : why === 'Igra je končana' ? '' : why.startsWith('Največ') ? (st.lanes.length > 1 ? why.slice(7) : 'steza polna') : why);
+  const short = (why, cost, gold) => (why.startsWith(BAN) ? 'zaprto' : why === 'Premalo zlata' ? `še ${KOVANEC}${Math.ceil(cost - gold)}` : why === 'Vrsta je polna' ? 'vrsta polna' : why === 'Igra je končana' ? '' : why.startsWith('Največ') ? (st.lanes.length > 1 ? why.slice(7) : 'steza polna') : why);
 
   function update(state) {
     st = state;
@@ -112,7 +113,7 @@ export function createBar({ order, keys, pause, steza = () => {}, side = 0 }) {
     if (!$('gold').firstChild) $('gold').innerHTML = `${KOVANEC}<b></b><small></small>`;
     const [coin, sum, rate] = $('gold').children; html(sum, `${gold}`); html(rate, `+${incomeOf(s, st.t)}/s`);
     if (gold - lastGold > 2) { coin.classList.remove('pop'); void coin.getBoundingClientRect(); coin.classList.add('pop'); } lastGold = gold;   // nagrada za uboj, ne redni dohodek
-    html($('xp'), `<i></i>${IZKUSNJE}<span>${E.next ? `${xp} / ${E.next}` : 'zadnja doba'}</span>`); prop($('xp'), '--v', E.next ? Math.min(1, xp / E.next).toFixed(2) : '1'); cls($('xp'), 'full', E.next && xp >= E.next);
+    html($('xp'), `<i></i>${IZKUSNJE}<span>${hasNext(s) ? `${xp} / ${E.next}` : E.next ? 'brez nove dobe' : 'zadnja doba'}</span>`); prop($('xp'), '--v', hasNext(s) ? Math.min(1, xp / E.next).toFixed(2) : '1'); cls($('xp'), 'full', hasNext(s) && xp >= E.next);
     label($('xp'), E.next ? `Izkušnje: ${xp} od ${E.next} do nove dobe` : 'Zadnja doba');
     html($('queue'), Array.from({ length: RULES.queue }, (_, i) => { const x = s.queue[i], d = x && unitOf(s, x.u); return x ? `<button data-n="${i}" class="c-${d.cls}" aria-label="Prekliči: ${d.name}${st.lanes.length > 1 ? `, ${laneName(st.lanes.length, x.lane)} steza` : ''}">${st.lanes.length > 1 ? lanes(st.lanes.length, x.lane) : ''}<img class="${d.elite || isVehicle(x.u) ? 'cel' : ''}" src="${icon('unit', x.u)}" alt=""></button>` : '<span></span>'; }).join(''));
     if (s.queue[0]) prop($('queue'), '--p', Math.round(20 * (1 - s.queue[0].left / unitOf(s, s.queue[0].u).build)) * 5 + '%');
@@ -126,21 +127,21 @@ export function createBar({ order, keys, pause, steza = () => {}, side = 0 }) {
     [...$('units').children].forEach((b, i) => {
       const cost = unitOf(s, units[i]).cost, why = check(st, { t: 'train', side, u: units[i] }), poor = s.gold < cost * G;
       if (b._poor && !poor) { b.classList.remove('shine'); void b.offsetWidth; b.classList.add('shine'); } b._poor = poor;
-      cls(b, 'no', why); cls(b, 'poor', poor); prop(b.firstChild, '--v', Math.min(1, Math.floor(20 * s.gold / (cost * G)) / 20)); html(b.querySelector('.why'), why ? short(why, cost, s.gold / G) : '');
+      const zaprt = why.startsWith(BAN); cls(b, 'no', why); cls(b, 'zaprt', zaprt); cls(b, 'poor', poor && !zaprt); prop(b.firstChild, '--v', zaprt ? 1 : Math.min(1, Math.floor(20 * s.gold / (cost * G)) / 20)); html(b.querySelector('.why'), why ? short(why, cost, s.gold / G) : '');
     });
-    const cheap = Math.min(...E.towers.map((k) => towerOf(s, k).cost));
+    const brezStolpov = banned(s, 'stolpi'), brezNalozb = banned(s, 'nalozbe'), cheap = Math.min(...E.towers.map((k) => towerOf(s, k).cost));
     for (const i of [0, 1, 2]) {
       const b = $('t' + i), w = s.towers[i], open = i < s.slots;
-      label(b, `Mesto za stolp ${i + 1}: ${!open ? `zaklenjeno, ${ruleOf(s, 'slotCost')[i]} zlata` : w ? towerOf(s, w.k).name : 'prazno'}`);
-      html(b, !open ? `${KLJUCAVNICA}<small>${KOVANEC}${ruleOf(s, 'slotCost')[i]}</small>` : w ? `<img src="${icon('tower', w.k)}" alt=""><small class="ime">${towerOf(s, w.k).name}</small>` : `${STOLP}<small>${KOVANEC}${cheap}+</small>`);
-      cls(b, 'no', i > s.slots || (!open && check(st, { t: 'buySlot', side })) || (open && !w && gold < cheap)); cls(b, 'sel', slot === i);
+      label(b, `Mesto za stolp ${i + 1}: ${brezStolpov ? 'v tej bitki zaprto' : !open ? `zaklenjeno, ${ruleOf(s, 'slotCost')[i]} zlata` : w ? towerOf(s, w.k).name : 'prazno'}`);
+      html(b, brezStolpov ? `${KLJUCAVNICA}<small>zaprto</small>` : !open ? `${KLJUCAVNICA}<small>${KOVANEC}${ruleOf(s, 'slotCost')[i]}</small>` : w ? `<img src="${icon('tower', w.k)}" alt=""><small class="ime">${towerOf(s, w.k).name}</small>` : `${STOLP}<small>${KOVANEC}${cheap}+</small>`);
+      cls(b, 'no', brezStolpov || i > s.slots || (!open && check(st, { t: 'buySlot', side })) || (open && !w && gold < cheap)); cls(b, 'sel', slot === i);
     }
     if (slot >= 0) drawPick();
     const lv = Object.values(s.smith).reduce((a, b) => a + b, 0), maxed = lv >= 3 * ruleOf(s, 'smithCost').length && (s.mine >= ruleOf(s, 'mineCost').length || mineLate(st, side));
-    html($('forge'), `${KLADIVO}<small>${lv || s.mine ? `${lv} · ${s.mine}` : 'naložbe'}</small>`); cls($('forge'), 'no', maxed || ![...SMITH.map((c) => ({ t: 'smith', cls: c })), { t: 'mine' }].some((c) => !check(st, { ...c, side }))); cls($('forge'), 'sel', slot === FORGE);
+    html($('forge'), brezNalozb ? `${KLJUCAVNICA}<small>zaprto</small>` : `${KLADIVO}<small>${lv || s.mine ? `${lv} · ${s.mine}` : 'naložbe'}</small>`); cls($('forge'), 'no', brezNalozb || maxed || ![...SMITH.map((c) => ({ t: 'smith', cls: c })), { t: 'mine' }].some((c) => !check(st, { ...c, side }))); cls($('forge'), 'sel', slot === FORGE);
     const fill = (v) => `<em style="width:${Math.max(0, Math.min(20, Math.floor(20 * v))) * 5}%"></em>`, wait = Math.ceil(specialWait(st, side) / TPS);
-    html($('evolve'), E.next ? `${fill(xp / E.next)}${znakDobe(s.era + 1)}<span>Nova doba</span><small>${xp >= E.next ? 'pripravljena' : `še ${E.next - xp}`}</small>` : `${znakDobe(s.era)}<span>Zadnja doba</span><small>vse odprto</small>`);
-    html($('special'), `${fill(1 - wait * TPS / ruleOf(s, 'specialCd'))}${POSEBNI[E.special]}<span>${specialOf(s, E.special).name}</span><small>${wait > 0 ? `čez ${wait} s` : 'pripravljeno'}</small>`);
+    html($('evolve'), E.next && !hasNext(s) ? `${KLJUCAVNICA}<span>Nova doba</span><small>zaprto</small>` : E.next ? `${fill(xp / E.next)}${znakDobe(s.era + 1)}<span>Nova doba</span><small>${xp >= E.next ? 'pripravljena' : `še ${E.next - xp}`}</small>` : `${znakDobe(s.era)}<span>Zadnja doba</span><small>vse odprto</small>`);
+    html($('special'), banned(s, 'napad') ? `${KLJUCAVNICA}<span>${specialOf(s, E.special).name}</span><small>zaprto</small>` : `${fill(1 - wait * TPS / ruleOf(s, 'specialCd'))}${POSEBNI[E.special]}<span>${specialOf(s, E.special).name}</span><small>${wait > 0 ? `čez ${wait} s` : 'pripravljeno'}</small>`);
     for (const t of ['evolve', 'special']) { const no = check(st, { t, side }); cls($(t), 'no', no); cls($(t), 'go', !no); }
   }
   /** Osvetli gumb iz namiga: ['u', n] = enota, ['t0'] = gumb po id-ju, null = nobeden. */

@@ -1,11 +1,11 @@
 // LANE WARS — stats.js: števci partije iz dogodkov simulacije (čista logika): moč vojske, najkoristnejša enota, vzroki izgub, nasvet ob porazu.
 import { UNITS, BEATEN_BY, TPS } from './balance.js';
-import { unitOf, unitsOf } from './mods.js';
+import { unitOf, unitsOf, defOf } from './mods.js';
 
 export const clock = (t) => `${Math.floor(t / TPS / 60)}:${String(Math.floor(t / TPS) % 60).padStart(2, '0')}`;
 
 /** Moč vojske na stezi: cena živih enot, utežena s preostalimi HP. */
-export const power = (s) => s.units.reduce((n, u) => { const d = unitOf(s, u.u); return n + d.cost * Math.max(0, u.hp) / d.hp; }, 0);
+export const power = (s) => s.units.reduce((n, u) => { const d = defOf(s, u); return n + d.cost * Math.max(0, u.hp) / d.hp; }, 0);
 
 const WHO = { pehota: 'pehota', strelec: 'strelci', oklep: 'oklep' }, SEND = { pehota: 'pehoto', strelec: 'strelce', oklep: 'oklep' };
 const byClass = (o) => { const n = { pehota: 0, strelec: 0, oklep: 0 }; let all = 0; for (const [k, x] of Object.entries(o)) { all += x; if (UNITS[k]) n[UNITS[k].cls] += x; } const [cls, top] = Object.entries(n).sort((a, b) => b[1] - a[1])[0]; return { n, all, cls, top }; };
@@ -37,7 +37,7 @@ export function createTally(side = 0) {
     add(evs, st) {
       if (st.flag?.owner >= 0) held[st.flag.owner]++;
       for (const e of evs) {
-        if (e.e === 'spawn' && e.side === side) { plus(sent, e.u, 1); types.set(e.id, e.u); }
+        if (e.e === 'spawn' && e.side === side && !e.val) { plus(sent, e.u, 1); types.set(e.id, e.u); }
         else if (e.e === 'tower' && e.side === side) built++;
         else if (e.e === 'death' && e.side === side) plus(causes, e.by, 1);
         else if (e.e === 'death' && UNITS[e.by]) plus(worth, e.by, unitOf(st.sides[e.side], e.u).cost);

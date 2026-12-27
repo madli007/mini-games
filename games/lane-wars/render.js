@@ -1,6 +1,6 @@
 // LANE WARS — render.js: pogled od strani (moja baza levo): kamera po stezi, izris stanja, stresljaj, zaustavitev ob velikem udarcu in zemljevidek z močjo vojsk.
 import { RULES as R, UNITS, SPECIALS } from './balance.js';
-import { unitOf, unitsOf, towerOf } from './mods.js';
+import { unitOf, unitsOf, defOf, towerOf } from './mods.js';
 import { createSprites, createPen, ikoneIzSlik, naslikajIkono, isVehicle, COLORS, SIDES, FRAMES, INK } from './sprites.js';
 import { createScene } from './scene.js';
 import { createFx, STYLE } from './fx.js';
@@ -118,6 +118,7 @@ export function createView(cv, { calm = false, slike = () => true, izberi = () =
         fx.text(now, p.x + (Math.random() - 0.5) * 16, y, e.dmg + s, col, size);
       } else if (e.e === 'heal' && p) { fx.text(now, p.x, p.y - 44 * k, '+' + e.hp, '#8df09a', 12); fx.spark(now, p.x, p.y - 26 * k, '#8df09a', 2); }
       else if (e.e === 'death' && p) {
+        if (e.as === 'karavana') { fx.boom(now, p.x, p.y - 18 * k, 40 * k, true); quake(now, 6); continue; }
         if (e.loot) fx.text(now, p.x, p.y - 58 * k, `plen +${e.loot}`, '#ffd45e', 15);
         const big = UNITS[e.u].elite, car = isVehicle(e.u); if (risan(e.u)) fx.padec(now, p.x, p.y, (ms) => gib.padec(e.u, e.side, ms), e.side, gib.trajanjePadca); else fx.fall(now, p.x, p.y, sp.unit(e.u, e.side, 'mir', 0), e.side, car); fx.dust(now, p.x, p.y, big ? 8 : 3);
         if (car || big) { fx.boom(now, p.x, p.y - 18 * k, 34 * k, big); if (big) { quake(now, 5); hold(now, 70); } }
@@ -207,28 +208,42 @@ export function createView(cv, { calm = false, slike = () => true, izberi = () =
     fx.shot(now, [x + dir * ox * k, y + oy * k], to, STYLE[u.u], -tau / rate);
   }
   function unit(u, i, s, f, now, foe, foeX, rate, odmik) {
-    const { len, gy } = steze[u.lane], d = unitOf(s, u.u), id = key(i, u.id), x0 = prev.get(id) ?? u.x, nov = risan(u.u), x = posOf(i, x0 + (u.x - x0) * f, u.lane) - (nov ? (i ? -1 : 1) * odmik * k : 0), y = gy + 5 * k + row(u.id), moving = u.x !== x0 && !cur.over;
+    const { len, gy } = steze[u.lane], d = defOf(s, u), id = key(i, u.id), z = u.as === 'sef' ? 1.4 : 1, voz = u.as === 'karavana', x0 = prev.get(id) ?? u.x, nov = !voz && risan(u.u), x = posOf(i, x0 + (u.x - x0) * f, u.lane) - (nov ? (i ? -1 : 1) * odmik * k : 0), y = gy + 5 * k + row(u.id), moving = u.x !== x0 && !cur.over;
     const T = cur.t - 1 + f, n = cur.over ? Infinity : doUdarca(d, u, len, foe, x0, foeX), cez = n - f;                                 // risani liki so širši, zato stojijo malo za svojo točko, da se borca ne prekrivata
     seen.set(id, { x, y, u: u.u, side: i, lane: u.lane });
-    let e; const tau = nov ? gib.casNapada(id, u.u, T, cez) : casKlasik(id, T, cez);
+    let e; const tau = voz ? null : nov ? gib.casNapada(id, u.u, T, cez) : casKlasik(id, T, cez);
     if (nov) {
       izmet(u, id, i, foe, x, y, tau, T, cez, rate, now);
       e = gib.lik(id, u.u, i, { T, x: (x0 + (u.x - x0) * f) / len * (WW - 2 * pad) / k, v: d.speed / len * (WW - 2 * pad) / k * TPS, tau, hodi: moving, zalet: !!d.traits?.zalet && u.run >= d.traits.zalet, now, faza: u.id * 0.37 });
     } else e = tau !== null && zamah(tau) > 0.05 ? sp.unit(u.u, i, 'napad', Math.round((1 - zamah(tau)) * (FRAMES.napad - 2)) + 1) : moving ? sp.unit(u.u, i, 'hoja', Math.floor(now / (d.elite ? 95 : 70) + u.id * 3) % FRAMES.hoja) : sp.unit(u.u, i, 'mir', 0);
     const charge = d.traits?.zalet && u.run >= d.traits.zalet, bob = nov ? 0 : moving ? Math.abs(Math.sin(now / 140 + u.id)) * 2 : Math.sin(now / 500 + u.id) * 0.6;
-    oval(x, y, (d.elite ? 34 : 17) * k, 4.5 * k, '#0000004d');
+    oval(x, y, (d.elite ? 34 : 17) * k * z, 4.5 * k, '#0000004d');
     if (charge) { for (const o of [-46, -30, -14]) line(x - (i ? -44 : 44) * k, y + o * k, x - (i ? -72 : 72) * k, y + o * k, 3, '#ffb03a'); if (Math.random() < 0.12) fx.dust(now, x, y, 1); }
     const q0 = (now - (flash.get(id) ?? -1e9)) / 180, sunek = q0 < 1 && !calm ? Math.sin(q0 * Math.PI) * (d.elite ? 0.4 : 1) : 0;
-    c.save(); c.translate(x + (!nov && tau !== null && tau > -50 && tau < 90 ? (i ? -4 : 4) * k : 0), y - bob); c.scale(i ? -k : k, k); if (sunek) { c.translate(-4 * sunek, 0); c.rotate(-0.12 * sunek); } put(e);
-    if (now - (flash.get(id) ?? -1e9) < 80) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.7; put(e); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
+    c.save(); c.translate(x + (!nov && tau !== null && tau > -50 && tau < 90 ? (i ? -4 : 4) * k : 0), y - bob); c.scale(i ? -k : k, k); if (sunek) { c.translate(-4 * sunek, 0); c.rotate(-0.12 * sunek); } if (z > 1) c.scale(z, z); if (voz) vozicek(now, x, moving, s.era); else put(e);
+    if (!voz && now - (flash.get(id) ?? -1e9) < 80) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.7; put(e); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
     if (u.sh > 0) { c.globalAlpha = 0.15 + 0.45 * u.sh / d.traits.polje; c.strokeStyle = '#8ff3ff'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, d.elite ? -38 : -22, d.elite ? 46 : 27, d.elite ? 48 : 32, 0, 0, 7); c.stroke(); c.globalAlpha = 1; }
     if (furious(d, u)) for (let n = 0; n < 5; n++) { const z = calm ? 0.4 : (now / 520 + n * 0.23 + u.id * 0.3) % 1; c.globalAlpha = 0.8 * (1 - z); ball((n - 2) * (d.elite ? 13 : 7), -4 - z * (d.elite ? 60 : 40), (d.elite ? 6 : 4) * (1 - z * 0.6), n % 2 ? '#ffb03a' : '#ff5a2a'); c.globalAlpha = 1; }
     if (netted(u, cur.t)) { const w = d.elite ? 40 : 20, h = d.elite ? 74 : 48; for (const [lw, col] of [[3, '#15171d90'], [1.4, '#f1e3bf']]) for (let n = -2; n <= 2; n++) { line(-w + (n + 2) * w * 0.3, -2, n * w * 0.24 + w * 0.5, -h, lw, col); line(w - (n + 2) * w * 0.3, -2, n * w * 0.24 - w * 0.5, -h, lw, col); } }
     if (d.traits?.kritje && u.still) for (const [a, b] of [[14, 0], [24, 0], [19, -8]]) { round(a - 6, b - 8, 13, 9, 4, INK); round(a - 5, b - 7, 11, 7, 3, '#b7a676'); }
     c.restore();
-    const top = y - (d.elite ? (u.u === 'mech' ? 100 : 92) : 58) * k, w = d.elite ? 44 : 26, q = Math.min(1, Math.max(0, u.hp / d.hp));
+    const top = y - (d.elite ? (u.u === 'mech' ? 100 : voz ? 66 : 92) : 58) * k * z, w = (d.elite ? 44 : 26) * z, q = Math.min(1, Math.max(0, u.hp / d.hp));
     if (q < 1 || d.elite) { box(x - w / 2 - 1.5, top - 1.5, w + 3, 7, INK); box(x - w / 2, top, w * q, 4, q > 0.5 ? '#7bea86' : q > 0.25 ? '#ffd45e' : '#ff6b5e'); }
+    if (u.as) { // šef in voz imata ime, šef še krono
+      if (z > 1) { const h = top - 9; poly([x - 13, h, x - 16, h - 15, x - 7, h - 9, x, h - 19, x + 7, h - 9, x + 16, h - 15, x + 13, h], INK); poly([x - 11, h - 2, x - 13, h - 11, x - 6, h - 6, x, h - 15, x + 6, h - 6, x + 13, h - 11, x + 11, h - 2], '#ffd45e'); }
+      const h = top - (z > 1 ? 33 : 8); c.font = `700 ${Math.round(13 * Math.max(1, k * 0.9))}px 'Barlow Condensed','Arial Narrow',sans-serif`; c.textAlign = 'center'; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = INK; c.strokeText(d.name, x, h); c.fillStyle = i ? '#ffb3a3' : '#cfe9ff'; c.fillText(d.name, x, h);
+      return;
+    }
     badge(d.cls, x, top - 9, d.elite ? 5.5 : 4, i);
+  }
+
+  /** Voz karavane: škatla s ponjavo na dveh kolesih, zastavica v barvi strani; kolesa se vrtijo po prevoženi poti. */
+  function vozicek(now, x, moving, era) {
+    const bob = moving && !calm ? Math.sin(now / 110) * 1.2 : 0, kov = era >= 3, a = x / (11 * k);
+    c.save(); c.translate(0, bob); round(-33, -34, 66, 22, 4, INK); round(-31, -32, 62, 18, 3, kov ? '#6f7a72' : '#8a5f38'); for (const q of [-16, 0, 16]) line(q, -31, q, -15, 2, kov ? '#4d564f' : '#5f3f22');
+    c.beginPath(); c.moveTo(-31, -32); c.quadraticCurveTo(-28, -60, 0, -60); c.quadraticCurveTo(28, -60, 31, -32); c.closePath(); c.fillStyle = kov ? '#aeb8c4' : '#e9dcc0'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.5; c.stroke(); for (const q of [-12, 12]) line(q, -56, q * 1.2, -34, 1.6, '#00000040');
+    line(27, -34, 27, -74, 3, INK); poly([27, -74, 45, -68, 27, -61], INK); poly([28, -72, 41, -68, 28, -63], COLORS[0]); line(31, -20, 46, -16, 3.5, INK); c.restore();
+    for (const q of [-19, 19]) { ball(q, -10, 11, INK); ball(q, -10, 8.5, kov ? '#8d949c' : '#b98a55'); for (let n = 0; n < 4; n++) { const w = a + n * Math.PI / 4; line(q - Math.cos(w) * 8, -10 - Math.sin(w) * 8, q + Math.cos(w) * 8, -10 + Math.sin(w) * 8, 1.8, INK); } ball(q, -10, 3, INK); }
   }
 
   /** Odmiki nazaj po vrsti od čela: elita (naslikana) potrebuje prostor pred nasprotnikom in za seboj. Samo za prikaz. */
@@ -309,11 +324,11 @@ export function createView(cv, { calm = false, slike = () => true, izberi = () =
         line(m(0) + 6, s, m(WW) - 6, s, 1.5, '#5a6275'); if (st.flag?.lane === l) { const x = m(WW / 2), o = st.flag.owner; line(x, t + 1, x, t + h - 2, 1.5, '#fff'); poly([x, t + 1, x + (o === 1 ? -9 : 9), t + h * 0.3, x, t + h * 0.55], o < 0 ? '#d9d4c6' : o ? '#ff7a66' : '#8fd0ff'); }
       });
       round(m(0) - 1, y + 11, 6, MH - 14, 2, '#8fd0ff'); round(m(WW) - 4, y + 11, 6, MH - 14, 2, COLORS[1]);
-      st.sides.forEach((s, i) => { for (const u of s.units) badge(UNITS[u.u].cls, m(posOf(i, u.x, u.lane)), y + 10 + h * (u.lane + 0.5), UNITS[u.u].elite ? r * 1.5 : r, i); });
+      st.sides.forEach((s, i) => { for (const u of s.units) { if (u.as) ball(m(posOf(i, u.x, u.lane)), y + 10 + h * (u.lane + 0.5), r * 2.4, '#ffd45e'); badge(UNITS[u.u].cls, m(posOf(i, u.x, u.lane)), y + 10 + h * (u.lane + 0.5), UNITS[u.u].elite ? r * 1.5 : r, i); } });
       return;
     }
     line(m(0) + 6, y + 28, m(WW) - 6, y + 28, 2, '#5a6275'); round(m(0) - 5, y + 14, 9, 15, 2, '#8fd0ff'); round(m(WW) - 4, y + 14, 9, 15, 2, COLORS[1]);
-    st.sides.forEach((s, i) => { for (const u of s.units) badge(UNITS[u.u].cls, m(posOf(i, u.x, 0)), y + 20, UNITS[u.u].elite ? 4.5 : 2.8, i); });
+    st.sides.forEach((s, i) => { for (const u of s.units) { if (u.as) ball(m(posOf(i, u.x, 0)), y + 20, 8, '#ffd45e'); badge(UNITS[u.u].cls, m(posOf(i, u.x, 0)), y + 20, UNITS[u.u].elite ? 4.5 : 2.8, i); } });
   }
 
   return {

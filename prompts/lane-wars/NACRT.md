@@ -130,7 +130,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | **Sklop 3: vsebina** | | | | | | |
 | 05 | [steze](05-steze.md) | zemljevidi z 2–3 stezami, zastava, AI na več stezah | B | 4 zemljevidi, ena steza nespremenjena | ✅ | `3c9fd57`, `d83df81` in zaključni commit |
 | 06 | [ljudstva](06-ljudstva.md) | 3 ljudstva, 15 unikatnih enot s slikami, zaključno ravnovesje | 05 | vsak par 45–55 %, osnovne številke zamrznjene | ✅ | `20a6d87` in zaključni commit |
-| 07 | [kampanja](07-kampanja.md) | 5 poglavij, 20 bitk + 5 šefov, zvezdice | 06 | kampanja prehodna, napredek online | ⬜ | |
+| 07 | [kampanja](07-kampanja.md) | 5 poglavij, 20 bitk + 5 šefov, zvezdice | 06 | kampanja prehodna, napredek online | 🟡 1. poglavje, čaka potrditev | |
 | 08 | [drevo](08-drevo.md) | Znanje iz zvezdic, 3 veje, samo kampanja in igra proti AI | 07 | kampanja zmagljiva tudi brez drevesa | ⬜ | |
 | **Sklop 4: družba in dokončanje** | | | | | | |
 | 09 | dvoboj 1v1 | lockstep, gledalci, posnetki, liga tedna | 06 | dvoboj v dveh oknih, 0 razhajanj | ⬜ | |
@@ -543,3 +543,18 @@ Predvidena poraba Codexa: 3–6 % 5-urnega okna. Uporabnik najprej potrdi eno do
   - **Preverjeno** v brezglavem Edgu s kliki na karte (×4): cele partije Gorjani 375×812 (zmaga 2:16), Brodarji 812×375 (5:05, 5. doba), Stepnjaki 1280×800 na Treh prelazih (4:11, 5. doba) in Stepnjaki s klasično grafiko (2:09), vse proti Zbiralcu na Lahko; boj z vsako svojo enoto na 1280×800; meni, kartica nasprotnika in dnevni izziv z zamaknjeno uro (Gorjani proti Brodarjem). Konzola čista.
   - **Ni preverjeno:** pravi telefon, oddaja nalog in dosežkov v pravo bazo, ali so ljudstva zabavna in dovolj različna, ter partija do konca v dnevnem izzivu z ljudstvi.
   - **Naslednje:** faza 07, kampanja.
+- **28. 12. 2026 — faza 07, prvi del: mehanika bitk in 1. poglavje.** Zemljevid kampanje, list bitke s ciljem in tremi zvezdicami, trak s ciljem med bojem, valovi, šef, karavana, prepovedi, »Lažje« po drugem porazu, napredek v `game_saves` (reža `napredek`). **Čaka potrditev uporabnika**, poglavja 2–5 še niso narejena.
+  - **Osnovne številke nespremenjene**, hash ene steze je še `93bf01db`; nova polja stanja nastanejo samo, če jih bitka zahteva.
+  - **Pravili:** v vsaki bitki je padec svoje baze poraz in padec nasprotnikove zmaga, ne glede na cilj. »Lažje« da 250 zlata več ob začetku in bazo × 2,5, prinese pa samo prvo zvezdico in XP kot Lahko.
+  - **Meritve** (`node tools/lane-wars-tune.mjs --samo kampanja`, 24 partij, brez ljudstva; cilj: najboljša taktika 60–95 %, šef 45–85 %):
+    | Bitka | Cilj | igralec | v skupinah | Težko napadalec | zbiralec | stolpar | Mediana |
+    |---|---|---|---|---|---|---|---|
+    | 1-1 Prva sled | podri bazo | 96 | 79 | 71 | 71 | 71 | 2:26 |
+    | 1-2 Želvji zid | podri bazo | 79 | 71 | 79 | 54 | 79 | 4:23 |
+    | 1-3 Volčja noč | preživi 3:30 | 33 | 71 | 0 | 63 | 17 | 3:30 |
+    | 1-4 Pot soli | ustavi karavano | 92 | 13 | 75 | 25 | 63 | 3:11 |
+    | 1-5 Beli mamut | ubij šefa | 63 | 67 | 42 | 54 | 75 | 3:23 |
+  - **Ne drži povsem:** 1-1 je s 96 % tik nad mejo (v šumu, prva bitka naj bo lahka). Z ljudstvi (samo 12 partij na taktiko) najboljša taktika v 1-1, 1-2 in 1-4 večkrat doseže 100 %; najlažja je 1-2 s Stepnjaki (83–100 % z vsako taktiko). Prehodno je povsod.
+  - **Preverjeno v brskalniku** (`?offline=1`): celo poglavje odigrano s kliki na gumbe pri 375×812 v pospešenem času (1-5 trikrat izgubljena, nato dobljena), zvezdice ostanejo po osvežitvi, zemljevid in list bitke tudi pri 1280×800, boj tudi pri 812×375; konzola brez napak.
+  - **Ni preverjeno:** igranje v običajnem tempu, »Lažje« v brskalniku do konca (začetek z gumbom je pregledan), shranjevanje v pravo bazo, cilj »pod časom« v brskalniku (v 1. poglavju ga ni), pravi telefon.
+  - **Naprej po potrditvi:** poglavja 2–5, dosežka `kampanja` in `vse-zvezdice`, bitki za poljski top in tank, v vsakem poglavju vsaj ena bitka na več stezah.

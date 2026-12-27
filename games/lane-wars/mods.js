@@ -47,6 +47,12 @@ export function resolveMods(mods = [], faction = null) {
 /** Enote, ki jih stran lahko pošilja v dobi (pehota, strelec, oklep, elita); ljudstvo ima na enem mestu svojo. */
 export const unitsOf = (s, era = s.era) => (s.faction ? FACTIONS[s.faction].eras[era] : ERAS[era].units);
 export const unitOf = (s, id) => s.def.u[id] || UNITS[id];
+/** Številke enote na stezi: šef in karavana (a.as) imata svoje v s.posebne, vse druge iz ponudbe strani. */
+export const defOf = (s, a) => (a.as ? s.posebne[a.as] : unitOf(s, a.u));
+/** Prepovedi bitke za stran: 'stolpi', 'elita', 'napad', 'nalozbe' ali razred enote. */
+export const banned = (s, what) => !!s.ban?.includes(what);
+/** Ali ima stran pred seboj še kakšno dobo (bitka jo lahko omeji z maxEra)? */
+export const hasNext = (s) => !!ERAS[s.era].next && s.era < (s.maxEra ?? ERAS.length);
 export const towerOf = (s, id) => s.def.w[id] || TOWERS[id];
 export const specialOf = (s, id) => s.def.x[id] || SPECIALS[id];
 export const ruleOf = (s, key) => s.def.r[key] ?? RULES[key];

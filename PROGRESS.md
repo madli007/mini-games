@@ -4460,3 +4460,10 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Ne drži: stalna taktika smiselnega igralca na Treh prelazih med ljudstvi ni izenačena (21–70 %); AI proti AI je.
 - Vsi testi repoja: 1522 od 1525. Dva padca sta bila v tej fazi (ključi dosežkov, dolžina nog lovca in stepskega jezdeca) in sta popravljena, testi igre so zdaj 60 od 60; tretji je znana časovna meja sestavljanja največje karte v Aluminijadi (201 ms, meja 150), ki posebej pognana uspe.
 - Meritve in kaj ni preverjeno: dnevnik v `prompts/lane-wars/NACRT.md`. Naslednje: faza 07, kampanja.
+
+## Lane wars: kampanja, 1. poglavje (faza 07, prvi del, 28. 12. 2026)
+
+- `games/lane-wars/` (`missions.js`, `campaign.js`, `kampanja.js`): zemljevid »Skozi dobe« s petimi bitkami kamene dobe, cilji, valovi, šef, karavana, prepovedi, tri zvezdice in »Lažje« po drugem porazu; napredek v `game_saves`. Nov dosežek `poglavje-1` in tedenski nalogi (od 29. 12. 2026).
+- Osnovne številke in hash `93bf01db` so nespremenjeni. Meritve in kaj ni preverjeno: dnevnik v `prompts/lane-wars/NACRT.md`; orodje `node tools/lane-wars-tune.mjs --samo kampanja`.
+- Vsi testi repoja: 1538 uspešnih, 2 neuspešnih.
+- **Čaka potrditev uporabnika**, nato poglavja 2–5.

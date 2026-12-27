@@ -9,6 +9,8 @@ export const nameOf = (k) => (UNITS[k] || TOWERS[k] || SPECIALS[k]).name;
 const SPECIAL_SOUND = { creda: 'creda', olje: 'olje', salva: 'salva', topnistvo: 'topnistvo', zarek: 'orbita' };
 const SPECIAL_HINT = { creda: 'drvi po stezi', olje: 'žge pred bazo', salva: 'trije udarci na čelo', topnistvo: 'dim ustavi strelce', zarek: 'drsi po stezi' };
 
+const REASON = { prezivi: ['baza je zdržala'], ubij: ['šef je premagan', 'šef je zdržal'], karavana: ['karavana je na cilju', 'karavana je padla'], 'pod-casom': [, 'čas je potekel'] };
+
 /** el: { banner, field, feed }; vrstni red pomembnosti odloča, ali pasica zamenja prejšnjo. */
 export function createMoments({ banner, field, feed }, audio) {
   let press = 0, low = [false, false], until = 0, rank = 0, timer = 0;
@@ -42,14 +44,16 @@ export function createMoments({ banner, field, feed }, audio) {
         else if (e.e === 'boom') audio.play('boom', panOf(e.side, e.x, e.lane));
         else if (e.e === 'base') audio.play('baza', e.side ? 0.6 : -0.6);
         else if (e.e === 'death') { audio.play('padec', pan); note(e); who.delete(e.side + ':' + e.id); }
-        else if (e.e === 'spawn' && UNITS[e.u].elite) { audio.play('elita', e.side ? 0.5 : -0.5, UNITS[e.u].era); show(nameOf(e.u), e.side ? (st.sides[1].faction ? FACTIONS[st.sides[1].faction].name + ' pošiljajo elito' : 'nasprotnik je poslal elito') + onLane(e.lane) : 'tvoja elita je na stezi', e.side, 2); }
+        else if (e.as && e.e === 'spawn') { const d = st.sides[e.side].posebne[e.as]; audio.play('elita', e.side ? 0.5 : -0.5, UNITS[e.u].era); show(d.name, (e.as === 'sef' ? 'premagaj ga, preden podre bazo' : 'varuj ga na poti do cilja') + onLane(e.lane), e.side, 5, 2600); }
+        else if (e.e === 'val') { audio.play('zaostritev'); show('Prihaja val', `${nameOf(e.u)} ×${e.n}${onLane(e.lane)}`, e.side, 3); }
+        else if (e.e === 'spawn' && !e.val && UNITS[e.u].elite) { audio.play('elita', e.side ? 0.5 : -0.5, UNITS[e.u].era); show(nameOf(e.u), e.side ? (st.sides[1].faction ? FACTIONS[st.sides[1].faction].name + ' pošiljajo elito' : 'nasprotnik je poslal elito') + onLane(e.lane) : 'tvoja elita je na stezi', e.side, 2); }
         else if (e.e === 'tower' && !e.side) audio.play('stolp');
         else if (e.e === 'smith' || e.e === 'mine') { if (!e.side) audio.play('stolp'); tell(e.side, `${e.side ? 'njegov' : 'tvoj'}${e.e === 'mine' ? ' rudnik' : 'a kovačnica: ' + e.cls}`, `stopnja ${e.n}`); }
         else if (e.e === 'flag') { audio.play(e.side ? 'ne' : 'nakup'); tell(1 - e.side, e.side ? 'nasprotnik je prevzel' : 'prevzel si', 'zastavo'); }
         else if (e.e === 'sell' && !e.side) audio.play('prodaja');
         else if (e.e === 'evolve') { audio.play('doba', 0, e.era); show(ERAS[e.era].name, e.side ? 'nasprotnik je v novi dobi' : 'nove enote in stolpa, trdnejša baza', e.side, 4, 2400); }
         else if (e.e === 'special') { audio.play(SPECIAL_SOUND[e.k]); show(nameOf(e.k) + '!', (e.side ? 'nasprotnik: ' : '') + SPECIAL_HINT[e.k] + onLane(e.lane), e.side, 3); }
-        else if (e.e === 'over') { audio.play('zrusi'); show(e.winner === 0 ? 'Zmaga!' : e.winner === 1 ? 'Poraz' : 'Neodločeno', st.reason === 'cas' ? 'čas je potekel' : e.winner === 0 ? 'nasprotnikova baza je padla' : 'tvoja baza je padla', e.winner === 0 ? 0 : 1, 9, 2600); }
+        else if (e.e === 'over') { audio.play('zrusi'); show(e.winner === 0 ? 'Zmaga!' : e.winner === 1 ? 'Poraz' : 'Neodločeno', REASON[st.reason]?.[e.winner] || st.reason === 'cas' ? REASON[st.reason]?.[e.winner] || 'čas je potekel' : e.winner === 0 ? 'nasprotnikova baza je padla' : 'tvoja baza je padla', e.winner === 0 ? 0 : 1, 9, 2600); }
       }
       st.sides.forEach((s, i) => { const on = s.base * 4 < s.maxBase; if (on && !low[i] && !st.over) { audio.play('alarm'); show(i ? 'Njegova baza se maje' : 'Baza v nevarnosti!', 'manj kot četrtina', i ? 0 : 1, 5); } low[i] = on; });
       const p = pressure(st.t); if (p && !press) { audio.play('zaostritev'); show('Zaostritev', 'stolpi slabijo, baze padajo hitreje', -1, 4, 2600); } press = p;
