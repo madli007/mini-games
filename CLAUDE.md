@@ -38,6 +38,7 @@ tools/art.mjs                             AI grafika iger: seznam, prompti, Code
 tools/orodjarna.mjs                       Orodjarna (http://localhost:8125/): napredek testov, AI slik, Godota in simulacij v živo, poraba Codexa in Clauda ter pregled slik, zvokov, glasbe iz kode in 3D modelov po igrah; popis brez strani: tools/orodjarna/popis.mjs; nova igra z glasbo iz kode → vnos v tools/orodjarna/skladbe.js
 tools/lib/napredek.mjs                    zapis napredka v .napredek/ (ni v gitu); novo daljše orodje: opravilo('simulacija', 'Igra: kaj') pod uvozi
 PREGLED-GRAFIKE.md                        kje AI slike pomagajo obstoječim igram (prednostni vrstni red)
+PREGLED-ZVOKA.md                          AI zvok in glasba s Codexom: poraba, navodilo, katere igre najprej (preizkus)
 POPRAVKI.md                               popravki in izboljšave obstoječih iger in portala (vrstni red, stanje)
 prompts/README.md                         kazalo promptov (stanje, vrstni red, naslednja prosta številka)
 prompts/TEMPLATE-igra.md                  predloga prompta za novo igro

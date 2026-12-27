@@ -134,7 +134,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | 08 | [drevo](08-drevo.md) | Znanje iz zvezdic, 3 veje, samo kampanja in igra proti AI | 07 | kampanja zmagljiva tudi brez drevesa | ⬜ | |
 | **Sklop 4: družba in dokončanje** | | | | | | |
 | 09 | dvoboj 1v1 | lockstep, gledalci, posnetki, liga tedna | 06 | dvoboj v dveh oknih, 0 razhajanj | ⬜ | |
-| 10 | zvok, vodič, kozmetika | Kenney zvoki, glasba, vodič, kozmetika; slike za ljudstva in kampanjo, če še manjkajo | 07 (najbolje zadnja) | slike in rezerva enako igralni | ⬜ | |
+| 10 | zvok, vodič, kozmetika | Kenney ali AI zvoki ([pregled](../../PREGLED-ZVOKA.md)), glasba, vodič, kozmetika; slike za ljudstva in kampanjo, če še manjkajo | 07 (najbolje zadnja) | slike in rezerva enako igralni | ⬜ | |
 
 Faze 05–08 posegajo v iste datoteke, zato tečejo po vrsti. 09 lahko pride pred 07, če je dvoboj bolj zaželen od kampanje; to je del odločitve B.
 
