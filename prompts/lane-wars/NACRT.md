@@ -1,7 +1,7 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **7/13**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b), ravnovesje (04c) in vmesnik (04d) so narejeni. **Na vrsti je sklop 3** (najprej potrdi obseg in napiši prompte).
-> Napisani so prompti za faze 01–04, 04b, 04c in 04d (vsi izvedeni). Prompti za 05–10 se pišejo po sklopih, ko je prejšnji sklop izveden.
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **7/13**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b), ravnovesje (04c) in vmesnik (04d) so narejeni. **Na vrsti je [05 steze](05-steze.md).**
+> Napisani so prompti za faze 01–04d (izvedeni) in sklop 3 (05–08, uporabnik je 27. 12. 2026 potrdil celoten obseg). Prompta za 09 in 10 se napišeta, ko je sklop 3 izveden.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -31,6 +31,13 @@ sprožiš posebni napad in z izkušnjami odpiraš nove dobe. Od kamene dobe do v
 | O9 | Steze in ljudstva pridejo **pred kampanjo** | načrt | vsaka od teh faz spremeni ravnovesje, bitke uglasimo enkrat |
 | O10 | Brez goljufanja: AI uporablja iste ukaze in vidi isto kot igralec | načrt | težavnost je hitrost in kakovost odločitev |
 | O11 | **Osnovna grafika in animacije pred objavo** (faza 04b); liki so sestavljeni iz delov, ki jih premika koda | uporabnik (kdaj), načrt (kako) | igra naj bo ob objavi videti dobro; AI ne riše zanesljivo zaporednih sličic |
+| O12 | Steze so **ena nad drugo tudi na telefonu v portretu**, vse vidne hkrati | uporabnik | pregled nad bojem; navpični stolpci odpadejo, ker so liki naslikani od strani |
+| O13 | **Zastavo prevzame stran, ki pride do nje**, in jo obdrži do nasprotnikovega prevzema | načrt | enote se nikoli ne ustavijo (O5), zato ob njej ne more nihče stati |
+| O14 | Zemljevidi: ena steza, Dve dolini, Bližnjica, Trije prelazi; brez ozke točke in združenih stez | načrt | v eni koloni je vsa steza ozka točka, združevanje bi zahtevalo drugačno gibanje |
+| O15 | **15 unikatnih enot z naslikanimi liki** (ena na dobo in ljudstvo); vsaka obdrži razred zamenjane enote; vse so odklenjene od začetka | uporabnik (koliko), načrt (kako) | razlika med ljudstvi je vidna, trikotnik ostane |
+| O16 | **Ravnovesje in tempo ostaneta, kot sta** (»Dobro je, kot je«, 27. 12. 2026) | uporabnik | odprte točke se rešijo samo, kjer jih nova faza premakne; po 06 so osnovne številke zamrznjene |
+| O17 | Kampanja ima **eno težavnost na bitko** in pomoč »Lažje« (samo prva zvezdica) | načrt | trikrat manj uglaševanja kot tri težavnosti |
+| O18 | **Znanje = število zvezdic**, brez posebne valute in zaslužka proti AI | načrt | nič ponavljanja lahkih partij, manj shranjevanja |
 
 ## Pravila igre
 
@@ -86,7 +93,9 @@ dobe, ne vse. Vsaka doba ima dva stolpa: hiter in šibek ter počasen z območje
 | `moments.js`, `hints.js`, `stats.js` | pasice in zvoki dogodkov, namigi, števci partije | 03 | 04, 10 |
 | `audio.js` | WebAudio sinteza | 03 | 10 |
 | `daily.js`, `cloud.js` | dnevni izziv; napredek online prek `shared/progress.js` | 04 | 05–08 |
-| `campaign.js`, `missions/*.json` | kampanja | 07 | |
+| `maps.js` | zemljevidi s stezami in zastavo | 05 | 07 |
+| `factions.js` | ljudstva: bonusi (`mods`) in unikatne enote | 06 | 07 |
+| `campaign.js`, `missions.js` | kampanja; bitke so podatki v modulu JS, da delujejo brez nalaganja in v testih | 07 | |
 | `tech.js` | drevo | 08 | |
 | `net.js`, `mp.js`, `replay.js` | lockstep in posnetki | 09 | |
 
@@ -95,6 +104,8 @@ dobe, ne vse. Vsaka doba ima dva stolpa: hiter in šibek ter počasen z območje
   `smith(cls)` in `mine`. Vrstni red v koraku je vrstni red seznama; nobena stran nima prednosti (test z zamenjavo strani).
 - **Pripravljeno že v 02, brez vmesnika:** `st.sides[0|1]` (vsaka ima svojo bazo), `st.lanes[]` z eno stezo in `unit.lane`, `side.faction = null`, `goals`
   s privzetim `[{ t: 'baza' }]`, `mods`. Simulacija nikjer ne predpostavlja, da je stran 0 človek.
+- **Kaj od priprave res deluje** (pregled kode 27. 12. 2026, brez zagona): steze v simulaciji in ukazih delujejo, tudi z različnimi dolžinami; `ai.js`, `render.js`, `moments.js` in `hints.js` poznajo samo prvo. `mods` delujejo in jih kovačnica ohrani.
+  `side.faction` je prazen podatek, ki ga nihče ne bere. `goals` pozna samo `baza`; brez nje se igra ob padcu baze ne konča. `opts.era` velja za obe strani hkrati.
 - **Referenca:** `games/alu-obramba/` (`sim.js`, `balance.js`, `cloud.js`, `net.js`, `mp.js`, `versus.js`, `session.js`).
 
 ## Faze
@@ -116,10 +127,10 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | | **Odločitev B** | objava; obseg faz 05–10 potrdi pred sklopom 3 | 04c | | ✅ objavi | |
 | 04d | [prenova vmesnika med igro](04d-vmesnik.md) | vrh z zdravjem baz, gumbi, karte enot v slogu igre | B | uporabnik potrdi videz, nič odrezano | ✅ | `3d3f27e`, `57ae6d6` |
 | **Sklop 3: vsebina** | | | | | | |
-| 05 | steze | zemljevidi z 2–3 stezami, zastava, AI na več stezah | B | 4 zemljevidi, ena steza nespremenjena | ⬜ | |
-| 06 | ljudstva | 3 ljudstva, 15 unikatnih enot, matrika AI proti AI | 05 | vsak par 45–55 % | ⬜ | |
-| 07 | kampanja | 5 poglavij, 20 bitk + 5 šefov, zvezdice | 06 | kampanja prehodna, napredek online | ⬜ | |
-| 08 | drevo | Znanje 📜, 3 veje, samo kampanja in igra proti AI | 07 | kampanja zmagljiva tudi brez drevesa | ⬜ | |
+| 05 | [steze](05-steze.md) | zemljevidi z 2–3 stezami, zastava, AI na več stezah | B | 4 zemljevidi, ena steza nespremenjena | ⬜ | |
+| 06 | [ljudstva](06-ljudstva.md) | 3 ljudstva, 15 unikatnih enot s slikami, zaključno ravnovesje | 05 | vsak par 45–55 %, osnovne številke zamrznjene | ⬜ | |
+| 07 | [kampanja](07-kampanja.md) | 5 poglavij, 20 bitk + 5 šefov, zvezdice | 06 | kampanja prehodna, napredek online | ⬜ | |
+| 08 | [drevo](08-drevo.md) | Znanje iz zvezdic, 3 veje, samo kampanja in igra proti AI | 07 | kampanja zmagljiva tudi brez drevesa | ⬜ | |
 | **Sklop 4: družba in dokončanje** | | | | | | |
 | 09 | dvoboj 1v1 | lockstep, gledalci, posnetki, liga tedna | 06 | dvoboj v dveh oknih, 0 razhajanj | ⬜ | |
 | 10 | zvok, vodič, kozmetika | Kenney zvoki, glasba, vodič, kozmetika; slike za ljudstva in kampanjo, če še manjkajo | 07 (najbolje zadnja) | slike in rezerva enako igralni | ⬜ | |
@@ -140,9 +151,9 @@ To je ocena, ne meritev; če je bil prenizek ali previsok, zapiši v dnevnik.
 | 04b grafika in animacije | `medium` | poskus s štirimi liki · po ena doba · ikone |
 | 04c ravnovesje | `medium` | po vsakem krogu uglaševanja |
 | 04d vmesnik | `medium` | vrh in karte enot (uporabnik potrdi) · ostalo |
-| 05 steze | `medium` | simulacija · AI · izris |
-| 06 ljudstva | `medium` | po enem ljudstvu, nato matrika |
-| 07 kampanja | `medium`, dodajanje bitk po vzorcu `low` | po enem poglavju |
+| 05 steze | `medium` | simulacija z AI · izris (uporabnik potrdi) · meni, dnevni izziv in hub |
+| 06 ljudstva | `medium` | lastnosti in bonusi · slike po enem ljudstvu (uporabnik potrdi prvo) · meni · zaključno ravnovesje |
+| 07 kampanja | `medium`, dodajanje bitk po vzorcu `low` | po enem poglavju (uporabnik potrdi prvo) |
 | 08 drevo | `low` | pravila · zaslon |
 | 09 dvoboj | `high` za omrežje, nato `medium` | lockstep s testi · soba in lobby · posnetki in liga |
 | 10 zvok, vodič, kozmetika | `low` | zvok · vodič · kozmetika |
@@ -172,12 +183,26 @@ cilji ravnovesja iz 02 držijo tudi s kovačnico in rudnikom, uporabnik potrdi. 
 Ob odločitvi povej še: ali si varčeval za skupino ali stolpe, ali je partija prekratka ali predolga in katera enota je odveč.
 **Odločitev in razlog:** **nadaljuj** (uporabnik, 26. 12. 2026: »vse je ok«), po predelavi prototipa po vzoru Age of War. O trajanju in odvečnih enotah ni povedal nič, zato to določi simulacija v 02.
 
+## Odprte točke ravnovesja (iz 04c)
+
+Uporabnik je z ravnovesjem in tempom zadovoljen (O16), zato nobena točka ne dobi svoje faze. Kje se rešijo:
+
+| Točka | Izmerjeno v 04c | Kje in kako |
+|---|---|---|
+| Oklep + strelec proti Srednje | 94 % | **sprejeto**, dober prvi recept za začetnika; ni več cilj, samo podatek. Srednje okrepi šele, če bo uporabniku prelahko |
+| Isto proti Težko | 52 % (meja 50) | 06, zaključno ravnovesje: ne sme zrasti; enako velja za unikatne enote |
+| Poljski top in tank sta redko dosegljiva | 0 in 0,1 × na partijo | 07: bitki, kjer sta res dosegljiva. Cene v 06 ne nižaj, ker je to že vrnilo prevlado elite (86–90 %) |
+| Naložbe na Težko | 70 % (meja 65) | 05 izmeri z zastavo in stezami, **06 odloči in po potrebi popravi**, preden se številke zamrznejo |
+| Najprej poln rudnik, stolpar | 71 % (meja 55) | skupaj z naložbami v 06; 08 rudnika in kovačnice ne sme okrepiti čez svoje meje |
+
+**Zamrznitev:** po 06 fazi 07 in 08 spreminjata samo podatke bitk in vozlišča. Če se pokaže, da je osnovna številka res napačna, jo popravi z razlogom v dnevniku in ponovi meritve bitk.
+
 ## Enaki pogoji
 - **Dnevni izziv, dvoboj in liga:** brez drevesa. Kovačnica, rudnik in vsa ljudstva so vsem na voljo.
 - **Kampanja in igra proti AI:** drevo velja, z nastavitvijo »Brez drevesa«.
 
 ## Shranjevanje
-- Zvezdice, Znanje in drevo, odklenjene enote in dnevni poskus: `hub.loadSave` / `hub.writeSave` prek `shared/progress.js`. Lokalne so samo nastavitve.
+- Zvezdice, izbrana vozlišča drevesa in dnevni poskus (Znanje se izračuna iz zvezdic, enot ni treba odklepati): `hub.loadSave` / `hub.writeSave` prek `shared/progress.js`. Lokalne so samo nastavitve.
 - En zapis v `game_saves` ima največ 60 kB; shranjeni posnetki (09) gredo v svoj zapis (`slot`) in imajo preverjeno velikost.
 - Lastne tabele niso predvidene.
 
@@ -207,12 +232,12 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
 
 | Faza | Staro gradivo | Popravi |
 |---|---|---|
-| 05 | [96](../96-lane-wars-steze.md) | ne čaka na dvoboj; brez priprave na 4 strani |
-| 06 | [94](../94-lane-wars-ljudstva.md) | ščit in zalet sta že pravili dob, unikatne enote potrebujejo druge posebnosti; `reportEvent` z ljudstvom kot vrednostjo ne deluje |
-| 07 | [92](../92-lane-wars-kampanja.md) | cilj »stolpi ne smejo pasti« odpade (O8), ostane karavana; bitke 3–7 min; najprej poglavje 1, nato ostala |
-| 08 | [93, del B](../93-lane-wars-nadgradnje.md) | del A je v fazi 04 |
+| 05 | [96](../96-lane-wars-steze.md) | ✅ uporabljeno; ne čaka na dvoboj, brez priprave na 4 strani, stolpi ostanejo na bazi (O8), navpični stolpci in Most odpadejo (O12, O14) |
+| 06 | [94](../94-lane-wars-ljudstva.md) | ✅ uporabljeno; ščit in zalet sta že pravili dob, unikatne enote potrebujejo druge posebnosti; `reportEvent` z ljudstvom kot vrednostjo ne deluje |
+| 07 | [92](../92-lane-wars-kampanja.md) | ✅ uporabljeno; cilj »stolpi ne smejo pasti« odpade (O8), ostane karavana; bitke 3–7 min; najprej poglavje 1, nato ostala |
+| 08 | [93, del B](../93-lane-wars-nadgradnje.md) | ✅ uporabljeno; del A je v fazi 04, posebne valute ni (O18) |
 | 09 | [95](../95-lane-wars-dvoboj.md) | Gneča dvoboja nima; vzorec je samo Alu obramba; »padec stolpa« na časovnici odpade |
-| 04b, 10 | [97](../97-lane-wars-grafika.md) | tudi enote na stezi so slike (04b); zipi so v `kenney/` v korenu repoja (26. 12. 2026 je tam vseh pet naštetih) |
+| 04b, 10 | [97](../97-lane-wars-grafika.md) | tudi enote na stezi so slike (04b), slike ljudstev so v 06; zipi so v `kenney/` v korenu repoja (26. 12. 2026 je tam vseh pet naštetih) |
 | — | [26](../26-lane-wars.md) | nadomeščajo ga faze 01–04 |
 | — | [98](../98-lane-wars-2v2.md) | opuščeno, 2v2 ne bo |
 
@@ -438,3 +463,8 @@ Ko pišeš prompt za fazo, vzemi zamisli iz starega prompta, a **velja ta načrt
   - **Odstopanji od prompta:** lik ne gleda čez rob karte; na telefonu karta ne kaže lastnosti enote (je v podatkih na dolg pritisk).
   - **Preverjeno** v brezglavem Edgu: 375×812, 812×375, 1280×800, vseh pet dob brez odrezanih besedil; vse tipke razen številk v oknu naložb, dotik, preklic, dolg pritisk, razlog zavrnitve; vsi gumbi imajo ime; klasična grafika; konzola čista. 2×20 enot pri 4× počasnejšem procesorju: 158 sličic na sekundo. Hash `cd640501`, testi igre 43 od 43.
   - **Ni doseženo:** mesta v vrsti izdelave so na ležečem telefonu 38×44 px (prej 32×34). **Ni preverjeno:** pravi telefon, `prefers-reduced-motion` v brskalniku.
+- **27. 12. 2026 — napisan sklop 3** (prompti 05–08), samo dokumenti, brez zagona testov in meritev.
+  - **Uporabnik:** celoten sklop 05–08; steze na telefonu ena nad drugo; 15 unikatnih enot s slikami; o igranju »Dobro je, kot je«.
+  - **Najdeno v kodi:** glej »Kaj od priprave res deluje«. Pravilo zastave iz starega prompta (»drži jo, kdor stoji ob njej«) v tej igri ne more delovati, karavana pa bi v eni koloni zaprla stezo svojim; obe pravili sta v promptih zamenjani.
+  - **Tri potrditve uporabnika sredi faz:** izris treh stez (05), slike prvega ljudstva (06), prvo poglavje (07).
+  - Meje in številke v promptih so izhodišča, niso izmerjene. **Naslednje:** faza 05.
