@@ -175,14 +175,16 @@ navodilo za Codex in vrstni red iger: `PREGLED-ZVOKA.md` (ko je igra narejena: �
 ## Testiranje
 - Strežnik: `npx --yes http-server@14.1.1 . -p 8124 -c-1` (ali `.claude/launch.json` → `mini-games`).
 - Testi: `node tests/run-node.mjs` in `tests.html` v brskalniku. Pinball: `node games/pinball/tests/run-node.mjs`.
-  **Varčno s procesorjem** (vsi testi: ~4 min polne obremenitve): med delom samo svoja igra (`node tests/run-node.mjs jamar`),
-  za širši pregled `--hitro` (brez dolgih simulacij), vsi testi **enkrat** pred commitom kode. Če se spremenijo samo
-  dokumenti ali prompti, testov ne poganjaj. Nov test čez ~3 s dodaj v `SLOW` v `tests/run-node.mjs`.
+  **Varčno s procesorjem** (odločitev uporabnika, 26. 12. 2026; velja pred navodili v promptih): samo testi svoje igre (`node tests/run-node.mjs jamar`)
+  in tistega, na kar sprememba res vpliva (pri `shared/`: igre, ki to uporabljajo). **Vseh testov ne poganjaj**, tudi ob koncu faze ne; če se zdijo
+  potrebni, prej vprašaj. Ob objavi igre še `dosežki advent art teme games`. Testi, simulacije in meritve tečejo **eno za drugim, nikoli vzporedno**
+  (računalnik se greje; orodja s `--procesov 1`). Če se spremenijo samo dokumenti ali prompti, testov ne poganjaj. Nov test čez ~3 s dodaj v `SLOW` v `tests/run-node.mjs`.
 - Obvezno pred commitom: konzola brez napak; multiplayer v 2–3 zavihkih z `?offline=1` (ustvari sobo, pridruži se
   s kodo in prek `?room=`, odigraj do konca, odhod hosta sredi igre, osvežitev igralca); telefon (375×812) in namizje.
 - `?offline=1` vsili offline način, `?igralec=2` ločeno identiteto (test z več igralci na Supabase).
 - Brskalnik upočasni časovnike v zavihkih v ozadju (po nekaj minutah na enkrat na minuto), zato lahko
   igralec v dolgo skritem zavihku »izgine« iz presence. Za daljše teste uporabi ločena okna.
+- **Hobi projekt:** preizkus na iPhonu ali drugi pravi napravi ni pogoj za zaključek igre ali serije. Nepreverjeno omeni enkrat in na kratko.
 - **Po koncu dela vedno pospravi:** ustavi localhost strežnik (`preview_stop`) in zapri vse zavihke brskalnika, ki si jih
   odprl (`tabs_close`).
 
