@@ -676,7 +676,7 @@
   {
     "id": "alu-obramba",
     "name": "Alu obramba",
-    "description": "Ubrani tovarno aluminija pred rjavci. Kampanja s petimi svetovi, Preživetje, uganke, dnevni izziv, co-op Skupna izmena za 2–4, versus proti koroziji, urejevalnik nivojev in Tedenska izmena.",
+    "description": "Ubrani tovarno aluminija pred rjavci. Kampanja s petimi svetovi, Preživetje, dnevni izziv, co-op za 2–4, versus, urejevalnik nivojev in Tedenska izmena.",
     "icon": "🏭",
     "path": "games/alu-obramba/",
     "players": { "min": 1, "max": 10 },
