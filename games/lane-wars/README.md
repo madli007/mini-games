@@ -1,7 +1,7 @@
 # Lane wars skozi dobe
 
 Pošiljaj enote po stezi, postavi stolpe na bazo in z izkušnjami odpiraj nove dobe, od kamene dobe do vesolja. Zdaj: en igralec proti AI na štirih zemljevidih (1–3 steze, zastava)
-(3 težavnosti × 3 osebnosti), po želji s tremi ljudstvi (Gorjani, Brodarji, Stepnjaki), s kovačnico, rudnikom in dnevnim izzivom, izrisom petih dob, učinki, zvokom in namigi. Igra je `"live"`, v hub oddaja prek `report.js`.
+(3 težavnosti × 3 osebnosti), po želji s tremi ljudstvi (Gorjani, Brodarji, Stepnjaki), s kovačnico, rudnikom, dnevnim izzivom in kampanjo »Skozi dobe« (25 bitk, 5 šefov), izrisom petih dob, učinki, zvokom in namigi. Igra je `"live"`, v hub oddaja prek `report.js`.
 Pravila, odločitve in dnevnik ravnovesja: [`prompts/lane-wars/NACRT.md`](../../prompts/lane-wars/NACRT.md).
 
 - **Naslov:** `?ai=napadalec|zbiralec|stolpar&tezavnost=lahko|srednje|tezko` začne takoj; `?debug=1` doda ×4, zlato, takojšnjo dobo, polnjenje napada in izpis stanja.
@@ -25,7 +25,7 @@ Pravila, odločitve in dnevnik ravnovesja: [`prompts/lane-wars/NACRT.md`](../../
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (28 modulov, 3198 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (28 modulov, 3280 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs lane-wars`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -34,7 +34,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (28 modulov, 3198 vrstic). Preberi to,
 | `audio.js` | 83 | zvoki iz WebAudio sinteze po orožjih in dobah, s skupno glasnostjo, omejitvijo hkratnih glasov in utišanjem (glasba pride v fazi 10). | `createAudio` |
 | `balance.js` | 118 | vse številke pravil, enot, stolpov, posebnih napadov in dob ter lastnosti enot (traits). | `TPS`, `G`, `sec`, `RULES`, `BEATS`, `BEATEN_BY` … (+5) |
 | `buildings.js` | 58 | risbe baz petih dob in desetih stolpov; kliče jih samo sprites.js, ki jim doda obrobo in predpomnilnik. | `createBuildings` |
-| `campaign.js` | 71 | pravila kampanje brez vmesnika: pogoji zvezdic, odklepanje, zapis napredka in združevanje dveh naprav. | `ZVEZDICE`, `starText`, `starState`, `starsOf`, `count`, `MAX_LOSS` … (+11) |
+| `campaign.js` | 73 | pravila kampanje brez vmesnika: pogoji zvezdic, odklepanje, zapis napredka in združevanje dveh naprav. | `ZVEZDICE`, `starText`, `starState`, `starsOf`, `count`, `MAX_LOSS` … (+11) |
 | `cloud.js` | 28 | napredek online (shared/progress.js → game_saves, slot »napredek«); dnevni poskusi in kampanja, faza 08 doda drevo. | `CLOUD_RULES`, `createTries`, `createCampaign`, `startCloud` |
 | `commands.js` | 58 | preverjanje ukazov igralca, AI ali omrežja; vrne '' ali razlog zavrnitve v slovenščini. | `BAN`, `mineLate`, `specialWait`, `check` |
 | `daily.js` | 63 | dnevni izziv (čista logika): iz dneva določi nasprotnika, začetno dobo in modifikator, izračuna točke in vodi poskuse. | `DAILY_MODS`, `DAILY_LEVEL`, `DAILY_MAPS_FROM`, `DAILY_FACTIONS_FROM`, `dailyOf`, `dailyScore` … (+3) |
@@ -47,7 +47,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (28 modulov, 3198 vrstic). Preberi to,
 | `kampanja.js` | 67 | zasloni kampanje: zemljevid poti čez dobe, list bitke, vrstica s ciljem in zvezdicami med bojem, vsebina konca bitke. | `zvezde`, `povzetekKampanje`, `zemljevid`, `listBitke`, `createCilj`, `konecBitke` |
 | `lutke.js` | 150 | liki iz delov — naloži sliko z deli (art/), pobarva stran, razreže nogo na tri člene in nariše držo iz gibi.js. | `pobarvaj`, `nalozi`, `razrezi`, `narisi`, `POLJE_STOLPA`, `narisiStolp` … (+2) |
 | `maps.js` | 24 | zemljevidi kot podatki: dolžine stez, zastava in spremembe pravil za obe strani; brez zemljevida velja ena steza. | `MAPS`, `mapOpts`, `laneName` |
-| `missions.js` | 93 | bitke kampanje »Skozi dobe« kot podatki, preverjanje podatkov (validateMission) in pretvorba v opts za createState. | `CHAPTERS`, `MISSIONS`, `missionOf`, `chapterOf`, `isBoss`, `EASY` … (+6) |
+| `missions.js` | 173 | bitke kampanje »Skozi dobe« kot podatki, preverjanje podatkov (validateMission) in pretvorba v opts za createState. | `CHAPTERS`, `MISSIONS`, `missionOf`, `chapterOf`, `isBoss`, `EASY` … (+7) |
 | `mods.js` | 67 | spremembe pravil { target, stat, mul / add } za eno stran, razrešene ob createState in shranjene v stanju. | `SIDE_RULES`, `resolveMods`, `unitsOf`, `unitOf`, `defOf`, `banned` … (+6) |
 | `moments.js` | 67 | trenutki, ki morajo izstopati (nova doba, posebni napad, elita, ogrožena baza, zaostritev, konec): pasica, utrip roba in zvoki dogodkov. | `nameOf`, `createMoments` |
 | `render.js` | 347 | pogled od strani (moja baza levo): kamera po stezi, izris stanja, stresljaj, zaustavitev ob velikem udarcu in zemljevidek z močjo vojsk. | `createView` |

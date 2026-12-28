@@ -1,6 +1,6 @@
 # Lane wars 07 — kampanja »Skozi dobe«
 
-> **Stanje:** 🟡 mehanika bitk, zemljevid, shranjevanje in **1. poglavje** narejeni 28. 12. 2026; čaka, da uporabnik poglavje potrdi, nato poglavja 2–5
+> **Stanje:** ✅ narejeno 28. 12. 2026 (`eb65576` 1. poglavje, ki ga je potrdil uporabnik, in zaključni commit s poglavji 2–5)
 >
 > **Priporočen effort:** `medium`; dodajanje bitk po vzorcu `low`
 

@@ -65,6 +65,8 @@ export const current = (progress) => MISSIONS.find((m) => !maskOf(progress, m.id
 export function achievements(progress) {
   const won = (list) => list.length > 0 && list.every((m) => maskOf(progress, m.id)), ach = [];
   if (won(MISSIONS.filter((m) => chapterOf(m) === 0))) ach.push('poglavje-1');
+  if (won(MISSIONS)) ach.push('kampanja');
+  if (stars(progress) === MISSIONS.length * 3) ach.push('vse-zvezdice');
   return ach;
 }
 export { isBoss };

@@ -1,6 +1,6 @@
 # Lane wars 08 — drevo znanja
 
-> **Stanje:** ⬜ čaka na [07](07-kampanja.md) (napisano 27. 12. 2026)
+> **Stanje:** ⬜ pripravljeno za zagon, [07](07-kampanja.md) je ✅ (napisano 27. 12. 2026)
 >
 > **Priporočen effort:** `low`
 

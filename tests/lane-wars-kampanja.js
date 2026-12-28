@@ -65,6 +65,7 @@ export function laneWarsKampanjaTests(test, { eq, ok }) {
   test('lane-wars kampanja: podatki vseh bitk so veljavni, napake se najdejo', () => {
     MISSIONS.forEach((m, i) => { eq(validateMission(m).join(), ''); ok(goalText(m).length > 10); banText(m); if (i) ok(m.id > MISSIONS[i - 1].id, 'vrstni red'); });
     const chapters = [...new Set(MISSIONS.map(chapterOf))]; chapters.forEach((c, i) => { eq(c, i); const list = MISSIONS.filter((m) => chapterOf(m) === c); eq(list.length, 5, 'poglavje je celo'); ok(isBoss(list[4]) && list[4].goal.t === 'ubij'); if (c) ok(list.some((m) => m.map !== 'ena'), 'bitka na več stezah'); });
+    eq(MISSIONS.length, 25); for (const t of Object.keys(GOALS)) ok(MISSIONS.filter((x) => x.goal.t === t).length >= 2, 'cilj vsaj dvakrat: ' + t); for (let c = 0; c < 5; c++) ok(MISSIONS.some((x) => chapterOf(x) === c && !x.ban?.[0].includes('elita') && x.stars.some((s) => s.t === 'elita')) , 'elita v poglavju ' + (c + 1));
     const m = MISSIONS[0]; for (const bad of [{ id: 'x' }, { goal: { t: 'prezivi' } }, { goal: { t: 'ubij' } }, { stars: [m.stars[0], m.stars[0]] }, { waves: [{ at: 5, u: 'ni', n: 1 }] }, { waves: [{ at: 5, u: 'kijas', n: 1 }] }, { waves: [{ at: 5, u: 'pracar', n: 1, lane: 1 }] }, { ban: [['nic'], []] }, { stars: [{ t: 'elita' }, { t: 'cas', s: 60 }] }, { era: [1, 0] }]) ok(validateMission({ ...m, ...bad }).length, JSON.stringify(bad));
   });
   test('lane-wars kampanja: vsaka bitka da isti hash s kopijo stanja sredi boja', () => {
@@ -74,7 +75,7 @@ export function laneWarsKampanjaTests(test, { eq, ok }) {
     }
   });
   test('lane-wars kampanja: »Lažje« da igralcu več zlata in trdnejšo bazo, nasprotniku nič', () => {
-    for (const m of MISSIONS) { const a = createState(missionOpts(m)), b = createState(missionOpts(m, { easy: true })); ok(b.sides[0].gold > a.sides[0].gold && b.sides[0].base > a.sides[0].base, m.id); eq(b.sides[1].gold, a.sides[1].gold); eq(b.sides[1].base, a.sides[1].base); }
+    for (const m of MISSIONS) { const a = createState(missionOpts(m)), b = createState(missionOpts(m, { easy: true })); ok(b.sides[0].gold > a.sides[0].gold && b.sides[0].base > a.sides[0].base, m.id); eq(b.sides[1].gold, a.sides[1].gold); eq(b.sides[1].base, a.sides[1].base); if (m.goal.t === 'pod-casom') eq(b.goals[0].until, a.goals[0].until + sec(60)); else eq(b.goals[0].until, a.goals[0].until); }
   });
   test('lane-wars kampanja: zvezdice — zmaga, dodatna pogoja, »Lažje« samo prva', () => {
     const m = { stars: [{ t: 'baza', n: 70 }, { t: 'uboji', n: 5 }] }, st = createState(), t = createTally(), me = st.sides[0]; eq(K.starsOf(m, st, t), 0); st.winner = 1; eq(K.starsOf(m, st, t), 0); st.winner = 0; eq(K.starsOf(m, st, t), 3); me.stats.kills = 5; eq(K.starsOf(m, st, t), 7); eq(K.starsOf(m, st, t, true), 1); me.base = 340; eq(K.starsOf(m, st, t), 5);
@@ -85,7 +86,7 @@ export function laneWarsKampanjaTests(test, { eq, ok }) {
   test('lane-wars kampanja: zvezdice se seštevajo, bitke se odpirajo po vrsti, pomoč po drugem porazu', () => {
     let p = {}; const [a, b] = MISSIONS; ok(K.unlocked(p, a.id) && !K.unlocked(p, b.id)); p = K.record(p, a.id, 0, 900); ok(!K.easyOffered(p, a.id)); p = K.record(p, a.id, 0, 900); ok(K.easyOffered(p, a.id) && !K.unlocked(p, b.id));
     p = K.record(p, a.id, 1, 1000, true); eq(p[a.id].join(), '1,0,2', 'čas z »Lažje« ne šteje'); ok(K.unlocked(p, b.id) && !K.easyOffered(p, a.id)); p = K.record(p, a.id, 3, 1200); p = K.record(p, a.id, 5, 1500); eq(p[a.id].join(), '7,1200,2'); eq(K.stars(p), 3); eq(K.current(p), b); eq(K.nextOf(a.id), b); eq(K.nextOf(MISSIONS.at(-1).id), null);
-    eq(K.achievements(p).join(), ''); for (const m of MISSIONS.filter((x) => chapterOf(x) === 0)) p = K.record(p, m.id, 1, 1000); ok(K.achievements(p).includes('poglavje-1'));
+    eq(K.achievements(p).join(), ''); for (const m of MISSIONS.filter((x) => chapterOf(x) === 0)) p = K.record(p, m.id, 1, 1000); eq(K.achievements(p).join(), 'poglavje-1'); for (const m of MISSIONS) p = K.record(p, m.id, 1, 1000); eq(K.achievements(p).join(), 'poglavje-1,kampanja'); for (const m of MISSIONS) p = K.record(p, m.id, 7, 1000); eq(K.stars(p), 75); eq(K.achievements(p).join(), 'poglavje-1,kampanja,vse-zvezdice');
   });
   test('lane-wars kampanja: dve napravi — unija zvezdic, krajši čas, pokvarjen zapis se zavrže', () => {
     eq(JSON.stringify(K.mergeProgress({ '1-1': [3, 900, 1], '1-2': [1, 0, 2] }, { '1-1': [5, 800, 0], '1-2': [1, 700, 0], '1-3': [0, 0, 1] })), JSON.stringify({ '1-1': [7, 800, 1], '1-2': [1, 700, 2], '1-3': [0, 0, 1] }));

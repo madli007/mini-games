@@ -37,7 +37,7 @@ export function listBitke(m, p, izbira) {
     <p class="cilj"><b>Cilj</b>${goalText(m)}</p>
     <ul class="pogoji">${['zmagaj', ...m.stars.map(starText)].map((t, i) => `<li class="${mask & 1 << i ? 'on' : ''}">${ZVEZDA}<span>${t}</span></li>`).join('')}</ul>
     <p class="hint">${F ? `${znakLjudstva(m.foe.faction)} Nasprotnik: ${F.name}${m.foe.persona ? `, ${PERSONAS[m.foe.persona].name.toLowerCase()}` : ''}. ` : ''}Zemljevid: ${MAPS[m.map].name}.${ban ? ` <b class="ban">Zaprto: ${ban}.</b>` : ''}${m.evolve ? ' Na voljo je ena nova doba.' : ''}${time ? ` Najboljši čas: ${mmss(time / TPS)}.` : ''}</p>
-    <button class="go" data-boj="1">V boj</button>${easy ? '<button class="go lazje" data-boj="2">Lažje: več zlata in trdnejša baza</button><p class="hint">Zmaga odpre naslednjo bitko in prinese prvo zvezdico. Ostali dve osvojiš brez pomoči.</p>' : ''}
+    <button class="go" data-boj="1">V boj</button>${easy ? '<button class="go lazje" data-boj="2">Lažje: več zlata in ${m.goal.t === 'pod-casom' ? 'minuta več' : 'trdnejša baza'}</button><p class="hint">Zmaga odpre naslednjo bitko in prinese prvo zvezdico. Ostali dve osvojiš brez pomoči.</p>' : ''}
     <h2>Tvoje ljudstvo</h2>${izbira}</div>`;
 }
 

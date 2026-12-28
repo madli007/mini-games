@@ -4466,4 +4466,11 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - `games/lane-wars/` (`missions.js`, `campaign.js`, `kampanja.js`): zemljevid »Skozi dobe« s petimi bitkami kamene dobe, cilji, valovi, šef, karavana, prepovedi, tri zvezdice in »Lažje« po drugem porazu; napredek v `game_saves`. Nov dosežek `poglavje-1` in tedenski nalogi (od 29. 12. 2026).
 - Osnovne številke in hash `93bf01db` so nespremenjeni. Meritve in kaj ni preverjeno: dnevnik v `prompts/lane-wars/NACRT.md`; orodje `node tools/lane-wars-tune.mjs --samo kampanja`.
 - Vsi testi repoja: 1538 od 1540. En padec je bil v tej fazi (test ni našel mesta, kjer se odklene `poglavje-1`) in je popravljen; drugi je znana časovna meja največje karte v Aluminijadi (191 ms, meja 150).
-- **Čaka potrditev uporabnika**, nato poglavja 2–5.
+- Prvo poglavje je uporabnik potrdil 28. 12. 2026; poglavja 2–5 so spodaj.
+
+## Lane wars: kampanja, poglavja 2–5 (faza 07, zaključek, 28. 12. 2026)
+
+- Kampanja »Skozi dobe« ima vseh 25 bitk (5 poglavij, 5 šefov, 75 zvezdic). Nova dosežka `kampanja` in `vse-zvezdice`; »Lažje« da še 2 zlata na sekundo, pri bitkah s časovno omejitvijo pa minuto več.
+- Osnovne številke in hash `93bf01db` so nespremenjeni. Vsaka bitka je prehodna tudi z ljudstvi; tabela meritev, odstopanja in kaj ni preverjeno: dnevnik v `prompts/lane-wars/NACRT.md`.
+- Vsi testi repoja: 1539 od 1540; edini padec je znana časovna meja največje karte v Aluminijadi (202 ms, meja 150), ki posebej pognana uspe.
+- Naslednje: faza 08, drevo znanja.

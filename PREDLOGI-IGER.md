@@ -20,7 +20,7 @@ Popravki obstoječih iger in portala (pregled 21. 12. 2026): **[`POPRAVKI.md`](P
 | 36. Smučarski skoki | ✅ vse tri faze (tekma, dnevni izziv, letalnica, svetovni pokal, kariera, oprema v trgovini), prave skakalnice ✅ | `games/skoki/`, prompti 11, 12, 29, 13 |
 | 37. Hrčkov minigolf | 🟡 | prompt 10 (JS); Godot različica Minigolf 3D ✅ (prompt 80) |
 | 41. Druga pinball miza (Božični pinball) + več igralcev | 🟡 | prompti 22 ✅ (motor), 23 ✅ (miza), 24 ✅ (pravila), 25 (več igralcev) čaka |
-| 3. Lane wars skozi dobe | 🟡 | velika serija, 9/13 ([načrt](prompts/lane-wars/NACRT.md)); igra proti AI čez pet dob s kovačnico, rudnikom in dnevnim izzivom v `games/lane-wars/` je v živo, z zemljevidi z 1–3 stezami in zastavo ter tremi ljudstvi; na vrsti je kampanja |
+| 3. Lane wars skozi dobe | 🟡 | velika serija, 10/13 ([načrt](prompts/lane-wars/NACRT.md)); igra proti AI čez pet dob s kovačnico, rudnikom in dnevnim izzivom v `games/lane-wars/` je v živo, z zemljevidi z 1–3 stezami in zastavo ter tremi ljudstvi in kampanjo s 25 bitkami; na vrsti je drevo znanja |
 | 16. Tarče (aim trainer) | 📝 | prompt 27 |
 | 6. Motorist (fizikalni trial) | ✅ 1.–3. del (dirka v živo, sezona, trgovina), turnirji, naključne proge | `games/motorist/` (prompti 32, 33, 34, 54, 55) |
 | 61. Kresnik (klasični 2D platformer) | 📝 | prompti 36–39 |
@@ -75,7 +75,7 @@ Zahtevnost: ★ = lahko v enem promptu, ★★ = en prompt z multiplayerjem, ★
 
 ### Stil Age of War / Miniclip
 
-3. 🟡 **Lane wars skozi dobe** ★★ — velika serija v 13 fazah, [načrt](prompts/lane-wars/NACRT.md): [prototip](prompts/lane-wars/01-prototip.md) ✅, [motor in AI](prompts/lane-wars/02-motor.md) ✅, [videz in zvok](prompts/lane-wars/03-videz.md) ✅, [ekonomija in dnevni izziv](prompts/lane-wars/04-ekonomija-objava.md) ✅, [grafika in animacije](prompts/lane-wars/04b-grafika.md) ✅, [ravnovesje](prompts/lane-wars/04c-ravnovesje.md) ✅, objava ✅, [vmesnik](prompts/lane-wars/04d-vmesnik.md) ✅, [steze](prompts/lane-wars/05-steze.md) ✅, [ljudstva](prompts/lane-wars/06-ljudstva.md) ✅, sledijo kampanja, drevo, dvoboj 1v1 in grafika; brez 2v2
+3. 🟡 **Lane wars skozi dobe** ★★ — velika serija v 13 fazah, [načrt](prompts/lane-wars/NACRT.md): [prototip](prompts/lane-wars/01-prototip.md) ✅, [motor in AI](prompts/lane-wars/02-motor.md) ✅, [videz in zvok](prompts/lane-wars/03-videz.md) ✅, [ekonomija in dnevni izziv](prompts/lane-wars/04-ekonomija-objava.md) ✅, [grafika in animacije](prompts/lane-wars/04b-grafika.md) ✅, [ravnovesje](prompts/lane-wars/04c-ravnovesje.md) ✅, objava ✅, [vmesnik](prompts/lane-wars/04d-vmesnik.md) ✅, [steze](prompts/lane-wars/05-steze.md) ✅, [ljudstva](prompts/lane-wars/06-ljudstva.md) ✅, [kampanja](prompts/lane-wars/07-kampanja.md) ✅, sledijo drevo, dvoboj 1v1 in grafika; brez 2v2
    - Dve bazi, po stezi pošiljaš enote, z XP napreduješ iz kamene dobe v srednji vek, nato v moderno dobo in na koncu v futur.
    - Lahko igraš proti AI ali 1v1 online. Ker igralca pošiljata samo ukaze »pošlji enoto X«, se igra lepo sinhronizira.
 4. ⬜ **Obramba gradu** ★

@@ -1,6 +1,6 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **9/13**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b), ravnovesje (04c) vmesnik (04d), zemljevidi z več stezami (05) in ljudstva (06) so narejeni, osnovne številke so zamrznjene. **Na vrsti je [07 kampanja](07-kampanja.md).**
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **10/13**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b), ravnovesje (04c) vmesnik (04d), zemljevidi z več stezami (05) , ljudstva (06) in kampanja s 25 bitkami (07) so narejeni, osnovne številke so zamrznjene. **Na vrsti je [08 drevo](08-drevo.md).**
 > Napisani so prompti za faze 01–04d (izvedeni) in sklop 3 (05–08, uporabnik je 27. 12. 2026 potrdil celoten obseg). Prompta za 09 in 10 se napišeta, ko je sklop 3 izveden.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
@@ -130,7 +130,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | **Sklop 3: vsebina** | | | | | | |
 | 05 | [steze](05-steze.md) | zemljevidi z 2–3 stezami, zastava, AI na več stezah | B | 4 zemljevidi, ena steza nespremenjena | ✅ | `3c9fd57`, `d83df81` in zaključni commit |
 | 06 | [ljudstva](06-ljudstva.md) | 3 ljudstva, 15 unikatnih enot s slikami, zaključno ravnovesje | 05 | vsak par 45–55 %, osnovne številke zamrznjene | ✅ | `20a6d87` in zaključni commit |
-| 07 | [kampanja](07-kampanja.md) | 5 poglavij, 20 bitk + 5 šefov, zvezdice | 06 | kampanja prehodna, napredek online | 🟡 1. poglavje, čaka potrditev | |
+| 07 | [kampanja](07-kampanja.md) | 5 poglavij, 20 bitk + 5 šefov, zvezdice | 06 | kampanja prehodna, napredek online | ✅ | `eb65576` in zaključni commit |
 | 08 | [drevo](08-drevo.md) | Znanje iz zvezdic, 3 veje, samo kampanja in igra proti AI | 07 | kampanja zmagljiva tudi brez drevesa | ⬜ | |
 | **Sklop 4: družba in dokončanje** | | | | | | |
 | 09 | dvoboj 1v1 | lockstep, gledalci, posnetki, liga tedna | 06 | dvoboj v dveh oknih, 0 razhajanj | ⬜ | |
@@ -558,3 +558,36 @@ Predvidena poraba Codexa: 3–6 % 5-urnega okna. Uporabnik najprej potrdi eno do
   - **Preverjeno v brskalniku** (`?offline=1`): celo poglavje odigrano s kliki na gumbe pri 375×812 v pospešenem času (1-5 trikrat izgubljena, nato dobljena), zvezdice ostanejo po osvežitvi, zemljevid in list bitke tudi pri 1280×800, boj tudi pri 812×375; konzola brez napak.
   - **Ni preverjeno:** igranje v običajnem tempu, »Lažje« v brskalniku do konca (začetek z gumbom je pregledan), shranjevanje v pravo bazo, cilj »pod časom« v brskalniku (v 1. poglavju ga ni), pravi telefon.
   - **Naprej po potrditvi:** poglavja 2–5, dosežka `kampanja` in `vse-zvezdice`, bitki za poljski top in tank, v vsakem poglavju vsaj ena bitka na več stezah.
+- **28. 12. 2026 — faza 07, drugi del: poglavja 2–5.** Prvo poglavje je potrdil uporabnik. Dodanih 20 bitk: 2. proti Brodarjem, 3. proti Gorjanom, 4. proti Stepnjakom, 5. proti vsem trem. Dosežka `kampanja` in `vse-zvezdice`.
+  - **Osnovne številke nespremenjene**, hash še `93bf01db`. Poznejše dobe imajo na bitko trdnejše baze, ker škoda enot raste hitreje od HP baz in je naskok sicer odločil v eni minuti; pri karavani, šefu in preživetju je nasprotnikova baza tako trdna, da se bitka praviloma konča s ciljem.
+  - **»Lažje«** da zdaj še 2 zlata na sekundo in pri cilju »pod časom« minuto več. Prej je v 3-2, 5-1 in 5-2 enemu od načinov igranja škodilo, ker trdnejša baza tam ne pomaga. Velja tudi za 1. poglavje.
+  - **Meritve** (24 partij na taktiko, brez ljudstva; cilj: najboljša 60–95 %, šef 45–85 %):
+    | Bitka | Cilj | igralec | v skupinah | Težko napadalec | zbiralec | stolpar | Mediana |
+    |---|---|---|---|---|---|---|---|
+    | 2-1 Dva bregova | podri bazo | 79 | 79 | 79 | 92 | 79 | 6:57 |
+    | 2-2 Pred plimo | podri pred iztekom | 25 | 21 | 88 | 54 | 96 | 3:04 |
+    | 2-3 Kraljeva skrinja | karavana | 71 | 63 | 63 | 33 | 63 | 3:17 |
+    | 2-4 Dolga noč na obzidju | preživi | 25 | 42 | 96 | 92 | 92 | 4:20 |
+    | 2-5 Železni kapitan | šef | 29 | 46 | 13 | 50 | 8 | 3:20 |
+    | 3-1 Rudarska straža | podri bazo | 33 | 17 | 83 | 75 | 83 | 6:17 |
+    | 3-2 Baterija na griču | podri pred iztekom | 58 | 83 | 46 | 50 | 46 | 2:17 |
+    | 3-3 Vozovi s smodnikom | karavana | 83 | 58 | 4 | 17 | 4 | 2:53 |
+    | 3-4 Trije prelazi | podri bazo | 75 | 46 | 92 | 63 | 50 | 7:36 |
+    | 3-5 Gromovnik | šef | 46 | 71 | 46 | 54 | 58 | 3:21 |
+    | 4-1 Cestna zapora | preživi | 8 | 71 | 13 | 92 | 33 | 4:10 |
+    | 4-2 Jeklena pest | podri bazo | 75 | 17 | 63 | 42 | 63 | 2:21 |
+    | 4-3 Radijski molk | podri bazo | 75 | 17 | 38 | 17 | 38 | 2:53 |
+    | 4-4 Sanitetni konvoj | karavana | 88 | 25 | 21 | 4 | 21 | 3:09 |
+    | 4-5 Jekleni kan | šef | 46 | 67 | 21 | 58 | 46 | 3:20 |
+    | 5-1 Prestrezanje | podri pred iztekom | 83 | 79 | 46 | 33 | 46 | 2:30 |
+    | 5-2 Kristalni zid | podri bazo | 38 | 96 | 42 | 29 | 42 | 2:39 |
+    | 5-3 Zadnja karantena | preživi | 88 | 46 | 58 | 58 | 58 | 4:15 |
+    | 5-4 Jedro časa | karavana | 75 | 50 | 29 | 25 | 29 | 3:06 |
+    | 5-5 Varuh dob | šef | 63 | 33 | 4 | 46 | 46 | 3:41 |
+  - **Tik nad mejo (96 %, v šumu):** 1-1, 2-2, 2-4 in 5-2. Vsaka zvezdica je bila dosežena, »Lažje« je povsod lažje, ponavljanje enega vrstnega reda pri šefih ≤ 50 %.
+  - **Elita:** zvezdica »pošlji elitno enoto« je v vsakem poglavju; poljski top v 3-2 pri 79 % zmag, tank v 4-2 pri približno 70 %.
+  - **Z ljudstvi** (6 partij na taktiko, zato grobo) je prehodna vsaka bitka. Najlažje so s Stepnjaki in v 1. poglavju; najtežji sta 5-4 z Gorjani (najboljša taktika 54 %) in 2-2 z Brodarji (63 %), obe ponovno izmerjeni s 24 partijami.
+  - **Odstopanja od prompta:** 3-4 traja 7:36 (cilj 3–7 min), 2-1 pa 6:57; več stez pomeni daljši boj. Pod 3 minutami so 3-2, 3-3, 4-2, 4-3, 5-1 in 5-2 (mediana zmag 2:17–2:53), ker tam odloča prvi dober naval. V 3-1 je možna tudi ena sama enota (pehota 100 %), ker bitka uči prav protiukrep.
+  - **Preverjeno v brskalniku** (`?offline=1&debug=1`, pospešeno, s kliki na karte in dodanim zlatom): vseh 20 novih bitk do konca z vsemi petimi cilji, od tega 2-5 in 3-5 izgubljeni; zemljevid petih poglavij in odklepanje pri 375×812 in 1280×800; konzola brez napak.
+  - **Ni preverjeno:** igranje v običajnem tempu brez dodanega zlata, shranjevanje v pravo bazo, pravi telefon, ali so bitke zabavne.
+  - **Naslednje:** faza 08, drevo znanja (zvezdice so shranjene tako, da se Znanje izračuna iz njih: `stars()` v `campaign.js`).
