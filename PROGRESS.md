@@ -4482,3 +4482,8 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Osnovne številke, podatki bitk in hash `93bf01db` so nespremenjeni. Vsi cilji drevesa so v mejah; meritve in kaj ni preverjeno: dnevnik v `prompts/lane-wars/NACRT.md`.
 - Vsi testi repoja: 1548 od 1548 uspešnih.
 - Sklop 3 je končan; naslednje: »napiši sklop 4 (09 dvoboj, 10 zvok, vodič, kozmetika)«.
+
+## Lane wars: prompti sklopa 4 (28. 12. 2026)
+
+- Napisani `prompts/lane-wars/09-dvoboj.md`, `10-zvok.md` in `10b-vodic-kozmetika.md`; faza 10 je razdeljena, ker zvok dvakrat čaka na uporabnika. Samo dokumenti, koda in testi nedotaknjeni.
+- Odločitve O20–O25 in kar čaka na uporabnika: `prompts/lane-wars/NACRT.md`. Naslednje: faza 09.
