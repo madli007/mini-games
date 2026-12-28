@@ -50,7 +50,8 @@ PROGRESS.md                               dnevnik dela
 - Zunanje knjižnice samo prek CDN z **natančno pripeto verzijo** (npr. `@2.45.4`). Pisave iz Google Fonts so OK;
   brez njih mora vse delovati s sistemskimi pisavami.
 - **three.js:** nova 3D igra začne na **`three@0.187.0`** (`three.module.min.js` in dodatki iste verzije), ne na 0.160.0 iz starejših iger in
-  promptov. Verzije ne kopiraj iz druge igre. Obstoječe igre nadgrajujemo po eno, ob grafični prenovi: `POPRAVKI.md`, »3D igre«.
+  promptov. `three.module.min.js` te verzije naloži nepomanjšan `three.core.js`: v importmap dodaj preslikavo celotnega URL-ja `…/three.core.js` →
+  `…/three.core.min.js` (skupaj ~195 KB namesto ~380 KB). Verzije ne kopiraj iz druge igre. Obstoječe igre nadgrajujemo po eno, ob grafični prenovi: `POPRAVKI.md`, »3D igre«.
 - **Vse poti relativne** (repo ni v korenu domene). Nikoli `/shared/...`, vedno `../../shared/...`.
 - Vsa besedila v UI so **v slovenščini** s pravilnimi šumniki.
 - Vsak dostop do `localStorage`/`sessionStorage` v `try/catch` (uporabi `shared/storage.js`).
