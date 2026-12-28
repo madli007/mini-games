@@ -282,6 +282,8 @@ export const ACHIEVEMENTS = [
     ['kampanja', 'Skozi vse dobe', '🗺️', 'Zmagaj vseh 25 bitk kampanje.', 'napredek'],
     ['vse-zvezdice', 'Zvezdnato nebo', '🌟', 'Osvoji vse zvezdice v kampanji.', 'napredek'],
     ['ucenjak', 'Učenjak', '🎓', 'V drevesu znanja dokončaj eno vejo.', 'napredek'],
+    ['dvoboj-zmaga', 'Človek proti človeku', '🤺', 'Zmagaj dvoboj.', 'druzba'],
+    ['obrat', 'Prvi šteje samo za vajo', '🔄', 'Zmagaj dvoboj na dve zmagi po izgubljeni prvi igri.', 'druzba'],
   ]),
   ...T('aluminijada', [
     ['prva-zmaga', 'Prvo zlato obrata', '🥇', 'Zmagaj tekmo.', 'napredek'],

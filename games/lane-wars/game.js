@@ -1,5 +1,5 @@
-// LANE WARS — game.js: vstop (hub, meni, izbira težavnosti in zemljevida, kartica nasprotnika), zanka s pavzo in ×1/×2, konec igre z rezultati, potek kampanje.
-// Naslov: ?ai=napadalec|zbiralec|stolpar&tezavnost=lahko|srednje|tezko začne takoj (še zemljevid=, ljudstvo=, njegovo=) · ?bitka=1-3 odpre list bitke · ?debug=1 orodja za preizkušanje (v kampanji odklene vse in ničesar ne shrani). Oddaja v hub je do objave izklopljena (report.js).
+// LANE WARS — game.js: vstop (hub, meni, izbira težavnosti in zemljevida, kartica nasprotnika), zanka s pavzo in ×1/×2, konec igre z rezultati, potek kampanje, oder za dvoboj.
+// Naslov: ?ai=napadalec|zbiralec|stolpar&tezavnost=lahko|srednje|tezko začne takoj (še zemljevid=, ljudstvo=, njegovo=) · ?bitka=1-3 odpre list bitke · ?room=KODA vstopi v sobo dvoboja · ?debug=1 orodja za preizkušanje (v kampanji odklene vse in ničesar ne shrani). Oddaja v hub je do objave izklopljena (report.js).
 import { hub, ui } from '../../shared/hub.js';
 import * as S from '../../shared/storage.js';
 import { ERAS, G, TPS } from './balance.js';
@@ -23,7 +23,9 @@ import { starsOf, maskOf, unlocked, nextOf, easyOffered, achievements, record, s
 import { ocisti, izberi as izberiVozlisce, modsOf, kajKupiti, celaVeja } from './tech.js';
 import { zaslonDrevesa, gumbDrevesa } from './drevo.js';
 import { zemljevid, listBitke, povzetekKampanje, createCilj, konecBitke } from './kampanja.js';
-import { reportOf, send, LIVE } from './report.js';
+import { reportOf, reportDuel, prvic, send, LIVE } from './report.js';
+import { createDvoboj } from './dvoboj.js';
+import { pogled, pogledDogodkov } from './pogled.js';
 import { MAPS, mapOpts, laneName } from './maps.js';
 
 const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.search), DEBUG = Q.get('debug') === '1';
@@ -39,6 +41,7 @@ const view = createView($('cv'), { calm, slike: () => set.grafika === 'slike', i
 let st = null, ai = null, pending = [], paused = true, acc = 0, lastT = 0, tally = createTally(), round = 0;
 let peoples = [null, null];                                       // ljudstvi te partije [moje, njegovo], null = brez
 let rival = null, intro = false, more = false;                     // rival = tip nasprotnika te partije, intro = kartica pred bojem je odprta, more = odprto »Več možnosti«
+let zunanji = null;                                                // partija, ki jo vodi nekdo drug (dvoboj); st je takrat pogled z moje strani
 let lane = 0;                                                      // izbrana steza za nove enote in posebni napad
 let kampanja = null, napredek = null, bitka = null, izbrana = null;   // kampanja = shramba, napredek = zadnji prebrani zapis, bitka = { m, easy, faction, mask } med bojem, izbrana = bitka na odprtem listu
 let drevo = null, izbor = [], odprtoDrevo = null;                      // drevo = shramba, izbor = shranjena vozlišča, odprtoDrevo = kam vodi »nazaj«: 'meni', 'zemljevid' ali id bitke
@@ -52,10 +55,10 @@ for (const t of ['pointerdown', 'keydown']) addEventListener(t, audio.wake);
 let msgT = 0;
 function say(s, stay = false) { $('msg').textContent = s; $('msg').classList.add('on'); clearTimeout(msgT); if (!stay) msgT = setTimeout(() => $('msg').classList.remove('on'), 1300); }
 function order(c) {
-  if (!st || st.over || paused) return;
+  if (!st || st.over || (zunanji ? zunanji.stoji() : paused)) return;
   c.side = 0; if (c.t === 'train' || c.t === 'special') c.lane = lane;
   const why = check(st, c);
-  if (why) { say(why); audio.play('ne'); } else { pending.push(c); if (c.t === 'train' || c.t === 'buySlot') audio.play('nakup'); else if (c.t === 'cancel') audio.play('klik'); }
+  if (why) { say(why); audio.play('ne'); } else { if (zunanji) zunanji.ukaz(c); else pending.push(c); if (c.t === 'train' || c.t === 'buySlot') audio.play('nakup'); else if (c.t === 'cancel') audio.play('klik'); }
 }
 /** Izbere stezo (dotik, zemljevidek, tipki ↑ in ↓); na eni stezi ne naredi ničesar. */
 function izberi(l) {
@@ -65,11 +68,12 @@ function izberi(l) {
 const playing = () => st && !st.over && !intro && !$('over').classList.contains('on') && !document.querySelector('.mg-modal');
 function pause(on = !paused, text = 'Pavza') {
   if (!playing()) return;
+  if (zunanji) return zunanji.prosiPavzo();
   paused = on; pauseIcon();
   if (on) say(text, true); else $('msg').classList.remove('on');
 }
 const cilj = createCilj($('cilj'));
-const bar = createBar({ order, keys: playing, pause: () => pause(), steza: (d) => izberi(lane + d) });
+const bar = createBar({ order, keys: () => playing() && !zunanji?.imena, pause: () => pause(), steza: (d) => izberi(lane + d) });
 const hints = createHints({ el: $('hint'), mark: bar.mark, finished() { set.hints = false; store(); } });
 function pauseIcon() { $('pause').innerHTML = paused ? NAPREJ : PAVZA; $('pause').setAttribute('aria-label', paused ? 'Nadaljuj' : 'Pavza'); }
 const labels = () => {
@@ -86,6 +90,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   if (!st) return;
   const gone = now - lastT, dt = Math.min(CATCH_UP, gone); lastT = now;
+  if (zunanji) { zunanji.tick(now); if (zunanji) { bar.update(st); view.draw(st, zunanji.part(), now); } return; }
   if (!paused && !st.over && now >= view.holdUntil()) {
     acc += dt * set.speed;
     let left = Math.floor(acc * TPS / 1000);
@@ -103,6 +108,23 @@ function frame(now) {
   }
   view.draw(st, st.over ? 1 : Math.min(1, acc * TPS / 1000), now, set.speed);
 }
+
+// ---------- oder: prikaz partije, ki jo vodi dvoboj ----------
+const moj = (s) => (zunanji.obrni ? pogled(s) : s);
+const oder = {
+  /** z: { obrni: gledam s strani 1, imena: [stran 0, 1] za gledalca ali null, nasprotnik: ime, ukaz(c), tick(now), part(), stoji(), prosiPavzo() } */
+  odpri(z, s) {
+    round++; zunanji = z; bitka = daily = null; intro = false; paused = false; pauseIcon(); hints.stop(); cilj.show(false); $('vs').classList.remove('on'); $('msg').classList.remove('on');
+    document.body.classList.add('lw-dvoboj'); document.body.classList.toggle('lw-gledam', !!z.imena); moments.gledalec(z.imena); bar.gledalec(z.imena);
+    $('meName').textContent = z.imena ? z.imena[0] : 'Ti'; $('foeName').textContent = z.imena ? z.imena[1] : z.nasprotnik; tally = createTally(); oder.nalozi(s); lane = 0; izberi(st.lanes.length >> 1); moments.reset(); screen(false);
+  },
+  /** Novo stanje brez prehoda: začetek ali posnetek. */
+  nalozi(s) { st = moj(s); view.reset(); view.izbrana(lane); bar.reset(); bar.update(st); },
+  pred(s) { view.before(moj(s)); },
+  po(s, evs, pokazi) { st = moj(s); const e = zunanji.obrni ? pogledDogodkov(evs) : evs; tally.add(e, st); if (pokazi) { view.events(e, performance.now()); moments.react(e, st); } },
+  vid: () => st,
+  zapri() { if (!zunanji) return; zunanji = null; document.body.classList.remove('lw-dvoboj', 'lw-gledam'); moments.gledalec(null); bar.gledalec(null); $('meName').textContent = 'Ti'; start(null, { ozadje: true, takoj: true }); paused = true; },
+};
 
 // ---------- zasloni ----------
 const screen = (on) => { $('over').classList.toggle('on', !!on); document.body.classList.toggle('lw-menu', on === 'menu'); };
@@ -188,7 +210,7 @@ function menu() {
   $('card').innerHTML = `<div class="mg-card mg-card--glow mg-cover"><span class="mg-cover__icon">🏹</span><h1 class="mg-title">Lane wars skozi dobe</h1>
     <p>Podri nasprotnikovo bazo. Enote korakajo in se bijejo same, ti izbiraš, <b>koga</b> poslati, <b>kdaj</b> varčevati in kdaj sprožiti posebni napad.</p>
     <p>${sign('pehota')} pehota premaga ${sign('oklep')} oklep, ta ${sign('strelec')} strelca, strelec pa pehoto.</p></div>
-    <button class="kampanja" data-kampanja="1"><b>Kampanja</b><span>${povzetekKampanje(napredek)}</span></button>${gumb()}
+    <button class="kampanja" data-kampanja="1"><b>Kampanja</b><span>${povzetekKampanje(napredek)}</span></button><button class="kampanja dvoboj" data-dvoboj="1"><b>Dvoboj</b><span>proti prijatelju, vsak na svoji napravi</span></button>${gumb()}
     <div class="set"><h2>Igra proti AI: težavnost</h2>${opts(LEVELS, 'level')}<h2>Zemljevid</h2>${opts(MAPS, 'map')}<button class="go" data-go="1">Začni</button>
     <details ${more ? 'open' : ''}><summary>Več možnosti<span>${povzetek()}</span></summary><h2>Tvoje ljudstvo</h2>${izbiraLjudstva('ljudstvo', 0)}<h2>Nasprotnikovo ljudstvo</h2>${izbiraLjudstva('njegovo', 1)}<h2>Način igre nasprotnika</h2>${opts(TIPI, 'tip')}
     <label><input type="checkbox" id="hints" ${set.hints ? 'checked' : ''}> Pokaži namige v naslednji partiji</label>
@@ -257,7 +279,8 @@ async function finish() {
 const osveziGumb = () => { const b = $('card').querySelector('.drevo-gumb'); if (b) b.outerHTML = gumb(); };
 $('card').addEventListener('click', (e) => {
   const b = e.target.closest('button'), s = e.target.closest('summary'); if (s) { more = !s.parentElement.open; return; } if (!b) return;
-  if (b.dataset.kampanja || b.dataset.zemljevid) odpriZemljevid(izbrana?.id);
+  if (b.dataset.dvoboj) dvoboj.vstop();
+  else if (b.dataset.kampanja || b.dataset.zemljevid) odpriZemljevid(izbrana?.id);
   else if (b.dataset.drevo) { odpriDrevo($('card').querySelector('.kamp') ? 'zemljevid' : 'meni'); $('card').scrollTop = 0; $('card').querySelector('.nazaj').focus({ preventScroll: true }); }
   else if (b.dataset.nazaj) { if (odprtoDrevo === 'meni') menu(); else odpriZemljevid(odprtoDrevo === 'zemljevid' ? undefined : odprtoDrevo); }
   else if (b.dataset.vozlisce) { const prej = mojeDrevo(), v = izberiVozlisce(prej, b.dataset.vozlisce, znanje()); if (v !== prej) { audio.play('nakup'); shraniDrevo(v, `[data-vozlisce="${b.dataset.vozlisce}"]`); } }
@@ -271,6 +294,14 @@ $('card').addEventListener('click', (e) => {
 });
 $('card').addEventListener('change', (e) => { if (e.target.dataset.brez) { set.brezDrevesa = e.target.checked; store(); $('card').querySelector('.drevo')?.classList.toggle('brez', set.brezDrevesa); if (!odprtoDrevo) { osveziGumb(); $('card').querySelector('summary span').textContent = povzetek(); } } else if (e.target.id === 'hints') { set.hints = e.target.checked; store(); } else if (e.target.id === 'grafika') { set.grafika = e.target.value; store(); view.osvezi(); } });
 
+// ---------- dvoboj ----------
+const dvoboj = createDvoboj({
+  oder, card: $('card'), zaslon: screen, meni: menu, kartica: (f) => ljudstvo(f, 0),
+  slike() { for (const e of $('card').querySelectorAll('.ljudstvo')) { const F = Object.values(FACTIONS).find((x) => x.name + '.' === e.querySelector('b').textContent); if (!F) continue; view.pripraviIkone(F.own); osvezuj(e, () => F.own.map((u) => icon('unit', u, 0)), () => e.isConnected); } },
+  /** Odda partijo enkrat (tudi po osvežitvi) in vrne XP; naprava (TV) in ?debug=1 nič. */
+  porocaj(vid, { id, ...r }) { moments.finale(r.zmaga ? 0 : 1); if (DEBUG || hub.device || !prvic(S, hub.userId, id)) return 0; const p = reportDuel(vid, r); send(hub, p); return p.xp; },
+});
+
 // ---------- ?debug=1 ----------
 let info = null;
 function debugInfo() {
@@ -282,7 +313,7 @@ if (DEBUG) {
   add('×4', () => { set.speed = 4; labels(); }); add('+1000 🪙', () => { st.sides[0].gold += 1000 * G; }); add('Doba', () => evolve(0)); add('Njegova doba', () => evolve(1)); add('Napad', () => { st.sides[0].specialAt = -1e6; });
   add('Stanje', () => console.log(JSON.stringify(st)));
   info = document.createElement('pre'); $('debug').append(info); $('debug').classList.add('on');
-  window.LW = { get st() { return st; }, order, audio, view };
+  window.LW = { get st() { return st; }, order, audio, view, dvoboj };
 }
 
 // ---------- vstop ----------
@@ -294,6 +325,7 @@ start(null, { ozadje: !direct, takoj: true });
 if (!direct) { paused = true; menu(); }
 requestAnimationFrame((t) => { lastT = t; frame(t); });
 await hub.init({ gameId: 'lane-wars', requireProfile: false });
+if (hub.roomFromUrl()) dvoboj.pridruzi(hub.roomFromUrl());                     // povezava v sobo ali osvežitev sredi dvoboja
 cloud = startCloud(hub, () => { if (kampanja) napredek = kampanja.get(); if (drevo && !DEBUG) { izbor = drevo.get(); if (odprtoDrevo) odpriDrevo(odprtoDrevo); else osveziGumb(); } });
 await cloud.ready;                                   // najprej poskusi z drugih naprav
 tries = createTries(hub.userId); drawDaily();

@@ -27,7 +27,7 @@ Pravila, odločitve in dnevnik ravnovesja: [`prompts/lane-wars/NACRT.md`](../../
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (33 modulov, 3746 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (35 modulov, 4050 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs lane-wars`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -41,9 +41,10 @@ Ustvarjeno iz komentarjev na vrhu modulov (33 modulov, 3746 vrstic). Preberi to,
 | `commands.js` | 59 | preverjanje ukazov igralca, AI ali omrežja; vrne '' ali razlog zavrnitve v slovenščini. | `BAN`, `mineLate`, `specialWait`, `check` |
 | `daily.js` | 63 | dnevni izziv (čista logika): iz dneva določi nasprotnika, začetno dobo in modifikator, izračuna točke in vodi poskuse. | `DAILY_MODS`, `DAILY_LEVEL`, `DAILY_MAPS_FROM`, `DAILY_FACTIONS_FROM`, `dailyOf`, `dailyScore` … (+3) |
 | `drevo.js` | 27 | zaslon drevesa znanja: tri veje z vozlišči (ikona, ime, učinek, cena, stanje), stikalo »Brez drevesa« in ponastavitev; pravila so v tech.js. | `povzetekDrevesa`, `gumbDrevesa`, `zaslonDrevesa` |
+| `dvoboj.js` | 215 | zasloni in potek dvoboja: vstop, soba, izbira ljudstva, začetek in vrnitev v partijo, plošče med igro (pavza, odhod, emoti, predaja), izid niza. | `createDvoboj` |
 | `factions.js` | 23 | tri ljudstva kot podatki (slog, bonusi kot spremembe pravil, svoje enote, znak in barva); številke enot so v balance.js. | `FACTIONS`, `FACTION_IDS` |
 | `fx.js` | 85 | vizualni učinki na stezi (izstrelki po orožjih, eksplozije, dim, iskre, prah, številke, padci); samo prikaz, naključje je tu dovoljeno. | `STYLE`, `createFx` |
-| `game.js` | 305 | vstop (hub, meni, izbira težavnosti in zemljevida, kartica nasprotnika), zanka s pavzo in ×1/×2, konec igre z rezultati, potek kampanje. | — |
+| `game.js` | 337 | vstop (hub, meni, izbira težavnosti in zemljevida, kartica nasprotnika), zanka s pavzo in ×1/×2, konec igre z rezultati, potek kampanje, oder za … | — |
 | `gibalec.js` | 43 | izbira giba za vsako enoto (hoja po prevoženi poti, mirovanje, napad po napovedi udarca, padec) in mehki prehodi med njimi. | `createGibalec` |
 | `gibi.js` | 194 | gibi likov iz delov kot čista logika (hoja brez drsenja, mirovanje, napad z udarcem ob času 0, padec) in napoved udarca iz stanja simulacije. | `kljuci`, `zmes`, `kolk`, `noga`, `TIP`, `HOJA` … (+13) |
 | `hints.js` | 41 | največ pet kratkih namigov ob pravem trenutku prve partije (enota, protiukrep, stolp, nova doba, posebni napad); poln vodič pride v fazi 10. | `HINTS`, `createHints` |
@@ -52,18 +53,19 @@ Ustvarjeno iz komentarjev na vrhu modulov (33 modulov, 3746 vrstic). Preberi to,
 | `maps.js` | 24 | zemljevidi kot podatki: dolžine stez, zastava in spremembe pravil za obe strani; brez zemljevida velja ena steza. | `MAPS`, `mapOpts`, `laneName` |
 | `missions.js` | 173 | bitke kampanje »Skozi dobe« kot podatki, preverjanje podatkov (validateMission) in pretvorba v opts za createState. | `CHAPTERS`, `MISSIONS`, `missionOf`, `chapterOf`, `isBoss`, `EASY` … (+7) |
 | `mods.js` | 67 | spremembe pravil { target, stat, mul / add } za eno stran, razrešene ob createState in shranjene v stanju. | `SIDE_RULES`, `resolveMods`, `unitsOf`, `unitOf`, `defOf`, `banned` … (+6) |
-| `moments.js` | 67 | trenutki, ki morajo izstopati (nova doba, posebni napad, elita, ogrožena baza, zaostritev, konec): pasica, utrip roba in zvoki dogodkov. | `nameOf`, `createMoments` |
+| `moments.js` | 70 | trenutki, ki morajo izstopati (nova doba, posebni napad, elita, ogrožena baza, zaostritev, konec): pasica, utrip roba in zvoki dogodkov. | `nameOf`, `createMoments` |
 | `net.js` | 125 | lockstep za dvoboj brez DOM-a in sobe: čiščenje ukazov iz omrežja, Host (potrjuje korake) in Client (simulira samo potrjene). | `SEND_EVERY`, `HASH_EVERY`, `KEEP`, `CATCH_UP`, `delayFor`, `clean` … (+2) |
+| `pari.js` | 36 | pravila dvoboja brez vmesnika: pošteni pari ljudstev po zemljevidih, podatki partije (meta) in potek niza na dve zmagi. | `NEPOSTENI`, `FORMATI`, `NAJVEC_IGER`, `oznaka`, `posten`, `poravnaj` … (+5) |
 | `pogled.js` | 12 | zrcaljen pogled za igralca na strani 1 (čista logika): zamenja strani v stanju in dogodkih, da vsi moduli prikaza ostanejo pri »stran 0 sem jaz«. … | `pogled`, `pogledDogodkov` |
 | `render.js` | 347 | pogled od strani (moja baza levo): kamera po stezi, izris stanja, stresljaj, zaustavitev ob velikem udarcu in zemljevidek z močjo vojsk. | `createView` |
-| `report.js` | 50 | kaj partija pošlje v hub (XP, kovanci, lestvica, dogodki nalog, dosežki). | `LIVE`, `reportOf`, `send` |
+| `report.js` | 65 | kaj partija pošlje v hub (XP, kovanci, lestvica, dogodki nalog, dosežki). | `LIVE`, `reportOf`, `reportDuel`, `prvic`, `send` |
 | `scene.js` | 136 | ozadja petih dob v plasteh s paralakso (nebo, daljava, bližina, tla), vnaprej narisana ob menjavi dobe ali velikosti. | `PALETTE`, `createScene` |
-| `session.js` | 180 | ena partija dvoboja nad sobo (Host in Client iz net.js): ura, pavza na prošnjo, odhod in vrnitev, prenos hosta, čakanje na povezavo; brez DOM-a. | `WAIT`, `EMOTI`, `Session` |
+| `session.js` | 181 | ena partija dvoboja nad sobo (Host in Client iz net.js): ura, pavza na prošnjo, odhod in vrnitev, prenos hosta, čakanje na povezavo; brez DOM-a. | `WAIT`, `EMOTI`, `Session` |
 | `sim.js` | 396 | čista deterministična simulacija (createState, step, hashState): 20 korakov na sekundo, cela števila, stanje je JSON. | `VERZIJA`, `createState`, `spawn`, `pressure`, `front`, `unitDamage` … (+5) |
 | `sprites.js` | 247 | proceduralni liki 35 enot, zveri in znaki razredov, z obrobo v predpomnilniku sličic; edina pot do videza enot, baz in stolpov. | `SIDES`, `COLORS`, `INK`, `sign`, `FRAMES`, `createPen` … (+6) |
 | `stats.js` | 51 | števci partije iz dogodkov simulacije (čista logika): moč vojske, najkoristnejša enota, vzroki izgub, nasvet ob porazu. | `clock`, `power`, `advice`, `createTally` |
 | `tech.js` | 79 | drevo znanja kot podatki in čista logika: tri veje po pet stopenj, cene, izbira A ali B, preverjanje zapisa in pretvorba v spremembe pravil. | `CENE`, `VEJE`, `VOZLISCA`, `opis`, `porabljeno`, `ocisti` … (+6) |
-| `ui-bar.js` | 151 | vmesnik med igro: zgornja vrstica, zlato in izkušnje, gumbi enot z razlogom, vrsta, stolpi, kovačnica in rudnik, nova doba, posebni napad, podatki … | `createBar` |
+| `ui-bar.js` | 153 | vmesnik med igro: zgornja vrstica, zlato in izkušnje, gumbi enot z razlogom, vrsta, stolpi, kovačnica in rudnik, nova doba, posebni napad, podatki … | `createBar` |
 | `znaki.js` | 46 | ikone vmesnika v SVG (kovanec, izkušnje, zvok, pavza, krona elite) in ščit z znakom dobe; debela temna obroba kot pri likih. | `KOVANEC`, `IZKUSNJE`, `KRONA`, `znakLjudstva`, `ZVEZDA`, `PAVZA` … (+13) |
 
 **Testi:** `tests/lane-wars-drevo.js`, `tests/lane-wars-dvoboj.js`, `tests/lane-wars-kampanja.js`, `tests/lane-wars.js` (`node tests/run-node.mjs lane-wars`).

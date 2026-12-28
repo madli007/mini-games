@@ -11,6 +11,8 @@ import { clean, delayFor, Host } from '../games/lane-wars/net.js';
 import { Session, AWAY, RESUME, PAUSES, STALL, GIVE_UP } from '../games/lane-wars/session.js';
 import { pogled, pogledDogodkov } from '../games/lane-wars/pogled.js';
 import { createTally } from '../games/lane-wars/stats.js';
+import { NEPOSTENI, NAJVEC_IGER, oznaka, posten, poravnaj, razlaga, novaPartija, stanjePartije, niz, obrat } from '../games/lane-wars/pari.js';
+import { reportDuel, prvic } from '../games/lane-wars/report.js';
 
 /** Omrežje v navideznem času: zakasnitev lag(), izguba loss; prisotnost je takojšnja, host se zamenja po 5 s kot v shared/room.js. */
 function omrezje({ lag = () => 40, loss = 0, seed = 1 } = {}) {
@@ -141,6 +143,20 @@ export function laneWarsDvobojTests(test, { eq, ok }) {
     b.askPause(); net.teci(200, g.tick); eq(a.state.prosi, 1); eq(b.state.prosi, 1); b.answerPause(true); net.teci(200, g.tick); ok(a.running, 'sebi ne more potrditi'); a.answerPause(false); net.teci(200, g.tick); eq(a.state.prosi, -1); eq(a.state.pavz, 0);
     for (let i = 0; i < PAUSES; i++) { a.askPause(); net.teci(200, g.tick); b.answerPause(true); net.teci(300, g.tick); ok(!a.running && !b.running); const t = a.st.t; net.teci(5000, g.tick); eq(a.st.t, t); eq(b.waiting, ''); b.resume(); net.teci(RESUME + 400, g.tick); ok(a.running && b.running); ok(a.st.t > t); }
     a.askPause(); net.teci(200, g.tick); eq(a.state.prosi, -1, 'četrte ni'); a.state.pavza = true; ok(b.surrender()); net.teci(400, g.tick); ok(a.st.over && b.st.over); eq(a.st.winner, 0);
+  });
+  test('lane-wars dvoboj: nepošten par igra brez ljudstev, niz na dve zmagi, preobrat', () => {
+    const veljavni = new Set([...FACTION_IDS, null].flatMap((a) => [...FACTION_IDS, null].filter((b) => b !== a).map((b) => oznaka(a, b)))); eq(veljavni.size, 6);
+    for (const [map, l] of Object.entries(NEPOSTENI)) { ok(MAPS[map], map); for (const p of l) ok(veljavni.has(p), p); ok(razlaga(map).includes(MAPS[map].name)); }
+    eq(razlaga('ena'), ''); ok(!posten('prelazi', 'brodarji', 'gorjani') && !posten('prelazi', 'gorjani', 'brodarji')); eq(poravnaj('prelazi', ['brodarji', 'gorjani']).join(), ','); eq(poravnaj('prelazi', ['gorjani', 'gorjani']).join(), 'gorjani,gorjani'); eq(poravnaj('ena', ['gorjani', null])[0], 'gorjani');
+    const nova = (o) => novaPartija({ id: 'x', map: 'prelazi', bo: 2, seed: 5, izbrani: ['brodarji', 'gorjani'], igralci: [{ id: 'a' }, { id: 'b' }], ...o }), m = nova(), st = stanjePartije(m); eq(st.lanes.length, 3); ok(st.sides.every((s) => !s.faction)); eq(m.izbrani[0], 'brodarji');
+    let r = niz(m, 1); ok(!r.konec); eq(r.zmage.join(), '0,1'); r = niz(nova({ n: 2, zmage: r.zmage, izidi: r.izidi }), 0); ok(!r.konec); const m3 = nova({ n: 3, zmage: r.zmage, izidi: r.izidi }); r = niz(m3, 0); ok(r.konec); eq(r.zmagovalec, 0); ok(obrat(m3, r, 0)); ok(!obrat(m3, r, 1));
+    r = niz(m, 0); r = niz(nova({ n: 2, zmage: r.zmage, izidi: r.izidi }), 0); ok(r.konec); ok(!obrat(m, r, 0), 'brez izgubljene prve');
+    r = niz(nova({ bo: 1 }), -1); ok(r.konec); eq(r.zmagovalec, -1); ok(!niz(m, -1).konec); ok(niz(nova({ n: NAJVEC_IGER }), -1).konec, 'niz ni neskončen');
+  });
+  test('lane-wars dvoboj: poročilo in enkratna oddaja', () => {
+    const st = createState(); st.over = true; st.winner = 0; st.sides[0].stats.kills = 7; let r = reportDuel(pogled(st), { zmaga: true, obrat: true });
+    eq(r.xp, 80); eq(r.game.players, 2); ok(r.game.won); eq(r.ach.join(), 'dvoboj-zmaga,obrat'); ok(r.events.some((e) => e[0] === 'lane-wars:dvoboj-zmaga')); r = reportDuel(st, { zmaga: false, obrat: false }); eq(r.xp, 20); eq(r.ach.length, 0); eq(r.events.map((e) => e[0]).join(), 'lane-wars:kills');
+    const m = new Map(), store = { load: (k, d) => m.get(k) ?? d, save: (k, v) => m.set(k, v) }; ok(prvic(store, 'u', 'a')); ok(!prvic(store, 'u', 'a')); ok(prvic(store, 'v', 'a')); for (let i = 0; i < 80; i++) prvic(store, 'u', 'p' + i); ok(m.get('lane-wars:oddani:u').length <= 60);
   });
   test('lane-wars dvoboj: povezava stoji — napis po 1 s, konec brez zmagovalca šele po 30 s, sicer se nadaljuje', () => {
     const net = omrezje(), g = partija(net, {}, { ai: false }), [a, b] = IDS.map((id) => g.P[id].s); net.teci(3000, g.tick); ok(!b.waiting); net.cut.add('bor'); net.teci(1500, g.tick); ok(b.waiting && !b.stuck); net.teci(STALL, g.tick); ok(a.waiting, 'tudi host počaka'); const t = a.st.t; net.teci(3000, g.tick); eq(a.st.t, t);

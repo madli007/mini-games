@@ -290,12 +290,12 @@
   {
     "id": "lane-wars",
     "name": "Lane wars skozi dobe",
-    "description": "Pošiljaj enote po stezi, podri nasprotnikovo bazo in napreduj od kamene dobe do vesolja. Proti AI, v dnevnem izzivu ali v kampanji.",
+    "description": "Pošiljaj enote po stezi, podri nasprotnikovo bazo in napreduj od kamene dobe do vesolja. Proti AI, prijatelju ali v kampanji.",
     "icon": "🏹",
     "path": "games/lane-wars/",
-    "players": { "min": 1, "max": 1 },
-    "mode": "single",
-    "tags": ["strategija", "daily"],
+    "players": { "min": 1, "max": 10 },
+    "mode": "realtime",
+    "tags": ["strategija", "daily", "duel"],
     "status": "live",
     "scoreOrder": "desc",
     "scoreUnit": "točk",
@@ -308,6 +308,7 @@
       { "id": "ljudstvo", "tier": "m", "text": "V Lane wars zmagaj s katerim koli ljudstvom", "event": "lane-wars:zmaga-ljudstvo", "target": 1, "from": "2026-12-28" },
       { "id": "bitka", "tier": "m", "text": "Zmagaj bitko kampanje v Lane wars", "event": "lane-wars:bitka", "target": 1, "from": "2026-12-29" },
       { "id": "tri-zvezdice", "tier": "m", "text": "V kampanji Lane wars osvoji vse tri zvezdice v eni bitki", "event": "lane-wars:tri-zvezdice", "target": 1, "from": "2026-12-29" },
+      { "id": "dvoboj", "tier": "m", "text": "Zmagaj dvoboj v Lane wars", "event": "lane-wars:dvoboj-zmaga", "target": 1, "from": "2026-12-29" },
       { "id": "dnevni", "tier": "e", "text": "Odigraj dnevni izziv Lane wars", "event": "daily:lane-wars", "target": 1, "from": "2026-12-27" }
     ]
   },

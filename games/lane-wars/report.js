@@ -38,6 +38,23 @@ export function reportOf(st, tally, level, daily = null, startEra = 0, bitka = n
   };
 }
 
+/** Dvoboj: vid = končno stanje z moje strani; obrat = na dve zmagi po izgubljeni prvi. Dosežki igre proti AI se ne odklepajo. */
+export function reportDuel(vid, { zmaga, obrat }) {
+  const me = vid.sides[0], ach = [];
+  if (zmaga) ach.push('dvoboj-zmaga');
+  if (obrat) ach.push('obrat');
+  return {
+    game: { won: zmaga, players: 2, score: null, daily: false }, xp: 20 + (zmaga ? 60 : 0), submit: null, ach,
+    events: [['lane-wars:kills', 1, Math.min(100, me.stats.kills)], ...(zmaga ? [['lane-wars:zmaga', 1, 1], ['lane-wars:dvoboj-zmaga', 1, 1]] : [])].filter((e) => e[2] > 0),
+  };
+}
+/** Ali partija še ni bila oddana? Zapomni si zadnjih 60 oznak, da je po osvežitvi ne odda znova. */
+export function prvic(store, uid, id) {
+  const key = `lane-wars:oddani:${uid || 'anon'}`, l = store.load(key, []), list = Array.isArray(l) ? l : [];
+  if (list.includes(id)) return false;
+  store.save(key, [...list, id].slice(-60)); return true;
+}
+
 export async function send(hub, r, live = LIVE) {
   if (!live) return false;
   if (r.submit) await hub.submitScore(r.submit.score, { seed: r.submit.seed, meta: r.submit.meta });

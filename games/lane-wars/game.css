@@ -203,3 +203,19 @@ ul.pogoji{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px;font-size:
 /* zemljevid se pomakne na trenutno bitko, zato gumb do drevesa ostane pod glavo */
 @media (min-height:521px){#card .kamp>.drevo-gumb{position:sticky;top:64px;z-index:3;min-height:48px}}
 @media (max-height:520px) and (min-width:560px){#card .drevo-gumb{margin:0;grid-column:1}#card>.set{grid-column:2;grid-row:1/span 5}}
+/* dvoboj: gumb z emoti namesto hitrosti, plošča na sredini, gledalec brez spodnjih gumbov */
+#tools #vec,.lw-dvoboj #tools #speed{display:none}.lw-dvoboj #tools #vec{display:grid;border-left:0}
+#dvo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);box-sizing:border-box;width:max-content;max-width:calc(100% - 24px);display:none;z-index:4;text-align:center;padding:12px 20px;font-size:17px;background:linear-gradient(#23272ff2,#15171cf2);border:1px solid #0a0b0e;outline:1px solid var(--rob);border-radius:3px;box-shadow:0 6px 18px #0008}
+#dvo.on{display:block}#dvo b{font-size:20px;font-weight:600}#dvo p{margin:4px 0}#dvo i{font-style:normal;color:#a9adb5}#dvo small{display:block;color:#d8b56a;font-size:14px}#dvo button{margin:8px 4px 0;padding:4px 16px;font-size:17px;font-weight:600}
+#emoti{position:absolute;right:8px;top:calc(var(--top) + 6px);display:none;z-index:5;width:210px;padding:8px;gap:6px;background:linear-gradient(#23272ff7,#15171cf7);border:1px solid #0a0b0e;outline:1px solid var(--rob);border-radius:3px;box-sizing:border-box}
+#emoti.on{display:grid}#emoti>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#emoti>div button{font-size:24px}
+#emo{position:absolute;inset:0;pointer-events:none;z-index:3}#emo div{position:absolute;bottom:24%;display:grid;justify-items:center;animation:lw-emo 2.6s ease-out forwards}#emo .levo{left:9%}#emo .desno{right:9%}#emo .publika{left:50%;transform:translateX(-50%)}#emo span{font-size:46px;line-height:1.1}#emo small{background:#10131bc0;padding:1px 8px;border-radius:2px;font-size:14px}
+@keyframes lw-emo{0%{opacity:0;margin-bottom:-20px}12%{opacity:1;margin-bottom:0}75%{opacity:1}100%{opacity:0;margin-bottom:46px}}
+.lw-gledam #bar{display:none}.lw-gledam #foeArmy{flex-direction:column;align-items:flex-end;gap:3px;border:0}.lw-gledam #foeArmy div{display:flex;gap:10px;align-items:center}
+#card .dvo h1.mg-title{margin:0 0 8px}#koda{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}#koda .mg-input{width:130px}#card .nazaj{padding:4px 18px}#card .gumbi{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:12px}#card .gumbi button{min-height:50px;padding:4px 18px;font-size:17px}#card .gumbi .go{width:auto;margin:0;flex:1}
+#card .izid{font-size:34px;font-weight:700;text-align:center;color:#f2dca6;margin:4px 0}#card .dvo .mg-error{min-height:0}#card #izbira{margin-top:10px}#card .mg-lobby,#card .mg-lobby .mg-card{font-family:var(--ui)}
+@media (prefers-reduced-motion:reduce){#emo div{animation:none}}
+#card .mg-lobby .mg-card{background:linear-gradient(#23272f,#15171c);border:1px solid #0a0b0e;outline:1px solid var(--rob);border-radius:4px;box-shadow:0 10px 30px #000a}#card .mg-lobby .mg-start:not(:disabled){background:linear-gradient(#4a86bd,#28598a);box-shadow:inset 0 0 0 1px #8fbde4,0 2px 4px #0008;color:#fff}
+.lw-gledam #tools #pause{display:none}.lw-gledam #meName .mg-who,.lw-gledam #foeName .mg-who{font-size:inherit}
+@media (min-width:1500px) and (min-height:800px){.lw-gledam #top{zoom:1.5}.lw-gledam #dvo{zoom:1.4}}
+.lw-gledam #foeArmy div{border-left:4px solid #3f8fd8;padding-left:7px}.lw-gledam #foeArmy div+div{border-color:#d8402f}

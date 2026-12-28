@@ -33,6 +33,7 @@ const lanes = (n, l) => `<i class="steze">${Array.from({ length: n }, (_, i) => 
 
 /** steza(±1) izbere stezo više ali niže. order(ukaz) pošlje ukaz moje strani; keys() pove, ali tipke zdaj veljajo; pause() preklopi pavzo. */
 export function createBar({ order, keys, pause, steza = () => {}, side = 0 }) {
+  let imena = null;                                    // [stran 0, stran 1], kadar gleda nekdo tretji
   let st = null, lastGold = 0, era = -1, slot = -1, press = 0, held = false;
   const me = () => st.sides[side];
   const unitAt = (n) => order({ t: 'train', u: unitsOf(me())[n] });
@@ -104,12 +105,13 @@ export function createBar({ order, keys, pause, steza = () => {}, side = 0 }) {
     const s = me(), foe = st.sides[1 - side], E = ERAS[s.era], units = unitsOf(s), gold = Math.floor(s.gold / G), xp = Math.floor(s.xp / G), hard = pressure(st.t);
     [s, foe].forEach((x, i) => {
       const b = $('hpb' + i); prop(b, '--v', Math.max(0, x.base / x.maxBase).toFixed(3)); cls(b, 'low', x.base * 4 < x.maxBase);
-      html($('hpt' + i), `${x.base}`); html($('em' + i), scit(x.era, i)); label(b, `${i ? 'Nasprotnikova' : 'Tvoja'} baza: ${x.base} od ${x.maxBase} HP, ${ERAS[x.era].name}`);
+      html($('hpt' + i), `${x.base}`); html($('em' + i), scit(x.era, i)); label(b, `${imena ? `${imena[i]}, ` : i ? 'Nasprotnikova ' : 'Tvoja '}baza: ${x.base} od ${x.maxBase} HP, ${ERAS[x.era].name}`);
     });
     const soon = RULES.pressureAt - st.t;
     html($('clock'), `<b>${clock(st.t)}</b>` + (hard ? `<small>zaostritev ${hard}${st.t > RULES.end - 1800 ? '<br>konec 10:00' : ''}</small>` : soon < 600 ? `<small>zaostritev čez ${Math.ceil(soon / TPS)} s</small>` : '')); cls($('clock'), 'hot', hard);
-    const n = { pehota: 0, strelec: 0, oklep: 0 }; for (const u of foe.units) n[UNITS[u.u].cls]++;
-    html($('foeArmy'), (foe.faction ? `<b class="lj">${znakLjudstva(foe.faction)}${FACTIONS[foe.faction].name}</b>` : '') + Object.entries(n).map(([k, v]) => `<span class="${v ? '' : 'none'}">${sign(k, '#fff')}${v}</span>`).join(''));
+    const vojska = (x) => { const n = { pehota: 0, strelec: 0, oklep: 0 }; for (const u of x.units) n[UNITS[u.u].cls]++; return Object.entries(n).map(([k, v]) => `<span class="${v ? '' : 'none'}">${sign(k, '#fff')}${v}</span>`).join(''); }, grb = (x) => (x.faction ? `<b class="lj">${znakLjudstva(x.faction)}${FACTIONS[x.faction].name}</b>` : '');
+    if (imena) { html($('foeArmy'), [s, foe].map((x) => `<div>${grb(x)}${vojska(x)}<span>${KOVANEC}${Math.floor(x.gold / G)}</span></div>`).join('')); return; }      // gledalec vidi obe strani, gumbov nima
+    html($('foeArmy'), (foe.faction ? `<b class="lj">${znakLjudstva(foe.faction)}${FACTIONS[foe.faction].name}</b>` : '') + vojska(foe));
     if (!$('gold').firstChild) $('gold').innerHTML = `${KOVANEC}<b></b><small></small>`;
     const [coin, sum, rate] = $('gold').children; html(sum, `${gold}`); html(rate, `+${incomeOf(s, st.t)}/s`);
     if (gold - lastGold > 2) { coin.classList.remove('pop'); void coin.getBoundingClientRect(); coin.classList.add('pop'); } lastGold = gold;   // nagrada za uboj, ne redni dohodek
@@ -146,5 +148,5 @@ export function createBar({ order, keys, pause, steza = () => {}, side = 0 }) {
   }
   /** Osvetli gumb iz namiga: ['u', n] = enota, ['t0'] = gumb po id-ju, null = nobeden. */
   function mark(m) { document.querySelectorAll('.lw .mark').forEach((b) => b.classList.remove('mark')); if (m) (m[0] === 'u' ? $('units').children[m[1]] : $(m[0]))?.classList.add('mark'); }
-  return { update, mark, reset() { era = -1; lastGold = 1e9; pick(-1); info(null); held = false; } };
+  return { update, mark, /** Imeni strani za gledalca (null = igralec). */ gledalec(l) { imena = l; }, reset() { era = -1; lastGold = 1e9; pick(-1); info(null); held = false; } };
 }

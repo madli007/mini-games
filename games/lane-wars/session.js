@@ -83,7 +83,7 @@ export class Session {
   lead(epoch) {
     this.client.epoch = epoch; this.hostId = this.myId; this.client.known = this.st.t;
     this.host = new Host({ from: this.st.t, epoch, seen: this.client.recent, delay: this.client.delay });
-    this.seen = this.seen.map(() => this.now()); this.state.stoji = false; this.acc = 0; this.resumeAt = 0; this.away = [0, 0];
+    this.seen = this.seen.map(() => this.now()); this.state.stoji = false; this.acc = 0; this.resumeAt = this.state.pavza && this.state.cez ? this.now() + this.state.cez : 0; this.away = [0, 0];
     this.presence(this.room.players);
   }
   /** Prevzem: najprej izvede vse prejete potrjene korake, nato v novi epohi vsem pošlje posnetek in znova vloži svoje nepotrjene ukaze. */
@@ -93,7 +93,8 @@ export class Session {
     for (const p of this.client.pending) this.host.push(this.side, p);
     this.sendSnap(); this.tell(); this.end();
   }
-  sendSnap(to) { this.send('snap', { ...this.client.snapshot(this.st), meta: this.meta, seats: this.seats, state: this.state, ...(to && { to }) }); }
+  /** Posnetek pošlje host; kadar se vrača host brez stanja, mu ga da kdor koli (rez). */
+  sendSnap(to) { this.send('snap', { ...this.client.snapshot(this.st), meta: this.meta, seats: this.seats, state: this.state, ...(to && { to }), ...(!this.host && { rez: true }) }); }
   take(side, p) {
     if (this.st.over || !this.host.push(side, p.c?.t === 'predaj' ? { ...p, s: 0 } : p)) return;
     if (p.c.t === 'predaj') this.force = true;                       // predaja velja tudi, kadar partija stoji

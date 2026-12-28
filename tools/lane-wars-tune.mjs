@@ -1,7 +1,8 @@
 // Lane wars: ravnovesje — boti proti botom v enem procesu (matrika osebnosti in težavnosti, enovrstne vojske, trikotnik, trajanje, moč enot).
 //   node tools/lane-wars-tune.mjs            poln zagon (~2 min)
 //   node tools/lane-wars-tune.mjs --hitro    manj partij (~40 s)
-//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,igralec,enote,nalozbe,dnevni,zemljevidi,ljudstva,kampanja,drevo,hash   samo izbrani sklopi (hash = samo spodnja vrstica; ljudstva še --pari, --enote ali --ponavljanje za en del) · --seme 1 · --n 1.5 (faktor števila partij) · --zemljevid prelazi (sklop zemljevidi samo za enega) · --bitka 1-3 ali --poglavje 1 (sklop kampanja), --moje gorjani (ljudstvo igralca), --drevo (igralec ima polno drevo)
+//   --samo dvoboj --zemljevid prelazi    pari ljudstev za dvoboj na enem zemljevidu (~2 min, meja 40–60 zahteva dovolj partij; --par gorjani:brodarji samo en par, --hitro grobo)
+//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,igralec,enote,nalozbe,dnevni,zemljevidi,ljudstva,kampanja,drevo,dvoboj,hash   samo izbrani sklopi (hash = samo spodnja vrstica; ljudstva še --pari, --enote ali --ponavljanje za en del) · --seme 1 · --n 1.5 (faktor števila partij) · --zemljevid prelazi (sklop zemljevidi samo za enega) · --bitka 1-3 ali --poglavje 1 (sklop kampanja), --moje gorjani (ljudstvo igralca), --drevo (igralec ima polno drevo)
 import { RULES as R, UNITS, TOWERS, ERAS, sec } from '../games/lane-wars/balance.js';
 import { createState, step, spawn, hashState } from '../games/lane-wars/sim.js';
 import { check } from '../games/lane-wars/commands.js';
@@ -299,6 +300,31 @@ if (on('kampanja')) {
     row(!isBoss(m) || rep.every((x) => x[1] <= 50), 'Ponavljanje', rep.map((x) => x.join(' ')).join(' · '), isBoss(m) ? '≤ 50' : 'samo podatek');
     row(got.every(Boolean), 'Zvezdici', m.stars.map((s, j) => `${s.t} ${pct(got[j], wins)} % zmag`).join(' · '), 'vsaka vsaj enkrat');
     console.log(`   zmaga: ${mmss(q(dur, 0.5))} (10–90 %: ${mmss(q(dur, 0.1))}–${mmss(q(dur, 0.9))}), baza ${mid(info.baza)} %, izgube ${mid(info.izgube)}, uboji ${mid(info.uboji)}, elita ${mid(info.elita)} · porazi: ${Object.entries(ends).map((x) => x.join(' ')).join(', ') || '—'}`);
+  }
+}
+if (only.includes('dvoboj')) {
+  /* Pari ljudstev v dvoboju: vsaka taktika enega proti vsaki taktiki drugega na istih semenih. Šteje najboljša igra obeh: vrednost matrike (mešana strategija), torej delež zmag, ko prvi izbere najboljšo taktiko in drugi najboljši odgovor nanjo.
+     Samo v tem sklopu (ne v privzetem zagonu). »zagotovi« = kar si vsak zagotovi z eno samo taktiko (najboljša taktika prvega proti najboljšemu odgovoru drugega in obratno). */
+  const mix = { smith: 'oklep', elite: [1, 2] }, tak = { igralec: (s, k) => human(s, k, { ...mix, what: 'mesano' }), skupine: (s, k) => human(s, k, { ...mix, what: 'mesano', group: 4 }), 'oklep+strelec': (s, k) => human(s, k, { ...mix, what: [2, 1] }), napadalec: (s, k) => createAi(s, 'napadalec', 'tezko', k), zbiralec: (s, k) => createAi(s, 'zbiralec', 'tezko', k) }, T = Object.keys(tak);
+  const n = Math.max(2, Math.round(8 * Q)) * 2, nm = (x) => (x ? FACTIONS[x].name : 'brez'), F = [...FACTION_IDS, null], pari = F.flatMap((a, i) => F.slice(i + 1).map((b) => [a, b])).filter((p) => !arg('par') || arg('par') === p.map((x) => x || 'brez').join(':'));
+  /** Vrednost matrike A[i][j] = delež zmag prvega; izmenično najboljši odgovor na dosedanjo mešanico drugega. */
+  const vrednost = (A) => { const m = A.length, r = Array(m).fill(0), c = Array(m).fill(0), x = Array(m).fill(0), y = Array(m).fill(0), N = 20000; let i = 0; for (let t = 0; t < N; t++) { x[i]++; for (let j = 0; j < m; j++) c[j] += A[i][j]; const j = c.indexOf(Math.min(...c)); y[j]++; for (let q = 0; q < m; q++) r[q] += A[q][j]; i = r.indexOf(Math.max(...r)); } return [(Math.max(...r) + Math.min(...c)) / 2 / N, x.map((v) => v / N), y.map((v) => v / N)]; };
+  for (const map of Object.keys(MAPS)) {
+    if (arg('zemljevid') && arg('zemljevid') !== map) continue;
+    for (const [a, b] of pari) {
+      const W = T.map(() => T.map(() => [0, 0]));                 // [točke prvega, partij] po celicah
+      const igraj = (p, q, m) => { const c = W[p][q]; for (let z = 0; z < m; z++) { const i = c[1]++, s = i % 2, k = SEED * 1000 + i * 7 + 1, A = tak[T[p]](s, k), B = tak[T[q]](1 - s, k + 1), r = match(s ? B : A, s ? A : B, undefined, createState(mapOpts(map, { seed: i + 1, factions: s ? [b, a] : [a, b] }))).winner; c[0] += r < 0 ? 0.5 : r === s ? 1 : 0; } };
+      const delezi = () => W.map((l) => l.map((c) => 100 * c[0] / c[1]));
+      T.forEach((_, p) => T.forEach((_, q) => igraj(p, q, n)));
+      // Dodatne partije samo tam, kjer odloča: taktike iz mešanice proti vsem odgovorom (6 krogov).
+      for (let z = 0; z < 6; z++) { const [, x, y] = vrednost(delezi()); T.forEach((_, p) => T.forEach((_, q) => { if (x[p] > 0.15 || y[q] > 0.15) igraj(p, q, n); })); }
+      const A = delezi();
+      const [v, x, y] = vrednost(A), lo = Math.max(...A.map((l) => Math.min(...l))), hi = Math.min(...T.map((_, j) => Math.max(...A.map((l) => l[j])))), kdo = (p) => T.filter((_, i) => p[i] > 0.1).join('/');
+      // Napaka vrednosti: uteženi raztros celic, ki jih mešanici res uporabljata.
+      const se = 100 * Math.sqrt(x.reduce((q, p, i) => q + y.reduce((z, o, j) => { const c = Math.min(0.95, Math.max(0.05, A[i][j] / 100)); return z + p * p * o * o * c * (1 - c) / W[i][j][1]; }, 0), 0));
+      row(v >= 40 && v <= 60, `${MAPS[map].name}, ${nm(a)} : ${nm(b)}`, `${Math.round(v)} % (± ${Math.round(se)}), zagotovi ${Math.round(lo)}–${Math.round(hi)}, ${kdo(x)} proti ${kdo(y)}`, '40–60');
+      if (args.includes('--matrika')) console.log(A.map((l, i) => '     ' + T[i].padEnd(14) + l.map((q) => String(Math.round(q)).padStart(5)).join('')).join('\n'));
+    }
   }
 }
 if (games) console.log(`${games} partij, ${(simMs / games).toFixed(1)} ms na partijo (${(1000 * simMs / steps).toFixed(1)} µs na korak), skupaj ${((Date.now() - t0) / 1000).toFixed(0)} s`);
