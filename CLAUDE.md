@@ -35,10 +35,11 @@ tools/kazino-sql.mjs, kazino-golden.mjs   konfiguracija avtomatov → SQL, enako
 tools/arkana-sql.mjs, arkana-golden.mjs   karte/paketki Arkane → SQL, enakost žreba JS = SQL; tools/arkana-market-check.sql scenariji tržnice (MCP)
 tools/title-font.mjs                      pisava za Č, Ć, Š, Ž v naslovih → shared/fonts/mg-sumniki.ttf
 tools/art.mjs                             AI grafika iger: seznam, prompti, Codex, manifest, pregled (»Grafika z AI«)
+tools/zvok.mjs                            AI zvok iger: seznam, prompti, Codex, obdelava, stiskanje, manifest (»Zvok z AI«); poslušanje: tools/zvok/pregled.html?igra=<id>
 tools/orodjarna.mjs                       Orodjarna (http://localhost:8125/): napredek testov, AI slik, Godota in simulacij v živo, poraba Codexa in Clauda ter pregled slik, zvokov, glasbe iz kode in 3D modelov po igrah; popis brez strani: tools/orodjarna/popis.mjs; nova igra z glasbo iz kode → vnos v tools/orodjarna/skladbe.js
 tools/lib/napredek.mjs                    zapis napredka v .napredek/ (ni v gitu); novo daljše orodje: opravilo('simulacija', 'Igra: kaj') pod uvozi
 PREGLED-GRAFIKE.md                        kje AI slike pomagajo obstoječim igram (prednostni vrstni red)
-PREGLED-ZVOKA.md                          AI zvok in glasba s Codexom: poraba, navodilo, katere igre najprej (preizkus)
+PREGLED-ZVOKA.md                          AI zvok in glasba s Codexom: poraba, orodje, pogoji uporabe, katere igre najprej
 POPRAVKI.md                               popravki in izboljšave obstoječih iger in portala (vrstni red, stanje)
 prompts/README.md                         kazalo promptov (stanje, vrstni red, naslednja prosta številka)
 prompts/TEMPLATE-igra.md                  predloga prompta za novo igro
@@ -133,18 +134,22 @@ Claude jih naroča, pregleda in vključi. Vzorec: Arkana (`games/arkana/art/`). 
 
 ## Zvok z AI (Codex)
 Učinke, ambient in instrumentalno glasbo zna narediti **Codex CLI** (vgrajeno orodje »Sound«, do 180 s na klic, brez petja). Poraba, preizkušeno
-navodilo za Codex in vrstni red iger: `PREGLED-ZVOKA.md` (ko je igra narejena: ✅ in commit). Skupnega orodja, kot je `tools/art.mjs`, še ni;
-prva igra z AI zvokom ga naredi (seznam, prompti, zagon, obdelava, manifest, poraba), ne skripta samo zase.
+navodilo za Codex in vrstni red iger: `PREGLED-ZVOKA.md` (ko je igra narejena: ✅ in commit). Vzorec: Lane wars (`games/lane-wars/zvok/`).
+- **Potek** (`node tools/zvok.mjs <ukaz> <igra>`): seznam v `games/<id>/zvok/zvok.config.js` → `run --ids a,b` (naroči in obdela; izhod 3 =
+  zmanjkalo porabe) → uporabnik posluša na `tools/zvok/pregled.html?igra=<id>` → `review <id> ok|popravi "opomba"` → commit. V repo gredo
+  `sounds/*.ogg` in manifest `sounds/index.js`; surovi WAV ostanejo v `.zvok/` (ni v gitu), zato `obdelaj` ponovi obdelavo brez novega naročila.
 - **Rezervni zvok je obvezen:** sedanji zvok iz kode (WebAudio) ali Kenney ostane in se predvaja, ko datoteke ni ali se ne naloži. Retro igre
   (C64, pinball) obdržijo zvok iz kode, ker je del sloga.
 - **Naročaj v skupinah** (cel sklop igre v enem zagonu, klici vzporedno): zagon stane ~1 % 5-urnega okna skoraj ne glede na dolžino.
-  Codex nikoli ne izpisuje zvoka kot base64, zvoka ne dela s kodo in piše samo v mapo igre. Ko zmanjka porabe, velja enako kot pri slikah.
-- **Obdelava pred vključitvijo:** obreži tišino na začetku učinkov (izmerjeno 25–256 ms), izenači glasnost, stisni. Surovih WAV
-  (11,5 MB na minuto) **nikoli v repo**; za stiskanje je potreben kodirnik (npr. ffmpeg), pred namestitvijo vprašaj uporabnika.
-- **Zanke** preveri na spoju (skok vzorca, tišina); po potrebi dodaj kratek preliv. Glasba se naloži šele, ko jo igra predvaja, in ima svoje stikalo.
+  Codex nikoli ne izpisuje zvoka kot base64, zvoka ne dela s kodo in piše samo v `.zvok/<igra>/`. Ko zmanjka porabe, velja enako kot pri slikah.
+- **Obdelava** (`obdelaj`) obreže tišino, izenači glasnost, sklene zanke, stisne in izpiše opozorila; opozorila odpravi pred poslušanjem.
+  Surovih WAV (11,5 MB na minuto) **nikoli v repo**. Stiskanje potrebuje ffmpeg (`winget install Gyan.FFmpeg.Essentials`; če ga na računalniku
+  ni, pred namestitvijo vprašaj uporabnika); brez njega `poskus` omogoči poslušanje v lokalni igri, pred commitom pa je `obdelaj` obvezen.
+- **Glasba** se naloži šele, ko jo igra predvaja, ima svoje stikalo, v pomnilniku sta največ dve skladbi; zanko predvajaj z `loopStart`/`loopEnd` iz manifesta.
 - Ne naročaj glasbe v slogu znanih izvajalcev ali prepoznavnih skladb.
 - **Claude zvoka ne sliši:** izmeri, kar se da, nato vzorce pošlji uporabniku. Commit šele, ko jih posluša in potrdi. Vir v `CREDITS.md`
-  (OpenAI Sound prek Codexa); pred prvo objavo preveri pogoje uporabe.
+  (OpenAI Sound prek Codexa, ustvarjeno z AI). Pogoji uporabe so preverjeni 28. 12. 2026 (povezave v `PREGLED-ZVOKA.md`): prepovedi objave
+  ni, zvoka pa ne predstavljaj kot človeško delo; pred uporabo **govora** jih preveri znova.
 
 ## Supabase in varnost
 - Publishable/anon ključ je javen (`shared/config.js`). **Service role ključa nikoli ne daj v repo.**
