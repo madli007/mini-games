@@ -5,7 +5,7 @@ import * as S from '../../shared/storage.js';
 import { ERAS, G, TPS } from './balance.js';
 import { FACTIONS, FACTION_IDS } from './factions.js';
 import { unitsOf } from './mods.js';
-import { createState, step, hashState } from './sim.js';
+import { createState, step, hashState, pressure } from './sim.js';
 import { check } from './commands.js';
 import { createAi, PERSONAS, LEVELS } from './ai.js';
 import { createView } from './render.js';
@@ -13,6 +13,8 @@ import { createBar } from './ui-bar.js';
 import { sign, icon } from './sprites.js';
 import { PAVZA, NAPREJ, zvok, znakLjudstva } from './znaki.js';
 import { createAudio } from './audio.js';
+import { skladba } from './glasba.js';
+import { POSNETKI } from './sounds/index.js';
 import { createMoments, nameOf } from './moments.js';
 import { createHints } from './hints.js';
 import { createTally, clock, advice } from './stats.js';
@@ -37,11 +39,13 @@ const CATCH_UP = 10000;                              // po skritem zavihku nadok
 const pickOf = (o, k, d) => (Object.hasOwn(o, k) ? k : d);
 const NAKLJUCNO = 'nakljucno', TIPI = { [NAKLJUCNO]: { name: 'Naključno', desc: 'Kdo te čaka, izveš tik pred bojem.' }, ...PERSONAS };
 const LJUDSTVA = { brez: { name: 'Brez', desc: 'Osnovne enote, brez prednosti in slabosti.' }, [NAKLJUCNO]: { name: 'Naključno', desc: 'Ljudstvo določi žreb tik pred bojem.' }, ...FACTIONS };
+const odst = (v, d) => (Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : d);      // glasnost v odstotkih
 const saved = S.load('lane-wars:nastavitve', {}) || {};
-const set = { level: pickOf(LEVELS, saved.level, 'lahko'), tip: pickOf(PERSONAS, saved.tip, NAKLJUCNO), ljudstvo: pickOf(LJUDSTVA, saved.ljudstvo, 'brez'), njegovo: pickOf(LJUDSTVA, saved.njegovo, 'brez'), muted: !!saved.muted, map: pickOf(MAPS, saved.map, 'ena'), speed: saved.speed === 2 ? 2 : 1, grafika: saved.grafika === 'klasicna' ? 'klasicna' : 'slike', hints: saved.hints !== false, steze: !!saved.steze, brezDrevesa: !!saved.brezDrevesa };      // steze = navodilo za izbiro steze je že videl
+const set = { level: pickOf(LEVELS, saved.level, 'lahko'), tip: pickOf(PERSONAS, saved.tip, NAKLJUCNO), ljudstvo: pickOf(LJUDSTVA, saved.ljudstvo, 'brez'), njegovo: pickOf(LJUDSTVA, saved.njegovo, 'brez'), muted: !!saved.muted, map: pickOf(MAPS, saved.map, 'ena'), speed: saved.speed === 2 ? 2 : 1, grafika: saved.grafika === 'klasicna' ? 'klasicna' : 'slike', hints: saved.hints !== false, zvok: saved.zvok === 'klasicni' ? 'klasicni' : 'posnetki', glasba: saved.glasba !== false, glasnostG: odst(saved.glasnostG, 60), glasnostU: odst(saved.glasnostU, 100), steze: !!saved.steze, brezDrevesa: !!saved.brezDrevesa };      // steze = navodilo za izbiro steze je že videl
 const store = () => S.save('lane-wars:nastavitve', { ...set, speed: Math.min(2, set.speed) });
+const glasnosti = () => ({ ucinki: set.glasnostU / 100, glasba: set.glasba ? set.glasnostG / 100 : 0, vklop: set.zvok === 'posnetki' });
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const view = createView($('cv'), { calm, slike: () => set.grafika === 'slike', izberi: (l) => izberi(l) }), audio = createAudio(set.muted), moments = createMoments({ banner: $('banner'), field: $('field'), feed: $('feed') }, audio);
+const view = createView($('cv'), { calm, slike: () => set.grafika === 'slike', izberi: (l) => izberi(l) }), audio = createAudio(set.muted, { posnetki: POSNETKI, ...glasnosti() }), moments = createMoments({ banner: $('banner'), field: $('field'), feed: $('feed') }, audio);
 let st = null, ai = null, pending = [], paused = true, acc = 0, lastT = 0, tally = createTally(), round = 0;
 let peoples = [null, null];                                       // ljudstvi te partije [moje, njegovo], null = brez
 let rival = null, intro = false, more = false;                     // rival = tip nasprotnika te partije, intro = kartica pred bojem je odprta, more = odprto »Več možnosti«
@@ -92,9 +96,16 @@ $('sound').onclick = () => { set.muted = audio.muted = !set.muted; labels(); sto
 labels();
 
 // ---------- zanka ----------
+/** Glasba: meni ali doba strani, ki jo gledam; na pavzi in po koncu tišja, v skritem zavihku tiho. */
+function zaigraj() {
+  const meni = document.body.classList.contains('lw-menu'), s = skladba(meni, st.sides[0].era);
+  audio.glasba(s.id, { naslednja: s.naslednja, tiho: !meni && (st.over || (zunanji ? zunanji.miruje() : paused && !intro)), napeto: !meni && pressure(st.t) > 0, skrito: document.hidden });
+}
+document.addEventListener('visibilitychange', () => { if (st) zaigraj(); });
 function frame(now) {
   requestAnimationFrame(frame);
   if (!st) return;
+  zaigraj();
   const gone = now - lastT, dt = Math.min(CATCH_UP, gone); lastT = now;
   if (zunanji) { zunanji.tick(now); if (zunanji) { bar.update(st); view.draw(st, zunanji.part(), now); } return; }
   if (!paused && !st.over && now >= view.holdUntil()) {
@@ -118,7 +129,7 @@ function frame(now) {
 // ---------- oder: prikaz partije, ki jo vodi dvoboj ----------
 const moj = (s) => (zunanji.obrni ? pogled(s) : s);
 const oder = {
-  /** z: { obrni: gledam s strani 1, imena: [stran 0, 1] za gledalca ali null, nasprotnik: ime, ukaz(c), tick(now), part(), stoji(), prosiPavzo() } */
+  /** z: { obrni: gledam s strani 1, imena: [stran 0, 1] za gledalca ali null, nasprotnik: ime, ukaz(c), tick(now), part(), stoji(): ukazi ne veljajo, miruje(): čas stoji, prosiPavzo() } */
   odpri(z, s) {
     round++; zunanji = z; bitka = daily = null; intro = false; paused = false; pauseIcon(); hints.stop(); cilj.show(false); $('vs').classList.remove('on'); $('msg').classList.remove('on');
     document.body.classList.add('lw-dvoboj'); document.body.classList.toggle('lw-gledam', !!z.imena); moments.gledalec(z.imena); bar.gledalec(z.imena);
@@ -214,6 +225,18 @@ function slikeLjudstev() {
     osvezuj(el, () => F.own.map((u) => icon('unit', u, side)), () => el.isConnected);
   }
 }
+const nastavitveZvoka = () => `<fieldset class="zvok"><legend>Zvok</legend>
+    <label><input type="checkbox" data-zvok="glasba" ${set.glasba ? 'checked' : ''}> Glasba <input type="range" min="0" max="100" step="5" value="${set.glasnostG}" data-zvok="glasnostG" aria-label="Glasnost glasbe" ${set.glasba ? '' : 'disabled'}></label>
+    <label>Učinki <input type="range" min="0" max="100" step="5" value="${set.glasnostU}" data-zvok="glasnostU" aria-label="Glasnost učinkov"></label>
+    <label>Zvok učinkov <select data-zvok="zvok"><option value="posnetki">posnetki</option><option value="klasicni" ${set.zvok === 'klasicni' ? 'selected' : ''}>klasični</option></select></label></fieldset>`;
+/** Sprememba v razdelku Zvok; ob učinkih zaigra vzorec. */
+function nastaviZvok(e) {
+  const k = e.target.dataset.zvok; if (!k) return;
+  set[k] = k === 'glasba' ? e.target.checked : k === 'zvok' ? e.target.value : +e.target.value; audio.nastavi(glasnosti());
+  if (k === 'glasba') $('card').querySelector('[data-zvok="glasnostG"]').disabled = !set.glasba;
+  if (e.type === 'change') { store(); if (k === 'glasnostU' || k === 'zvok') audio.play('udarec', 0, 1); }
+}
+$('card').addEventListener('input', nastaviZvok); $('card').addEventListener('change', nastaviZvok);
 function menu() {
   izbrana = odprtoDrevo = null; cilj.show(false); $('card').classList.remove('siroka');
   hints.stop(); paused = true; $('msg').classList.remove('on');
@@ -225,7 +248,7 @@ function menu() {
     <details ${more ? 'open' : ''}><summary>Več možnosti<span>${povzetek()}</span></summary><h2>Tvoje ljudstvo</h2>${izbiraLjudstva('ljudstvo', 0)}<h2>Nasprotnikovo ljudstvo</h2>${izbiraLjudstva('njegovo', 1)}<h2>Način igre nasprotnika</h2>${opts(TIPI, 'tip')}
     <label><input type="checkbox" id="hints" ${set.hints ? 'checked' : ''}> Pokaži namige v naslednji partiji</label>
     <label><input type="checkbox" data-brez="1" ${set.brezDrevesa ? 'checked' : ''}> Igraj brez drevesa znanja</label>
-    <label>Grafika: <select id="grafika"><option value="slike">slike</option><option value="klasicna" ${set.grafika === 'klasicna' ? 'selected' : ''}>klasična</option></select></label><button data-posnetki="1">Posnetki partij</button></details><div id="daily"></div>
+    <label>Grafika: <select id="grafika"><option value="slike">slike</option><option value="klasicna" ${set.grafika === 'klasicna' ? 'selected' : ''}>klasična</option></select></label><button data-posnetki="1">Posnetki partij</button></details>${nastavitveZvoka()}<div id="daily"></div>
     <p class="hint">Stezo premikaš z vlečenjem, dvojni dotik spet sledi boju. Dolg pritisk ali desni klik na enoto pokaže podatke. Pri več stezah z dotikom izbereš, kam gredo nove enote. Tipke: 1–4 enote, ↑ ↓ steza, Q W E stolpi, Z X C kovačnica, M rudnik, R nova doba, preslednica posebni napad, P pavza.</p></div>`;
   slikeLjudstev();
   drawDaily(); screen('menu'); $('card').querySelector('.kampanja').focus({ preventScroll: true });

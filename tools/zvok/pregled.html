@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="sl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Poslušanje zvoka</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#15171c;color:#eceff4;font:17px/1.45 system-ui,sans-serif}main{max-width:860px;margin:auto;padding:16px 14px 60px}h1{font-size:26px;margin:0}h2{font-size:20px;color:#f2dca6;margin:28px 0 6px}
+p{color:#b6bcc6;margin:4px 0}.v{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid #333842}.v small{display:block;color:#a2a9b5;font-size:14px}.g{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+button{min-height:46px;min-width:46px;padding:0 14px;border:0;border-radius:6px;background:#2f6ea5;color:#fff;font:inherit;font-weight:600;touch-action:manipulation;cursor:pointer}button.s{background:#3b414d}button.on{background:#b8862f}#stoj{position:sticky;top:8px;float:right;background:#8d3a2f}
+@media(max-width:560px){.v{grid-template-columns:1fr}.g{justify-content:start}}
+</style></head><body><main><button id="stoj">Ustavi</button><h1></h1><p id="o"></p><div id="l">Nalagam …</div></main>
+<script type="module">
+// Stran za poslušanje AI zvoka: ?igra=<id>. Posnetek ob sintezi igre; pri glasbi še samo spoj zanke. Brez stisnjenih datotek predvaja obdelane WAV iz .zvok/ (samo lokalno).
+const igra = new URLSearchParams(location.search).get('igra') || 'lane-wars', koren = new URL('../../', location.href), $ = (s) => document.querySelector(s);
+const cfg = (await import(new URL(`games/${igra}/zvok/zvok.config.js`, koren))).default, json = (u) => fetch(new URL(u, koren)).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+const man = Object.values(await import(new URL(`games/${igra}/sounds/index.js`, koren)).catch(() => ({ a: {} })))[0], wav = await json(`.zvok/${igra}/obdelano/meritve.json`), pregled = await json(`games/${igra}/zvok/review.json`);
+const sint = cfg.sinteza ? await cfg.sinteza() : null; let ac = null, igrajo = [], gumb = null; const buf = new Map();
+const stoj = () => { for (const s of igrajo) try { s.stop(); } catch {} igrajo = []; gumb?.classList.remove('on'); gumb = null; };
+$('#stoj').onclick = stoj;
+async function vir(id) { ac ||= new AudioContext(); if (ac.state === 'suspended') await ac.resume(); if (!buf.has(id)) { const u = man[id] ? `games/${igra}/sounds/${man[id].f}?v=${man[id].v}` : `.zvok/${igra}/obdelano/${id}.wav`; buf.clear(); buf.set(id, await ac.decodeAudioData(await (await fetch(new URL(u, koren))).arrayBuffer())); } return buf.get(id); }
+async function zaigraj(b, it, spoj) {
+  const bil = gumb === b; stoj(); if (bil) return; gumb = b; b.classList.add('on'); const z = (man[it.id] || wav[it.id]).zanka, bu = await vir(it.id); if (gumb !== b) return;
+  const s = ac.createBufferSource(); s.buffer = bu; s.connect(ac.destination); igrajo.push(s); if (z) { s.loop = true; s.loopStart = z[0]; s.loopEnd = Math.min(z[1], bu.duration); }
+  s.start(0, z ? (spoj ? z[1] - 5 : z[0]) : 0); if (spoj) s.stop(ac.currentTime + 10); s.onended = () => { if (gumb === b) stoj(); };
+}
+const vsi = cfg.items().filter((it) => man[it.id] || wav[it.id]);
+document.title = $('h1').textContent = `${cfg.title}: poslušanje zvoka`; $('#o').textContent = `${vsi.length} od ${cfg.items().length} posnetkov. »Spoj« zaigra zadnjih 5 s zanke in prvih 5 s ponovitve.`; $('#l').textContent = '';
+let g = null;
+for (const it of vsi) {
+  if (it.group !== g) { g = it.group; const h = document.createElement('h2'); h.textContent = g; $('#l').append(h); }
+  const d = document.createElement('div'), m = man[it.id] || wav[it.id], r = pregled[it.id]; d.className = 'v'; d.innerHTML = `<div><b></b><small></small></div><div class="g"></div>`; d.querySelector('b').textContent = it.name; d.querySelector('small').textContent = `${it.id} · ${m.s.toFixed(1)} s${r && r.v === man[it.id]?.v ? ' · ' + r.s : ''}${man[it.id] ? '' : ' · še ni stisnjen'}`;
+  const dodaj = (t, f, c = '') => { const b = document.createElement('button'); b.textContent = t; b.className = c; b.onclick = () => f(b); d.lastChild.append(b); };
+  dodaj('▶ Posnetek', (b) => zaigraj(b, it)); if (it.vrsta === 'glasba') dodaj('Spoj', (b) => zaigraj(b, it, true), 's'); else if (sint) dodaj('Dosedanji zvok', () => { stoj(); sint(it.id); }, 's'); $('#l').append(d);
+}
+</script></body></html>

@@ -120,7 +120,7 @@ export function createDvoboj(o) {
     pospraviPartijo(); faza = 'igra'; izid = null; start = null;
     const side = x.seats.indexOf(hub.userId), imena = x.meta.igralci.map((p) => p.nickname), blizu = () => !document.hidden && (!sess || sess.client.known - sess.st.t < 6);
     const st = x.snap ? x.snap.st : x.st;
-    o.oder.odpri({ obrni: side === 1, imena: side < 0 ? imena : null, nasprotnik: side < 0 ? '' : imena[1 - side], ukaz: (c) => sess.cmd(c), tick: () => { sess?.tick(); plosca(); }, part: () => sess.part, stoji: () => !sess.running || !!sess.waiting, prosiPavzo: () => pavza() }, st);
+    o.oder.odpri({ obrni: side === 1, imena: side < 0 ? imena : null, nasprotnik: side < 0 ? '' : imena[1 - side], ukaz: (c) => sess.cmd(c), tick: () => { sess?.tick(); plosca(); }, part: () => sess.part, stoji: () => !sess.running || !!sess.waiting, miruje: () => !sess || !sess.running, prosiPavzo: () => pavza() }, st);
     sess = new Session({ room, myId: hub.userId, ...x, before: (s) => o.oder.pred(s), after: (s, evs) => o.oder.po(s, evs, blizu()), onLoad: (s) => o.oder.nalozi(s), onEnd: konec, onStop: prekinjeno, onEmo: emo, hidden: () => document.hidden });
     if (side < 0) ['meName', 'foeName'].forEach((id, i) => { el(id).innerHTML = ui.who(x.meta.igralci[i], 'sm', { link: false }); });
     o.oder.nalozi(sess.st); ozadje.zacni(() => { if (sess && performance.now() - sess.last > 120) { sess.tick(); plosca(); } });

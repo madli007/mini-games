@@ -52,7 +52,7 @@ export function createPredvajalnik(o) {
   }
   function naOder() {
     const { p, stran } = tek, imena = p.imena.map((x, i) => (p.f[i] && x === '' ? FACTIONS[p.f[i]].name : x || `Stran ${i + 1}`));
-    o.oder.odpri({ obrni: stran === 1, imena: stran ? [imena[1], imena[0]] : imena, nasprotnik: '', ukaz() {}, tick, part: () => (tek ? Math.min(1, tek.acc * TPS / 1000) : 1), stoji: () => true, prosiPavzo: pavza }, tek.st);
+    o.oder.odpri({ obrni: stran === 1, imena: stran ? [imena[1], imena[0]] : imena, nasprotnik: '', ukaz() {}, tick, part: () => (tek ? Math.min(1, tek.acc * TPS / 1000) : 1), stoji: () => true, miruje: () => !tek || tek.stoji, prosiPavzo: pavza }, tek.st);
   }
   function tick() {
     if (!tek) return; const t = performance.now(), dt = Math.min(500, t - tek.last), k = tek; k.last = t;

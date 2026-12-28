@@ -1,13 +1,13 @@
 # Pregled zvoka — kje pomaga AI (Codex)
 
-Preizkus 27. 12. 2026 (codex-cli 0.180.0, račun Plus). Stanje: **preizkušeno, v nobeni igri še ni uporabljeno.**
+Preizkus 27. 12. 2026 (codex-cli 0.180.0, račun Plus). Stanje: **prva igra je Lane wars (28. 12. 2026), orodje je `tools/zvok.mjs`.**
 
 ## Kaj zna
 
 - Vgrajeno orodje »Sound« (`sound.generate_audio`), izšlo 23.–24. 12. 2026. **Deluje tudi z `codex exec`**, enako kot slike.
 - Učinki, ambient, instrumentalna glasba in govor, do 180 s na klic. Brez petja; govornega dela nismo preizkusili (tudi slovenščine ne).
 - Vrne WAV: stereo, 48 kHz, 16 bit, natanko naročena dolžina.
-- OpenAI ga v pomoči predstavlja tudi za igre. V posnetkih je po poročanju medijev neslišen vodni žig (SynthID). Pogojev uporabe nismo prebrali.
+- OpenAI ga v pomoči predstavlja tudi za igre. V posnetkih je po poročanju medijev neslišen vodni žig (SynthID); uradna pomoč ga ne omenja.
 
 ## Izmerjena poraba (5-urno okno, števec kaže samo cele odstotke)
 
@@ -26,6 +26,18 @@ Preizkus 27. 12. 2026 (codex-cli 0.180.0, račun Plus). Stanje: **preizkušeno, 
 - Napaka je ±1 % na vrstico. Števec se osveži z zamikom, zato je poraba serije vidna šele ob naslednjem zagonu.
 - Ne vemo, ali ima zvok še svojo ločeno omejitev; nanjo nismo naleteli.
 
+### Lane wars, 28. 12. 2026 (prava igra)
+
+| Zagon | Posnetkov | Čas | Števec 5 h po zagonu |
+|---|---:|---:|---:|
+| srednji vek: skladba in 7 učinkov | 8 | 2,4 min | 1 % |
+| 5 skladb po 66 s | 5 | 2,7 min | 3 % |
+| 11 orožij | 11 | 2,8 min | 4 % |
+| 10 posebnih napadov in dogodkov | 10 | 3,1 min | 5 % |
+| ponovitev dveh (čreda, salva) | 2 | 1,3 min | 6 % |
+
+**Cela igra: 34 posnetkov, 5 zagonov, ~6 % 5-urnega okna in ~1 % tedna**, po stiskanju 4,2 MB. Ponoviti je bilo treba 2 od 34.
+
 ## Kakovost (izmerjeno, ne poslušano; ocena je uporabnikova)
 
 - Nič ni odrezano (vrhovi 0,29–0,74), glasnost med posnetki pa niha, zato jo je treba izenačiti.
@@ -33,11 +45,25 @@ Preizkus 27. 12. 2026 (codex-cli 0.180.0, račun Plus). Stanje: **preizkušeno, 
 - **Učinki imajo na začetku 25–256 ms tišine.** Pred uporabo jo obreži, sicer zvok zamuja za dogodkom.
 - Prvi vtis uporabnika po 10-sekundnem vzorcu: »to je dejansko sick«.
 
-## Pred prvo uporabo je treba rešiti
+## Orodje in obdelava
 
-1. **Stiskanje.** WAV ima 11,5 MB na minuto, za splet ga je treba pretvoriti (pri ~96 kb/s približno 0,7 MB na minuto). Na računalniku ni ffmpeg.
-2. **Orodje** po vzoru `tools/art.mjs`: seznam, prompti, zagon, manifest, obrez tišine, izenačitev glasnosti, poraba, pregled v Orodjarni.
-3. **Pravila kot pri slikah:** sedanji zvok iz kode ostane rezerva, glasba se naloži šele ob predvajanju, vir v `CREDITS.md`.
+`node tools/zvok.mjs <ukaz> <igra>` (opis na vrhu datoteke), seznam v `games/<id>/zvok/zvok.config.js`, vzorec `games/lane-wars/zvok/`.
+
+1. `run <igra> --ids a,b` naroči skupino in jo obdela. Ko zmanjka porabe, se konča z izhodom 3; isti ukaz pozneje nadaljuje.
+2. `obdelaj` obreže tišino, izenači glasnost (BS.1770), sklene zanko, stisne v ogg (Vorbis, ~80 kb/s za glasbo) in izpiše opozorila. Surovi WAV ostanejo v `.zvok/` (ni v gitu), zato nova obdelava ne potrebuje novega naročila.
+3. Uporabnik posluša na `tools/zvok/pregled.html?igra=<id>` (posnetek, dosedanji zvok, samo spoj zanke), nato `review <id> ok` ali `popravi "opomba"`.
+
+- **ffmpeg:** `winget install Gyan.FFmpeg.Essentials` (nameščen 28. 12. 2026, 113 MB). Brez njega `poskus` omogoči poslušanje v lokalni igri.
+- **Zanke:** za ~60 s naroči 66 s s stalnim tempom (BPM), brez uvoda in konca. Codex tempo drži: vseh šest zank je po obdelavi dolgih celo število taktov.
+- **Zaporedij v enem posnetku ne naročaj** (»trije žvižgi«): dobili smo enega. Naroči en zvok in ga v igri ponovi.
+- **Trajanje:** daljši učinki se radi končajo prej (čreda po 2,6 s namesto 4 s). Naroči sekundo ali dve več in nastavi `najvec`.
+
+## Pogoji uporabe (preverjeno 28. 12. 2026)
+
+- [Pogoji za EU](https://openai.com/policies/eu-terms-of-use/) (posodobljeni 16. 1. 2026): rezultat pripada uporabniku, kolikor dopušča zakon; ni nujno edinstven. Prepovedano je trditi, da ga je naredil človek. Prepovedi objave ali komercialne rabe rezultatov ni.
+- [Pogoji storitev](https://openai.com/policies/service-terms/) (14. 12. 2026): samo za nekomercialno rabo je izrecno le zvok glasovnih pogovorov ChatGPT Voice. Ustvarjenih učinkov in glasbe ne omenjajo posebej; to je naša razlaga, ne pravno mnenje. Pred uporabo **govora** pogoje preveri znova.
+- [Pomoč o ustvarjanju zvoka](https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex): glasba je instrumentalna, brez petja in brez sloga določenega izvajalca; o objavi ne pove ničesar.
+- Zato v `CREDITS.md` vedno piše, da je zvok ustvarjen z AI.
 
 ## Navodilo, ki deluje
 
@@ -61,8 +87,8 @@ Stanje: ✅ narejeno · ⬜ odprto (ob izvedbi dopiši commit). **Vrednost** = k
 
 | # | Stanje | Kaj | Igra | Datotek | MB | Vrednost | Delo | Zakaj |
 |---|:---:|---|---|---:|---:|---|---|---|
-| 0 | ⬜ | Skupno orodje za zvok | vse | – | – | pogoj | srednje | Seznam, prompti, zagon, obrez, glasnost, stiskanje, manifest, pregled v Orodjarni. Naredi se s prvo igro. |
-| 1 | ⬜ | Glasba za meni in 5 dob, orožja, posebni napadi, dogodki | Lane wars | 6 + 27 | ~5 | visoka | srednje | Glasbe nima, vsi učinki so iz sinteze. Vsaka doba dobi svoj značaj. Seznam: [načrt](prompts/lane-wars/NACRT.md), »Zvok za fazo 10«. |
+| 0 | ✅ | Skupno orodje za zvok | vse | – | – | pogoj | srednje | Seznam, prompti, zagon, obrez, glasnost, stiskanje, manifest, pregled v Orodjarni. Naredi se s prvo igro. |
+| 1 | ✅ | Glasba za meni in 5 dob, orožja, posebni napadi, dogodki | Lane wars | 6 + 28 | 4,2 | visoka | srednje | Glasbe nima, vsi učinki so iz sinteze. Vsaka doba dobi svoj značaj. Seznam: [načrt](prompts/lane-wars/NACRT.md), »Zvok za fazo 10«. |
 | 2 | ⬜ | Glasba po temah (najprej vrt, kuhinja, tovarna, led, nebo, arena) | Krogla, Hrčkova dirka, Rušilec | 6 + 0 | ~4 | visoka | majhno | Vse tri igre uporabljajo isti modul (`krogla/audio.js`): kratek vzorec osmih not v treh lestvicah za vse proge. Ena sprememba izboljša tri igre. |
 | 3 | ⬜ | Publika (šum, vzklik, razočaranje), kravji zvonci, veter, smuči, pristanek; glasba v meniju | Smučarski skoki | 1 + ~10 | ~1,5 | visoka | srednje | Vzdušje prizorišča je bistvo igre, publika in veter pa sta zdaj oblikovan šum. Višina vetra in smuči sledi hitrosti, zato morata biti posnetka zanki s spremenljivo hitrostjo. |
 | 4 | ⬜ | Morje v ozadju, strel, pljusk, zadetek, potop, torpedo, meteor; glasba za dvoboj | Potapljanje ladjic | 2 + ~12 | ~2 | visoka | majhno | Brez glasbe in brez datotek; zvoki so kratki in ločeni, zato jih je lahko zamenjati. |
@@ -76,7 +102,7 @@ Stanje: ✅ narejeno · ⬜ odprto (ob izvedbi dopiši commit). **Vrednost** = k
 | 12 | ⬜ | Glasba svetov in šefov | Alu obramba | 3–5 + 0 | ~3 | nizka–srednja | majhno | Ima glasbo iz kode s stopnjevanjem in 23 posnetkov. Stopnjevanje je treba ohraniti, kar je s posnetki težje. |
 | 13 | ⬜ | Podlaga in jackpot fanfare | Kazino | 1 + ~3 | ~1 | nizka–srednja | majhno | Učinki so Kenney in delujejo; manjka samo podlaga. |
 
-**Predlagani sklopi:** 0 + 1 (orodje in Lane wars) → 2 (tri igre z eno spremembo) → 3 + 4 → 5–8 (igre brez glasbe) → ostalo po želji.
+**Predlagani sklopi:** 0 + 1 ✅ (orodje in Lane wars) → 2 (tri igre z eno spremembo) → 3 + 4 → 5–8 (igre brez glasbe) → ostalo po želji.
 
 ## Kjer AI zvok ne pomaga
 
@@ -102,5 +128,4 @@ V promptu nove igre se odloči tudi o AI zvoku: katere skladbe in učinki, rezer
 ## Ocena porabe za celoto
 
 Točke 1–13: približno 30–40 skladb in 80–85 učinkov, skupaj ~25–30 MB (naloži se samo zvok igre, ki jo igralec odpre). Ob ~3 skladbah ali
-~8–10 učinkih na zagon je to 20–25 zagonov, torej **~20–40 % enega 5-urnega okna** brez ponovitev; s popravki računaj na eno okno.
-Ocena je iz treh meritev, zato jo po prvi igri popravi.
+~8–10 učinkih na zagon je to 20–25 zagonov. Lane wars je za 34 posnetkov porabila ~6 % okna, torej za celoto računaj **~20–30 % enega 5-urnega okna** s popravki vred.

@@ -4495,3 +4495,10 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Osnovne številke in hash `93bf01db` so nespremenjeni, sprememb baze ni. Meritve parov, odstopanja in kaj ni preverjeno (tudi dvoboj prek pravega Supabasea): dnevnik v `prompts/lane-wars/NACRT.md`.
 - Vsi testi repoja: 1568 od 1569; edini padec je znana časovna meja največje karte v Aluminijadi (203 ms, meja 150), ki posebej pognana uspe.
 - Naslednje: faza 10 (zvok) ali 10b (vodič in kozmetika).
+
+## Lane wars: glasba in posnetki zvokov (faza 10, 28. 12. 2026)
+
+- Skupno orodje za AI zvok `tools/zvok.mjs` (seznam, naročilo Codexu, obdelava, stiskanje z ffmpeg, manifest, meritve) in stran za poslušanje `tools/zvok/pregled.html`; uporabno tudi za druge igre. `tools/art.mjs` in `tools/zvok.mjs` si delita `tools/lib/codex.mjs`.
+- Lane wars ima 6 skladb (meni in pet dob, s prelivom ob novi dobi) in 28 posnetkov učinkov, skupaj 4,2 MB. Brez datoteke ali ob izbiri »klasični« igra dosedanja sinteza. V »Več možnosti« sta stikalo in glasnost glasbe, glasnost učinkov ter izbira zvoka.
+- Hash `93bf01db` je nespremenjen. Meritve, odstopanja in kaj ni preverjeno: dnevnik v `prompts/lane-wars/NACRT.md`; poraba in pogoji uporabe: `PREGLED-ZVOKA.md`.
+- Naslednje: faza 10b (vodič, priročnik in kozmetika).

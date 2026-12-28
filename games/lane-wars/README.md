@@ -15,6 +15,8 @@ Pravila, odločitve in dnevnik ravnovesja: [`prompts/lane-wars/NACRT.md`](../../
   AI in merilni igralec izbirata stezo z `laneView` in `chooseLane` (`ai.js`); na eni stezi AI ne sme porabiti nobenega dodatnega naključnega števila. V izrisu ima vsaka steza svojo višino tal (`steze[l].gy`), `gy` je višina baze.
 - **Izris:** vse risbe gredo skozi `sprites.js` (`createSprites().unit/base/tower` vrne sličico, `icon` sliko za gumb); to je klasična grafika in rezerva, kadar slike ni. Učinki, pasice in zvoki berejo samo dogodke simulacije,
   stanja ne spreminjajo. Moja stran je svetla s polnimi znaki, nasprotnikova temna z obrobljenimi, zato se ločita tudi v sivinah. `prefers-reduced-motion` izklopi stresljaj in zaustavitev ter zmanjša število delcev.
+- **Zvok** (`audio.js`, `glasba.js`): `play(ime)` zaigra posnetek iz `sounds/`, če je naložen, sicer istoimensko sintezo; omejitvi `GAP` in `VOICES` veljata za oba, glasnost posnetkov je v `DB`. Glasbo vsako sličico določi `zaigraj()` v `game.js` (meni ali doba strani 0); največ dve skladbi v pomnilniku.
+  Seznam in navodila za Codex so v `zvok/zvok.config.js`, ukazi v `tools/zvok.mjs`, poslušanje na `tools/zvok/pregled.html?igra=lane-wars`. Nov učinek: ime v `SOUND` (rezerva), vnos na seznam, vrstica v `DB`.
 - **Naslikani liki** (`art/`): Codex nariše list z deli, izrezi in sklepi so v `art/liki.js` (stolpi: `art/stolpi.js`), opisi za risanje v `art/opisi.js`. Gib določa tip enote (`TIP` v `gibi.js`: sekač, puška, lok, met, ščit, jezdec, top, vozilo, mech), ne posamezna enota.
   Nova enota: opis, slika, vnos v `LIKI`, tip in vrstica v `HOJA` ter `NAPAD`; nato pregled v `art/pregled.html?doba=1…5` (`?ljudstvo=gorjani`, `?lik=<id>`, v konzoli `trak('hoja', 0, 60, 12)` pokaže zaporedne sličice). Ikone gumbov nastanejo iz istih delov. Nastavitev »Grafika« preklopi na klasično.
 - **Naložbe:** kovačnica (`smith`) spremeni `s.def` prek `smithed()`, zato vsi berejo številke z `unitOf`; rudnik (`mine`) velja do 5:00. **Spremembe pravil** za eno stran: samo pravila iz `SIDE_RULES` v `mods.js`, v simulaciji jih beri z `ruleOf(s, …)`, ne iz `RULES`.
@@ -31,13 +33,13 @@ Pravila, odločitve in dnevnik ravnovesja: [`prompts/lane-wars/NACRT.md`](../../
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (38 modulov, 4314 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 4424 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs lane-wars`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
 |---|---|---|---|
 | `ai.js` | 171 | AI kot generator ukazov; osebnost (napadalec, zbiralec, stolpar) je ločena od težavnosti (lahko, srednje, tezko). | `PERSONAS`, `LEVELS`, `value`, `specialHits`, `VIEW`, `laneView` … (+3) |
-| `audio.js` | 83 | zvoki iz WebAudio sinteze po orožjih in dobah, s skupno glasnostjo, omejitvijo hkratnih glasov in utišanjem (glasba pride v fazi 10). | `createAudio` |
+| `audio.js` | 125 | zvoki po orožjih in dobah: posnetek iz sounds/, če je naložen, sicer WebAudio sinteza; omejitev hkratnih glasov, glasnosti, utišanje in glasba … | `posnetekZa`, `createAudio` |
 | `balance.js` | 118 | vse številke pravil, enot, stolpov, posebnih napadov in dob ter lastnosti enot (traits). | `TPS`, `G`, `sec`, `RULES`, `BEATS`, `BEATEN_BY` … (+5) |
 | `buildings.js` | 58 | risbe baz petih dob in desetih stolpov; kliče jih samo sprites.js, ki jim doda obrobo in predpomnilnik. | `createBuildings` |
 | `campaign.js` | 73 | pravila kampanje brez vmesnika: pogoji zvezdic, odklepanje, zapis napredka in združevanje dveh naprav. | `ZVEZDICE`, `starText`, `starState`, `starsOf`, `count`, `MAX_LOSS` … (+11) |
@@ -48,9 +50,10 @@ Ustvarjeno iz komentarjev na vrhu modulov (38 modulov, 4314 vrstic). Preberi to,
 | `dvoboj.js` | 215 | zasloni in potek dvoboja: vstop, soba, izbira ljudstva, začetek in vrnitev v partijo, plošče med igro (pavza, odhod, emoti, predaja), izid niza. | `createDvoboj` |
 | `factions.js` | 23 | tri ljudstva kot podatki (slog, bonusi kot spremembe pravil, svoje enote, znak in barva); številke enot so v balance.js. | `FACTIONS`, `FACTION_IDS` |
 | `fx.js` | 85 | vizualni učinki na stezi (izstrelki po orožjih, eksplozije, dim, iskre, prah, številke, padci); samo prikaz, naključje je tu dovoljeno. | `STYLE`, `createFx` |
-| `game.js` | 367 | vstop (hub, meni, izbira težavnosti in zemljevida, kartica nasprotnika), zanka s pavzo in ×1/×2, konec igre z rezultati, potek kampanje, oder za … | — |
+| `game.js` | 390 | vstop (hub, meni, izbira težavnosti in zemljevida, kartica nasprotnika), zanka s pavzo in ×1/×2, konec igre z rezultati, potek kampanje, oder za … | — |
 | `gibalec.js` | 43 | izbira giba za vsako enoto (hoja po prevoženi poti, mirovanje, napad po napovedi udarca, padec) in mehki prehodi med njimi. | `createGibalec` |
 | `gibi.js` | 194 | gibi likov iz delov kot čista logika (hoja brez drsenja, mirovanje, napad z udarcem ob času 0, padec) in napoved udarca iz stanja simulacije. | `kljuci`, `zmes`, `kolk`, `noga`, `TIP`, `HOJA` … (+13) |
+| `glasba.js` | 45 | predvajalnik zank (meni in doba): naloži šele, ko skladbo igra, preliv ob menjavi, naslednja doba vnaprej, v pomnilniku največ dve skladbi. | `DOBE`, `skladba`, `createGlasba` |
 | `hints.js` | 41 | največ pet kratkih namigov ob pravem trenutku prve partije (enota, protiukrep, stolp, nova doba, posebni napad); poln vodič pride v fazi 10. | `HINTS`, `createHints` |
 | `kampanja.js` | 67 | zasloni kampanje: zemljevid poti čez dobe, list bitke, vrstica s ciljem in zvezdicami med bojem, vsebina konca bitke. | `zvezde`, `povzetekKampanje`, `zemljevid`, `listBitke`, `createCilj`, `konecBitke` |
 | `liga.js` | 15 | liga tedna (čista logika): točke dvoboja, prvih 10 dvobojev v tednu, preverjanje zapisa in združevanje dveh naprav; shramba je v cloud.js. | `NAJVEC`, `tockeZa`, `preveriTeden`, `zdruziTedna`, `sestevek` |
@@ -75,6 +78,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (38 modulov, 4314 vrstic). Preberi to,
 | `ui-bar.js` | 153 | vmesnik med igro: zgornja vrstica, zlato in izkušnje, gumbi enot z razlogom, vrsta, stolpi, kovačnica in rudnik, nova doba, posebni napad, podatki … | `createBar` |
 | `znaki.js` | 46 | ikone vmesnika v SVG (kovanec, izkušnje, zvok, pavza, krona elite) in ščit z znakom dobe; debela temna obroba kot pri likih. | `KOVANEC`, `IZKUSNJE`, `KRONA`, `znakLjudstva`, `ZVEZDA`, `PAVZA` … (+13) |
 
-**Testi:** `tests/lane-wars-drevo.js`, `tests/lane-wars-dvoboj.js`, `tests/lane-wars-kampanja.js`, `tests/lane-wars.js` (`node tests/run-node.mjs lane-wars`).
+**Podatki:** `zvok/` (3 JSON).
+**Testi:** `tests/lane-wars-drevo.js`, `tests/lane-wars-dvoboj.js`, `tests/lane-wars-kampanja.js`, `tests/lane-wars-zvok.js`, `tests/lane-wars.js` (`node tests/run-node.mjs lane-wars`).
 **Orodja:** `tools/lane-wars-tune.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->

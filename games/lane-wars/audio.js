@@ -1,12 +1,26 @@
-// LANE WARS — audio.js: zvoki iz WebAudio sinteze po orožjih in dobah, s skupno glasnostjo, omejitvijo hkratnih glasov in utišanjem (glasba pride v fazi 10).
+// LANE WARS — audio.js: zvoki po orožjih in dobah: posnetek iz sounds/, če je naložen, sicer WebAudio sinteza; omejitev hkratnih glasov, glasnosti, utišanje in glasba (glasba.js).
+import { createGlasba } from './glasba.js';
+
 const LOUD = 1.7, SMALL = 3.2;                       // skupna glasnost in dodatek kratkim zvokom (izmerjeno: vrhovi 0,1–0,5)
+const GLASBA = 0.8;                                   // glasnost skladb ob drsniku na 100 %
 const VOICES = 14;                                    // hkratnih glasov; pomembni zvoki imajo prednost
 /** Najmanjši razmik istega zvoka v ms, da gneča ne postane šum. */
 const GAP = { udarec: 70, kamen: 80, skala: 120, puscica: 70, krogla: 80, bomba: 120, granata: 120, sled: 60, zarek: 80, mreza: 90, harpuna: 80, boom: 90, padec: 90, baza: 160, mocno: 110 };
 // akord nove dobe: vsaka doba ima svojo barvo in lestvico
 const CHORD = [[['triangle'], [147, 220, 294, 440]], [['triangle'], [196, 294, 392, 587]], [['sawtooth'], [220, 330, 440, 660]], [['square'], [196, 247, 392, 494]], [['sine'], [262, 392, 523, 988]]];
 
-export function createAudio(muted = false) {
+/** Različica posnetka: samo udarec jih ima več (les in kamen, kovina, moderno). */
+export const posnetekZa = (name, era = 0) => (name === 'udarec' ? 'udarec-' + ['les', 'kovina', 'kovina', 'moderno', 'moderno'][era] : name);
+/** Glasnost posnetkov v dB (v datotekah so vsi izenačeni): pogosti zvoki tišji, redki dogodki glasnejši, blizu glasnosti sinteze, na katero je partija uglašena. */
+const DB = { 'udarec-les': -10, 'udarec-kovina': -10, 'udarec-moderno': -10, puscica: -10, kamen: -11, sled: -12, zarek: -10, mreza: -10, harpuna: -8, krogla: -7, granata: -8, skala: -7, mocno: -7, bomba: -2, boom: -2, padec: -12, baza: -6,
+  creda: -5, olje: -6, salva: -8, topnistvo: -6, orbita: -7, elita: -5, doba: -3, zaostritev: -3, zrusi: 0, zmaga: -3, poraz: -4 };
+
+/** Posnetek ene krogle zaigra ob vsakem od treh udarcev salve, enako kot sinteza (zamiki v s). */
+const PONOVI = { salva: [0, 0.75, 1.5] };
+
+/** posnetki = manifest (sounds/index.js) ali null za samo sintezo; ucinki in glasba = glasnosti 0–1, vklop = igra posnetke namesto sinteze. */
+export function createAudio(muted = false, { posnetki = null, ucinki = 1, glasba = 0, vklop = true } = {}) {
+  const buf = new Map(); let nalagam = false, glas = null;      // buf: id → AudioBuffer ali null (ni se naložil)
   let ac = null, out = null, hiss = null, live = 0, amp = 1;
   const last = {};
   function wake() {
@@ -14,11 +28,25 @@ export function createAudio(muted = false) {
       if (!ac) {
         ac = new (window.AudioContext || window.webkitAudioContext)();
         const comp = ac.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 6;
-        out = ac.createGain(); out.gain.value = LOUD; out.connect(comp).connect(ac.destination);
+        out = ac.createGain(); out.gain.value = muted ? 0 : LOUD * ucinki; out.connect(comp).connect(ac.destination);
         hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       }
       if (ac.state === 'suspended') ac.resume();
+      naloziUcinke();
     } catch { ac = null; }
+  }
+  const nalozi = async (id) => { const p = posnetki[id], r = await fetch(new URL(`sounds/${p.f}?v=${p.v}`, import.meta.url)); if (!r.ok) throw new Error(String(r.status)); return ac.decodeAudioData(await r.arrayBuffer()); };
+  /** Učinki se naložijo eden za drugim ob prvem dotiku; dokler posnetka ni ali se ne naloži, igra sinteza. */
+  async function naloziUcinke() {
+    if (!posnetki || !vklop || muted || !ucinki || nalagam) return; nalagam = true;
+    for (const id of Object.keys(posnetki)) if (!posnetki[id].zanka && !buf.has(id)) buf.set(id, await nalozi(id).catch(() => null));
+    nalagam = false;
+  }
+  function posnetek(b, id, pan, pogost, zamik = 0) {
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 10 ** ((DB[id] ?? -6) / 20); live++;
+    if (pogost) s.playbackRate.value = 0.95 + Math.random() * 0.1;                          // isti posnetek se v gneči ne ponavlja na las enako
+    let n = s.connect(g); if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; n = n.connect(p); }
+    n.connect(out); s.start(ac.currentTime + zamik); s.onended = () => { live--; g.disconnect(); };
   }
   function voice(src, dur, vol, delay, pan, mid) {
     const t = ac.currentTime + delay, g = ac.createGain(); live++;
@@ -66,17 +94,31 @@ export function createAudio(muted = false) {
     poraz: () => { [330, 277, 220, 165].forEach((f, i) => tone('triangle', f, f * 0.97, 0.55, 0.13, i * 0.22)); },
   };
 
+  const nivo = () => { if (out) { out.gain.value = muted ? 0 : LOUD * ucinki; naloziUcinke(); } };
+
   return {
     wake,
     get muted() { return muted; },
-    set muted(v) { muted = v; if (out) out.gain.value = v ? 0 : LOUD; },
+    set muted(v) { muted = v; nivo(); },
+    /** Glasnosti 0–1 in izbira posnetki / sinteza. */
+    nastavi(o) { if ('ucinki' in o) ucinki = o.ucinki; if ('glasba' in o) glasba = o.glasba; if ('vklop' in o) vklop = o.vklop; nivo(); },
+    /** Vsako sličico: katera skladba naj igra (glasba.js); izklopljena ali utišana glasba ne naloži ničesar. */
+    glasba(id, o = {}) {
+      if (!posnetki || !ac || ac.state !== 'running') return;
+      if (muted || !glasba) { glas?.izklopi(); return; }
+      glas ||= createGlasba({ ac, izhod: ac.destination, seznam: posnetki, nalozi }); glas.osvezi(id, { ...o, glasnost: glasba * GLASBA });
+    },
+    get stanje() { return { glasba: glas?.igra || null, skladb: glas?.vPomnilniku || 0, posnetkov: [...buf.values()].filter(Boolean).length }; },
     get voices() { return live; },
+    imena: Object.keys(SOUND),
     /** name iz SOUND; pan −1…1; pogosti zvoki (GAP) se v gneči preskočijo. */
     play(name, pan = 0, era = 0) {
       if (muted || !ac || ac.state !== 'running' || !SOUND[name]) return false;
       const now = performance.now(), gap = GAP[name];
       if (gap && (now - (last[name] || -1e9) < gap || live >= VOICES)) return false;
-      last[name] = now; amp = gap || name === 'klik' || name === 'nakup' || name === 'ne' || name === 'alarm' ? SMALL : 1; SOUND[name](Math.max(-0.7, Math.min(0.7, pan)), era); return true;
+      last[name] = now; amp = gap || name === 'klik' || name === 'nakup' || name === 'ne' || name === 'alarm' ? SMALL : 1; const p = Math.max(-0.7, Math.min(0.7, pan)), id = posnetekZa(name, era), b = vklop && buf.get(id);
+      if (b) for (const z of PONOVI[id] || [0]) posnetek(b, id, p, !!gap, z); else SOUND[name](p, era);
+      return true;
     },
   };
 }

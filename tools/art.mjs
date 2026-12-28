@@ -18,8 +18,10 @@
 //  Zgornji del (brez node: uvozov) je čista logika in ga testi uvažajo tudi v brskalniku.
 // =====================================================================
 
+import { LIMIT_RE, parseUsage, usageText, zazeniCodex, porabaOd } from './lib/codex.mjs';
+export { LIMIT_RE, parseUsage, usageText };
+
 export const EXT = /^([a-z0-9-]+)\.(webp|png|jpe?g)$/;
-export const LIMIT_RE = /usage limit|rate.?limit|quota|limit (reached|exceeded)|too many requests|\b429\b|try again (in|at|later)/i;
 
 /** Širina in višina iz glave slike (WebP, PNG, JPEG) ali null. b: Buffer. */
 export function imageSize(b) {
@@ -130,21 +132,6 @@ export function codexPrompt(cfg, items, review = {}) {
   return lines.join('\n');
 }
 
-/** Zadnje stanje porabe iz dnevnika seje Codexa (JSONL): { h5, week, reset } ali null. */
-export function parseUsage(text) {
-  const all = [...text.matchAll(/"rate_limits":\{.*?"primary":\{"used_percent":([\d.]+),"window_minutes":(\d+),"resets_at":(\d+)\}(?:,"secondary":\{"used_percent":([\d.]+))?/g)];
-  if (!all.length) return null;
-  const m = all[all.length - 1];
-  return { h5: +m[1], week: m[4] != null ? +m[4] : null, reset: new Date(+m[3] * 1000).toISOString() };
-}
-
-/** »5 h: 12 % · teden: 3 % · ponastavitev 14:05« */
-export function usageText(u) {
-  if (!u) return 'poraba ni znana';
-  const t = new Date(u.reset).toLocaleTimeString('sl-SI', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Ljubljana' });
-  return `5 h: ${u.h5} %${u.week != null ? ` · teden: ${u.week} %` : ''} · ponastavitev ${t}`;
-}
-
 const ST_LABEL = { ok: '✅ ok', pregled: '👀 za pregled', popravi: '🔁 popravi', manjka: '⬜ manjka' };
 
 /** STATUS.md */
@@ -201,7 +188,6 @@ export function promptsMarkdown(cfg, items, how) {
 export async function cli(argv) {
   const fs = await import('node:fs/promises');
   const { createHash } = await import('node:crypto');
-  const { spawn } = await import('node:child_process');
   const os = await import('node:os');
   const path = await import('node:path');
   const { fileURLToPath } = await import('node:url');
@@ -300,31 +286,14 @@ export async function cli(argv) {
       N.stanje({ slike, n: slike.filter(x => x.p).length, zdaj: slike.find(x => !x.p)?.ime || 'zaključevanje' });
     };
     poglej(); const ura = setInterval(poglej, 3000);
-    const out = await new Promise((resolve) => {
-      const p = spawn('codex', ['exec', '-s', 'workspace-write', '-C', rootDir, '-o', last, '-'], { shell: process.platform === 'win32', stdio: ['pipe', 'pipe', 'pipe'] });
-      let log = '';
-      p.stdout.on('data', d => { log += d; process.stdout.write(d); });
-      p.stderr.on('data', d => { log += d; process.stderr.write(d); });
-      p.on('error', e => resolve({ code: -1, log: log + '\n' + e.message }));
-      p.on('close', code => resolve({ code, log }));
-      p.stdin.end(prompt);
-    });
+    const out = await zazeniCodex({ dir: rootDir, prompt, last });
     clearInterval(ura); await poglej();
     const after = (await manifest(true)).images;
     const done = pick.filter(it => after[it.id] && after[it.id].v !== before[it.id]?.v).map(it => it.id);
     const missing = pick.map(it => it.id).filter(id => !done.includes(id));
     const report = await fs.readFile(last, 'utf8').catch(() => '');
     const limit = LIMIT_RE.test(out.log);
-    // poraba: Codex jo zapiše v dnevnik seje (~/.codex/sessions/…/rollout-*.jsonl) — branje ne stane nič
-    let usage = null;
-    try {
-      const sess = path.join(os.homedir(), '.codex', 'sessions');
-      const files = [];
-      const visit = async d => { for (const e of await fs.readdir(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) await visit(p); else if (e.name.endsWith('.jsonl')) { const st = await fs.stat(p); if (st.mtimeMs >= t0) files.push([st.mtimeMs, p]); } } };
-      await visit(sess);
-      files.sort((a, b) => b[0] - a[0]);
-      for (const [, p] of files) { usage = parseUsage(await fs.readFile(p, 'utf8')); if (usage) break; }
-    } catch { /* ni dnevnika — poraba ostane neznana */ }
+    const usage = await porabaOd(t0);
     const result = !missing.length ? 'vse narejeno' : limit ? 'ustavljeno: zmanjkalo porabe Codexa' : out.code ? `napaka (izhod ${out.code})` : 'delno narejeno';
     const runs = await readJson(runsUrl, []);
     runs.push({ t: new Date().toISOString().slice(0, 16).replace('T', ' '), asked: pick.map(it => it.id), done, missing, result, min: Math.round((Date.now() - t0) / 60000), ...(usage ? { usage } : {}) });

@@ -1,6 +1,6 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **12/14**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b), ravnovesje (04c), vmesnik (04d), zemljevidi z več stezami (05), ljudstva (06), kampanja s 25 bitkami (07), drevo znanja (08) in dvoboj s posnetki in ligo (09) so narejeni, osnovne številke so zamrznjene. **Od sklopa 4 je izvedena faza 09; ostaneta 10 (zvok) in 10b (vodič in kozmetika), vrstni red izbere uporabnik.**
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **13/14**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b), ravnovesje (04c), vmesnik (04d), zemljevidi z več stezami (05), ljudstva (06), kampanja s 25 bitkami (07), drevo znanja (08), dvoboj s posnetki in ligo (09) ter glasba in posnetki zvokov (10) so narejeni, osnovne številke so zamrznjene. **Ostane samo 10b (vodič in kozmetika).**
 > Napisani so prompti za faze 01–04d (izvedeni) in sklop 3 (05–08, uporabnik je 27. 12. 2026 potrdil celoten obseg). Sklop 4 (09, 10, 10b) je napisan 28. 12. 2026; 09 je izveden.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
@@ -98,7 +98,7 @@ dobe, ne vse. Vsaka doba ima dva stolpa: hiter in šibek ter počasen z območje
 | `render.js`, `sprites.js`, `ui-bar.js`, `game.js` | izris, gumbi, zanka, vstop | 02 (osnovno) | 03, 04b, 10 |
 | `scene.js`, `buildings.js`, `fx.js` | ozadja, baze in stolpi, učinki | 03 | 04b, 10 |
 | `moments.js`, `hints.js`, `stats.js` | pasice in zvoki dogodkov, namigi, števci partije | 03 | 04, 10 |
-| `audio.js` | WebAudio sinteza | 03 | 10 |
+| `audio.js`, `glasba.js` | posnetki z rezervo iz sinteze; zanke glasbe po dobah | 03, 10 | — |
 | `daily.js`, `cloud.js` | dnevni izziv; napredek online prek `shared/progress.js` | 04 | 05–08 |
 | `maps.js` | zemljevidi s stezami in zastavo | 05 | 07 |
 | `factions.js` | ljudstva: bonusi (`mods`) in unikatne enote | 06 | 07 |
@@ -143,7 +143,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | 08 | [drevo](08-drevo.md) | Znanje iz zvezdic, 3 veje, samo kampanja in igra proti AI | 07 | kampanja zmagljiva tudi brez drevesa | ✅ | `612eb23` |
 | **Sklop 4: družba in dokončanje** | | | | | | |
 | 09 | [dvoboj 1v1](09-dvoboj.md) | lockstep, gledalci, pošteni pari ljudstev, posnetki, liga tedna | 06 | dvoboj v dveh oknih, 0 razhajanj | ✅ | `7e3549f`, `23a964a`, `3e76f16`, zaključni commit |
-| 10 | [zvok](10-zvok.md) | skupno orodje za AI zvok ([pregled](../../PREGLED-ZVOKA.md)), glasba za meni in dobe, 28 učinkov | 07 | igra s posnetki in brez njih enako igralna | ⬜ | |
+| 10 | [zvok](10-zvok.md) | skupno orodje za AI zvok ([pregled](../../PREGLED-ZVOKA.md)), glasba za meni in dobe, 28 učinkov | 07 | igra s posnetki in brez njih enako igralna | ✅ | commit »… faza 10« |
 | 10b | [vodič, priročnik, kozmetika](10b-vodic-kozmetika.md) | vodena prva partija, podatki o enotah, praporji in učinki dob v trgovini | 07 (kozmetika bolje po 09) | nov igralec odigra vodič brez pomoči | ⬜ | |
 
 Faze 05–08 posegajo v iste datoteke, zato tečejo po vrsti. Faze 09, 10 in 10b so po vsebini neodvisne, vse pa spreminjajo `game.js`, zato tečejo ena za drugo; vrstni red izbere uporabnik.
@@ -652,3 +652,12 @@ Predvidena poraba Codexa: 3–6 % 5-urnega okna. Uporabnik najprej potrdi eno do
   - **Poraba omrežja** (izračun, ne meritev): host pošlje 10 paketov na sekundo, dvoboj s `self: true` torej okrog 30 sporočil na sekundo, vsak gledalec še okrog 10. Trije sočasni dvoboji so že blizu skupne meje 100/s; ukrepi so v `POPRAVKI.md`, »Portal«.
   - **Ni preverjeno:** dvoboj prek pravega Supabasea in med dvema napravama, oddaja v ligo in shranjevanje na strežniku, pravi telefon, ali je dvoboj zabaven in pošten med ljudmi (razmerja so izmerjena s skriptnimi taktikami).
   - **Naslednje:** faza 10 (zvok) ali 10b (vodič in kozmetika), ne hkrati.
+- **28. 12. 2026 — faza 10, glasba in posnetki zvokov.** Simulacija, številke in AI so nedotaknjeni; hash je še vedno `93bf01db`.
+  - **Orodje** `tools/zvok.mjs` (ukazi kot pri slikah, dodatno `obdelaj` in `poskus`), obdelava PCM v `tools/lib/pcm.mjs`, skupni zagon Codexa in branje porabe v `tools/lib/codex.mjs` (uporablja ga tudi `art.mjs`), poslušanje na `tools/zvok/pregled.html`.
+  - **Posnetki:** 6 skladb in 28 učinkov, 4,2 MB, največja skladba 686 KB. Pet zagonov Codexa, ~6 % 5-urnega okna. Uporabnik je najprej potrdil srednji vek, nato ostalo.
+  - **Merila (izmerjeno po stiskanju):** tišina na začetku največ 3,8 ms; glasnost skladb v 0,1 dB, učinkov v 0,8 dB; skok na spoju največ 0,0006; zanke so dolge celo število taktov (22–29). Brez glasbe nobene zahteve za skladbo; v pomnilniku največ dve skladbi; manjkajoča datoteka da sintezo.
+  - **V igri** je glasnost posnetkov po imenih (`DB` v `audio.js`) nastavljena blizu izmerjene glasnosti sinteze, zato razmerja med zvoki ostanejo podobna.
+  - **Odstopanja:** nastavitev se imenuje »Zvok učinkov: posnetki / klasični« in glasbe ne izklopi, ker ima ta svoje stikalo in drsnik. Nastavitve so v »Več možnosti«, med partijo ostane samo gumb za utišanje. »Topovska salva« je en posnetek, ki ga igra ponovi trikrat, kot sinteza. Ob glasbi v pavzi ostane četrtina glasnosti.
+  - **Preverjeno v brskalniku** (375×812 in 1280×800): vseh pet dob in meni, pavza, izklop in vklop glasbe, »klasični«, bitka 2-1, dnevni izziv, dvoboj v dveh okvirih s pavzo. Okno je bilo skrito, zato je sličice poganjal časovnik.
+  - **Ni preverjeno:** pravi telefon, iPhone (če ogg ne odpre, igra sinteza), glasnost v dolgi gneči na posluh, posnetek partije z zvokom v brskalniku.
+  - **Naslednje:** faza 10b (vodič, priročnik in kozmetika).

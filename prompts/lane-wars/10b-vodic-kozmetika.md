@@ -1,6 +1,6 @@
 # Lane wars 10b — vodič, priročnik in kozmetika
 
-> **Stanje:** ⬜ čaka — predpogoj 07 ✅ (od 10 neodvisna; za kozmetiko v dvoboju je bolje po 09)
+> **Stanje:** ⬜ čaka — predpogoj 07 ✅ 09 ✅ 10 ✅, zadnja faza serije
 
 **Najprej preberi [`NACRT.md`](NACRT.md)** (pravila igre, O19, O25, dnevnika 04d in 07), zemljevid modulov v `games/lane-wars/README.md` in v `shared/README.md` razdelek »Predmeti za posamezne igre«. Če se koda razlikuje od tega prompta, velja koda; razliko zapiši v dnevnik.
 

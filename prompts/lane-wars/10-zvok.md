@@ -1,6 +1,6 @@
 # Lane wars 10 — glasba in zvok
 
-> **Stanje:** ⬜ čaka — predpogoj 07 ✅ (od 09 neodvisna; ne teci hkrati z njo, ker obe spreminjata `game.js`)
+> **Stanje:** ✅ izvedeno 28. 12. 2026 (commit »Lane wars: glasba in posnetki …, faza 10«) — izid in odstopanja: dnevnik v [`NACRT.md`](NACRT.md)
 
 **Najprej preberi [`NACRT.md`](NACRT.md)** (»Zvok za fazo 10«, O23, O24), v `CLAUDE.md` razdelek »Zvok z AI (Codex)« in [`PREGLED-ZVOKA.md`](../../PREGLED-ZVOKA.md). Vzorec za orodje je `tools/art.mjs`. Če se koda razlikuje od tega prompta, velja koda; razliko zapiši v dnevnik.
 
