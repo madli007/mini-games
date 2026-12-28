@@ -9,7 +9,7 @@ const at = (list, i) => Number.isInteger(i) && i >= 0 && i < list.length;
 export const mineLate = (st, side) => { const s = st.sides[side], n = ruleOf(s, 'mineCost')[s.mine]; return st.t + n * TPS / ruleOf(s, 'mineGain') > ruleOf(s, 'mineUntil'); };
 export const specialWait = (st, side) => Math.max(0, ruleOf(st.sides[side], 'specialCd') - (st.t - st.sides[side].specialAt));
 
-/** Ukazi: train {u, lane?} · cancel {slot} · tower {slot, k} · sell {slot} · buySlot · smith {cls} · mine · evolve · special {lane?}; vsak ima še t in side. */
+/** Ukazi: train {u, lane?} · cancel {slot} · tower {slot, k} · sell {slot} · buySlot · smith {cls} · mine · evolve · special {lane?} · predaj; vsak ima še t in side. */
 export function check(st, c) {
   if (!c || (c.side !== 0 && c.side !== 1)) return 'Neznana stran';
   if (st.over) return 'Igra je končana';
@@ -52,6 +52,7 @@ export function check(st, c) {
     case 'special':
       if (banned(s, 'napad')) return BAN + 'posebni napad ni dovoljen';
       return specialWait(st, c.side) > 0 ? 'Posebni napad se še polni' : '';
+    case 'predaj': return '';
     default: return 'Neznan ukaz';
   }
 }

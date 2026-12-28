@@ -5,6 +5,9 @@ import { resolveMods, smithed, incomeOf, unitOf, defOf, towerOf, specialOf, rule
 import { check } from './commands.js';
 import { FACTIONS } from './factions.js';
 
+/** Različica simulacije: povečaj jo ob vsaki spremembi, ki spremeni potek partije (pravila, številke, zemljevidi). Dvoboj zahteva enako na obeh straneh, posnetek starejše se ne predvaja; test jo veže na vzorčni partiji. */
+export const VERZIJA = 1;
+
 function newSide(mods = [], faction, era, tech = []) {
   if (faction) mods = [...mods, ...FACTIONS[faction].mods];
   if (tech.length) mods = [...mods, ...tech];                        // drevo znanja zadnje: velja za številke po bitki in ljudstvu
@@ -96,6 +99,9 @@ function apply(st, c, ev) {
     if (d.kind === 'dim') { const b = front(st.sides[1 - c.side].units, lane); f.x = b ? len - b.x : len >> 1; }
     st.fx.push(f);
     ev.push({ e: 'special', side: c.side, k: era.special, lane, x: f.x });
+  } else if (c.t === 'predaj') {
+    st.over = true; st.reason = 'predaja'; st.winner = 1 - c.side;
+    ev.push({ e: 'over', winner: st.winner });
   }
 }
 
@@ -139,6 +145,7 @@ export function step(st, commands = []) {
   if (st.over) return ev;
   for (const c of commands) apply(st, c, ev);
   st.t++;
+  if (st.over) return ev;                                            // predaja konča partijo takoj
   const press = pressure(st.t);
 
   for (let i = 0; i < 2; i++) {

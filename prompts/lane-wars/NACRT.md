@@ -40,11 +40,11 @@ sprožiš posebni napad in z izkušnjami odpiraš nove dobe. Od kamene dobe do v
 | O18 | **Znanje = število zvezdic**, brez posebne valute in zaslužka proti AI | načrt | nič ponavljanja lahkih partij, manj shranjevanja |
 | O19 | **Meni proti AI:** na vrhu samo težavnost, zemljevid in »Začni«; tip nasprotnika je privzeto naključen in ga pokaže kartica pred bojem; ročna izbira tipa (in v 06 ljudstev) je pod »Več možnosti« | uporabnik, 27. 12. 2026 | pet izbir pred partijo bi bilo za telefon preveč |
 | O20 | Dvoboj: igralec strani 1 vidi **zrcaljen pogled** (`pogled.js`), vsi moduli prikaza ostanejo pri »stran 0 sem jaz«; omrežje je svoj modul po vzorcu Alu obrambe, brez posega vanjo | načrt | ena čista funkcija namesto sprememb v sedmih modulih; Alu obramba je v živo |
-| O21 | Kjer par ljudstev v dvoboju ni pošten (zunaj 40–60 %), se na tistem zemljevidu igra **brez ljudstev**; številke ostanejo zamrznjene | predlog načrta, uporabnik potrdi | bonusi razmerja na Treh prelazih v fazi 06 niso premaknili |
-| O22 | Posnetki partij so **samo na napravi** (zadnjih 10) in v deljeni kodi; liga šteje prvih 10 dvobojev v tednu | predlog načrta, uporabnik potrdi | posnetek je ogled, ne napredek; meja, da lige ne odloča število partij |
+| O21 | Kjer par ljudstev v dvoboju ni pošten (zunaj 40–60 %), se na tistem zemljevidu igra **brez ljudstev**; številke ostanejo zamrznjene | uporabnik, potrjeno 28. 12. 2026 | bonusi razmerja na Treh prelazih v fazi 06 niso premaknili |
+| O22 | Posnetki partij so **samo na napravi** (zadnjih 10) in v deljeni kodi; liga šteje prvih 10 dvobojev v tednu | uporabnik, potrjeno 28. 12. 2026 | posnetek je ogled, ne napredek; meja, da lige ne odloča število partij |
 | O23 | Faza 10 je razdeljena na **10 zvok** in **10b vodič, priročnik, kozmetika** | načrt | zvok dvakrat čaka na uporabnika (kodirnik in pogoji, poslušanje) in naredi skupno orodje; vodič s tem nima skupnega dela, zato naj ne čaka |
-| O24 | Prva doba za potrditev zvoka je **srednji vek** | predlog načrta, uporabnik potrdi | meči, loki in olje pokažejo največ različnih zvokov |
-| O25 | Dodatnih slik (portreti ljudstev, pokrajine kampanje) v sklopu 4 **ni** | predlog načrta, uporabnik potrdi | enote ljudstev že imajo slike, kampanja ima svoj zemljevid; ostane med zamislimi |
+| O24 | Prva doba za potrditev zvoka je **srednji vek** | uporabnik, potrjeno 28. 12. 2026 | meči, loki in olje pokažejo največ različnih zvokov |
+| O25 | Dodatnih slik (portreti ljudstev, pokrajine kampanje) v sklopu 4 **ni** | uporabnik, potrjeno 28. 12. 2026 | enote ljudstev že imajo slike, kampanja ima svoj zemljevid; ostane med zamislimi |
 
 ## Pravila igre
 
