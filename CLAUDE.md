@@ -196,6 +196,8 @@ večkrat kompaktira in izgubi podrobnosti. Zato:
 - Kazalo in stanje vseh promptov: `prompts/README.md`. **Nov prompt:** vzemi naslednjo prosto številko iz kazala, ga takoj
   vpiši (⬜) in na vrh prompta dodaj vrstico `> **Stanje:** …`. **Po izvedbi prompta:** stanje na vrhu prompta → ✅ s commitom,
   vrstica v kazalu in oznaka pri točki v `PREDLOGI-IGER.md`. Imen datotek promptov ne spreminjaj.
+- **Effort:** ob zagonu nove seje (`start_session`) ali podagenta ravni **ne nastavljaj**, seja podeduje nastavitev; drugačna je samo, če jo
+  uporabnik izrecno pove. Vrstice »Priporočen effort« v starejših promptih in načrtih ignoriraj, v nove jih ne dodajaj.
 - **Velika serija (približno 8 ali več faz):** svoja mapa `prompts/<id>/` z `NACRT.md` in kratkimi datotekami faz; podrobne prompte piši
   sproti po sklopih 3–4 faz, ne vseh vnaprej. Negotova mehanika gre najprej v prototip (`prototypes/<id>/`); dokler igra ni za igranje,
   ostane `"soon"` in je dosegljiva samo prek povezave. Pravila: `prompts/README.md`, »Velike serije«.
