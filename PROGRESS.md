@@ -4502,3 +4502,10 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Lane wars ima 6 skladb (meni in pet dob, s prelivom ob novi dobi) in 28 posnetkov učinkov, skupaj 4,2 MB. Brez datoteke ali ob izbiri »klasični« igra dosedanja sinteza. V »Več možnosti« sta stikalo in glasnost glasbe, glasnost učinkov ter izbira zvoka.
 - Hash `93bf01db` je nespremenjen. Meritve, odstopanja in kaj ni preverjeno: dnevnik v `prompts/lane-wars/NACRT.md`; poraba in pogoji uporabe: `PREGLED-ZVOKA.md`.
 - Naslednje: faza 10b (vodič, priročnik in kozmetika).
+
+## Lane wars: vodič, priročnik in kozmetika (faza 10b, 28. 12. 2026) — serija končana (14/14)
+
+- Vodena prva partija v sedmih korakih (`vodic.js`): čas stoji, dokler igralec ne naredi prikazanega, izgubiti ni mogoče, preskoči se kadar koli; zapis je v `game_saves`, dosežek »Vajenec na steni«.
+- Priročnik (`prirocnik.js`) z vsemi 35 enotami, stolpi, posebnimi napadi, ljudstvi in pravili; številke bere iz podatkov igre. Dostopen iz menija, s pavze in v dvoboju.
+- Trgovina: 6 praporjev in 4 učinki nove dobe (`oprema.js`), samo videz; v dvoboju jih vidita tudi nasprotnik in gledalec.
+- Vsi testi 1586/1586. `balance.js` in hash `93bf01db` sta nespremenjena. **Pred objavo:** deset predmetov `lane-wars-…` iz bloka GAME_ITEMS v `schema.sql` je treba vpisati v pravo bazo (čaka potrditev uporabnika), sicer nakup na strežniku ne uspe.

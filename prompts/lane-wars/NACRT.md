@@ -1,7 +1,7 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **13/14**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b), ravnovesje (04c), vmesnik (04d), zemljevidi z več stezami (05), ljudstva (06), kampanja s 25 bitkami (07), drevo znanja (08), dvoboj s posnetki in ligo (09) ter glasba in posnetki zvokov (10) so narejeni, osnovne številke so zamrznjene. **Ostane samo 10b (vodič in kozmetika).**
-> Napisani so prompti za faze 01–04d (izvedeni) in sklop 3 (05–08, uporabnik je 27. 12. 2026 potrdil celoten obseg). Sklop 4 (09, 10, 10b) je napisan 28. 12. 2026; 09 je izveden.
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **14/14, serija je končana** (28. 12. 2026), igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b), ravnovesje (04c), vmesnik (04d), zemljevidi z več stezami (05), ljudstva (06), kampanja s 25 bitkami (07), drevo znanja (08), dvoboj s posnetki in ligo (09), glasba in posnetki zvokov (10) ter vodič, priročnik in kozmetika (10b) so narejeni, osnovne številke so zamrznjene.
+> Napisani so prompti za faze 01–04d (izvedeni) in sklop 3 (05–08, uporabnik je 27. 12. 2026 potrdil celoten obseg). Sklop 4 (09, 10, 10b) je napisan in izveden 28. 12. 2026.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -107,7 +107,7 @@ dobe, ne vse. Vsaka doba ima dva stolpa: hiter in šibek ter počasen z območje
 | `net.js`, `session.js`, `pogled.js` | lockstep, partija v sobi (odhod, pavza, prenos hosta), zrcaljen pogled strani 1 | 09 | |
 | `dvoboj.js`, `pari.js`, `liga.js` | zasloni in soba, pošteni pari in niz, liga tedna | 09 | |
 | `replay.js`, `predvajalnik.js` | posnetek in tuja koda; seznam in predvajanje | 09 | |
-| `vodic.js`, `prirocnik.js` | vodena prva partija; podatki o enotah in pravilih iz `balance.js` | 10b | |
+| `vodic.js`, `prirocnik.js` | vodena prva partija; podatki o enotah in pravilih iz `balance.js` | 10b | ✅ (še `oprema.js`: praporji in učinki nove dobe) |
 
 - **Determinizem:** 20 korakov na sekundo, celoštevilska aritmetika, naključje samo iz semena v stanju. Stanje je čist JSON. Simulacija med igro ne bere ničesar zunaj stanja.
 - **Ukazi** `{ t, side, … }`: `train(unitId, lane)`, `cancel(slot)`, `tower(slot, towerId)`, `sell(slot)`, `buySlot`, `evolve`, `special(lane)`,
@@ -144,7 +144,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | **Sklop 4: družba in dokončanje** | | | | | | |
 | 09 | [dvoboj 1v1](09-dvoboj.md) | lockstep, gledalci, pošteni pari ljudstev, posnetki, liga tedna | 06 | dvoboj v dveh oknih, 0 razhajanj | ✅ | `7e3549f`, `23a964a`, `3e76f16`, zaključni commit |
 | 10 | [zvok](10-zvok.md) | skupno orodje za AI zvok ([pregled](../../PREGLED-ZVOKA.md)), glasba za meni in dobe, 28 učinkov | 07 | igra s posnetki in brez njih enako igralna | ✅ | commit »… faza 10« |
-| 10b | [vodič, priročnik, kozmetika](10b-vodic-kozmetika.md) | vodena prva partija, podatki o enotah, praporji in učinki dob v trgovini | 07 (kozmetika bolje po 09) | nov igralec odigra vodič brez pomoči | ⬜ | |
+| 10b | [vodič, priročnik, kozmetika](10b-vodic-kozmetika.md) | vodena prva partija, podatki o enotah, praporji in učinki dob v trgovini | 07 (kozmetika bolje po 09) | nov igralec odigra vodič brez pomoči | ✅ | commit »… faza 10b« |
 
 Faze 05–08 posegajo v iste datoteke, zato tečejo po vrsti. Faze 09, 10 in 10b so po vsebini neodvisne, vse pa spreminjajo `game.js`, zato tečejo ena za drugo; vrstni red izbere uporabnik.
 
@@ -661,3 +661,11 @@ Predvidena poraba Codexa: 3–6 % 5-urnega okna. Uporabnik najprej potrdi eno do
   - **Preverjeno v brskalniku** (375×812 in 1280×800): vseh pet dob in meni, pavza, izklop in vklop glasbe, »klasični«, bitka 2-1, dnevni izziv, dvoboj v dveh okvirih s pavzo. Okno je bilo skrito, zato je sličice poganjal časovnik.
   - **Ni preverjeno:** pravi telefon, iPhone (če ogg ne odpre, igra sinteza), glasnost v dolgi gneči na posluh, posnetek partije z zvokom v brskalniku.
   - **Naslednje:** faza 10b (vodič, priročnik in kozmetika).
+- **28. 12. 2026 — faza 10b, vodič, priročnik in kozmetika. Serija je končana.** Simulacija, številke in AI so nedotaknjeni; hash je še vedno `93bf01db`.
+  - **Vodič** (`vodic.js`): sedem korakov (enota, protiukrep, stolp, nova doba, posebni napad, kovačnica, baza), čas med čakanjem stoji. Ponudi se samo novemu igralcu, gumb »Vodič« ostane v meniju. Ob koncu so tri poti: meni, kampanja, igra proti AI.
+  - **Izmerjeno s štirimi vrstami navideznih igralcev** (s štirimi sekundami branja na korak): 2–4 minute, zmaga vedno, baza nikoli pod 1200 od 1500 HP. Kdor med koraki ne naredi ničesar, potrebuje do 4,5 minute, ne more pa izgubiti.
+  - **Priročnik** (`prirocnik.js`): vseh 35 enot, 10 stolpov, 5 napadov, 3 ljudstva in pravila, vse iz podatkov igre. Odpre se v meniju, na pavzi in v dvoboju prek »•••« (tam se partija ne ustavi). Razlage lastnosti so se iz `ui-bar.js` preselile sem, da obstajajo samo enkrat.
+  - **Kozmetika** (`oprema.js`): 6 praporjev in 4 učinki nove dobe, od tega po eden brezplačen in po eden za dosežek kampanje. Cene od 60 do 650 kovancev. Nasprotnik in gledalec opremo vidita v dvoboju, AI ima vedno privzeto.
+  - **Odstopanja:** prvi osnutek vodiča je dovolil porabiti vse zlato pred kovačnico, zato korak zdaj prihrani zlato zase in dejanj ne ponudi pred njihovim korakom. Kupljeni praporji stojijo bliže stezi kot brezplačna zastavica, ker je bil drog ob robu zaslona odrezan.
+  - **Preverjeno v brskalniku** (`?offline=1`, 375×812 in 1280×800): vodič do konca, preskok in osvežitev, priročnik iz menija, s pavze in v dvoboju, nakup, oprema in garderoba, vsi praporji in učinki v slikah in klasični grafiki, dvoboj treh zavihkov z gledalcem, igra proti AI, dnevni izziv in bitka 1-1.
+  - **Ni preverjeno:** nov igralec iz mesa in krvi, pravi telefon, nakup na pravi Supabase. **Predmeti še niso v pravi bazi**: pred objavo je treba vpisati blok GAME_ITEMS iz `schema.sql` (deset vrstic `lane-wars-…`), sicer nakup na strežniku ne uspe.

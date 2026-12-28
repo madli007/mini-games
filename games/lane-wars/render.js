@@ -12,6 +12,7 @@ import { STOLPI } from './art/stolpi.js';
 import { ERAS, TPS } from './balance.js';
 import { power } from './stats.js';
 import { front, furious, netted } from './sim.js';
+import { narisiPrapor, PRIVZETO } from './oprema.js';
 
 const MS = 1000 / TPS;                                // ms na korak simulacije
 const VRH = (W, H) => (H < 330 && W >= 560 ? 56 : W >= 800 ? 70 : 104);      // koliko bojišča zgoraj prekriva vrstica z bazama (--top v game.css)
@@ -27,6 +28,7 @@ export function createView(cv, { calm = false, slike = () => true, izberi = () =
   let W = 0, H = 0, WW = 0, gy = 0, k = 1, pad = 150, cam = 0, follow = true, drag = null;
   // Steze od zgoraj navzdol: dolžina v simulaciji in višina tal; gy je višina tal pod bazo. MH = višina zemljevidka, camY = navpični premik, kadar steze ne gredo na zaslon.
   let steze = [{ len: R.length, gy: 0 }], izbrana = 0, MH = 34, camY = 0, maxY = 0, razmik = 0;
+  let oprema = [PRIVZETO, PRIVZETO];                     // kozmetika strani 0 in 1 (oprema.js), samo videz
   let shake = 0, shakeT = 0, stop = 0, lastStop = 0, hurt = [-1e9, -1e9], fallen = null, lastPuff = 0, zadnjiCas = 0, cur = null;
 
   function resize() {
@@ -125,7 +127,7 @@ export function createView(cv, { calm = false, slike = () => true, izberi = () =
       } else if (e.e === 'base') {
         if (now - hurt[e.side] > 250) quake(now, 2.5); hurt[e.side] = now; const x = e.side ? WW - 84 * k : 84 * k;
         fx.text(now, x + (Math.random() - 0.5) * 50, gy - 70 * k, '−' + e.dmg, '#ffb03a', 17); fx.spark(now, x, gy - 36 * k, '#d8c8ae', 5);
-      } else if (e.e === 'evolve') { const x = e.side ? WW - 45 * k : 45 * k; fx.pillar(now, x, 110 * k, e.side ? '#ff9a80' : '#8fd0ff'); fx.ring(now, x, gy, 230 * k, '#ffe28a', 900); quake(now, 5); }
+      } else if (e.e === 'evolve') { const x = e.side ? WW - 45 * k : 45 * k; fx.pillar(now, x, 110 * k, e.side ? '#ff9a80' : '#8fd0ff'); fx.doba(now, e.side ? WW : 0, gy, oprema[e.side].doba, e.side); fx.ring(now, x, gy, 230 * k, '#ffe28a', 900); quake(now, 5); }
       else if (e.e === 'flag') { const x = WW / 2, y = steze[e.lane].gy; fx.ring(now, x, y, 90 * k, e.side ? '#ff9a80' : '#8fd0ff', 800); fx.dust(now, x, y, 4); }
       else if (e.e === 'tower') { const [x, y] = towerAt(e.side, e.slot); fx.dust(now, x, y + 8 * k, 6); }
       else if (e.e === 'special') quake(now, 4);
@@ -139,7 +141,7 @@ export function createView(cv, { calm = false, slike = () => true, izberi = () =
     const j = !calm && now - hurt[i] < 180 ? Math.sin(now / 9) * 2.5 : 0;
     c.save(); if (gone) { c.beginPath(); c.rect(-50, -50, WW + 100, gy + 50 + 4 * k); c.clip(); }
     c.translate(x + j, gy + gone * 130 * k); c.scale(dir * k, k); if (gone) c.rotate(-0.12 * gone); const slika = slike() && lutke.baza(s.era, i); put(slika || sp.base(s.era, i));
-    line(-8, -176, -8, -206, 3, INK); c.fillStyle = COLORS[i]; c.beginPath(); c.moveTo(-8, -206); const wv = calm ? 0 : Math.sin(now / 260) * 3; c.quadraticCurveTo(10, -206 + wv, 26, -199 - wv); c.quadraticCurveTo(10, -192 + wv, -8, -190); c.fill(); c.strokeStyle = INK; c.lineWidth = 1.5; c.stroke();
+    narisiPrapor(c, oprema[i].prapor, i, calm ? 0 : now);
     if (s.faction) { c.save(); c.translate(25, -150); c.scale(dir, 1); put(sp.znak(s.faction)); c.restore(); }      // barva strani ostane na zidu in zastavi
     if (q < 0.66) crack(36, -92, 1); if (q < 0.33) { crack(4, -132, -1); crack(74, -64, 1); }
     c.restore();
@@ -334,7 +336,9 @@ export function createView(cv, { calm = false, slike = () => true, izberi = () =
   return {
     before, events, draw,
     /** Pripravi ikone enot, ki jih v partiji (še) ni, na primer za kartico ljudstva v meniju. */
-    pripraviIkone(units) { if (slike()) ikone(units); },
+    pripraviIkone(units, stolpi = []) { if (slike()) { ikone(units); for (const t of stolpi) stolp(t); } },
+    /** Kozmetika obeh strani, kot ju vidim: [moja, nasprotnikova] (opremaIz v oprema.js); null = privzeta. */
+    oprema(l) { oprema = [0, 1].map((i) => l?.[i] || PRIVZETO); },
     /** Steza, ki jo je izbral igralec; kamera spet sledi boju na njej. */
     izbrana(l) { izbrana = l; follow = true; },
     /** Igralec je preklopil med slikami in klasično grafiko. */

@@ -1,4 +1,4 @@
-// LANE WARS — hints.js: največ pet kratkih namigov ob pravem trenutku prve partije (enota, protiukrep, stolp, nova doba, posebni napad); poln vodič pride v fazi 10.
+// LANE WARS — hints.js: največ pet kratkih namigov ob pravem trenutku prve partije (enota, protiukrep, stolp, nova doba, posebni napad). Kdor opravi vodič (vodic.js), jih ne dobi.
 import { ERAS, UNITS, BEATEN_BY, G } from './balance.js';
 import { specialWait } from './commands.js';
 import { towerOf, unitsOf, banned, hasNext } from './mods.js';

@@ -39,7 +39,7 @@ body.lw-body{margin:0;min-height:0;display:flex;flex-direction:column;height:100
 #banner b{display:block;font-size:clamp(25px,6.4vw,38px);line-height:1.1;font-weight:700;letter-spacing:.5px;text-shadow:0 1px 3px #000}
 #banner span{font-size:16px;color:#dfe5ef}#banner.on{opacity:1;transform:none}
 #banner.mine b{color:#a5d9ff}#banner.theirs b{color:#ff9a80}#banner.both b{color:#ffc24d}
-#hint,#info,#pick{position:absolute;left:8px;right:8px;top:var(--top);margin:0 auto;box-sizing:border-box;display:none;background:linear-gradient(#23272ff7,#15171cf7);border:1px solid #0a0b0e;outline:1px solid var(--rob);border-radius:3px;box-shadow:0 6px 18px #0008}
+#hint,#vodic,#info,#pick{position:absolute;left:8px;right:8px;top:var(--top);margin:0 auto;box-sizing:border-box;display:none;background:linear-gradient(#23272ff7,#15171cf7);border:1px solid #0a0b0e;outline:1px solid var(--rob);border-radius:3px;box-shadow:0 6px 18px #0008}
 #hint{max-width:560px;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:7px 7px 7px 14px;border-left:4px solid #d8b56a;z-index:3}
 #hint.on{display:grid}#hint p{margin:0;font-size:16px;line-height:1.2;font-weight:500}#hint button{font-size:15px;font-weight:600;padding:4px 12px}#hint button[data-ok]{background:linear-gradient(#caa253,#92702c);color:#17130a}
 #hint.on~#pick{z-index:4}#field:has(#hint.on,#pick.on,#info.on) #feed{display:none}
@@ -202,7 +202,7 @@ ul.pogoji{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px;font-size:
 @media (min-width:800px){.veje{grid-template-columns:repeat(3,1fr);gap:16px;padding:8px 16px 16px}.drevo-uvod{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:12px 20px 4px}.drevo-uvod label{flex:none}}
 /* zemljevid se pomakne na trenutno bitko, zato gumb do drevesa ostane pod glavo */
 @media (min-height:521px){#card .kamp>.drevo-gumb{position:sticky;top:64px;z-index:3;min-height:48px}}
-@media (max-height:520px) and (min-width:560px){#card .drevo-gumb{margin:0;grid-column:1}#card>.set{grid-column:2;grid-row:1/span 5}}
+@media (max-height:520px) and (min-width:560px){#card .drevo-gumb{margin:0;grid-column:1}#card #pomoc{margin:0;grid-column:1}#card>.set{grid-column:2;grid-row:1/span 6}}
 /* dvoboj: gumb z emoti namesto hitrosti, plošča na sredini, gledalec brez spodnjih gumbov */
 #tools #vec,.lw-dvoboj #tools #speed{display:none}.lw-dvoboj #tools #vec{display:grid;border-left:0}
 #dvo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);box-sizing:border-box;width:max-content;max-width:calc(100% - 24px);display:none;z-index:4;text-align:center;padding:12px 20px;font-size:17px;background:linear-gradient(#23272ff2,#15171cf2);border:1px solid #0a0b0e;outline:1px solid var(--rob);border-radius:3px;box-shadow:0 6px 18px #0008}
@@ -227,3 +227,23 @@ ul.pogoji{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px;font-size:
 
 /* ---- zvok v meniju ---- */
 #card .zvok{margin:12px 0 0;padding:4px 12px 8px;border:1px solid #59605f;border-radius:4px}#card .zvok legend{padding:0 6px;font-size:17px;font-weight:600;color:#f2dca6}#card .zvok label{display:flex;align-items:center;gap:10px;min-height:48px}#card .zvok input[type=range]{flex:1;min-width:0;height:44px;margin-left:auto;max-width:260px;accent-color:#c39443;touch-action:manipulation}#card .zvok input:disabled{opacity:.4}#card .zvok select{margin-left:auto}
+
+/* ---- vodič ---- */
+#vodic{max-width:620px;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:7px 7px 7px 12px;border-left:4px solid #59605f;z-index:2;font-size:16px;line-height:1.2}#vodic.on{display:grid}#vodic.caka{border-left-color:#ffd45e}
+#vodic b{font-size:18px;color:#f2dca6;font-variant-numeric:tabular-nums}#vodic p{margin:0;font-weight:500;color:#c9ced8}#vodic.caka p{color:#fff;font-size:17px}#vodic button{font-size:14px;font-weight:600;padding:4px 10px;max-width:84px;line-height:1.1}
+#field:has(#vodic.on) #feed{display:none}#field:has(#vodic.on) #banner{top:max(34%,calc(var(--top) + 96px))}.lw-vodic #pick{top:calc(var(--top) + 78px)}.lw-vodic #info{z-index:5}#field:has(#vodic.caka) #pick.on{outline:2px solid #ffd45e}#pause:disabled{opacity:.45}
+#card #pomoc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}#pomoc button{min-height:48px;font-size:18px;font-weight:600}#card #pomoc p{grid-column:1/-1;margin:0;padding:10px 14px 0;font-size:17px}#card #pomoc .go{margin:0;font-size:19px;min-height:52px}#card #pomoc:has(p){grid-template-columns:2fr 1fr;padding:0 10px 10px;background:linear-gradient(#23272f,#15171c);border:1px solid #0a0b0e;outline:1px solid #ffd45e;border-radius:4px}
+#odpriPr{display:none;position:absolute;left:50%;top:calc(44% + 48px);transform:translateX(-50%);z-index:2;padding:4px 20px;font-size:17px;font-weight:600}.lw-pavza:not(.lw-menu) #odpriPr{display:block}
+@media (max-height:520px) and (min-width:560px){#vodic{top:calc(var(--top) - 6px);padding:3px 4px 3px 12px;max-width:680px}#vodic button{max-width:none;min-height:44px}.lw-vodic #pick{top:calc(var(--top) + 48px);z-index:4}.lw-vodic #pick button{min-height:58px}#field:has(#vodic.on) #banner{top:calc(var(--top) + 58px)}#card #pomoc p{padding:6px 10px 0;font-size:15px}}
+
+/* ---- priročnik ---- */
+.mg-modal:has(.prirocnik){width:min(100%,900px);padding:14px}.mg-modal:has(.prirocnik) .mg-modal__title{margin:0 0 8px}
+.mg-modal:has(.prirocnik) .mg-modal__actions{margin:10px -14px -14px;padding:10px 14px 12px;bottom:-14px}.prirocnik{font-size:16px;line-height:1.25;user-select:text;-webkit-user-select:text}.prirocnik p{margin:6px 0}.prirocnik .zn{width:16px;height:16px}.prirocnik .s{width:12px;height:12px}
+.prirocnik .zavihki{position:sticky;top:-14px;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);padding:0 0 8px;background:#1f232b}.prirocnik .zavihki button{border-radius:0;font-size:17px;font-weight:600;padding:4px 2px;min-width:0}.prirocnik .zavihki [aria-selected=true],.prirocnik .dobe [aria-pressed=true]{background:linear-gradient(#5d4d2c,#3c321d);box-shadow:inset 0 0 0 2px #e2c27c;color:#fff}
+.prirocnik .dobe{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:2px 0 8px}.prirocnik .dobe button{min-width:0;padding:2px;font-size:14.5px;font-weight:600;line-height:1.1;overflow-wrap:anywhere}
+.prirocnik h2{margin:14px 0 6px;font:600 20px/1.1 var(--ui);color:#f2dca6}.prirocnik h3{margin:0;font:600 19px/1.1 var(--ui);color:#fff}.prirocnik h3 .krona{width:18px;height:14px}
+.prirocnik .seznam{display:grid;gap:8px}.prirocnik article{display:grid;grid-template-columns:76px 1fr;gap:10px;padding:6px;background:#15171c;border:1px solid #0a0b0e;outline:1px solid #3d434b;border-radius:3px;min-width:0}.prirocnik article>div{min-width:0}.prirocnik article p{margin:2px 0;color:#a9adb5;font-size:15px}.prirocnik article .last{color:#e3e7ee}
+.prirocnik .port{position:relative;min-height:84px;overflow:hidden;border-top:3px solid var(--k,#a98f5c);background:color-mix(in srgb,var(--k,#a98f5c) 40%,#2a2e37);display:grid;place-items:center}.prirocnik .port img{max-width:70px;max-height:78px}.prirocnik .port.znak .zn{width:44px;height:44px}
+.prirocnik dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:3px 10px;margin:5px 0}.prirocnik dl div{min-width:0}.prirocnik dt{font-size:13px;line-height:1.1;color:#a9adb5}.prirocnik dd{margin:0;font-size:16px;font-weight:600;color:#fff}
+.prirocnik .ljudstvo>div{grid-template-columns:none}.prirocnik .ljudstvo h2{margin-top:0}.prirocnik .ljudstvo .seznam p{margin:2px 0}.prirocnik .pravila p{font-size:17px;line-height:1.35;max-width:70ch}
+@media (min-width:760px){.prirocnik .seznam{grid-template-columns:1fr 1fr!important}}

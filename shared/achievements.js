@@ -265,6 +265,7 @@ export const ACHIEVEMENTS = [
     ['dolznik', 'Dolžnik gre domov', '💸', 'Zmagaj partijo, v kateri si vzel vragovo posojilo.', 'skrito', H],
   ]),
   ...T('lane-wars', [
+    ['vajenec', 'Vajenec na steni', '🎒', 'Odigraj vodič do konca.', 'napredek'],
     ['prva-zmaga', 'Prva baza pade', '🏹', 'Premagaj AI.', 'napredek'],
     ['vesolje', 'Od kija do laserja', '🚀', 'V eni partiji pridi od kamene dobe do vesolja.', 'napredek'],
     ['tezko', 'Trd nasprotnik', '💪', 'Premagaj AI na težavnosti Težko.', 'mojstrstvo'],

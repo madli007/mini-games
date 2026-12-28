@@ -20,7 +20,7 @@ export async function deli(koda) {
   catch { ui.modal({ title: dolga ? 'Koda posnetka' : 'Povezava do posnetka', html: `<textarea class="mg-input" rows="6" readonly style="width:100%">${ui.esc(s)}</textarea>`, actions: [{ label: 'V redu', kind: 'primary' }] }); }
 }
 
-/** o: { oder, card, zaslon(on), meni(), plosca: element z gumbi, posnetki(): shramba ali null, ogledan() } */
+/** o: { oder, card, zaslon(on), meni(), plosca: element z gumbi, posnetki(): shramba ali null, ogledan(), oprema(): moja oprema } */
 export function createPredvajalnik(o) {
   const el = o.plosca; let tek = null;                 // tek = { p, skoki, b, st, stran, stoji, hitrost, acc, last, konec }
 
@@ -40,19 +40,19 @@ export function createPredvajalnik(o) {
   o.card.addEventListener('click', (e) => {
     const r = e.target.closest('[data-r]')?.dataset.r; if (!r) return; const [k, i] = r.split(':'), x = i && o.posnetki()?.get()[+i];
     if (k === 'meni') { zapri(); o.meni(); } else if (k === 'seznam') { zapri(); seznam(); } else if (k === 'znova') { o.zaslon(false); naKorak(0); tek.stoji = false; narisi(); }
-    else if (x && k === 'glej') predvajaj(x.k); else if (x && k === 'deli') deli(x.k);
+    else if (x && k === 'glej') predvajaj(x.k, true); else if (x && k === 'deli') deli(x.k);
   });
 
   // ---------- predvajanje ----------
   /** Zažene kodo; ob napaki pokaže seznam z razlago. */
-  function predvajaj(koda) {
+  function predvajaj(koda, moj = false) {      // moj = posnetek s te naprave: na svoji strani imam svoj prapor in učinek
     zapri(); const r = odpriKodo(koda); if (r.napaka) return seznam(r.napaka);
-    tek = { p: r.p, skoki: r.skoki, b: bralnik(r.p), st: null, stran: r.p.stran, stoji: false, hitrost: 1, acc: 0, last: performance.now(), konec: 0 }; tek.st = tek.b.na(0);
+    tek = { p: r.p, moj, skoki: r.skoki, b: bralnik(r.p), st: null, stran: r.p.stran, stoji: false, hitrost: 1, acc: 0, last: performance.now(), konec: 0 }; tek.st = tek.b.na(0);
     document.body.classList.add('lw-posnetek'); naOder(); gumbi();
   }
   function naOder() {
     const { p, stran } = tek, imena = p.imena.map((x, i) => (p.f[i] && x === '' ? FACTIONS[p.f[i]].name : x || `Stran ${i + 1}`));
-    o.oder.odpri({ obrni: stran === 1, imena: stran ? [imena[1], imena[0]] : imena, nasprotnik: '', ukaz() {}, tick, part: () => (tek ? Math.min(1, tek.acc * TPS / 1000) : 1), stoji: () => true, miruje: () => !tek || tek.stoji, prosiPavzo: pavza }, tek.st);
+    o.oder.odpri({ obrni: stran === 1, imena: stran ? [imena[1], imena[0]] : imena, oprema: tek.moj ? [0, 1].map((i) => (i === (stran === p.stran ? 0 : 1) ? o.oprema?.() : null)) : null, nasprotnik: '', ukaz() {}, tick, part: () => (tek ? Math.min(1, tek.acc * TPS / 1000) : 1), stoji: () => true, miruje: () => !tek || tek.stoji, prosiPavzo: pavza }, tek.st);
   }
   function tick() {
     if (!tek) return; const t = performance.now(), dt = Math.min(500, t - tek.last), k = tek; k.last = t;

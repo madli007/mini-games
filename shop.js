@@ -82,9 +82,29 @@ async function oziviAluminijado() {
   } catch (e) { console.warn('predogled Aluminijade:', e); } finally { aluTece = false; }
 }
 
+let laneTece = false;
+/** Bazo s praporjem ali učinkom nove dobe nariše igra sama (games/lane-wars/oprema.js); giblje se samo, kar je na zaslonu. */
+async function oziviLaneWars() {
+  if (laneTece) return; laneTece = true;
+  const mirno = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try {
+    const { predogled } = await import('./games/lane-wars/oprema.js');
+    for (const t = performance.now(); ;) {
+      const vsi = [...document.querySelectorAll('canvas[data-lane]')];
+      for (const c of vsi) {
+        if (c.dataset.ok) { const r = c.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; }
+        predogled(c, K.item(c.dataset.lane), mirno ? 0 : performance.now() - t + 1); c.dataset.ok = 1;
+      }
+      if (!vsi.length || mirno) break;
+      await new Promise(r => setTimeout(r, 60));
+    }
+  } catch (e) { console.warn('predogled Lane wars:', e); } finally { laneTece = false; }
+}
+
 /** Predogled predmeta za igro: skakalec z mojo opremo in tem predmetom (Smučarski skoki). */
 function gamePreview(it, big = false) {
   if (it.game === 'aluminijada') { oziviAluminijado(); return `<div class="shop-pv shop-pv--game" role="img" aria-label="Predogled: ${esc(it.name)}"><canvas data-alu="${esc(it.id)}" width="${big ? 440 : 300}" height="${big ? 264 : 180}" style="width:${big ? 220 : 150}px;height:${big ? 132 : 90}px" aria-hidden="true"></canvas></div>`; }
+  if (it.game === 'lane-wars') { oziviLaneWars(); return `<div class="shop-pv shop-pv--game" role="img" aria-label="Predogled: ${esc(it.name)}"><canvas data-lane="${esc(it.id)}" width="${big ? 440 : 300}" height="${big ? 264 : 180}" style="width:${big ? 220 : 150}px;max-width:100%;aspect-ratio:5/3" aria-hidden="true"></canvas></div>`; }
   if (it.game !== 'skoki') {
     // splošen predogled: value.swatch (CSS ozadje) in value.icon (npr. teme in razkritja Herodla)
     const v = it.value || {};

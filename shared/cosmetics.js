@@ -182,11 +182,11 @@ export const CATALOG = [
    ===================================================================== */
 
 /** Sloti po igrah (vrstni red = podzavihki v trgovini). */
-export const GAME_SLOTS = { skoki: ['suit', 'helmet', 'skis', 'flag'], herodle: ['theme', 'reveal'], patrulja: ['plane', 'trail', 'loop'], kolo: ['wheel', 'outfit', 'trail'], motorist: ['bike', 'helmet', 'suit', 'trail'], jamar: ['outfit', 'club', 'trail'], arkana: ['back', 'mat', 'sleeve'], 'optikova-hisa': ['drzalo'], aluminijada: ['helmet', 'trophy'] };
-export const GAME_NAMES = { skoki: 'Smučarski skoki', herodle: 'Herodle', patrulja: 'Letalska patrulja', kolo: 'Kamnito kolo', motorist: 'Motorist', jamar: 'Jamar', arkana: 'Arkana', 'optikova-hisa': 'Optikova hiša', aluminijada: 'Aluminijada' };
-export const GAME_ICONS = { skoki: '🎿', herodle: '🦸', patrulja: '✈️', kolo: '🪨', motorist: '🏍️', jamar: '🍖', arkana: '🌙', 'optikova-hisa': '🔎', aluminijada: '🚀' };
-export const GAME_SLOT_LABEL = { suit: 'Dresi', helmet: 'Čelade', skis: 'Smuči', flag: 'Zastavice', theme: 'Teme', reveal: 'Razkritja', plane: 'Letala', trail: 'Sledi', loop: 'Salti', wheel: 'Kolesa', outfit: 'Krzna', bike: 'Motorji', club: 'Kiji', back: 'Hrbtišča', mat: 'Podlage', sleeve: 'Ovitki', drzalo: 'Držala', trophy: 'Pokali' };
-export const GAME_SLOT_ONE = { suit: 'dres', helmet: 'čelada', skis: 'smuči', flag: 'zastavica', theme: 'tema', reveal: 'razkritje', plane: 'letalo', trail: 'sled', loop: 'salto', wheel: 'kolo', outfit: 'krzno', bike: 'motor', club: 'kij', back: 'hrbtišče', mat: 'podlaga', sleeve: 'ovitek', drzalo: 'držalo', trophy: 'pokal' };
+export const GAME_SLOTS = { skoki: ['suit', 'helmet', 'skis', 'flag'], herodle: ['theme', 'reveal'], patrulja: ['plane', 'trail', 'loop'], kolo: ['wheel', 'outfit', 'trail'], motorist: ['bike', 'helmet', 'suit', 'trail'], jamar: ['outfit', 'club', 'trail'], arkana: ['back', 'mat', 'sleeve'], 'optikova-hisa': ['drzalo'], aluminijada: ['helmet', 'trophy'], 'lane-wars': ['prapor', 'doba'] };
+export const GAME_NAMES = { skoki: 'Smučarski skoki', herodle: 'Herodle', patrulja: 'Letalska patrulja', kolo: 'Kamnito kolo', motorist: 'Motorist', jamar: 'Jamar', arkana: 'Arkana', 'optikova-hisa': 'Optikova hiša', aluminijada: 'Aluminijada', 'lane-wars': 'Lane wars' };
+export const GAME_ICONS = { skoki: '🎿', herodle: '🦸', patrulja: '✈️', kolo: '🪨', motorist: '🏍️', jamar: '🍖', arkana: '🌙', 'optikova-hisa': '🔎', aluminijada: '🚀', 'lane-wars': '🏹' };
+export const GAME_SLOT_LABEL = { suit: 'Dresi', helmet: 'Čelade', skis: 'Smuči', flag: 'Zastavice', theme: 'Teme', reveal: 'Razkritja', plane: 'Letala', trail: 'Sledi', loop: 'Salti', wheel: 'Kolesa', outfit: 'Krzna', bike: 'Motorji', club: 'Kiji', back: 'Hrbtišča', mat: 'Podlage', sleeve: 'Ovitki', drzalo: 'Držala', trophy: 'Pokali', prapor: 'Praporji', doba: 'Nova doba' };
+export const GAME_SLOT_ONE = { suit: 'dres', helmet: 'čelada', skis: 'smuči', flag: 'zastavica', theme: 'tema', reveal: 'razkritje', plane: 'letalo', trail: 'sled', loop: 'salto', wheel: 'kolo', outfit: 'krzno', bike: 'motor', club: 'kij', back: 'hrbtišče', mat: 'podlaga', sleeve: 'ovitek', drzalo: 'držalo', trophy: 'pokal', prapor: 'prapor', doba: 'učinek nove dobe' };
 
 const sk = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `skoki-${slot}-${key}`, kind: 'game', game: 'skoki', slot, name, desc, rarity, price, unlock, value });
 const ACH = a => ({ achievement: 'skoki:' + a });
@@ -199,6 +199,7 @@ const mo = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `moto
 const MO_ACH = a => ({ achievement: 'motorist:' + a });
 const ja = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `jamar-${slot}-${key}`, kind: 'game', game: 'jamar', slot, name, desc, rarity, price, unlock, value });
 const al = (slot, key, name, desc, rarity, price, unlock, icon, anim) => ({ id: `aluminijada-${slot}-${key}`, kind: 'game', game: 'aluminijada', slot, name, desc, rarity, price, unlock, value: { key, icon }, ...(anim ? { anim } : {}) });
+const lw = (slot, key, name, desc, rarity, price, unlock, icon, anim) => ({ id: `lane-wars-${slot}-${key}`, kind: 'game', game: 'lane-wars', slot, name, desc, rarity, price, unlock, value: { key, icon }, ...(anim ? { anim } : {}) });
 const AL_ACH = a => ({ achievement: 'aluminijada:' + a });
 const JA_ACH = a => ({ achievement: 'jamar:' + a });
 /** Arkana: value.key izbere risbo hrbtišča (ui/card.js BACKS) oz. razred podlage/ovitka (.ak-mat--key, .ak-sl--key v game.css).
@@ -396,6 +397,17 @@ export const GAME_ITEMS = [
   al('trophy', 'vabilo', 'Vabilo Mojstra Oksida', 'Dosežek: končaj celo kampanjo. Zapečateno z rjo.', R, 0, AL_ACH('velika-rja'), '💌'),
   al('trophy', 'zvezdni', 'Zvezdni pokal', 'Dosežek: osvoji vse zvezdice v kampanji.', L, 0, AL_ACH('devetdeset-zvezdic'), '🌟'),
   al('trophy', 'puscice', 'Pet puščic', 'Dosežek: v dnevnem izzivu podri vseh pet tarč.', R, 0, AL_ACH('pet-od-petih'), '🎯'),
+  // Lane wars — prapor na bazi in učinek nove dobe: { key, icon }, risbe v games/lane-wars/oprema.js (samo videz; barva strani, znak razreda in ljudstva ostanejo)
+  lw('prapor', 'zastavica', 'Preprosta zastavica', 'Kos blaga na palici. Vsaka vojska začne tako.', C, 0, { free: true }, '🚩', true),
+  lw('prapor', 'lastovka', 'Lastovičji rep', 'Dolg prapor z razcepljenim koncem in svetlo črto.', C, 60, null, '🎏', true),
+  lw('prapor', 'rese', 'Prapor z resami', 'Visi s prečke, rob krasijo zlate rese.', C, 120, null, '📜', true),
+  lw('prapor', 'zmaj', 'Zmajev rep', 'Platnen zmaj, ki se zvija v vetru.', R, 280, null, '🐉', true),
+  lw('prapor', 'plamen', 'Goreči prapor', 'Gori in nikoli ne zgori.', E, 650, null, '🔥', true),
+  lw('prapor', 'okla', 'Okla belega mamuta', 'Dosežek: dokončaj prvo poglavje kampanje.', R, 0, { achievement: 'lane-wars:poglavje-1' }, '🦣', true),
+  lw('doba', 'steber', 'Steber svetlobe', 'Novo dobo naznani svetloba nad bazo.', C, 0, { free: true }, '✨', true),
+  lw('doba', 'konfeti', 'Konfeti', 'Napredek je treba proslaviti.', R, 250, null, '🎊', true),
+  lw('doba', 'ognjemet', 'Ognjemet', 'Pet raket nad bazo, tudi v kameni dobi.', E, 600, null, '🎆', true),
+  lw('doba', 'ura', 'Ura vseh dob', 'Dosežek: zmagaj vseh 25 bitk kampanje. Kazalca preletita stoletja.', E, 0, { achievement: 'lane-wars:kampanja' }, '🕰️', true),
 ];
 /* eslint-enable max-len */
 

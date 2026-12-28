@@ -1,4 +1,4 @@
-// LANE WARS — game.js: vstop (hub, meni, izbira težavnosti in zemljevida, kartica nasprotnika), zanka s pavzo in ×1/×2, konec igre z rezultati, potek kampanje, oder za dvoboj.
+// LANE WARS — game.js: vstop (hub, meni, izbira težavnosti in zemljevida, kartica nasprotnika), zanka s pavzo in ×1/×2, konec igre z rezultati, potek kampanje in vodiča, oder za dvoboj.
 // Naslov: ?ai=napadalec|zbiralec|stolpar&tezavnost=lahko|srednje|tezko začne takoj (še zemljevid=, ljudstvo=, njegovo=) · ?bitka=1-3 odpre list bitke · ?room=KODA vstopi v sobo dvoboja · #posnetek=KODA predvaja posnetek · ?debug=1 orodja za preizkušanje (v kampanji odklene vse in ničesar ne shrani). Oddaja v hub je do objave izklopljena (report.js).
 import { hub, ui } from '../../shared/hub.js';
 import * as S from '../../shared/storage.js';
@@ -19,7 +19,7 @@ import { createMoments, nameOf } from './moments.js';
 import { createHints } from './hints.js';
 import { createTally, clock, advice } from './stats.js';
 import { dailyOf, dailyScore } from './daily.js';
-import { createTries, createCampaign, createTech, createLiga, startCloud } from './cloud.js';
+import { createTries, createCampaign, createTech, createLiga, createVodicZapis, startCloud } from './cloud.js';
 import { tockeZa, sestevek, NAJVEC } from './liga.js';
 import { isoWeek } from '../../shared/quests.js';
 import { missionOf, missionOpts } from './missions.js';
@@ -33,6 +33,9 @@ import { snemaj, sestavi, createPosnetki } from './replay.js';
 import { createPredvajalnik, deli } from './predvajalnik.js';
 import { pogled, pogledDogodkov } from './pogled.js';
 import { MAPS, mapOpts, laneName } from './maps.js';
+import { vodicOpts, novVodic, preveri, sprejmi, createKartica } from './vodic.js';
+import { odpriPrirocnik } from './prirocnik.js';
+import { opremaIz } from './oprema.js';
 
 const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.search), DEBUG = Q.get('debug') === '1';
 const CATCH_UP = 10000;                              // po skritem zavihku nadoknadi največ toliko ms, nato počaka na igralca
@@ -41,7 +44,7 @@ const NAKLJUCNO = 'nakljucno', TIPI = { [NAKLJUCNO]: { name: 'Naključno', desc:
 const LJUDSTVA = { brez: { name: 'Brez', desc: 'Osnovne enote, brez prednosti in slabosti.' }, [NAKLJUCNO]: { name: 'Naključno', desc: 'Ljudstvo določi žreb tik pred bojem.' }, ...FACTIONS };
 const odst = (v, d) => (Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : d);      // glasnost v odstotkih
 const saved = S.load('lane-wars:nastavitve', {}) || {};
-const set = { level: pickOf(LEVELS, saved.level, 'lahko'), tip: pickOf(PERSONAS, saved.tip, NAKLJUCNO), ljudstvo: pickOf(LJUDSTVA, saved.ljudstvo, 'brez'), njegovo: pickOf(LJUDSTVA, saved.njegovo, 'brez'), muted: !!saved.muted, map: pickOf(MAPS, saved.map, 'ena'), speed: saved.speed === 2 ? 2 : 1, grafika: saved.grafika === 'klasicna' ? 'klasicna' : 'slike', hints: saved.hints !== false, zvok: saved.zvok === 'klasicni' ? 'klasicni' : 'posnetki', glasba: saved.glasba !== false, glasnostG: odst(saved.glasnostG, 60), glasnostU: odst(saved.glasnostU, 100), steze: !!saved.steze, brezDrevesa: !!saved.brezDrevesa };      // steze = navodilo za izbiro steze je že videl
+const set = { level: pickOf(LEVELS, saved.level, 'lahko'), tip: pickOf(PERSONAS, saved.tip, NAKLJUCNO), ljudstvo: pickOf(LJUDSTVA, saved.ljudstvo, 'brez'), njegovo: pickOf(LJUDSTVA, saved.njegovo, 'brez'), muted: !!saved.muted, map: pickOf(MAPS, saved.map, 'ena'), speed: saved.speed === 2 ? 2 : 1, grafika: saved.grafika === 'klasicna' ? 'klasicna' : 'slike', hints: saved.hints !== false, zvok: saved.zvok === 'klasicni' ? 'klasicni' : 'posnetki', glasba: saved.glasba !== false, glasnostG: odst(saved.glasnostG, 60), glasnostU: odst(saved.glasnostU, 100), steze: !!saved.steze, poVodicu: !!saved.poVodicu, brezDrevesa: !!saved.brezDrevesa };      // steze = navodilo za izbiro steze je že videl, poVodicu = opravljen vodič je na tej napravi že izklopil namige
 const store = () => S.save('lane-wars:nastavitve', { ...set, speed: Math.min(2, set.speed) });
 const glasnosti = () => ({ ucinki: set.glasnostU / 100, glasba: set.glasba ? set.glasnostG / 100 : 0, vklop: set.zvok === 'posnetki' });
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -57,6 +60,7 @@ let kampanja = null, napredek = null, bitka = null, izbrana = null;   // kampanj
 let drevo = null, izbor = [], odprtoDrevo = null;                      // drevo = shramba, izbor = shranjena vozlišča, odprtoDrevo = kam vodi »nazaj«: 'meni', 'zemljevid' ali id bitke
 const znanje = () => (DEBUG ? 75 : stars(napredek || {})), mojeDrevo = () => ocisti(izbor, znanje());      // z manj zvezdicami odpadejo vozlišča na koncu
 const gumb = () => gumbDrevesa(drevo && mojeDrevo(), znanje(), set.brezDrevesa);
+let vodic = null, zapisVodica = null;                               // vodic = stanje vodene partije (vodic.js), zapisVodica = shramba, ali je opravljen ali preskočen
 let cloud = null, daily = null, tries = null;                      // daily = { …dailyOf, at: začetek poskusa, ki šteje (0 = vadba), score }; tries pride po prijavi v hub
 
 for (const t of ['pointerdown', 'keydown']) addEventListener(t, audio.wake);
@@ -65,9 +69,9 @@ for (const t of ['pointerdown', 'keydown']) addEventListener(t, audio.wake);
 let msgT = 0;
 function say(s, stay = false) { $('msg').textContent = s; $('msg').classList.add('on'); clearTimeout(msgT); if (!stay) msgT = setTimeout(() => $('msg').classList.remove('on'), 1300); }
 function order(c) {
-  if (!st || st.over || (zunanji ? zunanji.stoji() : paused)) return;
+  if (!st || st.over || (zunanji ? zunanji.stoji() : paused && !vodic?.caka)) return;
   c.side = 0; if (c.t === 'train' || c.t === 'special') c.lane = lane;
-  const why = check(st, c);
+  const why = vodic ? sprejmi(vodic, c, st) : check(st, c); if (vodic && !why && paused) { if (c.t === 'smith') bar.zapri(); paused = false; acc = 0; $('pause').disabled = false; kartica.pokazi(vodic, st); }
   if (why) { say(why); audio.play('ne'); } else { if (zunanji) zunanji.ukaz(c); else pending.push(c); if (c.t === 'train' || c.t === 'buySlot') audio.play('nakup'); else if (c.t === 'cancel') audio.play('klik'); }
 }
 /** Izbere stezo (dotik, zemljevidek, tipki ↑ in ↓); na eni stezi ne naredi ničesar. */
@@ -79,13 +83,17 @@ const playing = () => st && !st.over && !intro && !$('over').classList.contains(
 function pause(on = !paused, text = 'Pavza') {
   if (!playing()) return;
   if (zunanji) return zunanji.prosiPavzo();
-  paused = on; pauseIcon();
+  if (vodic?.caka) return;
+  paused = on; pauseIcon(); document.body.classList.toggle('lw-pavza', on);
   if (on) say(text, true); else $('msg').classList.remove('on');
 }
 const cilj = createCilj($('cilj'));
 const bar = createBar({ order, keys: () => playing() && !zunanji?.imena, pause: () => pause(), steza: (d) => izberi(lane + d) });
 const hints = createHints({ el: $('hint'), mark: bar.mark, finished() { set.hints = false; store(); } });
-function pauseIcon() { $('pause').innerHTML = paused ? NAPREJ : PAVZA; $('pause').setAttribute('aria-label', paused ? 'Nadaljuj' : 'Pavza'); }
+const kartica = createKartica({ el: $('vodic'), mark: bar.mark, preskoci() { zapisVodica?.set('preskocen'); cloud?.flush(); round++; menu(); } });
+const prirocnik = () => odpriPrirocnik(ui, { doba: st?.sides[0].era || 0, pripravi: view.pripraviIkone });
+$('odpriPr').onclick = prirocnik;
+function pauseIcon() { if (!paused) document.body.classList.remove('lw-pavza'); $('pause').innerHTML = paused ? NAPREJ : PAVZA; $('pause').setAttribute('aria-label', paused ? 'Nadaljuj' : 'Pavza'); }
 const labels = () => {
   $('speed').textContent = '×' + set.speed; $('speed').setAttribute('aria-label', `Hitrost igre ×${set.speed}`);
   $('sound').innerHTML = zvok(!set.muted); $('sound').setAttribute('aria-label', set.muted ? 'Vklopi zvok' : 'Izklopi zvok');
@@ -99,7 +107,7 @@ labels();
 /** Glasba: meni ali doba strani, ki jo gledam; na pavzi in po koncu tišja, v skritem zavihku tiho. */
 function zaigraj() {
   const meni = document.body.classList.contains('lw-menu'), s = skladba(meni, st.sides[0].era);
-  audio.glasba(s.id, { naslednja: s.naslednja, tiho: !meni && (st.over || (zunanji ? zunanji.miruje() : paused && !intro)), napeto: !meni && pressure(st.t) > 0, skrito: document.hidden });
+  audio.glasba(s.id, { naslednja: s.naslednja, tiho: !meni && (st.over || (zunanji ? zunanji.miruje() : paused && !intro && !vodic?.caka)), napeto: !meni && pressure(st.t) > 0, skrito: document.hidden });
 }
 document.addEventListener('visibilitychange', () => { if (st) zaigraj(); });
 function frame(now) {
@@ -117,9 +125,10 @@ function frame(now) {
       const cmds = pending.concat(ai.think(st)); pending = []; snemalnik?.ukazi(st.t + 1, cmds);
       const evs = step(st, cmds);
       tally.add(evs, st);
+      if (vodic && preveri(vodic, st)) { left = 0; paused = true; acc = 0; $('pause').disabled = true; }
       if (left < 5) { view.events(evs, now); moments.react(evs, st); }                      // nadoknada zadnje korake pokaže, prejšnjih ne
     }
-    bar.update(st); hints.update(st); if (bitka) cilj.update(bitka.m, st, tally, bitka.easy);
+    bar.update(st); hints.update(st); if (bitka) cilj.update(bitka.m, st, tally, bitka.easy); if (vodic && !st.over) kartica.pokazi(vodic, st);
     if (st.over) { hints.stop(); settle(); const n = round; setTimeout(() => { if (n === round) finish(); }, calm ? 1200 : 2600); } else if (gone > CATCH_UP) pause(true, 'Igra te je počakala. Nadaljuj z ▶');
     if (DEBUG) debugInfo();
   }
@@ -129,9 +138,9 @@ function frame(now) {
 // ---------- oder: prikaz partije, ki jo vodi dvoboj ----------
 const moj = (s) => (zunanji.obrni ? pogled(s) : s);
 const oder = {
-  /** z: { obrni: gledam s strani 1, imena: [stran 0, 1] za gledalca ali null, nasprotnik: ime, ukaz(c), tick(now), part(), stoji(): ukazi ne veljajo, miruje(): čas stoji, prosiPavzo() } */
+  /** z: { oprema: [moja, nasprotnikova] (equipped, kot ju vidim) ali null, obrni: gledam s strani 1, imena: [stran 0, 1] za gledalca ali null, nasprotnik: ime, ukaz(c), tick(now), part(), stoji(): ukazi ne veljajo, miruje(): čas stoji, prosiPavzo() } */
   odpri(z, s) {
-    round++; zunanji = z; bitka = daily = null; intro = false; paused = false; pauseIcon(); hints.stop(); cilj.show(false); $('vs').classList.remove('on'); $('msg').classList.remove('on');
+    round++; zunanji = z; bitka = daily = null; koncajVodic(); view.oprema(z.oprema?.map(opremaIz)); intro = false; paused = false; pauseIcon(); hints.stop(); cilj.show(false); $('vs').classList.remove('on'); $('msg').classList.remove('on');
     document.body.classList.add('lw-dvoboj'); document.body.classList.toggle('lw-gledam', !!z.imena); moments.gledalec(z.imena); bar.gledalec(z.imena);
     $('meName').textContent = z.imena ? z.imena[0] : 'Ti'; $('foeName').textContent = z.imena ? z.imena[1] : z.nasprotnik; tally = createTally(); oder.nalozi(s); lane = 0; izberi(st.lanes.length >> 1); moments.reset(); screen(false);
   },
@@ -144,7 +153,9 @@ const oder = {
 };
 
 // ---------- zasloni ----------
-const screen = (on) => { $('over').classList.toggle('on', !!on); document.body.classList.toggle('lw-menu', on === 'menu'); };
+const screen = (on) => { $('over').classList.toggle('on', !!on); document.body.classList.toggle('lw-menu', on === 'menu'); if (on) document.body.classList.remove('lw-pavza'); };
+const koncajVodic = () => { vodic = null; kartica.skrij(); $('pause').disabled = false; document.body.classList.remove('lw-vodic'); };
+const mojaOprema = () => view.oprema([opremaIz(hub.profile?.equipped)]);
 /** Naslikani liki se lahko še nalagajo: dokler velja alive(), zamenja klasične sličice v el z naslikanimi. */
 function osvezuj(el, srcs, alive, tudi) {
   const id = setInterval(() => { if (!alive()) return clearInterval(id); tudi?.(); const all = el.querySelectorAll('img'); srcs().forEach((s, i) => { if (all[i] && all[i].src !== s) all[i].src = s; }); }, 250);
@@ -161,36 +172,50 @@ function meet(then) {
   setTimeout(() => { if (!document.hidden) go(); }, daily ? 7000 : 4500);
 }
 /** day: dnevni izziv tega dne; brez njega navadna partija. Naključni tip se izžreba v meniju, »Še enkrat« (again) ga obdrži. */
-function start(day = null, { ozadje = false, again = false, takoj = false, boj = null } = {}) {      // ozadje: partija je samo ozadje menija, takoj: brez kartice nasprotnika, boj: { m, easy, faction } bitka kampanje
-  store(); round++;
+function start(day = null, { ozadje = false, again = false, takoj = false, boj = null, uci = false } = {}) {      // ozadje: partija je samo ozadje menija, takoj: brez kartice nasprotnika, boj: { m, easy, faction } bitka kampanje, uci: vodič
+  store(); round++; koncajVodic(); mojaOprema();
   const seed = 1 + Math.floor(Math.random() * 1e6), run = round;
   daily = day ? { ...dailyOf(day), at: DEBUG ? 0 : tries.begin(day), score: 0 } : null;
   if (daily?.at) cloud?.flush();
   bitka = boj && { ...boj, mask: 0 };
-  if (bitka) rival = bitka.m.foe.persona || 'napadalec'; else if (daily) rival = daily.persona; else if (set.tip !== NAKLJUCNO) rival = set.tip;
+  if (uci) { vodic = novVodic(); document.body.classList.add('lw-vodic'); }
+  if (vodic) rival = 'napadalec'; else if (bitka) rival = bitka.m.foe.persona || 'napadalec'; else if (daily) rival = daily.persona; else if (set.tip !== NAKLJUCNO) rival = set.tip;
   else if (!again || !rival) { const drugi = Object.keys(PERSONAS).filter((k) => k !== rival); rival = drugi[Math.floor(Math.random() * drugi.length)]; }
-  if (bitka) peoples = [bitka.faction, bitka.m.foe.faction || null]; else if (daily) peoples = daily.factions || [null, null];
+  if (vodic) peoples = [null, null]; else if (bitka) peoples = [bitka.faction, bitka.m.foe.faction || null]; else if (daily) peoples = daily.factions || [null, null];
   else if (!again) peoples = [set.ljudstvo, set.njegovo].map((k) => (k === 'brez' ? null : k === NAKLJUCNO ? FACTION_IDS[Math.floor(Math.random() * FACTION_IDS.length)] : k));
   const tech = daily || set.brezDrevesa ? [] : modsOf(mojeDrevo());      // drevo velja samo zame, v dnevnem izzivu nikoli
-  if (bitka) { const { m } = bitka; st = createState(missionOpts(m, { seed, faction: bitka.faction, easy: bitka.easy, tech })); ai = m.foe.persona ? createAi(1, rival, m.foe.level, seed, m.foe.ai) : { think: () => [] }; }
+  if (vodic) { st = createState(vodicOpts(seed)); ai = { think: () => [] }; }
+  else if (bitka) { const { m } = bitka; st = createState(missionOpts(m, { seed, faction: bitka.faction, easy: bitka.easy, tech })); ai = m.foe.persona ? createAi(1, rival, m.foe.level, seed, m.foe.ai) : { think: () => [] }; }
   else { st = createState(daily ? daily.opts : mapOpts(set.map, { seed, ...(tech.length && { tech: [tech, []] }), ...(peoples.some(Boolean) && { factions: peoples }) })); ai = daily ? createAi(1, rival, daily.level, daily.seed) : createAi(1, rival, set.level, seed); }
-  snemalnik = ozadje ? null : snemaj({ vrsta: bitka ? 'bitka' : daily ? 'dnevni' : 'ai', map: bitka || daily ? 'ena' : set.map, f: peoples.map((x) => x || null), seed, dan: daily?.day || '', bitka: bitka?.m.id || '', lahko: !!bitka?.easy, drevo: daily || set.brezDrevesa ? [] : mojeDrevo(), imena: [ime(), bitka && !bitka.m.foe.persona ? 'Valovi' : PERSONAS[rival].name] });
+  snemalnik = ozadje || vodic ? null : snemaj({ vrsta: bitka ? 'bitka' : daily ? 'dnevni' : 'ai', map: bitka || daily ? 'ena' : set.map, f: peoples.map((x) => x || null), seed, dan: daily?.day || '', bitka: bitka?.m.id || '', lahko: !!bitka?.easy, drevo: daily || set.brezDrevesa ? [] : mojeDrevo(), imena: [ime(), bitka && !bitka.m.foe.persona ? 'Valovi' : PERSONAS[rival].name] });
   pending = []; acc = 0; tally = createTally(); paused = false; pauseIcon(); $('msg').classList.remove('on');
-  $('foeName').textContent = bitka ? (bitka.m.foe.persona ? PERSONAS[rival].name : 'Valovi') : `${PERSONAS[rival].name} · ${daily ? 'dnevni' : LEVELS[set.level].name.toLowerCase()}`;
-  view.reset(); lane = 0; izberi(st.lanes.length >> 1); moments.reset(); bar.reset(); screen(false); bar.update(st); hints.start(set.hints); cilj.show(!!bitka); if (bitka) cilj.update(bitka.m, st, tally, bitka.easy);
+  $('foeName').textContent = vodic ? 'Valovi' : bitka ? (bitka.m.foe.persona ? PERSONAS[rival].name : 'Valovi') : `${PERSONAS[rival].name} · ${daily ? 'dnevni' : LEVELS[set.level].name.toLowerCase()}`;
+  view.reset(); lane = 0; izberi(st.lanes.length >> 1); moments.reset(); bar.reset(); screen(false); bar.update(st); hints.start(set.hints && !vodic); cilj.show(!!bitka); if (bitka) cilj.update(bitka.m, st, tally, bitka.easy);
   const first = st.lanes.length > 1 && !set.steze, navodilo = () => {
     if (!first) return;
     set.steze = true; store(); say('Dotakni se steze (ali\u00a0↑\u00a0↓): tja gredo nove enote in posebni napad.', true);
     setTimeout(() => { if (run === round && !paused) $('msg').classList.remove('on'); }, 7000);
   };
-  if (ozadje) return; if (takoj || bitka) navodilo(); else meet(navodilo);
+  if (ozadje || vodic) return; if (takoj || bitka) navodilo(); else meet(navodilo);
 }
 /** Takoj ob koncu: vpiše dnevni poskus in odda partijo (oddaja je do objave izklopljena). */
 /** Shrani posnetek na napravo; posnetka, ki se ne ponovi enako, ni. */
 const shrani = (p) => (p && !hub.device ? createPosnetki(hub.userId, S).dodaj(p) : '');
 const ime = () => (hub.profile?.nickname || 'Igralec').slice(0, 24);
+/** Vodič je pri koncu: brez partije, XP in nalog; zapiše se, izklopi namige in odklene dosežek. */
+function opraviVodic() {
+  kartica.skrij(); zapisVodica?.set('opravljen'); cloud?.flush(); set.hints = false; set.poVodicu = true; store();
+  if (!DEBUG && !hub.device) hub.unlock('vajenec');
+}
+async function konecVodica() {
+  moments.finale(0);
+  const v = await ui.modal({ title: 'Vodič je opravljen', dismissible: false, html: `<p>Znaš vse, kar potrebuješ: pravi razred proti pravemu nasprotniku, stolp na bazi, nova doba, posebni napad in kovačnica.</p><p>Številke vseh enot so v <b>Priročniku</b>, v meniju in na pavzi.</p>`,
+    actions: [{ label: 'Meni', value: 'meni' }, { label: 'Kampanja', value: 'kampanja' }, { label: 'Proti AI', value: 'ai', kind: 'primary' }] });
+  if (v === 'ai') start(); else { menu(); if (v === 'kampanja') odpriZemljevid(); }
+}
 let earned = 0;   // XP te partije za zaslon ob koncu (profile.xp je seštevek vseh)
 function settle() {
+  if (vodic) return opraviVodic();
   let counts = false; shrani(snemalnik?.koncaj(st)); snemalnik = null;
   if (daily) { daily.score = dailyScore(st); counts = daily.counted = !!tries?.finish(daily.day, daily.at, daily.score); if (counts) cloud?.flush(); }
   earned = 0;
@@ -237,12 +262,15 @@ function nastaviZvok(e) {
   if (e.type === 'change') { store(); if (k === 'glasnostU' || k === 'zvok') audio.play('udarec', 0, 1); }
 }
 $('card').addEventListener('input', nastaviZvok); $('card').addEventListener('change', nastaviZvok);
+/** Vodič in priročnik v meniju; vodič se ponudi samo, kdor še ni ničesar odigral ali odločil. */
+const pomoc = () => (zapisVodica && napredek && !zapisVodica.get() && !stars(napredek) && set.hints ? '<p><b>Prvič tu?</b> Kratka vodena partija pokaže, kako se igra.</p><button class="go" data-vodic="1">Začni vodič</button><button data-brez-vodica="1">Ne zdaj</button>' : '<button data-vodic="1">Vodič</button><button data-prirocnik="1">Priročnik</button>');
+const osveziPomoc = () => { if ($('pomoc')) $('pomoc').innerHTML = pomoc(); };
 function menu() {
   izbrana = odprtoDrevo = null; cilj.show(false); $('card').classList.remove('siroka');
-  hints.stop(); paused = true; $('msg').classList.remove('on');
+  hints.stop(); koncajVodic(); paused = true; $('msg').classList.remove('on');
   $('card').innerHTML = `<div class="mg-card mg-card--glow mg-cover"><span class="mg-cover__icon">🏹</span><h1 class="mg-title">Lane wars skozi dobe</h1>
     <p>Podri nasprotnikovo bazo. Enote korakajo in se bijejo same, ti izbiraš, <b>koga</b> poslati, <b>kdaj</b> varčevati in kdaj sprožiti posebni napad.</p>
-    <p>${sign('pehota')} pehota premaga ${sign('oklep')} oklep, ta ${sign('strelec')} strelca, strelec pa pehoto.</p></div>
+    <p>${sign('pehota')} pehota premaga ${sign('oklep')} oklep, ta ${sign('strelec')} strelca, strelec pa pehoto.</p></div><div id="pomoc">${pomoc()}</div>
     <button class="kampanja" data-kampanja="1"><b>Kampanja</b><span>${povzetekKampanje(napredek)}</span></button><button class="kampanja dvoboj" data-dvoboj="1"><b>Dvoboj</b><span>proti prijatelju, vsak na svoji napravi</span></button>${gumb()}
     <div class="set"><h2>Igra proti AI: težavnost</h2>${opts(LEVELS, 'level')}<h2>Zemljevid</h2>${opts(MAPS, 'map')}<button class="go" data-go="1">Začni</button>
     <details ${more ? 'open' : ''}><summary>Več možnosti<span>${povzetek()}</span></summary><h2>Tvoje ljudstvo</h2>${izbiraLjudstva('ljudstvo', 0)}<h2>Nasprotnikovo ljudstvo</h2>${izbiraLjudstva('njegovo', 1)}<h2>Način igre nasprotnika</h2>${opts(TIPI, 'tip')}
@@ -292,6 +320,7 @@ async function konecKampanje() {
   if (v === 'again') vBoj(m, easy); else if (v === 'lazje') vBoj(m, true); else if (v === 'next') odpriBitko(next.id); else if (v === 'drevo') { odpriDrevo(m.id); $('card').scrollTop = 0; } else odpriZemljevid(m.id);
 }
 async function finish() {
+  if (vodic) return konecVodica();
   if (bitka) return konecKampanje();
   const [me, foe] = st.sides, a = me.stats, b = foe.stats, w = st.winner, best = tally.best(), ai2 = $('foeName').textContent;
   const row = (n, x, y) => `<tr><td>${n}</td><td>${x}</td><td>${y}</td></tr>`;
@@ -309,10 +338,15 @@ async function finish() {
   });
   if (v === 'again') start(daily?.day, { again: true }); else if (v === 'exit') menu();
 }
+/** Vodič, opravljen na drugi napravi, tudi tu enkrat izklopi namige. */
+function poVodicu() { if (zapisVodica.get() !== 'opravljen' || set.poVodicu) return; set.poVodicu = true; set.hints = false; store(); if ($('hints')) $('hints').checked = false; osveziPomoc(); }
 const osveziGumb = () => { const b = $('card').querySelector('.drevo-gumb'); if (b) b.outerHTML = gumb(); };
 $('card').addEventListener('click', (e) => {
   const b = e.target.closest('button'), s = e.target.closest('summary'); if (s) { more = !s.parentElement.open; return; } if (!b) return;
-  if (b.dataset.dvoboj) dvoboj.vstop();
+  if (b.dataset.vodic) { b.blur(); start(null, { uci: true }); }
+  else if (b.dataset.prirocnik) prirocnik();
+  else if (b.dataset.brezVodica) { zapisVodica.set('preskocen'); cloud?.flush(); osveziPomoc(); $('pomoc').firstChild.focus(); }
+  else if (b.dataset.dvoboj) dvoboj.vstop();
   else if (b.dataset.posnetki) predvajalnik.seznam();
   else if (b.dataset.deli) deli(zadnji);
   else if (b.dataset.kampanja || b.dataset.zemljevid) odpriZemljevid(izbrana?.id);
@@ -344,7 +378,7 @@ function vLigo({ id, zmaga, predaja }) {
   if (n) hub.submitScore(n, { seed: 'liga:' + t, meta: { dvobojev: l.length } });
 }
 const dvoboj = createDvoboj({
-  oder, card: $('card'), zaslon: screen, meni: menu, kartica: (f) => ljudstvo(f, 0),
+  oder, card: $('card'), zaslon: screen, meni: menu, prirocnik, kartica: (f) => ljudstvo(f, 0),
   slike() { for (const e of $('card').querySelectorAll('.ljudstvo')) { const F = Object.values(FACTIONS).find((x) => x.name + '.' === e.querySelector('b').textContent); if (!F) continue; view.pripraviIkone(F.own); osvezuj(e, () => F.own.map((u) => icon('unit', u, 0)), () => e.isConnected); } },
   /** Odda partijo enkrat (tudi po osvežitvi) in vrne XP; naprava (TV) in ?debug=1 nič. */
   porocaj(vid, { id, ...r }) { moments.finale(r.zmaga ? 0 : 1); if (DEBUG || hub.device || !prvic(S, hub.userId, id)) return 0; const p = reportDuel(vid, r); send(hub, p); return p.xp; },
@@ -352,7 +386,7 @@ const dvoboj = createDvoboj({
   konec(s, m) { zadnji = ligaNapis = ''; if (s.side >= 0) zadnji = shrani(sestavi({ vrsta: 'dvoboj', map: m.map, f: m.f, seed: m.seed, imena: m.igralci.map((p) => String(p.nickname || '').slice(0, 24)), stran: s.side }, s.client.log, s.st)); },
   poPartiji: () => ligaNapis + (zadnji ? '<button data-deli="1">Deli posnetek</button>' : ''),
 });
-const predvajalnik = createPredvajalnik({ oder, card: $('card'), zaslon: screen, meni: menu, plosca: $('pred'), posnetki: () => createPosnetki(hub.userId, S), ogledan() { if (!DEBUG) hub.unlock('reziser'); } });
+const predvajalnik = createPredvajalnik({ oder, card: $('card'), zaslon: screen, meni: menu, plosca: $('pred'), posnetki: () => createPosnetki(hub.userId, S), oprema: () => hub.profile?.equipped, ogledan() { if (!DEBUG) hub.unlock('reziser'); } });
 addEventListener('hashchange', () => { if (!dvoboj.vSobi) predvajalnik.izNaslova(); });
 
 // ---------- ?debug=1 ----------
@@ -377,12 +411,13 @@ if (direct) { set.tip = Q.get('ai'); set.level = pickOf(LEVELS, Q.get('tezavnost
 start(null, { ozadje: !direct, takoj: true });
 if (!direct) { paused = true; menu(); }
 requestAnimationFrame((t) => { lastT = t; frame(t); });
-await hub.init({ gameId: 'lane-wars', requireProfile: false });
+await hub.init({ gameId: 'lane-wars', requireProfile: false }); if (!zunanji) mojaOprema();
 if (hub.roomFromUrl()) dvoboj.pridruzi(hub.roomFromUrl()); else predvajalnik.izNaslova();                     // povezava v sobo ali osvežitev sredi dvoboja
-cloud = startCloud(hub, () => { if (kampanja) napredek = kampanja.get(); if (drevo && !DEBUG) { izbor = drevo.get(); if (odprtoDrevo) odpriDrevo(odprtoDrevo); else osveziGumb(); } });
+cloud = startCloud(hub, () => { if (kampanja) napredek = kampanja.get(); if (zapisVodica) poVodicu(); if (drevo && !DEBUG) { izbor = drevo.get(); if (odprtoDrevo) odpriDrevo(odprtoDrevo); else osveziGumb(); } });
 await cloud.ready;                                   // najprej poskusi z drugih naprav
 tries = createTries(hub.userId); drawDaily();
 kampanja = createCampaign(hub.userId); napredek = kampanja.get();
+zapisVodica = createVodicZapis(hub.userId); poVodicu(); osveziPomoc();
 drevo = createTech(hub.userId); izbor = drevo.get(); osveziGumb();
 if ($('card').querySelector('.kampanja span')) $('card').querySelector('.kampanja span').textContent = povzetekKampanje(napredek);
 if (missionOf(Q.get('bitka'))) odpriBitko(Q.get('bitka'));

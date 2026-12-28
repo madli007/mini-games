@@ -9,6 +9,7 @@ import { OZADJA_IMAGES } from './art/ozadja/img/index.js';
 import { KOVANEC, IZKUSNJE, KRONA, KLJUCAVNICA, STOLP, KLADIVO, KRAMP, ZAPRI, POSEBNI, scit, znakDobe, znakLjudstva } from './znaki.js';
 import { clock } from './stats.js';
 import { laneName } from './maps.js';
+import { LASTNOSTI } from './prirocnik.js';
 
 const $ = (id) => document.getElementById(id);
 const html = (el, s) => { if (el._h !== s) { el._h = s; el.innerHTML = s; } };
@@ -17,12 +18,6 @@ const prop = (el, k, v) => { if (el['_' + k] !== v) { el['_' + k] = v; el.style.
 const label = (el, s) => { if (el._label !== s) { el._label = s; el.setAttribute('aria-label', s); } };
 const CLASS = { pehota: 'pehota', strelec: 'strelec', oklep: 'oklep' };
 const BEATS_WHO = { pehota: 'pehoto', strelec: 'strelca', oklep: 'oklep' };
-const ABOUT = {
-  zalet: () => '<b>Zalet:</b> po dolgem teku je prvi udarec dvojen.', scit: (v) => `<b>Ščit:</b> prestreže ${v} % strelov na enote ob sebi.`, eksplozija: () => '<b>Eksplozija:</b> polovica škode zadene tudi sosede tarče.',
-  kritje: (v) => `<b>Kritje:</b> ko stoji, dobi ${v} % manj škode od strelcev.`, polje: (v) => `<b>Polje:</b> ščit ${v} HP se obnovi po 3 s brez zadetka.`, ostro: () => '<b>Ostro oko:</b> najprej meri na strelce.',
-  odboj: (v) => `<b>Odboj:</b> napadalcu od blizu vrne ${v} % škode.`, popravilo: (v) => `<b>Popravilo:</b> soborcema ob sebi vsako sekundo vrne ${v} HP.`, mreza: (v) => `<b>Mreža:</b> zadeti je ${(v / TPS).toLocaleString('sl')} s počasnejši, pri hoji in udarcih.`,
-  prebod: (v) => `<b>Prebod:</b> strel zadene še naslednjega v koloni (${v} % škode).`, plen: (v) => `<b>Plen:</b> njen uboj prinese še ${v} % cene nasprotnikove enote.`, bes: (v) => `<b>Bes:</b> pod polovico HP udari ${v} % močneje.`,
-};
 const FORGE = 9, SMITH = ['pehota', 'strelec', 'oklep'];    // FORGE = okno naložb v istem prostoru kot izbira stolpa
 const pips = (n, max) => '<i class="on"></i>'.repeat(n) + '<i></i>'.repeat(max - n);
 const zapri = `<button data-n="9" class="x" aria-label="Zapri">${ZAPRI}</button>`;
@@ -73,7 +68,7 @@ export function createBar({ order, keys, pause, steza = () => {}, side = 0 }) {
   /** Podatki o enoti na dolg pritisk ali desni klik. */
   function info(u) {
     cls($('info'), 'on', u); if (!u) return;
-    const d = unitOf(me(), u), tr = Object.entries(d.traits || {}).map(([k, v]) => `<p>${ABOUT[k](v)}</p>`).join('');
+    const d = unitOf(me(), u), tr = Object.entries(d.traits || {}).map(([k, v]) => `<p>${LASTNOSTI[k](v)}</p>`).join('');
     html($('info'), `<button aria-label="Zapri">${ZAPRI}</button><span class="port c-${d.cls}"><img src="${icon('unit', u)}" alt=""></span><div><h3>${sign(d.cls)} ${d.name}</h3><p>${d.faction ? `${znakLjudstva(d.faction)} ${FACTIONS[d.faction].name} · ` : ''}${d.elite ? 'elita · ' : ''}${CLASS[d.cls]} · ${KOVANEC}${d.cost} · izdelava ${(d.build / TPS).toLocaleString('sl')} s</p>
       <p>HP <b>${d.hp}</b> · udarec <b>${d.dmg}</b> na ${(d.cd / TPS).toLocaleString('sl')} s${d.cls === 'strelec' ? ' · strelja čez enoto pred sabo' : ''}</p>
       <p>${sign(BEATS[d.cls], '#8df09a')} premaga ${BEATS_WHO[BEATS[d.cls]]} (×1,5) · ${sign(BEATEN_BY[d.cls], '#ff9a80')} pazi se: ${CLASS[BEATEN_BY[d.cls]]}</p>${tr}</div>`);
@@ -148,5 +143,5 @@ export function createBar({ order, keys, pause, steza = () => {}, side = 0 }) {
   }
   /** Osvetli gumb iz namiga: ['u', n] = enota, ['t0'] = gumb po id-ju, null = nobeden. */
   function mark(m) { document.querySelectorAll('.lw .mark').forEach((b) => b.classList.remove('mark')); if (m) (m[0] === 'u' ? $('units').children[m[1]] : $(m[0]))?.classList.add('mark'); }
-  return { update, mark, /** Imeni strani za gledalca (null = igralec). */ gledalec(l) { imena = l; }, reset() { era = -1; lastGold = 1e9; pick(-1); info(null); held = false; } };
+  return { update, mark, /** Zapre okno s stolpi ali naložbami. */ zapri() { pick(-1); }, /** Imeni strani za gledalca (null = igralec). */ gledalec(l) { imena = l; }, reset() { era = -1; lastGold = 1e9; pick(-1); info(null); held = false; } };
 }

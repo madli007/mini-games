@@ -15,7 +15,7 @@ const KLJUC = 'lane-wars:dvoboj', NASLEDNJA = 12000, IZGUBLJENA = 12000;
 const pick = (o, k, d) => (Object.hasOwn(o, k) ? k : d), el = (id) => document.getElementById(id), sek = (ms) => Math.ceil(ms / 1000);
 const opts = (o, kind, on, napis = (x) => x) => `<div class="opts" data-n="${Object.keys(o).length}">${Object.entries(o).map(([k, a]) => `<button type="button" data-d="${kind}:${k}" aria-pressed="${String(on) === k}">${napis(a)}</button>`).join('')}</div>`;
 
-/** o: { oder: { odpri, pred, po, zapri }, card, zaslon(on), kartica(ljudstvo), meni(), porocaj(vid, podatki) → XP, dodatki: () => HTML pod vstopom } */
+/** o: { oder: { odpri, pred, po, zapri }, card, zaslon(on), kartica(ljudstvo), meni(), prirocnik(), porocaj(vid, podatki) → XP, dodatki: () => HTML pod vstopom } */
 export function createDvoboj(o) {
   const saved = S.load(KLJUC, {}) || {}, set = { ljudstvo: pick(LJUDSTVA, saved.ljudstvo, 'brez'), map: pick(MAPS, saved.map, 'ena'), bo: saved.bo === 2 ? 2 : 1 };
   const store = () => S.save(KLJUC, set), card = o.card;
@@ -120,7 +120,7 @@ export function createDvoboj(o) {
     pospraviPartijo(); faza = 'igra'; izid = null; start = null;
     const side = x.seats.indexOf(hub.userId), imena = x.meta.igralci.map((p) => p.nickname), blizu = () => !document.hidden && (!sess || sess.client.known - sess.st.t < 6);
     const st = x.snap ? x.snap.st : x.st;
-    o.oder.odpri({ obrni: side === 1, imena: side < 0 ? imena : null, nasprotnik: side < 0 ? '' : imena[1 - side], ukaz: (c) => sess.cmd(c), tick: () => { sess?.tick(); plosca(); }, part: () => sess.part, stoji: () => !sess.running || !!sess.waiting, miruje: () => !sess || !sess.running, prosiPavzo: () => pavza() }, st);
+    o.oder.odpri({ obrni: side === 1, imena: side < 0 ? imena : null, oprema: (side === 1 ? [1, 0] : [0, 1]).map((i) => x.meta.igralci[i].equipped), nasprotnik: side < 0 ? '' : imena[1 - side], ukaz: (c) => sess.cmd(c), tick: () => { sess?.tick(); plosca(); }, part: () => sess.part, stoji: () => !sess.running || !!sess.waiting, miruje: () => !sess || !sess.running, prosiPavzo: () => pavza() }, st);
     sess = new Session({ room, myId: hub.userId, ...x, before: (s) => o.oder.pred(s), after: (s, evs) => o.oder.po(s, evs, blizu()), onLoad: (s) => o.oder.nalozi(s), onEnd: konec, onStop: prekinjeno, onEmo: emo, hidden: () => document.hidden });
     if (side < 0) ['meName', 'foeName'].forEach((id, i) => { el(id).innerHTML = ui.who(x.meta.igralci[i], 'sm', { link: false }); });
     o.oder.nalozi(sess.st); ozadje.zacni(() => { if (sess && performance.now() - sess.last > 120) { sess.tick(); plosca(); } });
@@ -144,10 +144,11 @@ export function createDvoboj(o) {
   el('dvo').addEventListener('click', (e) => { const p = e.target.closest('button')?.dataset.p; if (!p || !sess) return; if (p === 'stop') sess.stop(); else if (p === 'naprej') sess.resume(); else sess.answerPause(p === 'da'); });
   // Meni partije: emoti, predaja, odhod.
   const vec = el('vec'), izbor = el('emoti');
-  vec.onclick = () => { const on = !izbor.classList.contains('on'); izbor.classList.toggle('on', on); if (on) izbor.innerHTML = `<div>${EMOTI.map((x, i) => `<button data-e="${i}" aria-label="Emot ${x}">${x}</button>`).join('')}</div>${sess?.side >= 0 ? '<button data-e="predaj">Predaj partijo</button>' : ''}<button data-e="odidi">Zapusti sobo</button>`; };
+  vec.onclick = () => { const on = !izbor.classList.contains('on'); izbor.classList.toggle('on', on); if (on) izbor.innerHTML = `<div>${EMOTI.map((x, i) => `<button data-e="${i}" aria-label="Emot ${x}">${x}</button>`).join('')}</div>${sess?.side >= 0 ? '<button data-e="predaj">Predaj partijo</button>' : ''}<button data-e="prirocnik">Priročnik</button><button data-e="odidi">Zapusti sobo</button>`; };
   izbor.addEventListener('click', async (e) => {
     const k = e.target.closest('button')?.dataset.e; if (!k || !sess) return; izbor.classList.remove('on');
-    if (k === 'predaj') { const s = sess; if (await ui.confirm('Predaš partijo? Zmaga nasprotnik.', { danger: true })) s.surrender(); }
+    if (k === 'prirocnik') o.prirocnik();
+    else if (k === 'predaj') { const s = sess; if (await ui.confirm('Predaš partijo? Zmaga nasprotnik.', { danger: true })) s.surrender(); }
     else if (k === 'odidi') { const s = sess; if (s.side < 0 || s.st.over || await ui.confirm('Odhod šteje kot predaja. Zapustiš sobo?', { danger: true })) { if (s.surrender()) await new Promise((r) => setTimeout(r, 500)); await odidi(); } }
     else if (!sess.emote(+k)) ui.toast('Počasi z emoti.');
   });

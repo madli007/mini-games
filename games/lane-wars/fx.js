@@ -1,5 +1,6 @@
 // LANE WARS — fx.js: vizualni učinki na stezi (izstrelki po orožjih, eksplozije, dim, iskre, prah, številke, padci); samo prikaz, naključje je tu dovoljeno.
 import { createPen, INK } from './sprites.js';
+import { narisiDobo, DOBE, TRAJANJE } from './oprema.js';
 
 /** Orožje enote ali stolpa → videz izstrelka in zvok. Kar ni našteto, se bije od blizu. */
 export const STYLE = {
@@ -47,12 +48,15 @@ export function createFx({ calm = false } = {}) {
     pillar(now, x, w, col) { add({ k: 'pillar', x, w, col, t: now, d: 1300 }); },
     ring(now, x, y, r, col, d = 700) { add({ k: 'ring', x, y, r, col, t: now, d }); },
 
+    /** Kupljeni učinek nove dobe ob bazi na x (0 ali desni rob); za enotami, da jih ne prekrije. */
+    doba(now, x, y, kljuc, side) { if (DOBE[kljuc]) add({ k: 'doba', x, y, kljuc, side, t: now, d: TRAJANJE }); },
+
     /** back = plast za enotami (padli), sicer vse ostalo. */
     draw(c, now, gy, back) {
       t.c = c;
       if (back) list = list.filter((p) => now - p.t < p.d);
       for (const p of list) {
-        if ((p.k === 'fall' || p.k === 'padec' || p.k === 'pillar') !== back) continue;
+        if ((p.k === 'fall' || p.k === 'padec' || p.k === 'pillar' || p.k === 'doba') !== back) continue;
         const q = Math.min(1, Math.max(0, (now - p.t) / p.d)), s = q * p.d / 1000;
         if (p.k === 'dot') { c.globalAlpha = p.a * (1 - q * q); ball(p.x + p.vx * s, Math.min(p.gy + 8 * k, p.y + p.vy * s + p.g * s * s / 2), Math.max(0.4, p.r * (1 + (p.grow - 1) * q)), p.col); }
         else if (p.k === 'shot') shot(p, q);
@@ -61,6 +65,7 @@ export function createFx({ calm = false } = {}) {
         else if (p.k === 'boom') { c.globalAlpha = 0.85 * (1 - q); const r = p.r * (0.35 + 0.65 * Math.sqrt(q)); oval(p.x, p.y, r, Math.min(r, 60 * k) * 0.75, '#ff8a2a'); oval(p.x, p.y, r * 0.62, Math.min(r, 60 * k) * 0.5, '#ffe28a'); if (q < 0.25 && !calm) oval(p.x, p.y, r * 0.5, r * 0.4, '#fff'); }
         else if (p.k === 'ring') { c.globalAlpha = 1 - q; c.strokeStyle = p.col; c.lineWidth = 6 * k * (1 - q) + 1; c.beginPath(); c.ellipse(p.x, p.y, p.r * q, p.r * q * 0.4, 0, 0, 7); c.stroke(); }
         else if (p.k === 'pillar') { c.globalAlpha = (1 - q) * 0.75; const g = c.createLinearGradient(p.x - p.w, 0, p.x + p.w, 0); g.addColorStop(0, p.col + '00'); g.addColorStop(0.5, '#fffbe0'); g.addColorStop(1, p.col + '00'); c.fillStyle = g; c.fillRect(p.x - p.w, 0, p.w * 2, gy); }
+        else if (p.k === 'doba') { c.save(); c.translate(p.x, p.y); c.scale(p.side ? -k : k, k); narisiDobo(c, p.kljuc, q, p.side, calm); c.restore(); t.c = c; }
         else if (p.k === 'txt') { c.globalAlpha = 1 - q * q * q; c.textAlign = 'center'; c.font = p.f; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = INK; const y = p.y - 30 * k * Math.sqrt(q); c.strokeText(p.s, p.x, y); c.fillStyle = p.col; c.fillText(p.s, p.x, y); }
         else if (p.k === 'padec') { const e = p.slika(now - p.t); c.save(); c.globalAlpha = Math.min(1, (1 - q) * p.d / 350); c.translate(p.x, p.y); c.scale(p.side ? -k : k, k); c.drawImage(e.img, e.x, e.y, e.w, e.h); c.restore(); }
         else if (p.k === 'fall') { c.save(); c.globalAlpha = q < 0.6 ? 1 : (1 - q) / 0.4; c.translate(p.x, p.y); c.scale(p.side ? -k : k, k); if (p.vehicle) c.translate(0, 8 * q); else { c.translate(-10 * q, -14 * Math.sin(Math.min(1, q * 2) * Math.PI)); c.rotate(-1.5 * Math.min(1, q * 1.9)); } const e = p.img; c.drawImage(e.img, e.x, e.y, e.w, e.h); c.restore(); }

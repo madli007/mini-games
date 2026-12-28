@@ -1,6 +1,6 @@
 # Lane wars 10b — vodič, priročnik in kozmetika
 
-> **Stanje:** ⬜ čaka — predpogoj 07 ✅ 09 ✅ 10 ✅, zadnja faza serije
+> **Stanje:** ✅ izvedeno 28. 12. 2026 (commit »Lane wars: vodič, priročnik in kozmetika …, faza 10b«) — izid in odstopanja: dnevnik v [`NACRT.md`](NACRT.md)
 
 **Najprej preberi [`NACRT.md`](NACRT.md)** (pravila igre, O19, O25, dnevnika 04d in 07), zemljevid modulov v `games/lane-wars/README.md` in v `shared/README.md` razdelek »Predmeti za posamezne igre«. Če se koda razlikuje od tega prompta, velja koda; razliko zapiši v dnevnik.
 
