@@ -43,6 +43,7 @@ dnevnik, »Ni bilo preverjeno«).
 3. `games/reakcija/` — referenčna igra (solo z dnevnim seedom + multiplayer s prenosom hosta).
 
 ### Tehnično
+- 3D igra s three.js (sicer to točko izbriši): `three@0.187.0`, kot določa pravilo v `CLAUDE.md`; verzije ne kopiraj iz starejših iger.
 - Igra v `games/<id>/`, **brez build koraka**, ES moduli, relativne poti, besedila v slovenščini.
 - `<body class="mg">`, `<link rel="stylesheet" href="../../shared/ui.css">` in `../../shared/cosmetics.css`, svoj CSS le za posebnosti igre.
 - `import { hub, ui } from '../../shared/hub.js'`; `await hub.init({ gameId: '<id>' })` (`scoreOrder: 'asc'`,

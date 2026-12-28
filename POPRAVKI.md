@@ -97,7 +97,10 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
 - ⬜ **G1. Skupna grafična osnova `shared/gfx/`** (`TECH-DEMOS.md`, točka 0) pred prenovami. Izhodišče je veriga naknadne
   obdelave v Krogli (`games/krogla/render/post.js`).
   **Različica three.js (odločitev 21. 12. 2026): postopna nadgradnja, ne vse igre hkrati.** Krogla, Rušilec, Dirka, Frnikole,
-  Skoki, Gneča in Motorist so na `three@0.160.0` (dec. 2023), ker jo je kot primer navedel prompt 03 in so jo ostali prevzeli.
+  Skoki, Gneča, Motorist, Aluminijada in Optikova hiša (9 iger; še Orodjarna in prototipa `hrckov-pohod`, `optikova-hisa`) so na
+  `three@0.160.0` (dec. 2023), ker jo je kot primer navedel prompt 03 in so jo ostali prevzeli.
+  - **Nove 3D igre začnejo na `three@0.187.0`** (potrjeno 28. 12. 2026, pravilo v `CLAUDE.md`). Vrstni red obstoječih: Gneča (z G2), Skoki (z G3),
+    ostale ob svoji prenovi, Krogla zadnja.
   - Obstoječih iger ne nadgrajujemo samo zaradi verzije: slika bi bila drugačna, ne nujno lepša ali hitrejša.
   - `shared/gfx/` začne na **0.187** (WebGL; natančno verzijo pripni ob izvedbi), prvi preizkus je Gneča (G2). Ostale igre
     po eno, s primerjavo slik pred in po; vsaka ima svoj importmap.
