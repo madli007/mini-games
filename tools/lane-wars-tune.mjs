@@ -1,7 +1,7 @@
 // Lane wars: ravnovesje — boti proti botom v enem procesu (matrika osebnosti in težavnosti, enovrstne vojske, trikotnik, trajanje, moč enot).
 //   node tools/lane-wars-tune.mjs            poln zagon (~2 min)
 //   node tools/lane-wars-tune.mjs --hitro    manj partij (~40 s)
-//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,igralec,enote,nalozbe,dnevni,zemljevidi,ljudstva,kampanja,hash   samo izbrani sklopi (hash = samo spodnja vrstica; ljudstva še --pari, --enote ali --ponavljanje za en del) · --seme 1 · --n 1.5 (faktor števila partij) · --zemljevid prelazi (sklop zemljevidi samo za enega) · --bitka 1-3 ali --poglavje 1 (sklop kampanja), --moje gorjani (ljudstvo igralca)
+//   --samo matrika,tezavnost,vojska,trikotnik,vzorci,igralec,enote,nalozbe,dnevni,zemljevidi,ljudstva,kampanja,drevo,hash   samo izbrani sklopi (hash = samo spodnja vrstica; ljudstva še --pari, --enote ali --ponavljanje za en del) · --seme 1 · --n 1.5 (faktor števila partij) · --zemljevid prelazi (sklop zemljevidi samo za enega) · --bitka 1-3 ali --poglavje 1 (sklop kampanja), --moje gorjani (ljudstvo igralca), --drevo (igralec ima polno drevo)
 import { RULES as R, UNITS, TOWERS, ERAS, sec } from '../games/lane-wars/balance.js';
 import { createState, step, spawn, hashState } from '../games/lane-wars/sim.js';
 import { check } from '../games/lane-wars/commands.js';
@@ -12,6 +12,7 @@ import { FACTIONS, FACTION_IDS } from '../games/lane-wars/factions.js';
 import { unitsOf } from '../games/lane-wars/mods.js';
 import { MISSIONS, missionOpts, isBoss } from '../games/lane-wars/missions.js';
 import { starsOf } from '../games/lane-wars/campaign.js';
+import { VEJE, modsOf, ocisti, porabljeno } from '../games/lane-wars/tech.js';
 import { createTally } from '../games/lane-wars/stats.js';
 import { human, bought as elites } from './lib/lane-wars-igralec.mjs';
 import { opravilo } from './lib/napredek.mjs';
@@ -25,6 +26,8 @@ const pct = (x, n) => (n ? Math.round(100 * x / n) : 0), mmss = (s) => `${Math.f
 const sorted = (a) => [...a].sort((x, y) => x - y), q = (a, p) => sorted(a)[Math.min(a.length - 1, Math.floor(a.length * p))] ?? 0;
 const row = (good, name, val, goal) => console.log(`${good ? '✅' : '❌'} ${name}: ${val}  [cilj ${goal}]`);
 const types = Object.keys(PERSONAS), levels = Object.keys(LEVELS);
+// Drevo znanja: vse (izbira A), veja do konca, po širini z danim Znanjem.
+const veja = (i, ab = 0) => VEJE[i].stopnje.map((s) => (s[ab] || s[0]).id), polno = (ab = 0) => VEJE.flatMap((_, i) => veja(i, ab)), poSirini = (znanje) => ocisti([0, 1, 2, 3, 4].flatMap((k) => VEJE.map((_, i) => veja(i)[k])), znanje);
 let games = 0, steps = 0, simMs = 0;
 const match = (a, b, each, from) => { const t = performance.now(), st = playMatch(a, b, each, from); simMs += performance.now() - t; games++; steps += st.t; return st; };
 /** Delež zmag A (neodločeno = pol), strani izmenično. mk(stran, seme, i) → AI. */
@@ -237,6 +240,23 @@ if (on('ljudstva')) {
   }
 }
 
+if (on('drevo')) {
+  /* Težko proti Težko z istimi osebnostmi na obeh straneh; razlikuje se samo drevo. n je mnogokratnik 6, da se strani in osebnosti izravnajo (šum ± 2,5 točke pri 420). */
+  const n = Math.max(1, Math.round(420 * Q / 6)) * 6;
+  const duel = (a, b) => { const mk = (s, k, i) => createAi(s, types[(i >> 1) % 3], 'tezko', k), t = [modsOf(a), modsOf(b)]; return rate(mk, mk, n, (i) => createState({ seed: i + 1, tech: i % 2 ? [t[1], t[0]] : t })); };
+  const pol = poSirini(37), full = [0, 1].map((ab) => duel(polno(ab), [])), half = duel(pol, []);
+  row(full.every((x) => x >= 65 && x <= 85), 'Polno drevo proti brez (izbire A · izbire B)', full.join(' · '), '65–85');
+  row(half >= 55 && half <= 70, `Polovica Znanja proti brez (${porabljeno(pol)}: ${pol.join(' ')})`, `${half} %`, '55–70');
+  console.log(`   ena veja proti brez: ${VEJE.map((v, i) => `${v.id} ${duel(veja(i), [])}`).join(' · ')}`);
+  const pari = [[0, 1], [0, 2], [1, 2]].map(([a, b]) => [`${VEJE[a].id}:${VEJE[b].id}`, duel(veja(a), veja(b))]);
+  row(pari.every((x) => x[1] >= 40 && x[1] <= 60), 'Veja proti veji', pari.map((x) => x.join(' ')).join(' · '), '40–60');
+  const ab = VEJE.map((v, i) => [v.id, duel(veja(i, 0), veja(i, 1))]);
+  row(ab.every((x) => x[1] >= 40 && x[1] <= 60), 'Izbira A proti B', ab.map((x) => x.join(' ')).join(' · '), '40–60');
+  // Veja gospodarstvo s cenejšim rudnikom na obeh straneh: naložb ne sme narediti ugodnejših kot brez nje (04c). Šum je ± 2,5, zato šteje primerjava na istih semenih, ne sama vrednost.
+  const [brez, inv] = [[], modsOf(veja(1, 1))].map((g) => rate((s, k, i) => createAi(s, types[(i >> 1) % 3], 'tezko', k), (s, k, i) => createAi(s, types[(i >> 1) % 3], 'tezko', k, { noInvest: true }), n, (i) => createState({ seed: i + 1, tech: [g, g] })));
+  row(inv <= brez + 5, 'Z naložbami proti brez, obe strani z vejo gospodarstvo', `${inv} % (brez veje ${brez} %)`, 'največ 5 več');
+}
+
 if (on('enote')) {
   // Težko brez ene enote proti Težko z vsemi: čez 50 % pomeni, da enota škodi tistemu, ki jo kupuje.
   // Enota, ki je AI skoraj ne kupi, se tako ne da izmeriti (rezultat je samo šum), zato je izpisana posebej.
@@ -250,11 +270,11 @@ if (on('enote')) {
 if (on('kampanja')) {
   /* Vsako bitko igra pet načinov, ki predstavljajo igralca: smiselni igralec (posamič, v skupinah z elito) in Težko z vsemi tremi osebnostmi; za primerjavo še ponavljanje enega vrstnega reda.
      Cilj velja za najboljšega: 60–95 %, pri šefu 45–85 %. Zvezdica mora biti dosežena vsaj enkrat, »Lažje« ne sme biti težje. */
-  const n = Math.max(6, Math.round(24 * Q)), mine = arg('moje', '') || null;
+  const n = Math.max(6, Math.round(24 * Q)), mine = arg('moje', '') || null, tech = args.includes('--drevo') ? modsOf(polno()) : [];
   const ways = { 'igralec': (k) => human(0, k, { what: 'mesano' }), 'igralec v skupinah': (k) => human(0, k, { what: 'mesano', group: 3, elite: [0, 1, 2, 3, 4], smith: 'oklep' }), ...Object.fromEntries(types.map((t) => ['Težko ' + t, (k) => createAi(0, t, 'tezko', k)])) };
   const same = { pehota: [0], strelec: [1], oklep: [2], 'oklep+strelec': [2, 1], 'pehota+strelec': [0, 1] }, none = { think: () => [] };
   const play = (m, me, k, easy) => {
-    const tally = createTally(), st = createState(missionOpts(m, { seed: k, faction: mine, easy })), foe = m.foe.persona ? createAi(1, m.foe.persona, m.foe.level, k, m.foe.ai) : none, t = performance.now();
+    const tally = createTally(), st = createState(missionOpts(m, { seed: k, faction: mine, easy, tech })), foe = m.foe.persona ? createAi(1, m.foe.persona, m.foe.level, k, m.foe.ai) : none, t = performance.now();
     while (!st.over) { const c = [...me.think(st), ...foe.think(st)]; tally.add(step(st, c), st); }
     simMs += performance.now() - t; games++; steps += st.t; return { st, mask: starsOf(m, st, tally, easy), tally };
   };

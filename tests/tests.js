@@ -82,6 +82,7 @@ import { jamarTests } from './jamar.js';
 import { jamar2Tests } from './jamar2.js';
 import { laneWarsTests } from './lane-wars.js';
 import { laneWarsKampanjaTests } from './lane-wars-kampanja.js';
+import { laneWarsDrevoTests } from './lane-wars-drevo.js';
 import { orodjarnaTests } from './orodjarna.js';
 import { arkanaTests } from './arkana.js';
 import { gostTests } from './gost.js';
@@ -1773,6 +1774,7 @@ jamarTests(test, { eq, ok });
 jamar2Tests(test, { eq, ok });
 laneWarsTests(test, { eq, ok });
 laneWarsKampanjaTests(test, { eq, ok });
+laneWarsDrevoTests(test, { eq, ok });
 orodjarnaTests(test, { eq, ok });
 /* ------------------------------------------------------- Kazino (tests/kazino.js) */
 kazinoTests(test, { eq, ok });

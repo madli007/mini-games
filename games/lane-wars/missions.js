@@ -126,14 +126,14 @@ export const EASY = [rule('startGold', { add: 250 }), rule('income', { add: 2 })
 /** Pri cilju »pod časom« trdnejša baza ne pomaga, zato »Lažje« doda še čas (sekund). */
 export const EASY_TIME = 60;
 
-/** opts za createState. faction = ljudstvo igralca ali null, easy = pomoč »Lažje«. */
-export function missionOpts(m, { seed = 1, faction = null, easy = false } = {}) {
+/** opts za createState. faction = ljudstvo igralca ali null, easy = pomoč »Lažje«, tech = spremembe drevesa igralca (tech.js → modsOf). */
+export function missionOpts(m, { seed = 1, faction = null, easy = false, tech = [] } = {}) {
   const extra = [0, 1].map((i) => [...(m.gold?.[i] ? [rule('startGold', { add: m.gold[i] })] : []), ...(m.mods?.[i] || []), ...(easy && !i ? EASY : [])]);
   const pair = [faction, m.foe.faction || null], lane = (o) => ({ ...o, lane: o.lane || 0 });
   const own = ({ at, ...o }, side) => ({ ...lane(o), t: sec(at), side });
   return mapOpts(m.map, {
     seed, eras: m.era, maxEra: m.era.map((e) => e + (m.evolve ? 1 : 0)), mods: extra, ban: m.ban, units: m.units, towers: m.towers,
-    ...(pair.some(Boolean) && { factions: pair }), ...(m.waves && { waves: m.waves.map((w) => own(w, 1)) }),
+    ...(pair.some(Boolean) && { factions: pair }), ...(tech.length && { tech: [tech, []] }), ...(m.waves && { waves: m.waves.map((w) => own(w, 1)) }),
     ...(m.sef && { sef: own(m.sef, 1) }), ...(m.karavana && { karavana: own(m.karavana, 0) }),
     goals: [{ t: m.goal.t, ...(m.goal.s && { until: sec(m.goal.s + (easy && m.goal.t === 'pod-casom' ? EASY_TIME : 0)) }) }],
   });

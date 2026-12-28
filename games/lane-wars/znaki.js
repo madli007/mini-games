@@ -32,6 +32,9 @@ export const STOLP = svg('24 24', `<path d="M4 21V9h2.5v2h2V9H12v2h2V9h2.5v12h-4
 export const KLADIVO = svg('24 24', `<path d="M4 3.5h13l3.5 2.5v3.5H4z" fill="currentColor"/><path d="M11 11v10" ${crta} stroke-width="3.4"/>`);
 export const KRAMP = svg('24 24', `<path d="M3 9C7 3 17 3 21 9c-5-2.5-13-2.5-18 0z" fill="currentColor"/><path d="M12 7v14" ${crta} stroke-width="3"/>`);
 export const ZAPRI = svg('24 24', `<path d="M6 6l12 12M18 6L6 18" ${crta} stroke-width="2.6"/>`);
+export const KLJUKICA = svg('24 24', `<path d="M4 13l5.5 5.5L20 6.5" ${crta} stroke-width="3.4"/>`);
+export const BAZA = svg('24 24', '<path d="M3 21V7h3.5v2.5H10V7h4v2.5h3.5V7H21v14h-6v-4a3 3 0 0 0-6 0v4z" fill="currentColor"/>');
+export const URA = svg('24 24', `<circle cx="12" cy="12" r="9" ${crta} stroke-width="2.6"/><path d="M12 7v5l3.5 2.5" ${crta} stroke-width="2.6"/>`);
 /** Znaki posebnih napadov: mamut, kaplja olja, topovske krogle, eksplozija, žarek. */
 export const POSEBNI = {
   creda: svg('24 24', `<path d="M2 20v-7c0-4 3-7 7-7h4c1-2 3-3 5-2 3 1 4 4 4 7v5h-2.5v-4H18v2c-1 1-2 1.5-3 1.5V20h-3v-4H8v4z" fill="currentColor"/><path d="M17 14c0 4 2 5 4.5 4.5" ${crta} stroke-width="1.7"/>`),

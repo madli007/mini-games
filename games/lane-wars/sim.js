@@ -5,8 +5,9 @@ import { resolveMods, smithed, incomeOf, unitOf, defOf, towerOf, specialOf, rule
 import { check } from './commands.js';
 import { FACTIONS } from './factions.js';
 
-function newSide(mods = [], faction, era) {
+function newSide(mods = [], faction, era, tech = []) {
   if (faction) mods = [...mods, ...FACTIONS[faction].mods];
+  if (tech.length) mods = [...mods, ...tech];                        // drevo znanja zadnje: velja za številke po bitki in ljudstvu
   const s = { def: resolveMods(mods, faction), mods, faction, nid: 1 };
   const hp = ruleOf(s, 'evolveHp').slice(0, era).reduce((a, b) => a + b, ruleOf(s, 'baseHp'));
   return Object.assign(s, {
@@ -24,12 +25,12 @@ const posebna = (s, { u, name, hp = 100, dmg = 100, speed, cost, traits }) => {
 
 /* Bitka kampanje (missions.js → missionOpts) lahko doda še: eras: [doba strani 0, 1], maxEra: [ , ], ban: [[…], […]], units: [[{ u, x, lane }], …], towers: [[ključ stolpa …], …],
    waves: [{ t: korak, side, u, lane, n }], sef / karavana: { t, side, u, lane, hp, dmg, … }. Brez teh polj je stanje enako kot v navadni partiji. */
-/** opts: { seed, lanes: [{ len }], flag: { lane, gain }, goals: [{ t }], mods: [spremembe strani 0, strani 1], factions: [ključ iz factions.js ali null, za vsako stran], era: začetna doba (0–4) } */
+/** opts: { seed, lanes: [{ len }], flag: { lane, gain }, goals: [{ t }], mods: [spremembe strani 0, strani 1], factions: [ključ iz factions.js ali null, za vsako stran], era: začetna doba (0–4), tech: [spremembe drevesa strani 0, 1] (tech.js; nikoli v dnevnem izzivu) } */
 export function createState(opts = {}) {
   const st = {
     t: 0, seed: opts.seed || 1, over: false, winner: null, reason: '',
     lanes: (opts.lanes || [{ len: R.length }]).map((l) => ({ ...l })), goals: (opts.goals || [{ t: 'baza' }]).map((g) => ({ ...g })),
-    sides: [0, 1].map((i) => newSide(opts.mods?.[i], opts.factions?.[i] ?? null, opts.eras?.[i] ?? opts.era ?? 0)), fx: [],
+    sides: [0, 1].map((i) => newSide(opts.mods?.[i], opts.factions?.[i] ?? null, opts.eras?.[i] ?? opts.era ?? 0, opts.tech?.[i])), fx: [],
     ...(opts.flag && { flag: { ...opts.flag, owner: -1 } }),          // samo na zemljevidih z zastavo, da ostane hash ene steze enak
     ...(opts.waves?.length && { waves: opts.waves.map((w) => ({ side: 1, lane: 0, n: 1, ...w })) }),
   };
