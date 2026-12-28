@@ -1,7 +1,7 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **10/13**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b), ravnovesje (04c) vmesnik (04d), zemljevidi z več stezami (05) , ljudstva (06) in kampanja s 25 bitkami (07) so narejeni, osnovne številke so zamrznjene. **Na vrsti je [08 drevo](08-drevo.md).**
-> Napisani so prompti za faze 01–04d (izvedeni) in sklop 3 (05–08, uporabnik je 27. 12. 2026 potrdil celoten obseg). Prompta za 09 in 10 se napišeta, ko je sklop 3 izveden.
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **11/13**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b), ravnovesje (04c), vmesnik (04d), zemljevidi z več stezami (05), ljudstva (06), kampanja s 25 bitkami (07) in drevo znanja (08) so narejeni, osnovne številke so zamrznjene. **Sklop 3 je končan; na vrsti je »napiši sklop 4 (09 dvoboj, 10 zvok, vodič, kozmetika)«.**
+> Napisani so prompti za faze 01–04d (izvedeni) in sklop 3 (05–08, uporabnik je 27. 12. 2026 potrdil celoten obseg). Prompta za 09 in 10 še nista napisana.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -97,7 +97,7 @@ dobe, ne vse. Vsaka doba ima dva stolpa: hiter in šibek ter počasen z območje
 | `maps.js` | zemljevidi s stezami in zastavo | 05 | 07 |
 | `factions.js` | ljudstva: bonusi (`mods`) in unikatne enote | 06 | 07 |
 | `campaign.js`, `missions.js` | kampanja; bitke so podatki v modulu JS, da delujejo brez nalaganja in v testih | 07 | |
-| `tech.js` | drevo | 08 | |
+| `tech.js`, `drevo.js` | drevo znanja: podatki in pravila; zaslon | 08 | |
 | `net.js`, `mp.js`, `replay.js` | lockstep in posnetki | 09 | |
 
 - **Determinizem:** 20 korakov na sekundo, celoštevilska aritmetika, naključje samo iz semena v stanju. Stanje je čist JSON. Simulacija med igro ne bere ničesar zunaj stanja.
@@ -131,7 +131,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | 05 | [steze](05-steze.md) | zemljevidi z 2–3 stezami, zastava, AI na več stezah | B | 4 zemljevidi, ena steza nespremenjena | ✅ | `3c9fd57`, `d83df81` in zaključni commit |
 | 06 | [ljudstva](06-ljudstva.md) | 3 ljudstva, 15 unikatnih enot s slikami, zaključno ravnovesje | 05 | vsak par 45–55 %, osnovne številke zamrznjene | ✅ | `20a6d87` in zaključni commit |
 | 07 | [kampanja](07-kampanja.md) | 5 poglavij, 20 bitk + 5 šefov, zvezdice | 06 | kampanja prehodna, napredek online | ✅ | `eb65576` in zaključni commit |
-| 08 | [drevo](08-drevo.md) | Znanje iz zvezdic, 3 veje, samo kampanja in igra proti AI | 07 | kampanja zmagljiva tudi brez drevesa | ⬜ | |
+| 08 | [drevo](08-drevo.md) | Znanje iz zvezdic, 3 veje, samo kampanja in igra proti AI | 07 | kampanja zmagljiva tudi brez drevesa | ✅ | `612eb23` |
 | **Sklop 4: družba in dokončanje** | | | | | | |
 | 09 | dvoboj 1v1 | lockstep, gledalci, posnetki, liga tedna | 06 | dvoboj v dveh oknih, 0 razhajanj | ⬜ | |
 | 10 | zvok, vodič, kozmetika | Kenney ali AI zvoki ([pregled](../../PREGLED-ZVOKA.md)), glasba, vodič, kozmetika; slike za ljudstva in kampanjo, če še manjkajo | 07 (najbolje zadnja) | slike in rezerva enako igralni | ⬜ | |
@@ -155,7 +155,7 @@ To je ocena, ne meritev; če je bil prenizek ali previsok, zapiši v dnevnik.
 | 05 steze | `medium` | simulacija z AI · izris (uporabnik potrdi) · meni, dnevni izziv in hub |
 | 06 ljudstva | `medium` | lastnosti in bonusi · slike po enem ljudstvu (uporabnik potrdi prvo) · meni · zaključno ravnovesje |
 | 07 kampanja | `medium`, dodajanje bitk po vzorcu `low` | po enem poglavju (uporabnik potrdi prvo) |
-| 08 drevo | `low` | pravila · zaslon |
+| 08 drevo | `medium` | pravila · zaslon |
 | 09 dvoboj | `high` za omrežje, nato `medium` | lockstep s testi · soba in lobby · posnetki in liga |
 | 10 zvok, vodič, kozmetika | `low` | zvok · vodič · kozmetika |
 | pisanje promptov za naslednji sklop | `medium` | |
@@ -591,3 +591,30 @@ Predvidena poraba Codexa: 3–6 % 5-urnega okna. Uporabnik najprej potrdi eno do
   - **Preverjeno v brskalniku** (`?offline=1&debug=1`, pospešeno, s kliki na karte in dodanim zlatom): vseh 20 novih bitk do konca z vsemi petimi cilji, od tega 2-5 in 3-5 izgubljeni; zemljevid petih poglavij in odklepanje pri 375×812 in 1280×800; konzola brez napak.
   - **Ni preverjeno:** igranje v običajnem tempu brez dodanega zlata, shranjevanje v pravo bazo, pravi telefon, ali so bitke zabavne.
   - **Naslednje:** faza 08, drevo znanja (zvezdice so shranjene tako, da se Znanje izračuna iz njih: `stars()` v `campaign.js`).
+- **28. 12. 2026 — faza 08, drevo znanja** (`612eb23`). Tri veje po pet stopenj (18 vozlišč, cene 2–6, celota 60 od 75 Znanja), tretja stopnja je A ali B, zaslon iz menija in z zemljevida, »+N Znanje« po bitki, »Igraj brez drevesa« pod »Več možnosti« in na zaslonu drevesa, dosežek `ucenjak`.
+  - **Nujen popravek faze 07:** v `kampanja.js` (`4517727`) je bila v gumbu »Lažje« sintaktična napaka, zato se igra sploh ni naložila. Testi je niso ujeli, ker zaslonskih modulov ni nalagal nihče; zdaj jih nalaga `tests/lane-wars-drevo.js`. Popravljena je tudi glava zemljevida, ki ob drsenju ni ostala pripeta (`overflow`).
+  - **Osnovne številke in podatki bitk nespremenjeni**, hash `93bf01db`. 115 partij (vse bitke s tremi načini, 40 dnevnih izzivov) poteka korak za korakom enako kot pred fazo; tudi tabela bitk iz 07 je brez drevesa enaka.
+  - **Vrstni red:** `createState({ tech })` doda drevo za bitko in ljudstvom, kovačnica množi za njim. Prej je bilo ljudstvo vedno zadnje, zato je bilo potrebno svoje polje.
+  - **Zapis** `{ rev, v: [id] }`, novejši zmaga. Cena glede na zvezdice se preveri ob branju, ne ob združevanju, da počasnejši prenos zvezdic ne izbriše izbire. Zamenjava A in B je mogoča neposredno in brezplačno (enak učinek kot ponastavitev).
+  - **Meritve** (`node tools/lane-wars-tune.mjs --samo drevo`, 420 partij na vrednost, semeni 1 · 2):
+    | Cilj | Meja | Izmerjeno |
+    |---|---|---|
+    | Polno drevo proti brez (izbire A · izbire B) | 65–85 | 77 · 80, 76 · 79 |
+    | Polovica Znanja (37) proti brez | 55–70 | 61, 61 |
+    | Veja proti veji (V:G · V:O · G:O) | 40–60 | 51 · 46 · 48, 44 · 45 · 50 |
+    | A proti B (V · G · O) | 40–60 | 48 · 50 · 48, 44 · 50 · 52 |
+    | Naložbe z vejo gospodarstvo proti brez veje | ne več kot 5 več | 62 proti 64 (900 partij) |
+  - **Uglaševanje:** prompt je dovolil tri kroge, bilo jih je sedem. Vozlišče »izkušnje s časom +4 %« se je zaokrožilo v nič (ujel ga je test), zamenjavi z več izkušnjami za uboj ali izgubo pa sta bili že pri +2 premočni, ker prej odpreta novo dobo. Cenejša pehota (−3 %) je bila sama vredna okoli 11 točk, zato sta pri veji Vojska izbiri zdaj hitrejša izdelava pehote ali strelcev (8 %).
+  - **Kampanja s polnim drevesom** (24 partij na taktiko, najboljša taktika, brez → z drevesom):
+    | 1-1 | 1-2 | 1-3 | 1-4 | 1-5 | 2-1 | 2-2 | 2-3 | 2-4 | 2-5 | 3-1 | 3-2 | 3-3 |
+    |---|---|---|---|---|---|---|---|---|---|---|---|---|
+    | 96 → 100 | 79 → 92 | 71 → 96 | 92 → 88 | 75 → 71 | 92 → 100 | 96 → 96 | 71 → 92 | 96 → 100 | 50 → 88 | 83 → 100 | 83 → 92 | 83 → 88 |
+
+    | 3-4 | 3-5 | 4-1 | 4-2 | 4-3 | 4-4 | 4-5 | 5-1 | 5-2 | 5-3 | 5-4 | 5-5 |
+    |---|---|---|---|---|---|---|---|---|---|---|---|
+    | 92 → 100 | 71 → 88 | 92 → 92 | 75 → 92 | 75 → 92 | 88 → 96 | 67 → 71 | 83 → 96 | 96 → 100 | 88 → 92 | 75 → 88 | 63 → 75 |
+    Šefa zadnjih dveh poglavij ostaneta izziv (71 in 75 %, meja 95). Bitke 1-1, 2-1, 2-4, 3-1, 3-4 in 5-2 so z najboljšo taktiko dobljene vedno; 2-1 je trivialna (96–100 % z vsako taktiko), v ostalih druge taktike še izgubljajo (npr. 5-2: 46–71 %). Šefa 2-5 in 3-5 sta z 88 % malo nad mejo za šefe brez drevesa (85). Polno drevo zahteva 60 zvezdic, torej vsaj 20 bitk s tremi, zato se to pozna šele pri ponavljanju.
+  - **Šibko:** v bitkah s prepovedanimi naložbami vozlišči za kovačnico in rudnik nimata učinka.
+  - **Preverjeno v brskalniku** (`?offline=1`): nakup, premalo Znanja, zaprto, A/B, ponastavitev, »Brez drevesa« v meniju, na zemljevidu, na listu bitke in v boju, gumb »Drevo« po zmagi, osvežitev, dosežek, dnevni izziv brez drevesa; 375×812, 812×375 in 1280×800, konzola brez napak. Konec bitke je bil izzvan z `?debug=1`.
+  - **Ni preverjeno:** shranjevanje in dosežek v pravi bazi, pravi telefon, učinek drevesa z ljudstvi na težavnost posamezne bitke, ali so prednosti zanimive.
+  - **Naslednje:** sklop 3 je končan; »napiši sklop 4 (09 dvoboj, 10 zvok, vodič, kozmetika)«.

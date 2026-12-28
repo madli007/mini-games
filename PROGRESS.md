@@ -4474,3 +4474,11 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Osnovne številke in hash `93bf01db` so nespremenjeni. Vsaka bitka je prehodna tudi z ljudstvi; tabela meritev, odstopanja in kaj ni preverjeno: dnevnik v `prompts/lane-wars/NACRT.md`.
 - Vsi testi repoja: 1539 od 1540; edini padec je znana časovna meja največje karte v Aluminijadi (202 ms, meja 150), ki posebej pognana uspe.
 - Naslednje: faza 08, drevo znanja.
+
+## Lane wars: drevo znanja (faza 08, 28. 12. 2026)
+
+- `games/lane-wars/tech.js` in `drevo.js`: tri veje (Vojska, Gospodarstvo, Obramba), 18 vozlišč, izbira A ali B, brezplačna ponastavitev. Znanje je število zvezdic. Velja samo za igralca v kampanji in proti AI, z možnostjo »Igraj brez drevesa«; v dnevnem izzivu ga ni. Nov dosežek `ucenjak`.
+- **Popravljena napaka iz faze 07:** igra se zaradi sintaktične napake v `kampanja.js` ni naložila; test zdaj nalaga tudi zaslonska modula.
+- Osnovne številke, podatki bitk in hash `93bf01db` so nespremenjeni. Vsi cilji drevesa so v mejah; meritve in kaj ni preverjeno: dnevnik v `prompts/lane-wars/NACRT.md`.
+- Vsi testi repoja: 1548 od 1548 uspešnih.
+- Sklop 3 je končan; naslednje: »napiši sklop 4 (09 dvoboj, 10 zvok, vodič, kozmetika)«.

@@ -1,8 +1,8 @@
 # Lane wars 08 — drevo znanja
 
-> **Stanje:** ⬜ pripravljeno za zagon, [07](07-kampanja.md) je ✅ (napisano 27. 12. 2026)
+> **Stanje:** ✅ narejeno 28. 12. 2026 (`612eb23`); meritve in odstopanja: dnevnik v [`NACRT.md`](NACRT.md)
 >
-> **Priporočen effort:** `low`
+> **Priporočen effort:** `medium` (na `low` so ostale napake, ki jih je našel šele ponovni pregled)
 
 **Najprej preberi [`NACRT.md`](NACRT.md)** (O18, »Enaki pogoji«, »Shranjevanje«, dnevnik faze 07) in zemljevid modulov. Če se koda razlikuje od tega prompta, velja koda; razliko zapiši v dnevnik.
 
