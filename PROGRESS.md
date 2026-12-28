@@ -4508,4 +4508,4 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Vodena prva partija v sedmih korakih (`vodic.js`): čas stoji, dokler igralec ne naredi prikazanega, izgubiti ni mogoče, preskoči se kadar koli; zapis je v `game_saves`, dosežek »Vajenec na steni«.
 - Priročnik (`prirocnik.js`) z vsemi 35 enotami, stolpi, posebnimi napadi, ljudstvi in pravili; številke bere iz podatkov igre. Dostopen iz menija, s pavze in v dvoboju.
 - Trgovina: 6 praporjev in 4 učinki nove dobe (`oprema.js`), samo videz; v dvoboju jih vidita tudi nasprotnik in gledalec.
-- Vsi testi 1586/1586. `balance.js` in hash `93bf01db` sta nespremenjena. **Pred objavo:** deset predmetov `lane-wars-…` iz bloka GAME_ITEMS v `schema.sql` je treba vpisati v pravo bazo (čaka potrditev uporabnika), sicer nakup na strežniku ne uspe.
+- Vsi testi 1586/1586. `balance.js` in hash `93bf01db` sta nespremenjena. Deset predmetov `lane-wars-…` je vpisanih v pravo bazo (potrdil uporabnik).
