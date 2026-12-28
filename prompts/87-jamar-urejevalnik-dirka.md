@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Jamar — urejevalnik nivojev, nivoji skupnosti, nivo tedna, dirka in Lov na hrano v živo (3. del)
 
-> **Stanje:** ⬜ čaka — predpogoja prompta 85 ✅ in 86 ✅
+> **Stanje:** 🚫 opuščeno 28. 12. 2026 (odločitev uporabnika) — **ne izvajaj**; Jamar ostane brez urejevalnika, nivojev skupnosti, nivoja tedna in dirke v živo.
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/87-jamar-urejevalnik-dirka.md in ga v celoti izvedi.«**

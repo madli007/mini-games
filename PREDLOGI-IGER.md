@@ -568,7 +568,7 @@ arhitekturo brez sprememb v `shared/`: ena mapa `games/<id>/`, čista logika v `
       dovoljenje (pinball ga že uporablja v `assets/logos/impol.png`). Ne podvaja točke 4 (Obramba gradu je metanje
       stickmanov z miško, tu gre za mrežo in postavljanje strojev).
 59. ✅ **Topovi na terenu (v stilu Worms)** ★★★ → združeno s točko 5 v **Aluminijada (N29, Impol × Alcad)**, 16 faz: [`PREDLOGI-VELIKE-IGRE.md`](PREDLOGI-VELIKE-IGRE.md)
-60. 🟡 **Jamar (platformer v stilu Prehistorika)** ★★★ — 1. in 2. del narejena (13 nivojev, 5 šefov, 2. krog, dnevni nivo, ghosti), ostane 87 (urejevalnik in dirka v živo); prompti [`85-jamar`](prompts/85-jamar.md),
+60. ✅ **Jamar (platformer v stilu Prehistorika)** ★★★ — 1. in 2. del narejena (13 nivojev, 5 šefov, 2. krog, dnevni nivo, ghosti), 3. del (87: urejevalnik in dirka v živo) opuščen 28. 12. 2026; prompti [`85-jamar`](prompts/85-jamar.md),
     [`86-jamar-svetova`](prompts/86-jamar-svetova.md), [`87-jamar-urejevalnik-dirka`](prompts/87-jamar-urejevalnik-dirka.md)
     - **Igra:** platformer s strani. Jamski človek s kijem nabira hrano (točke), premaga dinozavre in živali, na koncu
       nivoja mora imeti dovolj hrane, da odpre izhod. Skrivne sobe, bonus predmeti, šefi na koncu sklopa.

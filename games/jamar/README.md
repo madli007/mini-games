@@ -2,8 +2,8 @@
 
 Platformer s kijem v slogu 16-bitnih klasik: premlati živali in dinozavre, naberi dovolj hrane za vas in odpri izhod.
 1. del (prompt `85-jamar.md`): motor ploščic, Pravi gozd in Mračne jame. 2. del (`86-jamar-svetova.md`): Ledena doba, Vulkan, Požeruhov brlog,
-DRUGI LOV (2. krog), vaški menjalec, dnevni nivo, ghosti prijateljev, kozmetika. Skupaj 13 nivojev, bonus soba in 5 šefov. Sledi
-`87-jamar-urejevalnik-dirka.md`. Vsi liki, imena, nivoji in glasba so naši.
+DRUGI LOV (2. krog), vaški menjalec, dnevni nivo, ghosti prijateljev, kozmetika. Skupaj 13 nivojev, bonus soba in 5 šefov. Igra je končana; 3. del
+(`87-jamar-urejevalnik-dirka.md`: urejevalnik, dirka v živo) je opuščen. Vsi liki, imena, nivoji in glasba so naši.
 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
