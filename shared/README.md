@@ -147,7 +147,8 @@ const list = await hub.listLevels({ sort: 'new' | 'popular', limit: 50, userId }
 const L = await hub.getLevel(id);                                                         // { …, data } ali null
 await hub.deleteLevel(id);                                                                // samo svojo → true/false
 const all = await hub.listLevels({ sort: 'likes', extra: ['theme', 'likes'] });              // dodatni stolpci igre (Motorist)
-await hub.likeLevel(id, true); const ids = await hub.myLikes(); const week = await hub.weeklyLevel();   // všečki, proga tedna (Motorist)
+await hub.likeLevel(id, true); const ids = await hub.myLikes(); const week = await hub.weeklyLevel();   // všečki, proga tedna (Motorist, Alu obramba)
+await hub.levelResult(id, won); await hub.reportLevel(id);                                   // poskus/zmaga, prijava (Alu obramba); sort: 'hard' = najmanj zmag
 await hub.levelPlayed(id);                                                                // vsak igralec šteje enkrat (plays)
 ```
 - Omejitve (oba adapterja): ime 2–40 znakov, `hash` 8 hex znakov (ista proga istega igralca = posodobitev), `data` ≤ 60.000 znakov

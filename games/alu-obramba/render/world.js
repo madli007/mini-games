@@ -7,6 +7,7 @@ import { B, steps } from '../balance.js';
 import { UNITS } from '../units.js';
 import { fogEdge, fogged, bossPhase } from '../sim.js';
 import { sprite } from '../art.js';
+import { trail } from '../oprema.js';
 import { COLS } from './view.js';
 import { metal, box, line, circle, glow } from './paint.js';
 
@@ -116,9 +117,10 @@ export function roll(R, o, p) {
 }
 
 /** Kos, kovica ali talina v loku. */
-export function lob(R, s, x) {
+export function lob(R, s, x, tr = null) {
   const c = R.c, v = R.view, p = v.pos(x, s.r), q = 1 - s.t / s.T, h = Math.sin(q * Math.PI), r = v.size * 0.16;
   R.shadow(p.x, p.y + v.ch * 0.4, r * (1.2 - h * 0.5), 0.2);
+  if (tr) { const k = Math.cos(q * Math.PI), dx = v.portrait ? 0 : 0.8, dy = -k - (v.portrait ? 0.8 : 0), n = Math.hypot(dx, dy) || 1; trail(c, tr, p.x, p.y - h * v.size * 1.5, dx / n, dy / n, v.size, R.time, s.id % 3); }
   c.save(); c.translate(p.x, p.y - h * v.size * 1.5);
   if (s.k === 'talina') { glow(c, 0, 0, r * 3, '#ff9d2e', 0.8); circle(c, 0, 0, r * 1.15, '#ffb02e', 2.5); circle(c, -r * 0.3, -r * 0.3, r * 0.4, '#fff3b0', 0); }
   else if (s.k === 'kovica') { c.rotate(R.time * 14); box(c, -r * 0.35, -r * 0.5, r * 0.7, r * 1.4, 2, '#c9d5e2', 2); box(c, -r * 0.8, -r * 0.8, r * 1.6, r * 0.55, 3, '#e8c15a', 2); }

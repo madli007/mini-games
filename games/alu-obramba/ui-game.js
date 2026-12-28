@@ -212,10 +212,10 @@ export class Hud {
 
 const LOST = { vdor: 'Rjavec je prišel do glavnega stikala.', varovani: 'Preveč strojev je padlo, luči so ugasnile.', rja: 'Zmanjkalo je rje, linija pa še stoji.', cas: 'Rjavcev je zmanjkalo, ingotov pa je premalo.' };
 /** Dodatni del okna z rezultati (ui.results → extraHtml). */
-export function resultHtml(res, { mode, goal, gain = 0, units = [], letter = null, best = 0, record = false, first = false, reason = '', kills = 0, stats = null, waves = 0, reverse = false, puzzle = false }) {
+export function resultHtml(res, { mode, goal, gain = 0, units = [], letter = null, best = 0, record = false, first = false, reason = '', kills = 0, stats = null, waves = 0, reverse = false, puzzle = false, note = '' }) {
   const w = res.why, li = (ok, t) => `<li class="${ok ? 'ok' : ''}">${t}</li>`;
   if (mode === 'prezivetje') return `<div class="ao-res"><p class="ao-res__waves"><b>${waves}</b> ${waves === 1 ? 'preživet val' : waves === 2 ? 'preživeta valova' : waves === 3 || waves === 4 ? 'preživeti valovi' : 'preživetih valov'}</p><p class="mg-center">${record ? 'Nov rekord tega terena!' : `Tvoj rekord: ${best}`}</p><p class="ao-res__lost">Uničenih rjavcev: ${num(kills)}.</p>${gain ? `<p class="ao-res__bolts">+${gain} 🔩</p>` : ''}</div>`;
-  const foot = mode === 'dnevni' ? (first ? 'Prvi poskus je vpisan na dnevno lestvico.' : `Vadba. Tvoj najboljši rezultat danes: ${num(best)}.`) : best ? (record ? 'Nov rekord!' : `Tvoj rekord: ${num(best)}`) : '';
+  const foot = note || (mode === 'dnevni' ? (first ? 'Prvi poskus je vpisan na dnevno lestvico.' : `Vadba. Tvoj najboljši rezultat danes: ${num(best)}.`) : best ? (record ? 'Nov rekord!' : `Tvoj rekord: ${num(best)}`) : '');
   return `<div class="ao-res">${res.won
     ? `<div class="ao-res__stars">${stars(res.stars)}</div><ul>${reverse ? li(true, 'Linija je prebita v vseh vrstah') + li(w.mowers, `Ostala je vsaj ${Math.round(B.reverse.star2 * 100)} % rje`) + li(w.third, `Ostala je vsaj ${Math.round(B.reverse.star3 * 100)} % rje`) : li(true, puzzle ? 'Vsi zaboji so razbiti' : 'Hala je ubranjena') + li(w.mowers, 'Vsi viličarji so ostali na mestu') + li(w.third, `Brez izgubljenega stroja${goal ? ` ali: ${esc(goal)}` : ''}`)}</ul>`
     : `<p class="ao-res__lost">${LOST[reason] || LOST.vdor} Uničenih rjavcev: ${kills}.</p>`}

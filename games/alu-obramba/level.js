@@ -40,6 +40,7 @@ export function validateLevel(l) {
   if (!Array.isArray(rows) || !rows.length || rows.some(r => !Number.isInteger(r) || r < 1 || r > size) || new Set(rows).size !== rows.length) bad('rows');
   const cell = c => Array.isArray(c) && rows.includes(c[0]) && Number.isInteger(c[1]) && c[1] >= 1 && c[1] <= B.cols;
   for (const h of l.heaps || []) if (!cell(h)) bad('heaps ' + JSON.stringify(h));
+  for (const k of ['closed', 'rust']) for (const h of l[k] || []) if (!cell(h)) bad(`${k} ${JSON.stringify(h)}`);
   for (const p of l.pre || []) if (!UNITS[p[0]] || !cell(p.slice(1))) bad('pre ' + JSON.stringify(p));
   for (const k of ['given', 'ban']) for (const u of l[k] || []) if (!UNITS[u]) bad(`${k}: ${u}`);
   if (l.belt && !l.belt.hand && (!(l.belt.every > 0) || !Object.keys(l.belt.pool || {}).length || Object.entries(l.belt.pool).some(([u, w]) => !UNITS[u] || !(w > 0)))) bad('belt');
@@ -75,6 +76,7 @@ export function normalizeLevel(l) {
     sky: l.sky ?? (!night && !l.belt), start: l.start ?? B.startIngots,
     given: l.given || null, ban: l.ban || [], belt: l.belt || null,
     pre: (l.pre || []).map(([u, r, c, f]) => (f == null ? [u, r - 1, c - 1] : [u, r - 1, c - 1, f])), heaps: (l.heaps || []).map(([r, c]) => [r - 1, c - 1]),
+    closed: (l.closed || []).map(([r, c]) => [r - 1, c - 1]), rust: (l.rust || []).map(([r, c, s]) => [r - 1, c - 1, s || B.rustStart]),
     protect: l.protect || 0, waves: l.waves || [], goal: l.goal || null, reward: l.reward || null,
     water: (l.water || T.water || []).map(r => r - 1), roof: l.roof ?? !!T.roof, fog: l.fog ?? (T.fog || 0), storm: l.storm || 0, boss: !!l.boss,
     speedMul: l.speedMul || 1, ingotMul: l.ingotMul || 1, wallMul: l.wallMul || 1, locked: l.locked || null, mod: l.mod || '', noMowers: !!l.noMowers, costs: l.costs || null, cds: l.cds || null,

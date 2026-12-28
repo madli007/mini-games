@@ -674,7 +674,7 @@
   {
     "id": "alu-obramba",
     "name": "Alu obramba",
-    "description": "Ubrani tovarno aluminija pred rjavci. Kampanja s petimi svetovi, Preživetje, uganke, dnevni izziv, co-op Skupna izmena za 2–4 in versus proti koroziji.",
+    "description": "Ubrani tovarno aluminija pred rjavci. Kampanja s petimi svetovi, Preživetje, uganke, dnevni izziv, co-op Skupna izmena za 2–4, versus proti koroziji, urejevalnik nivojev in Tedenska izmena.",
     "icon": "🏭",
     "path": "games/alu-obramba/",
     "players": { "min": 1, "max": 10 },
@@ -692,7 +692,9 @@
       { "id": "prezivetje-10", "tier": "m", "text": "Preživi 10 valov v Preživetju Alu obrambe", "event": "alu-obramba:surv", "target": 1, "cmp": "gte", "goal": 10, "from": "2026-12-17" },
       { "id": "w-zmage-10", "tier": "w", "text": "Zmagaj 10 nivojev Alu obrambe ta teden", "event": "alu-obramba:win", "target": 10, "from": "2026-12-21" },
       { "id": "coop", "tier": "e", "text": "Odigraj co-op Alu obrambe", "event": "alu-obramba:coop", "target": 1, "from": "2026-12-21" },
-      { "id": "vs-zmaga", "tier": "m", "text": "Zmagaj versus v Alu obrambi", "event": "alu-obramba:vs-win", "target": 1, "from": "2026-12-21" }
+      { "id": "vs-zmaga", "tier": "m", "text": "Zmagaj versus v Alu obrambi", "event": "alu-obramba:vs-win", "target": 1, "from": "2026-12-21" },
+      { "id": "skupnost", "tier": "e", "text": "Odigraj nivo skupnosti Alu obrambe", "event": "alu-obramba:skupnost", "target": 1, "from": "2026-12-29" },
+      { "id": "teden", "tier": "m", "text": "Odigraj tedensko izmeno Alu obrambe", "event": "alu-obramba:teden", "target": 1, "from": "2026-12-29" }
     ]
   },
   {

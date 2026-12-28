@@ -450,6 +450,11 @@ export const ACHIEVEMENTS = [
     ['branilec-zmaga', 'Hala drži', '🛡️', 'Zmagaj versus kot branilec.', 'tekme'],
     ['obrat', 'Obrat', '🔄', 'Zmagaj versus serijo, potem ko si izgubil prvo igro.', 'tekme'],
     ['bot-tezek', 'Strojni mojster', '🤖', 'Premagaj težkega bota na obeh straneh.', 'mojstrstvo'],
+    ['urednik', 'Risarska miza', '📐', 'Objavi svoj nivo.', 'druzba'],
+    ['priljubljen', 'Priljubljen', '💜', 'Tvoj nivo zbere 10 všečkov.', 'druzba'],
+    ['izbran', 'Izbran', '🗳️', 'Tvoj nivo postane tedenska izmena.', 'druzba'],
+    ['skupnost-10', 'Gostujoči delavec', '🌈', 'Ubrani 10 nivojev drugih igralcev.', 'druzba'],
+    ['tedenski-vrh', 'Vrh tedna', '👑', 'Končaj teden na prvem mestu tedenske izmene.', 'tekme'],
   ]),
   ...T('kazino', [
     ['prvi-vrtljaj', 'Prvi vrtljaj', '🎰', 'Zavrti avtomat.', 'sreca'],

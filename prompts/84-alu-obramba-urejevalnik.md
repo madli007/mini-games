@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Alu obramba — urejevalnik nivojev, nivoji skupnosti, tedenska izmena in trgovina (4. del)
 
-> **Stanje:** ⬜ čaka — 4/4, predpogoji 81 ✅, 82 ✅ in 83 ✅
+> **Stanje:** ✅ narejeno 28. 12. 2026 (commit `HASHTU`) — 4/4, predpogoji 81 ✅, 82 ✅ in 83 ✅
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/84-alu-obramba-urejevalnik.md in ga v celoti izvedi.«**

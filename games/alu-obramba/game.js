@@ -2,7 +2,7 @@
    ALU OBRAMBA — game.js: vstop. Hub (profil, XP, dosežki, lestvica, naloge),
    meni, potek nivoja (izbira strojev → mojster → igra → rezultati), premori Preživetja, zanka
    s fiksnim korakom 30 Hz. Pravila: sim.js; napredek: progress.js + cloud.js.
-   URL: ?debug=1 (plošča), ?demo=1 (igra avtopilot), ?nivo=1-5 | n1-5 | mini-trak | zaboj-3 | obrat-2 | prezivetje-kanal | dnevni (z debug ali demo),
+   URL: ?nivo=<uuid ali koda L…> (nivo igralca: objavljen ali zapisan v povezavi), ?debug=1 (plošča), ?demo=1 (igra avtopilot), ?nivo=1-5 | n1-5 | mini-trak | zaboj-3 | obrat-2 | prezivetje-kanal | dnevni (z debug ali demo),
         ?seed=…&hala=1&valovi=10&tez=normalna&rjavci=celada,vedro&ingoti=150 (prosta igra), ?offline=1.
    ===================================================================== */
 import { hub, ui } from '../../shared/hub.js';
@@ -21,7 +21,12 @@ import { hintFor } from './hints.js';
 import { createAutopilot, chooseLoadout } from './autopilot.js';
 import { newProgress, sanitize, unlockedUnits, isOpen, overOpen, miniOpen, survOpen, puzzleOpen, puzzleSet, allDone, slotsOf, starsTotal, worldDone, bolts, buy, recordLevel, recordDaily, recordFree, recordDeep, recordSurvival, saveRun, noShooters, CARDS } from './progress.js';
 import { progKey, startCloud } from './cloud.js';
-import { Renderer, TILT } from './render.js';
+import { unitsFor, playState, toSim, cleanLevel } from './custom.js';
+import { Recorder } from './replay.js';
+import { weekSeed, weeklyLevel } from './teden.js';
+import { startDrafts } from './drafts.js';
+import { createCommunity, levelSeed } from './community.js';
+import { Renderer, TILT, gearOf } from './render.js';
 import { Input } from './input.js';
 import { Audio } from './audio.js';
 import { setStyle, preload, whenLoaded, repaintThumbs } from './art.js';
@@ -37,7 +42,7 @@ ui.header({ title: 'Alu obramba' });
 
 let worlds = [], coopLevels = [];
 const loadCoop = async () => { const get = async f => { const r = await fetch('levels/coop/' + f, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); }; return Promise.all((await get('index.json')).levels.map(get)); };
-try { [worlds, coopLevels] = await Promise.all([loadIndex('levels/'), loadCoop(), startCloud(hub).ready]); }
+try { [worlds, coopLevels] = await Promise.all([loadIndex('levels/'), loadCoop(), startCloud(hub).ready, startDrafts(hub).ready]); }
 catch (e) { $('#menu').innerHTML = `<div class="mg-card mg-error">Nivojev ni bilo mogoče naložiti: ${ui.esc(e.message)}</div>`; throw e; }
 const levels = worlds.flatMap(w => w.levels);
 
@@ -156,6 +161,8 @@ async function showMenu(v = 'home', keep = false) {
   if (run?.net && inRoom()) mpLeave();
   toMenu();
   view = v;
+  community.closeEditor();
+  if (v === 'nivoji' || v === 'urednik') { if (v === 'nivoji') community.list($('#menu')); else community.showEditor($('#menu')); window.scrollTo({ top: 0 }); return; }
   if (v === 'skupaj') { renderHome($('#menu')); window.scrollTo({ top: 0 }); return; }
   if (v === 'home') ach = new Set((await hub.getAchievements()).map(a => a.key));
   if (run || view !== v) return;                       // medtem se je začel nivo
@@ -167,6 +174,13 @@ async function showMenu(v = 'home', keep = false) {
   window.scrollTo({ top: keep ? y : 0 });
 }
 
+/** Nivoji igralcev: seznam, urejevalnik, objava, tedenska izmena. */
+const community = createCommunity({
+  start: (D, o) => { audio.unlock(); startLevel(toSim(D), { ...o, ctx: { ...o.ctx, D } }); },
+  startWeekly: wk => { audio.unlock(); startLevel(weeklyLevel(wk), { mode: 'teden', ctx: { week: wk } }); },
+  showMenu: v => showMenu(v), unlock: k => unlock(k), marks: () => prog.comm,
+});
+
 /* ===================================================================== */
 /*  Igra                                                                 */
 /* ===================================================================== */
@@ -174,7 +188,7 @@ async function showMenu(v = 'home', keep = false) {
 const renderer = new Renderer($('#cv'));
 let run = null, raf = 0, lastT = 0, debugSpeed = 0;
 let artTimer = 0;
-whenLoaded(() => { clearTimeout(artTimer); artTimer = setTimeout(() => { renderer.invalidate(); repaintThumbs(); }, 60); });
+whenLoaded(() => { clearTimeout(artTimer); artTimer = setTimeout(() => { renderer.invalidate(); repaintThumbs(); community.repaint(); }, 60); });
 preload(1);
 
 const input = new Input($('#cv'), {
@@ -211,33 +225,37 @@ function layout() {
 }
 
 const levelName = (L, mode) => ({ dnevni: 'Dnevni izziv', kampanja: `${L.id} ${L.name}`, nadure: `⏰ ${L.src || L.id} ${L.name}`, prosta: `Prosta igra · ${free.seed}`, peskovnik: `Peskovnik · ${free.seed}` }[mode] || L.name);
-const HOME = { kampanja: 'karta', nadure: 'karta', prosta: 'prosta', peskovnik: 'prosta', dnevni: 'home' };
+const HOME = { poskus: 'urednik', skupnost: 'nivoji', teden: 'nivoji', kampanja: 'karta', nadure: 'karta', prosta: 'prosta', peskovnik: 'prosta', dnevni: 'home' };
 const menuOf = mode => HOME[mode] || 'izzivi';
 /** Seme valov; Preživetje ima seme na krog. */
 const roundSeed = (L, ctx, round) => `${L.id}:${ctx.seed}:${round}`;
 
 /**
- * @param {any} level surov nivo  @param {{mode:'kampanja'|'nadure'|'dnevni'|'prosta'|'peskovnik'|'prezivetje'|'mini'|'uganka', cards?:string[], ctx?:any}} o
+ * @param {any} level surov nivo  @param {{mode:'kampanja'|'nadure'|'dnevni'|'prosta'|'peskovnik'|'prezivetje'|'mini'|'uganka'|'poskus'|'skupnost'|'teden', cards?:string[], ctx?:any}} o
  *   ctx: { i } nivo Nadurnega dela · { id } mini-igra · { kind, i | n } uganka · { world, seed, resume } Preživetje
+ *        { D } zapis nivoja igralca (custom.js), zraven { key } osnutek · { id, mine } objavljen nivo · { week } tedenska izmena
  */
 async function startLevel(level, { mode, cards = null, ctx = {} } = {}) {
   stopLoop();
   const saved = ctx.resume ? hasRun() : null;
   if (saved) level = survivalLevel(saved.w, saved.round, saved.seed);
-  const unlocked = DEMO && mode !== 'dnevni' ? demoUnits(level) : unlockedUnits(prog, levels);
+  const D = ctx.D || null, gen = !D && !!ctx.week;           // gen: sestavljena tedenska izmena
+  if (D) level = toSim(D);
+  const unlocked = gen ? UNIT_IDS : DEMO && mode !== 'dnevni' ? demoUnits(level) : unlockedUnits(prog, levels);
   const need = mode !== 'prosta' && mode !== 'peskovnik' ? [] : { 3: ['splav'], 5: ['nosilec', 'zerjav'] }[level.world] || [];       // povezava prijatelja na še zaklenjen teren
-  const allowed = allowedUnits(level, [...unlocked, ...need]), slots = mode === 'dnevni' ? 8 : slotsOf(prog), perk = mode !== 'dnevni' && mode !== 'uganka';
+  const allowed = D ? unitsFor(D) : allowedUnits(level, [...unlocked, ...need]), slots = D ? cleanLevel(D).slots : mode === 'dnevni' || gen ? 8 : slotsOf(prog), perk = !D && !gen && mode !== 'dnevni' && mode !== 'uganka';
   const seed = mode === 'dnevni' ? hub.dailySeed() : mode === 'prosta' || mode === 'peskovnik' ? free.seed : mode === 'prezivetje' ? roundSeed(level, ctx, 0) : level.id;
   const opts = { allowed, slots, helper: perk && prog.buy.helper, fast: perk && prog.buy.fast, bonus: perk && prog.buy.start ? B.perks.start : 0 };
-  const st = saved ? nextRound(unpackRun(saved, opts), level, roundSeed(level, ctx, saved.round)) : createState(level, { ...opts, seed });
-  const r = run = { st, level, mode, seed, ctx, rest: false, cmds: [], acc: 0, started: false, paused: false, ended: false, ap: DEMO ? createAutopilot() : null, cheat: false, hints: [], hint: null };
+  const st = saved ? nextRound(unpackRun(saved, opts), level, roundSeed(level, ctx, saved.round)) : D ? playState(D) : createState(level, { ...opts, seed });
+  const r = run = { st, level, mode, seed, ctx, rest: false, cmds: [], acc: 0, started: false, paused: false, ended: false, ap: DEMO ? createAutopilot() : null, cheat: false, hints: [], hint: null, rec: D ? new Recorder() : null };
+  community.closeEditor();
   $('#menu').classList.add('mg-hidden'); $('#play').classList.remove('mg-hidden');
   document.body.style.overflow = 'hidden';
   $('#over').classList.add('mg-hidden'); $('#prize').classList.add('mg-hidden'); $('#cv').classList.remove('ao-lost');
   if (mode === 'prosta' || mode === 'peskovnik') set.speed = free.fast ? 2 : 1;
   $('#btnSpeed').textContent = '×' + set.speed;
   preload(level.world);
-  input.reset(); renderer.load(); renderer.skin = prog.skin;
+  input.reset(); renderer.load(); renderer.skin = prog.skin; renderer.gear = gearOf(hub.profile?.equipped);
   $('#cards').className = 'ao-cards ao-cards--' + prog.card;
   audio.hall(level.boss ? 'sef' : level.world);
   hud.start(st, levelName(level, mode));
@@ -260,7 +278,7 @@ async function startLevel(level, { mode, cards = null, ctx = {} } = {}) {
       }
     }
     r.cards = pick;
-    step(st, [{ t: 'izberi', u: pick }]);
+    if (r.rec) r.rec.play(st, [{ t: 'izberi', u: pick }]); else step(st, [{ t: 'izberi', u: pick }]);
     hud.update(st); layout();
   }
   const lines = mode === 'dnevni' || saved ? [] : st.L.text;
@@ -282,7 +300,7 @@ async function choose(r, { title, note, back } = {}) {
   const start = [...new Set([...(level.locked || []), ...prog.pick.filter(u => allowed.includes(u) && !UNITS[u].base), ...chooseLoadout(level, allowed, slots)])];
   const must = start.filter(u => UNITS[u].base);                          // podloga mora biti v predlogu
   const pick = await loadout($('#over'), { level, allowed, slots, pick: [...new Set([...(level.locked || []), ...must, ...start])].slice(0, slots), goal: goalText(st.L.goal), title: title || levelName(level, mode), note, back });
-  if (pick && run === r) save({ ...prog, pick: [...pick, ...prog.pick.filter(u => !allowed.includes(u))].slice(0, 10) });
+  if (pick && run === r && !r.rec) save({ ...prog, pick: [...pick, ...prog.pick.filter(u => !allowed.includes(u))].slice(0, 10) });
   return pick;
 }
 /** Premor v Preživetju: shrani, izbira novih kartic, naslednjih pet valov. */
@@ -323,7 +341,7 @@ function banner(text, ms = 2500, cls = '') {
 }
 /** Enkratni namigi (hints.js): čakajo, da se umakneta napis in vodeni namig, nato stojijo 7 s. */
 function queueHint(r, e) {
-  if (r.ap || ['peskovnik', 'uganka', 'mini'].includes(r.mode)) return;
+  if (r.ap || ['peskovnik', 'uganka', 'mini', 'poskus'].includes(r.mode)) return;
   const h = hintFor(e, [...prog.tips, ...r.hints.map(x => x.id)], r.mode === 'kampanja' ? levels.indexOf(r.level) : -1);
   if (h) r.hints.push(h);
 }
@@ -392,7 +410,7 @@ function tick(t) {
 function stepRun(r, evs) {
   const cmds = r.ap ? r.ap(r.st) : r.cmds;
   if (!r.ap) r.cmds = [];
-  step(r.st, cmds);
+  if (r.rec) r.rec.play(r.st, cmds); else step(r.st, cmds);
   for (const e of r.st.events) evs.push(e);
 }
 
@@ -477,10 +495,11 @@ async function finish(r) {
   banner('');
   if (r.net) { $('#prize').classList.add('mg-hidden'); mpFinished(r); return; }
   const st = r.st, res = resultOf(st), won = res.won, s = st.stats;
-  const mode = r.cheat || r.ap ? 'peskovnik' : r.mode;
-  const rec = { won, stars: res.stars, score: res.score, bolts: s.bolts, seen: Object.keys(s.seen), kills: s.nKills, by: s.kills, placed: s.placed };
+  const mode = r.cheat || r.ap ? 'peskovnik' : r.mode, D = r.ctx.D;
+  const quiet = mode === 'poskus' || (mode === 'skupnost' && (!r.ctx.id || r.ctx.mine));     // preizkus, nivo iz povezave ali svoj nivo: brez nagrad
+  const rec = { won, stars: res.stars, score: res.score, bolts: D || mode === 'teden' ? 0 : s.bolts, seen: Object.keys(s.seen), kills: s.nKills, by: s.kills, placed: D ? {} : s.placed };
   const before = prog, had = bolts(prog, levels);
-  let first = false, best = 0, record = false, xp = 0, waves = 0, fresh = false;
+  let first = false, best = 0, record = false, xp = 0, waves = 0, fresh = false, note = '';
   const KEY = { kampanja: 'levels', nadure: 'over', mini: 'minis', uganka: 'puz' };
 
   if (mode === 'uganka' && r.ctx.n) { fresh = won; save(recordDeep(prog, r.ctx.kind, r.ctx.n, rec)); }
@@ -495,6 +514,17 @@ async function finish(r) {
     save(recordDaily(prog, r.seed, rec));
     best = prog.daily[r.seed].b;
     if (first) hub.submitScore(res.score, { seed: r.seed, meta: { stars: res.stars, won } });
+  } else if (mode === 'poskus') {
+    if (won) community.proven(r.ctx.key, D, r.rec.proof(st), Math.round(st.step / B.hz));
+    note = won ? 'Zmaga je posneta. Nivo lahko objaviš.' : 'Za objavo ga moraš enkrat ubraniti.';
+  } else if (mode === 'skupnost' && quiet) note = r.ctx.mine ? 'Tvoj nivo: brez točk in nagrad.' : 'Nivo iz povezave: brez točk in nagrad.';
+  else if (mode === 'skupnost' || mode === 'teden') {
+    const key = (r.ctx.id || '').slice(0, 8), prev = prog.comm[key];
+    save(key && !r.ctx.mine ? recordLevel(prog, key, rec, 'comm') : recordFree(prog, rec));
+    record = !!prev && res.score > prev.b; best = Math.max(prev?.b || 0, res.score);
+    if (r.ctx.id) hub.levelResult(r.ctx.id, won);
+    if (mode === 'teden') { note = 'Na lestvici tedna šteje tvoj najboljši rezultat.'; hub.submitScore(res.score, { seed: weekSeed(r.ctx.week), meta: { stars: res.stars, won } }); }
+    if (won && r.ctx.id && !r.ctx.mine) hub.submitScore(res.score, { seed: levelSeed(r.ctx.id), meta: { stars: res.stars } });
   } else if (mode === 'prosta') save(recordFree(prog, rec));
   else if (mode === 'prezivetje') {
     const id = TERRAINS[r.ctx.world].id, prev = prog.surv[id] || 0;
@@ -507,7 +537,13 @@ async function finish(r) {
   const units = mode === 'kampanja' ? unlockedUnits(prog, levels).filter(u => !unlockedUnits(before, levels).includes(u)) : [];
   const letter = mode === 'kampanja' && won && !before.levels[r.level.id]?.s ? r.level.reward?.letter : null;
 
-  if (mode !== 'peskovnik') {
+  if (mode !== 'peskovnik' && !quiet && (mode === 'skupnost' || mode === 'teden')) {
+    xp = Math.round((15 + (won ? 25 : 0) + (res.stars === 3 ? 15 : 0)) * Math.min(1, st.waves.length / 8));      // kratki nivoji dajo manj
+    hub.awardXp(xp, mode === 'teden' ? 'tedenska izmena' : 'nivo igralca');
+    hub.reportGame({ won, players: 1, score: res.score });
+    hub.reportEvent('alu-obramba:' + mode, 1);
+    if (Object.values(prog.comm).filter(v => v.s > 0).length >= 10) unlock('skupnost-10');
+  } else if (mode !== 'peskovnik' && !quiet) {
     xp = mode === 'prezivetje' ? Math.min(130, 10 + waves * 3) : mode === 'uganka' ? (won ? (fresh ? 30 : 15) : 5) : 15 + (won ? 25 : 0) + (res.stars === 3 ? 15 : 0) + (mode === 'dnevni' && first ? 40 : 0);
     hub.awardXp(xp, { dnevni: 'dnevni izziv', prosta: 'prosta igra', prezivetje: 'preživetje', mini: 'mini-igra', uganka: 'uganka' }[mode] || 'nivo ' + r.level.id);
     if (prog.levels['1-1']?.s) unlock('prva-izmena');
@@ -552,9 +588,9 @@ async function finish(r) {
   if (mode === 'kampanja' && fresh && at === levels.length - 1) { await showStory(); if (r !== run) return; }
   const me = { ...(hub.profile || { nickname: 'Jaz', avatar: { emoji: '🏭', color: '#9fb4c7' } }), id: hub.userId, scoreText: mode === 'peskovnik' ? (won ? 'Zmaga' : 'Poraz') : mode === 'prezivetje' ? `${waves} valov` : num(res.score) + ' točk', xp };
   const p = ui.results([me], {
-    title: mode === 'prezivetje' ? 'Konec izmene' : won ? (mode === 'dnevni' ? 'Dnevni izziv uspel!' : mode === 'uganka' ? 'Uganka rešena!' : 'Izmena uspela!') : st.L.reverse ? 'Linija je zdržala' : 'Proizvodnja stoji',
-    again: next ? 'Naslednji ▶\uFE0E' : 'Ponovi', exit: menuOf(r.mode) === 'karta' ? 'Zemljevid' : 'Meni',
-    extraHtml: resultHtml(res, { mode, goal: goalText(st.L.goal), gain, units, letter, best, record, first, waves, reverse: !!st.L.reverse, puzzle: !!st.crates, reason: st.over.reason, kills: s.nKills }),
+    title: mode === 'prezivetje' ? 'Konec izmene' : won ? (mode === 'dnevni' ? 'Dnevni izziv uspel!' : mode === 'uganka' ? 'Uganka rešena!' : mode === 'poskus' ? 'Nivo je ubranjen!' : 'Izmena uspela!') : st.L.reverse ? 'Linija je zdržala' : 'Proizvodnja stoji',
+    again: next ? 'Naslednji ▶\uFE0E' : 'Ponovi', exit: { karta: 'Zemljevid', urednik: 'Urejevalnik', nivoji: 'Nivoji' }[menuOf(r.mode)] || 'Meni',
+    extraHtml: resultHtml(res, { mode, goal: goalText(st.L.goal), gain, units, letter, best, record, first, waves, reverse: !!st.L.reverse, puzzle: !!st.crates, reason: st.over.reason, kills: s.nKills, note }),
   });
   fillResult();
   const v = await p;
@@ -581,8 +617,8 @@ function startNet({ session, me, colors, tv, kind, side, title, names, solo = fa
   $('#over').classList.add('mg-hidden'); $('#prize').classList.add('mg-hidden'); $('#cv').classList.remove('ao-lost');
   set.speed = 1; $('#btnSpeed').textContent = '×1';
   preload(st.L.world);
-  input.reset(); renderer.load(); renderer.skin = prog.skin;
-  renderer.mp = { me, colors: colors || COLORS, cursors: session.cursors, shared: !!st.mp?.shared, focus: false };
+  input.reset(); renderer.load(); renderer.skin = prog.skin; renderer.gear = gearOf(hub.profile?.equipped);
+  renderer.mp = { gear: (names || []).map((p, i) => (i === me ? renderer.gear : gearOf(p?.equipped))), me, colors: colors || COLORS, cursors: session.cursors, shared: !!st.mp?.shared, focus: false };
   $('#cards').className = 'ao-cards ao-cards--' + prog.card;
   $('#play').classList.toggle('ao-play--spec', me < 0);
   $('#play').classList.toggle('ao-play--tv', !!tv);
@@ -707,7 +743,7 @@ function bench(n = 120) {
 function advance(n = 600, auto = true) {
   const r = run, ap = auto ? r.auto || (r.auto = createAutopilot()) : null;
   r.started = true;
-  for (let i = 0; i < n && !r.st.over && r.st.phase !== 'premor'; i++) step(r.st, ap ? ap(r.st) : []);
+  for (let i = 0; i < n && !r.st.over && r.st.phase !== 'premor'; i++) { const cmds = ap ? ap(r.st) : []; if (r.rec) r.rec.play(r.st, cmds); else step(r.st, cmds); }
   return { korak: r.st.step, konec: r.st.over, val: r.st.wi, ingoti: r.st.ingots };
 }
 /** Odigraj s sekund po pravi poti zanke (sličice po 1/60 s) — test, ko brskalnik duši rAF. */
@@ -737,7 +773,7 @@ function byId(id) {
   if (w) return [survivalLevel(w, 0, 'debug'), { mode: 'prezivetje', ctx: { world: w, seed: 'debug' } }];
   return [levels.find(L => L.id === id) || levels[0], { mode: 'kampanja' }];
 }
-if (DEBUG) window.aluDebug = { get net() { return run?.net; }, advance, byId, open: id => startLevel(...byId(id)), showStory, showMenu, on, pump, bench, stress, startLevel, levels, hashState, normalizeLevel, UNITS, ENEMIES, get run() { return run; }, get prog() { return prog; }, set prog(p) { save(sanitize(p)); }, renderer, input, audio };
+if (DEBUG) window.aluDebug = { get net() { return run?.net; }, advance, byId, open: id => startLevel(...byId(id)), showStory, showMenu, on, pump, bench, stress, startLevel, community, levels, hashState, normalizeLevel, UNITS, ENEMIES, get run() { return run; }, get prog() { return prog; }, set prog(p) { save(sanitize(p)); }, renderer, input, audio };
 
 /* ===================================================================== */
 
@@ -747,6 +783,7 @@ const inMp = initMp({
   loadSet: k => S.load(k, null), saveSet: (k, v) => S.save(k, v),
 });
 if (inMp) { /* soba iz ?room= */ }
-else if ((DEMO || DEBUG) && want) startLevel(...byId(want));
+else if ((DEMO || DEBUG) && want && !/^L[zj]|^[0-9a-f]{8}-/.test(want)) startLevel(...byId(want));
+else if (want && await community.openLink(want)) { /* nivo igralca iz povezave */ }
 else if (DEMO) startLevel(levels[6], { mode: 'kampanja' });
 else showMenu(qs.get('seed') ? 'prosta' : qs.get('skupaj') ? 'skupaj' : 'home');

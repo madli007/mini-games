@@ -14,6 +14,7 @@ gre njen SQL v `supabase/games/<id>.sql`:
 | Datoteka | Vsebina |
 |---|---|
 | `krogla.sql` | ghosti, zlati časi, proge skupnosti (vzorec za `hub.saveGhost`, `hub.publishLevel`) |
+| `alu-obramba.sql` | nivoji igralcev, poskusi in zmage, všečki, prijave, nivo tedna. **Pognano 28. 12. 2026** (`alu_obramba_nivoji_tabele`, `alu_obramba_nivoji_funkcije`) |
 | `motorist.sql` | ghosti, proge skupnosti, všečki, proga tedna, zlati časi (blok TRACKS zapiše `tools/motorist-tracks.mjs`) |
 | `skoki.sql` | ghosti (več je bolje), pokal (`hub.cupSubmit`) |
 | `patrulja.sql` | ghosti Letalske patrulje (več je bolje: dnevni nivo in kampanja, posnetki vnosov ≤ 14.000 znakov) |

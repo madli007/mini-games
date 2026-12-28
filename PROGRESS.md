@@ -4509,3 +4509,34 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Priročnik (`prirocnik.js`) z vsemi 35 enotami, stolpi, posebnimi napadi, ljudstvi in pravili; številke bere iz podatkov igre. Dostopen iz menija, s pavze in v dvoboju.
 - Trgovina: 6 praporjev in 4 učinki nove dobe (`oprema.js`), samo videz; v dvoboju jih vidita tudi nasprotnik in gledalec.
 - Vsi testi 1586/1586. `balance.js` in hash `93bf01db` sta nespremenjena. Deset predmetov `lane-wars-…` je vpisanih v pravo bazo (potrdil uporabnik).
+
+# Alu obramba — urejevalnik, nivoji igralcev, Tedenska izmena in trgovina, 4. del (prompt 84, 28. 12. 2026) — serija končana (4/4)
+
+## Načrt
+- [x] Urejevalnik (teren, valovi na časovnici, pravila, objava) za telefon in namizje, preizkus takoj, avtopilot, razveljavi, osnutki online
+- [x] Objava šele po lastni zmagi: posnetek ukazov je dokaz, preveri se v brskalniku in v testu
+- [x] Nivoji igralcev (novi, všečkani, najtežji, prijatelji, moji, iskanje, oznake, všeček, prijava), povezava `?nivo=` tudi brez objave
+- [x] Tedenska izmena z lestvico, 5 dosežkov, 2 nalogi, 23 predmetov v trgovini (samo videz, vidni tudi soigralcem)
+- [x] SQL z RLS, migracije, advisorja, testi `tests/alu-obramba-4.js` (16), dokumentacija
+
+## Dnevnik
+- **Tabele se imenujejo `alu_obramba_custom_levels` …** in ne `alu_levels` kot v promptu, ker jih po tem vzorcu bere skupni hub API (Krogla, Motorist).
+- **Nivoji igralcev ne dajo vijakov, zvezdic in napredka nalog za zmage**, sicer bi si jih igralec izdelal sam. Lasten in neobjavljen nivo ne da ničesar.
+- **Strežnik preveri obliko dokaza, odigra pa ga odjemalec** (kot druge lestvice »na časten način«).
+- **Dokaz je vezan na `hashState`:** sprememba ravnovesja razveljavi stare dokaze; nivo ostane igralen, izgubi le znak »preverjen«.
+- **»Prijatelji«** so vsi drugi igralci, ker hub seznama prijateljev nima. Dosežek »izbran« se odklene, ko avtor v tednu izbora odpre Nivoje.
+- **Popravljeno med preverjanjem v brskalniku:** zavihek Objava je bil na telefonu širši od zaslona, časovnica preredka, zastava skrita za karticami,
+  zlati sloj olivne barve, sklanjatve (»4 valovi«), vijaki v rezultatu Tedenske izmene, čeprav jih ta ne da.
+
+## Preverjanja
+- Brskalnik `?offline=1`: urejanje s kliki in vlečenjem na 375×812, zmaga, objava, odprtje prek povezave kot drugi igralec, zmaga, všeček, iskanje, Tedenska izmena
+  do lestvice, nakup in oprema petih predmetov, co-op (vsak vidi opremo drugega), povezava brez objave. Konzola brez napak v igri, trgovini in na nadzorni plošči.
+  Zmage je odigral avtopilot (`aluDebug.advance`).
+- Testi: `alu-obramba` 84/84, `dosežki advent art teme games`, lokalni hub in katalog trgovine; vseh testov repoja nisem poganjal.
+- Avtopilot zmaga 50 od 52 sestavljenih tedenskih izmen; popravljen posnetek je zavrnjen.
+- Supabase: objava, ponovna objava, objava brez dokaza, neposreden `update`, lasten všeček, dvojni všeček, izid, tuje brisanje, tri prijave in nivo tedna
+  v razveljavljeni transakciji s pravicami `authenticated`; stolpci in RPC-ji odjemalca se ujemajo z bazo, prijava je obvezna. Advisorja brez novih vrst opozoril.
+
+## Ni bilo preverjeno
+- Objava in igranje v brskalniku s pravo prijavo (testnih računov v produkciji nisem ustvarjal); menjava nivoja tedna v ponedeljek.
+- Pravi telefon; težavnost sestavljenih izmen s pravimi igralci.

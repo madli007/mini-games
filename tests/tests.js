@@ -64,6 +64,7 @@ import { gnecaTests } from './gneca.js';
 import { aluObrambaTests } from './alu-obramba.js';
 import { aluObramba2Tests } from './alu-obramba-2.js';
 import { aluObramba3Tests } from './alu-obramba-3.js';
+import { aluObramba4Tests } from './alu-obramba-4.js';
 import { minigolf3dTests } from './minigolf3d.js';
 import { progressTests } from './progress.js';
 import { adventTests } from './advent.js';
@@ -1745,6 +1746,7 @@ aluminijadaGlasbaTests(test, { eq, ok });
 aluObrambaTests(test, { eq, ok });
 aluObramba2Tests(test, { eq, ok });
 aluObramba3Tests(test, { eq, ok });
+aluObramba4Tests(test, { eq, ok });
 /* ------------------------------------------------------- napredek online (tests/progress.js) */
 progressTests(test, { eq, ok });
 adventTests(test, { eq, ok, throwsCode, users, rich });

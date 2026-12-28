@@ -29,7 +29,7 @@ export const newProgress = () => ({
   v: VERSION, levels: {}, over: {}, minis: {}, puz: {}, deep: {}, surv: {}, run: { n: 0, st: null }, daily: {},
   buy: { slots: 0, helper: false, skins: [], ups: [], start: false, fast: false, cards: [] }, skin: 'rumen', card: 'navadna',
   pick: [], seenE: [], tips: [], extra: 0, stats: { kills: 0, games: 0, by: {}, placed: {} },
-  coop: {}, vs: { games: 0, b: 0, k: 0, hard: [] },
+  coop: {}, comm: {}, vs: { games: 0, b: 0, k: 0, hard: [] },
 });
 const COOP = /^(c-\d{2}|surv-\w{1,12}|\d{1,2}-\d{1,2})$/;
 
@@ -70,6 +70,7 @@ export function sanitize(p) {
   o.tips = cleanList(p.tips, HINT_IDS);
   o.extra = int(p.extra);
   o.coop = marks(p.coop, k => COOP.test(k));
+  o.comm = marks(p.comm, k => /^[0-9a-f]{8}$/.test(k));                 // nivoji igralcev: prvih 8 znakov id-ja; vijakov ne prinesejo
   if (isObj(p.vs)) o.vs = { games: int(p.vs.games, 1e9), b: int(p.vs.b, 1e9), k: int(p.vs.k, 1e9), hard: cleanList(p.vs.hard, ['b', 'k']) };
   if (isObj(p.stats)) o.stats = { kills: int(p.stats.kills, 1e9), games: int(p.stats.games, 1e9), by: counts(p.stats.by, Object.keys(ENEMIES)), placed: counts(p.stats.placed, UNIT_IDS) };
   return o;
@@ -82,7 +83,7 @@ function cleanList(a, allowed, sort = true) {
 /** Združi dve napravi: po nivojih največ, nakupi unija, števci največ. Nič se ne sešteva dvakrat. */
 export function mergeProgress(a, b) {
   const x = sanitize(a), y = sanitize(b), o = newProgress();
-  for (const k of ['levels', 'over', 'minis', 'puz', 'coop']) o[k] = maxMarks(x[k], y[k]);
+  for (const k of ['levels', 'over', 'minis', 'puz', 'coop', 'comm']) o[k] = maxMarks(x[k], y[k]);
   o.vs = { games: Math.max(x.vs.games, y.vs.games), b: Math.max(x.vs.b, y.vs.b), k: Math.max(x.vs.k, y.vs.k), hard: union(x.vs.hard, y.vs.hard) };
   for (const k of ['deep', 'surv']) o[k] = maxCounts(x[k], y[k]);
   o.run = y.run.n > x.run.n ? y.run : x.run;                  // števec n raste z vsakim shranjevanjem in brisanjem

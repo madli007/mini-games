@@ -34,7 +34,7 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   skrivne sobe, črke J-A-M-A-R, 13 nivojev od gozda do vulkana s plavanjem in letom na pterozavru, 5 šefov, 2. krog, vaški menjalec, dnevni nivo, medalje, ghosti prijateljev, kozmetika, vadba, FM zvok), **Alu obramba**
   (obramba po vrstah v tovarni aluminija: 33 strojev, 22 rjavcev, kampanja petih svetov s 50 nivoji — tudi na vodi, v dimu in na
   strehi —, šef Rjasti kolos in konec, Nadurno delo, Preživetje, osem mini-iger, uganke Razbij zaboje in Obrnjena izmena, dnevni izziv z
-  modifikatorjem, prosta igra s semenom, nadgradnje, obrnjena mreža za telefon, co-op Skupna izmena do 4 na mreži do 7 vrst, versus Tovarna proti koroziji 1 na 1 in 2 na 2 na dve zmagi v živo z lockstepom, boti treh težavnosti, TV način in gledalci; urejevalnik pride v promptu 84), **Minigolf 3D**
+  modifikatorjem, prosta igra s semenom, nadgradnje, obrnjena mreža za telefon, co-op Skupna izmena do 4 na mreži do 7 vrst, versus Tovarna proti koroziji 1 na 1 in 2 na 2 na dve zmagi v živo z lockstepom, boti treh težavnosti, TV način in gledalci, urejevalnik nivojev s preverjenim posnetkom zmage, nivoji igralcev, Tedenska izmena, oprema v trgovini), **Minigolf 3D**
   (prva igra v **Godotu 4.8**: 9 lukenj iz Kenneyjevih ploščic s fiziko Jolt — mlini, klanci, led, pesek, voda in skakalnica;
   dnevno igrišče s 5 luknjami in dodatkom dneva, izmenično do 4 na enem telefonu, vadba, ghost rekorda), **Vražja gostilna**
   (namizna igra z mini igrami za 2–8, tudi solo z boti: vrag vsak krog doda pravilo in ponuja stave, zadnji v mini igri spremeni ploščo; 12 mini iger, trgovina s predmeti, plošča na TV-ju in telefoni kot upravljalniki), **Lane wars skozi dobe**
@@ -100,12 +100,13 @@ Shema huba (`supabase/schema.sql`) je na projektu **že pognana**; pinball tabel
 7. **Motorist (ghosti, proge skupnosti)**: `supabase/games/motorist.sql`. **Pognano 3. 12. 2026** (migraciji `motorist`, `motorist_skupnost`). Po spremembi prog
    (`node tools/motorist-tracks.mjs`) ga poženi znova.
 8. **Jamar (ghosti)**: `supabase/games/jamar.sql` (`jamar_levels`, `jamar_ghosts`, RPC `jamar_save_ghost`). **Pognano 19. 12. 2026** (migraciji `jamar_ghosts`, `jamar_shop_items`).
-9. **Čiščenje starih sob**: `pg_cron` je vklopljen in vsako uro pobriše sobe, starejše od 24 h
+9. **Alu obramba (nivoji igralcev, nivo tedna)**: `supabase/games/alu-obramba.sql`. **Pognano 28. 12. 2026** (migracije `alu_obramba_nivoji_tabele`, `alu_obramba_nivoji_funkcije`, `alu_obramba_trgovina`).
+10. **Čiščenje starih sob**: `pg_cron` je vklopljen in vsako uro pobriše sobe, starejše od 24 h
    (opravilo `mg_cleanup_rooms`). Ročno: `select private.cleanup_old_rooms();`. Stare sobe se brišejo
    tudi sproti ob ustvarjanju nove.
 
 ### Preklop na drug Supabase projekt
-1. V novem projektu poženi `supabase/schema.sql`, `supabase/games/krogla.sql`, `supabase/games/motorist.sql`, `supabase/games/jamar.sql` (in po želji `games/pinball/supabase/scores.sql`).
+1. V novem projektu poženi `supabase/schema.sql`, `supabase/games/krogla.sql`, `supabase/games/motorist.sql`, `supabase/games/jamar.sql`, `supabase/games/alu-obramba.sql` (in po želji `games/pinball/supabase/scores.sql`).
 2. Ponovi korake 1, 3 in 4 zgoraj.
 3. V `shared/config.js` vpiši `SUPABASE_URL` in `SUPABASE_ANON_KEY` (*Project Settings → API Keys →
    publishable*). **Nikoli ne vpiši `service_role` ključa.**
@@ -176,7 +177,7 @@ games/gneca/                              Gneča (sim, grid, level, daily, score
 games/kazino/                             Kazino (engine, machines, render, sounds · README.md), samo s povezavo
 games/svetisce/                           Pot v svetišče (run, trials/<id>.js + .draw.js, engine, bot, replay, audio · README.md)
 games/patrulja/                           Letalska patrulja (sim, levels/, bosses/, bot, replay, net/coop/mp — co-op in tekme v živo, skins · README.md)
-games/alu-obramba/                        Alu obramba (sim, balance, level, modes, puzzles, daily, autopilot, net, session, coop, versus, mp, render/, art/ · levels/*.json, levels/coop/ · README.md)
+games/alu-obramba/                        Alu obramba (sim, balance, level, modes, puzzles, daily, autopilot, net, session, coop, versus, mp, editor, custom, replay, share, community, teden, oprema, render/, art/ · levels/*.json, levels/coop/ · README.md)
 games/minigolf3d/                         Minigolf 3D: HTML ovojnica (game.js, logic.js, bridge.js) + engine/ (commitan Godotov izvoz)
 godot/minigolf3d/                         Godot projekt Minigolfa 3D (scripts/, holes/, tests/, tools/ · README.md)
 games/kolo/                               Kamnito kolo (sim, patterns, track, sections/, daily, bosses/, bot, replay, ghost · README.md)

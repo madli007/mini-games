@@ -56,7 +56,7 @@ function drawHall(c, v, night) {
  * Nariši ozadje + mrežo v podano platno (2D kontekst že v CSS px).
  * @param {any} v pogled (view.js)  @param {{rows:number[], night:boolean}} L  @param {HTMLImageElement|null} img
  */
-export function paintBackground(c, v, L, img) {
+export function paintBackground(c, v, L, img, plates = null) {
   const { w, h } = v;
   c.fillStyle = L.night ? '#131c36' : '#8fa2b6'; c.fillRect(0, 0, w, h);
   if (img) {
@@ -80,7 +80,7 @@ export function paintBackground(c, v, L, img) {
     const q = v.cell(r, col), on = L.rows.includes(r), alt = (r + col) % 2;
     if (on && L.water.includes(r)) { waterCell(c, q, alt); continue; }
     if (on && L.roof) { roofCell(c, q, r, col); continue; }
-    const base = !on ? (L.night ? '#141d38' : '#5d6f83') : L.night ? (alt ? '#34456f' : '#2d3d64') : (alt ? '#b4c3d2' : '#a5b6c7');
+    const base = !on ? (L.night ? '#141d38' : '#5d6f83') : plates ? (L.night ? dark(plates[alt ? 0 : 1]) : plates[alt ? 0 : 1]) : L.night ? (alt ? '#34456f' : '#2d3d64') : (alt ? '#b4c3d2' : '#a5b6c7');
     const g = c.createLinearGradient(q.x, q.y, q.x + q.w, q.y + q.h);
     g.addColorStop(0, base); g.addColorStop(0.5, on ? lighten(base, L.night ? 10 : 12) : base); g.addColorStop(1, base);
     c.fillStyle = g; c.beginPath(); c.roundRect(q.x + 1, q.y + 1, q.w - 2, q.h - 2, 4); c.fill();
@@ -94,9 +94,19 @@ export function paintBackground(c, v, L, img) {
       c.restore();
     }
   }
+  for (const [r, col] of L.closed || []) {                // zaklenjeno polje: črno-rumena ograda
+    const q = v.cell(r, col);
+    c.save(); c.beginPath(); c.roundRect(q.x + 3, q.y + 3, q.w - 6, q.h - 6, 5); c.fillStyle = 'rgba(16,22,40,.55)'; c.fill(); c.clip();
+    c.strokeStyle = 'rgba(242,182,50,.55)'; c.lineWidth = 7;
+    for (let k = -q.h; k < q.w; k += 22) { c.beginPath(); c.moveTo(q.x + k, q.y + q.h); c.lineTo(q.x + k + q.h, q.y); c.stroke(); }
+    c.restore();
+    c.lineWidth = 2; c.strokeStyle = '#f2b632'; c.beginPath(); c.roundRect(q.x + 3, q.y + 3, q.w - 6, q.h - 6, 5); c.stroke();
+  }
   if (L.water.length) {                                 // betonski rob korita
-    const a1 = v.cell(L.water[0], 0), b1 = v.cell(L.water[L.water.length - 1], COLS - 1), e = [Math.min(a1.x, b1.x), Math.min(a1.y, b1.y), Math.max(a1.x + a1.w, b1.x + b1.w), Math.max(a1.y + a1.h, b1.y + b1.h)];
+    for (const run of runs(L.water)) {
+    const a1 = v.cell(run[0], 0), b1 = v.cell(run[run.length - 1], COLS - 1), e = [Math.min(a1.x, b1.x), Math.min(a1.y, b1.y), Math.max(a1.x + a1.w, b1.x + b1.w), Math.max(a1.y + a1.h, b1.y + b1.h)];
     c.strokeStyle = '#1d3550'; c.lineWidth = 6; c.strokeRect(e[0], e[1], e[2] - e[0], e[3] - e[1]); c.strokeStyle = '#dfe8f1'; c.lineWidth = 2; c.strokeRect(e[0] - 3, e[1] - 3, e[2] - e[0] + 6, e[3] - e[1] + 6);
+    }
   }
   // varnostna črta med tovarno in poljem
   if (v.up) { c.save(); c.translate(0, v.oy - y0); }
@@ -111,6 +121,10 @@ export function paintBackground(c, v, L, img) {
     glow(c, lx, ly + v.ch, v.ch * 3, i % 2 ? '#3f7f8f' : '#8a6a2a', 0.5);
   }
 }
+/** Zaporedne vrste skupaj: [1, 2, 4] → [[1, 2], [4]]. */
+const runs = a => [...a].sort((x, y) => x - y).reduce((o, r) => { const l = o[o.length - 1]; if (l && l[l.length - 1] === r - 1) l.push(r); else o.push([r]); return o; }, []);
+/** Barva plošče ponoči: tretjina svetlosti, pomaknjena v modro. */
+const dark = hex => '#' + [1, 3, 5].map((i, k) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.33 + [8, 14, 40][k]).toString(16).padStart(2, '0')).join('');
 const lighten = (hex, n) => '#' + [1, 3, 5].map(i => Math.min(255, parseInt(hex.slice(i, i + 2), 16) + n).toString(16).padStart(2, '0')).join('');
 
 /** Sveže ulit ingot: žareče zlat z belo obrobo, da izstopa pred sivimi stroji; s = širina, shine 0–1 = lega odbleska. */

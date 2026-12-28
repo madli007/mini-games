@@ -13,6 +13,7 @@ import * as W from './render/world.js';
 import { makeView, COLS } from './render/view.js';
 import { paintBackground, paintIngot, paintBolt, paintHeap } from './render/hall.js';
 import { sprite, hall, paintSprite } from './art.js';
+import { gearOf, tint, trail, flag } from './oprema.js';
 import { pose, hasRig, hasWave, isCart, stride, makeParts, paintPose, paintWave } from './render/walk.js';
 
 const BIG = { velikan: 1.75, valjar: 1.25 };
@@ -21,6 +22,7 @@ const GEARED = new Set(['celada', 'vedro', 'scit', 'lestvicar', 'deznik', 'balon
 const AIR = new Set(['skace', 'leti', 'pleza']), EAT = new Set(['grize', 'brizga']);
 /** Povečava slike, da vidni del zapolni okvir (kot paintSprite). */
 const fit = img => { const b = img.aoBox || { w: 1, h: 1 }; return Math.min(0.97 / b.w, 0.93 / b.h); };
+export { gearOf };
 /** Naklon strehe (v višinah polja na stolpec). */
 export const TILT = 0.085;
 
@@ -46,6 +48,8 @@ export class Renderer {
     this.time = 0; this.shake = 0;
     this.counter = { x: 60, y: 30 };
     this.skin = 'rumen';
+    /** Moja oprema iz trgovine (oprema.js gearOf); pri več igralcih mp.gear[igralec]. */
+    this.gear = {};
     this.debug = false;
     this.fps = 60; this.ms = 0;
     this.tilt = 0; this.fogA = new Float32Array(80);
@@ -100,14 +104,16 @@ export class Renderer {
   /* ------------------------------------------------------------ predpomnjene risbe */
 
   /** mode: '' | 'bela' (zadetek) | 'mraz' | 'tema' (nov stroj se polni) | 'guba1' | 'guba2' */
-  spr(id, mode = '') {
+  spr(id, mode = '', g = this.gear) {
     const s = Math.ceil(this.view.size * (BIG[id] || 1) * this.k);
-    const key = id + '|' + mode + '|' + (id === 'vilicar' ? this.skin : '');
+    const skin = g.vilicar?.color || (g === this.gear ? this.skin : 'rumen'), coat = UNITS[id] ? g.stroji : null;
+    const key = id + '|' + mode + '|' + (id === 'vilicar' ? skin : coat ? coat.key : '');
     let o = this.cache.get(key);
     if (o) return o;
     o = document.createElement('canvas'); o.width = o.height = s;
     const c = o.getContext('2d');
-    paintSprite(c, sprite(id, this.skin), 0, 0, s);
+    paintSprite(c, sprite(id, skin), 0, 0, s);
+    if (coat) tint(o, coat);
     if (mode) {
       c.globalCompositeOperation = 'source-atop';
       if (mode === 'bela') { c.fillStyle = 'rgba(255,255,255,.72)'; c.fillRect(0, 0, s, s); }
@@ -129,15 +135,18 @@ export class Renderer {
     return o;
   }
 
+  /** Oprema lastnika stroja ali vrste (o = indeks igralca; brez več igralcev moja). */
+  gearOwn(o) { return this.mp?.gear && o >= 0 ? this.mp.gear[o] || {} : this.gear; }
+
   /** Nariši risbo s stopali v (x, y). */
-  put(id, x, y, { mode = '', sx = 1, sy = 1, rot = 0, a = 1, scale = 1, flip = false, rig = null } = {}) {
+  put(id, x, y, { mode = '', sx = 1, sy = 1, rot = 0, a = 1, scale = 1, flip = false, rig = null, gear = this.gear } = {}) {
     const c = this.c, s = this.view.size * (BIG[id] || 1) * scale;
     c.save();
     if (a < 1) c.globalAlpha = a;
     c.translate(x, y); if (rot) c.rotate(rot);
     c.scale(flip ? -sx : sx, sy);
     if (rig?.wave != null) paintWave(c, this.spr(id, mode), id, s, rig.wave);
-    else if (rig) this.rigged(id, mode, rig, s); else c.drawImage(this.spr(id, mode), -s / 2, -s * 0.94, s, s);
+    else if (rig) this.rigged(id, mode, rig, s); else c.drawImage(this.spr(id, mode, gear), -s / 2, -s * 0.94, s, s);
     c.restore();
   }
 
@@ -171,9 +180,13 @@ export class Renderer {
     if (!this.bg) {
       this.bg = document.createElement('canvas'); this.bg.width = this.cv.width; this.bg.height = this.cv.height;
       const b = this.bg.getContext('2d'); b.scale(this.k, this.k);
-      paintBackground(b, v, st.L, hall(st.L.world < 3 ? (st.L.night ? 2 : 1) : st.L.world));
+      paintBackground(b, v, st.L, hall(st.L.world < 3 ? (st.L.night ? 2 : 1) : st.L.world), this.gear.tla?.plates);
     }
     c.drawImage(this.bg, 0, 0, v.w, v.h);
+    if (this.gear.zastava) {                                // ob vhodu v tovarno: levo zgoraj, na telefonu spodaj desno
+      const q = v.cell(v.portrait ? v.rows - 1 : 0, 0);
+      if (v.portrait) flag(c, this.gear.zastava, q.x + q.w * 0.42, q.y + q.h * 1.98, v.size * 0.8, this.time); else flag(c, this.gear.zastava, q.x - v.cw * 0.72, q.y + 2, Math.max(v.size * 0.5, Math.min(v.size * 0.85, q.y - 90)), this.time);
+    }
     if (this.shake > 0.2) { c.translate(rnd(-1, 1) * this.shake, rnd(-1, 1) * this.shake); this.shake *= Math.pow(0.02, dt); }
     W.water(this, st); W.rust(this, st); W.goals(this, st);
     if (st.mp) this.lanes(st);
@@ -200,7 +213,7 @@ export class Renderer {
     for (const m of st.mowers) if (m.s < 2) { const q = this.prev.get('m' + m.r); const x = q == null ? m.x : q + (m.x - q) * al; const p = v.pos(x, m.r); list.push([p.y, 2, m, p]); }
     list.sort((a, b) => a[0] - b[0] || a[3].x - b[3].x);
     for (const [, kind, o, p] of list) {
-      if (kind === 0) this.unit(st, o, foot, dt); else if (kind === 1) this.enemy(st, o, p, foot); else if (kind === 2) this.mower(o, p, foot); else if (kind === 3) W.crate(this, o, p); else if (kind === 5) this.rig(o, p, foot); else W.roll(this, o, p);
+      if (kind === 0) this.unit(st, o, foot, dt); else if (kind === 1) this.enemy(st, o, p, foot); else if (kind === 2) this.mower(o, p, foot, this.gearOwn(st.mp ? st.mp.own[o.r] : -1)); else if (kind === 3) W.crate(this, o, p); else if (kind === 5) this.rig(o, p, foot); else W.roll(this, o, p);
     }
     this.shots(st, ix);
     if (this.mp?.cursors?.size) this.cursors();
@@ -293,7 +306,7 @@ export class Renderer {
     if ((u.u === 'skarje' || u.u === 'magnet') && u.t > 0) mode = mode || 'tema';
     if (u.u === 'kondenzator' && u.life < steps(20)) al = 0.55 + 0.35 * Math.sin(this.time * 6);
     if (!low(u.u) && !d.wet) this.shadow(p.x, y - 1, v.size * 0.34);
-    this.put(u.u, x, y, { mode, sx, sy, rot, a: al });
+    this.put(u.u, x, y, { mode, sx, sy, rot, a: al, gear: this.gearOwn(st.mp ? u.o ?? st.mp.own[u.r] : -1) });
     // tanek krožec: polnjenje škarij, magneta, kalupa
     const full = mold && !u.arm ? steps(d.arm) : (u.u === 'skarje' || u.u === 'magnet') && u.t > 0 ? steps(d.reload) : 0;
     if (full) {
@@ -383,19 +396,21 @@ export class Renderer {
     }
   }
 
-  mower(m, p, foot) {
+  mower(m, p, foot, gear) {
     const v = this.view, run = m.s === 1;
     const j = run ? Math.sin(this.time * 60) * 1.2 : 0;
     this.shadow(p.x, p.y + foot - 1, v.size * 0.34);
-    this.put('vilicar', p.x, p.y + foot + j, { scale: 0.88 });
+    this.put('vilicar', p.x, p.y + foot + j, { scale: 0.88, gear });
     if (run && Math.random() < 0.6) this.dust(p.x, p.y + foot, 1, '#cfd8e2');
   }
 
   shots(st, ix) {
     const c = this.c, v = this.view;
     for (const s of st.shots) {
-      if (s.lob) { W.lob(this, s, ix(s)); continue; }
+      const tr = s.dx ? null : this.gearOwn(st.mp ? st.mp.own[s.r] : -1).izstrelki;        // sled je za naše izstrelke
+      if (s.lob) { W.lob(this, s, ix(s), tr); continue; }
       const p = v.pos(ix(s), s.y ?? s.r), y = p.y - (v.portrait ? 0 : v.size * 0.04);
+      if (tr) trail(c, tr, p.x, y, v.portrait ? 0 : 1, v.portrait ? -1 : 0, v.size, this.time, s.id % 3);
       c.save(); c.translate(p.x, y); if (v.portrait) c.rotate(-Math.PI / 2); else if (v.up) c.rotate(-v.up / v.cw);
       if (s.dx) c.scale(-1, 1);
       if (s.vr) c.rotate(s.vr * Math.PI / 2);

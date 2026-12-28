@@ -182,11 +182,11 @@ export const CATALOG = [
    ===================================================================== */
 
 /** Sloti po igrah (vrstni red = podzavihki v trgovini). */
-export const GAME_SLOTS = { skoki: ['suit', 'helmet', 'skis', 'flag'], herodle: ['theme', 'reveal'], patrulja: ['plane', 'trail', 'loop'], kolo: ['wheel', 'outfit', 'trail'], motorist: ['bike', 'helmet', 'suit', 'trail'], jamar: ['outfit', 'club', 'trail'], arkana: ['back', 'mat', 'sleeve'], 'optikova-hisa': ['drzalo'], aluminijada: ['helmet', 'trophy'], 'lane-wars': ['prapor', 'doba'] };
-export const GAME_NAMES = { skoki: 'Smučarski skoki', herodle: 'Herodle', patrulja: 'Letalska patrulja', kolo: 'Kamnito kolo', motorist: 'Motorist', jamar: 'Jamar', arkana: 'Arkana', 'optikova-hisa': 'Optikova hiša', aluminijada: 'Aluminijada', 'lane-wars': 'Lane wars' };
-export const GAME_ICONS = { skoki: '🎿', herodle: '🦸', patrulja: '✈️', kolo: '🪨', motorist: '🏍️', jamar: '🍖', arkana: '🌙', 'optikova-hisa': '🔎', aluminijada: '🚀', 'lane-wars': '🏹' };
-export const GAME_SLOT_LABEL = { suit: 'Dresi', helmet: 'Čelade', skis: 'Smuči', flag: 'Zastavice', theme: 'Teme', reveal: 'Razkritja', plane: 'Letala', trail: 'Sledi', loop: 'Salti', wheel: 'Kolesa', outfit: 'Krzna', bike: 'Motorji', club: 'Kiji', back: 'Hrbtišča', mat: 'Podlage', sleeve: 'Ovitki', drzalo: 'Držala', trophy: 'Pokali', prapor: 'Praporji', doba: 'Nova doba' };
-export const GAME_SLOT_ONE = { suit: 'dres', helmet: 'čelada', skis: 'smuči', flag: 'zastavica', theme: 'tema', reveal: 'razkritje', plane: 'letalo', trail: 'sled', loop: 'salto', wheel: 'kolo', outfit: 'krzno', bike: 'motor', club: 'kij', back: 'hrbtišče', mat: 'podlaga', sleeve: 'ovitek', drzalo: 'držalo', trophy: 'pokal', prapor: 'prapor', doba: 'učinek nove dobe' };
+export const GAME_SLOTS = { skoki: ['suit', 'helmet', 'skis', 'flag'], herodle: ['theme', 'reveal'], patrulja: ['plane', 'trail', 'loop'], kolo: ['wheel', 'outfit', 'trail'], motorist: ['bike', 'helmet', 'suit', 'trail'], jamar: ['outfit', 'club', 'trail'], arkana: ['back', 'mat', 'sleeve'], 'optikova-hisa': ['drzalo'], aluminijada: ['helmet', 'trophy'], 'lane-wars': ['prapor', 'doba'], 'alu-obramba': ['vilicar', 'stroji', 'izstrelki', 'tla', 'zastava'] };
+export const GAME_NAMES = { skoki: 'Smučarski skoki', herodle: 'Herodle', patrulja: 'Letalska patrulja', kolo: 'Kamnito kolo', motorist: 'Motorist', jamar: 'Jamar', arkana: 'Arkana', 'optikova-hisa': 'Optikova hiša', aluminijada: 'Aluminijada', 'lane-wars': 'Lane wars', 'alu-obramba': 'Alu obramba' };
+export const GAME_ICONS = { skoki: '🎿', herodle: '🦸', patrulja: '✈️', kolo: '🪨', motorist: '🏍️', jamar: '🍖', arkana: '🌙', 'optikova-hisa': '🔎', aluminijada: '🚀', 'lane-wars': '🏹', 'alu-obramba': '🏭' };
+export const GAME_SLOT_LABEL = { suit: 'Dresi', helmet: 'Čelade', skis: 'Smuči', flag: 'Zastavice', theme: 'Teme', reveal: 'Razkritja', plane: 'Letala', trail: 'Sledi', loop: 'Salti', wheel: 'Kolesa', outfit: 'Krzna', bike: 'Motorji', club: 'Kiji', back: 'Hrbtišča', mat: 'Podlage', sleeve: 'Ovitki', drzalo: 'Držala', trophy: 'Pokali', prapor: 'Praporji', doba: 'Nova doba', vilicar: 'Viličarji', stroji: 'Sloj strojev', izstrelki: 'Izstrelki', tla: 'Tla', zastava: 'Zastave' };
+export const GAME_SLOT_ONE = { suit: 'dres', helmet: 'čelada', skis: 'smuči', flag: 'zastavica', theme: 'tema', reveal: 'razkritje', plane: 'letalo', trail: 'sled', loop: 'salto', wheel: 'kolo', outfit: 'krzno', bike: 'motor', club: 'kij', back: 'hrbtišče', mat: 'podlaga', sleeve: 'ovitek', drzalo: 'držalo', trophy: 'pokal', prapor: 'prapor', doba: 'učinek nove dobe', vilicar: 'viličar', stroji: 'sloj strojev', izstrelki: 'sled izstrelkov', tla: 'tla', zastava: 'zastava' };
 
 const sk = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `skoki-${slot}-${key}`, kind: 'game', game: 'skoki', slot, name, desc, rarity, price, unlock, value });
 const ACH = a => ({ achievement: 'skoki:' + a });
@@ -200,6 +200,8 @@ const MO_ACH = a => ({ achievement: 'motorist:' + a });
 const ja = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `jamar-${slot}-${key}`, kind: 'game', game: 'jamar', slot, name, desc, rarity, price, unlock, value });
 const al = (slot, key, name, desc, rarity, price, unlock, icon, anim) => ({ id: `aluminijada-${slot}-${key}`, kind: 'game', game: 'aluminijada', slot, name, desc, rarity, price, unlock, value: { key, icon }, ...(anim ? { anim } : {}) });
 const lw = (slot, key, name, desc, rarity, price, unlock, icon, anim) => ({ id: `lane-wars-${slot}-${key}`, kind: 'game', game: 'lane-wars', slot, name, desc, rarity, price, unlock, value: { key, icon }, ...(anim ? { anim } : {}) });
+const ao = (slot, key, name, desc, rarity, price, unlock, icon, value, anim) => ({ id: `alu-obramba-${slot}-${key}`, kind: 'game', game: 'alu-obramba', slot, name, desc, rarity, price, unlock, value: { key, icon, ...value }, ...(anim ? { anim } : {}) });
+const AO_ACH = a => ({ achievement: 'alu-obramba:' + a });
 const AL_ACH = a => ({ achievement: 'aluminijada:' + a });
 const JA_ACH = a => ({ achievement: 'jamar:' + a });
 /** Arkana: value.key izbere risbo hrbtišča (ui/card.js BACKS) oz. razred podlage/ovitka (.ak-mat--key, .ak-sl--key v game.css).
@@ -408,6 +410,30 @@ export const GAME_ITEMS = [
   lw('doba', 'konfeti', 'Konfeti', 'Napredek je treba proslaviti.', R, 250, null, '🎊', true),
   lw('doba', 'ognjemet', 'Ognjemet', 'Pet raket nad bazo, tudi v kameni dobi.', E, 600, null, '🎆', true),
   lw('doba', 'ura', 'Ura vseh dob', 'Dosežek: zmagaj vseh 25 bitk kampanje. Kazalca preletita stoletja.', E, 0, { achievement: 'lane-wars:kampanja' }, '🕰️', true),
+  // Alu obramba — videz hale: risbe v games/alu-obramba/oprema.js (samo videz; barve viličarjev so druge kot v skladišču igre)
+  ao('vilicar', 'turkizen', 'Turkizni viličar', 'Barva, ki je ostala od kopalnice.', C, 60, null, '🚜', { color: '#1fb5b0' }),
+  ao('vilicar', 'roza', 'Rožnati viličar', 'V vrsti ga ne spregleda nihče.', C, 80, null, '🌸', { color: '#f07ab8' }),
+  ao('vilicar', 'grafit', 'Grafitni viličar', 'Mat siv, za resne izmene.', C, 100, null, '🖤', { color: '#6b7482' }),
+  ao('vilicar', 'limeta', 'Viličar limeta', 'Kislo zelen, da rjavcem vzame tek.', R, 250, null, '🍋', { color: '#a9d62b' }),
+  ao('vilicar', 'staro', 'Predelani kolos', 'Dosežek: premagaj Rjastega kolosa. Skovan iz njegovega oklepa.', R, 0, AO_ACH('kolos'), '🤖', { color: '#b06a3a' }),
+  ao('stroji', 'zelena', 'Stara tovarna', 'Zelena, kot so bili vsi stroji nekoč.', C, 150, null, '🟢', { tint: '#4f8f6a', a: 0.8 }),
+  ao('stroji', 'modro', 'Modro eloksirano', 'Hladen moder sijaj čez vse stroje.', R, 250, null, '🔵', { tint: '#2f7fe0', a: 0.75 }),
+  ao('stroji', 'crno', 'Črno eloksirano', 'Temni stroji za svetle zmage.', R, 320, null, '⚫', { tint: '#6a7180', a: 0.85, op: 'multiply' }),
+  ao('stroji', 'zlato', 'Eloksirano zlato', 'Ne sveti se vse, kar je zlato. Tole se.', E, 700, null, '🟡', { tint: '#eaa51a', a: 0.9, lift: '#ffc94a' }),
+  ao('stroji', 'vijola', 'Šarža ljubljencev', 'Dosežek: tvoj nivo zbere 10 všečkov.', R, 0, AO_ACH('priljubljen'), '💜', { tint: '#a35fe0', a: 0.75 }),
+  ao('izstrelki', 'blescica', 'Bleščica', 'Aluminijasti opilki se lepo svetijo.', C, 120, null, '✨', { trail: 'blescica', colors: ['#ffffff', '#ffe9a8', '#bfe9ff'] }, true),
+  ao('izstrelki', 'zvezdice', 'Zvezdice', 'Vsak strel pusti rep iz zvezdic.', R, 250, null, '⭐', { trail: 'zvezdice', colors: ['#ffd23f', '#ff8ad0', '#7fd6ff'] }, true),
+  ao('izstrelki', 'iskre', 'Varilne iskre', 'Leti in brizga, kot da nekdo vari.', E, 600, null, '🎇', { trail: 'iskre', colors: ['#ff9d2e', '#fff3b0', '#ff5a2e'] }, true),
+  ao('izstrelki', 'krone', 'Kronice', 'Dosežek: bodi prvi na lestvici tedenske izmene.', E, 0, AO_ACH('tedenski-vrh'), '👑', { trail: 'krone', colors: ['#ffd23f', '#ffb02e'] }, true),
+  ao('tla', 'sah', 'Šahovnica', 'Svetle in temne plošče, menjalnica za kralje.', C, 100, null, '♟️', { plates: ['#dfe6ee', '#7f90a6'] }),
+  ao('tla', 'les', 'Lesen pod', 'Smrekove deske, ki pod viličarjem malo zaškripajo.', C, 120, null, '🪵', { plates: ['#d2a878', '#bf9262'] }),
+  ao('tla', 'smaragd', 'Epoksi', 'Zeleno premazan pod, čist kot v laboratoriju.', R, 260, null, '🧪', { plates: ['#8fcbb0', '#7ab99d'] }),
+  ao('tla', 'zlate', 'Zlate plošče', 'Dosežek: končaj vseh 10 nivojev Strehe hale.', E, 0, AO_ACH('streha'), '🥇', { plates: ['#ecd28a', '#d9b862'] }),
+  ao('zastava', 'delovna', 'Delovna zastava', 'Kos blaga, ki ga je mojster našel v omari.', C, 0, { free: true }, '🏳️', { colors: ['#f4f6fb', '#9fb4c7'] }, true),
+  ao('zastava', 'opozorilna', 'Pozor, delo', 'Rumeno-črna. Rjavci je sicer ne znajo prebrati.', C, 80, null, '🚧', { colors: ['#f2b632', '#1b2433', '#f2b632', '#1b2433'] }, true),
+  ao('zastava', 'malica', 'Malica', 'Ko visi, se ne dela. Zato visi redko.', R, 220, null, '🥪', { colors: ['#e0503f', '#ffffff', '#e0503f'], sign: '🥪' }, true),
+  ao('zastava', 'nacrt', 'Risarjeva zastava', 'Dosežek: objavi svoj nivo.', C, 0, AO_ACH('urednik'), '📐', { colors: ['#4d8fd6'], sign: '📐' }, true),
+  ao('zastava', 'mavrica', 'Zastava skupnosti', 'Dosežek: ubrani 10 nivojev drugih igralcev.', R, 0, AO_ACH('skupnost-10'), '🌈', { colors: ['#e0503f', '#f28f32', '#f2d432', '#3fae6a', '#3f8fe0', '#9566d6'] }, true),
 ];
 /* eslint-enable max-len */
 

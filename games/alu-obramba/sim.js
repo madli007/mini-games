@@ -46,7 +46,7 @@ export function createState(raw, { seed = raw.id, cards = null, allowed = null, 
     mowers: L.noMowers || L.reverse ? [] : L.rows.map(r => ({ r, s: 0, x: -0.6 })),          // s: 0 čaka, 1 pelje, 2 porabljen
     waves, wi: 0, clock: 0, queue: [], warned: 0, total: waves.length ? waves[waves.length - 1].t : 1,
     skyT: steps(B.sky.first), last: { r: L.rows[0], x: 5 }, over: null, events: [],
-    rust: [], haz: [], balls: [], rolls: [], fogOff: 0, stormT: steps(B.storm.first), repairs: L.repairs,
+    rust: L.rust.map(([r, c, s]) => ({ r, c, t: steps(s) })), haz: [], balls: [], rolls: [], fogOff: 0, stormT: steps(B.storm.first), repairs: L.repairs,
     crates: L.crates ? L.crates.map(([r, c, k, m]) => ({ r, c, k, m })) : null,
     rja: L.reverse ? L.reverse.rja : 0, goals: [], sendT: 0, round: 0,
     stats: { placed: {}, nPlaced: 0, lost: 0, mowersUsed: 0, kills: {}, nKills: 0, collected: 0, bolts: 0, missed: 0, seen: {}, bounce: 0, stolen: 0, sent: 0, repaired: 0 },
@@ -187,6 +187,8 @@ export const baseAt = (st, r, c) => { for (const u of st.units) if (u.r === r &&
 export const heapAt = (st, r, c) => { for (const h of st.heaps) if (h.r === r && h.c === c) return h; return null; };
 export const rustAt = (st, r, c) => { for (const h of st.rust) if (h.r === r && h.c === c) return h; return null; };
 export const crateAt = (st, r, c) => (st.crates ? st.crates.find(k => k.r === r && k.c === c) || null : null);
+/** Zaklenjeno polje (urejevalnik): nanj se ne da graditi, rjavci hodijo čez. */
+export const isClosed = (st, r, c) => st.L.closed.some(p => p[0] === r && p[1] === c);
 export const isWater = (st, r) => st.L.water.includes(r);
 /** Ali ta stroj na tem polju potrebuje podlago? */
 export const needsBase = (st, r, c, id) => { const d = UNITS[id] || {}; return !d.base && !d.wet && !d.roll && (st.L.roof || isWater(st, r)); };
@@ -257,7 +259,7 @@ export function hurt(st, e, dmg, front = false) {
 
 /** Ali je polje prosto za stroj? id: kateri stroj (podloge, nadgradnje); brez njega navaden stroj. */
 export function canPlaceAt(st, r, c, id = '', p = st.me || 0) {
-  if (!Number.isInteger(c) || c < 0 || c >= B.cols || !st.L.rows.includes(r) || heapAt(st, r, c) || rustAt(st, r, c) || crateAt(st, r, c)) return false;
+  if (!Number.isInteger(c) || c < 0 || c >= B.cols || !st.L.rows.includes(r) || heapAt(st, r, c) || rustAt(st, r, c) || crateAt(st, r, c) || isClosed(st, r, c)) return false;
   if (st.L.boss && c >= B.cols - B.boss.cols) return false;
   if (st.mp && !mayBuild(st, r, p)) return false;
   if (st.vs && c >= st.vs.zone) return false;

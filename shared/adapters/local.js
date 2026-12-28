@@ -655,9 +655,10 @@ export class LocalBackend {
     if (!(await this.getProfile())) throw codedError('no_profile', 'Najprej izberi vzdevek.');
     const nm = String(name || '').trim();
     const side = Array.isArray(data?.terrain);   // proga s strani (Motorist): dolžina in število objektov namesto mreže
-    const w = side ? Math.round(data.finish?.x - data.start?.x) : data?.size?.[0], d = side ? data.objects?.length : data?.size?.[1];
-    if (!data || typeof data !== 'object' || Array.isArray(data) || !(side || Array.isArray(data.map)) || nm.length < 2 || nm.length > 40
-      || !/^[0-9a-f]{8}$/.test(hash || '') || !(devMs > 0 && devMs < 600000)
+    const alu = Array.isArray(data?.waves);      // nivo Alu obrambe: število vrst in valov, brez meje 10 minut
+    const w = side ? Math.round(data.finish?.x - data.start?.x) : alu ? data.rows?.length : data?.size?.[0], d = side ? data.objects?.length : alu ? data.waves.length : data?.size?.[1];
+    if (!data || typeof data !== 'object' || Array.isArray(data) || !(side || alu || Array.isArray(data.map)) || nm.length < 2 || nm.length > 40
+      || !/^[0-9a-f]{8}$/.test(hash || '') || !(devMs > 0 && devMs < (alu ? 3600000 : 600000))
       || !Number.isInteger(w) || !Number.isInteger(d) || w < 1 || d < (side ? 0 : 1) || w > (side ? 820 : 120) || d > (side ? 200 : 160)) {
       throw codedError('invalid_level', 'Proga ni veljavna (ime 2–40 znakov, mreža, čas autopilota).');
     }
@@ -680,20 +681,21 @@ export class LocalBackend {
     const p = this._profiles()[l.user_id];
     const o = { id: l.id, user_id: l.user_id, name: l.name, hash: l.hash, dev_ms: l.dev_ms, width: l.width, depth: l.depth, plays: l.plays, created_at: l.created_at,
       nickname: p?.nickname || '???', avatar: p?.avatar || { emoji: '❔', color: '#888' }, equipped: p?.equipped || {} };
-    for (const k of extra) o[k] = k === 'likes' ? Object.keys(S.load('db:levelLikes', {})).filter(q => q.startsWith(l.id + '|')).length : l.data[k];
+    for (const k of extra) o[k] = k === 'likes' ? Object.keys(S.load('db:levelLikes', {})).filter(q => q.startsWith(l.id + '|')).length : k === 'tries' || k === 'wins' ? l[k] || 0 : l.data[k];
     if (withData) o.data = JSON.parse(JSON.stringify(l.data));
     return o;
   }
 
   async listLevels({ game, sort = 'new', limit = 50, userId = null, extra = [] }) {
     const by = sort === 'popular' ? (a, b) => b.plays - a.plays || b.created_at.localeCompare(a.created_at) : (a, b) => b.created_at.localeCompare(a.created_at);
-    return Object.values(S.load('db:levels', {})).filter(l => l.game === game && (!userId || l.user_id === userId))
-      .sort(by).map(l => this._levelOut(l, false, extra)).sort((a, b) => (sort === 'likes' ? (b.likes || 0) - (a.likes || 0) : 0)).slice(0, Math.min(200, limit));
+    const rate = l => (l.plays >= 3 ? (l.wins || 0) / l.plays : 2);        // delež zmag šele od treh igralcev naprej
+    return Object.values(S.load('db:levels', {})).filter(l => l.game === game && (!userId || l.user_id === userId) && (!l.hidden || l.user_id === this.userId))
+      .sort((a, b) => (sort === 'hard' ? rate(a) - rate(b) : 0) || by(a, b)).map(l => this._levelOut(l, false, extra)).sort((a, b) => (sort === 'likes' ? (b.likes || 0) - (a.likes || 0) : 0)).slice(0, Math.min(200, limit));
   }
 
-  async getLevel({ game, id }) {
+  async getLevel({ game, id, extra = [] }) {
     const l = S.load('db:levels', {})[id];
-    return l && l.game === game ? this._levelOut(l, true) : null;
+    return l && l.game === game && (!l.hidden || l.user_id === this.userId) ? this._levelOut(l, true, extra) : null;
   }
 
   async deleteLevel({ game, id }) {
@@ -717,6 +719,29 @@ export class LocalBackend {
 
   /** Offline ni strežniškega izbora: proga tedna je uradna. */
   async weeklyLevel() { return null; }
+
+  async levelResult({ game, id, won }) {
+    if (!(await this.getProfile())) throw codedError('no_profile');
+    const all = S.load('db:levels', {}), l = all[id];
+    if (!l || l.game !== game) return null;
+    if (l.user_id !== this.userId) {
+      const plays = S.load('db:levelPlays', {}), k = id + '|' + this.userId, w = 'zmaga|' + k;
+      if (!plays[k]) { plays[k] = now(); l.plays++; }
+      l.tries = (l.tries || 0) + 1;
+      if (won && !plays[w]) { plays[w] = now(); l.wins = (l.wins || 0) + 1; }
+      S.save('db:levelPlays', plays); S.save('db:levels', all);
+    }
+    return { plays: l.plays, tries: l.tries || 0, wins: l.wins || 0 };
+  }
+
+  async reportLevel({ game, id }) {
+    if (!(await this.getProfile())) throw codedError('no_profile');
+    const all = S.load('db:levels', {}), l = all[id], rep = S.load('db:levelReports', {}), k = id + '|' + this.userId;
+    if (!l || l.game !== game || l.user_id === this.userId || rep[k]) return false;
+    rep[k] = now(); S.save('db:levelReports', rep);
+    if (Object.keys(rep).filter(q => q.startsWith(id + '|')).length >= 3) { l.hidden = true; S.save('db:levels', all); }
+    return true;
+  }
 
   async levelPlayed({ game, id }) {
     if (!(await this.getProfile())) throw codedError('no_profile');

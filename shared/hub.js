@@ -418,7 +418,7 @@ export const hub = {
 
   /**
    * Seznam objavljenih prog (brez podatkov): [{ id, user_id, name, hash, dev_ms, width, depth, plays, created_at,
-   * nickname, avatar, equipped }]. sort: 'new' | 'popular' | 'likes'; userId: le proge tega igralca.
+   * nickname, avatar, equipped }]. sort: 'new' | 'popular' | 'likes' | 'hard' (delež zmag, samo Alu obramba); userId: le proge tega igralca.
    * extra: dodatni stolpci igre (npr. ['theme', 'likes'] pri Motoristu; 'likes' je pogoj za sort 'likes').
    */
   async listLevels({ sort = 'new', limit = 50, userId = null, extra = [], game = hub.gameId } = {}) {
@@ -426,8 +426,8 @@ export const hub = {
   },
 
   /** Ena objavljena proga s podatki ({ …, data }) ali null. */
-  async getLevel(id, { game = hub.gameId } = {}) {
-    return hub.backend.getLevel({ game, id });
+  async getLevel(id, { extra = [], game = hub.gameId } = {}) {
+    return hub.backend.getLevel({ game, id, extra });
   },
 
   /** Všečkaj objavljeno progo (Motorist) ali všeček umakni → novo število všečkov (ali null). */
@@ -444,6 +444,23 @@ export const hub = {
 
   /** Id objavljene proge tedna (izbere jo strežnik); null = ta teden uradna proga ali brez strežnika. */
   async weeklyLevel({ game = hub.gameId } = {}) { return hub.backend.weeklyLevel({ game }); },
+
+  /**
+   * Konec igre na objavljenem nivoju: poskus in morebitna zmaga (Alu obramba; RPC <igra>_level_result).
+   * → { plays, tries, wins } (igralci, vsi poskusi, igralci z zmago) ali null. Avtorjeve igre ne štejejo.
+   */
+  async levelResult(id, won, { game = hub.gameId } = {}) {
+    if (!hub._scoring) return null;
+    try { return await hub.backend.levelResult({ game, id, won: !!won }); }
+    catch (e) { console.warn('levelResult:', e.message); return null; }
+  },
+
+  /** Prijavi neprimeren nivo (enkrat na igralca; po treh prijavah se skrije vsem razen avtorju). → true, če je zabeleženo. */
+  async reportLevel(id, { game = hub.gameId } = {}) {
+    if (!hub._scoring) return false;
+    try { return await hub.backend.reportLevel({ game, id }); }
+    catch (e) { console.warn('reportLevel:', e.message); return false; }
+  },
 
   /** Izbriši svojo objavo. */
   async deleteLevel(id, { game = hub.gameId } = {}) {

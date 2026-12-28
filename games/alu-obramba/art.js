@@ -57,16 +57,18 @@ export function preload(world) {
   if (world === 5 && BOSS_ART.kolos) image('kolos', bossUrl('kolos'));
 }
 
+/** Barva viličarja: ključ iz skladišča (SKINS) ali neposredno »#rrggbb« (predmet iz trgovine). */
+const skinColor = s => SKINS[s]?.color || (/^#[0-9a-f]{6}$/i.test(s) ? s : null);
 /** Slika stroja/rjavca/opreme. → { img } | { draw: ctx => … (okvir 100 × 100) } */
 export function sprite(id, skin = 'rumen') {
   if (id.startsWith('gear:')) return { draw: GEAR[id.slice(5)] };
   const art = id === 'mali' ? 'rjavec' : id;
   if (style === 'slike' && UNIT_ART[art]) {
     const el = image(art, unitUrl(art));
-    if (el) return { img: id === 'vilicar' && SKINS[skin] && skin !== 'rumen' ? recolor(el, skin) : el };
+    if (el) return { img: id === 'vilicar' && skin !== 'rumen' && skinColor(skin) ? recolor(el, skin) : el };
   }
   if (id === 'kolos' && style === 'slike' && BOSS_ART.kolos) { const el = image('kolos', bossUrl('kolos')); if (el) return { img: el }; }
-  if (id === 'vilicar') return { draw: c => forklift(c, SKINS[skin]?.color || SKINS.rumen.color) };
+  if (id === 'vilicar') return { draw: c => forklift(c, skinColor(skin) || SKINS.rumen.color) };
   if (id === 'joze') return { draw: joze };
   if (id === 'oksid') return { draw: oksid };
   return { draw: MACHINES[id] || MACHINES2[id] || RUSTERS[id] || CORROSION[id] };
@@ -77,7 +79,7 @@ function recolor(el, skin) {
   if (tinted[skin]) return tinted[skin];
   const cv = document.createElement('canvas'); cv.width = el.naturalWidth; cv.height = el.naturalHeight;
   const c = cv.getContext('2d'); c.drawImage(el, 0, 0);
-  const d = c.getImageData(0, 0, cv.width, cv.height), p = d.data, hex = SKINS[skin].color;
+  const d = c.getImageData(0, 0, cv.width, cv.height), p = d.data, hex = skinColor(skin);
   const t = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
   for (let i = 0; i < p.length; i += 4) {
     const r = p[i], g = p[i + 1], b = p[i + 2], max = Math.max(r, g, b);

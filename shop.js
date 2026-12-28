@@ -82,6 +82,26 @@ async function oziviAluminijado() {
   } catch (e) { console.warn('predogled Aluminijade:', e); } finally { aluTece = false; }
 }
 
+let obrambaTece = false;
+/** Košček hale Alu obrambe nariše igra sama (games/alu-obramba/oprema.js); gibljejo se zastave in izstrelki na zaslonu. */
+async function oziviObrambo() {
+  if (obrambaTece) return; obrambaTece = true;
+  const mirno = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try {
+    const { predogled } = await import('./games/alu-obramba/oprema.js');
+    for (const t = performance.now(); ;) {
+      const vsi = [...document.querySelectorAll('canvas[data-obr]')], ms = performance.now() - t;
+      for (const c of vsi) {
+        const it = K.item(c.dataset.obr), r = c.getBoundingClientRect();
+        if (c.dataset.ok && (mirno || (!it.anim && +c.dataset.ok < ms - 400 && ms > 4000) || r.bottom < 0 || r.top > innerHeight)) continue;      // mirne slike se osvežujejo le, dokler se nalagajo ilustracije
+        await predogled(c, it, mirno ? 0 : ms + 1); c.dataset.ok = Math.round(ms) + 1;
+      }
+      if (!vsi.length || (mirno && ms > 4000)) break;
+      await new Promise(r => setTimeout(r, 60));
+    }
+  } catch (e) { console.warn('predogled Alu obrambe:', e); } finally { obrambaTece = false; }
+}
+
 let laneTece = false;
 /** Bazo s praporjem ali učinkom nove dobe nariše igra sama (games/lane-wars/oprema.js); giblje se samo, kar je na zaslonu. */
 async function oziviLaneWars() {
@@ -104,6 +124,7 @@ async function oziviLaneWars() {
 /** Predogled predmeta za igro: skakalec z mojo opremo in tem predmetom (Smučarski skoki). */
 function gamePreview(it, big = false) {
   if (it.game === 'aluminijada') { oziviAluminijado(); return `<div class="shop-pv shop-pv--game" role="img" aria-label="Predogled: ${esc(it.name)}"><canvas data-alu="${esc(it.id)}" width="${big ? 440 : 300}" height="${big ? 264 : 180}" style="width:${big ? 220 : 150}px;height:${big ? 132 : 90}px" aria-hidden="true"></canvas></div>`; }
+  if (it.game === 'alu-obramba') { oziviObrambo(); return `<div class="shop-pv shop-pv--game" role="img" aria-label="Predogled: ${esc(it.name)}"><canvas data-obr="${esc(it.id)}" width="${big ? 440 : 300}" height="${big ? 264 : 180}" style="width:${big ? 220 : 150}px;max-width:100%;aspect-ratio:5/3" aria-hidden="true"></canvas></div>`; }
   if (it.game === 'lane-wars') { oziviLaneWars(); return `<div class="shop-pv shop-pv--game" role="img" aria-label="Predogled: ${esc(it.name)}"><canvas data-lane="${esc(it.id)}" width="${big ? 440 : 300}" height="${big ? 264 : 180}" style="width:${big ? 220 : 150}px;max-width:100%;aspect-ratio:5/3" aria-hidden="true"></canvas></div>`; }
   if (it.game !== 'skoki') {
     // splošen predogled: value.swatch (CSS ozadje) in value.icon (npr. teme in razkritja Herodla)

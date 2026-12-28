@@ -131,6 +131,8 @@ export const B = {
     /** Boti: premislek (koraki), varčevanje za napad, delež pobranih ingotov. */
     bot: { lahka: { think: 40, save: 0, pick: 0.8, err: 0.35 }, normalna: { think: 25, save: 1, pick: 0.85, err: 0.12 }, tezka: { think: 15, save: 1, pick: 1, err: 0.1 } },
   },
+  /** Rja, ki je na polju že na začetku nivoja (urejevalnik), v sekundah. */
+  rustStart: 60,
   bowl: { speed: 4.4, r: 0.5, cols: 3 },
   hunt: { every: 1.9, life: 6, steal: 0.45 },
 

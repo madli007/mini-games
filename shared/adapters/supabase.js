@@ -467,14 +467,15 @@ export class SupabaseBackend {
     let q = this.client.from(t).select(['id,user_id,name,hash,dev_ms,width,depth,plays,created_at', ...extra, avtorKarte(t)].join(','));
     if (userId) q = q.eq('user_id', userId);
     if (sort === 'likes') q = q.order('likes', { ascending: false });
+    if (sort === 'hard') q = q.order('win_rate', { ascending: true, nullsFirst: false });
     q = sort === 'popular' ? q.order('plays', { ascending: false }).order('created_at', { ascending: false }) : q.order('created_at', { ascending: false });
     return check(await q.limit(Math.min(200, limit))).map(r => ({ ...levelRow(r), ...Object.fromEntries(extra.map(k => [k, r[k]])) }));
   }
 
-  async getLevel({ game, id }) {
+  async getLevel({ game, id, extra = [] }) {
     const t = game.replace(/-/g, '_') + '_custom_levels';
-    const r = check(await this.client.from(t).select('id,user_id,name,hash,data,dev_ms,width,depth,plays,created_at,' + avtorKarte(t)).eq('id', id).maybeSingle());
-    return r ? { ...levelRow(r), data: r.data } : null;
+    const r = check(await this.client.from(t).select(['id,user_id,name,hash,data,dev_ms,width,depth,plays,created_at', ...extra, avtorKarte(t)].join(',')).eq('id', id).maybeSingle());
+    return r ? { ...levelRow(r), ...Object.fromEntries(extra.map(k => [k, r[k]])), data: r.data } : null;
   }
 
   async deleteLevel({ game, id }) {
@@ -493,6 +494,14 @@ export class SupabaseBackend {
 
   async weeklyLevel({ game }) {
     return check(await this.client.rpc(game.replace(/-/g, '_') + '_weekly_level')) || null;
+  }
+
+  async levelResult({ game, id, won }) {
+    return check(await this.client.rpc(game.replace(/-/g, '_') + '_level_result', { p_id: id, p_won: won }));
+  }
+
+  async reportLevel({ game, id }) {
+    return check(await this.client.rpc(game.replace(/-/g, '_') + '_level_report', { p_id: id }));
   }
 
   async levelPlayed({ game, id }) {
