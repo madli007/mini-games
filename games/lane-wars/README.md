@@ -27,7 +27,7 @@ Pravila, odločitve in dnevnik ravnovesja: [`prompts/lane-wars/NACRT.md`](../../
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (35 modulov, 4050 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (37 modulov, 4273 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs lane-wars`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -44,7 +44,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (35 modulov, 4050 vrstic). Preberi to,
 | `dvoboj.js` | 215 | zasloni in potek dvoboja: vstop, soba, izbira ljudstva, začetek in vrnitev v partijo, plošče med igro (pavza, odhod, emoti, predaja), izid niza. | `createDvoboj` |
 | `factions.js` | 23 | tri ljudstva kot podatki (slog, bonusi kot spremembe pravil, svoje enote, znak in barva); številke enot so v balance.js. | `FACTIONS`, `FACTION_IDS` |
 | `fx.js` | 85 | vizualni učinki na stezi (izstrelki po orožjih, eksplozije, dim, iskre, prah, številke, padci); samo prikaz, naključje je tu dovoljeno. | `STYLE`, `createFx` |
-| `game.js` | 337 | vstop (hub, meni, izbira težavnosti in zemljevida, kartica nasprotnika), zanka s pavzo in ×1/×2, konec igre z rezultati, potek kampanje, oder za … | — |
+| `game.js` | 351 | vstop (hub, meni, izbira težavnosti in zemljevida, kartica nasprotnika), zanka s pavzo in ×1/×2, konec igre z rezultati, potek kampanje, oder za … | — |
 | `gibalec.js` | 43 | izbira giba za vsako enoto (hoja po prevoženi poti, mirovanje, napad po napovedi udarca, padec) in mehki prehodi med njimi. | `createGibalec` |
 | `gibi.js` | 194 | gibi likov iz delov kot čista logika (hoja brez drsenja, mirovanje, napad z udarcem ob času 0, padec) in napoved udarca iz stanja simulacije. | `kljuci`, `zmes`, `kolk`, `noga`, `TIP`, `HOJA` … (+13) |
 | `hints.js` | 41 | največ pet kratkih namigov ob pravem trenutku prve partije (enota, protiukrep, stolp, nova doba, posebni napad); poln vodič pride v fazi 10. | `HINTS`, `createHints` |
@@ -57,8 +57,10 @@ Ustvarjeno iz komentarjev na vrhu modulov (35 modulov, 4050 vrstic). Preberi to,
 | `net.js` | 125 | lockstep za dvoboj brez DOM-a in sobe: čiščenje ukazov iz omrežja, Host (potrjuje korake) in Client (simulira samo potrjene). | `SEND_EVERY`, `HASH_EVERY`, `KEEP`, `CATCH_UP`, `delayFor`, `clean` … (+2) |
 | `pari.js` | 36 | pravila dvoboja brez vmesnika: pošteni pari ljudstev po zemljevidih, podatki partije (meta) in potek niza na dve zmagi. | `NEPOSTENI`, `FORMATI`, `NAJVEC_IGER`, `oznaka`, `posten`, `poravnaj` … (+5) |
 | `pogled.js` | 12 | zrcaljen pogled za igralca na strani 1 (čista logika): zamenja strani v stanju in dogodkih, da vsi moduli prikaza ostanejo pri »stran 0 sem jaz«. … | `pogled`, `pogledDogodkov` |
+| `predvajalnik.js` | 96 | zaslon s posnetki in predvajanje na odru (pavza, ×1/×2/×4, premik po času, skok na novo dobo ali posebni napad, zamenjava strani), deljenje s … | `deli`, `createPredvajalnik` |
 | `render.js` | 347 | pogled od strani (moja baza levo): kamera po stezi, izris stanja, stresljaj, zaustavitev ob velikem udarcu in zemljevidek z močjo vojsk. | `createView` |
-| `report.js` | 65 | kaj partija pošlje v hub (XP, kovanci, lestvica, dogodki nalog, dosežki). | `LIVE`, `reportOf`, `reportDuel`, `prvic`, `send` |
+| `replay.js` | 111 | posnetek partije brez vmesnika: začetni pogoji kot sklici in ukazi s korakom, kodiranje v kratko kodo, preverjanje tuje kode in seznam zadnjih 10 … | `VRSTE`, `stanjeIz`, `bralnik`, `odigraj`, `snemaj`, `sestavi` … (+6) |
+| `report.js` | 67 | kaj partija pošlje v hub (XP, kovanci, lestvica, dogodki nalog, dosežki). | `LIVE`, `reportOf`, `reportDuel`, `prvic`, `send` |
 | `scene.js` | 136 | ozadja petih dob v plasteh s paralakso (nebo, daljava, bližina, tla), vnaprej narisana ob menjavi dobe ali velikosti. | `PALETTE`, `createScene` |
 | `session.js` | 181 | ena partija dvoboja nad sobo (Host in Client iz net.js): ura, pavza na prošnjo, odhod in vrnitev, prenos hosta, čakanje na povezavo; brez DOM-a. | `WAIT`, `EMOTI`, `Session` |
 | `sim.js` | 396 | čista deterministična simulacija (createState, step, hashState): 20 korakov na sekundo, cela števila, stanje je JSON. | `VERZIJA`, `createState`, `spawn`, `pressure`, `front`, `unitDamage` … (+5) |

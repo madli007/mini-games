@@ -13,6 +13,9 @@ import { pogled, pogledDogodkov } from '../games/lane-wars/pogled.js';
 import { createTally } from '../games/lane-wars/stats.js';
 import { NEPOSTENI, NAJVEC_IGER, oznaka, posten, poravnaj, razlaga, novaPartija, stanjePartije, niz, obrat } from '../games/lane-wars/pari.js';
 import { reportDuel, prvic } from '../games/lane-wars/report.js';
+import { stanjeIz, bralnik, odigraj, snemaj, sestavi, kodiraj, dekodiraj, odpriKodo, izBesedila, povezava, createPosnetki, NAJDALJSA_POVEZAVA, HRANI } from '../games/lane-wars/replay.js';
+import { MISSIONS } from '../games/lane-wars/missions.js';
+import { VOZLISCA, ocisti } from '../games/lane-wars/tech.js';
 
 /** Omrežje v navideznem času: zakasnitev lag(), izguba loss; prisotnost je takojšnja, host se zamenja po 5 s kot v shared/room.js. */
 function omrezje({ lag = () => 40, loss = 0, seed = 1 } = {}) {
@@ -157,6 +160,30 @@ export function laneWarsDvobojTests(test, { eq, ok }) {
     const st = createState(); st.over = true; st.winner = 0; st.sides[0].stats.kills = 7; let r = reportDuel(pogled(st), { zmaga: true, obrat: true });
     eq(r.xp, 80); eq(r.game.players, 2); ok(r.game.won); eq(r.ach.join(), 'dvoboj-zmaga,obrat'); ok(r.events.some((e) => e[0] === 'lane-wars:dvoboj-zmaga')); r = reportDuel(st, { zmaga: false, obrat: false }); eq(r.xp, 20); eq(r.ach.length, 0); eq(r.events.map((e) => e[0]).join(), 'lane-wars:kills');
     const m = new Map(), store = { load: (k, d) => m.get(k) ?? d, save: (k, v) => m.set(k, v) }; ok(prvic(store, 'u', 'a')); ok(!prvic(store, 'u', 'a')); ok(prvic(store, 'v', 'a')); for (let i = 0; i < 80; i++) prvic(store, 'u', 'p' + i); ok(m.get('lane-wars:oddani:u').length <= 60);
+  });
+  const posnemi = (pogoji, tipa = ['zbiralec', 'napadalec']) => { const s = snemaj(pogoji), st = stanjeIz({ drevo: [], ...pogoji }), [a, b] = tipa.map((t, i) => createAi(i, t, 'tezko', 5 + i)); while (!st.over) { const c = [...a.think(st), ...b.think(st)]; s.ukazi(st.t + 1, c); step(st, c); } return [s.koncaj(st), st]; };
+  test('lane-wars posnetki: vsaka vrsta partije se po kodiranju in dekodiranju konča z istim hashom', () => {
+    const drevo = ocisti(Object.keys(VOZLISCA), 20), osnova = { f: ['gorjani', null], seed: 77, imena: ['Špela 🦊', 'Žan'] }; ok(drevo.length > 2);
+    for (const x of [{ vrsta: 'ai', map: 'ena', drevo }, { vrsta: 'dvoboj', map: 'prelazi', stran: 1 }, { vrsta: 'dnevni', dan: '2026-12-28', map: 'ena' }, { vrsta: 'bitka', bitka: '2-3', lahko: true, drevo, map: 'ena' }, { vrsta: 'bitka', bitka: MISSIONS.find((m) => !m.foe.persona).id, map: 'ena' }]) {
+      const [p, st] = posnemi({ ...osnova, ...x }); ok(p, x.vrsta); const koda = kodiraj(p), r = odpriKodo(koda); ok(!r.napaka, r.napaka); eq(r.p.hash, hashState(st)); eq(r.p.imena[0], 'Špela 🦊'); eq(kodiraj(r.p), koda); ok(povezava(koda, 'https://primer.test/a/b/?x=1#y').length < NAJDALJSA_POVEZAVA); eq(izBesedila(povezava(koda, 'https://primer.test/a/?x=1')), koda); eq(izBesedila(' ' + koda + ' '), koda);
+      ok(r.skoki.every((s) => s.t > 0 && s.t <= p.cas)); const b = bralnik(r.p), pol = b.na(p.cas >> 1); eq(pol.t, p.cas >> 1); while (!pol.over) b.korak(pol); eq(hashState(pol), p.hash, 'premik po času');
+    }
+  });
+  test('lane-wars posnetki: posnetek dvoboja iz dnevnika odjemalca, tudi po osvežitvi', () => {
+    const net = omrezje(), g = partija(net); net.teci(20000, g.tick); const s = g.P.bor.s; ok(s.client.log.length > 0); s.surrender(); net.teci(1000, g.tick); ok(s.st.over);
+    const kode = IDS.map((id) => { const q = g.P[id].s, p = sestavi({ vrsta: 'dvoboj', map: 'ena', f: [null, null], seed: 1, imena: ['a', 'b'] }, q.client.log, q.st); return p && kodiraj(p); });
+    ok(kode[0]); eq(kode[0], kode[1]); eq(odigraj(dekodiraj(kode[0]).p).st.reason, 'predaja');
+  });
+  test('lane-wars posnetki: tuja koda se zavrne, preden se karkoli zažene', () => {
+    const [p] = posnemi({ vrsta: 'dvoboj', map: 'ena', f: [null, null], seed: 3, imena: ['a', 'b'] }), koda = kodiraj(p), slaba = (q) => { const r = odpriKodo(kodiraj({ ...p, ...q })); ok(r.napaka, JSON.stringify(q).slice(0, 80)); return r.napaka; };
+    for (const k of ['', 'abc', koda.slice(0, -9), koda + '<b>', 'A'.repeat(50000), null, {}]) ok(dekodiraj(k).napaka || odpriKodo(k).napaka, String(k).slice(0, 20));
+    for (const q of [{ map: 'toString' }, { map: 'nic' }, { f: ['constructor', null] }, { seed: 0 }, { seed: 1.5 }, { imena: ['x'.repeat(30), 'b'] }, { imena: [{}, 'b'] }, { stran: 2 }, { cas: 1e9 }, { cas: p.cas - 1 }, { hash: 'zzz' }, { hash: '0' }, { w: 5 }, { vrsta: 'bitka', bitka: '9-9' }, { vrsta: 'dnevni', dan: 'danes' }, { drevo: ['nic'] }, { vrsta: 'x' }, { c: [[1, { t: 'train', u: 'nic', side: 0 }]] }, { c: [[p.cas + 5, { t: 'mine', side: 0 }]] }, { c: [[1, { t: 'special', lane: 2, side: 0 }]] }, { c: Array.from({ length: 6001 }, () => [1, { t: 'mine', side: 0 }]) }]) slaba(q);
+    ok(slaba({ v: VERZIJA + 1 }).includes('različice')); eq(sestavi({ vrsta: 'ai', map: 'ena', seed: 3 }, [], odigraj(p).st), null, 'partija, ki se ne ponovi, nima posnetka');
+    let s = 9; const bajti = atob(koda.replace(/-/g, '+').replace(/_/g, '/')); for (let i = 0; i < 300; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; const j = s % bajti.length, k = btoa(bajti.slice(0, j) + String.fromCharCode((s >>> 9) & 255) + bajti.slice(j + 1)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), r = dekodiraj(k); ok(r.napaka || r.p, 'nikoli ne vrže'); if (i < 25) ok(odpriKodo(k)); }
+  });
+  test('lane-wars posnetki: na napravi ostane zadnjih 10', () => {
+    const m = new Map(), store = { load: (k, d) => m.get(k) ?? d, save: (k, v) => m.set(k, v) }, z = createPosnetki('u', store), [p] = posnemi({ vrsta: 'ai', map: 'ena', f: [null, null], seed: 4, imena: ['a', 'b'] });
+    for (let i = 0; i < 13; i++) z.dodaj({ ...p, imena: ['a' + i, 'b'] }, 100 + i); eq(z.get().length, HRANI); eq(dekodiraj(z.get()[0].k).p.imena[0], 'a12'); z.dodaj({ ...p, imena: ['a12', 'b'] }, 999); eq(z.get()[0].at, 112, 'ista partija samo enkrat'); eq(createPosnetki('drug', store).get().length, 0); m.set('lane-wars:posnetki:u', 'smeti'); eq(z.get().length, 0);
   });
   test('lane-wars dvoboj: povezava stoji — napis po 1 s, konec brez zmagovalca šele po 30 s, sicer se nadaljuje', () => {
     const net = omrezje(), g = partija(net, {}, { ai: false }), [a, b] = IDS.map((id) => g.P[id].s); net.teci(3000, g.tick); ok(!b.waiting); net.cut.add('bor'); net.teci(1500, g.tick); ok(b.waiting && !b.stuck); net.teci(STALL, g.tick); ok(a.waiting, 'tudi host počaka'); const t = a.st.t; net.teci(3000, g.tick); eq(a.st.t, t);
