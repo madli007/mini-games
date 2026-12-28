@@ -10,7 +10,8 @@
 --  herodle_hints           namigi za Emoji/Kostum/Dosje (2. faza); za anon/authenticated NI berljiva
 --  herodle_progress        napačni poskusi v načinih z namigi (vsak bere svoje, piše SAMO RPC)
 --  herodle_collection      Herodex (prompt 42): zbirka likov, piše SAMO RPC herodle_collect (glej konec datoteke)
---  herodle_groups          uganke načina Skupine (prompt 43, konec datoteke); za anon/authenticated NI berljiva
+--  herodle_groups, herodle_groups_mega   uganke Skupin in Mega (prompta 43 in 69, konec datoteke); za anon/authenticated NISTA berljivi
+--  herodle_group_reports   prijave spornih skupin (prompt 69); igralci jih ne berejo, piše SAMO RPC herodle_group_report
 --  herodle_oddone, herodle_timeline   uganki Vsiljivec in Trak (prompt 68, konec datoteke); za anon/authenticated NISTA berljivi
 --
 --  RPC (security definer v private, security invoker ovojnice v public):
@@ -68,14 +69,14 @@ insert into private.herodle_secret (id, salt)
 -- ---------------------------------------------------------------- razpored
 create table if not exists public.herodle_daily (
   date     date not null,
-  mode     text not null check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine')),
+  mode     text not null check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'skupine-mega', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine')),
   hero_id  text not null references public.herodle_heroes(id),
   primary key (date, mode)
 );
 -- 2. faza: novi načini (za obstoječo tabelo)
 alter table public.herodle_daily drop constraint if exists herodle_daily_mode_check;
 alter table public.herodle_daily add constraint herodle_daily_mode_check
-  check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine'));
+  check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'skupine-mega', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine'));
 create index if not exists herodle_daily_mode_date on public.herodle_daily (mode, date);
 create index if not exists herodle_daily_hero on public.herodle_daily (hero_id);
 alter table public.herodle_daily enable row level security;
@@ -86,13 +87,13 @@ revoke all on table public.herodle_daily from public, anon, authenticated;
 create table if not exists public.herodle_giveups (
   user_id     uuid not null default auth.uid() references public.profiles(id) on delete cascade,
   date        date not null,
-  mode        text not null check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine')),
+  mode        text not null check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'skupine-mega', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine')),
   created_at  timestamptz not null default now(),
   primary key (user_id, date, mode)
 );
 alter table public.herodle_giveups drop constraint if exists herodle_giveups_mode_check;
 alter table public.herodle_giveups add constraint herodle_giveups_mode_check
-  check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine'));
+  check (mode in ('klasika', 'klasika-mcu', 'klasika-dc', 'skupine-mega', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine'));
 alter table public.herodle_giveups enable row level security;
 drop policy if exists herodle_giveups_select on public.herodle_giveups;
 create policy herodle_giveups_select on public.herodle_giveups for select to authenticated using (user_id = (select auth.uid()));
@@ -127,7 +128,7 @@ alter table public.herodle_hints add constraint herodle_hints_sil_check check (s
 create table if not exists public.herodle_progress (
   user_id     uuid not null references public.profiles(id) on delete cascade,
   date        date not null,
-  mode        text not null check (mode in ('vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine')),
+  mode        text not null check (mode in ('skupine-mega', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine')),
   wrong       int not null default 0 check (wrong between 0 and 1000),
   solved      boolean not null default false,
   updated_at  timestamptz not null default now(),
@@ -136,8 +137,12 @@ create table if not exists public.herodle_progress (
 -- prompt 43: Skupine (found = indeksi najdenih skupin po vrsti, tries = vsi poskusi po 4 id-je)
 alter table public.herodle_progress add column if not exists found jsonb not null default '[]'::jsonb;
 alter table public.herodle_progress add column if not exists tries jsonb not null default '[]'::jsonb;
+-- prompt 69: časi najdb (vzporedno s found) in namigi 💡 v Skupinah [{ g: indeks skupine, at: število poskusov pred namigom }]
+alter table public.herodle_progress add column if not exists found_at jsonb not null default '[]'::jsonb;
+alter table public.herodle_progress add column if not exists hints jsonb not null default '[]'::jsonb;
+create index if not exists herodle_progress_day on public.herodle_progress (mode, date);
 alter table public.herodle_progress drop constraint if exists herodle_progress_mode_check;
-alter table public.herodle_progress add constraint herodle_progress_mode_check check (mode in ('vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine'));
+alter table public.herodle_progress add constraint herodle_progress_mode_check check (mode in ('skupine-mega', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine'));
 alter table public.herodle_progress enable row level security;
 drop policy if exists herodle_progress_select on public.herodle_progress;
 create policy herodle_progress_select on public.herodle_progress for select to authenticated using (user_id = (select auth.uid()));
@@ -361,11 +366,13 @@ create or replace function private.herodle_guard(p_mode text, p_date date)
 returns void language plpgsql stable set search_path = '' as $$
 begin
   if auth.uid() is null then raise exception 'not_authenticated'; end if;
-  if p_mode is null or p_mode not in ('klasika', 'klasika-mcu', 'klasika-dc', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine') then raise exception 'invalid_mode'; end if;
+  if p_mode is null or p_mode not in ('klasika', 'klasika-mcu', 'klasika-dc', 'skupine-mega', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta', 'skupine') then raise exception 'invalid_mode'; end if;
   if p_date is null or p_date < date '2026-11-22' then raise exception 'invalid_date'; end if;
   -- prompt 67: Opis in Silhueta imata dnevne uganke šele od MODES_V3_FROM (logic.js)
   if p_mode in ('opis', 'silhueta') and p_date < private.herodle_v3_from() then raise exception 'invalid_date'; end if;
   if p_mode in ('vsiljivec', 'trak') and p_date < private.herodle_v4_from() then raise exception 'invalid_date'; end if;
+  -- prompt 69: Mega samo ob nedeljah
+  if p_mode = 'skupine-mega' and extract(isodow from p_date) <> 7 then raise exception 'invalid_date'; end if;
   if p_date > private.herodle_today() then raise exception 'future_date'; end if;
 end $$;
 revoke all on function private.herodle_guard(text, date) from public, anon, authenticated;
@@ -410,7 +417,9 @@ declare
 begin
   perform private.herodle_guard(p_mode, p_date);
   -- Skupine (prompt 43): p_hero_id = 4 id-ji, ločeni z vejico
-  if p_mode = 'skupine' then return private.herodle_groups_check(p_date, p_hero_id); end if;
+  if p_mode = 'skupine' then return private.herodle_groups_check(p_mode, p_date, p_hero_id); end if;
+  -- prompt 69: Mega 5 id-jev; pri obeh 'hint' = namig za 1 življenje
+  if p_mode = 'skupine-mega' then return private.herodle_groups_check(p_mode, p_date, p_hero_id); end if;
   -- prompt 68: Vsiljivec 'runda:id:ms', Trak 5 id-jev po vrsti, ločenih z vejico
   if p_mode = 'vsiljivec' then return private.herodle_oddone_check(p_date, p_hero_id); end if;
   if p_mode = 'trak' then return private.herodle_timeline_check(p_date, p_hero_id); end if;
@@ -461,12 +470,11 @@ create or replace function private.herodle_reveal(p_mode text, p_date date, p_gi
 returns jsonb language plpgsql security definer set search_path = '' as $$
 begin
   perform private.herodle_guard(p_mode, p_date);
-  if p_mode = 'skupine' then
+  if p_mode in ('skupine', 'skupine-mega') then
     -- Skupine nimajo predaje: rešitev le za pretekle dni (arhiv)
     if p_date >= private.herodle_today() then raise exception 'not_past'; end if;
-    if not exists (select 1 from public.herodle_groups x where x.date = p_date) then raise exception 'no_puzzle'; end if;
     return (select jsonb_build_object('tiles', to_jsonb(x.tiles), 'groups', private.herodle_groups_public(x.groups))
-      from public.herodle_groups x where x.date = p_date);
+      from private.herodle_groups_row(p_mode, p_date) x);
   end if;
   if p_mode in ('vsiljivec', 'trak') then
     if p_date >= private.herodle_today() then raise exception 'not_past'; end if;
@@ -502,7 +510,8 @@ declare
   res   jsonb;
 begin
   perform private.herodle_guard(p_mode, p_date);
-  if p_mode = 'skupine' then return private.herodle_groups_state(p_date); end if;
+  if p_mode = 'skupine' then return private.herodle_groups_state(p_mode, p_date); end if;
+  if p_mode = 'skupine-mega' then return private.herodle_groups_state(p_mode, p_date); end if;
   if p_mode = 'vsiljivec' then return private.herodle_oddone_state(p_date); end if;
   if p_mode = 'trak' then return private.herodle_timeline_state(p_date); end if;
   if p_mode not in ('emoji', 'kostum', 'dosje', 'opis', 'silhueta') then raise exception 'invalid_mode'; end if;
@@ -673,6 +682,8 @@ declare
   res     jsonb;
 begin
   if uid is null then raise exception 'not_authenticated'; end if;
+  -- prompt 69: Skupine in Mega iz herodle_progress (napake, delež najdb po skupini)
+  if p_mode in ('skupine', 'skupine-mega') then return private.herodle_groups_stats(p_mode, p_date); end if;
   if p_mode not in ('klasika', 'klasika-mcu', 'klasika-dc', 'vsiljivec', 'trak', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta') then raise exception 'invalid_mode'; end if;
   if p_date is null or p_date > today or p_date < date '2026-11-22' then raise exception 'invalid_date'; end if;
   if p_mode in ('opis', 'silhueta') and p_date < private.herodle_v3_from() then raise exception 'invalid_date'; end if;
@@ -742,20 +753,28 @@ revoke all on function public.herodle_day_stats(text, date) from public, anon;
 grant execute on function public.herodle_day_stats(text, date) to authenticated;
 
 -- =====================================================================
---  PROMPT 43 — način Skupine 👥 (16 likov, 4 skrite skupine po 4)
+--  PROMPT 43 in 69 — način Skupine 👥 (4 skrite skupine po 4) in nedeljski Mega 🧩 (5 skupin po 5, 'skupine-mega')
 --
 --  herodle_groups          uganka dneva: tiles (16 premešanih id-jev) + groups [{ id, label, level, ids[4] }] po stopnjah;
---                          za anon/authenticated NI berljiva. Ustvari jo tools/herodle-groups.mjs s SKRIVNIM seedom
+--  herodle_groups_mega     isto za nedelje: 25 id-jev, 5 skupin po 5.
+--                          Za anon/authenticated NISTA berljivi. Ustvari ju tools/herodle-groups.mjs (--mega) s SKRIVNIM seedom
 --                          (okolje HERODLE_GROUPS_SEED, nikoli v repo) prek private.herodle_groups_import (samo lastnik baze).
 --                          Uvoz je idempotenten; pretekli in današnji dnevi se nikoli ne prepišejo.
---  herodle_progress        za 'skupine': wrong = napake, found = indeksi najdenih skupin (po vrsti), tries = poskusi
---  RPC:
---    herodle_groups_today(p_date)            → { tiles } (samo premešani id-ji, brez skupin)
---    herodle_check('skupine', p_date, 'a,b,c,d') → { kind: correct|wrong|repeat, one_away, group?, found, tries, wrong, solved, lost, groups? }
---                                              (groups = vse skupine šele, ko je uganka rešena ali izgubljena; po 4 napakah → 'finished')
---    herodle_hint('skupine', p_date)         → isto stanje (osvežitev strani)
---    herodle_reveal('skupine', p_date)       → { tiles, groups } samo za pretekle dneve (arhiv)
---  Pravila so enaka groups.step v games/herodle/groups.js (4 življenja, »ena manjka« = 3 od 4, ponovljen izbor ne stane).
+--  herodle_progress        wrong = napake (tudi namigi), found = indeksi najdenih skupin (po vrsti), found_at = časi najdb (vzporedno),
+--                          tries = poskusi, hints = [{ g: indeks skupine, at: število poskusov pred namigom }]
+--  RPC (p_mode = 'skupine' ali 'skupine-mega'):
+--    herodle_groups_today(p_date, p_mode)       → { tiles } (samo premešani id-ji, brez skupin)
+--    herodle_check(p_mode, p_date, 'a,b,c,d')   → { kind: correct|wrong|repeat, one_away, group?, found, tries, hints, wrong, solved, lost, groups? }
+--                                                 (groups = vse skupine šele, ko je uganka rešena ali izgubljena; potem → 'finished')
+--    herodle_check(p_mode, p_date, 'hint')      → namig 💡: { kind: 'hint', hint: { level, label, at }, … }; stane 1 življenje; ni dovoljen → 'no_hint'
+--    herodle_hint(p_mode, p_date)               → isto stanje (osvežitev strani)
+--    herodle_reveal(p_mode, p_date)             → { tiles, groups } samo za pretekle dneve (arhiv)
+--    herodle_groups_friends(p_mode, p_date)     → »Prijatelji danes« (za danes šele po koncu lastne uganke, sicer 'not_finished')
+--    herodle_day_stats(p_mode, p_date)          → isti agregat brez vrstic igralcev
+--    herodle_group_report(…)                    → prijava sporne skupine 🚩
+--  Pravila (private.herodle_groups_step) so enaka groups.step in groups.hintStep v games/herodle/groups.js; preverja jih
+--  supabase/games/herodle-groups-check.sql (mora vrniti 0 razlik; ustvari ga tools/herodle-groups.mjs --fixture).
+--  Število skupin = velikost skupine = število življenj (4 ali 5); namigov 1 (Mega 2).
 -- =====================================================================
 create table if not exists public.herodle_groups (
   date        date primary key,
@@ -763,9 +782,38 @@ create table if not exists public.herodle_groups (
   groups      jsonb not null check (jsonb_typeof(groups) = 'array' and jsonb_array_length(groups) = 4),
   created_at  timestamptz not null default now()
 );
+create table if not exists public.herodle_groups_mega (
+  date        date primary key check (extract(isodow from date) = 7),
+  tiles       text[] not null check (cardinality(tiles) = 25),
+  groups      jsonb not null check (jsonb_typeof(groups) = 'array' and jsonb_array_length(groups) = 5),
+  created_at  timestamptz not null default now()
+);
 alter table public.herodle_groups enable row level security;
--- brez pravil: uganke berejo SAMO security definer funkcije spodaj
+alter table public.herodle_groups_mega enable row level security;
+-- brez pravil: uganke berejo SAMO security definer funkcije spodaj (in orodje --revalidate s service ključem)
 revoke all on table public.herodle_groups from public, anon, authenticated;
+revoke all on table public.herodle_groups_mega from public, anon, authenticated;
+grant select on table public.herodle_groups, public.herodle_groups_mega to service_role;
+
+-- različice pred promptom 69 (brez načina)
+drop function if exists private.herodle_groups_out(jsonb, jsonb, jsonb, int);
+drop function if exists private.herodle_groups_state(date);
+drop function if exists private.herodle_groups_check(date, text);
+drop function if exists public.herodle_groups_today(date);
+drop function if exists private.herodle_groups_today(date);
+
+-- Uganka dneva ne glede na obliko; no_puzzle, če je ni
+create or replace function private.herodle_groups_row(p_mode text, p_date date, out tiles text[], out groups jsonb)
+language plpgsql stable set search_path = '' as $$
+begin
+  if p_mode = 'skupine-mega' then
+    select x.tiles, x.groups into tiles, groups from public.herodle_groups_mega x where x.date = p_date;
+  else
+    select x.tiles, x.groups into tiles, groups from public.herodle_groups x where x.date = p_date;
+  end if;
+  if tiles is null then raise exception 'no_puzzle'; end if;
+end $$;
+revoke all on function private.herodle_groups_row(text, date) from public, anon, authenticated;
 
 -- Skupina za odjemalca (brez notranjih polj)
 create or replace function private.herodle_group_pub(p jsonb)
@@ -780,114 +828,277 @@ returns jsonb language sql immutable set search_path = '' as $$
 $$;
 revoke all on function private.herodle_groups_public(jsonb) from public, anon, authenticated;
 
--- Stanje igralca: najdene skupine (po vrsti), poskusi, napake; vse skupine šele po koncu
-create or replace function private.herodle_groups_out(p_groups jsonb, p_found jsonb, p_tries jsonb, p_wrong int)
+-- Namig za odjemalca: samo ime in stopnja skupine, NIKOLI člani
+create or replace function private.herodle_group_hint(p_groups jsonb, p_hint jsonb)
+returns jsonb language sql immutable set search_path = '' as $$
+  select jsonb_build_object('label', p_groups -> ((p_hint ->> 'g')::int) -> 'label', 'level', p_groups -> ((p_hint ->> 'g')::int) -> 'level', 'at', p_hint -> 'at');
+$$;
+revoke all on function private.herodle_group_hint(jsonb, jsonb) from public, anon, authenticated;
+
+-- Stanje igralca: najdene skupine (po vrsti), poskusi, namigi, napake; vse skupine šele po koncu
+create or replace function private.herodle_groups_out(p_groups jsonb, p_found jsonb, p_tries jsonb, p_hints jsonb, p_wrong int)
 returns jsonb language sql immutable set search_path = '' as $$
   select jsonb_build_object(
     'found', coalesce((select jsonb_agg(private.herodle_group_pub(p_groups -> (i::int)) order by o)
                        from jsonb_array_elements_text(p_found) with ordinality t(i, o)), '[]'::jsonb),
+    'hints', coalesce((select jsonb_agg(private.herodle_group_hint(p_groups, h) order by o)
+                       from jsonb_array_elements(p_hints) with ordinality t(h, o)), '[]'::jsonb),
     'tries', p_tries, 'wrong', p_wrong,
-    'solved', jsonb_array_length(p_found) >= 4,
-    'lost', jsonb_array_length(p_found) < 4 and p_wrong >= 4)
-  || case when jsonb_array_length(p_found) >= 4 or p_wrong >= 4
+    'solved', jsonb_array_length(p_found) >= jsonb_array_length(p_groups),
+    'lost', jsonb_array_length(p_found) < jsonb_array_length(p_groups) and p_wrong >= jsonb_array_length(p_groups))
+  || case when jsonb_array_length(p_found) >= jsonb_array_length(p_groups) or p_wrong >= jsonb_array_length(p_groups)
        then jsonb_build_object('groups', private.herodle_groups_public(p_groups)) else '{}'::jsonb end;
 $$;
-revoke all on function private.herodle_groups_out(jsonb, jsonb, jsonb, int) from public, anon, authenticated;
+revoke all on function private.herodle_groups_out(jsonb, jsonb, jsonb, jsonb, int) from public, anon, authenticated;
 
-create or replace function private.herodle_groups_state(p_date date)
+create or replace function private.herodle_groups_state(p_mode text, p_date date)
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare
-  pz  public.herodle_groups;
+  pz  record;
   pr  public.herodle_progress;
 begin
-  perform private.herodle_guard('skupine', p_date);
-  select * into pz from public.herodle_groups x where x.date = p_date;
-  if not found then raise exception 'no_puzzle'; end if;
-  select * into pr from public.herodle_progress x where x.user_id = auth.uid() and x.date = p_date and x.mode = 'skupine';
-  return private.herodle_groups_out(pz.groups, coalesce(pr.found, '[]'::jsonb), coalesce(pr.tries, '[]'::jsonb), coalesce(pr.wrong, 0));
+  perform private.herodle_guard(p_mode, p_date);
+  select * into pz from private.herodle_groups_row(p_mode, p_date);
+  select * into pr from public.herodle_progress x where x.user_id = auth.uid() and x.date = p_date and x.mode = p_mode;
+  return private.herodle_groups_out(pz.groups, coalesce(pr.found, '[]'::jsonb), coalesce(pr.tries, '[]'::jsonb), coalesce(pr.hints, '[]'::jsonb), coalesce(pr.wrong, 0));
 end $$;
-revoke all on function private.herodle_groups_state(date) from public, anon, authenticated;
+revoke all on function private.herodle_groups_state(text, date) from public, anon, authenticated;
 
--- Poskus (kliče ga herodle_check). p_ids: 4 id-ji, ločeni z vejico.
-create or replace function private.herodle_groups_check(p_date date, p_ids text)
-returns jsonb language plpgsql security definer set search_path = '' as $$
+-- En korak pravil (čisto; = groups.step / groups.hintStep). p_ids: id-ji, ločeni z vejico, ali 'hint'.
+-- Vrne { error } ali { kind, one_away, hit (indeks skupine ali null), found, tries, hints, wrong }.
+create or replace function private.herodle_groups_step(p_groups jsonb, p_found jsonb, p_tries jsonb, p_hints jsonb, p_wrong int, p_ids text)
+returns jsonb language plpgsql immutable set search_path = '' as $$
 declare
-  pz     public.herodle_groups;
-  pr     public.herodle_progress;
-  raw    text[];
-  ids    text[];
-  done   text[];
-  k      int;
-  n      int;
-  hit    int;
-  one    boolean := false;
-  f      jsonb;
-  t      jsonb;
-  w      int;
+  sz    int := jsonb_array_length(p_groups);
+  raw   text[];
+  ids   text[];
+  hit   int;
+  n     int;
+  one   boolean := false;
 begin
-  perform private.herodle_guard('skupine', p_date);
-  perform 1 from public.profiles p where p.id = auth.uid();
-  if not found then raise exception 'no_profile'; end if;
-  select * into pz from public.herodle_groups x where x.date = p_date;
-  if not found then raise exception 'no_puzzle'; end if;
+  if jsonb_array_length(p_found) >= sz or p_wrong >= sz then return jsonb_build_object('error', 'finished'); end if;
+  if p_ids = 'hint' then
+    -- najlažja skupina, ki ni ne najdena ne že razkrita; namig ne sme končati igre
+    select min(i) into hit from generate_series(0, sz - 1) i
+      where not p_found @> to_jsonb(i) and not exists (select 1 from jsonb_array_elements(p_hints) h where (h ->> 'g')::int = i);
+    if hit is null or sz - p_wrong < 2 or jsonb_array_length(p_hints) >= (case when sz = 5 then 2 else 1 end) then
+      return jsonb_build_object('error', 'no_hint');
+    end if;
+    return jsonb_build_object('kind', 'hint', 'one_away', false, 'hit', hit, 'found', p_found, 'tries', p_tries, 'wrong', p_wrong + 1,
+      'hints', p_hints || jsonb_build_array(jsonb_build_object('g', hit, 'at', jsonb_array_length(p_tries))));
+  end if;
   raw := array(select trim(u) from unnest(string_to_array(left(coalesce(p_ids, ''), 400), ',')) u where trim(u) <> '');
   ids := array(select distinct u from unnest(raw) u order by 1);
-  insert into public.herodle_progress (user_id, date, mode) values (auth.uid(), p_date, 'skupine') on conflict do nothing;
-  select * into pr from public.herodle_progress x
-    where x.user_id = auth.uid() and x.date = p_date and x.mode = 'skupine' for update;
-  if jsonb_array_length(pr.found) >= 4 or pr.wrong >= 4 then raise exception 'finished'; end if;
-  done := array(select jsonb_array_elements_text(pz.groups -> (i::int) -> 'ids') from jsonb_array_elements_text(pr.found) i);
-  if cardinality(raw) <> 4 or cardinality(ids) <> 4 or not (ids <@ pz.tiles) or ids && done then raise exception 'invalid_tiles'; end if;
+  -- veljavni so samo liki skupin, ki še niso najdene
+  select count(*) into n from jsonb_array_elements(p_groups) with ordinality g(v, o), jsonb_array_elements_text(g.v -> 'ids') x
+    where x = any(ids) and not p_found @> to_jsonb((g.o - 1)::int);
+  if cardinality(raw) <> sz or cardinality(ids) <> sz or n <> sz then return jsonb_build_object('error', 'invalid_tiles'); end if;
   -- ponovljen izbor (v katerem koli vrstnem redu) ne stane življenja
-  if exists (select 1 from jsonb_array_elements(pr.tries) e
-             where (select string_agg(v, ',' order by v) from jsonb_array_elements_text(e) v) = array_to_string(ids, ',')) then
-    return private.herodle_groups_out(pz.groups, pr.found, pr.tries, pr.wrong) || jsonb_build_object('kind', 'repeat', 'one_away', false);
+  if exists (select 1 from jsonb_array_elements(p_tries) e
+             where array(select v from jsonb_array_elements_text(e) v order by v) = ids) then
+    return jsonb_build_object('kind', 'repeat', 'one_away', false, 'hit', null, 'found', p_found, 'tries', p_tries, 'hints', p_hints, 'wrong', p_wrong);
   end if;
-  for k in 0..3 loop
-    select count(*) into n from jsonb_array_elements_text(pz.groups -> k -> 'ids') v where v = any(ids);
-    if n = 4 then hit := k; elsif n = 3 then one := true; end if;
+  for k in 0 .. sz - 1 loop
+    select count(*) into n from jsonb_array_elements_text(p_groups -> k -> 'ids') v where v = any(ids);
+    if n = sz then hit := k; elsif n = sz - 1 then one := true; end if;
   end loop;
-  t := pr.tries || jsonb_build_array(to_jsonb(raw));
-  if hit is not null then f := pr.found || to_jsonb(hit); w := pr.wrong;
-  else f := pr.found; w := pr.wrong + 1; end if;
-  update public.herodle_progress x set found = f, tries = t, wrong = w, solved = jsonb_array_length(f) >= 4, updated_at = now()
-    where x.user_id = auth.uid() and x.date = p_date and x.mode = 'skupine';
-  return private.herodle_groups_out(pz.groups, f, t, w)
-    || jsonb_build_object('kind', case when hit is null then 'wrong' else 'correct' end, 'one_away', hit is null and one)
-    || case when hit is not null then jsonb_build_object('group', private.herodle_group_pub(pz.groups -> hit)) else '{}'::jsonb end;
+  return jsonb_build_object('kind', case when hit is null then 'wrong' else 'correct' end, 'one_away', hit is null and one, 'hit', hit,
+    'found', case when hit is null then p_found else p_found || to_jsonb(hit) end,
+    'tries', p_tries || jsonb_build_array(to_jsonb(raw)), 'hints', p_hints,
+    'wrong', p_wrong + case when hit is null then 1 else 0 end);
 end $$;
-revoke all on function private.herodle_groups_check(date, text) from public, anon, authenticated;
+revoke all on function private.herodle_groups_step(jsonb, jsonb, jsonb, jsonb, int, text) from public, anon, authenticated;
+
+-- Poskus ali namig (kliče ga herodle_check)
+create or replace function private.herodle_groups_check(p_mode text, p_date date, p_ids text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  pz   record;
+  pr   public.herodle_progress;
+  r    jsonb;
+  ats  jsonb;
+begin
+  perform private.herodle_guard(p_mode, p_date);
+  perform 1 from public.profiles p where p.id = auth.uid();
+  if not found then raise exception 'no_profile'; end if;
+  select * into pz from private.herodle_groups_row(p_mode, p_date);
+  insert into public.herodle_progress (user_id, date, mode) values (auth.uid(), p_date, p_mode) on conflict do nothing;
+  select * into pr from public.herodle_progress x
+    where x.user_id = auth.uid() and x.date = p_date and x.mode = p_mode for update;
+  r := private.herodle_groups_step(pz.groups, pr.found, pr.tries, pr.hints, pr.wrong, p_ids);
+  if r ? 'error' then raise exception '%', r ->> 'error'; end if;
+  if r ->> 'kind' <> 'repeat' then
+    ats := pr.found_at;
+    if r ->> 'kind' = 'correct' then
+      -- najdbe pred promptom 69 nimajo časa: null na njihovem mestu
+      while jsonb_array_length(ats) < jsonb_array_length(pr.found) loop ats := ats || 'null'::jsonb; end loop;
+      ats := ats || to_jsonb(to_char(clock_timestamp() at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'));
+    end if;
+    update public.herodle_progress x set found = r -> 'found', found_at = ats, tries = r -> 'tries', hints = r -> 'hints', wrong = (r ->> 'wrong')::int,
+        solved = jsonb_array_length(r -> 'found') >= jsonb_array_length(pz.groups), updated_at = now()
+      where x.user_id = auth.uid() and x.date = p_date and x.mode = p_mode;
+  end if;
+  return private.herodle_groups_out(pz.groups, r -> 'found', r -> 'tries', r -> 'hints', (r ->> 'wrong')::int)
+    || jsonb_build_object('kind', r -> 'kind', 'one_away', r -> 'one_away')
+    || case r ->> 'kind' when 'correct' then jsonb_build_object('group', private.herodle_group_pub(pz.groups -> ((r ->> 'hit')::int)))
+         when 'hint' then jsonb_build_object('hint', private.herodle_group_hint(pz.groups, r -> 'hints' -> -1)) else '{}'::jsonb end;
+end $$;
+revoke all on function private.herodle_groups_check(text, date, text) from public, anon, authenticated;
 
 -- Današnja mreža: samo premešani id-ji (BREZ skupin)
-create or replace function private.herodle_groups_today(p_date date)
+create or replace function private.herodle_groups_today(p_date date, p_mode text)
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
-declare
-  tl text[];
 begin
-  perform private.herodle_guard('skupine', p_date);
-  select x.tiles into tl from public.herodle_groups x where x.date = p_date;
-  if tl is null then raise exception 'no_puzzle'; end if;
-  return jsonb_build_object('tiles', to_jsonb(tl));
+  if p_mode is null or p_mode not in ('skupine', 'skupine-mega') then raise exception 'invalid_mode'; end if;
+  perform private.herodle_guard(p_mode, p_date);
+  return (select jsonb_build_object('tiles', to_jsonb(x.tiles)) from private.herodle_groups_row(p_mode, p_date) x);
 end $$;
-revoke all on function private.herodle_groups_today(date) from public, anon;
-grant execute on function private.herodle_groups_today(date) to authenticated;
+revoke all on function private.herodle_groups_today(date, text) from public, anon;
+grant execute on function private.herodle_groups_today(date, text) to authenticated;
 
-create or replace function public.herodle_groups_today(p_date date)
+create or replace function public.herodle_groups_today(p_date date, p_mode text default 'skupine')
 returns jsonb language sql stable security invoker set search_path = '' as $$
-  select private.herodle_groups_today(p_date);
+  select private.herodle_groups_today(p_date, p_mode);
 $$;
-revoke all on function public.herodle_groups_today(date) from public, anon;
-grant execute on function public.herodle_groups_today(date) to authenticated;
+revoke all on function public.herodle_groups_today(date, text) from public, anon;
+grant execute on function public.herodle_groups_today(date, text) to authenticated;
 
 -- notranje funkcije (herodle_groups_check, _state, _out …) kliče le security definer koda (herodle_check, herodle_hint,
 -- herodle_reveal) — zato zanje NI grant za authenticated.
 
--- Uvoz ugank (SAMO lastnik baze; generira tools/herodle-groups.mjs). Kompakten JSON:
---   { heroes: [id, …], cats: [[id, label], …], days: [[datum, [16 indeksov likov = vrstni red mreže], '0123…' (skupina vsake ploščice), [4 indeksi kategorij po stopnjah]], …] }
--- Pretekli in današnji dnevi se ne prepišejo; prihodnji se posodobijo.
+-- Dan vseh igralcev (= collection.groupsDayAgg): agregat, prvi najditelji (null, če ta še igra) in vrstice brez tajnih polj.
+create or replace function private.herodle_groups_day(p_mode text, p_date date)
+returns jsonb language sql stable set search_path = '' as $$
+  with cfg as (select case when p_mode = 'skupine-mega' then 5 else 4 end as n),
+  p as (
+    select x.user_id, x.found, x.found_at, x.wrong, x.solved, jsonb_array_length(x.hints) as nh, (x.solved or x.wrong >= cfg.n) as fin
+    from public.herodle_progress x, cfg
+    where x.mode = p_mode and x.date = p_date and (jsonb_array_length(x.tries) > 0 or jsonb_array_length(x.hints) > 0)
+  ),
+  c as (select count(*)::int as players, count(*) filter (where fin)::int as finished, count(*) filter (where solved)::int as solved,
+          round(avg(wrong) filter (where solved), 1) as avg, count(*) filter (where fin and nh > 0)::int as hinted from p),
+  f as (
+    select distinct on (v.i) v.i::int + 1 as level, case when p.fin then p.user_id end as user_id
+    from p cross join lateral jsonb_array_elements_text(p.found) with ordinality v(i, o)
+    where p.found_at ->> (v.o - 1)::int is not null
+    order by v.i, p.found_at ->> (v.o - 1)::int
+  )
+  select jsonb_build_object('players', c.players, 'finished', c.finished, 'solved', c.solved, 'avg', c.avg,
+    'pct', round(100.0 * c.solved / nullif(c.finished, 0))::int, 'hinted', round(100.0 * c.hinted / nullif(c.finished, 0))::int,
+    'hist', (select jsonb_agg((select count(*) from p where p.fin and case when p.solved then least(cfg.n - 1, p.wrong) else cfg.n end = b)::int order by b)
+             from generate_series(0, cfg.n) b),
+    'rates', (select jsonb_agg(round(100.0 * (select count(*) from p where p.fin and p.found @> to_jsonb(k)) / nullif(c.finished, 0))::int order by k)
+              from generate_series(0, cfg.n - 1) k),
+    'first', coalesce((select jsonb_agg(jsonb_build_object('level', f.level, 'user_id', f.user_id) order by f.level) from f), '[]'::jsonb),
+    'rows', coalesce((select jsonb_agg(case when p.fin
+        then jsonb_build_object('user_id', p.user_id, 'found', (select coalesce(jsonb_agg(i::int + 1 order by o), '[]'::jsonb) from jsonb_array_elements_text(p.found) with ordinality t(i, o)),
+          'wrong', p.wrong, 'hints', p.nh, 'solved', p.solved)
+        else jsonb_build_object('user_id', p.user_id, 'playing', true) end) from (select * from p order by fin desc, solved desc, wrong limit 100) p), '[]'::jsonb))
+  from c, cfg;
+$$;
+revoke all on function private.herodle_groups_day(text, date) from public, anon, authenticated;
+
+-- Ali je klicatelj uganko končal
+create or replace function private.herodle_groups_done(p_mode text, p_date date)
+returns boolean language sql stable set search_path = '' as $$
+  select exists (select 1 from public.herodle_progress x where x.user_id = auth.uid() and x.date = p_date and x.mode = p_mode
+    and (x.solved or x.wrong >= case when p_mode = 'skupine-mega' then 5 else 4 end));
+$$;
+revoke all on function private.herodle_groups_done(text, date) from public, anon, authenticated;
+
+create or replace function private.herodle_groups_friends(p_mode text, p_date date)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  if p_mode is null or p_mode not in ('skupine', 'skupine-mega') then raise exception 'invalid_mode'; end if;
+  perform private.herodle_guard(p_mode, p_date);
+  if p_date >= private.herodle_today() and not private.herodle_groups_done(p_mode, p_date) then raise exception 'not_finished'; end if;
+  return private.herodle_groups_day(p_mode, p_date);
+end $$;
+revoke all on function private.herodle_groups_friends(text, date) from public, anon;
+grant execute on function private.herodle_groups_friends(text, date) to authenticated;
+
+create or replace function public.herodle_groups_friends(p_mode text, p_date date)
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  select private.herodle_groups_friends(p_mode, p_date);
+$$;
+revoke all on function public.herodle_groups_friends(text, date) from public, anon;
+grant execute on function public.herodle_groups_friends(text, date) to authenticated;
+
+-- Statistika dneva (kliče jo herodle_day_stats): brez vrstic igralcev; današnja pred koncem samo število igralcev
+create or replace function private.herodle_groups_stats(p_mode text, p_date date)
+returns jsonb language plpgsql stable set search_path = '' as $$
+declare
+  d jsonb;
+begin
+  perform private.herodle_guard(p_mode, p_date);
+  d := private.herodle_groups_day(p_mode, p_date);
+  if p_date >= private.herodle_today() and not private.herodle_groups_done(p_mode, p_date) then
+    return jsonb_build_object('players', d -> 'players', 'locked', true);
+  end if;
+  return d - 'rows' - 'first';
+end $$;
+revoke all on function private.herodle_groups_stats(text, date) from public, anon, authenticated;
+
+-- ---------------------------------------------------------------- prijave spornih skupin 🚩 (prompt 69)
+-- Igralci jih NE berejo (RLS brez pravil); pregleda in zapre jih tools/herodle-reports.mjs s service ključem.
+create table if not exists public.herodle_group_reports (
+  id          bigint generated always as identity primary key,
+  user_id     uuid not null references public.profiles(id) on delete cascade,
+  date        date not null,
+  mode        text not null check (mode in ('skupine', 'skupine-mega')),
+  group_id    text not null,
+  hero_id     text,
+  reason      text not null check (reason in ('lik', 'se-en', 'ime', 'drugo')),
+  note        text check (char_length(note) <= 200),
+  created_at  timestamptz not null default now(),
+  resolved    boolean not null default false,
+  unique (user_id, date, mode, group_id)
+);
+alter table public.herodle_group_reports enable row level security;
+revoke all on table public.herodle_group_reports from public, anon, authenticated;
+grant select, update on table public.herodle_group_reports to service_role;
+
+create or replace function private.herodle_group_report(p_mode text, p_date date, p_level int, p_hero text, p_reason text, p_note text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare
+  pz   record;
+  gid  text;
+begin
+  if p_mode is null or p_mode not in ('skupine', 'skupine-mega') then raise exception 'invalid_mode'; end if;
+  perform private.herodle_guard(p_mode, p_date);
+  if not private.herodle_groups_done(p_mode, p_date) then raise exception 'not_finished'; end if;
+  select * into pz from private.herodle_groups_row(p_mode, p_date);
+  select g ->> 'id' into gid from jsonb_array_elements(pz.groups) g where (g ->> 'level')::int = p_level;
+  if gid is null or (p_hero is not null and not p_hero = any(pz.tiles)) then raise exception 'invalid_group'; end if;
+  if p_reason is null or p_reason not in ('lik', 'se-en', 'ime', 'drugo') then raise exception 'invalid_reason'; end if;
+  if exists (select 1 from public.herodle_group_reports r where r.user_id = auth.uid() and r.date = p_date and r.mode = p_mode and r.group_id = gid) then
+    raise exception 'already_reported';
+  end if;
+  if (select count(*) from public.herodle_group_reports r where r.user_id = auth.uid() and r.created_at > now() - interval '24 hours') >= 10 then
+    raise exception 'too_many_reports';
+  end if;
+  insert into public.herodle_group_reports (user_id, date, mode, group_id, hero_id, reason, note)
+    values (auth.uid(), p_date, p_mode, gid, p_hero, p_reason, nullif(left(trim(coalesce(p_note, '')), 200), ''));
+  return true;
+end $$;
+revoke all on function private.herodle_group_report(text, date, int, text, text, text) from public, anon;
+grant execute on function private.herodle_group_report(text, date, int, text, text, text) to authenticated;
+
+create or replace function public.herodle_group_report(p_mode text, p_date date, p_level int, p_hero text, p_reason text, p_note text)
+returns boolean language sql security invoker set search_path = '' as $$
+  select private.herodle_group_report(p_mode, p_date, p_level, p_hero, p_reason, p_note);
+$$;
+revoke all on function public.herodle_group_report(text, date, int, text, text, text) from public, anon;
+grant execute on function public.herodle_group_report(text, date, int, text, text, text) to authenticated;
+
+-- Uvoz ugank (SAMO lastnik baze; generira tools/herodle-groups.mjs). Kompakten JSON (n = 16 ali 25 ploščic):
+--   { mode?, heroes: [id, …], cats: [[id, label], …], days: [[datum, [n indeksov likov = vrstni red mreže], '0123…' (skupina vsake ploščice), [indeksi kategorij po stopnjah]], …] }
+-- mode 'skupine-mega' piše v herodle_groups_mega. Pretekli in današnji dnevi se ne prepišejo; prihodnji se posodobijo.
 create or replace function private.herodle_groups_import(p jsonb)
 returns int language plpgsql security definer set search_path = '' as $$
 declare
+  mega   boolean := coalesce(p ->> 'mode', 'skupine') = 'skupine-mega';
+  sz     int := case when mega then 5 else 4 end;
   d      jsonb;
   hs     jsonb := p -> 'heroes';
   cs     jsonb := p -> 'cats';
@@ -902,19 +1113,26 @@ begin
   for d in select * from jsonb_array_elements(p -> 'days') loop
     tl := array(select hs ->> (x::int) from jsonb_array_elements_text(d -> 1) with ordinality t(x, o) order by o);
     dg := d ->> 2;
-    if cardinality(tl) <> 16 or length(dg) <> 16 then raise exception 'invalid_day %', d ->> 0; end if;
+    if cardinality(tl) <> sz * sz or length(dg) <> sz * sz or (select count(distinct u) from unnest(tl) u) <> sz * sz then raise exception 'invalid_day %', d ->> 0; end if;
     if exists (select 1 from unnest(tl) u where not exists (select 1 from public.herodle_heroes h where h.id = u)) then
       raise exception 'unknown_hero %', d ->> 0;
     end if;
     grp := '[]'::jsonb;
-    for k in 0..3 loop
+    for k in 0 .. sz - 1 loop
       c := cs -> ((d -> 3 ->> k)::int);
       grp := grp || jsonb_build_array(jsonb_build_object('id', c ->> 0, 'label', c ->> 1, 'level', k + 1,
-        'ids', to_jsonb(array(select tl[i] from generate_series(1, 16) i where substr(dg, i, 1) = k::text order by i))));
+        'ids', to_jsonb(array(select tl[i] from generate_series(1, sz * sz) i where substr(dg, i, 1) = k::text order by i))));
     end loop;
-    insert into public.herodle_groups (date, tiles, groups) values ((d ->> 0)::date, tl, grp)
-      on conflict (date) do update set tiles = excluded.tiles, groups = excluded.groups, created_at = now()
-      where public.herodle_groups.date > today;
+    if exists (select 1 from jsonb_array_elements(grp) g where jsonb_array_length(g -> 'ids') <> sz or g ->> 'id' is null) then raise exception 'invalid_day %', d ->> 0; end if;
+    if mega then
+      insert into public.herodle_groups_mega (date, tiles, groups) values ((d ->> 0)::date, tl, grp)
+        on conflict (date) do update set tiles = excluded.tiles, groups = excluded.groups, created_at = now()
+        where public.herodle_groups_mega.date > today;
+    else
+      insert into public.herodle_groups (date, tiles, groups) values ((d ->> 0)::date, tl, grp)
+        on conflict (date) do update set tiles = excluded.tiles, groups = excluded.groups, created_at = now()
+        where public.herodle_groups.date > today;
+    end if;
     ins := ins + 1;
   end loop;
   return ins;

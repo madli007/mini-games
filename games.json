@@ -166,7 +166,7 @@
   {
     "id": "herodle",
     "name": "Herodle",
-    "description": "Ugani skritega superjunaka dneva po namigih, emojijih in barvah kostuma. Uganke, zbirka Herodex, niz dni in dvoboj s prijatelji.",
+    "description": "Ugani skritega superjunaka dneva po namigih, emojijih in barvah kostuma. Uganke, nedeljski mega izziv, zbirka Herodex in dvoboj s prijatelji.",
     "icon": "🦸",
     "path": "games/herodle/",
     "players": { "min": 1, "max": 10 },
@@ -195,6 +195,8 @@
       { "id": "groups", "tier": "m", "text": "Reši Skupine v Herodlu", "event": "herodle:groups", "target": 1, "from": "2026-11-30" },
       { "id": "groups-clean", "tier": "h", "text": "Reši Skupine Herodla brez napake", "event": "herodle:groups-clean", "target": 1, "from": "2026-11-30" },
       { "id": "w-groups-4", "tier": "w", "text": "Reši Skupine Herodla 4 dni ta teden", "event": "herodle:groups", "target": 4, "from": "2026-11-30" },
+      { "id": "groups-nohint", "tier": "m", "text": "Reši Skupine Herodla brez namiga", "event": "herodle:groups-nohint", "target": 1, "from": "2026-12-29" },
+      { "id": "w-groups-mega", "tier": "w", "text": "Reši nedeljski mega izziv Herodla", "event": "herodle:groups-mega", "target": 1, "from": "2026-12-29" },
       { "id": "new-mode", "tier": "m", "text": "Reši Opis ali Silhueto v Herodlu", "event": "herodle:new-mode", "target": 1, "from": "2026-12-07" },
       { "id": "w-silhouette-3", "tier": "w", "text": "Reši Silhueto Herodla 3 dni ta teden", "event": "herodle:silhouette", "target": 3, "from": "2026-12-07" },
       { "id": "oddone", "tier": "m", "text": "Odigraj Vsiljivca v Herodlu", "event": "herodle:oddone", "target": 1, "from": "2026-12-17" },

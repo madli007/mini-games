@@ -211,7 +211,7 @@ export function archiveView() {
     loadGame: (m, d) => (isDailyDone(m, d) ? { ...loadGame(m, d), fromDaily: true } : loadArchive(m, d)),
     saveGame: (m, d, g) => { if (!g.fromDaily) saveArchive(m, d, g); },
     statsDays, recordDay: (m) => statsDays(m), solvedDays, markSolvedDay: () => false,
-    isDailyDone, archive: true,
+    isDailyDone, localDayPlayers, archive: true,
   };
 }
 
@@ -310,6 +310,18 @@ export function localDayGames(mode, date, kind = 'off') {
     if (!re.test(k)) continue;
     const g = S.load(k, null);
     if (g && typeof g === 'object') out.push(g);
+  }
+  return out;
+}
+
+/** Lokalna stanja dneva z igralcem (offline »Prijatelji danes« v Skupinah). */
+export function localDayPlayers(mode, date, kind = 'off') {
+  const out = [];
+  const re = new RegExp(`^herodle:${kind}-([a-zA-Z0-9_-]+):g:${mode.replace(/[^a-z0-9-]/g, '')}:${date.replace(/[^0-9-]/g, '')}$`);
+  for (const k of S.keys('herodle:')) {
+    const m = re.exec(k);
+    const g = m && S.load(k, null);
+    if (g && typeof g === 'object') out.push({ userId: m[1], game: g });
   }
   return out;
 }

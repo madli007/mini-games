@@ -9,6 +9,7 @@
      at   datum prvega vnosa (YYYY-MM-DD)
      d, m, n, src   dogodek, ki je dal trenutno stopnjo: datum, način, poskusi, vir ('dan' | 'arhiv' | 'vadba')
    ===================================================================== */
+import { isGroupsMode, formatOf } from './groups.js';
 import { POOL_IDS, HINT_MODE_IDS, TEAMS, MEDIUM_LABEL, inPool, addDays, weekday, isHintMode, isPuzzleMode, modeLabel, V4_MODE_IDS, ODDONE_MODE_ID } from './logic.js';
 
 export const TIER = { SEEN: 0, BRONZE: 1, SILVER: 2, GOLD: 3 };
@@ -23,6 +24,7 @@ export const goldLimit = mode => (mode === 'dosje' || mode === 'opis' ? 2 : 3);
 /** Poskusi v shranjenem stanju dneva (Klasika: vrstice; načini z namigi: napačni + pravilni). */
 export function gameAttempts(mode, g) {
   if (!g) return 0;
+  if (isGroupsMode(mode)) return g.mistakes | 0;        // Skupine: število napak, manj je bolje
   if (mode === ODDONE_MODE_ID) return g.correct | 0;   // Vsiljivec: število pravilnih (0–5), več je bolje
   if (isHintMode(mode)) return (g.wrong | 0) + (g.solved && !g.gaveUp ? 1 : 0);
   return Array.isArray(g.guesses) ? g.guesses.length : 0;
@@ -83,8 +85,8 @@ export function applyEvent(coll, heroId, ev) {
 export function historyEvents(entries, known = null) {
   const out = [];
   for (const { kind, mode, date, game: g } of entries || []) {
-    // Skupine (prompt 43): vsaka najdena skupina doda svoje 4 like kot 🥉 odkrite
-    if (mode === 'skupine' && g && isDate(date) && Array.isArray(g.found)) {
+    // Skupine (prompt 43) in Mega (prompt 69): vsaka najdena skupina doda svoje like kot 🥉 odkrite
+    if (isGroupsMode(mode) && g && isDate(date) && Array.isArray(g.found)) {
       for (const grp of g.found) {
         for (const id of Array.isArray(grp?.ids) ? grp.ids : []) {
           if (known && !known.has(id)) continue;
@@ -413,6 +415,7 @@ const finishedGame = g => !!(g && (g.solved || g.gaveUp || g.lost));
  * @returns {{players:number, finished:number, solved:number, pct:number|null, avg:number|null, hist:number[], ms?:number|null}}
  */
 export function dayStatsAgg(mode, games) {
+  if (isGroupsMode(mode)) return groupsDayAgg(mode, (games || []).filter(g => g && typeof g === 'object').map(g => groupsRow(null, g)));
   if (mode === ODDONE_MODE_ID) return oddoneStatsAgg(games);
   let players = 0, finished = 0, solved = 0, sum = 0;
   const hist = Array(DAY_BUCKETS).fill(0);
@@ -446,6 +449,50 @@ function oddoneStatsAgg(games) {
     pct: fin.length ? Math.round(100 * solved / fin.length) : null,
     avg: fin.length ? Math.round(10 * mean(g => Math.max(0, Math.min(5, g.correct | 0)))) / 10 : null,
     ms: fin.length ? Math.round(mean(g => num(g.ms))) : null, hist };
+}
+
+/** Vrstica igralca za groupsDayAgg iz shranjenega stanja (found = stopnje najdenih skupin po vrsti). */
+export const groupsRow = (userId, g) => ({ user_id: userId, found: (g.found || []).map(x => x.level), found_at: g.foundAt || [], wrong: g.mistakes | 0,
+  hints: (g.hints || []).length, solved: !!g.solved, lost: !!g.lost, started: !!(g.tries?.length || g.hints?.length) });
+
+/**
+ * Dan Skupin / Mega (isto pravilo kot private.herodle_groups_day v SQL).
+ * hist[0 … življenja−1] = rešeni po številu napak, zadnji = nerešeni; rates = delež (%) igralcev, ki so končali in našli skupino (po stopnji);
+ * first = najzgodnejša najdba skupine (user_id null, če ta igralec še igra); vrstice tistih, ki še igrajo, so brez podrobnosti.
+ */
+export function groupsDayAgg(mode, list) {
+  const { lives, count } = formatOf(mode);
+  const fin = r => r.solved || r.lost;
+  const played = list.filter(r => fin(r) || r.started);
+  const done = played.filter(fin), solved = done.filter(r => r.solved);
+  const pct = n => (done.length ? Math.round(100 * n / done.length) : null);
+  const hist = Array(lives + 1).fill(0);
+  for (const r of done) hist[r.solved ? Math.min(lives - 1, r.wrong) : lives]++;
+  const first = [];
+  for (let level = 1; level <= count; level++) {
+    const best = played.map(r => ({ r, at: r.found_at?.[r.found.indexOf(level)] })).filter(x => x.r.found.includes(level) && x.at)
+      .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))[0];
+    if (best) first.push({ level, user_id: fin(best.r) ? best.r.user_id : null });
+  }
+  return { players: played.length, finished: done.length, solved: solved.length, pct: pct(solved.length),
+    avg: solved.length ? Math.round(10 * solved.reduce((a, r) => a + r.wrong, 0) / solved.length) / 10 : null, hist,
+    rates: Array.from({ length: count }, (_, i) => pct(done.filter(r => r.found.includes(i + 1)).length)),
+    hinted: pct(done.filter(r => r.hints > 0).length), first,
+    rows: played.map(r => (fin(r) ? { user_id: r.user_id, found: r.found, wrong: r.wrong, hints: r.hints, solved: r.solved } : { user_id: r.user_id, playing: true })) };
+}
+
+/** Najtežja skupina: najmanjši delež najdb, pri enakem višja stopnja. @returns {{level:number, pct:number}|null} */
+export function hardestGroup(rates) {
+  let out = null;
+  (rates || []).forEach((pct, i) => { if (pct != null && (!out || pct <= out.pct)) out = { level: i + 1, pct }; });
+  return out;
+}
+
+/** Skupine: odstotek drugih z več napakami ali brez rešitve. */
+export function betterThanGroups(s, mine) {
+  const others = (s?.finished || 0) - 1;
+  if (others <= 0) return null;
+  return mine.solved ? Math.round(100 * s.hist.slice(mine.attempts + 1).reduce((a, x) => a + x, 0) / others) : 0;
 }
 
 /** Vsiljivec: odstotek drugih z manj pravilnimi (isti rezultat ni »boljši«). */

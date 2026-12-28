@@ -7,13 +7,28 @@
      ids     liki, ki ZANESLJIVO ustrezajo
      unsure  dvomljivi (morda ustrezajo): generator jih ne uporabi kot člane IN jih ne postavi na
              mrežo v drugo skupino, kadar je ta kategorija izbrana (rešitev ostane enolična)
+     phrase  povedek za razlago po koncu (PHRASE spodaj; nova kategorija ga mora imeti)
    Test (tests/herodle5.js): samo obstoječi id-ji, vsaj 4 v ids, ids ∩ unsure = ∅, ≥ 40 kategorij.
    Preverjeno z WebSearch, kjer ni bilo očitno (Ronanovo »Universal Weapon« je kladivo, bionska roka
    Misty Knight v Luke Cage 2, Wiccanov dvojček Speed, Ben Grimm kot pilot rakete). Kar ni zanesljivo,
    je v unsure. Kategorije so naše; nič ni prepisano iz drugih iger.
    ===================================================================== */
 
-const C = (id, label, d, ids, unsure = []) => ({ id: 'r:' + id, label, d, ids, unsure });
+/** Povedek za razlago po koncu (»Batman nosi plašč kot ta četverica, a spada v …«): tretja oseba, sedanjik, brez spola. */
+const PHRASE = {
+  sciti: 'nosi ščit', kladivo: 'ima kladivo ali sekiro', mec: 'se bori z mečem', puscice: 'uporablja puščice', kremplji: 'ima kremplje',
+  'kovinsko-telo': 'ima kovinske ali robotske dele telesa', plasc: 'nosi plašč', letijo: 'leti brez tehnologije', telepati: 'bere misli',
+  teleport: 'odpira portale ali se teleportira', oblika: 'spreminja obliko ali se raztegne', ogenj: 'se igra z ognjem', strele: 'udarja s strelo',
+  velikost: 'spremeni velikost', kamni: 'je v MCU med tistimi, ki so držali kamen neskončnosti,', rep: 'ima rep', zivali: 'je žival (ali skoraj)',
+  rastline: 'je rastlinski lik', 'zelena-koza': 'ima zeleno kožo', 'modra-koza': 'ima modro kožo ali dlako', rogovi: 'nosi rogove', plesasti: 'nima las',
+  'ime-ptic': 'ima v imenu ptico', 'ime-zuzelk': 'ima v imenu žuželko ali pajka', 'ime-mack': 'ima v imenu mačko', 'ime-crna': 'ima v imenu »Black«',
+  'ime-rdeca': 'ima v imenu »Red«', 'ime-kovina': 'ima v imenu kovino', 'ime-captain': 'ima v imenu »Captain«', 'ime-doktor': 'ima v imenu »Doctor«',
+  'ime-mister': 'ima v imenu »Mister«, »Mr.« ali »Ms.«', 'ime-man': 'ima v imenu »-man« ali »-woman«', vladarji: 'vlada svojemu kraljestvu',
+  znanstveniki: 'sodi med znanstvenike in izumitelje', milijarderji: 'sodi med milijarderje', piloti: 'sodi med pilote',
+  sorojenci: 'ima v igri brata ali sestro', starsi: 'ima v igri starša ali otroka', posasti: 'lovi pošasti', placanci: 'sodi med plačance in lovce na glave',
+  morje: 'živi v morju', dvojcki: 'ima dvojčka',
+};
+const C = (id, label, d, ids, unsure = []) => ({ id: 'r:' + id, label, d, ids, unsure, phrase: PHRASE[id] });
 
 export const CURATED = [
   // --- orožje in oprema

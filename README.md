@@ -16,7 +16,7 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   **Hrčkova dirka** (dirka hrčkov v kroglah za 2–8 igralcev na PC-ju ali telefonu: 5 širokih prog z razcepi, ghosti ali trki,
   sunek, turnir treh prog, boti, lestvica časov, TV pogled),
   **Zaporedje**, **Herodle** (dnevna uganka: ugani junaka ali zlobca Marvel + DC po namigih — Klasika, Emoji, Kostum,
-  Dosje, Opis, Silhueta, uganke Skupine, Vsiljivec in Časovni trak, arhiv, popolni, super in ultra dan, zbirka Herodex, vadba, statistika dneva, teme v trgovini ter
+  Dosje, Opis, Silhueta, uganke Skupine (ob nedeljah Mega 5×5), Vsiljivec in Časovni trak, arhiv, popolni, super in ultra dan, zbirka Herodex, vadba, statistika dneva, teme v trgovini ter
   dvoboj za 2–10 igralcev v živo s TV pogledom), **Ustavi uro** (štoparica, ki izgine: dnevni izziv s 7 modifikatorji, dvoboj, Zadnji stoji),
   **Dirka frnikol**, **Smučarski skoki** (2,5D, deterministična fizika, 3 skakalnice, prava pravila
   točkovanja, veter, trening z ghosti in rekord skakalnice), **Gneča** (3D »crowd« strelec: top, vrata ×2/×3/−/÷, horde,

@@ -826,6 +826,12 @@ export function streaks(solvedDates, today) {
   return { current, best };
 }
 
+/** Tedenski niz Mega: zaporedne rešene nedelje (niz se prekine šele, ko nedelja mine nerešena). */
+export function weekStreaks(solvedDates, today) {
+  const wk = d => addDays(EPOCH, Math.ceil(daysBetween(EPOCH, d) / 7));   // EPOCH je nedelja: teden → zaporedni »dan«
+  return streaks(solvedDates.filter(isSunday).map(wk), wk(today));
+}
+
 /** XP: 15 za rešen bazen (+10 v največ 3 poskusih), +5 za vsako zvezdico, +5 na težak dan. Predaja 0. */
 export function xpFor({ solved, attempts, stars = 0, hardDay = false }) {
   if (!solved) return 0;
@@ -869,8 +875,15 @@ export const ODDONE_MODE_ID = 'vsiljivec';
 export const TIMELINE_MODE_ID = 'trak';
 export const V4_MODE_IDS = [ODDONE_MODE_ID, TIMELINE_MODE_ID];
 export const MODES_V4_FROM = '2026-12-17';
-/** Ali ima način na ta dan dnevno uganko (nova načina šele od MODES_V3_FROM). */
-export const modeOnDate = (m, date) => (!isNewMode(m) || date >= MODES_V3_FROM) && (!V4_MODE_IDS.includes(m) || date >= MODES_V4_FROM);
+/** Nedeljski mega izziv 5×5 (prompt 69): uganka samo ob nedeljah; ne šteje v popolni, super in ultra dan. */
+export const MEGA_MODE_ID = 'skupine-mega';
+export const isSunday = date => weekday(date) === 0;
+/** Zadnja nedelja PRED danes (arhiv) in dnevi do naslednje (0 = danes je nedelja). */
+export const lastSunday = date => addDays(date, -(weekday(date) || 7));
+export const daysToSunday = date => (7 - weekday(date)) % 7;
+/** Ali ima način na ta dan dnevno uganko (nova načina šele od MODES_V3_FROM, Mega le ob nedeljah). */
+export const modeOnDate = (m, date) => (!isNewMode(m) || date >= MODES_V3_FROM) && (!V4_MODE_IDS.includes(m) || date >= MODES_V4_FROM)
+  && (m !== MEGA_MODE_ID || isSunday(date));
 /** Načini popolnega dne (prompt 14 — se ne spremenijo). */
 export const PERFECT_HINT_IDS = ['emoji', 'kostum', 'dosje'];
 /** Načini z likom dneva pred promptom 67 (razpored V1/V2, testi stare fiksture). */
@@ -882,6 +895,7 @@ export const GROUPS_MODE_ID = 'skupine';
 /** Uganke dneva brez lika dneva (skupina zavihkov »Uganke«). */
 export const PUZZLE_MODES = [
   { id: GROUPS_MODE_ID, label: 'Skupine', icon: '👥' },
+  { id: MEGA_MODE_ID, label: 'Mega', icon: '🧩' },
   { id: ODDONE_MODE_ID, label: 'Vsiljivec', icon: '🕵️' },
   { id: TIMELINE_MODE_ID, label: 'Trak', icon: '⏳' },
 ];
@@ -1112,7 +1126,7 @@ export function isPerfectDay(byMode) {
  * za dneve pred njegovim prvim dnem se pogoj ne spremeni, že doseženi dnevi so zapisani v store.ultraDays.
  * 'klasika' pomeni kateri koli bazen; Vsiljivec je rešen z vsaj 4/5 (oddone.PASS).
  */
-export const ULTRA_MODES = ['klasika', ...HINT_MODE_IDS, ...PUZZLE_MODE_IDS];
+export const ULTRA_MODES = ['klasika', ...HINT_MODE_IDS, ...PUZZLE_MODE_IDS.filter(m => m !== MEGA_MODE_ID)];
 export const ULTRA_LINE = '💎 Ultra dan';
 export const XP_ULTRA = 30;
 /** @param {Record<string, {solved?:boolean, gaveUp?:boolean}>} byMode stanje dneva po načinih @param {string} date */

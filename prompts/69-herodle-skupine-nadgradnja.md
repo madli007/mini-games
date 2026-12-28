@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Herodle — nadgradnja Skupin 👥➕
 
-> **Stanje:** ⬜ čaka — predpogoj 43 ✅ (točka 70 v `PREDLOGI-IGER.md`). Neodvisen od 67 in 68; če sta že narejena, upoštevaj
+> **Stanje:** ✅ narejeno — commit `COMMIT69` (28. 12. 2026), točka 70 v `PREDLOGI-IGER.md`. Neodvisen od 67 in 68; če sta že narejena, upoštevaj
 > zavihke v dveh skupinah in `ULTRA_MODES`.
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši

@@ -70,6 +70,8 @@ const herodleHintsSql = await readFile(new URL('supabase/games/herodle-hints.sql
 const herodleOfflineV1 = JSON.parse(await readFile(new URL('tests/fixtures/herodle-offline-v1.json', root), 'utf8'));
 const herodleOfflineV2 = JSON.parse(await readFile(new URL('tests/fixtures/herodle-offline-v2.json', root), 'utf8'));
 const herodleStages = JSON.parse(await readFile(new URL('tests/fixtures/herodle-stages.json', root), 'utf8'));
+const herodleGroups4 = JSON.parse(await readFile(new URL('tests/fixtures/herodle-groups-4x4.json', root), 'utf8'));
+const herodleGroupRules = JSON.parse(await readFile(new URL('tests/fixtures/herodle-groups-rules.json', root), 'utf8'));
 const herodleSql = await readFile(new URL('supabase/games/herodle.sql', root), 'utf8');
 
 const aluIdx = JSON.parse(await readFile(new URL('games/alu-obramba/levels/index.json', root), 'utf8'));
@@ -146,7 +148,7 @@ const onTime = (name, ms) => { times.push([ms, name]); ostane -= CASI[name] || 0
 const onFail = (name, e) => N.napaka(name + '\n' + e.message);
 
 const t0 = Date.now();
-const { fails, passed } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, dirkaTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, aluCoop, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql, jamarLevels, jamarChunks, jamarSql, jamarSeeds: 42, jamarBots: 6 }, { pick, onTime, onStart, onFail });
+const { fails, passed } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleGroups4, herodleGroupRules, herodleSql, frnikoleTracks, dirkaTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, aluCoop, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql, jamarLevels, jamarChunks, jamarSql, jamarSeeds: 42, jamarBots: 6 }, { pick, onTime, onStart, onFail });
 shraniCase(CASI);
 console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 const top = times.filter(t => t[0] >= 3000).sort((a, b) => b[0] - a[0]).slice(0, 5);

@@ -51,6 +51,8 @@
     const herodleOfflineV1 = await (await fetch('tests/fixtures/herodle-offline-v1.json', { cache: 'no-cache' })).json();
     const herodleOfflineV2 = await (await fetch('tests/fixtures/herodle-offline-v2.json', { cache: 'no-cache' })).json();
     const herodleStages = await (await fetch('tests/fixtures/herodle-stages.json', { cache: 'no-cache' })).json();
+    const herodleGroups4 = await (await fetch('tests/fixtures/herodle-groups-4x4.json', { cache: 'no-cache' })).json();
+    const herodleGroupRules = await (await fetch('tests/fixtures/herodle-groups-rules.json', { cache: 'no-cache' })).json();
     const herodleSql = await (await fetch('supabase/games/herodle.sql', { cache: 'no-cache' })).text();
     const aluIdx = await (await fetch('games/alu-obramba/levels/index.json', { cache: 'no-cache' })).json();
     const aluLevels = await Promise.all(aluIdx.worlds.flatMap(w => w.levels).map(async f => (await fetch('games/alu-obramba/levels/' + f, { cache: 'no-cache' })).json()));
@@ -76,7 +78,7 @@
       line.className = s.startsWith('✔') ? 'ok' : s.startsWith('✘') ? 'bad' : '';
       out.appendChild(line);
     };
-    const { fails } = await runAll(log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleSql, frnikoleTracks, dirkaTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, aluCoop, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, planck, koloSql, jamarLevels, jamarChunks, jamarSql });
+    const { fails } = await runAll(log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleGroups4, herodleGroupRules, herodleSql, frnikoleTracks, dirkaTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, aluCoop, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, planck, koloSql, jamarLevels, jamarChunks, jamarSql });
     document.title = (fails ? '✘ ' : '✔ ') + document.title;
   </script>
 </body>

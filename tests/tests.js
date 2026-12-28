@@ -53,6 +53,7 @@ import { herodle6Tests } from './herodle6.js';
 import { herodle7Tests } from './herodle7.js';
 import { herodle8Tests } from './herodle8.js';
 import { herodle9Tests } from './herodle9.js';
+import { herodle10Tests } from './herodle10.js';
 import { frnikoleTests } from './frnikole.js';
 import { dirkaTests } from './dirka.js';
 import { skokiTests } from './skoki.js';
@@ -1708,6 +1709,8 @@ herodle7Tests(test, { eq, ok });
 herodle8Tests(test, { eq, ok });
 /* ------------------------------------------------------- Herodle prompt 15 — dvoboj (tests/herodle9.js) */
 herodle9Tests(test, { eq, ok });
+/* ------------------------------------------------------- Herodle prompt 69 — Mega, namig, razlaga, prijave (tests/herodle10.js) */
+herodle10Tests(test, { eq, ok });
 /* ------------------------------------------------------- Dirka frnikol (tests/frnikole.js) */
 frnikoleTests(test, { eq, ok });
 

@@ -15,7 +15,7 @@ Popravki obstoječih iger in portala (pregled 21. 12. 2026): **[`POPRAVKI.md`](P
 | 15. Hrčkova krogla (+ urejevalnik, proge skupnosti, naključne proge) | ✅ (dirka v živo: `games/dirka/`) | `games/krogla/` |
 | Rušilec (party arena Krogle) | ✅ | `games/rusilec/` |
 | 19. Zaporedje | ✅ | `games/zaporedje/` |
-| Herodle (izven tega seznama, `../herodle.md`) | 🟡 faze 1–3 ✅, novi MCU liki in težavnost tedna ✅ (41), ✅ dvoboj in TV pogled (15), ✅ Herodex + vadba + statistika dneva + trgovina (42), ✅ način Skupine (43), ✅ novi dnevni načini (67, 68), 📝 nadgradnja Skupin (69), ✅ zgodbe ekip in holo karte (70, 1. del ideje 71), 📝 sezone in liga (71) | `games/herodle/` |
+| Herodle (izven tega seznama, `../herodle.md`) | 🟡 faze 1–3 ✅, novi MCU liki in težavnost tedna ✅ (41), ✅ dvoboj in TV pogled (15), ✅ Herodex + vadba + statistika dneva + trgovina (42), ✅ način Skupine (43), ✅ novi dnevni načini (67, 68), ✅ nadgradnja Skupin (69), ✅ zgodbe ekip in holo karte (70, 1. del ideje 71), 📝 sezone in liga (71) | `games/herodle/` |
 | 40. Dirka frnikol | 🟡 1. del ✅, 📝 2.–4. del | `games/frnikole/` |
 | 36. Smučarski skoki | ✅ vse tri faze (tekma, dnevni izziv, letalnica, svetovni pokal, kariera, oprema v trgovini), prave skakalnice ✅ | `games/skoki/`, prompti 11, 12, 29, 13 |
 | 37. Hrčkov minigolf | 🟡 | prompt 10 (JS); Godot različica Minigolf 3D ✅ (prompt 80) |
@@ -723,7 +723,7 @@ Vse uporabljajo obstoječe podatke (`heroes.js`, `hints.js`, kategorije Skupin v
     - **Časovni trak:** razvrsti 5 likov po letu prvega stripa ali debija v MCU (povleci ali gumba ↑↓); po potrditvi
       barve kot v Klasiki (pravilno mesto / blizu), 3 poskusi.
     - Vsak način: svoj niz, lestvica, deljenje brez imen; popolni dan ostane nespremenjen (lahko »ultra dan«).
-70. 📝 **Herodle: nadgradnja Skupin** ★ — prompt 69
+70. ✅ **Herodle: nadgradnja Skupin** ★ — prompt 69 (`COMMIT69`)
     - **Nedeljski mega izziv:** mreža 5×5 s 5 skupinami, 5 življenj, ločena lestvica.
     - **Namig za življenje:** razkrije ime ene (najlažje še nenajdene) skupine, stane 1 življenje; v deljenju 💡.
     - **Skupine prijateljev:** kdo je katero skupino našel prvi, porazdelitev napak, »najtežja skupina dneva« (najmanj

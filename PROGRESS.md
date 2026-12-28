@@ -4540,3 +4540,33 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 ## Ni bilo preverjeno
 - Objava in igranje v brskalniku s pravo prijavo (testnih računov v produkciji nisem ustvarjal); menjava nivoja tedna v ponedeljek.
 - Pravi telefon; težavnost sestavljenih izmen s pravimi igralci.
+
+# Herodle — nadgradnja Skupin: Mega 5×5, namig, prijatelji, razlaga, prijave (prompt 69, 28. 12. 2026, commit `COMMIT69`)
+
+## Načrt
+- [x] Generator za dve obliki; 4×4 bajtno enak kot prej (50 posnetih seedov), Mega 5×5 z vsaj 2 zavajajočima skupinama (1000 nedelj)
+- [x] Mega 🧩 ob nedeljah: zavihek z odštevanjem, lestvica, niz nedelj, statistika, arhiv, vadba, Herodex
+- [x] Namig 💡 za življenje, »Prijatelji danes« s 🥇 in najtežjo skupino, razlaga 🔎 in »Zakaj?«, prijava 🚩
+- [x] SQL z RLS, migracija `herodle_prompt69_mega_namig_prijave`, 52 nedelj uvoženih, orodji `--mega`/`--revalidate`/`--fixture` in `herodle-reports.mjs`
+- [x] 4 dosežki, 2 nalogi, testi `tests/herodle10.js` (13), dokumentacija
+
+## Dnevnik
+- **Skupno ogrodje:** `modes/skupine.js` je zdaj `modes/groupsmode.js` (tovarna), načina sta le nastavitvi.
+- **Pravila so v SQL ločena v čisto funkcijo** `private.herodle_groups_step`, zato jih fikstura primerja z JS brez igranja.
+- **Zadnja nedelja pred objavo (27. 12.)** v bazi nima uganke; arhiv jo sestavi iz javnega seeda.
+- **Novi nalogi veljata od 29. 12. 2026,** da se že objavljene naloge dneva ne zamenjajo.
+- **Popravljeno med preverjanjem:** sintaktična napaka v zaključku (igra se ni naložila; `node --check` je za `.js` ne ujame, preveri z
+  `--input-type=module`), `importSql` je izpustil `mode` (uvoz Mega bi bil zavrnjen), prelom dolgih imen v temi »strip«.
+
+## Preverjanja
+- Testi `herodle` in `dosežki advent art teme games`: 158 od 159; edini neuspeh (shema `games.json`) je predolg opis Alu obrambe iz `789d0d7`, ni del tega prompta. Vseh testov repoja nisem poganjal.
+- Brskalnik `?offline=1`: Mega z napakami in dvema namigoma, poraz s 5 napakami, osvežitev sredi igre, zavrnjen namig pri 1 življenju, zavihek med tednom, arhiv, vadba,
+  statistika, deljenje; 375×812 brez vodoravnega drsenja (žeton 58 px), 1280×800, vseh šest tem.
+- Supabase z dvema testnima profiloma (izbrisana): pred koncem ni skupin, članov ne prijateljev, prijava in dvojnik zavrnjena, prvi/najtežja/deleži pravilni. Mega na strežniku
+  v razveljavljeni transakciji s pravicami `authenticated`. Pravila JS = SQL: 92 korakov, 0 razlik. Uvoz = izračunane uganke (md5).
+
+## Ni bilo preverjeno
+- Prava nedelja z Mega v produkciji (prva bo 3. 1. 2027).
+- `--revalidate` in `--resolve` neposredno s service ključem (ga nimam): prvi je preizkušen z izvozom 52 nedelj in 4 dni Skupin (0 neveljavnih), drugi sploh ne.
+- Performance advisor ni pognan; edini novi tuji ključ pokriva unikatni indeks. Pravi telefon.
+- `../herodle.md` na tem računalniku ne obstaja, zato ni posodobljen.

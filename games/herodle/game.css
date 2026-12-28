@@ -565,8 +565,8 @@ body.hd-body {
 .hd-ds__hist { grid-template-columns: repeat(10, 1fr); height: 84px; }
 .hd-ds__hist .hd-mini__col { font-size: 11px; }
 
-/* ---------------------------------------------------------------- Skupine 👥 (prompt 43) */
-.hd-gr { --gl1: #8d5a3b; --gl2: #e9e4f5; --gl3: #f5c518; --gl4: #9b5cff; }
+/* ---------------------------------------------------------------- Skupine 👥 (prompt 43), Mega 🧩 (prompt 69) */
+.hd-gr, .hd-gd { --gl1: #8d5a3b; --gl2: #e9e4f5; --gl3: #f5c518; --gl4: #8a48f0; --gl5: #c4163f; }
 .hd-gr__hearts { display: inline-flex; gap: 2px; font-size: 18px; line-height: 1; }
 .hd-gr__heart.off { filter: grayscale(1); opacity: .55; }
 .hd-gr__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -595,6 +595,35 @@ body.hd-body {
 .hd-gr__row.l2 { --gc: var(--gl2); --gt: #160f2b; }
 .hd-gr__row.l3 { --gc: var(--gl3); --gt: #221a00; }
 .hd-gr__row.l4 { --gc: var(--gl4); --gt: #fff; }
+.hd-gr__row.l5 { --gc: var(--gl5); --gt: #fff; }
+/* namig: ime skupine, ki jo iščeš */
+.hd-gr__seek { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.hd-gr__seek:not(:empty) { margin-bottom: 8px; }
+.hd-gr__want { padding: 6px 12px; border: 2px solid var(--hd-ink); border-left: 8px solid var(--gl1); border-radius: 10px; background: var(--hd-paper-2); color: #fff; font-size: 14px; overflow-wrap: anywhere; }
+.hd-gr__want.l2 { border-left-color: var(--gl2); } .hd-gr__want.l3 { border-left-color: var(--gl3); }
+.hd-gr__want.l4 { border-left-color: var(--gl4); } .hd-gr__want.l5 { border-left-color: var(--gl5); }
+/* po koncu: prvi, razlaga, »Zakaj?«, prijava */
+.hd-gr__first { margin-top: 6px; font-size: 13px; }
+.hd-gr__ex { margin: 6px auto 0; max-width: 60ch; font-size: 13.5px; line-height: 1.3; }
+.hd-gr__minis { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
+.hd-gr__mini { font: 600 13px/1 var(--mg-font); color: inherit; background: transparent; border: 1.5px solid currentColor; border-radius: 8px; padding: 0 12px; min-height: 36px; cursor: pointer; touch-action: manipulation; }
+.hd-gr__mini:disabled { opacity: .6; cursor: default; }
+.hd-gr__why { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.hd-gr__why li { display: flex; flex-wrap: wrap; gap: 2px 10px; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, .12); padding-bottom: 6px; }
+.hd-gr__why span { color: var(--mg-dim); }
+/* prijatelji danes */
+.hd-gd { margin-top: 12px; }
+.hd-gd__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.hd-gd__row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 8px; border-radius: 8px; }
+.hd-gd__row.me { background: rgba(255, 255, 255, .08); }
+.hd-gd__row .mg-who { flex: 1 1 130px; min-width: 0; }
+.hd-gd__sq { font-size: 17px; letter-spacing: 1px; white-space: nowrap; }
+.hd-gd__m { min-width: 64px; text-align: right; font-weight: 700; }
+.hd-gd__hard { margin: 10px 0 0; }
+.hd-ds__rate { white-space: nowrap; margin-right: 6px; }
+.hd-tab.is-wait { opacity: .7; }
+/* Mega 5×5 */
+.hd-gr--mega .hd-gr__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .hd-gr__row.new { animation: hd-gr-pop .45s cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes hd-gr-pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
 .hd-gr__rowhead { display: flex; justify-content: center; align-items: baseline; gap: 8px; flex-wrap: wrap; }
@@ -610,6 +639,10 @@ body.hd-body {
 @media (max-width: 420px) {
   .hd-gr__grid { gap: 6px; }
   .hd-gtile { min-height: 66px; font-size: 12.5px; padding: 13px 2px 6px; border-width: 2px; }
+  .hd-gr--mega .hd-gr__grid { gap: 4px; }
+  .hd-gr--mega .hd-gtile { min-height: 58px; font-size: 11px; padding: 12px 1px 4px; border-radius: 8px; }
+  .hd-theme--strip .hd-gr--mega .hd-gtile { font-size: 10px; padding-left: 0; padding-right: 0; }
+  .hd-tab--mega .hd-tab__t { display: inline; font-size: 14px; }   /* 🧩 ima tudi Klasika */
 }
 @media (prefers-reduced-motion: reduce) {
   .hd-gr__grid.shake, .hd-gr__row.new { animation: none; }

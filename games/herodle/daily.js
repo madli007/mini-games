@@ -23,10 +23,13 @@
    Skupine 👥 (prompt 43) — nima lika dneva, ima uganko 16 likov v 4 skritih skupinah:
      const { tiles } = await daily.groupsToday(date);           // samo premešani id-ji (BREZ skupin)
      const st = await daily.groupsState(date);                  // { found[], tries[], mistakes, solved, lost, groups? }
-     const r  = await daily.groupsCheck(date, [4 id-ji]);       // { kind, oneAway, group?, … + stanje }
+     const r  = await daily.groupsCheck(date, [id-ji]);       // { kind, oneAway, group?, … + stanje }
+     const n  = await daily.groupsHint(date);                   // namig 💡: { kind: 'hint', hint: { level, label, at }, … + stanje }
      const p  = await daily.groupsReveal('2026-11-20');         // pretekli dan: { tiles, groups } (arhiv)
+     await daily.groupReport({ mode, date, level, hero, reason, note });   // prijava sporne skupine (samo online)
+   Zadnji parameter groups* je način: 'skupine' (privzeto) ali 'skupine-mega' (prompt 69, 5×5, samo nedelje).
    Online: tabela herodle_groups (skrivni seed, ni berljiva), RPC herodle_groups_today / herodle_check /
-   herodle_hint / herodle_reveal z načinom 'skupine'. Offline: groups.generate z javnim seedom.
+   herodle_hint / herodle_reveal z načinom 'skupine'. Offline: groups.generate z javnim seedom. Uganke Mega so v herodle_groups_mega.
    Vsiljivec 🕵️ in Trak ⏳ (prompt 68, od MODES_V4_FROM) — skupni vmesnik puzzle*(mode, date, …):
      puzzleToday('vsiljivec', d) → { rounds: [[5 id-jev] × 5] } · puzzleToday('trak', d) → { tiles[5], key: 'comic'|'mcu' }
      puzzleState(mode, d)        → { answers } · { tries, colors, solved, lost, ids? (rešitev šele po koncu) }
@@ -96,18 +99,20 @@ function offlineAdapter(hub, heroes) {
   };
   // Skupine: uganka iz javnega seeda, napredek kot herodle_progress (najdene, poskusi, napake)
   const puzzles = new Map();
-  const puzzle = date => { if (!puzzles.has(date)) puzzles.set(date, G.generate(heroes, G.offlineSeed(date), date)); return puzzles.get(date); };
-  const gState = date => {
-    const p = puzzle(date);
-    const raw = S.load(pk(G.MODE_ID, date), null) || {};
-    const st = { ...G.freshGame(), tries: Array.isArray(raw.tries) ? raw.tries : [], mistakes: raw.mistakes | 0,
+  const puzzle = (date, mode) => { const k = `${mode}:${date}`; if (!puzzles.has(k)) puzzles.set(k, G.generate(heroes, G.offlineSeed(date, mode), date, mode)); return puzzles.get(k); };
+  const gGuard = (date, mode) => { if (!G.isGroupsMode(mode)) throw err('invalid_mode'); guard(mode, date); };
+  const gState = (date, mode) => {
+    const p = puzzle(date, mode), f = G.formatOf(mode);
+    const raw = S.load(pk(mode, date), null) || {};
+    const st = { ...G.freshGame(), tries: Array.isArray(raw.tries) ? raw.tries : [], mistakes: raw.mistakes | 0, hints: raw.hints || [], foundAt: raw.foundAt || [],
       found: (raw.found || []).map(i => p.groups[i]).filter(Boolean) };
-    st.solved = st.found.length === G.GROUP_COUNT;
-    st.lost = !st.solved && st.mistakes >= G.LIVES;
+    st.solved = st.found.length === f.count;
+    st.lost = !st.solved && st.mistakes >= f.lives;
     return st;
   };
-  const gOut = (date, st) => ({ found: st.found, tries: st.tries, mistakes: st.mistakes, solved: st.solved, lost: st.lost,
-    ...(st.solved || st.lost ? { groups: puzzle(date).groups } : {}) });
+  const gSave = (date, mode, st) => S.save(pk(mode, date), { found: st.found.map(g => puzzle(date, mode).groups.indexOf(g)), foundAt: st.foundAt, tries: st.tries, mistakes: st.mistakes, hints: st.hints });
+  const gOut = (date, mode, st) => ({ found: st.found, foundAt: st.foundAt, tries: st.tries, hints: st.hints, mistakes: st.mistakes, solved: st.solved, lost: st.lost,
+    ...(st.solved || st.lost ? { groups: puzzle(date, mode).groups } : {}) });
   // Vsiljivec in Trak (prompt 68): isti generator z javnim seedom, napredek kot herodle_progress
   const v4 = new Map();
   const v4Puzzle = (mode, date) => {
@@ -153,24 +158,31 @@ function offlineAdapter(hub, heroes) {
     },
     simulated: !!forced,
     today,
-    async groupsToday(date) { guard(G.MODE_ID, date); return { tiles: puzzle(date).tiles.slice() }; },
-    async groupsState(date) { guard(G.MODE_ID, date); return gOut(date, gState(date)); },
-    async groupsCheck(date, ids) {
-      guard(G.MODE_ID, date);
-      const p = puzzle(date);
-      const r = G.step(p, gState(date), ids);
+    async groupsToday(date, mode = G.MODE_ID) { gGuard(date, mode); return { tiles: puzzle(date, mode).tiles.slice() }; },
+    async groupsState(date, mode = G.MODE_ID) { gGuard(date, mode); return gOut(date, mode, gState(date, mode)); },
+    async groupsCheck(date, ids, mode = G.MODE_ID) {
+      gGuard(date, mode);
+      const r = G.step(puzzle(date, mode), gState(date, mode), ids);
       if (r.kind === 'finished') throw err('finished', MSG.finished);
       if (r.kind === 'invalid') throw err('invalid_tiles', MSG.invalid_tiles);
-      const st = r.state;
-      S.save(pk(G.MODE_ID, date), { found: st.found.map(g => p.groups.indexOf(g)), tries: st.tries, mistakes: st.mistakes });
-      return { kind: r.kind, oneAway: !!r.oneAway, ...(r.group ? { group: r.group } : {}), ...gOut(date, st) };
+      const st = r.kind === 'correct' ? { ...r.state, foundAt: [...r.state.foundAt, new Date().toISOString()] } : r.state;
+      gSave(date, mode, st);
+      return { kind: r.kind, oneAway: !!r.oneAway, ...(r.group ? { group: r.group } : {}), ...gOut(date, mode, st) };
     },
-    async groupsReveal(date) {
-      guard(G.MODE_ID, date);
+    async groupsHint(date, mode = G.MODE_ID) {
+      gGuard(date, mode);
+      const r = G.hintStep(puzzle(date, mode), gState(date, mode));
+      if (r.kind !== 'hint') throw err(r.kind, MSG[r.kind]);
+      gSave(date, mode, r.state);
+      return { kind: r.kind, hint: r.hint, ...gOut(date, mode, r.state) };
+    },
+    async groupsReveal(date, mode = G.MODE_ID) {
+      gGuard(date, mode);
       if (date >= today()) throw err('not_past', MSG.not_past);
-      const p = puzzle(date);
+      const p = puzzle(date, mode);
       return { tiles: p.tiles.slice(), groups: p.groups };
     },
+    async groupReport() { throw err('online_only', 'Prijava deluje samo s povezavo.'); },
     async hints(mode, date) {
       guard(mode, date);
       if (!isHintMode(mode)) throw err('invalid_mode');
@@ -209,12 +221,12 @@ function onlineAdapter(hub, heroesRef) {
   const call = async (fn, args) => {
     const { data, error } = await client.rpc(fn, args);
     if (error) {
-      const m = /(not_authenticated|invalid_mode|invalid_date|future_date|unknown_hero|not_in_pool|not_past|no_puzzle|finished|no_profile|invalid_tiles|already_answered|invalid_round|invalid_order)/.exec(error.message || '');
+      const m = /(not_authenticated|not_finished|no_hint|already_reported|too_many_reports|invalid_group|invalid_reason|invalid_mode|invalid_date|future_date|unknown_hero|not_in_pool|not_past|no_puzzle|finished|no_profile|invalid_tiles|already_answered|invalid_round|invalid_order)/.exec(error.message || '');
       throw err(m ? m[1] : 'rpc', m ? MSG[m[1]] || m[1] : error.message);
     }
     return data;
   };
-  const gNorm = d => ({ found: d.found || [], tries: d.tries || [], mistakes: d.wrong | 0, solved: !!d.solved, lost: !!d.lost,
+  const gNorm = d => ({ found: d.found || [], tries: d.tries || [], hints: d.hints || [], mistakes: d.wrong | 0, solved: !!d.solved, lost: !!d.lost,
     ...(d.groups ? { groups: d.groups } : {}) });
   const tNorm = d => ({ tries: d.tries || [], colors: d.colors || [], solved: !!d.solved, lost: !!d.lost, ...(d.ids ? { ids: d.ids } : {}) });
   return {
@@ -231,27 +243,31 @@ function onlineAdapter(hub, heroesRef) {
     async puzzleReveal(mode, date) { return call('herodle_reveal', { p_mode: mode, p_date: date, p_give_up: false }); },
     simulated: false,
     today: () => hub.dailySeed(),   // ?date se namenoma ignorira
-    async groupsToday(date) { const d = await call('herodle_groups_today', { p_date: date }); return { tiles: d.tiles }; },
-    async groupsState(date) { return gNorm(await call('herodle_hint', { p_mode: G.MODE_ID, p_date: date })); },
-    async groupsCheck(date, ids) {
-      const d = await call('herodle_check', { p_mode: G.MODE_ID, p_date: date, p_hero_id: ids.join(',') });
+    async groupsToday(date, mode = G.MODE_ID) { const d = await call('herodle_groups_today', { p_date: date, p_mode: mode }); return { tiles: d.tiles }; },
+    async groupsState(date, mode = G.MODE_ID) { return gNorm(await call('herodle_hint', { p_mode: mode, p_date: date })); },
+    async groupsCheck(date, ids, mode = G.MODE_ID) {
+      const d = await call('herodle_check', { p_mode: mode, p_date: date, p_hero_id: ids.join(',') });
       return { kind: d.kind, oneAway: !!d.one_away, ...(d.group ? { group: d.group } : {}), ...gNorm(d) };
     },
-    async groupsReveal(date) {
+    async groupsHint(date, mode = G.MODE_ID) {
+      const d = await call('herodle_check', { p_mode: mode, p_date: date, p_hero_id: 'hint' });
+      return { kind: d.kind, hint: d.hint, ...gNorm(d) };
+    },
+    async groupsReveal(date, mode = G.MODE_ID) {
+      const local = () => { const p = G.generate(heroesRef, G.offlineSeed(date, mode), date, mode); return { tiles: p.tiles, groups: p.groups, offlineSeed: true }; };
       // dnevi pred prvim uvozom ugank: javni seed brez klica (sicer strežnik vrne no_puzzle = 400 v konzoli)
-      if (date < G.ONLINE_FROM) {
-        const p = G.generate(heroesRef, G.offlineSeed(date), date);
-        return { tiles: p.tiles, groups: p.groups, offlineSeed: true };
-      }
+      if (date < G.onlineFrom(mode)) return local();
       try {
-        const d = await call('herodle_reveal', { p_mode: G.MODE_ID, p_date: date, p_give_up: false });
+        const d = await call('herodle_reveal', { p_mode: mode, p_date: date, p_give_up: false });
         return { tiles: d.tiles, groups: d.groups };
       } catch (e) {
-        // dnevi pred uvozom ugank (herodle_groups) — javni offline seed, samo za arhiv
+        // dan brez uvožene uganke: javni offline seed, samo za arhiv
         if (e.code !== 'no_puzzle') throw e;
-        const p = G.generate(heroesRef, G.offlineSeed(date), date);
-        return { tiles: p.tiles, groups: p.groups, offlineSeed: true };
+        return local();
       }
+    },
+    async groupReport({ mode, date, level, hero, reason, note }) {
+      return call('herodle_group_report', { p_mode: mode, p_date: date, p_level: level, p_hero: hero, p_reason: reason, p_note: note });
     },
     async hints(mode, date) {
       const d = await call('herodle_hint', { p_mode: mode, p_date: date });
@@ -279,7 +295,13 @@ const MSG = {
   already_answered: 'Na to rundo si že odgovoril.',
   invalid_round: 'Neveljaven odgovor.',
   invalid_order: 'Neveljavna razvrstitev (zelena mesta so zaklenjena).',
-  invalid_tiles: 'Izberi 4 like z mreže, ki še niso v najdeni skupini.',
+  invalid_tiles: 'Izberi like z mreže, ki še niso v najdeni skupini.',
+  no_hint: 'Namig ni več mogoč.',
+  not_finished: 'Najprej končaj uganko.',
+  already_reported: 'To skupino si že prijavil.',
+  too_many_reports: 'Danes si poslal že dovolj prijav. Hvala!',
+  invalid_group: 'Te skupine ni v uganki.',
+  invalid_reason: 'Neveljaven razlog.',
 };
 
 /**
@@ -313,13 +335,17 @@ export const reveal = (mode, date) => need().reveal(mode, date);
 /** Vidni namigi današnje uganke načina z namigi (osvežitev strani). */
 export const hints = (mode, date) => need().hints(mode, date);
 /** Skupine: današnja mreža (samo premešani id-ji). */
-export const groupsToday = date => need().groupsToday(date);
+export const groupsToday = (date, mode) => need().groupsToday(date, mode);
 /** Skupine: najdene skupine, poskusi, napake (osvežitev strani). */
-export const groupsState = date => need().groupsState(date);
-/** Skupine: poskus s 4 id-ji. */
-export const groupsCheck = (date, ids) => need().groupsCheck(date, ids);
+export const groupsState = (date, mode) => need().groupsState(date, mode);
+/** Skupine: poskus s 4 (Mega 5) id-ji. */
+export const groupsCheck = (date, ids, mode) => need().groupsCheck(date, ids, mode);
+/** Skupine: namig za 1 življenje (samo ime in stopnja). */
+export const groupsHint = (date, mode) => need().groupsHint(date, mode);
+/** Skupine: prijava sporne skupine (samo online). */
+export const groupReport = o => need().groupReport(o);
 /** Skupine: rešitev preteklega dne (arhiv). */
-export const groupsReveal = date => need().groupsReveal(date);
+export const groupsReveal = (date, mode) => need().groupsReveal(date, mode);
 /** Vsiljivec / Trak: današnja uganka brez rešitve, stanje, odgovor, rešitev preteklega dne (glava datoteke). */
 export const puzzleToday = (mode, date) => need().puzzleToday(mode, date);
 export const puzzleState = (mode, date) => need().puzzleState(mode, date);

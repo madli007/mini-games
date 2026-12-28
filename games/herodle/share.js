@@ -54,12 +54,14 @@ export function nextMidnight(util) {
  * @param {HTMLElement} el
  * @param {any} util
  * @param {number[]} timers seznam za čiščenje ob unmount
+ * @param {number} days dodatni dnevi (Mega: do nedelje)
  */
-export function countdown(el, util, timers) {
+export function countdown(el, util, timers, days = 0) {
   const tick = () => {
     if (!el.isConnected) return;
-    const s = Math.max(0, Math.round((nextMidnight(util) - Date.now()) / 1000));
-    el.textContent = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(x => String(x).padStart(2, '0')).join(':');
+    const s = Math.max(0, Math.round((nextMidnight(util) - Date.now()) / 1000)) + days * 86400;
+    const d = Math.floor(s / 86400);
+    el.textContent = (d ? `${d} d ` : '') + [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map(x => String(x).padStart(2, '0')).join(':');
     timers.push(setTimeout(tick, 1000));
   };
   tick();
