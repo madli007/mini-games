@@ -1,7 +1,7 @@
 # Lane wars skozi dobe — načrt serije
 
-> **Stanje:** načrt predelan 26. 12. 2026, narejeno **11/14**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b), ravnovesje (04c), vmesnik (04d), zemljevidi z več stezami (05), ljudstva (06), kampanja s 25 bitkami (07) in drevo znanja (08) so narejeni, osnovne številke so zamrznjene. **Sklop 3 je končan, prompti sklopa 4 so napisani (09 dvoboj, 10 zvok, 10b vodič in kozmetika); na vrsti je faza 09.**
-> Napisani so prompti za faze 01–04d (izvedeni) in sklop 3 (05–08, uporabnik je 27. 12. 2026 potrdil celoten obseg). Sklop 4 (09, 10, 10b) je napisan 28. 12. 2026, še ni izveden.
+> **Stanje:** načrt predelan 26. 12. 2026, narejeno **12/14**, igra je objavljena v registru (`"live"`). Igra proti AI čez pet dob je v `games/lane-wars/` (kovačnica, rudnik in dnevni izziv narejeni); prototip ostane v `prototypes/lane-wars/`. Grafika (04b), ravnovesje (04c), vmesnik (04d), zemljevidi z več stezami (05), ljudstva (06), kampanja s 25 bitkami (07), drevo znanja (08) in dvoboj s posnetki in ligo (09) so narejeni, osnovne številke so zamrznjene. **Od sklopa 4 je izvedena faza 09; ostaneta 10 (zvok) in 10b (vodič in kozmetika), vrstni red izbere uporabnik.**
+> Napisani so prompti za faze 01–04d (izvedeni) in sklop 3 (05–08, uporabnik je 27. 12. 2026 potrdil celoten obseg). Sklop 4 (09, 10, 10b) je napisan 28. 12. 2026; 09 je izveden.
 >
 > Ta načrt nadomešča prvo različico (prompti 26 in 92–98). Stari prompti so samo še gradivo za poznejše faze (»Gradivo«); **ne izvajaj jih**.
 > Pravila za serije: [`prompts/README.md`](../README.md), »Velike serije«. Pravila repoja: [`CLAUDE.md`](../../CLAUDE.md).
@@ -104,7 +104,9 @@ dobe, ne vse. Vsaka doba ima dva stolpa: hiter in šibek ter počasen z območje
 | `factions.js` | ljudstva: bonusi (`mods`) in unikatne enote | 06 | 07 |
 | `campaign.js`, `missions.js` | kampanja; bitke so podatki v modulu JS, da delujejo brez nalaganja in v testih | 07 | |
 | `tech.js`, `drevo.js` | drevo znanja: podatki in pravila; zaslon | 08 | |
-| `net.js`, `session.js`, `pogled.js`, `replay.js` | lockstep, partija v sobi, zrcaljen pogled strani 1, posnetki | 09 | |
+| `net.js`, `session.js`, `pogled.js` | lockstep, partija v sobi (odhod, pavza, prenos hosta), zrcaljen pogled strani 1 | 09 | |
+| `dvoboj.js`, `pari.js`, `liga.js` | zasloni in soba, pošteni pari in niz, liga tedna | 09 | |
+| `replay.js`, `predvajalnik.js` | posnetek in tuja koda; seznam in predvajanje | 09 | |
 | `vodic.js`, `prirocnik.js` | vodena prva partija; podatki o enotah in pravilih iz `balance.js` | 10b | |
 
 - **Determinizem:** 20 korakov na sekundo, celoštevilska aritmetika, naključje samo iz semena v stanju. Stanje je čist JSON. Simulacija med igro ne bere ničesar zunaj stanja.
@@ -140,7 +142,7 @@ Podroben prompt obstaja samo za napisane faze. Ostale vrstice so smer in se popr
 | 07 | [kampanja](07-kampanja.md) | 5 poglavij, 20 bitk + 5 šefov, zvezdice | 06 | kampanja prehodna, napredek online | ✅ | `eb65576` in zaključni commit |
 | 08 | [drevo](08-drevo.md) | Znanje iz zvezdic, 3 veje, samo kampanja in igra proti AI | 07 | kampanja zmagljiva tudi brez drevesa | ✅ | `612eb23` |
 | **Sklop 4: družba in dokončanje** | | | | | | |
-| 09 | [dvoboj 1v1](09-dvoboj.md) | lockstep, gledalci, pošteni pari ljudstev, posnetki, liga tedna | 06 | dvoboj v dveh oknih, 0 razhajanj | ⬜ | |
+| 09 | [dvoboj 1v1](09-dvoboj.md) | lockstep, gledalci, pošteni pari ljudstev, posnetki, liga tedna | 06 | dvoboj v dveh oknih, 0 razhajanj | ✅ | `7e3549f`, `23a964a`, `3e76f16`, zaključni commit |
 | 10 | [zvok](10-zvok.md) | skupno orodje za AI zvok ([pregled](../../PREGLED-ZVOKA.md)), glasba za meni in dobe, 28 učinkov | 07 | igra s posnetki in brez njih enako igralna | ⬜ | |
 | 10b | [vodič, priročnik, kozmetika](10b-vodic-kozmetika.md) | vodena prva partija, podatki o enotah, praporji in učinki dob v trgovini | 07 (kozmetika bolje po 09) | nov igralec odigra vodič brez pomoči | ⬜ | |
 
@@ -632,3 +634,21 @@ Predvidena poraba Codexa: 3–6 % 5-urnega okna. Uporabnik najprej potrdi eno do
   - **Najdeno:** vmesnik povsod predpostavlja, da je igralec stran 0 (O20). Zaustavitev ob udarcu in skrit zavihek ustavita zanko, kar v dvoboju ne sme veljati. Pari ljudstev na Dveh dolinah in Bližnjici niso bili nikoli izmerjeni, zato jih izmeri 09.
   - **Merila vseh treh faz** vključujejo nalaganje vseh modulov v testih in odprtje igre v brskalniku tik pred commitom (nauk iz 07). Vsi moduli razen `game.js` se že zdaj uvozijo v Node, `game.js` preveri `node --check`.
   - Meje v promptih so izhodišča, niso izmerjene. **Čakajo na uporabnika:** O21, O22, O24, O25, namestitev ffmpeg in pogoji uporabe zvoka (zadnja dva šele v fazi 10). **Naslednje:** faza 09.
+- **28. 12. 2026 — faza 09, dvoboj 1 na 1** (`7e3549f` (omrežje), `23a964a` (soba in pari), `3e76f16` (posnetki), zaključni commit (liga)). Vse štiri varne točke iz prompta so narejene. Osnovne številke (`balance.js`), hash `93bf01db` in dnevni izzivi so nespremenjeni; tabel v bazi ni treba dodati.
+  - **Omrežje:** vzorec Alu obrambe, v svojih modulih zaprte tri luknje: izgubljen ukaz se pošlje znova, številčenje ukazov se po osvežitvi ne začne od začetka (host bi jih zavrgel kot dvojnike), potrjen ukaz se ob prenosu hosta ne izgubi. Vsak nov host poveča epoho in vsem pošlje posnetek.
+  - **Ura:** zavihek v ozadju lahko javlja, da je viden, a se ne izrisuje. Uro zato poganja delavec, kadar od zadnjega koraka mine več kot 120 ms, ne glede na `document.hidden`.
+  - **Pošteni pari** (`--samo dvoboj`): pet taktik na vsaki strani, vrednost matrike (najboljša mešanica enega proti najboljšemu odgovoru drugega), delež zmag prvega v paru, ± 2–5:
+    | Zemljevid | G : B | G : S | G : brez | B : S | B : brez | S : brez |
+    |---|---|---|---|---|---|---|
+    | Ena steza | 51 | 57 | 54 | 52 | 57 | 48 |
+    | Dve dolini | 56 | 51 | 62, ponovno 56 | 54 | 55 | 57 |
+    | Bližnjica | **62, 65** | **67** | **62, 69** | **37, 40** | 49 | 43, 46 |
+    | Trije prelazi | **75** | 59, 58 | **71** | **17** | **30** | 53 |
+    Krepki pari se na tistem zemljevidu igrajo brez ljudstev (O21, `NEPOSTENI` v `pari.js`). Mejna sta G : brez na Dveh dolinah (povprečje dveh meritev 59, ostane) in B : S na Bližnjici (povprečje 38,5, izpade). Isto ljudstvo na obeh straneh je dovoljeno povsod.
+  - **Merila:** 28 kombinacij zemljevida in para z 10 % izgube in zakasnitvijo 0–400 ms brez razhajanja; pokvarjeno stanje pri gostu se popravi iz posnetka; prenos hosta in osvežitev brez izgubljenega ali podvojenega ukaza; tuji ukazi in neznana polja se zavržejo; posnetek vseh štirih vrst partije se po kodiranju konča z istim hashom.
+  - **Posnetki:** koda cele partije dveh AI je dolga 600–800 znakov, zato skoraj vedno zadošča povezava. Posnetek se shrani samo, če se ob takojšnjem ponovnem odigranju konča enako. Predvajalnik ima še drsnik po času; vsak premik odigra partijo od začetka (nekaj ms).
+  - **Odstopanja:** lobby pri nepoštenem paru ne skrije izbire (izdala bi nasprotnikovo ljudstvo), temveč razloži, kateri pari odpadejo, in partijo začne brez ljudstev. Niz ima največ pet iger, da ga neodločene ne podaljšujejo v nedogled. Kdor sredi niza odide, niz izgubi. V ligi šteje niz kot en dvoboj; če igralec odide brez vrnitve, se mu dvoboj ne vpiše (0 točk, mesto med desetimi ostane prosto).
+  - **Preverjeno v brskalniku** (`?offline=1`, trije zavihki): soba s kodo in prek `?room=`, partija do padca baze z istim hashom `7fd3d37f` pri obeh igralcih in gledalcu po osvežitvi gosta, osvežitvi hosta in odhodu hosta s prenosom in vrnitvijo; niz na dve zmagi, predaja, preobrat, odhod brez vrnitve (30 s), odhod med igrama niza, TV kot host, pavza, emoti, host v ozadju, gledalec in TV pri 1920×1080, liga, posnetek na drugi napravi s kodo, zavrnjena koda. 375×812 in 1280×800, konzola brez napak. Igra proti AI, dnevni izziv in bitka 1-1 so se začeli in končali kot prej.
+  - **Poraba omrežja** (izračun, ne meritev): host pošlje 10 paketov na sekundo, dvoboj s `self: true` torej okrog 30 sporočil na sekundo, vsak gledalec še okrog 10. Trije sočasni dvoboji so že blizu skupne meje 100/s; ukrepi so v `POPRAVKI.md`, »Portal«.
+  - **Ni preverjeno:** dvoboj prek pravega Supabasea in med dvema napravama, oddaja v ligo in shranjevanje na strežniku, pravi telefon, ali je dvoboj zabaven in pošten med ljudmi (razmerja so izmerjena s skriptnimi taktikami).
+  - **Naslednje:** faza 10 (zvok) ali 10b (vodič in kozmetika), ne hkrati.

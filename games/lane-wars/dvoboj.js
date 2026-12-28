@@ -157,8 +157,8 @@ export function createDvoboj(o) {
   function konec(st) {
     if (!sess) { setTimeout(() => sess && konec(st)); return; }
     const m = sess.meta, side = sess.side, r = niz(m, st.winner), s = sess, xp = side < 0 ? 0 : o.porocaj(o.oder.vid(), { id: m.id, zmaga: st.winner === side, obrat: obrat(m, r, side) });
-    izid = { m, r, st, side, xp }; koncano = performance.now(); if (r.konec) oddajNiz();
-    o.konec?.(s, m); setTimeout(() => { if (sess === s && faza === 'igra') { faza = 'izid'; plosca(); narisiIzid(); } }, document.hidden ? 0 : 2600);
+    izid = { m, r, st, side, xp }; koncano = performance.now(); o.konec?.(s, m); if (r.konec) oddajNiz();
+    setTimeout(() => { if (sess === s && faza === 'igra') { faza = 'izid'; plosca(); narisiIzid(); } }, document.hidden ? 0 : 2600);
   }
   /** Konec niza (dvoboja): šteje za ligo, enkrat. */
   function oddajNiz() { const { m, r, st, side } = izid; if (side >= 0 && r.konec) o.konecNiza?.({ id: m.id.split('.')[0], zmaga: r.zmagovalec === side, neodloceno: r.zmagovalec < 0, predaja: !r.odsel && st.reason === 'predaja' && st.winner === 1 - side && r.zmagovalec === 1 - side }); }
@@ -166,7 +166,7 @@ export function createDvoboj(o) {
     if (faza !== 'izid' || !izid) return; const { m, r, st, side, xp } = izid, w = st.winner, [a, b] = st.sides;
     const naslov = side < 0 ? (w < 0 ? 'Neodločeno' : `Zmaga: ${ui.esc(m.igralci[w].nickname)}`) : w < 0 ? 'Neodločeno' : w === side ? 'Zmaga!' : 'Poraz';
     const zakaj = st.reason === 'predaja' ? 'Partija je bila predana.' : st.reason === 'cas' ? 'Čas je potekel, odloča delež baze.' : 'Baza je padla.', row = (n, x, y) => `<tr><td>${n}</td><td>${x}</td><td>${y}</td></tr>`;
-    const nizem = m.bo === 2 ? `<p class="izid">${r.zmage.join(' : ')}</p><p>${r.odsel ? 'Nasprotnik je odšel, niz je končan. ' : ''}${r.konec ? (r.zmagovalec < 0 ? 'Niz je neodločen.' : `Niz dobi ${ui.esc(m.igralci[r.zmagovalec].nickname)}.`) : `Naslednja igra se začne čez <b id="cez"></b> s.`}</p>` : '';
+    const nizem = m.bo === 2 ? `<p class="izid">${r.zmage.join(' : ')}</p><p>${r.odsel ? `${side < 0 ? 'Igralec' : 'Nasprotnik'} je odšel, niz je končan. ` : ''}${r.konec ? (r.zmagovalec < 0 ? 'Niz je neodločen.' : `Niz dobi ${ui.esc(m.igralci[r.zmagovalec].nickname)}.`) : `Naslednja igra se začne čez <b id="cez"></b> s.`}</p>` : '';
     naKartico(`<p>${zakaj} Čas ${clock(st.t)}.${xp ? ` <b>+${xp} XP</b>` : ''}</p>${nizem}
       <table class="lw-end"><tr><th></th>${m.igralci.map((p) => `<th>${ui.who(p, 'sm', { link: false })}</th>`).join('')}</tr>${m.f.some(Boolean) ? row('Ljudstvo', ...m.f.map((f) => (f ? FACTIONS[f].name : '—'))) : ''}${row('Doba', ERAS[a.era].name, ERAS[b.era].name)}${row('Baza', a.base, b.base)}${row('Uboji', a.stats.kills, b.stats.kills)}${row('Škoda bazi', a.stats.baseDmg, b.stats.baseDmg)}${row('Porabljeno zlato', a.stats.spent, b.stats.spent)}${row('Posebni napadi', a.stats.specials, b.stats.specials)}</table>
       ${o.poPartiji?.() || ''}<div class="gumbi"><button data-d="odidi">Zapusti</button>${r.konec ? (room.isHost ? '<button class="go" data-d="soba">Nazaj v sobo</button>' : '<span class="hint">V sobo vas vrne host.</span>') : room.isHost ? '<button class="go" data-d="naslednja">Naslednja igra</button>' : ''}</div>`, naslov);

@@ -1,10 +1,14 @@
 # Lane wars skozi dobe
 
-Pošiljaj enote po stezi, postavi stolpe na bazo in z izkušnjami odpiraj nove dobe, od kamene dobe do vesolja. Zdaj: en igralec proti AI na štirih zemljevidih (1–3 steze, zastava)
+Pošiljaj enote po stezi, postavi stolpe na bazo in z izkušnjami odpiraj nove dobe, od kamene dobe do vesolja. Zdaj: en igralec proti AI ali dvoboj 1 na 1 na štirih zemljevidih (1–3 steze, zastava)
 (3 težavnosti × 3 osebnosti), po želji s tremi ljudstvi (Gorjani, Brodarji, Stepnjaki), s kovačnico, rudnikom, dnevnim izzivom, kampanjo »Skozi dobe« (25 bitk, 5 šefov) in drevesom znanja, izrisom petih dob, učinki, zvokom in namigi. Igra je `"live"`, v hub oddaja prek `report.js`.
 Pravila, odločitve in dnevnik ravnovesja: [`prompts/lane-wars/NACRT.md`](../../prompts/lane-wars/NACRT.md).
 
 - **Naslov:** `?ai=napadalec|zbiralec|stolpar&tezavnost=lahko|srednje|tezko` začne takoj; `?debug=1` doda ×4, zlato, takojšnjo dobo, polnjenje napada in izpis stanja.
+- **Dvoboj** (`dvoboj.js`, `session.js`, `net.js`, `pogled.js`, `pari.js`): lockstep, pošiljajo se samo ukazi, host je ura. Prikaz vedno misli, da je »stran 0 jaz«; stran 1 dobi zrcaljen `pogled()`, simulacija pa izvirnik. Partijo prek `oder` v `game.js` poganja tisti, ki jo vodi (dvoboj ali predvajalnik).
+  Preizkus: `?offline=1` v 2–3 zavihkih. Po spremembi številk, ljudstev ali zemljevidov: `node tools/lane-wars-tune.mjs --samo dvoboj` (vsi zemljevidi ~6 min, `--zemljevid ena` ~2 min) in popravi `NEPOSTENI`.
+- **`VERZIJA`** (`sim.js`) povečaj ob vsaki spremembi, ki spremeni potek partij; na to opozori test. Različici se v dvoboju ne moreta mešati, stari posnetki pa nehajo delovati.
+- **Posnetki** (`replay.js`, `predvajalnik.js`): pogoji in ukazi, zadnjih 10 na napravi, `#posnetek=KODA`. Tujo kodo beri samo z `odpriKodo`. Nov ukaz dodaj na konec `OPS`. **Liga** (`liga.js`, `createLiga`): lestvica s `seed` `liga:<teden>`.
 - **Simulacija** (`sim.js`) je deterministična: 20 korakov na sekundo, cela števila, stanje je čist JSON. `x` enote je razdalja od lastne baze. Stanje menja samo `step(st, ukazi)`;
   vrnjeni dogodki so le za prikaz. Pripravljeno brez vmesnika: cilji (`goals`), spremembe pravil (`mods`).
 - **Zemljevidi** (`maps.js`): `mapOpts(id, opts)` da opts za `createState`; `?zemljevid=ena|dolini|bliznjica|prelazi`. `st.flag` obstaja samo na zemljevidih z zastavo, sicer bi se spremenil hash ene steze. Dolžina je vedno `st.lanes[enota.lane].len`, nikoli `RULES.length`.
@@ -27,7 +31,7 @@ Pravila, odločitve in dnevnik ravnovesja: [`prompts/lane-wars/NACRT.md`](../../
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (37 modulov, 4273 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (38 modulov, 4314 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs lane-wars`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -37,18 +41,19 @@ Ustvarjeno iz komentarjev na vrhu modulov (37 modulov, 4273 vrstic). Preberi to,
 | `balance.js` | 118 | vse številke pravil, enot, stolpov, posebnih napadov in dob ter lastnosti enot (traits). | `TPS`, `G`, `sec`, `RULES`, `BEATS`, `BEATEN_BY` … (+5) |
 | `buildings.js` | 58 | risbe baz petih dob in desetih stolpov; kliče jih samo sprites.js, ki jim doda obrobo in predpomnilnik. | `createBuildings` |
 | `campaign.js` | 73 | pravila kampanje brez vmesnika: pogoji zvezdic, odklepanje, zapis napredka in združevanje dveh naprav. | `ZVEZDICE`, `starText`, `starState`, `starsOf`, `count`, `MAX_LOSS` … (+11) |
-| `cloud.js` | 35 | napredek online (shared/progress.js → game_saves, slot »napredek«); dnevni poskusi, kampanja in drevo znanja. | `CLOUD_RULES`, `createTries`, `createCampaign`, `createTech`, `startCloud` |
+| `cloud.js` | 45 | napredek online (shared/progress.js → game_saves, slot »napredek«); dnevni poskusi, kampanja, drevo znanja in liga tedna. | `CLOUD_RULES`, `createTries`, `createCampaign`, `createTech`, `createLiga`, `startCloud` |
 | `commands.js` | 59 | preverjanje ukazov igralca, AI ali omrežja; vrne '' ali razlog zavrnitve v slovenščini. | `BAN`, `mineLate`, `specialWait`, `check` |
 | `daily.js` | 63 | dnevni izziv (čista logika): iz dneva določi nasprotnika, začetno dobo in modifikator, izračuna točke in vodi poskuse. | `DAILY_MODS`, `DAILY_LEVEL`, `DAILY_MAPS_FROM`, `DAILY_FACTIONS_FROM`, `dailyOf`, `dailyScore` … (+3) |
 | `drevo.js` | 27 | zaslon drevesa znanja: tri veje z vozlišči (ikona, ime, učinek, cena, stanje), stikalo »Brez drevesa« in ponastavitev; pravila so v tech.js. | `povzetekDrevesa`, `gumbDrevesa`, `zaslonDrevesa` |
 | `dvoboj.js` | 215 | zasloni in potek dvoboja: vstop, soba, izbira ljudstva, začetek in vrnitev v partijo, plošče med igro (pavza, odhod, emoti, predaja), izid niza. | `createDvoboj` |
 | `factions.js` | 23 | tri ljudstva kot podatki (slog, bonusi kot spremembe pravil, svoje enote, znak in barva); številke enot so v balance.js. | `FACTIONS`, `FACTION_IDS` |
 | `fx.js` | 85 | vizualni učinki na stezi (izstrelki po orožjih, eksplozije, dim, iskre, prah, številke, padci); samo prikaz, naključje je tu dovoljeno. | `STYLE`, `createFx` |
-| `game.js` | 351 | vstop (hub, meni, izbira težavnosti in zemljevida, kartica nasprotnika), zanka s pavzo in ×1/×2, konec igre z rezultati, potek kampanje, oder za … | — |
+| `game.js` | 367 | vstop (hub, meni, izbira težavnosti in zemljevida, kartica nasprotnika), zanka s pavzo in ×1/×2, konec igre z rezultati, potek kampanje, oder za … | — |
 | `gibalec.js` | 43 | izbira giba za vsako enoto (hoja po prevoženi poti, mirovanje, napad po napovedi udarca, padec) in mehki prehodi med njimi. | `createGibalec` |
 | `gibi.js` | 194 | gibi likov iz delov kot čista logika (hoja brez drsenja, mirovanje, napad z udarcem ob času 0, padec) in napoved udarca iz stanja simulacije. | `kljuci`, `zmes`, `kolk`, `noga`, `TIP`, `HOJA` … (+13) |
 | `hints.js` | 41 | največ pet kratkih namigov ob pravem trenutku prve partije (enota, protiukrep, stolp, nova doba, posebni napad); poln vodič pride v fazi 10. | `HINTS`, `createHints` |
 | `kampanja.js` | 67 | zasloni kampanje: zemljevid poti čez dobe, list bitke, vrstica s ciljem in zvezdicami med bojem, vsebina konca bitke. | `zvezde`, `povzetekKampanje`, `zemljevid`, `listBitke`, `createCilj`, `konecBitke` |
+| `liga.js` | 15 | liga tedna (čista logika): točke dvoboja, prvih 10 dvobojev v tednu, preverjanje zapisa in združevanje dveh naprav; shramba je v cloud.js. | `NAJVEC`, `tockeZa`, `preveriTeden`, `zdruziTedna`, `sestevek` |
 | `lutke.js` | 150 | liki iz delov — naloži sliko z deli (art/), pobarva stran, razreže nogo na tri člene in nariše držo iz gibi.js. | `pobarvaj`, `nalozi`, `razrezi`, `narisi`, `POLJE_STOLPA`, `narisiStolp` … (+2) |
 | `maps.js` | 24 | zemljevidi kot podatki: dolžine stez, zastava in spremembe pravil za obe strani; brez zemljevida velja ena steza. | `MAPS`, `mapOpts`, `laneName` |
 | `missions.js` | 173 | bitke kampanje »Skozi dobe« kot podatki, preverjanje podatkov (validateMission) in pretvorba v opts za createState. | `CHAPTERS`, `MISSIONS`, `missionOf`, `chapterOf`, `isBoss`, `EASY` … (+7) |

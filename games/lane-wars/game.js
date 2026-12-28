@@ -17,7 +17,9 @@ import { createMoments, nameOf } from './moments.js';
 import { createHints } from './hints.js';
 import { createTally, clock, advice } from './stats.js';
 import { dailyOf, dailyScore } from './daily.js';
-import { createTries, createCampaign, createTech, startCloud } from './cloud.js';
+import { createTries, createCampaign, createTech, createLiga, startCloud } from './cloud.js';
+import { tockeZa, sestevek, NAJVEC } from './liga.js';
+import { isoWeek } from '../../shared/quests.js';
 import { missionOf, missionOpts } from './missions.js';
 import { starsOf, maskOf, unlocked, nextOf, easyOffered, achievements, record, stars, count } from './campaign.js';
 import { ocisti, izberi as izberiVozlisce, modsOf, kajKupiti, celaVeja } from './tech.js';
@@ -43,6 +45,7 @@ const view = createView($('cv'), { calm, slike: () => set.grafika === 'slike', i
 let st = null, ai = null, pending = [], paused = true, acc = 0, lastT = 0, tally = createTally(), round = 0;
 let peoples = [null, null];                                       // ljudstvi te partije [moje, njegovo], null = brez
 let rival = null, intro = false, more = false;                     // rival = tip nasprotnika te partije, intro = kartica pred bojem je odprta, more = odprto »Več možnosti«
+let ligaNapis = '';                                                // kaj je zadnji dvoboj prinesel v ligi tedna
 let snemalnik = null, zadnji = '';                                 // snemalnik teče partije (ne v ozadju menija), zadnji = koda zadnjega posnetka dvoboja
 let zunanji = null;                                                // partija, ki jo vodi nekdo drug (dvoboj); st je takrat pogled z moje strani
 let lane = 0;                                                      // izbrana steza za nove enote in posebni napad
@@ -304,14 +307,27 @@ $('card').addEventListener('click', (e) => {
 $('card').addEventListener('change', (e) => { if (e.target.dataset.brez) { set.brezDrevesa = e.target.checked; store(); $('card').querySelector('.drevo')?.classList.toggle('brez', set.brezDrevesa); if (!odprtoDrevo) { osveziGumb(); $('card').querySelector('summary span').textContent = povzetek(); } } else if (e.target.id === 'hints') { set.hints = e.target.checked; store(); } else if (e.target.id === 'grafika') { set.grafika = e.target.value; store(); view.osvezi(); } });
 
 // ---------- dvoboj ----------
+const teden = () => isoWeek(hub.dailySeed());
+function risiLigo() {
+  const el = $('liga'); if (!el || !LIVE) return;
+  const l = createLiga(hub.userId).get(teden());
+  el.innerHTML = `<h2>Liga tedna</h2><p>Zmaga 3 točke, odigran poraz ali neodločeno 1, predaja 0. Šteje prvih ${NAJVEC} dvobojev v tednu.${l.length ? ` Do zdaj: <b>${l.length} od ${NAJVEC}</b>, seštevek ${sestevek(l)}.` : ''}</p><div></div>`;
+  ui.leaderboard(el.lastChild, { tabs: [{ label: 'Ta teden', seed: 'liga:' + teden() }], title: '', limit: 10, format: (n) => `${n} ${n % 100 === 1 ? 'točka' : n % 100 === 2 ? 'točki' : [3, 4].includes(n % 100) ? 'točke' : 'točk'}` });
+}
+/** Končan dvoboj (niz) vpiše v ligo in odda nov seštevek; vsak dvoboj samo enkrat. */
+function vLigo({ id, zmaga, predaja }) {
+  if (DEBUG || hub.device) return; const t = teden(), l = createLiga(hub.userId).dodaj(t, id, tockeZa({ zmaga, predaja })); if (!l) return;
+  cloud?.flush(); const n = sestevek(l); ligaNapis = `<p class="hint">Liga tedna: +${tockeZa({ zmaga, predaja })}, seštevek ${n} (${l.length} od ${NAJVEC} dvobojev).</p>`;
+  if (n) hub.submitScore(n, { seed: 'liga:' + t, meta: { dvobojev: l.length } });
+}
 const dvoboj = createDvoboj({
   oder, card: $('card'), zaslon: screen, meni: menu, kartica: (f) => ljudstvo(f, 0),
   slike() { for (const e of $('card').querySelectorAll('.ljudstvo')) { const F = Object.values(FACTIONS).find((x) => x.name + '.' === e.querySelector('b').textContent); if (!F) continue; view.pripraviIkone(F.own); osvezuj(e, () => F.own.map((u) => icon('unit', u, 0)), () => e.isConnected); } },
   /** Odda partijo enkrat (tudi po osvežitvi) in vrne XP; naprava (TV) in ?debug=1 nič. */
   porocaj(vid, { id, ...r }) { moments.finale(r.zmaga ? 0 : 1); if (DEBUG || hub.device || !prvic(S, hub.userId, id)) return 0; const p = reportDuel(vid, r); send(hub, p); return p.xp; },
-  dodatki: () => '<button data-posnetki="1">Posnetki</button>',
-  konec(s, m) { zadnji = ''; if (s.side >= 0) zadnji = shrani(sestavi({ vrsta: 'dvoboj', map: m.map, f: m.f, seed: m.seed, imena: m.igralci.map((p) => String(p.nickname || '').slice(0, 24)), stran: s.side }, s.client.log, s.st)); },
-  poPartiji: () => (zadnji ? '<button data-deli="1">Deli posnetek</button>' : ''),
+  dodatki: () => '<button data-posnetki="1">Posnetki</button><div id="liga"></div>', poVstopu: risiLigo, konecNiza: vLigo,
+  konec(s, m) { zadnji = ligaNapis = ''; if (s.side >= 0) zadnji = shrani(sestavi({ vrsta: 'dvoboj', map: m.map, f: m.f, seed: m.seed, imena: m.igralci.map((p) => String(p.nickname || '').slice(0, 24)), stran: s.side }, s.client.log, s.st)); },
+  poPartiji: () => ligaNapis + (zadnji ? '<button data-deli="1">Deli posnetek</button>' : ''),
 });
 const predvajalnik = createPredvajalnik({ oder, card: $('card'), zaslon: screen, meni: menu, plosca: $('pred'), posnetki: () => createPosnetki(hub.userId, S), ogledan() { if (!DEBUG) hub.unlock('reziser'); } });
 addEventListener('hashchange', () => { if (!dvoboj.vSobi) predvajalnik.izNaslova(); });

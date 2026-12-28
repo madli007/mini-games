@@ -14,6 +14,9 @@ import { createTally } from '../games/lane-wars/stats.js';
 import { NEPOSTENI, NAJVEC_IGER, oznaka, posten, poravnaj, razlaga, novaPartija, stanjePartije, niz, obrat } from '../games/lane-wars/pari.js';
 import { reportDuel, prvic } from '../games/lane-wars/report.js';
 import { stanjeIz, bralnik, odigraj, snemaj, sestavi, kodiraj, dekodiraj, odpriKodo, izBesedila, povezava, createPosnetki, NAJDALJSA_POVEZAVA, HRANI } from '../games/lane-wars/replay.js';
+import { tockeZa, preveriTeden, zdruziTedna, sestevek, NAJVEC } from '../games/lane-wars/liga.js';
+import { createLiga, CLOUD_RULES } from '../games/lane-wars/cloud.js';
+import { mergeBags } from '../shared/progress.js';
 import { MISSIONS } from '../games/lane-wars/missions.js';
 import { VOZLISCA, ocisti } from '../games/lane-wars/tech.js';
 
@@ -184,6 +187,14 @@ export function laneWarsDvobojTests(test, { eq, ok }) {
   test('lane-wars posnetki: na napravi ostane zadnjih 10', () => {
     const m = new Map(), store = { load: (k, d) => m.get(k) ?? d, save: (k, v) => m.set(k, v) }, z = createPosnetki('u', store), [p] = posnemi({ vrsta: 'ai', map: 'ena', f: [null, null], seed: 4, imena: ['a', 'b'] });
     for (let i = 0; i < 13; i++) z.dodaj({ ...p, imena: ['a' + i, 'b'] }, 100 + i); eq(z.get().length, HRANI); eq(dekodiraj(z.get()[0].k).p.imena[0], 'a12'); z.dodaj({ ...p, imena: ['a12', 'b'] }, 999); eq(z.get()[0].at, 112, 'ista partija samo enkrat'); eq(createPosnetki('drug', store).get().length, 0); m.set('lane-wars:posnetki:u', 'smeti'); eq(z.get().length, 0);
+  });
+  test('lane-wars liga: točke, prvih 10 dvobojev in dve napravi', () => {
+    eq([{ zmaga: true }, { zmaga: true, predaja: true }, { zmaga: false }, { neodloceno: true }, { zmaga: false, predaja: true }].map(tockeZa).join(), '3,3,1,1,0');
+    const m = new Map(), store = { load: (k, d) => m.get(k) ?? d, save: (k, v) => m.set(k, v) }, z = createLiga('u', store), T = '2026-W53'; eq(z.dodaj(T, 'a', 3, 100).length, 1); eq(z.dodaj(T, 'a', 3, 200), null, 'po osvežitvi enkrat');
+    for (let i = 0; i < 12; i++) z.dodaj(T, 'd' + i, 1, 200 + i); eq(z.get(T).length, NAJVEC); eq(sestevek(z.get(T)), 3 + 9); eq(z.dodaj(T, 'pozno', 3, 999), null); eq(z.get('2027-W01').length, 0); eq(createLiga('v', store).get(T).length, 0);
+    const a = [['x', 10, 3], ['y', 30, 1]], b = [['y', 30, 1], ['z', 20, 0]]; eq(zdruziTedna(a, b).map((x) => x[0]).join(), 'x,z,y'); eq(JSON.stringify(zdruziTedna(a, b)), JSON.stringify(zdruziTedna(b, a)));
+    for (const v of [null, 'x', [], [['a', 5, 100]], [[1, 5, 3]], [['a', -1, 3]], [['a'.repeat(40), 5, 3]]]) eq(preveriTeden(v), undefined); eq(preveriTeden([['a', 5, 3], ['a', 6, 3]]).length, 1);
+    const bag = mergeBags(CLOUD_RULES, { ['liga:' + T]: a }, { ['liga:' + T]: b }); eq(sestevek((bag.bag || bag)['liga:' + T]), 4);
   });
   test('lane-wars dvoboj: povezava stoji — napis po 1 s, konec brez zmagovalca šele po 30 s, sicer se nadaljuje', () => {
     const net = omrezje(), g = partija(net, {}, { ai: false }), [a, b] = IDS.map((id) => g.P[id].s); net.teci(3000, g.tick); ok(!b.waiting); net.cut.add('bor'); net.teci(1500, g.tick); ok(b.waiting && !b.stuck); net.teci(STALL, g.tick); ok(a.waiting, 'tudi host počaka'); const t = a.st.t; net.teci(3000, g.tick); eq(a.st.t, t);

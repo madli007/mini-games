@@ -4487,3 +4487,11 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 - Napisani `prompts/lane-wars/09-dvoboj.md`, `10-zvok.md` in `10b-vodic-kozmetika.md`; faza 10 je razdeljena, ker zvok dvakrat čaka na uporabnika. Samo dokumenti, koda in testi nedotaknjeni.
 - Odločitve O20–O25 in kar čaka na uporabnika: `prompts/lane-wars/NACRT.md`. Naslednje: faza 09.
+
+## Lane wars: dvoboj 1 na 1, posnetki in liga (faza 09, 28. 12. 2026)
+
+- `games/lane-wars/`: dvoboj prek sobe (koda ali `?room=`) z gledalci in TV-jem, ena igra ali na dve zmagi, odhod s 30 s čakanja, prenos hosta, pavza na prošnjo, emoti. Vsaka stran vidi svojo bazo levo (`pogled.js`). Pari ljudstev, ki niso izenačeni, se na tistem zemljevidu igrajo brez ljudstev (`pari.js`).
+- Posnetki zadnjih 10 partij na napravi s predvajalnikom in deljenjem s povezavo (`replay.js`, `predvajalnik.js`), liga tedna s prvimi 10 dvoboji (`liga.js`), dosežki `dvoboj-zmaga`, `obrat` in `reziser`, naloga »Zmagaj dvoboj v Lane wars«.
+- Osnovne številke in hash `93bf01db` so nespremenjeni, sprememb baze ni. Meritve parov, odstopanja in kaj ni preverjeno (tudi dvoboj prek pravega Supabasea): dnevnik v `prompts/lane-wars/NACRT.md`.
+- Vsi testi repoja: 1568 od 1569; edini padec je znana časovna meja največje karte v Aluminijadi (203 ms, meja 150), ki posebej pognana uspe.
+- Naslednje: faza 10 (zvok) ali 10b (vodič in kozmetika).

@@ -1,6 +1,6 @@
 # Lane wars 09 — dvoboj 1 na 1
 
-> **Stanje:** ⬜ čaka — predpogoj 06 ✅
+> **Stanje:** ✅ izvedeno 28. 12. 2026 (`7e3549f` (omrežje), `23a964a` (soba in pari), `3e76f16` (posnetki), zaključni commit (liga)). Meritve, odstopanja in kaj ni preverjeno: dnevnik v [`NACRT.md`](NACRT.md).
 
 **Najprej preberi [`NACRT.md`](NACRT.md)** (O2, O10, O16, O20–O22, »Enaki pogoji«, »Hub«, dnevnika faz 06 in 08), zemljevid modulov v `games/lane-wars/README.md` ter v `shared/README.md` razdelka »Sobe in realtime« in »Gost in TV naprava«. Vzorec za omrežje je Alu obramba: `net.js`, `session.js` in razdelek »Mrežni model« v njenem README-ju. Če se koda razlikuje od tega prompta, velja koda; razliko zapiši v dnevnik.
 
