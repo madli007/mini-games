@@ -4510,7 +4510,7 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Trgovina: 6 praporjev in 4 učinki nove dobe (`oprema.js`), samo videz; v dvoboju jih vidita tudi nasprotnik in gledalec.
 - Vsi testi 1586/1586. `balance.js` in hash `93bf01db` sta nespremenjena. Deset predmetov `lane-wars-…` je vpisanih v pravo bazo (potrdil uporabnik).
 
-# Alu obramba — urejevalnik, nivoji igralcev, Tedenska izmena in trgovina, 4. del (prompt 84, 28. 12. 2026) — serija končana (4/4)
+# Alu obramba — urejevalnik, nivoji igralcev, Tedenska izmena in trgovina, 4. del (prompt 84, 28. 12. 2026, commit `789d0d7`) — serija končana (4/4)
 
 ## Načrt
 - [x] Urejevalnik (teren, valovi na časovnici, pravila, objava) za telefon in namizje, preizkus takoj, avtopilot, razveljavi, osnutki online
