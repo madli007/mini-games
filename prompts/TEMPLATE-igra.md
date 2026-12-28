@@ -54,7 +54,7 @@ dnevnik, »Ni bilo preverjeno«).
   naloge) — v solo in v multiplayerju, enkrat na igralca. Posebne dosežke za naloge sporoči s
   `hub.reportEvent('<id>:<ime>', vrednost)`; igra lahko v `games.json` doda svoje predloge nalog (`quests`).
   Igralce prikazuj z `ui.who(p)` / `ui.avatar(p)` (p z `equipped`, npr. iz `room.players`), da se vidi kozmetika.
-- Multiplayer: host vodi igro in preverja pravila; stanje pošilja z `room.send`. Podpri **prenos hosta**
+- Multiplayer (samo če ga uporabnik izrecno želi, sicer to točko izbriši): host vodi igro in preverja pravila; stanje pošilja z `room.send`. Podpri **prenos hosta**
   (`room.on('hostChanged')` → nov host nadaljuje iz zadnjega znanega stanja) in **ponovno povezavo**
   (osvežitev strani → `joinRoom(hub.roomFromUrl())` → zahtevaj sinhronizacijo stanja od hosta).
 - Potezne/asinhrone igre: `room.setState(state, { expectedVersion })`, `room.pushMove`, `room.getMoves`.

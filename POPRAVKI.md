@@ -80,6 +80,10 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
 
   Brez novih slik v prvem koraku. Merilo: na telefonu 375 × 812 so igre vidne brez dolgega drsenja, offline in gost delujeta enako.
 
+- ⬜ **Pred deljenjem strani zunaj kroga prijateljev: omejitev multiplayerja.** Brezplačni Supabase prenese skupno 100 realtime sporočil/s in
+  2 milijona/mesec (vsako poslano in vsak prejem). Izračun za dvoboj Lane wars pri 10 paketih/s: 2 igralca ~20/s, soba z 10 napravami ~100/s, torej meja.
+  Uporabnik mora prej izbrati: multiplayer zakleniti ali najti drugo rešitev (npr. manj paketov, neposredna povezava WebRTC, plačljiv paket).
+
 ## 3D igre
 
 - ⬜ **G1. Skupna grafična osnova `shared/gfx/`** (`TECH-DEMOS.md`, točka 0) pred prenovami. Izhodišče je veriga naknadne

@@ -67,6 +67,9 @@ PROGRESS.md                               dnevnik dela
   offline, zato Arkana v `games.json` **nima** `"online": true`. Iskre → kovanci ne sme obstajati.
 - **Gost in TV naprava** (`shared/README.md`, »Gost in TV naprava«): nova igra s TV pogledom vlogo bere iz `hub.device` /
   `hub.tvView()` (ne iz `?tv=1`), sedeže in roster pa računa z `room.seatPlayers()` (naprava nikoli ni igralec).
+- **Multiplayer ni privzet** (odločitev uporabnika, 28. 12. 2026): nova igra ali prompt ga dobi samo, če uporabnik to izrecno želi ali je igra
+  brez njega nesmiselna. Vse igre si delijo brezplačni Supabase: 100 realtime sporočil/s, 2 milijona/mesec, 200 povezav; šteje vsako poslano
+  sporočilo in še vsak prejem. Pred širšo objavo: `POPRAVKI.md`, »Portal«.
 - Realtime igre: stanje prek `room.send` (broadcast), ne pišemo v bazo za vsak tick. Host preverja pravila
   in mora preživeti **prenos hosta** (`hostChanged`) — stanje redno pošiljaj vsem.
 - Potezne/asinhrone igre: `room.setState(..., { expectedVersion })` in `room.pushMove`.
