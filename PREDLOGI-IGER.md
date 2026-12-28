@@ -723,7 +723,7 @@ Vse uporabljajo obstoječe podatke (`heroes.js`, `hints.js`, kategorije Skupin v
     - **Časovni trak:** razvrsti 5 likov po letu prvega stripa ali debija v MCU (povleci ali gumba ↑↓); po potrditvi
       barve kot v Klasiki (pravilno mesto / blizu), 3 poskusi.
     - Vsak način: svoj niz, lestvica, deljenje brez imen; popolni dan ostane nespremenjen (lahko »ultra dan«).
-70. ✅ **Herodle: nadgradnja Skupin** ★ — prompt 69 (`COMMIT69`)
+70. ✅ **Herodle: nadgradnja Skupin** ★ — prompt 69 (`07542ef`)
     - **Nedeljski mega izziv:** mreža 5×5 s 5 skupinami, 5 življenj, ločena lestvica.
     - **Namig za življenje:** razkrije ime ene (najlažje še nenajdene) skupine, stane 1 življenje; v deljenju 💡.
     - **Skupine prijateljev:** kdo je katero skupino našel prvi, porazdelitev napak, »najtežja skupina dneva« (najmanj

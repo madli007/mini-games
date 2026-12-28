@@ -4541,7 +4541,7 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Objava in igranje v brskalniku s pravo prijavo (testnih računov v produkciji nisem ustvarjal); menjava nivoja tedna v ponedeljek.
 - Pravi telefon; težavnost sestavljenih izmen s pravimi igralci.
 
-# Herodle — nadgradnja Skupin: Mega 5×5, namig, prijatelji, razlaga, prijave (prompt 69, 28. 12. 2026, commit `COMMIT69`)
+# Herodle — nadgradnja Skupin: Mega 5×5, namig, prijatelji, razlaga, prijave (prompt 69, 28. 12. 2026, commit `07542ef`)
 
 ## Načrt
 - [x] Generator za dve obliki; 4×4 bajtno enak kot prej (50 posnetih seedov), Mega 5×5 z vsaj 2 zavajajočima skupinama (1000 nedelj)
