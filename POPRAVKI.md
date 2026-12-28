@@ -122,7 +122,14 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
 
   - Do koraka 5 datotek v `games/krogla/render/` ne nadgrajuj in ne premikaj: kar rabita Gneča in Skoki, prekopiraj v `shared/gfx/`.
   - Prompt 44 (nova sklopa Gneče) šele po koraku 1, da se okolje ne dela dvakrat. Prompt 31 (fizika Skokov) ne hkrati s korakom 2.
-  - Vsak korak: posnetki istih prizorov pred in po, meritev sličic na sekundo pred in po, konzola brez napak, fizika in rekordi nespremenjeni.
+  - Vsak korak: primerjava slik (spodaj), meritev sličic na sekundo pred in po, konzola brez napak, fizika in rekordi nespremenjeni.
+  - **Primerjava slik je obvezna** (želja uporabnika, 28. 12. 2026):
+    1. **Pred prvo spremembo** posnemi 4–6 prizorov na igro (meni, značilna igra, najbolj prazen in najzahtevnejši prizor) v
+       `primerjave/three-187/<igra>/pred/`. Zapiši nivo, seme, trenutek, kamero, kakovost in ločljivost, da se posnetek da ponoviti.
+    2. **Iste prizore** posnemi še dvakrat: `verzija/` takoj po menjavi verzije (brez prenove; pokaže, kaj je spremenila sama) in `po/` na koncu.
+       Namizje 1280×800, vsaj en prizor tudi telefon 375×812.
+    3. Slike WebP do ~150 KB, v repoju, da so na vseh računalnikih. `primerjave/three-187/index.html` jih pokaže eno ob drugi z drsnikom.
+    4. **Uporabnik primerjavo pogleda in potrdi**, preden gre korak v objavo. Če je kje slabše, se popravi ali korak razveljavi.
   - Orodjarna in prototipi: kadarkoli; prototip preide na 0.187, ko iz njega nastane igra.
 - ⬜ **G1a. Pomanjšano jedro (majhno, kadarkoli).** V importmapih `three.module.js` → `three.module.min.js` iste verzije 0.160.0:
   prenos 201 → 135 KB. Preveriti vse strani s three.js (tudi urejevalnika Krogle in Motorista): konzola brez napak, enak izgled.
