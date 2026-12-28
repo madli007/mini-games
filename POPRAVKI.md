@@ -17,7 +17,7 @@ Pregled Arkane, portala in dela drugih iger ob prehodu na Opus 5.6. Tu so izbolj
 | 1 | ✅ | Meni (A1), izbira decka (A3), miza (A2) in šumniki (P1) | Arkana, hub | srednje |
 | 2 | ✅ | Učinki po elementih (A4) in glasba (prompt 103) | Arkana | srednje–veliko |
 | 3 | ✅ | Prenova huba (P4), nato meniji iger (P2) | hub, igre | srednje–veliko |
-| 4 | ⬜ | Skupna grafična osnova (G1), nato Gneča (G2) in Skoki (G3) | `shared/gfx/`, igri | veliko |
+| 4 | ⬜ | Skupna grafična osnova (G1), nato Gneča (G2) in Skoki (G3); nadgradnja three.js: »3D igre« | `shared/gfx/`, igri | veliko |
 | 5 | ⬜ | Pohod (A6) ali Senčno gledališče (`TECH-DEMOS.md`, 5) | Arkana / nova igra | veliko |
 
 Ostale točke (P3, G1a) se lahko naredijo kadarkoli.
@@ -99,16 +99,31 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
   **Različica three.js (odločitev 21. 12. 2026): postopna nadgradnja, ne vse igre hkrati.** Krogla, Rušilec, Dirka, Frnikole,
   Skoki, Gneča, Motorist, Aluminijada in Optikova hiša (9 iger; še Orodjarna in prototipa `hrckov-pohod`, `optikova-hisa`) so na
   `three@0.160.0` (dec. 2023), ker jo je kot primer navedel prompt 03 in so jo ostali prevzeli.
-  - **Nove 3D igre začnejo na `three@0.187.0`** (potrjeno 28. 12. 2026, pravilo v `CLAUDE.md`). Vrstni red obstoječih: Gneča (z G2), Skoki (z G3),
-    ostale ob svoji prenovi, Krogla zadnja.
+  - **Nove 3D igre začnejo na `three@0.187.0`** (potrjeno 28. 12. 2026, pravilo v `CLAUDE.md`). Obstoječe: »Vrstni red nadgradnje« spodaj.
   - Obstoječih iger ne nadgrajujemo samo zaradi verzije: slika bi bila drugačna, ne nujno lepša ali hitrejša.
   - `shared/gfx/` začne na **0.187** (WebGL; natančno verzijo pripni ob izvedbi), prvi preizkus je Gneča (G2). Ostale igre
-    po eno, s primerjavo slik pred in po; vsaka ima svoj importmap.
+    po spodnjem vrstnem redu, s primerjavo slik pred in po; vsaka ima svoj importmap.
   - Ne 0.188, dokler ostanemo pri WebGL: odstrani `GTAOPass` (Krogla na Ultra), nadomestek je samo za WebGPU.
   - Ob nadgradnji preveri: luči in materiale (odsevi in PMREM r181, r187; r188 še ambientna svetloba), sence
     (`PCFSoftShadowMap` → `PCFShadowMap`, r182), `SMAAPass` brez velikosti v konstruktorju (r175), `onBeforeCompile`.
   - WebGPU in TSL (množice, delci, voda) sta ločena odločitev: predelava lastnih shaderjev in obvezna rezerva WebGL2.
   - Vir: [Migration Guide](https://github.com/mrdoob/three.js/wiki/Migration-Guide).
+- **Vrstni red nadgradnje na three.js 0.187 (28. 12. 2026).** Rušilec, Dirka, Frnikole in Motorist uvažajo izris Krogle (`games/krogla/render*`),
+  zato gredo **skupaj z njo**, ne po eno. Gneča in Skoki uporabljata samo njeno nebo (Skoki še `post.js`), Aluminijada in Optikova hiša nič.
+
+  | Korak | Stanje | Kaj | Zakaj tu | Obseg |
+  |---|:---:|---|---|---|
+  | 1 | ⬜ | `shared/gfx/` na 0.187 (G1) in Gneča s prenovo okolja (G2) | malo kode za izris, največ vidne koristi; pokaže pravo ceno nadgradnje | srednje–veliko |
+  | 2 | ⬜ | Skoki s prenovo gozda, snega in gora (G3) | druga uporaba `shared/gfx/` (še naknadna obdelava) | srednje–veliko |
+  | — | | **Odločitev:** ali je bilo vredno? Če ni, ostale igre ostanejo na 0.160 | nič drugega od tega ni odvisno | |
+  | 3 | ⬜ | Aluminijada | samostojna in majhna; ob naslednjem delu na igri | majhno–srednje |
+  | 4 | ⬜ | Optikova hiša | samostojna, veliko lastnega izrisa; ob naslednjem delu na igri | srednje |
+  | 5 | ⬜ | Krogla, Rušilec, Dirka, Frnikole in Motorist skupaj | skupen izris, lastni shaderji in `GTAOPass`; tveganje je največje | veliko (2–3 prompti) |
+
+  - Do koraka 5 datotek v `games/krogla/render/` ne nadgrajuj in ne premikaj: kar rabita Gneča in Skoki, prekopiraj v `shared/gfx/`.
+  - Prompt 44 (nova sklopa Gneče) šele po koraku 1, da se okolje ne dela dvakrat. Prompt 31 (fizika Skokov) ne hkrati s korakom 2.
+  - Vsak korak: posnetki istih prizorov pred in po, meritev sličic na sekundo pred in po, konzola brez napak, fizika in rekordi nespremenjeni.
+  - Orodjarna in prototipi: kadarkoli; prototip preide na 0.187, ko iz njega nastane igra.
 - ⬜ **G1a. Pomanjšano jedro (majhno, kadarkoli).** V importmapih `three.module.js` → `three.module.min.js` iste verzije 0.160.0:
   prenos 201 → 135 KB. Preveriti vse strani s three.js (tudi urejevalnika Krogle in Motorista): konzola brez napak, enak izgled.
 - ⬜ **G2. Gneča.** Puščava je zelo prazna: nebo in obzorje, sipine, kanjon, podrobnosti stolpa in topa, prah in učinki množice.
