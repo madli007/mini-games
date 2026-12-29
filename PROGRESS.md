@@ -4570,3 +4570,29 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - `--revalidate` in `--resolve` neposredno s service ključem (ga nimam): prvi je preizkušen z izvozom 52 nedelj in 4 dni Skupin (0 neveljavnih), drugi sploh ne.
 - Performance advisor ni pognan; edini novi tuji ključ pokriva unikatni indeks. Pravi telefon.
 - `../herodle.md` na tem računalniku ne obstaja, zato ni posodobljen.
+
+# Gneča — sklopa Tovarna in Zima, trgovina (prompt 44, 29. 12. 2026, commit `HASH44`)
+
+## Načrt
+- [x] Simulacija: trak, stiskalnica, led, snežna kepa, vrata z urnikom, zamrznjena vrata, menjava vrat, ledeni velikan (`elements.js`, `sim.js`)
+- [x] 20 nivojev (`t01`–`t10`, `z01`–`z10`) s šefoma, uglašeni z `tools/gneca-tune.mjs`; Tovarna se odklene po šefu Kanjona, Zima po šefu Tovarne
+- [x] Temi, okras iz Factory Kit in Holiday Kit (z rezervo iz kode), zvoki iz kode
+- [x] Trgovina: 8 topov in 11 kostumov (5 z dosežki), migracija `gneca_trgovina`; dosežka `tovarna` in `zima`
+- [x] Testi `tests/gneca2.js`, dokumentacija
+
+## Dnevnik
+- **Uglaševanje:** pričakovane nadgradnje za nova sklopa ne štejejo širokega topa; z njim so bili valovi za ostale igralce premočni.
+- **Kepa mora v enem ciklu prikotaliti do konca,** sicer sredi steze izgine; validacija nivoja to zdaj zahteva.
+- **Dosežek `sef`** je vezan na Kanjon (prej bi ga dal katerikoli šef). Cev topa je bila obrnjena navzdol, popravljeno.
+- **Popravljeno med preverjanjem:** bledi sneg in led, komaj vidna kepa (rdeč krog nevarnosti), povezava do trgovine v meniju igre.
+
+## Preverjanja
+- Testi: `gneca` 23/23 (tudi počasni simulaciji), `dosežki advent art teme games trgovina katalog` 34/34. Vseh testov repoja in `tests.html` nisem poganjal (pravilo »Varčno s procesorjem«).
+- »Človeški« avtopilot zmaga vse nove nivoje na 6 od 6 seedov.
+- Brskalnik `?offline=1`: odklep po šefu Kanjona, zmage nad vsemi tremi šefi in nivojem 3-1 (avtopilot, pri Tovarni in Zimi prek tipk), dosežki,
+  napredek po osvežitvi, nakup in oprema topa in kostuma, meni in igra na 375×812 in namizju. Konzola brez napak v igri, trgovini in na nadzorni plošči.
+- Izris: ~0,5–0,6 ms na sličico + do 0,08 ms simulacije; 59 FPS (High, enkrat izmerjeno v aktivnem podoknu, sicer ga podokno omeji na 30).
+- Supabase: 19 predmetov vpisanih, ostali nespremenjeni; varnostni advisor brez opozoril zaradi te spremembe (sheme nisem spreminjal).
+
+## Ni bilo preverjeno
+- Težavnost z živim igralcem: nivojev ni igral človek, vnose prek tipk je pošiljal avtopilot. Od novih nivojev so tako do zmage odigrani 3-1 in oba šefa; ostale je v brskalniku poganjal avtopilot ali pa so bili le pregledani. Nakup s pravo prijavo v produkciji. Pravi telefon.

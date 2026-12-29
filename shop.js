@@ -121,11 +121,23 @@ async function oziviLaneWars() {
   } catch (e) { console.warn('predogled Lane wars:', e); } finally { laneTece = false; }
 }
 
+let gnecaTece = false;
+/** Top ali tekače v kostumu nariše igra sama (games/gneca/oprema.js); slike mirujejo. */
+async function oziviGneco() {
+  if (gnecaTece) return; gnecaTece = true;
+  try {
+    const { predogled } = await import('./games/gneca/oprema.js');
+    await new Promise(r => setTimeout(r, 0));     // kartice so takrat že v strani
+    for (const c of document.querySelectorAll('canvas[data-gneca]:not([data-ok])')) { predogled(c, K.item(c.dataset.gneca)); c.dataset.ok = 1; }
+  } catch (e) { console.warn('predogled Gneče:', e); } finally { gnecaTece = false; }
+}
+
 /** Predogled predmeta za igro: skakalec z mojo opremo in tem predmetom (Smučarski skoki). */
 function gamePreview(it, big = false) {
   if (it.game === 'aluminijada') { oziviAluminijado(); return `<div class="shop-pv shop-pv--game" role="img" aria-label="Predogled: ${esc(it.name)}"><canvas data-alu="${esc(it.id)}" width="${big ? 440 : 300}" height="${big ? 264 : 180}" style="width:${big ? 220 : 150}px;height:${big ? 132 : 90}px" aria-hidden="true"></canvas></div>`; }
   if (it.game === 'alu-obramba') { oziviObrambo(); return `<div class="shop-pv shop-pv--game" role="img" aria-label="Predogled: ${esc(it.name)}"><canvas data-obr="${esc(it.id)}" width="${big ? 440 : 300}" height="${big ? 264 : 180}" style="width:${big ? 220 : 150}px;max-width:100%;aspect-ratio:5/3" aria-hidden="true"></canvas></div>`; }
   if (it.game === 'lane-wars') { oziviLaneWars(); return `<div class="shop-pv shop-pv--game" role="img" aria-label="Predogled: ${esc(it.name)}"><canvas data-lane="${esc(it.id)}" width="${big ? 440 : 300}" height="${big ? 264 : 180}" style="width:${big ? 220 : 150}px;max-width:100%;aspect-ratio:5/3" aria-hidden="true"></canvas></div>`; }
+  if (it.game === 'gneca') { oziviGneco(); return `<div class="shop-pv shop-pv--game" role="img" aria-label="Predogled: ${esc(it.name)}"><canvas data-gneca="${esc(it.id)}" width="${big ? 440 : 300}" height="${big ? 264 : 180}" style="width:${big ? 220 : 150}px;max-width:100%;aspect-ratio:5/3" aria-hidden="true"></canvas></div>`; }
   if (it.game !== 'skoki') {
     // splošen predogled: value.swatch (CSS ozadje) in value.icon (npr. teme in razkritja Herodla)
     const v = it.value || {};

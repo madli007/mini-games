@@ -1,0 +1,29 @@
+{
+  "id": "t08",
+  "name": "Ozki hodnik",
+  "set": "tovarna",
+  "theme": "tovarna",
+  "length": 66,
+  "width": 7,
+  "time": 100,
+  "towerHp": 1145,
+  "hint": "Malo prostora in vrata, ki ne čakajo.",
+  "gates": [
+    {"x":0,"z":11,"w":3.4,"op":"x","v":2},
+    {"x":-1.75,"z":24,"w":3.5,"op":"x","v":2,"cycle":{"open":2.5,"closed":2.5}},
+    {"x":1.75,"z":24,"w":3.5,"op":"x","v":2,"cycle":{"open":2.5,"closed":2.5,"phase":2.5}},
+    {"x":0,"z":40,"w":2.6,"op":"x","v":2,"move":{"amp":2,"speed":1.2}}
+  ],
+  "obstacles": [
+    {"type":"press","x":0,"z":32,"w":2.6,"d":1.8,"every":3,"phase":0.5}
+  ],
+  "turrets": [
+    {"x":-3.1,"z":18},
+    {"x":3.1,"z":46}
+  ],
+  "waves": [
+    {"t":3,"n":26,"every":3,"until":95,"grow":3.6},
+    {"t":28,"n":0,"every":8,"until":90,"grow":0,"giant":1,"hp":39}
+  ],
+  "stars": [3010,3200]
+}

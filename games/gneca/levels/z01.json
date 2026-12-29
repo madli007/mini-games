@@ -1,0 +1,26 @@
+{
+  "id": "z01",
+  "name": "Prvi led",
+  "set": "zima",
+  "theme": "zima",
+  "length": 60,
+  "width": 9,
+  "time": 100,
+  "towerHp": 1250,
+  "hint": "Na ledu tekači drsijo in se težko ustavijo.",
+  "gates": [
+    {"x":-2.25,"z":10,"w":4.5,"op":"x","v":3},
+    {"x":2.25,"z":10,"w":4.5,"op":"+","v":40},
+    {"x":-2.25,"z":31,"w":4.5,"op":"x","v":2},
+    {"x":2.25,"z":31,"w":4.5,"op":"-","v":25}
+  ],
+  "obstacles": [
+    {"type":"ice","x":0,"z":20,"w":9,"d":10}
+  ],
+  "turrets": [],
+  "waves": [
+    {"t":3,"n":60,"every":3,"until":95,"grow":9.1},
+    {"t":28,"n":0,"every":14,"until":90,"grow":0,"giant":1,"hp":52}
+  ],
+  "stars": [3110,3380]
+}

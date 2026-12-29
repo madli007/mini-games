@@ -1,0 +1,32 @@
+{
+  "id": "t09",
+  "name": "Polna izmena",
+  "set": "tovarna",
+  "theme": "tovarna",
+  "length": 66,
+  "width": 9,
+  "time": 100,
+  "towerHp": 1180,
+  "hint": "Vsi stroji delajo. Ti tudi.",
+  "gates": [
+    {"x":-2.25,"z":10,"w":4.5,"op":"x","v":2},
+    {"x":2.25,"z":10,"w":4.5,"op":"+","v":60},
+    {"x":-2.25,"z":26,"w":4.5,"op":"x","v":3,"cycle":{"open":3,"closed":2.5}},
+    {"x":2.25,"z":26,"w":4.5,"op":"x","v":2},
+    {"x":-2.25,"z":43,"w":4.5,"op":"-","v":40},
+    {"x":2.25,"z":43,"w":4.5,"op":"+","v":100}
+  ],
+  "obstacles": [
+    {"type":"belt","x":0,"z":18,"w":9,"d":5,"push":2.4,"flip":5},
+    {"type":"press","x":-2.25,"z":34,"w":4.3,"d":1.8,"every":3,"phase":0},
+    {"type":"press","x":2.25,"z":34,"w":4.3,"d":1.8,"every":3,"phase":1.5}
+  ],
+  "turrets": [
+    {"x":4.05,"z":49}
+  ],
+  "waves": [
+    {"t":3,"n":14,"every":3,"until":95,"grow":2.1},
+    {"t":20,"n":0,"every":7,"until":90,"grow":0,"giant":1,"hp":28}
+  ],
+  "stars": [2710,2990]
+}

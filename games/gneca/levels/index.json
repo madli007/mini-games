@@ -33,6 +33,40 @@
         "k09.json",
         "k10.json"
       ]
+    },
+    {
+      "id": "tovarna",
+      "name": "Tovarna",
+      "icon": "🏭",
+      "levels": [
+        "t01.json",
+        "t02.json",
+        "t03.json",
+        "t04.json",
+        "t05.json",
+        "t06.json",
+        "t07.json",
+        "t08.json",
+        "t09.json",
+        "t10.json"
+      ]
+    },
+    {
+      "id": "zima",
+      "name": "Zima",
+      "icon": "❄️",
+      "levels": [
+        "z01.json",
+        "z02.json",
+        "z03.json",
+        "z04.json",
+        "z05.json",
+        "z06.json",
+        "z07.json",
+        "z08.json",
+        "z09.json",
+        "z10.json"
+      ]
     }
   ]
 }

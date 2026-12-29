@@ -1,40 +1,45 @@
 # Gneča
 
 Mobilni »crowd« strelec: spodaj je tvoj **top**, ki strelja majhne tekače. Ti gredo skozi **vrata z množitelji**,
-se spopadejo s **sovražno hordo** in podrejo **sovražni stolp** na vrhu steze. Kampanja z 20 nivoji v dveh
-sklopih (Puščava, Kanjon s šefom), **delavnica** z nadgradnjami in **dnevni nivo** s fiksnimi nadgradnjami.
+se spopadejo s **sovražno hordo** in podrejo **sovražni stolp** na vrhu steze. Kampanja s 40 nivoji v štirih
+sklopih (Puščava, Kanjon, Tovarna, Zima; zadnji trije s šefom), topovi in kostumi v trgovini, **delavnica** z nadgradnjami in **dnevni nivo** s fiksnimi nadgradnjami.
 
-- Prompt: [`prompts/40-gneca.md`](../../prompts/40-gneca.md) (1. del). Nova sklopa in trgovina (brez multiplayerja): `prompts/44-gneca-dvoboj.md`.
+- Prompt: [`prompts/40-gneca.md`](../../prompts/40-gneca.md) (1. del), [`prompts/44-gneca-dvoboj.md`](../../prompts/44-gneca-dvoboj.md) (Tovarna, Zima, trgovina). Igra je za enega igralca.
 - Three.js **0.160.0** (importmap kot Krogla). Nebo in okolje za odseve uvozi iz `../krogla/render/sky.js`.
 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (17 modulov, 2726 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (22 modulov, 3389 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs gneca`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
 |---|---|---|---|
-| `audio.js` | 102 | WebAudio sinteza (brez datotek): strel, »pop« pri množenju, udarec, velikan, padec stolpa, fanfara, poraz. | `Audio` |
-| `autopilot.js` | 101 | preprost igralec za teste in ?demo=1. Ves čas strelja, velikana izstreli takoj, ko je merilec poln, top pa postavi na x, pri katerem bi namišljena … | `pathValue`, `createAutopilot`, `playOut` |
-| `balance.js` | 81 | vse številke igre na enem mestu (brez DOM-a). | `B`, `runnerRadius` |
+| `audio.js` | 108 | WebAudio sinteza (brez datotek): strel, »pop« pri množenju, udarec, velikan, padec stolpa, fanfara, poraz. | `Audio` |
+| `autopilot.js` | 129 | preprost igralec za teste in ?demo=1. Ves čas strelja, velikana izstreli takoj, ko je merilec poln, top pa postavi na x, pri katerem bi namišljena … | `pathValue`, `createAutopilot`, `playOut` |
+| `balance.js` | 90 | vse številke igre na enem mestu (brez DOM-a). | `B`, `runnerRadius` |
 | `daily.js` | 94 | dnevni nivo iz seeda (čista logika). | `DAILY`, `dailyLevel` |
-| `game.js` | 360 | vstop. Hub (profil, XP, dosežki, lestvica, naloge), napredek (zobniki, nadgradnje, zvezdice: shared/storage.js + hub.writeSave → Supabase tabela … | — |
+| `elements.js` | 39 | ritem elementov sklopov Tovarna in Zima kot čiste funkcije časa (trak, stiskalnica, snežna kepa, vrata z urnikom in menjavo). | `beltPush`, `pressAt`, `ballAt`, `gateOpen`, `swapIndex` |
+| `game.js` | 365 | vstop. Hub (profil, XP, dosežki, lestvica, naloge), napredek (zobniki, nadgradnje, zvezdice: shared/storage.js + hub.writeSave → Supabase tabela … | — |
 | `grid.js` | 63 | prostorska mreža (celice cell × cell) za iskanje sosedov. | `Grid` |
 | `input.js` | 90 | vnos → { tx, fire, giant } za sim.step. | `Input` |
-| `level.js` | 137 | nalaganje, privzete vrednosti in validacija nivoja (JSON v games/gneca/levels/). | `OPS`, `OP_LABEL`, `OBSTACLES`, `THEMES`, `MAX_GATES`, `gateLabel` … (+5) |
-| `render/figures.js` | 101 | lik tekača (telo kot kapsula, oči) kot InstancedMesh za vse tekače ene strani. | `Crowd` |
+| `level.js` | 157 | nalaganje, privzete vrednosti in validacija nivoja (JSON v games/gneca/levels/). | `OPS`, `OP_LABEL`, `OBSTACLES`, `THEMES`, `MAX_GATES`, `gateLabel` … (+5) |
+| `oprema.js` | 106 | videz topa in kostumi tekačev iz trgovine (samo videz; ključi = value.key v shared/cosmetics.js) in 2D predogled za trgovino. | `TOPOVI`, `KOSTUMI`, `opremaIz`, `predogled` |
+| `render/decor.js` | 104 | okolica Tovarne in Zime. | `buildDecor` |
+| `render/figures.js` | 98 | lik tekača (telo kot kapsula, oči) kot InstancedMesh za vse tekače ene strani. | `Crowd` |
 | `render/fx.js` | 90 | delci (»puf« ob spopadu, iskrice ob množenju, razbitine stolpa) kot en InstancedMesh in kratki sledi strelov stolpičev (LineSegments). | `Particles`, `Tracers` |
-| `render/lane.js` | 304 | steza, okolica, top, sovražni stolp, vrata (prosojne plošče z napisom iz canvas teksture), ovire in stolpiči. | `labelTexture`, `Tag`, `buildLane` |
-| `render/looks.js` | 30 | videz tem (nebo za krogla/render/sky.js, svetloba, barve steze in okolice). | `SIDE`, `LOOKS`, `lookFor` |
-| `render.js` | 241 | izris s Three.js 0.160.0 (CDN, importmap kot pri Krogli). | `QUALITY`, `QUALITY_ORDER`, `detectQuality`, `Renderer` |
+| `render/lane.js` | 323 | steza, okolica, top, sovražni stolp, vrata (prosojne plošče z napisom iz canvas teksture), ovire in stolpiči. | `labelTexture`, `Tag`, `buildLane` |
+| `render/looks.js` | 44 | videz tem (nebo za krogla/render/sky.js, svetloba, barve steze in okolice). | `SIDE`, `LOOKS`, `lookFor` |
+| `render/skins.js` | 96 | 3D oblike opreme iz trgovine (pokrivala in oči tekačev kot ena geometrija z barvami oglišč, oblike topa) ter ledena krona ledenih velikanov. | `hatGeometry`, `iceCrown`, `eyesGeometry`, `buildCannon` |
+| `render/stroji.js` | 116 | izris elementov Tovarne in Zime (tekoči trak, stiskalnica, led, snežna kepa) in dodatki na vratih (semafor vrat z urnikom, ledeni ovoj). | `isMachine`, `buildMachine`, `gateExtras` |
+| `render.js` | 246 | izris s Three.js 0.160.0 (CDN, importmap kot pri Krogli). | `QUALITY`, `QUALITY_ORDER`, `detectQuality`, `Renderer` |
 | `score.js` | 53 | točke in zvezdice nivoja (čista logika). | `scoreOf`, `starsOf`, `resultOf`, `gearsFor` |
-| `sim.js` | 560 | deterministična 2D simulacija (x, z), fiksen korak 60 Hz, brez DOM-a in brez Three.js. | `defaultParams`, `createState`, `step`, `hashState`, `timeLeft`, `addUnit` … (+2) |
-| `ui-game.js` | 219 | meni (zemljevid sklopov z zvezdicami, delavnica, dnevni nivo, lestvica, dosežki), HUD med igro, debug drsniki in povzetek ob koncu. | `ACH`, `renderMenu`, `levelName`, `Hud`, `debugPanel`, `resultHtml` |
+| `sim.js` | 658 | deterministična 2D simulacija (x, z), fiksen korak 60 Hz, brez DOM-a in brez Three.js. | `defaultParams`, `createState`, `step`, `hashState`, `timeLeft`, `addUnit` … (+3) |
+| `ui-game.js` | 220 | meni (zemljevid sklopov z zvezdicami, delavnica, dnevni nivo, lestvica, dosežki), HUD med igro, debug drsniki in povzetek ob koncu. | `ACH`, `renderMenu`, `levelName`, `Hud`, `debugPanel`, `resultHtml` |
 | `upgrades.js` | 100 | nadgradnje delavnice (cene in učinek na parametre simulacije) in napredek igralca (zvezdice, zobniki). | `UPGRADES`, `MAX_UPGRADES`, `NO_UPGRADES`, `upgradeCost`, `paramsFor`, `newProgress` … (+5) |
 
-**Podatki:** `levels/` (21 JSON).
-**Testi:** `tests/gneca.js` (`node tests/run-node.mjs gneca`).
+**Podatki:** `levels/` (41 JSON).
+**Testi:** `tests/gneca.js`, `tests/gneca2.js` (`node tests/run-node.mjs gneca`).
 **Orodja:** `tools/gneca-tune.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->
 
@@ -69,6 +74,11 @@ Nivo se začne ob prvem dotiku (prej stoji). V delavnici lahko vklopiš »Velika
   Sovražniki zavijejo k mojim tekačem pred sabo (`attract`), moji rahlo k njim.
 - **Ovire:** ograja (`fence`) odriva vse k bližjemu robu; valjar (`roller`) in žaga (`saw`) ubijeta moje tekače, velikan je imun.
   **Stolpiči** ob stezi streljajo na najbližjega mojega tekača; podreš jih z dotikom (tekač vzame svoj hp, velikan 10).
+- **Tovarna:** trak (`belt`) nosi like bočno, stiskalnica (`press`) v ritmu zmečka moje tekače, vrata z urnikom (`cycle`) se
+  odpirajo in zapirajo (zaprta ne učinkujejo). Šef vsakih 7 s zamenja vrata pred stolpom (`swap`).
+- **Zima:** na ledu (`ice`) liki drsijo in se manj ločujejo; snežna kepa (`snowball`) se kotali proti topu, raste in podira moje
+  tekače, velikan jo razbije. Zamrznjena vrata (`frozen`) začnejo delovati po toliko prehodih (velikan šteje za 10). **Ledeni velikan**
+  (`frost` pri valu) vrata, skozi katera gre, spet zamrzne za 12 prehodov.
 - **Stolp:** moj tekač mu vzame svoj hp, velikan 10. **Zmaga**, ko pade. **Poraz:** 5 sovražnikov pride do topa
   (sovražni velikan šteje 5) ali poteče čas.
 - **Meja:** največ `cap` (600) živih likov na stran. Nad mejo se nov tekač **združi** v najbližjega (hp se sešteje,
@@ -115,6 +125,17 @@ Ob nalaganju se vzame novejši zapis (večji `rev`), tako da napredek sledi igra
 
 - Koordinate: `x` levo–desno (0 = sredina, `|x| + w/2 + amp ≤ width/2`), `z` od topa (0) do stolpa (`length`).
 - `op`: `+` `x` `-` `/` (prikaz `+ × − ÷`). `v` celo število 1–100.
+- Dodatna polja vrat: `cycle: { open, closed, phase }` (s), `frozen: N` (prehodov do odtalitve), `swap: { every, list: [{ op, v }, …] }`
+  (prvi par = `op`, `v` vrat; ne gre skupaj s `change`).
+- Dodatne ovire (`z` je sredina, `d` globina):
+
+  | `type` | Polja |
+  |---|---|
+  | `belt` | `w`, `d`, `push` (−6 do 6, predznak = smer), `flip` (s; 0 = smer se ne obrača) |
+  | `press` | `w`, `d`, `every` (s), `duty` (delež cikla, ko je pritisnjena, do 0,7), `phase` |
+  | `ice` | `w`, `d` |
+  | `snowball` | `z` (začetek), `to` (konec), `r` → `rMax`, `speed`, `every` (velja `every × speed ≥ z − to`), `amp`, `phase` |
+- `frost: true` pri valu: velikani so ledeni (nivo ima takrat največ 31 vrat).
 - `waves`: val ob `t` s; `every` ponavlja do `until`, vsakič `grow` več tekačev; `giant`/`hp` = sovražni velikani.
 - `stars`: meji točk za 2★ in 3★ (1★ = zmaga). Validacija: `level.js` (`validateLevel`), test preveri vse nivoje.
 
@@ -128,7 +149,8 @@ Ob nalaganju se vzame novejši zapis (večji `rev`), tako da napredek sledi igra
    času na 3 seedih (38 s → 63 s, šef 80 s). Prvi trije nivoji so nato še olajšani (× 0,65 / 0,8 / 0,9), da prvi nivo
    zmaga tudi igralec, ki samo drži top na vratih ×2. (Prej je bil cilj popolni avtopilot — nivoji so bili za ljudi
    skoraj nepremagljivi.) Meje zvezdic: 2★ = max(človek, 90 % popolnega), 3★ = min(97 % z največjimi, 108 % s
-   pričakovanimi). Isti pristop uporabi za nove sklope (glej `PROGRESS.md`).
+   pričakovanimi). Tovarna in Zima sta uglašeni enako: `node tools/gneca-tune.mjs --write <id>`, šefa 1700 HP / 88 s in 2200 HP / 96 s;
+   pričakovane nadgradnje so skoraj polne, a brez širokega topa. `EASE` olajša nivoje, kjer so trije seedi ujeli rob.
 4. Preizkus v brskalniku: `?debug=1&nivo=<id>` (odpre nivo neposredno; brez `debug` je `nivo` prezrt).
 
 ## `balance.js`
@@ -160,7 +182,16 @@ v `state.p`; `?debug=1` jih spreminja z drsniki med igro.
   gumb »600 + 600«, kakovost, FPS. V konzoli `gnecaDebug.bench()` (ms izrisa in simulacije na sličico) in `gnecaDebug.advance(n)`.
 - `?demo=1` — igra avtopilot · `?offline=1` — offline način huba.
 
+## Videz (trgovina)
+
+`shared/cosmetics.js` ima reži `cannon` (8 topov) in `runner` (11 kostumov); pet predmetov odklenejo dosežki. `oprema.js` opisuje videz
+(barve, oblika topa, klobuk, oči) in riše 2D predogled za trgovino, `render/skins.js` naredi 3D. Kostum spremeni samo odtenek modre in dodatke:
+moji ostanejo modri, sovražniki rdeči. Nov predmet: vnos v `cosmetics.js` in `oprema.js`, nato `node tools/shop-sql.mjs --write` in migracija.
+Okras Tovarne in Zime (`models/`) je iz paketov Kenney; brez njega ga `render/decor.js` nariše iz osnovnih teles.
+
 ## Testi
+
+`tests/gneca2.js`: determinizem in pravila novih elementov, validacija, avtopilot čez Tovarno in Zimo, videz predmetov.
 
 `tests/gneca.js` (vključeni v `tests/tests.js`): determinizem (hash po 3000 korakih), vrata (×3 iz 10 → 30, en prehod
 na vrata, −, ÷, + z zalogo, spremenljiva, premična), spopad 1 : 1, HP velikana, škoda stolpu, meja in združevanje,

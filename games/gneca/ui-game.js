@@ -87,6 +87,7 @@ export function renderMenu(el, m, h) {
               ${cost == null ? '<span class="mg-badge mg-badge--green">MAX</span>' : `<button class="mg-btn mg-btn--small ${prog.gears >= cost ? 'mg-btn--cyan' : ''}" data-buy="${u.id}" ${prog.gears >= cost ? '' : 'disabled'}>⚙️ ${cost}</button>`}
             </div>`;
           }).join('')}
+          <a class="mg-btn mg-btn--ghost mg-btn--small mg-btn--block" style="margin-top:10px" href="../../shop.html${location.search.includes('offline') ? '?offline=1' : ''}#igre:gneca">🎨 Topovi in kostumi v trgovini</a>
           <label class="mg-check" style="margin-top:10px"><input type="checkbox" id="autoGiant" ${prog.autoGiant ? 'checked' : ''}> Velikan samodejno, ko je merilec poln</label>
           <label class="mg-field" style="margin-top:8px"><span class="mg-label">Grafika</span>
             <select class="mg-select" id="quality">${Object.entries(m.qualities).map(([k, q]) => `<option value="${k}" ${k === m.quality ? 'selected' : ''}>${esc(q.name)}</option>`).join('')}

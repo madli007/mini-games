@@ -97,7 +97,8 @@ export class Renderer {
 
   /* -------------------------------------------------------- nivo */
 
-  load(st) {
+  /** @param {any} st @param {{cannon:?Object, runner:?Object}} [gear] oprema iz trgovine (oprema.js) */
+  load(st, gear = {}) {
     this.clear();
     const L = st.L, look = this.look = lookFor(L.theme);
     this.gl.toneMappingExposure = look.exposure;
@@ -116,10 +117,10 @@ export class Renderer {
     const sc = this.sun.shadow.camera, half = Math.max(L.width, 10) * 0.9 + 4;
     sc.left = -half; sc.right = half; sc.top = Ln / 2 + 8; sc.bottom = -Ln / 2 - 8; sc.near = 1; sc.far = 120;
     sc.updateProjectionMatrix();
-    this.lane = buildLane(L, look, { shadows: this.q.shadows, decor: this.q.decor });
+    this.lane = buildLane(L, look, { shadows: this.q.shadows, decor: this.q.decor, cannonSkin: gear.cannon });
     this.scene.add(this.lane.root);
-    this.me = new Crowd(this.scene, { color: SIDE.me.color, giant: SIDE.me.giant, facing: 0, capacity: B.alloc, shadows: this.q.shadows });
-    this.en = new Crowd(this.scene, { color: SIDE.en.color, giant: SIDE.en.giant, facing: Math.PI, capacity: B.alloc, shadows: this.q.shadows });
+    this.me = new Crowd(this.scene, { color: gear.runner?.color || SIDE.me.color, giant: gear.runner?.giant || SIDE.me.giant, hat: gear.runner?.hat, eyes: gear.runner?.eyes, facing: 0, capacity: B.alloc, shadows: this.q.shadows });
+    this.en = new Crowd(this.scene, { color: SIDE.en.color, giant: SIDE.en.giant, facing: Math.PI, capacity: B.alloc, shadows: this.q.shadows, frost: L.waves.some(w => w.frost) });
     this.tags = [];
     for (let k = 0; k < MAX_TAGS; k++) { const t = new Tag(this.scene, { scale: 0.5 }); t.sp.visible = false; this.tags.push(t); }
     this.cam.x = st.cannon.x; this.cam.shake = 0;
@@ -161,6 +162,10 @@ export class Renderer {
         case 'tower': P.burst(e.x, 1 + Math.random() * 3, -st.tower.z + 1.4, e.giant ? 10 : 2, '#ffd23f', { speed: 3, up: 3, size: 1, life: 0.5 }); if (L) L.towerHit = Math.min(1, L.towerHit + (e.giant ? 1 : 0.15)); if (e.giant) this.shake(0.5); break;
         case 'zap': this.tracers.add(e.x, e.z, e.tx, e.tz); break;
         case 'turretdown': P.burst(e.x, 1, -e.z, 16, '#b8432e', { speed: 4, up: 5, size: 1.6, life: 0.9 }); this.shake(0.35); break;
+        case 'press': for (const s of [-1, 0, 1]) P.burst(e.x + s * e.w * 0.4, 0.2, -e.z + 0.9, 2, '#e8e2d6', { speed: 2.4, up: 1.4, size: 1, life: 0.4 }); this.shake(0.1); break;
+        case 'ballbreak': P.burst(e.x, 1, -e.z, 26, '#ffffff', { speed: 5, up: 5, size: 1.7, life: 0.8 }); this.shake(0.4); break;
+        case 'thaw': case 'freeze': for (const s of [-1, 0, 1]) P.burst(e.x + s * 1.2, 1, -e.z, 6, e.t === 'thaw' ? '#9fe6ff' : '#ffffff', { speed: 2.5, up: 3.5, size: 1, life: 0.7 }); break;
+        case 'gateswap': if (L?.gates[e.i]) L.gates[e.i].pulse = 1; break;
         case 'giant': this.shake(0.4); if (L) L.kick = 1; P.burst(e.x, 1, 0, 8, '#9fd0ff', { speed: 3, up: 3, size: 1.2, life: 0.5 }); break;
         case 'shot': if (L) L.kick = Math.max(L.kick || 0, 0.4); break;
         case 'win': this.shake(1.2); for (let k = 0; k < 6; k++) P.burst((Math.random() - 0.5) * 4, 2 + k, -st.tower.z, 12, k % 2 ? '#b8432e' : '#ffd23f', { speed: 6, up: 7, size: 2, life: 1.4 }); break;

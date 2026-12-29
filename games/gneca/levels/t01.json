@@ -1,0 +1,26 @@
+{
+  "id": "t01",
+  "name": "Prvi trak",
+  "set": "tovarna",
+  "theme": "tovarna",
+  "length": 60,
+  "width": 9,
+  "time": 100,
+  "towerHp": 900,
+  "hint": "Tekoči trak nosi tekače vstran. Meri malo pred cilj!",
+  "gates": [
+    {"x":-2.25,"z":11,"w":4.5,"op":"x","v":2},
+    {"x":2.25,"z":11,"w":4.5,"op":"-","v":20},
+    {"x":-2.25,"z":31,"w":4.5,"op":"/","v":2},
+    {"x":2.25,"z":31,"w":4.5,"op":"x","v":2}
+  ],
+  "obstacles": [
+    {"type":"belt","x":0,"z":20,"w":9,"d":5,"push":2}
+  ],
+  "turrets": [],
+  "waves": [
+    {"t":3,"n":18,"every":3,"until":95,"grow":2.7},
+    {"t":30,"n":0,"grow":0,"giant":1,"hp":29}
+  ],
+  "stars": [2510,2610]
+}

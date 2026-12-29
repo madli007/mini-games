@@ -608,7 +608,7 @@
   {
     "id": "gneca",
     "name": "Gneča",
-    "description": "Streljaj tekače skozi vrata ×2 in ×3, preplavi sovražno hordo in podri njihov stolp. Kampanja in dnevni nivo.",
+    "description": "Streljaj tekače skozi vrata ×2 in ×3, preplavi hordo in podri stolp. 40 nivojev od Puščave do Zime in dnevni nivo.",
     "icon": "🏃",
     "path": "games/gneca/",
     "players": { "min": 1, "max": 1 },

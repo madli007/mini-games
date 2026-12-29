@@ -1,0 +1,29 @@
+{
+  "id": "t04",
+  "name": "Sem in tja",
+  "set": "tovarna",
+  "theme": "tovarna",
+  "length": 62,
+  "width": 9,
+  "time": 100,
+  "towerHp": 1005,
+  "hint": "Prvi trak vleče levo, drugi desno.",
+  "gates": [
+    {"x":-2.25,"z":10,"w":4.5,"op":"x","v":2},
+    {"x":2.25,"z":10,"w":4.5,"op":"x","v":2},
+    {"x":-2.25,"z":27,"w":4.5,"op":"x","v":2},
+    {"x":2.25,"z":27,"w":4.5,"op":"-","v":30},
+    {"x":-2.25,"z":41,"w":4.5,"op":"/","v":2},
+    {"x":2.25,"z":41,"w":4.5,"op":"+","v":80}
+  ],
+  "obstacles": [
+    {"type":"belt","x":0,"z":18,"w":9,"d":5,"push":-2.4},
+    {"type":"belt","x":0,"z":34,"w":9,"d":5,"push":2.4}
+  ],
+  "turrets": [],
+  "waves": [
+    {"t":3,"n":20,"every":3,"until":95,"grow":2.9},
+    {"t":30,"n":0,"every":12,"until":90,"grow":0,"giant":1,"hp":30}
+  ],
+  "stars": [2400,2710]
+}

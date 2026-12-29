@@ -47,6 +47,15 @@ export const B = {
   /** Ovire: valjar in žaga ubijeta moje tekače (velikan je imun), ograja odriva. */
   obstacle: { rollerDepth: 1.0, sawRadius: 0.9 },
 
+  /** Tovarna: trak premika bočno (velikana počasneje), stiskalnica ubija, ko je pritisnjena. */
+  belt: { d: 5, push: 2.2, giant: 0.4 },
+  press: { d: 1.8, every: 3, duty: 0.35 },
+  /** Zima: na ledu je ločevanja manj, bočna hitrost pa se ohranja; kepa raste, velikan jo razbije. */
+  ice: { d: 8, sep: 0.35, grip: 1.2, bounce: 0.5 },
+  snowball: { r: 0.5, rMax: 1.3, speed: 4, every: 8 },
+  /** Zamrznjena vrata: velikan šteje za toliko prehodov; ledeni velikan jih zamrzne za `refreeze` prehodov. */
+  frost: { giantThaw: 10, refreeze: 12 },
+
   turret: { hp: 12, rate: 2, range: 6.5, radius: 0.65, damage: 1 },
 
   tower: { hp: 200, reach: 0.7 },

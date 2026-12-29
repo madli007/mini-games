@@ -1,0 +1,28 @@
+{
+  "id": "t05",
+  "name": "Nočna izmena",
+  "set": "tovarna",
+  "theme": "tovarna",
+  "length": 62,
+  "width": 9,
+  "time": 100,
+  "towerHp": 1040,
+  "hint": "Velikanom stiskalnica ne pride do živega, tekačem pa.",
+  "gates": [
+    {"x":-2.25,"z":11,"w":4.5,"op":"x","v":2},
+    {"x":2.25,"z":11,"w":4.5,"op":"+","v":50},
+    {"x":-2.25,"z":32,"w":4.5,"op":"x","v":2},
+    {"x":2.25,"z":32,"w":4.5,"op":"/","v":2}
+  ],
+  "obstacles": [
+    {"type":"press","x":0,"z":22,"w":3.4,"d":1.8,"every":2.6,"phase":0}
+  ],
+  "turrets": [
+    {"x":4.05,"z":42}
+  ],
+  "waves": [
+    {"t":3,"n":31,"every":3,"until":95,"grow":4.5},
+    {"t":15,"n":0,"every":7,"until":90,"grow":0,"giant":1,"hp":40}
+  ],
+  "stars": [3040,3220]
+}

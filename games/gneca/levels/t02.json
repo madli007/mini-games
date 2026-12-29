@@ -1,0 +1,26 @@
+{
+  "id": "t02",
+  "name": "Stiskalnici",
+  "set": "tovarna",
+  "theme": "tovarna",
+  "length": 60,
+  "width": 9,
+  "time": 100,
+  "towerHp": 935,
+  "hint": "Stiskalnica tolče v ritmu. Kadar je ena spodaj, je druga zgoraj.",
+  "gates": [
+    {"x":-2.25,"z":10,"w":4.5,"op":"x","v":2},
+    {"x":2.25,"z":10,"w":4.5,"op":"+","v":40},
+    {"x":0,"z":31,"w":3,"op":"x","v":3,"move":{"amp":2.8,"speed":1}}
+  ],
+  "obstacles": [
+    {"type":"press","x":-2.25,"z":20,"w":4.3,"d":1.8,"every":3,"phase":0},
+    {"type":"press","x":2.25,"z":20,"w":4.3,"d":1.8,"every":3,"phase":1.5}
+  ],
+  "turrets": [],
+  "waves": [
+    {"t":3,"n":23,"every":3,"until":95,"grow":3.1},
+    {"t":30,"n":0,"grow":0,"giant":1,"hp":31}
+  ],
+  "stars": [3050,3150]
+}

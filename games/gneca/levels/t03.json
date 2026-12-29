@@ -1,0 +1,24 @@
+{
+  "id": "t03",
+  "name": "Vrata z urnikom",
+  "set": "tovarna",
+  "theme": "tovarna",
+  "length": 60,
+  "width": 9,
+  "time": 100,
+  "towerHp": 970,
+  "hint": "Zaprta vrata ne delajo nič. Streljaj skozi tista, ki bodo odprta.",
+  "gates": [
+    {"x":-2.25,"z":12,"w":4.5,"op":"x","v":2,"cycle":{"open":3,"closed":3}},
+    {"x":2.25,"z":12,"w":4.5,"op":"x","v":2,"cycle":{"open":3,"closed":3,"phase":3}},
+    {"x":-2.25,"z":29,"w":4.5,"op":"x","v":3,"cycle":{"open":3,"closed":3}},
+    {"x":2.25,"z":29,"w":4.5,"op":"+","v":60}
+  ],
+  "obstacles": [],
+  "turrets": [],
+  "waves": [
+    {"t":3,"n":17,"every":3,"until":95,"grow":2.3},
+    {"t":28,"n":0,"every":12,"until":90,"grow":0,"giant":1,"hp":27}
+  ],
+  "stars": [3040,3140]
+}

@@ -6,6 +6,7 @@
    ograje, ki odrivajo, in smrtne ovire).
    ===================================================================== */
 import { B } from './balance.js';
+import { beltPush, pressAt, ballAt, gateOpen, swapIndex } from './elements.js';
 
 /**
  * Oceni, koliko tekačev ostane od 10 izstreljenih na x.
@@ -26,17 +27,32 @@ export function pathValue(st, x0) {
       const g = it.g;
       const gx = g.move ? g.x0 + g.move.amp * Math.sin(g.move.phase + arrive * g.move.speed) : g.x;
       if (Math.abs(x - gx) > g.w / 2 - 0.25) continue;
-      const v = g.v;
-      if (g.op === 'x') c *= v;
-      else if (g.op === '+') c += Math.min(g.left, c);
-      else if (g.op === '-') c -= Math.min(g.left, c);
-      else if (g.op === '/') c /= v;
+      if (g.cycle && !gateOpen(g, arrive)) continue;
+      let { op, v, left } = g;
+      if (g.swap) { const k = swapIndex(g, arrive); if (k !== g.si) { ({ op, v } = g.swap.list[k]); left = v; } }
+      const c0 = c;
+      if (op === 'x') c *= v;
+      else if (op === '+') c += Math.min(left, c);
+      else if (op === '-') c -= Math.min(left, c);
+      else if (op === '/') c /= v;
+      if (g.frozen > 0) c = Math.max(c0, c0 + (c - c0) * 0.6);     // odtajati se jih splača, a manj kot odprta
     } else {
       const o = it.o;
       if (o.type === 'fence') {
         if (Math.abs(x - o.x) < o.w / 2 + 0.3) x = o.x + (x >= o.x ? o.w / 2 + 0.4 : -o.w / 2 - 0.4);
         continue;
       }
+      if (o.type === 'ice') continue;
+      if (o.type === 'belt') {
+        const m = L.width / 2 - 0.3;
+        if (Math.abs(x - o.x) < o.w / 2) x = Math.max(-m, Math.min(m, x + beltPush(o, arrive) * o.d / p.runSpeed));
+        continue;
+      }
+      if (o.type === 'press') {
+        if (Math.abs(x - o.x) < o.w / 2 + 0.3 && [-0.5, 0, 0.5].some(k => pressAt(o, arrive + k * o.d / p.runSpeed).down)) c *= 0.35;
+        continue;
+      }
+      if (o.type === 'snowball') { if (meetsBall(o, x, t0, p.runSpeed)) c *= 0.35; continue; }
       const ox = o.amp ? o.x0 + o.amp * Math.sin(o.phase + arrive * o.speed) : o.x;
       const half = o.type === 'saw' ? o.r : o.w / 2;
       if (Math.abs(x - ox) < half + 0.5) c *= 0.35;
@@ -45,8 +61,20 @@ export function pathValue(st, x0) {
   }
   // stolpiči ob stezi: manjša kazen blizu njih
   for (const tu of st.turrets) if (tu.alive && Math.abs(x - tu.x) < 2.5) c *= 0.85;
-  void L;
   return c;
+}
+
+/** Ali tekač, izstreljen ob t0 na x, sreča kepo (v tem ali naslednjem ciklu). */
+function meetsBall(o, x, t0, v) {
+  const n0 = Math.floor((t0 + o.phase) / o.every);
+  for (let n = Math.max(0, n0); n <= n0 + 1; n++) {
+    if (n === o.broken) continue;
+    const ts = n * o.every - o.phase, t = (o.z - B.cannon.z + v * t0 + o.speed * ts) / (v + o.speed);
+    if (t < t0 || t < ts || o.z - o.speed * (t - ts) < o.to) continue;
+    const bx = o.amp ? o.x0 + o.amp * Math.sin((t + o.phase) * 0.9) : o.x;
+    if (Math.abs(x - bx) < ballAt(o, t).r + 0.4) return true;
+  }
+  return false;
 }
 
 /** Deterministični »šum« v [-1, 1] iz celega števila. */

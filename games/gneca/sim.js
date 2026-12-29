@@ -14,10 +14,12 @@
 import { B, runnerRadius } from './balance.js';
 import { Grid } from './grid.js';
 import { normalizeLevel, expandWaves } from './level.js';
+import { beltPush, pressAt, ballAt, gateOpen, swapIndex } from './elements.js';
 import { rng as seedRng } from '../../shared/util.js';
 
 const RUNNER = 0, GIANT = 1;
-export { RUNNER, GIANT };
+const FROST = 0x80000000;    // bit v en.mask: ledeni velikan (ostali biti: vrata, ki jih je že zamrznil)
+export { RUNNER, GIANT, FROST };
 
 /** Privzeti parametri (nadgradnje jih spremenijo, debug drsniki tudi). */
 export function defaultParams() {
@@ -40,7 +42,7 @@ function makeSide(alloc) {
     n: 0,
     x: new Float32Array(alloc), z: new Float32Array(alloc), r: new Float32Array(alloc),
     hp: new Float32Array(alloc), kind: new Uint8Array(alloc), mask: new Uint32Array(alloc), ph: new Float32Array(alloc),
-    fx: new Float32Array(alloc), fz: new Float32Array(alloc),
+    fx: new Float32Array(alloc), fz: new Float32Array(alloc), vx: new Float32Array(alloc),   // vx: bočna hitrost (zamah na ledu)
     spawned: 0,
   };
 }
@@ -74,8 +76,15 @@ export function createState(level, { seed = 'gneca', params = {} } = {}) {
     gates: L.gates.map((g, i) => ({
       i, bit: (1 << i) >>> 0, x0: g.x, x: g.x, z: g.z, w: g.w, d: B.gate.depth, op: g.op, v: g.v,
       move: g.move, change: g.change, passes: 0, left: g.op === '-' || g.op === '+' ? g.v : 0, acc: 0, spent: false, changed: false,
+      cycle: g.cycle, open: gateOpen(g, 0), frozen: g.frozen, swap: g.swap, si: 0,
     })),
-    obstacles: L.obstacles.map(o => ({ ...o, x0: o.x, ang: 0 })),
+    obstacles: L.obstacles.map(o => ({
+      ...o, x0: o.x, ang: 0,
+      ...(o.type === 'press' ? pressAt(o, 0) : {}),
+      // kepa: on = se kotali, zz in rr = trenutni položaj in polmer, broken = cikel, v katerem jo je velikan razbil
+      ...(o.type === 'snowball' ? { on: false, zz: o.z, rr: o.r, n: 0, broken: -1 } : {}),
+    })),
+    ice: L.obstacles.filter(o => o.type === 'ice'),
     turrets: L.turrets.map(t => ({ ...t, max: t.hp, cd: 1 / t.rate, alive: true, aimX: 0, aimZ: 0 })),
     tower: { hp: L.towerHp, max: L.towerHp, z: L.length },
     waves: expandWaves(L), wi: 0,
@@ -123,7 +132,7 @@ function spawn(st, S, x, z, hp, kind, mask, mergeInto = -1) {
   const i = S.n++;
   const r = kind === GIANT ? (S === st.me ? B.giant.radius : B.enemyGiant.radius) : runnerRadius(hp);
   S.x[i] = Math.max(-hw + r, Math.min(hw - r, x));
-  S.z[i] = z; S.r[i] = r; S.hp[i] = hp; S.kind[i] = kind; S.mask[i] = mask >>> 0;
+  S.z[i] = z; S.r[i] = r; S.hp[i] = hp; S.kind[i] = kind; S.mask[i] = mask >>> 0; S.vx[i] = 0;
   S.ph[i] = (S.spawned++ * 0.6180339) % 1;
   return i;
 }
@@ -132,7 +141,7 @@ function remove(S, i) {
   const j = --S.n;
   if (i !== j) {
     S.x[i] = S.x[j]; S.z[i] = S.z[j]; S.r[i] = S.r[j]; S.hp[i] = S.hp[j];
-    S.kind[i] = S.kind[j]; S.mask[i] = S.mask[j]; S.ph[i] = S.ph[j];
+    S.kind[i] = S.kind[j]; S.mask[i] = S.mask[j]; S.ph[i] = S.ph[j]; S.vx[i] = S.vx[j];
   }
 }
 
@@ -158,8 +167,24 @@ export function step(st, input = {}) {
   const t = st.step * dt;
 
   /* 1) gibanje vrat in ovir */
-  for (const g of st.gates) if (g.move) g.x = g.x0 + g.move.amp * Math.sin(g.move.phase + t * g.move.speed);
+  for (const g of st.gates) {
+    if (g.move) g.x = g.x0 + g.move.amp * Math.sin(g.move.phase + t * g.move.speed);
+    if (g.cycle) { const open = gateOpen(g, t); if (open !== g.open) { g.open = open; ev(st, { t: 'gateopen', i: g.i, open }); } }
+    if (g.swap) swapGate(st, g, t);
+  }
   for (const o of st.obstacles) {
+    if (o.type === 'press') {
+      const a = pressAt(o, t);
+      if (a.down && !o.down) ev(st, { t: 'press', x: o.x, z: o.z, w: o.w });
+      o.down = a.down; o.h = a.h;
+      continue;
+    }
+    if (o.type === 'snowball') {
+      const a = ballAt(o, t);
+      o.on = a.on && a.n !== o.broken; o.zz = a.z; o.rr = a.r; o.n = a.n; o.ang += dt * o.speed / a.r;
+      if (o.amp) o.x = o.x0 + o.amp * Math.sin((t + o.phase) * 0.9);
+      continue;
+    }
     if (o.amp) o.x = o.x0 + o.amp * Math.sin(o.phase + t * o.speed);
     o.ang += dt * (o.type === 'saw' ? 9 : o.type === 'roller' ? 4 : 0);
   }
@@ -178,6 +203,7 @@ export function step(st, input = {}) {
   separate(st, en, st.gridEn);
   attract(st, en, st.gridMe, -1, B.attract.enemy);
   attract(st, me, st.gridEn, 1, B.attract.mine);
+  if (st.ice.length) { slide(st, me, hw); slide(st, en, hw); }
   clash(st);
 
   /* 5) premik */
@@ -282,8 +308,8 @@ function spawnWave(st, w) {
   }
   for (let k = 0; k < w.giant; k++) {
     const x = (rand(st) - 0.5) * (L.width - 2.4);
-    spawn(st, en, Math.max(-hw + 1, Math.min(hw - 1, x)), z0, w.hp, GIANT, 0);
-    ev(st, { t: 'egiant', x });
+    spawn(st, en, Math.max(-hw + 1, Math.min(hw - 1, x)), z0, w.hp, GIANT, w.frost ? FROST : 0);
+    ev(st, { t: 'egiant', x, frost: !!w.frost });
   }
   ev(st, { t: 'wave', n: w.n, giant: w.giant });
 }
@@ -368,6 +394,29 @@ function attract(st, S, og, dir, a) {
   }
 }
 
+/* ------------------------------------------------------------ led (manj ločevanja, bočni zamah) */
+
+const inBox = (o, x, z) => Math.abs(z - o.z) <= o.d / 2 && Math.abs(x - o.x) <= o.w / 2;
+
+/** Na ledu odrivanje komaj prime, bočna hitrost pa se ohranja in odbije od roba. Velikan je pretežek, da bi drsel. */
+function slide(st, S, hw) {
+  const I = B.ice, k = Math.min(1, I.grip * B.dt);
+  for (let i = 0; i < S.n; i++) {
+    if (S.kind[i] !== GIANT) {
+      let on = false;
+      for (const o of st.ice) if (inBox(o, S.x[i], S.z[i])) { on = true; break; }
+      if (on) {
+        let v = S.vx[i] + (S.fx[i] * I.sep - S.vx[i]) * k;
+        const edge = hw - S.r[i] - 0.02;
+        if ((S.x[i] >= edge && v > 0) || (S.x[i] <= -edge && v < 0)) v *= -I.bounce;
+        S.fx[i] = v; S.fz[i] *= I.sep;
+      }
+      if (on) { S.vx[i] = S.fx[i]; continue; }
+    }
+    S.vx[i] = S.fx[i] + (S.vx[i] - S.fx[i]) * 0.85;     // zamah s traku se prenese čez rob na led
+  }
+}
+
 /* ------------------------------------------------------------ spopad (moj : sovražnik, hp proti hp) */
 
 function clash(st) {
@@ -404,7 +453,22 @@ function clash(st) {
 
 function obstacles(st) {
   const me = st.me, en = st.en;
+  const hw = st.L.width / 2;
   for (const o of st.obstacles) {
+    if (o.type === 'ice' || (o.type === 'press' && !o.down) || (o.type === 'snowball' && !o.on)) continue;
+    if (o.type === 'belt') {
+      // trak nosi obe strani in jim da zamah (led takoj za trakom)
+      const v = beltPush(o, st.step * B.dt);
+      for (const S of [me, en]) {
+        for (let i = 0; i < S.n; i++) {
+          if (S.hp[i] <= 0 || !inBox(o, S.x[i], S.z[i])) continue;
+          const vv = v * (S.kind[i] === GIANT ? B.belt.giant : 1), m = hw - S.r[i];
+          S.x[i] = Math.max(-m, Math.min(m, S.x[i] + vv * B.dt));
+          S.vx[i] = S.fx[i] + vv;
+        }
+      }
+      continue;
+    }
     if (o.type === 'fence') {
       // ograja odriva obe strani k bližjemu robu
       for (const S of [me, en]) {
@@ -418,12 +482,19 @@ function obstacles(st) {
       }
       continue;
     }
-    // valjar in žaga: smrtna za moje tekače (velikan je imun)
+    // valjar, žaga, stiskalnica in kepa so smrtni za moje tekače; velikan je imun, kepo pa razbije
     for (let i = 0; i < me.n; i++) {
-      if (me.hp[i] <= 0 || me.kind[i] === GIANT) continue;
+      if (me.hp[i] <= 0) continue;
       const r = me.r[i];
+      if (me.kind[i] === GIANT) {
+        if (o.type !== 'snowball' || (me.x[i] - o.x) ** 2 + (me.z[i] - o.zz) ** 2 >= (o.rr + r) ** 2) continue;
+        o.broken = o.n; o.on = false;
+        ev(st, { t: 'ballbreak', x: o.x, z: o.zz });
+        break;
+      }
       let hit;
-      if (o.type === 'saw') { const dx = me.x[i] - o.x, dz = me.z[i] - o.z, rr = o.r + r; hit = dx * dx + dz * dz < rr * rr; }
+      if (o.type === 'snowball') { const dx = me.x[i] - o.x, dz = me.z[i] - o.zz, rr = o.rr + r * 0.6; hit = dx * dx + dz * dz < rr * rr; }
+      else if (o.type === 'saw') { const dx = me.x[i] - o.x, dz = me.z[i] - o.z, rr = o.r + r; hit = dx * dx + dz * dz < rr * rr; }
       else hit = Math.abs(me.z[i] - o.z) < o.d / 2 + r && Math.abs(me.x[i] - o.x) < o.w / 2 + r;
       if (hit) {
         st.stats.lostObstacle += me.hp[i];
@@ -437,15 +508,31 @@ function obstacles(st) {
 /* ------------------------------------------------------------ vrata */
 
 function gates(st) {
-  const me = st.me;
+  const me = st.me, en = st.en;
+  // ledeni velikan zamrzne vrata, skozi katera stopi (vsaka enkrat)
+  for (let i = 0; i < en.n; i++) {
+    if (en.hp[i] <= 0 || en.kind[i] !== GIANT || !(en.mask[i] & FROST)) continue;
+    for (const g of st.gates) {
+      if ((en.mask[i] & g.bit) || Math.abs(en.z[i] - g.z) > g.d / 2 || Math.abs(en.x[i] - g.x) > g.w / 2 + en.r[i]) continue;
+      en.mask[i] = (en.mask[i] | g.bit) >>> 0;
+      if (g.spent) continue;
+      g.frozen = Math.max(g.frozen, B.frost.refreeze);
+      ev(st, { t: 'freeze', i: g.i, x: g.x, z: g.z });
+    }
+  }
   const n0 = me.n;   // novi tekači že imajo bit teh vrat
   for (const g of st.gates) {
-    if (g.spent) continue;
+    if (g.spent || !g.open) continue;      // zaprta vrata: tekači gredo mimo brez učinka
     const bit = g.bit, hz = g.d / 2, hwg = g.w / 2;
     for (let i = 0; i < n0; i++) {
       if (me.hp[i] <= 0 || (me.mask[i] & bit)) continue;
       if (Math.abs(me.z[i] - g.z) > hz || Math.abs(me.x[i] - g.x) > hwg) continue;
       me.mask[i] = (me.mask[i] | bit) >>> 0;
+      if (g.frozen > 0) {
+        g.frozen = Math.max(0, g.frozen - (me.kind[i] === GIANT ? B.frost.giantThaw : Math.max(1, Math.round(me.hp[i]))));
+        if (g.frozen === 0) ev(st, { t: 'thaw', i: g.i, x: g.x, z: g.z });
+        continue;
+      }
       g.passes++; st.stats.gatePasses++;
       if (me.kind[i] !== GIANT) applyGate(st, g, i);
       if (g.change && !g.changed && g.passes >= g.change.after) {
@@ -458,6 +545,15 @@ function gates(st) {
       if (g.spent) break;
     }
   }
+}
+
+/** Menjava vrat (šef Tovarne): ob času dobijo naslednji par iz seznama, zaloga se napolni. */
+function swapGate(st, g, t) {
+  const k = swapIndex(g, t);
+  if (k === g.si) return;
+  g.si = k; g.op = g.swap.list[k].op; g.v = g.swap.list[k].v;
+  g.left = g.op === '-' || g.op === '+' ? g.v : 0; g.acc = 0; g.spent = false;
+  ev(st, { t: 'gateswap', i: g.i });
 }
 
 function applyGate(st, g, i) {
@@ -542,7 +638,9 @@ export function hashState(st) {
     mix(S.n);
     for (let i = 0; i < S.n; i++) { mixF(S.x[i]); mixF(S.z[i]); mixF(S.hp[i]); mix(S.kind[i]); mix(S.mask[i]); }
   }
-  for (const g of st.gates) { mix(g.passes); mix(g.v); mix(g.left); mix(g.acc); }
+  for (const g of st.gates) { mix(g.passes); mix(g.v); mix(g.left); mix(g.acc); if (g.frozen || g.swap) { mix(g.frozen); mix(g.si); } }
+  for (const o of st.obstacles) if (o.type === 'snowball') mix(o.broken + 1);
+  if (st.ice.length) for (const S of [st.me, st.en]) for (let i = 0; i < S.n; i++) mixF(S.vx[i]);
   for (const t of st.turrets) mixF(t.hp);
   return (h >>> 0).toString(16).padStart(8, '0');
 }

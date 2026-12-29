@@ -64,6 +64,9 @@ export class Audio {
   zap() { if (this._ok('zap', 60)) this._tone(1400, 0.05, { type: 'sawtooth', vol: 0.035, slide: 0.4 }); }
   giant() { if (this._ok('giant', 200)) { this._tone(90, 0.4, { type: 'sawtooth', vol: 0.18, slide: 0.5 }); this._noise(0.3, { vol: 0.15, freq: 300 }); } }
   tower() { if (this._ok('tower', 70)) this._noise(0.1, { vol: 0.1, freq: 500, q: 3 }); }
+  press() { if (this._ok('press', 200)) { this._tone(75, 0.16, { type: 'square', vol: 0.07, slide: 0.5 }); this._noise(0.12, { vol: 0.08, freq: 1800, q: 4 }); } }
+  ice() { if (this._ok('ice', 150)) [1900, 2500, 3200].forEach((f, i) => this._tone(f, 0.12, { type: 'triangle', vol: 0.05, slide: 0.8, delay: i * 0.045 })); }
+  swap() { if (this._ok('swap', 200)) [330, 247].forEach((f, i) => this._tone(f, 0.12, { type: 'square', vol: 0.06, delay: i * 0.11 })); }
   crash() {
     if (this.muted || !this.ctx) return;
     this._noise(1.2, { vol: 0.35, freq: 220, q: 0.7 });
@@ -92,6 +95,9 @@ export class Audio {
         case 'giant': case 'egiant': this.giant(); break;
         case 'tower': this.tower(); break;
         case 'turretdown': this.crash(); break;
+        case 'press': this.press(); break;
+        case 'thaw': case 'freeze': case 'ballbreak': this.ice(); break;
+        case 'gateswap': this.swap(); break;
         case 'win': this.crash(); this.fanfare(); break;
         case 'lose': this.lose(); break;
         default: break;

@@ -13,7 +13,7 @@ import { createGame as createGostilna } from '../games/vrazja-gostilna/engine/ga
 /* Dolge simulacije (čez ~3 s), ki jih --hitro izpusti. Nov dolg test dodaj sem (izpis »Najdaljši« na koncu pomaga). */
 const SLOW = [
   'jamar 2: dnevni nivo', 'jamar 2: DRUGI LOV', 'jamar: nivoji so veljavni', 'alu 2: generator ugank', 'alu: dnevni izziv',
-  'gneca: dnevni nivo', 'svetisce: bot reši', 'patrulja: bot brez nesmrtnosti', 'arkana dvoboj: protokol', 'arkana tv: gledalec', 'herodle7: Vsiljivec — 2000',
+  'gneca: dnevni nivo', 'gneca 2: avtopilot', 'svetisce: bot reši', 'patrulja: bot brez nesmrtnosti', 'arkana dvoboj: protokol', 'arkana tv: gledalec', 'herodle7: Vsiljivec — 2000',
   'aluminijada izzivi: rešljivost', 'aluminijada izzivi: okno strela', 'aluminijada boti: 100 položajev', 'aluminijada boti: Mojster', 'aluminijada mreza dolgo', 'aluminijada mreza: odhod in osvežitev vodje med', 'aluminijada tv dolgo', 'aluminijada ozemlja: Griči', 'aluminijada ozemlja: Otoki', 'aluminijada ozemlja: Jama', 'aluminijada ozemlja: Stolpi', 'aluminijada ozemlja: Hala', 'aluminijada ozemlja: Zima', 'kazino: RTP', 'alu 3: bot proti botu',
 ];
 const args = process.argv.slice(2);

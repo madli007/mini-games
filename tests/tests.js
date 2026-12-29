@@ -62,6 +62,7 @@ import { sport3Tests } from './sport3.js';
 import { skoki4Tests } from './skoki4.js';
 import { krogla2Tests } from './krogla2.js';
 import { gnecaTests } from './gneca.js';
+import { gneca2Tests } from './gneca2.js';
 import { aluObrambaTests } from './alu-obramba.js';
 import { aluObramba2Tests } from './alu-obramba-2.js';
 import { aluObramba3Tests } from './alu-obramba-3.js';
@@ -1726,6 +1727,7 @@ krogla2Tests(test, { eq, ok });
 skoki4Tests(test, { eq, ok });
 /* ------------------------------------------------------- Gneča (tests/gneca.js) */
 gnecaTests(test, { eq, ok });
+gneca2Tests(test, { eq, ok });
 
 /* ------------------------------------------------------- Aluminijada (tests/aluminijada.js) */
 aluminijadaTests(test, { eq, ok });

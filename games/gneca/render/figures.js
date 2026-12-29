@@ -5,8 +5,9 @@
    proti kameri (vidiš jim oči).
    ===================================================================== */
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { B } from '../balance.js';
+import { FROST } from '../sim.js';
+import { eyesGeometry, hatGeometry, iceCrown } from './skins.js';
 
 /** Geometrija telesa: kapsula (dno na y = 0) z rahlo zaobljenim »nosom« naprej. */
 function bodyGeometry() {
@@ -15,28 +16,15 @@ function bodyGeometry() {
   return g;
 }
 
-/** Oči: belo + zenica, z barvami oglišč (ena geometrija, en klic risanja). */
-function eyesGeometry() {
-  const parts = [];
-  const paint = (g, c) => {
-    const col = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3);
-    for (let k = 0; k < n; k++) { a[k * 3] = col.r; a[k * 3 + 1] = col.g; a[k * 3 + 2] = col.b; }
-    g.setAttribute('color', new THREE.BufferAttribute(a, 3));
-    return g;
-  };
-  for (const s of [-1, 1]) {
-    const w = new THREE.SphereGeometry(0.065, 8, 6); w.translate(s * 0.08, 0.5, -0.165); parts.push(paint(w, '#ffffff'));
-    const p = new THREE.SphereGeometry(0.035, 6, 4); p.translate(s * 0.08, 0.5, -0.215); parts.push(paint(p, '#141420'));
-  }
-  return mergeGeometries(parts.map(g => g.toNonIndexed()));
-}
+const MAX_CROWNS = 32;
 
 export class Crowd {
   /**
    * @param {THREE.Scene} scene
-   * @param {{color:string, giant:string, facing:number, capacity:number, shadows:boolean}} o
+   * @param {{color:string, giant:string, facing:number, capacity:number, shadows:boolean, hat?:string, eyes?:string, frost?:boolean}} o
+   *   hat, eyes: kostum iz trgovine (skins.js); frost: ledeni velikani dobijo ledeno krono
    */
-  constructor(scene, { color, giant, facing, capacity, shadows }) {
+  constructor(scene, { color, giant, facing, capacity, shadows, hat = null, eyes = null, frost = false }) {
     this.capacity = capacity;
     this.facing = facing;   // 0 = stran od kamere, Math.PI = proti kameri
     this.base = new THREE.Color(color);
@@ -44,8 +32,15 @@ export class Crowd {
     this.bodyMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.55, metalness: 0.0 });
     this.eyeMat = new THREE.MeshBasicMaterial({ vertexColors: true });
     this.body = new THREE.InstancedMesh(bodyGeometry(), this.bodyMat, capacity);
-    this.eyes = new THREE.InstancedMesh(eyesGeometry(), this.eyeMat, capacity);
-    for (const m of [this.body, this.eyes]) {
+    this.eyes = new THREE.InstancedMesh(eyesGeometry(eyes), this.eyeMat, capacity);
+    this.meshes = [this.body, this.eyes];
+    const hg = hat && hatGeometry(hat);
+    this.hatMat = hg || frost ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }) : null;
+    this.hat = hg ? new THREE.InstancedMesh(hg, this.hatMat, capacity) : null;
+    this.crown = frost ? new THREE.InstancedMesh(iceCrown(), this.hatMat, MAX_CROWNS) : null;
+    if (this.hat) this.meshes.push(this.hat);
+    if (this.crown) this.meshes.push(this.crown);
+    for (const m of this.meshes) {
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       m.frustumCulled = false;
       m.count = 0;
@@ -70,7 +65,8 @@ export class Crowd {
     const n = Math.min(S.n, this.capacity);
     const m = this._m, q = this._q, e = this._e, p = this._p, s = this._s, c = this._c;
     const body = this.body.instanceMatrix.array, eyes = this.eyes.instanceMatrix.array, col = this.body.instanceColor.array;
-    const base = this.base, gc = this.giantColor;
+    const base = this.base, gc = this.giantColor, hat = this.hat?.instanceMatrix.array, crown = this.crown?.instanceMatrix.array;
+    let nc = 0;
     for (let i = 0; i < n; i++) {
       const giant = S.kind[i] === 1;
       const sc = S.r[i] / B.runner.radius * (giant ? 0.9 : 1);
@@ -83,18 +79,19 @@ export class Crowd {
       m.compose(p, q, s);
       m.toArray(body, i * 16);
       m.toArray(eyes, i * 16);
+      if (hat) m.toArray(hat, i * 16);
+      if (crown && giant && (S.mask[i] & FROST) && nc < MAX_CROWNS) m.toArray(crown, nc++ * 16);
       if (giant) c.copy(gc);
       else if (S.hp[i] > 1) c.copy(base).lerp(gc, Math.min(0.6, Math.log2(S.hp[i]) * 0.12));
       else c.copy(base);
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
     }
-    this.body.count = n; this.eyes.count = n;
-    this.body.instanceMatrix.needsUpdate = true; this.eyes.instanceMatrix.needsUpdate = true;
+    for (const q of this.meshes) { q.count = q === this.crown ? nc : n; q.instanceMatrix.needsUpdate = true; }
     this.body.instanceColor.needsUpdate = true;
   }
 
   dispose() {
-    for (const m of [this.body, this.eyes]) { m.removeFromParent(); m.geometry.dispose(); m.dispose?.(); }
-    this.bodyMat.dispose(); this.eyeMat.dispose();
+    for (const m of this.meshes) { m.removeFromParent(); m.geometry.dispose(); m.dispose?.(); }
+    this.bodyMat.dispose(); this.eyeMat.dispose(); this.hatMat?.dispose();
   }
 }

@@ -1,0 +1,32 @@
+{
+  "id": "z10",
+  "name": "Šef Zime",
+  "set": "zima",
+  "theme": "zima",
+  "length": 70,
+  "width": 9,
+  "time": 130,
+  "towerHp": 2200,
+  "boss": true,
+  "hint": "Ledeni velikani prihajajo v valovih in zmrzujejo vrata. Zdrži!",
+  "gates": [
+    {"x":-2.25,"z":11,"w":4.5,"op":"x","v":3},
+    {"x":2.25,"z":11,"w":4.5,"op":"+","v":80},
+    {"x":0,"z":25,"w":3.2,"op":"x","v":2,"move":{"amp":2.7,"speed":1}},
+    {"x":-2.25,"z":40,"w":4.5,"op":"x","v":2,"frozen":50},
+    {"x":2.25,"z":40,"w":4.5,"op":"x","v":2,"frozen":50}
+  ],
+  "obstacles": [
+    {"type":"ice","x":0,"z":33,"w":9,"d":9},
+    {"type":"snowball","x":0,"z":54,"to":6,"r":0.5,"rMax":1.3,"speed":4,"every":14,"amp":2.8}
+  ],
+  "turrets": [
+    {"x":4.05,"z":30}
+  ],
+  "waves": [
+    {"t":3,"n":47,"every":3,"until":125,"grow":6.3},
+    {"t":14,"n":0,"every":14,"until":120,"grow":0,"giant":2,"hp":66,"frost":true},
+    {"t":56,"n":0,"every":14,"until":120,"grow":0,"giant":3,"hp":88,"frost":true}
+  ],
+  "stars": [3820,4110]
+}

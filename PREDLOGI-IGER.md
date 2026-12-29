@@ -24,7 +24,7 @@ Popravki obstoječih iger in portala (pregled 21. 12. 2026): **[`POPRAVKI.md`](P
 | 16. Tarče (aim trainer) | 📝 | prompt 27 |
 | 6. Motorist (fizikalni trial) | ✅ 1.–3. del (dirka v živo, sezona, trgovina), turnirji, naključne proge | `games/motorist/` (prompti 32, 33, 34, 54, 55) |
 | 61. Kresnik (klasični 2D platformer) | 📝 | prompti 36–39 |
-| 62. Gneča (top, vrata z množitelji, horde) | 🟡 1. del ✅, 📝 2. del (Tovarna, Zima, trgovina; brez multiplayerja) | `games/gneca/` (prompt 40), prompt 44 |
+| 62. Gneča (top, vrata z množitelji, horde) | ✅ (tudi Tovarna, Zima, trgovina; brez multiplayerja) | `games/gneca/` (prompta 40 in 44) |
 | 18. Ustavi uro | ✅ | `games/ustavi-uro/` (prompt 28) |
 | 64. Adventni koledar (+ dnevnik iger) | ✅ | prompt 49 (`d2d3102`) |
 | 65. Letni povzetek | ✅ | `recap.html` (prompt 50, `965d691`) |
@@ -622,7 +622,7 @@ arhitekturo brez sprememb v `shared/`: ena mapa `games/<id>/`, čista logika v `
 
 ### Množične igre (top, vrata in horde)
 
-62. 🟡 **Gneča (top, vrata z množitelji in horde)** ★★–★★★ — 1. del ✅ [`40-gneca`](prompts/40-gneca.md) (`games/gneca/`), 2. del 📝 [`44-gneca-dvoboj`](prompts/44-gneca-dvoboj.md) (nova sklopa in trgovina; dvoboj in 2v2 opuščena 26. 12. 2026)
+62. ✅ **Gneča (top, vrata z množitelji in horde)** ★★–★★★ — 1. del ✅ [`40-gneca`](prompts/40-gneca.md) (`games/gneca/`), 2. del ✅ [`44-gneca-dvoboj`](prompts/44-gneca-dvoboj.md) (nova sklopa in trgovina; dvoboj in 2v2 opuščena 26. 12. 2026)
     - **Žanr:** mobilni »crowd« strelec. Spodaj je top, ki ga vlečeš levo in desno, in dokler držiš, strelja majhne
       tekače. Ti tečejo naprej po stezi skozi **vrata** (`+5`, `×2`, `×3`, `−10`, `÷2`), ki se lahko premikajo, in se
       zaletijo v **sovražno hordo**, ki prihaja z drugega konca (ena na ena, oba izgineta). Kdor pride do konca, ruši

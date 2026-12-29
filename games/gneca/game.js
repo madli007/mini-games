@@ -14,6 +14,7 @@ import { resultOf, gearsFor } from './score.js';
 import { createAutopilot } from './autopilot.js';
 import { dailyLevel } from './daily.js';
 import { paramsFor, newProgress, sanitizeProgress, newerProgress, buyUpgrade, recordLevel, isUnlocked } from './upgrades.js';
+import { opremaIz } from './oprema.js';
 import { Input } from './input.js';
 import { Audio } from './audio.js';
 import { renderMenu, levelName, Hud, debugPanel, resultHtml, ACH } from './ui-game.js';
@@ -152,7 +153,7 @@ async function startLevel(level, { daily = false } = {}) {
   const st = createState(level, { seed: 'gneca:' + seed, params: { ...paramsFor(up), autoGiant: prog.autoGiant } });
   run = { st, level, daily, seed, started: false, paused: false, ended: false, acc: 0, ap: DEMO ? createAutopilot() : null };
   renderer.resize();
-  renderer.load(st);
+  renderer.load(st, opremaIz(hub.profile?.equipped));
   input.reset(0);
   hud.last = {};
   hud.setLevel(daily ? '📅 Dnevni' : levelName(sets, level.id).split(' ')[0]);
@@ -249,7 +250,9 @@ function tick(t) {
     renderer.events(st, st.events);
     audio.events(st.events);
     for (const e of st.events) {
-      if (e.t === 'egiant') banner('Sovražni velikan!', 1800);
+      if (e.t === 'egiant') banner(e.frost ? 'Ledeni velikan! Zamrznil bo vrata.' : 'Sovražni velikan!', 1800);
+      else if (e.t === 'gateswap') banner('Šef je zamenjal vrata!', 1300);
+      else if (e.t === 'thaw') banner('Vrata so odtajana!', 1300);
       else if (e.t === 'gatechange') banner('Vrata so se spremenila!', 1500);
     }
     st.events.length = 0;
@@ -320,7 +323,9 @@ async function finish(r) {
   if (won && stats.lostMinus === 0) unlock('brez-izgub');
   if (won && stats.towerRunner === 0 && stats.towerGiant > 0) unlock('velikan');
   if (sets[0].levels.every(L => (prog.levels[L.id]?.stars || 0) >= 3)) unlock('puscava');
-  if (won && r.level.boss) unlock('sef');
+  if (won && r.level.boss && r.level.set === 'kanjon') unlock('sef');
+  if (won && r.level.boss && r.level.set === 'tovarna') unlock('tovarna');
+  if (won && r.level.boss && r.level.set === 'zima') unlock('zima');
   if (r.daily && res.stars >= 3) unlock('dnevni-3');
 
   // kovanci, naloge

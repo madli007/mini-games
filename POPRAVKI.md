@@ -121,7 +121,8 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
   | 5 | ⬜ | Krogla, Rušilec, Dirka, Frnikole in Motorist skupaj | skupen izris, lastni shaderji in `GTAOPass`; tveganje je največje | veliko (2–3 prompti) |
 
   - Do koraka 5 datotek v `games/krogla/render/` ne nadgrajuj in ne premikaj: kar rabita Gneča in Skoki, prekopiraj v `shared/gfx/`.
-  - Prompt 44 (nova sklopa Gneče) šele po koraku 1, da se okolje ne dela dvakrat. Prompt 31 (fizika Skokov) ne hkrati s korakom 2.
+  - Prompt 44 (nova sklopa Gneče) je narejen pred korakom 1 (29. 12. 2026): prenova okolja (G2) naj zajame tudi Tovarno in Zimo
+    (`render/decor.js`, `render/looks.js`). Prompt 31 (fizika Skokov) ne hkrati s korakom 2.
   - Vsak korak: primerjava slik (spodaj), meritev sličic na sekundo pred in po, konzola brez napak, fizika in rekordi nespremenjeni.
   - **Primerjava slik je obvezna** (želja uporabnika, 28. 12. 2026):
     1. **Pred prvo spremembo** posnemi 4–6 prizorov na igro (meni, značilna igra, najbolj prazen in najzahtevnejši prizor) v

@@ -182,11 +182,11 @@ export const CATALOG = [
    ===================================================================== */
 
 /** Sloti po igrah (vrstni red = podzavihki v trgovini). */
-export const GAME_SLOTS = { skoki: ['suit', 'helmet', 'skis', 'flag'], herodle: ['theme', 'reveal'], patrulja: ['plane', 'trail', 'loop'], kolo: ['wheel', 'outfit', 'trail'], motorist: ['bike', 'helmet', 'suit', 'trail'], jamar: ['outfit', 'club', 'trail'], arkana: ['back', 'mat', 'sleeve'], 'optikova-hisa': ['drzalo'], aluminijada: ['helmet', 'trophy'], 'lane-wars': ['prapor', 'doba'], 'alu-obramba': ['vilicar', 'stroji', 'izstrelki', 'tla', 'zastava'] };
-export const GAME_NAMES = { skoki: 'Smučarski skoki', herodle: 'Herodle', patrulja: 'Letalska patrulja', kolo: 'Kamnito kolo', motorist: 'Motorist', jamar: 'Jamar', arkana: 'Arkana', 'optikova-hisa': 'Optikova hiša', aluminijada: 'Aluminijada', 'lane-wars': 'Lane wars', 'alu-obramba': 'Alu obramba' };
-export const GAME_ICONS = { skoki: '🎿', herodle: '🦸', patrulja: '✈️', kolo: '🪨', motorist: '🏍️', jamar: '🍖', arkana: '🌙', 'optikova-hisa': '🔎', aluminijada: '🚀', 'lane-wars': '🏹', 'alu-obramba': '🏭' };
-export const GAME_SLOT_LABEL = { suit: 'Dresi', helmet: 'Čelade', skis: 'Smuči', flag: 'Zastavice', theme: 'Teme', reveal: 'Razkritja', plane: 'Letala', trail: 'Sledi', loop: 'Salti', wheel: 'Kolesa', outfit: 'Krzna', bike: 'Motorji', club: 'Kiji', back: 'Hrbtišča', mat: 'Podlage', sleeve: 'Ovitki', drzalo: 'Držala', trophy: 'Pokali', prapor: 'Praporji', doba: 'Nova doba', vilicar: 'Viličarji', stroji: 'Sloj strojev', izstrelki: 'Izstrelki', tla: 'Tla', zastava: 'Zastave' };
-export const GAME_SLOT_ONE = { suit: 'dres', helmet: 'čelada', skis: 'smuči', flag: 'zastavica', theme: 'tema', reveal: 'razkritje', plane: 'letalo', trail: 'sled', loop: 'salto', wheel: 'kolo', outfit: 'krzno', bike: 'motor', club: 'kij', back: 'hrbtišče', mat: 'podlaga', sleeve: 'ovitek', drzalo: 'držalo', trophy: 'pokal', prapor: 'prapor', doba: 'učinek nove dobe', vilicar: 'viličar', stroji: 'sloj strojev', izstrelki: 'sled izstrelkov', tla: 'tla', zastava: 'zastava' };
+export const GAME_SLOTS = { skoki: ['suit', 'helmet', 'skis', 'flag'], herodle: ['theme', 'reveal'], patrulja: ['plane', 'trail', 'loop'], kolo: ['wheel', 'outfit', 'trail'], motorist: ['bike', 'helmet', 'suit', 'trail'], jamar: ['outfit', 'club', 'trail'], arkana: ['back', 'mat', 'sleeve'], 'optikova-hisa': ['drzalo'], aluminijada: ['helmet', 'trophy'], 'lane-wars': ['prapor', 'doba'], 'alu-obramba': ['vilicar', 'stroji', 'izstrelki', 'tla', 'zastava'], gneca: ['cannon', 'runner'] };
+export const GAME_NAMES = { skoki: 'Smučarski skoki', herodle: 'Herodle', patrulja: 'Letalska patrulja', kolo: 'Kamnito kolo', motorist: 'Motorist', jamar: 'Jamar', arkana: 'Arkana', 'optikova-hisa': 'Optikova hiša', aluminijada: 'Aluminijada', 'lane-wars': 'Lane wars', 'alu-obramba': 'Alu obramba', gneca: 'Gneča' };
+export const GAME_ICONS = { skoki: '🎿', herodle: '🦸', patrulja: '✈️', kolo: '🪨', motorist: '🏍️', jamar: '🍖', arkana: '🌙', 'optikova-hisa': '🔎', aluminijada: '🚀', 'lane-wars': '🏹', 'alu-obramba': '🏭', gneca: '🏃' };
+export const GAME_SLOT_LABEL = { suit: 'Dresi', helmet: 'Čelade', skis: 'Smuči', flag: 'Zastavice', theme: 'Teme', reveal: 'Razkritja', plane: 'Letala', trail: 'Sledi', loop: 'Salti', wheel: 'Kolesa', outfit: 'Krzna', bike: 'Motorji', club: 'Kiji', back: 'Hrbtišča', mat: 'Podlage', sleeve: 'Ovitki', drzalo: 'Držala', trophy: 'Pokali', prapor: 'Praporji', doba: 'Nova doba', vilicar: 'Viličarji', stroji: 'Sloj strojev', izstrelki: 'Izstrelki', tla: 'Tla', zastava: 'Zastave', cannon: 'Topovi', runner: 'Kostumi' };
+export const GAME_SLOT_ONE = { suit: 'dres', helmet: 'čelada', skis: 'smuči', flag: 'zastavica', theme: 'tema', reveal: 'razkritje', plane: 'letalo', trail: 'sled', loop: 'salto', wheel: 'kolo', outfit: 'krzno', bike: 'motor', club: 'kij', back: 'hrbtišče', mat: 'podlaga', sleeve: 'ovitek', drzalo: 'držalo', trophy: 'pokal', prapor: 'prapor', doba: 'učinek nove dobe', vilicar: 'viličar', stroji: 'sloj strojev', izstrelki: 'sled izstrelkov', tla: 'tla', zastava: 'zastava', cannon: 'top', runner: 'kostum' };
 
 const sk = (slot, key, name, desc, rarity, price, unlock, value) => ({ id: `skoki-${slot}-${key}`, kind: 'game', game: 'skoki', slot, name, desc, rarity, price, unlock, value });
 const ACH = a => ({ achievement: 'skoki:' + a });
@@ -202,6 +202,8 @@ const al = (slot, key, name, desc, rarity, price, unlock, icon, anim) => ({ id: 
 const lw = (slot, key, name, desc, rarity, price, unlock, icon, anim) => ({ id: `lane-wars-${slot}-${key}`, kind: 'game', game: 'lane-wars', slot, name, desc, rarity, price, unlock, value: { key, icon }, ...(anim ? { anim } : {}) });
 const ao = (slot, key, name, desc, rarity, price, unlock, icon, value, anim) => ({ id: `alu-obramba-${slot}-${key}`, kind: 'game', game: 'alu-obramba', slot, name, desc, rarity, price, unlock, value: { key, icon, ...value }, ...(anim ? { anim } : {}) });
 const AO_ACH = a => ({ achievement: 'alu-obramba:' + a });
+const gn = (slot, key, name, desc, rarity, price, unlock, icon) => ({ id: `gneca-${slot}-${key}`, kind: 'game', game: 'gneca', slot, name, desc, rarity, price, unlock, value: { key, icon } });
+const GN_ACH = a => ({ achievement: 'gneca:' + a });
 const AL_ACH = a => ({ achievement: 'aluminijada:' + a });
 const JA_ACH = a => ({ achievement: 'jamar:' + a });
 /** Arkana: value.key izbere risbo hrbtišča (ui/card.js BACKS) oz. razred podlage/ovitka (.ak-mat--key, .ak-sl--key v game.css).
@@ -434,6 +436,26 @@ export const GAME_ITEMS = [
   ao('zastava', 'malica', 'Malica', 'Ko visi, se ne dela. Zato visi redko.', R, 220, null, '🥪', { colors: ['#e0503f', '#ffffff', '#e0503f'], sign: '🥪' }, true),
   ao('zastava', 'nacrt', 'Risarjeva zastava', 'Dosežek: objavi svoj nivo.', C, 0, AO_ACH('urednik'), '📐', { colors: ['#4d8fd6'], sign: '📐' }, true),
   ao('zastava', 'mavrica', 'Zastava skupnosti', 'Dosežek: ubrani 10 nivojev drugih igralcev.', R, 0, AO_ACH('skupnost-10'), '🌈', { colors: ['#e0503f', '#f28f32', '#f2d432', '#3fae6a', '#3f8fe0', '#9566d6'] }, true),
+  // Gneča — top in kostum tekačev: { key, icon }, barve in risbe v games/gneca/oprema.js, 3D v render/skins.js (samo videz; tekači ostanejo modri)
+  gn('cannon', 'sliva', 'Slivov top', 'Vijoličen in zrel za strel.', C, 60, null, '🟣'),
+  gn('cannon', 'limeta', 'Top limeta', 'Kislo zelen. Sovražniki se namrdnejo.', C, 80, null, '🟢'),
+  gn('cannon', 'sod', 'Sodarski top', 'Hrastove doge, železni obroči, nič puščanja.', C, 120, null, '🛢️'),
+  gn('cannon', 'kornet', 'Kornet', 'Jagodna kepica na vrhu. Tekači pridejo ven malo lepljivi.', R, 260, null, '🍦'),
+  gn('cannon', 'raketa', 'Raketni top', 'S krilci in oknom. Leti ne, pokaže pa se.', R, 320, null, '🚀'),
+  gn('cannon', 'zlat', 'Zlati top', 'Strelja enako. Sveti se pa bolj.', E, 750, null, '🏆'),
+  gn('cannon', 'parni', 'Parni top', 'Dosežek: premagaj šefa Tovarne. Sestavljen iz njegovih kotlov.', R, 0, GN_ACH('tovarna'), '🏭'),
+  gn('cannon', 'ledeni', 'Ledeni top', 'Dosežek: premagaj šefa Zime. Ne taja se niti v puščavi.', E, 0, GN_ACH('zima'), '🧊'),
+  gn('runner', 'slamnik', 'Slamniki', 'Za tek po puščavi ob poldnevu.', C, 80, null, '👒'),
+  gn('runner', 'cof', 'Kape s cofom', 'Vsak cof poskakuje po svoje.', C, 100, null, '🧶'),
+  gn('runner', 'ocala', 'Sončna očala', 'Šeststo tekačev, vsi preveč kul.', C, 130, null, '😎'),
+  gn('runner', 'celada', 'Gradbene čelade', 'Na gradbišču velja red, na stezi pa čelada.', R, 240, null, '👷'),
+  gn('runner', 'kiklop', 'Kiklopi', 'Eno oko, en cilj: stolp.', R, 280, null, '👁️'),
+  gn('runner', 'cilinder', 'Cilindri', 'Gospodje gredo na stolp.', R, 320, null, '🎩'),
+  gn('runner', 'gusar', 'Gusarji', 'Klobuk, preveza in nič spoštovanja do vrat.', E, 600, null, '🏴‍☠️'),
+  gn('runner', 'krona', 'Kronana gneča', 'Kjer so vsi kralji, ni nihče na čelu.', E, 800, null, '👑'),
+  gn('runner', 'kavboj', 'Kavboji', 'Dosežek: vse zvezdice v sklopu Puščava.', R, 0, GN_ACH('puscava'), '🤠'),
+  gn('runner', 'mojster', 'Mojstri izmene', 'Dosežek: zmagaj nivo brez izgub v − in ÷. Bela čelada, temna očala.', R, 0, GN_ACH('brez-izgub'), '🦺'),
+  gn('runner', 'snezak', 'Smučarji', 'Dosežek: premagaj šefa Zime. Naušniki in smučarska očala.', E, 0, GN_ACH('zima'), '🎿'),
 ];
 /* eslint-enable max-len */
 

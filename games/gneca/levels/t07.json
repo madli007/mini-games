@@ -1,0 +1,27 @@
+{
+  "id": "t07",
+  "name": "Valjarna",
+  "set": "tovarna",
+  "theme": "tovarna",
+  "length": 64,
+  "width": 9,
+  "time": 100,
+  "towerHp": 1110,
+  "hint": "Najprej valjar, nato stiskalnici. Ujemi ritem!",
+  "gates": [
+    {"x":-2.25,"z":9,"w":4.5,"op":"x","v":3},
+    {"x":2.25,"z":9,"w":4.5,"op":"+","v":60},
+    {"x":0,"z":25,"w":3,"op":"x","v":2,"move":{"amp":2.8,"speed":1.1}}
+  ],
+  "obstacles": [
+    {"type":"roller","x":0,"z":16,"w":2.6,"amp":3,"speed":1},
+    {"type":"press","x":-2.25,"z":34,"w":4.3,"d":1.8,"every":3,"phase":0},
+    {"type":"press","x":2.25,"z":34,"w":4.3,"d":1.8,"every":3,"phase":1.5}
+  ],
+  "turrets": [],
+  "waves": [
+    {"t":3,"n":4,"every":3,"until":95,"grow":0.5},
+    {"t":25,"n":0,"every":9,"until":90,"grow":0,"giant":1,"hp":13}
+  ],
+  "stars": [2430,2830]
+}

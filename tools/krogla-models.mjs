@@ -6,15 +6,19 @@
 
    Raba: node tools/krogla-models.mjs <mapa z razširjenimi zipi: castle, factory, food, holiday, nature, survival>
          node tools/krogla-models.mjs <mapa z razširjenimi zipi: nature, factory, racing> --game=motorist
+         node tools/krogla-models.mjs <mapa z razširjenimi zipi: factory, holiday> --game=gneca
    ===================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
-const GAME = process.argv.includes('--game=motorist') ? 'motorist' : 'krogla';
+const GAME = ['motorist', 'gneca'].find(g => process.argv.includes('--game=' + g)) || 'krogla';
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), `../games/${GAME}/models`);
-const KITS = GAME === 'motorist' ? {
+const KITS = GAME === 'gneca' ? {
+  factory: ['hopper-high-round', 'hopper-high-square', 'machine', 'machine-window', 'crane', 'structure-yellow-tall', 'pipe-large-long', 'pipe-large-valve', 'box-large', 'box-small', 'cog-a', 'robot-arm-a', 'cone', 'warning-orange'],
+  holiday: ['tree-snow-a', 'tree-snow-b', 'tree-snow-c', 'snowman-hat', 'rocks-small', 'rocks-medium', 'snow-pile', 'lantern', 'sled', 'reindeer'],
+} : GAME === 'motorist' ? {
   nature: ['tree_default', 'tree_oak', 'tree_pineTallA', 'tree_pineRoundA', 'tree_pineDefaultB', 'rock_largeA', 'rock_largeC', 'rock_tallA', 'rock_tallC', 'rock_smallA', 'plant_bush', 'grass_large', 'log', 'log_stackLarge', 'stump_old', 'cliff_block_rock'],
   factory: ['crane', 'structure-yellow-tall', 'structure-tall', 'hopper-high-round', 'hopper-high-square', 'machine', 'pipe-large-long', 'box-large', 'cone', 'warning-orange', 'robot-arm-a', 'screen-wide', 'cog-a', 'catwalk-straight'],
   racing: ['barrierRed', 'barrierWhite', 'lightPostModern', 'bannerTowerRed', 'overhead', 'pylon', 'grandStand'],

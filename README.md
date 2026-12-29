@@ -20,8 +20,8 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   dvoboj za 2–10 igralcev v živo s TV pogledom), **Ustavi uro** (štoparica, ki izgine: dnevni izziv s 7 modifikatorji, dvoboj, Zadnji stoji),
   **Dirka frnikol**, **Smučarski skoki** (2,5D, deterministična fizika, 3 skakalnice, prava pravila
   točkovanja, veter, trening z ghosti in rekord skakalnice), **Gneča** (3D »crowd« strelec: top, vrata ×2/×3/−/÷, horde,
-  velikani in stolp; 20 nivojev v dveh sklopih s šefom, delavnica z nadgradnjami, dnevni nivo s fiksnimi nadgradnjami;
-  napredek se shranjuje online prek `hub.writeSave`), **Kazino** (avtomati za žetone brez pravega denarja, samo s povezavo:
+  velikani in stolp; 40 nivojev v štirih sklopih s tremi šefi, tudi Tovarna in Zima, delavnica z nadgradnjami, dnevni nivo s fiksnimi nadgradnjami;
+  topovi in kostumi v trgovini; napredek se shranjuje online prek `hub.writeSave`), **Kazino** (avtomati za žetone brez pravega denarja, samo s povezavo:
   »Zlatorogov zaklad« z brezplačnimi vrtljaji, bonusom z izbiro in skupnim jackpotom, izid izračuna strežnik), **Motorist** (fizikalni
   trial s strani: 27 prog v 5 sklopih, razcepi poti A/B/C, medalje, ghosti, dnevna proga, urejevalnik, proge skupnosti, proga tedna, turnirji s tedenskim pokalom, generator naključnih prog s preverjanjem z botom, dirka v živo do 10 igralcev s serijo treh prog in TV pogledom, mesečna sezona in oprema motorja v trgovini), **Pot v svetišče** (sedem
   preizkušenj v slogu C64: kopja, stopnice, most, reka, dvorišče, hodnik pasti in vrata mask; krogi, življenja, dnevni pohod,
@@ -173,7 +173,7 @@ games/optikova-hisa/                      Optikova hiša (engine/ splošen motor
 games/herodle/                            Herodle (heroes.js, hints.js, logic.js, daily.js, duel/ dvoboj · README.md)
 games/pinball/                            pinball: motor (src/engine/) + Alu miza (src/tables/alu/) · README.md
 games/bozicni-pinball/                    Božični pinball: miza v table/, uvaža motor iz ../pinball/src/engine/ · README.md
-games/gneca/                              Gneča (sim, grid, level, daily, score, autopilot, upgrades, render/ · levels/*.json · README.md)
+games/gneca/                              Gneča (sim, elements, grid, level, daily, score, autopilot, upgrades, oprema, render/ · levels/*.json, models/ · README.md)
 games/kazino/                             Kazino (engine, machines, render, sounds · README.md), samo s povezavo
 games/svetisce/                           Pot v svetišče (run, trials/<id>.js + .draw.js, engine, bot, replay, audio · README.md)
 games/patrulja/                           Letalska patrulja (sim, levels/, bosses/, bot, replay, net/coop/mp — co-op in tekme v živo, skins · README.md)

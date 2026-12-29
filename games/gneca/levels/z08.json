@@ -1,0 +1,29 @@
+{
+  "id": "z08",
+  "name": "Ledena brv",
+  "set": "zima",
+  "theme": "zima",
+  "length": 68,
+  "width": 6.5,
+  "time": 100,
+  "towerHp": 1495,
+  "hint": "Ozko in spolzko. Ne sili na rob.",
+  "gates": [
+    {"x":0,"z":11,"w":2.8,"op":"x","v":2},
+    {"x":0,"z":29,"w":2.6,"op":"x","v":2,"move":{"amp":1.9,"speed":1.1}},
+    {"x":-1.6,"z":41,"w":3.2,"op":"x","v":2,"frozen":40},
+    {"x":1.6,"z":41,"w":3.2,"op":"+","v":60}
+  ],
+  "obstacles": [
+    {"type":"ice","x":0,"z":20,"w":6.5,"d":12},
+    {"type":"snowball","x":0,"z":50,"to":5,"r":0.5,"rMax":1.1,"speed":4,"every":13,"amp":1.8}
+  ],
+  "turrets": [
+    {"x":2.9,"z":35}
+  ],
+  "waves": [
+    {"t":3,"n":30,"every":3,"until":95,"grow":4.2},
+    {"t":26,"n":0,"every":8,"until":90,"grow":0,"giant":1,"hp":44}
+  ],
+  "stars": [2950,3240]
+}

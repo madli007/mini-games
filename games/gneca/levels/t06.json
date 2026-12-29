@@ -1,0 +1,29 @@
+{
+  "id": "t06",
+  "name": "Trak si premisli",
+  "set": "tovarna",
+  "theme": "tovarna",
+  "length": 62,
+  "width": 9,
+  "time": 100,
+  "towerHp": 1075,
+  "hint": "Trak na štiri sekunde obrne smer.",
+  "gates": [
+    {"x":-2.25,"z":10,"w":4.5,"op":"x","v":2},
+    {"x":2.25,"z":10,"w":4.5,"op":"x","v":2},
+    {"x":-3,"z":28,"w":2.8,"op":"x","v":3},
+    {"x":0,"z":28,"w":2.8,"op":"-","v":40},
+    {"x":3,"z":28,"w":2.8,"op":"x","v":2}
+  ],
+  "obstacles": [
+    {"type":"belt","x":0,"z":19,"w":9,"d":5,"push":2.6,"flip":4}
+  ],
+  "turrets": [
+    {"x":-4.05,"z":40}
+  ],
+  "waves": [
+    {"t":3,"n":43,"every":3,"until":95,"grow":6.3},
+    {"t":28,"n":0,"every":10,"until":90,"grow":0,"giant":1,"hp":42}
+  ],
+  "stars": [3140,3240]
+}

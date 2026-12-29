@@ -158,27 +158,26 @@ export function gnecaTests(test, { eq, ok }) {
     eq(UP.newerProgress(older, newer), newer);
   });
 
-  test('gneca: vsi nivoji kampanje so veljavni (20 v dveh sklopih)', ctx => {
+  test('gneca: vsi nivoji kampanje so veljavni (40 v štirih sklopih)', ctx => {
     const L = ctx.gnecaLevels;
-    eq(L.length, 20);
-    eq(L.filter(l => l.set === 'puscava').length, 10);
-    eq(L.filter(l => l.set === 'kanjon').length, 10);
-    ok(L[L.length - 1].boss, 'zadnji nivo je šef');
+    eq(L.length, 40);
+    for (const s of ['puscava', 'kanjon', 'tovarna', 'zima']) eq(L.filter(l => l.set === s).length, 10, s);
+    eq(L.filter(l => l.boss).map(l => l.id), ['k10', 't10', 'z10'], 'šefi');
     for (const l of L) {
       const e = validateLevel(l);
       ok(!e.length, l.id + ': ' + e.join('; '));
       ok(expandWaves(normalizeLevel(l)).length > 0, l.id + ': valovi');
     }
-    eq(new Set(L.map(l => l.id)).size, 20, 'enolični id-ji');
+    eq(new Set(L.map(l => l.id)).size, 40, 'enolični id-ji');
     // validacija ujame napake
     ok(validateLevel({ id: 'x', gates: [{ x: 4, z: 10, w: 4, op: 'x', v: 2 }], waves: [{ t: 1, n: 1 }], stars: [1, 2] }).some(e => /rob/.test(e)));
     ok(validateLevel({ id: 'x', gates: [{ x: 0, z: 10, w: 4, op: '*', v: 2 }], waves: [], stars: [2, 1] }).length >= 3);
   });
 
-  test('gneca: autopilot zmaga vse nivoje kampanje z največjimi nadgradnjami (in prvi brez)', ctx => {
+  test('gneca: autopilot zmaga nivoje Puščave in Kanjona z največjimi nadgradnjami (in prvi brez)', ctx => {
     const params = UP.paramsFor(UP.MAX_UPGRADES);
     const lost = [];
-    for (const l of ctx.gnecaLevels) {
+    for (const l of ctx.gnecaLevels.filter(l => ['puscava', 'kanjon'].includes(l.set))) {      // Tovarna in Zima: tests/gneca2.js
       const st = playAuto(l, params);
       if (!st.over.won) lost.push(l.id + ':' + st.over.reason);
     }

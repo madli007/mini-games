@@ -421,6 +421,8 @@ export const ACHIEVEMENTS = [
     ['prvi-stolp', 'Prvi stolp', '🏰', 'Končaj prvi nivo.', 'napredek'],
     ['puscava', 'Gospodar puščave', '🏜️', 'Vse zvezdice v sklopu Puščava.', 'napredek'],
     ['sef', 'Šef je padel', '👑', 'Premagaj šefa Kanjona.', 'napredek'],
+    ['tovarna', 'Konec izmene', '🏭', 'Premagaj šefa Tovarne.', 'napredek'],
+    ['zima', 'Odjuga', '❄️', 'Premagaj šefa Zime.', 'napredek'],
     ['tisoc', 'Tisoč', '🌊', 'Imej 1000 tekačev hkrati (z združenimi vred).', 'mojstrstvo'],
     ['brez-izgub', 'Brez izgub', '🛡️', 'Zmagaj nivo, ne da bi tekač šel skozi vrata − ali ÷.', 'mojstrstvo'],
     ['velikan', 'Velikanski udarec', '🗿', 'Podri stolp samo z velikani.', 'mojstrstvo'],

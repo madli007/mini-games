@@ -1,0 +1,25 @@
+{
+  "id": "z03",
+  "name": "Snežna kepa",
+  "set": "zima",
+  "theme": "zima",
+  "length": 62,
+  "width": 9,
+  "time": 100,
+  "towerHp": 1320,
+  "hint": "Kepa se kotali proti tebi in raste. Velikan jo razbije.",
+  "gates": [
+    {"x":-2.25,"z":12,"w":4.5,"op":"x","v":2},
+    {"x":2.25,"z":12,"w":4.5,"op":"x","v":2},
+    {"x":0,"z":29,"w":3.2,"op":"x","v":3}
+  ],
+  "obstacles": [
+    {"type":"snowball","x":0,"z":44,"to":5,"r":0.5,"rMax":1.3,"speed":4,"every":11,"amp":2.8}
+  ],
+  "turrets": [],
+  "waves": [
+    {"t":3,"n":51,"every":3,"until":95,"grow":7},
+    {"t":28,"n":0,"every":12,"until":90,"grow":0,"giant":1,"hp":46}
+  ],
+  "stars": [3100,3460]
+}
