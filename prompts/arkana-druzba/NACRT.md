@@ -23,8 +23,8 @@ Za igro brez TV-ja serija doda draft, zgodbe kart iz izročila ter glasbo in gla
 | 01 | [99 · TV način](01-tv.md) | TV kot miza + gledalci, telefon kot krmilnik | [104](../104-gost.md) ✅ (gost in TV naprava v hubu) | dvoboj 1v1 in 2v2 na TV-ju, gledalci s kodo, roke skrite, telefon v načinu krmilnika | ✅ | 09a8da6 |
 | 02 | [100 · Turnirski večer](02-vecer.md) | turnir 3–10 igralcev z lastnimi decki, TV kot semafor | 01 | krožni / izločanje / švicarski, vzporedni dvoboji, finale na TV-ju, lestvica večera | ✅ | 66e8a5a |
 | 03 | [101 · Draft](03-draft.md) | »vzemi in podaj« iz paketkov, nato dvoboji | — (idealno po 01) | vadbeni draft offline z boti, draft v sobi 2–8 online, TV pokaže mizo drafta | ✅ | 037ab66 |
-| 04 | [102 · Zgodbe kart](04-zgodbe.md) | izročilo za vsako legendarno karto + ilustracija | — | zgodbe v albumu in pregledu karte, odklep z igranjem, slike Codexa z rezervo | ⬜ | |
-| 05 | [103 · Glasba in glasovi](05-zvok.md) | glasbena podlaga po elementih, vzkliki botov, odzivni zvoki | — (idealno po 01) | glasba v dvoboju in meniju, stopnjevanje v napetih trenutkih, vzkliki, nastavitve glasnosti | ⬜ | |
+| 04 | [102 · Zgodbe kart](04-zgodbe.md) | izročilo za vsako legendarno karto + ilustracija | — | zgodbe v albumu in pregledu karte, odklep z igranjem, slike Codexa z rezervo | ✅ | 027ec1d |
+| 05 | [103 · Glasba in glasovi](05-zvok.md) | glasbena podlaga po elementih, vzkliki botov, odzivni zvoki | — (idealno po 01) | glasba v dvoboju in meniju, stopnjevanje v napetih trenutkih, vzkliki, nastavitve glasnosti | ✅ | e94c417 |
 
 Vrstni red: **01 → 02** (02 gradi na gledanju iz 01). 03, 04 in 05 so neodvisni in se lahko izvedejo kadarkoli, tudi vzporedno
 (različne datoteke: 03 `sealed/` + nov `draft/`, 04 `cards/` + `ui/album.js` + `art/zgodbe/`, 05 `sound.js` + `music/`).
@@ -86,3 +86,6 @@ Edini skupni datoteki sta `ui/board.js` in `game.css` — dve seji naj ju ne spr
   Začetnik dvobojev je naključen: ko je vedno začel igralec, je šibek igralec v simulaciji dobil preveč isker. Nezačet draft vrne vstopnino.
   Slika mize s Codexom izpuščena (preliv). Preizkušeno offline (2 igralca + TV + boti, odhod hosta, vrnitev) in RPC na Supabase v razveljavljeni
   transakciji; cel draft s pravimi prijavami v brskalniku še ne.
+- 29. 12. 2026 — 04 (102) narejen, serija končana (5/5). Razlike: »duh« ni svoja redkost, zato je zgodb 62 (49 kart super in ultra, Kurentov
+  plesalec, 12 rodov). Album se odpre tudi brez povezave, a takrat pokaže samo zgodbe. Odigrane karte se štejejo ob koncu dvoboja.
+  `ui.toast` ima nov neobvezen gumb (`action`). Sinhronizacija s pravo prijavo še ni preizkušena.

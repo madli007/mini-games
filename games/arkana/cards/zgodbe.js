@@ -129,7 +129,7 @@ Starejša sinova sta stražila in zaspala, najmlajši pa se je uščipnil v uho 
 
 Minila je zima, Erazem pa je bil vedno boljše volje. Nekega jutra je oblegovalcem z obzidja vrgel košaro svežih češenj. Vojaki so strmeli, saj na Krasu češnje še niso niti cvetele. Niso vedeli, da za gradom skozi goro vodi skrivni rov in da so češnje prišle iz Vipave. Eno leto in en dan jih je tako vlekel za nos, dokler ga ni izdal lastni služabnik. Ljudje pa si še danes raje zapomnijo češnje kot izdajo.`),
   z('velika-uharica', 'Sova, ki je vedela preveč', 'verovanja o sovi kot znanilki', '',
-    `Velika uharica je imela tako dober sluh, da je slišala tudi tisto, kar so ljudje zamolčali. Zato se je je vas bala in ob njenem klicu zapirala okna.
+    `Velika uharica je imela tako dober sluh, da je slišala tudi tisto, kar so ljudje zamolčali. Zato se je vas sove bala in ob njenem klicu zapirala okna.
 
 Nekega večera je na lipi pred županovo hišo zahukala trikrat. »Nesreča bo!« so šepetali. Le dekla Neža je šla pogledat, zakaj sova gleda proti kašči. Tam je tlela slama in še vedro vode je zadostovalo, da ogenj ni ušel. Neža je sovi v zahvalo pustila odprto lino na podstrešju. Od takrat vaščani pravijo, da uharica nesreče ne prinaša, le prva jo opazi.`),
   z('toca', 'Coklja iz oblaka', 'pripovedi o coprnicah, ki delajo točo, in o streljanju v oblake', 'Slovenske gorice',

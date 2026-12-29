@@ -1,6 +1,6 @@
 # Arkana za družbo 04 (prompt 102) — Zgodbe kart iz izročila
 
-> **Stanje:** ⬜ čaka — predpogoji izpolnjeni (72–77 ✅).
+> **Stanje:** ✅ narejeno 29. 12. 2026 (`027ec1d`, slike v naslednjem commitu). Predpogoji 72–77 ✅.
 >
 > Uporaba: **»Preberi prompts/arkana-druzba/NACRT.md in v celoti izvedi prompts/arkana-druzba/04-zgodbe.md.«**
 

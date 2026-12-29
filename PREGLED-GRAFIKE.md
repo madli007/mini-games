@@ -20,6 +20,7 @@ Stanje: ✅ narejeno · ⬜ odprto (ob izvedbi točke dopiši commit). Ocena: **
 | 9 | ✅ | Naslovnica mize in »backglass« | Alu / Božični pinball | 4 | srednja | srednje | Narejeno 20. 12. 2026 (`15d1ec2`): `games/pinball/art/` (16:9, obe mizi), prikaz `src/engine/backglass.js`; naslovnica na vrhu menija, backglass v desnem stolpcu oziroma na telefonu kot pas nad DMD-jem; brez slik ostane prejšnji videz. Sama miza ostane WebGL. |
 | 10 | ⬜ | AI avatarji in okvirji kot kozmetika | trgovina / profil | po potrebi | srednja | srednje | Avatarji so emoji; slikani avatarji bi bili nova vrsta predmeta v trgovini (`shared/cosmetics.js`, `shop_items`). |
 | 11 | ✅ | Liki po delih, ozadja, baze in stolpi | Lane wars | 50 | visoka | veliko | Narejeno 26. 12. 2026 (`fec488d`): `games/lane-wars/art/` (`liki` 1:1 z ločenimi deli, `ozadja` 3:1, `zgradbe`, `stolpi`), gibe sestavi koda, klasična grafika ostane kot rezerva in na izbiro; pregled `art/pregled.html`. |
+| 12 | ✅ | Prizori zgodb iz izročila | Arkana | 62 | visoka | majhno | Narejeno 29. 12. 2026 (prompt 102, igra `027ec1d`): `games/arkana/art/zgodbe/` (4:3), opisi v `art/zgodbe.js`; album »Zgodbe« in branje, brez slike ostane ilustracija karte. 9 paketov s popravki, ~70 % 5-urnega okna Codexa. |
 
 ## Kjer AI slike ne pomagajo (ali niso dovoljene)
 

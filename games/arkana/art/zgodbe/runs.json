@@ -1,0 +1,269 @@
+[
+  {
+    "t": "2026-12-29 11:39",
+    "asked": [
+      "zlatorog",
+      "kurentov-plesalec",
+      "povodni-moz",
+      "speci-kralj",
+      "ognjeni-mejas",
+      "predjamski-grad",
+      "rod-mrces",
+      "jamski-medved"
+    ],
+    "done": [
+      "zlatorog",
+      "kurentov-plesalec",
+      "povodni-moz",
+      "speci-kralj",
+      "ognjeni-mejas",
+      "predjamski-grad",
+      "rod-mrces",
+      "jamski-medved"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 10,
+    "usage": {
+      "h5": 5,
+      "week": 1,
+      "reset": "2026-12-29T16:29:34.000Z"
+    }
+  },
+  {
+    "t": "2026-12-29 11:54",
+    "asked": [
+      "jamski-medved",
+      "kresnik",
+      "zmaj-smarne-gore",
+      "lintvern",
+      "zeleni-lovec",
+      "kresna-noc",
+      "zmajcek-iz-sote",
+      "coprniski-kotel"
+    ],
+    "done": [
+      "jamski-medved",
+      "kresnik",
+      "zmaj-smarne-gore",
+      "lintvern",
+      "zeleni-lovec",
+      "kresna-noc",
+      "zmajcek-iz-sote",
+      "coprniski-kotel"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 15,
+    "usage": {
+      "h5": 14,
+      "week": 2,
+      "reset": "2026-12-29T16:29:34.000Z"
+    }
+  },
+  {
+    "t": "2026-12-29 12:08",
+    "asked": [
+      "barjanski-zmaj",
+      "gospodar-jezera",
+      "kacja-kraljica",
+      "ledeni-velikan",
+      "som-iz-ljubljanice",
+      "kolisce",
+      "ajd",
+      "peter-klepec"
+    ],
+    "done": [
+      "barjanski-zmaj",
+      "gospodar-jezera",
+      "kacja-kraljica",
+      "ledeni-velikan",
+      "som-iz-ljubljanice",
+      "kolisce",
+      "ajd",
+      "peter-klepec"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 14,
+    "usage": {
+      "h5": 25,
+      "week": 4,
+      "reset": "2026-12-29T16:29:34.000Z"
+    }
+  },
+  {
+    "t": "2026-12-29 12:21",
+    "asked": [
+      "gorski-velikan",
+      "zemeljski-plaz",
+      "pohorska-krona",
+      "vetrni-zmaj",
+      "vodja-divje-jage",
+      "vedomec",
+      "zlati-ptic",
+      "velika-uharica"
+    ],
+    "done": [
+      "gorski-velikan",
+      "zemeljski-plaz",
+      "pohorska-krona",
+      "vetrni-zmaj",
+      "vodja-divje-jage",
+      "vedomec",
+      "zlati-ptic",
+      "velika-uharica"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 13,
+    "usage": {
+      "h5": 33,
+      "week": 5,
+      "reset": "2026-12-29T16:29:34.000Z"
+    }
+  },
+  {
+    "t": "2026-12-29 12:38",
+    "asked": [
+      "toca",
+      "vihar-divje-jage",
+      "krsnik",
+      "rojenice",
+      "zarja",
+      "pehtra-baba",
+      "bela-kaca",
+      "piscal-iz-jame"
+    ],
+    "done": [
+      "toca",
+      "vihar-divje-jage",
+      "krsnik",
+      "rojenice",
+      "zarja",
+      "pehtra-baba",
+      "bela-kaca",
+      "piscal-iz-jame"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 17,
+    "usage": {
+      "h5": 42,
+      "week": 7,
+      "reset": "2026-12-29T16:29:34.000Z"
+    }
+  },
+  {
+    "t": "2026-12-29 12:51",
+    "asked": [
+      "trot",
+      "morana",
+      "vrhovna-coprnica",
+      "mrak",
+      "mora",
+      "pesoglavec",
+      "hudi-duh-ursljegore",
+      "ledeni-dih"
+    ],
+    "done": [
+      "trot",
+      "morana",
+      "vrhovna-coprnica",
+      "mrak",
+      "mora",
+      "pesoglavec",
+      "hudi-duh-ursljegore",
+      "ledeni-dih"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 13,
+    "usage": {
+      "h5": 50,
+      "week": 8,
+      "reset": "2026-12-29T16:29:34.000Z"
+    }
+  },
+  {
+    "t": "2026-12-29 13:04",
+    "asked": [
+      "coprniska-jama",
+      "coprniski-kozel",
+      "mocvirje-vzame",
+      "trhla-brv",
+      "rod-vila",
+      "rod-skrat",
+      "rod-zver",
+      "rod-ptica"
+    ],
+    "done": [
+      "coprniska-jama",
+      "coprniski-kozel",
+      "mocvirje-vzame",
+      "trhla-brv",
+      "rod-vila",
+      "rod-skrat",
+      "rod-zver",
+      "rod-ptica"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 13,
+    "usage": {
+      "h5": 58,
+      "week": 9,
+      "reset": "2026-12-29T16:29:34.000Z"
+    }
+  },
+  {
+    "t": "2026-12-29 13:20",
+    "asked": [
+      "rod-zmaj",
+      "rod-duh",
+      "rod-velikan",
+      "rod-vodni",
+      "rod-junak",
+      "rod-coprnica",
+      "rod-rastje"
+    ],
+    "done": [
+      "rod-zmaj",
+      "rod-duh",
+      "rod-velikan",
+      "rod-vodni",
+      "rod-junak",
+      "rod-coprnica",
+      "rod-rastje"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 16,
+    "usage": {
+      "h5": 67,
+      "week": 11,
+      "reset": "2026-12-29T16:29:34.000Z"
+    }
+  },
+  {
+    "t": "2026-12-29 13:30",
+    "asked": [
+      "barjanski-zmaj",
+      "velika-uharica",
+      "rod-coprnica"
+    ],
+    "done": [
+      "barjanski-zmaj",
+      "velika-uharica",
+      "rod-coprnica"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 9,
+    "usage": {
+      "h5": 73,
+      "week": 11,
+      "reset": "2026-12-29T16:29:34.000Z"
+    }
+  }
+]

@@ -4665,3 +4665,19 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 ## Ni bilo preverjeno
 - Cel draft s pravimi prijavami na Supabase v brskalniku, miza z 8 mesti v sobi, pravi telefon.
+
+---
+
+# Arkana — zgodbe kart in rodov iz izročila (prompt 102, 29. 12. 2026, commit `027ec1d`)
+
+- **Kaj:** 62 naših kratkih zgodb po slovenskem izročilu (49 kart super in ultra, Kurentov plesalec, 12 rodov), zavihek »Zgodbe« v albumu, branje s puščicama, gumb »📖 Zgodba« v pregledu karte, odlomek pred šefom kampanje.
+- **Odklep:** karta 3× odigrana ali dobljena v paketku, rod z zmago z vsaj 5 kartami rodu, kampanjske z zmago nad šefom; Zlatorog in Kurent takoj. Napredek gre prek `cloud.js` (slot `zgodbe`).
+- **Slike:** 62 prizorov 4:3 (Codex). Štirje so šli v popravek: ruta v ledeni dobi, ljudje v goreči kašči, coprnice obrnjene proti oltarju, Argonavti v slovenski noši. Brez slike ostane ilustracija karte.
+- **Skupno:** `ui.toast` ima nov neobvezen gumb `action: { label, onClick }`.
+
+## Preverjanja
+- Testi `arkana` in `art` (vseh testov nisem poganjal).
+- Brskalnik `?offline=1`: odklep v treningu in v sobi z 2 igralcema (tudi po osvežitvi sredi dvoboja), album in branje na namizju in 375×812, pokvarjena in manjkajoča slika → rezerva, konzola brez napak.
+
+## Ni bilo preverjeno
+- Odklep iz paketka in kampanje ter sinhronizacija med napravami s pravo prijavo na Supabase (samo testi čistih funkcij), pravi telefon.

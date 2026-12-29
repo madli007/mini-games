@@ -47,7 +47,7 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
   zbirka na strežniku z iskrami ✦, paketki z obredom odpiranja in javnimi verjetnostmi, holo redkosti, album in prah;
   kampanja »Dežela arkan« s 6 pokrajinami, 29 nasprotniki z osebnostjo in dialogi, šefi s pravili pokrajine in ekskluzivnimi kartami,
   zvezdicami in nagradami na strežniku; dvoboj 1v1 online s commit-reveal in zaklepom decka na strežniku, najboljši iz 3, Elo,
-  paketni turnir sealed solo in v sobi do 8, draft »vzemi in podaj« (vadba z boti in soba 2–8); menjava med igralci z zaklepom in protiponudbo, tržnica s provizijo 5 %, grafom cen in pošto; ekipni dvoboj 2 proti 2 z boti na praznih mestih, turnirski večer za 3–10 igralcev s TV semaforjem, finalom in podelitvijo, uganka dneva z lestvico, hrbtišča, podloge in ovitki v trgovini) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
+  paketni turnir sealed solo in v sobi do 8, draft »vzemi in podaj« (vadba z boti in soba 2–8); menjava med igralci z zaklepom in protiponudbo, tržnica s provizijo 5 %, grafom cen in pošto; ekipni dvoboj 2 proti 2 z boti na praznih mestih, turnirski večer za 3–10 igralcev s TV semaforjem, finalom in podelitvijo, uganka dneva z lestvico, 62 ilustriranih zgodb kart iz izročila, hrbtišča, podloge in ovitki v trgovini) in napovedane igre (npr. **Kresnik**, klasični 2D platformer v duhu starih platformerjev — prompti 36–39 v
   [`prompts/README.md`](prompts/README.md)).
 - Čisti HTML/CSS/JS z ES moduli. **Brez build koraka, brez npm odvisnosti.** Izjema: Godot igre (Minigolf 3D) imajo
   izvoz commitan v `games/<id>/engine/`; ponovno ga ustvari `tools/godot-export.ps1` (glej `godot/minigolf3d/README.md`).
