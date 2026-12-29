@@ -6,6 +6,7 @@
                      arkana:tut:<uid>     (opravljen vodič)
            uganke    arkana:uganke:<uid>  (uganka dneva: prvi poskusi zadnjih 60 dni, najdaljši niz)
            vecer     arkana:vecer:<uid>   (zgodovina turnirskih večerov, zadnjih 10)
+           zgodbe    arkana:zgodbe:<uid>  (odklenjene zgodbe kart in števci odigranih kart)
    Lokalno ostanejo le nastavitve (zvok, hitrost) in tekoči dvoboj.
    Čiste funkcije (brez DOM): testi v tests/arkana.js.
    ===================================================================== */
@@ -14,6 +15,7 @@ import { CARD } from './cards/index.js';
 import { PRESETS } from './decks/presets.js';
 import { checkHistory, mergeHistory } from './vecer/logic.js';
 import { checkPuzzleSave, mergePuzzleSave } from './puzzle/logic.js';
+import { checkZgodbe, mergeZgodbe } from './cards/zgodbe-pravila.js';
 
 export const MAX_DECKS = 20;
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -27,6 +29,7 @@ export const keys = {
   puzzle: u => `arkana:uganke:${u}`,
   duel: u => `arkana:duel:${u}`,
   evening: u => `arkana:vecer:${u}`,
+  stories: u => `arkana:zgodbe:${u}`,
   last: u => `arkana:last:${u}`,
 };
 
@@ -82,6 +85,7 @@ export const SLOTS = {
   },
   uganke: { rules: [{ name: 'uganke', key: keys.puzzle, check: checkPuzzleSave, merge: mergePuzzleSave }] },
   vecer: { rules: [{ name: 'zgodovina', key: keys.evening, check: checkHistory, merge: mergeHistory }] },
+  zgodbe: { rules: [{ name: 'zgodbe', key: keys.stories, check: checkZgodbe, merge: mergeZgodbe }] },
 };
 
 /** Vklopi sinhronizacijo (po hub.init). Razreši se, ko je prvi prenos končan (≤ ~4 s). */

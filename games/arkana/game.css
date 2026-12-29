@@ -1383,3 +1383,35 @@ body.mg:has(.ak-tv), body.mg:has(.ak-tvres), body.mg.ak-tvlobby { padding-bottom
 .ak-draft__core { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 1.5em; } .ak-draft__core span { font-size: 2.6em; line-height: 1; color: var(--mg-yellow, #ffd166); }
 .ak-tvwait { font-size: clamp(16px, 1.4vw, 28px); }
 @media (prefers-reduced-motion: reduce) { .ak-draft__card { animation: none; transition: none; } }
+
+/* ------------------------------------------------------------ zgodbe kart (ui/zgodbe.js) */
+.ak-zgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ak-zg { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0 0 8px; overflow: hidden; text-align: left; font: inherit; color: var(--mg-text); background: var(--mg-panel); border: 1px solid var(--mg-line); border-radius: var(--mg-r2); }
+.ak-zg > b, .ak-zg > small { padding: 0 9px; overflow-wrap: anywhere; line-height: 1.25; }
+.ak-zg > small { color: var(--mg-dim); font-size: 13px; }
+button.ak-zg { cursor: pointer; touch-action: manipulation; }
+button.ak-zg:hover, button.ak-zg:focus-visible { border-color: #ffd98a; }
+.ak-zg__pic, .ak-zgp__pic { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #17102a; }
+.ak-zg__pic svg, .ak-zgp__pic svg { width: 100%; height: 100%; display: block; }
+.ak-zg.is-locked { border-style: dashed; }
+.ak-zg.is-locked svg { filter: grayscale(1) contrast(1.25) brightness(.5); }
+.ak-zg.is-locked i { position: absolute; right: 7px; bottom: 5px; font-style: normal; font-size: 20px; }
+.ak-zgp { max-width: 720px; margin: 0 auto; }
+.ak-zgp__pic { border-radius: var(--mg-r2); }
+.ak-zgp .ak-zgp__t { margin: 14px 0 8px; font-family: Georgia, 'Times New Roman', serif; font-size: 27px; line-height: 1.15; color: #ffe3a3; }
+.ak-zgp__body { display: flex; gap: 20px; align-items: flex-start; }
+.ak-zgp__txt { flex: 1; min-width: 0; font: 17.5px/1.6 Georgia, 'Times New Roman', serif; }
+.ak-zgp__txt p { margin: 0 0 .9em; }
+.ak-zgp__txt .ak-zgp__src { font: 13.5px/1.35 var(--mg-font); color: var(--mg-dim); }
+.ak-zgp__card { flex: none; text-align: center; } .ak-zgp__card .ak-card { --w: 150px; }
+.ak-zgp__nav { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.ak-zgp__nav .mg-btn { min-width: 64px; }
+.ak-zgbtn { align-self: flex-start; }
+.ak-peekfloat .ak-zgbtn { display: none; }
+.ak-odlomek { margin: 0; font: italic 15px/1.45 Georgia, 'Times New Roman', serif; opacity: .9; }
+@media (max-width: 560px) {
+  .ak-zgs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ak-zgp__body { flex-direction: column; } .ak-zgp__card { align-self: center; }
+  .ak-zgp .ak-zgp__t { font-size: 23px; } .ak-zgp__txt { font-size: 16.5px; }
+}
+[data-stories] .ak-h3 { margin: 16px 0 8px; }

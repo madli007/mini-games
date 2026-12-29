@@ -10,7 +10,7 @@ Del 4 (prompt 75): dvoboj online in paketni turnir. Del 5 (prompt 76): menjava m
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (54 modulov, 15013 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (57 modulov, 15558 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs arkana`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -24,7 +24,9 @@ Ustvarjeno iz komentarjev na vrhu modulov (54 modulov, 15013 vrstic). Preberi to
 | `cards/packs.js` | 205 | paketki, različice, prah, iskre (en vir resnice za klienta in strežnik). | `RARITIES`, `FINISHES`, `FINISH_NAME`, `ECONOMY`, `DUST`, `PACKS` … (+16) |
 | `cards/set1.js` | 222 | 1. komplet »Zora arkan« (90 kart: 54 bitij, 20 urokov, 16 zank) Karte so podatki (ne koda). | `SET1` |
 | `cards/set2.js` | 204 | 2. komplet »Mrak nad Barjem« (80 kart: 46 bitij, 20 urokov, 14 zank) Novi rodovi in mehaniki: Mrčes, Coprnica, Rastje · Zveza (condition.zveza) · … | `SET2` |
-| `cloud.js` | 117 | napredek online (shared/progress.js → hub.writeSave, tabela game_saves) Sloti: decki arkana:decks:<uid> (shranjeni decki iz peskovnika, do 20) … | `MAX_DECKS`, `keys`, `checkDeck`, `checkDecks`, `mergeDecks`, `STAT_KEYS` … (+6) |
+| `cards/zgodbe-pravila.js` | 96 | pravila odklepa zgodb (čiste funkcije, brez DOM; testi tests/arkana-zgodbe.js). | `NEED`, `ROD_MIN`, `PROSTE`, `odklepOf`, `prazno`, `checkZgodbe` … (+9) |
+| `cards/zgodbe.js` | 281 | zgodbe kart in rodov iz slovenskega izročila (samo podatki; pravila odklepa: cards/zgodbe-pravila.js). | `ZGODBE_KART`, `ZGODBE_RODOV`, `ZGODBE`, `ZGODBA` |
+| `cloud.js` | 121 | napredek online (shared/progress.js → hub.writeSave, tabela game_saves) Sloti: decki arkana:decks:<uid> (shranjeni decki iz peskovnika, do 20) … | `MAX_DECKS`, `keys`, `checkDeck`, `checkDecks`, `mergeDecks`, `STAT_KEYS` … (+6) |
 | `collection.js` | 63 | stanje zbirke na klientu (samo prikaz; vse vrednosti hrani strežnik, supabase/games/arkana.sql). | `col`, `applyState`, `parseColl`, `loadCollection`, `owned`, `progress` … (+5) |
 | `decks/presets.js` | 98 | Arkana — prednastavljeni decki (30 kart): 6 iz kompleta Zora arkan (en za vsak element, tudi začetni decki) in 2, ki mešata oba kompleta (set: … | `PRESETS`, `STARTER_PRESETS`, `presetById` |
 | `decks/summary.js` | 64 | Arkana — decks/summary.js: povzetek decka za prikaz pri izbiri (element, glavna karta, krivulja ravni, slog igre). | `CURVE_MAX`, `deckElement`, `deckCurve`, `mainCard`, `deckStyle`, `deckSummary` |
@@ -34,7 +36,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (54 modulov, 15013 vrstic). Preberi to
 | `engine/hidden.js` | 244 | skrita informacija za dvoboj brez strežnika, ki bi delil karte (commit-reveal) 1. Vsak igralec i izbere zasebno seme seed_i in naključni prispevek … | `sha256hex`, `randomHex`, `canonDeck`, `commitOf`, `rcOf`, `sharedOf` … (+12) |
 | `engine/rng.js` | 26 | Arkana — PRNG s stanjem v objektu (stanje dvoboja je navaden JSON, zato je dvoboj ponovljiv iz semena). | `rngFrom`, `rnd`, `rint`, `shuffle` |
 | `engine/vocab.js` | 181 | Arkana — besednjak učinkov kart (gradniki JSON jezika) in validator. | `TYPES`, `SPELL_SUB`, `RARITIES`, `ELEMENTS`, `RODS`, `KEYWORDS` … (+17) |
-| `game.js` | 804 | ovojnica igre: meni, trening, decki, statistika, pravila, rezultati. | `duelLogText` |
+| `game.js` | 809 | ovojnica igre: meni, trening, decki, statistika, pravila, rezultati. | `duelLogText` |
 | `market/logic.js` | 210 | menjava in tržnica: konfiguracija (en vir za klienta in strežnik) in čista logika (prompt 76). | `MARKET`, `MSG_KEYS`, `priceBounds`, `feeOf`, `netOf`, `tradable` … (+11) |
 | `music/score.js` | 138 | skladbe kot podatki (podlaga na element, meni, kampanja, jingla) in čista logika, ki iz njih naredi note. | `TRACKS`, `TABLE_TRACKS`, `pitch`, `parseMelody`, `compose`, `composeJingle` … (+2) |
 | `music.js` | 193 | predvajalnik glasbe. | `scene`, `tense`, `release`, `finish`, `inJingle`, `info` |
@@ -43,9 +45,9 @@ Ustvarjeno iz komentarjev na vrhu modulov (54 modulov, 15013 vrstic). Preberi to
 | `puzzle/puzzles.js` | 64 | Ustvarjeno: node tools/arkana-puzzles.mjs — ne urejaj ročno (zapis opisuje puzzle/logic.js). | `PUZZLES` |
 | `sealed/logic.js` | 202 | paketni turnir (sealed): bazen, Osnova, pravila decka, samodejni deck za bote, pari turnirja. | `OSNOVA`, `IS_OSNOVA`, `SEALED`, `SEALED_RULES`, `SOLO_BOTS`, `poolFromSeeds` … (+16) |
 | `sound.js` | 232 | zvoki dogodkov (Kenney CC0, sounds/ + ponovna raba iz kazina in motorista; rezerva je sinteza WebAudio), glasnosti »Zvoki« in »Glasba« (samo na … | `PREF_KEY`, `cleanPrefs`, `defaultMusic`, `isPhone`, `prefs`, `setPref` … (+18) |
-| `ui/album.js` | 170 | album: vse karte kompleta po številki (001/090) + razdelek »Kampanja« (K1/7, nagrade šefov), manjkajoče kot temne silhuete z imenom, napredek po … | `albumScreen` |
-| `ui/board.js` | 1421 | zaslon dvoboja (polje, roka, pregled karte, tarče, odzivi, animacije) new DuelView(root, opts) → .start() opts: { seed, players: [{ deck, name, … | `iconHTML`, `tableURL`, `deckElement`, `canMulligan`, `DuelView`, `LEVELS` … (+4) |
-| `ui/campaign.js` | 396 | kampanja »Dežela arkan«: ilustriran zemljevid (SVG), uvod nasprotnika z dialogom, izbira decka, skrinje, trgovec, prikaz nagrad. | `camp`, `normProgress`, `applyCamp`, `loadCampaign`, `PERSONA`, `LEVEL_NAME` … (+12) |
+| `ui/album.js` | 188 | album: vse karte kompleta po številki (001/090) + razdelek »Kampanja« (K1/7, nagrade šefov), manjkajoče kot temne silhuete z imenom, napredek po … | `albumScreen` |
+| `ui/board.js` | 1428 | zaslon dvoboja (polje, roka, pregled karte, tarče, odzivi, animacije) new DuelView(root, opts) → .start() opts: { seed, players: [{ deck, name, … | `iconHTML`, `tableURL`, `deckElement`, `canMulligan`, `DuelView`, `LEVELS` … (+4) |
+| `ui/campaign.js` | 398 | kampanja »Dežela arkan«: ilustriran zemljevid (SVG), uvod nasprotnika z dialogom, izbira decka, skrinje, trgovec, prikaz nagrad. | `camp`, `normProgress`, `applyCamp`, `loadCampaign`, `PERSONA`, `LEVEL_NAME` … (+12) |
 | `ui/card.js` | 178 | Arkana — izris karte (okvir v HTML/CSS, ilustracija iz SVG sprite-a; če ima karta sliko v art/img/index.js, je slika čez SVG — ob napaki nalaganja … | `ELEMENT_ICON`, `elIcon`, `levelHTML`, `artImgHTML`, `ensureSprite`, `fitCard` … (+7) |
 | `ui/deckbuilder.js` | 227 | urejanje decka: peskovnik (vse karte) ali »moj deck« iz zbirke (owned: karta → število izvodov) openDeckbuilder(root, { deck, onSave(deck), … | `deckWarnings`, `maxCopies`, `ownWarnings`, `openDeckbuilder` |
 | `ui/deckcard.js` | 46 | Arkana — ui/deckcard.js: kartica decka za vse izbire decka (turnirski večer, dvoboj s prijatelji, trening, začetni deck). | `deckCardHTML`, `deckGridHTML`, `deckRowHTML` |
@@ -56,11 +58,11 @@ Ustvarjeno iz komentarjev na vrhu modulov (54 modulov, 15013 vrstic). Preberi to
 | `ui/fx.js` | 473 | plast učinkov čez mizo (WebGL2, brez knjižnic): napad, urok, prihod bitja, legendarni prihod in razpad karte po elementih. | `FX_ELEMENTS`, `NEUTRAL`, `elementOf`, `isLegend`, `causes`, `LEVELS_FX` … (+4) |
 | `ui/market.js` | 572 | tržnica in menjava (prompt 76): zavihki Tržnica · Moji oglasi · Menjava · Pošta · Zgodovina. | `mk`, `ts`, `mkErr`, `loadMarket`, `loadTrade`, `unreadCount` … (+3) |
 | `ui/menu.js` | 68 | Arkana — ui/menu.js: glavni meni (vhod v deželo): pokrajina dneva, ploščice »Igraj« in »Zbirka«, pomoč in nastavitve. | `PLAY`, `COLLECT`, `regionOfDay`, `duelsWins`, `menuHTML` |
-| `ui/online.js` | 906 | dvoboj s prijatelji (soba 1v1 ali 2v2 — manjkajoče igralce zamenjajo boti): lobby, izbira in zaklep decka, DuelClient ↔ DuelView, časovnik, emote, … | `EMOTES`, `MODE_NAME`, `WATCH_SLOTS`, `CROWD`, `layoutPref`, `setLayoutPref` … (+19) |
+| `ui/online.js` | 907 | dvoboj s prijatelji (soba 1v1 ali 2v2 — manjkajoče igralce zamenjajo boti): lobby, izbira in zaklep decka, DuelClient ↔ DuelView, časovnik, emote, … | `EMOTES`, `MODE_NAME`, `WATCH_SLOTS`, `CROWD`, `layoutPref`, `setLayoutPref` … (+19) |
 | `ui/pack-demo.js` | 54 | testno odpiranje paketkov (?paketek=1). | `demoPack`, `packDemo` |
 | `ui/pack3d-glsl.js` | 108 | senčilniki 3D paketka (WebGL2, GLSL ES 3.00): napihnjen ovitek iz folije, nazobčan rob, trak, ki se odlepi in odleti. | `TEAR_V`, `PACK_VS`, `PACK_FS` |
 | `ui/pack3d.js` | 245 | 3D paketek pri odpiranju (WebGL2, brez knjižnic): obračanje za prstom, trganje folije, odlet traku, svetloba ob redkih kartah. | `wants3d`, `zoneOf`, `newTear`, `tearStart`, `tearMove`, `tearFront` … (+2) |
-| `ui/packs.js` | 432 | paketki: trgovina (iskre, varovalka, verjetnosti), obred odpiranja, povzetek. | `bestOf`, `packHTML`, `walletHTML`, `pityText`, `oddsModal`, `shopScreen` … (+3) |
+| `ui/packs.js` | 433 | paketki: trgovina (iskre, varovalka, verjetnosti), obred odpiranja, povzetek. | `bestOf`, `packHTML`, `walletHTML`, `pityText`, `oddsModal`, `shopScreen` … (+3) |
 | `ui/puzzle.js` | 196 | uganka dneva (zaslon): ena pripravljena poteza na dan, »zmagaj to potezo«. Prvi poskus šteje (rešeno/ne, čas → lestvica s semenom uganka:<dan>), … | `initPuzzle`, `puzzleSeed`, `puzzleBadge`, `puzzleHome` |
 | `ui/sealed.js` | 942 | paketni turnir (sealed): solo (3 boti, vedno močnejši; konec ob 2 porazih) in turnir v sobi (2–8 igralcev, boti zapolnijo mesta, 10 min za … | `BOTS`, `initSealed`, `sealedSolo`, `botDuel`, `builder`, `leaveSealedRoom` … (+3) |
 | `ui/sound-settings.js` | 68 | okno »Zvok« (izklop, drsnika Glasba in Zvoki, vzkliki, govor), dostopno v meniju in med dvobojem. | `soundIcon`, `soundLabel`, `soundDialog` |
@@ -68,9 +70,10 @@ Ustvarjeno iz komentarjev na vrhu modulov (54 modulov, 15013 vrstic). Preberi to
 | `ui/tutorial.js` | 91 | interaktivni vodič (5 korakov na pripravljenem stanju, 3. poteza) Koraki: priklic · nastavitev zanke · napad · odziv z zanko · daritev za raven 7. … | `tutorialState`, `tutorialSteps`, `tutorialBot` |
 | `ui/vecer.js` | 815 | turnirski večer v sobi (3–10 igralcev, TV neobvezen): lobby, izbira decka, žreb, krogi, lestvica, finale, podelitev. | `initEvening`, `createEvening`, `eveningHistory`, `eveningRoom`, `leaveEvening` |
 | `ui/vzkliki.js` | 25 | vzkliki nasprotnika med dvobojem — oblaček s portretom in mrmranje (ali govor, sound.js). | `QUIET_KEY`, `quipsOff`, `talker` |
+| `ui/zgodbe.js` | 130 | zgodbe kart in rodov — stanje (lokalno + cloud.js), obvestila ob odklepu, mreža v albumu, branje. | `initZgodbe`, `zgodbeStevec`, `zgodbaGumb`, `odkleniZgodbe`, `obvestiZgodbe`, `zgodbePoDvoboju` … (+2) |
 | `vecer/logic.js` | 352 | turnirski večer: format in krogi, žreb parov, prosti krogi, odstopi, lestvica, finale, zgodovina. | `MIN_PLAYERS`, `MAX_PLAYERS`, `POINTS`, `BOT`, `DRAW_MS`, `BREAK_MS` … (+36) |
 
-**Testi:** `tests/arkana-2v2.js`, `tests/arkana-art.js`, `tests/arkana-decki.js`, `tests/arkana-draft.js`, `tests/arkana-dvoboj.js`, `tests/arkana-econ-sim.js`, `tests/arkana-fx.js`, `tests/arkana-kampanja.js`, `tests/arkana-kozmetika.js`, `tests/arkana-meni.js`, `tests/arkana-paketek.js`, `tests/arkana-set2.js`, `tests/arkana-sim.js`, `tests/arkana-trznica.js`, `tests/arkana-tv.js`, `tests/arkana-uganka.js`, `tests/arkana-vecer.js`, `tests/arkana-zbirka.js`, `tests/arkana-zvok.js`, `tests/arkana.js` (`node tests/run-node.mjs arkana`).
+**Testi:** `tests/arkana-2v2.js`, `tests/arkana-art.js`, `tests/arkana-decki.js`, `tests/arkana-draft.js`, `tests/arkana-dvoboj.js`, `tests/arkana-econ-sim.js`, `tests/arkana-fx.js`, `tests/arkana-kampanja.js`, `tests/arkana-kozmetika.js`, `tests/arkana-meni.js`, `tests/arkana-paketek.js`, `tests/arkana-set2.js`, `tests/arkana-sim.js`, `tests/arkana-trznica.js`, `tests/arkana-tv.js`, `tests/arkana-uganka.js`, `tests/arkana-vecer.js`, `tests/arkana-zbirka.js`, `tests/arkana-zgodbe.js`, `tests/arkana-zvok.js`, `tests/arkana.js` (`node tests/run-node.mjs arkana`).
 **Orodja:** `tools/arkana-art.mjs`, `tools/arkana-draft-golden.mjs`, `tools/arkana-golden-text.mjs`, `tools/arkana-golden.mjs`, `tools/arkana-market-check.sql`, `tools/arkana-puzzles.mjs`, `tools/arkana-sql.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->
 
@@ -548,6 +551,20 @@ ultra redka, »duh«, 5 paketkov. Na objavljeni strani: https://madli007.github.
   dvoboja) sme prej. Glas je sintetizirano mrmranje, en zlog na samoglasnik.
 - **Zvoki dogodkov:** `eventSounds` v `sound.js` pove, kateri dogodek dobi kateri zvok; vsak ima sintezo za primer brez datoteke.
 - Nova skladba: vnos v `TRACKS`; test `tests/arkana-zvok.js` preveri takte, lestvico in ujemanje melodije z akordi.
+
+## Zgodbe iz izročila (prompt 102)
+
+62 zgodb (`cards/zgodbe.js`): vsaka super in ultra karta (te imajo lahko različico duh; med njimi so vse kampanjske), Kurentov plesalec in vseh
+12 rodov. Besedila so naša, po ljudskih motivih (`motiv`, `kraj`); kjer je lik izmišljen za Arkano, to piše v motivu.
+
+- **Odklep** (`cards/zgodbe-pravila.js`, čiste funkcije): karta odigrana 3-krat v katerem koli dvoboju (vsak izvod v dvoboju šteje enkrat; obrnjeno
+  bitje ali zanka šele, ko se razkrije oziroma sproži) ali dobljena v paketku; kampanjska karta ob zmagi nad šefom, ki jo podari; rod ob zmagi z deckom z vsaj
+  5 kartami rodu. Zlatorog in Kurent sta odklenjena takoj. Uganka dneva, vodič in ponovitve ne štejejo.
+- **Shramba:** `arkana:zgodbe:<uid>`, slot `zgodbe` (`cloud.js`), deluje brez povezave.
+- **Prikaz** (`ui/zgodbe.js`): zavihek »Zgodbe« v albumu (brez povezave album pokaže samo njega), branje s puščicama, gumb »📖 Zgodba« ob karti
+  (dvoboj, album), odlomek v uvodu šefa, obvestilo z gumbom »Preberi«.
+- **Slike prizorov:** `art/zgodbe/` (4:3), opisi `art/zgodbe.js`, `node tools/art.mjs … arkana/zgodbe`. Brez slike: povečana ilustracija karte.
+- Nova super, ultra ali kampanjska karta oziroma rod potrebuje zgodbo in opis prizora, sicer test pade. Testi: `tests/arkana-zgodbe.js`.
 
 ## Ilustracije kot slike
 

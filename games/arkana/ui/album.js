@@ -2,6 +2,7 @@
    ARKANA — album: vse karte kompleta po številki (001/090) + razdelek »Kampanja« (K1/7, nagrade šefov),
    manjkajoče kot temne silhuete z imenom,
    napredek po kompletu, redkosti in različicah, pregled karte z »Izdelaj« / »Razstavi«.
+   Zavihek »Zgodbe« (ui/zgodbe.js) deluje tudi brez povezave; takrat album pokaže samo njega.
    Album prijatelja je samo za branje (zbirke so berljive vsem prijavljenim).
    ===================================================================== */
 import { ALL_CARDS, CARD, SETS } from '../cards/index.js';
@@ -14,6 +15,7 @@ import { tiltHTML, tiltAll } from './tilt.js';
 import { dismantleSurplus, walletHTML } from './packs.js';
 import * as SND from '../sound.js';
 import { NODES } from '../campaign/data.js';
+import { zgodbaGumb, zgodbeMreza, zgodbeStevec } from './zgodbe.js';
 import { mk, loadMarket, sellDialog } from './market.js';
 import { lowestPrice, tradable } from '../market/logic.js';
 
@@ -29,18 +31,34 @@ const best = rows => (rows.some(r => r.finish === 'duh') ? 'duh' : rows.some(r =
 export function albumScreen(ctx) {
   const { hub, ui, root } = ctx;
   const mine = !ctx.other;
-  const f = { q: '', type: '', el: '', rar: '', have: '', set: ctx.set || 'zora' };   // set: zora | mrak | kampanja
+  const f = { q: '', type: '', el: '', rar: '', have: '', set: mine && !col.online ? 'zgodbe' : ctx.set || 'zora' };   // set: zora | mrak | kampanja | zgodbe
   const coll = () => (mine ? col.coll : ctx.other.coll);
 
+  const storyTab = () => { const [a, b] = zgodbeStevec(); return mine ? `<button class="mg-btn mg-btn--small ${f.set === 'zgodbe' ? 'mg-btn--primary' : 'mg-btn--ghost'}" data-set="zgodbe" role="tab" aria-selected="${f.set === 'zgodbe'}">📖 Zgodbe <small>${a}/${b}</small></button>` : ''; };
+  const setTab = k => { const p = albumProgress(coll(), SETS[k].cards).all; return `<button class="mg-btn mg-btn--small ${f.set === k ? 'mg-btn--primary' : 'mg-btn--ghost'}" data-set="${k}" role="tab" aria-selected="${f.set === k}">${SETS[k].icon} ${esc(SETS[k].name)} <small>${p[0]}/${p[1]}</small></button>`; };
+  function wireTabs() {
+    root.querySelectorAll('[data-set]').forEach(b => { b.onclick = () => { SND.play('page'); f.set = b.dataset.set; ctx.set = f.set; render(); }; });
+    root.querySelector('[data-back]').onclick = () => { SND.play('click'); ctx.onBack(); };
+  }
+  function renderStories() {
+    root.innerHTML = `<section class="ak-screen mg-container ak-albumscr">
+      <div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← Meni</button><h2 class="ak-h2" style="margin:0">Album</h2></div>
+      <div class="mg-row" style="gap:6px;flex-wrap:wrap" role="tablist" aria-label="Komplet">${col.online ? Object.keys(SETS).map(setTab).join('') : ''}${storyTab()}</div>
+      ${col.online ? '' : '<p class="mg-small mg-muted" style="margin:0">Zbirka kart deluje samo s povezavo, zgodbe pa lahko bereš in odklepaš tudi brez nje.</p>'}
+      <div data-stories></div></section>`;
+    wireTabs();
+    zgodbeMreza(root.querySelector('[data-stories]'));
+  }
+
   function render() {
+    if (f.set === 'zgodbe') { renderStories(); return; }
     const c = coll();
     const pr = albumProgress(c, SETS[f.set].cards);
-    const tab = k => { const p = albumProgress(c, SETS[k].cards).all; return `<button class="mg-btn mg-btn--small ${f.set === k ? 'mg-btn--primary' : 'mg-btn--ghost'}" data-set="${k}" role="tab" aria-selected="${f.set === k}">${SETS[k].icon} ${esc(SETS[k].name)} <small>${p[0]}/${p[1]}</small></button>`; };
     const who = mine ? '' : `<div class="mg-row" style="gap:8px;align-items:center">Album igralca ${ui.who(ctx.other.player, 'sm', { link: false })}</div>`;
     root.innerHTML = `<section class="ak-screen mg-container ak-albumscr">
       <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← ${mine ? 'Meni' : 'Moj album'}</button><h2 class="ak-h2" style="margin:0">Album</h2></div>${mine ? walletHTML() : who}</div>
       <div class="mg-card mg-stack" style="gap:8px">
-        <div class="mg-row" style="gap:6px;flex-wrap:wrap" role="tablist" aria-label="Komplet">${Object.keys(SETS).map(tab).join('')}</div>
+        <div class="mg-row" style="gap:6px;flex-wrap:wrap" role="tablist" aria-label="Komplet">${Object.keys(SETS).map(setTab).join('')}${storyTab()}</div>
         <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap"><b>${esc(SETS[f.set].name)}: ${pr.all[0]}/${pr.all[1]} kart (${pct(pr.all)} %)</b><span class="mg-small mg-muted">◈ ultimativne: ${pr.ultimativna} · ✧ duh: ${pr.duh}</span></div>
         <div class="ak-pbar"><i style="width:${pct(pr.all)}%"></i></div>
         <div class="ak-prog">${['navadna', 'redka', 'super', 'ultra'].filter(r => pr[r][1]).map(r => `<div><small>${RARITY_NAME[r]}: ${pr[r][0]}/${pr[r][1]}</small><div class="ak-pbar"><i style="width:${pct(pr[r])}%"></i></div></div>`).join('')}</div>
@@ -61,8 +79,7 @@ export function albumScreen(ctx) {
     for (const k of ['type', 'el', 'rar', 'have']) root.querySelector(`[data-f="${k}"]`).value = f[k];
     grid();
     root.querySelectorAll('[data-f]').forEach(el => el.addEventListener('input', () => { f[el.dataset.f] = el.value; grid(); }));
-    root.querySelectorAll('[data-set]').forEach(b => { b.onclick = () => { SND.play('page'); f.set = b.dataset.set; ctx.set = f.set; render(); }; });
-    root.querySelector('[data-back]').onclick = () => { SND.play('click'); ctx.onBack(); };
+    wireTabs();
     root.querySelector('[data-grid]').addEventListener('click', e => { const el = e.target.closest('[data-id]'); if (el) { SND.play('page'); detail(el.dataset.id); } });
     root.querySelector('[data-surplus]')?.addEventListener('click', async () => { const r = await dismantleSurplus(ctx); if (r) { ctx.onChanged?.('dismantle', r); render(); } });
     root.querySelector('[data-friend]')?.addEventListener('click', pickFriend);
@@ -117,6 +134,7 @@ export function albumScreen(ctx) {
       html: `<div class="ak-preview">${tiltHTML(cardHTML(d, { size: 'l', finish: show, missing: !n }))}<div class="ak-preview__side">
         <p class="mg-small mg-muted" style="margin:0">${cardNo(id)} · ${esc(typeLine(d))} · ${RARITY_NAME[d.rarity]}</p>
         ${n ? t.lines.map(l => `<p class="ak-kwhelp">${esc(l)}</p>`).join('') : `<p class="ak-kwhelp">Te karte še nimaš.${d.set === 'kampanja' && FROM[id] ? ` Dobiš jo v kampanji: ${FROM[id].boss ? 'nagrada šefa' : 'nagrada nasprotnika'} ${esc(FROM[id].name)}.` : ''}</p>`}
+        ${mine ? zgodbaGumb(id) : ''}
         ${low != null ? `<p class="mg-small" style="margin:0">🏪 Na tržnici od <b>${low} ✦</b></p>` : ''}
         <div class="ak-vars">${FINISHES.map(fi => { const r = rows.find(x => x.finish === fi); return `<div><span>${fi === 'osnovna' ? 'Osnovna' : fi === 'ultimativna' ? '◈ Ultimativna' : '✧ Duh'}</span><b>${r ? '×' + r.qty : '—'}</b></div>`; }).join('')}</div>
         ${mine ? `<p class="mg-small mg-muted" style="margin:0">${cost == null ? (d.set === 'kampanja' ? 'Kart kampanje ni mogoče izdelati in jih ni v paketkih.' : 'Super in ultra redkih kart ni mogoče izdelati — najdeš jih le v paketkih.') : n >= DUST.craftMax ? `Imaš ${n} izvode — izdelaš lahko do ${DUST.craftMax}.` : `Izdelava: ${cost} ◇ (imaš ${prah} ◇).`}</p>` : ''}

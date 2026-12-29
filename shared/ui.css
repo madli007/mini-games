@@ -518,6 +518,7 @@ a.mg-who--link:focus-visible { outline: 2px solid var(--mg-cyan); outline-offset
 .mg-toast--link { pointer-events: auto; text-decoration: none; cursor: pointer; }
 body.mg a.mg-toast--link { color: #eef0ff; }
 .mg-toast--link:hover { border-color: var(--mg-cyan); }
+.mg-toast__btn { pointer-events: auto; margin-left: auto; flex: none; }
 .mg-toast__go { margin-left: auto; color: var(--mg-yellow); }
 
 /* --------------------------------------------------------------- koda sobe v glavi (ui.header({ join: true })) */

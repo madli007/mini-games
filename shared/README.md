@@ -447,6 +447,7 @@ ui.header({ title: 'Moja igra' });                    // back: false = brez gumb
 ui.header({ title: 'Trgovina', join: true, chip: 'profile' }); // strani huba: polje za kodo sobe (🔑 na telefonu), čip → profil
 ui.toast('Shranjeno', { icon: '💾', duration: 2500 });
 ui.toast('Dosežek', { href: hub.link('profile.html#dosezki') }); // klikljiv toast
+ui.toast('Nova zgodba', { duration: 7000, action: { label: 'Preberi', onClick: () => {} } }); // toast z gumbom
 const v = await ui.modal({ title: 'Naslov', html: '<p>…</p>',
   actions: [{ label: 'Ne', value: false }, { label: 'Da', value: true, kind: 'primary' }] });
 if (await ui.confirm('Res?', { danger: true })) { … }

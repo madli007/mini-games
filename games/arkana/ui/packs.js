@@ -143,6 +143,7 @@ export function shopScreen(ctx) {
       col.st.last = res.opened.map(p => ({ source: p.source, cards: p.cards }));
       try { await ctx.onOpened?.(res); } catch (err) { console.warn('[arkana] po odpiranju', err); }
       await ritual(res.opened, ctx);
+      ctx.onRitualDone?.();
       busy = false;
       render();
     }

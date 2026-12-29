@@ -215,7 +215,7 @@ export const ui = {
    * @param {string} text
    * @param {{icon?:string, duration?:number}} [opt]
    */
-  toast(text, { icon = '', duration = 2600, href = '' } = {}) {
+  toast(text, { icon = '', duration = 2600, href = '', action = null } = {}) {
     if (typeof document === 'undefined') return;
     if (!toastWrap || !toastWrap.isConnected) {
       toastWrap = h('<div class="mg-toasts" role="status" aria-live="polite"></div>');
@@ -224,6 +224,12 @@ export const ui = {
     // href: klikljiv toast (v igri se odpre v novem zavihku, da igra teče naprej)
     const open = href ? `a href="${esc(href)}"${hub.gameId ? ' target="_blank" rel="noopener"' : ''}` : 'div';
     const t = h(`<${open} class="mg-toast${href ? ' mg-toast--link' : ''}">${icon ? `<span class="mg-toast__icon">${esc(icon)}</span>` : ''}<span>${esc(text)}</span>${href ? '<span class="mg-toast__go" aria-hidden="true">→</span>' : ''}</${href ? 'a' : 'div'}>`);
+    // action: { label, onClick } → gumb v toastu (toast se ob kliku zapre)
+    if (action) {
+      const b = h(`<button type="button" class="mg-btn mg-btn--small mg-toast__btn">${esc(action.label)}</button>`);
+      b.onclick = () => { t.remove(); action.onClick(); };
+      t.appendChild(b);
+    }
     toastWrap.appendChild(t);
     setTimeout(() => { t.classList.add('mg-out'); setTimeout(() => t.remove(), 320); }, duration);
   },

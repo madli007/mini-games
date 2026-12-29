@@ -33,6 +33,8 @@ import { col, applyState, loadCollection, owned, progress, unopenedAll, errText 
 import { shopScreen } from './ui/packs.js';
 import { packDemo } from './ui/pack-demo.js';
 import { albumScreen } from './ui/album.js';
+import { initZgodbe, obvestiZgodbe, odkleniZgodbe, zgodbeStevec } from './ui/zgodbe.js';
+import { zgodbeSefov } from './cards/zgodbe-pravila.js';
 import { tiltHTML, tiltAll } from './ui/tilt.js';
 import { missingFor, STARTERS } from './cards/packs.js';
 import { NODE, NODES, REGIONS, isDuel } from './campaign/data.js';
@@ -128,7 +130,7 @@ function menu() {
   show(menuHTML({
     day: hub.dailySeed(),
     saved: saved ? `poteza ${saved.turn || 1}, ${saved.camp && NODE[saved.camp] ? 'kampanja: ' + NODE[saved.camp].name : LEVEL_NAME[saved.level] || ''}` : '',
-    off: on ? [] : ['camp', 'packs', 'album', 'market'],
+    off: on ? [] : ['camp', 'packs', 'market'],
     badge: { market: mailN, packs: on ? unopenedAll() : 0 },
     sub: {
       camp: !on ? 'Deluje ' + SP : camp.loaded ? `Dežela arkan · ★ ${CL.totalStars(camp.progress)}/${REGIONS.reduce((a, R) => a + CL.regionMaxStars(R.id), 0)}` : 'Dežela arkan',
@@ -136,7 +138,7 @@ function menu() {
       train: 'Dvoboj proti botu',
       puzzle: puzzleBadge(),
       packs: !on ? 'Deluje ' + SP : unopenedAll() ? `Neodprti: ${unopenedAll()}` : `${col.st.iskre | 0} ✦`,
-      album: on ? `${z[0] + mr[0]}/${z[1] + mr[1]} kart` : 'Deluje ' + SP,
+      album: on ? `${z[0] + mr[0]}/${z[1] + mr[1]} kart · 📖 ${zgodbeStevec().join('/')}` : `Zgodbe ${zgodbeStevec().join('/')}`,
       decks: 'Tvoji decki in predloge',
       market: !on ? 'Deluje ' + SP : mailN ? plural(mailN, 'novo', 'novi', 'nove', 'novih') + ' v Pošti' : 'Menjava in prodaja kart',
       rules: S.load(K().tut, false) ? 'Vodič ✓ · seznam kart' : 'Interaktivni vodič',
@@ -182,7 +184,7 @@ function menu() {
       return;
     }
     if (go === 'packs' || go === 'album') {
-      if (!col.online) { await loadCollection(hub); if (!col.online) { ui.toast(col.err?.code === 'no_profile' || !hub.profile ? 'Za zbirko izberi vzdevek.' : 'Zbirka deluje ' + SP + '.', { icon: '📡' }); menu(); return; } }
+      if (!col.online) { await loadCollection(hub); if (!col.online && go === 'album') { albumView(); return; } if (!col.online) { ui.toast(col.err?.code === 'no_profile' || !hub.profile ? 'Za zbirko izberi vzdevek.' : 'Zbirka deluje ' + SP + '.', { icon: '📡' }); menu(); return; } }
       if (!col.st.starter) { await starterPicker(); return; }
       if (go === 'packs') packsScreen(); else albumView();
     }
@@ -466,6 +468,7 @@ async function campaignEnd(cfg, res, info, rec) {
   const stars = CL.starsFor(node, { won: res.won, state: res.state, actions: res.actions, deckKind: kind });
   let granted = null, err = null;
   if (res.won && !info.conceded) {
+    odkleniZgodbe(zgodbeSefov({ [node.id]: { wins: 1 } }));
     const P = res.state.players[0];
     const summary = { v: 1, deck: CL.deckHash(mine.cards), kind, preset: mine.preset || null, seed: cfg.seed, first: cfg.first, turns: CL.myTurns(res.state), vit: P.vit, opp: res.state.players[1].vit, reason: res.state.reason, n: res.actions.length };
     if (JSON.stringify(res.actions).length < 30000) summary.actions = res.actions;
@@ -690,6 +693,7 @@ async function afterOpen(res) {
   unlock('prvi-paketek');
   if (cards.some(c => c.r === 'ultra')) unlock('ultra');
   if (cards.some(c => c.f === 'duh')) unlock('duh');
+  odkleniZgodbe(cards.map(c => c.id).filter(id => CARD[id]?.set !== 'kampanja'), { tiho: true });   // obvestilo šele po obredu (shopScreen)
   checkAlbumAch();
 }
 function checkAlbumAch() {
@@ -705,7 +709,7 @@ async function afterDismantle(n) {
 }
 function packsScreen() {
   show('<div data-shop></div>');
-  shopScreen({ hub, ui, root: app.querySelector('[data-shop]'), onBack: () => menu(), onOpened: afterOpen, onDismantled: afterDismantle });
+  shopScreen({ hub, ui, root: app.querySelector('[data-shop]'), onBack: () => menu(), onOpened: afterOpen, onRitualDone: obvestiZgodbe, onDismantled: afterDismantle });
 }
 function albumView() {
   show('<div data-alb></div>');
@@ -782,13 +786,14 @@ async function start() {
   ui.header({ title: 'Arkana' });
   ensureSprite();
   app.innerHTML = '<div class="mg-empty"><span class="mg-spin"></span> Mešam karte …</div>';
+  initZgodbe({ ui, uid });
   try { await startCloud(hub, () => { if (!view && !(hub.room && !hub.room.left)) menu(); }); } catch (e) { console.warn('[arkana] cloud', e); }
   try { for (const a of await hub.getAchievements()) unlocked.add(a.key); } catch { /* */ }
   applyHolo();
   applyArt();
   await loadCollection(hub);
   if (hub.roomFromUrl()) joinOnline(hub.roomFromUrl()); else menu();
-  if (col.online) loadCampaign(hub).then(() => { if (!view && app.querySelector('.ak-menu')) menu(); });
+  if (col.online) loadCampaign(hub).then(() => { odkleniZgodbe(zgodbeSefov(camp.progress)); if (!view && app.querySelector('.ak-menu')) menu(); });
   if (col.online && col.st.starter) checkMail({ hub, ui, unlock, me: hub.userId }).then(n => { mailN = n; if (!view && app.querySelector('.ak-menu')) menu(); });
   SND.unlockOnTouch();
 }

@@ -693,6 +693,7 @@ function makeView(b) {
   b.viewG = c.engG;
   b.view = new DuelView(holder, {
     ui, mode: 'online', me: b.me, state: c.state, players, fast: A.settings().fast,
+    myDeck: c.deck, past: (c.G?.log || []).slice(0, c.applied).map(x => x.a),
     emotes: b.team && M.bots[b.mate] ? null : says,   // bot znakov ne bere
     emote: t => room.send('emote', { i: says.indexOf(t), m: M.id }),
     emotesOff: () => b.emotesOff,

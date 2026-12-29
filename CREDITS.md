@@ -51,3 +51,10 @@
 | Glasba in zvočni učinki (Lane wars) | ustvarjeno z umetno inteligenco, OpenAI Sound (orodje Codex); pravice do rezultatov pripadajo uporabniku v obsegu veljavne zakonodaje | [pogoji uporabe OpenAI](https://openai.com/policies/eu-terms-of-use/) | `games/lane-wars/sounds/`; prompti: `games/lane-wars/zvok/zvok.config.js` |
 | Liki po delih, ozadja, baze in stolpi (Lane wars) | ustvarjeno z OpenAI GPT Image (orodje Codex ImageGen); pravice do rezultatov pripadajo uporabniku v obsegu veljavne zakonodaje | [pogoji uporabe OpenAI](https://openai.com/policies/eu-terms-of-use/) | `games/lane-wars/art/*/img/`; prompti: `games/lane-wars/art/opisi.js` |
 | Naslovnici in sliki backglass miz Alu in Božični pinball | ustvarjeno z OpenAI GPT Image (orodje Codex ImageGen); pravice do rezultatov pripadajo uporabniku v obsegu veljavne zakonodaje | [pogoji uporabe OpenAI](https://openai.com/policies/eu-terms-of-use/) | `games/pinball/art/img/` (4 slike); prompti: `games/pinball/art/art.config.js` |
+
+## Motivi zgodb v Arkani
+
+Besedila v `games/arkana/cards/zgodbe.js` so naša, napisana na novo (z AI) po motivih slovenskega ljudskega izročila: Zlatorog, kralj Matjaž, Peter Klepec, povodni mož,
+rojenice, Pehtra, kurenti, ajdi, krsniki, vedomci, mora, škrati, vile, coprnice s Slivnice, divja jaga, Erazem Predjamski in drugi. Motive so v preteklosti zapisali med
+drugim Janez Vajkard Valvasor (Povodni mož, Cerkniško jezero, Slivnica) ter zbiralci pripovedk 19. in 20. stoletja; iz zbirk ni nič prepisano. Motiv vsake zgodbe
+piše ob besedilu; liki, izmišljeni za Arkano, so tako tudi označeni.

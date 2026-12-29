@@ -3,6 +3,7 @@
    izbira decka, skrinje, trgovec, prikaz nagrad. Samo online (strežnik: arkana_campaign_*).
    Podatki: campaign/data.js · pravila in izračuni: campaign/logic.js · dvoboj: game.js → DuelView.
    ===================================================================== */
+import { odlomekSefa } from '../cards/zgodbe-pravila.js';
 import { REGIONS, NODES, NODE, PERSONA_ICON, isDuel } from '../campaign/data.js';
 import * as L from '../campaign/logic.js';
 import { artInner } from '../art/art.js';
@@ -277,6 +278,7 @@ export function introModal(ctx, node) {
     </div>
     <div class="ak-say">${esc(node.dialog.intro)}</div>
     <p class="mg-small mg-muted" style="margin:0">${esc(node.desc || '')} ${esc(pd)}</p>
+    ${odlomekSefa(node) ? `<p class="ak-odlomek">📖 ${esc(odlomekSefa(node))} …</p>` : ''}
     ${node.ruleText ? `<div class="ak-rulebox">⚖ <b>Pravilo:</b> ${esc(node.ruleText)}</div>` : ''}
     ${restr.length ? `<div class="ak-rulebox ak-rulebox--r">⛓ <b>Omejitev decka:</b> ${esc(restr.join(' · '))}</div>` : ''}
     ${starsListHTML(node, sm)}

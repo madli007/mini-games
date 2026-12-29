@@ -13,6 +13,7 @@
    mode 'tv' (prompt 99): miza za TV in gledalce — javni pogled (publicView: brez rok, deckov, obrnjenih kart), brez gumbov in
    pregleda ob strani; napisi dogodkov enega za drugim, zadnja karta v velikem, emote igralcev in publike (showCrowd), počasnejše
    animacije (this.k), brez »Hitro«. Učinki po elementih: ui/fx.js (this.gfx; null → navadne animacije). opts.layout 'krmilnik': telefon pred TV-jem — velika roka in gumbi, majhno polje.
+   opts.myDeck, opts.past (online): moj deck in poteze pred osvežitvijo strani — za odklep zgodb (ui/zgodbe.js).
    Zvok: sound.js (dogodki), music.js (podlaga po elementu mize, v napetih trenutkih dodatna plast); opts.talk = vzkliki nasprotnika
    (ui/vzkliki.js talker): { p, say(dogodek), close() }.
    ===================================================================== */
@@ -56,6 +57,7 @@ export function deckElement(deck) {
 /** Sprožilci, ki na polju še delujejo (oznaka ⚡ na karti). */
 const LIVE_TRIG = { aura: 'Stalni učinek', onAttack: 'Ko napade', onDamage: 'Ko zada škodo', onDestroy: 'Ob uničenju', onTurnStart: 'Na začetku tvoje poteze', onTurnEnd: 'Ob koncu poteze', onWake: 'Prebujenje' };
 const PHASE_ICON = { zora: ['zora', '🌅'], glavna: ['glavna', '🃏'], boj: ['boj', '⚔'], mrak: ['mrak', '🌙'] };
+import { zgodbaGumb, zgodbePoDvoboju } from './zgodbe.js';
 import { gameItemOf } from '../../../shared/cosmetics.js';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -388,6 +390,7 @@ export class DuelView {
     const card = hidden ? backHTML({ size: 'l', back: L ? this.cos(L.p, 'back') : '' }) : cardHTML(d, { size: 'l', atk: st?.atk, def: st?.def });
     const side = `${hidden ? '<p class="mg-muted">Obrnjena karta. Kaj je, izveš, ko se razkrije.</p>' : `<p class="mg-small mg-muted" style="margin:0">${esc(typeLine(d))} · ${RARITY_NAME[d.rarity]}${d.level ? ` · raven ${d.level}` : ''}</p>`}
         ${hidden ? '' : `<div class="ak-peek__text">${textOf(d).lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`}
+        ${hidden ? '' : zgodbaGumb(d.id)}
         ${kwh.map(k => `<p class="ak-kwhelp"><b>${esc(k.name)}</b> — ${esc(k.help)}</p>`).join('')}
         ${extra.map(x => `<p class="ak-kwhelp">${esc(x)}</p>`).join('')}`;
     return { d, L, st, hidden, card, side };
@@ -1400,6 +1403,10 @@ export class DuelView {
         p.style.setProperty('--c', ['#ffd23f', '#ff4fd8', '#39ff88', '#6fd3ff', '#fff'][i % 5]);
         w.appendChild(p);
       }
+    }
+    if (['trening', 'kampanja', 'online'].includes(this.o.mode)) {
+      try { zgodbePoDvoboju({ state: s, actions: [...(this.o.past || []), ...this.actions], me: this.me, won, deck: this.o.myDeck || this.o.players[this.me].deck }); }
+      catch (e) { console.warn('[arkana] zgodbe', e); }
     }
     this.o.onEnd?.({ state: s, actions: this.actions, won });
   }
