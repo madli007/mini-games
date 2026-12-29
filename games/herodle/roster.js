@@ -57,3 +57,65 @@ export const ROSTER_V1 = Object.freeze({
     'two-face', 'wonder-woman', 'zatanna',
   ],
 });
+
+/**
+ * ROSTER_V2 = zamrznjeni LIKI DNEVA (ne seznam likov) za vsak način od 29. 11. 2026 (Opis in Silhueta od 8. 12.) do 29. 12. 2026,
+ * zadnjega dne pred ROSTER_V3_FROM (prompt 71). Močnejše od zamrznjenega seznama: ne spremeni jih niti popravek `fame` ali `inMcu`.
+ * NE SPREMINJAJ (tests/fixtures/herodle-offline-v3.json).
+ */
+export const ROSTER_V2 = Object.freeze({
+  'klasika': [
+    'taskmaster', 'shazam', 'valkyrie', 'constantine', 'lizard', 'iron-fist', 'leader',
+    'kate-bishop', 'thor', 'daredevil', 'adam-warlock', 'namor', 'batgirl', 'echo',
+    'plastic-man', 'iron-man', 'pepper-potts', 'captain-carter', 'shang-chi', 'hercules', 'hellcat',
+    'kilgrave', 'catwoman', 'flash', 'rhino', 'x-23', 'lobo', 'starfox',
+    'werewolf-by-night', 'wong', 'two-face',
+  ],
+  'klasika-mcu': [
+    'ayesha', 'thing', 'invisible-woman', 'heimdall', 'red-hulk', 'hank-pym', 'jessica-jones',
+    'cassandra-nova', 'red-skull', 'venom', 'howard-the-duck', 'sylvie', 'wiccan', 'proxima-midnight',
+    'man-thing', 'vision', 'doctor-octopus', 'hawkeye', 'doctor-doom', 'juggernaut', 'malekith',
+    'jigsaw', 'valkyrie', 'pepper-potts', 'iron-fist', 'black-bolt', 'mephisto', 'taskmaster',
+    'black-knight', 'blade', 'human-torch',
+  ],
+  'klasika-dc': [
+    'jonah-hex', 'darkseid', 'scarecrow', 'ras-al-ghul', 'mera', 'doctor-fate', 'hawkman',
+    'king-shark', 'cyborg', 'joker', 'deadshot', 'mr-freeze', 'amanda-waller', 'atom',
+    'beast-boy', 'catwoman', 'shazam', 'constantine', 'superman', 'killer-croc', 'swamp-thing',
+    'plastic-man', 'penguin', 'wonder-woman', 'two-face', 'cheetah', 'brainiac', 'terra',
+    'gorilla-grodd', 'general-zod', 'green-arrow',
+  ],
+  'emoji': [
+    'hellcat', 'lex-luthor', 'darkseid', 'wiccan', 'kate-bishop', 'sif', 'killer-croc',
+    'namor', 'aquaman', 'iron-man', 'agatha-harkness', 'bane', 'martian-manhunter', 'starfox',
+    'engineer', 'okoye', 'penguin', 'wolverine', 'hulk', 'jessica-jones', 'rhino',
+    'cassie-lang', 'thor', 'riddler', 'ms-marvel', 'falcon', 'beast-boy', 'sylvie',
+    'tombstone', 'hawkeye', 'hela',
+  ],
+  'kostum': [
+    'grandmaster', 'she-hulk', 'iron-man', 'punisher', 'falcon', 'blue-beetle', 'thena',
+    'luke-cage', 'two-face', 'ultron', 'thing', 'gorr', 'captain-carter', 'red-hulk',
+    'ebony-maw', 'silver-surfer', 'ant-man', 'black-bolt', 'apocalypse', 'collector', 'john-stewart',
+    'crossbones', 'vision', 'ghost-rider', 'galactus', 'krypto', 'swamp-thing', 'yon-rogg',
+    'kilgrave', 'nightwing', 'captain-marvel',
+  ],
+  'dosje': [
+    'wonder-man', 'daredevil', 'miles-morales', 'cyborg', 'ms-marvel', 'taskmaster', 'proxima-midnight',
+    'captain-carter', 'black-adam', 'wong', 'apocalypse', 'ronan', 'gorr', 'kilgrave',
+    'death', 'rocket', 'captain-america', 'mephisto', 'amanda-waller', 'doctor-fate', 'blue-beetle',
+    'lobo', 'nebula', 'deadshot', 'sylvie', 'sif', 'echo', 'red-hulk',
+    'mbaku', 'nick-fury', 'killmonger',
+  ],
+  'opis': [
+    'harley-quinn', 'mysterio', 'ebony-maw', 'sabretooth', 'mandarin', 'echo', 'mr-freeze',
+    'jean-grey', 'deadshot', 'cable', 'ms-marvel', 'man-thing', 'yellowjacket', 'iron-man',
+    'thor', 'scorpion', 'ronan', 'sandman', 'ocean-master', 'starfire', 'batman',
+    'star-lord',
+  ],
+  'silhueta': [
+    'killmonger', 'groot', 'captain-boomerang', 'mbaku', 'mephisto', 'mera', 'nebula',
+    'gambit', 'john-stewart', 'adam-warlock', 'talos', 'emma-frost', 'martian-manhunter', 'mister-fantastic',
+    'scarecrow', 'namor', 'echo', 'x-23', 'moon-knight', 'sylvie', 'two-face',
+    'shazam',
+  ],
+});

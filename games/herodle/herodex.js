@@ -41,7 +41,7 @@ const emit = () => listeners.forEach(cb => { try { cb(coll); } catch { /* ignore
 
 /**
  * Zagon: naloži lokalno zbirko, dopolni iz zgodovine, online prenese in združi s strežnikom.
- * @param {{hub:any, ui:any, store:any, heroes:any[], byId:Map, unlock:(k:string)=>any, onFriends?:()=>void}} o
+ * @param {{hub:any, ui:any, store:any, heroes:any[], byId:Map, unlock:(k:string)=>any, onFriends?:()=>void, onNew?:(ids:string[])=>void}} o
  *   onFriends: prijatelji (grbi) so naloženi — npr. osveži lestvico »Prijatelji danes«
  */
 export async function init(o) {
@@ -157,6 +157,7 @@ function announce(changes) {
   const up = changes.filter(c => c.change === 'up');
   if (fresh.length) {
     hub.reportEvent('herodle:herodex-new', 1, { times: fresh.length }).catch(() => {});
+    try { env.onNew?.(fresh.map(c => c.heroId)); } catch (e) { console.warn('[herodle] sezona', e); }
     const h = byId.get(fresh[0].heroId);
     ui.toast(fresh.length === 1 ? `📖 Nov lik v Herodexu: ${h?.name || ''} ${C.TIER_ICON[fresh[0].entry.t]}` : `📖 ${fresh.length} novi liki v Herodexu`, { duration: 3200 });
   } else if (up.length) {

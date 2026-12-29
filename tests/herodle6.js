@@ -94,7 +94,7 @@ export function herodle6Tests(test, { eq, ok }) {
     const fx = ctx.herodleOfflineV2;
     ok(fx && fx.days, 'manjka tests/fixtures/herodle-offline-v2.json');
     let n = 0;
-    for (const [d, modes] of Object.entries(fx.days)) for (const [m, id] of Object.entries(modes)) { eq(HL.offlineHeroId(m, d, HEROES), id, `${d} ${m}`); n++; }
+    for (const [d, modes] of Object.entries(fx.days)) if (d < HL.ROSTER_V3_FROM) for (const [m, id] of Object.entries(modes)) { eq(HL.offlineHeroId(m, d, HEROES), id, `${d} ${m}`); n++; }
     eq(Object.keys(fx.days).length, 61);
     eq(HL.LEGACY_MODE_IDS.length, 6);
     return `${n} likov dneva`;

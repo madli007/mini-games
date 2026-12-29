@@ -2,7 +2,7 @@
    HERODLE — dvoboj in TV pogled (prompt 15). Barve primerjave so iz game.css.
    ===================================================================== */
 #duelRoot[hidden], .hd-status[hidden] { display: none; }
-body.hd-duel .hd-top, body.hd-duel .hd-layout, body.hd-duel #archBanner { display: none; }
+body.hd-duel .hd-top, body.hd-duel .hd-strip, body.hd-duel .hd-layout, body.hd-duel #archBanner { display: none; }
 #duelRoot { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
 .hd-duelbtn {
   font: 400 19px/1 var(--hd-title); letter-spacing: .05em; color: #120b22; background: var(--mg-yellow); cursor: pointer; white-space: nowrap;

@@ -4620,3 +4620,30 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 ## Ni bilo preverjeno
 - Težavnost novih preizkušenj z živim igralcem (igral je bot, v brskalniku prek tipk). Nakup s pravo prijavo v produkciji. Pravi telefon.
+
+# Herodle — sezone in liga tedna (prompt 71, 29. 12. 2026, commit `COMMIT71`)
+
+## Načrt
+- [x] 12 mesečnih tem, sezonski trak, naloge, okno s preteklimi sezonami, oznaka »lik teme«
+- [x] Razpored V3 od 30. 12. 2026: rahla prednost likom teme (JS in SQL enako), pretekli in današnji liki zamrznjeni
+- [x] Liga tedna: točke za mesto, RPC `herodle_league`, prvak, krona, vrstica pri »Deli vse današnje«
+- [x] Dosežki (12 sezonskih in 6 drugih), 12 okvirjev in značka, nalogi `w-season-hero-2` in `w-league-30`
+- [x] Migracija `herodle_sezone_liga`, prihodnji razpored znova napolnjen, 13 vrstic v `shop_items`
+- [x] Testi `tests/herodle11.js`, dokumentacija
+
+## Dnevnik
+- **Pragovi traka** so 30/100/220 namesto predlaganih 30/80/150: simulacija s 3 načini na dan doseže 🥇 med 16. in 20. dnem, z enim na dan ne.
+- **Arhiv in vadba:** vsak lik teme šteje enkrat na sezono, največ 15, sicer bi vadba dala 🥇 v enem večeru.
+- **Enkratne nagrade** varujejo sinhronizirani ključi, ker `award_coins` ne preverja ponovitve. Velja dnevna meja kovancev; obvestilo pokaže, kar je res prišlo.
+- **Imena:** »Prvak lige« je kot dosežek zaseden v dvoboju, zato je dosežek »Zmagovalec tedna«, značka pa »Prvak lige«.
+- **Klasika** se pri polnjenju razporeda izogne likom Časovnega traku istega dne.
+
+## Preverjanja
+- Testi `herodle dosežki advent art teme games trgovina katalog naloge`: 181/181; `herodle11` tudi v brskalniku 11/11. Vseh testov in celega `tests.html` nisem dokončal (pravilo »Varčno s procesorjem«).
+- Razpored v bazi: pretekli in današnji dnevi pred in po migraciji enaki (269 vrstic, isti md5), 60 dni JS = SQL, trkov ni, težavnost 100 %, delež teme 42,5 %.
+- Liga: SQL in JS enaka za 14 namišljenih igralcev in cel teden z izenačenji (transakcija razveljavljena); s pravo prijavo prek RPC enako. Tabeli tem in razporeda odjemalcu nista dostopni. Poizvedba lestvic pretečenega tedna ~1 ms, uporabi `game_scores_board`.
+- Brskalnik `?offline=1`: stopnje traka, prehod meseca, konec tedna, prvak in krona, nagrade samo enkrat, arhiv, deljenje, trgovina, dvoboj brez traku, barve v 6 temah (na pogled klasična in stripovska), telefon 375×812 in namizje. Konzola brez napak v igri, trgovini in na nadzorni plošči.
+- Supabase: testni profil in njegove vrstice izbrisani. Varnostni svetovalec doda le INFO »RLS brez pravil« za `herodle_season_heroes` (namerno), pri hitrosti nič novega.
+
+## Ni bilo preverjeno
+- Končno besedilo obvestila stopnje in okna prvaka (popravljena sklanjatev in izpis prejetih kovancev) po popravku ni bilo znova odprto. Konec tedna in nagrada prvaka s pravimi igralci v produkciji, nakup okvirja s pravo prijavo, pravi telefon.

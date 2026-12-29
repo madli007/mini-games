@@ -13,10 +13,21 @@ import { DESCRIPTIONS } from '../games/herodle/descriptions.js';
 import { SIL } from '../games/herodle/silhouettes.js';
 import { ROSTER_V1 } from '../games/herodle/roster.js';
 import { HINTS } from '../games/herodle/hints.js';
+import { THEMES, themeIds } from '../games/herodle/seasons.js';
 import { rng } from '../shared/util.js';
 
 const q = s => `'${String(s).replace(/'/g, "''")}'`;
 const arr = a => (a.length ? `array[${a.map(q).join(', ')}]::text[]` : `'{}'::text[]`);
+
+/** Liki teme po mesecih (prompt 71) → public.herodle_season_heroes (cela tabela se zamenja). */
+export function seasonSql(heroes = HEROES) {
+  return `-- Liki teme meseca (prompt 71): rahla prednost v razporedu od private.herodle_season_from().
+delete from public.herodle_season_heroes;
+insert into public.herodle_season_heroes (season, hero_id)
+${THEMES.map((t, i) => `select ${i + 1}, unnest(${arr([...themeIds(i + 1, heroes)].sort())})   -- ${t.name}`).join('\nunion all ')}
+;
+`;
+}
 
 export function heroesSql(heroes = HEROES) {
   const rows = heroes.map(h => `  (${q(h.id)}, ${q(h.universe)}, ${arr(h.teams)}, ${q(h.species)}, ${arr(h.origins)}, ${q(h.gender)}, ${h.firstComic}, ${q(h.alignment)}, ${h.inMcu}, ${h.fame}, ${h.mcuDebut ?? 'null'}, ${h.medium ? q(h.medium) : 'null'}, ${h.firstFilm ?? 'null'})`);
@@ -32,6 +43,7 @@ on conflict (id) do update set universe = excluded.universe, teams = excluded.te
   alignment = excluded.alignment, in_mcu = excluded.in_mcu, fame = excluded.fame,
   mcu_debut = excluded.mcu_debut, medium = excluded.medium, first_film = excluded.first_film;
 
+${seasonSql(heroes)}
 -- Razpored: pretekli in DANAŠNJI dnevi ostanejo; prihodnji se izbrišejo in znova napolnijo, da pridejo
 -- novi liki in težavnost tedna (polnjenje je deterministično: isti liki + ista sol = isti razpored).
 delete from public.herodle_daily where date > private.herodle_today();

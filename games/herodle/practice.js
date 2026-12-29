@@ -182,6 +182,7 @@ export function createPractice(host) {
       } else herodex.record(cur.heroId, { t: solved ? C.TIER.BRONZE : C.TIER.SEEN, d: today, m: modeKey(cfg), n: attempts || null, src: 'vadba' });
       await hub.reportGame({ won: !!solved, players: 1, score: solved ? attempts : null, daily: false });
       if (!solved) return;
+      await host.onHero?.(cur.heroId);   // sezona: lik teme
       const { grant, state } = C.practiceXp(store.practiceCounter(), today);
       store.setPracticeCounter(state);
       if (grant) await hub.awardXp(grant, 'herodle: vadba');

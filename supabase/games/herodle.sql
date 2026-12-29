@@ -294,20 +294,63 @@ returns int language sql immutable set search_path = '' as $$
 $$;
 revoke all on function private.herodle_fame_dist(int, date) from public, anon, authenticated;
 
+-- Liki teme meseca (prompt 71): season = koledarski mesec 1–12. Napolni jo herodle-heroes.sql iz games/herodle/seasons.js.
+create table if not exists public.herodle_season_heroes (
+  season   int not null check (season between 1 and 12),
+  hero_id  text not null references public.herodle_heroes(id) on delete cascade,
+  primary key (season, hero_id)
+);
+create index if not exists herodle_season_heroes_hero on public.herodle_season_heroes (hero_id);
+alter table public.herodle_season_heroes enable row level security;
+-- brez pravil in pravic: bere jo samo private.herodle_pick (igra ima iste teme v seasons.js)
+revoke all on table public.herodle_season_heroes from public, anon, authenticated;
+
+-- Prvi dan s prednostjo likov teme (= ROSTER_V3_FROM v games/herodle/logic.js)
+create or replace function private.herodle_season_from()
+returns date language sql immutable set search_path = '' as $$ select date '2026-12-30' $$;
+revoke all on function private.herodle_season_from() from public, anon, authenticated;
+
+-- Izbira lika za dan in način (ISTA pravila kot logic.pickDaily; fikstura tests/fixtures/herodle-fill.json):
+-- lik iz bazena, ki se v tem načinu ni pojavil v zadnjih min(n − 1, 120, ⌊0,7 · n⌋) dneh (n = velikost bazena; prompt 41,
+-- kot logic.fillWindow), najprej po razdalji prepoznavnosti do težavnosti dne (private.herodle_fame_dist), nato v ~35 % dni
+-- liki teme meseca (prompt 71, od private.herodle_season_from()), nato po md5(salt || mode || date || id). Mešani bazen se
+-- (če gre) izogne liku, ki je isti dan v Samo MCU / Samo DC; načini z namigi (2. faza) pa liku, ki je isti dan v katerem koli
+-- prej izbranem načinu. Klasika se izogne likom Časovnega traku istega dne (ta pokaže letnice; glej herodle_timeline_import).
+create or replace function private.herodle_pick(p_mode text, p_date date, p_salt text)
+returns text language plpgsql security definer set search_path = '' as $$
+declare
+  n      int;
+  win    int;
+  boost  boolean;
+  pick   text;
+begin
+  select count(*) into n from public.herodle_heroes h where private.herodle_in_pool(p_mode, h.universe, h.in_mcu) and private.herodle_target_ok(p_mode, h.id);
+  if n = 0 then return null; end if;
+  win := least(n - 1, 120, floor(n * 0.7)::int);
+  boost := p_date >= private.herodle_season_from()
+    and ('x' || substr(md5(p_salt || 'tema' || p_mode || p_date::text), 1, 8))::bit(32)::bigint / 4294967296.0 < 0.35;
+  select h.id into pick from public.herodle_heroes h
+    where private.herodle_in_pool(p_mode, h.universe, h.in_mcu) and private.herodle_target_ok(p_mode, h.id)
+      and h.id not in (select x.hero_id from public.herodle_daily x where x.mode = p_mode and x.date >= p_date - win and x.date < p_date)
+      and not (p_mode like 'klasika%' and exists (select 1 from public.herodle_timeline t where t.date = p_date and h.id = any (t.ids)))
+    order by
+      (p_mode not in ('klasika-mcu', 'klasika-dc') and h.id in (select x.hero_id from public.herodle_daily x where x.date = p_date and x.mode <> p_mode)),
+      private.herodle_fame_dist(h.fame, p_date),
+      (boost and not exists (select 1 from public.herodle_season_heroes sh where sh.season = extract(month from p_date)::int and sh.hero_id = h.id)),
+      md5(p_salt || p_mode || p_date::text || h.id)
+    limit 1;
+  return pick;
+end $$;
+revoke all on function private.herodle_pick(text, date, text) from public, anon, authenticated;
+
 -- Napolni razpored: SAMO manjkajoči dnevi (pretekli se nikoli ne spremenijo, tudi ko dodaš like).
--- Za vsak dan in način izbere lik iz bazena izmed likov, ki se v tem načinu niso pojavili v zadnjih
--- min(n − 1, 120, ⌊0,7 · n⌋) dneh (n = velikost bazena; prompt 41, kot logic.fillWindow), najprej po
--- razdalji prepoznavnosti do težavnosti dne (private.herodle_fame_dist), nato po md5(salt || mode || date || id). Mešani bazen se
--- (če gre) izogne liku, ki je isti dan v Samo MCU / Samo DC; načini z namigi (2. faza) pa liku, ki je
--- isti dan v katerem koli prej izbranem načinu. Vrstni red načinov je del razporeda — ne spreminjaj ga.
+-- Vrstni red načinov je del razporeda — ne spreminjaj ga.
 create or replace function private.herodle_fill(p_from date, p_days int)
 returns int language plpgsql security definer set search_path = '' as $$
 declare
   s     text;
   d     date;
   m     text;
-  n     int;
-  win   int;
   pick  text;
   ins   int := 0;
 begin
@@ -320,22 +363,7 @@ begin
       if m in ('opis', 'silhueta') and d < private.herodle_v3_from() then continue; end if;
       perform 1 from public.herodle_daily x where x.date = d and x.mode = m;
       if found then continue; end if;
-      select count(*) into n from public.herodle_heroes h where private.herodle_in_pool(m, h.universe, h.in_mcu) and private.herodle_target_ok(m, h.id);
-      if n = 0 then continue; end if;
-      win := least(n - 1, 120, floor(n * 0.7)::int);
-      select h.id into pick from public.herodle_heroes h
-        where private.herodle_in_pool(m, h.universe, h.in_mcu) and private.herodle_target_ok(m, h.id)
-          and h.id not in (select x.hero_id from public.herodle_daily x where x.mode = m and x.date >= d - win and x.date < d)
-          and (m in ('klasika-mcu', 'klasika-dc') or h.id not in (select x.hero_id from public.herodle_daily x where x.date = d and x.mode <> m))
-        order by private.herodle_fame_dist(h.fame, d), md5(s || m || d::text || h.id)
-        limit 1;
-      if pick is null then
-        select h.id into pick from public.herodle_heroes h
-          where private.herodle_in_pool(m, h.universe, h.in_mcu) and private.herodle_target_ok(m, h.id)
-            and h.id not in (select x.hero_id from public.herodle_daily x where x.mode = m and x.date >= d - win and x.date < d)
-          order by private.herodle_fame_dist(h.fame, d), md5(s || m || d::text || h.id)
-          limit 1;
-      end if;
+      pick := private.herodle_pick(m, d, s);
       if pick is not null then
         insert into public.herodle_daily (date, mode, hero_id) values (d, m, pick) on conflict do nothing;
         ins := ins + 1;
@@ -1473,3 +1501,72 @@ begin
   return n;
 end $$;
 revoke all on function private.herodle_timeline_import(date, text, text, text) from public, anon, authenticated;
+
+-- =====================================================================
+--  PROMPT 71 — liga tedna 🏆
+--
+--  herodle_league(p_week)  tedenska lestvica čez vse dnevne načine iz public.game_scores (seed 'datum:način'); teden = ponedeljek–nedelja.
+--  Točke za mesto v lestvici načina: 10, 8, 6, 5, 4, 3, 2, 2, 2, 2, nižje 1; enak rezultat = isto mesto; nerešeno (Vsiljivec < 4/5,
+--  Trak ✗) 0. Vrstni red: točke, več 1. mest, manj poskusov. ISTA pravila kot leagueTable v games/herodle/league.js.
+--  Vrne samo, kar se da sešteti iz javnih lestvic (game_scores bere vsak prijavljen); lika dneva ali poskusov ne razkrije.
+-- =====================================================================
+create or replace function private.herodle_league(p_week date)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  uid    uuid := auth.uid();
+  today  date := private.herodle_today();
+  wk     date := date_trunc('week', coalesce(p_week, private.herodle_today())::timestamp)::date;
+  res    jsonb;
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  if wk > today or wk < date '2026-11-16' then raise exception 'invalid_date'; end if;
+  with b as (
+    select g::date as day, m.mode, to_char(g, 'YYYY-MM-DD') || ':' || m.mode as seed
+    from generate_series(wk::timestamp, least(wk + 6, today)::timestamp, interval '1 day') g
+      cross join unnest(array['klasika', 'klasika-mcu', 'klasika-dc', 'emoji', 'kostum', 'dosje', 'opis', 'silhueta',
+        'skupine', 'skupine-mega', 'vsiljivec', 'trak']) as m(mode)
+    where (m.mode <> 'skupine-mega' or extract(isodow from g) = 7)
+      and (m.mode not in ('opis', 'silhueta') or g::date >= private.herodle_v3_from())
+      and (m.mode not in ('vsiljivec', 'trak') or g::date >= private.herodle_v4_from())
+  ), s as (
+    select b.day, b.mode, g.user_id, min(g.score) as score
+    from b join public.game_scores g on g.game = 'herodle' and g.seed = b.seed
+      join public.profiles p on p.id = g.user_id and p.kind = 'igralec'
+    where (b.mode <> 'vsiljivec' or g.score < 2000000) and (b.mode <> 'trak' or g.score <= 3)
+    group by b.day, b.mode, g.user_id
+  ), r as (
+    select s.*, (rank() over (partition by s.day, s.mode order by s.score))::int as place from s
+  ), x as (
+    select r.day, r.mode, r.user_id, r.place,
+      coalesce((array[10, 8, 6, 5, 4, 3, 2, 2, 2, 2])[r.place], 1) as pts,
+      case when r.mode = 'vsiljivec' then floor(r.score / 1000000.0)::int + 1
+        when r.mode in ('skupine', 'skupine-mega') then r.score + 1 else r.score end as tries
+    from r
+  ), u as (
+    select x.user_id, sum(x.pts)::int as points, count(*) filter (where x.place = 1)::int as wins, sum(x.tries)::bigint as tries
+    from x group by x.user_id
+  ), o as (
+    select u.*, (rank() over (order by u.points desc, u.wins desc, u.tries))::int as place,
+      row_number() over (order by u.points desc, u.wins desc, u.tries, u.user_id) as rn
+    from u
+  )
+  select jsonb_build_object('week', wk, 'final', wk + 7 <= today, 'players', (select count(*) from o)::int,
+    'rows', coalesce(jsonb_agg(jsonb_build_object(
+      'user_id', o.user_id, 'nickname', p.nickname, 'avatar', p.avatar, 'equipped', p.equipped,
+      'points', o.points, 'wins', o.wins, 'tries', o.tries, 'place', o.place,
+      'modes', (select jsonb_object_agg(q.mode, q.pts) from (select x.mode, sum(x.pts)::int as pts from x where x.user_id = o.user_id group by x.mode) q),
+      'today', (select coalesce(jsonb_object_agg(x.mode, x.pts), '{}'::jsonb) from x where x.user_id = o.user_id and x.day = today)
+    ) order by o.rn), '[]'::jsonb)) into res
+  from o join public.profiles p on p.id = o.user_id
+  where o.rn <= 50 or o.user_id = uid;
+  return res;
+end $$;
+revoke all on function private.herodle_league(date) from public, anon;
+grant execute on function private.herodle_league(date) to authenticated;
+
+create or replace function public.herodle_league(p_week date default null)
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  select private.herodle_league(p_week);
+$$;
+revoke all on function public.herodle_league(date) from public, anon;
+grant execute on function public.herodle_league(date) to authenticated;

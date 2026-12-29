@@ -8,7 +8,8 @@
    ===================================================================== */
 
 import { rng as makeRng } from '../../shared/util.js';
-import { ROSTER_V1 } from './roster.js';
+import { ROSTER_V1, ROSTER_V2 } from './roster.js';
+import { themeIds } from './seasons.js';
 
 /** Dan uganke #1 (datum, ko je bila narejena 1. faza). */
 export const EPOCH = '2026-11-22';
@@ -266,6 +267,14 @@ export const puzzleNumber = date => daysBetween(EPOCH, date) + 1;
  */
 export const ROSTER_V2_FROM = '2026-11-29';
 
+/**
+ * Od tega dne velja 3. različica razporeda (prompt 71): rahla prednost likom teme meseca. Liki dneva V2 (do vključno
+ * 29. 12. 2026) so zamrznjeni v ROSTER_V2, zato jih ne spremenijo niti novi liki niti popravki podatkov.
+ */
+export const ROSTER_V3_FROM = '2026-12-30';
+/** Delež dni (na način), ko imajo liki teme prednost med kandidati z enako razdaljo prepoznavnosti (= private.herodle_fill). */
+export const SEASON_SHARE = 0.35;
+
 /** Dan v tednu za 'YYYY-MM-DD' (0 = nedelja … 6 = sobota). */
 export const weekday = date => ((dayNum(date) + 4) % 7 + 7) % 7;   // 1970-01-01 je bil četrtek
 /** Prepoznavnost (fame), ki jo dan v tednu prednostno izbere: pon/tor 1 · sre/čet ≤ 2 · pet 2 · sob/ned 2–3. */
@@ -289,8 +298,9 @@ export const XP_HARD_DAY = 5;
 /*  Offline razpored                                                   */
 /*   V1 (pred ROSTER_V2_FROM): cikli brez ponovitev iz zamrznjenega      */
 /*      ROSTER_V1 — algoritem je enak kot pred promptom 41.              */
-/*   V2 (od ROSTER_V2_FROM): dan za dnem po istih pravilih kot           */
-/*      private.herodle_fill v SQL (okno, isti dan, težavnost tedna).    */
+/*   V2, V3 (od ROSTER_V2_FROM): dan za dnem po istih pravilih kot       */
+/*      private.herodle_fill v SQL (okno, isti dan, težavnost tedna, od  */
+/*      ROSTER_V3_FROM še tema meseca). Dnevi pred V3 so v ROSTER_V2.    */
 /* ------------------------------------------------------------------ */
 
 export const OFFLINE_ORIGIN = '2024-01-01';   // fiksen začetek ciklov (neodvisen od EPOCH)
@@ -389,21 +399,22 @@ export const FILL_WINDOW = 120;
 export const FILL_RATIO = 0.7;
 export const fillWindow = n => Math.min(n - 1, FILL_WINDOW, Math.floor(n * FILL_RATIO));
 
+/** Zamrznjen lik dneva V2 (ROSTER_V2_FROM … dan pred ROSTER_V3_FROM). */
+const frozenV2 = (mode, date) => ROSTER_V2[mode][daysBetween(NEW_MODE_IDS.includes(mode) ? MODES_V3_FROM : ROSTER_V2_FROM, date)];
+
 const v2Memo = new WeakMap();
-/** Stanje razporeda V2 za seznam likov (računa se dan za dnem od ROSTER_V2_FROM, predpomnjeno). */
+/** Stanje razporeda za seznam likov (računa se dan za dnem od ROSTER_V3_FROM, predpomnjeno). */
 function v2State(heroes) {
   let st = v2Memo.get(heroes);
   if (st) return st;
   const pools = Object.fromEntries(FILL_ORDER_V2.map(m => [m, poolHeroes(m, heroes).map(h => h.id).sort()]));
-  const fame = new Map(heroes.map(h => [h.id, h.fame]));
-  const last = Object.fromEntries(FILL_ORDER_V2.map(m => [m, new Map()]));   // način → id → indeks dneva
-  // zgodovina: zadnji dnevi V1 (da se lik od včeraj ne ponovi takoj)
+  st = { heroes, pools, fame: new Map(heroes.map(h => [h.id, h.fame])), last: Object.fromEntries(FILL_ORDER_V2.map(m => [m, new Map()])), days: [] };
+  // zgodovina: zadnji dnevi V1 in V2 (da se nedavni liki ne ponovijo takoj); indeks 0 = ROSTER_V3_FROM
   for (let i = -(FILL_WINDOW + 1); i < 0; i++) {
-    const d = addDays(ROSTER_V2_FROM, i);
+    const d = addDays(ROSTER_V3_FROM, i);
     if (d < ORIGIN) continue;
-    for (const m of FILL_ORDER_V2) last[m].set(v1HeroId(m, d), i);
+    for (const m of FILL_ORDER_V2) st.last[m].set(d < ROSTER_V2_FROM ? v1HeroId(m, d) : frozenV2(m, d), i);
   }
-  st = { pools, fame, last, days: [] };
   v2Memo.set(heroes, st);
   return st;
 }
@@ -415,36 +426,40 @@ function fnv(s) {
   return h >>> 0;
 }
 
+/** Hash izbire: vrstni red kandidatov in ali ima tema ta dan prednost (delež [0, 1)). Online: md5 s skrivno soljo. */
+const OFFLINE_HASH = { order: (m, date, id) => fnv(`${m}|${date}|${id}`), share: (m, date) => fnv(`tema|${date}|${m}`) / 2 ** 32 };
+
 /**
- * Izbira enega lika (ista pravila kot SQL): kandidati iz bazena, ki jih v oknu ni bilo;
- * Mešano in načini z namigi se (če gre) izognejo likom, ki so isti dan že izbrani;
- * med njimi najmanjša razdalja prepoznavnosti do želje dne, nato hash.
+ * Izbira enega lika (ISTA pravila kot private.herodle_fill): kandidati iz bazena, ki jih v oknu ni bilo;
+ * Mešano in načini z namigi se (če gre) izognejo likom, ki so isti dan že izbrani; med njimi najmanjša razdalja
+ * prepoznavnosti do želje dne, nato (od ROSTER_V3_FROM, v SEASON_SHARE dni) liki teme meseca, nato hash.
+ * @param {{ids:string[], last:Map<string, number>, fame:Map<string, number>, theme:Set<string>, i:number, mode:string, date:string, picked:string[], hash?:object}} o
  */
-function v2Pick(st, m, i, date, picked) {
-  const ids = st.pools[m];
+export function pickDaily({ ids, last, fame, theme, i, mode: m, date, picked, hash = OFFLINE_HASH }) {
   const win = fillWindow(ids.length);
-  const used = st.last[m];
-  const free = ids.filter(id => !(used.has(id) && i - used.get(id) <= win));
+  const free = ids.filter(id => !(last.has(id) && i - last.get(id) <= win));
   const avoid = m === 'klasika-mcu' || m === 'klasika-dc' ? null : new Set(picked);
   const prefer = avoid ? free.filter(id => !avoid.has(id)) : free;
   const cands = prefer.length ? prefer : free.length ? free : ids;
   const want = dayFame(date);
-  let best = null, bd = Infinity, bh = Infinity;
+  const boost = date >= ROSTER_V3_FROM && hash.share(m, date) < SEASON_SHARE;
+  let best = null, bk = null;
   for (const id of cands) {
-    const dd = fameDist(st.fame.get(id), want);
-    if (dd > bd) continue;
-    const hh = fnv(`${m}|${date}|${id}`);
-    if (dd < bd || hh < bh) { best = id; bd = dd; bh = hh; }
+    const k = [fameDist(fame.get(id), want), boost && !theme.has(id) ? 1 : 0, hash.order(m, date, id)];
+    const j = bk ? k.findIndex((x, n) => x !== bk[n]) : 0;
+    if (!bk || (j >= 0 && k[j] < bk[j])) { best = id; bk = k; }
   }
   return best;
 }
+const v2Pick = (st, m, i, date, picked) => pickDaily({ ids: st.pools[m], last: st.last[m], fame: st.fame, theme: themeIds(+date.slice(5, 7), st.heroes), i, mode: m, date, picked });
 
 function v2HeroId(mode, date, heroes) {
+  if (date < ROSTER_V3_FROM) return frozenV2(mode, date);
   const st = v2State(heroes);
-  const idx = daysBetween(ROSTER_V2_FROM, date);
+  const idx = daysBetween(ROSTER_V3_FROM, date);
   while (st.days.length <= idx) {
     const i = st.days.length;
-    const d = addDays(ROSTER_V2_FROM, i);
+    const d = addDays(ROSTER_V3_FROM, i);
     const day = {};
     for (const m of FILL_ORDER_V2) {
       const id = v2Pick(st, m, i, d, Object.values(day));
@@ -458,7 +473,7 @@ function v2HeroId(mode, date, heroes) {
 
 /**
  * Lik dneva v offline načinu (namenoma drugačen razpored kot online, ki ima skrivno sol).
- * Pred ROSTER_V2_FROM iz zamrznjenega ROSTER_V1 (heroes se ne uporabi), od tam naprej iz heroes.
+ * Pred ROSTER_V2_FROM iz zamrznjenega ROSTER_V1, do ROSTER_V3_FROM iz zamrznjenega ROSTER_V2 (heroes se ne uporabi), od tam naprej iz heroes.
  * @returns {string} id lika
  */
 export function offlineHeroId(mode, date, heroes, pools = null) {
@@ -476,20 +491,23 @@ const v3Memo = new WeakMap();
  */
 function v3HeroId(mode, date, heroes, pools) {
   if (date < MODES_V3_FROM) throw new Error('date_too_early');
+  if (date < ROSTER_V3_FROM) return frozenV2(mode, date);
   if (!pools?.[mode]?.length) throw new Error('no_pool');
   const key = NEW_MODE_IDS.map(m => pools[m].length + ':' + pools[m][0]).join('|');
   let byKey = v3Memo.get(heroes);
   if (!byKey) { byKey = new Map(); v3Memo.set(heroes, byKey); }
   let st = byKey.get(key);
   if (!st) {
-    st = { pools: Object.fromEntries(NEW_MODE_IDS.map(m => [m, pools[m].slice().sort()])), fame: new Map(heroes.map(h => [h.id, h.fame])),
+    st = { heroes, pools: Object.fromEntries(NEW_MODE_IDS.map(m => [m, pools[m].slice().sort()])), fame: new Map(heroes.map(h => [h.id, h.fame])),
       last: Object.fromEntries(NEW_MODE_IDS.map(m => [m, new Map()])), days: [] };
+    // zamrznjeni dnevi od MODES_V3_FROM so zgodovina; indeks 0 = ROSTER_V3_FROM
+    for (const m of NEW_MODE_IDS) ROSTER_V2[m].forEach((id, k, all) => st.last[m].set(id, k - all.length));
     byKey.set(key, st);
   }
-  const idx = daysBetween(MODES_V3_FROM, date);
+  const idx = daysBetween(ROSTER_V3_FROM, date);
   while (st.days.length <= idx) {
     const i = st.days.length;
-    const d = addDays(MODES_V3_FROM, i);
+    const d = addDays(ROSTER_V3_FROM, i);
     const before = FILL_ORDER_V2.map(m => v2HeroId(m, d, heroes));
     const day = {};
     for (const m of NEW_MODE_IDS) {

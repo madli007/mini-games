@@ -15,7 +15,7 @@ Popravki obstoječih iger in portala (pregled 21. 12. 2026): **[`POPRAVKI.md`](P
 | 15. Hrčkova krogla (+ urejevalnik, proge skupnosti, naključne proge) | ✅ (dirka v živo: `games/dirka/`) | `games/krogla/` |
 | Rušilec (party arena Krogle) | ✅ | `games/rusilec/` |
 | 19. Zaporedje | ✅ | `games/zaporedje/` |
-| Herodle (izven tega seznama, `../herodle.md`) | 🟡 faze 1–3 ✅, novi MCU liki in težavnost tedna ✅ (41), ✅ dvoboj in TV pogled (15), ✅ Herodex + vadba + statistika dneva + trgovina (42), ✅ način Skupine (43), ✅ novi dnevni načini (67, 68), ✅ nadgradnja Skupin (69), ✅ zgodbe ekip in holo karte (70, 1. del ideje 71), 📝 sezone in liga (71) | `games/herodle/` |
+| Herodle (izven tega seznama, `../herodle.md`) | 🟡 faze 1–3 ✅, novi MCU liki in težavnost tedna ✅ (41), ✅ dvoboj in TV pogled (15), ✅ Herodex + vadba + statistika dneva + trgovina (42), ✅ način Skupine (43), ✅ novi dnevni načini (67, 68), ✅ nadgradnja Skupin (69), ✅ zgodbe ekip in holo karte (70, 1. del ideje 71), ✅ sezone in liga tedna (71) | `games/herodle/` |
 | 40. Dirka frnikol | 🟡 1. del ✅, 📝 2.–4. del | `games/frnikole/` |
 | 36. Smučarski skoki | ✅ vse tri faze (tekma, dnevni izziv, letalnica, svetovni pokal, kariera, oprema v trgovini), prave skakalnice ✅ | `games/skoki/`, prompti 11, 12, 29, 13 |
 | 37. Hrčkov minigolf | 🟡 | prompt 10 (JS); Godot različica Minigolf 3D ✅ (prompt 80) |
@@ -732,8 +732,8 @@ Vse uporabljajo obstoječe podatke (`heroes.js`, `hints.js`, kategorije Skupin v
       antijunak«) — generator to že ve (`decoys`).
     - **Prijava sporne skupine:** gumb po koncu, prijave v tabeli (`herodle_group_reports`), da se hitro popravijo
       `ids`/`unsure` v `groups-curated.js`.
-71. 📝 **Herodle: zbiranje in napredek** ★★ — prompta [`70-herodle-zgodbe-karte`](prompts/70-herodle-zgodbe-karte.md)
-    (1. del ✅: zgodbe ekip, značke, grb, holo karte), [`71-herodle-sezone-liga`](prompts/71-herodle-sezone-liga.md) (sezone, liga tedna)
+71. ✅ **Herodle: zbiranje in napredek** ★★ — prompta [`70-herodle-zgodbe-karte`](prompts/70-herodle-zgodbe-karte.md)
+    (1. del ✅: zgodbe ekip, značke, grb, holo karte), [`71-herodle-sezone-liga`](prompts/71-herodle-sezone-liga.md) (2. del ✅: sezone, liga tedna)
     - **Herodex zgodbe:** ko odkriješ vse like ene ekipe, se odklene kratek naš opis ekipe in značka na profilu.
     - **Karte likov z redkostjo:** lik na 🥇 dobi »holo« kartico (animacija, ob `prefers-reduced-motion` mirna), ki jo
       lahko deliš (slika iz canvasa brez uradnih slik).

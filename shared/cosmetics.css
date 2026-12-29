@@ -28,7 +28,7 @@
 }
 /* vogalni okraski (::after) */
 .mgc-frame-crown::after, .mgc-frame-ice::after, .mgc-frame-bolt::after, .mgc-frame-streak::after,
-.mgc-frame-gold::after, .mgc-frame-fire::after, .mgc-frame-herodle::after, .mgc-frame-zlati-rog::after {
+.mgc-frame-gold::after, .mgc-frame-fire::after, .mgc-frame-herodle::after, .mgc-frame-zlati-rog::after, [class*='mgc-frame-herodle-']::after {
   position: absolute;
   top: -0.42em;
   right: -0.38em;
@@ -70,6 +70,20 @@
 .mgc-frame-bolt::after { content: '⚡'; }
 .mgc-frame-herodle { border-color: #ff3b5c; box-shadow: 0 0 0 0.08em #ffd23f, 0 0 0.35em #ff3b5c99; }
 .mgc-frame-herodle::after { content: '🦸'; }
+/* sezone Herodla (prompt 71): ista oblika, barva in emoji teme (seasons.js) */
+[class*='mgc-frame-herodle-'] { border-color: var(--hs, #ff3b5c); border-style: double; border-width: 0.16em; box-shadow: 0 0 0.4em var(--hs, #ff3b5c); }
+.mgc-frame-herodle-kozmicni { --hs: #7c5cff; } .mgc-frame-herodle-kozmicni::after { content: '🪐'; }
+.mgc-frame-herodle-duo { --hs: #ff5fa2; } .mgc-frame-herodle-duo::after { content: '⚔️'; }
+.mgc-frame-herodle-mutantski { --hs: #ffd23f; } .mgc-frame-herodle-mutantski::after { content: '🧬'; }
+.mgc-frame-herodle-tehnicni { --hs: #4de1ff; } .mgc-frame-herodle-tehnicni::after { content: '🤖'; }
+.mgc-frame-herodle-magicni { --hs: #c084fc; } .mgc-frame-herodle-magicni::after { content: '🔮'; }
+.mgc-frame-herodle-ulicni { --hs: #ff8a1f; } .mgc-frame-herodle-ulicni::after { content: '🏙️'; }
+.mgc-frame-herodle-bozanski { --hs: #f5c542; } .mgc-frame-herodle-bozanski::after { content: '⚡'; }
+.mgc-frame-herodle-gotham { --hs: #5b8cff; } .mgc-frame-herodle-gotham::after { content: '🦇'; }
+.mgc-frame-herodle-solski { --hs: #39d98a; } .mgc-frame-herodle-solski::after { content: '🎒'; }
+.mgc-frame-herodle-grozljivi { --hs: #ff6b1a; } .mgc-frame-herodle-grozljivi::after { content: '🎃'; }
+.mgc-frame-herodle-ekipni { --hs: #3fa7ff; } .mgc-frame-herodle-ekipni::after { content: '🤝'; }
+.mgc-frame-herodle-zlobni { --hs: #e0245e; } .mgc-frame-herodle-zlobni::after { content: '😈'; }
 .mgc-frame-streak { border-color: var(--mg-orange); box-shadow: 0 0 0.35em #ff8a1faa; }
 .mgc-frame-streak::after { content: '🔥'; }
 /* ledeni */

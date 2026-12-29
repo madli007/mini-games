@@ -37,6 +37,8 @@ import { createPractice } from './practice.js';
 import { createDuel } from './duel/duel.js';
 import { renderDayStats, weekLine } from './stats-day.js';
 import { renderGroupsDay } from './groups-day.js';
+import { createSeason } from './season-ui.js';
+import { createLeague } from './league-ui.js';
 import { gameAch } from '../../shared/achievements.js';
 
 const GAME = 'herodle';
@@ -68,6 +70,8 @@ let archive = null;     // { date, mode } ko je odprta arhivska uganka
 let friends = null;     // ui.leaderboard
 let practice = null;    // createPractice(…)
 let duel = null;        // createDuel(…) — moduli načinov so med dvobojem zasedeni
+let season = null;      // createSeason(…)
+let league = null;      // createLeague(…)
 let lastDaily = null;   // zadnji dnevni način (povratek iz arhiva / vadbe)
 
 /* ------------------------------------------------------------------ */
@@ -114,7 +118,7 @@ function nextMode(fromId) {
 function ctxFor() {
   return {
     hub, ui, util, daily, heroes: HEROES, byId, sound, store, date, today: date, unlock, openArchive: openArchivePuzzle,
-    onChange: () => { renderTabs(); refreshSide(); herodex.scan(); },
+    onChange: () => { renderTabs(); refreshSide(); herodex.scan(); season?.refresh(); },
     openStats, showLegend, goMode, nextMode, shareAll, afterSolve, onSolved,
     dayStats: (el, mode) => renderDayStats(el, { hub, store, mode, date, today: date, unlock }),
   };
@@ -147,6 +151,8 @@ async function onSolved({ mode, heroId, attempts, game, archive: arch = false })
   try {
     const hero = byId.get(heroId);
     if (hero?.medium === 'netflix' && store.markNetflix(heroId) >= 5) await unlock('netflix-veteran');
+    if (!arch) league?.solved(mode);   // ne čaka: lestvica se osveži v ozadju
+    await season?.heroSolved(heroId, { extra: arch });
     if (arch) return;
     if (dayLevel(date) === 3) await hub.reportEvent('herodle:hard-day', 1);
     if (mode === 'klasika-mcu') await hub.reportEvent('herodle:mcu-day', 1);
@@ -240,6 +246,7 @@ function shareAll() {
     if (line) text = text ? `${text}\n${line}` : `Herodle #${puzzleNumber(date)}${chiliTag(date)} · ${line}`;
   }
   if (text && store.ultraDays().includes(date)) text += `\n${ULTRA_LINE}`;
+  if (text && league?.shareLine()) text += `\n${league.shareLine()}`;
   if (!text) { ui.toast('Danes še nisi končal nobene uganke.', { icon: '🦸' }); return; }
   shareOut(ui, text, 'Deli vse današnje');
 }
@@ -393,10 +400,13 @@ const boardTabs = () => [
 ];
 const anyLabel = p => (isHintMode(p) || isPuzzleMode(p) ? modeLabel(p) : poolLabel(p));
 
+/** Grb in krona ob imenu. */
+const nameHint = uid => herodex.emblemHtml(uid) + (league?.crownHtml(uid) || '');
+
 function refreshSide() {
   const pool = (!archive && current?.currentPool?.()) || 'klasika';
   if (!friends) {
-    friends = ui.leaderboard($('#friends'), { title: '', order: 'asc', format: fmtTries, limit: 10, tabs: boardTabs(), nameHint: r => herodex.emblemHtml(r.user_id) });
+    friends = ui.leaderboard($('#friends'), { title: '', order: 'asc', format: fmtTries, limit: 10, tabs: boardTabs(), nameHint: r => nameHint(r.user_id) });
   } else friends.refresh();
   miniHist($('#friendsHist'), pool);
   $('#sideLegendPanel').hidden = isHintMode(pool) || isPuzzleMode(pool);
@@ -574,7 +584,7 @@ async function openStats(pool = current?.currentPool?.() || 'klasika') {
       <h3 class="hd-sub">Dosežki</h3><div class="hd-ach">${ACH.map(a => `<div class="hd-ach__item ${mine.has(a.key) ? '' : 'locked'}"><span>${a.icon}</span><div><b>${esc(a.title)}</b><small>${esc(a.desc)}</small></div></div>`).join('')}</div></div>`,
     onOpen: el => {
       draw(el);
-      ui.leaderboard(el.querySelector('.hd-stats__board'), { title: '', order: 'asc', format: fmtTries, tabs: boardTabs(), nameHint: r => herodex.emblemHtml(r.user_id) });
+      ui.leaderboard(el.querySelector('.hd-stats__board'), { title: '', order: 'asc', format: fmtTries, tabs: boardTabs(), nameHint: r => nameHint(r.user_id) });
     },
   });
 }
@@ -648,6 +658,8 @@ function helpHtml() {
     <p><b>📖 Herodex</b> je tvoja zbirka vseh junakov: lik odkriješ, ko ga uganeš kjer koli (🥉), v dnevnem načinu dobi 🥈, v največ 3 poskusih 🥇.
     Ko odkriješ vse like ene ekipe, se odklene njena <b>📜 zgodba</b> in grb, ki ga lahko nosiš ob imenu. Lik na 🥇 dobi bleščečo <b>✨ holo karto</b>, ki jo lahko deliš kot sliko.
     V <b>♾️ vadbi</b> ugibaš neomejeno naključnih likov — tudi samo tiste, ki ti v zbirki še manjkajo.</p>
+    <p><b>🗓️ Sezona</b>: vsak mesec ima svojo temo. Rešeni načini in liki teme polnijo trak 🥉🥈🥇, na koncu čakata dosežek in okvir za avatar.</p>
+    <p><b>🏆 Liga tedna</b>: mesto v lestvici vsakega dnevnega načina prinese točke (1. mesto 10, 2. mesto 8 …). Prvak tedna nosi 👑 ves naslednji teden.</p>
     <p><b>👥 Dvoboj</b>: 2–10 igralcev hkrati ugiba istega naključnega junaka. Ustvari sobo, prijatelji se pridružijo s kodo; veliki zaslon je lahko samo TV.
     Manj poskusov je več točk (10, 7, 5, 3). Na dnevne uganke in nize ne vpliva.</p>
     <p class="mg-small mg-muted">Neuradna fan igra, ni povezana z Marvel ali DC.</p></div>`;
@@ -672,7 +684,8 @@ function watchCloud() {
     if (document.visibilityState === 'hidden') { store.flush(); return; }
     let changed = [];
     try { changed = await store.pull(); } catch { return; }
-    herodex.pull().then(() => herodex.scan({ silent: true })).catch(() => {});
+    herodex.pull().then(() => herodex.scan({ silent: true })).then(() => season?.refresh()).catch(() => {});
+    league?.refresh().catch(() => {});
     if (!changed.some(k => /^g:/.test(k) && k.endsWith(':' + date))) return;
     if (duel?.isOpen()) return;
     if (archive || !current) { renderTabs(); refreshSide(); return; }
@@ -694,6 +707,7 @@ function watchCards() {
   const run = () => {
     if (document.querySelector('[data-more]:not([data-done])')) enrichCards(document);
     if (document.querySelector('.hd-card:not([data-holo])')) herodex.decorateCards(document);
+    season?.tagCards(document);
   };
   herodex.onChange(() => herodex.decorateCards(document));
   new MutationObserver(run).observe(document.body, { childList: true, subtree: true });
@@ -714,10 +728,12 @@ async function main() {
   date = daily.today();
   applyCosmetics();
   hub.onProfile?.(applyCosmetics);
-  await herodex.init({ hub, ui, store, heroes: HEROES, byId, unlock, onFriends: () => friends?.refresh() });
+  await herodex.init({ hub, ui, store, heroes: HEROES, byId, unlock, onFriends: () => friends?.refresh(), onNew: ids => season?.heroesFound(ids) });
+  season = createSeason({ hub, ui, store, heroes: HEROES, herodex, unlock, today: () => date, bar: $('#btnSeason') });
+  league = createLeague({ hub, ui, store, unlock, today: () => date, btn: $('#btnLeague'), nameHint, onCrown: () => friends?.refresh() });
   practice = createPractice({
     hub, ui, store, heroes: HEROES, byId, herodex, unlock, modes: MODES, klasika,
-    today: () => date, ctxFor, mountPuzzle, exit: () => closeArchiveView(true),
+    today: () => date, ctxFor, mountPuzzle, exit: () => closeArchiveView(true), onHero: id => season.heroSolved(id, { extra: true }),
   });
   duel = createDuel({
     hub, ui, util, heroes: HEROES, byId, sound, herodex, unlock, showLegend, modes: { klasika, emoji, dosje }, today: () => date,
@@ -738,6 +754,7 @@ async function main() {
   const unlockA = () => sound.unlockAudio();
   window.addEventListener('pointerdown', unlockA, { once: true });
   window.addEventListener('keydown', unlockA, { once: true });
+  season.start();
   watchCards();
   const want = new URLSearchParams(location.search).get('nacin');
   const first = tabModes().find(m => m.id === want) || MODES[0];
@@ -748,6 +765,7 @@ async function main() {
     store.setSettings({ seenHelp: true });
     await openHelp();
   }
+  await league.start();
 }
 
 main().catch(e => {

@@ -69,6 +69,8 @@ const herodleHeroesSql = await readFile(new URL('supabase/games/herodle-heroes.s
 const herodleHintsSql = await readFile(new URL('supabase/games/herodle-hints.sql', root), 'utf8');
 const herodleOfflineV1 = JSON.parse(await readFile(new URL('tests/fixtures/herodle-offline-v1.json', root), 'utf8'));
 const herodleOfflineV2 = JSON.parse(await readFile(new URL('tests/fixtures/herodle-offline-v2.json', root), 'utf8'));
+const herodleOfflineV3 = JSON.parse(await readFile(new URL('tests/fixtures/herodle-offline-v3.json', root), 'utf8'));
+const herodleFill = JSON.parse(await readFile(new URL('tests/fixtures/herodle-fill.json', root), 'utf8'));
 const herodleStages = JSON.parse(await readFile(new URL('tests/fixtures/herodle-stages.json', root), 'utf8'));
 const herodleGroups4 = JSON.parse(await readFile(new URL('tests/fixtures/herodle-groups-4x4.json', root), 'utf8'));
 const herodleGroupRules = JSON.parse(await readFile(new URL('tests/fixtures/herodle-groups-rules.json', root), 'utf8'));
@@ -123,6 +125,9 @@ for (const f of await walk(new URL('games/', root))) {
 for (const m of (await readFile(new URL('recap.js', root), 'utf8')).matchAll(/unlock\('([a-z0-9_-]+)', \{ game: 'hub'/g)) codeAch.push({ game: 'hub', key: m[1], file: 'recap.js' });
 // Herodex: mejniki zbirke (collection.js → ach: '…'), Krogla: pokali (cups.json → ach)
 for (const m of (await readFile(new URL('games/herodle/collection.js', root), 'utf8')).matchAll(/ach: '([a-z0-9_-]+)'/g)) codeAch.push({ game: 'herodle', key: m[1], file: 'games/herodle/collection.js' });
+// Herodle: sezone in liga tedna (seasons.js, league.js — čiste funkcije vrnejo ključe)
+const hdSeasons = await import('../games/herodle/seasons.js'), hdLeague = await import('../games/herodle/league.js');
+for (const key of [...hdSeasons.seasonAchievements(Object.fromEntries(hdSeasons.THEMES.map((_, i) => [`2027-${String(i + 1).padStart(2, '0')}`, { sp: 300, tier: 3 }]))), ...hdLeague.winAchievements(10)]) codeAch.push({ game: 'herodle', key, file: 'games/herodle/seasons.js, league.js' });
 // Optikova hiša: dosežki iz napredka (rewards.js → marks) in iz tabele korakov (['unlock', '…'])
 for (const key of Object.keys(marks({ rooms: {}, mixed: {}, shards: [], ends: [] }, { last: {} }))) codeAch.push({ game: 'optikova-hisa', key, file: 'games/optikova-hisa/rewards.js' });
 for (const m of (await readFile(new URL('games/optikova-hisa/rewards.js', root), 'utf8')).matchAll(/\['unlock', '([a-z0-9_-]+)'\]/g)) codeAch.push({ game: 'optikova-hisa', key: m[1], file: 'games/optikova-hisa/rewards.js' });
@@ -148,7 +153,7 @@ const onTime = (name, ms) => { times.push([ms, name]); ostane -= CASI[name] || 0
 const onFail = (name, e) => N.napaka(name + '\n' + e.message);
 
 const t0 = Date.now();
-const { fails, passed } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleStages, herodleGroups4, herodleGroupRules, herodleSql, frnikoleTracks, dirkaTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, aluCoop, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql, jamarLevels, jamarChunks, jamarSql, jamarSeeds: 42, jamarBots: 6 }, { pick, onTime, onStart, onFail });
+const { fails, passed } = await runAll(console.log, { games, schema, schemaSql, kroglaLevels, kroglaCups, rusilecArenas, herodleFixture, herodleHeroesSql, herodleHintsSql, herodleOfflineV1, herodleOfflineV2, herodleOfflineV3, herodleFill, herodleStages, herodleGroups4, herodleGroupRules, herodleSql, frnikoleTracks, dirkaTracks, skokiHills, skokiParams, skokiSql, skokiRef, skokiBotRef, skokiCareerOld, gnecaLevels, aluLevels, aluCoop, advent, kazinoGolden, kazinoSql, arkanaGolden, arkanaSql, motoristTracks, motoristAll, motoristDaily, motoristCups, motoristSql, minigolf3dHoles, codeAch, planck, motoristExact: true, svetisceSeeds: 200, patruljaSeeds: 200, koloSeeds: 100, koloFull: true, koloSql, jamarLevels, jamarChunks, jamarSql, jamarSeeds: 42, jamarBots: 6 }, { pick, onTime, onStart, onFail });
 shraniCase(CASI);
 console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 const top = times.filter(t => t[0] >= 3000).sort((a, b) => b[0] - a[0]).slice(0, 5);

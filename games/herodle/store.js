@@ -10,6 +10,7 @@
    ===================================================================== */
 import * as S from '../../shared/storage.js';
 import { mergePracticeCounter } from './collection.js';
+import { mergeSeasons } from './seasons.js';
 
 let scope = 'x';
 /** Obseg shranjevanja (npr. 'sb-<userId>' ali 'off-<userId>'). Pokliči po hub.init. */
@@ -17,7 +18,7 @@ export function setScope(s) { scope = String(s || 'x').replace(/[^a-zA-Z0-9_-]/g
 const K = rest => `herodle:${scope}:${rest}`;
 
 /* ------------------------------------------------------- sinhronizacija */
-const SYNC_RE = /^(?:[ga]:[a-z0-9_-]{1,30}:\d{4}-\d{2}-\d{2}|stats:[a-z0-9_-]{1,30}|solved-days|archive-solved|perfect-days|super-days|ultra-days|netflix-solved|herodex-ms|teams-done|teams-ms|emblem|practice-xp|practice-recent|day-cmp)$/;
+const SYNC_RE = /^(?:[ga]:[a-z0-9_-]{1,30}:\d{4}-\d{2}-\d{2}|stats:[a-z0-9_-]{1,30}|solved-days|archive-solved|perfect-days|super-days|ultra-days|netflix-solved|herodex-ms|teams-done|teams-ms|emblem|practice-xp|practice-recent|day-cmp|season-hits|season-new|season-claimed|seasons|league-wins|league-seen)$/;
 const LIST_CAP = { 'solved-days': 400, 'perfect-days': 400, 'super-days': 400, 'ultra-days': 400, 'archive-solved': 1000, 'netflix-solved': 400 };
 let cloud = null;            // { client, userId }
 const pending = new Map();   // ključ → vrednost za upsert
@@ -75,6 +76,7 @@ export function mergeValue(key, local, remote) {
   }
   if (key.startsWith('stats:') || key === 'day-cmp') return { ...remote, ...local };
   if (key === 'practice-xp') return mergePracticeCounter(local, remote);
+  if (key === 'seasons') return mergeSeasons(local, remote);
   if (key === 'practice-recent') return { ...remote, ...local };
   if (key === 'emblem') return ((remote?.at || '') > (local?.at || '') ? remote : local);   // novejša izbira grba
   if (Array.isArray(local) && Array.isArray(remote)) return [...new Set([...local, ...remote])].sort().slice(-(LIST_CAP[key] || 1000));
@@ -390,3 +392,37 @@ export function localCollections(kind = 'off') {
   }
   return out;
 }
+
+/* ---------------------------------------------------------------- prompt 71
+   herodle:<obseg>:season-hits            ['<sezona>|<lik>'] liki teme, rešeni v arhivu ali vadbi (dnevni se preberejo iz zgodovine)
+   herodle:<obseg>:season-new             ['<sezona>|<lik>'] liki teme, ki so bili v tej sezoni novi v Herodexu
+   herodle:<obseg>:season-claimed         ['<sezona>:<stopnja>'] prevzete nagrade traku (le enkrat)
+   herodle:<obseg>:seasons                { '<sezona>': { sp, tier } } rezultati sezon (ob združitvi obvelja več)
+   herodle:<obseg>:league-wins            [ponedeljki dobljenih tednov lige] (nagrada le enkrat)
+   herodle:<obseg>:league-seen            [ponedeljki končanih tednov, ki jih je igralec že videl]
+   Vse se sinhronizira prek herodle_state.
+   ------------------------------------------------------------------ */
+const listOf = key => { const l = S.load(K(key), []); return Array.isArray(l) ? l : []; };
+/** Dodaj v seznam. Vrne true samo prvič. */
+function markOnce(key, value) {
+  const l = listOf(key);
+  if (l.includes(value)) return false;
+  put(key, [...l, value].sort().slice(-1000));
+  return true;
+}
+export const seasonHits = () => listOf('season-hits');
+export const markSeasonHit = (season, heroId) => markOnce('season-hits', `${season}|${heroId}`);
+export const seasonNew = () => listOf('season-new');
+export const markSeasonNew = (season, heroId) => markOnce('season-new', `${season}|${heroId}`);
+export const seasonClaimed = () => listOf('season-claimed');
+export const markSeasonClaimed = key => markOnce('season-claimed', key);
+export function seasons() { const o = S.load(K('seasons'), {}); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
+/** Zapiši rezultat sezone (nikoli navzdol; brez spremembe ne piše). */
+export function saveSeason(id, r) {
+  const a = seasons(), b = mergeSeasons(a, { [id]: r });
+  if (JSON.stringify(a[id]) !== JSON.stringify(b[id])) put('seasons', b);
+}
+export const leagueWins = () => listOf('league-wins');
+export const markLeagueWin = monday => markOnce('league-wins', monday);
+export const leagueSeen = () => listOf('league-seen');
+export const markLeagueSeen = monday => markOnce('league-seen', monday);

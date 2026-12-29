@@ -13,7 +13,7 @@ različice razporeda, težavnost tedna) · **`prompts/42-herodle-zbirka.md` (nar
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (42 modulov, 14112 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (46 modulov, 14820 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs herodle`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -28,12 +28,14 @@ Ustvarjeno iz komentarjev na vrhu modulov (42 modulov, 14112 vrstic). Preberi to
 | `groups-curated.js` | 114 | ročne kategorije za način Skupine 👥 (prompt 43). | `CURATED` |
 | `groups-day.js` | 75 | »Prijatelji danes« za Skupine 👥 in Mega 🧩 (prompt 69): kdo je kaj našel, kdo prvi, najtežja skupina dneva. | `fetchGroupsDay`, `hardestHtml`, `renderGroupsDay` |
 | `groups.js` | 405 | način Skupine 👥 (prompt 43) in nedeljski Mega 🧩 5×5 (prompt 69): kategorije, generator, pravila, namig, razlaga, deljenje. | `MODE_ID`, `META`, `LIVES`, `GROUP_SIZE`, `GROUP_COUNT`, `MEGA_ID` … (+29) |
-| `herodex.js` | 577 | Herodex 📖: zbirka vseh likov (prompt 42). | `collection`, `onChange`, `init`, `pull`, `push`, `scan` … (+10) |
+| `herodex.js` | 578 | Herodex 📖: zbirka vseh likov (prompt 42). | `collection`, `onChange`, `init`, `pull`, `push`, `scan` … (+10) |
 | `heroes.js` | 316 | podatki o likih (1. faza). | `HEROES`, `heroById` |
 | `hints.js` | 2076 | namigi za načine Emoji, Kostum in Dosje (2. faza). | `HINTS` |
 | `holo.js` | 299 | holo karte (prompt 70). | `CARD_W`, `cardData`, `drawCard`, `loadSilhouette`, `cardBlob`, `shareCard` … (+2) |
-| `logic.js` | 1340 | čista logika (brez DOM-a), testirana v tests/herodle.js. | `EPOCH`, `UNIVERSES`, `TEAMS`, `SPECIES`, `ORIGINS`, `GENDERS` … (+145) |
-| `main.js` | 757 | zagon, zavihki načinov, statistika, nastavitve, pomoč, »Prijatelji danes«, arhiv, popolni dan. | `ACH` |
+| `league-ui.js` | 137 | liga tedna 🏆 (prompt 71), prikaz: gumb z mestom, okno (ta / prejšnji teden), »+8 🏆 v Emoji« po rešitvi, prvak končanega tedna (nagrada enkrat … | `createLeague` |
+| `league.js` | 115 | liga tedna 🏆 (prompt 71), logika: točke za mesto v vsaki dnevni lestvici, tedenska lestvica čez vse načine. | `LEAGUE_POINTS`, `LEAGUE_REST`, `LEAGUE_MIN`, `LEAGUE_LIMIT`, `LEAGUE_FROM`, `WIN_COINS` … (+15) |
+| `logic.js` | 1358 | čista logika (brez DOM-a), testirana v tests/herodle.js. | `EPOCH`, `UNIVERSES`, `TEAMS`, `SPECIES`, `ORIGINS`, `GENDERS` … (+148) |
+| `main.js` | 775 | zagon, zavihki načinov, statistika, nastavitve, pomoč, »Prijatelji danes«, arhiv, popolni dan. | `ACH` |
 | `modes/dosje.js` | 33 | način Dosje 🗂️: tajni dosje s 6 namigi od splošnega do konkretnega. | — |
 | `modes/emoji.js` | 26 | način Emoji 😶‍🌫️: lik opisan s 5 emojiji. | — |
 | `modes/groupsmode.js` | 457 | skupno ogrodje Skupin 👥 (4×4, prompt 43) in Mega 🧩 (5×5 ob nedeljah, prompt 69); oblika iz groups.FORMATS. | `createGroupsMode` |
@@ -48,20 +50,22 @@ Ustvarjeno iz komentarjev na vrhu modulov (42 modulov, 14112 vrstic). Preberi to
 | `modes/trak.js` | 284 | način Časovni trak ⏳ (prompt 68): razvrsti 5 likov od najstarejšega do najnovejšega. | `id`, `isSolved`, `isDone`, `currentPool`, `mount`, `unmount` … (+1) |
 | `modes/vsiljivec.js` | 255 | način Vsiljivec 🕵️ (prompt 68): 5 rund po 5 likov, en dotik = odgovor. | `id`, `isSolved`, `isDone`, `currentPool`, `mount`, `unmount` … (+1) |
 | `oddone.js` | 206 | način Vsiljivec 🕵️ (prompt 68): generator, pravila, deljenje. | `MODE_ID`, `META`, `ROUNDS`, `SIZE`, `PASS`, `MAX_MS` … (+19) |
-| `practice.js` | 196 | Vadba ♾️ (prompt 42): neomejeno naključnih ugank, LOKALNO (logic.compare / stepGuess + hints.js), brez Supabase RPC-jev za lik. | `practicePuzzle`, `createPractice` |
+| `practice.js` | 197 | Vadba ♾️ (prompt 42): neomejeno naključnih ugank, LOKALNO (logic.compare / stepGuess + hints.js), brez Supabase RPC-jev za lik. | `practicePuzzle`, `createPractice` |
 | `report.js` | 40 | prijava sporne skupine 🚩 (prompt 69): obrazec po koncu uganke, samo online. | `REASONS`, `NOTE_MAX`, `openReport` |
-| `roster.js` | 60 | zamrznjeni seznami likov za OFFLINE razpored (različice). | `ROSTER_V1` |
+| `roster.js` | 122 | zamrznjeni seznami likov za OFFLINE razpored (različice). | `ROSTER_V1`, `ROSTER_V2` |
 | `search.js` | 123 | iskalno polje z avtocomplete (skupno vsem načinom). | `token`, `createSearch` |
+| `season-ui.js` | 152 | sezone 🗓️ (prompt 71), prikaz: trak pod zavihki, okno sezone, nagrade stopenj, oznaka »lik teme«. Logika je v seasons.js. | `createSeason` |
+| `seasons.js` | 168 | sezone 🗓️ (prompt 71), čista logika: 12 mesečnih tem, sezonske točke (SP) iz zgodovine, naloge, stopnje. | `THEMES`, `themeByKey`, `FIRST_SEASON`, `seasonOf`, `prevSeason`, `daysLeft` … (+11) |
 | `share.js` | 69 | skupni drobni pripomočki za konec uganke (vsi načini): deljenje besedila, »POW!«, odštevalnik do polnoči. | `reduced`, `shareOut`, `REVEALS`, `powFx`, `nextMidnight`, `countdown` |
 | `silhouette-svg.js` | 420 | izris silhuete (prompt 67). | `svgFor`, `colorsIn` |
 | `silhouettes.js` | 289 | način Silhueta 👤 (prompt 67): oblika lika iz podatkov (ne slika). | `SIL` |
 | `sound.js` | 90 | kratki sintetizirani efekti (WebAudio, brez datotek). | `unlockAudio`, `isMuted`, `setMuted`, `tick`, `whoosh`, `fanfare` … (+2) |
 | `stats-day.js` | 124 | Statistika dneva 📊 (prompt 42): kako so dan odigrali vsi igralci. | `fetchDayStats`, `mineOf`, `dayStatsHtml`, `renderDayStats`, `weekLine` |
-| `store.js` | 393 | lokalno stanje (shared/storage.js: vse v try/catch). | `setScope`, `attachCloud`, `flush`, `mergeValue`, `pull`, `getSettings` … (+47) |
+| `store.js` | 429 | lokalno stanje (shared/storage.js: vse v try/catch). | `setScope`, `attachCloud`, `flush`, `mergeValue`, `pull`, `getSettings` … (+59) |
 | `teams.js` | 104 | zgodbe ekip (prompt 70). | `TEAM_STORIES`, `STORY_BY_TEAM`, `storyOf`, `storyText` |
 | `timeline.js` | 140 | način Časovni trak ⏳ (prompt 68): generator, pravila, deljenje. | `MODE_ID`, `META`, `SIZE`, `TRIES`, `KEYS`, `criterion` … (+17) |
 
-**Testi:** `tests/herodle.js`, `tests/herodle10.js`, `tests/herodle2.js`, `tests/herodle3.js`, `tests/herodle4.js`, `tests/herodle5.js`, `tests/herodle6.js`, `tests/herodle7.js`, `tests/herodle8.js`, `tests/herodle9.js` (`node tests/run-node.mjs herodle`).
+**Testi:** `tests/herodle.js`, `tests/herodle10.js`, `tests/herodle11.js`, `tests/herodle2.js`, `tests/herodle3.js`, `tests/herodle4.js`, `tests/herodle5.js`, `tests/herodle6.js`, `tests/herodle7.js`, `tests/herodle8.js`, `tests/herodle9.js` (`node tests/run-node.mjs herodle`).
 **Orodja:** `tools/herodle-groups.mjs`, `tools/herodle-oddone.mjs`, `tools/herodle-reports.mjs`, `tools/herodle-sql.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->
 
@@ -70,7 +74,9 @@ Ustvarjeno iz komentarjev na vrhu modulov (42 modulov, 14112 vrstic). Preberi to
 | Datoteka | Vsebina |
 |---|---|
 | `heroes.js` | 254 likov (polja spodaj, pravilo `inMcu` v glavi); `HEROES`, `heroById()` |
-| `roster.js` | zamrznjen `ROSTER_V1` (180 id-jev po bazenih) za offline razpored pred `ROSTER_V2_FROM` — **ne spreminjaj** |
+| `roster.js` | zamrznjena `ROSTER_V1` (razpored pred `ROSTER_V2_FROM`) in `ROSTER_V2` (liki dneva pred `ROSTER_V3_FROM`) za offline — **ne spreminjaj** |
+| `seasons.js`, `season-ui.js` | sezone 🗓️ (prompt 71): teme, SP, naloge, stopnje · trak in okno |
+| `league.js`, `league-ui.js` | liga tedna 🏆 (prompt 71): točke in lestvica · okno, prvak, krona |
 | `hints.js` | namigi 2. faze za vse like: `emoji[5]`, `palette[3–5]`, `symbol`, `dossier[6]`, `facts[2–3]`, `unsure[]` (**dinamično**: le kartica, arhiv, offline) |
 | `logic.js` | čista logika: dovoljene vrednosti, `compare`, težki način, offline razpored, iskanje, bonus, deljenje, statistika, komentator, XP, `EPOCH` |
 | `daily.js` | **en vir za lik dneva**: `init(hub, heroes)`, `getToday(mode)`, `check(mode, date, heroId)`, `hints(mode, date)`, `giveUp(mode, date)`, `reveal(mode, date)`; adapterja online (RPC) / offline z enakim vmesnikom |
@@ -146,9 +152,10 @@ Mešano in Samo DC sta nespremenjena.
 1. V `heroes.js` dodaj objekt `H({ … })` (polja: `id, name, aliases, alterEgo, universe, teams, species, origins,
    gender, firstComic, alignment, inMcu, actors, firstFilm, home, nemesis, color, unsure, mcuDebut, medium, fame`).
    `inMcu` po pravilu v glavi `heroes.js`; `inMcu` ⇔ `mcuDebut` in `medium` nista `null`. `fame`: 1 / 2 / 3 (~35 / 40 / 25 %).
-   **Pozor:** nov lik ali sprememba `fame`/`inMcu` spremeni offline razpored od `ROSTER_V2_FROM` naprej — za like, dodane
-   PO tem datumu, zamrzni trenutni seznam kot `ROSTER_V2` v `roster.js` in uvedi `ROSTER_V3_FROM` (jutri), sicer se
-   spremenijo pretekli offline dnevi. Online razpored je varen (pretekli dnevi so v `herodle_daily`). Kar ni zanesljivo,
+   **Pozor:** nov lik ali sprememba `fame`/`inMcu` ali pravila teme (`seasons.js`) spremeni offline razpored od `ROSTER_V3_FROM`
+   naprej. Zato najprej zamrzni pretekle in današnje like dneva kot `ROSTER_V3` v `roster.js` (vzorec `ROSTER_V2`) in uvedi
+   `ROSTER_V4_FROM` (jutri), sicer se spremenijo pretekli offline dnevi. Znova posnemi `tests/fixtures/herodle-fill.json`
+   (60 dni iz `private.herodle_fill` s soljo `test-sol`), ker primerja JS in SQL. Online razpored je varen (pretekli dnevi so v `herodle_daily`). Kar ni zanesljivo,
    daj v `unsure` (bonus ga ne uporabi). Vrednosti morajo biti iz seznamov v `logic.js`.
 2. `node tools/herodle-sql.mjs` → osveži `supabase/games/herodle-heroes.sql` in `tests/fixtures/herodle-compare.json`.
 3. `node tests/run-node.mjs` (preveri polja, dvojnike, »neločljive« like z enakimi 7 atributi, nemesis, svežost SQL).
@@ -309,6 +316,31 @@ abstrakten motiv iz palete in naša SVG silhueta (prompt 67), če jo lik ima. Br
 `navigator.share({ files })`, sicer prenos PNG in poskus kopije v odložišče. Ker se deli le lik na 🥇 (že rešen), karta ne more
 izdati današnje nerešene uganke. Pisave: sistemske (Segoe UI / Roboto), emoji: Segoe UI Emoji / Noto Color Emoji.
 
+
+## Sezone 🗓️ (prompt 71)
+
+12 mesečnih tem (`THEMES` v `seasons.js`; liki po ekipi, vrsti, izvoru … ali skupini iz Skupin): Kozmični januar, Duo meseca,
+Mutantski marec, Tehnični april, Magični maj, Ulični junij, Bogovi poletja, Gotham in prijatelji, Šolski september, Grozljivi
+oktober, Ekipni november, Zlobni december. Prva sezona: `2026-12`. Teme se ponovijo vsako leto.
+
+**SP (sezonske točke)** se vedno izračunajo iz zgodovine (`seasonPoints`), ne iz števca, zato jih več naprav ne podvoji:
+rešen dnevni način +3, uganjen lik teme +2 (v arhivu in vadbi vsak lik enkrat na sezono, največ 15), popolni dan +5, skupina
+teme v Skupinah +2, naloga sezone +10 (tri naloge). Trak: 🥉 30 (+20 🪙), 🥈 100 (+40 🪙), 🥇 220 (dosežek `sezona-<tema>` in z njim
+okvir `frame-herodle-<tema>` v trgovini). Po meritvi pride 🥇 ob 3 načinih na dan po 16–20 dneh, ob enem na dan ne. Kovanci
+upoštevajo skupno dnevno mejo huba. Enkratnost: sinhronizirani ključi `season-claimed`, `season-hits`, `season-new`, `seasons`.
+
+**Razpored V3** (od `ROSTER_V3_FROM = '2026-12-30'`): enaka pravila kot V2, le da imajo v `SEASON_SHARE` = 35 % primerov
+(dan + način) liki teme prednost pred hashem, vedno šele za prepoznavnostjo. V SQL enako naredita `private.herodle_pick` in tabela
+`herodle_season_heroes` (polni jo `tools/herodle-sql.mjs` → `herodle-heroes.sql`; odjemalec je ne bere). Teme je v razporedu ~42 %
+(brez prednosti ~21 %). Oznaka »🗓️ lik teme« se pokaže šele na kartici po rešitvi. Pretekli dnevi so v `ROSTER_V2` zamrznjeni.
+
+## Liga tedna 🏆 (prompt 71)
+
+Vsaka dnevna lestvica (vsi `EVERY_MODE_IDS`) da točke za mesto: 10, 8, 6, 5, 4, 3, 2, 2, 2, 2, nižje 1, nerešeno 0; enak rezultat
+je isto mesto. Teden je pon–ned; izenačenje odloči več 1. mest, nato manj poskusov. Prvi teden: `LEAGUE_FROM = '2026-12-28'`.
+Prvak (vsaj 3 igralci) dobi +50 🪙, krono ob imenu ves naslednji teden in dosežek `liga-zmaga` (značka »Prvak lige«); oder da `liga-oder`.
+Online računa RPC `herodle_league(p_week)` (samo branje, prihodnji teden zavrne), offline `leagueTable` — **isti pravili popravi obe**.
+Rezultati ostanejo v `game_scores`; lastne tabele liga nima. Nagrado vsak vzame ob svojem obisku (ključa `league-wins`, `league-seen`).
 
 ## Skupine 👥 (prompt 43)
 

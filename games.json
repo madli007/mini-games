@@ -166,7 +166,7 @@
   {
     "id": "herodle",
     "name": "Herodle",
-    "description": "Ugani skritega superjunaka dneva po namigih, emojijih in barvah kostuma. Uganke, nedeljski mega izziv, zbirka Herodex in dvoboj s prijatelji.",
+    "description": "Ugani skritega superjunaka dneva po namigih, emojijih in barvah kostuma. Uganke, zbirka Herodex, mesečne sezone, liga tedna in dvoboj s prijatelji.",
     "icon": "🦸",
     "path": "games/herodle/",
     "players": { "min": 1, "max": 10 },
@@ -204,7 +204,9 @@
       { "id": "w-ultra-day", "tier": "w", "text": "Doseži ultra dan v Herodlu", "event": "herodle:ultra-day", "target": 1, "from": "2026-12-17" },
       { "id": "w-team-story", "tier": "w", "text": "Odkleni novo zgodbo ekipe v Herodlu", "event": "herodle:team-story", "target": 1, "from": "2026-12-17" },
       { "id": "duel", "tier": "m", "text": "Odigraj dvoboj v Herodlu", "event": "herodle:duel", "target": 1, "from": "2026-12-21" },
-      { "id": "w-duel-win-2", "tier": "w", "text": "Zmagaj 2 dvoboja v Herodlu", "event": "herodle:duel-win", "target": 2, "from": "2026-12-21" }
+      { "id": "w-duel-win-2", "tier": "w", "text": "Zmagaj 2 dvoboja v Herodlu", "event": "herodle:duel-win", "target": 2, "from": "2026-12-21" },
+      { "id": "w-season-hero-2", "tier": "w", "text": "Ugani 2 lika meseca v Herodlu", "event": "herodle:season-hero", "target": 2, "from": "2026-12-29" },
+      { "id": "w-league-30", "tier": "w", "text": "Zberi 30 točk v ligi tedna Herodla", "event": "herodle:league-points", "target": 30, "from": "2026-12-29" }
     ]
   },
   {
