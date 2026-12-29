@@ -4621,7 +4621,7 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 ## Ni bilo preverjeno
 - Težavnost novih preizkušenj z živim igralcem (igral je bot, v brskalniku prek tipk). Nakup s pravo prijavo v produkciji. Pravi telefon.
 
-# Herodle — sezone in liga tedna (prompt 71, 29. 12. 2026, commit `COMMIT71`)
+# Herodle — sezone in liga tedna (prompt 71, 29. 12. 2026, commit `a2ca4e6`)
 
 ## Načrt
 - [x] 12 mesečnih tem, sezonski trak, naloge, okno s preteklimi sezonami, oznaka »lik teme«

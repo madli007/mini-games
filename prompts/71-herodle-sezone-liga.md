@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Herodle — sezone in liga tedna 🗓️🏆
 
-> **Stanje:** ✅ narejeno (29. 12. 2026, commit `COMMIT71`) — predpogoj 42 ✅ (2. del točke 71 v `PREDLOGI-IGER.md`). Priporočeno po 70 (grb in značke se lepo
+> **Stanje:** ✅ narejeno (29. 12. 2026, commit `a2ca4e6`) — predpogoj 42 ✅ (2. del točke 71 v `PREDLOGI-IGER.md`). Priporočeno po 70 (grb in značke se lepo
 > povežejo), a ni nujno. Če so 67, 68 ali 69 že narejeni, njihovi dnevni načini štejejo v ligo (vse iz `EVERY_MODE_IDS`).
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
