@@ -9,6 +9,8 @@
    Paketni turnir (prompt 75, --sealed): igralec (bot Vešč = povprečen igralec, Vajenec = šibek, Mojster = močan) s
    samodejnim deckom iz bazena 6 paketkov proti trem vedno močnejšim botom (solo) → porazdelitev zmag, pričakovane iskre
    in vrednost kart; cilj: povprečen igralec dobi v iskrah malo manj od vstopnine (+ karte), 3 zmage očitno več.
+   Draft (prompt 101, --draft [--boti vesc]): ista vstopnina in nagrade kot paketni turnir, bazen pa iz mize s 4 mesti
+   (igralec in 3 boti izbirajo iz podanih paketkov); vsi trije dvoboji so proti botom, ki so draftali zraven.
    Tržnica (prompt 76, --market): skupina prijateljev (8) deli tržnico; odvečne redke/super/ultra (nad 3 izvode) ponudijo
    po ~2× vrednosti prahu, manjkajoče kupijo, preden odprejo paketke; provizija 5 % izgine. Primerja z enako skupino
    brez tržnice: ritem paketkov se ne sme porušiti, odtok mora biti majhen, album ne prehiter.
@@ -19,6 +21,7 @@ import { SET1 } from '../games/arkana/cards/set1.js';
 import { rngFrom, rnd } from '../games/arkana/engine/rng.js';
 import { NODES, isDuel } from '../games/arkana/campaign/data.js';
 import { SEALED, SEALED_RULES, SOLO_BOTS, poolFromSeeds, autoDeck, botDeck, rewardFor } from '../games/arkana/sealed/logic.js';
+import { newDraft, advance, draftDeck, seedsFrom, rivals, DRAFT_RULES, TOTAL } from '../games/arkana/draft/logic.js';
 import { duel } from './arkana-sim.js';
 import { MARKET, feeOf, priceBounds } from '../games/arkana/market/logic.js';
 
@@ -305,6 +308,32 @@ export function formatMarket(r) {
   ].join('\n');
 }
 
+/* ------------------------------------------------------------ draft v sobi */
+/** En draft: igralec (level) in 3 boti za mizo, nato 3 dvoboji proti njim (vsak z vsakim, brez izpada). */
+export function draftRun(i, level = 'vesc', bots = 'vesc') {
+  const seats = [level, bots, bots, bots].map((l, k) => ({ id: 's' + k, bot: l }));
+  const st = newDraft({ seats, seeds: seedsFrom('sim:' + i, 4), timed: false });
+  advance(st, 0);
+  const decks = st.picks.map((p, k) => draftDeck(p, `${i}:${k}`));
+  let wins = 0;
+  rivals(4).forEach((o, k) => { if (duel(decks[0], decks[o], `draft-sim:${i}:${k}`, [level, bots], { rules: DRAFT_RULES }).winner === 0) wins++; });
+  return { wins, iskre: rewardFor(wins), picks: st.picks[0] };
+}
+export function runDraft({ n = 60, bots = 'vesc' } = {}) {
+  const out = {};
+  for (const level of ['vajenec', 'vesc', 'mojster']) {
+    const runs = Array.from({ length: n }, (_, i) => draftRun(i, level, bots));
+    const dist = [0, 1, 2, 3].map(w => runs.filter(x => x.wins === w).length / n);
+    out[level] = { dist, ev: mean(runs.map(x => x.iskre)), wins: mean(runs.map(x => x.wins)), dust: mean(runs.map(x => x.picks.reduce((a, c) => a + dustValue(SET1.find(d => d.id === c.id).rarity, c.v), 0))) };
+  }
+  return { n, bots, entry: SEALED.entry, rewards: SEALED.rewards, ...out };
+}
+export const checkDraft = r => checkSealed(r).map(b => b.replace('sealed:', 'draft:'));
+export function formatDraft(r) {
+  const [, ...rows] = formatSealed({ ...r, cardsValue: 0 }).split('\n');
+  return [`draft (4 za mizo, boti ${r.bots}, ${r.n} draftov na igralca): vstopnina ${r.entry} ✦, nagrade ${r.rewards.join('/')} ✦, ${TOTAL} kart (prah ${r.vesc.dust.toFixed(0)} ◇)`, ...rows].join('\n');
+}
+
 const isMain = typeof process !== 'undefined' && process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop());
 if (isMain) {
   const i = process.argv.indexOf('--n');
@@ -323,6 +352,15 @@ if (isMain) {
     console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
     const bad = checkSealed(r);
     for (const b of bad) console.log('✘ ' + b);
+    process.exit(bad.length ? 1 : 0);
+  }
+  if (process.argv.includes('--draft')) {
+    const b = process.argv.indexOf('--boti');
+    const r = runDraft({ n: i > 0 ? +process.argv[i + 1] : 400, bots: b > 0 ? process.argv[b + 1] : 'vesc' });
+    console.log(formatDraft(r));
+    console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+    const bad = checkDraft(r);
+    for (const x of bad) console.log('✘ ' + x);
     process.exit(bad.length ? 1 : 0);
   }
   const r = runEcon({ n: i > 0 ? +process.argv[i + 1] : 300 });

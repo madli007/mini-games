@@ -1,6 +1,6 @@
 # Arkana za družbo — načrt serije
 
-> **Stanje:** načrt napisan 21. 12. 2026, narejeno **3/5**. Prompti 99–103 v [`prompts/README.md`](../README.md).
+> **Stanje:** načrt napisan 21. 12. 2026, narejeno **4/5**. Prompti 99–103 v [`prompts/README.md`](../README.md).
 >
 > Izvor: pogovor po prenovi dvoboja (commit `b4b85ac`) in točka 89 »Arkana: 2. leto« v
 > [`PREDLOGI-IGER.md`](../../PREDLOGI-IGER.md) (turnirji z gledalci, draft). Kjer se razlikujeta, velja ta načrt.
@@ -22,7 +22,7 @@ Za igro brez TV-ja serija doda draft, zgodbe kart iz izročila ter glasbo in gla
 |---|---|---|---|---|---|---|
 | 01 | [99 · TV način](01-tv.md) | TV kot miza + gledalci, telefon kot krmilnik | [104](../104-gost.md) ✅ (gost in TV naprava v hubu) | dvoboj 1v1 in 2v2 na TV-ju, gledalci s kodo, roke skrite, telefon v načinu krmilnika | ✅ | 09a8da6 |
 | 02 | [100 · Turnirski večer](02-vecer.md) | turnir 3–10 igralcev z lastnimi decki, TV kot semafor | 01 | krožni / izločanje / švicarski, vzporedni dvoboji, finale na TV-ju, lestvica večera | ✅ | 66e8a5a |
-| 03 | [101 · Draft](03-draft.md) | »vzemi in podaj« iz paketkov, nato dvoboji | — (idealno po 01) | vadbeni draft offline z boti, draft v sobi 2–8 online, TV pokaže mizo drafta | ⬜ | |
+| 03 | [101 · Draft](03-draft.md) | »vzemi in podaj« iz paketkov, nato dvoboji | — (idealno po 01) | vadbeni draft offline z boti, draft v sobi 2–8 online, TV pokaže mizo drafta | ✅ | COMMITNO |
 | 04 | [102 · Zgodbe kart](04-zgodbe.md) | izročilo za vsako legendarno karto + ilustracija | — | zgodbe v albumu in pregledu karte, odklep z igranjem, slike Codexa z rezervo | ⬜ | |
 | 05 | [103 · Glasba in glasovi](05-zvok.md) | glasbena podlaga po elementih, vzkliki botov, odzivni zvoki | — (idealno po 01) | glasba v dvoboju in meniju, stopnjevanje v napetih trenutkih, vzkliki, nastavitve glasnosti | ⬜ | |
 
@@ -81,3 +81,8 @@ Edini skupni datoteki sta `ui/board.js` in `game.css` — dve seji naj ju ne spr
   dvoboja ostaneta 2 min; vodja lahko z ⚖ zataknjen dvoboj ponovi ali odloči. Slike Codexa in Kenney jingle izpuščeni (CSS, 🏆 in
   obstoječi `win.ogg`). Popravljena tudi stara napaka: »zadana škoda« ni štela napadov, na katere se je nasprotnik odzval.
   Preizkušeno offline in na pravem Supabase (3 profili + TV); pravi telefoni in več kot 3 igralci na Supabase še ne. Za 03: `vecer/logic.js` (krogi, lestvica) in stranske sobe so splošni.
+- 29. 12. 2026 — 03 (101) narejen. Razlike: paketek ima 10 kart (v trgovini 9), dodana je ena navadna; poleg `p_kind: 'draft'` so potrebne
+  še RPC `arkana_draft_begin/state/pick` in tabela `arkana_drafts`, ker paketke odpira strežnik. Miza ima 4 ali 8 mest, prazna zapolnijo boti.
+  Začetnik dvobojev je naključen: ko je vedno začel igralec, je šibek igralec v simulaciji dobil preveč isker. Nezačet draft vrne vstopnino.
+  Slika mize s Codexom izpuščena (preliv). Preizkušeno offline (2 igralca + TV + boti, odhod hosta, vrnitev) in RPC na Supabase v razveljavljeni
+  transakciji; cel draft s pravimi prijavami v brskalniku še ne.

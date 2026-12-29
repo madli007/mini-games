@@ -57,7 +57,7 @@ export function checkSealedDeck(deck, pool) {
 }
 
 /** Vrednost karte za samodejni deck (bitja po moči na raven, uroki/zanke po vrsti). */
-function value(d) {
+export function value(d) {
   if (d.type === 'bitje') {
     const lv = d.level | 0;
     const body = (d.atk + d.def * 0.6) / (lv <= 4 ? lv + 2 : lv);

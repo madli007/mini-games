@@ -1,6 +1,6 @@
 # Arkana za družbo 03 (prompt 101) — Draft »vzemi in podaj«
 
-> **Stanje:** ⬜ čaka — predpogoji izpolnjeni (72–77 ✅); 01 ✅ (miza drafta lahko dobi TV pogled).
+> **Stanje:** ✅ izvedeno 29. 12. 2026 (commit COMMITNO). Razlike od prompta: dnevnik v [`NACRT.md`](NACRT.md).
 >
 > Uporaba: **»Preberi prompts/arkana-druzba/NACRT.md in v celoti izvedi prompts/arkana-druzba/03-draft.md.«**
 

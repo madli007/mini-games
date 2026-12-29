@@ -937,7 +937,7 @@ grant execute on function public.arkana_campaign_buy(text) to authenticated;
 --  · arkana_match_reveal(soba) — nasprotnikov zaklenjen deck šele, ko sta oba končala (ali po 3 urah).
 --  · arkana_reward('duel', soba) — iskre za zmago: le z zaklenjenim deckom obeh, največ 5 na dan in 2 proti istemu.
 --  · sealed: arkana_sealed_state / start / join(soba) / deck / result / finish — bazen 6 paketkov (ločeno od zbirke),
---    karte gredo v zbirko šele ob koncu turnirja.
+--    karte gredo v zbirko šele ob koncu turnirja. Draft (prompt 101) je vrsta 'draft' istih funkcij: razdelek DRAFT spodaj.
 -- =====================================================================
 alter table public.arkana_wallets add column if not exists tickets int not null default 0 check (tickets >= 0);
 alter table public.arkana_wallets add column if not exists sealed_week text;           -- ISO teden zadnjega vstopa
@@ -1263,16 +1263,20 @@ end $$;
 
 create or replace function private.arkana_sealed_state()
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare uid uuid := auth.uid(); sc jsonb := private.arkana_cfg('sealed');
+declare uid uuid := auth.uid(); sc jsonb := private.arkana_cfg('sealed'); k int;
 begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  k := private.arkana_draft_settle(uid);                   -- zapuščeni drafti (razdelek DRAFT)
   perform private.arkana_touch(uid);
   update public.arkana_wallets k set tickets = k.tickets + (sc ->> 'welcomeTickets')::int, sealed_welcome = true
    where k.user_id = uid and not k.sealed_welcome;
-  return private.arkana_sealed_info(uid);
+  return private.arkana_sealed_info(uid) || jsonb_build_object('settled', k);
 end $$;
 
 -- Vstop: plača vstopnino (iskre ali vstopnica), tedenska meja. Vrne nov zapis.
-create or replace function private.arkana_sealed_enter(p_uid uuid, p_room text, p_entry text)
+-- p_kind 'draft': bazen je prazen, karte pridejo iz drafta (razdelek DRAFT).
+drop function if exists private.arkana_sealed_enter(uuid, text, text);
+create or replace function private.arkana_sealed_enter(p_uid uuid, p_room text, p_entry text, p_kind text default 'sealed')
 returns public.arkana_sealed language plpgsql security definer set search_path = '' as $$
 declare
   sc   jsonb := private.arkana_cfg('sealed');
@@ -1292,9 +1296,14 @@ begin
     update public.arkana_wallets k set tickets = k.tickets - 1 where k.user_id = p_uid and k.tickets > 0;
     if not found then raise exception 'no_ticket'; end if;
   else
-    perform private.arkana_add(p_uid, 'iskre', -((sc ->> 'entry')::bigint), 'sealed', coalesce(p_room, 'solo'));
+    perform private.arkana_add(p_uid, 'iskre', -((sc ->> 'entry')::bigint), p_kind, coalesce(p_room, 'solo'));
   end if;
   update public.arkana_wallets k set sealed_week = wk, sealed_n = n + 1 where k.user_id = p_uid;
+  if p_kind = 'draft' then
+    insert into public.arkana_sealed (user_id, room_code, pool, seeds, entry, kind, status)
+    values (p_uid, p_room, '[]'::jsonb, '[]'::jsonb, p_entry, 'draft', 'draft') returning * into run;
+    return run;
+  end if;
   rl := private.arkana_sealed_roll();
   insert into public.arkana_sealed (user_id, room_code, pool, seeds, entry) values (p_uid, p_room, rl -> 'pool', rl -> 'seeds', p_entry)
   returning * into run;
@@ -1314,20 +1323,26 @@ begin
   return private.arkana_sealed_info(uid) || jsonb_build_object('run', to_jsonb(run) - 'seeds');
 end $$;
 
--- RPC: arkana_sealed_join(soba, vstop) — bazen za turnir v sobi; drugi klic vrne isti bazen (brez nove vstopnine).
-create or replace function private.arkana_sealed_join(p_room text, p_entry text)
+-- RPC: arkana_sealed_join(soba, vstop, vrsta) — bazen za turnir v sobi; drugi klic vrne isti bazen (brez nove vstopnine).
+--  vrsta 'draft': vstop v draft (napaka draft_started, če se je že začel).
+drop function if exists public.arkana_sealed_join(text, text);
+drop function if exists private.arkana_sealed_join(text, text);
+create or replace function private.arkana_sealed_join(p_room text, p_entry text, p_kind text default 'sealed')
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid(); run public.arkana_sealed;
 begin
   if uid is null then raise exception 'not_authenticated'; end if;
+  if p_kind is null or p_kind not in ('sealed', 'draft') then raise exception 'bad_kind'; end if;
   if not private.arkana_in_room(uid, p_room) then raise exception 'not_in_room'; end if;
+  if p_kind = 'draft' then perform pg_advisory_xact_lock(hashtext('arkana_draft:' || p_room)); end if;   -- ne hkrati z arkana_draft_begin
   select * into run from public.arkana_sealed s where s.user_id = uid and s.room_code = p_room and s.status <> 'done';
   if run.id is null then
     if exists (select 1 from public.arkana_sealed s join public.rooms r on r.code = s.room_code
                 where s.user_id = uid and s.room_code = p_room and s.created_at >= r.created_at) then
       raise exception 'already_done';                          -- ista soba, turnir je že končan
     end if;
-    run := private.arkana_sealed_enter(uid, p_room, p_entry);
+    if p_kind = 'draft' and private.arkana_draft_of(uid, p_room) is not null then raise exception 'draft_started'; end if;
+    run := private.arkana_sealed_enter(uid, p_room, p_entry, p_kind);
   end if;
   return private.arkana_sealed_info(uid) || jsonb_build_object('room_run', to_jsonb(run) - 'seeds');
 end $$;
@@ -1346,6 +1361,7 @@ begin
   select * into run from public.arkana_sealed s where s.id = p_id and s.user_id = uid for update;
   if run.id is null then raise exception 'no_run'; end if;
   if run.status = 'done' then raise exception 'already_done'; end if;
+  if run.status = 'draft' then raise exception 'not_playing'; end if;
   if run.status = 'play' and run.matches > 0 then raise exception 'already_playing'; end if;
   e := private.arkana_deck_err(p_deck, (sc ->> 'deckMin')::int, (sc ->> 'deckMax')::int, 99);
   if e is not null then raise exception '%', e; end if;
@@ -1406,7 +1422,7 @@ begin
   select * into run from public.arkana_sealed s where s.id = p_id and s.user_id = uid for update;
   if run.id is null then raise exception 'no_run'; end if;
   if run.status = 'done' then raise exception 'already_done'; end if;
-  if run.status = 'build' then raise exception 'not_playing'; end if;   -- najprej sestavi deck
+  if run.status in ('draft', 'build') then raise exception 'not_playing'; end if;   -- najprej sestavi deck
   run := private.arkana_sealed_close(run);
   return private.arkana_sealed_info(uid) || jsonb_build_object('result_run', to_jsonb(run) - 'seeds', 'collection', private.arkana_coll(uid));
 end $$;
@@ -1418,14 +1434,14 @@ revoke all on function private.arkana_deck_err(jsonb, int, int, int) from public
 revoke all on function private.arkana_duel_reward(uuid, text) from public, anon, authenticated;
 revoke all on function private.arkana_sealed_roll() from public, anon, authenticated;
 revoke all on function private.arkana_sealed_info(uuid) from public, anon, authenticated;
-revoke all on function private.arkana_sealed_enter(uuid, text, text) from public, anon, authenticated;
+revoke all on function private.arkana_sealed_enter(uuid, text, text, text) from public, anon, authenticated;
 revoke all on function private.arkana_sealed_close(public.arkana_sealed) from public, anon, authenticated;
 revoke all on function private.arkana_lock_deck(text, text, jsonb, text, int) from public, anon;
 revoke all on function private.arkana_match_end(text, text) from public, anon;
 revoke all on function private.arkana_match_reveal(text) from public, anon;
 revoke all on function private.arkana_sealed_state() from public, anon;
 revoke all on function private.arkana_sealed_start(text) from public, anon;
-revoke all on function private.arkana_sealed_join(text, text) from public, anon;
+revoke all on function private.arkana_sealed_join(text, text, text) from public, anon;
 revoke all on function private.arkana_sealed_deck(bigint, jsonb) from public, anon;
 revoke all on function private.arkana_sealed_result(bigint, boolean) from public, anon;
 revoke all on function private.arkana_sealed_finish(bigint) from public, anon;
@@ -1434,7 +1450,7 @@ grant execute on function private.arkana_match_end(text, text) to authenticated;
 grant execute on function private.arkana_match_reveal(text) to authenticated;
 grant execute on function private.arkana_sealed_state() to authenticated;
 grant execute on function private.arkana_sealed_start(text) to authenticated;
-grant execute on function private.arkana_sealed_join(text, text) to authenticated;
+grant execute on function private.arkana_sealed_join(text, text, text) to authenticated;
 grant execute on function private.arkana_sealed_deck(bigint, jsonb) to authenticated;
 grant execute on function private.arkana_sealed_result(bigint, boolean) to authenticated;
 grant execute on function private.arkana_sealed_finish(bigint) to authenticated;
@@ -1449,8 +1465,8 @@ create or replace function public.arkana_sealed_state()
 returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_sealed_state(); $$;
 create or replace function public.arkana_sealed_start(p_entry text)
 returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_sealed_start(p_entry); $$;
-create or replace function public.arkana_sealed_join(p_room text, p_entry text)
-returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_sealed_join(p_room, p_entry); $$;
+create or replace function public.arkana_sealed_join(p_room text, p_entry text, p_kind text default 'sealed')
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_sealed_join(p_room, p_entry, p_kind); $$;
 create or replace function public.arkana_sealed_deck(p_id bigint, p_deck jsonb)
 returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_sealed_deck(p_id, p_deck); $$;
 create or replace function public.arkana_sealed_result(p_id bigint, p_won boolean)
@@ -1462,7 +1478,7 @@ revoke all on function public.arkana_match_end(text, text) from public, anon;
 revoke all on function public.arkana_match_reveal(text) from public, anon;
 revoke all on function public.arkana_sealed_state() from public, anon;
 revoke all on function public.arkana_sealed_start(text) from public, anon;
-revoke all on function public.arkana_sealed_join(text, text) from public, anon;
+revoke all on function public.arkana_sealed_join(text, text, text) from public, anon;
 revoke all on function public.arkana_sealed_deck(bigint, jsonb) from public, anon;
 revoke all on function public.arkana_sealed_result(bigint, boolean) from public, anon;
 revoke all on function public.arkana_sealed_finish(bigint) from public, anon;
@@ -1471,10 +1487,361 @@ grant execute on function public.arkana_match_end(text, text) to authenticated;
 grant execute on function public.arkana_match_reveal(text) to authenticated;
 grant execute on function public.arkana_sealed_state() to authenticated;
 grant execute on function public.arkana_sealed_start(text) to authenticated;
-grant execute on function public.arkana_sealed_join(text, text) to authenticated;
+grant execute on function public.arkana_sealed_join(text, text, text) to authenticated;
 grant execute on function public.arkana_sealed_deck(bigint, jsonb) to authenticated;
 grant execute on function public.arkana_sealed_result(bigint, boolean) to authenticated;
 grant execute on function public.arkana_sealed_finish(bigint) to authenticated;
+
+-- =====================================================================
+--  DRAFT »VZEMI IN PODAJ« (prompt 101) — različica paketnega turnirja: ista vstopnina, tedenska meja in nagrade.
+--  Vstop: arkana_sealed_join(soba, vstop, 'draft') → zapis v arkana_sealed (status 'draft', prazen bazen).
+--  arkana_draft_begin(soba, težavnost botov) — host: razporedi sedeže (boti dopolnijo na 4 ali 8), odpre prve paketke.
+--  arkana_draft_state(soba, odsotni) — moj pogled (samo moj paketek; TV in gledalci brez kart); izvede tudi zapadle izbire.
+--  arkana_draft_pick(soba, izbira, karta) — izberi karto. Po 30. izbiri gredo karte v bazen (status 'build'), naprej kot sealed.
+--  Stanje drafta (paketki, semena) ni berljivo za klienta. Izbira bota in podajanje = games/arkana/draft/logic.js
+--  (tools/arkana-draft-golden.mjs).
+-- =====================================================================
+create table if not exists public.arkana_drafts (
+  id          bigint generated always as identity primary key,
+  room_code   text not null check (room_code ~ '^[A-HJ-NP-Z2-9]{4}$'),   -- brez tujega ključa: draft se konča tudi, če sobe ni več
+  state       jsonb not null,
+  done        boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+create index if not exists arkana_drafts_room on public.arkana_drafts (room_code, created_at desc);
+alter table public.arkana_drafts enable row level security;      -- brez pravil: samo prek funkcij
+revoke all on table public.arkana_drafts from public, anon, authenticated;
+
+alter table public.arkana_sealed add column if not exists kind text not null default 'sealed' check (kind in ('sealed', 'draft'));
+alter table public.arkana_sealed add column if not exists draft_id bigint references public.arkana_drafts(id) on delete set null;
+create index if not exists arkana_sealed_draft on public.arkana_sealed (draft_id) where draft_id is not null;
+alter table public.arkana_sealed drop constraint if exists arkana_sealed_status_check;
+alter table public.arkana_sealed add constraint arkana_sealed_status_check check (status in ('draft', 'build', 'play', 'done'));
+
+-- Paketek drafta (10 kart, brez varovalke).
+create or replace function private.arkana_draft_pack(p_seed bigint)
+returns jsonb language sql stable set search_path = '' as $$
+  select private.arkana_roll(private.arkana_cfg('zora') || jsonb_build_object('slots', private.arkana_cfg('draft') -> 'slots'), p_seed, 0) -> 'cards';
+$$;
+
+-- Izbira bota: indeks karte v paketku (= botPick v draft/logic.js).
+create or replace function private.arkana_draft_bot(p_cfg jsonb, p_level text, p_pack jsonb, p_picks jsonb, p_seed bigint)
+returns int language plpgsql immutable set search_path = '' as $$
+declare
+  l     jsonb := coalesce(p_cfg -> 'levels' -> p_level, p_cfg -> 'levels' -> 'vesc');
+  cards jsonb := p_cfg -> 'cards';
+  cnt   int[] := array[0, 0, 0, 0, 0, 0];
+  big   int := 0;
+  spell int := 0;
+  np    int := jsonb_array_length(p_picks);
+  e1    int := -1;
+  e2    int := -1;
+  a     bigint := p_seed & 4294967295;
+  nx    bigint[];
+  v     jsonb;
+  c     jsonb;
+  e     int;
+  s     bigint;
+  bs    bigint := -1000000000;
+  best  int := 0;
+  i     int := 0;
+begin
+  for c in select x from jsonb_array_elements(p_picks) x loop
+    v := cards -> (c ->> 'id'); e := (v ->> 1)::int;
+    if e >= 0 then cnt[e + 1] := cnt[e + 1] + 1; end if;
+    big := big + (v ->> 2)::int; spell := spell + (v ->> 3)::int;
+  end loop;
+  for e in 0 .. 5 loop
+    if cnt[e + 1] > 0 and (e1 < 0 or cnt[e + 1] > cnt[e1 + 1]) then e1 := e; end if;
+  end loop;
+  for e in 0 .. 5 loop
+    if e <> e1 and cnt[e + 1] > 0 and (e2 < 0 or cnt[e + 1] > cnt[e2 + 1]) then e2 := e; end if;
+  end loop;
+  for c in select t.x from jsonb_array_elements(p_pack) with ordinality t(x, o) order by t.o loop
+    v := cards -> (c ->> 'id'); e := (v ->> 1)::int;
+    nx := private.arkana_next(a); a := nx[1];
+    s := (v ->> 0)::bigint + ((nx[2] * (l ->> 'noise')::bigint) >> 32);
+    if e >= 0 then
+      s := s + (l ->> 'el')::int * least(8, cnt[e + 1]);
+      if np >= (l ->> 'from')::int and e <> e1 and e <> e2 then s := s - (l ->> 'off')::int; end if;
+    end if;
+    if (v ->> 2)::int = 1 and big >= (p_cfg ->> 'maxBig')::int then s := s - (l ->> 'big')::int; end if;
+    if (v ->> 3)::int = 1 and spell >= (p_cfg ->> 'maxSpell')::int then s := s - (l ->> 'spell')::int; end if;
+    if s > bs then bs := s; best := i; end if;
+    i := i + 1;
+  end loop;
+  return best;
+end $$;
+
+-- Izvede zrele izbire (vsi izbrali ali je čas potekel) in poda paketke (= advance v draft/logic.js). p_now v ms.
+create or replace function private.arkana_draft_advance(p_st jsonb, p_now bigint)
+returns jsonb language plpgsql stable set search_path = '' as $$
+declare
+  cfg    jsonb := private.arkana_cfg('draft');
+  st     jsonb := p_st;
+  n      int := jsonb_array_length(p_st -> 'seats');
+  size   int := (cfg ->> 'size')::int;
+  packs  int := (cfg ->> 'packs')::int;
+  no     int := (p_st ->> 'no')::int;
+  at     bigint := (p_st ->> 'at')::bigint;
+  until  bigint := (p_st ->> 'until')::bigint;
+  seed   bigint := (p_st ->> 'seed')::bigint;
+  cur    jsonb[];
+  nxt    jsonb[];
+  picks  jsonb[];
+  chosen jsonb := p_st -> 'chosen';
+  ready  boolean;
+  lft    int;
+  i      int;
+  s      int;
+  r      int;
+  d      int;
+begin
+  if (st ->> 'done')::boolean then return st; end if;
+  select array_agg(x order by o) into cur from jsonb_array_elements(st -> 'cur') with ordinality t(x, o);
+  select array_agg(x order by o) into picks from jsonb_array_elements(st -> 'picks') with ordinality t(x, o);
+  loop
+    lft := jsonb_array_length(cur[1]);
+    select bool_and((st -> 'seats' -> k ->> 'bot') is not null or (st -> 'away' ->> k)::boolean or (chosen ->> k) is not null)
+      into ready from generate_series(0, n - 1) k;
+    exit when lft > 1 and not ready and p_now < until;
+    for s in 0 .. n - 1 loop
+      i := coalesce((chosen ->> s)::int, private.arkana_draft_bot(cfg, coalesce(st -> 'seats' -> s ->> 'bot', cfg ->> 'auto'),
+             cur[s + 1], picks[s + 1], (seed + s * 1000003::bigint + no * 7919::bigint) % 4294967296));
+      picks[s + 1] := picks[s + 1] || jsonb_build_array(cur[s + 1] -> i);
+      cur[s + 1] := cur[s + 1] - i;
+    end loop;
+    select jsonb_agg(null::int) into chosen from generate_series(1, n);
+    at := least(p_now, until);
+    no := no + 1;
+    r := no / size;
+    if r >= packs then
+      return st || jsonb_build_object('done', true, 'no', no, 'at', at, 'until', until, 'cur', '[]'::jsonb, 'picks', to_jsonb(picks), 'chosen', chosen);
+    end if;
+    if no % size = 0 then
+      for s in 0 .. n - 1 loop cur[s + 1] := private.arkana_draft_pack((st -> 'seeds' ->> (r * n + s))::bigint); end loop;
+    else
+      d := case when r % 2 = 1 then -1 else 1 end;
+      nxt := cur;
+      for s in 0 .. n - 1 loop cur[s + 1] := nxt[(s - d + n) % n + 1]; end loop;
+    end if;
+    until := at + (cfg -> 'time' ->> jsonb_array_length(cur[1]))::int * 1000;
+  end loop;
+  return st || jsonb_build_object('no', no, 'at', at, 'until', until, 'cur', to_jsonb(cur), 'picks', to_jsonb(picks), 'chosen', chosen);
+end $$;
+
+-- Začetno stanje (= newDraft). p_seats: [{ id, bot }], p_seeds: n·3 semen paketkov.
+create or replace function private.arkana_draft_new(p_seats jsonb, p_seeds jsonb, p_seed bigint, p_now bigint)
+returns jsonb language sql stable set search_path = '' as $$
+  select jsonb_build_object('v', 1, 'seats', p_seats, 'seeds', p_seeds, 'seed', p_seed, 'no', 0, 'at', p_now,
+    'until', p_now + (private.arkana_cfg('draft') -> 'time' ->> (private.arkana_cfg('draft') ->> 'size')::int)::int * 1000, 'timed', true, 'done', false,
+    'cur', jsonb_agg(private.arkana_draft_pack((p_seeds ->> k)::bigint) order by k), 'picks', jsonb_agg('[]'::jsonb),
+    'chosen', jsonb_agg(null::int), 'away', jsonb_agg(false))
+  from generate_series(0, jsonb_array_length(p_seats) - 1) k;
+$$;
+
+create or replace function private.arkana_ms()
+returns bigint language sql volatile set search_path = '' as $$ select floor(extract(epoch from clock_timestamp()) * 1000)::bigint; $$;
+
+create or replace function private.arkana_seed32()
+returns bigint language sql volatile set search_path = '' as $$
+  select (get_byte(b, 0)::bigint << 24) | (get_byte(b, 1)::bigint << 16) | (get_byte(b, 2)::bigint << 8) | get_byte(b, 3)::bigint
+    from (select extensions.gen_random_bytes(4) b) x;
+$$;
+
+-- Shrani stanje po zapadlih izbirah; ob koncu gredo izbrane karte v bazene igralcev. Vrstica drafta mora biti že zaklenjena.
+create or replace function private.arkana_draft_save(p_id bigint, p_st jsonb)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare st jsonb := private.arkana_draft_advance(p_st, private.arkana_ms());
+begin
+  update public.arkana_drafts d set state = st, done = (st ->> 'done')::boolean where d.id = p_id;
+  if (st ->> 'done')::boolean then
+    update public.arkana_sealed s set status = 'build', seeds = st -> 'seeds', pool = st -> 'picks' -> (q.o::int - 1)
+      from jsonb_array_elements(st -> 'seats') with ordinality q(x, o)
+     where s.draft_id = p_id and s.status = 'draft' and q.x ->> 'id' = s.user_id::text;
+  end if;
+  return st;
+end $$;
+
+-- Pogled sedeža (= viewOf); p_uid brez sedeža (TV) ne dobi kart.
+create or replace function private.arkana_draft_view(p_st jsonb, p_uid uuid)
+returns jsonb language plpgsql volatile set search_path = '' as $$
+declare
+  me   int;
+  dn   boolean := (p_st ->> 'done')::boolean;
+begin
+  select o::int - 1 into me from jsonb_array_elements(p_st -> 'seats') with ordinality t(x, o) where x ->> 'id' = p_uid::text;
+  return jsonb_build_object('no', p_st -> 'no', 'left', coalesce(jsonb_array_length(p_st -> 'cur' -> 0), 0), 'done', dn, 'seat', coalesce(me, -1),
+    'ms', case when dn then null else greatest(0, (p_st ->> 'until')::bigint - private.arkana_ms()) end,
+    'seats', (select jsonb_agg(jsonb_build_object('id', x -> 'id', 'bot', x -> 'bot', 'away', p_st -> 'away' -> (o::int - 1),
+        'picked', (x ->> 'bot') is not null or (p_st -> 'away' ->> (o::int - 1))::boolean or (p_st -> 'chosen' ->> (o::int - 1)) is not null) order by o)
+        from jsonb_array_elements(p_st -> 'seats') with ordinality t(x, o)),
+    'pack', case when me is null or dn then null else p_st -> 'cur' -> me end,
+    'chosen', case when me is null or dn then null else p_st -> 'cur' -> me -> (p_st -> 'chosen' ->> me)::int ->> 'id' end,
+    'picks', case when me is null then null else p_st -> 'picks' -> me end,
+    'bots', case when dn then (select jsonb_object_agg(x ->> 'id', p_st -> 'picks' -> (o::int - 1))
+        from jsonb_array_elements(p_st -> 'seats') with ordinality t(x, o) where (x ->> 'bot') is not null) end);
+end $$;
+
+-- Draft trenutne sobe (id) ali null; preveri članstvo.
+create or replace function private.arkana_draft_of(p_uid uuid, p_room text)
+returns bigint language plpgsql stable security definer set search_path = '' as $$
+begin
+  if p_uid is null then raise exception 'not_authenticated'; end if;
+  if not private.arkana_in_room(p_uid, p_room) then raise exception 'not_in_room'; end if;
+  return (select d.id from public.arkana_drafts d join public.rooms r on r.code = d.room_code
+           where d.room_code = p_room and d.created_at >= r.created_at order by d.id desc limit 1);
+end $$;
+
+-- Nedokončani drafti igralca (zapustil sobo ali zaprl stran): nezačet → vrne vstopnino po 10 min; začet → boti izberejo do konca;
+-- turnir, ki se po 3 urah ni končal → karte v zbirko, iskre po doseženih zmagah. Vrne število zaključenih.
+create or replace function private.arkana_draft_settle(p_uid uuid)
+returns int language plpgsql security definer set search_path = '' as $$
+declare
+  r   public.arkana_sealed;
+  d   public.arkana_drafts;
+  k   int := 0;
+begin
+  for d in select x.* from public.arkana_drafts x where not x.done
+             and x.id in (select s.draft_id from public.arkana_sealed s where s.user_id = p_uid and s.status = 'draft') for update loop
+    perform private.arkana_draft_save(d.id, d.state);
+  end loop;
+  for r in select * from public.arkana_sealed s where s.user_id = p_uid and s.kind = 'draft' and s.status <> 'done' for update loop
+    if r.draft_id is null and r.status = 'draft' then
+      continue when r.created_at > now() - interval '10 minutes';
+      delete from public.arkana_sealed s where s.id = r.id;
+      if r.entry = 'ticket' then update public.arkana_wallets w set tickets = w.tickets + 1 where w.user_id = p_uid;
+      else perform private.arkana_add(p_uid, 'iskre', (private.arkana_cfg('sealed') ->> 'entry')::bigint, 'draft_refund', r.id::text); end if;
+      update public.arkana_wallets w set sealed_n = greatest(0, w.sealed_n - 1)
+       where w.user_id = p_uid and w.sealed_week = to_char((r.created_at at time zone 'Europe/Ljubljana')::date, 'IYYY-IW');
+      k := k + 1;
+    elsif r.status in ('build', 'play') and r.created_at < now() - interval '3 hours' then
+      perform private.arkana_sealed_close(r);
+      k := k + 1;
+    end if;
+  end loop;
+  return k;
+end $$;
+
+-- RPC: arkana_draft_begin(soba, težavnost) — host. napake: not_host · bad_level · no_entries. Drugi klic vrne obstoječ draft.
+create or replace function private.arkana_draft_begin(p_room text, p_level text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid   uuid := auth.uid();
+  cfg   jsonb := private.arkana_cfg('draft');
+  rm    public.rooms;
+  id0   bigint := private.arkana_draft_of(uid, p_room);
+  st    jsonb;
+  seats jsonb;
+  seeds jsonb;
+  n     int;
+begin
+  select * into rm from public.rooms k where k.code = p_room;
+  if rm.host_id <> uid then raise exception 'not_host'; end if;
+  if p_level is null or not (cfg -> 'levels') ? p_level then raise exception 'bad_level'; end if;
+  perform pg_advisory_xact_lock(hashtext('arkana_draft:' || p_room));
+  id0 := private.arkana_draft_of(uid, p_room);
+  if id0 is null then
+    delete from public.arkana_drafts d where d.done and d.created_at < now() - interval '7 days';
+    select jsonb_agg(jsonb_build_object('id', e.user_id, 'bot', null)) into seats
+      from (select s.user_id from public.arkana_sealed s where s.room_code = p_room and s.kind = 'draft' and s.status = 'draft'
+              and s.draft_id is null and s.created_at >= rm.created_at order by s.id limit 8 for update) e;
+    if seats is null then raise exception 'no_entries'; end if;
+    n := case when jsonb_array_length(seats) <= 4 then 4 else 8 end;
+    select jsonb_agg(z.x order by extensions.gen_random_bytes(8)) into seats from (
+      select x from jsonb_array_elements(seats) x
+      union all select jsonb_build_object('id', 'bot:' || i, 'bot', p_level) from generate_series(1, n - jsonb_array_length(seats)) i) z;
+    select jsonb_agg(private.arkana_seed32()) into seeds from generate_series(1, n * (cfg ->> 'packs')::int);
+    st := private.arkana_draft_new(seats, seeds, private.arkana_seed32(), private.arkana_ms());
+    insert into public.arkana_drafts (room_code, state) values (p_room, st) returning id into id0;
+    update public.arkana_sealed s set draft_id = id0 where s.room_code = p_room and s.kind = 'draft' and s.status = 'draft'
+       and s.draft_id is null and s.created_at >= rm.created_at and s.user_id::text in (select x ->> 'id' from jsonb_array_elements(seats) x);
+  else
+    select d.state into st from public.arkana_drafts d where d.id = id0;
+  end if;
+  return private.arkana_draft_view(st, uid);
+end $$;
+
+-- RPC: arkana_draft_state(soba, odsotni) — odsotne (id-ji igralcev) sme javiti le host; kdor pokliče sam, ni več odsoten. null = draft še ni začet.
+create or replace function private.arkana_draft_state(p_room text, p_away jsonb default null)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid  uuid := auth.uid();
+  did  bigint := private.arkana_draft_of(uid, p_room);
+  st   jsonb;
+  hst  boolean;
+  s    record;
+  nw   boolean;
+begin
+  if did is null then return null; end if;
+  select d.state into st from public.arkana_drafts d where d.id = did for update;
+  if not (st ->> 'done')::boolean then
+    select r.host_id = uid into hst from public.rooms r where r.code = p_room;
+    for s in select x ->> 'id' id, (x ->> 'bot') is not null bot, o::int - 1 i from jsonb_array_elements(st -> 'seats') with ordinality t(x, o) loop
+      if s.bot then continue; end if;
+      nw := case when s.id = uid::text then false
+                 when hst and jsonb_typeof(p_away) = 'array' then p_away ? s.id
+                 else (st -> 'away' ->> s.i)::boolean end;
+      st := jsonb_set(st, array['away', s.i::text], to_jsonb(nw));
+    end loop;
+    st := private.arkana_draft_save(did, st);
+  end if;
+  return private.arkana_draft_view(st, uid);
+end $$;
+
+-- RPC: arkana_draft_pick(soba, izbira 0–29, karta) — prepozna ali ponovljena izbira ne spremeni ničesar (vrne trenutni pogled).
+--  napake: no_draft · not_seated · bad_card
+create or replace function private.arkana_draft_pick(p_room text, p_no int, p_card text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid  uuid := auth.uid();
+  did  bigint := private.arkana_draft_of(uid, p_room);
+  st   jsonb;
+  me   int;
+  i    int;
+begin
+  if did is null then raise exception 'no_draft'; end if;
+  select d.state into st from public.arkana_drafts d where d.id = did for update;
+  select o::int - 1 into me from jsonb_array_elements(st -> 'seats') with ordinality t(x, o) where x ->> 'id' = uid::text;
+  if me is null then raise exception 'not_seated'; end if;
+  st := private.arkana_draft_save(did, st);                      -- najprej zapadle izbire
+  if not (st ->> 'done')::boolean and (st ->> 'no')::int = p_no and (st -> 'chosen' ->> me) is null then
+    select o::int - 1 into i from jsonb_array_elements(st -> 'cur' -> me) with ordinality t(x, o) where x ->> 'id' = p_card;
+    if i is null then raise exception 'bad_card'; end if;
+    st := jsonb_set(jsonb_set(st, array['chosen', me::text], to_jsonb(i)), array['away', me::text], 'false'::jsonb);
+    st := private.arkana_draft_save(did, st);
+  end if;
+  return private.arkana_draft_view(st, uid);
+end $$;
+
+revoke all on function private.arkana_draft_pack(bigint) from public, anon, authenticated;
+revoke all on function private.arkana_draft_bot(jsonb, text, jsonb, jsonb, bigint) from public, anon, authenticated;
+revoke all on function private.arkana_draft_advance(jsonb, bigint) from public, anon, authenticated;
+revoke all on function private.arkana_draft_new(jsonb, jsonb, bigint, bigint) from public, anon, authenticated;
+revoke all on function private.arkana_ms() from public, anon, authenticated;
+revoke all on function private.arkana_seed32() from public, anon, authenticated;
+revoke all on function private.arkana_draft_save(bigint, jsonb) from public, anon, authenticated;
+revoke all on function private.arkana_draft_view(jsonb, uuid) from public, anon, authenticated;
+revoke all on function private.arkana_draft_of(uuid, text) from public, anon, authenticated;
+revoke all on function private.arkana_draft_settle(uuid) from public, anon, authenticated;
+revoke all on function private.arkana_draft_begin(text, text) from public, anon;
+revoke all on function private.arkana_draft_state(text, jsonb) from public, anon;
+revoke all on function private.arkana_draft_pick(text, int, text) from public, anon;
+grant execute on function private.arkana_draft_begin(text, text) to authenticated;
+grant execute on function private.arkana_draft_state(text, jsonb) to authenticated;
+grant execute on function private.arkana_draft_pick(text, int, text) to authenticated;
+create or replace function public.arkana_draft_begin(p_room text, p_level text)
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_draft_begin(p_room, p_level); $$;
+create or replace function public.arkana_draft_state(p_room text, p_away jsonb default null)
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_draft_state(p_room, p_away); $$;
+create or replace function public.arkana_draft_pick(p_room text, p_no int, p_card text)
+returns jsonb language sql security invoker set search_path = '' as $$ select private.arkana_draft_pick(p_room, p_no, p_card); $$;
+revoke all on function public.arkana_draft_begin(text, text) from public, anon;
+revoke all on function public.arkana_draft_state(text, jsonb) from public, anon;
+revoke all on function public.arkana_draft_pick(text, int, text) from public, anon;
+grant execute on function public.arkana_draft_begin(text, text) to authenticated;
+grant execute on function public.arkana_draft_state(text, jsonb) to authenticated;
+grant execute on function public.arkana_draft_pick(text, int, text) to authenticated;
 
 -- =====================================================================
 --  MENJAVA IN TRŽNICA (prompt 76)
@@ -2307,6 +2674,7 @@ insert into public.arkana_config (id, config) values
   ('presets', '{"kresni-ogenj":{"iskrica":3,"ognjeni-lisjak":3,"plamenski-skrat":2,"kurentov-plesalec":3,"kresna-vila":2,"ognjeni-petelin":3,"kresnik":1,"lintvern":1,"zmaj-smarne-gore":1,"ognjeni-dih":2,"kurentov-ples":2,"kresna-noc":1,"zlatorogov-rog":1,"ognjeni-zid":2,"iskre-v-slami":2,"zrcalo-resnice":1},"globine-ljubljanice":{"rakec-iz-potoka":2,"vodna-vila":1,"vidra-s-krke":3,"vodomec":3,"bistriski-povodnjak":2,"duh-jezera":2,"kacja-kraljica":2,"povodni-moz":1,"ledeni-velikan":1,"plima":3,"jutranja-megla":1,"zlatorogov-rog":1,"carobni-napoj":1,"vrtinec":2,"poplava":2,"kamniti-zid":1,"zrcalo-resnice":1,"verige":1},"pohorski-skrati":{"jazbec-varuh":2,"rudarski-skrat":3,"skrat-z-lucko":3,"perkmandeljc":3,"kamniti-moz":2,"medved-s-sneznika":3,"peter-klepec":1,"gorski-velikan":1,"speci-kralj":1,"zemeljski-plaz":2,"zlatorogov-rog":2,"kamnita-koza":1,"medvedja-jama":2,"kamniti-zid":2,"verige":2},"vetrovi-nanosa":{"lastovka":3,"sraka-tatica":2,"vila-z-nanosa":3,"duh-burje":3,"veternica":2,"orel-s-triglava":3,"vedomec":1,"zlati-ptic":1,"vetrni-zmaj":1,"burja":2,"vrtinec-misli":2,"krila-vetra":2,"protiveter":2,"vetrna-past":2,"prazen-sod":1},"straza-svita":{"soncni-sokol":2,"svetlobna-vila":3,"danica":2,"beli-konj":3,"bela-zena":2,"vitez-svetle-sulice":3,"rojenice":1,"zarja":1,"zlatorog":1,"studenec-zivljenja":1,"triglavska-roza":2,"svetli-scit":1,"zlatorogov-rog":1,"blescava":2,"scit-svetlobe":2,"zrcalo-resnice":2,"verige":1},"nocna-mora":{"nocna-vesca":3,"nocni-skrat":3,"crni-macek":3,"grobni-duh":2,"mora":2,"volkodlak":3,"pesoglavec":1,"hudi-duh-ursljegore":1,"trot":1,"klic-iz-pozabe":2,"temni-obred":2,"prekletstvo":2,"senca-zanka":2,"pajkova-mreza":1,"vstajenje-iz-megle":2},"coprniski-zbor":{"coprniska-vajenka":3,"coprnica-z-metlo":3,"zeliscarka":3,"torklja":2,"coprnica-tocarica":2,"crni-macek":2,"volkodlak":1,"krastaca-s-krima":1,"blodna-vesca":1,"coprniski-kozel":1,"vrhovna-coprnica":1,"let-na-slivnico":2,"blodne-luci":1,"klic-iz-pozabe":1,"prekletstvo":1,"coprniski-krog":1,"senca-zanka":2,"vstajenje-iz-megle":2},"zivo-barje":{"sotni-mah":2,"rosika":3,"hrast-starosta":3,"lesnik":3,"polh":2,"medved-s-sneznika":2,"perkmandeljc":1,"rudarski-skrat":2,"jazbec-varuh":1,"jamski-medved":1,"ajd":1,"cvetenje-barja":1,"zemeljski-plaz":1,"objem-korenin":1,"mocvirska-logarica":1,"gozd-se-zapre":2,"kamniti-zid":1,"verige":1,"medvedja-jama":1}}'::jsonb),
   ('campaign', '{"v":1,"replayPerDay":10,"replayGapSec":45,"merchantPrice":{"redka":150,"super":450},"regions":["pohorje","barje","kras","triglav","morin","slivnica"],"duels":["pohorje-1","pohorje-2","pohorje-3","pohorje-4","pohorje-sef","barje-1","barje-2","barje-3","barje-4","barje-sef","barje-izziv","kras-1","kras-2","kras-3","kras-4","kras-sef","kras-izziv","triglav-1","triglav-2","triglav-3","triglav-4","triglav-sef","triglav-izziv","morin-1","morin-2","morin-3","morin-4","morin-sef","slivnica-1","slivnica-2","slivnica-3","slivnica-sef"],"nodes":{"pohorje-1":{"kind":"duel","region":"pohorje","req":{"nodes":[]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":[]},"starReward":4,"replay":3},"pohorje-2":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-1"]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":[]},"starReward":4,"replay":3},"pohorje-3":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-2"]},"boss":false,"reward":{"iskre":20,"packs":0,"cards":["gorski-velikan"]},"starReward":4,"replay":3},"pohorje-4":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-3"]},"boss":false,"reward":{"iskre":20,"packs":1,"cards":[]},"starReward":4,"replay":3},"pohorje-sef":{"kind":"duel","region":"pohorje","req":{"nodes":["pohorje-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["pohorska-krona"]},"starReward":4,"replay":5},"pohorje-trgovec":{"kind":"merchant","region":"pohorje","req":{"nodes":["pohorje-1"]},"pool":["perkmandeljc","peter-klepec","gorski-velikan","zemeljski-plaz","zlatorogov-rog","potres","medvedja-jama","zrcalo-resnice"]},"pohorje-skrinja":{"kind":"chest","region":"pohorje","req":{"nodes":[],"stars":{"region":"pohorje","n":8}},"reward":{"iskre":30,"packs":1,"prah":0}},"barje-1":{"kind":"duel","region":"barje","req":{"nodes":["pohorje-sef"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-2":{"kind":"duel","region":"barje","req":{"nodes":["barje-1"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":["klic-iz-pozabe"]},"starReward":5,"replay":4},"barje-3":{"kind":"duel","region":"barje","req":{"nodes":["barje-2"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-4":{"kind":"duel","region":"barje","req":{"nodes":["barje-3"]},"boss":false,"reward":{"iskre":25,"packs":0,"cards":[]},"starReward":5,"replay":4},"barje-sef":{"kind":"duel","region":"barje","req":{"nodes":["barje-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["barjanski-zmaj","kolisce"]},"starReward":5,"replay":6},"barje-izziv":{"kind":"izziv","region":"barje","req":{"nodes":["barje-2"],"stars":{"region":"barje","n":4}},"boss":false,"reward":{"iskre":40,"packs":1,"cards":[]},"starReward":5,"replay":4},"barje-skrinja":{"kind":"chest","region":"barje","req":{"nodes":[],"stars":{"region":"barje","n":8}},"reward":{"iskre":30,"packs":0,"prah":300}},"kras-1":{"kind":"duel","region":"kras","req":{"nodes":["barje-sef"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-2":{"kind":"duel","region":"kras","req":{"nodes":["kras-1"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":["zlati-ptic"]},"starReward":6,"replay":5},"kras-3":{"kind":"duel","region":"kras","req":{"nodes":["kras-2"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-4":{"kind":"duel","region":"kras","req":{"nodes":["kras-3"]},"boss":false,"reward":{"iskre":30,"packs":0,"cards":[]},"starReward":6,"replay":5},"kras-sef":{"kind":"duel","region":"kras","req":{"nodes":["kras-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["predjamski-grad"]},"starReward":6,"replay":7},"kras-trgovec":{"kind":"merchant","region":"kras","req":{"nodes":["kras-1"]},"pool":["vila-z-nanosa","vedomec","zlati-ptic","burja","zlatorogov-rog","potres","protiveter","zrcalo-resnice"]},"kras-izziv":{"kind":"izziv","region":"kras","req":{"nodes":["kras-2"],"stars":{"region":"kras","n":4}},"boss":false,"reward":{"iskre":50,"packs":1,"cards":[]},"starReward":6,"replay":5},"kras-skrinja":{"kind":"chest","region":"kras","req":{"nodes":[],"stars":{"region":"kras","n":8}},"reward":{"iskre":30,"packs":1,"prah":0}},"triglav-1":{"kind":"duel","region":"triglav","req":{"nodes":["kras-sef"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-2":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-1"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":["zarja"]},"starReward":7,"replay":6},"triglav-3":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-2"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-4":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-3"]},"boss":false,"reward":{"iskre":35,"packs":0,"cards":[]},"starReward":7,"replay":6},"triglav-sef":{"kind":"duel","region":"triglav","req":{"nodes":["triglav-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["zeleni-lovec"]},"starReward":7,"replay":8},"triglav-izziv":{"kind":"izziv","region":"triglav","req":{"nodes":["triglav-2"],"stars":{"region":"triglav","n":4}},"boss":false,"reward":{"iskre":60,"packs":1,"cards":[]},"starReward":7,"replay":6},"triglav-skrinja":{"kind":"chest","region":"triglav","req":{"nodes":[],"stars":{"region":"triglav","n":9}},"reward":{"iskre":40,"packs":1,"prah":0}},"morin-1":{"kind":"duel","region":"morin","req":{"nodes":["triglav-sef"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-2":{"kind":"duel","region":"morin","req":{"nodes":["morin-1"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-3":{"kind":"duel","region":"morin","req":{"nodes":["morin-2"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":["pesoglavec"]},"starReward":8,"replay":7},"morin-4":{"kind":"duel","region":"morin","req":{"nodes":["morin-3"]},"boss":false,"reward":{"iskre":40,"packs":0,"cards":[]},"starReward":8,"replay":7},"morin-sef":{"kind":"duel","region":"morin","req":{"nodes":["morin-4"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["morana","ledeni-dih"]},"starReward":8,"replay":9},"morin-skrinja":{"kind":"chest","region":"morin","req":{"nodes":[],"stars":{"region":"morin","n":9}},"reward":{"iskre":0,"packs":1,"prah":400}},"slivnica-1":{"kind":"duel","region":"slivnica","req":{"nodes":["morin-sef"]},"boss":false,"reward":{"iskre":45,"packs":0,"cards":[],"set":"mrak"},"starReward":9,"replay":8},"slivnica-2":{"kind":"duel","region":"slivnica","req":{"nodes":["slivnica-1"]},"boss":false,"reward":{"iskre":45,"packs":0,"cards":["hrast-starosta"],"set":"mrak"},"starReward":9,"replay":8},"slivnica-3":{"kind":"duel","region":"slivnica","req":{"nodes":["slivnica-2"]},"boss":false,"reward":{"iskre":45,"packs":0,"cards":[],"set":"mrak"},"starReward":9,"replay":8},"slivnica-sef":{"kind":"duel","region":"slivnica","req":{"nodes":["slivnica-3"]},"boss":true,"reward":{"iskre":80,"packs":2,"cards":["coprniska-jama"],"set":"mrak"},"starReward":9,"replay":10},"slivnica-trgovec":{"kind":"merchant","region":"slivnica","req":{"nodes":["slivnica-1"]},"pool":["torklja","coprniski-kozel","coprniski-ples","zli-pogled","kupcija-na-razpotju","coprniski-krog","mocvirje-vzame","lazni-mejnik","trhla-brv"]},"slivnica-skrinja":{"kind":"chest","region":"slivnica","req":{"nodes":[],"stars":{"region":"slivnica","n":8}},"reward":{"iskre":40,"packs":2,"prah":0,"set":"mrak"}}}}'::jsonb),
   ('sealed', '{"entry":300,"packs":6,"rewards":[0,100,300,600],"perWeek":2,"maxMatches":3,"maxLosses":2,"resultGapSec":30,"buildSec":600,"welcomeTickets":1,"deckMin":20,"deckMax":40,"osnova":["ognjeni-lisjak","ognjeni-petelin","rakec-iz-potoka","vodna-vila","rudarski-skrat","medved-s-sneznika","lastovka","duh-burje","soncni-sokol","vitez-svetle-sulice","nocna-vesca","volkodlak"]}'::jsonb),
+  ('draft', '{"packs":3,"size":10,"slots":[{"n":8,"w":{"navadna":10000}},{"n":1,"w":{"redka":7500,"super":2000,"ultra":500}},{"n":1,"w":{"redka":5000,"super":3200,"ultra":1800},"gold":true}],"time":[0,0,20,20,20,30,30,30,40,40,40],"levels":{"vajenec":{"el":6,"off":40,"from":12,"big":0,"spell":0,"noise":220},"vesc":{"el":18,"off":150,"from":8,"big":60,"spell":60,"noise":60},"mojster":{"el":26,"off":260,"from":6,"big":110,"spell":90,"noise":0}},"maxBig":5,"maxSpell":9,"auto":"vesc","cards":{"iskrica":[327,0,0,0],"ognjeni-lisjak":[430,0,0,0],"plamenski-skrat":[405,0,0,0],"kurentov-plesalec":[488,0,0,0],"kresna-vila":[476,0,0,0],"ognjeni-petelin":[400,0,0,0],"kresnik":[930,0,1,0],"lintvern":[693,0,1,0],"zmaj-smarne-gore":[840,0,1,0],"rakec-iz-potoka":[380,1,0,0],"vodna-vila":[500,1,0,0],"vidra-s-krke":[500,1,0,0],"vodomec":[508,1,0,0],"bistriski-povodnjak":[603,1,0,0],"duh-jezera":[580,1,0,0],"kacja-kraljica":[854,1,1,0],"povodni-moz":[983,1,1,0],"ledeni-velikan":[699,1,1,0],"jazbec-varuh":[407,2,0,0],"rudarski-skrat":[450,2,0,0],"skrat-z-lucko":[465,2,0,0],"perkmandeljc":[560,2,0,0],"kamniti-moz":[387,2,0,0],"medved-s-sneznika":[420,2,0,0],"peter-klepec":[842,2,1,0],"gorski-velikan":[883,2,1,0],"speci-kralj":[850,2,1,0],"lastovka":[280,3,0,0],"sraka-tatica":[395,3,0,0],"vila-z-nanosa":[480,3,0,0],"duh-burje":[450,3,0,0],"veternica":[480,3,0,0],"orel-s-triglava":[453,3,0,0],"vedomec":[790,3,1,0],"zlati-ptic":[753,3,1,0],"vetrni-zmaj":[834,3,1,0],"soncni-sokol":[353,4,0,0],"svetlobna-vila":[420,4,0,0],"danica":[472,4,0,0],"beli-konj":[476,4,0,0],"bela-zena":[557,4,0,0],"vitez-svetle-sulice":[420,4,0,0],"rojenice":[810,4,1,0],"zarja":[793,4,1,0],"zlatorog":[854,4,1,0],"nocna-vesca":[267,5,0,0],"nocni-skrat":[530,5,0,0],"crni-macek":[468,5,0,0],"grobni-duh":[516,5,0,0],"mora":[623,5,0,0],"volkodlak":[447,5,0,0],"pesoglavec":[786,5,1,0],"hudi-duh-ursljegore":[737,5,1,0],"trot":[855,5,1,0],"kresna-noc":[390,0,0,1],"ognjeni-dih":[300,0,0,1],"kurentov-ples":[340,0,0,1],"plima":[340,1,0,1],"jutranja-megla":[300,1,0,1],"zemeljski-plaz":[390,2,0,1],"skratov-zaklad":[300,2,0,1],"kamnita-koza":[300,2,0,1],"burja":[340,3,0,1],"vrtinec-misli":[300,3,0,1],"krila-vetra":[300,3,0,1],"studenec-zivljenja":[300,4,0,1],"triglavska-roza":[340,4,0,1],"svetli-scit":[300,4,0,1],"klic-iz-pozabe":[340,5,0,1],"temni-obred":[300,5,0,1],"prekletstvo":[340,5,0,1],"zlatorogov-rog":[340,-1,0,1],"carobni-napoj":[300,-1,0,1],"potres":[340,-1,0,1],"ognjeni-zid":[370,0,0,1],"iskre-v-slami":[330,0,0,1],"vrtinec":[370,1,0,1],"poplava":[370,1,0,1],"medvedja-jama":[370,2,0,1],"kamniti-zid":[330,2,0,1],"protiveter":[370,3,0,1],"vetrna-past":[330,3,0,1],"blescava":[330,4,0,1],"scit-svetlobe":[370,4,0,1],"senca-zanka":[370,5,0,1],"pajkova-mreza":[330,5,0,1],"vstajenje-iz-megle":[330,5,0,1],"zrcalo-resnice":[370,-1,0,1],"verige":[330,-1,0,1],"prazen-sod":[330,-1,0,1]}}'::jsonb),
   ('market', '{"fee":5,"price":{"navadna":[5,200],"redka":[10,600],"super":[30,2000],"ultra":[100,8000]},"finishMult":{"osnovna":1,"ultimativna":3,"duh":5},"listingDays":7,"listingsMax":20,"offerDays":3,"offerMaxCards":10,"offerMaxIskre":2000,"offersOpenMax":20,"actionsPerMin":30,"buysPerDay":50,"sets":["zora","mrak"],"messages":{"pozdrav":"Živjo! Kaj praviš na tole?","posteno":"Mislim, da je pošteno.","album":"Ta karta mi manjka v albumu.","deck":"Potrebujem jo za svoj deck.","zadnja":"To je moja zadnja ponudba.","hvala":"Hvala!"}}'::jsonb),
   ('deckrules', '{"min":30,"max":40,"copies":3,"unique":["kresnik","zmaj-smarne-gore","povodni-moz","speci-kralj","vetrni-zmaj","zlatorog","trot","pohorska-krona","barjanski-zmaj","predjamski-grad","zeleni-lovec","morana","coprniska-jama","ognjeni-mejas","gospodar-jezera","ajd","vodja-divje-jage","krsnik","vrhovna-coprnica","mrak","piscal-iz-jame"]}'::jsonb)
 on conflict (id) do update set config = excluded.config;

@@ -4647,3 +4647,21 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 ## Ni bilo preverjeno
 - Končno besedilo obvestila stopnje in okna prvaka (popravljena sklanjatev in izpis prejetih kovancev) po popravku ni bilo znova odprto. Konec tedna in nagrada prvaka s pravimi igralci v produkciji, nakup okvirja s pravo prijavo, pravi telefon.
+
+---
+
+# Arkana — draft »vzemi in podaj« (prompt 101, 29. 12. 2026)
+
+- **Kaj:** vadbeni draft z 7 boti brez povezave (3 dvoboji) in draft v sobi za 2–8 igralcev z boti na praznih mestih; vstopnina, tedenska meja in nagrade so iste kot v paketnem turnirju. TV kaže mizo brez kart, nato dvoboje.
+- **Strežnik:** migracija `arkana_draft` je pognana v produkciji (tabela `arkana_drafts`, RPC `arkana_draft_begin/state/pick`, `p_kind` pri `arkana_sealed_join`). Igralec dobi samo svoj paketek.
+- **Gospodarstvo:** ko je proti botom vedno začel igralec, je šibek igralec dobil 0,76× vstopnine (meja 0,75×). Začetnik je zdaj naključen (tako tudi v vadbi), meje so ostale iste: 0,71× / 0,79× / 0,99×.
+- **Popravek ob poti:** TV, ki je host paketnega turnirja, ne zasede več sedeža.
+
+## Preverjanja
+- Testi: `arkana` 155/155, po zadnjih popravkih `arkana draft` 8/8 in `dosežki advent art teme games` 27/27. Vseh testov nisem poganjal.
+- Izbira botov JS = SQL (48 primerov, isti md5). Simulacije `--draft` (tri težavnosti botov), `--sealed` in celotno gospodarstvo v ciljih.
+- RPC na Supabase v razveljavljeni transakciji: enkratna vstopnina, pozni vstop, tuja karta, odsoten igralec, TV brez kart, nagrada, vračilo, tedenska meja. Svetovalca: samo namerni INFO »RLS brez pravil« za `arkana_drafts`.
+- Brskalnik `?offline=1`: vadba do konca z nadaljevanjem po osvežitvi; soba z 2 igralcema, TV-jem in 2 botoma do konca (iztek časa, osvežitev, odhod in vrnitev hosta). Namizje in 375×812, konzola brez napak.
+
+## Ni bilo preverjeno
+- Cel draft s pravimi prijavami na Supabase v brskalniku, miza z 8 mesti v sobi, pravi telefon.

@@ -52,6 +52,7 @@ const ERR = {
   not_owned: 'V zbirki nimaš vseh kart tega decka.', not_preset: 'Deck se ne ujema s prednastavljenim.', already_locked: 'Deck za to tekmo je že zaklenjen.',
   not_in_room: 'Nisi v tej sobi.', bad_hash: 'Napaka pri zaklepu decka.',
   not_sealed: 'Deck se ne ujema s tvojim turnirskim deckom.', too_many_copies: 'Preveč izvodov iste karte.', bad_size: 'Deck ima napačno število kart.',
+  draft_started: 'Draft se je že začel brez tebe — vstopnine nisi plačal.', no_draft: 'Draft se še ni začel.', not_seated: 'Za to mizo ne sediš.', bad_card: 'Te karte ni več v paketku.',
   no_ticket: 'Nimaš vstopnice.', weekly_limit: 'Ta teden si porabil vse vstope v paketni turnir.', already_active: 'Paketni turnir že igraš.',
   too_many_rooms: 'Preveč odprtih sob — počakaj nekaj minut.', already_done: 'Ta turnir je že končan.', already_playing: 'Deck po prvem dvoboju ni več mogoče spremeniti.', not_in_pool: 'Karta ni v tvojem bazenu.',
   not_enough_iskre: 'Premalo isker.', disputed: 'Nasprotnik rezultata ne priznava.', too_fast: 'Prehitro — poskusi čez nekaj sekund.',
@@ -93,6 +94,11 @@ export function duelHome() {
            <div class="mg-row" style="gap:8px;flex-wrap:wrap"><button class="mg-btn mg-btn--primary" data-go="sealed">🎁 Solo turnir</button><button class="mg-btn" data-go="sealedRoom">👥 Turnir s prijatelji</button></div>`
         : '<p class="mg-muted" style="margin:0">Paketni turnir deluje samo s povezavo.</p>'}
     </div>
+    <div class="mg-card mg-stack">
+      <h3 class="mg-title" style="margin:0">🔁 Draft</h3>
+      <p class="mg-muted" style="margin:0">Odpri paketek, vzemi eno karto, ostanek podaj sosedu. Iz 30 izbranih kart sestaviš deck in odigraš turnir. Zbirke ne potrebuješ.${col.online ? ' Draft s prijatelji ima isto vstopnino, tedensko mejo in nagrade kot paketni turnir; vadba je brezplačna.' : ' Brez povezave je draft vadba: karte ne gredo v zbirko in isker ni.'}</p>
+      <div class="mg-row" style="gap:8px;flex-wrap:wrap"><button class="mg-btn mg-btn--primary" data-go="draftSolo">${A.hasDraft?.() ? '▶ Nadaljuj vadbeni draft' : '🤖 Vadbeni draft z boti'}</button>${col.online || hub.offline ? '<button class="mg-btn" data-go="draftRoom">👥 Draft s prijatelji</button>' : ''}</div>
+    </div>
     <div class="mg-card"><h3 class="mg-title" style="margin:0 0 8px">🏅 Zmage v dvobojih ta teden</h3><div data-lb></div></div>
   </section>`);
   const root = A.app.querySelector('.ak-online');
@@ -109,9 +115,12 @@ export function duelHome() {
     if (go === 'evening') A.createEvening();
     if (go === 'sealed') A.sealedSolo();
     if (go === 'sealedRoom') createRoom({ kind: 'sealed', pref: 'ko' }, 8);
+    if (go === 'draftSolo') A.draftSolo();
+    if (go === 'draftRoom') createRoom(DRAFT_ROOM, 8);
   });
 }
 
+const DRAFT_ROOM = { kind: 'draft', pref: 'ko', level: 'vesc', watch: true };
 /** Soba dvoboja 1v1 (n = 1) ali 2v2 (n = 2) z mesti za gledalce. */
 function createDuel(n) {
   const { col } = A;
@@ -129,6 +138,7 @@ function tvHome() {
         <button class="mg-btn mg-btn--pink mg-btn--big" data-go="create">➕ Soba 1 proti 1</button>
         <button class="mg-btn mg-btn--green mg-btn--big" data-go="create2">👥 Soba 2 proti 2</button>
         <button class="mg-btn mg-btn--primary mg-btn--big" data-go="evening">🏆 Turnirski večer</button>
+        <button class="mg-btn mg-btn--big" data-go="draftRoom">🔁 Draft</button>
       </div>
       <form class="mg-row" data-join style="gap:6px;justify-content:center"><input class="mg-input mg-input--code" maxlength="4" placeholder="KODA" aria-label="Koda sobe" style="width:130px"><button class="mg-btn mg-btn--cyan">Pokaži sobo</button></form>
       <p class="mg-small mg-muted" style="margin:0">Igralci se pridružijo s kodo ali QR kodo na telefonu. Kdor ne igra, lahko izbere »👀 Gledam«.</p>
@@ -141,6 +151,7 @@ function tvHome() {
     if (!b) return;
     SND.unlock(); SND.play('click');
     if (b.dataset.go === 'evening') { A.createEvening(); return; }
+    if (b.dataset.go === 'draftRoom') { createRoom(DRAFT_ROOM, 8); return; }
     createDuel(b.dataset.go === 'create2' ? 2 : 1);
   });
 }
@@ -180,7 +191,7 @@ export async function leaveRoom() {
 }
 
 async function enterRoom(room) {
-  if ((room.settings || {}).kind === 'sealed') { A.sealedRoom(room); return; }
+  if (['sealed', 'draft'].includes((room.settings || {}).kind)) { A.sealedRoom(room); return; }
   if ((room.settings || {}).kind === 'vecer') { A.eveningRoom(room); return; }
   R = { room, bind: null, lobby: null, offs: [] };
   const me = A.hub.userId;
@@ -406,7 +417,7 @@ function seatInfo(room, M) {
 }
 
 /* ------------------------------------------------------------ gledalec: TV in publika */
-/** o: { room, root, version, el, onDone?(b) } — brez onDone pokaže zaslon rezultatov sobe dvoboja. */
+/** o: { room, root, version, el, onDone?(b), select?, assign? (tekma v stanju turnirja, kot pri bindMatch) } — brez onDone pokaže zaslon rezultatov sobe dvoboja. */
 export function bindWatch(o) {
   const room = o.room;
   const b = { o, room, me: -1, watch: true, client: null, view: null, viewG: -1, done: false, closed: false, stats: null, lastCrowd: 0 };
@@ -416,7 +427,7 @@ export function bindWatch(o) {
     set: () => Promise.reject(Object.assign(new Error('gledalec ne piše v stanje sobe'), { code: 'watcher' })),
   };
   const c = new DuelClient({
-    transport, me: -1, store, select: r => (r?.kind === 'duel' ? r.M : null), assign: (r, M) => ({ ...r, M }),
+    transport, me: -1, store, select: o.select || (r => (r?.kind === 'duel' ? r.M : null)), assign: o.assign || ((r, M) => ({ ...r, M })),
     hooks: {
       onGameStart: () => { b.needView = true; },
       onMove: (cl, m) => { addStats(b.stats ||= newStats(cl.M.seats.length), m); if (b.view && b.viewG === c.engG) b.view.feed(m); },
@@ -834,7 +845,7 @@ async function duelResults(b, res) {
 }
 
 /** Host je TV ali gledalec (nima gumbov za igralce): revanšo lahko zahteva prvi prisotni igralec na sedežu. */
-function askAgain(room) {
+export function askAgain(room) {
   const seats = room.seatPlayers();
   return !seats.some(p => p.id === room.hostId) && seats[0]?.id === A.hub.userId;
 }

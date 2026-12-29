@@ -14,7 +14,7 @@ export const KNOWN = [
   'too_many_listings', 'too_many_offers', 'too_many_cards', 'target_missing', 'not_tradable', 'not_available', 'own_listing',
   'unknown_listing', 'unknown_offer', 'empty_offer', 'bad_target', 'bad_iskre', 'bad_price', 'bad_msg', 'not_open', 'rate_limit',
   // Arkana: dvoboj in paketni turnir (pred krajšimi imeni, npr. already_locked pred locked)
-  'already_locked', 'already_active', 'already_done', 'already_playing', 'not_in_room', 'not_in_pool', 'not_preset', 'not_sealed',
+  'already_locked', 'already_active', 'already_done', 'already_playing', 'not_in_room', 'not_in_pool', 'not_preset', 'not_sealed', 'draft_started', 'no_draft', 'not_seated', 'no_entries', 'bad_card', 'not_host',
   'not_playing', 'not_won', 'no_opponent', 'no_match', 'no_ticket', 'no_run', 'weekly_limit', 'disputed', 'too_many_copies',
   'bad_hash', 'bad_deck', 'bad_size', 'bad_result', 'bad_entry',
   'not_today', 'room_not_found', 'room_started', 'room_full', 'version_conflict', 'not_next_host',
@@ -74,6 +74,7 @@ const MESSAGES = {
 };
 export const ARKANA_RPC = ['state', 'starter', 'open_pack', 'reward', 'dismantle', 'craft', 'album', 'campaign_state', 'campaign_win', 'campaign_chest', 'campaign_buy',
   'lock_deck', 'match_end', 'match_reveal', 'sealed_state', 'sealed_start', 'sealed_join', 'sealed_deck', 'sealed_result', 'sealed_finish',
+  'draft_begin', 'draft_state', 'draft_pick',
   'market', 'market_list', 'market_cancel', 'market_buy', 'trade_state', 'trade_offer', 'trade_accept', 'trade_decline', 'trade_cancel', 'mail_seen', 'traders'];
 
 /** Vrstica objavljene proge (profil avtorja splošči kot pri ghostih). */

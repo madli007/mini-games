@@ -9,6 +9,7 @@ import { KAMPANJA } from '../games/arkana/cards/kampanja.js';
 import { campaignConfig } from '../games/arkana/campaign/logic.js';
 import { packConfig, PACKS, ECONOMY, DUST, STARTERS, PRESET_DECKS } from '../games/arkana/cards/packs.js';
 import { sealedConfig } from '../games/arkana/sealed/logic.js';
+import { draftConfig } from '../games/arkana/draft/logic.js';
 import { DEFAULT_RULES } from '../games/arkana/engine/game.js';
 import { MARKET } from '../games/arkana/market/logic.js';
 
@@ -27,6 +28,7 @@ export function arkanaSql() {
     ['presets', PRESET_DECKS],
     ['campaign', campaignConfig()],
     ['sealed', sealedConfig()],
+    ['draft', draftConfig()],
     ['market', MARKET],
     ['deckrules', { min: DEFAULT_RULES.deckMin, max: DEFAULT_RULES.deckMax, copies: DEFAULT_RULES.copies, unique: [...SET1, ...KAMPANJA, ...SET2].filter(c => c.keywords.includes('edinstvena')).map(c => c.id) }],
   ].map(([id, v]) => `  (${q(id)}, ${q(JSON.stringify(v))}::jsonb)`);

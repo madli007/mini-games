@@ -39,6 +39,7 @@ import { NODE, NODES, REGIONS, isDuel } from './campaign/data.js';
 import * as CL from './campaign/logic.js';
 import { initOnline, duelHome, joinRoom as joinOnline } from './ui/online.js';
 import { initSealed, sealedSolo, sealedRoom } from './ui/sealed.js';
+import { initDraftSolo, draftSolo, hasSolo } from './ui/draft-solo.js';
 import { initEvening, eveningRoom, createEvening, eveningHistory } from './ui/vecer.js';
 import { initPuzzle, puzzleHome, puzzleBadge } from './ui/puzzle.js';
 import { marketScreen, checkMail, unreadCount } from './ui/market.js';
@@ -758,6 +759,7 @@ const API = {
   applyState: r => { applyState(r); headerIskre(); },
   reloadCollection: async () => { await loadCollection(hub); headerIskre(); },
   albumView: () => albumView(), duelHome: () => duelHome(), sealedSolo: () => sealedSolo(), sealedRoom: r => sealedRoom(r),
+  draftSolo: () => draftSolo(), hasDraft: () => hasSolo(),
   eveningRoom: r => eveningRoom(r), createEvening: () => createEvening(), eveningHistory: () => eveningHistory(),
   setView: v => { view = v; window.__arkana = v; },
   /** Dokler je v sobi TV, glasbo igra on: druge naprave je privzeto nimajo (O6). Vrne odjavo. */
@@ -769,6 +771,7 @@ const API = {
 };
 initOnline(API);
 initSealed(API);
+initDraftSolo(API);
 initEvening(API);
 initPuzzle(API);
 

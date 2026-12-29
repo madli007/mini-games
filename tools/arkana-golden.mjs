@@ -7,15 +7,7 @@ import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { packConfig, rollPack, ECONOMY, DUST, STARTERS } from '../games/arkana/cards/packs.js';
 
-/** Zapis kot jsonb::text (ključi po dolžini, nato po bajtih). */
-export function pgText(v) {
-  if (Array.isArray(v)) return '[' + v.map(pgText).join(', ') + ']';
-  if (v && typeof v === 'object') {
-    const keys = Object.keys(v).sort((a, b) => a.length - b.length || (a < b ? -1 : 1));
-    return '{' + keys.map(k => JSON.stringify(k) + ': ' + pgText(v[k])).join(', ') + '}';
-  }
-  return JSON.stringify(v);
-}
+import { pgText } from './arkana-golden-text.mjs';
 
 // primeri za oba kompleta: semena 1..n z varovalko 0..9 po vrsti, + primeri z različicami in prisiljeno ultro
 const want = [
