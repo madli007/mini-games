@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Gneča — sklopa Tovarna in Zima, trgovina (2. del)
 
-> **Stanje:** ✅ narejeno (commit `HASH44`, 29. 12. 2026) — sklopa Tovarna in Zima, topovi in kostumi v trgovini; brez multiplayerja
+> **Stanje:** ✅ narejeno (commit `f71e78d`, 29. 12. 2026) — sklopa Tovarna in Zima, topovi in kostumi v trgovini; brez multiplayerja
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/44-gneca-dvoboj.md in ga v celoti izvedi.«**

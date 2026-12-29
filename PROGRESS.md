@@ -4571,7 +4571,7 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 - Performance advisor ni pognan; edini novi tuji ključ pokriva unikatni indeks. Pravi telefon.
 - `../herodle.md` na tem računalniku ne obstaja, zato ni posodobljen.
 
-# Gneča — sklopa Tovarna in Zima, trgovina (prompt 44, 29. 12. 2026, commit `HASH44`)
+# Gneča — sklopa Tovarna in Zima, trgovina (prompt 44, 29. 12. 2026, commit `f71e78d`)
 
 ## Načrt
 - [x] Simulacija: trak, stiskalnica, led, snežna kepa, vrata z urnikom, zamrznjena vrata, menjava vrat, ledeni velikan (`elements.js`, `sim.js`)
