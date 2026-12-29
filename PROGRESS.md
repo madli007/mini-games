@@ -4597,7 +4597,7 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 ## Ni bilo preverjeno
 - Težavnost z živim igralcem: nivojev ni igral človek, vnose prek tipk je pošiljal avtopilot. Od novih nivojev so tako do zmage odigrani 3-1 in oba šefa; ostale je v brskalniku poganjal avtopilot ali pa so bili le pregledani. Nakup s pravo prijavo v produkciji. Pravi telefon.
 
-# Pot v svetišče — 4 nove preizkušnje, izmenični nabor, kozmetika (prompt 57, 29. 12. 2026, commit `COMMIT57`)
+# Pot v svetišče — 4 nove preizkušnje, izmenični nabor, kozmetika (prompt 57, 29. 12. 2026, commit `b55dbfa`)
 
 ## Načrt
 - [x] Preizkušnje `slap`, `rov`, `plosce`, `kipi` (logika, izris, zvoki iz kode, drsniki v `?debug=1`)
