@@ -2,9 +2,9 @@
    POT V SVETIŠČE — izris celotnega zaslona 320×200: preizkušnja, Iskalec, HUD, prekrivni napisi faz.
    ===================================================================== */
 import { C, PAL } from '../../shared/retro/palette.js';
-import { rect, sprite, px } from '../../shared/retro/gfx.js';
+import { rect, px } from '../../shared/retro/gfx.js';
 import { drawText } from '../../shared/retro/font.js';
-import { HEROES } from './sprites.js';
+import { drawBody, drawTrail, tint } from './oprema.js';
 import { HERO } from './balance.js';
 import { heroBox } from './trials/common.js';
 import { TRIALS } from './trials/index.js';
@@ -16,8 +16,12 @@ import * as reka from './trials/reka.draw.js';
 import * as dvorisce from './trials/dvorisce.draw.js';
 import * as hodnik from './trials/hodnik.draw.js';
 import * as vrata from './trials/vrata.draw.js';
+import * as slap from './trials/slap.draw.js';
+import * as rov from './trials/rov.draw.js';
+import * as plosce from './trials/plosce.draw.js';
+import * as kipi from './trials/kipi.draw.js';
 
-const DRAW = { kopja, stopnice, most, reka, dvorisce, hodnik, vrata };
+const DRAW = { kopja, stopnice, most, reka, dvorisce, hodnik, vrata, slap, rov, plosce, kipi };
 
 let lastWalk = -1, lastWalkF = -99;
 function heroFrame(h, f) {
@@ -31,7 +35,7 @@ function heroFrame(h, f) {
 
 /** Nariši Iskalca (tudi animacijo smrti: utripanje in padec iz zaslona). */
 function drawHero(ctx, s, o) {
-  const h = s.hero, def = HEROES[o.hero] || HEROES.a;
+  const h = s.hero;
   let frame = heroFrame(h, o.frame | 0);
   const x = Math.round(h.x - s.cam - 8);
   let y = Math.round(h.y - 21);
@@ -44,7 +48,8 @@ function drawHero(ctx, s, o) {
       y += Math.round(-u * 2 + u * u * 0.12);                         // skok in padec iz zaslona
     }
   }
-  ctx.drawImage(sprite('hero-' + (o.hero || 'a') + '-' + frame, def.frames[frame], def.map, h.face < 0, flipV), x, y);
+  drawTrail(ctx, s, o.gear, p => drawBody(ctx, o.hero, 'jump', Math.round(p.x - s.cam - 8), Math.round(p.y - 21), { flip: p.face < 0, gear: o.gear }));
+  drawBody(ctx, o.hero, frame, x, y, { flip: h.face < 0, flipV, gear: o.gear });
   if (o.hitboxes) {
     const b = heroBox(h);
     ctx.strokeStyle = PAL[C.yellow];
@@ -61,7 +66,7 @@ function hud(ctx, r, o) {
   for (let i = 0; i < Math.min(lives, 9); i++) drawText(ctx, '*', 312 - i * 9, 1, C.red);
   if (r.mode === 'practice') drawText(ctx, 'VADBA', 318, 1, C.lgreen, { align: 'right' });
   const mod = TRIALS[r.ti];
-  drawText(ctx, `${r.ti + 1}/7 ${mod.name}`, 2, 8, C.lgrey);
+  drawText(ctx, r.single ? mod.name : `${r.pos + 1}/${r.order.length} ${mod.name}`, 2, 8, C.lgrey);
   // bakla: trak gori od desne proti levi
   const s = r.trial, left = Math.max(0, 1 - s.t / s.limit);
   const bw = 64, bx = 252;
@@ -82,7 +87,7 @@ function box(ctx, y, h) {
   rect(ctx, C.yellow, 24, y, 1, h); rect(ctx, C.yellow, 295, y, 1, h);
 }
 
-/** Celoten zaslon. o: { hero, reduced, hitboxes, label, paused } */
+/** Celoten zaslon. o: { hero, gear, reduced, hitboxes, label, paused } */
 export function drawFrame(ctx, r, o = {}) {
   const s = r.trial, mod = TRIALS[r.ti];
   const deadT = r.phase === 'dead' ? r.pt : null;
@@ -97,9 +102,9 @@ export function drawFrame(ctx, r, o = {}) {
     const n = r.attempt ? PH.introRetry : PH.intro;
     if (r.pt < n - 10 || o.reduced || (r.pt >> 2) & 1) {
       box(ctx, 70, 44);
-      drawText(ctx, r.attempt ? 'ŠE ENKRAT!' : `PREIZKUŠNJA ${r.ti + 1}`, 160, 78, C.yellow, { align: 'center' });
+      drawText(ctx, r.attempt ? 'ŠE ENKRAT!' : r.single ? 'VADBA' : `PREIZKUŠNJA ${r.pos + 1}`, 160, 78, C.yellow, { align: 'center' });
       drawText(ctx, mod.name, 160, 92, C.white, { align: 'center' });
-      if (r.ti === 0 && !r.attempt && r.mode !== 'practice') drawText(ctx, `KROG ${r.round}`, 160, 102, C.lgreen, { align: 'center' });
+      if (r.pos === 0 && !r.attempt && r.mode !== 'practice') drawText(ctx, `KROG ${r.round}`, 160, 102, C.lgreen, { align: 'center' });
     }
   } else if (r.phase === 'clear' && r.bonus) {
     box(ctx, 66, 56);
@@ -111,7 +116,7 @@ export function drawFrame(ctx, r, o = {}) {
     drawText(ctx, 'VRATA SE ODPRO …', 160, 66, C.yellow, { align: 'center' });
     if (r.pt > 50) drawText(ctx, '… A POT SE PONOVI', 160, 80, C.white, { align: 'center' });
     if (r.pt > 90) drawText(ctx, `KROG ${r.round + 1} · TOČKE ×${r.round + 1}`, 160, 100, C.lgreen, { align: 'center' });
-    if (r.pt > 90) drawText(ctx, 'PASTI SO HITREJŠE', 160, 112, C.pink, { align: 'center' });
+    if (r.pt > 90) drawText(ctx, r.round === 1 && r.v > 1 ? 'POT SE SPREMENI' : 'PASTI SO HITREJŠE', 160, 112, C.pink, { align: 'center' });
   } else if (r.phase === 'over') {
     box(ctx, 76, 40);
     drawText(ctx, r.mode === 'daily' && r.won ? 'POHOD KONČAN' : r.mode === 'practice' ? 'OPRAVLJENO!' : 'KONEC IGRE', 160, 84, C.yellow, { align: 'center' });
@@ -119,4 +124,5 @@ export function drawFrame(ctx, r, o = {}) {
   }
   if (o.label) drawText(ctx, o.label, 160, 188, C.yellow, { align: 'center', shadow: C.black });
   if (o.paused) { box(ctx, 84, 24); drawText(ctx, 'PAVZA', 160, 92, C.yellow, { align: 'center' }); }
+  tint(ctx, o.gear?.zaslon);
 }

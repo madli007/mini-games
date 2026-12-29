@@ -8,8 +8,9 @@ import { play } from './engine.js';
 import { createInput } from './input.js';
 import { applyCrt, loadingStripes, reducedMotion } from '../../shared/retro/crt.js';
 import * as A from './audio.js';
-import { startCloud } from './cloud.js';
-import { TRIALS } from './trials/index.js';
+import { startCloud, unlockedIds, doneIds } from './cloud.js';
+import { TRIALS, CLASSIC } from './trials/index.js';
+import { opremaIz } from './oprema.js';
 import { BRIDGE_FAST, FPS } from './balance.js';
 import { xpFor } from './score.js';
 import { fromCode, toCode } from './replay.js';
@@ -35,6 +36,16 @@ const opt = { sound: true, crt: true, curve: false, hero: 'a', ...(S.load(OPT_KE
 const saveOpt = () => S.save(OPT_KEY, opt);
 A.setMuted(!opt.sound);
 
+/** Moja oprema iz trgovine (samo videz). */
+const gear = () => opremaIz(hub.profile?.equipped);
+const unlocked = () => unlockedIds(get('reach', 0), get('seen', []));
+const opravljene = () => doneIds({ reach: get('reach', 0), practice: get('practice', []), done: get('done', []) });
+/** Zapis iz 1. dela še nima seznama opravljenih: takrat je bil vsak končan krog klasična pot. */
+function prenesiOpravljene() {
+  if (get('done', null)) return;
+  set('done', doneIds({ reach: get('reach', 0), rounds: get('stats', {})?.rounds | 0, practice: get('practice', []) }));
+}
+
 const achDef = k => ACH.find(a => a.key === k);
 let have = new Set();
 async function unlock(k) {
@@ -48,13 +59,14 @@ let titleRaf = 0;
 function animateTitle() {
   cancelAnimationFrame(titleRaf);
   let f = 0;
-  const cv = $('#titleCv');
-  const tick = () => { drawTitle(cv, f++, REDUCED); if (!REDUCED) titleRaf = requestAnimationFrame(tick); };
+  const cv = $('#titleCv'), g = gear();
+  const tick = () => { drawTitle(cv, f++, REDUCED, opt.hero, g); if (!REDUCED) titleRaf = requestAnimationFrame(tick); };
   tick();
 }
 
 async function renderMenu() {
-  const reach = get('reach', 0), maxRound = get('round', 1), best = get('best', 0);
+  prenesiOpravljene();
+  const open = unlocked(), maxRound = get('round', 1), best = get('best', 0);
   $('#advBest').textContent = best ? `rekord ${fmt(best)}` : '';
   // dnevni pohod
   const day = hub.dailySeed(), d = get('daily', null);
@@ -64,11 +76,13 @@ async function renderMenu() {
   const rep = get('replay', null);
   $('#dailyInfo').innerHTML = rep?.rep ? `<a href="?replay=dnevni${hub.offline ? '&offline=1' : ''}">▶ Posnetek najboljšega pohoda (${fmt(rep.score)} točk, ${rep.day})</a>` : '';
   // vadba: dosežene preizkušnje in krogi
-  $('#prTrial').innerHTML = TRIALS.map((m, i) => `<option value="${i}" ${i > reach ? 'disabled' : ''}>${i + 1}. ${m.name}${i > reach ? ' 🔒' : ''}</option>`).join('');
+  $('#prTrial').innerHTML = TRIALS.map((m, i) => { const zaklep = !open.includes(m.id); return `<option value="${i}" ${zaklep ? 'disabled' : ''}>${i + 1}. ${m.name}${zaklep ? ' 🔒' : ''}</option>`; }).join('');
+  $('#prDone').textContent = `Opravljene: ${opravljene().length} od ${TRIALS.length}`;
   $('#prRound').innerHTML = Array.from({ length: Math.min(9, maxRound) }, (_, i) => `<option value="${i + 1}">${i + 1}. krog${i ? ` (hitreje)` : ''}</option>`).join('');
   // nastavitve
-  const pick = id => { opt.hero = id; saveOpt(); renderHeroPick($('#heroPick'), opt.hero, pick); };
-  renderHeroPick($('#heroPick'), opt.hero, pick);
+  const pick = id => { opt.hero = id; saveOpt(); renderHeroPick($('#heroPick'), opt.hero, pick, gear()); animateTitle(); };
+  renderHeroPick($('#heroPick'), opt.hero, pick, gear());
+  $('#shopLink').href = `../../shop.html${hub.offline ? '?offline=1' : ''}#igre:svetisce`;
   $('#optSound').checked = opt.sound; $('#optCrt').checked = opt.crt; $('#optCurve').checked = opt.curve;
   // dosežki in statistika
   have = new Set((await hub.getAchievements()).map(a => a.key));
@@ -133,7 +147,7 @@ async function start(mode, o = {}) {
   ctrl = play({
     canvas: $('#cv'), seed: o.seed, mode, round: o.round || 1, trial: o.trial || 0,
     input: input.mask, replay: o.replay || null, bot: !!o.bot,
-    hero: opt.hero, reduced: REDUCED, hitboxes: !!o.hitboxes, god: !!o.god, speed: o.speed || 1,
+    v: o.v, gear: gear(), hero: opt.hero, reduced: REDUCED, hitboxes: !!o.hitboxes, god: !!o.god, speed: o.speed || 1,
     label: o.replay ? 'POSNETEK' : o.bot ? 'DEMO' : '', sound: opt.sound,
     onEvent: (ev, r) => liveEvent(ev, r, o),
   });
@@ -145,12 +159,12 @@ async function start(mode, o = {}) {
 }
 
 /** Dosežki med igro (le pravi teki). */
-const runFlags = { bridgeFast: false, memory: false, clean: 0 };
+const runFlags = { bridgeFast: false, memory: false, clean: 0, third: false };
 function liveEvent(ev, r, o) {
   if (o.replay || o.bot || o.debug) return;
   if (ev.t === 'clear' && ev.id === 'most' && ev.frames < BRIDGE_FAST * FPS) runFlags.bridgeFast = true;
   if (ev.t === 'clear' && ev.id === 'vrata' && ev.round >= 3 && ev.clean) runFlags.memory = true;
-  if (ev.t === 'round' && ev.clean) runFlags.clean++;
+  if (ev.t === 'round' && ev.clean) { runFlags.clean++; if (ev.round >= 3) runFlags.third = true; }
 }
 
 async function pauseMenu() {
@@ -165,14 +179,14 @@ async function pauseMenu() {
 
 /* ------------------------------------------------------------ načini */
 async function playAdventure() {
-  Object.assign(runFlags, { bridgeFast: false, memory: false, clean: 0 });
+  Object.assign(runFlags, { bridgeFast: false, memory: false, clean: 0, third: false });
   const seed = 'pust:' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
   const res = await start('adventure', { seed });
   await finishRun('adventure', res, { seed });
 }
 
 async function playDaily() {
-  Object.assign(runFlags, { bridgeFast: false, memory: false, clean: 0 });
+  Object.assign(runFlags, { bridgeFast: false, memory: false, clean: 0, third: false });
   const day = hub.dailySeed();
   const d = get('daily', null);
   const first = !(d && d.day === day);
@@ -182,7 +196,7 @@ async function playDaily() {
 }
 
 async function playPractice(trial, round) {
-  Object.assign(runFlags, { bridgeFast: false, memory: false, clean: 0 });
+  Object.assign(runFlags, { bridgeFast: false, memory: false, clean: 0, third: false });
   const seed = 'vadba:' + Date.now().toString(36);
   const res = await start('practice', { seed, trial, round });
   await finishRun('practice', res, { trial, round });
@@ -193,9 +207,10 @@ async function finishRun(mode, res, ctx) {
   const r = res.run, score = r.score;
   S.save(`${GAME}:last:${uid()}`, res.rep);   // zadnji posnetek (lokalno, ?replay=zadnji)
   // napredek (online)
-  const reached = r.roundsDone >= 1 ? TRIALS.length - 1 : r.ti;
+  // doseg klasične poti šteje samo v Pustolovščini (1. krog); nabor dnevnega pohoda je premešan, zato velja `seen`
   if (mode !== 'practice') {
-    set('reach', Math.max(get('reach', 0), reached));
+    if (mode === 'adventure') set('reach', Math.max(get('reach', 0), r.roundsDone >= 1 ? CLASSIC.length - 1 : r.pos));
+    set('seen', [...new Set([...get('seen', []), ...r.seen])]);
     set('round', Math.max(get('round', 1), r.round));
   }
   const fails = { ...get('fails', {}) };
@@ -212,6 +227,9 @@ async function finishRun(mode, res, ctx) {
   if (runFlags.clean > 0) await unlock('brez-napake');
   if (runFlags.bridgeFast) await unlock('most-hitro');
   if (runFlags.memory) await unlock('spomin');
+  if (runFlags.third) await unlock('tretji-cist');
+  set('done', [...new Set([...opravljene(), ...r.log.map(l => l.id)])]);
+  if (opravljene().length >= TRIALS.length) await unlock('vse-11');
 
   let xp = 0, extra = '', counted = false;
   if (mode === 'practice') {
@@ -275,7 +293,7 @@ async function playReplay(code) {
   else if (code === 'dnevni') rep = get('replay', null)?.rep || null;
   else rep = fromCode(code);
   if (!rep) { await ui.modal({ title: 'Posnetek', html: '<p>Posnetka ni (ali ni veljaven).</p>' }); return showMenu(); }
-  const res = await start(rep.mode, { seed: rep.seed, round: rep.round, trial: rep.trial, replay: rep.inputs });
+  const res = await start(rep.mode, { seed: rep.seed, round: rep.round, trial: rep.trial, replay: rep.inputs, v: rep.v });
   const same = res.run.score === rep.score;
   const v = await ui.modal({
     title: 'Posnetek predvajan',
@@ -307,7 +325,7 @@ $('#btnAdv').addEventListener('click', () => { A.sfx('click'); playAdventure(); 
 $('#btnDaily').addEventListener('click', () => { A.sfx('click'); playDaily(); });
 $('#btnPractice').addEventListener('click', () => {
   const t = +$('#prTrial').value || 0, rr = +$('#prRound').value || 1;
-  if (t > get('reach', 0)) return ui.toast('To preizkušnjo moraš najprej doseči v pustolovščini.', { icon: '🔒' });
+  if (!unlocked().includes(TRIALS[t].id)) return ui.toast('To preizkušnjo moraš najprej doseči v Pustolovščini ali dnevnem pohodu.', { icon: '🔒' });
   playPractice(t, rr);
 });
 $('#optSound').addEventListener('change', e => { opt.sound = e.target.checked; A.setMuted(!opt.sound); saveOpt(); });

@@ -342,7 +342,7 @@
   {
     "id": "svetisce",
     "name": "Pot v svetišče",
-    "description": "Sedem preizkušenj do vrat svetišča: kopja, kamni, most, reka, pasti. Ena napaka in greš znova.",
+    "description": "Enajst preizkušenj do vrat svetišča: kopja, kamni, vrvi, netopirji, kipi. Ena napaka in greš znova.",
     "icon": "🗿",
     "path": "games/svetisce/",
     "players": { "min": 1, "max": 1 },

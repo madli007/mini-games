@@ -47,6 +47,10 @@ export function sfx(name) {
     case 'dodge': note({ wave: 'pulse', pw: 0.5, n: 88, dur: 0.04, d: 0.03, s: 0.2, vol: 0.15 }); break;
     case 'pebble': note({ wave: 'noise', f: 1800, dur: 0.08, d: 0.06, s: 0.1, vol: 0.25 }); break;
     case 'boulder': case 'thud': case 'rumble': note({ wave: 'noise', f: 400, to: 120, dur: 0.35, a: 0.01, d: 0.3, s: 0.2, vol: 0.5 }); note({ wave: 'tri', f: 70, to: 40, dur: 0.3, vol: 0.4 }); break;
+    case 'grab': note({ wave: 'tri', f: 240, to: 420, dur: 0.08, vol: 0.35 }); note({ wave: 'noise', f: 2600, dur: 0.04, vol: 0.12 }); break;
+    case 'fray': note({ wave: 'noise', f: 5200, to: 2600, dur: 0.12, vol: 0.25 }); note({ wave: 'pulse', pw: 0.25, f: 520, to: 380, dur: 0.12, vol: 0.2 }); break;
+    case 'bat': [0, 0.07, 0.13].forEach((d, i) => note({ wave: 'pulse', pw: 0.125, f: 2900 - i * 250, to: 3500, dur: 0.035, at: SID.now() + d, vol: 0.13 })); break;
+    case 'gaze': note({ wave: 'pulse', pw: 0.5, f: 150, to: 95, dur: 0.22, s: 0.5, vol: 0.25 }); break;
     case 'crack': note({ wave: 'noise', f: 5000, to: 800, dur: 0.18, a: 0.001, d: 0.15, s: 0.1, vol: 0.4 }); break;
     case 'bird': note({ wave: 'pulse', pw: 0.125, f: 1800, to: 2600, dur: 0.07, vol: 0.18 }); note({ wave: 'pulse', pw: 0.125, f: 2000, to: 2900, dur: 0.07, at: SID.now() + 0.1, vol: 0.18 }); break;
     case 'splash': case 'stone': note({ wave: 'noise', f: name === 'stone' ? 2200 : 900, to: 300, dur: 0.3, a: 0.005, d: 0.25, s: 0.2, vol: name === 'stone' ? 0.15 : 0.4 }); break;

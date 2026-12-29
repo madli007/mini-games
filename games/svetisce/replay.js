@@ -2,7 +2,7 @@
    POT V SVETIŠČE — posnetek vnosov (RLE po korakih) in predvajanje.
    Tek je določen s seedom, načinom, začetnim krogom/preizkušnjo in zaporedjem vnosov (runStep).
    Zapis RLE: »<maska hex><dolžina base36>« ločeno s piko, npr. "05k.2a.6c.0h" (maska 0–f).
-   Posnetek: { v: 1, seed, mode, round, trial, inputs: '<rle>', score, frames }
+   Posnetek: { v: 2 (različica pravil, run.js RULES_V; 1 = 1. del, samo klasična pot), seed, mode, round, trial, inputs: '<rle>', score, frames }
    Koda za URL (?replay=…): base64url(JSON).
    ===================================================================== */
 import { runInit, runStep } from './run.js';
@@ -50,7 +50,7 @@ export function player(rle) {
 
 /** Simuliraj posnetek do konca (ali do konca vnosov) → končno stanje teka. */
 export function simulate(rep, { maxFrames = 60 * 60 * 60 } = {}) {
-  const r = runInit({ seed: rep.seed, mode: rep.mode, round: rep.round, trial: rep.trial });
+  const r = runInit({ seed: rep.seed, mode: rep.mode, round: rep.round, trial: rep.trial, v: rep.v });
   const p = player(rep.inputs);
   let f = 0;
   while (!r.over && f < maxFrames && !p.done) { runStep(r, p.next()); f++; }
@@ -59,7 +59,7 @@ export function simulate(rep, { maxFrames = 60 * 60 * 60 } = {}) {
 
 /** Ali je posnetek veljaven in pod mejo velikosti. */
 export function validReplay(rep) {
-  return !!rep && rep.v === 1 && typeof rep.seed === 'string' && rep.seed.length <= 80 &&
+  return !!rep && (rep.v === 1 || rep.v === 2) && typeof rep.seed === 'string' && rep.seed.length <= 80 &&
     ['adventure', 'daily', 'practice'].includes(rep.mode) && typeof rep.inputs === 'string' &&
     /^[0-9a-f][0-9a-z]+(\.[0-9a-f][0-9a-z]+)*$/.test(rep.inputs || '0') && JSON.stringify(rep).length <= MAX_BYTES;
 }

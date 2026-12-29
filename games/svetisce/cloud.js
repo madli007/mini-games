@@ -1,6 +1,8 @@
 /* =====================================================================
    POT V SVETIŠČE — napredek online (shared/progress.js → game_saves, slot »napredek«)
-   svetisce:reach:<uid>     0..6                 najdlje dosežena preizkušnja (odklepi vadbe)   → max
+   svetisce:reach:<uid>     0..6                 najdlje dosežena na klasični poti (odklepi vadbe)   → max
+   svetisce:seen:<uid>      ['slap', …]          videne preizkušnje (odklepi vadbe, tudi nove)      → unija
+   svetisce:done:<uid>      ['slap', …]          opravljene preizkušnje (dosežek vse-11)            → unija
    svetisce:round:<uid>     1..99                najvišji dosežen krog                           → max
    svetisce:best:<uid>      točke                najboljši rezultat                              → max
    svetisce:fails:<uid>     { kopja: n, … }      napake po preizkušnjah                          → max po ključu
@@ -11,7 +13,7 @@
    Lokalno (ne online): svetisce:opt (zvok, CRT, lik).
    ===================================================================== */
 import { merge as M, cloudSync } from '../../shared/progress.js';
-import { TRIALS } from './trials/index.js';
+import { TRIALS, CLASSIC } from './trials/index.js';
 import { validReplay } from './replay.js';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -19,7 +21,8 @@ const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const int = (v, max) => (Number.isFinite(v) && v >= 0 ? Math.min(max, Math.floor(v)) : undefined);
 const IDS = TRIALS.map(m => m.id);
 
-export const checkReach = v => int(v, IDS.length - 1);
+export const checkReach = v => int(v, CLASSIC.length - 1);
+export const checkIds = v => (Array.isArray(v) ? IDS.filter(id => v.includes(id)) : undefined);
 export const checkRound = v => (int(v, 99) >= 1 ? int(v, 99) : undefined);
 export const checkBest = v => int(v, 1e8);
 export function checkFails(v) {
@@ -55,6 +58,8 @@ const maxBy = (a, b) => { const o = { ...b }; for (const k in a) o[k] = Math.max
 
 export const RULES = [
   { name: 'reach', key: u => `svetisce:reach:${u}`, check: checkReach, merge: M.max },
+  { name: 'seen', key: u => `svetisce:seen:${u}`, check: checkIds, merge: M.union(100) },
+  { name: 'done', key: u => `svetisce:done:${u}`, check: checkIds, merge: M.union(100) },
   { name: 'round', key: u => `svetisce:round:${u}`, check: checkRound, merge: M.max },
   { name: 'best', key: u => `svetisce:best:${u}`, check: checkBest, merge: M.max },
   { name: 'fails', key: u => `svetisce:fails:${u}`, check: checkFails, merge: maxBy },
@@ -63,6 +68,14 @@ export const RULES = [
   { name: 'daily', key: u => `svetisce:daily:${u}`, check: checkDaily, merge: mergeDaily },
   { name: 'replay', key: u => `svetisce:replay:${u}`, check: checkReplay, merge: mergeReplay },
 ];
+
+/** Id-ji preizkušenj, odklenjenih za vadbo: dosežene na klasični poti in vse že videne. */
+export const unlockedIds = (reach, seen) => IDS.filter((id, i) => (i < CLASSIC.length && i <= reach) || seen.includes(id));
+/** Opravljene preizkušnje, tudi iz napredka 1. dela (doseženo n = opravljene vse pred n; vadba 'id:krog').
+    rounds (končani krogi) podaj samo pri prenosu zapisa iz 1. dela, ko je bil vsak krog klasična pot. */
+export function doneIds({ reach = 0, rounds = 0, practice = [], done = [] }) {
+  return IDS.filter((id, i) => done.includes(id) || (i < CLASSIC.length && (rounds > 0 || i < reach)) || practice.some(p => p.startsWith(id + ':')));
+}
 
 /** Vklopi sinhronizacijo (po hub.init); razreši se po prvem prenosu (≤ ~4 s). */
 export const startCloud = hub => cloudSync(hub, { slot: 'napredek', rules: RULES }).ready;

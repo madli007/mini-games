@@ -19,7 +19,6 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 |---|---|---|---|---|---|
 | Smučarski skoki | ✅✅✅✅⬜ 4/5 | [31-skoki-fizika-odriv](31-skoki-fizika-odriv.md) | **zadnji** preostali (dodatek) | uglaševanje odriva in leta (DSJ), odriv kadarkoli | srednje |
 | Pinball | ✅✅✅⬜ 3/4 | [25-pinball-vec-igralcev](25-pinball-vec-igralcev.md) | **zadnji** (4/4) | več igralcev, obe mizi | veliko |
-| Pot v svetišče | ✅⬜ 1/2 | [57-svetisce-dvoboj](57-svetisce-dvoboj.md) | **zadnji** (2/2) | 4 nove preizkušnje, kozmetika v trgovini; brez multiplayerja in ghostov | srednje |
 | Herodle | ✅✅✅✅✅✅✅✅✅✅⬜ 10/11 | [71-herodle-sezone-liga](71-herodle-sezone-liga.md) | **zadnji** (11/11) | mesečne sezone in liga tedna | srednje–veliko |
 | Arkana | ✅✅✅✅✅✅✅✅✅⬜⬜ 9/11 | [101 · Draft](arkana-druzba/03-draft.md) | vmesni (neodvisen; 99 ✅ TV miza, 100 ✅ krogi in stranske sobe) | »vzemi in podaj« iz paketkov, vadbeni offline z boti, soba 2–8 | veliko |
 | | | [102 · Zgodbe kart](arkana-druzba/04-zgodbe.md) | vmesni (neodvisen) | zgodbe iz izročila za legendarne karte in rodove, odklep, slike Codexa | srednje–veliko |
@@ -113,7 +112,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 54 | [motorist-turnirji](54-motorist-turnirji.md) | Motorist: turnirji (pokali) — več prog zapored, omejene napake, tedenski pokal, lestvice | 4 | ✅ | `13d47ce` | 32 ✅, 33 ✅ |
 | 55 | [motorist-nakljucne-proge](55-motorist-nakljucne-proge.md) | Motorist: generator naključnih prog, preverjanje z botom, deljenje s semenom | 5 | ✅ | `9d2a12b` | 33 ✅ |
 | 56 | [svetisce](56-svetisce.md) | Pot v svetišče: 7 preizkušenj v slogu C64 (kopja, stopnice, most, reka, dvorišče, hodnik pasti, vrata mask), krogi, življenja, dnevni pohod, vadba, posnetek vnosov, SID zvok, napredek online | 1/2 | ✅ | `85cc83f` | 01 ✅ |
-| 57 | [svetisce-dvoboj](57-svetisce-dvoboj.md) | Pot v svetišče: 4 nove preizkušnje, kozmetika v trgovini (multiplayer in ghosti opuščeni) | 2/2 | ⬜ | | 56 ✅ |
+| 57 | [svetisce-dvoboj](57-svetisce-dvoboj.md) | Pot v svetišče: 4 nove preizkušnje, kozmetika v trgovini (multiplayer in ghosti opuščeni) | 2/2 | ✅ | `COMMIT57` | 56 ✅ |
 | 58 | [patrulja](58-patrulja.md) | Letalska patrulja: navpični strelec v slogu C64 (salto, nadgradnje iz formacij, napadi od zadaj), 8 nivojev, šefa Velikan in Leteča trdnjava, dnevni nivo, vadba, posnetek vnosov, SID zvok, napredek online | 1/2 | ✅ | `aa3c06c` | 01 ✅ (56 ✅) |
 | 59 | [patrulja-coop](59-patrulja-coop.md) | Letalska patrulja: nivoji 9–16 s finalom in 2. krogom, co-op za 2 v živo, dvoboj, Patruljna tekma do 10, posnetki najboljših, kozmetika letala v trgovini | 2/2 | ✅ | `445eb3f` | 58 ✅ |
 | 60 | [kamnito-kolo](60-kamnito-kolo.md) | Kamnito kolo: jamski kolar na kamnitem enokolesu v slogu C64 (5 stopenj hitrosti, skok glede na hitrost, sklon), 6 odsekov (gozd, reka želv, pečine, jama, pobočje, vulkan), šef Grabež, Pot, moderna vožnja, dnevna proga iz vzorcev, vadba z ghostom, posnetek vnosov, SID zvok, napredek online | 1/2 | ✅ | `4dd3b93` | 01 ✅ (56 ✅) |

@@ -1,9 +1,9 @@
 /* =====================================================================
-   Testi igre Pot v svetišče (games/svetisce/) — prompts/56-svetisce.md.
+   Testi igre Pot v svetišče (games/svetisce/) — prompts/56-svetisce.md in 57-svetisce-dvoboj.md.
    Registrira jih tests/tests.js. Bot-test rešljivosti: ctx.svetisceSeeds (Node 200, brskalnik manj).
    ===================================================================== */
 import * as U from '../shared/util.js';
-import { TRIALS, byId } from '../games/svetisce/trials/index.js';
+import { TRIALS, CLASSIC, PER_ROUND, REASONS, byId, indexOf, roundOrder } from '../games/svetisce/trials/index.js';
 import { IN, clone } from '../games/svetisce/trials/common.js';
 import { speedFor, WARN, FPS, LIVES, SCORE } from '../games/svetisce/balance.js';
 import { runInit, runStep, runQuit, addScore, PH } from '../games/svetisce/run.js';
@@ -11,6 +11,9 @@ import { playTrial, solve, runBot } from '../games/svetisce/bot.js';
 import * as SC from '../games/svetisce/score.js';
 import * as RP from '../games/svetisce/replay.js';
 import * as CL from '../games/svetisce/cloud.js';
+import { HEROES } from '../games/svetisce/sprites.js';
+import * as OP from '../games/svetisce/oprema.js';
+import { GAME_ITEMS, GAME_SLOTS, GAME_SLOT_LABEL, GAME_SLOT_ONE, GAME_NAMES, GAME_ICONS } from '../shared/cosmetics.js';
 
 const mk = (mod, seed, round = 1) => () => ({ rng: U.rng(`${seed}:${mod.id}:${round}`), round, speed: speedFor(round) });
 const hashState = s => U.hashString(JSON.stringify({ ...clone(s), plan: undefined, events: undefined }));
@@ -27,8 +30,8 @@ function botRun(opts, max = 60 * 60 * 20) {
  * @param {{eq:Function, ok:Function}} h
  */
 export function svetisceTests(test, { eq, ok }) {
-  test('svetisce: 7 preizkušenj z enakim vmesnikom', () => {
-    eq(TRIALS.map(m => m.id), ['kopja', 'stopnice', 'most', 'reka', 'dvorisce', 'hodnik', 'vrata']);
+  test('svetisce: 11 preizkušenj z enakim vmesnikom', () => {
+    eq(TRIALS.map(m => m.id), ['kopja', 'stopnice', 'most', 'reka', 'dvorisce', 'hodnik', 'vrata', 'slap', 'rov', 'plosce', 'kipi']);
     for (const m of TRIALS) {
       ok(typeof m.init === 'function' && typeof m.step === 'function' && typeof m.target === 'function' && typeof m.progress === 'function', m.id);
       ok(m.name && m.short, m.id + ': ime');
@@ -57,7 +60,7 @@ export function svetisceTests(test, { eq, ok }) {
       let n = 0;
       while (s.status === 'play' && n++ < 100000) m.step(s, 0);
       eq(s.status, 'fail', m.id);
-      ok(s.reason, m.id + ': razlog');
+      ok(REASONS[s.reason], m.id + ': razlog');
     }
   });
 
@@ -113,6 +116,113 @@ export function svetisceTests(test, { eq, ok }) {
     // bot (pozna zaporedje) odpre vrata
     const r = playTrial(V, clone(s0));
     eq(r.status, 'done');
+  });
+
+  test('svetisce: slap — vrv v skoku zgrabi sama, spusti jo nov pritisk skoka, pod težo poči (prej opozorilo)', () => {
+    const M = byId('slap');
+    const s = M.init(mk(M, 'vrv')()), P = s.plan;
+    // do prve vrvi pripelje bot; naprej samo visi
+    const r = playTrial(M, clone(s));
+    let i = 0;
+    while (s.k < 0) M.step(s, r.inputs[i++]);
+    ok(s.hero.hang && s.hero.air);
+    const a = clone(s); let frayAt = 0;
+    while (a.k >= 0) { M.step(a, 0); if (a.events.some(e => e.t === 'fray')) frayAt = a.t; }
+    ok(frayAt && a.t - frayAt >= P.warn, 'cefranje se začne vsaj warn prej: ' + (a.t - frayAt));
+    while (a.status === 'play') M.step(a, 0);
+    eq(a.reason, 'slap');
+    const b = clone(s); M.step(b, 0); M.step(b, IN.R | IN.U);
+    eq(b.k, -1); ok(b.hero.vy < 0 && b.hero.jdx === 1 && !b.hero.hang, 'odskok v desno');
+  });
+
+  test('svetisce: rov — nizka jata zahteva skok, visoka počep; jama je padec', () => {
+    const M = byId('rov'), base = M.init(mk(M, 'jata')());
+    const run = (hi, act) => {
+      const s = { ...clone(base), plan: { ...base.plan, pits: [], sched: [{ at: 10, hi, side: 1, n: 2, v: 1.7 }] } };
+      let up = false;
+      while (s.status === 'play' && s.t < 330) {
+        const f = s.flocks[0], near = !up && f && f.x - s.hero.x < 20;
+        if (near) up = true;
+        M.step(s, act === 'jump' ? (near ? IN.U : 0) : act);
+      }
+      return s.reason;
+    };
+    eq(run(false, 0), 'netopir'); eq(run(true, 0), 'netopir'); eq(run(true, IN.D), ''); eq(run(false, IN.D), 'netopir'); eq(run(false, 'jump'), '');
+    const p = { ...clone(base), plan: { ...base.plan, sched: [] } };
+    while (p.status === 'play') M.step(p, IN.R);
+    eq(p.reason, 'padec');
+  });
+
+  test('svetisce: drseča tla — plošča nosi, razpokana popusti po opozorilu, cela ne', () => {
+    const M = byId('plosce'), base = M.init(mk(M, 'nosi')());
+    for (const weak of [false, true]) {
+      const s = { ...clone(base), plan: { ...base.plan, plates: base.plan.plates.map((k, i) => (i === 1 ? { ...k, weak } : k)) } };
+      s.t = 5; s.hero.x = M.plateX(s.plan, 1, 5); s.on = 1; s.load[1] = 5;
+      const dx = s.hero.x - M.plateX(s.plan, 1, s.t);
+      let shook = 0;
+      while (s.status === 'play' && s.t < 700) {
+        M.step(s, 0);
+        if (M.plateState(s, 1) === 1) shook++;
+        if (s.on === 1) ok(Math.abs(s.hero.x - M.plateX(s.plan, 1, s.t) - dx) < 1e-6, 'nosi');
+      }
+      eq(s.reason, weak ? 'padec' : ''); eq(shook > 0, weak); if (weak) ok(shook >= s.plan.warn - 1, 'opozorilo ' + shook);
+    }
+  });
+
+  test('svetisce: kipi — hoja v pogledu = žarek; stanje, počep in senca stebra so varni', () => {
+    const M = byId('kipi'), base = M.init(mk(M, 'gleda')());
+    const k = { ...base.plan.masks[0], x0: 0, x1: 300, ph: 0 }, look0 = k.p - k.look;       // ena maska čez cel začetek
+    const at = (x, plan, mask) => {
+      const s = { ...clone(base), plan: { ...base.plan, masks: [k], pits: [], pillars: [], ...plan } };
+      s.t = look0 + 8; s.hero.x = x;
+      for (let i = 0; i < 12 && s.status === 'play'; i++) M.step(s, mask);
+      return s.reason;
+    };
+    eq(at(60, {}, IN.R), 'zarek'); eq(at(60, {}, 0), ''); eq(at(60, {}, IN.D), ''); eq(at(60, {}, IN.U), 'zarek');
+    eq(at(96, { pillars: [{ x: 100 }] }, IN.R), '', 'senca');
+    // skok, začet pred pogledom, se sme končati
+    const s = { ...clone(base), plan: { ...base.plan, masks: [k], pits: [], pillars: [] } };
+    s.t = look0 - 6; s.hero.x = 60;
+    M.step(s, IN.U | IN.R); for (let i = 0; i < 45; i++) M.step(s, 0);
+    eq(s.status, 'play');
+  });
+
+  test('svetisce: nabor kroga — 7 izmed 11, stabilen iz semena, finale so Vrata mask', () => {
+    const F = indexOf('vrata'), used = new Set();
+    eq(roundOrder('x', 'adventure', 1), CLASSIC);
+    for (let i = 0; i < 200; i++) for (const [mode, round] of [['daily', 1], ['adventure', 2], ['adventure', 3], ['adventure', 7]]) {
+      const o = roundOrder('s' + i, mode, round);
+      eq(o, roundOrder('s' + i, mode, round)); eq(o.length, PER_ROUND); eq(new Set(o).size, PER_ROUND);
+      eq(o.at(-1), F); eq(o.indexOf(F), PER_ROUND - 1); ok(o.every(k => TRIALS[k]));
+      if (round === 2) for (const id of ['slap', 'rov', 'plosce', 'kipi']) ok(o.includes(indexOf(id)), id + ' v 2. krogu');
+      if (mode === 'daily') o.forEach(k => used.add(k));
+    }
+    eq(used.size, TRIALS.length, 'dnevni pohod uporabi vse');
+    ok(JSON.stringify(roundOrder('2026-12-29', 'daily', 1)) !== JSON.stringify(roundOrder('2026-12-30', 'daily', 1)));
+    // začetek pri izbrani preizkušnji (debug) in vadba
+    eq(TRIALS[runInit({ seed: 'd', trial: indexOf('kipi') }).ti].id, 'kipi');
+    const p = runInit({ seed: 'd', mode: 'practice', trial: indexOf('rov') }); eq(p.order, [indexOf('rov')]);
+  });
+
+  test('svetisce: posnetek iz 1. dela (v 1) se predvaja po klasični poti', () => {
+    const v1 = runInit({ seed: '2026-12-04', mode: 'daily', v: 1 }), v2 = runInit({ seed: '2026-12-04', mode: 'daily' });
+    eq(v1.order, CLASSIC); eq(v2.order, roundOrder('2026-12-04', 'daily', 1)); eq(v2.v, 2);
+    const rep = { v: 1, seed: '2026-12-04', mode: 'daily', round: 1, trial: 0, inputs: '02s', score: 0, frames: 100 };
+    ok(RP.validReplay(rep) && RP.validReplay({ ...rep, v: 2 }) && !RP.validReplay({ ...rep, v: 3 }));
+    eq(RP.simulate(rep).order, CLASSIC);
+  });
+
+  test('svetisce: oprema iz trgovine — vsak predmet ima risbo, dva odkleneta dosežka, samo videz', () => {
+    const I = GAME_ITEMS.filter(i => i.game === 'svetisce'), keys = s => I.filter(i => i.slot === s).map(i => i.value.key).sort();
+    eq(GAME_SLOTS.svetisce, OP.SLOTS); ok(GAME_NAMES.svetisce && GAME_ICONS.svetisce && OP.SLOTS.every(s => GAME_SLOT_LABEL[s] && GAME_SLOT_ONE[s]));
+    eq(keys('oblacilo'), Object.keys(OP.OBLACILA).sort()); eq(keys('pokrivalo'), Object.keys(OP.POKRIVALA).sort());
+    eq(keys('zaslon'), Object.keys(OP.ZASLONI).sort()); eq(keys('sled'), OP.SLEDI.slice().sort());
+    for (const i of I) { eq(i.id, `svetisce-${i.slot}-${i.value.key}`); ok(!!i.price !== !!i.unlock, i.id); }
+    eq(I.filter(i => i.unlock?.achievement).map(i => i.unlock.achievement).sort(), ['svetisce:tretji-cist', 'svetisce:vse-11']);
+    for (const [k, h] of Object.entries(OP.POKRIVALA)) ok(h.rows.every(r => r.length === 16 && [...r].every(c => c === '.' || h.map[c] != null)), k);
+    ok(Object.values(HEROES).every(h => h.frames.duck));
+    eq(OP.opremaIz(null), { oblacilo: null, pokrivalo: null, zaslon: null, sled: null });
+    eq(OP.opremaIz({ games: { svetisce: { zaslon: 'svetisce-zaslon-led', sled: 'ni-ga' } } }), { oblacilo: null, pokrivalo: null, zaslon: 'led', sled: null });
   });
 
   test('svetisce: opozorila pasti ≥ 0,4 s v 1. krogu in nikoli pod 0,2 s', () => {
@@ -173,7 +283,8 @@ export function svetisceTests(test, { eq, ok }) {
   test('svetisce: bot konča krog, prehod v 2. krog (hitreje, ×2 točke), dnevni pohod = en krog', () => {
     const { r } = botRun({ seed: 'krog', mode: 'adventure' }, 60 * 60 * 12);
     ok(r.roundsDone >= 1, 'vsaj en krog: ' + r.roundsDone);
-    ok(r.round >= 2, 'v 2. krogu');
+    ok(r.round >= 2, 'v 2. krogu'); ok(CLASSIC.every((k, i) => r.log[i].id === TRIALS[k].id), '1. krog je klasična pot');
+    ok(r.seen.length > 7, 'v 2. krogu nove preizkušnje');
     ok(r.score >= SCORE.round, 'bonus za krog');
     const d = botRun({ seed: '2026-12-04', mode: 'daily' }).r;
     ok(d.over); eq(d.won, true); eq(d.roundsDone, 1); eq(d.round, 1);
@@ -188,7 +299,7 @@ export function svetisceTests(test, { eq, ok }) {
     const r2 = runInit(opts);
     for (const m of a.inputs) { runStep(r2, m); rec.push(r2.lastInput); }
     eq(r2.score, a.r.score); eq(r2.frame, a.r.frame);
-    const rep = { v: 1, ...opts, round: 1, trial: 0, inputs: rec.rle(), score: r2.score, frames: r2.frame };
+    const rep = { v: 2, ...opts, round: 1, trial: 0, inputs: rec.rle(), score: r2.score, frames: r2.frame };
     ok(RP.validReplay(rep), 'veljaven');
     ok(JSON.stringify(rep).length < RP.MAX_BYTES, 'velikost ' + JSON.stringify(rep).length);
     const sim = RP.simulate(rep);
@@ -197,6 +308,7 @@ export function svetisceTests(test, { eq, ok }) {
     const back = RP.fromCode(RP.toCode(rep));
     eq(back, rep);
     eq(RP.fromCode('nesmisel'), null);
+    ok(a.r.log.some(l => ['slap', 'rov', 'plosce', 'kipi'].includes(l.id)), 'v naboru je nova preizkušnja');
     // spremenjen posnetek → drug rezultat
     const bad = { ...rep, inputs: rep.inputs.replace(/^[0-9a-f]/, '2') };
     ok(RP.simulate(bad).frame > 0);
@@ -205,6 +317,10 @@ export function svetisceTests(test, { eq, ok }) {
 
   test('svetisce: napredek online — preverjanje in združevanje', () => {
     eq(CL.checkReach(4), 4); eq(CL.checkReach(99), 6); eq(CL.checkReach(-1), undefined);
+    eq(CL.checkIds(['kipi', 'nic', 'kopja']), ['kopja', 'kipi']); eq(CL.checkIds('x'), undefined);
+    eq(CL.unlockedIds(1, ['rov']), ['kopja', 'stopnice', 'rov']);
+    eq(CL.doneIds({ reach: 2 }), ['kopja', 'stopnice']); eq(CL.doneIds({ rounds: 1 }).length, 7);
+    eq(CL.doneIds({ rounds: 1, practice: ['slap:1'], done: ['rov', 'plosce', 'kipi'] }).length, 11);
     eq(CL.checkRound(0), undefined); eq(CL.checkRound(3), 3);
     eq(CL.checkFails({ kopja: 3, nic: 5, most: 'x' }), { kopja: 3 });
     eq(CL.checkPractice(['kopja:2', 'x', 5]), ['kopja:2']);

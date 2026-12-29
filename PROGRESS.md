@@ -4596,3 +4596,27 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 ## Ni bilo preverjeno
 - Težavnost z živim igralcem: nivojev ni igral človek, vnose prek tipk je pošiljal avtopilot. Od novih nivojev so tako do zmage odigrani 3-1 in oba šefa; ostale je v brskalniku poganjal avtopilot ali pa so bili le pregledani. Nakup s pravo prijavo v produkciji. Pravi telefon.
+
+# Pot v svetišče — 4 nove preizkušnje, izmenični nabor, kozmetika (prompt 57, 29. 12. 2026, commit `COMMIT57`)
+
+## Načrt
+- [x] Preizkušnje `slap`, `rov`, `plosce`, `kipi` (logika, izris, zvoki iz kode, drsniki v `?debug=1`)
+- [x] Nabor kroga iz semena (`roundOrder`): 1. krog klasična pot, 2. krog vse nove, dnevni pohod 7 izmed 11, finale Vrata mask
+- [x] Posnetki `v: 2`; posnetki iz 1. dela (`v: 1`) se predvajajo po klasični poti
+- [x] Napredek online: `seen` (vadba) in `done`; dosežka `vse-11` in `tretji-cist`
+- [x] Trgovina: 24 predmetov (oblačila, pokrivala, zasloni, sledi), dva z dosežkom, migracija `svetisce_kozmetika`
+- [x] Dnevni troboj: izpuščen po odločitvi uporabnika
+
+## Dnevnik
+- **Slap:** zamik sosednjih vrvi je 15–42 % periode. Pri 35–65 % je bila v letu (~40 sličic) naslednja vrv pogosto predaleč in bot je rešil le ~60 % semen.
+- **Kipi:** skok, začet pred pogledom, je varen tudi v sličici pristanka (test je ujel napako).
+- **Opravljene preizkušnje:** končan krog ne pomeni več klasične poti, zato se iz njega sklepa samo enkrat, ob prenosu starega zapisa.
+- **Bot** je hitrejši (številski ključi stanj, brez brezpredmetnih pritiskov med vzponom).
+
+## Preverjanja
+- Testi `svetisce trgovina dosežki advent teme games`: 41/41 (bot čez vseh 11 preizkušenj); prej še `art skoki patrulja` s `--hitro`. Vsi testi in `tests.html` niso bili pognani (pravilo v CLAUDE.md).
+- Brskalnik (`?offline=1`), igra prek tipk po vnosih bota: cel dnevni pohod (6045 točk, enako kot simulacija); Pustolovščina čez 1. krog in 6 od 7 preizkušenj 2. kroga, nato tek prekinjen v meniju pavze (16.045 točk). Prenos starega napredka, trgovina (24 predogledov, nakup, oprema), nadzorna plošča, telefon 375×812. Konzola brez napak.
+- Supabase: 24 aktivnih predmetov v `shop_items`. Svetovalci (security, performance) kažejo splošna opozorila o anonimnem dostopu, tabelah brez pravil, neuporabljenih indeksih in izklopljeni zaščiti gesel; migracija je dodala samo vrstice, brez tabel, pravil ali indeksov.
+
+## Ni bilo preverjeno
+- Težavnost novih preizkušenj z živim igralcem (igral je bot, v brskalniku prek tipk). Nakup s pravo prijavo v produkciji. Pravi telefon.

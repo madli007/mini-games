@@ -11,6 +11,8 @@ function actions(mod, s) {
   const tx = mod.target ? mod.target(s) : 1e9;
   const F = tx >= s.hero.x ? IN.R : IN.L, Bk = F === IN.R ? IN.L : IN.R;
   // v zraku smer in počep ne štejeta (fiksna parabola) — šteje le skok ob pristanku
+  if (s.hero.hang) return [F | IN.U, F];                 // na vrvi: skoči naprej, čim je varno
+  if (s.hero.vy < -1.2 && s.hero.air) return [F];        // vzpon: pritisk skoka do pristanka že poteče
   if (s.hero.air) return [F, F | IN.U];
   if (Math.abs(tx - s.hero.x) < 3) return [0, IN.U, IN.D, IN.R, IN.L, IN.R | IN.U, IN.L | IN.U];
   return [F, F | IN.U, 0, IN.U, IN.D, Bk, Bk | IN.U];
@@ -22,14 +24,17 @@ const maskFor = (a, i, s) => (i === 0 && (a & IN.U) && s.hero.prevU ? a & ~IN.U 
 /** Poišči zaporedje makro potez. Vrne { path, done } ali null (ni preživetja). */
 export function search(mod, s0, { macro = 6, depth = 16, budget = 4000 } = {}) {
   let nodes = 0, best = null, bestD = -1;
-  const seen = new Set();   // stanja, ki so že bila razširjena (različen vrstni red potez → isto stanje)
+  const seen = [];          // po globini (= času) in s.k: stanja, ki so že bila razširjena (različen vrstni red potez → isto stanje)
   const rec = (s, d, path) => {
     if (s.status === 'done') return { path, done: true };
     if (s.status === 'fail') return null;
     const h = s.hero;
-    const key = `${s.t}|${Math.round(h.x * 10)}|${Math.round(h.y * 10)}|${Math.round(h.vy * 100)}|${+h.air}${+h.duck}${+h.prevU}|${h.climb}|${h.jbuf}|${s.k ?? ''}`;
-    if (seen.has(key)) return null;
-    seen.add(key);
+    // ključ v enem številu (49 bitov): x, y, vy, zastavice, plezanje, zaloga skoka
+    const key = ((((Math.round(h.x * 10) * 16384 + Math.round(h.y * 10) + 5000) * 2048 + Math.round(h.vy * 100) + 600) * 8
+      + (h.air ? 4 : 0) + (h.duck ? 2 : 0) + (h.prevU ? 1 : 0)) * 16 + h.climb) * 8 + h.jbuf;
+    const set = seen[d * 32 + (s.k ?? -1) + 1] ||= new Set();
+    if (set.has(key)) return null;
+    set.add(key);
     if (d >= depth) {
       // obzorje: list v zraku velja le, če Iskalec varno pristane
       if (s.hero.air) {

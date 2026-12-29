@@ -1,7 +1,7 @@
 /* =====================================================================
    POT V SVETIŠČE — vmesnik za vstavitev: play(opts) → { promise, pause, resume, quit, run }.
    Fiksen korak 60 Hz (akumulator), izris na platnu 320×200, zvok, snemanje vnosov.
-   Uporablja ga game.js (vsi načini); kasneje Dnevni troboj in dvoboj (prompt 57).
+   Uporablja ga game.js (vsi načini); druge strani ga lahko vstavijo.
 
    opts: {
      canvas,                      // <canvas width=320 height=200>
@@ -9,13 +9,15 @@
      input: () => maska,          // vir vnosa (input.js); ali
      replay: '<rle>',             // predvajanje posnetka; ali
      bot: true,                   // demo (bot igra sam)
+     v: 1|2,                      // različica pravil posnetka (privzeto trenutna)
+     gear,                        // oprema iz trgovine (oprema.js opremaIz), samo videz
      hero: 'a'|'b', reduced, hitboxes, god, speed = 1 (×0,5 / ×1 / ×2), label,
      sound: true,                 // zvok in glasba (audio.js)
      onEvent(ev, run), onFrame(run)
    }
-   promise → { run, summary, rep, quit }   rep = posnetek ({ v:1, seed, mode, round, trial, inputs, score, frames })
+   promise → { run, summary, rep, quit }   rep = posnetek ({ v, seed, mode, round, trial, inputs, score, frames })
    ===================================================================== */
-import { runInit, runStep, runQuit, runSummary } from './run.js';
+import { runInit, runStep, runQuit, runSummary, RULES_V } from './run.js';
 import { drawFrame } from './draw.js';
 import { recorder, player } from './replay.js';
 import { runBot } from './bot.js';
@@ -26,7 +28,7 @@ const STEP = 1 / 60;
 export function play(o) {
   const ctx = o.canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
-  const r = runInit({ seed: o.seed, mode: o.mode, round: o.round, trial: o.trial, god: o.god });
+  const r = runInit({ seed: o.seed, mode: o.mode, round: o.round, trial: o.trial, god: o.god, v: o.v });
   const rec = recorder();
   const pl = o.replay ? player(o.replay) : null;
   const bot = o.bot ? runBot() : null;
@@ -39,7 +41,7 @@ export function play(o) {
     ended = true;
     cancelAnimationFrame(raf);
     document.removeEventListener('visibilitychange', onVis);
-    const rep = { v: 1, seed: String(o.seed), mode: o.mode || 'adventure', round: o.round || 1, trial: o.trial || 0, inputs: rec.rle(), score: r.score, frames: r.frame };
+    const rep = { v: o.v === 1 ? 1 : RULES_V, seed: String(o.seed), mode: o.mode || 'adventure', round: o.round || 1, trial: o.trial || 0, inputs: rec.rle(), score: r.score, frames: r.frame };
     resolve({ run: r, summary: runSummary(r), rep, quit: quitFlag });
   };
 
@@ -54,7 +56,7 @@ export function play(o) {
     }
   };
 
-  const render = () => drawFrame(ctx, r, { hero: o.hero, reduced: o.reduced, hitboxes: o.hitboxes, label: o.label, paused });
+  const render = () => drawFrame(ctx, r, { hero: o.hero, gear: o.gear, reduced: o.reduced, hitboxes: o.hitboxes, label: o.label, paused });
 
   const loop = now => {
     raf = requestAnimationFrame(loop);

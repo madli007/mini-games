@@ -5,6 +5,7 @@ import { C, PAL } from '../../shared/retro/palette.js';
 import { drawText } from '../../shared/retro/font.js';
 import { sprite, rect } from '../../shared/retro/gfx.js';
 import { HEROES, MASK } from './sprites.js';
+import { drawBody } from './oprema.js';
 import { TRIALS, REASONS } from './trials/index.js';
 import * as BAL from './balance.js';
 import { gameAch } from '../../shared/achievements.js';
@@ -16,7 +17,7 @@ export const fmt = n => Number(n || 0).toLocaleString('sl-SI');
 export const ACH = gameAch('svetisce');
 
 /** Naslovna slika (pikselna, animirana). */
-export function drawTitle(cv, f = 0, reduced = false) {
+export function drawTitle(cv, f = 0, reduced = false, hero = 'a', gear = null) {
   const ctx = cv.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   const bands = [[C.blue, 12], [C.purple, 10], [C.lblue, 8], [C.pink, 4], [C.lblue, 20], [C.cyan, 42]];
@@ -27,22 +28,21 @@ export function drawTitle(cv, f = 0, reduced = false) {
   ctx.drawImage(sprite('mask-title', MASK, { k: C.black, m: C.yellow, d: C.orange, y: reduced || (f >> 5) % 4 ? C.black : C.white }), 252, 18, 32, 32);
   rect(ctx, C.green, 0, 88, 320, 8); rect(ctx, C.lgreen, 0, 88, 320, 1);
   drawText(ctx, 'POT V SVETIŠČE', 12, 22, C.yellow, { scale: 2, shadow: C.black });
-  drawText(ctx, 'SEDEM PREIZKUŠENJ', 14, 46, C.white, { shadow: C.black });
-  const hero = HEROES.a;
+  drawText(ctx, 'ENAJST PREIZKUŠENJ', 14, 46, C.white, { shadow: C.black });
   const fr = reduced ? 'stand' : ['walk1', 'stand', 'walk2', 'stand'][(f >> 3) & 3];
   const x = reduced ? 40 : 20 + ((f >> 1) % 180);
-  ctx.drawImage(sprite('hero-a-' + fr, hero.frames[fr], hero.map), x, 67);
+  drawBody(ctx, hero, fr, x, 67, { gear });
   drawText(ctx, 'PRITISNI NA POT', 14, 58, (f >> 4) & 1 || reduced ? C.lgreen : C.green);
 }
 
-/** Izbira lika (dva gumba s sličico). */
-export function renderHeroPick(el, current, onPick) {
+/** Izbira lika (dva gumba s sličico v trenutni opremi). */
+export function renderHeroPick(el, current, onPick, gear = null) {
   el.innerHTML = '';
   for (const [id, def] of Object.entries(HEROES)) {
     const b = document.createElement('button');
     b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(id === current));
-    const cv = document.createElement('canvas'); cv.width = 16; cv.height = 21;
-    cv.getContext('2d').drawImage(sprite('hero-' + id + '-stand', def.frames.stand, def.map), 0, 0);
+    const cv = document.createElement('canvas'); cv.width = 16; cv.height = 25;
+    drawBody(cv.getContext('2d'), id, 'stand', 0, 4, { gear });
     const s = document.createElement('span'); s.className = 'mg-small'; s.textContent = def.name;
     b.append(cv, s);
     b.addEventListener('click', () => onPick(id));
@@ -85,6 +85,10 @@ const SLIDERS = [
   ['Reka: hlodi', BAL.T.reka, 'logV', 0.1, 1, 0.05], ['Reka: ribe razmik', BAL.T.reka, 'fishGap', 20, 160, 2],
   ['Dvorišče: razmik', BAL.T.dvorisce, 'gap', 30, 140, 2], ['Dvorišče: kotaljenje', BAL.T.dvorisce, 'rollV', 0.6, 3, 0.1],
   ['Hodnik: bodice gor', BAL.T.hodnik, 'spikeUp', 20, 90, 1], ['Hodnik: rezilo ven', BAL.T.hodnik, 'bladeOut', 20, 90, 1], ['Hodnik: kladivo perioda', BAL.T.hodnik, 'hammerPeriod', 100, 320, 5],
+  ['Slap: perioda vrvi', BAL.T.slap, 'period', 90, 300, 5], ['Slap: vrv zdrži', BAL.T.slap, 'hold', 80, 600, 10],
+  ['Rov: hitrost netopirjev', BAL.T.rov, 'v', 0.8, 3, 0.1], ['Rov: razmik jat', BAL.T.rov, 'gap', 40, 200, 2],
+  ['Plošče: perioda', BAL.T.plosce, 'period', 90, 320, 5], ['Plošče: razpokana zdrži', BAL.T.plosce, 'hold', 30, 240, 5],
+  ['Kipi: delež jam', BAL.T.kipi, 'pPit', 0, 1, 0.05],
   ['Vrata: prikaz simbola', BAL.T.vrata, 'show', 20, 90, 1],
   ...Object.keys(BAL.TIME).map(k => [`Čas: ${k} (s)`, BAL.TIME, k, 10, 120, 1]),
 ];

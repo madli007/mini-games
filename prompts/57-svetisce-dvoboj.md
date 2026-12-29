@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Pot v svetišče — 4 nove preizkušnje in kozmetika (2. del)
 
-> **Stanje:** ⬜ čaka — lahko takoj (predpogoj 56 ✅, spoznanja spodaj dopolnjena); 26. 12. 2026 zožen: **brez multiplayerja in ghostov**
+> **Stanje:** ✅ narejeno (29. 12. 2026, commit `COMMIT57`); zožen: **brez multiplayerja in ghostov**, razdelek 3 (Dnevni troboj) po odločitvi uporabnika izpuščen
 
 > Uporaba: v novi seji (delovna mapa `D:\Git\Brainstorm\mini-games`) napiši
 > **»Preberi prompts/57-svetisce-dvoboj.md in ga v celoti izvedi.«**

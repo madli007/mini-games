@@ -29,7 +29,7 @@ Popravki obstoječih iger in portala (pregled 21. 12. 2026): **[`POPRAVKI.md`](P
 | 64. Adventni koledar (+ dnevnik iger) | ✅ | prompt 49 (`d2d3102`) |
 | 65. Letni povzetek | ✅ | `recap.html` (prompt 50, `965d691`) |
 | 10. Avtomobilčki (RC dirke po stanovanju) | 📝 | prompti 51–53 |
-| 73. Pot v svetišče (C64 slog) | 🟡 1. del ✅, 📝 2. del (4 nove preizkušnje, kozmetika; brez multiplayerja in ghostov) | `games/svetisce/` (prompt 56), prompt 57 |
+| 73. Pot v svetišče (C64 slog) | ✅ (11 preizkušenj, kozmetika; brez multiplayerja in ghostov) | `games/svetisce/` (prompta 56 in 57) |
 | 58. Alu obramba (aluminijasta tovarna) | ✅ (`475a09e`, `db189d6`, `02134d4`, `789d0d7`) | `games/alu-obramba/` (prompti 81–84) |
 | 74. Letalska patrulja (C64 slog, izvedba točke 29) | ✅ 1. in 2. del (`aa3c06c`, `445eb3f`) | `games/patrulja/` (prompta 58, 59) |
 | 72. Kamnito kolo (C64 slog) | ✅ 1. del (`4dd3b93`), 2. del (`fe8bd82`) | `games/kolo/` (prompt 60), prompt 61 |
@@ -765,7 +765,7 @@ originala). Vse tri lepo pašejo k skupnemu CRT filtru (»Retro izgled za ves hu
       telefonu: gumbi Skok, Skloni se, drsnik hitrosti. Nivoji kot JSON zaporedje odsekov → lahek generator.
     - **Razdelitev:** en prompt za 6 odsekov in dnevno progo, drugi za več svetov, šefe in dirko v živo.
 
-73. 🟡 **Pot v svetišče (v stilu Aztec Challenge)** ★★ — 1. del ✅ (`games/svetisce/`) — prompta [`56-svetisce`](prompts/56-svetisce.md),
+73. ✅ **Pot v svetišče (v stilu Aztec Challenge)** ★★ — 1. in 2. del ✅ (`games/svetisce/`) — prompta [`56-svetisce`](prompts/56-svetisce.md),
     [`57-svetisce-dvoboj`](prompts/57-svetisce-dvoboj.md) (`svetisce` v `games.json` je `live`; 2. del: nove preizkušnje in kozmetika, dvoboj in ghosti opuščeni 26. 12. 2026)
     - **Občutek originala:** zaporedje **sedmih zelo različnih preizkušenj** na enem zaslonu, vsaka s svojo
       mehaniko, ena napaka in začneš preizkušnjo znova (ali izgubiš življenje). Npr.: tek proti svetišču med

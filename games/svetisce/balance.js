@@ -32,7 +32,7 @@ export const WARN = { r1: 26, min: 13 };
 export const warnFor = speed => Math.max(WARN.min, Math.round(WARN.r1 / speed));
 
 /** Časovna omejitev po preizkušnjah (sekunde; v višjih krogih enaka — pasti so hitrejše). */
-export const TIME = { kopja: 40, stopnice: 50, most: 35, reka: 40, dvorisce: 35, hodnik: 40, vrata: 40 };
+export const TIME = { kopja: 40, stopnice: 50, most: 35, reka: 40, dvorisce: 35, hodnik: 40, vrata: 40, slap: 45, rov: 40, plosce: 40, kipi: 45 };
 
 /** Življenja in točke. */
 export const LIVES = { start: 3, max: 9, first: 10000, every: 20000 };
@@ -53,6 +53,10 @@ export const T = {
   dvorisce: { gap: 62, rollV: 1.6, pRoll: 0.28 },
   hodnik: { spikeUp: 46, bladeOut: 44, hammerAmp: 1.2, hammerPeriod: 200 },
   vrata: { show: 50, showMin: 28, plates: 5, maxLen: 7 },
+  slap: { period: 170, amp: 0.56, dist: [94, 104], hold: 300, groups: 4 },
+  rov: { v: 1.7, gap: 92, pitGap: [78, 130] },
+  plosce: { period: 190, amp: [14, 20], dist: [56, 62], n: 9, pWeak: 0.35, hold: 90 },
+  kipi: { n: 6, zone: [92, 112], look: [56, 76], away: [90, 130], pPit: 0.6 },
 };
 
 /** Dosežek »most-hitro«: prečkaj most v manj kot toliko sekundah. */

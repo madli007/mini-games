@@ -323,6 +323,8 @@ export const ACHIEVEMENTS = [
     // 12 s = BRIDGE_FAST v games/svetisce/balance.js (test preveri)
     ['most-hitro', 'Lahke noge', '🌉', 'Prečkaj most v manj kot 12 s.', 'mojstrstvo'],
     ['spomin', 'Spomin kamnitih mask', '🧠', 'Vrata mask v 3. krogu brez napake.', 'mojstrstvo'],
+    ['vse-11', 'Vseh enajst', '🧭', 'Opravi vseh 11 preizkušenj vsaj enkrat.', 'napredek'],
+    ['tretji-cist', 'Pot brez madeža', '🌟', 'Končaj 3. ali višji krog brez izgubljenega življenja.', 'mojstrstvo'],
     ['dnevni', 'Dnevni romar', '📅', 'Končaj dnevni pohod.', 'dnevno'],
   ]),
   ...T('patrulja', [
