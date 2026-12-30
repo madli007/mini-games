@@ -1,0 +1,14 @@
+{
+  "repair": {
+    "s": "popravi",
+    "v": "83e1b08c",
+    "note": "too short, only a single tap; the ratchet clicking must last one second",
+    "t": "2026-12-30"
+  },
+  "torpedo": {
+    "s": "popravi",
+    "v": "be6f7fd0",
+    "note": "far too short, only a 0.2 second thud; it must keep sounding for two seconds",
+    "t": "2026-12-30"
+  }
+}

@@ -63,6 +63,7 @@ const unlock = k => hub.unlock(k, { title: ACH[k].title, icon: ACH[k].icon });
 
 function show(id) {
   for (const s of document.querySelectorAll('.lj-screen')) s.classList.toggle('mg-hidden', s.id !== id);
+  if (id === 'menu' || id === 'lobby') FX.setScena('menu');
   if (id !== 'lobby' && lobbyView) { lobbyView.destroy(); lobbyView = null; }
 }
 const visible = id => !$('#' + id).classList.contains('mg-hidden');
@@ -173,6 +174,7 @@ async function present(s) {
     try { await playEvents(prev, s, s.ev); } finally { animating = false; }
   }
   shown = s;
+  FX.setScena(s.phase === 'over' ? 'konec' : s.phase === 'place' ? 'place' : 'play');
   renderAll();
   afterRender();
 }
@@ -832,7 +834,7 @@ async function playEvents(prev, s, evs) {
       case 'revenge': feed(line('revenge', { a: N(e.pid) })); break;
       case 'saved': feed(line('saved', { b: N(e.pid) }), 'purple'); break;
       case 'lastShip': feed(line('lastShip', { b: N(e.pid) }), 'hot'); break;
-      case 'repair': FX.sfx('shield'); feed(line('repair', { a: N(e.pid) })); break;
+      case 'repair': FX.sfx('repair'); feed(line('repair', { a: N(e.pid) })); break;
       case 'decoySet': feed(line('decoySet', { a: N(e.pid) }), 'purple'); break;
       case 'radar': if (e.pid === ME) { FX.sfx('ping'); ui.toast('Radar je razkril polje ladje!', { icon: '🛰️' }); } else feed(`${N(e.pid)} uporabi radar.`); break;
       case 'mineSet': if (e.pid === ME) ui.toast('Mina postavljena.', { icon: '💣' }); break;
@@ -1479,10 +1481,22 @@ async function main() {
   ui.header({ title: 'Potapljanje ladjic' });
   $('#heroArt').innerHTML = FX.shipSvg(5, false);
   renderRules();
-  const muteBtn = $('#btnMute');
-  const setMuteLbl = () => { muteBtn.textContent = FX.isMuted() ? '🔇' : '🔊'; muteBtn.setAttribute('aria-label', FX.isMuted() ? 'Vklopi zvok' : 'Utišaj'); };
-  setMuteLbl();
-  muteBtn.addEventListener('click', () => { FX.unlockAudio(); FX.setMuted(!FX.isMuted()); setMuteLbl(); FX.sfx('click'); });
+  // stikali za zvok in glasbo sta v meniju, med igro in na TV-ju
+  const zvokLbl = () => {
+    for (const b of document.querySelectorAll('[data-zvok]')) {
+      const gl = b.dataset.zvok === 'glasba', on = gl ? FX.isGlasba() : !FX.isMuted(), t = gl ? (on ? 'Izklopi glasbo' : 'Vklopi glasbo') : on ? 'Utišaj' : 'Vklopi zvok';
+      if (!gl) b.textContent = on ? '🔊' : '🔇';
+      b.classList.toggle('off', !on); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', t); b.title = t;
+    }
+  };
+  zvokLbl();
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-zvok]');
+    if (!b) return;
+    FX.unlockAudio();
+    if (b.dataset.zvok === 'glasba') FX.setGlasba(!FX.isGlasba()); else FX.setMuted(!FX.isMuted());
+    zvokLbl(); FX.sfx('click');
+  });
   document.addEventListener('pointerdown', () => FX.unlockAudio(), { once: true });
   $('#levelSeg').addEventListener('click', e => {
     const b = e.target.closest('[data-lvl]');
