@@ -10,6 +10,8 @@ import { SIDE } from './looks.js';
 import { buildCannon } from './skins.js';
 import { isMachine, buildMachine, gateExtras } from './stroji.js';
 import { buildDecor } from './decor.js';
+import { buildStolp } from './stolp.js';
+import { buildPuscava } from './puscava.js';
 
 /* ------------------------------------------------------------ teksture */
 
@@ -83,28 +85,37 @@ export function buildLane(L, look, { shadows = true, decor = 1, cannonSkin = nul
   const mat = (o) => { const m = new THREE.MeshStandardMaterial(o); disposables.push(m); return m; };
   const geo = g => { disposables.push(g); return g; };
 
-  // tla okolice
-  const ground = new THREE.Mesh(geo(new THREE.PlaneGeometry(260, 260)), mat({ color: look.ground, roughness: 1 }));
-  ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.06, -Ln / 2); ground.receiveShadow = shadows;
-  root.add(ground);
-  // steza
-  const tex = laneTexture(look, W, Ln + 10); disposables.push(tex);
-  const lane = new THREE.Mesh(geo(new THREE.PlaneGeometry(W, Ln + 10)), mat({ map: tex, roughness: 0.92 }));
-  lane.rotation.x = -Math.PI / 2; lane.position.set(0, 0, -Ln / 2 + 1); lane.receiveShadow = shadows;
-  root.add(lane);
-  // robniki
-  const curbMat = mat({ color: look.edge, roughness: 0.8 });
-  for (const s of [-1, 1]) {
-    const curb = new THREE.Mesh(geo(new THREE.BoxGeometry(0.35, 0.35, Ln + 10)), curbMat);
-    curb.position.set(s * (hw + 0.17), 0.17, -Ln / 2 + 1); curb.castShadow = shadows; curb.receiveShadow = shadows;
-    root.add(curb);
+  const own = x => { disposables.push(x); return x; };
+
+  let scenery = null;
+  const puscava = look.deco === 'cactus';
+  if (puscava) {
+    // Puščava ima svoja tla, cesto in okolico
+    scenery = buildPuscava(L, look, { shadows, decor, mat, geo, own });
+    root.add(scenery.root);
+  } else {
+    // tla okolice
+    const ground = new THREE.Mesh(geo(new THREE.PlaneGeometry(260, 260)), mat({ color: look.ground, roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.06, -Ln / 2); ground.receiveShadow = shadows;
+    root.add(ground);
+    // steza
+    const tex = laneTexture(look, W, Ln + 10); disposables.push(tex);
+    const lane = new THREE.Mesh(geo(new THREE.PlaneGeometry(W, Ln + 10)), mat({ map: tex, roughness: 0.92 }));
+    lane.rotation.x = -Math.PI / 2; lane.position.set(0, 0, -Ln / 2 + 1); lane.receiveShadow = shadows;
+    root.add(lane);
+    // robniki
+    const curbMat = mat({ color: look.edge, roughness: 0.8 });
+    for (const s of [-1, 1]) {
+      const curb = new THREE.Mesh(geo(new THREE.BoxGeometry(0.35, 0.35, Ln + 10)), curbMat);
+      curb.position.set(s * (hw + 0.17), 0.17, -Ln / 2 + 1); curb.castShadow = shadows; curb.receiveShadow = shadows;
+      root.add(curb);
+    }
   }
 
-  // okras: kaktusi / skale (puščava) ali visoke stene in mize (kanjon)
+  // okras: visoke stene in mize (kanjon), modeli (tovarna, zima)
   let seed = 11;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const rockMat = mat({ color: look.rock, roughness: 0.95, flatShading: true });
-  let scenery = null;
   if (look.deco === 'tovarna' || look.deco === 'zima') {
     scenery = buildDecor(L, look, { shadows, decor, mat, geo });
     root.add(scenery.root);
@@ -119,28 +130,6 @@ export function buildLane(L, look, { shadows = true, decor = 1, cannonSkin = nul
         root.add(m);
       }
     }
-  } else {
-    const cactMat = mat({ color: '#4f8a3c', roughness: 0.8 });
-    const nDeco = Math.round(26 * decor);
-    for (let k = 0; k < nDeco; k++) {
-      const s = rnd() < 0.5 ? -1 : 1, x = s * (hw + 1.6 + rnd() * 12), z = 6 - rnd() * (Ln + 40);
-      if (rnd() < 0.55) {
-        const cg = new THREE.Group();
-        const h = 1.2 + rnd() * 1.6;
-        const trunk = new THREE.Mesh(geo(new THREE.CapsuleGeometry(0.22, h, 3, 8)), cactMat); trunk.position.y = h / 2 + 0.2; cg.add(trunk);
-        for (const a of [-1, 1]) if (rnd() < 0.7) {
-          const arm = new THREE.Mesh(geo(new THREE.CapsuleGeometry(0.14, 0.5, 3, 6)), cactMat);
-          arm.position.set(a * 0.36, h * (0.45 + rnd() * 0.3), 0); cg.add(arm);
-        }
-        cg.position.set(x, 0, z); cg.traverse(o => { o.castShadow = shadows; });
-        root.add(cg);
-      } else {
-        const r = 0.4 + rnd() * 1.2;
-        const m = new THREE.Mesh(geo(new THREE.DodecahedronGeometry(r, 0)), rockMat);
-        m.position.set(x, r * 0.4, z); m.rotation.set(rnd(), rnd(), rnd()); m.castShadow = shadows;
-        root.add(m);
-      }
-    }
   }
 
   /* --- top --- */
@@ -151,22 +140,8 @@ export function buildLane(L, look, { shadows = true, decor = 1, cannonSkin = nul
   root.add(cannon);
 
   /* --- sovražni stolp --- */
-  const tower = new THREE.Group();
-  const tMat = mat({ color: SIDE.en.tower, roughness: 0.7 });
-  const tDark = mat({ color: '#5a1e16', roughness: 0.8 });
   const big = L.boss ? 1.55 : 1;
-  const tw = Math.min(W - 1, 4.2) * big;
-  const body2 = new THREE.Mesh(geo(new THREE.BoxGeometry(tw, 4.2 * big, 2.4)), tMat); body2.position.y = 2.1 * big; tower.add(body2);
-  for (let k = 0; k < 5; k++) {
-    const cr = new THREE.Mesh(geo(new THREE.BoxGeometry(tw / 7, 0.6 * big, 2.5)), tMat);
-    cr.position.set(-tw / 2 + tw / 14 + k * (tw / 4 - tw / 28), 4.5 * big, 0); tower.add(cr);
-  }
-  const door = new THREE.Mesh(geo(new THREE.BoxGeometry(tw * 0.42, 1.8 * big, 0.1)), tDark); door.position.set(0, 0.9 * big, 1.21); tower.add(door);
-  if (look.snowy) { const sn = new THREE.Mesh(geo(new THREE.BoxGeometry(tw + 0.2, 0.22, 2.7)), mat({ color: '#f6fbff', roughness: 1 })); sn.position.y = 4.86 * big; tower.add(sn); }
-  const flag = new THREE.Mesh(geo(new THREE.PlaneGeometry(1.1, 0.7)), mat({ color: '#ffd23f', side: THREE.DoubleSide }));
-  flag.position.set(0.55, 6.1 * big, 0); tower.add(flag);
-  const pole = new THREE.Mesh(geo(new THREE.CylinderGeometry(0.05, 0.05, 1.8)), darkMat); pole.position.set(0, 5.6 * big, 0); tower.add(pole);
-  tower.traverse(o => { o.castShadow = shadows; o.receiveShadow = shadows; });
+  const tower = buildStolp({ w: Math.min(W - 1, 4.2) * big, big, color: SIDE.en.tower, snowy: look.snowy, shadows, mat, geo, own });
   tower.position.set(0, 0, -Ln - 0.6);
   root.add(tower);
   const towerTag = new Tag(tower, { scale: 1.1 * big });
@@ -268,8 +243,9 @@ export function buildLane(L, look, { shadows = true, decor = 1, cannonSkin = nul
       this.towerHit = Math.max(0, this.towerHit - dt * 4);
       if (st.over?.won) this.towerFall = Math.min(1, this.towerFall + dt * 0.7);
       tower.position.x = Math.sin(t * 60) * this.towerHit * 0.12;
-      tower.position.y = -this.towerFall * 5 * big;
+      tower.position.y = -this.towerFall * 6.6 * big;
       tower.rotation.z = this.towerFall * 0.25;
+      tower.userData.mahaj(t);
       const hp = Math.max(0, Math.ceil(st.tower.hp));
       towerTag.set(hp > 0 ? '🏰 ' + hp : '💥', hp / st.tower.max < 0.3 ? '#ff8a8a' : '#ffffff');
       // vrata

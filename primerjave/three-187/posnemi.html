@@ -1,14 +1,15 @@
 <!doctype html><html lang="sl"><meta charset="utf-8"><title>Posnemi prizore</title>
 <style>body{font:15px system-ui;margin:16px;background:#14161f;color:#eee}iframe{border:0;transform-origin:0 0;transform:scale(.5)}pre{white-space:pre-wrap}</style>
-<h1>Posnemi prizore</h1><p>?igra=gneca&amp;vir=@HEAD&amp;v=pred (vir prazen = delovna mapa; v = pred, verzija ali po; kakovost=ultra)</p><pre id="log">Teče …</pre><div id="okvir"></div>
+<h1>Posnemi prizore</h1><p>?igra=gneca&amp;vir=@HEAD&amp;v=pred (vir prazen = delovna mapa; v = pred, verzija ali po; kakovost=ultra; samo=id,id)</p><pre id="log">Teče …</pre><div id="okvir"></div>
 <script type="module">
 const q = new URLSearchParams(location.search), igra = q.get('igra') || 'gneca', v = q.get('v'), vir = q.get('vir') || '';
 const M = await import(`./${igra}/prizori.js`), log = document.querySelector('#log'), pocakaj = ms => new Promise(r => setTimeout(r, ms));
 const put = (pot, telo) => fetch(`/shrani/three-187/${igra}/${v}/${pot}`, { method: 'PUT', body: telo }).then(r => { if (!r.ok) throw Error('shranjevanje ' + r.status); });
-const izid = {};
+// samo=id,id: posnemi le te prizore, ostali podatki ostanejo
+const samo = q.get('samo')?.split(','), izid = samo ? await fetch(`${igra}/${v}/podatki.json`).then(r => r.ok ? r.json() : {}) : {};
 try {
   if (!/^(pred|verzija|osnova|po)$/.test(v || '')) throw Error('manjka v=pred|verzija|po');
-  for (const p of M.PRIZORI) {
+  for (const p of M.PRIZORI.filter(p => !samo || samo.includes(p.id))) {
     const f = document.createElement('iframe'); f.width = p.w || 1280; f.height = p.h || 800;
     f.src = `/${vir ? vir + '/' : ''}${M.url(p)}`; document.querySelector('#okvir').replaceChildren(f);
     let w; for (let k = 0; ; k++) { await pocakaj(100); w = f.contentWindow; if (M.pripravljen(w)) break;

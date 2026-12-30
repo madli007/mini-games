@@ -13,7 +13,7 @@ zmago in poraz; brez njih sintezo (glasbe takrat ni). Strel, »pop« in udarec s
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (22 modulov, 3387 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (25 modulov, 3725 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs gneca`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -31,11 +31,14 @@ Ustvarjeno iz komentarjev na vrhu modulov (22 modulov, 3387 vrstic). Preberi to,
 | `render/decor.js` | 104 | okolica Tovarne in Zime. | `buildDecor` |
 | `render/figures.js` | 98 | lik tekača (telo kot kapsula, oči) kot InstancedMesh za vse tekače ene strani. | `Crowd` |
 | `render/fx.js` | 90 | delci (»puf« ob spopadu, iskrice ob množenju, razbitine stolpa) kot en InstancedMesh in kratki sledi strelov stolpičev (LineSegments). | `Particles`, `Tracers` |
-| `render/lane.js` | 323 | steza, okolica, top, sovražni stolp, vrata (prosojne plošče z napisom iz canvas teksture), ovire in stolpiči. | `labelTexture`, `Tag`, `buildLane` |
+| `render/lane.js` | 299 | steza, okolica, top, sovražni stolp, vrata (prosojne plošče z napisom iz canvas teksture), ovire in stolpiči. | `labelTexture`, `Tag`, `buildLane` |
 | `render/looks.js` | 44 | videz tem (nebo za shared/gfx/nebo.js, svetloba, naknadna obdelava na Ultra, barve steze in okolice). | `SIDE`, `LOOKS`, `lookFor` |
-| `render/skins.js` | 96 | 3D oblike opreme iz trgovine (pokrivala in oči tekačev kot ena geometrija z barvami oglišč, oblike topa) ter ledena krona ledenih velikanov. | `hatGeometry`, `iceCrown`, `eyesGeometry`, `buildCannon` |
+| `render/oblike.js` | 34 | pomočniki za geometrije z barvami oglišč, združene v en klic risanja (oprema, okolica, stolp). | `part`, `join`, `spremeni` |
+| `render/puscava.js` | 247 | okolica Puščave iz kode. | `visinaTal`, `buildPuscava` |
+| `render/skins.js` | 92 | 3D oblike opreme iz trgovine (pokrivala in oči tekačev kot ena geometrija z barvami oglišč, oblike topa) ter ledena krona ledenih velikanov. | `hatGeometry`, `iceCrown`, `eyesGeometry`, `buildCannon` |
+| `render/stolp.js` | 76 | sovražna utrdba (vse teme). | `buildStolp` |
 | `render/stroji.js` | 116 | izris elementov Tovarne in Zime (tekoči trak, stiskalnica, led, snežna kepa) in dodatki na vratih (semafor vrat z urnikom, ledeni ovoj). | `isMachine`, `buildMachine`, `gateExtras` |
-| `render.js` | 199 | izris s Three.js 0.187.0 (CDN, importmap v index.html). | `Renderer` |
+| `render.js` | 208 | izris s Three.js 0.187.0 (CDN, importmap v index.html). | `Renderer` |
 | `score.js` | 53 | točke in zvezdice nivoja (čista logika). | `scoreOf`, `starsOf`, `resultOf`, `gearsFor` |
 | `sim.js` | 658 | deterministična 2D simulacija (x, z), fiksen korak 60 Hz, brez DOM-a in brez Three.js. | `defaultParams`, `createState`, `step`, `hashState`, `timeLeft`, `addUnit` … (+3) |
 | `ui-game.js` | 225 | meni (zemljevid sklopov z zvezdicami, delavnica, dnevni nivo, lestvica, dosežki), HUD med igro, debug drsniki in povzetek ob koncu. | `ACH`, `renderMenu`, `levelName`, `Hud`, `debugPanel`, `resultHtml` |

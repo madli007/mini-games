@@ -2,6 +2,7 @@
 export const PRIZORI = [
   { id: 'puscava-zacetek', ime: 'Puščava, začetek 1-1 (najbolj prazno)', nivo: 'p01', koraki: 0 },
   { id: 'puscava-spopad', ime: 'Puščava, spopad 1-10', nivo: 'p10', koraki: 900 },
+  { id: 'puscava-telefon', ime: 'Puščava na telefonu 1-5', nivo: 'p05', koraki: 700, w: 375, h: 812, ratio: 2 },
   { id: 'kanjon', ime: 'Kanjon, spopad 2-10', nivo: 'k10', koraki: 900 },
   { id: 'tovarna', ime: 'Tovarna, stroji 3-8', nivo: 't08', koraki: 900 },
   { id: 'zima', ime: 'Zima, spopad 4-10', nivo: 'z10', koraki: 900 },
@@ -19,8 +20,8 @@ export async function postavi(w, p, kakovost) {
   run.paused = true;
   const setRatio = R.gl.setPixelRatio.bind(R.gl);
   R.gl.setPixelRatio = () => setRatio(p.ratio || 1);
-  R.auto = false; R.load(st, {}); R.setQuality('high'); R.time = 10;
-  if (R.izris && kakovost) { R.setQuality(kakovost); await R.izris.pripravljen; }
+  R.auto = false; R.setQuality(R.izris && kakovost || 'high'); await R.izris?.pripravljen;   // pred load: okras je odvisen od stopnje
+  R.load(st, {}); R.time = 10;
 
   // Tovarna in Zima: počakaj na modele Kenney, sicer je na sliki rezervni okras
   await w.document.fonts.ready;

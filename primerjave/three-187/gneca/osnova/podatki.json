@@ -96,5 +96,19 @@
   "trikotniki": 196595,
   "ms": 0.6,
   "three": "187"
+ },
+ "puscava-telefon": {
+  "ime": "Puščava na telefonu 1-5",
+  "sirina": 750,
+  "visina": 1624,
+  "nivo": "p05",
+  "koraki": 700,
+  "kakovost": "ultra",
+  "moji": 159,
+  "sovrazniki": 0,
+  "klici": 140,
+  "trikotniki": 99011,
+  "ms": 0.63,
+  "three": "187"
  }
 }

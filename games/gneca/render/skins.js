@@ -4,21 +4,8 @@
    ledena krona ledenih velikanov. Ključi in barve: ../oprema.js.
    ===================================================================== */
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { part, join } from './oblike.js';
 
-/** Obarvaj geometrijo (barve oglišč) in jo premakni. */
-function part(g, color, x = 0, y = 0, z = 0, rx = 0, rz = 0) {
-  g = g.index ? g.toNonIndexed() : g;
-  if (rx) g.rotateX(rx);
-  if (rz) g.rotateZ(rz);
-  g.translate(x, y, z);
-  const c = new THREE.Color(color), n = g.attributes.position.count, a = new Float32Array(n * 3);
-  for (let k = 0; k < n; k++) { a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; }
-  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
-  g.deleteAttribute('uv');
-  return g;
-}
-const join = parts => { const g = mergeGeometries(parts); parts.forEach(p => p.dispose()); return g; };
 const cyl = (a, b, h, n = 10) => new THREE.CylinderGeometry(a, b, h, n);
 const dome = (r, n = 10) => new THREE.SphereGeometry(r, n, 4, 0, Math.PI * 2, 0, Math.PI / 2);
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
@@ -86,6 +73,15 @@ export function buildCannon(o, { color, mat, geo }) {
   } else {
     add(barrel, cyl(s === 'raketa' ? 0.22 : 0.28, 0.34, 1.4, 14), main);
     const rim = add(barrel, new THREE.TorusGeometry(0.29, 0.07, 8, 16), s === 'raketa' ? acc : dark, 0, 0.68); rim.rotation.x = Math.PI / 2;
+  }
+  if (!s) {
+    for (const y of [-0.42, 0.12]) add(barrel, cyl(0.325, 0.335, 0.08, 14), dark, 0, y);
+    const pesto = mat({ color: '#ffd23f', roughness: 0.35, metalness: 0.5 });
+    for (const x of [-0.68, 0.68]) {
+      const k = add(cannon, new THREE.TorusGeometry(0.36, 0.085, 8, 20), dark, x, 0.45, 0.05); k.rotation.y = Math.PI / 2;
+      add(cannon, cyl(0.12, 0.12, 0.2, 10), pesto, x, 0.45, 0.05).rotation.z = Math.PI / 2;
+      for (let j = 0; j < 3; j++) add(cannon, box(0.05, 0.68, 0.07), main, x, 0.45, 0.05).rotation.x = j * Math.PI / 3;
+    }
   }
   if (s === 'sod' || s === 'parni') for (const y of [-0.35, 0.05, 0.4]) add(barrel, cyl(0.33, 0.345, 0.09, 14), acc, 0, y);
   if (s === 'raketa') for (const a of [0, 1, 2]) { const f = add(barrel, box(0.06, 0.6, 0.42), acc, Math.sin(a * 2.094) * 0.4, -0.3, Math.cos(a * 2.094) * 0.4); f.rotation.y = a * 2.094; }

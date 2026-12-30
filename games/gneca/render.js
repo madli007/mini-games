@@ -85,7 +85,7 @@ export class Renderer {
     const Ln = L.length;
     this.sun.position.set(sd.x * 40, sd.y * 40 + 10, -Ln / 2 + sd.z * 40);
     this.sun.target.position.set(0, 0, -Ln / 2);
-    const sc = this.sun.shadow.camera, half = Math.max(L.width, 10) * 0.9 + 4;
+    const sc = this.sun.shadow.camera, half = Math.max(L.width, 10) * 0.9 + (look.siroke || 4);
     sc.left = -half; sc.right = half; sc.top = Ln / 2 + 8; sc.bottom = -Ln / 2 - 8; sc.near = 1; sc.far = 120;
     sc.updateProjectionMatrix();
     this.lane = buildLane(L, look, { shadows: this.q.shadows, decor: this.q.decor, cannonSkin: gear.cannon });
@@ -157,6 +157,7 @@ export class Renderer {
     this.lane.update(st, t, dt);
     this.me.update(st.me, t, st.p.runSpeed);
     this.en.update(st.en, t, st.p.enemySpeed);
+    if (dt > 0 && this.look.prah) this._prah(st, dt);
     this.particles.update(dt);
     this.tracers.update(dt);
     if (this.sky) { this.sky.position.copy(this.camera.position); this.sky.material.uniforms.uTime.value = t; }
@@ -176,6 +177,14 @@ export class Renderer {
     // z obdelavo se megla meša v linearnem HDR in je pri isti gostoti precej močnejša
     this.scene.fog.density = this.look.fog[1] * (this.izris.obdelava ? 0.5 : 1);
     this.izris.slicica(dt);
+  }
+
+  /** Oblački prahu pod nogami naključnih tekačev. */
+  _prah(st, dt) {
+    for (const [S, smer] of [[st.me, 1], [st.en, -1]]) {
+      const n = Math.min(3, S.n * dt * 0.5);
+      for (let k = Math.floor(n + Math.random()); k > 0; k--) { const i = Math.random() * S.n | 0; if (S.n) this.particles.burst(S.x[i], 0.08, -S.z[i] + smer * 0.2, 1, this.look.prah, { speed: 0.5, up: 0.9, size: S.kind[i] === 1 ? 1.6 : 0.8, life: 0.4 }); }
+    }
   }
 
   _camera(st, dt) {

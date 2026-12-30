@@ -135,7 +135,7 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
   - Orodjarna in prototipi: kadarkoli; prototip preide na 0.187, ko iz njega nastane igra.
 - ⬜ **G1a. Pomanjšano jedro (majhno, kadarkoli).** V importmapih `three.module.js` → `three.module.min.js` iste verzije 0.160.0:
   prenos 201 → 135 KB. Preveriti vse strani s three.js (tudi urejevalnika Krogle in Motorista): konzola brez napak, enak izgled.
-- ⬜ **G2. Gneča.** Puščava je zelo prazna: nebo in obzorje, sipine, kanjon, podrobnosti stolpa in topa, prah in učinki množice.
+- 🟡 **G2. Gneča.** *Narejeno 30. 12. 2026:* Puščava (`render/puscava.js`), utrdba in top za vse teme (`render/stolp.js`, `skins.js`). Še: Kanjon, Tovarna, Zima. Prvotno: Puščava je zelo prazna: nebo in obzorje, sipine, kanjon, podrobnosti stolpa in topa, prah in učinki množice.
 - ⬜ **G3. Skoki.** Gozd iz enostavnih stožcev, prazen sneg: raznolika drevesa, zasnežene veje, sledi in zrnatost snega,
   publika, panorame gora (`PREGLED-GRAFIKE.md`, točka 5).
 

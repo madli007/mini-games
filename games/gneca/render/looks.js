@@ -12,10 +12,10 @@ export const SIDE = {
 export const LOOKS = {
   puscava: {
     id: 'gneca-puscava', name: 'Puščava',
-    sky: { zenith: '#3f7fcf', horizon: '#ffd9a6', ground: '#d8a866', sun: [-35, 38], sunColor: '#fff1d6', clouds: 0.3, stars: 0, cloudSea: 0 },
+    sky: { zenith: '#1766d0', horizon: '#8fc4ee', ground: '#d8a866', sun: [-35, 38], sunColor: '#fff1d6', clouds: 0.3, stars: 0, cloudSea: 0 },
     light: { sun: ['#fff0d8', 2.6], hemi: ['#cfe2ff', '#b08050', 0.9] },
-    exposure: 1.0, obdelava: { sij: [0.22, 0.5, 1.15], nasicenost: 1.08, vinjeta: 0.22 }, fog: ['#f0cf9c', 0.008],
-    lane: ['#f2d49a', '#e6c483'], edge: '#c48a4a', ground: '#dcae6c', rock: '#c98d58', deco: 'cactus',
+    exposure: 1.0, obdelava: { sij: [0.22, 0.5, 1.15], ton: [1.05, 1, 0.94], nasicenost: 1.1, vinjeta: 0.22 }, fog: ['#efd3a6', 0.008],
+    lane: ['#f2d49a', '#e6c483'], edge: '#c48a4a', ground: '#dcae6c', rock: '#c98d58', deco: 'cactus', siroke: 13, prah: '#ecd2a0',
   },
   kanjon: {
     id: 'gneca-kanjon', name: 'Kanjon',

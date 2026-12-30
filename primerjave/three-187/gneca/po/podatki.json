@@ -1,0 +1,44 @@
+{
+ "puscava-zacetek": {
+  "ime": "Puščava, začetek 1-1 (najbolj prazno)",
+  "sirina": 1280,
+  "visina": 800,
+  "nivo": "p01",
+  "koraki": 0,
+  "kakovost": "ultra",
+  "moji": 0,
+  "sovrazniki": 0,
+  "klici": 126,
+  "trikotniki": 246263,
+  "ms": 0.64,
+  "three": "187"
+ },
+ "puscava-spopad": {
+  "ime": "Puščava, spopad 1-10",
+  "sirina": 1280,
+  "visina": 800,
+  "nivo": "p10",
+  "koraki": 900,
+  "kakovost": "ultra",
+  "moji": 136,
+  "sovrazniki": 31,
+  "klici": 191,
+  "trikotniki": 341303,
+  "ms": 0.8,
+  "three": "187"
+ },
+ "puscava-telefon": {
+  "ime": "Puščava na telefonu 1-5",
+  "sirina": 750,
+  "visina": 1624,
+  "nivo": "p05",
+  "koraki": 700,
+  "kakovost": "ultra",
+  "moji": 159,
+  "sovrazniki": 0,
+  "klici": 141,
+  "trikotniki": 336863,
+  "ms": 0.68,
+  "three": "187"
+ }
+}
