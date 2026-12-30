@@ -3,6 +3,64 @@
 Fizikalni trial s strani: sam, v turnirjih, v mesečni sezoni ali v dirki v živo do 10 igralcev. Cilj: prevoziti progo čim hitreje in brez padca. Vsak padec doda 5 sekund.
 27 uradnih prog v 5 sklopih; v sklopu »Razcepi« se proga razcepi na 2–3 poti (A zgoraj, C spodaj).
 
+<!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
+## Zemljevid modulov
+
+Ustvarjeno iz komentarjev na vrhu modulov (38 modulov, 7011 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+(`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs motorist`.
+
+| Modul | Vrstic | Vloga | Glavni izvozi |
+|---|---|---|---|
+| `autopilot.js` | 106 | preprost voznik za preverjanje prog in predvajanje posnetka vnosov. | `pilot`, `runPilot`, `replayRoute` |
+| `bike.js` | 211 | šasija, kolesi na WheelJoint, voznik (trup z glavo na zglobu) in ragdoll. | `buildBike`, `driveBike`, `torsoAngle`, `poseFrom`, `riderPose`, `makeRagdoll` |
+| `bikeview.js` | 163 | model motorja in voznika iz primitivov Three.js. | `BikeView`, `DEFAULT_COLORS` |
+| `builder.js` | 168 | gradnja proge iz odsekov (»ravno 20, stopnica 1, hlod …«). | `Builder` |
+| `cloud.js` | 72 | napredek online (shared/progress.js → game_saves, slot »napredek«) motorist:u:<uid>:best { <proga>: ms } najboljši rezultat (čas + kazen) → manjši … | `mergeXp`, `mergeCupBest`, `routeList`, `RULES`, `startCloud` |
+| `config.js` | 47 | privzeti parametri fizike. | `PLANCK_VERSION`, `PLANCK_URL`, `PHYS_VERSION`, `MAX_STEPS`, `REVERSE`, `PARAMS` … (+2) |
+| `cups.js` | 258 | turnirji (pokali, tracks/cups.json). | `DIFFS`, `DIFF_IDS`, `XP`, `validateCups`, `cupDiffs`, `cupSets` … (+30) |
+| `daily.js` | 104 | dnevna proga iz semena in proga tedna. | `buildFromSeed`, `trackSum`, `dailyTrack`, `dailySeedOf`, `dailyStreak`, `trimDays` … (+5) |
+| `debug.js` | 45 | drsniki fizike in diagnostika. | `Debug` |
+| `editor/drafts.js` | 30 | osnutki lastnih prog (localStorage prek shared/storage.js) in rekordi lastnih prog. | `MAX_DRAFTS`, `listDrafts`, `getDraft`, `newKey`, `saveDraft`, `removeDraft` … (+3) |
+| `editor/drive.js` | 99 | preizkusna vožnja v plasti nad urejevalnikom (isti physics.js, view.js, input.js in sound.js). | `isOpen`, `state`, `open`, `close` |
+| `editor/model.js` | 293 | model urejevalnika. | `MAX_LEN`, `clone`, `r2`, `PROPS`, `NAMES`, `newTrack` … (+32) |
+| `editor/share.js` | 59 | deljenje proge s povezavo ?custom=… (pristop kot Krogla). | `MAX_LINK`, `encodeTrack`, `decodeTrack`, `parseTrack` |
+| `editor/view2d.js` | 148 | platno urejevalnika (pan/zoom, mreža, ravnilo, teren, objekti, oznake). | `STEEP`, `View2D`, `hitObject` |
+| `editor.js` | 459 | urejevalnik prog (platno, orodja, lastnosti, osnutki, deljenje, objava). | — |
+| `forks.js` | 51 | katero pot razcepa vozi motor (igra, bot, orodje). | `ForkTracker`, `routeLabel`, `routeArrow`, `routeKey`, `allRouteKeys`, `allRoutesDone` |
+| `game.js` | 1285 | meni, vožnja (zanka, HUD, pavza), rezultat, ghosti, lestvice in hub. | — |
+| `gear.js` | 39 | oprema iz trgovine (»Za igre«) → barve motorja in voznika ter sled. | `GAME`, `SLOTS`, `DEFAULT_COLORS`, `PALETTE`, `TRAILS`, `gearOf` … (+5) |
+| `gen-verify.js` | 130 | ali je naključna proga prevozna. | `MAX_TRIES`, `weakCfg`, `SEG_TRIES`, `segments`, `trackErrors`, `verifySteps` … (+3) |
+| `gen-worker.js` | 24 | generator naključnih prog in bot v Web Workerju (slika se med preverjanjem ne zatika). | — |
+| `generate.js` | 215 | generator naključnih prog. | `GEN_VERSION`, `DIFFS`, `LENGTHS`, `LENGTH_NAME`, `CPS`, `FOCUS` … (+16) |
+| `genui.js` | 161 | nastavitve generatorja naključnih prog (obrazec), zagon v Web Workerju z napredkom in preklicem, povezava ?seme=… in shranjevanje v osnutek. | `loadOpts`, `saveOpts`, `formHtml`, `bindForm`, `runGenerator`, `generateWithUi` … (+4) |
+| `ghost.js` | 48 | posnetek položajev (20/s) nad ../krogla/ghost.js (Krogla ostane nespremenjena). | `MAX_DATA`, `BikeRecorder`, `pack`, `unpack`, `player` |
+| `glasba.js` | 7 | katera posneta skladba igra na progi (tudi v urejevalniku). | `SKLADBE`, `skladbaZa` |
+| `input.js` | 82 | tipkovnica, dotik (multitouch), gamepad in neobvezen nagib telefona. | `Input` |
+| `live.js` | 688 | dirka v živo do 10 igralcev (lobby, ura sobe, ghosti v živo, host, prenos hosta, ponovna povezava, TV pogled, rezultati in serija treh prog). | `init`, `fromUrl`, `inRoom`, `menuView`, `joinRoom`, `showLobby` … (+7) |
+| `net.js` | 144 | protokol dirke v živo (čista logika, brez DOM-a; testi: tests/motorist6.js). | `NET`, `batchFor`, `sampleRun`, `encodePos`, `decodePos`, `msgSize` … (+3) |
+| `objects.js` | 110 | objekti proge v svetu Planck (zaboji, hlodi, gugalnice, mostovi, sodi, dvigala). | `buildObject`, `liftPos`, `updateObjects` |
+| `physics.js` | 203 | svet iz proge, korak 120 Hz, padec, kontrolne točke, cilj. | `RESPAWN`, `loadPlanck`, `createRun`, `resumeAt`, `crash`, `reset` … (+3) |
+| `race.js` | 133 | stanje dirke v živo, kot ga vodi host (čista logika, brez DOM-a; testi: tests/motorist6.js). | `RACE`, `DEFAULT_CFG`, `cleanCfg`, `createRace`, `onProgress`, `onFinish` … (+10) |
+| `rules.js` | 140 | — | `PENALTY_MS`, `UNLOCK_NEED`, `MEDALS`, `MEDAL_NAME`, `MEDAL_ICON`, `SILVER_FAULTS` … (+22) |
+| `scenery.js` | 352 | teren proge (ekstrudiran profil), objekti, zastavice in ozadje v plasteh. | `buildTerrain`, `buildObjectViews`, `buildMarkers`, `buildForkSigns`, `buildBackground` |
+| `search.js` | 66 | iskanje namigov za bota (plezanje po parametrih namigov). | `lcg`, `randomP`, `searchSteps`, `search` |
+| `season.js` | 127 | mesečna sezona (čista logika, brez DOM-a; testi: tests/motorist6.js). | `FIRST_SEASON`, `PER_WEEK`, `MIN_PLAYERS`, `stationSeed`, `weeksOf`, `calendar` … (+11) |
+| `sound.js` | 87 | sintetiziran motor in drsanje, vzorci Kenney (CC0, sounds/) in posneta glasba po temah (glasba.js). | `Sound` |
+| `themes.js` | 68 | videz tem. Oblika je enaka kot LOOKS v ../krogla/render/looks.js (nebo, luč, megla, bloom, barvna korekcija), zato delujejo sky.js, post.js in … | `LOOK`, `lookOf` |
+| `track.js` | 290 | format proge, validator, višina tal, vnosi posnetka. | `THEMES`, `SURFACES`, `OBJECT_TYPES`, `partsOf`, `smooth`, `linePoints` … (+17) |
+| `view.js` | 299 | izris 2,5D (Three.js 0.160.0). | `emitTrail`, `View` |
+
+**Podatki:** `tracks/` (31 JSON), `zvok/` (2 JSON).
+**Testi:** `tests/motorist-glasba.js`, `tests/motorist.js`, `tests/motorist2.js`, `tests/motorist3.js`, `tests/motorist4.js`, `tests/motorist5.js`, `tests/motorist6.js` (`node tests/run-node.mjs motorist`).
+**Orodja:** `tools/motorist-tracks.mjs`.
+<!-- ZEMLJEVID-MODULOV:END -->
+
+## Glasba
+Šest posnetih zank, po ena na temo prog (`glasba.js`), igra med vožnjo in v preizkusni vožnji urejevalnika; v pavzi je tišja, v meniju je tišina.
+Stikalo: 🎵 med vožnjo ali Nastavitve → »Glasba med vožnjo« (lokalno, `motorist:settings`, polje `music`). Brez posnetka ostane tišina.
+Posnetki so ustvarjeni z AI (OpenAI Sound prek Codexa): seznam `zvok/zvok.config.js`, orodje `node tools/zvok.mjs … motorist`, predvajalnik `shared/glasba.js`.
+V `sounds/` so tudi učinki Kenney (CC0); skladba ne sme imeti enakega imena.
+
 ## Kontrole
 
 | | Tipkovnica | Telefon | Igralni plošček |

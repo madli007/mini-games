@@ -57,6 +57,7 @@ body.mo { --mg-accent: #ff4fd8; }
 .mo-clock { font: 700 30px/1.15 var(--mg-font); padding: 2px 14px; border-radius: 12px; background: rgba(9, 10, 26, .72); color: #fff; font-variant-numeric: tabular-nums; }
 .mo-split { height: 26px; margin-top: 4px; font-weight: 700; font-size: 19px; text-shadow: 0 1px 3px #000, 0 0 8px #000; font-variant-numeric: tabular-nums; }
 .mo-split.good { color: #5dffa0; } .mo-split.bad { color: #ff6d86; } .mo-split.info { color: #fff; }
+#btnMusic[aria-pressed="false"] { opacity: .45; text-decoration: line-through; }
 .mo-btn { pointer-events: auto; width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(9, 10, 26, .72); color: #fff; font-size: 18px; cursor: pointer; touch-action: manipulation; }
 .mo-msg { position: absolute; left: 0; right: 0; top: 24%; text-align: center; font: 700 clamp(24px, 6vw, 46px)/1.2 var(--mg-font); color: #fff; text-shadow: 0 2px 0 #000, 0 0 18px #000; pointer-events: none; opacity: 0; transition: opacity .2s; padding: 0 12px; }
 .mo-msg.show { opacity: 1; }
