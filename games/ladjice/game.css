@@ -15,7 +15,10 @@
 .lj-hero__art .lj-ship { position: absolute; inset: 14px 0 auto 0; width: 120px; height: 34px; animation: lj-bob 3.2s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(77, 225, 255, .6)); }
 .lj-hero__txt h1 { margin: 0 0 8px; }
 .lj-hero__txt p { margin: 0; }
-.lj-mute { position: absolute; top: 10px; right: 10px; }
+.lj-zvok { display: inline-flex; gap: 6px; flex: none; }
+.lj-zvok--hero { position: absolute; top: 10px; right: 10px; }
+.lj-zvok .off { opacity: .45; text-decoration: line-through; }
+@media (max-width: 600px) and (orientation: portrait) { .lj-top .lj-zvok { flex-direction: column; } }
 @keyframes lj-bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(5px) rotate(1.5deg); } }
 
 .lj-modes { display: grid; gap: var(--mg-s4); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }

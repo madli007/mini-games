@@ -1,0 +1,119 @@
+[
+  {
+    "t": "2026-12-30 00:16",
+    "asked": [
+      "dvoboj",
+      "morje",
+      "shot",
+      "whistle",
+      "torpedo",
+      "meteor",
+      "emp",
+      "splash",
+      "hit",
+      "sink",
+      "decoy",
+      "ping",
+      "shield",
+      "repair",
+      "crate",
+      "win",
+      "lose"
+    ],
+    "done": [],
+    "missing": [
+      "dvoboj",
+      "morje",
+      "shot",
+      "whistle",
+      "torpedo",
+      "meteor",
+      "emp",
+      "splash",
+      "hit",
+      "sink",
+      "decoy",
+      "ping",
+      "shield",
+      "repair",
+      "crate",
+      "win",
+      "lose"
+    ],
+    "result": "delno narejeno",
+    "min": 3.7,
+    "usage": {
+      "h5": 7,
+      "week": 13,
+      "reset": "2026-12-30T04:57:32.000Z"
+    }
+  },
+  {
+    "t": "2026-12-30 00:20",
+    "asked": [
+      "dvoboj",
+      "morje",
+      "shot",
+      "whistle",
+      "torpedo",
+      "meteor",
+      "emp",
+      "splash",
+      "hit",
+      "sink",
+      "decoy",
+      "ping",
+      "shield",
+      "repair",
+      "crate",
+      "win",
+      "lose"
+    ],
+    "done": [
+      "dvoboj",
+      "morje",
+      "shot",
+      "whistle",
+      "torpedo",
+      "meteor",
+      "emp",
+      "splash",
+      "hit",
+      "sink",
+      "decoy",
+      "ping",
+      "shield",
+      "repair",
+      "crate",
+      "win",
+      "lose"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 3.6,
+    "usage": {
+      "h5": 9,
+      "week": 13,
+      "reset": "2026-12-30T04:57:32.000Z"
+    }
+  },
+  {
+    "t": "2026-12-30 00:22",
+    "asked": [
+      "torpedo",
+      "repair"
+    ],
+    "done": [
+      "torpedo",
+      "repair"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 1.2,
+    "usage": {
+      "h5": 10,
+      "week": 14,
+      "reset": "2026-12-30T04:57:32.000Z"
+    }
+  }
+]
