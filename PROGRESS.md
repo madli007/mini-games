@@ -4700,7 +4700,7 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 # Skoki, Ladjice, Motorist — AI zvok (30. 12. 2026, commiti `244cfdf`, `2d5cf2e`, `0c69c9f`)
 
-**Posnetki čakajo na potrditev uporabnika po poslušanju** (`node tools/zvok.mjs review <igra> <id> ok`).
+Uporabnik je vse posnetke poslušal in potrdil 30. 12. 2026.
 
 - **Skoki:** 13 posnetkov (1,3 MB): glasba v meniju, zanke vetra, smuči in publike (višina in glasnost po hitrosti), 9 učinkov. Ob padcu publika vzdihne. Brez datotek igra sinteza.
 - **Ladjice:** 17 posnetkov (1,4 MB): glasba dvoboja, morje, 15 učinkov. Zvok je iz `fx.js` preseljen v `audio.js`; stikali za glasbo in zvok sta tudi med igro in na TV-ju. Brez datotek igrajo učinki iz sinteze, glasbe in morja ni. Zanka dvoboja je po združitvi popravljena na 26 taktov.

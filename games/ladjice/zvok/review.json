@@ -1,14 +1,87 @@
 {
+  "crate": {
+    "s": "ok",
+    "v": "dd8bd54c",
+    "t": "2026-12-30"
+  },
+  "decoy": {
+    "s": "ok",
+    "v": "caedbfb5",
+    "t": "2026-12-30"
+  },
+  "dvoboj": {
+    "s": "ok",
+    "v": "a2d13a63",
+    "t": "2026-12-30"
+  },
+  "emp": {
+    "s": "ok",
+    "v": "127f970a",
+    "t": "2026-12-30"
+  },
+  "hit": {
+    "s": "ok",
+    "v": "53db6882",
+    "t": "2026-12-30"
+  },
+  "lose": {
+    "s": "ok",
+    "v": "8da2e9dd",
+    "t": "2026-12-30"
+  },
+  "meteor": {
+    "s": "ok",
+    "v": "a85bfb15",
+    "t": "2026-12-30"
+  },
+  "morje": {
+    "s": "ok",
+    "v": "035b441c",
+    "t": "2026-12-30"
+  },
+  "ping": {
+    "s": "ok",
+    "v": "5352aab1",
+    "t": "2026-12-30"
+  },
   "repair": {
-    "s": "popravi",
-    "v": "83e1b08c",
-    "note": "too short, only a single tap; the ratchet clicking must last one second",
+    "s": "ok",
+    "v": "8989cde1",
+    "t": "2026-12-30"
+  },
+  "shield": {
+    "s": "ok",
+    "v": "bcdeedac",
+    "t": "2026-12-30"
+  },
+  "shot": {
+    "s": "ok",
+    "v": "7ceadfbc",
+    "t": "2026-12-30"
+  },
+  "sink": {
+    "s": "ok",
+    "v": "a3a3419c",
+    "t": "2026-12-30"
+  },
+  "splash": {
+    "s": "ok",
+    "v": "29ffc153",
     "t": "2026-12-30"
   },
   "torpedo": {
-    "s": "popravi",
-    "v": "be6f7fd0",
-    "note": "far too short, only a 0.2 second thud; it must keep sounding for two seconds",
+    "s": "ok",
+    "v": "de528fc4",
+    "t": "2026-12-30"
+  },
+  "whistle": {
+    "s": "ok",
+    "v": "112d9a65",
+    "t": "2026-12-30"
+  },
+  "win": {
+    "s": "ok",
+    "v": "a3758d3c",
     "t": "2026-12-30"
   }
 }
