@@ -13,6 +13,7 @@ import { BODY_H, najHp } from '../engine/unit.js';
 import { build } from '../engine/terrain.js';
 import { KAKOVOST } from './kakovost.js';
 import { sum } from './sum.js';
+import { kamni } from './kamni.js';
 import { U, Atlas, Serija } from './serija.js';
 import { Teren } from './teren.js';
 import { Okolje } from './okolje.js';
@@ -26,6 +27,7 @@ import * as E from './enote.js';
 import { deliOpreme, narisi } from './oprema.js';
 import { Tema } from './tema.js';
 import { trakovi } from './trakovi.js';
+import { OKRAS, Okras } from './okras.js';
 
 const rad = a => a * Math.PI / 512, hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
 /** Vrhovi dimnikov na platnu srednje plasti (okolje.js). */
@@ -43,9 +45,11 @@ export class View {
     const gl = this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, depth: false, powerPreference: 'high-performance' });
     gl.outputColorSpace = THREE.LinearSRGBColorSpace; gl.toneMapping = THREE.NoToneMapping; gl.setClearColor('#20386b', 1);   // barve senčilnikov so že barve zaslona
     this.scena = new THREE.Scene(); this.kam = new THREE.Camera();
-    const { N, d } = sum(), t = this.sum = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; U.uSum.value = t;
+    const tekstura = ({ N, d }) => { const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; };
+    U.uSum.value = this.sum = tekstura(sum()); U.uDet.value = this.det = tekstura(kamni());
     this.S = new Serija(3200, 20); this.Z = new Serija(120, 4); this.V = new Serija(160, 40);
     this.scena.add(this.S.mesh, this.Z.mesh, this.V.mesh);
+    this.okras = new Okras(this.scena);
     this.fx = new Ucinki(); this.fx.mirno = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.napisi = new Napisi(o.napisi);
     this.seen = new Map(); this.t = 0; this.w = this.h = 0; this.q = KAKOVOST.srednja;
@@ -70,11 +74,12 @@ export class View {
     this.teren?.dispose(); this.atlas?.dispose(); this.okolje?.dispose();
     this.karta = s.karta; this.ekipe = obrati(s).join();
     this.atlas = this.novAtlas(s);
-    this.teren = new Teren(this.scena, s.T, s.ops.length ? build(s.karta).m : undefined, this.q.oktave, s.karta);
+    const prvotna = s.ops.length ? build(s.karta).m : undefined; this.okras.nalozi(prvotna || s.T.m, s.W, s.H, s.karta, s.water);
+    this.teren = new Teren(this.scena, s.T, prvotna, this.q.oktave, s.karta);
     this.okolje = new Okolje(this.scena, s.water, { ...s.karta, strop: !!s.karta.strop || s.karta.vrsta === 'jama', slike: this.o.slike !== false, talina: this.talina = this.fx.talina = s.karta.tekocina === 'talina' }); this.okolje.kakovost(this.q);
     cam.world = { W: s.W, H: s.H }; this.pocisti();
   }
-  novAtlas(s) { const a = new Atlas(obrati(s), { ...(s.misija ? E.MISIJSKI : {}), ...deliOpreme(this.oprema) }); for (const q of [this.S, this.Z, this.V]) q.atlas = a; return a; }
+  novAtlas(s) { const a = new Atlas(obrati(s), { ...OKRAS, ...(s.misija ? E.MISIJSKI : {}), ...deliOpreme(this.oprema) }); for (const q of [this.S, this.Z, this.V, this.okras.S]) q.atlas = a; return a; }
   /** Oprema po ekipah: [{ kapa, pokal } | null]. V sobi se lahko spremeni med tekmo; atlas se obnovi le, ko manjka kak del. */
   nastaviOpremo(s, list) { this.oprema = list || []; if (this.atlas && Object.keys(deliOpreme(this.oprema)).some(k => !this.atlas.s[k])) { const a = this.novAtlas(s); this.atlas.dispose(); this.atlas = a; } }
   /** Pozabi učinke in animacije (skok v čas: ponovitev). */
@@ -184,6 +189,7 @@ export class View {
     const pos = (key, x, y) => { const p = info.prev?.get(key); return p ? [p[0] + (x - p[0]) * mix, p[1] + (y - p[1]) * mix] : [x, y]; };
     this.ekipna = isTeamGame(s);
     S.zacni(); V.zacni(); this.Z.zacni();
+    this.okras.risi(v, this.teren.p, this.fx.mirno ? 0 : this.t, s.wind, this.q.gostota);
     this.dimniki(cam, v); this.veter(s, v, dt);
     if (s.karta.trakovi) trakovi(this, s, v, luci);
     for (const i of s.items) { const [x, y] = pos('i' + i.id, i.x, i.y); this.predmet(i, x, y, luci); }
@@ -391,7 +397,7 @@ export class View {
   }
   dispose() {
     this.c.removeEventListener('webglcontextlost', this.lost); this.c.removeEventListener('webglcontextrestored', this.found);
-    this.napisi.pocisti(); for (const q of [this.teren, this.atlas, this.okolje, this.post, this.S, this.Z, this.V, this.sum]) q?.dispose();
+    this.napisi.pocisti(); for (const q of [this.teren, this.okras, this.atlas, this.okolje, this.post, this.S, this.Z, this.V, this.sum, this.det]) q?.dispose();
     this.gl.dispose();
   }
 }

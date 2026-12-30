@@ -115,7 +115,7 @@ Prehodnost dokazuje `node tools/aluminijada-kampanja.mjs`:
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (138 modulov, 11609 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (141 modulov, 11749 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs aluminijada`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -232,13 +232,16 @@ Ustvarjeno iz komentarjev na vrhu modulov (138 modulov, 11609 vrstic). Preberi t
 | `view/glasba.js` | 84 | predvajalnik glasbe. | `PRIVZETO`, `jakost`, `skladbaZa`, `jeRja`, `jeNapeto`, `Glasba` … (+1) |
 | `view/hud.js` | 123 | ura, veter, zdravje ekip, orožje, omarica, gumbi in okna med igro (DOM nad platnom). | `znakStrani`, `Hud`, `esc` |
 | `view/kakovost.js` | 51 | stopnje kakovosti prikaza, privzeta po napravi in samodejno znižanje pod 45 FPS. | `KAKOVOST`, `VRSTNI`, `zaznaj`, `Merilnik`, `Samodejna` |
+| `view/kamni.js` | 30 | ponovljiva tekstura kamnov v zemlji 1024 × 1024 iz kode (RG normala, B odtenek kamna, A pokritost). | `KAMNI`, `kamni` |
 | `view/lik.js` | 50 | sestavi kovinarja iz delov (deli.js) po drži (gib.js) in ga doda v sveženj ploščic. | `lik` |
 | `view/misijabar.js` | 57 | vrstica cilja med misijo (števec, preostale poteze, na dotik pogoja za zvezdici) in puščice ob robu zaslona za cilje zunaj kadra. | `kazala`, `MisijaBar` |
 | `view/naknadno.js` | 42 | naknadna obdelava — sij (bloom), odsev v vodi, popačenje udarnega vala in vinjeta. | `Naknadno` |
 | `view/napisi.js` | 81 | imena in zdravje nad kovinarji ter leteči napisi (HTML nad platnom: ostri pri vsaki povečavi). | `znakiStanja`, `Napisi` |
-| `view/okolje.js` | 145 | nebo, tri plasti tovarne s paralakso (risane v kodi, napis Impol iz datoteke) in voda z valovi ter krogi pljuskov. | `Okolje` |
+| `view/okolje.js` | 159 | nebo, tri plasti tovarne s paralakso (risane v kodi, napis Impol iz datoteke) in voda z valovi ter krogi pljuskov. | `Okolje` |
+| `view/okras.js` | 49 | drobno življenje na tleh (trava, rože, grmički, sneg ali ostružki in vijaki v dvoranah). | `OKRAS`, `Okras` |
 | `view/oprema.js` | 86 | dodatki na čeladi in pokali iz trgovine (samo videz) — risbe delov za atlas, izbira iz opreme profila in predogled za trgovino. | `CELADE`, `POKALI`, `opremaOd`, `deliOpreme`, `narisi`, `kapaNaPlatno` … (+2) |
 | `view/ozadja.js` | 30 | slika ozadja prizorišča (art/ozadja) z zrcaljenim ponavljanjem in paralakso; dokler se ne naloži ali ob napaki ostane rezerva iz kode. | `imaSliko`, `naloziOzadje` |
+| `view/ozracje.js` | 23 | zrak med ozadjem in terenom — poševni snopi svetlobe, počasna meglica pri tleh in topel nadih prizorišča. | `ozracje` |
 | `view/pogovor.js` | 43 | pogovor pred misijo in po njej — portret govorca iz delov lika (deli.js), ena vrstica naenkrat; dotik ali tipka naprej, »Preskoči« konča. | `portret`, `Pogovor` |
 | `view/polje.js` | 136 | iz maske terena izračuna glajen rob, globino, travo, ožganost in deleže snovi za senčilnik; po posegu samo v zadetem delu. | `KOS`, `Polje` |
 | `view/prostori.js` | 176 | rezervna ozadja prizorišč iz kode (daljna stena hale ali obzorje in srednja plast s stroji, mestom ali gozdom); slika z AI (art/ozadja) ju le … | `PROSTORI` |
@@ -250,11 +253,11 @@ Ustvarjeno iz komentarjev na vrhu modulov (138 modulov, 11609 vrstic). Preberi t
 | `view/sobabar.js` | 50 | vrstica v sobi med čakanjem — kdo igra, kdaj si na vrsti, orožje za naslednjo potezo in hitri vzkliki; na TV-ju kdo je na vrsti in kdo naslednji. | `SobaBar` |
 | `view/sum.js` | 32 | ponovljiva tekstura šuma 512 × 512 iz kode (R oblaki, G ščetkane črte, B celice, A drobno zrno). | `sum` |
 | `view/tema.js` | 20 | zatemnitev misije v temi (pravila.tema): temna plast z mehkimi krogi svetlobe okoli enot, izstrelkov in luči. | `Tema` |
-| `view/teren.js` | 120 | teren iz tekstur po kosih 256 × 256 in senčilnik (gladek rob, trava, zemlja, brušena kovina, jeklo z zakovicami, led, žareči kraterji). | `Teren` |
+| `view/teren.js` | 138 | teren iz tekstur po kosih 256 × 256 in senčilnik (gladek rob, trava, zemlja, brušena kovina, jeklo z zakovicami, led, žareči kraterji). | `Teren` |
 | `view/trakovi.js` | 19 | izris tekočih trakov — valji, vedno vidne puščice smeri in lučki; med tekom (s.trak) se guma in valji premikajo. | `trakovi` |
 | `view/ucinki.js` | 83 | delci s skupno mejo, luči (najmočnejše štiri), žarki, udarni valovi; vse nastane iz dogodkov motorja, stanja ne spreminja. | `Ucinki` |
 | `view/uvodbar.js` | 16 | okvir pod zgornjo vrstico za korake uvoda in kratka pojasnila orožij. | `UvodBar` |
-| `view/view.js` | 398 | prikaz s Three.js — sestavi okolje, teren, kovinarje, učinke in naknadno obdelavo. | `View` |
+| `view/view.js` | 404 | prikaz s Three.js — sestavi okolje, teren, kovinarje, učinke in naknadno obdelavo. | `View` |
 | `view/vozila.js` | 80 | prikaz orožij faze 10 — viličar in dron med vožnjo, virus, posodobitev, omara, pas izbrisa ter znaki okužbe, posodobitve in kopije na kovinarjih. | `vozilo`, `izstrelek`, `pas`, `namera`, `znaki`, `kopija` … (+2) |
 | `view/zgodba.js` | 85 | diapozitivi zgodbe čez cel zaslon, podelitev pokala s konfeti in zaključni napisi kampanje. | `moz`, `prizor`, `diapozitivi`, `pokal`, `podelitev`, `pokaziKonec` |
 | `view/zvok.js` | 154 | zvoki iz dogodkov motorja: vzorci Kenney (sounds/) in sintetizirani poki, izstrelek, voda, vrv; brez vzorca ostane sintetični ton. | `PRVI`, `Zvok` |

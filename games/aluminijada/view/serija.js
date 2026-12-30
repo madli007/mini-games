@@ -7,7 +7,7 @@ import { OBRAT } from '../data/obrati.js';
 export const U = {
   uPogled: { value: new THREE.Vector4(0, 0, 1, 1) }, uPx: { value: 1 }, uCas: { value: 0 }, uVeter: { value: 0 },
   uLuc: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 1, 0)) }, uLucB: { value: Array.from({ length: 4 }, () => new THREE.Vector3()) },
-  uSum: { value: null },
+  uSum: { value: null }, uDet: { value: null },
 };
 export const VERT = `uniform vec4 uPogled; varying vec2 vW;
 void main(){ vW = position.xy; gl_Position = vec4((position.xy - uPogled.xy) * uPogled.zw, 0., 1.); }`;

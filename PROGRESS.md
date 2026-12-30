@@ -4873,3 +4873,16 @@ G1 iz `POPRAVKI.md`; prenova okolja (G2) še ni narejena.
 
 ## Ni bilo preverjeno
 - Pravi telefon, šibkejša grafika, vsaka proga posebej, dirka v živo.
+
+
+# Aluminijada: prenova okolice (30. 12. 2026, slike potrjene)
+
+- **Teren** (`view/teren.js`): kamni z lomljenimi robovi iz teksture `view/kamni.js` (narejena v kodi, ~20 ms), plasti, koreninice, travne bilke, ki se zibljejo; dvorane (`tla.trava: 0`) imajo namesto gole zemlje betonski estrih. Na strmih stenah ni ne trave ne estriha.
+- **Drobno življenje** (`view/okras.js`): trava, rože, grmički, zasneženo rastje ali ostružki in vijaki. Mesta so stalna (iz karte), ob odstreljenih tleh izginejo; stanja igre se ne dotaknejo.
+- **Zrak** (`view/ozracje.js`): snopi svetlobe in meglica z barvo prizorišča (na Nizki izklopljeno). **Voda:** svetlobni prameni in lomljene lise. **Dvorišče:** stenske svetilke, cevi, vrata, lestve in opozorilne luči, platno 1,5× ostrejše.
+- Oblika terena, trki, orožja in odtisi so nespremenjeni. AI ozadja so ista.
+- Čas izrisa (izmenično proti prejšnji verziji): enak na ±0,01 ms (Visoka 0,33 ms, Srednja 0,18 ms, Nizka 0,17 ms). Pomnilnik se ob menjavi kakovosti vrne na isto.
+- Testi: `aluminijada` 277/277. Pregledana so vsa prizorišča, 11 kart z eksplozijo (4 prizori na Nizki).
+
+## Ni bilo preverjeno
+- Pravi telefon, igra v sobi in na TV-ju.
