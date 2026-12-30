@@ -1,14 +1,22 @@
 /* =====================================================================
-   HRČKOVA KROGLA — audio.js: WebAudio sintetizirani učinki in glasba v zanki.
+   HRČKOVA KROGLA — audio.js: WebAudio sintetizirani učinki in glasba v zanki
+   (posnetek iz sounds/ po temi proge; brez njega sinteza).
    ===================================================================== */
+import { createSkladbe } from '../../shared/glasba.js';
+import { skladbaZa } from './glasba.js';
+import { POSNETKI } from './sounds/index.js';
+
+const GLASBA = 0.2;                                   // glasnost posnetih skladb: 2–5 dB nad sintezo, pod učinki (izmerjeno)
 
 export class Audio {
   constructor() {
     this.ctx = null;
     this.sfx = true;
     this.music = true;
-    this.musicOn = false;
+    this.musicOn = false;                             // glasba naj igra (posnetek ali sinteza)
+    this.synthOn = false;
     this.set = 1;
+    this.rate = 1;
   }
 
   /** Ob prvi interakciji uporabnika. */
@@ -21,6 +29,9 @@ export class Audio {
       this.master = this.ctx.createGain(); this.master.gain.value = 0.7; this.master.connect(this.ctx.destination);
       this.fx = this.ctx.createGain(); this.fx.gain.value = this.sfx ? 1 : 0; this.fx.connect(this.master);
       this.mus = this.ctx.createGain(); this.mus.gain.value = this.music ? 0.22 : 0; this.mus.connect(this.master);
+      const rec = this.ctx.createGain(); rec.gain.value = GLASBA; rec.connect(this.master);
+      this.rec = createSkladbe({ ac: this.ctx, izhod: rec, seznam: POSNETKI, mapa: new URL('./sounds/', import.meta.url), obNapaki: () => { if (this.musicOn) this._synth(); } });
+      this.rec.vklopi(this.music);
       // šum za kotaljenje
       const len = this.ctx.sampleRate * 2;
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
@@ -37,7 +48,7 @@ export class Audio {
   }
 
   setSfx(on) { this.sfx = on; if (this.fx) this.fx.gain.value = on ? 1 : 0; }
-  setMusic(on) { this.music = on; if (this.mus) this.mus.gain.value = on ? 0.22 : 0; }
+  setMusic(on) { this.music = on; if (this.mus) this.mus.gain.value = on ? 0.22 : 0; this.rec?.vklopi(on); }
 
   /** Kotaljenje glede na hitrost. */
   roll(speed, grounded, surf) {
@@ -101,17 +112,29 @@ export class Audio {
     }
   }
 
-  /** Preprosta glasba v zanki (različna lestvica po sklopih). */
-  startMusic(set = 1) {
+  /** Glasba proge: posnetek po temi (theme iz proge), če ga ni ali se ne naloži, sinteza. */
+  startMusic(set = 1, theme = null) {
     this.set = set;
-    if (!this.ctx || this.musicOn) return;
+    if (!this.ctx) return;
     this.musicOn = true;
+    const id = skladbaZa(theme, set);
+    if (this.rec.manjka(id)) { this.rec.ustavi(); this._synth(); return; }
+    this._synthStop();
+    this.rec.igraj(id, { hitrost: this.rate });
+  }
+  stopMusic() { this.musicOn = false; this._synthStop(); this.rec?.ustavi(); }
+  _synthStop() { this.synthOn = false; clearTimeout(this._musT); }
+
+  /** Rezerva: preprosta glasba v zanki (različna lestvica po sklopih). */
+  _synth() {
+    if (this.synthOn) return;
+    this.synthOn = true;
     const scales = { 1: [0, 4, 7, 9, 12, 9, 7, 4], 2: [0, 3, 7, 10, 12, 10, 7, 3], 3: [0, 3, 5, 7, 10, 12, 10, 7] };
     const bass = [0, 0, 5, 5, 7, 7, 3, 5];
     const bpm = 112, step = 60 / bpm / 2;
     let n = 0, next = this.ctx.currentTime + 0.1;
     const tick = () => {
-      if (!this.musicOn || !this.ctx) return;
+      if (!this.synthOn) return;
       while (next < this.ctx.currentTime + 0.25) {
         const sc = scales[this.set] || scales[1];
         const root = 220 * (this.set === 2 ? 0.89 : this.set === 3 ? 0.84 : 1);
@@ -125,7 +148,6 @@ export class Audio {
     };
     tick();
   }
-  stopMusic() { this.musicOn = false; clearTimeout(this._musT); }
 
   _mus(freq, dur, t, type, vol) {
     const o = this.ctx.createOscillator(), g = this.ctx.createGain();

@@ -761,7 +761,7 @@ function enterPhase(phase) {
     msg(`${s.tracks.length > 1 ? `Dirka ${s.race}/${s.tracks.length}: ` : ''}${esc(T.name)}<small>${esc(T.desc)}${s.R.laps > 1 ? ` · ${s.R.laps} kroga` : ''}</small>`, 2.6);
     clearTimeout(s.countTimer);
     s.countTimer = setTimeout(() => { if (sess === s && s.phase === 'count') ui.countdown(3, { go: 'GREMO!', step: 800 }); }, Math.max(0, (s.startAt - nowS() - 2.4) * 1000));
-    audio.setTempo(124); audio.unlock(); audio.startMusic(1);
+    audio.setTempo(124); audio.unlock(); audio.startMusic(1, T.theme);
   } else if (phase === 'race') {
     msg('');
     if (nowS() - s.startAt < 1) audio.play('go');
@@ -875,7 +875,7 @@ function wireControls() {
   $('#btnMute').onclick = () => {
     const on = !(settings.sfx || settings.music);
     settings.sfx = settings.music = on; saveSettings();
-    audio.setSfx(on); audio.setMusic(on); if (on) audio.startMusic(1);
+    audio.setSfx(on); audio.setMusic(on); if (on) audio.startMusic(1, sess?.R?.T.theme);
     mute();
   };
   mute();

@@ -145,6 +145,7 @@ navodilo za Codex in vrstni red iger: `PREGLED-ZVOKA.md` (ko je igra narejena: �
 - **Obdelava** (`obdelaj`) obreže tišino, izenači glasnost, sklene zanke, stisne in izpiše opozorila; opozorila odpravi pred poslušanjem.
   Surovih WAV (11,5 MB na minuto) **nikoli v repo**. Stiskanje potrebuje ffmpeg (`winget install Gyan.FFmpeg.Essentials`; če ga na računalniku
   ni, pred namestitvijo vprašaj uporabnika); brez njega `poskus` omogoči poslušanje v lokalni igri, pred commitom pa je `obdelaj` obvezen.
+- **Predvajalnik glasbe je skupen:** `shared/glasba.js` (`createSkladbe`), svojega ne piši; `obNapaki` in `manjka(id)` vklopita rezervo iz kode.
 - **Glasba** se naloži šele, ko jo igra predvaja, ima svoje stikalo, v pomnilniku sta največ dve skladbi; zanko predvajaj z `loopStart`/`loopEnd` iz manifesta.
 - Ne naročaj glasbe v slogu znanih izvajalcev ali prepoznavnih skladb.
 - **Claude zvoka ne sliši:** izmeri, kar se da, nato vzorce pošlji uporabniku. Commit šele, ko jih posluša in potrdi. Vir v `CREDITS.md`

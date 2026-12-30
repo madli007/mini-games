@@ -30,17 +30,16 @@ export class ArenaAudio extends Audio {
   }
 
   /** Tempo glasbe (finale: hitreje). */
-  setTempo(bpm) { this.bpm = bpm; }
+  setTempo(bpm) { this.bpm = bpm; this.rate = bpm > 130 ? 1.08 : 1; this.rec?.nastavi({ hitrost: this.rate }); }
 
-  startMusic(set = 1) {
-    this.set = set;
-    if (!this.ctx || this.musicOn) return;
-    this.musicOn = true;
+  _synth() {
+    if (this.synthOn) return;
+    this.synthOn = true;
     const scale = [0, 3, 7, 10, 12, 10, 7, 5];
     const bass = [0, 0, 5, 5, 3, 3, 7, 7];
     let n = 0, next = this.ctx.currentTime + 0.1;
     const tick = () => {
-      if (!this.musicOn || !this.ctx) return;
+      if (!this.synthOn) return;
       const step = 60 / this.bpm / 2;
       while (next < this.ctx.currentTime + 0.25) {
         const root = 196;

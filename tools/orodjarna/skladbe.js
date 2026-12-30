@@ -46,7 +46,7 @@ export const GLASBA = {
   krogla: {
     vir: 'games/krogla/audio.js',
     seznam: async () => [1, 2, 3].map(n => ({ id: String(n), ime: `Sklop ${n}` })),
-    igraj: async id => { const { Audio } = await uvozi('krogla/audio.js'), a = new Audio(); a.unlock(); a.startMusic(+id); },
+    igraj: async id => { const { Audio } = await uvozi('krogla/audio.js'), a = new Audio(); a.unlock(); a.set = +id; a._synth(); },
   },
   skoki: {
     vir: 'games/skoki/audio.js',

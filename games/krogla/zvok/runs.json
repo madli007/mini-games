@@ -1,0 +1,29 @@
+[
+  {
+    "t": "2026-12-30 00:02",
+    "asked": [
+      "vrt",
+      "kuhinja",
+      "tovarna",
+      "led",
+      "nebo",
+      "arena"
+    ],
+    "done": [
+      "vrt",
+      "kuhinja",
+      "tovarna",
+      "led",
+      "nebo",
+      "arena"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 2.7,
+    "usage": {
+      "h5": 2,
+      "week": 12,
+      "reset": "2026-12-30T04:57:32.000Z"
+    }
+  }
+]

@@ -58,6 +58,7 @@ Razvojna parametra `?bot=1` (proge vozi autopilot skozi pravo zanko igre) in `?b
 | `autopilot.js` | »voznik« po točkah poti (`route`) — test rešljivosti in razvijalčev ghost |
 | `render.js` + `render/` | Three.js `0.160.0` (CDN, importmap): `looks.js` (lokacije po progah), `textures.js` (proceduralne PBR teksture), `sky.js` (nebo + IBL/PMREM), `materials.js` (dither prosojnost, plapolanje), `terrain.js` (teren, vertex AO, robovi), `objects.js` (ovire in sovražniki), `ball.js` (steklo, hrček s shell krznom), `fx.js` (delci, sled), `decor.js` (otoki in drug okras), `props.js` (okolica prog: predmeti ob robu, nosilci, predmeti v daljavi, tla, kulise – po lokaciji), `models.js` (modeli Kenney po lokacijah, gl. `CREDITS.md`; pripravi jih `tools/krogla-models.mjs`), `post.js` (bloom, AO, SMAA/FXAA, barvna korekcija, tilt-shift) |
 | `input.js`, `audio.js` | vhod (tipke, miška, palica, nagib) · WebAudio učinki in glasba |
+| `glasba.js`, `zvok/`, `sounds/` | katera skladba igra pri kateri temi · seznam in prompti AI skladb · šest skladb (igrajo tudi v Hrčkovi dirki in Rušilcu); brez datoteke igra sinteza |
 | `balance.js` | merjenje težavnosti (zašumljen autopilot, gostota nevarnosti) in rezerve ure pokalov |
 | `levels/cups.json` | turnirji (pokali) — format v »Kako dodati turnir« |
 | `secrets.js` | skrite ključavnice (Neon, Nebo), ki odklenejo skrivni areni v Rušilcu (`../rusilec/`); zunaj fizike in JSON-a prog |

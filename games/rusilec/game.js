@@ -826,7 +826,7 @@ function enterPhase() {
       msg(`Runda ${s.round}/${s.cfg.rounds}: ${esc(A?.name || '')}<small>${esc(A?.desc || '')}</small>`, 2);
       setTimeout(() => { if (sess === s && s.phase === 'count') ui.countdown(3, { go: 'RUŠI!', step: 700 }); }, Math.max(0, s.left * 1000 - 2800));
       audio.setTempo(118);
-      audio.unlock(); audio.startMusic(1);
+      audio.unlock(); audio.startMusic(1, A?.theme);
     }
   } else if (s.phase === 'round') {
     s.finale = false;
@@ -988,7 +988,7 @@ function ensureEngine() {
   $('#btnMute').onclick = () => {
     const on = !(settings.sfx || settings.music);
     settings.sfx = settings.music = on; saveSettings();
-    audio.setSfx(on); audio.setMusic(on); if (on) audio.startMusic(1);
+    audio.setSfx(on); audio.setMusic(on); if (on) audio.startMusic(1, sess?.arena?.theme);
     $('#btnMute').textContent = on ? '🔊' : '🔇';
   };
   $('#btnMute').textContent = settings.sfx || settings.music ? '🔊' : '🔇';

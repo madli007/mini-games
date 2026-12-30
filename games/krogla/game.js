@@ -929,7 +929,7 @@ function ensureEngine() {
   $('#btnMute').onclick = () => {
     const on = !(settings.sfx || settings.music);
     settings.sfx = settings.music = on; saveSettings();
-    audio.setSfx(on); audio.setMusic(on); if (on) audio.startMusic(play?.L.set || 1);
+    audio.setSfx(on); audio.setMusic(on); if (on) audio.startMusic(play?.L.set || 1, play?.L.theme);
     $('#btnMute').textContent = on ? '🔊' : '🔇';
   };
   $('#btnR').onclick = () => pressR();
@@ -1321,7 +1321,7 @@ async function startLevel() {
   ban.querySelector('h2').textContent = base.name + (mode.mirror ? ' 🪞' : '');
   ban.querySelector('p span').textContent = base.desc || '';
   ban.classList.remove('mg-hidden');
-  audio.startMusic(base.set);
+  audio.startMusic(base.set, base.theme);
   hud();
   await sleep(1300);
   if (my !== token) return;

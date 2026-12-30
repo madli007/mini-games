@@ -21,3 +21,9 @@ export const THEMES = {
   nebo: { sky: ['#0a1f5c', '#ffd0f0'], fog: '#5a6fb0', floor: '#ffffff', side: '#9aa8e0', edge: '#ffd23f', accent: '#ff4fd8', wall: '#a78bfa' },
   nemogoce: { sky: ['#000000', '#ff3b5c'], fog: '#1a0000', floor: '#ffd23f', side: '#5a3a00', edge: '#ff3b5c', accent: '#4de1ff', wall: '#ff3b5c' },
 };
+
+/** Id teme iz objekta barv v progi (nebo je pri vsaki temi drugačno in ga prebarvane proge obdržijo) ali null. */
+export function themeId(theme) {
+  if (typeof theme === 'string') return Object.hasOwn(THEMES, theme) ? theme : null;
+  const n = String(theme?.sky); return Object.keys(THEMES).find(k => String(THEMES[k].sky) === n) || null;
+}

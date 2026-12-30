@@ -91,6 +91,7 @@ import { laneWarsKampanjaTests } from './lane-wars-kampanja.js';
 import { laneWarsDrevoTests } from './lane-wars-drevo.js';
 import { laneWarsDvobojTests } from './lane-wars-dvoboj.js';
 import { laneWarsZvokTests } from './lane-wars-zvok.js';
+import { kroglaGlasbaTests } from './krogla-glasba.js';
 import { laneWarsVodicTests } from './lane-wars-vodic.js';
 import { orodjarnaTests } from './orodjarna.js';
 import { arkanaTests } from './arkana.js';
@@ -1792,6 +1793,7 @@ laneWarsKampanjaTests(test, { eq, ok });
 laneWarsDrevoTests(test, { eq, ok });
 laneWarsDvobojTests(test, { eq, ok });
 laneWarsZvokTests(test, { eq, ok });
+kroglaGlasbaTests(test, { eq, ok });
 laneWarsVodicTests(test, { eq, ok });
 orodjarnaTests(test, { eq, ok });
 /* ------------------------------------------------------- Kazino (tests/kazino.js) */
