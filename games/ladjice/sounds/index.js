@@ -4,7 +4,7 @@
 export const POSNETKI = {
   'crate': { f: 'crate.ogg', v: 'dd8bd54c', s: 0.85 },
   'decoy': { f: 'decoy.ogg', v: 'caedbfb5', s: 0.6 },
-  'dvoboj': { f: 'dvoboj.ogg', v: '7452c25f', s: 63.01, zanka: [0.05529, 62.96529] },
+  'dvoboj': { f: 'dvoboj.ogg', v: 'a2d13a63', s: 62.48, zanka: [0.04462, 62.42963] },
   'emp': { f: 'emp.ogg', v: '127f970a', s: 1 },
   'hit': { f: 'hit.ogg', v: '53db6882', s: 0.85 },
   'lose': { f: 'lose.ogg', v: '8da2e9dd', s: 2.8 },

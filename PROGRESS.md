@@ -4695,3 +4695,20 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 ## Ni bilo preverjeno
 - Pravi finale Rušilca, soba z več igralci, pravi telefon.
+
+---
+
+# Skoki, Ladjice, Motorist — AI zvok (30. 12. 2026, commiti `244cfdf`, `2d5cf2e`, `0c69c9f`)
+
+**Posnetki čakajo na potrditev uporabnika po poslušanju** (`node tools/zvok.mjs review <igra> <id> ok`).
+
+- **Skoki:** 13 posnetkov (1,3 MB): glasba v meniju, zanke vetra, smuči in publike (višina in glasnost po hitrosti), 9 učinkov. Ob padcu publika vzdihne. Brez datotek igra sinteza.
+- **Ladjice:** 17 posnetkov (1,4 MB): glasba dvoboja, morje, 15 učinkov. Zvok je iz `fx.js` preseljen v `audio.js`; stikali za glasbo in zvok sta tudi med igro in na TV-ju. Brez datotek igrajo učinki iz sinteze, glasbe in morja ni. Zanka dvoboja je po združitvi popravljena na 26 taktov.
+- **Motorist:** 6 skladb po temah (3,9 MB) med vožnjo in v urejevalniku, gumb 🎵 in nastavitev. Motor ostane iz sinteze, brez posnetka je tišina.
+
+## Preverjanja
+- Testi po združitvi: `ladjice skoki motorist zvok skupna orodjarna krogla` 165/165. Vseh testov nisem poganjal.
+- Brskalnik `?offline=1` (vsaka igra na svoji veji): cel skok z botom, dvoboj Ladjic v dveh zavihkih, vožnja in urejevalnik Motorista, rezerva ob manjkajočih datotekah.
+
+## Ni bilo preverjeno
+- Pravi telefon, TV pogled Ladjic, tekma skokov z več igralci, turnir in dirka v živo pri Motoristu.

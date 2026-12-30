@@ -18,7 +18,7 @@ Ustvari: `node tools/zvok.mjs status ladjice` (ne urejaj ročno). Potek: CLAUDE.
 
 | id | ime | vrsta | stanje | s | LUFS | KB | opomba |
 |---|---|---|---|---:|---:|---:|---|
-| `dvoboj` | Dvoboj | glasba | 👂 za poslušanje | 63.01 | -20 | 713 |  |
+| `dvoboj` | Dvoboj | glasba | 👂 za poslušanje | 62.48 | -20 | 706 |  |
 
 ## Ambient
 
