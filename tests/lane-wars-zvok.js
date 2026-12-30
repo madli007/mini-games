@@ -71,7 +71,7 @@ export function laneWarsZvokTests(test, { eq, ok }) {
     const pos = { a: { f: 'a.ogg', v: '1', s: 60, zanka: [0.05, 60.05] }, b: { f: 'b.ogg', v: '2', s: 0.4 } }, rev = { a: { s: 'ok', v: '1' }, b: { s: 'popravi', v: '2' } };
     eq(['a', 'b', 'c'].map((id) => stanje(id, pos, new Set(), rev)), ['ok', 'popravi', 'manjka']); eq(stanje('c', pos, new Set(['c']), rev), 'surov'); eq(stanje('a', { a: { v: '9' } }, new Set(), rev), 'pregled'); eq(naslednji(items, pos, new Set(), rev).map((i) => i.id), ['b', 'c']);
     const js = manifestJs(pos, c); ok(js.includes("'a': { f: 'a.ogg', v: '1', s: 60, zanka: [0.05, 60.05] }")); ok(statusMd(c, items, pos, new Set(), rev).includes('✅ ok 1'));
-    const w = opozorila(items, { a: { lufs: -20, skok: 0.1, spoj: -20 }, b: { lufs: -16, tisina: 30 }, c: { lufs: -10, tisina: 0 } }, { a: 1000, b: 5 }, c); eq(w.length, 5, w.join(' | '));
+    const w = opozorila(items, { a: { lufs: -20, skok: 0.1, spoj: -20 }, b: { lufs: -16, tisina: 30 }, c: { lufs: -10, tisina: 0, surov: -52 } }, { a: 1000, b: 5 }, c); eq(w.length, 6, w.join(' | '));
   });
   test('zvok: učinek od surovega posnetka do meritev ustreza merilom', () => {
     const it = { id: 'x', vrsta: 'ucinek', najvec: 0.4 }, r = obdelaj(it, sig(1, (t) => (t < 0.12 ? 0 : 0.2 * Math.exp(-(t - 0.12) * 6) * Math.sin(2 * Math.PI * 500 * t))), cfg), m = izmeri(it, r.z); eq(r.z.ch.length, 1, 'mono'); ok(m.tisina <= 10 && m.s <= 0.41 && blizu(m.lufs, cfg.cilj.ucinek, 0.5) && db(m.vrh) <= -1.3, JSON.stringify(m));

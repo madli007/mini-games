@@ -22,7 +22,7 @@
 import { LIMIT_RE, usageText, zazeniCodex, porabaOd } from './lib/codex.mjs';
 import { beriWav, pisiWav, obrezi, izenaci, mono, zanka, spoj, premakniSpoj, glasnost, glasnostUcinka, tisina, vrh, db } from './lib/pcm.mjs';
 
-export const MEJE = { tisina: 10, skok: 0.02, glasba: 2, ucinki: 3 };
+export const MEJE = { tisina: 10, skok: 0.02, glasba: 2, ucinki: 3, surov: -35 };
 const VRSTE = { glasba: 'glasba', ucinek: 'učinek' };
 
 /** Navodilo za Codex za skupino posnetkov (preizkušeno 27. 12. 2026, PREGLED-ZVOKA.md). */
@@ -57,10 +57,10 @@ export function naslednji(items, posnetki, surovi, review, n = 8) {
 export function obdelaj(it, surov, cfg) {
   if (it.vrsta === 'glasba') {
     const l = zanka(surov, it.zanka), z = izenaci(l.z, cfg.cilj.glasba, glasnost);
-    return { z, od: l.od, do: l.do };
+    return { z, surov: db(vrh(surov)), od: l.od, do: l.do };
   }
   const z = obrezi(it.stereo ? surov : mono(surov), { najvec: it.najvec, prag: it.prag, bledi: it.bledi ?? Math.min(0.25, (it.najvec || 1) * 0.2) });
-  return { z: izenaci(z, it.cilj ?? cfg.cilj.ucinek, glasnostUcinka) };
+  return { z: izenaci(z, it.cilj ?? cfg.cilj.ucinek, glasnostUcinka), surov: db(vrh(surov)) };
 }
 const na = (x, n = 1) => +x.toFixed(n);
 /** Meritve končnega zvoka (po možnosti po stiskanju). */
@@ -86,6 +86,7 @@ export function opozorila(items, meritve, kb, cfg) {
   for (const it of items) {
     const m = meritve[it.id]; if (!m) continue;
     if (m.tisina > MEJE.tisina) out.push(`${it.id}: ${m.tisina} ms tišine na začetku`);
+    if (m.surov < MEJE.surov) out.push(`${it.id}: surov posnetek je skoraj tišina (vrh ${m.surov} dB), naroči znova`);
     if (m.skok > MEJE.skok) out.push(`${it.id}: skok na spoju ${m.skok}`);
     if (m.spoj < -12) out.push(`${it.id}: na spoju zanke je tišje (${m.spoj} dB)`);
     if (kb[it.id] > cfg.najvecKB[it.vrsta]) out.push(`${it.id}: ${Math.round(kb[it.id])} KB (več kot ${cfg.najvecKB[it.vrsta]})`);
@@ -153,7 +154,7 @@ export async function cli([cmd, game, ...rest]) {
       let r; try { r = obdelaj(it, beriWav(await fs.readFile(path.join(sur, it.id + '.wav'))), cfg); } catch (e) { console.warn(`⚠ ${it.id}: ${e.message}`); continue; }
       const wav = path.join(obd, it.id + '.wav'), ogg = path.join(sounds, it.id + '.ogg'); await fs.writeFile(wav, pisiWav(r.z));
       const z = stisk ? stisni(it, wav, ogg) : r.z; if (r.do) [r.od, r.do] = premakniSpoj(z, r.od, r.do);
-      const m = tu[it.id] = { ...izmeri(it, z, r.od, r.do), ...(r.do && { zanka: [r.od, r.do].map((x) => na(x, 5)) }), ...(stisk && { kb: Math.round((await fs.stat(ogg)).size / 1024) }) };
+      const m = tu[it.id] = { ...izmeri(it, z, r.od, r.do), surov: na(r.surov), ...(r.do && { zanka: [r.od, r.do].map((x) => na(x, 5)) }), ...(stisk && { kb: Math.round((await fs.stat(ogg)).size / 1024) }) };
       if (stisk) mer[it.id] = m;
       console.log(`${it.id.padEnd(16)} ${Object.entries(m).filter(([k]) => k !== 'zanka').map(([k, v]) => `${k} ${v}`).join(' · ')}`);
     }

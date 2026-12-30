@@ -115,8 +115,8 @@ export function drawMenu(el, { progress, run, test, settings, guest = false, dai
       <li class="oh-keys">Tipke: 1–4 stekla (Shift + številka zloži drugo), puščice in Enter ključavnica, P pripni, B beležka, N namig, K pokaži ostalim, Esc nazaj.</li></ul></section>
     <section class="mg-card"><h2>Nastavitve</h2>
       <label class="mg-check"><input type="checkbox" data-set="sound" ${settings.muted ? '' : 'checked'}> Zvok</label>
-      <label class="mg-check"><input type="checkbox" data-set="music" ${settings.music ? 'checked' : ''}> Glasba</label>
-      <label class="mg-check"><input type="checkbox" data-set="musicTeam" ${settings.musicTeam ? 'checked' : ''}> Glasba tudi v skupni igri</label>
+      <label class="mg-check"><input type="checkbox" data-set="music" ${settings.music ? 'checked' : ''}> Glasba in ambient</label>
+      <label class="mg-check"><input type="checkbox" data-set="musicTeam" ${settings.musicTeam ? 'checked' : ''}> Glasba in ambient tudi v skupni igri</label>
       <label class="oh-vol">Glasnost glasbe <input type="range" min="0" max="100" step="5" data-set="musicVol" value="${Math.round(settings.musicVol * 100)}"></label>
       <label class="mg-check"><input type="checkbox" data-set="calm" ${settings.calm ? 'checked' : ''}> Manj gibanja</label></section>`;
 }

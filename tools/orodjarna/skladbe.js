@@ -36,7 +36,7 @@ export const GLASBA = {
   'optikova-hisa': {
     vir: 'games/optikova-hisa/view/music.js',
     seznam: async () => [1, 2, 3].map(n => ({ id: String(n), ime: `Poglavje ${n}` })),
-    igraj: async id => { const S = await uvozi('optikova-hisa/view/sound.js'), M = await uvozi('optikova-hisa/view/music.js'); S.unlock(); M.set({ enabled: true, vol: 0.8 }); M.play(+id); },
+    igraj: async id => { const S = await uvozi('optikova-hisa/view/sound.js'), M = await uvozi('optikova-hisa/view/music.js'); S.unlock(); M.synthOnly(); M.set({ enabled: true, vol: 0.8 }); M.play(+id); },
   },
   'vrazja-gostilna': {
     vir: 'games/vrazja-gostilna/view/music.js',

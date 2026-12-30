@@ -76,6 +76,8 @@ Skupna igra: `?room=KODA` pridružitev, `&zamik=120&izguba=5` umetna zakasnitev 
 - **Lestvica** ima samo dnevna soba (`seed` = datum, sekunde z minuto na namig, manj je bolje).
 - **Trgovina:** slot `drzalo` (`shared/cosmetics.js`) spremeni barvo okvirja gumbov s stekli in roba zaslona (`dress()` v `game.js`, spremenljivke `--rim*`).
 - **Glasba** (`view/music.js`) je sinteza brez datotek: tri podlage po poglavjih, svoje stikalo in glasnost, v skupni igri privzeto izklopljena; med zvoki, ki jih je treba poslušati, se utiša.
+- **Ambient** (AI posnetki v `sounds/index.js`, seznam `zvok/zvok.config.js`, `tools/zvok.mjs`): hiša, klet, zimski vrt; teče pod glasbo na istem stikalu in se utiša z njo. `ambientOf` ga izbere po poglavju, `SOBE` so izjeme.
+  Ne sme vsebovati zvoncev, ur, klikov ali korakov, ker bi jih igralec imel za namig. Brez posnetka v kleti teče voda iz kode.
 - **Slike** (`art/`, `node tools/art.mjs … optikova-hisa`): tri poglavja in trije konci. Brez slike ostane okno brez nje. ⚠️ `art.config.js` in slike `zadnja-*` izdajo konce.
 - **Nedosegljiv CDN:** `index.html` naloži `game.js` dinamično in ob napaki pokaže sporočilo z gumbom »Poskusi znova«.
 
@@ -84,7 +86,7 @@ Trgovina (šest predmetov `optikova-hisa-drzalo-*`) je vpisana v pravo bazo; nal
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (98 modulov, 9194 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (98 modulov, 9205 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs optikova-hisa`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -161,7 +163,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (98 modulov, 9194 vrstic). Preberi to,
 | `view/locks/switches.js` | 43 | ključavnica switches: vrsta vzvodov ali drugih delov z dvema legama (make), npr. | `levers` |
 | `view/locks/touch.js` | 33 | ključavnica order kot stvari, razporejene po ploskvi: dotakneš se jih po vrsti, na vsaki dotaknjeni ostane topel odtis. | `touch` |
 | `view/locks/wheels.js` | 150 | ključavnica wheels: kolesca z znaki (drums) in številčnica s kazalcema (dial, eno kolo s 144 legami). | `spinner`, `arrows`, `picker`, `drums`, `handAngles`, `clockFace` … (+2) |
-| `view/music.js` | 78 | tiha glasbena podlaga za vsako poglavje, sinteza v zanki (1 tiktakanje in godala, 2 voda v kleti, 3 kot prvo, a toplejše). | `THEMES`, `play`, `set`, `status` |
+| `view/music.js` | 89 | tiha glasbena podlaga za vsako poglavje, sinteza v zanki (1 tiktakanje in godala, 2 voda v kleti, 3 kot prvo, a toplejše), pod njo ambient sobe … | `THEMES`, `ambientOf`, `play`, `synthOnly`, `set`, `status` |
 | `view/play.js` | 378 | ena odigrana soba: dejanja gredo v motor, dogodki v prikaz in zvok; vodi čas, pogled, leče in zanko izrisa. | `modalOpen`, `createPlayer` |
 | `view/prints.js` | 27 | dlan in prstna odtisa (vrtinec, zanka); isti risbi sta na ročajih, na listku in na igralčevi roki. | `hand`, `TIPS`, `fingerprint` |
 | `view/props.js` | 128 | predmeti za vzdušje, ki niso del ugank, so pa v lečah zanimivi (peč, miš, mačka, sledi, lobanja, pajčevina), in ljudje iz leta 1974. | `createProps` |
@@ -188,7 +190,8 @@ Ustvarjeno iz komentarjev na vrhu modulov (98 modulov, 9194 vrstic). Preberi to,
 | `view/symbols.js` | 58 | znaki in oblike na 100 × 100: stekla in okvirji (Trgovina), predmeti otrok in tovori vlakca (Otroška soba), posode (Temnica), znaki kotla … | `drawSymbol`, `drawFrame` |
 | `view/toys.js` | 54 | igrače iz delov (v škatli jih pokaže rentgen, na polici leto 1974) in lesena lokomotiva z vagoni. | `toy`, `engine`, `wagon`, `windKey` |
 
-**Testi:** `tests/optikova-hisa-net.js`, `tests/optikova-hisa.js` (`node tests/run-node.mjs optikova-hisa`).
+**Podatki:** `zvok/` (3 JSON).
+**Testi:** `tests/optikova-hisa-net.js`, `tests/optikova-hisa-zvok.js`, `tests/optikova-hisa.js` (`node tests/run-node.mjs optikova-hisa`).
 **Orodja:** `tools/optikova-hisa-delitev.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->
 

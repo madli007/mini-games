@@ -129,6 +129,7 @@ import { vrazjaGostilnaPultTests } from './vrazja-gostilna-pult.js';
 import { vrazjaGostilnaZvokTests } from './vrazja-gostilna-zvok.js';
 import { optikovaHisaTests } from './optikova-hisa.js';
 import { optikovaHisaNetTests } from './optikova-hisa-net.js';
+import { optikovaHisaZvokTests } from './optikova-hisa-zvok.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -1845,6 +1846,7 @@ vrazjaGostilnaNagradeTests(test, { eq, ok });
 /* Optikova hiša (tests/optikova-hisa.js) */
 optikovaHisaTests(test, { eq, ok });
 optikovaHisaNetTests(test, { eq, ok });
+optikovaHisaZvokTests(test, { eq, ok });
 
 /**
  * Zaženi vse teste.

@@ -1,6 +1,9 @@
-/* OPTIKOVA HIŠA — music.js: tiha glasbena podlaga za vsako poglavje, sinteza v zanki (1 tiktakanje in godala, 2 voda v kleti, 3 kot prvo, a toplejše).
+/* OPTIKOVA HIŠA — music.js: tiha glasbena podlaga za vsako poglavje, sinteza v zanki (1 tiktakanje in godala, 2 voda v kleti, 3 kot prvo, a toplejše),
+   pod njo ambient sobe (AI posnetki iz sounds/); če posnetka ni, v kleti teče voda iz kode.
    Teče skozi isti AudioContext kot zvoki (sound.js), z lastno glasnostjo; med zvonci in melodijami se utiša. */
 import * as sound from './sound.js';
+import { createSkladbe } from '../../../shared/glasba.js';
+import { POSNETKI } from '../sounds/index.js';
 
 const hz = m => 440 * 2 ** ((m - 69) / 12), AHEAD = 1.2, FADE = 1.6;
 /** Akordi kot številke MIDI, `bar` sekund vsak; tick: razmik tiktakanja, water: voda namesto ure. */
@@ -9,10 +12,14 @@ export const THEMES = {
   2: { bar: 10, water: true, cut: 520, gain: 0.06, chords: [[38, 50, 57], [36, 48, 55], [34, 50, 53], [33, 45, 52]] },
   3: { bar: 8, tick: 1.25, cut: 1300, gain: 0.05, chords: [[48, 55, 64, 67], [45, 57, 60, 67], [41, 57, 60, 65], [43, 55, 59, 65]] },
 };
+/** Ambient po poglavjih in izjeme po sobah; glasnost glede na podlago. */
+const AMBIENT = { 1: 'hisa', 2: 'klet', 3: 'hisa' }, SOBE = { vrt: 'vrt', observatorij: 'vrt' }, GLASNOST = { hisa: 0.45, klet: 0.4, vrt: 0.65 };
+export const ambientOf = (chapter, room) => SOBE[room] || AMBIENT[chapter] || null;
 /** Zvoki, med katerimi mora biti tišina (sekunde). */
 const HUSH = { bell: 1.6, static: 1.2, tuned: 2, whistle: 1.2, chapter: 6, chapter2: 6, endLoop: 7, endBreak: 7, endOpen: 7, end: 2.5, good: 0.8, whole: 2 };
 
 let ctx = null, out = null, duckG = null, theme = null, T = null, next = 0, step = 0, tickAt = 0, tock = false, timer = 0, water = null, noise = null, on = false, volume = 0.6;
+let room = null, tape = null, tapeG = null, recorded = true;
 const level = () => (volume * volume * 1.6);
 
 function ready() {
@@ -45,16 +52,19 @@ function flow() {
 }
 function pump() {
   if (!T || !ready()) return;
-  if (T.water && !water) water = flow();
+  if (!tape && recorded) { tapeG = ctx.createGain(); tapeG.connect(ctx.destination); tape = createSkladbe({ ac: ctx, izhod: tapeG, seznam: POSNETKI, mapa: new URL('../sounds/', import.meta.url), preliv: 2 }); }
+  const amb = ambientOf(theme, room), real = !!tape && !tape.manjka(amb);
+  if (real) tape.igraj(amb, { glasnost: Math.min(1, level() * GLASNOST[amb]) }); else tape?.ustavi();
+  if (T.water && !real && !water) water = flow();
   const now = ctx.currentTime;
   if (next < now - 1) { next = now + 0.1; tickAt = next; }                       // po premoru (skrita stran) se zanka začne sveže
   while (next < now + AHEAD) { chord(T.chords[step++ % T.chords.length], next); next += T.bar; }
-  while (tickAt < now + AHEAD) { if (T.tick) tick(tickAt); else drop(tickAt); tickAt += T.tick || 1.5 + Math.random() * 3.5; }
+  while (tickAt < now + AHEAD) { if (T.tick) tick(tickAt); else if (!real) drop(tickAt); tickAt += T.tick || 1.5 + Math.random() * 3.5; }
 }
 const fade = (to, s = FADE) => { if (!out) return; const p = out.gain, t = ctx.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(to, t, s / 4); };
-function halt() { clearInterval(timer); timer = 0; if (out) { const old = out, w = water; fade(0, 1); setTimeout(() => { w?.stop(); old.disconnect(); }, 1500); } out = null; water = null; T = null; }
+function halt() { clearInterval(timer); timer = 0; tape?.ustavi(); if (out) { const old = out, w = water; fade(0, 1); setTimeout(() => { w?.stop(); old.disconnect(); }, 1500); } out = null; water = null; T = null; }
 function update() {
-  const want = on && theme && !document.hidden && !sound.isMuted() ? THEMES[theme] : null;
+  const want = on && theme && !globalThis.document?.hidden && !sound.isMuted() ? THEMES[theme] : null;
   if (want === T) { if (T) fade(level()); return; }
   if (T) halt();
   if (!want) return;
@@ -62,16 +72,17 @@ function update() {
   const beat = () => { pump(); if (out) fade(level()); };                          // zvok se odklene šele z dotikom, zato vsakič znova
   timer = setInterval(beat, 400); beat();
 }
-document.addEventListener('visibilitychange', update);
+globalThis.document?.addEventListener('visibilitychange', update);
 sound.onPlay(name => {
   const s = HUSH[name];
   if (!s || !duckG) return;
-  const p = duckG.gain, t = ctx.currentTime;
-  p.cancelScheduledValues(t); p.setTargetAtTime(0.06, t, 0.05); p.setTargetAtTime(1, t + s, 0.5);
+  for (const g of [duckG, tapeG]) if (g) { const p = g.gain, t = ctx.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(0.06, t, 0.05); p.setTargetAtTime(1, t + s, 0.5); }
 });
 
-/** Podlaga poglavja 1–3 ali null (tišina). */
-export function play(id) { theme = id; update(); }
+/** Podlaga poglavja 1–3 ali null (tišina); soba izbere ambient. */
+export function play(id, soba = null) { theme = id; room = soba; update(); }
+/** Samo podlaga iz kode (Orodjarna). */
+export const synthOnly = () => { recorded = false; };
 export function set({ enabled, vol }) { on = !!enabled; volume = Math.min(1, Math.max(0, vol)); update(); }
 /** Za preizkus: kaj zdaj teče. */
-export const status = () => ({ theme: T ? theme : null, level: out ? +out.gain.value.toFixed(4) : 0, duck: duckG ? +duckG.gain.value.toFixed(2) : 1 });
+export const status = () => ({ theme: T ? theme : null, level: out ? +out.gain.value.toFixed(4) : 0, duck: duckG ? +duckG.gain.value.toFixed(2) : 1, ambient: tape?.igra || null });

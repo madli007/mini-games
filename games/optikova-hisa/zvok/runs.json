@@ -1,0 +1,78 @@
+[
+  {
+    "t": "2026-12-30 11:41",
+    "asked": [
+      "hisa",
+      "klet",
+      "vrt"
+    ],
+    "done": [
+      "hisa",
+      "klet",
+      "vrt"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 1.6,
+    "usage": {
+      "h5": 7,
+      "week": 1,
+      "reset": "2026-12-30T15:53:43.000Z"
+    }
+  },
+  {
+    "t": "2026-12-30 11:43",
+    "asked": [
+      "hisa",
+      "klet",
+      "vrt"
+    ],
+    "done": [
+      "hisa",
+      "klet",
+      "vrt"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 1.3,
+    "usage": {
+      "h5": 8,
+      "week": 1,
+      "reset": "2026-12-30T15:53:43.000Z"
+    }
+  },
+  {
+    "t": "2026-12-30 11:48",
+    "asked": [
+      "hisa"
+    ],
+    "done": [
+      "hisa"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 0.9,
+    "usage": {
+      "h5": 9,
+      "week": 1,
+      "reset": "2026-12-30T15:53:43.000Z"
+    }
+  },
+  {
+    "t": "2026-12-30 11:49",
+    "asked": [
+      "klet"
+    ],
+    "done": [
+      "klet"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 1,
+    "usage": {
+      "h5": 10,
+      "week": 2,
+      "reset": "2026-12-30T15:53:43.000Z"
+    }
+  }
+]

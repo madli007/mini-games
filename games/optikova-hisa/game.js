@@ -212,7 +212,7 @@ async function openRoom(id, state, ms, net = null, tour = null, as = tour ? 'obi
     player.start(tour?.room || ROOMS[id], build, typeof state === 'function' ? state() : state, ms, net, tour);
     gone = !!net || !!tour || mode === 'vaja';
     $('load').hidden = true;
-    apply(); music.play(chapterOf(id) || 1);
+    apply(); music.play(chapterOf(id) || 1, id);
     return true;
   } catch (e) {
     console.error(e); $('load').hidden = true; menu();
