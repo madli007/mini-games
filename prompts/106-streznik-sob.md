@@ -94,6 +94,15 @@ preklop že odprte sobe na drugo pot, plačljiv paket Cloudflare.
 6. **Druga vrsta igre:** Rušilec ali Dirka v 3 zavihkih, nato še ena potezna s `setState` (npr. Ladjice) in stranske sobe (Arkana večer).
 7. **Vklop:** potreben je push, zato vprašaj. Uporabnik preizkusi na dveh napravah v različnih omrežjih (Wi-Fi in mobilni podatki). Do potrditve je stanje 🟡 in
    seznam prazen. Nato najprej Lane wars, zatem Rušilec in Dirka, na koncu ostale.
+8. **Neobvezno: samodejna objava strežnika (Workers Builds).** Šele ko strežnik v živo deluje stabilno in uporabnik to želi; do takrat objavljaj z Wranglerjem.
+   - Uporabnik v nadzorni plošči Cloudflare pri obstoječem Workerju odpre Settings → Builds → Connect in poveže repo. Če GitHub ponudi izbiro, naj dovoli
+     samo `mini-games`. Ime Workerja se mora ujemati z `name` v `wrangler.jsonc`.
+   - Nastavitve: korenska mapa `server/sobe`, produkcijska veja `main`, »build watch paths« samo za `server/sobe`, da push igre strežnika ne objavi. Obliko zapisa
+     poti, privzeti ukaz za objavo in dovoljenja za GitHub preveri v dokumentaciji. Brezplačno je 3.000 minut gradnje na mesec (preverjeno 30. 12. 2026).
+   - Push spremembe v `server/sobe` je odtlej takojšnja objava v živo. Zapiši v `CLAUDE.md` in pred takim pushom uporabnika na to opozori; testi `sobe` morajo prej uspeti.
+   - Stran in strežnik se ne objavita hkrati: nov strežnik mora nekaj časa podpirati tudi prejšnjo različico protokola (`v` v `auth`).
+   - Preveri: push izven `server/sobe` ne sproži gradnje, push v njej jo, odprta soba objavo preživi. V `server/sobe/README.md` opiši še vrnitev na prejšnjo različico.
+   - Ta korak ni pogoj za ✅.
 
 ## Merilo
 - V sobi `'cf'` gre prek Supabase Realtime 0 sporočil in 0 povezav.
