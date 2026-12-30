@@ -145,6 +145,7 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
   neonska okna, premikajoče se morje oblakov. Prenese se v Rušilec, Dirko in Frnikole; Motorist ima svojo okolico (`games/motorist/scenery.js`) in ostane nespremenjen.
 - ✅ **G5. Motorist.** *Narejeno 30. 12. 2026, slike potrjene, manjka preizkus na telefonu:* `games/motorist/okolica.js` (tla, gore, mesti, drevesa, drobir, meglice) ter nova vozna površina in prerez zemlje pod progo.
 - ✅ **G6. Aluminijada.** *Narejeno 30. 12. 2026, slike potrjene, manjka preizkus na telefonu:* kamni in korenine v zemlji, travne bilke, betonska tla v dvoranah, rastlinje in ostružki (`view/okras.js`), snopi svetlobe in meglica (`view/ozracje.js`), voda in dvoriščna tovarna.
+- ✅ **G8. Skakalec v Skokih.** *Narejeno 30. 12. 2026, slike potrjene, manjka preizkus na telefonu:* gladko telo in risan dres (`games/skoki/render/telo.js`), čelada, čevlji in smuči (`oprema.js`).
 - ✅ **G7. Optikova hiša.** *Narejeno 30. 12. 2026, slike potrjene, manjka preizkus na telefonu:* risane snovi in podstavek makete (`view/snovi.js`), senčenje v kotih in sij svetil (`view/lenses.js`), novi naslanjači, peč in halje.
 
 ## Za prompte z Opus 5.6

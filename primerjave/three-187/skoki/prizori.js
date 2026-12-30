@@ -8,6 +8,8 @@ export const PRIZORI = [
   { id: 'noc', ime: 'Reflektor, pristanek ponoči', hill: 'reflektor', faza: 'out', cas: 0.6 },
   { id: 'iztek', ime: 'Zakopane, iztek pred publiko', hill: 'zakopane', faza: 'out', cas: 2.4 },
   { id: 'panorama', ime: 'Garmisch, kamera ob doskočišču', hill: 'garmisch', faza: 'air', cas: 2.4, cam: 'below' },
+  { id: 'skakalec-let', ime: 'Skakalec od blizu, let', hill: 'garmisch', faza: 'air', cas: 1.6, blizu: [1.4, 1.5, 4.2, 0.45, 0.55, 0, 30] },
+  { id: 'skakalec-telemark', ime: 'Skakalec od blizu, telemark', hill: 'garmisch', faza: 'out', cas: 0.5, blizu: [2.9, 1.5, 3.2, 0.1, 0.65, 0, 32] },
   { id: 'telefon', ime: 'Bistra na telefonu, let', hill: 'bistra', faza: 'air', cas: 1.3, w: 375, h: 812, ratio: 2 },
 ];
 export const url = () => 'games/skoki/index.html?offline=1&test=1';
@@ -36,6 +38,7 @@ export async function postavi(w, p, kakovost) {
   s = 12345; r.time = 10;
   const rep = hist.slice(-240); while (rep.length < 240) rep.unshift(rep[0]);
   rep.forEach((v, i) => { if (i % 2) r.frame(1 / 60, { me: { ...v, snap: i < 2 }, ghosts: [], cam: p.cam }); });
+  if (p.blizu) { const v = rep.at(-1), [x, y, z, a, b, c, f] = p.blizu; r.cam.pos.set(v.x + x, v.y + y, z); r.cam.look.set(v.x + a, v.y + b, c); r.cam.fov = f; }   // kamera ob skakalcu
   const v = { ...rep.at(-1), snap: false }, narisi = () => r.frame(0, { me: v, ghosts: [], cam: p.cam });
   narisi(); const st = r.stats();
   return { canvas: cv, gl: r.gl.getContext(), narisi, opis: { podpis: `Skakalnica ${H.def.name} (K${H.def.k}), korak ${v.tick}`, x: +v.x.toFixed(2), y: +v.y.toFixed(2), kakovost: r.qualityKey, klici: st.calls, trikotniki: st.tris } };

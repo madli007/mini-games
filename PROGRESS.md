@@ -4899,3 +4899,15 @@ G1 iz `POPRAVKI.md`; prenova okolja (G2) še ni narejena.
 
 ## Ni bilo preverjeno
 - Pravi telefon, igra v dvoje, ostalih pet dnevnih sob.
+
+# Skoki: nov model skakalca (30. 12. 2026, slike potrjene)
+
+- **Telo** (novo, `render/telo.js`): trup, noge in roke so gladke cevi, ki sledijo sklepom, z ohlapnim krojem med nogami. Obroče premika procesor (0,05 ms na skakalca), brez kosti in brez Blenderja.
+- **Dres:** stranski vložki, šivi, gube, zadrga, zastava na rokavu in štartna številka 7 (za vse ista, samo okras) so narisani na teksturo.
+- **Oprema** (novo, `render/oprema.js`): čelada z zračniki, zastavo in očali, obraz, rokavice s palcem, čevlji z jermeni, vezi, smuči s privihano konico in napisom.
+- Drže, fizika in barve opreme iz trgovine so nespremenjene. Prosojni skakalci (ghosti) imajo isto obliko brez risb.
+- Izris (Visoka, izmenično proti prejšnji verziji): 1,40 → 1,40 ms. Testi: `skoki` 43/43.
+- Primerjava ima dva nova prizora »Skakalec od blizu«; leva slika je posneta iz `aebb179` (nova okolica, star skakalec).
+
+## Ni bilo preverjeno
+- Pravi telefon in tekma v sobi. Predogled opreme v trgovini je ločena risba in ostaja star.

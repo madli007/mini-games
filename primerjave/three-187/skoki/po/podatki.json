@@ -7,9 +7,9 @@
   "x": -86.81,
   "y": 46.42,
   "kakovost": "ultra",
-  "klici": 149,
-  "trikotniki": 590135,
-  "ms": 0.35,
+  "klici": 146,
+  "trikotniki": 601427,
+  "ms": 0.61,
   "three": "187"
  },
  "orlova-let": {
@@ -20,9 +20,9 @@
   "x": 39.56,
   "y": -10.63,
   "kakovost": "ultra",
-  "klici": 163,
-  "trikotniki": 624537,
-  "ms": 0.47,
+  "klici": 160,
+  "trikotniki": 635829,
+  "ms": 0.79,
   "three": "187"
  },
  "letalnica": {
@@ -33,9 +33,9 @@
   "x": 79.25,
   "y": -29.84,
   "kakovost": "ultra",
-  "klici": 154,
-  "trikotniki": 824489,
-  "ms": 0.45,
+  "klici": 151,
+  "trikotniki": 835781,
+  "ms": 0.74,
   "three": "187"
  },
  "gozd": {
@@ -46,9 +46,9 @@
   "x": 20.54,
   "y": -5.2,
   "kakovost": "ultra",
-  "klici": 201,
-  "trikotniki": 960353,
-  "ms": 0.52,
+  "klici": 198,
+  "trikotniki": 971645,
+  "ms": 0.88,
   "three": "187"
  },
  "noc": {
@@ -59,9 +59,9 @@
   "x": 127.84,
   "y": -73.5,
   "kakovost": "ultra",
-  "klici": 195,
-  "trikotniki": 879245,
-  "ms": 0.46,
+  "klici": 192,
+  "trikotniki": 890537,
+  "ms": 0.8,
   "three": "187"
  },
  "iztek": {
@@ -72,9 +72,9 @@
   "x": 184.17,
   "y": -84.92,
   "kakovost": "ultra",
-  "klici": 178,
-  "trikotniki": 1453887,
-  "ms": 0.54,
+  "klici": 175,
+  "trikotniki": 1465179,
+  "ms": 0.72,
   "three": "187"
  },
  "panorama": {
@@ -85,9 +85,35 @@
   "x": 55.12,
   "y": -19.84,
   "kakovost": "ultra",
-  "klici": 255,
-  "trikotniki": 729365,
-  "ms": 0.62,
+  "klici": 252,
+  "trikotniki": 740657,
+  "ms": 1.08,
+  "three": "187"
+ },
+ "skakalec-let": {
+  "ime": "Skakalec od blizu, let",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Skakalnica Garmisch-Partenkirchen (K125), korak 895",
+  "x": 37.39,
+  "y": -10.28,
+  "kakovost": "ultra",
+  "klici": 150,
+  "trikotniki": 709485,
+  "ms": 0.78,
+  "three": "187"
+ },
+ "skakalec-telemark": {
+  "ime": "Skakalec od blizu, telemark",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Skakalnica Garmisch-Partenkirchen (K125), korak 1371",
+  "x": 129.03,
+  "y": -75.32,
+  "kakovost": "ultra",
+  "klici": 177,
+  "trikotniki": 1053216,
+  "ms": 0.73,
   "three": "187"
  },
  "telefon": {
@@ -98,9 +124,9 @@
   "x": 29.73,
   "y": -7.4,
   "kakovost": "ultra",
-  "klici": 166,
-  "trikotniki": 592125,
-  "ms": 0.47,
+  "klici": 163,
+  "trikotniki": 603417,
+  "ms": 0.82,
   "three": "187"
  }
 }

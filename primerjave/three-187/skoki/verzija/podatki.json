@@ -102,5 +102,31 @@
   "trikotniki": 294844,
   "ms": 0.38,
   "three": "187"
+ },
+ "skakalec-let": {
+  "ime": "Skakalec od blizu, let",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Skakalnica Garmisch-Partenkirchen (K125), korak 895",
+  "x": 37.39,
+  "y": -10.28,
+  "kakovost": "ultra",
+  "klici": 153,
+  "trikotniki": 698193,
+  "ms": 0.65,
+  "three": "187"
+ },
+ "skakalec-telemark": {
+  "ime": "Skakalec od blizu, telemark",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Skakalnica Garmisch-Partenkirchen (K125), korak 1371",
+  "x": 129.03,
+  "y": -75.32,
+  "kakovost": "ultra",
+  "klici": 175,
+  "trikotniki": 1041864,
+  "ms": 0.61,
+  "three": "187"
  }
 }
