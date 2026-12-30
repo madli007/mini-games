@@ -32,6 +32,7 @@ function show(id) {
   $('#btnLobby').classList.toggle('mg-hidden', id !== 'machine');
   $('#top').classList.toggle('kz-top--machine', id === 'machine');
   window.scrollTo({ top: 0 });
+  if (id !== 'machine') sound.scene(id === 'lobby' ? 'predsoba' : null);
 }
 
 function message(icon, title, text, retry = false) {
@@ -243,9 +244,13 @@ function sync() {
   b.classList.toggle('mg-btn--green', auto <= 0);
   $('#btnAuto').disabled = busy || free || auto > 0;
   $('#btnFast').setAttribute('aria-pressed', fast);
-  $('#btnSound').textContent = sound.muted ? '🔇' : '🔊';
+  syncSound();
+  sound.scene(free ? 'prosti' : 'igra');
   syncExchange();
 }
+
+const SOUND = { vse: ['🔊', 'zvoki in glasba'], ucinki: ['🔉', 'zvoki brez glasbe'], nic: ['🔇', 'brez zvoka'] };
+function syncSound() { const [icon, text] = SOUND[sound.mode], b = $('#btnSound'); b.textContent = icon; b.setAttribute('aria-label', 'Zvok: ' + text); b.title = 'Zvok: ' + text; }
 
 /** Zaslon čez avtomat; vrne se ob kliku (ali po auto ms). */
 function overlay({ title, n = null, text = '', button = null, cls = '', count = 0, autoMs = 0 }) {
@@ -358,7 +363,7 @@ async function spin() {
   await celebrate(r, free, ev('scatter')[0] || ev('bonusStart')[0]);
   if (r.jackpot) {
     auto = 0;
-    sound.play('jackpot');
+    sound.fanfare('jackpot');
     await overlay({ title: 'Skupni jackpot!', n: 0, count: r.jackpot, text: 'Cel bazen je tvoj!', cls: 'kz-overlay--epic', button: 'Vzemi' });
   }
   setPool(r.pool);
@@ -379,7 +384,7 @@ async function spin() {
   }
   for (const e of ev('retrigger')) { sound.play('free'); ui.toast(`Še ${e.spins} brezplačnih vrtljajev!`, { icon: '📯' }); }
   if (end) {
-    sound.play(winTier(end.won / 10)?.id || 'win');
+    sound.fanfare(winTier(end.won / 10)?.id || 'win');
     const won = end.won * r.bet / 10;
     await overlay({
       title: end.capped ? 'Najvišji možni dobitek!' : 'Konec brezplačnih', n: won, count: won,
@@ -410,7 +415,7 @@ async function celebrate(r, free, scatter) {
   const mult = r.mult > 1 ? ` (×${r.mult})` : '';
   $('#win').innerHTML = `<span>Dobitek${mult}: <b>${fmt(win)}</b></span>`;
   if (tier) {
-    sound.play(tier.id);
+    if (r.jackpot) sound.play(tier.id); else sound.fanfare(tier.id);       // ob jackpotu fanfara pripada njemu
     await sleep(fast ? 250 : 700);
     await overlay({ title: tier.name, n: 0, count: win, text: `×${num1(r.units)} vložka`, cls: 'kz-overlay--' + tier.id, autoMs: { big: 2600, mega: 3800, epic: 5200 }[tier.id] * (fast ? 0.6 : 1) });
   } else {
@@ -549,7 +554,7 @@ async function main() {
   $('#betUp').addEventListener('click', () => step(1));
   $('#btnFast').addEventListener('click', () => { fast = !fast; S.save('kazino:fast', fast); sync(); });
   $('#btnInfo').addEventListener('click', rules);
-  $('#btnSound').addEventListener('click', () => { $('#btnSound').textContent = sound.toggle() ? '🔇' : '🔊'; sound.unlock(); });
+  $('#btnSound').addEventListener('click', () => { sound.next(); sound.unlock(); syncSound(); ui.toast('Zvok: ' + SOUND[sound.mode][1], { icon: SOUND[sound.mode][0] }); });
   $('#btnAuto').addEventListener('click', async () => {
     if (busy || auto) return;
     const n = await ui.modal({
@@ -566,6 +571,7 @@ async function main() {
     if (!e.repeat) press();
   });
   renderLobby();
+  syncSound();
   show('lobby');
   loadBoard();
   hub.onKazinoJackpot(refreshJackpot);

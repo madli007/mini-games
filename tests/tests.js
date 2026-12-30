@@ -12,6 +12,7 @@ import * as S from '../shared/storage.js';
 import * as E from '../shared/economy.js';
 import * as Q from '../shared/quests.js';
 import { kazinoTests } from './kazino.js';
+import { kazinoZvokTests } from './kazino-zvok.js';
 import { arkanaZbirkaTests } from './arkana-zbirka.js';
 import { arkanaKampanjaTests } from './arkana-kampanja.js';
 import { arkanaArtTests } from './arkana-art.js';
@@ -1809,6 +1810,7 @@ laneWarsVodicTests(test, { eq, ok });
 orodjarnaTests(test, { eq, ok });
 /* ------------------------------------------------------- Kazino (tests/kazino.js) */
 kazinoTests(test, { eq, ok });
+kazinoZvokTests(test, { eq, ok });
 /* ------------------------------------------------------- Minigolf 3D (tests/minigolf3d.js) */
 minigolf3dTests(test, { eq, ok });
 /* ------------------------------------------------------- Arkana (tests/arkana.js) */

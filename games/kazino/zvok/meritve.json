@@ -1,0 +1,39 @@
+{
+  "podlaga": {
+    "s": 60.1,
+    "lufs": -20.1,
+    "vrh": 0.57,
+    "skok": 0.0003,
+    "spoj": 1.8,
+    "surov": -7.8,
+    "zanka": [
+      0.05452,
+      60.05452
+    ],
+    "kb": 626
+  },
+  "fanfara-mega": {
+    "s": 3.2,
+    "lufs": -16.1,
+    "vrh": 0.35,
+    "tisina": 3.2,
+    "surov": -4.3,
+    "kb": 48
+  },
+  "fanfara-epic": {
+    "s": 4.5,
+    "lufs": -16.2,
+    "vrh": 0.29,
+    "tisina": 1.9,
+    "surov": -3.8,
+    "kb": 63
+  },
+  "fanfara-jackpot": {
+    "s": 7,
+    "lufs": -16.1,
+    "vrh": 0.33,
+    "tisina": 2.3,
+    "surov": -3.9,
+    "kb": 106
+  }
+}

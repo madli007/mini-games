@@ -19,7 +19,8 @@ Avtomati za **žetone 🎰** (ločena valuta, brez pravega denarja). Izid vedno 
 | `render/reels.js`, `render/themes.js` | izris kolutov (poljubna velikost mreže), grafika simbolov |
 | `render/bonus.js` | zaslon bonusa z izbiro |
 | `render/art.js`, `art/` | AI slike (simboli, wild čez kolut, ozadja) čez SVG rezervo; opisi `art/opisi.js`, pregled `art/pregled.html` |
-| `sound.js`, `sounds/` | Kenney (CC0) + sinteza WebAudio |
+| `sound.js`, `sounds/` | Kenney (CC0) + sinteza WebAudio; AI podlaga (`scene`: predsoba, igra, prosti) in fanfare (`fanfare`: mega, epic, jackpot; brez posnetka stari zvok), stikalo vse → brez glasbe → nič |
+| `zvok/zvok.config.js` | seznam AI posnetkov (`tools/zvok.mjs`), v `sounds/index.js` so le ti |
 | `game.js`, `game.css`, `index.html` | predsoba, kontrole, zasloni |
 | `../../supabase/games/kazino.sql` | tabele, motor v plpgsql, RPC `kazino_state`, `kazino_spin`, `kazino_bonus_reveal`, `kazino_jackpot`, `kazino_leaderboard` |
 | `../../tools/kazino-sql.mjs`, `kazino-golden.mjs` | konfiguracija → SQL, preverjanje enakosti JS = SQL |
