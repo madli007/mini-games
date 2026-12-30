@@ -143,7 +143,8 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
   publika, panorame gora (`PREGLED-GRAFIKE.md`, točka 5).
 - ✅ **G4. Krogla.** *Narejeno 30. 12. 2026, slike potrjene, manjka preizkus na telefonu:* nova tla po lokacijah (`games/krogla/render/tla.js`), sence predmetov in proge, trava, cvetje, kamni in drug drobir, lava, kristali,
   neonska okna, premikajoče se morje oblakov. Prenese se v Rušilec, Dirko in Frnikole; Motorist ima svojo okolico (`games/motorist/scenery.js`) in ostane nespremenjen.
-- ⬜ **G5.** Prenova okolice Motorista, Aluminijade in Optikove hiše (vsaka posebej).
+- ✅ **G5. Motorist.** *Narejeno 30. 12. 2026, slike potrjene, manjka preizkus na telefonu:* `games/motorist/okolica.js` (tla, gore, mesti, drevesa, drobir, meglice) ter nova vozna površina in prerez zemlje pod progo.
+- ⬜ **G6.** Prenova okolice Aluminijade in Optikove hiše (vsaka posebej).
 
 ## Za prompte z Opus 5.6
 

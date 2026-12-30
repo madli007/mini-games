@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { WAVE, withFade } from './materials.js';
 
 /** Šum, skupen tlom in predmetom. */
-const SUM = /* glsl */`
+export const SUM = /* glsl */`
 float th(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float tn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(th(i), th(i + vec2(1, 0)), f.x), mix(th(i + vec2(0, 1)), th(i + vec2(1, 1)), f.x), f.y); }
@@ -92,48 +92,90 @@ const SLOGI = {
     c = mix(uB, uA, n2) * (0.7 + 0.6 * n1); c = mix(c, uA * (0.65 + 0.8 * v.y) * (0.5 + 0.5 * smoothstep(0.02, 0.16, v.x)), grusc);
     h = n2 * 0.25 + smoothstep(0.0, 0.25, v.x) * 0.2 * grusc; r = 0.92;
     float zila = step(0.94, v.y) * grusc * smoothstep(0.1, 0.25, v.x); c = mix(c, vec3(0.8, 0.5, 0.12), zila); r = mix(r, 0.35, zila); e += vec3(0.5, 0.26, 0.04) * zila * 0.35;`,
+  pesek: `
+    float n1 = tf(p * 0.06), n2 = tf(p * 0.5 + 4.0); vec2 v = D > 0 ? tv(p * 0.9) : vec2(0.2, 0.5);
+    c = mix(uB, uA, smoothstep(0.25, 0.7, n1 * 0.6 + n2 * 0.4)) * (0.82 + 0.36 * n2);
+    float gr = smoothstep(0.56, 0.68, tf(p * 0.1 + 31.0)); c = mix(c, uB * (0.62 + 0.75 * v.y) * (0.6 + 0.4 * smoothstep(0.02, 0.16, v.x)), gr);
+    float val = sin(p.x * 1.6 + p.y * 3.4 + n1 * 16.0) * 0.5 + 0.5; h = n2 * 0.3 + val * 0.05 * (1.0 - gr) + smoothstep(0.0, 0.2, v.x) * 0.16 * gr;
+    float kz = p.y + 9.5 + sin(p.x * 0.05) * 1.6, ko = smoothstep(0.42, 0.3, abs(abs(kz) - 0.95)); c *= 1.0 - ko * 0.26 * (0.6 + 0.4 * step(0.5, fract(p.x * 1.8))); h -= ko * 0.09; r = 0.95;`,
+  steza: `
+    float n1 = tf(p * 0.16), n2 = tf(p * 0.9 + 6.0), n3 = D > 0 ? tn(p * vec2(6.0, 9.0)) : 0.5;
+    float pas = smoothstep(1.75, 1.15, abs(p.y + 0.25) + (n2 - 0.5) * 1.3 + (n1 - 0.5) * 0.7);
+    c = mix(uA * (0.72 + 0.5 * n2) * (0.84 + 0.32 * n3), uB * (0.72 + 0.55 * n2), pas);
+    float kol = smoothstep(0.24, 0.12, abs(p.y + 0.12 + sin(p.x * 0.35) * 0.12)) + smoothstep(0.2, 0.1, abs(p.y + 0.95 + sin(p.x * 0.23 + 2.0) * 0.22)); kol *= pas;
+    float zeb = step(0.45, fract(p.x * 3.2 + abs(p.y) * 2.0)); c *= 1.0 - kol * (0.16 + 0.14 * zeb);
+    h = n2 * 0.12 + n3 * 0.04 * (1.0 - pas) - kol * 0.04 - pas * 0.05; r = 0.94;`,
+  mesto: `
+    float n2 = tf(p * 0.5), mokro = smoothstep(0.42, 0.62, tf(p * 0.09 + 5.0)); c = mix(uB, uA, n2) * (0.8 + 0.4 * n2);
+    r = mix(0.7, 0.14, mokro); h = n2 * 0.06 * (1.0 - mokro); vec2 g = abs(fract(p / 5.0) - 0.5) * 5.0; float cr = min(g.x, g.y);
+    float t = 0.5 + 0.5 * sin(uTime * 0.5 + p.x * 0.08); vec3 li = mix(vec3(0.95, 0.16, 0.75), vec3(0.16, 0.7, 1.0), smoothstep(0.3, 0.7, tf(p * 0.02)));
+    e = li * (smoothstep(0.07, 0.02, cr) * (0.5 + 0.35 * t) + smoothstep(0.7, 0.0, cr) * 0.045);`,
+  /* stene (navpični prerez proge): p = svetovni x, y; gl = globina pod površino */
+  stenaZemlja: `
+    float n1 = tf(p * 0.22), n2 = tf(p * 1.1 + 3.0), pl = gl + (n1 - 0.5) * 1.4;
+    float b1 = tn(vec2(pl * 0.9, 2.0)), b2 = tn(vec2(pl * 3.1, 8.0));
+    c = mix(uB * 0.62, uB * 1.25, b1 * 0.7 + b2 * 0.3) * (0.76 + 0.46 * n2); h = n2 * 0.16 + b2 * 0.05;
+    vec2 v = tv(p * vec2(0.8, 1.05) + 5.0); float ka = step(0.72, v.y) * smoothstep(0.1, 0.24, v.x);
+    c = mix(c, mix(vec3(0.3, 0.27, 0.24), vec3(0.5, 0.45, 0.38), fract(v.y * 31.0)) * (0.7 + 0.5 * n2), ka); h += ka * smoothstep(0.1, 0.5, v.x) * 0.3;
+    if (D > 0) { vec2 w = tv(p * 3.4); float dk = step(0.86, w.y) * smoothstep(0.1, 0.3, w.x) * (1.0 - ka); c = mix(c, vec3(0.44, 0.39, 0.33), dk * 0.8); h += dk * 0.05;
+      float ko = smoothstep(0.03, 0.0, abs(tf(vec2(p.x * 1.1, p.y * 0.35) + 20.0) - 0.5) * (0.6 + gl * 0.5)) * smoothstep(2.6, 0.5, gl); c = mix(c, uB * 0.4, ko * 0.7); h += ko * 0.05; }
+    c = mix(uB * 0.42 * (0.8 + 0.4 * n2), c, smoothstep(0.35, 0.9, gl + (n2 - 0.5) * 0.4));
+    float tr = 0.2 + 0.26 * tn(vec2(p.x * 7.0, 1.0)) * tn(vec2(p.x * 1.7, 4.0)) * 2.0; float t = smoothstep(tr + 0.05, tr - 0.03, gl);
+    c = mix(c, uA * (0.7 + 0.5 * tn(vec2(p.x * 16.0, gl * 3.0))), t); h += t * 0.12; c *= mix(1.0, 0.5, smoothstep(2.0, 9.0, gl)); r = 0.95;`,
+  stenaSkala: `
+    float n1 = tf(p * 0.16), n2 = tf(p * 1.0 + 7.0), pl = p.y * 0.75 + n1 * 1.9 + p.x * 0.05, sl = floor(pl), fr = pl - sl, u = th(vec2(sl, 3.0));
+    float b2 = tn(vec2(pl * 6.0, 9.0)); c = mix(uB, uA, u) * (0.68 + 0.3 * b2 + 0.32 * n2);
+    float px = p.x * (0.22 + 0.2 * u) + u * 17.0 + (tf(p * 0.8) - 0.5) * 0.25, fx = abs(fract(px) - 0.5), raz = smoothstep(0.012, 0.0, 0.5 - fx) , spr = smoothstep(0.09, 0.0, min(fr, 1.0 - fr) + (n2 - 0.5) * 0.08);
+    c *= 1.0 - max(raz, spr) * 0.5; h = n2 * 0.18 + b2 * 0.06 + u * 0.1 - max(raz, spr) * 0.12;
+    float t = smoothstep(0.42, 0.2, gl + (tf(vec2(p.x * 1.3, 2.0)) - 0.5) * 0.7); c = mix(c, uA * 1.08 * (0.85 + 0.25 * n2), t); h *= 1.0 - t * 0.7; c *= mix(1.0, 0.55, smoothstep(2.5, 10.0, gl)); r = 0.93;`,
+  stenaLed: `
+    float n1 = tf(p * 0.2), n2 = tf(p * 0.9 + 2.0), pl = p.y * 0.9 + n1 * 2.2; vec2 v = tv(p * vec2(0.34, 0.5) + n1), w = D > 0 ? tv(p * 1.3 + 8.0) : vec2(1.0, 0.5);
+    c = mix(uB, uA, 0.35 + 0.4 * tn(vec2(pl, 4.0)) + 0.25 * (v.y - 0.5)) * (0.78 + 0.36 * n2); c += vec3(0.2, 0.3, 0.36) * (smoothstep(0.03, 0.0, v.x) * 0.8 + smoothstep(0.02, 0.0, w.x) * 0.3);
+    c *= mix(1.0, 0.42, smoothstep(0.6, 8.0, gl)); r = 0.3 + 0.35 * n2; h = v.y * 0.25 + n2 * 0.1;
+    float t = smoothstep(0.06, -0.04, gl - 0.34 - 0.5 * (tf(vec2(p.x * 0.9, 1.0)) - 0.4) - 0.1 * tn(vec2(p.x * 4.0, 3.0))); c = mix(c, vec3(0.9, 0.95, 1.0) * (0.86 + 0.14 * n2), t); r = mix(r, 0.9, t); h += t * 0.2;`,
 };
 
 const VERT_GL = '#include <begin_vertex>';
 /** Relief iz višine h (v enotah sveta) prek odvodov zaslona. */
-const RELIEF = /* glsl */`
+export const RELIEF = /* glsl */`
 vec3 relief(vec3 n, float h, float k) { vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, n), r2 = cross(n, px); float d = dot(px, r1);
   return normalize(abs(d) * n - sign(d) * k * (dFdx(h) * r1 + dFdy(h) * r2)); }
 `;
 
-/** Material tal. S = ground iz nabora okolice; sence = { tex, x, z, w, d }. */
+/** Material tal. G = { a, b, slog, lines?, stena? } (stena: navpičen prerez, geometrija ima atribut aGlob); sence = { tex, x, z, w, d } ali null. */
 export function talniMaterial(G, sence, detajl) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0 });
   const u = { uTime: WAVE.uTime, uA: { value: new THREE.Color(G.a) }, uB: { value: new THREE.Color(G.b) }, uC: { value: new THREE.Color(G.lines || '#ffffff') },
-    uSence: { value: sence.tex }, uPolje: { value: new THREE.Vector4(sence.x, sence.z, 1 / sence.w, 1 / sence.d) } };
+    uSence: { value: sence?.tex || null }, uPolje: { value: sence ? new THREE.Vector4(sence.x, sence.z, 1 / sence.w, 1 / sence.d) : new THREE.Vector4() } };
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
-    sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vW;\nvoid main() {').replace(VERT_GL, VERT_GL + '\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.vertexShader = sh.vertexShader.replace('void main() {', `${G.stena ? 'attribute float aGlob;' : ''} varying float vGl; varying vec3 vW;\nvoid main() {\n vGl = ${G.stena ? 'aGlob' : '0.0'};`).replace(VERT_GL, VERT_GL + '\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader
       .replace('void main() {', `#define D ${detajl ? 1 : 0}
-        varying vec3 vW; uniform float uTime; uniform vec3 uA, uB, uC; uniform sampler2D uSence; uniform vec4 uPolje;
+        varying float vGl; varying vec3 vW; uniform float uTime; uniform vec3 uA, uB, uC; uniform sampler2D uSence; uniform vec4 uPolje;
         ${SUM}${RELIEF}
-        void tla(vec2 p, out vec3 c, out float r, out float h, out vec3 e) { c = uA; r = 0.9; h = 0.0; e = vec3(0.0); ${SLOGI[G.slog] || SLOGI.travnik} }
+        void tla(vec2 p, float gl, out vec3 c, out float r, out float h, out vec3 e) { c = uA; r = 0.9; h = 0.0; e = vec3(0.0); ${SLOGI[G.slog] || SLOGI.travnik} }
         void main() {
-        vec3 tC, tE; float tR, tH; tla(vW.xz, tC, tR, tH, tE);
+        vec3 tC, tE; float tR, tH; tla(${G.stena ? 'vW.xy' : 'vW.xz'}, vGl, tC, tR, tH, tE);
         vec2 sU = (vW.xz - uPolje.xy) * uPolje.zw; vec2 sR = smoothstep(vec2(0.0), vec2(0.04), sU) * smoothstep(vec2(1.0), vec2(0.96), sU);
-        float senca = texture2D(uSence, clamp(sU, 0.0, 1.0)).r * sR.x * sR.y;`)
+        float senca = ${sence ? 'texture2D(uSence, clamp(sU, 0.0, 1.0)).r * sR.x * sR.y' : '0.0'};`)
       .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = tC * mix(vec3(1.0), vec3(0.3, 0.33, 0.42), senca);')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = tR;')
       // relief z razdaljo ugasne, da ne migota
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = relief(normal, tH, smoothstep(75.0, 25.0, vViewPosition.z));')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += tE;');
   };
-  m.customProgramCacheKey = () => 'krogla-tla-' + (G.slog || 'travnik') + (detajl ? 1 : 0);
-  m.addEventListener('dispose', () => sence.tex.dispose());
+  m.customProgramCacheKey = () => 'krogla-tla-' + (G.slog || 'travnik') + (detajl ? 1 : 0) + (sence ? 's' : '') + (G.stena ? 'n' : '');
+  m.addEventListener('dispose', () => sence?.tex.dispose());
   return m;
 }
 
-/** Material vseh predmetov okolice: barve oglišč + aGlow (sij; −1 voda, −2 lava) + drobna tekstura, obrobna svetloba in dither pred kroglo. */
-export function predmetniMaterial(look, detajl) {
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: look.id === 'kitchen' ? 0.42 : 0.85, metalness: 0 });
+/** Material vseh predmetov okolice: barve oglišč + aGlow (sij; −1 voda, −2 lava) + drobna tekstura, obrobna svetloba in dither pred kroglo.
+ * @param {{veter?:boolean, sneg?:boolean, plasti?:boolean, okna?:('neon'|'dan'|'noc'), gladko?:boolean}} o sneg na zgornjih ploskvah, plasti kamnine, okna na navpičnih stenah */
+export function predmetniMaterial(look, detajl, o = {}) {
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: o.gladko ? 0.55 : look.id === 'kitchen' ? 0.42 : 0.85, metalness: 0 });
   mat.envMapIntensity = (look.light.env ?? 1) * 0.8; mat.userData.envSet = true;
-  const u = { uTime: WAVE.uTime, uObroba: { value: new THREE.Color(look.sky.horizon) } }, veter = look.id === 'garden', kristal = look.id === 'crystal', neon = look.id === 'neon', gladko = look.id === 'kitchen';
+  const u = { uTime: WAVE.uTime, uObroba: { value: new THREE.Color(look.sky.horizon) } }, veter = o.veter ?? look.id === 'garden', okna = o.okna ?? (look.id === 'neon' ? 'neon' : null), kristal = look.id === 'crystal', gladko = o.gladko ?? look.id === 'kitchen';
   const zeleno = ['kitchen', 'factory', 'tower', 'arena', 'neon', 'inferno'].includes(look.id) ? '0.0' : 'smoothstep(0.02, 0.1, diffuseColor.g - max(diffuseColor.r, diffuseColor.b))';   // krošnje: grob relief
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
@@ -151,18 +193,22 @@ export function predmetniMaterial(look, detajl) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 fn = abs(normalize(cross(dFdx(vW), dFdy(vW))));
         vec2 fu = fn.y > 0.62 ? vW.xz : fn.x > fn.z ? vW.zy : vW.xy;
-        ${detajl ? `        float listje = ${zeleno};
+        ${o.sneg ? 'float pS = tf(fu * 1.3);' : ''} float listje = ${zeleno};
+        ${detajl ? `
         float pn = mix(tf(fu * vec2(1.7, 0.8)), tf(fu * 1.9), listje), pd = tn(fu * mix(5.0, 4.2, listje));
         if (vGlow > -0.5) { diffuseColor.rgb *= mix(${gladko ? '0.95 + 0.1 * pn' : '0.86 + 0.28 * pn'}, 0.62 + 0.76 * pn, listje) * (0.92 + 0.16 * pd); pH = ${gladko ? 'pn * 0.02' : 'pn * mix(0.1, 0.34, listje) + pd * 0.05'}; }` : ''}
-        ${neon && detajl ? `if (vGlow < 0.001 && fn.y < 0.5) { vec2 ok = fu * vec2(1.5, 1.1), oi = floor(ok), of = abs(fract(ok) - 0.5); float ou = th(oi + floor(vW.xz * 0.05) * 7.0);
+        ${o.plasti ? 'if (listje < 0.1) diffuseColor.rgb *= 0.74 + 0.46 * tn(vec2(vW.y * 1.7 + tn(vW.xz * 0.4) * 1.5, 2.0));' : ''}
+        ${o.sneg ? 'float snezno = smoothstep(0.35, 0.75, normalize(cross(dFdx(vW), dFdy(vW))).y + (pS - 0.5) * 0.5); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.94, 1.0), snezno);' : ''}
+        ${okna && detajl ? `if (vGlow < 0.001 && fn.y < 0.5) { vec2 ok = fu * vec2(1.5, 1.1), oi = floor(ok), of = abs(fract(ok) - 0.5); float ou = th(oi + floor(vW.xz * 0.05) * 7.0);
           okno = step(0.62, ou) * smoothstep(0.34, 0.28, of.x) * smoothstep(0.26, 0.2, of.y) * (0.35 + 0.65 * fract(ou * 17.0)); }` : ''}
+        ${okna === 'dan' ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.22, 0.3), step(0.001, okno));' : ''}
         if (vGlow < -0.5) diffuseColor.rgb = vGlow > -1.5 ? diffuseColor.rgb * (0.5 + 0.5 * tf(vW.xz * 0.6)) : vec3(0.02);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if (vGlow < -0.5 && vGlow > -1.5) { roughnessFactor = 0.08; pH = tf(vW.xz * 1.6 + uTime * 0.25) * 0.09 + tf(vW.xz * 2.3 - uTime * 0.2) * 0.06; }')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = relief(normal, pH, smoothstep(60.0, 20.0, vViewPosition.z));')
       .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance += diffuseColor.rgb * max(vGlow, 0.0);
         if (vGlow < -1.5) totalEmissiveRadiance += lava(vW.xz * 1.4, uTime) * 0.7;
         else totalEmissiveRadiance += uObroba * diffuseColor.rgb * pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5) * 0.5;
-        ${neon ? 'totalEmissiveRadiance += mix(vec3(0.16, 0.5, 0.75), vec3(0.75, 0.25, 0.6), step(0.5, fract(okno * 9.0))) * okno * 0.55;' : ''}
+        ${okna === 'neon' ? 'totalEmissiveRadiance += mix(vec3(0.16, 0.5, 0.75), vec3(0.75, 0.25, 0.6), step(0.5, fract(okno * 9.0))) * okno * 0.55;' : okna === 'noc' ? 'totalEmissiveRadiance += vec3(1.0, 0.5, 0.16) * okno * 0.7;' : ''}
         ${kristal ? `if (vGlow > 0.0) { vec3 kn = normal, kv = normalize(vViewPosition); float kr = 1.0 - saturate(dot(kn, kv));
           // kristal: temnejše jedro, svetli robovi, notranje ploskve in bleščice
           float faceta = tn(kn.xy * 3.0 + vW.xy * 0.35 + refract(-kv, kn, 0.7).xy * 2.6);
@@ -170,7 +216,7 @@ export function predmetniMaterial(look, detajl) {
           totalEmissiveRadiance += vColor.rgb * (pow(kr, 2.0) * 0.75 + smoothstep(0.55, 0.8, faceta) * 0.4);
           totalEmissiveRadiance += step(0.985, th(floor(fu * 6.0))) * pow(0.5 + 0.5 * sin(uTime * 1.4 + th(floor(fu * 6.0) + 3.0) * 40.0 + kr * 20.0), 8.0) * 1.6; }` : ''}`);
   };
-  mat.customProgramCacheKey = () => 'krogla-props' + (detajl ? 1 : 0) + look.id;
+  mat.customProgramCacheKey = () => 'krogla-props' + (detajl ? 1 : 0) + look.id + (veter ? 'v' : '') + (o.sneg ? 's' : '') + (o.plasti ? 'p' : '') + (okna || '') + (gladko ? 'g' : '');
   return withFade(mat);
 }
 

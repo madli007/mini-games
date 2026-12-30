@@ -24,7 +24,7 @@ function izPloskev(p, c) {
  * Smreka višine 1: venci vej z zobatim robom, ki se povesi. Sneg leži na zunanjem delu vej, ob deblu je temno.
  * @param {{seme:number, venci:number, kraki:number, sirina:number, sneg:number, barva:string, spodaj:boolean}} o
  */
-function smreka({ seme, venci, kraki, sirina, sneg, barva, spodaj }) {
+export function smreka({ seme, venci, kraki, sirina, sneg, barva, spodaj }) {
   const r = nak(seme), p = [], c = [], zel = lin(barva);
   const plosk = (a, b, d, v) => { p.push(...a, ...b, ...d); c.push(...v, ...v, ...v); };
   const odt = f => zel.map(x => x * f);
@@ -50,7 +50,7 @@ function smreka({ seme, venci, kraki, sirina, sneg, barva, spodaj }) {
 }
 
 /** Bor: visoko golo deblo, krošnja iz blazin z zasneženim vrhom. */
-function bor(seme, sneg, podroben) {
+export function bor(seme, sneg, podroben) {
   const r = nak(seme), d = [part(new THREE.CylinderGeometry(0.012, 0.022, 0.8, 5), (x, y) => (y > 0.42 ? lin('#a8663a') : lin('#5b4030')), 0, 0.4)], z = lin('#35563f');
   for (let i = 0; i < (podroben ? 8 : 4); i++) {
     const a = r() * TAU, q = 0.03 + r() * 0.1, y = 0.66 + i / (podroben ? 8 : 4) * 0.28, k = 0.085 + r() * 0.05, g = new THREE.IcosahedronGeometry(k, podroben ? 1 : 0); g.scale(1.2, 0.85, 1.2);

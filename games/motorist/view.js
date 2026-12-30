@@ -9,7 +9,8 @@ import { WAVE, disposeMaterial } from '../krogla/render/materials.js';
 import { FX, ambient } from '../krogla/render/fx.js';
 import { Post } from '../krogla/render/post.js';
 import { BikeView, DEFAULT_COLORS } from './bikeview.js';
-import { buildTerrain, buildObjectViews, buildMarkers, buildBackground, buildForkSigns } from './scenery.js';
+import { buildTerrain, buildObjectViews, buildMarkers, buildForkSigns } from './scenery.js';
+import { buildBackground } from './okolica.js';
 import { lookOf } from './themes.js';
 import { riderPose, poseFrom, torsoAngle } from './bike.js';
 import { BIKE as B } from './config.js';
@@ -112,7 +113,7 @@ export class View {
     this.markers = buildMarkers(track, this.level, this.q);
     this.signs = buildForkSigns(track, this.level, this.q);
     this.forkSpan = (track.forks || []).map(f => [f.x0 - 14, f.x1 - 4]);
-    buildBackground(track, lk, this.level, this.q, () => gen === this.gen);
+    buildBackground(track, lk, this.level, this.q, () => gen === this.gen, this.sunDir);
     this.fx = new FX(this.level, this.q, this.reduced);
     this.amb = null;
     if (lk.snow && !this.reduced) { const b = bounds(track); this.snow = { n: Math.round(220 * this.q.particles), acc: 0, b }; } else this.snow = null;

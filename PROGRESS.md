@@ -4861,3 +4861,15 @@ G1 iz `POPRAVKI.md`; prenova okolja (G2) še ni narejena.
 
 ## Ni bilo preverjeno
 - Pravi telefon, šibkejša grafika, vsaka od 28 prog posebej.
+
+
+# Motorist: prenova okolice (30. 12. 2026, slike potrjene)
+
+- Nov modul `games/motorist/okolica.js` (prej del `scenery.js`): tla s teksturo in zapečenimi sencami, gore v dveh plasteh (gozd, etaže kamnoloma, zasneženi vrhovi), mesto (Gradbišče podnevi, Neon ponoči) in tovarne z dimniki in dimom, drevesa iz kode (oblike iz `games/skoki/render/gozd.js`), trava, kamni, meglice.
+- Vozna površina v Gozdu, Kamnolomu in na Gradbišču je steza s kolesnicami, prerez pod progo pa zemlja s kamni in koreninami, plasti peščenjaka ali led. Slogi so v `games/krogla/render/tla.js` (`steza`, `pesek`, `mesto`, `stena…`). Megla je redkejša, da se gore vidijo. Tovarna in Neon obdržita staro površino in steno.
+- Fizika, proge in barvni rob vozne črte so nespremenjeni: v vseh 7 prizorih je stanje enako. Slike Krogle se zaradi skupnih shaderjev niso spremenile.
+- Čas izrisa (izmenično proti prejšnji verziji): Viharni gozd Visoka 0,33 → 0,40 ms, Srednja 0,32 → 0,35, Nizka 0,17 → 0,18, ostalo praktično enako. V gozdu je trikotnikov precej več (Srednja 55.000 → 270.000), zato ima telefon redkejšo travo.
+- Testi: `motorist` 54/54, `krogla` 36/36, `skoki` 43/43.
+
+## Ni bilo preverjeno
+- Pravi telefon, šibkejša grafika, vsaka proga posebej, dirka v živo.

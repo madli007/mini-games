@@ -6,7 +6,7 @@ Navdih je Hamsterball (Raptisoft, 2004), imena, proge, grafika in zvok pa so na�
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (37 modulov, 12149 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (37 modulov, 12195 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs krogla`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -43,7 +43,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (37 modulov, 12149 vrstic). Preberi to
 | `render/sky.js` | 180 | proceduralno nebo (gradient, sonce, FBM oblaki, morje oblakov pod progami, zvezde, posebnosti teme) in okolje za odseve (IBL) iz istega neba prek … | `skyMaterial`, `sunDirection`, `makeSky`, `pripniOkolje`, `envFor`, `hasEnv` … (+1) |
 | `render/terrain.js` | 299 | teren proge. Ploščice iz višinskega polja fizike (rob na zaslonu = rob v fiziki), ločene mreže po vrsti podlage (PBR), vnaprej izračunan AO v … | `tintFor`, `buildTerrain` |
 | `render/textures.js` | 490 | proceduralne PBR teksture na canvasu. | `fbm`, `surface`, `hasSurface`, `softDot`, `contactShadow`, `glassScratches` … (+14) |
-| `render/tla.js` | 217 | tla pod progo in skupni material okolice. | `talniMaterial`, `predmetniMaterial`, `zatemniSpodaj`, `senceTal` |
+| `render/tla.js` | 263 | tla pod progo in skupni material okolice. | `SUM`, `RELIEF`, `talniMaterial`, `predmetniMaterial`, `zatemniSpodaj`, `senceTal` |
 | `render.js` | 501 | izris s Three.js 0.187.0 (CDN, importmap). | `DEFAULT_SKIN`, `QUALITY`, `QUALITY_ORDER`, `detectQuality`, `Renderer` |
 | `rules.js` | 400 | — | `DIFFS`, `DIFF_IDS`, `PTS`, `XP`, `CLOCK_BONUS`, `RESET_COST` … (+48) |
 | `secrets.js` | 27 | skrite ključavnice (odklenejo skrivne arene v Rušilcu). | `SECRETS`, `lockKey`, `secretsFor`, `touches` |
