@@ -123,7 +123,7 @@ export function build(room, data) {
 
   /* ---------- kotiček ob teleskopu v prihodnosti ---------- */
   const chair = group(scene, [-1.55, 0, 1.45], 2.35), cloth = lam('#6a4a3a');
-  solid(chair, box(0.7, 0.42, 0.64), cloth, { ...later, at: [0, 0.23, 0] }); solid(chair, box(0.7, 0.62, 0.18), cloth, { ...later, at: [0, 0.72, -0.25] }); for (const s of [-1, 1]) solid(chair, box(0.12, 0.6, 0.62), M.dark, { ...later, at: [s * 0.36, 0.3, 0] }); solid(chair, box(0.5, 0.06, 0.42), lam('#c23a1e'), { ...later, lines: false, at: [0, 0.47, 0.04] });
+  K.armchair(chair, cloth, later); solid(chair, K.mehka(0.46, 0.06, 0.42, 0.025), lam('#c23a1e'), { ...later, lines: false, at: [0, 0.47, 0.04] });
   const table = group(scene, [-1.92, 0, 0.8]); solid(table, cyl(0.2, 0.03, 28), M.wood, { ...later, at: [0, 0.52, 0] }); solid(table, cyl(0.02, 0.5, 10), M.dark, { ...later, lines: false, at: [0, 0.26, 0] }); solid(table, cyl(0.04, 0.08, 20, 0.052), lam('#d9d3c2'), { ...later, lines: false, at: [0, 0.575, 0] });
   for (let i = 0; i < 3; i++) decal(table, 0.05, 0.22, halo, { preteklost: [1.5, 1.35, 1.1] }, [(i - 1) * 0.035, 0.72 + (i % 2) * 0.05, 0.01 * i]);                // čaj, ki se še kadi
 

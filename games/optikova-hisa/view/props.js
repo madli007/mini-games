@@ -1,6 +1,6 @@
 /* OPTIKOVA HIŠA — props.js: predmeti za vzdušje, ki niso del ugank, so pa v lečah zanimivi (peč, miš, mačka, sledi, lobanja, pajčevina), in ljudje iz leta 1974. */
 import * as THREE from 'three';
-import { box, cyl, disc, lam } from './kit.js';
+import { box, cyl, disc, lam, mehka } from './kit.js';
 import { thermal } from './lenses.js';
 
 const ball = (r, a = 18, b = 12) => new THREE.SphereGeometry(r, a, b);
@@ -13,11 +13,17 @@ export function createProps(K) {
     /** Lončena peč s kotličkom, še topla. */
     stove(wall, x) {
       const g = group(wall, [x, 0, 0.36]);
-      solid(g, box(0.62, 0.78, 0.5), M.iron, { x: 'solid', temp: 0.62, at: [0, 0.5, 0] }); solid(g, box(0.7, 0.05, 0.58), M.black, { x: 'solid', temp: 0.7, at: [0, 0.91, 0] });
-      for (const a of [-0.25, 0.25]) for (const b of [-0.18, 0.18]) solid(g, cyl(0.025, 0.12, 8), M.black, { temp: 0.3, lines: false, at: [a, 0.06, b] });
-      solid(g, box(0.34, 0.26, 0.03), M.black, { x: 'soft', temp: 0.8, at: [0, 0.52, 0.255] }); solid(g, box(0.1, 0.02, 0.03), M.brass, { x: null, temp: 0.6, lines: false, at: [0, 0.6, 0.285] });
-      solid(g, cyl(0.075, 1.9, 18), M.black, { x: 'soft', temp: 0.42, at: [0, 1.86, -0.14] });
-      solid(g, ball(0.12), M.steel, { x: 'soft', temp: 0.66, lines: false, at: [0.16, 1.03, 0.08] }).scale.y = 0.85; solid(g, new THREE.TorusGeometry(0.09, 0.01, 8, 24, Math.PI), M.black, { temp: 0.4, lines: false, at: [0.16, 1.1, 0.08] });
+      const o = { lines: false }, rim = (r, y, t, z = 0, k = 1) => solid(g, new THREE.TorusGeometry(r, 0.014 * k, 8, 28).rotateX(Math.PI / 2), M.iron, { ...o, x: null, temp: t, at: [0, y, z] });
+      solid(g, mehka(0.62, 0.7, 0.5, 0.06), M.iron, { x: 'solid', temp: 0.62, at: [0, 0.52, 0] });
+      for (const [y, h] of [[0.17, 0.06], [0.86, 0.04]]) solid(g, mehka(0.68, h, 0.56, 0.018), M.black, { ...o, x: 'soft', temp: 0.62, at: [0, y, 0] });
+      solid(g, box(0.72, 0.035, 0.6), M.black, { x: 'solid', temp: 0.7, at: [0, 0.9, 0] });
+      for (const s of [-0.25, 0.25]) for (const b of [-0.18, 0.18]) solid(g, cyl(0.02, 0.16, 10, 0.04), M.black, { ...o, temp: 0.3, at: [s, 0.08, b] });
+      solid(g, mehka(0.38, 0.3, 0.03, 0.012), M.iron, { ...o, x: null, temp: 0.66, at: [0, 0.6, 0.255] }); solid(g, box(0.32, 0.24, 0.03), M.black, { x: 'soft', temp: 0.8, at: [0, 0.6, 0.262] });
+      for (let i = -2; i <= 2; i++) solid(g, box(0.022, 0.15, 0.012), M.iron, { ...o, x: null, temp: 0.8, cast: false, at: [i * 0.05, 0.6, 0.279] });                         // rešetka na vratcih
+      solid(g, mehka(0.36, 0.11, 0.03, 0.012), M.black, { ...o, x: null, temp: 0.55, at: [0, 0.31, 0.258] }); solid(g, box(0.1, 0.02, 0.03), M.brass, { ...o, x: null, temp: 0.6, at: [0, 0.31, 0.285] }); solid(g, disc(0.018, 0.05, 14), M.brass, { ...o, x: null, temp: 0.6, at: [0.13, 0.6, 0.295] });
+      solid(g, cyl(0.075, 1.9, 24), M.black, { x: 'soft', temp: 0.42, at: [0, 1.86, -0.14] }); rim(0.082, 0.93, 0.5, -0.14, 1.4); rim(0.078, 1.55, 0.42, -0.14); rim(0.078, 2.2, 0.42, -0.14);
+      solid(g, ball(0.12, 28, 18), M.steel, { ...o, x: 'soft', temp: 0.66, at: [0.16, 1.02, 0.08] }).scale.y = 0.85; solid(g, ball(0.02), M.black, { ...o, x: null, temp: 0.6, at: [0.16, 1.135, 0.08] }); solid(g, new THREE.TorusGeometry(0.1, 0.01, 8, 24, Math.PI), M.black, { ...o, temp: 0.4, at: [0.16, 1.08, 0.08] });
+      { const nose = solid(g, cyl(0.03, 0.12, 14, 0.016), M.steel, { ...o, x: null, temp: 0.62, at: [0.04, 1.07, 0.1] }); nose.rotation.z = 0.9; }
       return g;
     },
     /** Luknja v opažu; v toploti je v njej miš. */
@@ -53,8 +59,8 @@ export function createProps(K) {
       const g = group(wall, [x, 1.72, 0]), blue = lam('#3f5468');
       solid(g, box(1.3, 0.09, 0.03), M.dark, { x: 'soft', at: [0, 0, 0.03] });
       for (const k of [-0.45, 0, 0.45]) solid(g, disc(0.018, 0.08, 12), M.brass, { x: 'solid', temp: 0.12, lines: false, at: [k, 0, 0.08] });
-      solid(g, box(0.34, 0.62, 0.07), blue, { temp: 0.13, at: [-0.45, -0.37, 0.075] }); for (const s of [-1, 1]) solid(g, box(0.085, 0.5, 0.06), blue, { temp: 0.13, lines: false, at: [-0.45 + s * 0.2, -0.36, 0.07] }).rotation.z = s * 0.07;
-      solid(g, box(0.012, 0.56, 0.01), M.dark, { x: null, lines: false, cast: false, at: [-0.45, -0.38, 0.115] });
+      solid(g, mehka(0.34, 0.62, 0.09, 0.04), blue, { temp: 0.13, at: [-0.45, -0.37, 0.075] }); for (const s of [-1, 1]) solid(g, mehka(0.095, 0.5, 0.08, 0.036), blue, { temp: 0.13, lines: false, at: [-0.45 + s * 0.2, -0.36, 0.07] }).rotation.z = s * 0.07;
+      solid(g, box(0.012, 0.56, 0.01), M.dark, { x: null, lines: false, cast: false, at: [-0.45, -0.38, 0.118] });
       solid(g, ball(0.12, 20, 12), lam('#5b4a3a'), { temp: 0.13, lines: false, at: [0, -0.05, 0.12] }).scale.y = 0.55; solid(g, box(0.17, 0.015, 0.1), lam('#4a3b2e'), { x: null, lines: false, at: [0, -0.08, 0.23] });
       solid(g, box(0.2, 0.42, 0.03), M.cloth, { x: null, temp: 0.11, at: [0.45, -0.24, 0.075] }); for (const y of [-0.34, -0.38]) solid(g, box(0.202, 0.015, 0.032), M.red, { x: null, lines: false, cast: false, at: [0.45, y, 0.076] });
     },

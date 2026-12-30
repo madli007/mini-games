@@ -86,7 +86,7 @@ Trgovina (šest predmetov `optikova-hisa-drzalo-*`) je vpisana v pravo bazo; nal
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (98 modulov, 9205 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (99 modulov, 9391 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs optikova-hisa`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -147,8 +147,8 @@ Ustvarjeno iz komentarjev na vrhu modulov (98 modulov, 9205 vrstic). Preberi to,
 | `view/guests.js` | 68 | gostje Jedilnice: isti predmet v roki leta 1974 (3D) in na portretu na steni (risba), barva obleke je obakrat ista. | `guest`, `portrait` |
 | `view/house.js` | 51 | maketa hiše v 12. sobi: slike šestih sob (vsaka po enem znanem predmetu), cevi in prehodi na njihovih robovih in polovična znamenja okvirja. | `drawRoom`, `drawPipes`, `drawDoors`, `drawGlyph` |
 | `view/input.js` | 88 | dotik in miška: v sobi vrti maketo in odpira poglede, v pogledu od blizu poteg in dotik preda prijemu (stage.grab). | `createInput` |
-| `view/kit.js` | 257 | gradniki sob (stene, tla, luč, omara, predal, slika, vrata, okno, napis, drobnarije); vsak ima podobo za vse leče. | `cyl`, `disc`, `lam`, `shiny`, `glow`, `WALL` … (+4) |
-| `view/lenses.js` | 242 | leče kot svetovi: materiali za vsako lečo in končni senčilnik, ki leči doda teksturo in ob menjavi čez zaslon potegne steklo z lomom in odsevom. | `MODES`, `LENS`, `lensOf`, `split`, `thermal`, `uvFace` … (+6) |
+| `view/kit.js` | 249 | gradniki sob (stene, tla, luč, omara, predal, slika, vrata, okno, napis, drobnarije); vsak ima podobo za vse leče. | `cyl`, `disc`, `glow`, `WALL`, `PALETTE`, `createKit` … (+5) |
+| `view/lenses.js` | 262 | leče kot svetovi: materiali za vsako lečo in končni senčilnik, ki leči doda teksturo in ob menjavi čez zaslon potegne steklo z lomom in odsevom. | `MODES`, `LENS`, `lensOf`, `split`, `thermal`, `uvFace` … (+6) |
 | `view/locks/frame.js` | 54 | ključavnica wheels kot poskusni okvir za očala: oblika okvirja na sredini, levo in desno steklo iz šestih oštevilčenih škatlic. | `trialFrame` |
 | `view/locks/gears.js` | 57 | ključavnica wheels kot omarica z gumbi: vsak gumb (8 leg) vrti svoj zobnik za vratci naprej in naslednjega nazaj. | `gearBox` |
 | `view/locks/knobs.js` | 30 | ključavnica wheels kot vrsta vrtljivih gumbov; vsak premik javi tudi prizoru, da zavrti, kar gumb nastavlja. | `knobs` |
@@ -166,7 +166,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (98 modulov, 9205 vrstic). Preberi to,
 | `view/music.js` | 89 | tiha glasbena podlaga za vsako poglavje, sinteza v zanki (1 tiktakanje in godala, 2 voda v kleti, 3 kot prvo, a toplejše), pod njo ambient sobe … | `THEMES`, `ambientOf`, `play`, `synthOnly`, `set`, `status` |
 | `view/play.js` | 378 | ena odigrana soba: dejanja gredo v motor, dogodki v prikaz in zvok; vodi čas, pogled, leče in zanko izrisa. | `modalOpen`, `createPlayer` |
 | `view/prints.js` | 27 | dlan in prstna odtisa (vrtinec, zanka); isti risbi sta na ročajih, na listku in na igralčevi roki. | `hand`, `TIPS`, `fingerprint` |
-| `view/props.js` | 128 | predmeti za vzdušje, ki niso del ugank, so pa v lečah zanimivi (peč, miš, mačka, sledi, lobanja, pajčevina), in ljudje iz leta 1974. | `createProps` |
+| `view/props.js` | 134 | predmeti za vzdušje, ki niso del ugank, so pa v lečah zanimivi (peč, miš, mačka, sledi, lobanja, pajčevina), in ljudje iz leta 1974. | `createProps` |
 | `view/rings.js` | 32 | obroč »poglej sem« v barvi igralca nad mestom v sobi (co-op). | `createRings` |
 | `view/rooms/arhiv.js` | 202 | postavitev 8. sobe (velika): kartoteka z arhivarjem, optična klop s tirnico in stojalom stekel, projektor in platno pred prehodom; za platnom je … | `build` |
 | `view/rooms/delavnica.js` | 153 | postavitev 2. sobe (delavnica): omarica z gumbi, stroji s stikali, brus in vrata z okroglim okencem. | `build` |
@@ -185,8 +185,9 @@ Ustvarjeno iz komentarjev na vrhu modulov (98 modulov, 9205 vrstic). Preberi to,
 | `view/safe.js` | 33 | sef v steni (uganka iz rooms/sef.js): vrata s tipkami, živali v UV, topli odtisi in žica do zvonca. | `wallSafe` |
 | `view/shards.js` | 135 | drobci pete leče v že zgrajeni sobi, samo ob obisku: stvari za izbiro, mesto za pogled od blizu, drobec v roki in prizor, v katerem se kosi … | `addShard` |
 | `view/shop.js` | 43 | deli optikove trgovine, ki so skupni 1. sobi in isti trgovini leta 1974 (9. soba): omara s predalčki, stojalo za steklo, recept. | `shopCabinet`, `glassStand`, `recipePaper` |
+| `view/snovi.js` | 166 | videz snovi za prosto oko in preteklost: letnice in drobne lise na barvanih ploskvah, odsev v medenini, risani les, omet, tapete in preproga, sij … | `lam`, `letnice`, `shiny`, `deske`, `robovi`, `opaz` … (+7) |
 | `view/sound.js` | 144 | Kenney Interface Sounds, Impact Sounds in Music Jingles (CC0), ostalo sinteza WebAudio; sinteza je tudi rezerva. | `onPlay`, `context`, `play`, `lensSound`, `isMuted`, `setMuted` … (+1) |
-| `view/stage.js` | 117 | prizor ene sobe: register predmetov z materialom za vsako lečo, vidnost namigov in predmetov po stanju, mesta za pogled od blizu, prijemi in … | `V`, `box`, `createStage` |
+| `view/stage.js` | 119 | prizor ene sobe: register predmetov z materialom za vsako lečo, vidnost namigov in predmetov po stanju, mesta za pogled od blizu, prijemi in … | `V`, `box`, `createStage` |
 | `view/symbols.js` | 58 | znaki in oblike na 100 × 100: stekla in okvirji (Trgovina), predmeti otrok in tovori vlakca (Otroška soba), posode (Temnica), znaki kotla … | `drawSymbol`, `drawFrame` |
 | `view/toys.js` | 54 | igrače iz delov (v škatli jih pokaže rentgen, na polici leto 1974) in lesena lokomotiva z vagoni. | `toy`, `engine`, `wagon`, `windKey` |
 
@@ -215,6 +216,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (98 modulov, 9205 vrstic). Preberi to,
    - neobvezni `leave({ lens, look, glass, wait, anim, sound, calm })` je prizor pred odhodom iz sobe; igralec ga lahko preskoči (gumb, Esc, Enter). `room.chapter = { title, text, sound }` da zadnji sobi
      poglavja drugačno okno in melodijo;
    - večja soba: `K.shell({ half })` in `size: half / 2.3` v vrnjenem predmetu; ljudje iz leta 1974 so `K.person(…)` (brez obrazov). Uri in sef sta skupna: `rooms/ura.js` + `view/clocks.js`, `rooms/sef.js` + `view/safe.js`;
+   - naslanjač je `K.armchair(g, blago, o, seat, back)`, pod rjuho `K.sheeted(g, o)`, zaobljena škatla `mehka(w, h, d, r)`. Les in blago imata risane letnice in lise (`view/snovi.js`); grče so samo v tleh, da na plošči uganke ne delujejo kot namig;
    - drobnarije brez namiga (peč, miška, pajčevina, mačka, čaj …) so v `view/props.js`. Ne smejo biti videti kot namig.
 4. Vsaka stvar potrebuje podobo za vseh pet pogledov (oko in štiri stekla). `kit.js` jo da za običajne predmete samodejno; preglej jih v igri.
 

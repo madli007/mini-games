@@ -111,8 +111,8 @@ export function build(room, data) {
   const vt = K.cabinet(walls.S, [-0.95, 0, 0.27]), cols = [M.black, M.red, M.brass, M.green, M.iron];
   [0.66, 1.05, 1.45].forEach((y, r) => { for (let i = 0; i < 3; i++) K.glasses(vt, [(i - 1) * 0.33, y + 0.06, 0.02], (i - 1) * -0.2, cols[(i + r * 2) % 5]); });
   const chair = group(scene, [1.75, 0, 1.55], -2.2), plush = lam('#b5512c');
-  solid(chair, box(0.72, 0.46, 0.66), M.cloth, { ...later, at: [0, 0.23, 0] }); solid(chair, box(0.72, 0.5, 0.22), M.cloth, { ...later, at: [0, 0.69, -0.22] });
-  solid(chair, box(0.64, 0.2, 0.6), plush, { ...then, temp: 0.3, at: [0, 0.34, 0] }); solid(chair, box(0.64, 0.52, 0.16), plush, { ...then, temp: 0.24, at: [0, 0.68, -0.22] }); for (const x of [-0.32, 0.32]) solid(chair, box(0.1, 0.5, 0.6), M.dark, { ...then, at: [x, 0.3, 0] });                              // nekdo je pravkar vstal
+  K.sheeted(chair, later);
+  K.armchair(chair, plush, then, 0.3, 0.24);                              // nekdo je pravkar vstal
   const stool = group(scene, [1.1, 0, 1.85]); solid(stool, cyl(0.19, 0.03, 28), M.wood, { temp: 0.11, at: [0, 0.45, 0] }); for (const a of [0, 2.1, 4.2]) solid(stool, cyl(0.016, 0.45, 8), M.dark, { lines: false, at: [Math.cos(a) * 0.13, 0.22, Math.sin(a) * 0.13] }); P.tea(stool, [0, 0.465, 0]);
 
   spot('pult', 'Stvari na pultu', counter, [0, 1.12, 0], [2.02, 0.34, 0.78], { lock: 'sledi', view: { at: [0, 1.1, -0.02], w: 2.0, h: 1.02, dir: [0, 1.15, 1], clip: 1.0 }, text: { closed: s => (s.solved.length ? 'Devet stvari. Še nekaj v trgovini ni pripravljeno.' : 'Devet stvari, vse na svojem mestu.'), done: 'Zapah na vratih je odmaknjen.' } });

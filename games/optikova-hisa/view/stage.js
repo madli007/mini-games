@@ -2,6 +2,7 @@
    mesta za pogled od blizu, prijemi in sprostitev pomnilnika. Kaj je vidno, pove motor (visible), ne soba. */
 import * as THREE from 'three';
 import { EXIT, isOpen, isSolved, itemOf, sourceOf, visible } from '../engine/room.js';
+import { letnice } from './snovi.js';
 import { XRAY, isShared, thermal, uvFace, uvLine, xLine } from './lenses.js';
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -21,6 +22,7 @@ export function createStage(room) {
   function reg(obj, mats) { obj.userData.mats = mats; things.push(obj); applied = null; return obj; }
   /** Navaden predmet. era: 'both' | 'now' | 'past'; x: gostota za rentgen; temp: temperatura. */
   function solid(parent, geo, mat, { era = 'both', past = mat, x = 'soft', temp = 0.1, lines = true, cast = true, at = null } = {}) {
+    letnice(geo);
     const m = new THREE.Mesh(geo, mat), here = era !== (flip ? 'now' : 'past');                     // here: obstaja v času, v katerem stojim
     reg(m, { [NOW]: era !== 'past' ? mat : null, [THEN]: era !== 'now' ? past : null, toplota: here ? thermal(temp) : null, uv: here ? uvFace : null, rentgen: here && x ? XRAY[x] : null });
     m.castShadow = cast; m.receiveShadow = true;

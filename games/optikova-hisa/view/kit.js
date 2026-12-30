@@ -1,12 +1,11 @@
 /* OPTIKOVA HIŠA — kit.js: gradniki sob (stene, tla, luč, omara, predal, slika, vrata, okno, napis, drobnarije); vsak ima podobo za vse leče. */
 import * as THREE from 'three';
 import { V, box, createStage } from './stage.js';
+import { deske, lam, mehka, miza, omet, opaz, preproga, rjuha, robovi, shiny, snop, tapeta } from './snovi.js';
 
-export { V, box };
+export { V, box, lam, mehka, shiny };
 export const cyl = (r, h, n = 24, r2 = r) => new THREE.CylinderGeometry(r2, r, h, n);
 export const disc = (r, h, n = 36) => cyl(r, h, n).rotateX(Math.PI / 2);
-export const lam = (color, o = {}) => new THREE.MeshLambertMaterial({ color, ...o });
-export const shiny = (color, s = 60) => new THREE.MeshPhongMaterial({ color, shininess: s, specular: 0x998866 });
 export const glow = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) });
 export const WALL = 2.8;                                   // višina sten
 
@@ -32,37 +31,11 @@ export function createKit(room, palette = {}) {
   }
   /** Maska iz belih znakov (za decal); blur = sij. */
   const glyphs = (w, h, draw, blur = 0) => tex(w, h, c => { c.fillStyle = c.strokeStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; if (blur) { c.shadowColor = '#fff'; c.shadowBlur = blur; } draw(c); }, true);
-  const wood = ([base, dark], planks, vertical = false) => lam('#fff', { map: tex(512, 512, (c, w, h) => {
-    c.fillStyle = base; c.fillRect(0, 0, w, h);
-    if (vertical) { c.translate(w, 0); c.rotate(Math.PI / 2); }
-    const ph = h / planks;
-    for (let i = 0; i < planks; i++) {
-      c.fillStyle = `rgba(0,0,0,${noise() * 0.16})`; c.fillRect(0, i * ph, w, ph); c.strokeStyle = dark;
-      for (let k = 0; k < 9; k++) { c.globalAlpha = 0.1 + noise() * 0.18; c.lineWidth = 1 + noise() * 2; const y = (i + noise()) * ph; c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(w * 0.3, y + noise() * 10 - 5, w * 0.6, y + noise() * 10 - 5, w, y); c.stroke(); }
-      c.globalAlpha = 0.75; c.lineWidth = 3; c.beginPath(); c.moveTo(0, i * ph); c.lineTo(w, i * ph); c.stroke();
-      const x = noise() * w; c.beginPath(); c.moveTo(x, i * ph); c.lineTo(x, (i + 1) * ph); c.stroke(); c.globalAlpha = 1;
-    }
-  }) });
-  const wallNow = () => tex(1024, 624, (c, w, h) => {
-    c.fillStyle = P.wall; c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 90; i++) { c.fillStyle = `rgba(${P.wallStains[noise() > 0.5 ? 0 : 1]},${0.02 + noise() * 0.05})`; c.beginPath(); c.ellipse(noise() * w, noise() * h, 20 + noise() * 110, 14 + noise() * 60, noise() * 3, 0, 7); c.fill(); }
-    c.strokeStyle = 'rgba(30,35,30,.35)'; c.lineWidth = 1.5;
-    for (let i = 0; i < 4; i++) { let x = noise() * w, y = noise() * 90; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 7; k++) c.lineTo(x += noise() * 30 - 15, y += 8 + noise() * 16); c.stroke(); }
-  });
-  const wallPast = () => tex(1024, 624, (c, w, h) => {
-    c.fillStyle = P.paper; c.fillRect(0, 0, w, h);
-    for (let x = 0; x < w; x += 64) { c.fillStyle = P.stripe; c.fillRect(x, 0, 30, h); }
-    for (let y = 20; y < h; y += 58) for (let x = 15; x < w; x += 64) {
-      c.fillStyle = `rgba(${P.motif},.6)`; c.beginPath(); c.ellipse(x, y, 6, 13, 0, 0, 7); c.fill();
-      c.beginPath(); c.ellipse(x - 9, y + 8, 4, 9, 0.8, 0, 7); c.fill(); c.beginPath(); c.ellipse(x + 9, y + 8, 4, 9, -0.8, 0, 7); c.fill();
-      c.fillStyle = `rgba(${P.motif},.35)`; c.beginPath(); c.arc(x + 32, y + 29, 5, 0, 7); c.fill();
-    }
-  });
-  const rugTex = ([a, b, d]) => lam('#fff', { map: tex(512, 340, (c, w, h) => {
-    c.fillStyle = a; c.fillRect(0, 0, w, h); c.strokeStyle = b; c.lineWidth = 12; c.strokeRect(22, 22, w - 44, h - 44);
-    c.lineWidth = 4; c.strokeRect(44, 44, w - 88, h - 88); c.fillStyle = d;
-    for (let i = 0; i < 5; i++) { const x = 96 + i * 80; c.beginPath(); c.moveTo(x, h / 2 - 70); c.lineTo(x + 34, h / 2); c.lineTo(x, h / 2 + 70); c.lineTo(x - 34, h / 2); c.fill(); }
-  }) });
+  /** Deske; rob = mehka tema ob robovih (tla), N = velikost platna. */
+  const wood = (barvi, planks, vertical = false, { N = 512, rob = 0 } = {}) => lam('#fff', { map: tex(N, N, (c, w, h) => { c.save(); if (vertical) { c.translate(w, 0); c.rotate(Math.PI / 2); } deske(c, w, h, barvi, planks, noise, !rob); c.restore(); if (rob) robovi(c, w, h, [rob * w, rob * w, rob * w, rob * w], 0.55); }) });
+  const wainscot = (barvi, n = 9) => lam('#fff', { map: tex(1536, 288, (c, w, h) => opaz(c, w, h, barvi, n, noise)) });
+  const wallNow = () => tex(1536, 936, c => { c.scale(1.5, 1.5); omet(c, 1024, 624, P.wall, P.wallStains, noise); }), wallPast = () => tex(1536, 936, c => { c.scale(1.5, 1.5); tapeta(c, 1024, 624, P); });
+  const rugTex = barve => lam('#fff', { map: tex(1024, 680, c => { c.scale(2, 2); preproga(c, 512, 340, barve, noise); }) });
   const halo = S.halo, round = tex(128, 128, c => { c.fillStyle = '#fff'; c.beginPath(); c.arc(64, 64, 62, 0, 7); c.fill(); }, true), blank = tex(4, 4, c => { c.fillStyle = '#fff'; c.fillRect(0, 0, 4, 4); }, true);
   const print = tex(128, 128, c => {                       // prstni odtis: topla lisa z rebri
     const g = c.createRadialGradient(64, 64, 6, 64, 64, 60); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.55, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -71,7 +44,7 @@ export function createKit(room, palette = {}) {
     for (let r = 10; r < 60; r += 11) { c.beginPath(); c.ellipse(64, 72, r * 0.75, r, 0, Math.PI * 1.02, Math.PI * 1.98); c.stroke(); }
   }, true);
   const M = {
-    dark: lam('#4a2f1e'), wood: lam('#8a5a36'), brass: shiny('#c79a45'), iron: shiny('#5a6166', 40), steel: lam('#69757b'), ivory: lam('#efe5cc'), cloth: lam('#cfc8b8'), black: lam('#1c1a19'),
+    dark: lam('#4a2f1e', { les: true }), wood: lam('#8a5a36', { les: true }), brass: shiny('#c79a45'), iron: shiny('#5a6166', 40), steel: lam('#69757b'), ivory: lam('#efe5cc'), cloth: lam('#cfc8b8'), black: lam('#1c1a19'),
     red: lam('#8d2f2a'), white: lam('#e9e4d6'), grey: lam('#b9b4aa'), green: lam('#3f5d4a'), glass: lam('#a9c7cc', { transparent: true, opacity: 0.22, depthWrite: false }),
     furniture: wood(P.furniture[0], 4), furniturePast: wood(P.furniture[1], 4), panel: wood(P.panel[0], 5, true), panelPast: wood(P.panel[1], 5, true),
   };
@@ -90,13 +63,18 @@ export function createKit(room, palette = {}) {
       S.lights.push({ era, group: g, shadow: s.shadow });
     };
     lights('oko', 0, 13, 1.7, 5.5); lights('preteklost', 1, 17, 1.9, 5);
-    const w = half * 2 + 0.24, wn = lam('#fff', { map: wallNow() }), wp = lam('#fff', { map: wallPast() }), wainN = wood(P.wainscot[0], 12, true), wainP = wood(P.wainscot[1], 12, true);
-    solid(scene, box(w, 0.14, w), wood(P.floor[0], 9), { past: wood(P.floor[1], 9), x: 'wall', temp: 0.07, cast: false, at: [0, -0.07, 0] });
+    const w = half * 2 + 0.24, view = m => ({ [S.NOW]: m, [S.THEN]: m }), plinth = S.reg(new THREE.Mesh(box(w + 0.22, 0.1, w + 0.22), M.dark), view(M.dark)), trim = S.reg(new THREE.Mesh(box(w + 0.06, 0.025, w + 0.06), M.brass), view(M.brass));
+    // podstavek makete in miza pod njim: samo za oko in preteklost, leče ju ne kažejo
+    const R = w * 1.04, desk = keep(new THREE.MeshBasicMaterial({ transparent: true, color: new THREE.Color(0.2, 0.17, 0.15), map: tex(1024, 1024, c => miza(c, 1024, (w / 2 + 0.11) / R, noise)) })), table = S.reg(new THREE.Mesh(new THREE.PlaneGeometry(R * 2, R * 2).rotateX(-Math.PI / 2), desk), view(desk));
+    trim.position.y = -0.15; plinth.position.y = -0.21; table.position.y = -0.262; scene.add(plinth, trim, table);
+    const wn = lam('#fff', { map: wallNow() }), wp = lam('#fff', { map: wallPast() }), wainN = wainscot(P.wainscot[0]), wainP = wainscot(P.wainscot[1]);
+    solid(scene, box(w, 0.14, w), wood(P.floor[0], 11, false, { N: 1024, rob: 0.07 }), { past: wood(P.floor[1], 11, false, { N: 1024, rob: 0.07 }), x: 'wall', temp: 0.07, cast: false, at: [0, -0.07, 0] });
     return Object.fromEntries(['N', 'E', 'S', 'W'].map((id, i) => {
       const a = [0, -Math.PI / 2, Math.PI, Math.PI / 2][i], g = group(scene, [-Math.sin(a) * half, 0, -Math.cos(a) * half], a);
       solid(g, box(w, WALL, 0.12), wn, { past: wp, x: 'wall', temp: 0.1, cast: false, at: [0, WALL / 2, -0.06] });
       solid(g, box(half * 2, 0.86, 0.03), wainN, { past: wainP, x: 'wall', temp: 0.085, cast: false, at: [0, 0.43, 0.015] });
       solid(g, box(half * 2, 0.05, 0.05), M.dark, { x: null, temp: 0.12, cast: false, at: [0, 0.88, 0.025] });
+      const crown = S.reg(new THREE.Mesh(box(w, 0.07, 0.17), M.dark), view(M.dark)); crown.position.set(0, WALL + 0.02, -0.045); crown.receiveShadow = true; g.add(crown);      // letev na vrhu stene
       for (let k = -3; k <= 3; k++) inner(g, box(0.05, WALL, 0.05), 'soft', [k * half * 0.313, WALL / 2, -0.06]);        // nosilci v steni
       g.updateMatrixWorld();
       S.walls.push({ id, g, inward: V(Math.sin(a), 0, Math.cos(a)), at: g.position.clone() });
@@ -109,6 +87,20 @@ export function createKit(room, palette = {}) {
     solid(g, cyl(0.008, 0.6, 6), M.black, { at: [0, 0.4, 0], cast: false, temp: 0.2, x: 'solid', lines: false });
     solid(g, cyl(0.24, 0.2, 28, 0.06), shade(P.shade[0]), { past: shade(P.shade[1]), cast: false, temp: 0.36, at: [0, 0.06, 0] });
     solid(g, new THREE.SphereGeometry(0.07, 18, 12), glow(5, 3.6, 1.9), { past: glow(6, 4.6, 2.6), cast: false, temp: 0.95, x: 'bone', lines: false, at: [0, -0.04, 0] });
+    solid(g, new THREE.TorusGeometry(0.24, 0.007, 8, 40).rotateX(Math.PI / 2), M.brass, { x: null, cast: false, lines: false, at: [0, -0.04, 0] }).userData.mats.toplota = null;
+    const now = snop(P.light[0]), then = snop(P.light[1]), cone = S.reg(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 1.5, 2.2, 48, 1, true), now), { [S.NOW]: now, [S.THEN]: then }); cone.position.set(0, -1.15, 0); cone.renderOrder = 5; g.add(cone);
+  }
+  /** Oblazinjen naslanjač; seat in back = temperaturi sedala in naslona, o = možnosti solid. */
+  function armchair(g, cloth, o = {}, seat = 0.12, back = 0.12) {
+    const q = { ...o, lines: false }, put = (geo, m, at, t = 0.1) => solid(g, geo, m, { ...q, temp: t, at });
+    put(mehka(0.66, 0.2, 0.62, 0.035), cloth, [0, 0.22, 0]); put(mehka(0.5, 0.15, 0.56, 0.06), cloth, [0, 0.385, 0.05], seat);
+    put(mehka(0.66, 0.66, 0.17, 0.075), cloth, [0, 0.62, -0.25], back).rotation.x = -0.1; put(mehka(0.46, 0.4, 0.12, 0.055), cloth, [0, 0.62, -0.17], back).rotation.x = -0.1;
+    for (const x of [-0.32, 0.32]) { put(mehka(0.13, 0.36, 0.62, 0.04), cloth, [x, 0.34, 0.02]); put(new THREE.CapsuleGeometry(0.075, 0.5, 6, 16).rotateX(Math.PI / 2), cloth, [x, 0.52, 0.02]); put(disc(0.05, 0.012, 20), M.dark, [x, 0.52, 0.345]); }
+    for (const x of [-0.27, 0.27]) for (const z of [-0.24, 0.26]) put(cyl(0.018, 0.13, 10, 0.028), M.dark, [x, 0.065, z]);
+  }
+  /** Naslanjač pod rjuho; o = možnosti solid (npr. era). */
+  function sheeted(g, o = {}) {
+    for (const [w, h, d, x, z] of [[0.7, 0.5, 0.68, 0, 0.02], [0.74, 1.0, 0.27, 0, -0.24], [0.2, 0.68, 0.7, -0.32, 0.03], [0.2, 0.68, 0.7, 0.32, 0.03]]) solid(g, rjuha(w, h, d), M.cloth, { temp: 0.12, lines: false, ...o, at: [x, 0, z] });
   }
 
   /* ---------- stene ---------- */
@@ -252,5 +244,5 @@ export function createKit(room, palette = {}) {
     });
     return { g, up, head: top, hands };
   }
-  return Object.assign(S, { papers: { now: wallNow, past: wallPast }, person, THREE, P, M, tex, glyphs, wood, halo, round, blank, print, noise, group, shell, rug, lamp, picture, sign, door, windowAt, counter, drawer, cabinet, glasses, crank, doorKey, label, lensGlass, handle, pipe, limb });
+  return Object.assign(S, { mehka, papers: { now: wallNow, past: wallPast }, person, THREE, P, M, tex, glyphs, wood, halo, round, blank, print, noise, group, shell, rug, lamp, armchair, sheeted, wainscot, picture, sign, door, windowAt, counter, drawer, cabinet, glasses, crank, doorKey, label, lensGlass, handle, pipe, limb });
 }

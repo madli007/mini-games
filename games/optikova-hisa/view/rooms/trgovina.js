@@ -83,7 +83,7 @@ export function build(room, data) {
   const vt = K.cabinet(walls.S, [-0.95, 0, 0.27]), cols = [M.black, M.red, M.brass, M.green, M.iron];
   [0.66, 1.05, 1.45].forEach((y, r) => { for (let i = 0; i < 3; i++) K.glasses(vt, [(i - 1) * 0.33, y + 0.06, 0.02], (i - 1) * -0.2, cols[(i + r * 2) % 5]); });
   const chair = group(scene, [1.75, 0, 1.55], -2.2);                                                                      // pokrit naslanjač
-  solid(chair, box(0.72, 0.46, 0.66), M.cloth, { temp: 0.12, at: [0, 0.23, 0] }); solid(chair, box(0.72, 0.5, 0.22), M.cloth, { temp: 0.12, at: [0, 0.69, -0.22] });
+  K.sheeted(chair);
 
   item('rdece', { at: red, spot: 'steklo' }); item('vijolicno', { at: violet, spot: 'omara' });
   spot('steklo', s => (s.items.rdece === 'mesto' ? 'Rdeče steklo' : 'Pult'), stand, [0, 0.2, 0], [0.42, 0.5, 0.34], { view: { at: [-0.25, 0.14, 0], w: 0.95, h: 0.72, dir: [0, 0.35, 1], clip: 0.8 } });

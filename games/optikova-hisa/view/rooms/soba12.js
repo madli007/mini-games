@@ -22,9 +22,9 @@ export function build(room, data) {
   const note = (parent, w, h, lines, at, size) => { solid(parent, box(w, h, 0.005), M.white, { ...flat, x: null, temp: 0.14, at }); return decal(parent, w, h, glyphs(Math.round(w * 1100), Math.round(h * 1100), c => { c.font = `italic bold ${size}px Georgia, serif`; lines.forEach((t, i) => c.fillText(t, w * 550, h * 550 + (i - (lines.length - 1) / 2) * size * 1.4, w * 1100 - 30)); }), ink, [at[0], at[1], at[2] + 0.004]); };
 
   /* ---------- dve polovici časa: zahodna je s prostim očesom leto 1974 ---------- */
-  { const paper = m => { const t = K.papers.past(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(m, 1); return lam('#fff', { map: t }); }, wain = wood(K.P.wainscot[1], 12, true), o = { ...flat, x: null, temp: 0.1 }, full = paper(1), part = paper(0.5);
+  { const paper = m => { const t = K.papers.past(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(m, 1); return lam('#fff', { map: t }); }, wain = K.wainscot(K.P.wainscot[1]), o = { ...flat, x: null, temp: 0.1 }, full = paper(1), part = paper(0.5);
     for (const [wall, x, w, m] of [[W, 0, HALF * 2, full], [N, -HALF / 2, HALF, part], [S, HALF / 2, HALF, part]]) { solid(wall, new THREE.PlaneGeometry(w, WALL - 0.92), m, { ...o, at: [x, (WALL + 0.92) / 2, 0.003] }); solid(wall, new THREE.PlaneGeometry(w, 0.86), wain, { ...o, temp: 0.085, at: [x, 0.43, 0.0315] }); }
-    const f = solid(scene, new THREE.PlaneGeometry(HALF, HALF * 2), wood(K.P.floor[1], 9), { ...o, temp: 0.07, at: [-HALF / 2, 0.002, 0] }); f.rotation.x = -Math.PI / 2;
+    const f = solid(scene, new THREE.PlaneGeometry(HALF, HALF * 2), wood(K.P.floor[1], 11, false, { N: 1024, rob: 0.001 }), { ...o, temp: 0.07, at: [-HALF / 2, 0.002, 0] }); f.rotation.x = -Math.PI / 2;
     const seam = { oko: glow(1.9, 1.5, 0.8), preteklost: glow(1.9, 1.5, 0.8), toplota: glow(0.42, 0, 0), uv: glow(0.4, 0.3, 1.1), rentgen: glow(0.5, 1.1, 0.7) };                                         // meja med časoma
     for (const [g, s, at] of [[scene, [0.022, 0.006, HALF * 2], [0, 0.005, 0]], [N, [0.022, WALL, 0.008], [0, WALL / 2, 0.036]], [S, [0.022, WALL, 0.008], [0, WALL / 2, 0.036]]]) { const m = new THREE.Mesh(box(...s)); K.reg(m, seam); m.position.set(...at); g.add(m); } }
   K.door(E, 0.1); K.windowAt(E, 1.6, 1.62); { const d = K.door(W, -0.15); d.door.traverse(o => { const m = o.userData.mats; if (m?.preteklost && m.oko) m.oko = m.preteklost; }); }
@@ -115,8 +115,8 @@ export function build(room, data) {
 
   /* ---------- vzdušje ---------- */
   P.mouse(S, -1.9); P.web(E, -2.6, 2.4, 0.6); K.windowAt(S, 1.5, 1.62);
-  { const c = group(scene, [2.1, 0, -1.6], -0.7); solid(c, box(0.72, 0.46, 0.66), M.cloth, { temp: 0.12, at: [0, 0.23, 0] }); solid(c, box(0.72, 0.5, 0.22), M.cloth, { temp: 0.12, at: [0, 0.69, -0.22] }); }
-  { const c = group(scene, [-0.75, 0, 2.2], 2.9), p = lam('#b5512c'); solid(c, box(0.64, 0.2, 0.6), p, { temp: 0.3, at: [0, 0.34, 0] }); solid(c, box(0.64, 0.52, 0.16), p, { temp: 0.24, at: [0, 0.68, -0.22] }); for (const x of [-0.32, 0.32]) solid(c, box(0.1, 0.5, 0.6), M.dark, { at: [x, 0.3, 0] }); }
+  { const c = group(scene, [2.1, 0, -1.6], -0.7); K.sheeted(c); }
+  { const c = group(scene, [-0.75, 0, 2.2], 2.9), p = lam('#b5512c'); K.armchair(c, p, {}, 0.3, 0.24); }
 
   spot('maketa', 'Maketa hiše', H, [0, 1.15, 0.05], [1.4, 2.2, 0.5], { lock: 'maketa', view: { at: [0, 1.2, 0.1], w: 1.4, h: 1.94, clip: 0.7 }, solved: { at: [0, 0.3, 0.3], w: 1.0, h: 0.9, dir: [0, 0.75, 1], clip: 1 }, text: { try: 'Zapri hišo', wrong: 'Nekje se hiša ne sklene.', incomplete: 'Nekaj sob je še praznih.', done: 'V maketi so vse sobe, razen te.' } });
   spot('dlan', 'Plošča z dlanjo', plate, [0, 0.2, 0.02], [1.24, 1.94, 0.14], { lock: 'dlan', view: { at: [0, 0.19, 0], w: 1.26, h: 1.98, clip: 0.7 }, text: { wrong: 'Plošča te ne prepozna.', done: 'Plošča te je prepoznala.' } });

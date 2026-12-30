@@ -4886,3 +4886,16 @@ G1 iz `POPRAVKI.md`; prenova okolja (G2) še ni narejena.
 
 ## Ni bilo preverjeno
 - Pravi telefon, igra v sobi in na TV-ju.
+
+# Optikova hiša: prenova videza (30. 12. 2026, slike potrjene)
+
+- **Snovi** (novo, `view/snovi.js`): deske, opaž s polji, omet s sledmi vode, tapeta, preproga z resicami; letnice in lise na barvanih ploskvah; medenina z odsevom sobe.
+- **Maketa:** podstavek z medeninastim robom na temni mizi, letev na vrhu sten, snop svetlobe pod svetilko (od blizu ugasne). Vse to se vidi samo s prostim očesom in v preteklosti.
+- **Končna slika** (`view/lenses.js`): senčenje v kotih iz globine, svetli robovi, sij svetil. Toplota, UV in rentgen teh učinkov nimajo.
+- **Predmeti:** naslanjači, naslanjač pod rjuho, peč in delovne halje so zaobljeni. V rentgenu in UV imajo zato manj črt; temperature sedala in naslona so enake.
+- Uganke, namigi, prijemi in kamera so nespremenjeni.
+- Izris 1280×800 (izmenično proti prejšnji verziji): +0–0,3 ms. Odpiranje sobe je večinoma do 0,1 s daljše. Pomnilnik po petih odpiranjih miruje.
+- Testi: `optikova` 203/203. Pregledane so vse redne sobe in ena dnevna, del pogledov od blizu in en par leč.
+
+## Ni bilo preverjeno
+- Pravi telefon, igra v dvoje, ostalih pet dnevnih sob.

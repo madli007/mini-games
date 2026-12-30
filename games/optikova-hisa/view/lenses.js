@@ -47,7 +47,7 @@ export const isShared = m => SHARED.has(m) || [...heatCache.values()].includes(m
 /* ---------- končna slika ---------- */
 const LOOK = `
 precision highp float;
-uniform sampler2D tA, tB, tC; uniform int mA, mB, mC; uniform float p, dir, time, soft, fade; uniform vec2 res; uniform float dpr;
+uniform sampler2D tA, tB, tC, zA, zB, zC; uniform vec4 lens; uniform int mA, mB, mC; uniform float p, dir, time, soft, fade; uniform vec2 res; uniform float dpr;
 varying vec2 vUv;
 float hash(vec2 q){ q = fract(q*vec2(123.34,456.21)); q += dot(q,q+45.32); return fract(q.x*q.y); }
 vec3 aces(vec3 c){ return clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.); }
@@ -56,7 +56,25 @@ vec3 ramp(float t){
   vec3 c = mix(vec3(.02,.03,.11), vec3(.06,.17,.50), smoothstep(0.02,.17,t));
   c = mix(c, vec3(.36,.10,.55), smoothstep(.2,.36,t)); c = mix(c, vec3(.93,.26,.26), smoothstep(.36,.54,t));
   c = mix(c, vec3(1.,.67,.16), smoothstep(.54,.74,t)); return mix(c, vec3(1.,.98,.85), smoothstep(.74,.98,t)); }
-vec3 look(int m, sampler2D t, vec2 uv){
+/* Senčenje v kotih iz globine. Globina ravne ploskve je na zaslonu linearna, zato razlika med točko in sredino nasprotnih sosed pokaže samo kote (+) in robove (−).
+   lens = [bližnja, daljna ravnina, višina zaslona na enoto pri razdalji 1, moč]. */
+vec3 relief(vec3 c, sampler2D z, vec2 uv){
+  if (lens.w <= 0.) return c;
+  float d = textureLod(z, uv, 0.).r; if (d >= 1.) return c;
+  float n = lens.x, f = lens.y, l = n*f/(f-d*(f-n)), k = l*l*(f-n)/(f*n), occ = 0., rob = 0., asp = res.y/res.x;
+  float rot = fract(52.9829*fract(dot(floor(uv*res), vec2(.06711,.00584))))*.6283;
+  for (int j=0;j<3;j++){ float R = j==0?.045:j==1?.13:.32, s = min(R*lens.z/l, .16);
+    for (int i=0;i<5;i++){ float a = float(i)*.6283+rot; vec2 e = vec2(cos(a)*asp, sin(a))*s; float v = (d-.5*(textureLod(z,uv+e,0.).r+textureLod(z,uv-e,0.).r))*k/R;
+      occ += clamp(v*1.6-.05, 0., 1.)*(1.-smoothstep(.9,2.2,v)); if (j==0) rob += clamp(-v*1.6-.1, 0., .6)*(1.-smoothstep(.7,1.6,-v)); } }
+  float luc = smoothstep(1.2,2.5,max(c.r,max(c.g,c.b)));
+  float moc = lens.w*mix(.5, 1., smoothstep(2.5, 7., l));                      // od blizu nežneje, da ne temni ugank
+  return c*mix(1.-min(occ/15.*1.9,.74)*moc, 1., luc)*(1.+rob/5.*.9*moc);
+}
+/* Sij svetil iz pomanjšanih slik. */
+vec3 nad(vec3 c, float m){ float l = max(c.r,max(c.g,c.b)); return c*max(l-m,0.)/max(l,.001); }
+vec3 sij(sampler2D t, vec2 uv){ float l = log2(max(dpr,1.))+3.6; vec3 s = vec3(0.); for (int i=0;i<4;i++){ vec2 e = vec2(i<2?-1.:1., i==1||i==2?-1.:1.)*dpr/res; s += nad(textureLod(t,uv+e*7.,l).rgb,1.4)*.06 + nad(textureLod(t,uv+e*24.,l+1.8).rgb,1.)*.055; } return s; }
+vec3 svet(sampler2D t, sampler2D z, vec2 uv){ return relief(textureLod(t,uv,0.).rgb, z, uv) + sij(t, uv); }
+vec3 look(int m, sampler2D t, sampler2D z, vec2 uv){
   vec2 px = uv*res/dpr; vec2 q = uv-.5; float asp = res.x/res.y; vec3 o = vec3(0.);
   float r = length(q*vec2(min(asp,1.)*1.1+.2, 1.));
   if (m == 9) o = textureLod(t, uv, 0.).rgb;                                   // že končana slika (prejšnji par)
@@ -76,7 +94,7 @@ vec3 look(int m, sampler2D t, vec2 uv){
     c += (hash(floor(px))-.5)*.035; float l = dot(c, vec3(.3,.59,.11)); c = mix(c, vec3(1.), smoothstep(.72,1.,l)*.6);
     o = c*(1.-.35*smoothstep(.4,.8,r));
   } else if (m == 4) {                                   // preteklost: stara fotografija s svetlim robom
-    vec3 c = gam(aces(textureLod(t, uv, 0.).rgb*1.12)); float l = dot(c, vec3(.3,.59,.11));
+    vec3 c = gam(aces(svet(t, z, uv)*1.12)); float l = dot(c, vec3(.3,.59,.11));
     c = mix(c, l*vec3(1.16,.98,.70)+.02, .5); c = c*.90 + vec3(.075,.052,.02);
     float tk = floor(time*12.); c += (hash(floor(px/1.4)+tk*7.1)-.5)*.09;
     float sx = floor(hash(vec2(tk,3.))*res.x/dpr); if (abs(px.x-sx)<.8 && hash(vec2(tk,9.))>.55) c += .10;
@@ -84,23 +102,23 @@ vec3 look(int m, sampler2D t, vec2 uv){
     c = mix(c, c*.55+vec3(.42,.36,.25), smoothstep(-26.,6.,d)*.75);
     o = c;
   } else if (m == 5) {                                   // leto 1974 s prostim očesom: topla stara fotografija brez roba in prask
-    vec3 c = gam(aces(textureLod(t, uv, 0.).rgb*1.1)); float l = dot(c, vec3(.3,.59,.11));
+    vec3 c = gam(aces(svet(t, z, uv)*1.1)); float l = dot(c, vec3(.3,.59,.11));
     c = mix(c, l*vec3(1.14,.98,.74)+.015, .3); o = (c*.95 + vec3(.035,.024,.01))*(1.-.30*smoothstep(.35,.85,r));
   } else if (m == 6) {                                   // prihodnost: hladna, zbledela, v zraku počasen prah
-    vec3 h = textureLod(t, uv, 0.).rgb, c = gam(aces(h*1.12)); float l = dot(c, vec3(.3,.59,.11));
+    vec3 h = svet(t, z, uv), c = gam(aces(h*1.12)); float l = dot(c, vec3(.3,.59,.11));
     c = mix(c, l*vec3(.84,.98,1.16)+.012, .55*(1.-smoothstep(.6,1.4,h.r-h.b)));            // kar žari toplo, ostane toplo c = c*.90 + vec3(.022,.032,.046);
     vec2 g = px/46. + vec2(time*.10, -time*.16), f = fract(g)-.5, id = floor(g); float s = hash(id);
     c += vec3(.20,.24,.28)*step(.62,s)*smoothstep(.055+.05*hash(id+7.), 0., length(f-(vec2(hash(id+3.),hash(id+5.))-.5)*.7))*(.5+.5*sin(time*1.3+s*40.));
     o = c*(1.-.42*smoothstep(.35,.85,r));
-  } else o = gam(aces(textureLod(t, uv, 0.).rgb*1.05))*(1.-.38*smoothstep(.35,.85,r));
+  } else o = gam(aces(svet(t, z, uv)*1.05))*(1.-.38*smoothstep(.35,.85,r));
   return o;
 }`;
 const FRAG = `${LOOK}
 /* Nova slika: ena leča ali dve zloženi. Toplota je vedno prva: vroče ostane barvno čez drugo sliko, hladno jo le malo zatemni. */
 vec3 now(vec2 uv){
-  vec3 a = look(mB, tB, uv);
+  vec3 a = look(mB, tB, zB, uv);
   if (mC >= 0) {
-    vec3 b = look(mC, tC, uv);
+    vec3 b = look(mC, tC, zC, uv);
     if (mB == 1) { float h = smoothstep(.45,.95,a.r); a = mix(b*.86 + a*.22, a*.82 + b*.22, h); }
     else a = 1.-(1.-a)*(1.-b*(mC == 4 || mC == 6 ? .72 : 1.));
   }
@@ -108,12 +126,12 @@ vec3 now(vec2 uv){
 }
 void main(){
   if (p >= 1.) { vec2 uv = (vUv-.5)*(1.-.035*soft)+.5; gl_FragColor = vec4(now(uv),1.); return; }
-  if (fade > .5) { gl_FragColor = vec4(mix(look(mA,tA,vUv), now(vUv), p),1.); return; }
+  if (fade > .5) { gl_FragColor = vec4(mix(look(mA,tA,zA,vUv), now(vUv), p),1.); return; }
   float band = .17, s = dir > 0. ? vUv.x : 1.-vUv.x;
   s += .10*(vUv.y-.5) + .16*(vUv.y-.5)*(vUv.y-.5);
   float d = p*(1.14+band) - s - .06;
   if (d < 0.) {
-    vec3 c = look(mA, tA, vUv); c *= 1.-.5*smoothstep(-.06,0.,d);
+    vec3 c = look(mA, tA, zA, vUv); c *= 1.-.5*smoothstep(-.06,0.,d);
     gl_FragColor = vec4(c,1.); return;
   }
   vec2 uv = (vUv-.5)*(1.-.035*soft)+.5;
@@ -128,7 +146,7 @@ void main(){
 const FRAG5 = `${LOOK}
 uniform sampler2D tD;
 void main(){
-  vec2 uv = (vUv-.5)*.98+.5; vec3 h = look(1, tA, uv), u = look(2, tB, uv), x = look(3, tC, uv), c = look(4, tD, uv);
+  vec2 uv = (vUv-.5)*.98+.5; vec3 h = look(1, tA, zA, uv), u = look(2, tB, zA, uv), x = look(3, tC, zA, uv), c = look(4, tD, zA, uv);
   u = max(u-.12,0.)*vec3(.95,.7,1.15); x = max(x-.24,0.)*vec3(.55,1.,.85); c = 1.-(1.-c*.68)*(1.-min(u,1.))*(1.-min(x,1.)); float k = smoothstep(.45,.95,h.r); c = mix(c + h*vec3(.1,.05,.12), h*.85 + c*.2, k);
   float r = length(vUv-.5)*2.; c += vec3(.10,.09,.12)*smoothstep(.72,1.,r);
   gl_FragColor = vec4(pow(clamp(c,0.,1.), vec3(2.2)), 1.);
@@ -143,9 +161,9 @@ export function createLenses(canvas, camera) {
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;         // barve pretvori končni senčilnik
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;   // od r182 že sam mehča rob
-  const rt = () => new THREE.WebGLRenderTarget(4, 4, { samples: 4, type: THREE.HalfFloatType });
+  const rt = () => new THREE.WebGLRenderTarget(4, 4, { samples: 4, type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
   const A = rt(), B = rt(), C = rt();                              // A: slika pred menjavo, B in C: nova (C samo pri dveh lečah, velikost dobi ob prvem paru)
-  const u = { tC: { value: C.texture }, mC: { value: -1 }, tA: { value: A.texture }, tB: { value: B.texture }, mA: { value: 0 }, mB: { value: 0 }, p: { value: 1 }, dir: { value: 1 }, time: { value: 0 }, soft: { value: 0 }, fade: { value: 0 }, res: { value: new THREE.Vector2() }, dpr: { value: 1 } };
+  const u = { zA: { value: A.depthTexture }, zB: { value: B.depthTexture }, zC: { value: C.depthTexture }, lens: { value: new THREE.Vector4(0.1, 80, 1, 1) }, tC: { value: C.texture }, mC: { value: -1 }, tA: { value: A.texture }, tB: { value: B.texture }, mA: { value: 0 }, mB: { value: 0 }, p: { value: 1 }, dir: { value: 1 }, time: { value: 0 }, soft: { value: 0 }, fade: { value: 0 }, res: { value: new THREE.Vector2() }, dpr: { value: 1 } };
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms: u, fragmentShader: FRAG, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy,0.,1.); }', depthTest: false, depthWrite: false }));
   quad.frustumCulled = false;
@@ -156,7 +174,7 @@ export function createLenses(canvas, camera) {
   const uni = o => Object.fromEntries(Object.entries(o).map(([k, value]) => [k, { value }]));
   function makeFive() {
     const small = () => new THREE.WebGLRenderTarget(PX, PX, { type: THREE.HalfFloatType }), t = [small(), small(), small(), small()], out = small();
-    const w = uni({ tA: t[0].texture, tB: t[1].texture, tC: t[2].texture, tD: t[3].texture, mA: 0, mB: 0, mC: 0, p: 1, dir: 1, time: 0, soft: 0, fade: 0, res: new THREE.Vector2(PX, PX), dpr: 1 });
+    const w = uni({ tA: t[0].texture, tB: t[1].texture, tC: t[2].texture, tD: t[3].texture, zA: null, lens: new THREE.Vector4(0.1, 80, 1, 0), mA: 0, mB: 0, mC: 0, p: 1, dir: 1, time: 0, soft: 0, fade: 0, res: new THREE.Vector2(PX, PX), dpr: 1 });
     const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: w, fragmentShader: FRAG5, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy,0.,1.); }', depthTest: false, depthWrite: false })), s = new THREE.Scene();
     q.frustumCulled = false; s.add(q); FIFTH.map = out.texture; FIFTH.needsUpdate = true;
     return { t, out, w, s };
@@ -210,6 +228,7 @@ export function createLenses(canvas, camera) {
       if (frozen) {                                                // iz para: njegova slika se zmeša enkrat in med menjavo miruje, zato četrta tarča ni potrebna
         view(mode, B);
         u.mB.value = index(split(mode)[0]); u.mC.value = index(split(mode)[1]); u.p.value = 1; u.soft.value = 0;
+        u.lens.value.set(camera.near, camera.far, 0.5 / Math.tan(camera.fov * Math.PI / 360), 1);
         renderer.setRenderTarget(A); renderer.render(post, flat);
       }
       old = mode; mode = next; t0 = now;
@@ -229,6 +248,7 @@ export function createLenses(canvas, camera) {
       u.fade.value = calm ? 1 : 0;
       u.soft.value = calm ? 0 : 1 - Math.min(1, dt / (DUR + SETTLE)) ** 0.6;
       u.time.value = calm ? 0 : (now / 1000) % 1000;
+      u.lens.value.set(camera.near, camera.far, 0.5 / Math.tan(camera.fov * Math.PI / 360), 1);
       const [a, b] = split(mode);
       u.mA.value = frozen ? 9 : index(old); u.mB.value = index(a); u.mC.value = b ? index(b) : -1;
       if (k < 1 && !frozen) world(old, A);
