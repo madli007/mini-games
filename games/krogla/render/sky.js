@@ -6,9 +6,10 @@
 import * as THREE from 'three';
 
 const VERT = /* glsl */`
-varying vec3 vDir;
+varying vec3 vDir, vKam;
 void main() {
   vDir = position;
+  vKam = modelMatrix[3].xyz;   // kupola sledi kameri
   vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   gl_Position = p.xyww;   // vedno na daljni ravnini
 }`;
@@ -16,7 +17,7 @@ void main() {
 const FRAG = /* glsl */`
 uniform vec3 uZenith, uHorizon, uGround, uSunDir, uSunColor;
 uniform float uClouds, uStars, uBokeh, uSea, uSynth, uLava, uSmoke, uTime, uEnv;
-varying vec3 vDir;
+varying vec3 vDir, vKam;
 
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vn(vec2 p) {
@@ -59,8 +60,18 @@ void main() {
     float b = smoothstep(0.32, 0.22, length(bf - o * 0.35)) * step(0.45, r) * smoothstep(-0.3, 0.05, h) * smoothstep(0.6, 0.15, h);
     col += mix(vec3(1.0, 0.72, 0.4), vec3(1.0, 0.9, 0.7), r) * b * uBokeh * 0.9;
   }
-  // morje oblakov pod progami
-  if (uSea > 0.0 && h < 0.04) {
+  // morje oblakov pod progami: ravnina v globini, zato se premika s kamero; osvetljena s strani sonca
+  if (uSea > 0.0 && h < 0.0 && uEnv < 0.5) {
+    vec2 w = (vKam.xz + d.xz * (36.0 / max(-h, 0.045))) * 0.04 + vec2(uTime * 0.012, uTime * 0.004);
+    vec2 s = normalize(uSunDir.xz + 1e-4);
+    float zv = fbm(w * 0.6 + 9.0), n = fbm(w + zv * 1.3), n2 = fbm(w + zv * 1.3 + s * 0.3);
+    float prag = 0.62 - uSea * 0.24, gost = smoothstep(prag, prag + 0.16, n), debel = smoothstep(prag, prag + 0.42, n);
+    float lit = clamp(0.5 + (n - n2) * 2.4 + debel * 0.35, 0.0, 1.15);
+    vec3 temno = mix(uGround, uHorizon, 0.42), svetlo = mix(uHorizon, vec3(1.0), 0.6) + uSunColor * 0.12;
+    vec3 dno = uGround * (0.72 + 0.4 * zv);
+    vec3 cc = mix(dno, mix(temno, svetlo, lit), gost);
+    col = mix(col, cc, smoothstep(0.0, -0.16, h));
+  } else if (uSea > 0.0 && h < 0.04) {
     float k = max(-h, 0.0) + 0.035;
     vec2 uv = d.xz / k * 0.22 + vec2(uTime * 0.01, 0.0);
     float n = fbm(uv);

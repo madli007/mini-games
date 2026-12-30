@@ -4849,3 +4849,15 @@ G1 iz `POPRAVKI.md`; prenova okolja (G2) še ni narejena.
 
 ## Ni bilo preverjeno
 - Pravi telefon, šibkejša grafika, vse proge in arene posebej, tekme v živo z več igralci.
+
+
+# Krogla: prenova okolice (30. 12. 2026, slike potrjene)
+
+- Nov modul `games/krogla/render/tla.js`: tla so gladka mreža, videz nariše shader v svetovnih koordinatah (travnik s potmi, sneg z zamrznjenimi jezeri, keramika, kamen, hala, arena, lava, rudnik). Sence predmetov, stebrov in proge so zapečene v teksturo 256×256.
+- Predmeti okolice imajo drobno teksturo in relief, temnejše dno ter obrobno svetlobo; kristali notranje ploskve in bleščice, neonske stolpnice okna, vulkanski stebri tekočo lavo, rastje v vrtu se rahlo ziblje. Po tleh je drobir (`DROBIR` v `props.js`), na Nizki ga ni.
+- Morje oblakov (`sky.js`) leži v globini in se premika s kamero. Fizika, proge, barve robov in ovir so nespremenjene: v vseh 24 prizorih Krogle, Rušilca, Dirke in Frnikol je stanje igre enako kot prej.
+- Čas izrisa slike (izmenično merjeno proti prejšnji verziji, 6 prizorov Krogle): od 10 % hitreje do 17 % počasneje, Nizka enako. Pomnilnik ob menjavi kakovosti ne raste.
+- Testi: `krogla` 36/36, `frnikole` 14/14, `dirka` 15/15, `motorist` 54/54.
+
+## Ni bilo preverjeno
+- Pravi telefon, šibkejša grafika, vsaka od 28 prog posebej.

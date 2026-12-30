@@ -10,6 +10,7 @@ import { cloudPuff } from './textures.js';
 import { ambient } from './fx.js';
 import { gardenGroups, loadGardenGroups } from './models.js';
 import { buildProps, surroundings } from './props.js';
+import { predmetniMaterial } from './tla.js';
 
 /** Billboard (vedno obrnjen h kameri) za instancirane ploskve — 1 klic za vse oblake. */
 function billboard(mat) {
@@ -75,7 +76,8 @@ export function buildDecor({ L, w, look, q, parent, reduced = false, scenery = '
     const cols = new Float32Array(p.count * 3), cTop = new THREE.Color(topC), cRock = new THREE.Color(look.id === 'sky' ? '#b8b0d8' : '#7a6a5a');
     for (let i = 0; i < p.count; i++) { const c = p.getY(i) > 0.3 ? cTop : cRock; cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b; }
     rock.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    const im = new THREE.InstancedMesh(rock, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true }), n);
+    const otok = predmetniMaterial(look, q.detail > 0); otok.flatShading = true;
+    const im = new THREE.InstancedMesh(rock, otok, n);
     const base = [];
     const m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
     for (let i = 0; i < n; i++) {
@@ -126,9 +128,9 @@ export function buildDecor({ L, w, look, q, parent, reduced = false, scenery = '
 
   /* -------------------- oblaki: billboard kosmi pod in okoli prog */
   if (has('clouds')) {
-    const n = Math.round(40 * k) + 6;
+    const n = look.id === 'garden' ? Math.round(12 * k) + 3 : Math.round(40 * k) + 6;   // nad travnikom le nekaj meglic
     const sea = look.sky.cloudSea || 0;
-    const mat = billboard(new THREE.MeshBasicMaterial({ map: cloudPuff(), transparent: true, depthWrite: false, color: '#ffffff' }));
+    const mat = billboard(new THREE.MeshBasicMaterial({ map: cloudPuff(), transparent: true, depthWrite: false, color: '#ffffff', opacity: sea >= 0.8 ? 0.8 : 0.5 }));
     const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), mat, n);
     const m4 = new THREE.Matrix4(), v = new THREE.Vector3(), sc = new THREE.Vector3(), qq = new THREE.Quaternion();
     const tint = new THREE.Color(look.sky.horizon).lerp(new THREE.Color('#ffffff'), 0.45).lerp(new THREE.Color(look.sky.ground), 0.15);
@@ -138,7 +140,7 @@ export function buildDecor({ L, w, look, q, parent, reduced = false, scenery = '
       const [x, y, z] = low ? place(minY - 26, minY - 7, 18) : place(minY - 6, maxY + 4, 18);
       const size = (low ? 7 : 3.5) + rnd() * (low ? 9 : 5);
       base.push({ x, y, z, size, sp: 0.1 + rnd() * 0.2 });
-      im.setColorAt(i, tint.clone().multiplyScalar(0.85 + rnd() * 0.2));
+      im.setColorAt(i, tint.clone().multiplyScalar(0.95 + rnd() * 0.2));
     }
     const setAll = t => base.forEach((b, i) => im.setMatrixAt(i, m4.compose(v.set(b.x + Math.sin(t * 0.03 * b.sp + i) * 2, b.y, b.z), qq, sc.set(b.size, b.size * 0.55, 1))));
     setAll(0);

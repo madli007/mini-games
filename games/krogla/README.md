@@ -3,6 +3,57 @@
 Singleplayer 3D arkada: hrčka v stekleni krogli kotališ po progah, ki visijo v zraku, do zlatega obroča (cilja).
 Navdih je Hamsterball (Raptisoft, 2004), imena, proge, grafika in zvok pa so naši.
 
+<!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
+## Zemljevid modulov
+
+Ustvarjeno iz komentarjev na vrhu modulov (37 modulov, 12149 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+(`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs krogla`.
+
+| Modul | Vrstic | Vloga | Glavni izvozi |
+|---|---|---|---|
+| `audio.js` | 165 | WebAudio sintetizirani učinki in glasba v zanki (posnetek iz sounds/ po temi proge; brez njega sinteza). | `Audio` |
+| `autopilot.js` | 94 | preprost »voznik« po točkah poti (route). | `pilot`, `runAutopilot`, `replayInputs`, `STEP` |
+| `balance.js` | 144 | merjenje težavnosti prog in rezerve ure pokalov (čista logika, brez DOM-a). | `NOISE`, `noisyRun`, `HAZ`, `hazards`, `measureLevel`, `scoreOf` … (+6) |
+| `cloud.js` | 45 | napredek online (shared/progress.js → game_saves, slot »napredek«) krogla:u:<uid>:best { <proga>[:m]: ms } najboljši časi → manjši čas … | `checkTimes`, `checkCupSave`, `RULES`, `startCloud` |
+| `editor/drafts.js` | 61 | osnutki in »Moje proge« v localStorage (prek shared/storage.js). | `DRAFTS_KEY`, `CURRENT_KEY`, `MAX_DRAFTS`, `listDrafts`, `getDraft`, `newKey` … (+8) |
+| `editor/gen-worker.js` | 19 | generator naključnih prog v Web Workerju (UI ne zmrzne). | — |
+| `editor/generate.js` | 806 | generator naključnih prog (čista logika, brez DOM-a). | `DIFF_NAMES`, `LENGTHS`, `LENGTH_IDS`, `SEG_MIN`, `ENEMIES`, `OBSTACLES` … (+14) |
+| `editor/genui.js` | 320 | okno »🎲 Naključna proga« (preprosto + napredne nastavitve) in zagon generatorja v Web Workerju. | `OPTS_KEY`, `deviceLimits`, `runGenerator`, `draftFromResult`, `loadOpts`, `reportHtml` … (+1) |
+| `editor/model.js` | 702 | čista logika urejevalnika prog (brez DOM-a). | `MAX_W`, `TILES`, `tileInfo`, `slugify`, `makeId`, `newLevel` … (+42) |
+| `editor/preview3d.js` | 228 | 3D predogled proge (obstoječi Renderer, orbit kamera prek renderer.debugCam) in testna vožnja s pravo fiziko in vhodom. | `Preview` |
+| `editor/share.js` | 100 | deljenje proge s povezavo brez strežnika. | `MAX_LINK`, `encodeLevel`, `decodeLevel`, `sanitizeLevel` |
+| `editor/track.js` | 144 | »želvica« za gradnjo prog (brez DOM-a in Node odvisnosti). | `D4`, `RAMP_UP`, `RAMP_DOWN`, `CONV`, `BACK`, `Track` … (+1) |
+| `editor/view2d.js` | 445 | 2D tloris proge (canvas). | `heightColor`, `View2D`, `drawThumb` |
+| `editor.js` | 1286 | urejevalnik prog. 2D tloris s plastmi (ploščice, višine, objekti, pot autopilota, lastnosti), 3D predogled, testna vožnja, autopilot, osnutki, … | — |
+| `game.js` | 1644 | meni, načini (turnirji/pokali iz levels/cups.json, na čas, zrcalni turnir, tedenski pokal, dnevni izziv), stanja igre (odštevanje, igra, pavza, … | — |
+| `ghost.js` | 118 | zapis, stiskanje in predvajanje voženj. | `RATE`, `VERSION`, `Recorder`, `quantize`, `encode`, `decode` … (+2) |
+| `glasba.js` | 10 | katera skladba igra na progi (velja tudi za Hrčkovo dirko in Rušilca). | `SKLADBE`, `skladbaZa` |
+| `input.js` | 150 | tipkovnica, miška (palica proti kazalcu), virtualna palica na dotik in nagib telefona. | `Input` |
+| `level.js` | 190 | format prog, validacija, zrcaljenje. | `TILE_CHARS`, `DIRS`, `heightOf`, `heightChar`, `validateLevel`, `mirrorLevel` … (+2) |
+| `physics.js` | 801 | čista, deterministična fizika. | `STEP`, `P`, `TILE`, `pathAt`, `createWorld`, `tileTop` … (+13) |
+| `render/ball.js` | 274 | steklena krogla in hrček. | `glassMaterial`, `makeHamster`, `makeBall`, `animateRider` |
+| `render/decor.js` | 243 | okras okolice (ne vpliva na fiziko in ne zakriva poti): lebdeči otočki, oblaki, ptice/metulji, kresnice, sneg, para, iskre, neonska mreža, … | `buildDecor` |
+| `render/fx.js` | 252 | delci in sledi. Bazeni (brez ustvarjanja objektov med igro): iskre (aditivno, HDR za bloom), prah/kapljice/kristalčki (mehke lise), konfeti … | `Trail`, `ambient`, `FX` |
+| `render/looks.js` | 124 | »lokacije« (svetloba, nebo, megla, materiali podlag, okras) za vsako progo. | `LOOKS`, `lookFor` |
+| `render/materials.js` | 87 | PBR materiali in razširitve shaderjev (dither prosojnost ovir med kamero in kroglo, plapolanje blaga). | `FADE`, `withFade`, `surfaceMaterial`, `WAVE`, `withWave`, `glow` … (+1) |
+| `render/models.js` | 102 | zunanji modeli (Kenney, CC0) za okolico. | `hasKit`, `kitNow`, `loadKit`, `flatNormals`, `gardenGroups`, `loadGardenGroups` |
+| `render/objects.js` | 595 | objekti, ovire in sovražniki. | `buildObjects` |
+| `render/post.js` | 151 | post-processing. RenderPass → GTAO (ultra) → UnrealBloom (prag nad 1,0 v HDR) → barvna korekcija + vinjeta + rahla kromatska aberacija + … | `Post` |
+| `render/props.js` | 705 | okolica proge. Samo videz, brez trkov. rim predmeti na majhni polici tik ob zunanjem robu ploščic (nizki) pillar nosilci pod robnimi ploščicami … | `surroundings`, `buildProps` |
+| `render/sky.js` | 180 | proceduralno nebo (gradient, sonce, FBM oblaki, morje oblakov pod progami, zvezde, posebnosti teme) in okolje za odseve (IBL) iz istega neba prek … | `skyMaterial`, `sunDirection`, `makeSky`, `pripniOkolje`, `envFor`, `hasEnv` … (+1) |
+| `render/terrain.js` | 299 | teren proge. Ploščice iz višinskega polja fizike (rob na zaslonu = rob v fiziki), ločene mreže po vrsti podlage (PBR), vnaprej izračunan AO v … | `tintFor`, `buildTerrain` |
+| `render/textures.js` | 490 | proceduralne PBR teksture na canvasu. | `fbm`, `surface`, `hasSurface`, `softDot`, `contactShadow`, `glassScratches` … (+14) |
+| `render/tla.js` | 217 | tla pod progo in skupni material okolice. | `talniMaterial`, `predmetniMaterial`, `zatemniSpodaj`, `senceTal` |
+| `render.js` | 501 | izris s Three.js 0.187.0 (CDN, importmap). | `DEFAULT_SKIN`, `QUALITY`, `QUALITY_ORDER`, `detectQuality`, `Renderer` |
+| `rules.js` | 400 | — | `DIFFS`, `DIFF_IDS`, `PTS`, `XP`, `CLOCK_BONUS`, `RESET_COST` … (+48) |
+| `secrets.js` | 27 | skrite ključavnice (odklenejo skrivne arene v Rušilcu). | `SECRETS`, `lockKey`, `secretsFor`, `touches` |
+| `themes.js` | 30 | barvne teme prog (theme v JSON). | `THEME_NAMES`, `THEMES`, `themeId` |
+
+**Podatki:** `levels/` (30 JSON), `zvok/` (3 JSON).
+**Testi:** `tests/krogla-glasba.js`, `tests/krogla2.js` (`node tests/run-node.mjs krogla`).
+**Orodja:** `tools/krogla-levels.mjs`, `tools/krogla-models.mjs`.
+<!-- ZEMLJEVID-MODULOV:END -->
+
 ## Kontrole
 
 | Naprava | Upravljanje |
@@ -56,7 +107,7 @@ Razvojna parametra `?bot=1` (proge vozi autopilot skozi pravo zanko igre) in `?b
 | `rules.js` | ura, točke, težavnosti, medalje, odklepi, dnevni izbor in dodatki, dosežki, oblikovanje časov |
 | `ghost.js` | zapis (20 vzorcev/s), stiskanje (delta-delta + varint + base64; ~12 KB za 2 min), predvajanje |
 | `autopilot.js` | »voznik« po točkah poti (`route`) — test rešljivosti in razvijalčev ghost |
-| `render.js` + `render/` | Three.js `0.187.0` (CDN, importmap): `looks.js` (lokacije po progah), `textures.js` (proceduralne PBR teksture), `sky.js` (nebo + IBL/PMREM), `materials.js` (dither prosojnost, plapolanje), `terrain.js` (teren, vertex AO, robovi), `objects.js` (ovire in sovražniki), `ball.js` (steklo, hrček s shell krznom), `fx.js` (delci, sled), `decor.js` (otoki in drug okras), `props.js` (okolica prog: predmeti ob robu, nosilci, predmeti v daljavi, tla, kulise – po lokaciji), `models.js` (modeli Kenney po lokacijah, gl. `CREDITS.md`; pripravi jih `tools/krogla-models.mjs`), `post.js` (bloom, AO, SMAA/FXAA, barvna korekcija, tilt-shift) |
+| `render.js` + `render/` | Three.js `0.187.0` (CDN, importmap): `looks.js` (lokacije po progah), `textures.js` (proceduralne PBR teksture), `sky.js` (nebo + IBL/PMREM), `materials.js` (dither prosojnost, plapolanje), `terrain.js` (teren, vertex AO, robovi), `objects.js` (ovire in sovražniki), `ball.js` (steklo, hrček s shell krznom), `fx.js` (delci, sled), `decor.js` (otoki in drug okras), `props.js` (okolica prog: predmeti ob robu, nosilci, predmeti v daljavi, drobir po tleh, kulise – po lokaciji), `tla.js` (videz tal po lokaciji v shaderju, zapečene mehke sence, skupni material okolice), `models.js` (modeli Kenney po lokacijah, gl. `CREDITS.md`; pripravi jih `tools/krogla-models.mjs`), `post.js` (bloom, AO, SMAA/FXAA, barvna korekcija, tilt-shift) |
 | `input.js`, `audio.js` | vhod (tipke, miška, palica, nagib) · WebAudio učinki in glasba |
 | `glasba.js`, `zvok/`, `sounds/` | katera skladba igra pri kateri temi · seznam in prompti AI skladb · šest skladb (igrajo tudi v Hrčkovi dirki in Rušilcu); brez datoteke igra sinteza |
 | `balance.js` | merjenje težavnosti (zašumljen autopilot, gostota nevarnosti) in rezerve ure pokalov |

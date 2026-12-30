@@ -3,8 +3,9 @@
      rim    predmeti na majhni polici tik ob zunanjem robu ploščic (nizki)
      pillar nosilci pod robnimi ploščicami
      far    večji predmeti ob progi in pod njo
-     land   spodnja površina s kuliso v ozadju (ena mreža)
-   Vse je instancirano in uporablja en sam material. Razpored je determinističen (levelHash).
+     drobir trava, cvetlice, kamni po tleh
+     tla    spodnja površina (render/tla.js) · land kulisa v ozadju
+   Predmeti so instancirani in uporabljajo en sam material. Razpored je determinističen (levelHash).
    Pravila, da okras ne zakrije igre: `surroundings` izračuna zasedene celice (poti plošč, loki
    skokov, sovražniki …) in za vsako celico najvišjo višino, ki še ne seže pred progo.
    ===================================================================== */
@@ -12,7 +13,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TILE, tileTop } from '../physics.js';
 import { levelHash } from '../editor/model.js';
-import { withFade } from './materials.js';
+import { talniMaterial, predmetniMaterial, zatemniSpodaj, senceTal } from './tla.js';
+import { sunDirection } from './sky.js';
 import { hasKit, kitNow, loadKit, flatNormals } from './models.js';
 
 /** Zgornje meje števila predmetov na progo (ne glede na njeno velikost). */
@@ -228,7 +230,7 @@ const castleIsle = m => {
 const wood = '#9a6a44';
 const SETS = {
   garden: {
-    depth: 12, ground: { a: '#6fae48', b: '#86c254', hills: 2.2 },
+    depth: 12, ground: { a: '#6fae48', b: '#86c254', hills: 2.2, slog: 'travnik' },
     pillar: () => merge([cyl(0.3, 0.42, 1, 7, '#a39a8c', 0, -1, 0)]),
     rim: m => m ? [
       merge([...ledge('#7a5a3c', '#7cc850'), kit(m, 'flower_redA', -0.18, 0.02, 0.2, 0.95, 0.3), kit(m, 'flower_yellowA', 0.16, 0.02, 0.26, 0.9, 2), kit(m, 'grass', 0, 0.02, 0.12, 0.8, 1), kit(m, 'rock_smallA', 0.3, 0.02, 0.08, 0.5, 1)]),
@@ -241,12 +243,12 @@ const SETS = {
     far: m => m ? [
       { g: kit(m, 'tree_default'), h: [5, 10], n: 4 }, { g: kit(m, 'tree_oak'), h: [5, 9], n: 3 }, { g: kit(m, 'tree_fat'), h: [4, 8], n: 3 },
       { g: merge([kit(m, 'pot_large'), kit(m, 'flower_redA', 0, 0.17, 0, 1), kit(m, 'flower_yellowA', 0.1, 0.17, 0.05, 0.9, 1), kit(m, 'flower_purpleA', -0.1, 0.17, 0, 0.9, 2)]), h: [2.5, 5], n: 1 },
-      { g: merge([cyl(1, 1, 0.04, 14, '#4aa0c8'), cyl(1.1, 1.14, 0.03, 14, '#c8b48a'), kit(m, 'lily_large', 0.3, 0.04, 0.2, 1.4), kit(m, 'lily_large', -0.4, 0.04, -0.2, 1.2, 2)]), h: [2.5, 4.5], n: 1, flat: true },
+      { g: merge([cyl(1, 1, 0.04, 20, '#2f86a8', 0, 0, 0, -1), cyl(1.1, 1.14, 0.03, 20, '#c8b48a'), kit(m, 'lily_large', 0.3, 0.04, 0.2, 1.4), kit(m, 'lily_large', -0.4, 0.04, -0.2, 1.2, 2)]), h: [2.5, 4.5], n: 1, flat: true },
     ] : [{ g: trunkTree('#6fb040'), h: [5, 9], n: 4 }, { g: merge([ball(0.6, '#5fa045', 0, 0.4, 0, 0.8), ball(0.4, '#6fb040', 0.5, 0.3, 0.1, 0.8)]), h: [1.5, 3], n: 2 }],
     back: [{ g: () => trunkTree('#4f8a3c'), n: 30, h: [11, 20] }],
   },
   kitchen: {
-    depth: 9, ground: { a: '#e6cda6', b: '#cf9f72', tile: 1 },
+    depth: 9, ground: { a: '#e6cda6', b: '#cf9f72', slog: 'ploscice' },
     pillar: () => merge([cyl(0.26, 0.16, 1, 10, '#8a5a38', 0, -1, 0)]),
     rim: m => m ? [
       merge([...shelf('#8a5a38'), kit(m, 'strawberry', -0.24, 0, 0.22, 1.4, 1), kit(m, 'cookie', 0.12, 0, 0.18, 1.1), kit(m, 'cookie', 0.18, 0.05, 0.2, 1.0, 1)]),
@@ -280,7 +282,7 @@ const SETS = {
     back: [{ g: () => shard('#7ac0ec', 0.15), n: 24, h: [14, 28], float: true }],
   },
   factory: {
-    depth: 11, ground: { a: '#57504c', b: '#4c4643', lines: '#e0a820' },
+    depth: 11, ground: { a: '#57504c', b: '#4c4643', lines: '#e0a820', slog: 'hala' },
     pillar: () => merge([box(0.5, 1, 0.1, '#6a625c', 0, -1, 0.2), box(0.5, 1, 0.1, '#6a625c', 0, -1, -0.2), box(0.1, 1, 0.4, '#57504a', 0, -1, 0)]),
     rim: m => m ? [
       merge([...shelf('#5a524c'), kit(m, 'cone', -0.2, 0, 0.2, 0.85), kit(m, 'box-small', 0.18, 0, 0.18, 0.45, 0.3)]),
@@ -301,7 +303,7 @@ const SETS = {
     back: [{ g: () => merge([box(3, 2, 2, '#4a3c38'), cyl(0.3, 0.42, 4.2, 10, '#5a443c', -0.8, 0, 0), cyl(0.3, 0.42, 3.4, 10, '#5a443c', 0.6, 0, 0), box(0.5, 0.4, 0.1, '#ffb050', 0.1, 1.1, 1, 0, 1), box(0.5, 0.4, 0.1, '#ffb050', 1, 1.1, 1, 0, 1)]), n: 18, h: [10, 18], face: true }],
   },
   tower: {
-    depth: 14, ground: { a: '#4c4270', b: '#443a66', tile: 1 },
+    depth: 14, ground: { a: '#4c4270', b: '#443a66', slog: 'kamen' },
     pillar: () => merge([box(0.5, 1, 0.5, '#7a70a0', 0, -1, 0), box(0.62, 0.03, 0.62, '#8a80b4', 0, -0.03, 0)]),
     rim: m => {
       const candle = (x, z, h) => [cyl(0.045, 0.05, h, 7, '#f4ead0', x, 0, z), cone(0.03, 0.07, 5, '#ffb040', x, h, z, 2.5)];
@@ -316,7 +318,7 @@ const SETS = {
     back: [{ g: () => towerCode('#4a3f78', '#352a5e'), n: 22, h: [14, 26] }],
   },
   ice: {
-    depth: 11, ground: { a: '#e6f4fc', b: '#cfe6f6', hills: 2 },
+    depth: 11, ground: { a: '#e6f4fc', b: '#cfe6f6', hills: 2, slog: 'sneg' },
     pillar: () => merge([cyl(0.42, 0.2, 1, 7, '#b8e2f8', 0, -1, 0)]),
     rim: m => {
       const ic = [cone(0.09, 0.26, 5, '#c8f0ff', -0.22, 0, 0.18, 0.15), cone(0.06, 0.18, 5, '#c8f0ff', -0.08, 0, 0.26, 0.15)];
@@ -330,7 +332,7 @@ const SETS = {
     back: [{ g: () => merge([cone(1.1, 1.8, 6, '#a4cdea'), cone(0.6, 1, 6, '#ffffff', 0, 0.85, 0), cone(0.8, 1.2, 6, '#94bfe0', 0.9, 0, 0.1)]), n: 20, h: [12, 24] }],
   },
   arena: {
-    depth: 10, ground: { a: '#5c2832', b: '#50212b', tile: 1 },
+    depth: 10, ground: { a: '#5c2832', b: '#50212b', slog: 'arena' },
     pillar: () => merge([cyl(0.34, 0.4, 1, 10, '#6a2c3a', 0, -1, 0), cyl(0.39, 0.39, 0.06, 10, '#ffd23f', 0, -0.12, 0)]),
     rim: () => [
       merge([...shelf('#5a1e2c'), part(new THREE.SphereGeometry(0.13, 10, 8).scale(1.5, 0.75, 1.1).translate(-0.18, 0.09, 0.2), '#ff5e6e'), ball(0.11, '#4de1ff', 0.22, 0.11, 0.2, 1, 1), part(new THREE.TorusGeometry(0.11, 0.016, 4, 14).translate(0.22, 0.11, 0.2), '#ffffff')]),
@@ -369,20 +371,20 @@ const SETS = {
     back: [{ g: () => castleIsle(null), n: 8, h: [9, 15], float: true }],
   },
   inferno: {
-    depth: 12, ground: { a: '#2a1210', b: '#1c0c0c', hills: 1, lava: '#ff5a18' },
+    depth: 12, ground: { a: '#2a1210', b: '#1c0c0c', hills: 1, slog: 'lava' },
     pillar: () => merge([cyl(0.36, 0.44, 1, 6, '#3a2a2a', 0, -1, 0), cyl(0.45, 0.47, 0.12, 6, '#ff5a18', 0, -1, 0, 0.9)]),
     rim: () => [
       merge([...ledge('#33221f'), ball(0.16, '#3a2622', -0.14, 0.06, 0.18, 0.8, 0), ball(0.1, '#ff5a18', -0.02, 0.06, 0.26, 0.8, 0, 1.2), ball(0.12, '#4a2e28', 0.22, 0.05, 0.16, 0.8, 0)]),
       merge([...ledge('#33221f'), cone(0.1, 0.26, 5, '#3a2622', -0.16, 0, 0.18), ball(0.08, '#ff7a2a', 0.06, 0.05, 0.2, 0.7, 0, 1.4), ball(0.07, '#ff4010', 0.24, 0.04, 0.22, 0.7, 0, 1.2)]),
     ],
     far: () => [
-      { g: merge([[0, 0, 2.6], [0.5, 0.2, 2], [-0.4, 0.35, 1.6], [0.1, -0.5, 1.3], [-0.5, -0.2, 2.1]].flatMap(([x, z, h]) => [cyl(0.28, 0.3, h, 6, '#3a2c2c', x, 0, z), cyl(0.2, 0.2, 0.04, 6, '#ff5a18', x, h, z, 0.7)])), h: [5, 10], n: 4 },
-      { g: merge([cyl(1, 1.1, 0.06, 9, '#d8430e', 0, 0, 0, 0.5), cyl(0.6, 0.6, 0.08, 7, '#ff8a2a', 0.1, 0, 0, 0.6)]), h: [2, 4], n: 1, flat: true },
+      { g: merge([[0, 0, 2.6], [0.5, 0.2, 2], [-0.4, 0.35, 1.6], [0.1, -0.5, 1.3], [-0.5, -0.2, 2.1]].flatMap(([x, z, h]) => [cyl(0.28, 0.3, h, 6, '#3a2c2c', x, 0, z), cyl(0.2, 0.2, 0.04, 6, '#ff5a18', x, h, z, -2)])), h: [5, 10], n: 4 },
+      { g: merge([cyl(1.1, 1.25, 0.09, 11, '#2c1c1a'), cyl(0.94, 0.94, 0.11, 11, '#ff5a18', 0, 0, 0, -2)]), h: [2, 4], n: 1, flat: true },
     ],
     back: [{ g: () => merge([cone(1.2, 1.8, 7, '#241412'), cone(0.34, 0.5, 7, '#ff5a18', 0, 1.32, 0, 1)]), n: 16, h: [12, 24] }],
   },
   mine: {
-    depth: 9, ground: { a: '#4a3a2c', b: '#3e3024', hills: 1.4 },
+    depth: 9, ground: { a: '#4a3a2c', b: '#3e3024', hills: 1.4, slog: 'rudnik' },
     pillar: () => merge([cyl(0.2, 0.22, 1, 7, '#7a5636', 0, -1, 0), box(0.8, 0.05, 0.2, '#6a4a2e', 0, -0.06, 0)]),
     rim: m => m ? [
       merge([...shelf('#6a4a2e'), kit(m, 'barrel', -0.24, 0, 0.22, 0.85), kit(m, 'resource-stone', 0.16, 0, 0.22, 1.3), kit(m, 'bucket', 0.02, 0, 0.24, 0.9)]),
@@ -399,12 +401,27 @@ const SETS = {
   },
   /** Splošen nabor za neznane ali prihodnje lokacije. */
   other: {
-    depth: 12, ground: { a: '#7a8a70', b: '#6e7e66', hills: 1.6 },
+    depth: 12, ground: { a: '#7a8a70', b: '#6e7e66', hills: 1.6, slog: 'travnik' },
     pillar: () => merge([cyl(0.3, 0.4, 1, 7, '#8a8680', 0, -1, 0)]),
     rim: () => [merge([...ledge('#7a7468', '#8a9a7a'), ball(0.13, '#9a968e', -0.16, 0.05, 0.18, 0.8, 0), ball(0.08, '#8a867e', 0.08, 0.04, 0.24, 0.8, 0), cone(0.06, 0.22, 4, '#6f9a58', 0.24, 0, 0.14)])],
     far: () => [{ g: merge([ball(0.7, '#8a867e', 0, 0.4, 0, 0.9, 0), ball(0.45, '#9a968e', 0.6, 0.25, 0.2, 0.8, 0)]), h: [2, 6], n: 1 }],
     back: [{ g: () => merge([cone(1.2, 1.8, 6, '#6a7668'), cone(0.8, 1.2, 6, '#76826e', 0.9, 0, 0.1)]), n: 20, h: [12, 22] }],
   },
+};
+/** Drobni predmeti po tleh: g geometrija, n število gruč, gruca kosov v gruči, s velikost. Na Nizki jih ni. */
+const travica = (c, c2) => merge([0, 1, 2, 3, 4].map(i => part(new THREE.ConeGeometry(0.07, 0.7 + (i % 3) * 0.2, 3).translate(0, 0.35, 0).rotateZ((i - 2) * 0.26).rotateY(i * 1.9).translate(Math.sin(i * 2.4) * 0.12, 0, Math.cos(i * 2.4) * 0.12), i % 2 ? c : c2)));
+const cvet = c => merge([box(0.05, 0.5, 0.05, '#4f9a3a'), cone(0.12, 0.24, 4, '#5fae44', 0.1), ...[0, 1, 2, 3, 4].map(i => part(new THREE.SphereGeometry(0.11, 5, 4).scale(1, 0.5, 1).translate(Math.cos(i * 1.257) * 0.13, 0.52, Math.sin(i * 1.257) * 0.13), c)), ball(0.08, '#ffd23f', 0, 0.55, 0, 0.8, 0)]);
+const kamni = (c, c2) => merge([ball(0.34, c, 0, 0.12, 0, 0.65, 0), ball(0.22, c2, 0.36, 0.06, 0.12, 0.7, 0), ball(0.14, c, -0.28, 0.04, 0.24, 0.7, 0)]);
+const DROBIR = {
+  garden: [{ g: () => travica('#5fa83c', '#7cc44e'), n: 130, gruca: 7, s: [0.7, 1.5] }, { g: () => cvet('#f2f0ff'), n: 26, gruca: 6, s: [0.7, 1.2] }, { g: () => cvet('#e8574a'), n: 16, gruca: 5, s: [0.7, 1.2] }, { g: () => kamni('#a39a8c', '#8c8478'), n: 40, s: [0.7, 2.2] }, { g: () => merge([ball(0.6, '#4f9a38', 0, 0.35, 0, 0.8), ball(0.42, '#62b045', 0.5, 0.25, 0.15, 0.8), ball(0.36, '#5aa53e', -0.42, 0.22, 0.2, 0.8)]), n: 46, s: [0.9, 2.2] }],
+  kitchen: [{ g: () => merge([ball(0.16, '#d9a45c', 0, 0.08, 0, 0.7, 0), ball(0.1, '#c98a44', 0.24, 0.05, 0.1, 0.8, 0), ball(0.07, '#e8bb78', -0.16, 0.04, 0.2, 0.8, 0)]), n: 50, gruca: 3, s: [0.7, 1.6] }, { g: () => box(0.42, 0.42, 0.42, '#fffaf0', 0, 0, 0, 0.3), n: 18, gruca: 2, s: [0.8, 1.3] }],
+  factory: [{ g: () => merge([cyl(0.26, 0.26, 0.16, 6, '#9a948c'), cyl(0.12, 0.12, 0.17, 8, '#2a2624')]), n: 40, gruca: 3, s: [0.7, 1.5] }, { g: () => merge([box(0.9, 0.12, 0.3, '#7a6a5c'), box(0.7, 0.1, 0.24, '#5f544c', 0.2, 0.1, 0.1, 0.7), cyl(0.1, 0.1, 0.3, 6, '#b8743a', -0.4, 0, 0.3)]), n: 40, s: [0.9, 2] }],
+  tower: [{ g: () => kamni('#7a70a0', '#6a6090'), n: 70, gruca: 2, s: [0.6, 1.8] }, { g: () => merge([cyl(0.05, 0.07, 0.3, 5, '#cfc4ea'), part(new THREE.SphereGeometry(0.2, 7, 4, 0, 6.2832, 0, 1.6).translate(0, 0.28, 0), '#7ae8ff', 1.1)]), n: 30, gruca: 4, s: [0.7, 1.6] }],
+  ice: [{ g: () => merge([ball(0.7, '#ffffff', 0, 0, 0, 0.5), ball(0.45, '#f2faff', 0.55, 0, 0.2, 0.5)]), n: 80, gruca: 2, s: [0.6, 2] }, { g: () => kamni('#8fa8bc', '#a8c0d2'), n: 40, s: [0.7, 1.9] }, { g: () => merge([cone(0.16, 0.9, 5, '#a8e0fa', 0, 0, 0, 0.12), cone(0.1, 0.55, 5, '#c8f0ff', 0.2, 0, 0.08, 0.12), cone(0.09, 0.45, 5, '#a8e0fa', -0.16, 0, 0.12, 0.12)]), n: 26, gruca: 2, s: [0.8, 1.9] }],
+  arena: [{ g: () => merge([box(0.3, 0.02, 0.14, '#ffd23f', 0, 0, 0, 0.4), box(0.26, 0.02, 0.12, '#4de1ff', 0.5, 0, 0.3, 1.2), box(0.28, 0.02, 0.13, '#ff7ac8', -0.4, 0, 0.35, 2.1), box(0.24, 0.02, 0.12, '#ffffff', 0.1, 0, -0.45, 2.8)]), n: 130, gruca: 3, s: [0.7, 1.3] }],
+  inferno: [{ g: () => kamni('#2e2020', '#3c2a28'), n: 90, gruca: 3, s: [0.7, 2.4] }, { g: () => merge([ball(0.3, '#2e2020', 0, 0.1, 0, 0.6, 0), ball(0.16, '#ff5a18', 0.1, 0.22, 0.04, 0.6, 0, 1.1)]), n: 30, gruca: 2, s: [0.7, 1.6] }],
+  mine: [{ g: () => kamni('#6a5c50', '#7c6c5c'), n: 100, gruca: 3, s: [0.6, 2.2] }, { g: () => merge([cone(0.16, 0.7, 5, '#ffb84a', 0, 0, 0, 0.5), cone(0.12, 0.45, 5, '#ffd27a', 0.18, 0, 0.06, 0.5), ball(0.24, '#5a4e44', -0.05, 0, 0.05, 0.5, 0)]), n: 22, gruca: 2, s: [0.7, 1.5] }],
+  other: [{ g: () => travica('#6f9a58', '#86b06a'), n: 100, gruca: 6, s: [0.7, 1.4] }, { g: () => kamni('#9a968e', '#8a867e'), n: 40, s: [0.7, 2] }],
 };
 function neonTower(a, b) {
   const ps = [box(0.8, 3, 0.8, '#120e28')];
@@ -427,24 +444,12 @@ function piecesFor(id, m) {
     const far = S.far(m).map(f => {
       f.g.computeBoundingBox();
       const b = f.g.boundingBox;
+      if (!f.float && !f.spin) zatemniSpodaj(f.g, b.min.y, b.max.y - b.min.y);
       return { ...f, gh: b.max.y - b.min.y, lo: b.min.y, rad: Math.max(b.max.x, -b.min.x, b.max.z, -b.min.z) };
     });
-    built.set(key, { S, rim: S.rim(m), far, pillar: S.pillar() });
+    built.set(key, { S, rim: S.rim(m), far, pillar: S.pillar(), drobir: (DROBIR[id] || []).map(d => ({ ...d, g: d.g(m) })) });
   }
   return built.get(key);
-}
-
-/** Skupni material: barve oglišč + sij (aGlow) + dither prosojnost pred kroglo. */
-function propMaterial(look) {
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 });
-  mat.envMapIntensity = (look.light.env ?? 1) * 0.8; mat.userData.envSet = true;
-  mat.onBeforeCompile = sh => {
-    sh.vertexShader = sh.vertexShader.replace('void main() {', 'attribute float aGlow;\nvarying float vGlow;\nvoid main() {\n vGlow = aGlow;');
-    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'varying float vGlow;\nvoid main() {')
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * vGlow;');
-  };
-  mat.customProgramCacheKey = () => 'krogla-props';
-  return withFade(mat);
 }
 
 /* =====================================================================
@@ -464,9 +469,9 @@ export function buildProps({ L, w, look, q, parent, reduced = false, scenery = '
   let mat = null, anim = [];
   const build = m => {
     group.traverse(o => { if (o.isInstancedMesh) o.dispose(); });
-    for (const o of group.children) if (o.name === 'land') o.geometry.dispose();
+    for (const o of group.children) if (o.name === 'land' || o.name === 'tla') { o.geometry.dispose(); if (o.name === 'tla') o.material.dispose(); }
     group.clear(); anim = [];
-    mat ||= propMaterial(look);
+    mat ||= predmetniMaterial(look, q.detail > 0);
     out.counts = fill({ L, w, look, q, m, mat, group, anim, area, less: scenery === 'reduced' });
   };
   const useKit = q.decor >= 0.5 && scenery === 'full' && hasKit(look.id);
@@ -575,7 +580,7 @@ function fill({ L, w, look, q, m, mat, group, anim, area, less }) {
     if (taken.some(o => (o[0] - x) ** 2 + (o[1] - z) ** 2 < (o[2] + rad) ** 2 * (f.float ? 1 : 0.8))) continue;
     taken.push([x, z, rad]);
     const r = f.face ? Math.atan2((x0 + x1) / 2 - x, (z0 + z1) / 2 - z) : rnd() * Math.PI * 2;
-    lists[fi].push({ x, y: f.spin ? y : y - f.lo * s - (f.float ? 0 : 0.05), z, r, s, c: 0.85 + rnd() * 0.25, ph: rnd() * 6 });
+    lists[fi].push({ x, y: f.spin ? y : y - f.lo * s - (f.float ? 0 : 0.05), z, r, s, c: 0.85 + rnd() * 0.25, ph: rnd() * 6, rad, h, float: f.float });
     n++; counts.far++;
   }
   lists.forEach((l, i) => {
@@ -593,8 +598,32 @@ function fill({ L, w, look, q, m, mat, group, anim, area, less }) {
     });
   });
 
-  /* ---------------------------------------- spodnja površina in kulisa (ena mreža) */
-  const land = landGeometry(S, { x0, x1, z0, z1, minH: g.minH, groundY, rnd, less: low });
+  /* ---------------------------------------- tla s sencami in drobir na njih */
+  if (S.ground) {
+    const vse = lists.flat().filter(o => !o.float), rob = 30;
+    const polje = { x: x0 - rob, z: z0 - rob, w: x1 - x0 + rob * 2, d: z1 - z0 + rob * 2 };
+    const senca = [...vse.map(o => ({ x: o.x, z: o.z, r: o.rad, h: o.h })), ...pillars.map(p => ({ x: p.x, z: p.z, r: 0.8, h: 2 }))];
+    const proga = (x, z) => { const c = Math.floor(x), r = Math.floor(z); return c >= 0 && r >= 0 && c < g.W && r < g.D && !!g.type[r * g.W + c]; };
+    const tla = new THREE.Mesh(tlaGeometrija(S, { x0, x1, z0, z1, groundY, less: low }), talniMaterial(S.ground, senceTal(polje, senca, proga, sunDirection(look), S.depth), q.detail > 0));
+    tla.name = 'tla'; tla.frustumCulled = false; group.add(tla);
+    const zaseden = (x, z) => taken.some(o => (o[0] - x) ** 2 + (o[1] - z) ** 2 < o[2] * o[2] * 0.7);
+    const visina = visinaTal(S, { x0, x1, z0, z1, groundY, less: low });
+    for (const d of low ? [] : P.drobir) {
+      const n = Math.round(d.n * q.decor * k), seznam = [];
+      for (let i = 0; i < n; i++) {
+        // v gručah: naravneje kot enakomerno
+        const cx = x0 - 20 + rnd() * (x1 - x0 + 40), cz = z0 - 20 + rnd() * (z1 - z0 + 40);
+        for (let j = 0; j < (d.gruca || 1); j++) {
+          const x = cx + (rnd() - 0.5) * 4, z = cz + (rnd() - 0.5) * 4, s = d.s[0] + rnd() * (d.s[1] - d.s[0]);
+          if (!zaseden(x, z)) seznam.push({ x, y: visina(x, z) - 0.03, z, r: rnd() * 6.28, s, c: 0.8 + rnd() * 0.35 });
+        }
+      }
+      inst(d.g, seznam, 'drobir');
+    }
+  }
+
+  /* ---------------------------------------- kulisa v ozadju (ena mreža) */
+  const land = kulisa(S, { x0, x1, z0, z1, minH: g.minH, groundY, rnd, less: low });
   if (land) {
     const mesh = new THREE.Mesh(land, mat);
     mesh.name = 'land'; mesh.frustumCulled = false;
@@ -603,47 +632,47 @@ function fill({ L, w, look, q, m, mat, group, anim, area, less }) {
   return counts;
 }
 
-/** Tla (mreža ploskev z barvami) + kulisa po obodu, vse v eni geometriji. */
-function landGeometry(S, { x0, x1, z0, z1, minH, groundY, rnd, less }) {
-  const pos = [], nrm = [], col = [], glow = [];
-  const put = (a, b, c, color, e = 0) => {
-    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1;
-    for (const p of [a, b, c]) { pos.push(p[0], p[1], p[2]); nrm.push(nx / l, ny / l, nz / l); col.push(color.r, color.g, color.b); glow.push(e); }
+/** Mreža tal: razmik in višina v vozliščih; hribčki le izven proge (da nikoli ne sežejo do nje). */
+function mrezaTal(S, { x0, x1, z0, z1, groundY, less }) {
+  const G = S.ground, R = 95, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, hw = (x1 - x0) / 2, hd = (z1 - z0) / 2;
+  const cell = Math.max(3.5, (Math.max(hw, hd) * 2 + R * 2) / (less ? 44 : 72)), nx = Math.ceil((hw + R) / cell), nz = Math.ceil((hd + R) / cell);
+  const hash = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const y = (i, j) => {
+    const x = cx + i * cell, z = cz + j * cell, d = Math.max(0, x0 - x, x - x1, z0 - z, z - z1);
+    const e = G.hills ? G.hills * (hash(i, j) - 0.5) * 0.5 + G.hills * Math.max(0, d - 26) * 0.05 * hash(i + 9, j) : 0;
+    return groundY + Math.min(e, S.depth * 0.6);
   };
-  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, hw = (x1 - x0) / 2, hd = (z1 - z0) / 2;
-  const G = S.ground;
-  if (G) {
-    const R = 95, cell = Math.max(G.tile ? 4 : 5, (Math.max(hw, hd) * 2 + R * 2) / (less ? 44 : 60));
-    const nx = Math.ceil((hw + R) / cell), nz = Math.ceil((hd + R) / cell);
-    const ca = new THREE.Color(G.a), cb = new THREE.Color(G.b), c = new THREE.Color(), cl = new THREE.Color(G.lava || '#000'), ln = new THREE.Color(G.lines || '#000');
-    const hash = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
-    // hribčki le izven proge (da nikoli ne sežejo do nje)
-    const hgt = (i, j) => {
-      const x = cx + i * cell, z = cz + j * cell;
-      const d = Math.max(0, Math.max(x0 - x, x - x1), Math.max(z0 - z, z - z1));
-      const e = G.hills ? G.hills * (hash(i, j) - 0.5) * 0.5 + G.hills * Math.max(0, d - 26) * 0.05 * hash(i + 9, j) : 0;
-      return [x, groundY + Math.min(e, S.depth * 0.6), z];
-    };
-    for (let j = -nz; j < nz; j++) for (let i = -nx; i < nx; i++) {
-      const a = hgt(i, j), b = hgt(i, j + 1), d = hgt(i + 1, j), e = hgt(i + 1, j + 1);
-      const u = hash(i + 3, j + 7);
-      if (G.tile) c.copy((i + j) & 1 ? ca : cb).multiplyScalar(0.94 + u * 0.1);
-      else c.copy(ca).lerp(cb, u);
-      const hot = G.lava && u > 0.91;
-      if (hot) c.copy(cl);
-      put(a, b, d, c, hot ? 0.35 : 0); put(d, b, e, c, hot ? 0.35 : 0);
-      if (G.lines && ((i % 4 === 0) !== (j % 4 === 0)) && u < 0.85) {   // talne črte hale
-        const y = groundY + 0.03, along = j % 4 === 0;
-        const [lx, lz, lw, ld] = along ? [a[0], a[2], cell, 0.35] : [a[0], a[2], 0.35, cell];
-        put([lx, y, lz], [lx, y, lz + ld], [lx + lw, y, lz], ln); put([lx + lw, y, lz], [lx, y, lz + ld], [lx + lw, y, lz + ld], ln);
-      }
-    }
+  return { cx, cz, cell, nx, nz, y };
+}
+/** Višina tal v poljubni točki (za drobir), po istih trikotnikih kot mreža. */
+function visinaTal(S, o) {
+  const m = mrezaTal(S, o);
+  return (x, z) => {
+    const u = (x - m.cx) / m.cell, v = (z - m.cz) / m.cell, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
+    const p = m.y(i + 1, j), q = m.y(i, j + 1);
+    return a + b < 1 ? m.y(i, j) * (1 - a - b) + p * a + q * b : m.y(i + 1, j + 1) * (a + b - 1) + p * (1 - b) + q * (1 - a);
+  };
+}
+function tlaGeometrija(S, o) {
+  const { cx, cz, cell, nx, nz, y } = mrezaTal(S, o), w = nx * 2 + 1, d = nz * 2 + 1, pos = new Float32Array(w * d * 3), idx = [];
+  for (let j = 0; j < d; j++) for (let i = 0; i < w; i++) {
+    pos.set([cx + (i - nx) * cell, y(i - nx, j - nz), cz + (j - nz) * cell], (j * w + i) * 3);
+    if (i < w - 1 && j < d - 1) { const a = j * w + i; idx.push(a, a + w, a + 1, a + 1, a + w, a + w + 1); }
   }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  return geo;
+}
+
+/** Kulisa po obodu, vse v eni geometriji. */
+function kulisa(S, { x0, x1, z0, z1, minH, groundY, rnd, less }) {
+  const pos = [], nrm = [], col = [], glow = [];
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, hw = (x1 - x0) / 2, hd = (z1 - z0) / 2;
   const m4 = new THREE.Matrix4(), v = new THREE.Vector3(), nm = new THREE.Matrix3(), quat = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
   for (const b of S.back) {
     const src = b.g();
     src.computeBoundingBox();
+    if (!b.float) zatemniSpodaj(src, src.boundingBox.min.y, src.boundingBox.max.y - src.boundingBox.min.y, 0.35);
     const gh = src.boundingBox.max.y - src.boundingBox.min.y, A = src.attributes;
     const n = less ? Math.round(b.n * 0.6) : b.n;
     for (let i = 0; i < n; i++) {

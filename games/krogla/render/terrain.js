@@ -252,7 +252,7 @@ function detailUnder(edges, look, th, q, add) {
   if (style === 'roots' || style === 'icicles' || style === 'crystal') {
     geo = new THREE.ConeGeometry(1, 1, style === 'roots' ? 5 : 6, 1).rotateX(Math.PI).translate(0, -0.5, 0);
     mat = style === 'roots'
-      ? new THREE.MeshStandardMaterial({ color: '#3f5a22', roughness: 0.9 })
+      ? new THREE.MeshStandardMaterial({ color: '#7fb04a', roughness: 0.9 })
       : new THREE.MeshPhysicalMaterial({ color: style === 'icicles' ? '#d8f4ff' : '#bfe8ff', roughness: 0.1, clearcoat: 1, transparent: true, opacity: 0.85, emissive: '#5ab8ff', emissiveIntensity: 0.15 });
   } else if (style === 'neon') {
     geo = new THREE.BoxGeometry(1, 0.03, 0.03);
