@@ -106,7 +106,9 @@ export class Sledi {
       if (this.max && dt > 0) {
         const c = Math.cos(v.pitch), s = Math.sin(v.pitch), u = v.speed || 0;
         if (!this.pristal && v.landT < 0.3) { const n = Math.round(this.max * (v.fallen ? 0.6 : 0.3)); for (let i = 0; i < n; i++) this._delec(v.x - R() * 1.2, v.y + 0.05, (R() - 0.5) * 0.7, c * u * (0.35 + R() * 0.35), s * u * 0.4 + 0.8 + R() * 2.6, (R() - 0.5) * 3.4, 0.5 + R() * 0.7); }
-        this.dolg += dt * Math.min(1, u / 22) * (v.fallen ? 700 : 520); 
+        // zadnji posnetek obdrži hitrost, tudi ko smučar že stoji: prši le, dokler se res premika
+        this.stoji = Math.abs(v.x - (this.px ?? v.x)) > 1e-4 ? 0 : (this.stoji || 0) + dt; this.px = v.x;
+        if (this.stoji < 0.05) this.dolg += dt * Math.min(1, u / 22) * (v.fallen ? 700 : 520);
         for (; this.dolg > 1; this.dolg--) this._delec(v.x - 0.9 - R() * 0.3, v.y + 0.04, (R() - 0.5) * 0.5, c * u * 0.55, s * u * 0.55 + 0.3 + R() * 1.1, (R() - 0.5) * 1.5, 0.35 + R() * 0.5);
       }
       this.pristal = true;
