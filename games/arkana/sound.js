@@ -1,9 +1,11 @@
 /* =====================================================================
-   ARKANA — sound.js: zvoki dogodkov (Kenney CC0, sounds/ + ponovna raba iz kazina in motorista; rezerva je sinteza WebAudio), glasnosti
+   ARKANA — sound.js: zvoki dogodkov (Kenney CC0, sounds/ + ponovna raba iz kazina in motorista; rezerva je sinteza WebAudio), klici legend (AI posnetki), glasnosti
    »Zvoki« in »Glasba« (samo na napravi, arkana:zvok), mrmranje nasprotnikov. Glasbo predvaja music.js v istem zvočnem kontekstu.
    ===================================================================== */
 import * as S from '../../shared/storage.js';
 import { ROLE } from '../../shared/role.js';
+import { createUcinki } from '../../shared/glasba.js';
+import { POSNETKI } from './sounds/index.js';
 
 const FILES = {
   shuffle: './sounds/shuffle.ogg', draw: './sounds/draw.ogg', place: './sounds/place.ogg', set: './sounds/set.ogg', fan: './sounds/fan.ogg',
@@ -170,6 +172,25 @@ export function play(name, { rate = 1, gain = 1, land = 0 } = {}) {
     } else { G0 = gain; SYNTH[name]?.(land); }
   } catch { /* zvok ni nujen */ } finally { G0 = 1; }
 }
+
+/* ------------------------------------------------------------ klici legendarnih bitij */
+/** Glasnost klicev v dB (v datotekah so izenačeni): malo pod udarcem pristanka 'big'. */
+const CALL_DB = 5;
+let calls = null;
+/** Naloži klice (~0,5 MB) šele v dvoboju; brez zvočnega konteksta ali ob izklopu ne naredi nič. */
+export function loadCalls() {
+  if (muted || !set.sfx || !touched || !ensure()) return;
+  calls ??= createUcinki({ ac: ctx, izhod: master, seznam: POSNETKI, mapa: new URL('./sounds/', import.meta.url), db: Object.fromEntries(Object.keys(POSNETKI).map(k => [k, CALL_DB])) });
+  calls.nalozi();
+}
+/** Klic bitja ob priklicu; id karte, at = zamik (s). Brez posnetka vrne false: ostane zvok 'big'. */
+export function call(id, { gain = 1, at = 0 } = {}) {
+  if (muted || !set.sfx || !touched || !ensure()) return false;
+  loadCalls();
+  return !!calls?.predvajaj(id, { glasnost: gain, zamik: at });
+}
+/** Koliko klicev je naloženih (preverjanje v brskalniku). */
+export const callsLoaded = () => calls?.stevilo || 0;
 
 /* ------------------------------------------------------------ glas nasprotnika */
 /** Višine zlogov za mrmranje: en samoglasnik = en zlog (največ 10), vprašaj ali klicaj dvigne konec. Čista funkcija. */

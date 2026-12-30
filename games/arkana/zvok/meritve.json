@@ -1,0 +1,138 @@
+{
+  "zmaj-smarne-gore": {
+    "s": 2.4,
+    "lufs": -16,
+    "vrh": 0.36,
+    "tisina": 2,
+    "surov": -6.6,
+    "kb": 22
+  },
+  "vetrni-zmaj": {
+    "s": 2.4,
+    "lufs": -16,
+    "vrh": 0.24,
+    "tisina": 0.9,
+    "surov": -5.4,
+    "kb": 22
+  },
+  "trot": {
+    "s": 2.4,
+    "lufs": -16.2,
+    "vrh": 0.41,
+    "tisina": 2,
+    "surov": -4.8,
+    "kb": 19
+  },
+  "barjanski-zmaj": {
+    "s": 2.4,
+    "lufs": -16.2,
+    "vrh": 0.29,
+    "tisina": 2.1,
+    "surov": -5.9,
+    "kb": 23
+  },
+  "kresnik": {
+    "s": 2.15,
+    "lufs": -16,
+    "vrh": 0.23,
+    "tisina": 2,
+    "surov": -4.8,
+    "kb": 19
+  },
+  "speci-kralj": {
+    "s": 2.4,
+    "lufs": -16.2,
+    "vrh": 0.31,
+    "tisina": 2.2,
+    "surov": -4.3,
+    "kb": 22
+  },
+  "zeleni-lovec": {
+    "s": 2.4,
+    "lufs": -16,
+    "vrh": 0.24,
+    "tisina": 2.1,
+    "surov": -3.6,
+    "kb": 20
+  },
+  "krsnik": {
+    "s": 2.27,
+    "lufs": -16.1,
+    "vrh": 0.26,
+    "tisina": 7.2,
+    "surov": -6.9,
+    "kb": 20
+  },
+  "zlatorog": {
+    "s": 2.36,
+    "lufs": -16.2,
+    "vrh": 0.32,
+    "tisina": 2,
+    "surov": -4.6,
+    "kb": 21
+  },
+  "morana": {
+    "s": 2.4,
+    "lufs": -16.2,
+    "vrh": 0.36,
+    "tisina": 2,
+    "surov": -5.8,
+    "kb": 23
+  },
+  "ognjeni-mejas": {
+    "s": 2.4,
+    "lufs": -16.1,
+    "vrh": 0.32,
+    "tisina": 2,
+    "surov": -6.1,
+    "kb": 22
+  },
+  "vodja-divje-jage": {
+    "s": 2.4,
+    "lufs": -16.1,
+    "vrh": 0.32,
+    "tisina": 2,
+    "surov": -6.4,
+    "kb": 20
+  },
+  "vrhovna-coprnica": {
+    "s": 2.21,
+    "lufs": -16.3,
+    "vrh": 0.35,
+    "tisina": 2,
+    "surov": -6.9,
+    "kb": 19
+  },
+  "povodni-moz": {
+    "s": 2.4,
+    "lufs": -16.1,
+    "vrh": 0.36,
+    "tisina": 1.9,
+    "surov": -5.9,
+    "kb": 23
+  },
+  "gospodar-jezera": {
+    "s": 2.4,
+    "lufs": -16.3,
+    "vrh": 0.31,
+    "tisina": 2,
+    "surov": -4.9,
+    "kb": 22
+  },
+  "ajd": {
+    "s": 2.4,
+    "lufs": -16.1,
+    "vrh": 0.43,
+    "tisina": 2.1,
+    "surov": -5.2,
+    "kb": 20
+  },
+  "mrak": {
+    "s": 2.4,
+    "lufs": -16,
+    "vrh": 0.39,
+    "tisina": 2.2,
+    "surov": -14.4,
+    "kb": 21
+  }
+}

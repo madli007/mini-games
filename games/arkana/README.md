@@ -10,7 +10,7 @@ Del 4 (prompt 75): dvoboj online in paketni turnir. Del 5 (prompt 76): menjava m
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (57 modulov, 15558 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (57 modulov, 15581 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs arkana`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -44,9 +44,9 @@ Ustvarjeno iz komentarjev na vrhu modulov (57 modulov, 15558 vrstic). Preberi to
 | `puzzle/logic.js` | 215 | uganka dneva: zapis, stanje, reševalec, izbor po dnevu, napredek (čiste funkcije, brez DOM). | `FILLER`, `DAY0`, `ARCHIVE_DAYS`, `dayNo`, `addDays`, `puzzleFor` … (+16) |
 | `puzzle/puzzles.js` | 64 | Ustvarjeno: node tools/arkana-puzzles.mjs — ne urejaj ročno (zapis opisuje puzzle/logic.js). | `PUZZLES` |
 | `sealed/logic.js` | 202 | paketni turnir (sealed): bazen, Osnova, pravila decka, samodejni deck za bote, pari turnirja. | `OSNOVA`, `IS_OSNOVA`, `SEALED`, `SEALED_RULES`, `SOLO_BOTS`, `poolFromSeeds` … (+16) |
-| `sound.js` | 232 | zvoki dogodkov (Kenney CC0, sounds/ + ponovna raba iz kazina in motorista; rezerva je sinteza WebAudio), glasnosti »Zvoki« in »Glasba« (samo na … | `PREF_KEY`, `cleanPrefs`, `defaultMusic`, `isPhone`, `prefs`, `setPref` … (+18) |
+| `sound.js` | 253 | zvoki dogodkov (Kenney CC0, sounds/ + ponovna raba iz kazina in motorista; rezerva je sinteza WebAudio), klici legend (AI posnetki), glasnosti … | `PREF_KEY`, `cleanPrefs`, `defaultMusic`, `isPhone`, `prefs`, `setPref` … (+21) |
 | `ui/album.js` | 188 | album: vse karte kompleta po številki (001/090) + razdelek »Kampanja« (K1/7, nagrade šefov), manjkajoče kot temne silhuete z imenom, napredek po … | `albumScreen` |
-| `ui/board.js` | 1428 | zaslon dvoboja (polje, roka, pregled karte, tarče, odzivi, animacije) new DuelView(root, opts) → .start() opts: { seed, players: [{ deck, name, … | `iconHTML`, `tableURL`, `deckElement`, `canMulligan`, `DuelView`, `LEVELS` … (+4) |
+| `ui/board.js` | 1430 | zaslon dvoboja (polje, roka, pregled karte, tarče, odzivi, animacije) new DuelView(root, opts) → .start() opts: { seed, players: [{ deck, name, … | `iconHTML`, `tableURL`, `deckElement`, `canMulligan`, `DuelView`, `LEVELS` … (+4) |
 | `ui/campaign.js` | 398 | kampanja »Dežela arkan«: ilustriran zemljevid (SVG), uvod nasprotnika z dialogom, izbira decka, skrinje, trgovec, prikaz nagrad. | `camp`, `normProgress`, `applyCamp`, `loadCampaign`, `PERSONA`, `LEVEL_NAME` … (+12) |
 | `ui/card.js` | 178 | Arkana — izris karte (okvir v HTML/CSS, ilustracija iz SVG sprite-a; če ima karta sliko v art/img/index.js, je slika čez SVG — ob napaki nalaganja … | `ELEMENT_ICON`, `elIcon`, `levelHTML`, `artImgHTML`, `ensureSprite`, `fitCard` … (+7) |
 | `ui/deckbuilder.js` | 227 | urejanje decka: peskovnik (vse karte) ali »moj deck« iz zbirke (owned: karta → število izvodov) openDeckbuilder(root, { deck, onSave(deck), … | `deckWarnings`, `maxCopies`, `ownWarnings`, `openDeckbuilder` |
@@ -73,7 +73,8 @@ Ustvarjeno iz komentarjev na vrhu modulov (57 modulov, 15558 vrstic). Preberi to
 | `ui/zgodbe.js` | 130 | zgodbe kart in rodov — stanje (lokalno + cloud.js), obvestila ob odklepu, mreža v albumu, branje. | `initZgodbe`, `zgodbeStevec`, `zgodbaGumb`, `odkleniZgodbe`, `obvestiZgodbe`, `zgodbePoDvoboju` … (+2) |
 | `vecer/logic.js` | 352 | turnirski večer: format in krogi, žreb parov, prosti krogi, odstopi, lestvica, finale, zgodovina. | `MIN_PLAYERS`, `MAX_PLAYERS`, `POINTS`, `BOT`, `DRAW_MS`, `BREAK_MS` … (+36) |
 
-**Testi:** `tests/arkana-2v2.js`, `tests/arkana-art.js`, `tests/arkana-decki.js`, `tests/arkana-draft.js`, `tests/arkana-dvoboj.js`, `tests/arkana-econ-sim.js`, `tests/arkana-fx.js`, `tests/arkana-kampanja.js`, `tests/arkana-kozmetika.js`, `tests/arkana-meni.js`, `tests/arkana-paketek.js`, `tests/arkana-set2.js`, `tests/arkana-sim.js`, `tests/arkana-trznica.js`, `tests/arkana-tv.js`, `tests/arkana-uganka.js`, `tests/arkana-vecer.js`, `tests/arkana-zbirka.js`, `tests/arkana-zgodbe.js`, `tests/arkana-zvok.js`, `tests/arkana.js` (`node tests/run-node.mjs arkana`).
+**Podatki:** `zvok/` (2 JSON).
+**Testi:** `tests/arkana-2v2.js`, `tests/arkana-art.js`, `tests/arkana-decki.js`, `tests/arkana-draft.js`, `tests/arkana-dvoboj.js`, `tests/arkana-econ-sim.js`, `tests/arkana-fx.js`, `tests/arkana-kampanja.js`, `tests/arkana-klici.js`, `tests/arkana-kozmetika.js`, `tests/arkana-meni.js`, `tests/arkana-paketek.js`, `tests/arkana-set2.js`, `tests/arkana-sim.js`, `tests/arkana-trznica.js`, `tests/arkana-tv.js`, `tests/arkana-uganka.js`, `tests/arkana-vecer.js`, `tests/arkana-zbirka.js`, `tests/arkana-zgodbe.js`, `tests/arkana-zvok.js`, `tests/arkana.js` (`node tests/run-node.mjs arkana`).
 **Orodja:** `tools/arkana-art.mjs`, `tools/arkana-draft-golden.mjs`, `tools/arkana-golden-text.mjs`, `tools/arkana-golden.mjs`, `tools/arkana-market-check.sql`, `tools/arkana-puzzles.mjs`, `tools/arkana-sql.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->
 
@@ -550,6 +551,8 @@ ultra redka, »duh«, 5 paketkov. Na objavljeni strani: https://madli007.github.
 - **Vzkliki** (`bot/vzkliki.js`, `ui/vzkliki.js`): boti treninga, paketnega turnirja in večera ter šefi kampanje; največ eden na 8 s, zadnji (ob koncu
   dvoboja) sme prej. Glas je sintetizirano mrmranje, en zlog na samoglasnik.
 - **Zvoki dogodkov:** `eventSounds` v `sound.js` pove, kateri dogodek dobi kateri zvok; vsak ima sintezo za primer brez datoteke.
+- **Klici legend** (AI posnetki, `zvok/zvok.config.js`, `tools/zvok.mjs`): vsako ultra redko bitje (`isLegend`) ima svoj klic, id posnetka = id karte. `SND.call` ga
+  predvaja ob pristanku, `SND.loadCalls` ga naloži šele v dvoboju; brez posnetka ostane zvok `big`. Nova ultra karta → vnos v seznam (preveri `tests/arkana-klici.js`).
 - Nova skladba: vnos v `TRACKS`; test `tests/arkana-zvok.js` preveri takte, lestvico in ujemanje melodije z akordi.
 
 ## Zgodbe iz izročila (prompt 102)

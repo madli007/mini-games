@@ -136,6 +136,7 @@ export class DuelView {
     this.music();
     this.render();
     if (!this.replayQueue && !o.actions?.length && !o.tutorial) SND.play('shuffle');
+    SND.loadCalls();
     this.pump();
     return this;
   }
@@ -1131,6 +1132,7 @@ export class DuelView {
         const fx = !e.down && !!c && !!G?.summon(c, elOf(e.uid), { legend, k, quick });
         if ((lv >= 7 || (legend && fx)) && c && !this.fast && !reduced()) this.bigSummon(c, lv, fx, legend ? defOf(V, e.uid).name : '');
         else { c?.classList.add('ak-anim-drop'); if (lv >= 7) SND.play('big', { gain: 0.7 }); }
+        if (legend) SND.call(defOf(V, e.uid).id, { gain: quick ? 0.6 : 1, at: fx && !quick && !reduced() ? 0.46 * k : 0.1 });   // klic ob pristanku
         if (this.tv && !e.down) this.tvLast(this.view, e.uid);
         SND.play(e.down ? 'set' : 'place');
         if (!this.element && !e.down && defOf(V, e.uid).element) this.music(defOf(V, e.uid).element);
@@ -1231,7 +1233,7 @@ export class DuelView {
     const quake = () => { duel?.classList.add('ak-anim-quake'); setTimeout(() => duel?.classList.remove('ak-anim-quake'), 650); };
     if (fx && legend) setTimeout(quake, 460 * long); else quake();   // legenda pristane po zbiranju moči
     this.banner(fx && legend ? `✦ ${legend} ✦` : `Raven ${lv}!`);
-    SND.play('big', { land: fx && legend ? 0.46 * long : 0 });
+    SND.play('big', { land: fx && legend ? 0.46 * long : 0, gain: legend && SND.callsLoaded() ? 0.65 : 1 });   // prostor za klic legende
   }
 
   /** Puščica napadalec → tarča (med napadom). */
