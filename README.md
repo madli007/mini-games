@@ -190,7 +190,7 @@ tools/arkana-puzzles.mjs                  uganke dneva Arkane (izdelava, --check
 tools/art.mjs                             AI grafika iger: seznam, prompti, Codex, manifest, pregled
 tools/zvok.mjs                            AI zvok iger: seznam, naročilo Codexu, obdelava, manifest; poslušanje v tools/zvok/pregled.html
 orodjarna.cmd                             dvoklik: zažene Orodjarno in jo odpre v brskalniku
-tools/orodjarna.mjs                       Orodjarna (http://localhost:8125/): napredek testov, AI slik, Godota in simulacij v živo, poraba Codexa in Clauda ter pregled slik, zvokov, glasbe iz kode in 3D modelov po igrah
+tools/orodjarna.mjs                       Orodjarna (http://localhost:8125/): napredek testov, AI slik, Godota in simulacij v živo, poraba Codexa in Clauda ter pregled slik, zvokov, glasbe iz kode in 3D modelov po igrah; zavihek Primerjave: slike pred in po prenovi grafike
 supabase/schema.sql                       shema huba (idempotentna)
 supabase/games/                           SQL posameznih iger (če ga potrebujejo; napredek iger je v skupni game_saves v schema.sql)
 tests/  tests.html                        testi brez build koraka (+ simulacija ekonomije)

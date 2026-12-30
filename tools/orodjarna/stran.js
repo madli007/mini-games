@@ -1,4 +1,4 @@
-/* ORODJARNA — stran.js: zavihka (Napredek je v napredek.js) in pregled assetov po igrah (slike, zvoki, glasba iz kode, 3D modeli); popis bere z /api/asseti (tools/orodjarna.mjs). */
+/* ORODJARNA — stran.js: zavihki (Napredek je v napredek.js, Primerjave so stran primerjave/three-187/) in pregled assetov po igrah (slike, zvoki, glasba iz kode, 3D modeli); popis bere z /api/asseti (tools/orodjarna.mjs). */
 import { GLASBA } from './skladbe.js';
 import { napredek } from './napredek.js';
 
@@ -154,12 +154,13 @@ addEventListener('focus', () => { if (D && pogled === 'asseti' && Date.now() - z
 
 /* zavihka: popis assetov se prebere šele ob prvem ogledu */
 function odpri(v) {
-  pogled = v === 'asseti' ? v : 'napredek'; naslov();
+  pogled = v === 'asseti' || v === 'primerjave' ? v : 'napredek'; naslov();
   document.querySelectorAll('[data-pogled]').forEach(e => { e.hidden = e.dataset.pogled !== pogled; });
   document.querySelectorAll('[data-pogledi] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === pogled));
   $('[data-osvezi]').hidden = pogled !== 'asseti'; $('[data-stanje]').textContent = '';
   napredek(pogled === 'napredek', { zdaj: $('[data-zdaj]'), poraba: $('[data-poraba]'), claude: $('[data-claude]'), zagoni: $('[data-zagoni]'), stanje: $('[data-stanje]') });
   if (pogled === 'asseti') { if (!skladbe.length) naloziSkladbe(); osvezi(); } else ustavi();
+  const pr = $('[data-primerjava]'); if (pogled === 'primerjave' && !pr.src) pr.src = '/primerjave/three-187/';
 }
 $('[data-pogledi]').onclick = e => { const v = e.target.dataset.v; if (v && v !== pogled) odpri(v); };
 odpri(pogled);

@@ -88,3 +88,6 @@ dialog select { font: inherit; color: inherit; width: 100%; min-height: 42px; ba
 .o .cl th:nth-child(3), .o .cl td:nth-child(3) { display: table-cell; }
 .o details summary { cursor: pointer; min-height: 32px; } [data-claude] > p { margin: 12px 0 0; font-size: 15px; }
 .delo .now-h strong { font-size: 20px; }
+
+.pr a { color: var(--mg-cyan); }
+.pr iframe { display: block; width: 100%; height: calc(100dvh - 150px); min-height: 480px; border: 1px solid var(--mg-line); border-radius: 10px; background: #12141c; }

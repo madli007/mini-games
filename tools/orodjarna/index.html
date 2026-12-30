@@ -19,7 +19,7 @@
 <main class="o">
   <header class="top">
     <h1>Orodjarna</h1>
-    <nav class="seg" data-pogledi aria-label="Pogled"><button data-v="napredek">Napredek</button><button data-v="asseti">Asseti</button></nav>
+    <nav class="seg" data-pogledi aria-label="Pogled"><button data-v="napredek">Napredek</button><button data-v="asseti">Asseti</button><button data-v="primerjave">Primerjave</button></nav>
     <span class="dim" data-stanje role="status"></span>
     <button class="mg-btn mg-btn--ghost mg-btn--small" data-osvezi>Osveži</button>
   </header>
@@ -44,6 +44,10 @@
       <p class="dim num" data-vsota></p>
       <div data-seznam></div>
     </div>
+  </section>
+  <section class="pr" data-pogled="primerjave" hidden>
+    <p class="dim">Slike iger pred in po prenovi grafike. <a href="/primerjave/three-187/" target="_blank" rel="noopener">Odpri v novem zavihku brskalnika</a></p>
+    <iframe title="Primerjava slik pred in po prenovi" data-primerjava></iframe>
   </section>
 </main>
 <dialog data-okno aria-label="Podrobnosti"></dialog>
