@@ -2,6 +2,7 @@
    node tools/primerjava.mjs [vrata]   → http://localhost:8126/primerjave/three-187/posnemi.html
    - /<pot>          datoteke iz delovne mape
    - /@<ref>/<pot>   ista datoteka iz gita (npr. /@HEAD/games/gneca/), zato se staro stanje da vedno znova posneti
+   - ?ura=1 v naslovu strani: vstavi primerjave/three-187/ura.js (krmiljen čas in stalno naključje)
    - PUT /shrani/<pot>.webp|.json   zapiše samo v primerjave/ */
 import { createServer } from 'node:http';
 import { execFile } from 'node:child_process';
@@ -32,6 +33,8 @@ createServer(async (req, res) => {
     const git = pot.match(/^@([\w][\w./-]*?)\/(.+)$/);
     const cilj = git ? null : vMapi(ROOT, pot);
     if (!git && !cilj) return konec(403);
-    konec(200, git ? await izGita(git[1], git[2]) : await readFile(cilj), TIPI[extname(pot)] || 'application/octet-stream');
+    let telo = git ? await izGita(git[1], git[2]) : await readFile(cilj);
+    if (extname(pot) === '.html' && /[?&]ura=1/.test(req.url)) telo = String(telo).replace(/<head[^>]*>/i, m => m + '<script src="/primerjave/three-187/ura.js"></script>');
+    konec(200, telo, TIPI[extname(pot)] || 'application/octet-stream');
   } catch { konec(404, 'Ni najdeno'); }
 }).listen(VRATA, '127.0.0.1', () => console.log(`http://localhost:${VRATA}/primerjave/three-187/posnemi.html`));

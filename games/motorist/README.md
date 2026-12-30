@@ -48,7 +48,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (38 modulov, 7011 vrstic). Preberi to,
 | `sound.js` | 87 | sintetiziran motor in drsanje, vzorci Kenney (CC0, sounds/) in posneta glasba po temah (glasba.js). | `Sound` |
 | `themes.js` | 68 | videz tem. Oblika je enaka kot LOOKS v ../krogla/render/looks.js (nebo, luč, megla, bloom, barvna korekcija), zato delujejo sky.js, post.js in … | `LOOK`, `lookOf` |
 | `track.js` | 290 | format proge, validator, višina tal, vnosi posnetka. | `THEMES`, `SURFACES`, `OBJECT_TYPES`, `partsOf`, `smooth`, `linePoints` … (+17) |
-| `view.js` | 299 | izris 2,5D (Three.js 0.160.0). | `emitTrail`, `View` |
+| `view.js` | 299 | izris 2,5D (Three.js 0.187.0). | `emitTrail`, `View` |
 
 **Podatki:** `tracks/` (31 JSON), `zvok/` (2 JSON).
 **Testi:** `tests/motorist-glasba.js`, `tests/motorist.js`, `tests/motorist2.js`, `tests/motorist3.js`, `tests/motorist4.js`, `tests/motorist5.js`, `tests/motorist6.js` (`node tests/run-node.mjs motorist`).
@@ -91,7 +91,7 @@ V `sounds/` so tudi učinki Kenney (CC0); skladba ne sme imeti enakega imena.
 | `gen-worker.js`, `genui.js` | generator v Web Workerju; obrazec, napredek, povezava `?seme=`, osnutek | worker / da |
 | `ghost.js` | snemanje in predvajanje ghosta nad `../krogla/ghost.js` | ne |
 | `cloud.js` | napredek online (`shared/progress.js`) | ne |
-| `themes.js`, `scenery.js`, `bikeview.js`, `view.js` | izris (Three.js 0.160.0, deli iz `../krogla/render/`) | da |
+| `themes.js`, `scenery.js`, `bikeview.js`, `view.js` | izris (Three.js 0.187.0, deli iz `../krogla/render/`) | da |
 | `daily.js` | dnevna proga iz semena, niz dni, proga tedna | ne |
 | `cups.js` | turnirji: potek, napake, vsota, medalje, odklepi, tedenski izbor, shranjevanje, `validateCups` | ne |
 | `race.js` | dirka v živo pri hostu: nastavitve, napredek, cilj, DNF, odsotnost, posnetek/obnova, serija | ne |

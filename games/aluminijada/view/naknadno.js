@@ -25,7 +25,7 @@ export class Naknadno {
     this.gl = gl;
     this.c = new EffectComposer(gl, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }));
     this.c.addPass(new RenderPass(scena, kamera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.62, 0.5, 0.92); this.c.addPass(this.bloom);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.62 ** 2, 0.5, 0.92); this.c.addPass(this.bloom);
     this.konec = new ShaderPass(new THREE.ShaderMaterial(KONEC)); this.c.addPass(this.konec);      // z ShaderMaterial ostanejo uniformi skupni
   }
   velikost(w, h, dpr) { this.c.setPixelRatio(dpr); this.c.setSize(w, h); this.bloom.setSize(w * dpr / 2, h * dpr / 2); }

@@ -1,7 +1,7 @@
 # Skupna grafična osnova (`shared/gfx/`)
 
-Za 3D igre na **`three@0.187.0`** (WebGL; importmap kot v `games/gneca/index.html`). Igre na 0.160.0 je ne uporabljajo, dokler ne preidejo
-(`POPRAVKI.md`, »3D igre«). Vzorec uporabe: `games/gneca/render.js`.
+Za 3D igre na **`three@0.187.0`** (WebGL; importmap kot v `games/gneca/index.html`). Uporabljata jo Gneča in Skoki; ostale 3D igre so
+na isti verziji, a s svojim izrisom (`POPRAVKI.md`, »3D igre«). Vzorec uporabe: `games/gneca/render.js`.
 
 | Datoteka | Kaj |
 |---|---|

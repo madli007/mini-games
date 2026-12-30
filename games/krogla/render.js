@@ -1,5 +1,5 @@
 /* =====================================================================
-   HRČKOVA KROGLA — render.js: izris s Three.js 0.160.0 (CDN, importmap).
+   HRČKOVA KROGLA — render.js: izris s Three.js 0.187.0 (CDN, importmap).
    PBR materiali, IBL iz proceduralnega neba, mehke sence, ki sledijo
    krogli, post-processing, kamera, kakovosti in samodejna izbira.
    Moduli: render/looks.js (lokacije), textures.js, sky.js, materials.js,
@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { P, groundBelow, fallTileState } from './physics.js';
 import { sampleAt } from './ghost.js';
 import { lookFor } from './render/looks.js';
-import { makeSky, envFor, hasEnv, clearEnvCache, sunDirection } from './render/sky.js';
+import { makeSky, envFor, pripniOkolje, hasEnv, clearEnvCache, sunDirection } from './render/sky.js';
 import { surface, hasSurface, contactShadow, softDot } from './render/textures.js';
 import { FADE, WAVE, disposeMaterial } from './render/materials.js';
 import { buildTerrain } from './render/terrain.js';
@@ -84,7 +84,7 @@ export class Renderer {
     this.msaa = quality === 'low';
     this.gl.outputColorSpace = THREE.SRGBColorSpace;
     this.gl.toneMapping = THREE.ACESFilmicToneMapping;
-    this.gl.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.gl.shadowMap.type = THREE.PCFShadowMap;   // od r182 že sam mehča rob
     this.gl.info.autoReset = false;   // več prehodov na sličico (post) — ponastavimo ročno
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 250);
@@ -92,6 +92,7 @@ export class Renderer {
     this.reduced = reducedMotion();
     this.level = new THREE.Group();
     this.scene.add(this.level);
+    pripniOkolje(this.scene);
     this.hemi = new THREE.HemisphereLight('#ffffff', '#404060', 0.7);
     this.sun = new THREE.DirectionalLight('#ffffff', 3);
     this.sun.shadow.bias = -0.0004;

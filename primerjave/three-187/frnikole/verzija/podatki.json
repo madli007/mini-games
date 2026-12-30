@@ -1,0 +1,72 @@
+{
+ "start": {
+  "ime": "Kamnolom, pred štartom",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 1, 60 sličic po odprtju",
+  "stanje": [
+   17.51,
+   13.32,
+   4.04
+  ],
+  "napake": [],
+  "ms": 0.53,
+  "three": "187"
+ },
+ "kamnolom": {
+  "ime": "Kamnolom, dirka",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 1, 420 sličic po odprtju",
+  "stanje": [
+   31.19,
+   10.32,
+   4.75
+  ],
+  "napake": [],
+  "ms": 0.46,
+  "three": "187"
+ },
+ "kuhinja": {
+  "ime": "Kuhinja, dirka",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 2, 700 sličic po odprtju",
+  "stanje": [
+   22.33,
+   7.32,
+   21.43
+  ],
+  "napake": [],
+  "ms": 0.47,
+  "three": "187"
+ },
+ "valjarna": {
+  "ime": "Valjarna, Ultra",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 3, 700 sličic po odprtju",
+  "stanje": [
+   31.43,
+   7.82,
+   17.26
+  ],
+  "napake": [],
+  "ms": 0.63,
+  "three": "187"
+ },
+ "telefon": {
+  "ime": "Kuhinja na telefonu, Srednja",
+  "sirina": 468,
+  "visina": 1015,
+  "podpis": "Proga 2, 600 sličic po odprtju",
+  "stanje": [
+   13.04,
+   7.32,
+   21.37
+  ],
+  "napake": [],
+  "ms": 0.42,
+  "three": "187"
+ }
+}

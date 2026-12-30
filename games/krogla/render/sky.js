@@ -131,6 +131,17 @@ export function makeSky(look) {
 
 /* ------------------------------------------------------------ okolje za odseve (PMREM), predpomnjeno po lokaciji */
 
+/** Od three r163 `envMapIntensity` velja samo za materiale z lastnim `envMap`; `scene.environment` ga prezre.
+ *  Materialom z jakostjo ≠ 1 zato okolje pripnemo neposredno. Teče pred vsakim izrisom, ker modeli in duhovi pridejo pozneje. */
+export function pripniOkolje(scene) {
+  let env = null;
+  const pripni = m => { if (m.isMeshStandardMaterial && m.envMapIntensity !== 1) m.envMap = env; };
+  scene.onBeforeRender = () => {
+    env = scene.environment;
+    scene.traverse(o => { const m = o.material; if (m) Array.isArray(m) ? m.forEach(pripni) : pripni(m); });
+  };
+}
+
 const envCache = new Map();
 
 export function envFor(gl, look) {

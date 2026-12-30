@@ -1,0 +1,82 @@
+{
+ "trgovina": {
+  "ime": "Trgovina, prosto oko",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Soba trgovina, leča oko",
+  "stanje": "trgovina",
+  "napake": [],
+  "ms": 0.07,
+  "three": "160"
+ },
+ "vrt": {
+  "ime": "Zimski vrt",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Soba vrt, leča oko",
+  "stanje": "vrt",
+  "napake": [],
+  "ms": 0,
+  "three": "160"
+ },
+ "observatorij": {
+  "ime": "Observatorij",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Soba observatorij, leča oko",
+  "stanje": "observatorij",
+  "napake": [],
+  "ms": 0.01,
+  "three": "160"
+ },
+ "toplota": {
+  "ime": "Soba 12, toplota",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Soba soba12, leča 1",
+  "stanje": "soba12",
+  "napake": [],
+  "ms": 0.07,
+  "three": "160"
+ },
+ "uv": {
+  "ime": "Soba 12, UV",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Soba soba12, leča 2",
+  "stanje": "soba12",
+  "napake": [],
+  "ms": 0.06,
+  "three": "160"
+ },
+ "rentgen": {
+  "ime": "Soba 12, rentgen",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Soba soba12, leča 3",
+  "stanje": "soba12",
+  "napake": [],
+  "ms": 0.02,
+  "three": "160"
+ },
+ "preteklost": {
+  "ime": "Soba 12, preteklost",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Soba soba12, leča 4",
+  "stanje": "soba12",
+  "napake": [],
+  "ms": 0.01,
+  "three": "160"
+ },
+ "telefon": {
+  "ime": "Klet na telefonu",
+  "sirina": 750,
+  "visina": 1624,
+  "podpis": "Soba klet, leča oko",
+  "stanje": "klet",
+  "napake": [],
+  "ms": 0.01,
+  "three": "160"
+ }
+}

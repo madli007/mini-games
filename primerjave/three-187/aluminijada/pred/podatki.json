@@ -1,0 +1,42 @@
+{
+ "m1-1": {
+  "ime": "Misija 1-1",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Misija 1-1, 240 sličic",
+  "stanje": 0,
+  "napake": [],
+  "ms": 0.19,
+  "three": "160"
+ },
+ "m2-3": {
+  "ime": "Misija 2-3",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Misija 2-3, 240 sličic",
+  "stanje": 0,
+  "napake": [],
+  "ms": 0.22,
+  "three": "160"
+ },
+ "m3-2": {
+  "ime": "Misija 3-2",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Misija 3-2, 240 sličic",
+  "stanje": 0,
+  "napake": [],
+  "ms": 0.17,
+  "three": "160"
+ },
+ "telefon": {
+  "ime": "Misija 1-3 na telefonu",
+  "sirina": 1624,
+  "visina": 750,
+  "podpis": "Misija 1-3, 240 sličic",
+  "stanje": 0,
+  "napake": [],
+  "ms": 0.24,
+  "three": "160"
+ }
+}

@@ -5,7 +5,7 @@ se spopadejo s **sovražno hordo** in podrejo **sovražni stolp** na vrhu steze.
 sklopih (Puščava, Kanjon, Tovarna, Zima; zadnji trije s šefom), topovi in kostumi v trgovini, **delavnica** z nadgradnjami in **dnevni nivo** s fiksnimi nadgradnjami.
 
 - Prompt: [`prompts/40-gneca.md`](../../prompts/40-gneca.md) (1. del), [`prompts/44-gneca-dvoboj.md`](../../prompts/44-gneca-dvoboj.md) (Tovarna, Zima, trgovina). Igra je za enega igralca.
-- Three.js **0.187.0** (importmap v `index.html`; Krogla je še na 0.160.0). Nebo in okolje za odseve ter izrisovalnik s kakovostjo uvozi iz `shared/gfx/` (`shared/gfx/README.md`). Naknadna obdelava teče na stopnji Ultra.
+- Three.js **0.187.0** (importmap v `index.html`). Nebo in okolje za odseve ter izrisovalnik s kakovostjo uvozi iz `shared/gfx/` (`shared/gfx/README.md`). Naknadna obdelava teče na stopnji Ultra.
 
 **Zvok:** `audio.js` predvaja AI posnetke iz `sounds/` (seznam `zvok/zvok.config.js`, orodje `tools/zvok.mjs`): glasbo za meni in igro ter velikana, padec stolpa,
 zmago in poraz; brez njih sintezo (glasbe takrat ni). Strel, »pop« in udarec so vedno iz kode in zelo tihi, zato je glasba med igro tišja.

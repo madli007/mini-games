@@ -2,7 +2,8 @@
 <style>body{font:15px system-ui;margin:16px;background:#14161f;color:#eee}iframe{border:0;transform-origin:0 0;transform:scale(.5)}pre{white-space:pre-wrap}</style>
 <h1>Posnemi prizore</h1><p>?igra=gneca&amp;vir=@HEAD&amp;v=pred (vir prazen = delovna mapa; v = pred, verzija ali po; kakovost=ultra; samo=id,id)</p><pre id="log">Teče …</pre><div id="okvir"></div>
 <script type="module">
-const q = new URLSearchParams(location.search), igra = q.get('igra') || 'gneca', v = q.get('v'), vir = q.get('vir') || '';
+// igra=a,b,c posname več iger zapored
+const q = new URLSearchParams(location.search), igre = (q.get('igra') || 'gneca').split(','), igra = igre[0], v = q.get('v'), vir = q.get('vir') || '';
 const M = await import(`./${igra}/prizori.js`), log = document.querySelector('#log'), pocakaj = ms => new Promise(r => setTimeout(r, ms));
 const put = (pot, telo) => fetch(`/shrani/three-187/${igra}/${v}/${pot}`, { method: 'PUT', body: telo }).then(r => { if (!r.ok) throw Error('shranjevanje ' + r.status); });
 // samo=id,id: posnemi le te prizore, ostali podatki ostanejo
@@ -11,7 +12,7 @@ try {
   if (!/^(pred|verzija|osnova|po)$/.test(v || '')) throw Error('manjka v=pred|verzija|po');
   for (const p of M.PRIZORI.filter(p => !samo || samo.includes(p.id))) {
     const f = document.createElement('iframe'); f.width = p.w || 1280; f.height = p.h || 800;
-    f.src = `/${vir ? vir + '/' : ''}${M.url(p)}`; document.querySelector('#okvir').replaceChildren(f);
+    f.src = `/${vir ? vir + '/' : ''}${M.url(p, q.get('kakovost'))}`; document.querySelector('#okvir').replaceChildren(f);
     let w; for (let k = 0; ; k++) { await pocakaj(100); w = f.contentWindow; if (M.pripravljen(w)) break;
       // prvi zagon offline vpraša za profil: igraj kot gost
       [...(w.document?.querySelectorAll("button") || [])].find(b => /igraj kot gost/i.test(b.textContent))?.click(); if (k > 200) throw Error(p.id + ': igra se ni naložila'); }
@@ -27,6 +28,7 @@ try {
     log.textContent = JSON.stringify(izid, null, 1);
   }
   await put('podatki.json', JSON.stringify(izid, null, 1));
-  document.querySelector('#okvir').replaceChildren(); log.textContent += '\nKONČANO';
+  document.querySelector('#okvir').replaceChildren(); 
+  if (igre.length > 1) { q.set('igra', igre.slice(1).join(',')); location.search = q; } else log.textContent += '\nKONČANO';
 } catch (e) { log.textContent += '\nNAPAKA ' + e.message + '\n' + e.stack; }
 </script></html>

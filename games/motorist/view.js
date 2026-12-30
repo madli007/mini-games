@@ -1,10 +1,10 @@
 /* =====================================================================
-   MOTORIST — view.js: izris 2,5D (Three.js 0.160.0). Fizika je 2D v ravnini z = 0.
+   MOTORIST — view.js: izris 2,5D (Three.js 0.187.0). Fizika je 2D v ravnini z = 0.
    Iz Krogle uporablja nebo, teksture, materiale, post-processing, delce in lestvico kakovosti.
    ===================================================================== */
 import * as THREE from 'three';
 import { QUALITY, QUALITY_ORDER } from '../krogla/render.js';
-import { makeSky, envFor, clearEnvCache, sunDirection } from '../krogla/render/sky.js';
+import { makeSky, envFor, pripniOkolje, clearEnvCache, sunDirection } from '../krogla/render/sky.js';
 import { WAVE, disposeMaterial } from '../krogla/render/materials.js';
 import { FX, ambient } from '../krogla/render/fx.js';
 import { Post } from '../krogla/render/post.js';
@@ -46,11 +46,12 @@ export class View {
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: this.msaa, powerPreference: 'high-performance', stencil: false });
     this.gl.outputColorSpace = THREE.SRGBColorSpace;
     this.gl.toneMapping = THREE.ACESFilmicToneMapping;
-    this.gl.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.gl.shadowMap.type = THREE.PCFShadowMap;   // od r182 že sam mehča rob
     this.gl.info.autoReset = false;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(38, 1, 0.5, 500);
     this.level = new THREE.Group(); this.scene.add(this.level);
+    pripniOkolje(this.scene);
     this.hemi = new THREE.HemisphereLight('#fff', '#446', 0.8);
     this.sun = new THREE.DirectionalLight('#fff', 3);
     this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.03;

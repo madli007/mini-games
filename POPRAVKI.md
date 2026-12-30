@@ -97,7 +97,7 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
 - ✅ **G1. Skupna grafična osnova `shared/gfx/`** (`TECH-DEMOS.md`, točka 0) pred prenovami. Izhodišče je veriga naknadne
   obdelave v Krogli (`games/krogla/render/post.js`).
   **Različica three.js (odločitev 21. 12. 2026): postopna nadgradnja, ne vse igre hkrati.** Krogla, Rušilec, Dirka, Frnikole,
-  Skoki, Gneča, Motorist, Aluminijada in Optikova hiša (9 iger; še Orodjarna in prototipa `hrckov-pohod`, `optikova-hisa`) so na
+  Skoki, Gneča, Motorist, Aluminijada in Optikova hiša (9 iger; še Orodjarna in prototipa `hrckov-pohod`, `optikova-hisa`) so bile na
   `three@0.160.0` (dec. 2023), ker jo je kot primer navedel prompt 03 in so jo ostali prevzeli.
   - **Nove 3D igre začnejo na `three@0.187.0`** (potrjeno 28. 12. 2026, pravilo v `CLAUDE.md`). Obstoječe: »Vrstni red nadgradnje« spodaj.
   - Obstoječih iger ne nadgrajujemo samo zaradi verzije: slika bi bila drugačna, ne nujno lepša ali hitrejša.
@@ -114,12 +114,15 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
   | Korak | Stanje | Kaj | Zakaj tu | Obseg |
   |---|:---:|---|---|---|
   | 1 | ✅ | `shared/gfx/` na 0.187 (G1) in Gneča s prenovo okolja (G2). Verzija v Gneči (slike potrjene) in `shared/gfx/` narejena 30. 12. 2026; prenova okolja (G2) istega dne | malo kode za izris, največ vidne koristi; pokaže pravo ceno nadgradnje | srednje–veliko |
-  | 2 | 🟡 | Skoki s prenovo gozda, snega in gora (G3). Narejeno 30. 12. 2026, slike potrjene, manjka preizkus na telefonu | druga uporaba `shared/gfx/` (še naknadna obdelava) | srednje–veliko |
-  | — | | **Odločitev:** ali je bilo vredno? Če ni, ostale igre ostanejo na 0.160 | nič drugega od tega ni odvisno | |
-  | 3 | ⬜ | Aluminijada | samostojna in majhna; ob naslednjem delu na igri | majhno–srednje |
-  | 4 | ⬜ | Optikova hiša | samostojna, veliko lastnega izrisa; ob naslednjem delu na igri | srednje |
-  | 5 | ⬜ | Krogla, Rušilec, Dirka, Frnikole in Motorist skupaj | skupen izris, lastni shaderji in `GTAOPass`; tveganje je največje | veliko (2–3 prompti) |
+  | 2 | ✅ | Skoki s prenovo gozda, snega in gora (G3). Narejeno 30. 12. 2026, slike potrjene in preizkušeno na telefonu | druga uporaba `shared/gfx/` (še naknadna obdelava) | srednje–veliko |
+  | — | ✅ | **Odločitev (30. 12. 2026):** gremo naprej z vsemi igrami; najprej samo verzija, prenova videza je naslednji korak | | |
+  | 3 | 🟡 | Aluminijada, samo verzija. Narejeno 30. 12. 2026, slike potrjene, manjka preizkus na telefonu | samostojna in majhna; ob naslednjem delu na igri | majhno–srednje |
+  | 4 | 🟡 | Optikova hiša, samo verzija. Narejeno 30. 12. 2026, slike potrjene, manjka preizkus na telefonu | samostojna, veliko lastnega izrisa; ob naslednjem delu na igri | srednje |
+  | 5 | 🟡 | Krogla, Rušilec, Dirka, Frnikole in Motorist skupaj, samo verzija. Narejeno 30. 12. 2026, slike potrjene, manjka preizkus na telefonu | skupen izris, lastni shaderji in `GTAOPass`; tveganje je največje | veliko (2–3 prompti) |
 
+  - **Kaj je sama verzija spremenila in kako je izravnano:** `UnrealBloomPass` je moč do r181 upošteval dvakrat → stara moč na kvadrat (`post.js`, `naknadno.js`);
+    `envMapIntensity` od r163 ne velja za `scene.environment` → `pripniOkolje()` v `krogla/render/sky.js`; `FXAAShader` je nov → dva popravka proti
+    opozorilom D3D. Gneča in Skoki sta umerjena že po novem, zato tega ne rabita (`envMapIntensity` v njunih materialih zdaj nima učinka).
   - Do koraka 5 datotek v `games/krogla/render/` ne nadgrajuj in ne premikaj: kar rabita Gneča in Skoki, prekopiraj v `shared/gfx/`.
   - Prompt 44 (nova sklopa Gneče) je narejen pred korakom 1 (29. 12. 2026): prenova okolja (G2) naj zajame tudi Tovarno in Zimo
     (`render/decor.js`, `render/looks.js`). Prompt 31 (fizika Skokov) ne hkrati s korakom 2.
@@ -132,11 +135,11 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
     3. Slike WebP do ~150 KB, v repoju, da so na vseh računalnikih. `primerjave/three-187/index.html` jih pokaže eno ob drugi z drsnikom.
        Orodje: `node tools/primerjava.mjs` → `primerjave/three-187/posnemi.html?igra=<id>&vir=@<commit>&v=pred|verzija|osnova|po`; prizori nove igre: `<igra>/prizori.js`.
     4. **Uporabnik primerjavo pogleda in potrdi**, preden gre korak v objavo. Če je kje slabše, se popravi ali korak razveljavi.
-  - Orodjarna in prototipi: kadarkoli; prototip preide na 0.187, ko iz njega nastane igra.
-- ⬜ **G1a. Pomanjšano jedro (majhno, kadarkoli).** V importmapih `three.module.js` → `three.module.min.js` iste verzije 0.160.0:
+  - Orodjarna je na 0.187 (30. 12. 2026); prototip preide na 0.187, ko iz njega nastane igra.
+- ✅ **G1a. Pomanjšano jedro.** *Rešeno s prehodom na 0.187 (30. 12. 2026).* Prvotno: V importmapih `three.module.js` → `three.module.min.js` iste verzije 0.160.0:
   prenos 201 → 135 KB. Preveriti vse strani s three.js (tudi urejevalnika Krogle in Motorista): konzola brez napak, enak izgled.
-- 🟡 **G2. Gneča.** *Narejeno 30. 12. 2026, slike potrjene, manjka preizkus na telefonu:* vse štiri okolice (`render/okolica.js` je skupna osnova; `puscava.js`, `kanjon.js`, `tovarna.js`, `zima.js`), utrdba (`stolp.js`) in top. Prvotno: Puščava je zelo prazna: nebo in obzorje, sipine, kanjon, podrobnosti stolpa in topa, prah in učinki množice.
-- 🟡 **G3. Skoki.** *Narejeno 30. 12. 2026, slike potrjene, manjka preizkus na telefonu:* `gozd.js`, `sneg.js`, `gore.js`, `publika.js`, `objekti.js` v `games/skoki/render/`. Prvotno: Gozd iz enostavnih stožcev, prazen sneg: raznolika drevesa, zasnežene veje, sledi in zrnatost snega,
+- ✅ **G2. Gneča.** *Narejeno 30. 12. 2026, slike potrjene in preizkušeno na telefonu:* vse štiri okolice (`render/okolica.js` je skupna osnova; `puscava.js`, `kanjon.js`, `tovarna.js`, `zima.js`), utrdba (`stolp.js`) in top. Prvotno: Puščava je zelo prazna: nebo in obzorje, sipine, kanjon, podrobnosti stolpa in topa, prah in učinki množice.
+- ✅ **G3. Skoki.** *Narejeno 30. 12. 2026, slike potrjene in preizkušeno na telefonu:* `gozd.js`, `sneg.js`, `gore.js`, `publika.js`, `objekti.js` v `games/skoki/render/`. Prvotno: Gozd iz enostavnih stožcev, prazen sneg: raznolika drevesa, zasnežene veje, sledi in zrnatost snega,
   publika, panorame gora (`PREGLED-GRAFIKE.md`, točka 5).
 
 ## Za prompte z Opus 5.6

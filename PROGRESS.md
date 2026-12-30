@@ -4837,3 +4837,15 @@ G1 iz `POPRAVKI.md`; prenova okolja (G2) še ni narejena.
 
 ## Ni bilo preverjeno
 - Pravi telefon in šibkejša grafika (na Ultra 0,5–1,5 milijona trikotnikov), vsaka od 37 skakalnic posebej, tekma v živo z več igralci.
+
+
+# Vse 3D igre na three.js 0.187 (30. 12. 2026, slike potrjene)
+
+- Aluminijada, Optikova hiša, Krogla, Rušilec, Dirka, Frnikole, Motorist (z urejevalnikoma) in Orodjarna so na `three@0.187.0` s pomanjšanim jedrom. Samo verzija: videz naj ostane enak, prenova videza je naslednji korak. Prototipa ostaneta na 0.160.
+- Izravnane spremembe knjižnice: moč blooma (stara na kvadrat), jakost odsevov po materialih (`pripniOkolje` v `games/krogla/render/sky.js`), `PCFSoftShadowMap` → `PCFShadowMap`, opozorila nove FXAA. Podrobnosti: `POPRAVKI.md`, »3D igre«.
+- Primerjava: 43 prizorov v `primerjave/three-187/`. `ura.js` in `igra.js` igro vodita s krmiljeno uro in semenom (`?ura=1` doda strežnik `tools/primerjava.mjs`), zato je trenutek v obeh verzijah isti.
+- Povprečna barva slik se razlikuje za največ 7 od 255, čas izrisa je praktično enak (izmenično merjeno: Motorist 0,49 → 0,52 ms, Dirka 1,17 → 1,19 ms, Krogla 0,61 → 0,70 ms), konzola je brez napak.
+- Testi: `krogla` 36/36, `motorist` 54/54, `frnikole` 14/14, `dirka` 15/15, `aluminijada` 277/277, `optikova-hisa` 203/203, `orodjarna` 7/7. Rušilec nima testov (preverjen s petimi prizori).
+
+## Ni bilo preverjeno
+- Pravi telefon, šibkejša grafika, vse proge in arene posebej, tekme v živo z več igralci.

@@ -64,6 +64,15 @@ const GradeShader = {
     }`,
 };
 
+/** FXAA brez opozoril prevajalnika D3D: izrecno mip 0 (X3595, vzorčenje v zanki) in en sam izhod iz ApplyFXAA (X4000). Slika je ista. */
+const FXAA_FRAG = FXAAShader.fragmentShader
+  .replace('texture( tex2D, uv )', 'textureLod( tex2D, uv, 0.0 )')
+  .replace(/if \( ShouldSkipPixel\( luminance \) \) \{\s*return Sample\( tex2D, uv \);\s*\}/, 'if ( ! ShouldSkipPixel( luminance ) ) {')
+  .replace(/return Sample\( tex2D, uv \);\s*\}\s*void main/, '}\n return Sample( tex2D, uv ); }\n void main');
+
+/** Do three r182 je UnrealBloomPass moč upošteval dvakrat (v barvi in v alfi), zdaj samo enkrat; videzi so umerjeni po starem. */
+const mocSija = s => s * s;
+
 export class Post {
   constructor(gl, scene, camera) {
     this.gl = gl; this.scene = scene; this.camera = camera;
@@ -86,7 +95,7 @@ export class Post {
     }
     if (opt.bloom) {
       const [s, r, t] = look.bloom;
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), s, r, t);
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), mocSija(s), r, t);
       c.addPass(this.bloom);
     }
     this.grade = new ShaderPass(GradeShader);
@@ -95,8 +104,7 @@ export class Post {
     c.addPass(new OutputPass());
     if (opt.aa === 'smaa') { this.aa = new SMAAPass(w * ratio, h * ratio); c.addPass(this.aa); }
     else if (opt.aa === 'fxaa') {
-      // FXAA brez »bias -100« (ANGLE/D3D sicer izpiše opozorilo; vzorčimo itak mip 0)
-      this.aa = new ShaderPass({ ...FXAAShader, fragmentShader: FXAAShader.fragmentShader.replace(/,\s*-100\.0\s*\)/g, ')') });
+      this.aa = new ShaderPass({ ...FXAAShader, fragmentShader: FXAA_FRAG });
       this.aa.material.uniforms.resolution.value.set(1 / (w * ratio), 1 / (h * ratio));
       c.addPass(this.aa);
     }
@@ -111,7 +119,7 @@ export class Post {
     u.uVignette.value = g.vignette ?? 0.3;
     u.uCA.value = this.opt?.ca ? 0.0035 : 0;
     u.uDof.value = this.opt?.dof ? 3.2 : 0;
-    if (this.bloom) { const [s, r, t] = look.bloom; this.bloom.strength = s; this.bloom.radius = r; this.bloom.threshold = t; }
+    if (this.bloom) { const [s, r, t] = look.bloom; this.bloom.strength = mocSija(s); this.bloom.radius = r; this.bloom.threshold = t; }
   }
 
   _size(w, h, ratio) {

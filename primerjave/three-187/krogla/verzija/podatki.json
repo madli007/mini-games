@@ -1,0 +1,128 @@
+{
+ "vrtnarija": {
+  "ime": "Vrtnarija",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 2, bot, 5 s",
+  "stanje": [
+   10.45,
+   0.32,
+   39.35
+  ],
+  "napake": [],
+  "ms": 0.58,
+  "three": "187"
+ },
+ "ledena": {
+  "ime": "Ledena dvorana",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 8, bot, 5 s",
+  "stanje": [
+   6.06,
+   0.32,
+   40.36
+  ],
+  "napake": [],
+  "ms": 0.53,
+  "three": "187"
+ },
+ "neon": {
+  "ime": "Neon",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 10, bot, 5 s",
+  "stanje": [
+   14.57,
+   0.32,
+   40.6
+  ],
+  "napake": [],
+  "ms": 0.9,
+  "three": "187"
+ },
+ "nebo": {
+  "ime": "Nebo",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 11, bot, 5 s",
+  "stanje": [
+   14.57,
+   0.82,
+   40.54
+  ],
+  "napake": [],
+  "ms": 0.89,
+  "three": "187"
+ },
+ "ognjenik": {
+  "ime": "Ognjenik",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 23, bot, 6 s",
+  "stanje": [
+   5.5,
+   1.82,
+   72.07
+  ],
+  "napake": [],
+  "ms": 0.7,
+  "three": "187"
+ },
+ "kristalna": {
+  "ime": "Kristalna jama",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 26, bot, 6 s",
+  "stanje": [
+   18.02,
+   14.82,
+   76.5
+  ],
+  "napake": [],
+  "ms": 0.75,
+  "three": "187"
+ },
+ "ultra": {
+  "ime": "Laboratorij, Ultra (z AO)",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 21, bot, 5 s",
+  "stanje": [
+   5.79,
+   0.32,
+   56.47
+  ],
+  "napake": [],
+  "ms": 1.02,
+  "three": "187"
+ },
+ "nizka": {
+  "ime": "Kuhinja, Nizka",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 4, bot, 5 s",
+  "stanje": [
+   15.5,
+   0.32,
+   33.5
+  ],
+  "napake": [],
+  "ms": 0.28,
+  "three": "187"
+ },
+ "telefon": {
+  "ime": "Tovarna na telefonu, Srednja",
+  "sirina": 468,
+  "visina": 1015,
+  "podpis": "Proga 6, bot, 5 s",
+  "stanje": [
+   6.32,
+   0.32,
+   35.41
+  ],
+  "napake": [],
+  "ms": 0.5,
+  "three": "187"
+ }
+}

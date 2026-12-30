@@ -1,0 +1,52 @@
+{
+ "ring": {
+  "ime": "Ring",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Arena 01-ring, 400 sličic po začetku",
+  "stanje": "round",
+  "napake": [],
+  "ms": 1.4,
+  "three": "187"
+ },
+ "lonec": {
+  "ime": "Cvetlični lonec",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Arena 02-cvetlicni-lonec, 400 sličic po začetku",
+  "stanje": "round",
+  "napake": [],
+  "ms": 1.3,
+  "three": "187"
+ },
+ "trak": {
+  "ime": "Tekoči trak",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Arena 05-tekoci-trak, 400 sličic po začetku",
+  "stanje": "round",
+  "napake": [],
+  "ms": 1.22,
+  "three": "187"
+ },
+ "drsalisce": {
+  "ime": "Drsališče, Ultra",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Arena 06-drsalisce, 400 sličic po začetku",
+  "stanje": "round",
+  "napake": [],
+  "ms": 2.38,
+  "three": "187"
+ },
+ "telefon": {
+  "ime": "Krožnik na telefonu, Srednja",
+  "sirina": 468,
+  "visina": 1015,
+  "podpis": "Arena 03-kroznik, 400 sličic po začetku",
+  "stanje": "round",
+  "napake": [],
+  "ms": 0.82,
+  "three": "187"
+ }
+}

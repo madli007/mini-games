@@ -142,7 +142,7 @@ export function createLenses(canvas, camera) {
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;         // barve pretvori končni senčilnik
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;   // od r182 že sam mehča rob
   const rt = () => new THREE.WebGLRenderTarget(4, 4, { samples: 4, type: THREE.HalfFloatType });
   const A = rt(), B = rt(), C = rt();                              // A: slika pred menjavo, B in C: nova (C samo pri dveh lečah, velikost dobi ob prvem paru)
   const u = { tC: { value: C.texture }, mC: { value: -1 }, tA: { value: A.texture }, tB: { value: B.texture }, mA: { value: 0 }, mB: { value: 0 }, p: { value: 1 }, dir: { value: 1 }, time: { value: 0 }, soft: { value: 0 }, fade: { value: 0 }, res: { value: new THREE.Vector2() }, dpr: { value: 1 } };
