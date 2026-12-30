@@ -4911,3 +4911,15 @@ G1 iz `POPRAVKI.md`; prenova okolja (G2) še ni narejena.
 
 ## Ni bilo preverjeno
 - Pravi telefon in tekma v sobi. Predogled opreme v trgovini je ločena risba in ostaja star.
+
+# Motorist: nov model motorja in voznika (30. 12. 2026, slike potrjene)
+
+- **Voznik** (novo, `voznik.js`): gladko telo iz cevi, narisana oprema (majica, hlače, ščitniki, številka 7 za okras), čelada z brado, očali in senčnikom, visoki škornji, rokavice.
+- **Motor** (novo, `motor.js`): zaobljena plastika z risbo in številko, sedež, agregat z rebri, okvir, izpuh, ščitniki rok, vzmet, veriga, čepaste gume, napere in zavorni kolut. Oblike so združene po materialih.
+- **Skupno:** cevi telesa so iz Skokov preseljene v `shared/gfx/cevi.js`; posnetka skakalca od blizu sta po selitvi enaka do piksla.
+- Fizika, drže, padec in barve opreme iz trgovine so nespremenjeni. Prosojni tekmeci imajo isto obliko brez risb.
+- Izris prizorov od blizu: 0,27 in 0,30 ms prej, 0,26 in 0,31 ms zdaj. Testi: `motorist` 54/54, `skoki` 43/43.
+- Primerjava ima dva nova prizora »Motor od blizu«; leva slika je posneta iz `2713bc8` (nova okolica, star motor).
+
+## Ni bilo preverjeno
+- Pravi telefon, dirka v živo z več igralci in urejevalnik prog.

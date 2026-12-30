@@ -6,7 +6,7 @@ Zalet, odriv v pravem trenutku, let, ki ga loviš z miško, in telemark. Determi
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (36 modulov, 8366 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (36 modulov, 8305 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs skoki`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -38,7 +38,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (36 modulov, 8366 vrstic). Preberi to,
 | `render/publika.js` | 125 | gledalci (InstancedMesh, poskakovanje v senčilniku), stopničasta tribuna, zastave in lučke telefonov. | `buildPublika` |
 | `render/scene.js` | 256 | prizor skakalnice, kamera v slogu TV prenosa, ghosti, sled in snežni prah. | `QUALITY`, `QUALITY_ORDER`, `reducedMotion`, `detectQuality`, `Renderer` |
 | `render/sneg.js` | 128 | videz snega (zrnatost, bleščice, steptana podlaga z rebri), stare sledi smuči, sled za skakalcem in snežni prah. | `snezniMaterial`, `ratrak`, `stareSledi`, `Sledi` |
-| `render/telo.js` | 133 | gladko telo skakalca v enem kosu. | `telo`, `dres` |
+| `render/telo.js` | 72 | gladko telo skakalca v enem kosu. | `telo`, `dres` |
 | `render/tex.js` | 215 | proceduralne teksture (canvas, brez slik). | `snow`, `inrunTrack`, `label`, `board`, `flag`, `countryFlag` … (+3) |
 | `render/world.js` | 550 | 3D okolica skakalnice iz profila. | `WAVE`, `hillHalfWidth`, `buildWorld` |
 | `replay.js` | 74 | posnetki stanja za izris, zgodovina skoka, počasni posnetek in replay z rezi kamere (spredaj ob mizi, od spodaj, od strani). | `GLIDE_ALPHA`, `snapshot`, `gateSnapshot`, `lerpSnap`, `replayCuts`, `cutAt` |

@@ -96,5 +96,33 @@
   "napake": [],
   "ms": 0.52,
   "three": "187"
+ },
+ "motor-voznja": {
+  "ime": "Motor od blizu, vožnja",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 01-kamnolom, bot, 300 sličic",
+  "stanje": [
+   42.29,
+   2.26,
+   4.3
+  ],
+  "napake": [],
+  "ms": 0.27,
+  "three": "187"
+ },
+ "motor-spredaj": {
+  "ime": "Motor od blizu, s sprednje strani",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 04-zamrznjeno, bot, 420 sličic",
+  "stanje": [
+   63.79,
+   1.83,
+   3
+  ],
+  "napake": [],
+  "ms": 0.3,
+  "three": "187"
  }
 }

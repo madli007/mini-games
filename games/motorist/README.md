@@ -6,14 +6,14 @@ Fizikalni trial s strani: sam, v turnirjih, v mesečni sezoni ali v dirki v živ
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 7228 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (41 modulov, 7416 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs motorist`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
 |---|---|---|---|
 | `autopilot.js` | 106 | preprost voznik za preverjanje prog in predvajanje posnetka vnosov. | `pilot`, `runPilot`, `replayRoute` |
 | `bike.js` | 211 | šasija, kolesi na WheelJoint, voznik (trup z glavo na zglobu) in ragdoll. | `buildBike`, `driveBike`, `torsoAngle`, `poseFrom`, `riderPose`, `makeRagdoll` |
-| `bikeview.js` | 163 | model motorja in voznika iz primitivov Three.js. | `BikeView`, `DEFAULT_COLORS` |
+| `bikeview.js` | 100 | model motorja in voznika: sestavi oblike iz motor.js in voznik.js, materiale in vzmetenje. | `BikeView`, `DEFAULT_COLORS` |
 | `builder.js` | 168 | gradnja proge iz odsekov (»ravno 20, stopnica 1, hlod …«). | `Builder` |
 | `cloud.js` | 72 | napredek online (shared/progress.js → game_saves, slot »napredek«) motorist:u:<uid>:best { <proga>: ms } najboljši rezultat (čas + kazen) → manjši … | `mergeXp`, `mergeCupBest`, `routeList`, `RULES`, `startCloud` |
 | `config.js` | 47 | privzeti parametri fizike. | `PLANCK_VERSION`, `PLANCK_URL`, `PHYS_VERSION`, `MAX_STEPS`, `REVERSE`, `PARAMS` … (+2) |
@@ -37,6 +37,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 7228 vrstic). Preberi to,
 | `glasba.js` | 7 | katera posneta skladba igra na progi (tudi v urejevalniku). | `SKLADBE`, `skladbaZa` |
 | `input.js` | 82 | tipkovnica, dotik (multitouch), gamepad in neobvezen nagib telefona. | `Input` |
 | `live.js` | 688 | dirka v živo do 10 igralcev (lobby, ura sobe, ghosti v živo, host, prenos hosta, ponovna povezava, TV pogled, rezultati in serija treh prog). | `init`, `fromUrl`, `inRoom`, `menuView`, `joinRoom`, `showLobby` … (+7) |
+| `motor.js` | 128 | oblike motorja iz kode (plastika, sedež, agregat, okvir, izpuh, krmilo, kolesa), združene po materialih, in risba plastike. | `spoji`, `ploskev`, `loft`, `risbaPlastike`, `sasija`, `kolo` … (+1) |
 | `net.js` | 144 | protokol dirke v živo (čista logika, brez DOM-a; testi: tests/motorist6.js). | `NET`, `batchFor`, `sampleRun`, `encodePos`, `decodePos`, `msgSize` … (+3) |
 | `objects.js` | 110 | objekti proge v svetu Planck (zaboji, hlodi, gugalnice, mostovi, sodi, dvigala). | `buildObject`, `liftPos`, `updateObjects` |
 | `okolica.js` | 317 | vse za progo (samo videz): tla s teksturo in zapečenimi sencami, drevesa in predmeti, drobir, gore ali mesto v dveh plasteh, meglice in dim. | `buildBackground` |
@@ -50,6 +51,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 7228 vrstic). Preberi to,
 | `themes.js` | 74 | videz tem. Oblika je enaka kot LOOKS v ../krogla/render/looks.js (nebo, luč, megla, bloom, barvna korekcija), zato delujejo sky.js, post.js in … | `LOOK`, `lookOf` |
 | `track.js` | 290 | format proge, validator, višina tal, vnosi posnetka. | `THEMES`, `SURFACES`, `OBJECT_TYPES`, `partsOf`, `smooth`, `linePoints` … (+17) |
 | `view.js` | 301 | izris 2,5D (Three.js 0.187.0). | `emitTrail`, `View` |
+| `voznik.js` | 123 | voznik iz gladkih cevi (shared/gfx/cevi.js) v risani opremi, čelada z očali in senčnikom, škornji in rokavice. | `Voznik` |
 
 **Podatki:** `tracks/` (31 JSON), `zvok/` (3 JSON).
 **Testi:** `tests/motorist-glasba.js`, `tests/motorist.js`, `tests/motorist2.js`, `tests/motorist3.js`, `tests/motorist4.js`, `tests/motorist5.js`, `tests/motorist6.js` (`node tests/run-node.mjs motorist`).
@@ -92,7 +94,7 @@ V `sounds/` so tudi učinki Kenney (CC0); skladba ne sme imeti enakega imena.
 | `gen-worker.js`, `genui.js` | generator v Web Workerju; obrazec, napredek, povezava `?seme=`, osnutek | worker / da |
 | `ghost.js` | snemanje in predvajanje ghosta nad `../krogla/ghost.js` | ne |
 | `cloud.js` | napredek online (`shared/progress.js`) | ne |
-| `themes.js`, `scenery.js`, `okolica.js`, `bikeview.js`, `view.js` | izris (Three.js 0.187.0, deli iz `../krogla/render/`) | da |
+| `themes.js`, `scenery.js`, `okolica.js`, `bikeview.js`, `motor.js`, `voznik.js`, `view.js` | izris (Three.js 0.187.0, deli iz `../krogla/render/`) | da |
 | `daily.js` | dnevna proga iz semena, niz dni, proga tedna | ne |
 | `cups.js` | turnirji: potek, napake, vsota, medalje, odklepi, tedenski izbor, shranjevanje, `validateCups` | ne |
 | `race.js` | dirka v živo pri hostu: nastavitve, napredek, cilj, DNF, odsotnost, posnetek/obnova, serija | ne |

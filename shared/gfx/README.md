@@ -9,6 +9,7 @@ na isti verziji, a s svojim izrisom (`POPRAVKI.md`, »3D igre«). Vzorec uporabe
 | `kakovost.js` | `STOPNJE`, `IMENA`, začetna izbira po napravi, merilec FPS (čista logika brez three.js, testi `tests/gfx.js`) |
 | `obdelava.js` | `Obdelava`: HDR z MSAA → sij → barve in vinjeta → tonska preslikava. Naloži se šele na stopnji, ki jo rabi |
 | `oblike.js` | `part`, `join`, `spremeni`: geometrije z barvami ploskev, združene v en klic risanja |
+| `cevi.js` | `cevi`: gladko telo figure iz cevi, ki sledijo sklepom (voznik v Motoristu, skakalec v Skokih) |
 | `nebo.js` | proceduralno nebo in okolje za odseve: `makeSky`, `envFor`, `sunDirection` |
 
 ```js

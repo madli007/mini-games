@@ -10,7 +10,7 @@
    15.64
   ],
   "napake": [],
-  "ms": 0.31,
+  "ms": 0.46,
   "three": "187"
  },
  "zamrznjeno": {
@@ -24,7 +24,7 @@
    15.72
   ],
   "napake": [],
-  "ms": 0.32,
+  "ms": 0.51,
   "three": "187"
  },
  "tovarna": {
@@ -38,7 +38,7 @@
    12.76
   ],
   "napake": [],
-  "ms": 0.36,
+  "ms": 0.55,
   "three": "187"
  },
  "gozd": {
@@ -52,7 +52,7 @@
    15.08
   ],
   "napake": [],
-  "ms": 0.35,
+  "ms": 0.52,
   "three": "187"
  },
  "neon": {
@@ -66,7 +66,7 @@
    14.46
   ],
   "napake": [],
-  "ms": 0.33,
+  "ms": 0.49,
   "three": "187"
  },
  "livarna": {
@@ -80,7 +80,35 @@
    17.97
   ],
   "napake": [],
-  "ms": 0.62,
+  "ms": 0.57,
+  "three": "187"
+ },
+ "motor-voznja": {
+  "ime": "Motor od blizu, vožnja",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 01-kamnolom, bot, 300 sličic",
+  "stanje": [
+   42.29,
+   2.26,
+   4.3
+  ],
+  "napake": [],
+  "ms": 0.26,
+  "three": "187"
+ },
+ "motor-spredaj": {
+  "ime": "Motor od blizu, s sprednje strani",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 04-zamrznjeno, bot, 420 sličic",
+  "stanje": [
+   63.79,
+   1.83,
+   3
+  ],
+  "napake": [],
+  "ms": 0.31,
   "three": "187"
  },
  "telefon": {
@@ -94,7 +122,7 @@
    25.57
   ],
   "napake": [],
-  "ms": 0.55,
+  "ms": 0.31,
   "three": "187"
  }
 }
