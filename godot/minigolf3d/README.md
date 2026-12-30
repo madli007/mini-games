@@ -17,7 +17,8 @@ godot/minigolf3d/
     golf_camera.gd     orbitalna kamera in pogled od zgoraj
     aim_input.gd       frača (dotik/miška), dva prsta / desni klik = kamera, tipkovnica
     aim_guide.gd       puščica in črta do prvega odboja
-    golf_audio.gd      zvoki (Kenney + sintetiziran pljusk), commentary.gd (slovenski komentator, 40 napisov)
+    golf_audio.gd      zvoki (Kenney + sintetiziran pljusk), commentary.gd (slovenski komentator, 40 napisov);
+                       glasbo, ptiče in publiko (AI posnetki) predvaja ovojnica games/minigolf3d/zvok.js, ne Godot
     ghost_codec.gd     ghost: 10 vzorcev/s, int16 cm, base64
     bridge.gd          most do JS (games/minigolf3d/bridge.js)
   holes/hole_01..09.tscn, index.json, solutions.json

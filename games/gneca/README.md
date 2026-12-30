@@ -7,20 +7,23 @@ sklopih (Puščava, Kanjon, Tovarna, Zima; zadnji trije s šefom), topovi in kos
 - Prompt: [`prompts/40-gneca.md`](../../prompts/40-gneca.md) (1. del), [`prompts/44-gneca-dvoboj.md`](../../prompts/44-gneca-dvoboj.md) (Tovarna, Zima, trgovina). Igra je za enega igralca.
 - Three.js **0.160.0** (importmap kot Krogla). Nebo in okolje za odseve uvozi iz `../krogla/render/sky.js`.
 
+**Zvok:** `audio.js` predvaja AI posnetke iz `sounds/` (seznam `zvok/zvok.config.js`, orodje `tools/zvok.mjs`): glasbo za meni in igro ter velikana, padec stolpa,
+zmago in poraz; brez njih sintezo (glasbe takrat ni). Strel, »pop« in udarec so vedno iz kode in zelo tihi, zato je glasba med igro tišja.
+
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (22 modulov, 3389 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (22 modulov, 3439 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs gneca`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
 |---|---|---|---|
-| `audio.js` | 108 | WebAudio sinteza (brez datotek): strel, »pop« pri množenju, udarec, velikan, padec stolpa, fanfara, poraz. | `Audio` |
+| `audio.js` | 143 | zvok igre. Pogosti zvoki (strel, »pop«, udarec) so WebAudio sinteza, omejeni na enega na nekaj deset ms; velikana, padec stolpa, fanfara in poraz … | `Audio` |
 | `autopilot.js` | 129 | preprost igralec za teste in ?demo=1. Ves čas strelja, velikana izstreli takoj, ko je merilec poln, top pa postavi na x, pri katerem bi namišljena … | `pathValue`, `createAutopilot`, `playOut` |
 | `balance.js` | 90 | vse številke igre na enem mestu (brez DOM-a). | `B`, `runnerRadius` |
 | `daily.js` | 94 | dnevni nivo iz seeda (čista logika). | `DAILY`, `dailyLevel` |
 | `elements.js` | 39 | ritem elementov sklopov Tovarna in Zima kot čiste funkcije časa (trak, stiskalnica, snežna kepa, vrata z urnikom in menjavo). | `beltPush`, `pressAt`, `ballAt`, `gateOpen`, `swapIndex` |
-| `game.js` | 365 | vstop. Hub (profil, XP, dosežki, lestvica, naloge), napredek (zobniki, nadgradnje, zvezdice: shared/storage.js + hub.writeSave → Supabase tabela … | — |
+| `game.js` | 375 | vstop. Hub (profil, XP, dosežki, lestvica, naloge), napredek (zobniki, nadgradnje, zvezdice: shared/storage.js + hub.writeSave → Supabase tabela … | — |
 | `grid.js` | 63 | prostorska mreža (celice cell × cell) za iskanje sosedov. | `Grid` |
 | `input.js` | 90 | vnos → { tx, fire, giant } za sim.step. | `Input` |
 | `level.js` | 157 | nalaganje, privzete vrednosti in validacija nivoja (JSON v games/gneca/levels/). | `OPS`, `OP_LABEL`, `OBSTACLES`, `THEMES`, `MAX_GATES`, `gateLabel` … (+5) |
@@ -35,10 +38,10 @@ Ustvarjeno iz komentarjev na vrhu modulov (22 modulov, 3389 vrstic). Preberi to,
 | `render.js` | 246 | izris s Three.js 0.160.0 (CDN, importmap kot pri Krogli). | `QUALITY`, `QUALITY_ORDER`, `detectQuality`, `Renderer` |
 | `score.js` | 53 | točke in zvezdice nivoja (čista logika). | `scoreOf`, `starsOf`, `resultOf`, `gearsFor` |
 | `sim.js` | 658 | deterministična 2D simulacija (x, z), fiksen korak 60 Hz, brez DOM-a in brez Three.js. | `defaultParams`, `createState`, `step`, `hashState`, `timeLeft`, `addUnit` … (+3) |
-| `ui-game.js` | 220 | meni (zemljevid sklopov z zvezdicami, delavnica, dnevni nivo, lestvica, dosežki), HUD med igro, debug drsniki in povzetek ob koncu. | `ACH`, `renderMenu`, `levelName`, `Hud`, `debugPanel`, `resultHtml` |
+| `ui-game.js` | 225 | meni (zemljevid sklopov z zvezdicami, delavnica, dnevni nivo, lestvica, dosežki), HUD med igro, debug drsniki in povzetek ob koncu. | `ACH`, `renderMenu`, `levelName`, `Hud`, `debugPanel`, `resultHtml` |
 | `upgrades.js` | 100 | nadgradnje delavnice (cene in učinek na parametre simulacije) in napredek igralca (zvezdice, zobniki). | `UPGRADES`, `MAX_UPGRADES`, `NO_UPGRADES`, `upgradeCost`, `paramsFor`, `newProgress` … (+5) |
 
-**Podatki:** `levels/` (41 JSON).
+**Podatki:** `levels/` (41 JSON), `zvok/` (2 JSON).
 **Testi:** `tests/gneca.js`, `tests/gneca2.js` (`node tests/run-node.mjs gneca`).
 **Orodja:** `tools/gneca-tune.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->

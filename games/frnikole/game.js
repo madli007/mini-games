@@ -43,7 +43,7 @@ let TRACKS = [];
 const trackById = id => TRACKS.find(T => T.id === id);
 let renderer = null, engineFailed = false;
 const audio = new RaceAudio();
-const settings = Object.assign({ sfx: true, music: false, quality: 'auto', bots: 5, speed: 1 }, S.load('frnikole:settings', {}));
+const settings = Object.assign({ sfx: true, glasba: true, quality: 'auto', bots: 5, speed: 1 }, S.load('frnikole:settings', {}));
 const saveSettings = () => S.save('frnikole:settings', settings);
 let board = null;
 
@@ -66,7 +66,7 @@ async function main() {
   catch (e) { console.warn(e); $('#menu').innerHTML = '<div class="mg-empty">Prog ni bilo mogoče naložiti.</div>'; return; }
   addEventListener('pointerdown', () => audio.unlock(), { passive: true });
   addEventListener('keydown', () => audio.unlock(), { passive: true });
-  audio.setSfx(settings.sfx); audio.setMusic(false);
+  audio.setSfx(settings.sfx); audio.setGlasba(settings.glasba); audio.setMusic(false);   // setMusic: glasba Krogle, tu je ni
   setupKeys();
   requestAnimationFrame(frame);
   const tq = parseInt(QS.get('track'), 10);
@@ -77,6 +77,7 @@ async function main() {
 function show(id) {
   for (const s of document.querySelectorAll('.fr-screen')) s.classList.toggle('mg-hidden', s.id !== id);
   document.body.classList.toggle('fr-playing', id === 'race');
+  audio.setScena({ menu: 'meni', bet: 'stave', race: 'dirka', after: 'izid' }[id]);
   window.scrollTo({ top: 0 });
 }
 
@@ -110,6 +111,7 @@ async function showMenu() {
           <label class="fr-row" style="gap:6px"><span class="mg-small mg-muted">Grafika</span>
             <select class="mg-select" id="mQ" aria-label="Kakovost grafike">${qualityOptions()}</select></label>
           <label class="mg-check"><input type="checkbox" id="mSfx" ${settings.sfx ? 'checked' : ''}> Zvok</label>
+          <label class="mg-check"><input type="checkbox" id="mGlasba" ${settings.glasba ? 'checked' : ''}> Glasba</label>
         </div>
       </div>
     </div>
@@ -145,6 +147,7 @@ async function showMenu() {
   el.querySelector('[data-act=help]').onclick = helpModal;
   $('#mQ').onchange = e => { settings.quality = e.target.value; saveSettings(); if (renderer) { const q = qualityKey(); renderer.setQuality(q); } };
   $('#mSfx').onchange = e => { settings.sfx = e.target.checked; saveSettings(); audio.setSfx(settings.sfx); };
+  $('#mGlasba').onchange = e => { settings.glasba = e.target.checked; saveSettings(); audio.setGlasba(settings.glasba); };
   board = ui.leaderboard($('#board'), {
     title: 'Lestvica', format: s => fmt(s) + ' točk',
     tabs: [{ label: 'Danes', seed: hub.dailySeed() }, { label: 'Teden', period: 'week' }, { label: 'Vseh časov' }],
@@ -602,7 +605,7 @@ function handleEvents(R) {
   }
   // zadnja tretjina
   const lead = R.M[R.order[0]];
-  if (!C.lastFinal && lead && lead.ms / (lead.route.len || 1) > 0.7) { C.lastFinal = true; C.last = R.t; setComment(line('final', R.step, { m: nm(R.order[0]) })); audio.play('navijanje', 0.5); }
+  if (!C.lastFinal && lead && lead.ms / (lead.route.len || 1) > 0.7) { C.lastFinal = true; audio.setFinale(); C.last = R.t; setComment(line('final', R.step, { m: nm(R.order[0]) })); audio.play('navijanje', 0.5); }
 }
 
 function hud(R) {

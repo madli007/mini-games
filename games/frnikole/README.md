@@ -9,10 +9,13 @@ Igra **uvaža** module Hrčkove krogle in Rušilca (nič ni kopirano): `../krogl
 `../krogla/audio.js` (`Audio`), `../krogla/level.js` (`TILE_CHARS`, `heightChar`), `../krogla/themes.js`,
 `../rusilec/collide.js` (`collideAll`). Krogla in Rušilec sta nespremenjena (le povezava v meniju).
 
+**Zvok:** `sound.js` predvaja AI posnetke iz `sounds/` (seznam `zvok/zvok.config.js`, orodje `tools/zvok.mjs`): glasbo dirke, šum tribune, navijanje, stavo, cilj,
+zmago in poraz; brez njih sintezo (glasbe in tribune takrat ni). Trki stekla in kotaljenje so vedno iz kode, ker sledijo moči in hitrosti.
+
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (11 modulov, 2204 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (11 modulov, 2249 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs frnikole`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -21,15 +24,15 @@ Ustvarjeno iz komentarjev na vrhu modulov (11 modulov, 2204 vrstic). Preberi to,
 | `bots.js` | 166 | boti stavniki z osebnostmi (čista, deterministična logika). | `PERSONAS`, `PERSONA_IDS`, `BOT_NAMES`, `botBets`, `duelOdds`, `biggestStake` … (+2) |
 | `cloud.js` | 26 | napredek online (shared/progress.js → game_saves, slot »dnevni«) frnikole:daily:<seed> { started, score? | `checkDaily`, `mergeDaily`, `RULES`, `startCloud` |
 | `day.js` | 87 | frnikole, forma in Dirkalni dan iz seeda (čista logika). | `MARBLES`, `marbleById`, `formArrows`, `formText`, `dayPlan` |
-| `game.js` | 738 | meni, stavnica, dirka v živo, obračun, konec dneva. | — |
+| `game.js` | 741 | meni, stavnica, dirka v živo, obračun, konec dneva. | — |
 | `odds.js` | 86 | kvote iz tihih simulacij (brez izrisa). | `ODDS`, `roundOdds`, `simulate`, `newStats`, `addSim`, `oddsFrom` … (+2) |
 | `race.js` | 342 | čista, deterministična simulacija dirke. | `RACE`, `physOf`, `createRace`, `routeAt`, `applyNudge`, `nudgeState` … (+4) |
-| `sound.js` | 56 | WebAudio (podrazred Audio iz ../krogla/audio.js, po vzoru ../rusilec/sound.js). | `RaceAudio` |
+| `sound.js` | 98 | WebAudio (podrazred Audio iz ../krogla/audio.js, po vzoru ../rusilec/sound.js). | `RaceAudio` |
 | `texts.js` | 130 | slovenski komentator (tekst na zaslonu) in killfeed. | `LINES`, `ALL_LINES`, `fill`, `line`, `nudgeFeed` |
 | `track.js` | 155 | format prog, validator, poti (glavna + razcepi), nalaganje. | `trackLevel`, `trackWorld`, `validateTrack`, `trackRoutes`, `trackLength`, `loadTracks` |
 | `view.js` | 310 | izris dirke s Three.js prek renderja Krogle. | `RaceRenderer` |
 
-**Podatki:** `tracks/` (4 JSON).
+**Podatki:** `tracks/` (4 JSON), `zvok/` (2 JSON).
 **Testi:** `tests/frnikole.js` (`node tests/run-node.mjs frnikole`).
 **Orodja:** `tools/frnikole-tracks.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->

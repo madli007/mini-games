@@ -1,0 +1,27 @@
+[
+  {
+    "t": "2026-12-30 10:58",
+    "asked": [
+      "igrisce",
+      "narava",
+      "aplavz",
+      "navdusenje",
+      "vzdih"
+    ],
+    "done": [
+      "igrisce",
+      "narava",
+      "aplavz",
+      "navdusenje",
+      "vzdih"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 2,
+    "usage": {
+      "h5": 3,
+      "week": 0,
+      "reset": "2026-12-30T15:53:43.000Z"
+    }
+  }
+]

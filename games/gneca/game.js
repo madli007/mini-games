@@ -70,8 +70,12 @@ let quality = S.load('gneca:quality', 'auto');
 let renderer = null;   // ustvari se ob prvi igri (Three.js se naloži šele takrat)
 let R = null;          // modul render.js
 
+addEventListener('pointerdown', () => audio.unlock(), { passive: true });
+addEventListener('keydown', () => audio.unlock(), { passive: true });
+
 async function showMenu() {
   stopLoop();
+  audio.setScena('meni');
   $('#play').classList.add('mg-hidden');
   $('#menu').classList.remove('mg-hidden');
   document.body.style.overflow = '';
@@ -79,7 +83,7 @@ async function showMenu() {
   const seed = hub.dailySeed();
   const ach = new Set((await hub.getAchievements()).map(a => a.key));
   const QUAL = { high: { name: 'Visoka' }, medium: { name: 'Srednja' }, low: { name: 'Nizka' } };
-  renderMenu($('#menu'), { sets, prog, daily: { seed, played: prog.daily[seed] || null }, ach, quality, qualities: QUAL }, {
+  renderMenu($('#menu'), { sets, prog, daily: { seed, played: prog.daily[seed] || null }, ach, quality, qualities: QUAL, zvok: !audio.muted, glasba: audio.glasba }, {
     play: id => { audio.unlock(); startLevel(allLevels.find(L => L.id === id)); },
     daily: () => { audio.unlock(); startLevel(dailyLevel(seed), { daily: true }); },
     buy: id => {
@@ -88,6 +92,8 @@ async function showMenu() {
       showMenu();
     },
     setAuto: v => { prog = { ...prog, autoGiant: v, rev: prog.rev + 1 }; saveProgress(); },
+    setZvok: v => { audio.setMuted(!v); syncMute(); },
+    setGlasba: v => audio.setGlasba(v),
     setQuality: v => { quality = v; S.save('gneca:quality', v); if (renderer) applyQuality(); },
   });
   ui.leaderboard($('#board'), {
@@ -152,6 +158,7 @@ async function startLevel(level, { daily = false } = {}) {
   const up = daily ? B.dailyUpgrades : prog.up;
   const st = createState(level, { seed: 'gneca:' + seed, params: { ...paramsFor(up), autoGiant: prog.autoGiant } });
   run = { st, level, daily, seed, started: false, paused: false, ended: false, acc: 0, ap: DEMO ? createAutopilot() : null };
+  audio.setScena('igra');
   renderer.resize();
   renderer.load(st, opremaIz(hub.profile?.equipped));
   input.reset(0);
@@ -265,6 +272,7 @@ function tick(t) {
   }
   if (st.over && !run.ended) {
     run.ended = true;
+    audio.setScena(null);
     banner(st.over.won ? 'Stolp je padel!' : st.over.reason === 'cas' ? 'Čas je potekel' : 'Horda je prebila!', 0, true);
     setTimeout(() => finish(run), st.over.won ? 2200 : 1500);
   }
@@ -272,6 +280,7 @@ function tick(t) {
 
 async function pause() {
   run.paused = true;
+  audio.setScena('igra', { tiho: true });
   const v = await ui.modal({
     title: 'Pavza', html: '<p class="mg-muted" style="margin:0">Igra stoji.</p>',
     actions: [{ label: 'Zemljevid', value: 'menu' }, { label: 'Ponovi', value: 'again' }, { label: 'Nadaljuj', value: 'go', kind: 'primary' }],
@@ -280,6 +289,7 @@ async function pause() {
   if (v === 'menu') { run = null; showMenu(); return; }
   if (v === 'again') { const r = run; startLevel(r.level, { daily: r.daily }); return; }
   run.paused = false;
+  audio.setScena('igra');
   lastT = performance.now();
 }
 

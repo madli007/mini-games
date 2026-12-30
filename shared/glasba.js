@@ -1,5 +1,6 @@
 // SHARED — glasba.js: predvajalnik posnetih zank (AI glasba, tools/zvok.mjs) za vse igre. Naloži šele, ko skladbo igra, preliv ob menjavi, v pomnilniku največ dve skladbi.
 //   createSkladbe  … za igre, ki povedo le »igraj« in »ustavi« (vzorec games/krogla/audio.js)
+//   createUcinki   … kratki posneti učinki z rezervo iz kode (vzorec games/gneca/audio.js)
 //   createGlasba   … jedro, ki ga igra osvežuje sama vsako sličico (vzorec games/lane-wars/audio.js)
 const PRELIV = 2.5, VNAPREJ = 15;                     // s; naslednjo skladbo naloži, ko trenutna igra že toliko časa
 const NAPETO = 1.25, TIHO = 0.25;                     // napet del glasbo malo okrepi, pavza jo utiša
@@ -73,5 +74,26 @@ export function createSkladbe({ ac, izhod, seznam, mapa, nalozi = naloziIz(ac, s
     manjka: g.manjka,
     get igra() { return g.igra; },
     get vPomnilniku() { return g.vPomnilniku; },
+  };
+}
+
+/** Kratki posneti učinki. db = { id: glasnost v dB }, niha = id-ji z naključno višino. Dokler posnetka ni, predvajaj vrne false (igra zaigra sintezo). */
+export function createUcinki({ ac, izhod, seznam, mapa, nalozi = naloziIz(ac, seznam, mapa), db = {}, niha = [] }) {
+  const buf = new Map(), pester = new Set(niha); let nalagam = false;      // id → AudioBuffer ali null (ni se naložil)
+  return {
+    /** Naloži učinke enega za drugim (zank ne); ponoven klic je neškodljiv. */
+    async nalozi() {
+      if (nalagam) return; nalagam = true;
+      for (const id of Object.keys(seznam)) if (!seznam[id].zanka && !buf.has(id)) buf.set(id, await nalozi(id).catch(() => null));
+      nalagam = false;
+    },
+    /** glasnost 0–1 (poleg db), zamik v s. */
+    predvajaj(id, { glasnost = 1, zamik = 0 } = {}) {
+      const b = buf.get(id); if (!b) return false;
+      const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = glasnost * 10 ** ((db[id] ?? 0) / 20);
+      if (pester.has(id)) s.playbackRate.value = 0.94 + Math.random() * 0.12;
+      s.connect(g); g.connect(izhod); s.onended = () => g.disconnect(); s.start(ac.currentTime + zamik); return true;
+    },
+    get stevilo() { return [...buf.values()].filter(Boolean).length; },
   };
 }

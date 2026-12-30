@@ -2,14 +2,55 @@
    DIRKA FRNIKOL — sound.js: WebAudio (podrazred Audio iz ../krogla/audio.js,
    po vzoru ../rusilec/sound.js). Dodano: steklen »klik« trkov, sunek,
    cilj, navijanje množice, kovanček stave, odštevanje na startu.
+   Tribuna, stava, cilj, zmaga in poraz so AI posnetki iz sounds/ (brez njih sinteza); med dirko igra napeta glasba s šumom tribune.
    ===================================================================== */
 import { Audio } from '../krogla/audio.js';
+import { createSkladbe, createUcinki } from '../../shared/glasba.js';
+import { POSNETKI } from './sounds/index.js';
+
+const MAPA = new URL('./sounds/', import.meta.url);
+/** Glasnost posnetih učinkov v dB (v datotekah so izenačeni), izmerjena proti sintezi (razlika do 2 dB). */
+const DB = { navijanje: -4, stava: -8, cilj: -7, zmaga: -6, poraz: -8 };
+/** Glasnost glasbe in šuma tribune po delih igre (0 = brez). */
+const SCENE = { meni: [0, 0], stave: [0, 0.07], dirka: [0.12, 0.12], izid: [0, 0.09] };
+const FINALE = 1.06;                                  // zadnja tretjina dirke: glasba malo hitreje
 
 export class RaceAudio extends Audio {
-  constructor() { super(); this.cheerT = 0; }
+  constructor() { super(); this.cheerT = 0; this.glasba = true; this.scena = 'meni'; this.finale = false; }
+
+  /** posnetki: false = samo sinteza (stran za poslušanje). */
+  unlock({ posnetki = true } = {}) {
+    const nov = !this.ctx;
+    super.unlock();
+    if (!nov || !this.ctx || !posnetki) return;
+    const o = { ac: this.ctx, seznam: POSNETKI, mapa: MAPA };
+    this.podlaga = createSkladbe({ ...o, izhod: this.master }); this.tribuna = createSkladbe({ ...o, izhod: this.master });
+    this.ucinki = createUcinki({ ...o, izhod: this.fx, db: DB, niha: ['navijanje', 'stava'] });
+    this._ozadje();
+  }
+
+  setSfx(on) { super.setSfx(on); this._ozadje(); }
+  /** Stikalo glasbe; izklopljen zvok utiša tudi glasbo. */
+  setGlasba(on) { this.glasba = on; this._ozadje(); }
+  /** Del igre: 'meni' | 'stave' | 'dirka' | 'izid'. Velja tudi pred prvim dotikom. */
+  setScena(s) { this.scena = s; this.finale = false; this._ozadje(); }
+  setFinale() { this.finale = true; this._ozadje(); }
+
+  _ozadje() {
+    if (!this.podlaga) return;
+    const [g, t] = SCENE[this.scena];
+    this.podlaga.vklopi(this.glasba && this.sfx); this.tribuna.vklopi(this.sfx);
+    if (g) this.podlaga.igraj('dirka', { glasnost: g, napeto: this.finale, hitrost: this.finale ? FINALE : 1 }); else this.podlaga.ustavi();
+    if (t) this.tribuna.igraj('tribuna', { glasnost: t, napeto: this.finale }); else this.tribuna.ustavi();
+    if (this.sfx) this.ucinki.nalozi();
+  }
+
+  /** Kaj je naloženo in kaj igra (preverjanje v brskalniku). */
+  get stanje() { return { scena: this.scena, glasba: this.podlaga?.igra || null, tribuna: this.tribuna?.igra || null, ucinkov: this.ucinki?.stevilo || 0 }; }
 
   play(name, v = 1) {
     if (!this.ctx || !this.sfx) return;
+    if (name !== 'navijanje' && this.ucinki?.predvajaj(name)) return;
     switch (name) {
       case 'klik': {
         // steklo ob steklo: kratek visok ton z rahlim šumom (glasnost po moči trka)
@@ -38,6 +79,7 @@ export class RaceAudio extends Audio {
     const now = this.ctx.currentTime;
     if (now < this.cheerT) return;
     this.cheerT = now + 0.9;
+    if (this.ucinki?.predvajaj('navijanje', { glasnost: 0.3 + 0.7 * Math.min(1, k) })) return;
     const t = now;
     const s = this.ctx.createBufferSource(); s.buffer = this.noiseBuf;
     const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.6;

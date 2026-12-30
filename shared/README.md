@@ -43,7 +43,7 @@ Igre **ne vedo**, ali teče Supabase ali offline način — API je isti.
 | `storage.js` | varen `localStorage` (vse v `try/catch`) |
 | `landscape-mode.js` | cel zaslon ob ležečem položaju na telefonu (ob prvem dotiku); vklopi ga `hub.init({ gameId })` sam |
 | `sport/` | športni okvir: tekma v serijah, replay v živo, sezona pokala, KO/turneja, kariera (glej `sport/README.md`) |
-| `glasba.js` | predvajalnik posnetih zank: `createSkladbe` (igraj, ustavi, vklopi; vzorec `games/krogla/audio.js`) in jedro `createGlasba`, ki ga igra osvežuje sama (Lane wars); igra ga uvozi neposredno |
+| `glasba.js` | predvajalnik posnetih zank: `createSkladbe` (igraj, ustavi, vklopi; vzorec `games/krogla/audio.js`), kratki učinki `createUcinki` (`predvajaj` vrne false, dokler posnetka ni → sinteza; vzorec `games/gneca/audio.js`) in jedro `createGlasba`, ki ga igra osvežuje sama (Lane wars); igra ga uvozi neposredno |
 | `config.js` | Supabase URL in javni ključ (prazno = offline) |
 | `adapters/local.js` | offline: `localStorage` + `BroadcastChannel` |
 | `adapters/supabase.js` | Supabase: anonimna prijava, RPC, realtime |

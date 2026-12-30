@@ -10,6 +10,7 @@ import { cloudSync, merge as M } from '../../shared/progress.js';
 import { gameAch } from '../../shared/achievements.js';
 import * as L from './logic.js';
 import { createBridge, startEngine } from './bridge.js';
+import { createZvok } from './zvok.js';
 
 const $ = s => document.querySelector(s);
 const esc = ui.esc;
@@ -53,11 +54,16 @@ fetch('dev-ghost.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null
 const isPhone = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
 function settings() {
   const s = S.load(K.settings, {}) || {};
-  return { quality: ['auto', 'low', 'high'].includes(s.quality) ? s.quality : 'auto', sound: s.sound !== false, aimAssist: s.aimAssist !== false };
+  return { quality: ['auto', 'low', 'high'].includes(s.quality) ? s.quality : 'auto', sound: s.sound !== false, music: s.music !== false, aimAssist: s.aimAssist !== false };
 }
 const effectiveQuality = () => Q_PARAM || (settings().quality === 'auto' ? (isPhone ? 'low' : 'high') : settings().quality);
+const zvok = createZvok(settings());
+addEventListener('pointerdown', () => zvok.unlock(), { passive: true, capture: true });
+addEventListener('keydown', () => zvok.unlock(), { passive: true, capture: true });
+bridge.on('holeDone', d => zvok.odziv(d));
 function pushSettings() {
   const s = settings();
+  zvok.nastavi(s);
   bridge.send('setSettings', { quality: effectiveQuality(), sound: s.sound, aimAssist: s.aimAssist });
 }
 
@@ -70,6 +76,7 @@ let board = null;
 function show(id) {
   for (const s of document.querySelectorAll('.mg3-screen')) s.classList.toggle('mg-hidden', s.id !== id);
   document.body.classList.toggle('mg3-playing', id === 'play');
+  zvok.setScena(id === 'play' ? 'igra' : 'meni');
   if (id !== 'play') window.scrollTo({ top: 0 });
 }
 
@@ -119,11 +126,13 @@ function refreshMenu() {
   const s = settings();
   $('#setQuality').value = s.quality;
   $('#setSound').checked = s.sound;
+  $('#setMusic').checked = s.music;
   $('#setAim').checked = s.aimAssist;
 }
 
 $('#setQuality').addEventListener('change', e => { S.save(K.settings, { ...settings(), quality: e.target.value }); pushSettings(); });
 $('#setSound').addEventListener('change', e => { S.save(K.settings, { ...settings(), sound: e.target.checked }); pushSettings(); });
+$('#setMusic').addEventListener('change', e => { S.save(K.settings, { ...settings(), music: e.target.checked }); pushSettings(); });
 $('#setAim').addEventListener('change', e => { S.save(K.settings, { ...settings(), aimAssist: e.target.checked }); pushSettings(); });
 
 /* ===================================================================== */
@@ -470,6 +479,7 @@ document.addEventListener('keydown', e => {
 
 async function pauseMenu() {
   bridge.send('pause');
+  zvok.setScena('igra', { tiho: true });
   const v = await ui.modal({
     title: 'Premor', dismissible: true,
     html: `<p class="mg-small mg-muted">${run ? 'Napredek igrišča je shranjen — lahko nadaljuješ tudi pozneje.' : 'Vadba: neomejeno udarcev, ↺ ponovi udarec.'}</p>
@@ -487,6 +497,7 @@ async function pauseMenu() {
     refreshMenu();
     return;
   }
+  zvok.setScena('igra');
   bridge.send('resume');
   canvas.focus();
 }

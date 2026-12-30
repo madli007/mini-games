@@ -89,6 +89,9 @@ export function renderMenu(el, m, h) {
           }).join('')}
           <a class="mg-btn mg-btn--ghost mg-btn--small mg-btn--block" style="margin-top:10px" href="../../shop.html${location.search.includes('offline') ? '?offline=1' : ''}#igre:gneca">🎨 Topovi in kostumi v trgovini</a>
           <label class="mg-check" style="margin-top:10px"><input type="checkbox" id="autoGiant" ${prog.autoGiant ? 'checked' : ''}> Velikan samodejno, ko je merilec poln</label>
+          <div style="display:flex;gap:16px;margin-top:10px">
+            <label class="mg-check"><input type="checkbox" id="zvok" ${m.zvok ? 'checked' : ''}> Zvok</label>
+            <label class="mg-check"><input type="checkbox" id="glasba" ${m.glasba ? 'checked' : ''}> Glasba</label></div>
           <label class="mg-field" style="margin-top:8px"><span class="mg-label">Grafika</span>
             <select class="mg-select" id="quality">${Object.entries(m.qualities).map(([k, q]) => `<option value="${k}" ${k === m.quality ? 'selected' : ''}>${esc(q.name)}</option>`).join('')}
               <option value="auto" ${m.quality === 'auto' ? 'selected' : ''}>Samodejno</option></select></label>
@@ -101,6 +104,8 @@ export function renderMenu(el, m, h) {
   el.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => h.buy(b.dataset.buy)));
   el.querySelector('#btnDaily').addEventListener('click', () => h.daily());
   el.querySelector('#autoGiant').addEventListener('change', e => h.setAuto(e.target.checked));
+  el.querySelector('#zvok').addEventListener('change', e => h.setZvok(e.target.checked));
+  el.querySelector('#glasba').addEventListener('change', e => h.setGlasba(e.target.checked));
   el.querySelector('#quality').addEventListener('change', e => h.setQuality(e.target.value));
 }
 

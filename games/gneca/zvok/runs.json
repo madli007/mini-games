@@ -1,0 +1,31 @@
+[
+  {
+    "t": "2026-12-30 10:56",
+    "asked": [
+      "meni",
+      "igra",
+      "giant",
+      "egiant",
+      "crash",
+      "fanfare",
+      "lose"
+    ],
+    "done": [
+      "meni",
+      "igra",
+      "giant",
+      "egiant",
+      "crash",
+      "fanfare",
+      "lose"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 2.7,
+    "usage": {
+      "h5": 2,
+      "week": 0,
+      "reset": "2026-12-30T15:53:43.000Z"
+    }
+  }
+]
