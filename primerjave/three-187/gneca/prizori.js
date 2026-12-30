@@ -26,7 +26,8 @@ export async function postavi(w, p, kakovost) {
   // Tovarna in Zima: počakaj na modele Kenney, sicer je na sliki rezervni okras
   await w.document.fonts.ready;
   if (/^[tz]/.test(p.nivo)) for (let k = 0; ; k++) {
-    let so = false; R.lane.root.traverse(o => { if (o.isInstancedMesh) so = true; });
+    let so = false, stari = true; R.lane.root.traverse(o => { if (o.userData.modeli) { stari = false; so = o.userData.modeli === 'na mestu'; } });
+    if (stari) R.lane.root.traverse(o => { if (o.isInstancedMesh) so = true; });   // pred prenovo okolice
     if (so) break;
     if (k > 100) throw Error(p.id + ": modeli okolice se niso naložili");
     await new Promise(r => setTimeout(r, 100));

@@ -38,7 +38,7 @@ const SETS = {
  * @param {any} look tema (look.deco: 'tovarna' | 'zima')
  * @param {{shadows:boolean, decor:number, mat:Function, geo:Function}} o
  */
-export function buildDecor(L, look, { shadows, decor, mat, geo }) {
+export function buildDecor(L, look, { shadows, decor, mat, geo }, visina = () => 0) {
   const root = new THREE.Group(), kind = look.deco, hw = L.width / 2, S = SETS[kind];
   let seed = 23, dead = false;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -53,22 +53,24 @@ export function buildDecor(L, look, { shadows, decor, mat, geo }) {
   const spare = new THREE.Group(); root.add(spare);
   if (kind === 'zima') {
     const tree = geo(new THREE.ConeGeometry(1, 2.4, 7)), snow = geo(new THREE.ConeGeometry(0.72, 1.1, 7)), green = mat({ color: '#3f7d63', roughness: 0.9, flatShading: true }), white = mat({ color: '#f6fbff', roughness: 1, flatShading: true });
-    for (const p of spots) { const g = new THREE.Group(), k = p.far ? 1.5 : 0.7, a = new THREE.Mesh(tree, green), b = new THREE.Mesh(snow, white); a.position.y = 1.2; b.position.y = 1.95; g.add(a, b); g.scale.setScalar(k); g.position.set(p.x, 0, p.z); spare.add(g); }
+    for (const p of spots) { const g = new THREE.Group(), k = p.far ? 1.5 : 0.7, a = new THREE.Mesh(tree, green), b = new THREE.Mesh(snow, white); a.position.y = 1.2; b.position.y = 1.95; g.add(a, b); g.scale.setScalar(k); g.position.set(p.x, visina(p.x, p.z), p.z); spare.add(g); }
   } else {
     const cube = geo(new THREE.BoxGeometry(1, 1, 1)), tank = geo(new THREE.CylinderGeometry(0.9, 0.9, 5, 12)), a = mat({ color: '#e0a23a', roughness: 0.8 }), b = mat({ color: '#8d97a8', roughness: 0.6 });
     for (const p of spots) { const m = new THREE.Mesh(p.far ? tank : cube, p.far ? b : a); m.position.set(p.x, p.far ? 2.5 : 0.5, p.z); m.rotation.y = p.a; spare.add(m); }
   }
 
   const made = [], cogs = [];
+  root.userData.modeli = 'nalaga';   // zajem slik počaka na 'na mestu'
   loadKit(KIT[kind]).then(models => {
     if (dead || !models) return;
+    root.userData.modeli = 'na mestu';
     spare.visible = false;
     const m = mat({ vertexColors: true, roughness: 0.8, flatShading: true });
     const q = new THREE.Object3D(), names = new Set(spots.map(p => p.n));
     for (const n of names) {
       if (!models[n]) continue;
       const list = spots.filter(p => p.n === n), im = new THREE.InstancedMesh(models[n], m, list.length);
-      list.forEach((p, i) => { q.position.set(p.x, 0, p.z); q.rotation.set(0, p.a, 0); q.scale.setScalar(p.k); q.updateMatrix(); im.setMatrixAt(i, q.matrix); });
+      list.forEach((p, i) => { q.position.set(p.x, visina(p.x, p.z) - 0.04, p.z); q.rotation.set(0, p.a, 0); q.scale.setScalar(p.k); q.updateMatrix(); im.setMatrixAt(i, q.matrix); });
       im.castShadow = shadows; im.receiveShadow = shadows; im.frustumCulled = false;
       root.add(im); made.push(im);
     }

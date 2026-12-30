@@ -12,30 +12,13 @@ import { isMachine, buildMachine, gateExtras } from './stroji.js';
 import { buildDecor } from './decor.js';
 import { buildStolp } from './stolp.js';
 import { buildPuscava } from './puscava.js';
+import { buildKanjon } from './kanjon.js';
+import { buildTovarna } from './tovarna.js';
+import { buildZima, tlaZime } from './zima.js';
+
+const OKOLICE = { puscava: buildPuscava, kanjon: buildKanjon, tovarna: buildTovarna, zima: buildZima };
 
 /* ------------------------------------------------------------ teksture */
-
-function laneTexture(look, W, L) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 1024;
-  const g = c.getContext('2d');
-  g.fillStyle = look.lane[0]; g.fillRect(0, 0, 256, 1024);
-  // pasovi in pesek/kamenčki
-  for (let k = 0; k < 32; k++) { g.fillStyle = k % 2 ? look.lane[1] : look.lane[0]; g.fillRect(0, k * 32, 256, 32); }
-  let s = 7;
-  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let k = 0; k < 900; k++) {
-    g.fillStyle = `rgba(${rnd() < 0.5 ? '255,255,255' : look.speck || '90,50,20'},${0.05 + rnd() * 0.08})`;
-    g.fillRect(rnd() * 256, rnd() * 1024, 2 + rnd() * 3, 2 + rnd() * 3);
-  }
-  // robni črti
-  g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(6, 0, 5, 1024); g.fillRect(245, 0, 5, 1024);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(1, Math.max(1, Math.round(L / 20)));
-  t.anisotropy = 4;
-  void W;
-  return t;
-}
 
 /** Napis na vratih ali nad stolpom (canvas tekstura). */
 export function labelTexture(text, { w = 256, h = 128, color = '#fff', bg = null, font = 900 } = {}) {
@@ -87,50 +70,11 @@ export function buildLane(L, look, { shadows = true, decor = 1, cannonSkin = nul
 
   const own = x => { disposables.push(x); return x; };
 
-  let scenery = null;
-  const puscava = look.deco === 'cactus';
-  if (puscava) {
-    // Puščava ima svoja tla, cesto in okolico
-    scenery = buildPuscava(L, look, { shadows, decor, mat, geo, own });
-    root.add(scenery.root);
-  } else {
-    // tla okolice
-    const ground = new THREE.Mesh(geo(new THREE.PlaneGeometry(260, 260)), mat({ color: look.ground, roughness: 1 }));
-    ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.06, -Ln / 2); ground.receiveShadow = shadows;
-    root.add(ground);
-    // steza
-    const tex = laneTexture(look, W, Ln + 10); disposables.push(tex);
-    const lane = new THREE.Mesh(geo(new THREE.PlaneGeometry(W, Ln + 10)), mat({ map: tex, roughness: 0.92 }));
-    lane.rotation.x = -Math.PI / 2; lane.position.set(0, 0, -Ln / 2 + 1); lane.receiveShadow = shadows;
-    root.add(lane);
-    // robniki
-    const curbMat = mat({ color: look.edge, roughness: 0.8 });
-    for (const s of [-1, 1]) {
-      const curb = new THREE.Mesh(geo(new THREE.BoxGeometry(0.35, 0.35, Ln + 10)), curbMat);
-      curb.position.set(s * (hw + 0.17), 0.17, -Ln / 2 + 1); curb.castShadow = shadows; curb.receiveShadow = shadows;
-      root.add(curb);
-    }
-  }
-
-  // okras: visoke stene in mize (kanjon), modeli (tovarna, zima)
-  let seed = 11;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const rockMat = mat({ color: look.rock, roughness: 0.95, flatShading: true });
-  if (look.deco === 'tovarna' || look.deco === 'zima') {
-    scenery = buildDecor(L, look, { shadows, decor, mat, geo });
-    root.add(scenery.root);
-  } else if (look.deco === 'mesa') {
-    for (const s of [-1, 1]) {
-      for (let z = 6; z > -Ln - 30; z -= 7) {
-        const h = 6 + rnd() * 9, w = 4 + rnd() * 5;
-        const m = new THREE.Mesh(geo(new THREE.CylinderGeometry(w * 0.45, w * 0.6, h, 6)), rockMat);
-        m.position.set(s * (hw + 3 + w * 0.4 + rnd() * 6), h / 2 - 0.1, z + rnd() * 3);
-        m.rotation.y = rnd() * 3;
-        m.castShadow = shadows && rnd() < 0.5; m.receiveShadow = shadows;
-        root.add(m);
-      }
-    }
-  }
+  // tla, steza in okolica teme; Tovarna in Zima imata ob stezi še modele Kenney
+  const o = { shadows, decor, mat, geo, own };
+  const scenery = [OKOLICE[look.deco](L, look, o)];
+  if (look.deco === 'tovarna' || look.deco === 'zima') scenery.push(buildDecor(L, look, o, look.deco === 'zima' ? tlaZime(L) : undefined));
+  for (const S of scenery) root.add(S.root);
 
   /* --- top --- */
   const { cannon, barrel } = buildCannon(cannonSkin, { color: SIDE.me.cannon, mat, geo });
@@ -274,7 +218,7 @@ export function buildLane(L, look, { shadows = true, decor = 1, cannonSkin = nul
         if (m.userData.drum) m.userData.drum.rotation.x = -o.ang;
         if (m.userData.blade) { m.userData.blade.rotation.y = o.ang; if (m.userData.slot) m.userData.slot.position.x = o.x0 - o.x; }
       }
-      scenery?.update(t, dt);
+      for (const S of scenery) S.update(t, dt);
       // stolpiči
       for (let k = 0; k < turrets.length; k++) {
         const T = turrets[k], s = st.turrets[k];
@@ -289,7 +233,7 @@ export function buildLane(L, look, { shadows = true, decor = 1, cannonSkin = nul
       }
     },
     dispose() {
-      scenery?.dispose();
+      for (const S of scenery) S.dispose();
       towerTag.dispose(); turrets.forEach(t => t.tag.dispose());
       root.removeFromParent();
       disposables.forEach(d => d.dispose?.());

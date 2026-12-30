@@ -13,7 +13,7 @@ zmago in poraz; brez njih sintezo (glasbe takrat ni). Strel, »pop« in udarec s
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (25 modulov, 3725 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (29 modulov, 3992 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs gneca`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -28,16 +28,20 @@ Ustvarjeno iz komentarjev na vrhu modulov (25 modulov, 3725 vrstic). Preberi to,
 | `input.js` | 90 | vnos → { tx, fire, giant } za sim.step. | `Input` |
 | `level.js` | 157 | nalaganje, privzete vrednosti in validacija nivoja (JSON v games/gneca/levels/). | `OPS`, `OP_LABEL`, `OBSTACLES`, `THEMES`, `MAX_GATES`, `gateLabel` … (+5) |
 | `oprema.js` | 106 | videz topa in kostumi tekačev iz trgovine (samo videz; ključi = value.key v shared/cosmetics.js) in 2D predogled za trgovino. | `TOPOVI`, `KOSTUMI`, `opremaIz`, `predogled` |
-| `render/decor.js` | 104 | okolica Tovarne in Zime. | `buildDecor` |
+| `render/decor.js` | 106 | okolica Tovarne in Zime. | `buildDecor` |
 | `render/figures.js` | 98 | lik tekača (telo kot kapsula, oči) kot InstancedMesh za vse tekače ene strani. | `Crowd` |
 | `render/fx.js` | 90 | delci (»puf« ob spopadu, iskrice ob množenju, razbitine stolpa) kot en InstancedMesh in kratki sledi strelov stolpičev (LineSegments). | `Particles`, `Tracers` |
-| `render/lane.js` | 299 | steza, okolica, top, sovražni stolp, vrata (prosojne plošče z napisom iz canvas teksture), ovire in stolpiči. | `labelTexture`, `Tag`, `buildLane` |
-| `render/looks.js` | 44 | videz tem (nebo za shared/gfx/nebo.js, svetloba, naknadna obdelava na Ultra, barve steze in okolice). | `SIDE`, `LOOKS`, `lookFor` |
+| `render/kanjon.js` | 100 | okolica Kanjona iz kode. | `buildKanjon` |
+| `render/lane.js` | 243 | steza, okolica, top, sovražni stolp, vrata (prosojne plošče z napisom iz canvas teksture), ovire in stolpiči. | `labelTexture`, `Tag`, `buildLane` |
+| `render/looks.js` | 44 | videz tem (nebo za shared/gfx/nebo.js, svetloba, naknadna obdelava na Ultra, barvi tal in skal). | `SIDE`, `LOOKS`, `lookFor` |
 | `render/oblike.js` | 34 | pomočniki za geometrije z barvami oglišč, združene v en klic risanja (oprema, okolica, stolp). | `part`, `join`, `spremeni` |
-| `render/puscava.js` | 247 | okolica Puščave iz kode. | `visinaTal`, `buildPuscava` |
+| `render/okolica.js` | 225 | skupni deli okolice vseh tem: valovita tla, kamnita cesta, robniki, razporejanje (InstancedMesh), prah in dim ter oblike, ki jih rabi več tem … | `TAU`, `gladko`, `nakljucje`, `platno`, `valovi`, `kamnitaCesta` … (+5) |
+| `render/puscava.js` | 89 | okolica Puščave iz kode. | `buildPuscava` |
 | `render/skins.js` | 92 | 3D oblike opreme iz trgovine (pokrivala in oči tekačev kot ena geometrija z barvami oglišč, oblike topa) ter ledena krona ledenih velikanov. | `hatGeometry`, `iceCrown`, `eyesGeometry`, `buildCannon` |
 | `render/stolp.js` | 76 | sovražna utrdba (vse teme). | `buildStolp` |
 | `render/stroji.js` | 116 | izris elementov Tovarne in Zime (tekoči trak, stiskalnica, led, snežna kepa) in dodatki na vratih (semafor vrat z urnikom, ledeni ovoj). | `isMachine`, `buildMachine`, `gateExtras` |
+| `render/tovarna.js` | 91 | okolica Tovarne iz kode (k modelom Kenney iz decor.js). | `buildTovarna` |
+| `render/zima.js` | 63 | okolica Zime iz kode (k modelom Kenney iz decor.js). | `tlaZime`, `buildZima` |
 | `render.js` | 208 | izris s Three.js 0.187.0 (CDN, importmap v index.html). | `Renderer` |
 | `score.js` | 53 | točke in zvezdice nivoja (čista logika). | `scoreOf`, `starsOf`, `resultOf`, `gearsFor` |
 | `sim.js` | 658 | deterministična 2D simulacija (x, z), fiksen korak 60 Hz, brez DOM-a in brez Three.js. | `defaultParams`, `createState`, `step`, `hashState`, `timeLeft`, `addUnit` … (+3) |
@@ -193,7 +197,7 @@ v `state.p`; `?debug=1` jih spreminja z drsniki med igro.
 `shared/cosmetics.js` ima reži `cannon` (8 topov) in `runner` (11 kostumov); pet predmetov odklenejo dosežki. `oprema.js` opisuje videz
 (barve, oblika topa, klobuk, oči) in riše 2D predogled za trgovino, `render/skins.js` naredi 3D. Kostum spremeni samo odtenek modre in dodatke:
 moji ostanejo modri, sovražniki rdeči. Nov predmet: vnos v `cosmetics.js` in `oprema.js`, nato `node tools/shop-sql.mjs --write` in migracija.
-Okras Tovarne in Zime (`models/`) je iz paketov Kenney; brez njega ga `render/decor.js` nariše iz osnovnih teles.
+Okolico vseh štirih tem nariše koda (`render/okolica.js` in datoteka teme). Dodatni okras Tovarne in Zime (`models/`) je iz paketov Kenney; brez njega ga `render/decor.js` nariše iz osnovnih teles.
 
 ## Testi
 

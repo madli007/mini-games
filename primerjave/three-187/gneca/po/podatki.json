@@ -10,7 +10,7 @@
   "sovrazniki": 0,
   "klici": 126,
   "trikotniki": 246263,
-  "ms": 0.64,
+  "ms": 0.63,
   "three": "187"
  },
  "puscava-spopad": {
@@ -24,7 +24,7 @@
   "sovrazniki": 31,
   "klici": 191,
   "trikotniki": 341303,
-  "ms": 0.8,
+  "ms": 0.87,
   "three": "187"
  },
  "puscava-telefon": {
@@ -38,7 +38,77 @@
   "sovrazniki": 0,
   "klici": 141,
   "trikotniki": 336863,
-  "ms": 0.68,
+  "ms": 0.76,
+  "three": "187"
+ },
+ "kanjon": {
+  "ime": "Kanjon, spopad 2-10",
+  "sirina": 1280,
+  "visina": 800,
+  "nivo": "k10",
+  "koraki": 900,
+  "kakovost": "ultra",
+  "moji": 305,
+  "sovrazniki": 59,
+  "klici": 170,
+  "trikotniki": 324111,
+  "ms": 0.97,
+  "three": "187"
+ },
+ "tovarna": {
+  "ime": "Tovarna, stroji 3-8",
+  "sirina": 1280,
+  "visina": 800,
+  "nivo": "t08",
+  "koraki": 900,
+  "kakovost": "ultra",
+  "moji": 223,
+  "sovrazniki": 33,
+  "klici": 158,
+  "trikotniki": 281215,
+  "ms": 0.82,
+  "three": "187"
+ },
+ "zima": {
+  "ime": "Zima, spopad 4-10",
+  "sirina": 1280,
+  "visina": 800,
+  "nivo": "z10",
+  "koraki": 900,
+  "kakovost": "ultra",
+  "moji": 386,
+  "sovrazniki": 107,
+  "klici": 355,
+  "trikotniki": 422775,
+  "ms": 1.16,
+  "three": "187"
+ },
+ "stres": {
+  "ime": "Kanjon, 600 + 600 tekačev (najzahtevnejše)",
+  "sirina": 1280,
+  "visina": 800,
+  "nivo": "k05",
+  "koraki": 0,
+  "kakovost": "ultra",
+  "moji": 600,
+  "sovrazniki": 600,
+  "klici": 152,
+  "trikotniki": 790721,
+  "ms": 0.96,
+  "three": "187"
+ },
+ "telefon": {
+  "ime": "Zima na telefonu 4-5",
+  "sirina": 750,
+  "visina": 1624,
+  "nivo": "z05",
+  "koraki": 700,
+  "kakovost": "ultra",
+  "moji": 230,
+  "sovrazniki": 0,
+  "klici": 264,
+  "trikotniki": 267657,
+  "ms": 0.88,
   "three": "187"
  }
 }

@@ -4814,3 +4814,14 @@ G1 iz `POPRAVKI.md`; prenova okolja (G2) še ni narejena.
 
 ## Ni bilo preverjeno
 - Pravi telefon, šibkejša grafika, dejanski FPS (brskalnik v ozadju upočasni risanje).
+
+
+# Gneča: prenova okolic (30. 12. 2026)
+
+- Vse štiri okolice so iz kode: `render/okolica.js` (tla, cesta, robniki, razporejanje, prah, dim) in po ena datoteka na temo. Tovarna in Zima imata ob stezi še modele Kenney.
+- Nova utrdba (`render/stolp.js`) in osnovni top v vseh temah. Pravila igre so nespremenjena.
+- Testi `gneca` 26/26, `gfx` 4/4. V brskalniku: vse teme na Nizki, Srednji in Ultra, padec stolpa ob zmagi, ponovno nalaganje nivoja brez rasti pomnilnika, vsi topovi iz trgovine se sestavijo.
+- Slike: `primerjave/three-187/`, serija »Po prenovi«.
+
+## Ni bilo preverjeno
+- Pravi telefon in šibkejša grafika (na Ultra 230–420 tisoč trikotnikov, stres 780 tisoč).
