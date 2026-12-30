@@ -4712,3 +4712,21 @@ Uporabnik je vse posnetke poslušal in potrdil 30. 12. 2026.
 
 ## Ni bilo preverjeno
 - Pravi telefon, TV pogled Ladjic, tekma skokov z več igralci, turnir in dirka v živo pri Motoristu.
+
+---
+
+# Gneča, Minigolf 3D, Dirka frnikol — AI zvok (30. 12. 2026, commit `e922725`)
+
+19 posnetkov v 3 zagonih, 3,6 MB. Uporabnik je vse poslušal in potrdil 30. 12. 2026.
+
+- **Gneča:** glasba za meni in igro (ob koncu nivoja utihne, v pavzi tišja), moj in sovražni velikan, padec stolpa, zmaga, poraz. V meniju novi stikali Zvok in Glasba.
+- **Minigolf 3D:** glasba, ptiči in veter ter odziv publike (hole-in-one navdušenje, pod parom aplavz, vsaj 2 nad parom ali omejitev vzdih) v `zvok.js` ovojnice; stikalo Glasba. Godot ni spremenjen.
+- **Dirka frnikol:** glasba med dirko (v zadnji tretjini 6 % hitrejša), šum tribune, navijanje, stava, cilj, zmaga, poraz; stikalo Glasba v meniju.
+- **Skupno:** `createUcinki` v `shared/glasba.js`.
+
+## Preverjanja
+- Testi `gneca frnikole minigolf glasba` in `tests/sklop-zvok.js`: vsi uspešni. Vseh testov nisem poganjal.
+- Brskalnik `?offline=1`: nivo Gneče do zmage s pavzo, cela dirka frnikol, začetek igrišča Minigolfa z odzivi publike prek mostu; učinki Gneče in Dirke izmerjeni proti sintezi, zanke skladb so celo število taktov, konzola brez napak.
+
+## Ni bilo preverjeno
+- Cel krog Minigolfa z zvokom, pravi telefon.
