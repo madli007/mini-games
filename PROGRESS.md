@@ -4935,3 +4935,8 @@ G1 iz `POPRAVKI.md`; prenova okolja (G2) še ni narejena.
 
 ## Ni bilo preverjeno
 - Pravi telefon in dirka v živo z več igralci.
+
+# 3D igre na three.js 0.187: preizkus na telefonu (30. 12. 2026)
+
+- Uporabnik je Aluminijado, Optikovo hišo, Kroglo, Rušilca, Dirko, Frnikole in Motorista preizkusil na telefonu: v redu. Nadgradnja je s tem končana (`POPRAVKI.md`, točka 4).
+- Zgornje opombe »pravi telefon« pri prenovah teh iger s tem ne veljajo več. Novi model skakalca v Skokih (G8) na telefonu še ni potrjen.
