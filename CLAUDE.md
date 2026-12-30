@@ -37,6 +37,7 @@ tools/title-font.mjs                      pisava za Č, Ć, Š, Ž v naslovih �
 tools/art.mjs                             AI grafika iger: seznam, prompti, Codex, manifest, pregled (»Grafika z AI«)
 tools/zvok.mjs                            AI zvok iger: seznam, prompti, Codex, obdelava, stiskanje, manifest (»Zvok z AI«); poslušanje: tools/zvok/pregled.html?igra=<id>
 tools/orodjarna.mjs                       Orodjarna (http://localhost:8125/): napredek testov, AI slik, Godota in simulacij v živo, poraba Codexa in Clauda ter pregled slik, zvokov, glasbe iz kode in 3D modelov po igrah; popis brez strani: tools/orodjarna/popis.mjs; nova igra z glasbo iz kode → vnos v tools/orodjarna/skladbe.js
+tools/primerjava.mjs                      strežnik za primerjavo slik pred in po spremembi izrisa (http://localhost:8126/, staro stanje iz gita; primerjave/three-187/). Stran in slike ostanejo v repoju (želja uporabnika, 30. 12. 2026): ne briši jih
 tools/lib/napredek.mjs                    zapis napredka v .napredek/ (ni v gitu); novo daljše orodje: opravilo('simulacija', 'Igra: kaj') pod uvozi
 PREGLED-GRAFIKE.md                        kje AI slike pomagajo obstoječim igram (prednostni vrstni red)
 PREGLED-ZVOKA.md                          AI zvok in glasba s Codexom: poraba, orodje, pogoji uporabe, katere igre najprej

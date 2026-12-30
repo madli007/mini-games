@@ -21,7 +21,7 @@ Splošne ideje iger so v [`PREDLOGI-IGER.md`](PREDLOGI-IGER.md).
 
 ## Skupna osnova (1 prompt, pred prvim demom 2–4)
 
-0. ⬜ **`shared/gfx/` — grafična osnova** (~1 prompt)
+0. ✅ **`shared/gfx/` — grafična osnova** (30. 12. 2026, `shared/gfx/README.md`; prvič v Gneči)
    - Nalaganje three.js (pripeta verzija), ovojnica izrisovalnika z nastavitvami kakovosti, merilec FPS, samodejno
      zniževanje kakovosti, render scale, post-procesna veriga (bloom, tonska preslikava, barvna korekcija), način posnetka.
    - Testi čiste logike (izbira kakovosti iz FPS, nastavitve). Uporabijo jo demi 2, 3, 4 in 5; demo 1 ima svoj 2D shader.

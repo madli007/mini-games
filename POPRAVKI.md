@@ -17,7 +17,7 @@ Pregled Arkane, portala in dela drugih iger ob prehodu na Opus 5.6. Tu so izbolj
 | 1 | ✅ | Meni (A1), izbira decka (A3), miza (A2) in šumniki (P1) | Arkana, hub | srednje |
 | 2 | ✅ | Učinki po elementih (A4) in glasba (prompt 103) | Arkana | srednje–veliko |
 | 3 | ✅ | Prenova huba (P4), nato meniji iger (P2) | hub, igre | srednje–veliko |
-| 4 | ⬜ | Skupna grafična osnova (G1), nato Gneča (G2) in Skoki (G3); nadgradnja three.js: »3D igre« | `shared/gfx/`, igri | veliko |
+| 4 | 🟡 | Skupna grafična osnova (G1 ✅), nato Gneča (G2) in Skoki (G3); nadgradnja three.js: »3D igre« | `shared/gfx/`, igri | veliko |
 | 5 | ⬜ | Pohod (A6) ali Senčno gledališče (`TECH-DEMOS.md`, 5) | Arkana / nova igra | veliko |
 
 Ostale točke (P3, G1a) se lahko naredijo kadarkoli.
@@ -94,7 +94,7 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
 
 ## 3D igre
 
-- ⬜ **G1. Skupna grafična osnova `shared/gfx/`** (`TECH-DEMOS.md`, točka 0) pred prenovami. Izhodišče je veriga naknadne
+- ✅ **G1. Skupna grafična osnova `shared/gfx/`** (`TECH-DEMOS.md`, točka 0) pred prenovami. Izhodišče je veriga naknadne
   obdelave v Krogli (`games/krogla/render/post.js`).
   **Različica three.js (odločitev 21. 12. 2026): postopna nadgradnja, ne vse igre hkrati.** Krogla, Rušilec, Dirka, Frnikole,
   Skoki, Gneča, Motorist, Aluminijada in Optikova hiša (9 iger; še Orodjarna in prototipa `hrckov-pohod`, `optikova-hisa`) so na
@@ -113,7 +113,7 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
 
   | Korak | Stanje | Kaj | Zakaj tu | Obseg |
   |---|:---:|---|---|---|
-  | 1 | ⬜ | `shared/gfx/` na 0.187 (G1) in Gneča s prenovo okolja (G2) | malo kode za izris, največ vidne koristi; pokaže pravo ceno nadgradnje | srednje–veliko |
+  | 1 | 🟡 | `shared/gfx/` na 0.187 (G1) in Gneča s prenovo okolja (G2). Verzija v Gneči (slike potrjene) in `shared/gfx/` narejena 30. 12. 2026; prenova okolja (G2) še ne | malo kode za izris, največ vidne koristi; pokaže pravo ceno nadgradnje | srednje–veliko |
   | 2 | ⬜ | Skoki s prenovo gozda, snega in gora (G3) | druga uporaba `shared/gfx/` (še naknadna obdelava) | srednje–veliko |
   | — | | **Odločitev:** ali je bilo vredno? Če ni, ostale igre ostanejo na 0.160 | nič drugega od tega ni odvisno | |
   | 3 | ⬜ | Aluminijada | samostojna in majhna; ob naslednjem delu na igri | majhno–srednje |
@@ -130,6 +130,7 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
     2. **Iste prizore** posnemi še dvakrat: `verzija/` takoj po menjavi verzije (brez prenove; pokaže, kaj je spremenila sama) in `po/` na koncu.
        Namizje 1280×800, vsaj en prizor tudi telefon 375×812.
     3. Slike WebP do ~150 KB, v repoju, da so na vseh računalnikih. `primerjave/three-187/index.html` jih pokaže eno ob drugi z drsnikom.
+       Orodje: `node tools/primerjava.mjs` → `primerjave/three-187/posnemi.html?igra=<id>&vir=@<commit>&v=pred|verzija|osnova|po`; prizori nove igre: `<igra>/prizori.js`.
     4. **Uporabnik primerjavo pogleda in potrdi**, preden gre korak v objavo. Če je kje slabše, se popravi ali korak razveljavi.
   - Orodjarna in prototipi: kadarkoli; prototip preide na 0.187, ko iz njega nastane igra.
 - ⬜ **G1a. Pomanjšano jedro (majhno, kadarkoli).** V importmapih `three.module.js` → `three.module.min.js` iste verzije 0.160.0:

@@ -175,7 +175,7 @@ export function debugPanel(el, o) {
     ${sliders.map(([k, n, a, b, s]) => `<label>${n}: <span data-v="${k}"></span><input type="range" min="${a}" max="${b}" step="${s}" data-k="${k}"></label>`).join('')}
     <div class="row">Hitrost igre: ${[1, 2, 4].map(v => `<button data-sp="${v}">×${v}</button>`).join('')}</div>
     <div class="row"><button data-grid>Mreža trkov</button><button data-stress>600 + 600</button></div>
-    <div class="row">Kakovost: ${['high', 'medium', 'low'].map(q => `<button data-q="${q}">${q}</button>`).join('')}</div></div>`;
+    <div class="row">Kakovost: ${['ultra', 'high', 'medium', 'low'].map(q => `<button data-q="${q}">${q}</button>`).join('')}</div></div>`;
   // na ozkem zaslonu je plošča zložena
   const body = el.querySelector('[data-body]'), fold = el.querySelector('[data-fold]');
   const setFold = f => { body.style.display = f ? 'none' : ''; fold.textContent = f ? '▸' : '▾'; };

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="sl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Primerjava: three.js 0.160 → 0.187</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0 auto;max-width:1280px;padding:16px;background:#12141c;color:#e9ebf2;font:16px/1.5 system-ui,sans-serif}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:1.8em 0 .4em}p{margin:.3em 0;color:#b4b9c8}
+.izbira{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0}select{font:inherit;padding:6px 8px;border-radius:8px}
+.par{position:relative;overflow:hidden;border-radius:10px;background:#000;touch-action:pan-y;cursor:ew-resize;--x:50%}
+.par.ozek{max-width:420px}.par img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.par img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x))}
+.par::after{content:"";position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 6px #000}
+.par b{position:absolute;top:8px;z-index:1;padding:2px 8px;border-radius:6px;background:#000a;font-size:.85rem}.par b.l{left:8px}.par b.d{right:8px}
+input[type=range]{width:100%;margin:8px 0 0}
+</style></head><body>
+<h1>Primerjava slik: three.js 0.160 → 0.187</h1>
+<p>Povleci po sliki ali premakni drsnik. Isti nivo, seme, trenutek, kamera in Visoka kakovost (»Skupna osnova« je na Ultra); brez napisov vmesnika.</p>
+<div class="izbira"><label>Igra <select id="igra"><option value="gneca">Gneča</option></select></label>
+<label>Levo <select id="levo"></select></label><label>Desno <select id="desno"></select></label></div>
+<div id="slike"></div>
+<script type="module">
+const IME = { pred: 'Pred (0.160)', verzija: 'Samo verzija (0.187)', osnova: 'Skupna osnova, Ultra (0.187)', po: 'Po prenovi' }, $ = s => document.querySelector(s);
+const ms = x => x.ms.toLocaleString('sl-SI', { minimumFractionDigits: 2 }) + ' ms';
+let P = {};
+async function nalozi() {
+  const igra = $('#igra').value; P = {};
+  for (const v in IME) { try { const r = await fetch(`${igra}/${v}/podatki.json`); if (r.ok) P[v] = await r.json(); } catch { /* te različice še ni */ } }
+  for (const [s, privzeto] of [['#levo', 'pred'], ['#desno', Object.keys(P).at(-1)]]) $(s).replaceChildren(...Object.keys(P).map(v => new Option(IME[v], v, false, v === privzeto)));
+  narisi();
+}
+function narisi() {
+  const igra = $('#igra').value, l = $('#levo').value, d = $('#desno').value;
+  $('#slike').replaceChildren(...Object.entries(P[l] || {}).filter(([id]) => P[d]?.[id]).map(([id, a]) => {
+    const b = P[d][id], el = document.createElement('section');
+    el.innerHTML = `<h2></h2><div class="par"><img alt=""><img alt=""><b class="l"></b><b class="d"></b></div><input type="range" min="0" max="100" value="50" step=".5"><p></p>`;
+    el.querySelector('h2').textContent = a.ime;
+    const par = el.querySelector('.par'), [i1, i2] = el.querySelectorAll('img'), r = el.querySelector('input');
+    par.classList.toggle('ozek', a.visina > a.sirina);
+    i1.src = `${igra}/${l}/${id}.webp`; i2.src = `${igra}/${d}/${id}.webp`; i1.alt = IME[l]; i2.alt = IME[d];
+    el.querySelector('.l').textContent = IME[l]; el.querySelector('.d').textContent = IME[d];
+    r.setAttribute('aria-label', 'Meja med slikama: ' + a.ime);
+    el.querySelector('p').textContent = `Čas izrisa: ${ms(a)} → ${ms(b)}. Tekači: ${a.moji} + ${a.sovrazniki}. Nivo ${a.nivo}, korak ${a.koraki}.`;
+    const nastavi = x => { r.value = x; par.style.setProperty('--x', x + '%'); };
+    r.oninput = () => nastavi(r.value);
+    const premik = e => { if (e.buttons) { const k = par.getBoundingClientRect(); nastavi(Math.max(0, Math.min(100, (e.clientX - k.left) / k.width * 100))); } };
+    par.onpointerdown = e => { par.setPointerCapture(e.pointerId); premik(e); }; par.onpointermove = premik;
+    return el;
+  }));
+}
+$('#igra').onchange = nalozi; $('#levo').onchange = $('#desno').onchange = narisi;
+nalozi();
+</script></body></html>

@@ -66,6 +66,7 @@ import { ustaviUroTests } from './ustavi-uro.js';
 import { sport3Tests } from './sport3.js';
 import { skoki4Tests } from './skoki4.js';
 import { krogla2Tests } from './krogla2.js';
+import { gfxTests } from './gfx.js';
 import { gnecaTests } from './gneca.js';
 import { gneca2Tests } from './gneca2.js';
 import { aluObrambaTests } from './alu-obramba.js';
@@ -1740,6 +1741,7 @@ sport3Tests(test, { eq, ok });
 krogla2Tests(test, { eq, ok });
 skoki4Tests(test, { eq, ok });
 /* ------------------------------------------------------- Gneča (tests/gneca.js) */
+gfxTests(test, { eq, ok });
 gnecaTests(test, { eq, ok });
 gneca2Tests(test, { eq, ok });
 

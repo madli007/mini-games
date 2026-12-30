@@ -1,50 +1,35 @@
 /* =====================================================================
-   GNEČA — render.js: izris s Three.js 0.160.0 (CDN, importmap kot pri
-   Krogli). Nebo in okolje za odseve uvozi iz Krogle
-   (games/krogla/render/sky.js). Tekači so InstancedMesh (render/figures.js),
+   GNEČA — render.js: izris s Three.js 0.187.0 (CDN, importmap v
+   index.html). Izrisovalnik, kakovost, nebo in obdelava slike so v
+   shared/gfx/. Tekači so InstancedMesh (render/figures.js),
    steza in predmeti v render/lane.js, delci v render/fx.js.
    Kamera 2,5D zadaj in nad topom, rahlo sledi topu; tresenje ob velikanu
    in padcu stolpa. Samodejna kakovost: ob padcu FPS manj senc, delcev in
    nižja ločljivost.
    ===================================================================== */
 import * as THREE from 'three';
-import { makeSky, envFor, sunDirection } from '../krogla/render/sky.js';
+import { makeSky, envFor, sunDirection } from '../../shared/gfx/nebo.js';
+import { Izris } from '../../shared/gfx/izris.js';
 import { B } from './balance.js';
 import { Crowd } from './render/figures.js';
 import { buildLane, Tag } from './render/lane.js';
 import { Particles, Tracers } from './render/fx.js';
 import { lookFor, SIDE } from './render/looks.js';
 
-export const QUALITY = {
-  high: { name: 'Visoka', ratio: 2, shadows: true, shadowMap: 2048, particles: 1, decor: 1 },
-  medium: { name: 'Srednja', ratio: 1.5, shadows: true, shadowMap: 1024, particles: 0.7, decor: 0.7 },
-  low: { name: 'Nizka', ratio: 1, shadows: false, shadowMap: 0, particles: 0.4, decor: 0.4 },
+/** Kar je po stopnjah lastno Gneči; ločljivost, sence in obdelava so v shared/gfx/izris.js. */
+const STOPNJE = {
+  ultra: { particles: 1, decor: 1 }, high: { particles: 1, decor: 1 }, medium: { particles: 0.7, decor: 0.7 }, low: { particles: 0.4, decor: 0.4 },
 };
-export const QUALITY_ORDER = ['high', 'medium', 'low'];
-
-/** Začetna kakovost glede na napravo. */
-export function detectQuality() {
-  try {
-    const touch = matchMedia('(pointer: coarse)').matches;
-    const cores = navigator.hardwareConcurrency || 4;
-    if (touch) return cores >= 8 ? 'medium' : 'low';
-    return cores >= 6 ? 'high' : 'medium';
-  } catch { return 'medium'; }
-}
 
 const MAX_TAGS = 16;
 
 export class Renderer {
   /**
    * @param {HTMLCanvasElement} canvas
-   * @param {{quality?:string, auto?:boolean, shake?:boolean}} [o]
+   * @param {{quality?:string, shake?:boolean}} [o]
    */
-  constructor(canvas, { quality = 'medium', auto = true, shake = true } = {}) {
+  constructor(canvas, { quality = 'auto', shake = true } = {}) {
     this.canvas = canvas;
-    this.gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
-    this.gl.outputColorSpace = THREE.SRGBColorSpace;
-    this.gl.toneMapping = THREE.ACESFilmicToneMapping;
-    this.gl.shadowMap.type = THREE.PCFSoftShadowMap;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(55, 1, 0.1, 500);
     this.hemi = new THREE.HemisphereLight('#ffffff', '#806040', 0.9);
@@ -53,47 +38,33 @@ export class Renderer {
     this.scene.add(this.hemi, this.sun, this.sun.target);
     this.particles = new Particles(this.scene, 600);
     this.tracers = new Tracers(this.scene);
-    this.auto = auto; this.shakeOn = shake;
+    this.shakeOn = shake;
     this.cam = { x: 0, shake: 0 };
-    this.fps = { frames: 0, t: 0, value: 60, low: 0 };
     this.time = 0;
     this.gridLines = null;
-    this.qualityKey = QUALITY[quality] ? quality : 'medium';
-    this.q = QUALITY[this.qualityKey];
-    this.onQuality = null;
-    this.resize();
+    this.izris = new Izris(canvas, {
+      scena: this.scene, kamera: this.camera, sonce: this.sun, kakovost: quality, stopnje: STOPNJE,
+      obSpremembi: () => this._kakovost(),
+      obVelikosti: (w, h) => { this.portrait = w / h < 0.9; this.camera.fov = this.portrait ? 62 : 48; },
+    });
   }
 
   /* -------------------------------------------------------- kakovost */
 
-  setQuality(k) {
-    if (!QUALITY[k]) return;
-    this.qualityKey = k; this.q = QUALITY[k];
-    this.gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.q.ratio));
-    this.gl.shadowMap.enabled = this.q.shadows;
-    this.sun.castShadow = this.q.shadows;
-    if (this.q.shadows) {
-      this.sun.shadow.map?.dispose(); this.sun.shadow.map = null;
-      this.sun.shadow.mapSize.set(this.q.shadowMap, this.q.shadowMap);
-    }
-    this.particles.scale = this.q.particles;
-    this.me?.setShadows(this.q.shadows); this.en?.setShadows(this.q.shadows);
-    // materiali s sencami se morajo prevesti na novo
-    this.scene.traverse(o => { if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.needsUpdate = true; }); } });
-    this.resize();
-    this.onQuality?.(k);
+  get gl() { return this.izris.gl; }
+  get q() { return this.izris.q; }
+  get qualityKey() { return this.izris.kakovost; }
+
+  /** @param {string} k stopnja ali 'auto' */
+  setQuality(k) { this.izris.nastaviKakovost(k); }
+
+  _kakovost() {
+    const q = this.izris?.q; if (!q) return;
+    this.particles.scale = q.particles;
+    this.me?.setShadows(q.shadows); this.en?.setShadows(q.shadows);
   }
 
-  resize() {
-    const r = this.canvas.getBoundingClientRect();
-    const w = Math.max(1, r.width | 0), h = Math.max(1, r.height | 0);
-    this.gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.q.ratio));
-    this.gl.setSize(w, h, false);
-    this.camera.aspect = w / h;
-    this.portrait = w / h < 0.9;
-    this.camera.fov = this.portrait ? 62 : 48;
-    this.camera.updateProjectionMatrix();
-  }
+  resize() { this.izris.velikost(); }
 
   /* -------------------------------------------------------- nivo */
 
@@ -101,7 +72,7 @@ export class Renderer {
   load(st, gear = {}) {
     this.clear();
     const L = st.L, look = this.look = lookFor(L.theme);
-    this.gl.toneMappingExposure = look.exposure;
+    this.izris.nastaviVidez(look.obdelava, look.exposure);
     this.scene.environment = envFor(this.gl, look);
     this.gl.setClearColor(look.fog[0]);
     this.scene.fog = new THREE.FogExp2(look.fog[0], look.fog[1]);
@@ -124,7 +95,7 @@ export class Renderer {
     this.tags = [];
     for (let k = 0; k < MAX_TAGS; k++) { const t = new Tag(this.scene, { scale: 0.5 }); t.sp.visible = false; this.tags.push(t); }
     this.cam.x = st.cannon.x; this.cam.shake = 0;
-    this.setQuality(this.qualityKey);
+    this.izris.osvezi();
     if (this.gridLines) this.showGrid(true, st);
   }
 
@@ -202,8 +173,9 @@ export class Renderer {
     }
     for (; k < MAX_TAGS; k++) this.tags[k].sp.visible = false;
     this._camera(st, dt);
-    this.gl.render(this.scene, this.camera);
-    this._fps(dt);
+    // z obdelavo se megla meša v linearnem HDR in je pri isti gostoti precej močnejša
+    this.scene.fog.density = this.look.fog[1] * (this.izris.obdelava ? 0.5 : 1);
+    this.izris.slicica(dt);
   }
 
   _camera(st, dt) {
@@ -220,26 +192,7 @@ export class Renderer {
     this.camera.lookAt(this.cam.x * 0.25, 0, lookZ);
   }
 
-  _fps(dt) {
-    const f = this.fps;
-    f.frames++; f.t += dt;
-    if (f.t < 1) return;
-    f.value = f.frames / f.t;
-    f.frames = 0; f.t = 0;
-    if (!this.auto) return;
-    // dve zaporedni sekundi pod 45 FPS → nižja kakovost
-    if (f.value < 45) f.low++; else f.low = 0;
-    if (f.low >= 2) {
-      f.low = 0;
-      const i = QUALITY_ORDER.indexOf(this.qualityKey);
-      if (i < QUALITY_ORDER.length - 1) this.setQuality(QUALITY_ORDER[i + 1]);
-    }
-  }
+  info() { return this.izris.info(); }
 
-  info() {
-    const i = this.gl.info;
-    return { calls: i.render.calls, tris: i.render.triangles, q: this.qualityKey, fps: Math.round(this.fps.value) };
-  }
-
-  dispose() { this.clear(); this.particles.dispose(); this.tracers.dispose(); this.gl.dispose(); }
+  dispose() { this.clear(); this.particles.dispose(); this.tracers.dispose(); this.izris.dispose(); }
 }

@@ -12,6 +12,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["tools/orodjarna.mjs"],
       "port": 8125
+    },
+    {
+      "name": "primerjava",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/primerjava.mjs"],
+      "port": 8126
     }
   ]
 }

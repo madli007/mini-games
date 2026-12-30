@@ -1,0 +1,26 @@
+# Skupna grafična osnova (`shared/gfx/`)
+
+Za 3D igre na **`three@0.187.0`** (WebGL; importmap kot v `games/gneca/index.html`). Igre na 0.160.0 je ne uporabljajo, dokler ne preidejo
+(`POPRAVKI.md`, »3D igre«). Vzorec uporabe: `games/gneca/render.js`.
+
+| Datoteka | Kaj |
+|---|---|
+| `izris.js` | `Izris`: WebGLRenderer, stopnje kakovosti, velikost, sence, samodejno zniževanje, posnetek slike |
+| `kakovost.js` | `STOPNJE`, `IMENA`, začetna izbira po napravi, merilec FPS (čista logika brez three.js, testi `tests/gfx.js`) |
+| `obdelava.js` | `Obdelava`: HDR z MSAA → sij → barve in vinjeta → tonska preslikava. Naloži se šele na stopnji, ki jo rabi |
+| `nebo.js` | proceduralno nebo in okolje za odseve: `makeSky`, `envFor`, `sunDirection` |
+
+```js
+const izris = new Izris(canvas, { scena, kamera, sonce, kakovost: 'auto', stopnje: { low: { delci: 0.4 } } });
+await izris.pripravljen;                 // obdelava je naložena
+izris.nastaviVidez({ sij: [0.2, 0.5, 1.15], nasicenost: 1.08, vinjeta: 0.2 }, 1.0);
+izris.osvezi();                          // po menjavi prizora (sence na novih materialih)
+izris.slicica(dt);                       // dt = 0 med pavzo
+```
+
+- **Stopnje:** Ultra ima naknadno obdelavo, Visoka je enaka brez nje, Srednja manjše sence in ločljivost, Nizka brez senc. `izris.q` so
+  nastavitve trenutne stopnje, skupaj z lastnimi nastavitvami igre.
+- **`'auto'`** začne po napravi (telefon največ Srednja) in po dveh sekundah pod 45 FPS preklopi stopnjo nižje. Ročna izbira se ne spreminja.
+- **Megla z obdelavo:** meša se v linearnem HDR in je precej močnejša; gostoto približno prepolovi, ko je `izris.obdelava` vklopljena.
+- **Prag sija** je v HDR: svetle površine (sneg) presežejo 1, zato naj bo prag tam višji (Zima v Gneči: 1,5).
+- **AO ni vključen:** `GTAOPass` je v three.js 0.188 odstranjen.

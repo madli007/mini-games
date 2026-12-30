@@ -17,6 +17,7 @@ import { paramsFor, newProgress, sanitizeProgress, newerProgress, buyUpgrade, re
 import { opremaIz } from './oprema.js';
 import { Input } from './input.js';
 import { Audio } from './audio.js';
+import { STOPNJE, IMENA } from '../../shared/gfx/kakovost.js';
 import { renderMenu, levelName, Hud, debugPanel, resultHtml, ACH } from './ui-game.js';
 
 const GAME = 'gneca';
@@ -68,7 +69,6 @@ await loadProgress();
 const audio = new Audio();
 let quality = S.load('gneca:quality', 'auto');
 let renderer = null;   // ustvari se ob prvi igri (Three.js se naloži šele takrat)
-let R = null;          // modul render.js
 
 addEventListener('pointerdown', () => audio.unlock(), { passive: true });
 addEventListener('keydown', () => audio.unlock(), { passive: true });
@@ -82,7 +82,7 @@ async function showMenu() {
   document.body.classList.remove('gn-playing');
   const seed = hub.dailySeed();
   const ach = new Set((await hub.getAchievements()).map(a => a.key));
-  const QUAL = { high: { name: 'Visoka' }, medium: { name: 'Srednja' }, low: { name: 'Nizka' } };
+  const QUAL = Object.fromEntries(STOPNJE.map(k => [k, { name: IMENA[k] }]));
   renderMenu($('#menu'), { sets, prog, daily: { seed, played: prog.daily[seed] || null }, ach, quality, qualities: QUAL, zvok: !audio.muted, glasba: audio.glasba }, {
     play: id => { audio.unlock(); startLevel(allLevels.find(L => L.id === id)); },
     daily: () => { audio.unlock(); startLevel(dailyLevel(seed), { daily: true }); },
@@ -94,18 +94,13 @@ async function showMenu() {
     setAuto: v => { prog = { ...prog, autoGiant: v, rev: prog.rev + 1 }; saveProgress(); },
     setZvok: v => { audio.setMuted(!v); syncMute(); },
     setGlasba: v => audio.setGlasba(v),
-    setQuality: v => { quality = v; S.save('gneca:quality', v); if (renderer) applyQuality(); },
+    setQuality: v => { quality = v; S.save('gneca:quality', v); renderer?.setQuality(v); },
   });
   ui.leaderboard($('#board'), {
     title: 'Dnevna lestvica', format: s => s.toLocaleString('sl-SI') + ' točk',
     tabs: [{ label: 'Danes', seed }, { label: 'Teden', period: 'week' }, { label: 'Vseh časov' }],
   });
   window.scrollTo({ top: 0 });
-}
-
-function applyQuality() {
-  if (quality === 'auto') { renderer.auto = true; renderer.setQuality(R.detectQuality()); }
-  else { renderer.auto = false; renderer.setQuality(quality); }
 }
 
 /* ===================================================================== */
@@ -138,9 +133,9 @@ window.addEventListener('resize', () => renderer?.resize());
 
 async function ensureRenderer() {
   if (renderer) return;
-  R = await import('./render.js');
-  const q = quality === 'auto' ? R.detectQuality() : quality;
-  renderer = new R.Renderer($('#cv'), { quality: q, auto: quality === 'auto' });
+  const { Renderer } = await import('./render.js');
+  renderer = new Renderer($('#cv'), { quality });
+  await renderer.izris.pripravljen;   // obdelava slike je naložena, da se videz med igro ne zamenja
 }
 
 /**
@@ -172,7 +167,7 @@ async function startLevel(level, { daily = false } = {}) {
     dbg = debugPanel($('#debug'), {
       get: () => run?.st, speed, quality: () => renderer.qualityKey,
       onGrid: on => renderer.showGrid(on, run?.st),
-      onQuality: q => { renderer.auto = false; renderer.setQuality(q); },
+      onQuality: q => renderer.setQuality(q),
       onStress: () => stress(),
     });
     $('#fps').classList.remove('mg-hidden');

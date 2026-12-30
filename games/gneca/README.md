@@ -5,7 +5,7 @@ se spopadejo s **sovražno hordo** in podrejo **sovražni stolp** na vrhu steze.
 sklopih (Puščava, Kanjon, Tovarna, Zima; zadnji trije s šefom), topovi in kostumi v trgovini, **delavnica** z nadgradnjami in **dnevni nivo** s fiksnimi nadgradnjami.
 
 - Prompt: [`prompts/40-gneca.md`](../../prompts/40-gneca.md) (1. del), [`prompts/44-gneca-dvoboj.md`](../../prompts/44-gneca-dvoboj.md) (Tovarna, Zima, trgovina). Igra je za enega igralca.
-- Three.js **0.160.0** (importmap kot Krogla). Nebo in okolje za odseve uvozi iz `../krogla/render/sky.js`.
+- Three.js **0.187.0** (importmap v `index.html`; Krogla je še na 0.160.0). Nebo in okolje za odseve ter izrisovalnik s kakovostjo uvozi iz `shared/gfx/` (`shared/gfx/README.md`). Naknadna obdelava teče na stopnji Ultra.
 
 **Zvok:** `audio.js` predvaja AI posnetke iz `sounds/` (seznam `zvok/zvok.config.js`, orodje `tools/zvok.mjs`): glasbo za meni in igro ter velikana, padec stolpa,
 zmago in poraz; brez njih sintezo (glasbe takrat ni). Strel, »pop« in udarec so vedno iz kode in zelo tihi, zato je glasba med igro tišja.
@@ -13,7 +13,7 @@ zmago in poraz; brez njih sintezo (glasbe takrat ni). Strel, »pop« in udarec s
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (22 modulov, 3439 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (22 modulov, 3387 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs gneca`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -23,7 +23,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (22 modulov, 3439 vrstic). Preberi to,
 | `balance.js` | 90 | vse številke igre na enem mestu (brez DOM-a). | `B`, `runnerRadius` |
 | `daily.js` | 94 | dnevni nivo iz seeda (čista logika). | `DAILY`, `dailyLevel` |
 | `elements.js` | 39 | ritem elementov sklopov Tovarna in Zima kot čiste funkcije časa (trak, stiskalnica, snežna kepa, vrata z urnikom in menjavo). | `beltPush`, `pressAt`, `ballAt`, `gateOpen`, `swapIndex` |
-| `game.js` | 375 | vstop. Hub (profil, XP, dosežki, lestvica, naloge), napredek (zobniki, nadgradnje, zvezdice: shared/storage.js + hub.writeSave → Supabase tabela … | — |
+| `game.js` | 370 | vstop. Hub (profil, XP, dosežki, lestvica, naloge), napredek (zobniki, nadgradnje, zvezdice: shared/storage.js + hub.writeSave → Supabase tabela … | — |
 | `grid.js` | 63 | prostorska mreža (celice cell × cell) za iskanje sosedov. | `Grid` |
 | `input.js` | 90 | vnos → { tx, fire, giant } za sim.step. | `Input` |
 | `level.js` | 157 | nalaganje, privzete vrednosti in validacija nivoja (JSON v games/gneca/levels/). | `OPS`, `OP_LABEL`, `OBSTACLES`, `THEMES`, `MAX_GATES`, `gateLabel` … (+5) |
@@ -32,16 +32,16 @@ Ustvarjeno iz komentarjev na vrhu modulov (22 modulov, 3439 vrstic). Preberi to,
 | `render/figures.js` | 98 | lik tekača (telo kot kapsula, oči) kot InstancedMesh za vse tekače ene strani. | `Crowd` |
 | `render/fx.js` | 90 | delci (»puf« ob spopadu, iskrice ob množenju, razbitine stolpa) kot en InstancedMesh in kratki sledi strelov stolpičev (LineSegments). | `Particles`, `Tracers` |
 | `render/lane.js` | 323 | steza, okolica, top, sovražni stolp, vrata (prosojne plošče z napisom iz canvas teksture), ovire in stolpiči. | `labelTexture`, `Tag`, `buildLane` |
-| `render/looks.js` | 44 | videz tem (nebo za krogla/render/sky.js, svetloba, barve steze in okolice). | `SIDE`, `LOOKS`, `lookFor` |
+| `render/looks.js` | 44 | videz tem (nebo za shared/gfx/nebo.js, svetloba, naknadna obdelava na Ultra, barve steze in okolice). | `SIDE`, `LOOKS`, `lookFor` |
 | `render/skins.js` | 96 | 3D oblike opreme iz trgovine (pokrivala in oči tekačev kot ena geometrija z barvami oglišč, oblike topa) ter ledena krona ledenih velikanov. | `hatGeometry`, `iceCrown`, `eyesGeometry`, `buildCannon` |
 | `render/stroji.js` | 116 | izris elementov Tovarne in Zime (tekoči trak, stiskalnica, led, snežna kepa) in dodatki na vratih (semafor vrat z urnikom, ledeni ovoj). | `isMachine`, `buildMachine`, `gateExtras` |
-| `render.js` | 246 | izris s Three.js 0.160.0 (CDN, importmap kot pri Krogli). | `QUALITY`, `QUALITY_ORDER`, `detectQuality`, `Renderer` |
+| `render.js` | 199 | izris s Three.js 0.187.0 (CDN, importmap v index.html). | `Renderer` |
 | `score.js` | 53 | točke in zvezdice nivoja (čista logika). | `scoreOf`, `starsOf`, `resultOf`, `gearsFor` |
 | `sim.js` | 658 | deterministična 2D simulacija (x, z), fiksen korak 60 Hz, brez DOM-a in brez Three.js. | `defaultParams`, `createState`, `step`, `hashState`, `timeLeft`, `addUnit` … (+3) |
 | `ui-game.js` | 225 | meni (zemljevid sklopov z zvezdicami, delavnica, dnevni nivo, lestvica, dosežki), HUD med igro, debug drsniki in povzetek ob koncu. | `ACH`, `renderMenu`, `levelName`, `Hud`, `debugPanel`, `resultHtml` |
 | `upgrades.js` | 100 | nadgradnje delavnice (cene in učinek na parametre simulacije) in napredek igralca (zvezdice, zobniki). | `UPGRADES`, `MAX_UPGRADES`, `NO_UPGRADES`, `upgradeCost`, `paramsFor`, `newProgress` … (+5) |
 
-**Podatki:** `levels/` (41 JSON), `zvok/` (2 JSON).
+**Podatki:** `levels/` (41 JSON), `zvok/` (3 JSON).
 **Testi:** `tests/gneca.js`, `tests/gneca2.js` (`node tests/run-node.mjs gneca`).
 **Orodja:** `tools/gneca-tune.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->

@@ -4796,3 +4796,21 @@ Uporabnik je vse posnetke poslušal in potrdil 30. 12. 2026.
 
 ## Ni bilo preverjeno
 - Igranje na pravem strežniku, konec brezplačnih vrtljajev s fanfaro, pravi telefon.
+
+---
+
+# Gneča na three.js 0.187 in skupna grafična osnova (30. 12. 2026)
+
+G1 iz `POPRAVKI.md`; prenova okolja (G2) še ni narejena.
+
+- **Gneča** je na `three@0.187.0`. Uporabnik je primerjavo pred in po menjavi verzije potrdil.
+- **`shared/gfx/`**: izrisovalnik s stopnjami kakovosti, merilec FPS s samodejnim zniževanjem, nebo, naknadna obdelava. Brez AO (0.188 odstrani `GTAOPass`).
+- **Nova stopnja Ultra** v Gneči: sij, živahnejše barve, vinjeta. Visoka je enaka kot prej. »Samodejno« začne na Ultra pri 12 ali več nitih procesorja.
+- **`tools/primerjava.mjs`** in `primerjave/three-187/`: ponovljivi posnetki in stran z drsnikom; ostaneta v repoju.
+
+## Preverjanja
+- Testi `gfx` 4/4, `gneca` 26/26. Vseh testov nisem poganjal.
+- Brskalnik `?offline=1`: vse štiri stopnje, samodejno zniževanje, hiter preklop, posnetek slike, 7 prizorov primerjave; brez napak izrisa.
+
+## Ni bilo preverjeno
+- Pravi telefon, šibkejša grafika, dejanski FPS (brskalnik v ozadju upočasni risanje).

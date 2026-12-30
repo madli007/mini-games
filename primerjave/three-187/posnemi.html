@@ -1,0 +1,31 @@
+<!doctype html><html lang="sl"><meta charset="utf-8"><title>Posnemi prizore</title>
+<style>body{font:15px system-ui;margin:16px;background:#14161f;color:#eee}iframe{border:0;transform-origin:0 0;transform:scale(.5)}pre{white-space:pre-wrap}</style>
+<h1>Posnemi prizore</h1><p>?igra=gneca&amp;vir=@HEAD&amp;v=pred (vir prazen = delovna mapa; v = pred, verzija ali po; kakovost=ultra)</p><pre id="log">Teče …</pre><div id="okvir"></div>
+<script type="module">
+const q = new URLSearchParams(location.search), igra = q.get('igra') || 'gneca', v = q.get('v'), vir = q.get('vir') || '';
+const M = await import(`./${igra}/prizori.js`), log = document.querySelector('#log'), pocakaj = ms => new Promise(r => setTimeout(r, ms));
+const put = (pot, telo) => fetch(`/shrani/three-187/${igra}/${v}/${pot}`, { method: 'PUT', body: telo }).then(r => { if (!r.ok) throw Error('shranjevanje ' + r.status); });
+const izid = {};
+try {
+  if (!/^(pred|verzija|osnova|po)$/.test(v || '')) throw Error('manjka v=pred|verzija|po');
+  for (const p of M.PRIZORI) {
+    const f = document.createElement('iframe'); f.width = p.w || 1280; f.height = p.h || 800;
+    f.src = `/${vir ? vir + '/' : ''}${M.url(p)}`; document.querySelector('#okvir').replaceChildren(f);
+    let w; for (let k = 0; ; k++) { await pocakaj(100); w = f.contentWindow; if (M.pripravljen(w)) break;
+      // prvi zagon offline vpraša za profil: igraj kot gost
+      [...(w.document?.querySelectorAll("button") || [])].find(b => /igraj kot gost/i.test(b.textContent))?.click(); if (k > 200) throw Error(p.id + ': igra se ni naložila'); }
+    const S = await M.postavi(w, p, q.get('kakovost')), px = new Uint8Array(4), beri = () => S.gl.readPixels(0, 0, 1, 1, S.gl.RGBA, S.gl.UNSIGNED_BYTE, px);
+    // čas izrisa: mediana petih meritev po 60 sličic (readPixels počaka grafiko)
+    const casi = []; S.narisi(); beri();
+    for (let m = 0; m < 5; m++) { const t = performance.now(); for (let k = 0; k < 60; k++) S.narisi(); beri(); casi.push((performance.now() - t) / 60); }
+    S.narisi();
+    const slika = kak => new Promise(r => { S.narisi(); S.canvas.toBlob(r, 'image/webp', kak); });
+    let b; for (const kak of [.92, .85, .75, .6]) { b = await slika(kak); if (b.size < 150e3) break; }
+    await put(p.id + '.webp', b);
+    izid[p.id] = { ime: p.ime, sirina: S.canvas.width, visina: S.canvas.height, ...S.opis, ms: +casi.sort((a, b) => a - b)[2].toFixed(2), three: w.__THREE__ };
+    log.textContent = JSON.stringify(izid, null, 1);
+  }
+  await put('podatki.json', JSON.stringify(izid, null, 1));
+  document.querySelector('#okvir').replaceChildren(); log.textContent += '\nKONČANO';
+} catch (e) { log.textContent += '\nNAPAKA ' + e.message + '\n' + e.stack; }
+</script></html>
