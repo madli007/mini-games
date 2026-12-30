@@ -1,7 +1,12 @@
 /* =====================================================================
-   MOTORIST — sound.js: sintetiziran motor in drsanje ter vzorci Kenney (CC0, sounds/).
-   Če se vzorec ne naloži, ostane sintetičen nadomestek.
+   MOTORIST — sound.js: sintetiziran motor in drsanje, vzorci Kenney (CC0, sounds/) in posneta glasba po temah (glasba.js).
+   Če se vzorec ne naloži, ostane sintetičen nadomestek; brez posnetka glasbe je tišina.
    ===================================================================== */
+import { createSkladbe } from '../../shared/glasba.js';
+import { skladbaZa } from './glasba.js';
+import { POSNETKI } from './sounds/index.js';
+
+const GLASBA = 0.55;                                  // −27 LUFS: 6–8 dB pod motorjem ob plinu, 5 dB nad prostim tekom, pod vsemi učinki (izmerjeno)
 const FILES = ['land', 'crash', 'metal', 'boom', 'crack', 'checkpoint', 'click', 'finish', 'gold'];
 const SYNTH = {
   land: [[90, 0.16, 'sine', 0.5]], crash: [[70, 0.3, 'square', 0.3], [150, 0.2, 'sawtooth', 0.2]], metal: [[900, 0.15, 'square', 0.12]],
@@ -10,13 +15,17 @@ const SYNTH = {
 };
 
 export class Sound {
-  constructor() { this.ctx = null; this.on = true; this.buf = {}; this.last = {}; }
+  constructor() { this.ctx = null; this.on = true; this.music = true; this.song = null; this.buf = {}; this.last = {}; }
   /** Ob prvi interakciji uporabnika. */
   unlock() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return; }
     try {
       const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
       this.master = c.createGain(); this.master.gain.value = this.on ? 0.8 : 0; this.master.connect(c.destination);
+      const mus = c.createGain(); mus.gain.value = GLASBA; mus.connect(this.master);
+      this.rec = createSkladbe({ ac: c, izhod: mus, seznam: POSNETKI, mapa: new URL('./sounds/', import.meta.url) });
+      this.rec.vklopi(this.on && this.music);
+      if (this.song) this.rec.igraj(this.song);
       const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const loop = (f, type, q) => { const s = c.createBufferSource(); s.buffer = b; s.loop = true; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(fl).connect(g).connect(this.master); s.start(0, Math.random()); return { f: fl, g }; };
@@ -32,7 +41,13 @@ export class Sound {
       for (const n of FILES) fetch(new URL(`./sounds/${n}.ogg`, import.meta.url)).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then(a => c.decodeAudioData(a)).then(q => { this.buf[n] = q; }).catch(() => {});
     } catch { this.ctx = null; }
   }
-  set(on) { this.on = on; if (this.ctx) this.master.gain.setTargetAtTime(on ? 0.8 : 0, this.ctx.currentTime, 0.03); }
+  set(on) { this.on = on; if (this.ctx) this.master.gain.setTargetAtTime(on ? 0.8 : 0, this.ctx.currentTime, 0.03); this.rec?.vklopi(on && this.music); }
+  /** Stikalo glasbe; učinki in motor ostanejo. */
+  setMusic(on) { this.music = on; this.rec?.vklopi(this.on && on); }
+  /** Skladba proge; ista teče naprej, null = glasba utihne. */
+  playMusic(track) { this.song = track ? skladbaZa(track) : null; if (this.song) this.rec?.igraj(this.song); else this.rec?.ustavi(); }
+  /** Pavza: glasba je tišja. */
+  duck(on) { this.rec?.nastavi({ tiho: on }); }
 
   /** Motor: vrtljaji 0…1, plin, zdrs; kliči vsako sličico. */
   engine(rpm, throttle, scrape = 0) {

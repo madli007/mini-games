@@ -38,7 +38,7 @@ export async function open(track, { from = -1, onFinish = null, onClose = null }
   try { view ||= new View($('#cv3'), { quality: set.quality && set.quality !== 'auto' ? set.quality : detectQuality(), shake: set.shake !== false }); }
   catch (e) { $('#drive').classList.add('mg-hidden'); throw e; }
   view.load(track); view.resize();
-  sound.on = set.sound !== false; sound.unlock();
+  sound.on = set.sound !== false; sound.setMusic(set.music !== false); sound.unlock(); sound.playMusic(track);
   $('#drive').classList.toggle('mo-touchon', TOUCH);
   st = { track, from, planck, onFinish, onClose, raf: 0 };
   input.on = true;
@@ -55,7 +55,7 @@ export function close() {
   if (!st) return;
   cancelAnimationFrame(st.raf);
   const cb = st.onClose;
-  st = null; input.on = false; input.clear(); sound.quiet();
+  st = null; input.on = false; input.clear(); sound.quiet(); sound.playMusic(null);
   $('#drive').classList.add('mg-hidden');
   cb?.();
 }

@@ -38,7 +38,7 @@ const FAST = BOT ? Math.max(1, Math.min(8, parseInt(QS.get('fast') || '1', 10) |
 const TOUCH = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 1;
 const DEV_ID = 'poligon';
 
-const settings = Object.assign({ sound: true, shake: true, quality: 'auto', ghost: 'mine', tilt: false, fps: false, touch: 'auto', hints: true }, S.load('motorist:settings', {}));
+const settings = Object.assign({ sound: true, music: true, shake: true, quality: 'auto', ghost: 'mine', tilt: false, fps: false, touch: 'auto', hints: true }, S.load('motorist:settings', {}));
 const saveSettings = () => S.save('motorist:settings', settings);
 
 /* ------------------------------------------------------------ stanje */
@@ -75,7 +75,7 @@ async function boot() {
   }
   best = S.load(uk('best'), {}); medals = S.load(uk('medals'), {}); clean = S.load(uk('clean'), {});
   try { myAch = new Set((await hub.getAchievements()).map(a => a.key)); } catch { /* offline */ }
-  sound.on = settings.sound;
+  sound.on = settings.sound; sound.music = settings.music;
   if (DEBUG) {
     const { Debug } = await import('./debug.js');
     debug = new Debug(cfg => { devCfg = cfg; if (play) Object.assign(play.run.P, debug?.cfg || cfg || {}); });
@@ -220,7 +220,7 @@ function bindTrack(id) {
 function settingsHtml() {
   const c = (k, n) => `<label><span>${n}</span><input type="checkbox" data-s="${k}" ${settings[k] ? 'checked' : ''}></label>`;
   return `<button class="mg-btn mg-btn--small" data-act="back">← Proge</button><div class="mg-card mo-settings" style="margin-top:12px;max-width:520px"><h2>Nastavitve</h2>
-    ${c('sound', 'Zvok')}${c('shake', 'Tresenje kamere')}${c('hints', 'Namigi ob vožnji')}${c('fps', 'Pokaži število sličic (FPS)')}
+    ${c('sound', 'Zvok')}${c('music', 'Glasba med vožnjo')}${c('shake', 'Tresenje kamere')}${c('hints', 'Namigi ob vožnji')}${c('fps', 'Pokaži število sličic (FPS)')}
     <label><span>Kakovost slike</span><select class="mg-input" data-s="quality" style="width:auto">${[['auto', 'Samodejno'], ['ultra', 'Ultra'], ['high', 'Visoka'], ['medium', 'Srednja'], ['low', 'Nizka']].map(([k, n]) => `<option value="${k}" ${settings.quality === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <label><span>Gumbi na zaslonu</span><select class="mg-input" data-s="touch" style="width:auto">${[['auto', 'Samodejno'], ['on', 'Vedno'], ['off', 'Nikoli']].map(([k, n]) => `<option value="${k}" ${settings.touch === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <label><span>Nagibanje telefona namesto gumbov za nagib</span><input type="checkbox" data-s="tilt" ${settings.tilt ? 'checked' : ''}></label>
@@ -239,6 +239,7 @@ function bindSettings() {
     } else if (k === 'tilt' && input) input.tilt.on = false;
     if (k === 'quality' && view) { view.dispose(); view = null; const c = $('#cv'), n = c.cloneNode(false); c.replaceWith(n); }
     if (k === 'sound') sound.set(settings.sound);
+    if (k === 'music') sound.setMusic(settings.music);
     saveSettings();
   };
 }
@@ -247,11 +248,14 @@ function bindSettings() {
 /*  Vožnja                                                               */
 /* ===================================================================== */
 
+function soundButtons() { $('#btnMute').textContent = settings.sound ? '🔊' : '🔇'; $('#btnMusic').setAttribute('aria-pressed', String(settings.music)); }
+
 function ensureInput() {
   if (input) return;
   input = new Input({ buttons: [...document.querySelectorAll('[data-in]')], onAction: action });
   $('#btnPause').onclick = () => action('pause');
-  $('#btnMute').onclick = () => { settings.sound = !settings.sound; saveSettings(); sound.set(settings.sound); $('#btnMute').textContent = settings.sound ? '🔊' : '🔇'; };
+  $('#btnMute').onclick = () => { settings.sound = !settings.sound; saveSettings(); sound.set(settings.sound); soundButtons(); };
+  $('#btnMusic').onclick = () => { settings.music = !settings.music; saveSettings(); sound.setMusic(settings.music); soundButtons(); };
   $('#btnR').addEventListener('pointerdown', e => { e.preventDefault(); action('reset'); });
   addEventListener('resize', () => view && play && view.resize());
   document.addEventListener('visibilitychange', () => { if (document.hidden && play?.state === 'ride' && play.mode.kind !== 'race') pause(); });
@@ -278,10 +282,11 @@ async function loadGhost(p) {
 const startTrack = id => startRide(trackById(id), { kind: 'official' });
 /** mode: { kind: 'official' | 'community' | 'custom' | 'daily', row?, key?, day?, first?, week?, back: [pogled, id] } */
 async function startRide(track, mode) {
-  stopPlay();
+  stopPlay(true);
   $('#loader').classList.remove('mg-hidden');
   await new Promise(r => setTimeout(r, 30));
   try { planck ||= await loadPlanck(); } catch {
+    sound.playMusic(null);
     $('#loader').classList.add('mg-hidden');
     ui.toast('Fizikalne knjižnice ni bilo mogoče naložiti. Preveri povezavo in poskusi znova.', { icon: '⚠️' });
     return;
@@ -300,18 +305,20 @@ async function startRide(track, mode) {
     view.resize();
   } catch (e) {
     console.error(e);
+    sound.playMusic(null);
     $('#loader').classList.add('mg-hidden'); $('#play').classList.add('mg-hidden'); document.body.style.overflow = '';
     ui.toast('Igra potrebuje WebGL. Vklopi strojno pospeševanje ali poskusi drug brskalnik.', { icon: '⚠️' });
     return;
   }
   $('#play').classList.toggle('mo-touchon', settings.touch === 'on' || (settings.touch === 'auto' && TOUCH));
-  $('#btnMute').textContent = settings.sound ? '🔊' : '🔇';
+  soundButtons();
   $('#hTrack').textContent = track.name;
   $('#play').classList.remove('mo-live', 'mo-tv');
   const ghostKey = (mode.kind === 'official' || mode.kind === 'cup') && track.id !== DEV_ID ? track.id : mode.kind === 'community' ? R.customSeed(mode.row.id) : null;
   $('#hCup').classList.toggle('mg-hidden', mode.kind !== 'cup');
   play = { track, mode, ghostKey, state: 'ride', raf: 0, last: 0, slow: 0, fpsT: 0, fpsN: 0, ghost: null };
   newRun();
+  sound.playMusic(track); sound.duck(false);
   loadGhost(play);
   if (settings.tilt) { input.calibrate(); input.tilt.on ||= true; }
   input.clear(); input.on = true;
@@ -326,7 +333,7 @@ function newRun() {
   p.rec = new BikeRecorder(); p.codes = []; p.acc = 0; p.waiting = true; p.falls = 0; p.splitT = 0; p.done = 0; p.inp = { throttle: 0, brake: 0, lean: 0 }; p.lastV = 0;
   p.botCodes = BOT && p.track.route ? decodeRoute(p.track.route) : null;
   p.forks = p.track.forks?.length ? new ForkTracker(p.track) : null;
-  p.state = 'ride'; p.last = 0;
+  p.state = 'ride'; p.last = 0; sound.duck(false);
   view.cam.init = false;
   if (p.ghost) view.setGhost(p.ghost);
   $('#hSplit').textContent = '';
@@ -357,7 +364,7 @@ const firstTry = () => play?.mode.kind === 'daily' && play.mode.first && !play.w
 const goBack = p => (p.mode.back ? showMenu(...p.mode.back) : showMenu('track', p.track.id));
 
 function pause() {
-  play.state = 'pause'; sound.quiet(); input.clear();
+  play.state = 'pause'; sound.quiet(); sound.duck(true); input.clear();
   const o = $('#overlay');
   if (play.mode.kind === 'cup') {
     o.innerHTML = `<div class="mg-card"><h2 style="margin:0">Pavza</h2><p class="mg-muted" style="margin:0">${cup.c.icon} ${esc(cup.c.name)} · proga ${cup.run.idx + 1}/${cup.run.ids.length}: ${esc(play.track.name)}</p>
@@ -375,13 +382,15 @@ function pause() {
   o.querySelector('[data-o="go"]').focus();
   o.onclick = e => { const k = e.target.closest('[data-o]')?.dataset.o; if (k === 'go') resume(); if (k === 'again') newRun(); if (k === 'menu') goBack(play); };
 }
-function resume() { play.state = 'ride'; play.last = 0; $('#overlay').classList.add('mg-hidden'); input.clear(); }
+function resume() { play.state = 'ride'; sound.duck(false); play.last = 0; $('#overlay').classList.add('mg-hidden'); input.clear(); }
 
-function stopPlay() {
+/** music: naslednja vožnja sledi takoj, glasba naj teče naprej. */
+function stopPlay(music = false) {
   if (play) cancelAnimationFrame(play.raf);
   play = null;
   if (input) { input.on = false; input.clear(); }
   sound.quiet();
+  if (music !== true) sound.playMusic(null);
   view?.setGhost(null);
   view?.setRivals(null);
   view?.hideSelf(false);
