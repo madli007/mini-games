@@ -4779,3 +4779,20 @@ Uporabnik je vse posnetke poslušal in potrdil 30. 12. 2026.
 
 ## Ni bilo preverjeno
 - Spletni dvoboj in TV z novimi klici, pravi telefon.
+
+---
+
+# Kazino — AI podlaga in fanfare (30. 12. 2026, commit `eed269a`)
+
+4 posnetki v enem zagonu, 0,8 MB. Uporabnik je vse poslušal in potrdil 30. 12. 2026.
+
+- **Podlaga** (prej je ni bilo): v predsobi tišja, v brezplačnih vrtljajih 8 % hitrejša, med fanfaro se utiša.
+- **Fanfare** za mega in epski dobitek ter skupni jackpot; navaden in velik dobitek ostaneta. Brez posnetka zaigra stari zvok.
+- **Gumb za zvok** ima tri stopnje: zvoki in glasba → brez glasbe → brez zvoka.
+
+## Preverjanja
+- Testi `kazino` 23/23. Vseh testov nisem poganjal.
+- Brskalnik z začasnim lažnim strežnikom (pobrisan): mega, epski, jackpot, začetek brezplačnih vrtljajev, gumb za zvok, predsoba, telefon 375 px; glasnosti izmerjene, konzola brez napak.
+
+## Ni bilo preverjeno
+- Igranje na pravem strežniku, konec brezplačnih vrtljajev s fanfaro, pravi telefon.
