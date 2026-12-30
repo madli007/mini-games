@@ -83,14 +83,14 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
 - ⬜ **Pred deljenjem strani zunaj kroga prijateljev: omejitev multiplayerja.** Brezplačni Supabase prenese skupno 100 realtime sporočil/s in
   2 milijona/mesec (vsako poslano in vsak prejem). Kanal sobe ima `self: true`, zato šteje tudi prejem pri pošiljatelju. Izračun za dvoboj
   Lane wars pri 10 paketih/s (ni izmerjeno): 2 igralca ~30/s, s TV ~40/s, soba z 10 napravami ~110/s, torej čez mejo.
-  1. **Hitra izboljšava (majhno):** `self: false` v `shared/adapters/supabase.js`, lastno sporočilo dostavi lokalno. Pri dvoboju tretjina manj
-     prometa, velja za vse igre. Preveri vrstni red: lastno sporočilo pride prej kot zdaj.
-  2. **Priporočena rešitev (📝 [prompt 105](prompts/105-webrtc.md), vključuje tudi točko 1): WebRTC z rezervo.** Sporočila `room.send` med igro tečejo neposredno med napravami, Supabase
-     ostane za prijavo, lobby, presence, vzpostavitev povezave in kot rezerva za naprave, ki se neposredno ne povežejo. Menja se samo prenos
-     (`channel()` v `shared/adapters/supabase.js`), vmesnik iz `types.js` in igre ostanejo. Paziti: vrstni red in brez dvojnikov ob preklopu na
-     rezervo, velikost sporočil, prenos hosta, vrnitev po osvežitvi. Najprej preizkus z eno igro in dvema napravama v različnih omrežjih.
+  Zgornje ocene za druge igre so še višje: Rušilec z 2 igralcema do ~105/s, Dirka z duhovi s 3 igralci do ~144/s in s 6 do ~500/s.
+  1. **Izbrana rešitev (📝 [prompt 106](prompts/106-streznik-sob.md)): lasten strežnik sob na Cloudflare Durable Objects.** Sporočila `room.send` in presence tečejo
+     prek njega, Supabase ostane za prijavo, bazo in lobbyje ter kot rezerva za nove sobe. Poslana sporočila se pri Cloudflare ne štejejo; brezplačni paket
+     po izračunu zdrži ~28 ur aktivnih sob na dan (Dirka s 6 igralci ~7–8 ur). Odpade tudi meja 200 povezav. Potreben je račun Cloudflare.
+  2. **Opuščeno (30. 12. 2026):** WebRTC ([prompt 105](prompts/105-webrtc.md)), ker na javni strani igralcem razkrije IP-naslove drug drugega, in `self: false`,
+     ker z novim strežnikom ne prinese koristi, spremeni pa vrstni red lastnih sporočil.
   3. **Najpreprostejša začasna rešitev:** multiplayer zakleniti za vse razen prijateljev.
-  Faza 09 Lane wars je končana, zato se lahko začne. Meja 200 hkratnih povezav ostane tudi z WebRTC.
+  Faza 09 Lane wars je končana, zato se lahko začne.
 
 ## 3D igre
 

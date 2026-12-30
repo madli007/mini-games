@@ -1,6 +1,6 @@
 # Prompt za AI agenta: Hub — sporočila med igro neposredno med napravami (WebRTC) z rezervo prek Supabasea
 
-> **Stanje:** ⬜ čaka — predpogoj izpolnjen (Lane wars 09 ✅, dvoboj je prva preizkusna igra)
+> **Stanje:** 🔁 nadomeščeno s [106-streznik-sob](106-streznik-sob.md) (30. 12. 2026) — ne izvajaj. Stran bo javna, WebRTC pa igralcem razkrije IP-naslove drug drugega.
 
 > Uporaba: v novi seji (delovna mapa = koren repoja) napiši
 > **»Preberi prompts/105-webrtc.md in ga v celoti izvedi.«**
