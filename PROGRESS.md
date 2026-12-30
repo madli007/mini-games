@@ -4763,3 +4763,19 @@ Uporabnik je vse posnetke poslušal in potrdil 30. 12. 2026.
 
 ## Ni bilo preverjeno
 - Cela partija in skupna igra z ambientom, pravi telefon.
+
+---
+
+# Arkana — klici legendarnih bitij (30. 12. 2026, commit `4fc6a9c`)
+
+17 posnetkov v enem zagonu, 0,35 MB. Uporabnik je vse poslušal in potrdil 30. 12. 2026.
+
+- Vsako ultra redko bitje dobi ob priklicu svoj klic (zmaji, junaki, zveri in duhovi, vode in velikani), brez besed. Zaigra ob pristanku, udarec pristanka je takrat tišji.
+- Naložijo se šele v dvoboju; brez posnetka ostane dosedanji zvok. Ambienta po elementih ni, ker ima vsak element že svojo glasbo.
+
+## Preverjanja
+- Testi `arkana` 164/164. Vseh testov nisem poganjal.
+- Brskalnik `?offline=1`: priklic Trota v treningu (klic ob pristanku), hitri način, izklopljen zvok, glasnosti izmerjene pred okrepitvijo klicev, konzola brez napak.
+
+## Ni bilo preverjeno
+- Spletni dvoboj in TV z novimi klici, pravi telefon.
