@@ -1,5 +1,11 @@
-/* VRAŽJA GOSTILNA — view/sound.js: zvoki (Kenney CC0 v sounds/) in sintetizirani vragov smeh, točenje, piski, predmeti in pravila; ena glasnost za vse učinke. Telefon ob TV-ju (setQuiet) igra samo svoj odziv (own). */
+/* VRAŽJA GOSTILNA — view/sound.js: zvoki (Kenney CC0 v sounds/), vragov smeh in vrata (AI posnetka, brez njih sinteza) ter sintetizirani točenje, piski, predmeti in pravila; ena glasnost za vse učinke. Telefon ob TV-ju (setQuiet) igra samo svoj odziv (own). */
 import * as storage from '../../../shared/storage.js';
+import { createUcinki } from '../../../shared/glasba.js';
+import { POSNETKI } from '../sounds/index.js';
+/** Mapa posnetkov (tudi za glasbo) in glasnost AI učinkov v dB (v datotekah so izenačeni). */
+export const MAPA = new URL('../sounds/', import.meta.url);
+const DB = { smeh1: -10, smeh2: -10, smeh3: -10, vrata: 3 }, SMEH = ['smeh1', 'smeh2', 'smeh3'];
+let ucinki = null, zadnji = -1;
 const KEY = 'vrazja-gostilna:zvok', VOL = 'vrazja-gostilna:glasnost', PAD = 'vrazja-gostilna:zvok-krmilnik', FILES = ['kocka1', 'kocka2', 'korak', 'cekini', 'trk', 'cin', 'les', 'zvon', 'kljuc', 'zmaga'];
 let master = null, vol = Math.max(0, Math.min(1, +storage.load(VOL, 1) || 0)), ac = null, on = storage.load(KEY, true) !== false, buf = {}, quiet = false, pad = storage.load(PAD, on ? 'svoj' : 'nic');
 /** Krmilnik ob TV-ju: privzeto le lasten odziv, v oknu »Zvok« izbere svoj, vse ali nič. */
@@ -16,11 +22,12 @@ export function setVolume(v) { vol = Math.max(0, Math.min(1, v)); storage.save(V
 export const context = () => ac;
 /** Brskalnik zvoka še ne dovoli (stran je odprta brez klika). */
 export const blocked = () => on && (!ac || ac.state === 'suspended');
-export function unlock() {
+export function unlock({ posnetki = true } = {}) {
   try {
     if (!ac) {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       master = ac.createGain(); master.gain.value = vol; master.connect(ac.destination);
+      if (posnetki) { ucinki = createUcinki({ ac, izhod: master, seznam: POSNETKI, mapa: MAPA, db: DB, niha: SMEH }); ucinki.nalozi(); }
       for (const f of FILES) fetch(new URL(`../sounds/${f}.ogg`, import.meta.url)).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(b => { buf[f] = b; }).catch(() => {});
     }
     if (ac.state === 'suspended') ac.resume().catch(() => {});
@@ -39,8 +46,20 @@ export function tone(freq, dur = 0.12, { type = 'triangle', gain = 0.16, to = fr
   g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.02);
 }
-/** »He-he-he«: padajoči zlogi z žagastim valom. */
-export const laugh = () => { for (let i = 0; i < 5; i++) tone(230 - i * 17, 0.11, { type: 'sawtooth', gain: 0.1, to: 150 - i * 12, at: i * 0.14 }); };
+/** Vragov smeh: eden od treh posnetkov (nikoli dvakrat zapored isti); rezerva »he-he-he« so padajoči zlogi z žagastim valom. */
+export function laugh() {
+  if (!all() || !ac) return;
+  zadnji = (zadnji + 1 + Math.floor(Math.random() * (SMEH.length - 1))) % SMEH.length;
+  if (ucinki?.predvajaj(SMEH[zadnji])) return;
+  for (let i = 0; i < 5; i++) tone(230 - i * 17, 0.11, { type: 'sawtooth', gain: 0.1, to: 150 - i * 12, at: i * 0.14 });
+}
+/** Vrag zaloputne vrata (»Še eno rundo?«). */
+export function slam() {
+  if (!all() || !ac || ucinki?.predvajaj('vrata')) return;
+  play('les', 1, 0.55); tone(90, 0.4, { type: 'square', gain: 0.12, to: 40 });
+}
+/** Koliko AI učinkov je naloženih (preverjanje v brskalniku). */
+export const loaded = () => ucinki?.stevilo || 0;
 /** Kratek šum (krpa, sod, zalet): od–do Hz. */
 function swish(from, to, dur = 0.3, gain = 0.3, at = 0) {
   if (!all() || !ac) return;

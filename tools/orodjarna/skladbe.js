@@ -41,7 +41,7 @@ export const GLASBA = {
   'vrazja-gostilna': {
     vir: 'games/vrazja-gostilna/view/music.js',
     seznam: async () => [{ id: 'mirno', ime: 'Gostilna' }, { id: 'zadnji', ime: 'Zadnji krog' }],
-    igraj: async id => { const S = await uvozi('vrazja-gostilna/view/sound.js'), M = await uvozi('vrazja-gostilna/view/music.js'); S.unlock(); M.set({ enabled: true, vol: 0.7 }); M.play(id); },
+    igraj: async id => { const S = await uvozi('vrazja-gostilna/view/sound.js'), M = await uvozi('vrazja-gostilna/view/music.js'); S.unlock(); M.synthOnly(); M.set({ enabled: true, vol: 0.7 }); M.play(id); },
   },
   krogla: {
     vir: 'games/krogla/audio.js',

@@ -29,7 +29,7 @@ export default {
       const { slam, signs } = nightOf(seed, i), twice = nightTimes(i) > 1, bots = players.map((_, j) => (ctx.human(j) ? null : botNight(seed, i, j, ctx.skills[j], players.length)));
       let t = 0, shut = false, left = null, shown = -1, sign = -1, hush = 0;
       const show = v => { const n = billAt(v) * nightTimes(i); if (n === shown) return; shown = n; bill.textContent = n; };
-      const bang = () => { shut = true; door.classList.add('shut'); face('laugh'); sound.play('les', 1, 0.55); sound.tone(90, 0.4, { type: 'square', gain: 0.12, to: 40 }); sound.laugh(); };
+      const bang = () => { shut = true; door.classList.add('shut'); face('laugh'); sound.slam(); setTimeout(() => { if (!signal.aborted) sound.laugh(); }, 350); };
       $('[data-n]').textContent = `Krog ${i + 1} / ${NIGHTS}${twice ? ' · dvojno!' : ''}`;
       door.classList.remove('shut'); box.querySelector('.stage').classList.remove('konec'); note.textContent = ''; face('laugh'); show(0);
       players.forEach((_, j) => chip(j).classList.remove('chose', 'caught'));

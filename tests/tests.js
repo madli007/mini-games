@@ -126,6 +126,7 @@ import { aluminijadaIzziviTests } from './aluminijada-izzivi.js';
 import { aluminijadaDostopnostTests } from './aluminijada-dostopnost.js';
 import { aluminijadaGlasbaTests } from './aluminijada-glasba.js';
 import { vrazjaGostilnaPultTests } from './vrazja-gostilna-pult.js';
+import { vrazjaGostilnaZvokTests } from './vrazja-gostilna-zvok.js';
 import { optikovaHisaTests } from './optikova-hisa.js';
 import { optikovaHisaNetTests } from './optikova-hisa-net.js';
 
@@ -1838,6 +1839,7 @@ vrazjaGostilnaIgreTests(test, { eq, ok });
 vrazjaGostilnaIgre2Tests(test, { eq, ok });
 vrazjaGostilnaIgre3Tests(test, { eq, ok });
 vrazjaGostilnaPultTests(test, { eq, ok });
+vrazjaGostilnaZvokTests(test, { eq, ok });
 vrazjaGostilnaNagradeTests(test, { eq, ok });
 
 /* Optikova hiša (tests/optikova-hisa.js) */

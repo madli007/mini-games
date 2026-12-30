@@ -137,6 +137,8 @@ const practice = id => session(async own => {
   let seed = q.get('seed') || newSeed();
   for (let k = 0; want != null && me >= 0 && k < 200 && freeSides(id, seed, list.length)?.[me] !== want; k++) seed = newSeed();
   document.body.classList.add('vg-play');
+  own.abort.signal.addEventListener('abort', () => music.play(null), { once: true });
+  music.mini(id);
   await runMini(id, { players: list, me, seed, next: 'V meni', speed: SPEED, bad, signal: own.abort.signal, onQuit: quit });
   menu();
 });

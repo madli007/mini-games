@@ -1,0 +1,31 @@
+[
+  {
+    "t": "2026-12-30 11:33",
+    "asked": [
+      "plosca",
+      "mini",
+      "gostilna",
+      "smeh1",
+      "smeh2",
+      "smeh3",
+      "vrata"
+    ],
+    "done": [
+      "plosca",
+      "mini",
+      "gostilna",
+      "smeh1",
+      "smeh2",
+      "smeh3",
+      "vrata"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 2.5,
+    "usage": {
+      "h5": 6,
+      "week": 1,
+      "reset": "2026-12-30T15:53:43.000Z"
+    }
+  }
+]

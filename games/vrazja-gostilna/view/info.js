@@ -41,7 +41,7 @@ export function soundPanel({ pad, done = () => {} }) {
   const row = (id, label, on, vol) => `<div class="vg-snd"><label class="mg-check"><input type="checkbox" data-snd="${id}" ${on ? 'checked' : ''}> <span>${label}</span></label><input type="range" min="0" max="100" value="${Math.round(vol * 100)}" data-vol="${id}" aria-label="Glasnost: ${label}"></div>`;
   const effects = pad ? `<div class="vg-snd"><label for="vgPad">Zvok na tem telefonu</label><select class="mg-select" id="vgPad" data-snd="pad">${[['svoj', 'samo moji odzivi'], ['vse', 'vse'], ['nic', 'nič']].map(([v, t]) => `<option value="${v}" ${sound.padMode() === v ? 'selected' : ''}>${t}</option>`).join('')}</select><input type="range" min="0" max="100" value="${Math.round(sound.volume() * 100)}" data-vol="fx" aria-label="Glasnost učinkov"></div>` : row('fx', 'Učinki', sound.isOn(), sound.volume());
   const box = document.createElement('div');
-  box.innerHTML = effects + (pad ? '<p class="mg-muted mg-small">Glasbo igra TV.</p>' : `${row('tune', 'Glasba', tune.on, tune.vol)}<p class="mg-muted mg-small">Glasba igra na TV-ju in v solo igri.</p>`);
+  box.innerHTML = effects + (pad ? '<p class="mg-muted mg-small">Glasbo igra TV.</p>' : `${row('tune', 'Glasba', tune.on, tune.vol)}<p class="mg-muted mg-small">Glasba igra na TV-ju in v solo igri. Žamor gostilne spada k učinkom.</p>`);
   box.addEventListener('input', e => {
     const { snd, vol } = e.target.dataset;
     sound.unlock();

@@ -6,7 +6,7 @@ Stanje: v živo, dvanajst mini iger (faza 10), v partiji se nobena ne ponovi; sl
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (56 modulov, 4979 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (56 modulov, 5028 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs vrazja-gostilna`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -35,7 +35,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (56 modulov, 4979 vrstic). Preberi to,
 | `engine/vrata.js` | 37 | »Kdo je še notri?« (štetje): prihodi in odhodi iz semena, točkovanje in boti. | `LEVELS`, `DOORS`, `visitsOf`, `countPoints`, `botCount` |
 | `engine/vrc.js` | 44 | »Grabi vrč!« (blef): vsak na skrivaj izbere vrč, kdor je edini, dobi njegovo vrednost. | `GRABS`, `mugsFor`, `grabTimes`, `grabPoints`, `grabMix`, `botGrab` |
 | `engine/zamasek.js` | 146 | fizika mini igre »Zamašek v gol« (ekipi vrčkov zbijata velik zamašek v gol na drugi strani mize), boti in posnetki. | `H`, `HELP`, `createZamasek`, `powerOf`, `kick`, `stepZamasek` … (+14) |
-| `game.js` | 236 | meni, potek solo partije (človek in 1–7 botov), vstop v sobo, vaja mini iger, pravila in konec. | — |
+| `game.js` | 238 | meni, potek solo partije (človek in 1–7 botov), vstop v sobo, vaja mini iger, pravila in konec. | — |
 | `mini/cekin.js` | 66 | »Cekin na tarčo« — trikrat zadrsaj cekin proti sredini mize; štejejo vsi, ki na koncu ležijo na tarči. | — |
 | `mini/frame.js` | 165 | okvir mini iger: razlaga in »Pripravljen«, igra, mesta; sledi stopnjam iz net/mini.js. | `GAMES`, `scoresHTML`, `headHTML`, `miniNote`, `showMini`, `runMini` |
 | `mini/klop.js` | 79 | »Potegni klop!« — ekipi vlečeta klop; tapni, ko se krog zapre. | — |
@@ -62,13 +62,14 @@ Ustvarjeno iz komentarjev na vrhu modulov (56 modulov, 4979 vrstic). Preberi to,
 | `view/choose.js` | 110 | izbira igralca na potezi (gumbi, oznake na plošči, tipke 1–9 in presledek) za vse faze pravil. | `choosing`, `ask`, `wireChoices`, `distances`, `choose` |
 | `view/devil.js` | 25 | vrag z izrazi: AI slika (art/vrag) ali narisan SVG kot rezerva. | `FACE`, `devilHTML`, `devilSVG` |
 | `view/info.js` | 68 | okna in kartice ob igri: razlaga ob prvem obisku, zvok (učinki in glasba) ter moja statistika z dosežki. | `STEPS`, `intro`, `closeIntro`, `soundPanel`, `statsCard` |
-| `view/music.js` | 56 | tiha gostilniška podlaga (sinteza v zanki, valček v d-molu: bas, brenkanje, harmonika), v zadnjem krogu hitrejša in za ton višja. | `BARS`, `PACE`, `play`, `set`, `follow`, `status` |
+| `view/music.js` | 84 | glasba plošče in mini iger ter žamor gostilne z ognjem (AI posnetki iz sounds/); v zadnjem krogu je plošča hitrejša in za ton višja. | `BARS`, `PACE`, `play`, `set`, `synthOnly`, `modeOf` … (+3) |
 | `view/play.js` | 162 | predvajalnik dogodkov (besedila, zvoki, animacije) in stanje na zaslonu; pravil ne računa. | `createPlayer` |
-| `view/sound.js` | 79 | zvoki (Kenney CC0 v sounds/) in sintetizirani vragov smeh, točenje, piski, predmeti in pravila; ena glasnost za vse učinke. | `setQuiet`, `state`, `isOn`, `setOn`, `setPad`, `volume` … (+12) |
+| `view/sound.js` | 98 | zvoki (Kenney CC0 v sounds/), vragov smeh in vrata (AI posnetka, brez njih sinteza) ter sintetizirani točenje, piski, predmeti in pravila; ena … | `MAPA`, `setQuiet`, `state`, `isOn`, `setOn`, `setPad` … (+15) |
 | `view/tv.js` | 52 | samo za TV: besedilo ob potezi, podelitev od zadnjega do prvega z najboljšimi trenutki, gumbi le ob premiku miške. | `turnText`, `podium`, `mouseButtons` |
 | `view/util.js` | 47 | barve sedežev, slovenske oblike, čakanje, ki ga prekine izhod iz igre, in zanka sličic. | `esc`, `COLORS`, `letter`, `plural`, `coin`, `Quit` … (+4) |
 
-**Testi:** `tests/vrazja-gostilna-igre.js`, `tests/vrazja-gostilna-igre2.js`, `tests/vrazja-gostilna-igre3.js`, `tests/vrazja-gostilna-mini.js`, `tests/vrazja-gostilna-nagrade.js`, `tests/vrazja-gostilna-net.js`, `tests/vrazja-gostilna-pult.js`, `tests/vrazja-gostilna-tv.js`, `tests/vrazja-gostilna.js` (`node tests/run-node.mjs vrazja-gostilna`).
+**Podatki:** `zvok/` (2 JSON).
+**Testi:** `tests/vrazja-gostilna-igre.js`, `tests/vrazja-gostilna-igre2.js`, `tests/vrazja-gostilna-igre3.js`, `tests/vrazja-gostilna-mini.js`, `tests/vrazja-gostilna-nagrade.js`, `tests/vrazja-gostilna-net.js`, `tests/vrazja-gostilna-pult.js`, `tests/vrazja-gostilna-tv.js`, `tests/vrazja-gostilna-zvok.js`, `tests/vrazja-gostilna.js` (`node tests/run-node.mjs vrazja-gostilna`).
 **Orodja:** `tools/vrazja-gostilna-ping.mjs`, `tools/vrazja-gostilna-sim.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->
 
@@ -155,7 +156,9 @@ Preveri: solo; `?mini=<id>&zamik=120&izguba=5` (vaja, kot da je host drugje); so
 - Dosežke izračuna `marks` v `rewards.js` iz stanja in polj `tops`, `buys`, `loan` igralca; nov dosežek dodaj tja in v `shared/achievements.js`.
 - **Slike** (`art/`): seznami `vrag` in `predmeti` (1:1, prozorno) ter `ozadja` (16:9), opisi v `art/opisi.js`, pregled `art/pregled.html`. V igro pridejo samo prek `art/pictures.js`;
   brez slike ali ob napaki ostanejo SVG in emoji. Plošča, poti, oznake in številke so vedno SVG. Ukaz: `node tools/art.mjs run vrazja-gostilna/vrag --next 5`.
-- **Glasba** (`view/music.js`) je sintetizirana, igra samo na TV-ju ali v solo igri, v zadnjem krogu je hitrejša, v igrah na sluh utihne. Glasnosti zvokov in glasbe sta ločeni.
+- **Glasba** (`view/music.js`): AI posnetka za ploščo in mini igre, igra samo na TV-ju, v solo igri in v vaji; v zadnjem krogu je plošča hitrejša, v igrah na sluh (`HUSH`) glasbe ni. Glasnosti zvokov in glasbe sta ločeni.
+  Žamor z ognjem teče na istih napravah, a spada k učinkom. Brez posnetka igra valček iz kode, žamora ni.
+- **AI posnetki** (`zvok/zvok.config.js`, `tools/zvok.mjs`): glasba, žamor, trije vragovi smehi in vrata; ostali učinki so Kenney in sinteza (`view/sound.js`). Obe vrsti datotek sta v `sounds/`, v `index.js` so le AI.
 - Uvod v štirih korakih, plošča za zvok in statistika v meniju so v `view/info.js`.
 
 ## Preizkus
