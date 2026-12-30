@@ -4746,3 +4746,20 @@ Uporabnik je vse posnetke poslušal in potrdil 30. 12. 2026.
 
 ## Ni bilo preverjeno
 - Soba s TV-jem in telefoni z novim zvokom, pravi telefon.
+
+---
+
+# Optikova hiša — AI ambient (30. 12. 2026, commit `8145b90`)
+
+3 posnete zanke, 1,6 MB. Uporabnik je vse poslušal in potrdil 30. 12. 2026.
+
+- **Hiša** (dež na oknih, veter, škripanje lesa) v prvem poglavju, trgovini 1974, zadnji sobi in dnevnih sobah; **klet** (globok zrak, posamezne kaplje) v drugem poglavju; **zimski vrt** (vodnjak, listje, črički) v vrtu in observatoriju.
+- Glasba iz kode ostane, ambient teče pod njo na istem stikalu. V kleti posnetek nadomesti vodo iz kode, ki je zdaj rezerva.
+- Prvi posnetki so bili skoraj tišina (−65 dB), zato drugi zagon z izrazitejšimi opisi; klet je bila nato narejena še enkrat (tekoča voda je zvenela kot dež); `tools/zvok.mjs` zdaj opozori, če je surov posnetek pretih.
+
+## Preverjanja
+- Testi `optikova-hisa orodjarna` 210/210 (pred zamenjavo posnetkov), po njej `zvok` in `lane-wars`. Vseh testov nisem poganjal.
+- Brskalnik `?offline=1`: preizkusna soba, menjave ambienta po sobah, utišanje ob zvoncu, voda iz kode brez posnetkov, glasnosti izmerjene, konzola brez napak.
+
+## Ni bilo preverjeno
+- Cela partija in skupna igra z ambientom, pravi telefon.

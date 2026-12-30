@@ -100,12 +100,12 @@ Stanje: ✅ narejeno · ⬜ odprto (ob izvedbi dopiši commit). **Vrednost** = k
 | 7 | ✅ | Mirna glasba za igrišče, ambient (ptiči, veter), aplavz | Minigolf 3D | 1–2 + ~3 | ~1,5 | srednja | srednje | Glasbe nima, udarci so posnetki Kenney. Glasbo naj predvaja HTML ovojnica, da ni treba povečati izvoza Godota. Posnetki 30. 12. 2026 (`e922725`), uporabnik potrdil: glasba, zanka ptičev in vetra, aplavz, navdušenje in vzdih, 1,1 MB; 1 zagon, 2 min. Izvoz Godota je nespremenjen. |
 | 8 | ✅ | Tribuna, stava, cilj; napeta podlaga dirke | Dirka frnikol | 1 + ~4 | ~1 | srednja | majhno | Navijanje je iz sinteze, glasba je izklopljena. Steklene trke pusti iz kode, ker sledijo moči udarca. Posnetki 30. 12. 2026 (`e922725`), uporabnik potrdil: glasba dirke, zanka tribune, 5 učinkov, 1,1 MB; 1 zagon, 2,3 min, števec 5 h po vseh treh igrah 4 %. |
 | 9 | ✅ | Žamor gostilne in ogenj, vragov smeh, glasba za mini igre | Vražja gostilna | 2 + ~4 | ~1,5 | srednja | majhno | Igra na TV-ju z družbo; ima tiho podlago iz sinteze in nekaj posnetkov. Smeh iz sinteze je najbolj očiten kandidat. Posnetki 30. 12. 2026 (`d16f7cd`), uporabnik potrdil: glasba plošče (namesto valčka iz kode) in mini iger, žamor z ognjem, trije smehi, vrata, 1,7 MB; 1 zagon, števec 5 h po zagonu 6 %. |
-| 10 | ⬜ | Ambient po poglavjih (delavnica, klet, zimski vrt) | Optikova hiša | 3 + 0 | ~2 | srednja | majhno | Že ima 45 posnetkov in podlago; ambient bi poglobil vzdušje. Ne sme preglasiti zvokov, ki so del ugank. |
+| 10 | ✅ | Ambient po poglavjih (delavnica, klet, zimski vrt) | Optikova hiša | 3 + 0 | ~2 | srednja | majhno | Že ima 45 posnetkov in podlago; ambient bi poglobil vzdušje. Ne sme preglasiti zvokov, ki so del ugank. Posnetki 30. 12. 2026 (`8145b90`), uporabnik potrdil: 3 zanke, 1,6 MB; 4 zagoni (prvi posnetki so bili skoraj tišina, klet je zvenela kot dež), števec 5 h 10 %. Ambient je 11–16 dB pod podlago. Pri ambientu ne piši »quiet«, »room tone« ali »faint«: Sound vrne le brnenje; `obdelaj` zdaj na to opozori. |
 | 11 | ⬜ | Klic bitja ob priklicu (legendarna bitja), ambient po elementih | Arkana | 0 + ~15 | ~0,5 | srednja | srednje | Glasba in učinki so že narejeni (prompt 103); posebni klici bi ločili najmočnejša bitja. |
 | 12 | ⬜ | Glasba svetov in šefov | Alu obramba | 3–5 + 0 | ~3 | nizka–srednja | majhno | Ima glasbo iz kode s stopnjevanjem in 23 posnetkov. Stopnjevanje je treba ohraniti, kar je s posnetki težje. |
 | 13 | ⬜ | Podlaga in jackpot fanfare | Kazino | 1 + ~3 | ~1 | nizka–srednja | majhno | Učinki so Kenney in delujejo; manjka samo podlaga. |
 
-**Predlagani sklopi:** 0 + 1 ✅ (orodje in Lane wars) → 2 ✅ (tri igre z eno spremembo) → 3 + 4 + 5 ✅ → 6–8 ✅ (igre brez glasbe) → 9 ✅ → ostalo po želji.
+**Predlagani sklopi:** 0 + 1 ✅ (orodje in Lane wars) → 2 ✅ (tri igre z eno spremembo) → 3 + 4 + 5 ✅ → 6–8 ✅ (igre brez glasbe) → 9 ✅ → 10 ✅ → ostalo po želji.
 
 ## Kjer AI zvok ne pomaga
 
