@@ -1,0 +1,43 @@
+[
+  {
+    "t": "2026-12-30 00:16",
+    "asked": [
+      "meni",
+      "veter",
+      "smuci",
+      "publika",
+      "vzklik",
+      "ploskanje",
+      "razocaranje",
+      "zvonci",
+      "start",
+      "odriv",
+      "pristanek",
+      "padec",
+      "fanfara"
+    ],
+    "done": [
+      "meni",
+      "veter",
+      "smuci",
+      "publika",
+      "vzklik",
+      "ploskanje",
+      "razocaranje",
+      "zvonci",
+      "start",
+      "odriv",
+      "pristanek",
+      "padec",
+      "fanfara"
+    ],
+    "missing": [],
+    "result": "vse narejeno",
+    "min": 3.2,
+    "usage": {
+      "h5": 7,
+      "week": 13,
+      "reset": "2026-12-30T04:57:32.000Z"
+    }
+  }
+]
