@@ -733,7 +733,7 @@ function onEvent(e) {
       const lvl = Math.min(1, Math.max(0, (L.dist - H.k * 0.7) / (H.hs - H.k * 0.7)));
       renderer.setCheer(L.kind === 'fall' ? 0.2 : 0.2 + lvl * 0.8);
       if (L.kind !== 'fall' && L.dist >= H.k) { audio.bells(L.dist >= H.hs ? 14 : 8); audio.fanfare(); }
-      audio.cheer(L.kind === 'fall' ? 0.3 : 0.4 + lvl);
+      if (L.kind === 'fall') audio.groan(); else audio.cheer(0.4 + lvl);
       const pb = G.mode === 'record' && (localBest(H.id)?.dist || 0) < L.dist && L.kind !== 'fall' && L.kind !== 'touch' && (localBest(H.id) != null);
       comment(say(landingGroup({ type: L.kind, fallen: s.fallen, dist: L.dist, k: H.k, hs: H.hs, wind: L.windAvg, pb })));
       // rekord skakalnice / svetovni rekord (veljaven le pristanek brez padca in dotika; boti in replayi ne postavljajo rekordov)

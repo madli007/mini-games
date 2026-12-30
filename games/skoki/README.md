@@ -6,12 +6,12 @@ Zalet, odriv v pravem trenutku, let, ki ga loviš z miško, in telemark. Determi
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (29 modulov, 7742 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (29 modulov, 7830 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs skoki`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
 |---|---|---|---|
-| `audio.js` | 117 | sintetiziran zvok (WebAudio, brez datotek). | `Audio` |
+| `audio.js` | 205 | zvok prizorišča in skoka (posnetek iz sounds/, brez njega WebAudio sinteza). | `ZANKE`, `DB`, `hitrostZanke`, `Audio` |
 | `balance.js` | 78 | statistika skokov botov (brez DOM-a). | `BALANCE_N`, `SKILLS`, `balanceRow`, `balanceTable`, `balanceMarkdown`, `balanceTarget` … (+1) |
 | `bot.js` | 76 | simuliran skakalec s spretnostjo 0–1. Bere stanje simulacije (physics.js) in vrača vnose po tickih, tako kot igralec. | `BOT_ALPHA`, `BOT_STYLES`, `createBot` |
 | `career-ui.js` | 248 | kariera (solo proti 29 botom). | `initCareer` |
@@ -41,8 +41,8 @@ Ustvarjeno iz komentarjev na vrhu modulov (29 modulov, 7742 vrstic). Preberi to,
 | `texts.js` | 56 | komentator (kratki napisi ob dogodkih), naključno iz skupine, brez ponavljanja zaporedoma. | `LINES`, `commentator`, `totalLines`, `landingGroup` |
 | `wind.js` | 54 | deterministični veter iz seeda. | `WIND_MAX`, `windConfig`, `createWind` |
 
-**Podatki:** `hills/` (37 JSON).
-**Testi:** `tests/skoki.js`, `tests/skoki2.js`, `tests/skoki3.js`, `tests/skoki4.js` (`node tests/run-node.mjs skoki`).
+**Podatki:** `hills/` (37 JSON), `zvok/` (2 JSON).
+**Testi:** `tests/skoki-zvok.js`, `tests/skoki.js`, `tests/skoki2.js`, `tests/skoki3.js`, `tests/skoki4.js` (`node tests/run-node.mjs skoki`).
 **Orodja:** `tools/skoki-balance.mjs`, `tools/skoki-cup-sql.mjs`, `tools/skoki-fixtures.mjs`, `tools/skoki-gatefactor.mjs`, `tools/skoki-real-hills.mjs`, `tools/skoki-tune.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->
 
