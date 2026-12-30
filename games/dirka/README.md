@@ -7,6 +7,27 @@ Krogla pa ostane singleplayer. Povezave »🏁 Hrčkova dirka« so v meniju Krog
 Igra **ne kopira kode**: fizika, izris, vnos in zvok so iz `../krogla/`, trki, sunek in omrežni paketi iz `../rusilec/`,
 format široke proge in vrstni red iz `../frnikole/`.
 
+<!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
+## Zemljevid modulov
+
+Ustvarjeno iz komentarjev na vrhu modulov (7 modulov, 1867 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+(`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs dirka`.
+
+| Modul | Vrstic | Vloga | Glavni izvozi |
+|---|---|---|---|
+| `bots.js` | 72 | boti. Krmili jih autopilot Hrčkove krogle (../krogla/autopilot.js → pilot), ki dobi eno premično točko poti: tarča teče pred botom po njegovi … | `BOT_LEVELS`, `botName`, `alongRoute`, `botInput` |
+| `game.js` | 1063 | meni, lobby, potek igre (odštevanje, dirka, med dirkami, konec), mreža, HUD, zvok, nagrade. | — |
+| `logic.js` | 120 | nastavitve, izbira prog, startna mreža, točke turnirja, XP, dosežki, napisi (čista logika, brez DOM-a). | `POINTS`, `SERIES_RACES`, `MODES`, `DEFAULT_CFG`, `sanitizeCfg`, `pickTracks` … (+8) |
+| `net.js` | 92 | omrežni sloj (čista logika, brez DOM-a) nad ../rusilec/net.js. | `NET`, `posHz`, `packCars`, `unpackCars`, `Remote`, `applyCar` … (+1) |
+| `race.js` | 287 | simulacija dirke (čista logika, brez DOM-a). | `RACE`, `createRace`, `progress`, `standings`, `stepRace`, `dropCar` … (+9) |
+| `track.js` | 143 | format široke proge, validator in napredek po poti. | `raceLevel`, `raceWorld`, `validateRaceTrack`, `geometry`, `locate`, `isRisky` … (+5) |
+| `view.js` | 90 | izris dirke. Podrazred ArenaRenderer (Rušilec): isti svet, hrčki, imena, obroči in učinki. Drugačno: kamera za svojo kroglo (Renderer._camera iz … | `yawOf`, `RaceRenderer` |
+
+**Podatki:** `tracks/` (6 JSON).
+**Testi:** `tests/dirka.js` (`node tests/run-node.mjs dirka`).
+**Orodja:** `tools/dirka-tracks.mjs`.
+<!-- ZEMLJEVID-MODULOV:END -->
+
 ## Kontrole
 
 | Naprava | Premik | Sunek | Nazaj na točko |
@@ -43,7 +64,8 @@ Vhod je relativen na kamero. Kamera se obrača s progo; v »Ta naprava« je tudi
 | `bots.js` | vhod bota (pilot Krogle + linija, skoki, izogibanje) |
 | `logic.js` | nastavitve, turnir, startna mesta, XP, dosežki, napisi |
 | `net.js` | paketi krogel nad `../rusilec/net.js` |
-| `view.js` | `RaceRenderer` (nad izrisom Rušilca): ghosti, startna črta, kamera |
+| `view.js` | `RaceRenderer` (nad izrisom Rušilca): ghosti, črte točk, kamera |
+| `../frnikole/steza.js` | videz steze: robniki, sledi vožnje, startna mesta, vrata START in CILJ, puščice |
 | `game.js` | meni, lobby, zanka, HUD, protokol |
 
 Napredek se meri po razdalji ob poti in ne s `physics.step`: njegova točka ima polmer 0,75 m, kar je za 7 ploščic široko progo

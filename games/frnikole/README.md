@@ -15,7 +15,7 @@ zmago in poraz; brez njih sintezo (glasbe in tribune takrat ni). Trki stekla in 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (11 modulov, 2249 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (12 modulov, 2402 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs frnikole`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -28,11 +28,12 @@ Ustvarjeno iz komentarjev na vrhu modulov (11 modulov, 2249 vrstic). Preberi to,
 | `odds.js` | 86 | kvote iz tihih simulacij (brez izrisa). | `ODDS`, `roundOdds`, `simulate`, `newStats`, `addSim`, `oddsFrom` … (+2) |
 | `race.js` | 342 | čista, deterministična simulacija dirke. | `RACE`, `physOf`, `createRace`, `routeAt`, `applyNudge`, `nudgeState` … (+4) |
 | `sound.js` | 98 | WebAudio (podrazred Audio iz ../krogla/audio.js, po vzoru ../rusilec/sound.js). | `RaceAudio` |
+| `steza.js` | 151 | videz dirkalne steze (tudi za Hrčkovo dirko): robniki ob ogradah, sledi vožnje, startna mesta, startna in ciljna vrata ter puščice v ovinkih. | `okrasiStezo` |
 | `texts.js` | 130 | slovenski komentator (tekst na zaslonu) in killfeed. | `LINES`, `ALL_LINES`, `fill`, `line`, `nudgeFeed` |
 | `track.js` | 155 | format prog, validator, poti (glavna + razcepi), nalaganje. | `trackLevel`, `trackWorld`, `validateTrack`, `trackRoutes`, `trackLength`, `loadTracks` |
-| `view.js` | 310 | izris dirke s Three.js prek renderja Krogle. | `RaceRenderer` |
+| `view.js` | 312 | izris dirke s Three.js prek renderja Krogle. | `RaceRenderer` |
 
-**Podatki:** `tracks/` (4 JSON), `zvok/` (2 JSON).
+**Podatki:** `tracks/` (4 JSON), `zvok/` (3 JSON).
 **Testi:** `tests/frnikole.js` (`node tests/run-node.mjs frnikole`).
 **Orodja:** `tools/frnikole-tracks.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->

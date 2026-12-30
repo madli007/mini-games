@@ -4923,3 +4923,15 @@ G1 iz `POPRAVKI.md`; prenova okolja (G2) še ni narejena.
 
 ## Ni bilo preverjeno
 - Pravi telefon, dirka v živo z več igralci in urejevalnik prog.
+
+# Hrčkova dirka in Dirka frnikol: prenova stez (30. 12. 2026, slike potrjene)
+
+- **Ograje:** ob klancu se dvigajo skupaj s klancem, prej so bile stopničaste. Popravek je samo v izrisu, fizika ostaja po ploščicah.
+- **Najdena stara napaka:** stranice ploščic so bile obrnjene navznoter, zato se bližnja stran ograj in stez ni risala (videlo se je skoznje). Popravljeno v `krogla/render/terrain.js`, zato imajo debelino tudi steze v Krogli in Rušilcu.
+- **Steza** (novo, `frnikole/steza.js`, skupno obema igrama): robniki, sledi vožnje, startna mesta, vrata START in CILJ, puščice v ostrih ovinkih. Dirka frnikol prej ciljne črte ni imela.
+- Izris (Visoka, ista seja): Dirka 0,49–0,93 → 0,57–0,91 ms, Frnikole 0,26–0,78 → 0,29–0,79 ms, Krogla enako.
+- Testi: `krogla` 36/36, `dirka` 15/15, `frnikole` 14/14; Rušilec testov nima.
+- Pregledanih vseh 8 prog na štirih mestih. Levi posnetki so v mapi `okolica` (iz `693b756`).
+
+## Ni bilo preverjeno
+- Pravi telefon in dirka v živo z več igralci.

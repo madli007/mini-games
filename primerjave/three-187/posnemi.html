@@ -9,7 +9,7 @@ const put = (pot, telo) => fetch(`/shrani/three-187/${igra}/${v}/${pot}`, { meth
 // samo=id,id: posnemi le te prizore, ostali podatki ostanejo
 const samo = q.get('samo')?.split(','), izid = samo ? await fetch(`${igra}/${v}/podatki.json`).then(r => r.ok ? r.json() : {}) : {};
 try {
-  if (!/^(pred|verzija|osnova|po)$/.test(v || '')) throw Error('manjka v=pred|verzija|po');
+  if (!/^(pred|verzija|osnova|okolica|po)$/.test(v || '')) throw Error('manjka v=pred|verzija|po');
   for (const p of M.PRIZORI.filter(p => !samo || samo.includes(p.id))) {
     const f = document.createElement('iframe'); f.width = p.w || 1280; f.height = p.h || 800;
     f.src = `/${vir ? vir + '/' : ''}${M.url(p, q.get('kakovost'))}`; document.querySelector('#okvir').replaceChildren(f);

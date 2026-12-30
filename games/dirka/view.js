@@ -7,17 +7,11 @@
 import * as THREE from 'three';
 import { ArenaRenderer } from '../rusilec/view.js';
 import { routeAt } from '../frnikole/race.js';
+import { okrasiStezo } from '../frnikole/steza.js';
 
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** Smer kamere (yaw), ki gleda vzdolž tangente (tx, tz). */
 export const yawOf = (tx, tz) => Math.atan2(-tx, -tz);
-
-function canvasTex(w, h, draw) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  draw(c.getContext('2d'));
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return t;
-}
 
 export class RaceRenderer extends ArenaRenderer {
   constructor(canvas, opts) {
@@ -43,7 +37,7 @@ export class RaceRenderer extends ArenaRenderer {
   /** Brez AO (Ultra): imena in prosojni ghosti bi v njem pustili temne črte. */
   _configurePost() { this.q.ao = false; super._configurePost(); }
 
-  /** Ciljna črta (šahovnica z lokom) in črte kontrolnih točk. */
+  /** Steza (robniki, sledi, start in cilj: ../frnikole/steza.js) in črte kontrolnih točk. */
   _marks() {
     const { G } = this;
     const strip = (s, depth, mat, up = 0.016) => {
@@ -59,24 +53,7 @@ export class RaceRenderer extends ArenaRenderer {
       if (Math.abs(s - G.finish) > 0.6 && Math.abs(s - G.from) > 0.6) strip(s, 0.28, mat);
       return mat;
     });
-    const w0 = Math.max(3, routeAt(G.main, G.finish).w);
-    const check = canvasTex(64 * w0, 64, g => {
-      for (let i = 0; i < w0 * 2; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#f5f5f5' : '#15161f'; g.fillRect(i * 32, j * 32, 32, 32); }
-    });
-    const { p } = strip(G.finish, 1, new THREE.MeshStandardMaterial({ map: check, roughness: 0.6 }), 0.02);
-    // lok nad ciljem (prosojen pas, da ne zakrije proge)
-    const arch = new THREE.Group(), y0 = G.main.gy[p.seg], half = p.w / 2 + 0.2;
-    const post = new THREE.MeshStandardMaterial({ color: '#ffd23f', roughness: 0.4, metalness: 0.2 });
-    for (const sd of [-1, 1]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 3.2, 12).translate(sd * half, 1.6, 0), post); m.castShadow = true; arch.add(m); }
-    const sign = canvasTex(512, 96, g => {
-      g.fillStyle = '#12142a'; g.fillRect(0, 0, 512, 96);
-      for (let i = 0; i < 32; i++) for (const y of [0, 80]) { g.fillStyle = i % 2 ? '#fff' : '#12142a'; g.fillRect(i * 16, y, 16, 16); }
-      g.fillStyle = '#ffd23f'; g.font = 'bold 54px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(G.loop ? 'START · CILJ' : 'CILJ', 256, 50);
-    });
-    const banner = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, Math.min(0.9, half * 0.36)), new THREE.MeshBasicMaterial({ map: sign, side: THREE.DoubleSide, transparent: true, opacity: 0.92 }));
-    banner.position.y = 3.1; arch.add(banner);
-    arch.position.set(p.x, y0, p.z); arch.rotation.y = yawOf(p.tx, p.tz);
-    this.level.add(arch);
+    okrasiStezo({ L: this.L, w: this.w, look: this.look, q: this.q, parent: this.level });
   }
 
   /** Osveži črte: prevožene kontrolne točke so zelene, naslednja utripa. */

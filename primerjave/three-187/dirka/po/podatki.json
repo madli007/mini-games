@@ -6,7 +6,7 @@
   "podpis": "Proga 01-vrtni-spust, 330 sličic po začetku",
   "stanje": "race",
   "napake": [],
-  "ms": 1.34,
+  "ms": 0.91,
   "three": "187"
  },
  "kuhinja": {
@@ -16,7 +16,7 @@
   "podpis": "Proga 02-velika-kuhinja, 330 sličic po začetku",
   "stanje": "race",
   "napake": [],
-  "ms": 1.22,
+  "ms": 0.85,
   "three": "187"
  },
  "greben": {
@@ -26,7 +26,7 @@
   "podpis": "Proga 04-ledeni-greben, 330 sličic po začetku",
   "stanje": "race",
   "napake": [],
-  "ms": 1.32,
+  "ms": 0.88,
   "three": "187"
  },
  "neon": {
@@ -36,7 +36,7 @@
   "podpis": "Proga 05-neonski-krog, 330 sličic po začetku",
   "stanje": "race",
   "napake": [],
-  "ms": 1.31,
+  "ms": 0.81,
   "three": "187"
  },
  "telefon": {
@@ -46,7 +46,7 @@
   "podpis": "Proga 03-nocna-izmena, 330 sličic po začetku",
   "stanje": "race",
   "napake": [],
-  "ms": 0.73,
+  "ms": 0.57,
   "three": "187"
  }
 }

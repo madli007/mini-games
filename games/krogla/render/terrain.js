@@ -62,6 +62,26 @@ export function buildTerrain({ L, w, th, look, q, parent }) {
     for (const b of L.blocks || []) if (b.x < c + 2 && b.x + b.w > c - 1 && b.z < r + 2 && b.z + b.d > r - 1) return true;
     return false;
   };
+  /* Vrh ploščice za izris: zid ob klančini (vzporedno z njo) se dviga skupaj s klančino, da ograja ni stopničasta; fizika ostane po ploščicah. */
+  const nagib = new Map();
+  const nagibZidu = i => {
+    if (nagib.has(i)) return nagib.get(i);
+    const c = i % g.W, r = (i / g.W) | 0;
+    let q = null;
+    for (const [ox, oz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const cc = c + ox, rr = r + oz, j = rr * g.W + cc;
+      if (cc < 0 || rr < 0 || cc >= g.W || rr >= g.D || g.type[j] !== TILE.ramp || g.h[j] !== g.h[i] || ox * g.dx[j] + oz * g.dz[j]) continue;
+      q = [g.dx[j], g.dz[j]]; break;
+    }
+    nagib.set(i, q);
+    return q;
+  };
+  const vrh = (i, x, z) => {
+    let h = tileTop(w, i, x, z);
+    const q = g.type[i] === TILE.wall && nagibZidu(i);
+    if (q) { const fx = x - (i % g.W), fz = z - ((i / g.W) | 0); h += P.RISE * (q[0] > 0 ? fx : q[0] < 0 ? 1 - fx : q[1] > 0 ? fz : 1 - fz); }
+    return h;
+  };
   const pushV = (b, p, n, c, uv) => { b.pos.push(p[0], p[1], p[2]); b.nrm.push(n[0], n[1], n[2]); b.col.push(c, c, c); b.uv.push(uv[0], uv[1]); };
 
   for (let r = 0; r < g.D; r++) for (let c = 0; c < g.W; c++) {
@@ -69,7 +89,7 @@ export function buildTerrain({ L, w, th, look, q, parent }) {
     const t = g.type[i];
     if (t === TILE.void) continue;
     if (t === TILE.fall) { fallTiles.push(i); continue; }
-    const H = (x, z) => tileTop(w, i, Math.min(c + 0.9999, Math.max(c + 0.0001, x)), Math.min(r + 0.9999, Math.max(r + 0.0001, z)));
+    const H = (x, z) => vrh(i, Math.min(c + 0.9999, Math.max(c + 0.0001, x)), Math.min(r + 0.9999, Math.max(r + 0.0001, z)));
     const nrmAt = (x, z) => {
       const e = 0.02;
       const dx = (H(x + e, z) - H(x - e, z)) / (2 * e), dz = (H(x, z + e) - H(x, z - e)) / (2 * e);
@@ -119,10 +139,11 @@ export function buildTerrain({ L, w, th, look, q, parent }) {
         if (open) return -Infinity;
         const [x, z] = corners[k];
         const nc = c + ox, nr = r + oz;
-        return tileTop(w, j, Math.min(nc + 0.9999, Math.max(nc + 0.0001, x)), Math.min(nr + 0.9999, Math.max(nr + 0.0001, z)));
+        return vrh(j, Math.min(nc + 0.9999, Math.max(nc + 0.0001, x)), Math.min(nr + 0.9999, Math.max(nr + 0.0001, z)));
       };
       const ta = myTops[ia], tb = myTops[ib];
-      const ba = Math.max(nTop(ia), bottom), bb = Math.max(nTop(ib), bottom);
+      const dno = t === TILE.wall && !open ? bottom - 3 : bottom;   // zid sega do nižjih tal ob sebi, da pod njim ni reže
+      const ba = Math.max(nTop(ia), dno), bb = Math.max(nTop(ib), dno);
       if (ta - ba < 0.01 && tb - bb < 0.01) continue;
       const [xa, za] = corners[ia], [xb, zb] = corners[ib];
       const sb = t === TILE.wall ? wallSides : sides;
@@ -130,7 +151,7 @@ export function buildTerrain({ L, w, th, look, q, parent }) {
       const along = ox ? za : xa, along2 = ox ? zb : xb;
       // AO: temneje ob dnu (stik s spodnjimi tlemi), ob praznini le rahlo
       const aoB = open ? 0.55 : 0.42;
-      const v = [[xa, ta, za, 1, along, ta], [xb, bb, zb, aoB, along2, bb], [xb, tb, zb, 1, along2, tb], [xa, ta, za, 1, along, ta], [xa, ba, za, aoB, along, ba], [xb, bb, zb, aoB, along2, bb]];
+      const v = [[xa, ta, za, 1, along, ta], [xb, tb, zb, 1, along2, tb], [xb, bb, zb, aoB, along2, bb], [xa, ta, za, 1, along, ta], [xb, bb, zb, aoB, along2, bb], [xa, ba, za, aoB, along, ba]];   // sprednja stran gleda navzven
       for (const [x, y, z, a, u, vv] of v) pushV(sb, [x, y, z], nn, a, [u, vv]);
       if (open) edges.push([xa, ta, za, xb, tb, zb, ox, oz, t]);
     }

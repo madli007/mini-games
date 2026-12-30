@@ -12,6 +12,7 @@ import { contactShadow } from '../krogla/render/textures.js';
 import { FADE } from '../krogla/render/materials.js';
 import { groundY } from '../krogla/physics.js';
 import { routeAt } from './race.js';
+import { okrasiStezo } from './steza.js';
 
 /** Sprite z besedilom (canvas). */
 function label(text, color = '#ffffff') {
@@ -87,6 +88,7 @@ export class RaceRenderer extends Renderer {
     this.ball.visible = false; this.blob.visible = false;
     if (this.caustic) this.caustic.visible = false;
     if (this.trail) this.trail.mesh.visible = false;
+    okrasiStezo({ L, w: world, look: this.look, q: this.q, parent: this.level });
     // meje proge (pregled)
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     L.map.forEach((row, r) => { for (let c = 0; c < row.length; c++) if (row[c] !== ' ') { x0 = Math.min(x0, c); x1 = Math.max(x1, c + 1); z0 = Math.min(z0, r); z1 = Math.max(z1, r + 1); } });

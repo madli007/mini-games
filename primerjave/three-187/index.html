@@ -18,7 +18,7 @@ input[type=range]{width:100%;margin:8px 0 0}
 <label>Levo <select id="levo"></select></label><label>Desno <select id="desno"></select></label></div>
 <div id="slike"></div>
 <script type="module">
-const IME = { pred: 'Pred (0.160)', verzija: 'Samo verzija (0.187)', osnova: 'Skupna osnova, Ultra (0.187)', po: 'Po prenovi' }, $ = s => document.querySelector(s);
+const IME = { pred: 'Pred (0.160)', verzija: 'Samo verzija (0.187)', osnova: 'Skupna osnova, Ultra (0.187)', okolica: 'Po prenovi okolice, pred prenovo stez', po: 'Po prenovi' }, $ = s => document.querySelector(s);
 const ms = x => x.ms.toLocaleString('sl-SI', { minimumFractionDigits: 2 }) + ' ms';
 let P = {};
 async function nalozi() {

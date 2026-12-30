@@ -1,0 +1,52 @@
+{
+ "vrt": {
+  "ime": "Vrtni spust",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 01-vrtni-spust, 330 sličic po začetku",
+  "stanje": "race",
+  "napake": [],
+  "ms": 0.93,
+  "three": "187"
+ },
+ "kuhinja": {
+  "ime": "Velika kuhinja",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 02-velika-kuhinja, 330 sličic po začetku",
+  "stanje": "race",
+  "napake": [],
+  "ms": 0.76,
+  "three": "187"
+ },
+ "greben": {
+  "ime": "Ledeni greben",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 04-ledeni-greben, 330 sličic po začetku",
+  "stanje": "race",
+  "napake": [],
+  "ms": 0.79,
+  "three": "187"
+ },
+ "neon": {
+  "ime": "Neonski krog, Ultra",
+  "sirina": 1280,
+  "visina": 800,
+  "podpis": "Proga 05-neonski-krog, 330 sličic po začetku",
+  "stanje": "race",
+  "napake": [],
+  "ms": 0.7,
+  "three": "187"
+ },
+ "telefon": {
+  "ime": "Nočna izmena na telefonu, Srednja",
+  "sirina": 468,
+  "visina": 1015,
+  "podpis": "Proga 03-nocna-izmena, 330 sličic po začetku",
+  "stanje": "race",
+  "napake": [],
+  "ms": 0.49,
+  "three": "187"
+ }
+}
