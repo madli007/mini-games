@@ -4730,3 +4730,19 @@ Uporabnik je vse posnetke poslušal in potrdil 30. 12. 2026.
 
 ## Ni bilo preverjeno
 - Cel krog Minigolfa z zvokom, pravi telefon.
+
+---
+
+# Vražja gostilna — AI zvok (30. 12. 2026, commit `d16f7cd`)
+
+7 posnetkov v enem zagonu, 1,7 MB. Uporabnik je vse poslušal in potrdil 30. 12. 2026.
+
+- **Glasba:** nov valček na plošči (v zadnjem krogu 12 % hitrejši), polka med mini igrami in v vaji; v »Na zdravje!« in »Potegni klop!« glasbe ni. Rezerva je dosedanji valček iz kode.
+- **Učinki:** žamor gostilne z ognjem (spada k učinkom), trije vragovi smehi (nikoli isti dvakrat zapored), vrata v »Še eno rundo?«. Rezerva je sinteza.
+
+## Preverjanja
+- Testi `vrazja-gostilna orodjarna` 148/148. Vseh testov nisem poganjal.
+- Brskalnik `?offline=1`: cela partija botov s tremi krogi (menjave glasbe po stanju), vaja »Še eno rundo?«, manjkajoča datoteka → valček iz kode, glasnosti izmerjene, konzola brez napak.
+
+## Ni bilo preverjeno
+- Soba s TV-jem in telefoni z novim zvokom, pravi telefon.
