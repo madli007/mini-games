@@ -3,11 +3,16 @@
    Fizika je 2D (x, y); svet je 3D: z je širina (kamera gleda iz +z proti −z).
    Teren (višinsko polje), zaletna smučina na jekleni konstrukciji s stopnicami,
    doskočišče iz zbitega snega s črtami daljave, K, HS in »zeleno črto« rekorda,
-   iztečišče z ograjo in panoji, smreke in publika (InstancedMesh), gore v ozadju,
-   jezero, sneženje. Kakovost (q) določa gostoto.
+   iztečišče z ograjo in panoji, jezero, sneženje, reflektorji. Gozd, sneg, gore,
+   publika in objekti so v svojih modulih. Kakovost (q) določa gostoto.
    ===================================================================== */
 import * as THREE from 'three';
-import { snow, inrunTrack, label, board, flag, dot, fbm, hash, countryFlag } from './tex.js';
+import { snow, inrunTrack, label, board, dot, fbm, hash, countryFlag } from './tex.js';
+import { mestaDreves, buildGozd, buildPalme, vejica } from './gozd.js';
+import { snezniMaterial, ratrak, stareSledi } from './sneg.js';
+import { buildGore } from './gore.js';
+import { buildPublika } from './publika.js';
+import { buildObjekti, buildMesto, hiska } from './objekti.js';
 
 const V3 = THREE.Vector3;
 export const WAVE = { uTime: { value: 0 }, uCheer: { value: 0 } };
@@ -72,8 +77,8 @@ function lineAt(hill, s, w, color, emissive = 0, opacity = 1) {
   g.setIndex([0, 1, 2, 1, 3, 2]);   // normala navzgor (prej obrnjena → nevidno od zgoraj)
   g.computeVertexNormals();
   const m = emissive
-    ? new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(emissive), transparent: opacity < 1, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
-    : new THREE.MeshStandardMaterial({ color, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
+    ? new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(emissive), transparent: opacity < 1, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6 })
+    : new THREE.MeshStandardMaterial({ color, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -6 });
   const mesh = new THREE.Mesh(g, m);
   mesh.receiveShadow = !emissive;
   return mesh;
@@ -93,7 +98,7 @@ function dashedLineAt(hill, s, w, color, emissive = 1, { dash = 1.4, gap = 0.9 }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(emissive), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(emissive), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6 }));
 }
 
 /* =====================================================================
@@ -112,12 +117,35 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
   const sn = snow(q.detail >= 2 ? 512 : 256, q.detail >= 2);
   const endX = hill.land[hill.land.length - 1][1];
 
+  /* ---------------- drevesa: mesta najprej, da so pod njimi temnejša tla */
+  const obmocje = { x0: hill.top.x - 160, x1: endX + 260, z0: -240, z1: 220 };
+  const rob = x => (x >= 0 ? hillHalfWidth(hill, hill.groundAt(Math.min(x, endX)).s) : 4);
+  const prosto = (x, z) => {
+    const d = Math.abs(z) - rob(x);
+    if (z > 0 && z < 70) return 0;                                                       // pred kamero ni dreves
+    if (d < (x < 20 ? 14 : 13)) return 0;
+    if (x > hill.def.landing.lArc * 0.75 && x < endX + 40 && z < 0 && d < 24) return 0;    // tribuna
+    if (T.env === 'jezero' && x > endX + 30 && z > -120 && z < 140) return 0;            // jezero
+    if (T.town && x > endX + 34) return 0.12;                                            // mesto
+    if (z < 0 && Math.abs(x - hill.landAt(hill.k * 0.52).x) < 10 && d < 27) return 0;       // sodniški stolp
+    return d < 24 ? 0.45 : 1;
+  };
+  const drevesa = T.trees === 0 ? [] : mestaDreves({ T, seed, decor: q.decor, obmocje: { ...obmocje, x0: obmocje.x0 + 10, z0: -232, z1: 200 }, prosto, visina: terrainAt, fbm });
+
   /* ---------------- teren */
   {
-    const x0 = hill.top.x - 160, x1 = endX + 260, z0 = -240, z1 = 220;
+    const { x0, x1, z0, z1 } = obmocje;
     const st = q.detail >= 2 ? 2.5 : q.detail >= 1 ? 3.5 : 5;
     const nx = Math.ceil((x1 - x0) / st), nz = Math.ceil((z1 - z0) / st);
     const pos = new Float32Array((nx + 1) * (nz + 1) * 3), uv = new Float32Array((nx + 1) * (nz + 1) * 2), col = new Float32Array((nx + 1) * (nz + 1) * 3);
+    // senca dreves na tleh: pod krošnjo in v smeri od sonca
+    const tema = new Float32Array((nx + 1) * (nz + 1)), az0 = T.sky.sun[0] * Math.PI / 180, sx = -Math.sin(az0), sz = Math.cos(az0), dolg = Math.min(2.2, 1 / Math.tan(Math.max(18, T.sky.sun[1]) * Math.PI / 180));
+    for (const d of drevesa) for (const [t, moc] of [[0, 0.4], [0.35, 0.3], [0.75, 0.2]]) {
+      const x = d.x + sx * d.h * t * dolg, z = d.z + sz * d.h * t * dolg, r = d.h * 0.22 * (1 - t * 0.6) + 1.2;
+      const i0 = Math.max(0, Math.ceil((x - r - x0) / st)), i1 = Math.min(nx, Math.floor((x + r - x0) / st)), j0 = Math.max(0, Math.ceil((z - r - z0) / st)), j1 = Math.min(nz, Math.floor((z + r - z0) / st));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const f = 1 - Math.hypot(x0 + i * st - x, z0 + j * st - z) / r; if (f > 0) tema[j * (nx + 1) + i] = Math.min(0.62, tema[j * (nx + 1) + i] + moc * f); }
+    }
+    const sencna = new THREE.Color(T.terrain ? '#6b5a48' : '#5f7cab');
     const rock = new THREE.Color(T.rock || '#8b8f9c'), white = new THREE.Color(T.terrain || '#ffffff'), grass = new THREE.Color('#6f9a4a'), tmp = new THREE.Color();
     let p = 0;
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
@@ -127,6 +155,8 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
       const r = Math.max(0, fbm(x * 0.05, z * 0.05, 31, 3) - 0.62) * 3 * Math.min(1, Math.abs(z) / 60);
       tmp.copy(white).lerp(rock, Math.min(0.7, r));
       if (T.spring) { const gr = Math.max(0, fbm(x * 0.02 + 7, z * 0.02, 37, 3) - 0.48) * 4 * Math.min(1, Math.max(0, Math.abs(z) - 30) / 40); tmp.lerp(grass, Math.min(0.85, gr)); }
+      if (!T.terrain) tmp.multiplyScalar(0.93 + 0.1 * fbm(x * 0.03 + 4, z * 0.03, 43, 3));
+      tmp.lerp(sencna, tema[p]);
       col[p * 3] = tmp.r; col[p * 3 + 1] = tmp.g; col[p * 3 + 2] = tmp.b;
       p++;
     }
@@ -137,7 +167,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setIndex(idx); g.computeVertexNormals();
-    const m = new THREE.MeshStandardMaterial({ color: T.terrain ? '#ffffff' : '#f4f8ff', vertexColors: true, map: T.terrain ? null : sn.map, normalMap: sn.normalMap, roughnessMap: sn.roughnessMap, roughness: 1, normalScale: new THREE.Vector2(0.6, 0.6) });
+    const m = snezniMaterial({ color: T.terrain ? '#ffffff' : '#f4f8ff', vertexColors: true, map: T.terrain ? null : sn.map, normalMap: sn.normalMap, roughnessMap: sn.roughnessMap, roughness: 1, normalScale: new THREE.Vector2(0.6, 0.6) }, { blescice: !T.terrain && q.detail >= 1 });
     const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.name = 'terrain';
     group.add(mesh);
   }
@@ -146,13 +176,14 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
   const landPts = [];
   for (let s = 0; s <= hill.endS + 25; s += q.detail >= 1 ? 0.75 : 1.5) { const p = hill.landAt(s); landPts.push({ x: p.x, y: p.y + 0.02, s }); }
   {
-    const g = ribbon(landPts, p => hillHalfWidth(hill, p.s), { uvScale: 1.6 });
-    const m = new THREE.MeshStandardMaterial({ color: '#dfe8f4', map: sn.map, normalMap: sn.normalMap, roughnessMap: sn.roughnessMap, roughness: 1, normalScale: new THREE.Vector2(1.1, 1.1), envMapIntensity: 0.7 });
+    const g = ribbon(landPts, p => hillHalfWidth(hill, p.s), { uvScale: 0.8 });
+    const m = snezniMaterial({ color: '#dfe8f4', ...ratrak(), roughness: 0.9, normalScale: new THREE.Vector2(0.9, 0.9), envMapIntensity: 0.7 }, { blescice: q.detail >= 1 });
     const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.name = 'landing';
     group.add(mesh);
+    if (q.detail >= 1) group.add(stareSledi(hill, seed, Math.round((hill.k < 40 ? 6 : 14) * q.decor)));
     // smrečje ob robovih doskočišča (zelene črtice za občutek globine, kot na pravih skakalnicah)
     {
-      const dash = new THREE.InstancedMesh(new THREE.BoxGeometry(1.1, 0.06, 0.35), new THREE.MeshStandardMaterial({ color: '#1f5a36', roughness: 0.9 }), Math.ceil((hill.endS + 20) / 2) * 2 + 4);
+      const dash = new THREE.InstancedMesh(vejica(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true }), Math.ceil((hill.endS + 20) / 2) * 2 + 4);
       const mtx = new THREE.Matrix4(), qn = new THREE.Quaternion(), ax = new V3(0, 0, 1), sc = new V3(1, 1, 1), ps = new V3();
       let k = 0;
       for (let s = 2; s < hill.endS + 15; s += 2) {
@@ -320,10 +351,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
     beamMesh.castShadow = true; group.add(beamMesh);
     // greda in štartna hiška na vrhu
     const top = hill.top;
-    const hut = new THREE.Mesh(new THREE.BoxGeometry(5, 3.2, 6), new THREE.MeshStandardMaterial({ color: '#c33c3c', roughness: 0.6 }));
-    hut.position.set(top.x - 1.5, top.y + 1.5, 0); hut.castShadow = true; group.add(hut);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.3, 6.6), new THREE.MeshStandardMaterial({ color: '#2b2f38', roughness: 0.5 }));
-    roof.position.set(top.x - 1.5, top.y + 3.2, 0); group.add(roof);
+    group.add(hiska(top, !T.spring && !T.terrain));
     // drog z zastavo nad štartno hiško: država prave skakalnice, Luna (brez vetra: na prečki, ne plapola), sicer MINI GAMES
     {
       const moon = !!hill.def.physics?.noAir;
@@ -425,161 +453,12 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
     }
   }
 
-  /* ---------------- smreke (instanced) */
-  {
-    const count = Math.round(1400 * (T.trees ?? 1) * q.decor);
-    const cone = new THREE.ConeGeometry(1, 1, 7); cone.translate(0, 0.5, 0);
-    const trunk = new THREE.CylinderGeometry(0.12, 0.16, 1, 5); trunk.translate(0, 0.5, 0);
-    const leaf = new THREE.MeshStandardMaterial({ color: T.env === 'gozd' ? '#28503a' : '#244a3a', roughness: 0.9, flatShading: true });
-    const snowCap = new THREE.MeshStandardMaterial({ color: '#f4f8ff', roughness: 0.8, flatShading: true });
-    const bark = new THREE.MeshStandardMaterial({ color: '#4a3424', roughness: 0.9 });
-    const tA = new THREE.InstancedMesh(cone, leaf, count * 2), tC = new THREE.InstancedMesh(cone, snowCap, count), tB = new THREE.InstancedMesh(trunk, bark, count);
-    const birch = T.env === 'gozd';
-    const tBirch = birch ? new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.14, 1, 5).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ color: '#e9e4da', roughness: 0.8 }), count) : null;
-    const mtx = new THREE.Matrix4(), qn = new THREE.Quaternion(), sc = new V3(), ps = new V3();
-    let n = 0, nb = 0, tries = 0;
-    while (n < count && tries < count * 8) {
-      tries++;
-      const x = hill.top.x - 140 + hash(tries, 1, seed) * (endX - hill.top.x + 360);
-      const z = -230 + hash(tries, 2, seed) * 420;
-      const s = x >= 0 ? hill.groundAt(Math.min(x, endX)).s : -1;
-      const hw = x >= 0 ? hillHalfWidth(hill, s) : 4;
-      if (Math.abs(z) < hw + (x < 20 ? 22 : z < 0 ? 45 : 9)) continue;
-      if (z > 0 && z < 70) continue;                      // pred kamero ni dreves
-      if (x > hill.def.landing.lArc * 0.75 && x < endX + 40 && z < 0 && z > -hw - 40) continue;   // tribuna
-      if (T.env === 'jezero' && x > endX + 30 && z > -120 && z < 140) continue;   // jezero
-      const y = terrainAt(x, z);
-      const h = 7 + hash(tries, 3, seed) * 9;
-      const r = h * (0.26 + hash(tries, 4, seed) * 0.08);
-      if (birch && hash(tries, 9, seed) < 0.3) {
-        qn.identity(); sc.set(1, h * 0.9, 1); ps.set(x, y, z); mtx.compose(ps, qn, sc); tBirch.setMatrixAt(nb++, mtx);
-        sc.set(r * 0.7, h * 0.45, r * 0.7); ps.set(x, y + h * 0.5, z); mtx.compose(ps, qn, sc); tA.setMatrixAt(n * 2, mtx); tA.setMatrixAt(n * 2 + 1, mtx);
-        sc.set(0.001, 0.001, 0.001); mtx.compose(ps, qn, sc); tC.setMatrixAt(n, mtx); tB.setMatrixAt(n, mtx);
-        n++; continue;
-      }
-      qn.setFromAxisAngle(new V3(0, 1, 0), hash(tries, 5, seed) * 6);
-      sc.set(0.5, h * 0.15, 0.5); ps.set(x, y, z); mtx.compose(ps, qn, sc); tB.setMatrixAt(n, mtx);
-      sc.set(r, h * 0.6, r); ps.set(x, y + h * 0.12, z); mtx.compose(ps, qn, sc); tA.setMatrixAt(n * 2, mtx);
-      sc.set(r * 0.7, h * 0.5, r * 0.7); ps.set(x, y + h * 0.45, z); mtx.compose(ps, qn, sc); tA.setMatrixAt(n * 2 + 1, mtx);
-      sc.set(r * 0.42, h * 0.22, r * 0.42); ps.set(x, y + h * 0.75, z); mtx.compose(ps, qn, sc); tC.setMatrixAt(n, mtx);
-      n++;
-    }
-    tA.count = n * 2; tB.count = n; tC.count = n;
-    for (const m of [tA, tB, tC]) { m.castShadow = q.detail >= 2; m.receiveShadow = false; group.add(m); }
-    if (tBirch) { tBirch.count = nb; group.add(tBirch); }
-  }
-
-  /* ---------------- publika in zastave (instanced, valovanje v vertex shaderju) */
-  const crowdAnchor = new V3();
-  {
-    const sA = hill.def.landing.lArc + 5, sB = hill.endS - 10;
-    const per = Math.round(900 * (T.crowd ?? 1) * q.decor);
-    const body = new THREE.CapsuleGeometry(0.22, 0.75, 2, 6); body.translate(0, 0.6, 0);
-    const mat = new THREE.MeshStandardMaterial({ roughness: 0.8 });
-    mat.onBeforeCompile = sh => {
-      sh.uniforms.uTime = WAVE.uTime; sh.uniforms.uCheer = WAVE.uCheer;
-      sh.vertexShader = sh.vertexShader.replace('void main() {', 'uniform float uTime; uniform float uCheer;\nvoid main() {')
-        .replace('#include <begin_vertex>', `#include <begin_vertex>
-          float ph = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
-          transformed.y += abs(sin(uTime * (5.0 + ph * 4.0) + ph * 6.283)) * (0.05 + 0.3 * uCheer) * step(0.3, ph + uCheer);`);
-    };
-    mat.customProgramCacheKey = () => 'crowd';
-    const crowd = new THREE.InstancedMesh(body, mat, per);
-    const phones = T.phoneLights ? [] : null;
-    const mtx = new THREE.Matrix4(), c = new THREE.Color();
-    const palette = T.plush ? ['#f7c6d9', '#c9b18f', '#f2e3c6', '#a8d8f0', '#ffd6a5', '#cdb4db', '#b5e48c', '#8d6e63'] : ['#e63946', '#1d3557', '#f1c40f', '#2a9d8f', '#ff7a1a', '#7b2cbf', '#ffffff', '#3a86ff', '#ff4fd8', '#222831'];
-    if (T.plush) body.scale(1.5, 1.25, 1.5);
-    let n = 0;
-    for (let i = 0; i < per; i++) {
-      const s = sA + hash(i, 11, seed) * (sB - sA);
-      const p = hill.landAt(s);
-      const hw = hillHalfWidth(hill, s);
-      const row = Math.floor(hash(i, 12, seed) * 9);
-      const z = -(hw + 2.2 + row * 1.1 + hash(i, 13, seed) * 0.4);
-      const x = p.x + (hash(i, 14, seed) - 0.5) * 1.5;
-      const y = Math.max(terrainAt(x, z), p.y) + row * 0.45;
-      mtx.makeTranslation(x, y, z); crowd.setMatrixAt(n, mtx);
-      if (phones && hash(i, 16, seed) < 0.45) phones.push(x, y + (T.plush ? 2.1 : 1.55), z + 0.25);
-      c.set(palette[Math.floor(hash(i, 15, seed) * palette.length)]); crowd.setColorAt(n, c);
-      n++;
-    }
-    crowd.count = n; crowd.castShadow = false; group.add(crowd);
-    // lučke telefonov (nočna): utripajoče točke nad publiko
-    if (phones && phones.length) {
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(phones, 3));
-      const pm = new THREE.PointsMaterial({ map: dot(), size: 0.5, transparent: true, depthWrite: false, color: '#fff6d0', blending: THREE.AdditiveBlending });
-      pm.onBeforeCompile = sh => {
-        sh.uniforms.uTime = WAVE.uTime;
-        sh.vertexShader = sh.vertexShader.replace('void main() {', 'uniform float uTime;\nvarying float vTw;\nvoid main() {')
-          .replace('#include <begin_vertex>', '#include <begin_vertex>\n vTw = 0.55 + 0.45 * sin(uTime * 3.0 + position.x * 1.7 + position.z * 2.3);\n transformed.x += sin(uTime * 1.5 + position.z) * 0.15;');
-        sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'varying float vTw;\nvoid main() {')
-          .replace('#include <premultiplied_alpha_fragment>', '#include <premultiplied_alpha_fragment>\n gl_FragColor.rgb *= vTw * 2.0;');
-      };
-      pm.customProgramCacheKey = () => 'phones';
-      group.add(new THREE.Points(g, pm));
-    }
-    crowdAnchor.copy(hill.landAt((sA + sB) / 2)); crowdAnchor.z = -hillHalfWidth(hill, (sA + sB) / 2) - 6;
-    // tribuna (stopnice pod publiko)
-    const stand = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: '#4c5260', roughness: 0.8 }));
-    const pA = hill.landAt(sA), pB = hill.landAt(sB);
-    stand.scale.set(pB.x - pA.x, 4, 11); stand.position.set((pA.x + pB.x) / 2, Math.min(pA.y, pB.y) - 1.4, -hillHalfWidth(hill, (sA + sB) / 2) - 7.5);
-    stand.receiveShadow = true; group.add(stand);
-    // zastave na palicah (valovanje)
-    const flags = Math.round(40 * (T.crowd ?? 1) * q.decor);
-    const fg = new THREE.PlaneGeometry(1.2, 0.8, 8, 2); fg.translate(0.6, 0, 0);
-    const sets = [['#ffffff', '#1e66ff', '#e3263a'], ['#e3263a', '#ffffff', '#e3263a'], ['#000000', '#e3263a', '#ffd23f'], ['#1e66ff', '#ffd23f', '#1e66ff'], ['#ffffff', '#e3263a', '#ffffff']];
-    // zastavica iz trgovine (oprema skakalca): vsaka druga zastava v publiki
-    if (crowdFlag) sets.splice(0, sets.length, ...sets.flatMap(x => [x, crowdFlag]));
-    const pole = new THREE.CylinderGeometry(0.02, 0.02, 2.2, 4); pole.translate(0, 1.1, 0);
-    const poleM = new THREE.MeshStandardMaterial({ color: '#888', metalness: 0.8, roughness: 0.4 });
-    for (let i = 0; i < flags; i++) {
-      const m = new THREE.MeshStandardMaterial({ map: flag(sets[i % sets.length]), side: THREE.DoubleSide, roughness: 0.8 });
-      const uPhase = { value: i * 1.7 };
-      m.onBeforeCompile = sh => {
-        sh.uniforms.uTime = WAVE.uTime; sh.uniforms.uPhase = uPhase;
-        sh.vertexShader = sh.vertexShader.replace('void main() {', 'uniform float uTime; uniform float uPhase;\nvoid main() {')
-          .replace('#include <begin_vertex>', `#include <begin_vertex>
-            float k = position.x / 1.2;
-            transformed.z += sin(position.x * 5.0 - uTime * 6.0 + uPhase) * 0.12 * k;
-            transformed.y += sin(position.x * 3.0 - uTime * 4.0) * 0.04 * k;`);
-      };
-      m.customProgramCacheKey = () => 'flag';
-      const s = sA + hash(i, 21, seed) * (sB - sA);
-      const p = hill.landAt(s), hw = hillHalfWidth(hill, s);
-      const z = -(hw + 2.5 + hash(i, 22, seed) * 8);
-      const y = Math.max(terrainAt(p.x, z), p.y) + Math.floor(hash(i, 22, seed) * 9) * 0.45;
-      const f = new THREE.Mesh(fg, m); f.position.set(p.x, y + 1.9, z); f.rotation.y = hash(i, 23, seed) * 0.6 - 0.3;
-      const pl = new THREE.Mesh(pole, poleM); pl.position.set(p.x, y, z);
-      group.add(f, pl);
-    }
-  }
-
-  /* ---------------- gore v ozadju */
-  if ((T.mountains ?? 1) > 0) {
-    const g = new THREE.Group();
-    const n = 9;
-    const rockM = new THREE.MeshStandardMaterial({ color: '#8d93a3', roughness: 1, flatShading: true, vertexColors: true });
-    for (let i = 0; i < n; i++) {
-      const w = 260 + hash(i, 31, seed) * 260, h = (90 + hash(i, 32, seed) * 160) * (T.mountains ?? 1);
-      const geo = new THREE.ConeGeometry(w / 2, h, 10, 6);
-      const pos = geo.attributes.position, colors = [];
-      const cc = new THREE.Color();
-      for (let k = 0; k < pos.count; k++) {
-        const y = pos.getY(k);
-        const jit = (hash(k, i, 40) - 0.5) * 0.18 * w * (1 - (y + h / 2) / h);
-        pos.setX(k, pos.getX(k) + jit); pos.setZ(k, pos.getZ(k) + (hash(k, i, 41) - 0.5) * 0.12 * w);
-        const t = (y + h / 2) / h;
-        if (T.mountainColor) { cc.set(T.mountainColor); if (t > 0.6) cc.offsetHSL(0, 0, 0.06); } else cc.set(t > 0.55 + hash(k, i, 42) * 0.15 ? '#f6f9ff' : '#7d8494');
-        colors.push(cc.r, cc.g, cc.b);
-      }
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      geo.computeVertexNormals();
-      const m = new THREE.Mesh(geo, rockM);
-      m.position.set(hill.top.x - 300 + i * (endX - hill.top.x + 700) / n + (hash(i, 33, seed) - 0.5) * 80, terrainAt(0, -200) + h / 2 - 30, -520 - hash(i, 34, seed) * 360);
-      g.add(m);
-    }
-    group.add(g);
-  }
+  /* ---------------- gozd, objekti, publika, gore */
+  if (drevesa.length) group.add(...buildGozd(drevesa, { T, q, WAVE, blizu: m => m.z < 0 && Math.abs(m.z) < rob(m.x) + (q.detail >= 2 ? 75 : 40) }));
+  const okolje = { T, q, seed, WAVE, crowdFlag, polSirina: hillHalfWidth, teren: terrainAt, endX };
+  group.add(buildObjekti(hill, okolje));
+  const { group: publika, crowdAnchor } = buildPublika(hill, okolje); group.add(publika);
+  if ((T.mountains ?? 1) > 0) group.add(buildGore({ T, seed, detail: q.detail, obmocje, teren: terrainAt, dno: hill.land[hill.land.length - 1][2] }));
 
   /* ---------------- jezero */
   if (T.env === 'jezero') {
@@ -591,28 +470,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
 
   /* ---------------- mesto pod skakalnico (prave skakalnice: Innsbruck, Zakopane): hiše za iztekom, zvečer z lučmi */
   if (T.town) {
-    const count = Math.max(1, Math.round(220 * T.town * q.decor));
-    const night = T.env === 'noc' || (T.sky?.sun?.[1] ?? 30) < 10;
-    const wallM = new THREE.MeshStandardMaterial({ roughness: 0.85, emissive: night ? '#ffc070' : '#000000', emissiveIntensity: night ? 0.18 : 0 });
-    const roofM = new THREE.MeshStandardMaterial({ color: '#7a3b2e', roughness: 0.8, flatShading: true });
-    const walls = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), wallM, count);
-    const roofs = new THREE.InstancedMesh(new THREE.ConeGeometry(0.75, 0.6, 4).rotateY(Math.PI / 4).translate(0, 0.3, 0), roofM, count);
-    const mtx = new THREE.Matrix4(), qn = new THREE.Quaternion(), sc = new V3(), ps = new V3(), c = new THREE.Color();
-    const pal = ['#efe6d6', '#e8d2b0', '#f3efe8', '#d9c4a5', '#cfd8e0', '#f0dcc8'];
-    let n = 0;
-    for (let t = 0; n < count && t < count * 8; t++) {
-      const x = endX + 40 + hash(t, 81, seed) * 380, z = -260 + hash(t, 82, seed) * 420;
-      if (z > -10 && z < 90) continue;                       // pred kamero in ob iztečišču ni hiš
-      const y = terrainAt(x, z);
-      const w = 6 + hash(t, 83, seed) * 8, d = 6 + hash(t, 84, seed) * 8, h = 5 + hash(t, 85, seed) * (hash(t, 86, seed) < 0.15 ? 16 : 7);
-      qn.setFromAxisAngle(new V3(0, 1, 0), Math.round(hash(t, 87, seed) * 4) * Math.PI / 2 + (hash(t, 88, seed) - 0.5) * 0.3);
-      sc.set(w, h, d); ps.set(x, y - 0.5, z); mtx.compose(ps, qn, sc); walls.setMatrixAt(n, mtx);
-      c.set(pal[Math.floor(hash(t, 89, seed) * pal.length)]); walls.setColorAt(n, c);
-      sc.set(w * 1.15, Math.max(w, d) * 0.55, d * 1.15); ps.set(x, y - 0.5 + h, z); mtx.compose(ps, qn, sc); roofs.setMatrixAt(n, mtx);
-      n++;
-    }
-    walls.count = n; roofs.count = n; walls.receiveShadow = true;
-    group.add(walls, roofs);
+    group.add(buildMesto(hill, okolje));
   }
 
   /* ---------------- sneženje */
@@ -662,22 +520,13 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
 
   /* ---------------- palme (puščava) */
   if (T.palms) {
-    const count = Math.max(1, Math.round(140 * T.palms * q.decor));
-    const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.35, 1, 6).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ color: '#8a6a44', roughness: 0.9 }), count);
-    const crown = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 0.6, 7).translate(0, 0.3, 0), new THREE.MeshStandardMaterial({ color: '#3d7a3a', roughness: 0.8, flatShading: true }), count);
-    const mtx = new THREE.Matrix4(), qn = new THREE.Quaternion(), sc = new V3(), ps = new V3();
-    let n = 0;
-    for (let t = 0; n < count && t < count * 10; t++) {
+    const n = Math.max(1, Math.round(150 * T.palms * q.decor)), mesta = [];
+    for (let t = 0; mesta.length < n && t < n * 10; t++) {
       const x = hill.top.x - 100 + hash(t, 61, seed) * (endX - hill.top.x + 300), z = -200 + hash(t, 62, seed) * 380;
-      const s2 = x >= 0 ? hill.groundAt(Math.min(x, endX)).s : -1;
-      if (Math.abs(z) < (x >= 0 ? hillHalfWidth(hill, s2) : 4) + 25 || (z > 0 && z < 70)) continue;
-      const y = terrainAt(x, z), h = 7 + hash(t, 63, seed) * 6;
-      qn.setFromAxisAngle(new V3(0, 0, 1), (hash(t, 64, seed) - 0.5) * 0.25);
-      sc.set(1, h, 1); ps.set(x, y, z); mtx.compose(ps, qn, sc); trunk.setMatrixAt(n, mtx);
-      sc.set(3.2, 2, 3.2); ps.set(x, y + h, z); mtx.compose(ps, qn, sc); crown.setMatrixAt(n, mtx);
-      n++;
+      if (Math.abs(z) < rob(x) + 14 || (z > 0 && z < 70) || (x > hill.def.landing.lArc * 0.75 && x < endX + 40 && z < 0 && -z < rob(x) + 24)) continue;
+      mesta.push({ x, z, y: terrainAt(x, z), h: 7 + hash(t, 63, seed) * 6, a: hash(t, 65, seed) * 6.28, v: hash(t, 64, seed) });
     }
-    trunk.count = n; crown.count = n; group.add(trunk, crown);
+    group.add(buildPalme(mesta, WAVE));
   }
 
   /* ---------------- Zemlja nad lunarnim obzorjem */

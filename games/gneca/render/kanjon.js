@@ -4,7 +4,7 @@
    svetilke, balvani, suho grmovje in ptice. Skupni deli: okolica.js.
    ===================================================================== */
 import * as THREE from 'three';
-import { part, join, spremeni } from './oblike.js';
+import { part, join, spremeni } from '../../../shared/gfx/oblike.js';
 import { okolica, valovi, kamnitaCesta, sop, miza, nakljucje, gladko, TAU } from './okolica.js';
 
 const PLASTI = ['#8f3d24', '#b8593a', '#a04a2c', '#cf7b50', '#96412a', '#c06843', '#7f3520'];

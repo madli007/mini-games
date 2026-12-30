@@ -4,7 +4,7 @@
    kamnita cesta s snežnimi nasipi, koče z lučmi in dimom, leseni kažipoti.
    ===================================================================== */
 import * as THREE from 'three';
-import { part, join, spremeni } from './oblike.js';
+import { part, join, spremeni } from '../../../shared/gfx/oblike.js';
 import { okolica, hribi, valovi, kamnitaCesta, TAU } from './okolica.js';
 
 /** Gora: grebeni, spodaj skala, zgoraj sneg z nazobčano mejo. */

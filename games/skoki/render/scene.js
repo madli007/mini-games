@@ -1,102 +1,83 @@
 /* =====================================================================
-   SMUČARSKI SKOKI — render/scene.js: izris (Three.js 0.160), kakovost,
-   kamera v slogu TV prenosa, ghosti, post-processing.
-   Uvozi pomožne module Hrčkove krogle (nebo, IBL, post) brez sprememb.
+   SMUČARSKI SKOKI — render/scene.js: prizor skakalnice, kamera v slogu
+   TV prenosa, ghosti, sled in snežni prah. Izrisovalnik, stopnje kakovosti,
+   nebo in naknadna obdelava so iz shared/gfx/ (three 0.187).
    ===================================================================== */
 import * as THREE from 'three';
-import { makeSky, envFor, sunDirection } from '../../krogla/render/sky.js';
-import { Post } from '../../krogla/render/post.js';
+import { makeSky, envFor, sunDirection } from '../../../shared/gfx/nebo.js';
+import { Izris } from '../../../shared/gfx/izris.js';
+import { STOPNJE, IMENA, izberi, naprava } from '../../../shared/gfx/kakovost.js';
 import { buildWorld, WAVE } from './world.js';
 import { makeJumper, DEFAULT_SKIN, GHOST_SKIN } from './jumper.js';
+import { Sledi } from './sneg.js';
 import { dot } from './tex.js';
 
+/** Nastavitve igre po stopnjah (dopolnijo shared/gfx/izris.js). detail: podrobnost oblik, decor: gostota okolice, senca: polovična širina senčne kamere (m). */
 export const QUALITY = {
-  high: { name: 'Visoka', ratio: 1.75, shadows: true, shadowMap: 2048, post: true, bloom: true, aa: 'smaa', detail: 2, decor: 1, particles: 1 },
-  med: { name: 'Srednja', ratio: 1.25, shadows: true, shadowMap: 1024, post: true, bloom: true, aa: 'fxaa', detail: 1, decor: 0.65, particles: 0.6 },
-  low: { name: 'Nizka', ratio: 1, shadows: false, shadowMap: 0, post: true, bloom: false, aa: 'fxaa', detail: 0, decor: 0.35, particles: 0.3 },
+  ultra: { name: IMENA.ultra, shadowMap: 4096, senca: 62, detail: 2, decor: 1, particles: 1 },
+  high: { name: IMENA.high, shadowMap: 4096, senca: 62, detail: 2, decor: 0.85, particles: 1 },
+  medium: { name: IMENA.medium, shadowMap: 2048, senca: 40, detail: 1, decor: 0.6, particles: 0.6 },
+  low: { name: IMENA.low, senca: 0, detail: 0, decor: 0.35, particles: 0.3 },
 };
-export const QUALITY_ORDER = ['high', 'med', 'low'];
+export const QUALITY_ORDER = STOPNJE;
 
 export const reducedMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
 /** Privzeta kakovost glede na napravo. */
-export function detectQuality() {
-  let touch = false, cores = 4, gpu = '';
-  try { touch = matchMedia('(pointer: coarse)').matches; cores = navigator.hardwareConcurrency || 4; } catch { /* */ }
-  try {
-    const c = document.createElement('canvas');
-    const g = c.getContext('webgl2') || c.getContext('webgl');
-    if (!g) return 'low';
-    const e = g.getExtension('WEBGL_debug_renderer_info');
-    gpu = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : '';
-    g.getExtension('WEBGL_lose_context')?.loseContext();
-  } catch { /* */ }
-  if (/SwiftShader|llvmpipe|Software|Basic Render/i.test(gpu)) return 'low';
-  if (touch) return cores >= 8 && /Apple GPU|Adreno \(TM\) (7[3-9]\d|[89]\d\d)|Mali-G7[1-9]|Xclipse/i.test(gpu) ? 'med' : 'low';
-  if (/Intel|UHD|Iris|Mali|PowerVR|Adreno/i.test(gpu)) return 'med';
-  return 'high';
-}
+export const detectQuality = () => izberi(naprava());
 
 const damp = (k, dt) => 1 - Math.exp(-k * dt);
 
 export class Renderer {
-  constructor(canvas, { quality = 'med', reduced = reducedMotion(), post = true } = {}) {
+  constructor(canvas, { quality = 'auto', reduced = reducedMotion(), post = true, obZnizanju = null } = {}) {
     this.canvas = canvas;
     this.reduced = reduced;
-    this.usePost = post;
-    this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
-    this.gl.outputColorSpace = THREE.SRGBColorSpace;
-    this.gl.toneMapping = THREE.ACESFilmicToneMapping;
-    this.gl.toneMappingExposure = 1.0;
-    this.gl.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.gl.info.autoReset = false;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.2, 2600);
     this.hemi = new THREE.HemisphereLight('#ffffff', '#8090a0', 0.8);
     this.sun = new THREE.DirectionalLight('#ffffff', 3);
-    this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.03;
+    this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.05;
     this.scene.add(this.hemi, this.sun, this.sun.target);
-    this.post = new Post(this.gl, this.scene, this.camera);
     this.world = null; this.me = null; this.ghosts = [];
     this.cam = { pos: new THREE.Vector3(0, 10, 40), look: new THREE.Vector3(), init: false, shake: 0, mode: 'live', fov: 42 };
     this.time = 0;
-    this.setQuality(quality, true);
-    this.resize();
+    const kopija = Object.fromEntries(Object.entries(QUALITY).map(([k, v]) => [k, { ...v }]));
+    kopija.ultra.obdelava = post;
+    this.izris = new Izris(canvas, {
+      scena: this.scene, kamera: this.camera, sonce: this.sun, kakovost: quality, stopnje: kopija,
+      obVelikosti: (w, h) => { this.portrait = h > w * 1.1; },
+      obSpremembi: k => {   // okolica je odvisna od stopnje: zgradi jo znova z istim mestom, črtami in ghosti
+        if (!this.izris || !this.hill) return;
+        this.zastarelo = this.zgrajeno !== k;   // šele ob naslednji sličici: morda prej pride nalaganje druge skakalnice
+        if (!this.zastarelo) return;
+        if (this.izris.samodejno && !this.rocno) obZnizanju?.(k);
+      },
+    });
+    this.gl = this.izris.gl;
   }
 
-  setQuality(q, initial = false) {
-    if (!QUALITY[q]) q = 'med';
-    this.qualityKey = q;
-    this.q = { ...QUALITY[q] };
-    this.gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.q.ratio));
-    this.gl.shadowMap.enabled = this.q.shadows;
-    this.sun.castShadow = this.q.shadows;
-    if (this.q.shadows) {
-      this.sun.shadow.map?.dispose(); this.sun.shadow.map = null;
-      this.sun.shadow.mapSize.set(this.q.shadowMap, this.q.shadowMap);
-      const sc = this.sun.shadow.camera, r = 26;
-      sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = 200; sc.updateProjectionMatrix();
-    }
-    if (!initial && this.hill) this.load(this.hill, this.skin);
-    else this._configurePost();
-    this.resize();
-  }
+  get q() { return this.izris.q; }
+  get qualityKey() { return this.izris.kakovost; }
 
-  _configurePost() {
-    if (!this.look) return;
-    const w = this.canvas.clientWidth || 1, h = this.canvas.clientHeight || 1;
-    if (this.q.post && this.usePost) this.post.configure({ ao: false, bloom: this.q.bloom, aa: this.q.aa, dof: false, ca: false }, this.look, w, h, this.gl.getPixelRatio());
-    else this.post.dispose();
-  }
+  /** Stopnja kakovosti ali 'auto' (po napravi, ob slabem FPS se sama zniža). */
+  setQuality(k) { this.rocno = true; this.izris.nastaviKakovost(k); this.rocno = false; }
 
-  setPost(on) { this.usePost = on; this._configurePost(); }
+  /** Vklopi ali izklopi naknadno obdelavo (velja za Ultra). */
+  setPost(on) { const u = this.izris.stopnje.ultra; if (u.obdelava === on) return; u.obdelava = on; if (this.qualityKey === 'ultra') this.izris.osvezi(); }
 
   /** Zgradi svet skakalnice. */
   load(hill, skin = DEFAULT_SKIN) {
+    const ista = this.hill === hill && this.stanje, ghosti = this.ghosts.length ? this.ghostSkins : null;
     this.dispose(false);
-    this.hill = hill; this.skin = skin;
+    this.hill = hill; this.skin = skin; this.zgrajeno = this.qualityKey; this.zastarelo = false;
     const T = hill.def.theme;
-    this.look = { id: 'skoki-' + T.id, sky: { ...T.sky }, bloom: T.bloom || [0.3, 0.5, 1], grade: T.grade || {} };
+    this.look = { id: 'skoki-' + T.id, sky: { ...T.sky } };
+    const [moc, polmer, prag] = T.bloom || [0.3, 0.5, 1], b = T.grade || {};
+    // podnevi je sneg v HDR svetlejši od 1: temnejša osvetlitev ohrani njegovo risbo, višji prag sija pa pusti samo prave odseve
+    const visina = T.sky.sun[1], noc = T.env === 'noc' || T.env === 'luna', dan = !noc && visina >= 7;
+    this.izris.nastaviVidez({ sij: [moc * (dan ? 0.6 : 1), polmer, dan ? Math.max(prag, 1.9) : prag], ton: b.tint, nasicenost: (b.sat ?? 1) * (dan ? 1.08 : 1), vinjeta: b.vignette }, dan ? 0.82 : noc ? 1.2 : 1);
+    const sc = this.sun.shadow.camera, r = this.q.senca;
+    if (r) { sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = 260; sc.updateProjectionMatrix(); }
     this.scene.fog = new THREE.FogExp2(T.fog.color, T.fog.density);
     this.sky = makeSky(this.look);
     this.scene.add(this.sky);
@@ -108,6 +89,7 @@ export class Renderer {
     this.hemi.color.set(T.hemi[0]); this.hemi.groundColor.set(T.hemi[1]); this.hemi.intensity = T.hemi[2];
     this.world = buildWorld(hill, this.q, { crowdFlag: skin?.crowdFlag || null });
     this.scene.add(this.world.group);
+    this.sledi = new Sledi(hill, { delci: this.reduced ? 0.4 : this.q.particles, barva: T.terrain || '#ffffff' }); this.scene.add(this.sledi.group);
     this.me = makeJumper(skin);
     this.me.root.scale.setScalar(T.jumperScale || 1);   // otroška skakalnica: manjši skakalec
     this.scene.add(this.me.root);
@@ -117,8 +99,12 @@ export class Renderer {
     bp.rotation.x = -Math.PI / 2; bp.renderOrder = 3; this.blob.add(bp); this.blobMesh = bp;
     this.scene.add(this.blob);
     this.ghosts = [];
-    this.cam.init = false;
-    this._configurePost();
+    if (!ista) { this.cam.init = false; this.stanje = {}; }
+    else {
+      const z = this.stanje; if (z.gate) this.setGate(z.gate); if (z.rekord) this.setRecord(z.rekord); if (z.skak) this.setHillRecord(z.skak);
+      if (ghosti) this.setGhosts(ghosti.length, ghosti);
+    }
+    this.izris.merilec.ponastavi();
     // prevedi senčilnike vnaprej (brez zatikanja ob prvem skoku)
     try { this.gl.compile(this.scene, this.camera); } catch { /* */ }
   }
@@ -135,6 +121,7 @@ export class Renderer {
    * Število ghostov (prosojni skakalci). skins[i]: videz ghosta (oprema igralca, čigar je skok) ali null = privzeti ghost.
    */
   setGhosts(n, skins = []) {
+    this.ghostSkins = Array.from({ length: n }, (_, i) => skins[i] || null);
     const want = i => skins[i] || GHOST_SKIN;
     // ghost z drugačnim videzom zgradi znova
     for (let i = 0; i < Math.min(n, this.ghosts.length); i++) {
@@ -148,20 +135,13 @@ export class Renderer {
     }
   }
 
-  setRecord(s) { this.world?.recordLine(s); }
-  setHillRecord(s) { this.world?.hillRecordLine(s); }
-  setGate(g) { this.world?.setGate(g); }
+  setRecord(s) { this.stanje.rekord = s; this.world?.recordLine(s); }
+  setHillRecord(s) { this.stanje.skak = s; this.world?.hillRecordLine(s); }
+  setGate(g) { this.stanje.gate = g; this.world?.setGate(g); }
   setCheer(v) { WAVE.uCheer.value = v; }
   shake(v) { if (!this.reduced) this.cam.shake = Math.max(this.cam.shake, v); }
 
-  resize() {
-    const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
-    this.gl.setSize(w, h, false);
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-    this.post.setSize(w, h, this.gl.getPixelRatio());
-    this.portrait = h > w * 1.1;
-  }
+  resize() { this.izris.velikost(); }
 
   /* ------------------------------------------------------------ kamera */
   _camTarget(v, mode) {
@@ -218,6 +198,7 @@ export class Renderer {
    * @param {{me:Object, ghosts:Object[], cam?:string}} view
    */
   frame(dt, view) {
+    if (this.zastarelo) this.load(this.hill, this.skin);
     if (!this.world) return;
     this.time += dt;
     WAVE.uTime.value = this.time;
@@ -230,6 +211,7 @@ export class Renderer {
       gj.root.visible = !!g;
       if (g) gj.pose({ ...g, z: -0.9 }, dt);
     });
+    this.sledi.update(v, dt);
     this._updateCamera(v, view.cam || 'live', dt);
     if (this.blob) {
       const g = this.hill.groundAt(v.x + 0.3);
@@ -244,11 +226,9 @@ export class Renderer {
     // senca sledi skakalcu
     const tgt = new THREE.Vector3(v.x + 6, v.y - 2, 0);
     this.sun.target.position.copy(tgt);
-    this.sun.position.copy(tgt).addScaledVector(this.sunDir, 80);
+    this.sun.position.copy(tgt).addScaledVector(this.sunDir, 130);
     if (this.world.snowPts) this.world.snowPts.position.set(this.camera.position.x, this.camera.position.y - 20, this.camera.position.z - 30);
-    this.gl.info.reset();
-    if (this.post.composer) this.post.render(dt, 0.5, 0);
-    else this.gl.render(this.scene, this.camera);
+    this.izris.slicica(dt);
   }
 
   /** Položaj točke sveta na zaslonu (px) — za HUD oznake. */
@@ -258,17 +238,18 @@ export class Renderer {
   }
 
   dispose(all = true) {
-    if (this.world) {
-      this.scene.remove(this.world.group);
-      this.world.group.traverse(o => { o.geometry?.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.dispose()); });
-      this.world = null;
+    for (const g of [this.world?.group, this.sledi?.group]) {
+      if (!g) continue;
+      this.scene.remove(g);
+      g.traverse(o => { if (o.isInstancedMesh) o.dispose(); o.geometry?.dispose(); if (o.material) [o.material].flat().forEach(m => m.dispose()); if (o.userData.active) o.userData.active.dispose(); });
     }
+    this.world = null; this.sledi = null;
     if (this.sky) { this.scene.remove(this.sky); this.sky.geometry.dispose(); this.sky.material.dispose(); this.sky = null; }
     if (this.me) { this.scene.remove(this.me.root); this.me.dispose(); this.me = null; }
     if (this.blob) { this.scene.remove(this.blob); this.blobMesh.geometry.dispose(); this.blobMesh.material.dispose(); this.blob = null; }
     this.setGhosts(0);
-    if (all) { this.post.dispose(); this.gl.dispose(); }
+    if (all) this.izris.dispose();
   }
 
-  stats() { const i = this.gl.info; return { calls: i.render.calls, tris: i.render.triangles, q: this.qualityKey }; }
+  stats() { return this.izris.info(); }
 }

@@ -4,7 +4,7 @@
    ledena krona ledenih velikanov. Ključi in barve: ../oprema.js.
    ===================================================================== */
 import * as THREE from 'three';
-import { part, join } from './oblike.js';
+import { part, join } from '../../../shared/gfx/oblike.js';
 
 const cyl = (a, b, h, n = 10) => new THREE.CylinderGeometry(a, b, h, n);
 const dome = (r, n = 10) => new THREE.SphereGeometry(r, n, 4, 0, Math.PI * 2, 0, Math.PI / 2);

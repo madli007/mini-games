@@ -14,7 +14,7 @@ input[type=range]{width:100%;margin:8px 0 0}
 </style></head><body>
 <h1>Primerjava slik: three.js 0.160 → 0.187</h1>
 <p>Povleci po sliki ali premakni drsnik. Isti nivo, seme, trenutek, kamera in Visoka kakovost (»Skupna osnova« in »Po prenovi« sta na Ultra); brez napisov vmesnika.</p>
-<div class="izbira"><label>Igra <select id="igra"><option value="gneca">Gneča</option></select></label>
+<div class="izbira"><label>Igra <select id="igra"><option value="gneca">Gneča</option><option value="skoki">Skoki</option></select></label>
 <label>Levo <select id="levo"></select></label><label>Desno <select id="desno"></select></label></div>
 <div id="slike"></div>
 <script type="module">
@@ -38,7 +38,7 @@ function narisi() {
     i1.src = `${igra}/${l}/${id}.webp`; i2.src = `${igra}/${d}/${id}.webp`; i1.alt = IME[l]; i2.alt = IME[d];
     el.querySelector('.l').textContent = IME[l]; el.querySelector('.d').textContent = IME[d];
     r.setAttribute('aria-label', 'Meja med slikama: ' + a.ime);
-    el.querySelector('p').textContent = `Čas izrisa: ${ms(a)} → ${ms(b)}. Tekači: ${a.moji} + ${a.sovrazniki}. Nivo ${a.nivo}, korak ${a.koraki}.`;
+    el.querySelector('p').textContent = `Čas izrisa: ${ms(a)} → ${ms(b)}. ${a.podpis || `Tekači: ${a.moji} + ${a.sovrazniki}. Nivo ${a.nivo}, korak ${a.koraki}`}.`;
     const nastavi = x => { r.value = x; par.style.setProperty('--x', x + '%'); };
     r.oninput = () => nastavi(r.value);
     const premik = e => { if (e.buttons) { const k = par.getBoundingClientRect(); nastavi(Math.max(0, Math.min(100, (e.clientX - k.left) / k.width * 100))); } };
@@ -46,6 +46,7 @@ function narisi() {
     return el;
   }));
 }
+const zelena = new URLSearchParams(location.search).get('igra'); if (zelena) $('#igra').value = zelena;
 $('#igra').onchange = nalozi; $('#levo').onchange = $('#desno').onchange = narisi;
 nalozi();
 </script></body></html>

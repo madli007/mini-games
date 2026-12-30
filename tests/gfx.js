@@ -9,6 +9,9 @@ export function gfxTests(test, { eq, ok }) {
     eq(izberi({ dotik: true, jedra: 16 }), 'medium', 'telefon nikoli nad srednjo');
     eq(izberi({ dotik: true, jedra: 4 }), 'low');
     eq([16, 8, 4].map(jedra => izberi({ dotik: false, jedra })).join(), 'ultra,high,medium');
+    eq(izberi({ dotik: false, jedra: 16, gpu: 'ANGLE (Intel, Intel(R) UHD Graphics 770 Direct3D11)' }), 'medium', 'vgrajena grafika');
+    eq(izberi({ dotik: false, jedra: 16, gpu: 'ANGLE (Google, SwiftShader)' }), 'low', 'programski izris');
+    eq(izberi({ dotik: false, jedra: 16, gpu: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 5080)' }), 'ultra', 'samostojna kartica');
     ok(STOPNJE.every(k => IMENA[k]), 'vsaka stopnja ima ime');
   });
   test('gfx: nižja stopnja gre po vrsti in se ustavi pri nizki', () => {

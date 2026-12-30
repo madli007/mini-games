@@ -4,7 +4,7 @@
    osvetljenimi okni, dimniki z dimom, cevovod in svetilke.
    ===================================================================== */
 import * as THREE from 'three';
-import { part, join } from './oblike.js';
+import { part, join } from '../../../shared/gfx/oblike.js';
 import { okolica, platno, nakljucje, TAU } from './okolica.js';
 
 /** Betonske plošče z madeži olja (8 m na ponovitev). */

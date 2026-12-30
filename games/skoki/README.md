@@ -1,12 +1,12 @@
 # Smučarski skoki (`games/skoki/`)
 
 Zalet, odriv v pravem trenutku, let, ki ga loviš z miško, in telemark. Deterministična 2D fizika, 2,5D izris
-(Three.js 0.160), prava pravila točkovanja, veter, ghosti. Vse tri faze in prave skakalnice (`prompts/11-skoki.md`, `prompts/12-skoki-tekma.md`, `prompts/29-skoki-prave-skakalnice.md`, `prompts/13-skoki-pokal.md`).
+(Three.js 0.187, skupna osnova `shared/gfx/`), prava pravila točkovanja, veter, ghosti. Vse tri faze in prave skakalnice (`prompts/11-skoki.md`, `prompts/12-skoki-tekma.md`, `prompts/29-skoki-prave-skakalnice.md`, `prompts/13-skoki-pokal.md`).
 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (29 modulov, 7830 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (34 modulov, 8209 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs skoki`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -21,7 +21,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (29 modulov, 7830 vrstic). Preberi to,
 | `cup.js` | 432 | svetovni pokal (asinhrona sezona v Supabase ali offline v localStorage). | `now`, `eventSetup`, `initCup` |
 | `debug.js` | 205 | stran z drsniki (?debug=1). | `initDebug` |
 | `dmath.js` | 133 | deterministična matematika za simulacijo. | `PI`, `TAU`, `HALF_PI`, `DEG`, `wrap`, `sin` … (+15) |
-| `game.js` | 1556 | meni, stanja igre (zaletno mesto, skok, počasni posnetek, rezultat, replay, pavza), trening z ghosti, rekord skakalnice (3 skoki, najboljši na … | — |
+| `game.js` | 1548 | meni, stanja igre (zaletno mesto, skok, počasni posnetek, rezultat, replay, pavza), trening z ghosti, rekord skakalnice (3 skoki, najboljši na … | — |
 | `gear.js` | 45 | oprema skakalca iz trgovine (»Za igre«) → videz (skin) za izris. | `GAME`, `SLOTS`, `gearOf`, `hasGear`, `skinFromEquipped`, `flagEmoji` … (+1) |
 | `ghost.js` | 123 | zapis, stiskanje in predvajanje skoka. | `GHOST_VERSION`, `GHOST_MAX`, `InputRecorder`, `inputFrom`, `encodeGhost`, `decodeGhost` … (+1) |
 | `hill.js` | 254 | gradnja profila skakalnice iz parametrov (JSON v hills/<id>.json) in validator. | `meterValueFor`, `baseFor`, `windFactorsFor`, `buildHill`, `validateHill` |
@@ -30,10 +30,15 @@ Ustvarjeno iz komentarjev na vrhu modulov (29 modulov, 7830 vrstic). Preberi to,
 | `jumpers.js` | 202 | lastni skakalci (»Moji skakalci«), izvoz/uvoz seznama, statistika po skakalcu in vgrajena izmišljena imena botov. | `JUMPERS_MAX`, `IMPORT_MAX_CHARS`, `CODE_PREFIX`, `FLAGS`, `flagOf`, `newJumper` … (+12) |
 | `match.js` | 1424 | tekma s prijatelji (soba, host, replay v živo, reakcije, TV pogled), lokalna tekma na eni napravi in »Moji skakalci«. Spletna tekma (host je … | `initMatch` |
 | `physics.js` | 349 | deterministična 2D simulacija skoka. | `STEP`, `TPS`, `MAX_TICKS`, `quantPitch`, `takeoffQuality`, `teleQuality` … (+3) |
+| `render/gore.js` | 57 | pokrajina okrog skakalnice. | `buildGore` |
+| `render/gozd.js` | 156 | drevesa iz kode. Smreke z vejami in snegom na njih (več oblik), bori, breze, suha drevesa in palme; blizu skakalnice podrobne, v daljavi … | `mestaDreves`, `buildGozd`, `buildPalme`, `vejica` |
 | `render/jumper.js` | 289 | proceduralni 3D skakalec iz preprostih oblik z zglobi. | `DEFAULT_SKIN`, `GHOST_SKIN`, `makeJumper` |
-| `render/scene.js` | 275 | izris (Three.js 0.160), kakovost, kamera v slogu TV prenosa, ghosti, post-processing. | `QUALITY`, `QUALITY_ORDER`, `reducedMotion`, `detectQuality`, `Renderer` |
+| `render/objekti.js` | 93 | objekti ob skakalnici iz kode: sodniški stolp, štartna hiška, stopnice ob doskočišču, snežni topovi in hiše mesta. | `hiska`, `buildObjekti`, `buildMesto` |
+| `render/publika.js` | 125 | gledalci (InstancedMesh, poskakovanje v senčilniku), stopničasta tribuna, zastave in lučke telefonov. | `buildPublika` |
+| `render/scene.js` | 256 | prizor skakalnice, kamera v slogu TV prenosa, ghosti, sled in snežni prah. | `QUALITY`, `QUALITY_ORDER`, `reducedMotion`, `detectQuality`, `Renderer` |
+| `render/sneg.js` | 126 | videz snega (zrnatost, bleščice, steptana podlaga z rebri), stare sledi smuči, sled za skakalcem in snežni prah. | `snezniMaterial`, `ratrak`, `stareSledi`, `Sledi` |
 | `render/tex.js` | 215 | proceduralne teksture (canvas, brez slik). | `snow`, `inrunTrack`, `label`, `board`, `flag`, `countryFlag` … (+3) |
-| `render/world.js` | 701 | 3D okolica skakalnice iz profila. | `WAVE`, `hillHalfWidth`, `buildWorld` |
+| `render/world.js` | 550 | 3D okolica skakalnice iz profila. | `WAVE`, `hillHalfWidth`, `buildWorld` |
 | `replay.js` | 74 | posnetki stanja za izris, zgodovina skoka, počasni posnetek in replay z rezi kamere (spredaj ob mizi, od spodaj, od strani). | `GLIDE_ALPHA`, `snapshot`, `gateSnapshot`, `lerpSnap`, `replayCuts`, `cutAt` |
 | `scoring.js` | 81 | točkovanje po pravilih (brez DOM-a). | `distancePoints`, `windPoints`, `gatePoints`, `styleFromJudges`, `scoreJump`, `maxPoints` … (+6) |
 | `sport/competition.js` | 3 | Preseljeno v shared/sport/competition.js (3. faza). | — |
@@ -41,7 +46,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (29 modulov, 7830 vrstic). Preberi to,
 | `texts.js` | 56 | komentator (kratki napisi ob dogodkih), naključno iz skupine, brez ponavljanja zaporedoma. | `LINES`, `commentator`, `totalLines`, `landingGroup` |
 | `wind.js` | 54 | deterministični veter iz seeda. | `WIND_MAX`, `windConfig`, `createWind` |
 
-**Podatki:** `hills/` (37 JSON), `zvok/` (2 JSON).
+**Podatki:** `hills/` (37 JSON), `zvok/` (3 JSON).
 **Testi:** `tests/skoki-zvok.js`, `tests/skoki.js`, `tests/skoki2.js`, `tests/skoki3.js`, `tests/skoki4.js` (`node tests/run-node.mjs skoki`).
 **Orodja:** `tools/skoki-balance.mjs`, `tools/skoki-cup-sql.mjs`, `tools/skoki-fixtures.mjs`, `tools/skoki-gatefactor.mjs`, `tools/skoki-real-hills.mjs`, `tools/skoki-tune.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->

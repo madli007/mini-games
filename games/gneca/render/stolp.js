@@ -4,7 +4,7 @@
    line in zastave. Podre in trese se kot ena skupina (lane.js).
    ===================================================================== */
 import * as THREE from 'three';
-import { part, join } from './oblike.js';
+import { part, join } from '../../../shared/gfx/oblike.js';
 
 /** Zid iz kvadrov: nevtralna siva, barvo da material. */
 function zidTekstura() {

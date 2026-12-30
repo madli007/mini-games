@@ -4825,3 +4825,15 @@ G1 iz `POPRAVKI.md`; prenova okolja (G2) še ni narejena.
 
 ## Ni bilo preverjeno
 - Pravi telefon in šibkejša grafika (na Ultra 230–420 tisoč trikotnikov, stres 780 tisoč).
+
+
+# Skoki: prenova okolice (30. 12. 2026, slike potrjene)
+
+- three.js 0.160 → 0.187 in skupna osnova `shared/gfx/` (izris, nebo, stopnje Ultra/Visoka/Srednja/Nizka, samodejno znižanje); star zapis kakovosti `med` se prebere kot `medium`. Skupne oblike so zdaj v `shared/gfx/oblike.js` (prej v Gneči), `shared/gfx/kakovost.js` prepozna tudi vgrajeno grafiko.
+- Novi moduli v `games/skoki/render/`: `gozd.js`, `sneg.js`, `gore.js`, `publika.js`, `objekti.js`. Okolica je skupna vsem skakalnicam; fizika in pravila so nespremenjeni.
+- Ob menjavi kakovosti se okolica zgradi šele ob naslednji sličici (prej dvojna gradnja in opozorila WebGL, če je takoj sledila druga skakalnica).
+- Orodjarna ima zavihek »Primerjave« (slike pred in po, `primerjave/three-187/`).
+- Testi: `skoki` 43/43, `gfx` 4/4, `gneca` 26/26, `orodjarna` 7/7. V brskalniku: osem prizorov na Ultra, izbrane skakalnice na vseh stopnjah, živ skok z menjavo kakovosti, ponovno nalaganje brez rasti pomnilnika.
+
+## Ni bilo preverjeno
+- Pravi telefon in šibkejša grafika (na Ultra 0,5–1,5 milijona trikotnikov), vsaka od 37 skakalnic posebej, tekma v živo z več igralci.

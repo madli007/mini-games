@@ -5,7 +5,7 @@
    dosežki, naloge), namigi, komentator, zvok; dnevni izziv; odklepanje
    skakalnic; »motor skoka« za tekmo (match.js): skok človeka, bota ali
    gledanje toka vnosov v živo.
-   Razvojni parametri: ?hill=<id> ?debug=1 ?bot=0.7 ?q=low|med|high ?offline=1
+   Razvojni parametri: ?hill=<id> ?debug=1 ?bot=0.7 ?q=low|medium|high|ultra ?offline=1
    ?tv=1 ?bots=9 ?fast=1 ?room=KODA (tekma, glej match.js)
    ===================================================================== */
 import { hub, ui } from '../../shared/hub.js';
@@ -34,7 +34,8 @@ const esc = ui.esc;
 const URLP = new URLSearchParams(location.search);
 const DEBUG = URLP.get('debug') === '1';
 const BOT_SKILL = URLP.has('bot') ? Math.max(0, Math.min(1, parseFloat(URLP.get('bot')) || 0.7)) : null;
-const Q_PARAM = ['low', 'med', 'high'].includes(URLP.get('q')) ? URLP.get('q') : null;
+const staraKakovost = q => (q === 'med' ? 'medium' : q);   // ime do 0.160
+const Q_PARAM = QUALITY[staraKakovost(URLP.get('q'))] ? staraKakovost(URLP.get('q')) : null;
 const IS_TOUCH = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch { return false; } })();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fmt1 = v => (Math.round(v * 10) / 10).toLocaleString('sl-SI', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -54,6 +55,7 @@ const hillOpen = id => { const h = hillOf(id); return !!h && isOpen(h.def, unloc
 /* ------------------------------------------------------------ nastavitve in statistika */
 const DEF_SETTINGS = { quality: 'auto', sound: true, music: true, post: true, fps: false, tilt: false, wind: 'random', windSpeed: 1, ghostMine: true };
 const settings = { ...DEF_SETTINGS, ...S.load('skoki:settings', {}) };
+settings.quality = staraKakovost(settings.quality);
 const saveSettings = () => S.save('skoki:settings', settings);
 const stats = S.load('skoki:stats', { jumps: 0, falls: 0, overK: {}, hints: 0 });
 const saveStats = () => S.save('skoki:stats', stats);
@@ -302,7 +304,7 @@ function renderMenu() {
             ${QUALITY_ORDER.map(q => `<option value="${q}" ${settings.quality === q ? 'selected' : ''}>${QUALITY[q].name}</option>`).join('')}</select></label></div>
           <label class="mg-check"><input type="checkbox" id="sSound" ${settings.sound ? 'checked' : ''}> Zvok</label>
           <label class="mg-check"><input type="checkbox" id="sMusic" ${settings.music ? 'checked' : ''}> Glasba v meniju</label>
-          <label class="mg-check"><input type="checkbox" id="sPost" ${settings.post ? 'checked' : ''}> Učinki (bloom, barve, glajenje)</label>
+          <label class="mg-check"><input type="checkbox" id="sPost" ${settings.post ? 'checked' : ''}> Učinki na Ultra (sij, barve)</label>
           <label class="mg-check"><input type="checkbox" id="sFps" ${settings.fps ? 'checked' : ''}> Pokaži FPS</label>
           ${IS_TOUCH ? `<label class="mg-check"><input type="checkbox" id="sTilt" ${settings.tilt ? 'checked' : ''}> Nagib telefona za nagib skakalca</label>` : ''}
           <p class="sk-note">Statistika: ${stats.jumps} skokov, ${stats.falls} padcev.</p>
@@ -461,9 +463,8 @@ async function pickFriendGhost(row, H) {
 /*  Izris, kakovost                                                      */
 /* ===================================================================== */
 
-let autoQ = null;
-function autoQuality() { return autoQ || (autoQ = detectQuality()); }
-function wantedQuality() { return Q_PARAM || (settings.quality === 'auto' ? autoQuality() : settings.quality); }
+function autoQuality() { return renderer?.izris.samodejno ? renderer.qualityKey : detectQuality(); }
+function wantedQuality() { return Q_PARAM || (QUALITY[settings.quality] ? settings.quality : 'auto'); }
 
 function getInput() {
   if (!input) {
@@ -475,11 +476,12 @@ function getInput() {
 
 function ensureRenderer() {
   if (renderer) {
-    if (renderer.qualityKey !== wantedQuality()) renderer.setQuality(wantedQuality());
+    const q = wantedQuality();
+    if (q === 'auto' ? !renderer.izris.samodejno : renderer.izris.samodejno || renderer.qualityKey !== q) renderer.setQuality(q);
     renderer.setPost(settings.post);
     return renderer;
   }
-  renderer = new Renderer($('#cv'), { quality: wantedQuality(), reduced: reducedMotion(), post: settings.post });
+  renderer = new Renderer($('#cv'), { quality: wantedQuality(), reduced: reducedMotion(), post: settings.post, obZnizanju: k => ui.toast('Kakovost znižana: ' + QUALITY[k].name, { icon: '⚙️' }) });
   window.addEventListener('resize', () => renderer.resize());
   return renderer;
 }
@@ -1332,7 +1334,7 @@ function togglePause(force) {
 /*  Zanka                                                                */
 /* ===================================================================== */
 
-let loopOn = false, last = 0, fpsAcc = 0, fpsN = 0, lowFor = 0;
+let loopOn = false, last = 0, fpsAcc = 0, fpsN = 0;
 
 function currentView() {
   const H = hillOf(G.hillId);
@@ -1397,16 +1399,6 @@ function loop(now) {
       const fps = fpsN / fpsAcc;
       $('#fps').classList.toggle('mg-hidden', !settings.fps);
       if (settings.fps) { const st = renderer.stats(); $('#fps').textContent = `${Math.round(fps)} fps · ${QUALITY[st.q].name} · ${st.calls} klicev`; }
-      if (!Q_PARAM && settings.quality === 'auto' && ['jump', 'gate'].includes(G.state) && !G.paused && !document.hidden) {
-        lowFor = fps < 45 ? lowFor + 1 : 0;
-        const i = QUALITY_ORDER.indexOf(renderer.qualityKey);
-        if (lowFor >= 3 && i < QUALITY_ORDER.length - 1) {
-          lowFor = 0; autoQ = QUALITY_ORDER[i + 1];
-          renderer.setQuality(autoQ);
-          renderer.setGate(G.gate); renderer.setGhosts(G.ghosts.length);
-          ui.toast('Kakovost znižana: ' + QUALITY[autoQ].name, { icon: '⚙️' });
-        }
-      }
       fpsAcc = 0; fpsN = 0;
     }
   }

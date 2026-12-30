@@ -4,7 +4,7 @@
    kotaleči se grmi. Skupni deli: okolica.js.
    ===================================================================== */
 import * as THREE from 'three';
-import { part, join, spremeni } from './oblike.js';
+import { part, join, spremeni } from '../../../shared/gfx/oblike.js';
 import { okolica, hribi, valovi, kamnitaCesta, sop, miza, TAU } from './okolica.js';
 
 /** Rebrast steber kaktusa z zaobljenim vrhom, spodaj temnejši. */

@@ -13,7 +13,7 @@ zmago in poraz; brez njih sintezo (glasbe takrat ni). Strel, »pop« in udarec s
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (29 modulov, 3992 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (28 modulov, 3958 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs gneca`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -34,7 +34,6 @@ Ustvarjeno iz komentarjev na vrhu modulov (29 modulov, 3992 vrstic). Preberi to,
 | `render/kanjon.js` | 100 | okolica Kanjona iz kode. | `buildKanjon` |
 | `render/lane.js` | 243 | steza, okolica, top, sovražni stolp, vrata (prosojne plošče z napisom iz canvas teksture), ovire in stolpiči. | `labelTexture`, `Tag`, `buildLane` |
 | `render/looks.js` | 44 | videz tem (nebo za shared/gfx/nebo.js, svetloba, naknadna obdelava na Ultra, barvi tal in skal). | `SIDE`, `LOOKS`, `lookFor` |
-| `render/oblike.js` | 34 | pomočniki za geometrije z barvami oglišč, združene v en klic risanja (oprema, okolica, stolp). | `part`, `join`, `spremeni` |
 | `render/okolica.js` | 225 | skupni deli okolice vseh tem: valovita tla, kamnita cesta, robniki, razporejanje (InstancedMesh), prah in dim ter oblike, ki jih rabi več tem … | `TAU`, `gladko`, `nakljucje`, `platno`, `valovi`, `kamnitaCesta` … (+5) |
 | `render/puscava.js` | 89 | okolica Puščave iz kode. | `buildPuscava` |
 | `render/skins.js` | 92 | 3D oblike opreme iz trgovine (pokrivala in oči tekačev kot ena geometrija z barvami oglišč, oblike topa) ter ledena krona ledenih velikanov. | `hatGeometry`, `iceCrown`, `eyesGeometry`, `buildCannon` |

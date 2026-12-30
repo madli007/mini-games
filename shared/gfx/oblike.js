@@ -1,5 +1,5 @@
 /* =====================================================================
-   GNEČA — render/oblike.js: pomočniki za geometrije z barvami oglišč,
+   SKUPNA GRAFIKA — gfx/oblike.js: pomočniki za geometrije z barvami oglišč,
    združene v en klic risanja (oprema, okolica, stolp).
    ===================================================================== */
 import * as THREE from 'three';

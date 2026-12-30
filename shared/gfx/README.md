@@ -8,6 +8,7 @@ Za 3D igre na **`three@0.187.0`** (WebGL; importmap kot v `games/gneca/index.htm
 | `izris.js` | `Izris`: WebGLRenderer, stopnje kakovosti, velikost, sence, samodejno zniževanje, posnetek slike |
 | `kakovost.js` | `STOPNJE`, `IMENA`, začetna izbira po napravi, merilec FPS (čista logika brez three.js, testi `tests/gfx.js`) |
 | `obdelava.js` | `Obdelava`: HDR z MSAA → sij → barve in vinjeta → tonska preslikava. Naloži se šele na stopnji, ki jo rabi |
+| `oblike.js` | `part`, `join`, `spremeni`: geometrije z barvami ploskev, združene v en klic risanja |
 | `nebo.js` | proceduralno nebo in okolje za odseve: `makeSky`, `envFor`, `sunDirection` |
 
 ```js
