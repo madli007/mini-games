@@ -4681,3 +4681,17 @@ Skupni pogoj: `(orientation: landscape) and (max-height: 500px)`. Glava je med i
 
 ## Ni bilo preverjeno
 - Odklep iz paketka in kampanje ter sinhronizacija med napravami s pravo prijavo na Supabase (samo testi čistih funkcij), pravi telefon.
+
+---
+
+# Krogla, Hrčkova dirka, Rušilec — glasba po temah (30. 12. 2026, commit `2349c6e`, veja `zvok-krogla`)
+
+- **Kaj:** šest AI skladb za deset tem prog (`games/krogla/glasba.js`), uporabnik jih je poslušal in potrdil. Brez datoteke igra sinteza. Finale Rušilca skladbo pospeši za 8 %.
+- **Skupno:** `shared/glasba.js` (`createSkladbe`, jedro `createGlasba`), Lane wars ga uporablja namesto svoje kopije.
+
+## Preverjanja
+- Brskalnik `?offline=1`: po ena proga v Krogli in dirki, ena arena v Rušilcu in meni Lane wars zaigrajo pravo skladbo; preliv, izklop, rezerva ob napaki in glasnost izmerjeni, konzola iger brez napak.
+
+## Ni bilo preverjeno
+- **Testi niso bili pognani** (odločitev uporabnika: šele po združitvi na `main`): `krogla`, `lane-wars`, `rusilec`, `dirka`, `frnikole`, `glasba`, `zvok`.
+- Pravi finale Rušilca, soba z več igralci, pravi telefon.

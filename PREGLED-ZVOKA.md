@@ -89,7 +89,7 @@ Stanje: ✅ narejeno · ⬜ odprto (ob izvedbi dopiši commit). **Vrednost** = k
 |---|:---:|---|---|---:|---:|---|---|---|
 | 0 | ✅ | Skupno orodje za zvok | vse | – | – | pogoj | srednje | Seznam, prompti, zagon, obrez, glasnost, stiskanje, manifest, pregled v Orodjarni. Naredi se s prvo igro. |
 | 1 | ✅ | Glasba za meni in 5 dob, orožja, posebni napadi, dogodki | Lane wars | 6 + 28 | 4,2 | visoka | srednje | Glasbe nima, vsi učinki so iz sinteze. Vsaka doba dobi svoj značaj. Seznam: [načrt](prompts/lane-wars/NACRT.md), »Zvok za fazo 10«. |
-| 2 | ⬜ | Glasba po temah (najprej vrt, kuhinja, tovarna, led, nebo, arena) | Krogla, Hrčkova dirka, Rušilec | 6 + 0 | ~4 | visoka | majhno | Vse tri igre uporabljajo isti modul (`krogla/audio.js`): kratek vzorec osmih not v treh lestvicah za vse proge. Ena sprememba izboljša tri igre. |
+| 2 | ✅ | Glasba po temah (najprej vrt, kuhinja, tovarna, led, nebo, arena) | Krogla, Hrčkova dirka, Rušilec | 6 + 0 | 3,75 | visoka | majhno | Vse tri igre uporabljajo isti modul (`krogla/audio.js`): kratek vzorec osmih not v treh lestvicah za vse proge. Ena sprememba izboljša tri igre. Narejeno 30. 12. 2026 (`2349c6e`): vrt, kuhinja, tovarna, led (tudi steklo), nebo (tudi stolp), arena (tudi neon in nemogoče); 1 zagon, 2,7 min, števec 5 h po zagonu 2 %. Predvajalnik je zdaj skupen: `shared/glasba.js`. |
 | 3 | ⬜ | Publika (šum, vzklik, razočaranje), kravji zvonci, veter, smuči, pristanek; glasba v meniju | Smučarski skoki | 1 + ~10 | ~1,5 | visoka | srednje | Vzdušje prizorišča je bistvo igre, publika in veter pa sta zdaj oblikovan šum. Višina vetra in smuči sledi hitrosti, zato morata biti posnetka zanki s spremenljivo hitrostjo. |
 | 4 | ⬜ | Morje v ozadju, strel, pljusk, zadetek, potop, torpedo, meteor; glasba za dvoboj | Potapljanje ladjic | 2 + ~12 | ~2 | visoka | majhno | Brez glasbe in brez datotek; zvoki so kratki in ločeni, zato jih je lahko zamenjati. |
 | 5 | ⬜ | Glasba po temah (kamnolom, gozd, gradbišče, tovarna, zima, neon) in ambient | Motorist | 3–6 + 0 | 2–4 | srednja–visoka | majhno | Glasbe nima; učinki so že posnetki Kenney. Motor ostane iz sinteze, ker sledi vrtljajem. |
@@ -102,7 +102,7 @@ Stanje: ✅ narejeno · ⬜ odprto (ob izvedbi dopiši commit). **Vrednost** = k
 | 12 | ⬜ | Glasba svetov in šefov | Alu obramba | 3–5 + 0 | ~3 | nizka–srednja | majhno | Ima glasbo iz kode s stopnjevanjem in 23 posnetkov. Stopnjevanje je treba ohraniti, kar je s posnetki težje. |
 | 13 | ⬜ | Podlaga in jackpot fanfare | Kazino | 1 + ~3 | ~1 | nizka–srednja | majhno | Učinki so Kenney in delujejo; manjka samo podlaga. |
 
-**Predlagani sklopi:** 0 + 1 ✅ (orodje in Lane wars) → 2 (tri igre z eno spremembo) → 3 + 4 → 5–8 (igre brez glasbe) → ostalo po želji.
+**Predlagani sklopi:** 0 + 1 ✅ (orodje in Lane wars) → 2 ✅ (tri igre z eno spremembo) → 3 + 4 → 5–8 (igre brez glasbe) → ostalo po želji.
 
 ## Kjer AI zvok ne pomaga
 
