@@ -10,12 +10,12 @@ signal turn_started(player: int)
 signal shot_taken(player: int, strokes: int)
 signal player_holed(result: Dictionary)
 signal hole_finished(results: Array)
-## kind: bounce, mill, land, lip, near, sink, water, out, timeout, capped, sand, ice, stop
+## kind: bounce, mill, mill_pass, land, lip, rim, near, sink, water, out, timeout, capped, sand, stop
 signal game_event(kind: String, data: Dictionary)
 
 const TPS := 120
 const GHOST_EVERY := 12          # 10 vzorcev na sekundo
-const SINK_TICKS := 42
+const SINK_TICKS := 54
 const PENALTY_TICKS := 70
 const BALL_COLORS := [Color(0.95, 0.25, 0.22), Color(0.2, 0.5, 0.95), Color(0.2, 0.75, 0.35), Color(0.98, 0.78, 0.15)]
 
@@ -32,12 +32,10 @@ var current: int = 0
 var tick: int = 0
 var paused: bool = false
 var record_ghost: bool = true
+var visuals: bool = true         # testi in reševalec ne potrebujejo izrisa
 
 var _state_tick: int = 0
-var _slow_ticks: int = 0
 var _shot_tick: int = 0
-var _sink_from: Vector3
-var _penalty_kind: String = ""
 var _lip_said: bool = false
 var _min_cup_dist: float = 1e9
 var _shot_bounces: int = 0
@@ -59,15 +57,18 @@ func load_hole(scene: PackedScene, number: int, player_list: Array, mod: Diction
 	practice = bool(mod.get("practice", false))
 	players = player_list if not player_list.is_empty() else [{ "name": "Igralec" }]
 	hole = scene.instantiate() as GolfHole
-	hole.tuning = tuning
-	hole.set_meta("hole_number", number)
+	hole.build_geom(tuning)
+	if mod.get("smallCup", false):
+		hole.geom.cup_radius *= tuning.small_cup_scale
+	hole.geom.mill_speed = tuning.fast_mill_scale if mod.get("fastMills", false) else 1.0
+	if mod.get("ice", false):
+		for k: Vector2i in hole.geom.cells:
+			hole.geom.cells[k].surface = "led"
 	add_child(hole)
-	hole.set_hole_number(number)
-	hole.set_cup_scale(tuning.small_cup_scale if mod.get("smallCup", false) else 1.0)
-	for m in hole.mills:
-		m.speed_scale = tuning.fast_mill_scale if mod.get("fastMills", false) else 1.0
+	if visuals:
+		hole.build_visuals(number)
 	tick = 0
-	_update_mills()
+	hole.set_time(0.0)
 	for i in players.size():
 		var b := GolfBall.new()
 		b.name = "Ball%d" % i
@@ -76,17 +77,14 @@ func load_hole(scene: PackedScene, number: int, player_list: Array, mod: Diction
 			col = Color.html(players[i].color)
 		add_child(b)
 		b.setup(tuning, hole, col, i)
-		b.ice_everywhere = bool(mod.get("ice", false))
+		b.sim.ice_everywhere = bool(mod.get("ice", false))
 		if mod.get("lowGravity", false):
-			b.gravity_scale = tuning.low_gravity_scale
+			b.sim.gravity = tuning.gravity * tuning.low_gravity_scale
 		if mod.has("wind") and mod.wind != null:
 			var a := deg_to_rad(float(mod.wind))
-			b.wind = Vector3(sin(a), 0, -cos(a)) * tuning.wind_accel
+			b.sim.wind = Vector3(sin(a), 0, -cos(a)) * tuning.wind_accel
 		b.place(hole.tee_position + _tee_offset(i))
 		b.set_active(false)
-		b.wall_bounce.connect(_on_bounce.bind(i))
-		b.mill_hit.connect(_on_mill_hit.bind(i))
-		b.landed.connect(func(sp: float) -> void: game_event.emit("land", { "player": i, "speed": sp }))
 		balls.append(b)
 		pdata.append({
 			"strokes": 0, "penalties": 0, "holed": false, "done": false, "capped": false,
@@ -113,7 +111,7 @@ func _tee_offset(i: int) -> Vector3:
 	if i == 0:
 		return Vector3.ZERO
 	var side := (i % 2) * 2 - 1
-	return Vector3(side * 0.32 * ceil(i / 2.0), 0, 0.35)
+	return Vector3(side * 0.5 * ceil(i / 2.0), 0, 0.45)
 
 
 func par_cap() -> int:
@@ -138,21 +136,18 @@ func shoot(angle_deg: float, power: float) -> bool:
 	var b := ball()
 	var d := pdata[current]
 	d.strokes += 1
-	d.pre_shot = b.global_position
-	var a := deg_to_rad(angle_deg)
-	var dir := Vector3(sin(a), 0, -cos(a))
+	d.pre_shot = b.sim.pos
 	b.set_active(true)
-	b.launch(dir * power * tuning.max_shot_speed)
+	b.launch(BallSim.shot_velocity(angle_deg, power, tuning))
 	state = "roll"
 	_state_tick = tick
 	_shot_tick = tick
-	_slow_ticks = 0
 	_lip_said = false
 	_sand_said = false
 	_min_cup_dist = 1e9
 	_shot_bounces = 0
-	d.ghost.append([b.global_position])
-	d.mill_this_shot = { "near": false, "min_z": 9.0, "passed": false }
+	d.ghost.append([b.sim.pos])
+	d.mill_this_shot = { "near": false, "max_z": -9.0, "passed": false }
 	shot_taken.emit(current, d.strokes)
 	return true
 
@@ -160,7 +155,7 @@ func shoot(angle_deg: float, power: float) -> bool:
 ## Reševalec/testi: krogla igralca 0 na `pos`, čas luknje `at_tick`, stanje »merjenje«.
 func prepare_shot(pos: Vector3, at_tick: int, strokes: int = 0) -> void:
 	tick = at_tick
-	_update_mills()
+	hole.set_time(float(tick) / TPS)
 	current = 0
 	var d := pdata[0]
 	d.strokes = strokes
@@ -205,7 +200,7 @@ func _physics_process(_delta: float) -> void:
 ## En fizikalni korak pravil (kliče ga _physics_process; testi lahko kličejo tudi neposredno).
 func step() -> void:
 	tick += 1
-	_update_mills()
+	hole.set_time(float(tick) / TPS)
 	match state:
 		"roll":
 			_step_roll()
@@ -216,91 +211,89 @@ func step() -> void:
 				_apply_penalty()
 
 
-func _update_mills() -> void:
-	if hole == null:
-		return
-	var t := float(tick) / TPS
-	for m in hole.mills:
-		m.set_time(t)
-
-
 func _step_roll() -> void:
 	var b := ball()
+	var sim := b.sim
 	var d := pdata[current]
-	var p := b.global_position
+	b.step(float(tick) / TPS)
+	var p := sim.pos
 	var sp := b.speed()
 	if (tick - _shot_tick) % GHOST_EVERY == 0 and not d.ghost.is_empty():
 		d.ghost[-1].append(p)
+	for ev: Array in sim.events:
+		_on_sim_event(ev, sim)
 	_track_mill(p, d)
-	# Nevarnosti
-	var hz := hole.hazard_at(p)
-	if hz != "":
-		_penalty_kind = hz
-		state = "penalty"
-		_state_tick = tick
-		b.freeze = true
-		game_event.emit(hz, { "player": current, "position": p })
-		return
-	# Luknja
 	var cup := hole.cup_position
 	var dh := Vector2(p.x - cup.x, p.z - cup.z).length()
 	_min_cup_dist = minf(_min_cup_dist, dh)
-	var cr := hole.cup_radius()
-	if dh < cr - tuning.capture_margin and p.y < cup.y + tuning.ball_radius + 0.12:
-		if sp < tuning.capture_speed:
-			_start_sink(p)
-			return
-	# »Prehitro!«: hitra krogla gre čez luknjo ali odskoči od njenega roba.
-	if not _lip_said and sp >= tuning.lip_message_speed and dh < cr + tuning.ball_radius \
-			and p.y < cup.y + tuning.ball_radius + 0.45:
+	# »Prehitro!«: krogla preleti luknjo.
+	if not _lip_said and sp > 3.0 and dh < hole.cup_radius() * 0.8 and p.y > cup.y and p.y < cup.y + 0.5:
 		_lip_said = true
 		game_event.emit("lip", { "player": current, "speed": sp })
-	if b.surface == "sand" and not _sand_said and b.grounded:
+	if sim.surface == "pesek" and not _sand_said and sim.grounded:
 		_sand_said = true
 		game_event.emit("sand", { "player": current })
 	# Varna mesta (za pretek časa)
-	if (tick - _shot_tick) % 15 == 0 and b.grounded and b.ground_normal.y > tuning.flat_normal_y and hole.is_course_cell(p):
+	if (tick - _shot_tick) % 15 == 0 and sim.grounded and sim.ground_normal.y > 0.995 and hole.is_course_cell(p):
 		var safe: Array = d.safe
 		safe.append(p)
 		if safe.size() > 80:
 			safe.pop_front()
-	# Ustavitev
-	var flat := b.grounded and b.ground_normal.y > tuning.flat_normal_y
-	if sp < tuning.stop_speed and b.grounded:
-		_slow_ticks += 1
-	else:
-		_slow_ticks = 0
-	var need := int(tuning.stop_time * TPS) if flat else TPS
-	if _slow_ticks >= need:
-		b.place(p)
-		_end_shot("stop")
-		return
-	if tick - _shot_tick > int(tuning.shot_timeout * TPS):
-		var best: Vector3 = d.pre_shot
-		var bd := 1e9
-		for q: Vector3 in d.safe:
-			var dd := q.distance_to(p)
-			if dd < bd:
-				bd = dd
-				best = q
-		b.place(best)
-		game_event.emit("timeout", { "player": current })
-		_end_shot("timeout")
+	var st := sim.status()
+	match st:
+		"sunk":
+			state = "sink"
+			_state_tick = tick
+			game_event.emit("sink", { "player": current, "strokes": d.strokes })
+		"water", "out":
+			state = "penalty"
+			_state_tick = tick
+			sim.vel = Vector3.ZERO
+			if st == "water":
+				b.visible = false
+			game_event.emit(st, { "player": current, "position": p })
+		"stop":
+			b.place(p)
+			_end_shot("stop")
+		"timeout":
+			var best: Vector3 = d.pre_shot
+			var bd := 1e9
+			for q: Vector3 in d.safe:
+				var dd := q.distance_to(p)
+				if dd < bd:
+					bd = dd
+					best = q
+			b.place(best)
+			game_event.emit("timeout", { "player": current })
+			_end_shot("timeout")
+
+
+func _on_sim_event(ev: Array, sim: BallSim) -> void:
+	match ev[0]:
+		"tla":
+			game_event.emit("land", { "player": current, "speed": ev[1], "surface": sim.surface, "position": sim.pos })
+		"rob_luknje":
+			game_event.emit("rim", { "player": current, "speed": ev[1] })
+		"krilo":
+			game_event.emit("mill", { "player": current })
+		_:
+			_shot_bounces += 1
+			pdata[current].bounces_total += 1
+			game_event.emit("bounce", { "player": current, "speed": ev[1], "surface": sim.surface, "kind": ev[0], "normal": ev[2], "position": sim.pos })
 
 
 func _track_mill(p: Vector3, d: Dictionary) -> void:
-	if hole.mills.is_empty() or not d.has("mill_this_shot"):
+	if hole.geom.mills.is_empty() or not d.has("mill_this_shot"):
 		return
 	var ms: Dictionary = d.mill_this_shot
-	for m in hole.mills:
-		var tile := m._tile
-		var local := tile.transform.affine_inverse() * p
-		if absf(local.x) < 0.5 and local.z > -0.9 and local.z < 0.6:
+	for m in hole.geom.mills:
+		var local := (p - m.pos) * Basis(Vector3.UP, m.yaw)
+		if absf(local.x) < 2.0 and local.z > -2.0 and local.z < 2.6:
 			if not ms.near:
 				ms.near = true
 				d.mill_attempts += 1
-			ms.min_z = minf(ms.min_z, local.z)
-			if ms.min_z < -0.45 and local.z > 0.45 and not ms.passed:
+			ms.max_z = maxf(ms.max_z, local.z)
+			if ms.max_z > 1.2 and local.z < -1.3 and not ms.passed:
 				ms.passed = true
 				if not d.mill_passed:
 					d.mill_passed = true
@@ -308,32 +301,18 @@ func _track_mill(p: Vector3, d: Dictionary) -> void:
 					game_event.emit("mill_pass", { "player": current, "first": d.mill_first })
 
 
-func _start_sink(p: Vector3) -> void:
-	var b := ball()
-	b.freeze = true
-	_sink_from = p
-	state = "sink"
-	_state_tick = tick
-	game_event.emit("sink", { "player": current, "strokes": pdata[current].strokes })
-
-
+## Krogla je v luknji: fizika še malo teče (zaropota po dnu), nato je igralec končal.
 func _step_sink() -> void:
 	var b := ball()
-	var k := clampf(float(tick - _state_tick) / SINK_TICKS, 0.0, 1.0)
-	var cup := hole.cup_position
-	var target := Vector3(cup.x, cup.y - tuning.ball_radius * 1.4, cup.z)
-	var e := k * k
-	b.global_position = _sink_from.lerp(target, e)
-	if (tick - _shot_tick) % GHOST_EVERY == 0:
-		var d := pdata[current]
-		if not d.ghost.is_empty():
-			d.ghost[-1].append(b.global_position)
-	if k >= 1.0:
+	var d := pdata[current]
+	b.step(float(tick) / TPS)
+	if (tick - _shot_tick) % GHOST_EVERY == 0 and not d.ghost.is_empty():
+		d.ghost[-1].append(b.sim.pos)
+	if tick - _state_tick >= SINK_TICKS:
 		b.visible = false
-		var d2 := pdata[current]
-		d2.holed = true
-		d2.done = true
-		d2.last_bounces = _shot_bounces
+		d.holed = true
+		d.done = true
+		d.last_bounces = _shot_bounces
 		_finish_player(current)
 		_next_turn()
 
@@ -342,6 +321,7 @@ func _apply_penalty() -> void:
 	var d := pdata[current]
 	d.strokes += 1
 	d.penalties += 1
+	ball().visible = true
 	ball().place(d.pre_shot)
 	_end_shot("penalty")
 
@@ -349,7 +329,7 @@ func _apply_penalty() -> void:
 func _end_shot(_why: String) -> void:
 	var d := pdata[current]
 	d.last_bounces = _shot_bounces
-	if not d.holed and _min_cup_dist < hole.cup_radius() * 1.7 and _why == "stop":
+	if not d.holed and _min_cup_dist < hole.cup_radius() * 1.6 and _why == "stop":
 		game_event.emit("near", { "player": current, "dist": _min_cup_dist })
 	if not practice and d.strokes >= par_cap() and not d.holed:
 		d.strokes = par_cap()
@@ -363,10 +343,8 @@ func _end_shot(_why: String) -> void:
 
 
 func _finish_player(i: int) -> void:
-	var d := pdata[i]
 	var res := result_for(i)
 	player_holed.emit(res)
-	var _unused := d
 
 
 func result_for(i: int) -> Dictionary:
@@ -382,7 +360,7 @@ func result_for(i: int) -> Dictionary:
 		"capped": bool(d.capped),
 		"wallBounces": int(d.last_bounces),
 		"totalBounces": int(d.bounces_total),
-		"mill": { "present": not hole.mills.is_empty(), "passed": bool(d.mill_passed), "firstTry": bool(d.mill_first) },
+		"mill": { "present": not hole.geom.mills.is_empty(), "passed": bool(d.mill_passed), "firstTry": bool(d.mill_first) },
 	}
 
 
@@ -413,23 +391,9 @@ func _begin_turn(i: int) -> void:
 			if k != i and pdata[k].strokes == 0:
 				balls[k].place(hole.tee_position + _tee_offset(k if k != 0 else i))
 	b.set_active(true)
-	b.freeze = true
 	state = "aim"
 	_state_tick = tick
 	turn_started.emit(i)
-
-
-func _on_bounce(sp: float, n: Vector3, i: int) -> void:
-	if i != current or state != "roll":
-		return
-	_shot_bounces += 1
-	pdata[i].bounces_total += 1
-	game_event.emit("bounce", { "player": i, "speed": sp, "surface": balls[i].surface, "normal": n })
-
-
-func _on_mill_hit(i: int) -> void:
-	if i == current and state == "roll":
-		game_event.emit("mill", { "player": i })
 
 
 ## Kot proti luknji (za začetno smer kamere, če luknja nima tee_yaw).
@@ -445,8 +409,6 @@ func ghost_data(i: int = 0) -> String:
 	return GhostCodec.encode(pdata[i].ghost, hole.tee_position)
 
 
-## Kot mlina ob danem koraku (za bota: čaka na isto fazo kot reševalec).
+## Perioda gibljivih ovir v korakih (bot čaka na isto fazo kot reševalec).
 func mill_phase_ticks() -> int:
-	if hole == null or hole.mills.is_empty():
-		return 0
-	return hole.mills[0].ticks_per_cycle(TPS)
+	return hole.geom.cycle_ticks(TPS) if hole != null else 0

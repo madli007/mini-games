@@ -1,5 +1,10 @@
 # PROGRESS — MINI GAMES hub
 
+**1. 1. 2027 – Minigolf 3D: velika prenova.** Lastna fizika krogle namesto Jolta (zdrs, kotaljenje, prava jamica z robom), devet lukenj
+postavljenih na novo, steze iz kode, modeli in teksture iz Blenderja, tri teme (jutro, jesen, večer), palica in napoved poti, prelet kamere,
+samodejno prilagajanje kakovosti. Luknje obdržijo imena in par, lestvica je nova (`igrisce:f2`). Godot testi 21/21, vse luknje rešljive v ≤ par.
+Podrobnosti: [README projekta](godot/minigolf3d/README.md).
+
 **Minigolf 3D na Workers** – gradnja zdaj preveri in vključi [seznam lukenj](godot/minigolf3d/holes/index.json), ki ga meni bere zunaj mape games.
 
 **1. 1. 2027 – [Selitev na Workers](docs/selitev.md)**. Portal deluje na miniigre.si. V živo so potrjeni preusmeritev www, Minigolf 3D, prenos profila s kodo z ohranjenimi XP in kovanci ter prijava po e-pošti. GitHub Pages ostaja odprt za selitev.

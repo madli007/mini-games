@@ -50,14 +50,18 @@ func putt(power: float) -> void:
 	play("putt" if power < 0.5 else "putt2", lerpf(-14.0, 0.0, power), lerpf(1.25, 0.85, power))
 
 
-func bounce(speed: float, surface: String) -> void:
+func bounce(speed: float, surface: String, kind := "rob") -> void:
 	var v := clampf(speed / 10.0, 0.05, 1.0)
 	var name := "wall" if randf() < 0.5 else "wall2"
-	if surface == "sand":
+	if kind == "odbijac":
+		play("tin", -2.0, randf_range(0.8, 0.95))
+		play("putt2", -6.0, 1.5)
+		return
+	if kind == "mlin":
+		name = "cup"
+	elif surface == "pesek":
 		name = "soft"
-	elif surface == "ice":
-		name = "tin"
-	play(name, lerpf(-22.0, -2.0, v), randf_range(0.92, 1.1) * (1.15 if surface == "ice" else 1.0))
+	play(name, lerpf(-22.0, -2.0, v), randf_range(0.92, 1.1) * (1.15 if surface == "led" else 1.0))
 
 
 static func _make_splash() -> AudioStreamWAV:

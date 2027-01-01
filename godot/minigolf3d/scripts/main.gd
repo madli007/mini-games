@@ -24,8 +24,7 @@ var hud_power: Label
 var hud_wind: Label
 var _msg_t: float = 0.0
 
-var env: WorldEnvironment
-var sun: DirectionalLight3D
+var okolje: Okolje
 var quality: String = "high"
 var aim_assist: bool = true
 var hole_id: String = ""
@@ -38,6 +37,11 @@ var _slowmo: bool = false
 var _players_info: Array = []
 var _holed_count: int = 0
 var _started_at: int = 0
+var _wind_deg: float = NAN
+var _adapt: int = 0                # stopnja samodejnega znižanja kakovosti (počasna grafika)
+var _adapt_t: float = 0.0
+var _adapt_n: int = 0
+var _adapt_wait: float = 3.0
 
 
 func _ready() -> void:
@@ -101,39 +105,9 @@ func _load_data() -> void:
 
 
 func _build_world() -> void:
-	env = WorldEnvironment.new()
-	var e := Environment.new()
-	var sky := Sky.new()
-	var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color(0.35, 0.62, 0.92)
-	sm.sky_horizon_color = Color(0.78, 0.88, 0.96)
-	sm.ground_horizon_color = Color(0.7, 0.82, 0.7)
-	sm.ground_bottom_color = Color(0.4, 0.6, 0.35)
-	sm.sun_angle_max = 20.0
-	sky.sky_material = sm
-	e.background_mode = Environment.BG_SKY
-	e.sky = sky
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.62, 0.7, 0.8)
-	e.ambient_light_energy = 0.5
-	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-	e.fog_enabled = false
-	e.fog_light_color = Color(0.78, 0.87, 0.95)
-	e.fog_density = 0.006
-	e.fog_sky_affect = 0.0
-	env.environment = e
-	add_child(env)
-	sun = DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-52, -35, 0)
-	sun.light_energy = 0.95
-	sun.shadow_bias = 0.06
-	sun.shadow_normal_bias = 1.6
-	sun.light_color = Color(1.0, 0.97, 0.9)
-	sun.shadow_enabled = true
-	sun.shadow_blur = 1.5
-	sun.directional_shadow_max_distance = 40.0
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	add_child(sun)
+	okolje = Okolje.new()
+	okolje.name = "Okolje"
+	add_child(okolje)
 	_confetti = CPUParticles3D.new()
 	_confetti.emitting = false
 	_confetti.one_shot = true
@@ -252,17 +226,45 @@ func _apply_3d_scale() -> void:
 	var dpr := get_window().content_scale_factor
 	var vp := get_viewport()
 	if quality == "low":
-		vp.scaling_3d_scale = clampf(1.15 / dpr, 0.35, 0.85)
+		vp.scaling_3d_scale = clampf(1.35 / dpr, 0.45, 1.0)
 	else:
 		vp.scaling_3d_scale = clampf(2.0 / dpr, 0.5, 1.0)
+	vp.scaling_3d_scale *= [1.0, 0.88, 0.76, 0.68, 0.58][_adapt]
+
+
+## Če je sličica v povprečju daljša od 21 ms, znižaj ločljivost 3D slike, glajenje in šope trave; sence šele pod ~30 FPS.
+func _adapt_quality(real: float) -> void:
+	if _adapt >= 4 or session.paused or rig.flying():
+		_adapt_wait = maxf(_adapt_wait, 1.0)
+		return
+	if _adapt_wait > 0.0:
+		_adapt_wait -= real
+		_adapt_t = 0.0
+		_adapt_n = 0
+		return
+	# Skok po zamrznjenem zavihku ni merilo.
+	if real < 0.25:
+		_adapt_t += real
+		_adapt_n += 1
+	if _adapt_t > 1.5:
+		if _adapt_t / _adapt_n > (0.021 if _adapt < 2 else 0.034):
+			_adapt += 1
+			apply_quality(quality)
+			_adapt_wait = 1.0
+		_adapt_t = 0.0
+		_adapt_n = 0
 
 
 func apply_quality(q: String) -> void:
+	if q != quality:
+		_adapt = 0
 	quality = "low" if q == "low" else "high"
 	var vp := get_viewport()
-	sun.shadow_enabled = quality == "high"
-	vp.msaa_3d = Viewport.MSAA_2X if quality == "high" else Viewport.MSAA_DISABLED
-	env.environment.fog_enabled = quality == "high"
+	okolje.set_quality(quality == "high" and _adapt < 3)
+	CourseBuilder.high = quality == "high" and _adapt < 2
+	if session != null and session.hole != null and session.hole.builder != null:
+		session.hole.builder.apply_quality()
+	vp.msaa_3d = Viewport.MSAA_4X if quality == "high" and _adapt == 0 else Viewport.MSAA_DISABLED
 	_apply_3d_scale()
 
 
@@ -324,6 +326,7 @@ func start_hole(data: Dictionary) -> void:
 	if scene == null:
 		bridge.send("error", { "message": "ne morem naložiti %s" % entry.id })
 		return
+	hud_msg.modulate.a = 0.0
 	_players_info = data.get("players", [{ "name": "Igralec" }])
 	var mods: Dictionary = data.get("mods", {}) if typeof(data.get("mods")) == TYPE_DICTIONARY else {}
 	commentary = Commentary.new(int(data.get("seed", 0)))
@@ -333,14 +336,18 @@ func start_hole(data: Dictionary) -> void:
 	_set_slowmo(false)
 	set_paused(false)
 	session.load_hole(scene, num, _players_info, mods)
+	okolje.set_tema(session.hole.tema)
+	Props.drop_own()
+	_adapt_wait = 2.0
 	rig.top_bounds = session.hole.bounds
+	rig.geom = session.hole.geom
 	rig.top_view = false
-	rig.snap(session.ball().global_position, session.hole.tee_yaw)
+	rig.zoom = 1.0
+	rig.snap(session.ball().sim.pos, session.hole.tee_yaw)
+	if not bot and not session.practice:
+		rig.fly(session.hole.route_points())
 	_spawn_ghosts(data.get("ghosts", []))
-	var w := ""
-	if mods.has("wind") and mods.wind != null:
-		w = "Veter " + _arrow_for(float(mods.wind))
-	hud_wind.text = w
+	_wind_deg = float(mods.wind) if mods.has("wind") and mods.wind != null else NAN
 	_update_hud()
 	_started_at = Time.get_ticks_msec()
 
@@ -359,7 +366,7 @@ func toggle_map() -> void:
 func _recenter() -> void:
 	if session.hole == null:
 		return
-	rig.yaw_deg = session.yaw_to_cup(session.ball().global_position)
+	rig.yaw_deg = session.hole.yaw_ahead(session.ball().sim.pos)
 
 
 # ------------------------------------------------------------------ dogodki igre
@@ -367,17 +374,18 @@ func _recenter() -> void:
 func _on_turn(player: int) -> void:
 	aim.enabled = not bot and not session.paused
 	var b := session.ball()
-	rig.target = b.global_position
+	rig.target = b.sim.pos
 	if session.pdata[player].strokes == 0 and player == 0 and session.tick < 2:
 		rig.yaw_deg = session.hole.tee_yaw
+	if session.pdata[player].strokes > 0 and not bot:
+		rig.yaw_deg = session.hole.yaw_ahead(b.sim.pos)
 	_update_hud()
 	if _players_info.size() > 1:
 		_say("Na vrsti: %s" % _player_name(player), 1.6)
 
 
 func _on_aim_shot(angle: float, power: float) -> void:
-	if session.shoot(angle, power):
-		guide.hide_guide()
+	session.shoot(angle, power)
 
 
 func _on_aim_changed(active: bool, angle: float, power: float) -> void:
@@ -394,6 +402,7 @@ func _on_aim_changed(active: bool, angle: float, power: float) -> void:
 func _on_shot(player: int, strokes: int) -> void:
 	aim.enabled = false
 	aim.cancel()
+	guide.swing()
 	hud_power.visible = false
 	audio.putt(session.ball().speed() / session.tuning.max_shot_speed)
 	bridge.send("shot", { "player": player, "strokes": strokes, "hole": session.hole_number })
@@ -434,7 +443,12 @@ func _on_hole_finished(_results: Array) -> void:
 func _on_event(kind: String, data: Dictionary) -> void:
 	match kind:
 		"bounce":
-			audio.bounce(float(data.speed), str(data.surface))
+			audio.bounce(float(data.speed), str(data.surface), str(data.kind))
+			if data.kind == "odbijac":
+				session.hole.builder.bump_at(data.position)
+				_burst(data.position, Color(1, 0.85, 0.3), 10, 2.5)
+			elif float(data.speed) > 4.0:
+				_burst(data.position, Color(0.85, 0.72, 0.5), 6, 1.4)
 		"mill":
 			audio.play("mill", -6.0)
 			_say(commentary.pick("mill"))
@@ -442,6 +456,7 @@ func _on_event(kind: String, data: Dictionary) -> void:
 			_say(commentary.pick("mill_pass"))
 		"water":
 			audio.play("splash", -2.0)
+			_burst(Vector3(data.position.x, CourseGeom.WATER_Y, data.position.z), Color(0.8, 0.94, 1.0), 46, 4.6)
 			_say(commentary.pick("water") + "  +1", 2.4)
 		"out":
 			audio.play("soft2", -6.0)
@@ -451,6 +466,7 @@ func _on_event(kind: String, data: Dictionary) -> void:
 		"near":
 			_say(commentary.pick("near"), 1.6)
 		"sand":
+			_burst(session.ball().sim.pos, Color(0.86, 0.7, 0.42), 22, 2.2)
 			_say(commentary.pick("sand"), 1.4)
 		"timeout":
 			_say(commentary.pick("timeout"), 2.0)
@@ -458,8 +474,46 @@ func _on_event(kind: String, data: Dictionary) -> void:
 			audio.play("cup", -2.0)
 		"land":
 			audio.play("grass", -8.0)
+			if data.surface == "pesek":
+				_burst(data.position, Color(0.86, 0.7, 0.42), 26, 2.6)
+		"rim":
+			audio.play("tin", lerpf(-18.0, -6.0, clampf(float(data.speed) / 4.0, 0.0, 1.0)), 1.5)
 		"capped":
 			pass
+
+
+## Kratek izbruh delcev (voda, pesek, iveri).
+func _burst(p: Vector3, col: Color, n: int, speed: float) -> void:
+	var e := CPUParticles3D.new()
+	e.one_shot = true
+	e.amount = n
+	e.lifetime = 0.8
+	e.explosiveness = 0.95
+	e.direction = Vector3.UP
+	e.spread = 42.0
+	e.initial_velocity_min = speed * 0.4
+	e.initial_velocity_max = speed
+	e.gravity = Vector3(0, -11, 0)
+	e.scale_amount_min = 0.5
+	e.scale_amount_max = 1.3
+	var c := Curve.new()
+	c.add_point(Vector2(0, 1))
+	c.add_point(Vector2(1, 0))
+	e.scale_amount_curve = c
+	var m := SphereMesh.new()
+	m.radius = 0.045
+	m.height = 0.09
+	m.radial_segments = 6
+	m.rings = 3
+	var sm := StandardMaterial3D.new()
+	sm.albedo_color = col
+	sm.roughness = 0.6
+	m.material = sm
+	e.mesh = m
+	add_child(e)
+	e.global_position = p
+	e.emitting = true
+	e.finished.connect(e.queue_free)
 
 
 func _say(text: String, dur: float = 1.8) -> void:
@@ -520,11 +574,11 @@ func _spawn_ghosts(list) -> void:
 		add_child(mi)
 		var lbl := Label3D.new()
 		lbl.text = str(item.get("label", "ghost"))
-		lbl.pixel_size = 0.006
+		lbl.pixel_size = 0.0035
 		lbl.font_size = 48
 		lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		lbl.modulate = Color(1, 1, 1, 0.75)
-		lbl.position = Vector3(0, 0.45, 0)
+		lbl.position = Vector3(0, 0.34, 0)
 		mi.add_child(lbl)
 		mi.global_position = shots[0][0]
 		_ghosts.append({ "node": mi, "shots": shots, "t": 0.0 })
@@ -559,6 +613,11 @@ func _update_ghosts(delta: float) -> void:
 # ------------------------------------------------------------------ zanka
 
 func _process(delta: float) -> void:
+	if session.hole != null and OS.has_feature("web"):
+		_adapt_quality(delta / maxf(0.2, Engine.time_scale))
+	# Okno na drugem zaslonu ali povečava strani: merilo se spremeni brez spremembe velikosti.
+	if OS.has_feature("web") and not is_equal_approx(get_window().content_scale_factor, clampf(DisplayServer.screen_get_scale(), 1.0, 3.0)):
+		_apply_dpi()
 	if _msg_t > 0.0:
 		_msg_t -= delta / maxf(0.2, Engine.time_scale)
 		if _msg_t < 0.4:
@@ -567,7 +626,12 @@ func _process(delta: float) -> void:
 		return
 	var b := session.ball()
 	if b != null and session.state in ["roll", "sink", "aim", "penalty"]:
-		rig.target = b.global_position
+		rig.target = b.sim.pos
+	Props.set_ball(b.global_position if b != null else Vector3(0, -1000, 0))
+	hud_wind.text = "" if is_nan(_wind_deg) else "Veter " + _arrow_for(_wind_deg)
+	if session.hole.builder != null and b != null:
+		var cd := b.sim.pos - session.hole.cup_position
+		session.hole.builder.lift_flag(Vector2(cd.x, cd.z).length() < 1.9 and not rig.flying())
 	if session.state == "roll":
 		_update_hud()
 		_check_slowmo(b)
@@ -584,9 +648,9 @@ func _physics_process(delta: float) -> void:
 
 func _check_slowmo(b: GolfBall) -> void:
 	var cup := session.hole.cup_position
-	var to := cup - b.global_position
+	var to := cup - b.sim.pos
 	to.y = 0
-	var near := to.length() < 1.6 and b.speed() < session.tuning.capture_speed * 1.5 and b.linear_velocity.dot(to) > 0.0
+	var near: bool = to.length() < 1.4 and b.speed() < 5.0 and b.sim.vel.dot(to) > 0.0
 	_set_slowmo(near)
 
 
@@ -606,8 +670,8 @@ func _bot_step(delta: float) -> void:
 	if _bot_queue.is_empty():
 		# Ni (več) rešitve: udari proti luknji.
 		_bot_wait = 0.0
-		var dist := (session.hole.cup_position - session.ball().global_position).length()
-		session.shoot(session.yaw_to_cup(session.ball().global_position), clampf(0.1 + dist / 40.0, 0.12, 0.7))
+		var dist := (session.hole.cup_position - session.ball().sim.pos).length()
+		session.shoot(session.hole.yaw_ahead(session.ball().sim.pos), clampf(0.1 + dist / 40.0, 0.12, 0.7))
 		return
 	var step: Dictionary = _bot_queue[0]
 	var cycle := session.mill_phase_ticks()

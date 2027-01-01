@@ -4,7 +4,7 @@ extends Control
 ## Vnos za udarec.
 ##  • Dotik / miška: fračo — primeš kjerkoli, povlečeš nazaj, spustiš. Smer je nasprotna vlečenju, moč je dolžina
 ##    (polna pri `max_drag_ratio` krajše stranice zaslona). Spust blizu začetka = preklic.
-##  • Dva prsta / desni klik / Q, E: vrtenje kamere. Tab: pogled od zgoraj.
+##  • Dva prsta / desni klik / Q, E: vrtenje kamere; razmik prstov / kolešček: približanje. Tab: pogled od zgoraj.
 ##  • Tipkovnica: ←/→ smer (Shift = fino), preslednica drži in spusti za moč, Esc prekliče.
 ## Posnemani kliki iz dotika (device == DEVICE_ID_EMULATION) se ignorirajo in nikoli ne zaklenejo kazalca.
 
@@ -30,6 +30,7 @@ var last_shot: Dictionary = {}
 var _fingers: Dictionary = {}   # index -> position
 var _orbit_mouse: bool = false
 var _pinch_prev: float = 0.0
+var _pinch_d: float = 0.0
 
 
 func _ready() -> void:
@@ -75,6 +76,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Javno, da ga lahko kličejo testi (Viewport.push_input gre prek _unhandled_input).
 func _handle(event: InputEvent) -> void:
+	if camera_rig != null and camera_rig.flying() and (event is InputEventScreenTouch or event is InputEventMouseButton or event is InputEventKey):
+		camera_rig.skip_fly()
 	if event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch
 		if t.pressed:
@@ -84,6 +87,7 @@ func _handle(event: InputEvent) -> void:
 			elif _fingers.size() >= 2:
 				cancel()
 				_pinch_prev = _avg_x()
+				_pinch_d = _spread()
 		else:
 			_fingers.erase(t.index)
 			if aim_source == "touch" and _fingers.is_empty():
@@ -97,6 +101,10 @@ func _handle(event: InputEvent) -> void:
 			var ax := _avg_x()
 			camera_rig.rotate_yaw((ax - _pinch_prev) * touch_orbit_scale)
 			_pinch_prev = ax
+			var sd := _spread()
+			if _pinch_d > 20.0 and sd > 20.0:
+				camera_rig.zoom_by(_pinch_d / sd)
+			_pinch_d = sd
 		elif aim_source == "touch":
 			drag_now = dr.position
 			_emit_aim()
@@ -111,6 +119,10 @@ func _handle(event: InputEvent) -> void:
 				_begin("mouse", mb.position)
 			elif not mb.pressed and aim_source == "mouse":
 				_release()
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed and camera_rig:
+			camera_rig.zoom_by(0.9)
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed and camera_rig:
+			camera_rig.zoom_by(1.11)
 		elif mb.button_index == MOUSE_BUTTON_RIGHT:
 			_orbit_mouse = mb.pressed
 			if mb.pressed:
@@ -159,6 +171,11 @@ func _avg_x() -> float:
 	for p: Vector2 in _fingers.values():
 		s += p.x
 	return s / maxf(1.0, _fingers.size())
+
+
+func _spread() -> float:
+	var v: Array = _fingers.values()
+	return (v[0] as Vector2).distance_to(v[1]) if v.size() >= 2 else 0.0
 
 
 func _begin(source: String, pos: Vector2) -> void:

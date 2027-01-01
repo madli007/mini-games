@@ -3,10 +3,10 @@ extends RefCounted
 
 ## Ghost luknje = posnetek položajev krogle (10 vzorcev/s), ne seznam udarcev — fizika ni nujno enaka
 ## med napravami. Zapis (base64):
-##   u8 verzija (1) · u8 število udarcev · za vsak udarec: u16 število vzorcev, nato vzorci
+##   u8 verzija (2; 1 = stara fizika, se ne predvaja) · u8 število udarcev · za vsak udarec: u16 število vzorcev, nato vzorci
 ##   int16 x, y, z v centimetrih glede na tee. ~6 B na vzorec → 10 s kotaljenja ≈ 600 B (base64 ≈ 800 znakov).
 
-const VERSION := 1
+const VERSION := 2
 
 
 static func encode(shots: Array, origin: Vector3) -> String:

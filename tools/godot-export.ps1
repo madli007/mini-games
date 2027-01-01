@@ -79,16 +79,11 @@ if ($r.Code -ne 0) { $r.Log | Select-Object -Last 30; throw 'Uvoz ni uspel.' }
 $korak++
 
 if ($Solve) {
-  Write-Host '2) Reševanje lukenj (traja nekaj minut) …'
+  Write-Host '2) Reševanje lukenj (1–2 minuti) …'
   Step-Napredek 'reševanje lukenj' $korak
   $idx = Get-Content (Join-Path $proj 'holes\index.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-  $procs = @()
-  foreach ($h in $idx.holes) {
-    $log = Join-Path $proj ".godot\solve_$($h.id).log"
-    $a = @('--headless', '--fixed-fps', '120', '--path', "`"$proj`"", '--log-file', "`"$log`"", '--script', 'res://tools/solve_holes.gd', '--', $h.id)
-    $procs += Start-Process -FilePath $exe -ArgumentList $a -PassThru -WindowStyle Hidden
-  }
-  $procs | Wait-Process
+  # En proces z nekaj nitmi (računalnik se pri več procesih po nepotrebnem greje).
+  $null = Invoke-Godot (@('--script', 'res://tools/solve_holes.gd', '--') + @($idx.holes | ForEach-Object { $_.id })) 'solve'
   $all = [ordered]@{}
   foreach ($h in $idx.holes) {
     $f = Join-Path $proj ".godot\solution_$($h.id).json"

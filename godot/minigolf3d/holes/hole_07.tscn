@@ -1,28 +1,18 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/golf_hole.gd" id="1"]
-[ext_resource type="Resource" path="res://resources/golf_tuning.tres" id="2"]
 
 [node name="Hole07" type="Node3D"]
 script = ExtResource("1")
 par = 3
 title = "Skakalnica"
 tee_yaw = 0.0
-tiles = PackedStringArray("start 0 0 0", "straight 0 -1 0", "ramp 0 -2 180", "water 0 -3", "straight 0 -4 0", "straight 0 -5 0", "hole-round 0 -6 180")
-deco = PackedStringArray("tree_fat -1.8 -3 0 1.2", "plant_bushLarge 1.7 -3.2 0 1.2", "tree_pineRoundC 1.8 -6 0 1.2")
-route = PackedStringArray()
-tuning = ExtResource("2")
-
-[node name="Tee" type="Marker3D" parent="."]
-
-[node name="Cup" type="Area3D" parent="."]
-monitoring = false
-monitorable = false
-
-[node name="OutOfBounds" type="Area3D" parent="."]
-monitoring = false
-monitorable = false
-
-[node name="Water" type="Area3D" parent="."]
-monitoring = false
-monitorable = false
+tema = "vecer"
+tee = Vector2(0, 0)
+luknja = Vector2(0, -6)
+celice = PackedStringArray("0 0:-1", "0 -2 skok=n:0.95", "-1:1 -4:-5 r=1.6", "0 -6 r=1.95")
+voda = PackedStringArray("-2:2 -3", "-1 -2", "1 -2")
+relief = PackedStringArray("-0.9 -5 2.6 0.25", "0.9 -5 2.6 0.25", "0 -6 1.9 -0.08")
+ovire = PackedStringArray("pospesek 0 -1.15 0 1.8")
+okras = PackedStringArray("svetilka -0.8 -1 0 1", "svetilka 0.8 -1 0 1")
+pot = PackedStringArray("0,-2", "0,-3", "0,-4", "0,-5")

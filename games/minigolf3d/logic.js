@@ -8,6 +8,10 @@
 export const GAME = 'minigolf3d';
 /** Pot do seznama lukenj (isti seznam bere Godot: godot/minigolf3d/holes/index.json). */
 export const HOLES_URL = '../../godot/minigolf3d/holes/index.json';
+/** Različica fizike in igrišča. Ob spremembi, ki vpliva na rezultate, jo povečaj: lestvica igrišča, rekord in posnetek se začnejo znova. */
+export const FIZIKA = 2;
+/** Seme lestvice igrišča (stare lestvice ostanejo v bazi). */
+export const COURSE_SEED = `igrisce:f${FIZIKA}`;
 export const OVER_PAR_CAP = 4;
 export const DAILY_HOLES = 5;
 export const MAX_PLAYERS = 4;
@@ -247,15 +251,15 @@ export function checkRun(v) {
 export function cloudRules(M) {
   return [
     { name: 'played', key: u => `minigolf3d:played:${u}`, check: checkPlayed, merge: mergePlayed },
-    { name: 'best', key: u => `minigolf3d:best:${u}`, check: checkBest, merge: M.min },
+    { name: `best${FIZIKA}`, key: u => `minigolf3d:best:f${FIZIKA}:${u}`, check: checkBest, merge: M.min },
     { name: 'daily', key: u => `minigolf3d:daily:${u}`, check: checkDaily, merge: mergeDaily },
-    { name: 'ghost', key: u => `minigolf3d:ghost:${u}`, check: checkGhost, merge: mergeGhost },
-    { name: 'run', key: u => `minigolf3d:run:${u}`, check: checkRun, merge: M.latest },
+    { name: `ghost${FIZIKA}`, key: u => `minigolf3d:ghost:f${FIZIKA}:${u}`, check: checkGhost, merge: mergeGhost },
+    { name: `run${FIZIKA}`, key: u => `minigolf3d:run:f${FIZIKA}:${u}`, check: checkRun, merge: M.latest },
   ];
 }
 
 /** Prevelik zapis: najprej odreži ghost. */
 export function shrinkBag(bag, max) {
-  if (JSON.stringify({ v: 1, k: bag }).length > max && bag.ghost) delete bag.ghost;
+  if (JSON.stringify({ v: 1, k: bag }).length > max && bag[`ghost${FIZIKA}`]) delete bag[`ghost${FIZIKA}`];
   return bag;
 }

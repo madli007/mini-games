@@ -1,31 +1,41 @@
 # Minigolf 3D — Godot projekt
 
-Prva igra v repoju, narejena v **Godotu 4.8** (GL Compatibility, fizika Jolt). Godot dela **samo igro na luknji**:
+Prva igra v repoju, narejena v **Godotu 4.8** (GL Compatibility). Godot dela **samo igro na luknji**:
 fiziko, kamero, fračo, zvok, komentatorja. Vse ostalo (meni, lestvice, XP, dosežki, naloge, napredek online,
 izmenična igra, kartica rezultatov) je HTML ovojnica v `games/minigolf3d/`. Pogovarjata se prek mostu (JSON sporočila z verzijo).
+
+Prenova 1. 1. 2027 (»fizika 2«): lastna fizika namesto Jolta, steze iz kode namesto Kenneyjevih ploščic, modeli in teksture
+iz Blenderja. Ker so rezultati neprimerljivi, ima igra novo lestvico (`igrisce:f2`) in nove ključe rekordov (`FIZIKA` v `logic.js`).
 
 ```
 godot/minigolf3d/
   project.godot, export_presets.cfg     Web izvoz brez niti (deluje na GitHub Pages brez COOP/COEP)
-  scenes/main.tscn                      glavni prizor (scripts/main.gd: okolje, HUD, ukazi mostu, bot)
+  scenes/main.tscn                      glavni prizor (scripts/main.gd: HUD, ukazi mostu, bot, samodejna kakovost)
   scripts/
     golf_tuning.gd + resources/golf_tuning.tres   VSE fizikalne številke na enem mestu
-    golf_hole.gd       luknja iz Kenneyjevih ploščic (vrstice `tiles`), trki, voda, nevarnosti, okras
-    golf_ball.gd       krogla (RigidBody3D): kotaljenje po podlagi, veter, odboji
+    course_geom.gd     oblika luknje iz opisa: višina tal, robovi, ovire, voda. EN vir za fiziko, izris, merjenje in reševalca
+    ball_sim.gd        fizika krogle (brez vozlišč, deterministična): kotaljenje, zdrs, odboji, let, rob in dno jamice
+    course_builder.gd  izris luknje iz CourseGeom: tla, leseni robovi, podzidki, ovire, ribnik, trata, okras, šopi trave
+    props.gd           modeli iz Blenderja in njihova gradiva (MultiMesh za okras)
+    okolje.gd          sonce, nebo, megla in barve treh tem (jutro 1–3, jesen 4–6, večer 7–9)
+    golf_hole.gd       luknja: podatki iz .tscn, sestavi geom in izris
+    golf_ball.gd       krogla na zaslonu (BallSim + senca + sled)
     golf_session.gd    pravila luknje: udarci, luknja, kazni, ustavitev, pretek časa, par + 4, igralci po vrsti, ghost
-    golf_mill.gd       mlin (AnimatableBody3D; kot je funkcija takta → determinističen)
-    golf_camera.gd     orbitalna kamera in pogled od zgoraj
-    aim_input.gd       frača (dotik/miška), dva prsta / desni klik = kamera, tipkovnica
-    aim_guide.gd       puščica in črta do prvega odboja
+    golf_mill.gd       mlin (kot je funkcija takta → determinističen; zbledi, ko je kamera v njem)
+    golf_camera.gd     orbitalna kamera, zoom, prelet na začetku luknje, pogled od zgoraj
+    aim_input.gd       frača (dotik/miška), dva prsta / desni klik = kamera, kolešček / ščip = zoom, tipkovnica
+    aim_guide.gd       palica in pikčasta napoved poti (isti BallSim kot udarec)
     golf_audio.gd      zvoki (Kenney + sintetiziran pljusk), commentary.gd (slovenski komentator, 40 napisov);
                        glasbo, ptiče in publiko (AI posnetki) predvaja ovojnica games/minigolf3d/zvok.js, ne Godot
     ghost_codec.gd     ghost: 10 vzorcev/s, int16 cm, base64
     bridge.gd          most do JS (games/minigolf3d/bridge.js)
+  shaders/                              predmet (izreže, kar zakriva kroglo), steza, trata, voda, krogla …
   holes/hole_01..09.tscn, index.json, solutions.json
-  models/ (Kenney Minigolf Kit, izbrani), models/nature/ (Nature Kit), audio/ (Impact Sounds, Music Jingles)
+  models/, textures/                    ustvarjeno z Blenderjem (tools/blender_*.py), audio/ (Kenney)
   tests/run_tests.gd + *_test.gd        testi brez okna
   tools/solve_holes.gd                  reševalec lukenj (referenčne rešitve, bot, dokaz »≤ par«)
-  tools/explore.gd, snapshot.gd, probe_tiles.gd   razvojna orodja
+  tools/blender_modeli.py, blender_teksture.py   modeli in teksture iz kode
+  tools/snapshot.gd, perf.gd, make_ghost.gd      posnetki luknje, čas sličice po sklopih, preizkusni ghost
 ```
 
 ## Odpri, igraj, izvozi
@@ -39,7 +49,7 @@ godot/minigolf3d/
 - **V brskalniku:** `games/minigolf3d/?offline=1`, razvoj: `?hole=N` (vadba na luknji N), `?bot=1` (udarja referenčna
   rešitev), `?q=low|high` (kakovost), `?lazy` (Godot se naloži šele ob prvi luknji).
 - `engine/` je **commitan** (repo nima build koraka, GitHub Pages ga servira takega). `index.wasm` (~31 MB, prek gzip ~9,6 MB)
-  se spremeni le ob novi verziji Godota; ob spremembi igre se spremeni le `index.pck` (~0,3 MB).
+  se spremeni le ob novi verziji Godota; ob spremembi igre se spremeni le `index.pck` (~2,2 MB).
 
 ## Testi (`tests/`, brez okna, `--fixed-fps 120`)
 
@@ -56,27 +66,35 @@ JS stran (logika ovojnice in most) testira `tests/minigolf3d.js` (`node tests/ru
 
 ## Nova luknja
 
-1. Kopiraj `holes/hole_09.tscn` → `hole_10.tscn`, spremeni `par`, `title`, `tee_yaw`, `tiles`, `deco`, `route`.
-   Vrstica `tiles`: `"<kos> <x> <z> <rot> [y=<višina>] [s=sand|ice]"` (kos = ime .glb iz `models/`, posebej `water`, `mill`;
-   celica = 4 m, −z je naprej; `rot` 0/90/180/270; odprt konec ploščic start/end/hole je pri −z). Manjkajoči model kopiraj iz
-   Kenneyjevega zipa v `models/`.
+1. Kopiraj najbolj podobno `holes/hole_0N.tscn` → `hole_10.tscn`. Oblika je v poljih `celice` (kje je steza), `voda`, `relief`,
+   `ovire`, `okras`, `pot`, `tema`, `tee`, `luknja`; zapis vrstic je opisan v glavah `course_geom.gd` in `golf_hole.gd`. −z je naprej.
 2. Dodaj vnos v `holes/index.json` (`id`, `name`, `par`, `tags`).
 3. `tools/godot-export.ps1 -Solve` — reševalec najde rešitev (≤ par, robustnost = koliko od 8 sosednjih udarcev tudi pade).
-   Če je ne najde, je luknja pretežka ali fizika ne dopušča poti: popravi luknjo ali `route` (hevristika reševalca).
-4. `tools/snapshot.gd` (`godot --path . --script res://tools/snapshot.gd -- hole_10`) naredi posnetka od zgoraj in s tee-ja v `.godot/`.
+   Če je ne najde, je luknja pretežka: popravi jo ali `pot` (hevristika reševalca).
+4. `tools/snapshot.gd` (`godot --path . --script res://tools/snapshot.gd -- hole_10`) naredi posnetke v `.godot/`.
+
+## Modeli in teksture
+
+`blender --background --python tools/blender_modeli.py -- drevo_a mlin …` (imena neobvezna) zapiše `models/*.glb`; barva in
+senčenje (AO) sta v ogliščih, zato modeli ne potrebujejo tekstur. `blender_teksture.py` naredi filc, les, kamen, šum in nebo.
 
 ## Fizika (kratko)
 
-- Svet je Kenneyjev ×4 (ploščica 4 m), krogla r = 0,14 m, gravitacija 16 m/s² (hitrejša, »igrača«), 120 korakov/s.
-- Kotalni upor po podlagi (trava, pesek, led) v `golf_ball.gd`, ne s trenjem Jolta (to bi kroglo vrtelo nepredvidljivo).
-- Tla in robovi so ločeni telesi: robovi odbijejo (0,62), tla skoraj ne (0,12), krogla 0 (Jolt vzame večjo vrednost).
-  Navpične stranice plošč na stikih ploščic so izpuščene (sicer krogla na stiku poskoči).
-- Jolt `max_angular_velocity` je dvignjen na 600 rad/s (privzetih 47 je hitro kroglo zaviralo).
-- Luknja ujame kroglo, če je središče nad luknjo in hitrost < 3,4 m/s; hitrejša preskoči (»Prehitro!«).
-- Mlini so kinematični in odvisni le od takta luknje, zato so rešitve in ghosti ponovljivi (rešitev hrani fazo mlina).
-- Slow-mo ob robu luknje zniža `Engine.time_scale` in `physics_ticks_per_second` hkrati → korak ostane 1/120 s.
+- Steza je v metrih (celica 4 m), krogla r = 0,14 m, 120 korakov/s, korak je vedno 1/120 s.
+- `BallSim` računa stik s ploskvijo `CourseGeom` (višina in normala), zato ni stikov med ploščicami, na katerih bi krogla poskočila.
+- Ob udarcu krogla najprej drsi, nato se kotali; upor je odvisen od podlage (trava, pesek, led).
+- Jamica ima rob in dno: počasna krogla pade vanjo, hitrejša se zavrti ob robu, prehitra jo preleti.
+- Mlini in drsniki so odvisni le od takta luknje, zato so rešitve, napoved poti in ghosti ponovljivi (rešitev hrani fazo).
+- Slow-mo ob robu luknje zniža `Engine.time_scale` in `physics_ticks_per_second` hkrati.
+
+## Kakovost
+
+Visoka: MSAA 4×, sence, polni šopi trave. V brskalniku se ob počasni sliki sama zniža (`_adapt_quality` v `main.gd`): najprej
+ločljivost 3D slike, glajenje in trava, sence šele pod ~30 FPS. Izmerjeno na Intel UHD (1536×1152, luknja 6): prej 29, zdaj 35 FPS.
 
 ## Primerjava z JS igrami (Krogla, Frnikole)
+
+Meritve veljajo za prvo različico (Jolt, Kenney), pred prenovo.
 
 Glej `PROGRESS.md` (sekcija Minigolf 3D → Primerjava) za meritve. Povzetek:
 

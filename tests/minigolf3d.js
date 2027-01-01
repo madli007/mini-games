@@ -126,12 +126,12 @@ export function minigolf3dTests(test, { eq, ok }) {
     eq(L.checkRun({ mode: 'izmenicno', holes: ['hole_01'], idx: 0, players: Array(5).fill({ name: 'x' }) }), undefined, 'največ 4');
     eq(L.checkRun({ mode: 'igrisce', holes: ['hole_01'], idx: 3, players: [{}] }), undefined, 'idx izven');
     const rules = L.cloudRules(M);
-    eq(rules.map(r => r.name), ['played', 'best', 'daily', 'ghost', 'run']);
+    eq(rules.map(r => r.name), ['played', 'best2', 'daily', 'ghost2', 'run2']);
     ok(rules.every(r => r.key('u1').startsWith('minigolf3d:') && r.key('u1').endsWith(':u1')));
     eq(rules[1].merge(27, 25), 25, 'rekord = manj udarcev');
     eq(rules[4].merge({ t: 1 }, { t: 2 }).t, 2, 'igrišče v teku: novejše');
-    const bag = L.shrinkBag({ best: 25, ghost: { score: 25, holes: { hole_01: 'A'.repeat(5000) } } }, 1000);
-    ok(!bag.ghost && bag.best === 25, 'prevelik zapis odreže ghost');
+    const bag = L.shrinkBag({ best: 25, ghost2: { score: 25, holes: { hole_01: 'A'.repeat(5000) } } }, 1000);
+    ok(!bag.ghost2 && bag.best === 25, 'prevelik zapis odreže ghost');
   });
 
   test('minigolf3d: most JS ↔ Godot (verzija, vrsta, oblika sporočil)', async () => {

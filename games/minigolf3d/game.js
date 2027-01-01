@@ -29,8 +29,8 @@ ui.header({ title: 'Minigolf 3D' });
 
 const uid = hub.userId || 'anon';
 const K = {
-  played: `minigolf3d:played:${uid}`, best: `minigolf3d:best:${uid}`, daily: `minigolf3d:daily:${uid}`,
-  ghost: `minigolf3d:ghost:${uid}`, run: `minigolf3d:run:${uid}`, settings: 'minigolf3d:settings',
+  played: `minigolf3d:played:${uid}`, best: `minigolf3d:best:f${L.FIZIKA}:${uid}`, daily: `minigolf3d:daily:${uid}`,
+  ghost: `minigolf3d:ghost:f${L.FIZIKA}:${uid}`, run: `minigolf3d:run:f${L.FIZIKA}:${uid}`, settings: 'minigolf3d:settings',
 };
 const cloud = cloudSync(hub, { slot: 'napredek', rules: L.cloudRules(M), shrink: L.shrinkBag, onRemote: () => refreshMenu() });
 await cloud.ready;
@@ -115,7 +115,7 @@ function refreshMenu() {
   if (!board) {
     board = ui.leaderboard($('#board'), {
       title: 'Lestvica', format: s => `${s} udarcev`,
-      tabs: [{ label: 'Dnevno danes', seed: hub.dailySeed(), period: 'today' }, { label: 'Igrišče', seed: 'igrisce' }],
+      tabs: [{ label: 'Dnevno danes', seed: hub.dailySeed(), period: 'today' }, { label: 'Igrišče', seed: L.COURSE_SEED }],
     });
   } else board.refresh();
   hub.getAchievements().then(list => {
@@ -349,7 +349,7 @@ async function finishRun() {
   const counting = daily && r.daily === hub.dailySeed() && r.counting;
   // lestvice in napredek
   if (r.mode === 'igrisce') {
-    await hub.submitScore(tot.total, { seed: 'igrisce', meta: { shots: mine } });
+    await hub.submitScore(tot.total, { seed: L.COURSE_SEED, meta: { shots: mine } });
     const best = S.load(K.best, null);
     if (!best || tot.total < best) S.save(K.best, tot.total);
     const g = L.checkGhost(S.load(K.ghost, null));
@@ -484,7 +484,7 @@ async function pauseMenu() {
     title: 'Premor', dismissible: true,
     html: `<p class="mg-small mg-muted">${run ? 'Napredek igrišča je shranjen — lahko nadaljuješ tudi pozneje.' : 'Vadba: neomejeno udarcev, ↺ ponovi udarec.'}</p>
       <div class="mg3-help"><b>Udarec:</b> primi kjerkoli in povleci nazaj, spusti za udarec (nazaj na začetek = preklic).<br>
-      <b>Kamera:</b> dva prsta, desni klik ali Q/E · ←/→ (Shift = fino) · preslednica drži za moč · 🗺️/Tab pogled od zgoraj.</div>`,
+      <b>Kamera:</b> dva prsta ali desni klik vrtita, razmik prstov ali kolešček približa (tudi Q/E) · ←/→ (Shift = fino) · preslednica drži za moč · 🗺️/Tab pogled od zgoraj.</div>`,
     actions: [{ label: 'Zapusti', value: 'exit' }, { label: 'Nadaljuj', value: 'go', kind: 'primary' }],
   });
   if (v === 'exit') {

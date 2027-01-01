@@ -20,7 +20,7 @@ func _run() -> void:
 		var seq: Array = sol.get(h.id, [])
 		if seq.is_empty():
 			continue
-		var s := TestUtil.session_fresh(root, h.id)
+		var s := TestUtil.session_for(root, h.id)
 		await physics_frame
 		var ok: bool = await SolveHoles.replay(self, s, seq, s.mill_phase_ticks())
 		# replay vrne ob ugrezanju; počakaj, da se zaključi
@@ -34,7 +34,7 @@ func _run() -> void:
 			print("%s: %d udarcev, %d B" % [h.id, s.pdata[0].strokes, (out.holes[h.id] as String).length()])
 		else:
 			print("%s: ponovitev ni uspela" % h.id)
-		s.get_parent().queue_free()
+		s.queue_free()
 		await physics_frame
 	var path := ProjectSettings.globalize_path("res://").path_join(OUT).simplify_path()
 	var f := FileAccess.open(path, FileAccess.WRITE)

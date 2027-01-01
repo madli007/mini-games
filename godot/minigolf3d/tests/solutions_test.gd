@@ -20,14 +20,14 @@ func test_holes_solvable(tree: SceneTree) -> String:
 			continue
 		if seq.size() > int(h.par):
 			errs.append("%s: %d udarcev > par %d" % [h.id, seq.size(), h.par])
-		var s := TestUtil.session_fresh(tree.root, h.id)
+		var s := TestUtil.session_for(tree.root, h.id)
 		await tree.physics_frame
 		var ok: bool = await SolveHoles.replay(tree, s, seq, s.mill_phase_ticks())
 		if not ok:
 			errs.append("%s: ponovitev ne pride v luknjo (udarci %d)" % [h.id, s.pdata[0].strokes])
 		elif int(s.pdata[0].strokes) == 1:
 			aces += 1
-		s.get_parent().queue_free()
+		s.queue_free()
 		await tree.physics_frame
 	if aces == 0:
 		errs.append("nobena luknja nima rešitve z asom")
