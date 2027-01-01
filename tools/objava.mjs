@@ -1,4 +1,5 @@
 // Isti viri ostanejo uporabni na GitHub Pages brez gradnje. Workers dobi le javne datoteke.
+import { HOLES_URL, parseHoleIndex } from '../games/minigolf3d/logic.js';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, lstatSync, readdirSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
@@ -9,6 +10,13 @@ const izhod = join(koren, 'dist');
 const seznam = execFileSync('git', ['ls-files', '-z', 'games', 'shared'], { cwd: koren, encoding: 'utf8' }).split('\0');
 const poti = new Map(['index.html', 'shared/prenos.js', 'games.json', 'manifest.webmanifest', 'dashboard.css', 'dashboard.js',
   ...['profile','recap','shop'].flatMap(ime => ['html','css','js'].map(k => ime + '.' + k))].map(pot => [pot, pot]));
+// Meni minigolfa bere še seznam izven mape games. Objavi le preverjeni seznam.
+const luknje = 'godot/minigolf3d/holes/index.json';
+if (new URL(HOLES_URL, 'https://localhost/games/minigolf3d/').pathname !== '/' + luknje) {
+  throw Error('Pot do seznama lukenj se je spremenila. Preveri paket za Workers.');
+}
+parseHoleIndex(JSON.parse(readFileSync(join(koren, luknje), 'utf8')));
+poti.set(luknje, luknje);
 const wasm = 'games/minigolf3d/engine/index.wasm';
 for (const pot of seznam) {
   if (!/\.(?:html|css|js|json|webp|png|ogg|glb|ttf|pck|wasm)$/.test(pot) || /\/tests[./]|\/art\/(pregled|primerjava|kampanja)\.html$/.test(pot)) continue;

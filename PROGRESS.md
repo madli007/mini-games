@@ -1,5 +1,7 @@
 # PROGRESS — MINI GAMES hub
 
+**Minigolf 3D na Workers** – gradnja zdaj preveri in vključi [seznam lukenj](godot/minigolf3d/holes/index.json), ki ga meni bere zunaj mape games.
+
 **1. 1. 2027 – [Selitev na Workers](docs/selitev.md)**. Pripravljeni so prenos anonimne prijave s kodo, možnost e-pošte in paket za Workers. Pred preklopom preveri povratne URL-je v Supabase in delovanje starega naslova. Preizkus v živo še čaka.
 
 Prompt: `prompts/01-hub.md`. Stanje: **hub končan** (20. 11. 2026). Nadaljevanje: kovanci in trgovina (spodaj).
