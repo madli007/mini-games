@@ -332,6 +332,9 @@ export function skokiTests(test, { eq, ok }) {
     const sql = ctx.skokiSql;
     for (const def of ctx.skokiHills) ok(sql.includes(`('${def.id}', ${SC.maxPoints(def)}, ${SC.maxDist(def)})`), `${def.id}: max_points ${SC.maxPoints(def)}, max_dist ${SC.maxDist(def)}`);
     ok(/alter table public\.skoki_ghosts enable row level security/.test(sql), 'RLS');
+    // ključ posnetka z verzijo fizike obstaja v SQL in ustreza omejitvi imena
+    ok(/h\.hill \|\| '-f8'/.test(sql), 'vrstice -f8');
+    for (const def of ctx.skokiHills) ok(/^[a-z0-9-]{2,30}$/.test(def.id + '-f8'), def.id + '-f8');
     ok(/security definer/.test(sql) && /private\.skoki_save_ghost/.test(sql), 'definer v private');
     ok(/where g\.time_ms < excluded\.time_ms/.test(sql), 'shrani le boljši (več je bolje)');
     for (const def of ctx.skokiHills) { const e = SC.encodeBoard(SC.maxPoints(def), def.hs + 25); ok(Math.floor(e / 10000) <= SC.maxDist(def) * 2 && e % 10000 <= SC.maxPoints(def) * 10, 'meja kodiranja'); }

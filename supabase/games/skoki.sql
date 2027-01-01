@@ -4,7 +4,7 @@
 --
 --  skoki_hills   — skakalnice, največje mogoče točke in daljava (za zavrnitev nemogočih rezultatov);
 --                  vrednosti = maxPoints() in maxDist() iz games/skoki/scoring.js (test preveri ujemanje)
---  skoki_ghosts  — en ghost na (igralec, skakalnica ali dan 'd-YYYYMMDD' za dnevni izziv); berejo vsi prijavljeni,
+--  skoki_ghosts  — en ghost na (igralec, skakalnica z verzijo fizike 'orlova-f8' ali dan 'd-YYYYMMDD' za dnevni izziv); berejo vsi prijavljeni,
 --                  piše se SAMO prek RPC skoki_save_ghost (le BOLJŠI rezultat, omejena velikost).
 --
 --  Rezultat je v stolpcu time_ms (ime zaradi skupnega API-ja hub.saveGhost/getGhosts):
@@ -124,6 +124,14 @@ insert into public.skoki_hills (hill, max_points, max_dist) values
   ('villach', 216, 123)
 on conflict (hill) do update set max_points = excluded.max_points, max_dist = excluded.max_dist;
 -- END HILLS
+
+-- BEGIN FIZIKA (posnetki po verziji fizike: ključ '<skakalnica>-f8', iste meje; stari posnetki ostanejo pod ključem brez končnice)
+-- Ob novi fiziki, ki spremeni rekorde, dodaj novo verzijo (FIZIKA v games/skoki/game.js).
+insert into public.skoki_hills (hill, max_points, max_dist)
+  select h.hill || '-f8', h.max_points, h.max_dist from public.skoki_hills h
+  where h.hill !~ '^d-' and h.hill !~ '-f[0-9]+$'
+on conflict (hill) do update set max_points = excluded.max_points, max_dist = excluded.max_dist;
+-- END FIZIKA
 
 -- =====================================================================
 --  SVETOVNI POKAL (3. faza) — asinhrona sezona (koledarski mesec), postaje z dvema serijama.

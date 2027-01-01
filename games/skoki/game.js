@@ -68,6 +68,8 @@ const bestKey = id => 'skoki:best:' + (hub.userId || 'anon') + ':' + id + '-' + 
 // predvaja le, če je iz iste verzije fizike (prepGhosts preveri pv)
 // rekord = najdaljši skok brez padca (v metrih); enako dolge skoke loči točkovanje
 const better = (a, b) => !b || a.dist > b.dist || (a.dist === b.dist && a.total > b.total);
+/** Ključ posnetka (ghosta) rekorda na strežniku: vrstica v skoki_hills (supabase/games/skoki.sql, blok FIZIKA). */
+const ghostLevel = id => id + '-' + FIZIKA;
 const BOARD_SEED = id => 'rekord:' + id + ':' + FIZIKA;
 const glideOf = s => s.prep || s.fallen ? 0 : Math.max(0, 1 - Math.abs(s.alpha * 180 / Math.PI - GLIDE_ALPHA) / 9);
 const localBest = id => S.load(bestKey(id), null);
@@ -444,7 +446,7 @@ async function refreshAch() {
 }
 
 async function pickFriendGhost(row, H) {
-  const g = await hub.getGhost({ level: H.id, userId: row.user_id });
+  const g = await hub.getGhost({ level: ghostLevel(H.id), userId: row.user_id });
   if (!g?.data) { ui.toast('Ta igralec še nima posnetka skoka.', { icon: '👻' }); return; }
   try {
     const gh = decodeGhost(g.data);
@@ -1036,7 +1038,7 @@ async function finishRecord() {
   }
   const prevBest = G.record.prevBest ?? null;
   const enc = encodeBoard(best.total, best.dist);
-  await hub.saveGhost({ level: Hd.id, timeMs: enc, data: best.ghost, order: 'desc' });
+  await hub.saveGhost({ level: ghostLevel(Hd.id), timeMs: enc, data: best.ghost, order: 'desc' });
   hub.reportGame({ won: false, players: 1, score: Math.round(best.total), daily: false });
   G.lastReport = Date.now();
   let xp = 15;

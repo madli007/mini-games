@@ -618,5 +618,5 @@ narejen po opisih igralcev in avtorja na forumu Mediamond in uglašen z boti.
   Zrak telo potiska stran od ravnotežja; mišice imajo omejen navor (`maxTorque`), zato prevelik nagib konča s prevračanjem.
   `s.alpha` je povprečje napadnih kotov smuči in telesa (telo minus `bodySki`), vzgon in upor se seštejeta po deležu `aero.skiShare`.
 - **Rekordi:** lestvice `rekord:<id>:f8` in osebni rekordi `skoki:best:<uid>:<id>-f8`; stari ostanejo shranjeni, a se ne prikazujejo.
-  Posnetki na strežniku (`skoki_ghosts`) ključa fizike še nimajo: daljši skok iz stare fizike prepreči shranjevanje novega posnetka.
+  Posnetki na strežniku (`skoki_ghosts`) imajo ključ `<id>-f8` (blok FIZIKA v `skoki.sql`, požene se pred objavo).
 - Skakalnicam je bilo treba popraviti `liftScale`/`pushScale` le na letalnicah, v Innsbrucku, na Zajčku in na Luni.
