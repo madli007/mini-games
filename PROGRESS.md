@@ -2,7 +2,7 @@
 
 **1. 1. 2027 – Skoki: fizika po zgledu DSJ 4 in kamere (poskus).** Telo in smuči sta v letu ločena, odriv ima izteg nog, nagib naprej dodaja igralec ves let.
 Šest kamer (C, 1–6, 🎥), nastavitev občutljivosti, nove lestvice `f8`. Podrobnosti: [README](games/skoki/README.md), »Fizika 8 po zgledu DSJ 4«.
-Posnetki rekordov imajo ključ z verzijo fizike (`<id>-f8`). **Pred objavo** poženi blok FIZIKA iz `supabase/games/skoki.sql` na živi bazi (na njej ga še ni).
+Posnetki rekordov imajo ključ z verzijo fizike (`<id>-f8`). Blok FIZIKA iz `supabase/games/skoki.sql` je na živi bazi pognan 1. 1. 2027.
 Preizkus tekme v treh zavihkih (`?offline=1`): pridružitev s kodo, prek povezave in sredi tekme, padec v zaletu, odhod hosta, osvežitev gledalca.
 
 **1. 1. 2027 – Enoten začetni zaslon iger.** `shared/meni.js`: en glavni gumb »Igraj« in pod njim »Drugi načini« z enakimi imeni, ikonami in vrstnim redom
