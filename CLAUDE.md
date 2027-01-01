@@ -1,7 +1,8 @@
 # MINI GAMES — pravila repoja
 
-Zbirka spletnih iger za igranje s prijatelji (do 10 ljudi). Statična stran na GitHub Pages
-(`https://madli007.github.io/mini-games/`), skupni backend Supabase, obvezen offline način.
+Zbirka spletnih iger za igranje s prijatelji (do 10 ljudi). Portal [miniigre.si](https://miniigre.si/) uporablja Cloudflare Workers in Supabase. Obvezen je tudi način brez povezave.
+
+**Stanje 1. 1. 2027.** Push na `main` sproži objavo. GitHub Pages začasno ostaja za prenos profilov. Pred spremembami prijave, domen ali objave preberi [stanje selitve](docs/selitev.md). Živa Bistrica ima ločen Worker.
 
 ## Struktura
 ```

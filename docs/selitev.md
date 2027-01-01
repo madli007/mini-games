@@ -1,6 +1,8 @@
 # Selitev Mini Games na miniigre.si
 
-Pripravljeno 1. 1. 2027. Oba portala uporabljata isti projekt Supabase. Ohranimo isti ID igralca in podatke v bazi. Lokalnih nastavitev, gosta in napredka, ki obstaja samo na napravi, prenos ne kopira.
+**Stanje 1. 1. 2027 po potrditvi lastnika.** Glavni naslov je [miniigre.si](https://miniigre.si/). [www.miniigre.si](https://www.miniigre.si/) preusmeri nanj. V živo so potrjeni prenos anonimnega profila s kodo, ohranitev XP in kovancev, prijava po e-pošti in delovanje Minigolfa 3D po vključitvi [seznama lukenj](../godot/minigolf3d/holes/index.json).
+
+Oba portala uporabljata isti projekt Supabase. Ohranimo isti ID igralca in podatke v bazi. Lokalnih nastavitev, gosta in napredka, ki obstaja samo na napravi, prenos ne kopira.
 
 ## Igralci
 
@@ -9,17 +11,16 @@ Pripravljeno 1. 1. 2027. Oba portala uporabljata isti projekt Supabase. Ohranimo
 - Za premik anonimne prijave brez e-pošte na starem naslovu ustvari kodo in pusti zavihek odprt. Na novem v oknu »Kdo igra?« izberi »Prenesi profil« pred ustvarjanjem igralca. Vnesi kodo, primerjaj oznaki in samo ob ujemanju potrdi na starem naslovu. Kode ne deli. Če na cilju že imaš igralca, uporabi drug profil brskalnika.
 - Če se povezava prekine po potrditvi, najprej preveri profil na cilju. Ne briši podatkov brskalnika. Brez dostopa do stare prijave kode ni mogoče ustvariti.
 
-## Objava
+## Objava in prehodno obdobje
 
-1. V Supabase pod Authentication → URL Configuration obdrži stari naslov in dodaj novega. Dovoli povratne povezave `https://madli007.github.io/mini-games/**` in `https://miniigre.si/**`. Preveri ponudnika Email, anonimne prijave in dostop do kanalov Realtime Broadcast. [Navodila za URL-je](https://supabase.com/docs/guides/auth/redirect-urls).
-2. V Workers poveži repozitorij, vejo `main`, koren projekta in Node.js 24. Build command pusti prazen, za Deploy command uporabi `npx wrangler@4.177.0 deploy`. [Konfiguracija](../wrangler.jsonc) sama zažene `node tools/objava.mjs`. Naslovi workers.dev in predogledi so izključeni.
-3. Preveri, da stari naslov github.io ostaja dostopen brez preusmeritve. Če je v GitHub Pages nastavljena lastna domena, uskladi njeno odstranitev s preklopom DNS. Pred posegom shrani trenutne zapise. Šele ob preklopu sprosti nasprotujoče zapise A za glavno domeno in v Workerju pod Domains → Add Domain poveži `miniigre.si`. Za www načrtuj preusmeritev na glavni naslov. Ohrani verifikacijski TXT in zapise Bistrice.
-4. Preveri HTTPS in s testnima profiloma izvedi oba postopka v živo. Primerjaj vzdevek, XP in rezultate tudi po osvežitvi. Preizkusi preklic in zavrnitev ponovne uporabe kode. Stari portal ob nalaganju preveri odgovor HEAD za /shared/prenos.js na miniigre.si. Obvestilo in prenos prikaže samo ob uspehu z glavo X-Mini-Games enako prenos.
-5. Stare strani med selitvijo ne preusmerjaj samodejno. Pred spremembo vidnosti repozitorija preveri [pogoje GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) in dostop Cloudflare do zasebnega repozitorija.
+- Push na `main` sproži objavo Workerja `mini-games` iz korena projekta. Polje Build command ostane prazno. Ukaz `npx wrangler deploy` prek [konfiguracije](../wrangler.jsonc) zažene `node tools/objava.mjs`. [Živa Bistrica](https://bistrica.miniigre.si/) ima ločen Worker.
+- Supabase [Site URL](https://supabase.com/docs/guides/auth/redirect-urls) je `https://miniigre.si/`. Med selitvijo ohrani dovoljene povratne naslove za obe strani.
+- GitHub Pages ostaja dostopen brez samodejne preusmeritve. Stari portal z zahtevo HEAD za `https://miniigre.si/shared/prenos.js` preveri glavo `X-Mini-Games: prenos`. Če preverjanje ne uspe, se možnost prenosa na starem portalu skrije.
+- V začetku februarja 2027 je predlagan pregled selitve. Datum izklopa še ni določen. Pred ukinitvijo starega naslova preveri, ali ga igralci še potrebujejo. Za spremembo vidnosti repozitorija preveri [pogoje GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) in dostop Cloudflare do zasebnega repozitorija. O obeh spremembah odloči lastnik.
 
 ## Izvedba in lokalni preizkusi 1. 1. 2027
 
 - [Prenos](../shared/prenos.js) uporablja kodo iz 16 naključnih bajtov v 8 skupinah po 4 znake, veljavno največ 5 minut. Cilj prošnjo ponovi vsakih 5 sekund do prevzema ali prekinitve. To so odločitve projekta. Koda se ne pošilja v URL-ju ali zapisuje v bazo.
 - Sporočila so šifrirana z AES-GCM. Cilj ustvari začasen par RSA-OAEP, izvor po potrditvi 8-mestne oznake javnega ključa z njim zaščiti osvežitveni žeton in potrdilo. Cilj obnovi [sejo Supabase](https://supabase.com/docs/guides/auth/sessions). Izvor lokalno prijavo odstrani šele po prejemu potrdila. To ni preklic drugih odprtih sej. Sprememba sheme ni potrebna.
 - [Omejitev Workers](https://developers.cloudflare.com/workers/platform/limits/) je 25 MiB na statično datoteko. [Gradnja](../tools/objava.mjs) razdeli minigolfov WASM na dva dela. [Worker](../tools/worker.mjs) ju vrne na izvirni poti. Lokalna primerjava vseh 32.012.415 bajtov je uspela.
-- `node --test tests/prenos.mjs` preveri potrjen prenos, preklic, nepravilno kodo in zaščito profila na cilju. Preizkus v brskalniku je uporabljal simulirana Auth in Realtime. Dostava e-pošte in prenos s pravim Supabase še zahtevata preizkus.
+- `node --test tests/prenos.mjs` preveri potrjen prenos, preklic, nepravilno kodo in zaščito profila na cilju. Preizkus v brskalniku je uporabljal simulirana Auth in Realtime.

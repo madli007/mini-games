@@ -5,7 +5,7 @@ profilom, skupno lestvico in aktivnimi lobbyji, **skupna infrastruktura** (`shar
 (prijava, profil, XP, lestvice, dosežki, lobby z room kodo, realtime, dnevni seed, skupni UI),
 **kovanci, dnevne naloge in trgovina s kozmetiko** (`shop.html`) ter **register iger** (`games.json`).
 
-- Objavljeno: **https://madli007.github.io/mini-games/**
+- [Mini Games](https://miniigre.si/) deluje na Cloudflare Workers. [GitHub Pages](https://madli007.github.io/mini-games/) je začasno na voljo za prenos profilov.
 - Igre: **Reakcija** (demo: dnevni izziv + dvoboj do 10 igralcev), **Alu Pinball** (motor + miza kot modul), **Božični pinball**
   (»Trije dobri možje«: druga miza na istem motorju — 6 načinov, 3 mini-wizardi, wizard Polnoč, adventni koledar), **Potapljanje ladjic**
   (kapitani, mana, powerupi; solo proti AI, dnevni izziv, dvoboj, battle royale do 10, TV pogled), **Hrčkova krogla**
@@ -86,7 +86,7 @@ Shema huba (`supabase/schema.sql`) je na projektu **že pognana**; pinball tabel
 2. *(Če shemo spremeniš ali preklopiš projekt)* **SQL Editor → New query** → prilepi `supabase/schema.sql` → *Run*.
    Shema je idempotentna (lahko jo poženeš večkrat).
 3. **Magic link** (»Shrani profil za drugo napravo«) — *Authentication → URL Configuration*:
-   - *Site URL*: `https://madli007.github.io/mini-games/`
+   - *Site URL*: `https://miniigre.si/`
    - *Redirect URLs*: `https://madli007.github.io/mini-games/**`, `https://miniigre.si/**` in za lokalni razvoj `http://localhost:8124/**`
    - *Authentication → Sign In / Providers → Email* naj bo vklopljen (privzeto je).
    Brez tega deluje vse razen povezovanja profila z emailom.
@@ -115,7 +115,7 @@ Shema huba (`supabase/schema.sql`) je na projektu **že pognana**; pinball tabel
 
 ## Varnost in »časten« način
 
-GitHub Pages je statičen, zato je publishable/anon ključ javen. Vsa zaščita je v **RLS**:
+Portal deluje v brskalniku, zato je publishable/anon ključ javen. Vsa zaščita je v **RLS**:
 
 - profile, lestvice, dosežke in javne sobe berejo vsi prijavljeni; pišeš lahko samo svoje vrstice;
 - **XP se ne da pisati neposredno** (pravice na stolpcih) — samo prek RPC `award_xp` z omejitvijo
@@ -134,7 +134,11 @@ sprejemljivo: vsi se poznamo, goljufanje je očitno (in nesmiselno), XP pa je om
 Podobno je pri realtime igrah host tisti, ki preverja pravila; kanali `room:<KODA>` so javni broadcast
 kanali (kdor pozna kodo, lahko posluša).
 
-## Objava na GitHub Pages
+## Objava na Cloudflare Workers
+
+Push na `main` sproži [objavo portala](docs/selitev.md). Stari naslov naj do konca selitve ostane dostopen brez preusmeritve.
+
+### Začasna objava na GitHub Pages
 
 Repo: `madli007/mini-games`, veja `main`.
 
@@ -276,4 +280,4 @@ Najmanjša igra:
 Ob prvem obisku izbereš vzdevek (2–16 znakov, unikaten) in avatar (emoji + barva) — brez emaila in gesla
 (anonimna prijava). V urejanju profila lahko profil povežeš z emailom (magic link) in se nanj prijaviš na
 drugi napravi. Med selitvijo lahko anonimno prijavo brez e-pošte prestaviš z enkratno kodo.
-Glej [prenos profila in objavo na Workers](docs/selitev.md). Oba postopka pred objavo preveri s testnim profilom.
+Glej [prenos profila in objavo na Workers](docs/selitev.md). Oba postopka sta bila 1. 1. 2027 preizkušena v živo.

@@ -2,7 +2,7 @@
 
 **Minigolf 3D na Workers** – gradnja zdaj preveri in vključi [seznam lukenj](godot/minigolf3d/holes/index.json), ki ga meni bere zunaj mape games.
 
-**1. 1. 2027 – [Selitev na Workers](docs/selitev.md)**. Pripravljeni so prenos anonimne prijave s kodo, možnost e-pošte in paket za Workers. Pred preklopom preveri povratne URL-je v Supabase in delovanje starega naslova. Preizkus v živo še čaka.
+**1. 1. 2027 – [Selitev na Workers](docs/selitev.md)**. Portal deluje na miniigre.si. V živo so potrjeni preusmeritev www, Minigolf 3D, prenos profila s kodo z ohranjenimi XP in kovanci ter prijava po e-pošti. GitHub Pages ostaja odprt za selitev.
 
 Prompt: `prompts/01-hub.md`. Stanje: **hub končan** (20. 11. 2026). Nadaljevanje: kovanci in trgovina (spodaj).
 
