@@ -283,7 +283,7 @@ export const ui = {
    * Okno za vzdevek in avatar. required: brez zapiranja, dokler profil ni shranjen.
    * @param {{required?:boolean}} [opt]
    */
-  profileModal({ required = false } = {}) {
+  profileModal({ required = false, prenos = null } = {}) {
     if (hub.guest) return ui.guestModal();
     if (hub.device) return ui.deviceModal();
     const cur = hub.profile;
@@ -295,6 +295,7 @@ export const ui = {
     const canEmail = backend?.kind === 'supabase' && typeof backend.linkEmail === 'function';
     const html = `
       <div class="mg-stack">
+        ${prenos && !cur ? '<button type="button" class="mg-btn mg-btn--cyan" id="prenesiStari">Že imaš profil? Prenesi ga s kodo ali e-pošto</button>' : ''}
         <div class="mg-row" style="justify-content:center"><span class="mg-pv">${avatarHtml(pv(), 'lg')}</span></div>
         <div class="mg-field"><label class="mg-label" for="mgNick">Vzdevek</label>
           <input id="mgNick" class="mg-input" maxlength="16" autocomplete="nickname" placeholder="2–16 znakov" value="${esc(cur?.nickname || '')}"></div>
@@ -331,6 +332,7 @@ export const ui = {
         { label: 'Shrani', kind: 'primary', close: false, value: 'save' },
       ],
       onOpen(box, close) {
+        box.querySelector('#prenesiStari')?.addEventListener('click', prenos);
         const nick = box.querySelector('#mgNick');
         const err = box.querySelector('#mgErr');
         const pv = box.querySelector('.mg-pv');

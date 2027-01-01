@@ -87,7 +87,7 @@ Shema huba (`supabase/schema.sql`) je na projektu **že pognana**; pinball tabel
    Shema je idempotentna (lahko jo poženeš večkrat).
 3. **Magic link** (»Shrani profil za drugo napravo«) — *Authentication → URL Configuration*:
    - *Site URL*: `https://madli007.github.io/mini-games/`
-   - *Redirect URLs*: `https://madli007.github.io/mini-games/**` in za lokalni razvoj `http://localhost:8124/**`
+   - *Redirect URLs*: `https://madli007.github.io/mini-games/**`, `https://miniigre.si/**` in za lokalni razvoj `http://localhost:8124/**`
    - *Authentication → Sign In / Providers → Email* naj bo vklopljen (privzeto je).
    Brez tega deluje vse razen povezovanja profila z emailom.
 4. *(Priporočeno)* *Authentication → Rate Limits*: omejitev anonimnih prijav na IP (privzeto 30/h) je za
@@ -275,5 +275,5 @@ Najmanjša igra:
 
 Ob prvem obisku izbereš vzdevek (2–16 znakov, unikaten) in avatar (emoji + barva) — brez emaila in gesla
 (anonimna prijava). V urejanju profila lahko profil povežeš z emailom (magic link) in se nanj prijaviš na
-drugi napravi. *Opomba:* povezovanje z emailom ni bilo preizkušeno do konca (glej `PROGRESS.md`); če ne
-deluje, ostane anonimna prijava, ki je vezana na brskalnik.
+drugi napravi. Med selitvijo lahko anonimno prijavo brez e-pošte prestaviš z enkratno kodo.
+Glej [prenos profila in objavo na Workers](docs/selitev.md). Oba postopka pred objavo preveri s testnim profilom.

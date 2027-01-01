@@ -35,6 +35,12 @@ const gameDesc = g => (needsNet(g) ? `${g.name} deluje samo s povezavo${hub.gues
 function header() {
   const el = ui.header({ title: '', back: false, join: true, chip: 'profile' });
   headerEl = el;
+  const prenos = document.createElement('button');
+  prenos.id = 'prenosProfila';
+  prenos.className = 'mg-btn mg-btn--cyan mg-btn--small';
+  prenos.hidden = true;
+  prenos.onclick = moveModal;
+  el.querySelector('.mg-join').before(prenos);
   el.querySelector('.mg-header__title').innerHTML = '<a class="dash-logo" href="./"><b>MINI</b><i>GAMES</i></a>';
   // indikator odprtih sob ob polju za kodo (skok do razdelka lobbyjev)
   const rooms = document.createElement('a');
@@ -533,62 +539,151 @@ async function renderBoard() {
 
 
 /* --------------------------------------------------------------- selitev portala */
-// Začasno: prijava je vezana na naslov strani, zato na novem naslovu do profila pride le, kdor ima povezano e-pošto.
-// Pas vidijo samo igralci z vzdevkom brez potrjene e-pošte (predogled: ?offline=1&selitev=1). Po selitvi odstrani.
-const MOVE_NOTICE = true;
-const movePreview = () => hub.offline && new URLSearchParams(location.search).get('selitev') === '1';
+// Kodo izda obstoječi profil na starem portalu. Na novem jo sprejme samo prazna seja.
+const stariPortal = location.origin === 'https://madli007.github.io' && location.pathname.startsWith('/mini-games/');
+const noviPortal = location.origin === 'https://miniigre.si';
+const predogled = () => hub.offline && new URLSearchParams(location.search).get('selitev') === '1';
+
+let ciljPripravljen = false;
+async function preveriCiljSelitve() {
+  if (!stariPortal || hub.offline) return;
+  try {
+    const odgovor = await fetch('https://miniigre.si/shared/prenos.js', {
+      method: 'HEAD', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', redirect: 'error'
+    });
+    ciljPripravljen = odgovor.ok && odgovor.headers.get('X-Mini-Games') === 'prenos';
+  } catch { ciljPripravljen = false; }
+  renderMoveBanner();
+}
 
 function renderMoveBanner() {
   const el = $('#moveBanner');
-  const user = hub.backend?.user;
-  const show = MOVE_NOTICE && !!hub.profile && !hub.guest && !hub.device && ((!hub.offline && !user?.email) || movePreview());
-  el.classList.toggle('mg-hidden', !show);
-  if (!show) return;
-  const pending = user?.new_email;
+  const gumb = $('#prenosProfila');
+  const splet = !hub.guest && !hub.device && ((!hub.offline && ((stariPortal && ciljPripravljen) || noviPortal)) || predogled());
+  const star = stariPortal || predogled();
+  const pokazi = splet && star && !!hub.profile;
+  gumb.hidden = !splet || (star ? !hub.profile : !!hub.profile);
+  gumb.textContent = hub.backend.user?.email && hub.profile ? 'Novi portal' : 'Prenos';
+  gumb.title = hub.backend.user?.email && hub.profile ? 'Odpri miniigre.si' : 'Prenesi profil';
+  gumb.setAttribute('aria-label', gumb.title);
+  el.classList.toggle('mg-hidden', !pokazi);
+  if (!pokazi) return;
+  const povezan = !!hub.backend.user?.email;
   el.innerHTML = `<span class="dash-recap__gift" aria-hidden="true">📦</span>
-    <span class="dash-recap__txt"><b>Portal se bo preselil na nov naslov</b>
-    <small>${pending ? `Klikni še povezavo v sporočilu, ki smo ga poslali na ${esc(pending)}.` : 'Poveži e-pošto, da obdržiš vzdevek, XP, kovance in napredek.'}</small></span>
-    <span class="mg-btn mg-btn--primary mg-btn--small">${pending ? 'Pošlji znova' : 'Poveži e-pošto'}</span>`;
+    <span class="dash-recap__txt"><b>Mini Games se seli na miniigre.si</b>
+    <small>${povezan ? 'Na novem naslovu se prijavi s potrjeno e-pošto.' : 'Obdrži vzdevek, XP, kovance in spletni napredek. Izberi e-pošto ali enkratno kodo.'}</small></span>
+    <span class="mg-btn mg-btn--primary mg-btn--small">${povezan ? 'Odpri novi portal' : 'Prenesi profil'}</span>`;
 }
 
-function moveModal() {
-  ui.modal({
-    title: 'Selitev portala',
-    html: `<div class="mg-stack">
-      <p style="margin:0">Kmalu se selimo na nov spletni naslov. Tam bo potrebna nova prijava, zato profil zdaj poveži z e-pošto. Brez nje na novem naslovu ne bo dostopen.</p>
-      <div class="mg-field"><label class="mg-label" for="mvEmail">E-pošta</label>
-        <input id="mvEmail" class="mg-input" type="email" autocomplete="email" placeholder="ime@primer.si" value="${esc(hub.backend?.user?.new_email || '')}"></div>
-      <button type="button" class="mg-btn mg-btn--primary mg-btn--block" id="mvSend">Pošlji povezavo za potrditev</button>
-      <div class="mg-small" id="mvMsg" role="status"></div>
-      <p class="mg-small mg-muted" style="margin:0">E-pošto uporabimo samo za prijavo, drugi igralci je ne vidijo.</p></div>`,
+async function moveModal() {
+  const oddaja = !!hub.profile;
+  const backend = hub.backend;
+  if (oddaja && backend.user?.email) {
+    location.assign('https://miniigre.si/');
+    return;
+  }
+  const preklic = new AbortController();
+  const cakaPosto = oddaja && !!backend.user?.new_email;
+  const uvod = oddaja
+    ? 'Na miniigre.si lahko nadaljuješ z istim profilom. Pri e-pošti ostane profil dostopen na obeh naslovih.'
+    : 'Že igraš na starem portalu? Prijavi se s potrjeno e-pošto ali uporabi kodo za prenos brez e-pošte.';
+  const navodilo = oddaja
+    ? 'Zapri druge zavihke Mini Games. Po potrditvi se prijava preseli na novi naslov. Kode ne deli z nikomer.'
+    : 'Na starem portalu v brskalniku s svojim profilom izberi Prenos profila in ustvari kodo. Vnesi samo svojo kodo.';
+  await ui.modal({
+    title: 'Prenesi profil',
+    html: `<div class="mg-stack selitev">
+      <p>${uvod}</p>
+      <details ${cakaPosto ? '' : 'open'}><summary>Enkratna koda</summary>
+        <div class="mg-stack">
+          <p class="mg-small mg-muted">${navodilo}</p>
+          ${oddaja ? '' : '<label class="mg-label" for="vnosKode">Koda za prenos profila</label><input id="vnosKode" class="mg-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="48" placeholder="Prilepi kodo s starega portala">'}
+          <button type="button" class="mg-btn mg-btn--primary" id="zacniPrenos">${oddaja ? 'Ustvari kodo' : 'Prevzemi profil'}</button>
+          <div class="mg-stack" id="izidPrenosa" role="status"></div>
+        </div>
+      </details>
+      <details id="posta" ${cakaPosto ? 'open' : ''}><summary>${oddaja ? 'Poveži e-pošto' : 'Prijava z e-pošto'}</summary>
+        <div class="mg-stack">
+          <p class="mg-small mg-muted">${oddaja ? 'Potrdi naslov v prejetem sporočilu. Nato na miniigre.si izberi prijavo z isto e-pošto.' : 'Poslali ti bomo povezavo za prijavo v obstoječi profil.'}</p>
+          <label class="mg-label" for="mvEmail">E-pošta</label>
+          <input id="mvEmail" class="mg-input" type="email" required autocomplete="email" placeholder="ime@primer.si" value="${esc(backend.user?.new_email || '')}">
+          <button type="button" class="mg-btn mg-btn--cyan" id="mvSend">Pošlji povezavo</button>
+          <div class="mg-small" id="mvMsg" role="status"></div>
+        </div>
+      </details>
+      <a class="mg-small" target="_blank" rel="noopener noreferrer" href="${oddaja ? 'https://miniigre.si/' : 'https://madli007.github.io/mini-games/'}">${oddaja ? 'Odpri miniigre.si' : 'Odpri stari portal'} ↗</a>
+    </div>`,
     actions: [{ label: 'Zapri', value: null }],
     onOpen(box) {
-      const input = box.querySelector('#mvEmail');
-      const btn = box.querySelector('#mvSend');
-      const msg = box.querySelector('#mvMsg');
-      const send = async () => {
-        if (btn.disabled) return;
-        const v = input.value.trim();
-        if (!/^\S+@\S+\.\S+$/.test(v)) { msg.textContent = 'Vpiši veljaven e-poštni naslov.'; input.focus(); return; }
-        if (typeof hub.backend?.linkEmail !== 'function') { msg.textContent = 'Povezava e-pošte deluje samo s povezavo.'; return; }
-        btn.disabled = true;
-        msg.textContent = 'Pošiljam …';
-        try {
-          await hub.backend.linkEmail(v);
-          msg.textContent = 'Poslano. Odpri sporočilo in klikni povezavo, šele potem je profil povezan. Preveri tudi vsiljeno pošto.';
-          renderMoveBanner();
-        } catch (e) {
-          const t = String(e?.cause?.code || '') + ' ' + String(e?.message || '');
-          msg.textContent = /already|exists/i.test(t) ? 'Ta e-pošta je že povezana z drugim profilom.'
-            : /rate|limit|seconds/i.test(t) ? 'Trenutno je poslanih preveč sporočil. Poskusi znova čez eno uro.'
-              : 'Pošiljanje ni uspelo. Poskusi znova.';
+      const q = s => box.querySelector(s);
+      const zacetek = q('#zacniPrenos'), izid = q('#izidPrenosa'), vnos = q('#vnosKode');
+      const posta = q('#mvEmail'), poslji = q('#mvSend'), sporocilo = q('#mvMsg');
+      function obvesti(opis, podatki = {}) {
+        if (preklic.signal.aborted) return;
+        izid.replaceChildren();
+        const p = document.createElement('p');
+        p.textContent = opis;
+        izid.append(p);
+        if (podatki.koda || podatki.stevilka) {
+          const prikaz = document.createElement('code');
+          prikaz.textContent = podatki.koda || podatki.stevilka;
+          izid.append(prikaz);
+          if (podatki.koda && navigator.clipboard) {
+            const kopiraj = document.createElement('button');
+            kopiraj.className = 'mg-btn mg-btn--ghost mg-btn--small';
+            kopiraj.textContent = 'Kopiraj kodo';
+            kopiraj.onclick = async () => {
+              try { await navigator.clipboard.writeText(podatki.koda); kopiraj.textContent = 'Kopirano'; }
+              catch { kopiraj.textContent = 'Označi kodo in jo kopiraj'; }
+            };
+            izid.append(kopiraj);
+          }
+          if (podatki.potrdi) {
+            const potrdi = document.createElement('button');
+            potrdi.className = 'mg-btn mg-btn--primary';
+            potrdi.textContent = 'Oznaki se ujemata · prenesi';
+            potrdi.onclick = () => { potrdi.disabled = true; potrdi.textContent = 'Prenašam …'; podatki.potrdi(); };
+            izid.append(potrdi);
+          }
+        } else {
+          zacetek.disabled = false;
+          poslji.disabled = false;
+          if (vnos) vnos.disabled = false;
         }
-        btn.disabled = false;
+      }
+      zacetek.onclick = async () => {
+        if (hub.offline) return obvesti('Prenos je na voljo samo za spletne profile.');
+        if (oddaja && backend.user?.new_email) return obvesti('Potrdi že poslano e-pošto in se prijavi z njo.');
+        zacetek.disabled = poslji.disabled = true;
+        if (vnos) vnos.disabled = true;
+        izid.textContent = 'Povezujem …';
+        try {
+          const { prenos, novaKoda } = await import('./shared/prenos.js');
+          await prenos({ backend, koda: oddaja ? novaKoda() : vnos.value, oddaja, obvesti, signal: preklic.signal });
+        } catch (e) {
+          obvesti(e.message?.startsWith('Preveri kodo.') ? e.message : 'Preveri povezavo in profil. Poskusi znova ali uporabi e-pošto.');
+        }
       };
-      btn.addEventListener('click', send);
-      input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
-    },
+      poslji.onclick = async () => {
+        if (!posta.reportValidity()) return;
+        if (hub.offline) { sporocilo.textContent = 'Za e-pošto potrebuješ povezavo.'; return; }
+        poslji.disabled = zacetek.disabled = true;
+        sporocilo.textContent = 'Pošiljam …';
+        try {
+          if (oddaja) await backend.linkEmail(posta.value.trim());
+          else await backend.signInWithEmail(posta.value.trim());
+          sporocilo.textContent = 'Preveri pošto in odpri povezavo v sporočilu.';
+        } catch {
+          sporocilo.textContent = 'Pošiljanje ni uspelo. Preveri naslov in poskusi pozneje.';
+          zacetek.disabled = false;
+        }
+        poslji.disabled = false;
+      };
+      posta.onkeydown = e => { if (e.key === 'Enter') poslji.click(); };
+      if (vnos) vnos.onkeydown = e => { if (e.key === 'Enter') zacetek.click(); };
+    }
   });
+  preklic.abort();
 }
 
 /* --------------------------------------------------------------- letni povzetek */
@@ -614,18 +709,24 @@ async function main() {
   await hub.init({ requireProfile: false });
   if (hub.offline) renderGames();   // igre »samo s povezavo« pokažejo obvestilo
   header();
+  renderMoveBanner();
   setupJoin();
   setupQuests();
   setupAdvent();
   let lastUid = null;
+  preveriCiljSelitve();
   $('#moveBanner').addEventListener('click', moveModal);
   hub.onProfile(p => { renderMe(p); renderMoveBanner(); if ((p?.id || null) !== lastUid) { lastUid = p?.id || null; loadAch(); renderHero(); renderQuests(); renderAdvent(); renderRecapBanner(); } });
   if (!hub.profile) {
+    if (stariPortal && new URLSearchParams(location.search).has('preneseno')) {
+      history.replaceState(null, '', './');
+      await ui.modal({ title: 'Profil je prenesen', html: '<p>Nadaljuj na miniigre.si v oknu, kjer si vnesel kodo. Ta zavihek lahko zapreš.</p>', actions: [{ label: 'Na starem portalu začni znova' }] });
+    }
     renderMe(null);
     renderHero();
     renderQuests();
     renderAdvent();
-    ui.profileModal({ required: true }).then(() => { renderBoard(); loadAch(); });
+    ui.profileModal({ required: true, prenos: noviPortal && !hub.offline && !hub.guest && !hub.device ? moveModal : null }).then(() => { renderBoard(); loadAch(); });
   }
   renderBoard();
   renderLobbies();

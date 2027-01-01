@@ -1,0 +1,13 @@
+{
+  "name": "mini-games",
+  "main": "./tools/worker.mjs",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "build": { "command": "node tools/objava.mjs" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "DATOTEKE",
+    "run_worker_first": ["/games/minigolf3d/engine/index.wasm"]
+  }
+}

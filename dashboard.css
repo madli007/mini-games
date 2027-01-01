@@ -400,4 +400,21 @@ a.dash-game:hover .gart__img { transform: scale(1.04); }
 /* Obvestilo o selitvi (začasno): gumb v videzu pasu letnega povzetka */
 .dash-move { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .dash-move.mg-hidden { display: none; }
+#prenosProfila[hidden] { display: none; }
+#prenosProfila { flex: none; }
+.selitev p { margin: 0; }
+.selitev details { border: 1px solid var(--mg-line); border-radius: 14px; padding: 12px; }
+.selitev summary { cursor: pointer; font-weight: 800; color: var(--mg-cyan); }
+.selitev details[open] summary { margin-bottom: 12px; }
+.selitev code { display: block; padding: 12px; border-radius: 8px; background: var(--mg-bg); font-size: 17px; font-weight: bold; color: var(--mg-yellow); overflow-wrap: anywhere; user-select: all; }
+.selitev #izidPrenosa:empty { display: none; }
+.selitev .mg-btn, #prenesiStari { white-space: normal; text-align: center; }
+@media (max-width: 720px) {
+  #prenosProfila { min-height: 36px; padding: 5px 7px; font-size: 11px; }
+  .mg-header:has(#prenosProfila:not([hidden])) .dash-logo { flex-direction: column; gap: 2px; font-size: 10px; }
+  .mg-header:has(#prenosProfila:not([hidden])) .mg-header__title { min-width: 46px; }
+  .mg-header:has(#prenosProfila:not([hidden])) .mg-header__rooms { display: none; }
+  .mg-modal-back:has(.selitev) { grid-template-columns: minmax(0, 1fr); }
+  .selitev details { padding: 10px; }
+}
 @media (max-width: 480px) { .dash-move { flex-wrap: wrap; } .dash-move .mg-btn { display: inline-flex; justify-content: center; width: 100%; } }

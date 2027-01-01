@@ -120,6 +120,7 @@ export class SupabaseBackend {
   async init() {
     const mod = await import(/* @vite-ignore */ this.opt.lib);
     const storageKey = 'mg-auth' + (this.opt.identity ? '-' + this.opt.identity : '');
+    this.storageKey = storageKey;
     this.client = mod.createClient(this.opt.url, this.opt.key, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey },
       realtime: { params: { eventsPerSecond: 20 } },
