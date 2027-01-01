@@ -4,6 +4,7 @@
    povzetek ob koncu. Brez logike igre (to je v game.js).
    ===================================================================== */
 import { ui } from '../../shared/hub.js';
+import { postaviMeni } from '../../shared/meni.js';
 import { B } from './balance.js';
 import { UPGRADES, upgradeCost, isUnlocked } from './upgrades.js';
 import { gameAch } from '../../shared/achievements.js';
@@ -42,10 +43,18 @@ export function renderMenu(el, m, h) {
       </div>
       <div class="gn-gears" title="Zobniki za delavnico">⚙️ ${prog.gears} <span class="mg-muted mg-small">· ★ ${got}/${total}</span></div>
     </div>
-    <div class="gn-layout">
-      <div class="mg-stack">
-        <div class="mg-card">
-          <h2 class="mg-title">Zemljevid</h2>
+    <div id="nacini"></div>
+    <div class="mg-card mg-stack mg-nacin__panel" id="pDnevni" hidden>
+          <div class="gn-daily">
+            <div class="gn-daily__info">
+              <p class="mg-muted" style="margin:0">Nov nivo vsak dan, za vse enak. Nadgradnje so <b>fiksne</b>, zato je lestvica poštena.
+                Za lestvico šteje <b>prvi poskus</b>, ostali so trening.</p>
+              <p class="mg-small" style="margin:6px 0 0">${dp ? `Prvi poskus: <b>${dp.first} točk</b> ${starsHtml(dp.stars)} · najboljši ${dp.best}` : '<span style="color:var(--mg-green)">Še nisi igral — prvi poskus šteje!</span>'}</p>
+            </div>
+            <button class="mg-btn mg-btn--green mg-btn--big" id="btnDaily">${dp ? 'Ponovi za trening' : 'Začni dnevni izziv'}</button>
+          </div>
+    </div>
+    <div class="mg-card mg-nacin__panel" id="pNivoji" hidden>
           ${sets.map((s, si) => {
             const st = s.levels.reduce((a, L) => a + (prog.levels[L.id]?.stars || 0), 0);
             return `<div class="gn-set">
@@ -57,27 +66,8 @@ export function renderMenu(el, m, h) {
                   ${open ? `<b>${si + 1}-${li + 1}</b>${starsHtml(rec?.stars || 0)}` : '<span class="gn-lv__lock">🔒</span>'}</button>`;
               }).join('')}</div></div>`;
           }).join('')}
-          ${next ? `<button class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" data-lv="${esc(next)}">▶ Igraj ${esc(levelName(sets, next))}</button>` : '<p class="mg-center mg-muted">Kampanja je končana — lovi 3 zvezdice in dnevni nivo!</p>'}
-        </div>
-        <div class="mg-card">
-          <h2 class="mg-title">Dosežki</h2>
-          <div class="gn-ach">${ACH.map(a => `<div class="gn-ach__it ${m.ach.has(a.key) ? '' : 'locked'}"><span>${a.icon}</span><div><b>${esc(a.title)}</b><span class="mg-small mg-muted">${esc(a.desc)}</span></div></div>`).join('')}</div>
-        </div>
-      </div>
-      <div class="mg-stack">
-        <div class="mg-card mg-stack">
-          <h2 class="mg-title">Dnevni nivo</h2>
-          <div class="gn-daily">
-            <div class="gn-daily__info">
-              <p class="mg-muted" style="margin:0">Nov nivo vsak dan, za vse enak. Nadgradnje so <b>fiksne</b>, zato je lestvica poštena.
-                Za lestvico šteje <b>prvi poskus</b>, ostali so vadba.</p>
-              <p class="mg-small" style="margin:6px 0 0">${dp ? `Prvi poskus: <b>${dp.first} točk</b> ${starsHtml(dp.stars)} · najboljši ${dp.best}` : '<span style="color:var(--mg-green)">Še nisi igral — prvi poskus šteje!</span>'}</p>
-            </div>
-            <button class="mg-btn mg-btn--green mg-btn--big" id="btnDaily">${dp ? 'Vadi' : '▶ Igraj'}</button>
-          </div>
-        </div>
-        <div class="mg-card">
-          <h2 class="mg-title">Delavnica</h2>
+    </div>
+    <div class="mg-card mg-nacin__panel" id="pDelavnica" hidden>
           <p class="mg-small mg-muted" style="margin:0 0 6px">Zobnike dobiš za nove zvezdice (${B.gears.perStar} ⚙️), zmago (${B.gears.perWin} ⚙️) in dnevni nivo.</p>
           ${UPGRADES.map(u => {
             const lv = prog.up[u.id] | 0, cost = upgradeCost(u, lv);
@@ -88,6 +78,17 @@ export function renderMenu(el, m, h) {
             </div>`;
           }).join('')}
           <a class="mg-btn mg-btn--ghost mg-btn--small mg-btn--block" style="margin-top:10px" href="../../shop.html${location.search.includes('offline') ? '?offline=1' : ''}#igre:gneca">🎨 Topovi in kostumi v trgovini</a>
+    </div>
+    <div class="gn-layout">
+      <div class="mg-stack">
+        <div class="mg-card" id="board"></div>
+        <div class="mg-card">
+          <h2 class="mg-title">Dosežki</h2>
+          <div class="gn-ach">${ACH.map(a => `<div class="gn-ach__it ${m.ach.has(a.key) ? '' : 'locked'}"><span>${a.icon}</span><div><b>${esc(a.title)}</b><span class="mg-small mg-muted">${esc(a.desc)}</span></div></div>`).join('')}</div>
+        </div>
+      </div>
+      <div class="mg-card">
+          <h2 class="mg-title">Nastavitve</h2>
           <label class="mg-check" style="margin-top:10px"><input type="checkbox" id="autoGiant" ${prog.autoGiant ? 'checked' : ''}> Velikan samodejno, ko je merilec poln</label>
           <div style="display:flex;gap:16px;margin-top:10px">
             <label class="mg-check"><input type="checkbox" id="zvok" ${m.zvok ? 'checked' : ''}> Zvok</label>
@@ -95,11 +96,19 @@ export function renderMenu(el, m, h) {
           <label class="mg-field" style="margin-top:8px"><span class="mg-label">Grafika</span>
             <select class="mg-select" id="quality">${Object.entries(m.qualities).map(([k, q]) => `<option value="${k}" ${k === m.quality ? 'selected' : ''}>${esc(q.name)}</option>`).join('')}
               <option value="auto" ${m.quality === 'auto' ? 'selected' : ''}>Samodejno</option></select></label>
-        </div>
-        <div class="mg-card" id="board"></div>
       </div>
     </div>
   </div>`;
+  const kupi = UPGRADES.some(u => { const c = upgradeCost(u, prog.up[u.id] | 0); return c != null && prog.gears >= c; });
+  const meni = postaviMeni(el.querySelector('#nacini'), {
+    igraj: next ? { id: 'btnIgraj', opis: `Nivo ${levelName(sets, next)}`, klik: () => h.play(next) }
+      : { id: 'btnIgraj', ime: 'Lovi zvezdice', opis: 'Kampanja je končana, izberi nivo za 3 zvezdice', klik: () => meni.odpri('nivoji') },
+    nacini: [
+      { nacin: 'dnevni', opis: 'Nov nivo vsak dan, enak za vse, s fiksnimi nadgradnjami.', panel: '#pDnevni', stanje: dp ? `danes ${dp.first} točk` : 'prvi poskus šteje', novo: !dp },
+      { nacin: 'nivoji', opis: 'Zemljevid vseh nivojev, ponovi že osvojene za več zvezdic.', panel: '#pNivoji', stanje: `★ ${got} od ${total}` },
+      { nacin: 'poseben', id: 'delavnica', ikona: '🔧', ime: 'Delavnica', opis: 'Zobnike zamenjaj za nadgradnje ekipe.', panel: '#pDelavnica', stanje: kupi ? `⚙️ ${prog.gears}, lahko kupiš` : `⚙️ ${prog.gears}`, novo: kupi },
+    ],
+  });
   el.querySelectorAll('[data-lv]').forEach(b => b.addEventListener('click', () => h.play(b.dataset.lv)));
   el.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => h.buy(b.dataset.buy)));
   el.querySelector('#btnDaily').addEventListener('click', () => h.daily());
@@ -114,7 +123,7 @@ export function levelName(sets, id) {
     const li = sets[si].levels.findIndex(L => L.id === id);
     if (li >= 0) return `${si + 1}-${li + 1} ${sets[si].levels[li].name}`;
   }
-  return id === 'dnevni' ? 'Dnevni nivo' : id;
+  return id === 'dnevni' ? 'Dnevni izziv' : id;
 }
 
 /* ------------------------------------------------------------ HUD */

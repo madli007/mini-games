@@ -262,7 +262,7 @@ function openOnline() {
   if (!$('#menu')) return;
   $('#menu').innerHTML = `<div class="mg-stack">
     <div class="sk-hero"><div class="sk-hero__icon" aria-hidden="true">🏆</div>
-      <div><h1 class="mg-title">Tekma s prijatelji</h1><p class="mg-muted">2–10 ljudi, vsak skače s svojega zaslona. Med skokom vsi gledajo replay v živo in pošiljajo reakcije. Host je lahko na TV-ju.</p></div></div>
+      <div><h1 class="mg-title">S prijatelji</h1><p class="mg-muted">2–10 ljudi, vsak skače s svojega zaslona. Med skokom vsi gledajo replay v živo in pošiljajo reakcije. Host je lahko na TV-ju.</p></div></div>
     <div class="mg-grid mg-grid--2">
       <div class="mg-card mg-stack"><h2 class="mg-title">Nova soba</h2>
         <p class="sk-note">Ustvari sobo in deli kodo ali QR. Polje lahko dopolniš z boti (0–20).</p>
@@ -1083,7 +1083,7 @@ function openLocal(preset = null) {
   const opt = (v, cur, label) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(label)}</option>`;
   $('#menu').innerHTML = `<div class="mg-stack">
     <div class="sk-hero"><div class="sk-hero__icon" aria-hidden="true">🖥️</div>
-      <div><h1 class="mg-title">Lokalna tekma</h1><p class="mg-muted">Tvoji skakalci na tej napravi. Ljudje skačejo po vrsti, boti sami. Ne daje ghostov; če skače en sam človek (ti), so tvoji skoki uradni za rekord skakalnice.</p></div></div>
+      <div><h1 class="mg-title">Na eni napravi</h1><p class="mg-muted">Tvoji skakalci na tej napravi. Ljudje skačejo po vrsti, boti sami. Ne daje ghostov; če skače en sam človek (ti), so tvoji skoki uradni za rekord skakalnice.</p></div></div>
     <div class="mg-grid mg-grid--2">
       <div class="mg-card mg-stack"><div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Skakalci</h2>
         <label class="mg-check"><input type="checkbox" id="lAll"> vsi</label></div>
@@ -1324,7 +1324,7 @@ function openJumpers() {
       <div class="mg-card"><h2 class="mg-title">Sezona tvoje lige</h2>
         <table class="mg-table"><thead><tr><th>#</th><th>Skakalec</th><th class="mg-num">Tekme</th><th class="mg-num">Zmage</th><th class="mg-num">Stopničke</th><th class="mg-num">Skoki</th><th class="mg-num">Padci</th><th class="mg-num">Najdaljši</th></tr></thead>
         <tbody>${table.map((r, i) => `<tr><td class="mg-rank">${i + 1}.</td><td>${JP.flagOf(r.flag)} ${esc(r.name)}</td><td class="mg-num">${r.comps}</td><td class="mg-num">${r.wins}</td><td class="mg-num">${r.podiums}</td><td class="mg-num">${r.jumps}</td><td class="mg-num">${r.falls}</td><td class="mg-num">${r.bestAll ? fmtDist(r.bestAll) : '—'}</td></tr>`).join('')}</tbody></table></div>
-      <div class="mg-row"><button class="mg-btn mg-btn--primary" id="jLocal">🖥️ Lokalna tekma</button><button class="mg-btn mg-btn--ghost" id="jBack">← Meni</button></div></div>`;
+      <div class="mg-row"><button class="mg-btn mg-btn--primary" id="jLocal">🖥️ Na eni napravi</button><button class="mg-btn mg-btn--ghost" id="jBack">← Meni</button></div></div>`;
     $('#jBack').onclick = () => E.showMenu();
     $('#jLocal').onclick = () => openLocal(localDraft);
     $('#jAdd').onclick = async () => { const j = await editJumper(JP.newJumper({ name: 'Skakalec ' + (list.length + 1) })); if (j) { list.push(j); save(); } };

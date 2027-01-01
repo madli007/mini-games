@@ -36,7 +36,7 @@ tipkovnici ni narejen.
   ❄️ Zmrzal — vsem drugim 3 s led, 🧲 Magnet 3 s; 1 s telegraf, ikona nad kroglo).
 - **Boti** (0–7, Lahek / Srednji / Težek): vodi jih host; izbere tarčo blizu roba, se postavi na stran stran od roba in
   sune, ko je tarča med njim in robom. Izogiba se robu, kladivom in žagam, po otokih najde pot (BFS po ploščicah).
-  Brez kozmetike in nagrad. **Vadba** (1 človek + boti) je v meniju.
+  Brez kozmetike in nagrad. **Trening** (1 človek + boti) je v meniju.
 - **Nagrade** ob koncu: Rušilec, Žilavec, Kamikaza, Maščevalec, Biljardist, Zadnji trenutek (le, če je en sam najboljši).
 - **XP:** 20 za igro (z vsaj enim drugim človekom) + 5 na izriv (≤ 15) + 40 za zmago; vadba z boti 10 brez zmage.
   `hub.reportGame({ won, players: ljudje, score })` enkrat na igralca, dogodki `rusilec:izriv` (×izrivi), `rusilec:zmaga`,

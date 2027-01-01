@@ -7,7 +7,7 @@ in `57-svetisce-dvoboj.md` (preizkušnje 8–11, izmenični nabor, kozmetika). I
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 3568 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 3576 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs svetisce`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -18,7 +18,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 3568 vrstic). Preberi to,
 | `cloud.js` | 82 | napredek online (shared/progress.js → game_saves, slot »napredek«) svetisce:reach:<uid> 0..6 najdlje dosežena na klasični poti (odklepi vadbe) → … | `checkReach`, `checkIds`, `checkRound`, `checkBest`, `checkFails`, `checkStats` … (+9) |
 | `draw.js` | 129 | izris celotnega zaslona 320×200: preizkušnja, Iskalec, HUD, prekrivni napisi faz. | `drawFrame` |
 | `engine.js` | 91 | vmesnik za vstavitev: play(opts) → { promise, pause, resume, quit, run }. Fiksen korak 60 Hz (akumulator), izris na platnu 320×200, zvok, snemanje … | `play` |
-| `game.js` | 361 | vstop: hub, meni, načini (Pustolovščina, Dnevni pohod, Vadba), nagrade, posnetek, ?debug=1 (drsniki), ?demo=1 (bot igra), … | — |
+| `game.js` | 369 | vstop: hub, meni, načini (Pustolovščina, Dnevni izziv, Trening), nagrade, posnetek, ?debug=1 (drsniki), ?demo=1 (bot igra), … | — |
 | `input.js` | 59 | vnos: tipkovnica (puščice, WASD, preslednica = skok) in štirje gumbi na zaslonu. | `createInput` |
 | `oprema.js` | 113 | oprema iz trgovine (samo videz; hitbox in hitrost sta enaka): oblačilo, pokrivalo, paleta zaslona in sled skoka. | `SLOTS`, `OBLACILA`, `POKRIVALA`, `ZASLONI`, `SLEDI`, `opremaIz` … (+4) |
 | `replay.js` | 78 | posnetek vnosov (RLE po korakih) in predvajanje. | `MAX_BYTES`, `recorder`, `encodeRle`, `decodeRle`, `player`, `simulate` … (+3) |
@@ -70,9 +70,9 @@ Gumbi na zaslonu (72–76 px) so vidni le na napravah na dotik. Kratek pritisk (
 - **Pustolovščina**: 3 življenja, krogi brez konca. Vsak krog je hitrejši (`speedFor`) in točke se množijo s številko kroga.
   1. krog je klasična pot (1–7), 2. krog ima vse štiri nove in dve stari, naprej 6 izmed 10; finale so vedno Vrata mask
   (`roundOrder` v `trials/index.js`). Dodatno življenje pri 10.000 točkah in nato vsakih 20.000. Lestvica `seed = 'pustolovscina'`.
-- **Dnevni pohod**: seme `hub.dailySeed()`, en krog (6 izmed 10 preizkušenj in Vrata mask, določeno s semenom), 3 življenja. Šteje samo prvi poskus: označi se ob **začetku**
+- **Dnevni izziv**: seme `hub.dailySeed()`, en krog (6 izmed 10 preizkušenj in Vrata mask, določeno s semenom), 3 življenja. Šteje samo prvi poskus: označi se ob **začetku**
   (shranjeno v `svetisce:daily` prek `cloudSync`). Nadaljnji poskusi so vadba (brez lestvice, brez `reportGame`).
-- **Vadba**: katerakoli že videna preizkušnja (Pustolovščina ali dnevni pohod) na izbranem krogu (hitrosti). Napaka ne stane življenja, brez lestvice in kovancev.
+- **Trening**: katerakoli že videna preizkušnja (Pustolovščina ali dnevni izziv) na izbranem krogu (hitrosti). Napaka ne stane življenja, brez lestvice in kovancev.
   XP dobiš ob prvem uspehu na novi hitrosti.
 
 **Točke** (`score.js`, vse ×krog): 25 za vsako izmikanje,
@@ -131,7 +131,7 @@ target(s) → x                      // namig za bota, kam naj gre
 ```
 
 `trials/<id>.draw.js` izvozi `draw(ctx, s, frame, o)` in sam pokliče `o.drawHero()` na pravi plasti.
-Logika je deterministična: enako seme in enak vnos dasta enak izid (na tem temeljijo posnetki, dnevni pohod in testi).
+Logika je deterministična: enako seme in enak vnos dasta enak izid (na tem temeljijo posnetki, dnevni izziv in testi).
 Seme preizkušnje: `${seed}:svetisce:${round}:${index}:${poskus}`.
 
 ## Vstavitev: `play(opts)`
@@ -155,7 +155,7 @@ Omejitev je 10 kB (`MAX_BYTES`). `simulate(rep)` posnetek preigra brez izrisa (t
 `toCode`/`fromCode`: base64url JSON za deljenje.
 
 - `?replay=zadnji`: zadnji tek na tej napravi.
-- `?replay=dnevni`: najboljši dnevni pohod (shranjen online).
+- `?replay=dnevni`: najboljši dnevni izziv (shranjen online).
 - `?replay=<koda>`: posnetek iz kode.
 - `?demo=1`: bot igra pustolovščino v zanki.
 
@@ -180,6 +180,6 @@ videne (`seen`, odklepajo vadbo) in opravljene preizkušnje (`done`), statistika
 - Dosežki: `pot`, `vrata`, `drugi-krog`, `brez-napake`, `most-hitro` (< 12 s), `spomin`, `dnevni`, `vse-11`, `tretji-cist`.
 - Oprema: `GAME_ITEMS` v `shared/cosmetics.js`, sloti `oblacilo`, `pokrivalo`, `zaslon`, `sled` (24 predmetov). Zlato masko odklene `tretji-cist`,
   kamnito `vse-11`. Nov predmet: vnos v `cosmetics.js` in `oprema.js`, `node tools/shop-sql.mjs --write`, migracija.
-- XP (`xpFor`): 10 na tek, +5 na preizkušnjo (največ 35), +30 na končan krog in +30 za dnevni pohod.
+- XP (`xpFor`): 10 na tek, +5 na preizkušnjo (največ 35), +30 na končan krog in +30 za dnevni izziv.
 - Dogodki: `svetisce:trial` (×opravljene), `svetisce:run`, `svetisce:round`, `svetisce:clean`, `svetisce:score`,
   `svetisce:daily-clean`. Naloge so v `games.json`.

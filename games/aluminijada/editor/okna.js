@@ -58,7 +58,7 @@ export function createOkna(o) {
     if (v === 'da' && zapis && o.nov(zapis)) return; if (zacetek || !o.zdaj()) { if (v === 'ne' && !o.osnutki.seznam.length) location.href = hub.link('games/aluminijada/index.html'); else karte(true); }
   }
   async function preizkusi(n, zapis) {
-    const v = await ui.modal({ title: 'Preizkusi karto', html: '<p>V vadbi si na karti sam, v tekmi igraš proti botu. Preizkus ne šteje v statistiko in nagrade.</p>', actions: [{ label: 'Vadba', value: 'vadba' }, { label: 'Tekma proti botu', value: 'tekma', kind: 'primary' }] }); if (!v) return;
+    const v = await ui.modal({ title: 'Preizkusi karto', html: '<p>V vadbi si na karti sam, v tekmi igraš proti botu. Preizkus ne šteje v statistiko in nagrade.</p>', actions: [{ label: 'Trening', value: 'vadba' }, { label: 'Tekma proti botu', value: 'tekma', kind: 'primary' }] }); if (!v) return;
     S.save(PREIZKUS, { n, zapis, nacin: v }, 'session'); await Promise.race([o.izprazni(), new Promise(r => setTimeout(r, 1200))]); location.href = naslovIgre('preizkus=1');
   }
   /** Pogoj za objavo teče v delavcu z napredkom in preklicem, nato ime in izbira: nova karta ali posodobitev moje starejše. */

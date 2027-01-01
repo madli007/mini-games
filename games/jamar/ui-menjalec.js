@@ -33,7 +33,7 @@ export async function openTrader(st, { go = 'Nazaj v vas', reduced = false, sfx 
   el.className = 'jm-trade';
   el.innerHTML = `<canvas width="320" height="120" class="jm-titlecv" aria-label="Vaški menjalec za pultom"></canvas>
     <div class="mg-row mg-row--between"><span>V zalogi vasi: <b data-bal></b></span><span class="mg-small mg-muted">Nadgradnje držijo za vedno.</span></div><div class="jm-up" data-list></div>
-    <p class="mg-small mg-muted" style="margin:0">Veljajo na Poti, v vadbi in (če to izbereš) pri izbiri nivoja. Časovne lestvice in dnevni nivo so <b>brez nadgradenj — enako za vse</b>.</p>`;
+    <p class="mg-small mg-muted" style="margin:0">Veljajo na Poti, v treningu in (če to izbereš) pri izbiri nivoja. Časovne lestvice in dnevni nivo so <b>brez nadgradenj — enako za vse</b>.</p>`;
   const c = el.querySelector('canvas').getContext('2d');
   c.imageSmoothingEnabled = false;
   const list = () => {

@@ -36,7 +36,7 @@ export function puzzleHome() {
   const today = hub.dailySeed(), z = P.puzzleFor(today), sv = load(), st = sv.days[today], n = P.streakOf(sv, today);
   const arch = P.archiveDays(today);
   A.show(`<section class="ak-screen mg-container ak-puz">
-    <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← Meni</button><h2 class="ak-h2" style="margin:0">🧩 Uganka dneva</h2></div>
+    <div class="mg-row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div class="mg-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-back>← Meni</button><h2 class="ak-h2" style="margin:0">📅 Dnevni izziv: uganka</h2></div>
       <span class="mg-badge mg-badge--gold" title="Zaporedni dnevi, rešeni v prvem poskusu">🔥 Niz: ${days(n)} · najboljši ${sv.best}</span></div>
     <div class="mg-card mg-stack">
       <h3 class="mg-title" style="margin:0">${esc(dateText(today))}</h3>

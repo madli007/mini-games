@@ -1232,6 +1232,7 @@ body.mg:has(.ak-tv), body.mg:has(.ak-tvres), body.mg.ak-tvlobby { padding-bottom
 .ak-land__cards > div:nth-child(2) { transform: none; z-index: 1; } .ak-land__cards > div:nth-child(3) { transform: rotate(8deg) translateY(8px); }
 .ak-land__cards .ak-card { --w: 122px; }
 .ak-menu .ak-sec { display: flex; align-items: center; gap: 12px; margin: 6px 0 -2px; font: 700 18px var(--mg-font); letter-spacing: .06em; text-transform: uppercase; color: var(--ak-gold); }
+.ak-predaja { text-align: center; }
 .ak-sec::after { content: ''; flex: 1; height: 2px; background: linear-gradient(90deg, #8a6a34, transparent); }
 .ak-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .ak-tile { position: relative; display: flex; align-items: flex-end; min-height: 112px; padding: 0; overflow: hidden; border: 2px solid #8a6a34; border-radius: 14px; background: #241a38; color: #fff6e2; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; isolation: isolate; box-shadow: 0 4px 14px rgba(0, 0, 0, .4); transition: border-color .15s, transform .15s; }

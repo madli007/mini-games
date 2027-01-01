@@ -62,7 +62,7 @@ const kampanja = hub.device || hub.tvView() ? null : new Kampanja({
   oddaj: o => nagrade.zapisiMisijo('k-' + Math.random().toString(36).slice(2, 12), o), placaj,
 });
 /* dnevni izziv in naloge: enako kot kampanja samo za igralca, ne za TV */
-const osveziIzzive = () => { if (!$('#menu').classList.contains('mg-hidden') && meni.zavihek === 'izzivi') meni.risi(); };
+const osveziIzzive = () => { if (!$('#menu').classList.contains('mg-hidden') && ['izzivi', 'doma'].includes(meni.zavihek)) meni.risi(); };
 const vIzzive = lestvica => { meni.zavihek = 'izzivi'; menu(); if (lestvica) $('[data-dnlestvica]')?.scrollIntoView({ block: 'center' }); };
 const izzivi = hub.device || hub.tvView() ? null : new Izzivi(new Dnevni({
   hub, ui, zapis: new ZapisDnevnih({ hub, shramba: S, cloudSync, spremenjen: osveziIzzive }), obrat: () => kampanja.obrat, dan: () => DEBUG && Q.get('dan'),
@@ -71,7 +71,7 @@ const izzivi = hub.device || hub.tvView() ? null : new Izzivi(new Dnevni({
   hub, ui, shramba: S, cloudSync, obrat: () => kampanja.obrat, start: (cfg, on) => start(cfg, on), igra: () => game, meni: () => { vIzzive(); $('#nkartica')?.scrollIntoView({ block: 'center' }); }, risi: osveziIzzive,
   oddaj: o => nagrade.zapisiKorake(`n-${o.id}-${Math.random().toString(36).slice(2, 10)}`, nagradaNaloge(o)), placaj,
 }));
-function osveziKampanjo() { if (!$('#menu').classList.contains('mg-hidden') && ['kampanja', 'solo'].includes(meni.zavihek)) meni.risi(); }
+function osveziKampanjo() { if (!$('#menu').classList.contains('mg-hidden') && ['kampanja', 'doma'].includes(meni.zavihek)) meni.risi(); }
 const skupnost = hub.device || hub.tvView() ? null : new Skupnost();
 const meni = new Meni($('#menu'), { skupnost, godba: () => godba(), esc: ui.esc, set, shrani, tekma: (cfg, k) => { izbira = k; start(cfg); }, vadba: (cfg, k) => { izbira = k; start(cfg); }, kampanja, izzivi, uvodViden, obvesti: t => ui.toast(t), ustvariSobo: () => soba.ustvari(), vSobo: k => soba.pridruzi(k), gost: hub.guest, oprema: hub.guest || hub.device ? null : hub.link('shop.html') + '#igre:aluminijada', naprava: hub.device, vloga: v => hub.switchRole(v), uvod: () => uvod(), stat: () => nagrade.stat(), dosezeni: () => dosezeni, objavljena: () => nagrade.sme() });
 /** Viden je en sam zaslon: meni, lobby sobe ali igra. */

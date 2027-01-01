@@ -9,6 +9,7 @@
    Tuje krogle se interpolirajo, svoja se napoveduje lokalno (net.js).
    ===================================================================== */
 import { hub, ui } from '../../shared/hub.js';
+import { postaviMeni } from '../../shared/meni.js';
 import * as S from '../../shared/storage.js';
 import { STEP, makeBody, advanceWorld, stepBody } from '../krogla/physics.js';
 import { DEFAULT_SKIN, QUALITY, QUALITY_ORDER, detectQuality } from '../krogla/render.js';
@@ -158,16 +159,11 @@ function showMenu() {
       <div class="ru-hero"><div class="ru-hero__icon mg-cover__icon" aria-hidden="true">💥</div>
         <div><h1 class="mg-title" style="margin:0">Rušilec</h1>
         <p class="mg-muted">Hrčki v kroglah v areni nad prepadom. Izrini prijatelje čez rob, preden poteče čas. 2–8 igralcev — vsak na svojem telefonu, host na TV-ju.</p></div></div>
-      <div class="mg-row" style="flex-wrap:wrap;gap:8px">
-        <button class="mg-btn mg-btn--primary mg-btn--big" id="btnCreate" type="button">Ustvari sobo</button>
-        <form class="ru-join" id="joinForm"><input class="mg-input mg-input--code" id="joinCode" maxlength="4" placeholder="KODA" aria-label="Koda sobe" autocomplete="off">
-          <button class="mg-btn mg-btn--cyan" type="submit">Pridruži se</button></form>
-        <span class="mg-spacer"></span>
-        <button class="mg-btn mg-btn--ghost" id="btnPractice" type="button">🤖 Vadba z boti</button>
-      </div>
-      <p class="mg-small mg-muted">Za party: odpri sobo na TV-ju ali prenosniku in v lobbyju izberi <b>📺 Samo zaslon (TV)</b>, ostali se pridružijo s telefoni prek QR kode.
-        Vadba z boti ne šteje za zmage. <a href="${esc(hub.link('games/krogla/'))}">🐹 Hrčkova krogla (singleplayer)</a> · <a href="${esc(hub.link('games/dirka/'))}">🏁 Hrčkova dirka</a> · <a href="${esc(hub.link('games/frnikole/'))}">🔮 Dirka frnikol</a></p>
     </section>
+    <div id="nacini"></div>
+    <div class="mg-card mg-stack" id="pridruzi"><form class="ru-join" id="joinForm"><span>Imaš kodo?</span><input class="mg-input mg-input--code" id="joinCode" maxlength="4" placeholder="KODA" aria-label="Koda sobe" autocomplete="off">
+        <button class="mg-btn mg-btn--cyan" type="submit">Pridruži se</button></form>
+      <p class="mg-small mg-muted">Za party: odpri sobo na TV-ju ali prenosniku in v lobbyju izberi <b>📺 Samo zaslon (TV)</b>, ostali se pridružijo s telefoni prek QR kode.</p></div>
     <section class="mg-card mg-stack">
       <h2 class="mg-title" style="margin:0">Arene</h2>
       <div class="ru-arenas">${[...open, ...secret].map(A => {
@@ -189,11 +185,14 @@ function showMenu() {
     <section class="mg-card mg-stack">
       <h2 class="mg-title" style="margin:0">Dosežki</h2>
       <div class="ru-ach">${ACH.map(a => `<div class="${myAch.has(a.key) ? '' : 'locked'}" title="${esc(a.desc)}">${a.icon} <b>${esc(a.title)}</b><br><span class="mg-muted">${esc(a.desc)}</span></div>`).join('')}</div>
-    </section>`;
-  $('#btnCreate').onclick = createRoom;
+    </section>
+    <p class="mg-small mg-muted">Sorodne igre: <a href="${esc(hub.link('games/krogla/'))}">🐹 Hrčkova krogla</a> · <a href="${esc(hub.link('games/dirka/'))}">🏁 Hrčkova dirka</a> · <a href="${esc(hub.link('games/frnikole/'))}">🔮 Dirka frnikol</a></p>`;
+  postaviMeni($('#nacini'), {
+    igraj: { id: 'btnCreate', ime: 'Igraj s prijatelji', opis: 'Ustvari sobo za 2–8 igralcev, dodaš lahko tudi bote', klik: createRoom, pod: '#pridruzi' },
+    nacini: [{ nacin: 'trening', id: 'btnPractice', opis: 'Sam proti botom, ne šteje za zmage.', klik: practiceModal }],
+  });
   $('#joinCode').oninput = e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); };
   $('#joinForm').onsubmit = e => { e.preventDefault(); joinRoom($('#joinCode').value); };
-  $('#btnPractice').onclick = practiceModal;
 }
 
 /* ------------------------------------------------------------ vadba */
@@ -202,14 +201,14 @@ async function practiceModal() {
   audio.unlock();
   const saved = S.load('rusilec:practice', { bots: 3, botLevel: 2, arena: 'random', roundSec: 120, mode: 'ffa' });
   const v = await ui.modal({
-    title: '🤖 Vadba z boti',
+    title: '🤖 Trening z boti',
     html: `<div class="ru-form" id="pf">
       <label>Boti<select class="mg-select" name="bots">${[1, 2, 3, 4, 5, 6, 7].map(n => `<option ${n === saved.bots ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label>Težavnost<select class="mg-select" name="botLevel">${Object.entries(BOT_LEVELS).map(([k, n]) => `<option value="${k}" ${+k === saved.botLevel ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label>Način<select class="mg-select" name="mode">${Object.entries(MT.MODES).map(([k, n]) => `<option value="${k}" ${k === saved.mode ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label>Runda<select class="mg-select" name="roundSec">${[60, 120, 180].map(s => `<option value="${s}" ${s === saved.roundSec ? 'selected' : ''}>${s / 60} min</option>`).join('')}</select></label>
       <label style="grid-column:1/-1">Arena<select class="mg-select" name="arena">${arenaOptions(saved.arena, myUnlocked)}</select></label>
-      </div><p class="mg-small mg-muted">Vadba: 10 XP, brez zmag in brez kovancev za zmago.</p>`,
+      </div><p class="mg-small mg-muted">Trening: 10 XP, brez zmag in brez kovancev za zmago.</p>`,
     actions: [{ label: 'Prekliči', value: false }, { label: 'Začni', value: true, kind: 'primary' }],
   });
   if (!v) return;

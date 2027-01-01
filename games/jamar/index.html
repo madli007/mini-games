@@ -23,36 +23,33 @@
           Poglej tudi za stene, kjer se ti zdi, da ni ničesar.</p>
       </div>
 
-      <div class="jm-modes">
-        <div class="mg-card mg-stack jm-mode">
-          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Pot</h2><span class="mg-badge" id="potBest"></span></div>
-          <p class="mg-muted mg-small" style="margin:0">Pet dežel, 13 nivojev, pet šefov in nato še DRUGI LOV (točke × 1,5). 3 življenja, dodatno pri 20.000 točkah, nato vsakih 50.000 in za črke J-A-M-A-R. Gre na lestvico.</p>
-          <button class="mg-btn mg-btn--cyan mg-btn--big mg-btn--block" id="btnPot">Na lov</button>
-          <select class="mg-select" id="contSel" aria-label="Nadaljuj od nivoja"></select>
-          <button class="mg-btn mg-btn--ghost mg-btn--block" id="btnCont">Nadaljuj</button>
-        </div>
-        <div class="mg-card mg-stack jm-mode">
-          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Dnevni nivo</h2><span class="mg-badge mg-badge--yellow" id="dailyState"></span></div>
-          <p class="mg-muted mg-small" style="margin:0">Danes: <b id="dailyTheme"></b>. Vsak dan nov nivo, za vse enak. <b>Šteje prvi poskus</b>, 3 življenja. Brez nadgradenj — enako za vse.</p>
-          <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnDaily">Na dnevni lov</button>
-          <button class="mg-btn mg-btn--ghost mg-btn--small mg-btn--block mg-hidden" id="dailyRep">▶ Posnetek mojega dnevnega teka</button>
-        </div>
-        <div class="mg-card mg-stack jm-mode">
-          <h2 class="mg-title" style="margin:0">Vadba</h2>
-          <p class="mg-muted mg-small" style="margin:0">Počasnejša igra (×0,75) in nesmrtnost: spoznaj nivo in poišči skrivnosti. Brez lestvic, dosežkov in kovancev.</p>
-          <select class="mg-select" id="prSel" aria-label="Nivo za vadbo"></select>
-          <button class="mg-btn mg-btn--big mg-btn--block" id="btnPractice">Vadi</button>
-        </div>
-        <div class="mg-card mg-stack jm-mode">
-          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Vaški menjalec</h2><span class="mg-badge mg-badge--yellow" id="foodStore"></span></div>
-          <p class="mg-muted mg-small" style="margin:0">Hrana, ki jo prineseš <b>nad kvoto</b>, gre v zalogo vasi. Menjalec jo vzame v zameno za trajne nadgradnje.</p>
-          <div class="jm-owned" id="upOwned" aria-label="Kupljene nadgradnje"></div>
-          <button class="mg-btn mg-btn--block" id="btnTrader">K menjalcu</button>
-          <p class="mg-small" style="margin:0" id="stats"></p>
-        </div>
+      <div id="nacini"></div>
+      <div class="mg-card mg-stack jm-mode mg-nacin__panel" id="pNadaljuj" hidden>
+        <p class="mg-muted mg-small" style="margin:0">Začneš na izbranem nivoju z 0 točkami. Tek ne gre na lestvico.</p>
+        <select class="mg-select" id="contSel" aria-label="Nadaljuj od nivoja"></select>
+        <button class="mg-btn mg-btn--cyan mg-btn--block" id="btnCont">Nadaljuj</button>
+      </div>
+      <div class="mg-card mg-stack jm-mode mg-nacin__panel" id="pDnevni" hidden>
+        <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Dnevni izziv</h2><span class="mg-badge mg-badge--yellow" id="dailyState"></span></div>
+        <p class="mg-muted mg-small" style="margin:0">Danes: <b id="dailyTheme"></b>. Vsak dan nov nivo, za vse enak. <b>Šteje prvi poskus</b>, 3 življenja. Brez nadgradenj — enako za vse.</p>
+        <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnDaily">Začni dnevni izziv</button>
+        <button class="mg-btn mg-btn--ghost mg-btn--small mg-btn--block mg-hidden" id="dailyRep">▶ Posnetek mojega dnevnega teka</button>
+      </div>
+      <div class="mg-card mg-stack jm-mode mg-nacin__panel" id="pTrening" hidden>
+        <h2 class="mg-title" style="margin:0">Trening</h2>
+        <p class="mg-muted mg-small" style="margin:0">Počasnejša igra (×0,75) in nesmrtnost: spoznaj nivo in poišči skrivnosti. Brez lestvic, dosežkov in kovancev.</p>
+        <select class="mg-select" id="prSel" aria-label="Nivo za trening"></select>
+        <button class="mg-btn mg-btn--big mg-btn--block" id="btnPractice">Začni trening</button>
+      </div>
+      <div class="mg-card mg-stack jm-mode mg-nacin__panel" id="pMenjalec" hidden>
+        <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Vaški menjalec</h2><span class="mg-badge mg-badge--yellow" id="foodStore"></span></div>
+        <p class="mg-muted mg-small" style="margin:0">Hrana, ki jo prineseš <b>nad kvoto</b>, gre v zalogo vasi. Menjalec jo vzame v zameno za trajne nadgradnje.</p>
+        <div class="jm-owned" id="upOwned" aria-label="Kupljene nadgradnje"></div>
+        <button class="mg-btn mg-btn--block" id="btnTrader">K menjalcu</button>
+        <p class="mg-small" style="margin:0" id="stats"></p>
       </div>
 
-      <div class="mg-card mg-stack">
+      <div class="mg-card mg-stack mg-nacin__panel" id="pNivoji" hidden>
         <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Izberi nivo</h2>
           <span class="mg-badge">Brez nadgradenj — enako za vse</span></div>
         <div class="mg-row" style="flex-wrap:wrap;gap:4px 16px"><span class="mg-small">👻 Ghosti:</span>

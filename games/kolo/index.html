@@ -23,51 +23,35 @@
           <b>Ledeno dobo</b> in <b>pradavna močvirja</b> do <b>Grabeževega vrha</b>. <b>Hitrost izbiraš sam</b>: dolžina skoka je odvisna od nje.</p>
       </div>
 
-      <div class="kl-modes">
-        <div class="mg-card mg-stack kl-mode">
-          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Pot</h2><span class="mg-badge" id="potBest"></span></div>
-          <p class="mg-muted mg-small" style="margin:0">3 svetovi po 6 odsekov, 3 življenja. Po napaki znova na začetku odseka. Dodatno življenje pri 10.000 in nato vsakih 25.000 točk. Po koncu zgodbe sledi <b>2. krog</b> (hitrejše ovire, točke ×2).</p>
-          <div class="mg-small mg-muted" id="farInfo"></div>
-          <button class="mg-btn mg-btn--cyan mg-btn--big mg-btn--block" id="btnPot">Na pot</button>
-          <select class="mg-select" id="contSec" aria-label="Nadaljuj od odseka"></select>
-          <button class="mg-btn mg-btn--ghost mg-btn--block" id="btnCont">Nadaljuj od odseka</button>
-        </div>
-        <div class="mg-card mg-stack kl-mode">
-          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Dnevna proga</h2><span class="mg-badge mg-badge--yellow" id="dailyState"></span></div>
-          <p class="mg-muted mg-small" style="margin:0">Vsi imajo danes <b>isto progo</b> (~3 min, 6 kratkih odsekov enega od treh svetov). Šteje <b>prvi poskus</b> — velja na vseh napravah.</p>
-          <div class="mg-small" id="dailyInfo"></div>
-          <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnDaily">Dnevna proga</button>
-        </div>
-        <div class="mg-card mg-stack kl-mode">
-          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Moderna vožnja</h2><span class="mg-badge mg-badge--pink" id="modernBest"></span></div>
-          <p class="mg-muted mg-small" style="margin:0">Neskončno življenj: po napaki na zadnjo kontrolno točko + 3 s kazni. Meri se skupni čas vseh 18 odsekov in število padcev — za vse, ki želijo videti ves svet.</p>
-          <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnModern">Moderna vožnja</button>
-        </div>
-        <div class="mg-card mg-stack kl-mode">
-          <h2 class="mg-title" style="margin:0">Vadba</h2>
-          <p class="mg-muted mg-small" style="margin:0">Katerikoli odklenjen odsek. Brez lestvice in kovancev.</p>
-          <select class="mg-select" id="prSec" aria-label="Odsek"></select>
-          <label class="mg-check"><input type="checkbox" id="prSlow"> <span>Počasnejša igra (×0,75)</span></label>
-          <label class="mg-check"><input type="checkbox" id="prInf" checked> <span>Neskončna življenja</span></label>
-          <button class="mg-btn mg-btn--big mg-btn--block" id="btnPractice">Vadi</button>
-        </div>
-        <div class="mg-card mg-stack kl-mode">
-          <h2 class="mg-title" style="margin:0">Ghosti</h2>
-          <p class="mg-muted mg-small" style="margin:0">Do 3 prosojni Kremeni na odseku (brez trkov) — v Poti, Nadaljuj in Vadbi.</p>
-          <label class="mg-check"><input type="checkbox" id="optGhost" checked> <span>Moj najboljši tek</span></label>
-          <label class="mg-check"><input type="checkbox" id="optGhostF"> <span>Najboljši med prijatelji <small class="mg-muted">(s katerimi si dirkal)</small></span></label>
-          <label class="mg-check"><input type="checkbox" id="optGhostB"> <span>Igralec z lestvice <small class="mg-muted">(najboljši ali izbran)</small></span></label>
-          <div class="mg-small mg-muted" id="ghostPicks"></div>
-        </div>
-        <div class="mg-card mg-stack kl-mode">
-          <h2 class="mg-title" style="margin:0">Dirka v živo</h2>
-          <p class="mg-muted mg-small" style="margin:0">2–10 igralcev, ista proga hkrati, drugi so ghosti z imeni. Prvi na cilju zmaga. TV: <code>?tv=1</code>.</p>
-          <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnRace">🏁 Ustvari dirko</button>
-          <form class="mg-row" id="joinForm">
-            <input class="mg-input mg-input--code" id="joinCode" maxlength="4" placeholder="KODA" aria-label="Koda sobe" autocomplete="off">
-            <button class="mg-btn" type="submit">Pridruži se</button>
-          </form>
-        </div>
+      <div id="nacini"></div>
+      <div class="mg-small mg-muted" id="farInfo"></div>
+      <div class="mg-card mg-stack kl-mode mg-nacin__panel" id="pNadaljuj" hidden>
+        <p class="mg-muted mg-small" style="margin:0">Začneš na izbranem odseku z 0 točkami. Tek ne gre na lestvico.</p>
+        <select class="mg-select" id="contSec" aria-label="Nadaljuj od odseka"></select>
+        <button class="mg-btn mg-btn--cyan mg-btn--block" id="btnCont">Nadaljuj od odseka</button>
+      </div>
+      <div class="mg-card mg-stack kl-mode mg-nacin__panel" id="pDnevni" hidden>
+        <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Dnevni izziv</h2><span class="mg-badge mg-badge--yellow" id="dailyState"></span></div>
+        <p class="mg-muted mg-small" style="margin:0">Vsi imajo danes <b>isto progo</b> (~3 min, 6 kratkih odsekov enega od treh svetov). Šteje <b>prvi poskus</b> — velja na vseh napravah.</p>
+        <div class="mg-small" id="dailyInfo"></div>
+        <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnDaily">Začni dnevni izziv</button>
+      </div>
+      <div class="mg-card mg-stack kl-mode mg-nacin__panel" id="pDirka" hidden>
+        <h2 class="mg-title" style="margin:0">Dirka v živo</h2>
+        <p class="mg-muted mg-small" style="margin:0">2–10 igralcev, ista proga hkrati, drugi so ghosti z imeni. Prvi na cilju zmaga. TV: <code>?tv=1</code>.</p>
+        <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnRace">🏁 Ustvari dirko</button>
+        <form class="mg-row" id="joinForm">
+          <input class="mg-input mg-input--code" id="joinCode" maxlength="4" placeholder="KODA" aria-label="Koda sobe" autocomplete="off">
+          <button class="mg-btn" type="submit">Pridruži se</button>
+        </form>
+      </div>
+      <div class="mg-card mg-stack kl-mode mg-nacin__panel" id="pTrening" hidden>
+        <h2 class="mg-title" style="margin:0">Trening</h2>
+        <p class="mg-muted mg-small" style="margin:0">Katerikoli odklenjen odsek. Brez lestvice in kovancev.</p>
+        <select class="mg-select" id="prSec" aria-label="Odsek"></select>
+        <label class="mg-check"><input type="checkbox" id="prSlow"> <span>Počasnejša igra (×0,75)</span></label>
+        <label class="mg-check"><input type="checkbox" id="prInf" checked> <span>Neskončna življenja</span></label>
+        <button class="mg-btn mg-btn--big mg-btn--block" id="btnPractice">Začni trening</button>
       </div>
 
       <div class="mg-grid mg-grid--2">
@@ -87,6 +71,14 @@
       </div>
 
       <div class="mg-grid mg-grid--2">
+        <div class="mg-card mg-stack">
+          <h2 class="mg-title" style="margin:0">Ghosti</h2>
+          <p class="mg-muted mg-small" style="margin:0">Do 3 prosojni Kremeni na odseku (brez trkov) — v Poti, Nadaljuj in Vadbi.</p>
+          <label class="mg-check"><input type="checkbox" id="optGhost" checked> <span>Moj najboljši tek</span></label>
+          <label class="mg-check"><input type="checkbox" id="optGhostF"> <span>Najboljši med prijatelji <small class="mg-muted">(s katerimi si dirkal)</small></span></label>
+          <label class="mg-check"><input type="checkbox" id="optGhostB"> <span>Igralec z lestvice <small class="mg-muted">(najboljši ali izbran)</small></span></label>
+          <div class="mg-small mg-muted" id="ghostPicks"></div>
+        </div>
         <div class="mg-card"><h2 class="mg-title">Dosežki</h2><div id="achList" class="kl-ach"></div></div>
         <div class="mg-card"><h2 class="mg-title">Odseki</h2><div id="secStats"></div></div>
       </div>

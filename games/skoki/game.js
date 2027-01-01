@@ -27,6 +27,7 @@ import { flagOf } from './jumpers.js';
 import { startCloud } from './cloud.js';
 import { skinFromEquipped, flagEmoji, YELLOW } from './gear.js';
 import { gameAch } from '../../shared/achievements.js';
+import { igrajHtml, naciniHtml, nastaviStanje } from '../../shared/meni.js';
 
 const GAME = 'skoki';
 const $ = s => document.querySelector(s);
@@ -207,7 +208,7 @@ const locative = v => LOCATIVE[v] || v;
 
 // zavihki izbire skakalnice: trening (izmišljene), prave, letalnice (vse velikosti »letalnica«, ne glede na skupino)
 const HILL_TABS = [
-  { id: 'trening', name: 'Trening', has: d => (d.group || 'trening') === 'trening' && d.size !== 'letalnica' },
+  { id: 'trening', name: 'Izmišljene', has: d => (d.group || 'trening') === 'trening' && d.size !== 'letalnica' },
   { id: 'prave', name: 'Prave', has: d => d.group === 'prave' && d.size !== 'letalnica' },
   { id: 'letalnice', name: 'Letalnice', has: d => d.size === 'letalnica' },
 ];
@@ -240,7 +241,7 @@ function renderMenu() {
           <div><span class="sk-sel__lbl">Izbrana skakalnica</span>
             <h1 class="sk-sel__name">${R ? `<span class="sk-flag">${flagOf(COUNTRY_FLAG[R.country])}</span> ` : ''}${esc(H.name)}</h1>
             <span class="sk-sel__kh">K${H.k} · HS${H.hs}${H.size === 'letalnica' ? ' · letalnica' : ''} ${badge(H)}</span></div>
-          <button class="mg-btn mg-btn--small mg-btn--ghost" id="btnSwap">⇄ Zamenjaj</button>
+          <button class="mg-btn mg-btn--small mg-btn--ghost" id="btnSwap" aria-expanded="${!!G.pickOpen}" aria-controls="picker">⇄ Zamenjaj</button>
         </div>
         <p class="sk-sel__desc">${esc(H.desc || '')}</p>
         <div class="sk-sel__recs">
@@ -248,47 +249,41 @@ function renderMenu() {
           <span class="mine">🏅 Moj: <b>${mine ? fmtDist(mine.dist) : '—'}</b></span>
           ${real ? `<span class="real">pravi ${fmtDist(real.dist)}${real.year ? ' (' + real.year + ')' : ''}</span>` : ''}
         </div>
-        <div class="sk-sel__btns">
-          <button class="mg-btn mg-btn--primary mg-btn--big" id="btnTrain">▶ Trening</button>
-          <button class="mg-btn mg-btn--pink mg-btn--big" id="btnRecord">🏆 Rekord skakalnice <small>3 skoki</small></button>
+        <section class="sk-picker ${G.pickOpen ? '' : 'mg-hidden'}" id="picker" aria-label="Izbira skakalnice">
+          <div class="sk-tabs" role="tablist">${HILL_TABS.map(t => `<button class="sk-tab" role="tab" data-htab="${t.id}" aria-selected="${t.id === hillTab}">${t.name} <span class="mg-muted">${HILLS.filter(h => t.has(h.def)).length}</span></button>`).join('')}</div>
+          <div class="sk-tiles">${HILLS.filter(h => HILL_TABS.find(t => t.id === hillTab).has(h.def)).map(tile).join('')}</div>
+        </section>
+        ${igrajHtml({ id: 'btnRecord', opis: '3 skoki, najdaljši šteje za rekord skakalnice' })}
+      </section>
+
+      ${naciniHtml([
+        { nacin: 'dnevni', id: 'mDaily', opis: 'Ista skakalnica in veter za vse, šteje najboljši skok.', stanje: dailyLine(), novo: dailyState().used < DAILY_TRIES },
+        { nacin: 'kariera', id: 'mCareer', opis: 'Od malih skakalnic do letalnic, tekme proti 29 rivalom.', stanje: careerApi?.stanje() },
+        { nacin: 'pokal', id: 'mCup', ime: 'Svetovni pokal', opis: 'Mesečna sezona proti drugim igralcem, skočiš, ko imaš čas.' },
+        { nacin: 'prijatelji', id: 'mOnline' },
+        { nacin: 'naprava', id: 'mLocal', opis: 'Skačete izmenično, lahko tudi z boti.' },
+        { nacin: 'trening', id: 'btnTrain', opis: `Poljubno skokov na skakalnici ${H.name}, ne šteje za rekord.` },
+      ])}
+      <details class="sk-sel__more" ${settings.trainOpen ? 'open' : ''}>
+        <summary>Nastavitve treninga · zalet ${G.trainGate?.[H.id] ?? H.gates.default}, veter ${({ off: 'izklopljen', const: 'stalen', random: 'naključen' })[settings.wind] || 'naključen'}</summary>
+        <div class="sk-sel__set">
+          <div class="sk-row"><label>Zaletno mesto <select class="mg-select" id="selGate">${gateOpts}</select></label>
+            <label>Veter <select class="mg-select" id="selWind">
+              <option value="off" ${settings.wind === 'off' ? 'selected' : ''}>Izklopljen</option>
+              <option value="const" ${settings.wind === 'const' ? 'selected' : ''}>Stalen</option>
+              <option value="random" ${settings.wind === 'random' ? 'selected' : ''}>Naključen</option></select></label>
+            <label class="${settings.wind === 'const' ? '' : 'mg-hidden'}" id="windVal"><input type="range" id="selWindSpeed" min="-3" max="3" step="0.5" value="${settings.windSpeed}"> <b id="windValTxt">${sign(settings.windSpeed)} m/s</b></label></div>
+          <div class="sk-row"><label class="mg-check"><input type="checkbox" id="chkGhost" ${settings.ghostMine ? 'checked' : ''}> 👻 Moj najboljši skok kot ghost ${mb ? '(' + fmtDist(mb.dist) + ')' : '(še ga ni)'}</label></div>
+          <div class="sk-ghostsel" id="friendSel">${G.friendGhost && G.friendGhost.hill === H.id ? '👻 Ghost: ' + esc(G.friendGhost.name) + ' (' + fmtDist(G.friendGhost.g.dist) + ') <button class="mg-btn mg-btn--small mg-btn--ghost" id="clrFriend">Odstrani</button>' : 'Ghost prijatelja: klikni vrstico na lestvici skakalnice (zavihek Lestvice).'}</div>
+          <p class="sk-note"><b>Trening:</b> neomejeno skokov, takojšen replay, ne šteje za rekorde. <b>Igraj (rekord skakalnice):</b> trije skoki v podobnem vetru, žirija zalet prilagodi vetru (kompenzacija glede na mesto ${H.gates.default}); šteje najdaljši skok brez padca.</p>
+          ${tot.length ? `<div class="sk-stats"><div><span class="mg-muted mg-small">Ta seja</span><b>${tot.length} ${tot.length === 1 ? 'skok' : 'skokov'}</b></div>
+            <div><span class="mg-muted mg-small">Najdaljši</span><b>${fmtDist(Math.max(...tot.map(j => j.dist)))}</b></div>
+            <div><span class="mg-muted mg-small">Povprečje</span><b>${fmtDist(tot.reduce((a, j) => a + j.dist, 0) / tot.length)}</b></div>
+            <div><span class="mg-muted mg-small">Padci</span><b>${tot.filter(j => j.fall).length}</b></div></div>` : ''}
+          ${R ? `<p class="sk-note">Po profilu skakalnice v ${esc(locative(R.venue))} (certifikat ${R.certYear}).</p>` : ''}
         </div>
-        <details class="sk-sel__more" ${settings.trainOpen ? 'open' : ''}>
-          <summary>Nastavitve treninga · zalet ${G.trainGate?.[H.id] ?? H.gates.default}, veter ${({ off: 'izklopljen', const: 'stalen', random: 'naključen' })[settings.wind] || 'naključen'}</summary>
-          <div class="sk-sel__set">
-            <div class="sk-row"><label>Zaletno mesto <select class="mg-select" id="selGate">${gateOpts}</select></label>
-              <label>Veter <select class="mg-select" id="selWind">
-                <option value="off" ${settings.wind === 'off' ? 'selected' : ''}>Izklopljen</option>
-                <option value="const" ${settings.wind === 'const' ? 'selected' : ''}>Stalen</option>
-                <option value="random" ${settings.wind === 'random' ? 'selected' : ''}>Naključen</option></select></label>
-              <label class="${settings.wind === 'const' ? '' : 'mg-hidden'}" id="windVal"><input type="range" id="selWindSpeed" min="-3" max="3" step="0.5" value="${settings.windSpeed}"> <b id="windValTxt">${sign(settings.windSpeed)} m/s</b></label></div>
-            <div class="sk-row"><label class="mg-check"><input type="checkbox" id="chkGhost" ${settings.ghostMine ? 'checked' : ''}> 👻 Moj najboljši skok kot ghost ${mb ? '(' + fmtDist(mb.dist) + ')' : '(še ga ni)'}</label></div>
-            <div class="sk-ghostsel" id="friendSel">${G.friendGhost && G.friendGhost.hill === H.id ? '👻 Ghost: ' + esc(G.friendGhost.name) + ' (' + fmtDist(G.friendGhost.g.dist) + ') <button class="mg-btn mg-btn--small mg-btn--ghost" id="clrFriend">Odstrani</button>' : 'Ghost prijatelja: klikni vrstico na lestvici skakalnice (zavihek Lestvice).'}</div>
-            <p class="sk-note"><b>Trening:</b> neomejeno skokov, takojšen replay, ne šteje za rekorde. <b>Rekord skakalnice:</b> trije skoki v podobnem vetru, žirija zalet prilagodi vetru (kompenzacija glede na mesto ${H.gates.default}); šteje najdaljši skok brez padca.</p>
-            ${tot.length ? `<div class="sk-stats"><div><span class="mg-muted mg-small">Ta seja</span><b>${tot.length} ${tot.length === 1 ? 'skok' : 'skokov'}</b></div>
-              <div><span class="mg-muted mg-small">Najdaljši</span><b>${fmtDist(Math.max(...tot.map(j => j.dist)))}</b></div>
-              <div><span class="mg-muted mg-small">Povprečje</span><b>${fmtDist(tot.reduce((a, j) => a + j.dist, 0) / tot.length)}</b></div>
-              <div><span class="mg-muted mg-small">Padci</span><b>${tot.filter(j => j.fall).length}</b></div></div>` : ''}
-            ${R ? `<p class="sk-note">Po profilu skakalnice v ${esc(locative(R.venue))} (certifikat ${R.certYear}).</p>` : ''}
-          </div>
-        </details>
-      </section>
-
-      <section class="mg-card sk-picker" id="picker" aria-label="Izbira skakalnice">
-        <div class="sk-tabs" role="tablist">${HILL_TABS.map(t => `<button class="sk-tab" role="tab" data-htab="${t.id}" aria-selected="${t.id === hillTab}">${t.name} <span class="mg-muted">${HILLS.filter(h => t.has(h.def)).length}</span></button>`).join('')}</div>
-        <div class="sk-tiles">${HILLS.filter(h => HILL_TABS.find(t => t.id === hillTab).has(h.def)).map(tile).join('')}</div>
-      </section>
-
-      <div class="sk-cupnote mg-hidden" id="cupNote" role="status"></div>
-      <div class="sk-modesrow sk-modesrow--big">
-        <button class="mg-btn mg-btn--cyan" id="mCup">🌍 Svetovni pokal</button>
-        <button class="mg-btn mg-btn--green" id="mCareer">🎯 Kariera</button>
-      </div>
-      <div class="sk-modesrow">
-        <button class="mg-btn" id="mOnline">🏆 Tekma s prijatelji</button>
-        <button class="mg-btn" id="mLocal">🖥️ Lokalna tekma</button>
-        <button class="mg-btn" id="mDaily" title="${esc(dailyLine())}">📅 Dnevni izziv</button>
-        <button class="mg-btn" id="mJumpers">🎽 Moji skakalci</button>
-      </div>
+      </details>
+      <button class="mg-btn mg-btn--ghost" id="mJumpers">🎽 Uredi moje skakalce</button>
 
       <section class="mg-card sk-bottom">
         <div class="sk-tabs" role="tablist">${MENU_TABS.map(([id, name]) => `<button class="sk-tab" role="tab" data-mtab="${id}" aria-selected="${id === menuTab}">${name}</button>`).join('')}</div>
@@ -315,7 +310,7 @@ function renderMenu() {
   $('#menu').querySelectorAll('.sk-tile[data-hill]').forEach(b => b.onclick = () => {
     audio.unlock();
     if (!hillOpen(b.dataset.hill)) { ui.toast(unlockText(hillOf(b.dataset.hill).def, HILLS.map(x => x.def)), { icon: '🔒' }); return; }
-    G.hillId = b.dataset.hill; G.hillTab = hillTab; renderMenu();
+    G.hillId = b.dataset.hill; G.hillTab = hillTab; G.pickOpen = false; renderMenu();
     $('#menu .sk-sel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $('#menu').querySelectorAll('[data-htab]').forEach(b => b.onclick = () => { G.hillTab = b.dataset.htab; renderMenu(); });
@@ -325,18 +320,14 @@ function renderMenu() {
     $('#menu').querySelectorAll('[data-panel]').forEach(p => p.classList.toggle('mg-hidden', p.dataset.panel !== settings.menuTab));
   });
   $('#menu .sk-sel__more').addEventListener('toggle', e => { settings.trainOpen = e.target.open; saveSettings(); });
-  $('#btnSwap').onclick = () => $('#picker').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('#btnSwap').onclick = e => { G.pickOpen = !G.pickOpen; $('#picker').classList.toggle('mg-hidden', !G.pickOpen); e.currentTarget.setAttribute('aria-expanded', String(G.pickOpen)); };
   $('#mOnline').onclick = () => { audio.unlock(); matchApi?.openOnline(); };
   $('#mLocal').onclick = () => { audio.unlock(); matchApi?.openLocal(); };
   $('#mJumpers').onclick = () => { audio.unlock(); matchApi?.openJumpers(); };
   $('#mDaily').onclick = () => { audio.unlock(); startDaily(); };
   $('#mCup').onclick = () => { audio.unlock(); cupApi ? cupApi.open() : ui.toast('Pokal se še nalaga …'); };
   $('#mCareer').onclick = () => { audio.unlock(); careerApi ? careerApi.open() : ui.toast('Kariera se še nalaga …'); };
-  cupApi?.notice().then(n => {
-    const el = $('#cupNote'); if (!el || !n) return;
-    el.innerHTML = n.html; el.classList.remove('mg-hidden');
-    el.querySelector('[data-cup]')?.addEventListener('click', () => { audio.unlock(); cupApi.open(); });
-  }).catch(e => console.warn(e));
+  cupApi?.notice().then(n => n && nastaviStanje($('#mCup'), n, true)).catch(e => console.warn(e));
   $('#selGate').onchange = e => { G.trainGate = { ...(G.trainGate || {}), [H.id]: +e.target.value }; };
   $('#selWind').onchange = e => { settings.wind = e.target.value; saveSettings(); $('#windVal').classList.toggle('mg-hidden', settings.wind !== 'const'); };
   $('#selWindSpeed').oninput = e => { settings.windSpeed = +e.target.value; $('#windValTxt').textContent = sign(settings.windSpeed) + ' m/s'; saveSettings(); };
@@ -1149,7 +1140,7 @@ function dailyLine() {
   try {
     const D = dailyConfig(), st = dailyState();
     const H = hillOf(D.hill).def;
-    return `${D.cond.icon} ${H.name} · ${D.cond.name} · ${st.used >= DAILY_TRIES ? 'opravljeno' : (DAILY_TRIES - st.used) + ' poskusi'}`;
+    return `${D.cond.icon} ${H.name} · ${D.cond.name} · ${st.used >= DAILY_TRIES ? 'opravljeno' : 'še ' + (DAILY_TRIES - st.used) + ' od ' + DAILY_TRIES + ' poskusov'}`;
   } catch { return 'Ista skakalnica in veter za vse.'; }
 }
 function dailyHud() {

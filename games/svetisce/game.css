@@ -3,7 +3,6 @@
 .sv-hero { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
 .sv-titlecv { width: 320px; max-width: 100%; image-rendering: pixelated; background: #000; border-radius: 4px; }
 .sv-lead { margin: 0; }
-.sv-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--mg-s4, 16px); margin: var(--mg-s4, 16px) 0; }
 .sv-mode { justify-content: space-between; }
 .sv-practice { gap: 8px; }
 .sv-practice .mg-select { flex: 1; min-width: 0; }
@@ -51,7 +50,7 @@
 /* telefon portret: polje čez celo širino, gumbi spodaj (levo ← →, desno ↓ ↑) */
 @media (max-width: 700px) {
   .sv-hero { grid-template-columns: 1fr; }
-  .sv-modes { grid-template-columns: 1fr; }
+ 
   .sv-wrap { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "s s" "l r"; gap: 14px 8px; }
   .sv-border { grid-area: s; padding: 4px; justify-self: center; }
   .sv-pad--l { grid-area: l; justify-content: flex-start; }
@@ -76,3 +75,4 @@
 .sv-dbg { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 14px; font-size: 12px; }
 .sv-dbg label { display: grid; grid-template-columns: 120px 1fr 44px; gap: 6px; align-items: center; }
 .sv-dbg output { text-align: right; font-variant-numeric: tabular-nums; }
+#nacini { margin: var(--mg-s4, 16px) 0; }

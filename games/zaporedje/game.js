@@ -4,6 +4,7 @@
    (realtime, host vodi kroge) in štafeta (potezno, room state).
    ===================================================================== */
 import { hub, ui } from '../../shared/hub.js';
+import { postaviMeni } from '../../shared/meni.js';
 import * as S from '../../shared/storage.js';
 import * as Z from './logic.js';
 import { createBoard } from './board.js';
@@ -197,16 +198,23 @@ async function showMenu() {
   refreshMenu();
 }
 
+const meni = postaviMeni($('#nacini'), {
+  igraj: { id: 'btnClassic', klik: () => playSolo('classic'), nastavitve: { ime: 'Čas na korak in druga priložnost', panel: '#pKlasika' } },
+  nacini: [
+    { nacin: 'dnevni', opis: 'Danes isto zaporedje in posebnost za vse.', panel: '#pDnevni' },
+    { nacin: 'prijatelji', opis: 'Spominski dvoboj ali štafeta, 2–10 igralcev.', panel: '#pPrijatelji' },
+  ],
+});
 async function refreshMenu() {
   const seed = hub.dailySeed();
   const plan = Z.dailyPlan(hub.rng, seed);
   const m = Z.modById(plan.mod);
   $('#dailyMod').innerHTML = `<span class="zp-mod__icon">${m.icon}</span><div><span class="mg-small mg-muted">Modifikator dneva</span><b>${esc(m.name)}</b><span class="mg-small">${esc(m.desc)}</span></div>`;
   const best = classicBest();
-  $('#classicBest').textContent = best ? `Rekord ${best}` : 'Brez rekorda';
+  meni.igraj({ opis: `Vsak krog en korak več, do prve napake${best ? ` · rekord ${best}` : ''}` });
   const [today, ever, played] = await Promise.all([hub.getMyBest({ seed }), hub.getMyBest(), dailyPlayed(seed)]);
-  $('#dailyState').textContent = played ? 'Odigrano · vaja' : 'Prvi poskus šteje';
-  $('#btnDaily').textContent = played ? 'Vadi dnevno zaporedje' : 'Igraj dnevni izziv';
+  meni.stanje('dnevni', played ? `danes ${today != null ? fmtLen(today) : 'odigrano'}` : 'prvi poskus šteje', !played);
+  $('#btnDaily').textContent = played ? 'Ponovi za trening' : 'Začni dnevni izziv';
   $('#dailyBest').innerHTML = `<div><span class="mg-muted mg-small">Danes</span><b>${today != null ? today : '—'}</b></div>
     <div><span class="mg-muted mg-small">Najboljši dnevni</span><b>${ever != null ? ever : '—'}</b></div>
     <div><span class="mg-muted mg-small">Niz dni</span><b>${Z.dayStreak(dailyDays(), seed)}</b></div>`;
@@ -273,7 +281,7 @@ async function playSolo(kind) {
     S.save(key('second'), second);
     record = second ? 0 : classicBest();
   }
-  setupPlay({ mode: daily ? (first ? 'Dnevni izziv' : 'Dnevni · vaja') : 'Klasika', mod, n });
+  setupPlay({ mode: daily ? (first ? 'Dnevni izziv' : 'Dnevni · trening') : 'Klasika', mod, n });
   setRec(record ? `Rekord: <b>${record}</b>` : (second ? 'Druga priložnost vklopljena — brez rekorda' : 'Postavi prvi rekord!'));
   let layout = Z.identityLayout(n);
   setStatus(daily ? Z.modById(mod).desc : 'Poslušaj, nato ponovi.', 'watch');
@@ -1108,7 +1116,6 @@ async function main() {
   document.body.classList.toggle('zp-tv', tv);
   $('#soloLimit').value = String(S.load(key('limit'), Z.DEFAULT_LIMIT));
   $('#secondChance').checked = !!S.load(key('second'), false);
-  $('#btnClassic').addEventListener('click', () => playSolo('classic'));
   $('#btnDaily').addEventListener('click', () => playSolo('daily'));
   $('#btnCreate').addEventListener('click', createRoom);
   $('#joinCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); });

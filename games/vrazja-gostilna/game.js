@@ -4,6 +4,7 @@
    ?nagrade=1  oddaja v hub, tudi dokler igra ni »live« (preizkus objave)
    ?sedez=3  človek na sedežu 3 (0–7) · ?boti=1  igra sama, hitro (samodejni preizkus) */
 import { hub, ui } from '../../shared/hub.js';
+import { igrajHtml, postaviMeni } from '../../shared/meni.js';
 import * as storage from '../../shared/storage.js';
 import { AWARDS, KEY_PRICE, MAX_PLAYERS, MIN_PLAYERS, ROUNDS, RULES, act, createGame, current, roundsFor, standings } from './engine/game.js';
 import { BETS, ITEMS, MAX_ITEMS } from './engine/items.js';
@@ -150,26 +151,33 @@ const rulesHTML = () => `<ul class="vg-rules"><li>Zmaga, kdor ima po koncu (krog
 const help = () => ui.modal({ title: 'Pravila', html: rulesHTML(), actions: [{ label: 'V redu', value: true, kind: 'primary' }] });
 /** Vaja: vse mini igre po skupinah (vsak zase, ekipi, eden proti vsem). */
 const practiceHTML = () => [[undefined, 'Vsak zase'], ['ekipi', 'Ekipi'], ['sam', 'Eden proti vsem']].map(([kind, title]) => `<h3>${title}</h3><div class="vaja">${Object.values(GAMES).filter(g => LOGIC[g.id].sides === kind).map(g => `<button class="btn" data-a="mini" data-id="${g.id}">${g.title}</button>`).join('')}</div>`).join('');
+let meni = null;
 function menu() {
   music.play(null);
   rewards.pay().then(readAch);
   $('menu').innerHTML = `
     <div class="mg-card mg-card--glow mg-cover vg-hero"><div class="mg-cover__icon">${devilHTML('laugh')}</div><div><h1 class="mg-title">Vražja gostilna</h1>
       <p>Vrag je zaklenil vrata. Zberi največ ključev, preden zapre pipo. Kdor je v mini igri zadnji, spremeni ploščo.</p></div></div>
-    ${hub.device ? '' : `<div class="mg-card mg-stack">
-      <h2 class="mg-title">Solo</h2>
+    <div id="nacini"></div>
+    ${hub.device ? '' : `<div class="mg-card mg-stack" id="pSolo" hidden>
       <div class="vg-size"><span id="sizeL">Igralcev za mizo (s tabo)</span><div class="vg-seg" role="group" aria-labelledby="sizeL">${Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => i + MIN_PLAYERS).map(n => `<button type="button" data-n="${n}" aria-pressed="${n === size}">${n}</button>`).join('')}</div></div>
-      <p class="mg-muted mg-small" id="sizeT"></p>
-      <button class="btn main" data-a="play">Sedi za mizo</button>
     </div>`}
-    <div class="mg-card mg-stack"><h2 class="mg-title">S prijatelji</h2><p class="mg-muted mg-small">${hub.device ? 'Ta naprava je TV: pokaže mizo, igralci pa se pridružijo s telefoni.' : '2–8 igralcev, vsak na svoji napravi, plošča je lahko tudi na TV-ju. Prazne stole zasedejo računalniški gostje.'} ${hub.guest ? '<b>Gost lahko igra samo solo; za sobo potrebuješ vzdevek.</b>' : 'Vsak igralec potrebuje vzdevek.'}</p>
-      <button class="btn main" data-a="create">Ustvari sobo</button>
+    <div class="mg-card mg-stack" id="pPrijatelji"><p class="mg-muted mg-small">${hub.device ? 'Ta naprava je TV: pokaže mizo, igralci pa se pridružijo s telefoni.' : '2–8 igralcev, vsak na svoji napravi, plošča je lahko tudi na TV-ju. Prazne stole zasedejo računalniški gostje.'} ${hub.guest ? '<b>Gost lahko igra samo solo; za sobo potrebuješ vzdevek.</b>' : 'Vsak igralec potrebuje vzdevek.'}</p>
+      ${hub.device ? '' : '<button class="btn main" data-a="create">Ustvari sobo</button>'}
       <form class="row" id="join"><input class="mg-input mg-input--code" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="KODA" aria-label="Koda sobe"><button class="btn">Pridruži se</button></form></div>
-    ${hub.device ? '' : `<div class="mg-card mg-stack"><h2 class="mg-title">Vaja mini iger</h2>${practiceHTML()}</div>`}
+    ${hub.device ? '' : `<div class="mg-card mg-stack" id="pTrening" hidden>${practiceHTML()}</div>`}
     ${hub.device || hub.guest ? '' : '<div id="stats"></div>'}
     <div class="row"><button class="btn" data-a="help">Pravila</button><button class="btn" data-a="intro">Kako se igra</button><button class="btn" data-a="sound">Zvok</button></div>`;
+  // TV naprava je samo miza: glavni gumb ustvari sobo, drugih načinov nima
+  meni = hub.device ? ($('nacini').innerHTML = igrajHtml({ ime: 'Ustvari sobo', opis: 'Ta naprava pokaže mizo', podatki: { a: 'create' } }), null) : postaviMeni($('nacini'), {
+    igraj: { podatki: { a: 'play' }, nastavitve: { ime: 'Število igralcev za mizo', panel: '#pSolo' } },
+    nacini: [
+      { nacin: 'prijatelji', opis: '2–8 igralcev, plošča je lahko na TV-ju.', panel: '#pPrijatelji' },
+      { nacin: 'trening', opis: 'Posamezne mini igre, poljubno poskusov.', panel: '#pTrening' },
+    ],
+  });
   drawStats();
-  if ($('sizeT')) sizeText();
+  if (meni) sizeText();
   show('menu');
 }
 const drawStats = () => { if ($('stats')) $('stats').innerHTML = statsCard(rewards.stats(), have); };
@@ -181,7 +189,7 @@ async function readAch() {
 }
 const openSound = () => soundPanel({ pad: document.body.classList.contains('vg-pad'), done: settings });
 function sizeText() {
-  $('sizeT').textContent = `Ti in ${size === 2 ? 'en računalniški gost' : size === 3 ? 'dva računalniška gosta' : size <= 5 ? `${['trije', 'štirje'][size - 4]} računalniški gostje` : `${size - 1} računalniških gostov`}, približno ${MINUTES[size]} minut.`;
+  meni.igraj({ opis: `Ti in ${size === 2 ? 'en računalniški gost' : size === 3 ? 'dva računalniška gosta' : size <= 5 ? `${['trije', 'štirje'][size - 4]} računalniški gostje` : `${size - 1} računalniških gostov`}, približno ${MINUTES[size]} minut` });
   $('menu').querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === size)));
 }
 document.addEventListener('click', e => {

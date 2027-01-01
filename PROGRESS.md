@@ -1,5 +1,9 @@
 # PROGRESS — MINI GAMES hub
 
+**1. 1. 2027 – Enoten začetni zaslon iger.** `shared/meni.js`: en glavni gumb »Igraj« in pod njim »Drugi načini« z enakimi imeni, ikonami in vrstnim redom
+v 22 igrah (kaj začne »Igraj« v kateri: `POPRAVKI.md`, P5). Prej je bil v Skokih glavni gumb trening, v Krogli sedem turnirjev, Gneča in Motorist ga nista imela,
+Aluminijada je imela osem zavihkov. »Dnevni nivo/proga/pohod« in »Vadba« so povsod Dnevni izziv in Trening. Brez sprememb: pinballa, Herodle, Kazino.
+
 **1. 1. 2027 – Minigolf 3D: novi zvoki ob luknji.** AI posnetki (Codex) za padec v luknjo, končano luknjo, pod parom in as zamenjajo Kenneyjev
 »plate« in jingle HIT/PIZZI; predvaja jih Godot. Seznam: [zvok.config.js](games/minigolf3d/zvok/zvok.config.js), skupina »Luknja«.
 

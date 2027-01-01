@@ -10,13 +10,13 @@ format široke proge in vrstni red iz `../frnikole/`.
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (7 modulov, 1867 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (7 modulov, 1872 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs dirka`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
 |---|---|---|---|
 | `bots.js` | 72 | boti. Krmili jih autopilot Hrčkove krogle (../krogla/autopilot.js → pilot), ki dobi eno premično točko poti: tarča teče pred botom po njegovi … | `BOT_LEVELS`, `botName`, `alongRoute`, `botInput` |
-| `game.js` | 1063 | meni, lobby, potek igre (odštevanje, dirka, med dirkami, konec), mreža, HUD, zvok, nagrade. | — |
+| `game.js` | 1068 | meni, lobby, potek igre (odštevanje, dirka, med dirkami, konec), mreža, HUD, zvok, nagrade. | — |
 | `logic.js` | 120 | nastavitve, izbira prog, startna mreža, točke turnirja, XP, dosežki, napisi (čista logika, brez DOM-a). | `POINTS`, `SERIES_RACES`, `MODES`, `DEFAULT_CFG`, `sanitizeCfg`, `pickTracks` … (+8) |
 | `net.js` | 92 | omrežni sloj (čista logika, brez DOM-a) nad ../rusilec/net.js. | `NET`, `posHz`, `packCars`, `unpackCars`, `Remote`, `applyCar` … (+1) |
 | `race.js` | 287 | simulacija dirke (čista logika, brez DOM-a). | `RACE`, `createRace`, `progress`, `standings`, `stepRace`, `dropCar` … (+9) |
@@ -44,7 +44,7 @@ Vhod je relativen na kamero. Kamera se obrača s progo; v »Ta naprava« je tudi
 - **💥 Trki:** krogle se odbijajo in izrivajo. Vse simulira host, gostje svojo kroglo napovedujejo.
 - **⚡ Sunek** (izklopljen): pospešek v smeri vhoda, ohlajanje 4 s.
 - **Proge:** ena, naključna ali **turnir** treh (točke 10-8-6-5-4-3-2-1; vodilni naslednjič začne zadnji). Krožna proga: 1 ali 2 kroga.
-- **Boti:** 0–7, Lahek / Srednji / Težek; vsak ima svojo linijo. Vadba z boti (ali sam proti uri) je v meniju.
+- **Boti:** 0–7, Lahek / Srednji / Težek; vsak ima svojo linijo. Trening z boti (ali sam proti uri) je v meniju.
 - Startna mreža 2 × 4. Padec ali R → zadnja lastna kontrolna točka, ura teče naprej.
 - Po prvem v cilju imajo ostali še **30 s**, nato odloči napredek. Ko so v cilju vsi ljudje, se na bote čaka le 3 s.
 - Čas v cilju upošteva delček koraka. Razlika pod 0,05 s med prvima = **foto finiš**.

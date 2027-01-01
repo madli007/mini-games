@@ -1,19 +1,20 @@
 /* =====================================================================
-   Arkana — ui/menu.js: glavni meni (vhod v deželo): pokrajina dneva, ploščice »Igraj« in »Zbirka«, pomoč in nastavitve.
+   Arkana — ui/menu.js: glavni meni (vhod v deželo): pokrajina dneva, gumb »Igraj«, ploščice načinov in zbirke, pomoč in nastavitve.
    Samo HTML iz podanih podatkov; klike (data-go) obravnava game.js → menu(). Slike so iste kot na kartah in v kampanji;
    brez njih (napaka nalaganja, »Ilustracije: klasične«) ostane SVG karte oziroma barvni preliv.
    ===================================================================== */
 import { plural } from '../../../shared/util.js';
+import { igrajHtml } from '../../../shared/meni.js';
 import { REGIONS } from '../campaign/data.js';
 import { artImgHTML, cardHTML, esc, CARD } from './card.js';
 import { regionUrl } from './campaign.js';
 
 /** Glavna dejanja in zbirka: ključ (data-go) → naslov in karta za ozadje ploščice. */
 export const PLAY = [
-  { go: 'camp', icon: '🗺', name: 'Kampanja', art: 'zmaj-smarne-gore' },
-  { go: 'online', icon: '🤝', name: 'Dvoboj s prijatelji', art: 'kresna-noc' },
-  { go: 'train', icon: '⚔', name: 'Trening', art: 'pesoglavec' },
-  { go: 'puzzle', icon: '🧩', name: 'Uganka dneva', art: 'speci-kralj' },
+  { go: 'puzzle', icon: '📅', name: 'Dnevni izziv', art: 'speci-kralj' },
+  { go: 'camp', icon: '🗺️', name: 'Kampanja', art: 'zmaj-smarne-gore' },
+  { go: 'online', icon: '🤝', name: 'S prijatelji', art: 'kresna-noc' },
+  { go: 'train', icon: '💪', name: 'Trening', art: 'pesoglavec' },
 ];
 export const COLLECT = [
   { go: 'packs', icon: '🎴', name: 'Paketki', art: 'skratov-zaklad', y: 85 },
@@ -51,8 +52,9 @@ export function menuHTML(m) {
       <div class="ak-land__txt"><h1>Arkana</h1><p>Karte iz slovenskih pripovedk. Prikliči bitja, nastavi zanke in premagaj nasprotnika.</p><small>${R.icon} ${esc(R.name)}</small></div>
       <div class="ak-land__cards" aria-hidden="true">${HERO_CARDS.filter(id => CARD[id]).map(id => `<div>${cardHTML(CARD[id], { size: 'm' })}</div>`).join('')}</div>
     </header>
-    ${m.saved ? `<div class="ak-prompt"><p>Imaš nedokončan dvoboj (${esc(m.saved)}).</p><button class="mg-btn mg-btn--green mg-btn--small" data-go="resume">▶ Nadaljuj</button><button class="mg-btn mg-btn--danger mg-btn--small" data-go="drop">Predaj</button></div>` : ''}
-    <h2 class="ak-sec">Igraj</h2>
+    ${m.saved ? igrajHtml({ ime: 'Nadaljuj', opis: `Nedokončan dvoboj: ${m.saved}`, podatki: { go: 'resume' } }) + '<div class="ak-predaja"><button class="mg-btn mg-btn--ghost mg-btn--small" data-go="drop">Predaj ta dvoboj</button></div>'
+      : m.off.includes('camp') ? igrajHtml({ opis: 'Dvoboj proti računalniku', podatki: { go: 'train' } }) : igrajHtml({ opis: 'Kampanja: premagaj nasprotnike in zbiraj karte', podatki: { go: 'camp' } })}
+    <h2 class="ak-sec">Drugi načini</h2>
     <div class="ak-tiles ak-tiles--play">${PLAY.map(t => tile(t, m, 'ak-tile--big')).join('')}</div>
     <h2 class="ak-sec">Zbirka</h2>
     <div class="ak-tiles">${COLLECT.map(t => tile(t, m, '')).join('')}</div>

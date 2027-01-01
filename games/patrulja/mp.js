@@ -123,7 +123,7 @@ function settingsForm(el, kind) {
   const cur = room.settings?.level ?? 1;
   const opts = LEVELS.map(L => `<option value="${L.n}" ${L.n > reach ? 'disabled' : ''} ${L.n === cur ? 'selected' : ''}>${kind === 'coop' ? 'Od nivoja ' : ''}${L.n}. ${esc(L.name)}${L.boss ? ' (šef)' : ''}${L.n > reach ? ' 🔒' : ''}</option>`).join('');
   el.innerHTML = `<label class="mg-field"><span class="mg-label">${kind === 'coop' ? 'Kampanja (odklenjeni nivoji hosta)' : 'Nivo (vsi isti seed)'}</span>
-    <select class="mg-select" id="mpLevel"><option value="0" ${cur === 0 ? 'selected' : ''}>Dnevni nivo</option>${opts}</select></label>`;
+    <select class="mg-select" id="mpLevel"><option value="0" ${cur === 0 ? 'selected' : ''}>Dnevni izziv</option>${opts}</select></label>`;
   return () => {
     const level = +el.querySelector('#mpLevel').value || 0;
     const ids = room.seatPlayers().map(p => p.id);   // naprave (TV) niso igralci
@@ -314,7 +314,7 @@ function tvView(kind, roster, status, st, allDone, title = '📺 Patruljna tekma
       const lead = standings(roster, status)[0];
       el.innerHTML = `<section class="mg-card mg-stack pt-tv">
         <h2 class="mg-title" style="margin:0">${title}</h2>
-        <div class="mg-muted">${st.level ? 'Nivo ' + st.level + '. ' + esc(LEVELS[st.level - 1]?.name) : 'Dnevni nivo'} · koda sobe <b>${esc(room?.code)}</b></div>
+        <div class="mg-muted">${st.level ? 'Nivo ' + st.level + '. ' + esc(LEVELS[st.level - 1]?.name) : 'Dnevni izziv'} · koda sobe <b>${esc(room?.code)}</b></div>
         ${lead ? `<div class="pt-tv__lead">Vodi: ${ui.who(lead)} <b>${env.fmt(lead.sc || 0)}</b></div>` : ''}
         ${boardHtml(kind, roster, status, true)}
       </section>`;

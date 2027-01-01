@@ -6,7 +6,7 @@ Navdih je Hamsterball (Raptisoft, 2004), imena, proge, grafika in zvok pa so na�
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (37 modulov, 12216 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (37 modulov, 12222 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs krogla`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -25,7 +25,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (37 modulov, 12216 vrstic). Preberi to
 | `editor/track.js` | 144 | »želvica« za gradnjo prog (brez DOM-a in Node odvisnosti). | `D4`, `RAMP_UP`, `RAMP_DOWN`, `CONV`, `BACK`, `Track` … (+1) |
 | `editor/view2d.js` | 445 | 2D tloris proge (canvas). | `heightColor`, `View2D`, `drawThumb` |
 | `editor.js` | 1286 | urejevalnik prog. 2D tloris s plastmi (ploščice, višine, objekti, pot autopilota, lastnosti), 3D predogled, testna vožnja, autopilot, osnutki, … | — |
-| `game.js` | 1644 | meni, načini (turnirji/pokali iz levels/cups.json, na čas, zrcalni turnir, tedenski pokal, dnevni izziv), stanja igre (odštevanje, igra, pavza, … | — |
+| `game.js` | 1650 | meni, načini (turnirji/pokali iz levels/cups.json, na čas, zrcalni turnir, tedenski pokal, dnevni izziv), stanja igre (odštevanje, igra, pavza, … | — |
 | `ghost.js` | 118 | zapis, stiskanje in predvajanje voženj. | `RATE`, `VERSION`, `Recorder`, `quantize`, `encode`, `decode` … (+2) |
 | `glasba.js` | 10 | katera skladba igra na progi (velja tudi za Hrčkovo dirko in Rušilca). | `SKLADBE`, `skladbaZa` |
 | `input.js` | 150 | tipkovnica, miška (palica proti kazalcu), virtualna palica na dotik in nagib telefona. | `Input` |

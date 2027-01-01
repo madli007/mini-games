@@ -57,7 +57,7 @@ export function dailyLevel(seed) {
     if (i >= 0) { waves.splice(i, 1, { t: waves[i].t, w: 'kragulj' }); }
   }
   const lvl = {
-    n: 0, daily: key, name: 'Dnevni nivo', theme, length: DAILY.length, diff, boss: boss === 'kragulj' ? null : boss,
+    n: 0, daily: key, name: 'Dnevni izziv', theme, length: DAILY.length, diff, boss: boss === 'kragulj' ? null : boss,
     endKragulj: boss === 'kragulj', hpMul: DAILY.hpMul, badges: ['dbl', 'wing', 'fan'], waves,
   };
   // Kragulj kot končni šef: val tik pred koncem

@@ -1,5 +1,6 @@
 /* OPTIKOVA HIŠA — menu.js: začetni zaslon (nadaljuj, sobe, pravila, nastavitve) in okno ob koncu sobe. */
 import { ui } from '../../../shared/hub.js';
+import { postaviMeni } from '../../../shared/meni.js';
 import { chapterPic, endPic } from '../art/pictures.js';
 import { CAMPAIGN, ROOMS, chapterOf, unlocked } from '../rooms/index.js';
 import { SHARDS, countShards, isWhole } from '../rooms/shards.js';
@@ -51,10 +52,10 @@ function frameCard({ rooms, shards }) {
 
 const days = n => `${n} ${n % 100 === 1 ? 'dan' : n % 100 === 2 ? 'dneva' : n % 100 === 3 || n % 100 === 4 ? 'dnevi' : 'dni'}`;
 /** Kartica »Podstrešje«: današnja soba, svoj čas, niz dni in čas do nove. */
-function dailyCard({ name, run, result, streak, left, board }, first) {
-  return `<section class="mg-card oh-daily"><h2>Podstrešje${streak ? ` <small>Niz: ${days(streak)}</small>` : ''}</h2>
+function dailyCard({ name, run, result, streak, left, board }) {
+  return `<section class="mg-card oh-daily" id="pDnevni" hidden><h2>Podstrešje${streak ? ` <small>Niz: ${days(streak)}</small>` : ''}</h2>
     <p>Danes: <b>${ui.esc(name.toLowerCase())}</b>. ${result ? `Tvoj čas je <b>${mmss(result.ms)}</b>${result.hints ? ` (namigi: ${result.hints})` : ''}.` : 'Vsak dan druga soba, za vse enaka. Šteje prvi poskus, vsak namig doda minuto.'}</p>
-    <button class="mg-btn ${result || first ? '' : 'mg-btn--primary'}" data-do="daily">${result ? 'Še enkrat, brez zapisa' : run ? `Nadaljuj · ${mmss(run.ms + hintCount(run.state) * HINT_MS)}` : 'Odpri podstrešje'}</button>
+    <button class="mg-btn ${result ? '' : 'mg-btn--green'}" data-do="daily">${result ? 'Ponovi za trening' : run ? `Nadaljuj · ${mmss(run.ms + hintCount(run.state) * HINT_MS)}` : 'Začni dnevni izziv'}</button>
     <p class="oh-next">Nova soba čez <span data-left>${hhmm(left)}</span></p>
     ${board ? '<details class="oh-board"><summary>Lestvica</summary><div data-board></div></details>' : ''}</section>`;
 }
@@ -93,17 +94,17 @@ export function drawMenu(el, { progress, run, test, settings, guest = false, dai
   };
   el.innerHTML = `
     <section class="mg-card mg-card--glow mg-cover oh-hero"><div><h1 class="mg-title">Optikova hiša</h1>
-      <p>Stari optik Vid je izginil in za sabo zaklenil hišo. Ostala so štiri stekla in vsako pokaže isto sobo drugače.</p></div>
-      ${run ? `<button class="mg-btn mg-btn--primary mg-btn--big" data-do="resume">Nadaljuj: ${ui.esc(ROOMS[run.room].name)} · ${mmss(run.ms)}</button>` : go ? `<button class="mg-btn mg-btn--primary mg-btn--big" data-room="${go.id}">Začni: ${ui.esc(go.name)}</button>` : ''}</section>
-    ${daily.open ? dailyCard(daily, !!(run || go)) : ''}
+      <p>Stari optik Vid je izginil in za sabo zaklenil hišo. Ostala so štiri stekla in vsako pokaže isto sobo drugače.</p></div></section>
+    <div id="nacini"></div>
+    ${daily.open ? dailyCard(daily) : ''}
     ${back ? `<section class="oh-house oh-1974" aria-label="Prerez hiše leta 1974">${ROOF74}${CAMPAIGN.map((r, i) => (i < TODAY ? '' : cell(r, i))).join('')}</section>` : ''}
     <section class="oh-house" aria-label="Prerez hiše">${ROOF(daily.open)}${CAMPAIGN.slice(0, TODAY).map(cell).join('')}<div class="oh-ground"><small>Klet · z jedilnim dvigalom</small></div></section>
     ${last ? `<section class="mg-card"><h2>Zadnja izbira</h2><p>Vrni se za Vidovo mizo in izberi drugače. Soba ostane rešena.</p><button class="mg-btn" data-do="last">Odpri zadnjo izbiro</button></section>` : ''}
     ${frame}
     ${extra.length ? `<section class="mg-card"><h2>Preizkusne sobe</h2><ul class="oh-rooms">${extra.map(r => row(r, null)).join('')}</ul></section>` : ''}
-    <section class="mg-card oh-coop"><h2>Skupaj, 2–4 igralci</h2><p>Vsak na svoji napravi, stekla so razdeljena: kar vidiš ti, drugi ne vidijo. Povejte si, kaj je v sobi.</p>
+    <section class="mg-card oh-coop" id="pPrijatelji" hidden><p>Vsak na svoji napravi, stekla so razdeljena: kar vidiš ti, drugi ne vidijo. Povejte si, kaj je v sobi.</p>
       ${guest ? '<p><b>Gost lahko igra samo sam; za skupno sobo potrebuješ vzdevek.</b></p>' : ''}
-      <button class="mg-btn mg-btn--primary" data-do="create">Ustvari sobo</button>
+      <button class="mg-btn mg-btn--green" data-do="create">Ustvari sobo</button>
       <form id="join"><input class="mg-input mg-input--code" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="KODA" aria-label="Koda sobe"><button class="mg-btn">Pridruži se</button></form></section>
     <section class="mg-card"><h2>Kako se igra</h2><ul class="oh-rules">
       <li>Sobo vrtiš s potegom, z dvema prstoma jo približaš. Dotik predmeta ga pokaže od blizu.</li>
@@ -119,6 +120,14 @@ export function drawMenu(el, { progress, run, test, settings, guest = false, dai
       <label class="mg-check"><input type="checkbox" data-set="musicTeam" ${settings.musicTeam ? 'checked' : ''}> Glasba in ambient tudi v skupni igri</label>
       <label class="oh-vol">Glasnost glasbe <input type="range" min="0" max="100" step="5" data-set="musicVol" value="${Math.round(settings.musicVol * 100)}"></label>
       <label class="mg-check"><input type="checkbox" data-set="calm" ${settings.calm ? 'checked' : ''}> Manj gibanja</label></section>`;
+  postaviMeni(el.querySelector('#nacini'), {
+    igraj: run ? { ime: 'Nadaljuj', opis: `${ROOMS[run.room].name} · ${mmss(run.ms)}`, podatki: { do: 'resume' } }
+      : go ? { opis: `Soba: ${go.name}`, podatki: { room: go.id } } : daily.open ? { opis: 'Današnja soba na podstrešju', podatki: { do: 'daily' } } : null,
+    nacini: [
+      daily.open && { nacin: 'dnevni', opis: 'Podstrešje: vsak dan druga soba, za vse enaka.', panel: '#pDnevni', stanje: daily.result ? `danes ${mmss(daily.result.ms)}` : daily.run ? 'v teku' : 'prvi poskus šteje', novo: !daily.result },
+      { nacin: 'prijatelji', opis: '2–4 igralci, vsak vidi skozi drugo steklo.', panel: '#pPrijatelji' },
+    ],
+  });
 }
 
 /** Konec sobe; vrne 'next' | 'again' | 'shuffle' | 'last' | null (na začetek). all = rešene sobe kampanje za povzetek ob koncu, replay = ponovljena zadnja izbira, mixed = premešane šifre, shards = pobrani drobci. */

@@ -473,7 +473,7 @@ const fmtN = n => String(n);
 function drawOverlay(ctx, s, L, f, o) {
   const blink = o.reduced || (f >> 4) & 1;
   if (s.phase === 'intro') {
-    const title = L.daily ? 'DNEVNI NIVO' : `NIVO ${L.n}`;
+    const title = L.daily ? 'DNEVNI IZZIV' : `NIVO ${L.n}`;
     if (s.round > 1) drawText(ctx, `${s.round}. KROG`, W / 2, 66, blink ? C.orange : C.yellow, { align: 'center', shadow: C.black });
     drawText(ctx, title, W / 2, 80, C.yellow, { align: 'center', shadow: C.black });
     drawText(ctx, (L.daily ? THEMES[L.theme] : L.name).toUpperCase(), W / 2, 94, C.white, { align: 'center', shadow: C.black });
@@ -529,7 +529,7 @@ function drawTally(ctx, s, f, o) {
   rect(ctx, C.black, 4, 26, W - 8, 16 + rows.length * 12 + 8);
   rect(ctx, C.blue, 4, 26, W - 8, 1);
   const L = levelDef(s);
-  drawText(ctx, L.daily ? 'DNEVNI NIVO' : `PRISTANEK · NIVO ${L.n}`, W / 2, 30, C.yellow, { align: 'center' });
+  drawText(ctx, L.daily ? 'DNEVNI IZZIV' : `PRISTANEK · NIVO ${L.n}`, W / 2, 30, C.yellow, { align: 'center' });
   rows.forEach((r, i) => {
     const tt = t - i * step;
     if (tt < 0) return;

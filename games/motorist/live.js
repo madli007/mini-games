@@ -263,7 +263,7 @@ const trackCache = new Map();
 async function trackOf(ref) {
   if (!ref) return null;
   if (ref.k === 'o') return G.trackById(ref.id) || null;
-  if (ref.k === 'd') return { ...DY.dailyTrack(ref.day, G.POOL, G.TRACKS.filter(t => t.set >= 1 && t.set <= 2)), name: 'Dnevna proga' };
+  if (ref.k === 'd') return { ...DY.dailyTrack(ref.day, G.POOL, G.TRACKS.filter(t => t.set >= 1 && t.set <= 2)), name: 'Dnevni izziv' };
   if (ref.k === 'c') {
     const key = ref.id + ':' + (ref.data || '').length;
     if (trackCache.has(key)) return trackCache.get(key);

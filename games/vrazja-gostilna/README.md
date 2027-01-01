@@ -6,7 +6,7 @@ Stanje: v živo, dvanajst mini iger (faza 10), v partiji se nobena ne ponovi; sl
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (56 modulov, 5028 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (56 modulov, 5036 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs vrazja-gostilna`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -35,7 +35,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (56 modulov, 5028 vrstic). Preberi to,
 | `engine/vrata.js` | 37 | »Kdo je še notri?« (štetje): prihodi in odhodi iz semena, točkovanje in boti. | `LEVELS`, `DOORS`, `visitsOf`, `countPoints`, `botCount` |
 | `engine/vrc.js` | 44 | »Grabi vrč!« (blef): vsak na skrivaj izbere vrč, kdor je edini, dobi njegovo vrednost. | `GRABS`, `mugsFor`, `grabTimes`, `grabPoints`, `grabMix`, `botGrab` |
 | `engine/zamasek.js` | 146 | fizika mini igre »Zamašek v gol« (ekipi vrčkov zbijata velik zamašek v gol na drugi strani mize), boti in posnetki. | `H`, `HELP`, `createZamasek`, `powerOf`, `kick`, `stepZamasek` … (+14) |
-| `game.js` | 238 | meni, potek solo partije (človek in 1–7 botov), vstop v sobo, vaja mini iger, pravila in konec. | — |
+| `game.js` | 246 | meni, potek solo partije (človek in 1–7 botov), vstop v sobo, vaja mini iger, pravila in konec. | — |
 | `mini/cekin.js` | 66 | »Cekin na tarčo« — trikrat zadrsaj cekin proti sredini mize; štejejo vsi, ki na koncu ležijo na tarči. | — |
 | `mini/frame.js` | 165 | okvir mini iger: razlaga in »Pripravljen«, igra, mesta; sledi stopnjam iz net/mini.js. | `GAMES`, `scoresHTML`, `headHTML`, `miniNote`, `showMini`, `runMini` |
 | `mini/klop.js` | 79 | »Potegni klop!« — ekipi vlečeta klop; tapni, ko se krog zapre. | — |
@@ -68,7 +68,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (56 modulov, 5028 vrstic). Preberi to,
 | `view/tv.js` | 52 | samo za TV: besedilo ob potezi, podelitev od zadnjega do prvega z najboljšimi trenutki, gumbi le ob premiku miške. | `turnText`, `podium`, `mouseButtons` |
 | `view/util.js` | 47 | barve sedežev, slovenske oblike, čakanje, ki ga prekine izhod iz igre, in zanka sličic. | `esc`, `COLORS`, `letter`, `plural`, `coin`, `Quit` … (+4) |
 
-**Podatki:** `zvok/` (2 JSON).
+**Podatki:** `zvok/` (3 JSON).
 **Testi:** `tests/vrazja-gostilna-igre.js`, `tests/vrazja-gostilna-igre2.js`, `tests/vrazja-gostilna-igre3.js`, `tests/vrazja-gostilna-mini.js`, `tests/vrazja-gostilna-nagrade.js`, `tests/vrazja-gostilna-net.js`, `tests/vrazja-gostilna-pult.js`, `tests/vrazja-gostilna-tv.js`, `tests/vrazja-gostilna-zvok.js`, `tests/vrazja-gostilna.js` (`node tests/run-node.mjs vrazja-gostilna`).
 **Orodja:** `tools/vrazja-gostilna-ping.mjs`, `tools/vrazja-gostilna-sim.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->

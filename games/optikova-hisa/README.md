@@ -86,7 +86,7 @@ Trgovina (šest predmetov `optikova-hisa-drzalo-*`) je vpisana v pravo bazo; nal
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (99 modulov, 9391 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (99 modulov, 9400 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs optikova-hisa`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -131,7 +131,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (99 modulov, 9391 vrstic). Preberi to,
 | `rooms/vzorec.js` | 44 | najmanjša soba za preizkus motorja: stikala in mesta, dve uganki hkrati, leča kot predmet v sobi. | — |
 | `ui/crew.js` | 68 | co-op vmesnik: soigralci in pri čem so, kratka obvestila, predlog menjave leč. | `COLORS`, `createCrew` |
 | `ui/hud.js` | 97 | vmesnik med igro: izbirnik leč, gumbi ključavnic, inventar, sporočila, beležka, namigi. | `createHud` |
-| `ui/menu.js` | 143 | začetni zaslon (nadaljuj, sobe, pravila, nastavitve) in okno ob koncu sobe. | `mmss`, `hhmm`, `starsHTML`, `totals`, `lensIntro`, `dailyModal` … (+2) |
+| `ui/menu.js` | 152 | začetni zaslon (nadaljuj, sobe, pravila, nastavitve) in okno ob koncu sobe. | `mmss`, `hhmm`, `starsHTML`, `totals`, `lensIntro`, `dailyModal` … (+2) |
 | `ui/notes.js` | 66 | beležka s slikami pogledov (največ 8), odpre se tudi ob ključavnici. | `loadNotes`, `saveNotes`, `createNotes` |
 | `view/animals.js` | 91 | silhuete živali na 100 × 100. Ista risba je na tipkah sefa (UV) in na slikah (preteklost). | `animalCanvas` |
 | `view/camera.js` | 93 | vrtenje makete, približevanje in prelet k pogledu od blizu. | `createCamera` |

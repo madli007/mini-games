@@ -117,9 +117,10 @@ async function refreshLeaders() {
 /* ------------------------------------------------------------ obvestilo v meniju */
 
 /** Obvestilo za meni (odprta postaja, na kateri še nisem skočil) ali null. */
+/** Kratko stanje pokala za meni (besedilo), če igralca kaj čaka. */
 async function notice() {
   const season = curSeason();
-  if (season < SE.FIRST_SEASON) return { html: `🌍 <b>Svetovni pokal</b> se začne 1. decembra — vsak mesec nova sezona z ~10 postajami. <button class="mg-btn mg-btn--small mg-btn--cyan" data-cup>Poglej →</button>` };
+  if (season < SE.FIRST_SEASON) return 'Začne se 1. decembra';
   const cal = cupCalendar(season);
   const ev = SE.currentEvent(cal, now());
   if (!ev) return null;
@@ -127,8 +128,8 @@ async function notice() {
   const ms = myStatus(rows, ev);
   const def = defOf(ev.venue);
   if (!def) return null;
-  if (ms.can === 1) return { html: `🌍 <b>${esc(evName(ev, def))}</b> je odprta — še nisi skočil 1. serije (do ${dayFmt(ev.closes - 1)}). <button class="mg-btn mg-btn--small mg-btn--cyan" data-cup>Skoči →</button>` };
-  if (ms.can === 2) return { html: `🌍 <b>${esc(evName(ev, def))}</b>: 2. serija je odprta — uvrstil si se! <button class="mg-btn mg-btn--small mg-btn--pink" data-cup>Skoči →</button>` };
+  if (ms.can === 1) return `${evName(ev, def)}: skoči 1. serijo do ${dayFmt(ev.closes - 1)}`;
+  if (ms.can === 2) return `${evName(ev, def)}: uvrščen v 2. serijo, skoči`;
   return null;
 }
 

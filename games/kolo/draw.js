@@ -434,7 +434,7 @@ function drawIntro(ctx, s, f) {
   if (respawn) {
     box(ctx, 90, 70, 140, 30);
     center(ctx, s.boss ? bossLabel(s) + ' ČAKA!' : s.mode === 'moderna' ? 'KONTROLNA TOČKA' : 'ŠE ENKRAT!', 76, C.yellow);
-    center(ctx, s.inf ? (s.mode === 'moderna' ? `PADCI: ${s.falls}` : 'VADBA') : `ŽIVLJENJA: ${s.lives}`, 88, C.white);
+    center(ctx, s.inf ? (s.mode === 'moderna' ? `PADCI: ${s.falls}` : 'TRENING') : `ŽIVLJENJA: ${s.lives}`, 88, C.white);
     return;
   }
   box(ctx, 40, 60, 240, 54);

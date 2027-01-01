@@ -41,7 +41,7 @@ export function overlay(ctx, s, v, o, X, Y, f) {
     const k = Math.min(1, s.pt / 12), w = Math.max(220, textWidth(L.name, 2) + 24);
     panel(ctx, W / 2 - w / 2, 62, w, Math.max(2, Math.round(62 * k)));
     if (k === 1) {
-      mid(ctx, L.bonus ? 'BONUS SOBA' : L.daily ? 'DNEVNI NIVO' : `${s.round === 2 ? 'DRUGI LOV · ' : ''}SKLOP ${L.world} · NIVO ${L.n}`, 69, s.round === 2 ? P.red : P.orange);
+      mid(ctx, L.bonus ? 'BONUS SOBA' : L.daily ? 'DNEVNI IZZIV' : `${s.round === 2 ? 'DRUGI LOV · ' : ''}SKLOP ${L.world} · NIVO ${L.n}`, 69, s.round === 2 ? P.red : P.orange);
       mid(ctx, L.name, 83, P.yellow, { scale: 2, shadow: P.redD });
       mid(ctx, L.bonus ? 'LOVI, KAR PADA! 30 SEKUND' : `VAS POTREBUJE ${L.quota} HRANE`, 108, P.white);
     }

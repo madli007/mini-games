@@ -243,5 +243,5 @@ async function importDialog() {
 
 export function initCareer(engine) {
   E = engine;
-  return { open };
+  return { open, stanje: () => { const st = load(); return st ? `Nadaljuj: sezona ${st.seasonNo}` : 'Še ni začeta'; } };
 }

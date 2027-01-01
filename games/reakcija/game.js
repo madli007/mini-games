@@ -3,6 +3,7 @@
    profil, XP, dosežki, dnevni seed, lestvice, sobe, realtime, prenos hosta.
    ===================================================================== */
 import { hub, ui } from '../../shared/hub.js';
+import { postaviMeni } from '../../shared/meni.js';
 import {
   SOLO_ROUNDS, PENALTY_MS, TIMEOUT_MS, dailyDelays, average, soloXp, mpXp, roundWinner, standings,
 } from './logic.js';
@@ -37,6 +38,10 @@ async function showMenu() {
   refreshMenu();
 }
 
+postaviMeni($('#nacini'), {
+  igraj: { id: 'btnSolo', opis: 'Dnevni izziv: 10 krogov, danes enakih za vse', klik: () => playSolo(), pod: '#myBest' },
+  nacini: [{ nacin: 'prijatelji', opis: 'Dvoboj 2–10 igralcev, kdo je najhitrejši?', panel: '#pPrijatelji' }],
+});
 async function refreshMenu() {
   const seed = hub.dailySeed();
   const [today, ever] = await Promise.all([hub.getMyBest({ seed }), hub.getMyBest()]);
@@ -454,7 +459,6 @@ async function showFinal({ standings: st, names, players }) {
 async function main() {
   await hub.init({ gameId: GAME, scoreOrder: 'asc' });
   ui.header({ title: 'Reakcija' });
-  $('#btnSolo').addEventListener('click', playSolo);
   $('#btnCreate').addEventListener('click', createRoom);
   $('#joinCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); });
   $('#joinForm').addEventListener('submit', e => { e.preventDefault(); joinRoom($('#joinCode').value); });

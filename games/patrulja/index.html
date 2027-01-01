@@ -23,31 +23,23 @@
           nivoju pristani na nosilki.</p>
       </div>
 
-      <div class="pt-modes">
-        <div class="mg-card mg-stack pt-mode">
-          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Kampanja</h2><span class="mg-badge" id="campBest"></span></div>
-          <p class="mg-muted mg-small" style="margin:0">Šestnajst nivojev zapored (po 16. sledi <b>2. krog</b>: hitreje, gosteje, točke ×2), 3 letala, brez nadaljevanja. Dodatno letalo pri 20.000 in nato vsakih 50.000 točk.</p>
-          <div class="mg-small mg-muted" id="campFar"></div>
-          <div class="mg-small" id="campRep"></div>
-          <button class="mg-btn mg-btn--cyan mg-btn--big mg-btn--block" id="btnCamp">Vzlet</button>
-          <button class="mg-btn mg-btn--ghost mg-btn--block" id="btnCont">Nadaljuj od nivoja 1</button>
-        </div>
-        <div class="mg-card mg-stack pt-mode">
-          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Dnevni nivo</h2><span class="mg-badge mg-badge--yellow" id="dailyState"></span></div>
-          <p class="mg-muted mg-small" style="margin:0">Vsi imajo danes <b>isti nivo</b> (~90 s in šef). Na lestvico šteje <b>prvi poskus</b> — velja na vseh napravah.</p>
-          <div class="mg-small" id="dailyInfo"></div>
-          <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnDaily">Dnevni nivo</button>
-        </div>
-        <div class="mg-card mg-stack pt-mode">
-          <h2 class="mg-title" style="margin:0">Vadba</h2>
-          <p class="mg-muted mg-small" style="margin:0">Katerikoli odklenjen nivo. Brez lestvice in kovancev.</p>
-          <select class="mg-select" id="prLevel" aria-label="Nivo"></select>
-          <label class="mg-check"><input type="checkbox" id="prInf"> <span>Neskončni salti</span></label>
-          <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnPractice">Vadi</button>
-        </div>
+      <div id="nacini"></div>
+      <div class="mg-small mg-muted" id="igrajPod"><span id="campFar"></span> <span id="campRep"></span></div>
+      <div class="mg-card mg-stack pt-mode mg-nacin__panel" id="pDnevni" hidden>
+        <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Dnevni izziv</h2><span class="mg-badge mg-badge--yellow" id="dailyState"></span></div>
+        <p class="mg-muted mg-small" style="margin:0">Vsi imajo danes <b>isti nivo</b> (~90 s in šef). Na lestvico šteje <b>prvi poskus</b> — velja na vseh napravah.</p>
+        <div class="mg-small" id="dailyInfo"></div>
+        <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnDaily">Začni dnevni izziv</button>
+      </div>
+      <div class="mg-card mg-stack pt-mode mg-nacin__panel" id="pTrening" hidden>
+        <h2 class="mg-title" style="margin:0">Trening</h2>
+        <p class="mg-muted mg-small" style="margin:0">Katerikoli odklenjen nivo. Brez lestvice in kovancev.</p>
+        <select class="mg-select" id="prLevel" aria-label="Nivo"></select>
+        <label class="mg-check"><input type="checkbox" id="prInf"> <span>Neskončni salti</span></label>
+        <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnPractice">Začni trening</button>
       </div>
 
-      <div class="mg-card mg-stack pt-mpcard">
+      <div class="mg-card mg-stack pt-mpcard mg-nacin__panel" id="pSkupaj" hidden>
         <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Skupaj v živo</h2><span class="mg-badge mg-badge--pink">2–10 igralcev</span></div>
         <div class="pt-mpbtns">
           <button class="mg-btn mg-btn--cyan mg-btn--block" id="btnCoop">🛩️🛩️ Co-op (2)<small>skupaj proti armadi</small></button>

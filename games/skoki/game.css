@@ -441,14 +441,11 @@ body.sk-match #btnPause { display: none; }
 .sk-sel__recs b { font-size: 18px; }
 .sk-sel__recs .rec b { color: var(--mg-yellow); }
 .sk-sel__recs .real { color: rgba(255, 255, 255, .6); font-size: 13px; }
-.sk-sel__btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.sk-sel__btns .mg-btn { min-height: 58px; font-size: 19px; }
-.sk-sel__btns small { font-size: 13px; opacity: .8; margin-left: 4px; }
-@media (max-width: 520px) { .sk-sel__btns { grid-template-columns: 1fr; } .sk-sel { padding: 14px 14px 12px; } }
-.sk-sel__more { margin-top: 10px; }
-.sk-sel__more summary { cursor: pointer; color: rgba(255, 255, 255, .85); font-size: 14px; font-weight: 600; padding: 4px 0; list-style-position: inside; }
+@media (max-width: 520px) { .sk-sel { padding: 14px 14px 12px; } }
+.sk-sel__more summary { cursor: pointer; color: var(--mg-dim); font-size: 14px; font-weight: 600; padding: 4px 0; list-style-position: inside; }
 .sk-sel__set { margin-top: 8px; padding: 12px; border-radius: 12px; background: rgba(0, 0, 0, .28); }
 .sk-sel__set .sk-row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.sk-picker { margin-bottom: 14px; padding: 12px; border-radius: 12px; background: rgba(0, 0, 0, .28); }
 .sk-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .sk-tab { font: inherit; font-weight: 700; font-size: 15px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--mg-line); background: transparent;
   color: var(--mg-dim); cursor: pointer; touch-action: manipulation; }
@@ -461,19 +458,11 @@ body.sk-match #btnPause { display: none; }
 .sk-tile .kh { font-size: 12.5px; color: rgba(255, 255, 255, .8); font-weight: 600; }
 .sk-tile[aria-pressed="true"] { border: 2px solid var(--mg-yellow); box-shadow: 0 0 0 3px rgba(255, 210, 63, .25); }
 .sk-tile.locked { filter: grayscale(.7) brightness(.7); }
-.sk-modesrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.sk-modesrow .mg-btn { min-height: 48px; }
-@media (max-width: 760px) { .sk-modesrow { grid-template-columns: 1fr 1fr; } }
 .sk-bottom .sk-panel > * + * { margin-top: 14px; }
 
 /* ===================================================================== */
 /*  3. faza: svetovni pokal, kariera, turneja, oprema                     */
 /* ===================================================================== */
-.sk-modesrow--big { grid-template-columns: repeat(2, 1fr); }
-.sk-modesrow--big .mg-btn { min-height: 58px; font-size: 17px; }
-.sk-cupnote { padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(77, 225, 255, .45); background: linear-gradient(90deg, rgba(77, 225, 255, .16), rgba(77, 225, 255, .04));
-  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; animation: sk-slide .35s ease-out; }
-.sk-cupnote .mg-btn { margin-left: auto; }
 .sk-yellow { display: inline-block; filter: drop-shadow(0 0 4px rgba(255, 212, 0, .8)); }
 .sk-mside__tour { font-size: 12px; font-weight: 700; color: var(--mg-yellow); padding: 2px 4px 4px; letter-spacing: .02em; }
 
@@ -546,7 +535,6 @@ body.sk-match #btnPause { display: none; }
 }
 @media (max-width: 420px) {
   .sk-cupcards { grid-template-columns: 1fr 1fr; }
-  .sk-modesrow--big .mg-btn { font-size: 15px; }
 }
 .sk-series { grid-column: 1 / -1; display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255, 210, 63, .4); background: rgba(255, 210, 63, .06); }
 .sk-series__quick { display: flex; flex-wrap: wrap; gap: 6px; }

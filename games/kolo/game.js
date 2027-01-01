@@ -4,6 +4,7 @@
    hub.saveGhost), retro predvajalnik posnetkov z lestvice, ?replay=zadnji|dnevni|<koda>, ?demo=1, ?debug=1.
    ===================================================================== */
 import { hub, ui } from '../../shared/hub.js';
+import { postaviMeni } from '../../shared/meni.js';
 import * as S from '../../shared/storage.js';
 import { applyCrt, loadingStripes, reducedMotion } from '../../shared/retro/crt.js';
 import { play } from './engine.js';
@@ -53,7 +54,7 @@ async function unlock(k) {
   if (a) await hub.unlock(k, { title: a.title, icon: a.icon });
 }
 
-const LABELS = { pot: 'Pot', nadaljuj: 'Nadaljuj', moderna: 'Moderna vožnja', dnevna: 'Dnevna proga', vadba: 'Vadba', dirka: 'Dirka v živo' };
+const LABELS = { pot: 'Pot', nadaljuj: 'Nadaljuj', moderna: 'Moderna vožnja', dnevna: 'Dnevni izziv', vadba: 'Trening', dirka: 'Dirka v živo' };
 const msShow = v => fmtTime(v);
 const farText = v => { const r = Math.floor(v / 100), n = v % 100; return `${r}. krog · svet ${worldOf(n)} · odsek ${n}`; };
 
@@ -68,10 +69,21 @@ function animateTitle() {
 
 const secOptions = (reach, sel, mark = true) => SECTIONS.map(S2 => `${(S2.n - 1) % 6 === 0 ? `<optgroup label="Svet ${worldOf(S2.n)}: ${WORLD_NAMES[worldOf(S2.n) - 1].toLowerCase()}">` : ''}<option value="${S2.n}" ${S2.n > reach ? 'disabled' : ''} ${S2.n === sel ? 'selected' : ''}>${S2.n}. ${S2.name}${S2.boss ? ' (šef)' : ''}${S2.n > reach ? ' 🔒' : mark && get('ghost' + S2.n, null) ? ' 👻' : ''}</option>${S2.n % 6 === 0 ? '</optgroup>' : ''}`).join('');
 
+const meni = postaviMeni($('#nacini'), {
+  igraj: { id: 'btnPot', opis: '', klik: () => { A.sfx('click'); playPot(); }, pod: '#farInfo' },
+  nacini: [
+    { nacin: 'dnevni', opis: 'Vsi imajo danes isto progo, približno 3 minute.', panel: '#pDnevni' },
+    { nacin: 'nadaljuj', ime: 'Nadaljuj od odseka', opis: 'Od odklenjenega odseka naprej, ne šteje na lestvico.', panel: '#pNadaljuj' },
+    { nacin: 'poseben', id: 'btnModern', ikona: '⏱️', ime: 'Moderna vožnja', opis: 'Neskončno življenj, meri se čas vseh 18 odsekov. Napaka: 3 s kazni.', klik: () => { A.sfx('click'); playModern(); } },
+    { nacin: 'prijatelji', opis: 'Dirka v živo, 2–10 igralcev na isti progi.', panel: '#pDirka' },
+    { nacin: 'trening', opis: 'Katerikoli odklenjen odsek, tudi počasneje. Ne šteje na lestvico.', panel: '#pTrening' },
+  ],
+});
 async function renderMenu() {
   const reach = get('reach', 1), best = get('best', 0), modern = get('modern', null), far = get('far', null);
-  $('#potBest').textContent = best ? `rekord ${fmt(best)}` : '';
-  $('#modernBest').textContent = modern ? fmtTime(framesToMs(modern.t)) : '';
+  meni.igraj({ opis: `18 odsekov v treh svetovih, 3 življenja${best ? ` · rekord ${fmt(best)}` : ''}` });
+  meni.stanje('btnModern', modern ? `najboljši čas ${fmtTime(framesToMs(modern.t))}` : '');
+  meni.stanje('nadaljuj', reach > 1 ? `odklenjenih ${Math.min(reach, NSEC)} od ${NSEC} odsekov` : 'najprej končaj 1. odsek');
   $('#contSec').innerHTML = secOptions(reach, Math.min(reach, NSEC), false);
   $('#btnCont').disabled = reach <= 1;
   $('#btnCont').textContent = reach > 1 ? 'Nadaljuj od izbranega odseka' : 'Nadaljuj (najprej končaj 1. odsek)';
@@ -79,7 +91,8 @@ async function renderMenu() {
   const day = hub.dailySeed(), d = get('daily', null);
   const played = d && d.day === day;
   $('#dailyState').textContent = played ? (d.done ? `danes ${fmt(d.score)}` : 'poskus porabljen') : 'prvi poskus šteje';
-  $('#btnDaily').textContent = played ? 'Vadi dnevno progo' : 'Dnevna proga';
+  meni.stanje('dnevni', $('#dailyState').textContent, !played);
+  $('#btnDaily').textContent = played ? 'Ponovi za trening' : 'Začni dnevni izziv';
   const rep = get('dayrep', null);
   $('#dailyInfo').innerHTML = rep?.rep ? `<a href="?replay=dnevni${hub.offline ? '&offline=1' : ''}">▶ Posnetek dnevnega teka (${fmt(rep.score)} točk, ${rep.day})</a>` : '';
   $('#prSec').innerHTML = secOptions(reach, Math.min(reach, NSEC));
@@ -127,7 +140,7 @@ async function boardRow(row, tab) {
   if (!data) return ui.toast(`${row.nickname || 'Igralec'} za to progo nima objavljenega posnetka.`, { icon: '👻' });
   const acts = [{ label: 'Predvajaj', value: 'play', kind: 'primary' }];
   if (m && row.user_id !== hub.userId) acts.unshift({ label: 'Izberi za ghosta', value: 'pick' });
-  const v = await ui.modal({ title: `Posnetek: ${ui.esc(row.nickname || '')}`, html: `<p>${m ? `Odsek ${m[1]}` : 'Dnevna proga'} · ${m ? fmtTime(g.time_ms) : fmt(g.time_ms) + ' točk'}</p>`, actions: acts });
+  const v = await ui.modal({ title: `Posnetek: ${ui.esc(row.nickname || '')}`, html: `<p>${m ? `Odsek ${m[1]}` : 'Dnevni izziv'} · ${m ? fmtTime(g.time_ms) : fmt(g.time_ms) + ' točk'}</p>`, actions: acts });
   if (v === 'pick') { opt.picks[m[1]] = { user_id: row.user_id, nickname: row.nickname || '?' }; opt.ghostBoard = true; saveOpt(); renderMenu(); ui.toast('Ghost izbran za odsek ' + m[1] + '.', { icon: '👻' }); return; }
   if (v !== 'play') return;
   await watchRecording(data, { name: row.nickname || '?', skin: skinOf(row.equipped) });
@@ -230,7 +243,7 @@ async function start(mode, o = {}) {
   showScreen('play');
   document.body.classList.add('kl-playing');
   scrollTo(0, 0);
-  $('#modeLbl').textContent = o.recording ? 'Posnetek · ' + o.recording : o.replay ? 'Posnetek' : o.bot ? 'Demo' : o.debug ? 'Debug · ' + LABELS[mode] : LABELS[mode] + (mode === 'nadaljuj' ? ` od ${o.start}` : '') + (o.dailyRetry ? ' (vadba)' : '');
+  $('#modeLbl').textContent = o.recording ? 'Posnetek · ' + o.recording : o.replay ? 'Posnetek' : o.bot ? 'Demo' : o.debug ? 'Debug · ' + LABELS[mode] : LABELS[mode] + (mode === 'nadaljuj' ? ` od ${o.start}` : '') + (o.dailyRetry ? ' (trening)' : '');
   $('#repCtl').classList.toggle('mg-hidden', !o.replay && !o.bot);
   $('#btnSkipBoss').classList.toggle('mg-hidden', !o.replay || !runSections(mode, o.start || 1, String(o.seed ?? ''), o.scope).some(x => x.boss));
   $('#klStrip').classList.toggle('mg-hidden', !o.race);
@@ -399,10 +412,10 @@ async function finishRun(mode, res, ctx) {
   let xp = 0, extra = '';
   const beats = countBeats(live.beats || []);
   if (mode === 'vadba') {
-    extra = '<p class="mg-center mg-small mg-muted">Vadba: brez lestvice in kovancev (najboljši čas in ghost odseka se vseeno shranita).</p>';
+    extra = '<p class="mg-center mg-small mg-muted">Trening: brez lestvice in kovancev (najboljši čas in ghost odseka se vseeno shranita).</p>';
     if (beats) ({ granted: xp } = await hub.awardXp(xpFor({ sections: 0, ghostBeats: beats }) - 10, 'kamnito kolo: premagan ghost'));
   } else if (mode === 'dnevna' && !ctx.first) {
-    extra = '<p class="mg-center mg-small mg-muted">Danes si dnevno progo že odpeljal — ta poskus je bil vadba (ne šteje za lestvico).</p>';
+    extra = '<p class="mg-center mg-small mg-muted">Danes si dnevno progo že odpeljal — ta poskus je bil trening (ne šteje za lestvico).</p>';
   } else {
     const daily = mode === 'dnevna';
     const won = daily ? s.won : sum.sectionsDone >= 1;
@@ -451,7 +464,7 @@ async function finishRun(mode, res, ctx) {
     extra += `<p class="mg-center">👻 Premagal si ghosta prijatelja (${beats}×, +${10 * beats} XP).</p>`;
     hub.reportEvent('kolo:ghost-beat', 1, { times: beats }).catch(() => {});
   }
-  const title = mode === 'vadba' ? 'Vadba' : mode === 'dnevna' ? 'Dnevna proga' : sum.endings > 0 ? 'Žar je spet doma — Pot je prevožena!' : s.won ? (mode === 'moderna' ? 'Moderna vožnja končana!' : 'Proga prevožena!') : 'Konec vožnje';
+  const title = mode === 'vadba' ? 'Trening' : mode === 'dnevna' ? 'Dnevni izziv' : sum.endings > 0 ? 'Žar je spet doma — Pot je prevožena!' : s.won ? (mode === 'moderna' ? 'Moderna vožnja končana!' : 'Proga prevožena!') : 'Konec vožnje';
   const v = await ui.results([{ ...(hub.profile || {}), id: hub.userId, score, scoreText: mode === 'moderna' && s.won ? fmtTime(framesToMs(sum.frames)) : fmt(score) + ' točk', xp }], {
     title, again: 'Še enkrat', extraHtml: resultsHtml(sum, extra),
   });
@@ -523,9 +536,7 @@ async function playDebug(o) {
 }
 
 /* ------------------------------------------------------------ dogodki */
-$('#btnPot').addEventListener('click', () => { A.sfx('click'); playPot(); });
 $('#btnCont').addEventListener('click', () => { A.sfx('click'); playContinue(); });
-$('#btnModern').addEventListener('click', () => { A.sfx('click'); playModern(); });
 $('#btnDaily').addEventListener('click', () => { A.sfx('click'); playDaily(); });
 $('#btnPractice').addEventListener('click', () => {
   const n = +$('#prSec').value || 1;

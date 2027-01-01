@@ -87,7 +87,7 @@ export function dailyLevel(seed) {
     { t: D.giantFrom, n: 0, every: D.giantEvery, until: 80, grow: 0, giant: 1, hp: D.giantHp },
   ];
   return {
-    id: 'dnevni', name: 'Dnevni nivo', set: 'dnevni', theme, length, width, time: B.lane.time,
+    id: 'dnevni', name: 'Dnevni izziv', set: 'dnevni', theme, length, width, time: B.lane.time,
     towerHp: D.towerHp, hint: '', gates, obstacles, turrets, waves, stars: D.stars.slice(),
   };
 }

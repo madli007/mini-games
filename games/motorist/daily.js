@@ -34,7 +34,7 @@ const PARTS = [
 /** Gradnja proge iz semena (za orodje: vrne Builder z namigi). */
 export function buildFromSeed(seed) {
   const r = rng('motorist:proga:' + seed), theme = r.pick(THEMES);
-  const b = new Builder({ id: 'dnevna', name: 'Dnevna proga', set: 0, theme, desc: 'Nova proga vsak dan. Šteje prvi poskus.' });
+  const b = new Builder({ id: 'dnevna', name: 'Dnevni izziv', set: 0, theme, desc: 'Nova proga vsak dan. Šteje prvi poskus.' });
   const pool = PARTS.filter(p => !p.themes || p.themes.includes(theme));
   let bag = [];
   b.flat(12);

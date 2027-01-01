@@ -13,9 +13,6 @@
   background: rgba(77, 212, 255, .12); border: 2px solid var(--uu);
   box-shadow: 0 0 24px var(--uu-glow);
 }
-.uu-modes { display: grid; gap: var(--mg-s4); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-.uu-mode { --mg-accent: var(--uu); }
-.uu-mode--daily { --mg-accent: var(--mg-green); }
 .uu-seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid var(--mg-line); }
 .uu-seg__b {
   flex: 1; min-height: 40px; border: 0; border-radius: 10px; cursor: pointer;

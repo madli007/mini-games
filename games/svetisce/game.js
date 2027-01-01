@@ -1,8 +1,9 @@
 /* =====================================================================
-   POT V SVETIŠČE — vstop: hub, meni, načini (Pustolovščina, Dnevni pohod, Vadba), nagrade, posnetek,
+   POT V SVETIŠČE — vstop: hub, meni, načini (Pustolovščina, Dnevni izziv, Trening), nagrade, posnetek,
    ?debug=1 (drsniki), ?demo=1 (bot igra), ?replay=zadnji|dnevni|<koda> (predvajanje posnetka).
    ===================================================================== */
 import { hub, ui } from '../../shared/hub.js';
+import { postaviMeni } from '../../shared/meni.js';
 import * as S from '../../shared/storage.js';
 import { play } from './engine.js';
 import { createInput } from './input.js';
@@ -64,15 +65,23 @@ function animateTitle() {
   tick();
 }
 
+const meni = postaviMeni($('#nacini'), {
+  igraj: { id: 'btnAdv', opis: '', klik: () => { A.sfx('click'); playAdventure(); } },
+  nacini: [
+    { nacin: 'dnevni', opis: 'Vsi imajo danes iste pasti in ritme.', panel: '#pDnevni' },
+    { nacin: 'trening', opis: 'Katerakoli že dosežena preizkušnja. Ne šteje na lestvico.', panel: '#pTrening' },
+  ],
+});
 async function renderMenu() {
   prenesiOpravljene();
   const open = unlocked(), maxRound = get('round', 1), best = get('best', 0);
-  $('#advBest').textContent = best ? `rekord ${fmt(best)}` : '';
+  meni.igraj({ opis: `Sedem preizkušenj na krog, 3 življenja${best ? ` · rekord ${fmt(best)}` : ''}` });
   // dnevni pohod
   const day = hub.dailySeed(), d = get('daily', null);
   const playedToday = d && d.day === day;
   $('#dailyState').textContent = playedToday ? (d.done ? `danes ${fmt(d.score)}` : 'poskus porabljen') : 'prvi poskus šteje';
-  $('#btnDaily').textContent = playedToday ? 'Vadi dnevni pohod' : 'Dnevni pohod';
+  meni.stanje('dnevni', $('#dailyState').textContent, !playedToday);
+  $('#btnDaily').textContent = playedToday ? 'Ponovi za trening' : 'Začni dnevni izziv';
   const rep = get('replay', null);
   $('#dailyInfo').innerHTML = rep?.rep ? `<a href="?replay=dnevni${hub.offline ? '&offline=1' : ''}">▶ Posnetek najboljšega pohoda (${fmt(rep.score)} točk, ${rep.day})</a>` : '';
   // vadba: dosežene preizkušnje in krogi
@@ -94,7 +103,7 @@ let boardView = null;
 function renderBoard() {
   boardView = ui.leaderboard($('#board'), {
     title: 'Lestvica',
-    tabs: [{ label: 'Dnevni pohod', seed: hub.dailySeed(), period: 'today' }, { label: 'Pustolovščina', seed: 'pustolovscina', period: 'all' }],
+    tabs: [{ label: 'Dnevni izziv', seed: hub.dailySeed(), period: 'today' }, { label: 'Pustolovščina', seed: 'pustolovscina', period: 'all' }],
     format: s => fmt(s) + ' točk',
   });
 }
@@ -136,8 +145,8 @@ async function start(mode, o = {}) {
   $('#play').classList.remove('mg-hidden');
   document.body.classList.add('sv-playing');
   scrollTo(0, 0);
-  const labels = { adventure: 'Pustolovščina', daily: 'Dnevni pohod', practice: 'Vadba' };
-  $('#modeLbl').textContent = o.replay ? 'Posnetek' : o.bot ? 'Demo' : o.debug ? 'Debug · ' + labels[mode] : labels[mode] + (o.dailyRetry ? ' (vadba)' : '');
+  const labels = { adventure: 'Pustolovščina', daily: 'Dnevni izziv', practice: 'Trening' };
+  $('#modeLbl').textContent = o.replay ? 'Posnetek' : o.bot ? 'Demo' : o.debug ? 'Debug · ' + labels[mode] : labels[mode] + (o.dailyRetry ? ' (trening)' : '');
   applyCrt($('#stage'), opt);
   $('#btnMute').textContent = opt.sound ? '🔊' : '🔇';
   fit();
@@ -239,9 +248,9 @@ async function finishRun(mode, res, ctx) {
       set('practice', [...done, k]);
       ({ granted: xp } = await hub.awardXp(10, 'pot v svetišče: vadba'));
       extra = '<p class="mg-center mg-small">Prvič opravljeno na tej hitrosti: +10 XP.</p>';
-    } else extra = '<p class="mg-center mg-small mg-muted">Vadba: brez lestvice in kovancev.</p>';
+    } else extra = '<p class="mg-center mg-small mg-muted">Trening: brez lestvice in kovancev.</p>';
   } else if (mode === 'daily' && !ctx.first) {
-    extra = '<p class="mg-center mg-small mg-muted">Danes si dnevni pohod že odigral — ta poskus je bil vadba (ne šteje za lestvico).</p>';
+    extra = '<p class="mg-center mg-small mg-muted">Danes si dnevni pohod že odigral — ta poskus je bil trening (ne šteje za lestvico).</p>';
   } else {
     counted = true;
     const daily = mode === 'daily';
@@ -274,7 +283,7 @@ async function finishRun(mode, res, ctx) {
       } catch { /* brez lestvice */ }
     }
   }
-  const title = mode === 'practice' ? (r.won ? 'Vadba: opravljeno' : 'Vadba') : mode === 'daily' ? 'Dnevni pohod' : 'Konec pustolovščine';
+  const title = mode === 'practice' ? (r.won ? 'Trening: opravljeno' : 'Trening') : mode === 'daily' ? 'Dnevni izziv' : 'Konec pustolovščine';
   const v = await ui.results([{ ...(hub.profile || {}), id: hub.userId, score, scoreText: fmt(score) + ' točk', xp }], {
     title, again: 'Še enkrat', extraHtml: resultsHtml(r, extra + (counted ? '' : '')),
   });
@@ -321,7 +330,6 @@ async function playDebug(o) {
 }
 
 /* ------------------------------------------------------------ dogodki */
-$('#btnAdv').addEventListener('click', () => { A.sfx('click'); playAdventure(); });
 $('#btnDaily').addEventListener('click', () => { A.sfx('click'); playDaily(); });
 $('#btnPractice').addEventListener('click', () => {
   const t = +$('#prTrial').value || 0, rr = +$('#prRound').value || 1;

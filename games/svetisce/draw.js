@@ -64,7 +64,7 @@ function hud(ctx, r, o) {
   drawText(ctx, 'KROG ' + r.round, 160, 1, C.yellow, { align: 'center' });
   const lives = r.mode === 'practice' ? 0 : r.lives;
   for (let i = 0; i < Math.min(lives, 9); i++) drawText(ctx, '*', 312 - i * 9, 1, C.red);
-  if (r.mode === 'practice') drawText(ctx, 'VADBA', 318, 1, C.lgreen, { align: 'right' });
+  if (r.mode === 'practice') drawText(ctx, 'TRENING', 318, 1, C.lgreen, { align: 'right' });
   const mod = TRIALS[r.ti];
   drawText(ctx, r.single ? mod.name : `${r.pos + 1}/${r.order.length} ${mod.name}`, 2, 8, C.lgrey);
   // bakla: trak gori od desne proti levi
@@ -102,7 +102,7 @@ export function drawFrame(ctx, r, o = {}) {
     const n = r.attempt ? PH.introRetry : PH.intro;
     if (r.pt < n - 10 || o.reduced || (r.pt >> 2) & 1) {
       box(ctx, 70, 44);
-      drawText(ctx, r.attempt ? 'ŠE ENKRAT!' : r.single ? 'VADBA' : `PREIZKUŠNJA ${r.pos + 1}`, 160, 78, C.yellow, { align: 'center' });
+      drawText(ctx, r.attempt ? 'ŠE ENKRAT!' : r.single ? 'TRENING' : `PREIZKUŠNJA ${r.pos + 1}`, 160, 78, C.yellow, { align: 'center' });
       drawText(ctx, mod.name, 160, 92, C.white, { align: 'center' });
       if (r.pos === 0 && !r.attempt && r.mode !== 'practice') drawText(ctx, `KROG ${r.round}`, 160, 102, C.lgreen, { align: 'center' });
     }

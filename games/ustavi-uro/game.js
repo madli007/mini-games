@@ -4,6 +4,7 @@
    Čas: samo performance.now() / event.timeStamp od izrisa »Start!«.
    ===================================================================== */
 import { hub, ui } from '../../shared/hub.js';
+import { postaviMeni } from '../../shared/meni.js';
 import * as S from '../../shared/storage.js';
 import * as U from './logic.js';
 import * as A from './audio.js';
@@ -73,9 +74,9 @@ async function dailyPlayed(seed) {
 
 function renderDiff() {
   $('#diffSeg').innerHTML = U.DIFFS.map(d => `<button type="button" role="radio" class="uu-seg__b" aria-checked="${d.id === diff}" data-d="${d.id}">${esc(d.name)}</button>`).join('');
-  $('#diffDesc').textContent = U.diffById(diff).desc;
   const b = freeBest(diff);
-  $('#freeBest').textContent = b != null ? `Rekord ${U.fmtMs(b)}` : 'Brez rekorda';
+  $('#diffDesc').textContent = U.diffById(diff).desc;
+  meni.igraj({ opis: `5 krogov, težavnost ${U.diffById(diff).name.toLowerCase()}${b != null ? ` · rekord ${U.fmtMs(b)}` : ''}` });
 }
 
 async function showMenu() {
@@ -83,6 +84,13 @@ async function showMenu() {
   refreshMenu();
 }
 
+const meni = postaviMeni($('#nacini'), {
+  igraj: { id: 'btnFree', klik: () => playSolo('free'), nastavitve: { ime: 'Težavnost', panel: '#pProsta' } },
+  nacini: [
+    { nacin: 'dnevni', opis: 'Danes isti cilji in posebnost za vse.', panel: '#pDnevni' },
+    { nacin: 'prijatelji', opis: 'Dvoboj ali izpadanje, 2–10 igralcev.', panel: '#pPrijatelji' },
+  ],
+});
 async function refreshMenu() {
   renderDiff();
   const seed = hub.dailySeed();
@@ -93,8 +101,8 @@ async function refreshMenu() {
   const ic = U.innerClock(innerHist());
   $('#innerClock').innerHTML = ic != null ? `Tvoja notranja ura: sekunda traja <b>${ic.toFixed(2).replace('.', ',')} s</b>` : 'Notranja ura: odigraj kroge na slepo.';
   const [today, ever, played] = await Promise.all([hub.getMyBest({ seed }), hub.getMyBest(), dailyPlayed(seed)]);
-  $('#dailyState').textContent = played ? 'Odigrano · vaja' : 'Prvi poskus šteje';
-  $('#btnDaily').textContent = played ? 'Vadi dnevni izziv' : 'Igraj dnevni izziv';
+  meni.stanje('dnevni', played ? `danes ${today != null ? U.fmtMs(today) : 'odigrano'}` : 'prvi poskus šteje', !played);
+  $('#btnDaily').textContent = played ? 'Ponovi za trening' : 'Začni dnevni izziv';
   $('#dailyBest').innerHTML = `<div><span class="mg-muted mg-small">Danes</span><b>${today != null ? U.fmtMs(today) : '—'}</b></div>
     <div><span class="mg-muted mg-small">Najboljši dnevni</span><b>${ever != null ? U.fmtMs(ever) : '—'}</b></div>
     <div><span class="mg-muted mg-small">Niz dni</span><b>${U.dayStreak(dailyDays(), seed)}</b></div>`;
@@ -1106,7 +1114,6 @@ async function main() {
     S.save(`${GAME}:diff`, diff);
     renderDiff();
   });
-  $('#btnFree').addEventListener('click', () => playSolo('free'));
   $('#btnDaily').addEventListener('click', () => playSolo('daily'));
   $('#optTick').addEventListener('change', e => A.setTickOn(e.target.checked));
   $('#btnCreate').addEventListener('click', createRoom);

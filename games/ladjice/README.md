@@ -8,7 +8,7 @@ Zvoki gumbov, odštevanja in začetka poteze so vedno iz kode. Novo ime v `SOUND
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (7 modulov, 3196 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (7 modulov, 3204 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs ladjice`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -18,7 +18,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (7 modulov, 3196 vrstic). Preberi to, 
 | `cloud.js` | 22 | napredek online (shared/progress.js → game_saves, slot »napredek«) ladjice:daily:<uid>:<seed> true dnevni izziv odigran (šteje prvi poskus) → ali … | `RULES`, `startCloud` |
 | `content.js` | 151 | — | `CAPTAINS`, `CAPTAIN_IDS`, `ITEMS`, `ITEM_IDS`, `MODIFIERS`, `MODIFIER_IDS` … (+7) |
 | `fx.js` | 211 | neon ocean (canvas), projektil po loku, pljusk, eksplozija, potop, tresenje, vibracija, SVG silhuete ladij; zvok je v audio.js. | `reduced`, `vibrate`, `startOcean`, `shipSvg`, `projectile`, `torpedoRun` … (+4) |
-| `game.js` | 1529 | UI, načini igre, multiplayer (host vodi igro). | — |
+| `game.js` | 1537 | UI, načini igre, multiplayer (host vodi igro). | — |
 | `logic.js` | 849 | čista logika pravil (brez DOM-a, testirana). | `MANA_MAX`, `MANA`, `INV_MAX`, `GHOST_EVERY`, `PLACE_SEC`, `TURN_SEC` … (+40) |
 
 **Podatki:** `zvok/` (3 JSON).

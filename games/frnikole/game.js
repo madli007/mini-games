@@ -6,6 +6,7 @@
    Razvoj: ?track=N (takoj proga N), ?fast=1 (dirka brez izrisa), ?q=low|…, ?dev=1.
    ===================================================================== */
 import { hub, ui } from '../../shared/hub.js';
+import { postaviMeni } from '../../shared/meni.js';
 import * as S from '../../shared/storage.js';
 import { STEP } from '../krogla/physics.js';
 import { QUALITY, QUALITY_ORDER, detectQuality } from '../krogla/render.js';
@@ -104,6 +105,26 @@ async function showMenu() {
         <h1 class="mg-title" style="margin:0">Dirka frnikol</h1>
         <p class="mg-muted" style="margin:0">Osem steklenih frnikol drvi po dolgi progi navzdol. Pred dirko staviš točke na zmagovalca,
           stopničke ali dvoboj, med dirko pa imaš <b>3 sunke</b>: porini svojo frnikolo naprej ali tujo vstran. Pet dirk na dan proti botom.</p>
+      </div>
+    </div>
+    <div id="nacini"></div>
+    <div class="mg-card mg-stack mg-nacin__panel" id="pBoti" hidden>
+      <label class="fr-row" style="gap:6px"><span class="mg-small mg-muted">Boti</span>
+        <select class="mg-select" id="mBots">${[3, 4, 5, 6, 7].map(n => `<option ${n === settings.bots ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    </div>
+    <div class="mg-card mg-stack mg-nacin__panel" id="pDnevni" hidden>
+      <p class="mg-muted" style="margin:0">Isti dan za vse: iste proge, frnikole, forma in boti. Razlikujejo te le stave in sunki.
+        <b>Šteje prvi poskus dneva</b>, ponovitve so trening.</p>
+      <button class="mg-btn mg-btn--green mg-btn--big" data-act="daily">${st.played ? 'Ponovi za trening' : 'Začni dnevni izziv'}</button>
+    </div>
+    <div class="fr-cards">
+      <div class="mg-card" id="board"></div>
+      <div class="mg-card">
+        <h2 class="mg-title">Dosežki</h2>
+        <div class="fr-ach" id="achList"></div>
+        <h2 class="mg-title" style="margin-top:14px">Proge</h2>
+        <div class="fr-tracks">${TRACKS.map(T => `<div><b>${esc(T.name)}</b><small>${esc(T.desc)} · ${Math.round(trackLength(T))} m</small></div>`).join('')}</div>
+        <h2 class="mg-title" style="margin-top:14px">Nastavitve in pomoč</h2>
         <div class="fr-row">
           <button class="mg-btn mg-btn--ghost mg-btn--small" data-act="help">Kako igrati</button>
           <a class="mg-btn mg-btn--ghost mg-btn--small" href="${hub.link('games/krogla/')}">🐹 Hrčkova krogla</a>
@@ -114,36 +135,14 @@ async function showMenu() {
           <label class="mg-check"><input type="checkbox" id="mGlasba" ${settings.glasba ? 'checked' : ''}> Glasba</label>
         </div>
       </div>
-    </div>
-    <div class="fr-cards">
-      <div class="mg-card">
-        <h2 class="mg-title">Dnevni izziv</h2>
-        <p class="mg-muted" style="margin:0">Isti dan za vse: iste proge, frnikole, forma in boti. Razlikujejo te le stave in sunki.
-          <b>Šteje prvi poskus dneva</b>, ponovitve so trening.</p>
-        <p style="margin:8px 0">${st.played ? `Danes: <b>${st.score != null ? fmt(st.score) + ' točk' : 'začeto'}</b> · naslednji poskusi so trening` : 'Danes še ni poskusa.'}</p>
-        <button class="mg-btn mg-btn--primary mg-btn--big" data-act="daily">${st.played ? 'Trening dneva' : 'Začni Dirkalni dan'}</button>
-      </div>
-      <div class="mg-card">
-        <h2 class="mg-title">Prosta igra</h2>
-        <p class="mg-muted" style="margin:0">Naključen dan, brez lestvice. Izberi število botov.</p>
-        <div class="fr-row" style="margin:8px 0">
-          <label class="fr-row" style="gap:6px"><span class="mg-small mg-muted">Boti</span>
-            <select class="mg-select" id="mBots">${[3, 4, 5, 6, 7].map(n => `<option ${n === settings.bots ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-        </div>
-        <button class="mg-btn mg-btn--cyan mg-btn--big" data-act="free">Prosta igra</button>
-      </div>
-    </div>
-    <div class="fr-cards">
-      <div class="mg-card" id="board"></div>
-      <div class="mg-card">
-        <h2 class="mg-title">Dosežki</h2>
-        <div class="fr-ach" id="achList"></div>
-        <h2 class="mg-title" style="margin-top:14px">Proge</h2>
-        <div class="fr-tracks">${TRACKS.map(T => `<div><b>${esc(T.name)}</b><small>${esc(T.desc)} · ${Math.round(trackLength(T))} m</small></div>`).join('')}</div>
-      </div>
     </div>`;
+  const opis = () => `5 dirk proti ${settings.bots} botom, stavi in porivaj`;
+  const meni = postaviMeni($('#nacini'), {
+    igraj: { id: 'btnFree', opis: opis(), klik: () => startDay('free'), nastavitve: { ime: 'Število botov', panel: '#pBoti' } },
+    nacini: [{ nacin: 'dnevni', opis: 'Iste proge, frnikole in boti za vse.', panel: '#pDnevni', stanje: st.played ? `danes ${st.score != null ? fmt(st.score) + ' točk' : 'začeto'}` : 'prvi poskus šteje', novo: !st.played }],
+  });
+  $('#mBots').onchange = e => { settings.bots = +e.target.value; saveSettings(); meni.igraj({ opis: opis() }); };
   el.querySelector('[data-act=daily]').onclick = () => startDay('daily');
-  el.querySelector('[data-act=free]').onclick = () => { settings.bots = +$('#mBots').value; saveSettings(); startDay('free'); };
   el.querySelector('[data-act=help]').onclick = helpModal;
   $('#mQ').onchange = e => { settings.quality = e.target.value; saveSettings(); if (renderer) { const q = qualityKey(); renderer.setQuality(q); } };
   $('#mSfx').onchange = e => { settings.sfx = e.target.checked; saveSettings(); audio.setSfx(settings.sfx); };

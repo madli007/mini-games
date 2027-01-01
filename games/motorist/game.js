@@ -5,6 +5,7 @@
    Povezave: ?custom=<podatki> (deljena proga) · ?community=1 (proge skupnosti) · ?seme=…&gv=… (naključna proga, generate.js)
    ===================================================================== */
 import { hub, ui, util } from '../../shared/hub.js';
+import { postaviMeni } from '../../shared/meni.js';
 import * as S from '../../shared/storage.js';
 import { detectQuality } from '../krogla/render.js';
 import { MAX_STEPS, PHYS_VERSION } from './config.js';
@@ -133,7 +134,7 @@ function showMenu(v = 'main', id) {
 }
 
 function mainHtml() {
-  const open = unlocked(), golds = TRACKS.filter(t => medals[t.id] === 3).length;
+  const open = unlocked();
   const card = t => {
     const locked = t.set && !open.has(t.set), m = medals[t.id] || 0, lk = lookOf(t);
     return `<button class="mo-track ${locked ? 'locked' : ''}" data-id="${t.id}" style="--c:${lk.edge}" ${locked ? 'aria-disabled="true"' : ''}>
@@ -142,25 +143,42 @@ function mainHtml() {
   };
   return `<div class="mo-hero mg-card mg-card--glow mg-cover"><div class="mo-hero__icon mg-cover__icon" aria-hidden="true">🏍️</div><div><h1 class="mg-title">Motorist</h1>
     <p class="mg-muted">Pripelji do cilja brez padca. Vsaka napaka doda 5 sekund.</p></div></div>
-  <div class="mo-row"><span class="mg-badge">🥇 ${golds} / ${TRACKS.filter(t => t.id !== DEV_ID).length}</span><button class="mg-btn mg-btn--small" data-act="settings">⚙️ Nastavitve</button><button class="mg-btn mg-btn--small" data-act="community">🌍 Proge skupnosti</button><a class="mg-btn mg-btn--small" href="${editorUrl()}">✏️ Urejevalnik</a></div>
-  <div class="mo-cards"><button class="mo-track" data-act="daily" style="--c:#ffd23f"><span class="mo-track__n">☀️ Vsak dan nova</span><b>Dnevna proga</b><span class="mo-track__t" id="cDaily"></span></button>
-    <button class="mo-track" data-act="week" style="--c:#4de1ff"><span class="mo-track__n">📅 Do nedelje</span><b>Proga tedna</b><span class="mo-track__t" id="cWeek"></span></button>
-    <button class="mo-track" data-act="cups" style="--c:#ff9f1c"><span class="mo-track__n">🏆 Več prog zapored</span><b>Turnirji</b><span class="mo-track__t">${cupSummary()}</span></button>
-    <button class="mo-track" data-act="live" style="--c:#39ff88"><span class="mo-track__n">👥 Do 10 igralcev</span><b>Dirka v živo</b><span class="mo-track__t">Soba s kodo, TV pogled</span></button>
-    <button class="mo-track" data-act="season" style="--c:#ff4fd8"><span class="mo-track__n">🏆 Mesečni pokal</span><b>Sezona</b><span class="mo-track__t" id="cSeason">${esc(seasonCard())}</span></button>
-    <button class="mo-track" data-act="random" style="--c:#b388ff"><span class="mo-track__n">🎲 Vsakič nova</span><b>Naključna proga</b><span class="mo-track__t">${esc(G.optsLabel(GU.loadOpts()))}</span></button></div>
+  <div id="nacini"></div>
+  <div class="mo-row"><button class="mg-btn mg-btn--small" data-act="settings">⚙️ Nastavitve</button></div>
+  <div class="mg-card mg-nacin__panel" id="pProge" hidden>
   ${SETS.map(s => {
     const ids = setIds(s.n), tot = total(s.n), from = s.after ?? s.n - 1, prev = SETS.find(q => q.n === from);
     const need = prev ? Math.max(0, R.UNLOCK_NEED - setIds(prev.n).filter(i => (medals[i] || 0) >= 1).length) : 0;
     return `<div class="mo-sethead"><h2>Sklop ${s.n}: ${esc(s.name)}</h2><span class="mg-muted">${open.has(s.n) ? (tot ? `Skupni čas ${R.fmt(tot)}` : `Prevoženih ${ids.filter(i => best[i]).length} od ${ids.length}`) : need ? `🔒 Manjka še bron na ${need} ${util.pluralWord(need, 'progi', 'progah', 'progah', 'progah')} sklopa ${from}` : `🔒 Najprej odkleni sklop ${from}`}</span></div>
       <div class="mo-tracks">${ids.map(i => card(trackById(i))).join('')}</div>`;
   }).join('')}
+  </div>
   ${DEBUG ? `<div class="mo-sethead"><h2>Razvoj</h2></div><div class="mo-tracks">${trackById(DEV_ID) ? card(trackById(DEV_ID)) : ''}</div>` : ''}
   <div class="mo-sethead"><h2>Lestvica sklopa</h2><span class="mg-muted">Vsota najboljših rezultatov vseh prog sklopa</span></div>
   <div class="mg-card" id="setBoard"></div>`;
 }
+/** Naslednja proga za »Igraj«: prva odprta brez medalje, nato prva brez zlata, sicer zadnja. */
+function naslednjaProga() {
+  const open = unlocked(), vse = SETS.flatMap(s => (open.has(s.n) ? setIds(s.n) : []));
+  return trackById(vse.find(i => !medals[i]) || vse.find(i => medals[i] < 3) || vse.at(-1));
+}
+let meni = null;
 function bindMain() {
-  const m = $('#menu');
+  const m = $('#menu'), t = naslednjaProga(), proge = TRACKS.filter(q => q.id !== DEV_ID), pojdi = (v, id) => () => { sound.play('click', 0.5); showMenu(v, id); };
+  meni = postaviMeni($('#nacini'), {
+    igraj: { id: 'btnIgraj', opis: `${t.name}, sklop ${t.set}${best[t.id] ? ` · tvoj čas ${R.fmt(best[t.id])}` : ', še ni prevožena'}`, klik: () => { sound.play('click', 0.5); startTrack(t.id); } },
+    nacini: [
+      { nacin: 'dnevni', opis: 'Vsak dan nova proga, enaka za vse.', klik: pojdi('daily') },
+      { nacin: 'tedenski', opis: 'Ena proga do nedelje, šteje najboljši čas.', klik: pojdi('week') },
+      { nacin: 'nivoji', ime: 'Izberi progo', opis: 'Vse proge po sklopih, medalje in ghosti.', panel: '#pProge', stanje: `🥇 ${proge.filter(q => medals[q.id] === 3).length} od ${proge.length}` },
+      { nacin: 'turnir', klik: pojdi('cups'), stanje: cupSummary() },
+      { nacin: 'pokal', ime: 'Sezona', opis: 'Mesečni pokal, vsak teden nove proge.', klik: pojdi('season'), stanje: seasonCard() },
+      { nacin: 'prijatelji', opis: 'Dirka v živo do 10 igralcev, soba s kodo.', klik: pojdi('live') },
+      { nacin: 'poseben', id: 'nakljucna', ikona: '🎲', ime: 'Naključna proga', opis: 'Vsakič nova, dolžino in težavnost izbereš.', stanje: G.optsLabel(GU.loadOpts()), klik: pojdi('random') },
+      { nacin: 'skupnost', klik: pojdi('community') },
+      { nacin: 'urejevalnik', klik: () => { location.href = editorUrl(); } },
+    ],
+  });
   m.onclick = e => {
     const c = e.target.closest('.mo-track'), a = e.target.closest('[data-act]')?.dataset.act;
     if (a) return showMenu(a);
@@ -714,12 +732,11 @@ function commTrack(row) {
 }
 
 async function fillCards() {
-  const d = dailyDays()[today()], el = $('#cDaily'), w = $('#cWeek');
-  const me = d > 0 ? 'Tvoj čas ' + R.fmt(d) : d === 0 ? 'Poskus je porabljen' : 'Prvi poskus šteje';
-  el.textContent = me;
-  hub.getLeaderboard({ seed: DY.dailySeedOf(today()), limit: 1 }).then(r => { if (r[0] && el.isConnected) el.textContent = `${me} · najboljši ${r[0].nickname} ${R.fmt(r[0].score)}`; }).catch(() => {});
-  w.textContent = '…';
-  try { const k = await getWeekly(), b = await hub.getMyBest({ seed: DY.weekSeed(k.week) }); if (w.isConnected) w.textContent = k.T.name + (b ? ' · tvoj čas ' + R.fmt(b) : ''); } catch { if (w.isConnected) w.textContent = 'Trenutno ni na voljo'; }
+  const d = dailyDays()[today()], m = meni;           // ob vrnitvi v meni nastane nov; star se ne dotika ničesar vidnega
+  const me = d > 0 ? 'tvoj čas ' + R.fmt(d) : d === 0 ? 'poskus je porabljen' : 'prvi poskus šteje', nov = d == null;
+  m.stanje('dnevni', me, nov);
+  hub.getLeaderboard({ seed: DY.dailySeedOf(today()), limit: 1 }).then(r => { if (r[0]) m.stanje('dnevni', `${me} · najboljši ${r[0].nickname} ${R.fmt(r[0].score)}`, nov); }).catch(() => {});
+  try { const k = await getWeekly(), b = await hub.getMyBest({ seed: DY.weekSeed(k.week) }); m.stanje('tedenski', k.T.name + (b ? ' · tvoj čas ' + R.fmt(b) : ''), !b); } catch { m.stanje('tedenski', 'trenutno ni na voljo'); }
 }
 /** Dosežki, ki jih vidimo šele kasneje: priljubljena proga in zmaga na progi prejšnjega tedna. */
 async function lateAch() {
@@ -743,7 +760,7 @@ let commTab = 'new', commDiff = 0;
 const VIEWS = {
   daily(m) {
     const day = today(), T = dailyNow(), d = dailyDays()[day], first = d === undefined, streak = DY.dailyStreak(dailyDays(), day);
-    m.innerHTML = `${backBtn()}<div class="mo-detail" style="margin-top:12px"><div class="mg-card">${info({ ...T, name: 'Dnevna proga' }, 'Ista proga za vse. Šteje prvi poskus, nato lahko treniraš.')}${medalRow(T)}
+    m.innerHTML = `${backBtn()}<div class="mo-detail" style="margin-top:12px"><div class="mg-card">${info({ ...T, name: 'Dnevni izziv' }, 'Ista proga za vse. Šteje prvi poskus, nato lahko treniraš.')}${medalRow(T)}
       <div>${d > 0 ? `Tvoj prvi poskus: <b>${R.fmt(d)}</b>` : first ? 'Danes še nisi vozil.' : 'Današnji poskus je končan brez časa.'}</div>${streak ? `<div>🔥 Niz: ${streak} ${util.pluralWord(streak, 'dan', 'dneva', 'dnevi', 'dni')}</div>` : ''}
       <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" data-act="ride">${first ? 'Vozi (šteje)!' : 'Trening'}</button></div><div class="mg-card" id="board"></div></div>`;
     m.onclick = e => { const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'main') showMenu(); if (a === 'ride') startRide(T, { kind: 'daily', day, first: dailyDays()[day] === undefined, back: ['daily'] }); };

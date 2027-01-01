@@ -3,6 +3,7 @@
    tedenski pokal, dnevni izziv), stanja igre (odštevanje, igra, pavza, povzetek, konec) in hub.
    ===================================================================== */
 import { hub, ui, util } from '../../shared/hub.js';
+import { postaviMeni } from '../../shared/meni.js';
 import * as S from '../../shared/storage.js';
 import { loadLevels, mirrorLevel, validateLevel } from './level.js';
 import * as CD from './editor/drafts.js';
@@ -182,7 +183,7 @@ function qualityPickHtml() {
     <h2 class="mg-title" style="margin:0">Izberi kakovost grafike</h2>
     <p class="mg-muted mg-small" style="margin:0">3D grafika se zažene šele po izbiri. Kasneje jo spremeniš v meniju (»Grafika«) ali v Nastavitvah.</p>
     <div class="kr-row">
-      <button class="mg-btn mg-btn--primary" data-act="qpick" data-q="auto">Samodejno (${QUALITY[rec].name.toLowerCase()})</button>
+      <button class="mg-btn mg-btn--cyan" data-act="qpick" data-q="auto">Samodejno (${QUALITY[rec].name.toLowerCase()})</button>
       ${QUALITY_ORDER.map(q => `<button class="mg-btn mg-btn--ghost" data-act="qpick" data-q="${q}" title="${desc[q] || ''}">${QUALITY[q].name}</button>`).join('')}
     </div>
     <p class="mg-small mg-muted" style="margin:0">Če se igra zatika, izberi <b>Nizko</b> — ozadje menija je takrat statično.</p>
@@ -235,7 +236,7 @@ function cupsCardHtml() {
       <span class="kr-cup__best" data-seed="${seed}">${allowed ? '—' : '<span class="mg-small mg-muted">ni na voljo</span>'}</span>
     </button>`;
   }).join('');
-  return `<div class="mg-card kr-cupcard">
+  return `<div class="mg-card mg-stack kr-cupcard mg-nacin__panel" id="pTurnirji" hidden>
     <div class="mg-row mg-row--between" style="flex-wrap:wrap;gap:8px"><h2 class="mg-title" style="margin:0">🏆 Turnirji</h2>
       <div class="mg-tabs kr-cupdiff" role="tablist" aria-label="Težavnost za prikaz rekordov">${R.DIFF_IDS.map(id => `<button class="mg-tab" role="tab" aria-selected="${id === diff}" data-act="cupdiff" data-diff="${id}">${R.DIFFS[id].name}</button>`).join('')}</div></div>
     <p class="mg-muted mg-small" style="margin:0">Proge zapored s prenosom časa. Točke: 1000 na progo + 20 na preostalo sekundo + 100 na zvezdico (× težavnost). Vsak pokal ima svojo lestvico.
@@ -281,58 +282,65 @@ async function cupDialog(id) {
   else if (v.startsWith('m:')) startCup(c.id, v.slice(2), { mirror: true });
 }
 
+/** Pokal za »Igraj«: zadnji igrani, za začetnika priporočeni, sicer Klasični turnir. */
+function glavniPokal() {
+  const odprt = c => c && !c.weekly && R.cupUnlocked(c, CUPS, myAch), zadnji = cupById(settings.lastCup);
+  if (odprt(zadnji)) return zadnji;
+  const nov = !CUPS.cups.some(c => R.cupDone(c, myAch));
+  return CUPS.cups.find(c => nov && c.recommended && odprt(c)) || CUPS.cups.find(odprt);
+}
+function postaviGlavni() {
+  const c = glavniPokal(), sv = cupSave(c), ls = cupLevelIds(c).map(lvl), zelena = R.DIFFS[settings.cupDiff] ? settings.cupDiff : 'normalna';
+  const diff = R.cupDiffs(c).includes(zelena) ? zelena : 'normalna', d = dailyInfo();
+  const imam = LEVELS.filter(L => best[mkey(L.id, false)] != null), zlato = imam.filter(L => R.medalFor(L, best[mkey(L.id, false)] / 1000) === 'gold').length;
+  const zvok = fn => () => { audio.play('click'); fn(); };
+  postaviMeni($('#nacini'), {
+    igraj: sv ? { id: 'btnIgraj', ime: 'Nadaljuj', opis: `${c.name}, proga ${sv.idx + 1} od ${ls.length}, ${R.DIFFS[sv.diff]?.name.toLowerCase()}`, klik: zvok(() => resumeCup(c)) }
+      : { id: 'btnIgraj', opis: `${c.name}: ${ls.length} prog zapored, ${fmtDur(ls.reduce((a, L) => a + (L.dev?.time || 30), 0))}, ${R.DIFFS[diff].name.toLowerCase()}`, klik: zvok(() => startCup(c.id, diff)) },
+    nacini: [
+      { nacin: 'dnevni', opis: 'Danes iste proge in posebnost za vse.', panel: '#pDnevni', stanje: d.official ? 'prvi poskus šteje' : 'danes odigrano', novo: d.official },
+      { nacin: 'turnir', ime: 'Vsi turnirji', opis: 'Drug pokal ali težavnost, tudi tedenski pokal.', panel: '#pTurnirji' },
+      { nacin: 'poseben', id: 'naCas', ikona: '⏱️', ime: 'Ena proga na čas', opis: 'Izberi progo in lovi medaljo ali ghosta.', stanje: `prevoženih ${imam.length} od ${LEVELS.length}${zlato ? ` · 🥇 ${zlato}` : ''}`, klik: zvok(() => showMenu('trial')) },
+      { nacin: 'poseben', id: 'nakljucna', ikona: '🎲', ime: 'Naključna proga', opis: 'Vsakič nova, zagotovo prevozna.', klik: zvok(() => quickRandom()) },
+      { nacin: 'skupnost', klik: zvok(() => showMenu('community')) },
+      { nacin: 'urejevalnik', ime: 'Moje proge', opis: 'Nariši svojo progo, jo preizkusi in deli.', stanje: CD.readyDrafts().length ? `pripravljenih ${CD.readyDrafts().length}` : '', klik: zvok(() => showMenu('custom')) },
+    ],
+  });
+}
+
 function mainHtml() {
   const d = dailyInfo();
   const names = d.pick.levels.map(id => LEVELS.find(L => L.id === id)?.name).join(' · ');
   return `
   <div class="mg-stack">
-    ${settings.qPicked ? '' : qualityPickHtml()}
     <div class="mg-card mg-card--glow mg-cover kr-hero">
       <div class="kr-hero__icon mg-cover__icon" aria-hidden="true">🐹</div>
       <div class="mg-stack" style="gap:6px">
         <h1 class="mg-title" style="margin:0">Hrčkova krogla</h1>
         <p class="mg-muted" style="margin:0">Kotali hrčka v stekleni krogli po zračnih progah do cilja. <b>Življenj ni</b> — igra se na uro,
           preostali čas se prenese v naslednjo progo.</p>
-        <div class="kr-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-act="help">Kako igrati</button>
-          <button class="mg-btn mg-btn--ghost mg-btn--small" data-act="settings">⚙️ Nastavitve</button>
-          <button class="mg-btn mg-btn--ghost mg-btn--small" data-act="boards">🏆 Lestvice</button>
-          <a class="mg-btn mg-btn--pink mg-btn--small" href="${hub.link('games/rusilec/')}">💥 Rušilec (party)</a>
-          <a class="mg-btn mg-btn--cyan mg-btn--small" href="${hub.link('games/dirka/')}">🏁 Hrčkova dirka</a>
-          <a class="mg-btn mg-btn--ghost mg-btn--small" href="${hub.link('games/frnikole/')}">🔮 Dirka frnikol</a>
-          <label class="kr-row" style="gap:6px"><span class="mg-small mg-muted">Grafika</span>
-            <select class="mg-select" id="mQ" aria-label="Kakovost grafike">${qualityOptions(settings.quality)}</select></label></div>
       </div>
     </div>
-    <div class="kr-cards">
-      ${cupsCardHtml()}
-      <div class="mg-card">
-        <h2 class="mg-title">Na čas</h2>
-        <p class="mg-muted" style="margin:0">Posamezne proge brez ure. Bron, srebro, zlato in ghost najboljše vožnje — tvoje ali s lestvice.</p>
-        <div class="kr-best" id="trialSummary"></div>
-        <button class="mg-btn mg-btn--green mg-btn--block" data-act="trial">Izberi progo</button>
-      </div>
-      <div class="mg-card">
-        <h2 class="mg-title">Dnevni izziv</h2>
-        <div class="kr-mod"><span>${d.mod.icon}</span><div><b>${esc(d.mod.name)}</b><div class="mg-small mg-muted">${esc(d.mod.desc)}</div></div></div>
-        <p class="mg-small" style="margin:0">Proge: <b>${esc(names)}</b></p>
-        <p class="mg-small mg-muted" style="margin:0">${d.official ? '🎯 Prvi poskus danes <b>šteje za lestvico</b>. Ostali so trening.' : '✅ Uradni poskus si že odigral — zdaj je trening (ne šteje).'}
-          Nov izziv čez <b id="midnight">${fmtLeft(nextMidnight() - Date.now())}</b>.</p>
-        <button class="mg-btn ${d.official ? 'mg-btn--pink' : 'mg-btn--ghost'} mg-btn--block" data-act="daily">${d.official ? 'Začni uradni poskus' : 'Trening'}</button>
-      </div>
-      <div class="mg-card">
-        <h2 class="mg-title">Moje proge</h2>
-        <p class="mg-muted" style="margin:0">Nariši svojo progo v urejevalniku, jo preizkusi in deli s prijatelji s povezavo. Lokalni rekordi in ghosti, brez uradnih lestvic.</p>
-        <p class="mg-small" style="margin:0">Pripravljenih prog: <b>${CD.readyDrafts().length}</b></p>
-        <div class="kr-row"><button class="mg-btn mg-btn--cyan" data-act="custom">Moje proge</button>
-          <a class="mg-btn mg-btn--ghost" href="${editorUrl()}">✏️ Urejevalnik</a>
-          <button class="mg-btn mg-btn--ghost" data-act="quick-random" title="Nova, zagotovo rešljiva proga iz generatorja">🎲 Hitra naključna proga</button></div>
-      </div>
-      <div class="mg-card">
-        <h2 class="mg-title">Proge skupnosti</h2>
-        <p class="mg-muted" style="margin:0">Proge, ki so jih narisali in objavili drugi igralci. Vsaka ima svojo lestvico časov.
-          Svojo objaviš v urejevalniku z gumbom »🌍 Objavi«.</p>
-        <button class="mg-btn mg-btn--pink mg-btn--block" data-act="community">🌍 Proge skupnosti</button>
-      </div>
+    <div id="nacini"></div>
+    ${cupsCardHtml()}
+    <div class="mg-card mg-stack mg-nacin__panel" id="pDnevni" hidden>
+      <div class="kr-mod"><span>${d.mod.icon}</span><div><b>${esc(d.mod.name)}</b><div class="mg-small mg-muted">${esc(d.mod.desc)}</div></div></div>
+      <p class="mg-small" style="margin:0">Proge: <b>${esc(names)}</b></p>
+      <p class="mg-small mg-muted" style="margin:0">${d.official ? '🎯 Prvi poskus danes <b>šteje za lestvico</b>. Ostali so trening.' : '✅ Uradni poskus si že odigral, zdaj je trening (ne šteje).'}
+        Nov izziv čez <b id="midnight">${fmtLeft(nextMidnight() - Date.now())}</b>.</p>
+      <button class="mg-btn ${d.official ? 'mg-btn--green' : 'mg-btn--ghost'} mg-btn--block" data-act="daily">${d.official ? 'Začni dnevni izziv' : 'Ponovi za trening'}</button>
+    </div>
+    ${settings.qPicked ? '' : qualityPickHtml()}
+    <div class="mg-card mg-stack">
+      <div class="kr-row"><button class="mg-btn mg-btn--ghost mg-btn--small" data-act="help">Kako igrati</button>
+        <button class="mg-btn mg-btn--ghost mg-btn--small" data-act="settings">⚙️ Nastavitve</button>
+        <button class="mg-btn mg-btn--ghost mg-btn--small" data-act="boards">🏆 Lestvice</button>
+        <label class="kr-row" style="gap:6px"><span class="mg-small mg-muted">Grafika</span>
+          <select class="mg-select" id="mQ" aria-label="Kakovost grafike">${qualityOptions(settings.quality)}</select></label></div>
+      <div class="kr-row"><span class="mg-small mg-muted">Sorodne igre:</span>
+        <a class="mg-btn mg-btn--ghost mg-btn--small" href="${hub.link('games/rusilec/')}">💥 Rušilec</a>
+        <a class="mg-btn mg-btn--ghost mg-btn--small" href="${hub.link('games/dirka/')}">🏁 Hrčkova dirka</a>
+        <a class="mg-btn mg-btn--ghost mg-btn--small" href="${hub.link('games/frnikole/')}">🔮 Dirka frnikol</a></div>
     </div>
     <div class="mg-grid mg-grid--2">
       <div class="mg-card" id="boardMain"></div>
@@ -494,10 +502,7 @@ function bindMenu(view, arg) {
       title: 'Turnir (Normalna)', format: R.fmtPts, order: 'desc',
       tabs: [{ label: 'Danes', seed: R.boardSeed.tourney('normalna'), period: 'today' }, { label: 'Teden', seed: R.boardSeed.tourney('normalna'), period: 'week' }, { label: 'Vseh časov', seed: R.boardSeed.tourney('normalna') }],
     }));
-    const n = LEVELS.filter(L => best[mkey(L.id, false)] != null).length;
-    const golds = LEVELS.filter(L => best[mkey(L.id, false)] != null && R.medalFor(L, best[mkey(L.id, false)] / 1000) === 'gold').length;
-    $('#trialSummary').innerHTML = `<div><span class="mg-muted mg-small">Odklenjene</span><b>${unlockedIds().size}/${LEVELS.length}</b></div>
-      <div><span class="mg-muted mg-small">Prevožene</span><b>${n}</b></div><div><span class="mg-muted mg-small">Zlato</span><b>${golds} 🥇</b></div>`;
+    postaviGlavni();
     clearInterval(bindMenu._mid);
     bindMenu._mid = setInterval(() => { const el = $('#midnight'); if (el) el.textContent = fmtLeft(nextMidnight() - Date.now()); else clearInterval(bindMenu._mid); }, 30000);
     syncBest();
@@ -1209,6 +1214,7 @@ function enterPlay() {
 function startCup(id, diff, { mirror = false } = {}) {
   const c = cupById(id);
   if (!c || !R.cupDiffs(c).includes(diff)) return;
+  if (!c.weekly) { settings.lastCup = c.id; saveSettings(); }
   const week = c.weekly ? thisWeek() : null;
   if (c.save) S.remove(uk('save:' + c.id));   // nov začetek zbriše shranjen napredek
   mode = {

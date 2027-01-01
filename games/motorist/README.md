@@ -6,7 +6,7 @@ Fizikalni trial s strani: sam, v turnirjih, v mesečni sezoni ali v dirki v živ
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (41 modulov, 7416 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (41 modulov, 7433 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs motorist`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -27,7 +27,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (41 modulov, 7416 vrstic). Preberi to,
 | `editor/view2d.js` | 148 | platno urejevalnika (pan/zoom, mreža, ravnilo, teren, objekti, oznake). | `STEEP`, `View2D`, `hitObject` |
 | `editor.js` | 459 | urejevalnik prog (platno, orodja, lastnosti, osnutki, deljenje, objava). | — |
 | `forks.js` | 51 | katero pot razcepa vozi motor (igra, bot, orodje). | `ForkTracker`, `routeLabel`, `routeArrow`, `routeKey`, `allRouteKeys`, `allRoutesDone` |
-| `game.js` | 1285 | meni, vožnja (zanka, HUD, pavza), rezultat, ghosti, lestvice in hub. | — |
+| `game.js` | 1302 | meni, vožnja (zanka, HUD, pavza), rezultat, ghosti, lestvice in hub. | — |
 | `gear.js` | 39 | oprema iz trgovine (»Za igre«) → barve motorja in voznika ter sled. | `GAME`, `SLOTS`, `DEFAULT_COLORS`, `PALETTE`, `TRAILS`, `gearOf` … (+5) |
 | `gen-verify.js` | 130 | ali je naključna proga prevozna. | `MAX_TRIES`, `weakCfg`, `SEG_TRIES`, `segments`, `trackErrors`, `verifySteps` … (+3) |
 | `gen-worker.js` | 24 | generator naključnih prog in bot v Web Workerju (slika se med preverjanjem ne zatika). | — |
@@ -190,8 +190,8 @@ Bot v igri: `?bot=1&track=<id>` (rezultat se ne shrani).
 ## Proge skupnosti, proga tedna, dnevna proga
 
 - Proge skupnosti: lestvica `custom:<id>`, ghost `custom:<id>`. Podatke vedno preveri `sanitizeTrack`.
-- Proga tedna: lestvica `week:<leto>-<teden>`; izbere jo strežnik (vsaj 3 igralci), sicer velja uradna proga.
-- Dnevna proga: lestvica `daily:<dan>`; šteje prvi poskus, potem je trening. Nabor semen: `node tools/motorist-tracks.mjs --daily`.
+- Tedenski izziv: lestvica `week:<leto>-<teden>`; izbere jo strežnik (vsaj 3 igralci), sicer velja uradna proga.
+- Dnevni izziv: lestvica `daily:<dan>`; šteje prvi poskus, potem je trening. Nabor semen: `node tools/motorist-tracks.mjs --daily`.
 
 ## Naključne proge (generator)
 
@@ -203,7 +203,7 @@ Po cilju: »🎲 Še ena«, »✏️ Uredi« (nov osnutek; tvoj čas od starta d
   dolžino, temami in oznako (skok / plezanje); mere so iz uradnih prog 1–20 (sklop 1 ≈ 1–2, sklop 2 ≈ 3, sklop 3 ≈ 4, sklop 4 ≈ 5).
   Pravila: prvih 20 % največ težavnost − 2, do dveh tretjin − 1, najtežji odseki šele v zadnji tretjini (vsaj eden); isti odsek nikoli
   dvakrat zapored; pred težkim odsekom (≥ 3) je kontrolna točka na ravnem (če je od prejšnje vsaj 32 m) ali vsaj 6 m zaleta, med
-  dvema težkima 8–12 m ravnine; proga ne zaide nad ±24 m. Dnevna proga (`daily.js`) ima svoje odseke in ostane enaka.
+  dvema težkima 8–12 m ravnine; proga ne zaide nad ±24 m. Dnevni izziv (`daily.js`) ima svoje odseke in ostane enaka.
 - **Nastavitve** (`motorist:gen:opts`, lokalno): težavnost (Lahka · Srednja · Težka · Zelo težka · Nemogoča), dolžina (kratka 150,
   srednja 300, dolga 500 m), tema ali naključna, seme (prazno = naključno). Napredno: dovoljeni odseki, kontrolne točke
   (pogosto / običajno / redko), poudarek (več skokov / več plezanja).

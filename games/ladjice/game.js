@@ -9,6 +9,7 @@
    UI nikoli ne prikaže tujih ladij — le razkrite oznake.
    ===================================================================== */
 import { hub, ui } from '../../shared/hub.js';
+import { postaviMeni } from '../../shared/meni.js';
 import * as S from '../../shared/storage.js';
 import * as L from './logic.js';
 import { LEVELS, aiStep } from './ai.js';
@@ -98,7 +99,15 @@ function capInfo(id) {
   return `<b>${c.icon} ${esc(c.ability)}</b> (${c.cost} mane): ${esc(c.abilityDesc)}<br><b>Pasivka:</b> ${esc(c.passive)}`;
 }
 
+const meni = postaviMeni($('#nacini'), {
+  igraj: { id: 'btnSolo', klik: () => startSolo(), nastavitve: { ime: 'Zamenjaj nasprotnika ali kapitana', panel: '#pSolo' } },
+  nacini: [
+    { nacin: 'dnevni', opis: 'Potopi skrito floto v čim manj strelih, enaka je za vse.', panel: '#pDnevni' },
+    { nacin: 'prijatelji', opis: 'Dvoboj ali bitka do 10 igralcev, vsak na svojem telefonu.', panel: '#pPrijatelji' },
+  ],
+});
 function renderMenuControls() {
+  meni.igraj({ opis: `Dvoboj proti računalniku: ${LEVELS[soloLevel].name}${CAPTAINS[soloCaptain] ? `, tvoj kapitan ${CAPTAINS[soloCaptain].name}` : ''}` });
   $('#levelSeg').innerHTML = Object.values(LEVELS).map(l => `<button type="button" role="radio" data-lvl="${l.id}" aria-checked="${l.id === soloLevel}">${l.icon} ${esc(l.name)}</button>`).join('');
   $('#levelDesc').textContent = LEVELS[soloLevel].desc;
   capButtons($('#soloCaps'), soloCaptain, id => { soloCaptain = id; S.save('ladjice:captain', id); renderMenuControls(); });
@@ -113,7 +122,6 @@ async function showMenu() {
   const seed = hub.dailySeed();
   const di = L.dailyInfo(seed);
   const cap = CAPTAINS[di.captain], mod = MODIFIERS[di.modifier];
-  $('#dailyDate').textContent = seed.split('-').reverse().slice(0, 2).join('. ') + '.';
   $('#dailyInfo').innerHTML = `<div><span>Kapitan dneva</span><b>${cap.icon} ${esc(cap.name)}</b><span>${esc(cap.ability)} · ${cap.cost} 🔮</span></div>
     <div><span>Modifikator</span><b>${mod.icon} ${esc(mod.name)}</b><span>${esc(mod.desc)}</span></div>
     <div style="grid-column:1/-1"><span>AI ne strelja nazaj. Potopi floto 5-4-3-3-2 v čim manj strelih. Šteje <b>prvi poskus</b> dneva.</span></div>`;
@@ -121,7 +129,8 @@ async function showMenu() {
   const done = S.load(`ladjice:daily:${ME}:${seed}`, false);
   $('#myBest').innerHTML = `<div><span class="mg-muted mg-small">Moj danes</span><b>${today != null ? today + ' strelov' : '—'}</b></div>
     <div><span class="mg-muted mg-small">Moj rekord</span><b>${ever != null ? ever + ' strelov' : '—'}</b></div>`;
-  $('#btnDaily').textContent = done ? 'Vaja (rezultat že oddan)' : 'Igraj dnevni izziv';
+  meni.stanje('dnevni', done ? `danes ${today != null ? today + ' strelov' : 'odigrano'}` : 'prvi poskus šteje', !done);
+  $('#btnDaily').textContent = done ? 'Ponovi za trening' : 'Začni dnevni izziv';
   if (!board) {
     board = ui.leaderboard($('#board'), {
       title: 'Lestvica dnevnega izziva', format: s => `${s} strelov`,
@@ -1505,7 +1514,6 @@ async function main() {
     FX.unlockAudio(); FX.sfx('click');
     renderMenuControls();
   });
-  $('#btnSolo').addEventListener('click', startSolo);
   $('#btnDaily').addEventListener('click', startDaily);
   $('#btnCreate').addEventListener('click', createRoom);
   $('#joinCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); });

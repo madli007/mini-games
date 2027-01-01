@@ -140,7 +140,8 @@ body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
 }
 
 /* ---------- meni ---------- */
-.al-zavihki { justify-content: center; }
+.al-nazaj { gap: 12px; align-items: center; }
+.al-vec { flex-wrap: wrap; gap: 8px; }
 .al-post small { opacity: .75; }
 .al-ekipe { list-style: none; margin: var(--mg-s3) 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 345px), 1fr)); gap: 8px; }
 .al-ekipe li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; border-left: 6px solid var(--c); background: #0b0d22; min-width: 0; }
@@ -297,7 +298,6 @@ body.al-on .mg-header, body.al-on .mg-guestbar { display: none; }
 .al-pogoji { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 5px; text-align: left; } .al-pogoji li { display: flex; align-items: baseline; gap: 8px; } .al-pogoji i { font-style: normal; color: #6b7597; font-size: 18px; line-height: 1; } .al-pogoji .is-da i { color: var(--mg-yellow); } .al-pogoji span { flex: 1; }
 .al-pogoji small, .al-card .al-pogoji small { font-size: 13px; color: var(--mg-dim); text-transform: none; letter-spacing: 0; white-space: nowrap; }
 .al-zaloga { display: flex; flex-wrap: wrap; gap: 5px; } .al-zaloga span { padding: 2px 9px 2px 6px; border-radius: 99px; background: #1b2147; font-size: 15px; } .al-zaloga i { font-style: normal; margin-right: 4px; }
-.al-predlog { display: flex; align-items: center; gap: 12px; } .al-predlog span { flex: 1; } .al-predlog small { display: block; color: var(--mg-dim); }
 /* ---------- kampanja: med igro ---------- */
 .al-mis { position: absolute; z-index: 4; left: max(8px, env(safe-area-inset-left)); top: calc(max(8px, env(safe-area-inset-top)) + 90px); max-width: min(360px, calc(100vw - 16px)); }
 .al-mis > button { display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 4px 12px; border: 2px solid var(--mg-line); border-radius: 12px; background: rgba(9, 10, 26, .86); color: #fff; font: 700 16px/1.15 var(--mg-font); text-align: left; cursor: pointer; touch-action: manipulation; }

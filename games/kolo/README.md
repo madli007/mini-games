@@ -95,12 +95,12 @@ sličico sprožitve (`s.trig[i]`).
 - **Nadaljuj:** Pot od izbranega doseženega odseka (brez lestvice).
 - **Moderna vožnja:** vseh 18 odsekov (do zaključne sekvence), neskončno življenj, po napaki na zadnjo kontrolno točko in **+3 s kazni**; meri se skupni čas
   in število padcev. Lestvica `seed: 'moderna'` (ms, manj je bolje).
-- **Dnevna proga:** isto seme za vse (`hub.dailySeed()`), seme izbere **svet** (1–3), 6 kratkih odsekov tem tega sveta
+- **Dnevni izziv:** isto seme za vse (`hub.dailySeed()`), seme izbere **svet** (1–3), 6 kratkih odsekov tem tega sveta
   (~3 min); pred prvo pojavitvijo vsake mehanike je **napis-uvod** (`MECH_INTRO`); finale šef sveta na nižji težavnosti
-  (Grabež 2 preskoka, Mrazoklun 2 steni, Grabež v gnezdu 2 preskoka) ali »zadnji skok«. Svet 1 je enak kot v 1. delu. **Šteje prvi poskus** (tudi na drugi napravi — stanje `daily` je v oblaku); naslednji so vadba.
+  (Grabež 2 preskoka, Mrazoklun 2 steni, Grabež v gnezdu 2 preskoka) ali »zadnji skok«. Svet 1 je enak kot v 1. delu. **Šteje prvi poskus** (tudi na drugi napravi — stanje `daily` je v oblaku); naslednji so trening.
   Lestvica: `score · 1000 + (999 − sekunde)`.
 - **Dirka v živo** (2–10): spodaj.
-- **Vadba:** odklenjen odsek, neskončna življenja, počasnejša igra (×0,75); brez lestvice in kovancev, najboljši čas
+- **Trening:** odklenjen odsek, neskončna življenja, počasnejša igra (×0,75); brez lestvice in kovancev, najboljši čas
   in ghost odseka se shranita. Lestvice odsekov `odsek:N` (ms).
 
 Točke: 2 × stopnja za vsak meter (16 px), 50 za premagano oviro (+50, če 2 s nisi zaviral), 100 za sadež; ob koncu
@@ -152,7 +152,7 @@ Vzorec: `P(id, teme, težavnost 1–3, vstop [min, max], izstop [min, max], dol�
 `{ x, w, t: 'gap'|'water'|'lava'|'slope'|'snow'|'ice'|'mud'|'neck', dy }`, ovire z `x` relativno na začetek vzorca.
 Vzorci po temah (1. del 45, 2. del še ~50); `mech` označi mehaniko za napis-uvod na dnevni progi.
 
-### Dnevna proga (`daily.js`)
+### Dnevni izziv (`daily.js`)
 
 `dailyWorld(seed)` (rng `seed + ':kolo:svet'`) izbere svet; `dailyPlan(seed)`: rng `seed + ':kolo:daily'`, za vsako temo sveta vzorci do ~4300 px z največjo težavnostjo
 `[1, 2, 2, 2, 3, 3]`, med njimi 100–200 px ravnine; finale 50 % šef sveta, 50 % široka luknja; pred prvo
@@ -181,7 +181,7 @@ Prepad brez žara ali žar pade pregloboko → napaka. Brez časovne omejitve.
 
 ## Ghosti
 
-- **Do 3 ghosti** na odseku (Pot, Nadaljuj, Vadba): **moj najboljši tek**, **najboljši med prijatelji** (igralci, s katerimi
+- **Do 3 ghosti** na odseku (Pot, Nadaljuj, Trening): **moj najboljši tek**, **najboljši med prijatelji** (igralci, s katerimi
   si dirkal — `rivals` v oblaku) in **igralec z lestvice** (najboljši ali izbran: na lestvici odseka klikni vrstico →
   »Izberi za ghosta«). Vsak ima barvo in ime nad glavo, je prosojen, brez trkov, in nosi kozmetiko svojega igralca.
 - Objava: po čistem teku odseka `hub.saveGhost({ level: 'odsek:<n>', timeMs, data })` (manj je bolje), po dnevnem teku
@@ -232,7 +232,7 @@ snežinke, listje). Samo videz (hitbox in fizika sta enaka); vidno v igri, na gh
 - `replay.js` — RLE `"<maska hex><dolžina base36>"` ločeno s piko. Posnetek teka `{ v: 2, seed, mode, start, inf,
   inputs, score, frames, scope? }` (v1 iz 1. dela ostanejo veljavni — dnevna v1 se predvaja v 1. svetu) (koda za URL: base64url JSON, `?replay=<koda>|zadnji|dnevni`); dnevni tek < 8 kB.
 - `ghost.js` — posnetek odseka `{ v: 2, n, inputs, frames }`; ghost je **lastna simulacija** (vadba odseka `n`), ki
-  teče v koraku z igralcem od začetka odseka. Shrani se najboljši čist tek odseka (Pot, Nadaljuj, Moderna, Vadba).
+  teče v koraku z igralcem od začetka odseka. Shrani se najboljši čist tek odseka (Pot, Nadaljuj, Moderna, Trening).
 - `engine.js` — zanka s fiksnim korakom (60 Hz), snemanje, ghost, zvok, izris; `draw.js` riše svet (paralaksa, teme,
   tema v jami z baklo), `sprites.js` pikselne sprite, `audio.js` SID glasbo in učinke (`shared/retro/sid.js`).
 - `cloud.js` — napredek online prek `shared/progress.js` (slot `napredek`): `reach`, `best`, `secs`, `boss`, `modern`,

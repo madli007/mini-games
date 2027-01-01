@@ -28,39 +28,25 @@
         </div>
       </div>
 
-      <button class="mg-btn mg-btn--yellow mg-btn--big mg-btn--block mg-hidden" id="btnContinue">Nadaljuj</button>
-
-      <div class="mg-grid mg-grid--2">
-        <div class="mg-card mg-stack">
-          <h2 class="mg-title">Igrišče</h2>
-          <p class="mg-muted" style="margin:0" id="courseInfo">9 lukenj</p>
-          <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnCourse">Igraj 9 lukenj</button>
-        </div>
-        <div class="mg-card mg-stack">
-          <h2 class="mg-title">Dnevno igrišče</h2>
-          <div id="dailyInfo"></div>
-          <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnDaily">Igraj dnevno</button>
-        </div>
+      <div id="nacini"></div>
+      <div class="mg-card mg-stack mg-nacin__panel" id="pDnevni" hidden>
+        <div id="dailyInfo"></div>
+        <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnDaily">Začni dnevni izziv</button>
       </div>
-
-      <div class="mg-grid mg-grid--2">
-        <div class="mg-card mg-stack">
-          <h2 class="mg-title">Izmenično</h2>
-          <p class="mg-muted" style="margin:0">2–4 igralci na enem telefonu, udarjate po vrsti. Na naslednji luknji začne najboljši.</p>
-          <label class="mg-row mg-small">Igralcev
-            <select class="mg-input" id="mpCount" style="width:auto">
-              <option value="2">2</option><option value="3">3</option><option value="4">4</option>
-            </select>
-          </label>
-          <div id="mpNames" class="mg-stack mg3-players"></div>
-          <button class="mg-btn mg-btn--cyan mg-btn--block" id="btnAlt">Začni izmenično igro</button>
-        </div>
-        <div class="mg-card mg-stack">
-          <h2 class="mg-title">Vadba</h2>
-          <p class="mg-muted" style="margin:0">Katerakoli že odigrana luknja, neomejeno udarcev, ↺ ponovi udarec. Ne šteje za lestvico.</p>
-          <select class="mg-input" id="practiceSel" aria-label="Luknja za vadbo"></select>
-          <button class="mg-btn mg-btn--block" id="btnPractice">Vadi</button>
-        </div>
+      <div class="mg-card mg-stack mg-nacin__panel" id="pNaprava" hidden>
+        <p class="mg-muted" style="margin:0">2–4 igralci na enem telefonu, udarjate po vrsti. Na naslednji luknji začne najboljši.</p>
+        <label class="mg-row mg-small">Igralcev
+          <select class="mg-input" id="mpCount" style="width:auto">
+            <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+          </select>
+        </label>
+        <div id="mpNames" class="mg-stack mg3-players"></div>
+        <button class="mg-btn mg-btn--cyan mg-btn--block" id="btnAlt">Začni izmenično igro</button>
+      </div>
+      <div class="mg-card mg-stack mg-nacin__panel" id="pTrening" hidden>
+        <p class="mg-muted" style="margin:0">Katerakoli že odigrana luknja, neomejeno udarcev, ↺ ponovi udarec. Ne šteje za lestvico.</p>
+        <select class="mg-input" id="practiceSel" aria-label="Luknja za trening"></select>
+        <button class="mg-btn mg-btn--block" id="btnPractice">Začni trening</button>
       </div>
 
       <div class="mg-grid mg-grid--2">

@@ -8,6 +8,7 @@
    Host pošilja 'full' 1×/s (faza, časi, stanje) za prenos hosta, ponovno povezavo in potrditev ciljev.
    ===================================================================== */
 import { hub, ui } from '../../shared/hub.js';
+import { postaviMeni } from '../../shared/meni.js';
 import * as S from '../../shared/storage.js';
 import { rng } from '../../shared/util.js';
 import { gameAch } from '../../shared/achievements.js';
@@ -142,19 +143,17 @@ function showMenu() {
       <div class="ru-hero di-hero"><div class="ru-hero__icon mg-cover__icon" aria-hidden="true">🏁</div>
         <div><h1 class="mg-title" style="margin:0">Hrčkova dirka</h1>
         <p class="mg-muted">Hrčki v kroglah dirkajo po širokih zračnih progah. Prvi v cilju zmaga. 2–8 igralcev, vsak na svojem PC-ju ali telefonu.</p></div></div>
-      <div class="mg-row" style="flex-wrap:wrap;gap:8px">
-        <button class="mg-btn mg-btn--primary mg-btn--big" id="btnCreate" type="button">Ustvari sobo</button>
-        <form class="ru-join" id="joinForm"><input class="mg-input mg-input--code" id="joinCode" maxlength="4" placeholder="KODA" aria-label="Koda sobe" autocomplete="off">
-          <button class="mg-btn mg-btn--cyan" type="submit">Pridruži se</button></form>
-      </div>
-      <p class="mg-small mg-muted"><a href="${esc(hub.link('games/krogla/'))}">🐹 Hrčkova krogla (en igralec)</a> · <a href="${esc(hub.link('games/rusilec/'))}">💥 Rušilec (arena)</a> · <a href="${esc(hub.link('games/frnikole/'))}">🔮 Dirka frnikol</a></p>
     </section>
-    <section class="mg-card mg-stack" id="pracCard">
-      <h2 class="mg-title" style="margin:0">🤖 Vadba z boti</h2>
+    <div id="nacini"></div>
+    <div class="mg-card mg-stack" id="pracCard" hidden>
       ${formHtml(saved)}
-      <button class="mg-btn mg-btn--primary" id="btnPractice" type="button">Na start!</button>
       <p class="mg-small mg-muted">Časi brez sunka štejejo za lestvico proge. Brez botov voziš sam proti uri.</p>
-    </section>
+    </div>
+    <div class="mg-card mg-stack" id="pPrijatelji" hidden>
+      <button class="mg-btn mg-btn--green mg-btn--big" id="btnCreate" type="button">Ustvari sobo</button>
+      <form class="ru-join" id="joinForm"><input class="mg-input mg-input--code" id="joinCode" maxlength="4" placeholder="KODA" aria-label="Koda sobe" autocomplete="off">
+        <button class="mg-btn mg-btn--cyan" type="submit">Pridruži se</button></form>
+    </div>
     <section class="mg-card mg-stack">
       <h2 class="mg-title" style="margin:0">Proge</h2>
       <div class="ru-arenas">${TRACKS.map(T => `<div class="ru-arena di-track"><canvas data-track="${esc(T.id)}" aria-hidden="true"></canvas><b>${esc(T.name)}</b>
@@ -179,14 +178,20 @@ function showMenu() {
     <section class="mg-card mg-stack">
       <h2 class="mg-title" style="margin:0">Dosežki</h2>
       <div class="ru-ach">${ACH.map(a => `<div class="${myAch.has(a.key) ? '' : 'locked'}" title="${esc(a.desc)}">${a.icon} <b>${esc(a.title)}</b><br><span class="mg-muted">${esc(a.desc)}</span></div>`).join('')}</div>
-    </section>`;
+    </section>
+    <p class="mg-small mg-muted">Sorodne igre: <a href="${esc(hub.link('games/krogla/'))}">🐹 Hrčkova krogla</a> · <a href="${esc(hub.link('games/rusilec/'))}">💥 Rušilec</a> · <a href="${esc(hub.link('games/frnikole/'))}">🔮 Dirka frnikol</a></p>`;
   document.querySelectorAll('canvas[data-track]').forEach(cv => drawMini(cv, trackOf(cv.dataset.track)));
   const board = () => ui.leaderboard($('#lb'), { seed: $('#lbTrack').value, title: '', format: ms => LG.fmtTime(ms / 1000) });
   $('#lbTrack').onchange = board; board();
   $('#btnCreate').onclick = createRoom;
   $('#joinCode').oninput = e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); };
   $('#joinForm').onsubmit = e => { e.preventDefault(); joinRoom($('#joinCode').value); };
-  $('#btnPractice').onclick = () => { audio.unlock(); const cfg = readForm($('#pracCard')); S.save('dirka:practice', cfg); startPractice(cfg); };
+  const opis = c => `${c.track === 'random' ? 'Naključna proga' : c.track === 'turnir' ? 'Turnir, 3 proge' : trackOf(c.track).name}, ${c.bots ? `boti: ${c.bots}` : 'sam proti uri'}`;
+  const meni = postaviMeni($('#nacini'), {
+    igraj: { id: 'btnPractice', opis: opis(saved), klik: () => { audio.unlock(); const cfg = readForm($('#pracCard')); S.save('dirka:practice', cfg); startPractice(cfg); }, nastavitve: { ime: 'Izberi progo in bote', panel: '#pracCard' } },
+    nacini: [{ nacin: 'prijatelji', opis: 'Dirka za 2–8 igralcev, soba s kodo.', panel: '#pPrijatelji' }],
+  });
+  $('#pracCard').onchange = () => { const cfg = readForm($('#pracCard')); S.save('dirka:practice', cfg); meni.igraj({ opis: opis(cfg) }); };
   wireDevice($('#menu'));
 }
 const trackOf = id => TRACKS.find(t => t.id === id) || TRACKS[0];

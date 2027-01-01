@@ -50,7 +50,7 @@ export function initMp(e) {
   return false;
 }
 
-/* ------------------------------------------------------------ meni »Z prijatelji« */
+/* ------------------------------------------------------------ meni »S prijatelji« */
 
 /** Seznam nivojev za co-op v lobbyju: co-op, Preživetje, nivoji kampanje (prosta igra). */
 function levelList() {
@@ -63,7 +63,7 @@ function levelList() {
 export function renderHome(el) {
   const bot = { side: 'b', diff: 'normalna', world: 1, ...(env.loadSet('alu-obramba:vsbot') || {}) };
   el.innerHTML = `<div class="mg-stack ao-view ao-view--skupaj">
-    <div class="mg-row"><button class="mg-btn mg-btn--ghost" type="button" data-back>← Meni</button><h2 class="mg-title" style="margin:0">Z prijatelji</h2></div>
+    <div class="mg-row"><button class="mg-btn mg-btn--ghost" type="button" data-back>← Meni</button><h2 class="mg-title" style="margin:0">S prijatelji</h2></div>
     <div class="ao-tiles">${Object.entries(KINDS).map(([k, d]) => `<button class="ao-tile" type="button" data-room="${k}"><span class="ao-tile__ic">${d.icon}</span><b>${d.title}</b><small>${d.sub}</small></button>`).join('')}</div>
     <form class="mg-card mg-row ao-join" id="mpJoin"><b>Imaš kodo?</b><input class="mg-input" id="mpCode" maxlength="4" placeholder="ABCD" autocomplete="off" aria-label="Koda sobe"><button class="mg-btn mg-btn--cyan" type="submit">Pridruži se</button></form>
     <section class="mg-card mg-stack"><h2 class="mg-title" style="margin:0">Versus proti botu</h2>

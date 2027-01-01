@@ -159,7 +159,7 @@ export class Tekma {
   pospesi(n = $('#btnHitro').getAttribute('aria-pressed') === 'true' ? 1 : 2) { if (this.soba) this.soba.tempo(n); else this.potek.hitro = n; $('#btnHitro').setAttribute('aria-pressed', n === 2); }
   card() {
     const s = this.s, u = activeUnit(s), t = s.teams[u.team], o = OBRAT[t.obrat];
-    const k = this.on.kartica || { mali: 'Vadba', naslov: 'Sam na karti', opis: 'Vsa orožja, brez ure in brez dviga vode.', drugi: '' };
+    const k = this.on.kartica || { mali: 'Trening', naslov: 'Sam na karti', opis: 'Vsa orožja, brez ure in brez dviga vode.', drugi: '' };
     if (s.cfg.vadba) { this.hud.over(`<div class="al-card" style="--c:${o.barva}"><small>${k.mali}</small><h2>${k.naslov}</h2><p>${k.opis}</p>${k.drugi}<button type="button" class="mg-btn mg-btn--primary mg-btn--big" data-do="start">Začni</button></div>`, { start: () => this.begin(), ...k.on }, { light: true }); return; }
     this.hud.over(`<div class="al-card" style="--c:${o.barva}"><small>Na vrsti</small><h2>${isTeamGame(s) ? znakStrani(t.stran) + ' ' : ''}<span aria-hidden="true">${o.znak}</span> ${esc(imeEkipe(t))}</h2><p>${t.ime ? esc(o.ime) + ' · ' : ''}${esc(u.name)} · ${u.hp} točk · ${s.round}. krog</p><button type="button" class="mg-btn mg-btn--primary mg-btn--big" data-do="start">Začni potezo</button></div>`, { start: () => this.begin() }, { light: true });
   }

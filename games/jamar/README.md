@@ -8,7 +8,7 @@ DRUGI LOV (2. krog), vaški menjalec, dnevni nivo, ghosti prijateljev, kozmetika
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (44 modulov, 5293 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (44 modulov, 5306 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs jamar`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -35,7 +35,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (44 modulov, 5293 vrstic). Preberi to,
 | `engine/physics.js` | 115 | MOTOR PLOŠČIC (splošen) — celoštevilska fizika: AABB proti mreži, ločeno po oseh. | `SUB`, `slopeUnder`, `snapGround`, `moveX`, `moveY`, `hitsSolid` … (+5) |
 | `engine/tiles.js` | 72 | MOTOR PLOŠČIC (splošen — brez česar koli iz Jamarja) — mreža, legenda znakov, lastnosti ploščic. | `SOLID`, `LEGEND`, `CODE`, `FLAGS`, `SLOPES`, `parseTiles` … (+4) |
 | `food.js` | 64 | hrana: pobiranje (točke, kvota, niz), hrana iz premaganih živali (parabola, izgine po 6 s). | `FOOD_BOX`, `addScore`, `collect`, `spawnFood`, `stepFood` |
-| `game.js` | 512 | vstop: hub, meni, načini (Pot z 2. krogom, Nadaljuj od nivoja, Izbira nivoja, Vadba, Dnevni nivo), zgodba, menjalec, ghosti (moj / prijatelj / z … | — |
+| `game.js` | 525 | vstop: hub, meni, načini (Pot z 2. krogom, Nadaljuj od nivoja, Izbira nivoja, Trening, Dnevni izziv), zgodba, menjalec, ghosti (moj / prijatelj / … | — |
 | `ghost.js` | 20 | ghost: vzporedna simulacija iz posnetka; izriše se samo prosojen Jamar (draw.js). | `makeGhost` |
 | `input.js` | 76 | vnos → maska (LEFT 1, RIGHT 2, UP 4, DOWN 8, JUMP 16, ATTACK 32): tipkovnica, dotik, igralni plošček. | `createInput` |
 | `items.js` | 121 | bonus predmeti (sekira, vreča kamenčkov, želvji oklep, srček, peščena ura, zlati zob), črke J-A-M-A-R, premične / padajoče / skrite ploščadi in … | `give`, `stepItems`, `stepPlats`, `stepObjects`, `throwStone` |
@@ -66,9 +66,9 @@ Ustvarjeno iz komentarjev na vrhu modulov (44 modulov, 5293 vrstic). Preberi to,
 ## Načini
 - **Pot** — vsi nivoji po vrsti (`levels/index.json`), 3 življenja, dodatno pri 20.000 točkah, nato pri vsakih 50.000
   in za vseh pet črk. Lestvica `seed = 'pot'`. Po Požeruhu: konec zgodbe, špica in 2. krog. **Nadaljuj od nivoja** (tudi v 2. krogu): 0 točk, brez lestvice Poti.
-- **Dnevni nivo** — vsak dan nov, za vse enak, 3 življenja, brez nadgradenj. Šteje prvi poskus (poskus je porabljen ob začetku); naslednji so vadba.
+- **Dnevni izziv** — vsak dan nov, za vse enak, 3 življenja, brez nadgradenj. Šteje prvi poskus (poskus je porabljen ob začetku); naslednji so trening.
 - **Izberi nivo** — neskončno življenj, medalje po času, lestvici `nivo:<id>` (čas, manj je bolje) in `tocke:<id>`, do 3 ghosti hkrati.
-- **Vadba** — hitrost ×0,75 in nesmrtnost, brez lestvic, dosežkov in kovancev.
+- **Trening** — hitrost ×0,75 in nesmrtnost, brez lestvic, dosežkov in kovancev.
 - URL: `?replay=zadnji | dnevni | <nivo> | <koda>`, `?demo=<nivo>` (skriptna rešitev), `?debug=1` (izbira mesta, šefa, drsniki, mreža in
   hitboxi; v konzoli `window.__jm`), `?debug=1&dotik=1` (gumbi za dotik na namizju), `?offline=1`.
 
@@ -181,7 +181,7 @@ node tools/jamar-levels.mjs --solve [id] --par --verbose   nova rešitev in cilj
 - Rešitve igrajo namenoma v **človeškem tempu** (premori po ciljih), da trajajo 2–4 min. Hitre rešitve, iz katerih so izračunane medalje, trajajo 67–111 s.
 - **Po vsaki spremembi nivoja ali `balance.js`:** `--solve --par`, nato `--check` in testi. Posnetki igralcev za spremenjen nivo prenehajo veljati (hash).
 
-## Dnevni nivo (`daily.js`, `chunks/`)
+## Dnevni izziv (`daily.js`, `chunks/`)
 `buildDaily(dan, lib)` iz semena `jamar-tema:<dan>` izbere temo, nato 8–10 kosov z naraščajočo težavnostjo, totem na 3 kose, mirno sobo in konec
 (mala arena s šefom ali zadnji vzpon). Kvota je 70 % hrane. Kosov je 48 (12 na temo) in 8 koncev.
 

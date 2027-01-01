@@ -29,8 +29,6 @@
   display: grid; place-items: center; font-style: normal; font-size: 15px; color: #090a1a; border-radius: 8px;
   background: var(--c); box-shadow: 0 0 10px var(--c);
 }
-.zp-modes { display: grid; gap: var(--mg-s4); grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
-.zp-mode .mg-btn--big { margin-top: auto; }
 .zp-btn-classic { background: var(--zp); border-color: var(--zp); color: #12061f; }
 .zp-opts { display: flex; flex-wrap: wrap; gap: var(--mg-s3); align-items: end; }
 .zp-opts .mg-field { margin: 0; min-width: 110px; }

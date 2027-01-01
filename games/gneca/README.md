@@ -13,7 +13,7 @@ zmago in poraz; brez njih sintezo (glasbe takrat ni). Strel, »pop« in udarec s
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (28 modulov, 3958 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (28 modulov, 3967 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs gneca`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -44,7 +44,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (28 modulov, 3958 vrstic). Preberi to,
 | `render.js` | 208 | izris s Three.js 0.187.0 (CDN, importmap v index.html). | `Renderer` |
 | `score.js` | 53 | točke in zvezdice nivoja (čista logika). | `scoreOf`, `starsOf`, `resultOf`, `gearsFor` |
 | `sim.js` | 658 | deterministična 2D simulacija (x, z), fiksen korak 60 Hz, brez DOM-a in brez Three.js. | `defaultParams`, `createState`, `step`, `hashState`, `timeLeft`, `addUnit` … (+3) |
-| `ui-game.js` | 225 | meni (zemljevid sklopov z zvezdicami, delavnica, dnevni nivo, lestvica, dosežki), HUD med igro, debug drsniki in povzetek ob koncu. | `ACH`, `renderMenu`, `levelName`, `Hud`, `debugPanel`, `resultHtml` |
+| `ui-game.js` | 234 | meni (zemljevid sklopov z zvezdicami, delavnica, dnevni nivo, lestvica, dosežki), HUD med igro, debug drsniki in povzetek ob koncu. | `ACH`, `renderMenu`, `levelName`, `Hud`, `debugPanel`, `resultHtml` |
 | `upgrades.js` | 100 | nadgradnje delavnice (cene in učinek na parametre simulacije) in napredek igralca (zvezdice, zobniki). | `UPGRADES`, `MAX_UPGRADES`, `NO_UPGRADES`, `upgradeCost`, `paramsFor`, `newProgress` … (+5) |
 
 **Podatki:** `levels/` (41 JSON), `zvok/` (3 JSON).
@@ -95,7 +95,7 @@ Nivo se začne ob prvem dotiku (prej stoji). V delavnici lahko vklopiš »Velika
 - **Točke** (`score.js`): zmaga 1000 + 20 na preostalo sekundo + 1 na uničenega sovražnika (do 800) + do 500 za škodo
   stolpu − 2 na tekača, izgubljenega v `−`/`÷` (do −600). Zvezdice: 1 za zmago, 2 in 3 ob mejah `stars` nivoja.
 - **Zobniki** ⚙️ (valuta delavnice, ločena od kovancev): 12 za vsako novo zvezdico, 4 za zmago, dnevni nivo 10 + 2 na zvezdico (prvi poskus).
-- **Dnevni nivo:** `daily.js` sestavi nivo iz seeda (`hub.dailySeed()`), nadgradnje so fiksne (`B.dailyUpgrades`).
+- **Dnevni izziv:** `daily.js` sestavi nivo iz seeda (`hub.dailySeed()`), nadgradnje so fiksne (`B.dailyUpgrades`).
   Moč (`DAILY` v `daily.js`) je uglašena s »človeškim« avtopilotom: zmaga ~94 % dni, 3★ ≈ zgornjih 20 % popolne igre.
   Za lestvico šteje prvi poskus (`hub.submitScore`), ostali so vadba.
 

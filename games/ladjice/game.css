@@ -21,9 +21,6 @@
 @media (max-width: 600px) and (orientation: portrait) { .lj-top .lj-zvok { flex-direction: column; } }
 @keyframes lj-bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(5px) rotate(1.5deg); } }
 
-.lj-modes { display: grid; gap: var(--mg-s4); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-.lj-mode h2 { margin: 0; }
-.lj-mode--daily { --mg-accent: var(--mg-yellow); }
 .lj-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .lj-seg button, .lj-cap {
   font: 700 15px var(--mg-font); color: var(--mg-text); background: rgba(255, 255, 255, .04);

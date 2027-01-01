@@ -95,6 +95,14 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
 - ⬜ **Zaščita pred goljufanjem (📝 [prompt 107](prompts/107-zascita-rezultatov.md)).** Iz konzole lahko kdorkoli vpiše poljuben rezultat ali dosežek.
   1. del: meje v bazi in umik sumljivih vpisov z lestvic, brez novega strežnika. 2. del: preverjanje najboljših s ponovitvijo igre. 3. del, po promptu 106: izide v sobah
   potrdijo igralci, ne samo host. Prvi del je smiseln pred širšo objavo strani.
+- ✅ **P5. Enoten začetni zaslon iger** (1. 1. 2027). En glavni gumb »Igraj«, pod njim »Drugi načini« z enakimi imeni, ikonami in vrstnim redom.
+  Gradnik `shared/meni.js`, pravila v `shared/README.md` (»Začetni zaslon igre«). Kaj začne »Igraj«:
+  - **Skoki** trije skoki za rekord · **Hrčkova krogla** pokal (zadnji ali priporočeni) · **Motorist** naslednja proga brez medalje · **Gneča, Alu obramba, Lane wars**
+    naslednji nivo kampanje · **Optikova hiša** naslednja soba · **Arkana** kampanja, brez povezave trening · **Kolo, Patrulja, Jamar, Svetišče** pot od začetka
+    (»Nadaljuj od nivoja« ne šteje na lestvico, zato je svoj način) · **Minigolf 3D** 9 lukenj.
+  - **Ladjice, Aluminijada, Hrčkova dirka, Vražja gostilna** igra proti računalniku z zadnjimi nastavitvami · **Zaporedje, Ustavi uro, Frnikole** solo igra ·
+    **Reakcija** dnevni izziv (drugega solo načina nima) · **Rušilec** soba s prijatelji (igra proti botom ne šteje za zmage).
+  - Brez sprememb: oba pinballa (že en gumb), Herodle in Kazino (zbirki enakovrednih iger).
 
 ## 3D igre
 

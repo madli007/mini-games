@@ -5,6 +5,7 @@
    Razvojni parametri: ?hole=N (takoj odpri luknjo), ?bot=1 (udarja referenčna rešitev), ?q=low|high
    ===================================================================== */
 import { hub, ui } from '../../shared/hub.js';
+import { postaviMeni } from '../../shared/meni.js';
 import * as S from '../../shared/storage.js';
 import { cloudSync, merge as M } from '../../shared/progress.js';
 import { gameAch } from '../../shared/achievements.js';
@@ -88,24 +89,32 @@ function dailyInfo() {
   return { day, pick, st };
 }
 
+const meni = postaviMeni($('#nacini'), {
+  igraj: { id: 'btnCourse', opis: '9 lukenj', klik: () => startCourse() },
+  nacini: [
+    { nacin: 'dnevni', opis: 'Izbrane luknje s pogojem dneva, enako za vse.', panel: '#pDnevni' },
+    { nacin: 'poseben', id: 'btnContinue', ikona: '⏩', ime: 'Nadaljuj začeto igro', opis: 'Shranjena po zadnji končani luknji.', klik: () => { run = L.checkRun(S.load(K.run, null)); if (run) continueRun(); } },
+    { nacin: 'naprava', opis: '2–4 igralci na enem telefonu, udarjate po vrsti.', panel: '#pNaprava' },
+    { nacin: 'trening', opis: 'Posamezna že odigrana luknja, neomejeno udarcev. Ne šteje na lestvico.', panel: '#pTrening' },
+  ],
+});
 function refreshMenu() {
   if (!HOLES.length) return;
   const par = L.coursePar(HOLES);
   const best = S.load(K.best, null);
-  $('#courseInfo').innerHTML = `9 lukenj · par ${par} · moj rekord <b>${best ? `${best} (${L.relPar(best - par)})` : '—'}</b>`;
+  meni.igraj({ opis: `9 lukenj, par ${par}${best ? ` · rekord ${best} (${L.relPar(best - par)})` : ''}` });
   const run = L.checkRun(S.load(K.run, null));
-  const cont = $('#btnContinue');
-  if (run && run.idx < run.holes.length) {
-    const label = { igrisce: 'igrišče', dnevno: 'dnevno igrišče', izmenicno: 'izmenično igro' }[run.mode];
-    cont.textContent = `Nadaljuj ${label} (luknja ${run.idx + 1}/${run.holes.length})`;
-    cont.classList.remove('mg-hidden');
-  } else cont.classList.add('mg-hidden');
+  const zaceta = !!run && run.idx < run.holes.length;
+  $('#btnContinue').classList.toggle('mg-hidden', !zaceta);
+  if (zaceta) meni.stanje('btnContinue', `${{ igrisce: 'igrišče', dnevno: 'dnevni izziv', izmenicno: 'na eni napravi' }[run.mode]}, luknja ${run.idx + 1} od ${run.holes.length}`, true);
   const { pick, st } = dailyInfo();
   $('#dailyInfo').innerHTML = `<div class="mg3-mod"><span>${pick.mod.icon}</span><div><b>${esc(pick.mod.name)}</b>
       <span class="mg-small mg-muted">${esc(pick.mod.desc)}</span></div></div>
     <p class="mg-small mg-muted" style="margin:6px 0 0">Luknje: ${pick.holes.map(id => holeNum(id)).join(', ')} · par ${pick.holes.reduce((s, id) => s + holeById(id).par, 0)}
     · ${st.used ? `danes že odigrano${st.best ? ` (<b>${st.best}</b>)` : ''} — nov poskus je trening` : 'prvi poskus šteje za lestvico'}</p>`;
-  // vadba: odigrane luknje
+  meni.stanje('dnevni', st.used ? `danes odigrano${st.best ? `, ${st.best} udarcev` : ''}` : 'prvi poskus šteje', !st.used);
+  $('#btnDaily').textContent = st.used ? 'Ponovi za trening' : 'Začni dnevni izziv';
+  // trening: odigrane luknje
   const played = new Set(L.checkPlayed(S.load(K.played, [])) || []);
   $('#practiceSel').innerHTML = HOLES.map((h, i) => `<option value="${h.id}" ${played.has(h.id) ? '' : 'disabled'}>${i + 1}. ${esc(h.name)} (par ${h.par})${played.has(h.id) ? '' : ' — še ni odigrana'}</option>`).join('');
   const firstPlayed = HOLES.find(h => played.has(h.id));
@@ -115,7 +124,7 @@ function refreshMenu() {
   if (!board) {
     board = ui.leaderboard($('#board'), {
       title: 'Lestvica', format: s => `${s} udarcev`,
-      tabs: [{ label: 'Dnevno danes', seed: hub.dailySeed(), period: 'today' }, { label: 'Igrišče', seed: L.COURSE_SEED }],
+      tabs: [{ label: 'Dnevni izziv', seed: hub.dailySeed(), period: 'today' }, { label: 'Igrišče', seed: L.COURSE_SEED }],
     });
   } else board.refresh();
   hub.getAchievements().then(list => {
@@ -224,7 +233,7 @@ function orderFor(idx) {
 }
 
 function updateBar() {
-  if (!run) { $('#barScore').textContent = practiceHole ? 'Vadba' : ''; return; }
+  if (!run) { $('#barScore').textContent = practiceHole ? 'Trening' : ''; return; }
   const me = meIndex();
   const holes = run.holes.map(holeById);
   const t = L.totals(run.cards[me], holes);
@@ -380,7 +389,7 @@ async function finishRun() {
     return { ...base, scoreText: `${s.total} (${s.text})`, xp: p.me ? granted : 0 };
   });
   const v = await ui.results(list, {
-    title: r.mode === 'dnevno' ? (counting ? 'Dnevno igrišče' : 'Dnevno igrišče (trening)') : r.mode === 'izmenicno' ? 'Izmenična igra' : 'Igrišče',
+    title: r.mode === 'dnevno' ? (counting ? 'Dnevni izziv' : 'Dnevni izziv (trening)') : r.mode === 'izmenicno' ? 'Izmenična igra' : 'Igrišče',
     again: 'Še enkrat', exit: 'Meni',
     extraHtml: `${r.mod ? `<p class="mg-center mg-small mg-muted">Dodatek: ${r.mod.name}</p>` : ''}${r.mode === 'igrisce' ? `<p class="mg-center mg-small mg-muted">Par igrišča ${L.coursePar(holes)}</p>` : ''}`,
   });
@@ -455,12 +464,7 @@ $('#mpCount').addEventListener('change', e => renderPlayers(+e.target.value));
 
 /* ------------------------------------------------------------ gumbi */
 
-$('#btnCourse').addEventListener('click', () => startCourse());
 $('#btnDaily').addEventListener('click', () => startDaily());
-$('#btnContinue').addEventListener('click', () => {
-  run = L.checkRun(S.load(K.run, null));
-  if (run) continueRun();
-});
 $('#btnAlt').addEventListener('click', () => {
   const inputs = [...$('#mpNames').querySelectorAll('input')];
   const names = [myName(), ...inputs.map((i, k) => i.value.trim() || `Gost ${k + 1}`)];
@@ -482,7 +486,7 @@ async function pauseMenu() {
   zvok.setScena('igra', { tiho: true });
   const v = await ui.modal({
     title: 'Premor', dismissible: true,
-    html: `<p class="mg-small mg-muted">${run ? 'Napredek igrišča je shranjen — lahko nadaljuješ tudi pozneje.' : 'Vadba: neomejeno udarcev, ↺ ponovi udarec.'}</p>
+    html: `<p class="mg-small mg-muted">${run ? 'Napredek igrišča je shranjen — lahko nadaljuješ tudi pozneje.' : 'Trening: neomejeno udarcev, ↺ ponovi udarec.'}</p>
       <div class="mg3-help"><b>Udarec:</b> primi kjerkoli in povleci nazaj, spusti za udarec (nazaj na začetek = preklic).<br>
       <b>Kamera:</b> dva prsta ali desni klik vrtita, razmik prstov ali kolešček približa (tudi Q/E) · ←/→ (Shift = fino) · preslednica drži za moč · 🗺️/Tab pogled od zgoraj.</div>`,
     actions: [{ label: 'Zapusti', value: 'exit' }, { label: 'Nadaljuj', value: 'go', kind: 'primary' }],

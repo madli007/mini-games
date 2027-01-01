@@ -27,33 +27,26 @@
         </div>
       </div>
 
-      <div class="uu-modes">
-        <div class="mg-card mg-stack uu-mode">
-          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Prosta igra</h2><span class="mg-badge" id="freeBest"></span></div>
-          <p class="mg-muted mg-small" style="margin:0">5 krogov: ura vidna ves čas, nato izgine po 5 s, 3 s, 1 s, v zadnjem krogu je sploh ni.</p>
-          <div class="uu-seg" role="radiogroup" aria-label="Težavnost" id="diffSeg"></div>
-          <p class="mg-small mg-muted" style="margin:0" id="diffDesc"></p>
-          <button class="mg-btn mg-btn--cyan mg-btn--big mg-btn--block" id="btnFree">Igraj</button>
-        </div>
-
-        <div class="mg-card mg-stack uu-mode uu-mode--daily">
-          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Dnevni izziv</h2><span class="mg-badge mg-badge--yellow" id="dailyState"></span></div>
-          <div class="uu-mod" id="dailyMod"></div>
-          <p class="mg-muted mg-small" style="margin:0">Vsi imajo danes <b>iste cilje</b> in isti modifikator. Na lestvico šteje <b>prvi poskus</b>.</p>
-          <div class="uu-best" id="dailyBest"></div>
-          <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnDaily">Igraj dnevni izziv</button>
-        </div>
-
-        <div class="mg-card mg-stack uu-mode">
-          <h2 class="mg-title" style="margin:0">Z družbo</h2>
-          <p class="mg-muted mg-small" style="margin:0"><b>Dvoboj</b>: vsi hkrati, ista runda, zmaga najmanjše skupno odstopanje.
-            <b>Zadnji stoji</b>: vsak krog izpade najslabši. 2–10 igralcev.</p>
-          <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnCreate">Ustvari sobo</button>
-          <form class="mg-row" id="joinForm" autocomplete="off">
-            <input class="mg-input mg-input--code" id="joinCode" maxlength="4" placeholder="KODA" aria-label="Koda sobe" style="flex:1;min-width:0;font-size:20px">
-            <button class="mg-btn mg-btn--cyan" type="submit">Pridruži se</button>
-          </form>
-        </div>
+      <div id="nacini"></div>
+      <div class="mg-card mg-stack mg-nacin__panel" id="pProsta" hidden>
+        <p class="mg-muted mg-small" style="margin:0">5 krogov: ura vidna ves čas, nato izgine po 5 s, 3 s, 1 s, v zadnjem krogu je sploh ni.</p>
+        <div class="uu-seg" role="radiogroup" aria-label="Težavnost" id="diffSeg"></div>
+        <p class="mg-small mg-muted" style="margin:0" id="diffDesc"></p>
+      </div>
+      <div class="mg-card mg-stack mg-nacin__panel" id="pDnevni" hidden>
+        <div class="uu-mod" id="dailyMod"></div>
+        <p class="mg-muted mg-small" style="margin:0">Vsi imajo danes <b>iste cilje</b> in isti modifikator. Na lestvico šteje <b>prvi poskus</b>.</p>
+        <div class="uu-best" id="dailyBest"></div>
+        <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnDaily">Začni dnevni izziv</button>
+      </div>
+      <div class="mg-card mg-stack mg-nacin__panel" id="pPrijatelji" hidden>
+        <p class="mg-muted mg-small" style="margin:0"><b>Dvoboj</b>: vsi hkrati, ista runda, zmaga najmanjše skupno odstopanje.
+          <b>Zadnji stoji</b>: vsak krog izpade najslabši. 2–10 igralcev.</p>
+        <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnCreate">Ustvari sobo</button>
+        <form class="mg-row" id="joinForm" autocomplete="off">
+          <input class="mg-input mg-input--code" id="joinCode" maxlength="4" placeholder="KODA" aria-label="Koda sobe" style="flex:1;min-width:0;font-size:20px">
+          <button class="mg-btn mg-btn--cyan" type="submit">Pridruži se</button>
+        </form>
       </div>
 
       <div class="mg-card mg-row mg-row--between uu-opts">

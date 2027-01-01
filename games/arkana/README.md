@@ -10,7 +10,7 @@ Del 4 (prompt 75): dvoboj online in paketni turnir. Del 5 (prompt 76): menjava m
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (57 modulov, 15581 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (57 modulov, 15583 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs arkana`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -57,7 +57,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (57 modulov, 15581 vrstic). Preberi to
 | `ui/fx-settings.js` | 77 | nastavitev »Učinki« (Samodejno / Polni / Manj / Izklopljeni) za plast ui/fx.js in 3D paketek: shranjena lokalno na napravo (arkana:fx, nikoli v … | `FX_KEY`, `FX_MODES`, `LESS`, `cleanFx`, `loadFx`, `setFxMode` … (+7) |
 | `ui/fx.js` | 473 | plast učinkov čez mizo (WebGL2, brez knjižnic): napad, urok, prihod bitja, legendarni prihod in razpad karte po elementih. | `FX_ELEMENTS`, `NEUTRAL`, `elementOf`, `isLegend`, `causes`, `LEVELS_FX` … (+4) |
 | `ui/market.js` | 572 | tržnica in menjava (prompt 76): zavihki Tržnica · Moji oglasi · Menjava · Pošta · Zgodovina. | `mk`, `ts`, `mkErr`, `loadMarket`, `loadTrade`, `unreadCount` … (+3) |
-| `ui/menu.js` | 68 | Arkana — ui/menu.js: glavni meni (vhod v deželo): pokrajina dneva, ploščice »Igraj« in »Zbirka«, pomoč in nastavitve. | `PLAY`, `COLLECT`, `regionOfDay`, `duelsWins`, `menuHTML` |
+| `ui/menu.js` | 70 | Arkana — ui/menu.js: glavni meni (vhod v deželo): pokrajina dneva, gumb »Igraj«, ploščice načinov in zbirke, pomoč in nastavitve. | `PLAY`, `COLLECT`, `regionOfDay`, `duelsWins`, `menuHTML` |
 | `ui/online.js` | 907 | dvoboj s prijatelji (soba 1v1 ali 2v2 — manjkajoče igralce zamenjajo boti): lobby, izbira in zaklep decka, DuelClient ↔ DuelView, časovnik, emote, … | `EMOTES`, `MODE_NAME`, `WATCH_SLOTS`, `CROWD`, `layoutPref`, `setLayoutPref` … (+19) |
 | `ui/pack-demo.js` | 54 | testno odpiranje paketkov (?paketek=1). | `demoPack`, `packDemo` |
 | `ui/pack3d-glsl.js` | 108 | senčilniki 3D paketka (WebGL2, GLSL ES 3.00): napihnjen ovitek iz folije, nazobčan rob, trak, ki se odlepi in odleti. | `TEAR_V`, `PACK_VS`, `PACK_FS` |
@@ -73,7 +73,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (57 modulov, 15581 vrstic). Preberi to
 | `ui/zgodbe.js` | 130 | zgodbe kart in rodov — stanje (lokalno + cloud.js), obvestila ob odklepu, mreža v albumu, branje. | `initZgodbe`, `zgodbeStevec`, `zgodbaGumb`, `odkleniZgodbe`, `obvestiZgodbe`, `zgodbePoDvoboju` … (+2) |
 | `vecer/logic.js` | 352 | turnirski večer: format in krogi, žreb parov, prosti krogi, odstopi, lestvica, finale, zgodovina. | `MIN_PLAYERS`, `MAX_PLAYERS`, `POINTS`, `BOT`, `DRAW_MS`, `BREAK_MS` … (+36) |
 
-**Podatki:** `zvok/` (2 JSON).
+**Podatki:** `zvok/` (3 JSON).
 **Testi:** `tests/arkana-2v2.js`, `tests/arkana-art.js`, `tests/arkana-decki.js`, `tests/arkana-draft.js`, `tests/arkana-dvoboj.js`, `tests/arkana-econ-sim.js`, `tests/arkana-fx.js`, `tests/arkana-kampanja.js`, `tests/arkana-klici.js`, `tests/arkana-kozmetika.js`, `tests/arkana-meni.js`, `tests/arkana-paketek.js`, `tests/arkana-set2.js`, `tests/arkana-sim.js`, `tests/arkana-trznica.js`, `tests/arkana-tv.js`, `tests/arkana-uganka.js`, `tests/arkana-vecer.js`, `tests/arkana-zbirka.js`, `tests/arkana-zgodbe.js`, `tests/arkana-zvok.js`, `tests/arkana.js` (`node tests/run-node.mjs arkana`).
 **Orodja:** `tools/arkana-art.mjs`, `tools/arkana-draft-golden.mjs`, `tools/arkana-golden-text.mjs`, `tools/arkana-golden.mjs`, `tools/arkana-market-check.sql`, `tools/arkana-puzzles.mjs`, `tools/arkana-sql.mjs`.
 <!-- ZEMLJEVID-MODULOV:END -->
@@ -83,7 +83,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (57 modulov, 15581 vrstic). Preberi to
 | Način | Igralci | Offline | Nagrada v iskrah |
 |---|---|---|---|
 | Trening | 1 proti botu | ✅ | 10 / 15 / 25 ✦ (Vajenec / Vešč / Mojster), 5 na dan |
-| Uganka dneva | 1 | ✅ (brez lestvice) | — (XP, kovanci, niz, lestvica) |
+| Dnevni izziv (uganka) | 1 | ✅ (brez lestvice) | — (XP, kovanci, niz, lestvica) |
 | Kampanja »Dežela arkan« | 1 proti botu | — | prve zmage, zvezdice, skrinje, do 10 ponovitev na dan |
 | Dvoboj 1 proti 1 | 2 | ✅ v zavihkih | 30 ✦, 5 na dan, največ 2 proti istemu nasprotniku |
 | Dvoboj 2 proti 2 | 1–4 + boti | ✅ v zavihkih | 30 ✦ iz iste dnevne meje, če je v nasprotni ekipi človek |
@@ -318,7 +318,7 @@ album 30–85 dni, 1–2,6 paketka na dan.
 
 ## Dvoboj online (prompt 75)
 
-Meni → »🤝 Dvoboj s prijatelji«: host ustvari sobo (koda ali povezava `?room=`), nasprotnik se pridruži. Host izbere
+Meni → »🤝 S prijatelji«: host ustvari sobo (koda ali povezava `?room=`), nasprotnik se pridruži. Host izbere
 decke (**lastni** iz zbirke, **prednastavljeni**, **zrcalni** — oba isti prednastavljeni, **peskovnik** — vse karte),
 čas za potezo (60/90/180 s ali brez), vitalnost (4000/6000) in najboljši iz 1 ali 3. Poteze gredo v `room_state`
 (`setState` z `expectedVersion`, ob konfliktu klient ponovno prebere in poskusi znova; `pushMove` za dnevnik).
@@ -411,7 +411,7 @@ Karte iz bazena (≈ 54) so vredne približno 600 ✦ prahu oziroma paketkov, za
   Dvoboji po draftu imajo **naključnega začetnika** (`DRAFT_RULES`; v paketnem turnirju proti botu začne igralec).
 - **Boti** (Vajenec, Vešč, Mojster) ocenijo karto po vrednosti in že zbranih elementih; vse je določeno s semenom, enako v JS in SQL
   (`node tools/arkana-draft-golden.mjs` izpiše poizvedbo in md5).
-- **Vadba** (`ui/draft-solo.js`): brez povezave in vstopnine, shranjena lokalno, nadaljuje se po osvežitvi.
+- **Trening** (`ui/draft-solo.js`): brez povezave in vstopnine, shranjena lokalno, nadaljuje se po osvežitvi.
 - **Soba** (`ui/sealed.js`, `mode: 'draft'`): vstop (90 s za vstopnino) → draft → gradnja → turnir. Do 4 igralci miza za 4, sicer za 8.
   Kdor manjka 20 s, zanj izbira bot; po vrnitvi izbira spet sam. TV kaže mizo in kdo še izbira, nikoli kart.
 - **Strežnik** (`arkana_draft_begin`, `_state`, `_pick`; tabela `arkana_drafts` brez dostopa za odjemalca): paketke odpre in izbire preveri
@@ -464,7 +464,7 @@ dvoboj 1 proti 1 se zaradi tega ni spremenil.
   ekipo, zaklene sestavo in nagradi vsakega zmagovalca posebej. 2 proti 2 ne šteje za Elo.
 - Telefon: zavihki s tremi ostalimi igralci nad ploščo; namizje pokaže vsa štiri polja.
 
-## Uganka dneva (prompt 77)
+## Dnevni izziv (uganka) (prompt 77)
 
 »Zmagaj v tej potezi«: vse karte so odkrite, nasprotnik se brani najbolje, kar zna. Ista uganka za vse (datum → `puzzle/puzzles.js`, 60 ugank od
 20. 12. 2026, nato od začetka), arhiv zadnjih 30 dni. Šteje prvi poskus: lestvica dneva po času, niz dni, dosežka »Ena poteza« in »Teden ugank«.
@@ -562,7 +562,7 @@ ultra redka, »duh«, 5 paketkov. Na objavljeni strani: https://madli007.github.
 
 - **Odklep** (`cards/zgodbe-pravila.js`, čiste funkcije): karta odigrana 3-krat v katerem koli dvoboju (vsak izvod v dvoboju šteje enkrat; obrnjeno
   bitje ali zanka šele, ko se razkrije oziroma sproži) ali dobljena v paketku; kampanjska karta ob zmagi nad šefom, ki jo podari; rod ob zmagi z deckom z vsaj
-  5 kartami rodu. Zlatorog in Kurent sta odklenjena takoj. Uganka dneva, vodič in ponovitve ne štejejo.
+  5 kartami rodu. Zlatorog in Kurent sta odklenjena takoj. Dnevni izziv (uganka), vodič in ponovitve ne štejejo.
 - **Shramba:** `arkana:zgodbe:<uid>`, slot `zgodbe` (`cloud.js`), deluje brez povezave.
 - **Prikaz** (`ui/zgodbe.js`): zavihek »Zgodbe« v albumu (brez povezave album pokaže samo njega), branje s puščicama, gumb »📖 Zgodba« ob karti
   (dvoboj, album), odlomek v uvodu šefa, obvestilo z gumbom »Preberi«.

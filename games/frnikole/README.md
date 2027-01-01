@@ -15,7 +15,7 @@ zmago in poraz; brez njih sintezo (glasbe in tribune takrat ni). Trki stekla in 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (12 modulov, 2402 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (12 modulov, 2401 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs frnikole`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -24,7 +24,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (12 modulov, 2402 vrstic). Preberi to,
 | `bots.js` | 166 | boti stavniki z osebnostmi (čista, deterministična logika). | `PERSONAS`, `PERSONA_IDS`, `BOT_NAMES`, `botBets`, `duelOdds`, `biggestStake` … (+2) |
 | `cloud.js` | 26 | napredek online (shared/progress.js → game_saves, slot »dnevni«) frnikole:daily:<seed> { started, score? | `checkDaily`, `mergeDaily`, `RULES`, `startCloud` |
 | `day.js` | 87 | frnikole, forma in Dirkalni dan iz seeda (čista logika). | `MARBLES`, `marbleById`, `formArrows`, `formText`, `dayPlan` |
-| `game.js` | 741 | meni, stavnica, dirka v živo, obračun, konec dneva. | — |
+| `game.js` | 740 | meni, stavnica, dirka v živo, obračun, konec dneva. | — |
 | `odds.js` | 86 | kvote iz tihih simulacij (brez izrisa). | `ODDS`, `roundOdds`, `simulate`, `newStats`, `addSim`, `oddsFrom` … (+2) |
 | `race.js` | 342 | čista, deterministična simulacija dirke. | `RACE`, `physOf`, `createRace`, `routeAt`, `applyNudge`, `nudgeState` … (+4) |
 | `sound.js` | 98 | WebAudio (podrazred Audio iz ../krogla/audio.js, po vzoru ../rusilec/sound.js). | `RaceAudio` |

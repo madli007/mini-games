@@ -73,7 +73,7 @@ export function renderDebug(el, onPlay) {
   el.classList.remove('mg-hidden');
   el.innerHTML = `<h2 class="mg-title" style="margin:0">Debug</h2>
     <div class="mg-row" style="flex-wrap:wrap;gap:8px">
-      <select class="mg-select" id="dbLevel">${LEVELS.map(L => `<option value="${L.n}">${L.n}. ${esc(L.name)}${L.boss ? ' (šef)' : ''}</option>`).join('')}<option value="0">Dnevni nivo</option></select>
+      <select class="mg-select" id="dbLevel">${LEVELS.map(L => `<option value="${L.n}">${L.n}. ${esc(L.name)}${L.boss ? ' (šef)' : ''}</option>`).join('')}<option value="0">Dnevni izziv</option></select>
       <label class="mg-small">Čas v nivoju <input class="mg-input" id="dbAt" type="number" min="0" max="120" value="0" style="width:70px"> s</label>
       <select class="mg-select" id="dbSpeed"><option value="0.5">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option></select>
       <input class="mg-input" id="dbSeed" value="debug" aria-label="Seme" style="width:120px">

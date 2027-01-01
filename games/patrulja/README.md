@@ -28,9 +28,9 @@ nadgradnje iz posebne formacije); ime, svet, letala, šefi, nivoji, sprite-i in 
   in **2. krog** od 1. nivoja (`ROUND` v `balance.js`: izstrelki +18 %/krog do ×1,45, gostota valov +18 %/krog do ×1,4,
   točke ×2). Lestvici `kampanja` (točke) in `najdlje` (vrednost `(krog − 1)·16 + nivo`, prikaz »krog K · nivo N«).
 - **Nadaljuj od nivoja N** — od najvišjega doseženega nivoja; ne gre na lestvico kampanje, šteje pa za lestvice nivojev (`nivo:N`).
-- **Dnevni nivo** — generiran iz `hub.dailySeed()` (`daily.js`), enak za vse; šteje samo **prvi poskus** (označen ob začetku
+- **Dnevni izziv** — generiran iz `hub.dailySeed()` (`daily.js`), enak za vse; šteje samo **prvi poskus** (označen ob začetku
   v `hub.writeSave`, torej na vseh napravah). Nadaljnji poskusi so vadba.
-- **Vadba** — izbran nivo (tudi dnevni), brez lestvice in kovancev, po želji neskončni salti.
+- **Trening** — izbran nivo (tudi dnevni), brez lestvice in kovancev, po želji neskončni salti.
 - **Co-op (2, v živo)** — skupna kampanja od izbranega nivoja (≤ najvišji nivo hosta) ali dnevni nivo; lestvica `coop`
   (skupne točke), vsak vidi tudi svoje. Vsak ima svoja življenja in salte; kdor izgubi vsa, gleda in se vrne, ko drugi pobere
   značko **R** (rešitev, pade iz naslednje sestreljene formacije) ali na začetku naslednjega nivoja z 1 življenjem.
@@ -78,7 +78,7 @@ balon, ploščad in jastreb. Šef ali Kragulj, ki mu poteče čas, »pobegne« (
 Vali (`waves.js`, 17 vzorcev): `{ type, path, n, gap, dx, mode: 'path'|'chase'|'ship'|'kragulj', diff, weight }`.
 Poti (`paths.js`) so verige kubičnih Bezierjevih krivulj s tabelo dolžine loka (enakomerna hitrost); formacija je ista pot z zamikom.
 
-### Dnevni nivo (`daily.js`)
+### Dnevni izziv (`daily.js`)
 
 `rng(seed + ':patrulja:daily')` izbere temo, šefa (Velikan ali Kragulj; pri Velikanu je Kragulj na sredini; od 7. 12. 2026
 (`V2_FROM`) tudi nove teme, nove vale in Morskega orla — starejši dnevi ostanejo enaki), vale vsakih

@@ -25,28 +25,22 @@
           se začne znova. Od 2. kroga je pot hitrejša in <b>vsakič drugačna</b>: slap z vrvmi, rov z netopirji, drseča tla in kipi, ki gledajo.</p>
       </div>
 
-      <div class="sv-modes">
-        <div class="mg-card mg-stack sv-mode">
-          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Pustolovščina</h2><span class="mg-badge" id="advBest"></span></div>
-          <p class="mg-muted mg-small" style="margin:0">Cel arkadni tek: 3 življenja, krogi brez konca (vsak hitrejši, točke ×2, ×3 …). Dodatno življenje pri 10.000 in nato vsakih 20.000 točk.</p>
-          <button class="mg-btn mg-btn--cyan mg-btn--big mg-btn--block" id="btnAdv">Na pot</button>
+      <div id="nacini"></div>
+      <div class="mg-card mg-stack sv-mode sv-mode--daily mg-nacin__panel" id="pDnevni" hidden>
+        <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Dnevni izziv</h2><span class="mg-badge mg-badge--yellow" id="dailyState"></span></div>
+        <p class="mg-muted mg-small" style="margin:0">Vsi imajo danes <b>iste pasti in ritme</b>. Sedem preizkušenj izmed enajstih, 3 življenja. Na lestvico šteje <b>prvi poskus</b>, nadaljnji so trening.</p>
+        <div class="mg-small" id="dailyInfo"></div>
+        <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnDaily">Začni dnevni izziv</button>
+      </div>
+      <div class="mg-card mg-stack sv-mode mg-nacin__panel" id="pTrening" hidden>
+        <h2 class="mg-title" style="margin:0">Trening</h2>
+        <p class="mg-muted mg-small" style="margin:0">Katerakoli preizkušnja, ki si jo že dosegel, na izbrani hitrosti. Brez lestvice in kovancev.</p>
+        <div class="mg-row sv-practice">
+          <select class="mg-select" id="prTrial" aria-label="Preizkušnja"></select>
+          <select class="mg-select" id="prRound" aria-label="Krog (hitrost)"></select>
         </div>
-        <div class="mg-card mg-stack sv-mode sv-mode--daily">
-          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Dnevni pohod</h2><span class="mg-badge mg-badge--yellow" id="dailyState"></span></div>
-          <p class="mg-muted mg-small" style="margin:0">Vsi imajo danes <b>iste pasti in ritme</b>. Sedem preizkušenj izmed enajstih, 3 življenja. Na lestvico šteje <b>prvi poskus</b>, nadaljnji so vadba.</p>
-          <div class="mg-small" id="dailyInfo"></div>
-          <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnDaily">Dnevni pohod</button>
-        </div>
-        <div class="mg-card mg-stack sv-mode">
-          <h2 class="mg-title" style="margin:0">Vadba</h2>
-          <p class="mg-muted mg-small" style="margin:0">Katerakoli preizkušnja, ki si jo že dosegel, na izbrani hitrosti. Brez lestvice in kovancev.</p>
-          <div class="mg-row sv-practice">
-            <select class="mg-select" id="prTrial" aria-label="Preizkušnja"></select>
-            <select class="mg-select" id="prRound" aria-label="Krog (hitrost)"></select>
-          </div>
-          <div class="mg-small mg-muted" id="prDone"></div>
-          <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnPractice">Vadi</button>
-        </div>
+        <div class="mg-small mg-muted" id="prDone"></div>
+        <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnPractice">Začni trening</button>
       </div>
 
       <div class="mg-grid mg-grid--2">

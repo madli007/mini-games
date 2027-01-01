@@ -95,6 +95,12 @@ export class Dnevni {
   get dan() { return this.o.dan?.() || this.o.hub.dailySeed(); }
   /** Dan, ki ga je mogoče odigrati ali dokončati: včerajšnji začeti poskus ima prednost. */
   get naVrsti() { const vceraj = prej(this.dan), q = this.o.zapis.dan(vceraj); return q && !koncan(q) ? vceraj : this.dan; }
+  /** Kratek podatek za ploščico v meniju: { besedilo, novo } ali null, dokler zapis ni prebran. */
+  get stanje() {
+    if (!this.pripravljen) return null;
+    const q = this.o.zapis.dan(this.naVrsti);
+    return koncan(q) ? { besedilo: `danes ${q.tock} točk`, novo: false } : { besedilo: q?.strel?.length ? 'začet poskus te čaka' : 'en poskus na dan', novo: true };
+  }
   /** Pet strelov je shranjenih, izid pa ni bil oddan (stran se je zaprla med petim strelom). */
   dokoncaj() { for (const [dan, q] of Object.entries(this.o.zapis.vsi)) if (q.strel?.length === STRELOV && !q.oddan) this.oddaj(dan); this.o.placaj(); }
   /** Točke za lestvico se vedno izračunajo iz shranjenih strelov, ne iz prikaza. */
@@ -112,7 +118,7 @@ export class Dnevni {
     return `<section class="mg-card al-dnevni"><h2 class="mg-title"><span aria-hidden="true">🎯</span> ${dan === this.dan ? 'Dnevni izziv' : 'Včerajšnji izziv'} <small>${lepDan(dan)}</small></h2>
       <p>${kon ? 'Današnji poskus je oddan. Jutri te čaka nova postavitev.' : 'Pet strelov, pet tarč, za vse enako. Šteje en sam poskus na dan.'}${zap > 1 ? ` <b>🔥 ${zap} dni zapored</b>` : ''}</p>
       <ol class="al-streli">${streli.map((s, i) => { const x = izid?.streli[i]; return `<li class="${x ? 'is-da' : i < n ? 'is-da' : ''}"><i aria-hidden="true">${WEAPON[s.w].icon}</i><b>${WEAPON[s.w].name}</b><small>${vetrovno(s.veter)}</small>${x ? `<em>${znakStrela(x)} ${x.tock}</em>` : i < n ? '<em>✔</em>' : ''}</li>`; }).join('')}</ol>
-      ${kon ? `<p class="al-tocke"><b>${q.tock}</b> od ${NAJ_TOCK} točk</p><div class="mg-row"><button type="button" class="mg-btn mg-btn--cyan" data-a="dnvadi">Vadi</button>${izid ? '<button type="button" class="mg-btn" data-a="dnkopiraj">Kopiraj izid</button>' : ''}</div><p class="mg-muted">Vadba ne šteje za lestvico in ne prinese nagrad.</p>`
+      ${kon ? `<p class="al-tocke"><b>${q.tock}</b> od ${NAJ_TOCK} točk</p><div class="mg-row"><button type="button" class="mg-btn mg-btn--cyan" data-a="dnvadi">Začni trening</button>${izid ? '<button type="button" class="mg-btn" data-a="dnkopiraj">Kopiraj izid</button>' : ''}</div><p class="mg-muted">Vadba ne šteje za lestvico in ne prinese nagrad.</p>`
         : `<button type="button" class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" data-a="dngo" id="go">${n ? `Nadaljuj pri ${n + 1}. strelu` : 'Začni izziv'}</button><p class="mg-muted">${map.ime} · do 100 točk za bližino in še 100 za podrto tarčo. Poskus se začne s prvim strelom, do takrat lahko odideš.</p>`}
       ${this.o.hub.guest ? '<p class="al-opomba">Igraš kot gost: izid ostane samo na tej napravi.</p>' : ''}</section>
       <section class="mg-card"><div data-dnlestvica></div><p class="mg-muted al-op">${koncan(z[this.dan]) ? 'Klikni igralca na današnji lestvici in poglej njegovih pet strelov.' : 'Strele drugih lahko pogledaš, ko končaš svoj poskus.'}</p></section>`;
@@ -150,13 +156,13 @@ export class Dnevni {
       },
       izid: () => { if (!vadba) xp = this.oddaj(dan); }, konecMisije: () => this.izid(dan, st, { vadba, xp }),
     });
-    if (igraj && vadba) this.o.igra().hud.hint('Vadba: ta izid ne šteje', 2600);
+    if (igraj && vadba) this.o.igra().hud.hint('Trening: ta izid ne šteje', 2600);
   }
   izid(dan, st, { vadba, xp, kdo }) {
     const g = this.o.igra(), r = { dan, streli: st.streli, tock: st.tock }; if (!vadba && !kdo) this.zadnji = r; this.o.placaj().then(() => this.board?.refresh?.());
-    g.ustavi(`<div class="al-card al-izid"><small>${kdo ? this.o.ui.esc(kdo) : vadba ? 'Vadba' : 'Dnevni izziv'} · ${lepDan(dan)}</small><h2>${st.tock} točk</h2><p class="al-znaki" aria-hidden="true">${st.streli.map(znakStrela).join('')}</p>
+    g.ustavi(`<div class="al-card al-izid"><small>${kdo ? this.o.ui.esc(kdo) : vadba ? 'Trening' : 'Dnevni izziv'} · ${lepDan(dan)}</small><h2>${st.tock} točk</h2><p class="al-znaki" aria-hidden="true">${st.streli.map(znakStrela).join('')}</p>
       <ol class="al-streli">${st.streli.map(q => `<li class="is-da"><i aria-hidden="true">${WEAPON[q.w].icon}</i><b>${WEAPON[q.w].name}</b><em>${q.tock}</em></li>`).join('')}</ol>${xp ? `<p class="al-xp">+${xp} XP</p>` : ''}
-      <div class="mg-row" style="justify-content:center"><button type="button" class="mg-btn mg-btn--primary" data-do="exit">Lestvica</button>${kdo ? '<button type="button" class="mg-btn" data-do="znova">Še enkrat</button>' : `${vadba ? '' : '<button type="button" class="mg-btn" data-do="kopiraj">Kopiraj izid</button>'}<button type="button" class="mg-btn mg-btn--cyan" data-do="vadi">Vadi</button>`}</div></div>`,
+      <div class="mg-row" style="justify-content:center"><button type="button" class="mg-btn mg-btn--primary" data-do="exit">Lestvica</button>${kdo ? '<button type="button" class="mg-btn" data-do="znova">Še enkrat</button>' : `${vadba ? '' : '<button type="button" class="mg-btn" data-do="kopiraj">Kopiraj izid</button>'}<button type="button" class="mg-btn mg-btn--cyan" data-do="vadi">Začni trening</button>`}</div></div>`,
     { exit: () => this.o.meni(true), kopiraj: () => this.kopiraj(r), vadi: () => this.zacni(dan, { vadba: true }), znova: () => this.poglej(dan, this.gledam.strel, kdo) });
   }
 

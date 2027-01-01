@@ -1,7 +1,7 @@
 /* =====================================================================
    ARKANA — miza drafta (zaslon): moj paketek, izbrane karte po ravneh, števec elementov, kdo še izbira; TV vidi le krog
    igralcev in paketkov, brez kart. Samo prikaz: pogled (viewOf ali arkana_draft_state) pride od zunaj prek update().
-   Uporabljata ga ui/draft-solo.js (vadba) in ui/sealed.js (soba).
+   Uporabljata ga ui/draft-solo.js (trening) in ui/sealed.js (soba).
    ===================================================================== */
 import { DRAFT, ELEMENTS, dirOf, elementCounts } from '../draft/logic.js';
 import { CARD, cardHTML, elIcon, esc, textOf } from './card.js';

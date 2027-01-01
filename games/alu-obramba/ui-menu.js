@@ -3,6 +3,7 @@
    izzivi, skladišče, priročnik, prosta igra, nastavitve). Brez logike igre.
    ===================================================================== */
 import { ui } from '../../shared/hub.js';
+import { igrajHtml } from '../../shared/meni.js';
 import { gameAch } from '../../shared/achievements.js';
 import { B } from './balance.js';
 import { UNITS, UNIT_IDS, UP_IDS } from './units.js';
@@ -49,15 +50,15 @@ const VIEWS = {
       <div class="ao-hero__art">${th('stiskalnica', 108)}${th('celica', 84)}<span class="ao-hero__gap"></span>${th('rjavec', 84)}${th('vedro', 100)}</div>
       <div class="ao-hero__txt"><h1 class="mg-title">Alu obramba <button class="ao-gear" type="button" data-go="nast" aria-label="Nastavitve" title="Nastavitve">⚙️</button></h1><p>Rjavci lezejo v halo. Postavi stroje po vrstah, pobiraj ingote in ne spusti nikogar do vrat.</p>
         <div class="ao-purse"><span title="Vijaki">🔩 <b>${num(bolts(p, m.levels))}</b></span><span title="Zvezdice">★ <b>${starsTotal(p)}/${m.levels.length * 3}</b></span></div></div>
-      ${nxt >= 0 ? `<button class="mg-btn mg-btn--primary mg-btn--big" type="button" data-lv="${nxt}">▶︎ ${nxt === 0 ? 'Začni prvo izmeno' : `Nadaljuj: ${esc(m.levels[nxt].id)} ${esc(m.levels[nxt].name)}`}</button>` : '<button class="mg-btn mg-btn--primary mg-btn--big" type="button" data-go="karta">★ Lovi manjkajoče zvezdice</button>'}
     </section>
+    ${nxt >= 0 ? igrajHtml({ ime: nxt === 0 ? 'Igraj' : 'Nadaljuj', opis: `Kampanja, nivo ${m.levels[nxt].id}: ${m.levels[nxt].name}`, podatki: { lv: nxt } }) : igrajHtml({ opis: 'Kampanja: lovi manjkajoče zvezdice', podatki: { go: 'karta' } })}
     <div class="ao-tiles">
-      ${tile('karta', '🗺️', 'Kampanja', end ? 'Odprto je Nadurno delo' : 'Zemljevid tovarne')}
       ${tile('daily', '📅', 'Dnevni izziv', d ? `Danes: ${num(d.f)} točk` : 'Prvi poskus šteje', d ? '' : 'ao-tile--hot')}
-      ${tile('izzivi', '🏆', 'Izzivi', records ? `Preživetje: ${records} valov` : 'Preživetje, mini-igre, uganke')}
-      ${tile('nivoji', '🛠️', 'Nivoji', 'Urejevalnik in tedenska izmena')}
-      ${tile('skupaj', '👥', 'Z prijatelji', 'Skupna izmena in versus', 'ao-tile--mp')}
+      ${tile('karta', '🗺️', 'Kampanja', end ? 'Odprto je Nadurno delo' : 'Zemljevid tovarne')}
+      ${tile('izzivi', '🏆', 'Izzivi', records ? `Preživetje: ${records} valov` : 'Preživetje, mini igre, uganke')}
       ${tile('prosta', '♾️', 'Prosta igra', 'Sestavi svojo izmeno', '', U.includes('celica') || m.free.link ? '' : 'Odpre se po nivoju 1-1')}
+      ${tile('skupaj', '🤝', 'S prijatelji', 'Skupna izmena in versus', 'ao-tile--mp')}
+      ${tile('nivoji', '🌐', 'Nivoji igralcev', 'Urejevalnik in tedenska izmena')}
       ${tile('sklad', '🧰', 'Skladišče', 'Nadgradnje in videz')}
       ${tile('knjiga', '📖', 'Priročnik', `${U.length + p.seenE.length}/${UNIT_IDS.length + ENEMY_IDS.length} odkritih`)}
     </div>

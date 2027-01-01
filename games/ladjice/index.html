@@ -29,33 +29,26 @@
         <span class="lj-zvok lj-zvok--hero"><button class="mg-btn mg-btn--ghost mg-btn--small" data-zvok="glasba" type="button" aria-label="Glasba">🎵</button><button class="mg-btn mg-btn--ghost mg-btn--small" data-zvok="zvok" type="button" aria-label="Zvok">🔊</button></span>
       </div>
 
-      <div class="lj-modes">
-        <div class="mg-card mg-stack lj-mode">
-          <div class="mg-row mg-row--between"><h2 class="mg-title">Solo proti AI</h2><span class="mg-badge mg-badge--cyan">1v1</span></div>
-          <div class="lj-seg" id="levelSeg" role="radiogroup" aria-label="Težavnost"></div>
-          <p class="mg-small mg-muted" id="levelDesc"></p>
-          <div class="mg-label">Tvoj kapitan</div>
-          <div class="lj-caps" id="soloCaps"></div>
-          <button class="mg-btn mg-btn--cyan mg-btn--big mg-btn--block" id="btnSolo" type="button">Izpluj</button>
-        </div>
-
-        <div class="mg-card mg-stack lj-mode lj-mode--daily">
-          <div class="mg-row mg-row--between"><h2 class="mg-title">Dnevni izziv</h2><span class="mg-badge mg-badge--yellow" id="dailyDate"></span></div>
-          <div id="dailyInfo" class="lj-daily"></div>
-          <div class="lj-best" id="myBest"></div>
-          <button class="mg-btn mg-btn--primary mg-btn--big mg-btn--block" id="btnDaily" type="button">Igraj dnevni izziv</button>
-        </div>
-
-        <div class="mg-card mg-stack lj-mode">
-          <div class="mg-row mg-row--between"><h2 class="mg-title">Multiplayer</h2><span class="mg-badge mg-badge--pink">2–10</span></div>
-          <p class="mg-muted mg-small" style="margin:0">Vsak na svojem telefonu. <b>2 igralca</b> = dvoboj 10×10, <b>3–10</b> = battle royale:
-            streljaj na kogarkoli, zadnji preživeli zmaga. Izločeni ostanejo kot <b>duhovi</b> z meteorji.</p>
-          <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnCreate" type="button">Ustvari sobo</button>
-          <form class="mg-row" id="joinForm" autocomplete="off">
-            <input class="mg-input mg-input--code" id="joinCode" maxlength="4" placeholder="KODA" aria-label="Koda sobe" style="flex:1;min-width:0;font-size:20px">
-            <button class="mg-btn mg-btn--cyan" type="submit">Pridruži se</button>
-          </form>
-        </div>
+      <div id="nacini"></div>
+      <div class="mg-card mg-stack mg-nacin__panel" id="pSolo" hidden>
+        <div class="lj-seg" id="levelSeg" role="radiogroup" aria-label="Težavnost"></div>
+        <p class="mg-small mg-muted" id="levelDesc"></p>
+        <div class="mg-label">Tvoj kapitan</div>
+        <div class="lj-caps" id="soloCaps"></div>
+      </div>
+      <div class="mg-card mg-stack mg-nacin__panel" id="pDnevni" hidden>
+        <div id="dailyInfo" class="lj-daily"></div>
+        <div class="lj-best" id="myBest"></div>
+        <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnDaily" type="button">Začni dnevni izziv</button>
+      </div>
+      <div class="mg-card mg-stack mg-nacin__panel" id="pPrijatelji" hidden>
+        <p class="mg-muted mg-small" style="margin:0">Vsak na svojem telefonu. <b>2 igralca</b> = dvoboj 10×10, <b>3–10</b> = battle royale:
+          streljaj na kogarkoli, zadnji preživeli zmaga. Izločeni ostanejo kot <b>duhovi</b> z meteorji.</p>
+        <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnCreate" type="button">Ustvari sobo</button>
+        <form class="mg-row" id="joinForm" autocomplete="off">
+          <input class="mg-input mg-input--code" id="joinCode" maxlength="4" placeholder="KODA" aria-label="Koda sobe" style="flex:1;min-width:0;font-size:20px">
+          <button class="mg-btn mg-btn--cyan" type="submit">Pridruži se</button>
+        </form>
       </div>
 
       <div class="mg-grid mg-grid--2">

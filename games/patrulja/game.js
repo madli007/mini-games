@@ -3,6 +3,7 @@
    napredek online, posnetek (?replay=zadnji|dnevni|<koda>), ?demo=1 (bot igra), ?debug=1.
    ===================================================================== */
 import { hub, ui } from '../../shared/hub.js';
+import { postaviMeni } from '../../shared/meni.js';
 import * as S from '../../shared/storage.js';
 import { applyCrt, loadingStripes, reducedMotion } from '../../shared/retro/crt.js';
 import { play } from './engine.js';
@@ -62,18 +63,28 @@ function animateTitle() {
   tick();
 }
 
+const meni = postaviMeni($('#nacini'), {
+  igraj: { id: 'btnCamp', opis: '', klik: () => { A.sfx('click'); playCampaign(); }, pod: '#igrajPod' },
+  nacini: [
+    { nacin: 'dnevni', opis: 'Vsi imajo danes isti nivo, 90 sekund in šef.', panel: '#pDnevni' },
+    { nacin: 'nadaljuj', id: 'btnCont', klik: () => { A.sfx('click'); playContinue(); } },
+    { nacin: 'prijatelji', opis: 'Skupaj proti armadi, dvoboj ali tekma do 10 igralcev.', panel: '#pSkupaj' },
+    { nacin: 'trening', opis: 'Katerikoli odklenjen nivo. Ne šteje na lestvico.', panel: '#pTrening' },
+  ],
+});
 async function renderMenu() {
   const reach = get('reach', 1), best = get('best', 0), far = get('far', null);
-  $('#campBest').textContent = best ? `rekord ${fmt(best)}` : '';
+  meni.igraj({ opis: `16 nivojev zapored, 3 letala${best ? ` · rekord ${fmt(best)}` : ''}` });
   $('#campFar').textContent = far ? `Najdlje: ${farShow(farValue(far))}` : '';
   const crep = get('camprep', null);
   $('#campRep').innerHTML = crep?.rep ? `<a href="?replay=kampanja${hub.offline ? '&offline=1' : ''}">▶ Posnetek najboljše kampanje (${fmt(crep.score)} točk)</a>` : '';
-  $('#btnCont').textContent = reach > 1 ? `Nadaljuj od nivoja ${reach}` : 'Nadaljuj od nivoja (najprej končaj 1. nivo)';
+  meni.stanje('btnCont', reach > 1 ? `nivo ${Math.min(reach, MAXL)}` : 'najprej končaj 1. nivo');
   $('#btnCont').disabled = reach <= 1;
   const day = hub.dailySeed(), d = get('daily', null);
   const played = d && d.day === day;
   $('#dailyState').textContent = played ? (d.done ? `danes ${fmt(d.score)}` : 'poskus porabljen') : 'prvi poskus šteje';
-  $('#btnDaily').textContent = played ? 'Vadi dnevni nivo' : 'Dnevni nivo';
+  meni.stanje('dnevni', $('#dailyState').textContent, !played);
+  $('#btnDaily').textContent = played ? 'Ponovi za trening' : 'Začni dnevni izziv';
   const rep = get('replay', null);
   $('#dailyInfo').innerHTML = rep?.rep ? `<a href="?replay=dnevni${hub.offline ? '&offline=1' : ''}">▶ Posnetek najboljšega dnevnega teka (${fmt(rep.score)} točk, ${rep.day})</a>` : '';
   $('#prLevel').innerHTML = LEVELS.map(L => `<option value="${L.n}" ${L.n > reach ? 'disabled' : ''}>${L.n}. ${L.name}${L.boss ? ' (šef)' : ''}${L.n > reach ? ' 🔒' : ''}</option>`).join('');
@@ -160,8 +171,8 @@ async function start(mode, o = {}) {
   document.body.classList.add('pt-playing');
   scrollTo(0, 0);
   cur = o;
-  const labels = { campaign: 'Kampanja', continue: `Od nivoja ${o.level}`, daily: 'Dnevni nivo', practice: 'Vadba' };
-  $('#modeLbl').textContent = o.mpLabel || (o.replay ? 'Posnetek' + (o.who ? ' · ' + o.who.nickname : '') : o.bot ? 'Demo' : o.debug ? 'Debug · ' + labels[mode] : labels[mode] + (o.dailyRetry ? ' (vadba)' : ''));
+  const labels = { campaign: 'Kampanja', continue: `Od nivoja ${o.level}`, daily: 'Dnevni izziv', practice: 'Trening' };
+  $('#modeLbl').textContent = o.mpLabel || (o.replay ? 'Posnetek' + (o.who ? ' · ' + o.who.nickname : '') : o.bot ? 'Demo' : o.debug ? 'Debug · ' + labels[mode] : labels[mode] + (o.dailyRetry ? ' (trening)' : ''));
   $('#mpSide').classList.toggle('mg-hidden', !o.side);
   $('#mpSide').innerHTML = '';
   $('#repCtl').classList.toggle('mg-hidden', !o.replay);
@@ -279,9 +290,9 @@ async function finishRun(mode, res, ctx) {
 
   let xp = 0, extra = '';
   if (mode === 'practice') {
-    extra = '<p class="mg-center mg-small mg-muted">Vadba: brez lestvice in kovancev.</p>';
+    extra = '<p class="mg-center mg-small mg-muted">Trening: brez lestvice in kovancev.</p>';
   } else if (mode === 'daily' && !ctx.first) {
-    extra = '<p class="mg-center mg-small mg-muted">Danes si dnevni nivo že odigral — ta poskus je bil vadba (ne šteje za lestvico).</p>';
+    extra = '<p class="mg-center mg-small mg-muted">Danes si dnevni nivo že odigral — ta poskus je bil trening (ne šteje za lestvico).</p>';
   } else {
     const daily = mode === 'daily';
     const won = sum.levelsDone >= 1;
@@ -328,7 +339,7 @@ async function finishRun(mode, res, ctx) {
       } catch { /* brez lestvice */ }
     } else if (mode === 'continue') extra = '<p class="mg-center mg-small mg-muted">»Nadaljuj od nivoja« ne gre na lestvico kampanje — šteje pa za lestvice posameznih nivojev.</p>';
   }
-  const title = mode === 'practice' ? 'Vadba' : mode === 'daily' ? 'Dnevni nivo' : s.won ? 'Kampanja končana!' : 'Konec igre';
+  const title = mode === 'practice' ? 'Trening' : mode === 'daily' ? 'Dnevni izziv' : s.won ? 'Kampanja končana!' : 'Konec igre';
   const v = await ui.results([{ ...(hub.profile || {}), id: hub.userId, score, scoreText: fmt(score) + ' točk', xp }], {
     title, again: 'Še enkrat', extraHtml: resultsHtml(sum, extra),
   });
@@ -382,8 +393,6 @@ async function playDebug(o) {
 }
 
 /* ------------------------------------------------------------ dogodki */
-$('#btnCamp').addEventListener('click', () => { A.sfx('click'); playCampaign(); });
-$('#btnCont').addEventListener('click', () => { A.sfx('click'); playContinue(); });
 $('#btnDaily').addEventListener('click', () => { A.sfx('click'); playDaily(); });
 $('#btnPractice').addEventListener('click', () => {
   const n = +$('#prLevel').value || 1;

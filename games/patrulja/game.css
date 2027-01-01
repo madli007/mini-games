@@ -3,7 +3,6 @@
 .pt-hero { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
 .pt-titlecv { width: 320px; max-width: 100%; image-rendering: pixelated; background: #000; border-radius: 4px; }
 .pt-lead { margin: 0; }
-.pt-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--mg-s4, 16px); margin: var(--mg-s4, 16px) 0; }
 .pt-mode { justify-content: space-between; }
 .pt-sens input { width: 100%; }
 .pt-ach { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
@@ -42,7 +41,7 @@
 /* telefon portret: tanek HUD nad poljem, polje čez celo širino, plošče ni */
 @media (max-width: 700px) {
   .pt-hero { grid-template-columns: 1fr; }
-  .pt-modes { grid-template-columns: 1fr; }
+ 
   .pt-hud { display: block; }
   .pt-side { display: none; }
   .pt-border { padding: 0; border-radius: 0; background: none; }
@@ -96,3 +95,4 @@
 .pt-dbg { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 14px; font-size: 12px; }
 .pt-dbg label { display: grid; grid-template-columns: 120px 1fr 44px; gap: 6px; align-items: center; }
 .pt-dbg output { text-align: right; font-variant-numeric: tabular-nums; }
+#nacini { margin: var(--mg-s4, 16px) 0; }

@@ -28,36 +28,28 @@
         </div>
       </div>
 
-      <div class="zp-modes">
-        <div class="mg-card mg-stack zp-mode">
-          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Klasika</h2><span class="mg-badge" id="classicBest"></span></div>
-          <p class="mg-muted" style="margin:0">Neskončno zaporedje, vsak krog doda naključen korak.</p>
-          <div class="zp-opts">
-            <label class="mg-field"><span class="mg-label">Čas na korak</span>
-              <select class="mg-select" id="soloLimit"><option value="2000">2 s</option><option value="3000">3 s</option><option value="5000">5 s</option><option value="0">brez</option></select></label>
-            <label class="mg-check zp-check"><input type="checkbox" id="secondChance"> <span>Druga priložnost <span class="mg-small mg-muted">(brez rekorda)</span></span></label>
-          </div>
-          <button class="mg-btn mg-btn--primary mg-btn--big mg-btn--block zp-btn-classic" id="btnClassic">Igraj klasiko</button>
+      <div id="nacini"></div>
+      <div class="mg-card mg-stack mg-nacin__panel" id="pKlasika" hidden>
+        <div class="zp-opts">
+          <label class="mg-field"><span class="mg-label">Čas na korak</span>
+            <select class="mg-select" id="soloLimit"><option value="2000">2 s</option><option value="3000">3 s</option><option value="5000">5 s</option><option value="0">brez</option></select></label>
+          <label class="mg-check zp-check"><input type="checkbox" id="secondChance"> <span>Druga priložnost <span class="mg-small mg-muted">(brez rekorda)</span></span></label>
         </div>
-
-        <div class="mg-card mg-stack zp-mode zp-mode--daily">
-          <div class="mg-row mg-row--between"><h2 class="mg-title" style="margin:0">Dnevni izziv</h2><span class="mg-badge mg-badge--yellow" id="dailyState"></span></div>
-          <div class="zp-mod" id="dailyMod"></div>
-          <p class="mg-muted mg-small" style="margin:0">Vsi imajo danes <b>isto zaporedje</b> in isti modifikator. Na lestvico šteje <b>prvi poskus</b>, ostali so vaja.</p>
-          <div class="zp-best" id="dailyBest"></div>
-          <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnDaily">Igraj dnevni izziv</button>
-        </div>
-
-        <div class="mg-card mg-stack zp-mode">
-          <h2 class="mg-title" style="margin:0">Z družbo</h2>
-          <p class="mg-muted" style="margin:0"><b>Spominski dvoboj</b>: vsi hkrati, isto zaporedje, zadnji preživeli zmaga.
-            <b>Štafeta</b>: po vrsti ponoviš in dodaš svoj korak. 2–10 igralcev.</p>
-          <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnCreate">Ustvari sobo</button>
-          <form class="mg-row" id="joinForm" autocomplete="off">
-            <input class="mg-input mg-input--code" id="joinCode" maxlength="4" placeholder="KODA" aria-label="Koda sobe" style="flex:1;min-width:0;font-size:20px">
-            <button class="mg-btn mg-btn--cyan" type="submit">Pridruži se</button>
-          </form>
-        </div>
+      </div>
+      <div class="mg-card mg-stack mg-nacin__panel" id="pDnevni" hidden>
+        <div class="zp-mod" id="dailyMod"></div>
+        <p class="mg-muted mg-small" style="margin:0">Vsi imajo danes <b>isto zaporedje</b> in isti modifikator. Na lestvico šteje <b>prvi poskus</b>, ostali so trening.</p>
+        <div class="zp-best" id="dailyBest"></div>
+        <button class="mg-btn mg-btn--green mg-btn--big mg-btn--block" id="btnDaily">Začni dnevni izziv</button>
+      </div>
+      <div class="mg-card mg-stack mg-nacin__panel" id="pPrijatelji" hidden>
+        <p class="mg-muted" style="margin:0"><b>Spominski dvoboj</b>: vsi hkrati, isto zaporedje, zadnji preživeli zmaga.
+          <b>Štafeta</b>: po vrsti ponoviš in dodaš svoj korak. 2–10 igralcev.</p>
+        <button class="mg-btn mg-btn--pink mg-btn--big mg-btn--block" id="btnCreate">Ustvari sobo</button>
+        <form class="mg-row" id="joinForm" autocomplete="off">
+          <input class="mg-input mg-input--code" id="joinCode" maxlength="4" placeholder="KODA" aria-label="Koda sobe" style="flex:1;min-width:0;font-size:20px">
+          <button class="mg-btn mg-btn--cyan" type="submit">Pridruži se</button>
+        </form>
       </div>
 
       <div class="mg-grid mg-grid--2">

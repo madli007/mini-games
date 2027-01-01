@@ -115,7 +115,7 @@ Prehodnost dokazuje `node tools/aluminijada-kampanja.mjs`:
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (141 modulov, 11749 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (141 modulov, 11775 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs aluminijada`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -202,13 +202,13 @@ Ustvarjeno iz komentarjev na vrhu modulov (141 modulov, 11749 vrstic). Preberi t
 | `net/ura.js` | 20 | ura, ki teče tudi v skritem zavihku (Web Worker; brez njega setInterval), in slabo omrežje za preizkus (?zamik=ms&izguba=%). | `ura`, `slaboOmrezje`, `poslusaj` |
 | `net/vloge.js` | 22 | kaj kaže zaslon naprave (TV, krmilnik ali oboje), kdo odloča, kadar je host TV, medpomnilnik predvajanja in oznake za soigralce. | `zaslon`, `odloca`, `ZAMIK`, `OZNAKE`, `NAJ_OZNAK`, `dodajOznako` … (+1) |
 | `play/cakanje.js` | 52 | kaj velja za igralca, ki čaka — ocena časa do poteze iz dejanskih trajanj te tekme, vnaprej izbrano orožje in ali igrajo samo še boti. | `Trajanja`, `potezBeseda`, `cakanjeNapis`, `zaNaprej`, `ukazVnaprej`, `samoBoti` |
-| `play/dnevni.js` | 179 | dnevni izziv petih strelov — zapis poskusov (oblačni slot 'dnevni'), nadaljevanje po osvežitvi, vrstica med igro, izid, deljenje izida, lestvica … | `SLOT`, `lepDan`, `veljavniStreli`, `koncan`, `preveriDnevne`, `zdruziDneva` … (+10) |
+| `play/dnevni.js` | 185 | dnevni izziv petih strelov — zapis poskusov (oblačni slot 'dnevni'), nadaljevanje po osvežitvi, vrstica med igro, izid, deljenje izida, lestvica … | `SLOT`, `lepDan`, `veljavniStreli`, `koncan`, `preveriDnevne`, `zdruziDneva` … (+10) |
 | `play/dnevnik.js` | 68 | dnevnik lastnih potez za nagrade in dosežke — kdo je ustrelil, s čim in kaj je s tem naredil; iz korakov in dogodkov motorja, stanja ne spreminja. | `Dnevnik`, `povzemi` |
 | `play/izzivi.js` | 8 | zavihek Izzivi v meniju — zgoraj dnevni izziv (play/dnevni.js), spodaj naloge z enim strelom (play/naloge.js). | `Izzivi` |
 | `play/kampanja.js` | 104 | zavihek Kampanja (poglavja, kartica misije, izbira svojega obrata) in potek misije — pogovor, igra, izid, ponovitev, namig po treh neuspehih. | `zvezdeHTML`, `Kampanja` |
 | `play/karta.js` | 58 | izbira karte (samodejno, vrsta ozemlja, ročna karta ali koda), novo seme, HTML izbirnika s predogledom in koda karte za kopiranje. | `SKUPINE_KART`, `opozoriloKarte`, `kodaIz`, `drugo`, `avtorKarte`, `nakljucna` … (+8) |
 | `play/komentarji.js` | 81 | kratka obvestila po ozvočenju tovarne ob dogodkih; izbor je iz semena, brez ponavljanja. | `KOMENTARJI`, `Komentator` |
-| `play/meni.js` | 147 | meni igre — proti botom ali na eni napravi (postavitev strani, ekipe, karta, pravila tekme, ocena trajanja), vadba in pravila z orožji. | `Meni` |
+| `play/meni.js` | 167 | meni igre — začetni zaslon z »Igraj« in ploščicami načinov, proti botom ali na eni napravi (postavitev strani, ekipe, karta, pravila tekme, ocena … | `Meni` |
 | `play/nagrade.js` | 157 | nagrade huba (XP, oddaja igre, dogodki nalog, dosežki) in lastna statistika iz končane tekme; vsaka tekma natanko enkrat. | `XP`, `NAPADALNA`, `OMARICA`, `DALEC`, `kljucOddaje`, `jeKratka` … (+13) |
 | `play/naloge.js` | 80 | dvanajst nalog z enim strelom v zavihku Izzivi — napredek (svoj oblačni zapis, slot 'izzivi'), seznam, kartica, takojšnja ponovitev in izid. | `SLOT`, `preveriNaloge`, `zdruziNaloge`, `vpisiNalogo`, `vseNaloge`, `Naloge` |
 | `play/napredek.js` | 48 | napredek v kampanji — oblika zapisa, preverjanje, združevanje dveh naprav in vpis izida; shrani se v svoj oblačni zapis (slot 'kampanja'). | `SLOT`, `prazen`, `preveriKampanjo`, `zdruziKampanji`, `vpisi`, `Napredek` |

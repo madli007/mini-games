@@ -475,6 +475,30 @@ ui.name(p); ui.coins(1240);                           // vzdevek z barvo · '1.2
 ui.esc(text);                                         // escape za HTML
 ```
 
+### Začetni zaslon igre (`shared/meni.js`)
+Vsaka igra z več načini ima isti začetni zaslon: **en** glavni gumb »▶ Igraj« s kratkim opisom, kaj se zgodi ob kliku, pod njim »Drugi načini«.
+- Glavni gumb je viden brez drsenja (375 × 812) in je edini `mg-btn--primary` na začetnem zaslonu. Takoj začne običajno igro, **nikoli treninga**; nastavitve vzame
+  iz zadnje igre. Če je igra v teku ali kampanja začeta, je to »Nadaljuj«. Nadaljevanje, ki ne šteje na lestvico, je svoj način (`nadaljuj`), ne glavni gumb.
+- Isti način ima povsod isto ime, ikono in vrstni red (`NACINI`). Ime spremeni samo pravo lastno ime (»Sezona«, »Vsi turnirji«); »Dnevni nivo«, »Dnevna proga«,
+  »Uganka dneva« in »Vadba« so Dnevni izziv in Trening. Način, ki ga ima samo ena igra, je `poseben` (ikono, ime in opis poda igra).
+- Nastavitve in izbire so za klikom: kartica načina (`panel`) ali zložena vrstica pod glavnim gumbom (`igraj.nastavitve`). Lestvice, dosežki, pomoč in nastavitve so pod načini.
+
+```js
+import { postaviMeni } from '../../shared/meni.js';
+const meni = postaviMeni($('#nacini'), {
+  igraj: { id: 'btnSolo', klik: startSolo, nastavitve: { ime: 'Težavnost', panel: '#pSolo' } },            // pod: '#myBest' = element tik pod gumbom
+  nacini: [
+    { nacin: 'dnevni', panel: '#pDnevni', stanje: 'prvi poskus šteje', novo: true },                       // panel = obstoječa kartica, odpre se pod ploščico
+    { nacin: 'trening', klik: () => start('vadba') },                                                      // klik = način se začne takoj
+    imaUrejevalnik && { nacin: 'urejevalnik', klik: odpriUrejevalnik },                                    // false se preskoči
+  ],
+});
+meni.igraj({ opis: 'Dvoboj proti računalniku: Kapitan' });      // opis = kaj se zgodi ob kliku
+meni.stanje('dnevni', 'danes 31 strelov');                       // naknadno, npr. po branju s strežnika
+```
+Kartice za `panel` imajo v HTML `hidden` in so kjerkoli na strani; `postaviMeni` jih prestavi v mrežo. Ob ponovnem izrisu ostane odprt isti način. Za meni, ki ga igra
+izpiše kot niz in ima en skupen poslušalec klikov, sta `igrajHtml({ opis, podatki: { go: 'karta' } })` (atributi `data-*`) in `naciniHtml([...])`.
+
 ### CSS razredi (`ui.css`)
 - postavitev: `mg-container`, `mg-stack`, `mg-row`, `mg-row--between`, `mg-spacer`, `mg-grid`, `mg-grid--2`
 - `mg-card` (`--glow`, `--flat`), `mg-title` (pikselna pisava, `h1/h2/h3`), `mg-muted`, `mg-small`, `mg-center`, `mg-hidden`

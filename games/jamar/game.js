@@ -1,9 +1,10 @@
 /* =====================================================================
-   JAMAR — vstop: hub, meni, načini (Pot z 2. krogom, Nadaljuj od nivoja, Izbira nivoja, Vadba, Dnevni nivo), zgodba, menjalec,
+   JAMAR — vstop: hub, meni, načini (Pot z 2. krogom, Nadaljuj od nivoja, Izbira nivoja, Trening, Dnevni izziv), zgodba, menjalec,
    ghosti (moj / prijatelj / z lestvice), nagrade, napredek online,
    ?replay=zadnji|dnevni|<nivo>|<koda>, ?demo=<nivo>, ?debug=1.
    ===================================================================== */
 import { hub, ui } from '../../shared/hub.js';
+import { postaviMeni } from '../../shared/meni.js';
 import * as S from '../../shared/storage.js';
 import { applyCrt, reducedMotion } from '../../shared/retro/crt.js';
 import { play } from './play.js';
@@ -63,7 +64,7 @@ async function unlock(k) {
   if (a) await hub.unlock(k, { title: a.title, icon: a.icon }).catch(() => {});
 }
 const report = (name, v = 1, o) => hub.reportEvent(`${GAME}:${name}`, v, o).catch(() => {});
-const LABELS = { pot: 'Pot', nadaljuj: 'Nadaljuj', nivo: 'Izbira nivoja', vadba: 'Vadba', dnevni: 'Dnevni nivo' };
+const LABELS = { pot: 'Pot', nadaljuj: 'Nadaljuj', nivo: 'Izbira nivoja', vadba: 'Trening', dnevni: 'Dnevni izziv' };
 const prepHash = j => (j._h ||= levelHash(j));
 
 /* ------------------------------------------------------------ menjalec in dnevni nivo */
@@ -96,19 +97,32 @@ function animateTitle() {
 const options2 = n => (n ? `<optgroup label="DRUGI LOV">${INFO.slice(0, n).map(L => `<option value="2:${L.id}">2. krog · ${L.id} ${ui.esc(L.name)}</option>`).join('')}</optgroup>` : '');
 const options = n => INFO.map((L, i) => `<option value="${L.id}" ${i >= n ? 'disabled' : ''} ${i === n - 1 ? 'selected' : ''}>${L.id} ${ui.esc(L.name)}${i >= n ? ' 🔒' : ''}</option>`).join('');
 const OPTS = [['optSound', 'sound'], ['optCrt', 'crt'], ['optDos', 'dos'], ['optUpJump', 'upJump'], ['optSwap', 'swap'], ['optGhost', 'ghost'], ['optGhostF', 'ghostFriend'], ['optGhostB', 'ghostBoard'], ['optUp', 'withUp']];
+const meni = postaviMeni($('#nacini'), {
+  igraj: { id: 'btnPot', opis: '', klik: () => { A.sfx('click'); runPot(); } },
+  nacini: [
+    { nacin: 'dnevni', opis: 'Vsak dan nov nivo, enak za vse, brez nadgradenj.', panel: '#pDnevni' },
+    { nacin: 'nadaljuj', panel: '#pNadaljuj' },
+    { nacin: 'nivoji', opis: 'Posamezen nivo za najkrajši čas, medalje in skrivnosti.', panel: '#pNivoji' },
+    { nacin: 'poseben', id: 'menjalec', ikona: '🍖', ime: 'Vaški menjalec', opis: 'Presežek hrane zamenjaj za trajne nadgradnje.', panel: '#pMenjalec' },
+    { nacin: 'trening', opis: 'Počasneje in nesmrtno, za spoznavanje nivojev. Ne šteje na lestvico.', panel: '#pTrening' },
+  ],
+});
 async function renderMenu() {
   const n = reach(), best = get('best', 0), up = ups(), st = { runs: 0, kills: 0, pieces: 0, secrets: 0, ...get('stats', {}) };
-  $('#potBest').textContent = best ? `rekord ${fmt(best)}` : '';
+  meni.igraj({ opis: `Pet dežel, 13 nivojev, 3 življenja${best ? ` · rekord ${fmt(best)}` : ''}` });
+  meni.stanje('nadaljuj', n > 1 ? `odklenjenih ${n} od ${INFO.length} nivojev` : 'najprej končaj 1-1');
   $('#contSel').innerHTML = options(n) + options2(reach2()); $('#prSel').innerHTML = options(n);
   $('#btnCont').disabled = n <= 1;
   $('#btnCont').textContent = n > 1 ? 'Nadaljuj od nivoja (0 točk, brez lestvice)' : 'Nadaljuj (najprej končaj 1-1)';
   $('#foodStore').textContent = `🍖 ${fmt(balance(zaloga(), up))}`;
+  meni.stanje('menjalec', `v zalogi ${fmt(balance(zaloga(), up))}`);
   $('#upOwned').innerHTML = UPGRADES.map(u => `<span class="${up & u.bit ? 'on' : ''}" title="${ui.esc(u.name)}${up & u.bit ? '' : ` (🍖 ${u.cost})`}">${u.icon}</span>`).join('');
   $('#optUpRow').classList.toggle('mg-hidden', !up);
   const day = hub.dailySeed(), d = get('daily', null), played = d?.day === day, rep = get('dayrep', null);
   $('#dailyTheme').textContent = THEME_NAMES[dailyTheme(day)];
   $('#dailyState').textContent = played ? (d.done ? `danes ${fmt(d.score)}${d.won ? ' ✓' : ''}` : 'poskus porabljen') : 'prvi poskus šteje';
-  $('#btnDaily').textContent = played ? 'Vadi dnevni nivo' : 'Na dnevni lov';
+  meni.stanje('dnevni', $('#dailyState').textContent, !played);
+  $('#btnDaily').textContent = played ? 'Ponovi za trening' : 'Začni dnevni izziv';
   $('#dailyRep').classList.toggle('mg-hidden', rep?.day !== day);
   renderPicks();
   $('#stats').innerHTML = `Lovov <b>${fmt(st.runs)}</b> · premlatenih <b>${fmt(st.kills)}</b> · pobrane hrane <b>${fmt(st.pieces)}</b> · skrivnosti <b>${fmt(st.secrets)}</b>`;
@@ -145,7 +159,7 @@ async function boardRow(row, tab) {
   if (!rep) return ui.toast(`${name} tu nima objavljenega posnetka.`, { icon: '👻' });
   const acts = [{ label: 'Predvajaj', value: 'play', kind: 'primary' }];
   if (m && row.user_id !== hub.userId) acts.unshift({ label: 'Izberi za ghosta', value: 'pick' });
-  const v = await ui.modal({ title: `Posnetek: ${name}`, html: `<p>${m ? `Nivo ${ui.esc(m[1])} · ${fmtTime(g.time_ms)}` : `Dnevni nivo · ${fmt(g.time_ms)} točk`}</p>`, actions: acts });
+  const v = await ui.modal({ title: `Posnetek: ${name}`, html: `<p>${m ? `Nivo ${ui.esc(m[1])} · ${fmtTime(g.time_ms)}` : `Dnevni izziv · ${fmt(g.time_ms)} točk`}</p>`, actions: acts });
   if (v === 'pick') { opt.picks = { ...opt.picks, [m[1]]: { user_id: row.user_id, nickname: name } }; opt.ghostBoard = true; saveOpt(); renderMenu(); ui.toast(`Ghost za ${m[1]}: ${name}.`, { icon: '👻' }); }
   if (v === 'play') { await watch(rep, { name, look: lookFrom(row.equipped) }); showMenu(); }
 }
@@ -386,8 +400,8 @@ async function runLevel(id) {
   return v === 'again' ? runLevel(id) : showMenu();
 }
 async function runPractice(id) {
-  const res = await level(id, { mode: 'vadba', god: true, up: upFor('vadba', ups()), speed: 0.75, label: `Vadba · ${id}`, mark: 'VADBA' });
-  const v = await ui.modal({ title: 'Vadba', html: resultsHtml([res.summary]), actions: [{ label: 'Še enkrat', value: 'again' }, { label: 'Meni', value: 'menu', kind: 'primary' }] });
+  const res = await level(id, { mode: 'vadba', god: true, up: upFor('vadba', ups()), speed: 0.75, label: `Trening · ${id}`, mark: 'TRENING' });
+  const v = await ui.modal({ title: 'Trening', html: resultsHtml([res.summary]), actions: [{ label: 'Še enkrat', value: 'again' }, { label: 'Meni', value: 'menu', kind: 'primary' }] });
   return v === 'again' ? runPractice(id) : showMenu();
 }
 /** Dnevni nivo: prvi poskus šteje (zapisan ob začetku, velja na vseh napravah), nadaljnji so vadba. */
@@ -397,7 +411,7 @@ async function runDaily() {
   try { j = await dailyLevel(day); } catch (e) { console.warn('dnevni nivo:', e.message); return ui.toast('Dnevnega nivoja ni bilo mogoče naložiti.', { icon: '⚠️' }); }
   if (first) set('daily', { day, done: false, won: false, score: 0, frames: 0 });
   const ghosts = !first && opt.ghost && mine?.day === day ? [{ rep: mine.rep, name: 'TI', color: MARKS.me, look: lookFrom(hub.profile?.equipped).body, who: 'me' }] : [];
-  const res = await level(j, { mode: 'dnevni', label: `Dnevni nivo · ${day}${first ? '' : ' · vadba'}`, mark: first ? '' : 'VADBA', ghosts, practice: !first });
+  const res = await level(j, { mode: 'dnevni', label: `Dnevni izziv · ${day}${first ? '' : ' · trening'}`, mark: first ? '' : 'TRENING', ghosts, practice: !first });
   const m = res.summary, score = m.score;
   let xp = 0;
   if (first) {
@@ -412,7 +426,7 @@ async function runDaily() {
     }
     xp = await reward([m], score, 'dnevni', { daily: true });
   }
-  const extra = first ? `<p class="mg-center">${m.won ? '📅 Dnevni nivo je končan!' : 'Poskus je zapisan.'} Jutri te čaka nov.</p>` : '<p class="mg-center mg-small mg-muted">Vadba: šteje samo prvi poskus dneva.</p>';
+  const extra = first ? `<p class="mg-center">${m.won ? '📅 Dnevni nivo je končan!' : 'Poskus je zapisan.'} Jutri te čaka nov.</p>` : '<p class="mg-center mg-small mg-muted">Trening: šteje samo prvi poskus dneva.</p>';
   const v = await ui.results([{ ...(hub.profile || {}), id: hub.userId, score, scoreText: fmt(score) + ' točk', xp }], { title: m.won ? 'Dnevni nivo je končan!' : 'Konec dnevnega lova', again: 'Vadi še enkrat', extraHtml: resultsHtml([m], extra) });
   return v === 'again' ? runDaily() : showMenu();
 }
@@ -460,7 +474,6 @@ async function runDebug(o) {
 
 /* ------------------------------------------------------------ dogodki */
 const click = (id, f) => $(id).addEventListener('click', () => { A.unlock(); A.sfx('click'); f(); });
-click('#btnPot', () => runPot());
 click('#btnCont', () => runPot($('#contSel').value));
 click('#btnPractice', () => runPractice($('#prSel').value));
 click('#btnDaily', () => runDaily());

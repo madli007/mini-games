@@ -7,7 +7,7 @@ Vsi štirje prompti (81–84) so narejeni, načrt in dnevnik v korenskem `PROGRE
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (46 modulov, 8607 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (46 modulov, 8608 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs alu-obramba`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -54,7 +54,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (46 modulov, 8607 vrstic). Preberi to,
 | `sim.js` | 1121 | simulacija (brez DOM-a, deterministična, 30 Hz). | `createState`, `walletOf`, `purseOf`, `sideOf`, `mayBuild`, `maySend` … (+31) |
 | `teden.js` | 28 | tedenska izmena (čista logika, testi). | `dayOf`, `weekOf`, `prevWeek`, `weekSeed`, `daysLeft`, `pickWeekly` … (+1) |
 | `ui-game.js` | 301 | vse nad igralnim poljem — izbira strojev, mojster Jože, HUD (ingoti, kartice, merilec valov), povzetek ob koncu in debug plošča. | `RIG_NAMES`, `cardInfo`, `loadout`, `joze`, `Hud`, `resultHtml` … (+4) |
-| `ui-menu.js` | 238 | zasloni menija (glavni meni, zemljevid tovarne, izzivi, skladišče, priročnik, prosta igra, nastavitve). | `num`, `ACH`, `stars`, `node`, `th`, `fillThumbs` … (+2) |
+| `ui-menu.js` | 239 | zasloni menija (glavni meni, zemljevid tovarne, izzivi, skladišče, priročnik, prosta igra, nastavitve). | `num`, `ACH`, `stars`, `node`, `th`, `fillThumbs` … (+2) |
 | `units.js` | 103 | definicije strojev (ime, opis, lastnosti). | `UNITS`, `UNIT_IDS`, `UP_IDS`, `CAMP_IDS`, `isAttacker`, `isFlat` |
 | `versus.js` | 195 | »Tovarna proti koroziji« in skupne stvari za več igralcev (čista logika, testi). | `VS_WORLDS`, `FOE_IDS`, `RIG_IDS`, `DIFFS`, `versusLevel`, `splitRows` … (+21) |
 | `waves.js` | 59 | urnik valov (JSON) + seme → raven seznam prihodov. | `parseItem`, `expandWaves` |
@@ -92,7 +92,7 @@ Z `?debug=1` je v konzoli `window.aluDebug` (`advance(koraki)`, `stress()`, `ben
 - **Preživetje**: štirje tereni, krogi po pet valov. V premoru stroji ostanejo, kartice izbereš na novo, izmena se shrani (tudi online).
 - **Mini-igre**: osem nivojev s posebnimi pravili. **Uganke**: Razbij zaboje in Obrnjena izmena, po devet ročnih in neskončna vrsta.
 - **Dnevni modifikator** (od 16. 12. 2026): vsak dan eno od pravil iz `MODS` v `daily.js`.
-- **Z prijatelji** (meni → 👥, 3. del): **Skupna izmena** (co-op 2–4 na isti mreži, 12 co-op nivojev s 5–7 vrstami, co-op Preživetje z
+- **S prijatelji** (meni → 🤝, 3. del): **Skupna izmena** (co-op 2–4 na isti mreži, 12 co-op nivojev s 5–7 vrstami, co-op Preživetje z
   lestvico ekip `coop:<n>`, vsi nivoji kampanje kot prosta igra), **Versus 1 na 1 / 2 na 2** »Tovarna proti koroziji« na dve zmagi
   z menjavo strani in **Versus proti botu** (brez povezave, tri težavnosti, obe strani). TV način (`?tv=1` ali kljukica v lobbyju),
   gledalci do 10, šest emotov (👍 😅 🔥 🛠️ 😱 🧯), kazalci drugih igralcev, gumb 👁 zatemni tuje vrste, 🎁 podari 25 ingotov.
@@ -156,7 +156,7 @@ kopač iz kanalizacije, oksidni velikan (vrže malega). **Vse številke so v `ba
 | `session.js` | igra v živo nad sobo huba (`room.send`): zanka hosta in gosta, posnetki, prenos hosta, bot za odšlega, pavza, emoti, kazalci |
 | `coop.js` | Skupna izmena: `coopState`, `coopLevel` (več rjavcev za več igralcev), co-op Preživetje (`restStep`), `coopMatch` (testi) |
 | `versus.js` | versus: nivo, delitev vrst (`splitRows`), `versusState`, bota korozije in branilca, `botMatch`, serija na dve zmagi |
-| `mp.js` | meni »Z prijatelji«, sobe, lobby z nastavitvami, skrita izbira kart s časom, rezultati, versus proti botu |
+| `mp.js` | meni »S prijatelji«, sobe, lobby z nastavitvami, skrita izbira kart s časom, rezultati, versus proti botu |
 | `render/corrosion.js` | risbe rjastega soda, kotla in lijaka |
 
 **Ukazi** (edini vnos v simulacijo): `{t:'izberi', u:[id…]}`, `{t:'postavi', u, r, c}` (na traku `i` namesto `u`),

@@ -6,7 +6,7 @@ Zalet, odriv v pravem trenutku, let, ki ga loviš z miško, in telemark. Determi
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (36 modulov, 8305 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (36 modulov, 8297 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs skoki`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -18,10 +18,10 @@ Ustvarjeno iz komentarjev na vrhu modulov (36 modulov, 8305 vrstic). Preberi to,
 | `cloud.js` | 144 | napredek online (shared/progress.js → hub.writeSave, tabela game_saves) Sloti: kariera skoki:career:<uid> (cela kariera; konflikt: rev → več … | `careerScore`, `checkCareer`, `mergeCareer`, `shrinkCareer`, `checkJumpers`, `checkJStats` … (+10) |
 | `contest.js` | 323 | skakalni del tekme (brez DOM-a): simulacija skoka iz zapisa vnosov (za host in gledalce), veter serije, samodejna žirija (znižanje zaleta), »za … | `FORMATS`, `WIND_MODES`, `START_SEC`, `JUMPER_SEC`, `SERIES_MAX`, `PER_COMP` … (+27) |
 | `cup-config.js` | 54 | svetovni pokal in kariera (brez DOM-a). | `CUP_NAME`, `CUP_SEED`, `TOUR_NAME`, `CUP_VENUES`, `CUP_FINALS`, `CUP_EXTRA` … (+9) |
-| `cup.js` | 432 | svetovni pokal (asinhrona sezona v Supabase ali offline v localStorage). | `now`, `eventSetup`, `initCup` |
+| `cup.js` | 433 | svetovni pokal (asinhrona sezona v Supabase ali offline v localStorage). | `now`, `eventSetup`, `initCup` |
 | `debug.js` | 205 | stran z drsniki (?debug=1). | `initDebug` |
 | `dmath.js` | 133 | deterministična matematika za simulacijo. | `PI`, `TAU`, `HALF_PI`, `DEG`, `wrap`, `sin` … (+15) |
-| `game.js` | 1548 | meni, stanja igre (zaletno mesto, skok, počasni posnetek, rezultat, replay, pavza), trening z ghosti, rekord skakalnice (3 skoki, najboljši na … | — |
+| `game.js` | 1539 | meni, stanja igre (zaletno mesto, skok, počasni posnetek, rezultat, replay, pavza), trening z ghosti, rekord skakalnice (3 skoki, najboljši na … | — |
 | `gear.js` | 45 | oprema skakalca iz trgovine (»Za igre«) → videz (skin) za izris. | `GAME`, `SLOTS`, `gearOf`, `hasGear`, `skinFromEquipped`, `flagEmoji` … (+1) |
 | `ghost.js` | 123 | zapis, stiskanje in predvajanje skoka. | `GHOST_VERSION`, `GHOST_MAX`, `InputRecorder`, `inputFrom`, `encodeGhost`, `decodeGhost` … (+1) |
 | `hill.js` | 254 | gradnja profila skakalnice iz parametrov (JSON v hills/<id>.json) in validator. | `meterValueFor`, `baseFor`, `windFactorsFor`, `buildHill`, `validateHill` |
@@ -520,13 +520,12 @@ Cilj: odriv, ki ga zadene tudi človek, gladek prehod v let in let, v katerem se
   lestvici) in dosežka »Zbiratelj K-točk« (čez K povsod razen na Luni) in »Do HS povsod« (čez HS na vseh pravih velikih).
   Že dobljeni dosežki `odklep-<id>` ostanejo.
 
-## Meni (v2)
-- **Na vrhu izbrana skakalnica** (ime, K/HS, oznaka ✓ K / ⭐ HS, opis, naš rekord, moj rekord, pravi ob strani) z dvema velikima
-  gumboma **▶ Trening** in **🏆 Rekord skakalnice**; pod njima zložljive »Nastavitve treninga« (zalet, veter, ghost, opis načinov,
-  statistika seje). Igra si zapomni zadnjo skakalnico (`settings.lastHill`) in ali so nastavitve odprte.
-- **Izbira skakalnice** z zavihki Trening / Prave / Letalnice (letalnice iz obeh skupin); klik zamenja kartico zgoraj, »⇄ Zamenjaj«
-  skoči na izbiro.
-- **Drugi načini** v eni vrsti: Tekma s prijatelji, Lokalna tekma, Dnevni izziv, Moji skakalci.
+## Meni (v3, `shared/meni.js`)
+- **Na vrhu izbrana skakalnica** (ime, K/HS, oznaka ✓ K / ⭐ HS, opis, naš rekord, moj rekord, pravi ob strani) z enim glavnim gumbom
+  **▶ Igraj** = Rekord skakalnice (3 skoki, šteje). Igra si zapomni zadnjo skakalnico (`settings.lastHill`).
+- **»⇄ Zamenjaj«** odpre izbiro z zavihki Izmišljene / Prave / Letalnice (letalnice iz obeh skupin); klik izbere skakalnico in izbiro zapre.
+- **Drugi načini:** Dnevni izziv, Kariera, Svetovni pokal, S prijatelji, Na eni napravi, Trening — vsak z razlago in stanjem igralca
+  (`dailyLine()`, `careerApi.stanje()`, `cupApi.notice()`). Pod njimi zložljive »Nastavitve treninga« (zalet, veter, ghost) in Moji skakalci.
 - **Spodaj zavihki** Lestvice (najdaljši skoki, top 10, lestvica skakalnice) / Dosežki / Kako igrati / Nastavitve (`settings.menuTab`).
 
 ## Zastava na vrhu skakalnice
