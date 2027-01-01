@@ -1,5 +1,8 @@
 # PROGRESS — MINI GAMES hub
 
+**1. 1. 2027 – Minigolf 3D: novi zvoki ob luknji.** AI posnetki (Codex) za padec v luknjo, končano luknjo, pod parom in as zamenjajo Kenneyjev
+»plate« in jingle HIT/PIZZI; predvaja jih Godot. Seznam: [zvok.config.js](games/minigolf3d/zvok/zvok.config.js), skupina »Luknja«.
+
 **1. 1. 2027 – Minigolf 3D: velika prenova.** Lastna fizika krogle namesto Jolta (zdrs, kotaljenje, prava jamica z robom), devet lukenj
 postavljenih na novo, steze iz kode, modeli in teksture iz Blenderja, tri teme (jutro, jesen, večer), palica in napoved poti, prelet kamere,
 samodejno prilagajanje kakovosti. Luknje obdržijo imena in par, lestvica je nova (`igrisce:f2`). Godot testi 21/21, vse luknje rešljive v ≤ par.

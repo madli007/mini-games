@@ -43,5 +43,37 @@
     "vrh": 0.32,
     "tisina": 1.8,
     "kb": 27
+  },
+  "luknja": {
+    "s": 0.61,
+    "lufs": -16.8,
+    "vrh": 0.82,
+    "tisina": 1.1,
+    "surov": -6.4,
+    "kb": 8
+  },
+  "koncano": {
+    "s": 1.3,
+    "lufs": -15.9,
+    "vrh": 0.38,
+    "tisina": 2,
+    "surov": -8.7,
+    "kb": 12
+  },
+  "podpar": {
+    "s": 1.8,
+    "lufs": -16,
+    "vrh": 0.37,
+    "tisina": 2,
+    "surov": -15.4,
+    "kb": 16
+  },
+  "as": {
+    "s": 2.22,
+    "lufs": -16.1,
+    "vrh": 0.37,
+    "tisina": 2,
+    "surov": -10.5,
+    "kb": 20
   }
 }

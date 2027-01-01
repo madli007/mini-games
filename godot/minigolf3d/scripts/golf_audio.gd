@@ -1,7 +1,7 @@
 class_name GolfAudio
 extends Node
 
-## Zvoki: Kenney Impact Sounds in Music Jingles (CC0) + v Godotu sintetiziran pljusk.
+## Zvoki: Kenney Impact Sounds (CC0), AI posnetki ob luknji (games/minigolf3d/zvok/) + v Godotu sintetiziran pljusk.
 
 var enabled: bool = true
 var _players: Array[AudioStreamPlayer] = []
@@ -18,9 +18,9 @@ func _ready() -> void:
 		"putt": "impactGeneric_light_000", "putt2": "impactGeneric_light_002",
 		"wall": "impactWood_light_000", "wall2": "impactWood_light_002",
 		"soft": "impactSoft_medium_000", "soft2": "impactSoft_medium_001",
-		"cup": "impactPlate_light_000", "mill": "impactMetal_light_000", "tin": "impactTin_medium_000",
+		"cup": "luknja", "plate": "impactPlate_light_000", "mill": "impactMetal_light_000", "tin": "impactTin_medium_000",
 		"grass": "footstep_grass_000",
-		"ace": "jingles_PIZZI07", "birdie": "jingles_PIZZI00", "par": "jingles_HIT00", "end": "jingles_HIT05",
+		"ace": "as", "birdie": "podpar", "par": "koncano",
 	}
 	for k in files:
 		_sounds[k] = load("res://audio/%s.ogg" % files[k])
@@ -58,7 +58,7 @@ func bounce(speed: float, surface: String, kind := "rob") -> void:
 		play("putt2", -6.0, 1.5)
 		return
 	if kind == "mlin":
-		name = "cup"
+		name = "plate"
 	elif surface == "pesek":
 		name = "soft"
 	play(name, lerpf(-22.0, -2.0, v), randf_range(0.92, 1.1) * (1.15 if surface == "led" else 1.0))

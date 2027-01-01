@@ -422,7 +422,7 @@ func _on_holed(res: Dictionary) -> void:
 		_say(commentary.pick("capped"), 2.4)
 	else:
 		var diff := int(res.strokes) - int(res.par)
-		audio.play("birdie" if diff < 0 else "par", -4.0)
+		audio.play("birdie" if diff < 0 else "par", -2.0)
 		var kind := "birdie" if diff < 0 else ("par" if diff == 0 else ("bogey" if diff == 1 else "bad"))
 		var line := commentary.pick("bounces") if int(res.wallBounces) >= 3 else commentary.pick(kind)
 		_say("%s · %s" % [name, line], 2.6)
