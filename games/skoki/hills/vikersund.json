@@ -98,6 +98,6 @@
   },
   "desc": "Letalnica nad jezerom, prva z reflektorji. Strm zalet, strmo doskočišče — najdaljši poleti sezone.",
   "physics": {
-    "liftScale": 1.18
+    "liftScale": 1.16
   }
 }

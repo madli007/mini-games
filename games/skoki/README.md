@@ -6,14 +6,14 @@ Zalet, odriv v pravem trenutku, let, ki ga loviš z miško, in telemark. Determi
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (36 modulov, 8297 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (36 modulov, 8432 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs skoki`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
 |---|---|---|---|
 | `audio.js` | 205 | zvok prizorišča in skoka (posnetek iz sounds/, brez njega WebAudio sinteza). | `ZANKE`, `DB`, `hitrostZanke`, `Audio` |
 | `balance.js` | 78 | statistika skokov botov (brez DOM-a). | `BALANCE_N`, `SKILLS`, `balanceRow`, `balanceTable`, `balanceMarkdown`, `balanceTarget` … (+1) |
-| `bot.js` | 76 | simuliran skakalec s spretnostjo 0–1. Bere stanje simulacije (physics.js) in vrača vnose po tickih, tako kot igralec. | `BOT_ALPHA`, `BOT_STYLES`, `createBot` |
+| `bot.js` | 79 | simuliran skakalec s spretnostjo 0–1. Bere stanje simulacije (physics.js) in vrača vnose po tickih, tako kot igralec. | `BOT_ALPHA`, `TAKEOFF_LEAD`, `BOT_STYLES`, `createBot` |
 | `career-ui.js` | 248 | kariera (solo proti 29 botom). | `initCareer` |
 | `cloud.js` | 144 | napredek online (shared/progress.js → hub.writeSave, tabela game_saves) Sloti: kariera skoki:career:<uid> (cela kariera; konflikt: rev → več … | `careerScore`, `checkCareer`, `mergeCareer`, `shrinkCareer`, `checkJumpers`, `checkJStats` … (+10) |
 | `contest.js` | 323 | skakalni del tekme (brez DOM-a): simulacija skoka iz zapisa vnosov (za host in gledalce), veter serije, samodejna žirija (znižanje zaleta), »za … | `FORMATS`, `WIND_MODES`, `START_SEC`, `JUMPER_SEC`, `SERIES_MAX`, `PER_COMP` … (+27) |
@@ -21,31 +21,31 @@ Ustvarjeno iz komentarjev na vrhu modulov (36 modulov, 8297 vrstic). Preberi to,
 | `cup.js` | 433 | svetovni pokal (asinhrona sezona v Supabase ali offline v localStorage). | `now`, `eventSetup`, `initCup` |
 | `debug.js` | 205 | stran z drsniki (?debug=1). | `initDebug` |
 | `dmath.js` | 133 | deterministična matematika za simulacijo. | `PI`, `TAU`, `HALF_PI`, `DEG`, `wrap`, `sin` … (+15) |
-| `game.js` | 1539 | meni, stanja igre (zaletno mesto, skok, počasni posnetek, rezultat, replay, pavza), trening z ghosti, rekord skakalnice (3 skoki, najboljši na … | — |
+| `game.js` | 1552 | meni, stanja igre (zaletno mesto, skok, počasni posnetek, rezultat, replay, pavza), trening z ghosti, rekord skakalnice (3 skoki, najboljši na … | — |
 | `gear.js` | 45 | oprema skakalca iz trgovine (»Za igre«) → videz (skin) za izris. | `GAME`, `SLOTS`, `gearOf`, `hasGear`, `skinFromEquipped`, `flagEmoji` … (+1) |
 | `ghost.js` | 123 | zapis, stiskanje in predvajanje skoka. | `GHOST_VERSION`, `GHOST_MAX`, `InputRecorder`, `inputFrom`, `encodeGhost`, `decodeGhost` … (+1) |
 | `hill.js` | 254 | gradnja profila skakalnice iz parametrov (JSON v hills/<id>.json) in validator. | `meterValueFor`, `baseFor`, `windFactorsFor`, `buildHill`, `validateHill` |
-| `input.js` | 175 | miška in dotik (neobvezno nagib telefona) → vnos na tick { btn, pitch } za simulacijo. | `Input` |
+| `input.js` | 178 | miška in dotik (neobvezno nagib telefona) → vnos na tick { btn, pitch } za simulacijo. | `Input` |
 | `judges.js` | 53 | ocene petih sodnikov iz merljivega v simulaciji. | `deductions`, `judgeScores` |
 | `jumpers.js` | 202 | lastni skakalci (»Moji skakalci«), izvoz/uvoz seznama, statistika po skakalcu in vgrajena izmišljena imena botov. | `JUMPERS_MAX`, `IMPORT_MAX_CHARS`, `CODE_PREFIX`, `FLAGS`, `flagOf`, `newJumper` … (+12) |
 | `match.js` | 1424 | tekma s prijatelji (soba, host, replay v živo, reakcije, TV pogled), lokalna tekma na eni napravi in »Moji skakalci«. Spletna tekma (host je … | `initMatch` |
-| `physics.js` | 349 | deterministična 2D simulacija skoka. | `STEP`, `TPS`, `MAX_TICKS`, `quantPitch`, `takeoffQuality`, `teleQuality` … (+3) |
+| `physics.js` | 416 | deterministična 2D simulacija skoka. | `STEP`, `TPS`, `MAX_TICKS`, `quantPitch`, `takeoffQuality`, `teleQuality` … (+3) |
 | `render/gore.js` | 57 | pokrajina okrog skakalnice. | `buildGore` |
 | `render/gozd.js` | 156 | drevesa iz kode. Smreke z vejami in snegom na njih (več oblik), bori, breze, suha drevesa in palme; blizu skakalnice podrobne, v daljavi … | `smreka`, `bor`, `mestaDreves`, `buildGozd`, `buildPalme`, `vejica` |
-| `render/jumper.js` | 217 | proceduralni 3D skakalec: drže in gibanje (telo in dres: telo.js, oprema: oprema.js). | `DEFAULT_SKIN`, `GHOST_SKIN`, `makeJumper` |
+| `render/jumper.js` | 228 | proceduralni 3D skakalec: drže in gibanje (telo in dres: telo.js, oprema: oprema.js). | `DEFAULT_SKIN`, `GHOST_SKIN`, `makeJumper` |
 | `render/objekti.js` | 93 | objekti ob skakalnici iz kode: sodniški stolp, štartna hiška, stopnice ob doskočišču, snežni topovi in hiše mesta. | `hiska`, `buildObjekti`, `buildMesto` |
 | `render/oprema.js` | 94 | oprema skakalca iz kode: čelada z očali in glava, rokavici, skakalni čevelj z vezmi in smučka s privihano konico. | `glava`, `rokavica`, `smuckaSCevljem` |
 | `render/publika.js` | 125 | gledalci (InstancedMesh, poskakovanje v senčilniku), stopničasta tribuna, zastave in lučke telefonov. | `buildPublika` |
-| `render/scene.js` | 256 | prizor skakalnice, kamera v slogu TV prenosa, ghosti, sled in snežni prah. | `QUALITY`, `QUALITY_ORDER`, `reducedMotion`, `detectQuality`, `Renderer` |
+| `render/scene.js` | 289 | prizor skakalnice, kamera v slogu TV prenosa, ghosti, sled in snežni prah. | `QUALITY`, `QUALITY_ORDER`, `reducedMotion`, `detectQuality`, `CAMERAS`, `Renderer` |
 | `render/sneg.js` | 128 | videz snega (zrnatost, bleščice, steptana podlaga z rebri), stare sledi smuči, sled za skakalcem in snežni prah. | `snezniMaterial`, `ratrak`, `stareSledi`, `Sledi` |
 | `render/telo.js` | 72 | gladko telo skakalca v enem kosu. | `telo`, `dres` |
 | `render/tex.js` | 215 | proceduralne teksture (canvas, brez slik). | `snow`, `inrunTrack`, `label`, `board`, `flag`, `countryFlag` … (+3) |
 | `render/world.js` | 550 | 3D okolica skakalnice iz profila. | `WAVE`, `hillHalfWidth`, `buildWorld` |
-| `replay.js` | 74 | posnetki stanja za izris, zgodovina skoka, počasni posnetek in replay z rezi kamere (spredaj ob mizi, od spodaj, od strani). | `GLIDE_ALPHA`, `snapshot`, `gateSnapshot`, `lerpSnap`, `replayCuts`, `cutAt` |
+| `replay.js` | 78 | posnetki stanja za izris, zgodovina skoka, počasni posnetek in replay z rezi kamere (spredaj ob mizi, od spodaj, od strani). | `GLIDE_ALPHA`, `snapshot`, `gateSnapshot`, `lerpSnap`, `replayCuts`, `cutAt` |
 | `scoring.js` | 81 | točkovanje po pravilih (brez DOM-a). | `distancePoints`, `windPoints`, `gatePoints`, `styleFromJudges`, `scoreJump`, `maxPoints` … (+6) |
 | `sport/competition.js` | 3 | Preseljeno v shared/sport/competition.js (3. faza). | — |
 | `sport/live-replay.js` | 3 | Preseljeno v shared/sport/live-replay.js (3. faza). | — |
-| `texts.js` | 56 | komentator (kratki napisi ob dogodkih), naključno iz skupine, brez ponavljanja zaporedoma. | `LINES`, `commentator`, `totalLines`, `landingGroup` |
+| `texts.js` | 57 | komentator (kratki napisi ob dogodkih), naključno iz skupine, brez ponavljanja zaporedoma. | `LINES`, `commentator`, `totalLines`, `landingGroup` |
 | `wind.js` | 54 | deterministični veter iz seeda. | `WIND_MAX`, `windConfig`, `createWind` |
 
 **Podatki:** `hills/` (37 JSON), `zvok/` (3 JSON).
@@ -62,15 +62,15 @@ je na igralni površini onemogočen; preslednica in puščice skoka ne upravljaj
 |---|---|---|
 | Štart (zelena luč) | klik | tap |
 | Zalet | — (skakalec se sam spusti v nizko držo) | — |
-| Odriv (konec mize) | **levi + desni gumb hkrati** (en gumb ni odriv) | dva prsta hkrati |
-| Let | skakalec se **sam nagne** v letalni položaj; miška gor (nazaj) / dol (naprej) ga popravlja | vlečenje gor/dol |
+| Odriv (tik pred koncem mize) | **levi + desni gumb hkrati** (en gumb ni odriv) | dva prsta hkrati |
+| Let | miško počasi in ves let vleci **dol** (naprej), gor = nazaj; občutljivost je v nastavitvah | vlečenje gor/dol |
 | Telemark | **en gumb** tik pred tlemi | en tap |
 | Dve nogi | **oba gumba** hkrati | dva prsta |
 
-Pristanek: **en gumb = telemark, oba gumba = dve nogi**. Brez premikanja miške skakalec pristane pred K-točko brez padca (Orlova ~100 m); rahel nagib naprej (−5°) ga nese do K,
-preveč naprej pa na nos.
+Pristanek: **en gumb = telemark, oba gumba = dve nogi**. Brez premikanja miške se skakalec vzravna in pristane precej pred K-točko, a brez padca;
+preveč ali prehitro naprej ga prevrne na nos. Podrobno: »Fizika 8 po zgledu DSJ 4«.
 
-`R` = nov skok, `Enter` = replay, `Esc`/`P`/⏸ = pavza (tudi samodejno, ko zavihek ni viden; tedaj utihne tudi zvok).
+`C` ali `1`–`6` / 🎥 = kamera (TV, za skakalcem, od blizu, s tribune, ob mizi, skozi očala), `R` = nov skok, `Enter` = replay, `Esc`/`P`/⏸ = pavza (tudi samodejno, ko zavihek ni viden; tedaj utihne tudi zvok).
 Merilnik desno pokaže napadni kot (bela črtica) in zeleno okno; rumena puščica je ciljni nagib (telo mu sledi z zamikom).
 Prvi trije uspešni skoki na napravi imajo namige na zaslonu.
 
@@ -601,3 +601,22 @@ pokala so v `shared/storage.js` **in** na strežniku (`cloud.js` → `shared/pro
 kariera se ob prvem zagonu sama preseli), vsaka sprememba gre na strežnik z zamikom ~1,5 s. Kariera ima `rev`
 (poveča se ob vsakem shranjevanju): ob konfliktu dveh naprav zmaga večji rev, ob enakem tista z več odigranimi tekmami.
 Če zapis rekordov preseže 60.000 znakov, se na strežniku odrežejo ghosti (rekordi ostanejo). Nastavitve ostanejo lokalne.
+
+## Fizika 8 po zgledu DSJ 4 (paramsVersion 8)
+Velja pred starejšimi opisi odriva in leta zgoraj (`takeoff.pitch0`, samodejni letalni položaj). Konstante DSJ 4 niso javne; model je
+narejen po opisih igralcev in avtorja na forumu Mediamond in uglašen z boti.
+
+- **Odriv:** noge se iztegujejo `takeoff.lead` = 0,08 s, zato je najboljši pritisk toliko pred robom; z mize gre skakalec šele na robu.
+  Zamik med gumboma nad 25 ms (`syncFree`) odriv oslabi (do 10 %) in skakalca zaziba (`s.roll`), kar jemlje vzgon.
+- **Odriv kjerkoli:** pritisk sredi zaleta skakalca dvigne s smučine (`s.hop`); ko pade nazaj, je padec (`fallen: 'inrun'`) in zdrsi po
+  skakalnici čez mizo (`inrun.fallMu`). Do ~0,6 s pred robom je čez rob še v zraku: veljaven, a slab skok. Prvih 0,25 s po štartu ne šteje.
+- **Padec:** skakalec po udarcu drsi (`s.slid`, trenje `fallMu`) na hrbtu in boku, po prevračanju naprej na trebuhu; obračanje, nagib in poskakovanje
+  so le izris (`render/jumper.js`), izračunani iz prevožene poti, zato je replay enak. V zraku se prevrača z največ ~3 rad/s.
+- **Po odrivu:** telo (`s.lean`) in smuči (`s.pitch`) sta ločena. Telo je iztegnjeno in se vrti naprej, smuči ostanejo vzporedne z mizo in
+  se dvignejo k telesu šele po ~0,3–0,7 s, ko dobijo zrak pod sebe (`ankle*`, `skiAir`).
+- **Let:** vnos je nagib telesa. Smer leta se obrne navzdol za ~30°, telo ji samo sledi le delno (`body.follow` 0,55), ostalo doda igralec.
+  Zrak telo potiska stran od ravnotežja; mišice imajo omejen navor (`maxTorque`), zato prevelik nagib konča s prevračanjem.
+  `s.alpha` je povprečje napadnih kotov smuči in telesa (telo minus `bodySki`), vzgon in upor se seštejeta po deležu `aero.skiShare`.
+- **Rekordi:** lestvice `rekord:<id>:f8` in osebni rekordi `skoki:best:<uid>:<id>-f8`; stari ostanejo shranjeni, a se ne prikazujejo.
+  Posnetki na strežniku (`skoki_ghosts`) ključa fizike še nimajo: daljši skok iz stare fizike prepreči shranjevanje novega posnetka.
+- Skakalnicam je bilo treba popraviti `liftScale`/`pushScale` le na letalnicah, v Innsbrucku, na Zajčku in na Luni.

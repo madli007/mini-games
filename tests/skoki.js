@@ -37,7 +37,7 @@ export function skokiTests(test, { eq, ok }) {
       const t = s.tick, held = t0 => t0 >= 0 && t >= t0 && t < t0 + 2;
       if (s.phase === 'inrun' || (s.phase === 'air' && !s.takeoff)) {
         const rel = s.phase === 'inrun' ? -(s.d / s.v) : (t - s.edgeTick) * PH.STEP;
-        if (to < 0 && t > 12 && rel >= err) to = t;
+        if (to < 0 && t > 12 && rel >= err - BOT.TAKEOFF_LEAD) to = t;   // najboljši pritisk je lead s pred robom
         return { btn: held(to) ? 2 : 0, pitch: 0 };
       }
       const ttc = s.vn > 0.1 ? s.hag / s.vn : 9;
@@ -147,7 +147,7 @@ export function skokiTests(test, { eq, ok }) {
     // le en gumb na koncu mize: ni odriva → »padeš z mize« (samodejen šibek odriv)
     let clicked = -1;
     const one = PH.simulate({ hill, P: ctx.skokiParams, gate: def.gates.default, wind: { mode: 'off' }, input: s => {
-      if (s.phase === 'inrun' && clicked < 0 && s.d / s.v < 0.02) clicked = s.tick;
+      if (s.phase === 'inrun' && clicked < 0 && s.d / s.v < 0.08) clicked = s.tick;
       return { btn: clicked >= 0 && s.tick - clicked < 2 ? 1 : 0, pitch: 0 };
     } }).s;
     ok(one.takeoff.err > ctx.skokiParams.takeoff.lateLimit, 'en gumb ni odriv: ' + one.takeoff.err);
@@ -156,16 +156,58 @@ export function skokiTests(test, { eq, ok }) {
     eq(plain.landing.type, 'tele');
     ok(plain.takeoff.perfect, 'oba gumba ob robu = ✨');
     eq(run({ hold: true }).landing.type, 'two');
-    // brez premikanja miške (paramsVersion 4): popoln odriv in samodejni letalni položaj → okoli K, a nikoli do HS, brez padca
-    // (do HS pripelje šele pravi nagib naprej; letalnica je občutljivejša, zato širše okno)
+    // brez premikanja miške (fizika 8, po zgledu DSJ 4): skakalec se med letom vzravna in zavira → precej pred K, a brez padca
     for (const d2 of ctx.skokiHills) {
       const h2 = H.buildHill(d2);
       const r = PH.simulate({ hill: h2, P: ctx.skokiParams, gate: d2.gates.default, wind: { mode: 'off' }, input: scripted({ err: 0.01 }) }).s;
       // Luna: brez zraka nagib ne šteje, skok je čisto balističen (le brez padca)
       if (d2.physics?.noAir) { ok(r.landing.type === 'tele', d2.id + ': ' + r.landing.type); continue; }
-      const lo = d2.k * (d2.k >= 170 ? 0.75 : 0.88);
-      ok(r.landing.type === 'tele' && r.dist > lo && r.dist < d2.hs - 2, `${d2.id}: brez popravka ${r.dist} m ${r.landing.type} (pričakovano ${lo.toFixed(0)}–${d2.hs - 2} m)`);
+      const lo = d2.k * (d2.k >= 170 ? 0.4 : 0.6), hi = d2.k < 40 ? d2.hs : d2.k;
+      ok(r.landing.type === 'tele' && r.dist > lo && r.dist < hi, `${d2.id}: brez popravka ${r.dist} m ${r.landing.type} (pričakovano ${lo.toFixed(0)}–${hi} m)`);
     }
+  });
+  test('skoki: fizika 8 — smuči se dvignejo za telesom, sunkovit nagib prevrne, zamik gumbov oslabi odriv', ctx => {
+    const P = ctx.skokiParams, { def, hill } = hillOf(ctx, 'orlova');
+    eq(BOT.TAKEOFF_LEAD, P.takeoff.lead, 'bot in parametri: isti trenutek odriva');
+    const good = s => s.gamma / D.DEG + BOT.BOT_ALPHA;
+    const J = PH.createJump({ hill, P, gate: def.gates.default, wind: { mode: 'off' } }), inp = scripted({ pitch: good }), at = {};
+    while (!J.done) { J.step(inp(J.s)); const s = J.s, n = s.takeoff && s.phase === 'air' ? s.tick - s.takeoff.tick : -1; if ([2, 24, 90].includes(n)) at[n] = { ski: s.pitch / D.DEG, lean: s.lean / D.DEG }; }
+    ok(at[2].ski < -8 && at[2].lean > 50, 'ob odrivu: smuči vzporedno z mizo, telo pokonci');
+    ok(at[24].ski < 0 && at[24].lean < at[2].lean - 8, 'po 0,2 s: telo že gre naprej, smuči še visijo');
+    ok(at[90].ski > 5 && at[90].ski < 25, 'po 0,75 s: smuči malo nad vodoravno ' + at[90].ski.toFixed(1));
+    const run = pitch => PH.simulate({ hill, P, gate: def.gates.default, wind: { mode: 'off' }, input: (s => { const f = scripted({}); return x => ({ ...f(x), pitch: x.takeoff ? pitch((x.tick - x.takeoff.tick) * PH.STEP) : 0 }); })() }).s;
+    ok(run(() => -45).fallen === 'nose', 'takoj močno naprej: prevračanje');
+    const steady = run(t => -7 * t), none = run(() => 0);
+    ok(steady.dist > none.dist + 15, `počasen stalen nagib ${steady.dist} > brez ${none.dist}`);
+    // gumba z zamikom 0,1 s
+    const gap = n => { let t0 = -1; const f = scripted({ pitch: good }); return PH.simulate({ hill, P, gate: def.gates.default, wind: { mode: 'off' }, input: s => {
+      if (s.takeoff) return f(s);
+      const tte = s.phase === 'inrun' ? s.d / s.v : 0;
+      if (t0 < 0 && s.tick > 12 && tte <= P.takeoff.lead + n * PH.STEP) t0 = s.tick;
+      return { btn: t0 < 0 ? 0 : s.tick - t0 < n ? 1 : s.tick - t0 < n + 3 ? 2 : 0, pitch: 0 };
+    } }).s; };
+    const sync = gap(0), off = gap(12);
+    ok(sync.takeoff.asym === 0 && off.takeoff.asym > 0.8 && off.dist < sync.dist - 2, `zamik gumbov: ${off.dist} < ${sync.dist}`);
+  });
+  test('skoki: odriv kjerkoli v zaletu — sredi skakalnice zdrsi čez mizo, tik pred mizo le slab skok', ctx => {
+    const P = ctx.skokiParams;
+    for (const def of ctx.skokiHills) {
+      const hill = H.buildHill(def);
+      const at = when => { let t0 = -1, minV = 1e9; const s = PH.simulate({ hill, P, gate: def.gates.default, wind: { mode: 'off' }, input: x => {
+        if (t0 < 0 && x.phase === 'inrun' && when(x)) t0 = x.tick;
+        if (x.fallen) minV = Math.min(minV, x.speed);
+        return { btn: t0 >= 0 && x.tick < t0 + 3 ? 2 : 0, pitch: 0 };
+      } }).s; return s; };
+      for (const t of [40, 150, 260]) {
+        const s = at(x => x.tick >= t);
+        if (s.fallen !== 'inrun') { ok(def.k < 40 || def.physics?.noAir, def.id + ': ob ticku ' + t + ' ni padel'); continue; }
+        ok(s.phase === 'done' && s.landing?.type === 'fall' && s.landing.dist < def.k * 0.6 && !s.takeoff.good, `${def.id} tick ${t}: ${s.landing?.type} ${s.landing?.dist}`);
+        ok(s.tick < PH.MAX_TICKS, 'se konča');
+      }
+    }
+    const { def, hill } = hillOf(ctx, 'orlova');
+    const near = PH.simulate({ hill, P, gate: def.gates.default, wind: { mode: 'off' }, input: (f => s => f(s))(scripted({ err: -0.35 })) }).s;
+    ok(near.fallen !== 'inrun' && near.dist < 80, 'malo pred mizo: še v zraku čez rob, slab skok ' + near.dist);
   });
   test('skoki: čelni veter podaljša, hrbtni skrajša (velika ~+10–15 m pri +2 m/s)', ctx => {
     const avg = (id, w) => { let s = 0; for (let i = 0; i < 8; i++) s += botJump(ctx, id, { skill: 0.7, seed: i * 31 + 1, wind: { mode: 'const', speed: w, seed: i } }).J.s.dist; return s / 8; };

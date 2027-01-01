@@ -37,7 +37,8 @@
   "physics": {
     "gravity": 1.62,
     "noAir": true,
-    "takeoffWindow": 0.6
+    "takeoffWindow": 0.6,
+    "pushScale": 0.985
   },
   "unlock": {
     "size": "letalnica",

@@ -26,6 +26,11 @@ export const reducedMotion = () => { try { return matchMedia('(prefers-reduced-m
 /** Privzeta kakovost glede na napravo. */
 export const detectQuality = () => izberi(naprava());
 
+/** Kamere, med katerimi izbira igralec (tipke 1–6, C = naslednja, gumb 🎥). */
+export const CAMERAS = [
+  ['tv', 'TV od strani'], ['behind', 'Za skakalcem'], ['close', 'Od blizu'], ['tower', 'S tribune'], ['table', 'Ob mizi'], ['eyes', 'Skozi očala'],
+];
+
 const damp = (k, dt) => 1 - Math.exp(-k * dt);
 
 export class Renderer {
@@ -150,7 +155,33 @@ export class Renderer {
     // letalnica: kamera se še bolj oddalji (dolg let); TV pogled malo širše
     const zoom = (this.portrait ? 1.65 : 1) * (H.def.k >= 170 ? 1.3 : 1) * (this.wide ? 1.15 : 1), ah = this.portrait ? 0.35 : 1;   // pokončno: dlje in bolj na sredini
     let fov = 42;
-    if (mode === 'front') {
+    if (mode === 'behind' || mode === 'eyes') {
+      // smer gledanja: v zaletu po smučini, v letu med mizo in smerjo leta (tla so ves čas v sliki)
+      const eyes = mode === 'eyes', air = v.phase === 'air';
+      const dir = Math.max(-0.75, Math.min(0.1, air ? v.gam * (eyes ? 0.9 : 0.75) - (eyes ? 0.05 : 0.08) : v.pitch));
+      const c = Math.cos(dir), s = Math.sin(dir);
+      if (eyes) {
+        const b = v.pitch + (air && !v.prep ? 0.4 + Math.max(0, v.open) : 0.95), r = air ? 1.75 : 1.35;   // glava
+        P.set(v.x + Math.cos(b) * r + c * 0.25, v.y + Math.sin(b) * r + 0.12, 0);
+        Lk.set(P.x + c * 12, P.y + s * 12, 0); fov = this.portrait ? 78 : 66;
+      } else {
+        const d = this.portrait ? 8.5 : 6.5, h = air ? 2.3 : 2.6;
+        P.set(v.x - c * d - s * h, v.y - s * d + c * h, 0.9); Lk.set(v.x + c * 7, v.y + s * 7 + 0.5, 0); fov = this.portrait ? 62 : 52;
+        const g = v.x - c * d < 0 ? null : H.groundAt(P.x);
+        if (g) P.y = Math.max(P.y, g.y + 1.2);
+      }
+    } else if (mode === 'close') {
+      const d = this.portrait ? 7.5 : 5.2;
+      P.set(v.x + 2.6, v.y + 0.7, d); Lk.set(v.x + (this.portrait ? 0.3 : 0.5), v.y + 0.45, 0); fov = 40;
+    } else if (mode === 'tower') {
+      // stoji na tribuni nasproti sodniškega stolpa in se samo obrača za skakalcem
+      const k = H.landAt(H.k * 0.62), dist = H.k * 0.42;
+      P.set(k.x, k.y + H.k * 0.2, dist + 6); Lk.set(v.x, v.y + 0.4, 0);
+      fov = Math.max(6, Math.min(40, Math.atan((this.portrait ? 9 : 5.5) / P.distanceTo(Lk)) * 360 / Math.PI));
+    } else if (mode === 'table') {
+      P.set(5, 2.4, this.portrait ? 12 : 9); Lk.set(v.x, v.y + 0.6, 0);
+      fov = Math.max(7, Math.min(46, Math.atan((this.portrait ? 9 : 5) / P.distanceTo(Lk)) * 360 / Math.PI));
+    } else if (mode === 'front') {
       // spredaj ob mizi: gleda nazaj po zaletu, nato za skakalcem
       P.set(13, 1.6, 6.5); Lk.set(v.x, v.y + 0.6, 0); fov = v.x < 0 ? 28 : 38;
     } else if (mode === 'below') {
@@ -176,11 +207,13 @@ export class Renderer {
   _updateCamera(v, mode, dt) {
     const { P, Lk, fov } = this._camTarget(v, mode);
     const c = this.cam;
-    const fixed = mode === 'front' || mode === 'below';
-    if (!c.init || v.snap) { c.pos.copy(P); c.look.copy(Lk); c.fov = fov; c.init = true; }
+    const fixed = ['front', 'below', 'eyes', 'tower', 'table'].includes(mode), nova = c.mode !== mode;
+    c.mode = mode;
+    if (this.me) this.me.root.visible = mode !== 'eyes';
+    if (!c.init || v.snap || nova) { c.pos.copy(P); c.look.copy(Lk); c.fov = fov; c.init = true; }
     else {
-      const k = fixed ? 30 : v.phase === 'air' ? 7 : 5;
-      c.pos.lerp(P, damp(k, dt)); c.look.lerp(Lk, damp(k * 1.6, dt)); c.fov += (fov - c.fov) * damp(3, dt);
+      const k = mode === 'eyes' ? 60 : fixed ? 30 : mode === 'behind' || mode === 'close' ? 14 : v.phase === 'air' ? 7 : 5;
+      c.pos.lerp(P, damp(k, dt)); c.look.lerp(Lk, damp(k * 1.6, dt)); c.fov += (fov - c.fov) * damp(fixed ? 12 : 3, dt);
     }
     this.camera.position.copy(c.pos);
     if (c.shake > 0.001) {

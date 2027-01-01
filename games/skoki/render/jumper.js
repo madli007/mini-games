@@ -32,11 +32,20 @@ const POSES = {
   two:    { px: -0.12, py: 0.6, torso: 58, arm: -40, elbow: 30, fF: 0.03, fB: -0.03, v: 0, head: 10, armOut: 0.3 },
   touch:  { px: -0.3, py: 0.42, torso: 40, arm: -95, elbow: 0, fF: 0.1, fB: -0.1, v: 0, head: 10, armOut: 0.3 },
   cheer:  { px: -0.02, py: 0.92, torso: 84, arm: 55, elbow: 10, fF: 0, fB: 0, v: 0, head: -5, armOut: 0.22 },
+  // padec: drsenje na hrbtu (noge naprej, kolena pokrčena) in na trebuhu (glava naprej, roke iztegnjene)
+  slideB: { px: -0.74, py: 0.15, torso: 168, arm: -170, elbow: 14, fF: 0.08, fB: -0.14, v: 14, head: 18, armOut: 0.42 },
+  slideF: { px: 0.8, py: 0.17, torso: -2, arm: 12, elbow: 22, fF: 0.04, fB: -0.1, v: 26, head: 24, armOut: 0.34 },
   fall:   { px: -0.1, py: 0.35, torso: 0, arm: 30, elbow: 40, fF: 0.2, fB: -0.2, v: 18, head: 0, armOut: 0.3 },
 };
 const KEYS = Object.keys(POSES.tuck);
 
 function lerpPose(a, b, t) { const o = {}; for (const k of KEYS) o[k] = a[k] + (b[k] - a[k]) * t; return o; }
+
+/** Drža, zavrtena okrog gležnjev za kot open (rad); v: delež razprtja smuči v V. */
+function leanPose(p, open, v) {
+  const a = Math.max(-0.35, Math.min(1.25, open || 0)), c = Math.cos(a), s = Math.sin(a), y = p.py - 0.16;
+  return { ...p, px: p.px * c - y * s, py: 0.16 + p.px * s + y * c, torso: p.torso + a * 180 / Math.PI, v: p.v * v };
+}
 
 /** 2-kostna IK v ravnini: stopalo (fx, fy) → koleno proti +x (naprej). */
 function knee(fx, fy, px, py, l1, l2) {
@@ -97,24 +106,21 @@ export function makeJumper(skin = DEFAULT_SKIN, { ghost = false } = {}) {
    * @param {Object} v {x, y, pitch, phase, crouch, air, alpha, prep, landType, landT, fallen, flail, cheer, t, glide, windH, speed}
    * @param {number} dt
    */
-  let inrunPitch = null;   // zadnji nagib na mizi (za gladek prehod v let)
   function pose(v, dt) {
     root.position.set(v.x, v.y, v.z || 0);
-    if (v.phase === 'inrun' || v.phase === 'gate') inrunPitch = v.pitch;
-    else if (v.phase !== 'air') inrunPitch = null;
     let target, k = 12;
-    if (v.phase === 'gate') target = POSES.sit;
-    else if (v.phase === 'inrun') target = lerpPose(POSES.stand, POSES.tuck, v.crouch);
+    if (v.fallen && (v.fallen === 'inrun' || v.phase !== 'air')) { target = v.fallen === 'nose' ? POSES.slideF : POSES.slideB; k = 9; }
+    else if (v.phase === 'gate') target = POSES.sit;
+    else if (v.phase === 'inrun') { target = v.ext > 0 ? lerpPose(POSES.tuck, POSES.push, v.ext) : lerpPose(POSES.stand, POSES.tuck, v.crouch); if (v.ext > 0) k = 30; }
     else if (v.phase === 'air') {
       if (v.air < 0) target = POSES.tuck;
       else if (v.fallen) { target = POSES.fall; }
       else if (v.prep) { target = POSES.prep; k = 14; }
-      else if (v.air < 0.3) { const u = v.air / 0.3; target = lerpPose(POSES.push, POSES.fly, u * u * (3 - 2 * u)); k = 24; }
       else {
-        // nagib: velik napadni kot = »sede«, majhen = leži naprej
-        const sitK = Math.max(0, Math.min(1, (v.alpha - 31) / 28));
-        target = lerpPose(POSES.fly, POSES.sitair, sitK);
-        k = 10;
+        // telo in smuči sta v simulaciji ločena: letalno držo zavrtimo okrog gležnjev za toliko, kolikor je telo bolj pokonci
+        const u = Math.min(1, v.air / 0.55), sitK = v.air < 0.6 ? 0 : Math.max(0, Math.min(1, (v.alpha - 36) / 30));
+        target = leanPose(lerpPose(POSES.fly, POSES.sitair, sitK), v.open - sitK * 0.3, u * u * (3 - 2 * u));
+        k = 26;
       }
     } else {
       // pristanek in iztek
@@ -141,20 +147,25 @@ export function makeJumper(skin = DEFAULT_SKIN, { ghost = false } = {}) {
       p.armOut += glideS * 0.04;
     }
 
-    // ob odrivu fizika postavi nagib na smer leta + nekaj stopinj; izris ga v prvih 0,3 s gladko pripelje z naklona mize
-    let rp = v.pitch;
-    if (v.phase === 'air' && inrunPitch != null && v.air >= 0 && v.air < 0.3 && !v.fallen) { const u = v.air / 0.3, e = u * u * (3 - 2 * u); rp = inrunPitch + (v.pitch - inrunPitch) * e; }
-    else if (v.phase === 'air' && v.air >= 0.3) inrunPitch = null;
-    root.rotation.set(0, 0, rp);
-    // padec: kotaljenje
-    if (v.fallen && v.phase !== 'air') {
-      const t = Math.min(v.landT, 2.2);
-      body.rotation.set(t * 2.2, 0, -t * 4.5 * Math.max(0, 1 - t / 2.4));
-      body.position.y = 0.25;
-    } else if (v.fallen) {
-      body.rotation.set(0, 0, (v.t || 0) * 3);
-      body.position.y = 0;
-    } else { body.rotation.set(0, 0, 0); body.position.y = 0; }
+    // pri prevračanju glava ne sme pod sneg: telo se dvigne za toliko, kolikor bi se pogreznilo
+    if (v.fallen && v.fallen !== 'inrun') root.position.y += Math.max(0, -Math.sin(v.rel + 0.2) * 1.4 - (v.phase === 'air' ? Math.max(0, v.hag) : 0));
+    root.rotation.set(v.phase === 'air' ? v.roll || 0 : 0, 0, v.pitch, 'ZYX');
+    // padec: po udarcu drsi po snegu, se počasi zavrti okrog navpičnice, nagne na bok in poskakuje na neravninah
+    body.position.set(0, 0, 0); body.rotation.set(0, 0, 0);
+    if (v.fallen && (v.fallen === 'inrun' || v.phase !== 'air')) {
+      const d = v.slid || 0, t = v.slideT || 0, hit = Math.min(1, t / 0.5), on = hit * hit * (3 - 2 * hit);
+      const fast = Math.min(1, (v.speed || 0) / 16), air = v.phase === 'air', bump = air ? 0 : fast;
+      // v smučini je prostora malo (ograja), na doskočišču ga lahko obrne počez ali z glavo naprej
+      const yaw = v.side * on * (0.28 * Math.sin(d / 7) + (v.fallen === 'nose' ? 0.8 : 1.5) * (1 - Math.exp(-(v.outSlid || 0) / 22)));
+      const lean = v.side * on * (v.fallen === 'nose' ? 0.4 : 1) * (0.3 + 0.22 * Math.sin(d * 0.31) * fast);
+      body.rotation.set(lean, yaw, 0, 'YXZ');
+      // vrti se okrog bokov, ne okrog stopal
+      const c = Math.cos(yaw), sn = Math.sin(yaw);
+      body.position.set(p.px * (1 - c), Math.abs(lean) * 0.14 + bump * 0.06 * Math.abs(Math.sin(d * 0.9)) + (air ? 0 : 0.3 * Math.exp(-4 * t) * Math.abs(Math.sin(t * 8))), p.px * sn);
+      // ohlapne roke, noge in glava
+      const w = Math.sin(d * 0.8) * fast, w2 = Math.sin(d * 0.53 + 1) * fast;
+      p.arm += w * 16; p.elbow += w2 * 14; p.torso += w2 * 4; p.head += w * 6; p.fF += w2 * 0.07; p.fB -= w * 0.07; p.v += w * 8;
+    }
 
     // smuči: V-položaj (repi skupaj, konici narazen), telemark zamik
     const half = p.v * Math.PI / 360;

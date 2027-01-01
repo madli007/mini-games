@@ -98,6 +98,6 @@
   },
   "desc": "Skakalnica nad mestom: iztek se konča tik nad strehami. Kratko doskočišče, HS je blizu — pristani pravočasno.",
   "physics": {
-    "liftScale": 1.22
+    "liftScale": 1.21
   }
 }

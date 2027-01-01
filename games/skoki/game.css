@@ -40,6 +40,7 @@ body.sk-playing .mg-header { display: none; }
 .sk-top { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; gap: 8px; align-items: flex-start;
   padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); pointer-events: none; }
 .sk-chips, .sk-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.sk-btns { flex-wrap: nowrap; flex: none; } .sk-chips { flex: 1 1 0; min-width: 0; }
 .sk-chip { background: var(--sk-glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--sk-line); border-radius: 999px;
   padding: 5px 12px; font-size: 15px; font-weight: 700; white-space: nowrap; }
 .sk-chip--mode { color: var(--sk-blue); }

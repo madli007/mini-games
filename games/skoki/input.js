@@ -3,20 +3,20 @@
    → vnos na tick { btn, pitch } za simulacijo.
      btn = število pritisnjenih gumbov (0, 1, 2); pitch = popravek nagiba (°) glede na samodejni
      letalni položaj (+ = bolj pokonci / nazaj, − = bolj naprej).
-     Miška: klik = štart; LEVI + DESNI GUMB HKRATI na koncu mize = odriv; premik gor/dol = nagib;
+     Miška: klik = štart; LEVI + DESNI GUMB HKRATI tik pred koncem mize = odriv; premik gor/dol = nagib;
             pred tlemi EN gumb = telemark, OBA gumba = dve nogi. Meni desnega klika je onemogočen.
      Dotik: tap = štart; DVA PRSTA HKRATI = odriv / dve nogi; en tap v letu = telemark;
             vlečenje gor/dol v letu = nagib (relativno na mesto dotika).
-     Tipkovnica: le R (nov skok), Enter (replay), Esc/P (pavza) — skoka ne upravlja.
+     Tipkovnica: le C in 1–6 (kamera), R (nov skok), Enter (replay), Esc/P (pavza) — skoka ne upravlja.
    Kratek pritisk (krajši od ticka) se ne izgubi: največje število gumbov od zadnjega ticka se zadrži.
    Igra nastavi mode ('gate' | 'inrun' | 'air' | 'other') in ob odrivu resetPitch().
    ===================================================================== */
 import { quantPitch } from './physics.js';
 
-const MOUSE_SENS = 0.22;   // ° na piksel
+const MOUSE_SENS = 0.18;   // ° na piksel
 const TOUCH_SENS = 0.3;
 const TILT_SENS = 1.2;
-const LIM = 40;            // največji popravek nagiba (°)
+const LIM = 55;            // največji popravek nagiba (°)
 const LAND_GRACE = 7;      // tickov (≈ 60 ms) za drugi gumb ob pristanku: oba = dve nogi, sicer telemark
 
 export class Input {
@@ -29,6 +29,7 @@ export class Input {
     this.latch = 0;            // največ gumbov od zadnjega ticka
     this.pulse = 0; this.pulseLevel = 0;   // tap v letu (en prst) = kratek pritisk
     this.pitch = 0;
+    this.sens = 1;             // občutljivost (nastavitev igralca)
     this.lastY = null;
     this.tilt = null;
     this.tiltOn = false;
@@ -62,7 +63,7 @@ export class Input {
     window.addEventListener('mouseup', e => { if (e.button === 0) this.left = false; else if (e.button === 2) this.right = false; });
     window.addEventListener('pointermove', e => {
       if (e.pointerType === 'touch') return this._touchMove(e);
-      if (this.lastY != null && this.mode === 'air') this.pitch -= (e.clientY - this.lastY) * MOUSE_SENS;
+      if (this.lastY != null && this.mode === 'air') this.pitch -= (e.clientY - this.lastY) * MOUSE_SENS * this.sens;
       this.lastY = e.clientY;
       this._clamp();
     });
@@ -74,6 +75,8 @@ export class Input {
       const k = e.key;
       if (k === ' ' || k === 'Spacebar') e.preventDefault();   // preslednica skoka ne upravlja
       else if (k === 'r' || k === 'R') this.onAction?.('r');
+      else if (k === 'c' || k === 'C') this.onAction?.('cam');
+      else if (/^[1-6]$/.test(k)) this.onAction?.('cam' + k);
       else if (k === 'Enter') this.onAction?.('enter');
       else if (k === 'Escape' || k === 'p' || k === 'P') this.onAction?.('pause');
     });
@@ -97,7 +100,7 @@ export class Input {
     if (!t) return;
     const dy = e.clientY - t.y0;
     if (Math.abs(dy) > 10) t.moved = true;
-    if (this.mode === 'air' && t.moved && !t.counted) { this.pitch = t.pitch0 - dy * TOUCH_SENS; this._clamp(); }
+    if (this.mode === 'air' && t.moved && !t.counted) { this.pitch = t.pitch0 - dy * TOUCH_SENS * this.sens; this._clamp(); }
   }
   _touchEnd(e, cancel = false) {
     const t = this.touches.get(e.pointerId);

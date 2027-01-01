@@ -88,6 +88,7 @@
   },
   "desc": "Otroška skakalnica za šalo in prve korake. Publiko sestavljajo plišasti medvedki in zajčki.",
   "physics": {
+    "pushScale": 0.95,
     "takeoffWindow": 2
   }
 }

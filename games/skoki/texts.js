@@ -6,6 +6,7 @@
 export const LINES = {
   perfect: ['Popoln odriv!', 'Odriv kot po šabloni.', 'To je bil odriv za učbenik.', 'Mizo je zadel do milimetra.'],
   late: ['Zamudil mizo …', 'Malo prepozno z mize.', 'Ta je padel z mize.', 'Odriv je prišel z zamudo.'],
+  inrun: ['Kam pa se ti mudi? Miza je šele spodaj!', 'Skočil je kar sredi zaleta!', 'To ni bila miza … zdaj drsi po skakalnici.'],
   early: ['Prehitro iz čepa.', 'Prezgodnji odriv, izgubil je hitrost.', 'Malo prenaglo.'],
   flying: ['Leti, leti, leti!', 'Kako lepo nosi!', 'Ta kar ne pristane!', 'Lep, miren let.'],
   sitting: ['Preveč pokonci, zavora!', 'Sedi v zraku …', 'Premalo naprej, upor ga ustavlja.'],

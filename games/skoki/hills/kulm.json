@@ -97,6 +97,6 @@
   },
   "desc": "Letalnica, ki sledi naravnemu pobočju: doskočišče je bolj zavito, grbina dvigne let visoko nad sneg.",
   "physics": {
-    "liftScale": 1.1
+    "liftScale": 1.085
   }
 }

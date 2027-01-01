@@ -11,6 +11,9 @@ import { quantPitch, STEP } from './physics.js';
 /** Optimalni napadni kot (°), ki ga bot lovi (najdaljši let pri teh parametrih). */
 export const BOT_ALPHA = 29;
 
+/** Najboljši pritisk je toliko s pred robom mize (enako kot takeoff.lead v physics-params.json). */
+export const TAKEOFF_LEAD = 0.08;
+
 /**
  * @param {{skill:number, seed:number, alpha?:number}} o
  */
@@ -22,7 +25,7 @@ export const BOT_STYLES = {
   nestanoviten: 'Nestanoviten',
 };
 
-export function createBot({ skill = 0.7, seed = 1, alpha = BOT_ALPHA, style = null } = {}) {
+export function createBot({ skill = 0.7, seed = 1, alpha = BOT_ALPHA, style = null, lead = TAKEOFF_LEAD } = {}) {
   skill = clamp(skill, 0, 1);
   // nestanoviten: spretnost niha od skoka do skoka (ločen PRNG, da privzeti bot ostane bit za bit enak)
   if (style === 'nestanoviten') { const r2 = prng((seed >>> 0) ^ 0x6c8e9cf5); skill = clamp(skill + (r2() - 0.5) * 0.5, 0, 1); }
@@ -56,7 +59,7 @@ export function createBot({ skill = 0.7, seed = 1, alpha = BOT_ALPHA, style = nu
       // odriv: oba gumba hkrati ob času toErr glede na rob (− = pred robom)
       if (s.phase === 'inrun' || (s.phase === 'air' && !s.takeoff)) {
         const rel = s.phase === 'inrun' ? -(s.v > 0.1 ? s.d / s.v : 9) : (tick - s.edgeTick) * STEP;
-        if (toTick < 0 && rel >= toErr && tick > 12) toTick = tick;
+        if (toTick < 0 && rel >= toErr - lead && tick > 12) toTick = tick;
         return { btn: held(toTick) ? 2 : 0, pitch: 0 };
       }
       if (s.phase === 'air') {

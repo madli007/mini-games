@@ -1,5 +1,5 @@
 {
-  "paramsVersion": 7,
+  "paramsVersion": 8,
   "g": 9.81,
   "rho": 1.1,
   "mass": 72,
@@ -9,21 +9,26 @@
     "cdaUp": 0.52,
     "startSpeed": 0.6,
     "crouchRate": 5,
-    "windEffect": 0.35
+    "windEffect": 0.35,
+    "fallMu": 0.3
   },
   "takeoff": {
-    "vPush": 2.7,
-    "idealOffset": 0,
+    "vPush": 2.78,
+    "lead": 0.08,
     "perfect": 0.035,
     "good": 0.09,
     "goodDrop": 0.07,
     "earlyLimit": 0.22,
     "lateLimit": 0.15,
     "minQ": 0.45,
-    "pitch0": 34,
-    "spin": 0.9,
+    "lean0": 72,
+    "spin": 1.2,
     "spinLate": 6,
-    "earlySpeedLoss": 0
+    "spinEarly": 3,
+    "syncFree": 0.025,
+    "syncFull": 0.1,
+    "syncLoss": 0.1,
+    "syncRoll": 0.9
   },
   "aero": {
     "lift": [
@@ -67,24 +72,39 @@
       [75, -0.05],
       [90, -0.12]
     ],
-    "liftScale": 0.99,
+    "skiShare": 0.55,
+    "liftScale": 1.02,
     "dragScale": 1,
     "momentScale": 1,
     "openTime": 0.35,
     "openStart": 0.55
   },
   "body": {
-    "inertia": 28,
-    "kp": 380,
-    "kd": 95,
-    "maxTorque": 70,
-    "pitchMin": -45,
+    "crouchLean": 50,
+    "inertia": 20,
+    "kp": 640,
+    "kd": 135,
+    "maxTorque": 130,
+    "holdStart": 0.35,
+    "holdTime": 0.5,
+    "bodySki": 14,
+    "follow": 0.55,
+    "ankleK": 75,
+    "ankleC": 13,
+    "ankleStart": 0.12,
+    "ankleTime": 0.6,
+    "skiAir": 30,
+    "skiTrim": 29,
+    "rollK": 22,
+    "rollC": 2.2,
+    "rollLift": 0.6,
+    "pitchMin": -60,
     "pitchMax": 60,
     "startPitch": 18,
     "autoAlpha": 32,
     "autoLag": 0.15,
     "noseCrash": -6,
-    "backCrash": 92
+    "backCrash": 80
   },
   "wind": {
     "gustAmp": 0.55,
@@ -111,11 +131,13 @@
     "pitchOk": 15,
     "pitchTouch": 25,
     "outrunMu": 0.06,
-    "fallMu": 0.55,
+    "fallMu": 0.42,
     "outrunTime": 3.5,
-    "prepRate": 3
+    "prepRate": 3,
+    "prepLean": 72
   },
   "judges": {
+    "settle": 0.9,
     "wobbleFree": 0.1,
     "wobblePerPoint": 0.25,
     "flailPerPoint": 0.35,
