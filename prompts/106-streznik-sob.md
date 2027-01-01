@@ -7,6 +7,9 @@
 >
 > Nadomešča [105-webrtc](105-webrtc.md). WebRTC je odpadel, ker bo stran javna, neposredna povezava pa igralcem razkrije IP-naslove drug drugega.
 > Poleg tega ena nepovezana naprava izniči večino prihranka v sobi. Pri strežniku je pot sporočil ena sama, IP vidi le ponudnik.
+>
+> **Popravljeno 1. 1. 2027 po selitvi na [miniigre.si](../docs/selitev.md):** stran že teče na Cloudflare Workers (korenski `wrangler.jsonc`, Worker `mini-games`),
+> račun in domena obstajata. Strežnik sob je **ločen Worker**, da napaka ali objava enega ne ustavi drugega. Stari GitHub Pages do izklopa deluje vzporedno.
 
 ## Zakaj
 Vse igre si delijo brezplačni Supabase Realtime: 100 sporočil/s, 2 milijona/mesec, 200 povezav; šteje vsako poslano sporočilo in vsak prejem.
@@ -21,7 +24,7 @@ po ~7–8 urah. Ob preseženi meji klici odpovejo do 00:00 UTC. Plačljivo od 5 
 `room.send` in presence tečeta prek strežnika `server/sobe/`. Supabase ostane za prijavo, bazo, seznam lobbyjev, `setState`, `pushMove` in kot
 rezerva za **nove** sobe, kadar strežnik ni dosegljiv. **Igre se ne spremenijo** in nobena ne ve, po kateri poti gre sporočilo.
 
-**Ne spada sem:** pravila iger na strežniku (še naprej računa host), zaščita pred goljufanjem, govor, nova igra, selitev baze ali prijave,
+**Ne spada sem:** pravila iger na strežniku (še naprej računa host), zaščita pred goljufanjem (načrt: [107](107-zascita-rezultatov.md)), govor, nova igra, selitev baze ali prijave,
 preklop že odprte sobe na drugo pot, plačljiv paket Cloudflare.
 
 ## Najprej preberi
@@ -38,8 +41,13 @@ preklop že odprte sobe na drugo pot, plačljiv paket Cloudflare.
   `wrangler.jsonc`, `package.json` s pripeto različico Wranglerja, `README.md`. To je edina mapa z npm odvisnostjo (samo za razvoj in objavo);
   stran ostane brez build koraka. V `.gitignore` dodaj `.wrangler/` in `.dev.vars*`.
 - **Poti:** `GET /zdravje` pokliče tudi en Durable Object, da zazna porabljeno dnevno mejo; `GET /soba/KODA` je nadgradnja v WebSocket. Koda mora ustrezati
-  `^[A-HJ-NP-Z2-9]{4}$`. Dovoljen `Origin`: `https://madli007.github.io`; `localhost` in `127.0.0.1` samo v razvojni nastavitvi. Omeji poskuse povezav na IP z
+  `^[A-HJ-NP-Z2-9]{4}$`. Dovoljen `Origin`: `https://miniigre.si` in do izklopa
+  GitHub Pages še `https://madli007.github.io` (seznam v nastavitvah, natančno ujemanje); `www` ne potrebuje vnosa, ker preusmeri. `localhost` in `127.0.0.1` samo v razvojni nastavitvi. Omeji poskuse povezav na IP z
   `ratelimits` (preveri, ali je na voljo v brezplačnem paketu).
+- **Naslov:** predlog `sobe.miniigre.si` (custom domain v `server/sobe/wrangler.jsonc`), `workers_dev` in `preview_urls` izklopljena kot pri portalu. Stran in
+  strežnik sta na različnih izvorih, zato `/zdravje` vrne `Access-Control-Allow-Origin` samo za dovoljen izvor in `Vary: Origin`.
+- **Skupna kvota:** preveri, ali se dnevne zahteve brezplačnega paketa štejejo na račun. Če se, si jih strežnik deli s portalom (minigolfov WASM, neobstoječi
+  naslovi) in Živo Bistrico; upoštevaj to v izračunu in preveri, kaj ob porabljeni kvoti neha delovati na portalu.
 - **Hibernacija:** uporabi `ctx.acceptWebSocket`, podatke povezave hrani v `serializeAttachment` (največ 16 kB). Brez `setInterval` in dolgih `setTimeout`,
   ker preprečijo hibernacijo. Po prebujanju se konstruktor požene znova, zato mora presence nastati iz `getWebSockets()`, ne iz spomina.
 - **Lokacija:** igralci so v Sloveniji. Uporabi evropsko območje (`jurisdiction('eu')`; če v brezplačnem paketu ni na voljo, `locationHint`). Izmeri odzivni čas.
@@ -87,17 +95,19 @@ preklop že odprte sobe na drugo pot, plačljiv paket Cloudflare.
 2. **Shema:** spremembo zapiši v `supabase/schema.sql`. Preden jo poženeš na pravi bazi, vprašaj uporabnika. Po njej preveri, da stari klic brez `p_transport` še deluje. Commit.
 3. **Stran:** `cf.js`, izbira poti, napake. Seznam iger ostane prazen. Lane wars z `?sobe=cf` in `?igralec=2` prek lokalnega strežnika: cel dvoboj, 0 razhajanj
    hasha, osvežitev, odhod hosta, TV, ugasnjen in znova zagnan strežnik sredi igre. Commit.
-4. **Objava strežnika (ustavi se in vprašaj).** Uporabnik sam ustvari brezplačen račun Cloudflare in izvede `npx wrangler login`. Plačljivega paketa in kartice ne
-   dodajaj. Po dovoljenju `npx wrangler deploy`, naslov vpiši v `shared/config.js`, preveri `/zdravje`, zavrnjen tuj `Origin` in zavrnjenega nečlana.
+4. **Objava strežnika (ustavi se in vprašaj).** Račun Cloudflare in domena že obstajata; uporabnik sam izvede `npx wrangler login`. Plačljivega paketa in kartice ne
+   dodajaj. Po dovoljenju `npx wrangler deploy` **iz mape `server/sobe`** (v korenu bi objavil portal), naslov vpiši v `shared/config.js`, preveri `/zdravje`, zavrnjen tuj `Origin`, zavrnjenega nečlana in
+   povezavo z obeh dovoljenih strani.
 5. **Meritev prek pravega strežnika:** odzivni čas (primerjaj s Supabase), prejeta sporočila in GB-s na uro za Lane wars ter Rušilca ali Dirko, čas do hibernacije v
    mirnem lobbyju. Izračunaj, koliko ur sob na dan zdrži brezplačni paket, in rezultat zapiši v `POPRAVKI.md`.
 6. **Druga vrsta igre:** Rušilec ali Dirka v 3 zavihkih, nato še ena potezna s `setState` (npr. Ladjice) in stranske sobe (Arkana večer).
-7. **Vklop:** potreben je push, zato vprašaj. Uporabnik preizkusi na dveh napravah v različnih omrežjih (Wi-Fi in mobilni podatki). Do potrditve je stanje 🟡 in
+7. **Vklop:** potreben je push, ki takoj objavi portal na miniigre.si, zato vprašaj. Uporabnik preizkusi na dveh napravah v različnih omrežjih (Wi-Fi in mobilni podatki). Do potrditve je stanje 🟡 in
    seznam prazen. Nato najprej Lane wars, zatem Rušilec in Dirka, na koncu ostale.
 8. **Neobvezno: samodejna objava strežnika (Workers Builds).** Šele ko strežnik v živo deluje stabilno in uporabnik to želi; do takrat objavljaj z Wranglerjem.
    - Uporabnik v nadzorni plošči Cloudflare pri obstoječem Workerju odpre Settings → Builds → Connect in poveže repo. Če GitHub ponudi izbiro, naj dovoli
      samo `mini-games`. Ime Workerja se mora ujemati z `name` v `wrangler.jsonc`.
-   - Nastavitve: korenska mapa `server/sobe`, produkcijska veja `main`, »build watch paths« samo za `server/sobe`, da push igre strežnika ne objavi. Obliko zapisa
+   - Nastavitve: korenska mapa `server/sobe`, produkcijska veja `main`, »build watch paths« samo za `server/sobe`, da push igre strežnika ne objavi. Portal se ob pushu na
+     `main` že objavlja sam; preveri, ali je treba iz njegovih poti izključiti `server/`. Obliko zapisa
      poti, privzeti ukaz za objavo in dovoljenja za GitHub preveri v dokumentaciji. Brezplačno je 3.000 minut gradnje na mesec (preverjeno 30. 12. 2026).
    - Push spremembe v `server/sobe` je odtlej takojšnja objava v živo. Zapiši v `CLAUDE.md` in pred takim pushom uporabnika na to opozori; testi `sobe` morajo prej uspeti.
    - Stran in strežnik se ne objavita hkrati: nov strežnik mora nekaj časa podpirati tudi prejšnjo različico protokola (`v` v `auth`).
@@ -115,6 +125,7 @@ preklop že odprte sobe na drugo pot, plačljiv paket Cloudflare.
 - Testi eden za drugim, samo prizadeti: `sobe`, `gost` in igre, ki si jih preizkusil. Vseh testov ne poganjaj.
 - Konzola brez napak, telefon 375 × 812 in namizje. Na koncu ustavi strežnika in zapri zavihke.
 - Posodobi `server/sobe/README.md` (zagon, objava, omejitve, kaj narediti ob porabljeni meji), `shared/README.md`, `CLAUDE.md` (struktura, stavek o deljenih omejitvah,
+  `docs/selitev.md` z drugim izvorom in njegovo odstranitvijo ob izklopu GitHub Pages,
   objava strežnika samo z dovoljenjem), `POPRAVKI.md`, `PROGRESS.md`, `prompts/README.md` in stanje na vrhu tega prompta.
 - V predlog obvestila o zasebnosti zapiši, da povezavo sobe obdeluje Cloudflare (tudi IP-naslov). Commit v slovenščini, brez pusha.
 

@@ -27,6 +27,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | Področje | Napredek | Prompt | Kateri | Kaj | Velikost |
 |---|---|---|---|---|---|
 | Multiplayer | ⬜ 0/1 | [106-streznik-sob](106-streznik-sob.md) | edini | sporočila in prisotnost v sobah prek lastnega strežnika (Cloudflare Durable Objects), Supabase kot rezerva za nove sobe; pred širšo objavo strani | veliko |
+| Zaščita pred goljufanjem | ⬜ 0/1 | [107-zascita-rezultatov](107-zascita-rezultatov.md) | **prvi** (1/3, 2. in 3. del sta še načrt) | meje za rezultate in dosežke v bazi, umik sumljivih z lestvic; nato preverjanje s ponovitvijo igre in potrjevanje izidov v sobah | srednje |
 
 ### Nove igre (prvi prompt)
 
@@ -158,6 +159,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | 104 | [gost](104-gost.md) | Hub: način gost (igranje brez vzdevka, lokalni adapter, brez baze) in TV naprava (`?tv=1` brez računa, profil `kind = 'naprava'` brez XP/lestvic, sedeži brez naprav), poenoten TV v 10 igrah | — | ✅ | `1c71e89` | 01 ✅ |
 | 105 | [webrtc](105-webrtc.md) | Hub: `room.send` neposredno med napravami (WebRTC) | — | 🔁 | | nadomešča ga 106 (razkritje IP-naslovov na javni strani) |
 | 106 | [streznik-sob](106-streznik-sob.md) | Hub: `room.send` in presence prek strežnika `server/sobe/` (Cloudflare Durable Objects, `shared/adapters/cf.js`), pot zapisana pri sobi, vklop po igrah, preizkus z Lane wars | — | ⬜ | | 01 ✅, Lane wars 09 ✅ |
+| 107 | [zascita-rezultatov](107-zascita-rezultatov.md) | Hub: zaščita pred goljufanjem, pravila za rezultate in dosežke v bazi (`shared/score-rules.js`), označevanje in skrivanje sumljivih vpisov; načrt za ponovitev igre in izide v sobah | 1/3 | ⬜ | | 01 ✅ |
 | — | [nocna-straza](nocna-straza/NACRT.md) | Nočna straža: taktika s kartami in porivanjem za enega igralca; prototip, prvo poglavje, nato baza (velika serija, faza 01 narejena, čaka odločitev A) | 1/18 | 🟡 | `73f75f5` | 01 ✅ |
 | — | [vrazja-gostilna](vrazja-gostilna/NACRT.md) | Vražja gostilna: namizna igra z mini igrami za 2–8, vrag spreminja pravila, zadnji spremeni ploščo (velika serija, faze 01–10 narejene, objavljena; prompti 11–13 napisani) | 10/17 | 🟡 | `7f1bef6`, `c7d6cc7`, `1248d5b`, `4d83444` | 10 ✅ |
 | — | [optikova-hisa](optikova-hisa/NACRT.md) | Optikova hiša: escape room s štirimi lečami za 1–4, kampanja 12 sob, premešane sobe in dnevna soba (velika serija, objavljena) | 12/12 | ✅ | `d03dfcf`, `12d44a7`, `cc7187b`, `451282b`, `f82474d`, `05c8285`, `3df8c94`, `4c431ba`, `a9aa4b2`, `b5d4745`, `08e387f`, `db4c379`, `325a12a` | — |
@@ -165,7 +167,7 @@ Razvrščeno po igrah. **Napredek** = koliko promptov te igre je narejenih (vsi 
 | — | [lane-wars](lane-wars/NACRT.md) | Lane wars skozi dobe: pošiljanje enot po stezi čez 5 dob, pogled od strani, proti AI in 1v1 (velika serija; prompti 01–04, 04b ✅ (grafika in animacije) in 04c ✅ (ravnovesje), 04d ✅ (vmesnik), 05 ✅ (steze), 06 ✅ (ljudstva), 07 ✅ (kampanja), 08 ✅ (drevo znanja), 09 ✅ (dvoboj), 10 ✅ (zvok), 10b ✅ (vodič, priročnik in kozmetika), nadomešča 26 in 92–97, brez 2v2) | 14/14 | ✅ | `9e34c2c` (01), `6a3734e` (02), `ed48dfc` (03), `5d05d5c` (04), `fec488d` (04b), `eaf4e09` (04c), `57ae6d6` (04d), `6cfe56b` (05), `20a6d87` in zaključni commit (06), `eb65576` in zaključni commit (07), `612eb23` (08), `7e3549f`, `23a964a`, `3e76f16` in zaključni commit (09), commit »… faza 10« (10), commit »… faza 10b« (10b) | — |
 | — | [TEMPLATE-igra](TEMPLATE-igra.md) | predloga za nov prompt | | | | |
 
-**Naslednja prosta številka: 107.**
+**Naslednja prosta številka: 108.**
 
 ## Pravila (da se ne izgubimo)
 

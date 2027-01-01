@@ -86,11 +86,15 @@ manj kandidatov ali uglaševanje uteži v `evaluate`, najprej z meritvijo.
   Zgornje ocene za druge igre so še višje: Rušilec z 2 igralcema do ~105/s, Dirka z duhovi s 3 igralci do ~144/s in s 6 do ~500/s.
   1. **Izbrana rešitev (📝 [prompt 106](prompts/106-streznik-sob.md)): lasten strežnik sob na Cloudflare Durable Objects.** Sporočila `room.send` in presence tečejo
      prek njega, Supabase ostane za prijavo, bazo in lobbyje ter kot rezerva za nove sobe. Poslana sporočila se pri Cloudflare ne štejejo; brezplačni paket
-     po izračunu zdrži ~28 ur aktivnih sob na dan (Dirka s 6 igralci ~7–8 ur). Odpade tudi meja 200 povezav. Potreben je račun Cloudflare.
+     po izračunu zdrži ~28 ur aktivnih sob na dan (Dirka s 6 igralci ~7–8 ur). Odpade tudi meja 200 povezav. Račun Cloudflare in domena že obstajata (selitev na miniigre.si).
   2. **Opuščeno (30. 12. 2026):** WebRTC ([prompt 105](prompts/105-webrtc.md)), ker na javni strani igralcem razkrije IP-naslove drug drugega, in `self: false`,
      ker z novim strežnikom ne prinese koristi, spremeni pa vrstni red lastnih sporočil.
   3. **Najpreprostejša začasna rešitev:** multiplayer zakleniti za vse razen prijateljev.
   Faza 09 Lane wars je končana, zato se lahko začne.
+
+- ⬜ **Zaščita pred goljufanjem (📝 [prompt 107](prompts/107-zascita-rezultatov.md)).** Iz konzole lahko kdorkoli vpiše poljuben rezultat ali dosežek.
+  1. del: meje v bazi in umik sumljivih vpisov z lestvic, brez novega strežnika. 2. del: preverjanje najboljših s ponovitvijo igre. 3. del, po promptu 106: izide v sobah
+  potrdijo igralci, ne samo host. Prvi del je smiseln pred širšo objavo strani.
 
 ## 3D igre
 
