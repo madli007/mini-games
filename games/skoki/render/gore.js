@@ -45,7 +45,7 @@ export function buildGore({ T, seed, detail, obmocje: { x0, x1, z0, z1 }, teren,
     for (let i = 0; i < 3; i++) bar.set([c.r, c.g, c.b], (k + i) * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(bar, 3));
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true, envMapIntensity: 0.6 });
+  const m = new THREE.MeshStandardMaterial({ color: T.slog === 'tv' ? '#39435a' : '#ffffff', vertexColors: true, roughness: 1, flatShading: true, envMapIntensity: 0.6 });
   m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', `
     #ifdef USE_FOG
       { float g = fogDensity * 0.4 * vFogDepth; gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, min(0.86, 1.0 - exp(-g * g))); }

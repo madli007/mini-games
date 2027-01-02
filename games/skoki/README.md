@@ -607,9 +607,9 @@ kariera se ob prvem zagonu sama preseli), vsaka sprememba gre na strežnik z zam
 Če zapis rekordov preseže 60.000 znakov, se na strežniku odrežejo posnetki (rekordi ostanejo). Nastavitve ostanejo lokalne.
 
 ## TV slog (`theme.slog: "tv"`)
-Zaenkrat samo Reflektor (poskus, po zgledu DSJ 4). Vse je v `render/tv-slog.js`; brez ključa se skakalnica izriše kot prej.
+Nočne skakalnice: Reflektor, Ruka, Falun, Bischofshofen in Vikersund (po zgledu DSJ 4). Dnevne in pogoj »Noč pod reflektorji« na njih ostajajo v starem slogu. Teme pravih skakalnic so v `tools/skoki-real-hills.mjs`. Vse je v `render/tv-slog.js`; brez ključa se skakalnica izriše kot prej.
 - `world.js` s ključem zamenja zaletišče, oznake, ograje, panoje in smreke; svetloba žarometov pada z razdaljo (`svetloba()`, v barvah tal in dreves).
-- Zraven sodijo temno nebo in megla, `mountains: 0`, `phoneLights: 0` in sonce kot žaromet (`sky.sun` visoko, `sunIntensity` ~2).
+- Zraven sodijo temno nebo in megla, gore izklopljene ali nizke (slog jih zatemni), `phoneLights: 0` in sonce kot žaromet (`sky.sun` visoko, `sunIntensity` ~2).
 - **Zaletna rampa** (`render/rampa.js`): betonsko korito, hodnika s stopnicami, mrežasta ograja s svetlim ročajem, paličen nosilec, stolpi s križnimi vezmi, startna hala z dvigalom.
 - **Štartna deska** (`klopca` v `render/rampa.js`, vse skakalnice): en sam kos čez širino zaleta, skakalec sedi na njej. Tri izvedbe po fotografijah: rjav les
   (Willingen), svetel les (Titisee-Neustadt), siv profil; ostalim skakalnicam je izvedba dodeljena po imenu, ne po fotografiji (`DESKA`).

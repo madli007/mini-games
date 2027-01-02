@@ -51,29 +51,29 @@
     "sky": {
       "sun": [
         200,
-        32
+        50
       ],
-      "zenith": "#070b22",
-      "horizon": "#18224a",
-      "ground": "#0e1228",
-      "sunColor": "#9fb6ff",
-      "clouds": 0.15,
-      "stars": 0.6
+      "zenith": "#04060d",
+      "horizon": "#0e1526",
+      "ground": "#0a0d16",
+      "sunColor": "#d4e4ff",
+      "clouds": 0.05,
+      "stars": 0.3
     },
     "fog": {
-      "color": "#1a2244",
-      "density": 0.004
+      "color": "#0b101c",
+      "density": 0.0034
     },
-    "sunIntensity": 0.55,
+    "sunIntensity": 2.1,
     "hemi": [
-      "#4a5a9a",
-      "#141828",
-      0.42
+      "#9fbbe0",
+      "#54677f",
+      0.55
     ],
     "bloom": [
-      0.85,
+      0.25,
       0.5,
-      0.78
+      1.1
     ],
     "grade": {
       "tint": [
@@ -81,14 +81,14 @@
         0.98,
         1.08
       ],
-      "sat": 1.1,
-      "vignette": 0.42
+      "sat": 1.05,
+      "vignette": 0.25
     },
     "env": "noc",
     "trees": 0.9,
     "crowd": 1.6,
-    "snowfall": 0.35,
-    "mountains": 0.8,
+    "snowfall": 0.25,
+    "mountains": 0.5,
     "boards": [
       "MINI GAMES",
       "Finale turneje",
@@ -96,7 +96,7 @@
       "Zadnji skok"
     ],
     "spotlights": 8,
-    "phoneLights": 1
+    "slog": "tv"
   },
   "desc": "Zadnja postaja turneje. Najdaljši zalet med velikimi (položen, 27°), večer pod reflektorji, sneg v žarkih.",
   "physics": {

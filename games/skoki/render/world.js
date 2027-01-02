@@ -469,7 +469,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
 
   /* ---------------- jezero */
   if (T.env === 'jezero') {
-    const lake = new THREE.Mesh(new THREE.CircleGeometry(140, 48), new THREE.MeshStandardMaterial({ color: '#2d6f9e', roughness: 0.06, metalness: 0.1, envMapIntensity: 1.5 }));
+    const lake = new THREE.Mesh(new THREE.CircleGeometry(140, 48), new THREE.MeshStandardMaterial({ color: T.slog === 'tv' ? '#0a1a2c' : '#2d6f9e', roughness: 0.06, metalness: 0.1, envMapIntensity: 1.5 }));
     lake.rotation.x = -Math.PI / 2;
     lake.position.set(endX + 150, hill.land[hill.land.length - 1][2] + 0.6, 10);
     lake.receiveShadow = true; group.add(lake);

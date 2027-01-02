@@ -1,5 +1,8 @@
 # PROGRESS — MINI GAMES hub
 
+**2. 1. 2027 – Skoki: TV slog na vseh nočnih skakalnicah.** Ruka (polarni mrak), Falun, Bischofshofen (gore) in Vikersund (jezero, žar zahoda) imajo
+videz Reflektorja. Spremenjene so samo teme, fizika in rekordi ostanejo.
+
 **2. 1. 2027 – Skoki: brez ghosta med skokom, replay rekordov.** Prosojni skakalec je odstranjen (trening, dnevni izziv, pokal); klik na vrstico lestvice
 predvaja posnetek skoka z ocenami. Ocene sodnikov so na zaslonu 3,8 s. Replay s pokala ni preverjen (v načinu brez povezave ni skokov).
 

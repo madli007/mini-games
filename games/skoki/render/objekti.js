@@ -45,7 +45,7 @@ const top = () => {
 
 /** Sodniški stolp, stopnice ob doskočišču in snežni topovi. */
 export function buildObjekti(hill, { T, q, seed, polSirina, teren }) {
-  const g = new THREE.Group(), m = barvni(), zima = !T.spring && !T.terrain, o = new THREE.Object3D(), noc = T.env === 'noc' || (T.sky?.sun?.[1] ?? 30) < 6;
+  const g = new THREE.Group(), m = barvni(), zima = !T.spring && !T.terrain, o = new THREE.Object3D(), noc = T.slog === 'tv' || T.env === 'noc' || (T.sky?.sun?.[1] ?? 30) < 6;
   const mini = hill.k < 40;
   if (!mini) {
     const s = hill.k * 0.52, p = hill.landAt(s), z = -(polSirina(hill, s) + 17), t = mesh(stolp(noc, zima), m);
@@ -78,7 +78,7 @@ function hisa(noc, sneg, seme) {
 
 /** Mesto za iztekom (prave skakalnice v mestu). */
 export function buildMesto(hill, { T, q, seed, teren, endX }) {
-  const n = Math.max(1, Math.round(240 * T.town * q.decor)), noc = T.env === 'noc' || (T.sky?.sun?.[1] ?? 30) < 10, g = new THREE.Group(), o = new THREE.Object3D(), c = new THREE.Color();
+  const n = Math.max(1, Math.round(240 * T.town * q.decor)), noc = T.slog === 'tv' || T.env === 'noc' || (T.sky?.sun?.[1] ?? 30) < 10, g = new THREE.Group(), o = new THREE.Object3D(), c = new THREE.Color();
   const pal = ['#efe6d6', '#e8d2b0', '#f3efe8', '#d9c4a5', '#cfd8e0', '#f0dcc8', '#e2b79a'], m = barvni({ roughness: 0.85 }), kupi = [[], []];
   for (let t = 0, i = 0; i < n && t < n * 8; t++) {
     const x = endX + 40 + hash(t, 81, seed) * 210, z = -230 + hash(t, 82, seed) * 420; if (z > -10 && z < 90) continue;
