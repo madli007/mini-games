@@ -1,12 +1,12 @@
 # Smučarski skoki (`games/skoki/`)
 
 Zalet, odriv v pravem trenutku, let, ki ga loviš z miško, in telemark. Deterministična 2D fizika, 2,5D izris
-(Three.js 0.187, skupna osnova `shared/gfx/`), prava pravila točkovanja, veter, ghosti. Vse tri faze in prave skakalnice (`prompts/11-skoki.md`, `prompts/12-skoki-tekma.md`, `prompts/29-skoki-prave-skakalnice.md`, `prompts/13-skoki-pokal.md`).
+(Three.js 0.187, skupna osnova `shared/gfx/`), prava pravila točkovanja, veter, replay rekordov. Vse tri faze in prave skakalnice (`prompts/11-skoki.md`, `prompts/12-skoki-tekma.md`, `prompts/29-skoki-prave-skakalnice.md`, `prompts/13-skoki-pokal.md`).
 
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (38 modulov, 8811 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 8768 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs skoki`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -18,10 +18,10 @@ Ustvarjeno iz komentarjev na vrhu modulov (38 modulov, 8811 vrstic). Preberi to,
 | `cloud.js` | 144 | napredek online (shared/progress.js → hub.writeSave, tabela game_saves) Sloti: kariera skoki:career:<uid> (cela kariera; konflikt: rev → več … | `careerScore`, `checkCareer`, `mergeCareer`, `shrinkCareer`, `checkJumpers`, `checkJStats` … (+10) |
 | `contest.js` | 323 | skakalni del tekme (brez DOM-a): simulacija skoka iz zapisa vnosov (za host in gledalce), veter serije, samodejna žirija (znižanje zaleta), »za … | `FORMATS`, `WIND_MODES`, `START_SEC`, `JUMPER_SEC`, `SERIES_MAX`, `PER_COMP` … (+27) |
 | `cup-config.js` | 54 | svetovni pokal in kariera (brez DOM-a). | `CUP_NAME`, `CUP_SEED`, `TOUR_NAME`, `CUP_VENUES`, `CUP_FINALS`, `CUP_EXTRA` … (+9) |
-| `cup.js` | 433 | svetovni pokal (asinhrona sezona v Supabase ali offline v localStorage). | `now`, `eventSetup`, `initCup` |
+| `cup.js` | 412 | svetovni pokal (asinhrona sezona v Supabase ali offline v localStorage). | `now`, `eventSetup`, `initCup` |
 | `debug.js` | 205 | stran z drsniki (?debug=1). | `initDebug` |
 | `dmath.js` | 133 | deterministična matematika za simulacijo. | `PI`, `TAU`, `HALF_PI`, `DEG`, `wrap`, `sin` … (+15) |
-| `game.js` | 1552 | meni, stanja igre (zaletno mesto, skok, počasni posnetek, rezultat, replay, pavza), trening z ghosti, rekord skakalnice (3 skoki, najboljši na … | — |
+| `game.js` | 1507 | meni, stanja igre (zaletno mesto, skok, počasni posnetek, rezultat, replay, pavza), trening, rekord skakalnice (3 skoki, najboljši na lestvico), … | — |
 | `gear.js` | 45 | oprema skakalca iz trgovine (»Za igre«) → videz (skin) za izris. | `GAME`, `SLOTS`, `gearOf`, `hasGear`, `skinFromEquipped`, `flagEmoji` … (+1) |
 | `ghost.js` | 123 | zapis, stiskanje in predvajanje skoka. | `GHOST_VERSION`, `GHOST_MAX`, `InputRecorder`, `inputFrom`, `encodeGhost`, `decodeGhost` … (+1) |
 | `hill.js` | 254 | gradnja profila skakalnice iz parametrov (JSON v hills/<id>.json) in validator. | `meterValueFor`, `baseFor`, `windFactorsFor`, `buildHill`, `validateHill` |
@@ -32,22 +32,23 @@ Ustvarjeno iz komentarjev na vrhu modulov (38 modulov, 8811 vrstic). Preberi to,
 | `physics.js` | 419 | deterministična 2D simulacija skoka. | `STEP`, `TPS`, `MAX_TICKS`, `quantPitch`, `takeoffQuality`, `teleQuality` … (+3) |
 | `render/gore.js` | 57 | pokrajina okrog skakalnice. | `buildGore` |
 | `render/gozd.js` | 156 | drevesa iz kode. Smreke z vejami in snegom na njih (več oblik), bori, breze, suha drevesa in palme; blizu skakalnice podrobne, v daljavi … | `smreka`, `bor`, `mestaDreves`, `buildGozd`, `buildPalme`, `vejica` |
-| `render/jumper.js` | 240 | proceduralni 3D skakalec: drže in gibanje (telo in dres: telo.js, oprema: oprema.js). | `DEFAULT_SKIN`, `GHOST_SKIN`, `makeJumper` |
+| `render/jumper.js` | 237 | proceduralni 3D skakalec: drže in gibanje (telo in dres: telo.js, oprema: oprema.js). | `DEFAULT_SKIN`, `makeJumper` |
 | `render/objekti.js` | 94 | objekti ob skakalnici iz kode: sodniški stolp, štartna hiška, stopnice ob doskočišču, snežni topovi in hiše mesta. | `hiska`, `buildObjekti`, `buildMesto` |
 | `render/oprema.js` | 94 | oprema skakalca iz kode: čelada z očali in glava, rokavici, skakalni čevelj z vezmi in smučka s privihano konico. | `glava`, `rokavica`, `smuckaSCevljem` |
 | `render/publika.js` | 125 | gledalci (InstancedMesh, poskakovanje v senčilniku), stopničasta tribuna, zastave in lučke telefonov. | `buildPublika` |
-| `render/rampa.js` | 161 | zaletna rampa v slogu TV prenosa (theme.slog = 'tv', po zgledu DSJ 4). | `buildRampa`, `tablaMesta` |
-| `render/scene.js` | 291 | prizor skakalnice, kamera v slogu TV prenosa, ghosti, sled in snežni prah. | `QUALITY`, `QUALITY_ORDER`, `reducedMotion`, `detectQuality`, `CAMERAS`, `Renderer` |
+| `render/rampa.js` | 179 | zaletna rampa v slogu TV prenosa (theme.slog = 'tv', po zgledu DSJ 4). | `buildRampa`, `klopca`, `tablaMesta` |
+| `render/scene.js` | 264 | prizor skakalnice, kamera v slogu TV prenosa, sled in snežni prah. | `QUALITY`, `QUALITY_ORDER`, `reducedMotion`, `detectQuality`, `CAMERAS`, `Renderer` |
 | `render/sneg.js` | 128 | videz snega (zrnatost, bleščice, steptana podlaga z rebri), stare sledi smuči, sled za skakalcem in snežni prah. | `snezniMaterial`, `ratrak`, `stareSledi`, `Sledi` |
 | `render/telo.js` | 72 | gladko telo skakalca v enem kosu. | `telo`, `dres` |
 | `render/tex.js` | 215 | proceduralne teksture (canvas, brez slik). | `snow`, `inrunTrack`, `label`, `board`, `flag`, `countryFlag` … (+3) |
 | `render/tv-slog.js` | 186 | slog nočnega TV prenosa (theme.slog = 'tv', po zgledu DSJ 4). | `lin`, `gladko`, `platno`, `plosce`, `stiri`, `svetloba` … (+4) |
-| `render/world.js` | 562 | 3D okolica skakalnice iz profila. | `WAVE`, `hillHalfWidth`, `buildWorld` |
+| `render/world.js` | 558 | 3D okolica skakalnice iz profila. | `WAVE`, `hillHalfWidth`, `buildWorld` |
 | `replay.js` | 78 | posnetki stanja za izris, zgodovina skoka, počasni posnetek in replay z rezi kamere (spredaj ob mizi, od spodaj, od strani). | `GLIDE_ALPHA`, `snapshot`, `gateSnapshot`, `lerpSnap`, `replayCuts`, `cutAt` |
 | `scoring.js` | 81 | točkovanje po pravilih (brez DOM-a). | `distancePoints`, `windPoints`, `gatePoints`, `styleFromJudges`, `scoreJump`, `maxPoints` … (+6) |
 | `sport/competition.js` | 3 | Preseljeno v shared/sport/competition.js (3. faza). | — |
 | `sport/live-replay.js` | 3 | Preseljeno v shared/sport/live-replay.js (3. faza). | — |
 | `texts.js` | 57 | komentator (kratki napisi ob dogodkih), naključno iz skupine, brez ponavljanja zaporedoma. | `LINES`, `commentator`, `totalLines`, `landingGroup` |
+| `tv-napisi.js` | 39 | napisi v slogu TV prenosa (po zgledu DSJ 4), ki se pojavijo in izginejo. | `napis`, `napisStart`, `lucka`, `napisHitrost`, `napisSodniki` |
 | `wind.js` | 54 | deterministični veter iz seeda. | `WIND_MAX`, `windConfig`, `createWind` |
 
 **Podatki:** `hills/` (37 JSON), `zvok/` (3 JSON).
@@ -76,7 +77,7 @@ Kolesce miške ali drsnik v nastavitvah = oddaljenost kamere (`settings.zoom`, 0
 Merilnika nagiba med skokom ni (odločitev uporabnika, 2. 1. 2027); igralec nagib bere s skakalca.
 Prvi trije uspešni skoki na napravi imajo namige na zaslonu.
 
-**Trening ne šteje rekordov:** lokalni rekord (ghost »Moj rekord«, zelena črta, 🏅 v meniju, »Osebni rekord!«) in
+**Trening ne šteje rekordov:** lokalni rekord (zelena črta, 🏅 v meniju, »Osebni rekord!«) in
 lestvica se posodobijo le v »Rekordu skakalnice«.
 
 **Oznake na doskočišču:** črtkane črte čez doskočišče vsakih 5 m (vsakih 10 m debelejše in temnejše, s številkami ob obeh robovih), P-točka (zelena),
@@ -102,8 +103,8 @@ Razvojni parametri: `?hill=<id>` (takoj trening), `?debug=1` (stran z drsniki), 
 
 ## Fizika in parametri (`physics-params.json`)
 
-Edini vir resnice za igro, teste, orodja in stran z drsniki. `paramsVersion` gre v vsak ghost; ob spremembi fizike, ki
-spremeni skoke, ga povečaj (stari ghosti se potem ne predvajajo).
+Edini vir resnice za igro, teste, orodja in stran z drsniki. `paramsVersion` gre v vsak posnetek; ob spremembi fizike, ki
+spremeni skoke, ga povečaj (stari posnetki se potem ne predvajajo).
 
 - **Zalet** (`inrun`): 1D po profilu smučine: gravitacija, trenje (`mu`, tudi centripetalno v prehodu), zračni upor
   (`cdaCrouch` ob držanju, `cdaUp` brez), malo vpliva vetra. Vsako zaletno mesto ≈ 0,55–0,75 km/h.
@@ -157,13 +158,14 @@ dodaj vrstico v `skoki_hills` z `maxPoints(def)` (test preveri).
   trije padci, rekorda ni). Lestvica (`hub.submitScore`, seed `rekord:<id>`) hrani celo število
   **daljava × 2 × 10000 + točke × 10** (`encodeBoard`) — razvrstitev po daljavi, prikaz »131,5 m · 142,3 t«.
 
-## Ghost
+## Posnetki skokov (replay rekordov)
 
-`{ pv, hill, gate, wind: { mode, seed, speed }, ticks, dist, total, changes: [[tick, btn, pitch×2], …] }` — zapisane so le
+Posnetek (v kodi »ghost«, `ghost.js`): `{ pv, hill, gate, wind: { mode, seed, speed }, ticks, dist, total, changes: [[tick, btn, pitch×2], …] }` — zapisane so le
 spremembe vnosa, varint + zigzag → base64 (tipično 0,3–1,5 KB, meja 4 KB). Predvajanje = nova simulacija z istimi vnosi.
 Lokalno se shrani najdaljši skok brez padca iz »Rekorda skakalnice« (trening ne šteje) na skakalnico in profil (`skoki:best:<userId>:<id>`; stari ključi brez profila se ob prvem zagonu preselijo k trenutnemu profilu); »Rekord skakalnice« shrani najboljši
 skok tudi prek `hub.saveGhost({ level, timeMs: encodeBoard(...), data, order: 'desc' })` (Supabase: `skoki_ghosts`).
-Ghost prijatelja: klik na vrstico lestvice v meniju.
+Klik na vrstico lestvice (skakalnica, dnevni izziv) predvaja skok z opremo igralca (`gledajRekord` v `game.js`); ⏸ ali Esc ga konča.
+**Med skokom ni ghosta** (odločitev uporabnika, 2. 1. 2027): prosojni skakalec ob tvojem je odstranjen povsod, ne dodajaj ga nazaj.
 
 ## Uravnoteženje (`node tools/skoki-balance.mjs`, 50 skokov na celico)
 
@@ -255,7 +257,7 @@ dogodki `skoki:tekma`, `skoki:zmaga`, `skoki:oder`, `skoki:letalnica`. Boti ne d
 - **Lokalna tekma:** izbereš skakalce (ali vse), skakalnico, format, veter, žirijo; ljudje skačejo po vrsti (»Na vrsti: …,
   pritisni za štart«), boti sami (v živo, 2× ali preskočeno). Ista logika (`sport/competition.js`, `contest.js`).
   Statistika po skakalcu (skoki, padci, najdaljši po skakalnici, zmage, stopničke) je tabela »sezone tvoje lige«.
-- Lokalna tekma ne gre na lestvice in ne daje ghostov; `reportGame({ won: zmagal je človek, players: število ljudi,
+- Lokalna tekma ne gre na lestvice in ne daje posnetkov; `reportGame({ won: zmagal je človek, players: število ljudi,
   score: najboljši človek })`, **XP kot pri treningu** (brez XP za tekmo).
 
 ### Dnevni izziv
@@ -263,7 +265,7 @@ dogodki `skoki:tekma`, `skoki:zmaga`, `skoki:oder`, `skoki:letalnica`. Boti ne d
 (stalen −2 … +2 m/s z rahlimi sunki) in pogoj: Sneženje (trenje ×1,25, megla, sneg), Noč pod reflektorji, Sunkovit veter
 (sunki ×2), Nizko zaletno mesto (−3), Samo telemark šteje (pristanek na obe nogi = slog padca), Luna (le na Mirnem morju).
 Trije poskusi (porabi se ob štartu), šteje najboljši; nato trening. Lestvica dneva (`submitScore(točke × 10, { seed })`),
-ghost vodilnega dneva in prijatelja (klik na vrstico; Supabase: `skoki_ghosts` z levelom `d-YYYYMMDD`). Po treh poskusih
+replay skoka s klikom na vrstico (Supabase: `skoki_ghosts` z levelom `d-YYYYMMDD`). Po treh poskusih
 `reportGame({ daily: true })` (dogodek `daily:skoki`), +20 XP, dosežek »Teden izzivov« (7 dni zapored).
 
 ### Nove skakalnice (skupina Trening, vse izmišljene)
@@ -496,7 +498,7 @@ Cilj: odriv, ki ga zadene tudi človek, gladek prehod v let in let, v katerem se
 - **Rekord skakalnice:** trije skoki v podobnem vetru (`steady`, seed seje), žirija pred vsakim skokom postavi zalet po vetru;
   kompenzacija je glede na privzeto mesto (lestvica ostane v metrih, žirija daljave izenači).
 - **Animacija:** ob spremembi kartica »🚩 Žirija · zaletno mesto 13 ▼ 11«, razlog (veter) in kompenzacija v točkah (+ zeleno,
-  − rdeče); v traku spodaj zalet s točkami. Tekma jo pošlje vsem (`active.gateChange`).
+  − rdeče); v napisu pred skokom zalet s točkami. Tekma jo pošlje vsem (`active.gateChange`).
 - **Točke na mesto** (`gateFactor`) so izmerjene: `node tools/skoki-gatefactor.mjs [--write]` (metri na mesto bota 0,7 × vrednost
   metra), da kompenzacija res izravna mesto — test: bot 0,9 pri ±2 m/s z žirijo dobi skoraj enake točke kot brez vetra.
 
@@ -506,7 +508,7 @@ Cilj: odriv, ki ga zadene tudi človek, gladek prehod v let in let, v katerem se
   svetovnim rekordom, v čipu (»pravi 142,0 m«) in omemba pri proslavi (»Daljše od pravega rekorda …«). Zlata črta = naš rekord
   (če ga še ni, pravi). Prvi rekord skakalnice šteje od K naprej.
 - **Moj rekord** = daljši od lokalnega (ta naprava) in mojega najboljšega na lestvici (`hub.getMyBest`) — enak na vseh napravah.
-- **Pred skokom** je v traku spodaj »Osebni rekord« skakalca na tej skakalnici (jaz: moj rekord; lokalna tekma: statistika
+- **Pred skokom** je v TV napisu »Osebni rekord« skakalca na tej skakalnici (jaz: moj rekord; lokalna tekma: statistika
   skakalca iz »Moji skakalci«).
 - **Pristanek:** pozen klik (manj kot `teleMin` 0,15 s pred stikom) da pristanek na obe nogi, le skrajno pozen (< `lateTouch` 0,05 s)
   dotik z roko; klik po refleksu = trd pristanek (prej padec — pozen klik je bil slabši od nobenega). Meje udarca `hTele` 1,8,
@@ -527,7 +529,7 @@ Cilj: odriv, ki ga zadene tudi človek, gladek prehod v let in let, v katerem se
   **▶ Igraj** = Rekord skakalnice (3 skoki, šteje). Igra si zapomni zadnjo skakalnico (`settings.lastHill`).
 - **»⇄ Zamenjaj«** odpre izbiro z zavihki Izmišljene / Prave / Letalnice (letalnice iz obeh skupin); klik izbere skakalnico in izbiro zapre.
 - **Drugi načini:** Dnevni izziv, Kariera, Svetovni pokal, S prijatelji, Na eni napravi, Trening — vsak z razlago in stanjem igralca
-  (`dailyLine()`, `careerApi.stanje()`, `cupApi.notice()`). Pod njimi zložljive »Nastavitve treninga« (zalet, veter, ghost) in Moji skakalci.
+  (`dailyLine()`, `careerApi.stanje()`, `cupApi.notice()`). Pod njimi zložljive »Nastavitve treninga« (zalet, veter) in Moji skakalci.
 - **Spodaj zavihki** Lestvice (najdaljši skoki, top 10, lestvica skakalnice) / Dosežki / Kako igrati / Nastavitve (`settings.menuTab`).
 
 ## Zastava na vrhu skakalnice
@@ -551,7 +553,7 @@ Meni ima dva velika gumba **🌍 Svetovni pokal** in **🎯 Kariera**; nad njima
 - **Sezona = koledarski mesec** (»Pokal Decembra 2026«, prva sezona 2026-12). Koledar se izračuna iz meseca in seeda
   (`cup-config.js` → `shared/sport/season.js`): ceil(dni / 3) postaj (10–11), vsaka **odprta 2–3 dni od polnoči po Ljubljani**;
   **1. serija** ves čas postaje (en skok, poskus se porabi ob štartu), **2. serija zadnji dan** postaje za najboljših 30 po 1. seriji
-  (izenačeni na meji vsi; med prijatelji gredo vsi). Pred 1. serijo neomejen **trening** na isti skakalnici, vetru in pogoju (z ghosti).
+  (izenačeni na meji vsi; med prijatelji gredo vsi). Pred 1. serijo neomejen **trening** na isti skakalnici, vetru in pogoju.
 - Samo **prave skakalnice** (devet velikih, srednja Planica); **finale vedno na letalnici** (~75 % Planica), ena letalnica sredi sezone.
   Pogoji postaje: brez, sneženje, noč pod reflektorji, sunkovit veter; veter −1,5 … +1,5 m/s; zalet postavi žirija po vetru (isti za vse).
 - **Turneja 4 skakalnic** v decembrski sezoni: štiri postaje pred finalom (Oberstdorf → Garmisch → Innsbruck → Bischofshofen), ločena
@@ -562,7 +564,7 @@ Meni ima dva velika gumba **🌍 Svetovni pokal** in **🎯 Kariera**; nad njima
 - Zaslon: koledar (kartice s stanjem prihaja/odprto/2. serija/končano in mojim mestom), postaja (pogoji, odštevanje, gumbi, rezultati,
   povzetek v slogu prenosa: oder, najdaljši skok, replay zmagovalnega skoka), skupna razvrstitev z gibanjem mest, turneja,
   Dvorana slavnih (zmagovalci preteklih sezon), konec sezone (zmagovalec, »Kralj letalnic«, »Najbolj stanoviten«), pretekle sezone ◀ ▶.
-- **Replay vsakega pokalnega skoka** (klik na točke serije) in **👻 ghost** za trening postaje — z opremo igralca, čigar je skok.
+- **Replay vsakega pokalnega skoka** (klik na točke serije) — z opremo igralca, čigar je skok.
 - Hub: XP 20 za pokalni skok (največ 2 na postajo), +100 zmaga postaje, +300 zmaga sezone; `reportEvent('skoki:pokal')` enkrat na
   postajo; `reportGame` po 2. seriji (ali 1., če se nisi uvrstil). Dosežki `pokal-prvi`, `pokal-zmaga`, `rumena`, `sezona`, `vsi-skoki`, `turneja`.
 - Podatki: `hub.cupSubmit / cupStandings / cupJump` (`shared/README.md`), Supabase `skoki_cup_*` in RPC `skoki_cup_submit`
@@ -583,7 +585,7 @@ nadgradenj fizike. Shrani se po vsaki tekmi (`skoki:career:<profil>`), izvoz/uvo
 ### Oprema v trgovini (zavihek »Za igre«)
 Sloti `suit`, `helmet`, `skis`, `flag` (`shared/cosmetics.js` → `GAME_ITEMS`): 10 dresov, 6 čelad, 6 smuči, 10 zastavic. Z dosežki:
 zlati dres (zmaga sezone), rumena čelada (vodstvo v sezoni), Lunin dres (skok na Luni), smuči Letalec (200 m), dres Snežni angel
-(50 padcev, dosežek `padci-50`). **Samo videz** (`gear.js` → `skin`): trening, tekma (drugi vidijo prek presence), ghosti, replayi,
+(50 padcev, dosežek `padci-50`). **Samo videz** (`gear.js` → `skin`): trening, tekma (drugi vidijo prek presence), replayi,
 zastavica ob imenu in v publiki. Dosežek `garderoba` (5 kupljenih kosov).
 
 ### Moduli 3. faze
@@ -597,18 +599,22 @@ zastavica ob imenu in v publiki. Dosežek `garderoba` (5 kupljenih kosov).
 Razvojno: `?pokal=1`, `?kariera=1`, `?date=2026-12-03[T18:30]` (simuliran datum, samo offline), `?bot=0.9` (bot skače namesto tebe).
 
 ## Napredek online
-Kariera, »Moji skakalci« s statistiko, osebni rekordi (z ghostom), statistika skokov, dnevni izziv in porabljeni poskusi
+Kariera, »Moji skakalci« s statistiko, osebni rekordi (s posnetkom), statistika skokov, dnevni izziv in porabljeni poskusi
 pokala so v `shared/storage.js` **in** na strežniku (`cloud.js` → `shared/progress.js` → tabela `game_saves`, sloti
 `kariera`, `skakalci`, `rekordi`, `napredek`). Ob zagonu se lokalno in strežniško stanje združita (obstoječa lokalna
 kariera se ob prvem zagonu sama preseli), vsaka sprememba gre na strežnik z zamikom ~1,5 s. Kariera ima `rev`
 (poveča se ob vsakem shranjevanju): ob konfliktu dveh naprav zmaga večji rev, ob enakem tista z več odigranimi tekmami.
-Če zapis rekordov preseže 60.000 znakov, se na strežniku odrežejo ghosti (rekordi ostanejo). Nastavitve ostanejo lokalne.
+Če zapis rekordov preseže 60.000 znakov, se na strežniku odrežejo posnetki (rekordi ostanejo). Nastavitve ostanejo lokalne.
 
 ## TV slog (`theme.slog: "tv"`)
 Zaenkrat samo Reflektor (poskus, po zgledu DSJ 4). Vse je v `render/tv-slog.js`; brez ključa se skakalnica izriše kot prej.
 - `world.js` s ključem zamenja zaletišče, oznake, ograje, panoje in smreke; svetloba žarometov pada z razdaljo (`svetloba()`, v barvah tal in dreves).
 - Zraven sodijo temno nebo in megla, `mountains: 0`, `phoneLights: 0` in sonce kot žaromet (`sky.sun` visoko, `sunIntensity` ~2).
 - **Zaletna rampa** (`render/rampa.js`): betonsko korito, hodnika s stopnicami, mrežasta ograja s svetlim ročajem, paličen nosilec, stolpi s križnimi vezmi, startna hala z dvigalom.
+- **Štartna deska** (`klopca` v `render/rampa.js`, vse skakalnice): en sam kos čez širino zaleta, skakalec sedi na njej. Tri izvedbe po fotografijah: rjav les
+  (Willingen), svetel les (Titisee-Neustadt), siv profil; ostalim skakalnicam je izvedba dodeljena po imenu, ne po fotografiji (`DESKA`).
+- **TV napisi** (`tv-napisi.js`, vse skakalnice) zamenjajo spodnji trak: pred skokom ime in cilj, med letom hitrost na mizi, po skoku ocene sodnikov A–E.
+  Viden je največ eden (`#play[data-napis]`). V tekmi ime kaže `#mthird`, ocene pa kartica rezultata.
 - Kamere so enake kot na drugih skakalnicah (odločitev uporabnika, 2. 1. 2027: »TV od strani« ne preskakuje med kadri).
 - V temi ni vplivov na fiziko, zato rekordi in posnetki ostanejo veljavni.
 

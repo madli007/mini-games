@@ -64,5 +64,5 @@ Skakalec je ves čas skoraj na istem mestu slike (sredina, malo nad polovico), s
 ## Načrt
 
 1. Grafika na Reflektorju (`theme.slog: "tv"`, `render/tv-slog.js`), po potrditvi še druge skakalnice. Rekordi ostanejo.
-2. TV napisi.
+2. ✅ TV napisi (`tv-napisi.js`, na vseh skakalnicah): ime, cilj, hitrost na mizi, ocene sodnikov.
 3. ✅ Smučke, izteg nog, hitrost leta in pristanek: spremeni skoke, zato paramsVersion 9 in lestvice f9.

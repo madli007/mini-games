@@ -151,7 +151,25 @@ export function buildRampa(hill, inPts, teren, q) {
   return g;
 }
 
-/** Rdeča tabla za zaletnim mestom (del skupine prečke). */
+/** Štartne deske po slikah pravih skakalnic: rjav les (Willingen), svetel les (Titisee-Neustadt), siv kovinski profil. */
+const DESKE = { les: ['#a8682f', 0.26, 0.06, 0.7, 0], svetla: ['#d9b98a', 0.24, 0.07, 0.65, 0], siva: ['#aeb6c0', 0.2, 0.09, 0.4, 0.5] };
+const DESKA = { willingen: 'les', 'titisee-neustadt': 'svetla', reflektor: 'les' };
+
+/** Štartna deska: en sam kos čez celo širino zaleta, vpet ob straneh. Izhodišče je pri bokih sedečega skakalca; tv = široko betonsko korito. */
+export function klopca(id, tv) {
+  let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const [barva, sir, deb, hrap, kov] = DESKE[DESKA[id] || Object.keys(DESKE)[h % 3]], z0 = tv ? -1.5 : -1.27, z1 = tv ? 1.93 : 1.27;
+  const g = new THREE.Group(), y = -0.15 - deb / 2, c = (z0 + z1) / 2;
+  const kos = (w, v, l, mat, px, py, pz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, v, l), mat); m.position.set(px, py, pz); m.castShadow = m.receiveShadow = true; g.add(m); };
+  kos(sir, deb, z1 - z0, new THREE.MeshStandardMaterial({ color: barva, roughness: hrap, metalness: kov }), 0, y, c);
+  // objemki: na betonskem robu stoji nosilec, drugje deska visi na ograji
+  const jeklo = new THREE.MeshStandardMaterial({ color: '#4a5464', roughness: 0.45, metalness: 0.6 });
+  for (const z of tv ? [1.84] : [-1.15, 1.15]) { kos(sir + 0.05, deb + 0.04, 0.08, jeklo, 0, y, z); kos(0.07, 0.24, 0.07, jeklo, 0, y + (tv ? -0.15 : 0.1), z); }
+  g.position.set(0.08, 0.5, 0);
+  return g;
+}
+
+/** Rdeča tabla za zaletnim mestom (del skupine štartne deske). */
 export function tablaMesta() {
   const g = new THREE.Group(), t = platno(256, 256, (x, w, h) => { x.fillStyle = '#c01f2b'; x.fillRect(0, 0, w, h); x.fillStyle = '#eef3f8'; x.fillRect(34, 92, w - 68, 84); x.fillStyle = '#0c2382'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 44px system-ui, sans-serif'; x.fillText('MINI', w / 2, 118); x.fillText('GAMES', w / 2, 154, 170); x.fillStyle = '#fff'; x.font = 'bold 30px system-ui, sans-serif'; x.fillText('miniigre.si', w / 2, 46, 200); });
   const m = new THREE.MeshStandardMaterial({ color: '#8d1620', roughness: 0.6 }), f = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: 0.22, roughness: 0.6 });

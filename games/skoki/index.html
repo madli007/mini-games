@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1530">
-<meta name="description" content="Smučarski skoki — zalet, odriv v pravem trenutku, let, ki ga loviš z miško, in telemark. Prava pravila točkovanja, veter in ghosti prijateljev.">
+<meta name="description" content="Smučarski skoki — zalet, odriv v pravem trenutku, let, ki ga loviš z miško, in telemark. Prava pravila točkovanja, veter in replay rekordov.">
 <title>Smučarski skoki · MINI GAMES</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%234fc3f7'/%3E%3Cpath d='M2 12 L14 6' stroke='%23fff' stroke-width='1.6'/%3E%3Ccircle cx='9' cy='5' r='1.6' fill='%23ffd23f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,7 +33,6 @@
       <div class="sk-chips">
         <span class="sk-chip" id="hudHill">Orlova</span>
         <span class="sk-chip sk-chip--mode" id="hudMode">Trening</span>
-        <span class="sk-chip mg-hidden" id="hudGhost">👻</span>
         <span class="sk-chip sk-chip--rec mg-hidden" id="hudRec"></span>
       </div>
       <div class="sk-btns">
@@ -57,14 +56,13 @@
     <div class="sk-flash mg-hidden" id="flash"></div>
     <div class="sk-big mg-hidden" id="big"><b id="bigDist">0,0 m</b><span id="bigSub"></span><em class="sk-bigrec mg-hidden" id="bigRec"></em></div>
     <div class="sk-comment mg-hidden" id="comment"></div>
-    <div class="sk-bar" id="bar">
-      <div class="sk-bar__who" id="barWho"></div>
-      <div class="sk-bar__cell"><span>Zaletno mesto</span><b id="barGate">12</b></div>
-      <div class="sk-bar__cell sk-wind" id="barWindCell"><span>Veter</span><b><i class="sk-arrow" id="barArrow">➜</i> <em id="barWind">0,0</em> m/s</b></div>
-      <div class="sk-bar__cell"><span>Hitrost</span><b id="barSpeed">—</b></div>
-      <div class="sk-bar__cell sk-bar__cell--pb mg-hidden" id="barPbCell"><span>Osebni rekord</span><b id="barPb">—</b></div>
-      <div class="sk-bar__cell sk-bar__cell--rec"><span id="barRecLbl">Osebni rekord</span><b id="barRec">—</b></div>
+    <div class="tv-start" id="tvStart">
+      <div class="tv-cilj mg-hidden" id="tvCilj"><span id="tvCiljLbl">Osebni rekord</span><b id="tvCiljVal">—</b><i id="tvLuc" aria-hidden="true"></i></div>
+      <div class="tv-ime" id="barWho"></div>
+      <div class="tv-pod" id="tvPod"></div>
     </div>
+    <div class="tv-hitrost"><b><em id="tvHitrost">—</em> km/h</b><span>Hitrost na mizi</span></div>
+    <div class="tv-sodniki" id="tvSodniki" aria-live="polite"></div>
     <div class="sk-replay mg-hidden" id="replayBar">
       <span class="sk-rec">● REPLAY</span>
       <input type="range" id="replayPos" min="0" max="100" value="0" aria-label="Časovna os replaya">

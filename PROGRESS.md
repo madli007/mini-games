@@ -1,5 +1,11 @@
 # PROGRESS — MINI GAMES hub
 
+**2. 1. 2027 – Skoki: brez ghosta med skokom, replay rekordov.** Prosojni skakalec je odstranjen (trening, dnevni izziv, pokal); klik na vrstico lestvice
+predvaja posnetek skoka z ocenami. Ocene sodnikov so na zaslonu 3,8 s. Replay s pokala ni preverjen (v načinu brez povezave ni skokov).
+
+**2. 1. 2027 – Skoki: TV napisi in štartna deska.** Spodnji trak so zamenjali napisi v slogu prenosa (`tv-napisi.js`), štango na štartu pa deska,
+na kateri skakalec sedi (tri izvedbe po fotografijah). Preverjeno: trening, tekma v Karieri, telefon 375×812; spletna tekma z več igralci še ne.
+
 **2. 1. 2027 – Skoki: fizika 9 (smučke, izteg nog, hitrost leta, pristanek po DSJ 4).** Konice po odrivu sunejo navzgor, najboljši pritisk je 0,16 s pred robom,
 let je ~5 % hitrejši pri enakih daljavah, pristanek s počepom, daljšim telemarkom in plugom. Nove lestvice `f9`. Merilnik nagiba je odstranjen, na Reflektorju so spet vidne številke zaletnih mest in cele metrske številke.
 Drža v letu (V-položaj, skoraj vodoravne smuči, samo izris), kamera dlje in zoom s kolescem, nova zaletna rampa Reflektorja (`render/rampa.js`).

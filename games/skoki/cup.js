@@ -2,7 +2,7 @@
    SMUČARSKI SKOKI — cup.js: svetovni pokal (asinhrona sezona v Supabase
    ali offline v localStorage). Zaslon pokala (koledar postaj, skupna
    razvrstitev z rumeno majico, turneja, dvorana slavnih, povzetek postaje),
-   uradni skoki 1. in 2. serije, trening postaje z ghosti, replay vsakega
+   uradni skoki 1. in 2. serije, trening postaje, replay vsakega
    pokalnega skoka in nagrade (XP, dosežki, naloge, hub.reportGame).
 
    Koledar: games/skoki/cup-config.js → shared/sport/season.js (isti povsod).
@@ -277,18 +277,15 @@ function renderEvent(cal, rows, ev, { who, ppl }) {
     <h3 class="mg-title">Rezultati${ms.st !== 'done' ? ' (vmesni)' : ''}</h3>
     ${res.length ? `<div class="sk-cupres"><table class="mg-table"><thead><tr><th>#</th><th>Skakalec</th><th class="mg-num">1. serija</th><th class="mg-num">2. serija</th><th class="mg-num">Skupaj</th><th class="mg-num">Pokal</th></tr></thead><tbody>
       ${res.map(x => `<tr class="${x.user_id === hub.userId ? 'mg-me' : ''} ${x.inCut ? '' : 'cut'}"><td class="mg-rank">${x.rank}.</td><td>${who(x.user_id)}</td>
-        <td class="mg-num"><button class="sk-rbtn" data-rep="${esc(x.user_id)}|1" title="Replay">${fmt1(x.r1)} <small>▶</small></button>${ms.st !== 'done' ? ` <button class="sk-rbtn" data-gh="${esc(x.user_id)}" title="Ghost za trening">👻</button>` : ''}</td>
+        <td class="mg-num"><button class="sk-rbtn" data-rep="${esc(x.user_id)}|1" title="Replay">${fmt1(x.r1)} <small>▶</small></button></td>
         <td class="mg-num">${x.r2 != null ? `<button class="sk-rbtn" data-rep="${esc(x.user_id)}|2" title="Replay">${fmt1(x.r2)} <small>▶</small></button>` : '<span class="mg-muted">—</span>'}</td>
         <td class="mg-num"><b>${fmt1(x.total)}</b></td><td class="mg-num">${x.cupPoints}</td></tr>`).join('')}</tbody></table></div>
-      <p class="sk-note">Klik na točke serije = replay skoka. 👻 = ghost za trening te postaje. Sivo: ni v 2. seriji.</p>`
+      <p class="sk-note">Klik na točke serije = replay skoka. Sivo: ni v 2. seriji.</p>`
       : `<div class="mg-empty">${ms.st === 'soon' ? 'Postaja se še ni odprla.' : 'Na tej postaji še nihče ni skočil.'}</div>`}`;
   el.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => official(cal, ev, +b.dataset.jump));
   el.querySelector('[data-train]')?.addEventListener('click', () => train(cal, ev));
   el.querySelector('[data-winrep]')?.addEventListener('click', () => replay(cal, ev, winner.user_id, winner.r2 != null ? 2 : 1, ppl));
   el.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { const [u, r] = b.dataset.rep.split('|'); replay(cal, ev, u, +r, ppl); });
-  el.querySelectorAll('[data-gh]').forEach(b => b.onclick = () => toggleGhost(ev, b.dataset.gh, ppl, b));
-  const gs = ghosts.get(ev.season + ':' + ev.idx) || [];
-  el.querySelectorAll('[data-gh]').forEach(b => b.classList.toggle('on', gs.some(g => g.userId === b.dataset.gh)));
 }
 
 /** Odštevanja na zaslonu (vsako sekundo); ob prehodu stanja znova izriše. */
@@ -329,7 +326,7 @@ async function official(cal, ev, round) {
   let started = false;
   const r = await E.jump({
     hillId: ev.venue, gate: X.gate, refGate: X.refGate, wind: X.wind, mods: X.mods, theme: X.theme, teleOnly: X.teleOnly, judgeSeed,
-    source: 'me', mine: true, official: true, skin: E.mySkin(), label: `${evName(ev, X.def)} · ${round}. serija`, whoHtml: E.myWho(), holdMs: 1500,
+    source: 'me', mine: true, official: true, skin: E.mySkin(), label: `${evName(ev, X.def)} · ${round}. serija`, whoHtml: E.myWho(), holdMs: 3800,
     onStart: () => { if (!started) { started = true; S.save(usedKey(ev.season, ev.idx, round), true); } },
   });
   if (r.status !== 'ok') { if (started) ui.toast('Skok je bil prekinjen — poskus je porabljen.', { icon: '⚠️' }); return open(ev.season, ev.idx); }
@@ -356,29 +353,11 @@ async function official(cal, ev, round) {
 }
 
 /** Trening na skakalnici postaje (isti veter in pogoj 1. serije, ne šteje). */
-const ghosts = new Map();   // 'sezona:idx' → [{ g, name, skin, userId }]
-async function toggleGhost(ev, userId, ppl, btn) {
-  const key = ev.season + ':' + ev.idx;
-  const list = ghosts.get(key) || [];
-  const i = list.findIndex(g => g.userId === userId);
-  if (i >= 0) { list.splice(i, 1); ghosts.set(key, list); btn.classList.remove('on'); ui.toast('Ghost odstranjen.', { icon: '👻' }); return; }
-  const j = await hub.cupJump({ season: ev.season, event: ev.idx, round: 1, userId });
-  if (!j?.inputs) { ui.toast('Posnetka ni.', { icon: '👻' }); return; }
-  try {
-    const g = decodeGhost(j.inputs);
-    if (g.pv !== E.P.paramsVersion) { ui.toast('Posnetek je iz starejše verzije fizike.', { icon: '⚠️' }); return; }
-    const p = ppl.get(userId);
-    list.push({ g, name: p?.nickname || '???', skin: skinFromEquipped(p?.equipped), userId });
-    ghosts.set(key, list.slice(-3));
-    btn.classList.add('on');
-    ui.toast(`Ghost za trening: ${p?.nickname || '???'} (${fmtDist(g.dist)})`, { icon: '👻' });
-  } catch (e) { console.warn(e); ui.toast('Posnetka ni bilo mogoče prebrati.'); }
-}
 function train(cal, ev) {
   const X = eventSetup(ev, 1);
   E.train(ev.venue, {
     gate: X.gate, refGate: X.refGate, wind: X.wind, mods: X.mods, theme: X.theme,
-    label: `Trening · ${evName(ev, X.def)}`, ghosts: ghosts.get(ev.season + ':' + ev.idx) || [], back: () => open(ev.season, ev.idx),
+    label: `Trening · ${evName(ev, X.def)}`, back: () => open(ev.season, ev.idx),
   });
 }
 
@@ -396,7 +375,7 @@ async function replay(cal, ev, userId, round, ppl) {
   clearInterval(timer);
   await E.jump({
     hillId: ev.venue, gate: g.gate, refGate: X.refGate, wind: g.wind, mods: X.mods, theme: X.theme, teleOnly: X.teleOnly, judgeSeed: hashStr(`${userId}:${ev.season}:${ev.idx}:${round}`),
-    source: 'stream', stream: rcv, skin: skinFromEquipped(p?.equipped), label: `Replay · ${round}. serija`, noRecord: true, whoHtml: p ? ui.who(p, 'sm', { link: false }) : '???', holdMs: 2200,
+    source: 'stream', stream: rcv, skin: skinFromEquipped(p?.equipped), label: `Replay · ${round}. serija`, noRecord: true, whoHtml: p ? ui.who(p, 'sm', { link: false }) : '???', holdMs: 3800,
   });
   open(ev.season, ev.idx);
 }

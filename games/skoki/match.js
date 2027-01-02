@@ -162,7 +162,7 @@ function renderDeck(comp, extra = '') {
 }
 
 /** Lower-third: ime, zastava, mesto po 1. seriji in »za vodstvo potrebuje …«. */
-function renderThird(comp, id, { def, gate, refGate, wind }) {
+function renderThird(comp, id, { def, gate, refGate, wind, pb = 0 }) {
   const el = $('#mthird');
   const p = C.participant(comp, id);
   if (!p) { el.classList.add('mg-hidden'); return; }
@@ -176,7 +176,7 @@ function renderThird(comp, id, { def, gate, refGate, wind }) {
     need = distForLead(def, { leaderTotal: leader.total, myTotal: me?.status === 'ok' ? me.total : 0, gate, refGate, windAvg: w.mean });
   }
   el.innerHTML = `<div class="sk-third__name">${whoHtml(p)} <span class="bib">#${p.bib}</span></div>
-    <div class="sk-third__sub">${rn >= 2 && me?.rank ? me.rank + '. po 1. seriji · ' : ''}zalet ${gate}${need ? ` · za vodstvo potrebuje <b>${fmt1(need)} m</b>` : leader && leader.id === id ? ' · <b>vodi</b>' : ''}</div>`;
+    <div class="sk-third__sub">${rn >= 2 && me?.rank ? me.rank + '. po 1. seriji · ' : ''}zalet ${gate}${pb ? ` · osebni rekord ${fmtDist(pb)}` : ''}${need ? ` · za vodstvo potrebuje <b>${fmt1(need)} m</b>` : leader && leader.id === id ? ' · <b>vodi</b>' : ''}</div>`;
   el.classList.remove('mg-hidden');
   return need;
 }
@@ -1186,7 +1186,7 @@ async function runLocal(cfg, sel, hooks = null) {
         r = { status: 'ok', res: b.res, changes: b.changes };
       }
       else {
-        renderThird(L.comp, id, { def, gate, refGate, wind });
+        renderThird(L.comp, id, { def, gate, refGate, wind, pb });
         r = await E.jump({ hillId: cfg.hill, gate, refGate, wind, gateChange, pb, judgeSeed, source: 'stream', stream: filled('b', b.changes, b.res.ticks), speed: cfg.replay === 'fast' ? 2 : 1, skin: skinOf(j), label: `${roundLabel(L.comp)} · bot`, noRecord: true, whoHtml: whoHtml(p), recordLine: lead, recordLabel: 'Za vodstvo', noSlowmo: true, holdMs: 500 });
         if (r.status === 'abort') return;
         r = { status: 'ok', res: b.res, changes: b.changes };   // uradno: izračun (enak replayu)
@@ -1194,7 +1194,7 @@ async function runLocal(cfg, sel, hooks = null) {
     } else {
       // vmesni zaslon: »Na vrsti: <ime>, pritisni za štart«
       // skakalnica v ozadju (skakalec čaka na zaletnem mestu), dokler igralec ne pritisne za štart
-      renderThird(L.comp, id, { def, gate, refGate, wind });
+      renderThird(L.comp, id, { def, gate, refGate, wind, pb });
       E.jump({ hillId: cfg.hill, gate, refGate, wind, judgeSeed, source: 'stream', stream: createReceiver({ jumpId: 'cakam' }), waitHint: false, skin: skinOf(j), label: roundLabel(L.comp), whoHtml: whoHtml(p) });
       await sleep(60);
       const go = await interstitial(p, j);

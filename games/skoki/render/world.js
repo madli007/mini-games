@@ -14,7 +14,7 @@ import { buildGore } from './gore.js';
 import { buildPublika } from './publika.js';
 import { buildObjekti, buildMesto, hiska } from './objekti.js';
 import { svetloba, buildSmreke, buildOznake } from './tv-slog.js';
-import { buildRampa, tablaMesta } from './rampa.js';
+import { buildRampa, tablaMesta, klopca } from './rampa.js';
 
 const V3 = THREE.Vector3;
 export const WAVE = { uTime: { value: 0 }, uCheer: { value: 0 } };
@@ -402,7 +402,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
     }
   }
 
-  /* ---------------- zaletna mesta: le prečka izbranega mesta (za skakalcem) + oštevilčene oznake ob ograji */
+  /* ---------------- zaletna mesta: klopca na izbranem mestu (skakalec sedi na njej) + oštevilčene oznake ob ograji */
   const gateBars = [];
   const markers = [];
   {
@@ -415,18 +415,14 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
       group.add(m); markers.push(m);
     }
   }
-  const gateBar = new THREE.Group();
+  const gateBar = new THREE.Group(), klop = klopca(hill.def.id, TV);
   {
-    const bm = new THREE.MeshStandardMaterial({ color: '#ffd23f', emissive: '#ffb000', emissiveIntensity: 0.5, roughness: 0.4, metalness: 0.4 });
-    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.3, 8), bm); bar.rotation.x = Math.PI / 2; bar.position.y = 0.38;
-    gateBar.add(bar);
-    for (const z of [-1.15, 1.15]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.4, 0.06), bm); st.position.set(0, 0.2, z); gateBar.add(st); }
     if (TV) gateBar.add(tablaMesta());
-    bar.castShadow = true; group.add(gateBar); gateBars.push(gateBar);
+    gateBar.add(klop); group.add(gateBar); gateBars.push(gateBar);
   }
   const setGate = g => {
-    const p = hill.inrunAt(hill.gateD(g) + 0.45);   // prečka je za skakalcem (višje po zaletu)
-    gateBar.position.set(p.x, p.y, 0); gateBar.rotation.set(0, 0, -p.theta);
+    const p = hill.inrunAt(hill.gateD(g) + 0.45);   // klopca je za skakalcem (višje po zaletu)
+    gateBar.position.set(p.x, p.y, 0); gateBar.rotation.set(0, 0, -p.theta); klop.rotation.z = p.theta;   // sedež ostane vodoraven
     markers.forEach((m, i) => { m.material = i === g - 1 ? m.userData.active : m.userData.base; });
   };
 

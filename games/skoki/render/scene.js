@@ -1,6 +1,6 @@
 /* =====================================================================
    SMUČARSKI SKOKI — render/scene.js: prizor skakalnice, kamera v slogu
-   TV prenosa, ghosti, sled in snežni prah. Izrisovalnik, stopnje kakovosti,
+   TV prenosa, sled in snežni prah. Izrisovalnik, stopnje kakovosti,
    nebo in naknadna obdelava so iz shared/gfx/ (three 0.187).
    ===================================================================== */
 import * as THREE from 'three';
@@ -8,7 +8,7 @@ import { makeSky, envFor, sunDirection } from '../../../shared/gfx/nebo.js';
 import { Izris } from '../../../shared/gfx/izris.js';
 import { STOPNJE, IMENA, izberi, naprava } from '../../../shared/gfx/kakovost.js';
 import { buildWorld, WAVE } from './world.js';
-import { makeJumper, DEFAULT_SKIN, GHOST_SKIN } from './jumper.js';
+import { makeJumper, DEFAULT_SKIN } from './jumper.js';
 import { Sledi } from './sneg.js';
 import { dot } from './tex.js';
 
@@ -43,7 +43,7 @@ export class Renderer {
     this.sun = new THREE.DirectionalLight('#ffffff', 3);
     this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.05;
     this.scene.add(this.hemi, this.sun, this.sun.target);
-    this.world = null; this.me = null; this.ghosts = [];
+    this.world = null; this.me = null;
     this.cam = { pos: new THREE.Vector3(0, 10, 40), look: new THREE.Vector3(), init: false, shake: 0, mode: 'live', fov: 42 };
     this.time = 0;
     const kopija = Object.fromEntries(Object.entries(QUALITY).map(([k, v]) => [k, { ...v }]));
@@ -51,7 +51,7 @@ export class Renderer {
     this.izris = new Izris(canvas, {
       scena: this.scene, kamera: this.camera, sonce: this.sun, kakovost: quality, stopnje: kopija,
       obVelikosti: (w, h) => { this.portrait = h > w * 1.1; },
-      obSpremembi: k => {   // okolica je odvisna od stopnje: zgradi jo znova z istim mestom, črtami in ghosti
+      obSpremembi: k => {   // okolica je odvisna od stopnje: zgradi jo znova z istim mestom in črtami
         if (!this.izris || !this.hill) return;
         this.zastarelo = this.zgrajeno !== k;   // šele ob naslednji sličici: morda prej pride nalaganje druge skakalnice
         if (!this.zastarelo) return;
@@ -72,7 +72,7 @@ export class Renderer {
 
   /** Zgradi svet skakalnice. */
   load(hill, skin = DEFAULT_SKIN) {
-    const ista = this.hill === hill && this.stanje, ghosti = this.ghosts.length ? this.ghostSkins : null;
+    const ista = this.hill === hill && this.stanje;
     this.dispose(false);
     this.hill = hill; this.skin = skin; this.zgrajeno = this.qualityKey; this.zastarelo = false;
     const T = hill.def.theme;
@@ -103,11 +103,9 @@ export class Renderer {
     const bp = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: dot(), color: '#0a1020', transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
     bp.rotation.x = -Math.PI / 2; bp.renderOrder = 3; this.blob.add(bp); this.blobMesh = bp;
     this.scene.add(this.blob);
-    this.ghosts = [];
     if (!ista) { this.cam.init = false; this.stanje = {}; }
     else {
       const z = this.stanje; if (z.gate) this.setGate(z.gate); if (z.rekord) this.setRecord(z.rekord); if (z.skak) this.setHillRecord(z.skak);
-      if (ghosti) this.setGhosts(ghosti.length, ghosti);
     }
     this.izris.merilec.ponastavi();
     // prevedi senčilnike vnaprej (brez zatikanja ob prvem skoku)
@@ -120,24 +118,6 @@ export class Renderer {
     if (!this.me || !skin || (this.skin && same(this.skin, skin))) return;
     this.scene.remove(this.me.root); this.me.dispose();
     this.me = makeJumper(skin, { tok: this.hill?.def.theme.slog !== 'tv' }); this.me.root.scale.setScalar(this.hill?.def.theme.jumperScale || 1); this.scene.add(this.me.root); this.skin = skin;
-  }
-
-  /**
-   * Število ghostov (prosojni skakalci). skins[i]: videz ghosta (oprema igralca, čigar je skok) ali null = privzeti ghost.
-   */
-  setGhosts(n, skins = []) {
-    this.ghostSkins = Array.from({ length: n }, (_, i) => skins[i] || null);
-    const want = i => skins[i] || GHOST_SKIN;
-    // ghost z drugačnim videzom zgradi znova
-    for (let i = 0; i < Math.min(n, this.ghosts.length); i++) {
-      if (this.ghosts[i].skinId !== (want(i).id || 'ghost')) { this.scene.remove(this.ghosts[i].root); this.ghosts[i].dispose(); this.ghosts[i] = null; }
-    }
-    while (this.ghosts.length > n) { const g = this.ghosts.pop(); if (g) { this.scene.remove(g.root); g.dispose(); } }
-    for (let i = 0; i < n; i++) {
-      if (this.ghosts[i]) continue;
-      const g = makeJumper(want(i), { ghost: true }); g.skinId = want(i).id || 'ghost';
-      g.root.scale.setScalar(this.hill?.def.theme.jumperScale || 1); this.scene.add(g.root); this.ghosts[i] = g;
-    }
   }
 
   setRecord(s) { this.stanje.rekord = s; this.world?.recordLine(s); }
@@ -230,7 +210,7 @@ export class Renderer {
   /**
    * Izriši sličico.
    * @param {number} dt realni čas (s)
-   * @param {{me:Object, ghosts:Object[], cam?:string}} view
+   * @param {{me:Object, cam?:string}} view
    */
   frame(dt, view) {
     if (this.zastarelo) this.load(this.hill, this.skin);
@@ -240,12 +220,6 @@ export class Renderer {
     if (this.sky) { this.sky.position.copy(this.camera.position); this.sky.material.uniforms.uTime.value = this.time; }
     const v = view.me;
     this.me.pose(v, dt);
-    view.ghosts?.forEach((g, i) => {
-      const gj = this.ghosts[i];
-      if (!gj) return;
-      gj.root.visible = !!g;
-      if (g) gj.pose({ ...g, z: -0.9 }, dt);
-    });
     this.sledi.update(v, dt);
     this._updateCamera(v, view.cam || 'live', dt);
     if (this.blob) {
@@ -282,7 +256,6 @@ export class Renderer {
     if (this.sky) { this.scene.remove(this.sky); this.sky.geometry.dispose(); this.sky.material.dispose(); this.sky = null; }
     if (this.me) { this.scene.remove(this.me.root); this.me.dispose(); this.me = null; }
     if (this.blob) { this.scene.remove(this.blob); this.blobMesh.geometry.dispose(); this.blobMesh.material.dispose(); this.blob = null; }
-    this.setGhosts(0);
     if (all) this.izris.dispose();
   }
 

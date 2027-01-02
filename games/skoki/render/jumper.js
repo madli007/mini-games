@@ -13,7 +13,7 @@ import { dres, telo } from './telo.js';
 import { glava, rokavica, smuckaSCevljem } from './oprema.js';
 
 export const DEFAULT_SKIN = { id: 'osnovni', suit: '#e63946', suit2: '#ffffff', helmet: '#ffd23f', skis: '#1d3557', skiTip: '#ffd23f', flag: ['#ffffff', '#1e66ff', '#e3263a'], goggles: '#ff7a1a' };
-export const GHOST_SKIN = { id: 'ghost', suit: '#9fe8ff', suit2: '#ffffff', helmet: '#cfffff', skis: '#9fe8ff', skiTip: '#ffffff', flag: ['#ffffff', '#ffffff', '#ffffff'], goggles: '#ffffff' };
+
 
 const L_SHIN = 0.47, L_THIGH = 0.47, L_TORSO = 0.6, L_UARM = 0.31, L_FARM = 0.29;
 const MIR_KOT = 0.025, MIR_DEL = 0.45;   // mirne smuči v letu (samo izris): prikazani kot = MIR_KOT + MIR_DEL · kot iz simulacije
@@ -22,7 +22,7 @@ const SKI_TAIL = 1.02;   // od vezi do repa smuči (vezi so malo za sredino)
 /* ---------------- poze (2D v ravnini smuči: pelvis, kot trupa, roke, stopala)
    arm = kot nadlakti glede na trup (−180 = ob telesu nazaj), armOut = razmik rok od telesa (m), v = kot V (°) */
 const POSES = {
-  sit:    { px: -0.35, py: 0.5, torso: 75, arm: -160, elbow: 30, fF: 0.05, fB: -0.05, v: 0, head: 10, armOut: 0.04 },
+  sit:    { px: -0.36, py: 0.5, torso: 98, arm: -168, elbow: 14, fF: 0.05, fB: -0.05, v: 0, head: -14, armOut: 0.13 },
   tuck:   { px: -0.3, py: 0.48, torso: 10, arm: -168, elbow: 6, fF: 0.0, fB: 0.0, v: 0, head: 38, armOut: 0.02 },
   stand:  { px: -0.02, py: 0.93, torso: 82, arm: -100, elbow: 10, fF: 0.0, fB: 0.0, v: 0, head: 5, armOut: 0.1 },
   push:   { px: 0.22, py: 0.9, torso: 38, arm: -160, elbow: 6, fF: 0, fB: 0, v: 4, head: 22, armOut: 0.06 },
@@ -64,32 +64,30 @@ function knee(fx, fy, px, py, l1, l2) {
 
 /**
  * @param {Object} skin
- * @param {{ghost?:boolean}} opt
+ * @param {{tok?:boolean}} opt  tok: tokovnice v letu
  */
-export function makeJumper(skin = DEFAULT_SKIN, { ghost = false, tok = true } = {}) {
+export function makeJumper(skin = DEFAULT_SKIN, { tok = true } = {}) {
   const root = new THREE.Group();        // položaj + nagib (pitch)
   const body = new THREE.Group();        // padec: dodatna rotacija
   root.add(body);
-  const mk = (color, o = {}) => ghost
-    ? new THREE.MeshStandardMaterial({ color, transparent: true, opacity: 0.38, emissive: color, emissiveIntensity: 0.9, depthWrite: false, roughness: 0.4 })
-    : new THREE.MeshStandardMaterial({ color, roughness: 0.55, ...o });
+  const mk = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, ...o });
   const M = {
     dres: mk(skin.suit, { roughness: 0.62 }), koza: mk('#e8b98f', { roughness: 0.6 }), usta: mk('#a8584c'), celada: mk(skin.helmet, { roughness: 0.2, metalness: 0.12 }),
-    ocala: ghost ? mk(skin.goggles) : new THREE.MeshStandardMaterial({ color: skin.goggles, roughness: 0.06, metalness: 0.85, envMapIntensity: 1.8, side: THREE.DoubleSide }),
+    ocala: new THREE.MeshStandardMaterial({ color: skin.goggles, roughness: 0.06, metalness: 0.85, envMapIntensity: 1.8, side: THREE.DoubleSide }),
     temno: mk('#14171c', { roughness: 0.5, side: THREE.DoubleSide }), trak: mk(skin.suit2, { roughness: 0.7, side: THREE.DoubleSide }), smuci: mk(skin.skis, { roughness: 0.25, metalness: 0.1, side: THREE.DoubleSide }), rob: mk('#22262d', { roughness: 0.4, metalness: 0.3, side: THREE.DoubleSide }),
     cevelj: mk('#1d2129', { roughness: 0.45 }), podplat: mk('#d9dde2'), pas: mk(skin.skiTip, { roughness: 0.5 }), vez: mk('#b4bbc4', { roughness: 0.28, metalness: 0.75 }), rokavica: mk('#1b1f26', { roughness: 0.7 }),
   };
-  if (!ghost) { Object.assign(M.dres, dres(skin), { bumpScale: 1.5 }); M.dres.color.set('#ffffff'); }
+  Object.assign(M.dres, dres(skin), { bumpScale: 1.5 }); M.dres.color.set('#ffffff');
 
   // smuči s čevlji (vsaka v svoji skupini za V-položaj in telemark zamik)
-  const skis = [1, -1].map(side => { const g = smuckaSCevljem(M, skin, { ghost }); g.position.z = side * 0.12; body.add(g); return g; });
-  const T = telo(M.dres), head = glava(M, skin, { ghost }), hands = [1, -1].map(side => rokavica(M.rokavica, side));
+  const skis = [1, -1].map(side => { const g = smuckaSCevljem(M, skin); g.position.z = side * 0.12; body.add(g); return g; });
+  const T = telo(M.dres), head = glava(M, skin), hands = [1, -1].map(side => rokavica(M.rokavica, side));
   body.add(T.mesh, head, ...hands);
   const vrat = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.12, 14), M.koza); body.add(vrat);
 
   // tokovnice: tanke prosojne črte, ki v dobrem letu drsijo mimo telesa in smuči (občutek vzgona)
   const flows = [];
-  if (!ghost && tok) {
+  if (tok) {
     const fm = new THREE.MeshBasicMaterial({ color: '#e8f6ff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     const lanes = [[0.05, 0.55], [0.08, -0.55], [0.55, 0.32], [0.62, -0.3], [0.95, 0.18], [0.3, 0.75], [0.3, -0.75], [-0.04, 0.0]];
     lanes.forEach(([y, z], i) => {
@@ -100,7 +98,6 @@ export function makeJumper(skin = DEFAULT_SKIN, { ghost = false, tok = true } = 
     });
     flows.mat = fm;
   }
-  if (ghost) root.traverse(o => { o.castShadow = false; o.renderOrder = 5; });
 
   let cur = { ...POSES.sit };
   let flailT = 0, flutT = 0, glideS = 0, flowT = 0, mir = 0;

@@ -1,7 +1,7 @@
 /* =====================================================================
    SMUČARSKI SKOKI — game.js: meni, stanja igre (zaletno mesto, skok,
-   počasni posnetek, rezultat, replay, pavza), trening z ghosti, rekord
-   skakalnice (3 skoki, najboljši na lestvico), hub (lestvice, ghosti, XP,
+   počasni posnetek, rezultat, replay, pavza), trening, rekord
+   skakalnice (3 skoki, najboljši na lestvico), hub (lestvice, posnetki rekordov, XP,
    dosežki, naloge), namigi, komentator, zvok; dnevni izziv; odklepanje
    skakalnic; »motor skoka« za tekmo (match.js): skok človeka, bota ali
    gledanje toka vnosov v živo.
@@ -13,8 +13,10 @@ import * as S from '../../shared/storage.js';
 import { buildHill, validateHill } from './hill.js';
 import { createJump, STEP, TPS, makeClock } from './physics.js';
 import { judgeScores } from './judges.js';
+import { napis, napisStart, napisHitrost, napisSodniki, lucka } from './tv-napisi.js';
 import { scoreJump, encodeBoard, decodeBoard, fmtBoard, fmtDist, fmtPts, gatePoints } from './scoring.js';
-import { InputRecorder, encodeGhost, decodeGhost, ghostJump, GHOST_MAX } from './ghost.js';
+import { createReceiver } from '../../shared/sport/live-replay.js';
+import { InputRecorder, encodeGhost, decodeGhost, GHOST_MAX } from './ghost.js';
 import { createBot, BOT_ALPHA } from './bot.js';
 import { createWind } from './wind.js';
 import { snapshot, gateSnapshot, lerpSnap, replayCuts, cutAt, GLIDE_ALPHA } from './replay.js';
@@ -38,6 +40,7 @@ const BOT_SKILL = URLP.has('bot') ? Math.max(0, Math.min(1, parseFloat(URLP.get(
 const staraKakovost = q => (q === 'med' ? 'medium' : q);   // ime do 0.160
 const Q_PARAM = QUALITY[staraKakovost(URLP.get('q'))] ? staraKakovost(URLP.get('q')) : null;
 const IS_TOUCH = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch { return false; } })();
+const OCENE_MS = 3800;   // koliko časa so na zaslonu ocene sodnikov
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fmt1 = v => (Math.round(v * 10) / 10).toLocaleString('sl-SI', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const sign = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt1(Math.abs(v));
@@ -54,21 +57,20 @@ const unlock = k => { if (unlocked.has(k)) return; unlocked.add(k); return hub.u
 const hillOpen = id => { const h = hillOf(id); return !!h && isOpen(h.def, unlocked); };
 
 /* ------------------------------------------------------------ nastavitve in statistika */
-const DEF_SETTINGS = { quality: 'auto', sound: true, music: true, post: true, fps: false, tilt: false, wind: 'random', windSpeed: 1, ghostMine: true, cam: 'tv', sens: 1, zoom: 1 };
+const DEF_SETTINGS = { quality: 'auto', sound: true, music: true, post: true, fps: false, tilt: false, wind: 'random', windSpeed: 1, cam: 'tv', sens: 1, zoom: 1 };
 const settings = { ...DEF_SETTINGS, ...S.load('skoki:settings', {}) };
 settings.quality = staraKakovost(settings.quality);
 const saveSettings = () => S.save('skoki:settings', settings);
 const stats = S.load('skoki:stats', { jumps: 0, falls: 0, overK: {}, hints: 0 });
 const saveStats = () => S.save('skoki:stats', stats);
-// lokalni najboljši skok (ghost) na skakalnico — vezan na profil, da si ga dva profila v istem brskalniku ne delita
+// lokalni najboljši skok (s posnetkom) na skakalnico — vezan na profil, da si ga dva profila v istem brskalniku ne delita
 // fizika 9 (po zgledu DSJ 4) ima svoje rekorde in lestvice; stari ostanejo shranjeni pod starimi ključi
 const FIZIKA = 'f9';
 const bestKey = id => 'skoki:best:' + (hub.userId || 'anon') + ':' + id + '-' + FIZIKA;
-// šteje le »Rekord skakalnice« (trening ne postavlja rekordov); rekord iz starejše fizike ostane (daljava velja), ghost pa se
-// predvaja le, če je iz iste verzije fizike (prepGhosts preveri pv)
+// šteje le »Rekord skakalnice« (trening ne postavlja rekordov); rekord iz starejše fizike ostane (daljava velja)
 // rekord = najdaljši skok brez padca (v metrih); enako dolge skoke loči točkovanje
 const better = (a, b) => !b || a.dist > b.dist || (a.dist === b.dist && a.total > b.total);
-/** Ključ posnetka (ghosta) rekorda na strežniku: vrstica v skoki_hills (supabase/games/skoki.sql, blok FIZIKA). */
+/** Ključ posnetka rekorda na strežniku: vrstica v skoki_hills (supabase/games/skoki.sql, blok FIZIKA). */
 const ghostLevel = id => id + '-' + FIZIKA;
 const BOARD_SEED = id => 'rekord:' + id + ':' + FIZIKA;
 const glideOf = s => s.prep || s.fallen ? 0 : Math.max(0, 1 - Math.abs(s.alpha * 180 / Math.PI - GLIDE_ALPHA) / 9);
@@ -146,9 +148,9 @@ let board = null;
 
 const G = {
   state: 'menu', hillId: null, mode: 'train', gate: 12,
-  J: null, rec: null, hist: [], ghosts: [], wind: null, windObj: null,
+  J: null, rec: null, hist: [], wind: null, windObj: null,
   session: { jumps: [], train: {}, xpHs: {} }, record: null,
-  lastJump: null, lastReport: 0, friendGhost: null, slow: null, replay: null,
+  lastJump: null, lastReport: 0, slow: null, replay: null,
   gateT: 0, paused: false, hintsOn: false, hintText: '', bot: null,
 };
 const clock = makeClock();
@@ -277,8 +279,6 @@ function renderMenu() {
               <option value="const" ${settings.wind === 'const' ? 'selected' : ''}>Stalen</option>
               <option value="random" ${settings.wind === 'random' ? 'selected' : ''}>Naključen</option></select></label>
             <label class="${settings.wind === 'const' ? '' : 'mg-hidden'}" id="windVal"><input type="range" id="selWindSpeed" min="-3" max="3" step="0.5" value="${settings.windSpeed}"> <b id="windValTxt">${sign(settings.windSpeed)} m/s</b></label></div>
-          <div class="sk-row"><label class="mg-check"><input type="checkbox" id="chkGhost" ${settings.ghostMine ? 'checked' : ''}> 👻 Moj najboljši skok kot ghost ${mb ? '(' + fmtDist(mb.dist) + ')' : '(še ga ni)'}</label></div>
-          <div class="sk-ghostsel" id="friendSel">${G.friendGhost && G.friendGhost.hill === H.id ? '👻 Ghost: ' + esc(G.friendGhost.name) + ' (' + fmtDist(G.friendGhost.g.dist) + ') <button class="mg-btn mg-btn--small mg-btn--ghost" id="clrFriend">Odstrani</button>' : 'Ghost prijatelja: klikni vrstico na lestvici skakalnice (zavihek Lestvice).'}</div>
           <p class="sk-note"><b>Trening:</b> neomejeno skokov, takojšen replay, ne šteje za rekorde. <b>Igraj (rekord skakalnice):</b> trije skoki v podobnem vetru, žirija zalet prilagodi vetru (kompenzacija glede na mesto ${H.gates.default}); šteje najdaljši skok brez padca.</p>
           ${tot.length ? `<div class="sk-stats"><div><span class="mg-muted mg-small">Ta seja</span><b>${tot.length} ${tot.length === 1 ? 'skok' : 'skokov'}</b></div>
             <div><span class="mg-muted mg-small">Najdaljši</span><b>${fmtDist(Math.max(...tot.map(j => j.dist)))}</b></div>
@@ -294,6 +294,7 @@ function renderMenu() {
         <div class="sk-panel ${menuTab === 'lestvice' ? '' : 'mg-hidden'}" data-panel="lestvice">
           <div id="records"><h2 class="mg-title">Najdaljši skoki</h2><div id="recBody"><span class="mg-spin"></span></div></div>
           <div id="board"></div>
+          <p class="sk-note">Klik na vrstico predvaja skok.</p>
         </div>
         <div class="sk-panel ${menuTab === 'dosezki' ? '' : 'mg-hidden'}" data-panel="dosezki"><div class="sk-ach" id="achList"></div></div>
         <div class="sk-panel ${menuTab === 'pomoc' ? '' : 'mg-hidden'}" data-panel="pomoc">${helpHtml()}</div>
@@ -338,8 +339,6 @@ function renderMenu() {
   $('#selGate').onchange = e => { G.trainGate = { ...(G.trainGate || {}), [H.id]: +e.target.value }; };
   $('#selWind').onchange = e => { settings.wind = e.target.value; saveSettings(); $('#windVal').classList.toggle('mg-hidden', settings.wind !== 'const'); };
   $('#selWindSpeed').oninput = e => { settings.windSpeed = +e.target.value; $('#windValTxt').textContent = sign(settings.windSpeed) + ' m/s'; saveSettings(); };
-  $('#chkGhost').onchange = e => { settings.ghostMine = e.target.checked; saveSettings(); };
-  $('#clrFriend')?.addEventListener('click', () => { G.friendGhost = null; renderMenu(); });
   $('#btnTrain').onclick = () => { audio.unlock(); startSession(H.id, 'train'); };
   $('#btnRecord').onclick = () => { audio.unlock(); startSession(H.id, 'record'); };
   $('#selCam').onchange = e => setCamera(e.target.value, false);
@@ -359,7 +358,7 @@ function renderMenu() {
   board = ui.leaderboard($('#board'), {
     title: 'Rekord skakalnice · ' + H.name, format: fmtBoard,
     tabs: [{ label: 'Danes', seed, period: 'today' }, { label: 'Teden', seed, period: 'week' }, { label: 'Vseh časov', seed }],
-    onRow: row => pickFriendGhost(row, H), rowHint: () => ' 👻',
+    onRow: row => gledajRekord(row, { level: ghostLevel(H.id), hillId: H.id, label: 'Replay rekorda', nazaj: showMenu }), rowHint: () => ' 🎬',
   });
   refreshAch();
   renderRecords();
@@ -447,17 +446,22 @@ async function refreshAch() {
   el.innerHTML = ACH.map(a => `<div class="sk-ach__item ${mine.has(a.key) ? '' : 'locked'}"><span>${a.icon}</span><div><b>${esc(a.title)}</b><span class="mg-small mg-muted">${esc(a.desc)}</span></div></div>`).join('');
 }
 
-async function pickFriendGhost(row, H) {
-  const g = await hub.getGhost({ level: ghostLevel(H.id), userId: row.user_id });
-  if (!g?.data) { ui.toast('Ta igralec še nima posnetka skoka.', { icon: '👻' }); return; }
-  try {
-    const gh = decodeGhost(g.data);
-    if (gh.pv !== P.paramsVersion) { ui.toast('Posnetek je iz starejše verzije fizike.', { icon: '⚠️' }); return; }
-    if (gh.hill !== H.id) throw new Error('napačna skakalnica');
-    G.friendGhost = { hill: H.id, g: gh, name: row.nickname || '???', userId: row.user_id, skin: skinFromEquipped(row.equipped) };
-    ui.toast(`Ghost: ${row.nickname} (${fmtDist(gh.dist)})`, { icon: '👻' });
-    renderMenu();
-  } catch (e) { console.warn(e); ui.toast('Posnetka ni bilo mogoče prebrati.'); }
+/** Replay rekorda z lestvice (skakalnica ali dnevni izziv) z opremo igralca; ⏸ ali Esc ga konča. */
+async function gledajRekord(row, { level, hillId, label, refGate, mods = null, theme = null, teleOnly = false, nazaj }) {
+  const z = await hub.getGhost({ level, userId: row.user_id }).catch(() => null);
+  if (!z?.data) { ui.toast('Ta igralec še nima posnetka skoka.', { icon: '🎬' }); return; }
+  let g;
+  try { g = decodeGhost(z.data); if (g.hill !== hillId) throw new Error('napačna skakalnica'); } catch (e) { console.warn(e); ui.toast('Posnetka ni bilo mogoče prebrati.'); return; }
+  if (g.pv !== P.paramsVersion) { ui.toast('Posnetek je iz starejše verzije fizike.', { icon: '⚠️' }); return; }
+  clearInterval(dailyTimer);
+  audio.unlock();
+  const stream = createReceiver({ jumpId: 'rekord', delayMs: 0 });
+  stream.accept({ j: 'rekord', f: 0, t: g.ticks + 2, c: g.changes, e: 1 });
+  await engine.jump({
+    hillId, gate: g.gate, refGate: refGate ?? hillOf(hillId).def.gates.default, wind: g.wind, mods, theme, teleOnly, source: 'stream', stream, gledam: true, noRecord: true,
+    skin: skinFromEquipped(row.equipped), label, whoHtml: ui.who({ id: row.user_id, nickname: row.nickname || '???', ...row }, 'sm', { link: false }), holdMs: OCENE_MS,
+  });
+  if (G.mode === 'ext') nazaj();
 }
 
 /* ===================================================================== */
@@ -495,7 +499,7 @@ function ensureRenderer() {
 /* ===================================================================== */
 
 /**
- * Seja skokov. fixed (trening postaje pokala): { gate, refGate, wind, mods, theme, label, ghosts: [{ g, name, skin }], back() }.
+ * Seja skokov. fixed (trening postaje pokala): { gate, refGate, wind, mods, theme, label, back() }.
  */
 async function startSession(hillId, mode, fixed = null) {
   G.ext = null;
@@ -574,21 +578,6 @@ function windForJump() {
   return { mode: settings.wind === 'off' ? 'off' : 'random', seed };
 }
 
-function prepGhosts(H) {
-  const list = [];
-  if (G.mode === 'train') {
-    const mb = localBest(H.def.id);
-    if (settings.ghostMine && mb?.data) {
-      try { const g = decodeGhost(mb.data); if (g.pv === P.paramsVersion && !G.fixed) list.push({ g, name: 'Moj rekord', skin: mySkin() }); } catch { /* */ }
-    }
-    if (G.friendGhost && G.friendGhost.hill === H.def.id && !G.fixed) list.push({ g: G.friendGhost.g, name: G.friendGhost.name, skin: G.friendGhost.skin });
-    for (const o of G.fixed?.ghosts || []) if (o.on !== false) list.push(o);
-  }
-  if (G.mode === 'daily') for (const o of G.daily.ghosts || []) if (o.on) list.push(o);
-  const mods = G.mode === 'daily' ? G.daily.mods : G.fixed?.mods || null;
-  return list.map(o => { const r = ghostJump(o.g, H.hill, P, 0, mods); return { ...o, J: r.J, input: r.input, snap: gateSnapshot(H.hill, o.g.gate) }; });
-}
-
 function newJump() {
   const H = hillOf(G.hillId);
   const X = G.ext;
@@ -611,30 +600,24 @@ function newJump() {
   G.J = createJump({ hill: H.hill, P, gate: G.gate, wind: G.wind, record: DEBUG ? 2 : 0, mods: G.mods });
   G.rec = new InputRecorder();
   G.hist = [];
-  G.ghosts = X ? [] : prepGhosts(H);
   G.slow = null; G.replay = null; G.landShown = false; G.flags = {}; G.stall = false;
   G.stream = X?.source === 'stream' ? X.stream : null;
   G.bot = X ? (X.source === 'bot' ? createBot(X.bot) : null) : BOT_SKILL != null ? createBot({ skill: BOT_SKILL, seed: (Math.random() * 1e9) >>> 0 }) : null;
   renderer.setGate(G.gate);
-  renderer.setGhosts(G.ghosts.length, G.ghosts.map(g => g.skin || null));
   // osebni rekord skakalca na tej skakalnici (pred skokom v traku spodaj): jaz = lokalno + lestvica; v tekmi ga pošlje match.js (X.pb)
   const pb = X ? (X.pb !== undefined ? X.pb : X.mine ? myBest(H.def.id)?.dist : null) : myBest(H.def.id)?.dist;
-  const rec = X ? X.recordLine || 0 : Math.max(pb || 0, ...G.ghosts.map(g => g.g.dist));
+  const rec = X ? X.recordLine || 0 : pb || 0;
   renderer.setRecord(rec || null);
   renderer.setHillRecord(H.def.physics?.noAir ? null : (hillRecord(H.def) || realRec(H.def))?.dist || null);
   updateRecChip();
-  $('#barRec').textContent = rec ? fmtDist(rec) : '—';
-  $('#barRecLbl').textContent = X ? (X.recordLabel || 'Vodilni') : G.ghosts.length ? 'Osebni rekord / ghost' : 'Osebni rekord';
-  $('#barPbCell').classList.toggle('mg-hidden', !X || pb === null || pb === undefined);
-  $('#barPb').textContent = pb ? fmtDist(pb) : '—';
-  if (X) { $('#hudMode').textContent = X.label || 'Tekma'; $('#barWho').innerHTML = X.whoHtml || esc(X.who?.name || ''); }
-  $('#hudGhost').classList.toggle('mg-hidden', !G.ghosts.length);
-  $('#hudGhost').textContent = '👻 ' + G.ghosts.map(g => g.name).join(', ');
+  if (X) $('#hudMode').textContent = X.label || 'Tekma';
   const refG = X ? X.refGate : G.mode === 'record' ? H.def.gates.default : G.fixed ? G.fixed.refGate : null;
   const gp = refG != null && refG !== G.gate ? gatePoints(H.def, G.gate, refG) : 0;
-  $('#barGate').innerHTML = gp ? `${G.gate} <small class="${gp > 0 ? 'plus' : 'minus'}">${gp > 0 ? '+' : ''}${fmt1(gp)}</small>` : String(G.gate);
+  napisStart({
+    who: X ? X.whoHtml || esc(X.who?.name || '') : myWho(), mesto: G.gate, tocke: gp,
+    cilj: rec ? { oznaka: X ? X.recordLabel || 'Vodilni' : 'Osebni rekord', dist: fmtDist(rec) } : pb ? { oznaka: 'Osebni rekord', dist: fmtDist(pb) } : null,
+  });
   if (G.gateChange) showGateChange(G.gateChange); else hideGateChange();
-  $('#barSpeed').textContent = '—';
   $('#big').classList.add('mg-hidden');
   $('#comment').classList.add('mg-hidden');
   hideFlash();
@@ -642,7 +625,6 @@ function newJump() {
   if (G.record) $('#hudMode').textContent = `Rekord skakalnice · skok ${G.record.tries.length + 1}/3`;
   if (G.mode === 'daily' && !X) $('#hudMode').textContent = dailyHud();
   if (G.fixed && !X) $('#hudMode').textContent = G.fixed.label;
-  if (!X) $('#barWho').innerHTML = myWho();
   input.reset(); input.mode = 'gate'; input.resetPitch(0);
   G.state = 'gate'; G.gateT = 0; G.view = gateSnapshot(H.hill, G.gate); G.view.snap = true;
   renderer.setCheer(0.1);
@@ -719,10 +701,6 @@ function tick() {
   for (const e of J.ev) onEvent(e);
   J.ev.length = 0;
   G.hist.push(snapshot(s, P));
-  for (const gh of G.ghosts) {
-    if (!gh.J.done) { gh.J.step(gh.input(gh.J.s, gh.J.s.tick)); gh.J.ev.length = 0; }
-    gh.snap = snapshot(gh.J.s, P);
-  }
   if (!G.bot && !G.stream) { input.mode = s.phase === 'inrun' ? 'inrun' : s.phase === 'air' ? 'air' : 'other'; input.landing = s.phase === 'air' && !!s.takeoff; }
   return true;
 }
@@ -735,17 +713,18 @@ function onEvent(e) {
       if (!G.bot && !G.stream) input.resetPitch(0);
       audio.takeoff(e.perfect);
       audio.silence();
-      $('#barSpeed').textContent = fmt1(s.tableSpeed) + ' km/h';
+      napisHitrost(s.tableSpeed);
       if (e.perfect) { flash('✨ Popoln odriv!'); G.flags.perfect = true; }
       else if (e.asym > 0.3) comment('Gumba nista bila pritisnjena hkrati, skakalca zaziba.');
       else if (e.err > 0.06) comment(say('late'));
       else if (e.err < -0.06) comment(say('early'));
       break;
     }
-    case 'edge': $('#barSpeed').textContent = fmt1(s.tableSpeed) + ' km/h'; break;
+    case 'edge': napisHitrost(s.tableSpeed); break;
     case 'crash': if (e.how === 'inrun') { comment(say('inrun')); audio.crash(); audio.groan(); renderer.shake(0.4); input.resetPitch(0); } else if (e.how === 'nose') comment(say('nose')); else comment(say('sitting')); break;
     case 'land': {
       const L = e;
+      napis('');
       G.landAt = performance.now();
       audio.land(Math.min(1, L.hEq / 1.4));
       if (L.kind === 'fall') { audio.crash(); renderer.shake(0.5); }
@@ -845,13 +824,10 @@ function updateRecChip() {
 function updateHud(v) {
   const H = hillOf(G.hillId);
   const s = G.J.s;
+  lucka(G.state !== 'gate' || G.gateT > RED_TIME);
   // veter (pri K-točki)
   const t = G.state === 'gate' ? G.gateT : s.tick * STEP;
   const w = G.windObj.at(t, H.hill.kPoint.x).h;
-  const cell = $('#barWindCell');
-  cell.classList.toggle('head', w > 0.15); cell.classList.toggle('tail', w < -0.15);
-  $('#barWind').textContent = sign(w);
-  $('#barArrow').style.transform = `rotate(${w >= 0 ? 180 : 0}deg)`;
   // vetrokaz v kotu: v letu veter ob skakalcu, sicer pri K-točki
   const wl = s.phase === 'air' && s.takeoff && !s.landing ? G.windObj.at(t, s.x).h : w;
   const wq = Math.round(wl * 10) / 10;
@@ -865,7 +841,6 @@ function updateHud(v) {
     box.style.setProperty('--wa', Math.min(1, 0.2 + a / 2.5).toFixed(2));
     $('#wbVal').textContent = sign(wq);
   }
-  if (s.phase === 'inrun' && G.state === 'jump') $('#barSpeed').textContent = fmt1(s.v * 3.6) + ' km/h';
   // namigi za prvi skok
   if (G.hintsOn && G.state === 'jump' && !G.bot) {
     let h = '', go = false;
@@ -964,12 +939,13 @@ async function finishJump() {
   const s = G.J.s, L = s.landing;
   if (G.ext) {
     const X = G.ext;
-    const res = resultOf(s, Hd, P, { gate: G.gate, refGate: X.refGate, judgeSeed: X.judgeSeed, teleOnly: !!X.teleOnly });
+    const res = resultOf(s, Hd, P, { gate: G.gate, refGate: X.refGate, judgeSeed: X.judgeSeed ?? ((G.wind.seed ^ s.tick) >>> 0), teleOnly: !!X.teleOnly });
     G.lastJump = { res, changes: G.stream ? G.stream.full() : G.rec.changes, wind: G.wind, gate: G.gate, hill: Hd.id, hist: G.hist, s: structuredClone(s) };
     if (X.mine) myJumpProgress(Hd, s, L, res, res.judges);
     // uraden skok v tekmi (moj, brez posebnih pogojev): velja za lestvico »Rekord skakalnice«
     if (X.official && !X.mods && !X.teleOnly) submitOfficial(Hd, res);
     if (!G.landShown) showBig();
+    napisSodniki(res, X.whoHtml || esc(X.who?.name || ''), fmtDist(L.dist));   // v tekmi skrito (ocene so na kartici)
     await sleep(X.holdMs ?? 900);
     extFinish({ res });
     return;
@@ -986,8 +962,9 @@ async function finishJump() {
   G.lastJump = { res, ghost: ghostData, changes: G.rec.changes, wind: G.wind, gate: G.gate, hill: Hd.id, hist: G.hist, trace: G.J.trace, s: structuredClone(s) };
   G.state = 'result';
   if (!G.landShown) showBig();
+  napisSodniki(res, myWho(), fmtDist(L.dist));
 
-  // lokalni najboljši skok (ghost) — po točkah, le v »Rekordu skakalnice« (trening ne šteje)
+  // lokalni najboljši skok — po točkah, le v »Rekordu skakalnice« (trening ne šteje)
   const prev = localBest(Hd.id);
   const isPb = G.mode === 'record' && !res.fall && better(res, prev);
   if (isPb && ghostData.length < GHOST_MAX) S.save(bestKey(Hd.id), { total: res.total, dist: L.dist, data: ghostData, pv: P.paramsVersion, at: Date.now() });
@@ -1009,7 +986,7 @@ async function finishJump() {
     G.lastReport = Date.now();
     hub.reportGame({ won: false, players: 1, score: Math.round(res.total), daily: false });
   }
-  await sleep(G.bot ? 600 : 1100);
+  await sleep(G.bot ? 2800 : OCENE_MS);   // ocene sodnikov v TV napisu, nato kartica
   if (G.state === 'result' && G.lastJump.res === res) showResult(res, isPb);
   dbgHook?.onJump?.(G.lastJump);
   if (G.bot && G.state === 'result') { await sleep(2500); if (G.state === 'result' && G.lastJump.res === res) newJump(); }
@@ -1057,6 +1034,7 @@ function rankText(res) {
 function showResult(res, isPb) {
   const Hd = hillOf(G.hillId).def;
   const el = $('#card');
+  napis('');
   $('#big').classList.add('mg-hidden');
   const cls = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
   const rec = G.record;
@@ -1131,7 +1109,7 @@ function dailyConfig() {
   if (G.daily?.seed === day) return G.daily;
   const pick = dailyPick(day, HILLS.map(h => h.def), sd => hub.rng(sd));
   const H = hillOf(pick.hill);
-  G.daily = { ...pick, theme: condTheme(H, pick.cond), ghosts: [] };
+  G.daily = { ...pick, theme: condTheme(H, pick.cond) };
   return G.daily;
 }
 /** Tema za pogoj (noč pod reflektorji, sneženje) ali null — dnevni izziv in postaje pokala. */
@@ -1228,11 +1206,10 @@ async function startDaily() {
           <div><span class="mg-muted mg-small">Poskusi</span><b class="sk-tries-left">${'●'.repeat(Math.max(0, left))}${'○'.repeat(DAILY_TRIES - Math.max(0, left))}</b><span class="mg-small">${left > 0 ? 'ostali še ' + left : 'porabljeni'}</span></div>
         </div>
         <p class="sk-note">Najboljši danes: <b>${st.best ? fmt1(st.best.total) + ' t · ' + fmtDist(st.best.dist) : '—'}</b> · do polnoči še <b id="dLeft">${fmtLeft()}</b></p>
-        <div class="sk-ghostsel" id="dGhosts">Nalagam ghosta vodilnega …</div>
         <button class="mg-btn ${left > 0 ? 'mg-btn--pink' : 'mg-btn--ghost'} mg-btn--big mg-btn--block" id="dGo" ${isOpen(H, unlocked) || true ? '' : 'disabled'}>${left > 0 ? `Skoči (poskus ${st.used + 1}/${DAILY_TRIES})` : 'Trening na skakalnici dneva (ne šteje)'}</button>
         <button class="mg-btn mg-btn--ghost" id="dBack">← Meni</button>
       </div>
-      <div class="mg-card" id="dBoard"></div>
+      <div class="mg-card"><div id="dBoard"></div><p class="sk-note">Klik na vrstico predvaja skok.</p></div>
     </div></div>`;
   dailyTimer = setInterval(() => { const el = $('#dLeft'); if (!el) { clearInterval(dailyTimer); return; } el.textContent = fmtLeft(); if (msToMidnight() < 1500) { clearInterval(dailyTimer); setTimeout(startDaily, 2500); } }, 1000);
   $('#dBack').onclick = () => { clearInterval(dailyTimer); showMenu(); };
@@ -1240,32 +1217,8 @@ async function startDaily() {
   ui.leaderboard($('#dBoard'), {
     title: 'Lestvica dneva', format: v => fmt1(v / 10) + ' t',
     tabs: [{ label: 'Danes', seed: D.seed, period: 'today' }],
-    onRow: row => dailyFriendGhost(row), rowHint: () => ' 👻',
+    onRow: row => gledajRekord(row, { level: dailyLevel(D.seed), hillId: D.hill, label: 'Replay · dnevni izziv', refGate: D.refGate, mods: D.mods, theme: D.theme, teleOnly: !!D.cond.mods.teleOnly, nazaj: startDaily }), rowHint: () => ' 🎬',
   });
-  // ghost vodilnega dneva
-  try {
-    const top = await hub.getGhosts({ level: dailyLevel(D.seed), order: 'desc', limit: 1 });
-    if (top?.[0] && top[0].user_id !== hub.userId) await dailyFriendGhost({ user_id: top[0].user_id, nickname: top[0].nickname, equipped: top[0].equipped }, true);
-  } catch (e) { console.warn(e); }
-  renderDailyGhosts();
-}
-function renderDailyGhosts() {
-  const el = $('#dGhosts'); if (!el) return;
-  const list = G.daily.ghosts || [];
-  el.innerHTML = list.length ? list.map((o, i) => `<label class="mg-check"><input type="checkbox" data-dg="${i}" ${o.on ? 'checked' : ''}> 👻 ${esc(o.name)} (${fmtDist(o.g.dist)})</label>`).join('') : 'Še ni ghosta vodilnega. Klikni vrstico na lestvici dneva za ghosta prijatelja.';
-  el.querySelectorAll('[data-dg]').forEach(c => c.onchange = () => { list[+c.dataset.dg].on = c.checked; });
-}
-async function dailyFriendGhost(row, leader = false) {
-  const D = G.daily;
-  const g = await hub.getGhost({ level: dailyLevel(D.seed), userId: row.user_id });
-  if (!g?.data) { if (!leader) ui.toast('Ta igralec še nima posnetka skoka.', { icon: '👻' }); return; }
-  try {
-    const gh = decodeGhost(g.data);
-    if (gh.pv !== P.paramsVersion || gh.hill !== D.hill) throw new Error('napačen ghost');
-    D.ghosts = (D.ghosts || []).filter(o => o.userId !== row.user_id).slice(-2);
-    D.ghosts.push({ g: gh, name: (leader ? 'Vodilni: ' : '') + (row.nickname || '???'), userId: row.user_id, on: true, skin: row.equipped ? skinFromEquipped(row.equipped) : null });
-    renderDailyGhosts();
-  } catch (e) { console.warn(e); }
 }
 
 /* ===================================================================== */
@@ -1298,6 +1251,7 @@ function onAction(a) {
   if (G.state === 'menu') return;
   if (a === 'cam') return nextCamera();
   if (/^cam\d$/.test(a)) { const c = CAMERAS[+a[3] - 1]; if (c) setCamera(c[0]); return; }
+  if (G.ext?.gledam && a === 'pause') return engine.abort();
   if (G.ext) { if (a === 'press' && G.state === 'gate' && !G.bot && !G.stream) startJump(); return; }
   if (a === 'pause') { if (G.state === 'replay') stopReplay(); else togglePause(); return; }
   if (G.paused) { if (a === 'press') return; }
@@ -1316,6 +1270,7 @@ function onAction(a) {
 }
 
 function togglePause(force) {
+  if (G.ext?.gledam && force == null) return engine.abort();   // gledanje rekorda: ⏸ konča
   if (G.ext) return;   // tekma ne čaka (drugi gledajo)
   const on = force ?? !G.paused;
   if (on === G.paused) return;
@@ -1348,11 +1303,11 @@ let loopOn = false, last = 0, fpsAcc = 0, fpsN = 0;
 const liveCam = () => camId() === 'tv' ? 'live' : camId();
 function currentView() {
   const H = hillOf(G.hillId);
-  if (G.state === 'gate') return { me: gateSnapshot(H.hill, G.gate), ghosts: G.ghosts.map(g => g.snap), cam: liveCam() };
+  if (G.state === 'gate') return { me: gateSnapshot(H.hill, G.gate), cam: liveCam() };
   if (G.state === 'slowmo') {
     const i = Math.floor(G.slow.pos), u = G.slow.pos - i;
     const h = G.hist;
-    return { me: lerpSnap(h[Math.min(i, h.length - 1)], h[Math.min(i + 1, h.length - 1)], u), ghosts: [], cam: liveCam() };
+    return { me: lerpSnap(h[Math.min(i, h.length - 1)], h[Math.min(i + 1, h.length - 1)], u), cam: liveCam() };
   }
   if (G.state === 'replay') {
     const R = G.replay, i = Math.floor(R.pos), u = R.pos - i, h = R.hist;
@@ -1360,12 +1315,12 @@ function currentView() {
     if (camId() !== 'tv') cut.cam = camId();   // izbrana kamera velja ves replay; TV reže med kamerami
     const v = lerpSnap(h[Math.min(i, h.length - 1)], h[Math.min(i + 1, h.length - 1)], u);
     if (R.lastCam !== cut.cam) { v.snap = cut.cam === 'front' || cut.cam === 'below' || R.lastCam === 'front' || R.lastCam === 'below'; R.lastCam = cut.cam; }
-    return { me: v, ghosts: [], cam: cut.cam };
+    return { me: v, cam: cut.cam };
   }
   const h = G.hist;
-  if (!h.length) return { me: gateSnapshot(H.hill, G.gate), ghosts: G.ghosts.map(g => g.snap) };
+  if (!h.length) return { me: gateSnapshot(H.hill, G.gate) };
   const me = lerpSnap(h[h.length - 2], h[h.length - 1], G.alpha || 0);
-  return { me, ghosts: G.ghosts.map(g => g.snap), cam: liveCam() };
+  return { me, cam: liveCam() };
 }
 
 function loop(now) {

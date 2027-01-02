@@ -30,7 +30,6 @@
 .sk-ach__item.locked { opacity: .4; filter: grayscale(1); }
 .sk-help dt { font-weight: 700; margin-top: 8px; }
 .sk-help dd { margin: 2px 0 0; color: var(--mg-dim); }
-.sk-ghostsel { font-size: 13px; color: var(--sk-blue); }
 
 /* ---------------- igra */
 body.sk-playing { overflow: hidden; }
@@ -78,27 +77,40 @@ body.sk-playing .mg-header { display: none; }
 .sk-big span { font-size: 16px; color: var(--mg-yellow); font-weight: 700; min-height: 1em; }
 .sk-big.fall b { color: #ffb3bd; }
 
-/* spodnji trak (prenos) */
-.sk-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: stretch; gap: 1px; pointer-events: none;
-  padding: 0 max(10px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(10px, env(safe-area-inset-left));
-  background: linear-gradient(180deg, rgba(10, 18, 42, .55), rgba(6, 10, 26, .86)); border-top: 2px solid var(--sk-blue); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.sk-bar > div { padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; }
-.sk-bar__who { flex: 1; min-width: 0; overflow: hidden; }
-.sk-bar__cell span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--mg-dim); white-space: nowrap; }
-.sk-bar__cell b { font-size: 19px; white-space: nowrap; }
-.sk-bar__cell--rec b { color: var(--mg-green); }
-.sk-bar__cell--pb b { color: #ffd23f; }
-.sk-wind.head b { color: var(--mg-green); } .sk-wind.tail b { color: #ff6b7a; }
-.sk-arrow { display: inline-block; font-style: normal; transition: transform .3s; }
-.sk-wind em { font-style: normal; }
+/* TV napisi (po zgledu DSJ 4): temno moder prelivni trak, bela podvrstica; viden je največ eden (#play[data-napis]) */
+.tv-start, .tv-hitrost, .tv-sodniki { position: absolute; bottom: calc(26px + env(safe-area-inset-bottom)); pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(10px);
+  transition: opacity .25s, transform .25s, visibility .25s; text-shadow: none; }
+.tv-start, .tv-hitrost { left: max(22px, env(safe-area-inset-left)); }
+.tv-sodniki { right: max(22px, env(safe-area-inset-right)); width: min(360px, calc(100vw - 28px)); display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.sk-play[data-napis="start"] .tv-start, .sk-play[data-napis="let"] .tv-hitrost, .sk-play[data-napis="sodniki"] .tv-sodniki { opacity: 1; visibility: visible; transform: none; }
+.tv-start { width: min(400px, calc(100vw - 28px)); }
+.tv-ime, .tv-cilj, .tv-hitrost b, .tv-ocena, .tv-izid, .sk-third__name { background: linear-gradient(180deg, #34457f 0%, #1a2760 48%, #0e1846 52%, #18245a 100%); color: #fff; box-shadow: 0 0 0 1px rgba(200, 214, 240, .55); }
+.tv-ime { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 3px 12px; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.tv-pod { background: linear-gradient(180deg, #fff, #d5dce8); color: #10204c; padding: 3px 12px; margin: 1px 0 0 18px; font-size: 14px; box-shadow: 0 0 0 1px rgba(200, 214, 240, .55); }
+.tv-pod i { font-style: normal; font-weight: 700; } .tv-pod i.plus { color: #0c7a3c; } .tv-pod i.minus { color: #b3202f; }
+.tv-cilj { display: flex; align-items: center; gap: 10px; width: max-content; max-width: 100%; padding: 4px 12px; margin-bottom: 8px; font-size: 15px; }
+.tv-cilj b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.tv-cilj i { width: 13px; height: 13px; border-radius: 50%; background: #5c2230; box-shadow: 0 0 0 1px rgba(255, 255, 255, .4); } .tv-cilj i.on { background: #6fdc3c; }
+.tv-hitrost { display: flex; flex-direction: column; text-align: center; }
+.tv-hitrost b { padding: 5px 16px; font-size: 21px; font-variant-numeric: tabular-nums; } .tv-hitrost em { font-style: normal; }
+.tv-hitrost span { background: linear-gradient(180deg, #fff, #d5dce8); color: #10204c; margin-top: 1px; padding: 2px 14px; font-size: 13px; font-weight: 700; }
+.tv-sodniki > * { animation: tv-vrsta .22s ease-out calc(var(--i) * .11s) both; }
+@keyframes tv-vrsta { from { opacity: 0; transform: translateX(16px); } }
+.tv-ocena, .tv-komp { display: flex; justify-content: space-between; align-items: center; width: 150px; padding: 2px 12px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.tv-ocena span { color: #b9c6e6; } .tv-ocena.x b { opacity: .5; text-decoration: line-through; }
+.tv-komp { width: 210px; color: #fff; background: linear-gradient(180deg, #2f9a4c, #14692c); box-shadow: 0 0 0 1px rgba(200, 240, 210, .5); } .tv-komp.minus { background: linear-gradient(180deg, #b13a48, #7c1824); }
+.tv-izid { display: flex; align-items: center; width: 100%; margin-top: 2px; font-size: 19px; font-variant-numeric: tabular-nums; }
+.tv-izid .tv-ime { flex: 1; min-width: 0; background: none; box-shadow: none; } .tv-izid > b { padding: 0 12px; white-space: nowrap; }
+.tv-izid em { font-style: normal; font-weight: 700; align-self: stretch; display: grid; place-items: center; padding: 0 12px; background: linear-gradient(180deg, #ffd23f, #d99a00); color: #1a1a28; }
 @media (max-width: 640px) {
-  .sk-bar { flex-wrap: wrap; }
-  .sk-bar__who { flex-basis: 100%; padding: 6px 10px 0 !important; }
-  .sk-bar > div { padding: 4px 10px 8px; }
-  .sk-bar__cell b { font-size: 16px; }
-  .sk-bar > div { min-width: 0; }
+  .tv-start, .tv-hitrost { left: 14px; } .tv-sodniki { right: 14px; } .tv-start, .tv-hitrost, .tv-sodniki { bottom: calc(18px + env(safe-area-inset-bottom)); }
   .sk-comment { bottom: calc(118px + env(safe-area-inset-bottom)); font-size: 15px; }
 }
+@media (prefers-reduced-motion: reduce) { .tv-start, .tv-hitrost, .tv-sodniki { transition: none; } .tv-sodniki > * { animation: none; } }
+/* v tekmi je ime v #mthird, ocene pa na kartici rezultata */
+body.sk-match .tv-start, body.sk-match .tv-sodniki { display: none; }
+body.sk-match .tv-hitrost { bottom: calc(118px + env(safe-area-inset-bottom)); } body.sk-match .sk-comment { bottom: calc(196px + env(safe-area-inset-bottom)); }
+.sk-play:not([data-napis="start"]) .sk-third { opacity: 0; }
 
 /* replay */
 .sk-replay { position: absolute; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 10px; align-items: center;
@@ -213,11 +225,10 @@ body.sk-dbg .sk-play { right: min(420px, 100vw); }
 .sk-mside__list .pt { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .sk-mside__list .ar.up { color: var(--mg-green); }
 .sk-mside__list .ar.dn { color: var(--mg-red); }
-.sk-third { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: calc(150px + env(safe-area-inset-bottom)); padding: 8px 16px; border-radius: 0 12px 12px 0;
-  background: linear-gradient(90deg, rgba(30, 102, 255, .85), rgba(10, 18, 42, .8)); border-left: 5px solid var(--mg-yellow); animation: sk-slide .35s ease-out; max-width: min(620px, 70vw); }
-.sk-third__name { font-size: 20px; font-weight: 700; display: flex; gap: 8px; align-items: center; }
+.sk-third { position: absolute; left: max(22px, env(safe-area-inset-left)); bottom: calc(118px + env(safe-area-inset-bottom)); animation: sk-slide .35s ease-out; transition: opacity .25s; min-width: min(360px, 60vw); max-width: min(620px, 70vw); }
+.sk-third__name { font-size: 20px; font-weight: 700; display: flex; gap: 8px; align-items: center; padding: 4px 12px; }
 .sk-third__name .bib { font-family: var(--mg-font-title); font-size: 11px; color: var(--mg-yellow); }
-.sk-third__sub { font-size: 15px; }
+.sk-third__sub { font-size: 15px; background: linear-gradient(180deg, #fff, #d5dce8); color: #10204c; padding: 3px 12px; margin: 1px 0 0 18px; }
 .sk-ondeck { position: absolute; left: 0; right: 0; bottom: calc(84px + env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap;
   font-size: 14px; padding: 4px 10px; pointer-events: none !important; text-shadow: 0 1px 3px #000; }
 .sk-ondeck .lbl { font-family: var(--mg-font-title); font-size: 10px; color: var(--mg-yellow); margin-left: 8px; }
@@ -263,17 +274,17 @@ body.sk-tv .sk-mside { width: min(420px, 28vw); font-size: 17px; top: 70px; max-
 body.sk-tv .sk-third__name { font-size: 28px; }
 body.sk-tv .sk-third__sub { font-size: 19px; }
 body.sk-tv .sk-ondeck { font-size: 18px; }
-body.sk-tv .sk-bar, body.sk-tv #btnPause { display: none; }
+body.sk-tv #btnPause { display: none; }
 body.sk-tv .sk-play canvas { cursor: default; }
 
 /* telefon (pokončno): gledalec ima manjšo sliko, lestvico pod njo in velike gumbe za reakcije */
 @media (max-width: 700px) and (orientation: portrait) {
   body.sk-match .sk-mside { left: 8px; right: 8px; width: auto; top: auto; bottom: calc(92px + env(safe-area-inset-bottom)); max-height: 30vh; font-size: 13px; }
-  body.sk-match .sk-third { bottom: auto; top: 54px; max-width: calc(100vw - 20px); padding: 6px 12px; }
+  body.sk-match .sk-third { bottom: auto; top: 54px; max-width: calc(100vw - 20px); }
   body.sk-match .sk-third__name { font-size: 16px; }
   body.sk-match .sk-third__sub { font-size: 13px; }
   body.sk-match .sk-ondeck { display: none; }
-  body.sk-match .sk-bar { display: none; }
+  body.sk-match .tv-hitrost { display: none; }
   body.sk-match .sk-comment { bottom: calc(30vh + 110px); }
   body.sk-match .sk-mcard { top: 38%; }
 }
@@ -406,8 +417,6 @@ body.sk-match #btnPause { display: none; }
 .sk-gatefx__pts { font-size: 18px; font-weight: 800; padding: 3px 12px; border-radius: 999px; background: rgba(255, 255, 255, .08); animation: sk-gate-to .5s ease-out 1s both; }
 .sk-gatefx__pts.plus { color: #39ff88; background: rgba(57, 255, 136, .12); }
 .sk-gatefx__pts.minus { color: #ff6b7a; background: rgba(255, 107, 122, .12); }
-#barGate small { font-size: 12px; margin-left: 4px; font-weight: 700; }
-#barGate small.plus { color: #39ff88; } #barGate small.minus { color: #ff6b7a; }
 @media (max-width: 640px) { .sk-gatefx { top: 26%; } .sk-gatefx__box { padding: 10px 18px 12px; } }
 @media (prefers-reduced-motion: reduce) { .sk-gatefx, .sk-gatefx * { animation: none !important; } .sk-gatefx__nums .from::after { transform: scaleX(1); } }
 .sk-chip--rec small.real { font-weight: 600; opacity: .75; font-size: .85em; margin-left: 4px; }
