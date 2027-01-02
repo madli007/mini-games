@@ -24,7 +24,7 @@ import { commentator, landingGroup } from './texts.js';
 import { Input } from './input.js';
 import { Audio } from './audio.js';
 import { Renderer, CAMERAS, detectQuality, QUALITY, QUALITY_ORDER, reducedMotion } from './render/scene.js';
-import { resultOf, dailyPick, DAILY_TRIES, msToMidnight, isOpen, unlocksBy, unlockKey, unlockText, createJury, juryBeforeJump, steadyMean } from './contest.js';
+import { temaPogoja, resultOf, dailyPick, DAILY_TRIES, msToMidnight, isOpen, unlocksBy, unlockKey, unlockText, createJury, juryBeforeJump, steadyMean } from './contest.js';
 import { flagOf } from './jumpers.js';
 import { startCloud } from './cloud.js';
 import { skinFromEquipped, flagEmoji, YELLOW } from './gear.js';
@@ -1113,17 +1113,7 @@ function dailyConfig() {
   return G.daily;
 }
 /** Tema za pogoj (noč pod reflektorji, sneženje) ali null — dnevni izziv in postaje pokala. */
-function condTheme(H, cond) {
-  if (!cond) return null;
-  if (cond.id === 'noc' && !H.def.theme.spotlights) {
-    return { ...H.def.theme, id: H.def.theme.id + '-noc', sky: { ...H.def.theme.sky, zenith: '#03061a', horizon: '#1b2550', ground: '#10142a', sunColor: '#9fb6ff', stars: 0.7, clouds: 0.1 },
-      fog: { color: '#1c2448', density: 0.004 }, sunIntensity: 0.55, hemi: ['#4a5a9a', '#141828', 0.42], bloom: [0.85, 0.5, 0.78], spotlights: 8, phoneLights: 1 };
-  }
-  if (cond.id === 'sneg') {
-    return { ...H.def.theme, id: H.def.theme.id + '-sneg', snowfall: 0.9, fog: { ...H.def.theme.fog, density: H.def.theme.fog.density * cond.mods.fog }, sky: { ...H.def.theme.sky, clouds: 0.9 } };
-  }
-  return null;
-}
+const condTheme = (H, cond) => temaPogoja(H.def.theme, cond);
 function dailyState() {
   const day = hub.dailySeed();
   const st = S.load(dailyKey(), null);

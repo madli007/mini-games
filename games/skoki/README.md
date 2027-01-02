@@ -6,7 +6,7 @@ Zalet, odriv v pravem trenutku, let, ki ga loviš z miško, in telemark. Determi
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 8768 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 8774 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs skoki`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -16,12 +16,12 @@ Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 8768 vrstic). Preberi to,
 | `bot.js` | 79 | simuliran skakalec s spretnostjo 0–1. Bere stanje simulacije (physics.js) in vrača vnose po tickih, tako kot igralec. | `BOT_ALPHA`, `TAKEOFF_LEAD`, `BOT_STYLES`, `createBot` |
 | `career-ui.js` | 248 | kariera (solo proti 29 botom). | `initCareer` |
 | `cloud.js` | 144 | napredek online (shared/progress.js → hub.writeSave, tabela game_saves) Sloti: kariera skoki:career:<uid> (cela kariera; konflikt: rev → več … | `careerScore`, `checkCareer`, `mergeCareer`, `shrinkCareer`, `checkJumpers`, `checkJStats` … (+10) |
-| `contest.js` | 323 | skakalni del tekme (brez DOM-a): simulacija skoka iz zapisa vnosov (za host in gledalce), veter serije, samodejna žirija (znižanje zaleta), »za … | `FORMATS`, `WIND_MODES`, `START_SEC`, `JUMPER_SEC`, `SERIES_MAX`, `PER_COMP` … (+27) |
+| `contest.js` | 339 | skakalni del tekme (brez DOM-a): simulacija skoka iz zapisa vnosov (za host in gledalce), veter serije, samodejna žirija (znižanje zaleta), »za … | `FORMATS`, `WIND_MODES`, `START_SEC`, `JUMPER_SEC`, `SERIES_MAX`, `PER_COMP` … (+28) |
 | `cup-config.js` | 54 | svetovni pokal in kariera (brez DOM-a). | `CUP_NAME`, `CUP_SEED`, `TOUR_NAME`, `CUP_VENUES`, `CUP_FINALS`, `CUP_EXTRA` … (+9) |
 | `cup.js` | 412 | svetovni pokal (asinhrona sezona v Supabase ali offline v localStorage). | `now`, `eventSetup`, `initCup` |
 | `debug.js` | 205 | stran z drsniki (?debug=1). | `initDebug` |
 | `dmath.js` | 133 | deterministična matematika za simulacijo. | `PI`, `TAU`, `HALF_PI`, `DEG`, `wrap`, `sin` … (+15) |
-| `game.js` | 1507 | meni, stanja igre (zaletno mesto, skok, počasni posnetek, rezultat, replay, pavza), trening, rekord skakalnice (3 skoki, najboljši na lestvico), … | — |
+| `game.js` | 1497 | meni, stanja igre (zaletno mesto, skok, počasni posnetek, rezultat, replay, pavza), trening, rekord skakalnice (3 skoki, najboljši na lestvico), … | — |
 | `gear.js` | 45 | oprema skakalca iz trgovine (»Za igre«) → videz (skin) za izris. | `GAME`, `SLOTS`, `gearOf`, `hasGear`, `skinFromEquipped`, `flagEmoji` … (+1) |
 | `ghost.js` | 123 | zapis, stiskanje in predvajanje skoka. | `GHOST_VERSION`, `GHOST_MAX`, `InputRecorder`, `inputFrom`, `encodeGhost`, `decodeGhost` … (+1) |
 | `hill.js` | 254 | gradnja profila skakalnice iz parametrov (JSON v hills/<id>.json) in validator. | `meterValueFor`, `baseFor`, `windFactorsFor`, `buildHill`, `validateHill` |
@@ -607,7 +607,7 @@ kariera se ob prvem zagonu sama preseli), vsaka sprememba gre na strežnik z zam
 Če zapis rekordov preseže 60.000 znakov, se na strežniku odrežejo posnetki (rekordi ostanejo). Nastavitve ostanejo lokalne.
 
 ## TV slog (`theme.slog: "tv"`)
-Nočne skakalnice: Reflektor, Ruka, Falun, Bischofshofen in Vikersund (po zgledu DSJ 4). Dnevne in pogoj »Noč pod reflektorji« na njih ostajajo v starem slogu. Teme pravih skakalnic so v `tools/skoki-real-hills.mjs`. Vse je v `render/tv-slog.js`; brez ključa se skakalnica izriše kot prej.
+Nočne skakalnice: Reflektor, Ruka, Falun, Bischofshofen in Vikersund (po zgledu DSJ 4). Dnevne ga dobijo s pogojem »Noč pod reflektorji« (dnevni izziv, pokal; `temaPogoja` v `contest.js`), razen puščave in Lune; podnevi ostajajo v starem slogu. Teme pravih skakalnic so v `tools/skoki-real-hills.mjs`. Vse je v `render/tv-slog.js`; brez ključa se skakalnica izriše kot prej.
 - `world.js` s ključem zamenja zaletišče, oznake, ograje, panoje in smreke; svetloba žarometov pada z razdaljo (`svetloba()`, v barvah tal in dreves).
 - Zraven sodijo temno nebo in megla, gore izklopljene ali nizke (slog jih zatemni), `phoneLights: 0` in sonce kot žaromet (`sky.sun` visoko, `sunIntensity` ~2).
 - **Zaletna rampa** (`render/rampa.js`): betonsko korito, hodnika s stopnicami, mrežasta ograja s svetlim ročajem, paličen nosilec, stolpi s križnimi vezmi, startna hala z dvigalom.

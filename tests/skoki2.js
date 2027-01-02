@@ -293,6 +293,15 @@ export function skokiPhase2Tests(test, { eq, ok }) {
   });
 
   /* ------------------------------------------------------------ dnevni izziv */
+  test('skoki: noč na dnevni skakalnici dobi TV slog (puščava in Luna ne), brez vpliva na fiziko', ctx => {
+    const noc = K.CONDITIONS.find(c => c.id === 'noc');
+    for (const { theme: T, id } of ctx.skokiHills.map(h => h.def || h)) {
+      const t = K.temaPogoja(T, noc);
+      if (T.spotlights) { eq(t, null, id + ': že nočna'); continue; }
+      eq(t.slog, T.terrain ? undefined : 'tv', id); eq(t.spotlights, 8, id); ok(t.id !== T.id && T.slog === undefined, id + ': izvirna tema ostane');
+    }
+    eq(K.temaPogoja(ctx.skokiHills[0].theme || {}, null), null, 'brez pogoja');
+  });
   test('skoki: dnevni izziv (determinizem, isti za vse, pogoj dneva, Luna samo na Luni)', ctx => {
     const defs = ctx.skokiHills;
     const a = K.dailyPick('2026-11-24', defs), b = K.dailyPick('2026-11-24', structuredClone(defs));

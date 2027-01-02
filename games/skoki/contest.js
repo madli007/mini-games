@@ -320,3 +320,19 @@ export function humanPlace(standings, id) {
   const i = humans.findIndex(r => r.id === id);
   return i < 0 ? null : humans.filter(r => r.rank < humans[i].rank).length + 1;
 }
+
+/**
+ * Tema skakalnice za pogoj (noč, sneženje) ali null, če ostane običajna. Noč dobi TV slog nočnih skakalnic (render/tv-slog.js);
+ * puščava in Luna nimata snega, zato ostaneta v navadnem slogu. Vpliva samo na videz.
+ */
+export function temaPogoja(T, cond) {
+  if (cond?.id === 'noc' && !T.spotlights) {
+    const noc = { ...T, id: T.id + '-noc', spotlights: 8 };
+    if (T.terrain) return { ...noc, sky: { ...T.sky, zenith: '#03061a', horizon: '#1b2550', ground: '#10142a', sunColor: '#9fb6ff', stars: 0.7, clouds: 0.1 },
+      fog: { color: '#1c2448', density: 0.004 }, sunIntensity: 0.55, hemi: ['#4a5a9a', '#141828', 0.42], bloom: [0.85, 0.5, 0.78], phoneLights: 1 };
+    return { ...noc, slog: 'tv', sky: { ...T.sky, sun: [T.sky.sun[0], 50], zenith: '#05080f', horizon: '#101827', ground: '#0a0d15', sunColor: '#d8e6ff', stars: 0.25, clouds: 0.05 },
+      fog: { color: '#0c111c', density: 0.0038 }, sunIntensity: 2.1, hemi: ['#9fbbe0', '#54677f', 0.55], bloom: [0.25, 0.5, 1.1], grade: { tint: [0.97, 1, 1.04], sat: 1.05, vignette: 0.25 }, mountains: Math.min(0.5, T.mountains ?? 1) };
+  }
+  if (cond?.id === 'sneg') return { ...T, id: T.id + '-sneg', snowfall: 0.9, fog: { ...T.fog, density: T.fog.density * cond.mods.fog }, sky: { ...T.sky, clouds: 0.9 } };
+  return null;
+}
