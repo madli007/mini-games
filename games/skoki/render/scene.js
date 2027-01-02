@@ -147,13 +147,15 @@ export class Renderer {
   shake(v) { if (!this.reduced) this.cam.shake = Math.max(this.cam.shake, v); }
 
   resize() { this.izris.velikost(); }
+  /** Oddaljenost kamere, ki jo izbere igralec (1 = privzeto, manj = bliže). */
+  get zoomK() { return this.zoomU || 1; }
 
   /* ------------------------------------------------------------ kamera */
   _camTarget(v, mode) {
     const H = this.hill;
     const P = new THREE.Vector3(), Lk = new THREE.Vector3();
     // letalnica: kamera se še bolj oddalji (dolg let); TV pogled malo širše
-    const zoom = (this.portrait ? 1.65 : 1) * (H.def.k >= 170 ? 1.3 : 1) * (this.wide ? 1.15 : 1), ah = this.portrait ? 0.35 : 1;   // pokončno: dlje in bolj na sredini
+    const zoom = (this.portrait ? 1.65 : 1) * (H.def.k >= 170 ? 1.3 : 1) * (this.wide ? 1.15 : 1) * this.zoomK, zk = this.zoomK, ah = this.portrait ? 0.35 : 1;   // pokončno: dlje in bolj na sredini
     let fov = 42;
     if (mode === 'behind' || mode === 'eyes') {
       // smer gledanja: v zaletu po smučini, v letu med mizo in smerjo leta (tla so ves čas v sliki)
@@ -165,22 +167,22 @@ export class Renderer {
         P.set(v.x + Math.cos(b) * r + c * 0.25, v.y + Math.sin(b) * r + 0.12, 0);
         Lk.set(P.x + c * 12, P.y + s * 12, 0); fov = this.portrait ? 78 : 66;
       } else {
-        const d = this.portrait ? 8.5 : 6.5, h = air ? 2.3 : 2.6;
+        const d = (this.portrait ? 8.5 : 6.5) * zk, h = (air ? 2.3 : 2.6) * (0.6 + 0.4 * zk);
         P.set(v.x - c * d - s * h, v.y - s * d + c * h, 0.9); Lk.set(v.x + c * 7, v.y + s * 7 + 0.5, 0); fov = this.portrait ? 62 : 52;
         const g = v.x - c * d < 0 ? null : H.groundAt(P.x);
         if (g) P.y = Math.max(P.y, g.y + 1.2);
       }
     } else if (mode === 'close') {
-      const d = this.portrait ? 7.5 : 5.2;
+      const d = (this.portrait ? 7.5 : 5.2) * zk;
       P.set(v.x + 2.6, v.y + 0.7, d); Lk.set(v.x + (this.portrait ? 0.3 : 0.5), v.y + 0.45, 0); fov = 40;
     } else if (mode === 'tower') {
       // stoji na tribuni nasproti sodniškega stolpa in se samo obrača za skakalcem
       const k = H.landAt(H.k * 0.62), dist = H.k * 0.42;
       P.set(k.x, k.y + H.k * 0.2, dist + 6); Lk.set(v.x, v.y + 0.4, 0);
-      fov = Math.max(6, Math.min(40, Math.atan((this.portrait ? 9 : 5.5) / P.distanceTo(Lk)) * 360 / Math.PI));
+      fov = Math.max(6, Math.min(40, Math.atan((this.portrait ? 9 : 5.5) * zk / P.distanceTo(Lk)) * 360 / Math.PI));
     } else if (mode === 'table') {
       P.set(5, 2.4, this.portrait ? 12 : 9); Lk.set(v.x, v.y + 0.6, 0);
-      fov = Math.max(7, Math.min(46, Math.atan((this.portrait ? 9 : 5) / P.distanceTo(Lk)) * 360 / Math.PI));
+      fov = Math.max(7, Math.min(46, Math.atan((this.portrait ? 9 : 5) * zk / P.distanceTo(Lk)) * 360 / Math.PI));
     } else if (mode === 'front') {
       // spredaj ob mizi: gleda nazaj po zaletu, nato za skakalcem
       P.set(13, 1.6, 6.5); Lk.set(v.x, v.y + 0.6, 0); fov = v.x < 0 ? 28 : 38;
@@ -188,15 +190,15 @@ export class Renderer {
       const k = H.landAt(H.k * 0.85);
       P.set(k.x + 6, k.y + 1.0, 14); Lk.set(v.x, v.y + 0.5, 0); fov = 36;
     } else if (mode === 'gate' || v.phase === 'gate') {
-      P.set(v.x + 4.5 * ah, v.y + 0.9, 9 * zoom); Lk.set(v.x + 2.2 * ah, v.y - 0.6, 0); fov = 40;
+      P.set(v.x + 5.5 * ah, v.y + 2.6, 15 * zoom); Lk.set(v.x + 2.6 * ah, v.y - 0.5, 0); fov = 42;
     } else if (v.phase === 'inrun') {
-      const d = 15 * zoom;
-      P.set(v.x + 7 * ah, v.y + 0.6, d); Lk.set(v.x + 5 * ah, v.y - 2.8, 0); fov = 44;
+      const d = 19 * zoom;
+      P.set(v.x + 7 * ah, v.y + 2.6, d); Lk.set(v.x + 5 * ah, v.y - 2.6, 0); fov = 44;
     } else if (v.phase === 'air') {
       const h = Math.max(0, v.hag);
       const near = h < 2.5 ? (2.5 - h) / 2.5 : 0;
-      const d = (11 + Math.min(h, 6) * 1.3 - near * 2) * zoom;
-      P.set(v.x + 2 * ah, v.y + 0.6 + h * 0.1, d); Lk.set(v.x + 2.6 * ah, v.y - 0.7 - h * 0.2, 0); fov = 40 - near * 4;
+      const d = (14 + Math.min(h, 6) * 1.2 - near * 2) * zoom;
+      P.set(v.x + 2 * ah, v.y + 1.4 + h * 0.1, d); Lk.set(v.x + 2.6 * ah, v.y - 0.7 - h * 0.2, 0); fov = 40 - near * 4;
     } else {
       const d = 14 * zoom;
       P.set(v.x - 1, v.y + 2.6, d); Lk.set(v.x + 3 * ah, v.y, 0); fov = 40;

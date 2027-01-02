@@ -11,7 +11,7 @@
     "head": 10.86,
     "tail": 13.14
   },
-  "gateFactor": 3.7,
+  "gateFactor": 3.9,
   "gates": {
     "count": 49,
     "default": 34,
@@ -97,6 +97,6 @@
   },
   "desc": "Novoletna tekma pod najvišjimi vrhovi. Kratek zalet, strma miza, dolg let nad stadionom.",
   "physics": {
-    "liftScale": 1.1
+    "liftScale": 1.11
   }
 }

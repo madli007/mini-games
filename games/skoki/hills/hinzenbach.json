@@ -93,6 +93,6 @@
   },
   "desc": "Srednja skakalnica na gričku sredi ravnine. Najpoložnejši zalet sezone (30°) — hitrost se nabira počasi.",
   "physics": {
-    "liftScale": 0.98
+    "liftScale": 0.97
   }
 }

@@ -1,11 +1,11 @@
 {
-  "paramsVersion": 8,
+  "paramsVersion": 9,
   "g": 9.81,
   "rho": 1.1,
   "mass": 72,
   "inrun": {
     "mu": 0.022,
-    "cdaCrouch": 0.24,
+    "cdaCrouch": 0.2,
     "cdaUp": 0.52,
     "startSpeed": 0.6,
     "crouchRate": 5,
@@ -13,13 +13,13 @@
     "fallMu": 0.3
   },
   "takeoff": {
-    "vPush": 2.78,
-    "lead": 0.08,
+    "vPush": 2.81,
+    "lead": 0.16,
     "perfect": 0.035,
     "good": 0.09,
     "goodDrop": 0.07,
     "earlyLimit": 0.22,
-    "lateLimit": 0.15,
+    "lateLimit": 0.18,
     "minQ": 0.45,
     "lean0": 72,
     "spin": 1.2,
@@ -73,8 +73,8 @@
       [90, -0.12]
     ],
     "skiShare": 0.55,
-    "liftScale": 1.02,
-    "dragScale": 1,
+    "liftScale": 0.887,
+    "dragScale": 0.8,
     "momentScale": 1,
     "openTime": 0.35,
     "openStart": 0.55
@@ -89,11 +89,11 @@
     "holdTime": 0.5,
     "bodySki": 14,
     "follow": 0.55,
-    "ankleK": 75,
-    "ankleC": 13,
-    "ankleStart": 0.12,
-    "ankleTime": 0.6,
-    "skiAir": 30,
+    "ankleK": 170,
+    "ankleC": 16,
+    "ankleStart": 0.35,
+    "ankleTime": 0.17,
+    "skiAir": 50,
     "skiTrim": 29,
     "rollK": 22,
     "rollC": 2.2,
@@ -134,6 +134,8 @@
     "fallMu": 0.42,
     "outrunTime": 3.5,
     "prepRate": 3,
+    "skiDrop": 0.2,
+    "skiRate": 6,
     "prepLean": 72
   },
   "judges": {

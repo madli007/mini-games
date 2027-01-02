@@ -1,18 +1,19 @@
 /* =====================================================================
    SMUČARSKI SKOKI — render/tv-slog.js: slog nočnega TV prenosa (theme.slog = 'tv', po zgledu DSJ 4).
-   Svetlo betonsko zaletišče z mrežasto ograjo, oznake iz smrekovih vejic na
+   Mrežaste ograje, oznake iz smrekovih vejic na
    obarvanem snegu, robna deska s številko vsakega metra, merilci, temne smreke
-   in padanje svetlobe stran od skakalnice. Brez tega ključa se ne uporablja.
+   in padanje svetlobe stran od skakalnice. Zaletna rampa je v rampa.js. Brez tega ključa se ne uporablja.
    ===================================================================== */
 import * as THREE from 'three';
 import { part, join } from '../../../shared/gfx/oblike.js';
 import { hash, board } from './tex.js';
 
-const MODRA = '#2b628f', lin = (c, k = 1) => new THREE.Color(c).multiplyScalar(k).toArray();
-const gladko = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const platno = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const MODRA = '#2b628f';
+export const lin = (c, k = 1) => new THREE.Color(c).multiplyScalar(k).toArray();
+export const gladko = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const platno = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 /** Mreža iz točk, barv in uv (trikotniki brez skupnih oglišč). */
-function plosce(p, { uv, c } = {}) {
+export function plosce(p, { uv, c } = {}) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
   if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
@@ -20,7 +21,7 @@ function plosce(p, { uv, c } = {}) {
   g.computeVertexNormals();
   return g;
 }
-const stiri = (v, a, b, c, d) => v.push(...a, ...b, ...c, ...b, ...d, ...c);
+export const stiri = (v, a, b, c, d) => v.push(...a, ...b, ...c, ...b, ...d, ...c);
 
 /** Koliko svetlobe žarometov pride na tla: d = razdalja od roba skakalnice (m), x < 0 = ob zaletišču. */
 export function svetloba(x, d) {
@@ -79,12 +80,12 @@ export function buildSmreke(mesta, { q, rob }) {
   });
 }
 
-/* ------------------------------------------------------------ zaletišče */
+/* ------------------------------------------------------------ ograje */
 let mrezaT = null;
 const mreza = () => mrezaT ||= (() => { const t = platno(64, 64, (g, w, h) => { g.strokeStyle = '#fff'; g.lineWidth = 5; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16, h); g.moveTo(0, i * 16); g.lineTo(w, i * 16); g.stroke(); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
 
 /** Mrežasta ograja po točkah [{x,y,z}] z modrim ročajem in stebrički. */
-function ograja(tocke, h, { barva = '#cfdbe8', korak = 4, moc = 0.9 } = {}) {
+export function ograja(tocke, h, { barva = '#cfdbe8', korak = 4, moc = 0.9, rocaj = null } = {}) {
   const g = new THREE.Group(), p = [], uv = []; let s = 0;
   tocke.forEach((a, i) => {
     if (!i) return; const b = tocke[i - 1], l = Math.hypot(a.x - b.x, a.y - b.y), e = s + l;
@@ -93,66 +94,15 @@ function ograja(tocke, h, { barva = '#cfdbe8', korak = 4, moc = 0.9 } = {}) {
   });
   g.add(new THREE.Mesh(plosce(p, { uv }), new THREE.MeshStandardMaterial({ map: mreza(), color: barva, transparent: true, opacity: moc, depthWrite: false, side: THREE.DoubleSide, roughness: 0.9 })));
   const jeklo = new THREE.MeshStandardMaterial({ color: MODRA, roughness: 0.6, metalness: 0.1 });
-  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tocke.map(a => new THREE.Vector3(a.x, a.y + h, a.z))), Math.min(400, tocke.length * 2), 0.05, 5), jeklo));
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tocke.map(a => new THREE.Vector3(a.x, a.y + h, a.z))), Math.min(400, tocke.length * 2), 0.05, 5), rocaj ? new THREE.MeshStandardMaterial({ color: rocaj, emissive: rocaj, emissiveIntensity: 0.55, roughness: 0.4 }) : jeklo));
   const st = tocke.filter((_, i) => i % korak === 0), im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.09, h, 0.09), jeklo, st.length), m = new THREE.Matrix4();
   st.forEach((a, i) => im.setMatrixAt(i, m.makeTranslation(a.x, a.y + h / 2, a.z))); g.add(im);
   return g;
 }
 
-/** Betonsko korito, ograji, stopnice, stebri in stranica odskočne mize. inPts: [{x,y,th}] od mize navzgor. */
-export function buildZalet(hill, inPts, teren) {
-  const g = new THREE.Group(), p = [], c = [], n = inPts.length;
-  // prerez: [z, y] od zunanje spodnje točke čez korito na drugo stran
-  const B = -0.85, prerez = [[2.75, B], [2.75, 0.1], [2.4, 0.1], [1.75, 0.0], [-1.75, 0.0], [-2.4, 0.5], [-2.75, 0.5], [-2.75, B], [2.75, B]], ton = [0.62, 1, 0.84, 1, 0.9, 1, 0.5, 0.3];
-  const luc = i => 0.42 + 0.58 * (1 - gladko(0.12, 0.75, i / n));
-  for (let i = 1; i < n; i++) for (let k = 0; k < prerez.length - 1; k++) {
-    const a = inPts[i], b = inPts[i - 1], [z0, y0] = prerez[k], [z1, y1] = prerez[k + 1];
-    stiri(p, [a.x, a.y + y0, z0], [b.x, b.y + y0, z0], [a.x, a.y + y1, z1], [b.x, b.y + y1, z1]);
-    const A = lin('#e9ebee', ton[k] * luc(i)), D = lin('#e9ebee', ton[k] * luc(i - 1)); c.push(...A, ...D, ...A, ...D, ...D, ...A);
-  }
-  const korito = new THREE.Mesh(plosce(p, { c }), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }));
-  korito.receiveShadow = true; g.add(korito);
-  const red = inPts.filter((_, i) => i % 4 === 0);
-  g.add(ograja(red.slice(3).map(q => ({ x: q.x, y: q.y + 0.1, z: 2.6 })), 0.2)   /* nizka, da kamera od strani vidi smučke */, ograja(red.map(q => ({ x: q.x, y: q.y + 0.5, z: -2.6 })), 1.1));
-  // vejice ob smučini (občutek hitrosti)
-  const tocke = []; inPts.forEach((q, i) => { if (i % 3 === 0) for (const z of [-0.75, 0.75]) tocke.push([q.x, q.y + 0.02, z, 0.42]); });
-  g.add(vejice(tocke));
-  // stopnice za oddaljeno ograjo
-  const m = new THREE.Matrix4(), stop = new THREE.InstancedMesh(new THREE.BoxGeometry(0.34, 0.16, 1.1), new THREE.MeshStandardMaterial({ color: '#8fb4d2', roughness: 0.8 }), n); let k = 0;
-  inPts.forEach((q, i) => { if (i > 8 && i % 2) stop.setMatrixAt(k++, m.makeTranslation(q.x, q.y + 0.25, -3.35)); }); stop.count = k; g.add(stop);
-  // stebri in prečke
-  const gre = [], V = (x, y, z) => new THREE.Vector3(x, y, z);
-  for (let i = 18; i < n; i += 14) {
-    const q = inPts[i], e = inPts[Math.min(n - 1, i + 14)], dno = z => teren(q.x, z) - 0.5;
-    for (const z of [-2.2, 2.2]) {
-      if (q.y + B - dno(z) < 0.8) continue;
-      gre.push([V(q.x, dno(z), z), V(q.x, q.y + B, z), 0.5]);
-      const t = teren(e.x, z); if (e !== q && e.y + B - t > 7) gre.push([V(q.x, dno(z) + 1, z), V(e.x, e.y + B, z), 0.14], [V(e.x, t + 1, z), V(q.x, q.y + B, z), 0.14]);
-    }
-  }
-  const gr = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: '#1a3348', roughness: 0.8 }), gre.length), kv = new THREE.Quaternion(), sm = V(0, 0, 0), gor = V(0, 1, 0);
-  gre.forEach(([a, b, t], i) => { sm.subVectors(b, a); const l = sm.length(); kv.setFromUnitVectors(gor, sm.normalize()); gr.setMatrixAt(i, m.compose(a.clone().add(b).multiplyScalar(0.5), kv, V(t, l, t))); });
-  gr.castShadow = true; g.add(gr);
-  // stranica mize z napisom in čelo
-  const L = 9, zad = hill.inrunAt(L), y0 = -hill.height - 0.6, napis = platno(1024, 256, (x, w, h) => { x.fillStyle = '#a9b9ca'; x.fillRect(0, 0, w, h); x.fillStyle = '#0c2382'; x.font = '900 150px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('MINI GAMES', w / 2, h / 2 + 8, w * 0.92); });
-  const pl = [], pu = [];
-  for (const z of [2.78, -2.78]) { stiri(pl, [zad.x, zad.y + y0, z], [0.02, y0, z], [zad.x, zad.y + 0.1, z], [0.02, 0.1, z]); stiri(pu, ...(z > 0 ? [[0, 0], [1, 0], [0, 1], [1, 1]] : [[1, 0], [0, 0], [1, 1], [0, 1]])); }
-  g.add(new THREE.Mesh(plosce(pl, { uv: pu }), new THREE.MeshStandardMaterial({ map: napis, side: THREE.DoubleSide, roughness: 0.8 })));
-  const ce = []; stiri(ce, [0.03, y0, 2.78], [0.03, y0, -2.78], [0.03, 0, 2.78], [0.03, 0, -2.78]);
-  g.add(new THREE.Mesh(plosce(ce), new THREE.MeshStandardMaterial({ color: '#8696a8', emissive: '#4d5f73', emissiveIntensity: 0.6, side: THREE.DoubleSide, roughness: 0.9 })));
-  return g;
-}
-
-/** Rdeča tabla za zaletnim mestom (del skupine prečke). */
-export function tablaMesta() {
-  const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: '#c01f2b', emissive: '#7a0d16', emissiveIntensity: 0.35, roughness: 0.6 });
-  for (const z of [-0.85, 0.85]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.25, 1.3), m); b.position.set(-0.9, 0.75, z); g.add(b); }
-  return g;
-}
-
 /* ------------------------------------------------------------ oznake na snegu */
 /** Zapičene smrekove vejice: [x, y, z, velikost]. */
-function vejice(t) {
+export function vejice(t) {
   const d = []; for (let i = 0; i < 5; i++) { const c = new THREE.ConeGeometry(0.09, i ? 0.42 : 0.62, 3); c.translate(0, 0.2, 0); c.rotateZ(i ? 0.85 : 0.2); c.rotateY(i * 1.57); d.push(part(c, i % 2 ? '#0d1a14' : '#16281e')); }
   const im = new THREE.InstancedMesh(join(d), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }), Math.max(1, t.length)), o = new THREE.Object3D();
   t.forEach(([x, y, z, s], i) => { o.position.set(x, y, z); o.rotation.set((hash(i, 3, 5) - 0.5) * 0.7, hash(i, 1, 5) * 6.3, (hash(i, 2, 5) - 0.5) * 0.7); o.scale.setScalar(s * (0.75 + hash(i, 4, 5) * 0.5)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
@@ -191,7 +141,7 @@ export function buildOznake(hill, { polSirina, teren, P_S, q }) {
   g.add(vejice(v));
 
   // robna deska: siv trak, številka vsakega metra (za K v modrem krogu), večje na 10 m, K in HS
-  const d = [], dc = [], siva = lin('#8d99a8'), rob = (s, t) => { const a = hill.landAt(s); return [a.x, a.y + 0.08 + t * 0.95, -(polSirina(hill, s) + 0.35 + t * 0.35)]; };
+  const d = [], dc = [], siva = lin('#8d99a8'), rob = (s, t) => { const a = hill.landAt(s); return [a.x, a.y + 0.08 + t * 1.2, -(polSirina(hill, s) + 0.35 + t * 0.35)]; };
   const od = 12;
   for (let s = od; s < konec; s++) {
     stiri(d, rob(s, 0), rob(s + 1, 0), rob(s, 1), rob(s + 1, 1)); for (let i = 0; i < 6; i++) dc.push(...siva);
@@ -213,7 +163,8 @@ export function buildOznake(hill, { polSirina, teren, P_S, q }) {
   for (let s = od; s < konec; s++) {
     const kh = Math.abs(s - K) < 0.5 || Math.abs(s - HS) < 0.5, vel = kh ? 1.5 : s % 10 ? 0.42 : 1.1; if (vel < 1 && [1, 9].includes(s % 10)) continue;
     if (!kh && (Math.abs(s - K) < 2 || Math.abs(s - HS) < 2)) continue;
-    const a = s - vel * 0.9, b = s + vel * 0.9, t0 = 0.5 - vel * 0.44, t1 = 0.5 + vel * 0.44, z = r => [r[0], r[1], r[2] + 0.05], u = (s % ST) / ST, w = 1 - Math.floor(s / ST) / vr;
+    // številke stojijo nad barvnim pasom ob snegu (ta sega do t ≈ 0,15), sicer jim odreže spodnji rob
+    const vis = kh ? 1.05 : vel < 1 ? 0.36 : 0.74, a = s - vis * 1.25, b = s + vis * 1.25, t0 = vel < 1 ? 0.4 : 0.2, t1 = t0 + vis, z = r => [r[0], r[1], r[2] + 0.05], u = (s % ST) / ST, w = 1 - Math.floor(s / ST) / vr;
     stiri(tp, z(rob(a, t0)), z(rob(b, t0)), z(rob(a, t1)), z(rob(b, t1))); stiri(tu, [u, w - 1 / vr], [u + 1 / ST, w - 1 / vr], [u, w], [u + 1 / ST, w]);
   }
   g.add(new THREE.Mesh(plosce(tp, { uv: tu }), new THREE.MeshStandardMaterial({ map: atlas, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2 })));

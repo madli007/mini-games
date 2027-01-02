@@ -6,7 +6,7 @@ Zalet, odriv v pravem trenutku, let, ki ga loviš z miško, in telemark. Determi
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (37 modulov, 8681 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (38 modulov, 8811 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs skoki`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -21,27 +21,28 @@ Ustvarjeno iz komentarjev na vrhu modulov (37 modulov, 8681 vrstic). Preberi to,
 | `cup.js` | 433 | svetovni pokal (asinhrona sezona v Supabase ali offline v localStorage). | `now`, `eventSetup`, `initCup` |
 | `debug.js` | 205 | stran z drsniki (?debug=1). | `initDebug` |
 | `dmath.js` | 133 | deterministična matematika za simulacijo. | `PI`, `TAU`, `HALF_PI`, `DEG`, `wrap`, `sin` … (+15) |
-| `game.js` | 1554 | meni, stanja igre (zaletno mesto, skok, počasni posnetek, rezultat, replay, pavza), trening z ghosti, rekord skakalnice (3 skoki, najboljši na … | — |
+| `game.js` | 1552 | meni, stanja igre (zaletno mesto, skok, počasni posnetek, rezultat, replay, pavza), trening z ghosti, rekord skakalnice (3 skoki, najboljši na … | — |
 | `gear.js` | 45 | oprema skakalca iz trgovine (»Za igre«) → videz (skin) za izris. | `GAME`, `SLOTS`, `gearOf`, `hasGear`, `skinFromEquipped`, `flagEmoji` … (+1) |
 | `ghost.js` | 123 | zapis, stiskanje in predvajanje skoka. | `GHOST_VERSION`, `GHOST_MAX`, `InputRecorder`, `inputFrom`, `encodeGhost`, `decodeGhost` … (+1) |
 | `hill.js` | 254 | gradnja profila skakalnice iz parametrov (JSON v hills/<id>.json) in validator. | `meterValueFor`, `baseFor`, `windFactorsFor`, `buildHill`, `validateHill` |
-| `input.js` | 178 | miška in dotik (neobvezno nagib telefona) → vnos na tick { btn, pitch } za simulacijo. | `Input` |
+| `input.js` | 180 | miška in dotik (neobvezno nagib telefona) → vnos na tick { btn, pitch } za simulacijo. | `Input` |
 | `judges.js` | 53 | ocene petih sodnikov iz merljivega v simulaciji. | `deductions`, `judgeScores` |
 | `jumpers.js` | 202 | lastni skakalci (»Moji skakalci«), izvoz/uvoz seznama, statistika po skakalcu in vgrajena izmišljena imena botov. | `JUMPERS_MAX`, `IMPORT_MAX_CHARS`, `CODE_PREFIX`, `FLAGS`, `flagOf`, `newJumper` … (+12) |
 | `match.js` | 1424 | tekma s prijatelji (soba, host, replay v živo, reakcije, TV pogled), lokalna tekma na eni napravi in »Moji skakalci«. Spletna tekma (host je … | `initMatch` |
-| `physics.js` | 416 | deterministična 2D simulacija skoka. | `STEP`, `TPS`, `MAX_TICKS`, `quantPitch`, `takeoffQuality`, `teleQuality` … (+3) |
+| `physics.js` | 419 | deterministična 2D simulacija skoka. | `STEP`, `TPS`, `MAX_TICKS`, `quantPitch`, `takeoffQuality`, `teleQuality` … (+3) |
 | `render/gore.js` | 57 | pokrajina okrog skakalnice. | `buildGore` |
 | `render/gozd.js` | 156 | drevesa iz kode. Smreke z vejami in snegom na njih (več oblik), bori, breze, suha drevesa in palme; blizu skakalnice podrobne, v daljavi … | `smreka`, `bor`, `mestaDreves`, `buildGozd`, `buildPalme`, `vejica` |
-| `render/jumper.js` | 228 | proceduralni 3D skakalec: drže in gibanje (telo in dres: telo.js, oprema: oprema.js). | `DEFAULT_SKIN`, `GHOST_SKIN`, `makeJumper` |
+| `render/jumper.js` | 240 | proceduralni 3D skakalec: drže in gibanje (telo in dres: telo.js, oprema: oprema.js). | `DEFAULT_SKIN`, `GHOST_SKIN`, `makeJumper` |
 | `render/objekti.js` | 94 | objekti ob skakalnici iz kode: sodniški stolp, štartna hiška, stopnice ob doskočišču, snežni topovi in hiše mesta. | `hiska`, `buildObjekti`, `buildMesto` |
 | `render/oprema.js` | 94 | oprema skakalca iz kode: čelada z očali in glava, rokavici, skakalni čevelj z vezmi in smučka s privihano konico. | `glava`, `rokavica`, `smuckaSCevljem` |
 | `render/publika.js` | 125 | gledalci (InstancedMesh, poskakovanje v senčilniku), stopničasta tribuna, zastave in lučke telefonov. | `buildPublika` |
-| `render/scene.js` | 289 | prizor skakalnice, kamera v slogu TV prenosa, ghosti, sled in snežni prah. | `QUALITY`, `QUALITY_ORDER`, `reducedMotion`, `detectQuality`, `CAMERAS`, `Renderer` |
+| `render/rampa.js` | 161 | zaletna rampa v slogu TV prenosa (theme.slog = 'tv', po zgledu DSJ 4). | `buildRampa`, `tablaMesta` |
+| `render/scene.js` | 291 | prizor skakalnice, kamera v slogu TV prenosa, ghosti, sled in snežni prah. | `QUALITY`, `QUALITY_ORDER`, `reducedMotion`, `detectQuality`, `CAMERAS`, `Renderer` |
 | `render/sneg.js` | 128 | videz snega (zrnatost, bleščice, steptana podlaga z rebri), stare sledi smuči, sled za skakalcem in snežni prah. | `snezniMaterial`, `ratrak`, `stareSledi`, `Sledi` |
 | `render/telo.js` | 72 | gladko telo skakalca v enem kosu. | `telo`, `dres` |
 | `render/tex.js` | 215 | proceduralne teksture (canvas, brez slik). | `snow`, `inrunTrack`, `label`, `board`, `flag`, `countryFlag` … (+3) |
-| `render/tv-slog.js` | 235 | slog nočnega TV prenosa (theme.slog = 'tv', po zgledu DSJ 4). | `svetloba`, `buildSmreke`, `buildZalet`, `tablaMesta`, `buildOznake` |
-| `render/world.js` | 561 | 3D okolica skakalnice iz profila. | `WAVE`, `hillHalfWidth`, `buildWorld` |
+| `render/tv-slog.js` | 186 | slog nočnega TV prenosa (theme.slog = 'tv', po zgledu DSJ 4). | `lin`, `gladko`, `platno`, `plosce`, `stiri`, `svetloba` … (+4) |
+| `render/world.js` | 562 | 3D okolica skakalnice iz profila. | `WAVE`, `hillHalfWidth`, `buildWorld` |
 | `replay.js` | 78 | posnetki stanja za izris, zgodovina skoka, počasni posnetek in replay z rezi kamere (spredaj ob mizi, od spodaj, od strani). | `GLIDE_ALPHA`, `snapshot`, `gateSnapshot`, `lerpSnap`, `replayCuts`, `cutAt` |
 | `scoring.js` | 81 | točkovanje po pravilih (brez DOM-a). | `distancePoints`, `windPoints`, `gatePoints`, `styleFromJudges`, `scoreJump`, `maxPoints` … (+6) |
 | `sport/competition.js` | 3 | Preseljeno v shared/sport/competition.js (3. faza). | — |
@@ -69,10 +70,10 @@ je na igralni površini onemogočen; preslednica in puščice skoka ne upravljaj
 | Dve nogi | **oba gumba** hkrati | dva prsta |
 
 Pristanek: **en gumb = telemark, oba gumba = dve nogi**. Brez premikanja miške se skakalec vzravna in pristane precej pred K-točko, a brez padca;
-preveč ali prehitro naprej ga prevrne na nos. Podrobno: »Fizika 8 po zgledu DSJ 4«.
+preveč ali prehitro naprej ga prevrne na nos. Podrobno: »Fizika 9 po zgledu DSJ 4«.
 
-`C` ali `1`–`6` / 🎥 = kamera (TV, za skakalcem, od blizu, s tribune, ob mizi, skozi očala), `R` = nov skok, `Enter` = replay, `Esc`/`P`/⏸ = pavza (tudi samodejno, ko zavihek ni viden; tedaj utihne tudi zvok).
-Merilnik desno pokaže napadni kot (bela črtica) in zeleno okno; rumena puščica je ciljni nagib (telo mu sledi z zamikom).
+Kolesce miške ali drsnik v nastavitvah = oddaljenost kamere (`settings.zoom`, 0,6–2,2; lokalna nastavitev). `C` ali `1`–`6` / 🎥 = kamera (TV, za skakalcem, od blizu, s tribune, ob mizi, skozi očala), `R` = nov skok, `Enter` = replay, `Esc`/`P`/⏸ = pavza (tudi samodejno, ko zavihek ni viden; tedaj utihne tudi zvok).
+Merilnika nagiba med skokom ni (odločitev uporabnika, 2. 1. 2027); igralec nagib bere s skakalca.
 Prvi trije uspešni skoki na napravi imajo namige na zaslonu.
 
 **Trening ne šteje rekordov:** lokalni rekord (ghost »Moj rekord«, zelena črta, 🏅 v meniju, »Osebni rekord!«) in
@@ -170,30 +171,30 @@ Brez vetra:
 
 | Skakalnica | Spretnost | Povp. daljava | Padci | Čez K | Čez HS | Telemark | Povp. točke | Hitrost |
 |---|---|---|---|---|---|---|---|---|
-| Zajček (K20/HS24) | 0.3 | 18.8 m | 2 % | 2 % | 0 % | 56 % | 106.3 | 41.6 km/h |
-| Zajček (K20/HS24) | 0.7 | 19.4 m | 0 % | 10 % | 0 % | 80 % | 111.5 | 41.7 km/h |
-| Zajček (K20/HS24) | 1.0 | 20.0 m | 0 % | 100 % | 0 % | 100 % | 114.9 | 41.7 km/h |
-| Brezova (K60/HS68) | 0.3 | 55.3 m | 2 % | 10 % | 0 % | 60 % | 101.2 | 69.5 km/h |
-| Brezova (K60/HS68) | 0.7 | 59.4 m | 0 % | 48 % | 0 % | 80 % | 113.8 | 69.6 km/h |
-| Brezova (K60/HS68) | 1.0 | 62.9 m | 0 % | 100 % | 0 % | 100 % | 123.5 | 69.6 km/h |
-| Bistra (K95/HS106) | 0.3 | 87.8 m | 2 % | 16 % | 0 % | 60 % | 98.4 | 86.7 km/h |
-| Bistra (K95/HS106) | 0.7 | 96.8 m | 0 % | 76 % | 0 % | 80 % | 119.5 | 86.8 km/h |
-| Bistra (K95/HS106) | 1.0 | 104.5 m | 0 % | 100 % | 0 % | 100 % | 136.6 | 86.8 km/h |
-| Sipina (K105/HS117) | 0.3 | 95.4 m | 2 % | 14 % | 0 % | 60 % | 95.8 | 89.3 km/h |
-| Sipina (K105/HS117) | 0.7 | 105.9 m | 0 % | 68 % | 0 % | 80 % | 117.6 | 89.4 km/h |
-| Sipina (K105/HS117) | 1.0 | 114.8 m | 0 % | 100 % | 0 % | 100 % | 135.5 | 89.4 km/h |
-| Reflektor (K120/HS134) | 0.3 | 105.7 m | 2 % | 14 % | 0 % | 60 % | 87.9 | 93.9 km/h |
-| Reflektor (K120/HS134) | 0.7 | 119.1 m | 0 % | 46 % | 0 % | 82 % | 114.7 | 93.9 km/h |
-| Reflektor (K120/HS134) | 1.0 | 131.3 m | 0 % | 100 % | 0 % | 100 % | 138.0 | 93.9 km/h |
-| Orlova (K125/HS140) | 0.3 | 109.0 m | 2 % | 14 % | 0 % | 60 % | 85.5 | 95.2 km/h |
-| Orlova (K125/HS140) | 0.7 | 123.3 m | 0 % | 42 % | 0 % | 80 % | 112.8 | 95.2 km/h |
-| Orlova (K125/HS140) | 1.0 | 136.5 m | 0 % | 100 % | 0 % | 100 % | 138.3 | 95.2 km/h |
-| Orlovo gnezdo (K200/HS240) | 0.3 | 138.2 m | 2 % | 10 % | 2 % | 58 % | 101.1 | 106.0 km/h |
-| Orlovo gnezdo (K200/HS240) | 0.7 | 175.9 m | 0 % | 18 % | 2 % | 80 % | 146.8 | 106.1 km/h |
-| Orlovo gnezdo (K200/HS240) | 1.0 | 241.5 m | 0 % | 100 % | 98 % | 42 % | 214.1 | 106.1 km/h |
-| Mirno morje (K150/HS180) | 0.3 | 140.1 m | 2 % | 10 % | 0 % | 60 % | 95.5 | 49.3 km/h |
-| Mirno morje (K150/HS180) | 0.7 | 148.8 m | 0 % | 64 % | 0 % | 82 % | 114.0 | 49.3 km/h |
-| Mirno morje (K150/HS180) | 1.0 | 151.3 m | 0 % | 100 % | 0 % | 100 % | 120.3 | 49.3 km/h |
+| Zajček (K20/HS24) | 0.3 | 18.9 m | 2 % | 0 % | 0 % | 56 % | 107.8 | 41.9 km/h |
+| Zajček (K20/HS24) | 0.7 | 19.0 m | 0 % | 0 % | 0 % | 80 % | 110.5 | 41.9 km/h |
+| Zajček (K20/HS24) | 1.0 | 19.5 m | 0 % | 0 % | 0 % | 100 % | 114.5 | 41.9 km/h |
+| Brezova (K60/HS68) | 0.3 | 56.3 m | 2 % | 8 % | 0 % | 60 % | 105.0 | 70.1 km/h |
+| Brezova (K60/HS68) | 0.7 | 59.6 m | 0 % | 48 % | 0 % | 80 % | 115.0 | 70.1 km/h |
+| Brezova (K60/HS68) | 1.0 | 62.0 m | 0 % | 100 % | 0 % | 100 % | 122.3 | 70.1 km/h |
+| Bistra (K95/HS106) | 0.3 | 89.5 m | 2 % | 28 % | 0 % | 60 % | 103.1 | 87.8 km/h |
+| Bistra (K95/HS106) | 0.7 | 97.6 m | 0 % | 82 % | 0 % | 80 % | 121.4 | 87.7 km/h |
+| Bistra (K95/HS106) | 1.0 | 104.3 m | 0 % | 100 % | 0 % | 100 % | 136.4 | 87.7 km/h |
+| Sipina (K105/HS117) | 0.3 | 96.3 m | 2 % | 20 % | 0 % | 60 % | 98.6 | 90.4 km/h |
+| Sipina (K105/HS117) | 0.7 | 106.0 m | 0 % | 62 % | 0 % | 80 % | 118.1 | 90.5 km/h |
+| Sipina (K105/HS117) | 1.0 | 113.8 m | 0 % | 100 % | 0 % | 100 % | 133.6 | 90.4 km/h |
+| Reflektor (K120/HS134) | 0.3 | 108.8 m | 2 % | 20 % | 0 % | 60 % | 94.3 | 95.2 km/h |
+| Reflektor (K120/HS134) | 0.7 | 121.8 m | 0 % | 60 % | 0 % | 80 % | 119.6 | 95.2 km/h |
+| Reflektor (K120/HS134) | 1.0 | 132.9 m | 0 % | 100 % | 0 % | 100 % | 141.0 | 95.2 km/h |
+| Orlova (K125/HS140) | 0.3 | 112.9 m | 2 % | 20 % | 0 % | 60 % | 92.8 | 96.5 km/h |
+| Orlova (K125/HS140) | 0.7 | 126.8 m | 0 % | 60 % | 2 % | 80 % | 119.6 | 96.5 km/h |
+| Orlova (K125/HS140) | 1.0 | 139.1 m | 0 % | 100 % | 4 % | 100 % | 143.3 | 96.5 km/h |
+| Orlovo gnezdo (K200/HS240) | 0.3 | 140.2 m | 2 % | 10 % | 0 % | 60 % | 103.9 | 107.8 km/h |
+| Orlovo gnezdo (K200/HS240) | 0.7 | 179.0 m | 0 % | 28 % | 2 % | 80 % | 151.0 | 107.8 km/h |
+| Orlovo gnezdo (K200/HS240) | 1.0 | 241.1 m | 0 % | 100 % | 94 % | 2 % | 220.4 | 107.8 km/h |
+| Mirno morje (K150/HS180) | 0.3 | 142.2 m | 2 % | 16 % | 0 % | 60 % | 100.4 | 49.3 km/h |
+| Mirno morje (K150/HS180) | 0.7 | 149.1 m | 0 % | 62 % | 0 % | 82 % | 114.8 | 49.3 km/h |
+| Mirno morje (K150/HS180) | 1.0 | 151.0 m | 0 % | 100 % | 0 % | 100 % | 119.8 | 49.3 km/h |
 
 Cilji (`balanceTarget` v `balance.js`, test »cilji uravnoteženja«): 0,3 → K − 22 % … K − 5 %, ≤ 30 % padcev · 0,7 → K ± 5 m, ≤ 10 % padcev ·
 1,0 → HS − 6 … HS + 2, čez HS < 50 %. **Letalnica** (K ≥ 170): vsaka stopinja nagiba stane ~20 m, razpon spretnosti je širši kot v resnici —
@@ -390,48 +391,48 @@ Na Planici, srednji in veliki certifikat navaja e2, ki se ne ujema z e1 − es; 
 
 | Skakalnica | Spretnost | Povp. daljava | Padci | Čez K | Čez HS | Telemark | Povp. točke | Hitrost |
 |---|---|---|---|---|---|---|---|---|
-| Planica, srednja (K95/HS102) | 0.3 | 81.3 m | 2 % | 4 % | 0 % | 58 % | 86.1 | 82.8 km/h |
-| Planica, srednja (K95/HS102) | 0.7 | 92.3 m | 0 % | 22 % | 0 % | 80 % | 110.1 | 82.9 km/h |
-| Planica, srednja (K95/HS102) | 1.0 | 98.6 m | 0 % | 100 % | 0 % | 100 % | 122.5 | 82.9 km/h |
-| Planica, velika (K125/HS138) | 0.3 | 107.3 m | 2 % | 14 % | 0 % | 56 % | 82.9 | 88.4 km/h |
-| Planica, velika (K125/HS138) | 0.7 | 123.5 m | 0 % | 44 % | 0 % | 80 % | 112.7 | 88.4 km/h |
-| Planica, velika (K125/HS138) | 1.0 | 134.0 m | 0 % | 100 % | 0 % | 86 % | 128.5 | 88.4 km/h |
-| Oberstdorf (K120/HS137) | 0.3 | 103.5 m | 2 % | 14 % | 0 % | 56 % | 84.7 | 93.0 km/h |
-| Oberstdorf (K120/HS137) | 0.7 | 119.4 m | 0 % | 52 % | 0 % | 80 % | 114.7 | 93.0 km/h |
-| Oberstdorf (K120/HS137) | 1.0 | 131.3 m | 0 % | 100 % | 0 % | 100 % | 137.2 | 93.0 km/h |
-| Garmisch-Partenkirchen (K125/HS142) | 0.3 | 105.5 m | 2 % | 14 % | 0 % | 56 % | 81.9 | 89.3 km/h |
-| Garmisch-Partenkirchen (K125/HS142) | 0.7 | 124.1 m | 0 % | 56 % | 0 % | 80 % | 114.0 | 89.4 km/h |
-| Garmisch-Partenkirchen (K125/HS142) | 1.0 | 136.1 m | 0 % | 100 % | 0 % | 100 % | 136.5 | 89.4 km/h |
-| Innsbruck (K120/HS128) | 0.3 | 97.7 m | 2 % | 8 % | 0 % | 56 % | 76.8 | 83.8 km/h |
-| Innsbruck (K120/HS128) | 0.7 | 116.4 m | 0 % | 32 % | 0 % | 80 % | 109.0 | 83.8 km/h |
-| Innsbruck (K120/HS128) | 1.0 | 126.3 m | 0 % | 100 % | 0 % | 100 % | 126.2 | 83.9 km/h |
-| Bischofshofen (K125/HS142) | 0.3 | 104.9 m | 2 % | 16 % | 0 % | 56 % | 81.2 | 90.3 km/h |
-| Bischofshofen (K125/HS142) | 0.7 | 124.2 m | 0 % | 56 % | 0 % | 80 % | 114.3 | 90.3 km/h |
-| Bischofshofen (K125/HS142) | 1.0 | 136.1 m | 0 % | 100 % | 0 % | 100 % | 136.0 | 90.3 km/h |
-| Zakopane (K125/HS140) | 0.3 | 105.0 m | 2 % | 14 % | 0 % | 56 % | 81.0 | 87.8 km/h |
-| Zakopane (K125/HS140) | 0.7 | 123.8 m | 0 % | 54 % | 0 % | 80 % | 113.7 | 87.9 km/h |
-| Zakopane (K125/HS140) | 1.0 | 135.2 m | 0 % | 100 % | 0 % | 100 % | 134.9 | 87.9 km/h |
-| Willingen (K130/HS147) | 0.3 | 107.5 m | 2 % | 14 % | 0 % | 56 % | 79.4 | 89.1 km/h |
-| Willingen (K130/HS147) | 0.7 | 128.4 m | 0 % | 48 % | 0 % | 80 % | 112.9 | 89.1 km/h |
-| Willingen (K130/HS147) | 1.0 | 141.3 m | 0 % | 100 % | 0 % | 100 % | 136.9 | 89.1 km/h |
-| Lahti (K116/HS130) | 0.3 | 97.2 m | 2 % | 14 % | 0 % | 56 % | 83.0 | 89.5 km/h |
-| Lahti (K116/HS130) | 0.7 | 114.8 m | 0 % | 48 % | 0 % | 80 % | 113.7 | 89.5 km/h |
-| Lahti (K116/HS130) | 1.0 | 125.4 m | 0 % | 100 % | 0 % | 100 % | 133.3 | 89.5 km/h |
-| Engelberg (K125/HS140) | 0.3 | 104.0 m | 2 % | 14 % | 0 % | 56 % | 80.5 | 89.6 km/h |
-| Engelberg (K125/HS140) | 0.7 | 123.5 m | 0 % | 48 % | 0 % | 80 % | 112.9 | 89.6 km/h |
-| Engelberg (K125/HS140) | 1.0 | 135.4 m | 0 % | 100 % | 0 % | 100 % | 135.2 | 89.6 km/h |
-| Planica, letalnica (K200/HS240) | 0.3 | 163.2 m | 2 % | 24 % | 0 % | 54 % | 127.7 | 98.9 km/h |
-| Planica, letalnica (K200/HS240) | 0.7 | 200.8 m | 0 % | 56 % | 0 % | 80 % | 176.7 | 98.9 km/h |
-| Planica, letalnica (K200/HS240) | 1.0 | 235.8 m | 0 % | 100 % | 0 % | 100 % | 220.6 | 98.9 km/h |
-| Kulm (K200/HS235) | 0.3 | 163.2 m | 2 % | 22 % | 0 % | 60 % | 128.9 | 99.5 km/h |
-| Kulm (K200/HS235) | 0.7 | 199.0 m | 0 % | 54 % | 0 % | 80 % | 174.6 | 99.5 km/h |
-| Kulm (K200/HS235) | 1.0 | 229.2 m | 0 % | 100 % | 0 % | 100 % | 212.4 | 99.5 km/h |
-| Vikersund (K200/HS240) | 0.3 | 147.2 m | 2 % | 28 % | 0 % | 56 % | 112.5 | 95.3 km/h |
-| Vikersund (K200/HS240) | 0.7 | 200.8 m | 0 % | 56 % | 0 % | 80 % | 176.7 | 95.3 km/h |
-| Vikersund (K200/HS240) | 1.0 | 236.2 m | 0 % | 100 % | 0 % | 100 % | 220.9 | 95.3 km/h |
-| Oberstdorf, letalnica (K200/HS235) | 0.3 | 159.3 m | 2 % | 24 % | 2 % | 56 % | 123.6 | 98.3 km/h |
-| Oberstdorf, letalnica (K200/HS235) | 0.7 | 198.7 m | 0 % | 54 % | 2 % | 80 % | 174.2 | 98.3 km/h |
-| Oberstdorf, letalnica (K200/HS235) | 1.0 | 238.3 m | 0 % | 100 % | 100 % | 100 % | 222.8 | 98.3 km/h |
+| Planica, srednja (K95/HS102) | 0.3 | 85.6 m | 2 % | 16 % | 0 % | 56 % | 95.2 | 83.8 km/h |
+| Planica, srednja (K95/HS102) | 0.7 | 95.0 m | 0 % | 60 % | 0 % | 80 % | 116.0 | 83.8 km/h |
+| Planica, srednja (K95/HS102) | 1.0 | 100.3 m | 0 % | 100 % | 0 % | 100 % | 127.2 | 83.8 km/h |
+| Planica, velika (K125/HS138) | 0.3 | 111.3 m | 2 % | 22 % | 0 % | 56 % | 90.1 | 89.5 km/h |
+| Planica, velika (K125/HS138) | 0.7 | 126.7 m | 0 % | 66 % | 0 % | 80 % | 119.2 | 89.5 km/h |
+| Planica, velika (K125/HS138) | 1.0 | 135.4 m | 0 % | 100 % | 0 % | 100 % | 135.4 | 89.5 km/h |
+| Oberstdorf (K120/HS137) | 0.3 | 107.8 m | 2 % | 28 % | 0 % | 56 % | 92.6 | 94.2 km/h |
+| Oberstdorf (K120/HS137) | 0.7 | 123.0 m | 0 % | 78 % | 0 % | 80 % | 121.6 | 94.3 km/h |
+| Oberstdorf (K120/HS137) | 1.0 | 133.2 m | 0 % | 100 % | 0 % | 100 % | 141.5 | 94.2 km/h |
+| Garmisch-Partenkirchen (K125/HS142) | 0.3 | 110.0 m | 2 % | 28 % | 0 % | 56 % | 88.7 | 90.5 km/h |
+| Garmisch-Partenkirchen (K125/HS142) | 0.7 | 127.9 m | 0 % | 72 % | 0 % | 80 % | 121.4 | 90.5 km/h |
+| Garmisch-Partenkirchen (K125/HS142) | 1.0 | 138.0 m | 0 % | 100 % | 0 % | 100 % | 141.1 | 90.5 km/h |
+| Innsbruck (K120/HS128) | 0.3 | 100.2 m | 2 % | 16 % | 0 % | 58 % | 81.4 | 84.8 km/h |
+| Innsbruck (K120/HS128) | 0.7 | 118.0 m | 0 % | 40 % | 0 % | 80 % | 112.4 | 84.8 km/h |
+| Innsbruck (K120/HS128) | 1.0 | 126.4 m | 0 % | 100 % | 0 % | 100 % | 128.6 | 84.8 km/h |
+| Bischofshofen (K125/HS142) | 0.3 | 109.9 m | 2 % | 24 % | 0 % | 56 % | 88.9 | 91.5 km/h |
+| Bischofshofen (K125/HS142) | 0.7 | 127.8 m | 0 % | 72 % | 0 % | 80 % | 121.1 | 91.5 km/h |
+| Bischofshofen (K125/HS142) | 1.0 | 137.7 m | 0 % | 100 % | 0 % | 100 % | 140.5 | 91.5 km/h |
+| Zakopane (K125/HS140) | 0.3 | 109.3 m | 2 % | 26 % | 0 % | 56 % | 87.8 | 88.9 km/h |
+| Zakopane (K125/HS140) | 0.7 | 127.5 m | 0 % | 68 % | 0 % | 80 % | 120.5 | 88.9 km/h |
+| Zakopane (K125/HS140) | 1.0 | 137.2 m | 0 % | 100 % | 0 % | 100 % | 139.6 | 88.9 km/h |
+| Willingen (K130/HS147) | 0.3 | 112.8 m | 2 % | 28 % | 0 % | 56 % | 87.1 | 90.2 km/h |
+| Willingen (K130/HS147) | 0.7 | 132.8 m | 0 % | 70 % | 0 % | 80 % | 121.2 | 90.2 km/h |
+| Willingen (K130/HS147) | 1.0 | 143.6 m | 0 % | 100 % | 0 % | 100 % | 142.2 | 90.2 km/h |
+| Lahti (K116/HS130) | 0.3 | 102.2 m | 2 % | 24 % | 0 % | 56 % | 90.6 | 90.6 km/h |
+| Lahti (K116/HS130) | 0.7 | 118.3 m | 0 % | 72 % | 0 % | 80 % | 120.2 | 90.6 km/h |
+| Lahti (K116/HS130) | 1.0 | 126.9 m | 0 % | 100 % | 0 % | 100 % | 137.3 | 90.6 km/h |
+| Engelberg (K125/HS140) | 0.3 | 109.3 m | 2 % | 26 % | 0 % | 56 % | 88.2 | 90.7 km/h |
+| Engelberg (K125/HS140) | 0.7 | 127.5 m | 0 % | 70 % | 0 % | 80 % | 120.7 | 90.7 km/h |
+| Engelberg (K125/HS140) | 1.0 | 137.4 m | 0 % | 100 % | 0 % | 100 % | 140.0 | 90.7 km/h |
+| Planica, letalnica (K200/HS240) | 0.3 | 159.8 m | 2 % | 26 % | 0 % | 56 % | 125.8 | 99.0 km/h |
+| Planica, letalnica (K200/HS240) | 0.7 | 204.1 m | 0 % | 64 % | 0 % | 80 % | 181.2 | 99.0 km/h |
+| Planica, letalnica (K200/HS240) | 1.0 | 235.1 m | 0 % | 100 % | 0 % | 100 % | 219.8 | 99.0 km/h |
+| Kulm (K200/HS235) | 0.3 | 161.4 m | 2 % | 26 % | 0 % | 58 % | 128.1 | 99.4 km/h |
+| Kulm (K200/HS235) | 0.7 | 203.9 m | 0 % | 64 % | 0 % | 80 % | 181.1 | 99.4 km/h |
+| Kulm (K200/HS235) | 1.0 | 229.8 m | 0 % | 100 % | 0 % | 100 % | 213.6 | 99.4 km/h |
+| Vikersund (K200/HS240) | 0.3 | 138.8 m | 2 % | 28 % | 0 % | 54 % | 105.7 | 95.3 km/h |
+| Vikersund (K200/HS240) | 0.7 | 203.7 m | 0 % | 68 % | 0 % | 76 % | 180.4 | 95.3 km/h |
+| Vikersund (K200/HS240) | 1.0 | 235.0 m | 0 % | 100 % | 0 % | 100 % | 219.7 | 95.2 km/h |
+| Oberstdorf, letalnica (K200/HS235) | 0.3 | 157.3 m | 2 % | 22 % | 0 % | 58 % | 123.1 | 100.0 km/h |
+| Oberstdorf, letalnica (K200/HS235) | 0.7 | 199.6 m | 0 % | 56 % | 0 % | 80 % | 175.8 | 100.0 km/h |
+| Oberstdorf, letalnica (K200/HS235) | 1.0 | 232.5 m | 0 % | 100 % | 0 % | 100 % | 216.9 | 100.0 km/h |
 
 Vse vrstice izpolnijo cilje 1. faze (test »cilji uravnoteženja«). Z naključnim vetrom (`--wind`) so prave skakalnice strožje od
 izmišljenih: najboljši bot (1,0) pade v 24–50 % skokov na velikih (Orlova 20 %) in ~43 % na letalnicah (Orlovo gnezdo 54 %) —
@@ -607,26 +608,31 @@ kariera se ob prvem zagonu sama preseli), vsaka sprememba gre na strežnik z zam
 Zaenkrat samo Reflektor (poskus, po zgledu DSJ 4). Vse je v `render/tv-slog.js`; brez ključa se skakalnica izriše kot prej.
 - `world.js` s ključem zamenja zaletišče, oznake, ograje, panoje in smreke; svetloba žarometov pada z razdaljo (`svetloba()`, v barvah tal in dreves).
 - Zraven sodijo temno nebo in megla, `mountains: 0`, `phoneLights: 0` in sonce kot žaromet (`sky.sun` visoko, `sunIntensity` ~2).
+- **Zaletna rampa** (`render/rampa.js`): betonsko korito, hodnika s stopnicami, mrežasta ograja s svetlim ročajem, paličen nosilec, stolpi s križnimi vezmi, startna hala z dvigalom.
 - Kamere so enake kot na drugih skakalnicah (odločitev uporabnika, 2. 1. 2027: »TV od strani« ne preskakuje med kadri).
 - V temi ni vplivov na fiziko, zato rekordi in posnetki ostanejo veljavni.
 
-## Fizika 8 po zgledu DSJ 4 (paramsVersion 8)
+## Fizika 9 po zgledu DSJ 4 (paramsVersion 9)
 Meritve iz posnetkov DSJ 4 in seznam razlik: [DSJ4-ANALIZA.md](DSJ4-ANALIZA.md).
 
 Velja pred starejšimi opisi odriva in leta zgoraj (`takeoff.pitch0`, samodejni letalni položaj). Konstante DSJ 4 niso javne; model je
 narejen po opisih igralcev in avtorja na forumu Mediamond in uglašen z boti.
 
-- **Odriv:** noge se iztegujejo `takeoff.lead` = 0,08 s, zato je najboljši pritisk toliko pred robom; z mize gre skakalec šele na robu.
+- **Odriv:** noge se iztegujejo `takeoff.lead` = 0,16 s (f8: 0,08), zato je najboljši pritisk toliko pred robom; z mize gre skakalec šele na robu.
   Zamik med gumboma nad 25 ms (`syncFree`) odriv oslabi (do 10 %) in skakalca zaziba (`s.roll`), kar jemlje vzgon.
 - **Odriv kjerkoli:** pritisk sredi zaleta skakalca dvigne s smučine (`s.hop`); ko pade nazaj, je padec (`fallen: 'inrun'`) in zdrsi po
   skakalnici čez mizo (`inrun.fallMu`). Do ~0,6 s pred robom je čez rob še v zraku: veljaven, a slab skok. Prvih 0,25 s po štartu ne šteje.
 - **Padec:** skakalec po udarcu drsi (`s.slid`, trenje `fallMu`) na hrbtu in boku, po prevračanju naprej na trebuhu; obračanje, nagib in poskakovanje
   so le izris (`render/jumper.js`), izračunani iz prevožene poti, zato je replay enak. V zraku se prevrača z največ ~3 rad/s.
-- **Po odrivu:** telo (`s.lean`) in smuči (`s.pitch`) sta ločena. Telo je iztegnjeno in se vrti naprej, smuči ostanejo vzporedne z mizo in
-  se dvignejo k telesu šele po ~0,3–0,7 s, ko dobijo zrak pod sebe (`ankle*`, `skiAir`).
+- **Po odrivu:** telo (`s.lean`) in smuči (`s.pitch`) sta ločena. Telo je iztegnjeno in se vrti naprej, konice smuči pa sunejo
+  navzgor (vrh ~30° po 0,35 s) in se v pol sekunde umirijo (`ankle*`, `skiAir`).
 - **Let:** vnos je nagib telesa. Smer leta se obrne navzdol za ~30°, telo ji samo sledi le delno (`body.follow` 0,55), ostalo doda igralec.
   Zrak telo potiska stran od ravnotežja; mišice imajo omejen navor (`maxTorque`), zato prevelik nagib konča s prevračanjem.
   `s.alpha` je povprečje napadnih kotov smuči in telesa (telo minus `bodySki`), vzgon in upor se seštejeta po deležu `aero.skiShare`.
-- **Rekordi:** lestvice `rekord:<id>:f8` in osebni rekordi `skoki:best:<uid>:<id>-f8`; stari ostanejo shranjeni, a se ne prikazujejo.
-  Posnetki na strežniku (`skoki_ghosts`) imajo ključ `<id>-f8` (blok FIZIKA v `skoki.sql`, požene se pred objavo).
-- Skakalnicam je bilo treba popraviti `liftScale`/`pushScale` le na letalnicah, v Innsbrucku, na Zajčku in na Luni.
+- **Drža v letu (samo izris, `render/jumper.js`):** V-položaj 38° z razmaknjenimi repi, iztegnjene noge, glava pri konicah. Kot smuči iz simulacije (+20° … −10°)
+  izris stisne na približno +10° … −3° (`MIR_KOT`, `MIR_DEL`), pred pristankom se popravek izteče. Daljave in zapisi skokov se zato ne spremenijo.
+- **Hitrost leta:** upor je manjši (`dragScale` 0,8), zalet hitrejši (`cdaCrouch` 0,2), vzgon pa usklajen, da daljave ostanejo enake; let je ~5 % krajši.
+- **Pristanek:** ob kliku se vzravna telo, smuči se položijo šele `landing.skiDrop` = 0,2 s pred stikom. Izris: globok počep, telemark ~2 s, nato plug.
+- **Rekordi:** lestvice `rekord:<id>:f9` in osebni rekordi `skoki:best:<uid>:<id>-f9`; stari ostanejo shranjeni, a se ne prikazujejo.
+  Posnetki na strežniku (`skoki_ghosts`) imajo ključ `<id>-f9` (blok FIZIKA v `skoki.sql`, požene se pred objavo).
+- Ob fiziki 9 so `liftScale`, `gateFactor` in privzeta mesta na Planici (letalnica), Kulmu in v Vikersundu na novo uglašeni (`TUNE` v `tools/skoki-real-hills.mjs`).

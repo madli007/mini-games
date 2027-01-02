@@ -60,6 +60,8 @@ export class Input {
       this._bump();
       this.onAction?.('press');
     });
+    // kolesce = oddaljenost kamere (štejejo le poteze nad igralno površino, stran se ne premika)
+    (s.closest('section') || s).addEventListener('wheel', e => { if (e.target.closest?.('button, input, select, .mg-modal')) return; e.preventDefault(); this.onZoom?.(Math.sign(e.deltaY)); }, { passive: false });
     window.addEventListener('mouseup', e => { if (e.button === 0) this.left = false; else if (e.button === 2) this.right = false; });
     window.addEventListener('pointermove', e => {
       if (e.pointerType === 'touch') return this._touchMove(e);

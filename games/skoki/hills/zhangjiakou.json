@@ -11,7 +11,7 @@
     "head": 10.86,
     "tail": 13.14
   },
-  "gateFactor": 3.4,
+  "gateFactor": 3.5,
   "gates": {
     "count": 42,
     "default": 24,

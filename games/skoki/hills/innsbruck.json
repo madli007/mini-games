@@ -11,7 +11,7 @@
     "head": 10.25,
     "tail": 12.4
   },
-  "gateFactor": 5.4,
+  "gateFactor": 5.7,
   "gates": {
     "count": 34,
     "default": 5,
@@ -98,6 +98,6 @@
   },
   "desc": "Skakalnica nad mestom: iztek se konča tik nad strehami. Kratko doskočišče, HS je blizu — pristani pravočasno.",
   "physics": {
-    "liftScale": 1.21
+    "liftScale": 1.235
   }
 }

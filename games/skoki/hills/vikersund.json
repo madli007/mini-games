@@ -11,10 +11,10 @@
     "head": 13.34,
     "tail": 16.14
   },
-  "gateFactor": 8.4,
+  "gateFactor": 13.4,
   "gates": {
     "count": 42,
-    "default": 11,
+    "default": 8,
     "spacing": 0.85
   },
   "inrun": {
@@ -98,6 +98,6 @@
   },
   "desc": "Letalnica nad jezerom, prva z reflektorji. Strm zalet, strmo doskočišče — najdaljši poleti sezone.",
   "physics": {
-    "liftScale": 1.16
+    "liftScale": 1.19
   }
 }

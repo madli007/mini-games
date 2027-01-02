@@ -98,6 +98,6 @@
   },
   "desc": "Srednja skakalnica v dolini pod strmimi stenami. Krajši zalet, nizek let — dobra za začetek na pravih profilih.",
   "physics": {
-    "liftScale": 1.12
+    "liftScale": 1.15
   }
 }

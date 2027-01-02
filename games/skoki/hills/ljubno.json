@@ -11,7 +11,7 @@
     "head": 6.64,
     "tail": 8.03
   },
-  "gateFactor": 2.9,
+  "gateFactor": 3,
   "gates": {
     "count": 28,
     "default": 23,
@@ -97,6 +97,6 @@
   },
   "desc": "Domača srednja skakalnica v zeleni dolini ob reki. Kratek zalet, glasna domača publika.",
   "physics": {
-    "liftScale": 0.98
+    "liftScale": 0.99
   }
 }

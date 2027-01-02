@@ -1,5 +1,10 @@
 # PROGRESS — MINI GAMES hub
 
+**2. 1. 2027 – Skoki: fizika 9 (smučke, izteg nog, hitrost leta, pristanek po DSJ 4).** Konice po odrivu sunejo navzgor, najboljši pritisk je 0,16 s pred robom,
+let je ~5 % hitrejši pri enakih daljavah, pristanek s počepom, daljšim telemarkom in plugom. Nove lestvice `f9`. Merilnik nagiba je odstranjen, na Reflektorju so spet vidne številke zaletnih mest in cele metrske številke.
+Drža v letu (V-položaj, skoraj vodoravne smuči, samo izris), kamera dlje in zoom s kolescem, nova zaletna rampa Reflektorja (`render/rampa.js`).
+**Pred objavo** je treba na živi bazi pognati blok FIZIKA iz `supabase/games/skoki.sql` (vrstice `<id>-f9`).
+
 **2. 1. 2027 – Skoki: Reflektor v slogu nočnega TV prenosa (poskus).** Svetlo zaletišče, oznake iz vejic, robna deska s številkami, temne smreke
 (`render/tv-slog.js`, `theme.slog: "tv"`). Meritve posnetkov DSJ 4 in načrt: [DSJ4-ANALIZA.md](games/skoki/DSJ4-ANALIZA.md).
 

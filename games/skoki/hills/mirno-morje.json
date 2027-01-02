@@ -11,7 +11,7 @@
     "head": 13.18,
     "tail": 15.95
   },
-  "gateFactor": 3.6,
+  "gateFactor": 3.5,
   "gates": {
     "count": 24,
     "default": 12,
@@ -38,7 +38,7 @@
     "gravity": 1.62,
     "noAir": true,
     "takeoffWindow": 0.6,
-    "pushScale": 0.985
+    "pushScale": 0.96
   },
   "unlock": {
     "size": "letalnica",

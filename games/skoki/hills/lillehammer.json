@@ -11,7 +11,7 @@
     "head": 10.62,
     "tail": 12.85
   },
-  "gateFactor": 4,
+  "gateFactor": 4.2,
   "gates": {
     "count": 32,
     "default": 26,
@@ -98,6 +98,6 @@
   },
   "desc": "Odprtje sezone nad mestom in jezerom. Položnejši zalet (34°), nizko novembrsko sonce, mraz.",
   "physics": {
-    "liftScale": 0.98
+    "liftScale": 0.97
   }
 }

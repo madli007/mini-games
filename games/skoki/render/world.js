@@ -13,7 +13,8 @@ import { snezniMaterial, ratrak, stareSledi } from './sneg.js';
 import { buildGore } from './gore.js';
 import { buildPublika } from './publika.js';
 import { buildObjekti, buildMesto, hiska } from './objekti.js';
-import { svetloba, buildSmreke, buildZalet, buildOznake, tablaMesta } from './tv-slog.js';
+import { svetloba, buildSmreke, buildOznake } from './tv-slog.js';
+import { buildRampa, tablaMesta } from './rampa.js';
 
 const V3 = THREE.Vector3;
 export const WAVE = { uTime: { value: 0 }, uCheer: { value: 0 } };
@@ -285,7 +286,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
     const tg = ribbon(inPts.map(p => ({ ...p, y: p.y + 0.01 })), () => 0.75);
     const trackM = new THREE.MeshStandardMaterial({ color: '#f2f6fb', map: tex, roughness: 0.55, metalness: 0.0, envMapIntensity: 0.5 });
     const track = new THREE.Mesh(tg, trackM); track.receiveShadow = true; group.add(track);
-    if (TV) group.add(buildZalet(hill, inPts, terrainAt));
+    if (TV) group.add(buildRampa(hill, inPts, terrainAt, q));
     // krov: zaprt kvader (zgoraj, ob straneh, spodaj) vzdolž zaleta
     if (!TV) {
       const W = 2.4, Dp = 0.6, pos = [], idx = [];
@@ -357,13 +358,13 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
     }
     // greda in štartna hiška na vrhu
     const top = hill.top;
-    group.add(hiska(top, !T.spring && !T.terrain));
+    if (!TV) group.add(hiska(top, !T.spring && !T.terrain));
     // drog z zastavo nad štartno hiško: država prave skakalnice, Luna (brez vetra: na prečki, ne plapola), sicer MINI GAMES
     {
       const moon = !!hill.def.physics?.noAir;
       const code = moon ? 'MOON' : hill.def.real?.country || 'MG';
       const FW = 4.2, FH = 2.8, PH = 9;
-      const px = top.x - 3.6, py = top.y + 3.3, pz = -2.6;
+      const px = top.x - 3.6, py = top.y + (TV ? 7.3 : 3.3), pz = -2.6;
       const poleM = new THREE.MeshStandardMaterial({ color: '#d9dde3', metalness: 0.8, roughness: 0.35 });
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, PH, 8), poleM);
       pole.position.set(px, py + PH / 2, pz); pole.castShadow = true; group.add(pole);
@@ -408,7 +409,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
     for (let gi = 1; gi <= hill.def.gates.count; gi++) {
       const p = hill.inrunAt(hill.gateD(gi));
       const m = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.26), new THREE.MeshBasicMaterial({ map: label(String(gi), { color: '#ffffff', bg: '#2b3140', w: 96, h: 64, font: 'bold 46px system-ui, sans-serif' }), toneMapped: false, side: THREE.DoubleSide }));
-      m.position.set(p.x, p.y + (TV ? 0.34 : 0.72), TV ? -2.05 : -1.17);
+      m.position.set(p.x, p.y + (TV ? 1.12 : 0.72), TV ? -3.14 : -1.17);
       m.userData.base = m.material;
       m.userData.active = new THREE.MeshBasicMaterial({ map: label(String(gi), { color: '#14141e', bg: '#ffd23f', w: 96, h: 64, font: 'bold 46px system-ui, sans-serif' }), toneMapped: false, side: THREE.DoubleSide });
       group.add(m); markers.push(m);
@@ -426,7 +427,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
   const setGate = g => {
     const p = hill.inrunAt(hill.gateD(g) + 0.45);   // prečka je za skakalcem (višje po zaletu)
     gateBar.position.set(p.x, p.y, 0); gateBar.rotation.set(0, 0, -p.theta);
-    markers.forEach((m, i) => { m.material = i === g - 1 ? m.userData.active : m.userData.base; if (TV) m.visible = i === g - 1; });
+    markers.forEach((m, i) => { m.material = i === g - 1 ? m.userData.active : m.userData.base; });
   };
 
   /* ---------------- iztečišče: ograja in reklamni panoji */

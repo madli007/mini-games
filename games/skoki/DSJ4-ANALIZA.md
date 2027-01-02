@@ -4,6 +4,7 @@ Izhodišče za videz, kamero in fiziko Skokov. Posnetki:
 - [Loty, HS210, nočna](https://youtu.be/lunL2OeOjac?t=125) (2:05–4:05): **vzor za grafiko**
 - [Planica 2005, 244 m s padcem](https://www.youtube.com/watch?v=o6-xqHqWXoU)
 - [Kulm, 219 m](https://www.youtube.com/watch?v=-CXB1D8SN58) (posnet skoraj s strani, najboljši za kote)
+- [Kubikal, velika skakalnica v mraku](https://youtu.be/STedNF2wBgA?t=103) (1:43–2:43): **pristanek**
 
 Koti DSJ 4 so ocenjeni s slike (± nekaj stopinj), naši so iz simulacije z botom 1,0 brez vetra (paramsVersion 8, Kulm).
 Predvajanje v posnetkih morda ni povsem v realnem času.
@@ -26,6 +27,20 @@ Predvajanje v posnetkih morda ni povsem v realnem času.
   torej 5–9 % počasneje. Hitrost na mizi: HS210 102,5 km/h, pri nas 99 km/h.
 - **Konec leta:** smučke v DSJ 4 ostanejo približno vodoravne, pri nas gredo do −9° (manj zanesljivo, kamera gleda od zgoraj).
 - **Pristanek:** telo se vzravna ~0,2 s pred stikom, smučke se šele tik pred tlemi poravnajo s pobočjem, nato počep.
+
+### Pristanek po sličicah (posnetek Kubikal)
+
+| Čas glede na stik | DSJ 4 |
+|---|---|
+| do −0,15 s | polna letalna drža, smučke v V |
+| −0,1 … 0 s | noge narazen, roke se razpirajo, smučke se hitro položijo na sneg |
+| +0,1 s | najgloblji počep, oblak snega za smučmi |
+| +0,2 … 2 s | telemark, roke široko vstran, snežna sled |
+| 2–2,5 s | zravnava, roke ob telo |
+| od ~3 s | plug do ustavitve |
+
+Na tem posnetku se potrdijo tudi izteg nog (~0,2 s) in konice smučk navzgor (vrh ~0,3 s po robu, umirjeno po 0,8 s).
+**Narejeno v fiziki 9:** smučke, izteg nog, hitrost leta in pristanek. Zgornja tabela kaže staro stanje (f8).
 
 ## Grafika (nočni posnetek)
 
@@ -50,4 +65,4 @@ Skakalec je ves čas skoraj na istem mestu slike (sredina, malo nad polovico), s
 
 1. Grafika na Reflektorju (`theme.slog: "tv"`, `render/tv-slog.js`), po potrditvi še druge skakalnice. Rekordi ostanejo.
 2. TV napisi.
-3. Smučke, izteg nog in hitrost leta: spremeni skoke, zato paramsVersion 9 in lestvice f9.
+3. ✅ Smučke, izteg nog, hitrost leta in pristanek: spremeni skoke, zato paramsVersion 9 in lestvice f9.

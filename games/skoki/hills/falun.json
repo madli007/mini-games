@@ -11,7 +11,7 @@
     "head": 10.25,
     "tail": 12.4
   },
-  "gateFactor": 2.5,
+  "gateFactor": 2.6,
   "gates": {
     "count": 50,
     "default": 43,
@@ -100,6 +100,6 @@
   },
   "desc": "Prizorišče svetovnega prvenstva 2027. Velika skakalnica nad gozdovi Dalarne, večer pod reflektorji.",
   "physics": {
-    "liftScale": 0.98
+    "liftScale": 0.99
   }
 }

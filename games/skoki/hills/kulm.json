@@ -11,10 +11,10 @@
     "head": 13.34,
     "tail": 16.14
   },
-  "gateFactor": 4,
+  "gateFactor": 5.6,
   "gates": {
     "count": 45,
-    "default": 32,
+    "default": 27,
     "spacing": 0.66
   },
   "inrun": {
@@ -97,6 +97,6 @@
   },
   "desc": "Letalnica, ki sledi naravnemu pobočju: doskočišče je bolj zavito, grbina dvigne let visoko nad sneg.",
   "physics": {
-    "liftScale": 1.085
+    "liftScale": 1.11
   }
 }

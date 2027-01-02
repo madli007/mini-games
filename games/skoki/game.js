@@ -54,15 +54,15 @@ const unlock = k => { if (unlocked.has(k)) return; unlocked.add(k); return hub.u
 const hillOpen = id => { const h = hillOf(id); return !!h && isOpen(h.def, unlocked); };
 
 /* ------------------------------------------------------------ nastavitve in statistika */
-const DEF_SETTINGS = { quality: 'auto', sound: true, music: true, post: true, fps: false, tilt: false, wind: 'random', windSpeed: 1, ghostMine: true, cam: 'tv', sens: 1 };
+const DEF_SETTINGS = { quality: 'auto', sound: true, music: true, post: true, fps: false, tilt: false, wind: 'random', windSpeed: 1, ghostMine: true, cam: 'tv', sens: 1, zoom: 1 };
 const settings = { ...DEF_SETTINGS, ...S.load('skoki:settings', {}) };
 settings.quality = staraKakovost(settings.quality);
 const saveSettings = () => S.save('skoki:settings', settings);
 const stats = S.load('skoki:stats', { jumps: 0, falls: 0, overK: {}, hints: 0 });
 const saveStats = () => S.save('skoki:stats', stats);
 // lokalni najboljši skok (ghost) na skakalnico — vezan na profil, da si ga dva profila v istem brskalniku ne delita
-// fizika 8 (po zgledu DSJ 4) ima svoje rekorde in lestvice; stari ostanejo shranjeni pod starimi ključi
-const FIZIKA = 'f8';
+// fizika 9 (po zgledu DSJ 4) ima svoje rekorde in lestvice; stari ostanejo shranjeni pod starimi ključi
+const FIZIKA = 'f9';
 const bestKey = id => 'skoki:best:' + (hub.userId || 'anon') + ':' + id + '-' + FIZIKA;
 // šteje le »Rekord skakalnice« (trening ne postavlja rekordov); rekord iz starejše fizike ostane (daljava velja), ghost pa se
 // predvaja le, če je iz iste verzije fizike (prepGhosts preveri pv)
@@ -299,6 +299,7 @@ function renderMenu() {
         <div class="sk-panel ${menuTab === 'pomoc' ? '' : 'mg-hidden'}" data-panel="pomoc">${helpHtml()}</div>
         <div class="sk-panel ${menuTab === 'nastavitve' ? '' : 'mg-hidden'}" data-panel="nastavitve">
           <div class="sk-row"><label>Kamera <select class="mg-select" id="selCam">${CAMERAS.map(([id, name]) => `<option value="${id}" ${camId() === id ? 'selected' : ''}>${name}</option>`).join('')}</select></label></div>
+          <div class="sk-row"><label>Oddaljenost kamere <input type="range" id="sZoom" min="0.6" max="2.2" step="0.1" value="${settings.zoom}"> <b id="sZoomV">${fmt1(settings.zoom)}×</b></label></div>
           <div class="sk-row"><label>Občutljivost nagiba <input type="range" id="sSens" min="0.4" max="2" step="0.1" value="${settings.sens}"> <b id="sSensV">${fmt1(settings.sens)}×</b></label></div>
           <div class="sk-row"><label>Kakovost <select class="mg-select" id="selQ">
             <option value="auto" ${settings.quality === 'auto' ? 'selected' : ''}>Samodejno (${QUALITY[autoQuality()].name.toLowerCase()})</option>
@@ -342,6 +343,7 @@ function renderMenu() {
   $('#btnTrain').onclick = () => { audio.unlock(); startSession(H.id, 'train'); };
   $('#btnRecord').onclick = () => { audio.unlock(); startSession(H.id, 'record'); };
   $('#selCam').onchange = e => setCamera(e.target.value, false);
+  $('#sZoom').oninput = e => { setZoom(+e.target.value, false); $('#sZoomV').textContent = fmt1(settings.zoom) + '×'; };
   $('#sSens').oninput = e => { settings.sens = +e.target.value; $('#sSensV').textContent = fmt1(settings.sens) + '×'; if (input) input.sens = settings.sens; saveSettings(); };
   $('#selQ').onchange = e => { settings.quality = e.target.value; saveSettings(); };
   $('#sSound').onchange = e => { settings.sound = e.target.checked; saveSettings(); audio.setMuted(!settings.sound); };
@@ -433,9 +435,9 @@ function helpHtml() {
   return `<dl class="sk-help">
     <dt>1. Zalet</dt><dd>${IS_TOUCH ? 'Tapni' : 'Klikni'} za štart — skakalec se sam spusti v nizko držo.</dd>
     <dt>2. Odriv</dt><dd><b>${IS_TOUCH ? 'Dva prsta hkrati' : 'Levi + desni gumb hkrati'}</b> tik pred koncem mize: noge se iztegujejo ~0,1 s. ✨ = popoln odriv (±35 ms), dober do ±90 ms. Če pritiska nista hkratna, je odriv šibkejši in skakalca zaziba.</dd>
-    <dt>3. Let</dt><dd>Po odrivu se telo nagne naprej, smuči pa se dvignejo šele, ko dobijo zrak pod sebe. ${IS_TOUCH ? 'Prst vleci' : 'Miško vleci'} počasi in enakomerno <b>dol</b> (naprej) ves let: brez tega se skakalec vzravna in zavira. Drži črtico na merilniku v zelenem oknu, smuči naj bodo na začetku malo nad vodoravno. Prehiter ali prevelik nagib naprej = zrak pritisne na smuči od zgoraj in skakalca prevrne.</dd>
+    <dt>3. Let</dt><dd>Po odrivu se telo nagne naprej, smuči pa se dvignejo šele, ko dobijo zrak pod sebe. ${IS_TOUCH ? 'Prst vleci' : 'Miško vleci'} počasi in enakomerno <b>dol</b> (naprej) ves let: brez tega se skakalec vzravna in zavira. Glej smuči: po odrivu se umirijo malo nad vodoravno, telo naj leži tik nad njimi. Prehiter ali prevelik nagib naprej = zrak pritisne na smuči od zgoraj in skakalca prevrne.</dd>
     <dt>4. Pristanek</dt><dd><b>${IS_TOUCH ? 'En tap' : 'En gumb'}</b> tik pred tlemi = telemark (več točk), ${IS_TOUCH ? 'dva prsta' : 'oba gumba'} = pristanek na obe nogi (varneje). Brez klika ali prepozno = padec.</dd>
-    <dt>Tipke</dt><dd>Skok se upravlja samo z miško. <span class="mg-kbd">C</span> ali <span class="mg-kbd">1</span>–<span class="mg-kbd">6</span> kamera · <span class="mg-kbd">R</span> nov skok · <span class="mg-kbd">Enter</span> replay · <span class="mg-kbd">Esc</span>/<span class="mg-kbd">P</span> pavza</dd>
+    <dt>Tipke</dt><dd>Skok se upravlja samo z miško. Kolesce: kamera bliže ali dlje. <span class="mg-kbd">C</span> ali <span class="mg-kbd">1</span>–<span class="mg-kbd">6</span> kamera · <span class="mg-kbd">R</span> nov skok · <span class="mg-kbd">Enter</span> replay · <span class="mg-kbd">Esc</span>/<span class="mg-kbd">P</span> pavza</dd>
     <dt>Točke</dt><dd>60 točk na K-točki ± vrednost metra, slog 5 sodnikov (najvišja in najnižja se ne štejeta), kompenzacija vetra in zaletnega mesta.</dd></dl>`;
 }
 
@@ -470,6 +472,7 @@ function getInput() {
     input = new Input($('#cv'));
     input.onAction = onAction;
     input.sens = settings.sens;
+    input.onZoom = d => setZoom(settings.zoom + d * 0.1);
   }
   return input;
 }
@@ -482,6 +485,7 @@ function ensureRenderer() {
     return renderer;
   }
   renderer = new Renderer($('#cv'), { quality: wantedQuality(), reduced: reducedMotion(), post: settings.post, obZnizanju: k => ui.toast('Kakovost znižana: ' + QUALITY[k].name, { icon: '⚙️' }) });
+  renderer.zoomU = settings.zoom;
   window.addEventListener('resize', () => renderer.resize());
   return renderer;
 }
@@ -634,7 +638,6 @@ function newJump() {
   $('#big').classList.add('mg-hidden');
   $('#comment').classList.add('mg-hidden');
   hideFlash();
-  $('#lean').classList.add('mg-hidden');
   $('#replayBar').classList.add('mg-hidden');
   if (G.record) $('#hudMode').textContent = `Rekord skakalnice · skok ${G.record.tries.length + 1}/3`;
   if (G.mode === 'daily' && !X) $('#hudMode').textContent = dailyHud();
@@ -654,6 +657,12 @@ const camId = () => CAMERAS.some(([id]) => id === settings.cam) ? settings.cam :
 function setCamera(id, show = true) {
   settings.cam = id; saveSettings();
   if (show) flash('🎥 ' + CAMERAS.find(c => c[0] === id)[1]);
+}
+/** Oddaljenost kamere (kolesce, nastavitve): 0,6 = bliže … 2,2 = dlje. */
+function setZoom(z, show = true) {
+  settings.zoom = Math.round(Math.max(0.6, Math.min(2.2, z)) * 20) / 20; saveSettings();
+  if (renderer) renderer.zoomU = settings.zoom;
+  if (show) flash('🔍 ' + Math.round(100 / settings.zoom) + ' %');
 }
 const nextCamera = () => setCamera(CAMERAS[(CAMERAS.findIndex(c => c[0] === camId()) + 1) % CAMERAS.length][0]);
 
@@ -857,16 +866,6 @@ function updateHud(v) {
     $('#wbVal').textContent = sign(wq);
   }
   if (s.phase === 'inrun' && G.state === 'jump') $('#barSpeed').textContent = fmt1(s.v * 3.6) + ' km/h';
-  // merilnik nagiba
-  const inAir = s.phase === 'air' && s.takeoff && !s.prep && !s.fallen;
-  $('#lean').classList.toggle('mg-hidden', !inAir);
-  if (inAir) {
-    const pos = a => Math.max(0, Math.min(100, (80 - a) / 90 * 100));
-    $('#leanCur').style.top = pos(v.alpha) + '%';
-    $('#leanTgt').style.top = pos(s.target - s.gamma * 180 / Math.PI) + '%';
-    const w0 = pos(BOT_ALPHA + 6), w1 = pos(BOT_ALPHA - 6);
-    $('#leanWin').style.top = w0 + '%'; $('#leanWin').style.height = (w1 - w0) + '%';
-  }
   // namigi za prvi skok
   if (G.hintsOn && G.state === 'jump' && !G.bot) {
     let h = '', go = false;
@@ -1281,7 +1280,6 @@ function startReplay(hist = G.lastJump?.hist) {
   $('#replayBar').classList.remove('mg-hidden');
   const r = $('#replayPos'); r.max = String(hist.length - 1); r.value = '0';
   $('#big').classList.add('mg-hidden');
-  $('#lean').classList.add('mg-hidden');
   hint('');
 }
 function stopReplay() {

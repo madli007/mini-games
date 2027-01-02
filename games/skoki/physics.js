@@ -9,8 +9,8 @@
             takeoff.lead sekund, zato je najboljši pritisk toliko pred robom; z mize gre skakalec šele na robu.
             Odriv je mogoč kjerkoli v zaletu: kdor skoči prezgodaj, pade nazaj na smučino in se zdrsi po skakalnici (fallen 'inrun').
             Gumba z zamikom (btn 1, nato 2) = neuravnotežen odriv (šibkejši, zibanje v levo in desno).
-     let (fizika 8, po zgledu DSJ 4): telo in smuči sta ločena. s.lean = nagib telesa (gležnji → glava), s.pitch = smuči.
-            Po odrivu se telo vrti naprej, smuči visijo in se dvignejo šele, ko dobijo zrak pod sebe. pitch = nagib telesa
+     let (fizika 9, po zgledu DSJ 4): telo in smuči sta ločena. s.lean = nagib telesa (gležnji → glava), s.pitch = smuči.
+            Po odrivu se telo vrti naprej, konice smuči sunejo navzgor (vrh ~0,35 s) in se umirijo. pitch = nagib telesa
             (+ = nazaj, − = naprej). Smer leta se med letom obrača navzdol, telo pa ji samo sledi le delno (body.follow),
             zato mora igralec ves let počasi dodajati nagib naprej. Preveč naprej = zrak pritisne na smuči od zgoraj
             in skakalca prevrne; premalo = vzravna se in zavira.
@@ -257,7 +257,10 @@ export function createJump({ hill, P, gate, wind, record = 0, mods = null }) {
       s.skiOm = s.omega;
     } else if (s.prep) {
       // priprava na pristanek: smuči se poravnajo s pobočjem (omejena hitrost vrtenja), telo se vzravna
-      s.skiOm = clamp((-gr.theta + L.prepPitch * DEG - s.pitch) / 0.06, -L.prepRate, L.prepRate);
+      // (fizika 9) smuči ostanejo v letalni drži do skiDrop sekund pred stikom, nato se hitro položijo na sneg
+      const ttc = s.vn > 0.1 ? s.hag / s.vn : 9;
+      if (ttc < L.skiDrop || s.prep.drop) { s.prep.drop = true; s.skiOm = clamp((-gr.theta + L.prepPitch * DEG - s.pitch) / 0.04, -L.skiRate, L.skiRate); }
+      else s.skiOm *= 0.9;
       s.omega = clamp((-gr.theta + L.prepLean * DEG - s.lean) / 0.12, -L.prepRate, L.prepRate);
     } else if (s.takeoff) {
       const hold = lerp(B.holdStart, 1, clamp(air / B.holdTime, 0, 1));   // takoj po odrivu telo nosi še vrtenje odriva

@@ -11,7 +11,7 @@
     "head": 1.3,
     "tail": 1.57
   },
-  "gateFactor": 2.8,
+  "gateFactor": 2.7,
   "gates": {
     "count": 12,
     "default": 6,
@@ -88,7 +88,7 @@
   },
   "desc": "Otroška skakalnica za šalo in prve korake. Publiko sestavljajo plišasti medvedki in zajčki.",
   "physics": {
-    "pushScale": 0.95,
+    "pushScale": 0.925,
     "takeoffWindow": 2
   }
 }

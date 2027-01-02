@@ -11,7 +11,7 @@
     "head": 10.86,
     "tail": 13.14
   },
-  "gateFactor": 2.6,
+  "gateFactor": 2.7,
   "gates": {
     "count": 44,
     "default": 31,
@@ -97,6 +97,6 @@
   },
   "desc": "Velika skakalnica sredi temnega gozda. Strmo doskočišče (38° v P), megla rada leže na smreke.",
   "physics": {
-    "liftScale": 0.98
+    "liftScale": 0.975
   }
 }

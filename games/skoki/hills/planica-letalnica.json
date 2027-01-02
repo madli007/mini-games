@@ -11,10 +11,10 @@
     "head": 13.34,
     "tail": 16.14
   },
-  "gateFactor": 7.2,
+  "gateFactor": 9.9,
   "gates": {
     "count": 30,
-    "default": 17,
+    "default": 14,
     "spacing": 0.97
   },
   "inrun": {
@@ -99,6 +99,6 @@
   },
   "desc": "Letalnica v dolini pod stenami: finale pokala. Dolgo, ravno jadranje nad doskočiščem, ki se položi šele daleč spodaj.",
   "physics": {
-    "liftScale": 1.125
+    "liftScale": 1.145
   }
 }

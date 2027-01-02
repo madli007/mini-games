@@ -12,7 +12,7 @@ import { quantPitch, STEP } from './physics.js';
 export const BOT_ALPHA = 29;
 
 /** Najboljši pritisk je toliko s pred robom mize (enako kot takeoff.lead v physics-params.json). */
-export const TAKEOFF_LEAD = 0.08;
+export const TAKEOFF_LEAD = 0.16;
 
 /**
  * @param {{skill:number, seed:number, alpha?:number}} o

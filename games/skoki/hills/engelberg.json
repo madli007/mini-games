@@ -11,7 +11,7 @@
     "head": 10.86,
     "tail": 13.14
   },
-  "gateFactor": 5.4,
+  "gateFactor": 5.7,
   "gates": {
     "count": 32,
     "default": 16,
@@ -97,6 +97,6 @@
   },
   "desc": "Velika skakalnica pod ledeniki, tik pred prazniki. Sneži, gore so na dosegu roke.",
   "physics": {
-    "liftScale": 1.08
+    "liftScale": 1.09
   }
 }

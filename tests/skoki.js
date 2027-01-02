@@ -166,14 +166,15 @@ export function skokiTests(test, { eq, ok }) {
       ok(r.landing.type === 'tele' && r.dist > lo && r.dist < hi, `${d2.id}: brez popravka ${r.dist} m ${r.landing.type} (pričakovano ${lo.toFixed(0)}–${hi} m)`);
     }
   });
-  test('skoki: fizika 8 — smuči se dvignejo za telesom, sunkovit nagib prevrne, zamik gumbov oslabi odriv', ctx => {
+  test('skoki: fizika 9 — konice smuči po odrivu sunejo navzgor in se umirijo, sunkovit nagib prevrne, zamik gumbov oslabi odriv', ctx => {
     const P = ctx.skokiParams, { def, hill } = hillOf(ctx, 'orlova');
     eq(BOT.TAKEOFF_LEAD, P.takeoff.lead, 'bot in parametri: isti trenutek odriva');
     const good = s => s.gamma / D.DEG + BOT.BOT_ALPHA;
     const J = PH.createJump({ hill, P, gate: def.gates.default, wind: { mode: 'off' } }), inp = scripted({ pitch: good }), at = {};
-    while (!J.done) { J.step(inp(J.s)); const s = J.s, n = s.takeoff && s.phase === 'air' ? s.tick - s.takeoff.tick : -1; if ([2, 24, 90].includes(n)) at[n] = { ski: s.pitch / D.DEG, lean: s.lean / D.DEG }; }
+    while (!J.done) { J.step(inp(J.s)); const s = J.s, n = s.takeoff && s.phase === 'air' ? s.tick - s.takeoff.tick : -1; if ([2, 24, 42, 90].includes(n)) at[n] = { ski: s.pitch / D.DEG, lean: s.lean / D.DEG }; }
     ok(at[2].ski < -8 && at[2].lean > 50, 'ob odrivu: smuči vzporedno z mizo, telo pokonci');
-    ok(at[24].ski < 0 && at[24].lean < at[2].lean - 8, 'po 0,2 s: telo že gre naprej, smuči še visijo');
+    ok(at[24].ski > 0 && at[24].lean < at[2].lean - 8, 'po 0,2 s: telo že gre naprej, smuči se dvigajo');
+    ok(at[42].ski > 20 && at[42].ski < 42 && at[42].ski > at[90].ski + 8, 'po 0,35 s: konice visoko, nato se umirijo ' + at[42].ski.toFixed(1));
     ok(at[90].ski > 5 && at[90].ski < 25, 'po 0,75 s: smuči malo nad vodoravno ' + at[90].ski.toFixed(1));
     const run = pitch => PH.simulate({ hill, P, gate: def.gates.default, wind: { mode: 'off' }, input: (s => { const f = scripted({}); return x => ({ ...f(x), pitch: x.takeoff ? pitch((x.tick - x.takeoff.tick) * PH.STEP) : 0 }); })() }).s;
     ok(run(() => -45).fallen === 'nose', 'takoj močno naprej: prevračanje');
@@ -333,8 +334,8 @@ export function skokiTests(test, { eq, ok }) {
     for (const def of ctx.skokiHills) ok(sql.includes(`('${def.id}', ${SC.maxPoints(def)}, ${SC.maxDist(def)})`), `${def.id}: max_points ${SC.maxPoints(def)}, max_dist ${SC.maxDist(def)}`);
     ok(/alter table public\.skoki_ghosts enable row level security/.test(sql), 'RLS');
     // ključ posnetka z verzijo fizike obstaja v SQL in ustreza omejitvi imena
-    ok(/h\.hill \|\| '-f8'/.test(sql), 'vrstice -f8');
-    for (const def of ctx.skokiHills) ok(/^[a-z0-9-]{2,30}$/.test(def.id + '-f8'), def.id + '-f8');
+    ok(/h\.hill \|\| '-f9'/.test(sql), 'vrstice -f9');
+    for (const def of ctx.skokiHills) ok(/^[a-z0-9-]{2,30}$/.test(def.id + '-f9'), def.id + '-f9');
     ok(/security definer/.test(sql) && /private\.skoki_save_ghost/.test(sql), 'definer v private');
     ok(/where g\.time_ms < excluded\.time_ms/.test(sql), 'shrani le boljši (več je bolje)');
     for (const def of ctx.skokiHills) { const e = SC.encodeBoard(SC.maxPoints(def), def.hs + 25); ok(Math.floor(e / 10000) <= SC.maxDist(def) * 2 && e % 10000 <= SC.maxPoints(def) * 10, 'meja kodiranja'); }
