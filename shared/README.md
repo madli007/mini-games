@@ -465,7 +465,7 @@ ui.lobby(el, room, {
   settingsForm: el => { el.innerHTML = '<select …>'; return () => ({ rounds: +el.querySelector('select').value }); },
 });
 const choice = await ui.results(sortedPlayers.map(p => ({ ...p, scoreText: p.score + ' točk', xp: 50 })),
-  { again: 'Še enkrat' });                            // 'again' | 'hub' | null
+  { again: 'Še enkrat' });                            // 'again' | 'hub' | null; onOpen: (box, close) — zapri od zunaj
 ui.profileModal();
 ui.avatar(p, 'sm' | '' | 'lg' | 'xl');                // HTML: avatar z okvirjem, ozadjem, emojijem (p = igralec ali {emoji,color})
 ui.who(p);                                            // HTML: avatar + vzdevek + značka + naslov (z opremo); povezava na profile.html?id=…

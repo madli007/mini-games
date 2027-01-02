@@ -280,7 +280,8 @@ body.sk-tv .sk-play canvas { cursor: default; }
 /* telefon (pokončno): gledalec ima manjšo sliko, lestvico pod njo in velike gumbe za reakcije */
 @media (max-width: 700px) and (orientation: portrait) {
   body.sk-match .sk-mside { left: 8px; right: 8px; width: auto; top: auto; bottom: calc(92px + env(safe-area-inset-bottom)); max-height: 30vh; font-size: 13px; }
-  body.sk-match .sk-third { bottom: auto; top: 54px; max-width: calc(100vw - 20px); }
+  body.sk-match .sk-third { bottom: auto; top: 158px; max-width: calc(100vw - 20px); }   /* pod semaforjem in vetrom */
+  body.sk-match .sk-mmsg { top: 54px; width: calc(100vw - 24px); max-width: none; font-size: 14px; }   /* nad kartico */
   body.sk-match .sk-third__name { font-size: 16px; }
   body.sk-match .sk-third__sub { font-size: 13px; }
   body.sk-match .sk-ondeck { display: none; }
@@ -544,6 +545,15 @@ body.sk-match #btnPause { display: none; }
 /* tekma: vetrokaz levo ob sprotni razvrstitvi (prej ga je razvrstitev prekrivala) */
 body.sk-match .sk-windbox { right: calc(max(10px, env(safe-area-inset-right)) + min(330px, 34vw) + 10px); }
 body.sk-match.sk-tv .sk-windbox { right: calc(max(10px, env(safe-area-inset-right)) + min(420px, 28vw) + 10px); }
+/* tekma: napis daljave in kartica na sredini prostora levo od lestvice; ko je kartica odprta, je daljava na njej */
+@media not all and (max-width: 700px) and (orientation: portrait) {
+  body.sk-match { --sk-lestvica: calc(max(10px, env(safe-area-inset-right)) + min(330px, 34vw)); }
+  body.sk-match.sk-tv { --sk-lestvica: calc(max(10px, env(safe-area-inset-right)) + min(420px, 28vw)); }
+  body.sk-match .sk-big, body.sk-match .sk-mcard, body.sk-match .sk-mmsg { left: calc((100% - var(--sk-lestvica)) / 2); max-width: calc(100% - var(--sk-lestvica) - 20px); }
+  body.sk-match .sk-big.world b { font-size: clamp(30px, 5vw, 72px); }
+  body.sk-match .sk-bigrec i { font-size: clamp(16px, 2.5vw, 38px); }
+}
+body.sk-match:has(#mcard:not(.mg-hidden)) .sk-big { visibility: hidden; }
 @media (max-width: 700px) and (orientation: portrait) { body.sk-match .sk-windbox { right: max(12px, env(safe-area-inset-right)); } }
 
 /* vmesni zaslon serije tekem (Pokal / Turneja): skupna razvrstitev */

@@ -1,5 +1,9 @@
 # PROGRESS — MINI GAMES hub
 
+**2. 1. 2027 – Skoki: preizkus tekme z več igralci.** Trije zavihki brez povezave: pridružitev s kodo in povezavo, dve seriji z botom, odhod gostitelja,
+osvežitev igralca. Popravljeno: okno z rezultati se ob začetku nove tekme zapre (prej je prekrilo igro in igralec je lahko zamudil skok;
+`ui.results` ima nov `onOpen`), napisi v tekmi se ne prekrivajo več z lestvico, kartico in semaforjem. Supabase soba ni preizkušena.
+
 **2. 1. 2027 – Skoki: TV slog tudi podnevi.** Vse skakalnice razen Sipine in Lune imajo rampo, oznake in ograje kot nočne, svojo svetlobo in letni čas,
 nove smreke in zglajene gore. Pregledanih vseh 29 dnevnih (štart, let, iztek). Hitrost izrisa ni izmerjena.
 

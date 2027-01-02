@@ -6,7 +6,7 @@ Zalet, odriv v pravem trenutku, let, ki ga loviš z miško, in telemark. Determi
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 8793 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 8798 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs skoki`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -28,7 +28,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 8793 vrstic). Preberi to,
 | `input.js` | 180 | miška in dotik (neobvezno nagib telefona) → vnos na tick { btn, pitch } za simulacijo. | `Input` |
 | `judges.js` | 53 | ocene petih sodnikov iz merljivega v simulaciji. | `deductions`, `judgeScores` |
 | `jumpers.js` | 202 | lastni skakalci (»Moji skakalci«), izvoz/uvoz seznama, statistika po skakalcu in vgrajena izmišljena imena botov. | `JUMPERS_MAX`, `IMPORT_MAX_CHARS`, `CODE_PREFIX`, `FLAGS`, `flagOf`, `newJumper` … (+12) |
-| `match.js` | 1424 | tekma s prijatelji (soba, host, replay v živo, reakcije, TV pogled), lokalna tekma na eni napravi in »Moji skakalci«. Spletna tekma (host je … | `initMatch` |
+| `match.js` | 1429 | tekma s prijatelji (soba, host, replay v živo, reakcije, TV pogled), lokalna tekma na eni napravi in »Moji skakalci«. Spletna tekma (host je … | `initMatch` |
 | `physics.js` | 419 | deterministična 2D simulacija skoka. | `STEP`, `TPS`, `MAX_TICKS`, `quantPitch`, `takeoffQuality`, `teleQuality` … (+3) |
 | `render/gore.js` | 74 | pokrajina okrog skakalnice. | `buildGore` |
 | `render/gozd.js` | 156 | drevesa iz kode. Smreke z vejami in snegom na njih (več oblik), bori, breze, suha drevesa in palme; blizu skakalnice podrobne, v daljavi … | `smreka`, `bor`, `mestaDreves`, `buildGozd`, `buildPalme`, `vejica` |

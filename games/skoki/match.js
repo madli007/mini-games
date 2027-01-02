@@ -751,7 +751,7 @@ function stopWatch() { if (E?.playing) E.abort(); watch = null; myJump = null; }
 
 function onState() {
   if (!ST || !room) return;
-  if (ST.seed !== onState.seed) { onState.seed = ST.seed; shownLast = null; shownDone = false; }
+  if (ST.seed !== onState.seed) { onState.seed = ST.seed; shownLast = null; shownDone = false; zapriRezultate?.('nova'); }
   // serija tekem: ob prehodu na naslednjo tekmo vsi vidijo skupno razvrstitev (host počaka ~10 s)
   if (ST.tour?.comps?.length && ST.tour.comps.length === ST.tour.k && ST.phase === 'show' && onState.tourShown !== ST.seed) {
     onState.tourShown = ST.seed;
@@ -891,8 +891,10 @@ function tourRows(comp, comps, plan = { kind: 'tour' }) {
   });
 }
 
+let zapriRezultate = null;   // zapre odprto okno z rezultati, ko host začne novo tekmo
 async function finishOnline() {
-  const comp = ST.comp;
+  const comp = ST.comp, seed = ST.seed, prizes = ST.prizes, tour = ST.tour;
+  const novaTekma = () => !!ST && ST.seed !== seed;
   const rows = ST.tour ? tourRows(comp, ST.tour.comps, ST.tour) : C.standings(comp);
   if (ST.tour) await roundScreen(comp, comp.rounds.length - 1, { wait: false, ms: 8000, title: `Tekma ${ST.tour.k + 1}/${ST.tour.hills.length}: ${esc(venueName(hillDef(ST.hill)))}`, label: `${ST.tour.icon || '🏆'} ${esc(ST.tour.name)} · rezultat tekme` });
   await podium(comp, rows);
@@ -915,8 +917,10 @@ async function finishOnline() {
       if (comp.cfg.rounds >= 2 && r1?.rank >= 4) E.unlock('obrat');
     }
   }
-  if (ST.tour?.kind !== 'series' && ST.tour && me?.rank === 1) E.unlock('turneja');
-  const choice = await results(comp, rows, { xp, again: room?.isHost ? 'Nova tekma' : 'Nazaj v sobo', exit: 'Zapusti sobo', prizes: ST.prizes, title: ST.tour ? (ST.tour.name || TOUR_NAME) + ' — skupno' : null });
+  if (tour?.kind !== 'series' && tour && me?.rank === 1) E.unlock('turneja');
+  if (!room || novaTekma()) return;   // host je medtem že začel: rezultati ne smejo prekriti tekme
+  const choice = await results(comp, rows, { xp, onOpen: (box, close) => { zapriRezultate = close; }, again: room?.isHost ? 'Nova tekma' : 'Nazaj v sobo', exit: 'Zapusti sobo', prizes, title: tour ? (tour.name || TOUR_NAME) + ' — skupno' : null });
+  zapriRezultate = null;
   if (choice === 'exit') {
     const r = room; room = null; ST = null; VER = 0;
     await r?.leave().catch(() => {});
@@ -924,6 +928,7 @@ async function finishOnline() {
     return;
   }
   if (choice === 'again' && room?.isHost) { ST = null; VER = 0; await room.setState({ v: 0 }, {}).catch(() => {}); room.setStatus('lobby').catch(() => {}); room.send('newmatch', {}); }
+  if (novaTekma()) return;
   showLobby();
 }
 
@@ -1044,7 +1049,7 @@ async function podium(comp, rows) {
   el.classList.add('mg-hidden');
 }
 
-function results(comp, rows, { xp = 0, again = 'Še enkrat', exit = 'V meni', prizes = [], title = null } = {}) {
+function results(comp, rows, { xp = 0, again = 'Še enkrat', exit = 'V meni', prizes = [], title = null, onOpen = null } = {}) {
   const players = rows.map(r => {
     const p = C.participant(comp, r.id);
     const pl = r.kind === 'human' && !p.meta?.local ? (room?.players.find(x => x.id === r.id) || ST?.people?.[r.id]) : null;
@@ -1058,7 +1063,7 @@ function results(comp, rows, { xp = 0, again = 'Še enkrat', exit = 'V meni', pr
   const teams = C.teamStandings(comp);
   const extra = `${prizes.length ? `<h3 class="mg-title">Posebne nagrade</h3><ul class="sk-prizes">${prizes.map(z => `<li>${z.icon} <b>${esc(z.title)}</b>: ${whoHtml(C.participant(comp, z.id))} <span class="mg-muted">${esc(z.text)}</span></li>`).join('')}</ul>` : ''}
     ${teams.length ? `<h3 class="mg-title">Ekipe</h3><ol class="sk-prizes">${teams.map(t => `<li><b>${esc(t.team)}</b> · ${fmt1(t.total)} t</li>`).join('')}</ol>` : ''}`;
-  return ui.results(players, { title: title || 'Rezultati tekme', again, exit, hub: !local, extraHtml: extra });
+  return ui.results(players, { title: title || 'Rezultati tekme', again, exit, hub: !local, extraHtml: extra, onOpen });
 }
 
 function leaveMatch() {

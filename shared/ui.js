@@ -631,7 +631,7 @@ export const ui = {
    *   exit: napis neobveznega gumba za izhod iz igre (vrne 'exit')
    * @returns {Promise<'again'|'exit'|'hub'|null>}
    */
-  results(players, { title = 'Rezultati', again = 'Še enkrat', hub: showHub = true, exit = '', extraHtml = '' } = {}) {
+  results(players, { title = 'Rezultati', again = 'Še enkrat', hub: showHub = true, exit = '', extraHtml = '', onOpen = null } = {}) {
     const top = players.slice(0, 3);
     const order = [top[1], top[0], top[2]].map((p, i) => p ? { p, place: [2, 1, 3][i] } : null).filter(Boolean);
     const scoreOf = p => p.scoreText ?? (p.score != null ? p.score.toLocaleString('sl-SI') : '');
@@ -648,7 +648,7 @@ export const ui = {
     const fx = eqItem(players[0], 'win');
     return ui.modal({
       title, html, wide: true, dismissible: false,
-      onOpen: () => { if (fx) ui.winFx(fx.value); },
+      onOpen: (box, close) => { if (fx) ui.winFx(fx.value); onOpen?.(box, close); },
       actions: [
         ...(showHub ? [{ label: '← Hub', value: 'hub' }] : []),
         ...(exit ? [{ label: exit, value: 'exit' }] : []),
