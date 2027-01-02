@@ -13,6 +13,7 @@ import { snezniMaterial, ratrak, stareSledi } from './sneg.js';
 import { buildGore } from './gore.js';
 import { buildPublika } from './publika.js';
 import { buildObjekti, buildMesto, hiska } from './objekti.js';
+import { svetloba, buildSmreke, buildZalet, buildOznake, tablaMesta } from './tv-slog.js';
 
 const V3 = THREE.Vector3;
 export const WAVE = { uTime: { value: 0 }, uCheer: { value: 0 } };
@@ -110,7 +111,7 @@ function dashedLineAt(hill, s, w, color, emissive = 1, { dash = 1.4, gap = 0.9 }
  * @returns {{group:THREE.Group, recordLine:Function, hillRecordLine:Function, gateBars:THREE.Object3D[], setGate:Function, terrainAt:Function, crowdAnchor:THREE.Vector3}}
  */
 export function buildWorld(hill, q, { crowdFlag = null } = {}) {
-  const T = hill.def.theme;
+  const T = hill.def.theme, TV = T.slog === 'tv';   // TV: slog nočnega prenosa (tv-slog.js)
   const seed = hill.id.length * 7 + 3;
   const group = new THREE.Group();
   const terrainAt = makeTerrainFn(hill, seed);
@@ -128,7 +129,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
     if (T.env === 'jezero' && x > endX + 30 && z > -120 && z < 140) return 0;            // jezero
     if (T.town && x > endX + 34) return 0.12;                                            // mesto
     if (z < 0 && Math.abs(x - hill.landAt(hill.k * 0.52).x) < 10 && d < 27) return 0;       // sodniški stolp
-    return d < 24 ? 0.45 : 1;
+    return d < 24 && !TV ? 0.45 : 1;
   };
   const drevesa = T.trees === 0 ? [] : mestaDreves({ T, seed, decor: q.decor, obmocje: { ...obmocje, x0: obmocje.x0 + 10, z0: -232, z1: 200 }, prosto, visina: terrainAt, fbm });
 
@@ -157,6 +158,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
       if (T.spring) { const gr = Math.max(0, fbm(x * 0.02 + 7, z * 0.02, 37, 3) - 0.48) * 4 * Math.min(1, Math.max(0, Math.abs(z) - 30) / 40); tmp.lerp(grass, Math.min(0.85, gr)); }
       if (!T.terrain) tmp.multiplyScalar(0.93 + 0.1 * fbm(x * 0.03 + 4, z * 0.03, 43, 3));
       tmp.lerp(sencna, tema[p]);
+      if (TV) tmp.multiplyScalar(svetloba(x, Math.max(0, Math.abs(z) - rob(x))));
       col[p * 3] = tmp.r; col[p * 3 + 1] = tmp.g; col[p * 3 + 2] = tmp.b;
       p++;
     }
@@ -177,12 +179,12 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
   for (let s = 0; s <= hill.endS + 25; s += q.detail >= 1 ? 0.75 : 1.5) { const p = hill.landAt(s); landPts.push({ x: p.x, y: p.y + 0.02, s }); }
   {
     const g = ribbon(landPts, p => hillHalfWidth(hill, p.s), { uvScale: 0.8 });
-    const m = snezniMaterial({ color: '#dfe8f4', ...ratrak(), roughness: 0.9, normalScale: new THREE.Vector2(0.9, 0.9), envMapIntensity: 0.7 }, { blescice: q.detail >= 1 });
+    const m = snezniMaterial({ color: TV ? '#cfe3ff' : '#dfe8f4', ...ratrak(), roughness: 0.9, normalScale: new THREE.Vector2(0.9, 0.9), envMapIntensity: 0.7 }, { blescice: q.detail >= 1 });
     const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.name = 'landing';
     group.add(mesh);
     if (q.detail >= 1) group.add(stareSledi(hill, seed, Math.round((hill.k < 40 ? 6 : 14) * q.decor)));
     // smrečje ob robovih doskočišča (zelene črtice za občutek globine, kot na pravih skakalnicah)
-    {
+    if (!TV) {
       const dash = new THREE.InstancedMesh(vejica(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true }), Math.ceil((hill.endS + 20) / 2) * 2 + 4);
       const mtx = new THREE.Matrix4(), qn = new THREE.Quaternion(), ax = new V3(0, 0, 1), sc = new V3(1, 1, 1), ps = new V3();
       let k = 0;
@@ -203,7 +205,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
       });
       const bg = new THREE.BufferGeometry();
       bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setIndex(side > 0 ? idx : idx.map((_, i, a) => a[i - (i % 3) + (2 - (i % 3))])); bg.computeVertexNormals();
-      const be = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: '#eef4fb', roughness: 0.95, side: THREE.DoubleSide }));
+      const be = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: TV ? '#b4cbe8' : '#eef4fb', roughness: 0.95, side: THREE.DoubleSide }));
       be.receiveShadow = true; group.add(be);
     }
   }
@@ -211,7 +213,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
   /* ---------------- črte daljave, K, HS, številke */
   const lines = new THREE.Group(); lines.name = 'lines';
   const s0 = Math.ceil(hill.k * 0.45 / 5) * 5;
-  for (let s = s0; s <= hill.hs + 15; s += 5) {
+  for (let s = s0; !TV && s <= hill.hs + 15; s += 5) {
     if (Math.abs(s - hill.k) < 0.01 || Math.abs(s - hill.hs) < 0.01 || s === Math.round(hill.def.landing.pArc * 0.85)) continue;
     // vsakih 5 m črtkana črta čez doskočišče (vsakih 10 m debelejša in temnejša) — vidna tudi od daleč
     lines.add(dashedLineAt(hill, s, s % 10 === 0 ? 0.5 : 0.35, s % 10 === 0 ? '#0f2f8f' : '#2a4fb8', 1.0, s % 10 === 0 ? { dash: 1.8, gap: 0.8 } : { dash: 1.1, gap: 1.1 }));
@@ -227,7 +229,8 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
   }
   // P-točka (začetek doskočišča), K-točka in HS: debele črte čez celo doskočišče, oznake in količki na obeh straneh
   const P_S = Math.round(hill.def.landing.pArc * 0.85);
-  const MARKS = [[P_S, 'P ' + P_S, '#1fb86b'], [hill.k, 'K ' + hill.k, '#e3263a'], [hill.hs, 'HS ' + hill.hs, '#2f6bff']];
+  if (TV) lines.add(buildOznake(hill, { polSirina: hillHalfWidth, teren: terrainAt, P_S, q }));
+  const MARKS = TV ? [] : [[P_S, 'P ' + P_S, '#1fb86b'], [hill.k, 'K ' + hill.k, '#e3263a'], [hill.hs, 'HS ' + hill.hs, '#2f6bff']];
   for (const [s, , colr] of MARKS) {
     lines.add(lineAt(hill, s, s === P_S ? 0.4 : 0.9, colr, 2.0));
     // K in HS: še črtkani spremljevalni črti 1,5 m pred in za — debela »vrata«, ki jih vidiš že iz zraka
@@ -247,7 +250,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
     }
   }
   // barvna pasova ob robovih: P → K zelen, K → HS rdeč, za HS moder (območje pristanka na prvi pogled)
-  for (const [s0, s1, colr] of [[P_S, hill.k, '#1fb86b'], [hill.k, hill.hs, '#e3263a'], [hill.hs, hill.hs + 12, '#2f6bff']]) {
+  for (const [s0, s1, colr] of TV ? [] : [[P_S, hill.k, '#1fb86b'], [hill.k, hill.hs, '#e3263a'], [hill.hs, hill.hs + 12, '#2f6bff']]) {
     for (const side of [-1, 1]) {
       const pos = [], idx = [];
       let i = 0;
@@ -282,8 +285,9 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
     const tg = ribbon(inPts.map(p => ({ ...p, y: p.y + 0.01 })), () => 0.75);
     const trackM = new THREE.MeshStandardMaterial({ color: '#f2f6fb', map: tex, roughness: 0.55, metalness: 0.0, envMapIntensity: 0.5 });
     const track = new THREE.Mesh(tg, trackM); track.receiveShadow = true; group.add(track);
+    if (TV) group.add(buildZalet(hill, inPts, terrainAt));
     // krov: zaprt kvader (zgoraj, ob straneh, spodaj) vzdolž zaleta
-    {
+    if (!TV) {
       const W = 2.4, Dp = 0.6, pos = [], idx = [];
       inPts.forEach((p, i) => {
         const y0 = p.y - 0.02, y1 = p.y - Dp;
@@ -299,6 +303,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
       const dMesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#59606c', roughness: 0.75, metalness: 0.35, side: THREE.DoubleSide }));
       dMesh.castShadow = true; dMesh.receiveShadow = true; group.add(dMesh);
     }
+    if (!TV) {
     // ograji: nizka ob smučini (±1,15) in višja na robu krova (±2,35)
     const railM = new THREE.MeshStandardMaterial({ color: '#d9dde3', roughness: 0.35, metalness: 0.8 });
     const RAILS = [[-1.15, 0.55], [1.15, 0.55], [-2.35, 0.95], [2.35, 0.95]];
@@ -349,6 +354,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
       mtx.compose(mid, quat, sc); beamMesh.setMatrixAt(i, mtx);
     });
     beamMesh.castShadow = true; group.add(beamMesh);
+    }
     // greda in štartna hiška na vrhu
     const top = hill.top;
     group.add(hiska(top, !T.spring && !T.terrain));
@@ -384,6 +390,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
       group.add(fl);
     }
     // kabina trenerjev ob mizi
+    if (!TV) {
     const cab = new THREE.Group();
     const cb = new THREE.Mesh(new THREE.BoxGeometry(4, 2.4, 3), new THREE.MeshStandardMaterial({ color: '#e8edf3', roughness: 0.4, metalness: 0.2 }));
     cb.castShadow = true; cab.add(cb);
@@ -391,6 +398,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
     win.position.set(0, 0.3, 1.51); cab.add(win);
     cab.position.set(6, terrainAt(6, -hillHalfWidth(hill, 6) - 5) + 1.2, -hillHalfWidth(hill, 6) - 5);
     group.add(cab);
+    }
   }
 
   /* ---------------- zaletna mesta: le prečka izbranega mesta (za skakalcem) + oštevilčene oznake ob ograji */
@@ -400,7 +408,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
     for (let gi = 1; gi <= hill.def.gates.count; gi++) {
       const p = hill.inrunAt(hill.gateD(gi));
       const m = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.26), new THREE.MeshBasicMaterial({ map: label(String(gi), { color: '#ffffff', bg: '#2b3140', w: 96, h: 64, font: 'bold 46px system-ui, sans-serif' }), toneMapped: false, side: THREE.DoubleSide }));
-      m.position.set(p.x, p.y + 0.72, -1.17);
+      m.position.set(p.x, p.y + (TV ? 0.34 : 0.72), TV ? -2.05 : -1.17);
       m.userData.base = m.material;
       m.userData.active = new THREE.MeshBasicMaterial({ map: label(String(gi), { color: '#14141e', bg: '#ffd23f', w: 96, h: 64, font: 'bold 46px system-ui, sans-serif' }), toneMapped: false, side: THREE.DoubleSide });
       group.add(m); markers.push(m);
@@ -412,16 +420,17 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
     const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.3, 8), bm); bar.rotation.x = Math.PI / 2; bar.position.y = 0.38;
     gateBar.add(bar);
     for (const z of [-1.15, 1.15]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.4, 0.06), bm); st.position.set(0, 0.2, z); gateBar.add(st); }
+    if (TV) gateBar.add(tablaMesta());
     bar.castShadow = true; group.add(gateBar); gateBars.push(gateBar);
   }
   const setGate = g => {
     const p = hill.inrunAt(hill.gateD(g) + 0.45);   // prečka je za skakalcem (višje po zaletu)
     gateBar.position.set(p.x, p.y, 0); gateBar.rotation.set(0, 0, -p.theta);
-    markers.forEach((m, i) => { m.material = i === g - 1 ? m.userData.active : m.userData.base; });
+    markers.forEach((m, i) => { m.material = i === g - 1 ? m.userData.active : m.userData.base; if (TV) m.visible = i === g - 1; });
   };
 
   /* ---------------- iztečišče: ograja in reklamni panoji */
-  {
+  if (!TV) {
     const sA = hill.def.landing.lArc - 10, sB = hill.endS + 20;
     const txt = T.boards || ['MINI GAMES'];
     const colors = [['#ff4fd8', '#ffffff'], ['#0f1a3a', '#ffd23f'], ['#1e66ff', '#ffffff'], ['#ffd23f', '#14141e'], ['#39ff88', '#0b1220']];
@@ -454,7 +463,8 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
   }
 
   /* ---------------- gozd, objekti, publika, gore */
-  if (drevesa.length) group.add(...buildGozd(drevesa, { T, q, WAVE, blizu: m => m.z < 0 && Math.abs(m.z) < rob(m.x) + (q.detail >= 2 ? 75 : 40) }));
+  if (drevesa.length && TV) group.add(...buildSmreke(drevesa, { q, rob }));
+  else if (drevesa.length) group.add(...buildGozd(drevesa, { T, q, WAVE, blizu: m => m.z < 0 && Math.abs(m.z) < rob(m.x) + (q.detail >= 2 ? 75 : 40) }));
   const okolje = { T, q, seed, WAVE, crowdFlag, polSirina: hillHalfWidth, teren: terrainAt, endX };
   group.add(buildObjekti(hill, okolje));
   const { group: publika, crowdAnchor } = buildPublika(hill, okolje); group.add(publika);
@@ -496,18 +506,19 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
   /* ---------------- reflektorji (nočna): drogovi, žarometi, svetlobni stožci v megli */
   if (T.spotlights) {
     const n = T.spotlights;
-    const poleM = new THREE.MeshStandardMaterial({ color: '#3a3f4c', metalness: 0.7, roughness: 0.4 });
+    const poleM = new THREE.MeshStandardMaterial(TV ? { color: '#6d7884', roughness: 0.8 } : { color: '#3a3f4c', metalness: 0.7, roughness: 0.4 });
     const lampM = new THREE.MeshBasicMaterial({ color: '#fffbe8', toneMapped: false });
     const beamM = new THREE.MeshBasicMaterial({ color: '#d8e4ff', transparent: true, opacity: 0.035, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
     for (let i = 0; i < n; i++) {
       const sx = -20 + (hill.def.landing.lArc + 30) * i / Math.max(1, n - 1);
       const p = sx < 0 ? hill.inrunAt(-sx) : hill.landAt(sx);
       const side = i % 2 ? 1 : -1;
-      const z = side * (hillHalfWidth(hill, Math.max(0, sx)) + 14);
+      const z = side * (hillHalfWidth(hill, Math.max(0, sx)) + (TV && side > 0 ? 48 : 14));   // v TV slogu bližnji drogovi ne smejo pred kamero
       const base = terrainAt(p.x, z);
       const h = Math.max(18, p.y - base + 22);
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.4, h, 6), poleM); pole.position.set(p.x, base + h / 2, z); group.add(pole);
       const lamp = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.2, 0.5), lampM); lamp.position.set(p.x, base + h, z); lamp.lookAt(p.x + 10, p.y, 0); group.add(lamp);
+      if (TV) continue;
       // stožec svetlobe od žarometa do doskočišča
       const to = new V3(p.x + 14, p.y - 4, -side * 2), from = new V3(p.x, base + h, z);
       const len = from.distanceTo(to);

@@ -95,7 +95,7 @@ export class Renderer {
     this.world = buildWorld(hill, this.q, { crowdFlag: skin?.crowdFlag || null });
     this.scene.add(this.world.group);
     this.sledi = new Sledi(hill, { delci: this.reduced ? 0.4 : this.q.particles, barva: T.terrain || '#ffffff' }); this.scene.add(this.sledi.group);
-    this.me = makeJumper(skin);
+    this.me = makeJumper(skin, { tok: T.slog !== 'tv' });
     this.me.root.scale.setScalar(T.jumperScale || 1);   // otroška skakalnica: manjši skakalec
     this.scene.add(this.me.root);
     // mehka »senca« pod skakalcem (vedno, tudi brez senčnih map) — za občutek višine
@@ -119,7 +119,7 @@ export class Renderer {
     const same = (a, b) => a.suit === b.suit && a.suit2 === b.suit2 && a.helmet === b.helmet && a.skis === b.skis && a.skiTip === b.skiTip && a.goggles === b.goggles && String(a.flag) === String(b.flag);
     if (!this.me || !skin || (this.skin && same(this.skin, skin))) return;
     this.scene.remove(this.me.root); this.me.dispose();
-    this.me = makeJumper(skin); this.me.root.scale.setScalar(this.hill?.def.theme.jumperScale || 1); this.scene.add(this.me.root); this.skin = skin;
+    this.me = makeJumper(skin, { tok: this.hill?.def.theme.slog !== 'tv' }); this.me.root.scale.setScalar(this.hill?.def.theme.jumperScale || 1); this.scene.add(this.me.root); this.skin = skin;
   }
 
   /**
@@ -254,7 +254,7 @@ export class Renderer {
       const k = 1 + h * 0.08;
       this.blobMesh.scale.set(2.8 * k, 1.1 * k, 1);
       this.blobMesh.material.opacity = 0.55 * Math.max(0, 1 - h / 18);
-      this.blob.visible = v.phase !== 'gate' && v.phase !== 'inrun';
+      this.blob.visible = v.phase !== 'gate' && v.phase !== 'inrun' && !(this.hill.def.theme.slog === 'tv' && this.q.senca);
     }
     // senca sledi skakalcu
     const tgt = new THREE.Vector3(v.x + 6, v.y - 2, 0);

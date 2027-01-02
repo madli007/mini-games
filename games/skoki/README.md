@@ -6,7 +6,7 @@ Zalet, odriv v pravem trenutku, let, ki ga loviš z miško, in telemark. Determi
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (36 modulov, 8432 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (37 modulov, 8681 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs skoki`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -21,7 +21,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (36 modulov, 8432 vrstic). Preberi to,
 | `cup.js` | 433 | svetovni pokal (asinhrona sezona v Supabase ali offline v localStorage). | `now`, `eventSetup`, `initCup` |
 | `debug.js` | 205 | stran z drsniki (?debug=1). | `initDebug` |
 | `dmath.js` | 133 | deterministična matematika za simulacijo. | `PI`, `TAU`, `HALF_PI`, `DEG`, `wrap`, `sin` … (+15) |
-| `game.js` | 1552 | meni, stanja igre (zaletno mesto, skok, počasni posnetek, rezultat, replay, pavza), trening z ghosti, rekord skakalnice (3 skoki, najboljši na … | — |
+| `game.js` | 1554 | meni, stanja igre (zaletno mesto, skok, počasni posnetek, rezultat, replay, pavza), trening z ghosti, rekord skakalnice (3 skoki, najboljši na … | — |
 | `gear.js` | 45 | oprema skakalca iz trgovine (»Za igre«) → videz (skin) za izris. | `GAME`, `SLOTS`, `gearOf`, `hasGear`, `skinFromEquipped`, `flagEmoji` … (+1) |
 | `ghost.js` | 123 | zapis, stiskanje in predvajanje skoka. | `GHOST_VERSION`, `GHOST_MAX`, `InputRecorder`, `inputFrom`, `encodeGhost`, `decodeGhost` … (+1) |
 | `hill.js` | 254 | gradnja profila skakalnice iz parametrov (JSON v hills/<id>.json) in validator. | `meterValueFor`, `baseFor`, `windFactorsFor`, `buildHill`, `validateHill` |
@@ -33,14 +33,15 @@ Ustvarjeno iz komentarjev na vrhu modulov (36 modulov, 8432 vrstic). Preberi to,
 | `render/gore.js` | 57 | pokrajina okrog skakalnice. | `buildGore` |
 | `render/gozd.js` | 156 | drevesa iz kode. Smreke z vejami in snegom na njih (več oblik), bori, breze, suha drevesa in palme; blizu skakalnice podrobne, v daljavi … | `smreka`, `bor`, `mestaDreves`, `buildGozd`, `buildPalme`, `vejica` |
 | `render/jumper.js` | 228 | proceduralni 3D skakalec: drže in gibanje (telo in dres: telo.js, oprema: oprema.js). | `DEFAULT_SKIN`, `GHOST_SKIN`, `makeJumper` |
-| `render/objekti.js` | 93 | objekti ob skakalnici iz kode: sodniški stolp, štartna hiška, stopnice ob doskočišču, snežni topovi in hiše mesta. | `hiska`, `buildObjekti`, `buildMesto` |
+| `render/objekti.js` | 94 | objekti ob skakalnici iz kode: sodniški stolp, štartna hiška, stopnice ob doskočišču, snežni topovi in hiše mesta. | `hiska`, `buildObjekti`, `buildMesto` |
 | `render/oprema.js` | 94 | oprema skakalca iz kode: čelada z očali in glava, rokavici, skakalni čevelj z vezmi in smučka s privihano konico. | `glava`, `rokavica`, `smuckaSCevljem` |
 | `render/publika.js` | 125 | gledalci (InstancedMesh, poskakovanje v senčilniku), stopničasta tribuna, zastave in lučke telefonov. | `buildPublika` |
 | `render/scene.js` | 289 | prizor skakalnice, kamera v slogu TV prenosa, ghosti, sled in snežni prah. | `QUALITY`, `QUALITY_ORDER`, `reducedMotion`, `detectQuality`, `CAMERAS`, `Renderer` |
 | `render/sneg.js` | 128 | videz snega (zrnatost, bleščice, steptana podlaga z rebri), stare sledi smuči, sled za skakalcem in snežni prah. | `snezniMaterial`, `ratrak`, `stareSledi`, `Sledi` |
 | `render/telo.js` | 72 | gladko telo skakalca v enem kosu. | `telo`, `dres` |
 | `render/tex.js` | 215 | proceduralne teksture (canvas, brez slik). | `snow`, `inrunTrack`, `label`, `board`, `flag`, `countryFlag` … (+3) |
-| `render/world.js` | 550 | 3D okolica skakalnice iz profila. | `WAVE`, `hillHalfWidth`, `buildWorld` |
+| `render/tv-slog.js` | 235 | slog nočnega TV prenosa (theme.slog = 'tv', po zgledu DSJ 4). | `svetloba`, `buildSmreke`, `buildZalet`, `tablaMesta`, `buildOznake` |
+| `render/world.js` | 561 | 3D okolica skakalnice iz profila. | `WAVE`, `hillHalfWidth`, `buildWorld` |
 | `replay.js` | 78 | posnetki stanja za izris, zgodovina skoka, počasni posnetek in replay z rezi kamere (spredaj ob mizi, od spodaj, od strani). | `GLIDE_ALPHA`, `snapshot`, `gateSnapshot`, `lerpSnap`, `replayCuts`, `cutAt` |
 | `scoring.js` | 81 | točkovanje po pravilih (brez DOM-a). | `distancePoints`, `windPoints`, `gatePoints`, `styleFromJudges`, `scoreJump`, `maxPoints` … (+6) |
 | `sport/competition.js` | 3 | Preseljeno v shared/sport/competition.js (3. faza). | — |
@@ -602,7 +603,16 @@ kariera se ob prvem zagonu sama preseli), vsaka sprememba gre na strežnik z zam
 (poveča se ob vsakem shranjevanju): ob konfliktu dveh naprav zmaga večji rev, ob enakem tista z več odigranimi tekmami.
 Če zapis rekordov preseže 60.000 znakov, se na strežniku odrežejo ghosti (rekordi ostanejo). Nastavitve ostanejo lokalne.
 
+## TV slog (`theme.slog: "tv"`)
+Zaenkrat samo Reflektor (poskus, po zgledu DSJ 4). Vse je v `render/tv-slog.js`; brez ključa se skakalnica izriše kot prej.
+- `world.js` s ključem zamenja zaletišče, oznake, ograje, panoje in smreke; svetloba žarometov pada z razdaljo (`svetloba()`, v barvah tal in dreves).
+- Zraven sodijo temno nebo in megla, `mountains: 0`, `phoneLights: 0` in sonce kot žaromet (`sky.sun` visoko, `sunIntensity` ~2).
+- Kamere so enake kot na drugih skakalnicah (odločitev uporabnika, 2. 1. 2027: »TV od strani« ne preskakuje med kadri).
+- V temi ni vplivov na fiziko, zato rekordi in posnetki ostanejo veljavni.
+
 ## Fizika 8 po zgledu DSJ 4 (paramsVersion 8)
+Meritve iz posnetkov DSJ 4 in seznam razlik: [DSJ4-ANALIZA.md](DSJ4-ANALIZA.md).
+
 Velja pred starejšimi opisi odriva in leta zgoraj (`takeoff.pitch0`, samodejni letalni položaj). Konstante DSJ 4 niso javne; model je
 narejen po opisih igralcev in avtorja na forumu Mediamond in uglašen z boti.
 

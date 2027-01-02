@@ -62,7 +62,7 @@ function knee(fx, fy, px, py, l1, l2) {
  * @param {Object} skin
  * @param {{ghost?:boolean}} opt
  */
-export function makeJumper(skin = DEFAULT_SKIN, { ghost = false } = {}) {
+export function makeJumper(skin = DEFAULT_SKIN, { ghost = false, tok = true } = {}) {
   const root = new THREE.Group();        // položaj + nagib (pitch)
   const body = new THREE.Group();        // padec: dodatna rotacija
   root.add(body);
@@ -85,7 +85,7 @@ export function makeJumper(skin = DEFAULT_SKIN, { ghost = false } = {}) {
 
   // tokovnice: tanke prosojne črte, ki v dobrem letu drsijo mimo telesa in smuči (občutek vzgona)
   const flows = [];
-  if (!ghost) {
+  if (!ghost && tok) {
     const fm = new THREE.MeshBasicMaterial({ color: '#e8f6ff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     const lanes = [[0.05, 0.55], [0.08, -0.55], [0.55, 0.32], [0.62, -0.3], [0.95, 0.18], [0.3, 0.75], [0.3, -0.75], [-0.04, 0.0]];
     lanes.forEach(([y, z], i) => {

@@ -1,5 +1,8 @@
 # PROGRESS — MINI GAMES hub
 
+**2. 1. 2027 – Skoki: Reflektor v slogu nočnega TV prenosa (poskus).** Svetlo zaletišče, oznake iz vejic, robna deska s številkami, temne smreke
+(`render/tv-slog.js`, `theme.slog: "tv"`). Meritve posnetkov DSJ 4 in načrt: [DSJ4-ANALIZA.md](games/skoki/DSJ4-ANALIZA.md).
+
 **1. 1. 2027 – Skoki: fizika po zgledu DSJ 4 in kamere (poskus).** Telo in smuči sta v letu ločena, odriv ima izteg nog, nagib naprej dodaja igralec ves let.
 Šest kamer (C, 1–6, 🎥), nastavitev občutljivosti, nove lestvice `f8`. Podrobnosti: [README](games/skoki/README.md), »Fizika 8 po zgledu DSJ 4«.
 Posnetki rekordov imajo ključ z verzijo fizike (`<id>-f8`). Blok FIZIKA iz `supabase/games/skoki.sql` je na živi bazi pognan 1. 1. 2027.

@@ -51,6 +51,7 @@ export function buildObjekti(hill, { T, q, seed, polSirina, teren }) {
     const s = hill.k * 0.52, p = hill.landAt(s), z = -(polSirina(hill, s) + 17), t = mesh(stolp(noc, zima), m);
     t.position.set(p.x, Math.max(teren(p.x, z), p.y - 3) - 2, z); t.rotation.y = 0.12; t.scale.setScalar(Math.min(1, 0.45 + hill.k / 260)); g.add(t);
   }
+  if (T.slog === 'tv') { m.color.set('#4f7092'); return g; }
   // stopnice ob oddaljenem robu
   const st = []; for (let s = 6; s < hill.def.landing.lArc - 4; s += 0.7) { const p = hill.landAt(s); st.push([p.x, p.y + 0.12, -(polSirina(hill, s) + 2.7), p.theta]); }
   const stop = new THREE.InstancedMesh(kvader(0.36, 0.1, 1.5, '#8a6b4c'), m, st.length); st.forEach(([x, y, z], i) => { o.position.set(x, y, z); o.updateMatrix(); stop.setMatrixAt(i, o.matrix); }); stop.receiveShadow = true;
