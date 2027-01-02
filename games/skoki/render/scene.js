@@ -79,7 +79,7 @@ export class Renderer {
     this.look = { id: 'skoki-' + T.id, sky: { ...T.sky } };
     const [moc, polmer, prag] = T.bloom || [0.3, 0.5, 1], b = T.grade || {};
     // podnevi je sneg v HDR svetlejši od 1: temnejša osvetlitev ohrani njegovo risbo, višji prag sija pa pusti samo prave odseve
-    const visina = T.sky.sun[1], noc = T.slog === 'tv' || T.env === 'noc' || T.env === 'luna', dan = !noc && visina >= 7;
+    const visina = T.sky.sun[1], noc = (T.slog === 'tv' && !!T.spotlights) || T.env === 'noc' || T.env === 'luna', dan = !noc && visina >= 7;
     this.izris.nastaviVidez({ sij: [moc * (dan ? 0.6 : 1), polmer, dan ? Math.max(prag, 1.9) : prag], ton: b.tint, nasicenost: (b.sat ?? 1) * (dan ? 1.08 : 1), vinjeta: b.vignette }, dan ? 0.82 : noc ? 1.2 : 1);
     const sc = this.sun.shadow.camera, r = this.q.senca;
     if (r) { sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = 260; sc.updateProjectionMatrix(); }
@@ -230,7 +230,7 @@ export class Renderer {
       const k = 1 + h * 0.08;
       this.blobMesh.scale.set(2.8 * k, 1.1 * k, 1);
       this.blobMesh.material.opacity = 0.55 * Math.max(0, 1 - h / 18);
-      this.blob.visible = v.phase !== 'gate' && v.phase !== 'inrun' && !(this.hill.def.theme.slog === 'tv' && this.q.senca);
+      this.blob.visible = v.phase !== 'gate' && v.phase !== 'inrun' && !(this.hill.def.theme.slog === 'tv' && this.hill.def.theme.spotlights && this.q.senca);
     }
     // senca sledi skakalcu
     const tgt = new THREE.Vector3(v.x + 6, v.y - 2, 0);

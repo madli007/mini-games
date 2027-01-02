@@ -1,5 +1,8 @@
 # PROGRESS — MINI GAMES hub
 
+**2. 1. 2027 – Skoki: TV slog tudi podnevi.** Vse skakalnice razen Sipine in Lune imajo rampo, oznake in ograje kot nočne, svojo svetlobo in letni čas,
+nove smreke in zglajene gore. Pregledanih vseh 29 dnevnih (štart, let, iztek). Hitrost izrisa ni izmerjena.
+
 **2. 1. 2027 – Skoki: TV slog na vseh nočnih skakalnicah.** Ruka (polarni mrak), Falun, Bischofshofen (gore) in Vikersund (jezero, žar zahoda) imajo
 videz Reflektorja, dnevne pa ga dobijo, ko dnevni izziv ali pokal izžreba noč (`temaPogoja`). Spremenjene so samo teme, fizika in rekordi ostanejo.
 

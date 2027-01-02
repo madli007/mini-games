@@ -94,7 +94,8 @@
       "Herodle",
       "Tretja postaja"
     ],
-    "town": 1
+    "town": 1,
+    "slog": "tv"
   },
   "desc": "Skakalnica nad mestom: iztek se konča tik nad strehami. Kratko doskočišče, HS je blizu — pristani pravočasno.",
   "physics": {

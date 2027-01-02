@@ -93,7 +93,8 @@
       "Novo leto",
       "Rušilec",
       "Srečno!"
-    ]
+    ],
+    "slog": "tv"
   },
   "desc": "Novoletna tekma pod najvišjimi vrhovi. Kratek zalet, strma miza, dolg let nad stadionom.",
   "physics": {

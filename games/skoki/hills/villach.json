@@ -94,7 +94,8 @@
       "Herodle",
       "Sonce"
     ],
-    "town": 0.6
+    "town": 0.6,
+    "slog": "tv"
   },
   "desc": "Srednja skakalnica tik čez Karavanke. Strmo doskočišče (36° v K) in razgled na gore.",
   "physics": {

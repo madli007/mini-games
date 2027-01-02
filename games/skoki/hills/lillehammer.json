@@ -94,7 +94,8 @@
       "Herodle",
       "Prvi sneg"
     ],
-    "town": 0.5
+    "town": 0.5,
+    "slog": "tv"
   },
   "desc": "Odprtje sezone nad mestom in jezerom. Položnejši zalet (34°), nizko novembrsko sonce, mraz.",
   "physics": {

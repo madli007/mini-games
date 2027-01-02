@@ -93,7 +93,8 @@
       "Največja velika",
       "Rušilec",
       "Pazi, veter!"
-    ]
+    ],
+    "slog": "tv"
   },
   "desc": "Največja velika skakalnica sredi gozdnatega gričevja. Dolg let, veter pa rad obrne smer.",
   "physics": {

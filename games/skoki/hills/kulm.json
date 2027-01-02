@@ -93,7 +93,8 @@
       "Letenje nad gozdom",
       "Rušilec",
       "Kulm"
-    ]
+    ],
+    "slog": "tv"
   },
   "desc": "Letalnica, ki sledi naravnemu pobočju: doskočišče je bolj zavito, grbina dvigne let visoko nad sneg.",
   "physics": {

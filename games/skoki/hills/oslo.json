@@ -94,7 +94,8 @@
       "Herodle",
       "Kralj hriba"
     ],
-    "town": 1
+    "town": 1,
+    "slog": "tv"
   },
   "desc": "Najstarejše skakalno prizorišče: zalet visoko nad mestom in fjordom. Strm zalet (36°), polna arena.",
   "physics": {

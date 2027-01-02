@@ -45,13 +45,13 @@ const top = () => {
 
 /** Sodniški stolp, stopnice ob doskočišču in snežni topovi. */
 export function buildObjekti(hill, { T, q, seed, polSirina, teren }) {
-  const g = new THREE.Group(), m = barvni(), zima = !T.spring && !T.terrain, o = new THREE.Object3D(), noc = T.slog === 'tv' || T.env === 'noc' || (T.sky?.sun?.[1] ?? 30) < 6;
+  const g = new THREE.Group(), m = barvni(), zima = !T.spring && !T.terrain, o = new THREE.Object3D(), noc = (T.slog === 'tv' && !!T.spotlights) || T.env === 'noc' || (T.sky?.sun?.[1] ?? 30) < 6;
   const mini = hill.k < 40;
   if (!mini) {
     const s = hill.k * 0.52, p = hill.landAt(s), z = -(polSirina(hill, s) + 17), t = mesh(stolp(noc, zima), m);
     t.position.set(p.x, Math.max(teren(p.x, z), p.y - 3) - 2, z); t.rotation.y = 0.12; t.scale.setScalar(Math.min(1, 0.45 + hill.k / 260)); g.add(t);
   }
-  if (T.slog === 'tv') { m.color.set('#4f7092'); return g; }
+  if (T.slog === 'tv') { m.color.set(noc ? '#4f7092' : '#a9c4dd'); return g; }
   // stopnice ob oddaljenem robu
   const st = []; for (let s = 6; s < hill.def.landing.lArc - 4; s += 0.7) { const p = hill.landAt(s); st.push([p.x, p.y + 0.12, -(polSirina(hill, s) + 2.7), p.theta]); }
   const stop = new THREE.InstancedMesh(kvader(0.36, 0.1, 1.5, '#8a6b4c'), m, st.length); st.forEach(([x, y, z], i) => { o.position.set(x, y, z); o.updateMatrix(); stop.setMatrixAt(i, o.matrix); }); stop.receiveShadow = true;
@@ -78,7 +78,7 @@ function hisa(noc, sneg, seme) {
 
 /** Mesto za iztekom (prave skakalnice v mestu). */
 export function buildMesto(hill, { T, q, seed, teren, endX }) {
-  const n = Math.max(1, Math.round(240 * T.town * q.decor)), noc = T.slog === 'tv' || T.env === 'noc' || (T.sky?.sun?.[1] ?? 30) < 10, g = new THREE.Group(), o = new THREE.Object3D(), c = new THREE.Color();
+  const n = Math.max(1, Math.round(240 * T.town * q.decor)), noc = (T.slog === 'tv' && !!T.spotlights) || T.env === 'noc' || (T.sky?.sun?.[1] ?? 30) < 10, g = new THREE.Group(), o = new THREE.Object3D(), c = new THREE.Color();
   const pal = ['#efe6d6', '#e8d2b0', '#f3efe8', '#d9c4a5', '#cfd8e0', '#f0dcc8', '#e2b79a'], m = barvni({ roughness: 0.85 }), kupi = [[], []];
   for (let t = 0, i = 0; i < n && t < n * 8; t++) {
     const x = endX + 40 + hash(t, 81, seed) * 210, z = -230 + hash(t, 82, seed) * 420; if (z > -10 && z < 90) continue;

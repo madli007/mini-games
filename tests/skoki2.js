@@ -298,7 +298,7 @@ export function skokiPhase2Tests(test, { eq, ok }) {
     for (const { theme: T, id } of ctx.skokiHills.map(h => h.def || h)) {
       const t = K.temaPogoja(T, noc);
       if (T.spotlights) { eq(t, null, id + ': že nočna'); continue; }
-      eq(t.slog, T.terrain ? undefined : 'tv', id); eq(t.spotlights, 8, id); ok(t.id !== T.id && T.slog === undefined, id + ': izvirna tema ostane');
+      eq(t.slog, T.terrain ? undefined : 'tv', id); eq(t.spotlights, 8, id); ok(t.id !== T.id && T.spotlights === undefined, id + ': izvirna tema ostane');
     }
     eq(K.temaPogoja(ctx.skokiHills[0].theme || {}, null), null, 'brez pogoja');
   });

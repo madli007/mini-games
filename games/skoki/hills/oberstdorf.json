@@ -93,7 +93,8 @@
       "Prva postaja",
       "Herodle",
       "Zimski večer"
-    ]
+    ],
+    "slog": "tv"
   },
   "desc": "Prva postaja turneje štirih skakalnic. Mrzel večer, sonce zahaja za grebeni, polne tribune.",
   "physics": {

@@ -95,7 +95,8 @@
       "Herodle",
       "Dolina letenja"
     ],
-    "spring": 1
+    "spring": 1,
+    "slog": "tv"
   },
   "desc": "Letalnica v dolini pod stenami: finale pokala. Dolgo, ravno jadranje nad doskočiščem, ki se položi šele daleč spodaj.",
   "physics": {

@@ -44,13 +44,30 @@ export function buildGore({ T, seed, detail, obmocje: { x0, x1, z0, z1 }, teren,
     }
     for (let i = 0; i < 3; i++) bar.set([c.r, c.g, c.b], (k + i) * 3);
   }
+  const TV = T.slog === 'tv';
+  if (TV) {   // TV slog: zvezna pobočja namesto ploskev (povprečje normal in barv v skupnih ogliščih)
+    const oglisce = k => (idx[k] % (NA + 1) === NA ? idx[k] - NA : idx[k]), v = new Float32Array((pos.length / 3) * 7);
+    for (let k = 0; k < P.count; k++) { const o = oglisce(k) * 7; v[o] += N.getX(k); v[o + 1] += N.getY(k); v[o + 2] += N.getZ(k); for (let i = 0; i < 3; i++) v[o + 3 + i] += bar[k * 3 + i]; v[o + 6]++; }
+    for (let k = 0; k < P.count; k++) { const o = oglisce(k) * 7, l = Math.hypot(v[o], v[o + 1], v[o + 2]) || 1; N.setXYZ(k, v[o] / l, v[o + 1] / l, v[o + 2] / l); for (let i = 0; i < 3; i++) bar[k * 3 + i] = v[o + 3 + i] / v[o + 6]; }
+  }
   g.setAttribute('color', new THREE.BufferAttribute(bar, 3));
-  const m = new THREE.MeshStandardMaterial({ color: T.slog === 'tv' ? '#39435a' : '#ffffff', vertexColors: true, roughness: 1, flatShading: true, envMapIntensity: 0.6 });
+  const m = new THREE.MeshStandardMaterial({ color: TV && T.spotlights ? '#39435a' : '#ffffff', vertexColors: true, roughness: 1, flatShading: !TV, envMapIntensity: 0.6 });
   m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', `
     #ifdef USE_FOG
       { float g = fogDensity * 0.4 * vFogDepth; gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, min(0.86, 1.0 - exp(-g * g))); }
-    #endif`); };
-  m.customProgramCacheKey = () => 'gore';
+    #endif`);
+    if (TV) {   // drobna risba gozda, skal in snega po legi v svetu
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLega;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLega = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec3 vLega;
+        float zrno(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1, 0), vec2(127.1, 311.7)), dot(i + vec2(0, 1), vec2(127.1, 311.7)), dot(i + 1.0, vec2(127.1, 311.7)))) * 43758.5453);
+          return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+        { vec2 w = vLega.xz + vLega.y * 0.7; float n = zrno(w * 0.06) * 0.5 + zrno(w * 0.17) * 0.3 + zrno(w * 0.45) * 0.2; diffuseColor.rgb *= 0.62 + 0.76 * n; }`);
+    }
+  };
+  m.customProgramCacheKey = () => 'gore' + TV;
   const mesh = new THREE.Mesh(g, m); mesh.name = 'gore'; mesh.frustumCulled = false;
   return mesh;
 }

@@ -94,7 +94,8 @@
       "Herodle",
       "Glasno!"
     ],
-    "town": 0.6
+    "town": 0.6,
+    "slog": "tv"
   },
   "desc": "Velika skakalnica pod Tatrami in največja množica sezone. Tribune pojejo od prvega do zadnjega skoka.",
   "physics": {

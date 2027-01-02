@@ -94,7 +94,8 @@
       "Herodle",
       "Sneg!"
     ],
-    "town": 1
+    "town": 1,
+    "slog": "tv"
   },
   "desc": "Olimpijski hrib nad velikim mestom na severu. Suh, gost sneg in luči mesta pod iztekom."
 }

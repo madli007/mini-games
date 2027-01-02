@@ -93,7 +93,8 @@
       "Snežne pošasti",
       "Rušilec",
       "Led"
-    ]
+    ],
+    "slog": "tv"
   },
   "desc": "Srednja skakalnica pod vulkanskim pogorjem, kjer ivje spremeni smreke v snežne kipe. Gost sneg.",
   "physics": {

@@ -112,7 +112,7 @@ function dashedLineAt(hill, s, w, color, emissive = 1, { dash = 1.4, gap = 0.9 }
  * @returns {{group:THREE.Group, recordLine:Function, hillRecordLine:Function, gateBars:THREE.Object3D[], setGate:Function, terrainAt:Function, crowdAnchor:THREE.Vector3}}
  */
 export function buildWorld(hill, q, { crowdFlag = null } = {}) {
-  const T = hill.def.theme, TV = T.slog === 'tv';   // TV: slog nočnega prenosa (tv-slog.js)
+  const T = hill.def.theme, TV = T.slog === 'tv', NOC = TV && !!T.spotlights;   // TV: slog prenosa (tv-slog.js); NOC: svetijo samo žarometi
   const seed = hill.id.length * 7 + 3;
   const group = new THREE.Group();
   const terrainAt = makeTerrainFn(hill, seed);
@@ -159,7 +159,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
       if (T.spring) { const gr = Math.max(0, fbm(x * 0.02 + 7, z * 0.02, 37, 3) - 0.48) * 4 * Math.min(1, Math.max(0, Math.abs(z) - 30) / 40); tmp.lerp(grass, Math.min(0.85, gr)); }
       if (!T.terrain) tmp.multiplyScalar(0.93 + 0.1 * fbm(x * 0.03 + 4, z * 0.03, 43, 3));
       tmp.lerp(sencna, tema[p]);
-      if (TV) tmp.multiplyScalar(svetloba(x, Math.max(0, Math.abs(z) - rob(x))));
+      if (NOC) tmp.multiplyScalar(svetloba(x, Math.max(0, Math.abs(z) - rob(x))));
       col[p * 3] = tmp.r; col[p * 3 + 1] = tmp.g; col[p * 3 + 2] = tmp.b;
       p++;
     }
@@ -180,7 +180,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
   for (let s = 0; s <= hill.endS + 25; s += q.detail >= 1 ? 0.75 : 1.5) { const p = hill.landAt(s); landPts.push({ x: p.x, y: p.y + 0.02, s }); }
   {
     const g = ribbon(landPts, p => hillHalfWidth(hill, p.s), { uvScale: 0.8 });
-    const m = snezniMaterial({ color: TV ? '#cfe3ff' : '#dfe8f4', ...ratrak(), roughness: 0.9, normalScale: new THREE.Vector2(0.9, 0.9), envMapIntensity: 0.7 }, { blescice: q.detail >= 1 });
+    const m = snezniMaterial({ color: NOC ? '#cfe3ff' : '#dfe8f4', ...ratrak(), roughness: 0.9, normalScale: new THREE.Vector2(0.9, 0.9), envMapIntensity: 0.7 }, { blescice: q.detail >= 1 });
     const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.name = 'landing';
     group.add(mesh);
     if (q.detail >= 1) group.add(stareSledi(hill, seed, Math.round((hill.k < 40 ? 6 : 14) * q.decor)));
@@ -206,7 +206,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
       });
       const bg = new THREE.BufferGeometry();
       bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setIndex(side > 0 ? idx : idx.map((_, i, a) => a[i - (i % 3) + (2 - (i % 3))])); bg.computeVertexNormals();
-      const be = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: TV ? '#b4cbe8' : '#eef4fb', roughness: 0.95, side: THREE.DoubleSide }));
+      const be = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: NOC ? '#b4cbe8' : '#eef4fb', roughness: 0.95, side: THREE.DoubleSide }));
       be.receiveShadow = true; group.add(be);
     }
   }
@@ -460,7 +460,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
   }
 
   /* ---------------- gozd, objekti, publika, gore */
-  if (drevesa.length && TV) group.add(...buildSmreke(drevesa, { q, rob }));
+  if (drevesa.length && TV) group.add(...buildSmreke(drevesa, { q, rob, dan: !NOC, sneg: NOC ? 0.62 : T.spring ? 0.12 : (T.snowfall ?? 0) > 0.3 ? 0.8 : 0.5, sonce: T.sky.sunColor }));
   else if (drevesa.length) group.add(...buildGozd(drevesa, { T, q, WAVE, blizu: m => m.z < 0 && Math.abs(m.z) < rob(m.x) + (q.detail >= 2 ? 75 : 40) }));
   const okolje = { T, q, seed, WAVE, crowdFlag, polSirina: hillHalfWidth, teren: terrainAt, endX };
   group.add(buildObjekti(hill, okolje));
@@ -469,7 +469,7 @@ export function buildWorld(hill, q, { crowdFlag = null } = {}) {
 
   /* ---------------- jezero */
   if (T.env === 'jezero') {
-    const lake = new THREE.Mesh(new THREE.CircleGeometry(140, 48), new THREE.MeshStandardMaterial({ color: T.slog === 'tv' ? '#0a1a2c' : '#2d6f9e', roughness: 0.06, metalness: 0.1, envMapIntensity: 1.5 }));
+    const lake = new THREE.Mesh(new THREE.CircleGeometry(140, 48), new THREE.MeshStandardMaterial({ color: NOC ? '#0a1a2c' : '#2d6f9e', roughness: 0.06, metalness: 0.1, envMapIntensity: 1.5 }));
     lake.rotation.x = -Math.PI / 2;
     lake.position.set(endX + 150, hill.land[hill.land.length - 1][2] + 0.6, 10);
     lake.receiveShadow = true; group.add(lake);

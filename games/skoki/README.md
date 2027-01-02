@@ -6,7 +6,7 @@ Zalet, odriv v pravem trenutku, let, ki ga loviš z miško, in telemark. Determi
 <!-- ZEMLJEVID-MODULOV:BEGIN (ustvari: node tools/module-map.mjs <igra>) -->
 ## Zemljevid modulov
 
-Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 8774 vrstic). Preberi to, nato samo module, ki jih spreminjaš
+Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 8793 vrstic). Preberi to, nato samo module, ki jih spreminjaš
 (`CLAUDE.md`, »Varčno s kontekstom«). Po spremembi modulov poženi `node tools/module-map.mjs skoki`.
 
 | Modul | Vrstic | Vloga | Glavni izvozi |
@@ -30,7 +30,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 8774 vrstic). Preberi to,
 | `jumpers.js` | 202 | lastni skakalci (»Moji skakalci«), izvoz/uvoz seznama, statistika po skakalcu in vgrajena izmišljena imena botov. | `JUMPERS_MAX`, `IMPORT_MAX_CHARS`, `CODE_PREFIX`, `FLAGS`, `flagOf`, `newJumper` … (+12) |
 | `match.js` | 1424 | tekma s prijatelji (soba, host, replay v živo, reakcije, TV pogled), lokalna tekma na eni napravi in »Moji skakalci«. Spletna tekma (host je … | `initMatch` |
 | `physics.js` | 419 | deterministična 2D simulacija skoka. | `STEP`, `TPS`, `MAX_TICKS`, `quantPitch`, `takeoffQuality`, `teleQuality` … (+3) |
-| `render/gore.js` | 57 | pokrajina okrog skakalnice. | `buildGore` |
+| `render/gore.js` | 74 | pokrajina okrog skakalnice. | `buildGore` |
 | `render/gozd.js` | 156 | drevesa iz kode. Smreke z vejami in snegom na njih (več oblik), bori, breze, suha drevesa in palme; blizu skakalnice podrobne, v daljavi … | `smreka`, `bor`, `mestaDreves`, `buildGozd`, `buildPalme`, `vejica` |
 | `render/jumper.js` | 237 | proceduralni 3D skakalec: drže in gibanje (telo in dres: telo.js, oprema: oprema.js). | `DEFAULT_SKIN`, `makeJumper` |
 | `render/objekti.js` | 94 | objekti ob skakalnici iz kode: sodniški stolp, štartna hiška, stopnice ob doskočišču, snežni topovi in hiše mesta. | `hiska`, `buildObjekti`, `buildMesto` |
@@ -41,7 +41,7 @@ Ustvarjeno iz komentarjev na vrhu modulov (39 modulov, 8774 vrstic). Preberi to,
 | `render/sneg.js` | 128 | videz snega (zrnatost, bleščice, steptana podlaga z rebri), stare sledi smuči, sled za skakalcem in snežni prah. | `snezniMaterial`, `ratrak`, `stareSledi`, `Sledi` |
 | `render/telo.js` | 72 | gladko telo skakalca v enem kosu. | `telo`, `dres` |
 | `render/tex.js` | 215 | proceduralne teksture (canvas, brez slik). | `snow`, `inrunTrack`, `label`, `board`, `flag`, `countryFlag` … (+3) |
-| `render/tv-slog.js` | 186 | slog nočnega TV prenosa (theme.slog = 'tv', po zgledu DSJ 4). | `lin`, `gladko`, `platno`, `plosce`, `stiri`, `svetloba` … (+4) |
+| `render/tv-slog.js` | 188 | slog TV prenosa (theme.slog = 'tv', po zgledu DSJ 4); ponoči z žarometi (theme.spotlights), sicer podnevi. | `lin`, `gladko`, `platno`, `plosce`, `stiri`, `svetloba` … (+4) |
 | `render/world.js` | 558 | 3D okolica skakalnice iz profila. | `WAVE`, `hillHalfWidth`, `buildWorld` |
 | `replay.js` | 78 | posnetki stanja za izris, zgodovina skoka, počasni posnetek in replay z rezi kamere (spredaj ob mizi, od spodaj, od strani). | `GLIDE_ALPHA`, `snapshot`, `gateSnapshot`, `lerpSnap`, `replayCuts`, `cutAt` |
 | `scoring.js` | 81 | točkovanje po pravilih (brez DOM-a). | `distancePoints`, `windPoints`, `gatePoints`, `styleFromJudges`, `scoreJump`, `maxPoints` … (+6) |
@@ -607,7 +607,8 @@ kariera se ob prvem zagonu sama preseli), vsaka sprememba gre na strežnik z zam
 Če zapis rekordov preseže 60.000 znakov, se na strežniku odrežejo posnetki (rekordi ostanejo). Nastavitve ostanejo lokalne.
 
 ## TV slog (`theme.slog: "tv"`)
-Nočne skakalnice: Reflektor, Ruka, Falun, Bischofshofen in Vikersund (po zgledu DSJ 4). Dnevne ga dobijo s pogojem »Noč pod reflektorji« (dnevni izziv, pokal; `temaPogoja` v `contest.js`), razen puščave in Lune; podnevi ostajajo v starem slogu. Teme pravih skakalnic so v `tools/skoki-real-hills.mjs`. Vse je v `render/tv-slog.js`; brez ključa se skakalnica izriše kot prej.
+Vse skakalnice razen puščave (Sipina) in Lune, ki nimata snega. Pogoj »Noč pod reflektorji« (dnevni izziv, pokal) naredi nočno različico (`temaPogoja` v `contest.js`).
+**Noč ali dan** določa `spotlights`: z njim svetijo žarometi (temna okolica), brez njega sonce (zelene smreke, svetle gore, mehka senca pod skakalcem). Zasneženost smrek je odvisna od `spring` in `snowfall`, ob zahodu pa se jim popravi barva (`sonce`). Gore so v tem slogu zglajene. Teme pravih skakalnic so v `tools/skoki-real-hills.mjs`. Vse je v `render/tv-slog.js`; brez ključa se skakalnica izriše kot prej.
 - `world.js` s ključem zamenja zaletišče, oznake, ograje, panoje in smreke; svetloba žarometov pada z razdaljo (`svetloba()`, v barvah tal in dreves).
 - Zraven sodijo temno nebo in megla, gore izklopljene ali nizke (slog jih zatemni), `phoneLights: 0` in sonce kot žaromet (`sky.sun` visoko, `sunIntensity` ~2).
 - **Zaletna rampa** (`render/rampa.js`): betonsko korito, hodnika s stopnicami, mrežasta ograja s svetlim ročajem, paličen nosilec, stolpi s križnimi vezmi, startna hala z dvigalom.

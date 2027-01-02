@@ -1,5 +1,5 @@
 /* =====================================================================
-   SMUČARSKI SKOKI — render/tv-slog.js: slog nočnega TV prenosa (theme.slog = 'tv', po zgledu DSJ 4).
+   SMUČARSKI SKOKI — render/tv-slog.js: slog TV prenosa (theme.slog = 'tv', po zgledu DSJ 4); ponoči z žarometi (theme.spotlights), sicer podnevi.
    Mrežaste ograje, oznake iz smrekovih vejic na
    obarvanem snegu, robna deska s številko vsakega metra, merilci, temne smreke
    in padanje svetlobe stran od skakalnice. Zaletna rampa je v rampa.js. Brez tega ključa se ne uporablja.
@@ -31,7 +31,7 @@ export function svetloba(x, d) {
 
 /* ------------------------------------------------------------ smreke */
 /** Silhueta smreke, narisana z iglicami: povešene veje, sneg le po vrhu vej. */
-function smrekaTex(seme, N) {
+function smrekaTex(seme, N, dan, sneg0) {
   let n = 0; const r = () => hash(n++, seme, 77);
   return platno(N, N * 2, (g, W, H) => {
     const k = N / 256, cx = W / 2; g.lineCap = 'round';
@@ -40,21 +40,23 @@ function smrekaTex(seme, N) {
     for (let i = 0; i <= nivoji; i++) {
       const t = i / nivoji, y = H * (0.955 - t * 0.915), R = W * 0.47 * (1 - t) ** 0.86 * (0.72 + r() * 0.34) + 3 * k;
       for (let b = 0; b < 8; b++) {
-        const dx = (b < 2 ? (b ? 1 : -1) : (r() * 2 - 1) * 0.9) * R, dol = Math.abs(dx) * (0.16 + r() * 0.2) + 5 * k, m = Math.max(4, Math.round(Math.abs(dx) / (3.4 * k))), sneg = r() < 0.62;
+        const dx = (b < 2 ? (b ? 1 : -1) : (r() * 2 - 1) * 0.9) * R, dol = Math.abs(dx) * (0.16 + r() * 0.2) + 5 * k, m = Math.max(4, Math.round(Math.abs(dx) / (3.4 * k))), sneg = r() < sneg0;
         for (let j = 0; j <= m; j++) {
           const u = j / m, x = cx + dx * u, yy = y + dol * u * u + (r() - 0.5) * 2 * k, l = (5 + 8 * (1 - u) + r() * 5) * k, f = 0.55 + r() * 0.75;
-          g.strokeStyle = `rgb(${20 * f | 0},${33 * f | 0},${30 * f | 0})`; g.lineWidth = 1.7 * k;
+          g.strokeStyle = dan ? `rgb(${44 * f | 0},${72 * f | 0},${46 * f | 0})` : `rgb(${20 * f | 0},${33 * f | 0},${30 * f | 0})`; g.lineWidth = 1.7 * k;
           g.beginPath(); g.moveTo(x, yy); g.lineTo(x + Math.sign(dx) * l * 0.45 + (r() - 0.5) * 4 * k, yy + l); g.stroke();
-          if (sneg && u > 0.18 && r() < 0.72) { const s = 120 + r() * 95 | 0; g.strokeStyle = `rgba(${s - 12},${s},${s + 14},.85)`; g.lineWidth = (1.1 + r() * 1.7) * k; g.beginPath(); g.moveTo(x - 2 * k, yy - k); g.lineTo(x + 2.6 * k, yy - k + (r() - 0.3) * 2 * k); g.stroke(); }
+          if (sneg && u > 0.18 && r() < 0.72) { const s = (dan ? 175 : 120) + r() * (dan ? 70 : 95) | 0; g.strokeStyle = `rgba(${s - 12},${s},${s + 14},.85)`; g.lineWidth = (1.1 + r() * 1.7) * k; g.beginPath(); g.moveTo(x - 2 * k, yy - k); g.lineTo(x + 2.6 * k, yy - k + (r() - 0.3) * 2 * k); g.stroke(); }
         }
       }
     }
   });
 }
-let smrekeT = null;
-/** Temne smreke iz treh prekrižanih ploskev; dlje od žarometov so skoraj črne. */
-export function buildSmreke(mesta, { q, rob }) {
-  smrekeT ||= [1, 2, 3].map(s => smrekaTex(s, q.detail >= 2 ? 512 : 256));
+const smrekeT = {};
+/** Smreke iz treh prekrižanih ploskev; ponoči so dlje od žarometov skoraj črne. sneg: delež zasneženih vej. */
+export function buildSmreke(mesta, { q, rob, dan = false, sneg = 0.62, sonce = '#ffffff' }) {
+  // oranžno sonce ob zahodu bi zeleno obarvalo rjavo: delno jo vrnemo z nasprotnim odtenkom
+  const so = lin(sonce), sv = (so[0] + so[1] + so[2]) / 3, [kr, kg, kb] = so.map(v => (dan ? Math.min(1.9, (sv / Math.max(0.05, v)) ** 0.75) : 1));
+  const teksture = smrekeT[dan + ':' + sneg] ||= [1, 2, 3].map(s => smrekaTex(s, q.detail >= 2 ? 512 : 256, dan, sneg));
   const p = [], uv = [], nor = [];
   for (let i = 0; i < 3; i++) {
     const a = i * Math.PI / 3, c = Math.cos(a) * 0.25, s = Math.sin(a) * 0.25;
@@ -66,7 +68,7 @@ export function buildSmreke(mesta, { q, rob }) {
   const o = new THREE.Object3D(), c = new THREE.Color(), kupi = [[], [], []];
   for (const m of mesta) kupi[Math.floor(m.v * 2.999)].push(m);
   return kupi.filter(k => k.length).map((k, j) => {
-    const mat = new THREE.MeshStandardMaterial({ map: smrekeT[j], alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0.3 });
+    const mat = new THREE.MeshStandardMaterial({ map: teksture[j], alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0.3 });
     // obe strani ploskve imata isto normalo (navzven od debla)
     mat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal);'); };
     mat.customProgramCacheKey = () => 'tv-smreka';
@@ -74,7 +76,7 @@ export function buildSmreke(mesta, { q, rob }) {
     k.forEach((m, i) => {
       const h = m.h * (m.mlado ? 1.3 : 0.88);
       o.position.set(m.x, m.y - 0.3, m.z); o.rotation.set(0, m.a, 0); o.scale.set(h * m.s * 0.95, h, h * m.s * 0.95); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
-      im.setColorAt(i, c.setScalar(m.ton * 2.3 * Math.max(0.05, svetloba(m.x, Math.max(0, Math.abs(m.z) - rob(m.x) - 12)))));
+      c.setScalar(dan ? m.ton * 1.35 : m.ton * 2.3 * Math.max(0.05, svetloba(m.x, Math.max(0, Math.abs(m.z) - rob(m.x) - 12)))); c.r *= kr; c.g *= kg; c.b *= kb; im.setColorAt(i, c);
     });
     return im;
   });

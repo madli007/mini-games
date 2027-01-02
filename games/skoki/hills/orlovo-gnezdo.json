@@ -84,7 +84,8 @@
       "Polet",
       "Rušilec",
       "Herodle"
-    ]
+    ],
+    "slog": "tv"
   },
   "desc": "Letalnica pod gorami. Sedem sekund mirnega jadranja, kjer šteje vsak popravek — in nevaren pristanek.",
   "physics": {

@@ -94,7 +94,8 @@
       "Herodle",
       "Skok v pomlad"
     ],
-    "spring": 1
+    "spring": 1,
+    "slog": "tv"
   },
   "desc": "Srednja skakalnica v dolini pod strmimi stenami. Krajši zalet, nizek let — dobra za začetek na pravih profilih.",
   "physics": {
